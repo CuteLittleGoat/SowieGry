@@ -420,3 +420,26 @@ test("buyItem / buyEgg / requestTopUp z chmurą: cena z oferty, kolejka najwyże
   }
   assert.deepEqual(await requestTopUp("garstka", { cloud }), { ok: false, reason: "kolejka" });
 });
+
+test("warianty obrazka hu-hu według kwoty: cichy do 499, głośny 500–4999, z humbakiem od 5000", async () => {
+  const { TOPUP_SCENES, sceneFor, KOZI_ADMIN } = await import("../../shared/meta/wypluffki.js");
+  assert.deepEqual(
+    TOPUP_SCENES.map((scene) => [scene.id, scene.od]),
+    [
+      ["cichy", 1],
+      ["glosny", 500],
+      ["humbak", 5000],
+    ],
+  );
+  assert.equal(sceneFor(100).sowka, "Hu Hu");
+  assert.equal(sceneFor(499).id, "cichy");
+  assert.equal(sceneFor(500).sowka, "HU HU!");
+  assert.equal(sceneFor(4999).id, "glosny");
+  assert.equal(sceneFor(5000).id, "humbak");
+  assert.equal(sceneFor(0).id, "cichy");
+  assert.deepEqual(
+    PACKAGES.map((pack) => sceneFor(pack.kwota).id),
+    ["cichy", "cichy", "glosny", "glosny", "glosny", "humbak"],
+  );
+  assert.equal(KOZI_ADMIN.komu, "Koziemu Adminowi");
+});

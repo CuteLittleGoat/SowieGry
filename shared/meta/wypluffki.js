@@ -269,6 +269,23 @@ export const PACKAGES = Object.freeze([
 
 export const packageById = (id) => PACKAGES.find((entry) => entry.id === id) || null;
 
+// Warianty obrazka „Sówka robi hu-hu na kozę” (dowód wpłaty — Analiza 7b, rozdz. 7.5) według kwoty, o którą prosi
+// gracz (decyzja właściciela 2026-11-29: progi do ustalenia przez nas). `od` — najmniejsza kwota wariantu.
+export const TOPUP_SCENES = Object.freeze([
+  Object.freeze({ id: "cichy", od: 1, sowka: "Hu Hu", koza: "Mee?", skrzydla: "w-dol", tlo: "laka" }),
+  Object.freeze({ id: "glosny", od: 500, sowka: "HU HU!", koza: "MEEE?!", skrzydla: "poziomo", tlo: "laka" }),
+  Object.freeze({ id: "humbak", od: 5000, sowka: "HU HU HU!", koza: "MEEE!?", skrzydla: "poziomo", tlo: "zatoka" }),
+]);
+
+/** Wariant obrazka dla kwoty prośby (Garstka i Pakiet Startowy — cichy, Kieszeń–Skrzynia — głośny, Humbak). */
+export function sceneFor(kwota) {
+  const amount = Math.max(0, Math.floor(Number(kwota) || 0));
+  return [...TOPUP_SCENES].reverse().find((scene) => amount >= scene.od) || TOPUP_SCENES[0];
+}
+
+// W widoku gracza admin to zawsze „Kozi Admin” (decyzja właściciela 2026-11-29).
+export const KOZI_ADMIN = Object.freeze({ kto: "Kozi Admin", kogo: "Koziego Admina", komu: "Koziemu Adminowi" });
+
 // Najwyżej tyle próśb może czekać naraz („Koza musi odpocząć”).
 export const MAX_PENDING = 3;
 

@@ -34,7 +34,7 @@ i `STAN_PRAC.md` (punkt 0.8). Testy na telefonie dopiszę do `TESTY_NA_TELEFONIE
 - **„Doładuj Wypluffki”** (to Twoja „symulacja zakupu waluty”): pakiety z naklejkami „NAJPOPULARNIEJSZE” i „NAJLEPSZA
   OFERTA”, metoda płatności „Hu-hu na kozę” (karta i BLIK wyszarzone: „Banki nie akceptują wypluffków”), udawane „Łączenie
   z Sowim Bankiem…”, a na koniec **obrazek: Sówka robi „HU HU!” na kozę**, która podskakuje z wrażenia. Na obrazku
-  jest **dowód wpłaty**: pakiet, kwota, kod (np. `HU-7F3K-2Q`), data. Gracz robi zrzut ekranu i wysyła go adminowi.
+  jest **dowód wpłaty**: pakiet, kwota, kod (np. `HU-7F3K-2Q`), data. Gracz robi zrzut ekranu i wysyła go adminowi (w grze: **„Koziemu Adminowi”**).
 - **Panel admina** pod adresem **https://cutelittlegoat.github.io/SowieGry/Admin/**: hasło **„KoziAdmin”** zaszyte w kodzie
   (bez e-maili i bez kont — Twoja decyzja), saldo gracza, przyciski **+50 / +100 / +500 / +1000 / inna kwota**, notka dla
   gracza („Za piękne hu-hu!”) i lista **„Hu-hu w kolejce”**. Kod ze zrzutu jest już na tej liście, więc zatwierdzasz go
@@ -119,7 +119,7 @@ prac.
 
 **Pomysł:** SowieGry dostają „sklep premium” jak każda gra na telefon, z błyszczącą walutą, pakietami, promocjami,
 odliczaniem i statusem VIP. Wszystko to jest **przymrużeniem oka**. Płaci się hu-hu na kozę, bankiem jest admin, a
-regulamin ma trzy paragrafy, z których ostatni brzmi „Admin ma zawsze rację”.
+regulamin ma trzy paragrafy, z których ostatni brzmi „Kozi Admin ma zawsze rację”.
 
 **Zasady (nie do złamania):**
 
@@ -359,29 +359,29 @@ Na czas tego ekranu znikają dolny pasek i powiadomienia, żeby nic go nie zasł
 │ Zapłacono: 1 × Hu-hu (głośne) │
 │ Kod:      HU-7F3K-2Q          │
 │ Data:     24.11.2026, 18:03   │
-│ Status:   czeka na admina ⏳  │
-│ 📸 Zrób zrzut ekranu i wyślij go adminowi │
-│ (Xiaomi: przesuń 3 palcami w dół)          │
+│ Status:   czeka na Koziego Admina ⏳ │
+│ 📸 Zrób zrzut ekranu i wyślij go Koziemu Adminowi │
 │ [Udostępnij obrazek]   [Gotowe]            │
 │ *Wypluffki nie są prawdziwe. Koza nie ucierpiała. │
 └──────────────────────────────┘
 ```
 
-**Makieta do akceptacji (2026-11-24, etap W3)** — złożona z prawdziwych części Sówki, kozy i humbaka z atlasu
-(dorysowane: otwarty dziobek, rozłożone skrzydła, zdziwiona koza):
+**Makieta zaakceptowana z poprawkami (2026-11-24 — poprawki właściciela 2026-11-29, etap W3)** — złożona z prawdziwych
+części Sówki, kozy i humbaka z atlasu (dorysowane: otwarty dziobek, rozłożone skrzydła, zdziwiona koza). Poprawki: bez
+podpowiedzi „Xiaomi: przesuń 3 palcami w dół”; w wariancie najtańszym „Hu Hu” (bez wykrzyknika) i skrzydła w dół
+wzdłuż ciała, w droższym „HU HU!” i skrzydła poziomo; w grze nie „admin”, tylko **„Kozi Admin”** („wyślij go Koziemu
+Adminowi”, „czeka na Koziego Admina”).
 
-![Makieta: dowód wpłaty — Garstka (koza mruga „Mee?”), Kieszeń (koza podskakuje „MEEE?!”), Humbaczy Ładunek (Sówka na humbaku, mokra koza)](ANALIZA_7b_huhu_makieta.png)
+![Makieta: dowód wpłaty — wariant cichy (koza mruga „Mee?”), głośny (koza podskakuje „MEEE?!”), z humbakiem (Sówka na humbaku, mokra koza)](ANALIZA_7b_huhu_makieta.png)
 
-**Obrazek zależy od pakietu**, więc admin od razu widzi, o co chodzi:
+**Wariant obrazka zależy od tego, ile Wypluffków gracz chce dostać** (decyzja właściciela 2026-11-29 — „Progi ustal
+sam”; `TOPUP_SCENES` i `sceneFor(kwota)` w `shared/meta/wypluffki.js`), więc admin od razu widzi, o co chodzi:
 
-| Pakiet | Sówka | Koza | Tło |
-| --- | --- | --- | --- |
-| Startowy | w Czapeczce Nowicjusza, nieśmiałe „hu-hu…” | uśmiecha się: „Mee :)” | łąka |
-| Garstka | „HU HU!” | mruga: „Mee?” | łąka |
-| Kieszeń | „HU HU!” głośniej (fale dźwięku) | podskakuje: „MEEE?!” | łąka |
-| Worek | „HU HU HU HU!” | wysoki skok, sierść dęba | łąka z płotkiem |
-| Skrzynia | „HU HU HU HU HU!!!” i groźne brwi | ucieka w podskokach, kopytka w górze | wieczorne niebo |
-| Humbaczy Ładunek | Sówka na grzbiecie humbaka, humbak tryska fontanną | mokra, zdziwiona: „MEEE!?” | zatoka |
+| Wariant | Kwota | Pakiety | Sówka | Koza | Tło |
+| --- | --- | --- | --- | --- | --- |
+| **cichy** | do 499 | Garstka (100), Pakiet Startowy (300) | „Hu Hu”, skrzydła w dół wzdłuż ciała | mruga: „Mee?” | łąka |
+| **głośny** | 500–4999 | Kieszeń (550), Worek (1200), Skrzynia (2600) | „HU HU!”, skrzydła poziomo, fale dźwięku | podskakuje, sierść dęba: „MEEE?!” | łąka |
+| **z humbakiem** | od 5000 | Humbaczy Ładunek (6500) | „HU HU HU!” na grzbiecie humbaka, humbak tryska fontanną | mokra, zdziwiona: „MEEE!?” | zatoka |
 
 - **Animacja:** krótka (ok. 1,2 s — Sówka nabiera powietrza, „HU HU!”, koza podskakuje), z dźwiękiem `hu-hu` (jest
   już w SowieGry) i nowym „mee”. Potem **nieruchoma klatka** do zrzutu. Przy ograniczeniu ruchu od razu nieruchoma.
@@ -579,7 +579,7 @@ wyjątków (lista dozwolonych rodzajów) i nie ma żadnego pola, które gry czyt
 | metody płatności | Hu-hu na kozę; karta i BLIK wyszarzone („Banki nie akceptują wypluffków”) |
 | „przetwarzanie płatności” | „Weryfikacja kozy…” |
 | paragon i podatek | „VAT (Wypluffkowa Akcyza Tymczasowa): 0 ●” |
-| regulamin drobnym drukiem | „Regulamin Sowiego Banku: §1 Wypluffki nie są prawdziwe i nic nie kosztują. §2 Koza nie zgłasza roszczeń. §3 Admin ma zawsze rację.” |
+| regulamin drobnym drukiem | „Regulamin Sowiego Banku: §1 Wypluffki nie są prawdziwe i nic nie kosztują. §2 Koza nie zgłasza roszczeń. §3 Kozi Admin ma zawsze rację.” |
 | kantor walut premium | „Nieczynne. Sowa ma zasady.” |
 | rzadkość przedmiotów | Rzadki, Epicki, Legendarny i **Mityczny Puch** |
 
@@ -1075,8 +1075,8 @@ utworzenie historii gry). Pozostałe kolekcje są dalej zamknięte. W W1 te test
 2. **Doładuj Wypluffki** → „Kieszeń Wypluffków — 550 ● — 1 × Hu-hu (głośne) — NAJPOPULARNIEJSZE” → metoda „Hu-hu na
    kozę” (karta wyszarzona: „Banki nie akceptują wypluffków”) → „Weryfikacja kozy…”.
 3. **Obrazek:** Sówka w Kapeluszu Ogrodnika rozkłada skrzydła: „HU HU!”, koza podskakuje: „MEEE?!”. Pod spodem:
-   „Kieszeń Wypluffków · 550 ● · Kod HU-7F3K-2Q · 24.11.2026, 18:03 · czeka na admina ⏳”. Gracz robi zrzut (trzy palce
-   w dół) i wysyła go adminowi.
+   „Kieszeń Wypluffków · 550 ● · Kod HU-7F3K-2Q · 24.11.2026, 18:03 · czeka na Koziego Admina ⏳”. Gracz robi zrzut ekranu
+   i wysyła go adminowi.
 4. **Admin, ten sam wieczór.** Śmieje się ze zrzutu, otwiera `…/SowieGry/Admin/`. Na górze: „Hu-hu w kolejce (1):
    HU-7F3K-2Q · Kieszeń 550”. Wpisuje notkę „Najgłośniejsze hu-hu w tym tygodniu!” → **Zatwierdź 550**.
 5. **Gracz:** w Dziupli od razu: „Sowi Bank: wpłynęło 550 Wypluffków! 🎉 — Najgłośniejsze hu-hu w tym tygodniu!”.
