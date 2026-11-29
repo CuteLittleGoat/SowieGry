@@ -216,6 +216,38 @@ const BY_ID = new Map(CATALOG.map((entry) => [entry.id, entry]));
 /** Rzecz z katalogu po identyfikatorze („skorka:zlota”) albo null. */
 export const itemById = (id) => BY_ID.get(id) || null;
 
+// Rzeczy, których wygląd już działa (etap W4, 2026-11-29): skórki (kolory Sówki we wszystkich grach — wzory na wierzchu
+// dojdą w W5), 4. i 5. miejsce na półce i złote doniczki. Pozostałe są w Butiku z naklejką „Wkrótce” i nie da się ich
+// kupić, dopóki nie powstanie ich grafika (D5, W5–W7) — żeby nikt nie kupił rzeczy, której nie widać. Lista tylko rośnie.
+export const READY_KINDS = Object.freeze(["skorka"]);
+export const READY_IDS = Object.freeze(["dziupla:polka-4", "dziupla:polka-5", "dziupla:doniczki-zlote"]);
+
+/** Czy wygląd rzeczy jest już gotowy (da się ją kupić i zobaczyć). */
+export const isReady = (entry) => Boolean(entry) && (READY_KINDS.includes(entry.kind) || READY_IDS.includes(entry.id));
+
+// Rodzaje wybierane w profilu (`profil.shop.wyglad.<rodzaj>` — Analiza 7b, rozdz. 12.3). Kostium premium to zwykły
+// `cosmetics.selected` (od W5), ozdoby Dziupli — `profil.dziupla.placed`.
+export const LOOK_KINDS = Object.freeze(["skorka", "slad", "glos", "taniec"]);
+
+// Mityczny Puch: codziennie inna paleta (kolejne dni nigdy nie mają tej samej — dzień od 1970 r. modulo liczba palet).
+export const MYTHIC_PALETTES = Object.freeze([
+  Object.freeze({ dark: "#c2577f", body: "#f08cb4", face: "#ffd6e6", belly: "#fff2f7", beak: "#f5a623" }),
+  Object.freeze({ dark: "#2f8f7a", body: "#5fd0b5", face: "#c8f5ea", belly: "#effdf9", beak: "#f2c14e" }),
+  Object.freeze({ dark: "#6a4fb3", body: "#a58ef0", face: "#e4dcff", belly: "#f6f2ff", beak: "#f59e3b" }),
+  Object.freeze({ dark: "#c96a2b", body: "#f5a66a", face: "#ffe0c4", belly: "#fff4ea", beak: "#7d5a3c" }),
+  Object.freeze({ dark: "#2f6fb3", body: "#68aef0", face: "#d2e9ff", belly: "#f1f8ff", beak: "#f4c542" }),
+  Object.freeze({ dark: "#a39a1f", body: "#e8dc4f", face: "#fff8c2", belly: "#fffde9", beak: "#e8465a" }),
+  Object.freeze({ dark: "#b8413a", body: "#f2766d", face: "#ffd0cc", belly: "#fff0ee", beak: "#3fae6a" }),
+]);
+
+/** Paleta skórki na dany dzień (`dayKey` RRRR-MM-DD): zwykła skórka — jej kolory, Mityczny Puch — paleta dnia. */
+export function skinColors(entry, dayKey = "") {
+  if (!entry || entry.kind !== "skorka") return null;
+  if (entry.pattern !== "mityczny") return entry.colors;
+  const day = Math.floor((Date.parse(`${dayKey || "1970-01-01"}T00:00:00Z`) || 0) / 86_400_000);
+  return MYTHIC_PALETTES[((day % MYTHIC_PALETTES.length) + MYTHIC_PALETTES.length) % MYTHIC_PALETTES.length];
+}
+
 // Pakiety „Doładuj Wypluffki” (rozdz. 7.2). Kwota to prośba — ostatnie słowo ma admin. `scena` — wariant obrazka
 // „Sówka robi hu-hu na kozę” (rozdz. 7.5).
 export const PACKAGES = Object.freeze([
@@ -290,11 +322,13 @@ export const KOZI_ADMIN = Object.freeze({ kto: "Kozi Admin", kogo: "Koziego Admi
 export const MAX_PENDING = 3;
 
 // Program VIP „Sowi Klub” — poziom z łącznie wydanych Wypluffków (parodia „wielorybów”); nagrody to tylko wygląd.
+// Rysunki poziomów: `VIP_ICONS` w shared/dziupla/art.js (od 2026-11-29 zamiast emoji — „🐠” wyglądał jak ryba
+// tropikalna, a nie śledź).
 export const VIP_LEVELS = Object.freeze([
-  Object.freeze({ id: "plotka", label: "Płotka", emoji: "🐟", min: 0, rewards: [] }),
-  Object.freeze({ id: "sledz", label: "Śledź", emoji: "🐠", min: 1000, rewards: [] }),
-  Object.freeze({ id: "delfin", label: "Delfin", emoji: "🐬", min: 5000, rewards: [] }),
-  Object.freeze({ id: "humbak", label: "Humbak", emoji: "🐋", min: 15000, rewards: ["dziupla:humbak-vip"] }),
+  Object.freeze({ id: "plotka", label: "Płotka", min: 0, rewards: [] }),
+  Object.freeze({ id: "sledz", label: "Śledź", min: 1000, rewards: [] }),
+  Object.freeze({ id: "delfin", label: "Delfin", min: 5000, rewards: [] }),
+  Object.freeze({ id: "humbak", label: "Humbak", min: 15000, rewards: ["dziupla:humbak-vip"] }),
 ]);
 
 /** Poziom VIP: { ...poziom, next (następny poziom albo null), brakuje (do następnego) }. */
@@ -338,10 +372,13 @@ export function isForSale(entry, games = []) {
 /** Rzeczy w sprzedaży dla listy gier (Sowia Farma dopiero po wdrożeniu — `requires: "farma"`). */
 export const forSale = (games = []) => CATALOG.filter((entry) => isForSale(entry, games));
 
-/** Identyfikator oferty dnia (`dayKey` — RRRR-MM-DD) albo null, gdy gracz ma już wszystko. */
+/** Czy rzecz można teraz kupić: jest w sprzedaży i ma gotowy wygląd (`isReady`). */
+export const canBuy = (entry, games = []) => isForSale(entry, games) && isReady(entry);
+
+/** Identyfikator oferty dnia (`dayKey` — RRRR-MM-DD; tylko rzeczy, które da się kupić) albo null, gdy nic nie zostało. */
 export function dailyOfferId(dayKey, owned = new Set(), games = []) {
   const candidates = forSale(games)
-    .filter((entry) => !owned.has(entry.id))
+    .filter((entry) => isReady(entry) && !owned.has(entry.id))
     .map((entry) => entry.id)
     .sort();
   if (!candidates.length) return null;
@@ -380,10 +417,10 @@ export function generateCode(random = Math.random) {
   return `HU-${chars.slice(0, 4).join("")}-${chars.slice(4).join("")}`;
 }
 
-/** Pula jajka-niespodzianki: rzeczy Sówki w sprzedaży, których gracz nie ma, bez Mitycznego Puchu. */
+/** Pula jajka-niespodzianki: rzeczy Sówki do kupienia (`canBuy`), których gracz nie ma, bez Mitycznego Puchu. */
 export const eggPool = (owned = new Set()) =>
   CATALOG.filter(
-    (entry) => EGG.kinds.includes(entry.kind) && isForSale(entry) && !owned.has(entry.id) && entry.rarity in EGG.szanse,
+    (entry) => EGG.kinds.includes(entry.kind) && canBuy(entry) && !owned.has(entry.id) && entry.rarity in EGG.szanse,
   );
 
 /**
@@ -412,13 +449,14 @@ const failure = (reason) => ({ ok: false, reason });
 
 /**
  * Zakup za Wypluffki: buyItem(id, { cloud, dayKey, nowMs, games }) → wynik `cloud.bank.buy` albo { ok: false, reason:
- * "unknown" | "niedostepne" | "owned" | "offline" | "brak-portfela" | "saldo" }. Cena z `priceFor` (oferta dnia,
- * promocja admina).
+ * "unknown" | "niedostepne" | "wkrotce" (wygląd jeszcze niegotowy) | "owned" | "offline" | "brak-portfela" | "saldo" }.
+ * Cena z `priceFor` (oferta dnia, promocja admina).
  */
 export async function buyItem(id, { cloud, dayKey = "", nowMs = Date.now(), games = [] } = {}) {
   const entry = itemById(id);
   if (!entry) return failure("unknown");
   if (!isForSale(entry, games)) return failure("niedostepne");
+  if (!isReady(entry)) return failure("wkrotce");
   const wallet = cloud?.bank?.wallet?.();
   if (ownedIds(wallet).has(id)) return failure("owned");
   if (!cloud?.bank) return failure("offline");

@@ -100,3 +100,56 @@ export const NAV_ICONS = Object.freeze({
   brush: `<svg class="sowie-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 3.5l6 6-8 8-6-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 11.5c-2 0-3.5 1.5-3.5 3.5 0 2-1 3-2 3.5 2.5 1 7 .5 8.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   more: `<svg class="sowie-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>`,
 });
+
+// Poziomy VIP „Sowi Klub” (Analiza 7b, rozdz. 9) — małe rysunki 44 × 26 w stylu gry (kontur #3b2f4a), zamiast emoji:
+// emoji „🐠” to ryba tropikalna, a śledź jest smukły i srebrny (uwaga właściciela z 2026-11-29). Wszystkie ryby i ssaki
+// patrzą w lewo.
+const vipSvg = (id, label, body) =>
+  `<svg class="dz-vip-icon" data-vip-icon="${id}" viewBox="0 0 44 26" role="img" aria-label="${label}" focusable="false">${body}</svg>`;
+export const VIP_ICONS = Object.freeze({
+  // Płotka: mała, krępa, srebrzysta z zielonkawym grzbietem, czerwone płetwy i czerwone oko.
+  plotka: vipSvg(
+    "plotka",
+    "Płotka",
+    `<g stroke="${K}" stroke-width="1.6" stroke-linejoin="round" fill="#e8553f">
+      <path d="M30 13 L39.5 6.5 L37.5 13 L39.5 19.5 Z"/><path d="M13.5 7.4 L18.5 1.4 L24.5 6.6"/><path d="M13.5 18.4 L16 24.4 L21.5 19"/></g>
+    <ellipse cx="17.5" cy="13" rx="13.5" ry="7.8" fill="#d9e2d6" stroke="${K}" stroke-width="2"/>
+    <path d="M5.2 11.4 Q11 5.8 17.5 5.6 Q25 5.8 30 11 Q18 8.4 5.2 11.4 Z" fill="#6f8f6a"/>
+    <circle cx="9.6" cy="12" r="2.6" fill="#e8553f"/><circle cx="9.6" cy="12" r="1.2" fill="${K}"/>`,
+  ),
+  // Śledź: smukły i długi, granatowy grzbiet, srebrny bok i brzuch, wcięty ogon, bez kolorowych płetw.
+  sledz: vipSvg(
+    "sledz",
+    "Śledź",
+    `<g stroke="${K}" stroke-width="1.6" stroke-linejoin="round" fill="#8fa3b8">
+      <path d="M33 13 L42.5 5.5 L39.5 13 L42.5 20.5 Z"/><path d="M18 7.6 L21.5 4 L25 7.8"/></g>
+    <path d="M2.5 13.6 Q8.5 7 21 7.2 Q30.5 7.6 35 13 Q30.5 18.6 21 18.9 Q8.5 19.2 2.5 13.6 Z" fill="#e3eaf1" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M4.4 12.3 Q10 8.1 21 8.3 Q29.5 8.6 33.6 12.4 Q22 10.4 4.4 12.3 Z" fill="#35577f"/>
+    <path d="M9 15.4 Q20 16.6 31 14" fill="none" stroke="#a9bccd" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M10.2 9.4 Q11.4 13.4 10.2 17.4" fill="none" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="6.6" cy="12.8" r="1.5" fill="${K}"/><circle cx="6.2" cy="12.3" r=".5" fill="#fff"/>`,
+  ),
+  // Delfin: szaroniebieski, z dziobem, płetwą grzbietową i jasnym brzuchem.
+  delfin: vipSvg(
+    "delfin",
+    "Delfin",
+    `<g stroke="${K}" stroke-width="1.6" stroke-linejoin="round" fill="#5f8fb5">
+      <path d="M20 8.6 Q22.5 2.6 27 2.6 Q25 5.2 25.6 8.6"/><path d="M19.5 17.8 Q18.6 22.4 15 23.6 Q16.6 20.4 16.6 17.8"/></g>
+    <path d="M1.8 15 L7.8 14 Q12 8 22 8 Q32.5 8 37.6 13.6 L42.2 9 L41.4 15.4 L43 21.2 L37.4 17.6 Q31 21 21 20.6 Q12 20.2 8.4 16.6 Z" fill="#7fa8c9" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M8.8 16.6 Q13.5 19.6 22 19.6 Q30 19.4 35.4 17.4 Q29 16.2 21.5 16.8 Q14 17.4 8.8 16.6 Z" fill="#dcebf5"/>
+    <circle cx="12.4" cy="12.6" r="1.4" fill="${K}"/><circle cx="12" cy="12.1" r=".45" fill="#fff"/>`,
+  ),
+  // Humbak: granatowy wieloryb z długą jasną płetwą i bruzdami na brzuchu.
+  humbak: vipSvg(
+    "humbak",
+    "Humbak",
+    `<path d="M2.6 13 Q3.6 5.8 16 5.4 Q30 5 36 11 L42.4 6.4 Q42.8 12 40.2 14 Q42.8 16 42.4 21.4 L36 16.6 Q31 21 18 21 Q4.6 20.6 2.6 13 Z" fill="#3e5f8a" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M5 15.4 Q11 19.6 22 19.8 M7 14.6 Q13 17.6 22 17.8" fill="none" stroke="#c9d9ea" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M17 16.8 Q16 23.4 9 24.6 Q12.2 21.2 13 16.8 Z" fill="#c9d9ea" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+    <g fill="#2c4568"><circle cx="7" cy="9.6" r=".9"/><circle cx="10" cy="7.8" r=".9"/><circle cx="13.4" cy="6.9" r=".9"/></g>
+    <circle cx="9.6" cy="12.6" r="1.4" fill="#fff"/><circle cx="9.9" cy="12.8" r=".8" fill="${K}"/>`,
+  ),
+});
+
+/** Rysunek poziomu VIP (`plotka`, `sledz`, `delfin`, `humbak`) albo pusty tekst. */
+export const vipIcon = (id) => VIP_ICONS[id] || "";

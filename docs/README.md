@@ -53,16 +53,26 @@ Na razie to **podgląd** — zwykłe menu działa jak dotąd.
 2. Na tablicy przewijasz karty gier w górę i w dół. **Graj** otwiera grę, **?** pokazuje, jak grać.
 3. Stuknij Sówkę — przywita się „hu-hu!”.
 4. Na półce stoją roślinki z gier (na start Monstera z Sowich Ogrodów); kolejne miejsca i ozdoby dojdą w Dekoratorze.
-5. U góry są Twoje piórka i **Wypluffki** — udawana waluta (nikt nic nie płaci). Zielony **+** albo automat z kulkami
-   na podłodze otwiera **Doładuj Wypluffki**: wybierz pakiet, „zapłać” hu-hu na kozę, a na końcu zobaczysz dowód wpłaty
-   z obrazkiem. **Zrób zrzut ekranu i wyślij go Koziemu Adminowi** (albo stuknij „Udostępnij obrazek”). Gdy Kozi Admin
-   zatwierdzi Twoje hu-hu, Wypluffki pojawią się na koncie.
-6. **Więcej** — droga do zwykłego menu (Akademia, Rekordy, Jak grać, Ustawienia).
+5. U góry są Twoje piórka i **Wypluffki** — udawana waluta (nikt nic nie płaci). Zielony **+** przy liczniku otwiera
+   **Doładuj Wypluffki**: wybierz pakiet, „zapłać” hu-hu na kozę, a na końcu zobaczysz dowód wpłaty z obrazkiem.
+   **Zrób zrzut ekranu i wyślij go Koziemu Adminowi** (albo stuknij „Udostępnij obrazek”). Gdy Kozi Admin zatwierdzi
+   Twoje hu-hu, Wypluffki pojawią się na koncie, a w Dziupli wyskoczy okienko „Sowi Bank: wpłynęło… 🎉” (raz).
+6. **Sowi Butik** — stuknij liczbę Wypluffków, automat z kulkami na podłodze, ulotkę „OFERTA DNIA” na końcu tablicy
+   albo **Więcej → Sowi Butik**. Jeden sklep, dwie waluty: za 🪶 piórka gatunki sów, stroje i dłuższe kózki (jak
+   w zwykłym menu), za Wypluffki skórki Sówki, miejsca na półce i złote doniczki. Rzeczy z naklejką **Wkrótce** dojdą,
+   gdy powstanie ich wygląd. Co dzień jedna rzecz jest tańsza o 20% (oferta dnia). Po zakupie za Wypluffki dostajesz
+   paragon i możesz od razu **Załóż teraz**. Gdy brakuje Wypluffków — „Może hu-hu na kozę?”. W zakładce **Wypluffki**:
+   Sowi Klub (VIP: Płotka → Śledź → Delfin → Humbak — tylko wygląd), wyciąg z konta i kolejka hu-hu. Na dole
+   regulamin, kantor (nieczynny — „Sowa ma zasady”) i program VIP. Wszystko to tylko wygląd — w grach nic nie zmienia.
+7. **Szafa** — szafa na podłodze albo **Szafa** na dolnym pasku: duża Sówka i zakładki Gatunki, Stroje, Skórki, Ślad,
+   Głos, Taniec. Stuknij **Załóż**, żeby zmienić wygląd, albo cenę, żeby kupić (ten sam zakup co w Butiku). Skórka
+   zmienia kolory Sówki we wszystkich grach; **Bez skórki** przywraca wybrany gatunek.
+8. **Więcej** — Sowi Butik, Szafa i droga do zwykłego menu (Akademia, Rekordy, Jak grać, Ustawienia).
 
 ## Sowi Bank — panel admina (Wypluffki)
 
-Wypluffki to udawana waluta z Sowiego Butiku (Analiza 7b) — nikt nic nie płaci. Sklep z Wypluffkami pojawi się
-w Sowiej Dziupli. Saldo gracza zmienia admin w osobnym panelu: **https://cutelittlegoat.github.io/SowieGry/Admin/**
+Wypluffki to udawana waluta z Sowiego Butiku (Analiza 7b) — nikt nic nie płaci. Sklep z Wypluffkami jest
+w podglądzie Sowiej Dziupli (punkt 6 wyżej). Saldo gracza zmienia admin w osobnym panelu: **https://cutelittlegoat.github.io/SowieGry/Admin/**
 (hasło admina „KoziAdmin”). Instrukcja panelu: [`Admin/docs/README.md`](../Admin/docs/README.md). Panel działa po
 opublikowaniu reguł Firestore z Analizy 7b (Załącznik B).
 

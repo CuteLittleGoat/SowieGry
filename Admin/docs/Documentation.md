@@ -61,7 +61,7 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   `[data-action]` → funkcja z `actions`), `cloud.onStatus(renderStatus)`, po `cloud.ready` — `bank.onWallet(…)` (stan,
   `renderWallet`, `refreshLists`), podpowiedź po `UNKNOWN_HINT_MS`, odświeżanie co `REFRESH_MS` i po powrocie karty
   (`visibilitychange`).
-- `renderWallet()` — widoczność sekcji (nieznany / brak portfela / portfel), saldo, statystyki z poziomem VIP
+- `renderWallet()` — widoczność sekcji (nieznany / brak portfela / portfel), saldo, statystyki z poziomem VIP (od 2026-11-29 sam tekst, np. „VIP: Śledź” — poziomy nie mają już emoji, rysunki są w grze: `shared/dziupla/art.js`)
   (`vipLevel(wydano)`), zakupy od najnowszych (`itemById(id).label`, cena, czas, „Zwrot”), pola ogłoszenia i promocji
   wypełniane raz (data końca promocji − 1 ms jako `RRRR-MM-DD`).
 - `refreshLists()` — `bank.requests(40)` i `bank.history(30)`; `renderRequests()` (czekające z przyciskami „Zatwierdź

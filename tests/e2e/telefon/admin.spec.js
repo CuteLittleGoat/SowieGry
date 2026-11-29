@@ -37,7 +37,7 @@ test("Panel admina: hasło, portfel z prezentem, prośba ze zrzutu zatwierdzona 
   await page.getByRole("button", { name: "Załóż portfel gracza" }).tap();
   await expect(page.locator("[data-admin-message]")).toHaveText("Portfel założony — prezent 500 Wypluffków.");
   await expect(page.locator("[data-admin-saldo]")).toHaveText("500");
-  await expect(page.locator("[data-admin-stats]")).toContainText("VIP: 🐟 Płotka");
+  await expect(page.locator("[data-admin-stats]")).toContainText("VIP: Płotka");
 
   // Gracz (drugie urządzenie) prosi o doładowanie — „Kieszeń Wypluffków”, kod ze zrzutu ekranu.
   const { context: player } = await newDevice(browser, testInfo.project.use);

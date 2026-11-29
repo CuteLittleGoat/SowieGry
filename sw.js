@@ -1,7 +1,7 @@
 // Service worker SowieGry (PWA): start bez zasięgu i szybkie ponowne wejścia.
 // Wersjonowana pamięć podręczna — przy każdej zmianie listy SHELL albo strategii podnieś VERSION.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v16";
+const VERSION = "sowiegry-v17";
 const SHELL = [
   "./",
   "index.html",
@@ -38,6 +38,7 @@ const SHELL = [
   "shared/engine/audio.js",
   "shared/engine/loop.js",
   "shared/engine/quality.js",
+  "shared/engine/rng.js",
   "shared/engine/perf-meter.js",
   "shared/engine/sprites.js",
   "shared/meta/guides-data.js",
@@ -46,9 +47,11 @@ const SHELL = [
   "shared/meta/progress-events.js",
   "shared/meta/missions.js",
   "shared/meta/shop.js",
+  "shared/meta/wypluffki.js",
   "shared/ui/guide-view.js",
   "shared/ui/icons.js",
   "shared/ui/modal.js",
+  "shared/ui/swatch.js",
   "shared/ui/toasts.js",
   "shared/world/catalog.js",
   "shared/world/owl.js",

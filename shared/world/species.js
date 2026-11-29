@@ -57,10 +57,17 @@ export const speciesById = (id) => SPECIES.find((item) => item.id === id) || nul
 
 /** Tekst SVG części sowy w kolorach gatunku (tylko kolory z OWL_PALETTE, wielkość liter bez znaczenia). */
 export function recolorOwl(svgText, species) {
-  const colors = speciesById(species)?.colors;
+  return recolorWith(svgText, speciesById(species)?.colors);
+}
+
+/**
+ * Tekst SVG części sowy w dowolnej palecie o kluczach OWL_PALETTE (gatunek albo skórka za Wypluffki — Analiza 7b,
+ * rozdz. 9). Brakujący klucz palety zostawia kolor oryginalny.
+ */
+export function recolorWith(svgText, colors) {
   if (!colors || colors === OWL_PALETTE) return svgText;
   // Jedno przejście: podmieniony kolor nie jest zamieniany drugi raz.
-  return svgText.replace(ORIGINALS, (match) => colors[KEY_OF[match.toLowerCase()]]);
+  return svgText.replace(ORIGINALS, (match) => colors[KEY_OF[match.toLowerCase()]] || match);
 }
 
 const KEY_OF = Object.fromEntries(Object.entries(OWL_PALETTE).map(([key, color]) => [color, key]));
@@ -70,4 +77,10 @@ const ORIGINALS = new RegExp(Object.values(OWL_PALETTE).join("|"), "gi");
 export function speciesTransform(species) {
   if (!speciesById(species) || species === DEFAULT_SPECIES) return null;
   return (file, text) => (file.startsWith("sowa/") ? recolorOwl(text, species) : text);
+}
+
+/** Zmiana wyglądu dla atlasu z palety (skórka Sówki): przekolorowuje tylko pliki sowa/*.svg. */
+export function paletteTransform(colors) {
+  if (!colors || colors === OWL_PALETTE) return null;
+  return (file, text) => (file.startsWith("sowa/") ? recolorWith(text, colors) : text);
 }

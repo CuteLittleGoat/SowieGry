@@ -2,7 +2,8 @@
 // (dawne 8 z misji garderoby i 4 nowe), gatunki sów (tylko wygląd) i dłuższe działanie kózek w grach
 // zręcznościowych. Zakupy są w profilu: stroje w `cosmetics.unlocked` (jak nagrody misji), a gatunki, poziom kózek
 // i lista zakupów w `profil.shop`. Piórka odejmuje Akademia (`SowieAcademy.spend`).
-import { DEFAULT_SPECIES, SPECIES, speciesById, speciesTransform } from "../world/species.js";
+import { DEFAULT_SPECIES, SPECIES, paletteTransform, speciesById, speciesTransform } from "../world/species.js";
+import { LOOK_KINDS, itemById, ownedIds, skinColors } from "./wypluffki.js";
 
 export const SHOP_VERSION = 1;
 
@@ -51,7 +52,8 @@ const purchased = (purchases, kind) =>
     .map((key) => key.slice(kind.length + 1));
 
 /**
- * Stan Butiku z profilu (brak → domyślny): { version, species: { owned, selected }, goatLevel, purchases }.
+ * Stan Butiku z profilu (brak → domyślny): { version, species: { owned, selected }, goatLevel, purchases } i pozostałe
+ * pola `profil.shop` bez zmian (od W4: `wyglad` — wygląd za Wypluffki, `bank` — ostatnio pokazane doładowanie).
  * Posiadane gatunki i poziom kózek to suma listy w profilu i dziennika zakupów `purchases` (mapa „rodzaj:klucz” →
  * czas): dziennik zapisuje się po jednym kluczu, więc nie gubi zakupów, a tablica `species.owned` zapisuje się w całości
  * — zapis ze strony ze starszym profilem mógł z niej usunąć kupiony gatunek (uwaga G3).
@@ -72,7 +74,7 @@ export function shopState(profile = {}) {
     0,
     Math.min(GOAT_LEVELS.length, Math.max(Math.floor(Number(raw.goatLevel) || 0), ...boughtLevels)),
   );
-  return { version: SHOP_VERSION, species: { owned, selected }, goatLevel, purchases };
+  return { ...raw, version: SHOP_VERSION, species: { owned, selected }, goatLevel, purchases };
 }
 
 /** Mnożnik czasu działania kózek z ulepszenia w Butiku (1 bez ulepszenia). */
@@ -83,6 +85,59 @@ export function goatTimeFactor(profile = {}) {
 
 /** Wybrany gatunek sowy (identyfikator z shared/world/species.js). */
 export const selectedSpecies = (profile = {}) => shopState(profile).species.selected;
+
+/**
+ * Wygląd za Wypluffki z profilu (Analiza 7b, rozdz. 12.3): { skorka, slad, glos, taniec } — identyfikator z katalogu
+ * Wypluffków albo null. Nieznany identyfikator (np. z nowszej wersji) zostaje w zapisie, a tu daje null. Gry czytają
+ * tylko profil (bez portfela); zwrot w panelu admina cofa wybór w Dziupli (`reconcileLooks`).
+ */
+export function lookState(profile = {}) {
+  const raw = profile?.shop?.wyglad && typeof profile.shop.wyglad === "object" ? profile.shop.wyglad : {};
+  return Object.fromEntries(LOOK_KINDS.map((kind) => [kind, itemById(raw[kind])?.kind === kind ? raw[kind] : null]));
+}
+
+/** Wybór wyglądu za Wypluffki (`id = null` — bez): zapis po 0,3 s jak zakupy. → true, gdy zmieniono. */
+export function selectLook(kind, id, { cloud } = {}) {
+  if (!LOOK_KINDS.includes(kind) || !cloud?.updateProfile) return false;
+  if (id !== null && itemById(id)?.kind !== kind) return false;
+  if (lookState(cloud.profile?.())[kind] === id) return false;
+  cloud.updateProfile(
+    (profile) => {
+      const state = shopState(profile);
+      state.wyglad = { ...(state.wyglad && typeof state.wyglad === "object" ? state.wyglad : {}), [kind]: id };
+      profile.shop = state;
+    },
+    { delayMs: SAVE_DELAY_MS },
+  );
+  changed();
+  return true;
+}
+
+/**
+ * Zwrot w panelu admina: wybrany wygląd, którego nie ma już w portfelu, wraca do „bez” (tylko przy znanym portfelu —
+ * bez internetu nic się nie zmienia). → lista cofniętych rodzajów.
+ */
+export function reconcileLooks({ cloud, wallet } = {}) {
+  if (!cloud?.bank?.known?.() || !wallet) return [];
+  const owned = ownedIds(wallet);
+  const looks = lookState(cloud.profile?.());
+  return LOOK_KINDS.filter((kind) => looks[kind] && !owned.has(looks[kind]) && selectLook(kind, null, { cloud }));
+}
+
+/**
+ * Wygląd Sówki dla atlasu: { key, transform } — skórka za Wypluffki (Mityczny Puch: paleta dnia) albo gatunek.
+ * `key` zmienia się tylko, gdy trzeba przebudować grafiki.
+ */
+export function owlLook(profile = {}, now = Date.now()) {
+  const skin = itemById(lookState(profile).skorka);
+  if (skin) {
+    // Dzień jak w zadaniach dnia Sowiej Akademii (UTC — ten sam na każdym telefonie).
+    const day = skin.pattern === "mityczny" ? new Date(now).toISOString().slice(0, 10) : "";
+    return { key: `skorka:${skin.id}:${day}`, transform: paletteTransform(skinColors(skin, day)) };
+  }
+  const species = selectedSpecies(profile);
+  return { key: `species:${species}`, transform: speciesTransform(species) };
+}
 
 /**
  * Oferta Butiku dla profilu i migawki Akademii: { feathers, level, outfits, species, goat }.
@@ -218,22 +273,22 @@ export function grantApology({ cloud, academy } = {}) {
 }
 
 /**
- * Gatunek sowy w grafikach strony: po wczytaniu chmury, przeładowaniu profilu i zmianie w Butiku atlas dostaje
- * przekolorowanie wybranego gatunku (`atlas.setTransform`); `onChange()` po przebudowie (np. przerysowanie menu).
- * → funkcja odłączająca.
+ * Wygląd sowy w grafikach strony: po wczytaniu chmury, przeładowaniu profilu i zmianie w Butiku atlas dostaje
+ * przekolorowanie wybranego gatunku albo skórki za Wypluffki (`owlLook`, `atlas.setTransform`); `onChange()` po
+ * przebudowie (np. przerysowanie menu). → funkcja odłączająca.
  */
 export function linkSpecies(atlas, { getCloud = () => globalThis.SowieCloud, onChange = () => {} } = {}) {
-  let current = DEFAULT_SPECIES;
+  let current = `species:${DEFAULT_SPECIES}`;
   let active = true;
   const apply = () => {
     if (!active) return;
-    const species = selectedSpecies(getCloud()?.profile?.());
-    if (species === current) return;
-    current = species;
+    const look = owlLook(getCloud()?.profile?.());
+    if (look.key === current) return;
+    current = look.key;
     atlas
-      .setTransform(speciesTransform(species))
+      .setTransform(look.transform)
       .then((replaced) => {
-        if (replaced && active) onChange(species);
+        if (replaced && active) onChange(look.key);
       })
       .catch(() => {});
   };

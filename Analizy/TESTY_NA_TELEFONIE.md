@@ -20,6 +20,9 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test  | Co sprawdza                                                                                             | Od kiedy   |
 | ----- | ------------------------------------------------------------------------------------------------------- | ---------- |
+| SB5   | Sowi Butik w Dziupli: dwie waluty, oferta dnia, skórka za Wypluffki z paragonem, „za mało”, wyciąg, VIP  | 2026-11-29 |
+| D2    | Szafa: gatunek za piórka, skórka na Sówce w Dziupli i w grach, „Bez skórki”, strój                       | 2026-11-29 |
+| SB2   | „Sowi Bank: wpłynęło… 🎉” po zatwierdzeniu hu-hu przez Koziego Admina (raz)                               | 2026-11-29 |
 | D1    | Sowia Dziupla (podgląd): wejście z ustawień, tablica z grami, Sówka, półka, Więcej                       | 2026-11-29 |
 | SB3   | Doładuj Wypluffki: pakiet → hu-hu na kozę → dowód wpłaty na jednym ekranie → zrzut dla Koziego Admina     | 2026-11-29 |
 | SB1   | Sowi Bank (Wypluffki, Analiza 7b): panel admina — hasło, portfel z prezentem, doładowanie, korekta, historia | 2026-11-24 |
@@ -46,6 +49,50 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 ---
 
+## SB5 — Sowi Butik w Dziupli: jeden sklep, dwie waluty (etap W4)
+
+Najpierw opublikuj reguły i załóż portfel (test SB1); przyda się kilkaset Wypluffków na koncie.
+
+1. W Dziupli stuknij **liczbę Wypluffków** (nie „+”). **Powinno być:** „Sowi Butik” — u góry piórka, Wypluffki z „+”
+   i Twój poziom VIP (np. rybka i „Płotka”); jeśli w panelu jest ogłoszenie — żółta karteczka „📣 …”.
+2. **Powinno być:** ramka **OFERTA DNIA** z odliczaniem „kończy się za GG:MM:SS” (sekundy lecą) i jedną rzeczą
+   tańszą o 20% (naklejka „−20%”, „było …”).
+3. Zakładki **Sówka**, **Dziupla**, **Gry**, **Wypluffki** — wszystkie mieszczą się w jednym rzędzie. Filtr
+   **Za piórka** / **Premium** zostawia tylko rzeczy w tej walucie.
+4. Sówka → **Kostiumy**: **powinno być:** kafelki z naklejką **Wkrótce** i szarym przyciskiem (tych rzeczy jeszcze nie
+   da się kupić — nie mają wyglądu). **Skórki** mają ceny w Wypluffkach i kolorowe główki sowy.
+5. Kup **Cukrową Watę** (albo inną tanią skórkę): „Kupić za Wypluffki? … To tylko wygląd — w grach nic nie
+   zmienia.” → **Kup**. **Powinno być:** „Przetwarzanie… hu-hu”, potem **paragon** (numer, VAT „Wypluffkowa Akcyza
+   Tymczasowa” 0, saldo po zakupie, „Dziękujemy! Hu-hu!”). Stuknij **Załóż teraz** — Sówka w Dziupli robi się różowa.
+6. Stuknij cenę czegoś za drogiego (np. **Złota**). **Powinno być:** „Brakuje Ci N Wypluffków. Może hu-hu na
+   kozę?” — **Doładuj** otwiera doładowanie, **Nie teraz** zamyka.
+7. Kup coś **za piórka** (zakładka Sówka → Gatunki albo Stroje). **Powinno być:** okno „Kupić w Sowim Butiku?”,
+   piórka maleją, a rzecz ma przycisk **Załóż**.
+8. Zakładka **Wypluffki**: Sowi Klub (rybki i humbak — **Śledź ma być srebrny i smukły**), **Wyciąg z konta** (doładowania
+   z notkami i zakupy z datami), kolejka hu-hu. Na dole **Regulamin**, **Kantor** („…nieczynne. Sowa ma zasady.”),
+   **Program VIP**.
+9. Ulotka **OFERTA DNIA** na samym końcu tablicy z grami (pod kartami gier) otwiera Butik z ofertą dnia.
+
+## D2 — Szafa: wygląd Sówki (etap D3)
+
+1. Stuknij szafę na podłodze albo **Szafa** na dolnym pasku. **Powinno być:** duża Sówka, pod nią podpis (gatunek
+   i strój) i zakładki Gatunki, Stroje, Skórki, Ślad, Głos, Taniec (dwa rzędy po trzy).
+2. **Gatunki:** posiadany gatunek → **Załóż** (podpis i Sówka zmieniają kolor). Nieposiadany — cena w piórkach albo
+   kłódka „Poziom N”.
+3. **Stroje:** **Załóż** inny strój — Sówka w Szafie i w Dziupli od razu go nosi.
+4. **Skórki:** załóż kupioną skórkę. **Powinno być:** podpis „Skórka: …”, Sówka w nowych kolorach; w Gatunkach
+   dopisek, że gatunek zobaczysz po zdjęciu skórki. **Bez skórki** przywraca gatunek.
+5. Otwórz dowolną grę z Sówką (np. Sowią Ucieczkę). **Powinno być:** Sówka w kolorach skórki (bez skórki — gatunku).
+6. **Ślad**, **Głos**, **Taniec** — na razie rzeczy z naklejką „Wkrótce”.
+
+## SB2 — „Sowi Bank: wpłynęło…” (etap W4)
+
+1. Na telefonie gracza zrób hu-hu na kozę (test SB3), a w panelu admina **zatwierdź** prośbę z notką (np. „Najgłośniejsze
+   hu-hu w tym tygodniu!”).
+2. Na telefonie gracza (Dziupla otwarta albo po jej otwarciu). **Powinno być:** okienko „Sowi Bank: wpłynęło N
+   Wypluffków! 🎉” z tekstem „Kozi Admin pisze: „…””, nowe saldo, a Sówka mówi „Hu-hu! Wpłynęły Wypluffki!”.
+3. Zamknij i otwórz Dziuplę jeszcze raz. **Powinno być:** okienko się **nie** powtarza (także na drugim telefonie).
+
 ## D1 — Sowia Dziupla: podgląd nowego ekranu głównego (etap D2)
 
 1. Menu → **Sowa** → **Ustawienia** → **Wypróbuj Sowią Dziuplę**. **Powinno być:** wnętrze dziupli z drewna: u góry
@@ -64,7 +111,8 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 Najpierw opublikuj reguły (test SB1). Na telefonie gracza:
 
-1. W Sowiej Dziupli stuknij zielony **+** przy Wypluffkach (albo automat z kulkami). **Powinno być:** „Doładuj
+1. W Sowiej Dziupli stuknij zielony **+** przy Wypluffkach (od W4 automat z kulkami otwiera Sowi Butik — tam też
+   jest „+” i „Doładuj Wypluffki”). **Powinno być:** „Doładuj
    Wypluffki” — pakiety z naklejkami (TYLKO RAZ!, NAJPOPULARNIEJSZE, NAJLEPSZA OFERTA, DLA WIELORYBÓW 🐋).
 2. Wybierz **Garstka Wypluffków**. **Powinno być:** „Metoda płatności” — zaznaczone „Hu-hu na kozę”; karta i BLIK
    szare z napisem „Banki nie akceptują wypluffków”. Stuknij **Zapłać hu-hu**.
@@ -74,7 +122,7 @@ Najpierw opublikuj reguły (test SB1). Na telefonie gracza:
 4. Zrób zrzut ekranu i wyślij go adminowi (albo **Udostępnij obrazek**). **Gotowe** zamyka ekran.
 5. Powtórz z **Kieszenią Wypluffków**. **Powinno być:** „HU HU!”, skrzydła poziomo, koza podskakuje „MEEE?!”.
 6. W panelu admina (**Odśwież**) **powinny być** oba kody w „Hu-hu w kolejce”; zatwierdź jeden. W Dziupli **powinno
-   być:** nowe saldo przy Wypluffkach.
+   być:** nowe saldo przy Wypluffkach i okienko „wpłynęło…” (test SB2).
 
 ## SB1 — Sowi Bank: panel admina Wypluffków (etap W2)
 

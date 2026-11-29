@@ -226,3 +226,93 @@ test("„Doładuj Wypluffki” (W3): metody płatności, regulamin z Kozim Admin
   assert.match(proof, /czeka na Koziego Admina/);
   assert.doesNotMatch(proof, /adminowi|admina[^A-Z]/);
 });
+
+test("Sowi Butik (W4): kafelki w dwóch walutach, działy, „Wkrótce”, posiadane i założone", async () => {
+  const { shopTiles, SECTIONS, tileButton } = await import("../../shared/dziupla/butik.js");
+  const cosmetics = {
+    none: { label: "Bez dodatku", icon: "🦉" },
+    bow: { label: "Kokardka" },
+    crown: { label: "Korona" },
+  };
+  const wallet = { saldo: 400, wydano: 0, kupione: { "skorka:lodowa": { at: 1, cena: 499 } } };
+  const profile = {
+    cosmetics: { unlocked: ["none", "bow"], selected: "bow" },
+    shop: { wyglad: { skorka: "skorka:lodowa" } },
+    dziupla: { placed: { doniczki: "doniczki:gliniane" } },
+  };
+  const tiles = shopTiles({ profile, academy: { feathers: 50, level: 1 }, wallet, cosmetics, dayKey: "2026-11-29" });
+  const sections = new Set(SECTIONS.map((section) => section.id));
+  for (const tile of tiles) {
+    assert.ok(sections.has(tile.section), tile.id);
+    assert.ok(["piorka", "wypluffki"].includes(tile.currency), tile.id);
+  }
+  const byId = new Map(tiles.map((tile) => [tile.id, tile]));
+  // Każda rzecz ma dokładnie jedną walutę: gatunki, stroje i kózki za piórka, katalog Wypluffków za Wypluffki.
+  assert.equal(byId.get("species:puszczyk").currency, "piorka");
+  assert.equal(byId.get("outfit:crown").currency, "piorka");
+  assert.equal(byId.get("goat:1").currency, "piorka");
+  assert.equal(byId.get("skorka:zlota").currency, "wypluffki");
+  // Bez Sowiej Farmy, bez rzeczy tylko z pakietu i tylko dla VIP.
+  for (const id of ["farma:konewka-humbak", "stroj:nowicjusz", "dziupla:humbak-vip"]) assert.equal(byId.has(id), false);
+  assert.equal(byId.get("skorka:lodowa").owned, true);
+  assert.equal(byId.get("skorka:lodowa").selected, true);
+  assert.match(tileButton(byId.get("skorka:lodowa")), /Założone/);
+  assert.match(tileButton(byId.get("outfit:bow")), /Założone/);
+  assert.equal(byId.get("stroj:pirat").ready, false);
+  assert.match(tileButton(byId.get("stroj:pirat")), /disabled>Wkrótce/);
+  // Za mało piórek — przycisk wyłączony z „Brakuje”; za mało Wypluffków — „Kup” (otwiera „Brakuje Ci…”).
+  assert.match(tileButton(byId.get("outfit:crown")), /disabled.*Brakuje 30/s);
+  assert.equal(byId.get("skorka:zlota").missing, 1099);
+  assert.match(tileButton(byId.get("skorka:zlota")), /data-buy="skorka:zlota"/);
+  assert.doesNotMatch(tileButton(byId.get("skorka:zlota")), /disabled/);
+  assert.match(tileButton(byId.get("skorka:zlota"), { bankOnline: false }), /disabled/, "Sowi Bank offline");
+  assert.equal(byId.get("dziupla:doniczki-zlote").slot, "doniczki");
+  assert.equal(byId.get("dziupla:polka-4").wearable, false);
+  // Oferta dnia −20% tylko na jedną rzecz.
+  assert.equal(tiles.filter((tile) => tile.rabat?.zrodlo === "oferta").length, 1);
+});
+
+test("Sowi Butik (W4): paragon, odliczanie oferty, wyciąg z konta, kantor", async () => {
+  const { HISTORY_KINDS, KANTOR, historyHtml, offerCountdown, receiptHtml } =
+    await import("../../shared/dziupla/butik.js");
+  const receipt = receiptHtml({
+    numer: 42,
+    tile: { label: "Złota", price: 1199, base: 1499, rabat: { procent: 20, zrodlo: "oferta" } },
+    saldo: 301,
+  });
+  assert.match(receipt, /Paragon nr 0042/);
+  assert.match(receipt, /VAT \(Wypluffkowa Akcyza Tymczasowa\)/);
+  assert.match(receipt, /Oferta dnia −20%/);
+  assert.match(receipt, /Dziękujemy! Hu-hu!/);
+  assert.equal(offerCountdown(Date.UTC(2026, 10, 29, 18, 47, 15)), "05:12:45");
+  assert.equal(offerCountdown(Date.UTC(2026, 10, 29, 0, 0, 0)), "00:00:00");
+  const history = historyHtml([
+    { rodzaj: "doladowanie", zmiana: 550, notka: "Najgłośniejsze hu-hu!", at: 1 },
+    { rodzaj: "zakup", zmiana: -499, kod: "skorka:lodowa", at: 2 },
+  ]);
+  assert.match(history, /Doładowanie<\/strong> · Najgłośniejsze hu-hu!/);
+  assert.match(history, /Zakup<\/strong> · Lodowa/);
+  assert.match(history, /−499/);
+  assert.match(historyHtml([]), /nic się nie działo/);
+  assert.deepEqual(Object.keys(HISTORY_KINDS), ["doladowanie", "korekta", "zwrot", "zakup"]);
+  assert.match(KANTOR, /nieczynne.*Sowa ma zasady/);
+});
+
+test("Sowi Bank w Dziupli (W4): „wpłynęło…” raz na doładowanie, ulotka oferty dnia", async () => {
+  const { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } = await import("../../shared/dziupla/bank.js");
+  const wallet = { ostatnieDoladowanie: { kwota: 550, notka: "Brawo!", kod: "HU-AAAA-AA", at: 2_000 } };
+  assert.equal(topUpNotice(null, {}), null);
+  assert.equal(topUpNotice({ ostatnieDoladowanie: { kwota: 550, at: 0 } }, {}), null, "czas jeszcze w drodze");
+  assert.equal(topUpNotice(wallet, {}).kwota, 550);
+  assert.equal(noticeTitle(topUpNotice(wallet, {})), "Sowi Bank: wpłynęło 550 Wypluffków! 🎉");
+  const profile = { shop: { wyglad: { skorka: "skorka:zlota" } } };
+  const cloud = { updateProfile: (mutator) => mutator(profile) };
+  markNoticeSeen(cloud, 2_000);
+  assert.equal(profile.shop.bank.widziane, 2_000);
+  assert.deepEqual(profile.shop.wyglad, { skorka: "skorka:zlota" }, "reszta profil.shop bez zmian");
+  assert.equal(topUpNotice(wallet, profile), null);
+  markNoticeSeen(cloud, 1_000);
+  assert.equal(profile.shop.bank.widziane, 2_000, "nigdy wstecz");
+  assert.deepEqual(flyerFor("skorka:zlota"), { id: "skorka:zlota", label: "Złota", text: "OFERTA DNIA −20%" });
+  assert.equal(flyerFor(null), null);
+});

@@ -25,10 +25,12 @@
     <header class="dz-top">
       <h1 class="dz-logo">SowieGry</h1>
       <span class="dz-pill" data-dz-feathers aria-label="Piórka">🪶 <strong>0</strong></span>
-      <button type="button" class="dz-pill dz-pill-wypluffki" data-dz-wypluffki aria-label="Wypluffki — doładuj">
-        <span data-dz-wypluffka-icon></span> <strong data-dz-saldo>–</strong>
-        <span class="dz-plus" aria-hidden="true">+</span>
-      </button>
+      <span class="dz-pill dz-pill-wypluffki" data-dz-wallet data-vip="plotka">
+        <button type="button" class="dz-pill-main" data-dz-wypluffki aria-label="Wypluffki — Sowi Butik">
+          <span data-dz-wypluffka-icon></span> <strong data-dz-saldo>–</strong>
+        </button>
+        <button type="button" class="dz-plus" data-dz-topup aria-label="Doładuj Wypluffki">+</button>
+      </span>
       <button type="button" class="dz-icon-button" data-dz-more aria-label="Ustawienia i więcej"></button>
     </header>
 
@@ -49,13 +51,14 @@
       <div class="dz-board-scroll" data-dz-board>
         <p class="dz-note" data-dz-tasks>Zadania dnia</p>
         <div class="dz-cards" data-dz-cards></div>
+        <button type="button" class="dz-flyer" data-dz-flyer hidden></button>
         <div class="dz-install" data-dz-install></div>
       </div>
     </section>
 
     <section class="dz-floor" aria-label="Podłoga dziupli">
       <div class="dz-rug" data-dz-rug aria-hidden="true"></div>
-      <a class="dz-wardrobe" data-dz-wardrobe href="index.html#sowa" aria-label="Szafa — wygląd Sówki"></a>
+      <button type="button" class="dz-wardrobe" data-dz-wardrobe aria-label="Szafa — wygląd Sówki"></button>
       <button type="button" class="dz-vending" data-dz-vending aria-label="Wypluffkomat — Sowi Butik"></button>
       <div class="dz-owl-spot">
         <div class="dz-cushion" data-dz-cushion aria-hidden="true"></div>
@@ -69,7 +72,7 @@
 
     <nav class="dz-nav" aria-label="Sowia Dziupla">
       <button type="button" data-dz-nav="gry" aria-current="page"><span data-dz-icon="games"></span><span>Gry</span></button>
-      <a href="index.html#sowa" data-dz-nav="szafa"><span data-dz-icon="wardrobe"></span><span>Szafa</span></a>
+      <button type="button" data-dz-nav="szafa"><span data-dz-icon="wardrobe"></span><span>Szafa</span></button>
       <button type="button" data-dz-nav="dekoruj"><span data-dz-icon="brush"></span><span>Dekoruj</span></button>
       <a href="index.html#galeria" data-dz-nav="galeria"><span data-dz-icon="gallery"></span><span>Galeria</span></a>
       <button type="button" data-dz-nav="wiecej"><span data-dz-icon="more"></span><span>Więcej</span></button>

@@ -10,7 +10,11 @@ import {
   goatTimeFactor,
   grantApology,
   linkSpecies,
+  lookState,
   OUTFIT_PRICES,
+  owlLook,
+  reconcileLooks,
+  selectLook,
   SAVE_DELAY_MS,
   selectSpecies,
   selectedSpecies,
@@ -18,7 +22,15 @@ import {
   shopState,
   SPECIES_PRICES,
 } from "../../shared/meta/shop.js";
-import { DEFAULT_SPECIES, OWL_PALETTE, recolorOwl, SPECIES, speciesTransform } from "../../shared/world/species.js";
+import {
+  DEFAULT_SPECIES,
+  OWL_PALETTE,
+  paletteTransform,
+  recolorOwl,
+  recolorWith,
+  SPECIES,
+  speciesTransform,
+} from "../../shared/world/species.js";
 import { COSMETIC_SPRITES } from "../../shared/world/owl.js";
 
 // Zdarzenia okna (sowie:shop-changed) — w Node globalThis nie jest celem zdarzeń.
@@ -237,7 +249,7 @@ test("linkSpecies: atlas dostaje przekolorowanie po wczytaniu chmury i po zmiani
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(calls.length, 1);
   assert.equal(calls[0]("sowa/cialo.svg", "#b07a52"), "#8c7b6b");
-  assert.deepEqual(changes, ["puszczyk"]);
+  assert.deepEqual(changes, ["species:puszczyk"]);
   reload();
   assert.equal(calls.length, 1, "ten sam gatunek — bez przebudowy");
   selectSpecies("sowka", { cloud });
@@ -248,4 +260,82 @@ test("linkSpecies: atlas dostaje przekolorowanie po wczytaniu chmury i po zmiani
   cloud.profile().shop.species.selected = "puszczyk";
   reload();
   assert.equal(calls.length, 2, "po odłączeniu nic");
+});
+
+test("W4: stan Butiku zachowuje inne pola `profil.shop` (wygląd za Wypluffki, „wpłynęło…”) przy zakupie za piórka", () => {
+  const cloud = fakeCloud({
+    shop: { wyglad: { skorka: "skorka:zlota" }, bank: { widziane: 5 }, purchases: {}, nowe: { x: 1 } },
+  });
+  assert.deepEqual(shopState(cloud.profile()).wyglad, { skorka: "skorka:zlota" });
+  const result = buy("species:puszczyk", { cloud, academy: fakeAcademy(100, 1) });
+  assert.equal(result.ok, true);
+  const shop = cloud.profile().shop;
+  assert.deepEqual(shop.wyglad, { skorka: "skorka:zlota" });
+  assert.deepEqual(shop.bank, { widziane: 5 });
+  assert.deepEqual(shop.nowe, { x: 1 }, "nieznane pola zostają — nic nie ginie");
+});
+
+test("W4: wygląd za Wypluffki — tylko znane rzeczy swojego rodzaju; wybór, zdjęcie i cofnięcie po zwrocie", () => {
+  assert.deepEqual(lookState({}), { skorka: null, slad: null, glos: null, taniec: null });
+  assert.deepEqual(lookState({ shop: { wyglad: { skorka: "stroj:pirat", slad: "slad:nutki", glos: "nie:ma" } } }), {
+    skorka: null,
+    slad: "slad:nutki",
+    glos: null,
+    taniec: null,
+  });
+  const cloud = fakeCloud();
+  assert.equal(selectLook("skorka", "stroj:pirat", { cloud }), false, "rzecz innego rodzaju");
+  assert.equal(selectLook("skorka", "skorka:lodowa", { cloud }), true);
+  assert.equal(cloud.lastDelay(), SAVE_DELAY_MS);
+  assert.equal(selectLook("skorka", "skorka:lodowa", { cloud }), false, "bez zmiany");
+  assert.equal(lookState(cloud.profile()).skorka, "skorka:lodowa");
+  // Zwrot w panelu admina: skórki nie ma już w portfelu → „bez skórki”. Nieznany portfel — bez zmian.
+  cloud.bank = { known: () => false };
+  assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: {}, wydano: 0 } }), []);
+  cloud.bank = { known: () => true };
+  assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: { "skorka:lodowa": { at: 1 } }, wydano: 0 } }), []);
+  assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: {}, wydano: 0 } }), ["skorka"]);
+  assert.equal(lookState(cloud.profile()).skorka, null);
+});
+
+test("W4: skórka przykrywa gatunek we wszystkich grach (owlLook); Mityczny Puch — paleta dnia", () => {
+  const body = svg("sowa/cialo.svg");
+  const species = owlLook({ shop: { species: { owned: ["puszczyk"], selected: "puszczyk" } } });
+  assert.equal(species.key, "species:puszczyk");
+  assert.equal(species.transform("sowa/cialo.svg", body), speciesTransform("puszczyk")("sowa/cialo.svg", body));
+  assert.equal(owlLook({}).transform, null);
+  const skin = owlLook({
+    shop: { species: { owned: ["puszczyk"], selected: "puszczyk" }, wyglad: { skorka: "skorka:zlota" } },
+  });
+  assert.equal(skin.key, "skorka:skorka:zlota:");
+  assert.match(skin.transform("sowa/cialo.svg", body), /#e0b33a/i);
+  assert.equal(skin.transform("kozki/koza-skok.svg", "#b07a52"), "#b07a52", "inne grafiki bez zmian");
+  const mythic = { shop: { wyglad: { skorka: "skorka:mityczny-puch" } } };
+  const monday = owlLook(mythic, Date.UTC(2026, 10, 30, 12));
+  const tuesday = owlLook(mythic, Date.UTC(2026, 11, 1, 12));
+  assert.notEqual(monday.key, tuesday.key);
+  assert.notEqual(monday.transform("sowa/cialo.svg", body), tuesday.transform("sowa/cialo.svg", body));
+  // recolorWith: brakujący klucz zostawia kolor oryginalny; paleta Sówki — bez zmian.
+  assert.equal(recolorWith("#b07a52 #f59e3b", { body: "#000000" }), "#000000 #f59e3b");
+  assert.equal(paletteTransform(OWL_PALETTE), null);
+});
+
+test("W4: linkSpecies przebudowuje atlas po założeniu i zdjęciu skórki", async () => {
+  const cloud = fakeCloud();
+  cloud.ready = Promise.resolve();
+  cloud.onProfileReload = () => {};
+  const calls = [];
+  const atlas = { setTransform: (fn) => (calls.push(fn), Promise.resolve(true)) };
+  const off = linkSpecies(atlas, { getCloud: () => cloud });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(calls.length, 0, "Sówka bez skórki — bez przebudowy");
+  selectLook("skorka", "skorka:cukrowa-wata", { cloud });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(calls.length, 1);
+  assert.match(calls[0]("sowa/cialo.svg", "#b07a52"), /#f6b3d1/i);
+  selectLook("skorka", null, { cloud });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1], null);
+  off();
 });

@@ -86,8 +86,40 @@ body.dziupla {
 }
 
 .dz-pill-wypluffki {
-  padding-right: 4px;
+  gap: 2px;
+  padding: 0 4px 0 0;
+}
+
+/* Licznik Wypluffków: stuknięcie liczby — Sowi Butik, „+” — Doładuj (Analiza 7b, rozdz. 6). */
+.dz-pill-main {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 2px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
+}
+
+/* Poziom VIP „Sowi Klub” przy liczniku: Śledź — srebrna ramka, Delfin i Humbak — złota, Humbak — złoty „+”. */
+.dz-pill-wypluffki[data-vip="sledz"] {
+  border-color: #9aa3b5;
+  box-shadow: 0 0 0 2px #dfe3ea;
+}
+
+.dz-pill-wypluffki[data-vip="delfin"],
+.dz-pill-wypluffki[data-vip="humbak"] {
+  border-color: var(--zloto-ciemne);
+  box-shadow: 0 0 0 2px var(--zloto);
+}
+
+.dz-pill-wypluffki[data-vip="humbak"] .dz-plus {
+  background: var(--zloto);
+  color: var(--kontur);
 }
 
 .dz-wypluffka {
@@ -98,8 +130,10 @@ body.dziupla {
 .dz-plus {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
   border: 2px solid var(--kontur);
   border-radius: 50%;
   background: var(--monstera);
@@ -111,13 +145,14 @@ body.dziupla {
   animation: dz-pulse 2.4s ease-in-out infinite;
 }
 
+/* Puls „+” świecącą obwódką (a nie powiększaniem) — przycisk stoi w miejscu i łatwo go trafić palcem. */
 @keyframes dz-pulse {
   0%,
   100% {
-    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(63, 174, 106, 0.55);
   }
   50% {
-    transform: scale(1.12);
+    box-shadow: 0 0 0 5px rgba(63, 174, 106, 0);
   }
 }
 
@@ -503,6 +538,10 @@ body.dziupla {
   bottom: 8px;
   width: calc(var(--dz-floor) * 0.48);
   height: calc(var(--dz-floor) * 0.86);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .dz-vending {
@@ -585,6 +624,14 @@ body.dziupla {
     padding: 3px 8px;
     font-size: 14px;
   }
+
+  .dz-pill-wypluffki {
+    padding: 0 3px 0 0;
+  }
+
+  .dz-pill-main {
+    padding-left: 6px;
+  }
 }
 
 .dz-plant {
@@ -643,7 +690,8 @@ body.dziupla {
   list-style: none;
 }
 
-.dz-sheet-links a {
+.dz-sheet-links a,
+.dz-sheet-links button {
   display: block;
   padding: 12px 14px;
   border: 2px solid var(--kontur);
@@ -715,7 +763,8 @@ body.dziupla {
   overflow: hidden;
 }
 
-.dz-topup {
+.dz-topup,
+.dz-overlay {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -1045,4 +1094,573 @@ body.dziupla {
   .dz-topup-spinner {
     animation: none;
   }
+}
+
+/* --- Ulotka „Oferta dnia” na tablicy korkowej (Analiza 7b, rozdz. 6) — na końcu, po kartach gier --- */
+.dz-flyer {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: min(100%, 260px);
+  margin: 12px auto 4px;
+  padding: 12px 14px 10px;
+  border: 2px solid var(--kontur);
+  border-radius: 6px;
+  background: #fffbe8;
+  color: var(--kontur);
+  font:
+    500 14px/1.25 "Fredoka",
+    system-ui,
+    sans-serif;
+  box-shadow: 0 3px 0 rgba(59, 47, 74, 0.25);
+  transform: rotate(-2deg);
+  cursor: pointer;
+}
+
+.dz-flyer[hidden] {
+  display: none;
+}
+
+.dz-flyer strong {
+  color: #c2185b;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.dz-flyer small {
+  opacity: 0.75;
+}
+
+/* --- Sowi Butik i Szafa (Analiza 7b, rozdz. 5; Analiza 7, rozdz. 5 — etapy D3 i W4) --- */
+.dz-sheet-body {
+  display: grid;
+  gap: 12px;
+}
+
+.dz-shop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dz-shop-bar .dz-pill-wypluffki {
+  padding-left: 10px;
+}
+
+/* Rysunek poziomu VIP (shared/dziupla/art.js — VIP_ICONS). */
+.dz-vip-icon {
+  width: 30px;
+  height: 18px;
+  vertical-align: -4px;
+}
+
+.dz-vip-level .dz-vip-icon {
+  width: 40px;
+  height: 24px;
+  vertical-align: -6px;
+}
+
+.dz-vip-badge {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(59, 47, 74, 0.08);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dz-shop-announce,
+.dz-shop-offline,
+.dz-shop-note,
+.dz-shop-empty {
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px dashed rgba(59, 47, 74, 0.35);
+  border-radius: 14px;
+  background: #fff6e3;
+}
+
+.dz-shop-announce {
+  border-style: solid;
+  border-color: var(--zloto-ciemne);
+  background: #fff3c4;
+  font-weight: 700;
+}
+
+.dz-shop-offline {
+  border-color: #c96a2b;
+  font-weight: 700;
+}
+
+.dz-shop-note .dz-tile-button {
+  display: block;
+  margin-top: 6px;
+}
+
+.dz-offer {
+  padding: 10px;
+  border: 3px solid var(--kontur);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff3c4, #ffd6e6);
+}
+
+.dz-offer-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.dz-offer-head strong {
+  color: #c2185b;
+  font-size: 15px;
+}
+
+.dz-offer-extended {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+/* Zakładki w równej siatce (Butik — 4 kolumny, Szafa — 3 × 2), filtr zawija się — nic nie chowa się za krawędzią
+   ekranu 320 px. */
+.dz-shop-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dz-shop-tabs.is-six {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dz-shop-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dz-shop-tabs button,
+.dz-chip {
+  flex: 1 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 999px;
+  background: #fff6e3;
+  color: var(--kontur);
+  font:
+    700 14px "Fredoka",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.dz-chip {
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.dz-shop-tabs button {
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 360px) {
+  .dz-shop-tabs button {
+    font-size: 12.5px;
+  }
+}
+
+.dz-shop-tabs button[aria-selected="true"],
+.dz-chip[aria-pressed="true"] {
+  background: var(--kontur);
+  color: #fff;
+}
+
+.dz-shop-section h3 {
+  margin: 4px 0 8px;
+  font:
+    700 16px "Fredoka",
+    system-ui,
+    sans-serif;
+}
+
+.dz-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dz-tiles.is-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 400px) {
+  .dz-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Kafelek: ramka w kolorze rzadkości (Rzadki — niebieska, Epicki — fioletowa, Legendarny — złota, Mityczny Puch —
+   tęczowa), rzeczy za piórka — zwykła. */
+.dz-tile {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  padding: 10px 6px 8px;
+  border: 3px solid rgba(59, 47, 74, 0.35);
+  border-radius: 16px;
+  background: #fffdf7;
+  text-align: center;
+  font-size: 12.5px;
+}
+
+.dz-tile.is-rzadki {
+  border-color: #4f8fe8;
+}
+
+.dz-tile.is-epicki {
+  border-color: #9b5de5;
+}
+
+.dz-tile.is-legendarny {
+  border-color: #f4b400;
+  background: #fffaf0;
+}
+
+.dz-tile.is-mityczny {
+  border-color: transparent;
+  background:
+    linear-gradient(#fffdf7, #fffdf7) padding-box,
+    linear-gradient(135deg, #e8505b, #f7a531, #f5f259, #62f5a3, #4f8fe8, #9b5de5) border-box;
+}
+
+.dz-tile.is-soon {
+  opacity: 0.72;
+}
+
+.dz-tile-art {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
+.dz-tile-swatch {
+  width: 48px;
+  height: 48px;
+}
+
+.dz-tile-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.dz-tile-name {
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+
+.dz-tile-rarity,
+.dz-tile-missing {
+  opacity: 0.75;
+  font-size: 11.5px;
+}
+
+.dz-tile-price {
+  font-weight: 700;
+}
+
+.dz-tile-price s {
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+.dz-tile .dz-wypluffka,
+.dz-tile-button .dz-wypluffka,
+.dz-receipt .dz-wypluffka,
+.dz-vip .dz-wypluffka,
+.dz-shop-bar .dz-wypluffka {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+
+.dz-tile-button {
+  min-width: 0;
+  min-height: 36px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 12px;
+  background: #fff6e3;
+  color: var(--kontur);
+  font:
+    700 13.5px "Fredoka",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.dz-tile-button.is-buy {
+  background: var(--zloto);
+}
+
+.dz-tile-button.is-on {
+  background: var(--monstera);
+  color: #fff;
+}
+
+.dz-tile-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.dz-tile-owned {
+  margin-top: 6px;
+  color: var(--monstera-ciemna);
+  font-weight: 700;
+}
+
+.dz-tile-sale,
+.dz-tile-soon {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  padding: 1px 7px;
+  border: 2px solid var(--kontur);
+  border-radius: 999px;
+  background: #e8465a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(6deg);
+}
+
+.dz-tile-soon {
+  background: #fff6e3;
+  color: var(--kontur);
+}
+
+.dz-shop-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.dz-shop-foot {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+.dz-shop-foot p {
+  margin: 0;
+}
+
+.dz-link {
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--kontur);
+  font:
+    700 14px "Fredoka",
+    system-ui,
+    sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* VIP „Sowi Klub”. */
+.dz-vip {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 18px;
+  background: #eaf6ff;
+}
+
+.dz-vip p {
+  margin: 0;
+}
+
+.dz-vip-level {
+  font-size: 17px;
+}
+
+.dz-vip-bar {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border: 2px solid var(--kontur);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.dz-vip-bar span {
+  display: block;
+  height: 100%;
+  background: var(--zloto);
+  transform-origin: left;
+}
+
+.dz-vip-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dz-vip-levels [aria-current="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Wyciąg z konta. */
+.dz-history {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dz-history li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(59, 47, 74, 0.3);
+}
+
+.dz-history-when {
+  grid-column: 1 / -1;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+.dz-history-what {
+  overflow-wrap: anywhere;
+}
+
+.dz-history-change {
+  color: var(--monstera-ciemna);
+  font-weight: 700;
+}
+
+.dz-history-change.is-minus {
+  color: #c2185b;
+}
+
+/* Paragon po zakupie za Wypluffki. */
+.dz-receipt {
+  padding: 12px;
+  border: 2px dashed var(--kontur);
+  border-radius: 6px;
+  background: #fffdf2;
+  font-family: "Fredoka", system-ui, sans-serif;
+}
+
+.dz-receipt-head,
+.dz-receipt-thanks {
+  margin: 0 0 8px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.dz-receipt-thanks {
+  margin: 8px 0 4px;
+}
+
+.dz-receipt dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.dz-receipt dl div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.dz-receipt dt,
+.dz-receipt dd {
+  margin: 0;
+}
+
+.dz-receipt .is-total {
+  padding-top: 4px;
+  border-top: 2px solid var(--kontur);
+  font-weight: 700;
+}
+
+/* „Przetwarzanie… hu-hu” w czasie zapisu zakupu w banku. */
+.dz-buying {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: rgba(255, 246, 227, 0.92);
+  font:
+    700 17px "Fredoka",
+    system-ui,
+    sans-serif;
+}
+
+.dz-buying p {
+  margin: 8px 0 0;
+}
+
+/* Szafa: duży podgląd Sówki. */
+.dz-wardrobe-preview {
+  display: grid;
+  justify-items: center;
+  padding: 8px;
+  border: 2px solid var(--kontur);
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 70%, #fff6e3 0, #f3d7a8 70%);
+}
+
+.dz-wardrobe-preview canvas {
+  width: 132px;
+  height: 132px;
+}
+
+.dz-wardrobe-preview p {
+  margin: 4px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-height: 600px) {
+  .dz-wardrobe-preview canvas {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+.sowie-reduced-effects .dz-flyer,
+.sowie-reduced-effects .dz-tile-sale,
+.sowie-reduced-effects .dz-tile-soon {
+  transform: none;
+}
+
+.sowie-reduced-effects .dz-buying .dz-topup-spinner {
+  animation: none;
 }

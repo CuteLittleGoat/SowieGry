@@ -116,8 +116,7 @@ function renderWallet() {
   const vip = vipLevel(wallet.wydano);
   $("[data-admin-saldo]").textContent = formatNumber(wallet.saldo);
   $("[data-admin-stats]").textContent =
-    `Doładowano ${formatNumber(wallet.doladowano)} · Wydano ${formatNumber(wallet.wydano)} · ` +
-    `VIP: ${vip.emoji} ${vip.label}`;
+    `Doładowano ${formatNumber(wallet.doladowano)} · Wydano ${formatNumber(wallet.wydano)} · VIP: ${vip.label}`;
   const bought = Object.entries(wallet.kupione || {}).sort((a, b) => b[1].at - a[1].at);
   $("[data-admin-bought]").innerHTML = bought.length
     ? bought

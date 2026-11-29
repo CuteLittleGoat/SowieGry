@@ -452,7 +452,7 @@ w CI — liczniki pracy (ile płócien rysuje się w spokoju) zamiast liczenia k
 | **D0** | decyzje (rozdz. 16), akceptacja makiety — ✅ 2026-11-24 | S |
 | **D1** | katalog miejsc i ozdób, liczenie odblokowanych, `profil.dziupla`, zakupy + testy jednostkowe | M (2 dni) |
 | **D2** | scena dziupli (motyw domyślny), tablica korkowa z kartami gier, dolny pasek, Sówka — jako podgląd | L (3 dni) |
-| **D3** | Szafa (gatunki i stroje z zakupem) | M (1 dzień) |
+| **D3** | Szafa (gatunki i stroje z zakupem) — ✅ 2026-11-29 razem z W4 (także skórki; ślad, głos i taniec „Wkrótce”) | M (1 dzień) |
 | **D4** | Dekorator: miejsca, arkusz, kłódki i postęp, zakup za piórka; półka z roślinkami z gier (3–5 miejsc) | M–L (2–3 dni) |
 | **D5** | grafiki: motywy, widoki, ozdoby (ok. 35–45 SVG; najpierw obrazek do akceptacji) | L (2–3 dni) |
 | **D6** | „Więcej” (Akademia, Rekordy, Jak grać, Butik, Ustawienia), adresy, karteczki zadań i instalacji, powitania Sówki | M (1–2 dni) |

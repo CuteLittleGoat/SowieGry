@@ -521,7 +521,7 @@ Wszystko to tylko wygląd.
 | Poziom | Wydano | Co daje (tylko wygląd) |
 | --- | --- | --- |
 | 🐟 Płotka | 0+ | naklejka „Płotka” przy liczniku |
-| 🐠 Śledź | 1 000+ | srebrna ramka licznika Wypluffków |
+| Śledź (od 2026-11-29 własny rysunek: smukły, srebrny, granatowy grzbiet — emoji 🐠 wyglądało jak ryba tropikalna; uwaga V1) | 1 000+ | srebrna ramka licznika Wypluffków |
 | 🐬 Delfin | 5 000+ | złota ramka licznika i odznaka w Butiku |
 | 🐋 **Humbak** | 15 000+ | tytuł **„Sowi Wieloryb”**, złoty „+”, zabawka **Pluszowy Humbak VIP** w Dziupli |
 
@@ -810,7 +810,7 @@ Resztą zajmuje się aplikacja:
 | **W1** | logika: katalog, pakiety, VIP, oferta dnia, kod, portfel w SowieCloud (odczyt, nasłuch, transakcja, prośby), `MemoryBackend`, reguły + testy reguł, testy jednostkowe | M (2–3 dni) |
 | **W2** | **panel admina** `Admin/` (logowanie, saldo, kolejka hu-hu, doładowanie, korekta, zwrot, historia, ogłoszenie i promocja), dokumentacja panelu → **publikacja reguł przez Ciebie** i test SB1 | M (2 dni) |
 | **W3** | „Doładuj Wypluffki”: pakiety, metoda płatności, przetwarzanie, **obrazek hu-hu na kozę** (poza „hu-hu”, koza, warianty pakietów), kolejka, okienko „wpłynęło…” (najpierw obrazek do Twojej akceptacji) | M (2 dni) |
-| **W4** | wspólny Sowi Butik (dwie waluty, zakładki, oferta dnia, paragon, wyciąg, regulamin, kantor, VIP) + premium w Szafie i Dekoratorze; licznik, Wypluffkomat, ulotka | M–L (2–3 dni) |
+| **W4** | wspólny Sowi Butik (dwie waluty, zakładki, oferta dnia, paragon, wyciąg, regulamin, kantor, VIP) + premium w Szafie i Dekoratorze; licznik, Wypluffkomat, ulotka — ✅ 2026-11-29 razem z D3 (Szafa), bez kategorii „Premium ✨” w Dekoratorze (przyjdzie z D4); do kupienia tylko rzeczy z gotowym wyglądem, reszta „Wkrótce” | M–L (2–3 dni) |
 | **W5** | grafiki premium: ikonka, Wypluffkomat, skórki (palety + wzory), kostiumy, ozdoby Dziupli, gałąź i ramka w Trójkach (najpierw obrazek do akceptacji) | L (3 dni) |
 | **W6** | wygląd w grach: skórki i kostiumy (atlas), ślady (Ucieczka, Tory, Chmury, iskierki w Trójkach), głosy, tańce | M (1–2 dni) |
 | **W7** | „na deser”: jajko-niespodzianka, „reklama” za 0 Wypluffków, Mityczny Puch | S (1 dzień) |

@@ -1,14 +1,16 @@
 // Sowia Dziupla — strona podglądu `dziupla.html` (Analiza 7, etap D2). Pokój z ozdobami z zapisu (`profil.dziupla`,
 // shared/dziupla/state.js), tablica korkowa z kartami gier z menu (shared/menu/games.js — te same ilustracje, rekordy,
 // „Graj” i „Jak grać?”), Sówka w wyglądzie gracza, piórka i Wypluffki na górnym pasku (Analiza 7b, rozdz. 6), dolny
-// pasek. Obecne menu (index.html) zostaje ekranem startowym do etapu D7; Szafa, Dekorator i „Więcej” prowadzą na razie
-// do zwykłego menu albo pokazują „wkrótce”.
+// pasek. Od D3 + W4: Szafa (shared/dziupla/szafa.js) i wspólny Sowi Butik z dwiema walutami (shared/dziupla/butik.js),
+// okienko „wpłynęło…”, ulotka oferty dnia i poziom VIP (shared/dziupla/bank.js). Obecne menu (index.html) zostaje
+// ekranem startowym do etapu D7; Dekorator i część „Więcej” prowadzą na razie do zwykłego menu albo pokazują „wkrótce”.
 import { connectAudioSettings, createAudio } from "../engine/audio.js";
 import { createLoop } from "../engine/loop.js";
 import { createAtlas } from "../engine/sprites.js";
 import { guideFor } from "../meta/guides-data.js";
 import { taskProgress } from "../meta/progress.js";
-import { linkSpecies } from "../meta/shop.js";
+import { linkSpecies, reconcileLooks } from "../meta/shop.js";
+import { KOZI_ADMIN, vipLevel } from "../meta/wypluffki.js";
 import { renderInstallCard } from "../menu/install.js";
 import { createArtState, drawCardArt, formatNumber, renderGameCards } from "../menu/games.js";
 import { renderGuide } from "../ui/guide-view.js";
@@ -18,7 +20,10 @@ import { createToasts } from "../ui/toasts.js";
 import { SPRITES, SVG_BASE } from "../world/catalog.js";
 import { createOwlAnimator, drawOwl } from "../world/owl.js";
 import { NAV_ICONS, WYPLUFFKA_SVG, ceilingSvg, cushionSvg, rugSvg, vendingSvg, wardrobeSvg, windowSvg } from "./art.js";
+import { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } from "./bank.js";
+import { createStore, openShop } from "./butik.js";
 import { openTopUp } from "./doladuj.js";
+import { openWardrobe } from "./szafa.js";
 import { drawPotPlant, plantShapesFor } from "./plants.js";
 import { resolvePlaced, shelfSlots, unlockContext } from "./state.js";
 
@@ -296,12 +301,74 @@ function renderFeathers() {
 
 function renderWallet(wallet) {
   $("[data-dz-saldo]").textContent = wallet ? formatNumber(wallet.saldo) : cloud?.bank?.known?.() ? "0" : "–";
+  $("[data-dz-wallet]").dataset.vip = vipLevel(wallet?.wydano || 0).id;
+  // Zwrot w panelu admina: zwrócona skórka wraca do „bez” (Analiza 7b, rozdz. 12.3).
+  reconcileLooks({ cloud, wallet });
+  renderFlyer();
   renderRoom();
+  showNotice(wallet);
 }
 
-const topUp = (trigger) => openTopUp({ cloud, atlas, sound, trigger, cosmetic: cosmetic() });
-$("[data-dz-wypluffki]").addEventListener("click", (event) => topUp(event.currentTarget));
-$("[data-dz-vending]").addEventListener("click", (event) => topUp(event.currentTarget));
+const topUp = (trigger, onClose) => openTopUp({ cloud, atlas, sound, trigger, cosmetic: cosmetic(), onClose });
+
+// Szafa i Sowi Butik — jedna logika zakupu i zakładania (shared/dziupla/butik.js).
+let wardrobe = null;
+const store = createStore({
+  cloud,
+  platform,
+  sound,
+  topUp,
+  onChange: () => {
+    for (const card of cards.cards) card.dirty = true;
+    renderRoom();
+    renderFlyer();
+    wardrobe?.redraw?.();
+  },
+});
+const shop = (options = {}) => openShop({ store, cloud, topUp, ...options });
+const openSzafa = (trigger, tab) => {
+  wardrobe = openWardrobe({ store, cloud, atlas, tab, trigger });
+  return wardrobe;
+};
+$("[data-dz-wypluffki]").addEventListener("click", (event) => shop({ tab: "sowka", trigger: event.currentTarget }));
+$("[data-dz-topup]").addEventListener("click", (event) => topUp(event.currentTarget));
+$("[data-dz-vending]").addEventListener("click", (event) => shop({ tab: "sowka", trigger: event.currentTarget }));
+$("[data-dz-wardrobe]").addEventListener("click", (event) => openSzafa(event.currentTarget));
+
+// Ulotka „Oferta dnia” na końcu tablicy korkowej (po kartach gier — nigdy nad nimi).
+function renderFlyer() {
+  const flyer = $("[data-dz-flyer]");
+  const offer = flyerFor(store.offerId());
+  flyer.hidden = !offer;
+  if (!offer) return;
+  flyer.innerHTML = `<strong>${offer.text}</strong><span>${offer.label}</span><small>Sowi Butik — stuknij</small>`;
+  flyer.setAttribute("aria-label", `${offer.text}: ${offer.label} — Sowi Butik`);
+}
+$("[data-dz-flyer]").addEventListener("click", (event) => {
+  const section = store.tile(store.offerId())?.section;
+  const tab = ["ozdoby", "polka"].includes(section) ? "dziupla" : "sowka";
+  shop({ tab, offer: true, trigger: event.currentTarget });
+});
+
+// „Sowi Bank: wpłynęło… 🎉” — raz na doładowanie (profil zapamiętuje czas — `shop.bank.widziane`).
+let noticeShown = 0;
+function showNotice(wallet) {
+  if (!cloud?.isReady?.()) return;
+  const notice = topUpNotice(wallet, profile());
+  if (!notice || notice.at === noticeShown) return;
+  noticeShown = notice.at;
+  markNoticeSeen(cloud, notice.at);
+  $("[data-dz-bubble]").textContent = "Hu-hu! Wpłynęły Wypluffki!";
+  sound("rekord");
+  openModal({
+    title: noticeTitle(notice),
+    content: notice.notka
+      ? `${KOZI_ADMIN.kto} pisze: „${notice.notka}”`
+      : `${KOZI_ADMIN.kto} zatwierdził Twoje hu-hu. Hu-hu!`,
+    className: "is-bank-notice",
+    actions: [{ label: "Hu-hu!", primary: true, onClick: (close) => close() }],
+  });
+}
 
 // ---------- Dolny pasek i „Więcej” ----------
 
@@ -309,19 +376,31 @@ function openMore(trigger) {
   const list = document.createElement("ul");
   list.className = "dz-sheet-links";
   list.innerHTML = [
+    ["shop", "Sowi Butik"],
+    ["wardrobe", "Szafa"],
     ["index.html#sowa", "Sowia Akademia, zadania i Rekordy"],
     ["index.html#jak-grac", "Jak grać"],
-    ["index.html#sowa", "Sowi Butik i Garderoba"],
     ["index.html#ustawienia", "Ustawienia"],
     ["index.html", "Wróć do zwykłego menu"],
   ]
-    .map(([href, label]) => `<li><a href="${href}">${label}</a></li>`)
+    .map(([target, label]) =>
+      target.includes(".html")
+        ? `<li><a href="${target}">${label}</a></li>`
+        : `<li><button type="button" data-more="${target}">${label}</button></li>`,
+    )
     .join("");
-  openModal({
+  const modal = openModal({
     title: "Więcej",
     content: list,
     actions: [{ label: "Zamknij", onClick: (close) => close() }],
-    onClose: () => trigger?.focus?.({ preventScroll: true }),
+    onClose: () => trigger?.isConnected && trigger.focus?.({ preventScroll: true }),
+  });
+  list.addEventListener("click", (event) => {
+    const choice = event.target.closest("[data-more]")?.dataset.more;
+    if (!choice) return;
+    modal.close();
+    if (choice === "shop") shop({ trigger });
+    else openSzafa(trigger);
   });
 }
 
@@ -338,7 +417,8 @@ document.addEventListener("click", (event) => {
       actions: [{ label: "Hu-hu!", primary: true, onClick: (close) => close() }],
       onClose: () => nav.focus({ preventScroll: true }),
     });
-  } else if (nav?.dataset.dzNav === "wiecej") openMore(nav);
+  } else if (nav?.dataset.dzNav === "szafa") openSzafa(nav);
+  else if (nav?.dataset.dzNav === "wiecej") openMore(nav);
   else if (event.target.closest("[data-dz-more]")) openMore(event.target.closest("[data-dz-more]"));
   if (event.target.closest("button:not([disabled])")) sound("klik");
 });
@@ -410,6 +490,11 @@ cards.updateRecords({}, false);
 cloud?.ready?.then(() => {
   refreshAll();
   cloud.bank?.onWallet?.(renderWallet);
+  // Adresy z zakładką (Analiza 7, rozdz. 8): dziupla.html#butik, #szafa, #doladuj.
+  const start = location.hash.slice(1);
+  if (start === "butik") shop();
+  else if (start === "szafa") openSzafa(null);
+  else if (start === "doladuj") topUp(null);
 });
 cloud?.onProfileReload?.(refreshAll);
 window.addEventListener("sowie:academy-changed", () => {
@@ -426,6 +511,7 @@ linkSpecies(atlas, {
   onChange: () => {
     for (const card of cards.cards) card.dirty = true;
     drawSowka();
+    wardrobe?.redraw?.();
     if (calm()) drawStatic();
   },
 });
@@ -454,4 +540,7 @@ window.SowiaDziupla = Object.freeze({
   frames: () => frames,
   animating: () => loop.isRunning(),
   topUp,
+  shop,
+  wardrobe: (tab) => openSzafa(null, tab),
+  store,
 });

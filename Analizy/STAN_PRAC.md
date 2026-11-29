@@ -94,11 +94,20 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 - **Podgląd Sowiej Dziupli** (D2): Menu → Sowa → Ustawienia → **Wypróbuj Sowią Dziuplę**. Obecne menu działa bez zmian.
 - **„Doładuj Wypluffki”** (W3): zielony „+” w Dziupli → pakiet → hu-hu na kozę → dowód wpłaty dla Koziego Admina.
 - **Bez osobnych testów pod iPhone'a i Safari** (Twoja decyzja T1): testy w GitHubie biegną tylko w Chromium, jedno
-  zadanie zamiast dwóch (ok. 20 min). Przy okazji znika błąd z przebiegu 272 — test „Wyloguj” w panelu admina nie
-  przechodził tylko w WebKit (Safari zgłaszał przerwane przeładowaniem połączenia z bazą jako błędy strony).
+  zadanie zamiast dwóch (przebieg 274 zielony w ok. 18 min). Przy okazji znika błąd z przebiegu 272 — test „Wyloguj”
+  w panelu admina nie przechodził tylko w WebKit (Safari zgłaszał przerwane przeładowaniem połączenia z bazą jako
+  błędy strony).
+- **Szafa (D3) i Sowi Butik (W4)** w podglądzie Dziupli: stuknięcie liczby Wypluffków, automat z kulkami, ulotka
+  „OFERTA DNIA” albo Więcej → **Sowi Butik** (piórka i Wypluffki w jednym sklepie, oferta dnia, paragon, „Brakuje
+  Ci…”, wyciąg z konta, regulamin, kantor, Sowi Klub); szafa na podłodze albo „Szafa” na dole → **Szafa** (gatunki,
+  stroje, skórki). Za Wypluffki da się dziś kupić skórki Sówki (widać je we wszystkich grach), 4. i 5. miejsce na
+  półce i złote doniczki — reszta ma naklejkę „Wkrótce”, dopóki nie powstanie jej wygląd. Po zatwierdzeniu hu-hu
+  w panelu w Dziupli wyskakuje raz „Sowi Bank: wpłynęło… 🎉”.
+- **Śledź** w Sowim Klubie ma własny rysunek: smukły, srebrny, z granatowym grzbietem (Twoja uwaga V1 — wybrałeś
+  „Śledź”); pozostałe poziomy też są rysunkami w stylu gry.
 
 **Dla Ciebie:**
-1. Testy D1 i SB3 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
+1. Testy D1, SB3, **SB5** (Butik), **D2** (Szafa) i **SB2** („wpłynęło…”) w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
 2. Prośby z SB3 trafią do panelu po publikacji reguł (test SB1).
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
@@ -367,6 +376,7 @@ Bez zmian w kodzie gier.
 | W3 (makieta) | obrazek „Sówka robi HU HU! na kozę” — dowód wpłaty w trzech wariantach pakietów: [`ANALIZA_7b_huhu_makieta.png`](ANALIZA_7b_huhu_makieta.png) (Analiza 7b, rozdz. 7.5) | ✅ zaakceptowana z poprawkami 2026-11-29 (W1f: „Hu Hu” w wariancie cichym, skrzydła, „Kozi Admin”, bez podpowiedzi o zrzucie; warianty według kwoty: do 499, 500–4999, od 5000) |
 | D2 | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4 |
 | W3 | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł) |
+| D3 + W4 | **Szafa** (gatunki, stroje, skórki; ślad, głos i taniec — „Wkrótce”) i **wspólny Sowi Butik** w Dziupli: dwie waluty, zakładki Sówka / Dziupla / Gry / Wypluffki, filtr waluty, oferta dnia z odliczaniem, ogłoszenie i promocja admina, paragon, „Brakuje Ci… Może hu-hu na kozę?”, wyciąg z konta, regulamin, kantor, Sowi Klub (rysunki ryb, Śledź — uwaga V1), „wpłynęło…”, ulotka oferty dnia na tablicy, skórki widoczne we wszystkich grach (`linkSpecies`), zwrot w panelu cofa skórkę; tylko rzeczy z gotowym wyglądem do kupienia (W4a) | ✅ 2026-11-29 — **dla Ciebie:** testy SB5, D2, SB2 |
 | D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
 | W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |
 | F | Sowia Farma — F0–F10 ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ później |

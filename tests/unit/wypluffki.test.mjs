@@ -14,17 +14,22 @@ import {
   PACKAGES,
   RARITY,
   VIP_LEVELS,
+  MYTHIC_PALETTES,
+  READY_IDS,
   buyEgg,
   buyItem,
+  canBuy,
   dailyOfferId,
   drawEgg,
   eggPool,
   forSale,
   generateCode,
+  isReady,
   itemById,
   ownedIds,
   priceFor,
   requestTopUp,
+  skinColors,
   vipLevel,
 } from "../../shared/meta/wypluffki.js";
 
@@ -375,8 +380,13 @@ test("jajko-niespodzianka: tylko rzeczy Sówki bez Mitycznego Puchu, bez powtór
     1,
   );
   const pool = eggPool();
-  assert.ok(pool.length > 10);
-  assert.ok(pool.every((entry) => EGG.kinds.includes(entry.kind) && entry.rarity !== "mityczny" && entry.cena > 0));
+  // Od W4 tylko rzeczy z gotowym wyglądem (`canBuy`) — dziś 8 skórek; kostiumy, ślady, głosy i tańce dojdą w W5–W7.
+  assert.ok(pool.length >= 8);
+  assert.ok(
+    pool.every(
+      (entry) => EGG.kinds.includes(entry.kind) && entry.rarity !== "mityczny" && entry.cena > 0 && isReady(entry),
+    ),
+  );
   const owned = new Set();
   for (let index = 0; index < pool.length; index += 1) {
     const prize = drawEgg(owned, () => (index * 0.137) % 1);
@@ -442,4 +452,37 @@ test("warianty obrazka hu-hu według kwoty: cichy do 499, głośny 500–4999, z
     ["cichy", "cichy", "glosny", "glosny", "glosny", "humbak"],
   );
   assert.equal(KOZI_ADMIN.komu, "Koziemu Adminowi");
+});
+
+test("W4: kupić można tylko rzeczy z gotowym wyglądem — skórki, 4. i 5. miejsce na półce, złote doniczki", async () => {
+  for (const id of READY_IDS) assert.ok(itemById(id), id);
+  const buyable = forSale().filter((entry) => canBuy(entry));
+  assert.ok(buyable.every((entry) => entry.kind === "skorka" || READY_IDS.includes(entry.id)));
+  assert.equal(buyable.filter((entry) => entry.kind === "skorka").length, 9);
+  assert.equal(isReady(itemById("stroj:pirat")), false);
+  assert.equal(canBuy(itemById("skorka:zlota")), true);
+  // Oferta dnia tylko z rzeczy do kupienia — przez cały rok.
+  for (let day = 0; day < 365; day += 1) {
+    const key = new Date(Date.UTC(2026, 0, 1) + day * 86_400_000).toISOString().slice(0, 10);
+    assert.ok(isReady(itemById(dailyOfferId(key))), key);
+  }
+  const { cloud } = makeCloud();
+  admin(cloud);
+  await cloud.bank.create({ prezent: 3000 });
+  await cloud.bank.load();
+  assert.deepEqual(await buyItem("stroj:pirat", { cloud }), { ok: false, reason: "wkrotce" });
+  assert.equal((await buyItem("skorka:lodowa", { cloud })).ok, true);
+});
+
+test("skórki: paleta jak OWL_PALETTE; Mityczny Puch codziennie inny kolor (kolejne dni nigdy takie same)", () => {
+  const keys = ["dark", "body", "face", "belly", "beak"];
+  for (const entry of CATALOG.filter((item) => item.kind === "skorka")) {
+    assert.deepEqual(Object.keys(skinColors(entry, "2026-11-29")).sort(), [...keys].sort(), entry.id);
+  }
+  for (const palette of MYTHIC_PALETTES) assert.deepEqual(Object.keys(palette).sort(), [...keys].sort());
+  const mythic = itemById("skorka:mityczny-puch");
+  assert.equal(skinColors(itemById("skorka:zlota"), "2026-11-29"), itemById("skorka:zlota").colors);
+  assert.notDeepEqual(skinColors(mythic, "2026-11-29"), skinColors(mythic, "2026-11-30"));
+  assert.deepEqual(skinColors(mythic, "2026-11-29"), skinColors(mythic, "2026-12-06"), "co 7 dni ta sama paleta");
+  assert.equal(skinColors(itemById("stroj:pirat")), null);
 });

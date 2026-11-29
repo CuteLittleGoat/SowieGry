@@ -9,6 +9,7 @@ import { SVG_BASE } from "../world/catalog.js";
 import { COSMETIC_SPRITES } from "../world/owl.js";
 import { recolorOwl } from "../world/species.js";
 import { WYPLUFFKA_SVG } from "./art.js";
+import { onEscape } from "./sheet.js";
 
 const K = "#3b2f4a";
 const number = new Intl.NumberFormat("pl-PL");
@@ -178,7 +179,8 @@ export function sceneSvg(scene, url, { cosmetic = "none" } = {}) {
 /**
  * Otwiera „Doładuj Wypluffki” (pełny ekran nad Dziuplą): pakiety → metoda płatności → przetwarzanie → dowód wpłaty.
  * `cloud` — SowieCloud (portfel i prośby), `sound(nazwa)` — efekt dźwiękowy, `cosmetic` — strój Sówki, `trigger` —
- * element, na który wraca fokus po zamknięciu, `now` i `random` (testy). → { element, close() }.
+ * element, na który wraca fokus po zamknięciu, `onClose()` — po zamknięciu (np. odświeżenie Butiku), `now` i `random`
+ * (testy). → { element, close() }.
  */
 export function openTopUp({
   cloud,
@@ -187,6 +189,7 @@ export function openTopUp({
   trigger = null,
   now = () => Date.now(),
   random = Math.random,
+  onClose = () => {},
 } = {}) {
   const root = document.createElement("div");
   root.className = "dz-topup";
@@ -196,19 +199,18 @@ export function openTopUp({
   document.body.appendChild(root);
   document.documentElement.classList.add("dz-topup-open");
   let closed = false;
+  // Escape zamyka tylko arkusz na wierzchu (Doładuj otwarte z Sowiego Butiku — shared/dziupla/sheet.js).
+  const release = onEscape(close);
 
   function close() {
     if (closed) return;
     closed = true;
+    release();
     root.remove();
     document.documentElement.classList.remove("dz-topup-open");
-    document.removeEventListener("keydown", onKey);
     trigger?.focus?.({ preventScroll: true });
+    onClose();
   }
-  function onKey(event) {
-    if (event.key === "Escape") close();
-  }
-  document.addEventListener("keydown", onKey);
 
   const header = (title, back = false) => `<header class="dz-topup-head">
       ${back ? `<button type="button" class="dz-topup-icon" data-topup-back aria-label="Wróć">←</button>` : ""}
