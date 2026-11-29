@@ -6,9 +6,11 @@ import { test } from "node:test";
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { AREAS, FEATURES, SEASONS, START, calendarOf, dziupaki, plural, seasonOf } from "../../SowiaFarma/config.js";
 import { CREATURES, canHurtOwl, hootOf } from "../../SowiaFarma/creatures.js";
+import { CATALOG } from "../../shared/meta/wypluffki.js";
 import {
   DECOR,
   FERTILIZERS,
+  PREMIUM_TOOLS,
   SCARECROWS,
   SPRINKLERS,
   TOOL_IDS,
@@ -182,4 +184,20 @@ test("miasteczko, listy cioci i stworzenia: sklepy z rangą, prezenty istnieją,
     [0, 1, 4].map((level) => hootOf(level).range),
     [0, 2, Infinity],
   );
+});
+
+test("narzędzia za Wypluffki: każde jest w katalogu Sowiego Butiku (farma:…), z liczbą użyć w opisie", () => {
+  const byId = new Map(CATALOG.map((entry) => [entry.id, entry]));
+  for (const [id, info] of Object.entries(PREMIUM_TOOLS)) {
+    const entry = byId.get(`farma:${id}`);
+    assert.ok(entry, id);
+    assert.equal(entry.requires, "farma", `${id}: dopiero po wdrożeniu Farmy`);
+    assert.equal(entry.label, info.name, id);
+    assert.match(entry.text, new RegExp(`${info.uses} użyć`), id);
+    assert.ok(TOOL_IDS.includes(info.tool) && info.uses > 0 && info.level >= 1 && info.level <= 4, id);
+  }
+  // Strachy, gałąź, kózka i dach — tylko wygląd (bez liczby użyć).
+  for (const id of ["farma:strach-pirat", "farma:strach-robot", "farma:galaz-zlota", "farma:dom-grzybek"]) {
+    assert.doesNotMatch(byId.get(id).text, /użyć/, id);
+  }
 });

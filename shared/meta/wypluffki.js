@@ -188,18 +188,34 @@ export const CATALOG = Object.freeze([
   item("trojki:zlota-galaz", "Złota gałąź", 499, "epicki", "Gałąź Sówki w złocie."),
   item("trojki:ramka-disco", "Ramka planszy „Disco”", 599, "epicki", "Światełka dookoła planszy."),
   // --- Sowia Farma — dopiero po wdrożeniu Farmy (decyzja właściciela; Analiza 7b, W8) ---
-  item("farma:konewka-czajniczek", "Konewka-czajniczek", 399, "rzadki", "Podlewa jak zwykła konewka.", {
+  // Narzędzia (konewki, motyka, sierp) — decyzja z 2026-11-29: mocniejsze, ale z ograniczoną liczbą użyć (działanie
+  // i liczba użyć: SowiaFarma/data/items.js, PREMIUM_TOOLS); reszta rzeczy Farmy — tylko wygląd.
+  item(
+    "farma:konewka-czajniczek",
+    "Konewka-czajniczek",
+    399,
+    "rzadki",
+    "Podlewa 3 × 3 grządki i nie trzeba jej napełniać. 50 użyć.",
+    { requires: "farma" },
+  ),
+  item("farma:motyka-zlota", "Złota motyka-łopatka", 499, "epicki", "Kopie 5 × 3 grządki naraz. 50 użyć.", {
     requires: "farma",
   }),
-  item("farma:motyka-zlota", "Złota motyka-łopatka", 499, "epicki", "Tylko wygląd.", { requires: "farma" }),
-  item("farma:sierp-ksiezyc", "Sierp-księżyc", 499, "epicki", "Tylko wygląd.", { requires: "farma" }),
+  item("farma:sierp-ksiezyc", "Sierp-księżyc", 499, "epicki", "Zbiera 5 × 3 grządki naraz. 50 użyć.", {
+    requires: "farma",
+  }),
   item("farma:strach-pirat", "Strach-Sowa Pirat", 499, "epicki", "Straszy tak samo, ale z fasonem.", {
     requires: "farma",
   }),
   item("farma:strach-robot", "Strach-robot", 599, "epicki", "Bip-bup-hu.", { requires: "farma" }),
-  item("farma:konewka-humbak", "Konewka-humbak", 699, "epicki", "Woda leci z fontanny na grzbiecie.", {
-    requires: "farma",
-  }),
+  item(
+    "farma:konewka-humbak",
+    "Konewka-humbak",
+    699,
+    "epicki",
+    "Woda leci z fontanny na grzbiecie: 5 × 5 grządek, bez napełniania. 50 użyć.",
+    { requires: "farma" },
+  ),
   item("farma:galaz-zlota", "Gałąź do spania ze złotymi liśćmi", 699, "epicki", "Śpi się tak samo dobrze.", {
     requires: "farma",
   }),

@@ -527,6 +527,10 @@ przerabiać**:
   tam nie chodzić”), w przyszłości obszar przygód: np. przeganianie **chochlików Pracu Pracu** (znani „wrogowie”
   z innych gier — pasują stylem), zbieranie grzybów, ewentualnie walka.
 - **Przełącznik funkcji** `features.combat = false` w konfiguracji i pole `adventure` zarezerwowane w zapisie.
+- **Mikstury HP** (decyzja z 2026-11-29: „W przyszłości (drugi etap jak dodamy walkę) w sklepie z mikropłatnościami
+  będą też np misktrury do regeneracji HP.”) — gdy dojdzie walka, serduszka Sówki dostaną „zdrowie”, a w Sowim Butiku
+  za Wypluffki pojawią się mikstury, które je odnawiają (obok zwykłego odpoczynku — sen na gałęzi zawsze leczy, więc
+  mikstury przyspieszają, ale nie są konieczne).
 - **Testy** pilnują, że w pierwszej wersji żadne stworzenie nie może „zranić” Sówki ani zniszczyć więcej niż limit.
 
 ---
@@ -762,7 +766,7 @@ symulator (rozdz. 14).
 | **SowieCloud** | `"farma"` w `GAME_IDS` — po Twojej publikacji reguł |
 | **Sowia Dziupla** — tablica korkowa | karta-zdjęcie „Farma” z ruchomą ilustracją (Sówka podlewa grządkę, gołąb ucieka) i karteczką „Dzień 34 · 🪙 12 500” |
 | **Sowia Dziupla** — ozdoby | **roślinki z Farmy na półce** (nowa kategoria), widok za oknem „Farma”, zabawka „pluszowy warchlak”, dywan „w marchewki”, lampa-dynia |
-| **Wypluffki** (Analiza 7b, etap W8 — dopiero po wdrożeniu Farmy) | w Sowim Butiku (zakładka „Gry”): skórki narzędzi (np. Konewka-humbak), strachów i domu, Kózka-maskotka — tylko wygląd; poziom narzędzia widać zawsze po kolorowym pasku; oraz Wypluffkowy nawóz jakości (rozdz. 8.7) |
+| **Wypluffki** (Analiza 7b, etap W8 — dopiero po wdrożeniu Farmy) | w Sowim Butiku (zakładka „Gry”): **narzędzia z ograniczoną liczbą użyć** (decyzja z 2026-11-29 — Konewka-czajniczek, Konewka-humbak, Złota motyka-łopatka, Sierp-księżyc: działają jak narzędzie wyższego poziomu przez 50 użyć, potem wraca własne narzędzie z Warsztatu; `SowiaFarma/data/items.js`, `PREMIUM_TOOLS`), skórki strachów i domu, Kózka-maskotka — tylko wygląd; poziom własnego narzędzia widać zawsze po kolorowym pasku; oraz Wypluffkowy nawóz jakości (rozdz. 8.7); w drugim etapie (z walką) — mikstury HP (rozdz. 10.5) |
 | **„Jak grać?”** (`shared/meta/guides-data.js`) | instrukcja: Cel, Sterowanie (stuknięcie i przeciąganie), Dzień i sen, Pogoda, Gołębie i dziki, Miasteczko, Ulepszenia |
 | **Sowia Akademia** | metryki `farmaDays`, `farmaHarvest`, `farmaSold`, `farmaSpecies`, `farmaShooed`, `farmaOrders`; zadania dnia („Zbierz 15 plonów w Sowiej Farmie”, „Przepędź 3 gołębie”, „Zrealizuj zamówienie z tablicy”); osiągnięcia („Zielona łapka” — 25 gatunków, „Sowi strażnik” — 50 przepędzonych, „Przyjaciółka Sowiogrodu” — Ranga 5) |
 | **Galeria** | nowe zdjęcia z Pexels za cele w Farmie (sowy, kozy, humbaki, rośliny — tak jak dotąd; decyzja 15: także warchlaki i gołębie) |

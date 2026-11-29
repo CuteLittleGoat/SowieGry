@@ -2,7 +2,9 @@
 // wersji). Każde stworzenie ma opis zachowania: gdzie przychodzi, ile szkody może zrobić w nocy (limit), „odwagę” (ile
 // huknięć wytrzyma — dziś zawsze 1) i to, czy może zaszkodzić Sówce (dziś NIGDY — `harmsOwl: false`). Przepędzanie to
 // ogólna „akcja Sówki” z siłą i zasięgiem (`hoot`). Walka w przyszłości = kolejne akcje (np. machnięcie skrzydłem),
-// „zdrowie” stworzeń i flaga `features.combat` — ten sam mechanizm, bez przerabiania.
+// „zdrowie” stworzeń i flaga `features.combat` — ten sam mechanizm, bez przerabiania. Decyzja właściciela
+// z 2026-11-29: w drugim etapie (z walką) w Sowim Butiku za Wypluffki będą też mikstury do regeneracji HP — miejsce na
+// nie: zdolność / przedmiot „mikstura” obok serduszek Sówki (Analiza 8, rozdz. 10.5; Analiza 7b, rozdz. 10).
 import { FEATURES, PESTS } from "./config.js";
 import { HUHU_RANGE } from "./data/items.js";
 

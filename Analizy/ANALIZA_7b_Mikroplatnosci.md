@@ -545,7 +545,7 @@ Otwarcie jajka to krótka animacja pękającej skorupki.
 | zadania i osiągnięcia Akademii za wydawanie Wypluffków | dawałyby piórka (pośrednia wymiana) |
 | wymiana Wypluffków na piórka i odwrotnie | jak wyżej („Kantor: nieczynne”) |
 
-**Dwa wyjątki — Twoje decyzje z 2026-11-24:**
+**Wyjątki — Twoje decyzje z 2026-11-24 (1, 2) i z 2026-11-29 (3, 4):**
 
 1. **Miejsca 4 i 5 na półce Dziupli** — za granie albo za Wypluffki (rozdz. 5.1). To miejsce na ozdobę, a nie
    ułatwienie w grze.
@@ -554,6 +554,18 @@ Otwarcie jajka to krótka animacja pękającej skorupki.
    jak Złoty nawóz** z Koziego Sklepiku (ta sama szansa na lepszy plon), nie przyspiesza wzrostu, nie daje piórek, XP
    ani punktów Akademii. Różni się tylko wyglądem (puchate iskierki) i tym, że kupuje się go w paczce po 10.
    Pojawi się dopiero po wdrożeniu Farmy (W8).
+
+3. **Narzędzia Farmy z ograniczoną liczbą użyć** (decyzja z 2026-11-29: „Chcę, żeby przedmioty za mikropłatności do
+   gry z Farmą (np motyka, konewka) miały ograniczoną liczbę użyć (w ten sposób zachęcimy gracza do korzystania ze
+   sklepu).”). Konewka-czajniczek (3 × 3, bez napełniania), Konewka-humbak (5 × 5, bez napełniania), Złota
+   motyka-łopatka (5 × 3) i Sierp-księżyc (5 × 3) działają jak narzędzie wyższego poziomu, ale tylko przez **50 użyć**
+   (jedno użycie = jedno stuknięcie albo krok przeciągnięcia, w którym narzędzie coś zrobiło). Po zużyciu Sówka wraca do
+   własnego narzędzia z Warsztatu Pójdźki — poziomy kupione za Dziupaki zostają, nic nie ginie, a te same poziomy da się
+   zdobyć bez Wypluffków. Ponowny zakup dokłada 50 użyć; przy 5 zostałych gra raz o tym mówi (bez okienek — „Parodia,
+   ale bez natręctwa”). Strachy, gałąź do spania, Kózka-maskotka i dach-grzybek — dalej tylko wygląd. Działanie
+   i liczba użyć: `SowiaFarma/data/items.js` (`PREMIUM_TOOLS`); sprzedaż w Butiku — etap W8.
+4. **Na przyszłość (drugi etap Farmy, z walką):** w Sowim Butiku także **mikstury do regeneracji HP** (decyzja
+   z 2026-11-29) — razem z „furtką walki” (Analiza 8, rozdz. 10.5).
 
 **Test automatyczny pilnuje tego katalogu:** każda rzecz za Wypluffki należy do kategorii „wygląd” albo do listy dwóch
 wyjątków (lista dozwolonych rodzajów) i nie ma żadnego pola, które gry czytają jako działanie (mnożnik, czas, liczba, zasięg).
@@ -814,7 +826,7 @@ Resztą zajmuje się aplikacja:
 | **W5** | grafiki premium: ikonka, Wypluffkomat, skórki (palety + wzory), kostiumy, ozdoby Dziupli, gałąź i ramka w Trójkach (najpierw obrazek do akceptacji) | L (3 dni) |
 | **W6** | wygląd w grach: skórki i kostiumy (atlas), ślady (Ucieczka, Tory, Chmury, iskierki w Trójkach), głosy, tańce | M (1–2 dni) |
 | **W7** | „na deser”: jajko-niespodzianka, „reklama” za 0 Wypluffków, Mityczny Puch | S (1 dzień) |
-| **W8** | Sowia Farma: skórki narzędzi, strachów i domu, Kózka-maskotka, Wypluffkowy nawóz jakości — **dopiero po wdrożeniu Farmy** (Twoja decyzja; Analiza 8, etap F9) | S–M (1–2 dni, w budżecie Farmy) |
+| **W8** | Sowia Farma: narzędzia z ograniczoną liczbą użyć (decyzja z 2026-11-29 — wyjątek 3 w rozdz. 10), skórki strachów i domu, Kózka-maskotka, Wypluffkowy nawóz jakości — **dopiero po wdrożeniu Farmy** (Twoja decyzja; Analiza 8, etap F9) | S–M (1–2 dni, w budżecie Farmy) |
 | **W9** | dokumentacja (`docs/`, `Admin/docs/`, dokumentacja gier), `TESTY_NA_TELEFONIE.md` (SB1–SB7), `UWAGI_WLASCICIELA.md`, `STAN_PRAC.md` — na bieżąco w każdym etapie, zamknięcie na końcu | S |
 | **W10** | *w przyszłości, na Twoje polecenie:* kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina (rozdz. 8.3) | M (1–2 dni) |
 
