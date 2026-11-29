@@ -316,3 +316,48 @@ test("Sowi Bank w Dziupli (W4): „wpłynęło…” raz na doładowanie, ulotka
   assert.deepEqual(flyerFor("skorka:zlota"), { id: "skorka:zlota", label: "Złota", text: "OFERTA DNIA −20%" });
   assert.equal(flyerFor(null), null);
 });
+
+test("Dekorator (D4): ozdoby z rysunkiem, stany kafelków, zakup ozdoby za piórka", async () => {
+  const { DRAWN_DECOR } = await import("../../shared/dziupla/art.js");
+  const { buyDecor } = await import("../../shared/dziupla/state.js");
+  const { decorOptions, placedLabel } = await import("../../shared/dziupla/dekorator.js");
+  for (const id of DRAWN_DECOR) assert.ok(decorById(id), id);
+  for (const slot of SLOTS.filter((entry) => entry.default && !entry.photo)) {
+    assert.ok(DRAWN_DECOR.includes(slot.default), `${slot.id}: ozdoba domyślna ma rysunek`);
+  }
+  const context = unlockContext({ profile: profileWith({ goatsCaught: 4 }) });
+  const placed = resolvePlaced(null, context);
+  const rugs = new Map(decorOptions("dywan", context, placed).map((option) => [option.id, option]));
+  assert.equal(rugs.get("dywan:rozowy").state, "wybrane");
+  assert.equal(rugs.get("dywan:kozki").state, "wkrotce", "bez rysunku — Wkrótce (D5)");
+  const pots = new Map(decorOptions("doniczki", context, placed).map((option) => [option.id, option]));
+  assert.equal(pots.get("dziupla:doniczki-zlote").state, "premium");
+  assert.equal(pots.get("dziupla:doniczki-zlote").price, 499);
+  const premium = unlockContext({ profile: {}, wallet: { kupione: { "dziupla:doniczki-zlote": { at: 1 } } } });
+  assert.equal(
+    decorOptions("doniczki", premium, resolvePlaced(null, premium)).find((option) => option.premium).state,
+    "masz",
+  );
+  assert.equal(placedLabel("dywan", null), "Pusto");
+  assert.equal(placedLabel("dywan", "dywan:rozowy"), "Różowy");
+  assert.equal(
+    placedLabel("obrazek", "owl-01", [{ id: "owl-01", title: "Puchata obserwatorka" }]),
+    "Puchata obserwatorka",
+  );
+
+  // Zakup za piórka: dziennik decor:<id>, ozdoba od razu na swoim miejscu, reszta profil.shop bez zmian.
+  const profile = { shop: { wyglad: { skorka: "skorka:zlota" } }, academy: {} };
+  const cloud = { profile: () => profile, isReady: () => true, updateProfile: (mutator) => mutator(profile) };
+  let feathers = 50;
+  const academy = { spend: (cost) => (feathers >= cost ? ((feathers -= cost), true) : false) };
+  assert.deepEqual(buyDecor("dywan:rozowy", { cloud, academy }), { ok: false, reason: "unknown" });
+  assert.deepEqual(buyDecor("dziupla:doniczki-zlote", { cloud, academy }), { ok: false, reason: "unknown" });
+  assert.deepEqual(buyDecor("pinezki:serduszka", { cloud, academy, now: () => 7 }), { ok: true });
+  assert.equal(feathers, 30);
+  assert.equal(profile.shop.purchases["decor:pinezki:serduszka"], 7);
+  assert.deepEqual(profile.shop.wyglad, { skorka: "skorka:zlota" });
+  assert.equal(profile.dziupla.placed.pinezki, "pinezki:serduszka");
+  assert.deepEqual(buyDecor("pinezki:serduszka", { cloud, academy }), { ok: false, reason: "owned" });
+  assert.deepEqual(buyDecor("ramka:kwiatowa", { cloud, academy }), { ok: false, reason: "feathers" });
+  assert.equal(feathers, 30, "za mało piórek — nic nie zabiera");
+});

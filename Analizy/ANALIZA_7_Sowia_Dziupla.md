@@ -453,7 +453,7 @@ w CI — liczniki pracy (ile płócien rysuje się w spokoju) zamiast liczenia k
 | **D1** | katalog miejsc i ozdób, liczenie odblokowanych, `profil.dziupla`, zakupy + testy jednostkowe | M (2 dni) |
 | **D2** | scena dziupli (motyw domyślny), tablica korkowa z kartami gier, dolny pasek, Sówka — jako podgląd | L (3 dni) |
 | **D3** | Szafa (gatunki i stroje z zakupem) — ✅ 2026-11-29 razem z W4 (także skórki; ślad, głos i taniec „Wkrótce”) | M (1 dzień) |
-| **D4** | Dekorator: miejsca, arkusz, kłódki i postęp, zakup za piórka; półka z roślinkami z gier (3–5 miejsc) | M–L (2–3 dni) |
+| **D4** | Dekorator: miejsca, arkusz, kłódki i postęp, zakup za piórka; półka z roślinkami z gier (3–5 miejsc) — ✅ 2026-11-29 (lista miejsc zamiast „oddalenia” dziupli z makiety B; kategoria „Premium ✨”; ozdoby bez rysunku — „Wkrótce” do D5) | M–L (2–3 dni) |
 | **D5** | grafiki: motywy, widoki, ozdoby (ok. 35–45 SVG; najpierw obrazek do akceptacji) | L (2–3 dni) |
 | **D6** | „Więcej” (Akademia, Rekordy, Jak grać, Butik, Ustawienia), adresy, karteczki zadań i instalacji, powitania Sówki | M (1–2 dni) |
 | **D7** | przełączenie ekranu startowego po Twojej zgodzie, **usunięcie starego menu** (bez „Prostego widoku”), aktualizacja testów i dokumentacji (`docs/README.md`, `docs/Documentation.md`) — **przełączenie ✅ 2026-11-29** (zgoda: „Sowia Dziupla ma być domyślnie ekranem głównym jak się uruchamia grę (nie dostępne w demie).”): `index.html` = Dziupla, dawne menu tymczasowo `menu.html`; usunięcie dawnego menu po D6 | M (1–2 dni) |

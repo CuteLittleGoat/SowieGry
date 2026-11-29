@@ -373,7 +373,7 @@ const node = (html) => {
 /**
  * Wspólna logika sklepu dla Butiku i Szafy: createStore({ cloud, academy, platform, sound, topUp, now, games, onChange })
  * → { tiles(), tile(id), wallet(), bankOnline(), offerId(), purchase(id, trigger, { onDone }), wear(id), today(),
- *   message(tytuł, tekst, trigger), onChange }.
+ *   message(tytuł, tekst, trigger), confirm({ title, text, trigger, confirmLabel, onConfirm }), onChange }.
  * `topUp(trigger)` otwiera „Doładuj Wypluffki”, `onChange()` — po zakupie i zmianie wyglądu (przerysowanie Dziupli).
  */
 export function createStore({
@@ -408,6 +408,26 @@ export function createStore({
       title,
       content: text,
       actions: [{ label: "Rozumiem", primary: true, onClick: (close) => close() }],
+      onClose: () => trigger?.isConnected && trigger.focus?.({ preventScroll: true }),
+    });
+  }
+
+  /** Okno potwierdzenia (Anuluj / Kup) — np. zakup ozdoby za piórka w Dekoratorze. */
+  function confirm({ title, text, trigger, confirmLabel = "Kup", onConfirm }) {
+    openModal({
+      title,
+      content: text,
+      actions: [
+        { label: "Anuluj", onClick: (close) => close() },
+        {
+          label: confirmLabel,
+          primary: true,
+          onClick: (close) => {
+            close();
+            onConfirm?.();
+          },
+        },
+      ],
       onClose: () => trigger?.isConnected && trigger.focus?.({ preventScroll: true }),
     });
   }
@@ -572,7 +592,7 @@ export function createStore({
     else buyWithWypluffki(entry, trigger, onDone);
   }
 
-  return { tiles, tile, wallet, bankOnline, offerId, purchase, wear, today, message, onChange };
+  return { tiles, tile, wallet, bankOnline, offerId, purchase, wear, today, message, confirm, onChange };
 }
 
 // --- ekran Butiku --------------------------------------------------------------------------------------------------

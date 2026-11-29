@@ -12,6 +12,29 @@ export const WYPLUFFKA_SVG = `<svg class="dz-wypluffka" viewBox="0 0 32 32" aria
   <path d="M23 6.5l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#f4c542" stroke="${K}" stroke-width=".8"/>
 </svg>`;
 
+// Ozdoby, które mają już rysunek w pokoju (etap D4, 2026-11-29): ozdoby domyślne wszystkich miejsc (okno — Łąka,
+// lampa, ramka i tablica z pinezkami w CSS, szafa, poduszka, dywan, Monstera), Sowi storczyk jako duża roślina
+// (rysunek z Sowich Ogrodów) i złote doniczki (kolor w plants.js). Pozostałe są w Dekoratorze z naklejką „Wkrótce”
+// do etapu D5 (grafiki — najpierw obrazek do akceptacji). Lista tylko rośnie.
+export const DRAWN_DECOR = Object.freeze([
+  "wyglad:jasne-drewno",
+  "okno:laka",
+  "sufit:zarowka",
+  "ramka:drewniana",
+  "tablica:korek",
+  "pinezki:kolorowe",
+  "doniczki:gliniane",
+  "dziupla:doniczki-zlote",
+  "szafa:drewniana",
+  "miejsce:poduszka",
+  "dywan:rozowy",
+  "roslina:monstera",
+  "roslina:sowi-storczyk",
+]);
+
+/** Czy ozdoba ma już rysunek (da się ją postawić i zobaczyć). */
+export const isDrawn = (id) => DRAWN_DECOR.includes(id);
+
 // Okno: widok za oknem w okrągłej ramie (Łąka — ozdoba domyślna; inne widoki w D5).
 const WINDOWS = {
   "okno:laka": `<circle cx="50" cy="50" r="44" fill="#bfe9ff"/>

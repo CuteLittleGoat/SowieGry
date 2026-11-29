@@ -22,12 +22,13 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
 | D1   | Sowia Dziupla jako ekran startowy: tablica z grami, Sówka, półka (roślinki w całości), Więcej, dawne menu    | 2026-11-29 |
 | D2   | Szafa: gatunek za piórka, skórka na Sówce w Dziupli i w grach, „Bez skórki”, strój                          | 2026-11-29 |
+| D3   | Dekorator: roślinki z gier na półce, obrazek z Galerii, dywan pusto i z powrotem, kłódki i „Wkrótce”        | 2026-11-29 |
 | SB1  | Sowi Bank: panel admina — hasło, portfel z prezentem, doładowanie, korekta, historia                        | 2026-11-24 |
 | SB3  | Doładuj Wypluffki: pakiet → hu-hu na kozę → dowód wpłaty na jednym ekranie → zrzut dla Koziego Admina         | 2026-11-29 |
 | SB2  | „Sowi Bank: wpłynęło… 🎉” po zatwierdzeniu hu-hu przez Koziego Admina (raz)                                   | 2026-11-29 |
 | SB5  | Sowi Butik w Dziupli: dwie waluty, oferta dnia, skórka za Wypluffki z paragonem, „za mało”, wyciąg, VIP      | 2026-11-29 |
 
-Kolejność: najlepiej od góry (D1 → D2 → SB1 → SB3 → SB2 → SB5) — SB1 zakłada portfel, a SB2 i SB5 potrzebują
+Kolejność: najlepiej od góry (D1 → D2 → D3 → SB1 → SB3 → SB2 → SB5) — SB1 zakłada portfel, a SB2 i SB5 potrzebują
 Wypluffków na koncie. Reguły Firestore z portfelem są już opublikowane (2026-11-29).
 
 **Testy sprawdzone wcześniej** (Sowie Trójki T1–T9, przeniesienie bazy M1, Galeria G1–G3, płynność P1–P3, Sowie Ogrody
@@ -53,7 +54,7 @@ z tej listy 2026-11-29 na prośbę właściciela — są w historii repozytorium
    **Powinno być:** Akademia, Jak grać, Ustawienia i Galeria (na dolnym pasku) otwierają dawne menu na właściwej
    zakładce; w dawnym menu przycisk z domkiem w lewym górnym rogu (i „Wróć do Sowiej Dziupli” w ustawieniach) wraca
    do Dziupli.
-7. **Dekoruj** — zapowiedź Dekoratora (przyjdzie w kolejnym etapie).
+7. **Dekoruj** — Dekorator Dziupli (szczegóły w teście D3).
 8. Obróć telefon poziomo. **Powinno być:** dziupla po lewej, tablica po prawej.
 9. Wersja demo (`…/SowieGry/demo.html`): **powinno być** dawne menu demo, bez Dziupli; „Menu” w grze wraca do demo.
 
@@ -68,6 +69,19 @@ z tej listy 2026-11-29 na prośbę właściciela — są w historii repozytorium
    dopisek, że gatunek zobaczysz po zdjęciu skórki. **Bez skórki** przywraca gatunek.
 5. Otwórz dowolną grę z Sówką (np. Sowią Ucieczkę). **Powinno być:** Sówka w kolorach skórki (bez skórki — gatunku).
 6. **Ślad**, **Głos**, **Taniec** — na razie rzeczy z naklejką „Wkrótce”.
+
+## D3 — Dekorator Dziupli (etap D4)
+
+1. Stuknij **Dekoruj** na dolnym pasku. **Powinno być:** „Dekorator Dziupli” — półka (miejsca 1–3, a 4. i 5. z kłódką
+   i opisem, jak je zdobyć) i lista miejsc w pokoju z tym, co tam stoi.
+2. Zamknij ✕ i stuknij **puste miejsce na półce** (z „+”). **Powinno być:** „Półka — miejsce 2” (albo 3), roślinki
+   z rysunkami w trzech grupach: Sowie Ogrody, Łącz i Hoduj, Sowie Trójki; te, które już masz z gier, mają **Postaw**,
+   reszta — kłódkę i opis (np. „Sowie Ogrody — rozdział 9 (Ogród japoński)”).
+3. Postaw roślinkę. **Powinno być:** od razu stoi na półce w dziupli, doniczką na desce, z całymi liśćmi.
+4. **← Wszystkie miejsca** → **Obrazek**: wybierz inne odblokowane zdjęcie z Galerii (**Powieś**) — zmienia się obrazek
+   na ścianie.
+5. **Dywan**: **Pusto** — dywan znika; **Przywróć domyślne** — wraca różowy. Ozdoby bez rysunku mają „Wkrótce”.
+6. Zamknij aplikację i otwórz ją jeszcze raz. **Powinno być:** roślinki, obrazek i dywan tak, jak je ustawiono.
 
 ## SB1 — Sowi Bank: panel admina Wypluffków (etap W2)
 

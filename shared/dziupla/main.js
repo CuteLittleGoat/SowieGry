@@ -24,6 +24,7 @@ import { createOwlAnimator, drawOwl } from "../world/owl.js";
 import { NAV_ICONS, WYPLUFFKA_SVG, ceilingSvg, cushionSvg, rugSvg, vendingSvg, wardrobeSvg, windowSvg } from "./art.js";
 import { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } from "./bank.js";
 import { createStore, openShop } from "./butik.js";
+import { openDecorator } from "./dekorator.js";
 import { openTopUp } from "./doladuj.js";
 import { openWardrobe } from "./szafa.js";
 import { drawPotPlant, fitPlantScale, plantShapesFor } from "./plants.js";
@@ -119,9 +120,12 @@ function renderRoom() {
   shelf = [];
   for (let index = 1; index <= count; index += 1) {
     const id = placed[`polka-${index}`];
-    const slot = document.createElement("div");
+    // Miejsce na półce to przycisk: stuknięcie otwiera Dekorator z wyborem roślinki (etap D4).
+    const slot = document.createElement("button");
+    slot.type = "button";
     slot.className = `dz-slot${id ? "" : " is-empty"}`;
     slot.dataset.slot = `polka-${index}`;
+    slot.setAttribute("aria-label", `Miejsce ${index} na półce — ${id ? "zmień roślinkę" : "postaw roślinkę"}`);
     if (id) slot.dataset.plant = id;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
@@ -328,6 +332,8 @@ const store = createStore({
   },
 });
 const shop = (options = {}) => openShop({ store, cloud, topUp, ...options });
+// Dekorator Dziupli (etap D4): lista miejsc albo od razu wybór dla jednego miejsca (np. „polka-2”).
+const decorate = (trigger, slot = null) => openDecorator({ cloud, store, trigger, slot, onChange: () => renderRoom() });
 const openSzafa = (trigger, tab) => {
   wardrobe = openWardrobe({ store, cloud, atlas, tab, trigger });
   return wardrobe;
@@ -410,15 +416,10 @@ document.addEventListener("click", (event) => {
   const nav = event.target.closest("[data-dz-nav]");
   if (nav?.dataset.dzNav === "gry") {
     $("[data-dz-board]").scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
-  } else if (nav?.dataset.dzNav === "dekoruj") {
-    openModal({
-      title: "Dekorator Dziupli",
-      content:
-        "Wkrótce wybierzesz tu ozdoby: wygląd dziupli, widok za oknem, roślinki z gier na półce i wiele innych. " +
-        "Dekorator przyjdzie w kolejnym kroku.",
-      actions: [{ label: "Hu-hu!", primary: true, onClick: (close) => close() }],
-      onClose: () => nav.focus({ preventScroll: true }),
-    });
+  } else if (nav?.dataset.dzNav === "dekoruj") decorate(nav);
+  else if (event.target.closest("[data-dz-shelf-slots] .dz-slot")) {
+    const slot = event.target.closest(".dz-slot");
+    decorate(slot, slot.dataset.slot);
   } else if (nav?.dataset.dzNav === "szafa") openSzafa(nav);
   else if (nav?.dataset.dzNav === "wiecej") openMore(nav);
   else if (event.target.closest("[data-dz-more]")) openMore(event.target.closest("[data-dz-more]"));
@@ -496,6 +497,7 @@ cloud?.ready?.then(() => {
   const start = location.hash.slice(1);
   if (start === "butik") shop();
   else if (start === "szafa") openSzafa(null);
+  else if (start === "dekorator") decorate(null);
   else if (start === "doladuj") topUp(null);
 });
 cloud?.onProfileReload?.(refreshAll);
@@ -557,5 +559,6 @@ window.SowiaDziupla = Object.freeze({
   topUp,
   shop,
   wardrobe: (tab) => openSzafa(null, tab),
+  decorate: (slot) => decorate(null, slot),
   store,
 });

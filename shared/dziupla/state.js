@@ -3,6 +3,7 @@
 // zakupy za piórka, Wypluffki, Galeria), miejsca na półce i roślinki z gier. Czyste funkcje — bez strony i rysowania.
 // Odblokowanie wynika z postępu i nie jest zapisywane, więc ozdoba nie może „zniknąć” (liczniki tylko rosną).
 import { achievementProgress, normalizeAcademy } from "../meta/academy.js";
+import { SAVE_DELAY_MS, shopState } from "../meta/shop.js";
 import { ownedIds } from "../meta/wypluffki.js";
 import { CHAPTERS as GARDEN_CHAPTERS, PLANTS as GARDEN_PLANTS } from "../../SowieOgrody/ogrod/config.js";
 import { CHAINS, POT } from "../../LaczIHoduj/config.js";
@@ -191,4 +192,30 @@ export function markSeen(profile, key, at = Date.now()) {
   if (state.seen[key]) return false;
   profile.dziupla = { ...state, seen: { ...state.seen, [key]: at } };
   return true;
+}
+
+/**
+ * Zakup ozdoby za piórka w Dekoratorze (Analiza 7, rozdz. 6.4 pkt 3; etap D4): buyDecor(id, { cloud, academy, now })
+ * → { ok: true } albo { ok: false, reason: "unknown" (nie za piórka) | "owned" | "feathers" | "offline" }. Piórka
+ * odejmuje `academy.spend(cena)`, zakup trafia do dziennika `shop.purchases["decor:<id>"]` (zapis po jednym kluczu —
+ * nie ginie, lekcja z uwagi G3; reszta `profil.shop` bez zmian) i ozdoba od razu staje na swoim miejscu.
+ */
+export function buyDecor(id, { cloud, academy, now = () => Date.now() } = {}) {
+  const item = decorById(id);
+  if (!item?.feathers || item.premium) return { ok: false, reason: "unknown" };
+  if (!cloud?.updateProfile || !cloud.isReady?.() || !academy?.spend) return { ok: false, reason: "offline" };
+  const context = unlockContext({ profile: cloud.profile() });
+  if (isUnlocked(item, context)) return { ok: false, reason: "owned" };
+  if (!academy.spend(item.feathers)) return { ok: false, reason: "feathers" };
+  cloud.updateProfile(
+    (profile) => {
+      const state = shopState(profile);
+      state.purchases[decorPurchaseKey(id)] = now();
+      profile.shop = state;
+      placeDecor(profile, item.slot, id);
+    },
+    { delayMs: SAVE_DELAY_MS },
+  );
+  globalThis.dispatchEvent?.(new CustomEvent("sowie:shop-changed"));
+  return { ok: true };
 }

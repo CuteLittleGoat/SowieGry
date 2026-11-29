@@ -118,8 +118,13 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
   najszerszej i najwyższej z 81 roślinek (test pilnuje wszystkich).
 - `TESTY_NA_TELEFONIE.md` — zostały tylko testy, które czekają: D1, D2, SB1, SB3, SB2, SB5.
 
-**Dla Ciebie:** testy D1 → D2 → SB1 → SB3 → SB2 → SB5 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) (wszystko
-jest już na `main`).
+- **Dekorator Dziupli (D4)**: „Dekoruj” albo stuknięcie miejsca na półce — roślinki wyhodowane w grach na każde miejsce
+  półki (rysunki z gier, zablokowane z opisem), obrazek z Galerii, doniczki (gliniane / złote za Wypluffki), dywan
+  i inne miejsca: ozdoby za granie (kłódka i pasek postępu), za piórka i „Premium ✨”; ozdoby bez rysunku — „Wkrótce”
+  do D5 (grafiki — najpierw obrazek do Twojej akceptacji).
+
+**Dla Ciebie:** testy D1 → D2 → D3 → SB1 → SB3 → SB2 → SB5 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md)
+(wszystko jest już na `main`).
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
@@ -388,6 +393,7 @@ Bez zmian w kodzie gier.
 | D2 | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4 |
 | W3 | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł) |
 | D3 + W4 | **Szafa** (gatunki, stroje, skórki; ślad, głos i taniec — „Wkrótce”) i **wspólny Sowi Butik** w Dziupli: dwie waluty, zakładki Sówka / Dziupla / Gry / Wypluffki, filtr waluty, oferta dnia z odliczaniem, ogłoszenie i promocja admina, paragon, „Brakuje Ci… Może hu-hu na kozę?”, wyciąg z konta, regulamin, kantor, Sowi Klub (rysunki ryb, Śledź — uwaga V1), „wpłynęło…”, ulotka oferty dnia na tablicy, skórki widoczne we wszystkich grach (`linkSpecies`), zwrot w panelu cofa skórkę; tylko rzeczy z gotowym wyglądem do kupienia (W4a) | ✅ 2026-11-29 — **dla Ciebie:** testy SB5, D2, SB2 |
+| D4 | **Dekorator Dziupli**: lista miejsc, wybór roślinek z gier na półkę (także stuknięciem miejsca), obrazek z Galerii, ozdoby za granie / piórka / „Premium ✨”, „Pusto” i „Przywróć domyślne”; bez rysunku — „Wkrótce” | ✅ 2026-11-29 — **dla Ciebie:** test D3 |
 | D7a | **Sowia Dziupla ekranem głównym** (Twoja decyzja z 2026-11-29): `index.html` = Dziupla, dawne menu → `menu.html` (Galeria i „Więcej”), demo bez Dziupli, PWA v18; poprawka uciętych liści (D1b) | ✅ 2026-11-29 — usunięcie dawnego menu w D7, gdy Akademia, Rekordy, Jak grać, Galeria i Ustawienia będą w Dziupli (D6) |
 | D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
 | W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |

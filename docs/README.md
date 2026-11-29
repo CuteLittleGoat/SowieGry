@@ -20,7 +20,7 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
 2. Na tablicy przewijasz karty gier w górę i w dół. **Graj** otwiera grę, **?** pokazuje, jak grać.
 3. Stuknij Sówkę — przywita się „hu-hu!”.
 4. Na półce stoją roślinki z gier (na start Monstera z Sowich Ogrodów) — w doniczkach na desce, z całymi liśćmi;
-   kolejne miejsca i ozdoby dojdą w Dekoratorze.
+   roślinki na półce wybierasz w Dekoratorze (punkt 8).
 5. U góry są Twoje piórka i **Wypluffki** — udawana waluta (nikt nic nie płaci). Zielony **+** przy liczniku otwiera
    **Doładuj Wypluffki**: wybierz pakiet, „zapłać” hu-hu na kozę, a na końcu zobaczysz dowód wpłaty z obrazkiem.
    **Zrób zrzut ekranu i wyślij go Koziemu Adminowi** (albo stuknij „Udostępnij obrazek”). Gdy Kozi Admin zatwierdzi
@@ -35,7 +35,13 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
 7. **Szafa** — szafa na podłodze albo **Szafa** na dolnym pasku: duża Sówka i zakładki Gatunki, Stroje, Skórki, Ślad,
    Głos, Taniec. Stuknij **Załóż**, żeby zmienić wygląd, albo cenę, żeby kupić (ten sam zakup co w Butiku). Skórka
    zmienia kolory Sówki we wszystkich grach; **Bez skórki** przywraca wybrany gatunek.
-8. **Więcej** — Sowi Butik, Szafa i odnośniki do dawnego menu z zakładkami (Sowia Akademia i Rekordy, Jak grać,
+8. **Dekoruj** (dolny pasek) — Dekorator Dziupli: lista miejsc w pokoju. **Półka:** stuknij miejsce (albo samo
+   miejsce na półce w dziupli) i wybierz roślinkę wyhodowaną w grach — z Sowich Ogrodów, Łącz i Hoduj i Sowich Trójek
+   (zablokowane mają kłódkę i opis, skąd je wziąć); 4. i 5. miejsce odblokujesz graniem albo kupisz w Sowim Butiku.
+   **Obrazek:** dowolne odblokowane zdjęcie z Galerii. **Doniczki, dywan, okno i inne miejsca:** ozdoby za granie
+   (kłódka z paskiem postępu), za piórka i „Premium ✨” za Wypluffki. Ozdoby z naklejką **Wkrótce** dojdą, gdy powstaną
+   ich rysunki. „Pusto” zdejmuje ozdobę, „Przywróć domyślne” wraca do wyglądu na start. Zmiany widać od razu.
+9. **Więcej** — Sowi Butik, Szafa i odnośniki do dawnego menu z zakładkami (Sowia Akademia i Rekordy, Jak grać,
    Ustawienia, „Dawne menu z zakładkami”). **Galeria** na dolnym pasku też otwiera dawne menu.
 
 ## Dawne menu z zakładkami (`menu.html`)

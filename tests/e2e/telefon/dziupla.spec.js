@@ -1,5 +1,5 @@
 // Sowia Dziupla — ekran startowy `index.html` (Analiza 7; od D2, do 2026-11-29 podgląd `dziupla.html`), „Doładuj
-// Wypluffki” (Analiza 7b, W3), Sowi Butik (W4) i Szafa (D3) na telefonie,
+// Wypluffki” (Analiza 7b, W3), Sowi Butik (W4), Szafa (D3) i Dekorator (D4) na telefonie,
 // emulator Firestore. Dziupla otwierana w nowej karcie (WebKit zgłasza przerwane przejściem zapytania kanału
 // Firestore jako błędy strony — jak w rekordy.spec.js).
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
@@ -113,9 +113,12 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
   const before = await bubble.textContent();
   await dziupla.locator("[data-dz-owl]").tap();
   await expect(bubble).not.toHaveText(before);
+  // „Dekoruj” — Dekorator Dziupli (od D4): lista miejsc (5 na półce i 13 w pokoju).
   await dziupla.locator('[data-dz-nav="dekoruj"]').tap();
-  await expect(dziupla.getByRole("dialog", { name: "Dekorator Dziupli" })).toBeVisible();
-  await dziupla.getByRole("button", { name: "Hu-hu!" }).tap();
+  const decor = dziupla.getByRole("dialog", { name: "Dekorator Dziupli" });
+  await expect(decor).toBeVisible();
+  await expect(decor.locator("[data-place], [data-place-locked]")).toHaveCount(18);
+  await decor.locator("[data-sheet-close]").tap();
   await dziupla.locator('[data-dz-nav="wiecej"]').tap();
   const more = dziupla.getByRole("dialog", { name: "Więcej" });
   await expect(more.getByRole("link", { name: "Dawne menu z zakładkami" })).toHaveAttribute("href", "menu.html");
@@ -345,4 +348,60 @@ test("Szafa (D3): gatunek za piórka, skórka widoczna na Sówce, „Bez skórki
   await expect(again.page.getByRole("dialog")).toHaveCount(0);
   expect(errors).toEqual([]);
   expect(again.errors).toEqual([]);
+});
+
+test("Dekorator (D4): roślinka na 2. miejscu półki, dywan pusto i z powrotem, złote doniczki za Wypluffki (emulator)", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  await seedDoc(project, "sowiegry_wypluffki/portfel", {
+    schemaVersion: 1,
+    saldo: 1000,
+    doladowano: 1000,
+    wydano: 0,
+    kupione: {},
+  });
+  const { page: dziupla, errors } = await openDziupla(page.context(), project);
+  await page.close();
+  await expect(dziupla.locator("[data-dz-saldo]")).toHaveText("1000");
+
+  // Stuknięcie pustego miejsca na półce → wybór roślinki dla tego miejsca.
+  await dziupla.locator('[data-dz-shelf-slots] [data-slot="polka-2"]').tap();
+  const decor = dziupla.getByRole("dialog", { name: "Dekorator Dziupli" });
+  await expect(decor.locator(".dz-decor-title")).toHaveText("Półka — miejsce 2");
+  await expect(decor.locator('[data-tile="ogrody:monstera"] [data-pick]')).toHaveText("Postaw");
+  await expect(decor.locator('[data-tile="ogrody:palma"]')).toContainText("🔒");
+  await decor.locator('[data-tile="ogrody:monstera"] [data-pick]').tap();
+  await expect(decor.locator('[data-tile="ogrody:monstera"] [data-pick]')).toHaveText("Stoi tu");
+  await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.shelf()[1].id)).toBe("ogrody:monstera");
+  await expect
+    .poll(async () => (await readDoc(project, "sowiegry/profil"))?.dziupla?.placed?.["polka-2"])
+    .toBe("ogrody:monstera");
+
+  // Lista miejsc: 2. miejsce z Monsterą, 4. i 5. zablokowane; Dywan → Pusto → Przywróć domyślne; „W kózki” — Wkrótce.
+  await decor.locator("[data-decor-back]").tap();
+  await expect(decor.locator('[data-place="polka-2"]')).toContainText("Monstera");
+  await expect(decor.locator('[data-place-locked="polka-4"]')).toContainText("5. poziom Sowiej Akademii");
+  await decor.locator('[data-place="dywan"]').tap();
+  await expect(decor.locator('[data-tile="dywan:rozowy"] [data-pick]')).toHaveText("Stoi tu");
+  await expect(decor.locator('[data-tile="dywan:kozki"] button')).toHaveText("Wkrótce");
+  await decor.locator("[data-pick-empty]").tap();
+  await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.placed().dywan)).toBe(null);
+  await expect(dziupla.locator("[data-dz-rug]")).toBeEmpty();
+  await decor.locator("[data-pick-default]").tap();
+  await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.placed().dywan)).toBe("dywan:rozowy");
+
+  // Złote doniczki — Premium ✨: zakup jak w Sowim Butiku → „Postaw teraz”.
+  await decor.locator("[data-decor-back]").tap();
+  await decor.locator('[data-place="doniczki"]').tap();
+  await decor.locator('[data-tile="dziupla:doniczki-zlote"] [data-buy-premium]').tap();
+  await dziupla.getByRole("dialog", { name: "Kupić za Wypluffki?" }).getByRole("button", { name: "Kup" }).tap();
+  const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+  await expect(receipt.locator("[data-receipt]")).toContainText("Złote doniczki");
+  await receipt.getByRole("button", { name: "Postaw teraz" }).tap();
+  await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.placed().doniczki)).toBe("dziupla:doniczki-zlote");
+  await expect(decor.locator('[data-tile="dziupla:doniczki-zlote"] [data-pick]')).toHaveText("Stoi tu");
+  await decor.locator("[data-sheet-close]").tap();
+  await expect(decor).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

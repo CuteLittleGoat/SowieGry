@@ -3,7 +3,7 @@
 // Od v18 (2026-11-29) ekranem startowym jest Sowia Dziupla (index.html): w SHELL są jej moduły (shared/dziupla/) i to,
 // co importują (rysunki roślinek z SowieOgrody/ogrod/ i LaczIHoduj/config.js), a dawne menu — jako menu.html.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v18";
+const VERSION = "sowiegry-v19";
 const SHELL = [
   "./",
   "index.html",
@@ -42,6 +42,7 @@ const SHELL = [
   "shared/dziupla/art.js",
   "shared/dziupla/bank.js",
   "shared/dziupla/butik.js",
+  "shared/dziupla/dekorator.js",
   "shared/dziupla/doladuj.js",
   "shared/dziupla/items.js",
   "shared/dziupla/plants.js",
