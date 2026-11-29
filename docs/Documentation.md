@@ -34,7 +34,7 @@ shared/
   world/                  (Sowi Świat — tokeny kolorów, czcionka, Sówka, gatunki sów, katalog grafik postaci)
   ui/                     (wspólny interfejs gier: HUD, komunikaty, okna, menu pauzy, ekran wyników, ui.css)
   meta/                   (SowieProgress — zdarzenia; academy.js — Sowia Akademia; shop.js — Sowi Butik; wypluffki.js — Wypluffki: katalog i zasady (Analiza 7b); missions.js — misje garderoby; guides-data.js — instrukcje)
-  dziupla/                (Sowia Dziupla — moduły ES (Analiza 7, od D1): items.js — miejsca i ozdoby, state.js — zapis, odblokowania, półka z roślinkami z gier)
+  dziupla/                (Sowia Dziupla — moduły ES (Analiza 7, od D1): items.js — miejsca i ozdoby, state.js — zapis, odblokowania, półka z roślinkami z gier; od D2: main.js — strona podglądu dziupla.html, art.js — rysunki pokoju, plants.js — doniczki i roślinki, doladuj.js — „Doładuj Wypluffki” (W3), dziupla.css)
   menu/                   (menu główne — moduły ES: zakładki Gry, Jak grać, Galeria, Sowa; menu.css; menu wersji demo)
 SowiaUcieczka/            (Sowia Ucieczka — przebudowany SowaRunner, moduły ES na Sowim Silniku; docs/)
 SowieTory/                (Sowie Tory — przebudowana Sowa3 (E5), moduły ES na Sowim Silniku; docs/)
@@ -678,6 +678,72 @@ etapy. Do przełączenia (D7) obecne menu zostaje ekranem startowym.
 - `placeDecor(profil, miejsce, id)` — zmiana jednego miejsca (do `updateProfile`; zapis klucz po kluczu), nieznane
   miejsce odrzucone; `markSeen(profil, klucz, czas)` — „Nowe!” obejrzane.
 
+### Podgląd `dziupla.html` (etap D2) i „Doładuj Wypluffki” (etap W3)
+
+Do przełączenia ekranu startowego (D7) Dziupla jest osobną stroną **`dziupla.html`** (przycisk „Wypróbuj Sowią
+Dziuplę” w menu: Sowa → Ustawienia, `[data-dziupla-preview]` w `shared/menu/owl-tab.js`). Obecne menu `index.html`
+jest bez zmian.
+
+- **`dziupla.html`** — `<body class="dziupla" data-sowie-menu data-dziupla>` (atrybut `data-sowie-menu` tworzy na
+  stronie Sowią Akademię); style `shared/cute-ui.css`, `shared/world/tokens.css`, `shared/ui/ui.css`,
+  `shared/dziupla/dziupla.css`; skrypty jak w menu (`config/firebase-config.js`, `sowie-platform.js`, `sowie-cloud.js`,
+  `password-gate.js`, `owl-gallery.js` z `defer`) i moduł `shared/dziupla/main.js`. Układ `div.dz-app` (siatka 5
+  wierszy): `header.dz-top` (logo, pigułka piórek `[data-dz-feathers]`, pigułka Wypluffków `[data-dz-wypluffki]`
+  z ikonką, saldem `[data-dz-saldo]` i zielonym „+” `.dz-plus`, ustawienia `[data-dz-more]`), `section.dz-wall`
+  (lampa `[data-dz-ceiling]`, obrazek `[data-dz-picture]` → Galeria, półka `[data-dz-shelf]` z miejscami
+  `[data-dz-shelf-slots]` i deską `[data-dz-shelf-board]`, okno `[data-dz-window]`), `section.dz-board` (tablica
+  korkowa; przewija się tylko `[data-dz-board]`: karteczka zadań `[data-dz-tasks]`, karty gier `[data-dz-cards]`,
+  karta instalacji `[data-dz-install]`), `section.dz-floor` (dywan, szafa `[data-dz-wardrobe]` → `index.html#sowa`,
+  Wypluffkomat `[data-dz-vending]`, poduszka i Sówka `[data-dz-owl]` z płótnem, dymek `[data-dz-bubble]`, duża roślina
+  `[data-dz-plant]`), `nav.dz-nav` (Gry, Szafa → `index.html#sowa`, Dekoruj, Galeria → `index.html#galeria`, Więcej).
+- **`main.js`** — ikony (`ICONS` i `NAV_ICONS`), komunikaty `window.SowieNotifications`, dźwięk (`klik`, `hu-hu`,
+  `zakup`, `rekord` jak w menu), atlas postaci (`linkSpecies` — gatunek z Butiku). `renderRoom()` — `resolvePlaced(
+  profil.dziupla, unlockContext({ profile, wallet }))`: lampa, okno, szafa, Wypluffkomat, poduszka, dywan (rysunki
+  z `art.js`), obrazek (miniatura `SowieOwlGallery.thumbUrl(zdjęcie, 400)`), półka — tyle miejsc, ile `shelfSlots`,
+  każde `div.dz-slot` (`data-slot`, `data-plant`, puste `is-empty` z „+”) z płótnem. Roślinki na półce i duża roślina
+  (`BIG_PLANTS`: Monstera, Sowi storczyk) — `drawPotPlant` z `plants.js` na płótnie, którego **dół = górna krawędź
+  deski**, doniczka rysowana z `bottom` = wysokość płótna (uwaga D1a — nic nie „lewituje”). Tablica — `renderGameCards`
+  z `shared/menu/games.js` (te same karty co w menu, bez krętej ścieżki), `drawCardArt` tylko dla widocznych kart
+  (`IntersectionObserver` z korzeniem tablicy), „?” → okno „Jak grać” (`renderGuide`). Sówka (`createOwlAnimator`,
+  `drawOwl` w stroju z Garderoby) — stuknięcie: podskok, radość, „hu-hu” i kolejne powitanie (`GREETINGS`). Piórka
+  z `SowieAcademy.snapshot().feathers`, saldo z `cloud.bank.onWallet` („–”, gdy portfel nieznany). „+” i Wypluffkomat
+  → `openTopUp` (niżej). „Dekoruj” — okno „Dekorator Dziupli” (wkrótce — etap D4), „Więcej” i ustawienia — okno
+  z odnośnikami do zwykłego menu (Akademia i Rekordy, Jak grać, Sowi Butik i Garderoba, Ustawienia, „Wróć do zwykłego
+  menu”). Pętla `createLoop` 30 kl./s: Sówka, widoczne karty, roślinki co trzecią klatkę; przy ograniczeniu ruchu
+  jedna nieruchoma klatka. Hak `window.SowiaDziupla` (`placed`, `shelf` — geometria płócien i doniczek, `board`,
+  `atlas`, `frames`, `animating`, `topUp`).
+- **`art.js`** — rysunki SVG jako tekst (bez dodatkowych pobrań): `WYPLUFFKA_SVG` (ikonka Wypluffki — puchata kulka
+  z błyskiem i złotą gwiazdką), `windowSvg` (okrągłe okno z widokiem „Łąka”), `ceilingSvg` (lampa), `wardrobeSvg`
+  (szafa z serduszkami), `vendingSvg` (Wypluffkomat — automat z kulkami), `cushionSvg`, `rugSvg`, `NAV_ICONS`
+  (`brush`, `more`). To rysunki ozdób domyślnych; pozostałe ozdoby — etap D5 (najpierw obrazek do akceptacji).
+- **`plants.js`** — `POT` (26 × 20 jednostek, jak w Sowich Ogrodach), `plantLook(id)` (Ogrody — gatunek z
+  `SowieOgrody/ogrod/config.js`; Łącz i Hoduj i Trójki — liście w kolorze rośliny z kwiatkiem: złotym, diamentowym albo
+  tęczowym od poziomu 5), `drawPotPlant(context, shapes, id, { x, bottom, scale, stage, time, pot })` — doniczka
+  (trapez z cieniem brzegu, kolor z ozdoby „Doniczki”) **stoi dolną krawędzią na `bottom`**, roślina z
+  `createPlantShapes` nad doniczką (Ogrody) albo liście; zwraca `{ top, bottom }`.
+- **`dziupla.css`** — zmienne `--dz-wall` `clamp(84px, 15dvh, 124px)` i `--dz-floor` `clamp(112px, 21dvh, 168px)`,
+  siatka `grid-template-columns: minmax(0, 1fr)` (nic nie rozpycha strony w bok); motyw „Jasne drewno” (słoje —
+  `repeating-radial-gradient`); pigułki z obramowaniem, „+” pulsuje (`dz-pulse`, bez ruchu przy ograniczeniu ruchu);
+  tablica: rama 8 px `#a8743f`, korek `#c99a63` w kropki, karty jak przypięte zdjęcia (biała ramka, przechylenie
+  ±1,2°, pinezka `::before` w 6 kolorach), rekord na żółtej karteczce w rogu (bez rekordu — bez karteczki), „Jak grać?”
+  jako „?”; podłoga z elementami w procentach wysokości `--dz-floor`; dolny pasek 5 kolumn (min. 52 px); do 360 px
+  szerokości mniejsze logo i pigułki; telefon poziomo — dziupla po lewej, tablica po prawej na całą wysokość.
+- **`doladuj.js`** (Analiza 7b, rozdz. 7 — W3) — `openTopUp({ cloud, sound, cosmetic, trigger })`: pełny ekran
+  `div.dz-topup` (`role="dialog"`, Escape i ✕ zamykają): (1) **pakiety** — saldo, karty `[data-pack]` z naklejkami,
+  kwotą, gratisem i „ceną” w hu-hu (Pakiet Startowy znika, gdy już wzięty albo jego bonus jest w portfelu), kolejka
+  czekających próśb „(N/3)”, „Regulamin Sowiego Banku” (`REGULAMIN` — „§3 Kozi Admin ma zawsze rację.”); (2) **metoda
+  płatności** — `METHODS`: tylko „Hu-hu na kozę”, karta i BLIK wyszarzone z napisem „Banki nie akceptują wypluffków”,
+  „Szyszki — wkrótce”; (3) **„Przetwarzanie płatności…”** — wirująca sówka i napisy `PROCESSING` co 650 ms (stuknięcie
+  pomija), w tym czasie `requestTopUp` z `wypluffki.js`; odmowa → `TOPUP_REASONS` (np. „Sowi Bank przetwarza Twoje
+  poprzednie hu-hu. Koza musi odpocząć.”); (4) **dowód wpłaty** `[data-topup-proof]` (`data-scene`) — obrazek
+  `sceneSvg(sceneFor(kwota), url, { cosmetic })` (warstwy atlasu w kolorach gatunku gracza — `partUrl` pobiera SVG,
+  `recolorOwl`, data URL — strój z Garderoby, dorysowany otwarty dziobek; wariant cichy: „Hu Hu”, skrzydła w dół,
+  koza mruga; głośny: „HU HU!”, skrzydła poziomo, fale, koza podskakuje; z humbakiem: zatoka, mokra koza), dane
+  (pakiet, kwota, zapłacono, kod `[data-topup-code]`, data, status „czeka na Koziego Admina ⏳” albo bez internetu
+  „zapisze się po powrocie internetu”), „📸 Zrób zrzut ekranu i wyślij go Koziemu Adminowi”, „Udostępnij obrazek”
+  (`proofSvg` — cały dowód 600 × 760 → płótno 1200 × 1520 → PNG → `navigator.share` z plikiem, bez obsługi —
+  pobranie pliku `sowi-bank-<kod>.png`) i „Gotowe”; dźwięk „hu-hu”. Cały dowód mieści się na ekranie 320 × 568.
+
 ## Dźwięki (`assets/audio/`, `scripts/make-audio.mjs`) — etap E2c
 
 Wszystkie dźwięki są syntezowane kodem (własna twórczość, CC0 — `assets/audio/LICENSES.md`); `node scripts/make-audio.mjs` (ok. 35 s) generuje pliki i manifest, wynik jest powtarzalny (generator losowy `mulberry32` z ziarnem zależnym od nazwy). Zależność deweloperska `@breezystack/lamejs` **1.2.7** (czysty JavaScript, LGPL-3.0) koduje MP3; nie trafia na stronę.
@@ -781,7 +847,7 @@ Pełny zestaw uruchamiany przed każdym wypchnięciem na `main` i w CI (`.github
 | składnia                | `npm run syntax` (`scripts/check-syntax.sh`) | `node --check` dla każdego pliku `.js` poza `node_modules/`, `.git/`, `playwright-report/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | lint                    | `npm run lint`                               | ESLint 9 (`eslint.config.js`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | formatowanie            | `npm run format:check`                       | Prettier 3 (`.prettierrc.json`: szerokość 120, 2 spacje, średniki, cudzysłowy podwójne, przecinki końcowe) dla plików konfiguracyjnych, `firebase.json`, `manifest.webmanifest`, `sw.js`, `shared/engine/`, `shared/world/`, `shared/ui/`, `shared/meta/`, `shared/menu/`, `SowiaUcieczka/`, `SowieTory/`, `SowaWChmurach/`, `SowieOgrody/ogrod/` i `LaczIHoduj/` (także HTML, CSS i dokumentacja gier), `lab/main.js`, `lab/characters.js`, `lab/sound.js`, `lab/interface.js`, `lab/lab.css`, `scripts/make-icons.cjs`, `scripts/make-audio.mjs`, `assets/audio/audio.json`, workflow i katalogów `tests/e2e`, `tests/unit`, `tests/rules` |
-| HTML                    | `npm run html`                               | `html-validate` (`.htmlvalidate.json`) dla `index.html`, `demo.html`, stron sześciu gier (`SowiaUcieczka/`, `SowieTory/`, `SowaWChmurach/`, `SowieOgrody/`, `LaczIHoduj/`, `SowieTrojki/`), `lab/index.html` (do 2026-11-02 także stron przekierowań — usuniętych w zadaniu 9.5)                                                                                                                                                                                                                                                                                                                                                                                           |
+| HTML                    | `npm run html`                               | `html-validate` (`.htmlvalidate.json`) dla `index.html`, `demo.html`, od D2 `dziupla.html`, od W2 `Admin/index.html`, stron sześciu gier (`SowiaUcieczka/`, `SowieTory/`, `SowaWChmurach/`, `SowieOgrody/`, `LaczIHoduj/`, `SowieTrojki/`), `lab/index.html` (do 2026-11-02 także stron przekierowań — usuniętych w zadaniu 9.5)                                                                                                                                                                                                                                                                                                                                                                                           |
 | jednostkowe             | `npm run test:unit`                          | `node --test tests/unit/*.test.mjs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | reguły i przeglądarkowe | `npm run test:e2e`                           | emulator Firestore: `firebase emulators:exec --only firestore --project demo-sowiegry "npm run test:rules && playwright test"` — najpierw testy reguł (`test:rules` = `node --test tests/rules/*.test.mjs`, wymaga działającego emulatora), potem Playwright; od kroku T0 także `npm run test:browser` — sam Playwright na emulatorze (zadanie `webkit` w CI)                                                                                                                                                                                                                                                                                                                                                                                 |
 
@@ -841,6 +907,8 @@ Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przegląd
 `tory.spec.js` (E5 — Sowie Tory, podgląd): opis w `SowieTory/docs/Documentation.md`, rozdział „Testy”.
 
 `lacz.spec.js` (E8 — Łącz i Hoduj, od E8e gra „szklarnia”): opis w `LaczIHoduj/docs/Documentation.md`, rozdział „Testy” (tam też test jednostkowy `tests/unit/lacz-plansza.test.mjs` — m.in. to, że plansza nigdy nie blokuje się bez wyjścia).
+
+`dziupla.spec.js` (Analiza 7 D2 i 7b W3, emulator): przycisk „Wypróbuj Sowią Dziuplę” w ustawieniach menu; Dziupla w nowej karcie — 6 kart gier na tablicy (pierwsza „Graj” → `SowiaUcieczka/`), bez przewijania w bok, 3 miejsca na półce z Monsterą na 1., **dół płótna roślinki = górna krawędź deski (±1 px) i dół doniczki = dół płótna** (uwaga D1a), stuknięcie Sówki zmienia dymek, „Dekoruj” i „Więcej” (powrót do zwykłego menu); „Doładuj Wypluffki” z portfelem 500: 6 pakietów, karta i BLIK wyłączone z napisem „Banki nie akceptują wypluffków”, Kieszeń → dowód wpłaty w wariancie głośnym („HU HU!”), „czeka na Koziego Admina ⏳”, „wyślij go Koziemu Adminowi”, kod HU-XXXX-XX, cały dowód na ekranie (telefony w pionie), prośba w bazie; Garstka → wariant cichy „Hu Hu”; trzecia prośba przechodzi, czwarta — „Koza musi odpocząć”; bez błędów strony.
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 

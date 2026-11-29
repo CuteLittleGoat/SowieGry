@@ -88,6 +88,16 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 3. Obejrzyj makietę obrazka „Sówka robi HU HU! na kozę”
    ([`ANALIZA_7b_huhu_makieta.png`](ANALIZA_7b_huhu_makieta.png)) — napisz, czy może tak być.
 
+**2026-11-29 (podgląd Sowiej Dziupli i „Doładuj Wypluffki” — punkt 0.8):**
+- Twoje uwagi do makiety (W1f) są wprowadzone: „Hu Hu” w najtańszym wariancie, w grze „Kozi Admin”, bez podpowiedzi
+  o zrzucie. Wariant obrazka zależy od kwoty: do 499, od 500 do 4999 i od 5000 Wypluffków.
+- **Podgląd Sowiej Dziupli** (D2): Menu → Sowa → Ustawienia → **Wypróbuj Sowią Dziuplę**. Obecne menu działa bez zmian.
+- **„Doładuj Wypluffki”** (W3): zielony „+” w Dziupli → pakiet → hu-hu na kozę → dowód wpłaty dla Koziego Admina.
+
+**Dla Ciebie:**
+1. Testy D1 i SB3 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
+2. Prośby z SB3 trafią do panelu po publikacji reguł (test SB1).
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
@@ -352,6 +362,8 @@ Bez zmian w kodzie gier.
 | W2 | **panel admina** https://cutelittlegoat.github.io/SowieGry/Admin/ (hasło „KoziAdmin”): założenie portfela z prezentem, „Hu-hu w kolejce” (zatwierdź / inna kwota / odrzuć — każda prośba tylko raz), doładowanie ręczne i korekta, zwroty zakupów, ogłoszenie i promocja, historia; `sw.js` v16 (panel zawsze z sieci), instrukcja `Admin/docs/README.md`, test e2e na telefonach | ✅ 2026-11-24 — **dla Ciebie:** opublikuj reguły z Analizy 7b, Załącznik B (= `firestore.rules`), wejdź do panelu, załóż portfel z prezentem i zrób test SB1 (`TESTY_NA_TELEFONIE.md`) |
 | D1 | Sowia Dziupla — dane i zasady: `shared/dziupla/items.js` (13 miejsc, 53 ozdoby za granie i piórka + 22 za Wypluffki, półka 3–5 miejsc), `state.js` (`profil.dziupla`, odblokowania z liczników Akademii, piórek, Wypluffków i Galerii, 81 roślinek z gier na półkę, co stoi w pokoju), Łącz i Hoduj zapisuje liczbę połączeń w podsumowaniu, 10 testów jednostkowych | ✅ 2026-11-24 — gracz jeszcze nic nie widzi |
 | W3 (makieta) | obrazek „Sówka robi HU HU! na kozę” — dowód wpłaty w trzech wariantach pakietów: [`ANALIZA_7b_huhu_makieta.png`](ANALIZA_7b_huhu_makieta.png) (Analiza 7b, rozdz. 7.5) | ✅ zaakceptowana z poprawkami 2026-11-29 (W1f: „Hu Hu” w wariancie cichym, skrzydła, „Kozi Admin”, bez podpowiedzi o zrzucie; warianty według kwoty: do 499, 500–4999, od 5000) |
+| D2 | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4 |
+| W3 | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł) |
 | D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
 | W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |
 | F | Sowia Farma — F0–F10 ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ później |

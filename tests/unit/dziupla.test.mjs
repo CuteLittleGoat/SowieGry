@@ -195,3 +195,34 @@ test("profil z polem dziupla ma ≤ 30 pól najwyższego poziomu (reguła Firest
   };
   assert.ok(Object.keys(profile).length <= 30, String(Object.keys(profile).length));
 });
+
+test("„Doładuj Wypluffki” (W3): metody płatności, regulamin z Kozim Adminem, obrazek według kwoty", async () => {
+  const { METHODS, REGULAMIN, PROCESSING, TOPUP_REASONS, sceneSvg, sceneFiles, proofSvg } =
+    await import("../../shared/dziupla/doladuj.js");
+  const { sceneFor, packageById } = await import("../../shared/meta/wypluffki.js");
+  assert.deepEqual(
+    METHODS.filter((method) => method.enabled).map((method) => method.id),
+    ["huhu"],
+  );
+  for (const id of ["karta", "blik"]) {
+    assert.equal(METHODS.find((method) => method.id === id).note, "Banki nie akceptują wypluffków");
+  }
+  assert.match(REGULAMIN[2], /Kozi Admin ma zawsze rację/);
+  assert.equal(PROCESSING.length, 3);
+  assert.match(TOPUP_REASONS.kolejka, /Koza musi odpocząć/);
+  const url = (file) => `test:${file}`;
+  const quiet = sceneSvg(sceneFor(100), url);
+  assert.match(quiet, /data-scene="cichy"/);
+  assert.match(quiet, />Hu Hu</);
+  assert.match(quiet, /rotate\(0 34 68\)/, "wariant cichy: skrzydła w dół");
+  const loud = sceneSvg(sceneFor(550), url, { cosmetic: "crown" });
+  assert.match(loud, />HU HU!</);
+  assert.match(loud, /rotate\(80 34 68\)/, "wariant głośny: skrzydła poziomo");
+  assert.match(loud, /test:garderoba\/korona\.svg/);
+  assert.match(sceneSvg(sceneFor(6500), url), /test:humbak\/humbak\.svg/);
+  assert.ok(sceneFiles("backpack").includes("garderoba/plecak.svg"));
+  const proof = proofSvg({ svg: loud, pack: packageById("kieszen"), result: { kwota: 550, kod: "HU-7F3K-2Q", at: 0 } });
+  assert.match(proof, /HU-7F3K-2Q/);
+  assert.match(proof, /czeka na Koziego Admina/);
+  assert.doesNotMatch(proof, /adminowi|admina[^A-Z]/);
+});

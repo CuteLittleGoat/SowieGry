@@ -44,6 +44,21 @@ internecie zakup mógł się po chwili „cofnąć” — ten błąd jest napraw
 które zniknęły, wracają same. Jeśli przed poprawką był kupiony gatunek sowy, przy wejściu do menu pojawi się
 jednorazowo **„Przeprosiny za Sowi Butik”** i 50 piórek.
 
+## Sowia Dziupla — podgląd (nowy ekran główny)
+
+Sowia Dziupla to przyszłe menu SowieGry: wnętrze sowiej dziupli z tablicą korkową, na której przypięte są gry.
+Na razie to **podgląd** — zwykłe menu działa jak dotąd.
+
+1. Menu → zakładka **Sowa** → **Ustawienia** → **Wypróbuj Sowią Dziuplę**.
+2. Na tablicy przewijasz karty gier w górę i w dół. **Graj** otwiera grę, **?** pokazuje, jak grać.
+3. Stuknij Sówkę — przywita się „hu-hu!”.
+4. Na półce stoją roślinki z gier (na start Monstera z Sowich Ogrodów); kolejne miejsca i ozdoby dojdą w Dekoratorze.
+5. U góry są Twoje piórka i **Wypluffki** — udawana waluta (nikt nic nie płaci). Zielony **+** albo automat z kulkami
+   na podłodze otwiera **Doładuj Wypluffki**: wybierz pakiet, „zapłać” hu-hu na kozę, a na końcu zobaczysz dowód wpłaty
+   z obrazkiem. **Zrób zrzut ekranu i wyślij go Koziemu Adminowi** (albo stuknij „Udostępnij obrazek”). Gdy Kozi Admin
+   zatwierdzi Twoje hu-hu, Wypluffki pojawią się na koncie.
+6. **Więcej** — droga do zwykłego menu (Akademia, Rekordy, Jak grać, Ustawienia).
+
 ## Sowi Bank — panel admina (Wypluffki)
 
 Wypluffki to udawana waluta z Sowiego Butiku (Analiza 7b) — nikt nic nie płaci. Sklep z Wypluffkami pojawi się

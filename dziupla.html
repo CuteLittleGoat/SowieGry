@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#e0b47c" />
+  <meta name="description" content="Sowia Dziupla — podgląd nowego ekranu głównego SowieGry." />
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+  <title>Sowia Dziupla — SowieGry</title>
+  <!-- Sowia Dziupla (Analiza 7, etap D2 — podgląd; obecne menu index.html zostaje ekranem startowym do etapu D7). -->
+  <link rel="preload" href="assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="shared/cute-ui.css" />
+  <link rel="stylesheet" href="shared/world/tokens.css" />
+  <link rel="stylesheet" href="shared/ui/ui.css" />
+  <link rel="stylesheet" href="shared/dziupla/dziupla.css" />
+  <script src="config/firebase-config.js"></script>
+  <script src="shared/sowie-platform.js"></script>
+  <script src="shared/sowie-cloud.js"></script>
+  <script src="shared/password-gate.js"></script>
+  <script src="shared/owl-gallery.js" defer></script>
+  <script type="module" src="shared/dziupla/main.js"></script>
+</head>
+<body class="dziupla" data-sowie-menu data-dziupla>
+  <div class="dz-app dz-theme-jasne-drewno" data-dz-app>
+    <header class="dz-top">
+      <h1 class="dz-logo">SowieGry</h1>
+      <span class="dz-pill" data-dz-feathers aria-label="Piórka">🪶 <strong>0</strong></span>
+      <button type="button" class="dz-pill dz-pill-wypluffki" data-dz-wypluffki aria-label="Wypluffki — doładuj">
+        <span data-dz-wypluffka-icon></span> <strong data-dz-saldo>–</strong>
+        <span class="dz-plus" aria-hidden="true">+</span>
+      </button>
+      <button type="button" class="dz-icon-button" data-dz-more aria-label="Ustawienia i więcej"></button>
+    </header>
+
+    <section class="dz-wall" aria-label="Ściana dziupli">
+      <div class="dz-ceiling" data-dz-ceiling aria-hidden="true"></div>
+      <a class="dz-picture" data-dz-picture href="index.html#galeria" aria-label="Obrazek — Galeria Sów">
+        <img alt="" src="assets/gallery-thumbs/sowa-01-puchata-400.webp" data-dz-photo />
+      </a>
+      <div class="dz-shelf" data-dz-shelf aria-label="Półka z roślinkami z gier">
+        <div class="dz-shelf-slots" data-dz-shelf-slots></div>
+        <div class="dz-shelf-board" data-dz-shelf-board aria-hidden="true"></div>
+      </div>
+      <div class="dz-window" data-dz-window aria-hidden="true"></div>
+    </section>
+
+    <section class="dz-board" aria-labelledby="dzBoardTitle">
+      <h2 id="dzBoardTitle" class="dz-visually-hidden">Gry na tablicy korkowej</h2>
+      <div class="dz-board-scroll" data-dz-board>
+        <p class="dz-note" data-dz-tasks>Zadania dnia</p>
+        <div class="dz-cards" data-dz-cards></div>
+        <div class="dz-install" data-dz-install></div>
+      </div>
+    </section>
+
+    <section class="dz-floor" aria-label="Podłoga dziupli">
+      <div class="dz-rug" data-dz-rug aria-hidden="true"></div>
+      <a class="dz-wardrobe" data-dz-wardrobe href="index.html#sowa" aria-label="Szafa — wygląd Sówki"></a>
+      <button type="button" class="dz-vending" data-dz-vending aria-label="Wypluffkomat — Sowi Butik"></button>
+      <div class="dz-owl-spot">
+        <div class="dz-cushion" data-dz-cushion aria-hidden="true"></div>
+        <button type="button" class="dz-owl" data-dz-owl aria-label="Sówka — dotknij, żeby się przywitała">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+      </div>
+      <p class="dz-bubble" data-dz-bubble role="status" aria-live="polite">Hu-hu! W co dziś gramy?</p>
+      <canvas class="dz-plant" data-dz-plant aria-hidden="true"></canvas>
+    </section>
+
+    <nav class="dz-nav" aria-label="Sowia Dziupla">
+      <button type="button" data-dz-nav="gry" aria-current="page"><span data-dz-icon="games"></span><span>Gry</span></button>
+      <a href="index.html#sowa" data-dz-nav="szafa"><span data-dz-icon="wardrobe"></span><span>Szafa</span></a>
+      <button type="button" data-dz-nav="dekoruj"><span data-dz-icon="brush"></span><span>Dekoruj</span></button>
+      <a href="index.html#galeria" data-dz-nav="galeria"><span data-dz-icon="gallery"></span><span>Galeria</span></a>
+      <button type="button" data-dz-nav="wiecej"><span data-dz-icon="more"></span><span>Więcej</span></button>
+    </nav>
+  </div>
+</body>
+</html>

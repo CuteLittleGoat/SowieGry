@@ -1,0 +1,457 @@
+// Sowia Dziupla — strona podglądu `dziupla.html` (Analiza 7, etap D2). Pokój z ozdobami z zapisu (`profil.dziupla`,
+// shared/dziupla/state.js), tablica korkowa z kartami gier z menu (shared/menu/games.js — te same ilustracje, rekordy,
+// „Graj” i „Jak grać?”), Sówka w wyglądzie gracza, piórka i Wypluffki na górnym pasku (Analiza 7b, rozdz. 6), dolny
+// pasek. Obecne menu (index.html) zostaje ekranem startowym do etapu D7; Szafa, Dekorator i „Więcej” prowadzą na razie
+// do zwykłego menu albo pokazują „wkrótce”.
+import { connectAudioSettings, createAudio } from "../engine/audio.js";
+import { createLoop } from "../engine/loop.js";
+import { createAtlas } from "../engine/sprites.js";
+import { guideFor } from "../meta/guides-data.js";
+import { taskProgress } from "../meta/progress.js";
+import { linkSpecies } from "../meta/shop.js";
+import { renderInstallCard } from "../menu/install.js";
+import { createArtState, drawCardArt, formatNumber, renderGameCards } from "../menu/games.js";
+import { renderGuide } from "../ui/guide-view.js";
+import { ICONS } from "../ui/icons.js";
+import { openModal } from "../ui/modal.js";
+import { createToasts } from "../ui/toasts.js";
+import { SPRITES, SVG_BASE } from "../world/catalog.js";
+import { createOwlAnimator, drawOwl } from "../world/owl.js";
+import { NAV_ICONS, WYPLUFFKA_SVG, ceilingSvg, cushionSvg, rugSvg, vendingSvg, wardrobeSvg, windowSvg } from "./art.js";
+import { openTopUp } from "./doladuj.js";
+import { drawPotPlant, plantShapesFor } from "./plants.js";
+import { resolvePlaced, shelfSlots, unlockContext } from "./state.js";
+
+const cloud = window.SowieCloud;
+const platform = window.SowiePlatform;
+const AUDIO_BASE = new URL("../../assets/audio/", import.meta.url).href;
+const SOUNDS = ["klik", "hu-hu", "zakup", "rekord"];
+const GREETINGS = [
+  "Hu-hu! W co dziś gramy?",
+  "Witaj w mojej dziupli!",
+  "Tablica z grami czeka — wybierz kartę!",
+  "Kózki znowu coś zbroiły…",
+  "Hu-hu! Miło Cię widzieć!",
+];
+// Duża roślina na podłodze → roślinka z Sowich Ogrodów (pozostałe rysunki — etap D5).
+const BIG_PLANTS = Object.freeze({
+  "roslina:monstera": "ogrody:monstera",
+  "roslina:sowi-storczyk": "ogrody:sowiStorczyk",
+});
+
+const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const calm = () =>
+  Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
+const profile = () => cloud?.profile?.() || {};
+const cosmetic = () => profile().cosmetics?.selected || "none";
+const $ = (selector) => document.querySelector(selector);
+
+// ---------- Ikony, komunikaty, dźwięk ----------
+
+for (const node of document.querySelectorAll("[data-dz-icon]")) {
+  node.innerHTML = ICONS[node.dataset.dzIcon] || NAV_ICONS[node.dataset.dzIcon] || "";
+}
+$("[data-dz-more]").innerHTML = ICONS.settings;
+$("[data-dz-wypluffka-icon]").innerHTML = WYPLUFFKA_SVG;
+
+const toasts = createToasts({ root: document.body });
+window.SowieNotifications ||= {
+  toast({ title = "", detail = "", reward = "", kind = "info" } = {}) {
+    const text = [title, detail, reward].filter(Boolean).join(" · ");
+    return toasts.show(text, { kind: kind === "important" || kind === "mission" ? "reward" : "info", duration: 3200 });
+  },
+};
+
+let audio = null;
+function sound(name) {
+  if (!audio?.state().unlocked) return;
+  audio.preload([name]).then(() => {
+    try {
+      audio.play(name);
+    } catch (_error) {
+      // Brak dźwięku nie przeszkadza w Dziupli.
+    }
+  });
+}
+fetch(new URL("audio.json", AUDIO_BASE))
+  .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`audio.json: ${response.status}`))))
+  .then((manifest) => {
+    audio = createAudio({ manifest, baseUrl: AUDIO_BASE, preloadOnUnlock: SOUNDS });
+    connectAudioSettings(audio, cloud);
+    audio.bindUnlock(window, { ignore: (event) => Boolean(event.target?.closest?.("a[href]")) });
+  })
+  .catch((error) => console.warn("SowieGry: Dziupla bez dźwięku", error));
+
+const atlas = createAtlas({ catalog: SPRITES, baseUrl: SVG_BASE });
+
+// ---------- Pokój ----------
+
+let placed = resolvePlaced(null, unlockContext({}));
+let shelf = [];
+const plantCanvas = $("[data-dz-plant]");
+
+function renderRoom() {
+  const context = unlockContext({ profile: profile(), wallet: cloud?.bank?.wallet?.() });
+  placed = resolvePlaced(profile().dziupla, context);
+  $("[data-dz-ceiling]").innerHTML = placed.sufit ? ceilingSvg(placed.sufit) : "";
+  $("[data-dz-window]").innerHTML = placed.okno ? windowSvg(placed.okno) : "";
+  $("[data-dz-wardrobe]").innerHTML = wardrobeSvg(placed.szafa);
+  $("[data-dz-vending]").innerHTML = vendingSvg();
+  $("[data-dz-cushion]").innerHTML = cushionSvg(placed.miejsce);
+  $("[data-dz-rug]").innerHTML = placed.dywan ? rugSvg(placed.dywan) : "";
+  const gallery = window.SowieOwlGallery;
+  const photo = gallery?.PHOTOS?.find((entry) => entry.id === placed.obrazek);
+  const picture = $("[data-dz-picture]");
+  picture.hidden = !photo;
+  if (photo) $("[data-dz-photo]").src = gallery.thumbUrl(photo, 400);
+
+  const count = shelfSlots(context);
+  const slots = $("[data-dz-shelf-slots]");
+  slots.replaceChildren();
+  shelf = [];
+  for (let index = 1; index <= count; index += 1) {
+    const id = placed[`polka-${index}`];
+    const slot = document.createElement("div");
+    slot.className = `dz-slot${id ? "" : " is-empty"}`;
+    slot.dataset.slot = `polka-${index}`;
+    if (id) slot.dataset.plant = id;
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    slot.appendChild(canvas);
+    slots.appendChild(slot);
+    shelf.push({ id, slot, canvas, shapes: null, bounds: null });
+  }
+  layout();
+}
+
+function sizeCanvas(canvas) {
+  const box = canvas.getBoundingClientRect();
+  if (!box.width) return false;
+  const width = Math.round(box.width * dpr());
+  const height = Math.round(box.height * dpr());
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  return true;
+}
+
+// Roślinka na półce: doniczka stoi dolną krawędzią na dole płótna, a dół płótna to górna krawędź deski (uwaga D1a).
+function drawShelfPlant(entry, time) {
+  if (!entry.id || !sizeCanvas(entry.canvas)) return;
+  const context = entry.canvas.getContext("2d");
+  entry.shapes ||= plantShapesFor(context);
+  const scale = dpr();
+  const width = entry.canvas.width / scale;
+  const height = entry.canvas.height / scale;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  const plantScale = Math.min(width / 34, height / 74);
+  entry.bounds = drawPotPlant(context, entry.shapes, entry.id, {
+    x: width / 2,
+    bottom: height,
+    scale: plantScale,
+    stage: 5,
+    time,
+    pot: placed.doniczki,
+  });
+}
+
+let bigShapes = null;
+function drawBigPlant(time) {
+  const id = BIG_PLANTS[placed.roslina] || null;
+  plantCanvas.hidden = !id;
+  if (!id || !sizeCanvas(plantCanvas)) return;
+  const context = plantCanvas.getContext("2d");
+  bigShapes ||= plantShapesFor(context);
+  const scale = dpr();
+  const width = plantCanvas.width / scale;
+  const height = plantCanvas.height / scale;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, plantCanvas.width, plantCanvas.height);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  drawPotPlant(context, bigShapes, id, {
+    x: width / 2,
+    bottom: height,
+    scale: Math.min(width / 30, height / 70),
+    stage: 5,
+    time,
+  });
+}
+
+// ---------- Sówka ----------
+
+const owlButton = $("[data-dz-owl]");
+const owlCanvas = owlButton.querySelector("canvas");
+const owl = { animator: createOwlAnimator(), jump: -1, cheer: 0, greeting: 0 };
+
+function drawSowka() {
+  if (!atlas.ready() || !sizeCanvas(owlCanvas)) return;
+  const context = owlCanvas.getContext("2d");
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, owlCanvas.width, owlCanvas.height);
+  const unit = owlCanvas.height / 1.6;
+  context.setTransform(unit, 0, 0, unit, 0, 0);
+  const t = owl.jump >= 0 ? owl.jump / 0.55 : -1;
+  const lift = t >= 0 && t <= 1 ? 4 * 0.28 * t * (1 - t) : 0;
+  drawOwl(context, atlas, owlCanvas.width / unit / 2, 1.52 - lift, {
+    state: owl.animator.state(),
+    size: 1.15,
+    cosmetic: cosmetic(),
+    lift: lift / 0.28,
+    shadow: false,
+  });
+}
+
+function updateSowka(step) {
+  if (owl.jump >= 0) {
+    owl.jump += step;
+    owl.animator.set("skok");
+    if (owl.jump > 0.55) {
+      owl.jump = -1;
+      owl.cheer = 1.1;
+      owl.animator.land(0.8);
+    }
+  } else if (owl.cheer > 0) {
+    owl.cheer -= step;
+    owl.animator.set("radosc");
+  } else owl.animator.set("stoi");
+  owl.animator.update(step);
+}
+
+owlButton.addEventListener("click", () => {
+  owl.greeting = (owl.greeting + 1) % GREETINGS.length;
+  $("[data-dz-bubble]").textContent = GREETINGS[owl.greeting];
+  if (calm()) {
+    owl.cheer = 0;
+    drawSowka();
+  } else owl.jump = 0;
+  sound("hu-hu");
+});
+
+// ---------- Tablica korkowa ----------
+
+const cardsRoot = $("[data-dz-cards]");
+const cards = renderGameCards({ root: cardsRoot, platform, onGuide: (gameId, trigger) => openGuide(gameId, trigger) });
+cardsRoot.querySelector(".menu-path-line")?.remove();
+for (const card of cards.cards) card.art = createArtState();
+
+function openGuide(gameId, trigger) {
+  const guide = guideFor(gameId);
+  const game = platform.GAME_REGISTRY.find((entry) => entry.id === gameId);
+  if (!guide) return;
+  openModal({
+    title: `Jak grać — ${guide.title}`,
+    content: renderGuide(guide, { atlas, sprites: SPRITES }),
+    className: "is-guide",
+    actions: [
+      { label: "Rozumiem", onClick: (close) => close() },
+      { label: "Graj", primary: true, onClick: () => game && location.assign(game.path) },
+    ],
+    onClose: () => trigger?.focus?.({ preventScroll: true }),
+  });
+}
+
+const visibility = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      const card = cards.cards.find((item) => item.canvas === entry.target);
+      if (card) card.visible = entry.isIntersecting;
+    }
+  },
+  { root: $("[data-dz-board]") },
+);
+for (const card of cards.cards) visibility.observe(card.canvas);
+
+function drawCard(card, time) {
+  if (!atlas.ready() || !card.canvas.width) return;
+  const context = card.canvas.getContext("2d");
+  const scale = dpr();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, card.canvas.width, card.canvas.height);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  card.art.cosmetic = cosmetic();
+  drawCardArt(context, atlas, card.game.id, time, card.canvas.width / scale, card.canvas.height / scale, card.art);
+  card.dirty = false;
+}
+
+function renderTasks() {
+  const note = $("[data-dz-tasks]");
+  const tasks = taskProgress(window.SowieAcademy?.snapshot?.()).filter((task) => task.id !== "weekly");
+  note.hidden = !tasks.length;
+  const done = tasks.filter((task) => task.done).length;
+  note.innerHTML = `Zadania dnia: ${tasks
+    .map((task) => `<span class="dz-dot${task.done ? " is-done" : ""}" aria-hidden="true"></span>`)
+    .join("")} <span class="dz-visually-hidden">${done} z ${tasks.length}</span>`;
+}
+
+// ---------- Górny pasek: piórka i Wypluffki ----------
+
+function renderFeathers() {
+  const feathers = window.SowieAcademy?.snapshot?.()?.feathers;
+  $("[data-dz-feathers] strong").textContent = formatNumber(feathers || 0);
+}
+
+function renderWallet(wallet) {
+  $("[data-dz-saldo]").textContent = wallet ? formatNumber(wallet.saldo) : cloud?.bank?.known?.() ? "0" : "–";
+  renderRoom();
+}
+
+const topUp = (trigger) => openTopUp({ cloud, atlas, sound, trigger, cosmetic: cosmetic() });
+$("[data-dz-wypluffki]").addEventListener("click", (event) => topUp(event.currentTarget));
+$("[data-dz-vending]").addEventListener("click", (event) => topUp(event.currentTarget));
+
+// ---------- Dolny pasek i „Więcej” ----------
+
+function openMore(trigger) {
+  const list = document.createElement("ul");
+  list.className = "dz-sheet-links";
+  list.innerHTML = [
+    ["index.html#sowa", "Sowia Akademia, zadania i Rekordy"],
+    ["index.html#jak-grac", "Jak grać"],
+    ["index.html#sowa", "Sowi Butik i Garderoba"],
+    ["index.html#ustawienia", "Ustawienia"],
+    ["index.html", "Wróć do zwykłego menu"],
+  ]
+    .map(([href, label]) => `<li><a href="${href}">${label}</a></li>`)
+    .join("");
+  openModal({
+    title: "Więcej",
+    content: list,
+    actions: [{ label: "Zamknij", onClick: (close) => close() }],
+    onClose: () => trigger?.focus?.({ preventScroll: true }),
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const nav = event.target.closest("[data-dz-nav]");
+  if (nav?.dataset.dzNav === "gry") {
+    $("[data-dz-board]").scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  } else if (nav?.dataset.dzNav === "dekoruj") {
+    openModal({
+      title: "Dekorator Dziupli",
+      content:
+        "Wkrótce wybierzesz tu ozdoby: wygląd dziupli, widok za oknem, roślinki z gier na półce i wiele innych. " +
+        "To podgląd Sowiej Dziupli — Dekorator przyjdzie w kolejnym kroku.",
+      actions: [{ label: "Hu-hu!", primary: true, onClick: (close) => close() }],
+      onClose: () => nav.focus({ preventScroll: true }),
+    });
+  } else if (nav?.dataset.dzNav === "wiecej") openMore(nav);
+  else if (event.target.closest("[data-dz-more]")) openMore(event.target.closest("[data-dz-more]"));
+  if (event.target.closest("button:not([disabled])")) sound("klik");
+});
+
+// ---------- Rozmiary, rysowanie, animacja ----------
+
+function layout() {
+  for (const card of cards.cards) {
+    if (sizeCanvas(card.canvas)) card.dirty = true;
+  }
+  for (const entry of shelf) drawShelfPlant(entry, time);
+  drawBigPlant(time);
+  drawSowka();
+  if (calm()) drawStatic();
+}
+new ResizeObserver(() => layout()).observe(document.body);
+
+let time = 0;
+let frames = 0;
+function drawStatic() {
+  for (const card of cards.cards) drawCard(card, 0.3);
+  drawSowka();
+}
+
+const loop = createLoop({
+  step: 1 / 60,
+  update(step) {
+    time += step;
+    updateSowka(step);
+    for (const card of cards.cards) card.art.owl.update(step);
+  },
+  render() {
+    frames += 1;
+    drawSowka();
+    for (const card of cards.cards) if (card.visible || card.dirty) drawCard(card, time);
+    // Roślinki (mruganie Sowiego storczyka, kołysanie) — wystarczy co trzecia klatka (ok. 10 razy na sekundę).
+    if (frames % 3 === 0) {
+      for (const entry of shelf) drawShelfPlant(entry, time);
+      drawBigPlant(time);
+    }
+  },
+});
+loop.setRenderRate(30);
+
+function startAnimation() {
+  if (!atlas.ready()) return;
+  if (calm()) {
+    loop.stop();
+    drawStatic();
+  } else loop.start();
+}
+motionQuery?.addEventListener?.("change", startAnimation);
+
+// ---------- Start ----------
+
+function refreshAll() {
+  const settings = profile().settings || {};
+  document.documentElement.classList.toggle("sowie-reduced-effects", Boolean(settings.reducedEffects));
+  cards.updateRecords(profile().records || {}, Boolean(cloud?.isReady?.()));
+  renderTasks();
+  renderFeathers();
+  renderRoom();
+  startAnimation();
+}
+
+renderRoom();
+renderInstallCard($("[data-dz-install]"));
+cards.updateRecords({}, false);
+cloud?.ready?.then(() => {
+  refreshAll();
+  cloud.bank?.onWallet?.(renderWallet);
+});
+cloud?.onProfileReload?.(refreshAll);
+window.addEventListener("sowie:academy-changed", () => {
+  renderTasks();
+  renderFeathers();
+  renderRoom();
+});
+window.addEventListener("sowie:gallery-changed", renderRoom);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});
+linkSpecies(atlas, {
+  getCloud: () => cloud,
+  onChange: () => {
+    for (const card of cards.cards) card.dirty = true;
+    drawSowka();
+    if (calm()) drawStatic();
+  },
+});
+atlas
+  .ensure(80 * dpr())
+  .then(() => {
+    for (const card of cards.cards) card.dirty = true;
+    layout();
+    startAnimation();
+  })
+  .catch((error) => console.warn("SowieGry: nie udało się przygotować grafik Dziupli", error));
+
+// Dostęp dla testów e2e: rozmieszczenie ozdób, półka (geometria doniczek — uwaga D1a), animacja.
+window.SowiaDziupla = Object.freeze({
+  placed: () => ({ ...placed }),
+  shelf: () =>
+    shelf.map((entry) => ({
+      id: entry.id,
+      slot: entry.slot.dataset.slot,
+      canvas: entry.canvas.getBoundingClientRect().toJSON(),
+      pot: entry.bounds,
+      canvasHeight: entry.canvas.height / dpr(),
+    })),
+  board: () => $("[data-dz-shelf-board]").getBoundingClientRect().toJSON(),
+  atlas,
+  frames: () => frames,
+  animating: () => loop.isRunning(),
+  topUp,
+});

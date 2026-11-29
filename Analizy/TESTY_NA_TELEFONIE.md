@@ -17,6 +17,8 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test  | Co sprawdza                                                                                             | Od kiedy   |
 | ----- | ------------------------------------------------------------------------------------------------------- | ---------- |
+| D1    | Sowia Dziupla (podgląd): wejście z ustawień, tablica z grami, Sówka, półka, Więcej                       | 2026-11-29 |
+| SB3   | Doładuj Wypluffki: pakiet → hu-hu na kozę → dowód wpłaty na jednym ekranie → zrzut dla Koziego Admina     | 2026-11-29 |
 | SB1   | Sowi Bank (Wypluffki, Analiza 7b): panel admina — hasło, portfel z prezentem, doładowanie, korekta, historia | 2026-11-24 |
 | T7–T9 | Sowie Trójki w menu (M5): karta „Las”, zapis postępu (także na drugim telefonie), Akademia, Galeria     | 2026-11-23 |
 | M1    | Przeniesienie do nowej bazy (projekt sowiegry-1e1f9): postęp jest, nowe wyniki zapisują się w nowej bazie | 2026-11-23 |
@@ -40,6 +42,36 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 | B1–B4 | Sowi Butik: zakupy i kolory sowy nie cofają się, przeprosinowe piórka                                   | 2026-11-01 |
 
 ---
+
+## D1 — Sowia Dziupla: podgląd nowego ekranu głównego (etap D2)
+
+1. Menu → **Sowa** → **Ustawienia** → **Wypróbuj Sowią Dziuplę**. **Powinno być:** wnętrze dziupli z drewna: u góry
+   „SowieGry”, piórka i Wypluffki z zielonym „+”; lampa, obrazek z Galerii, półka z Monsterą i dwoma pustymi
+   miejscami („+”), okrągłe okno; tablica korkowa z kartami gier; na dole szafa, automat z kulkami, Sówka na poduszce
+   z dymkiem i duża Monstera; pasek Gry, Szafa, Dekoruj, Galeria, Więcej.
+2. Przewiń tablicę palcem w górę i w dół. **Powinno być:** 6 kart gier w dwóch kolumnach (jak przypięte zdjęcia),
+   reszta dziupli stoi w miejscu; nic nie wystaje poza ekran.
+3. Stuknij **Graj** na dowolnej karcie. **Powinno być:** otwiera się gra. Wróć i stuknij **?** — instrukcja gry.
+4. Stuknij Sówkę. **Powinno być:** podskok i nowy tekst w dymku.
+5. Przyjrzyj się półce. **Powinno być:** doniczka z Monsterą stoi na desce (nie „wisi” nad nią).
+6. **Dekoruj** — zapowiedź Dekoratora; **Więcej** — odnośniki do zwykłego menu, „Wróć do zwykłego menu” działa.
+7. Obróć telefon poziomo. **Powinno być:** dziupla po lewej, tablica po prawej.
+
+## SB3 — Doładuj Wypluffki: hu-hu na kozę (etap W3)
+
+Najpierw opublikuj reguły (test SB1). Na telefonie gracza:
+
+1. W Sowiej Dziupli stuknij zielony **+** przy Wypluffkach (albo automat z kulkami). **Powinno być:** „Doładuj
+   Wypluffki” — pakiety z naklejkami (TYLKO RAZ!, NAJPOPULARNIEJSZE, NAJLEPSZA OFERTA, DLA WIELORYBÓW 🐋).
+2. Wybierz **Garstka Wypluffków**. **Powinno być:** „Metoda płatności” — zaznaczone „Hu-hu na kozę”; karta i BLIK
+   szare z napisem „Banki nie akceptują wypluffków”. Stuknij **Zapłać hu-hu**.
+3. **Powinno być:** wirująca sówka i „Łączenie z Sowim Bankiem…”, „Weryfikacja kozy…”, a potem **dowód wpłaty**:
+   Sówka mówi „Hu Hu” ze skrzydłami w dół, koza „Mee?”; pakiet, kwota 100, kod HU-…, data, „czeka na Koziego Admina
+   ⏳” i „📸 Zrób zrzut ekranu i wyślij go Koziemu Adminowi”. Cały ekran mieści się bez przewijania.
+4. Zrób zrzut ekranu i wyślij go adminowi (albo **Udostępnij obrazek**). **Gotowe** zamyka ekran.
+5. Powtórz z **Kieszenią Wypluffków**. **Powinno być:** „HU HU!”, skrzydła poziomo, koza podskakuje „MEEE?!”.
+6. W panelu admina (**Odśwież**) **powinny być** oba kody w „Hu-hu w kolejce”; zatwierdź jeden. W Dziupli **powinno
+   być:** nowe saldo przy Wypluffkach.
 
 ## SB1 — Sowi Bank: panel admina Wypluffków (etap W2)
 
