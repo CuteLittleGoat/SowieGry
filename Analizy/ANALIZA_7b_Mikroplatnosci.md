@@ -753,7 +753,7 @@ Resztą zajmuje się aplikacja:
   (przywracanie kopii).
 - Dotychczasowe testy reguł (profil, gry, historia gier, zamknięte kolekcje) bez zmian.
 
-### 15.3. W przeglądarce (Playwright, profile telefonów, Chromium + WebKit w GitHubie)
+### 15.3. W przeglądarce (Playwright, profile telefonów; od 2026-11-29 tylko Chromium — bez osobnych testów pod iOS i Safari)
 
 1. Dziupla: licznik Wypluffków, Wypluffkomat i ulotka są widoczne i nic się nie nakłada (320 × 568, poziomo).
 2. Butik: zakup za piórka jak dziś; zakup za Wypluffki (portfel z emulatora) → paragon → „Załóż teraz” → Sówka w nowym

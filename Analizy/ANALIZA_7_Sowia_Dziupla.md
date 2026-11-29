@@ -402,7 +402,7 @@ dziupla: {
   krawędź rysunku doniczki = górna krawędź deski (±1 px) na 320 × 568, 390 × 844, poziomo i na tablecie; test
   sprawdza też klatki kołysania i mrugania.
 
-### 13.2. W przeglądarce (Playwright, profile telefonów, Chromium + WebKit w CI)
+### 13.2. W przeglądarce (Playwright, profile telefonów; od 2026-11-29 tylko Chromium — bez osobnych testów pod iOS i Safari)
 
 1. Podgląd z ustawień: Dziupla się otwiera bez błędów; tablica ma 6 kart; „Graj” otwiera grę; „?” pokazuje
    instrukcję; powrót do zwykłego menu.

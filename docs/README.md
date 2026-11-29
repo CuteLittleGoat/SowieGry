@@ -86,6 +86,8 @@ SowieGry można dodać do ekranu głównego telefonu — wtedy działają jak ap
 
 Po instalacji Safari nie zapomina hasła po 7 dniach bez wizyty.
 
+**Na jakich telefonach sprawdzamy gry:** na Androidzie w Chrome. Na iPhonie (Safari) gry zwykle działają, ale od 2026-11-29 nie są pod niego specjalnie dopracowywane ani osobno testowane (decyzja właściciela).
+
 ## Sowie Laboratorium
 
 Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefonie nowego silnika gier:
@@ -183,16 +185,16 @@ Testy automatyczne (dla osoby rozwijającej gry):
 
 1. Zainstaluj Node.js 22 i Javę 21 (potrzebna emulatorowi bazy Firestore).
 2. `npm install`
-3. `npx playwright install --with-deps chromium webkit`
+3. `npx playwright install --with-deps chromium`
 4. `npm test`
 
-`npm test` sprawdza składnię, styl, HTML, testy jednostkowe, reguły bazy i testy w przeglądarce. Testy w przeglądarce działają na **emulatorze** bazy (projekt testowy `demo-sowiegry`) i na profilach telefonów (iPhone SE, iPhone 13 w pionie i poziomie, Pixel 7, Android 360 × 800) w Chromium i Safari (WebKit). Testy nigdy nie zapisują niczego w prawdziwej bazie.
+`npm test` sprawdza składnię, styl, HTML, testy jednostkowe, reguły bazy i testy w przeglądarce. Testy w przeglądarce działają na **emulatorze** bazy (projekt testowy `demo-sowiegry`) i na profilach telefonów (rozmiary ekranów: iPhone SE, iPhone 13 w pionie i poziomie, Pixel 7, Android 360 × 800) — wszystkie w Chromium. Od 2026-11-29 nie ma osobnych testów w Safari (WebKit) — decyzja właściciela: gry nie są optymalizowane pod iOS i Safari. Testy nigdy nie zapisują niczego w prawdziwej bazie.
 
 Dźwięki (efekty i muzyka) powstają z kodu `scripts/make-audio.mjs` (własna twórczość, bez cudzych nagrań — `assets/audio/LICENSES.md`). Własne nagrania „Hu-hu!” i „Pracu pracu!” można podmienić: plik WAV do `assets/audio/glosy/` (instrukcja w `LICENSES.md`), potem `node scripts/make-audio.mjs`.
 
 Grafiki postaci to pliki SVG w `assets/svg/` — można je poprawiać w dowolnym edytorze grafiki wektorowej (np. Inkscape), używając kolorów z palety (`shared/world/tokens.css`). Po zmianie grafiki podnieś numer `VERSION` w `sw.js`, żeby zainstalowana aplikacja pobrała nową wersję. Czcionka to Fredoka (licencja OFL, `assets/fonts/OFL.txt`) z dołożonymi polskimi literami.
 
-Jeśli na komputerze nie da się uruchomić WebKit, można jednorazowo pominąć go poleceniem `SOWIE_E2E_BEZ_WEBKIT=1 npm test` (w automatycznych testach na GitHubie WebKit działa zawsze). Gdy przeglądarka Chromium jest w innym miejscu niż ta pobrana przez Playwrighta, wskaż ją zmienną `SOWIE_CHROMIUM=/ścieżka/do/chrome` (tylko na komputerze).
+Gdy przeglądarka Chromium jest w innym miejscu niż ta pobrana przez Playwrighta, wskaż ją zmienną `SOWIE_CHROMIUM=/ścieżka/do/chrome` (tylko na komputerze).
 
 **Pomiar płynności** (ręcznie, nie w automatycznych testach): uruchom `npm run serve`, a w drugim oknie `node scripts/perf-bench.cjs` — skrypt otwiera gry w Chromium jak na telefonie Redmi Note 10 Pro (393 × 873, procesor spowolniony 4 razy) i wypisuje tabelę: klatki na sekundę, najdłuższe przerwy, zajętość procesora, ostrość i poziom automatu. Opcje: `--cpu 1,4,6`, `--gry ogrody,lacz,tory,ucieczka,chmury,menu`, `--tryb auto|sharp|saver`, `--sekundy 6`. Skrypt używa trybu pamięci — nigdy nie łączy się z prawdziwą bazą.
 

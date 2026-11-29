@@ -93,6 +93,9 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
   o zrzucie. Wariant obrazka zależy od kwoty: do 499, od 500 do 4999 i od 5000 Wypluffków.
 - **Podgląd Sowiej Dziupli** (D2): Menu → Sowa → Ustawienia → **Wypróbuj Sowią Dziuplę**. Obecne menu działa bez zmian.
 - **„Doładuj Wypluffki”** (W3): zielony „+” w Dziupli → pakiet → hu-hu na kozę → dowód wpłaty dla Koziego Admina.
+- **Bez osobnych testów pod iPhone'a i Safari** (Twoja decyzja T1): testy w GitHubie biegną tylko w Chromium, jedno
+  zadanie zamiast dwóch (ok. 20 min). Przy okazji znika błąd z przebiegu 272 — test „Wyloguj” w panelu admina nie
+  przechodził tylko w WebKit (Safari zgłaszał przerwane przeładowaniem połączenia z bazą jako błędy strony).
 
 **Dla Ciebie:**
 1. Testy D1 i SB3 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
@@ -357,7 +360,7 @@ Bez zmian w kodzie gier.
 
 | Krok | Co | Stan |
 | --- | --- | --- |
-| T0 | testy w GitHubie w dwóch równoległych częściach (jakość + Chromium, WebKit), WebKit tylko na profilach iPhone — ok. 25 min zamiast 55 (Analiza 8, rozdz. 17.4) | ✅ 2026-11-24 — `playwright.config.js` (`SOWIE_E2E_SILNIK`, `WEBKIT_PROFILES`), `.github/workflows/js-check.yml` (zadania `quality` i `webkit`), `npm run test:browser`; testów przeglądarkowych 1094 zamiast 1364 (Chromium 689, WebKit 405); przebieg 271 w GitHubie zielony w **26,5 min** (zadanie `quality` 18,5 min, `webkit` 26 min) zamiast ok. 47–55 min |
+| T0 | testy w GitHubie w dwóch równoległych częściach (jakość + Chromium, WebKit), WebKit tylko na profilach iPhone — ok. 25 min zamiast 55 (Analiza 8, rozdz. 17.4) | ✅ 2026-11-24 — `playwright.config.js` (`SOWIE_E2E_SILNIK`, `WEBKIT_PROFILES`), `.github/workflows/js-check.yml` (zadania `quality` i `webkit`), `npm run test:browser`; testów przeglądarkowych 1094 zamiast 1364 (Chromium 689, WebKit 405); przebieg 271 w GitHubie zielony w **26,5 min** (zadanie `quality` 18,5 min, `webkit` 26 min) zamiast ok. 47–55 min — **2026-11-29 zadanie `webkit` usunięte** (decyzja T1: bez osobnych testów pod iOS i Safari), zostaje jedno zadanie `quality` w Chromium |
 | W1 | logika Wypluffków: `shared/meta/wypluffki.js` (katalog 69 rzeczy, pakiety, VIP, oferta dnia, kod HU, jajko), portfel w SowieCloud (`SowieCloud.bank`: odczyt i nasłuch, transakcje zakupu i operacji panelu, prośby, hasło „KoziAdmin”), `firestore.rules` z częścią „Wypluffki” (do publikacji w W2), kopia bazy z portfelem, testy (20 jednostkowych, 4 reguł, kopia na emulatorze), dokumentacja | ✅ 2026-11-24 — gracz niczego jeszcze nie widzi (Butik i Dziupla w kolejnych etapach) |
 | W2 | **panel admina** https://cutelittlegoat.github.io/SowieGry/Admin/ (hasło „KoziAdmin”): założenie portfela z prezentem, „Hu-hu w kolejce” (zatwierdź / inna kwota / odrzuć — każda prośba tylko raz), doładowanie ręczne i korekta, zwroty zakupów, ogłoszenie i promocja, historia; `sw.js` v16 (panel zawsze z sieci), instrukcja `Admin/docs/README.md`, test e2e na telefonach | ✅ 2026-11-24 — **dla Ciebie:** opublikuj reguły z Analizy 7b, Załącznik B (= `firestore.rules`), wejdź do panelu, załóż portfel z prezentem i zrób test SB1 (`TESTY_NA_TELEFONIE.md`) |
 | D1 | Sowia Dziupla — dane i zasady: `shared/dziupla/items.js` (13 miejsc, 53 ozdoby za granie i piórka + 22 za Wypluffki, półka 3–5 miejsc), `state.js` (`profil.dziupla`, odblokowania z liczników Akademii, piórek, Wypluffków i Galerii, 81 roślinek z gier na półkę, co stoi w pokoju), Łącz i Hoduj zapisuje liczbę połączeń w podsumowaniu, 10 testów jednostkowych | ✅ 2026-11-24 — gracz jeszcze nic nie widzi |

@@ -13,7 +13,7 @@ function shellFiles() {
   return [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 }
 
-test("menu startuje bez zasięgu po pierwszej wizycie", async ({ page, context, browserName }) => {
+test("menu startuje bez zasięgu po pierwszej wizycie", async ({ page, context }) => {
   const errors = watchErrors(page);
   await page.goto("/?seed=pwa", { waitUntil: "load" });
   await waitForCloud(page);
@@ -32,17 +32,14 @@ test("menu startuje bez zasięgu po pierwszej wizycie", async ({ page, context, 
   );
   expect(missing).toEqual([]);
 
-  // Start bez sieci. Playwright w WebKit nie obsługuje przeładowania strony w trybie offline
-  // przez service worker („WebKit encountered an internal error”), więc tam kończymy na sprawdzeniu pamięci.
-  if (browserName === "chromium") {
-    await context.setOffline(true);
-    await page.reload({ waitUntil: "load" });
-    await waitForCloud(page);
-    await expect(page.locator(".game-card")).toHaveCount(6);
-    await expect(page.getByRole("tab")).toHaveCount(4);
-    // Grafiki postaci (SVG w pamięci startowej) też są dostępne bez sieci.
-    await page.waitForFunction(() => window.SowieMenu?.atlas?.ready?.() === true);
-    await context.setOffline(false);
-  }
+  // Start bez sieci.
+  await context.setOffline(true);
+  await page.reload({ waitUntil: "load" });
+  await waitForCloud(page);
+  await expect(page.locator(".game-card")).toHaveCount(6);
+  await expect(page.getByRole("tab")).toHaveCount(4);
+  // Grafiki postaci (SVG w pamięci startowej) też są dostępne bez sieci.
+  await page.waitForFunction(() => window.SowieMenu?.atlas?.ready?.() === true);
+  await context.setOffline(false);
   expect(errors).toEqual([]);
 });

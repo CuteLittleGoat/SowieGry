@@ -12,6 +12,9 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
    strzałka w kółko obok adresu) albo **zamknij aplikację i otwórz ją ponownie dwa razy**.
 2. Testy robimy w pełnej wersji (zwykły adres SowieGry albo aplikacja na ekranie głównym), nie w wersji demo.
 3. Postęp w grach jest prawdziwy i się zapisuje — testy niczego nie kasują.
+4. Testujemy na telefonie z Androidem (Chrome). Od 2026-11-29 sprawdzenia na iPhonie (Safari) **nie są wymagane** —
+   gry nie są optymalizowane pod iOS i Safari (decyzja właściciela). Wzmianki o Safari w starszych testach są tylko
+   wskazówką dla kogoś, kto akurat ma iPhone'a.
 
 ## Spis
 

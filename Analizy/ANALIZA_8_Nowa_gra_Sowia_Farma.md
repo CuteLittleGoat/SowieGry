@@ -111,7 +111,7 @@ chodzi postać**, symulacja dnia, ekwipunek i sklepy z mieszkańcami.
 | zapis w Firestore (`saveGameState`, łączenie albo pytanie „Nowszy postęp?”), **bramka zapisu** nowej gry | `shared/sowie-cloud.js` | zapis farmy w dokumencie `farma` (rozdz. 15) |
 | Sowia Akademia, Galeria, Rekordy, demo, PWA | `shared/meta/`, `shared/owl-gallery.js`, `shared/menu/`, `sw.js` | zadania dnia i osiągnięcia z Farmy, zdjęcia, karta gry |
 | **Sowia Dziupla** (po wdrożeniu, Analiza 7) | `shared/dziupla/` | karta „Farma” na tablicy korkowej, **roślinki z Farmy na półce Dziupli**, nowe ozdoby |
-| testy: Playwright na 5 profilach telefonów (Chromium + WebKit w GitHubie), emulator Firestore, **gracz-symulator** do strojenia (jak w Sowich Trójkach i Ogrodach) | `tests/`, `SowieTrojki/bot.js` | testy logiki dnia, symulacja ekonomii na 100 dni, testy na telefonach |
+| testy: Playwright na 5 profilach telefonów (od 2026-11-29 tylko Chromium), emulator Firestore, **gracz-symulator** do strojenia (jak w Sowich Trójkach i Ogrodach) | `tests/`, `SowieTrojki/bot.js` | testy logiki dnia, symulacja ekonomii na 100 dni, testy na telefonach |
 
 ---
 
@@ -868,7 +868,7 @@ testy z „sześcioma grami”.
 - **Zapis:** stan domyślny, normalizacja (brakujące i nieznane pola), wersja, podsumowanie do profilu; zapis
   poza `GAME_IDS` nie trafia do bazy (bramka).
 
-### 17.2. W przeglądarce (Playwright, 5 profili telefonów; Chromium u mnie, WebKit w GitHubie)
+### 17.2. W przeglądarce (Playwright, 5 profili telefonów; od 2026-11-29 tylko Chromium — rozdz. 17.4)
 
 Testy **nie czekają na klatki** — korzystają z haków (`advanceDay`, `settle`, `warp` Sówki), bo WebKit na maszynie
 GitHuba bywa bardzo wolny (lekcja z przebiegów 262–265):
@@ -915,6 +915,11 @@ krok **T0** jeszcze **przed Sowią Dziuplą**, bo testów przybędzie już z Dzi
 
 Przebieg skróci się z ok. 55 do ok. 25 minut, testów WebKit będzie o ok. 40% mniej, a pokrycie prawdziwych telefonów
 zostaje. Mniej czekania i rzadsze, krótsze logi do czytania przy błędach. U mnie lokalnie dalej tylko Chromium.
+
+**Zmiana (2026-11-29, decyzja właściciela):** gry nie są optymalizowane pod iOS i Safari i nie mają osobnych testów
+pod urządzenia Apple — zadanie „WebKit” usunięte, wszystkie testy przeglądarkowe (także Farmy) biegną tylko w Chromium
+(5 rozmiarów telefonów i komputer), jedno zadanie w GitHubie, ok. 20 minut. Haki testowe (`advanceDay`, `settle`, `warp`)
+zostają — przydają się też na wolnych maszynach GitHuba.
 
 ---
 
