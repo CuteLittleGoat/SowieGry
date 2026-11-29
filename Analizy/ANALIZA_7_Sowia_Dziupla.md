@@ -456,7 +456,7 @@ w CI — liczniki pracy (ile płócien rysuje się w spokoju) zamiast liczenia k
 | **D4** | Dekorator: miejsca, arkusz, kłódki i postęp, zakup za piórka; półka z roślinkami z gier (3–5 miejsc) | M–L (2–3 dni) |
 | **D5** | grafiki: motywy, widoki, ozdoby (ok. 35–45 SVG; najpierw obrazek do akceptacji) | L (2–3 dni) |
 | **D6** | „Więcej” (Akademia, Rekordy, Jak grać, Butik, Ustawienia), adresy, karteczki zadań i instalacji, powitania Sówki | M (1–2 dni) |
-| **D7** | przełączenie ekranu startowego po Twojej zgodzie, **usunięcie starego menu** (bez „Prostego widoku”), aktualizacja testów i dokumentacji (`docs/README.md`, `docs/Documentation.md`) | M (1–2 dni) |
+| **D7** | przełączenie ekranu startowego po Twojej zgodzie, **usunięcie starego menu** (bez „Prostego widoku”), aktualizacja testów i dokumentacji (`docs/README.md`, `docs/Documentation.md`) — **przełączenie ✅ 2026-11-29** (zgoda: „Sowia Dziupla ma być domyślnie ekranem głównym jak się uruchamia grę (nie dostępne w demie).”): `index.html` = Dziupla, dawne menu tymczasowo `menu.html`; usunięcie dawnego menu po D6 | M (1–2 dni) |
 
 Razem ok. 10–14 dni. **Kiedy: na Twoje polecenie** („Czekaj na moje polecenie”) — Sowie Trójki już działają (decyzja 7), a Ty zdecydowałeś: „Proponuję zacząć
 od wdrożenia mikropłatności i dziupli. Farmę dodamy później.” Etapy D przeplatamy z etapami Wypluffków W0–W9

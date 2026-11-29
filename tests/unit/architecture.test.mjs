@@ -38,7 +38,13 @@ test("strona każdej gry z rejestru ma <body data-sowie-game> z identyfikatorem 
 });
 
 test("menu główne jest generowane wyłącznie z centralnego rejestru", async () => {
-  const html = await read("index.html");
+  // Od 2026-11-29 ekranem startowym (index.html) jest Sowia Dziupla; dawne menu z zakładkami — menu.html. Obie strony
+  // rysują karty gier z rejestru (shared/menu/games.js).
+  const dziupla = await read("index.html");
+  assert.match(dziupla, /<script type="module" src="shared\/dziupla\/main\.js"><\/script>/);
+  assert.doesNotMatch(dziupla, /class="game-card"/);
+  assert.match(await read("shared/dziupla/main.js"), /renderGameCards/);
+  const html = await read("menu.html");
   const games = await read("shared/menu/games.js");
 
   assert.match(html, /data-game-path/);
@@ -91,7 +97,7 @@ const REMOVED_MODULES = [
 test("dawne moduły interfejsu gier zostały usunięte i nic ich nie ładuje", async () => {
   for (const file of REMOVED_MODULES) await assert.rejects(read(file), file);
   const sw = await read("sw.js");
-  for (const path of ["index.html", ...gamePages, "sw.js"]) {
+  for (const path of ["index.html", "menu.html", ...gamePages, "sw.js"]) {
     const source = path === "sw.js" ? sw : await read(path);
     for (const file of REMOVED_MODULES)
       assert.ok(!source.includes(file.replace(/^shared\//, "shared/")), `${path}: ${file}`);
@@ -134,7 +140,7 @@ test("localStorage i sessionStorage są używane tylko w shared/sowie-cloud.js",
 test("stare moduły zapisu lokalnego zostały usunięte", async () => {
   await assert.rejects(read("shared/progress-reset.js"));
   await assert.rejects(read("shared/idle-save-bridge.js"));
-  for (const path of ["index.html", ...gamePages]) {
+  for (const path of ["index.html", "menu.html", ...gamePages]) {
     const html = await read(path);
     assert.doesNotMatch(html, /progress-reset\.js|idle-save-bridge\.js/, path);
   }
@@ -149,7 +155,7 @@ test("stare moduły zapisu lokalnego zostały usunięte", async () => {
 });
 
 test("każda strona ładuje config, platformę, SowieCloud i ekran hasła w tej kolejności", async () => {
-  for (const path of ["index.html", ...gamePages]) {
+  for (const path of ["index.html", "menu.html", ...gamePages]) {
     const html = await read(path);
     const order = [
       "config/firebase-config.js",
@@ -169,7 +175,9 @@ test("każda strona ładuje config, platformę, SowieCloud i ekran hasła w tej 
     );
     // Moduły (menu, gra, a przez SowieProgress — Akademia) po skryptach klasycznych: SowieCloud jest już gotowy.
     assert.ok(positions[3] < html.indexOf('type="module"'), `${path}: SowieCloud musi być przed modułami`);
-    if (path === "index.html") assert.ok(html.indexOf("shared/owl-gallery.js") < html.indexOf("shared/menu/menu.js"));
+    if (path === "menu.html") assert.ok(html.indexOf("shared/owl-gallery.js") < html.indexOf("shared/menu/menu.js"));
+    if (path === "index.html")
+      assert.ok(html.indexOf("shared/owl-gallery.js") < html.indexOf("shared/dziupla/main.js"));
   }
 });
 
@@ -257,7 +265,7 @@ for (const [oldFolder, newFolder, name] of REPLACED_GAMES) {
     assert.ok(platform.includes(`name: "${name}",\n      path: "${newFolder}/"`), `rejestr: ${name}`);
     assert.ok(!platform.includes(`path: "${oldFolder}/"`), `rejestr nadal wskazuje ${oldFolder}/`);
     assert.ok(!platform.includes(`preview: Object.freeze({ path: "${newFolder}/"`), `${name} nadal jako podgląd`);
-    for (const file of ["index.html", "demo.html", "sw.js", "manifest.webmanifest", "package.json"]) {
+    for (const file of ["index.html", "menu.html", "demo.html", "sw.js", "manifest.webmanifest", "package.json"]) {
       assert.ok(!(await read(file)).includes(`${oldFolder}/`), `${file} wskazuje ${oldFolder}/`);
     }
   });

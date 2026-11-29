@@ -57,8 +57,13 @@ test("demo.html: własne menu bez hasła, karty z „?demo=1”, instrukcja, muz
     })),
   ).toEqual({ demo: true, mode: "memory", academy: "undefined", gallery: "undefined", demoClass: true });
 
-  // „Menu” (odnośnik do menu głównego) w karcie demo prowadzi do demo.html.
+  // „Menu” (odnośnik do ekranu startowego — od 2026-11-29 Sowiej Dziupli) w karcie demo prowadzi do demo.html:
+  // Dziupli w demo nie ma.
   await page.getByRole("link", { name: "Menu" }).click();
+  await expect(page).toHaveURL(/\/demo\.html$/);
+  await expect(page.locator(".game-card")).toHaveCount(6);
+  // Dawne menu z zakładkami (menu.html) w demo — też menu demo.
+  await page.goto("/menu.html", { waitUntil: "load" });
   await expect(page).toHaveURL(/\/demo\.html$/);
   await expect(page.locator(".game-card")).toHaveCount(6);
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);

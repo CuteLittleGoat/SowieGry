@@ -7,6 +7,7 @@ import { test } from "node:test";
 const read = (file) => fs.readFileSync(file, "utf8");
 const pages = [
   "index.html",
+  "menu.html",
   "SowiaUcieczka/index.html",
   "SowieTory/index.html",
   "SowaWChmurach/index.html",
@@ -53,13 +54,15 @@ test("service worker: wersjonowana pamięć, pliki startowe istnieją, Firestore
   const sw = read("sw.js");
   assert.match(sw, /const VERSION = "sowiegry-v\d+";/);
   const shell = JSON.parse(`[${sw.match(/const SHELL = \[([\s\S]*?)\];/)[1].replace(/,\s*$/, "")}]`);
-  assert.ok(shell.includes("./") && shell.includes("index.html"));
+  assert.ok(shell.includes("./") && shell.includes("index.html") && shell.includes("menu.html"));
   for (const file of shell.filter((entry) => entry !== "./"))
     assert.ok(fs.existsSync(file), `brak pliku z listy SHELL: ${file}`);
-  // Wszystkie skrypty i style menu są w pamięci startowej (start bez zasięgu).
-  const menu = read("index.html");
-  for (const [, file] of menu.matchAll(/(?:src|href)="((?:shared|config)\/[^"]+)"/g)) {
-    assert.ok(shell.includes(file), `menu używa ${file}, którego nie ma w SHELL`);
+  // Wszystkie skrypty i style ekranu startowego (Sowia Dziupla — index.html) i dawnego menu (menu.html) są w pamięci
+  // startowej (start bez zasięgu).
+  for (const page of ["index.html", "menu.html"]) {
+    for (const [, file] of read(page).matchAll(/(?:src|href)="((?:shared|config)\/[^"]+)"/g)) {
+      assert.ok(shell.includes(file), `${page} używa ${file}, którego nie ma w SHELL`);
+    }
   }
   assert.match(sw, /firebasejs\/12\.19\.0\/firebase-app\.js/);
   assert.doesNotMatch(sw, /firestore\.googleapis\.com"/);
@@ -86,6 +89,10 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
   const modules = moduleGraph("shared/menu/menu.js");
   assert.ok(modules.length > 10);
   for (const file of modules) assert.ok(shell.includes(file), `moduł menu ${file} nie jest w SHELL`);
+  // Sowia Dziupla (ekran startowy od 2026-11-29) — razem z rysunkami roślinek z gier, które importuje.
+  const dziupla = moduleGraph("shared/dziupla/main.js");
+  assert.ok(dziupla.includes("SowieOgrody/ogrod/plants.js"));
+  for (const file of dziupla) assert.ok(shell.includes(file), `moduł Dziupli ${file} nie jest w SHELL`);
   for (const [, font] of read("shared/world/tokens.css").matchAll(/url\("?\.\.\/\.\.\/([^")]+)"?\)/g)) {
     assert.ok(shell.includes(font), `czcionka ${font} nie jest w SHELL`);
   }

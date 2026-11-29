@@ -20,6 +20,16 @@ const TROJKI = Object.freeze({
 // Wysokość i szerokość doniczki w jednostkach skali (jak w Sowich Ogrodach — SowieOgrody/ogrod/render.js).
 export const POT = Object.freeze({ width: 26, height: 20 });
 
+// Zasięg roślinki z doniczką w jednostkach skali (zmierzony 2026-11-29 dla wszystkich 81 roślinek półki w etapie 5,
+// z kołysaniem liści): najszersza — Strelicja (45 w lewo i 44 w prawo od środka doniczki), najwyższa — Palma (101 nad
+// dnem doniczki). Z zapasem: `side` w każdą stronę, `top` w górę. Uwaga właściciela z 2026-11-29: liście były ucięte
+// krawędzią płótna — skala z `fitPlantScale` mieści każdą roślinkę w całości.
+export const PLANT_EXTENT = Object.freeze({ side: 48, top: 106 });
+
+/** Skala roślinki, która w całości mieści się w płótnie `width` × `height` (doniczka na środku dolnej krawędzi). */
+export const fitPlantScale = (width, height) =>
+  Math.max(0, Math.min(width / (2 * PLANT_EXTENT.side), height / PLANT_EXTENT.top));
+
 // Kolory doniczek według ozdoby „Doniczki na półce” (D5 — kolejne wzory).
 const POT_COLORS = Object.freeze({
   "doniczki:gliniane": COLORS.doniczka,

@@ -1529,7 +1529,9 @@
   if (demo) {
     document.documentElement.classList.add("sowie-demo");
     const page = new URL(location.pathname, location.origin).href;
-    if (page === siteRoot.href || page === new URL("index.html", siteRoot).href) {
+    // Ekran startowy (Sowia Dziupla — index.html) i dawne menu (menu.html) w demo → menu demo: Dziupli w demo nie ma.
+    const home = ["index.html", "menu.html"].map((file) => new URL(file, siteRoot).href);
+    if (page === siteRoot.href || home.includes(page)) {
       location.replace(new URL("demo.html", siteRoot).href);
     }
   }

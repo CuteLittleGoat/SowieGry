@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#bfe9ff" />
-  <meta name="description" content="SowieGry — sześć gier z Sówką: bieg, wspinaczka, tory, ogród, szklarnia i trójki." />
+  <meta name="theme-color" content="#e0b47c" />
+  <meta name="description" content="SowieGry — Sowia Dziupla: sześć gier z Sówką na tablicy korkowej, Szafa i Sowi Butik." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
@@ -12,86 +12,79 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SowieGry" />
   <title>SowieGry</title>
+  <!-- Sowia Dziupla — ekran startowy SowieGry od 2026-11-29 (decyzja właściciela; Analiza 7). Dawne menu z zakładkami
+       jest pod adresem menu.html (Akademia, Rekordy, Galeria, Jak grać, Ustawienia — do etapów D6–D7). Wersja demo
+       (demo.html) ma własne menu — Dziupli w niej nie ma. -->
   <link rel="preload" href="assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="shared/cute-ui.css" />
   <link rel="stylesheet" href="shared/world/tokens.css" />
   <link rel="stylesheet" href="shared/ui/ui.css" />
-  <link rel="stylesheet" href="shared/menu/menu.css" />
+  <link rel="stylesheet" href="shared/dziupla/dziupla.css" />
   <script src="config/firebase-config.js"></script>
   <script src="shared/sowie-platform.js"></script>
   <script src="shared/sowie-cloud.js"></script>
   <script src="shared/password-gate.js"></script>
   <script src="shared/pwa.js"></script>
   <script src="shared/owl-gallery.js" defer></script>
-  <script type="module" src="shared/menu/menu.js"></script>
+  <script type="module" src="shared/dziupla/main.js"></script>
 </head>
-<body class="menu" data-sowie-menu>
-  <div class="menu-sky" aria-hidden="true">
-    <span class="menu-cloud is-1"></span>
-    <span class="menu-cloud is-2"></span>
-    <span class="menu-cloud is-3"></span>
+<body class="dziupla" data-sowie-menu data-dziupla>
+  <div class="dz-app dz-theme-jasne-drewno" data-dz-app>
+    <header class="dz-top">
+      <h1 class="dz-logo">SowieGry</h1>
+      <span class="dz-pill" data-dz-feathers aria-label="Piórka">🪶 <strong>0</strong></span>
+      <span class="dz-pill dz-pill-wypluffki" data-dz-wallet data-vip="plotka">
+        <button type="button" class="dz-pill-main" data-dz-wypluffki aria-label="Wypluffki — Sowi Butik">
+          <span data-dz-wypluffka-icon></span> <strong data-dz-saldo>–</strong>
+        </button>
+        <button type="button" class="dz-plus" data-dz-topup aria-label="Doładuj Wypluffki">+</button>
+      </span>
+      <button type="button" class="dz-icon-button" data-dz-more aria-label="Ustawienia i więcej"></button>
+    </header>
+
+    <section class="dz-wall" aria-label="Ściana dziupli">
+      <div class="dz-ceiling" data-dz-ceiling aria-hidden="true"></div>
+      <a class="dz-picture" data-dz-picture href="menu.html#galeria" aria-label="Obrazek — Galeria Sów">
+        <img alt="" src="assets/gallery-thumbs/sowa-01-puchata-400.webp" data-dz-photo />
+      </a>
+      <div class="dz-shelf" data-dz-shelf aria-label="Półka z roślinkami z gier">
+        <div class="dz-shelf-slots" data-dz-shelf-slots></div>
+        <div class="dz-shelf-board" data-dz-shelf-board aria-hidden="true"></div>
+      </div>
+      <div class="dz-window" data-dz-window aria-hidden="true"></div>
+    </section>
+
+    <section class="dz-board" aria-labelledby="dzBoardTitle">
+      <h2 id="dzBoardTitle" class="dz-visually-hidden">Gry na tablicy korkowej</h2>
+      <div class="dz-board-scroll" data-dz-board>
+        <p class="dz-note" data-dz-tasks>Zadania dnia</p>
+        <div class="dz-cards" data-dz-cards></div>
+        <button type="button" class="dz-flyer" data-dz-flyer hidden></button>
+        <div class="dz-install" data-dz-install></div>
+      </div>
+    </section>
+
+    <section class="dz-floor" aria-label="Podłoga dziupli">
+      <div class="dz-rug" data-dz-rug aria-hidden="true"></div>
+      <button type="button" class="dz-wardrobe" data-dz-wardrobe aria-label="Szafa — wygląd Sówki"></button>
+      <button type="button" class="dz-vending" data-dz-vending aria-label="Wypluffkomat — Sowi Butik"></button>
+      <div class="dz-owl-spot">
+        <div class="dz-cushion" data-dz-cushion aria-hidden="true"></div>
+        <button type="button" class="dz-owl" data-dz-owl aria-label="Sówka — dotknij, żeby się przywitała">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+      </div>
+      <p class="dz-bubble" data-dz-bubble role="status" aria-live="polite">Hu-hu! W co dziś gramy?</p>
+      <canvas class="dz-plant" data-dz-plant aria-hidden="true"></canvas>
+    </section>
+
+    <nav class="dz-nav" aria-label="Sowia Dziupla">
+      <button type="button" data-dz-nav="gry" aria-current="page"><span data-dz-icon="games"></span><span>Gry</span></button>
+      <button type="button" data-dz-nav="szafa"><span data-dz-icon="wardrobe"></span><span>Szafa</span></button>
+      <button type="button" data-dz-nav="dekoruj"><span data-dz-icon="brush"></span><span>Dekoruj</span></button>
+      <a href="menu.html#galeria" data-dz-nav="galeria"><span data-dz-icon="gallery"></span><span>Galeria</span></a>
+      <button type="button" data-dz-nav="wiecej"><span data-dz-icon="more"></span><span>Więcej</span></button>
+    </nav>
   </div>
-
-  <header class="menu-header">
-    <div class="menu-topbar">
-      <h1 class="menu-logo">SowieGry</h1>
-      <span class="menu-cloud-status" data-cloud-status role="status" aria-live="polite"></span>
-      <button type="button" class="menu-icon-button" data-open-settings aria-label="Ustawienia"></button>
-    </div>
-    <div class="menu-hero">
-      <button type="button" class="menu-hero-owl" data-hero-owl aria-label="Sówka — dotknij, żeby się przywitała">
-        <canvas width="120" height="120" aria-hidden="true"></canvas>
-      </button>
-      <div class="menu-bubble">
-        <p class="menu-bubble-text" data-hero-text>Hu-hu! W co dziś gramy?</p>
-        <p class="menu-hero-tasks" data-hero-tasks></p>
-      </div>
-    </div>
-  </header>
-
-  <main class="menu-main">
-    <section class="menu-panel" id="gry" role="tabpanel" aria-labelledby="tab-gry" data-panel="gry" tabindex="-1">
-      <h2 class="menu-visually-hidden">Gry</h2>
-      <div class="menu-path" data-game-path></div>
-      <div data-install-slot></div>
-    </section>
-
-    <section class="menu-panel" id="jak-grac" role="tabpanel" aria-labelledby="tab-jak-grac" data-panel="jak-grac" tabindex="-1" hidden>
-      <h2 class="menu-section-title">Jak grać</h2>
-      <div data-guides></div>
-    </section>
-
-    <section class="menu-panel" id="galeria" role="tabpanel" aria-labelledby="tab-galeria" data-panel="galeria" tabindex="-1" hidden>
-      <div class="menu-gallery-head">
-        <h2 class="menu-section-title">Galeria Sów</h2>
-        <p class="menu-gallery-count" data-gallery-count></p>
-      </div>
-      <div class="menu-chips menu-gallery-filters" role="group" aria-label="Pokaż zdjęcia" data-gallery-filters>
-        <button type="button" data-filter="all" aria-pressed="true">Wszystkie</button>
-        <button type="button" data-filter="unlocked" aria-pressed="false">Odblokowane</button>
-        <button type="button" data-filter="locked" aria-pressed="false">Do zdobycia</button>
-      </div>
-      <div class="menu-chips menu-gallery-filters" role="group" aria-label="Rodzaj zdjęć" data-gallery-kinds>
-        <button type="button" data-kind="all" aria-pressed="true">Wszystkie rodzaje</button>
-        <button type="button" data-kind="sowa" aria-pressed="false">Sowy</button>
-        <button type="button" data-kind="koza" aria-pressed="false">Kozy</button>
-        <button type="button" data-kind="humbak" aria-pressed="false">Humbaki</button>
-        <button type="button" data-kind="roslina" aria-pressed="false">Rośliny</button>
-      </div>
-      <div class="menu-gallery-grid" data-gallery-grid></div>
-    </section>
-
-    <section class="menu-panel" id="sowa" role="tabpanel" aria-labelledby="tab-sowa" data-panel="sowa" tabindex="-1" hidden>
-      <h2 class="menu-section-title">Twoja sowa</h2>
-      <div data-owl-tab></div>
-    </section>
-  </main>
-
-  <nav class="menu-tabs" role="tablist" aria-label="Menu SowieGry">
-    <button type="button" role="tab" id="tab-gry" aria-controls="gry" aria-selected="true" data-tab="gry"><span data-icon="games"></span><span>Gry</span></button>
-    <button type="button" role="tab" id="tab-jak-grac" aria-controls="jak-grac" aria-selected="false" tabindex="-1" data-tab="jak-grac"><span data-icon="guide"></span><span>Jak grać</span></button>
-    <button type="button" role="tab" id="tab-galeria" aria-controls="galeria" aria-selected="false" tabindex="-1" data-tab="galeria"><span data-icon="gallery"></span><span>Galeria</span></button>
-    <button type="button" role="tab" id="tab-sowa" aria-controls="sowa" aria-selected="false" tabindex="-1" data-tab="sowa"><span data-icon="owl"></span><span>Sowa</span></button>
-  </nav>
 </body>
 </html>

@@ -25,8 +25,8 @@ for (const entry of pages) {
 // Stare adresy gier (SowaRunner/, Sowa3/, SowaJumper/, SowiaSzklarnia/, SowieOgrody/nowa.html) przekierowywały do
 // nowych gier (E4f–E8e) — usunięte w zadaniu 9.5 (2026-11-02); test architektury pilnuje, że ich nie ma.
 
-test("menu główne mieści się w szerokości telefonu", async ({ page }) => {
-  await page.goto("/?seed=telefon-szerokosc", { waitUntil: "load" });
+test("dawne menu z zakładkami (menu.html) mieści się w szerokości telefonu", async ({ page }) => {
+  await page.goto("/menu.html?seed=telefon-szerokosc", { waitUntil: "load" });
   await expect(page.locator(".game-card").first()).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

@@ -808,7 +808,7 @@ Resztą zajmuje się aplikacja:
 | --- | --- | --- |
 | **W0** | decyzje (rozdz. 19) — ✅ 2026-11-24 | S |
 | **W1** | logika: katalog, pakiety, VIP, oferta dnia, kod, portfel w SowieCloud (odczyt, nasłuch, transakcja, prośby), `MemoryBackend`, reguły + testy reguł, testy jednostkowe | M (2–3 dni) |
-| **W2** | **panel admina** `Admin/` (logowanie, saldo, kolejka hu-hu, doładowanie, korekta, zwrot, historia, ogłoszenie i promocja), dokumentacja panelu → **publikacja reguł przez Ciebie** i test SB1 | M (2 dni) |
+| **W2** | **panel admina** `Admin/` (logowanie, saldo, kolejka hu-hu, doładowanie, korekta, zwrot, historia, ogłoszenie i promocja), dokumentacja panelu → **publikacja reguł przez Ciebie** (✅ 2026-11-29 — znak w znak jak Załącznik B) i test SB1 | M (2 dni) |
 | **W3** | „Doładuj Wypluffki”: pakiety, metoda płatności, przetwarzanie, **obrazek hu-hu na kozę** (poza „hu-hu”, koza, warianty pakietów), kolejka, okienko „wpłynęło…” (najpierw obrazek do Twojej akceptacji) | M (2 dni) |
 | **W4** | wspólny Sowi Butik (dwie waluty, zakładki, oferta dnia, paragon, wyciąg, regulamin, kantor, VIP) + premium w Szafie i Dekoratorze; licznik, Wypluffkomat, ulotka — ✅ 2026-11-29 razem z D3 (Szafa), bez kategorii „Premium ✨” w Dekoratorze (przyjdzie z D4); do kupienia tylko rzeczy z gotowym wyglądem, reszta „Wkrótce” | M–L (2–3 dni) |
 | **W5** | grafiki premium: ikonka, Wypluffkomat, skórki (palety + wzory), kostiumy, ozdoby Dziupli, gałąź i ramka w Trójkach (najpierw obrazek do akceptacji) | L (3 dni) |
@@ -995,7 +995,7 @@ decyduje, ile daje.
 
 ---
 
-## Załącznik B. Reguły Firestore — do opublikowania w etapie W2
+## Załącznik B. Reguły Firestore — opublikowane 2026-11-29 (etap W2; = plik `firestore.rules`)
 
 **Teraz niczego nie publikuj.** W etapie W2 poproszę o publikację tej treści. Wersja z 2026-11-24 jest **prosta**:
 bez logowania (hasło panelu w kodzie) i bez zaawansowanych zabezpieczeń (jeden gracz i jeden admin), więc nie trzeba

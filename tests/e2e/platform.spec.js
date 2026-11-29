@@ -66,7 +66,7 @@ test("ustawienia zapisują się w profilu, pokazują stan zapisu i pozwalają wy
   const project = uniqueProject(testInfo);
   const errors = watchErrors(page);
   // Od E6f ustawienia są w menu głównym (zakładka „Sowa”) — dawne okno SowieCore miały tylko dawne gry zręcznościowe.
-  await page.goto(cloudUrl("/?seed=settings", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html?seed=settings", project), { waitUntil: "load" });
   await waitForCloud(page);
   await page.getByRole("tab", { name: "Sowa" }).click();
   const panel = page.locator("#sowa");
@@ -87,7 +87,7 @@ test("ustawienia zapisują się w profilu, pokazują stan zapisu i pozwalają wy
 
 test("preferencja ograniczenia ruchu wyłącza animacje", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/menu.html", { waitUntil: "load" });
   const duration = await page
     .locator(".menu-cloud")
     .first()

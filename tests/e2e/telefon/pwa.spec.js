@@ -13,7 +13,7 @@ function shellFiles() {
   return [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 }
 
-test("menu startuje bez zasięgu po pierwszej wizycie", async ({ page, context }) => {
+test("Sowia Dziupla (ekran startowy) startuje bez zasięgu po pierwszej wizycie", async ({ page, context }) => {
   const errors = watchErrors(page);
   await page.goto("/?seed=pwa", { waitUntil: "load" });
   await waitForCloud(page);
@@ -32,13 +32,18 @@ test("menu startuje bez zasięgu po pierwszej wizycie", async ({ page, context }
   );
   expect(missing).toEqual([]);
 
-  // Start bez sieci.
+  // Start bez sieci: Sowia Dziupla (od 2026-11-29 ekran startowy — index.html) z tablicą gier, potem dawne menu.
   await context.setOffline(true);
   await page.reload({ waitUntil: "load" });
   await waitForCloud(page);
+  await expect(page.locator("[data-dz-cards] .game-card")).toHaveCount(6);
+  // Grafiki postaci (SVG w pamięci startowej) i rysunki roślinek z gier też są dostępne bez sieci.
+  await page.waitForFunction(() => window.SowiaDziupla?.atlas?.ready?.() === true);
+  await expect.poll(() => page.evaluate(() => window.SowiaDziupla.shelf()[0]?.id)).toBe("ogrody:monstera");
+  await page.goto("/menu.html?seed=pwa", { waitUntil: "load" });
+  await waitForCloud(page);
   await expect(page.locator(".game-card")).toHaveCount(6);
   await expect(page.getByRole("tab")).toHaveCount(4);
-  // Grafiki postaci (SVG w pamięci startowej) też są dostępne bez sieci.
   await page.waitForFunction(() => window.SowieMenu?.atlas?.ready?.() === true);
   await context.setOffline(false);
   expect(errors).toEqual([]);

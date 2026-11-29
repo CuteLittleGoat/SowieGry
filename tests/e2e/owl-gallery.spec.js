@@ -18,7 +18,7 @@ function watchRuntimeErrors(page) {
 
 test("Galeria Sów w menu: odblokowane i zablokowane zdjęcia, przeglądarka, ulubione i tło menu", async ({ page }) => {
   const errors = watchRuntimeErrors(page);
-  await page.goto("/?seed=owl-gallery&testNow=1783656000000", { waitUntil: "load" });
+  await page.goto("/menu.html?seed=owl-gallery&testNow=1783656000000", { waitUntil: "load" });
   await waitForCloud(page);
 
   await page.getByRole("tab", { name: "Galeria" }).click();
@@ -131,7 +131,7 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 58 fotograf
   });
 
   const errors = watchRuntimeErrors(page);
-  await page.goto(cloudUrl("/?seed=owl-unlocks&testNow=1783656000000", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html?seed=owl-unlocks&testNow=1783656000000", project), { waitUntil: "load" });
   await waitForCloud(page);
   await page.getByRole("tab", { name: "Galeria" }).click();
   const panel = page.locator("#galeria");

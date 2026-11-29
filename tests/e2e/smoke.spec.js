@@ -100,7 +100,7 @@ async function openGame(page, game) {
 
 test("menu główne jest generowane z rejestru sześciu gier", async ({ page }) => {
   const errors = watchRuntimeErrors(page);
-  await page.goto("/?seed=menu-audit", { waitUntil: "load" });
+  await page.goto("/menu.html?seed=menu-audit", { waitUntil: "load" });
   const cards = page.locator(".game-card");
   await expect(cards).toHaveCount(6);
   const menuText = (await cards.allTextContents()).join(" ");

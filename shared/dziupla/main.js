@@ -1,9 +1,11 @@
-// Sowia Dziupla — strona podglądu `dziupla.html` (Analiza 7, etap D2). Pokój z ozdobami z zapisu (`profil.dziupla`,
+// Sowia Dziupla — ekran startowy SowieGry (`index.html`; Analiza 7, od etapu D2 — do 2026-11-29 podgląd `dziupla.html`).
+// Pokój z ozdobami z zapisu (`profil.dziupla`,
 // shared/dziupla/state.js), tablica korkowa z kartami gier z menu (shared/menu/games.js — te same ilustracje, rekordy,
 // „Graj” i „Jak grać?”), Sówka w wyglądzie gracza, piórka i Wypluffki na górnym pasku (Analiza 7b, rozdz. 6), dolny
 // pasek. Od D3 + W4: Szafa (shared/dziupla/szafa.js) i wspólny Sowi Butik z dwiema walutami (shared/dziupla/butik.js),
-// okienko „wpłynęło…”, ulotka oferty dnia i poziom VIP (shared/dziupla/bank.js). Obecne menu (index.html) zostaje
-// ekranem startowym do etapu D7; Dekorator i część „Więcej” prowadzą na razie do zwykłego menu albo pokazują „wkrótce”.
+// okienko „wpłynęło…”, ulotka oferty dnia i poziom VIP (shared/dziupla/bank.js). Od 2026-11-29 Dziupla jest ekranem
+// startowym (decyzja właściciela); dawne menu z zakładkami jest pod `menu.html` — „Więcej” (Akademia, Rekordy, Jak
+// grać, Ustawienia) i Galeria prowadzą tam do etapów D6–D7. Dekorator — „wkrótce” (D4).
 import { connectAudioSettings, createAudio } from "../engine/audio.js";
 import { createLoop } from "../engine/loop.js";
 import { createAtlas } from "../engine/sprites.js";
@@ -24,7 +26,7 @@ import { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } from "./bank.js";
 import { createStore, openShop } from "./butik.js";
 import { openTopUp } from "./doladuj.js";
 import { openWardrobe } from "./szafa.js";
-import { drawPotPlant, plantShapesFor } from "./plants.js";
+import { drawPotPlant, fitPlantScale, plantShapesFor } from "./plants.js";
 import { resolvePlaced, shelfSlots, unlockContext } from "./state.js";
 
 const cloud = window.SowieCloud;
@@ -153,11 +155,11 @@ function drawShelfPlant(entry, time) {
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
   context.setTransform(scale, 0, 0, scale, 0, 0);
-  const plantScale = Math.min(width / 34, height / 74);
+  // Płótno jest szersze od miejsca na półce i sięga wyżej (dziupla.css) — liście mają gdzie się zmieścić.
   entry.bounds = drawPotPlant(context, entry.shapes, entry.id, {
     x: width / 2,
     bottom: height,
-    scale: plantScale,
+    scale: fitPlantScale(width, height),
     stage: 5,
     time,
     pot: placed.doniczki,
@@ -180,7 +182,7 @@ function drawBigPlant(time) {
   drawPotPlant(context, bigShapes, id, {
     x: width / 2,
     bottom: height,
-    scale: Math.min(width / 30, height / 70),
+    scale: fitPlantScale(width, height),
     stage: 5,
     time,
   });
@@ -378,10 +380,10 @@ function openMore(trigger) {
   list.innerHTML = [
     ["shop", "Sowi Butik"],
     ["wardrobe", "Szafa"],
-    ["index.html#sowa", "Sowia Akademia, zadania i Rekordy"],
-    ["index.html#jak-grac", "Jak grać"],
-    ["index.html#ustawienia", "Ustawienia"],
-    ["index.html", "Wróć do zwykłego menu"],
+    ["menu.html#sowa", "Sowia Akademia, zadania i Rekordy"],
+    ["menu.html#jak-grac", "Jak grać"],
+    ["menu.html#ustawienia", "Ustawienia"],
+    ["menu.html", "Dawne menu z zakładkami"],
   ]
     .map(([target, label]) =>
       target.includes(".html")
@@ -413,7 +415,7 @@ document.addEventListener("click", (event) => {
       title: "Dekorator Dziupli",
       content:
         "Wkrótce wybierzesz tu ozdoby: wygląd dziupli, widok za oknem, roślinki z gier na półce i wiele innych. " +
-        "To podgląd Sowiej Dziupli — Dekorator przyjdzie w kolejnym kroku.",
+        "Dekorator przyjdzie w kolejnym kroku.",
       actions: [{ label: "Hu-hu!", primary: true, onClick: (close) => close() }],
       onClose: () => nav.focus({ preventScroll: true }),
     });
@@ -524,6 +526,16 @@ atlas
   })
   .catch((error) => console.warn("SowieGry: nie udało się przygotować grafik Dziupli", error));
 
+// Nieprzezroczyste piksele w skrajnej kolumnie albo w górnym wierszu płótna — znak, że rysunek się nie mieści.
+function canvasTouchesEdge(canvas) {
+  if (!canvas.width || !canvas.height) return false;
+  const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+  const opaque = (x, y) => data[(y * canvas.width + x) * 4 + 3] > 8;
+  for (let y = 0; y < canvas.height; y += 1) if (opaque(0, y) || opaque(canvas.width - 1, y)) return true;
+  for (let x = 0; x < canvas.width; x += 1) if (opaque(x, 0)) return true;
+  return false;
+}
+
 // Dostęp dla testów e2e: rozmieszczenie ozdób, półka (geometria doniczek — uwaga D1a), animacja.
 window.SowiaDziupla = Object.freeze({
   placed: () => ({ ...placed }),
@@ -534,7 +546,10 @@ window.SowiaDziupla = Object.freeze({
       canvas: entry.canvas.getBoundingClientRect().toJSON(),
       pot: entry.bounds,
       canvasHeight: entry.canvas.height / dpr(),
+      // Czy coś narysowano przy samej krawędzi płótna (lewej, prawej, górnej) — liście ucięte (uwaga z 2026-11-29).
+      touchesEdge: canvasTouchesEdge(entry.canvas),
     })),
+  plantTouchesEdge: () => canvasTouchesEdge(plantCanvas),
   board: () => $("[data-dz-shelf-board]").getBoundingClientRect().toJSON(),
   atlas,
   frames: () => frames,

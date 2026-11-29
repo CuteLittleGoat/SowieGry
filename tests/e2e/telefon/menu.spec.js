@@ -5,7 +5,7 @@ const { test, expect, waitForCloud, watchErrors, DEVICE_KEY } = require("../fixt
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 async function openMenu(page, query = "seed=menu-telefon&testNow=1783656000000") {
-  await page.goto(`/?${query}`, { waitUntil: "load" });
+  await page.goto(`/menu.html?${query}`, { waitUntil: "load" });
   await waitForCloud(page);
   await expect(page.locator(".game-card")).toHaveCount(6);
 }
@@ -88,7 +88,7 @@ test("rekord osobisty na karcie pochodzi z profilu w chmurze (emulator)", async 
     },
   });
   const errors = watchErrors(page);
-  await page.goto(cloudUrl("/?seed=menu-rekordy", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html?seed=menu-rekordy", project), { waitUntil: "load" });
   await waitForCloud(page);
   await expect(page.locator('[data-game="runner"] [data-record]')).toHaveText("Rekord: 1250 m");
   await expect(page.locator('[data-game="sowa3"] [data-record]')).toHaveText(/Rekord: 15\s300 pkt/);
@@ -110,7 +110,7 @@ test("rekordy gry z trybami (Sowie Tory): Kampania i Nieskończony osobno (emula
     },
   });
   const errors = watchErrors(page);
-  await page.goto(cloudUrl("/?seed=menu-tryby", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html?seed=menu-tryby", project), { waitUntil: "load" });
   await waitForCloud(page);
   // Karta gry pokazuje rekord kampanii.
   await expect(page.locator('[data-game="sowa3"] [data-record]')).toHaveText(/Rekord: 4\s?100 pkt/);
@@ -159,7 +159,7 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
 });
 
 test("odnośnik do instrukcji jednej gry i przełączanie zakładek z klawiatury", async ({ page }) => {
-  await page.goto("/?seed=menu-odnosnik#jak-grac-sowa3", { waitUntil: "load" });
+  await page.goto("/menu.html?seed=menu-odnosnik#jak-grac-sowa3", { waitUntil: "load" });
   await expect(page.getByRole("tab", { name: "Jak grać" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#jak-grac-sowa3")).toBeInViewport();
 
@@ -173,7 +173,7 @@ test("odnośnik do instrukcji jednej gry i przełączanie zakładek z klawiatury
   await expect(page.getByRole("tab", { name: "Sowa" })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Home");
   await expect(page.getByRole("tab", { name: "Gry" })).toHaveAttribute("aria-selected", "true");
-  await expect(page).toHaveURL(/\/\?seed=menu-odnosnik$/);
+  await expect(page).toHaveURL(/\/menu\.html\?seed=menu-odnosnik$/);
 });
 
 test("galeria: nowe zdjęcia, zablokowane z postępem i przeglądarka z gestami", async ({ page }) => {
@@ -393,7 +393,7 @@ test("Sowi Butik (uwaga G3): zakup Płomykówki zostaje po ponownym wejściu, pr
     },
   });
   const errors = watchErrors(page);
-  await page.goto(cloudUrl("/?seed=butik-g3", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html?seed=butik-g3", project), { waitUntil: "load" });
   await waitForCloud(page);
   await expect(page.getByText(/Przeprosiny za Sowi Butik/).first()).toBeVisible();
   await page.getByRole("tab", { name: "Sowa" }).click();
@@ -413,7 +413,7 @@ test("Sowi Butik (uwaga G3): zakup Płomykówki zostaje po ponownym wejściu, pr
   // piórka odjęte raz, przeprosin drugi raz nie ma.
   const again = await page.context().newPage();
   const errorsAgain = watchErrors(again);
-  await again.goto(cloudUrl("/?seed=butik-g3", project), { waitUntil: "load" });
+  await again.goto(cloudUrl("/menu.html?seed=butik-g3", project), { waitUntil: "load" });
   await waitForCloud(again);
   await again.getByRole("tab", { name: "Sowa" }).click();
   const shopAgain = again.locator('[data-owl-card="butik"]');
@@ -440,7 +440,7 @@ test("zakładka „Sowa”: „Powtórz samouczki we wszystkich grach” — `tu
     top10: { arcade: [{ score: 1250, difficulty: "arcade", at: 1783656000000 }] },
   });
   const errors = watchErrors(page);
-  await page.goto(cloudUrl("/?seed=menu-samouczki", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html?seed=menu-samouczki", project), { waitUntil: "load" });
   await waitForCloud(page);
   await page.getByRole("tab", { name: "Sowa" }).click();
   const button = page.getByRole("button", { name: "Powtórz samouczki we wszystkich grach" });

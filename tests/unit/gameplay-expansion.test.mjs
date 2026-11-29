@@ -34,10 +34,10 @@ test("menu główne ma przycisk instrukcji przy każdej karcie i zakładkę „J
 
 test("każda gra dostaje Akademię przez SowieProgress, a nie dawny dok z instrukcją i rozszerzeniami", () => {
   assert.match(read("shared/meta/progress.js"), /from "\.\/academy\.js"/);
-  for (const file of ["index.html", ...gameIndexes]) {
+  for (const file of ["index.html", "menu.html", ...gameIndexes]) {
     const html = read(file);
     assert.doesNotMatch(html, /sowie-academy\.js|game-enhancements\.css|game-guides\.js|gameplay-expansion\.js/, file);
-    assert.match(html, file === "index.html" ? /data-sowie-menu/ : /data-sowie-game="/, file);
+    assert.match(html, file.endsWith("/index.html") ? /data-sowie-game="/ : /data-sowie-menu/, file);
   }
 });
 

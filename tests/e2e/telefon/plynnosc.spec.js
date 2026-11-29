@@ -251,7 +251,7 @@ test("ustawienie „Płynność”: wybór w menu i w menu pauzy zostaje na tym 
   page,
 }) => {
   const errors = watchErrors(page);
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/menu.html", { waitUntil: "load" });
   await waitForCloud(page);
   await page.locator("[data-open-settings]").click();
   const group = page.getByRole("radiogroup", { name: "Płynność" });

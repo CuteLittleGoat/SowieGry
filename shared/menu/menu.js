@@ -465,8 +465,10 @@ renderHeroTasks();
 // Adres z zakładką (#galeria, #sowa…) albo z instrukcją jednej gry (#jak-grac-runner).
 const startHash = decodeURIComponent(location.hash.slice(1));
 const guideLink = /^jak-grac-.+/.test(startHash);
-selectTab(guideLink ? "jak-grac" : startHash, { scroll: false });
-if (guideLink) document.getElementById(startHash)?.scrollIntoView({ block: "start" });
+// #ustawienia (odnośnik z Sowiej Dziupli — „Więcej → Ustawienia”): zakładka „Sowa” przewinięta do ustawień.
+const settingsLink = startHash === "ustawienia";
+selectTab(guideLink ? "jak-grac" : settingsLink ? "sowa" : startHash, { scroll: false });
+if (guideLink || settingsLink) document.getElementById(startHash)?.scrollIntoView({ block: "start" });
 
 // Dostęp dla testów e2e i Laboratorium.
 window.SowieMenu = Object.freeze({

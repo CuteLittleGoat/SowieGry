@@ -303,7 +303,7 @@ export function createOwlTab({
         ${toggle("Komentarze sowy", "quips", current.quips !== false)}
       </div>
       <p class="menu-save-state" data-save-state>${status.long}</p>
-      <a class="menu-button is-primary" href="dziupla.html" data-dziupla-preview>${ICONS.home}<span>Wypróbuj Sowią Dziuplę</span></a>
+      <a class="menu-button is-primary" href="./" data-dziupla-home>${ICONS.home}<span>Wróć do Sowiej Dziupli</span></a>
       <button type="button" class="menu-button" data-tutorials-reset>${ICONS.restart}<span>Powtórz samouczki we wszystkich grach</span></button>
       <button type="button" class="menu-button is-danger" data-logout>${ICONS.lock}<span>Wyloguj to urządzenie</span></button>
     </section>`;

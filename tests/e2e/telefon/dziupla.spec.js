@@ -1,4 +1,5 @@
-// Sowia Dziupla — podgląd `dziupla.html` (Analiza 7, D2) i „Doładuj Wypluffki” (Analiza 7b, W3) na telefonie,
+// Sowia Dziupla — ekran startowy `index.html` (Analiza 7; od D2, do 2026-11-29 podgląd `dziupla.html`), „Doładuj
+// Wypluffki” (Analiza 7b, W3), Sowi Butik (W4) i Szafa (D3) na telefonie,
 // emulator Firestore. Dziupla otwierana w nowej karcie (WebKit zgłasza przerwane przejściem zapytania kanału
 // Firestore jako błędy strony — jak w rekordy.spec.js).
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
@@ -28,21 +29,23 @@ async function colorShare(page, selector, [r, g, b]) {
 async function openDziupla(context, project) {
   const page = await context.newPage();
   const errors = watchErrors(page);
-  await page.goto(cloudUrl("/dziupla.html", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/", project), { waitUntil: "load" });
   await waitForCloud(page);
   await page.waitForFunction(() => window.SowiaDziupla?.atlas?.ready?.());
   return { page, errors };
 }
 
-test("Sowia Dziupla (podgląd): przycisk w ustawieniach, tablica z grami, doniczka stoi na półce, Więcej (emulator)", async ({
+test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w całości, Więcej i dawne menu (emulator)", async ({
   page,
 }, testInfo) => {
   const project = uniqueProject(testInfo);
-  await page.goto(cloudUrl("/", project), { waitUntil: "load" });
+  // Dawne menu (menu.html) prowadzi z powrotem do Dziupli: przycisk w nagłówku i w ustawieniach.
+  await page.goto(cloudUrl("/menu.html", project), { waitUntil: "load" });
   await waitForCloud(page);
+  await expect(page.locator("[data-menu-home]")).toHaveAttribute("href", "./");
   await page.getByRole("tab", { name: "Sowa" }).tap();
-  await expect(page.locator("[data-dziupla-preview]")).toHaveAttribute("href", "dziupla.html");
-  await expect(page.locator("[data-dziupla-preview]")).toHaveText("Wypróbuj Sowią Dziuplę");
+  await expect(page.locator("[data-dziupla-home]")).toHaveAttribute("href", "./");
+  await expect(page.locator("[data-dziupla-home]")).toHaveText("Wróć do Sowiej Dziupli");
 
   const { page: dziupla, errors } = await openDziupla(page.context(), project);
   await page.close();
@@ -61,6 +64,49 @@ test("Sowia Dziupla (podgląd): przycisk w ustawieniach, tablica z grami, donicz
   expect(Math.abs(shelf.slots[0].canvas.bottom - shelf.board.top)).toBeLessThanOrEqual(1);
   expect(Math.abs(shelf.slots[0].pot.bottom - shelf.slots[0].canvasHeight)).toBeLessThanOrEqual(0.5);
   expect(shelf.slots[1].id).toBe(null);
+  // Liście nie są ucinane krawędzią płótna (uwaga z 2026-11-29) — na półce i duża roślina na podłodze.
+  expect(shelf.slots[0].touchesEdge).toBe(false);
+  expect(await dziupla.evaluate(() => window.SowiaDziupla.plantTouchesEdge())).toBe(false);
+  // Każda z 81 roślinek półki (Ogrody, Łącz i Hoduj, Trójki) mieści się w płótnie o proporcjach miejsca na półce.
+  const clipped = await dziupla.evaluate(async () => {
+    const plants = await import("./shared/dziupla/plants.js");
+    const state = await import("./shared/dziupla/state.js");
+    const context = {
+      academy: { metrics: {} },
+      feathers: new Set(),
+      premium: new Set(),
+      photos: new Set(),
+      records: {},
+    };
+    const canvas = document.createElement("canvas");
+    const box = document.querySelector("[data-dz-shelf-slots] canvas").getBoundingClientRect();
+    canvas.width = Math.round(box.width);
+    canvas.height = Math.round(box.height);
+    const draw = canvas.getContext("2d", { willReadFrequently: true });
+    const shapes = plants.plantShapesFor(draw);
+    const bad = [];
+    for (const { id } of state.shelfPlants(context)) {
+      for (const time of [0, 1.3, 2.7]) {
+        draw.clearRect(0, 0, canvas.width, canvas.height);
+        plants.drawPotPlant(draw, shapes, id, {
+          x: canvas.width / 2,
+          bottom: canvas.height,
+          scale: plants.fitPlantScale(canvas.width, canvas.height),
+          stage: 5,
+          time,
+        });
+        const data = draw.getImageData(0, 0, canvas.width, canvas.height).data;
+        const opaque = (x, y) => data[(y * canvas.width + x) * 4 + 3] > 8;
+        let edge = false;
+        for (let y = 0; y < canvas.height && !edge; y += 1) edge = opaque(0, y) || opaque(canvas.width - 1, y);
+        for (let x = 0; x < canvas.width && !edge; x += 1) edge = opaque(x, 0);
+        if (edge && !bad.includes(id)) bad.push(id);
+      }
+    }
+    return { count: state.shelfPlants(context).length, bad };
+  });
+  expect(clipped.count).toBe(81);
+  expect(clipped.bad).toEqual([]);
 
   // Sówka: stuknięcie zmienia dymek; „Dekoruj” — zapowiedź; „Więcej” — powrót do zwykłego menu.
   const bubble = dziupla.locator("[data-dz-bubble]");
@@ -72,7 +118,8 @@ test("Sowia Dziupla (podgląd): przycisk w ustawieniach, tablica z grami, donicz
   await dziupla.getByRole("button", { name: "Hu-hu!" }).tap();
   await dziupla.locator('[data-dz-nav="wiecej"]').tap();
   const more = dziupla.getByRole("dialog", { name: "Więcej" });
-  await expect(more.getByRole("link", { name: "Wróć do zwykłego menu" })).toHaveAttribute("href", "index.html");
+  await expect(more.getByRole("link", { name: "Dawne menu z zakładkami" })).toHaveAttribute("href", "menu.html");
+  await expect(more.getByRole("button", { name: "Sowi Butik" })).toBeVisible();
   await more.getByRole("button", { name: "Zamknij" }).last().tap();
   expect(errors).toEqual([]);
 });

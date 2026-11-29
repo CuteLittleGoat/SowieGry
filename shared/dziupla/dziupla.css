@@ -242,11 +242,16 @@ body.dziupla {
   height: 100%;
 }
 
+/* Płótno roślinki: dół = górna krawędź deski (uwaga D1a), ale szersze od miejsca i wyższe — liście nie są ucinane
+   krawędzią płótna (uwaga z 2026-11-29); sąsiednie roślinki mogą na siebie lekko zachodzić. */
 .dz-slot canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  bottom: 0;
+  width: 170%;
+  height: 145%;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .dz-slot.is-empty::after {
@@ -634,12 +639,14 @@ body.dziupla {
   }
 }
 
+/* Duża roślina: płótno z zapasem na liście (skala `fitPlantScale` — nic nie jest ucinane krawędzią płótna). */
 .dz-plant {
   position: absolute;
-  right: 6px;
+  right: 0;
   bottom: 8px;
-  width: calc(var(--dz-floor) * 0.5);
-  height: calc(var(--dz-floor) * 0.86);
+  width: calc(var(--dz-floor) * 0.86);
+  height: calc(var(--dz-floor) * 0.92);
+  pointer-events: none;
 }
 
 /* --- dolny pasek --- */

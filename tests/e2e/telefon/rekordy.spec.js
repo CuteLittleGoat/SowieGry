@@ -26,7 +26,7 @@ test("rekordy gry: top 10 na poziom, wysokość i liczba rozgrywek (Sowa w Chmur
   const menu = await page.context().newPage();
   await page.close();
   const menuErrors = watchErrors(menu);
-  await menu.goto(cloudUrl("/?seed=daily-rekordy", project), { waitUntil: "load" });
+  await menu.goto(cloudUrl("/menu.html?seed=daily-rekordy", project), { waitUntil: "load" });
   await waitForCloud(menu);
   await menu.getByRole("tab", { name: "Sowa" }).tap();
   await menu.locator('[data-records="jumper"]').tap();

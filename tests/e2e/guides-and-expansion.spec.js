@@ -21,7 +21,7 @@ function watchErrors(page) {
 
 test("menu oferuje osobną instrukcję każdej gry i zadania Sowiej Akademii", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/?seed=guides-menu&testNow=1783656000000", { waitUntil: "load" });
+  await page.goto("/menu.html?seed=guides-menu&testNow=1783656000000", { waitUntil: "load" });
 
   await expect(page.locator(".game-card")).toHaveCount(6);
   await expect(page.locator("[data-guide]")).toHaveCount(6);
@@ -45,7 +45,7 @@ test("menu oferuje osobną instrukcję każdej gry i zadania Sowiej Akademii", a
 
 test("Sowia Akademia nalicza misję tylko raz i zachowuje nagrody", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/?seed=academy-test&testNow=1783656000000", { waitUntil: "load" });
+  await page.goto("/menu.html?seed=academy-test&testNow=1783656000000", { waitUntil: "load" });
   await waitForCloud(page);
 
   const result = await page.evaluate(() => {

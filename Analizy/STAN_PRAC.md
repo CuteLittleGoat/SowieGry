@@ -106,9 +106,20 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 - **Śledź** w Sowim Klubie ma własny rysunek: smukły, srebrny, z granatowym grzbietem (Twoja uwaga V1 — wybrałeś
   „Śledź”); pozostałe poziomy też są rysunkami w stylu gry.
 
-**Dla Ciebie:**
-1. Testy D1, SB3, **SB5** (Butik), **D2** (Szafa) i **SB2** („wpłynęło…”) w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
-2. Prośby z SB3 trafią do panelu po publikacji reguł (test SB1).
+- Przebieg 275 w GitHubie (Szafa i Butik) — zielony; lokalnie 719 testów przeglądarkowych zielonych.
+
+**2026-11-29, później (Twoje uwagi D7a, D1b, R1, TN1):**
+- **Reguły Firestore opublikowane** — wklejone przez Ciebie reguły są znak w znak takie jak `firestore.rules`.
+- **Sowia Dziupla jest ekranem głównym** (`index.html`): adres SowieGry i aplikacja z ekranu telefonu otwierają od razu
+  Dziuplę, „Menu” w grach wraca do Dziupli. Dawne menu z zakładkami jest pod `menu.html` (Galeria i „Więcej” w Dziupli:
+  Akademia, Rekordy, Jak grać, Ustawienia) z przyciskiem powrotu do Dziupli — zostaje, dopóki te funkcje nie przejdą
+  do Dziupli (D6–D7). Demo bez zmian (bez Dziupli). Dziupla działa też bez zasięgu (PWA v18).
+- **Liście roślin już nie są ucięte** — płótno roślinki jest większe od miejsca na półce, a skala liczona z zasięgu
+  najszerszej i najwyższej z 81 roślinek (test pilnuje wszystkich).
+- `TESTY_NA_TELEFONIE.md` — zostały tylko testy, które czekają: D1, D2, SB1, SB3, SB2, SB5.
+
+**Dla Ciebie:** testy D1 → D2 → SB1 → SB3 → SB2 → SB5 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) (wszystko
+jest już na `main`).
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
@@ -377,13 +388,14 @@ Bez zmian w kodzie gier.
 | D2 | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4 |
 | W3 | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł) |
 | D3 + W4 | **Szafa** (gatunki, stroje, skórki; ślad, głos i taniec — „Wkrótce”) i **wspólny Sowi Butik** w Dziupli: dwie waluty, zakładki Sówka / Dziupla / Gry / Wypluffki, filtr waluty, oferta dnia z odliczaniem, ogłoszenie i promocja admina, paragon, „Brakuje Ci… Może hu-hu na kozę?”, wyciąg z konta, regulamin, kantor, Sowi Klub (rysunki ryb, Śledź — uwaga V1), „wpłynęło…”, ulotka oferty dnia na tablicy, skórki widoczne we wszystkich grach (`linkSpecies`), zwrot w panelu cofa skórkę; tylko rzeczy z gotowym wyglądem do kupienia (W4a) | ✅ 2026-11-29 — **dla Ciebie:** testy SB5, D2, SB2 |
+| D7a | **Sowia Dziupla ekranem głównym** (Twoja decyzja z 2026-11-29): `index.html` = Dziupla, dawne menu → `menu.html` (Galeria i „Więcej”), demo bez Dziupli, PWA v18; poprawka uciętych liści (D1b) | ✅ 2026-11-29 — usunięcie dawnego menu w D7, gdy Akademia, Rekordy, Jak grać, Galeria i Ustawienia będą w Dziupli (D6) |
 | D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
 | W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |
 | F | Sowia Farma — F0–F10 ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ później |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
-**Dla Ciebie teraz:** nic. Reguły z portfelem (Analiza 7b, Załącznik B) opublikujesz w etapie W2, gdy o to poproszę;
-potem testy SB1–SB7 i D1–D5 na telefonie (dopiszę je do `TESTY_NA_TELEFONIE.md` przy budowie).
+**Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w
+`TESTY_NA_TELEFONIE.md`.
 
 ## 1. Co jest zrobione — plan E0–E10 (stan z 2026-10-06)
 

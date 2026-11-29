@@ -111,6 +111,7 @@ test("katalog galerii ma 58 trwałych nagród i warunki z sześciu gier", () => 
 test("menu i wszystkie gry ładują skrypt galerii; gry także jej okno (style)", () => {
   for (const file of [
     "index.html",
+    "menu.html",
     "SowiaUcieczka/index.html",
     "SowieTory/index.html",
     "SowaWChmurach/index.html",
@@ -122,7 +123,7 @@ test("menu i wszystkie gry ładują skrypt galerii; gry także jej okno (style)"
     assert.doesNotMatch(read(file), /owl-gallery\.css/, file);
   }
   // Menu ma własną zakładkę „Galeria” (shared/menu/gallery.js) zamiast okna z owl-gallery.css.
-  assert.doesNotMatch(read("index.html"), /owl-gallery\.css/);
+  assert.doesNotMatch(read("menu.html"), /owl-gallery\.css/);
   assert.match(read("shared/menu/gallery.js"), /thumbUrl\(photo, 400\)/);
 });
 

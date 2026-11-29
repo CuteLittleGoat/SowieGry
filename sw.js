@@ -1,10 +1,13 @@
 // Service worker SowieGry (PWA): start bez zasięgu i szybkie ponowne wejścia.
 // Wersjonowana pamięć podręczna — przy każdej zmianie listy SHELL albo strategii podnieś VERSION.
+// Od v18 (2026-11-29) ekranem startowym jest Sowia Dziupla (index.html): w SHELL są jej moduły (shared/dziupla/) i to,
+// co importują (rysunki roślinek z SowieOgrody/ogrod/ i LaczIHoduj/config.js), a dawne menu — jako menu.html.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v17";
+const VERSION = "sowiegry-v18";
 const SHELL = [
   "./",
   "index.html",
+  "menu.html",
   "demo.html",
   "manifest.webmanifest",
   "assets/icons/icon.svg",
@@ -20,6 +23,7 @@ const SHELL = [
   "shared/world/tokens.css",
   "shared/ui/ui.css",
   "shared/menu/menu.css",
+  "shared/dziupla/dziupla.css",
   "shared/menu/demo.css",
   "shared/sowie-platform.js",
   "shared/sowie-cloud.js",
@@ -34,6 +38,19 @@ const SHELL = [
   "shared/menu/owl-tab.js",
   "shared/menu/install.js",
   "shared/menu/cloud-status.js",
+  "shared/dziupla/main.js",
+  "shared/dziupla/art.js",
+  "shared/dziupla/bank.js",
+  "shared/dziupla/butik.js",
+  "shared/dziupla/doladuj.js",
+  "shared/dziupla/items.js",
+  "shared/dziupla/plants.js",
+  "shared/dziupla/sheet.js",
+  "shared/dziupla/state.js",
+  "shared/dziupla/szafa.js",
+  "SowieOgrody/ogrod/config.js",
+  "SowieOgrody/ogrod/plants.js",
+  "LaczIHoduj/config.js",
   "shared/engine/assets.js",
   "shared/engine/audio.js",
   "shared/engine/loop.js",

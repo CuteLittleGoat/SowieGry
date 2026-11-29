@@ -19,7 +19,8 @@ Identyfikatory w bazie są stałe (są wpisane w opublikowane reguły Firestore)
 ## Struktura główna
 
 ```text
-index.html                (menu główne — szkielet zakładek; treść rysuje shared/menu/)
+index.html                (od 2026-11-29 ekran startowy — Sowia Dziupla; treść rysuje shared/dziupla/; do 2026-11-29 podgląd dziupla.html)
+menu.html                 (dawne menu główne z zakładkami — do 2026-11-29 index.html; treść rysuje shared/menu/; zostaje do etapów D6–D7)
 demo.html                 (wersja demo — własne menu gier bez hasła i zapisu; shared/menu/demo.js, demo.css)
 config/
   firebase-config.js      (window.firebaseConfig — od 2026-11-23 projekt sowiegry-1e1f9; wcześniej rpg-dataslate-relay)
@@ -82,11 +83,21 @@ Na początku `<head>` każdej strony (menu, gry, Laboratorium), ścieżki wzglę
 
 Dopiero potem `owl-gallery.js` z `defer` oraz moduł strony (`shared/menu/menu.js` w menu, `main.js` w grach; Sowie Ogrody — `ogrod/main.js`). Sowia Akademia od E9b jest modułem ES (`shared/meta/academy.js`), który importuje SowieProgress — tworzy się więc razem z modułem strony, gdy `window.SowieCloud` już istnieje. Od E9a nie ma już `sowie-core.js` ani innych dawnych modułów, od E9b — klasycznego `sowie-academy.js`. Test `tests/unit/architecture.test.mjs` pilnuje tej kolejności.
 
-## Menu główne (`index.html`, `shared/menu/`) — etap E3
+## Menu główne (`menu.html`, `shared/menu/`) — etap E3
+
+**Od 2026-11-29 (decyzja właściciela)** ekranem startowym SowieGry jest **Sowia Dziupla** (`index.html` — rozdział
+„Sowia Dziupla” niżej). Opisane tu menu z zakładkami to do tego dnia `index.html`; teraz jest pod adresem
+**`menu.html`** (plik przeniesiony `git mv` bez zmian w treści poza tytułem „Menu — SowieGry”, komentarzem i przyciskiem
+powrotu) i prowadzą do niego „Więcej” i „Galeria” w Dziupli (Akademia, Rekordy, Jak grać, Galeria, Ustawienia), dopóki
+te funkcje nie przejdą do Dziupli (Analiza 7, etapy D6–D7). Zmiany w menu od 2026-11-29: w `.menu-topbar` przed logo
+odnośnik `a.menu-icon-button[data-icon="home"][data-menu-home]` (`href="./"`, `aria-label` „Wróć do Sowiej Dziupli”,
+ikona domku z `ICONS.home`); w ustawieniach zamiast „Wypróbuj Sowią Dziuplę” — `a.menu-button.is-primary
+[data-dziupla-home]` „Wróć do Sowiej Dziupli” (`href="./"`); adres `menu.html#ustawienia` otwiera zakładkę „Sowa”
+przewiniętą do ustawień (`settingsLink` w `menu.js`). W trybie demo `menu.html` też przekierowuje do `demo.html`.
 
 Nowe menu (Analiza 2, rozdz. 4.1) zastąpiło `shared/main-menu.js`, `shared/main-menu.css` i przyciski Akademii, Galerii i instrukcji doklejane do nagłówka. Telefon w pionie najpierw, od 768 px siatka kart. Wszystkie klikalne elementy to prawdziwe `<button>` / `<a>` z widocznym fokusem (`outline: 3px solid var(--niebieski)`, odstęp 3 px); cele dotyku ≥ 48 px; układ działa od 320 × 568 bez przewijania w bok.
 
-### `index.html`
+### `menu.html` (do 2026-11-29 `index.html`)
 
 - `<head>`: `viewport` z `viewport-fit=cover`, `theme-color` `#bfe9ff`, opis strony, manifest i ikony PWA (jak każda strona), `preload` czcionki `assets/fonts/fredoka-700.woff2` (`crossorigin`); style w tej kolejności: `shared/cute-ui.css` (ekran hasła i okna chmury), `shared/world/tokens.css`, `shared/ui/ui.css`, `shared/menu/menu.css`; skrypty: `config/firebase-config.js`, `shared/sowie-platform.js`, `shared/sowie-cloud.js`, `shared/password-gate.js`, `shared/pwa.js`, `shared/owl-gallery.js` (`defer`) i moduł `shared/menu/menu.js` (`type="module"` — wykonuje się po skryptach `defer`, więc `window.SowieOwlGallery` już istnieje; `window.SowieAcademy` tworzy importowany przez menu `shared/meta/academy.js`). Dawnych modułów (`sowie-core.js`, `notification-manager.js`, `game-guides.js`, `owl-gallery.css`) już nie ma — usunięte w E9a.
 - `<body class="menu" data-sowie-menu>` (atrybut `data-sowie-menu` — razem z `data-sowie-game` stron gier — mówi `shared/meta/academy.js`, że strona ma mieć Sowią Akademię):
@@ -687,11 +698,17 @@ etapy. Do przełączenia (D7) obecne menu zostaje ekranem startowym.
 
 ### Podgląd `dziupla.html` (etap D2) i „Doładuj Wypluffki” (etap W3)
 
-Do przełączenia ekranu startowego (D7) Dziupla jest osobną stroną **`dziupla.html`** (przycisk „Wypróbuj Sowią
-Dziuplę” w menu: Sowa → Ustawienia, `[data-dziupla-preview]` w `shared/menu/owl-tab.js`). Obecne menu `index.html`
-jest bez zmian.
+Od 2026-11-29 Dziupla jest **ekranem startowym** — plik `index.html` (przeniesiony `git mv` z `dziupla.html`;
+do tego dnia osobna strona podglądu `dziupla.html` z przyciskiem „Wypróbuj Sowią Dziuplę” w menu, Sowa → Ustawienia).
+Dawne menu z zakładkami jest pod `menu.html`; adres `dziupla.html` nie istnieje (bez strony przekierowania — jak przy
+zadaniu 9.5). W trybie demo `index.html` przekierowuje do `demo.html` (`shared/sowie-cloud.js`) — Dziupli w demo nie
+ma (decyzja właściciela). Nagłówek rozdziału i opis niżej zachowują nazwy etapów D2/W3.
 
-- **`dziupla.html`** — `<body class="dziupla" data-sowie-menu data-dziupla>` (atrybut `data-sowie-menu` tworzy na
+- **`index.html`** (do 2026-11-29 `dziupla.html`) — `<head>` od 2026-11-29 jak każda strona PWA: `theme-color`
+  `#e0b47c`, opis „SowieGry — Sowia Dziupla: sześć gier z Sówką na tablicy korkowej, Szafa i Sowi Butik.”, manifest,
+  ikony (`icon.svg`, `apple-touch-icon`), `mobile-web-app-capable`, `apple-mobile-web-app-capable`,
+  `apple-mobile-web-app-title` „SowieGry”, tytuł „SowieGry”, skrypt `shared/pwa.js` po `password-gate.js`;
+  `<body class="dziupla" data-sowie-menu data-dziupla>` (atrybut `data-sowie-menu` tworzy na
   stronie Sowią Akademię); style `shared/cute-ui.css`, `shared/world/tokens.css`, `shared/ui/ui.css`,
   `shared/dziupla/dziupla.css`; skrypty jak w menu (`config/firebase-config.js`, `sowie-platform.js`, `sowie-cloud.js`,
   `password-gate.js`, `owl-gallery.js` z `defer`) i moduł `shared/dziupla/main.js`. Układ `div.dz-app` (siatka 5
@@ -704,17 +721,20 @@ jest bez zmian.
   korkowa; przewija się tylko `[data-dz-board]`: karteczka zadań `[data-dz-tasks]`, karty gier `[data-dz-cards]`,
   od W4 ulotka oferty dnia `button.dz-flyer[data-dz-flyer]` (ukryta bez oferty), karta instalacji `[data-dz-install]`),
   `section.dz-floor` (dywan, szafa `button.dz-wardrobe[data-dz-wardrobe]` — od D3 otwiera Szafę (wcześniej odnośnik
-  `index.html#sowa`),
+  `index.html#sowa`, do 2026-11-29 nazwa pliku menu),
   Wypluffkomat `[data-dz-vending]`, poduszka i Sówka `[data-dz-owl]` z płótnem, dymek `[data-dz-bubble]`, duża roślina
   `[data-dz-plant]`), `nav.dz-nav` (Gry, Szafa — od D3 przycisk `[data-dz-nav="szafa"]` otwierający Szafę, Dekoruj,
-  Galeria → `index.html#galeria`, Więcej).
+  Galeria → `menu.html#galeria` (do 2026-11-29 `index.html#galeria`), Więcej); obrazek na ścianie → `menu.html#galeria`.
 - **`main.js`** — ikony (`ICONS` i `NAV_ICONS`), komunikaty `window.SowieNotifications`, dźwięk (`klik`, `hu-hu`,
   `zakup`, `rekord` jak w menu), atlas postaci (`linkSpecies` — gatunek z Butiku). `renderRoom()` — `resolvePlaced(
   profil.dziupla, unlockContext({ profile, wallet }))`: lampa, okno, szafa, Wypluffkomat, poduszka, dywan (rysunki
   z `art.js`), obrazek (miniatura `SowieOwlGallery.thumbUrl(zdjęcie, 400)`), półka — tyle miejsc, ile `shelfSlots`,
   każde `div.dz-slot` (`data-slot`, `data-plant`, puste `is-empty` z „+”) z płótnem. Roślinki na półce i duża roślina
   (`BIG_PLANTS`: Monstera, Sowi storczyk) — `drawPotPlant` z `plants.js` na płótnie, którego **dół = górna krawędź
-  deski**, doniczka rysowana z `bottom` = wysokość płótna (uwaga D1a — nic nie „lewituje”). Tablica — `renderGameCards`
+  deski**, doniczka rysowana z `bottom` = wysokość płótna (uwaga D1a — nic nie „lewituje”); od 2026-11-29 skala
+  `fitPlantScale(szerokość, wysokość płótna)`, a płótno na półce jest szersze od miejsca i wyższe (CSS niżej) — liście
+  nie są ucinane. Hak testów: `shelf()[i].touchesEdge` i `plantTouchesEdge()` — `canvasTouchesEdge(płótno)` sprawdza
+  nieprzezroczyste piksele w skrajnych kolumnach i górnym wierszu. Tablica — `renderGameCards`
   z `shared/menu/games.js` (te same karty co w menu, bez krętej ścieżki), `drawCardArt` tylko dla widocznych kart
   (`IntersectionObserver` z korzeniem tablicy), „?” → okno „Jak grać” (`renderGuide`). Sówka (`createOwlAnimator`,
   `drawOwl` w stroju z Garderoby) — stuknięcie: podskok, radość, „hu-hu” i kolejne powitanie (`GREETINGS`). Piórka
@@ -729,7 +749,12 @@ jest bez zmian.
   z błyskiem i złotą gwiazdką), `windowSvg` (okrągłe okno z widokiem „Łąka”), `ceilingSvg` (lampa), `wardrobeSvg`
   (szafa z serduszkami), `vendingSvg` (Wypluffkomat — automat z kulkami), `cushionSvg`, `rugSvg`, `NAV_ICONS`
   (`brush`, `more`). To rysunki ozdób domyślnych; pozostałe ozdoby — etap D5 (najpierw obrazek do akceptacji).
-- **`plants.js`** — `POT` (26 × 20 jednostek, jak w Sowich Ogrodach), `plantLook(id)` (Ogrody — gatunek z
+- **`plants.js`** — `POT` (26 × 20 jednostek, jak w Sowich Ogrodach), od 2026-11-29 `PLANT_EXTENT = { side: 48, top:
+  106 }` (zasięg roślinki z doniczką w jednostkach skali — zmierzony dla wszystkich 81 roślinek półki w etapie 5
+  z kołysaniem: najszersza Strelicja 45/44 od środka doniczki, najwyższa Palma 101 nad dnem; z zapasem) i
+  `fitPlantScale(szerokość, wysokość)` = `min(szer / (2 × side), wys / top)` — skala, przy której każda roślinka mieści
+  się w płótnie w całości (uwaga właściciela z 2026-11-29: liście były ucięte krawędzią płótna — wcześniej skala
+  `min(szer / 34, wys / 74)` na półce i `min(szer / 30, wys / 70)` na podłodze), `plantLook(id)` (Ogrody — gatunek z
   `SowieOgrody/ogrod/config.js`; Łącz i Hoduj i Trójki — liście w kolorze rośliny z kwiatkiem: złotym, diamentowym albo
   tęczowym od poziomu 5), `drawPotPlant(context, shapes, id, { x, bottom, scale, stage, time, pot })` — doniczka
   (trapez z cieniem brzegu, kolor z ozdoby „Doniczki”) **stoi dolną krawędzią na `bottom`**, roślina z
@@ -741,7 +766,10 @@ jest bez zmian.
   w miejscu, łatwo go trafić palcem);
   tablica: rama 8 px `#a8743f`, korek `#c99a63` w kropki, karty jak przypięte zdjęcia (biała ramka, przechylenie
   ±1,2°, pinezka `::before` w 6 kolorach), rekord na żółtej karteczce w rogu (bez rekordu — bez karteczki), „Jak grać?”
-  jako „?”; podłoga z elementami w procentach wysokości `--dz-floor`; dolny pasek 5 kolumn (min. 52 px); do 360 px
+  jako „?”; płótno roślinki na półce `.dz-slot canvas` (od 2026-11-29): wyśrodkowane (`left: 50%`,
+  `translateX(-50%)`), `bottom: 0`, szerokość 170% i wysokość 145% miejsca, `pointer-events: none` — sąsiednie
+  roślinki mogą lekko na siebie zachodzić; duża roślina `.dz-plant` — `right: 0`, `bottom: 8px`, 0,86 × 0,92
+  `--dz-floor`, `pointer-events: none` (wcześniej 0,5 × 0,86 i `right: 6px`); podłoga z elementami w procentach wysokości `--dz-floor`; dolny pasek 5 kolumn (min. 52 px); do 360 px
   szerokości mniejsze logo i pigułki; telefon poziomo — dziupla po lewej, tablica po prawej na całą wysokość.
 - **`doladuj.js`** (Analiza 7b, rozdz. 7 — W3) — `openTopUp({ cloud, sound, cosmetic, trigger, onClose })`: pełny
   ekran `div.dz-topup` (`role="dialog"`, ✕ zamyka; Escape — od W4 przez wspólny stos `onEscape` z `sheet.js`, więc
@@ -856,7 +884,10 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   skórkę), ulotka, pokój i **okienko „wpłynęło…”** — `topUpNotice`: zapis `markNoticeSeen` od razu przy pokazaniu,
   dymek Sówki „Hu-hu! Wpłynęły Wypluffki!”, dźwięk „rekord”, okno „Sowi Bank: wpłynęło N Wypluffków! 🎉” z treścią
   „Kozi Admin pisze: „<notka>”” albo „Kozi Admin zatwierdził Twoje hu-hu. Hu-hu!” [Hu-hu!]. Adresy: `dziupla.html#butik`,
-  `#szafa`, `#doladuj` otwierają odpowiedni arkusz po starcie chmury.
+  `#szafa`, `#doladuj` otwierają odpowiedni arkusz po starcie chmury (od 2026-11-29 — `./#butik`, `./#szafa`, `./#doladuj`).
+  „Więcej” od 2026-11-29: Sowi Butik, Szafa, a potem odnośniki `menu.html#sowa` („Sowia Akademia, zadania
+  i Rekordy”), `menu.html#jak-grac`, `menu.html#ustawienia` i `menu.html` („Dawne menu z zakładkami”; do 2026-11-29
+  „Wróć do zwykłego menu” → `index.html`).
 - **`dziupla.css`** (od W4): `.dz-overlay` jak `.dz-topup`; `.dz-pill-main` (przycisk salda bez tła), `.dz-plus`
   28 × 28 jako przycisk; poziom VIP przy liczniku — `[data-vip="sledz"]` srebrna ramka (`#9aa3b5` + cień `#dfe3ea`),
   `delfin` i `humbak` złota (`--zloto-ciemne` + `--zloto`), `humbak` — złoty „+”; do 360 px węższa pigułka (żeby
@@ -899,10 +930,10 @@ Wszystkie dźwięki są syntezowane kodem (własna twórczość, CC0 — `assets
 - każda strona (menu, gry, Laboratorium) ma w `<head>`: `<link rel="manifest">`, ikonę SVG, `apple-touch-icon`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-title` „SowieGry” oraz skrypt `shared/pwa.js` po `password-gate.js`;
 - `shared/pwa.js` — po `load` rejestruje `sw.js` z katalogu głównego (zakres = cała strona) na `https` i `localhost`; błąd rejestracji to tylko `console.warn`; od E3 od razu przechwytuje `beforeinstallprompt` (`preventDefault`, zdarzenie zapamiętane — może przyjść, zanim wczyta się menu) i `appinstalled`; `window.SowiePwa` (zawsze, także bez service workera): `standalone()` — czy gra działa jako zainstalowana aplikacja (`display-mode: standalone` albo `navigator.standalone`), `canPrompt()` — czy przeglądarka pozwala zainstalować przyciskiem, `prompt()` → `"accepted"` / `"dismissed"` / `null` (systemowe okno instalacji; zdarzenie jednorazowe), `onInstallChange(słuchacz)` → odłączenie (słuchacz dostaje `true` po `beforeinstallprompt`, `false` po instalacji);
 - `sw.js` (katalog główny — service worker w `shared/` obejmowałby tylko ten katalog, a GitHub Pages nie pozwala ustawić nagłówka `Service-Worker-Allowed`):
-  - `VERSION = "sowiegry-v17"` (v17 — W4, 2026-11-29: menu importuje `meta/wypluffki.js`, `engine/rng.js` i `ui/swatch.js`, dopisane do `SHELL`; v2 — E3a: `shared/meta/guides-data.js`; v3 — nowe menu E3; v4 — E4f: podmiana SowaRunner na Sowią Ucieczkę, nowe moduły `meta/progress-events.js` i `meta/missions.js`, a podniesienie wersji usuwa z telefonów stare pliki SowaRunner razem z `p5.js` ok. 5 MB; v5 — E5f: podmiana Sowa3 na Sowie Tory, podniesienie usuwa z pamięci telefonów stare pliki Sowa3; v6 — E6f: podmiana SowaJumper na Sowę w Chmurach; v7 — E7e: nowa odsłona Sowich Ogrodów, usunięte `SowieOgrody/script.js` i `style.css`; v8 — E8e: Łącz i Hoduj zamiast Sowiej Szklarni, usunięte `SowiaSzklarnia/script.js`, `style.css` i `shared/stable-panel.js`; v9 — E9a: usunięte dawne moduły interfejsu gier i ich pliki z listy `SHELL`; v10 — E9b: Sowia Akademia jako moduł `meta/academy.js` zamiast `sowie-academy.js`; v11 — E9c: `meta/shop.js`, `world/species.js` i 4 nowe stroje SVG; v12 — E10: wersja demo `demo.html`, `menu/demo.js`, `menu/demo.css`; v13 — Analiza 6: `engine/quality.js` i `engine/perf-meter.js` w grafie modułów menu; v14 — przeniesienie bazy do projektu `sowiegry-1e1f9` (nowy `config/firebase-config.js`); v15 — M5: Sowie Trójki w menu — zmienione moduły menu z listy `SHELL` (`menu/games.js`, `menu/owl-tab.js`, `meta/guides-data.js`, `meta/academy.js`, `owl-gallery.js`, `sowie-platform.js`, `sowie-cloud.js`) muszą trafić do telefonów od razu; v16 — Analiza 7b, W1–W2: nowy `sowie-cloud.js` z portfelem Wypluffków (`SowieCloud.bank`) i pomijanie adresów `/Admin/` — panel admina zawsze z sieci, nigdy z pamięci aplikacji) — jedna pamięć podręczna na wersję; przy aktywacji usuwane są stare `sowiegry-*`; **przy każdej zmianie listy lub strategii trzeba podnieść `VERSION`**;
-  - `SHELL` (111 plików — od W4 także `engine/rng.js`, `meta/wypluffki.js` i `ui/swatch.js`; od Analizy 6 także `engine/quality.js` i `engine/perf-meter.js`; od E9c także `meta/shop.js`, `world/species.js` i 4 nowe stroje, od E10 `demo.html`, `menu/demo.js` i `menu/demo.css`; od E9a bez dawnych modułów `game-enhancements.css`, `owl-gallery.css`, `sowie-core.js`, `notification-manager.js`, `game-guides.js`): `./`, `index.html`, `demo.html`, manifest, 6 ikon, obie czcionki Fredoka, `config/firebase-config.js`, style (`cute-ui.css`, `world/tokens.css`, `ui/ui.css`, `menu/menu.css`, `menu/demo.css`), skrypty klasyczne (`sowie-platform`, `sowie-cloud`, `password-gate`, `pwa`, `owl-gallery`; od E9b bez `sowie-academy`), **cały graf modułów ES menu i menu demo** (8 plików `shared/menu/` — od E10 także `demo.js`, `engine/assets, audio, loop, sprites, quality, perf-meter`, `meta/guides-data, academy, progress, progress-events, missions, shop`, `ui/guide-view, icons, modal, toasts`, `world/catalog, owl, species, tokens`), `assets/audio/audio.json` z czterema efektami menu (`klik`, `hu-hu`, `zakup`, `rekord`) i **52 pliki SVG postaci** z katalogu (`svgFiles(SPRITES)`) — menu rysuje postacie także przy pierwszym starcie bez zasięgu; kompletność pilnuje test jednostkowy (graf `import … from "./…"` od `shared/menu/menu.js`);
+  - `VERSION = "sowiegry-v18"` (v18 — 2026-11-29: Sowia Dziupla ekranem startowym — `index.html` to Dziupla, dawne menu `menu.html`; w `SHELL` także `menu.html`, `shared/dziupla/dziupla.css`, 10 modułów `shared/dziupla/` i to, co importują: `SowieOgrody/ogrod/config.js`, `SowieOgrody/ogrod/plants.js`, `LaczIHoduj/config.js`; v17 — W4, 2026-11-29: menu importuje `meta/wypluffki.js`, `engine/rng.js` i `ui/swatch.js`, dopisane do `SHELL`; v2 — E3a: `shared/meta/guides-data.js`; v3 — nowe menu E3; v4 — E4f: podmiana SowaRunner na Sowią Ucieczkę, nowe moduły `meta/progress-events.js` i `meta/missions.js`, a podniesienie wersji usuwa z telefonów stare pliki SowaRunner razem z `p5.js` ok. 5 MB; v5 — E5f: podmiana Sowa3 na Sowie Tory, podniesienie usuwa z pamięci telefonów stare pliki Sowa3; v6 — E6f: podmiana SowaJumper na Sowę w Chmurach; v7 — E7e: nowa odsłona Sowich Ogrodów, usunięte `SowieOgrody/script.js` i `style.css`; v8 — E8e: Łącz i Hoduj zamiast Sowiej Szklarni, usunięte `SowiaSzklarnia/script.js`, `style.css` i `shared/stable-panel.js`; v9 — E9a: usunięte dawne moduły interfejsu gier i ich pliki z listy `SHELL`; v10 — E9b: Sowia Akademia jako moduł `meta/academy.js` zamiast `sowie-academy.js`; v11 — E9c: `meta/shop.js`, `world/species.js` i 4 nowe stroje SVG; v12 — E10: wersja demo `demo.html`, `menu/demo.js`, `menu/demo.css`; v13 — Analiza 6: `engine/quality.js` i `engine/perf-meter.js` w grafie modułów menu; v14 — przeniesienie bazy do projektu `sowiegry-1e1f9` (nowy `config/firebase-config.js`); v15 — M5: Sowie Trójki w menu — zmienione moduły menu z listy `SHELL` (`menu/games.js`, `menu/owl-tab.js`, `meta/guides-data.js`, `meta/academy.js`, `owl-gallery.js`, `sowie-platform.js`, `sowie-cloud.js`) muszą trafić do telefonów od razu; v16 — Analiza 7b, W1–W2: nowy `sowie-cloud.js` z portfelem Wypluffków (`SowieCloud.bank`) i pomijanie adresów `/Admin/` — panel admina zawsze z sieci, nigdy z pamięci aplikacji) — jedna pamięć podręczna na wersję; przy aktywacji usuwane są stare `sowiegry-*`; **przy każdej zmianie listy lub strategii trzeba podnieść `VERSION`**;
+  - `SHELL` (126 plików — od v18 Sowia Dziupla i `menu.html`; od W4 także `engine/rng.js`, `meta/wypluffki.js` i `ui/swatch.js`; od Analizy 6 także `engine/quality.js` i `engine/perf-meter.js`; od E9c także `meta/shop.js`, `world/species.js` i 4 nowe stroje, od E10 `demo.html`, `menu/demo.js` i `menu/demo.css`; od E9a bez dawnych modułów `game-enhancements.css`, `owl-gallery.css`, `sowie-core.js`, `notification-manager.js`, `game-guides.js`): `./`, `index.html`, `demo.html`, manifest, 6 ikon, obie czcionki Fredoka, `config/firebase-config.js`, style (`cute-ui.css`, `world/tokens.css`, `ui/ui.css`, `menu/menu.css`, `menu/demo.css`), skrypty klasyczne (`sowie-platform`, `sowie-cloud`, `password-gate`, `pwa`, `owl-gallery`; od E9b bez `sowie-academy`), **cały graf modułów ES menu i menu demo** (8 plików `shared/menu/` — od E10 także `demo.js`, `engine/assets, audio, loop, sprites, quality, perf-meter`, `meta/guides-data, academy, progress, progress-events, missions, shop`, `ui/guide-view, icons, modal, toasts`, `world/catalog, owl, species, tokens`), `assets/audio/audio.json` z czterema efektami menu (`klik`, `hu-hu`, `zakup`, `rekord`) i **52 pliki SVG postaci** z katalogu (`svgFiles(SPRITES)`) — menu rysuje postacie także przy pierwszym starcie bez zasięgu; kompletność pilnuje test jednostkowy (graf `import … from "./…"` od `shared/menu/menu.js`);
   - instalacja: `SHELL` z `cache: "reload"`, w tle pliki SDK Firebase 12.19.0 z gstatic (błąd nie blokuje instalacji), `skipWaiting`, przy aktywacji `clients.claim`;
-  - pobieranie (tylko `GET`): strony i kod z tej domeny — **najpierw sieć** (aktualizacje z GitHub Pages od razu), przy braku sieci lub po 4 s — pamięć, a dla nawigacji bez kopii — menu `./`; obrazki, czcionki i dźwięki (`png, jpg, webp, gif, svg, ico, woff/woff2, mp3, ogg, wav`) oraz SDK z gstatic — **najpierw pamięć**; zapisywane są tylko odpowiedzi `ok` typu `basic`/`cors`; żądania do Firestore nie są obsługiwane (zapis offline robi SDK w IndexedDB);
+  - pobieranie (tylko `GET`): strony i kod z tej domeny — **najpierw sieć** (aktualizacje z GitHub Pages od razu), przy braku sieci lub po 4 s — pamięć, a dla nawigacji bez kopii — ekran startowy `./` (od v18 Sowia Dziupla); obrazki, czcionki i dźwięki (`png, jpg, webp, gif, svg, ico, woff/woff2, mp3, ogg, wav`) oraz SDK z gstatic — **najpierw pamięć**; zapisywane są tylko odpowiedzi `ok` typu `basic`/`cors`; żądania do Firestore nie są obsługiwane (zapis offline robi SDK w IndexedDB);
   - gry trafiają do pamięci przy pierwszej wizycie (start bez zasięgu działa dla menu i gier już otwieranych);
   - grafiki SVG i czcionki są „najpierw z pamięci”, więc **po zmianie grafiki lub czcionki trzeba podnieść `VERSION`**, żeby telefony pobrały nową wersję.
 
@@ -1034,13 +1065,20 @@ Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przegląd
 
 ### Testy na telefonach (`tests/e2e/telefon/`)
 
+**Adresy od 2026-11-29:** testy dawnego menu z zakładkami (`menu.spec.js`, `rekordy.spec.js`, `plynnosc.spec.js` —
+„Płynność” w ustawieniach, `start.spec.js` — szerokość menu, a na komputerze `smoke.spec.js` — menu z rejestru,
+`guides-and-expansion.spec.js`, `owl-gallery.spec.js`, `platform.spec.js` — ustawienia i ograniczenie ruchu) otwierają
+`/menu.html` (wcześniej `/`). Pod `/` — Sowia Dziupla: `dziupla.spec.js`, `pwa.spec.js` (start bez sieci), ekran
+hasła (`chmura.spec.js`), pierwsze połączenie, sprzątanie `localStorage`, `?demo=0` (`demo.spec.js`) i gracz
+w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekierowuje do `demo.html`.
+
 `ucieczka.spec.js` (E4 — Sowia Ucieczka): opis w `SowiaUcieczka/docs/Documentation.md`, rozdział „Testy”.
 
 `tory.spec.js` (E5 — Sowie Tory, podgląd): opis w `SowieTory/docs/Documentation.md`, rozdział „Testy”.
 
 `lacz.spec.js` (E8 — Łącz i Hoduj, od E8e gra „szklarnia”): opis w `LaczIHoduj/docs/Documentation.md`, rozdział „Testy” (tam też test jednostkowy `tests/unit/lacz-plansza.test.mjs` — m.in. to, że plansza nigdy nie blokuje się bez wyjścia).
 
-`dziupla.spec.js` (Analiza 7 D2 i 7b W3, emulator): przycisk „Wypróbuj Sowią Dziuplę” w ustawieniach menu; Dziupla w nowej karcie — 6 kart gier na tablicy (pierwsza „Graj” → `SowiaUcieczka/`), bez przewijania w bok, 3 miejsca na półce z Monsterą na 1., **dół płótna roślinki = górna krawędź deski (±1 px) i dół doniczki = dół płótna** (uwaga D1a), stuknięcie Sówki zmienia dymek, „Dekoruj” i „Więcej” (powrót do zwykłego menu); „Doładuj Wypluffki” z portfelem 500: 6 pakietów, karta i BLIK wyłączone z napisem „Banki nie akceptują wypluffków”, Kieszeń → dowód wpłaty w wariancie głośnym („HU HU!”), „czeka na Koziego Admina ⏳”, „wyślij go Koziemu Adminowi”, kod HU-XXXX-XX, cały dowód na ekranie (telefony w pionie), prośba w bazie; Garstka → wariant cichy „Hu Hu”; trzecia prośba przechodzi, czwarta — „Koza musi odpocząć”; bez błędów strony (od W4 Doładuj przez „+” `[data-dz-topup]`). **Sowi Butik (W4)** z portfelem 600 i ogłoszeniem: ulotka „OFERTA DNIA −20%” na tablicy → Butik z odliczaniem „kończy się za GG:MM:SS”, ogłoszenie „📣 …”, 4 zakładki, nic nie wystaje w bok; Kapelusz Pirata „Wkrótce” (wyłączony); Cukrowa Wata (299 albo 239 w ofercie dnia) → „Kupić za Wypluffki?” („To tylko wygląd…”) → paragon „Paragon nr 0001”, VAT, saldo po zakupie → „Załóż teraz” → `profil.shop.wyglad.skorka` w bazie, saldo w portfelu i na liczniku, kafelek „Założone”; Złota → „Za mało Wypluffków” („Brakuje Ci … Może hu-hu na kozę?”) → „Nie teraz”; zakładka Wypluffki: VIP „Płotka” i rysunek śledzia (`[data-vip-icon="sledz"]`, „Śledź”), wyciąg z zakupem Cukrowej Waty, Kantor („Sowa ma zasady.”), zamknięcie ✕. **Szafa (D3) i „wpłynęło…”** z portfelem z `ostatnieDoladowanie` (550, notka): okno „Sowi Bank: wpłynęło 550 Wypluffków! 🎉” z „Kozi Admin pisze: „…”” → `profil.shop.bank.widziane` w bazie; 100 piórek z Akademii → Szafa z dolnego paska (6 zakładek) → Puszczyk za piórka („Kupić w Sowim Butiku?” → „Kupione w Sowim Butiku! 🎉”) → „Założone”, podpis „Puszczyk”; Skórki → Cukrowa Wata „Załóż” → podpis „Skórka: Cukrowa Wata” i **różowe piksele `#f6b3d1` na podglądzie** (> 5%), „Bez skórki” → brak różu, `skorka: null` w bazie; ponowne wejście w nowej karcie — saldo 550, bez okienka; bez błędów strony.
+`dziupla.spec.js` (Analiza 7 D2 i 7b W3, emulator; od 2026-11-29 Dziupla pod `/` — ekran startowy): w dawnym menu `menu.html` odnośnik z domkiem `[data-menu-home]` i w ustawieniach „Wróć do Sowiej Dziupli” `[data-dziupla-home]` (oba `href="./"`; do 2026-11-29 „Wypróbuj Sowią Dziuplę” → `dziupla.html`); Dziupla w nowej karcie — 6 kart gier na tablicy (pierwsza „Graj” → `SowiaUcieczka/`), bez przewijania w bok, 3 miejsca na półce z Monsterą na 1., **dół płótna roślinki = górna krawędź deski (±1 px) i dół doniczki = dół płótna** (uwaga D1a), od 2026-11-29 **liście nie dotykają krawędzi płótna** (`touchesEdge` na półce, `plantTouchesEdge` na podłodze) i każda z 81 roślinek półki narysowana w płótnie o rozmiarze płótna półki ze skalą `fitPlantScale` (3 chwile kołysania) nie ma nieprzezroczystych pikseli w skrajnych kolumnach ani w górnym wierszu, stuknięcie Sówki zmienia dymek, „Dekoruj” i „Więcej” („Dawne menu z zakładkami” → `menu.html`, przycisk „Sowi Butik”); „Doładuj Wypluffki” z portfelem 500: 6 pakietów, karta i BLIK wyłączone z napisem „Banki nie akceptują wypluffków”, Kieszeń → dowód wpłaty w wariancie głośnym („HU HU!”), „czeka na Koziego Admina ⏳”, „wyślij go Koziemu Adminowi”, kod HU-XXXX-XX, cały dowód na ekranie (telefony w pionie), prośba w bazie; Garstka → wariant cichy „Hu Hu”; trzecia prośba przechodzi, czwarta — „Koza musi odpocząć”; bez błędów strony (od W4 Doładuj przez „+” `[data-dz-topup]`). **Sowi Butik (W4)** z portfelem 600 i ogłoszeniem: ulotka „OFERTA DNIA −20%” na tablicy → Butik z odliczaniem „kończy się za GG:MM:SS”, ogłoszenie „📣 …”, 4 zakładki, nic nie wystaje w bok; Kapelusz Pirata „Wkrótce” (wyłączony); Cukrowa Wata (299 albo 239 w ofercie dnia) → „Kupić za Wypluffki?” („To tylko wygląd…”) → paragon „Paragon nr 0001”, VAT, saldo po zakupie → „Załóż teraz” → `profil.shop.wyglad.skorka` w bazie, saldo w portfelu i na liczniku, kafelek „Założone”; Złota → „Za mało Wypluffków” („Brakuje Ci … Może hu-hu na kozę?”) → „Nie teraz”; zakładka Wypluffki: VIP „Płotka” i rysunek śledzia (`[data-vip-icon="sledz"]`, „Śledź”), wyciąg z zakupem Cukrowej Waty, Kantor („Sowa ma zasady.”), zamknięcie ✕. **Szafa (D3) i „wpłynęło…”** z portfelem z `ostatnieDoladowanie` (550, notka): okno „Sowi Bank: wpłynęło 550 Wypluffków! 🎉” z „Kozi Admin pisze: „…”” → `profil.shop.bank.widziane` w bazie; 100 piórek z Akademii → Szafa z dolnego paska (6 zakładek) → Puszczyk za piórka („Kupić w Sowim Butiku?” → „Kupione w Sowim Butiku! 🎉”) → „Założone”, podpis „Puszczyk”; Skórki → Cukrowa Wata „Załóż” → podpis „Skórka: Cukrowa Wata” i **różowe piksele `#f6b3d1` na podglądzie** (> 5%), „Bez skórki” → brak różu, `skorka: null` w bazie; ponowne wejście w nowej karcie — saldo 550, bez okienka; bez błędów strony.
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 
@@ -1106,7 +1144,7 @@ Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przegląd
 `pwa.spec.js` (E2a, `serviceWorkers: "allow"`):
 
 - po pierwszej wizycie service worker kontroluje stronę, a pamięć bieżącej wersji zawiera wszystkie pliki z listy `SHELL` (wersja i lista czytane wprost z `sw.js`);
-- bez sieci (`context.setOffline(true)`) menu ładuje się z pamięci podręcznej (6 kart gier, 4 zakładki, atlas postaci z SVG w pamięci), bez błędów (do 2026-11-29 na profilach WebKit test kończył się na sprawdzeniu pamięci podręcznej — Playwright w WebKit nie przeładowywał strony offline przez service worker; warunek `browserName === "chromium"` usunięty razem z WebKit);
+- bez sieci (`context.setOffline(true)`) od 2026-11-29 **Sowia Dziupla** (ekran startowy `/`) ładuje się z pamięci podręcznej (6 kart gier na tablicy, atlas postaci z SVG w pamięci, Monstera na półce — moduły roślinek z Ogrodów w `SHELL`), a potem dawne menu `menu.html` (6 kart gier, 4 zakładki, atlas), bez błędów (do 2026-11-29 tylko menu pod `/`) (do 2026-11-29 na profilach WebKit test kończył się na sprawdzeniu pamięci podręcznej — Playwright w WebKit nie przeładowywał strony offline przez service worker; warunek `browserName === "chromium"` usunięty razem z WebKit);
 
 `rekordy.spec.js`:
 
@@ -1293,7 +1331,7 @@ z miejscem `doniczki`, miejsce na półce bez zakładania, dokładnie jedna rzec
 
 ### Testy jednostkowe konfiguracji (`tests/unit/firestore-rules.test.mjs`)
 
-- `firestore.rules` musi być znak w znak identyczny z blokiem reguł z `Analizy/ANALIZA_1_Firestore_zapis_postepu.md`, rozdział 9.2 (reguły opublikowane 2026-09-27);
+- `firestore.rules` musi być znak w znak identyczny z blokiem reguł z `Analizy/ANALIZA_7b_Mikroplatnosci.md`, Załącznik B (od W1; część SowieGry bez zmian — opublikowane 2026-11-29; wcześniej z `Analizy/ANALIZA_1_Firestore_zapis_postepu.md`, rozdział 9.2 — reguły opublikowane 2026-09-27);
 - `firebase.json` ma tylko klucze `firestore` i `emulators`, emulator na `127.0.0.1:8080`;
 - `test:e2e` uruchamia testy reguł i Playwright w emulatorze projektu `demo-sowiegry`.
 
@@ -1335,7 +1373,9 @@ SowieGry przeniesiono do własnego projektu Firebase **`sowiegry-1e1f9`** (konto
 - **Reguły** (`firestore.rules`, opublikowane przez właściciela w nowym projekcie): reguły SowieGry jak niżej (meta,
   profil, gry z listy `runner`, `jumper`, `sowa3`, `ogrody`, `szklarnia`, `trojki`, historia) **bez reguły ogólnej**
   dla kolekcji drugiej aplikacji — w nowym projekcie wszystko poza SowieGry jest zamknięte (test na emulatorze:
-  „kolekcje spoza SowieGry są zamknięte”).
+  „kolekcje spoza SowieGry są zamknięte”). **Od 2026-11-29** opublikowana wersja z portfelem Wypluffków
+  (`sowiegry_wypluffki/portfel` z podkolekcjami `wypluffki_prosby` i `wypluffki_historia` — Analiza 7b, Załącznik B);
+  właściciel wkleił opublikowane reguły i są znak w znak takie jak `firestore.rules`.
 - **Dane** skopiowane 1:1 skryptem `scripts/kopia-firestore.mjs` (REST API Firestore z kluczem aplikacji — działa na
   darmowym planie; w źródle tylko odczyt, w celu tylko tworzenie brakujących dokumentów z warunkiem „nie istnieje”,
   porównanie pól po imporcie). Ten sam skrypt robi kopię zapasową w dowolnej chwili (`eksport` → plik JSON z sumą
@@ -1669,7 +1709,7 @@ Pokazowa wersja gier pod osobnym adresem (`…/SowieGry/demo.html`): **własne m
 **Włączanie (shared/sowie-cloud.js — jedyny moduł z pamięcią przeglądarki):** `resolveDemo()` — strona z `<html data-sowie-demo>` (demo.html) albo `?demo=1` zapisuje znacznik `sowiegry:demo` = `1` w **sessionStorage** (tylko ta karta; nic w localStorage), `?demo=0` go usuwa; bez sessionStorage działa sam adres. W demo:
 
 - `<html>` dostaje klasę `sowie-demo`;
-- wejście na menu główne (adres katalogu strony albo `index.html` — katalog liczony z adresu skryptu `shared/sowie-cloud.js`, więc działa także na GitHub Pages w podkatalogu) → `location.replace("demo.html")`; dzięki temu przyciski „Menu” w grach, ekran wyników i menu pauzy (wszystkie prowadzą do `../`) wracają do menu demo;
+- wejście na ekran startowy albo dawne menu (adres katalogu strony, `index.html` — od 2026-11-29 Sowia Dziupla — albo `menu.html`; katalog liczony z adresu skryptu `shared/sowie-cloud.js`, więc działa także na GitHub Pages w podkatalogu) → `location.replace("demo.html")`; dzięki temu przyciski „Menu” w grach, ekran wyników i menu pauzy (wszystkie prowadzą do `../`) wracają do menu demo;
 - `resolveMode()` zawsze zwraca tryb `memory` (także przy `?cloud=emulator` / `firestore`) — postęp jest w `MemoryBackend`, czyli w pamięci strony, i znika po jej zamknięciu albo przejściu do innej strony;
 - `createCloud` dostaje zamiast `localStorage` pamięć `demoStorage()` (Map z wpisem urządzenia `{ unlocked: true, deviceId: "demo" }`): bez ekranu „Hasło sowy” i bez żadnego zapisu w localStorage;
 - `SowieCloud.demo` = `true` — `shared/meta/academy.js` nie tworzy wtedy Sowiej Akademii (brak zadań dnia, osiągnięć i piórek), a `shared/owl-gallery.js` kończy się od razu (brak `window.SowieOwlGallery`);
