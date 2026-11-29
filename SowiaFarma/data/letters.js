@@ -1,0 +1,72 @@
+// Sowia Farma — listy i pocztówki Cioci Uli (Analiza 8, rozdz. 4 i 13.7): samouczek w listach (pierwsze dni)
+// i pocztówki z rejsu z prezentem (rzadkie nasiono). List przychodzi rano dnia `day` (karta „Poranek”), każdy tylko
+// raz (`state.tutorial.letters`). `gift` — przedmioty do plecaka (gdy plecak pełny — do skrzyni w domu, nic nie ginie).
+// Pełny samouczek z podpowiedziami na ekranie — etap F8.
+
+export const LETTERS = Object.freeze([
+  {
+    id: "list-1",
+    day: 1,
+    title: "Kochana Sówko!",
+    text: "Farma jest Twoja. Grządki trochę zarosły, szklarnia ma dziurę w dachu, a gołębie i dziki myślą, że to ich stołówka. Przekop ziemię motyką, posiej rzodkiewki i podlej je. Ściskam — Ciocia Ula",
+    gift: Object.freeze({}),
+  },
+  {
+    id: "list-2",
+    day: 2,
+    title: "Rośliny rosną nocą",
+    text: "Podlana roślina rośnie przez noc. Niepodlana nie usycha — po prostu czeka. Gdy pada deszcz, pole i ogród podlewają się same. Kiedy skończysz, połóż się spać.",
+    gift: Object.freeze({}),
+  },
+  {
+    id: "list-3",
+    day: 3,
+    title: "Gołębie!",
+    text: "Gołębie lubią świeżo zasiane nasiona. Stuknij gołębia — Sówka zrobi „Hu-hu!” i gołąb odleci. Pójdźka Pola w Warsztacie ma strach-sowę: gołębie boją się sów!",
+    gift: Object.freeze({ "strach:1": 1 }),
+  },
+  {
+    id: "list-4",
+    day: 5,
+    title: "Miasteczko",
+    text: "W Sowiogrodzie Henio kupi Twoje plony, a Klementyna sprzeda nasiona. Na tablicy ogłoszeń mieszkańcy zostawiają zamówienia — za nie są serduszka Rangi Miasteczka.",
+    gift: Object.freeze({ "nasiona:marchew": 5 }),
+  },
+  {
+    id: "list-5",
+    day: 7,
+    title: "Szklarnia",
+    text: "Puchacz Bartek naprawi szklarnię za 15 warzyw i trochę Dziupaków. W szklarni nie pada i nie ma pór roku — rośnie tam wszystko, co masz.",
+    gift: Object.freeze({}),
+  },
+  {
+    id: "list-6",
+    day: 9,
+    title: "Dziki z warchlakami",
+    text: "Czasem nocą przychodzi rodzinka dzików. Rano drzemią na skraju pola — przepędź je, zanim zaryją grządki. Lepszy płot to rzadsze wizyty.",
+    gift: Object.freeze({}),
+  },
+  {
+    id: "pocztowka-lato",
+    day: 15,
+    title: "Pocztówka z rejsu",
+    text: "Pozdrowienia z ciepłych mórz! Humbaki śpiewają co wieczór. Przesyłam nasiona Sowiego słonecznika — jego kwiat patrzy za Tobą!",
+    gift: Object.freeze({ "nasiona:sowiSlonecznik": 3 }),
+  },
+  {
+    id: "pocztowka-jesien",
+    day: 29,
+    title: "Pocztówka z wysp",
+    text: "Tu jest ciepło, a u Ciebie pewnie liście już żółkną. W paczce trochę Tęczowego nawozu — rośliny urosną szybciej.",
+    gift: Object.freeze({ "nawoz:teczowy": 3 }),
+  },
+  {
+    id: "pocztowka-zima",
+    day: 43,
+    title: "Pocztówka z lodowców",
+    text: "Pingwiny pozdrawiają! Zimą pole odpoczywa, ale szklarnia i dom działają. Śpij ciepło, Sówko.",
+    gift: Object.freeze({ "nasiona:jarmuz": 5 }),
+  },
+]);
+
+export const letterById = (id) => LETTERS.find((letter) => letter.id === id) || null;

@@ -1,0 +1,237 @@
+// Sowia Farma — ekonomia, zapis i gracz-symulator (Analiza 8, rozdz. 8.4, 11, 13, 14, 15 i 17.1): ceny z wahaniem
+// i hitem dnia, sprzedaż (targ, kwiaciarnia, skrzynka), sklepy otwierane Rangą Miasteczka, zakupy, zamówienia z tablicy,
+// odblokowanie nasion sprzedażą, płacenie „dowolnymi warzywami”; stan domyślny, normalizacja zapisu (nieznane pola
+// zostają), podsumowanie do profilu, wybór nowszego zapisu, bramka zapisu (gra spoza GAME_IDS); symulator 120 dni —
+// kamienie milowe i brak „pułapki” bez pieniędzy.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { PRICES, RANK_HEARTS, SAVE_VERSION } from "../../SowiaFarma/config.js";
+import { simulate } from "../../SowiaFarma/sim/bot.js";
+import { tileAt } from "../../SowiaFarma/sim/areas.js";
+import { advanceDay } from "../../SowiaFarma/sim/day.js";
+import {
+  buy,
+  canPay,
+  coziness,
+  dailyFactor,
+  deliverOrder,
+  orderUpgrade,
+  rank,
+  rankOf,
+  refreshUnlocks,
+  sell,
+  sellAll,
+  sellPrice,
+  setDecor,
+  shopOffers,
+  shopOpen,
+  upgradeName,
+} from "../../SowiaFarma/sim/economy.js";
+import { defaultState, loadState, newerOf, summaryOf } from "../../SowiaFarma/state.js";
+
+const require = createRequire(import.meta.url);
+const fresh = () => defaultState("f-eko01");
+
+test("ceny: wahanie dnia ±10%, hit dnia +50% w porcie, jakość, tęcza, kwiaciarnia; nasion nikt nie kupuje", () => {
+  const state = fresh();
+  for (let day = 1; day < 40; day += 1) {
+    const factor = dailyFactor(state.seed, day, "marchew");
+    assert.ok(factor >= 1 - PRICES.swing && factor <= 1 + PRICES.swing);
+  }
+  state.market.hit = null;
+  const base = sellPrice(state, "plon:marchew");
+  state.market.hit = "marchew";
+  assert.ok(sellPrice(state, "plon:marchew") > base * 1.4);
+  state.market.hit = null;
+  assert.ok(sellPrice(state, "plon:marchew:3") > sellPrice(state, "plon:marchew:2"));
+  assert.ok(sellPrice(state, "plon:marchew:2") > base);
+  assert.equal(sellPrice(state, "plon:marchew", "skrzynka"), base, "skrzynka — bez hitu dnia");
+  assert.equal(sellPrice(state, "nasiona:marchew"), 0);
+  assert.equal(sellPrice(state, "plon:marchew", "kwiaciarnia"), 0, "kwiaciarnia kupuje tylko kwiaty i sadzonki");
+  assert.ok(sellPrice(state, "plon:tulipan", "kwiaciarnia") > sellPrice(state, "plon:tulipan", "targ"));
+  assert.ok(sellPrice(state, "sadzonka:monstera", "kwiaciarnia") > 0);
+  assert.equal(sellPrice(state, "sadzonka:monstera", "targ"), 0);
+  state.weather.today = "tecza";
+  assert.ok(sellPrice(state, "plon:marchew") > base);
+});
+
+test("sprzedaż: pojedyncza i „Sprzedaj wszystkie plony” (piórka i trufle zostają), odblokowanie nasion sprzedażą", () => {
+  const state = fresh();
+  state.bag = { "plon:rzodkiewka": 15, "plon:marchew:2": 5, piorko: 3, trufla: 1, "nasiona:marchew": 2 };
+  const money = state.money;
+  assert.equal(sell(state, "plon:rzodkiewka", 5).count, 5);
+  const all = sellAll(state);
+  assert.equal(all.count, 15);
+  assert.ok(state.money > money);
+  assert.deepEqual(Object.keys(state.bag).sort(), ["nasiona:marchew", "piorko", "trufla"]);
+  assert.equal(state.stats.soldTotal, 20);
+  assert.ok(state.town.unlocked.includes("groszek"), "groszek po 20 sprzedanych plonach");
+  assert.ok(!state.town.unlocked.includes("truskawka"), "truskawka dopiero po 60");
+  assert.equal(sell(state, "plon:rzodkiewka", 1).reason, "brak-przedmiotu");
+});
+
+test("sklepy: Kozi Sklepik ma nasiona tej pory roku, Kwiaciarnia od Rangi 2, Gniazdko od Rangi 1; zakupy", () => {
+  const state = fresh();
+  const seeds = shopOffers(state, "kozy")
+    .filter((offer) => offer.key.startsWith("nasiona:"))
+    .map((offer) => offer.plant);
+  assert.deepEqual(seeds.sort(), ["marchew", "rzodkiewka", "salata", "tulipan", "ziemniak"]);
+  assert.equal(shopOpen(state, "kwiaciarnia"), false);
+  assert.deepEqual(shopOffers(state, "kwiaciarnia"), []);
+  assert.equal(shopOpen(state, "gniazdko"), false);
+  state.town.hearts = RANK_HEARTS[2];
+  assert.equal(rank(state), 2);
+  refreshUnlocks(state);
+  assert.ok(shopOffers(state, "kwiaciarnia").some((offer) => offer.key === "sadzonka:pilea"));
+  assert.ok(
+    shopOffers(state, "kozy").some((offer) => offer.key === "nawoz:zloty"),
+    "Złoty nawóz od Rangi 2",
+  );
+  assert.ok(!shopOffers(state, "kozy").some((offer) => offer.key === "nawoz:wypluffkowy"), "nie za Dziupaki");
+  state.money = 100;
+  assert.equal(buy(state, "kozy", "nasiona:marchew", 3).ok, true);
+  assert.equal(state.money, 40);
+  assert.equal(buy(state, "kozy", "nasiona:marchew", 3).reason, "za-malo-dziupakow");
+  assert.equal(buy(state, "kozy", "nasiona:pomidor", 1).reason, "zablokowane", "pomidor latem");
+  // Przytulne Gniazdko: gałąź do spania zamiast łóżka.
+  state.money = 1000;
+  assert.equal(buy(state, "gniazdko", "spanie:galaz").ok, true);
+  assert.equal(state.decor.spanie, "spanie:galaz");
+  assert.equal(buy(state, "gniazdko", "spanie:galaz").reason, "juz-jest");
+  assert.equal(setDecor(state, "spanie:lozko").ok, true);
+  assert.equal(setDecor(state, "spanie:hamak").reason, "brak-przedmiotu");
+  assert.ok(coziness(state) >= 1);
+  // Warsztat i Stolarnia: ulepszenia z nazwami poziomów.
+  assert.equal(upgradeName("konewka", 1), "Miedziana konewka");
+  assert.equal(upgradeName("pole", 1), "Pole 6 × 4 (24)");
+  assert.equal(upgradeName("szklarnia", 1), "Naprawa szklarni (8 miejsc)");
+  assert.equal(upgradeName("dom", 1), "Duży pokój");
+  assert.ok(shopOffers(state, "warsztat").some((offer) => offer.key === "strach:2"));
+});
+
+test("płacenie plonami: „15 dowolnych warzyw” na naprawę szklarni, najpierw zwykłe; brak — powód", () => {
+  const state = fresh();
+  state.money = 1000;
+  state.bag = { "plon:marchew": 10, "plon:rzodkiewka:2": 4 };
+  assert.deepEqual(canPay(state, { money: 300, anyCategory: { warzywo: 15 } }).missing, ["kategoria:warzywo"]);
+  assert.equal(orderUpgrade(state, "szklarnia").reason, "brak-plonow");
+  state.bag["plon:tulipan"] = 10;
+  assert.equal(orderUpgrade(state, "szklarnia").reason, "brak-plonow", "tulipany to nie warzywa");
+  state.bag["plon:ziemniak:3"] = 3;
+  assert.equal(orderUpgrade(state, "szklarnia").ok, true);
+  assert.equal(state.bag["plon:ziemniak:3"], 2, "złote zostają na końcu");
+  assert.equal(state.bag["plon:tulipan"], 10);
+  const next = advanceDay(state).state;
+  assert.equal(next.levels.szklarnia, 1);
+  assert.equal(next.areas.szklarnia.tiles.length, 8);
+  assert.ok(next.town.unlocked.includes("ananas"), "rośliny szklarniowe po naprawie");
+});
+
+test("zamówienia z tablicy: 2 na start, realizacja → Dziupaki i serduszka, Ranga Miasteczka 0–5", () => {
+  const state = fresh();
+  assert.equal(state.town.orders.length, 2);
+  const order = state.town.orders[0];
+  assert.match(order.item, /^plon:/);
+  assert.ok(order.count >= 3 && order.reward > 0);
+  assert.equal(deliverOrder(state, order.id).reason, "brak-plonow");
+  state.bag[`${order.item}:2`] = order.count;
+  const money = state.money;
+  const result = deliverOrder(state, order.id);
+  assert.equal(result.ok, true);
+  assert.equal(state.money, money + order.reward);
+  assert.equal(state.town.hearts, order.hearts);
+  assert.equal(state.town.orders.length, 1);
+  assert.equal(advanceDay(state).state.town.orders.length, 2, "rano tablica się uzupełnia");
+  assert.deepEqual([0, 2, 3, 8, 15, 25, 40, 99].map(rankOf), [0, 0, 1, 2, 3, 4, 5, 5]);
+});
+
+test("stan domyślny: dzień 1, 50 Dziupaków, 15 nasion rzodkiewki, Monstera cioci, list nr 1; podsumowanie", () => {
+  const state = fresh();
+  assert.equal(state.version, SAVE_VERSION);
+  assert.equal(state.day, 1);
+  assert.equal(state.money, 50);
+  assert.equal(state.bag["nasiona:rzodkiewka"], 15);
+  assert.equal(state.areas.pole.tiles.length, 16);
+  assert.equal(state.areas.ogrod.tiles.length, 8);
+  assert.equal(state.areas.szklarnia.tiles.length, 0, "szklarnia w ruinie");
+  assert.deepEqual(
+    state.areas.dom.slots.map((slot) => slot.id),
+    ["parapet-1", "parapet-2", "parapet-3"],
+  );
+  assert.equal(state.areas.dom.slots[0].plant, "monstera");
+  assert.ok(state.report.events.some((event) => event.type === "letter" && event.id === "list-1"));
+  assert.equal(state.features.combat, false);
+  assert.equal(state.adventure, null);
+  const summary = summaryOf(state);
+  assert.equal(summary.day, 1);
+  assert.equal(summary.season, "wiosna");
+  assert.deepEqual(summary.homePlants, ["monstera"]);
+  // Ta sama farma z tym samym ziarnem.
+  assert.deepEqual(defaultState("f-eko01"), state);
+});
+
+test("wczytanie: normalizacja liczb, nieznane pola i rośliny z nowszej wersji zostają, walka zawsze wyłączona", () => {
+  const state = fresh();
+  Object.assign(tileAt(state, "pole", 0), { t: "grzadka", plant: "kosmicznaMarchew", age: 2 });
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.money = -5;
+  raw.day = "7";
+  raw.levels.konewka = 99;
+  raw.bag["plon:marchew"] = "3";
+  raw.bag["plon:zle"] = -2;
+  raw.nowePoleZPrzyszlosci = { a: 1 };
+  raw.features.combat = true;
+  raw.pests.pigeons.push({ areaId: "pole" });
+  delete raw.stats;
+  const loaded = loadState(JSON.stringify(raw));
+  assert.equal(loaded.money, 0);
+  assert.equal(loaded.day, 7);
+  assert.equal(loaded.levels.konewka, 4);
+  assert.equal(loaded.bag["plon:marchew"], 3);
+  assert.equal(loaded.bag["plon:zle"], undefined);
+  assert.deepEqual(loaded.nowePoleZPrzyszlosci, { a: 1 });
+  assert.equal(loaded.features.combat, false);
+  assert.equal(loaded.pests.pigeons.length, 0);
+  assert.equal(loaded.stats.harvested, 0);
+  assert.equal(tileAt(loaded, "pole", 0).plant, "kosmicznaMarchew", "nieznana roślina zostaje na grządce");
+  // Noc z nieznaną rośliną nie psuje się (roślina czeka).
+  assert.equal(advanceDay(loaded).state.areas.pole.tiles[0].plant, "kosmicznaMarchew");
+  // Pole większe w zapisie (poziom 1) → siatka 6 × 4, stare kafelki na swoich miejscach.
+  raw.levels.pole = 1;
+  const bigger = loadState(raw);
+  assert.equal(bigger.areas.pole.w, 6);
+  assert.equal(bigger.areas.pole.tiles[0].plant, "kosmicznaMarchew");
+  // Zły zapis → nowa farma.
+  assert.equal(loadState("{zepsute").day, 1);
+  assert.equal(loadState(null).money, 50);
+});
+
+test("dwa telefony: nowszy zapis to dalszy dzień, przy tym samym dniu — późniejszy zapis", () => {
+  assert.equal(newerOf({ day: 5, savedAt: 9 }, { day: 6, savedAt: 1 }), "remote");
+  assert.equal(newerOf({ day: 7, savedAt: 1 }, { day: 6, savedAt: 9 }), "local");
+  assert.equal(newerOf({ day: 6, savedAt: 1 }, { day: 6, savedAt: 9 }), "remote");
+  assert.equal(newerOf({ day: 6 }, null), "local");
+});
+
+test("bramka zapisu: podgląd Farmy nie jest w rejestrze gier ani w GAME_IDS (nic nie trafia do bazy)", () => {
+  const { GAME_IDS } = require("../../shared/sowie-cloud.js");
+  assert.equal(GAME_IDS.includes("farma"), false);
+});
+
+test("symulator 120 dni: kamienie milowe w rozsądnych dniach, bez długów i bez „pułapki”", () => {
+  const seeds = ["f-sym01", "f-sym02", "f-sym03"];
+  for (const seed of seeds) {
+    const result = simulate(defaultState(seed), 120);
+    const { milestones } = result;
+    assert.ok(result.minMoney >= 0, `${seed}: bez długów`);
+    assert.equal(result.stuckDays, 0, `${seed}: rozsądny gracz nigdy nie utyka`);
+    // Cele z rozdz. 13.7 (do strojenia w F8): konewka, szklarnia i telewizor w pierwszym miesiącu, większe pole.
+    for (const name of ["konewka", "szklarnia", "tv", "plot", "pole24"]) {
+      assert.ok(milestones[name] <= 40, `${seed}: ${name} w dniu ${milestones[name]}`);
+    }
+    assert.ok(milestones.konewka >= 5, `${seed}: konewka nie za wcześnie (${milestones.konewka})`);
+    assert.ok(result.state.levels.pole >= 3, `${seed}: pole po 120 dniach`);
+    assert.ok(result.state.stats.species.length >= 15, `${seed}: gatunki ${result.state.stats.species.length}`);
+  }
+});

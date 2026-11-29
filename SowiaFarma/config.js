@@ -1,0 +1,225 @@
+// Sowia Farma — stałe gry (Analiza 8): identyfikator, kalendarz i pory roku, miejsca uprawy, jakość plonów, limity
+// szkodników, plecak i skrzynia, flagi funkcji (walka i mrozy wyłączone) i komunikaty powodów, dla których czynność
+// się nie udała. Identyfikatory (pory roku, miejsca, powody) są na zawsze (zapis gry) — nowe tylko dopisujemy.
+
+export const GAME_ID = "farma";
+export const SAVE_VERSION = 1;
+export const GAME_NAME = "Sowia Farma";
+
+// Kalendarz (rozdz. 5.5): 4 pory roku po 14 dni, rok = 56 dni gry. Dzień 1 = 1. dzień wiosny.
+export const SEASONS = Object.freeze(["wiosna", "lato", "jesien", "zima"]);
+export const SEASON_NAMES = Object.freeze({ wiosna: "Wiosna", lato: "Lato", jesien: "Jesień", zima: "Zima" });
+export const SEASON_DAYS = 14;
+export const YEAR_DAYS = SEASON_DAYS * SEASONS.length;
+
+/** Pora roku dnia `day` (1, 2, …). */
+export function seasonOf(day) {
+  const index = Math.floor((Math.max(1, Math.floor(day)) - 1) / SEASON_DAYS) % SEASONS.length;
+  return SEASONS[index];
+}
+
+/** Dzień pory roku (1–14) i rok (1, 2, …) dnia `day`. */
+export function calendarOf(day) {
+  const value = Math.max(1, Math.floor(day)) - 1;
+  return {
+    season: seasonOf(day),
+    seasonDay: (value % SEASON_DAYS) + 1,
+    year: Math.floor(value / YEAR_DAYS) + 1,
+  };
+}
+
+// Festyn raz na porę roku (rozdz. 5.5, 9.3): w dzień festynu zawsze ładna pogoda. Sam festyn — etap F8.
+export const FESTIVAL_DAY = 10;
+export const FESTIVALS = Object.freeze({
+  wiosna: "Święto Kwiatów",
+  lato: "Festyn Humbaka",
+  jesien: "Festyn Dyni",
+  zima: "Zimowy Jarmark",
+});
+
+// Miejsca uprawy (rozdz. 8.2). `grid` — siatka kafelków (pole, ogród, szklarnia), `slots` — nazwane miejsca
+// (dom: parapety, półki, donice; palmiarnia; akwarium-staw). `accepts` — jakie rośliny (pole `place` w katalogu)
+// można tu posadzić. `seasonal` — pory roku obowiązują (rośliny poza swoją porą „zasypiają”), `rain` — deszcz
+// podlewa, `pests` — szkodniki, które tu przychodzą, `hoe` — trzeba przekopać trawę motyką, `waterDays` — na ile
+// nocy starcza jedno podlanie (doniczki w domu co 2–3 dni), `alwaysWet` — zawsze mokro (staw).
+export const AREAS = Object.freeze({
+  pole: {
+    name: "Pole",
+    kind: "grid",
+    accepts: Object.freeze(["pole"]),
+    seasonal: true,
+    rain: true,
+    sprinklers: true,
+    pests: Object.freeze(["pigeon", "boar"]),
+    hoe: true,
+    waterDays: 1,
+  },
+  ogrod: {
+    name: "Ogród kwiatowy",
+    kind: "grid",
+    accepts: Object.freeze(["ogrod"]),
+    seasonal: true,
+    rain: true,
+    sprinklers: true,
+    pests: Object.freeze(["pigeon"]),
+    hoe: true,
+    waterDays: 1,
+  },
+  szklarnia: {
+    name: "Szklarnia",
+    kind: "grid",
+    accepts: Object.freeze(["pole", "ogrod", "szklarnia"]),
+    seasonal: false,
+    rain: false,
+    sprinklers: true,
+    pests: Object.freeze([]),
+    hoe: false,
+    waterDays: 1,
+  },
+  palmiarnia: {
+    name: "Palmiarnia",
+    kind: "slots",
+    accepts: Object.freeze(["palma"]),
+    seasonal: false,
+    rain: false,
+    sprinklers: false,
+    pests: Object.freeze([]),
+    hoe: false,
+    waterDays: 1,
+  },
+  staw: {
+    name: "Akwarium-staw",
+    kind: "slots",
+    accepts: Object.freeze(["staw"]),
+    seasonal: false,
+    rain: false,
+    sprinklers: false,
+    pests: Object.freeze([]),
+    hoe: false,
+    waterDays: 1,
+    alwaysWet: true,
+  },
+  dom: {
+    name: "Dom",
+    kind: "slots",
+    accepts: Object.freeze(["dom"]),
+    seasonal: false,
+    rain: false,
+    sprinklers: false,
+    pests: Object.freeze([]),
+    hoe: false,
+    waterDays: 3,
+  },
+});
+export const AREA_IDS = Object.freeze(Object.keys(AREAS));
+
+// Widoczne etapy wzrostu (rozdz. 8.1): 0 — nasionko, 1–3 — rośnie, 4 — gotowa do zbioru.
+export const STAGES = 5;
+
+// Jakość plonów (rozdz. 8.5): ★ zwykła, ★★ srebrna (+25%), ★★★ złota (+50%). Szansa bez nawozu tylko przy podlewaniu
+// każdego dnia bez przerwy; nawozy jakości dodają swoje (Wypluffkowy dokładnie jak Złoty — Analiza 7b, decyzja 9).
+export const QUALITY = Object.freeze({
+  names: Object.freeze(["", "zwykła", "srebrna", "złota"]),
+  multiplier: Object.freeze([1, 1, 1.25, 1.5]),
+  perfect: Object.freeze({ silver: 0.15, gold: 0.03 }),
+  bees: Object.freeze({ silver: 0.05, gold: 0.02 }),
+});
+
+// Pogoda podlewa pole i ogród (deszcz, burza, a zimą śnieg — rozdz. 9.1).
+export const WATERING_WEATHER = Object.freeze(["deszcz", "burza", "snieg"]);
+
+// Szkodniki (rozdz. 10.4): najwyżej 3 gołębie dziennie, najwyżej 2 grządki szkody na noc (gołębie i dziki osobno);
+// gołębie dopiero od 3. dnia (samouczek), pierwsze dziki ok. 8.–12. dnia; dzik cofa roślinę o 1 etap.
+export const PESTS = Object.freeze({
+  pigeonsPerDay: 3,
+  pigeonDamage: 2,
+  boarDamage: 2,
+  pigeonsFromDay: 3,
+  firstBoarsIn: 9,
+  featherChance: 0.3,
+  truffleChance: 0.25,
+});
+
+// Plecak i skrzynia (rozdz. 12): stos do 99 sztuk; plecak 12 → 18 → 24 → 36 miejsc, skrzynia 36 → 72;
+// „prawie pełny” przy 2 wolnych miejscach; pasek: 6 miejsc na przedmioty, 8 po „Szerokim pasku”.
+export const STACK = 99;
+export const BAG_SIZES = Object.freeze([12, 18, 24, 36]);
+export const CHEST_SIZES = Object.freeze([36, 72]);
+export const BAG_WARN_FREE = 2;
+export const BAR_SIZES = Object.freeze([6, 8]);
+
+// Przytulność domu (rozdz. 8.6): etapy roślin domowych + ozdoby; progi dają drobne nagrody (etap F8).
+export const COZY_THRESHOLDS = Object.freeze([10, 25, 45, 70]);
+
+// Ranga Miasteczka (rozdz. 11.2): serduszka za zamówienia z tablicy → ranga 0–5 (nowe sklepy i nasiona).
+export const RANK_HEARTS = Object.freeze([0, 3, 8, 15, 25, 40]);
+export const ORDERS_ON_BOARD = Object.freeze([2, 3, 3, 3, 4, 4]);
+
+// Ceny (rozdz. 14): hit dnia w porcie +50%, codzienne wahanie ±10%, tęcza +20% w porcie, kwiaciarnia płaci za kwiaty
+// i sadzonki +20%, nagroda za zamówienie — 1,6 × wartość.
+export const PRICES = Object.freeze({
+  hit: 1.5,
+  swing: 0.1,
+  rainbow: 1.2,
+  florist: 1.2,
+  order: 1.6,
+});
+
+// Bez pułapki (rozdz. 14): mniej niż tyle Dziupaków, nic nie rośnie i nie ma czego sprzedać → 5 nasion od Klementyny.
+export const NO_TRAP = Object.freeze({ money: 10, seeds: 5 });
+
+// Start (rozdz. 8.4): 50 Dziupaków i prezent cioci — 15 nasion rzodkiewki; na parapecie Monstera cioci.
+export const START = Object.freeze({ money: 50, gift: Object.freeze({ "nasiona:rzodkiewka": 15 }), plant: "monstera" });
+
+// Flagi funkcji (rozdz. 5.5 i 10.5): walka i mrozy wyłączone w pierwszej wersji (furtki na przyszłość).
+export const FEATURES = Object.freeze({ combat: false, frost: false });
+
+// Powody, dla których czynność się nie udała — krótkie dymki po polsku (rozdz. 6.4: 1–2 zdania).
+export const REASONS = Object.freeze({
+  "brak-miejsca": "Tu nic nie urośnie.",
+  zajete: "Tu już coś rośnie.",
+  "nie-przekopane": "Najpierw przekop ziemię motyką.",
+  "nie-tu": "Ta roślina nie rośnie w tym miejscu.",
+  "nie-ta-pora": "To nie jej pora roku — posiej ją w szklarni.",
+  "brak-nasion": "Nie masz tych nasion.",
+  "pusta-konewka": "Konewka pusta! Napełnij ją przy studni.",
+  "nic-do-podlania": "Tu nie ma czego podlać.",
+  "juz-mokre": "Ziemia jest już mokra.",
+  "nie-gotowa": "Jeszcze nie dojrzała.",
+  "nic-do-zbioru": "Tu nie ma czego zebrać.",
+  pelny: "Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.",
+  "nic-do-przekopania": "Tu nie trzeba kopać.",
+  "jest-nawoz": "Na grządce jest już nawóz.",
+  "za-pozno-na-nawoz": "Nawóz daje się przed siewem albo zaraz po nim.",
+  "brak-przedmiotu": "Nie masz tego przy sobie.",
+  "za-malo-dziupakow": "Za mało Dziupaków.",
+  "brak-plonow": "Brakuje plonów do zapłaty.",
+  "juz-jest": "To już masz.",
+  "w-drodze": "To już się robi — będzie gotowe rano.",
+  zablokowane: "Jeszcze niedostępne.",
+  "nie-ma-szkodnika": "Tu nikogo nie ma.",
+  "skrzynia-pelna": "Skrzynia pełna.",
+  "brak-skrzynki": "Najpierw postaw skrzynkę sprzedaży (Warsztat).",
+  "nie-na-sprzedaz": "Tego tu nie kupią.",
+  "nieznane-zamowienie": "Nie ma takiego zamówienia.",
+});
+
+export const reasonText = (code) => REASONS[code] || "Nie da się.";
+
+/** Polska liczba mnoga: 1 → forms[0], 2–4 (bez 12–14) → forms[1], inaczej forms[2]. */
+export function plural(count, forms) {
+  const n = Math.abs(Math.floor(Number(count) || 0));
+  if (n === 1) return forms[0];
+  const tens = n % 100;
+  const units = n % 10;
+  if (units >= 2 && units <= 4 && (tens < 12 || tens > 14)) return forms[1];
+  return forms[2];
+}
+
+export const DZIUPAKI_FORMS = Object.freeze(["Dziupak", "Dziupaki", "Dziupaków"]);
+
+/** „1 240 Dziupaków” — liczba z odstępami tysięcy i poprawną formą. */
+export function dziupaki(amount) {
+  const value = Math.floor(Number(amount) || 0);
+  return `${new Intl.NumberFormat("pl-PL").format(value)} ${plural(value, DZIUPAKI_FORMS)}`;
+}

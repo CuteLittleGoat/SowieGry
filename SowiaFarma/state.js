@@ -1,0 +1,266 @@
+// Sowia Farma — stan zapisu (Analiza 8, rozdz. 15.1): stan domyślny nowej farmy, wczytanie z normalizacją (brakujące
+// pola dostają wartości domyślne, liczby wracają w granice, NIEZNANE pola z nowszej wersji zostają — zasada „nic nie
+// ginie”), podsumowanie do profilu (karta gry, Rekordy, Akademia, Dziupla) i wybór nowszego zapisu z dwóch telefonów.
+// W podglądzie (gra spoza rejestru i spoza GAME_IDS — bramka zapisu, Analiza 5, rozdz. 13.1a) stan żyje tylko
+// w pamięci strony; zapis w chmurze — etap F9, po publikacji reguł przez właściciela.
+import { AREA_IDS, FEATURES, PESTS, SAVE_VERSION, START, calendarOf } from "./config.js";
+import { DECOR, DECOR_SLOTS } from "./data/items.js";
+import { PLANTS, plantById } from "./data/plants.js";
+import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
+import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
+import { morning } from "./sim/day.js";
+import { rank } from "./sim/economy.js";
+import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
+
+const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
+const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
+
+/** Losowe ziarno nowego zapisu („f-” + 5 znaków) — pogoda i ceny tej farmy. */
+export function newSeed(random = Math.random) {
+  const letters = "abcdefghijkmnpqrstuvwxyz23456789";
+  return `f-${Array.from({ length: 5 }, () => letters[Math.floor(random() * letters.length)]).join("")}`;
+}
+
+const emptyLevels = () => Object.fromEntries(UPGRADE_IDS.map((id) => [id, 0]));
+const emptyStats = () => ({
+  harvested: 0,
+  earned: 0,
+  spent: 0,
+  species: [],
+  rainDays: 0,
+  soldTotal: 0,
+  ordersDone: 0,
+  sown: 0,
+  watered: 0,
+  cleared: 0,
+  sleeps: 0,
+});
+const STAT_COUNTERS = Object.keys(emptyStats()).filter((key) => key !== "species");
+
+/** Stan nowej farmy: dzień 1 wiosny, 50 Dziupaków, 15 nasion rzodkiewki, pole 4 × 4 zarośnięte trawą. */
+export function defaultState(seed = newSeed()) {
+  const state = {
+    version: SAVE_VERSION,
+    day: 1,
+    seed,
+    money: START.money,
+    weather: initialWeather(seed),
+    levels: emptyLevels(),
+    pending: [],
+    areas: {},
+    can: 10,
+    bag: { ...START.gift },
+    chest: {},
+    box: {},
+    decor: { spanie: "spanie:lozko", tapeta: null, dywan: null, lampa: null, owned: ["spanie:lozko"] },
+    pests: { pigeons: [], boars: null, boarIn: PESTS.firstBoarsIn, shooed: { pigeons: 0, boars: 0 } },
+    market: { hit: null },
+    town: { hearts: 0, orders: [], nextOrder: 1, unlocked: [], sold: {} },
+    stats: emptyStats(),
+    compost: { scraps: 0, batches: [], ready: 0 },
+    forage: [],
+    prefs: { autoTool: true, outfit: true },
+    // Narzędzia za Wypluffki: zostałe użycia ({ id: liczba }) i wyłączone przez gracza (data/items.js, PREMIUM_TOOLS).
+    premium: { tools: {}, off: [] },
+    owl: { scene: "farma", x: null, y: null },
+    features: { ...FEATURES },
+    abilities: ["hoot"],
+    adventure: null,
+    tutorial: { letters: [], seen: [] },
+    report: null,
+    savedAt: 0,
+  };
+  syncAreas(state);
+  // Monstera Cioci Uli na parapecie (rośnie, trzeba ją podlewać co 2–3 dni).
+  const slot = state.areas.dom.slots[slotIndex(state, "dom", "parapet-1")];
+  Object.assign(slot, { plant: START.plant, age: 4, harvests: 0, sown: 0, dry: 0 });
+  const events = morning(state, { first: true });
+  state.report = { day: 1, events, seen: false };
+  return state;
+}
+
+function normalizeTile(tile, kinds) {
+  const value = isObject(tile) ? { ...tile } : {};
+  if (!kinds.includes(value.t)) value.t = kinds[0];
+  for (const key of ["age", "harvests", "wet", "boost", "dry", "sown"]) {
+    if (key in value) value[key] = count(value[key]);
+  }
+  if (value.plant !== undefined && typeof value.plant !== "string") delete value.plant;
+  if (value.plant && value.age === undefined) value.age = 0;
+  if (value.obj !== undefined && typeof value.obj !== "string") delete value.obj;
+  return value;
+}
+
+function normalizeItems(items) {
+  const result = {};
+  for (const [key, value] of Object.entries(isObject(items) ? items : {})) {
+    const amount = count(value);
+    if (amount > 0) result[key] = amount;
+  }
+  return result;
+}
+
+/**
+ * Wczytanie zapisu (obiekt albo JSON). Nieznane pola, rośliny i przedmioty z nowszej wersji zostają (gra je pomija,
+ * ale nie kasuje); znane — w granicach; miejsca uprawy dopasowane do poziomów rozbudowy (kafelki zostają na swoich
+ * współrzędnych).
+ */
+export function loadState(input) {
+  let raw = input;
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      raw = null;
+    }
+  }
+  if (!isObject(raw) || typeof raw.seed !== "string" || !raw.seed) return defaultState();
+  const base = defaultState(raw.seed);
+  const levels = { ...base.levels, ...(isObject(raw.levels) ? raw.levels : {}) };
+  for (const id of UPGRADE_IDS) levels[id] = Math.min(maxLevel(id), count(levels[id]));
+  const day = Math.max(1, count(raw.day) || 1);
+  const weatherIn = isObject(raw.weather) ? raw.weather : {};
+  const valid = (id) => WEATHER_IDS.includes(id);
+  const history = (Array.isArray(weatherIn.history) ? weatherIn.history : []).filter(valid);
+  const today = valid(weatherIn.today) ? weatherIn.today : history[history.length - 1] || "slonce";
+  if (history[history.length - 1] !== today) history.push(today);
+  const upcomingIn = (Array.isArray(weatherIn.upcoming) ? weatherIn.upcoming : []).filter(valid);
+  const upcoming = upcomingIn.length >= 3 ? upcomingIn : forecast(raw.seed, day, history);
+  const areasIn = isObject(raw.areas) ? raw.areas : {};
+  const areas = { ...areasIn };
+  for (const id of AREA_IDS) {
+    const area = isObject(areasIn[id]) ? { ...areasIn[id] } : null;
+    if (!area) continue;
+    if (Array.isArray(area.tiles))
+      area.tiles = area.tiles.map((tile) => normalizeTile(tile, ["trawa", "grzadka", "kamien", "pien", "stol"]));
+    if (Array.isArray(area.slots)) {
+      area.slots = area.slots
+        .filter((slot) => isObject(slot) && typeof slot.id === "string")
+        .map((slot) => ({ ...normalizeTile(slot, ["slot"]), id: slot.id }));
+    }
+    areas[id] = area;
+  }
+  const pests = isObject(raw.pests) ? raw.pests : {};
+  const town = isObject(raw.town) ? raw.town : {};
+  const stats = isObject(raw.stats) ? raw.stats : {};
+  const decor = isObject(raw.decor) ? raw.decor : {};
+  const owned = strings([...(Array.isArray(decor.owned) ? decor.owned : []), "spanie:lozko"]);
+  const compost = isObject(raw.compost) ? raw.compost : {};
+  const tutorial = isObject(raw.tutorial) ? raw.tutorial : {};
+  const state = {
+    ...raw,
+    version: SAVE_VERSION,
+    day,
+    seed: raw.seed,
+    money: count(raw.money),
+    weather: { today, upcoming: upcoming.slice(0, 3), history: history.slice(-14) },
+    levels,
+    pending: (Array.isArray(raw.pending) ? raw.pending : [])
+      .filter((entry) => isObject(entry) && UPGRADE_IDS.includes(entry.id))
+      .map((entry) => ({ id: entry.id, level: Math.min(maxLevel(entry.id), Math.max(1, count(entry.level))) })),
+    areas,
+    can: count(raw.can),
+    bag: normalizeItems(raw.bag),
+    chest: normalizeItems(raw.chest),
+    box: normalizeItems(raw.box),
+    decor: {
+      ...decor,
+      ...Object.fromEntries(
+        DECOR_SLOTS.map((slot) => [
+          slot,
+          DECOR[decor[slot]]?.slot === slot && owned.includes(decor[slot]) ? decor[slot] : null,
+        ]),
+      ),
+      owned,
+    },
+    pests: {
+      ...pests,
+      pigeons: (Array.isArray(pests.pigeons) ? pests.pigeons : []).filter(
+        (pigeon) => isObject(pigeon) && typeof pigeon.areaId === "string" && Number.isInteger(pigeon.index),
+      ),
+      boars: isObject(pests.boars) ? { ...pests.boars, count: Math.max(1, count(pests.boars.count)) } : null,
+      boarIn: pests.boarIn === null ? null : count(pests.boarIn ?? PESTS.firstBoarsIn),
+      shooed: { pigeons: count(pests.shooed?.pigeons), boars: count(pests.shooed?.boars) },
+    },
+    market: {
+      ...(isObject(raw.market) ? raw.market : {}),
+      hit: typeof raw.market?.hit === "string" ? raw.market.hit : null,
+    },
+    town: {
+      ...town,
+      hearts: count(town.hearts),
+      orders: (Array.isArray(town.orders) ? town.orders : []).filter(
+        (order) => isObject(order) && typeof order.id === "string",
+      ),
+      nextOrder: Math.max(1, count(town.nextOrder)),
+      unlocked: strings([...(Array.isArray(town.unlocked) ? town.unlocked : []), ...base.town.unlocked]),
+      sold: normalizeItems(town.sold),
+    },
+    stats: {
+      ...stats,
+      ...Object.fromEntries(STAT_COUNTERS.map((key) => [key, count(stats[key])])),
+      species: strings(stats.species),
+    },
+    compost: {
+      ...compost,
+      scraps: count(compost.scraps),
+      batches: (Array.isArray(compost.batches) ? compost.batches : []).map(count),
+      ready: count(compost.ready),
+    },
+    forage: (Array.isArray(raw.forage) ? raw.forage : []).filter(
+      (item) => isObject(item) && typeof item.key === "string",
+    ),
+    prefs: { ...base.prefs, ...(isObject(raw.prefs) ? raw.prefs : {}) },
+    premium: {
+      ...(isObject(raw.premium) ? raw.premium : {}),
+      tools: normalizeItems(raw.premium?.tools),
+      off: strings(raw.premium?.off),
+    },
+    owl: isObject(raw.owl) ? { ...base.owl, ...raw.owl } : base.owl,
+    features: { ...FEATURES, ...(isObject(raw.features) ? raw.features : {}) },
+    abilities: strings([...(Array.isArray(raw.abilities) ? raw.abilities : []), "hoot"]),
+    adventure: raw.adventure ?? null,
+    tutorial: { ...tutorial, letters: strings(tutorial.letters), seen: strings(tutorial.seen) },
+    report: isObject(raw.report) ? raw.report : null,
+    savedAt: count(raw.savedAt),
+  };
+  // W pierwszej wersji walka zawsze wyłączona — nawet gdyby zapis z przyszłości miał ją włączoną (rozdz. 10.5).
+  state.features.combat = FEATURES.combat && Boolean(state.features.combat);
+  syncAreas(state);
+  return state;
+}
+
+/** Podsumowanie do profilu (`profil.records.farma`): karta w Dziupli, Rekordy, Akademia (etap F9). */
+export function summaryOf(state) {
+  const calendar = calendarOf(state.day);
+  const homePlants = strings(
+    tilesOf(state.areas.dom)
+      .map((slot) => slot.plant)
+      .filter((id) => plantById(id)),
+  );
+  return {
+    day: state.day,
+    season: calendar.season,
+    year: calendar.year,
+    money: state.money,
+    earned: state.stats.earned,
+    harvested: state.stats.harvested,
+    species: state.stats.species.filter((id) => plantById(id)).length,
+    shooed: state.pests.shooed.pigeons + state.pests.shooed.boars,
+    orders: state.stats.ordersDone,
+    rank: rank(state),
+    homePlants,
+  };
+}
+
+/** Który zapis jest nowszy (dwa telefony — rozdz. 15.1): dalszy dzień, a przy tym samym dniu — późniejszy zapis. */
+export function newerOf(local, remote) {
+  if (!remote) return "local";
+  if (!local) return "remote";
+  if (remote.day !== local.day) return remote.day > local.day ? "remote" : "local";
+  return (remote.savedAt || 0) > (local.savedAt || 0) ? "remote" : "local";
+}
+
+/** Liczba roślin w katalogu (do opisów i testów). */
+export const PLANT_COUNT = PLANTS.length;

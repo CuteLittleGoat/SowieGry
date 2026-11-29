@@ -39,6 +39,7 @@ module.exports = [
       "LaczIHoduj/**/*.js",
       "SowieOgrody/ogrod/**/*.js",
       "SowieTrojki/**/*.js",
+      "SowiaFarma/**/*.js",
       "Admin/**/*.js",
     ],
     languageOptions: {

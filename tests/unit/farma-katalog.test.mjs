@@ -1,0 +1,185 @@
+// Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny z poprawnymi danymi i rysunkiem,
+// unikalne identyfikatory, rośliny wielokrotne z czasem odrastania, ulepszenia w kolejności (każdy poziom droższy),
+// każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy cioci z prawdziwymi prezentami.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
+import { AREAS, FEATURES, SEASONS, START, calendarOf, dziupaki, plural, seasonOf } from "../../SowiaFarma/config.js";
+import { CREATURES, canHurtOwl, hootOf } from "../../SowiaFarma/creatures.js";
+import {
+  DECOR,
+  FERTILIZERS,
+  SCARECROWS,
+  SPRINKLERS,
+  TOOL_IDS,
+  itemInfo,
+  sprinklerCells,
+  toolArea,
+} from "../../SowiaFarma/data/items.js";
+import { LETTERS } from "../../SowiaFarma/data/letters.js";
+import { CUSTOMERS, SHOPS } from "../../SowiaFarma/data/npcs.js";
+import {
+  PLANTS,
+  cropKey,
+  plantById,
+  profitPerDay,
+  seedKey,
+  stageOf,
+  validatePlants,
+} from "../../SowiaFarma/data/plants.js";
+import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
+
+test("53 rośliny w sześciu miejscach uprawy, katalog bez błędów, identyfikatory unikalne", () => {
+  assert.deepEqual(validatePlants(), []);
+  assert.equal(PLANTS.length, 53);
+  const byPlace = {};
+  for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
+  assert.deepEqual(byPlace, { pole: 21, ogrod: 10, szklarnia: 7, palma: 2, dom: 12, staw: 1 });
+  assert.equal(new Set(PLANTS.map((entry) => entry.id)).size, PLANTS.length);
+  // Styl ulubiony przez gracza: pięć roślin z „mrugającą sówką jako kwiat”.
+  assert.deepEqual(
+    PLANTS.filter((entry) => entry.look.owl).map((entry) => entry.id),
+    ["sowiSlonecznik", "sowiStorczyk", "koziLisc", "humbakowiec", "pisklecePaki"],
+  );
+  // Błędne dane są wykrywane.
+  const broken = { ...PLANTS[0], days: 0, unlock: { cos: 1 }, forms: ["a"] };
+  assert.ok(validatePlants([broken, PLANTS[0]]).length >= 3);
+});
+
+test("rośliny: czasy, ceny, odrastanie, pory roku, kształty z Sowich Ogrodów i opłacalność", () => {
+  const shapes = createPlantShapes({});
+  for (const entry of PLANTS) {
+    assert.ok(entry.days > 0 && entry.seed > 0 && entry.sell > 0, entry.id);
+    if (entry.regrow !== null) assert.ok(entry.regrow > 0 && entry.regrow < entry.days, entry.id);
+    if (entry.place === "pole" || entry.place === "ogrod") assert.ok(entry.seasons.length >= 1, entry.id);
+    else assert.deepEqual([...entry.seasons], SEASONS, entry.id);
+    if (entry.look.shape) assert.equal(typeof shapes[entry.look.shape], "function", `${entry.id}: ${entry.look.shape}`);
+    assert.match(entry.look.color, /^#[0-9a-f]{6}$/, entry.id);
+    // Uprawa zawsze się opłaca (zysk na dzień > 0).
+    assert.ok(profitPerDay(entry) > 0, entry.id);
+  }
+  // Etapy wzrostu: 0 — nasionko, 4 — gotowa; po drodze rosną.
+  const carrot = plantById("marchew");
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 9].map((age) => stageOf(carrot, age)),
+    [0, 1, 2, 3, 4, 4],
+  );
+  // Każda pora roku ma nasiona pola dostępne od startu (zawsze jest co posiać — „bez pułapki”).
+  for (const season of SEASONS) {
+    assert.ok(
+      PLANTS.some((entry) => entry.place === "pole" && entry.unlock.start && entry.seasons.includes(season)),
+      season,
+    );
+  }
+  // Rośliny startowe (rozdz. 8.4).
+  const spring = PLANTS.filter((entry) => entry.unlock.start && entry.seasons.includes("wiosna")).map(
+    (entry) => entry.id,
+  );
+  assert.deepEqual(spring.sort(), ["marchew", "rzodkiewka", "salata", "tulipan", "ziemniak"]);
+  // Klucze przedmiotów: nasiona, sadzonki (dom), plony z jakością.
+  assert.equal(seedKey(carrot), "nasiona:marchew");
+  assert.equal(seedKey(plantById("monstera")), "sadzonka:monstera");
+  assert.equal(cropKey(carrot, 3), "plon:marchew:3");
+  assert.equal(cropKey(plantById("monstera"), 2), "sadzonka:monstera");
+  assert.equal(cropKey(plantById("storczyk"), 1), "plon:storczyk");
+  assert.equal(itemInfo("plon:marchew:2").name, "Marchew ★★");
+  assert.equal(itemInfo("nasiona:rzodkiewka").name, "Nasiona: Rzodkiewka");
+});
+
+test("kalendarz: 4 pory roku po 14 dni, liczby i Dziupaki po polsku", () => {
+  assert.deepEqual([1, 14, 15, 28, 29, 43, 56, 57].map(seasonOf), [
+    "wiosna",
+    "wiosna",
+    "lato",
+    "lato",
+    "jesien",
+    "zima",
+    "zima",
+    "wiosna",
+  ]);
+  assert.deepEqual(calendarOf(57), { season: "wiosna", seasonDay: 1, year: 2 });
+  assert.equal(dziupaki(1), "1 Dziupak");
+  assert.equal(dziupaki(3), "3 Dziupaki");
+  assert.equal(dziupaki(12), "12 Dziupaków");
+  // Polska typografia: odstęp tysięcy od 5 cyfr („1240”, „12 500”).
+  assert.match(dziupaki(12500), /^12\s500 Dziupaków$/);
+  assert.equal(plural(22, ["a", "b", "c"]), "b");
+  assert.equal(START.money, 50);
+  assert.deepEqual(Object.keys(AREAS), ["pole", "ogrod", "szklarnia", "palmiarnia", "staw", "dom"]);
+  assert.equal(AREAS.dom.waterDays, 3);
+  assert.equal(AREAS.szklarnia.rain, false);
+});
+
+test("narzędzia, zraszacze i strachy: obszary według poziomu, 4 rodzaje zraszaczy i strachów", () => {
+  assert.deepEqual(TOOL_IDS, ["konewka", "motyka", "sierp", "worek", "huhu"]);
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((level) => toolArea(level, 5, 5).length),
+    [1, 3, 9, 15, 25],
+  );
+  assert.deepEqual(toolArea(1, 5, 5)[0], [5, 5]);
+  assert.deepEqual(
+    [1, 2, 3, 4].map((level) => sprinklerCells(level, 0, 0).length),
+    [4, 8, 24, 48],
+  );
+  assert.equal(SPRINKLERS[4].name, "Fontanna-humbak");
+  assert.deepEqual(
+    Object.values(SCARECROWS).map((info) => info.radius),
+    [2, 3, 4, 6],
+  );
+  // Wypluffkowy nawóz dokładnie jak Złoty (nie mocniej), nie do kupienia za Dziupaki (Analiza 7b, decyzja 9).
+  assert.equal(FERTILIZERS.wypluffkowy.silver, FERTILIZERS.zloty.silver);
+  assert.equal(FERTILIZERS.wypluffkowy.gold, FERTILIZERS.zloty.gold);
+  assert.equal(FERTILIZERS.wypluffkowy.price, null);
+  assert.equal(DECOR["spanie:galaz"].name, "Gałąź do spania");
+});
+
+test("ulepszenia: poziomy w kolejności (każdy droższy), koszty wskazują istniejące przedmioty i kategorie", () => {
+  const categories = new Set(PLANTS.map((entry) => entry.category));
+  for (const [id, upgrade] of Object.entries(UPGRADES)) {
+    assert.ok(SHOPS[upgrade.shop], `${id}: sklep ${upgrade.shop}`);
+    assert.ok(maxLevel(id) >= 1, id);
+    let previous = -1;
+    for (const level of upgrade.levels) {
+      assert.ok(level.money > previous, `${id}: poziomy coraz droższe`);
+      previous = level.money;
+      for (const key of Object.keys(level.items)) {
+        const info = itemInfo(key);
+        assert.ok(info.plant || ["piorko", "trufla"].includes(info.kind), `${id}: ${key}`);
+      }
+      for (const category of Object.keys(level.anyCategory || {}))
+        assert.ok(categories.has(category), `${id}: ${category}`);
+    }
+    for (const need of Object.keys(upgrade.requires || {})) assert.ok(UPGRADES[need], `${id}: wymaga ${need}`);
+  }
+  // Narzędzia: 4 ulepszenia (zwykłe → miedziane → srebrne → złote → tęczowe).
+  for (const tool of TOOL_IDS) assert.equal(maxLevel(tool), 4, tool);
+  assert.equal(maxLevel("pole"), 5);
+  assert.equal(maxLevel("szklarnia"), 5);
+  assert.equal(maxLevel("dom"), 4);
+  assert.equal(maxLevel("plot"), 3);
+});
+
+test("miasteczko, listy cioci i stworzenia: sklepy z rangą, prezenty istnieją, furtka walki zamknięta", () => {
+  assert.deepEqual(Object.keys(SHOPS), ["kozy", "targ", "warsztat", "stolarnia", "kwiaciarnia", "gniazdko", "tablica"]);
+  assert.equal(SHOPS.kwiaciarnia.rank, 2);
+  assert.ok(CUSTOMERS.length >= 10);
+  const ids = new Set();
+  for (const letter of LETTERS) {
+    assert.ok(!ids.has(letter.id), letter.id);
+    ids.add(letter.id);
+    assert.ok(letter.day >= 1 && letter.text.length > 20, letter.id);
+    for (const key of Object.keys(letter.gift)) assert.notEqual(itemInfo(key).name, key, `${letter.id}: ${key}`);
+  }
+  assert.equal(FEATURES.combat, false);
+  assert.equal(FEATURES.frost, false);
+  for (const kind of Object.keys(CREATURES)) {
+    assert.equal(canHurtOwl(kind), false, kind);
+    // Nawet z włączoną flagą walki dzisiejsze stworzenia nie ranią Sówki.
+    assert.equal(canHurtOwl(kind, { combat: true }), false, kind);
+    assert.ok(CREATURES[kind].maxDamage <= 2, kind);
+  }
+  assert.deepEqual(
+    [0, 1, 4].map((level) => hootOf(level).range),
+    [0, 2, Infinity],
+  );
+});

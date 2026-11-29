@@ -1,0 +1,225 @@
+// Sowia Farma — ulepszenia i rozbudowy (Analiza 8, rozdz. 13): narzędzia i urządzenia w Warsztacie Pójdźki, pole,
+// ogród, szklarnia i dom w Stolarni Puchacza, plecak, pasek i skrzynia w Przytulnym Gniazdku. Każde ulepszenie ma
+// poziomy 1…max; poziom 0 to stan początkowy. Zamówione ulepszenie jest gotowe NASTĘPNEGO RANKA (do tego czasu
+// Sówka używa starego narzędzia). Koszt: Dziupaki + plony (bez kopalni i rud) — `items` to klucze przedmiotów,
+// a `plon:<roślina>` przyjmuje plon dowolnej jakości. Liczby do strojenia symulatorem (rozdz. 14).
+//
+// Poziomy w zapisie: `state.levels[id]` (0 — brak). Identyfikatory są na zawsze.
+
+// `anyCategory` — „N dowolnych plonów” danej kategorii (warzywo, kwiat, owoc, egzotyczna): zamiast konkretnej rośliny,
+// żeby pora roku nigdy nie blokowała ulepszenia (wniosek z symulatora — np. ziemniaki rosną tylko wiosną).
+const cost = (money, items = {}, anyCategory = {}) =>
+  Object.freeze({ money, items: Object.freeze(items), anyCategory: Object.freeze(anyCategory) });
+
+// Rozmiary pola, ogrodu i szklarni [szerokość, wysokość] według poziomu (rozdz. 13.3–13.4).
+export const POLE_SIZES = Object.freeze([
+  [4, 4],
+  [6, 4],
+  [6, 6],
+  [8, 6],
+  [8, 8],
+  [10, 8],
+]);
+export const OGROD_SIZES = Object.freeze([
+  [2, 4],
+  [4, 4],
+  [4, 6],
+]);
+// Szklarnia: poziom 0 — ruina (0 miejsc), 1 — po naprawie (8), dalej 16 → 24 → 36 → 48.
+export const SZKLARNIA_SIZES = Object.freeze([
+  [0, 0],
+  [4, 2],
+  [4, 4],
+  [6, 4],
+  [6, 6],
+  [8, 6],
+]);
+
+// Miejsca na rośliny w domu według poziomu domu (rozdz. 13.5): chatka — parapet 3; duży pokój — 4. miejsce na parapecie,
+// półka 4 i telewizor; kuchnia — parapet kuchenny 3; strych — 6 (okno w dachu: rośliny rosną czasem szybciej);
+// oranżeria — 8 dużych donic.
+export const DOM_SLOTS = Object.freeze([
+  Object.freeze(["parapet-1", "parapet-2", "parapet-3"]),
+  Object.freeze(["parapet-4", "polka-1", "polka-2", "polka-3", "polka-4"]),
+  Object.freeze(["kuchnia-1", "kuchnia-2", "kuchnia-3"]),
+  Object.freeze(["strych-1", "strych-2", "strych-3", "strych-4", "strych-5", "strych-6"]),
+  Object.freeze(["donica-1", "donica-2", "donica-3", "donica-4", "donica-5", "donica-6", "donica-7", "donica-8"]),
+]);
+export const DOM_NAMES = Object.freeze(["Chatka", "Duży pokój", "Kuchnia", "Strych-sypialnia", "Oranżeria"]);
+// Na strychu (okno w dachu) roślina rośnie czasem o dzień szybciej — szansa na noc.
+export const SUNNY_BONUS = 0.5;
+export const PALM_SLOTS = Object.freeze(["palma-1", "palma-2", "palma-3", "palma-4", "palma-5", "palma-6"]);
+export const POND_SLOTS = Object.freeze(["staw-1", "staw-2", "staw-3", "staw-4"]);
+
+// Płot (rozdz. 10.3): odstęp między wizytami dzików (dni) według poziomu; kamienny murek — nigdy (null).
+export const FENCE_VISITS = Object.freeze([[4, 7], [8, 12], [15, 20], null]);
+export const FENCE_NAMES = Object.freeze(["Stary płotek", "Płot z patyków", "Płot z wikliny", "Kamienny murek"]);
+
+// Plecak i skrzynia według poziomu (config.js: BAG_SIZES, CHEST_SIZES).
+
+export const UPGRADES = Object.freeze({
+  // ---------- Warsztat Pójdźki (narzędzia, ochrona, automatyzacja) ----------
+  konewka: {
+    shop: "warsztat",
+    kind: "tool",
+    levels: Object.freeze([
+      cost(400, {}, { warzywo: 10 }),
+      cost(2000, {}, { warzywo: 25 }),
+      cost(6000, {}, { egzotyczna: 10 }),
+      cost(15000, {}, { egzotyczna: 25 }),
+    ]),
+  },
+  motyka: {
+    shop: "warsztat",
+    kind: "tool",
+    levels: Object.freeze([
+      cost(400, {}, { warzywo: 10 }),
+      cost(1800, {}, { warzywo: 20 }),
+      cost(5500, {}, { kwiat: 15 }),
+      cost(14000, {}, { egzotyczna: 20 }),
+    ]),
+  },
+  sierp: {
+    shop: "warsztat",
+    kind: "tool",
+    levels: Object.freeze([
+      cost(450, {}, { kwiat: 8 }),
+      cost(1900, {}, { warzywo: 20 }),
+      cost(5800, {}, { egzotyczna: 10 }),
+      cost(14500, {}, { egzotyczna: 25 }),
+    ]),
+  },
+  worek: {
+    shop: "warsztat",
+    kind: "tool",
+    levels: Object.freeze([
+      cost(400, {}, { kwiat: 8 }),
+      cost(1700, {}, { kwiat: 15 }),
+      cost(5000, {}, { warzywo: 30 }),
+      cost(13000, {}, { egzotyczna: 20 }),
+    ]),
+  },
+  huhu: {
+    shop: "warsztat",
+    kind: "tool",
+    levels: Object.freeze([
+      cost(300, { piorko: 3 }),
+      cost(1200, { piorko: 8 }),
+      cost(3000, { piorko: 15, trufla: 1 }),
+      cost(8000, { piorko: 25, trufla: 3 }),
+    ]),
+  },
+  plot: {
+    shop: "warsztat",
+    kind: "level",
+    names: FENCE_NAMES,
+    levels: Object.freeze([cost(600), cost(2500, {}, { warzywo: 15 }), cost(8000, { trufla: 2 })]),
+  },
+  skrzynka: { shop: "warsztat", kind: "flag", name: "Skrzynka sprzedaży", levels: Object.freeze([cost(800)]) },
+  kompostownik: { shop: "warsztat", kind: "flag", name: "Kompostownik", levels: Object.freeze([cost(600)]) },
+  beczka: { shop: "warsztat", kind: "flag", name: "Beczka na deszczówkę", levels: Object.freeze([cost(300)]) },
+  kroplowka: {
+    shop: "warsztat",
+    kind: "flag",
+    name: "Kroplówka w szklarni",
+    requires: Object.freeze({ szklarnia: 1 }),
+    levels: Object.freeze([cost(3000)]),
+  },
+
+  // ---------- Stolarnia Puchacza (rozbudowy) ----------
+  pole: {
+    shop: "stolarnia",
+    kind: "expansion",
+    sizes: POLE_SIZES,
+    levels: Object.freeze([
+      cost(800),
+      cost(2000, {}, { warzywo: 10 }),
+      cost(4500, {}, { warzywo: 20 }),
+      cost(9000, {}, { warzywo: 30 }),
+      cost(16000, {}, { warzywo: 40 }),
+    ]),
+  },
+  ogrod: {
+    shop: "stolarnia",
+    kind: "expansion",
+    sizes: OGROD_SIZES,
+    levels: Object.freeze([cost(1000, {}, { kwiat: 8 }), cost(3000, {}, { kwiat: 15 })]),
+  },
+  szklarnia: {
+    shop: "stolarnia",
+    kind: "expansion",
+    sizes: SZKLARNIA_SIZES,
+    // Naprawa: zamówienie od Puchacza — 15 dowolnych warzyw + Dziupaki (rozdz. 13.4).
+    levels: Object.freeze([
+      cost(300, {}, { warzywo: 15 }),
+      cost(2500),
+      cost(6000, {}, { egzotyczna: 5 }),
+      cost(12000, {}, { egzotyczna: 15 }),
+      cost(25000, {}, { egzotyczna: 25 }),
+    ]),
+  },
+  palmiarnia: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Palmiarnia",
+    requires: Object.freeze({ szklarnia: 3 }),
+    levels: Object.freeze([cost(15000)]),
+  },
+  akwarium: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Akwarium-staw",
+    requires: Object.freeze({ szklarnia: 2 }),
+    levels: Object.freeze([cost(8000)]),
+  },
+  trzmiele: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Ul z trzmielami",
+    requires: Object.freeze({ szklarnia: 1 }),
+    levels: Object.freeze([cost(5000)]),
+  },
+  dom: {
+    shop: "stolarnia",
+    kind: "expansion",
+    names: DOM_NAMES,
+    // Duży pokój ma telewizor z prognozą na jutro (rozdz. 9.2) — ok. 10.–15. dnia (rozdz. 13.7).
+    levels: Object.freeze([
+      cost(1200),
+      cost(4000, {}, { warzywo: 10 }),
+      cost(9000, {}, { kwiat: 15 }),
+      cost(18000, {}, { egzotyczna: 10 }),
+    ]),
+  },
+  antena: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Antena (prognoza na 3 dni)",
+    requires: Object.freeze({ dom: 1 }),
+    levels: Object.freeze([cost(2500)]),
+  },
+  podstawki: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Podstawki z wodą",
+    requires: Object.freeze({ dom: 1 }),
+    levels: Object.freeze([cost(1200)]),
+  },
+
+  // ---------- Przytulne Gniazdko Uszatki (plecak, pasek, skrzynia; od Rangi 1) ----------
+  plecak: {
+    shop: "gniazdko",
+    kind: "level",
+    names: Object.freeze(["Plecak (12)", "Plecak (18)", "Plecak (24)", "Plecak (36)"]),
+    levels: Object.freeze([cost(1000), cost(3000), cost(8000)]),
+  },
+  pasek: { shop: "gniazdko", kind: "flag", name: "Szeroki pasek (8 miejsc)", levels: Object.freeze([cost(1500)]) },
+  skrzynia: { shop: "gniazdko", kind: "flag", name: "Większa skrzynia (72)", levels: Object.freeze([cost(2500)]) },
+});
+export const UPGRADE_IDS = Object.freeze(Object.keys(UPGRADES));
+
+/** Najwyższy poziom ulepszenia. */
+export const maxLevel = (id) => UPGRADES[id]?.levels.length ?? 0;
+
+/** Koszt poziomu `level` (1…max) albo null. */
+export const costOf = (id, level) => UPGRADES[id]?.levels[level - 1] ?? null;

@@ -1,0 +1,90 @@
+// Sowia Farma — plecak i skrzynia (Analiza 8, rozdz. 12): przedmioty w stosach do 99 sztuk, każdy stos zajmuje jedno
+// miejsce. Plecak 12 → 18 → 24 → 36 miejsc, skrzynia w domu 36 → 72. Pełny plecak NIE wyrzuca niczego: czynność się
+// nie udaje (plon czeka na grządce), a gra ostrzega. Czyste funkcje na obiektach { klucz: liczba }.
+import { BAG_SIZES, BAG_WARN_FREE, CHEST_SIZES, STACK } from "../config.js";
+
+/** Liczba zajętych miejsc w zbiorze przedmiotów. */
+export function slotsUsed(items) {
+  let used = 0;
+  for (const count of Object.values(items || {})) if (count > 0) used += Math.ceil(count / STACK);
+  return used;
+}
+
+/** Pojemność plecaka (miejsca) według poziomu ulepszenia „plecak”. */
+export const bagCapacity = (state) => BAG_SIZES[Math.min(BAG_SIZES.length - 1, state.levels?.plecak || 0)];
+/** Pojemność skrzyni w domu. */
+export const chestCapacity = (state) => CHEST_SIZES[Math.min(CHEST_SIZES.length - 1, state.levels?.skrzynia || 0)];
+
+/** Ile miejsc zajęłoby `items` po dodaniu `count` sztuk `key`. */
+function slotsAfter(items, key, count) {
+  const before = items[key] || 0;
+  return slotsUsed(items) - Math.ceil(before / STACK) + Math.ceil((before + count) / STACK);
+}
+
+/** Czy do zbioru o pojemności `capacity` zmieści się `count` sztuk `key`. */
+export const fits = (items, capacity, key, count) => count <= 0 || slotsAfter(items, key, count) <= capacity;
+
+/** Czy plecak przyjmie `count` sztuk `key`. */
+export const canAdd = (state, key, count = 1) => fits(state.bag, bagCapacity(state), key, count);
+
+/** Dodaje do zbioru (bez sprawdzania pojemności). */
+export function addTo(items, key, count = 1) {
+  if (count <= 0) return items;
+  items[key] = (items[key] || 0) + count;
+  return items;
+}
+
+/** Zabiera ze zbioru; false, gdy nie ma tyle. */
+export function takeFrom(items, key, count = 1) {
+  if ((items[key] || 0) < count) return false;
+  items[key] -= count;
+  if (items[key] <= 0) delete items[key];
+  return true;
+}
+
+export const countOf = (items, key) => items?.[key] || 0;
+
+/** Plon dowolnej jakości: `plon:marchew` liczy też `plon:marchew:2` i `plon:marchew:3`. */
+export function countAnyQuality(items, key) {
+  if (!key.startsWith("plon:")) return countOf(items, key);
+  return countOf(items, key) + countOf(items, `${key}:2`) + countOf(items, `${key}:3`);
+}
+
+/** Zabiera plon dowolnej jakości — najpierw zwykłe, potem srebrne i złote. false, gdy za mało (nic nie zabiera). */
+export function takeAnyQuality(items, key, count) {
+  if (countAnyQuality(items, key) < count) return false;
+  let left = count;
+  const keys = key.startsWith("plon:") ? [key, `${key}:2`, `${key}:3`] : [key];
+  for (const variant of keys) {
+    const take = Math.min(left, countOf(items, variant));
+    if (take > 0) takeFrom(items, variant, take);
+    left -= take;
+    if (!left) break;
+  }
+  return true;
+}
+
+/** Wolne miejsca w plecaku. */
+export const bagFree = (state) => bagCapacity(state) - slotsUsed(state.bag);
+
+/** Stan plecaka do ostrzeżeń: "ok", "prawie" (≤ 2 wolne miejsca) albo "pelny". */
+export function bagStatus(state) {
+  const free = bagFree(state);
+  if (free <= 0) return "pelny";
+  if (free <= BAG_WARN_FREE) return "prawie";
+  return "ok";
+}
+
+/**
+ * Dostawa „z zewnątrz” (prezenty w listach, kompost, gotowe przedmioty): do plecaka, a gdy się nie mieści — do skrzyni
+ * w domu (skrzynia przyjmuje dostawy ponad swój rozmiar). Nic nie ginie. Zwraca "plecak" albo "skrzynia".
+ */
+export function deliver(state, key, count) {
+  if (count <= 0) return "plecak";
+  if (canAdd(state, key, count)) {
+    addTo(state.bag, key, count);
+    return "plecak";
+  }
+  addTo(state.chest, key, count);
+  return "skrzynia";
+}

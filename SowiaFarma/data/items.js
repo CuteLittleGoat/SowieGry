@@ -1,0 +1,182 @@
+// Sowia Farma — przedmioty (Analiza 8, rozdz. 8.7, 10, 12, 13): narzędzia i ich poziomy, urządzenia (zraszacze,
+// strachy-sowy), nawozy, rzeczy specjalne (gołębie piórka, trufle) i meble Przytulnego Gniazdka. Klucze przedmiotów
+// w plecaku: `nasiona:<roślina>`, `sadzonka:<roślina>`, `plon:<roślina>[:<jakość 2–3>]`, `nawoz:<nawóz>`,
+// `zraszacz:<1–4>`, `strach:<1–4>`, `piorko`, `trufla`. Identyfikatory są na zawsze (zapis gry).
+import { QUALITY } from "../config.js";
+import { plantById } from "./plants.js";
+
+// Poziomy narzędzi (rozdz. 13.1): zwykłe → miedziane → srebrne → złote → tęczowe. Kolor paska poziomu na ikonie.
+export const TOOL_LEVELS = 5;
+export const LEVEL_COLORS = Object.freeze(["#c9c3d3", "#d9824b", "#c9d3e0", "#f4c542", "rainbow"]);
+
+export const TOOLS = Object.freeze({
+  konewka: {
+    names: Object.freeze(["Konewka", "Miedziana konewka", "Srebrna konewka", "Złota konewka", "Tęczowa konewka"]),
+    action: "water",
+  },
+  motyka: {
+    names: Object.freeze(["Motyka", "Miedziana motyka", "Srebrna motyka", "Złota motyka", "Tęczowa motyka"]),
+    action: "hoe",
+  },
+  sierp: {
+    names: Object.freeze(["Sierp", "Miedziany sierp", "Srebrny sierp", "Złoty sierp", "Tęczowy sierp"]),
+    action: "harvest",
+  },
+  worek: {
+    names: Object.freeze([
+      "Worek nasion",
+      "Miedziany worek nasion",
+      "Srebrny worek nasion",
+      "Złoty worek nasion",
+      "Tęczowy worek nasion",
+    ]),
+    action: "sow",
+  },
+  huhu: {
+    names: Object.freeze(["Hu-hu!", "Głośne hu-hu", "Gromkie hu-hu", "Wielkie hu-hu", "Tęczowe hu-hu"]),
+    action: "shoo",
+  },
+});
+export const TOOL_IDS = Object.freeze(Object.keys(TOOLS));
+
+// Obszar narzędzia (szerokość × wysokość w kafelkach, środek — wskazany kafelek): 1, 3 × 1, 3 × 3, 5 × 3, 5 × 5.
+export const TOOL_AREA = Object.freeze([
+  Object.freeze([1, 1]),
+  Object.freeze([3, 1]),
+  Object.freeze([3, 3]),
+  Object.freeze([5, 3]),
+  Object.freeze([5, 5]),
+]);
+
+// Pojemność konewki (Tęczowa — bez dna), zasięg „Hu-hu!” w kafelkach (0 — tylko wskazany zwierzak, Infinity —
+// cała farma) i szansa złotego / tęczowego sierpa na podwójny plon.
+export const CAN_CAPACITY = Object.freeze([10, 20, 35, 50, Infinity]);
+export const HUHU_RANGE = Object.freeze([0, 2, 3, 4, Infinity]);
+export const SICKLE_DOUBLE = Object.freeze([0, 0, 0, 0.05, 0.1]);
+
+/** Kafelki obszaru narzędzia na poziomie `level` wokół (x, y): najpierw środek, potem reszta wierszami. */
+export function toolArea(level, x, y) {
+  const [width, height] = TOOL_AREA[Math.max(0, Math.min(TOOL_AREA.length - 1, level))];
+  const cells = [[x, y]];
+  for (let dy = -Math.floor(height / 2); dy <= Math.floor(height / 2); dy += 1) {
+    for (let dx = -Math.floor(width / 2); dx <= Math.floor(width / 2); dx += 1) {
+      if (dx || dy) cells.push([x + dx, y + dy]);
+    }
+  }
+  return cells;
+}
+
+// Narzędzia za Wypluffki (decyzja właściciela z 2026-11-29: „przedmioty za mikropłatności do gry z Farmą (np. motyka,
+// konewka) miały ograniczoną liczbę użyć (w ten sposób zachęcimy gracza do korzystania ze sklepu)”). Działają jak
+// narzędzie wyższego poziomu (`level` — obszar z TOOL_AREA; konewki bez dna), ale tylko przez `uses` użyć: jedno użycie
+// = jedno stuknięcie albo jeden krok przeciągnięcia, w którym narzędzie coś zrobiło (obojętnie na ilu kafelkach).
+// Po ostatnim użyciu narzędzie się zużywa i Sówka wraca do własnego narzędzia z Warsztatu (poziomy za Dziupaki zostają —
+// nic nie ginie); kolejny zakup w Sowim Butiku dokłada użycia. Identyfikatory = rzeczy `farma:<id>` z katalogu
+// Wypluffków (shared/meta/wypluffki.js); sprzedaż w Butiku — etap W8, po włączeniu Farmy do SowieGry (F9).
+export const PREMIUM_TOOLS = Object.freeze({
+  "konewka-czajniczek": { tool: "konewka", name: "Konewka-czajniczek", level: 2, bottomless: true, uses: 50 },
+  "konewka-humbak": { tool: "konewka", name: "Konewka-humbak", level: 4, bottomless: true, uses: 50 },
+  "motyka-zlota": { tool: "motyka", name: "Złota motyka-łopatka", level: 3, uses: 50 },
+  "sierp-ksiezyc": { tool: "sierp", name: "Sierp-księżyc", level: 3, uses: 50 },
+});
+// Przy tylu użyciach gra raz mówi „Zostało … użyć” (bez okienek — „Parodia, ale bez natręctwa”, Analiza 7b).
+export const PREMIUM_WARN = 5;
+
+// Zraszacze (rozdz. 13.2): podlewają rano kafelki wokół siebie (nie podlewają doniczek w domu).
+export const SPRINKLERS = Object.freeze({
+  1: { name: "Zraszacz", pattern: "plus", radius: 1, price: 250 },
+  2: { name: "Srebrny zraszacz", pattern: "square", radius: 1, price: 1200 },
+  3: { name: "Złoty zraszacz", pattern: "square", radius: 2, price: 4000 },
+  4: { name: "Fontanna-humbak", pattern: "square", radius: 3, price: 12000 },
+});
+
+/** Kafelki podlewane przez zraszacz poziomu `level` stojący w (x, y) — bez jego własnego kafelka. */
+export function sprinklerCells(level, x, y) {
+  const info = SPRINKLERS[level];
+  if (!info) return [];
+  if (info.pattern === "plus") {
+    return [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ];
+  }
+  const cells = [];
+  for (let dy = -info.radius; dy <= info.radius; dy += 1) {
+    for (let dx = -info.radius; dx <= info.radius; dx += 1) if (dx || dy) cells.push([x + dx, y + dy]);
+  }
+  return cells;
+}
+
+// Strachy (rozdz. 10.2): gołębie omijają kafelki w promieniu — słomiany tylko czasem (połowa), reszta zawsze.
+export const SCARECROWS = Object.freeze({
+  1: { name: "Słomiany strach", radius: 2, avoid: 0.5, price: 80 },
+  2: { name: "Strach-sowa", radius: 3, avoid: 1, price: 350 },
+  3: { name: "Strach-sowa z obracaną głową", radius: 4, avoid: 1, price: 1500 },
+  4: { name: "Wielki Puchacz-strażnik", radius: 6, avoid: 1, price: 5000 },
+});
+
+// Nawozy (rozdz. 8.7) — na grządce jeden naraz. `boost` — tyle nocy rośnie o dzień szybciej (−1 / −2 dni), `retain`
+// — tyle nocy grządka zostaje mokra po podlaniu, `silver` / `gold` — dodatkowa szansa na ★★ / ★★★.
+export const FERTILIZERS = Object.freeze({
+  kompost: { name: "Kompost", boost: 1, price: null },
+  ziemia: { name: "Ziemia, która trzyma wodę", retain: 2, price: 30 },
+  jakosc: { name: "Nawóz jakości", silver: 0.25, gold: 0.05, price: 40 },
+  zloty: { name: "Złoty nawóz", silver: 0.35, gold: 0.15, price: 90, rank: 2 },
+  // Za Wypluffki w Sowim Butiku (Analiza 7b, decyzja 9) — dokładnie jak Złoty nawóz, nie mocniej; nie do kupienia
+  // za Dziupaki.
+  wypluffkowy: { name: "Wypluffkowy nawóz jakości", silver: 0.35, gold: 0.15, price: null, wypluffki: true },
+  teczowy: { name: "Tęczowy nawóz", boost: 2, price: null },
+});
+
+// Rzeczy specjalne (rozdz. 10): zostają po przepędzeniu szkodników; płaci się nimi za „Hu-hu!” w Warsztacie.
+export const SPECIALS = Object.freeze({
+  piorko: { name: "Gołębie piórko", sell: 5 },
+  trufla: { name: "Trufla", sell: 250 },
+});
+
+// Meble i ozdoby domu (rozdz. 13.6, Przytulne Gniazdko). `spanie` — miejsce do spania (czysto ozdobne, każde z inną
+// animacją zasypiania), `cozy` — punkty Przytulności domu.
+export const DECOR = Object.freeze({
+  "spanie:lozko": { slot: "spanie", name: "Łóżko", price: 0, cozy: 1 },
+  "spanie:galaz": { slot: "spanie", name: "Gałąź do spania", price: 300, cozy: 3 },
+  "spanie:hamak": { slot: "spanie", name: "Hamak", price: 900, cozy: 4 },
+  "spanie:gniazdo": { slot: "spanie", name: "Gniazdo z mchu", price: 1500, cozy: 5 },
+  "spanie:chmurka": { slot: "spanie", name: "Poduszka-chmurka", price: 3000, cozy: 6 },
+  "tapeta:kwiatki": { slot: "tapeta", name: "Tapeta w kwiatki", price: 250, cozy: 2 },
+  "tapeta:paski": { slot: "tapeta", name: "Tapeta w paski", price: 250, cozy: 2 },
+  "tapeta:gwiazdki": { slot: "tapeta", name: "Tapeta w gwiazdki", price: 400, cozy: 3 },
+  "dywan:marchewki": { slot: "dywan", name: "Dywan w marchewki", price: 300, cozy: 2 },
+  "dywan:okragly": { slot: "dywan", name: "Okrągły dywan", price: 300, cozy: 2 },
+  "lampa:dynia": { slot: "lampa", name: "Lampa-dynia", price: 500, cozy: 3 },
+});
+export const DECOR_SLOTS = Object.freeze(["spanie", "tapeta", "dywan", "lampa"]);
+
+const QUALITY_STARS = ["", "", " ★★", " ★★★"];
+
+/** Opis przedmiotu z klucza: { key, kind, id, quality, name, plant? }. */
+export function itemInfo(key) {
+  const [kind, id, level] = String(key).split(":");
+  if (kind === "nasiona" || kind === "sadzonka" || kind === "plon") {
+    const entry = plantById(id);
+    if (!entry) return { key, kind, id, quality: 1, name: key };
+    const quality = kind === "plon" ? Math.max(1, Math.min(3, Number(level) || 1)) : 1;
+    let name = entry.name;
+    if (kind === "nasiona") name = `Nasiona: ${entry.name}`;
+    else if (kind === "sadzonka") name = `Sadzonka: ${entry.name}`;
+    else if (entry.place === "dom") name = `Kwiat: ${entry.name}`;
+    return { key, kind, id, quality, name: `${name}${QUALITY_STARS[quality]}`, plant: entry };
+  }
+  if (kind === "nawoz") return { key, kind, id, quality: 1, name: FERTILIZERS[id]?.name || key };
+  if (kind === "zraszacz") return { key, kind, id, quality: 1, level: Number(id), name: SPRINKLERS[id]?.name || key };
+  if (kind === "strach") return { key, kind, id, quality: 1, level: Number(id), name: SCARECROWS[id]?.name || key };
+  if (SPECIALS[kind]) return { key, kind, id: kind, quality: 1, name: SPECIALS[kind].name };
+  return { key, kind, id, quality: 1, name: key };
+}
+
+/** Mnożnik ceny jakości plonu. */
+export const qualityMultiplier = (quality) => QUALITY.multiplier[Math.max(1, Math.min(3, quality || 1))];
+
+/** Czy przedmiot to plon (do „Sprzedaj wszystkie plony”, „Odłóż wszystkie plony”) — bez sadzonek. */
+export const isCrop = (key) => String(key).startsWith("plon:");

@@ -1,0 +1,606 @@
+// Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy.
+// Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
+//
+// Pola rośliny:
+// - `place` — gdzie rośnie: pole, ogrod, szklarnia, palma (palmiarnia), staw (akwarium-staw), dom (doniczki);
+// - `seasons` — pory roku (tylko pole i ogród; w szklarni i w domu pory roku nie obowiązują);
+// - `days` — dni do pierwszego plonu, `regrow` — co ile dni kolejny plon (null — roślina jednorazowa);
+// - `seed` — cena nasion (w domu: sadzonki) w Dziupakach, `sell` — cena plonu ★, `yield` — sztuk z jednego zbioru;
+// - `category` — warzywo, owoc, kwiat, egzotyczna, ozdobna; `root` — warzywo korzeniowe (dziki ryją);
+// - `zimuje` — przetrwałaby zimę na polu (furtka „mróz”, `features.frost` — dziś nic nie umiera, rozdz. 5.5);
+// - `product` — co daje roślina domowa: sadzonka albo kwiat (rozdz. 8.6);
+// - `unlock` — odblokowanie: start, sprzedaż N plonów (`sold`), Ranga Miasteczka (`rank`), poziom szklarni
+//   (`greenhouse`), palmiarnia (`palm`), akwarium (`pond`);
+// - `forms` — formy do zdań „prosi o 1 marchewkę / 2 marchewki / 5 marchewek”;
+// - `look` — wygląd: `shape` z rysunków Sowich Ogrodów (`createPlantShapes`) albo rodzina rysunku Farmy (`family`),
+//   kolory `color` i `accent`; `owl` — styl ulubiony przez gracza („mrugająca sówka jako kwiat”).
+import { SEASONS } from "../config.js";
+
+const ALL = SEASONS;
+
+function plant(id, name, place, options) {
+  return Object.freeze({
+    id,
+    name,
+    place,
+    seasons: Object.freeze(options.seasons || (place === "pole" || place === "ogrod" ? [] : ALL)),
+    days: options.days,
+    regrow: options.regrow ?? null,
+    seed: options.seed,
+    sell: options.sell,
+    yield: options.yield ?? 1,
+    category: options.category,
+    root: Boolean(options.root),
+    zimuje: Boolean(options.zimuje),
+    product: options.product ?? null,
+    unlock: Object.freeze(options.unlock || { start: true }),
+    forms: Object.freeze(options.forms),
+    look: Object.freeze(options.look),
+  });
+}
+
+const veg = (id, name, seasons, options) =>
+  plant(id, name, "pole", { category: "warzywo", ...options, seasons: Object.freeze(seasons) });
+const flower = (id, name, seasons, options) =>
+  plant(id, name, "ogrod", { category: "kwiat", ...options, seasons: Object.freeze(seasons) });
+const exotic = (id, name, place, options) => plant(id, name, place, { category: "egzotyczna", ...options });
+const house = (id, name, options) => plant(id, name, "dom", { category: "ozdobna", ...options });
+
+export const PLANTS = Object.freeze([
+  // ---------- Pole — wiosna ----------
+  veg("rzodkiewka", "Rzodkiewka", ["wiosna"], {
+    days: 3,
+    seed: 10,
+    sell: 29,
+    root: true,
+    forms: ["rzodkiewkę", "rzodkiewki", "rzodkiewek"],
+    look: { family: "korzen", color: "#e8465a", accent: "#3fae6a" },
+  }),
+  veg("salata", "Sałata", ["wiosna"], {
+    days: 4,
+    seed: 15,
+    sell: 48,
+    forms: ["sałatę", "sałaty", "sałat"],
+    look: { family: "glowka", color: "#8fdcaa", accent: "#3fae6a" },
+  }),
+  veg("marchew", "Marchew", ["wiosna"], {
+    days: 4,
+    seed: 20,
+    sell: 56,
+    root: true,
+    forms: ["marchewkę", "marchewki", "marchewek"],
+    look: { family: "korzen", color: "#ff9d4d", accent: "#3fae6a" },
+  }),
+  veg("groszek", "Groszek", ["wiosna"], {
+    days: 6,
+    regrow: 3,
+    seed: 40,
+    sell: 24,
+    unlock: { sold: 20 },
+    forms: ["strączek groszku", "strączki groszku", "strączków groszku"],
+    look: { family: "pnacze", color: "#72bd68", accent: "#3fae6a" },
+  }),
+  veg("ziemniak", "Ziemniak", ["wiosna"], {
+    days: 6,
+    seed: 30,
+    sell: 96,
+    root: true,
+    forms: ["ziemniaka", "ziemniaki", "ziemniaków"],
+    look: { family: "korzen", color: "#c9a47e", accent: "#4f8a3c" },
+  }),
+  plant("truskawka", "Truskawka", "pole", {
+    category: "owoc",
+    seasons: ["wiosna", "lato"],
+    days: 8,
+    regrow: 4,
+    seed: 60,
+    sell: 35,
+    zimuje: true,
+    unlock: { sold: 60 },
+    forms: ["truskawkę", "truskawki", "truskawek"],
+    look: { family: "krzak", color: "#e8465a", accent: "#3fae6a" },
+  }),
+
+  // ---------- Pole — lato ----------
+  veg("pomidor", "Pomidor", ["lato"], {
+    days: 8,
+    regrow: 3,
+    seed: 50,
+    sell: 29,
+    forms: ["pomidora", "pomidory", "pomidorów"],
+    look: { family: "krzak", color: "#e8465a", accent: "#2e8b57" },
+  }),
+  veg("ogorek", "Ogórek", ["lato"], {
+    days: 6,
+    regrow: 3,
+    seed: 40,
+    sell: 22,
+    forms: ["ogórka", "ogórki", "ogórków"],
+    look: { family: "pnacze", color: "#2e8b57", accent: "#f4c542" },
+  }),
+  veg("papryka", "Papryka", ["lato"], {
+    days: 7,
+    regrow: 3,
+    seed: 60,
+    sell: 35,
+    unlock: { sold: 30 },
+    forms: ["paprykę", "papryki", "papryk"],
+    look: { family: "krzak", color: "#d9303e", accent: "#2e8b57" },
+  }),
+  veg("cukinia", "Cukinia", ["lato"], {
+    days: 5,
+    regrow: 2,
+    seed: 45,
+    sell: 19,
+    forms: ["cukinię", "cukinie", "cukinii"],
+    look: { family: "pnacze", color: "#3fae6a", accent: "#f4c542" },
+  }),
+  veg("kukurydza", "Kukurydza", ["lato", "jesien"], {
+    days: 10,
+    seed: 70,
+    sell: 270,
+    unlock: { sold: 80 },
+    forms: ["kolbę kukurydzy", "kolby kukurydzy", "kolb kukurydzy"],
+    look: { family: "kolba", color: "#f4c542", accent: "#3fae6a" },
+  }),
+  plant("arbuz", "Arbuz", "pole", {
+    category: "owoc",
+    seasons: ["lato"],
+    days: 12,
+    seed: 100,
+    sell: 480,
+    unlock: { rank: 2 },
+    forms: ["arbuza", "arbuzy", "arbuzów"],
+    look: { family: "dynia", color: "#2e8b57", accent: "#e8465a" },
+  }),
+  plant("slonecznik", "Słonecznik", "pole", {
+    category: "kwiat",
+    seasons: ["lato"],
+    days: 7,
+    seed: 45,
+    sell: 175,
+    unlock: { sold: 40 },
+    forms: ["słonecznik", "słoneczniki", "słoneczników"],
+    look: { shape: "sunflower", color: "#f4c542", accent: "#7a4b2a" },
+  }),
+
+  // ---------- Pole — jesień ----------
+  veg("dynia", "Dynia", ["jesien"], {
+    days: 10,
+    seed: 80,
+    sell: 350,
+    forms: ["dynię", "dynie", "dyń"],
+    look: { shape: "pumpkin", color: "#f08a24", accent: "#3f8b3f" },
+  }),
+  veg("kapusta", "Kapusta", ["jesien"], {
+    days: 8,
+    seed: 50,
+    sell: 210,
+    zimuje: true,
+    forms: ["kapustę", "kapusty", "kapust"],
+    look: { family: "glowka", color: "#8fdcaa", accent: "#2e8b57" },
+  }),
+  veg("burak", "Burak", ["jesien"], {
+    days: 5,
+    seed: 25,
+    sell: 88,
+    root: true,
+    forms: ["buraka", "buraki", "buraków"],
+    look: { family: "korzen", color: "#9b2d5a", accent: "#3fae6a" },
+  }),
+  veg("brokul", "Brokuł", ["jesien"], {
+    days: 7,
+    seed: 45,
+    sell: 185,
+    zimuje: true,
+    unlock: { sold: 120 },
+    forms: ["brokuła", "brokuły", "brokułów"],
+    look: { family: "glowka", color: "#2e8b57", accent: "#3f8b5b" },
+  }),
+  plant("zurawina", "Żurawina", "pole", {
+    category: "owoc",
+    seasons: ["jesien"],
+    days: 9,
+    regrow: 4,
+    seed: 90,
+    sell: 48,
+    yield: 2,
+    zimuje: true,
+    unlock: { rank: 3 },
+    forms: ["garść żurawiny", "garście żurawiny", "garści żurawiny"],
+    look: { family: "krzak", color: "#d9303e", accent: "#4f8a3c" },
+  }),
+
+  // ---------- Pole — zima ----------
+  veg("jarmuz", "Jarmuż", ["zima"], {
+    days: 6,
+    seed: 40,
+    sell: 150,
+    zimuje: true,
+    forms: ["jarmuż", "jarmuże", "jarmużów"],
+    look: { family: "glowka", color: "#417b64", accent: "#9b6ddb" },
+  }),
+  veg("czosnek", "Czosnek", ["zima"], {
+    days: 8,
+    seed: 50,
+    sell: 210,
+    zimuje: true,
+    forms: ["główkę czosnku", "główki czosnku", "główek czosnku"],
+    look: { family: "korzen", color: "#fffaf2", accent: "#72bd68" },
+  }),
+
+  // ---------- Ogród kwiatowy ----------
+  flower("tulipan", "Tulipan", ["wiosna"], {
+    days: 4,
+    seed: 20,
+    sell: 64,
+    forms: ["tulipana", "tulipany", "tulipanów"],
+    look: { family: "kwiat", color: "#e8465a", accent: "#3fae6a" },
+  }),
+  flower("zonkil", "Żonkil", ["wiosna"], {
+    days: 5,
+    seed: 25,
+    sell: 80,
+    unlock: { sold: 20 },
+    forms: ["żonkila", "żonkile", "żonkili"],
+    look: { family: "kwiat", color: "#f4c542", accent: "#3fae6a" },
+  }),
+  flower("mak", "Mak", ["lato"], {
+    days: 4,
+    seed: 20,
+    sell: 67,
+    forms: ["mak", "maki", "maków"],
+    look: { family: "kwiat", color: "#d9303e", accent: "#3b2f4a" },
+  }),
+  flower("chaber", "Chaber", ["lato"], {
+    days: 5,
+    seed: 25,
+    sell: 83,
+    unlock: { sold: 50 },
+    forms: ["chaber", "chabry", "chabrów"],
+    look: { family: "kwiat", color: "#4d9de0", accent: "#3fae6a" },
+  }),
+  flower("lawenda", "Lawenda", ["lato"], {
+    days: 7,
+    seed: 40,
+    sell: 150,
+    unlock: { rank: 2 },
+    forms: ["bukiecik lawendy", "bukieciki lawendy", "bukiecików lawendy"],
+    look: { shape: "lavender", color: "#7f6fd1", accent: "#5a9a3a" },
+  }),
+  flower("dalia", "Dalia", ["jesien"], {
+    days: 6,
+    seed: 35,
+    sell: 130,
+    forms: ["dalię", "dalie", "dalii"],
+    look: { family: "kwiat", color: "#ff6f91", accent: "#2e8b57" },
+  }),
+  flower("wrzos", "Wrzos", ["jesien"], {
+    days: 5,
+    seed: 30,
+    sell: 105,
+    zimuje: true,
+    unlock: { sold: 100 },
+    forms: ["wrzos", "wrzosy", "wrzosów"],
+    look: { family: "krzak", color: "#9b6ddb", accent: "#4f8a3c" },
+  }),
+  flower("ciemiernik", "Ciemiernik", ["zima"], {
+    days: 7,
+    seed: 45,
+    sell: 170,
+    zimuje: true,
+    forms: ["ciemiernik", "ciemierniki", "ciemierników"],
+    look: { shape: "flower", color: "#2e6b4a", accent: "#fffaf2" },
+  }),
+  flower("roza", "Róża", ["wiosna", "lato", "jesien"], {
+    days: 9,
+    regrow: 3,
+    seed: 80,
+    sell: 51,
+    zimuje: true,
+    unlock: { rank: 3 },
+    forms: ["różę", "róże", "róż"],
+    look: { family: "krzak", color: "#e8465a", accent: "#2e8b57" },
+  }),
+
+  // ---------- Szklarnia (dowolna pora roku) ----------
+  exotic("ananas", "Ananas", "szklarnia", {
+    days: 12,
+    seed: 150,
+    sell: 400,
+    unlock: { greenhouse: 1 },
+    forms: ["ananasa", "ananasy", "ananasów"],
+    look: { family: "rozeta", color: "#f4c542", accent: "#2e8b57" },
+  }),
+  exotic("kawa", "Kawa", "szklarnia", {
+    days: 10,
+    regrow: 4,
+    seed: 120,
+    sell: 75,
+    unlock: { greenhouse: 2 },
+    forms: ["garść kawy", "garście kawy", "garści kawy"],
+    look: { family: "krzak", color: "#8a5a3b", accent: "#2e8b57" },
+  }),
+  exotic("kakao", "Kakao", "szklarnia", {
+    days: 11,
+    regrow: 5,
+    seed: 130,
+    sell: 110,
+    unlock: { greenhouse: 3 },
+    forms: ["strąk kakao", "strąki kakao", "strąków kakao"],
+    look: { family: "krzak", color: "#d99a1e", accent: "#2e8b57" },
+  }),
+  exotic("wanilia", "Wanilia", "szklarnia", {
+    days: 12,
+    regrow: 6,
+    seed: 160,
+    sell: 160,
+    unlock: { greenhouse: 4 },
+    forms: ["laskę wanilii", "laski wanilii", "lasek wanilii"],
+    look: { shape: "orchid", color: "#fff6e3", accent: "#4f8a3c" },
+  }),
+  exotic("pitaja", "Pitaja", "szklarnia", {
+    days: 9,
+    regrow: 4,
+    seed: 110,
+    sell: 80,
+    unlock: { greenhouse: 2 },
+    forms: ["pitaję", "pitaje", "pitai"],
+    look: { shape: "cactus", color: "#5ba760", accent: "#ff6f91" },
+  }),
+  exotic("chili", "Chili", "szklarnia", {
+    days: 7,
+    regrow: 3,
+    seed: 60,
+    sell: 40,
+    unlock: { greenhouse: 1 },
+    forms: ["papryczkę chili", "papryczki chili", "papryczek chili"],
+    look: { family: "krzak", color: "#d9303e", accent: "#3fae6a" },
+  }),
+  exotic("bazylia", "Bazylia", "szklarnia", {
+    days: 4,
+    regrow: 2,
+    seed: 30,
+    sell: 20,
+    unlock: { greenhouse: 1 },
+    forms: ["pęczek bazylii", "pęczki bazylii", "pęczków bazylii"],
+    look: { family: "glowka", color: "#3fae6a", accent: "#2e8b57" },
+  }),
+  exotic("cytryna", "Drzewko cytrynowe", "palma", {
+    days: 20,
+    regrow: 5,
+    seed: 300,
+    sell: 60,
+    yield: 3,
+    unlock: { palm: true },
+    forms: ["cytrynę", "cytryny", "cytryn"],
+    look: { family: "drzewko", color: "#f4c542", accent: "#2e8b57" },
+  }),
+  exotic("bananowiec", "Bananowiec", "palma", {
+    days: 24,
+    regrow: 6,
+    seed: 350,
+    sell: 80,
+    yield: 3,
+    unlock: { palm: true },
+    forms: ["banana", "banany", "bananów"],
+    look: { shape: "palm", color: "#5ba760", accent: "#f4c542" },
+  }),
+
+  // ---------- Dom — rośliny ozdobne (rysunki z Sowich Ogrodów) ----------
+  house("monstera", "Monstera", {
+    days: 10,
+    regrow: 5,
+    seed: 120,
+    sell: 60,
+    product: "sadzonka",
+    unlock: { rank: 2 },
+    forms: ["sadzonkę Monstery", "sadzonki Monstery", "sadzonek Monstery"],
+    look: { shape: "monstera", color: "#3fae6a", accent: "#2e7d4f" },
+  }),
+  house("pilea", "Pilea", {
+    days: 8,
+    regrow: 4,
+    seed: 90,
+    sell: 40,
+    product: "sadzonka",
+    unlock: { rank: 2 },
+    forms: ["sadzonkę Pilei", "sadzonki Pilei", "sadzonek Pilei"],
+    look: { shape: "coins", color: "#72bd68", accent: "#4f8a3c" },
+  }),
+  house("paproc", "Paproć", {
+    days: 9,
+    regrow: 5,
+    seed: 100,
+    sell: 50,
+    product: "sadzonka",
+    unlock: { rank: 2 },
+    forms: ["sadzonkę Paproci", "sadzonki Paproci", "sadzonek Paproci"],
+    look: { shape: "fern", color: "#4b9e72", accent: "#2f6e4f" },
+  }),
+  house("kaktus", "Kaktus", {
+    days: 12,
+    regrow: 6,
+    seed: 110,
+    sell: 55,
+    product: "sadzonka",
+    unlock: { rank: 2 },
+    forms: ["sadzonkę Kaktusa", "sadzonki Kaktusa", "sadzonek Kaktusa"],
+    look: { shape: "cactus", color: "#5ba760", accent: "#ff7eb6" },
+  }),
+  house("storczyk", "Storczyk", {
+    days: 14,
+    regrow: 6,
+    seed: 200,
+    sell: 110,
+    product: "kwiat",
+    unlock: { rank: 3 },
+    forms: ["kwiat storczyka", "kwiaty storczyka", "kwiatów storczyka"],
+    look: { shape: "orchid", color: "#d96faf", accent: "#4f8a3c" },
+  }),
+  house("skrzydlokwiat", "Skrzydłokwiat", {
+    days: 11,
+    regrow: 5,
+    seed: 150,
+    sell: 70,
+    product: "kwiat",
+    unlock: { rank: 3 },
+    forms: ["kwiat skrzydłokwiatu", "kwiaty skrzydłokwiatu", "kwiatów skrzydłokwiatu"],
+    look: { shape: "arrow", color: "#2e6b4a", accent: "#fffaf2" },
+  }),
+  house("sansewieria", "Sansewieria", {
+    days: 10,
+    regrow: 6,
+    seed: 130,
+    sell: 60,
+    product: "sadzonka",
+    unlock: { rank: 3 },
+    forms: ["sadzonkę Sansewierii", "sadzonki Sansewierii", "sadzonek Sansewierii"],
+    look: { shape: "rosette", color: "#417b64", accent: "#e8d36a" },
+  }),
+  house("bonsai", "Bonsai", {
+    days: 18,
+    regrow: 8,
+    seed: 300,
+    sell: 160,
+    product: "sadzonka",
+    unlock: { rank: 4 },
+    forms: ["sadzonkę Bonsai", "sadzonki Bonsai", "sadzonek Bonsai"],
+    look: { shape: "bonsai", color: "#3f8b5b", accent: "#8b5a2b" },
+  }),
+  house("fiolek", "Fiołek afrykański", {
+    days: 8,
+    regrow: 4,
+    seed: 100,
+    sell: 45,
+    product: "kwiat",
+    unlock: { rank: 4 },
+    forms: ["kwiat fiołka", "kwiaty fiołka", "kwiatów fiołka"],
+    look: { shape: "flower", color: "#7f6fd1", accent: "#fffaf2" },
+  }),
+  house("lotos", "Lotos", {
+    days: 12,
+    regrow: 5,
+    seed: 220,
+    sell: 110,
+    product: "kwiat",
+    unlock: { rank: 4 },
+    forms: ["kwiat lotosu", "kwiaty lotosu", "kwiatów lotosu"],
+    look: { shape: "lotus", color: "#ff9fb2", accent: "#3fae6a" },
+  }),
+
+  // ---------- Styl ulubiony przez gracza: „mrugająca sówka jako kwiat” ----------
+  plant("sowiSlonecznik", "Sowi słonecznik", "pole", {
+    category: "kwiat",
+    seasons: ["lato"],
+    days: 9,
+    seed: 90,
+    sell: 370,
+    unlock: { rank: 3 },
+    forms: ["Sowi słonecznik", "Sowie słoneczniki", "Sowich słoneczników"],
+    look: { family: "sowiSlonecznik", color: "#f4c542", accent: "#b07a52", owl: true },
+  }),
+  house("sowiStorczyk", "Sowi storczyk", {
+    days: 16,
+    regrow: 6,
+    seed: 400,
+    sell: 200,
+    product: "kwiat",
+    unlock: { rank: 5 },
+    forms: ["kwiat Sowiego storczyka", "kwiaty Sowiego storczyka", "kwiatów Sowiego storczyka"],
+    look: { shape: "owlOrchid", color: "#c98ad8", accent: "#4f8a3c", owl: true },
+  }),
+  house("koziLisc", "Kozi liść", {
+    days: 12,
+    regrow: 5,
+    seed: 250,
+    sell: 120,
+    product: "sadzonka",
+    unlock: { rank: 4 },
+    forms: ["sadzonkę Koziego liścia", "sadzonki Koziego liścia", "sadzonek Koziego liścia"],
+    look: { family: "koziLisc", color: "#8fdcaa", accent: "#fffaf2", owl: true },
+  }),
+  exotic("humbakowiec", "Humbakowiec", "staw", {
+    days: 14,
+    regrow: 5,
+    seed: 280,
+    sell: 160,
+    unlock: { pond: true },
+    forms: ["liść Humbakowca", "liście Humbakowca", "liści Humbakowca"],
+    look: { family: "humbakowiec", color: "#4d9de0", accent: "#dff5fb", owl: true },
+  }),
+  flower("pisklecePaki", "Pisklęce pąki", ["wiosna", "lato"], {
+    days: 8,
+    seed: 70,
+    sell: 265,
+    unlock: { rank: 4 },
+    forms: ["Pisklęcy pąk", "Pisklęce pąki", "Pisklęcych pąków"],
+    look: { family: "pisklecePaki", color: "#fff6e3", accent: "#f4c542", owl: true },
+  }),
+]);
+
+const BY_ID = new Map(PLANTS.map((entry) => [entry.id, entry]));
+
+/** Roślina o identyfikatorze `id` albo null. */
+export const plantById = (id) => BY_ID.get(id) || null;
+
+/** Klucz przedmiotu do posadzenia: nasiona (pole, ogród, szklarnia…) albo sadzonka (dom). */
+export const seedKey = (entry) => `${entry.place === "dom" ? "sadzonka" : "nasiona"}:${entry.id}`;
+
+/** Klucz plonu z jakością (1 — ★, 2 — ★★, 3 — ★★★). Rośliny domowe dają sadzonki albo kwiaty. */
+export function cropKey(entry, quality = 1) {
+  if (entry.place === "dom" && entry.product === "sadzonka") return `sadzonka:${entry.id}`;
+  return quality > 1 ? `plon:${entry.id}:${quality}` : `plon:${entry.id}`;
+}
+
+/** Czy roślina rośnie w porze roku `season` w miejscu, gdzie pory roku obowiązują. */
+export const inSeason = (entry, season) => entry.seasons.includes(season);
+
+/** Widoczny etap wzrostu 0–4 (0 — nasionko, 4 — gotowa). */
+export function stageOf(entry, age) {
+  if (!entry) return 0;
+  if (age >= entry.days) return 4;
+  if (age <= 0) return 0;
+  return Math.min(3, 1 + Math.floor((age / entry.days) * 3));
+}
+
+/** Ile dni wzrostu to jeden widoczny etap (dzik cofa roślinę o tyle). */
+export const stageLength = (entry) => Math.max(1, Math.round(entry.days / 4));
+
+/** Zysk z grządki na dzień przy długiej uprawie (rozdz. 14) — do symulatora i testów opłacalności. */
+export function profitPerDay(entry) {
+  if (entry.regrow) return (entry.sell * entry.yield) / entry.regrow;
+  return (entry.sell * entry.yield - entry.seed) / entry.days;
+}
+
+/** Sprawdzenie katalogu: zwraca listę błędów (pusta — wszystko w porządku). */
+export function validatePlants(list = PLANTS) {
+  const errors = [];
+  const ids = new Set();
+  for (const entry of list) {
+    if (ids.has(entry.id)) errors.push(`${entry.id}: powtórzony identyfikator`);
+    ids.add(entry.id);
+    if (!["pole", "ogrod", "szklarnia", "palma", "staw", "dom"].includes(entry.place)) {
+      errors.push(`${entry.id}: nieznane miejsce ${entry.place}`);
+    }
+    if (!(entry.days > 0)) errors.push(`${entry.id}: dni muszą być > 0`);
+    if (entry.regrow !== null && !(entry.regrow > 0)) errors.push(`${entry.id}: zły czas odrastania`);
+    if (!(entry.seed > 0) || !(entry.sell > 0) || !(entry.yield >= 1)) errors.push(`${entry.id}: ceny i plon > 0`);
+    if ((entry.place === "pole" || entry.place === "ogrod") && !entry.seasons.length) {
+      errors.push(`${entry.id}: roślina pola i ogrodu musi mieć porę roku`);
+    }
+    if (entry.seasons.some((season) => !SEASONS.includes(season))) errors.push(`${entry.id}: zła pora roku`);
+    if (entry.place === "dom" && !["sadzonka", "kwiat"].includes(entry.product)) {
+      errors.push(`${entry.id}: roślina domowa musi dawać sadzonkę albo kwiat`);
+    }
+    if (entry.place === "dom" && !entry.regrow) errors.push(`${entry.id}: roślina domowa odrasta`);
+    if (!entry.look || (!entry.look.shape && !entry.look.family)) errors.push(`${entry.id}: brak rysunku`);
+    if (!Array.isArray(entry.forms) || entry.forms.length !== 3) errors.push(`${entry.id}: trzy formy nazwy`);
+    const unlock = entry.unlock;
+    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond"];
+    if (!unlock || Object.keys(unlock).length !== 1 || !known.includes(Object.keys(unlock)[0])) {
+      errors.push(`${entry.id}: nieznany warunek odblokowania`);
+    }
+  }
+  return errors;
+}
