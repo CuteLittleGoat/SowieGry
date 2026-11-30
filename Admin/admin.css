@@ -302,6 +302,25 @@ summary:focus-visible {
   cursor: pointer;
 }
 
+/* Zwijana karta (Ostatnie zakupy gracza): nagłówek jak tytuł karty, bez odstępu nad nim. */
+.admin-details.is-card {
+  margin-top: 0;
+}
+
+.admin-details.is-card summary {
+  font-size: 20px;
+}
+
+.admin-badge.is-quiet {
+  background: var(--admin-tlo);
+}
+
+.admin-hint {
+  margin: 8px 0 0;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
 .admin-message {
   margin: 0 0 12px;
   padding: 12px 14px;

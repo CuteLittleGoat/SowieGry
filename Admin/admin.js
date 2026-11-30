@@ -1,5 +1,6 @@
 // Panel admina Sowiego Banku (Analiza 7b, rozdz. 8 — etap W2): saldo Wypluffków gracza, kolejka próśb „Hu-hu
-// w kolejce” ze zrzutów ekranu, doładowanie i korekta, zwroty zakupów, ogłoszenie i promocja w Butiku, historia.
+// w kolejce” ze zrzutów ekranu, doładowanie i korekta, zwroty zakupów, ogłoszenie i promocja w Butiku (z „Reset”),
+// historia. Listy pokazują ostatnie 30 dni (uwagi właściciela z 2026-11-30).
 // Dane wyłącznie przez SowieCloud (`SowieCloud.bank` — shared/sowie-cloud.js); hasło „KoziAdmin” jest w kodzie
 // (decyzja właściciela — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń).
 import { PACKAGES, itemById, packageById, vipLevel } from "../shared/meta/wypluffki.js";
@@ -11,6 +12,13 @@ const bank = cloud?.bank;
 const UNKNOWN_HINT_MS = 8000;
 // Kolejka i historia odświeżają się co tyle, gdy karta jest widoczna (prośby nie mają nasłuchu — zwykłe zapytanie).
 const REFRESH_MS = 30_000;
+// Uwaga właściciela z 2026-11-30: kolejka hu-hu, „Załatwione”, ostatnie zakupy i historia pokazują tylko ostatnie
+// 30 dni. Z bazy czytamy najwyżej tyle najnowszych wpisów (jeden gracz — w 30 dni nie uzbiera się więcej).
+const RECENT_DAYS = 30;
+const RECENT_MS = RECENT_DAYS * 24 * 3600 * 1000;
+const FETCH_LIMIT = 200;
+// Wpis z ostatnich 30 dni (wpis bez czasu — zapisany przed chwilą, czas z serwera jeszcze nie wrócił — też).
+export const isRecent = (at, now = Date.now()) => !at || now - Number(at) <= RECENT_MS;
 
 const $ = (selector) => document.querySelector(selector);
 const number = new Intl.NumberFormat("pl-PL");
@@ -117,7 +125,10 @@ function renderWallet() {
   $("[data-admin-saldo]").textContent = formatNumber(wallet.saldo);
   $("[data-admin-stats]").textContent =
     `Doładowano ${formatNumber(wallet.doladowano)} · Wydano ${formatNumber(wallet.wydano)} · VIP: ${vip.label}`;
-  const bought = Object.entries(wallet.kupione || {}).sort((a, b) => b[1].at - a[1].at);
+  const bought = Object.entries(wallet.kupione || {})
+    .filter(([, entry]) => isRecent(entry.at))
+    .sort((a, b) => b[1].at - a[1].at);
+  $("[data-admin-bought-count]").textContent = String(bought.length);
   $("[data-admin-bought]").innerHTML = bought.length
     ? bought
         .map(
@@ -127,7 +138,7 @@ function renderWallet() {
           </li>`,
         )
         .join("")
-    : `<li class="admin-empty">Gracz jeszcze nic nie kupił.</li>`;
+    : `<li class="admin-empty">W ostatnich ${RECENT_DAYS} dniach gracz nic nie kupił.</li>`;
   if (!state.announceFilled) {
     state.announceFilled = true;
     $("[data-announce-text]").value = wallet.ogloszenie || "";
@@ -139,8 +150,10 @@ function renderWallet() {
 }
 
 function renderRequests() {
-  const waiting = state.requests.filter((request) => request.status === "czeka");
-  const done = state.requests.filter((request) => request.status !== "czeka").slice(0, 10);
+  const recent = state.requests.filter((request) => isRecent(request.at));
+  const waiting = recent.filter((request) => request.status === "czeka");
+  const done = recent.filter((request) => request.status !== "czeka");
+  $("[data-admin-done-count]").textContent = String(done.length);
   $("[data-admin-pending]").textContent = String(waiting.length);
   document.title = waiting.length ? `(${waiting.length}) Sowi Bank` : "Sowi Bank";
   $("[data-admin-queue]").innerHTML = waiting.length
@@ -171,8 +184,9 @@ function renderRequests() {
 }
 
 function renderHistory() {
-  $("[data-admin-history]").innerHTML = state.history.length
-    ? state.history
+  const recent = state.history.filter((entry) => isRecent(entry.at));
+  $("[data-admin-history]").innerHTML = recent.length
+    ? recent
         .map(
           (entry) =>
             `<li data-kind="${escapeHtml(entry.rodzaj)}">${formatTime(entry.at)} · <strong>${signed(
@@ -184,11 +198,11 @@ function renderHistory() {
             }${entry.notka ? ` · „${escapeHtml(entry.notka)}”` : ""} · saldo ${formatNumber(entry.saldoPo)}</li>`,
         )
         .join("")
-    : `<li class="admin-empty">Historia jest pusta.</li>`;
+    : `<li class="admin-empty">W ostatnich ${RECENT_DAYS} dniach nic się nie działo.</li>`;
 }
 
 async function refreshLists() {
-  const [requests, history] = await Promise.all([bank.requests(40), bank.history(30)]);
+  const [requests, history] = await Promise.all([bank.requests(FETCH_LIMIT), bank.history(FETCH_LIMIT)]);
   state.requests = requests;
   state.history = history;
   renderRequests();
@@ -344,6 +358,24 @@ const actions = {
       promocja: procent > 0 ? { procent, do: end } : null,
     });
     message(result.ok ? "Zapisano ogłoszenie i promocję." : reasonText(result), result.ok ? "ok" : "error");
+  },
+  // „Reset” (uwaga właściciela z 2026-11-30): usuwa ogłoszenie i promocję z Butiku jednym przyciskiem — wcześniej
+  // trzeba było wyczyścić pole „Promocja (%)” i zapisać.
+  "announce-reset"() {
+    askConfirm({
+      text: "Usunąć ogłoszenie i promocję z Sowiego Butiku?",
+      confirmLabel: "Tak, usuń",
+      danger: true,
+      run: async () => {
+        const result = await bank.announce({ ogloszenie: "", promocja: null });
+        if (result.ok) {
+          $("[data-announce-text]").value = "";
+          $("[data-announce-percent]").value = "";
+          $("[data-announce-until]").value = "";
+        }
+        return { result, success: () => "Usunięto ogłoszenie i promocję." };
+      },
+    });
   },
   "confirm-yes": runConfirm,
   "confirm-no": closeConfirm,

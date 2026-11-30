@@ -87,8 +87,11 @@
               <button type="button" class="admin-button is-small is-secondary" data-action="refresh">Odśwież</button>
             </h2>
             <ul class="admin-list" data-admin-queue></ul>
+            <p class="admin-hint">Pokazuję prośby z ostatnich 30 dni.</p>
             <details class="admin-details">
-              <summary>Załatwione</summary>
+              <summary>
+                Załatwione (ostatnie 30 dni) <span class="admin-badge is-quiet" data-admin-done-count>0</span>
+              </summary>
               <ul class="admin-list is-compact" data-admin-done></ul>
             </details>
           </section>
@@ -116,8 +119,12 @@
           </section>
 
           <section class="admin-card" aria-labelledby="adminBoughtTitle">
-            <h2 id="adminBoughtTitle">Ostatnie zakupy gracza</h2>
-            <ul class="admin-list" data-admin-bought></ul>
+            <details class="admin-details is-card" data-admin-bought-box>
+              <summary id="adminBoughtTitle">
+                Ostatnie zakupy gracza (30 dni) <span class="admin-badge is-quiet" data-admin-bought-count>0</span>
+              </summary>
+              <ul class="admin-list" data-admin-bought></ul>
+            </details>
           </section>
 
           <section class="admin-card" aria-labelledby="adminAnnounceTitle">
@@ -136,11 +143,14 @@
                 <input type="date" data-announce-until />
               </label>
             </div>
-            <button type="button" class="admin-button" data-action="announce">Zapisz ogłoszenie i promocję</button>
+            <div class="admin-row">
+              <button type="button" class="admin-button" data-action="announce">Zapisz ogłoszenie i promocję</button>
+              <button type="button" class="admin-button is-secondary" data-action="announce-reset">Reset</button>
+            </div>
           </section>
 
           <section class="admin-card" aria-labelledby="adminHistoryTitle">
-            <h2 id="adminHistoryTitle">Historia (ostatnie 30)</h2>
+            <h2 id="adminHistoryTitle">Historia (ostatnie 30 dni)</h2>
             <ul class="admin-list is-compact" data-admin-history></ul>
           </section>
         </div>

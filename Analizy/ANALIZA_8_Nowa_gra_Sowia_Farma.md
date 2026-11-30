@@ -527,6 +527,9 @@ przerabiać**:
   tam nie chodzić”), w przyszłości obszar przygód: np. przeganianie **chochlików Pracu Pracu** (znani „wrogowie”
   z innych gier — pasują stylem), zbieranie grzybów, ewentualnie walka.
 - **Przełącznik funkcji** `features.combat = false` w konfiguracji i pole `adventure` zarezerwowane w zapisie.
+- **Przeciwnicy w walce to ćmy** (decyzja z 2026-11-30: „Zapisz też na przyszłość, że jak dojdzie do projektowania
+  walk to przeciwnikami mają być ćmy.”) — w stylu „cute”, jak gołębie i dziki; np. nocą w Lesie za farmą, zwabione
+  światłem latarenek. Gołębie i dziki zostają szkodnikami do przepędzania (bez walki).
 - **Mikstury HP** (decyzja z 2026-11-29: „W przyszłości (drugi etap jak dodamy walkę) w sklepie z mikropłatnościami
   będą też np misktrury do regeneracji HP.”) — gdy dojdzie walka, serduszka Sówki dostaną „zdrowie”, a w Sowim Butiku
   za Wypluffki pojawią się mikstury, które je odnawiają (obok zwykłego odpoczynku — sen na gałęzi zawsze leczy, więc

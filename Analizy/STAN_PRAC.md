@@ -155,6 +155,19 @@ z analizą”, „Wszystkie zmiany wypychaj na main”):**
 
 **Dla Ciebie (w wolnej chwili, po testach Dziupli):** test **F1** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) —
 czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach), czy wszystko jest zrozumiałe.
+→ **Zaliczony 2026-11-30** („Do Farmy nie mam uwag. Wszystko działa”).
+
+**2026-11-30 (panel admina — Twoje uwagi AP1–AP3; decyzja o walce):**
+- **„Hu-hu w kolejce”** i **„Załatwione”** pokazują tylko prośby z **ostatnich 30 dni** (przy „Załatwione” licznik).
+  **„Historia”** też liczy teraz 30 dni (wcześniej było to 30 ostatnich wpisów, nie dni).
+- **„Ostatnie zakupy gracza”** — karta zwijana jak „Załatwione” (domyślnie zwinięta, w nagłówku liczba zakupów), tylko
+  zakupy z ostatnich 30 dni. Zwrot działa jak dotąd — po rozwinięciu karty.
+- **„Ogłoszenie i promocja”** — obok „Zapisz ogłoszenie i promocję” jest przycisk **„Reset”**: po potwierdzeniu
+  („Tak, usuń”) usuwa ogłoszenie i promocję z Sowiego Butiku i czyści pola.
+- **Walka w Farmie (drugi etap):** przeciwnikami będą **ćmy** — zapisane w Analizie 8 (rozdz. 10.5), w uwagach (N2b)
+  i w kodzie Farmy (furtka walki w `SowiaFarma/creatures.js`). Gołębie i dziki zostają szkodnikami do przepędzania.
+- **Dla Ciebie (w wolnej chwili):** test **AP** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
+- Dalej: **F3 — grafiki Farmy**, najpierw obrazek do Twojej akceptacji.
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
@@ -428,7 +441,8 @@ Bez zmian w kodzie gier.
 | D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
 | W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |
 | F1 | Sowia Farma — logika: katalogi (53 rośliny, narzędzia, urządzenia, nawozy, ulepszenia, miasteczko, listy), czynności, noc `advanceDay`, pogoda, szkodniki, ekonomia, zapis (normalizacja), gracz-symulator i `scripts/farma-symulacja.mjs`, testy jednostkowe; narzędzia za Wypluffki z ograniczoną liczbą użyć (W8a) | ✅ 2026-11-29 — na `main` |
-| F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test F1 (`TESTY_NA_TELEFONIE.md`) |
+| F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; test F1 zaliczony 2026-11-30 |
+| AP1–AP3 | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`) |
 | F3–F10 | Sowia Farma — grafiki (obrazek do akceptacji), wnętrza, ulica miasteczka, ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 

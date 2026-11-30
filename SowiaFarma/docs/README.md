@@ -87,6 +87,8 @@ szkodnika, **P** albo **Esc** — pauza.
 - **Dziki z warchlakami** czasem drzemią rano pod płotem. Jeśli ich nie przepędzisz, w nocy zaryją 1–2 grządki z warzywami
   korzeniowymi (roślina cofnie się o etap — nie zniknie). Czasem zostawiają **truflę**. Lepszy **płot** — rzadsze wizyty.
 - **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.
+- Sówka nigdy nie traci zdrowia — w tej wersji Farmy **nie ma walki**. Walka (z **ćmami**) może przyjść w drugim etapie
+  gry; gołębie i dziki zawsze będą tylko do przepędzania.
 
 ## Sowiogród (miasteczko)
 

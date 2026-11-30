@@ -30,7 +30,8 @@ powitalny (domyślnie 500 Wypluffków) i notkę („Witamy w Sowim Banku!”), s
 4. Gracz od razu widzi „Sowi Bank: wpłynęło … Wypluffków!” z Twoją notką.
 
 Prośbę można zatwierdzić **tylko raz** — jeśli dostaniesz ten sam zrzut drugi raz, panel napisze „Ta prośba jest
-już załatwiona — to może stary zrzut ekranu?”. Załatwione prośby są w rozwijanej liście **Załatwione**. Gracz
+już załatwiona — to może stary zrzut ekranu?”. Załatwione prośby są w rozwijanej liście **Załatwione** (z liczbą
+obok nazwy). Kolejka i „Załatwione” pokazują prośby **z ostatnich 30 dni**. Gracz
 może mieć najwyżej 3 czekające prośby naraz. Liczba czekających jest też w tytule karty przeglądarki,
 np. „(2) Sowi Bank”.
 
@@ -42,8 +43,9 @@ np. „(2) Sowi Bank”.
 
 ## Zwrot zakupu
 
-W części **Ostatnie zakupy gracza** stuknij **Zwrot** przy rzeczy kupionej przez pomyłkę i potwierdź — rzecz znika,
-a Wypluffki wracają do gracza.
+Karta **Ostatnie zakupy gracza (30 dni)** jest domyślnie **zwinięta** — liczba obok nazwy mówi, ile było zakupów.
+Stuknij nazwę, żeby ją rozwinąć. Lista pokazuje zakupy **z ostatnich 30 dni**. Stuknij **Zwrot** przy rzeczy kupionej
+przez pomyłkę i potwierdź — rzecz znika, a Wypluffki wracają do gracza.
 
 ## Ogłoszenie i promocja
 
@@ -51,11 +53,13 @@ a Wypluffki wracają do gracza.
 - **Promocja (%)** i **do dnia** — rabat na wszystkie rzeczy za Wypluffki do końca wybranego dnia (1–90%).
   Promocja 0 albo puste pole — bez promocji.
 - Stuknij **Zapisz ogłoszenie i promocję**.
+- **Reset** — usuwa ogłoszenie i promocję z Butiku jednym stuknięciem (po potwierdzeniu „Tak, usuń”); pola w panelu
+  się czyszczą.
 
 ## Historia
 
-Ostatnie 30 operacji: data, zmiana (+/−), rodzaj (Doładowanie, Korekta, Zwrot, Zakup), kod albo rzecz, notka i saldo
-po zmianie.
+Operacje **z ostatnich 30 dni**: data, zmiana (+/−), rodzaj (Doładowanie, Korekta, Zwrot, Zakup), kod albo rzecz,
+notka i saldo po zmianie.
 
 ## Dobrze wiedzieć
 

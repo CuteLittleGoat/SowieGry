@@ -35,12 +35,15 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   - `[data-admin-create]` — „Portfel gracza jeszcze nie istnieje”: `[data-create-gift]` (domyślnie 500),
     `[data-create-note]` („Witamy w Sowim Banku!”), „Załóż portfel gracza” (`data-action="create"`);
   - `[data-admin-wallet]` — karty: saldo (`[data-admin-saldo]`, `[data-admin-stats]` — doładowano, wydano, VIP),
-    „Hu-hu w kolejce” (`[data-admin-pending]`, „Odśwież”, lista `[data-admin-queue]`, rozwijane „Załatwione”
-    `[data-admin-done]`), „Doładuj ręcznie” (przyciski `[data-amount]` +50 / +100 / +500 / +1000, `[data-manual-amount]`,
+    „Hu-hu w kolejce” (`[data-admin-pending]`, „Odśwież”, lista `[data-admin-queue]`, notka „Pokazuję prośby z ostatnich
+    30 dni.” `.admin-hint`, rozwijane „Załatwione (ostatnie 30 dni)” `[data-admin-done]` z licznikiem
+    `[data-admin-done-count]`), „Doładuj ręcznie” (przyciski `[data-amount]` +50 / +100 / +500 / +1000, `[data-manual-amount]`,
     `[data-manual-note]`, „Doładuj” `topup`, „Odejmij (korekta)” `correct`), „Ostatnie zakupy gracza”
-    (`[data-admin-bought]`), „Ogłoszenie i promocja” (`[data-announce-text]`, `[data-announce-percent]`,
-    `[data-announce-until]` typu `date`, „Zapisz ogłoszenie i promocję” `announce`), „Historia (ostatnie 30)”
-    (`[data-admin-history]`);
+    — od 2026-11-30 zwijana karta (`<details class="admin-details is-card" data-admin-bought-box>`, domyślnie zwinięta,
+    nagłówek `summary#adminBoughtTitle` „Ostatnie zakupy gracza (30 dni)” z licznikiem `[data-admin-bought-count]`, lista
+    `[data-admin-bought]`), „Ogłoszenie i promocja” (`[data-announce-text]`, `[data-announce-percent]`,
+    `[data-announce-until]` typu `date`, „Zapisz ogłoszenie i promocję” `announce` i obok „Reset” `announce-reset`),
+    „Historia (ostatnie 30 dni)” (`[data-admin-history]`);
   - stopka „Wypluffki nie są prawdziwe. Koza nie ucierpiała.”
 
 ## `admin.js`
@@ -48,7 +51,10 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
 - Importuje `PACKAGES`, `itemById`, `packageById`, `vipLevel` z `../shared/meta/wypluffki.js`; korzysta
   z `window.SowieCloud` i `SowieCloud.bank`. Bez SowieCloud — napis „Brak SowieCloud — panel nie może działać.”
 - Stałe: `UNKNOWN_HINT_MS = 8000` (po tylu ms bez odczytu portfela — podpowiedź o publikacji reguł z Analizy 7b,
-  Załącznik B, i o internecie), `REFRESH_MS = 30 000` (odświeżanie kolejki i historii, gdy karta jest widoczna).
+  Załącznik B, i o internecie), `REFRESH_MS = 30 000` (odświeżanie kolejki i historii, gdy karta jest widoczna);
+  od 2026-11-30 (uwagi właściciela): `RECENT_DAYS = 30`, `RECENT_MS`, `FETCH_LIMIT = 200` (tyle najnowszych próśb
+  i wpisów historii czyta panel) i `isRecent(at, now)` (eksport) — wpis z ostatnich 30 dni albo bez czasu (świeży
+  zapis, czas serwera jeszcze nie wrócił).
 - Formatowanie: `Intl.NumberFormat("pl-PL")` (liczby całkowite ≥ 0), `signed` (`+500`, `−50` ze znakiem minus U+2212),
   `formatTime` (`toLocaleString("pl-PL", dzień, miesiąc, godzina, minuta)`, brak czasu — „—”), `escapeHtml`.
 - `REASONS` (eksport) — komunikaty powodów z `SowieCloud.bank`: `offline`, `laczenie`, `admin`, `brak-portfela`,
@@ -62,11 +68,14 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   `renderWallet`, `refreshLists`), podpowiedź po `UNKNOWN_HINT_MS`, odświeżanie co `REFRESH_MS` i po powrocie karty
   (`visibilitychange`).
 - `renderWallet()` — widoczność sekcji (nieznany / brak portfela / portfel), saldo, statystyki z poziomem VIP (od 2026-11-29 sam tekst, np. „VIP: Śledź” — poziomy nie mają już emoji, rysunki są w grze: `shared/dziupla/art.js`)
-  (`vipLevel(wydano)`), zakupy od najnowszych (`itemById(id).label`, cena, czas, „Zwrot”), pola ogłoszenia i promocji
+  (`vipLevel(wydano)`), zakupy z ostatnich 30 dni od najnowszych (`itemById(id).label`, cena, czas, „Zwrot”; licznik w nagłówku; pusto —
+  „W ostatnich 30 dniach gracz nic nie kupił.”), pola ogłoszenia i promocji
   wypełniane raz (data końca promocji − 1 ms jako `RRRR-MM-DD`).
-- `refreshLists()` — `bank.requests(40)` i `bank.history(30)`; `renderRequests()` (czekające z przyciskami „Zatwierdź
-  <kwota>”, „Inna kwota”, „Odrzuć”, liczba w znaczku i tytule karty, 10 ostatnich załatwionych z kwotą przyznaną
-  i notką), `renderHistory()` (czas, zmiana, rodzaj, kod albo nazwa rzeczy przy zakupie i zwrocie, notka, saldo po).
+- `refreshLists()` — `bank.requests(FETCH_LIMIT)` i `bank.history(FETCH_LIMIT)`; `renderRequests()` (tylko prośby
+  z ostatnich 30 dni: czekające z przyciskami „Zatwierdź <kwota>”, „Inna kwota”, „Odrzuć”, liczba w znaczku i tytule
+  karty; załatwione z kwotą przyznaną i notką, ich liczba w `[data-admin-done-count]`), `renderHistory()` (wpisy
+  z ostatnich 30 dni: czas, zmiana, rodzaj, kod albo nazwa rzeczy przy zakupie i zwrocie, notka, saldo po; pusto —
+  „W ostatnich 30 dniach nic się nie działo.”).
 - **Potwierdzenie** `askConfirm({ text, confirmLabel, amount, note, danger, run })` — okno z opcjonalnymi polami kwoty
   (`[data-confirm-amount]`) i notki (`[data-confirm-note]`); „Tak…” (`confirm-yes`) → `runConfirm()`: przyciski
   wyłączone, `run({ amount, note })` → `{ result, success }`, komunikat sukcesu albo powodu, odświeżenie list;
@@ -76,7 +85,9 @@ notka })`), `topup` i `correct` (potwierdzenie z kwotą z pola ręcznego i notk�
   `approve` (prośba z listy: `bank.topUp({ kwota: prośba.kwota, notka, kod, bonus: pakiet.bonus })` — np. Czapeczka
   Nowicjusza z Pakietu Startowego), `approve-other` (to samo z własną kwotą), `reject` (`bank.reject` z notką „Koza się
   nie przestraszyła.”), `refund` (`bank.refund({ id, notka })`), `announce` (`bank.announce` — promocja do końca
-  wybranego dnia w czasie telefonu admina: północ następnego dnia).
+  wybranego dnia w czasie telefonu admina: północ następnego dnia), `announce-reset` (od 2026-11-30: potwierdzenie
+  „Usunąć ogłoszenie i promocję z Sowiego Butiku?” → `bank.announce({ ogloszenie: "", promocja: null })`, pola
+  wyczyszczone, „Usunięto ogłoszenie i promocję.”).
 - Hak `window.SowiBankPanel` (`state()`, `packages`) — podgląd stanu w testach i diagnostyce.
 
 ## `admin.css`
@@ -88,6 +99,8 @@ notka })`), `topup` i `correct` (potwierdzenie z kwotą z pola ręcznego i notk�
 - Pola i przyciski co najmniej 48 px (małe przyciski 44 px), obramowanie 2 px `--kontur`, zaokrąglenie 14–16 px;
   przyciski: złote (`--zloto`), drugorzędne (`.is-secondary`, kremowe), niebezpieczne (`.is-danger`, różowe);
   szybkie kwoty `.admin-chip` (miętowe, `--monstera-jasna`); fokus — obwódka 3 px `--niebieski`.
+- Zwijane listy `.admin-details` (nagłówek `summary` ≥ 44 px, pogrubiony); `.admin-details.is-card` — cała karta
+  zwijana, nagłówek 20 px; `.admin-badge.is-quiet` — licznik w kolorze tła; `.admin-hint` — szara notka 14 px.
 - Okno potwierdzenia `.admin-confirm` przyklejone u góry (`position: sticky`), obramowanie 3 px.
 - Komunikat `.admin-message` zielony, z `data-kind="error"` — różowy. Stan połączenia z kropką (zielona przy
   „połączono”, czerwona bez internetu i przy błędzie).
@@ -102,5 +115,6 @@ notka })`), `topup` i `correct` (potwierdzenie z kwotą z pola ręcznego i notk�
   z drugiego urządzenia (`bank.requestTopUp`, „Kieszeń Wypluffków”, `HU-7F3K-2Q`) → „Odśwież” → znaczek „1” i tytuł
   „(1) Sowi Bank” → „Zatwierdź 550” → saldo 1050, w „Załatwione” „zatwierdzone ✅ +550”, gracz czyta saldo i notkę
   „Za piękne hu-hu!” → doładowanie +100 i korekta −50 → saldo 1100, 4 wpisy historii, dokumenty w bazie; drugi test:
-  zwrot Złotej skórki (saldo 501 → 1000, „Gracz jeszcze nic nie kupił.”), ogłoszenie i promocja 30% (w bazie),
-  „Wyloguj” → ekran hasła. Oba bez błędów strony.
+  karta zakupów zwinięta (licznik 1 — zakup sprzed 31 dni niewidoczny), rozwinięcie, zwrot Złotej skórki (saldo 501 →
+  1000, „W ostatnich 30 dniach gracz nic nie kupił.”), ogłoszenie i promocja 30% (w bazie), „Reset” (ogłoszenie i promocja
+  usunięte w bazie, pola puste), „Wyloguj” → ekran hasła; w pierwszym teście także licznik „Załatwione” = 1. Oba bez błędów strony.

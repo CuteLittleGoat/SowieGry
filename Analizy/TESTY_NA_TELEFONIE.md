@@ -20,7 +20,8 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
-| F1   | Sowia Farma (podgląd): sterowanie kciukiem — stuknięcie, przeciąganie po grządkach, sen, miasteczko        | 2026-11-30 |
+| AP   | Panel admina: kolejka i zakupy z 30 dni, zwijane „Ostatnie zakupy gracza”, przycisk „Reset” ogłoszenia      | 2026-11-30 |
+| F1   | ✅ zaliczony 2026-11-30 — Sowia Farma (podgląd): sterowanie kciukiem, przeciąganie, sen, miasteczko          | 2026-11-30 |
 | D1   | Sowia Dziupla jako ekran startowy: tablica z grami, Sówka, półka (roślinki w całości), Więcej, dawne menu    | 2026-11-29 |
 | D2   | Szafa: gatunek za piórka, skórka na Sówce w Dziupli i w grach, „Bez skórki”, strój                          | 2026-11-29 |
 | D3   | Dekorator: roślinki z gier na półce, obrazek z Galerii, dywan pusto i z powrotem, kłódki i „Wkrótce”        | 2026-11-29 |
@@ -36,7 +37,28 @@ Wypluffków na koncie. Reguły Firestore z portfelem są już opublikowane (2026
 O1–O6, Łącz i Hoduj L1–L2, Sowa w Chmurach C1, Sowia Ucieczka U1, porządki Z1, Sowi Butik w menu B1–B4) usunięte
 z tej listy 2026-11-29 na prośbę właściciela — są w historii repozytorium.
 
-Test **F1** (Sowia Farma) jest niezależny od pozostałych — można go zrobić w dowolnej chwili.
+Test **F1** (Sowia Farma) — zaliczony 2026-11-30 („Do Farmy nie mam uwag. Wszystko działa”). Test **AP** (panel
+admina) jest niezależny od pozostałych — można go zrobić w dowolnej chwili.
+
+---
+
+## AP — Panel admina: ostatnie 30 dni i „Reset” ogłoszenia (od 2026-11-30)
+
+Adres: **https://cutelittlegoat.github.io/SowieGry/Admin/** (hasło `KoziAdmin`; odśwież dwa razy, żeby wczytać nową
+wersję).
+
+1. Karta **„Hu-hu w kolejce”**: pod tytułem jest napis „Pokazuję prośby z ostatnich 30 dni.”. Rozwiń **„Załatwione
+   (ostatnie 30 dni)”** — liczba w kółku zgadza się z liczbą próśb na liście, a starszych niż 30 dni nie ma.
+2. Karta **„Ostatnie zakupy gracza (30 dni)”** jest **zwinięta**, w nagłówku jest liczba zakupów. Stuknij nagłówek —
+   lista się rozwija (stuknij jeszcze raz — zwija). Na liście są tylko zakupy z ostatnich 30 dni, „Zwróć” działa jak
+   dotąd.
+3. Karta **„Ogłoszenie i promocja”**: wpisz ogłoszenie i promocję, stuknij „Zapisz ogłoszenie i promocję”, a w grze
+   (Sowia Dziupla → Sowi Butik) sprawdź, że są widoczne. Wróć do panelu i stuknij **„Reset”** → „Usunąć ogłoszenie
+   i promocję z Sowiego Butiku?” → **„Tak, usuń”**. Pola są puste, a w Butiku (po odświeżeniu) nie ma ani ogłoszenia,
+   ani promocji.
+4. **„Historia (ostatnie 30 dni)”** — tylko operacje z ostatnich 30 dni.
+
+**Wynik:** napisz, czy wszystko się zgadza, albo co wyglądało inaczej.
 
 ---
 

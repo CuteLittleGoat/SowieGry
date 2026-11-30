@@ -393,6 +393,8 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
 - `creatures.js`: `CREATURES` (pigeon, boar: `areas`, `bravery 1`, `harmsOwl false`, `maxDamage`, `drop`), `ABILITIES`
   (`hoot`), `canHurtOwl(kind, features)` — zawsze `false` w pierwszej wersji, `hootOf(level)`, `scares(kind, power)`.
   Furtka walki i mikstury HP w drugim etapie (decyzja 2026-11-29) — komentarz w pliku i Analiza 8, rozdz. 10.5.
+  Przeciwnicy w walce to **ćmy** (decyzja 2026-11-30): nowe stworzenie w `CREATURES` (np. `moth`) z `harmsOwl: true`,
+  działające tylko przy `features.combat`; gołębie i dziki zostają szkodnikami bez walki.
 
 ### 6.6. Pogoda (`sim/weather.js`)
 

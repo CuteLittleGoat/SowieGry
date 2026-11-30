@@ -67,6 +67,7 @@ test("Panel admina: hasło, portfel z prezentem, prośba ze zrzutu zatwierdzona 
   await expect(page.locator("[data-admin-done]")).toContainText(
     "HU-7F3K-2Q · Kieszeń Wypluffków · zatwierdzone ✅ +550",
   );
+  await expect(page.locator("[data-admin-done-count]")).toHaveText("1");
 
   // Gracz widzi doładowanie z notką (powiadomienie „wpłynęło…” w Dziupli korzysta z tego pola).
   const seen = await playerPage.evaluate(async () => window.SowieCloud.bank.load());
@@ -106,12 +107,22 @@ test("Panel admina: zwrot zakupu, ogłoszenie z promocją, „Wyloguj” wraca d
     saldo: 501,
     doladowano: 1000,
     wydano: 499,
-    kupione: { "skorka:zlota": { at: Date.now(), cena: 499 } },
+    kupione: {
+      "skorka:zlota": { at: Date.now(), cena: 499 },
+      // Zakup sprzed 31 dni — lista pokazuje tylko ostatnie 30 dni (uwaga właściciela z 2026-11-30).
+      "skorka:czekoladowa": { at: Date.now() - 31 * 24 * 3600 * 1000, cena: 399 },
+    },
   });
   const errors = watchErrors(page);
   await openPanel(page, project);
   await expect(page.locator("[data-admin-saldo]")).toHaveText("501");
 
+  // „Ostatnie zakupy gracza” — domyślnie zwinięte, rozwijane stuknięciem; licznik widać bez rozwijania.
+  await expect(page.locator("[data-admin-bought-count]")).toHaveText("1");
+  await expect(page.locator("[data-admin-bought]")).toBeHidden();
+  await page.locator("[data-admin-bought-box] summary").tap();
+  await expect(page.locator("[data-admin-bought] li")).toHaveCount(1);
+  await expect(page.locator('[data-item="skorka:czekoladowa"]')).toHaveCount(0);
   const bought = page.locator('[data-item="skorka:zlota"]');
   await expect(bought).toContainText("Złota · 499");
   await bought.getByRole("button", { name: "Zwrot" }).tap();
@@ -119,7 +130,7 @@ test("Panel admina: zwrot zakupu, ogłoszenie z promocją, „Wyloguj” wraca d
   await page.getByRole("button", { name: "Tak, zwróć" }).tap();
   await expect(page.locator("[data-admin-message]")).toHaveText("Zwrócono „Złota” (+499).");
   await expect(page.locator("[data-admin-saldo]")).toHaveText("1000");
-  await expect(page.locator("[data-admin-bought]")).toHaveText("Gracz jeszcze nic nie kupił.");
+  await expect(page.locator("[data-admin-bought]")).toHaveText("W ostatnich 30 dniach gracz nic nie kupił.");
 
   const until = new Date(Date.now() + 7 * 24 * 3600 * 1000).toLocaleDateString("sv-SE");
   await page.getByLabel("Ogłoszenie na górze Butiku").fill("Black Friday w Sowim Banku!");
@@ -132,6 +143,17 @@ test("Panel admina: zwrot zakupu, ogłoszenie z promocją, „Wyloguj” wraca d
   expect(wallet.promocja.procent).toBe(30);
   expect(wallet.promocja.do).toBeGreaterThan(Date.now());
   expect(wallet).toMatchObject({ saldo: 1000, wydano: 0 });
+
+  // „Reset” usuwa ogłoszenie i promocję (bez czyszczenia pól ręcznie).
+  await page.getByRole("button", { name: "Reset", exact: true }).tap();
+  await expect(page.locator("[data-admin-confirm]")).toContainText("Usunąć ogłoszenie i promocję z Sowiego Butiku?");
+  await page.getByRole("button", { name: "Tak, usuń" }).tap();
+  await expect(page.locator("[data-admin-message]")).toHaveText("Usunięto ogłoszenie i promocję.");
+  await expect(page.getByLabel("Ogłoszenie na górze Butiku")).toHaveValue("");
+  await expect(page.getByLabel("Promocja (%)")).toHaveValue("");
+  const cleared = await readDoc(project, "sowiegry_wypluffki/portfel");
+  expect(cleared.ogloszenie).toBe("");
+  expect(cleared.promocja ?? null).toBeNull();
 
   await page.getByRole("button", { name: "Wyloguj" }).tap();
   await expect(page.getByLabel("Hasło admina")).toBeVisible();
