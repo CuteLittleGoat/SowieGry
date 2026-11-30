@@ -513,7 +513,7 @@ plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
   i od 0,6 granatowy wieczór; liczba kropli × gęstość cząsteczek automatu płynności; ograniczony ruch — bez cząsteczek.
 - `world.js` — `createWorldRenderer`: `visibleRect`, `follow(scene, owl, dt, instant)` (kamera `stiffness 7`, w granicach
   mapy; mapa węższa od ekranu — na środku), `burst(kind, x, y)` (cząsteczki: woda, ziemia, iskierki, nasionka, piórka —
-  `shared/engine/particles.js`), `update`, `animating`, `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
+  `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni i domu, widoczne obiekty, chorągiewka poczty (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
   drzewa → grządki (rzędami z góry) z urządzeniami, roślinami i znaczkami → dzikie nasiona → gołębie, dziki i uciekające
   zwierzaki (podskok i odlot) → ramka celu (przerywana biel) → biała kropkowana ścieżka przeciągnięcia → cząsteczki →
   Sówka (`drawShadow` na ziemi, `drawOwl` wyżej o `lift`, wysokość `OWL_HEIGHT 1,05`, odbicie w lewo przy locie w lewo) →
@@ -609,7 +609,7 @@ item, recent}`.
   (ceny, sprzedaż i odblokowania, sklepy i rangi, płacenie plonami, zamówienia, stan domyślny, normalizacja, dwa telefony,
   bramka zapisu, symulator 120 dni), `farma-swiat` (mapa i nachodzenie, pole rośnie w górę, kolizje, ruch Sówki, gesty,
   teksty, rysunki 53 roślin × 5 etapów, doniczka dnem na linii ziemi).
-- Pomiar płynności: `node scripts/perf-bench.cjs --gry farma` — scenariusze „spokój (deszcz, gołębie, dziki)”, „przeloty po polu” i „przeciąganie palcem po grządkach” (pełne pole i ogród), profil Redmi Note 10 Pro, CPU ×4.
+- Pomiar płynności: `node scripts/perf-bench.cjs --gry farma` (2026-11-30, Chromium bez karty graficznej, profil Redmi, CPU ×4: spokój 59 kl./s ekranu przy 10 kl./s gry — rysowanie na żądanie, przeloty 48, przeciąganie 48, przy pełnej ostrości 2,0; bez deszczu i szkodników ok. 51; dla porównania Sowie Trójki 54 przy ruchach) — scenariusze „spokój (deszcz, gołębie, dziki)”, „przeloty po polu” i „przeciąganie palcem po grządkach” (pełne pole i ogród), profil Redmi Note 10 Pro, CPU ×4.
 - E2E (`tests/e2e/telefon/farma.spec.js`, 5 profili telefonów w Chromium, emulator): start (Poranek, HUD i pasek w oknie
   bez nachodzenia, ≥ 44 px, kafelek ≥ 40 px, bez dokumentu `farma` w bazie po nocy), stuknięcie i przeciąganie (przekop,
   siew, podlewanie 4 grządek), sen w domu (Kończysz dzień?, noc, Poranek, wzrost, deszcz 3. dnia), zbiór i miasteczko

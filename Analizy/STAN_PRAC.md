@@ -146,7 +146,12 @@ z analizą”, „Wszystkie zmiany wypychaj na main”):**
   blokuje rozbudowy); nowa czynność **„Wykop”** (roślina poza swoją porą roku wraca jako nasiono — można ją posadzić
   w szklarni); pole i ogród rosną w górę od ścieżki (startowe grządki widać razem z domem). Mediana z 6 farm:
   szklarnia 10., telewizor 16., lepsza konewka 18. dzień — dokładne strojenie w F8.
-- Testy: 464 jednostkowe (w tym 46 Farmy), 40 przeglądarkowych Farmy (5 telefonów) i pełny zestaw przed wypchnięciem.
+- Testy: 464 jednostkowe (w tym 46 Farmy), 40 przeglądarkowych Farmy (5 telefonów); pełny zestaw 764 testów
+  przeglądarkowych zielony (20,6 min) przed wypchnięciem na `main`.
+- **Płynność** (pomiar w kontenerze bez karty graficznej, profil Twojego Redmi, procesor 4× wolniejszy): przeloty
+  i przeciąganie po grządkach ok. 48 kl./s przy pełnej ostrości (bez deszczu i szkodników ok. 51), w spokoju gra rysuje
+  tylko wtedy, gdy coś się rusza; dla porównania Sowie Trójki 54. Tło farmy rysuje się raz do pamięci („podłoże
+  z pamięci” z analizy). Na telefonie sprawdzisz licznikiem: adres z `?perf=1`.
 
 **Dla Ciebie (w wolnej chwili, po testach Dziupli):** test **F1** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) —
 czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach), czy wszystko jest zrozumiałe.

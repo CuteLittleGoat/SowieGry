@@ -27,6 +27,7 @@ import {
 export const OWL_HEIGHT = 1.05;
 
 export function createWorldRenderer({
+  createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height }),
   canvas,
   view,
   camera,
@@ -98,17 +99,68 @@ export function createWorldRenderer({
     stats.tiles += rows.length;
   }
 
-  function drawStatics(scene, state, rect, letters) {
-    const visible = (x, y, w = 1, h = 1) =>
-      x + w >= rect.x - 1 && x <= rect.x + rect.w + 1 && y + h >= rect.y - 1 && y <= rect.y + rect.h + 1;
-    for (const building of scene.buildings) {
-      if (visible(building.x, building.y, building.w, building.h)) drawBuilding(context, building, state);
-    }
-    for (const object of scene.objects) {
-      if (object.requires && !state.levels[object.requires]) continue;
-      if (visible(object.x, object.y)) drawObject(context, object, { mail: object.kind === "mailbox" && letters });
-    }
-    for (const [x, y] of scene.trees) if (visible(x, y)) drawTree(context, x, y);
+  // ---------- Podłoże z pamięci (Analiza 8, rozdz. 16.3; Analiza 6) ----------
+  // Trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się RAZ do osobnego płótna całej mapy (w gęstości
+  // ekranu, najwyżej ok. 4,5 mln pikseli), a w klatce jest jedno `drawImage` widocznego kawałka — zamiast setek kształtów
+  // i kilku zamalowań całego ekranu. Płótno odświeża się tylko po zmianie gęstości, płotu, szklarni, domu, widocznych
+  // obiektów albo chorągiewki skrzynki na listy.
+  // Gęstość obrazka tła = gęstość ekranu (piksele na kafelek), a kamera stoi na pełnych pikselach — wtedy kopiowanie
+  // tła to przepisanie pikseli 1:1, bez skalowania i wygładzania (najszybsza droga bez karty graficznej). Większa mapa
+  // niż limit pikseli (komputer, duży ekran) — obrazek mniejszy i skalowany.
+  const MAX_TERRAIN_PIXELS = 5_500_000;
+  let terrain = null;
+
+  function terrainUnit(scene, ppu) {
+    const limit = Math.sqrt(MAX_TERRAIN_PIXELS / (scene.w * scene.h));
+    return Math.max(8, Math.min(ppu, limit));
+  }
+
+  function ensureTerrain(scene, state, letters, ppu) {
+    const unit = terrainUnit(scene, ppu);
+    const objects = scene.objects.filter((object) => !object.requires || state.levels[object.requires]);
+    const key = [
+      scene.id,
+      unit,
+      state.levels.plot || 0,
+      state.levels.szklarnia || 0,
+      state.levels.dom || 0,
+      objects.map((object) => object.id).join(","),
+      letters ? 1 : 0,
+    ].join("|");
+    if (terrain?.key === key) return terrain;
+    const image = createCanvas(Math.ceil(scene.w * unit), Math.ceil(scene.h * unit));
+    const paint = image.getContext("2d", { alpha: false });
+    paint.setTransform(unit, 0, 0, unit, 0, 0);
+    drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
+    for (const building of scene.buildings) drawBuilding(paint, building, state);
+    for (const object of objects) drawObject(paint, object, { mail: object.kind === "mailbox" && letters });
+    for (const [x, y] of scene.trees) drawTree(paint, x, y);
+    terrain = { image, unit, key };
+    stats.terrainBuilds = (stats.terrainBuilds || 0) + 1;
+    return terrain;
+  }
+
+  function drawGround(scene, state, rect, letters, ppu) {
+    const { image, unit } = ensureTerrain(scene, state, letters, ppu);
+    // Ta sama gęstość — bez wygładzania (kopiowanie pikseli); inna — z wygładzaniem.
+    context.imageSmoothingEnabled = Math.abs(unit - ppu) > 0.01;
+    const left = Math.max(0, Math.floor(rect.x));
+    const top = Math.max(0, Math.floor(rect.y));
+    const right = Math.min(scene.w, Math.ceil(rect.x + rect.w));
+    const bottom = Math.min(scene.h, Math.ceil(rect.y + rect.h));
+    if (right <= left || bottom <= top) return;
+    context.drawImage(
+      image,
+      left * unit,
+      top * unit,
+      (right - left) * unit,
+      (bottom - top) * unit,
+      left,
+      top,
+      right - left,
+      bottom - top,
+    );
+    context.imageSmoothingEnabled = true;
   }
 
   function drawPests(scene, state, time, scared) {
@@ -226,13 +278,18 @@ export function createWorldRenderer({
       evening = 0,
     }) {
       const layout = view.layout();
-      view.apply(context, camera);
-      const rect = visibleRect();
-      const x0 = Math.max(0, Math.floor(rect.x));
-      const y0 = Math.max(0, Math.floor(rect.y));
-      const x1 = Math.min(scene.w - 1, Math.ceil(rect.x + rect.w));
-      const y1 = Math.min(scene.h - 1, Math.ceil(rect.y + rect.h));
       const ppu = layout.scale * layout.pixelRatio * (camera.zoom || 1);
+      // Transformacja świata jak `view.apply`, ale z przesunięciem zaokrąglonym do pełnych pikseli płótna (różnica
+      // < 1 piksel urządzenia) — tło z pamięci kopiuje się wtedy bez wygładzania.
+      context.setTransform(
+        ppu,
+        0,
+        0,
+        ppu,
+        Math.round(canvas.width / 2 - (camera.x + (camera.shakeX || 0)) * ppu),
+        Math.round(canvas.height / 2 - (camera.y + (camera.shakeY || 0)) * ppu),
+      );
+      const rect = visibleRect();
       stats.tiles = 0;
       stats.plants = 0;
       const frameStart = performance.now();
@@ -243,9 +300,8 @@ export function createWorldRenderer({
           context.fillStyle = "#6fae5c";
           context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
         }
-        drawTerrain(context, scene, state, x0, y0, x1, y1, time);
+        drawGround(scene, state, rect, letters, ppu);
       });
-      timed("budynki", () => drawStatics(scene, state, rect, letters));
       timed("grzadki", () => drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time));
       timed("szkodniki", () => drawPests(scene, state, time, scared));
       drawTarget(target);
