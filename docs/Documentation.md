@@ -65,7 +65,7 @@ scripts/make-icons.cjs    (generowanie ikon PNG z SVG)
 scripts/make-fonts.py     (budowa czcionek Fredoka z polskimi literami — jednorazowo, wynik w repo)
 scripts/make-audio.mjs    (syntezator efektów i muzyki → MP3 + manifest; wynik w repo)
 scripts/make-thumbs.cjs   (miniatury WebP Galerii Sów 400 i 600 px → assets/gallery-thumbs/)
-scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki)
+scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki i od 2026-11-30 Sowia Farma: spokój, przeloty, przeciąganie)
 scripts/trojki-strojenie.mjs (strojenie ruchów i progów gwiazdek Sowich Trójek symulatorem — ręcznie, nie w CI)
 scripts/farma-symulacja.mjs (kamienie milowe ekonomii Sowiej Farmy graczem-symulatorem — ręcznie, nie w CI)
 tests/

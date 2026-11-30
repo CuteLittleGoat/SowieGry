@@ -36,9 +36,18 @@ export function createWorldRenderer({
   reducedMotion = () => false,
   particleScale = () => 1,
 }) {
-  const context = canvas.getContext("2d");
+  // Płótno nieprzezroczyste: każda klatka zamalowuje cały ekran (trawa albo żywopłot), więc przeglądarka nie musi
+  // mieszać go z tłem strony (Analiza 6).
+  const context = canvas.getContext("2d", { alpha: false });
   const particles = createParticles({ max: 220 });
-  let stats = { frames: 0, tiles: 0, plants: 0 };
+  let stats = { frames: 0, tiles: 0, plants: 0, parts: {} };
+  // Czas części klatki (ms, średnia krocząca) — do pomiarów wydajności (`renderStats`, Analiza 6).
+  const timed = (name, fn) => {
+    const start = performance.now();
+    fn();
+    const spent = performance.now() - start;
+    stats.parts[name] = (stats.parts[name] ?? spent) * 0.9 + spent * 0.1;
+  };
 
   /** Prostokąt świata widoczny na ekranie (jednostki świata). */
   function visibleRect() {
@@ -217,8 +226,6 @@ export function createWorldRenderer({
       evening = 0,
     }) {
       const layout = view.layout();
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.clearRect(0, 0, canvas.width, canvas.height);
       view.apply(context, camera);
       const rect = visibleRect();
       const x0 = Math.max(0, Math.floor(rect.x));
@@ -228,23 +235,33 @@ export function createWorldRenderer({
       const ppu = layout.scale * layout.pixelRatio * (camera.zoom || 1);
       stats.tiles = 0;
       stats.plants = 0;
-      // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
-      context.fillStyle = "#6fae5c";
-      context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
-      drawTerrain(context, scene, state, x0, y0, x1, y1, time);
-      drawStatics(scene, state, rect, letters);
-      drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time);
-      drawPests(scene, state, time, scared);
+      const frameStart = performance.now();
+      timed("teren", () => {
+        // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
+        const outside = rect.x < 0 || rect.y < 0 || rect.x + rect.w > scene.w || rect.y + rect.h > scene.h;
+        if (outside) {
+          context.fillStyle = "#6fae5c";
+          context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
+        }
+        drawTerrain(context, scene, state, x0, y0, x1, y1, time);
+      });
+      timed("budynki", () => drawStatics(scene, state, rect, letters));
+      timed("grzadki", () => drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time));
+      timed("szkodniki", () => drawPests(scene, state, time, scared));
       drawTarget(target);
       drawPath(path);
       particles.render(context);
-      drawOwlOnMap(owl, animator, cosmetic);
-      weather.draw(context, rect, state.weather.today, {
-        time,
-        density: particleScale(),
-        reduced: reducedMotion(),
-        evening,
-      });
+      timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic));
+      timed("pogoda", () =>
+        weather.draw(context, rect, state.weather.today, {
+          time,
+          density: particleScale(),
+          reduced: reducedMotion(),
+          evening,
+        }),
+      );
+      const spent = performance.now() - frameStart;
+      stats.drawMs = (stats.drawMs ?? spent) * 0.9 + spent * 0.1;
       stats.frames += 1;
     },
     stats: () => ({ ...stats, crops: crops.stats(), particles: particles.count() }),

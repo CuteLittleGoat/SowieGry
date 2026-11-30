@@ -8,7 +8,7 @@
 // Najpierw serwer: `npm run serve` (port 4173), potem w drugim oknie:
 //   node scripts/perf-bench.cjs                      — wszystkie gry, CPU ×4
 //   node scripts/perf-bench.cjs --cpu 1,4,6          — kilka spowolnień
-//   node scripts/perf-bench.cjs --gry ogrody,tory    — wybrane gry (ogrody, lacz, tory, ucieczka, chmury, menu)
+//   node scripts/perf-bench.cjs --gry ogrody,tory    — wybrane gry (ogrody, lacz, tory, ucieczka, chmury, trojki, farma, menu)
 //   node scripts/perf-bench.cjs --tryb sharp         — „Płynność”: auto (domyślnie), sharp (Zawsze ostro), saver
 //   node scripts/perf-bench.cjs --sekundy 4 --url http://127.0.0.1:4173
 // Inna przeglądarka Chromium niż pobrana przez Playwrighta: zmienna SOWIE_CHROMIUM (ścieżka do pliku).
@@ -27,7 +27,7 @@ const CPU = option("cpu", "4")
   .split(",")
   .map(Number)
   .filter((value) => value >= 1);
-const GAMES = option("gry", "ogrody,lacz,tory,ucieczka,chmury,trojki,menu").split(",");
+const GAMES = option("gry", "ogrody,lacz,tory,ucieczka,chmury,trojki,farma,menu").split(",");
 const MODE = option("tryb", "auto");
 const SECONDS = Number(option("sekundy", "6")) || 6;
 
@@ -123,6 +123,16 @@ const SCENARIOS = {
       { name: "Sowie Trójki — ruch za ruchem", action: "moves" },
     ],
   },
+  // Sowia Farma (podgląd F2): pełne pole i ogród z roślinami na różnych etapach, 2 gołębie, dziki i deszcz.
+  farma: {
+    url: "/SowiaFarma/?cloud=memory&ziarno=f-perf1&poranek=0",
+    hook: "SowiaFarma",
+    runs: [
+      { name: "Sowia Farma — spokój (deszcz, gołębie, dziki)", action: "farmFill" },
+      { name: "Sowia Farma — przeloty po polu", action: "farmFill,flights" },
+      { name: "Sowia Farma — przeciąganie palcem po grządkach", action: "farmFill,farmDrag" },
+    ],
+  },
   menu: { url: "/?cloud=memory", runs: [{ name: "Menu (zakładka Gry)" }] },
 };
 
@@ -134,7 +144,10 @@ const percentile = (list, p) => {
 
 // Działania gracza w stronie (zdarzenia wskaźnika na płótnie, wywołania zdarzeń gry); zwraca nic — stop w window.
 function startActions({ actions, hook }) {
-  const canvas = document.querySelector("[data-canvas]") || document.querySelector("canvas");
+  const canvas =
+    document.querySelector("[data-canvas]") ||
+    document.querySelector("[data-world]") ||
+    document.querySelector("canvas");
   const box = canvas.getBoundingClientRect();
   const fire = (type, x, y, id) =>
     canvas.dispatchEvent(
@@ -206,6 +219,49 @@ function startActions({ actions, hook }) {
         else if (move) game.swap(move.a, move.b);
       }, 200),
     );
+  }
+  if (actions.includes("farmFill")) {
+    const game = window[hook];
+    const kinds = ["marchew", "rzodkiewka", "salata", "ziemniak"];
+    for (let index = 0; index < 16; index += 1) {
+      game.setTile("pole", index, { t: "grzadka", plant: kinds[index % 4], age: index % 5, harvests: 0, sown: 1 });
+    }
+    for (let index = 0; index < 8; index += 1) game.setTile("ogrod", index, { t: "grzadka", plant: "tulipan", age: 4 });
+    game.setPests({
+      pigeons: [
+        { areaId: "pole", index: 1 },
+        { areaId: "pole", index: 6 },
+      ],
+      boars: { count: 3 },
+    });
+    game.setWeather("deszcz");
+    game.focus(7, 14);
+  }
+  if (actions.includes("flights")) {
+    let at = 0;
+    timers.push(
+      setInterval(() => {
+        const game = window[hook];
+        const tile = game.areaTile("pole", (at += 5) % 16);
+        game.tap(tile.x, tile.y);
+      }, 450),
+    );
+  }
+  if (actions.includes("farmDrag")) {
+    // Palec jeździ tam i z powrotem po dolnym rzędzie pola (kamera stoi w czasie przeciągania).
+    const game = window[hook];
+    const from = game.tileCenter(6, 12);
+    const to = game.tileCenter(9, 12);
+    let step = 0;
+    fire("pointerdown", from.x, from.y, 1);
+    timers.push(
+      setInterval(() => {
+        step += 1;
+        const phase = (Math.sin(step / 25) + 1) / 2;
+        fire("pointermove", from.x + (to.x - from.x) * phase, from.y + Math.sin(step / 9) * 30, 1);
+      }, 16),
+    );
+    stops.push(() => fire("pointerup", from.x, from.y, 1));
   }
   if (actions.includes("drag")) {
     const start = window[hook].cellCenter(10);
@@ -353,7 +409,9 @@ async function measureGame(browser, key, cpu) {
   for (const cpu of CPU) {
     for (const key of GAMES) {
       if (!SCENARIOS[key]) {
-        console.log(`| ${key} — nieznana gra (ogrody, lacz, tory, ucieczka, chmury, menu) | | | | | | | | | |`);
+        console.log(
+          `| ${key} — nieznana gra (ogrody, lacz, tory, ucieczka, chmury, trojki, farma, menu) | | | | | | | | | |`,
+        );
         continue;
       }
       for (const row of await measureGame(browser, key, cpu)) console.log(`| ${row} |`);
