@@ -1,4 +1,6 @@
-// Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy.
+// Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy
+// i rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
+// Kozi kalafior).
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
@@ -10,7 +12,11 @@
 // - `zimuje` — przetrwałaby zimę na polu (furtka „mróz”, `features.frost` — dziś nic nie umiera, rozdz. 5.5);
 // - `product` — co daje roślina domowa: sadzonka albo kwiat (rozdz. 8.6);
 // - `unlock` — odblokowanie: start, sprzedaż N plonów (`sold`), Ranga Miasteczka (`rank`), poziom szklarni
-//   (`greenhouse`), palmiarnia (`palm`), akwarium (`pond`);
+//   (`greenhouse`), palmiarnia (`palm`), akwarium (`pond`), `premium` — roślina premium: nigdy w Kozim Sklepiku,
+//   w zamówieniach ani w hicie dnia; nasiona tylko za Wypluffki (data/items.js, PREMIUM_SEEDS; prośba właściciela
+//   z 2026-11-30: „Dodaj też do sklepu jako nasiona rośliny premium "Kalafior"”);
+// - `from` — z jakich nasion roślina wyrasta, gdy nie ma własnych (Kozi kalafior — z nasion Kalafiora; „Wykop” oddaje
+//   nasiono tej rośliny);
 // - `forms` — formy do zdań „prosi o 1 marchewkę / 2 marchewki / 5 marchewek”;
 // - `look` — wygląd: `shape` z rysunków Sowich Ogrodów (`createPlantShapes`) albo rodzina rysunku Farmy (`family`),
 //   kolory `color` i `accent`; `owl` — styl ulubiony przez gracza („mrugająca sówka jako kwiat”).
@@ -34,6 +40,7 @@ function plant(id, name, place, options) {
     zimuje: Boolean(options.zimuje),
     product: options.product ?? null,
     unlock: Object.freeze(options.unlock || { start: true }),
+    from: options.from ?? null,
     forms: Object.freeze(options.forms),
     look: Object.freeze(options.look),
   });
@@ -537,9 +544,42 @@ export const PLANTS = Object.freeze([
     forms: ["Pisklęcy pąk", "Pisklęce pąki", "Pisklęcych pąków"],
     look: { family: "pisklecePaki", color: "#fff6e3", accent: "#f4c542", owl: true },
   }),
+
+  // ---------- Rośliny premium (nasiona za Wypluffki) ----------
+  // Kalafior rośnie o każdej porze roku, a po zasadzeniu ma 20% szansy, że wyrośnie z niego Kozi kalafior (SURPRISES
+  // niżej; decyzje właściciela z 2026-11-30: „W sklepie będzie tylko jedna pozycja "Kalafior". Jednak po zasadzeniu
+  // będzie 20% szansy, że wyrośnie "Kozi Kalafior" zamiast zwykłego kalafiora.”, „"Kalafior" w sklepie ma mieć
+  // możliwość wysiania o dowolnej porze roku. Zawsze ma 20% szansy na stanie się "Kozim Kalafiorem".” — to ma być
+  // niespodzianka, więc instrukcja gracza i opis w Butiku o tym milczą). `seed` to cena umowna (do opłacalności
+  // i opisów) — w Kozim Sklepiku Kalafiora nie ma.
+  veg("kalafior", "Kalafior", ALL, {
+    days: 6,
+    seed: 60,
+    sell: 230,
+    unlock: { premium: true },
+    forms: ["kalafiora", "kalafiory", "kalafiorów"],
+    look: { family: "glowka", color: "#fff6e3", accent: "#6fb89a" },
+  }),
+  // Kozi kalafior: głowa kózki z kalafiorem zamiast czupryny (mruga jak rośliny „sowie”). Własnych nasion nie ma —
+  // wyrasta z nasion Kalafiora (`from`), ten sam czas wzrostu, więc do etapu 2 obie rośliny wyglądają tak samo.
+  veg("koziKalafior", "Kozi kalafior", ALL, {
+    days: 6,
+    seed: 60,
+    sell: 260,
+    unlock: { premium: true },
+    from: "kalafior",
+    forms: ["Koziego kalafiora", "Kozie kalafiory", "Kozich kalafiorów"],
+    look: { family: "koziLisc", color: "#fff6e3", accent: "#fffaf2", owl: true },
+  }),
 ]);
 
 const BY_ID = new Map(PLANTS.map((entry) => [entry.id, entry]));
+
+// Niespodzianki przy siewie: z nasion rośliny `id` z szansą `chance` wyrasta `plant` (los z ziarnem przy siewie —
+// sim/actions.js, `sow`). Kalafior → Kozi kalafior w 20% siewów (decyzja właściciela z 2026-11-30).
+export const SURPRISES = Object.freeze({
+  kalafior: Object.freeze({ plant: "koziKalafior", chance: 0.2 }),
+});
 
 /** Roślina o identyfikatorze `id` albo null. */
 export const plantById = (id) => BY_ID.get(id) || null;
@@ -596,8 +636,9 @@ export function validatePlants(list = PLANTS) {
     if (entry.place === "dom" && !entry.regrow) errors.push(`${entry.id}: roślina domowa odrasta`);
     if (!entry.look || (!entry.look.shape && !entry.look.family)) errors.push(`${entry.id}: brak rysunku`);
     if (!Array.isArray(entry.forms) || entry.forms.length !== 3) errors.push(`${entry.id}: trzy formy nazwy`);
+    if (entry.from && !list.some((other) => other.id === entry.from)) errors.push(`${entry.id}: nieznane „from”`);
     const unlock = entry.unlock;
-    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond"];
+    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium"];
     if (!unlock || Object.keys(unlock).length !== 1 || !known.includes(Object.keys(unlock)[0])) {
       errors.push(`${entry.id}: nieznany warunek odblokowania`);
     }

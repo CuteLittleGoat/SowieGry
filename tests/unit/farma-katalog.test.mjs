@@ -1,4 +1,4 @@
-// Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny z poprawnymi danymi i rysunkiem,
+// Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny + 2 rośliny premium (Kalafior, Kozi kalafior) z poprawnymi danymi i rysunkiem,
 // unikalne identyfikatory, rośliny wielokrotne z czasem odrastania, ulepszenia w kolejności (każdy poziom droższy),
 // każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy cioci z prawdziwymi prezentami.
 import assert from "node:assert/strict";
@@ -10,6 +10,7 @@ import { CATALOG } from "../../shared/meta/wypluffki.js";
 import {
   DECOR,
   FERTILIZERS,
+  PREMIUM_SEEDS,
   PREMIUM_TOOLS,
   SCARECROWS,
   SPRINKLERS,
@@ -22,6 +23,7 @@ import { LETTERS } from "../../SowiaFarma/data/letters.js";
 import { CUSTOMERS, SHOPS } from "../../SowiaFarma/data/npcs.js";
 import {
   PLANTS,
+  SURPRISES,
   cropKey,
   plantById,
   profitPerDay,
@@ -31,17 +33,31 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium, katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 53);
+  assert.equal(PLANTS.length, 55);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 21, ogrod: 10, szklarnia: 7, palma: 2, dom: 12, staw: 1 });
+  assert.deepEqual(byPlace, { pole: 23, ogrod: 10, szklarnia: 7, palma: 2, dom: 12, staw: 1 });
+  // Rośliny premium dopisane na końcu listy (identyfikatory są na zawsze): Kalafior o każdej porze roku i Kozi kalafior,
+  // który nie ma własnych nasion — wyrasta z nasion Kalafiora (`from`, SURPRISES: 20% siewów), z tym samym czasem wzrostu.
+  const premium = PLANTS.filter((entry) => entry.unlock.premium);
+  assert.deepEqual(
+    premium.map((entry) => entry.id),
+    ["kalafior", "koziKalafior"],
+  );
+  assert.deepEqual(PLANTS.slice(-2), premium);
+  for (const entry of premium) assert.deepEqual([...entry.seasons], SEASONS, entry.id);
+  assert.equal(plantById("koziKalafior").from, "kalafior");
+  assert.equal(plantById("kalafior").from, null);
+  assert.equal(plantById("koziKalafior").days, plantById("kalafior").days, "te same etapy — niespodzianka");
+  assert.deepEqual(SURPRISES, { kalafior: { plant: "koziKalafior", chance: 0.2 } });
+  assert.ok(validatePlants([{ ...plantById("koziKalafior"), from: "nieznana" }]).length >= 1, "nieznane „from”");
   assert.equal(new Set(PLANTS.map((entry) => entry.id)).size, PLANTS.length);
-  // Styl ulubiony przez gracza: pięć roślin z „mrugającą sówką jako kwiat”.
+  // Styl ulubiony przez gracza: rośliny mrugające (pięć z „mrugającą sówką jako kwiat” i Kozi kalafior).
   assert.deepEqual(
     PLANTS.filter((entry) => entry.look.owl).map((entry) => entry.id),
-    ["sowiSlonecznik", "sowiStorczyk", "koziLisc", "humbakowiec", "pisklecePaki"],
+    ["sowiSlonecznik", "sowiStorczyk", "koziLisc", "humbakowiec", "pisklecePaki", "koziKalafior"],
   );
   // Błędne dane są wykrywane.
   const broken = { ...PLANTS[0], days: 0, unlock: { cos: 1 }, forms: ["a"] };
@@ -184,6 +200,23 @@ test("miasteczko, listy cioci i stworzenia: sklepy z rangą, prezenty istnieją,
     [0, 1, 4].map((level) => hootOf(level).range),
     [0, 2, Infinity],
   );
+});
+
+test("nasiona premium za Wypluffki: w Butiku tylko Kalafior (10 nasion, zakup powtarzalny), bez zdradzania niespodzianki", () => {
+  const byId = new Map(CATALOG.map((entry) => [entry.id, entry]));
+  assert.deepEqual(Object.keys(PREMIUM_SEEDS), ["nasiona-kalafior"]);
+  assert.equal(byId.has("farma:nasiona-kozi-kalafior"), false);
+  assert.doesNotMatch(byId.get("farma:nasiona-kalafior").text, /koz/i, "Kozi kalafior to niespodzianka");
+  for (const [id, info] of Object.entries(PREMIUM_SEEDS)) {
+    const entry = byId.get(`farma:${id}`);
+    assert.ok(entry, id);
+    assert.equal(entry.requires, "farma", `${id}: dopiero po wdrożeniu Farmy`);
+    assert.equal(entry.powtarzalny, true, `${id}: można kupować wiele razy`);
+    assert.equal(entry.label, info.name, id);
+    assert.ok(entry.cena > 0, id);
+    assert.match(entry.text, new RegExp(`${info.count} nasion`), id);
+    assert.equal(plantById(info.plant)?.unlock.premium, true, `${id}: roślina premium`);
+  }
 });
 
 test("narzędzia za Wypluffki: każde jest w katalogu Sowiego Butiku (farma:…), z liczbą użyć w opisie", () => {

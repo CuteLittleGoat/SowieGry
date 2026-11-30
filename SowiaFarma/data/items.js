@@ -82,6 +82,13 @@ export const PREMIUM_TOOLS = Object.freeze({
 // Przy tylu użyciach gra raz mówi „Zostało … użyć” (bez okienek — „Parodia, ale bez natręctwa”, Analiza 7b).
 export const PREMIUM_WARN = 5;
 
+// Nasiona roślin premium za Wypluffki (prośba właściciela z 2026-11-30: „Dodaj też do sklepu jako nasiona rośliny
+// premium "Kalafior"”; w sklepie tylko ta jedna pozycja — Kozi kalafior wyrasta z niej sam, data/plants.js, SURPRISES):
+// jeden zakup w Sowim Butiku = `count` nasion do plecaka (pełny — do skrzyni); można kupować wiele razy. Identyfikatory = rzeczy `farma:<id>` z katalogu Wypluffków; sprzedaż — etap W8, po włączeniu Farmy (F9).
+export const PREMIUM_SEEDS = Object.freeze({
+  "nasiona-kalafior": Object.freeze({ plant: "kalafior", name: "Nasiona Kalafiora", count: 10 }),
+});
+
 // Zraszacze (rozdz. 13.2): podlewają rano kafelki wokół siebie (nie podlewają doniczek w domu).
 export const SPRINKLERS = Object.freeze({
   1: { name: "Zraszacz", pattern: "plus", radius: 1, price: 250 },

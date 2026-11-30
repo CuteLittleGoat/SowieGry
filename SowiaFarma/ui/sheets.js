@@ -26,7 +26,7 @@ import {
   shopOpen,
 } from "../sim/economy.js";
 import { WEATHERS } from "../sim/weather.js";
-import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
+import { dayLabel, forecastDays, morningLines, shownPlant, sleepSummary, tileInfo } from "./texts.js";
 
 function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -344,7 +344,7 @@ export function createSheets(ctx) {
         cell.dataset.slot = `${areaId}:${index}`;
         const stage = entry ? stageOf(entry, tile.age || 0) : null;
         const label = entry
-          ? `${entry.name}${isReady(tile) ? " ✨" : ""}`
+          ? `${shownPlant(entry, tile.age).name}${isReady(tile) ? " ✨" : ""}`
           : areaId === "dom"
             ? "pusta doniczka"
             : "pusty stół";

@@ -990,6 +990,7 @@ dopisujemy (nic nie ginie). Ceny według rady (decyzja 3); po pierwszych tygodni
 | Sowia Farma (W8) | Kózka-maskotka (spaceruje po farmie i meczy — nic nie zbiera) | 799 | L |
 | Sowia Farma (W8) | Dom z dachem-grzybkiem | 999 | L |
 | Sowia Farma (W8) | Wypluffkowy nawóz jakości ×10 (działa jak Złoty nawóz z Koziego Sklepiku — wyjątek, rozdz. 10) | 199 | R |
+| Sowia Farma (W8) | **Nasiona Kalafiora ×10** — roślina premium (prośby właściciela z 2026-11-30): rośnie tylko z tych nasion, o każdej porze roku, w 6 dni, plon 230 Dziupaków; zakup można powtarzać (`farma:nasiona-kalafior`, `powtarzalny: true`). Z 20% siewów wyrasta niespodzianka (opis tylko w `SowiaFarma/docs/Documentation.md`, rozdz. 5.1 — nie w instrukcjach dla gracza ani w opisie w Butiku) | 199 | R |
 
 ### A.4. Wypluffki
 

@@ -1,7 +1,10 @@
 // Sowia Farma — mapa kafelków sceny (Analiza 8, rozdz. 16.1): co leży na kafelku świata (grządka pola albo ogrodu
-// z zapisu, budynek, drzwi, obiekt, drzewo, las, płot), położenie grządek i szkodników na mapie oraz kolizje dla
-// chodzenia klawiaturą. Sówka LATA, więc stuknięcie nie potrzebuje szukania drogi — kolizje dotyczą tylko kroków
-// klawiaturą (WASD / strzałki). Czyste funkcje (testy jednostkowe).
+// z zapisu, budynek, drzwi, obiekt, drzewo, las, płot), położenie grządek i szkodników na mapie, kolizje i drogi Sówki.
+// Sówka LATA: po stuknięciu leci prosto (nad dachem też), ale **ląduje tylko na wolnym kafelku** (grządka albo trawa
+// i ścieżka) — na ścianie domu czy szklarni, na studni, drzewie, w lesie i na płocie nie (prośba właściciela
+// z 2026-11-30); wtedy ląduje na najbliższym wolnym kafelku (`nearestLandable`). Przy przeciąganiu palcem leci od
+// kafelka do kafelka i **okrąża przeszkody** (`dragRoute`: prosto, jeśli droga wolna, inaczej najkrótsza droga dookoła
+// ze skrótami). Kroki klawiaturą mają te same kolizje. Czyste funkcje (testy jednostkowe).
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt } from "../sim/areas.js";
 
@@ -44,23 +47,157 @@ export function spotAt(scene, state, x, y) {
   return { kind: "ground" };
 }
 
-/** Czy na kafelek można wejść krokiem (klawiatura): grządki i trawa tak, budynki, obiekty, drzewa, las, płot — nie. */
+/**
+ * Czy Sówka może tu stanąć albo wylądować (krok klawiaturą, koniec lotu, kafelek drogi przeciągnięcia): grządki i trawa
+ * (ze ścieżkami) — tak; budynki (także drzwi — przed nimi się staje), obiekty, drzewa, las, płot i brama — nie.
+ */
 export function walkable(scene, state, x, y) {
   const spot = spotAt(scene, state, x, y);
   return Boolean(spot) && (spot.kind === "area" || spot.kind === "ground");
 }
 
-/** Kafelek, na którym Sówka staje, żeby użyć spotu (drzwi, obiekt): pod nim, a jeśli zajęty — obok. */
+const STEPS4 = Object.freeze([
+  [0, 1],
+  [1, 0],
+  [-1, 0],
+  [0, -1],
+]);
+const STEPS8 = Object.freeze([...STEPS4, [1, 1], [-1, 1], [1, -1], [-1, -1]]);
+const tileKey = (x, y) => `${x},${y}`;
+
+/**
+ * Najbliższy wolny kafelek przy (x, y) — sam (x, y), jeśli wolny. Szukamy pierścieniami (kolejne kroki w 4 kierunkach,
+ * także przez przeszkody), a spośród równie bliskich wybieramy najbliższy Sówce (`from` — nie musi obiegać budynku),
+ * potem niższy (przed budynkiem), potem z lewej. Null — na mapie nie ma wolnego kafelka.
+ */
+export function nearestLandable(scene, state, x, y, from = null) {
+  if (walkable(scene, state, x, y)) return { x, y };
+  const seen = new Set([tileKey(x, y)]);
+  let ring = [{ x, y }];
+  while (ring.length) {
+    const next = [];
+    const found = [];
+    for (const tile of ring) {
+      for (const [dx, dy] of STEPS4) {
+        const nx = tile.x + dx;
+        const ny = tile.y + dy;
+        if (nx < 0 || ny < 0 || nx >= scene.w || ny >= scene.h || seen.has(tileKey(nx, ny))) continue;
+        seen.add(tileKey(nx, ny));
+        next.push({ x: nx, y: ny });
+        if (walkable(scene, state, nx, ny)) found.push({ x: nx, y: ny });
+      }
+    }
+    if (found.length) {
+      const far = (tile) => (from ? Math.hypot(tile.x - from.x, tile.y - from.y) : 0);
+      found.sort((a, b) => far(a) - far(b) || b.y - a.y || a.x - b.x);
+      return found[0];
+    }
+    ring = next;
+  }
+  return null;
+}
+
+/** Kafelek, na którym Sówka staje, żeby użyć spotu (drzwi, obiekt): pod nim, a jeśli zajęty — obok, a jeśli wszędzie
+ * zajęto — najbliższy wolny. */
 export function standTile(scene, state, x, y) {
-  for (const [dx, dy] of [
-    [0, 1],
-    [1, 0],
-    [-1, 0],
-    [0, -1],
-  ]) {
+  for (const [dx, dy] of STEPS4) {
     if (walkable(scene, state, x + dx, y + dy)) return { x: x + dx, y: y + dy };
   }
-  return { x, y };
+  return nearestLandable(scene, state, x, y) || { x, y };
+}
+
+/**
+ * Czy lot po prostej od środka kafelka `a` do środka `b` nie zahacza o przeszkodę: punkty co 0,1 kafelka, a każdy
+ * sprawdzany z zapasem ± 0,05 (lot nie „ociera się” o róg ściany). Kafelek startowy się nie liczy (Sówka już tam jest).
+ */
+export function lineClear(scene, state, a, b) {
+  const ax = a.x + 0.5;
+  const ay = a.y + 0.5;
+  const dx = b.x + 0.5 - ax;
+  const dy = b.y + 0.5 - ay;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.1));
+  const margin = 0.05;
+  for (let step = 1; step <= steps; step += 1) {
+    const px = ax + (dx * step) / steps;
+    const py = ay + (dy * step) / steps;
+    for (const ox of [-margin, margin]) {
+      for (const oy of [-margin, margin]) {
+        const tx = Math.floor(px + ox);
+        const ty = Math.floor(py + oy);
+        if (tx === a.x && ty === a.y) continue;
+        if (!walkable(scene, state, tx, ty)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
+ * Najkrótsza droga po wolnych kafelkach od `from` do `to` (BFS w 8 kierunkach; po skosie tylko, gdy oba sąsiednie
+ * kafelki są wolne — bez ścinania rogów ścian). Kafelek startowy może być zajęty. Wynik: kafelki od pierwszego kroku do
+ * `to` włącznie; [] — już na miejscu; null — `to` zajęty albo nieosiągalny.
+ */
+export function findPath(scene, state, from, to) {
+  if (from.x === to.x && from.y === to.y) return [];
+  if (!walkable(scene, state, to.x, to.y)) return null;
+  const parents = new Map([[tileKey(from.x, from.y), null]]);
+  let ring = [from];
+  while (ring.length) {
+    const next = [];
+    for (const tile of ring) {
+      for (const [dx, dy] of STEPS8) {
+        const nx = tile.x + dx;
+        const ny = tile.y + dy;
+        const key = tileKey(nx, ny);
+        if (parents.has(key) || !walkable(scene, state, nx, ny)) continue;
+        if (dx && dy && !(walkable(scene, state, tile.x + dx, tile.y) && walkable(scene, state, tile.x, tile.y + dy)))
+          continue;
+        parents.set(key, tile);
+        if (nx === to.x && ny === to.y) {
+          const path = [{ x: nx, y: ny }];
+          for (
+            let back = tile;
+            back && parents.get(tileKey(back.x, back.y));
+            back = parents.get(tileKey(back.x, back.y))
+          )
+            path.unshift({ x: back.x, y: back.y });
+          return path;
+        }
+        next.push({ x: nx, y: ny });
+      }
+    }
+    ring = next;
+  }
+  return null;
+}
+
+/**
+ * Trasa przeciągnięcia od `from` (ostatni kafelek w kolejce Sówki) do `to` (kafelek pod palcem): [to], gdy po prostej nie
+ * ma przeszkody; inaczej droga dookoła z `findPath` skrócona „po sznurku” — z każdego punktu Sówka leci do najdalszego
+ * punktu drogi widocznego po prostej (`lineClear`), więc omija róg domu jednym-dwoma lotami zamiast kafelek po kafelku.
+ * Ostatni punkt to zawsze `to`. [] — `to` zajęty albo nieosiągalny (Sówka czeka, aż palec zjedzie na wolny kafelek).
+ */
+export function dragRoute(scene, state, from, to) {
+  if (!walkable(scene, state, to.x, to.y)) return [];
+  if (from.x === to.x && from.y === to.y) return [];
+  if (!walkable(scene, state, from.x, from.y)) {
+    // Sówka stoi na zajętym kafelku (np. zapis sprzed blokady) — najpierw na najbliższy wolny, potem dalej.
+    const exit = nearestLandable(scene, state, from.x, from.y, to);
+    if (!exit) return [];
+    return [exit, ...dragRoute(scene, state, exit, to)];
+  }
+  if (lineClear(scene, state, from, to)) return [{ x: to.x, y: to.y }];
+  const path = findPath(scene, state, from, to);
+  if (!path) return [];
+  const points = [from, ...path];
+  const route = [];
+  for (let at = 0; at < points.length - 1;) {
+    let far = points.length - 1;
+    while (far > at + 1 && !lineClear(scene, state, points[at], points[far])) far -= 1;
+    route.push({ x: points[far].x, y: points[far].y });
+    at = far;
+  }
+  return route;
 }
 
 /** Kafelek świata, na którym siedzi gołąb (jego grządka). */

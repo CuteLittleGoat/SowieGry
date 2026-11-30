@@ -225,6 +225,17 @@ export const CATALOG = Object.freeze([
   item("farma:dom-grzybek", "Dom z dachem-grzybkiem", 999, "legendarny", "Tylko dach, za to jaki!", {
     requires: "farma",
   }),
+  // Nasiona rośliny premium (prośby właściciela z 2026-11-30): Kalafior rośnie tylko z tych nasion, o każdej porze roku.
+  // Opis celowo milczy o Kozim kalafiorze (20% siewów — niespodzianka; SowiaFarma/data/plants.js, SURPRISES). Zakup
+  // można powtarzać — każdy daje 10 nasion (SowiaFarma/data/items.js, PREMIUM_SEEDS; powtórne zakupy — etap W8).
+  item(
+    "farma:nasiona-kalafior",
+    "Nasiona Kalafiora",
+    199,
+    "rzadki",
+    "10 nasion rośliny premium: Kalafior rośnie o każdej porze roku, w 6 dni, a w porcie płacą za niego 230 Dziupaków.",
+    { requires: "farma", powtarzalny: true },
+  ),
 ]);
 
 const BY_ID = new Map(CATALOG.map((entry) => [entry.id, entry]));

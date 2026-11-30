@@ -8,7 +8,9 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { PRICES, RANK_HEARTS, SAVE_VERSION } from "../../SowiaFarma/config.js";
 import { simulate } from "../../SowiaFarma/sim/bot.js";
+import { grantPremiumSeeds, harvest, hoe, sow, uproot, water } from "../../SowiaFarma/sim/actions.js";
 import { tileAt } from "../../SowiaFarma/sim/areas.js";
+import { createRng } from "../../shared/engine/rng.js";
 import { advanceDay } from "../../SowiaFarma/sim/day.js";
 import {
   buy,
@@ -16,7 +18,9 @@ import {
   coziness,
   dailyFactor,
   deliverOrder,
+  makeOrder,
   orderUpgrade,
+  pickHit,
   rank,
   rankOf,
   refreshUnlocks,
@@ -29,6 +33,8 @@ import {
   upgradeName,
 } from "../../SowiaFarma/sim/economy.js";
 import { defaultState, loadState, newerOf, summaryOf } from "../../SowiaFarma/state.js";
+import { plantById } from "../../SowiaFarma/data/plants.js";
+import { shownPlant, tileInfo } from "../../SowiaFarma/ui/texts.js";
 
 const require = createRequire(import.meta.url);
 const fresh = () => defaultState("f-eko01");
@@ -234,4 +240,106 @@ test("symulator 120 dni: kamienie milowe w rozsądnych dniach, bez długów i be
     assert.ok(result.state.levels.pole >= 3, `${seed}: pole po 120 dniach`);
     assert.ok(result.state.stats.species.length >= 15, `${seed}: gatunki ${result.state.stats.species.length}`);
   }
+});
+
+test("rośliny premium: nasiona tylko za Wypluffki — nie ma ich w Kozim Sklepiku, zamówieniach ani hicie dnia; pory roku", () => {
+  const state = defaultState("f-kalafior1");
+  // Nawet „wszystko odblokowane” (dużo sprzedaży, najwyższa ranga) nie odblokowuje rośliny premium.
+  state.stats.soldTotal = 100_000;
+  state.town.hearts = 10_000;
+  refreshUnlocks(state);
+  assert.equal(state.town.unlocked.includes("kalafior"), false);
+  assert.equal(state.town.unlocked.includes("koziKalafior"), false);
+  for (const day of [1, 16, 30, 44]) {
+    state.day = day;
+    for (const id of ["kalafior", "koziKalafior"]) {
+      assert.equal(
+        shopOffers(state, "kozy").some((offer) => offer.key === `nasiona:${id}`),
+        false,
+        `Kozi Sklepik, dzień ${day}`,
+      );
+      assert.notEqual(pickHit(state), id);
+    }
+    for (let at = 0; at < 40; at += 1) {
+      const order = makeOrder(state, createRng(`kalafior:${day}:${at}`));
+      assert.ok(!["plon:kalafior", "plon:koziKalafior"].includes(order?.item));
+    }
+  }
+  // Zakup w Sowim Butiku (W8; dziś hak) — 10 nasion do plecaka; pełny plecak — do skrzyni; nieznana rzecz — odmowa.
+  const farm = defaultState("f-kalafior2");
+  assert.deepEqual(grantPremiumSeeds(farm, "nasiona-kalafior"), {
+    ok: true,
+    id: "nasiona-kalafior",
+    key: "nasiona:kalafior",
+    count: 10,
+    where: "plecak",
+  });
+  assert.equal(farm.bag["nasiona:kalafior"], 10);
+  assert.equal(grantPremiumSeeds(farm, "nasiona-czegos").ok, false);
+  // Lato: siew, 6 nocy z podlewaniem, zbiór i sprzedaż w porcie.
+  farm.day = 16;
+  assert.equal(hoe(farm, "pole", 15).ok, true);
+  assert.equal(sow(farm, "pole", 15, "kalafior").ok, true);
+  let current = farm;
+  for (let night = 0; night < 6; night += 1) {
+    water(current, "pole", 15);
+    current = advanceDay(current, { cozy: true }).state;
+  }
+  const picked = harvest(current, "pole", 15);
+  assert.equal(picked.ok, true);
+  assert.ok(sellPrice(current, "plon:kalafior") > 0);
+  // Kalafior sieje się o każdej porze roku (także zimą); Kozi kalafior nie ma własnych nasion.
+  const seasons = defaultState("f-kalafior3");
+  grantPremiumSeeds(seasons, "nasiona-kalafior");
+  assert.equal(grantPremiumSeeds(seasons, "nasiona-kozi-kalafior").ok, false);
+  hoe(seasons, "pole", 15);
+  for (const day of [1, 16, 30, 44]) {
+    seasons.day = day;
+    const result = sow(seasons, "pole", 15, "kalafior");
+    assert.equal(result.ok, true, `dzień ${day}`);
+    assert.ok(["kalafior", "koziKalafior"].includes(result.plant));
+    tileAt(seasons, "pole", 15).plant = null;
+  }
+  assert.equal(sow(seasons, "pole", 15, "koziKalafior").reason, "brak-nasion");
+});
+
+test("Kozi kalafior: z nasion Kalafiora wyrasta w ok. 20% siewów (los z ziarnem), do etapu 2 udaje Kalafiora", () => {
+  let goats = 0;
+  const total = 400;
+  for (let farm = 0; farm < total / 20; farm += 1) {
+    const state = defaultState(`f-kozi${farm}`);
+    state.bag["nasiona:kalafior"] = 20;
+    const pole = state.areas.pole;
+    // Grządki gotowe do siewu (startowe pole ma też kamienie i pieńki).
+    for (const tile of pole.tiles) Object.assign(tile, { t: "grzadka", plant: null, obj: null });
+    for (let sown = 0; sown < 20; sown += 1) {
+      const index = sown % pole.tiles.length;
+      const result = sow(state, "pole", index, "kalafior");
+      assert.equal(result.ok, true);
+      if (result.plant === "koziKalafior") goats += 1;
+      // Ta sama farma i ten sam siew — ten sam wynik (los z ziarnem).
+      tileAt(state, "pole", index).plant = null;
+    }
+  }
+  assert.ok(goats > total * 0.13 && goats < total * 0.27, `kózek: ${goats} z ${total}`);
+  const again = (seed) => {
+    const state = defaultState(seed);
+    state.bag["nasiona:kalafior"] = 1;
+    tileAt(state, "pole", 15).t = "grzadka";
+    return sow(state, "pole", 15, "kalafior").plant;
+  };
+  assert.ok(["kalafior", "koziKalafior"].includes(again("f-kozi-powtorka")));
+  assert.equal(again("f-kozi-powtorka"), again("f-kozi-powtorka"));
+  // Opis grządki: do etapu 2 „Kalafior”, od etapu 3 widać kózkę; „Wykop” oddaje nasiono Kalafiora.
+  const state = defaultState("f-kozi-opis");
+  state.bag["nasiona:kalafior"] = 1;
+  tileAt(state, "pole", 15).t = "grzadka";
+  assert.equal(sow(state, "pole", 15, "kalafior").ok, true);
+  Object.assign(tileAt(state, "pole", 15), { plant: "koziKalafior", age: 2 });
+  assert.match(tileInfo(state, "pole", 15), /^Kalafior — /);
+  assert.equal(shownPlant(plantById("koziKalafior"), 2).id, "kalafior");
+  tileAt(state, "pole", 15).age = 4;
+  assert.match(tileInfo(state, "pole", 15), /^Kozi kalafior — /);
+  assert.equal(uproot(state, "pole", 15).key, "nasiona:kalafior");
+  assert.equal(state.bag["nasiona:kalafior"], 1, "nasiono wraca do plecaka");
 });

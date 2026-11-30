@@ -8,6 +8,7 @@ import { AREAS, QUALITY, seasonOf } from "../config.js";
 import {
   CAN_CAPACITY,
   FERTILIZERS,
+  PREMIUM_SEEDS,
   PREMIUM_TOOLS,
   PREMIUM_WARN,
   SCARECROWS,
@@ -16,7 +17,7 @@ import {
   isCrop,
   toolArea,
 } from "../data/items.js";
-import { cropKey, inSeason, plantById, seedKey } from "../data/plants.js";
+import { SURPRISES, cropKey, inSeason, plantById, seedKey } from "../data/plants.js";
 import { coords, indexAt, isPlantable, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
 import { clearPlant, shoo } from "./pests.js";
@@ -79,13 +80,17 @@ export function sow(state, areaId, index, plantId) {
   if (problem) return fail(problem);
   const key = seedKey(entry);
   if (!takeFrom(state.bag, key, 1)) return fail("brak-nasion");
-  tile.plant = entry.id;
+  // Niespodzianka (SURPRISES): z nasion Kalafiora czasem wyrasta Kozi kalafior — los z ziarnem miejsca i siewu.
+  const surprise = SURPRISES[entry.id];
+  const roll =
+    surprise && createRng(`farma:${state.seed}:${state.day}:niespodzianka:${areaId}:${index}:${state.stats.sown}`);
+  tile.plant = roll && roll.next() < surprise.chance ? surprise.plant : entry.id;
   tile.age = 0;
   tile.harvests = 0;
   tile.sown = state.day;
   tile.dry = 0;
   state.stats.sown += 1;
-  return { ok: true, type: "sow", areaId, index, plant: entry.id };
+  return { ok: true, type: "sow", areaId, index, plant: tile.plant };
 }
 
 // ---------- Podlewanie ----------
@@ -182,7 +187,8 @@ export function uproot(state, areaId, index) {
   const tile = tileAt(state, areaId, index);
   const entry = plantById(tile?.plant);
   if (!entry) return fail("nic-do-zbioru");
-  const key = seedKey(entry);
+  // Roślina bez własnych nasion (Kozi kalafior) oddaje nasiono rośliny, z której wyrosła.
+  const key = seedKey(plantById(entry.from) || entry);
   if (!canAdd(state, key, 1)) return fail("pelny");
   addTo(state.bag, key, 1);
   clearPlant(tile);
@@ -305,6 +311,14 @@ export function grantPremium(state, id, uses = PREMIUM_TOOLS[id]?.uses) {
   state.premium.tools[id] = (state.premium.tools[id] || 0) + Math.floor(uses);
   state.premium.off = state.premium.off.filter((entry) => entry !== id);
   return { ok: true, id, left: state.premium.tools[id] };
+}
+
+/** Nasiona premium za Wypluffki (zakup w Sowim Butiku — etap W8; w podglądzie — hak testowy): do plecaka albo skrzyni. */
+export function grantPremiumSeeds(state, id) {
+  const info = PREMIUM_SEEDS[id];
+  if (!info) return fail("zablokowane");
+  const key = `nasiona:${info.plant}`;
+  return { ok: true, id, key, count: info.count, where: deliver(state, key, info.count) };
 }
 
 /** Włączenie / wyłączenie narzędzia za Wypluffki (gracz może oszczędzać użycia). */

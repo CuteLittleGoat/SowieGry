@@ -20,7 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
-| F3   | Sowia Farma: nowe grafiki (obrazek do akceptacji i farma z `?grafiki=f3` na telefonie)                    | 2026-11-30 |
+| F3   | Sowia Farma: Sówka nie ląduje na ścianie, stuknięcie w dom, przeciąganie palcem przez dom (okrąża)       | 2026-11-30 |
 | AP   | Panel admina: kolejka i zakupy z 30 dni, zwijane „Ostatnie zakupy gracza”, przycisk „Reset” ogłoszenia      | 2026-11-30 |
 | F1   | ✅ zaliczony 2026-11-30 — Sowia Farma (podgląd): sterowanie kciukiem, przeciąganie, sen, miasteczko          | 2026-11-30 |
 | D1   | Sowia Dziupla jako ekran startowy: tablica z grami, Sówka, półka (roślinki w całości), Więcej, dawne menu    | 2026-11-29 |
@@ -38,22 +38,24 @@ Wypluffków na koncie. Reguły Firestore z portfelem są już opublikowane (2026
 O1–O6, Łącz i Hoduj L1–L2, Sowa w Chmurach C1, Sowia Ucieczka U1, porządki Z1, Sowi Butik w menu B1–B4) usunięte
 z tej listy 2026-11-29 na prośbę właściciela — są w historii repozytorium.
 
-Test **F1** (Sowia Farma) — zaliczony 2026-11-30 („Do Farmy nie mam uwag. Wszystko działa”). Testy **F3** (nowe
-grafiki Farmy) i **AP** (panel admina) są niezależne od pozostałych — można je zrobić w dowolnej chwili.
+Test **F1** (Sowia Farma) — zaliczony 2026-11-30 („Do Farmy nie mam uwag. Wszystko działa”). Testy **F3** (ruch
+Sówki w Farmie) i **AP** (panel admina) są niezależne od pozostałych — można je zrobić w dowolnej chwili.
 
 ---
 
-## F3 — Sowia Farma: nowe grafiki do akceptacji (od 2026-11-30)
+## F3 — Sowia Farma: Sówka nie ląduje na ścianie i okrąża dom (od 2026-11-30)
 
-1. Obejrzyj obrazek [`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png) (w GitHubie: folder `Analizy`).
-2. Na telefonie otwórz **https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?grafiki=f3** (odśwież dwa razy).
-   Pograj chwilę: przekop i posiej kilka grządek, podlej, przejdź kilka dni (sen w domu), zbierz plony, obejrzyj dom,
-   szklarnię, studnię i las z płotem na górze.
-3. Sprawdź, czy rośliny łatwo rozpoznać na małym kafelku, czy widać, która grządka jest mokra, a która gotowa do
-   zbioru, i czy gra działa płynnie (z dopiskiem `&perf=1` w adresie licznik pokaże klatki).
+Adres: **https://cutelittlegoat.github.io/SowieGry/SowiaFarma/** (odśwież dwa razy). Grafiki są już nowe
+(zaakceptowane).
 
-**Wynik:** napisz, co zostawić, a co zmienić (np. „marchew za ciemna”, „dach domu niebieski”, „płot jaśniejszy”).
-Po akceptacji nowe grafiki będą zawsze włączone.
+1. Stuknij **ścianę albo dach domu** — Sówka siada obok domu (na trawie albo ścieżce), nie na ścianie. To samo ze
+   szklarnią, studnią, drzewem i płotem przy lesie.
+2. Stuknij **drzwi domu** — Sówka staje przed drzwiami i otwiera dom (jak dotąd).
+3. Postaw Sówkę z lewej strony domu i **przeciągnij palcem przez dom** na jego prawą stronę (palec może jechać po
+   dachu) — Sówka obleci dom bokiem i wyląduje tam, gdzie puścisz palec. Sprawdź, czy ruch jest wygodny i zrozumiały.
+4. Przeciągnij palcem po grządkach jak zwykle — podlewanie / sianie rzędu działa jak dotąd.
+
+**Wynik:** napisz, czy Sówka nigdzie nie siada na ścianach i czy omijanie domu jest wygodne (albo co zmienić).
 
 ---
 

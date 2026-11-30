@@ -12,7 +12,16 @@ import { isReady } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { drawBoar, drawPigeon } from "./creatures.js";
-import * as groundF2 from "./ground.js";
+import {
+  drawAreaTile,
+  drawBuilding,
+  drawDevice,
+  drawObject,
+  drawPlantBadges,
+  drawTerrain,
+  drawTree,
+  sparkle,
+} from "./ground.js";
 
 // Wysokość Sówki na farmie (w kafelkach) — trochę mniejsza niż w grach zręcznościowych, żeby stała na jednej grządce.
 export const OWL_HEIGHT = 1.05;
@@ -27,12 +36,7 @@ export function createWorldRenderer({
   weather,
   reducedMotion = () => false,
   particleScale = () => 1,
-  // Rysunki podłoża, budynków i urządzeń: zastępcze F2 (render/ground.js) albo grafiki F3 (render/art/ground.js,
-  // podgląd `?grafiki=f3` do czasu akceptacji właściciela) — oba moduły mają te same funkcje.
-  ground = groundF2,
 }) {
-  const { drawAreaTile, drawBuilding, drawDevice, drawObject, drawPlantBadges, drawTerrain, drawTree, sparkle } =
-    ground;
   // Płótno nieprzezroczyste: każda klatka zamalowuje cały ekran (trawa albo żywopłot), więc przeglądarka nie musi
   // mieszać go z tłem strony (Analiza 6).
   const context = canvas.getContext("2d", { alpha: false });

@@ -1,5 +1,5 @@
-// Sowia Farma — grafiki roślin pola i ogrodu, etap F3 (Analiza 8, rozdz. 8.3–8.4, 16.3; obrazek do akceptacji:
-// Analizy/ANALIZA_8_farma_grafiki_F3.png). Każda z 31 roślin ma własny rysunek na etapach 2–4 (młoda, prawie
+// Sowia Farma — grafiki roślin pola i ogrodu, etap F3 (Analiza 8, rozdz. 8.3–8.4, 16.3; zaakceptowane przez właściciela
+// 2026-11-30 na obrazku Analizy/ANALIZA_8_farma_grafiki_F3.png). Każda z 31 roślin ma własny rysunek na etapach 2–4 (młoda, prawie
 // gotowa — pąki albo zielone owoce, gotowa — z plonem), wspólne etapy 0 (kopczyk z nasionkami w kolorze rośliny)
 // i 1 (kiełek: dwa listki albo źdźbła) oraz obrazek plonu (`paintProduce` — plecak, targ, zamówienia).
 // Rysujemy w jednostkach kafelka: (0, 0) — środek linii ziemi, oś y w dół (roślina rośnie w stronę y < 0).
@@ -1558,6 +1558,46 @@ export const PLANT_ART = {
     },
   },
 
+  // Roślina premium (nasiona za Wypluffki): niebieskawe liście otulają kremową różyczkę z „kalafiorowymi” guzkami.
+  kalafior: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      for (const angle of [-1.3, 1.3, -0.75, 0.75])
+        leaf(context, 0, -0.04, 0.42 * s, 0.2 * s, angle, GREENS.blue, { vein: true });
+      if (stage >= 3) cauliflower(context, 0, -0.2 * s, stage === 4 ? 0.22 : 0.13);
+      else leaf(context, 0, -0.04, 0.3 * s, 0.17 * s, 0, GREENS.blue);
+      if (stage >= 3)
+        for (const side of [-1, 1])
+          leaf(context, side * 0.05, -0.04, 0.22 * s, 0.11 * s, side * 0.6, shade(GREENS.blue, -0.1));
+    },
+    item(context) {
+      for (const angle of [-1.2, -0.5, 0.5, 1.2]) leaf(context, 0, 0.2, 0.34, 0.15, angle, GREENS.blue);
+      cauliflower(context, 0, -0.02, 0.33);
+      for (const side of [-1, 1]) leaf(context, side * 0.08, 0.3, 0.3, 0.13, side * 0.45, shade(GREENS.blue, -0.1));
+    },
+  },
+
+  // Roślina premium: główka kózki z kalafiorem zamiast czupryny, wyrasta spomiędzy liści (mruga jak rośliny „sowie”).
+  koziKalafior: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      // Do etapu 2 — dokładnie jak Kalafior (niespodzianka: kózka pokazuje się dopiero na etapie 3).
+      if (stage === 2) return PLANT_ART.kalafior.draw(context, stage);
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      for (const angle of [-1.3, 1.3, -0.75, 0.75])
+        leaf(context, 0, -0.04, 0.42 * s, 0.2 * s, angle, GREENS.blue, { vein: true });
+      // Główka wystaje ponad liście, a dwa przednie listki tylko obejmują bródkę.
+      goatHead(context, 0, stage === 4 ? -0.36 : -0.24, stage === 4 ? 0.2 : 0.13, stage === 4 ? blink : true);
+      for (const side of [-1, 1])
+        leaf(context, side * 0.04, -0.03, 0.2 * s, 0.1 * s, side * 0.75, shade(GREENS.blue, -0.1));
+    },
+    item(context, blink) {
+      for (const angle of [-1.15, 1.15]) leaf(context, 0, 0.32, 0.32, 0.14, angle, GREENS.blue);
+      goatHead(context, 0, 0.04, 0.3, blink);
+    },
+  },
+
   pisklecePaki: {
     sprout: "round",
     draw(context, stage, blink) {
@@ -1716,6 +1756,95 @@ function pumpkin(context, x, y, r, color) {
     LINE * 0.8,
   );
   shine(context, x - r * 0.15, y - r * 0.35, r * 0.1, r * 0.2, 0.2);
+}
+
+/**
+ * Główka kózki z kalafiorową czupryną: rogi, uszka na boki, podłużny kremowy pyszczek z małym ciemnym noskiem, uśmiechem
+ * i bródką, oczka
+ * (`closed` — mruga / śpi), a nad czołem — różyczka kalafiora zamiast włosów. (x, y) — środek głowy, `r` — promień.
+ */
+function goatHead(context, x, y, r, closed) {
+  // Rogi za czupryną.
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.moveTo(x + side * r * 0.35, y - r * 0.55);
+    context.quadraticCurveTo(x + side * r * 0.5, y - r * 1.35, x + side * r * 1.05, y - r * 1.2);
+    context.quadraticCurveTo(x + side * r * 0.62, y - r * 1.05, x + side * r * 0.6, y - r * 0.45);
+    context.closePath();
+    fillStroke(context, "#d9b27a");
+  }
+  // Uszka na boki, różowe w środku.
+  for (const side of [-1, 1]) {
+    ell(context, x + side * r * 1.0, y - r * 0.15, r * 0.42, r * 0.18, "#fffaf2", LINE, side * 0.35);
+    ell(context, x + side * r * 1.02, y - r * 0.13, r * 0.25, r * 0.08, "#ffc2d1", 0, side * 0.35);
+  }
+  // Głowa i bródka.
+  poly(
+    context,
+    [
+      [x - r * 0.18, y + r * 0.85],
+      [x, y + r * 1.25],
+      [x + r * 0.18, y + r * 0.85],
+    ],
+    "#fffaf2",
+    LINE * 0.8,
+  );
+  // Kozi pyszczek (uwaga właściciela z 2026-11-30: wcześniejszy różowy owal wyglądał jak świński ryjek): podłużna
+  // głowa zwężająca się ku dołowi, mały ciemny nosek-trójkącik i uśmiech „ω” pod nim — jak kózki z atlasu.
+  context.beginPath();
+  context.moveTo(x, y - r * 0.85);
+  context.bezierCurveTo(x + r * 0.95, y - r * 0.85, x + r * 0.7, y + r * 0.55, x + r * 0.3, y + r * 0.85);
+  context.quadraticCurveTo(x, y + r * 1.02, x - r * 0.3, y + r * 0.85);
+  context.bezierCurveTo(x - r * 0.7, y + r * 0.55, x - r * 0.95, y - r * 0.85, x, y - r * 0.85);
+  context.closePath();
+  fillStroke(context, "#fffaf2");
+  context.beginPath();
+  context.moveTo(x - r * 0.11, y + r * 0.56);
+  context.quadraticCurveTo(x, y + r * 0.5, x + r * 0.11, y + r * 0.56);
+  context.quadraticCurveTo(x + r * 0.02, y + r * 0.7, x, y + r * 0.7);
+  context.quadraticCurveTo(x - r * 0.02, y + r * 0.7, x - r * 0.11, y + r * 0.56);
+  context.closePath();
+  fillStroke(context, INK, 0);
+  context.beginPath();
+  context.moveTo(x, y + r * 0.68);
+  context.lineTo(x, y + r * 0.76);
+  context.moveTo(x - r * 0.16, y + r * 0.74);
+  context.quadraticCurveTo(x - r * 0.08, y + r * 0.84, x, y + r * 0.76);
+  context.quadraticCurveTo(x + r * 0.08, y + r * 0.84, x + r * 0.16, y + r * 0.74);
+  context.lineWidth = LINE * 0.7;
+  context.strokeStyle = INK;
+  context.lineCap = "round";
+  context.stroke();
+  eye(context, x - r * 0.3, y - r * 0.08, r * 0.17, closed);
+  eye(context, x + r * 0.3, y - r * 0.08, r * 0.17, closed);
+  ell(context, x - r * 0.48, y + r * 0.25, r * 0.11, r * 0.065, "#ff9fb2", 0);
+  ell(context, x + r * 0.48, y + r * 0.25, r * 0.11, r * 0.065, "#ff9fb2", 0);
+  // Kalafiorowa czupryna.
+  cauliflower(context, x, y - r * 0.72, r * 0.62);
+}
+
+/** Różyczka kalafiora: kremowa „chmurka” z guzkami i lekkim cieniem u dołu. */
+function cauliflower(context, x, y, r) {
+  cloud(
+    context,
+    [
+      [x - r * 0.5, y + r * 0.1, r * 0.48],
+      [x + r * 0.5, y + r * 0.1, r * 0.48],
+      [x - r * 0.2, y - r * 0.3, r * 0.5],
+      [x + r * 0.25, y - r * 0.28, r * 0.48],
+      [x, y + r * 0.2, r * 0.5],
+    ],
+    "#fff6e3",
+  );
+  context.fillStyle = "#eadcb8";
+  for (let index = 0; index < 10; index += 1) {
+    const a = index * 2.4;
+    const d = Math.sqrt((index + 0.5) / 10) * r * 0.75;
+    context.beginPath();
+    context.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.75 - r * 0.05, r * 0.11, 0, TAU);
+    context.fill();
+  }
+  shine(context, x - r * 0.35, y - r * 0.4, r * 0.16, r * 0.09);
 }
 
 function floret(context, x, y, r) {

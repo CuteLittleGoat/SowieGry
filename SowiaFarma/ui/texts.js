@@ -132,6 +132,13 @@ export function forecastDays(state) {
 }
 
 /** Opis kafelka po przytrzymaniu (rozdz. 6.2): „Marchew — jutro gotowa”, „Sucha ziemia”, „Zraszacz: podlewa 4 pola”. */
+/**
+ * Roślina, którą gracz widzi na grządce: niespodzianka (Kozi kalafior — `from`) do etapu 2 wygląda i nazywa się jak
+ * roślina, z której nasion wyrosła (Kalafior); od etapu 3 widać już kózkę.
+ */
+export const shownPlant = (entry, age = 0) =>
+  entry?.from && stageOf(entry, age || 0) < 3 ? plantById(entry.from) || entry : entry;
+
 export function tileInfo(state, areaId, index) {
   const tile = tileAt(state, areaId, index);
   if (!tile) return null;
@@ -147,7 +154,7 @@ export function tileInfo(state, areaId, index) {
           ? "jutro gotowa (jeśli podlana)"
           : `jeszcze ${left} ${plural(left, ["dzień", "dni", "dni"])} wzrostu`;
     if (isSleeping(state, areaId, tile)) status = "śpi — to nie jej pora roku";
-    parts.push(`${entry.name} — ${status}.`);
+    parts.push(`${shownPlant(entry, tile.age).name} — ${status}.`);
     if (entry.regrow && tile.harvests)
       parts.push(
         `Zebrana już ${tile.harvests} ${plural(tile.harvests, ["raz", "razy", "razy"])}; owocuje co ${entry.regrow} dni.`,

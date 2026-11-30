@@ -17,7 +17,18 @@ import { dayLabel, forecastDays, hintFor, morningLines, sleepSummary, tileInfo }
 import { barKeys } from "../../SowiaFarma/ui/toolbar.js";
 import { GESTURE, createGestureCore } from "../../SowiaFarma/world/gestures.js";
 import { createOwlController } from "../../SowiaFarma/world/owl-controller.js";
-import { areaTileWorld, boarTiles, pestAt, spotAt, standTile, walkable } from "../../SowiaFarma/world/tilemap.js";
+import {
+  areaTileWorld,
+  boarTiles,
+  dragRoute,
+  findPath,
+  lineClear,
+  nearestLandable,
+  pestAt,
+  spotAt,
+  standTile,
+  walkable,
+} from "../../SowiaFarma/world/tilemap.js";
 
 const fresh = () => defaultState("f-swiat1");
 
@@ -251,6 +262,7 @@ function fakeContext() {
     quadraticCurveTo: noop,
     bezierCurveTo: noop,
     arc: noop,
+    arcTo: noop,
     ellipse: noop,
     rect: noop,
     save: noop,
@@ -267,7 +279,7 @@ function fakeContext() {
   };
 }
 
-test("rysunki roślin: każda z 53 roślin na każdym etapie rysuje się bez błędów; rośliny domowe w doniczce", () => {
+test("rysunki roślin: każda z 55 roślin na każdym etapie rysuje się bez błędów; rośliny domowe w doniczce", () => {
   for (const entry of PLANTS) {
     if (entry.look.family) assert.ok(FAMILIES.includes(entry.look.family), `${entry.id}: rodzina ${entry.look.family}`);
     for (let stage = 0; stage <= 4; stage += 1) {
@@ -285,4 +297,93 @@ test("rysunki roślin: każda z 53 roślin na każdym etapie rysuje się bez bł
   const context = fakeContext();
   paintPlant(context, {}, null, 2, 50, 100, 60);
   assert.ok(context.calls.fill >= 1);
+});
+
+test("lądowanie: Sówka nie kończy lotu na ścianie domu i szklarni, obiektach, drzewach, w lesie ani na płocie", () => {
+  const state = fresh();
+  const house = FARM.buildings.find((item) => item.id === "dom");
+  const greenhouse = FARM.buildings.find((item) => item.id === "szklarnia");
+  for (const building of [house, greenhouse])
+    for (let y = building.y; y < building.y + building.h; y += 1)
+      for (let x = building.x; x < building.x + building.w; x += 1)
+        assert.equal(walkable(FARM, state, x, y), false, `${building.id} (${x}, ${y}) — także drzwi`);
+  for (const object of FARM.objects.filter((item) => !item.requires))
+    assert.equal(walkable(FARM, state, object.x, object.y), false, object.id);
+  for (const [x, y] of FARM.trees) assert.equal(walkable(FARM, state, x, y), false, `drzewo (${x}, ${y})`);
+  assert.equal(walkable(FARM, state, 5, 1), false, "las");
+  assert.equal(walkable(FARM, state, 4, FARM.fenceY), false, "płot");
+  assert.equal(walkable(FARM, state, FARM.gateX, FARM.fenceY), false, "brama");
+  assert.equal(walkable(FARM, state, 8, 15), true, "ścieżka");
+  // Ściana domu: najbliższy wolny kafelek, a z dwóch równie bliskich — ten bliżej Sówki.
+  assert.deepEqual(nearestLandable(FARM, state, 2, 17, { x: 5, y: 15 }), { x: 2, y: 15 });
+  assert.deepEqual(nearestLandable(FARM, state, 2, 17, { x: 0, y: 22 }), { x: 0, y: 17 });
+  assert.deepEqual(nearestLandable(FARM, state, 8, 15), { x: 8, y: 15 }, "wolny kafelek — on sam");
+  // Środek szklarni i las: zawsze wolny kafelek obok.
+  const inside = nearestLandable(FARM, state, 13, 17, { x: 13, y: 22 });
+  assert.equal(walkable(FARM, state, inside.x, inside.y), true);
+  const forest = nearestLandable(FARM, state, 6, 0);
+  assert.equal(walkable(FARM, state, forest.x, forest.y), true);
+  assert.ok(forest.y > FARM.fenceY, "z lasu — na trawę pod płotem");
+  // Drzwi i obiekty: Sówka staje przed nimi (pod spodem).
+  assert.deepEqual(standTile(FARM, state, 3, 19), { x: 3, y: 20 });
+  assert.deepEqual(standTile(FARM, state, 7, 17), { x: 7, y: 18 });
+});
+
+test("przeciąganie: Sówka okrąża dom (droga po wolnych kafelkach, bez ścinania rogów), prosto — gdy droga wolna", () => {
+  const state = fresh();
+  assert.equal(lineClear(FARM, state, { x: 0, y: 18 }, { x: 6, y: 18 }), false, "przez dom");
+  assert.equal(lineClear(FARM, state, { x: 6, y: 15 }, { x: 10, y: 15 }), true, "po ścieżce");
+  assert.deepEqual(dragRoute(FARM, state, { x: 6, y: 15 }, { x: 10, y: 15 }), [{ x: 10, y: 15 }]);
+  const path = findPath(FARM, state, { x: 0, y: 18 }, { x: 6, y: 18 });
+  assert.ok(path.length >= 6 && path.length <= 12, `droga dookoła: ${path.length} kroków`);
+  let previous = { x: 0, y: 18 };
+  for (const tile of path) {
+    assert.equal(walkable(FARM, state, tile.x, tile.y), true, `(${tile.x}, ${tile.y})`);
+    const dx = tile.x - previous.x;
+    const dy = tile.y - previous.y;
+    assert.ok(Math.max(Math.abs(dx), Math.abs(dy)) === 1, "krok na sąsiedni kafelek");
+    if (dx && dy)
+      assert.ok(
+        walkable(FARM, state, previous.x + dx, previous.y) && walkable(FARM, state, previous.x, previous.y + dy),
+        "po skosie bez ścinania rogu ściany",
+      );
+    previous = tile;
+  }
+  // Trasa ze skrótami: kilka lotów zamiast kafelka po kafelku, każdy lot po prostej bez przeszkód, koniec pod palcem.
+  const route = dragRoute(FARM, state, { x: 0, y: 18 }, { x: 6, y: 18 });
+  assert.ok(route.length >= 2 && route.length < path.length, `${route.length} lotów`);
+  assert.deepEqual(route[route.length - 1], { x: 6, y: 18 });
+  let from = { x: 0, y: 18 };
+  for (const point of route) {
+    assert.equal(lineClear(FARM, state, from, point), true, `lot (${from.x}, ${from.y}) → (${point.x}, ${point.y})`);
+    from = point;
+  }
+  // Palec nad ścianą albo studnią — Sówka czeka (pusta trasa); start na zajętym kafelku też się da.
+  assert.deepEqual(dragRoute(FARM, state, { x: 0, y: 18 }, { x: 2, y: 18 }), []);
+  assert.deepEqual(dragRoute(FARM, state, { x: 6, y: 18 }, { x: 7, y: 17 }), []);
+  const escape = dragRoute(FARM, state, { x: 2, y: 18 }, { x: 0, y: 18 });
+  assert.ok(escape.length >= 1, "start na ścianie (np. stary zapis) — najpierw na wolny kafelek");
+  assert.ok(escape.every((tile) => walkable(FARM, state, tile.x, tile.y)));
+  assert.deepEqual(escape[escape.length - 1], { x: 0, y: 18 });
+  assert.equal(findPath(FARM, state, { x: 0, y: 18 }, { x: 2, y: 18 }), null);
+});
+
+test("Sówka pamięta ostatnie lądowania i koniec kolejki (`tail`, `trail`)", () => {
+  const owl = createOwlController({ x: 2, y: 2 });
+  assert.deepEqual(owl.tail(), { x: 2, y: 2 });
+  owl.flyTo(4, 2);
+  owl.enqueue(5, 3);
+  owl.enqueue(6, 3);
+  assert.deepEqual(owl.tail(), { x: 6, y: 3 });
+  owl.settle();
+  assert.deepEqual(owl.trail(), [
+    { x: 4, y: 2 },
+    { x: 5, y: 3 },
+    { x: 6, y: 3 },
+  ]);
+  for (let index = 0; index < 80; index += 1) {
+    owl.flyTo(index % 10, 1);
+    owl.settle();
+  }
+  assert.equal(owl.trail().length, 64);
 });

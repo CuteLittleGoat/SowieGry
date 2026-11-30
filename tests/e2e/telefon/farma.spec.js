@@ -2,7 +2,7 @@
 // kafelek ≥ 40 px, nic nie wychodzi poza ekran), stuknięcie i przeciąganie palcem po grządkach (przekop, siew,
 // podlewanie), sen („Kończysz dzień?” → noc → Poranek, wzrost, deszcz podlewa pole), zbiór i miasteczko (targ, Kozi
 // Sklepik, Warsztat — konewka gotowa rano), gołąb i dziki („Hu-hu!”), dom (doniczka stoi dnem na desce — uwaga D1a,
-// gałąź do spania), klawiatura, licznik ?perf=1 i grafiki F3 (`?grafiki=f3`, do akceptacji właściciela). Testy nie
+// gałąź do spania), klawiatura, licznik ?perf=1 i grafiki F3 (pole, ogród, rozbudowa domu, szklarni i płotu). Testy nie
 // czekają na klatki — używają haków `window.SowiaFarma` (settle, focus, setTile…). Bramka zapisu: po nocy w bazie
 // (emulator) nie ma dokumentu `farma`.
 const { test, expect, waitForCloud, watchErrors, swipe } = require("../fixtures");
@@ -341,12 +341,11 @@ test("Sowia Farma: licznik ?perf=1 pokazuje klatki i ostrość", async ({ page }
   expect(quality.canvasWidth).toBeGreaterThan(0);
 });
 
-test("Sowia Farma: grafiki F3 (?grafiki=f3) — pole, ogród, dom, szklarnia i urządzenia rysują się bez błędów", async ({
+test("Sowia Farma: grafiki F3 — pole, ogród, dom, szklarnia i urządzenia rysują się bez błędów", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
-  await openFarm(page, testInfo, "&poranek=0&grafiki=f3");
-  expect(await farm(page, () => window.SowiaFarma.art())).toBe("f3");
+  await openFarm(page, testInfo, "&poranek=0");
   const builds = await farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0);
   await farm(page, () => {
     const game = window.SowiaFarma;
@@ -381,7 +380,25 @@ test("Sowia Farma: grafiki F3 (?grafiki=f3) — pole, ogród, dom, szklarnia i u
   expect(errors).toEqual([]);
 });
 
-test("Sowia Farma: bez ?grafiki=f3 zostają rysunki zastępcze F2", async ({ page }, testInfo) => {
+test("Sowia Farma: Sówka nie ląduje na ścianie domu — stuknięcie w ścianę i przeciąganie palcem przez dom (okrąża)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
   await openFarm(page, testInfo, "&poranek=0");
-  expect(await farm(page, () => window.SowiaFarma.art())).toBe("f2");
+  const owlTile = () => farm(page, () => [window.SowiaFarma.owl().tx, window.SowiaFarma.owl().ty]);
+  const free = (tile) => farm(page, ([x, y]) => window.SowiaFarma.walkable(x, y), tile);
+  // Stuknięcie w ścianę domu: Sówka ląduje obok, na wolnym kafelku (nie na ścianie).
+  await farm(page, () => window.SowiaFarma.focus(3, 21));
+  await clickTile(page, 2, 17);
+  expect(await free(await owlTile())).toBe(true);
+  expect(await owlTile()).not.toEqual([2, 17]);
+  // Przeciągnięcie palcem przez dom (z lewej na prawą stronę w rzędzie 18): Sówka okrąża dom i kończy pod palcem,
+  // a żadne lądowanie po drodze nie wypada na ścianie.
+  await farm(page, () => window.SowiaFarma.focus(0, 18));
+  await dragRow(page, 0, 6, 18);
+  expect(await owlTile()).toEqual([6, 18]);
+  const trail = await farm(page, () => window.SowiaFarma.trail());
+  expect(trail.length).toBeGreaterThan(1);
+  for (const tile of trail) expect(await free([tile.x, tile.y]), `lądowanie (${tile.x}, ${tile.y})`).toBe(true);
+  expect(errors).toEqual([]);
 });

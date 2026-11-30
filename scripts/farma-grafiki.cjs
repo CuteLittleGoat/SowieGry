@@ -1,10 +1,10 @@
-// Sowia Farma — obrazek z grafikami etapu F3 do akceptacji właściciela (Analiza 8, rozdz. 19: „najpierw obrazek do
-// akceptacji”). Chromium z Playwrighta rysuje na płótnie TYMI SAMYMI funkcjami co gra (SowiaFarma/render/art/*.js):
+// Sowia Farma — obrazek z grafikami etapu F3 (Analiza 8, rozdz. 19: „najpierw obrazek do akceptacji”; zaakceptowany
+// przez właściciela 2026-11-30, potem dopisany Kalafior — roślina premium). Chromium z Playwrighta rysuje na płótnie TYMI SAMYMI funkcjami co gra (SowiaFarma/render/ground.js, render/art/*.js):
 // całą mapę farmy (na start i po rozbudowie), wszystkie rośliny pola i ogrodu na etapach 0–4 z obrazkiem plonu,
 // podłoże i grządki, płoty, dom, szklarnię, obiekty i urządzenia. Pliki gry podaje przeglądarce `page.route` prosto
 // z dysku (bez serwera i bez bazy). Uruchomienie:
 //   node scripts/farma-grafiki.cjs [zrzut-telefonu.png …]   → Analizy/ANALIZA_8_farma_grafiki_F3.png
-// Zrzuty z telefonu (opcjonalne, np. z gry z adresem `?grafiki=f3`) trafiają do części „W grze”.
+// Zrzuty z telefonu (opcjonalne) trafiają do części „W grze”. Grafiki zaakceptowane przez właściciela 2026-11-30.
 // SOWIE_CHROMIUM=<ścieżka> — Chromium spoza Playwrighta (jak w playwright.config.js, tylko lokalnie).
 const fs = require("fs");
 const path = require("path");
@@ -58,7 +58,7 @@ async function drawSheet({ shots }) {
   const { areaTop } = await import("/SowiaFarma/world/tilemap.js");
   const { createCropPainter } = await import("/SowiaFarma/render/crops.js");
   const art = await import("/SowiaFarma/render/art/plants.js");
-  const g = await import("/SowiaFarma/render/art/ground.js");
+  const g = await import("/SowiaFarma/render/ground.js");
 
   const W = 2400;
   const INK = "#3b2f4a";
@@ -68,7 +68,7 @@ async function drawSheet({ shots }) {
   const c = canvas.getContext("2d");
   c.fillStyle = "#fdf3e1";
   c.fillRect(0, 0, canvas.width, canvas.height);
-  const crops = createCropPainter({ art: true });
+  const crops = createCropPainter();
 
   function text(value, x, y, size = 22, weight = 500, color = INK, align = "left") {
     c.fillStyle = color;
@@ -185,7 +185,7 @@ async function drawSheet({ shots }) {
   }
 
   // ---------- Nagłówek ----------
-  text("Sowia Farma — grafiki F3 (do akceptacji)", 50, 80, 56, 700);
+  text("Sowia Farma — grafiki F3 (zaakceptowane 2026-11-30)", 50, 80, 56, 700);
   text(
     "Rysunki z kodu gry (te same funkcje, którymi gra rysuje farmę) · styl makiety A: zaokrąglone kształty, ciemny kontur, połysk",
     52,
@@ -201,7 +201,7 @@ async function drawSheet({ shots }) {
     "A",
     "Farma w grze",
     shots.length
-      ? "Z lewej zrzuty z telefonu (gra z adresem ?grafiki=f3), z prawej cała mapa 18 × 26 kafelków: na start i po rozbudowie"
+      ? "Z lewej zrzuty z telefonu, z prawej cała mapa 18 × 26 kafelków: na start i po rozbudowie"
       : "Cała mapa 18 × 26 kafelków: na start (zarośnięta szklarnia, stary płotek) i po rozbudowie",
     y,
   );
@@ -256,12 +256,12 @@ async function drawSheet({ shots }) {
     const cy = y + 10 + row * rowH;
     label(plant.name, cx + 20, cy + rowH / 2 - (plant.name.length > 13 ? 8 : 0), 21, 700, 125, "left");
     text(
-      plant.place === "pole" ? "pole" : "ogród",
+      `${plant.place === "pole" ? "pole" : "ogród"}${plant.unlock.premium ? " · premium" : ""}`,
       cx + 20,
       cy + rowH / 2 + (plant.name.length > 13 ? 40 : 28),
       16,
-      500,
-      "#8a7f99",
+      plant.unlock.premium ? 700 : 500,
+      plant.unlock.premium ? "#9b6ddb" : "#8a7f99",
     );
     for (let stage = 0; stage <= 4; stage += 1) {
       const tx = cx + 150 + stage * cell + (cell - tile) / 2;

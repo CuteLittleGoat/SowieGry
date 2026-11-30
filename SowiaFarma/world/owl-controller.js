@@ -12,10 +12,14 @@ export const MAX_FLIGHT = 0.7;
 
 const center = (tile) => tile + 0.5;
 
+// Ile ostatnich lądowań pamięta `trail()` (testy: Sówka nigdy nie ląduje na ścianie).
+const TRAIL = 64;
+
 export function createOwlController({ x = 0, y = 0 } = {}) {
   const owl = { x: center(x), y: center(y), tx: x, ty: y, facing: 1, dir: "down", lift: 0 };
   let move = null;
   const queue = [];
+  const trail = [];
 
   function start(target, { speed = FLY_SPEED, walk = false } = {}) {
     const dx = center(target.x) - owl.x;
@@ -36,6 +40,8 @@ export function createOwlController({ x = 0, y = 0 } = {}) {
     owl.tx = done.to.x;
     owl.ty = done.to.y;
     owl.lift = 0;
+    trail.push({ x: done.to.x, y: done.to.y });
+    if (trail.length > TRAIL) trail.shift();
     done.run?.();
     if (!move && queue.length) start(queue.shift(), { speed: DRAG_SPEED });
   }
@@ -55,6 +61,13 @@ export function createOwlController({ x = 0, y = 0 } = {}) {
       else queue.push({ x: tx, y: ty, run });
       return true;
     },
+    /** Kafelek, na którym Sówka będzie po wszystkich lotach (koniec kolejki, cel lotu albo obecny kafelek). */
+    tail() {
+      const last = queue[queue.length - 1] || move?.to;
+      return last ? { x: last.x, y: last.y } : { x: owl.tx, y: owl.ty };
+    },
+    /** Ostatnie lądowania (najwyżej 64) — do testów. */
+    trail: () => trail.map((tile) => ({ ...tile })),
     /** Krok klawiaturą o (dx, dy), jeśli `canEnter(x, y)`. Kierunek zmienia się zawsze (Spacja działa „przed Sówką”). */
     walk(dx, dy, canEnter = () => true) {
       owl.dir = dy < 0 ? "up" : dy > 0 ? "down" : dx < 0 ? "left" : "right";

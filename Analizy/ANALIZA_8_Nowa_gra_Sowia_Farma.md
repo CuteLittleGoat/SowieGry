@@ -57,11 +57,11 @@ dolną krawędzią (jak w Sowiej Dziupli — uwaga D1a).
   z furtką na rośliny sezonowe i mrozy, jakość plonów z **nawozami jakości** (u kozy i za Wypluffki), pełny plecak
   z ostrzeżeniem, przyjaźnie w drugim etapie, reszta według rad. Pytań otwartych nie ma.
 
-**Grafiki F3 do akceptacji (2026-11-30):** docelowe rysunki farmy zrobione kodem gry — 31 roślin pola i ogrodu na
-etapach wzrostu z obrazkami plonów, podłoże, 4 płoty, dom i szklarnia na różnych poziomach rozbudowy, obiekty,
-zraszacze i strachy-sowy: [`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png). W grze — z adresem
-`SowiaFarma/?grafiki=f3` (bez dopisku gra rysuje dotychczasowe rysunki zastępcze). Gołębie i dziki (F7), wnętrza (F4)
-i ulica miasteczka (F5) — osobne obrazki.
+**Grafiki F3 (2026-11-30, zaakceptowane przez właściciela tego samego dnia):** docelowe rysunki farmy zrobione kodem
+gry — rośliny pola i ogrodu na etapach wzrostu z obrazkami plonów (po akceptacji dopisana roślina premium Kalafior
+z niespodzianką — opis w `SowiaFarma/docs/Documentation.md`, rozdz. 5.1), podłoże, 4 płoty, dom i szklarnia na różnych poziomach rozbudowy, obiekty, zraszacze i strachy-sowy:
+[`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png). W grze są włączone na stałe. Gołębie i dziki (F7),
+wnętrza (F4) i ulica miasteczka (F5) — osobne obrazki.
 
 ![Grafiki F3 do akceptacji: A — farma w grze (zrzuty z telefonu, mapa na start i po rozbudowie); B — 31 roślin pola i ogrodu na etapach 0–4 z plonem; C — podłoże, grządki i płoty; D — dom i szklarnia; E — obiekty i urządzenia](ANALIZA_8_farma_grafiki_F3.png)
 
@@ -297,6 +297,12 @@ symulator na setki dni w kilka sekund.
 - **Kamera** zawsze za Sówką; stuknięcie przy krawędzi ekranu przesuwa Sówkę i kamerę dalej. Mapa farmy jest
   niewielka (ok. 2–3 ekrany), więc nie potrzeba przewijania dwoma palcami.
 - **Martwe strefy** przy krawędziach (jak w innych grach — systemowy gest „wstecz” nie robi nic w grze).
+- **Gdzie Sówka ląduje** (prośba właściciela z 2026-11-30: „zrób blokadę, żeby sowa nie mogła wchodzić na niektóre
+  obiekty, np ścianę domu… Przy ruchu przez przeciąganie sowa powinna okrążyć jakoś przeszkodę”): tylko na grządkach,
+  trawie i ścieżkach — nie na domu i szklarni (poza staniem przed drzwiami), obiektach, drzewach, w lesie i na płocie.
+  Stuknięcie w ścianę — przelot na najbliższy wolny kafelek od strony Sówki; przeciąganie przez budynek — Sówka okrąża
+  go najkrótszą drogą (kilka lotów po prostej, bez ścinania rogów) i dolatuje pod palec
+  (`SowiaFarma/docs/Documentation.md`, rozdz. 7).
 
 ### 6.3. Komputer i tablet
 
@@ -977,8 +983,9 @@ zostają — przydają się też na wolnych maszynach GitHuba.
 10–14 dni). **Kiedy:** po Sowiej Dziupli i Wypluffkach (Analizy 7 i 7b — Twoja decyzja: „Farmę dodamy później”).
 Rozdzielenie testów w GitHubie (T0) robię już przed Dziuplą (rozdz. 17.4). Po F10 — **audyt F11** (poza 44–50 dniami).
 
-**Stan budowy:** F1 ✅ 2026-11-29 i F2 ✅ 2026-11-30 (test F1 zaliczony 2026-11-30); F3 — obrazek z grafikami czeka
-na akceptację ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png), w grze `?grafiki=f3`)
+**Stan budowy:** F1 ✅ 2026-11-29 i F2 ✅ 2026-11-30 (test F1 zaliczony 2026-11-30); F3 ✅ 2026-11-30 — grafiki
+zaakceptowane ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png)), do tego lądowanie tylko na wolnych
+kafelkach z omijaniem budynków przy przeciąganiu i roślina premium Kalafior (nasiona za Wypluffki)
 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
 analizy — `SowiaFarma/docs/Documentation.md`, rozdział 12; stan prac — `STAN_PRAC.md`).
 

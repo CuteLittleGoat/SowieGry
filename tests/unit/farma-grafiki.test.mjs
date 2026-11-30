@@ -1,13 +1,12 @@
-// Sowia Farma — grafiki etapu F3 (Analiza 8, rozdz. 16.3; obrazek do akceptacji Analizy/ANALIZA_8_farma_grafiki_F3.png):
+// Sowia Farma — grafiki etapu F3 (Analiza 8, rozdz. 16.3; zaakceptowane 2026-11-30 — Analizy/ANALIZA_8_farma_grafiki_F3.png):
 // każda roślina pola i ogrodu ma własny rysunek i obrazek plonu, wszystkie etapy rysują się bez błędów (bez wartości
-// nieskończonych), rośliny bez rysunku F3 (szklarnia, dom…) zostają przy starych rysunkach, a moduł podłoża F3 ma te
-// same funkcje co rysunki zastępcze F2 i rysuje całą mapę, płoty, budynki na każdym poziomie, obiekty i urządzenia.
+// nieskończonych), rośliny bez rysunku F3 (szklarnia, dom…) zostają przy rysunkach Ogrodów / rodzin, a podłoże
+// (render/ground.js) rysuje całą mapę, płoty, budynki na każdym poziomie, kafelki grządek, obiekty i urządzenia.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FARM } from "../../SowiaFarma/data/maps.js";
 import { PLANTS, plantById } from "../../SowiaFarma/data/plants.js";
-import * as groundF2 from "../../SowiaFarma/render/ground.js";
-import * as groundF3 from "../../SowiaFarma/render/art/ground.js";
+import * as ground from "../../SowiaFarma/render/ground.js";
 import { hash, shade } from "../../SowiaFarma/render/art/kit.js";
 import { PLANT_ART, hasArt, paintFarmPlant, paintProduce } from "../../SowiaFarma/render/art/plants.js";
 import { paintPlant } from "../../SowiaFarma/render/crops.js";
@@ -60,8 +59,8 @@ function fakeContext() {
 
 const outdoor = PLANTS.filter((plant) => plant.place === "pole" || plant.place === "ogrod");
 
-test("grafiki F3: każda roślina pola i ogrodu (31) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
-  assert.equal(outdoor.length, 31);
+test("grafiki F3: każda roślina pola i ogrodu (33 z roślinami premium) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
+  assert.equal(outdoor.length, 33);
   for (const plant of PLANTS) assert.equal(hasArt(plant.id), outdoor.includes(plant), plant.id);
   assert.equal(Object.keys(PLANT_ART).length, outdoor.length, "bez rysunków roślin spoza katalogu");
   for (const id of Object.keys(PLANT_ART)) {
@@ -92,30 +91,34 @@ test("grafiki F3: rośliny na etapach 0–4 (z mrugnięciem i bez) i plony rysuj
   assert.equal(paintProduce(fakeContext(), "monstera", 40, 40, 80), false);
 });
 
-test("grafiki F3: paintPlant z `art` rysuje rośliny pola nowymi rysunkami, a rośliny domowe — w doniczce jak dotąd", () => {
+test("grafiki F3: paintPlant rysuje rośliny pola grafikami F3, a rośliny domowe — w doniczce jak dotąd", () => {
   const radish = plantById("rzodkiewka");
-  const f3 = fakeContext();
-  paintPlant(f3, {}, radish, 4, 50, 100, 64, 1, true);
-  const f2 = fakeContext();
-  paintPlant(f2, {}, radish, 4, 50, 100, 64, 1, false);
-  assert.notDeepEqual(f3.calls, f2.calls, "inne rysunki rzodkiewki z `art` i bez");
+  const viaCrops = fakeContext();
+  paintPlant(viaCrops, {}, radish, 4, 50, 100, 64, 1);
+  const direct = fakeContext();
+  paintFarmPlant(direct, radish, 4, 50, 100, 64, false);
+  assert.deepEqual(viaCrops.calls, direct.calls, "rzodkiewka — ten sam rysunek F3");
+  let shaped = 0;
   const potted = fakeContext();
-  paintPlant(potted, { monstera: () => {} }, plantById("monstera"), 4, 50, 100, 64, 1, true);
+  paintPlant(potted, { monstera: () => (shaped += 1) }, plantById("monstera"), 4, 50, 100, 64, 1);
   assert.ok(potted.calls.fill >= 1, "doniczka");
+  assert.equal(shaped, 1, "Monstera — rysunek z Sowich Ogrodów");
 });
 
-test("grafiki F3: podłoże ma te same funkcje co F2 i rysuje mapę, płoty, budynki, obiekty i urządzenia bez błędów", () => {
+test("grafiki F3: podłoże rysuje mapę, płoty, budynki, kafelki, obiekty i urządzenia bez błędów", () => {
   for (const name of [
     "drawTerrain",
+    "drawFence",
     "drawAreaTile",
     "drawDevice",
     "drawBuilding",
     "drawObject",
     "drawTree",
     "drawPlantBadges",
+    "drop",
     "sparkle",
   ])
-    assert.equal(typeof groundF3[name], typeof groundF2[name], name);
+    assert.equal(typeof ground[name], "function", name);
   for (let plot = 0; plot <= 3; plot += 1) {
     for (const [dom, szklarnia, antena] of [
       [0, 0, 0],
@@ -128,10 +131,10 @@ test("grafiki F3: podłoże ma te same funkcje co F2 i rysuje mapę, płoty, bud
       Object.assign(state.levels, { plot, dom, szklarnia, antena });
       syncAreas(state);
       const context = fakeContext();
-      groundF3.drawTerrain(context, FARM, state, 0, 0, FARM.w - 1, FARM.h - 1, 0);
-      for (const building of FARM.buildings) groundF3.drawBuilding(context, building, state);
-      for (const object of FARM.objects) groundF3.drawObject(context, object, { mail: plot % 2 === 0 });
-      for (const [x, y] of FARM.trees) groundF3.drawTree(context, x, y);
+      ground.drawTerrain(context, FARM, state, 0, 0, FARM.w - 1, FARM.h - 1, 0);
+      for (const building of FARM.buildings) ground.drawBuilding(context, building, state);
+      for (const object of FARM.objects) ground.drawObject(context, object, { mail: plot % 2 === 0 });
+      for (const [x, y] of FARM.trees) ground.drawTree(context, x, y);
       assert.ok(context.calls.fill > 500, `mapa (płot ${plot}, dom ${dom})`);
       assert.equal(context.calls.bad, 0, `mapa (płot ${plot}, dom ${dom}) — wartości nieskończone`);
     }
@@ -147,10 +150,10 @@ test("grafiki F3: podłoże ma te same funkcje co F2 i rysuje mapę, płoty, bud
     { t: "grzadka", wet: 2, fert: "wodny" },
     { t: "stol" },
   ])
-    groundF3.drawAreaTile(context, 3, 4, tile);
+    ground.drawAreaTile(context, 3, 4, tile);
   for (const kind of ["zraszacz", "strach"])
     for (let level = 1; level <= 4; level += 1)
-      for (const time of [0, 1.3, 4.05]) groundF3.drawDevice(context, 3, 4, `${kind}:${level}`, time);
+      for (const time of [0, 1.3, 4.05]) ground.drawDevice(context, 3, 4, `${kind}:${level}`, time);
   assert.ok(context.calls.fill > 100);
   assert.equal(context.calls.bad, 0);
 });

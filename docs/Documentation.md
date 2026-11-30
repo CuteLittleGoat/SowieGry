@@ -16,9 +16,11 @@ Szósta gra to **Sowie Trójki** (folder `SowieTrojki/`, identyfikator `trojki`,
 
 Siódma gra — **Sowia Farma** (folder `SowiaFarma/`, identyfikator `farma`, przytulna gra farmerska — Analiza 8;
 `SowiaFarma/docs/Documentation.md`) — od 2026-11-29 jest w budowie jako **podgląd bez zapisu** pod adresem
-`SowiaFarma/` (etapy F1 — logika i F2 — świat i sterowanie z rysunkami zastępczymi; F3 — docelowe grafiki farmy
-w `SowiaFarma/render/art/`, na razie tylko z adresem `SowiaFarma/?grafiki=f3`, do akceptacji właściciela na obrazku
-`Analizy/ANALIZA_8_farma_grafiki_F3.png`). Gry nie ma w rejestrze, w `GAME_IDS`
+`SowiaFarma/` (etapy F1 — logika, F2 — świat i sterowanie, F3 — docelowe grafiki farmy w `SowiaFarma/render/ground.js`
+i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku `Analizy/ANALIZA_8_farma_grafiki_F3.png`; Sówka ląduje
+tylko na wolnych kafelkach i przy przeciąganiu okrąża budynki; roślina premium Kalafior z nasionami za Wypluffki,
+o każdej porze roku — z 20% siewów wyrasta niespodzianka Kozi kalafior, o której instrukcje dla gracza milczą; opis:
+`SowiaFarma/docs/Documentation.md`, rozdz. 5.1). Gry nie ma w rejestrze, w `GAME_IDS`
 ani w regułach Firestore, więc niczego nie zapisuje w bazie (bramka zapisu — rozdział „SowieCloud”), a jej strona nie ma
 znacznika `data-sowie-game`. Zapis, karta w Sowiej Dziupli, Akademia i Galeria — etap F9, po akceptacji podglądu
 i publikacji reguł przez właściciela. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
@@ -67,10 +69,10 @@ scripts/make-icons.cjs    (generowanie ikon PNG z SVG)
 scripts/make-fonts.py     (budowa czcionek Fredoka z polskimi literami — jednorazowo, wynik w repo)
 scripts/make-audio.mjs    (syntezator efektów i muzyki → MP3 + manifest; wynik w repo)
 scripts/make-thumbs.cjs   (miniatury WebP Galerii Sów 400 i 600 px → assets/gallery-thumbs/)
-scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki i od 2026-11-30 Sowia Farma: spokój, przeloty, przeciąganie; `farmaf3` — to samo z grafikami F3)
+scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki i od 2026-11-30 Sowia Farma: spokój, przeloty, przeciąganie)
 scripts/trojki-strojenie.mjs (strojenie ruchów i progów gwiazdek Sowich Trójek symulatorem — ręcznie, nie w CI)
 scripts/farma-symulacja.mjs (kamienie milowe ekonomii Sowiej Farmy graczem-symulatorem — ręcznie, nie w CI)
-scripts/farma-grafiki.cjs (obrazek z grafikami F3 Sowiej Farmy do akceptacji → Analizy/ANALIZA_8_farma_grafiki_F3.png — Chromium z Playwrighta, pliki gry z dysku przez page.route, bez serwera i bazy; ręcznie, nie w CI)
+scripts/farma-grafiki.cjs (obrazek z grafikami F3 Sowiej Farmy → Analizy/ANALIZA_8_farma_grafiki_F3.png — Chromium z Playwrighta, pliki gry z dysku przez page.route, bez serwera i bazy; ręcznie, nie w CI)
 tests/
   e2e/            (testy Playwright; telefon/ — testy na profilach telefonów)
   unit/           (testy node --test)
@@ -625,7 +627,8 @@ nawóz jakości (Analiza 7b, rozdz. 10). Moduł ES bez zapisu w bazie (importuje
 Od W4 importuje go też `shop.js`, więc razem z `rng.js` jest na liście `SHELL` service workera (menu działa bez zasięgu).
 
 - `WYPLUFFKI_VERSION = 1`; `RARITY` — `rzadki` (`#4f8fe8`), `epicki` (`#9b5de5`), `legendarny` (`#f4b400`), `mityczny` („Mityczny Puch”, `rainbow`); `KINDS` — `skorka`, `stroj`, `slad`, `glos`, `taniec` (grupa `sowka`), `dziupla` (grupa `dziupla`), `trojki`, `farma` (grupa `gry`).
-- **`CATALOG`** (69 rzeczy, zamrożone obiekty `{ id, kind, label, cena, rarity, text, … }`, `kind` = część `id` przed dwukropkiem): 9 skórek z paletą `colors` (`dark`, `body`, `face`, `belly`, `beak` — jak `OWL_PALETTE`) i wzorem `pattern` (`szron`, `poswiata`, `gwiazdki`, `duszek`, `tecza`, `iskierki`, `mityczny`), 9 kostiumów (w tym `stroj:nowicjusz` za 0 z `pakiet: "startowy"`), 6 śladów, 5 głosów, 4 tańce, 24 ozdoby Dziupli z `slot` (miejsce z Analizy 7, rozdz. 6.1; `dziupla:polka-4` i `polka-5` z `wyjatek: "polka"`, `dziupla:humbak-vip` za 0 z `vip: "humbak"`), 3 rzeczy do Sowich Trójek, 9 do Sowiej Farmy z `requires: "farma"`. Ceny 149–2499 (Załącznik A analizy). `itemById(id)`.
+- **`CATALOG`** (70 rzeczy, zamrożone obiekty `{ id, kind, label, cena, rarity, text, … }`, `kind` = część `id` przed dwukropkiem): 9 skórek z paletą `colors` (`dark`, `body`, `face`, `belly`, `beak` — jak `OWL_PALETTE`) i wzorem `pattern` (`szron`, `poswiata`, `gwiazdki`, `duszek`, `tecza`, `iskierki`, `mityczny`), 9 kostiumów (w tym `stroj:nowicjusz` za 0 z `pakiet: "startowy"`), 6 śladów, 5 głosów, 4 tańce, 24 ozdoby Dziupli z `slot` (miejsce z Analizy 7, rozdz. 6.1; `dziupla:polka-4` i `polka-5` z `wyjatek: "polka"`, `dziupla:humbak-vip` za 0 z `vip: "humbak"`), 3 rzeczy do Sowich Trójek, 10 do Sowiej Farmy z `requires: "farma"` (od 2026-11-30 także `farma:nasiona-kalafior` — 10 nasion rośliny premium Kalafior, 199 Wypluffków, z `powtarzalny:
+true`: zakup można powtarzać — obsługa w etapie W8; opis celowo nie wspomina o niespodziance — Kozim kalafiorze). Ceny 149–2499 (Załącznik A analizy). `itemById(id)`.
 - **`PACKAGES`** — pakiety „Doładuj Wypluffki”: `startowy` (300 + `bonus: ["stroj:nowicjusz"]`, `raz: true`, „TYLKO RAZ!”, ~~3 × Hu-hu~~ 1 × Hu-hu), `garstka` 100, `kieszen` 550 („NAJPOPULARNIEJSZE”), `worek` 1200, `skrzynia` 2600 („NAJLEPSZA OFERTA”), `humbak` 6500 („DLA WIELORYBÓW 🐋”); pola `label`, `kwota`, `cena` (tekst z „Hu-hu”), `gratis`, `naklejka`. `packageById(id)`, `MAX_PENDING = 3` (najwyżej tyle próśb czeka naraz).
 - **`TOPUP_SCENES`** (od 2026-11-29, uwaga W1f) — warianty obrazka „Sówka robi hu-hu na kozę” według kwoty prośby: `cichy` od 1 („Hu Hu”, skrzydła w dół, koza „Mee?”, łąka), `glosny` od 500 („HU HU!”, skrzydła poziomo, koza „MEEE?!”), `humbak` od 5000 („HU HU HU!”, zatoka, koza „MEEE!?”); `sceneFor(kwota)` → wariant (Garstka i Pakiet Startowy — cichy, Kieszeń, Worek, Skrzynia — głośny, Humbaczy Ładunek — z humbakiem). `KOZI_ADMIN` — `{ kto: "Kozi Admin", kogo: "Koziego Admina", komu: "Koziemu Adminowi" }`: w widoku gracza admin to zawsze „Kozi Admin”.
 - **`VIP_LEVELS`** — Sowi Klub `{ id, label, min, rewards }`: `plotka` Płotka (0), `sledz` Śledź (1000), `delfin` Delfin (5000), `humbak` Humbak (15 000 wydanych; nagroda `dziupla:humbak-vip`). Do 2026-11-29 poziomy miały pole `emoji` (🐟 🐠 🐬 🐋) — usunięte po uwadze właściciela („🐠” przypominało ozdobną rybę tropikalną, a nie śledzia); rysunki poziomów są w `shared/dziupla/art.js` (`VIP_ICONS`), a panel admina pisze sam tekst „VIP: Śledź”. `vipLevel(wydano)` → poziom z `index`, `next`, `brakuje`. `ownedIds(portfel)` → `Set` z kluczy `kupione` i nagród VIP osiągniętych poziomów.
@@ -1140,7 +1143,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 
-`farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2–F3): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), klawiatura, `?perf=1`, grafiki F3 (`?grafiki=f3`) i rysunki F2 bez parametru — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
+`farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2–F3): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), klawiatura, `?perf=1`, grafiki F3, Sówka nie ląduje na ścianie i okrąża dom przy przeciąganiu — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
 
 `trojki.spec.js` (Analiza 5 — Sowie Trójki, od M5 w menu): opis w `SowieTrojki/docs/Documentation.md`, rozdział „Testy” (mapa, gesty, moce, Sowia pomoc, wygrana z zapisem w chmurze i po ponownym otwarciu — od 2026-11-23 w nowej karcie zamiast przeładowania, jak w `tory.spec.js` i `rekordy.spec.js` (WebKit zgłasza przerwane przeładowaniem zapytania kanału Firestore jako błędy strony), Akademia i Galeria na stronie gry — „Pierwsze kroki”, zdjęcie 26, metryki po wygranej, komunikaty nad oknem wyniku; tam też testy jednostkowe `tests/unit/trojki-plansza.test.mjs`, `trojki-gra.test.mjs`, `trojki-sowka.test.mjs`).
 
@@ -1793,7 +1796,8 @@ Service worker (v12) ma w `SHELL` także `demo.html`, `shared/menu/demo.js` i `s
 - `Analizy/ANALIZA_6_Wydajnosc_lagi.md` — płynność gier (W0–W8).
 - `Analizy/ANALIZA_7_Sowia_Dziupla.md` — Sowia Dziupla zamiast menu głównego (D0–D7; makieta `ANALIZA_7_dziupla_makieta.png`).
 - `Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md` — projekt dużej gry farmerskiej **Sowia Farma** (bez zegara i staminy, pole, szklarnia i dom, pogoda z prognozą, miasteczko, ekwipunek, ulepszenia, gołębie i dziki bez walki; F0–F10; makieta `ANALIZA_8_farma_makieta.png`; od 2026-11-30 obrazek grafik etapu F3 do akceptacji
-`ANALIZA_8_farma_grafiki_F3.png`, robiony skryptem `scripts/farma-grafiki.cjs`) — budowa po Sowiej Dziupli. Podstawa: atlas mechanik `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md`.
+`ANALIZA_8_farma_grafiki_F3.png` — zaakceptowany tego samego dnia, robiony skryptem `scripts/farma-grafiki.cjs`) — budowa
+po Sowiej Dziupli. Podstawa: atlas mechanik `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md`.
 - `Analizy/UWAGI_WLASCICIELA.md` — uwagi właściciela z testów i decyzje (np. zgoda na podmiany, propozycja wymagań Galerii E9d).
 - `Analizy/STAN_PRAC.md` — stan prac dla właściciela: co zrobione (commity), jak testować, co zostało, wyniki CI (i dawne problemy z testami WebKit — do 2026-11-29).
 - Nieaktualne dokumenty starego układu (`docs/AUDYT_MERGE_CUTE_POLISH.md`, `docs/PLAN_ROZWOJU_CUTE_POLISH.md`, `docs/WDROZENIE_CUTE_POLISH.md`) usunięto po akceptacji właściciela (E0.4, porządki po E2).

@@ -169,24 +169,27 @@ czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach),
 - **Dla Ciebie (w wolnej chwili):** test **AP** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
 - Dalej: **F3 — grafiki Farmy**, najpierw obrazek do Twojej akceptacji.
 
-**2026-11-30 (Sowia Farma — etap F3: grafiki do Twojej akceptacji):**
-- Obrazek: [`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png) — narysowany tym samym kodem, którym rysuje
-  gra: cała farma na start (zarośnięta szklarnia, stary płotek) i po rozbudowie, **31 roślin pola i ogrodu** na każdym
-  etapie (nasionko, kiełek, młoda, prawie gotowa, gotowa) z obrazkiem plonu, trawa z kępkami i kwiatkami, ścieżki,
-  las, grządki (sucha, mokra, z nawozami), kamień i pieniek, **4 płoty**, **dom** (na start i po rozbudowie — antena,
-  zioła, okno strychu, oranżeria), **szklarnia** (ruina z tabliczką „Do naprawy”, naprawiona, z wiatrowskazem),
-  studnia, poczta z chorągiewką, skrzynka sprzedaży, kompostownik, beczka, drogowskaz, **zraszacze 1–4** (z Fontanną-
-  humbakiem) i **strachy-sowy 1–4** (do Puchacza). Styl makiety A: zaokrąglone kształty z ciemnym konturem i połyskiem.
-- **Na telefonie**: https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?grafiki=f3 — gra z nowymi grafikami (bez
-  dopisku `?grafiki=f3` wygląda jak dotąd). Sowi słonecznik i Pisklęce pąki mrugają.
-- Gołębie i dziki (F7), wnętrza domu i szklarni (F4) i ulica Sowiogrodu (F5) — osobne obrazki, gdy przyjdzie ich kolej.
+**2026-11-30 (Sowia Farma — etap F3: grafiki, ruch Sówki, rośliny premium):**
+- **Grafiki F3 zaakceptowane** („Akceptuję grafiki…”) i **włączone na stałe** — bez dopisku w adresie. Obrazek:
+  [`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png) (farma na start i po rozbudowie, rośliny pola
+  i ogrodu na każdym etapie z plonem, podłoże, płoty, dom, szklarnia, obiekty, zraszacze, strachy-sowy) — po akceptacji
+  dopisana roślina premium.
+- **Sówka nie ląduje na ścianie** (Twoja prośba F3b): ląduje tylko na grządkach, trawie i ścieżkach. Nie na domu
+  i szklarni (przed drzwiami staje), na studni, poczcie, skrzynce sprzedaży, kompostowniku, beczce, drogowskazie,
+  drzewach, w lesie i na płocie. Stuknięcie w ścianę domu — Sówka siada na najbliższym wolnym kafelku od swojej strony.
+  **Przeciągnięcie palcem przez dom** — Sówka okrąża dom najkrótszą drogą (kilka lotów po prostej, bez ścinania rogów)
+  i dolatuje pod palec; nad ścianą czeka, aż palec zjedzie na wolny kafelek.
+- **Roślina premium Kalafior** (W8b–W8h): w Sowim Butiku jedna pozycja — **nasiona Kalafiora** (10 sztuk za 199
+  Wypluffków, zakup można powtarzać); Kalafior rośnie **o każdej porze roku** (6 dni, 230 Dziupaków) i nie ma go
+  w Kozim Sklepiku, zamówieniach ani hicie dnia. **Niespodzianka:** z 20% siewów wyrasta **Kozi kalafior** (główka
+  kózki z kalafiorową czupryną, mruga; pyszczek poprawiony po Twojej uwadze o „świńskim ryjku”; 260 Dziupaków) — do
+  etapu 2 wygląda i nazywa się jak zwykły Kalafior. Zgodnie z Twoją prośbą opis jest **tylko w dokumentacji
+  technicznej** (`SowiaFarma/docs/Documentation.md`, rozdz. 5.1) — README, „Jak grać?” w grze i opis w Butiku o nim
+  milczą. W Butiku nasiona pojawią się z Farmą (etap W8).
 - Płynność z nowymi grafikami (kontener bez karty graficznej, profil Redmi, CPU ×4): przeloty 43, przeciąganie 44 kl./s
   (rysunki zastępcze: 48 i 46) — grządki rysują się raz do pamięci, jak rośliny.
-- Testy: 469 jednostkowych (5 nowych — grafiki), Farma na 5 telefonach — 50 przeglądarkowych (2 nowe testy
-  `?grafiki=f3` × 5 telefonów).
-- **Dla Ciebie:** obejrzyj obrazek i farmę z `?grafiki=f3` na telefonie (test **F3** w
-  [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md)) i napisz, co zostawić, a co zmienić (np. „marchew za ciemna”,
-  „dom w innym kolorze”). Po akceptacji nowe grafiki będą zawsze włączone i ruszam z F4 (wnętrza domu i szklarni).
+- **Dla Ciebie:** test **F3** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) — lądowanie i omijanie domu palcem.
+  Dalej: **F4 — wnętrza domu i szklarni** (najpierw obrazek do akceptacji).
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
@@ -462,7 +465,7 @@ Bez zmian w kodzie gier.
 | F1 | Sowia Farma — logika: katalogi (53 rośliny, narzędzia, urządzenia, nawozy, ulepszenia, miasteczko, listy), czynności, noc `advanceDay`, pogoda, szkodniki, ekonomia, zapis (normalizacja), gracz-symulator i `scripts/farma-symulacja.mjs`, testy jednostkowe; narzędzia za Wypluffki z ograniczoną liczbą użyć (W8a) | ✅ 2026-11-29 — na `main` |
 | F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; test F1 zaliczony 2026-11-30 |
 | AP1–AP3 | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`) |
-| F3 | Sowia Farma — grafiki farmy: 31 roślin pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia; obrazek `ANALIZA_8_farma_grafiki_F3.png`, w grze `?grafiki=f3` | ⏳ 2026-11-30 — **dla Ciebie:** akceptacja obrazka (test F3) |
+| F3 | Sowia Farma — grafiki farmy (rośliny pola i ogrodu z etapami i plonami, podłoże, płoty, dom, szklarnia, obiekty, urządzenia; `ANALIZA_8_farma_grafiki_F3.png`), Sówka ląduje tylko na wolnych kafelkach i okrąża budynki przy przeciąganiu, roślina premium Kalafior (nasiona za Wypluffki, z niespodzianką) | ✅ 2026-11-30 — grafiki zaakceptowane; **dla Ciebie:** test F3 (`TESTY_NA_TELEFONIE.md`) |
 | F4–F10 | Sowia Farma — wnętrza, ulica miasteczka, ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 

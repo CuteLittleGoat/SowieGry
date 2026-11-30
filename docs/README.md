@@ -139,9 +139,11 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   w Sowiej Dziupli; instrukcja: `SowiaFarma/docs/README.md`) — przytulna gra farmerska: Sówka przejmuje farmę Cioci Uli,
   przekopuje, sieje, podlewa i zbiera (stuknięcie albo przeciągnięcie palcem po grządkach), sprzedaje plony w miasteczku
   Sowiogród i rozbudowuje farmę. Nie ma zegara ani zmęczenia — dzień kończy sen, rośliny rosną nocą, niepodlana roślina
-  nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. W podglądzie grafiki są
-  zastępcze (nowe, docelowe — z adresem `SowiaFarma/?grafiki=f3`, do Twojej akceptacji), dom, szklarnia i miasteczko
-  to arkusze z listą, a **farma nie zapisuje się** (po odświeżeniu — nowa).
+  nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. Farma ma już
+  docelowe grafiki (zaakceptowane 30 listopada 2026), Sówka ląduje tylko na grządkach, trawie i ścieżkach (przy
+  przeciąganiu palcem okrąża dom i szklarnię), a w Sowim Butiku będą nasiona rośliny premium — Kalafiora, który rośnie
+  o każdej porze roku. Wnętrza domu i szklarni oraz miasteczko to na razie arkusze z listą, a **farma nie
+  zapisuje się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 

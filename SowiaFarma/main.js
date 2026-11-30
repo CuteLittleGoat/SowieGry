@@ -25,13 +25,13 @@ import { plantById } from "./data/plants.js";
 import { GUIDE } from "./guide.js";
 import { createCropPainter } from "./render/crops.js";
 import { createWeatherLayer } from "./render/weather.js";
-import * as groundF3 from "./render/art/ground.js";
 import { createWorldRenderer } from "./render/world.js";
 import {
   autoTool,
   collectCompost,
   fertilize,
   grantPremium,
+  grantPremiumSeeds,
   pickForage,
   place,
   readyCount,
@@ -53,7 +53,9 @@ import { createOwlController } from "./world/owl-controller.js";
 import {
   areaTileWorld,
   boarTiles,
+  dragRoute,
   forageTile,
+  nearestLandable,
   pestAt,
   pigeonTile,
   spotAt,
@@ -125,9 +127,7 @@ const view = createView({
 const camera = createCamera();
 const atlas = createAtlas({ catalog: FARMA_SPRITES, baseUrl: SVG_BASE });
 linkSpecies(atlas, { onChange: () => markDirty() });
-// Grafiki F3 (Analiza 8, etap F3) — na razie tylko z adresem `?grafiki=f3`, do akceptacji właściciela.
-const ART_F3 = params.get("grafiki") === "f3";
-const crops = createCropPainter({ art: ART_F3 });
+const crops = createCropPainter();
 const weatherLayer = createWeatherLayer();
 const renderer = createWorldRenderer({
   canvas,
@@ -138,7 +138,6 @@ const renderer = createWorldRenderer({
   weather: weatherLayer,
   reducedMotion,
   particleScale: () => quality.particleScale(),
-  ground: ART_F3 ? groundF3 : undefined,
 });
 const meter = createPerfMeter({ quality, canvas });
 const slowBanner = createSlowBanner({ stage: root, page: true, onEnable: () => quality.setMode("saver") });
@@ -427,17 +426,23 @@ function useObject(object) {
   refresh();
 }
 
-/** Stuknięcie: przelot i czynność po wylądowaniu (drzwi i obiekty — Sówka staje przed nimi). */
+/**
+ * Stuknięcie: przelot i czynność po wylądowaniu. Drzwi, obiekty i brama — Sówka staje przed nimi; ściana domu
+ * i szklarni, drzewo, las, płot — ląduje na najbliższym wolnym kafelku (po stronie, z której przyleciała), bez czynności.
+ */
 function tapTile(x, y) {
   if (sleeping || sheets.isOpen()) return;
   const spot = spotAt(FARM, state, x, y);
   if (!spot) return;
   target = { x, y };
   const pest = pestAt(FARM, state, x, y);
+  const here = { x: owl.state().tx, y: owl.state().ty };
   const stand =
-    !pest && (spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.kind === "building")
-      ? standTile(FARM, state, x, y)
-      : { x, y };
+    pest || walkable(FARM, state, x, y)
+      ? { x, y }
+      : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate"
+        ? standTile(FARM, state, x, y)
+        : nearestLandable(FARM, state, x, y, here) || here;
   if (spot.kind === "building") {
     target = null;
     owl.flyTo(stand.x, stand.y);
@@ -456,6 +461,28 @@ function tapTile(x, y) {
 function worldTile(point) {
   const world = view.toWorld(camera, point.x, point.y);
   return { x: Math.floor(world.x), y: Math.floor(world.y) };
+}
+
+/** Początek przeciągnięcia: przelot na kafelek pod palcem (zajęty — na najbliższy wolny, bez czynności). */
+function dragBegin(tile) {
+  drag = { tool: null, done: 0, last: `${tile.x},${tile.y}`, active: true };
+  if (walkable(FARM, state, tile.x, tile.y) || pestAt(FARM, state, tile.x, tile.y)) {
+    owl.flyTo(tile.x, tile.y, () => dragStep(tile));
+    return;
+  }
+  const here = { x: owl.state().tx, y: owl.state().ty };
+  const stand = nearestLandable(FARM, state, tile.x, tile.y, here);
+  if (stand) owl.flyTo(stand.x, stand.y);
+}
+
+/**
+ * Palec na kolejnym kafelku: Sówka dolatuje za nim — prosto albo dookoła przeszkody (`dragRoute`; punkty po drodze bez
+ * czynności, czynność tylko na kafelku pod palcem). Palec nad ścianą, studnią itp. — Sówka czeka na wolny kafelek.
+ */
+function dragOver(tile) {
+  const route = dragRoute(FARM, state, owl.tail(), tile);
+  route.forEach((point, at) => owl.enqueue(point.x, point.y, at === route.length - 1 ? () => dragStep(tile) : null));
+  if (route.length) markDirty();
 }
 
 function dragStep(tile) {
@@ -485,10 +512,8 @@ const gestures = bindGestures(canvas, {
   },
   onDragStart(point) {
     if (sleeping || sheets.isOpen()) return;
-    drag = { tool: null, done: 0, last: null, active: true };
-    const tile = worldTile(point);
-    drag.last = `${tile.x},${tile.y}`;
-    owl.flyTo(tile.x, tile.y, () => dragStep(tile));
+    dragBegin(worldTile(point));
+    markDirty();
   },
   onDrag(point) {
     if (!drag?.active) return;
@@ -496,8 +521,7 @@ const gestures = bindGestures(canvas, {
     const key = `${tile.x},${tile.y}`;
     if (key === drag.last) return;
     drag.last = key;
-    owl.enqueue(tile.x, tile.y, () => dragStep(tile));
-    markDirty();
+    dragOver(tile);
   },
   onDragEnd() {
     if (drag) drag.active = false;
@@ -812,8 +836,6 @@ function screenOf(x, y) {
 window.SowiaFarma = Object.freeze({
   ready: () => ready,
   preview: () => PREVIEW,
-  /** Które rysunki są włączone: "f3" (adres `?grafiki=f3`) albo "f2" (zastępcze). */
-  art: () => (ART_F3 ? "f3" : "f2"),
   atlasReady: () => atlas.ready(),
   state: () => JSON.parse(JSON.stringify(state)),
   ui: () => ({ ...ui, recent: [...ui.recent] }),
@@ -832,12 +854,12 @@ window.SowiaFarma = Object.freeze({
   tap: (x, y) => tapTile(x, y),
   /** Przeciągnięcie po kafelkach świata (bez wskaźnika) — jak palec po grządkach. */
   dragTiles(tiles) {
-    drag = { tool: null, done: 0, active: true, last: null };
-    tiles.forEach((tile, at) =>
-      at === 0 ? owl.flyTo(tile.x, tile.y, () => dragStep(tile)) : owl.enqueue(tile.x, tile.y, () => dragStep(tile)),
-    );
+    tiles.forEach((tile, at) => (at === 0 ? dragBegin(tile) : dragOver(tile)));
     drag.active = false;
   },
+  /** Ostatnie lądowania Sówki i to, czy kafelek jest wolny (testy: Sówka nie ląduje na ścianie). */
+  trail: () => owl.trail(),
+  walkable: (x, y) => walkable(FARM, state, x, y),
   act: (areaId, index) => actOnArea(areaId, index),
   pick: (key) => pickItem(key),
   sleep: ({ instant = true } = {}) => goToSleep({ instant }),
@@ -864,6 +886,12 @@ window.SowiaFarma = Object.freeze({
   setLevel(id, level) {
     state.levels[id] = level;
     refresh();
+  },
+  /** Nasiona premium za Wypluffki (np. „nasiona-kalafior”; Sowi Butik podłączy się w etapie W8). */
+  grantPremiumSeeds: (id) => {
+    const result = grantPremiumSeeds(state, id);
+    refresh();
+    return result;
   },
   /** Narzędzie za Wypluffki (Sowi Butik podłączy się w etapie W8). */
   grantPremium: (id, uses) => {

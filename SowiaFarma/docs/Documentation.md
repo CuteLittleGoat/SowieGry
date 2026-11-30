@@ -5,13 +5,13 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
-| Etap  | Co                                                                                                                                                                                                         | Stan                                         |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                      | ✅ 2026-11-29                                |
-| F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze             | ✅ 2026-11-30                                |
-| F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia — obrazek do akceptacji `Analizy/ANALIZA_8_farma_grafiki_F3.png`, w grze z adresem `?grafiki=f3` | ⏳ 2026-11-30 — czeka na akceptację          |
-| F4–F8 | wnętrza domu i szklarni, ulica miasteczka, ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                  | ⏳                                           |
-| F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                         | ⏳ po akceptacji podglądu i publikacji reguł |
+| Etap  | Co                                                                                                                                                                                                                                                                   | Stan                                         |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                | ✅ 2026-11-29                                |
+| F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                       | ✅ 2026-11-30                                |
+| F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior) | ✅ 2026-11-30 (akceptacja właściciela)       |
+| F4–F8 | wnętrza domu i szklarni, ulica miasteczka, ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                                                                            | ⏳                                           |
+| F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
 
 - **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
   ani w `GAME_IDS` SowieCloud, więc nic nie trafia do bazy. Stan żyje w pamięci strony — odświeżenie = nowa farma
@@ -37,7 +37,7 @@ SowiaFarma/
   state.js              stan domyślny, wczytanie z normalizacją, podsumowanie, nowszy zapis
   guide.js              „Jak grać?” (7 kart) dla menu pauzy
   package.json          {"type": "module"}
-  data/plants.js        53 rośliny + funkcje pomocnicze i sprawdzanie katalogu
+  data/plants.js        53 rośliny + 2 rośliny premium, funkcje pomocnicze i sprawdzanie katalogu
   data/items.js         narzędzia, obszary, konewka, „Hu-hu!”, narzędzia za Wypluffki, zraszacze, strachy, nawozy, meble
   data/upgrades.js      ulepszenia i rozbudowy (koszty), rozmiary pola / ogrodu / szklarni, miejsca w domu, płot
   data/npcs.js          Sowiogród: sklepy i mieszkańcy, klienci zamówień, dymki pogody
@@ -54,11 +54,10 @@ SowiaFarma/
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
-  render/ground.js      podłoże, budynki, obiekty, urządzenia (rysunki zastępcze F2)
-  render/crops.js       rysunki roślin (Sowie Ogrody + rodziny Farmy; z `art` — grafiki F3) z pamięci
-  render/art/kit.js     grafiki F3: zestaw do rysowania (kontur, liście, łodygi, połysk, oczka, odcienie, ziarno kafelka)
-  render/art/plants.js  grafiki F3: 31 roślin pola i ogrodu (etapy 0–4) i obrazki plonów
-  render/art/ground.js  grafiki F3: trawa, ścieżki, las, płoty, grządki, dom, szklarnia, obiekty, urządzenia
+  render/ground.js      podłoże, płoty, grządki, dom, szklarnia, obiekty, urządzenia, znaczki (grafiki F3)
+  render/crops.js       rysunki roślin z pamięci (pole i ogród — grafiki F3; reszta — Sowie Ogrody i rodziny Farmy)
+  render/art/kit.js     zestaw do rysowania (kontur, liście, łodygi, połysk, oczka, odcienie, ziarno kafelka)
+  render/art/plants.js  33 rośliny pola i ogrodu (etapy 0–4, z roślinami premium) i obrazki plonów
   render/creatures.js   gołębie i dziki
   render/weather.js     pogoda i pora dnia na ekranie
   render/world.js       składanie klatki świata
@@ -67,7 +66,7 @@ SowiaFarma/
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
-scripts/farma-grafiki.cjs    obrazek z grafikami F3 do akceptacji → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
+scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
 tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
@@ -136,10 +135,33 @@ Elementy (`<main class="farma" data-farma>`):
 Pola: `id`, `name`, `place` (pole, ogrod, szklarnia, palma, staw, dom), `seasons` (pole i ogród; inne — wszystkie),
 `days`, `regrow` (null — jednorazowa), `seed` (cena nasion / sadzonki), `sell` (cena plonu ★), `yield`, `category`
 (warzywo, owoc, kwiat, egzotyczna, ozdobna), `root` (dziki ryją), `zimuje` (furtka mrozu), `product` (dom: sadzonka /
-kwiat), `unlock` (`{start}`, `{sold: N}` — suma sprzedanych plonów, `{rank: R}`, `{greenhouse: L}`, `{palm}`, `{pond}`),
+kwiat), `unlock` (`{start}`, `{sold: N}` — suma sprzedanych plonów, `{rank: R}`, `{greenhouse: L}`, `{palm}`, `{pond}`,
+`{premium}` — roślina premium: `unlockMet` zawsze fałsz, więc nigdy nie trafia do `town.unlocked`, Koziego Sklepiku,
+zamówień ani hitu dnia; nasiona tylko za Wypluffki),
 `forms` (biernik l.p., l.mn. 2–4, dopełniacz 5+), `look` (`shape` — kształt z `SowieOgrody/ogrod/plants.js` albo
 `family` — rodzina rysunku Farmy; `color`, `accent`; `owl` — styl „mrugająca sówka jako kwiat”). Obiekty zamrożone.
 Ceny plonów pola i ogrodu to ceny z Analizy 8 × 1,6 (strojenie symulatorem, rozdz. 14 — punkt 15 niżej).
+**Roślina premium i niespodzianka „Kozi kalafior”** (decyzje właściciela z 2026-11-30, dosłownie: „Dodaj też do
+sklepu jako nasiona rośliny premium "Kalafior"”; „W sklepie będzie tylko jedna pozycja "Kalafior". Jednak po
+zasadzeniu będzie 20% szansy, że wyrośnie "Kozi Kalafior" zamiast zwykłego kalafiora.”; „"Kalafior" w sklepie ma mieć
+możliwość wysiania o dowolnej porze roku. Zawsze ma 20% szansy na stanie się "Kozim Kalafiorem".”; „w pliku README
+dla gracza nic nie pisz o Kozim Kalafiorze - to ma być zaskoczenie.”; „Kozi Kalafior (wraz z opisem mechaniki i faktem
+ukrycia z README) ma być tylko w Documentation. Nie może być informacji w plikach Readme i instrukcji dostępnej dla
+gracza z poziomu gry.”). Obie rośliny są dopisane na końcu listy i rosną o każdej porze roku (`ALL`):
+
+- **Kalafior** (`kalafior`) — jedyna pozycja w Sowim Butiku (`PREMIUM_SEEDS`, rozdz. 5.2; opis w Butiku nie wspomina
+  o kózce);
+- **Kozi kalafior** (`koziKalafior`) — **nie ma własnych nasion** (`from: "kalafior"`): przy każdym siewie Kalafiora
+  `sow` losuje z ziarnem `farma:<ziarno zapisu>:<dzień>:niespodzianka:<miejsce>:<kafelek>:<liczba siewów>` i z szansą
+  `SURPRISES.kalafior.chance = 0,2` (o każdej porze roku, na polu i w szklarni) zapisuje na grządce `koziKalafior`.
+  Ten sam czas wzrostu (6 dni), więc etapy się pokrywają; do etapu 2 rysunek (rozdz. 8a) i nazwa w opisie grządki
+  i w arkuszu szklarni (`shownPlant` w `ui/texts.js`) są jak u Kalafiora — kózka „wychodzi” dopiero na etapie 3.
+  Plon `plon:koziKalafior` — 260 Dziupaków (Kalafior 230); „Wykop” oddaje nasiono Kalafiora (`from`).
+- **Ukrycie przed graczem:** o Kozim kalafiorze nie piszą `docs/README.md`, `SowiaFarma/docs/README.md`, „Jak grać?”
+  w grze (`guide.js`) ani opis w Sowim Butiku — gracz odkrywa go sam na grządce. Ten opis jest tylko tutaj (i w
+  dokumentacji technicznej repozytorium, `docs/Documentation.md`).
+
+Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w Kozim Sklepiku nasion nie ma.
 
 | Id               | Nazwa             | Miejsce   | Pory | Dni | Odrasta | Nasiona | Plon | Szt. | Kategoria         | Odblokowanie    | Wygląd                      | Zysk/dzień |
 | ---------------- | ----------------- | --------- | ---- | --: | ------: | ------: | ---: | ---: | ----------------- | --------------- | --------------------------- | ---------: |
@@ -196,6 +218,8 @@ Ceny plonów pola i ogrodu to ceny z Analizy 8 × 1,6 (strojenie symulatorem, ro
 | `koziLisc`       | Kozi liść         | dom       | —    |  12 |       5 |     250 |  120 |    1 | ozdobna, sadzonka | Ranga 4         | rodzina `koziLisc` 🦉       |       24.0 |
 | `humbakowiec`    | Humbakowiec       | staw      | —    |  14 |       5 |     280 |  160 |    1 | egzotyczna        | akwarium        | rodzina `humbakowiec` 🦉    |       32.0 |
 | `pisklecePaki`   | Pisklęce pąki     | ogrod     | WL   |   8 |       — |      70 |  265 |    1 | kwiat             | Ranga 4         | rodzina `pisklecePaki` 🦉   |       24.4 |
+| `kalafior`       | Kalafior          | pole      | WLJZ |   6 |       — |    (60) |  230 |    1 | warzywo           | premium         | rodzina `glowka`            |       28.3 |
+| `koziKalafior`   | Kozi kalafior     | pole      | WLJZ |   6 |       — |    (60) |  260 |    1 | warzywo           | premium         | rodzina `koziLisc` 🦉       |       33.3 |
 
 Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<id>`), `cropKey(entry, quality)` →
 `plon:<id>` / `plon:<id>:2|3` (dom-sadzonka: `sadzonka:<id>`, dom-kwiat: `plon:<id>`), `inSeason(entry, season)`,
@@ -218,6 +242,10 @@ Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<i
   obszaru 2, bez dna, 50 użyć), `konewka-humbak` (konewka, 4, bez dna, 50), `motyka-zlota` (motyka, 3, 50),
   `sierp-ksiezyc` (sierp, 3, 50); `PREMIUM_WARN = 5`. Identyfikatory = rzeczy `farma:<id>` w katalogu Wypluffków
   (`shared/meta/wypluffki.js` — opisy z liczbą użyć; sprzedaż w Butiku — etap W8).
+- **Nasiona premium za Wypluffki** (prośba właściciela z 2026-11-30): `PREMIUM_SEEDS` — tylko `nasiona-kalafior`
+  (Kalafior, 10 nasion; w Butiku 199 Wypluffków). Jeden zakup = 10 nasion `nasiona:kalafior` do plecaka (pełny — do
+  skrzyni); zakup można powtarzać (`powtarzalny: true` w katalogu Wypluffków, obsługa w Butiku — etap W8). Kozi
+  kalafior nie ma pozycji w Butiku — wyrasta z nasion Kalafiora (rozdz. 5.1, `SURPRISES`).
 - `SPRINKLERS` 1–4: Zraszacz (plus, 250), Srebrny (kwadrat r1, 1200), Złoty (r2, 4000), Fontanna-humbak (r3, 12000);
   `sprinklerCells(level, x, y)` → 4 / 8 / 24 / 48 kafelków (bez własnego).
 - `SCARECROWS` 1–4: Słomiany (r2, omija 50%, 80), Strach-sowa (r3, 100%, 350), z obracaną głową (r4, 1500), Wielki
@@ -362,24 +390,24 @@ z ziarnem `farma:<seed>:<area>:<level>:kamienie`: 10% kamień, 6% pieniek (tylko
 
 Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{ ok: false, reason }`.
 
-| Funkcja                                                 | Zasada                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `canCapacity`, `waterLeft`, `refill`                    | pojemność konewki według poziomu; tęczowa — `Infinity` (w zapisie `can: 0`)                                                                                                                                                                                                                                          |
-| `hoe`                                                   | tylko pole i ogród: trawa → grzadka; kamień / pieniek → trawa (`stats.cleared`); na roślinie — `zajete`                                                                                                                                                                                                              |
-| `sowProblem`, `sow`                                     | miejsce przyjmuje roślinę (`accepts`), pora roku (gdzie obowiązuje), przekopana grządka, nasiono z plecaka; ustawia `plant, age 0, harvests 0, sown, dry 0`                                                                                                                                                          |
-| `wetNights`, `water`                                    | grzadka / stol / slot (dom — tylko z rośliną), staw zawsze mokry; `wet` = 1 (ziemia: 2; dom: 3, podstawki: 4); `juz-mokre` bez zużycia wody; `bottomless` (narzędzia za Wypluffki)                                                                                                                                   |
-| `qualityChances`, `rollQuality`, `isReady`, `harvest`   | jakość: `perfect` (bez nocy suszy) + nawóz + trzmiele; los `farma:<seed>:<dzień>:zbior:<area>:<index>:<harvests>`; podwójny plon złotego / tęczowego sierpa; pełny plecak → `pelny`, nic się nie zmienia; wielokrotna: `age = days − regrow`, `harvests + 1`; jednorazowa: `clearPlant` (+ resztka do kompostownika) |
-| `uproot`                                                | „Wykop”: nasiono / sadzonka do plecaka, grządka wolna (tylko na polecenie gracza)                                                                                                                                                                                                                                    |
-| `isSleeping`                                            | roślina poza swoją porą roku na polu / w ogrodzie                                                                                                                                                                                                                                                                    |
-| `fertilize`                                             | siatki; grządka bez nawozu; roślina jeszcze nie rosła; `boost` dla kompostu i Tęczowego                                                                                                                                                                                                                              |
-| `place`, `pickUp`                                       | zraszacz (pole, ogród, szklarnia), strach (pole, ogród); kafelek bez rośliny, nie kamień / pieniek                                                                                                                                                                                                                   |
-| `pigeonAt`, `autoTool`                                  | gołąb → `huhu`; urządzenie → nic; roślina: gotowa → `sierp`, sucha → `konewka`; trawa / kamień / pieniek → `motyka`; pusta + wybrane nasiona w plecaku → `worek`; pusta sucha siatka → `konewka`                                                                                                                     |
-| `areaTargets`, `useTool`                                | obszar według poziomu (`toolArea`, przycięty do siatki; miejsca nazwane — tylko wskazane); porażki sąsiadów nie są błędem; przerywają `pelny`, `pusta-konewka`, `brak-nasion`; narzędzie za Wypluffki: poziom = max(własny, jego), 1 użycie na udane wywołanie, `premium: {id, left, warn, usedUp}`                  |
-| `premiumFor`, `toolLevel`, `grantPremium`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, wyłączanie                                                                                                                                                                                              |
-| `autoAct`                                               | automatyczne (albo podane `tool`) narzędzie + `useTool`                                                                                                                                                                                                                                                              |
-| `storeAllCrops`, `moveChest`                            | skrzynia (pojemność); „Odłóż wszystkie plony”                                                                                                                                                                                                                                                                        |
-| `collectCompost`, `pickForage`                          | odbiór kompostu i dzikich nasion                                                                                                                                                                                                                                                                                     |
-| `readyCount`, `thirstyCount`                            | do podpowiedzi i „Kończysz dzień?” (bez stawu, śpiących i szklarni z kroplówką)                                                                                                                                                                                                                                      |
+| Funkcja                                                                      | Zasada                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `canCapacity`, `waterLeft`, `refill`                                         | pojemność konewki według poziomu; tęczowa — `Infinity` (w zapisie `can: 0`)                                                                                                                                                                                                                                                                                            |
+| `hoe`                                                                        | tylko pole i ogród: trawa → grzadka; kamień / pieniek → trawa (`stats.cleared`); na roślinie — `zajete`                                                                                                                                                                                                                                                                |
+| `sowProblem`, `sow`                                                          | miejsce przyjmuje roślinę (`accepts`), pora roku (gdzie obowiązuje), przekopana grządka, nasiono z plecaka; ustawia `plant, age 0, harvests 0, sown, dry 0`                                                                                                                                                                                                            |
+| `wetNights`, `water`                                                         | grzadka / stol / slot (dom — tylko z rośliną), staw zawsze mokry; `wet` = 1 (ziemia: 2; dom: 3, podstawki: 4); `juz-mokre` bez zużycia wody; `bottomless` (narzędzia za Wypluffki)                                                                                                                                                                                     |
+| `qualityChances`, `rollQuality`, `isReady`, `harvest`                        | jakość: `perfect` (bez nocy suszy) + nawóz + trzmiele; los `farma:<seed>:<dzień>:zbior:<area>:<index>:<harvests>`; podwójny plon złotego / tęczowego sierpa; pełny plecak → `pelny`, nic się nie zmienia; wielokrotna: `age = days − regrow`, `harvests + 1`; jednorazowa: `clearPlant` (+ resztka do kompostownika)                                                   |
+| `uproot`                                                                     | „Wykop”: nasiono / sadzonka do plecaka, grządka wolna (tylko na polecenie gracza)                                                                                                                                                                                                                                                                                      |
+| `isSleeping`                                                                 | roślina poza swoją porą roku na polu / w ogrodzie                                                                                                                                                                                                                                                                                                                      |
+| `fertilize`                                                                  | siatki; grządka bez nawozu; roślina jeszcze nie rosła; `boost` dla kompostu i Tęczowego                                                                                                                                                                                                                                                                                |
+| `place`, `pickUp`                                                            | zraszacz (pole, ogród, szklarnia), strach (pole, ogród); kafelek bez rośliny, nie kamień / pieniek                                                                                                                                                                                                                                                                     |
+| `pigeonAt`, `autoTool`                                                       | gołąb → `huhu`; urządzenie → nic; roślina: gotowa → `sierp`, sucha → `konewka`; trawa / kamień / pieniek → `motyka`; pusta + wybrane nasiona w plecaku → `worek`; pusta sucha siatka → `konewka`                                                                                                                                                                       |
+| `areaTargets`, `useTool`                                                     | obszar według poziomu (`toolArea`, przycięty do siatki; miejsca nazwane — tylko wskazane); porażki sąsiadów nie są błędem; przerywają `pelny`, `pusta-konewka`, `brak-nasion`; narzędzie za Wypluffki: poziom = max(własny, jego), 1 użycie na udane wywołanie, `premium: {id, left, warn, usedUp}`                                                                    |
+| `premiumFor`, `toolLevel`, `grantPremium`, `grantPremiumSeeds`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, nasiona premium (`grantPremiumSeeds(state, id)` → `{ok, id, key, count, where: plecak / skrzynia}` przez `deliver`), wyłączanie; `sow` losuje niespodziankę (`SURPRISES` — Kalafior → Kozi kalafior w 20% siewów), `uproot` oddaje nasiono rośliny `from` |
+| `autoAct`                                                                    | automatyczne (albo podane `tool`) narzędzie + `useTool`                                                                                                                                                                                                                                                                                                                |
+| `storeAllCrops`, `moveChest`                                                 | skrzynia (pojemność); „Odłóż wszystkie plony”                                                                                                                                                                                                                                                                                                                          |
+| `collectCompost`, `pickForage`                                               | odbiór kompostu i dzikich nasion                                                                                                                                                                                                                                                                                                                                       |
+| `readyCount`, `thirstyCount`                                                 | do podpowiedzi i „Kończysz dzień?” (bez stawu, śpiących i szklarni z kroplówką)                                                                                                                                                                                                                                                                                        |
 
 ### 6.5. Szkodniki (`sim/pests.js`, `creatures.js`)
 
@@ -474,15 +502,38 @@ pełne pole 108. dzień (cele z rozdz. 13.7: 6–9, 8–12, 10–15, 60–80 —
 ## 7. Świat i sterowanie (`world/`)
 
 - `tilemap.js`: `areaTop(scene, state, area)` = `bottom − h + 1`; `areaTileWorld`, `spotAt` → `area` / `door` /
-  `building` / `object` / `tree` / `forest` / `fence` / `gate` / `ground` / null; `walkable` (tylko grządki i trawa);
-  `standTile` (pod spotem, a gdy zajęte — obok); `pigeonTile`, `boarTiles` (mama + warchlaki w rzędzie od `boarsAt`),
-  `pestAt`, `forageTile`.
+  `building` / `object` / `tree` / `forest` / `fence` / `gate` / `ground` / null; `pigeonTile`, `boarTiles` (mama
+  - warchlaki w rzędzie od `boarsAt`), `pestAt`, `forageTile`.
+- **Lądowanie i omijanie przeszkód** (prośba właściciela z 2026-11-30: „zrób blokadę, żeby sowa nie mogła wchodzić na
+  niektóre obiekty, np ścianę domu (czyli nie może skończyć ruchu/wylądować na ścianie)… Przy ruchu przez
+  przeciąganie sowa powinna okrążyć jakoś przeszkodę”): `walkable(scene, state, x, y)` — Sówka staje i ląduje tylko na
+  grządkach i trawie (ze ścieżkami); **nie** na budynkach (dom i szklarnia całe — także kafelek drzwi, przed nimi się
+  staje), obiektach (studnia, poczta, skrzynka sprzedaży, kompostownik, beczka, drogowskaz), drzewach, w lesie, na płocie
+  i bramie. `nearestLandable(scene, state, x, y, from)` — sam kafelek, gdy wolny; inaczej pierścienie BFS w 4 kierunkach
+  (także przez przeszkody) i spośród równie bliskich wolnych — najbliższy Sówce (`from`, odległość euklidesowa), potem
+  niższy (`y` większe — przed budynkiem), potem z lewej; null — brak wolnego kafelka. `standTile` — pod spotem, potem
+  z prawej, z lewej, nad nim, a gdy wszystkie zajęte — `nearestLandable`. `lineClear(scene, state, a, b)` — lot po
+  prostej między środkami kafelków: punkty co 0,1 kafelka, każdy sprawdzany w 4 rogach kwadratu ± 0,05 (lot nie ociera
+  się o róg ściany), kafelek startowy pomijany. `findPath(scene, state, from, to)` — BFS w 8 kierunkach po wolnych
+  kafelkach, po skosie tylko, gdy oba sąsiednie kafelki są wolne (bez ścinania rogów); start może być zajęty; wynik —
+  kafelki od pierwszego kroku do `to`, `[]` (na miejscu) albo null (`to` zajęty / nieosiągalny). `dragRoute(scene,
+state, from, to)` — `[]`, gdy `to` zajęty albo równy `from`; Sówka na zajętym kafelku (stary zapis) — najpierw
+  `nearestLandable`; `[to]`, gdy `lineClear`; inaczej droga z `findPath` skrócona „po sznurku” (z każdego punktu do
+  najdalszego punktu drogi widocznego po prostej) — kilka lotów zamiast kafelka po kafelku.
 - `owl-controller.js`: położenie w środku kafelka (`tile + 0,5`). `FLY_SPEED 9`, `DRAG_SPEED 14`, `WALK_SPEED 5`
   kafelków/s, przelot `0,12–0,7 s` (krok ≥ 0,08 s); wygładzanie `easeInOutQuad` (krok — liniowo); wznoszenie
   `sin(π·p) × min(0,7; 0,15 + 0,12 × dystans)`. `flyTo(x, y, run)` (czyści kolejkę), `enqueue(x, y, run)` (bez
-  powtórzeń), `walk(dx, dy, canEnter)` (kierunek zawsze), `ahead()`, `update(dt)`, `busy()`, `settle()` (wszystkie loty
-  od razu, czynności po kolei), `warp`, `clear`, `queued()`, `state()` → `{x, y, tx, ty, facing, dir, lift, mode:
-idle|fly|walk, queued}`.
+  powtórzeń), `tail()` (kafelek po wszystkich lotach: koniec kolejki, cel lotu albo obecny), `trail()` (ostatnie 64
+  lądowania — testy), `walk(dx, dy, canEnter)` (kierunek zawsze), `ahead()`, `update(dt)`, `busy()`, `settle()`
+  (wszystkie loty od razu, czynności po kolei), `warp`, `clear`, `queued()`, `state()` → `{x, y, tx, ty, facing, dir,
+lift, mode: idle|fly|walk, queued}`.
+- W `main.js`: **stuknięcie** (`tapTile`) — kafelek wolny albo ze szkodnikiem: lot prosto na niego; drzwi, obiekt,
+  brama: `standTile`; ściana budynku, drzewo, las, płot: `nearestLandable` od strony Sówki (bez czynności); Sówka leci
+  prosto (nad dachem też — to lot), ale ląduje tylko na wolnym kafelku. **Przeciąganie**: `dragBegin(tile)` — lot na
+  kafelek pod palcem (zajęty — na najbliższy wolny, bez czynności); `dragOver(tile)` — trasa `dragRoute` od `owl.tail()`
+  do kafelka pod palcem; punkty po drodze bez czynności, czynność (`dragStep`) tylko na kafelku pod palcem; palec nad
+  ścianą — pusta trasa (Sówka czeka, aż palec zjedzie na wolny kafelek). Hak `dragTiles` używa tych samych funkcji.
+  Kroki klawiaturą — te same kolizje (`walkable`).
 - `gestures.js`: `GESTURE = {tolerance: 10 px, holdMs: 450, deadZone: 16 px}`; `createGestureCore(handlers, {width})` —
   jeden palec; stuknięcie (puszczenie przed ruchem i przytrzymaniem), przytrzymanie (`tick` po 450 ms), przeciąganie
   (`onDragStart` z punktem startu, `onDrag`, `onDragEnd`), martwe strefy 16 px przy lewej i prawej krawędzi;
@@ -493,23 +544,13 @@ idle|fly|walk, queued}`.
 
 - Jednostki świata, `view.apply(context, camera)` (`shared/engine/view.js`); `minWorld` 7,5 × 9 kafelka (pion) albo
   7,5 × 7 (gdy pole świata jest szersze niż wyższe) — kafelek ≥ 40 px na 320 × 568 i na telefonie poziomo.
-- `ground.js` — `PALETTE`: kontur `#3b2f4a`, trawa `#a6dc86` / `#97d277` (szachownica), ziemia `#c48a58` z rządkami
-  `#ad7647`, mokra `#80522f` / `#6b4426` + kropelka `#5cc8e8`, ścieżka `#ead6a8` z kropkami `#d9be86`, las `#2e8b57` /
-  `#22704a`, pień `#8a5a3b`, płot `#c9a47e` / `#a8835c`, kamień `#c9c3d3` / `#a29bb0`, ściany `#fff6e3`, dach `#e8465a`,
-  szkło `#dff5fb` z ramą `#4d9de0`, złoto `#f4c542`. Funkcje: `drop`, `sparkle` (8-ramienna gwiazdka), `drawTerrain`
-  (trawa, ścieżka, droga, las z drzewami, płot według poziomu: połamane sztachety → nowe → wiklina z dzwoneczkami →
-  kamienny murek z kwiatami; zamknięta brama), `drawAreaTile` (kamień, pieniek, kępki trawy, grządka z rządkami, nawóz —
-  kropki, mokra — ciemna + kropelka), `drawDevice` (zraszacz 1–4 z kropelkami, Fontanna-humbak; strach 1 — słomiany
-  w kapeluszu, 2–4 — sowa z oczami, 3 — obraca głową i mruga, 4 — większy Puchacz), `drawBuilding` (dom: ściany, dach,
-  okno z doniczką, antena telewizora od poziomu 1; szklarnia: szyby, w ruinie — dziura w dachu i pęknięta szyba, po
-  naprawie — zielone rośliny), `drawObject` (studnia z daszkiem, skrzynka na listy z czerwoną chorągiewką przy nowym
-  liście, skrzynka sprzedaży, kompostownik, beczka, drogowskaz), `drawTree`, `drawPlantBadges` (gotowa — iskierka,
-  śpiąca — „z”), `allTilled`.
+- `ground.js` — podłoże, płoty, grządki, budynki, obiekty, urządzenia i znaczki (grafiki F3) — opis w rozdziale 8a.
 - `crops.js` — `GROWTH = [0,15; 0,4; 0,62; 0,82; 1]`, etap rysunku Ogrodów dla etapu Farmy `[1, 1, 2, 3, 5]` (skala
   `u/82 × (0,55 + 0,45 × GROWTH)`), `CROP_BOX = {width 1,4; height 1,7; base 0,2}` (kafelka; linia ziemi 0,8 wysokości
   kafelka), `FAMILIES` (13 rodzin), `blinking(time, offset)` (co 4,2 s przez 0,15 s). `paintPot` — gliniana doniczka
-  `#e57a5c` (szer. 0,46, wys. 0,32 kafelka) **dnem dokładnie na linii ziemi** (uwaga D1a), `paintPlant` (etap 0 —
-  kopczyk z ziarenkami; rośliny domowe w doniczce; kształt z Ogrodów albo rodzina), `isAnimated`,
+  `#e57a5c` (szer. 0,46, wys. 0,32 kafelka) **dnem dokładnie na linii ziemi** (uwaga D1a), `paintPlant` (rośliny pola
+  i ogrodu — `paintFarmPlant` z rozdz. 8a; pozostałe: etap 0 — kopczyk z ziarenkami; rośliny domowe w doniczce; kształt
+  z Ogrodów albo rodzina — rodziny roślin pola zostają jako zapas dla nowych roślin bez rysunku F3), `isAnimated`,
   `createCropPainter({createCanvas, limit 400})` — obrazki z pamięci (klucz `roślina|etap|px|mrugnięcie`), `draw(ctx,
 plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
 - `creatures.js` — `drawPigeon` (tułów `#a9b7d6`, ogon `#7d8fb3`, szyjka `#5fbf9a` / `#9b6ddb`, policzek i nóżki
@@ -520,28 +561,26 @@ plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
   i od 0,6 granatowy wieczór; liczba kropli × gęstość cząsteczek automatu płynności; ograniczony ruch — bez cząsteczek.
 - `world.js` — `createWorldRenderer`: `visibleRect`, `follow(scene, owl, dt, instant)` (kamera `stiffness 7`, w granicach
   mapy; mapa węższa od ekranu — na środku), `burst(kind, x, y)` (cząsteczki: woda, ziemia, iskierki, nasionka, piórka —
-  `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni i domu, widoczne obiekty, chorągiewka poczty (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
+  `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni, domu i anteny, widoczne obiekty, chorągiewka poczty (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
   drzewa → grządki (rzędami z góry) z urządzeniami, roślinami i znaczkami → dzikie nasiona → gołębie, dziki i uciekające
   zwierzaki (podskok i odlot) → ramka celu (przerywana biel) → biała kropkowana ścieżka przeciągnięcia → cząsteczki →
   Sówka (`drawShadow` na ziemi, `drawOwl` wyżej o `lift`, wysokość `OWL_HEIGHT 1,05`, odbicie w lewo przy locie w lewo) →
   pogoda i pora dnia. `stats()` → klatki, kafelki, rośliny, `drawMs` i `parts` (średni czas w ms części klatki: teren, budynki, grządki, szkodniki, Sówka, pogoda — do pomiarów), statystyki pamięci roślin i cząsteczek.
 
-## 8a. Grafiki F3 (`render/art/`) — podgląd `?grafiki=f3` do akceptacji
+## 8a. Grafiki F3 (`render/art/`, `render/ground.js`)
 
 Etap F3 (Analiza 8, rozdz. 19): docelowe rysunki farmy w stylu makiety A — zaokrąglone pastelowe kształty z ciemnym
-konturem `#3b2f4a` (jak naklejki) i białym połyskiem. **Najpierw obrazek do akceptacji właściciela**
-(`Analizy/ANALIZA_8_farma_grafiki_F3.png`, robi go `scripts/farma-grafiki.cjs` tymi samymi funkcjami), a w grze —
-tylko z adresem `SowiaFarma/?grafiki=f3`. Bez tego parametru gra rysuje jak w F2. Po akceptacji grafiki staną się
-domyślne (przełącznik zniknie), a rysunki zastępcze F2 zostaną usunięte.
+konturem `#3b2f4a` (jak naklejki) i białym połyskiem. Najpierw obrazek do akceptacji
+(`Analizy/ANALIZA_8_farma_grafiki_F3.png`, robi go `scripts/farma-grafiki.cjs` tymi samymi funkcjami) — **zaakceptowany
+przez właściciela 2026-11-30** („Akceptuję grafiki z Analizy/ANALIZA_8_farma_grafiki_F3.png”). Od tej chwili grafiki są
+jedynymi rysunkami farmy: przełącznik `?grafiki=f3` i rysunki zastępcze podłoża z F2 usunięte (stary `render/ground.js`
+zastąpił moduł grafik F3). Po akceptacji dopisane rośliny premium (Kalafior i niespodzianka Kozi kalafior — obrazek
+odświeżony; obrazek jest w `Analizy/`, nie w instrukcjach dla gracza).
 
-**Przełącznik.** `main.js`: `ART_F3 = params.get("grafiki") === "f3"` → `createCropPainter({ art: ART_F3 })`
-i `createWorldRenderer({ …, ground: ART_F3 ? groundF3 : undefined })` (`import * as groundF3 from
-"./render/art/ground.js"`); hak testowy `window.SowiaFarma.art()` → `"f3"` albo `"f2"`. `render/world.js` przyjmuje
-moduł podłoża w opcji `ground` (domyślnie `render/ground.js`) i bierze z niego `drawAreaTile`, `drawBuilding`,
-`drawDevice`, `drawObject`, `drawPlantBadges`, `drawTerrain`, `drawTree`, `sparkle`; `drawAreaTile` dostaje piąty
-argument `ppu` (F2 go pomija). Klucz przebudowy podłoża z pamięci ma też poziom anteny (`levels.antena`).
-`render/crops.js`: `paintPlant(…, time, art)` — z `art` i rośliną z rysunkiem F3 woła `paintFarmPlant` (mrugnięcie, gdy
-`look.owl` i `time === 0`), inaczej rysuje jak dotąd; `createCropPainter({ art })` przekazuje `art` dalej.
+**Podłączenie.** `render/world.js` importuje funkcje z `render/ground.js` (`drawAreaTile` dostaje piąty argument
+`ppu` — grządki z pamięci); klucz przebudowy podłoża z pamięci ma też poziom anteny (`levels.antena`).
+`render/crops.js`: `paintPlant` najpierw woła `paintFarmPlant` (mrugnięcie, gdy `look.owl` i `time === 0`), a dla roślin
+bez rysunku F3 rysuje jak dotąd.
 
 **`kit.js` — zestaw do rysowania** (wszystko w jednostkach kafelka; kontekst jest wcześniej przesunięty i przeskalowany):
 `INK = #3b2f4a`, `LINE = 0,034` (grubość konturu w kafelkach), `TAU`; `shade(hex, amount)` (odcień w stronę bieli dla
@@ -573,43 +612,45 @@ na 0,74 i 0,66 wysokości) i `clumpStems` (łodyżki z cieńszym konturem 0,7). 
 i ogonek), `floret` (brokuł), `curlyLeaf` (jarmuż — liść z kółek wzdłuż nerwu), `garlicBulb`, `bouquet` (bukiecik
 do obrazka plonu kwiatów — 1–3 kwiaty na łodyżkach i różowa wstążka `#ff9fb2`).
 
-`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 31 roślin; środek linii ziemi
+`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 33 roślin (31 + 2 premium); środek linii ziemi
 w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szerokość ± 0,7, do 1,45 nad ziemią). Etap 2 — młoda
 (mniejsza, zwykle bez kwiatów), 3 — prawie gotowa (pąki, kwiaty, zielone owoce), 4 — gotowa z plonem:
 
-| Roślina         | Wygląd                                                                                   |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| rzodkiewka      | 4 liście rozetą; od 3 — czerwona bulwa `#e8465a` z białym korzonkiem                     |
-| sałata          | 4 liście zewnętrzne i główka-chmurka `#8fdcaa` z łukami `#c7f0d2`                        |
-| marchew         | 4 pierzaste liście `#8fd27a`; od 3 — pomarańczowy „bark” marchewki `#ff9d4d`             |
-| groszek         | palik, wijąca się łodyżka, pary liści, wąs; 3 — białe kwiatki; 4 — trzy strąki           |
-| ziemniak        | krzak-chmurka; 3 — kwiatki; 4 — żółknący krzak `#a8c96a` i dwa ziemniaki `#d9b07e`       |
-| truskawka       | 4 łodyżki z liśćmi trójlistnymi; 3 — białe kwiaty; 4 — trzy truskawki                    |
-| pomidor         | palik i krzak z 6 kółek; 3 — zielony owoc i żółty kwiat; 4 — trzy czerwone pomidory      |
-| ogórek          | drabinka z patyków, pnącze, 4 liście, wąs; od 3 — żółty kwiat; 4 — dwa ogórki z kropkami |
-| papryka         | niski krzak z 4 kółek; 3 — zielona papryka; 4 — trzy czerwone                            |
-| cukinia         | 5 dużych liści z jasnymi plamkami; od 3 — żółty kwiat-gwiazda; 4 — cukinia               |
-| kukurydza       | łodyga i łukowate liście (3 / 5); od 3 — wiecha; 4 — kolba z ziarnami                    |
-| arbuz           | 4 liście przy ziemi i wąs; 3 — mały arbuz; 4 — duży arbuz w paski                        |
-| słonecznik      | łodyga, 2–3 liście; 3 — zielony pąk; 4 — kwiat (płatki `#f4c542`, środek `#7a4b2a`)      |
-| dynia           | liście-chmurka i wąs; 3 — mała zielona dynia i kwiat; 4 — pomarańczowa dynia `#f08a24`   |
-| kapusta         | 4 liście `#6fb89a`; od 3 — główka `#b9eac2` z liniami liści                              |
-| burak           | 4 liście na czerwonych ogonkach z czerwonym nerwem; od 3 — bulwa `#9b2d5a`               |
-| brokuł          | 4 niebieskawe liście; od 3 — łodyga i różyczka (mała na 3)                               |
-| żurawina        | niski krzaczek `#4f8a3c` z drobnymi listkami; 3 — różowe kwiatki; 4 — 7 czerwonych jagód |
-| jarmuż          | 5 kędzierzawych liści `#3d7b5b` z fioletowym nerwem; 4 — szron na brzegach               |
-| czosnek         | 4 szerokie źdźbła `#7fb37a` (na 4 — żółknące); od 3 — biała główka z fioletowymi paskami |
-| Sowi słonecznik | jak słonecznik; 3 — brązowy pąk ze śpiącymi oczkami; 4 — kwiat z sowią buzią (mruga)     |
-| tulipan         | 2 niebieskawe liście, 1 / 3 łodyżki; 3 — zielone pąki; 4 — trzy tulipany                 |
-| żonkil          | 4 wąskie liście; od 3 — trzy łodyżki; 3 — pąki; 4 — trzy żonkile                         |
-| mak             | szara rozeta; 3 — dwa zwisające pąki; 4 — trzy maki                                      |
-| chaber          | 4 wąskie liście; 3 — pąki; 4 — trzy chabry `#5aa9ea`                                     |
-| lawenda         | szara kępka; 3 — jasne kłosy `#c9c0ec`; 4 — fioletowe `#9b8ae0`                          |
-| dalia           | krzak-chmurka; 3 — dwa pąki; 4 — dwie dalie `#ff6f91` / `#ff8fa8`                        |
-| wrzos           | niska kępka `#4f7a4c`; 3 — 10 jasnych dzwonków; 4 — 22 fioletowe `#b27be0`               |
-| ciemiernik      | 5 ciemnych liści `#2e6b4a`; 3 — pąk; 4 — dwa kwiaty (biały i różowy)                     |
-| róża            | krzak-chmurka `#3f8b4f`; 3 — dwa pąki; 4 — trzy róże                                     |
-| Pisklęce pąki   | 3 łodyżki ze skorupkami; od 3 — pisklęta; 4 — z oczkami i dzióbkami (mrugają)            |
+| Roślina                                | Wygląd                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| rzodkiewka                             | 4 liście rozetą; od 3 — czerwona bulwa `#e8465a` z białym korzonkiem                                                                                                                                                                                                                                                                                                                                                                                   |
+| sałata                                 | 4 liście zewnętrzne i główka-chmurka `#8fdcaa` z łukami `#c7f0d2`                                                                                                                                                                                                                                                                                                                                                                                      |
+| marchew                                | 4 pierzaste liście `#8fd27a`; od 3 — pomarańczowy „bark” marchewki `#ff9d4d`                                                                                                                                                                                                                                                                                                                                                                           |
+| groszek                                | palik, wijąca się łodyżka, pary liści, wąs; 3 — białe kwiatki; 4 — trzy strąki                                                                                                                                                                                                                                                                                                                                                                         |
+| ziemniak                               | krzak-chmurka; 3 — kwiatki; 4 — żółknący krzak `#a8c96a` i dwa ziemniaki `#d9b07e`                                                                                                                                                                                                                                                                                                                                                                     |
+| truskawka                              | 4 łodyżki z liśćmi trójlistnymi; 3 — białe kwiaty; 4 — trzy truskawki                                                                                                                                                                                                                                                                                                                                                                                  |
+| pomidor                                | palik i krzak z 6 kółek; 3 — zielony owoc i żółty kwiat; 4 — trzy czerwone pomidory                                                                                                                                                                                                                                                                                                                                                                    |
+| ogórek                                 | drabinka z patyków, pnącze, 4 liście, wąs; od 3 — żółty kwiat; 4 — dwa ogórki z kropkami                                                                                                                                                                                                                                                                                                                                                               |
+| papryka                                | niski krzak z 4 kółek; 3 — zielona papryka; 4 — trzy czerwone                                                                                                                                                                                                                                                                                                                                                                                          |
+| cukinia                                | 5 dużych liści z jasnymi plamkami; od 3 — żółty kwiat-gwiazda; 4 — cukinia                                                                                                                                                                                                                                                                                                                                                                             |
+| kukurydza                              | łodyga i łukowate liście (3 / 5); od 3 — wiecha; 4 — kolba z ziarnami                                                                                                                                                                                                                                                                                                                                                                                  |
+| arbuz                                  | 4 liście przy ziemi i wąs; 3 — mały arbuz; 4 — duży arbuz w paski                                                                                                                                                                                                                                                                                                                                                                                      |
+| słonecznik                             | łodyga, 2–3 liście; 3 — zielony pąk; 4 — kwiat (płatki `#f4c542`, środek `#7a4b2a`)                                                                                                                                                                                                                                                                                                                                                                    |
+| dynia                                  | liście-chmurka i wąs; 3 — mała zielona dynia i kwiat; 4 — pomarańczowa dynia `#f08a24`                                                                                                                                                                                                                                                                                                                                                                 |
+| kapusta                                | 4 liście `#6fb89a`; od 3 — główka `#b9eac2` z liniami liści                                                                                                                                                                                                                                                                                                                                                                                            |
+| burak                                  | 4 liście na czerwonych ogonkach z czerwonym nerwem; od 3 — bulwa `#9b2d5a`                                                                                                                                                                                                                                                                                                                                                                             |
+| brokuł                                 | 4 niebieskawe liście; od 3 — łodyga i różyczka (mała na 3)                                                                                                                                                                                                                                                                                                                                                                                             |
+| żurawina                               | niski krzaczek `#4f8a3c` z drobnymi listkami; 3 — różowe kwiatki; 4 — 7 czerwonych jagód                                                                                                                                                                                                                                                                                                                                                               |
+| jarmuż                                 | 5 kędzierzawych liści `#3d7b5b` z fioletowym nerwem; 4 — szron na brzegach                                                                                                                                                                                                                                                                                                                                                                             |
+| czosnek                                | 4 szerokie źdźbła `#7fb37a` (na 4 — żółknące); od 3 — biała główka z fioletowymi paskami                                                                                                                                                                                                                                                                                                                                                               |
+| Sowi słonecznik                        | jak słonecznik; 3 — brązowy pąk ze śpiącymi oczkami; 4 — kwiat z sowią buzią (mruga)                                                                                                                                                                                                                                                                                                                                                                   |
+| tulipan                                | 2 niebieskawe liście, 1 / 3 łodyżki; 3 — zielone pąki; 4 — trzy tulipany                                                                                                                                                                                                                                                                                                                                                                               |
+| żonkil                                 | 4 wąskie liście; od 3 — trzy łodyżki; 3 — pąki; 4 — trzy żonkile                                                                                                                                                                                                                                                                                                                                                                                       |
+| mak                                    | szara rozeta; 3 — dwa zwisające pąki; 4 — trzy maki                                                                                                                                                                                                                                                                                                                                                                                                    |
+| chaber                                 | 4 wąskie liście; 3 — pąki; 4 — trzy chabry `#5aa9ea`                                                                                                                                                                                                                                                                                                                                                                                                   |
+| lawenda                                | szara kępka; 3 — jasne kłosy `#c9c0ec`; 4 — fioletowe `#9b8ae0`                                                                                                                                                                                                                                                                                                                                                                                        |
+| dalia                                  | krzak-chmurka; 3 — dwa pąki; 4 — dwie dalie `#ff6f91` / `#ff8fa8`                                                                                                                                                                                                                                                                                                                                                                                      |
+| wrzos                                  | niska kępka `#4f7a4c`; 3 — 10 jasnych dzwonków; 4 — 22 fioletowe `#b27be0`                                                                                                                                                                                                                                                                                                                                                                             |
+| ciemiernik                             | 5 ciemnych liści `#2e6b4a`; 3 — pąk; 4 — dwa kwiaty (biały i różowy)                                                                                                                                                                                                                                                                                                                                                                                   |
+| róża                                   | krzak-chmurka `#3f8b4f`; 3 — dwa pąki; 4 — trzy róże                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Pisklęce pąki                          | 3 łodyżki ze skorupkami; od 3 — pisklęta; 4 — z oczkami i dzióbkami (mrugają)                                                                                                                                                                                                                                                                                                                                                                          |
+| Kalafior (premium)                     | 4 niebieskawe liście `#6fb89a`; od 3 — kremowa różyczka `#fff6e3` z guzkami `#eadcb8` (`cauliflower`: chmurka z 5 kółek, 10 guzków w spirali, połysk) między dwoma liśćmi (na 3 mniejsza); plon — różyczka na 4 liściach                                                                                                                                                                                                                               |
+| Kozi kalafior (premium, niespodzianka) | do etapu 2 — dokładnie rysunek Kalafiora (`PLANT_ART.kalafior.draw`); od 3 — główka kózki (`goatHead`) wyrastająca z liści: beżowe rogi `#d9b27a`, uszka na boki (różowe w środku), podłużna kremowa głowa zwężająca się ku dołowi z małym ciemnym noskiem i uśmiechem „ω” (nie różowy owal — uwaga właściciela: „świński ryjek”), bródka, oczka i różowe policzki, a zamiast czupryny — różyczka kalafiora; 3 — mniejsza, śpi; 4 — mruga (`look.owl`) |
 
 Etap 0 (`paintSeedMound`): kopczyk ziemi `#9a6a45` (0,22 × 0,1) z dwoma nasionkami w kolorze rośliny (`look.color`).
 Etap 1 (`paintSprout`): `"round"` — łodyżka i dwa okrągłe listki `#8fd27a`, `"blade"` — trzy źdźbła `#6fb89a`
@@ -619,8 +660,11 @@ ok. 48 px roślina wypełniała grządkę) i rysuje; zwraca `false`, gdy roślin
 staw i dom zostają przy rysunkach Ogrodów — wnętrza to etap F4). `paintProduce(ctx, id, x, y, size, mrugnięcie)` —
 obrazek plonu w kwadracie `size` (np. rzodkiewka z liśćmi, marchewka, dwa strąki, bukiecik kwiatów); `hasArt(id)`.
 
-**`ground.js` — podłoże, budynki, obiekty, urządzenia** (te same funkcje co `render/ground.js`; `drawPlantBadges`,
-`drop` i `sparkle` są stamtąd). `COLORS`: trawa `#a6dc86` / `#b8e69a` / kępki `#86c76a`, ścieżka `#ecd9ad` z brzegiem
+**`render/ground.js` — podłoże, budynki, obiekty, urządzenia i znaczki.** Znaczki stanu: `drop(ctx, x, y, r, kolor)`
+(kropelka z dwóch krzywych, kontur 0,25 r — mokra grządka), `sparkle(ctx, x, y, r, kolor)` (8-ramienna gwiazdka:
+wierzchołki na przemian r i 0,35 r — gotowa roślina, dzikie nasiona), `drawPlantBadges(ctx, state, area, tile, x, y,
+time, ready)` (gotowa — iskierka podskakująca o 0,1 i pulsująca 0,09 ± 0,03; śpiąca poza porą roku — biała litera
+„z”, Fredoka 700, 0,3 kafelka). `COLORS`: trawa `#a6dc86` / `#b8e69a` / kępki `#86c76a`, ścieżka `#ecd9ad` z brzegiem
 `#d9be86` i kamyczkami `#cdb07a` / `#f7ebcf`, las `#2f7d55` / tło `#256847`, drzewa `#4fae6a` / `#3a9459`, pień
 `#8a5a3b`, ziemia `#c98d5a` / bruzdy `#ad7347` / brzeg `#dba274`, mokra `#87573a` / `#6b4229` / `#a06d4a`, kamień
 `#c9c3d3` / `#a29bb0`, drewno `#d9a86c` / `#b07a47`, ściany `#f6dca8` z deskami `#e3c084`, dach `#e2725b` / `#c45a45`,
@@ -664,11 +708,11 @@ szkło `#d6f1f7`, woda `#5cc8e8`, złoto `#f4c542`.
   i resztki z marchewką), **beczka** (obręcze, woda), **drogowskaz** (strzałka z domkiem i sówką). `drawTree` —
   okrągłe drzewo (40% z jabłuszkami, 20% z kwiatkami — z `hash`).
 
-**Obrazek do akceptacji.** `node scripts/farma-grafiki.cjs [zrzut.png …]` — Chromium z Playwrighta otwiera pustą stronę
+**Obrazek grafik.** `node scripts/farma-grafiki.cjs [zrzut.png …]` — Chromium z Playwrighta otwiera pustą stronę
 pod adresem `http://farma.grafiki/`, pliki gry podaje `page.route` prosto z dysku (bez serwera i bez bazy), a strona
 rysuje arkusz 2400 px szerokości tymi samymi modułami: A — zrzuty z telefonu (opcjonalne argumenty) i cała mapa 18 × 26
-na start i po rozbudowie (pole 10 × 8, murek, oranżeria, urządzenia; 36 px na kafelek), B — 31 roślin w trzech
-kolumnach (etapy 0–4 na grządkach 66 px i plon w kółku), C — podłoże i grządki, 4 płoty, D — dom (na start i po
+na start i po rozbudowie (pole 10 × 8, murek, oranżeria, urządzenia; 36 px na kafelek), B — 33 rośliny w trzech
+kolumnach (etapy 0–4 na grządkach 66 px i plon w kółku; rośliny premium z fioletowym dopiskiem „premium”), C — podłoże i grządki, 4 płoty, D — dom (na start i po
 rozbudowie) i szklarnia (ruina, naprawiona, z wiatrowskazem), E — obiekty i urządzenia. Czcionka Fredoka
 z `assets/fonts/`. Plik w repozytorium jest zmniejszony do 256 kolorów (Pillow, `quantize` bez ditheringu) — ok. 0,5 MB.
 
@@ -728,8 +772,9 @@ item, recent}`.
 - **Haki testowe** `window.SowiaFarma` (zamrożony obiekt): `ready`, `preview`, `atlasReady`, `state`, `ui`, `scene`, `owl`,
   `areaTile`, `tileCenter(x, y)` (px płótna), `tileSize`, `focus(x, y)` (Sówka i kamera od razu), `tap`, `dragTiles`, `act`,
   `pick`, `sleep({instant})`, `settle` (loty i kamera od razu), `hold`, `busy`, `sheetOpen`, `closeSheet`, `newFarm`,
-  `give`, `setMoney`, `setWeather`, `setLevel`, `grantPremium`, `tile`, `setTile`, `pests`, `setPests`, `setHearts`, `hint`,
-  `plantName`, `renderStats`, `quality`, `setQualityLevel`.
+  `give`, `setMoney`, `setWeather`, `setLevel`, `grantPremium`, `grantPremiumSeeds`, `tile`, `setTile`, `pests`,
+  `setPests`, `setHearts`, `hint`, `plantName`, `renderStats`, `quality`, `setQualityLevel`, `trail` (ostatnie lądowania
+  Sówki), `walkable(x, y)` (czy kafelek jest wolny).
 
 ## 10. Style (`style.css`)
 
@@ -753,48 +798,56 @@ item, recent}`.
 
 ## 11. Testy
 
-- Jednostkowe (`node --test`): `farma-katalog` (53 rośliny, katalogi, kształty z Ogrodów, ulepszenia w kolejności, sklepy,
-  listy, furtka walki, narzędzia za Wypluffki ↔ katalog Butiku), `farma-czynnosci` (przekop → siew → podlewanie → zbiór,
+- Jednostkowe (`node --test`): `farma-katalog` (53 rośliny + 2 premium o każdej porze roku, Kozi kalafior tylko z nasion Kalafiora — `from`, `SURPRISES`, w Butiku tylko Kalafior bez słowa o kózce, katalogi, kształty z Ogrodów, ulepszenia w kolejności, sklepy,
+  listy, furtka walki, narzędzia i nasiona premium za Wypluffki ↔ katalog Butiku), `farma-czynnosci` (przekop → siew → podlewanie → zbiór,
   pora roku i miejsce, pojemność konewki, rośliny wielokrotne, pełny plecak, jakość i nawozy, obszar narzędzi i 5 grządek
   przeciągnięciem, automatyczne narzędzie, „Wykop”, urządzenia, skrzynia, narzędzia za Wypluffki), `farma-noc` (czysta noc,
   wzrost bez usychania, deszcz / zraszacz / kroplówka, pory roku i mróz, upał i kompost, skrzynka i ulepszenia rano,
   pogoda 224 dni × 4 ziarna, gołębie i dziki z limitami, strach, płot, Tryb Przytulny, bez pułapki), `farma-ekonomia`
   (ceny, sprzedaż i odblokowania, sklepy i rangi, płacenie plonami, zamówienia, stan domyślny, normalizacja, dwa telefony,
-  bramka zapisu, symulator 120 dni), `farma-swiat` (mapa i nachodzenie, pole rośnie w górę, kolizje, ruch Sówki, gesty,
-  teksty, rysunki 53 roślin × 5 etapów, doniczka dnem na linii ziemi), `farma-grafiki` (grafiki F3: 31 roślin z rysunkiem
-  i plonem, etapy 0–4 z mrugnięciem bez wartości nieskończonych, rośliny bez rysunku F3 — stare rysunki, `paintPlant`
-  z `art`, moduł podłoża F3 z tymi samymi funkcjami co F2 — mapa na 4 poziomach płotu i 5 poziomach domu / szklarni,
-  wszystkie kafelki i urządzenia; `hash` i `shade`).
+  bramka zapisu, symulator 120 dni, rośliny premium — nie ma ich w Kozim Sklepiku, zamówieniach ani hicie dnia, siew Kalafiora o każdej porze roku,
+  Kozi kalafior w 13–27% z 400 siewów i zawsze ten sam wynik dla tego samego siewu, opis „Kalafior” do etapu 2,
+  „Wykop” oddaje nasiono Kalafiora, nasiona
+  do plecaka, uprawa i sprzedaż, pory roku), `farma-swiat` (mapa i nachodzenie, pole rośnie w górę, kolizje, ruch Sówki,
+  gesty, teksty, rysunki 55 roślin × 5 etapów, doniczka dnem na linii ziemi, **lądowanie** — ściany domu i szklarni,
+  obiekty, drzewa, las i płot zajęte, najbliższy wolny kafelek od strony Sówki, Sówka przed drzwiami i studnią,
+  **omijanie** — droga dookoła domu po wolnych kafelkach bez ścinania rogów, trasa ze skrótami, palec nad ścianą,
+  start na ścianie; `tail` i `trail`), `farma-grafiki` (grafiki F3: 33 rośliny z rysunkiem i plonem, etapy 0–4
+  z mrugnięciem bez wartości nieskończonych, rośliny bez rysunku F3 — rysunki Ogrodów, `paintPlant` = `paintFarmPlant`,
+  podłoże — mapa na 4 poziomach płotu i 5 poziomach domu / szklarni, wszystkie kafelki i urządzenia; `hash` i `shade`).
 - Pomiar płynności: `node scripts/perf-bench.cjs --gry farma` (2026-11-30, Chromium bez karty graficznej, profil Redmi, CPU ×4: spokój 59 kl./s ekranu przy 10 kl./s gry — rysowanie na żądanie, przeloty 48, przeciąganie 48, przy pełnej ostrości 2,0; bez deszczu i szkodników ok. 51; dla porównania Sowie Trójki 54 przy ruchach) — scenariusze „spokój (deszcz, gołębie, dziki)”, „przeloty po polu” i „przeciąganie palcem po grządkach” (pełne pole i ogród), profil Redmi Note 10 Pro, CPU ×4.
 - E2E (`tests/e2e/telefon/farma.spec.js`, 5 profili telefonów w Chromium, emulator): start (Poranek, HUD i pasek w oknie
   bez nachodzenia, ≥ 44 px, kafelek ≥ 40 px, bez dokumentu `farma` w bazie po nocy), stuknięcie i przeciąganie (przekop,
   siew, podlewanie 4 grządek), sen w domu (Kończysz dzień?, noc, Poranek, wzrost, deszcz 3. dnia), zbiór i miasteczko
   (Warsztat → konewka rano, targ, Kozi Sklepik), gołąb i dziki, dom (doniczka dnem na desce ± 1,5 px, podlanie, gałąź do
-  spania z Gniazdka), klawiatura, `?perf=1`, grafiki F3 (`?grafiki=f3`: hak `art()` = `"f3"`, pełne pole i ogród,
-  urządzenia, rozbudowa domu, szklarni i płotu — rośliny narysowane, tło przebudowane, bez błędów; bez parametru — `"f2"`).
-- Pomiar płynności grafik F3: `node scripts/perf-bench.cjs --gry farmaf3,farma` (scenariusze jak dla F2, adres
-  z `&grafiki=f3`). 2026-11-30, te same warunki: F3 — spokój 58, przeloty 43, przeciąganie 44 kl./s; F2 — 59, 48, 46
-  (pierwsza wersja F3 bez grządek z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
+  spania z Gniazdka), klawiatura, `?perf=1`, grafiki F3 (pełne pole i ogród, urządzenia, rozbudowa domu, szklarni
+  i płotu — rośliny narysowane, tło przebudowane, bez błędów), **Sówka nie ląduje na ścianie** (stuknięcie w ścianę domu
+  — ląduje obok; prawdziwe przeciągnięcie palcem przez dom z lewej na prawą — okrąża dom, kończy pod palcem, a każde
+  lądowanie po drodze wypada na wolnym kafelku).
+- Pomiar płynności grafik F3 (2026-11-30, przed włączeniem na stałe, `perf-bench` z tymi samymi scenariuszami): F3 —
+  spokój 58, przeloty 43, przeciąganie 44 kl./s; rysunki zastępcze F2 — 59, 48, 46 (pierwsza wersja F3 bez grządek
+  z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
 
-## 12. Odstępstwa od analizy i decyzje techniczne (F1–F2)
+## 12. Odstępstwa od analizy i decyzje techniczne (F1–F3)
 
-| Analiza                                                   | Jest                                                  | Dlaczego                                                          |
-| --------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)        | plony pola i ogrodu × 1,6 (rzodkiewka 29)             | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia |
-| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)  | „N dowolnych warzyw / kwiatów / roślin szklarniowych” | pora roku nie może blokować rozbudowy na cały rok                 |
-| —                                                         | czynność „Wykop” (roślina wraca jako nasiono)         | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze    |
-| pole rośnie „w bok i w dół” (makieta)                     | pole i ogród rosną **w górę** od ścieżki              | startowe grządki widać na ekranie razem z domem                   |
-| telewizor jako osobne ulepszenie                          | w „Dużym pokoju” (Stolarnia, poziom domu 1)           | jak w tabeli rozdz. 13.5                                          |
-| narzędzia Farmy za Wypluffki „tylko wygląd”               | mocniejsze, z ograniczoną liczbą użyć (50)            | decyzja właściciela z 2026-11-29 (W8a)                            |
-| wnętrza domu i szklarni, ulica miasteczka                 | arkusze z listą (zastępczo)                           | etapy F4 i F5                                                     |
-| zapis w trakcie dnia co 30 s                              | brak zapisu (podgląd)                                 | etap F9 (bramka zapisu)                                           |
-| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów | na polu i w ogrodzie własne rysunki F3 z konturem     | spójny styl z resztą pola (Ogrody rysują bez konturu)             |
-| antena na dachu od „Dużego pokoju”                        | antena po ulepszeniu „Antena” (F3)                    | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)  |
+| Analiza                                                   | Jest                                                                              | Dlaczego                                                          |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)        | plony pola i ogrodu × 1,6 (rzodkiewka 29)                                         | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia |
+| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)  | „N dowolnych warzyw / kwiatów / roślin szklarniowych”                             | pora roku nie może blokować rozbudowy na cały rok                 |
+| —                                                         | czynność „Wykop” (roślina wraca jako nasiono)                                     | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze    |
+| pole rośnie „w bok i w dół” (makieta)                     | pole i ogród rosną **w górę** od ścieżki                                          | startowe grządki widać na ekranie razem z domem                   |
+| telewizor jako osobne ulepszenie                          | w „Dużym pokoju” (Stolarnia, poziom domu 1)                                       | jak w tabeli rozdz. 13.5                                          |
+| narzędzia Farmy za Wypluffki „tylko wygląd”               | mocniejsze, z ograniczoną liczbą użyć (50)                                        | decyzja właściciela z 2026-11-29 (W8a)                            |
+| wnętrza domu i szklarni, ulica miasteczka                 | arkusze z listą (zastępczo)                                                       | etapy F4 i F5                                                     |
+| zapis w trakcie dnia co 30 s                              | brak zapisu (podgląd)                                                             | etap F9 (bramka zapisu)                                           |
+| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów | na polu i w ogrodzie własne rysunki F3 z konturem                                 | spójny styl z resztą pola (Ogrody rysują bez konturu)             |
+| antena na dachu od „Dużego pokoju”                        | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)  |
+| „sowa lata, więc bez szukania drogi” (rozdz. 6.2)         | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)             |
+| rzeczy Farmy za Wypluffki: narzędzia i wygląd             | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                   |
 
 ## 13. Co dalej
 
-F3 — obrazek z grafikami Farmy czeka na akceptację (`Analizy/ANALIZA_8_farma_grafiki_F3.png`; w grze z adresem
-`?grafiki=f3`) — po akceptacji (albo poprawkach) grafiki F3 staną się domyślne, a rysunki zastępcze F2 znikną; ikony
-narzędzi na pasku i plony w plecaku (`paintProduce`) — z ekwipunkiem w F6, gołębie i dziki — F7; F4 — wnętrza domu i szklarni na płótnie (doniczki z rysunkami z Ogrodów, telewizor, gałąź), pierwszy test
+F3 zakończony (grafiki zaakceptowane 2026-11-30); ikony narzędzi na pasku i plony w plecaku (`paintProduce`) —
+z ekwipunkiem w F6, gołębie i dziki — F7; F4 — wnętrza domu i szklarni na płótnie (doniczki z rysunkami z Ogrodów, telewizor, gałąź), pierwszy test
 na telefonie po F2/F4; F5 — ulica miasteczka z mieszkańcami; F6–F8 — reszta (urządzenia na mapie, pogoda, festyny,
 samouczek, dźwięk, strojenie); F9 — zapis i karta w Dziupli; F10 — poprawki; F11 — audyt kodu.
