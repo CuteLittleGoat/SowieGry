@@ -1,0 +1,1295 @@
+// Sowia Farma — grafiki podłoża, budynków, obiektów i urządzeń, etap F3 (Analiza 8, rozdz. 7, 13, 16.3; obrazek do
+// akceptacji: Analizy/ANALIZA_8_farma_grafiki_F3.png). Te same funkcje i parametry co w render/ground.js (rysunki
+// zastępcze F2), więc render/world.js przełącza się między nimi bez innych zmian (`?grafiki=f3` — podgląd do czasu
+// akceptacji). Jednostki świata: 1 = kafelek, kontekst ma już przekształcenie widoku.
+// Podłoże (trawa z kępkami i kwiatkami, ścieżki z kamyczkami, las, płot, budynki, obiekty, drzewa) rysuje się RAZ do
+// płótna całej mapy (render/world.js — „podłoże z pamięci”), więc może mieć więcej szczegółów; kafelki grządek
+// i urządzenia rysują się w każdej klatce — tylko kilka kształtów na kafelek.
+import { FENCE_VISITS } from "../../data/upgrades.js";
+import {
+  INK,
+  LINE,
+  TAU,
+  beak,
+  ell,
+  eye,
+  fillStroke,
+  hash,
+  leaf,
+  poly,
+  roundRect,
+  roundRectPath,
+  shade,
+  shadow,
+  shine,
+  stroke,
+} from "./kit.js";
+import { cloud } from "./plants.js";
+import { drawPlantBadges, drop, sparkle } from "../ground.js";
+
+// Znaczki stanu (kropelka, iskierka, „z”) zostają te same co w F2 — są czytelne i przetestowane.
+export { drawPlantBadges, drop, sparkle };
+
+export const COLORS = Object.freeze({
+  grass: "#a6dc86",
+  grassLight: "#b8e69a",
+  grassDark: "#86c76a",
+  path: "#ecd9ad",
+  pathEdge: "#d9be86",
+  pebble: "#cdb07a",
+  forest: "#2f7d55",
+  forestBack: "#256847",
+  tree: "#4fae6a",
+  treeDark: "#3a9459",
+  trunk: "#8a5a3b",
+  soil: "#c98d5a",
+  soilRow: "#ad7347",
+  soilLight: "#dba274",
+  soilWet: "#87573a",
+  soilWetRow: "#6b4229",
+  soilWetLight: "#a06d4a",
+  stone: "#c9c3d3",
+  stoneDark: "#a29bb0",
+  wood: "#d9a86c",
+  woodDark: "#b07a47",
+  wall: "#f6dca8",
+  wallLine: "#e3c084",
+  roof: "#e2725b",
+  roofDark: "#c45a45",
+  glass: "#d6f1f7",
+  glassEdge: "#ffffff",
+  water: "#5cc8e8",
+  gold: "#f4c542",
+  white: "#ffffff",
+});
+
+// ---------- Trawa, ścieżki, las ----------
+
+function tuft(context, x, y, size, color = COLORS.grassDark) {
+  for (const [dx, angle, length] of [
+    [-0.05, -0.45, 0.7],
+    [0, 0, 1],
+    [0.05, 0.45, 0.75],
+  ])
+    stroke(
+      context,
+      [
+        [x + dx * size * 4, y],
+        [x + dx * size * 4 + Math.sin(angle) * size * length, y - Math.cos(angle) * size * length],
+      ],
+      color,
+      size * 0.28,
+    );
+}
+
+function meadowFlower(context, x, y, r, color) {
+  context.fillStyle = color;
+  for (let index = 0; index < 5; index += 1) {
+    const a = (index / 5) * TAU;
+    context.beginPath();
+    context.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.45, 0, TAU);
+    context.fill();
+  }
+  context.fillStyle = COLORS.gold;
+  context.beginPath();
+  context.arc(x, y, r * 0.35, 0, TAU);
+  context.fill();
+}
+
+/** Ozdoby trawy na kafelku (x, y) — z ziarnem kafelka, zawsze te same: kępki, kwiatki, jaśniejsze plamki. */
+function grassDecor(context, x, y) {
+  const roll = hash(x, y, 1);
+  if (hash(x, y, 7) < 0.3) {
+    context.fillStyle = "rgba(255, 255, 255, 0.09)";
+    context.beginPath();
+    context.ellipse(x + 0.3 + hash(x, y, 8) * 0.4, y + 0.3 + hash(x, y, 9) * 0.4, 0.3, 0.16, 0, 0, TAU);
+    context.fill();
+  }
+  const px = x + 0.2 + hash(x, y, 2) * 0.6;
+  const py = y + 0.3 + hash(x, y, 3) * 0.55;
+  if (roll < 0.45) tuft(context, px, py, 0.12);
+  else if (roll < 0.55)
+    meadowFlower(context, px, py, 0.06, ["#ffffff", "#ffd6e0", "#fff3a8"][Math.floor(hash(x, y, 4) * 3)]);
+  else if (roll < 0.6) {
+    meadowFlower(context, px, py, 0.05, "#ffffff");
+    meadowFlower(context, px + 0.14, py + 0.06, 0.045, "#ffd6e0");
+  }
+  if (hash(x, y, 5) < 0.3) tuft(context, x + 0.15 + hash(x, y, 6) * 0.7, y + 0.85, 0.09);
+}
+
+/** Pas ścieżki od (x0, y0) do (x1, y1) (prostokąt w kafelkach) — piasek z kamyczkami i trawą nachodzącą na brzegi. */
+function pathBand(context, x0, y0, x1, y1, horizontal) {
+  roundRectPath(context, x0, y0, x1 - x0, y1 - y0, 0.3);
+  context.fillStyle = COLORS.path;
+  context.fill();
+  context.lineWidth = 0.05;
+  context.strokeStyle = COLORS.pathEdge;
+  context.stroke();
+  const from = Math.floor(horizontal ? x0 : y0);
+  const to = Math.ceil(horizontal ? x1 : y1);
+  for (let at = from; at < to; at += 1) {
+    for (let index = 0; index < 3; index += 1) {
+      const along = at + hash(at, index, horizontal ? 11 : 12);
+      const across = 0.15 + hash(at, index, horizontal ? 13 : 14) * 0.7;
+      const px = horizontal ? along : x0 + (x1 - x0) * across;
+      const py = horizontal ? y0 + (y1 - y0) * across : along;
+      if (px < x0 + 0.1 || px > x1 - 0.1 || py < y0 + 0.1 || py > y1 - 0.1) continue;
+      ell(context, px, py, 0.06, 0.04, index ? COLORS.pebble : "#f7ebcf", 0);
+    }
+    // Trawa nachodząca na brzeg ścieżki.
+    if (hash(at, 3, 15) < 0.5) {
+      const edge = hash(at, 4, 16) < 0.5;
+      if (horizontal) tuft(context, at + 0.5, edge ? y0 + 0.08 : y1 + 0.02, 0.1);
+      else tuft(context, edge ? x0 + 0.05 : x1 - 0.05, at + 0.6, 0.1);
+    }
+  }
+}
+
+function roundTree(context, x, y, scale = 1, tone = COLORS.tree, fruit = null) {
+  shadow(context, x, y + 0.02 * scale, 0.32 * scale, 0.08 * scale);
+  roundRect(context, x - 0.08 * scale, y - 0.38 * scale, 0.16 * scale, 0.4 * scale, 0.05 * scale, COLORS.trunk, LINE);
+  cloud(
+    context,
+    [
+      [x, y - 0.68 * scale, 0.3 * scale],
+      [x - 0.25 * scale, y - 0.5 * scale, 0.22 * scale],
+      [x + 0.25 * scale, y - 0.5 * scale, 0.22 * scale],
+      [x - 0.12 * scale, y - 0.85 * scale, 0.2 * scale],
+      [x + 0.14 * scale, y - 0.86 * scale, 0.19 * scale],
+    ],
+    tone,
+    LINE,
+  );
+  context.beginPath();
+  context.arc(x - 0.08 * scale, y - 0.82 * scale, 0.15 * scale, 3.5, 5.0);
+  context.lineWidth = 0.04 * scale;
+  context.strokeStyle = shade(tone, 0.35);
+  context.lineCap = "round";
+  context.stroke();
+  if (fruit) {
+    for (const [dx, dy] of [
+      [-0.2, -0.55],
+      [0.18, -0.68],
+      [0.02, -0.45],
+      [-0.05, -0.9],
+    ])
+      ell(context, x + dx * scale, y + dy * scale, 0.05 * scale, 0.05 * scale, fruit, LINE * 0.7);
+  }
+}
+
+function pineTree(context, x, y, scale = 1, tone = COLORS.treeDark) {
+  shadow(context, x, y + 0.02 * scale, 0.28 * scale, 0.07 * scale);
+  roundRect(context, x - 0.06 * scale, y - 0.22 * scale, 0.12 * scale, 0.24 * scale, 0.04 * scale, COLORS.trunk, LINE);
+  for (const [top, width, base] of [
+    [0.55, 0.36, 0.18],
+    [0.8, 0.29, 0.45],
+    [1.02, 0.21, 0.7],
+  ])
+    poly(
+      context,
+      [
+        [x, y - top * scale - 0.14 * scale],
+        [x + width * scale, y - base * scale],
+        [x - width * scale, y - base * scale],
+      ],
+      tone,
+    );
+}
+
+function mushroom(context, x, y, r) {
+  roundRect(context, x - r * 0.35, y - r * 0.9, r * 0.7, r * 0.9, r * 0.2, "#fff6e3", LINE * 0.7);
+  context.beginPath();
+  context.ellipse(x, y - r * 0.9, r, r * 0.7, 0, Math.PI, TAU);
+  context.closePath();
+  fillStroke(context, "#e8465a", LINE * 0.7);
+  ell(context, x - r * 0.4, y - r * 1.2, r * 0.15, r * 0.12, "#ffffff", 0);
+  ell(context, x + r * 0.3, y - r * 1.3, r * 0.12, r * 0.1, "#ffffff", 0);
+}
+
+/** Tło mapy: trawa z ozdobami, ścieżka i droga do miasteczka, skraj lasu i płot (wygląd według poziomu płotu). */
+export function drawTerrain(context, scene, state, x0, y0, x1, y1) {
+  context.fillStyle = COLORS.grass;
+  context.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  for (let y = Math.max(y0, scene.forestRows); y <= y1; y += 1)
+    for (let x = x0; x <= x1; x += 1) grassDecor(context, x, y);
+  // Ścieżka (rzędy obok siebie łączą się w jeden pas) i droga do miasteczka.
+  const rows = [...scene.pathRows].sort((a, b) => a - b);
+  const [left, right] = scene.roadColumns;
+  pathBand(context, left + 0.12, scene.roadFrom - 0.5, right + 0.88, scene.h + 0.5, false);
+  pathBand(context, x0 - 0.5, rows[0] + 0.12, x1 + 1.5, rows[rows.length - 1] + 0.88, true);
+  if (y0 < scene.forestRows) drawForest(context, scene, x0, x1);
+  if (scene.fenceY >= y0 && scene.fenceY <= y1) drawFence(context, scene, state, x0, x1);
+}
+
+function drawForest(context, scene, x0, x1) {
+  context.fillStyle = COLORS.forestBack;
+  context.fillRect(x0, 0, x1 - x0 + 1, scene.forestRows);
+  for (let y = 0; y < scene.forestRows; y += 1) {
+    for (let x = Math.max(-1, x0 - 1); x <= x1 + 1; x += 1) {
+      const jitter = (hash(x, y, 21) - 0.5) * 0.3;
+      const scale = 0.95 + hash(x, y, 22) * 0.25;
+      const base = y + 0.95;
+      if (hash(x, y, 23) < 0.35)
+        pineTree(context, x + 0.5 + jitter, base, scale * 1.1, y % 2 ? COLORS.treeDark : "#2f8a55");
+      else roundTree(context, x + 0.5 + jitter, base, scale, y % 2 ? COLORS.tree : COLORS.treeDark);
+    }
+  }
+  // Grzybki i kępki pod lasem.
+  for (let x = x0; x <= x1; x += 1) {
+    if (hash(x, 0, 24) < 0.18) mushroom(context, x + 0.3 + hash(x, 1, 25) * 0.4, scene.forestRows - 0.02, 0.09);
+  }
+}
+
+/** Płot w rzędzie `scene.fenceY` od kolumny x0 do x1 (wygląd według poziomu płotu) i brama do Lasu. */
+export function drawFence(context, scene, state, x0, x1) {
+  const level = Math.min(FENCE_VISITS.length - 1, state.levels.plot || 0);
+  const y = scene.fenceY;
+  if (level === FENCE_VISITS.length - 1) {
+    // Kamienny murek porośnięty kwiatami.
+    for (let x = x0; x <= x1; x += 1) {
+      if (x === scene.gateX) continue;
+      for (const [dx, dy, w] of [
+        [0.02, 0.5, 0.5],
+        [0.5, 0.5, 0.48],
+        [0.25, 0.25, 0.52],
+      ])
+        roundRect(context, x + dx, y + dy, w, 0.28, 0.1, hash(x, dx * 10, 31) < 0.5 ? COLORS.stone : "#d8d3e0", LINE);
+      if (hash(x, y, 32) < 0.5) {
+        leaf(context, x + 0.3, y + 0.28, 0.16, 0.06, -0.8, "#5cb85f", { vein: false });
+        meadowFlower(context, x + 0.62, y + 0.24, 0.06, hash(x, y, 33) < 0.5 ? "#ff9fb2" : "#fff3a8");
+      }
+    }
+    drawGate(context, scene, y, level);
+    return;
+  }
+  const colors = ["#b8a58c", COLORS.wood, "#e0b866"];
+  const color = colors[level];
+  // Poprzeczki (żerdzie) za sztachetami.
+  for (const rail of level === 0 ? [0.45] : [0.38, 0.66])
+    roundRect(context, x0 - 0.5, y + rail, x1 - x0 + 2, 0.1, 0.05, shade(color, -0.12), LINE * 0.8);
+  for (let x = x0; x <= x1; x += 1) {
+    if (x === scene.gateX) continue;
+    for (const offset of level === 0 ? [0.5] : [0.28, 0.72]) {
+      // Stary płotek: co trzecia sztacheta krótsza i krzywa (połamana).
+      const broken = level === 0 && x % 3 === 1;
+      context.save();
+      context.translate(x + offset, y + 0.92);
+      if (broken) context.rotate(0.28);
+      const height = broken ? 0.5 : level === 2 ? 0.82 : 0.78;
+      if (level === 1) {
+        // Płot z patyków: nieregularne patyki ze sznurkiem.
+        roundRect(context, -0.05, -height - hash(x, offset * 10, 34) * 0.08, 0.1, height, 0.05, color, LINE * 0.8);
+      } else {
+        context.beginPath();
+        context.moveTo(-0.08, 0);
+        context.lineTo(-0.08, -height + 0.08);
+        context.lineTo(0, -height);
+        context.lineTo(0.08, -height + 0.08);
+        context.lineTo(0.08, 0);
+        context.closePath();
+        fillStroke(context, color, LINE * 0.8);
+      }
+      context.restore();
+    }
+    if (level === 1) {
+      // Sznurek na skrzyżowaniach.
+      stroke(
+        context,
+        [
+          [x + 0.22, y + 0.42],
+          [x + 0.34, y + 0.48],
+        ],
+        "#fff6e3",
+        0.03,
+      );
+    }
+    if (level === 2) {
+      // Wiklina: przeplatane pasy i dzwoneczki.
+      context.strokeStyle = shade(color, -0.25);
+      context.lineWidth = 0.025;
+      context.beginPath();
+      for (const yy of [0.5, 0.56]) {
+        context.moveTo(x, y + yy);
+        context.quadraticCurveTo(x + 0.5, y + yy + 0.06, x + 1, y + yy);
+      }
+      context.stroke();
+      if (x % 2 === 0) ell(context, x + 0.5, y + 0.3, 0.05, 0.05, COLORS.gold, LINE * 0.6);
+    }
+  }
+  drawGate(context, scene, y, level);
+}
+
+/** Brama do Lasu — zamknięta (furtka na przyszłe przygody; walka z ćmami w drugim etapie). */
+function drawGate(context, scene, y, level) {
+  const x = scene.gateX;
+  for (const side of [0.06, 0.82]) roundRect(context, x + side, y + 0.02, 0.12, 0.95, 0.05, COLORS.trunk, LINE);
+  roundRect(context, x + 0.16, y + 0.2, 0.68, 0.68, 0.08, level === 3 ? "#b8b0c4" : COLORS.woodDark, LINE);
+  for (const dx of [0.33, 0.5, 0.67])
+    stroke(
+      context,
+      [
+        [x + dx, y + 0.24],
+        [x + dx, y + 0.84],
+      ],
+      shade(COLORS.woodDark, -0.2),
+      0.02,
+    );
+  stroke(
+    context,
+    [
+      [x + 0.2, y + 0.82],
+      [x + 0.8, y + 0.26],
+    ],
+    shade(COLORS.woodDark, -0.2),
+    0.04,
+  );
+  // Kłódka i sowia buzia wyrzeźbiona na bramie.
+  ell(context, x + 0.5, y + 0.55, 0.11, 0.1, COLORS.gold, LINE * 0.8);
+  roundRect(context, x + 0.47, y + 0.53, 0.06, 0.07, 0.02, INK, 0);
+}
+
+// ---------- Kafelki miejsc uprawy ----------
+
+// Kafelki grządek rysują się w KAŻDEJ klatce (kilkadziesiąt na ekranie), a rysunek F3 ma kilka kształtów z konturem —
+// dlatego każdy rodzaj kafelka (trawa, kamień, pieniek, grządka sucha / mokra, z nawozem) rysuje się raz do małego
+// płótna w gęstości ekranu, a w klatce jest jedno `drawImage` (jak rośliny w render/crops.js; Analiza 6). Margines
+// TILE_PAD wokół kafelka mieści kontur i cień.
+const TILE_PAD = 0.06;
+const TILE_CACHE_LIMIT = 64;
+const tileCache = new Map();
+const tileKey = (tile) =>
+  tile.t === "grzadka" || tile.t === "stol"
+    ? `${tile.t}|${(tile.wet || 0) > 0 ? 1 : 0}|${tile.fert || ""}`
+    : tile.t || "trawa";
+
+/**
+ * Kafelek miejsca uprawy (bez rośliny). Z `ppu` (piksele na kafelek) — gotowy obrazek z pamięci; bez `ppu` (obrazek
+ * do akceptacji, testy) — rysowanie wprost.
+ */
+export function drawAreaTile(context, x, y, tile, ppu = 0) {
+  if (ppu >= 8 && typeof document !== "undefined") {
+    const px = Math.round(ppu);
+    const key = `${tileKey(tile)}|${px}`;
+    let image = tileCache.get(key);
+    if (!image) {
+      if (tileCache.size >= TILE_CACHE_LIMIT) tileCache.clear();
+      image = document.createElement("canvas");
+      image.width = image.height = Math.ceil(px * (1 + TILE_PAD * 2));
+      const paint = image.getContext("2d");
+      paint.setTransform(px, 0, 0, px, px * TILE_PAD, px * TILE_PAD);
+      paintAreaTile(paint, 0, 0, tile);
+      tileCache.set(key, image);
+    }
+    context.drawImage(image, x - TILE_PAD, y - TILE_PAD, image.width / px, image.height / px);
+    return;
+  }
+  paintAreaTile(context, x, y, tile);
+}
+
+/** Rysunek kafelka: trawa do przekopania, kamień, pieniek albo grządka (sucha / mokra, z nawozem). */
+function paintAreaTile(context, x, y, tile) {
+  if (tile.t === "kamien") {
+    shadow(context, x + 0.5, y + 0.78, 0.34, 0.08);
+    ell(context, x + 0.58, y + 0.62, 0.2, 0.16, COLORS.stoneDark);
+    ell(context, x + 0.42, y + 0.6, 0.27, 0.22, COLORS.stone);
+    shine(context, x + 0.33, y + 0.5, 0.08, 0.05, -0.4, 0.6);
+    stroke(
+      context,
+      [
+        [x + 0.48, y + 0.46],
+        [x + 0.52, y + 0.58],
+        [x + 0.46, y + 0.68],
+      ],
+      COLORS.stoneDark,
+      0.025,
+    );
+    ell(context, x + 0.62, y + 0.44, 0.07, 0.035, "#7cc96a", 0);
+    return;
+  }
+  if (tile.t === "pien") {
+    shadow(context, x + 0.5, y + 0.8, 0.34, 0.08);
+    context.beginPath();
+    context.moveTo(x + 0.24, y + 0.5);
+    context.lineTo(x + 0.22, y + 0.76);
+    context.quadraticCurveTo(x + 0.5, y + 0.86, x + 0.78, y + 0.76);
+    context.lineTo(x + 0.76, y + 0.5);
+    context.closePath();
+    fillStroke(context, COLORS.trunk);
+    for (const dx of [0.36, 0.5, 0.64])
+      stroke(
+        context,
+        [
+          [x + dx, y + 0.58],
+          [x + dx, y + 0.76],
+        ],
+        shade(COLORS.trunk, -0.2),
+        0.02,
+      );
+    ell(context, x + 0.5, y + 0.5, 0.26, 0.11, COLORS.wood);
+    ell(context, x + 0.5, y + 0.5, 0.15, 0.06, shade(COLORS.wood, 0.2), LINE * 0.5);
+    ell(context, x + 0.5, y + 0.5, 0.05, 0.02, shade(COLORS.wood, -0.2), 0);
+    leaf(context, x + 0.74, y + 0.56, 0.16, 0.06, 0.7, "#5cb85f", { vein: false });
+    return;
+  }
+  if (tile.t !== "grzadka" && tile.t !== "stol") {
+    // Trawa w miejscu uprawy: jaśniejsza ramka — widać, że tu można kopać.
+    roundRectPath(context, x + 0.08, y + 0.1, 0.84, 0.8, 0.16);
+    context.fillStyle = "rgba(255, 255, 255, 0.14)";
+    context.fill();
+    context.setLineDash([0.08, 0.08]);
+    context.lineWidth = 0.025;
+    context.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    context.stroke();
+    context.setLineDash([]);
+    return;
+  }
+  const wet = (tile.wet || 0) > 0;
+  roundRect(context, x + 0.05, y + 0.08, 0.9, 0.86, 0.16, wet ? COLORS.soilWet : COLORS.soil, LINE);
+  // Górna krawędź jaśniejsza (grządka jest lekko wypukła) i trzy bruzdy.
+  roundRect(context, x + 0.12, y + 0.13, 0.76, 0.12, 0.06, wet ? COLORS.soilWetLight : COLORS.soilLight, 0);
+  context.strokeStyle = wet ? COLORS.soilWetRow : COLORS.soilRow;
+  context.lineWidth = 0.045;
+  context.lineCap = "round";
+  context.beginPath();
+  for (const row of [0.38, 0.58, 0.78]) {
+    context.moveTo(x + 0.18, y + row);
+    context.quadraticCurveTo(x + 0.5, y + row + 0.04, x + 0.82, y + row);
+  }
+  context.stroke();
+  if (wet) shine(context, x + 0.3, y + 0.5, 0.12, 0.03, -0.1, 0.25);
+  if (tile.fert) {
+    const golden = tile.fert === "zloty" || tile.fert === "wypluffkowy";
+    const color = golden
+      ? COLORS.gold
+      : tile.fert === "wodny"
+        ? COLORS.water
+        : tile.fert === "kompost"
+          ? "#6b8f3a"
+          : "#fff6e3";
+    for (const [dx, dy] of [
+      [0.22, 0.3],
+      [0.74, 0.48],
+      [0.36, 0.7],
+      [0.6, 0.27],
+    ])
+      ell(context, x + dx, y + dy, 0.032, 0.026, color, LINE * 0.4);
+  }
+  if (wet) drop(context, x + 0.82, y + 0.24, 0.07);
+}
+
+// ---------- Urządzenia (zraszacze, strachy-sowy) ----------
+
+function sprinklerWater(context, cx, cy, time, spread) {
+  context.fillStyle = COLORS.water;
+  for (let index = 0; index < 6; index += 1) {
+    const phase = (time * 1.4 + index / 6) % 1;
+    const angle = (index / 6) * TAU + time * 0.8;
+    context.globalAlpha = 0.9 * (1 - phase);
+    context.beginPath();
+    context.arc(
+      cx + Math.cos(angle) * spread * phase,
+      cy - Math.sin(phase * Math.PI) * 0.22 + Math.sin(angle) * 0.08 * phase,
+      0.035,
+      0,
+      TAU,
+    );
+    context.fill();
+  }
+  context.globalAlpha = 1;
+}
+
+/** Urządzenie na kafelku: zraszacz (1 — zwykły, 2 — miedziany, 3 — złoty obrotowy, 4 — fontanna-humbak) albo
+ * strach-sowa (1 — słomiany, 2 — drewniany, 3 — obraca głową i mruga, 4 — duży Puchacz). */
+export function drawDevice(context, x, y, key, time = 0) {
+  const [kind, levelText] = String(key).split(":");
+  const level = Math.max(1, Math.min(4, Number(levelText) || 1));
+  const cx = x + 0.5;
+  if (kind === "zraszacz") {
+    shadow(context, cx, y + 0.8, 0.22, 0.06);
+    if (level === 4) {
+      // Humbak: niebieski grzbiet z płetwą, fontanna z nozdrza.
+      ell(context, cx, y + 0.62, 0.32, 0.2, "#4d9de0");
+      ell(context, cx + 0.02, y + 0.7, 0.24, 0.1, "#dff5fb", 0);
+      poly(
+        context,
+        [
+          [cx - 0.3, y + 0.56],
+          [cx - 0.46, y + 0.42],
+          [cx - 0.42, y + 0.64],
+        ],
+        "#4d9de0",
+      );
+      eye(context, cx + 0.16, y + 0.58, 0.04);
+      stroke(
+        context,
+        [
+          [cx + 0.02, y + 0.44],
+          [cx - 0.08, y + 0.22],
+          [cx - 0.16, y + 0.3],
+        ],
+        "#bfe9f7",
+        0.04,
+      );
+      stroke(
+        context,
+        [
+          [cx + 0.02, y + 0.44],
+          [cx + 0.12, y + 0.22],
+          [cx + 0.2, y + 0.3],
+        ],
+        "#bfe9f7",
+        0.04,
+      );
+      sprinklerWater(context, cx, y + 0.3, time, 0.42);
+      return;
+    }
+    const metal = ["#c9c3d3", "#d9824b", COLORS.gold][level - 1];
+    ell(context, cx, y + 0.76, 0.2, 0.08, "#8f88a3");
+    roundRect(context, cx - 0.045, y + 0.36, 0.09, 0.4, 0.03, shade(metal, -0.1));
+    if (level === 1) {
+      ell(context, cx, y + 0.36, 0.1, 0.06, metal);
+    } else {
+      // Ramiona z dyszami (miedziany — krzyżyk, złoty — obracające się ramiona).
+      const turn = level === 3 ? time * 2 : 0;
+      for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+        const ax = Math.cos(angle + turn) * 0.18;
+        const ay = Math.sin(angle + turn) * 0.06;
+        stroke(
+          context,
+          [
+            [cx, y + 0.36],
+            [cx + ax, y + 0.36 + ay],
+          ],
+          INK,
+          0.06,
+        );
+        stroke(
+          context,
+          [
+            [cx, y + 0.36],
+            [cx + ax, y + 0.36 + ay],
+          ],
+          metal,
+          0.03,
+        );
+      }
+      ell(context, cx, y + 0.34, 0.07, 0.05, shade(metal, 0.2));
+    }
+    shine(context, cx - 0.03, y + 0.5, 0.012, 0.08, 0, 0.6);
+    sprinklerWater(context, cx, y + 0.32, time, 0.2 + level * 0.08);
+    return;
+  }
+  if (kind === "strach") {
+    shadow(context, cx, y + 0.86, 0.2, 0.05);
+    roundRect(context, cx - 0.035, y + 0.38, 0.07, 0.5, 0.03, COLORS.trunk);
+    const big = level === 4 ? 1.22 : 1;
+    const turn = level === 3 ? Math.sin(time * 1.2) * 0.05 : 0;
+    const blink = level >= 3 && (time + x) % 4 < 0.15;
+    const body = ["#e8c86a", "#b07a52", "#a0683f", "#8a5530"][level - 1];
+    const belly = ["#f5e2a0", "#f0d9b5", "#f0d9b5", "#e8c99a"][level - 1];
+    const by = y + 0.38;
+    // Skrzydła na poprzeczce.
+    roundRect(context, cx - 0.32 * big, by - 0.04, 0.64 * big, 0.07, 0.03, COLORS.trunk, LINE * 0.8);
+    ell(context, cx - 0.22 * big, by + 0.02, 0.1 * big, 0.14 * big, shade(body, -0.1), LINE, 0.5);
+    ell(context, cx + 0.22 * big, by + 0.02, 0.1 * big, 0.14 * big, shade(body, -0.1), LINE, -0.5);
+    ell(context, cx, by, 0.2 * big, 0.24 * big, body);
+    ell(context, cx, by + 0.06 * big, 0.12 * big, 0.14 * big, belly, 0);
+    if (level === 1) {
+      // Słomiane źdźbła i kapelusz.
+      for (const dx of [-0.08, 0, 0.08])
+        stroke(
+          context,
+          [
+            [cx + dx, by + 0.2],
+            [cx + dx * 1.5, by + 0.3],
+          ],
+          "#d9b04a",
+          0.02,
+        );
+    }
+    const hx = cx + turn;
+    const hy = by - 0.26 * big;
+    ell(context, hx, hy, 0.19 * big, 0.16 * big, body);
+    if (level >= 2) {
+      // Uszka (pióra) — Puchacz ma duże.
+      for (const side of [-1, 1])
+        poly(
+          context,
+          [
+            [hx + side * 0.1 * big, hy - 0.1 * big],
+            [hx + side * (level === 4 ? 0.2 : 0.15) * big, hy - (level === 4 ? 0.28 : 0.2) * big],
+            [hx + side * 0.17 * big, hy - 0.05 * big],
+          ],
+          body,
+          LINE * 0.8,
+        );
+    }
+    ell(context, hx - 0.075 * big, hy + 0.01, 0.07 * big, 0.07 * big, belly, 0);
+    ell(context, hx + 0.075 * big, hy + 0.01, 0.07 * big, 0.07 * big, belly, 0);
+    if (level === 1) {
+      // Guziki zamiast oczu i słomkowy kapelusz.
+      ell(context, hx - 0.07, hy, 0.03, 0.03, INK, 0);
+      ell(context, hx + 0.07, hy, 0.03, 0.03, INK, 0);
+      ell(context, hx, hy - 0.13, 0.25, 0.05, "#e0b84a", LINE * 0.8);
+      context.beginPath();
+      context.ellipse(hx, hy - 0.14, 0.13, 0.11, 0, Math.PI, TAU);
+      context.closePath();
+      fillStroke(context, "#e0b84a", LINE * 0.8);
+      roundRect(context, hx - 0.13, hy - 0.19, 0.26, 0.04, 0.02, "#e8465a", 0);
+    } else {
+      eye(context, hx - 0.075 * big, hy + 0.005, 0.055 * big, blink);
+      eye(context, hx + 0.075 * big, hy + 0.005, 0.055 * big, blink);
+      if (level === 4) {
+        // Pomarańczowe tęczówki Puchacza.
+        context.globalAlpha = blink ? 0 : 0.55;
+        ell(context, hx - 0.075 * big, hy + 0.015, 0.035 * big, 0.035 * big, "#f59e3b", 0);
+        ell(context, hx + 0.075 * big, hy + 0.015, 0.035 * big, 0.035 * big, "#f59e3b", 0);
+        context.globalAlpha = 1;
+      }
+    }
+    beak(context, hx, hy + 0.06 * big, 0.03 * big);
+  }
+}
+
+// ---------- Budynki ----------
+
+function shingles(context, points, color, rows, top, bottom) {
+  context.save();
+  context.beginPath();
+  points.forEach(([px, py], index) => (index ? context.lineTo(px, py) : context.moveTo(px, py)));
+  context.closePath();
+  context.clip();
+  context.strokeStyle = shade(color, -0.18);
+  context.lineWidth = 0.03;
+  const minX = Math.min(...points.map(([px]) => px));
+  const maxX = Math.max(...points.map(([px]) => px));
+  for (let row = 0; row < rows; row += 1) {
+    const yy = top + ((bottom - top) * (row + 1)) / (rows + 0.3);
+    const offset = row % 2 ? 0.18 : 0;
+    context.beginPath();
+    for (let xx = minX - 0.4 + offset; xx < maxX + 0.4; xx += 0.36) {
+      context.moveTo(xx + 0.36, yy);
+      context.arc(xx + 0.18, yy, 0.18, 0, Math.PI);
+    }
+    context.stroke();
+  }
+  context.restore();
+}
+
+function window4(context, x, y, w, h, { box = true, shutters = true } = {}) {
+  if (shutters) {
+    roundRect(context, x - w * 0.38, y, w * 0.34, h, 0.04, "#7cc96a", LINE * 0.9);
+    roundRect(context, x + w * 1.04, y, w * 0.34, h, 0.04, "#7cc96a", LINE * 0.9);
+  }
+  roundRect(context, x, y, w, h, 0.08, "#9fd8ef", LINE);
+  shine(context, x + w * 0.3, y + h * 0.3, w * 0.12, h * 0.25, 0.5, 0.6);
+  stroke(
+    context,
+    [
+      [x + w / 2, y + 0.02],
+      [x + w / 2, y + h - 0.02],
+    ],
+    COLORS.white,
+    0.05,
+  );
+  stroke(
+    context,
+    [
+      [x + 0.02, y + h / 2],
+      [x + w - 0.02, y + h / 2],
+    ],
+    COLORS.white,
+    0.05,
+  );
+  roundRect(context, x, y, w, h, 0.08, null, LINE);
+  if (box) {
+    // Skrzynka z kwiatkami pod oknem.
+    roundRect(context, x - 0.06, y + h - 0.02, w + 0.12, 0.14, 0.04, COLORS.woodDark, LINE * 0.9);
+    for (let index = 0; index < 4; index += 1) {
+      const fx = x + (w * (index + 0.5)) / 4;
+      leaf(context, fx, y + h, 0.1, 0.04, index % 2 ? 0.5 : -0.5, "#5cb85f", { vein: false, lw: LINE * 0.6 });
+      ell(context, fx, y + h - 0.06, 0.04, 0.04, ["#ff9fb2", "#f4c542", "#ffffff", "#e8465a"][index], LINE * 0.6);
+    }
+  }
+}
+
+function drawHouse(context, building, state) {
+  const { x, y, w, h } = building;
+  const level = state.levels.dom || 0;
+  const wallTop = y + 1.55;
+  const wallBottom = y + h - 0.05;
+  const left = x + 0.3;
+  const right = x + w - 0.3;
+  shadow(context, x + w / 2, wallBottom, w / 2 - 0.1, 0.12, 0.2);
+  // Komin z dymkiem.
+  roundRect(context, x + w - 1.35, y + 0.35, 0.36, 0.9, 0.05, "#c96b5a", LINE);
+  roundRect(context, x + w - 1.42, y + 0.28, 0.5, 0.14, 0.04, "#b65a4a", LINE);
+  for (const [dx, dy, r] of [
+    [0.0, -0.05, 0.12],
+    [0.15, -0.25, 0.15],
+    [0.05, -0.48, 0.12],
+  ])
+    ell(context, x + w - 1.17 + dx, y + 0.22 + dy, r, r * 0.85, "rgba(255, 255, 255, 0.85)", LINE * 0.6);
+  // Ściany z desek i kamienny cokół.
+  roundRect(context, left, wallTop, right - left, wallBottom - wallTop, 0.08, COLORS.wall);
+  context.strokeStyle = COLORS.wallLine;
+  context.lineWidth = 0.025;
+  context.beginPath();
+  for (let yy = wallTop + 0.32; yy < wallBottom - 0.3; yy += 0.32) {
+    context.moveTo(left + 0.05, yy);
+    context.lineTo(right - 0.05, yy);
+  }
+  context.stroke();
+  roundRect(context, left - 0.04, wallBottom - 0.28, right - left + 0.08, 0.3, 0.08, COLORS.stone);
+  for (let xx = left + 0.2; xx < right - 0.1; xx += 0.42)
+    stroke(
+      context,
+      [
+        [xx, wallBottom - 0.26],
+        [xx, wallBottom - 0.02],
+      ],
+      COLORS.stoneDark,
+      0.025,
+    );
+  // Dach z dachówkami (łuski), okrągłe sowie okienko w szczycie.
+  const roof = [
+    [x - 0.12, y + 1.72],
+    [x + w / 2, y + 0.12],
+    [x + w + 0.12, y + 1.72],
+  ];
+  poly(context, roof, COLORS.roof, LINE * 1.2);
+  shingles(context, roof, COLORS.roof, 4, y + 0.12, y + 1.72);
+  roundRect(context, x - 0.16, y + 1.62, w + 0.32, 0.16, 0.08, COLORS.roofDark, LINE);
+  ell(context, x + w / 2, y + 1.05, 0.3, 0.3, COLORS.wall, LINE);
+  ell(context, x + w / 2, y + 1.05, 0.21, 0.21, "#9fd8ef", LINE * 0.8);
+  // Sowia buzia w okienku (Ciocia Ula zostawiła sowią lampkę).
+  ell(context, x + w / 2 - 0.08, y + 1.03, 0.06, 0.06, COLORS.white, LINE * 0.6);
+  ell(context, x + w / 2 + 0.08, y + 1.03, 0.06, 0.06, COLORS.white, LINE * 0.6);
+  ell(context, x + w / 2 - 0.08, y + 1.04, 0.028, 0.028, INK, 0);
+  ell(context, x + w / 2 + 0.08, y + 1.04, 0.028, 0.028, INK, 0);
+  beak(context, x + w / 2, y + 1.1, 0.03);
+  if (level >= 3) {
+    // Strych-sypialnia: okno dachowe.
+    poly(
+      context,
+      [
+        [x + 0.9, y + 1.25],
+        [x + 1.2, y + 0.85],
+        [x + 1.5, y + 1.25],
+      ],
+      COLORS.roofDark,
+    );
+    roundRect(context, x + 1.02, y + 1.08, 0.36, 0.26, 0.05, "#9fd8ef", LINE * 0.8);
+  }
+  if (state.levels.antena) {
+    // Antena (prognoza na 3 dni — ulepszenie „Antena” w Stolarni).
+    stroke(
+      context,
+      [
+        [x + w - 1.9, y + 0.78],
+        [x + w - 1.9, y + 0.05],
+      ],
+      INK,
+      0.05,
+    );
+    for (const [dy, half] of [
+      [0.12, 0.28],
+      [0.3, 0.2],
+    ])
+      stroke(
+        context,
+        [
+          [x + w - 1.9 - half, y + dy],
+          [x + w - 1.9 + half, y + dy],
+        ],
+        INK,
+        0.04,
+      );
+  }
+  // Okna i drzwi (drzwi na kafelku `door`).
+  const [doorX, doorY] = building.door;
+  window4(context, left + 0.35, wallTop + 0.38, 0.62, 0.62);
+  window4(context, right - 0.97, wallTop + 0.38, 0.62, 0.62, { box: level < 4 });
+  if (level >= 4) {
+    // Oranżeria: przeszklony wykusz z roślinami.
+    roundRect(context, right - 1.12, wallTop + 0.2, 0.92, 1.3, 0.12, COLORS.glass, LINE);
+    for (const dx of [0.3, 0.6])
+      stroke(
+        context,
+        [
+          [right - 1.12 + dx, wallTop + 0.24],
+          [right - 1.12 + dx, wallTop + 1.46],
+        ],
+        COLORS.white,
+        0.04,
+      );
+    cloud(
+      context,
+      [
+        [right - 0.9, wallTop + 1.25, 0.15],
+        [right - 0.6, wallTop + 1.15, 0.18],
+        [right - 0.38, wallTop + 1.28, 0.13],
+      ],
+      "#5cb85f",
+      LINE * 0.7,
+    );
+    shine(context, right - 0.95, wallTop + 0.5, 0.06, 0.2, 0.3, 0.6);
+  }
+  if (level >= 2) {
+    // Kuchnia: doniczki z ziołami przy drzwiach.
+    for (const [dx, color] of [
+      [-0.45, "#5cb85f"],
+      [1.12, "#7cc96a"],
+    ]) {
+      roundRect(context, doorX + dx, doorY + 0.62, 0.3, 0.3, 0.06, "#e57a5c", LINE * 0.9);
+      cloud(
+        context,
+        [
+          [doorX + dx + 0.08, doorY + 0.56, 0.09],
+          [doorX + dx + 0.22, doorY + 0.56, 0.09],
+          [doorX + dx + 0.15, doorY + 0.48, 0.1],
+        ],
+        color,
+        LINE * 0.7,
+      );
+    }
+  }
+  ell(context, doorX + 0.5, doorY + 0.97, 0.42, 0.08, COLORS.stoneDark, LINE * 0.8);
+  context.beginPath();
+  context.moveTo(doorX + 0.2, doorY + 0.95);
+  context.lineTo(doorX + 0.2, doorY + 0.3);
+  context.arc(doorX + 0.5, doorY + 0.3, 0.3, Math.PI, TAU);
+  context.lineTo(doorX + 0.8, doorY + 0.95);
+  context.closePath();
+  fillStroke(context, COLORS.woodDark, LINE);
+  for (const dx of [0.36, 0.5, 0.64])
+    stroke(
+      context,
+      [
+        [doorX + dx, doorY + 0.18],
+        [doorX + dx, doorY + 0.92],
+      ],
+      shade(COLORS.woodDark, -0.18),
+      0.02,
+    );
+  ell(context, doorX + 0.5, doorY + 0.3, 0.1, 0.1, "#9fd8ef", LINE * 0.7);
+  ell(context, doorX + 0.68, doorY + 0.62, 0.04, 0.04, COLORS.gold, LINE * 0.6);
+  // Latarenka przy drzwiach.
+  roundRect(context, doorX + 0.88, doorY + 0.05, 0.16, 0.22, 0.05, "#fff3a8", LINE * 0.8);
+  roundRect(context, doorX + 0.86, doorY + 0.0, 0.2, 0.06, 0.03, INK, 0);
+}
+
+function drawGreenhouse(context, building, state) {
+  const { x, y, w, h } = building;
+  const level = state.levels.szklarnia || 0;
+  const ruined = level < 1;
+  const glass = ruined ? "#cfdcd6" : COLORS.glass;
+  const frame = ruined ? "#b8b0a4" : COLORS.white;
+  const left = x + 0.15;
+  const right = x + w - 0.15;
+  const baseY = y + h - 0.05;
+  const eave = y + 1.35;
+  shadow(context, x + w / 2, baseY, w / 2 - 0.1, 0.12, 0.2);
+  // Ceglany murek u dołu.
+  roundRect(context, left, baseY - 0.4, right - left, 0.42, 0.06, "#d9826b");
+  context.strokeStyle = "#b9654f";
+  context.lineWidth = 0.02;
+  context.beginPath();
+  context.moveTo(left + 0.05, baseY - 0.2);
+  context.lineTo(right - 0.05, baseY - 0.2);
+  for (let xx = left + 0.3; xx < right; xx += 0.5) {
+    context.moveTo(xx, baseY - 0.38);
+    context.lineTo(xx, baseY - 0.2);
+    context.moveTo(xx + 0.25, baseY - 0.2);
+    context.lineTo(xx + 0.25, baseY - 0.02);
+  }
+  context.stroke();
+  // Szklane ściany i łukowy dach.
+  const body = () => {
+    context.beginPath();
+    context.moveTo(left, baseY - 0.4);
+    context.lineTo(left, eave);
+    context.bezierCurveTo(left, y + 0.1, right, y + 0.1, right, eave);
+    context.lineTo(right, baseY - 0.4);
+    context.closePath();
+  };
+  body();
+  fillStroke(context, glass, LINE * 1.2);
+  context.save();
+  body();
+  context.clip();
+  if (!ruined) {
+    // Rośliny w środku (widać przez szybę).
+    cloud(
+      context,
+      [
+        [left + 0.7, baseY - 0.55, 0.28],
+        [left + 1.4, baseY - 0.62, 0.32],
+        [left + 2.1, baseY - 0.55, 0.26],
+        [right - 1.5, baseY - 0.58, 0.3],
+        [right - 0.7, baseY - 0.6, 0.3],
+      ],
+      "#7cc96a",
+      0,
+    );
+    for (const [dx, color] of [
+      [0.8, "#e8465a"],
+      [1.55, "#f4c542"],
+      [3.9, "#ff9fb2"],
+      [4.6, "#f08a24"],
+    ])
+      ell(context, left + dx, baseY - 0.75, 0.06, 0.06, color, LINE * 0.5);
+  } else {
+    // Kurz i pajęczyna.
+    context.fillStyle = "rgba(160, 150, 130, 0.25)";
+    context.fillRect(left, baseY - 1.2, right - left, 0.9);
+  }
+  // Szprosy: pionowe co kafelek i łuki dachu.
+  context.strokeStyle = frame;
+  context.lineWidth = 0.06;
+  context.beginPath();
+  for (let column = 1; column < w; column += 1) {
+    context.moveTo(x + column, baseY - 0.4);
+    context.lineTo(x + column, y);
+  }
+  context.moveTo(left, eave);
+  context.lineTo(right, eave);
+  context.moveTo(left, y + 2.4);
+  context.lineTo(right, y + 2.4);
+  context.stroke();
+  // Odblaski na szybach.
+  for (let column = 0; column < w - 0.5; column += 2)
+    stroke(
+      context,
+      [
+        [x + column + 0.25, y + 2.2],
+        [x + column + 0.6, y + 1.6],
+      ],
+      "rgba(255, 255, 255, 0.7)",
+      0.06,
+    );
+  if (ruined) {
+    // Zbite szyby (ciemne dziury z ostrymi brzegami).
+    for (const [hx, hy, size] of [
+      [x + 1.5, y + 1.9, 0.32],
+      [x + 3.6, y + 0.9, 0.36],
+      [x + 4.5, y + 2.7, 0.26],
+    ])
+      poly(
+        context,
+        [
+          [hx - size, hy - size * 0.2],
+          [hx - size * 0.3, hy - size * 0.8],
+          [hx + size * 0.1, hy - size * 0.3],
+          [hx + size * 0.7, hy - size * 0.7],
+          [hx + size * 0.8, hy + size * 0.3],
+          [hx + size * 0.1, hy + size * 0.6],
+          [hx - size * 0.6, hy + size * 0.5],
+        ],
+        "#5f6f68",
+        LINE * 0.8,
+      );
+  }
+  context.restore();
+  body();
+  context.lineWidth = LINE * 1.2;
+  context.strokeStyle = INK;
+  context.stroke();
+  if (ruined) {
+    // Bluszcz pnący się po ścianie i deska „Do naprawy”.
+    stroke(
+      context,
+      [
+        [left + 0.1, baseY - 0.4],
+        [left + 0.5, y + 2.0],
+        [left + 0.3, y + 1.1],
+      ],
+      "#4f8a3c",
+      0.04,
+    );
+    for (const [lx, ly, angle] of [
+      [left + 0.25, baseY - 0.9, -0.8],
+      [left + 0.42, y + 2.2, 0.7],
+      [left + 0.38, y + 1.5, -0.6],
+      [right - 0.3, baseY - 0.7, 0.8],
+    ])
+      leaf(context, lx, ly, 0.2, 0.09, angle, "#5cb85f", { vein: false });
+    context.save();
+    context.translate(x + 4.0, y + 2.75);
+    context.rotate(-0.12);
+    roundRect(context, -0.5, -0.17, 1.0, 0.34, 0.06, COLORS.wood);
+    context.fillStyle = INK;
+    context.font = "600 0.17px Fredoka, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("Do naprawy", 0, 0.01);
+    context.restore();
+  }
+  if (level >= 3) {
+    // Wiatrowskaz z sówką na szczycie.
+    stroke(
+      context,
+      [
+        [x + w / 2, y + 0.4],
+        [x + w / 2, y - 0.25],
+      ],
+      INK,
+      0.04,
+    );
+    ell(context, x + w / 2, y - 0.32, 0.1, 0.11, COLORS.gold, LINE * 0.8);
+    poly(
+      context,
+      [
+        [x + w / 2 + 0.08, y - 0.3],
+        [x + w / 2 + 0.3, y - 0.36],
+        [x + w / 2 + 0.3, y - 0.24],
+      ],
+      COLORS.gold,
+      LINE * 0.7,
+    );
+  }
+  // Drzwi szklane.
+  const [doorX, doorY] = building.door;
+  ell(context, doorX + 0.5, doorY + 0.97, 0.4, 0.07, COLORS.stoneDark, LINE * 0.8);
+  context.save();
+  if (ruined) {
+    context.translate(doorX + 0.5, doorY + 0.95);
+    context.rotate(0.06);
+    context.translate(-doorX - 0.5, -doorY - 0.95);
+  }
+  roundRect(context, doorX + 0.18, doorY + 0.02, 0.64, 0.93, 0.08, ruined ? "#a9b8b0" : "#bfe9f7", LINE);
+  stroke(
+    context,
+    [
+      [doorX + 0.5, doorY + 0.05],
+      [doorX + 0.5, doorY + 0.92],
+    ],
+    frame,
+    0.05,
+  );
+  ell(context, doorX + 0.7, doorY + 0.55, 0.035, 0.035, COLORS.gold, LINE * 0.5);
+  context.restore();
+}
+
+/** Budynek: dom (rośnie z poziomem: antena, zioła kuchni, okno strychu, oranżeria) albo szklarnia (ruina / naprawiona). */
+export function drawBuilding(context, building, state) {
+  if (building.id === "dom") drawHouse(context, building, state);
+  else drawGreenhouse(context, building, state);
+}
+
+// ---------- Obiekty jednego kafelka ----------
+
+/** Obiekt: studnia, skrzynka na listy (chorągiewka w górę — nowy list), skrzynka sprzedaży, kompostownik, beczka,
+ * drogowskaz do miasteczka. */
+export function drawObject(context, object, { mail = false } = {}) {
+  const { x, y } = object;
+  const cx = x + 0.5;
+  if (object.kind === "well") {
+    shadow(context, cx, y + 0.92, 0.44, 0.08);
+    // Daszek na dwóch słupkach, korbka i wiaderko.
+    for (const dx of [-0.36, 0.28]) roundRect(context, cx + dx, y - 0.05, 0.08, 0.72, 0.03, COLORS.trunk);
+    stroke(
+      context,
+      [
+        [cx - 0.34, y + 0.12],
+        [cx + 0.34, y + 0.12],
+      ],
+      INK,
+      0.06,
+    );
+    stroke(
+      context,
+      [
+        [cx - 0.34, y + 0.12],
+        [cx + 0.34, y + 0.12],
+      ],
+      COLORS.woodDark,
+      0.035,
+    );
+    stroke(
+      context,
+      [
+        [cx + 0.05, y + 0.12],
+        [cx + 0.05, y + 0.34],
+      ],
+      "#c9a47e",
+      0.02,
+    );
+    roundRect(context, cx - 0.04, y + 0.32, 0.18, 0.15, 0.03, "#c9c3d3", LINE * 0.8);
+    const roof = [
+      [cx - 0.5, y + 0.04],
+      [cx, y - 0.36],
+      [cx + 0.5, y + 0.04],
+    ];
+    poly(context, roof, COLORS.roof);
+    shingles(context, roof, COLORS.roof, 2, y - 0.36, y + 0.04);
+    poly(context, roof, null);
+    // Kamienna cembrowina z wodą.
+    roundRect(context, cx - 0.4, y + 0.55, 0.8, 0.36, 0.08, COLORS.stone);
+    for (const [sx, sy] of [
+      [-0.25, 0.68],
+      [0.05, 0.66],
+      [0.28, 0.75],
+      [-0.1, 0.8],
+    ])
+      ell(context, cx + sx, y + sy, 0.1, 0.05, "#d8d3e0", LINE * 0.5);
+    ell(context, cx, y + 0.56, 0.4, 0.12, "#b8b0c4");
+    ell(context, cx, y + 0.57, 0.3, 0.07, COLORS.water, LINE * 0.6);
+    shine(context, cx - 0.1, y + 0.56, 0.08, 0.02, 0, 0.7);
+    return;
+  }
+  if (object.kind === "mailbox") {
+    shadow(context, cx, y + 0.92, 0.2, 0.05);
+    roundRect(context, cx - 0.04, y + 0.45, 0.08, 0.48, 0.03, COLORS.trunk);
+    context.beginPath();
+    context.moveTo(cx - 0.3, y + 0.52);
+    context.lineTo(cx - 0.3, y + 0.32);
+    context.arc(cx, y + 0.32, 0.3, Math.PI, TAU);
+    context.lineTo(cx + 0.3, y + 0.52);
+    context.closePath();
+    fillStroke(context, "#4d9de0");
+    ell(context, cx - 0.3, y + 0.38, 0.06, 0.14, shade("#4d9de0", -0.15), LINE * 0.8);
+    // Serduszko na boku.
+    context.beginPath();
+    context.moveTo(cx + 0.02, y + 0.46);
+    context.bezierCurveTo(cx - 0.1, y + 0.38, cx - 0.06, y + 0.28, cx + 0.02, y + 0.33);
+    context.bezierCurveTo(cx + 0.1, y + 0.28, cx + 0.14, y + 0.38, cx + 0.02, y + 0.46);
+    fillStroke(context, "#ff9fb2", LINE * 0.6);
+    shine(context, cx - 0.12, y + 0.18, 0.08, 0.03, -0.3, 0.6);
+    // Chorągiewka: w górę (czerwona) — jest list; w dół (szara) — pusto.
+    if (mail) {
+      roundRect(context, cx + 0.3, y - 0.12, 0.05, 0.44, 0.02, INK, 0);
+      poly(
+        context,
+        [
+          [cx + 0.33, y - 0.12],
+          [cx + 0.55, y - 0.04],
+          [cx + 0.33, y + 0.04],
+        ],
+        "#e8465a",
+        LINE * 0.8,
+      );
+    } else {
+      roundRect(context, cx + 0.3, y + 0.28, 0.24, 0.05, 0.02, "#a29bb0", LINE * 0.6);
+    }
+    return;
+  }
+  if (object.kind === "shipbox") {
+    shadow(context, cx, y + 0.92, 0.42, 0.07);
+    roundRect(context, x + 0.1, y + 0.38, 0.8, 0.52, 0.06, COLORS.wood);
+    for (const yy of [0.55, 0.72])
+      stroke(
+        context,
+        [
+          [x + 0.14, y + yy],
+          [x + 0.86, y + yy],
+        ],
+        COLORS.woodDark,
+        0.025,
+      );
+    // Uchylone wieko i krążek Dziupaka.
+    poly(
+      context,
+      [
+        [x + 0.06, y + 0.4],
+        [x + 0.94, y + 0.4],
+        [x + 0.88, y + 0.22],
+        [x + 0.12, y + 0.22],
+      ],
+      COLORS.woodDark,
+    );
+    ell(context, cx, y + 0.64, 0.13, 0.13, "#c98d5a");
+    ell(context, cx, y + 0.64, 0.05, 0.06, "#6b4229", 0);
+    shine(context, cx - 0.05, y + 0.58, 0.03, 0.02);
+    return;
+  }
+  if (object.kind === "composter") {
+    shadow(context, cx, y + 0.92, 0.4, 0.07);
+    // Zielone resztki wystające górą.
+    cloud(
+      context,
+      [
+        [x + 0.3, y + 0.32, 0.12],
+        [x + 0.55, y + 0.28, 0.13],
+        [x + 0.72, y + 0.34, 0.1],
+      ],
+      "#7cc96a",
+      LINE * 0.8,
+    );
+    ell(context, x + 0.45, y + 0.25, 0.05, 0.04, "#f08a24", LINE * 0.5);
+    for (let index = 0; index < 4; index += 1)
+      roundRect(
+        context,
+        x + 0.12,
+        y + 0.36 + index * 0.13,
+        0.76,
+        0.11,
+        0.04,
+        index % 2 ? COLORS.wood : shade(COLORS.wood, -0.08),
+        LINE * 0.8,
+      );
+    for (const dx of [0.12, 0.8]) roundRect(context, x + dx, y + 0.3, 0.08, 0.62, 0.03, COLORS.trunk, LINE * 0.8);
+    return;
+  }
+  if (object.kind === "barrel") {
+    shadow(context, cx, y + 0.92, 0.32, 0.06);
+    context.beginPath();
+    context.moveTo(cx - 0.26, y + 0.25);
+    context.quadraticCurveTo(cx - 0.36, y + 0.58, cx - 0.26, y + 0.9);
+    context.lineTo(cx + 0.26, y + 0.9);
+    context.quadraticCurveTo(cx + 0.36, y + 0.58, cx + 0.26, y + 0.25);
+    context.closePath();
+    fillStroke(context, COLORS.woodDark);
+    for (const yy of [0.38, 0.78])
+      stroke(
+        context,
+        [
+          [cx - 0.31, y + yy],
+          [cx + 0.31, y + yy],
+        ],
+        "#7d7590",
+        0.05,
+      );
+    ell(context, cx, y + 0.25, 0.26, 0.08, COLORS.wood);
+    ell(context, cx, y + 0.26, 0.2, 0.05, COLORS.water, 0);
+    shine(context, cx - 0.06, y + 0.25, 0.06, 0.015, 0, 0.8);
+    return;
+  }
+  if (object.kind === "townSign") {
+    shadow(context, cx, y + 0.94, 0.2, 0.05);
+    roundRect(context, cx - 0.05, y + 0.1, 0.1, 0.84, 0.03, COLORS.trunk);
+    // Strzałka „do miasteczka” z domkiem i sówką.
+    poly(
+      context,
+      [
+        [x - 0.02, y + 0.12],
+        [x + 0.78, y + 0.12],
+        [x + 0.98, y + 0.31],
+        [x + 0.78, y + 0.5],
+        [x - 0.02, y + 0.5],
+      ],
+      COLORS.wood,
+    );
+    poly(
+      context,
+      [
+        [x + 0.12, y + 0.36],
+        [x + 0.12, y + 0.26],
+        [x + 0.22, y + 0.18],
+        [x + 0.32, y + 0.26],
+        [x + 0.32, y + 0.36],
+      ],
+      COLORS.roof,
+      LINE * 0.7,
+    );
+    ell(context, x + 0.52, y + 0.31, 0.09, 0.1, "#b07a52", LINE * 0.7);
+    ell(context, x + 0.49, y + 0.29, 0.025, 0.025, COLORS.white, 0);
+    ell(context, x + 0.55, y + 0.29, 0.025, 0.025, COLORS.white, 0);
+  }
+}
+
+/** Drzewo-ozdoba na kafelku (czasem z jabłuszkami albo kwiatkami — z ziarnem kafelka). */
+export function drawTree(context, x, y) {
+  const roll = hash(x, y, 41);
+  roundTree(context, x + 0.5, y + 0.92, 1.05, COLORS.tree, roll < 0.4 ? "#e8465a" : roll < 0.6 ? "#ffd6e0" : null);
+}

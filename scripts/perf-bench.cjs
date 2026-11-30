@@ -8,7 +8,7 @@
 // Najpierw serwer: `npm run serve` (port 4173), potem w drugim oknie:
 //   node scripts/perf-bench.cjs                      — wszystkie gry, CPU ×4
 //   node scripts/perf-bench.cjs --cpu 1,4,6          — kilka spowolnień
-//   node scripts/perf-bench.cjs --gry ogrody,tory    — wybrane gry (ogrody, lacz, tory, ucieczka, chmury, trojki, farma, menu)
+//   node scripts/perf-bench.cjs --gry ogrody,tory    — wybrane gry (ogrody, lacz, tory, ucieczka, chmury, trojki, farma, farmaf3, menu)
 //   node scripts/perf-bench.cjs --tryb sharp         — „Płynność”: auto (domyślnie), sharp (Zawsze ostro), saver
 //   node scripts/perf-bench.cjs --sekundy 4 --url http://127.0.0.1:4173
 // Inna przeglądarka Chromium niż pobrana przez Playwrighta: zmienna SOWIE_CHROMIUM (ścieżka do pliku).
@@ -131,6 +131,16 @@ const SCENARIOS = {
       { name: "Sowia Farma — spokój (deszcz, gołębie, dziki)", action: "farmFill" },
       { name: "Sowia Farma — przeloty po polu", action: "farmFill,flights" },
       { name: "Sowia Farma — przeciąganie palcem po grządkach", action: "farmFill,farmDrag" },
+    ],
+  },
+  // Ta sama farma z grafikami F3 (`?grafiki=f3` — podgląd do akceptacji właściciela).
+  farmaf3: {
+    url: "/SowiaFarma/?cloud=memory&ziarno=f-perf1&poranek=0&grafiki=f3",
+    hook: "SowiaFarma",
+    runs: [
+      { name: "Sowia Farma F3 — spokój (deszcz, gołębie, dziki)", action: "farmFill" },
+      { name: "Sowia Farma F3 — przeloty po polu", action: "farmFill,flights" },
+      { name: "Sowia Farma F3 — przeciąganie palcem po grządkach", action: "farmFill,farmDrag" },
     ],
   },
   menu: { url: "/?cloud=memory", runs: [{ name: "Menu (zakładka Gry)" }] },
@@ -410,7 +420,7 @@ async function measureGame(browser, key, cpu) {
     for (const key of GAMES) {
       if (!SCENARIOS[key]) {
         console.log(
-          `| ${key} — nieznana gra (ogrody, lacz, tory, ucieczka, chmury, trojki, farma, menu) | | | | | | | | | |`,
+          `| ${key} — nieznana gra (ogrody, lacz, tory, ucieczka, chmury, trojki, farma, farmaf3, menu) | | | | | | | | | |`,
         );
         continue;
       }

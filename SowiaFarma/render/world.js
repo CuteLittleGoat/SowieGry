@@ -12,16 +12,7 @@ import { isReady } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { drawBoar, drawPigeon } from "./creatures.js";
-import {
-  drawAreaTile,
-  drawBuilding,
-  drawDevice,
-  drawObject,
-  drawPlantBadges,
-  drawTerrain,
-  drawTree,
-  sparkle,
-} from "./ground.js";
+import * as groundF2 from "./ground.js";
 
 // Wysokość Sówki na farmie (w kafelkach) — trochę mniejsza niż w grach zręcznościowych, żeby stała na jednej grządce.
 export const OWL_HEIGHT = 1.05;
@@ -36,7 +27,12 @@ export function createWorldRenderer({
   weather,
   reducedMotion = () => false,
   particleScale = () => 1,
+  // Rysunki podłoża, budynków i urządzeń: zastępcze F2 (render/ground.js) albo grafiki F3 (render/art/ground.js,
+  // podgląd `?grafiki=f3` do czasu akceptacji właściciela) — oba moduły mają te same funkcje.
+  ground = groundF2,
 }) {
+  const { drawAreaTile, drawBuilding, drawDevice, drawObject, drawPlantBadges, drawTerrain, drawTree, sparkle } =
+    ground;
   // Płótno nieprzezroczyste: każda klatka zamalowuje cały ekran (trawa albo żywopłot), więc przeglądarka nie musi
   // mieszać go z tłem strony (Analiza 6).
   const context = canvas.getContext("2d", { alpha: false });
@@ -85,7 +81,7 @@ export function createWorldRenderer({
       });
     }
     rows.sort((a, b) => a.y - b.y || a.x - b.x);
-    for (const item of rows) drawAreaTile(context, item.x, item.y, item.tile);
+    for (const item of rows) drawAreaTile(context, item.x, item.y, item.tile, ppu);
     for (const item of rows) {
       const { tile, x, y, areaId } = item;
       if (tile.obj) drawDevice(context, x, y, tile.obj, reducedMotion() ? 0 : time);
@@ -124,6 +120,7 @@ export function createWorldRenderer({
       state.levels.plot || 0,
       state.levels.szklarnia || 0,
       state.levels.dom || 0,
+      state.levels.antena || 0,
       objects.map((object) => object.id).join(","),
       letters ? 1 : 0,
     ].join("|");

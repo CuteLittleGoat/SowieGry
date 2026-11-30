@@ -16,7 +16,9 @@ Szósta gra to **Sowie Trójki** (folder `SowieTrojki/`, identyfikator `trojki`,
 
 Siódma gra — **Sowia Farma** (folder `SowiaFarma/`, identyfikator `farma`, przytulna gra farmerska — Analiza 8;
 `SowiaFarma/docs/Documentation.md`) — od 2026-11-29 jest w budowie jako **podgląd bez zapisu** pod adresem
-`SowiaFarma/` (etapy F1 — logika i F2 — świat i sterowanie z rysunkami zastępczymi). Gry nie ma w rejestrze, w `GAME_IDS`
+`SowiaFarma/` (etapy F1 — logika i F2 — świat i sterowanie z rysunkami zastępczymi; F3 — docelowe grafiki farmy
+w `SowiaFarma/render/art/`, na razie tylko z adresem `SowiaFarma/?grafiki=f3`, do akceptacji właściciela na obrazku
+`Analizy/ANALIZA_8_farma_grafiki_F3.png`). Gry nie ma w rejestrze, w `GAME_IDS`
 ani w regułach Firestore, więc niczego nie zapisuje w bazie (bramka zapisu — rozdział „SowieCloud”), a jej strona nie ma
 znacznika `data-sowie-game`. Zapis, karta w Sowiej Dziupli, Akademia i Galeria — etap F9, po akceptacji podglądu
 i publikacji reguł przez właściciela. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
@@ -65,9 +67,10 @@ scripts/make-icons.cjs    (generowanie ikon PNG z SVG)
 scripts/make-fonts.py     (budowa czcionek Fredoka z polskimi literami — jednorazowo, wynik w repo)
 scripts/make-audio.mjs    (syntezator efektów i muzyki → MP3 + manifest; wynik w repo)
 scripts/make-thumbs.cjs   (miniatury WebP Galerii Sów 400 i 600 px → assets/gallery-thumbs/)
-scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki i od 2026-11-30 Sowia Farma: spokój, przeloty, przeciąganie)
+scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki i od 2026-11-30 Sowia Farma: spokój, przeloty, przeciąganie; `farmaf3` — to samo z grafikami F3)
 scripts/trojki-strojenie.mjs (strojenie ruchów i progów gwiazdek Sowich Trójek symulatorem — ręcznie, nie w CI)
 scripts/farma-symulacja.mjs (kamienie milowe ekonomii Sowiej Farmy graczem-symulatorem — ręcznie, nie w CI)
+scripts/farma-grafiki.cjs (obrazek z grafikami F3 Sowiej Farmy do akceptacji → Analizy/ANALIZA_8_farma_grafiki_F3.png — Chromium z Playwrighta, pliki gry z dysku przez page.route, bez serwera i bazy; ręcznie, nie w CI)
 tests/
   e2e/            (testy Playwright; telefon/ — testy na profilach telefonów)
   unit/           (testy node --test)
@@ -1137,7 +1140,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 
-`farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), klawiatura, `?perf=1` — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
+`farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2–F3): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), klawiatura, `?perf=1`, grafiki F3 (`?grafiki=f3`) i rysunki F2 bez parametru — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
 
 `trojki.spec.js` (Analiza 5 — Sowie Trójki, od M5 w menu): opis w `SowieTrojki/docs/Documentation.md`, rozdział „Testy” (mapa, gesty, moce, Sowia pomoc, wygrana z zapisem w chmurze i po ponownym otwarciu — od 2026-11-23 w nowej karcie zamiast przeładowania, jak w `tory.spec.js` i `rekordy.spec.js` (WebKit zgłasza przerwane przeładowaniem zapytania kanału Firestore jako błędy strony), Akademia i Galeria na stronie gry — „Pierwsze kroki”, zdjęcie 26, metryki po wygranej, komunikaty nad oknem wyniku; tam też testy jednostkowe `tests/unit/trojki-plansza.test.mjs`, `trojki-gra.test.mjs`, `trojki-sowka.test.mjs`).
 
@@ -1789,7 +1792,8 @@ Service worker (v12) ma w `SHELL` także `demo.html`, `shared/menu/demo.js` i `s
 - `Analizy/ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md` — projekt Sowich Trójek (gra „match 3”, M0–M7), bramka zapisu nowej gry (rozdz. 13.1a).
 - `Analizy/ANALIZA_6_Wydajnosc_lagi.md` — płynność gier (W0–W8).
 - `Analizy/ANALIZA_7_Sowia_Dziupla.md` — Sowia Dziupla zamiast menu głównego (D0–D7; makieta `ANALIZA_7_dziupla_makieta.png`).
-- `Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md` — projekt dużej gry farmerskiej **Sowia Farma** (bez zegara i staminy, pole, szklarnia i dom, pogoda z prognozą, miasteczko, ekwipunek, ulepszenia, gołębie i dziki bez walki; F0–F10; makieta `ANALIZA_8_farma_makieta.png`) — budowa po Sowiej Dziupli. Podstawa: atlas mechanik `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md`.
+- `Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md` — projekt dużej gry farmerskiej **Sowia Farma** (bez zegara i staminy, pole, szklarnia i dom, pogoda z prognozą, miasteczko, ekwipunek, ulepszenia, gołębie i dziki bez walki; F0–F10; makieta `ANALIZA_8_farma_makieta.png`; od 2026-11-30 obrazek grafik etapu F3 do akceptacji
+`ANALIZA_8_farma_grafiki_F3.png`, robiony skryptem `scripts/farma-grafiki.cjs`) — budowa po Sowiej Dziupli. Podstawa: atlas mechanik `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md`.
 - `Analizy/UWAGI_WLASCICIELA.md` — uwagi właściciela z testów i decyzje (np. zgoda na podmiany, propozycja wymagań Galerii E9d).
 - `Analizy/STAN_PRAC.md` — stan prac dla właściciela: co zrobione (commity), jak testować, co zostało, wyniki CI (i dawne problemy z testami WebKit — do 2026-11-29).
 - Nieaktualne dokumenty starego układu (`docs/AUDYT_MERGE_CUTE_POLISH.md`, `docs/PLAN_ROZWOJU_CUTE_POLISH.md`, `docs/WDROZENIE_CUTE_POLISH.md`) usunięto po akceptacji właściciela (E0.4, porządki po E2).

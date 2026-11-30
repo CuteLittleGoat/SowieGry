@@ -2,8 +2,9 @@
 // kafelek ≥ 40 px, nic nie wychodzi poza ekran), stuknięcie i przeciąganie palcem po grządkach (przekop, siew,
 // podlewanie), sen („Kończysz dzień?” → noc → Poranek, wzrost, deszcz podlewa pole), zbiór i miasteczko (targ, Kozi
 // Sklepik, Warsztat — konewka gotowa rano), gołąb i dziki („Hu-hu!”), dom (doniczka stoi dnem na desce — uwaga D1a,
-// gałąź do spania), klawiatura i licznik ?perf=1. Testy nie czekają na klatki — używają haków `window.SowiaFarma`
-// (settle, focus, setTile…). Bramka zapisu: po nocy w bazie (emulator) nie ma dokumentu `farma`.
+// gałąź do spania), klawiatura, licznik ?perf=1 i grafiki F3 (`?grafiki=f3`, do akceptacji właściciela). Testy nie
+// czekają na klatki — używają haków `window.SowiaFarma` (settle, focus, setTile…). Bramka zapisu: po nocy w bazie
+// (emulator) nie ma dokumentu `farma`.
 const { test, expect, waitForCloud, watchErrors, swipe } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
@@ -338,4 +339,49 @@ test("Sowia Farma: licznik ?perf=1 pokazuje klatki i ostrość", async ({ page }
   const quality = await farm(page, () => window.SowiaFarma.quality());
   expect(quality.dpr).toBeGreaterThanOrEqual(1);
   expect(quality.canvasWidth).toBeGreaterThan(0);
+});
+
+test("Sowia Farma: grafiki F3 (?grafiki=f3) — pole, ogród, dom, szklarnia i urządzenia rysują się bez błędów", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0&grafiki=f3");
+  expect(await farm(page, () => window.SowiaFarma.art())).toBe("f3");
+  const builds = await farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0);
+  await farm(page, () => {
+    const game = window.SowiaFarma;
+    const ids = ["rzodkiewka", "marchew", "pomidor", "kukurydza", "slonecznik", "dynia", "truskawka", "groszek"];
+    game
+      .state()
+      .areas.pole.tiles.forEach((_, index) =>
+        game.setTile("pole", index, { t: "grzadka", plant: ids[index % ids.length], age: index, wet: index % 2 }),
+      );
+    game
+      .state()
+      .areas.ogrod.tiles.forEach((_, index) =>
+        game.setTile("ogrod", index, { t: "grzadka", plant: ["tulipan", "mak", "pisklecePaki"][index % 3], age: 9 }),
+      );
+    game.setTile("pole", 1, { plant: null, obj: "zraszacz:4" });
+    game.setTile("pole", 2, { plant: null, obj: "strach:3" });
+    game.setLevel("szklarnia", 1);
+    game.setLevel("dom", 4);
+    game.setLevel("plot", 3);
+    const tile = game.areaTile("pole", 0);
+    game.focus(tile.x, tile.y + 1);
+    game.settle();
+  });
+  // Rośliny i kafelki narysowane; po rozbudowie tło (płot, dom, szklarnia) rysuje się od nowa.
+  // Klatka rysuje się na żądanie (requestAnimationFrame) — statystyki odpytujemy do skutku.
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().plants)).toBeGreaterThan(0);
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0)).toBeGreaterThan(builds);
+  await farm(page, () => {
+    window.SowiaFarma.focus(4, 19);
+    window.SowiaFarma.settle();
+  });
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: bez ?grafiki=f3 zostają rysunki zastępcze F2", async ({ page }, testInfo) => {
+  await openFarm(page, testInfo, "&poranek=0");
+  expect(await farm(page, () => window.SowiaFarma.art())).toBe("f2");
 });

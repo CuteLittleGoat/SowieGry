@@ -25,6 +25,7 @@ import { plantById } from "./data/plants.js";
 import { GUIDE } from "./guide.js";
 import { createCropPainter } from "./render/crops.js";
 import { createWeatherLayer } from "./render/weather.js";
+import * as groundF3 from "./render/art/ground.js";
 import { createWorldRenderer } from "./render/world.js";
 import {
   autoTool,
@@ -124,7 +125,9 @@ const view = createView({
 const camera = createCamera();
 const atlas = createAtlas({ catalog: FARMA_SPRITES, baseUrl: SVG_BASE });
 linkSpecies(atlas, { onChange: () => markDirty() });
-const crops = createCropPainter();
+// Grafiki F3 (Analiza 8, etap F3) — na razie tylko z adresem `?grafiki=f3`, do akceptacji właściciela.
+const ART_F3 = params.get("grafiki") === "f3";
+const crops = createCropPainter({ art: ART_F3 });
 const weatherLayer = createWeatherLayer();
 const renderer = createWorldRenderer({
   canvas,
@@ -135,6 +138,7 @@ const renderer = createWorldRenderer({
   weather: weatherLayer,
   reducedMotion,
   particleScale: () => quality.particleScale(),
+  ground: ART_F3 ? groundF3 : undefined,
 });
 const meter = createPerfMeter({ quality, canvas });
 const slowBanner = createSlowBanner({ stage: root, page: true, onEnable: () => quality.setMode("saver") });
@@ -808,6 +812,8 @@ function screenOf(x, y) {
 window.SowiaFarma = Object.freeze({
   ready: () => ready,
   preview: () => PREVIEW,
+  /** Które rysunki są włączone: "f3" (adres `?grafiki=f3`) albo "f2" (zastępcze). */
+  art: () => (ART_F3 ? "f3" : "f2"),
   atlasReady: () => atlas.ready(),
   state: () => JSON.parse(JSON.stringify(state)),
   ui: () => ({ ...ui, recent: [...ui.recent] }),

@@ -5,12 +5,13 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
-| Etap  | Co                                                                                                                                                                                                   | Stan                                         |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                | ✅ 2026-11-29                                |
-| F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze       | ✅ 2026-11-30                                |
-| F3–F8 | grafika (najpierw obrazek do akceptacji), wnętrza domu i szklarni, ulica miasteczka, ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie | ⏳                                           |
-| F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
+| Etap  | Co                                                                                                                                                                                                         | Stan                                         |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                      | ✅ 2026-11-29                                |
+| F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze             | ✅ 2026-11-30                                |
+| F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia — obrazek do akceptacji `Analizy/ANALIZA_8_farma_grafiki_F3.png`, w grze z adresem `?grafiki=f3` | ⏳ 2026-11-30 — czeka na akceptację          |
+| F4–F8 | wnętrza domu i szklarni, ulica miasteczka, ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                  | ⏳                                           |
+| F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                         | ⏳ po akceptacji podglądu i publikacji reguł |
 
 - **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
   ani w `GAME_IDS` SowieCloud, więc nic nie trafia do bazy. Stan żyje w pamięci strony — odświeżenie = nowa farma
@@ -53,8 +54,11 @@ SowiaFarma/
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
-  render/ground.js      podłoże, budynki, obiekty, urządzenia (rysunki zastępcze)
-  render/crops.js       rysunki roślin (Sowie Ogrody + rodziny Farmy) z pamięci
+  render/ground.js      podłoże, budynki, obiekty, urządzenia (rysunki zastępcze F2)
+  render/crops.js       rysunki roślin (Sowie Ogrody + rodziny Farmy; z `art` — grafiki F3) z pamięci
+  render/art/kit.js     grafiki F3: zestaw do rysowania (kontur, liście, łodygi, połysk, oczka, odcienie, ziarno kafelka)
+  render/art/plants.js  grafiki F3: 31 roślin pola i ogrodu (etapy 0–4) i obrazki plonów
+  render/art/ground.js  grafiki F3: trawa, ścieżki, las, płoty, grządki, dom, szklarnia, obiekty, urządzenia
   render/creatures.js   gołębie i dziki
   render/weather.js     pogoda i pora dnia na ekranie
   render/world.js       składanie klatki świata
@@ -63,7 +67,8 @@ SowiaFarma/
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat.test.mjs
+scripts/farma-grafiki.cjs    obrazek z grafikami F3 do akceptacji → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -521,6 +526,152 @@ plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
   Sówka (`drawShadow` na ziemi, `drawOwl` wyżej o `lift`, wysokość `OWL_HEIGHT 1,05`, odbicie w lewo przy locie w lewo) →
   pogoda i pora dnia. `stats()` → klatki, kafelki, rośliny, `drawMs` i `parts` (średni czas w ms części klatki: teren, budynki, grządki, szkodniki, Sówka, pogoda — do pomiarów), statystyki pamięci roślin i cząsteczek.
 
+## 8a. Grafiki F3 (`render/art/`) — podgląd `?grafiki=f3` do akceptacji
+
+Etap F3 (Analiza 8, rozdz. 19): docelowe rysunki farmy w stylu makiety A — zaokrąglone pastelowe kształty z ciemnym
+konturem `#3b2f4a` (jak naklejki) i białym połyskiem. **Najpierw obrazek do akceptacji właściciela**
+(`Analizy/ANALIZA_8_farma_grafiki_F3.png`, robi go `scripts/farma-grafiki.cjs` tymi samymi funkcjami), a w grze —
+tylko z adresem `SowiaFarma/?grafiki=f3`. Bez tego parametru gra rysuje jak w F2. Po akceptacji grafiki staną się
+domyślne (przełącznik zniknie), a rysunki zastępcze F2 zostaną usunięte.
+
+**Przełącznik.** `main.js`: `ART_F3 = params.get("grafiki") === "f3"` → `createCropPainter({ art: ART_F3 })`
+i `createWorldRenderer({ …, ground: ART_F3 ? groundF3 : undefined })` (`import * as groundF3 from
+"./render/art/ground.js"`); hak testowy `window.SowiaFarma.art()` → `"f3"` albo `"f2"`. `render/world.js` przyjmuje
+moduł podłoża w opcji `ground` (domyślnie `render/ground.js`) i bierze z niego `drawAreaTile`, `drawBuilding`,
+`drawDevice`, `drawObject`, `drawPlantBadges`, `drawTerrain`, `drawTree`, `sparkle`; `drawAreaTile` dostaje piąty
+argument `ppu` (F2 go pomija). Klucz przebudowy podłoża z pamięci ma też poziom anteny (`levels.antena`).
+`render/crops.js`: `paintPlant(…, time, art)` — z `art` i rośliną z rysunkiem F3 woła `paintFarmPlant` (mrugnięcie, gdy
+`look.owl` i `time === 0`), inaczej rysuje jak dotąd; `createCropPainter({ art })` przekazuje `art` dalej.
+
+**`kit.js` — zestaw do rysowania** (wszystko w jednostkach kafelka; kontekst jest wcześniej przesunięty i przeskalowany):
+`INK = #3b2f4a`, `LINE = 0,034` (grubość konturu w kafelkach), `TAU`; `shade(hex, amount)` (odcień w stronę bieli dla
+`amount > 0`, czerni dla `< 0`; wynik `rgb(r, g, b)`, zapamiętany; przyjmuje `#rgb` i `#rrggbb`), `rgba(hex, alpha)`,
+`hash(x, y, salt)` (powtarzalna „losowość” kafelka 0…1 — mnożenia `Math.imul` i przesunięcia bitów; te same kępki
+trawy przy każdym rysowaniu), `fillStroke(ctx, fill, lw)` (wypełnienie i kontur z zaokrąglonymi łączeniami; `lw = 0` —
+bez konturu), `ell` (elipsa z konturem), `roundRectPath` / `roundRect` (zaokrąglony prostokąt przez `arcTo`), `poly`
+(wielokąt), `star(x, y, r, ramiona, wnętrze, …)`, `leafPath` / `leaf` (liść od nasady w kierunku kąta — 0 w górę —
+z dwóch krzywych kwadratowych; nerw środkowy jaśniejszy o 0,35, gdy liść dłuższy niż 0,12), `stalk` (łodyga: najpierw
+ciemna linia szersza o 2 × kontur, potem kolor — wygląda jak naklejka; 2 punkty — odcinek, 3 — krzywa kwadratowa),
+`stroke` (cienka linia bez konturu), `shine` (biała elipsa z przezroczystością 0,7), `shadow` (cień `rgba(59,47,74,0,18)`),
+`eye(x, y, r, closed)` (biała gałka, źrenica, błysk; zamknięte — łuk), `beak` (pomarańczowy trójkącik `#f59e3b`).
+
+**`plants.js` — rośliny pola i ogrodu.** `GREENS`: liść `#5cb85f`, ciemny `#3f9a4f`, jasny `#8fd27a`, niebieskawy
+`#6fb89a`, szary `#8fb08a`, głęboki `#3d7b5b`, palik `#e3c48f`, ziemia `#9a6a45`. Kształty wspólne: `cloud(ctx, [[x, y,
+r]…], fill)` — „chmurka” z kółek z jednym wspólnym konturem (najpierw obrys wszystkich kółek grubą linią 2 × kontur,
+potem wypełnienie — sylwetka krzaka bez kresek w środku; eksportowana, używa jej też podłoże), `leafMarks` (jaśniejsze
+łuki liści na krzaku), `frond` (pierzasty liść: łodyżka i 3 pary listków, kontur 0,65), `flower` (płatki-elipsy
+i środek), `roundFruit` (owoc z gwiazdką szypułki i połyskiem), `berry`, `strawberry` (serce z pestkami `#ffe9a8`
+i szypułką), `pod` (strąk z ziarnami), `stake` (palik), `tuber` (bulwa z oczkami), `tendril` (wąs-spiralka), `rosette`;
+głowy kwiatów: `tulipHead` (kielich z trzema szpicami), `daffodilHead` (6-ramienna gwiazda + pomarańczowa trąbka
+`#ff9d4d`), `poppyHead` (4 płatki, czarny środek), `cornflowerHead` (8 postrzępionych płatków, środek `#7b5fc4`),
+`dahliaHead` (3 pierścienie płatków 12 / 9 / 6 i żółty środek), `roseHead` (kula ze spiralą), `helleboreHead` (5 płatków
+i żółte pręciki), `lavenderSpike` (6 par pąków na łodyżce), `sunflowerHead` (2 warstwy płatków, środek z pestkami
+w spirali 137,5° — albo **sowia buzia**: jaśniejsza maska, oczka, dzióbek, różowe policzki), `chickBud` (skorupka
+z zygzakiem i pisklę `#ffd84d` z oczkami i dzióbkiem); kępki kwiatów `clumpHeads(h, n)` (środkowy najwyższy, boczne
+na 0,74 i 0,66 wysokości) i `clumpStems` (łodyżki z cieńszym konturem 0,7). Owoce: `bellPepper`, `zucchini`, `cob`
+(kolba z ziarnami i liśćmi okrywy), `melon` (arbuz w paski — zygzaki przycięte do elipsy), `pumpkin` (3 elipsy
+i ogonek), `floret` (brokuł), `curlyLeaf` (jarmuż — liść z kółek wzdłuż nerwu), `garlicBulb`, `bouquet` (bukiecik
+do obrazka plonu kwiatów — 1–3 kwiaty na łodyżkach i różowa wstążka `#ff9fb2`).
+
+`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 31 roślin; środek linii ziemi
+w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szerokość ± 0,7, do 1,45 nad ziemią). Etap 2 — młoda
+(mniejsza, zwykle bez kwiatów), 3 — prawie gotowa (pąki, kwiaty, zielone owoce), 4 — gotowa z plonem:
+
+| Roślina         | Wygląd                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| rzodkiewka      | 4 liście rozetą; od 3 — czerwona bulwa `#e8465a` z białym korzonkiem                     |
+| sałata          | 4 liście zewnętrzne i główka-chmurka `#8fdcaa` z łukami `#c7f0d2`                        |
+| marchew         | 4 pierzaste liście `#8fd27a`; od 3 — pomarańczowy „bark” marchewki `#ff9d4d`             |
+| groszek         | palik, wijąca się łodyżka, pary liści, wąs; 3 — białe kwiatki; 4 — trzy strąki           |
+| ziemniak        | krzak-chmurka; 3 — kwiatki; 4 — żółknący krzak `#a8c96a` i dwa ziemniaki `#d9b07e`       |
+| truskawka       | 4 łodyżki z liśćmi trójlistnymi; 3 — białe kwiaty; 4 — trzy truskawki                    |
+| pomidor         | palik i krzak z 6 kółek; 3 — zielony owoc i żółty kwiat; 4 — trzy czerwone pomidory      |
+| ogórek          | drabinka z patyków, pnącze, 4 liście, wąs; od 3 — żółty kwiat; 4 — dwa ogórki z kropkami |
+| papryka         | niski krzak z 4 kółek; 3 — zielona papryka; 4 — trzy czerwone                            |
+| cukinia         | 5 dużych liści z jasnymi plamkami; od 3 — żółty kwiat-gwiazda; 4 — cukinia               |
+| kukurydza       | łodyga i łukowate liście (3 / 5); od 3 — wiecha; 4 — kolba z ziarnami                    |
+| arbuz           | 4 liście przy ziemi i wąs; 3 — mały arbuz; 4 — duży arbuz w paski                        |
+| słonecznik      | łodyga, 2–3 liście; 3 — zielony pąk; 4 — kwiat (płatki `#f4c542`, środek `#7a4b2a`)      |
+| dynia           | liście-chmurka i wąs; 3 — mała zielona dynia i kwiat; 4 — pomarańczowa dynia `#f08a24`   |
+| kapusta         | 4 liście `#6fb89a`; od 3 — główka `#b9eac2` z liniami liści                              |
+| burak           | 4 liście na czerwonych ogonkach z czerwonym nerwem; od 3 — bulwa `#9b2d5a`               |
+| brokuł          | 4 niebieskawe liście; od 3 — łodyga i różyczka (mała na 3)                               |
+| żurawina        | niski krzaczek `#4f8a3c` z drobnymi listkami; 3 — różowe kwiatki; 4 — 7 czerwonych jagód |
+| jarmuż          | 5 kędzierzawych liści `#3d7b5b` z fioletowym nerwem; 4 — szron na brzegach               |
+| czosnek         | 4 szerokie źdźbła `#7fb37a` (na 4 — żółknące); od 3 — biała główka z fioletowymi paskami |
+| Sowi słonecznik | jak słonecznik; 3 — brązowy pąk ze śpiącymi oczkami; 4 — kwiat z sowią buzią (mruga)     |
+| tulipan         | 2 niebieskawe liście, 1 / 3 łodyżki; 3 — zielone pąki; 4 — trzy tulipany                 |
+| żonkil          | 4 wąskie liście; od 3 — trzy łodyżki; 3 — pąki; 4 — trzy żonkile                         |
+| mak             | szara rozeta; 3 — dwa zwisające pąki; 4 — trzy maki                                      |
+| chaber          | 4 wąskie liście; 3 — pąki; 4 — trzy chabry `#5aa9ea`                                     |
+| lawenda         | szara kępka; 3 — jasne kłosy `#c9c0ec`; 4 — fioletowe `#9b8ae0`                          |
+| dalia           | krzak-chmurka; 3 — dwa pąki; 4 — dwie dalie `#ff6f91` / `#ff8fa8`                        |
+| wrzos           | niska kępka `#4f7a4c`; 3 — 10 jasnych dzwonków; 4 — 22 fioletowe `#b27be0`               |
+| ciemiernik      | 5 ciemnych liści `#2e6b4a`; 3 — pąk; 4 — dwa kwiaty (biały i różowy)                     |
+| róża            | krzak-chmurka `#3f8b4f`; 3 — dwa pąki; 4 — trzy róże                                     |
+| Pisklęce pąki   | 3 łodyżki ze skorupkami; od 3 — pisklęta; 4 — z oczkami i dzióbkami (mrugają)            |
+
+Etap 0 (`paintSeedMound`): kopczyk ziemi `#9a6a45` (0,22 × 0,1) z dwoma nasionkami w kolorze rośliny (`look.color`).
+Etap 1 (`paintSprout`): `"round"` — łodyżka i dwa okrągłe listki `#8fd27a`, `"blade"` — trzy źdźbła `#6fb89a`
+(marchew, kukurydza, czosnek, tulipan, żonkil, chaber, lawenda). `paintFarmPlant(ctx, roślina, etap, x, base, u,
+mrugnięcie)` — przesuwa do (x, base), skaluje × `u` (od etapu 2 jeszcze × `GROW = 1,15`, żeby na kafelku telefonu
+ok. 48 px roślina wypełniała grządkę) i rysuje; zwraca `false`, gdy roślina nie ma rysunku F3 (szklarnia, palmiarnia,
+staw i dom zostają przy rysunkach Ogrodów — wnętrza to etap F4). `paintProduce(ctx, id, x, y, size, mrugnięcie)` —
+obrazek plonu w kwadracie `size` (np. rzodkiewka z liśćmi, marchewka, dwa strąki, bukiecik kwiatów); `hasArt(id)`.
+
+**`ground.js` — podłoże, budynki, obiekty, urządzenia** (te same funkcje co `render/ground.js`; `drawPlantBadges`,
+`drop` i `sparkle` są stamtąd). `COLORS`: trawa `#a6dc86` / `#b8e69a` / kępki `#86c76a`, ścieżka `#ecd9ad` z brzegiem
+`#d9be86` i kamyczkami `#cdb07a` / `#f7ebcf`, las `#2f7d55` / tło `#256847`, drzewa `#4fae6a` / `#3a9459`, pień
+`#8a5a3b`, ziemia `#c98d5a` / bruzdy `#ad7347` / brzeg `#dba274`, mokra `#87573a` / `#6b4229` / `#a06d4a`, kamień
+`#c9c3d3` / `#a29bb0`, drewno `#d9a86c` / `#b07a47`, ściany `#f6dca8` z deskami `#e3c084`, dach `#e2725b` / `#c45a45`,
+szkło `#d6f1f7`, woda `#5cc8e8`, złoto `#f4c542`.
+
+- `drawTerrain` — trawa (tło), na każdym kafelku poza lasem ozdoby z `hash`: 30% — jasna plamka (biel 0,09), 45% —
+  kępka z 3 źdźbeł, 10% — kwiatek łąkowy (biały, różowy albo żółty), 5% — dwa kwiatki, 30% — druga mała kępka;
+  ścieżka (rzędy `pathRows` łączą się w jeden pas) i droga do miasteczka — `pathBand`: zaokrąglony pas, 3 kamyczki na
+  kafelek, trawa nachodząca na brzegi; las (`drawForest`): ciemne tło i drzewa — 35% świerków (`pineTree`, 3 trójkąty),
+  reszta okrągłe (`roundTree`: pień, korona-chmurka z 5 kółek, jaśniejszy łuk), grzybki pod lasem (18% kolumn); płot.
+- `drawFence(ctx, scene, state, x0, x1)` (eksportowana) — poziom `levels.plot`: 0 — **stary płotek** (szary, jedna
+  żerdź, co trzecia sztacheta krótsza i przekrzywiona), 1 — **płot z patyków** (nierówne patyki, dwie żerdzie, sznurek),
+  2 — **wiklina** (złote sztachety ze szpicem, przeplatane pasy, dzwonki co 2 kafelki), 3 — **kamienny murek** (3 kamienie
+  na kafelek, listki i kwiatki); **brama do Lasu** (`drawGate`) — dwa słupki, deski ze skośną listwą i złota kłódka
+  (zamknięta — furtka na walkę z ćmami w drugim etapie).
+- `drawAreaTile(ctx, x, y, tile, ppu)` — **z `ppu` z pamięci**: każdy rodzaj kafelka (klucz: rodzaj, mokra, nawóz,
+  piksele) rysuje się raz do płótna o boku `ceil(px × 1,12)` z marginesem `TILE_PAD = 0,06` (kontur, cień), w klatce
+  jedno `drawImage` (najwyżej 64 obrazki — potem pamięć się czyści); bez `ppu` (obrazek do akceptacji, testy) — wprost.
+  Rysunki (`paintAreaTile`): **kamień** (dwa głazy z cieniem, połysk, rysa, mech), **pieniek** (kora z bruzdami, słoje,
+  listek), **trawa** w miejscu uprawy (jaśniejszy zaokrąglony kwadrat z przerywaną białą ramką — widać, że tu można
+  kopać), **grządka** (zaokrąglona z konturem, jaśniejszy górny brzeg, trzy wygięte bruzdy; mokra — ciemniejsza
+  z odblaskiem i kropelką; nawóz — 4 kropki: kompost `#6b8f3a`, „trzyma wodę” `#5cc8e8`, jakości `#fff6e3`, złoty
+  i wypluffkowy `#f4c542`).
+- `drawDevice(ctx, x, y, "zraszacz:N" | "strach:N", time)` — zraszacz 1 (szary na rurce), 2 (miedziany `#d9824b`
+  z krzyżykiem dysz), 3 (złoty, ramiona obracają się z czasem), 4 (**Fontanna-humbak**: niebieski grzbiet, płetwa, oko,
+  fontanna z nozdrza); kropelki wody `sprinklerWater` (6 kropli po łukach, zanikają); strach-sowa na palu z poprzeczką
+  i skrzydłami: 1 — **słomiany** (guziki zamiast oczu, słomkowy kapelusz z czerwoną wstążką), 2 — **drewniana sowa**
+  z uszkami, 3 — **mrugająca** (głowa kołysze się, mruga co 4 s), 4 — **Puchacz** (× 1,22, duże uszy, pomarańczowe
+  tęczówki).
+- `drawBuilding` — **dom** (`drawHouse`): komin z trzema obłoczkami dymu, ściany z desek, kamienny cokół, dach
+  z dachówkami-łuskami (`shingles` — rzędy półokręgów przycięte do dachu), okapy, okrągłe okienko w szczycie z sówką,
+  dwa okna z okiennicami `#7cc96a` i skrzynkami kwiatów (`window4`), drzwi z łukiem, okienkiem i klamką, kamień przed
+  drzwiami, latarenka; z rozbudową: antena (ulepszenie „Antena”), 2 — doniczki z ziołami przy drzwiach (kuchnia),
+  3 — okno dachowe (strych), 4 — przeszklony wykusz z roślinami (oranżeria). **Szklarnia** (`drawGreenhouse`): ceglany
+  murek, szklane ściany i łukowy dach (krzywa Béziera), szprosy co kafelek, odblaski; **ruina** (poziom 0): zakurzone
+  szkło `#cfdcd6`, szare szprosy, trzy zbite szyby, bluszcz, przekrzywione drzwi i tabliczka „Do naprawy”;
+  **naprawiona**: czyste szkło, rośliny z kwiatkami w środku; od poziomu 3 — wiatrowskaz ze złotą sówką.
+- `drawObject` — **studnia** (daszek z dachówkami na dwóch słupkach, wałek, linka i wiaderko, kamienna cembrowina
+  z wodą), **skrzynka na listy** (niebieska z serduszkiem; chorągiewka w górę i czerwona — nowy list, w dół i szara —
+  pusto), **skrzynka sprzedaży** (drewniana z uchylonym wiekiem i krążkiem Dziupaka), **kompostownik** (deski
+  i resztki z marchewką), **beczka** (obręcze, woda), **drogowskaz** (strzałka z domkiem i sówką). `drawTree` —
+  okrągłe drzewo (40% z jabłuszkami, 20% z kwiatkami — z `hash`).
+
+**Obrazek do akceptacji.** `node scripts/farma-grafiki.cjs [zrzut.png …]` — Chromium z Playwrighta otwiera pustą stronę
+pod adresem `http://farma.grafiki/`, pliki gry podaje `page.route` prosto z dysku (bez serwera i bez bazy), a strona
+rysuje arkusz 2400 px szerokości tymi samymi modułami: A — zrzuty z telefonu (opcjonalne argumenty) i cała mapa 18 × 26
+na start i po rozbudowie (pole 10 × 8, murek, oranżeria, urządzenia; 36 px na kafelek), B — 31 roślin w trzech
+kolumnach (etapy 0–4 na grządkach 66 px i plon w kółku), C — podłoże i grządki, 4 płoty, D — dom (na start i po
+rozbudowie) i szklarnia (ruina, naprawiona, z wiatrowskazem), E — obiekty i urządzenia. Czcionka Fredoka
+z `assets/fonts/`. Plik w repozytorium jest zmniejszony do 256 kolorów (Pillow, `quantize` bez ditheringu) — ok. 0,5 MB.
+
 ## 9. Interfejs (`ui/`, `main.js`)
 
 - `ui/texts.js`: `dayLabel(day)` („Dzień 12 · Wiosna”, od 2. roku „· rok 2”), `morningLines(events)` (ikona + zdanie;
@@ -610,30 +761,40 @@ item, recent}`.
   pogoda 224 dni × 4 ziarna, gołębie i dziki z limitami, strach, płot, Tryb Przytulny, bez pułapki), `farma-ekonomia`
   (ceny, sprzedaż i odblokowania, sklepy i rangi, płacenie plonami, zamówienia, stan domyślny, normalizacja, dwa telefony,
   bramka zapisu, symulator 120 dni), `farma-swiat` (mapa i nachodzenie, pole rośnie w górę, kolizje, ruch Sówki, gesty,
-  teksty, rysunki 53 roślin × 5 etapów, doniczka dnem na linii ziemi).
+  teksty, rysunki 53 roślin × 5 etapów, doniczka dnem na linii ziemi), `farma-grafiki` (grafiki F3: 31 roślin z rysunkiem
+  i plonem, etapy 0–4 z mrugnięciem bez wartości nieskończonych, rośliny bez rysunku F3 — stare rysunki, `paintPlant`
+  z `art`, moduł podłoża F3 z tymi samymi funkcjami co F2 — mapa na 4 poziomach płotu i 5 poziomach domu / szklarni,
+  wszystkie kafelki i urządzenia; `hash` i `shade`).
 - Pomiar płynności: `node scripts/perf-bench.cjs --gry farma` (2026-11-30, Chromium bez karty graficznej, profil Redmi, CPU ×4: spokój 59 kl./s ekranu przy 10 kl./s gry — rysowanie na żądanie, przeloty 48, przeciąganie 48, przy pełnej ostrości 2,0; bez deszczu i szkodników ok. 51; dla porównania Sowie Trójki 54 przy ruchach) — scenariusze „spokój (deszcz, gołębie, dziki)”, „przeloty po polu” i „przeciąganie palcem po grządkach” (pełne pole i ogród), profil Redmi Note 10 Pro, CPU ×4.
 - E2E (`tests/e2e/telefon/farma.spec.js`, 5 profili telefonów w Chromium, emulator): start (Poranek, HUD i pasek w oknie
   bez nachodzenia, ≥ 44 px, kafelek ≥ 40 px, bez dokumentu `farma` w bazie po nocy), stuknięcie i przeciąganie (przekop,
   siew, podlewanie 4 grządek), sen w domu (Kończysz dzień?, noc, Poranek, wzrost, deszcz 3. dnia), zbiór i miasteczko
   (Warsztat → konewka rano, targ, Kozi Sklepik), gołąb i dziki, dom (doniczka dnem na desce ± 1,5 px, podlanie, gałąź do
-  spania z Gniazdka), klawiatura, `?perf=1`.
+  spania z Gniazdka), klawiatura, `?perf=1`, grafiki F3 (`?grafiki=f3`: hak `art()` = `"f3"`, pełne pole i ogród,
+  urządzenia, rozbudowa domu, szklarni i płotu — rośliny narysowane, tło przebudowane, bez błędów; bez parametru — `"f2"`).
+- Pomiar płynności grafik F3: `node scripts/perf-bench.cjs --gry farmaf3,farma` (scenariusze jak dla F2, adres
+  z `&grafiki=f3`). 2026-11-30, te same warunki: F3 — spokój 58, przeloty 43, przeciąganie 44 kl./s; F2 — 59, 48, 46
+  (pierwsza wersja F3 bez grządek z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
 
 ## 12. Odstępstwa od analizy i decyzje techniczne (F1–F2)
 
-| Analiza                                                  | Jest                                                  | Dlaczego                                                          |
-| -------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)       | plony pola i ogrodu × 1,6 (rzodkiewka 29)             | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia |
-| koszty ulepszeń w konkretnych plonach (np. 10 marchewek) | „N dowolnych warzyw / kwiatów / roślin szklarniowych” | pora roku nie może blokować rozbudowy na cały rok                 |
-| —                                                        | czynność „Wykop” (roślina wraca jako nasiono)         | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze    |
-| pole rośnie „w bok i w dół” (makieta)                    | pole i ogród rosną **w górę** od ścieżki              | startowe grządki widać na ekranie razem z domem                   |
-| telewizor jako osobne ulepszenie                         | w „Dużym pokoju” (Stolarnia, poziom domu 1)           | jak w tabeli rozdz. 13.5                                          |
-| narzędzia Farmy za Wypluffki „tylko wygląd”              | mocniejsze, z ograniczoną liczbą użyć (50)            | decyzja właściciela z 2026-11-29 (W8a)                            |
-| wnętrza domu i szklarni, ulica miasteczka                | arkusze z listą (zastępczo)                           | etapy F4 i F5                                                     |
-| zapis w trakcie dnia co 30 s                             | brak zapisu (podgląd)                                 | etap F9 (bramka zapisu)                                           |
+| Analiza                                                   | Jest                                                  | Dlaczego                                                          |
+| --------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)        | plony pola i ogrodu × 1,6 (rzodkiewka 29)             | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia |
+| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)  | „N dowolnych warzyw / kwiatów / roślin szklarniowych” | pora roku nie może blokować rozbudowy na cały rok                 |
+| —                                                         | czynność „Wykop” (roślina wraca jako nasiono)         | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze    |
+| pole rośnie „w bok i w dół” (makieta)                     | pole i ogród rosną **w górę** od ścieżki              | startowe grządki widać na ekranie razem z domem                   |
+| telewizor jako osobne ulepszenie                          | w „Dużym pokoju” (Stolarnia, poziom domu 1)           | jak w tabeli rozdz. 13.5                                          |
+| narzędzia Farmy za Wypluffki „tylko wygląd”               | mocniejsze, z ograniczoną liczbą użyć (50)            | decyzja właściciela z 2026-11-29 (W8a)                            |
+| wnętrza domu i szklarni, ulica miasteczka                 | arkusze z listą (zastępczo)                           | etapy F4 i F5                                                     |
+| zapis w trakcie dnia co 30 s                              | brak zapisu (podgląd)                                 | etap F9 (bramka zapisu)                                           |
+| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów | na polu i w ogrodzie własne rysunki F3 z konturem     | spójny styl z resztą pola (Ogrody rysują bez konturu)             |
+| antena na dachu od „Dużego pokoju”                        | antena po ulepszeniu „Antena” (F3)                    | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)  |
 
 ## 13. Co dalej
 
-F3 — obrazek z grafikami Farmy do akceptacji (warzywa, kwiaty, budynki, narzędzia, gołębie i dziki), potem grafiki
-w kodzie; F4 — wnętrza domu i szklarni na płótnie (doniczki z rysunkami z Ogrodów, telewizor, gałąź), pierwszy test
+F3 — obrazek z grafikami Farmy czeka na akceptację (`Analizy/ANALIZA_8_farma_grafiki_F3.png`; w grze z adresem
+`?grafiki=f3`) — po akceptacji (albo poprawkach) grafiki F3 staną się domyślne, a rysunki zastępcze F2 znikną; ikony
+narzędzi na pasku i plony w plecaku (`paintProduce`) — z ekwipunkiem w F6, gołębie i dziki — F7; F4 — wnętrza domu i szklarni na płótnie (doniczki z rysunkami z Ogrodów, telewizor, gałąź), pierwszy test
 na telefonie po F2/F4; F5 — ulica miasteczka z mieszkańcami; F6–F8 — reszta (urządzenia na mapie, pogoda, festyny,
 samouczek, dźwięk, strojenie); F9 — zapis i karta w Dziupli; F10 — poprawki; F11 — audyt kodu.

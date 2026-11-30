@@ -10,14 +10,23 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Podgląd — co warto wiedzieć
 
-- To **podgląd** (etap F2): grafiki są **zastępcze** (proste rysunki do sprawdzenia sterowania), a dom, szklarnia
-  i miasteczko są na razie **arkuszami z listą** (wnętrza i ulica z mieszkańcami przyjdą w kolejnych etapach).
+- To **podgląd** (etapy F2–F3): grafiki są na razie **zastępcze** (proste rysunki do sprawdzenia sterowania; nowe —
+  patrz niżej „Nowe grafiki”), a dom, szklarnia i miasteczko są na razie **arkuszami z listą** (wnętrza i ulica
+  z mieszkańcami przyjdą w kolejnych etapach).
 - Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
   ma karty Farmy.
 - **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
   gier są bezpieczne: podgląd niczego nie zapisuje w bazie.
 - Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry. Ustawienia (głośność, Tryb Przytulny, strój z Garderoby,
   gatunek i skórka sowy) są wspólne dla wszystkich gier.
+
+## Nowe grafiki (podgląd do akceptacji)
+
+Docelowe rysunki farmy (etap F3) — rośliny pola i ogrodu na każdym etapie wzrostu, trawa, ścieżki, las, płoty, dom,
+szklarnia, studnia, poczta, zraszacze i strachy-sowy — są na obrazku `Analizy/ANALIZA_8_farma_grafiki_F3.png`.
+Żeby zobaczyć je **w grze na telefonie**, otwórz adres z dopiskiem **`?grafiki=f3`**:
+https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?grafiki=f3 — bez dopisku gra wygląda jak dotąd (rysunki
+zastępcze). Po Twojej akceptacji nowe grafiki będą zawsze włączone.
 
 ## Ekran
 

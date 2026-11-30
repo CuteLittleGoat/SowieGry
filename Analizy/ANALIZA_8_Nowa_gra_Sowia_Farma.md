@@ -57,6 +57,14 @@ dolną krawędzią (jak w Sowiej Dziupli — uwaga D1a).
   z furtką na rośliny sezonowe i mrozy, jakość plonów z **nawozami jakości** (u kozy i za Wypluffki), pełny plecak
   z ostrzeżeniem, przyjaźnie w drugim etapie, reszta według rad. Pytań otwartych nie ma.
 
+**Grafiki F3 do akceptacji (2026-11-30):** docelowe rysunki farmy zrobione kodem gry — 31 roślin pola i ogrodu na
+etapach wzrostu z obrazkami plonów, podłoże, 4 płoty, dom i szklarnia na różnych poziomach rozbudowy, obiekty,
+zraszacze i strachy-sowy: [`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png). W grze — z adresem
+`SowiaFarma/?grafiki=f3` (bez dopisku gra rysuje dotychczasowe rysunki zastępcze). Gołębie i dziki (F7), wnętrza (F4)
+i ulica miasteczka (F5) — osobne obrazki.
+
+![Grafiki F3 do akceptacji: A — farma w grze (zrzuty z telefonu, mapa na start i po rozbudowie); B — 31 roślin pola i ogrodu na etapach 0–4 z plonem; C — podłoże, grządki i płoty; D — dom i szklarnia; E — obiekty i urządzenia](ANALIZA_8_farma_grafiki_F3.png)
+
 ![Makieta: A — Farma (podlewanie przeciągnięciem palca, zraszacz, strach-sowa, gołąb na świeżo zasianej grządce, dziki z warchlakami za płotem, pasek narzędzi); B — Dom (parapet z roślinami ozdobnymi, telewizor z prognozą humbaka, gałąź do spania, arkusz „Kończysz dzień?”); C — Miasteczko (Kozi Sklepik, Targ w porcie u humbaka, Pójdźka z warsztatu, arkusz sklepu z nasionami)](ANALIZA_8_farma_makieta.png)
 
 ---
@@ -969,7 +977,9 @@ zostają — przydają się też na wolnych maszynach GitHuba.
 10–14 dni). **Kiedy:** po Sowiej Dziupli i Wypluffkach (Analizy 7 i 7b — Twoja decyzja: „Farmę dodamy później”).
 Rozdzielenie testów w GitHubie (T0) robię już przed Dziuplą (rozdz. 17.4). Po F10 — **audyt F11** (poza 44–50 dniami).
 
-**Stan budowy:** F1 ✅ 2026-11-29 i F2 ✅ 2026-11-30 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
+**Stan budowy:** F1 ✅ 2026-11-29 i F2 ✅ 2026-11-30 (test F1 zaliczony 2026-11-30); F3 — obrazek z grafikami czeka
+na akceptację ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png), w grze `?grafiki=f3`)
+(podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
 analizy — `SowiaFarma/docs/Documentation.md`, rozdział 12; stan prac — `STAN_PRAC.md`).
 
 **Kolejność etapów i testów (decyzja 12 — „zostawiam Tobie”):** zostaje podgląd bez zapisu (F4–F8), a zapis i karta

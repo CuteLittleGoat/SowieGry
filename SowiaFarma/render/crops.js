@@ -6,6 +6,7 @@
 // do małego płótna, a w klatce jest tylko `drawImage` (Analiza 6). Etapy: 0 — nasionko, 1–3 — rośnie, 4 — gotowa.
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { plantById } from "../data/plants.js";
+import { paintFarmPlant } from "./art/plants.js";
 
 const TAU = Math.PI * 2;
 const OUTLINE = "#3b2f4a";
@@ -373,7 +374,9 @@ export function paintPot(context, x, bottom, u) {
  * Rysuje roślinę `entry` na etapie 0–4 w pikselach: (x, base) — środek linii ziemi, `u` — kafelek w px. Rośliny domowe
  * stoją w doniczce (jej dno na `base`), roślina rośnie od górnej krawędzi doniczki.
  */
-export function paintPlant(context, shapes, entry, stage, x, base, u, time = 0) {
+export function paintPlant(context, shapes, entry, stage, x, base, u, time = 0, art = false) {
+  // Grafiki F3 (pole i ogród) — gdy włączone i roślina ma rysunek F3; pozostałe zostają przy rysunkach F2 / Ogrodów.
+  if (art && paintFarmPlant(context, entry, stage, x, base, u, Boolean(entry?.look.owl) && time === 0)) return;
   if (entry?.place === "dom") base = paintPot(context, x, base, u);
   if (!entry || stage <= 0) {
     if (entry) seedling(context, x, base, u);
@@ -406,6 +409,8 @@ export const isAnimated = (entry) => Boolean(entry?.look.owl);
 export function createCropPainter({
   createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height }),
   limit = 400,
+  // Grafiki roślin F3 (render/art/plants.js) — podgląd `?grafiki=f3` do czasu akceptacji właściciela.
+  art = false,
 } = {}) {
   const cache = new Map();
   let stats = { drawn: 0, cached: 0 };
@@ -428,6 +433,7 @@ export function createCropPainter({
         canvas.height - px * CROP_BOX.base,
         px,
         blink ? 0 : 1,
+        art,
       );
       cache.set(key, canvas);
       stats.drawn += 1;

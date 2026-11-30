@@ -140,7 +140,8 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   przekopuje, sieje, podlewa i zbiera (stuknięcie albo przeciągnięcie palcem po grządkach), sprzedaje plony w miasteczku
   Sowiogród i rozbudowuje farmę. Nie ma zegara ani zmęczenia — dzień kończy sen, rośliny rosną nocą, niepodlana roślina
   nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. W podglądzie grafiki są
-  zastępcze, dom, szklarnia i miasteczko to arkusze z listą, a **farma nie zapisuje się** (po odświeżeniu — nowa).
+  zastępcze (nowe, docelowe — z adresem `SowiaFarma/?grafiki=f3`, do Twojej akceptacji), dom, szklarnia i miasteczko
+  to arkusze z listą, a **farma nie zapisuje się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 
