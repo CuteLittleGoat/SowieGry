@@ -1,4 +1,4 @@
-# Stan prac — 2026-11-24
+# Stan prac — 2026-11-30
 
 Podsumowanie dla właściciela: co jest zrobione, co zostało, jakie są decyzje do podjęcia i na czym polegają problemy
 z testami automatycznymi. Szczegóły techniczne: `docs/Documentation.md`; plany: `ANALIZA_3_Plan_prac.md` (etapy
@@ -125,6 +125,31 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 
 **Dla Ciebie:** testy D1 → D2 → D3 → SB1 → SB3 → SB2 → SB5 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md)
 (wszystko jest już na `main`).
+
+**2026-11-29/30 (Sowia Farma — start budowy, etapy F1 i F2; Twoje polecenie: „Zajmij się wdrażaniem nowej gry zgodnie
+z analizą”, „Wszystkie zmiany wypychaj na main”):**
+- **F1 — logika gry** (bez ekranu): 53 rośliny (pole, ogród, szklarnia, palmiarnia, staw, dom — rośliny domowe z rysunków
+  Sowich Ogrodów), narzędzia w 5 poziomach, zraszacze, strachy-sowy, nawozy i meble, ulepszenia w Warsztacie, Stolarni
+  i Przytulnym Gniazdku, noc (wzrost, szkodniki, skrzynka sprzedaży, gotowe ulepszenia, pogoda, zamówienia, listy Cioci
+  Uli), pogoda z prognozą, gołębie i dziki z limitami szkód, ceny i hit dnia, Ranga Miasteczka, gracz-symulator.
+- **F2 — podgląd do zagrania**: adres **`SowiaFarma/`** (https://cutelittlegoat.github.io/SowieGry/SowiaFarma/) —
+  farma 18 × 26 kafelków, Sówka lata po stuknięciu i leci za palcem przy przeciąganiu po grządkach, automatyczne narzędzie,
+  pasek w strefie kciuka, HUD, sen i karta „Poranek”, gołębie i dziki do przepędzenia, a dom, szklarnia i miasteczko (Kozi
+  Sklepik, targ u Henia, Warsztat, Stolarnia, tablica zamówień, Gniazdko, Kwiaciarnia) na razie jako **arkusze z listą**.
+  Grafiki są **zastępcze** (do sprawdzenia sterowania) — prawdziwe w F3, najpierw obrazek do Twojej akceptacji.
+- **Bez zapisu w bazie** (jak podgląd Sowich Trójek): po odświeżeniu strony — nowa farma; Twoje zapisy są bezpieczne.
+- **Twoja decyzja W8a** (narzędzia Farmy za Wypluffki z ograniczoną liczbą użyć, w drugim etapie mikstury HP) — wpisana
+  do Analiz 7b i 8 i od razu przygotowana w logice Farmy (50 użyć, potem wraca własne narzędzie — nic nie ginie);
+  w Sowim Butiku pojawią się z Farmą (etap W8). W Dziupli nic się nie zmienia.
+- **Wnioski z symulatora** (zmiany względem analizy, opis w `SowiaFarma/docs/Documentation.md`, rozdział 12): ceny plonów
+  pola i ogrodu × 1,6; koszty ulepszeń w „dowolnych warzywach / kwiatach” zamiast konkretnych roślin (pora roku nie
+  blokuje rozbudowy); nowa czynność **„Wykop”** (roślina poza swoją porą roku wraca jako nasiono — można ją posadzić
+  w szklarni); pole i ogród rosną w górę od ścieżki (startowe grządki widać razem z domem). Mediana z 6 farm:
+  szklarnia 10., telewizor 16., lepsza konewka 18. dzień — dokładne strojenie w F8.
+- Testy: 464 jednostkowe (w tym 46 Farmy), 40 przeglądarkowych Farmy (5 telefonów) i pełny zestaw przed wypchnięciem.
+
+**Dla Ciebie (w wolnej chwili, po testach Dziupli):** test **F1** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) —
+czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach), czy wszystko jest zrozumiałe.
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
@@ -397,7 +422,9 @@ Bez zmian w kodzie gier.
 | D7a | **Sowia Dziupla ekranem głównym** (Twoja decyzja z 2026-11-29): `index.html` = Dziupla, dawne menu → `menu.html` (Galeria i „Więcej”), demo bez Dziupli, PWA v18; poprawka uciętych liści (D1b) | ✅ 2026-11-29 — usunięcie dawnego menu w D7, gdy Akademia, Rekordy, Jak grać, Galeria i Ustawienia będą w Dziupli (D6) |
 | D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
 | W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |
-| F | Sowia Farma — F0–F10 ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ później |
+| F1 | Sowia Farma — logika: katalogi (53 rośliny, narzędzia, urządzenia, nawozy, ulepszenia, miasteczko, listy), czynności, noc `advanceDay`, pogoda, szkodniki, ekonomia, zapis (normalizacja), gracz-symulator i `scripts/farma-symulacja.mjs`, testy jednostkowe; narzędzia za Wypluffki z ograniczoną liczbą użyć (W8a) | ✅ 2026-11-29 — na `main` |
+| F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test F1 (`TESTY_NA_TELEFONIE.md`) |
+| F3–F10 | Sowia Farma — grafiki (obrazek do akceptacji), wnętrza, ulica miasteczka, ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w

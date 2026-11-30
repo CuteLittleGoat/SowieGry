@@ -135,6 +135,13 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
 - `Łącz i Hoduj` (folder `LaczIHoduj/`, dawna Sowia Szklarnia; instrukcja: `LaczIHoduj/docs/README.md`) — spokojna gra logiczna: przeciągasz roślinę na taką samą, a one łączą się w roślinę następnego poziomu (np. Nasionko → Kiełek → Sadzonka → Monstera → Złota Monstera). Są cztery rośliny i hybrydy, trzy sowie sąsiadki składają zamówienia za liście i gwiazdki odnowy, którymi odnawiasz 10 pomieszczeń szklarni. Przeszkadzają Pracu Pracu (telefon i karteczki) i Amic (skrzynie i kanister), pomagają kózki, a co 5 zamówień zaprasza Basen Humbaka. Postęp z dawnej Sowiej Szklarni daje pakiet startowy.
 - `Sowie Trójki` (folder `SowieTrojki/`, w menu od 23 listopada 2026 — karta „Las”; instrukcja: `SowieTrojki/docs/README.md`) — spokojna gra logiczna: zamieniasz sąsiednie kafelki (Liście Monstery, złote liście, humbaki, kózki, truskawki i mrugające Sowie storczyki — każdy z innym kształtem tła), żeby ułożyć trzy takie same. Są moce (Pióro, Pisklę, Bąbel, Tęczowy liść), przeszkody Pracu Pracu i Amic, jajka do gniazd i 45 poziomów w trzech rozdziałach. Sówka siedzi na gałęzi obok planszy i cieszy się z każdego combo (aż do salta i lotu nad planszą), a pełna „Radość Sówki” daje Sowią pomoc. Bez żyć — przegrany poziom grasz od razu jeszcze raz. Na początku otwarty jest poziom 1, każda wygrana otwiera następny. Postęp (otwarte poziomy, gwiazdki, obejrzane karty „Nowość”) **zapisuje się w chmurze**, a gdy grasz na dwóch telefonach, zapisy się łączą — zostaje więcej gwiazdek i dalszy poziom. Trójki mają też zadania dnia i osiągnięcia w Sowiej Akademii oraz trzy zdjęcia w Galerii.
 
+- `Sowia Farma` (folder `SowiaFarma/`, **podgląd w budowie** od 29 listopada 2026; adres `SowiaFarma/` — jeszcze bez karty
+  w Sowiej Dziupli; instrukcja: `SowiaFarma/docs/README.md`) — przytulna gra farmerska: Sówka przejmuje farmę Cioci Uli,
+  przekopuje, sieje, podlewa i zbiera (stuknięcie albo przeciągnięcie palcem po grządkach), sprzedaje plony w miasteczku
+  Sowiogród i rozbudowuje farmę. Nie ma zegara ani zmęczenia — dzień kończy sen, rośliny rosną nocą, niepodlana roślina
+  nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. W podglądzie grafiki są
+  zastępcze, dom, szklarnia i miasteczko to arkusze z listą, a **farma nie zapisuje się** (po odświeżeniu — nowa).
+
 Gry zręcznościowe mają:
 
 - poziomy `Chill`, `Arcade` i `Chaos` (rekordy osobno dla każdego poziomu),

@@ -966,6 +966,9 @@ zostają — przydają się też na wolnych maszynach GitHuba.
 10–14 dni). **Kiedy:** po Sowiej Dziupli i Wypluffkach (Analizy 7 i 7b — Twoja decyzja: „Farmę dodamy później”).
 Rozdzielenie testów w GitHubie (T0) robię już przed Dziuplą (rozdz. 17.4). Po F10 — **audyt F11** (poza 44–50 dniami).
 
+**Stan budowy:** F1 ✅ 2026-11-29 i F2 ✅ 2026-11-30 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
+analizy — `SowiaFarma/docs/Documentation.md`, rozdział 12; stan prac — `STAN_PRAC.md`).
+
 **Kolejność etapów i testów (decyzja 12 — „zostawiam Tobie”):** zostaje podgląd bez zapisu (F4–F8), a zapis i karta
 w Dziupli dopiero po Twoich testach (F9) — najmniej ryzyka dla zapisów i najmniej poprawek. Testy na telefonie
 w **dwóch rundach** (krótka po F4, pełna po F8). Zasady gry sprawdzają szybkie testy jednostkowe i gracz-symulator

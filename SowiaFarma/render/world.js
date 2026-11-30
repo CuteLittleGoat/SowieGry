@@ -1,0 +1,252 @@
+// Sowia Farma — rysowanie świata farmy w klatce (Analiza 8, rozdz. 16.3): kamera za Sówką, tylko widoczne kafelki,
+// rośliny jako gotowe obrazki (render/crops.js), co klatkę tylko to, co się rusza (Sówka, szkodniki, cząsteczki,
+// pogoda). Kolejność: podłoże → budynki i obiekty → grządki, urządzenia i rośliny (rzędami, z góry na dół — niższe
+// rośliny zasłaniają wyższe) → dzikie nasiona → szkodniki → biała kropkowana ścieżka przeciągnięcia → cząsteczki →
+// Sówka (w locie wyżej, z cieniem na ziemi) → pogoda i pora dnia. Rysowanie na żądanie: main.js woła `draw` tylko,
+// gdy coś się zmieniło albo rusza (Analiza 6).
+import { createParticles } from "../../shared/engine/particles.js";
+import { drawShadow } from "../../shared/engine/sprites.js";
+import { drawOwl } from "../../shared/world/owl.js";
+import { stageOf, plantById } from "../data/plants.js";
+import { isReady } from "../sim/actions.js";
+import { tilesOf } from "../sim/areas.js";
+import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
+import { drawBoar, drawPigeon } from "./creatures.js";
+import {
+  drawAreaTile,
+  drawBuilding,
+  drawDevice,
+  drawObject,
+  drawPlantBadges,
+  drawTerrain,
+  drawTree,
+  sparkle,
+} from "./ground.js";
+
+// Wysokość Sówki na farmie (w kafelkach) — trochę mniejsza niż w grach zręcznościowych, żeby stała na jednej grządce.
+export const OWL_HEIGHT = 1.05;
+
+export function createWorldRenderer({
+  canvas,
+  view,
+  camera,
+  atlas,
+  crops,
+  weather,
+  reducedMotion = () => false,
+  particleScale = () => 1,
+}) {
+  const context = canvas.getContext("2d");
+  const particles = createParticles({ max: 220 });
+  let stats = { frames: 0, tiles: 0, plants: 0 };
+
+  /** Prostokąt świata widoczny na ekranie (jednostki świata). */
+  function visibleRect() {
+    const layout = view.layout();
+    const w = layout.worldWidth / (camera.zoom || 1);
+    const h = layout.worldHeight / (camera.zoom || 1);
+    return { x: camera.x - w / 2, y: camera.y - h / 2, w, h };
+  }
+
+  /** Kamera za Sówką, w granicach mapy (gdy mapa mniejsza od ekranu — na środku). */
+  function follow(scene, owl, dt, instant = false) {
+    const rect = visibleRect();
+    const target = { x: owl.x, y: owl.y - 0.5 };
+    if (instant) {
+      camera.x = target.x;
+      camera.y = target.y;
+    } else camera.follow(target.x, target.y, dt, 7);
+    const halfW = rect.w / 2;
+    const halfH = rect.h / 2;
+    camera.x = scene.w <= rect.w ? scene.w / 2 : Math.max(halfW, Math.min(scene.w - halfW, camera.x));
+    camera.y = scene.h <= rect.h ? scene.h / 2 : Math.max(halfH, Math.min(scene.h - halfH, camera.y));
+  }
+
+  function drawAreas(scene, state, rect, ppu, time) {
+    const rows = [];
+    for (const [areaId, origin] of Object.entries(scene.areas)) {
+      const area = state.areas[areaId];
+      const top = areaTop(scene, state, areaId);
+      tilesOf(area).forEach((tile, index) => {
+        const x = origin.x + (index % area.w);
+        const y = top + Math.floor(index / area.w);
+        if (x < rect.x - 1 || x > rect.x + rect.w + 1 || y < rect.y - 2 || y > rect.y + rect.h + 1) return;
+        rows.push({ areaId, tile, x, y });
+      });
+    }
+    rows.sort((a, b) => a.y - b.y || a.x - b.x);
+    for (const item of rows) drawAreaTile(context, item.x, item.y, item.tile);
+    for (const item of rows) {
+      const { tile, x, y, areaId } = item;
+      if (tile.obj) drawDevice(context, x, y, tile.obj, reducedMotion() ? 0 : time);
+      if (tile.plant) {
+        const entry = plantById(tile.plant);
+        crops.draw(context, tile.plant, entry ? stageOf(entry, tile.age || 0) : 1, x, y, ppu, time);
+        drawPlantBadges(context, state, areaId, tile, x, y, reducedMotion() ? 0 : time, isReady(tile));
+        stats.plants += 1;
+      }
+    }
+    stats.tiles += rows.length;
+  }
+
+  function drawStatics(scene, state, rect, letters) {
+    const visible = (x, y, w = 1, h = 1) =>
+      x + w >= rect.x - 1 && x <= rect.x + rect.w + 1 && y + h >= rect.y - 1 && y <= rect.y + rect.h + 1;
+    for (const building of scene.buildings) {
+      if (visible(building.x, building.y, building.w, building.h)) drawBuilding(context, building, state);
+    }
+    for (const object of scene.objects) {
+      if (object.requires && !state.levels[object.requires]) continue;
+      if (visible(object.x, object.y)) drawObject(context, object, { mail: object.kind === "mailbox" && letters });
+    }
+    for (const [x, y] of scene.trees) if (visible(x, y)) drawTree(context, x, y);
+  }
+
+  function drawPests(scene, state, time, scared) {
+    state.forage.forEach((item, at) => {
+      const tile = forageTile(scene, at);
+      context.fillStyle = "#fff6e3";
+      context.strokeStyle = "#3b2f4a";
+      context.lineWidth = 0.04;
+      context.beginPath();
+      context.roundRect?.(tile.x + 0.3, tile.y + 0.4, 0.4, 0.42, 0.08);
+      context.fill();
+      context.stroke();
+      sparkle(context, tile.x + 0.72, tile.y + 0.32, 0.08);
+    });
+    for (const pigeon of state.pests.pigeons) {
+      const tile = pigeonTile(scene, state, pigeon);
+      if (tile)
+        drawPigeon(context, tile.x + 0.5, tile.y + 0.85, {
+          time,
+          flip: (tile.x + tile.y) % 2 === 0,
+          reducedMotion: reducedMotion(),
+        });
+    }
+    for (const tile of boarTiles(scene, state)) {
+      drawBoar(context, tile.x + 0.5, tile.y + 0.9, {
+        piglet: tile.piglet,
+        sleeping: true,
+        time,
+        reducedMotion: reducedMotion(),
+      });
+    }
+    // Uciekające po „Hu-hu!” zwierzaki (krótka animacja — podskok i odlot).
+    for (const escape of scared) {
+      const p = escape.t / escape.duration;
+      if (escape.kind === "pigeon") {
+        drawPigeon(context, escape.x + p * 3, escape.y - p * 4, {
+          time,
+          scared: Math.min(1, p * 3),
+          reducedMotion: true,
+        });
+      } else {
+        drawBoar(context, escape.x - p * 2, escape.y - p * 3, {
+          piglet: escape.piglet,
+          sleeping: false,
+          time,
+          reducedMotion: true,
+        });
+      }
+    }
+  }
+
+  function drawPath(path) {
+    if (!path.length) return;
+    context.fillStyle = "rgba(255, 255, 255, 0.9)";
+    for (const tile of path) {
+      context.beginPath();
+      context.arc(tile.x + 0.5, tile.y + 0.5, 0.09, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
+  function drawTarget(target) {
+    if (!target) return;
+    context.strokeStyle = "rgba(255, 255, 255, 0.95)";
+    context.lineWidth = 0.06;
+    context.setLineDash?.([0.12, 0.1]);
+    context.strokeRect(target.x + 0.06, target.y + 0.06, 0.88, 0.88);
+    context.setLineDash?.([]);
+  }
+
+  function drawOwlOnMap(owl, animator, cosmetic) {
+    const ground = { x: owl.x, y: owl.y + 0.35 };
+    drawShadow(context, ground.x, ground.y, OWL_HEIGHT * 0.7, { lift: owl.lift });
+    if (!atlas.ready()) return;
+    drawOwl(context, atlas, ground.x, ground.y - owl.lift, {
+      size: OWL_HEIGHT,
+      state: animator.state(),
+      cosmetic,
+      flipX: owl.facing < 0,
+      shadow: false,
+    });
+  }
+
+  return {
+    particles,
+    visibleRect,
+    follow,
+    /** Cząsteczki czynności: krople (podlanie), grudki (przekop), iskierki (zbiór), piórka (Hu-hu!). */
+    burst(kind, x, y) {
+      particles.setDensity(particleScale() * (reducedMotion() ? 0.3 : 1));
+      const presets = {
+        water: { count: 10, tint: "#5cc8e8", speed: 2.4, fall: 7, radius: 0.06 },
+        hoe: { count: 8, tint: "#ad7647", speed: 2.2, fall: 8, radius: 0.06 },
+        harvest: { count: 12, tint: "#f4c542", speed: 3, fall: 3, radius: 0.07 },
+        sow: { count: 5, tint: "#fff6e3", speed: 1.4, fall: 6, radius: 0.04 },
+        shoo: { count: 10, tint: "#c9d3e0", speed: 3, fall: 1.5, radius: 0.07 },
+      };
+      particles.emit(x + 0.5, y + 0.5, presets[kind] || presets.sow);
+    },
+    update(dt) {
+      particles.update(dt);
+    },
+    animating: () => particles.count() > 0,
+    draw({
+      scene,
+      state,
+      owl,
+      animator,
+      cosmetic,
+      time,
+      path = [],
+      target = null,
+      scared = [],
+      letters = false,
+      evening = 0,
+    }) {
+      const layout = view.layout();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      view.apply(context, camera);
+      const rect = visibleRect();
+      const x0 = Math.max(0, Math.floor(rect.x));
+      const y0 = Math.max(0, Math.floor(rect.y));
+      const x1 = Math.min(scene.w - 1, Math.ceil(rect.x + rect.w));
+      const y1 = Math.min(scene.h - 1, Math.ceil(rect.y + rect.h));
+      const ppu = layout.scale * layout.pixelRatio * (camera.zoom || 1);
+      stats.tiles = 0;
+      stats.plants = 0;
+      // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
+      context.fillStyle = "#6fae5c";
+      context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
+      drawTerrain(context, scene, state, x0, y0, x1, y1, time);
+      drawStatics(scene, state, rect, letters);
+      drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time);
+      drawPests(scene, state, time, scared);
+      drawTarget(target);
+      drawPath(path);
+      particles.render(context);
+      drawOwlOnMap(owl, animator, cosmetic);
+      weather.draw(context, rect, state.weather.today, {
+        time,
+        density: particleScale(),
+        reduced: reducedMotion(),
+        evening,
+      });
+      stats.frames += 1;
+    },
+    stats: () => ({ ...stats, crops: crops.stats(), particles: particles.count() }),
+  };
+}

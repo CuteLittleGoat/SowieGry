@@ -1,0 +1,57 @@
+// Sowia Farma — instrukcja „Jak grać?” w podglądzie (Analiza 8, rozdz. 15.2: Cel, Sterowanie, Dzień i sen, Pogoda,
+// Gołębie i dziki, Miasteczko, Ulepszenia). Format jak w shared/meta/guides-data.js (karty z obrazkiem z atlasu i pokazem
+// gestu). Po włączeniu gry do SowieGry (etap F9) instrukcja przejdzie do guides-data.js pod kluczem `farma`.
+export const GUIDE = Object.freeze({
+  id: "farma",
+  title: "Sowia Farma",
+  summary:
+    "Farma Cioci Uli jest teraz Twoja! Siej, podlewaj i zbieraj, sprzedawaj plony w Sowiogrodzie i rozbudowuj farmę. Nie ma zegara ani zmęczenia — dzień kończysz, kiedy chcesz.",
+  cards: [
+    {
+      id: "cel",
+      title: "Cel",
+      text: "Przekop trawę, posiej nasiona, podlej je i połóż się spać. Rośliny rosną nocą. Plony sprzedasz w porcie, a za Dziupaki kupisz nasiona, lepsze narzędzia i większe pole.",
+      sprite: "sowa-stoi",
+    },
+    {
+      id: "stukniecie",
+      title: "Stuknij i zrób",
+      text: "Stuknij kafelek — Sówka podleci i sama wybierze narzędzie: trawa → motyka, pusta grządka → nasiona z paska, sucha → konewka, dojrzała → sierp.",
+      sprite: "sowa-szybuje",
+      gesture: "tap",
+    },
+    {
+      id: "przeciaganie",
+      title: "Przeciągnij po grządkach",
+      text: "Przeciągnij palcem po kilku grządkach — Sówka poleci za palcem i zrobi to samo na każdej (posieje, podleje albo zbierze). Przytrzymaj kafelek, żeby zobaczyć, co na nim jest.",
+      sprite: "sowa-szybuje",
+      gesture: "drag",
+      tip: "Na komputerze: WASD — chodzenie, Spacja — czynność, 1–6 — pasek, I — plecak, M — mapa.",
+    },
+    {
+      id: "sen",
+      title: "Dzień i sen",
+      text: "Nie ma zegara ani zmęczenia. Gdy skończysz, stuknij drzwi domu i wybierz „Śpij”. Niepodlana roślina nie usycha — po prostu tej nocy nie urośnie.",
+      sprite: "sowa-mruga",
+    },
+    {
+      id: "pogoda",
+      title: "Pogoda",
+      text: "Deszcz podlewa pole i ogród (szklarni i domu nie — tam jest dach). Telewizor w większym domu pokazuje prognozę na jutro.",
+      sprite: "sowa-radosc",
+    },
+    {
+      id: "szkodniki",
+      title: "Gołębie i dziki",
+      text: "Gołębie lubią świeże nasiona, a dziki — warzywa korzeniowe. Stuknij je — Sówka zrobi „Hu-hu!” i uciekną. Strach-sowa i lepszy płot chronią farmę. W Trybie Przytulnym szkodników nie ma.",
+      sprite: "sowa-skok",
+      gesture: "tap",
+    },
+    {
+      id: "miasteczko",
+      title: "Sowiogród i ulepszenia",
+      text: "Drogowskaz na dole farmy (albo „Mapa”) prowadzi do miasteczka: Kozi Sklepik, targ u humbaka Henia, Warsztat Pójdźki, Stolarnia Puchacza i tablica z zamówieniami. Ulepszenia są gotowe następnego ranka.",
+      sprite: "humbak",
+    },
+  ],
+});

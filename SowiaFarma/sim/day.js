@@ -141,8 +141,9 @@ export function morning(state, { cozy = false, first = false } = {}) {
   events.push({ type: "weather", weather: state.weather.today, watered: wateredTiles });
   if (WATERING_WEATHER.includes(state.weather.today)) state.stats.rainDays += 1;
   state.market.hit = pickHit(state);
+  // Nowe rośliny w karcie „Poranek” — nie na starcie farmy (wtedy odblokowują się wszystkie rośliny startowe roku).
   const unlocked = refreshUnlocks(state);
-  if (unlocked.length) events.push({ type: "unlocked", plants: unlocked });
+  if (unlocked.length && !first) events.push({ type: "unlocked", plants: unlocked });
   const orders = refillOrders(state);
   if (orders) events.push({ type: "orders", count: orders });
   const pigeons = spawnPigeons(state, rng, { cozy });

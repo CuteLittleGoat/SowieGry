@@ -41,7 +41,8 @@ export const FESTIVALS = Object.freeze({
 // (dom: parapety, półki, donice; palmiarnia; akwarium-staw). `accepts` — jakie rośliny (pole `place` w katalogu)
 // można tu posadzić. `seasonal` — pory roku obowiązują (rośliny poza swoją porą „zasypiają”), `rain` — deszcz
 // podlewa, `pests` — szkodniki, które tu przychodzą, `hoe` — trzeba przekopać trawę motyką, `waterDays` — na ile
-// nocy starcza jedno podlanie (doniczki w domu co 2–3 dni), `alwaysWet` — zawsze mokro (staw).
+// nocy starcza jedno podlanie (doniczki w domu co 2–3 dni), `alwaysWet` — zawsze mokro (staw), `grow: "up"` — siatka
+// rośnie w górę od ścieżki (dolny rząd stoi w miejscu, nowe rzędy dochodzą u góry — pole i ogród na mapie farmy).
 export const AREAS = Object.freeze({
   pole: {
     name: "Pole",
@@ -53,6 +54,7 @@ export const AREAS = Object.freeze({
     pests: Object.freeze(["pigeon", "boar"]),
     hoe: true,
     waterDays: 1,
+    grow: "up",
   },
   ogrod: {
     name: "Ogród kwiatowy",
@@ -64,6 +66,7 @@ export const AREAS = Object.freeze({
     pests: Object.freeze(["pigeon"]),
     hoe: true,
     waterDays: 1,
+    grow: "up",
   },
   szklarnia: {
     name: "Szklarnia",

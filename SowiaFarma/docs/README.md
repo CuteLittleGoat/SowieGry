@@ -1,0 +1,118 @@
+# Sowia Farma — instrukcja (podgląd)
+
+**Sowia Farma** to przytulna gra farmerska z Sówką — siódma gra SowieGry (w budowie). Ciocia Sówki, **Uszatka Ula**,
+wyruszyła w rejs dookoła świata z humbakiem i zostawiła Sówce swoją zarośniętą farmę na skraju miasteczka
+**Sowiogród**. Sówka sieje warzywa na **polu**, kwiaty w **ogrodzie**, rośliny egzotyczne w **szklarni** i rośliny
+ozdobne w **domu**, sprzedaje plony w miasteczku i rozbudowuje farmę.
+
+**Nie ma zegara ani zmęczenia (staminy).** Dzień trwa, dopóki nie położysz Sówki spać. Rośliny rosną nocą.
+Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie umiera i nic nie ginie.
+
+## Podgląd — co warto wiedzieć
+
+- To **podgląd** (etap F2): grafiki są **zastępcze** (proste rysunki do sprawdzenia sterowania), a dom, szklarnia
+  i miasteczko są na razie **arkuszami z listą** (wnętrza i ulica z mieszkańcami przyjdą w kolejnych etapach).
+- Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
+  ma karty Farmy.
+- **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
+  gier są bezpieczne: podgląd niczego nie zapisuje w bazie.
+- Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry. Ustawienia (głośność, Tryb Przytulny, strój z Garderoby,
+  gatunek i skórka sowy) są wspólne dla wszystkich gier.
+
+## Ekran
+
+- **U góry:** domek (powrót do Sowiej Dziupli), **dzień i pora roku z ikoną pogody** (stuknij — prognoza),
+  **Dziupaki** (pieniądze Farmy — drewniany krążek z dziuplą), **mapa** (szybka podróż i ustawienia Farmy) i pauza.
+- **Na środku:** farma — kamera zawsze leci za Sówką.
+- **Na dole:** jednolinijkowa **podpowiedź**, co możesz teraz zrobić, i **pasek**: konewka (niebieska liczba — ile
+  wody zostało), motyka, sierp, dwa miejsca na nasiona albo przedmioty i **plecak**. Kolorowy pasek pod narzędziem
+  to jego poziom (szary — zwykłe, miedziany, srebrny, złoty, tęczowy).
+- **Telefon poziomo i komputer:** widać więcej farmy, a pasek jest z prawej strony.
+
+## Sterowanie
+
+| Gest                                                                                                                                              | Co robi                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stuknij kafelek**                                                                                                                               | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.         |
+| **Przeciągnij palcem po grządkach**                                                                                                               | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje. |
+| **Stuknij gołębia albo dziki**                                                                                                                    | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                             |
+| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy cioci), **drogowskaz** na dole farmy (miasteczko) | wejście, napełnienie konewki, poczta, Sowiogród                                                                                                                                                            |
+| **Przytrzymaj kafelek**                                                                                                                           | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach)                                         |
+| **Stuknij narzędzie na pasku**                                                                                                                    | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                           |
+| **Stuknij nasiona na pasku**                                                                                                                      | te nasiona będą siane                                                                                                                                                                                      |
+| **Plecak**                                                                                                                                        | lista rzeczy; „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                                                                                  |
+
+**Komputer:** WASD albo strzałki — Sówka chodzi po kafelkach (przez dom i drzewa nie przejdzie), **Spacja** albo **E** —
+czynność na kafelku przed Sówką, **1–6** — pasek, **I** — plecak, **M** — mapa, **H** — „Hu-hu!” na najbliższego
+szkodnika, **P** albo **Esc** — pauza.
+
+**Automatyczne narzędzie** można wyłączyć na **mapie** (przycisk z mapą u góry) — wtedy wybierasz narzędzie na pasku.
+
+## Dzień i sen
+
+1. Rano karta **„Poranek”** mówi, co się stało w nocy: co urosło, jaka jest pogoda, czy przyszły gołębie albo dziki,
+   listy od Cioci Uli (czasem z prezentem).
+2. W dzień: przekop, posiej, podlej, zbierz, sprzedaj — ile chcesz.
+3. Gdy skończysz: stuknij **drzwi domu** → **„Śpij”**. Arkusz **„Kończysz dzień?”** przypomni, co jest niepodlane
+   albo kto został na polu — ale niczego nie blokuje. Noc trwa chwilę (stuknięcie ją pomija).
+4. Niebo robi się wieczorne, gdy zrobisz dużo rzeczy — to tylko podpowiedź, możesz grać dalej.
+
+## Uprawy
+
+- **Pole** — warzywa i owoce (rzodkiewka, marchew, ziemniak, pomidor, dynia…), **ogród** — kwiaty, **szklarnia** — rośliny
+  egzotyczne (ananas, kawa…) i wszystko z plecaka przez cały rok, **dom** — rośliny ozdobne w doniczkach (Monstera
+  cioci już stoi na parapecie).
+- Roślina rośnie przez noc, jeśli była podlana. **Rośliny wielokrotne** (groszek, pomidor, truskawka…) po zbiorze
+  zostają i owocują znowu.
+- **Pory roku** (po 14 dni): wiosna, lato, jesień, zima. Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
+  porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop”) i posadzić w szklarni.
+- **Doniczki w domu** podlewasz co 2–3 dni (jedno podlanie starcza na 3 noce). Dorosła roślina daje sadzonki albo kwiaty.
+- **Jakość plonów:** ★ zwykła, ★★ srebrna (+25% ceny), ★★★ złota (+50%) — szansa rośnie, gdy roślina była podlewana
+  codziennie, i z nawozem jakości.
+- **Nawozy:** kompost (szybciej), ziemia, która trzyma wodę (mokro przez 2 noce), nawóz jakości i Złoty nawóz (lepsze
+  plony). Nawóz daje się przed siewem albo zaraz po nim — jeden na grządce.
+
+## Pogoda
+
+- **Deszcz** (i burza, a zimą śnieg) podlewa **pole i ogród**. Szklarni i domu nie — tam jest dach.
+- Burza: ani gołębie, ani dziki nie przychodzą. Mgła: dziki są śmielsze. Wiatr: na skraju farmy leżą dzikie nasiona
+  kwiatów. Upał: podlane rośliny lata rosną szybciej. Tęcza: w porcie lepsze ceny.
+- **Prognozę na jutro** pokazuje **telewizor** — przyjdzie z rozbudową domu („Duży pokój” w Stolarni). Antena — prognoza
+  na 3 dni.
+
+## Gołębie i dziki (bez walki)
+
+- **Gołębie** przylatują rano na **świeżo zasiane grządki**. Jeśli zostaną na noc, wydziobią nasiona (najwyżej
+  2 grządki). Stuknij gołębia — „Hu-hu!” i odlatuje (czasem zostawia piórko). **Strach-sowa** chroni grządki dookoła.
+- **Dziki z warchlakami** czasem drzemią rano pod płotem. Jeśli ich nie przepędzisz, w nocy zaryją 1–2 grządki z warzywami
+  korzeniowymi (roślina cofnie się o etap — nie zniknie). Czasem zostawiają **truflę**. Lepszy **płot** — rzadsze wizyty.
+- **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.
+
+## Sowiogród (miasteczko)
+
+Drogowskaz na dole farmy albo **mapa → Sowiogród**:
+
+- **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy.
+- **Targ w porcie** (humbak Henio) — sprzedaż plonów od razu; **hit dnia** jest o połowę droższy; **„Sprzedaj wszystkie
+  plony”** jednym stuknięciem.
+- **Warsztat Pójdźki** (Pola) — lepsze narzędzia (miedziane, srebrne, złote, tęczowe: większy obszar), zraszacze,
+  strachy, płot, skrzynka sprzedaży, kompostownik. **Gotowe następnego ranka.**
+- **Stolarnia Puchacza** (Bartek) — większe pole i ogród, naprawa i rozbudowa szklarni, rozbudowa domu (telewizor!).
+- **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”) za Dziupaki
+  i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
+  większy plecak) i **Kwiaciarnię Płomykówki** (rośliny do domu), a także nowe nasiona.
+- Koszty ulepszeń to Dziupaki i **dowolne plony** (np. „15 dowolnych warzyw” na naprawę szklarni).
+
+## Plecak i skrzynia
+
+- Plecak ma **12 miejsc** (stos do 99 sztuk). Gdy zostaną 2 wolne miejsca, gra ostrzega, a przy pełnym plecaku Sówka
+  **nie zbiera** — roślina poczeka na grządce. Sprzedaj plony albo odłóż je do **skrzyni w domu** („Odłóż plony do
+  skrzyni”). Większy plecak kupisz w Przytulnym Gniazdku.
+- **Bez pułapki:** gdy nie masz Dziupaków, nasion ani plonów, Klementyna rano daje 5 nasion „na koszt firmy”.
+
+## Narzędzia za Wypluffki (w przyszłości)
+
+Gdy Farma będzie już w SowieGry, w **Sowim Butiku** pojawią się narzędzia za Wypluffki (np. Konewka-humbak): działają
+mocniej (większy obszar, nie trzeba ich napełniać), ale mają **ograniczoną liczbę użyć** (50). Gdy się zużyją, Sówka
+wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fioletową liczbę zostałych użyć, a w plecaku
+można je wyłączyć, żeby oszczędzać użycia.

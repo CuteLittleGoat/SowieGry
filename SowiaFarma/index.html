@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl" class="sowie-shell">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#a6dc86" />
+    <meta
+      name="description"
+      content="Sowia Farma — przytulna farma Sówki: siej, podlewaj i zbieraj, przepędzaj gołębie i dziki, sprzedawaj plony w Sowiogrodzie. Bez zegara i bez zmęczenia."
+    />
+    <title>Sowia Farma — SowieGry</title>
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SowieGry" />
+    <script src="../config/firebase-config.js"></script>
+    <script src="../shared/sowie-platform.js"></script>
+    <script src="../shared/sowie-cloud.js"></script>
+    <script src="../shared/password-gate.js"></script>
+    <script src="../shared/pwa.js"></script>
+    <link rel="preload" href="../assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../shared/cute-ui.css" />
+    <link rel="stylesheet" href="../shared/world/tokens.css" />
+    <link rel="stylesheet" href="../shared/ui/ui.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main class="farma" data-farma aria-label="Sowia Farma">
+      <header class="farma-hud">
+        <a class="farma-chip farma-back" href="../" aria-label="Menu — wróć do Sowiej Dziupli" data-menu-link></a>
+        <button type="button" class="farma-chip farma-day-button" data-weather aria-label="Dzień i pogoda">
+          <span class="farma-day" data-day><strong>Dzień 1</strong><span>Wiosna</span></span>
+          <span class="farma-weather" data-weather-icon aria-hidden="true">☀️</span>
+        </button>
+        <p class="farma-chip farma-money" aria-label="Dziupaki">
+          <svg class="farma-dziupak" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="#c9a47e" stroke="#3b2f4a" stroke-width="2" />
+            <ellipse cx="12" cy="13" rx="3.4" ry="4.2" fill="#5f3d26" />
+            <path d="M15 4c3 0 5 2 5 4-3 0-5-1-5-4z" fill="#3fae6a" stroke="#3b2f4a" stroke-width="1" />
+          </svg>
+          <span data-money>50</span>
+        </p>
+        <button type="button" class="farma-chip farma-map-button" data-map aria-label="Mapa i ustawienia">🗺️</button>
+        <button type="button" class="farma-pause" data-pause aria-label="Pauza"></button>
+      </header>
+      <p class="farma-preview" data-preview hidden>Podgląd: farma nie zapisuje się jeszcze (po odświeżeniu — nowa).</p>
+      <div class="farma-stage" data-stage>
+        <canvas
+          class="farma-world"
+          data-world
+          aria-label="Farma Sówki — stuknij kafelek albo przeciągnij palcem po grządkach"
+        ></canvas>
+      </div>
+      <footer class="farma-bottom">
+        <p class="farma-hint" data-hint role="status">Stuknij trawę na polu — Sówka przekopie ją motyką.</p>
+        <nav class="farma-bar" data-bar aria-label="Pasek narzędzi"></nav>
+      </footer>
+      <div class="farma-night" data-night hidden>
+        <p class="farma-stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</p>
+        <p class="farma-night-text" data-night-text>Zzz…</p>
+      </div>
+      <p class="farma-live" data-live aria-live="polite"></p>
+    </main>
+  </body>
+</html>

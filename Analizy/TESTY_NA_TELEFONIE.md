@@ -20,6 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| F1   | Sowia Farma (podgląd): sterowanie kciukiem — stuknięcie, przeciąganie po grządkach, sen, miasteczko        | 2026-11-30 |
 | D1   | Sowia Dziupla jako ekran startowy: tablica z grami, Sówka, półka (roślinki w całości), Więcej, dawne menu    | 2026-11-29 |
 | D2   | Szafa: gatunek za piórka, skórka na Sówce w Dziupli i w grach, „Bez skórki”, strój                          | 2026-11-29 |
 | D3   | Dekorator: roślinki z gier na półce, obrazek z Galerii, dywan pusto i z powrotem, kłódki i „Wkrótce”        | 2026-11-29 |
@@ -34,6 +35,38 @@ Wypluffków na koncie. Reguły Firestore z portfelem są już opublikowane (2026
 **Testy sprawdzone wcześniej** (Sowie Trójki T1–T9, przeniesienie bazy M1, Galeria G1–G3, płynność P1–P3, Sowie Ogrody
 O1–O6, Łącz i Hoduj L1–L2, Sowa w Chmurach C1, Sowia Ucieczka U1, porządki Z1, Sowi Butik w menu B1–B4) usunięte
 z tej listy 2026-11-29 na prośbę właściciela — są w historii repozytorium.
+
+Test **F1** (Sowia Farma) jest niezależny od pozostałych — można go zrobić w dowolnej chwili.
+
+---
+
+## F1 — Sowia Farma: sterowanie kciukiem (podgląd, od 2026-11-30)
+
+Adres: **https://cutelittlegoat.github.io/SowieGry/SowiaFarma/** (karty w Dziupli jeszcze nie ma; odśwież dwa razy).
+Grafiki są **zastępcze** — oceniamy wygodę sterowania, nie wygląd. Farma się **nie zapisuje** (po odświeżeniu — nowa).
+
+1. Otwórz adres. **Powinno być:** karta „Poranek · Dzień 1 · Wiosna” z listem „Kochana Sówko!” od Cioci Uli. Stuknij
+   **Do pracy!**. Widać: u góry domek, „Dzień 1 / Wiosna” z ikoną słońca, Dziupaki (50), mapę i pauzę; na środku farmę
+   z Sówką na ścieżce, nad nią pole (trawa, kilka kamieni) i ogród, pod nią dom; na dole podpowiedź i pasek (konewka
+   z liczbą 10, motyka, sierp, nasiona rzodkiewki 15, puste miejsce, plecak).
+2. Stuknij kępkę trawy na polu. **Powinno być:** Sówka podlatuje i przekopuje (brązowa grządka). Stuknij kamień —
+   znika (zostaje trawa).
+3. **Przeciągnij palcem** po kilku kafelkach trawy w jednym rzędzie. **Powinno być:** Sówka leci za palcem (białe
+   kropki pokazują drogę) i przekopuje każdy kafelek. Przeciągnij jeszcze raz po tych grządkach — Sówka sieje
+   rzodkiewki, i jeszcze raz — podlewa (ciemna ziemia z kropelką, liczba na konewce maleje).
+4. Gdy konewka pokaże 0, stuknij **studnię** obok domu. **Powinno być:** „Konewka pełna!”.
+5. Przytrzymaj palec na grządce. **Powinno być:** opis (np. „Rzodkiewka — jeszcze 3 dni wzrostu. Mokra ziemia.”)
+   i przycisk „Wykop”.
+6. Stuknij **drzwi domu** → arkusz „Dom” (Monstera Cioci na parapecie — doniczka stoi na desce). Stuknij Monsterę —
+   podlana (💧). Stuknij **Śpij (Łóżko)** → „Kończysz dzień?” → **Śpij**. **Powinno być:** krótka noc z gwiazdami,
+   potem „Poranek · Dzień 2” z „Urosły … rośliny”. Dzień 3 jest deszczowy — pole podlewa się samo.
+7. Po 3–4 nocach rzodkiewki mają iskierki — przeciągnij po nich palcem (zbiór). Potem **mapa → Sowiogród → Targ
+   w porcie → Sprzedaj wszystkie plony** (Dziupaki rosną) i **Kozi Sklepik** (kup nasiona).
+8. Jeśli na grządce pojawi się gołąb — stuknij go („Hu-hu!”, odlatuje).
+9. Obróć telefon poziomo. **Powinno być:** więcej farmy, pasek z prawej strony.
+
+**Co mi napisać:** czy stuknięcie i przeciąganie robią to, czego się spodziewasz; czy coś jest za małe albo za blisko
+krawędzi; czy Sówka lata za szybko / za wolno; czy podpowiedzi są zrozumiałe.
 
 ---
 

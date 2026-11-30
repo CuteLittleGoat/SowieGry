@@ -1,0 +1,195 @@
+// Sowia Farma — teksty interfejsu (Analiza 8, rozdz. 5.2, 6.4): karta „Poranek” ze zdarzeniami nocy, arkusz
+// „Kończysz dzień?”, opis kafelka po przytrzymaniu i jednolinijkowa podpowiedź nad paskiem. Wszystko po polsku, prostym
+// językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
+import { AREAS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
+import { itemInfo } from "../data/items.js";
+import { letterById } from "../data/letters.js";
+import { plantById, stageOf } from "../data/plants.js";
+import { UPGRADES } from "../data/upgrades.js";
+import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
+import { tileAt, tilesOf } from "../sim/areas.js";
+import { upgradeName } from "../sim/economy.js";
+import { WEATHERS } from "../sim/weather.js";
+
+const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
+const TILES_FORMS = ["grządka", "grządki", "grządek"];
+const PIGEON_FORMS = ["gołąb", "gołębie", "gołębi"];
+
+/** „Dzień 12 · Wiosna” (od drugiego roku z numerem roku). */
+export function dayLabel(day) {
+  const calendar = calendarOf(day);
+  const year = calendar.year > 1 ? ` · rok ${calendar.year}` : "";
+  return `Dzień ${day} · ${SEASON_NAMES[calendar.season]}${year}`;
+}
+
+/** Linijki karty „Poranek” ze zdarzeń nocy. → [{ icon, text, letter? }]. */
+export function morningLines(events) {
+  const lines = [];
+  for (const event of events) {
+    if (event.type === "growth") {
+      if (event.grew) {
+        const verb = plural(event.grew, ["Urosła", "Urosły", "Urosło"]);
+        const ready = event.ready
+          ? `, ${event.ready} ${plural(event.ready, ["gotowa", "gotowe", "gotowych"])} do zbioru`
+          : "";
+        lines.push({ icon: "🌱", text: `${verb} ${event.grew} ${plural(event.grew, PLANTS_FORMS)}${ready}.` });
+      }
+      if (event.slept) {
+        const verb = plural(event.slept, ["śpi", "śpią", "śpi"]);
+        lines.push({
+          icon: "💤",
+          text: `${event.slept} ${plural(event.slept, PLANTS_FORMS)} ${verb} — to nie ich pora roku (można je wykopać albo przenieść do szklarni).`,
+        });
+      }
+    } else if (event.type === "weather") {
+      const weather = WEATHERS[event.weather];
+      lines.push({
+        icon: weather?.icon || "☀️",
+        text: `Dziś: ${weather?.name.toLowerCase() || event.weather}. ${weather?.text || ""}`.trim(),
+      });
+    } else if (event.type === "season") {
+      lines.push({
+        icon: "🍂",
+        text: `Zaczyna się ${SEASON_NAMES[event.season].toLowerCase()}! W Kozim Sklepiku są nowe nasiona.`,
+      });
+    } else if (event.type === "pigeonsAte") {
+      lines.push({
+        icon: "🐦",
+        text: `Gołębie wydziobały nasiona z ${event.count} ${plural(event.count, ["grządki", "grządek", "grządek"])}.`,
+      });
+    } else if (event.type === "pigeons") {
+      const stayed = event.came - event.scared;
+      if (event.scared)
+        lines.push({
+          icon: "🦉",
+          text: `Strach-sowa przegonił ${event.scared} ${plural(event.scared, PIGEON_FORMS)}.`,
+        });
+      if (stayed > 0) {
+        const who = stayed === 1 ? "siedzi gołąb" : `siedzą ${stayed} ${plural(stayed, PIGEON_FORMS)}`;
+        lines.push({ icon: "🐦", text: `Na świeżych nasionach ${who} — stuknij, żeby przepędzić.` });
+      }
+    } else if (event.type === "boars") {
+      lines.push({
+        icon: "🐗",
+        text: "Pod płotem drzemie rodzinka dzików z warchlakami — przepędź je, zanim zaryją grządki.",
+      });
+    } else if (event.type === "boarsDug") {
+      lines.push({
+        icon: "🐗",
+        text: `Dziki zaryły ${event.count} ${plural(event.count, TILES_FORMS)} — rośliny trochę się cofnęły, ale rosną dalej.`,
+      });
+    } else if (event.type === "shipped") {
+      lines.push({ icon: "📦", text: `Skrzynka sprzedaży: +${dziupaki(event.money)}.` });
+    } else if (event.type === "upgrade") {
+      lines.push({ icon: "🔧", text: `Gotowe: ${upgradeName(event.id, event.level)}.` });
+    } else if (event.type === "compost") {
+      lines.push({ icon: "🪱", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
+    } else if (event.type === "unlocked") {
+      const names = event.plants.map((id) => plantById(id)?.name).filter(Boolean);
+      lines.push({ icon: "✨", text: `Nowe rośliny: ${names.join(", ")}.` });
+    } else if (event.type === "orders") {
+      lines.push({ icon: "📌", text: `Nowe zamówienia na tablicy w Sowiogrodzie: ${event.count}.` });
+    } else if (event.type === "forage") {
+      lines.push({ icon: "🍃", text: "Wiatr przywiał na skraj farmy dzikie nasiona kwiatów — zbierz je!" });
+    } else if (event.type === "gift") {
+      lines.push({
+        icon: "🐐",
+        text: `Klementyna: „Na koszt firmy, Sówko!” — ${event.count} × ${itemInfo(event.key).name}.`,
+      });
+    } else if (event.type === "letter") {
+      const letter = letterById(event.id);
+      if (letter) lines.push({ icon: "💌", text: `Poczta: ${letter.title}`, letter });
+    }
+  }
+  return lines;
+}
+
+/** Podsumowanie przed snem („Kończysz dzień?”): co niepodlane, co gotowe, kto został na polu. → [tekst…]. */
+export function sleepSummary(state) {
+  const lines = [];
+  const thirsty = thirstyCount(state);
+  if (thirsty)
+    lines.push(`Niepodlane: ${thirsty} ${plural(thirsty, PLANTS_FORMS)} (nie uschną, tylko jutro nie urosną).`);
+  const ready = readyCount(state);
+  if (ready) lines.push(`Do zbioru: ${ready} ${plural(ready, PLANTS_FORMS)} (poczekają na Ciebie).`);
+  const pigeons = state.pests.pigeons.length;
+  if (pigeons)
+    lines.push(
+      `Na polu ${pigeons === 1 ? "siedzi" : "siedzą"} ${pigeons} ${plural(pigeons, PIGEON_FORMS)} — w nocy wydziobią nasiona.`,
+    );
+  if (state.pests.boars) lines.push("Pod płotem drzemią dziki — w nocy mogą zaryć grządki z warzywami korzeniowymi.");
+  if (!lines.length) lines.push("Wszystko zrobione. Słodkich snów, Sówko!");
+  return lines;
+}
+
+/** Prognoza: dziś zawsze, jutro z telewizorem (dom — duży pokój), 3 dni z anteną. → [{ label, weather }]. */
+export function forecastDays(state) {
+  const days = [{ label: "Dziś", weather: state.weather.today }];
+  const reach = state.levels.antena ? 3 : (state.levels.dom || 0) >= 1 ? 1 : 0;
+  const labels = ["Jutro", "Pojutrze", "Za 3 dni"];
+  for (let at = 0; at < reach; at += 1) days.push({ label: labels[at], weather: state.weather.upcoming[at] });
+  return days;
+}
+
+/** Opis kafelka po przytrzymaniu (rozdz. 6.2): „Marchew — jutro gotowa”, „Sucha ziemia”, „Zraszacz: podlewa 4 pola”. */
+export function tileInfo(state, areaId, index) {
+  const tile = tileAt(state, areaId, index);
+  if (!tile) return null;
+  const parts = [];
+  const entry = plantById(tile.plant);
+  if (tile.plant && !entry) parts.push("Nieznana roślina (z nowszej wersji gry) — poczeka na grządce.");
+  if (entry) {
+    const left = entry.days - (tile.age || 0);
+    let status =
+      left <= 0
+        ? "gotowa do zbioru!"
+        : left === 1
+          ? "jutro gotowa (jeśli podlana)"
+          : `jeszcze ${left} ${plural(left, ["dzień", "dni", "dni"])} wzrostu`;
+    if (isSleeping(state, areaId, tile)) status = "śpi — to nie jej pora roku";
+    parts.push(`${entry.name} — ${status}.`);
+    if (entry.regrow && tile.harvests)
+      parts.push(
+        `Zebrana już ${tile.harvests} ${plural(tile.harvests, ["raz", "razy", "razy"])}; owocuje co ${entry.regrow} dni.`,
+      );
+  } else if (tile.t === "trawa") parts.push(AREAS[areaId]?.hoe ? "Trawa — stuknij, żeby przekopać." : "Trawa.");
+  else if (tile.t === "kamien") parts.push("Kamień — motyka go usunie.");
+  else if (tile.t === "pien") parts.push("Pieniek — motyka go usunie.");
+  else parts.push("Pusta grządka — gotowa do siewu.");
+  if (["grzadka", "stol", "slot"].includes(tile.t)) {
+    if (AREAS[areaId]?.alwaysWet) parts.push("W wodzie — nie trzeba podlewać.");
+    else parts.push((tile.wet || 0) > 0 ? "Mokra ziemia." : "Sucha ziemia.");
+  }
+  if (tile.fert) parts.push(`Nawóz: ${itemInfo(`nawoz:${tile.fert}`).name}.`);
+  if (tile.obj) parts.push(`${itemInfo(tile.obj).name} — przytrzymaj i „Zabierz”, żeby przestawić.`);
+  return parts.join(" ");
+}
+
+/** Jednolinijkowa podpowiedź nad paskiem (samouczek „w locie” — pełny samouczek w listach cioci, etap F8). */
+export function hintFor(state, { seed = null } = {}) {
+  const pole = tilesOf(state.areas.pole);
+  if (state.pests.pigeons.length) return "Gołąb na grządce! Stuknij go — Sówka zrobi „Hu-hu!”.";
+  if (state.pests.boars) return "Dziki drzemią pod płotem — stuknij je, żeby wróciły do lasu.";
+  if (readyCount(state)) return "Coś dojrzało! Stuknij albo przeciągnij palcem po roślinach, żeby zebrać.";
+  if (waterLeft(state) <= 0 && thirstyCount(state)) return "Konewka pusta — stuknij studnię, żeby ją napełnić.";
+  if (!pole.some((tile) => tile.t === "grzadka")) return "Stuknij trawę na polu — Sówka przekopie ją motyką.";
+  const empty = pole.some((tile) => tile.t === "grzadka" && !tile.plant && !tile.obj);
+  const seeds = seed && state.bag[`nasiona:${seed}`] > 0;
+  if (empty && seeds && AREAS.pole.accepts.includes(plantById(seed)?.place))
+    return `Przeciągnij palcem po grządkach, żeby posiać (${plantById(seed).name}).`;
+  if (thirstyCount(state)) return "Przeciągnij palcem po suchych grządkach, żeby je podlać.";
+  if (state.forage.length) return "Na skraju farmy leżą dzikie nasiona — stuknij, żeby zebrać.";
+  if (!Object.keys(state.bag).some((key) => key.startsWith("nasiona:")) && pole.every((tile) => !tile.plant)) {
+    return "Brak nasion? Drogowskaz na dole prowadzi do Sowiogrodu — Kozi Sklepik ma nasiona.";
+  }
+  return "Gotowe na dziś? Stuknij drzwi domu i połóż się spać.";
+}
+
+/** Krótka nazwa ulepszenia do listy sklepu (z poziomem). */
+export const offerTitle = (id, level) => upgradeName(id, level) || UPGRADES[id]?.name || id;
+
+/** Etap rośliny na kafelku (do arkuszy). */
+export const tileStage = (tile) => (tile?.plant ? stageOf(plantById(tile.plant), tile.age || 0) : null);
+
+export const seasonName = (day) => SEASON_NAMES[seasonOf(day)];
+export { isReady };

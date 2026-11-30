@@ -21,16 +21,20 @@ export const isPlantable = (tile) =>
   Boolean(tile) && ["grzadka", "stol", "slot"].includes(tile.t) && !tile.plant && !tile.obj;
 
 /**
- * Siatka o rozmiarze `w × h`, z zachowaniem kafelków starej siatki (te same współrzędne x, y). Nowy kawałek pola
+ * Siatka o rozmiarze `w × h`, z zachowaniem kafelków starej siatki (te same współrzędne x, y; w siatce rosnącej w górę
+ * — te same x i odległość od dolnego rzędu). Nowy kawałek pola
  * dostaje kilka kamieni i pieńków do usunięcia motyką (rozdz. 13.3) — z ziarnem, więc zawsze w tych samych miejscach.
  */
 export function resizeGrid(areaId, old, w, h, seed = "", level = 0) {
   const rng = createRng(`farma:${seed}:${areaId}:${level}:kamienie`);
+  // Siatka rosnąca w górę: stare rzędy przesuwają się w dół siatki o tyle, ile przybyło (na mapie stoją w miejscu).
+  const shift = old && AREAS[areaId]?.grow === "up" ? h - old.h : 0;
   const tiles = [];
   for (let y = 0; y < h; y += 1) {
     for (let x = 0; x < w; x += 1) {
-      const inside = old && x < old.w && y < old.h;
-      if (inside) tiles.push(old.tiles[y * old.w + x]);
+      const oy = y - shift;
+      const inside = old && x < old.w && oy >= 0 && oy < old.h;
+      if (inside) tiles.push(old.tiles[oy * old.w + x]);
       else {
         const roll = AREAS[areaId].hoe ? rng.next() : 1;
         tiles.push(emptyTile(areaId, roll < 0.1 ? "kamien" : roll < 0.16 ? "pien" : undefined));

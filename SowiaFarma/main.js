@@ -1,0 +1,894 @@
+// Sowia Farma — strona gry (Analiza 8, etap F2: świat i sterowanie; podgląd bez zapisu). Mapa farmy z kafelków,
+// Sówka (przelot po stuknięciu, kolejka przy przeciąganiu palcem, kroki klawiaturą), kamera za Sówką, pasek narzędzi
+// w strefie kciuka, HUD (dzień i pora roku, pogoda, Dziupaki, mapa, pauza), podpowiedź w jednej linijce, arkusze
+// (Poranek, Kończysz dzień?, plecak, prognoza, mapa, dom, szklarnia, miasteczko ze sklepami, opis kafelka), sen z nocą
+// i karta „Poranek”, dźwięk, automat płynności (Analiza 6), licznik `?perf=1` i haki testowe `window.SowiaFarma`.
+//
+// Bezpieczeństwo produkcji (Analiza 5, rozdz. 13.1a; Analiza 8, rozdz. 15.1): gra NIE jest w rejestrze SowiePlatform
+// ani w GAME_IDS SowieCloud, więc niczego nie zapisuje w bazie — farma żyje w pamięci strony (odświeżenie = nowa farma).
+// Zapis w chmurze, karta w Sowiej Dziupli, Akademia i Galeria — etap F9, po akceptacji podglądu i publikacji reguł.
+import { connectAudioSettings, createAudio } from "../shared/engine/audio.js";
+import { createCamera } from "../shared/engine/camera.js";
+import { createPerfMeter } from "../shared/engine/perf-meter.js";
+import { createFrameLimiter, createQuality } from "../shared/engine/quality.js";
+import { createSlowBanner } from "../shared/engine/shell.js";
+import { createAtlas } from "../shared/engine/sprites.js";
+import { createView } from "../shared/engine/view.js";
+import { linkSpecies } from "../shared/meta/shop.js";
+import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
+import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
+import { createOwlAnimator } from "../shared/world/owl.js";
+import { GAME_ID, dziupaki, reasonText } from "./config.js";
+import { DECOR, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
+import { FARM } from "./data/maps.js";
+import { plantById } from "./data/plants.js";
+import { GUIDE } from "./guide.js";
+import { createCropPainter } from "./render/crops.js";
+import { createWeatherLayer } from "./render/weather.js";
+import { createWorldRenderer } from "./render/world.js";
+import {
+  autoTool,
+  collectCompost,
+  fertilize,
+  grantPremium,
+  pickForage,
+  place,
+  readyCount,
+  refill,
+  thirstyCount,
+  useTool,
+} from "./sim/actions.js";
+import { tileAt, tilesOf } from "./sim/areas.js";
+import { advanceDay } from "./sim/day.js";
+import { shipToBox } from "./sim/economy.js";
+import { shoo } from "./sim/pests.js";
+import { WEATHERS } from "./sim/weather.js";
+import { defaultState, newSeed } from "./state.js";
+import { hintFor, dayLabel } from "./ui/texts.js";
+import { createSheets } from "./ui/sheets.js";
+import { renderToolbar } from "./ui/toolbar.js";
+import { bindGestures } from "./world/gestures.js";
+import { createOwlController } from "./world/owl-controller.js";
+import {
+  areaTileWorld,
+  boarTiles,
+  forageTile,
+  pestAt,
+  pigeonTile,
+  spotAt,
+  standTile,
+  walkable,
+} from "./world/tilemap.js";
+
+const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
+const MUSIC = "ogrod";
+const GAME_SOUNDS = ["klik", "hu-hu", "zakup", "dzwonek", "lisc", "lisc-zloty", "humbak-plusk", "polaczenie", "rekord"];
+// Atlas: Sówka (pozy), dodatki z Garderoby i humbak (instrukcja). Gołębie, dziki i rośliny rysuje kod (render/).
+export const FARMA_SPRITES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(SPRITES).filter(
+      ([name]) => name.startsWith("sowa-") || name.startsWith("garderoba-") || name === "humbak",
+    ),
+  ),
+);
+// Widok: co najmniej 7,5 × 9 kafelków — na 320 × 568 kafelek ma ≥ 40 px (rozdz. 6.4). Poziomo (mało wysokości)
+// co najmniej 7 rzędów — kafelek dalej ≥ 40 px, a w bok widać dużo więcej mapy.
+const MIN_WORLD = Object.freeze({ width: 7.5, height: 9 });
+const MIN_WORLD_LANDSCAPE = Object.freeze({ width: 7.5, height: 7 });
+const minWorld = { ...MIN_WORLD };
+const NIGHT_MS = 1800;
+const AMBIENT_FPS = 12;
+
+const root = document.querySelector("[data-farma]");
+const stage = root.querySelector("[data-stage]");
+const canvas = root.querySelector("[data-world]");
+const dayNode = root.querySelector("[data-day]");
+const weatherButton = root.querySelector("[data-weather]");
+const weatherIcon = root.querySelector("[data-weather-icon]");
+const moneyNode = root.querySelector("[data-money]");
+const mapButton = root.querySelector("[data-map]");
+const pauseButton = root.querySelector("[data-pause]");
+const hintNode = root.querySelector("[data-hint]");
+const barNode = root.querySelector("[data-bar]");
+const liveNode = root.querySelector("[data-live]");
+const nightNode = root.querySelector("[data-night]");
+const previewNote = root.querySelector("[data-preview]");
+
+const cloud = window.SowieCloud || null;
+const platform = window.SowiePlatform || null;
+const params = new URLSearchParams(location.search);
+// Zapis dopiero, gdy gra jest w rejestrze (i w regułach Firestore) — etap F9. Teraz: podgląd.
+const SAVE_ENABLED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
+const PREVIEW = !SAVE_ENABLED;
+
+const settings = () => cloud?.profile?.()?.settings || {};
+const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const reducedMotion = () =>
+  Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
+const clock = () => performance.now() / 1000;
+
+// ---------- Płynność, widok, atlas, rysowanie ----------
+
+const quality = createQuality();
+const limiter = createFrameLimiter(quality.fps());
+const getDpr = () => quality.dpr(window.devicePixelRatio || 1);
+const view = createView({
+  canvas,
+  minWorld,
+  getSize: () => {
+    const box = stage.getBoundingClientRect();
+    return { width: box.width, height: box.height };
+  },
+  getDpr,
+});
+const camera = createCamera();
+const atlas = createAtlas({ catalog: FARMA_SPRITES, baseUrl: SVG_BASE });
+linkSpecies(atlas, { onChange: () => markDirty() });
+const crops = createCropPainter();
+const weatherLayer = createWeatherLayer();
+const renderer = createWorldRenderer({
+  canvas,
+  view,
+  camera,
+  atlas,
+  crops,
+  weather: weatherLayer,
+  reducedMotion,
+  particleScale: () => quality.particleScale(),
+});
+const meter = createPerfMeter({ quality, canvas });
+const slowBanner = createSlowBanner({ stage: root, page: true, onEnable: () => quality.setMode("saver") });
+quality.onStruggle(() => {
+  if (quality.mode() !== "saver") slowBanner.show();
+});
+
+// ---------- Stan ----------
+
+let state = defaultState(params.get("ziarno") || newSeed());
+const owl = createOwlController(FARM.start);
+const animator = createOwlAnimator();
+const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, recent: [] };
+let audio = null;
+let ready = false;
+let dirty = true;
+let testHold = false;
+let target = null;
+let drag = null;
+let escapes = [];
+let actionsToday = 0;
+let yawned = false;
+let joyUntil = 0;
+let lastDraw = 0;
+let sleeping = false;
+
+const toasts = createToasts({ root, isInGame: () => true });
+window.SowieNotifications ||= {
+  toast({ title = "", detail = "", reward = "" } = {}) {
+    toasts.show([title, detail, reward].filter(Boolean).join(" · "), { kind: "reward", duration: 3200 });
+  },
+};
+
+function play(name, options) {
+  try {
+    return audio?.play(name, options) || null;
+  } catch {
+    return null;
+  }
+}
+
+function toast(text) {
+  if (text) toasts.show(text, { duration: 2400 });
+  if (liveNode) liveNode.textContent = text || "";
+}
+
+function markDirty() {
+  dirty = true;
+}
+
+/** Wybrane nasiona (identyfikator rośliny) z paska. */
+const selectedSeed = () => (ui.seedKey ? ui.seedKey.split(":")[1] : null);
+
+// ---------- HUD, pasek, podpowiedź ----------
+
+function itemPicture(key) {
+  const info = itemInfo(key);
+  if (info.plant) {
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const source = crops.canvasFor(info.plant.id, 4, 30 * ratio);
+    const image = document.createElement("canvas");
+    image.width = source.width;
+    image.height = source.height;
+    image.style.width = `${source.width / ratio}px`;
+    image.style.height = `${source.height / ratio}px`;
+    image.getContext("2d").drawImage(source, 0, 0);
+    image.setAttribute("aria-hidden", "true");
+    if (info.kind === "nasiona") image.classList.add("is-seed");
+    return image;
+  }
+  const badge = document.createElement("span");
+  badge.className = "farma-item-badge";
+  badge.textContent = { nawoz: "🧪", zraszacz: "💦", strach: "🦉", piorko: "🪶", trufla: "🍄" }[info.kind] || "•";
+  return badge;
+}
+
+function refresh() {
+  const [dayPart, ...seasonPart] = dayLabel(state.day).split(" · ");
+  dayNode.replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: dayPart }),
+    Object.assign(document.createElement("span"), { textContent: seasonPart.join(" · ") }),
+  );
+  const weather = WEATHERS[state.weather.today];
+  weatherIcon.textContent = weather.icon;
+  weatherButton.setAttribute("aria-label", `${dayLabel(state.day)}. Pogoda: ${weather.name}. Stuknij — prognoza.`);
+  moneyNode.textContent = new Intl.NumberFormat("pl-PL").format(state.money);
+  moneyNode.parentElement.setAttribute("aria-label", dziupaki(state.money));
+  renderToolbar(barNode, state, ui, { onTool, onItem, onBag: () => sheets.bag() }, { picture: itemPicture });
+  hintNode.textContent = ui.item
+    ? `${itemInfo(ui.item).name}: stuknij grządkę, żeby ${ui.item.startsWith("nawoz:") ? "dać nawóz" : "postawić"}. Stuknij jeszcze raz na pasku, żeby odłożyć.`
+    : ui.tool !== "auto"
+      ? `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
+      : hintFor(state, { seed: selectedSeed() });
+  markDirty();
+  maybeYawn();
+}
+
+const barToolName = (tool) => ({ konewka: "konewka", motyka: "motyka", sierp: "sierp" })[tool] || tool;
+
+function onTool(tool) {
+  play("klik", { volume: 0.35 });
+  ui.item = null;
+  ui.tool = ui.tool === tool ? "auto" : tool;
+  if (ui.tool === "auto") toast("Automatyczne narzędzie");
+  refresh();
+}
+
+function onItem(key) {
+  play("klik", { volume: 0.35, pitch: 1.2 });
+  pickItem(key);
+}
+
+/** Wybór przedmiotu z paska albo plecaka: nasiona / sadzonka → do siewu, nawóz i urządzenie → stuknij grządkę. */
+function pickItem(key) {
+  const kind = key.split(":")[0];
+  if (kind === "nasiona" || kind === "sadzonka") {
+    ui.seedKey = key;
+    ui.item = null;
+    if (ui.tool !== "auto" && ui.tool !== "worek") ui.tool = "auto";
+  } else ui.item = ui.item === key ? null : key;
+  ui.recent = [key, ...ui.recent.filter((entry) => entry !== key)].slice(0, 6);
+  refresh();
+}
+
+// Pora dnia jako dekoracja (rozdz. 5.1, decyzja 3): wieczór w miarę zrobionych czynności, bez żadnego limitu.
+function eveningShare() {
+  const tiles = tilesOf(state.areas.pole).length + tilesOf(state.areas.ogrod).length;
+  return Math.max(0, Math.min(1, (actionsToday - 6) / Math.max(24, tiles * 2)));
+}
+
+function maybeYawn() {
+  if (yawned || actionsToday < 10 || thirstyCount(state) || readyCount(state) || state.pests.pigeons.length) return;
+  yawned = true;
+  const bed = DECOR[state.decor.spanie]?.name.toLowerCase() || "łóżko";
+  setTimeout(() => toast(`Sówka ziewa: „Chyba czas na drzemkę (${bed})…”`), 600);
+}
+
+// ---------- Czynności ----------
+
+function joy() {
+  joyUntil = clock() + 0.6;
+}
+
+function feedback(result, tile) {
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    if (result.reason === "pelny") play("klik", { pitch: 0.5, volume: 0.5 });
+    else play("klik", { pitch: 0.7, volume: 0.3 });
+    return;
+  }
+  actionsToday += 1;
+  const first = result.results?.[0] || result;
+  const kind = { water: "water", hoe: "hoe", harvest: "harvest", sow: "sow", fertilize: "sow", place: "sow" }[
+    first.type
+  ];
+  for (const entry of result.results || [result]) {
+    const at = entry.areaId ? areaTileWorld(FARM, state, entry.areaId, entry.index) : tile;
+    if (at && kind) renderer.burst(kind, at.x, at.y);
+  }
+  if (kind === "water") play("humbak-plusk", { volume: 0.35, pitch: 1.5 });
+  else if (kind === "hoe") play("klik", { volume: 0.5, pitch: 0.6 });
+  else if (kind === "harvest") {
+    play("lisc-zloty", { volume: 0.6 });
+    joy();
+    const best = Math.max(...(result.results || [result]).map((entry) => entry.quality || 1));
+    if (best >= 2) toast(best === 3 ? "Złoty plon ★★★!" : "Srebrny plon ★★!");
+  } else if (kind === "sow") play("lisc", { volume: 0.4 });
+  if (result.premium?.warn) toast(`${PREMIUM_TOOLS[result.premium.id].name}: zostało ${result.premium.left} użyć.`);
+  if (result.premium?.usedUp) toast("Narzędzie za Wypluffki się zużyło — wraca Twoje własne.");
+}
+
+function shooAt(pest, tile) {
+  // Kafelki zwierzaków przed „Hu-hu!” (potem znikają ze stanu) — do animacji ucieczki.
+  const pigeonsBefore = state.pests.pigeons.map((pigeon) => pigeonTile(FARM, state, pigeon)).filter(Boolean);
+  const family = boarTiles(FARM, state);
+  const result = shoo(state, pest.kind === "pigeon" ? { kind: "pigeon", ...pest.pigeon } : { kind: "boar" });
+  if (!result.ok) return;
+  actionsToday += 1;
+  play("hu-hu", { volume: 0.7 });
+  joy();
+  renderer.burst("shoo", tile.x, tile.y);
+  const stillHere = (at) =>
+    state.pests.pigeons.some((pigeon) => {
+      const now = pigeonTile(FARM, state, pigeon);
+      return now && now.x === at.x && now.y === at.y;
+    });
+  for (const at of pigeonsBefore) {
+    if (!stillHere(at)) escapes.push({ kind: "pigeon", x: at.x + 0.5, y: at.y + 0.85, t: 0, duration: 0.9 });
+  }
+  if (result.boars) {
+    for (const at of family)
+      escapes.push({ kind: "boar", x: at.x + 0.5, y: at.y + 0.9, t: 0, duration: 1.2, piglet: at.piglet });
+  }
+  const drops = result.drops.map((key) => itemInfo(key).name);
+  toast(
+    pest.kind === "pigeon"
+      ? `„Hu-hu!” — „Gru?!”${drops.length ? ` Zostało: ${drops.join(", ")}.` : ""}`
+      : `„Hu-hu!” — dziki truchtają do lasu.${drops.length ? ` Zostało: ${drops.join(", ")}!` : ""}`,
+  );
+  refresh();
+}
+
+function actOnArea(areaId, index, forcedTool = null) {
+  const tile = areaTileWorld(FARM, state, areaId, index);
+  if (ui.item && !forcedTool) {
+    const key = ui.item;
+    const result = key.startsWith("nawoz:")
+      ? fertilize(state, areaId, index, key.slice(6))
+      : place(state, areaId, index, key);
+    feedback(result, tile);
+    if (!state.bag[key]) ui.item = null;
+    refresh();
+    return { ...result, tool: "item" };
+  }
+  const seed = selectedSeed();
+  let tool = forcedTool;
+  if (!tool) {
+    if (ui.tool !== "auto") tool = ui.tool;
+    else if (state.prefs.autoTool !== false) tool = autoTool(state, areaId, index, { seed });
+  }
+  if (!tool) {
+    if (state.prefs.autoTool === false && ui.tool === "auto")
+      toast("Wybierz narzędzie na pasku (automatyczne jest wyłączone na mapie).");
+    return { ok: false, tool: null };
+  }
+  const result = useTool(state, tool, areaId, index, { seed });
+  feedback(result, tile);
+  refresh();
+  return result;
+}
+
+/** Stuknięcie (albo Spacja) na kafelku świata: grządka, szkodnik, drzwi, obiekt, drogowskaz, brama, dzikie nasiona. */
+function actAt(x, y) {
+  const pest = pestAt(FARM, state, x, y);
+  if (pest) {
+    shooAt(pest, { x, y });
+    return;
+  }
+  const forage = state.forage.findIndex((_, at) => {
+    const tile = forageTile(FARM, at);
+    return tile.x === x && tile.y === y;
+  });
+  if (forage >= 0) {
+    const item = state.forage[forage];
+    const result = pickForage(state, forage);
+    toast(result.ok ? `Dzikie nasiona: ${item.count} × ${itemInfo(item.key).name}` : reasonText(result.reason));
+    if (result.ok) play("lisc", { volume: 0.5, pitch: 1.3 });
+    refresh();
+    return;
+  }
+  const spot = spotAt(FARM, state, x, y);
+  if (!spot) return;
+  if (spot.kind === "area") actOnArea(spot.areaId, spot.index);
+  else if (spot.kind === "door") {
+    play("dzwonek", { volume: 0.4 });
+    if (spot.building.id === "dom") sheets.house();
+    else sheets.greenhouse();
+  } else if (spot.kind === "object") useObject(spot.object);
+  else if (spot.kind === "gate") toast("Brama do Lasu. Ciocia Ula prosiła, żeby na razie tam nie chodzić.");
+}
+
+function useObject(object) {
+  if (object.kind === "well" || object.kind === "barrel") {
+    refill(state);
+    play("humbak-plusk", { volume: 0.5 });
+    toast("Konewka pełna!");
+  } else if (object.kind === "townSign") {
+    sheets.town();
+  } else if (object.kind === "mailbox") {
+    const letters = (state.report?.events || []).filter((event) => event.type === "letter");
+    if (letters.length) sheets.morning(state.report.events);
+    else toast("Skrzynka na listy jest pusta. Listy od Cioci Uli przychodzą rano.");
+  } else if (object.kind === "shipbox") {
+    let count = 0;
+    for (const key of Object.keys(state.bag))
+      if (key.startsWith("plon:") && shipToBox(state, key, state.bag[key]).ok) count += 1;
+    toast(count ? "Plony w skrzynce sprzedaży — Dziupaki będą rano." : "Nie masz plonów do odłożenia.");
+  } else if (object.kind === "composter") {
+    const result = collectCompost(state);
+    toast(
+      result.ok
+        ? `Kompost: ${result.count} worki do plecaka.`
+        : "Kompost jeszcze dojrzewa (resztki po zbiorach → kompost po 3 dniach).",
+    );
+  }
+  refresh();
+}
+
+/** Stuknięcie: przelot i czynność po wylądowaniu (drzwi i obiekty — Sówka staje przed nimi). */
+function tapTile(x, y) {
+  if (sleeping || sheets.isOpen()) return;
+  const spot = spotAt(FARM, state, x, y);
+  if (!spot) return;
+  target = { x, y };
+  const pest = pestAt(FARM, state, x, y);
+  const stand =
+    !pest && (spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.kind === "building")
+      ? standTile(FARM, state, x, y)
+      : { x, y };
+  if (spot.kind === "building") {
+    target = null;
+    owl.flyTo(stand.x, stand.y);
+    markDirty();
+    return;
+  }
+  owl.flyTo(stand.x, stand.y, () => {
+    target = null;
+    actAt(x, y);
+  });
+  markDirty();
+}
+
+// ---------- Gesty ----------
+
+function worldTile(point) {
+  const world = view.toWorld(camera, point.x, point.y);
+  return { x: Math.floor(world.x), y: Math.floor(world.y) };
+}
+
+function dragStep(tile) {
+  if (!drag) drag = { tool: null, done: 0 };
+  const pest = pestAt(FARM, state, tile.x, tile.y);
+  if (pest) {
+    shooAt(pest, tile);
+    return;
+  }
+  const spot = spotAt(FARM, state, tile.x, tile.y);
+  if (spot?.kind !== "area") return;
+  // Przeciągnięcie robi wszędzie TO SAMO co na pierwszej grządce, na której coś się udało (np. tylko podlewa).
+  const result = actOnArea(spot.areaId, spot.index, drag.tool);
+  if (result.ok && !drag.tool && result.tool !== "item") drag.tool = result.tool;
+  if (result.ok) drag.done += 1;
+}
+
+const gestures = bindGestures(canvas, {
+  onTap(point) {
+    const tile = worldTile(point);
+    tapTile(tile.x, tile.y);
+  },
+  onHold(point) {
+    const tile = worldTile(point);
+    const spot = spotAt(FARM, state, tile.x, tile.y);
+    if (spot?.kind === "area") sheets.info(spot.areaId, spot.index);
+  },
+  onDragStart(point) {
+    if (sleeping || sheets.isOpen()) return;
+    drag = { tool: null, done: 0, last: null, active: true };
+    const tile = worldTile(point);
+    drag.last = `${tile.x},${tile.y}`;
+    owl.flyTo(tile.x, tile.y, () => dragStep(tile));
+  },
+  onDrag(point) {
+    if (!drag?.active) return;
+    const tile = worldTile(point);
+    const key = `${tile.x},${tile.y}`;
+    if (key === drag.last) return;
+    drag.last = key;
+    owl.enqueue(tile.x, tile.y, () => dragStep(tile));
+    markDirty();
+  },
+  onDragEnd() {
+    if (drag) drag.active = false;
+  },
+});
+
+// ---------- Klawiatura (komputer) ----------
+
+const KEYS = Object.freeze({
+  KeyW: [0, -1],
+  ArrowUp: [0, -1],
+  KeyS: [0, 1],
+  ArrowDown: [0, 1],
+  KeyA: [-1, 0],
+  ArrowLeft: [-1, 0],
+  KeyD: [1, 0],
+  ArrowRight: [1, 0],
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target?.closest?.("input, textarea, select")) return;
+  if (pause.isOpen()) return;
+  if (sheets.isOpen()) return;
+  if (KEYS[event.code]) {
+    event.preventDefault();
+    const [dx, dy] = KEYS[event.code];
+    owl.walk(dx, dy, (x, y) => walkable(FARM, state, x, y));
+    markDirty();
+  } else if (event.code === "Space" || event.code === "KeyE") {
+    event.preventDefault();
+    if (event.repeat) return;
+    const ahead = owl.ahead();
+    const spot = spotAt(FARM, state, ahead.x, ahead.y);
+    const here = owl.state();
+    const useAhead =
+      pestAt(FARM, state, ahead.x, ahead.y) || (spot && ["area", "door", "object", "gate"].includes(spot.kind));
+    actAt(useAhead ? ahead.x : here.tx, useAhead ? ahead.y : here.ty);
+  } else if (/^Digit[1-8]$/.test(event.code)) {
+    const button = barNode.querySelectorAll("button")[Number(event.code.slice(5)) - 1];
+    if (button && !button.disabled) button.click();
+  } else if (event.code === "KeyI") sheets.bag();
+  else if (event.code === "KeyM") sheets.map();
+  else if (event.code === "KeyH") {
+    const pigeon = state.pests.pigeons[0];
+    const tile = pigeon ? pigeonTile(FARM, state, pigeon) : boarTiles(FARM, state)[0];
+    if (tile) tapTile(tile.x, tile.y);
+  } else if (event.code === "KeyP" || event.code === "Escape") {
+    event.preventDefault();
+    pause.open("gracz");
+  }
+});
+
+// ---------- Arkusze, sen, mapa ----------
+
+const sheets = createSheets({
+  root,
+  state: () => state,
+  crops,
+  refresh,
+  toast,
+  play,
+  pick: (key) => pickItem(key),
+  act: (areaId, index) => actOnArea(areaId, index),
+  onSleep: () => goToSleep(),
+  go(place) {
+    if (place === "dom") {
+      owl.warp(FARM.start.x, FARM.start.y);
+      sheets.house();
+    } else if (place === "szklarnia") {
+      owl.warp(13, 20);
+      sheets.greenhouse();
+    } else if (place === "miasteczko") sheets.town();
+    else owl.warp(FARM.start.x, FARM.start.y);
+    renderer.follow(FARM, owl.state(), 0, true);
+    markDirty();
+  },
+});
+
+/** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */
+function goToSleep({ instant = false } = {}) {
+  if (sleeping) return Promise.resolve();
+  sleeping = true;
+  owl.settle();
+  const { state: next } = advanceDay(state, { cozy: Boolean(settings().cozy) });
+  state = next;
+  owl.warp(FARM.start.x, FARM.start.y);
+  actionsToday = 0;
+  yawned = false;
+  escapes = [];
+  nightNode.hidden = false;
+  nightNode.querySelector("[data-night-text]").textContent = `Zzz… ${dayLabel(state.day)}`;
+  return new Promise((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      nightNode.hidden = true;
+      sleeping = false;
+      renderer.follow(FARM, owl.state(), 0, true);
+      refresh();
+      state.report.seen = true;
+      sheets.morning(state.report.events);
+      resolve();
+    };
+    nightNode.onclick = finish;
+    if (instant) finish();
+    else setTimeout(finish, reducedMotion() ? 300 : NIGHT_MS);
+  });
+}
+
+weatherButton.addEventListener("click", () => sheets.forecast());
+mapButton.addEventListener("click", () => sheets.map());
+
+const pause = createPauseMenu({
+  root,
+  shell: null,
+  gameId: GAME_ID,
+  guide: GUIDE,
+  audio: () => audio,
+  atlas,
+  sprites: FARMA_SPRITES,
+  onRestart: () => {
+    openModal({
+      title: "Nowa farma?",
+      content: "W podglądzie farma nie zapisuje się — zaczniesz od 1. dnia wiosny z nowym ziarnem pogody.",
+      root,
+      actions: [
+        { label: "Nie", onClick: (close) => close() },
+        {
+          label: "Nowa farma",
+          primary: true,
+          onClick: (close) => {
+            close();
+            newFarm(newSeed());
+          },
+        },
+      ],
+    });
+  },
+  onExit: () => location.assign("../"),
+});
+pauseButton.innerHTML = ICONS.pause;
+root.querySelector("[data-menu-link]").innerHTML = ICONS.home;
+pauseButton.addEventListener("click", () => pause.open("gracz"));
+
+function newFarm(seed) {
+  state = defaultState(seed);
+  owl.warp(FARM.start.x, FARM.start.y);
+  ui.tool = "auto";
+  ui.seedKey = "nasiona:rzodkiewka";
+  ui.item = null;
+  actionsToday = 0;
+  yawned = false;
+  renderer.follow(FARM, owl.state(), 0, true);
+  refresh();
+}
+
+document.addEventListener("visibilitychange", () => {
+  lastRaf = 0;
+  lastFrame = 0;
+  limiter.reset();
+});
+
+// ---------- Rozmiar ----------
+
+function resize() {
+  const box = stage.getBoundingClientRect();
+  Object.assign(minWorld, box.width > box.height ? MIN_WORLD_LANDSCAPE : MIN_WORLD);
+  view.resize();
+  renderer.follow(FARM, owl.state(), 0, true);
+  const layout = view.layout();
+  const needed = Math.max(48, layout.scale * layout.pixelRatio * 1.1);
+  if (!atlas.ready() || needed > atlas.pixelsPerUnit() * 1.15) {
+    atlas
+      .ensure(needed)
+      .then(() => markDirty())
+      .catch(() => {});
+  }
+  crops.clear();
+  markDirty();
+}
+window.addEventListener("resize", resize);
+new ResizeObserver(() => resize()).observe(stage);
+quality.onChange(() => resize());
+
+// ---------- Pętla ----------
+
+function busy() {
+  return owl.busy() || escapes.length > 0 || renderer.animating() || clock() < joyUntil || Boolean(drag?.active);
+}
+
+function ambient() {
+  if (reducedMotion()) return false;
+  return (
+    state.pests.pigeons.length > 0 ||
+    Boolean(state.pests.boars) ||
+    state.forage.length > 0 ||
+    weatherLayer.animated(state.weather.today, reducedMotion()) ||
+    readyCount(state) > 0
+  );
+}
+
+let lastRaf = 0;
+let lastFrame = 0;
+
+function frame(time) {
+  requestAnimationFrame(frame);
+  const rafDelta = lastRaf ? (time - lastRaf) / 1000 : 0;
+  lastRaf = time;
+  const moving = busy();
+  const rate = moving ? quality.fps() : Math.min(30, quality.fps());
+  if (limiter.rate() !== rate) limiter.setRate(rate);
+  if (lastFrame && !limiter.tick(rafDelta)) return;
+  const dt = lastFrame ? Math.min(0.1, (time - lastFrame) / 1000) : 0;
+  lastFrame = time;
+  quality.sample(dt, rate);
+  meter.frame();
+  if (!testHold) {
+    owl.update(dt);
+    escapes = escapes.filter((escape) => (escape.t += dt) < escape.duration);
+  }
+  const owlState = owl.state();
+  animator.set(
+    clock() < joyUntil ? "radosc" : owlState.mode === "fly" ? "szybowanie" : owlState.mode === "walk" ? "bieg" : "stoi",
+  );
+  animator.update(dt);
+  renderer.update(dt);
+  weatherLayer.update(dt, state.weather.today);
+  if (!drag?.active && !owl.busy()) drag = null;
+  // W czasie przeciągania kamera stoi — inaczej kafelki „uciekałyby” spod palca (Sówka leci za palcem po ekranie).
+  if (!drag?.active) renderer.follow(FARM, owlState, dt);
+  // Rysowanie na żądanie: w ruchu — pełna płynność, w spokoju z animacją otoczenia — 12 razy na sekundę, w ciszy — wcale.
+  const now = performance.now();
+  if (
+    !moving &&
+    !dirty &&
+    !(ambient() && now - lastDraw >= 1000 / AMBIENT_FPS) &&
+    animator.action() === "stoi" &&
+    now - lastDraw < 250
+  )
+    return;
+  dirty = false;
+  lastDraw = now;
+  renderer.draw({
+    scene: FARM,
+    state,
+    owl: owlState,
+    animator,
+    cosmetic: cosmetic(),
+    time: clock(),
+    path: owl.queued(),
+    target,
+    scared: escapes,
+    letters: state.report && !state.report.seen,
+    evening: eveningShare(),
+  });
+}
+
+/** Dodatek z Garderoby; bez dodatku — strój dnia zależny od pogody (rozdz. 13.6; wyłączany na Mapie). */
+function cosmetic() {
+  const chosen = cloud?.profile?.()?.cosmetics?.selected;
+  if (chosen && chosen !== "none") return chosen;
+  if (state.prefs.outfit === false) return "none";
+  return (
+    { snieg: "beanie", upal: "glasses", deszcz: "gardenerHat", burza: "gardenerHat" }[state.weather.today] || "none"
+  );
+}
+
+// ---------- Start ----------
+
+(async function start() {
+  previewNote.hidden = !PREVIEW;
+  try {
+    await cloud?.ready;
+  } catch {
+    // bez chmury — gra działa w pamięci
+  }
+  resize();
+  refresh();
+  ready = true;
+  if (params.get("poranek") !== "0") sheets.morning(state.report.events);
+  state.report.seen = true;
+})();
+requestAnimationFrame(frame);
+
+fetch(new URL("audio.json", AUDIO_BASE))
+  .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`audio.json: ${response.status}`))))
+  .then((manifest) => {
+    audio = createAudio({ manifest, baseUrl: AUDIO_BASE, preloadOnUnlock: GAME_SOUNDS });
+    if (cloud) connectAudioSettings(audio, cloud);
+    audio.bindUnlock(window, { ignore: (event) => Boolean(event.target?.closest?.("a[href]")) });
+    audio.playMusic(MUSIC)?.catch?.(() => {});
+  })
+  .catch(() => {});
+
+// ---------- Haki testowe ----------
+
+function settle() {
+  owl.settle();
+  escapes = [];
+  joyUntil = 0;
+  // Kamera od razu nad Sówką (testy liczą położenie kafelków na ekranie zaraz po `settle`).
+  renderer.follow(FARM, owl.state(), 0, true);
+  markDirty();
+}
+
+function screenOf(x, y) {
+  const point = view.toScreen(camera, x + 0.5, y + 0.5);
+  return { x: point.x, y: point.y };
+}
+
+window.SowiaFarma = Object.freeze({
+  ready: () => ready,
+  preview: () => PREVIEW,
+  atlasReady: () => atlas.ready(),
+  state: () => JSON.parse(JSON.stringify(state)),
+  ui: () => ({ ...ui, recent: [...ui.recent] }),
+  scene: () => ({ id: FARM.id, w: FARM.w, h: FARM.h, areas: FARM.areas, start: FARM.start }),
+  owl: () => owl.state(),
+  /** Kafelek świata grządki `index` miejsca `areaId`. */
+  areaTile: (areaId, index) => areaTileWorld(FARM, state, areaId, index),
+  /** Środek kafelka świata w pikselach płótna (do stuknięć w testach) — po ustawieniu kamery. */
+  tileCenter: (x, y) => screenOf(x, y),
+  tileSize: () => view.layout().scale * (camera.zoom || 1),
+  focus(x, y) {
+    owl.warp(x, y);
+    renderer.follow(FARM, owl.state(), 0, true);
+    markDirty();
+  },
+  tap: (x, y) => tapTile(x, y),
+  /** Przeciągnięcie po kafelkach świata (bez wskaźnika) — jak palec po grządkach. */
+  dragTiles(tiles) {
+    drag = { tool: null, done: 0, active: true, last: null };
+    tiles.forEach((tile, at) =>
+      at === 0 ? owl.flyTo(tile.x, tile.y, () => dragStep(tile)) : owl.enqueue(tile.x, tile.y, () => dragStep(tile)),
+    );
+    drag.active = false;
+  },
+  act: (areaId, index) => actOnArea(areaId, index),
+  pick: (key) => pickItem(key),
+  sleep: ({ instant = true } = {}) => goToSleep({ instant }),
+  settle,
+  hold: (on = true) => {
+    testHold = Boolean(on);
+  },
+  busy: () => owl.busy() || sleeping,
+  sheetOpen: () => sheets.isOpen(),
+  closeSheet: () => sheets.close(),
+  newFarm: (seed = newSeed()) => newFarm(seed),
+  give(key, count = 1) {
+    state.bag[key] = (state.bag[key] || 0) + count;
+    refresh();
+  },
+  setMoney(value) {
+    state.money = value;
+    refresh();
+  },
+  setWeather(weather) {
+    state.weather.today = weather;
+    refresh();
+  },
+  setLevel(id, level) {
+    state.levels[id] = level;
+    refresh();
+  },
+  /** Narzędzie za Wypluffki (Sowi Butik podłączy się w etapie W8). */
+  grantPremium: (id, uses) => {
+    const result = grantPremium(state, id, uses);
+    refresh();
+    return result;
+  },
+  tile: (areaId, index) => JSON.parse(JSON.stringify(tileAt(state, areaId, index))),
+  setTile(areaId, index, fields) {
+    Object.assign(tileAt(state, areaId, index), fields);
+    refresh();
+  },
+  setPests(pests) {
+    Object.assign(state.pests, pests);
+    refresh();
+  },
+  setHearts(hearts) {
+    state.town.hearts = hearts;
+    refresh();
+  },
+  pests: () => JSON.parse(JSON.stringify(state.pests)),
+  hint: () => hintNode.textContent,
+  plantName: (id) => plantById(id)?.name || null,
+  renderStats: () => renderer.stats(),
+  quality: () => ({
+    level: quality.level(),
+    mode: quality.mode(),
+    dpr: view.layout().pixelRatio,
+    canvasWidth: canvas.width,
+    fps: limiter.rate(),
+    busy: busy(),
+  }),
+  setQualityLevel: (value) => quality.setAutoLevel(value),
+});
