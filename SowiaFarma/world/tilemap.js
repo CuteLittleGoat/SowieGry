@@ -54,6 +54,8 @@ export function spotAt(scene, state, x, y) {
   if (object) return { kind: "object", object };
   // Wnętrza: tylna ściana (rzędy 0 … walls − 1) i przednia ściana (ostatni rząd).
   if (scene.walls !== undefined && (y < scene.walls || y === scene.h - 1)) return { kind: "wall" };
+  for (const pool of scene.water || [])
+    if (x >= pool.x && x < pool.x + pool.w && y >= pool.y && y < pool.y + pool.h) return { kind: "wall" };
   if (
     scene.pond &&
     x >= scene.pond.x &&

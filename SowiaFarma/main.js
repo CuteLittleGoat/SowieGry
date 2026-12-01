@@ -22,6 +22,7 @@ import { GAME_ID, dziupaki, reasonText } from "./config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
+import { TOWN } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { GUIDE } from "./guide.js";
 import { createCropPainter } from "./render/crops.js";
@@ -42,7 +43,8 @@ import {
 } from "./sim/actions.js";
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { advanceDay } from "./sim/day.js";
-import { shipToBox } from "./sim/economy.js";
+import { shipToBox, shopOpen } from "./sim/economy.js";
+import { SHOPS } from "./data/npcs.js";
 import { shoo } from "./sim/pests.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, newSeed } from "./state.js";
@@ -152,7 +154,8 @@ let state = defaultState(params.get("ziarno") || newSeed());
 const owl = createOwlController(FARM.start);
 // Bieżąca scena: farma (data/maps.js) albo wnętrze domu / szklarni (data/scenes.js — etap F4).
 let scene = FARM;
-const indoors = () => scene !== FARM;
+// Wnętrza (dom, szklarnia) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest „na zewnątrz” (pada deszcz).
+const indoors = () => scene.kind === "dom" || scene.kind === "szklarnia";
 const animator = createOwlAnimator();
 const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, recent: [] };
 let audio = null;
@@ -227,7 +230,7 @@ function enterScene(kind) {
     sheets.greenhouse();
     return;
   }
-  scene = sceneFor(kind, state);
+  scene = kind === "miasto" ? TOWN : sceneFor(kind, state);
   owl.warp(scene.entry.x, scene.entry.y);
   target = null;
   drag = null;
@@ -236,7 +239,17 @@ function enterScene(kind) {
   refresh();
 }
 
-/** Wyjście z wnętrza na farmę — Sówka staje przed drzwiami budynku. */
+/** Sklep na ulicy Sowiogrodu: arkusz sklepu (kwiaciarnia — skup i sadzonki), zamknięty — kiedy się otworzy. */
+function openShop(shopId) {
+  if (!shopOpen(state, shopId)) {
+    toast(`${SHOPS[shopId].name} otworzy się przy Randze Miasteczka ${SHOPS[shopId].rank}.`);
+    return;
+  }
+  if (shopId === "kwiaciarnia") sheets.florist();
+  else sheets.store(shopId);
+}
+
+/** Wyjście z wnętrza (albo z miasteczka) na farmę — Sówka staje przed drzwiami budynku (albo drogowskazem). */
 function leaveScene() {
   const [doorX, doorY] = scene.door || [FARM.start.x, FARM.start.y - 1];
   scene = FARM;
@@ -437,9 +450,10 @@ function actAt(x, y) {
   const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   if (spot.kind === "area") actOnArea(spot.areaId, spot.index);
-  else if (spot.kind === "door") {
+  else if (spot.kind === "door" || (spot.kind === "building" && spot.building.shop)) {
     play("dzwonek", { volume: 0.4 });
-    enterScene(spot.building.id);
+    if (spot.building.shop) openShop(spot.building.shop);
+    else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
   else if (spot.kind === "gate") toast("Brama do Lasu. Ciocia Ula prosiła, żeby na razie tam nie chodzić.");
 }
@@ -450,7 +464,14 @@ function useObject(object) {
     play("humbak-plusk", { volume: 0.5 });
     toast("Konewka pełna!");
   } else if (object.kind === "townSign") {
-    sheets.town();
+    play("dzwonek", { volume: 0.3 });
+    enterScene("miasto");
+  } else if (object.kind === "farmSign") {
+    leaveScene();
+  } else if (object.kind === "board") {
+    sheets.board();
+  } else if (object.kind === "stall" || object.kind === "whale") {
+    sheets.market();
   } else if (object.kind === "mailbox") {
     const letters = (state.report?.events || []).filter((event) => event.type === "letter");
     if (letters.length) sheets.morning(state.report.events);
@@ -501,6 +522,17 @@ function tapTile(x, y) {
       : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.slot
         ? standTile(scene, state, x, y)
         : nearestLandable(scene, state, x, y, here) || here;
+  // Sklep na ulicy: Sówka podlatuje przed drzwi i otwiera sklep (stuknięcie w dowolne miejsce fasady).
+  if (spot.kind === "building" && spot.building.shop) {
+    const [doorX, doorY] = spot.building.door;
+    const front = standTile(scene, state, doorX, doorY);
+    owl.flyTo(front.x, front.y, () => {
+      target = null;
+      actAt(doorX, doorY);
+    });
+    markDirty();
+    return;
+  }
   if (spot.kind === "building") {
     target = null;
     owl.flyTo(stand.x, stand.y);
@@ -646,7 +678,7 @@ const sheets = createSheets({
   onSleep: () => goToSleep(),
   go(place) {
     if (place === "dom" || place === "szklarnia") enterScene(place);
-    else if (place === "miasteczko") sheets.town();
+    else if (place === "miasteczko") enterScene("miasto");
     else {
       scene = FARM;
       owl.warp(FARM.start.x, FARM.start.y);
@@ -782,6 +814,7 @@ function busy() {
 function ambient() {
   if (reducedMotion()) return false;
   if (indoors()) return readyCount(state) > 0;
+  if (scene.kind === "miasto") return weatherLayer.animated(state.weather.today, reducedMotion());
   return (
     state.pests.pigeons.length > 0 ||
     Boolean(state.pests.boars) ||
@@ -915,6 +948,7 @@ window.SowiaFarma = Object.freeze({
     start: FARM.start,
     entry: scene.entry || null,
     slots: (scene.slots || []).map((slot) => ({ ...slot })),
+    buildings: scene.buildings.map((building) => ({ ...building })),
     objects: scene.objects.map((object) => ({ ...object })),
   }),
   /** Wejście do domu / szklarni i wyjście na farmę (jak drzwi). */

@@ -13,6 +13,8 @@ import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { drawBoar, drawPigeon } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
+import { drawTown } from "./town.js";
+import { rank } from "../sim/economy.js";
 import {
   drawAreaTile,
   drawBuilding,
@@ -141,12 +143,17 @@ export function createWorldRenderer({
       // Wnętrza: meble z Gniazdka, widok za oknem (dzisiejsza pogoda) i prognoza w telewizorze.
       indoor ? [state.decor?.spanie, state.decor?.tapeta, state.decor?.dywan, state.decor?.lampa].join(",") : "",
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
+      // Ulica Sowiogrodu: zamknięte sklepy (Ranga), karteczki na tablicy, hit dnia na straganie, niebo.
+      scene.kind === "miasto"
+        ? [rank(state), state.town?.orders?.length || 0, state.market?.hit || "", state.weather?.today].join(",")
+        : "",
     ].join("|");
     if (terrain?.key === key) return terrain;
     const image = createCanvas(Math.ceil(scene.w * unit), Math.ceil(scene.h * unit));
     const paint = image.getContext("2d", { alpha: false });
     paint.setTransform(unit, 0, 0, unit, 0, 0);
     if (indoor) drawInterior(paint, scene, state);
+    else if (scene.kind === "miasto") drawTown(paint, scene, state);
     else {
       drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
       for (const building of scene.buildings) drawBuilding(paint, building, state);
@@ -317,7 +324,7 @@ export function createWorldRenderer({
         // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
         const outside = rect.x < 0 || rect.y < 0 || rect.x + rect.w > scene.w || rect.y + rect.h > scene.h;
         if (outside) {
-          context.fillStyle = scene.kind === "farma" ? "#6fae5c" : "#5a4030";
+          context.fillStyle = scene.kind === "farma" ? "#6fae5c" : scene.kind === "miasto" ? "#8fd27a" : "#5a4030";
           context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
         }
         drawGround(scene, state, rect, letters, ppu);
@@ -330,12 +337,17 @@ export function createWorldRenderer({
       timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic));
       timed("pogoda", () =>
         // We wnętrzach nie pada (pogoda widać za oknem — w tle z pamięci); zostaje tylko pora dnia.
-        weather.draw(context, rect, scene.kind === "farma" ? state.weather.today : "slonce", {
-          time,
-          density: particleScale(),
-          reduced: reducedMotion(),
-          evening,
-        }),
+        weather.draw(
+          context,
+          rect,
+          scene.kind === "farma" || scene.kind === "miasto" ? state.weather.today : "slonce",
+          {
+            time,
+            density: particleScale(),
+            reduced: reducedMotion(),
+            evening,
+          },
+        ),
       );
       const spent = performance.now() - frameStart;
       stats.drawMs = (stats.drawMs ?? spent) * 0.9 + spent * 0.1;

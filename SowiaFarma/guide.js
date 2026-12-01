@@ -57,7 +57,7 @@ export const GUIDE = Object.freeze({
     {
       id: "miasteczko",
       title: "Sowiogród i ulepszenia",
-      text: "Drogowskaz na dole farmy (albo „Mapa”) prowadzi do miasteczka: Kozi Sklepik, targ u humbaka Henia, Warsztat Pójdźki, Stolarnia Puchacza i tablica z zamówieniami. Ulepszenia są gotowe następnego ranka.",
+      text: "Drogowskaz na dole farmy (albo „Mapa”) prowadzi na ulicę Sowiogrodu: stuknij sklep — Kozi Sklepik, Warsztat Pójdźki, Stolarnia Puchacza — albo tablicę z zamówieniami, a na końcu ulicy targ u humbaka Henia. Ulepszenia są gotowe następnego ranka.",
       sprite: "humbak",
     },
   ],

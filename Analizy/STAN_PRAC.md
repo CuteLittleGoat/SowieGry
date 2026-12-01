@@ -209,6 +209,20 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
   na pikselach, szklarnia).
 - Dalej: **F5 — ulica Sowiogrodu z mieszkańcami** (zamiast arkusza z listą sklepów).
 
+**2026-12-01 (Sowia Farma — etap F5: ulica Sowiogrodu; Twoje polecenie: „Kontynuuj pracę.”):**
+- **Miasteczko jako ulica**: drogowskaz „Do Sowiogrodu” na farmie (albo mapa → Miasteczko) prowadzi na ulicę —
+  Sówka lata po bruku jak po farmie, a ulica przewija się w bok. Z lewej drogowskaz „Na farmę”, potem pięć sklepów
+  z mieszkańcami w drzwiach: **Kozi Sklepik** (kózka), **Warsztat Pójdźki**, **Stolarnia Puchacza**,
+  **Kwiaciarnia Płomykówki**, **Przytulne Gniazdko** (sowy), tablica ogłoszeń z kartkami zamówień, a na końcu
+  **port**: pomost, stragan targu z hitem dnia i humbak **Henio** w wodzie.
+- Stuknięcie sklepu — Sówka podlatuje do drzwi i otwiera arkusz sklepu. Sklep jeszcze zamknięty (Ranga Miasteczka)
+  ma deski i złotą kłódkę z numerem rangi, a stuknięcie mówi, przy której randze się otworzy. Tablica pokazuje
+  Rangę Miasteczka i serduszka; stragan i Henio otwierają targ. Wejście i wyjście z wnętrz i ulicy ma krótkie
+  przyciemnienie.
+- Testy: 482 jednostkowe (nowe: ulica), Farma na 5 telefonach — 55 przeglądarkowych (przejście farma → ulica →
+  sklepy, zamknięta Kwiaciarnia, tablica z rangą, powrót drogowskazem).
+- Dalej: **F6 — ekwipunek** (plony z rysunkami w plecaku i skrzyni, ikony narzędzi, urządzenia na mapie).
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
@@ -485,7 +499,8 @@ Bez zmian w kodzie gier.
 | AP1–AP3 | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`) |
 | F3 | Sowia Farma — grafiki farmy (rośliny pola i ogrodu z etapami i plonami, podłoże, płoty, dom, szklarnia, obiekty, urządzenia; `ANALIZA_8_farma_grafiki_F3.png`), Sówka ląduje tylko na wolnych kafelkach i okrąża budynki przy przeciąganiu, roślina premium Kalafior (nasiona za Wypluffki, z niespodzianką) | ✅ 2026-11-30 — grafiki zaakceptowane; **dla Ciebie:** test F3 (`TESTY_NA_TELEFONIE.md`) |
 | F4 | Sowia Farma — wnętrza domu (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania) i szklarni (stoły jak grządki, palmiarnia, staw) jako sceny na płótnie | ✅ 2026-12-01 — na `main` |
-| F5–F10 | Sowia Farma — ulica miasteczka, ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
+| F5 | Sowia Farma — ulica Sowiogrodu na płótnie: drogowskaz z farmy, pięć sklepów z mieszkańcami (zamknięte z kłódką rangi), tablica ogłoszeń, port z pomostem, straganem targu i humbakiem Heniem | ✅ 2026-12-01 — na `main` |
+| F6–F10 | Sowia Farma — ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w

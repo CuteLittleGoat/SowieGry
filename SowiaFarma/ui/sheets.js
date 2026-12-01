@@ -403,40 +403,8 @@ export function createSheets(ctx) {
 
   // ---------- Miasteczko i sklepy ----------
 
-  function town() {
-    const state = ctx.state();
-    const content = el("div", "farma-town");
-    content.append(
-      el(
-        "p",
-        "farma-note",
-        `Ranga Miasteczka: ${rank(state)} · serduszka: ${state.town.hearts}${heartsToNext(state) !== null ? ` (do następnej: ${heartsToNext(state)})` : ""}. ${weatherQuip(state.weather.today)}`,
-      ),
-    );
-    const list = el("ul", "farma-places");
-    for (const [id, shop] of Object.entries(SHOPS)) {
-      const item = el("li");
-      const opened = shopOpen(state, id);
-      item.append(
-        button(
-          `${shop.name}${shop.npc ? ` — ${shop.npc}` : ""}`,
-          () => (id === "tablica" ? board() : id === "targ" ? market() : id === "kwiaciarnia" ? florist() : store(id)),
-          { disabled: !opened, data: { shop: id } },
-        ),
-        el("span", "farma-note", opened ? shop.text : `Otworzy się przy Randze Miasteczka ${shop.rank}.`),
-      );
-      list.append(finishRow(item));
-    }
-    content.append(list);
-    return show({
-      title: TOWN_NAME,
-      content,
-      className: "is-town",
-      actions: [{ label: "Wróć na farmę", onClick: (done) => done() }],
-    });
-  }
-
-  const back = { label: `Wróć do ${TOWN_NAME.replace("ród", "rodu")}`, onClick: () => town() };
+  // Sklepy otwiera się z ulicy Sowiogrodu (scena na płótnie — data/town.js); „Wróć na ulicę” zamyka arkusz.
+  const back = { label: "Wróć na ulicę", onClick: (done) => done() };
 
   function costText(offer) {
     if (offer.pending) return "Gotowe jutro rano";
@@ -585,6 +553,14 @@ export function createSheets(ctx) {
   function board() {
     const state = ctx.state();
     const content = el("div", "farma-board");
+    // Ranga Miasteczka (serduszka za zamówienia) i dymek pogody — dawniej w arkuszu miasteczka.
+    content.append(
+      el(
+        "p",
+        "farma-note",
+        `Ranga Miasteczka: ${rank(state)} · serduszka: ${state.town.hearts}${heartsToNext(state) !== null ? ` (do następnej: ${heartsToNext(state)})` : ""}. ${weatherQuip(state.weather.today)}`,
+      ),
+    );
     const list = el("ul", "farma-items");
     if (!state.town.orders.length)
       list.append(el("li", "farma-empty", "Na razie brak zamówień — nowe pojawiają się rano."));
@@ -666,7 +642,6 @@ export function createSheets(ctx) {
     map,
     chest,
     greenhouse,
-    town,
     store,
     market,
     florist,

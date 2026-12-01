@@ -143,8 +143,8 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   docelowe grafiki (zaakceptowane 30 listopada 2026), Sówka ląduje tylko na grządkach, trawie i ścieżkach (przy
   przeciąganiu palcem okrąża dom i szklarnię), a w Sowim Butiku będą nasiona rośliny premium — Kalafiora, który rośnie
   o każdej porze roku. Dom i szklarnia mają już wnętrza (drzwi prowadzą do środka: doniczki na parapetach,
-  łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to na razie arkusz z listą, a **farma nie zapisuje
-  się** (po odświeżeniu — nowa).
+  łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to ulica ze sklepami, mieszkańcami, tablicą
+  ogłoszeń i portem z targiem, a **farma nie zapisuje się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 

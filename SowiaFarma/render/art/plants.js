@@ -1763,7 +1763,7 @@ function pumpkin(context, x, y, r, color) {
  * i bródką, oczka
  * (`closed` — mruga / śpi), a nad czołem — różyczka kalafiora zamiast włosów. (x, y) — środek głowy, `r` — promień.
  */
-function goatHead(context, x, y, r, closed) {
+export function goatHead(context, x, y, r, closed, { hair = "kalafior" } = {}) {
   // Rogi za czupryną.
   for (const side of [-1, 1]) {
     context.beginPath();
@@ -1819,8 +1819,18 @@ function goatHead(context, x, y, r, closed) {
   eye(context, x + r * 0.3, y - r * 0.08, r * 0.17, closed);
   ell(context, x - r * 0.48, y + r * 0.25, r * 0.11, r * 0.065, "#ff9fb2", 0);
   ell(context, x + r * 0.48, y + r * 0.25, r * 0.11, r * 0.065, "#ff9fb2", 0);
-  // Kalafiorowa czupryna.
-  cauliflower(context, x, y - r * 0.72, r * 0.62);
+  // Czupryna: kalafior (Kozi kalafior) albo zwykły biały kosmyk (koza Klementyna w Sowiogrodzie — render/town.js).
+  if (hair === "tuft")
+    cloud(
+      context,
+      [
+        [x - r * 0.18, y - r * 0.78, r * 0.2],
+        [x + r * 0.12, y - r * 0.82, r * 0.22],
+        [x, y - r * 0.95, r * 0.18],
+      ],
+      "#fffaf2",
+    );
+  else cauliflower(context, x, y - r * 0.72, r * 0.62);
 }
 
 /** Różyczka kalafiora: kremowa „chmurka” z guzkami i lekkim cieniem u dołu. */

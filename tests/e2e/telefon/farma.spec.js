@@ -43,6 +43,24 @@ async function clickTile(page, x, y) {
   await farm(page, () => window.SowiaFarma.settle());
 }
 
+// Ulica Sowiogrodu (F5): stuknięcie fasady sklepu (Sówka podlatuje przed drzwi) albo obiektu (tablica, stragan,
+// humbak, drogowskaz) — najpierw kamera i Sówka obok, jak przy chodzeniu po ulicy.
+async function tapShop(page, shopId) {
+  const door = await farm(
+    page,
+    (id) => window.SowiaFarma.scene().buildings.find((item) => item.shop === id).door,
+    shopId,
+  );
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), door);
+  await clickTile(page, door[0], door[1] - 1);
+}
+
+async function tapObject(page, kind) {
+  const object = await farm(page, (name) => window.SowiaFarma.scene().objects.find((item) => item.kind === name), kind);
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.max(1, object.x), 6]);
+  await clickTile(page, object.x, object.y);
+}
+
 // Przeciągnięcie palcem po kafelkach od (x0, y) do (x1, y) — zdarzenia wskaźnika jak prawdziwy palec.
 async function dragRow(page, x0, x1, y) {
   await swipe(page, await tilePoint(page, x0, y), await tilePoint(page, x1, y), 16);
@@ -198,29 +216,39 @@ test("Sowia Farma: zbiór do plecaka; Sowiogród — targ, Kozi Sklepik i Warszt
     window.SowiaFarma.give("plon:ziemniak", 12);
     window.SowiaFarma.setMoney(1000);
   });
-  await page.locator("[data-map]").click();
-  await page.locator('[data-place="miasteczko"]').click();
-  await expect(page.getByRole("heading", { name: "Sowiogród" })).toBeVisible();
+  // Drogowskaz na dole farmy → ulica Sowiogrodu (scena na płótnie).
+  await farm(page, () => window.SowiaFarma.focus(10, 23));
+  await clickTile(page, 10, 24);
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("miasto");
   // Warsztat: miedziana konewka za Dziupaki i 10 dowolnych warzyw — gotowa następnego ranka.
-  await page.locator('[data-shop="warsztat"]').click();
+  await tapShop(page, "warsztat");
   await page.locator('[data-buy="ulepszenie:konewka"]').click();
   await expect(page.locator('[data-buy="ulepszenie:konewka"]')).toBeDisabled();
   expect(await farm(page, () => window.SowiaFarma.state().pending)).toEqual([{ id: "konewka", level: 1 }]);
-  await page.getByRole("button", { name: "Wróć do Sowiogrodu" }).click();
-  // Targ: „Sprzedaj wszystkie plony”.
-  await page.locator('[data-shop="targ"]').click();
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  // Targ w porcie (stragan): „Sprzedaj wszystkie plony”.
+  await tapObject(page, "stall");
   const before = await farm(page, () => window.SowiaFarma.state().money);
   await page.getByRole("button", { name: "Sprzedaj wszystkie plony" }).click();
   const after = await farm(page, () => window.SowiaFarma.state());
   expect(after.money).toBeGreaterThan(before);
   expect(Object.keys(after.bag).some((key) => key.startsWith("plon:"))).toBe(false);
-  await page.getByRole("button", { name: "Wróć do Sowiogrodu" }).click();
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
   // Kozi Sklepik: 5 nasion marchwi.
-  await page.locator('[data-shop="kozy"]').click();
+  await tapShop(page, "kozy");
   await page.locator('[data-buy5="nasiona:marchew"]').click();
   expect(await farm(page, () => window.SowiaFarma.state().bag["nasiona:marchew"])).toBe(5);
-  await page.getByRole("button", { name: "Wróć do Sowiogrodu" }).click();
-  await page.getByRole("button", { name: "Wróć na farmę" }).click();
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  // Kwiaciarnia otwiera się przy Randze 2 — na razie tylko komunikat; tablica pokazuje Rangę Miasteczka.
+  await tapShop(page, "kwiaciarnia");
+  expect(await farm(page, () => window.SowiaFarma.sheetOpen())).toBe(false);
+  await tapObject(page, "board");
+  await expect(page.locator(".farma-board")).toContainText("Ranga Miasteczka: 0");
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  // Drogowskaz „Farma” z lewej — z powrotem przed drogowskazem na farmie.
+  await tapObject(page, "farmSign");
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  expect(await farm(page, () => [window.SowiaFarma.owl().tx, window.SowiaFarma.owl().ty])).toEqual([10, 25]);
   await farm(page, () => window.SowiaFarma.sleep());
   await expect(page.locator(".farma-morning")).toContainText("Gotowe: Miedziana konewka");
   await page.getByRole("button", { name: "Do pracy!" }).click();
@@ -296,11 +324,11 @@ test("Sowia Farma: dom — wnętrze: Monstera stoi dnem doniczki na parapecie (D
   });
   await page.locator("[data-map]").click();
   await page.locator('[data-place="miasteczko"]').click();
-  await page.locator('[data-shop="gniazdko"]').click();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("miasto");
+  await tapShop(page, "gniazdko");
   await page.locator('[data-buy="spanie:galaz"]').click();
   expect(await farm(page, () => window.SowiaFarma.state().decor.spanie)).toBe("spanie:galaz");
-  await page.getByRole("button", { name: "Wróć do Sowiogrodu" }).click();
-  await page.getByRole("button", { name: "Wróć na farmę" }).click();
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
   // Mapa → Dom: prosto do wnętrza; miejsce do spania pokazuje wybór (łóżko albo gałąź).
   await page.locator("[data-map]").click();
   await page.locator('[data-place="dom"]').click();

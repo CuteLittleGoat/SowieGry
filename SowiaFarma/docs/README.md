@@ -10,9 +10,9 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Podgląd — co warto wiedzieć
 
-- To **podgląd** (etapy F2–F4): farma, rośliny, dom i szklarnia (z wnętrzami), studnia, płoty, zraszacze
-  i strachy-sowy mają już **docelowe grafiki**, a miasteczko jest na razie **arkuszem z listą** (ulica z mieszkańcami
-  przyjdzie w kolejnym etapie). Gołębie i dziki mają jeszcze proste rysunki (nowe w etapie F7).
+- To **podgląd** (etapy F2–F5): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
+  studnia, płoty, zraszacze i strachy-sowy mają już **docelowe grafiki**. Gołębie i dziki mają jeszcze proste
+  rysunki (nowe w etapie F7).
 - Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
   ma karty Farmy.
 - **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
@@ -114,7 +114,11 @@ szkodnika, **P** albo **Esc** — pauza.
 
 ## Sowiogród (miasteczko)
 
-Drogowskaz na dole farmy albo **mapa → Sowiogród**:
+Drogowskaz na dole farmy albo **mapa → Sowiogród** prowadzi na **ulicę** — przewija się w bok, Sówka lata po niej jak
+po farmie. W drzwiach sklepów stoją mieszkańcy. **Stuknij sklep** — Sówka podleci do drzwi i otworzy się lista
+towarów („Wróć na ulicę” ją zamyka). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest
+numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (stuknij — targ). Z lewej drogowskaz
+„Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń**.
 
 - **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy.
 - **Targ w porcie** (humbak Henio) — sprzedaż plonów od razu; **hit dnia** jest o połowę droższy; **„Sprzedaj wszystkie

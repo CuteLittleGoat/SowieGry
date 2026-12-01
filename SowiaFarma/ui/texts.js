@@ -180,6 +180,8 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     if (thirsty) return "Doniczka sucha — stuknij ją, żeby podlać (starczy na 3 noce).";
     return "Stuknij doniczkę, skrzynię albo miejsce do spania. Drzwi na dole prowadzą na farmę.";
   }
+  if (place === "miasto")
+    return "Stuknij sklep — Sówka podleci do drzwi. Na końcu ulicy port i targ u Henia, z lewej drogowskaz na farmę.";
   if (place === "szklarnia") {
     const tables = tilesOf(state.areas.szklarnia);
     if (tables.some((tile) => tile.plant && isReady(tile)))

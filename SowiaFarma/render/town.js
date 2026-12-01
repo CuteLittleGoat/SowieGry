@@ -6,7 +6,23 @@
 // Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Jednostki świata: 1 = kafelek. Scena: data/town.js.
 import { SHOPS } from "../data/npcs.js";
 import { rank } from "../sim/economy.js";
-import { INK, LINE, TAU, beak, ell, eye, fillStroke, hash, leaf, poly, roundRect, shade, shadow, shine, stroke } from "./art/kit.js";
+import {
+  INK,
+  LINE,
+  TAU,
+  beak,
+  ell,
+  eye,
+  fillStroke,
+  hash,
+  leaf,
+  poly,
+  roundRect,
+  shade,
+  shadow,
+  shine,
+  stroke,
+} from "./art/kit.js";
 import { cloud, goatHead } from "./art/plants.js";
 import { COLORS } from "./ground.js";
 import { weatherIcon } from "./interior.js";
@@ -29,16 +45,38 @@ export const SHOP_LOOKS = Object.freeze({
   kozy: { wall: "#fff6e3", roof: "#3fae6a", awning: ["#3fae6a", "#ffffff"], sign: "Kozi Sklepik", resident: "goat" },
   warsztat: { wall: "#e8a48a", roof: "#8f88a3", sign: "Warsztat", resident: "pojdzka" },
   stolarnia: { wall: "#d9a86c", roof: "#8a5a3b", sign: "Stolarnia", resident: "puchacz" },
-  kwiaciarnia: { wall: "#ffd6e0", roof: "#ff6f91", awning: ["#ff9fb2", "#ffffff"], sign: "Kwiaciarnia", resident: "plomykowka" },
+  kwiaciarnia: {
+    wall: "#ffd6e0",
+    roof: "#ff6f91",
+    awning: ["#ff9fb2", "#ffffff"],
+    sign: "Kwiaciarnia",
+    resident: "plomykowka",
+  },
   gniazdko: { wall: "#f3e6ff", roof: "#9b6ddb", sign: "Gniazdko", resident: "uszatka" },
 });
 
 // Sowy-mieszkanki w kolorach gatunków (jak gatunki z Sowiego Butiku).
 const OWLS = Object.freeze({
   pojdzka: { size: 0.82, body: "#a0764e", belly: "#efe2c8", face: "#e8d6b5", iris: "#f4c542", tufts: 0, spots: true },
-  puchacz: { size: 1.12, body: "#b07a47", belly: "#e9c99a", face: "#d9b07e", iris: "#f59e3b", tufts: 0.28, apron: "#7cc96a" },
+  puchacz: {
+    size: 1.12,
+    body: "#b07a47",
+    belly: "#e9c99a",
+    face: "#d9b07e",
+    iris: "#f59e3b",
+    tufts: 0.28,
+    apron: "#7cc96a",
+  },
   plomykowka: { size: 0.96, body: "#e9c07a", belly: "#fffaf2", face: "#ffffff", iris: null, heart: true, crown: true },
-  uszatka: { size: 0.96, body: "#a87b4f", belly: "#f0dcc0", face: "#e3c79e", iris: "#f59e3b", tufts: 0.34, scarf: "#e8465a" },
+  uszatka: {
+    size: 0.96,
+    body: "#a87b4f",
+    belly: "#f0dcc0",
+    face: "#e3c79e",
+    iris: "#f59e3b",
+    tufts: 0.34,
+    scarf: "#e8465a",
+  },
 });
 
 function text(context, value, x, y, size, color = INK, weight = 700) {
@@ -56,7 +94,8 @@ export function npcOwl(context, x, y, kind) {
   const look = OWLS[kind];
   const s = look.size * 0.5;
   shadow(context, x, y, s * 0.6, s * 0.12);
-  for (const side of [-1, 1]) ell(context, x + side * s * 0.25, y - s * 0.04, s * 0.14, s * 0.07, "#f59e3b", LINE * 0.6);
+  for (const side of [-1, 1])
+    ell(context, x + side * s * 0.25, y - s * 0.04, s * 0.14, s * 0.07, "#f59e3b", LINE * 0.6);
   ell(context, x, y - s * 0.62, s * 0.62, s * 0.66, look.body);
   ell(context, x, y - s * 0.48, s * 0.4, s * 0.42, look.belly, 0);
   if (look.spots)
@@ -67,7 +106,8 @@ export function npcOwl(context, x, y, kind) {
       [0.2, -0.72],
     ])
       ell(context, x + dx * s, y + dy * s, s * 0.05, s * 0.05, "#ffffff", 0);
-  for (const side of [-1, 1]) ell(context, x + side * s * 0.56, y - s * 0.62, s * 0.18, s * 0.4, shade(look.body, -0.12), LINE, side * 0.25);
+  for (const side of [-1, 1])
+    ell(context, x + side * s * 0.56, y - s * 0.62, s * 0.18, s * 0.4, shade(look.body, -0.12), LINE, side * 0.25);
   if (look.apron) roundRect(context, x - s * 0.32, y - s * 0.62, s * 0.64, s * 0.5, s * 0.1, look.apron, LINE * 0.8);
   if (look.scarf) roundRect(context, x - s * 0.42, y - s * 1.02, s * 0.84, s * 0.16, s * 0.08, look.scarf, LINE * 0.8);
   // Głowa z uszkami (Puchacz, Uszatka).
@@ -110,7 +150,8 @@ export function npcOwl(context, x, y, kind) {
 export function npcGoat(context, x, y) {
   const s = 0.5;
   shadow(context, x, y, s * 0.6, s * 0.12);
-  for (const side of [-1, 1]) roundRect(context, x + side * s * 0.25 - s * 0.07, y - s * 0.4, s * 0.14, s * 0.4, s * 0.05, "#eadcc6", LINE * 0.7);
+  for (const side of [-1, 1])
+    roundRect(context, x + side * s * 0.25 - s * 0.07, y - s * 0.4, s * 0.14, s * 0.4, s * 0.05, "#eadcc6", LINE * 0.7);
   ell(context, x, y - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
   roundRect(context, x - s * 0.32, y - s * 0.8, s * 0.64, s * 0.5, s * 0.12, "#7cc96a", LINE * 0.8);
   goatHead(context, x, y - s * 1.42, s * 0.48, false, { hair: "tuft" });
@@ -261,9 +302,26 @@ function facade(context, building, open, need) {
   if (look.awning) {
     const stripes = 8;
     for (let index = 0; index < stripes; index += 1)
-      roundRect(context, x + 0.1 + (index * (w - 0.2)) / stripes, 2.35, (w - 0.2) / stripes, 0.45, 0.04, look.awning[index % 2], LINE * 0.6);
+      roundRect(
+        context,
+        x + 0.1 + (index * (w - 0.2)) / stripes,
+        2.35,
+        (w - 0.2) / stripes,
+        0.45,
+        0.04,
+        look.awning[index % 2],
+        LINE * 0.6,
+      );
     for (let index = 0; index < stripes; index += 1)
-      ell(context, x + 0.1 + ((index + 0.5) * (w - 0.2)) / stripes, 2.8, (w - 0.2) / stripes / 2, 0.1, look.awning[index % 2], LINE * 0.6);
+      ell(
+        context,
+        x + 0.1 + ((index + 0.5) * (w - 0.2)) / stripes,
+        2.8,
+        (w - 0.2) / stripes / 2,
+        0.1,
+        look.awning[index % 2],
+        LINE * 0.6,
+      );
   }
   // Szyld z nazwą.
   roundRect(context, x + 0.4, 1.65, w - 0.8, 0.55, 0.12, "#fff6e3", LINE);
@@ -300,7 +358,8 @@ function facade(context, building, open, need) {
 
 function noticeBoard(context, object, orders) {
   const { x, y } = object;
-  for (const px of [x + 0.25, x + 1.75]) roundRect(context, px - 0.06, y + 0.4, 0.12, 1.5, 0.04, COLORS.trunk, LINE * 0.8);
+  for (const px of [x + 0.25, x + 1.75])
+    roundRect(context, px - 0.06, y + 0.4, 0.12, 1.5, 0.04, COLORS.trunk, LINE * 0.8);
   roundRect(context, x + 0.05, y + 0.1, 1.9, 1.2, 0.1, COLORS.wood);
   roundRect(context, x + 0.15, y + 0.2, 1.7, 1.0, 0.06, "#c9a47e", LINE * 0.6);
   const notes = Math.min(4, orders);
@@ -311,7 +370,16 @@ function noticeBoard(context, object, orders) {
     context.translate(nx + 0.32, ny + 0.2);
     context.rotate((hash(index, 9, 73) - 0.5) * 0.2);
     roundRect(context, -0.32, -0.19, 0.64, 0.38, 0.03, "#fffaf2", LINE * 0.6);
-    for (const line of [-0.06, 0.04, 0.12]) stroke(context, [[-0.22, line], [0.2, line]], "#a29bb0", 0.025);
+    for (const line of [-0.06, 0.04, 0.12])
+      stroke(
+        context,
+        [
+          [-0.22, line],
+          [0.2, line],
+        ],
+        "#a29bb0",
+        0.025,
+      );
     ell(context, 0, -0.17, 0.04, 0.04, "#e8465a", 0);
     context.restore();
   }
@@ -366,20 +434,32 @@ function quayAndPier(context, scene) {
     context.lineTo(x + column / 3, y + h - 0.05);
   }
   context.stroke();
-  for (const px of [x + 0.1, x + w - 0.1]) for (const py of [y + h - 0.05, y + 0.05]) ell(context, px, py, 0.09, 0.09, COLORS.trunk, LINE * 0.7);
+  for (const px of [x + 0.1, x + w - 0.1])
+    for (const py of [y + h - 0.05, y + 0.05]) ell(context, px, py, 0.09, 0.09, COLORS.trunk, LINE * 0.7);
 }
 
 function stall(context, object, state) {
   const { x, y } = object;
   shadow(context, x + 1, y + 1.92, 0.95, 0.08);
-  for (const px of [x + 0.15, x + 1.85]) roundRect(context, px - 0.05, y + 0.25, 0.1, 1.65, 0.03, COLORS.trunk, LINE * 0.8);
+  for (const px of [x + 0.15, x + 1.85])
+    roundRect(context, px - 0.05, y + 0.25, 0.1, 1.65, 0.03, COLORS.trunk, LINE * 0.8);
   roundRect(context, x + 0.05, y + 1.15, 1.9, 0.75, 0.08, COLORS.wood);
   for (let index = 0; index < 6; index += 1)
-    roundRect(context, x + 0.02 + index * 0.33, y + 0.1, 0.33, 0.42, 0.04, index % 2 ? "#ffffff" : "#4d9de0", LINE * 0.6);
+    roundRect(
+      context,
+      x + 0.02 + index * 0.33,
+      y + 0.1,
+      0.33,
+      0.42,
+      0.04,
+      index % 2 ? "#ffffff" : "#4d9de0",
+      LINE * 0.6,
+    );
   // Skrzynki z plonami i hit dnia na tabliczce.
   ["#e8465a", "#ff9d4d", "#7cc96a"].forEach((color, at) => {
     roundRect(context, x + 0.15 + at * 0.6, y + 0.9, 0.5, 0.3, 0.05, COLORS.woodDark, LINE * 0.6);
-    for (let fruit = 0; fruit < 3; fruit += 1) ell(context, x + 0.27 + at * 0.6 + fruit * 0.13, y + 0.88, 0.07, 0.07, color, LINE * 0.5);
+    for (let fruit = 0; fruit < 3; fruit += 1)
+      ell(context, x + 0.27 + at * 0.6 + fruit * 0.13, y + 0.88, 0.07, 0.07, color, LINE * 0.5);
   });
   roundRect(context, x + 0.5, y + 0.55, 1.0, 0.3, 0.06, "#fff6e3", LINE * 0.7);
   text(context, state.market?.hit ? "Hit dnia!" : "Targ", x + 1, y + 0.7, 0.18);
