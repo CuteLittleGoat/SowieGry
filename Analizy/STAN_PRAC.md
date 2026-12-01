@@ -319,7 +319,8 @@ endless oraz dodaniem do zakupu Ruchu za Wypluffki.”):**
   (rekord trybu bez końca w zapisie gry, zapas ruchów w portfelu); nic nie jest kasowane; testy tylko na emulatorze.
 - Przy okazji poprawiony błąd: gra po zużyciu ruchów z zapasu widziała stary stan portfela (z pamięci telefonu) —
   teraz w oknie końca ruchów czyta portfel świeżo z serwera.
-- Testy: 520 jednostkowych zielonych; przeglądarkowe — wynik w opisie commita. **Dla Ciebie:** testy T10–T12
+- Testy: 513 jednostkowych, 12 reguł Firestore (emulator) i 819 przeglądarkowych (5 telefonów) — wszystkie zielone
+  przed wypchnięciem na `main`. **Dla Ciebie:** testy T10–T12
   w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
