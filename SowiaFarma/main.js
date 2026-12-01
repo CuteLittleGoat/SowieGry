@@ -21,6 +21,7 @@ import { createOwlAnimator } from "../shared/world/owl.js";
 import { GAME_ID, dziupaki, reasonText } from "./config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
+import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { plantById } from "./data/plants.js";
 import { GUIDE } from "./guide.js";
 import { createCropPainter } from "./render/crops.js";
@@ -39,7 +40,7 @@ import {
   thirstyCount,
   useTool,
 } from "./sim/actions.js";
-import { tileAt, tilesOf } from "./sim/areas.js";
+import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { advanceDay } from "./sim/day.js";
 import { shipToBox } from "./sim/economy.js";
 import { shoo } from "./sim/pests.js";
@@ -149,6 +150,9 @@ quality.onStruggle(() => {
 
 let state = defaultState(params.get("ziarno") || newSeed());
 const owl = createOwlController(FARM.start);
+// Bieżąca scena: farma (data/maps.js) albo wnętrze domu / szklarni (data/scenes.js — etap F4).
+let scene = FARM;
+const indoors = () => scene !== FARM;
 const animator = createOwlAnimator();
 const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, recent: [] };
 let audio = null;
@@ -214,7 +218,49 @@ function itemPicture(key) {
   return badge;
 }
 
+/**
+ * Wejście do domu albo szklarni (drzwi na farmie, mapa): scena wnętrza z data/scenes.js, Sówka staje przy drzwiach
+ * wyjściowych, krótkie ściemnienie. Szklarnia w ruinie — tylko arkusz z opisem naprawy.
+ */
+function enterScene(kind) {
+  if (kind === "szklarnia" && !((state.levels.szklarnia || 0) >= 1)) {
+    sheets.greenhouse();
+    return;
+  }
+  scene = sceneFor(kind, state);
+  owl.warp(scene.entry.x, scene.entry.y);
+  target = null;
+  drag = null;
+  resize();
+  fade();
+  refresh();
+}
+
+/** Wyjście z wnętrza na farmę — Sówka staje przed drzwiami budynku. */
+function leaveScene() {
+  const [doorX, doorY] = scene.door || [FARM.start.x, FARM.start.y - 1];
+  scene = FARM;
+  const stand = standTile(FARM, state, doorX, doorY);
+  owl.warp(stand.x, stand.y);
+  target = null;
+  drag = null;
+  resize();
+  fade();
+  refresh();
+}
+
+/** Krótkie ściemnienie przy zmianie sceny (0,3 s; bez animacji przy ograniczonym ruchu). */
+function fade() {
+  if (reducedMotion()) return;
+  stage.classList.remove("is-fading");
+  void stage.offsetWidth;
+  stage.classList.add("is-fading");
+  setTimeout(() => stage.classList.remove("is-fading"), 320);
+}
+
 function refresh() {
+  // Scena wnętrza zależy od poziomów (rozbudowa domu, szklarni) — po zmianie stanu bierzemy aktualną (z pamięci).
+  if (indoors()) scene = sceneFor(scene.kind, state);
   const [dayPart, ...seasonPart] = dayLabel(state.day).split(" · ");
   dayNode.replaceChildren(
     Object.assign(document.createElement("strong"), { textContent: dayPart }),
@@ -230,7 +276,7 @@ function refresh() {
     ? `${itemInfo(ui.item).name}: stuknij grządkę, żeby ${ui.item.startsWith("nawoz:") ? "dać nawóz" : "postawić"}. Stuknij jeszcze raz na pasku, żeby odłożyć.`
     : ui.tool !== "auto"
       ? `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
-      : hintFor(state, { seed: selectedSeed() });
+      : hintFor(state, { seed: selectedSeed(), place: scene.kind });
   markDirty();
   maybeYawn();
 }
@@ -294,7 +340,7 @@ function feedback(result, tile) {
     first.type
   ];
   for (const entry of result.results || [result]) {
-    const at = entry.areaId ? areaTileWorld(FARM, state, entry.areaId, entry.index) : tile;
+    const at = entry.areaId ? areaTileWorld(scene, state, entry.areaId, entry.index) : tile;
     if (at && kind) renderer.burst(kind, at.x, at.y);
   }
   if (kind === "water") play("humbak-plusk", { volume: 0.35, pitch: 1.5 });
@@ -341,7 +387,7 @@ function shooAt(pest, tile) {
 }
 
 function actOnArea(areaId, index, forcedTool = null) {
-  const tile = areaTileWorld(FARM, state, areaId, index);
+  const tile = areaTileWorld(scene, state, areaId, index);
   if (ui.item && !forcedTool) {
     const key = ui.item;
     const result = key.startsWith("nawoz:")
@@ -371,14 +417,14 @@ function actOnArea(areaId, index, forcedTool = null) {
 
 /** Stuknięcie (albo Spacja) na kafelku świata: grządka, szkodnik, drzwi, obiekt, drogowskaz, brama, dzikie nasiona. */
 function actAt(x, y) {
-  const pest = pestAt(FARM, state, x, y);
+  const pest = pestAt(scene, state, x, y);
   if (pest) {
     shooAt(pest, { x, y });
     return;
   }
   const forage = state.forage.findIndex((_, at) => {
-    const tile = forageTile(FARM, at);
-    return tile.x === x && tile.y === y;
+    const tile = forageTile(scene, at);
+    return tile && tile.x === x && tile.y === y;
   });
   if (forage >= 0) {
     const item = state.forage[forage];
@@ -388,13 +434,12 @@ function actAt(x, y) {
     refresh();
     return;
   }
-  const spot = spotAt(FARM, state, x, y);
+  const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   if (spot.kind === "area") actOnArea(spot.areaId, spot.index);
   else if (spot.kind === "door") {
     play("dzwonek", { volume: 0.4 });
-    if (spot.building.id === "dom") sheets.house();
-    else sheets.greenhouse();
+    enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
   else if (spot.kind === "gate") toast("Brama do Lasu. Ciocia Ula prosiła, żeby na razie tam nie chodzić.");
 }
@@ -415,6 +460,19 @@ function useObject(object) {
     for (const key of Object.keys(state.bag))
       if (key.startsWith("plon:") && shipToBox(state, key, state.bag[key]).ok) count += 1;
     toast(count ? "Plony w skrzynce sprzedaży — Dziupaki będą rano." : "Nie masz plonów do odłożenia.");
+  } else if (object.kind === "sleep") {
+    sheets.sleep();
+  } else if (object.kind === "chest") {
+    sheets.chest();
+  } else if (object.kind === "tv") {
+    sheets.forecast();
+  } else if (object.kind === "exit") {
+    play("dzwonek", { volume: 0.3, pitch: 0.8 });
+    leaveScene();
+  } else if (object.kind === "stove" || object.kind === "table") {
+    toast("Kuchnia czeka na przepisy Śnieżnej — gotowanie przyjdzie w drugim etapie gry.");
+  } else if (object.kind === "armchair") {
+    toast("Ulubiony fotel Cioci Uli. Jeszcze pachnie herbatą z miętą.");
   } else if (object.kind === "composter") {
     const result = collectCompost(state);
     toast(
@@ -432,17 +490,17 @@ function useObject(object) {
  */
 function tapTile(x, y) {
   if (sleeping || sheets.isOpen()) return;
-  const spot = spotAt(FARM, state, x, y);
+  const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   target = { x, y };
-  const pest = pestAt(FARM, state, x, y);
+  const pest = pestAt(scene, state, x, y);
   const here = { x: owl.state().tx, y: owl.state().ty };
   const stand =
-    pest || walkable(FARM, state, x, y)
+    pest || walkable(scene, state, x, y)
       ? { x, y }
-      : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate"
-        ? standTile(FARM, state, x, y)
-        : nearestLandable(FARM, state, x, y, here) || here;
+      : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.slot
+        ? standTile(scene, state, x, y)
+        : nearestLandable(scene, state, x, y, here) || here;
   if (spot.kind === "building") {
     target = null;
     owl.flyTo(stand.x, stand.y);
@@ -466,12 +524,12 @@ function worldTile(point) {
 /** Początek przeciągnięcia: przelot na kafelek pod palcem (zajęty — na najbliższy wolny, bez czynności). */
 function dragBegin(tile) {
   drag = { tool: null, done: 0, last: `${tile.x},${tile.y}`, active: true };
-  if (walkable(FARM, state, tile.x, tile.y) || pestAt(FARM, state, tile.x, tile.y)) {
+  if (walkable(scene, state, tile.x, tile.y) || pestAt(scene, state, tile.x, tile.y)) {
     owl.flyTo(tile.x, tile.y, () => dragStep(tile));
     return;
   }
   const here = { x: owl.state().tx, y: owl.state().ty };
-  const stand = nearestLandable(FARM, state, tile.x, tile.y, here);
+  const stand = nearestLandable(scene, state, tile.x, tile.y, here);
   if (stand) owl.flyTo(stand.x, stand.y);
 }
 
@@ -480,20 +538,20 @@ function dragBegin(tile) {
  * czynności, czynność tylko na kafelku pod palcem). Palec nad ścianą, studnią itp. — Sówka czeka na wolny kafelek.
  */
 function dragOver(tile) {
-  const route = dragRoute(FARM, state, owl.tail(), tile);
+  const route = dragRoute(scene, state, owl.tail(), tile);
   route.forEach((point, at) => owl.enqueue(point.x, point.y, at === route.length - 1 ? () => dragStep(tile) : null));
   if (route.length) markDirty();
 }
 
 function dragStep(tile) {
   if (!drag) drag = { tool: null, done: 0 };
-  const pest = pestAt(FARM, state, tile.x, tile.y);
+  const pest = pestAt(scene, state, tile.x, tile.y);
   if (pest) {
     shooAt(pest, tile);
     return;
   }
-  const spot = spotAt(FARM, state, tile.x, tile.y);
-  if (spot?.kind !== "area") return;
+  const spot = spotAt(scene, state, tile.x, tile.y);
+  if (spot?.kind !== "area" || spot.slot) return;
   // Przeciągnięcie robi wszędzie TO SAMO co na pierwszej grządce, na której coś się udało (np. tylko podlewa).
   const result = actOnArea(spot.areaId, spot.index, drag.tool);
   if (result.ok && !drag.tool && result.tool !== "item") drag.tool = result.tool;
@@ -507,7 +565,7 @@ const gestures = bindGestures(canvas, {
   },
   onHold(point) {
     const tile = worldTile(point);
-    const spot = spotAt(FARM, state, tile.x, tile.y);
+    const spot = spotAt(scene, state, tile.x, tile.y);
     if (spot?.kind === "area") sheets.info(spot.areaId, spot.index);
   },
   onDragStart(point) {
@@ -548,23 +606,23 @@ window.addEventListener("keydown", (event) => {
   if (KEYS[event.code]) {
     event.preventDefault();
     const [dx, dy] = KEYS[event.code];
-    owl.walk(dx, dy, (x, y) => walkable(FARM, state, x, y));
+    owl.walk(dx, dy, (x, y) => walkable(scene, state, x, y));
     markDirty();
   } else if (event.code === "Space" || event.code === "KeyE") {
     event.preventDefault();
     if (event.repeat) return;
     const ahead = owl.ahead();
-    const spot = spotAt(FARM, state, ahead.x, ahead.y);
+    const spot = spotAt(scene, state, ahead.x, ahead.y);
     const here = owl.state();
     const useAhead =
-      pestAt(FARM, state, ahead.x, ahead.y) || (spot && ["area", "door", "object", "gate"].includes(spot.kind));
+      pestAt(scene, state, ahead.x, ahead.y) || (spot && ["area", "door", "object", "gate"].includes(spot.kind));
     actAt(useAhead ? ahead.x : here.tx, useAhead ? ahead.y : here.ty);
   } else if (/^Digit[1-8]$/.test(event.code)) {
     const button = barNode.querySelectorAll("button")[Number(event.code.slice(5)) - 1];
     if (button && !button.disabled) button.click();
   } else if (event.code === "KeyI") sheets.bag();
   else if (event.code === "KeyM") sheets.map();
-  else if (event.code === "KeyH") {
+  else if (event.code === "KeyH" && !indoors()) {
     const pigeon = state.pests.pigeons[0];
     const tile = pigeon ? pigeonTile(FARM, state, pigeon) : boarTiles(FARM, state)[0];
     if (tile) tapTile(tile.x, tile.y);
@@ -587,16 +645,15 @@ const sheets = createSheets({
   act: (areaId, index) => actOnArea(areaId, index),
   onSleep: () => goToSleep(),
   go(place) {
-    if (place === "dom") {
+    if (place === "dom" || place === "szklarnia") enterScene(place);
+    else if (place === "miasteczko") sheets.town();
+    else {
+      scene = FARM;
       owl.warp(FARM.start.x, FARM.start.y);
-      sheets.house();
-    } else if (place === "szklarnia") {
-      owl.warp(13, 20);
-      sheets.greenhouse();
-    } else if (place === "miasteczko") sheets.town();
-    else owl.warp(FARM.start.x, FARM.start.y);
-    renderer.follow(FARM, owl.state(), 0, true);
-    markDirty();
+      resize();
+      fade();
+      refresh();
+    }
   },
 });
 
@@ -607,7 +664,11 @@ function goToSleep({ instant = false } = {}) {
   owl.settle();
   const { state: next } = advanceDay(state, { cozy: Boolean(settings().cozy) });
   state = next;
+  // Rano Sówka wychodzi z domu na ścieżkę (scena — farma).
+  const wasInside = indoors();
+  scene = FARM;
   owl.warp(FARM.start.x, FARM.start.y);
+  if (wasInside) resize();
   actionsToday = 0;
   yawned = false;
   escapes = [];
@@ -620,7 +681,7 @@ function goToSleep({ instant = false } = {}) {
       finished = true;
       nightNode.hidden = true;
       sleeping = false;
-      renderer.follow(FARM, owl.state(), 0, true);
+      renderer.follow(scene, owl.state(), 0, true);
       refresh();
       state.report.seen = true;
       sheets.morning(state.report.events);
@@ -669,13 +730,16 @@ pauseButton.addEventListener("click", () => pause.open("gracz"));
 
 function newFarm(seed) {
   state = defaultState(seed);
+  const wasInside = indoors();
+  scene = FARM;
+  if (wasInside) resize();
   owl.warp(FARM.start.x, FARM.start.y);
   ui.tool = "auto";
   ui.seedKey = "nasiona:rzodkiewka";
   ui.item = null;
   actionsToday = 0;
   yawned = false;
-  renderer.follow(FARM, owl.state(), 0, true);
+  renderer.follow(scene, owl.state(), 0, true);
   refresh();
 }
 
@@ -690,8 +754,10 @@ document.addEventListener("visibilitychange", () => {
 function resize() {
   const box = stage.getBoundingClientRect();
   Object.assign(minWorld, box.width > box.height ? MIN_WORLD_LANDSCAPE : MIN_WORLD);
+  // We wnętrzach widać całą szerokość pokoju (8 kafelków — skrzynia i łóżko nie chowają się za krawędzią ekranu).
+  if (indoors()) minWorld.width = Math.max(minWorld.width, ROOM_W);
   view.resize();
-  renderer.follow(FARM, owl.state(), 0, true);
+  renderer.follow(scene, owl.state(), 0, true);
   const layout = view.layout();
   const needed = Math.max(48, layout.scale * layout.pixelRatio * 1.1);
   if (!atlas.ready() || needed > atlas.pixelsPerUnit() * 1.15) {
@@ -715,6 +781,7 @@ function busy() {
 
 function ambient() {
   if (reducedMotion()) return false;
+  if (indoors()) return readyCount(state) > 0;
   return (
     state.pests.pigeons.length > 0 ||
     Boolean(state.pests.boars) ||
@@ -752,7 +819,7 @@ function frame(time) {
   weatherLayer.update(dt, state.weather.today);
   if (!drag?.active && !owl.busy()) drag = null;
   // W czasie przeciągania kamera stoi — inaczej kafelki „uciekałyby” spod palca (Sówka leci za palcem po ekranie).
-  if (!drag?.active) renderer.follow(FARM, owlState, dt);
+  if (!drag?.active) renderer.follow(scene, owlState, dt);
   // Rysowanie na żądanie: w ruchu — pełna płynność, w spokoju z animacją otoczenia — 12 razy na sekundę, w ciszy — wcale.
   const now = performance.now();
   if (
@@ -766,7 +833,7 @@ function frame(time) {
   dirty = false;
   lastDraw = now;
   renderer.draw({
-    scene: FARM,
+    scene,
     state,
     owl: owlState,
     animator,
@@ -824,7 +891,7 @@ function settle() {
   escapes = [];
   joyUntil = 0;
   // Kamera od razu nad Sówką (testy liczą położenie kafelków na ekranie zaraz po `settle`).
-  renderer.follow(FARM, owl.state(), 0, true);
+  renderer.follow(scene, owl.state(), 0, true);
   markDirty();
 }
 
@@ -839,16 +906,29 @@ window.SowiaFarma = Object.freeze({
   atlasReady: () => atlas.ready(),
   state: () => JSON.parse(JSON.stringify(state)),
   ui: () => ({ ...ui, recent: [...ui.recent] }),
-  scene: () => ({ id: FARM.id, w: FARM.w, h: FARM.h, areas: FARM.areas, start: FARM.start }),
+  scene: () => ({
+    id: scene.id,
+    kind: scene.kind,
+    w: scene.w,
+    h: scene.h,
+    areas: scene.areas,
+    start: FARM.start,
+    entry: scene.entry || null,
+    slots: (scene.slots || []).map((slot) => ({ ...slot })),
+    objects: scene.objects.map((object) => ({ ...object })),
+  }),
+  /** Wejście do domu / szklarni i wyjście na farmę (jak drzwi). */
+  enter: (kind) => enterScene(kind),
+  leave: () => leaveScene(),
   owl: () => owl.state(),
   /** Kafelek świata grządki `index` miejsca `areaId`. */
-  areaTile: (areaId, index) => areaTileWorld(FARM, state, areaId, index),
+  areaTile: (areaId, index) => areaTileWorld(scene, state, areaId, index),
   /** Środek kafelka świata w pikselach płótna (do stuknięć w testach) — po ustawieniu kamery. */
   tileCenter: (x, y) => screenOf(x, y),
   tileSize: () => view.layout().scale * (camera.zoom || 1),
   focus(x, y) {
     owl.warp(x, y);
-    renderer.follow(FARM, owl.state(), 0, true);
+    renderer.follow(scene, owl.state(), 0, true);
     markDirty();
   },
   tap: (x, y) => tapTile(x, y),
@@ -857,9 +937,18 @@ window.SowiaFarma = Object.freeze({
     tiles.forEach((tile, at) => (at === 0 ? dragBegin(tile) : dragOver(tile)));
     drag.active = false;
   },
+  /** Kolor piksela głównego płótna w punkcie świata (x, y) — [r, g, b] (testy rysowania, np. doniczka na desce). */
+  pixel(x, y) {
+    const point = view.toScreen(camera, x, y);
+    const ratio = canvas.width / canvas.getBoundingClientRect().width;
+    const data = canvas
+      .getContext("2d")
+      .getImageData(Math.round(point.x * ratio), Math.round(point.y * ratio), 1, 1).data;
+    return [data[0], data[1], data[2]];
+  },
   /** Ostatnie lądowania Sówki i to, czy kafelek jest wolny (testy: Sówka nie ląduje na ścianie). */
   trail: () => owl.trail(),
-  walkable: (x, y) => walkable(FARM, state, x, y),
+  walkable: (x, y) => walkable(scene, state, x, y),
   act: (areaId, index) => actOnArea(areaId, index),
   pick: (key) => pickItem(key),
   sleep: ({ instant = true } = {}) => goToSleep({ instant }),
@@ -885,6 +974,8 @@ window.SowiaFarma = Object.freeze({
   },
   setLevel(id, level) {
     state.levels[id] = level;
+    // Jak rozbudowa rano (applyPending): miejsca uprawy dopasowują się do poziomów.
+    syncAreas(state);
     refresh();
   },
   /** Nasiona premium za Wypluffki (np. „nasiona-kalafior”; Sowi Butik podłączy się w etapie W8). */

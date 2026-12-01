@@ -173,7 +173,21 @@ export function tileInfo(state, areaId, index) {
 }
 
 /** Jednolinijkowa podpowiedź nad paskiem (samouczek „w locie” — pełny samouczek w listach cioci, etap F8). */
-export function hintFor(state, { seed = null } = {}) {
+export function hintFor(state, { seed = null, place = "farma" } = {}) {
+  // Wnętrza (etap F4): podpowiedź o tym, co się tu robi.
+  if (place === "dom") {
+    const thirsty = tilesOf(state.areas.dom).some((tile) => tile.plant && !(tile.wet > 0));
+    if (thirsty) return "Doniczka sucha — stuknij ją, żeby podlać (starczy na 3 noce).";
+    return "Stuknij doniczkę, skrzynię albo miejsce do spania. Drzwi na dole prowadzą na farmę.";
+  }
+  if (place === "szklarnia") {
+    const tables = tilesOf(state.areas.szklarnia);
+    if (tables.some((tile) => tile.plant && isReady(tile)))
+      return "Coś dojrzało! Przeciągnij palcem po stołach, żeby zebrać.";
+    if (tables.some((tile) => !tile.plant && !tile.obj))
+      return "Stoły jak grządki: posiej tu dowolne nasiona — bez pór roku i bez deszczu.";
+    return "Przeciągnij palcem po stołach, żeby podlać. Drzwi na dole prowadzą na farmę.";
+  }
   const pole = tilesOf(state.areas.pole);
   if (state.pests.pigeons.length) return "Gołąb na grządce! Stuknij go — Sówka zrobi „Hu-hu!”.";
   if (state.pests.boars) return "Dziki drzemią pod płotem — stuknij je, żeby wróciły do lasu.";

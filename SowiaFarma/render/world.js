@@ -12,6 +12,7 @@ import { isReady } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { drawBoar, drawPigeon } from "./creatures.js";
+import { drawInterior, drawSlot } from "./interior.js";
 import {
   drawAreaTile,
   drawBuilding,
@@ -84,8 +85,17 @@ export function createWorldRenderer({
         rows.push({ areaId, tile, x, y });
       });
     }
+    // Wnętrza: doniczki na parapetach i półkach, donice, palmiarnia, staw (miejsca nazwane z zapisu).
+    for (const slot of scene.slots || []) {
+      const tile = tilesOf(state.areas[slot.areaId]).find((item) => item.id === slot.id);
+      if (!tile || slot.x < rect.x - 1 || slot.x > rect.x + rect.w + 1) continue;
+      rows.push({ areaId: slot.areaId, tile, x: slot.x, y: slot.y, slot });
+    }
     rows.sort((a, b) => a.y - b.y || a.x - b.x);
-    for (const item of rows) drawAreaTile(context, item.x, item.y, item.tile, ppu);
+    for (const item of rows) {
+      if (item.slot) drawSlot(context, item.slot, item.tile);
+      else drawAreaTile(context, item.x, item.y, item.tile, ppu);
+    }
     for (const item of rows) {
       const { tile, x, y, areaId } = item;
       if (tile.obj) drawDevice(context, x, y, tile.obj, reducedMotion() ? 0 : time);
@@ -118,6 +128,7 @@ export function createWorldRenderer({
   function ensureTerrain(scene, state, letters, ppu) {
     const unit = terrainUnit(scene, ppu);
     const objects = scene.objects.filter((object) => !object.requires || state.levels[object.requires]);
+    const indoor = scene.kind === "dom" || scene.kind === "szklarnia";
     const key = [
       scene.id,
       unit,
@@ -127,15 +138,21 @@ export function createWorldRenderer({
       state.levels.antena || 0,
       objects.map((object) => object.id).join(","),
       letters ? 1 : 0,
+      // Wnętrza: meble z Gniazdka, widok za oknem (dzisiejsza pogoda) i prognoza w telewizorze.
+      indoor ? [state.decor?.spanie, state.decor?.tapeta, state.decor?.dywan, state.decor?.lampa].join(",") : "",
+      indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
     ].join("|");
     if (terrain?.key === key) return terrain;
     const image = createCanvas(Math.ceil(scene.w * unit), Math.ceil(scene.h * unit));
     const paint = image.getContext("2d", { alpha: false });
     paint.setTransform(unit, 0, 0, unit, 0, 0);
-    drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
-    for (const building of scene.buildings) drawBuilding(paint, building, state);
-    for (const object of objects) drawObject(paint, object, { mail: object.kind === "mailbox" && letters });
-    for (const [x, y] of scene.trees) drawTree(paint, x, y);
+    if (indoor) drawInterior(paint, scene, state);
+    else {
+      drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
+      for (const building of scene.buildings) drawBuilding(paint, building, state);
+      for (const object of objects) drawObject(paint, object, { mail: object.kind === "mailbox" && letters });
+      for (const [x, y] of scene.trees) drawTree(paint, x, y);
+    }
     terrain = { image, unit, key };
     stats.terrainBuilds = (stats.terrainBuilds || 0) + 1;
     return terrain;
@@ -165,6 +182,8 @@ export function createWorldRenderer({
   }
 
   function drawPests(scene, state, time, scared) {
+    // Szkodniki i dzikie nasiona są tylko na farmie (we wnętrzach ich nie ma).
+    if (scene.kind !== "farma") return;
     state.forage.forEach((item, at) => {
       const tile = forageTile(scene, at);
       context.fillStyle = "#fff6e3";
@@ -298,7 +317,7 @@ export function createWorldRenderer({
         // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
         const outside = rect.x < 0 || rect.y < 0 || rect.x + rect.w > scene.w || rect.y + rect.h > scene.h;
         if (outside) {
-          context.fillStyle = "#6fae5c";
+          context.fillStyle = scene.kind === "farma" ? "#6fae5c" : "#5a4030";
           context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
         }
         drawGround(scene, state, rect, letters, ppu);
@@ -310,7 +329,8 @@ export function createWorldRenderer({
       particles.render(context);
       timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic));
       timed("pogoda", () =>
-        weather.draw(context, rect, state.weather.today, {
+        // We wnętrzach nie pada (pogoda widać za oknem — w tle z pamięci); zostaje tylko pora dnia.
+        weather.draw(context, rect, scene.kind === "farma" ? state.weather.today : "slonce", {
           time,
           density: particleScale(),
           reduced: reducedMotion(),

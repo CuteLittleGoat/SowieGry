@@ -1,10 +1,11 @@
 // Sowia Farma (Analiza 8, etap F2 — podgląd bez zapisu) na telefonach: start (Poranek z listem cioci, HUD, pasek,
 // kafelek ≥ 40 px, nic nie wychodzi poza ekran), stuknięcie i przeciąganie palcem po grządkach (przekop, siew,
 // podlewanie), sen („Kończysz dzień?” → noc → Poranek, wzrost, deszcz podlewa pole), zbiór i miasteczko (targ, Kozi
-// Sklepik, Warsztat — konewka gotowa rano), gołąb i dziki („Hu-hu!”), dom (doniczka stoi dnem na desce — uwaga D1a,
-// gałąź do spania), klawiatura, licznik ?perf=1 i grafiki F3 (pole, ogród, rozbudowa domu, szklarni i płotu). Testy nie
-// czekają na klatki — używają haków `window.SowiaFarma` (settle, focus, setTile…). Bramka zapisu: po nocy w bazie
-// (emulator) nie ma dokumentu `farma`.
+// Sklepik, Warsztat — konewka gotowa rano), gołąb i dziki („Hu-hu!”), wnętrze domu (doniczka stoi dnem na parapecie
+// — uwaga D1a, podlanie, skrzynia, gałąź do spania z Gniazdka, wyjście) i szklarni (w ruinie opis; po naprawie siew
+// przeciągnięciem po stołach), klawiatura, licznik ?perf=1, grafiki F3 (pole, ogród, rozbudowa domu, szklarni i płotu)
+// i lądowanie tylko na wolnych kafelkach. Testy nie czekają na klatki — używają haków `window.SowiaFarma` (settle,
+// focus, setTile…). Bramka zapisu: po nocy w bazie (emulator) nie ma dokumentu `farma`.
 const { test, expect, waitForCloud, watchErrors, swipe } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
@@ -154,15 +155,18 @@ test("Sowia Farma: sen w domu — „Kończysz dzień?”, noc, Poranek; podlana
     F.setTile("pole", 13, { t: "grzadka", plant: "rzodkiewka", age: 0, harvests: 0, sown: 1 });
   });
   await farm(page, () => window.SowiaFarma.focus(3, 20));
+  // Drzwi domu → wnętrze (scena na płótnie), stuknięcie łóżka → „Kończysz dzień?”.
   await clickTile(page, 3, 19);
-  await expect(page.getByRole("heading", { name: "Dom" })).toBeVisible();
-  await page.getByRole("button", { name: "Śpij (Łóżko)" }).click();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("dom");
+  await clickTile(page, 0, 4);
   await expect(page.getByRole("heading", { name: "Kończysz dzień?" })).toBeVisible();
   await expect(page.locator(".farma-sleep")).toContainText("Niepodlane: 2 rośliny");
   await page.locator(".farma-sheet").getByRole("button", { name: "Śpij", exact: true }).click();
   await expect(page.locator("[data-night]")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Poranek · Dzień 2 · Wiosna" })).toBeVisible({ timeout: 10_000 });
   await expect(page.locator(".farma-morning")).toContainText("Urosła 1 roślina.");
+  // Rano Sówka jest już na farmie, przed domem.
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
   expect((await tileOf(page, "pole", 12)).age).toBe(1);
   expect((await tileOf(page, "pole", 13)).age).toBe(0);
   expect((await tileOf(page, "pole", 13)).plant).toBe("rzodkiewka");
@@ -251,37 +255,40 @@ test("Sowia Farma: gołąb na grządce i dziki pod płotem — stuknięcie, „H
   expect(errors).toEqual([]);
 });
 
-test("Sowia Farma: dom — Monstera cioci stoi dnem doniczki na desce (D1a), podlanie, gałąź do spania z Gniazdka", async ({
+test("Sowia Farma: dom — wnętrze: Monstera stoi dnem doniczki na parapecie (D1a), podlanie, skrzynia, gałąź z Gniazdka, wyjście", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
   await openFarm(page, testInfo, "&poranek=0");
   await farm(page, () => window.SowiaFarma.focus(3, 20));
   await clickTile(page, 3, 19);
-  const slot = page.locator('[data-slot="dom:0"]');
-  await expect(slot).toContainText("Monstera");
-  // Najniższy rysowany piksel roślinki (dno doniczki) = górna krawędź deski (dolne 14 px pola) z dokładnością 1,5 px.
-  const gap = await slot.evaluate((node) => {
-    const canvas = node.querySelector("canvas");
-    const box = canvas.getBoundingClientRect();
-    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-    let lowest = -1;
-    for (let row = canvas.height - 1; row >= 0 && lowest < 0; row -= 1) {
-      for (let column = 0; column < canvas.width; column += 1) {
-        if (data[(row * canvas.width + column) * 4 + 3] > 40) {
-          lowest = row;
-          break;
-        }
-      }
-    }
-    const bottom = box.top + ((lowest + 1) * box.height) / canvas.height;
-    return bottom - (node.getBoundingClientRect().bottom - 14);
-  });
-  expect(Math.abs(gap)).toBeLessThanOrEqual(1.5);
-  await slot.click();
+  const scene = await farm(page, () => window.SowiaFarma.scene());
+  expect(scene.kind).toBe("dom");
+  // Sówka stoi przy drzwiach wyjściowych, a nie na ścianie.
+  expect(
+    await farm(page, () => window.SowiaFarma.walkable(window.SowiaFarma.owl().tx, window.SowiaFarma.owl().ty)),
+  ).toBe(true);
+  const pot = await farm(page, () => window.SowiaFarma.areaTile("dom", 0));
+  expect(pot).toEqual({ x: 2, y: 2 });
+  expect((await tileOf(page, "dom", 0)).plant).toBe("monstera");
+  // D1a: tuż nad linią parapetu (0,8 kafelka) — terakota doniczki, tuż pod nią — drewno deski parapetu.
+  const near = (color, target) => color.every((value, at) => Math.abs(value - target[at]) <= 30);
+  await expect
+    .poll(async () =>
+      near(await farm(page, ([x, y]) => window.SowiaFarma.pixel(x, y), [pot.x + 0.5, pot.y + 0.74]), [229, 122, 92]),
+    )
+    .toBe(true);
+  expect(
+    near(await farm(page, ([x, y]) => window.SowiaFarma.pixel(x, y), [pot.x + 0.5, pot.y + 0.88]), [217, 168, 108]),
+  ).toBe(true);
+  // Stuknięcie doniczki: Sówka podlatuje przed parapet (na podłogę) i podlewa — starczy na 3 noce.
+  await clickTile(page, pot.x, pot.y);
   expect((await tileOf(page, "dom", 0)).wet).toBe(3);
-  await expect(page.locator('[data-slot="dom:0"]')).toContainText("💧");
-  await page.getByRole("button", { name: "Zamknij" }).click();
+  expect(await farm(page, () => [window.SowiaFarma.owl().tx, window.SowiaFarma.owl().ty])).toEqual([2, 3]);
+  // Skrzynia: arkusz z zawartością i „Odłóż plony do skrzyni”.
+  await clickTile(page, 7, 3);
+  await expect(page.getByRole("heading", { name: "Skrzynia" })).toBeVisible();
+  await page.locator(".farma-sheet").getByRole("button", { name: "Zamknij" }).first().click();
   // Przytulne Gniazdko (od Rangi 1): gałąź do spania zamiast łóżka.
   await farm(page, () => {
     window.SowiaFarma.setHearts(3);
@@ -294,8 +301,47 @@ test("Sowia Farma: dom — Monstera cioci stoi dnem doniczki na desce (D1a), pod
   expect(await farm(page, () => window.SowiaFarma.state().decor.spanie)).toBe("spanie:galaz");
   await page.getByRole("button", { name: "Wróć do Sowiogrodu" }).click();
   await page.getByRole("button", { name: "Wróć na farmę" }).click();
-  await clickTile(page, 3, 19);
-  await expect(page.getByRole("button", { name: "Śpij (Gałąź do spania)" })).toBeVisible();
+  // Mapa → Dom: prosto do wnętrza; miejsce do spania pokazuje wybór (łóżko albo gałąź).
+  await page.locator("[data-map]").click();
+  await page.locator('[data-place="dom"]').click();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("dom");
+  await clickTile(page, 1, 4);
+  await expect(page.getByRole("heading", { name: "Kończysz dzień?" })).toBeVisible();
+  await expect(page.locator('[data-decor="spanie:galaz"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('[data-decor="spanie:lozko"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().decor.spanie)).toBe("spanie:lozko");
+  await page.getByRole("button", { name: "Jeszcze nie" }).click();
+  // Drzwi na dole — z powrotem na farmę, przed drzwiami domu (telefon poziomo: najpierw Sówka podchodzi bliżej).
+  await farm(page, () => window.SowiaFarma.focus(3, 7));
+  await clickTile(page, 3, 8);
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  expect(await farm(page, () => [window.SowiaFarma.owl().tx, window.SowiaFarma.owl().ty])).toEqual([3, 20]);
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: szklarnia — w ruinie tylko opis; po naprawie wnętrze ze stołami, siew przeciągnięciem, wyjście", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  await farm(page, () => window.SowiaFarma.focus(13, 21));
+  await clickTile(page, 13, 19);
+  await expect(page.getByRole("heading", { name: "Szklarnia" })).toBeVisible();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  await page.locator(".farma-sheet").getByRole("button", { name: "Zamknij" }).first().click();
+  await farm(page, () => window.SowiaFarma.setLevel("szklarnia", 1));
+  await clickTile(page, 13, 19);
+  const scene = await farm(page, () => window.SowiaFarma.scene());
+  expect(scene.kind).toBe("szklarnia");
+  // Stoły 4 × 2: przeciągnięcie palcem po dolnym rzędzie sieje rzodkiewkę (bez pór roku i deszczu).
+  const first = await farm(page, () => window.SowiaFarma.areaTile("szklarnia", 4));
+  await dragRow(page, first.x, first.x + 3, first.y);
+  for (let index = 4; index < 8; index += 1) expect((await tileOf(page, "szklarnia", index)).plant).toBe("rzodkiewka");
+  const exit = scene.objects.find((object) => object.kind === "exit");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [exit.x, exit.y - 1]);
+  await clickTile(page, exit.x, exit.y);
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  expect(await farm(page, () => [window.SowiaFarma.owl().tx, window.SowiaFarma.owl().ty])).toEqual([13, 20]);
   expect(errors).toEqual([]);
 });
 

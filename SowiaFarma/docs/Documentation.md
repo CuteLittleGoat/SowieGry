@@ -10,7 +10,8 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                | ✅ 2026-11-29                                |
 | F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                       | ✅ 2026-11-30                                |
 | F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior) | ✅ 2026-11-30 (akceptacja właściciela)       |
-| F4–F8 | wnętrza domu i szklarni, ulica miasteczka, ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                                                                            | ⏳                                           |
+| F4    | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                  | ✅ 2026-12-01                                |
+| F5–F8 | ulica miasteczka, ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                                                                                                     | ⏳                                           |
 | F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
 
 - **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
@@ -35,7 +36,7 @@ SowiaFarma/
   config.js             stałe: kalendarz, miejsca uprawy, jakość, szkodniki, plecak, ranga, ceny, flagi, powody
   creatures.js          stworzenia i zdolności Sówki (furtka walki — zamknięta)
   state.js              stan domyślny, wczytanie z normalizacją, podsumowanie, nowszy zapis
-  guide.js              „Jak grać?” (7 kart) dla menu pauzy
+  guide.js              „Jak grać?” (8 kart) dla menu pauzy
   package.json          {"type": "module"}
   data/plants.js        53 rośliny + 2 rośliny premium, funkcje pomocnicze i sprawdzanie katalogu
   data/items.js         narzędzia, obszary, konewka, „Hu-hu!”, narzędzia za Wypluffki, zraszacze, strachy, nawozy, meble
@@ -43,6 +44,7 @@ SowiaFarma/
   data/npcs.js          Sowiogród: sklepy i mieszkańcy, klienci zamówień, dymki pogody
   data/letters.js       listy i pocztówki Cioci Uli
   data/maps.js          układ farmy 18 × 26
+  data/scenes.js        wnętrza: dom (pokoje według poziomu) i szklarnia (stoły, palmiarnia, staw) — sceny jak farma
   sim/bag.js            plecak i skrzynia (stosy do 99)
   sim/areas.js          miejsca uprawy w zapisie (siatki i miejsca nazwane)
   sim/actions.js        czynności na kafelkach, automatyczne narzędzie, obszar, narzędzia za Wypluffki
@@ -60,14 +62,15 @@ SowiaFarma/
   render/art/plants.js  33 rośliny pola i ogrodu (etapy 0–4, z roślinami premium) i obrazki plonów
   render/creatures.js   gołębie i dziki
   render/weather.js     pogoda i pora dnia na ekranie
-  render/world.js       składanie klatki świata
+  render/interior.js    wnętrza: ściany, okna z pogodą, parapety, półki, podłogi, meble, miejsca na rośliny
+  render/world.js       składanie klatki świata (farma albo wnętrze)
   ui/texts.js           teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza
   ui/toolbar.js         pasek narzędzi
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -330,6 +333,34 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 
 `buildingAt`, `objectAt(scene, x, y, levels)` (z `requires`), `isTree`.
 
+### 5.6. Wnętrza domu i szklarni (`data/scenes.js`, etap F4)
+
+Wnętrza to sceny na tym samym silniku co farma (te same pola: `w`, `h`, `areas`, `objects`, `buildings: []`,
+`trees: []`), więc Sówka chodzi, lata, ląduje tylko na wolnych kafelkach i okrąża przeszkody tymi samymi funkcjami
+(`world/tilemap.js`). Widok „3/4”: u góry tylna ściana (oglądana z przodu), niżej podłoga, w ostatnim rzędzie przednia
+ściana z drzwiami. Dodatkowe pola: `kind` (`dom` / `szklarnia`; farma ma `kind: "farma"`), `walls` (rzędy tylnej ściany),
+`slots` (miejsca nazwane z zapisu: `{areaId, id, x, y, surface}`; `surface` — `parapet`, `polka`, `podloga`, `donica`,
+`staw`), `rooms` (pokoje domu: `{kind, name, x}`), `pond` (staw szklarni `{x, y, w, h}`), `entry` (kafelek po wejściu),
+`door` (drzwi budynku na farmie — po wyjściu Sówka staje przed nimi). Obiekty mają `w` × `h` kafelków (`objectAt`
+w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 2), `chest`, `tv` (2 × 1), `exit`,
+`stove`, `table` (2 × 1), `armchair` (2 × 1).
+
+- **Dom** — `houseScene(level)`: pokoje po `ROOM_W = 8` kafelków obok siebie (szerokość `8 × (poziom + 1)`), wysokość
+  `HOUSE_H = 9` (`HOUSE_WALLS = 3` rzędy ściany, rzędy 3–7 podłoga, rząd 8 przednia ściana). Pokoje (`DOM_NAMES`):
+  Chatka (x 0–7: okno z parapetem, `spanie` (0, 3) 2 × 2, `skrzynia` (7, 3), `wyjscie` (3, 8)), Duży pokój (x 8–15: półka,
+  obrazek z sówką, `telewizor` (13, 3) 2 × 1, `fotel` (9, 5) 2 × 1), Kuchnia (x 16–23: okno z parapetem, półeczka ze
+  słoikami, `kuchenka` (22, 3), `stol` (18, 5) 2 × 1), Strych (x 24–31: skosy dachu, okno w dachu, półka), Oranżeria
+  (x 32–39: szklana ściana, kamienna podłoga). `HOUSE_SLOT_TILES` — kafelki miejsc z `DOM_SLOTS`: `parapet-1…4` (2–5, 2),
+  `polka-1…4` (9–12, 1), `kuchnia-1…3` (17–19, 2), `strych-1…6` (25–30, 2), `donica-1…8` (33, 34, 36, 37 × rzędy 4 i 6).
+  `slotSurface(id)` → `polka` (półki i strych), `podloga` (donice), `parapet`. `entry` (3, 7), `door` (3, 19).
+- **Szklarnia** — `greenhouseScene(levels)`: `GREENHOUSE_WALLS = 2`, stoły (siatka `szklarnia` z zapisu, rozmiar
+  z `SZKLARNIA_SIZES`) od kolumny 1, górny rząd stołów = 2 (`areas.szklarnia = {x: 1, bottom: 2 + h − 1}`); część
+  z prawej od kolumny `w_stołów + 2`: palmiarnia (`palma-1…6`, 3 × 2 w rzędach 3 i 5, `surface: donica`) i staw
+  (`staw-1…4`, 2 × 2 w rzędach `h − 4`, `h − 3`, `surface: staw`; `pond` — kafelki wody, zajęte). Szerokość
+  `max(8, stoły + 3)`, z palmiarnią albo stawem `stoły + 6`; wysokość `max(8, stoły + 4)`, ze stawem ≥ 10. Drzwi
+  wyjściowe na środku przedniej ściany (`floor(w / 2) − 1`), `entry` nad nimi, `door` (13, 19).
+- `sceneFor(kind, state)` — scena z pamięci według poziomów (`dom`, `szklarnia`, `palmiarnia`, `akwarium`).
+
 ## 6. Symulacja (`sim/`, `state.js`, `creatures.js`)
 
 ### 6.1. Stan zapisu (`state.js`)
@@ -504,6 +535,10 @@ pełne pole 108. dzień (cele z rozdz. 13.7: 6–9, 8–12, 10–15, 60–80 —
 - `tilemap.js`: `areaTop(scene, state, area)` = `bottom − h + 1`; `areaTileWorld`, `spotAt` → `area` / `door` /
   `building` / `object` / `tree` / `forest` / `fence` / `gate` / `ground` / null; `pigeonTile`, `boarTiles` (mama
   - warchlaki w rzędzie od `boarsAt`), `pestAt`, `forageTile`.
+- **Wnętrza** (F4): `spotAt` zwraca dla miejsca nazwanego `{kind: "area", areaId, index, slot}` (indeks z zapisu po
+  `id`), dla ściany `{kind: "wall"}` (rzędy `< walls`, ostatni rząd, staw); `walkable` — grządki i stoły tak, miejsca
+  nazwane nie (Sówka staje przed doniczką: `standTile` — pod nią albo najbliższy wolny); `areaTileWorld` znajduje też
+  kafelek miejsca nazwanego; `boarTiles` i `forageTile` we wnętrzach — puste / null (szkodniki są tylko na farmie).
 - **Lądowanie i omijanie przeszkód** (prośba właściciela z 2026-11-30: „zrób blokadę, żeby sowa nie mogła wchodzić na
   niektóre obiekty, np ścianę domu (czyli nie może skończyć ruchu/wylądować na ścianie)… Przy ruchu przez
   przeciąganie sowa powinna okrążyć jakoś przeszkodę”): `walkable(scene, state, x, y)` — Sówka staje i ląduje tylko na
@@ -545,6 +580,8 @@ lift, mode: idle|fly|walk, queued}`.
 - Jednostki świata, `view.apply(context, camera)` (`shared/engine/view.js`); `minWorld` 7,5 × 9 kafelka (pion) albo
   7,5 × 7 (gdy pole świata jest szersze niż wyższe) — kafelek ≥ 40 px na 320 × 568 i na telefonie poziomo.
 - `ground.js` — podłoże, płoty, grządki, budynki, obiekty, urządzenia i znaczki (grafiki F3) — opis w rozdziale 8a.
+  Stół szklarni (`t: "stol"`): drewniana rama na dwóch nóżkach, w środku mniejsza skrzynka ziemi (sucha / mokra).
+- `interior.js` (F4) — wnętrza (rozdz. 8b).
 - `crops.js` — `GROWTH = [0,15; 0,4; 0,62; 0,82; 1]`, etap rysunku Ogrodów dla etapu Farmy `[1, 1, 2, 3, 5]` (skala
   `u/82 × (0,55 + 0,45 × GROWTH)`), `CROP_BOX = {width 1,4; height 1,7; base 0,2}` (kafelka; linia ziemi 0,8 wysokości
   kafelka), `FAMILIES` (13 rodzin), `blinking(time, offset)` (co 4,2 s przez 0,15 s). `paintPot` — gliniana doniczka
@@ -561,7 +598,11 @@ plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
   i od 0,6 granatowy wieczór; liczba kropli × gęstość cząsteczek automatu płynności; ograniczony ruch — bez cząsteczek.
 - `world.js` — `createWorldRenderer`: `visibleRect`, `follow(scene, owl, dt, instant)` (kamera `stiffness 7`, w granicach
   mapy; mapa węższa od ekranu — na środku), `burst(kind, x, y)` (cząsteczki: woda, ziemia, iskierki, nasionka, piórka —
-  `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni, domu i anteny, widoczne obiekty, chorągiewka poczty (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
+  `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni, domu i anteny, widoczne obiekty, chorągiewka poczty, a we
+  wnętrzach także meble z Gniazdka (`decor`) i pogoda dziś / jutro (widok za oknem, telewizor); wnętrze rysuje
+  `drawInterior` zamiast terenu, budynków i drzew; w klatce miejsca nazwane (`scene.slots`) rysuje `drawSlot` (zamiast
+  `drawAreaTile`) pod rośliną; szkodniki i dzikie nasiona tylko na farmie; tło poza mapą — `#6fae5c` na farmie, `#5a4030`
+  we wnętrzu; we wnętrzu warstwa pogody dostaje „słońce” (zostaje tylko pora dnia — deszcz widać za oknem) (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
   drzewa → grządki (rzędami z góry) z urządzeniami, roślinami i znaczkami → dzikie nasiona → gołębie, dziki i uciekające
   zwierzaki (podskok i odlot) → ramka celu (przerywana biel) → biała kropkowana ścieżka przeciągnięcia → cząsteczki →
   Sówka (`drawShadow` na ziemi, `drawOwl` wyżej o `lift`, wysokość `OWL_HEIGHT 1,05`, odbicie w lewo przy locie w lewo) →
@@ -716,11 +757,44 @@ kolumnach (etapy 0–4 na grządkach 66 px i plon w kółku; rośliny premium z 
 rozbudowie) i szklarnia (ruina, naprawiona, z wiatrowskazem), E — obiekty i urządzenia. Czcionka Fredoka
 z `assets/fonts/`. Plik w repozytorium jest zmniejszony do 256 kolorów (Pillow, `quantize` bez ditheringu) — ok. 0,5 MB.
 
+## 8b. Wnętrza (`render/interior.js`, etap F4)
+
+Styl grafik F3 (kontur `#3b2f4a`, `render/art/kit.js`). `SILL_TOP = GROUND_LINE = 0,8` (z `render/crops.js`): deski
+parapetów, półek i podstawek mają górną krawędź na 0,8 kafelka miejsca — tam, gdzie obrazek rośliny ma linię ziemi, więc
+doniczka stoi dnem na desce (uwaga D1a). Kolory: tapety `WALLPAPERS` (brak `#f6e7c8` z boazerią co 0,5, „w kwiatki”
+`#fbe3ea` z różowymi kwiatkami, „w paski” `#e4f0da`, „w gwiazdki” `#e2e6f7` ze złotymi gwiazdkami), drewno `#d9a86c` /
+`#b07a47`, niebo za oknem `SKY` według pogody (słońce `#bfe8fb`, upał `#ffe3a3`, deszcz `#a9b8c8`, burza `#8f9bb0`,
+śnieg `#e8eef5`…).
+
+- `outsideView` — widok za szybą: niebo, słońce (upał — pomarańczowe), tęcza (4 łuki), chmura (pochmurno, deszcz,
+  burza, śnieg, wiatr), wzgórza, krople (deszcz, burza — 14 kresek), płatki (śnieg — 16), biała mgła.
+- `weatherIcon(ctx, pogoda, x, y, r)` — ikona na ekranie telewizora (słońce z promieniami, chmura, krople, piorun,
+  płatki, pasy mgły, wiatr, tęcza).
+- `wallpaper`, `woodFloor` (deski 0,5 z przesuniętymi łączeniami), `tileFloor` (szachownica 0,5 — kuchnia), `stoneFloor`
+  (płyty 1 × 1 z przesunięciem — oranżeria, szklarnia), `windowFrame` (rama, widok, szprosy, odblask, zasłonki
+  `#ff9fb2`), `board` (deska z jaśniejszym brzegiem i dwoma wspornikami), `pillar` (słupek między pokojami).
+- Meble: `sleepSpot` według `decor.spanie` — łóżko (rama, materac, poduszka, kołdra w kratkę), gałąź (na dwóch
+  rozwidlonych podpórkach, z liśćmi), hamak (dwa słupki, żółta tkanina), gniazdo z mchu, poduszka-chmurka (śpiące
+  oczka); `chest` (wieko, okucia, złoty zamek), `tv` (szafka, antenka, ekran z humbakiem i ikoną pogody na jutro),
+  `armchair` (zielona kanapa z różową poduszką), `stove` (kuchenka z garnkiem i parą), `kitchenTable` (okrągły stół
+  z obrusem i wazonikiem, dwa stołki), `exitDoor` (wycieraczka, uchylone drzwi z trawą za nimi, strzałka w dół),
+  `pumpkinLamp` (lampa-dynia ze światłem), `rug` (okrągły różowy albo „w marchewki”), `owlPicture` (obrazek z sówką).
+- `drawInterior(ctx, scene, state)` — dom: dla każdego pokoju tylna ściana (tapeta; kuchnia — kafelki; oranżeria —
+  szyby z widokiem), podłoga, listwa, wyposażenie ściany (Chatka: okno x 1,6–6,4 i parapet 1,4–6,6; Duży pokój: półka
+  0,7–5,3 od lewej krawędzi pokoju i obrazek; Kuchnia: okno i parapet, półeczka ze słoikami; Strych: skosy, okno
+  w dachu, półka), słupki między pokojami, belka sufitu, przednia ściana z boazerią, dywan i lampa z Gniazdka, meble.
+  Szklarnia: szklana ściana z widokiem i szprosami co kafelek, pnącza, płyty podłogi, żwir pod stołami, terakota
+  w palmiarni, staw (kamienny brzeg, woda, odblaski), boczne ramy, szklana przednia ściana, drzwi.
+- `drawSlot(ctx, slot, tile)` (w klatce): `podloga` — podstawka pod donicę, `donica` — drewniana donica palmiarni z ziemią,
+  `staw` — liść na wodzie; pusta doniczka (parapet, półka, podstawka) — `paintPot` z ziemią; kropelka przy podlanej
+  roślinie (dom: wilgoć na 3 noce).
+
 ## 9. Interfejs (`ui/`, `main.js`)
 
 - `ui/texts.js`: `dayLabel(day)` („Dzień 12 · Wiosna”, od 2. roku „· rok 2”), `morningLines(events)` (ikona + zdanie;
   formy „Urosła 1 roślina / Urosły 2 rośliny / Urosło 5 roślin”), `sleepSummary`, `forecastDays` (dziś; z dużym pokojem
-  — jutro; z anteną — 3 dni), `tileInfo`, `hintFor(state, {seed})` (kolejność: gołąb, dziki, dojrzałe, pusta konewka,
+  — jutro; z anteną — 3 dni), `tileInfo`, `hintFor(state, {seed, place})` (we wnętrzach: dom — sucha doniczka / co można stuknąć; szklarnia —
+  dojrzałe na stołach, puste stoły, podlewanie; na farmie kolejność: gołąb, dziki, dojrzałe, pusta konewka,
   brak grządek, siew, podlewanie, dzikie nasiona, brak nasion → miasteczko, „połóż się spać”), `offerTitle`, `tileStage`.
 - `ui/toolbar.js`: `BAR_TOOLS` (konewka, motyka, sierp), `barKeys(state, ui, slots)` (wybrany przedmiot, wybrane nasiona,
   ostatnio używane, reszta nasion / sadzonek — tylko to, co jest w plecaku), `renderToolbar(node, state, ui, handlers,
@@ -728,25 +802,34 @@ z `assets/fonts/`. Plik w repozytorium jest zmniejszony do 256 kolorów (Pillow,
   (`∞` dla bez dna), fioletowa liczba użyć narzędzia za Wypluffki, `aria-pressed` wybranego, miejsca na przedmioty (2,
   z „Szerokim paskiem” 4) z obrazkiem rośliny i liczbą, plecak.
 - `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia + karty listów
-  z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora, „Jeszcze nie” / „Śpij”), `bag()` (lista,
+  z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
+  więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (lista,
   „Weź”, narzędzia za Wypluffki z „Wyłącz/Włącz”), `forecast()`, `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
-  „Automatyczne narzędzie” i „Strój dnia”), `house()` (miejsca na doniczki — stuknięcie = automatyczna czynność; wybór
-  miejsca do spania; „Prognoza z Zatoki” w telewizorze; „Odłóż plony do skrzyni”, „Wyjmij ze skrzyni”, „Śpij (…)”),
-  `greenhouse()` (ruina — opis naprawy; potem stoły, palmiarnia, staw), `town()` (ranga, serduszka, dymek pogody, sklepy
+  „Automatyczne narzędzie” i „Strój dnia”), `chest()` (skrzynia w domu: zawartość z „Do plecaka”,
+  „Odłóż plony do skrzyni”), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
+  wnętrza), `town()` (ranga, serduszka, dymek pogody, sklepy
   z kłódką rangi), `store(shop)` (Kup / ×5, Zamów — koszt z plonami, „Gotowe jutro rano”, meble Kup / Ustaw), `market()`
   (hit dnia, „Sprzedaj 1”, „Sprzedaj wszystkie plony”), `florist()`, `board()` (zamówienia, „Oddaj”, ranga w górę),
   `info(area, index)` (opis, „Wykop”, „Zabierz”). Wiersze list: obrazek | nazwa i cena | przyciski (`finishRow`);
-  obrazki roślin bez zniekształceń (`plantPicture` — skala z `CROP_BOX`; na półce dno doniczki na desce — ujemny margines
-  o `base`).
+  obrazki roślin bez zniekształceń (`plantPicture` — skala z `CROP_BOX`).
 - `main.js`:
   - **Atlas** `FARMA_SPRITES` — z `SPRITES` (`shared/world/catalog.js`): pozy Sówki, Garderoba, humbak (instrukcja);
     `linkSpecies` (gatunek i skórka sowy we wszystkich grach).
   - **Stan strony**: `state` (`?ziarno=` — stałe ziarno, testy), `ui = {tool: "auto"|konewka|motyka|sierp, seedKey,
 item, recent}`.
-  - **Stuknięcie** (`tapTile`): drzwi / obiekty — Sówka staje przed nimi (`standTile`), grządki i szkodniki — leci na
+  - **Sceny** (F4): `scene` — bieżąca scena (`FARM` albo wnętrze z `sceneFor`), `indoors()`. `enterScene(kind)`:
+    szklarnia w ruinie → arkusz z opisem; inaczej scena wnętrza, Sówka na `entry`, `resize()` (we wnętrzu
+    `minWorld.width ≥ ROOM_W` — cała szerokość pokoju na ekranie), ściemnienie `fade()` (klasa `is-fading` na scenie,
+    0,32 s; bez animacji przy ograniczonym ruchu). `leaveScene()`: farma, Sówka przed drzwiami budynku
+    (`standTile(FARM, door)`). Wejście: drzwi na farmie (`actAt` → `enterScene`) albo mapa (`go("dom" | "szklarnia")`);
+    „Farma” na mapie i sen → farma, Sówka na starcie. `refresh()` odświeża scenę wnętrza po zmianie poziomów.
+    W `ambient()` we wnętrzu liczą się tylko dojrzałe rośliny.
+  - **Stuknięcie** (`tapTile`): drzwi / obiekty / miejsca nazwane (doniczki) — Sówka staje przed nimi (`standTile`), grządki i szkodniki — leci na
     kafelek; po wylądowaniu `actAt`: szkodnik → `shoo` (animacja ucieczki, piórka), dzikie nasiona → `pickForage`, grządka →
-    `actOnArea` (przedmiot z paska: nawóz / urządzenie; ręczne narzędzie; automatyczne), drzwi → arkusz domu / szklarni,
-    studnia i beczka → `refill`, drogowskaz → miasteczko, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
+    `actOnArea` (przedmiot z paska: nawóz / urządzenie; ręczne narzędzie; automatyczne), drzwi → `enterScene`,
+    studnia i beczka → `refill`, drogowskaz → miasteczko, we wnętrzu: miejsce do spania → „Kończysz
+    dzień?”, skrzynia → `sheets.chest()`, telewizor → prognoza, drzwi na dole → `leaveScene()`, kuchenka i stół →
+    „Kuchnia czeka na przepisy Śnieżnej…”, fotel → „Ulubiony fotel Cioci Uli…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
     wszystkie plony do skrzynki, kompostownik → kompost, brama → „Ciocia Ula prosiła…”.
   - **Przeciąganie**: start → przelot na pierwszy kafelek, każdy nowy kafelek pod palcem → `enqueue`; czynność ustala
     pierwsza udana grządka (`drag.tool`) i jest powtarzana na kolejnych; szkodniki po drodze — „Hu-hu!”. **Kamera stoi
@@ -774,7 +857,9 @@ item, recent}`.
   `pick`, `sleep({instant})`, `settle` (loty i kamera od razu), `hold`, `busy`, `sheetOpen`, `closeSheet`, `newFarm`,
   `give`, `setMoney`, `setWeather`, `setLevel`, `grantPremium`, `grantPremiumSeeds`, `tile`, `setTile`, `pests`,
   `setPests`, `setHearts`, `hint`, `plantName`, `renderStats`, `quality`, `setQualityLevel`, `trail` (ostatnie lądowania
-  Sówki), `walkable(x, y)` (czy kafelek jest wolny).
+  Sówki), `walkable(x, y)` (czy kafelek jest wolny), `scene()` (bieżąca scena: `id`, `kind`, `w`, `h`, `areas`,
+  `entry`, `slots`, `objects`), `enter(kind)`, `leave()`, `pixel(x, y)` (kolor piksela płótna w punkcie świata — test
+  D1a). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano.
 
 ## 10. Style (`style.css`)
 
@@ -789,16 +874,21 @@ item, recent}`.
   (granatowa), `.farma-uses` (fioletowa).
 - Noc: `.farma-night` — `position: fixed`, gradient `#3e3a78` → `#1d1b3f`, migotanie gwiazd 1,2 s.
 - Arkusze: `.farma-sheet .sowie-ui-sheet-actions` — przyciski zawijane (`auto-fit, minmax(128px, 1fr)`), `.farma-lines`,
-  `.farma-letter` (obwódka złota), `.farma-item` (`auto 1fr auto`: obrazek | tekst | przyciski), `.farma-slots`
-  (`--columns`), `.farma-slot` (min 132 px, **deska** — dolne 14 px gradientem `#c9a47e` → `#a8835c`, treść kończy się na
-  górnej krawędzi deski), `.farma-tv` (ciemny ekran `#2b2f52`), `.farma-forecast-day`.
+  `.farma-letter` (obwódka złota), `.farma-item` (`auto 1fr auto`: obrazek | tekst | przyciski), `.farma-decor` (wybór miejsca do spania; wybrany — złota obwódka),
+  `.farma-forecast-day`; `.farma-stage.is-fading::after` — ściemnienie przy zmianie sceny (`#3b2f4a`, krycie 0,85 → 0
+  w 0,32 s, `farma-fade`).
 - **Telefon poziomo** (`orientation: landscape` i wysokość ≤ 600 px): siatka 2 kolumn — świat z lewej, podpowiedź
   i pasek w kolumnie 112 px z prawej (pasek 2 × 52 px), notka podglądu ukryta. **Komputer** (≥ 900 × 601): pasek
   wyśrodkowany, najwyżej 640 px.
 
 ## 11. Testy
 
-- Jednostkowe (`node --test`): `farma-katalog` (53 rośliny + 2 premium o każdej porze roku, Kozi kalafior tylko z nasion Kalafiora — `from`, `SURPRISES`, w Butiku tylko Kalafior bez słowa o kózce, katalogi, kształty z Ogrodów, ulepszenia w kolejności, sklepy,
+- Jednostkowe (`node --test`): `farma-wnetrza` (dom na poziomach 0–4: miejsca z zapisu = miejsca na scenie, unikalne
+  kafelki, doniczka zajęta, ale da się przed nią stanąć i dojść od drzwi; meble na swoich kafelkach i osiągalne; telewizor
+  od Dużego pokoju, kuchenka od Kuchni; ściany zajęte; szklarnia we wszystkich rozmiarach z palmiarnią i stawem i bez:
+  stoły na podłodze i wolne, miejsca bez nakładania i osiągalne; `sceneFor` z pamięci; wnętrza bez szkodników;
+  podpowiedzi; `SILL_TOP = GROUND_LINE`; rysowanie wszystkich pokoi, mebli, pogody za oknem i miejsc bez błędów),
+  `farma-katalog` (53 rośliny + 2 premium o każdej porze roku, Kozi kalafior tylko z nasion Kalafiora — `from`, `SURPRISES`, w Butiku tylko Kalafior bez słowa o kózce, katalogi, kształty z Ogrodów, ulepszenia w kolejności, sklepy,
   listy, furtka walki, narzędzia i nasiona premium za Wypluffki ↔ katalog Butiku), `farma-czynnosci` (przekop → siew → podlewanie → zbiór,
   pora roku i miejsce, pojemność konewki, rośliny wielokrotne, pełny plecak, jakość i nawozy, obszar narzędzi i 5 grządek
   przeciągnięciem, automatyczne narzędzie, „Wykop”, urządzenia, skrzynia, narzędzia za Wypluffki), `farma-noc` (czysta noc,
@@ -819,8 +909,11 @@ item, recent}`.
 - E2E (`tests/e2e/telefon/farma.spec.js`, 5 profili telefonów w Chromium, emulator): start (Poranek, HUD i pasek w oknie
   bez nachodzenia, ≥ 44 px, kafelek ≥ 40 px, bez dokumentu `farma` w bazie po nocy), stuknięcie i przeciąganie (przekop,
   siew, podlewanie 4 grządek), sen w domu (Kończysz dzień?, noc, Poranek, wzrost, deszcz 3. dnia), zbiór i miasteczko
-  (Warsztat → konewka rano, targ, Kozi Sklepik), gołąb i dziki, dom (doniczka dnem na desce ± 1,5 px, podlanie, gałąź do
-  spania z Gniazdka), klawiatura, `?perf=1`, grafiki F3 (pełne pole i ogród, urządzenia, rozbudowa domu, szklarni
+  (Warsztat → konewka rano, targ, Kozi Sklepik), gołąb i dziki, **wnętrze domu** (drzwi → scena `dom`, Sówka na wolnym
+  kafelku, Monstera na `dom:0` (2, 2), D1a na pikselach płótna: tuż nad linią parapetu terakota doniczki, tuż pod nią
+  drewno deski — ± 30 na kanał; stuknięcie doniczki → podlana na 3 noce, Sówka na (2, 3); skrzynia; gałąź z Gniazdka
+  i wybór miejsca do spania w „Kończysz dzień?”; drzwi na dole → farma, Sówka na (3, 20)), **szklarnia** (w ruinie —
+  arkusz, po naprawie wnętrze: siew rzodkiewki przeciągnięciem po 4 stołach, wyjście → (13, 20)), klawiatura, `?perf=1`, grafiki F3 (pełne pole i ogród, urządzenia, rozbudowa domu, szklarni
   i płotu — rośliny narysowane, tło przebudowane, bez błędów), **Sówka nie ląduje na ścianie** (stuknięcie w ścianę domu
   — ląduje obok; prawdziwe przeciągnięcie palcem przez dom z lewej na prawą — okrąża dom, kończy pod palcem, a każde
   lądowanie po drodze wypada na wolnym kafelku).
@@ -847,7 +940,6 @@ item, recent}`.
 
 ## 13. Co dalej
 
-F3 zakończony (grafiki zaakceptowane 2026-11-30); ikony narzędzi na pasku i plony w plecaku (`paintProduce`) —
-z ekwipunkiem w F6, gołębie i dziki — F7; F4 — wnętrza domu i szklarni na płótnie (doniczki z rysunkami z Ogrodów, telewizor, gałąź), pierwszy test
-na telefonie po F2/F4; F5 — ulica miasteczka z mieszkańcami; F6–F8 — reszta (urządzenia na mapie, pogoda, festyny,
+F3 (grafiki zaakceptowane 2026-11-30) i F4 (wnętrza) zakończone; ikony narzędzi na pasku i plony w plecaku
+(`paintProduce`) — z ekwipunkiem w F6, gołębie i dziki — F7; F5 — ulica miasteczka z mieszkańcami; F6–F8 — reszta (urządzenia na mapie, pogoda, festyny,
 samouczek, dźwięk, strojenie); F9 — zapis i karta w Dziupli; F10 — poprawki; F11 — audyt kodu.

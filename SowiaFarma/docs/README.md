@@ -10,10 +10,9 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Podgląd — co warto wiedzieć
 
-- To **podgląd** (etapy F2–F3): farma, rośliny, dom, szklarnia, studnia, płoty, zraszacze i strachy-sowy mają już
-  **docelowe grafiki** (zaakceptowane 30 listopada 2026), a wnętrza domu i szklarni oraz miasteczko są na razie
-  **arkuszami z listą** (wnętrza i ulica z mieszkańcami przyjdą w kolejnych etapach). Gołębie i dziki mają jeszcze
-  proste rysunki (nowe w etapie F7).
+- To **podgląd** (etapy F2–F4): farma, rośliny, dom i szklarnia (z wnętrzami), studnia, płoty, zraszacze
+  i strachy-sowy mają już **docelowe grafiki**, a miasteczko jest na razie **arkuszem z listą** (ulica z mieszkańcami
+  przyjdzie w kolejnym etapie). Gołębie i dziki mają jeszcze proste rysunki (nowe w etapie F7).
 - Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
   ma karty Farmy.
 - **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
@@ -38,7 +37,7 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 | **Stuknij kafelek**                                                                                                                               | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.         |
 | **Przeciągnij palcem po grządkach**                                                                                                               | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje. |
 | **Stuknij gołębia albo dziki**                                                                                                                    | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                             |
-| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy cioci), **drogowskaz** na dole farmy (miasteczko) | wejście, napełnienie konewki, poczta, Sowiogród                                                                                                                                                            |
+| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy cioci), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                  |
 | **Przytrzymaj kafelek**                                                                                                                           | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach)                                         |
 | **Stuknij narzędzie na pasku**                                                                                                                    | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                           |
 | **Stuknij nasiona na pasku**                                                                                                                      | te nasiona będą siane                                                                                                                                                                                      |
@@ -60,9 +59,25 @@ szkodnika, **P** albo **Esc** — pauza.
 1. Rano karta **„Poranek”** mówi, co się stało w nocy: co urosło, jaka jest pogoda, czy przyszły gołębie albo dziki,
    listy od Cioci Uli (czasem z prezentem).
 2. W dzień: przekop, posiej, podlej, zbierz, sprzedaj — ile chcesz.
-3. Gdy skończysz: stuknij **drzwi domu** → **„Śpij”**. Arkusz **„Kończysz dzień?”** przypomni, co jest niepodlane
-   albo kto został na polu — ale niczego nie blokuje. Noc trwa chwilę (stuknięcie ją pomija).
+3. Gdy skończysz: wejdź do **domu** (drzwi), stuknij **łóżko** (albo gałąź, hamak… — co masz) → **„Śpij”**. Arkusz
+   **„Kończysz dzień?”** przypomni, co jest niepodlane albo kto został na polu — ale niczego nie blokuje. Tam też
+   wybierasz miejsce do spania, gdy masz więcej niż jedno. Noc trwa chwilę (stuknięcie ją pomija). Rano Sówka jest
+   przed domem.
 4. Niebo robi się wieczorne, gdy zrobisz dużo rzeczy — to tylko podpowiedź, możesz grać dalej.
+
+## Dom i szklarnia (w środku)
+
+- **Drzwi** domu albo szklarni (albo **mapa** → Dom / Szklarnia) prowadzą do środka; **drzwi na dole** pokoju —
+  z powrotem na farmę. Sówka chodzi i lata po pokoju tak samo jak po farmie.
+- **Dom:** u góry ściana z oknem (za oknem widać dzisiejszą pogodę) i **parapet z doniczkami**. Stuknij doniczkę —
+  Sówka podleci i ją podleje (starczy na 3 noce), zbierze sadzonkę albo kwiat, a pustą obsadzi wybraną sadzonką.
+  **Skrzynia** (odkładanie plonów i wyjmowanie), **miejsce do spania** i **drzwi**. Rozbudowa domu w Stolarni dokłada
+  pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go), **Kuchnia** (parapet na
+  3 doniczki), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
+  z Przytulnego Gniazdka (tapeta, dywan, lampa, miejsce do spania) widać w domu.
+- **Szklarnia** (po naprawie): **stoły** działają jak grządki — sieje się na nich wszystko z plecaka, przez cały rok,
+  bez deszczu (podlewasz sam) i bez szkodników; przeciąganie palcem po stołach też działa. Z rozbudową: więcej stołów,
+  **palmiarnia** (drzewka w donicach) i **akwarium-staw**.
 
 ## Uprawy
 

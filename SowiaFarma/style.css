@@ -504,46 +504,6 @@ button.farma-chip {
   gap: 6px;
 }
 
-.farma-slots {
-  display: grid;
-  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
-  gap: 6px;
-  margin: 0 0 10px;
-}
-
-.farma-slot {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  justify-items: center;
-  align-items: end;
-  gap: 2px;
-  min-height: 132px;
-  padding: 6px 4px 14px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 14px;
-  color: var(--kontur);
-  /* Deska parapetu / blat stołu (dolne 14 px): dno doniczki stoi dokładnie na desce (uwaga D1a). */
-  background: linear-gradient(180deg, #fff6e3 0%, #fff6e3 calc(100% - 14px), #c9a47e calc(100% - 14px), #a8835c 100%);
-  box-shadow: inset 0 0 0 2px rgba(59, 47, 74, 0.12);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.farma-slot.is-ready {
-  box-shadow: inset 0 0 0 3px var(--zloto);
-}
-
-.farma-slot-name {
-  line-height: 1.15;
-}
-
-.farma-wet {
-  font-size: 11px;
-  opacity: 0.7;
-}
-
 .farma-decor {
   display: flex;
   flex-wrap: wrap;
@@ -554,13 +514,6 @@ button.farma-chip {
 
 .farma-decor .sowie-ui-button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 3px var(--zloto);
-}
-
-.farma-tv {
-  padding: 8px 12px;
-  border-radius: 14px;
-  color: #dff5fb;
-  background: #2b2f52;
 }
 
 .farma-forecast-line {
@@ -621,5 +574,24 @@ button.farma-chip {
     max-width: 640px;
     justify-self: center;
     width: 100%;
+  }
+}
+
+/* Przejście między farmą a wnętrzem domu / szklarni (etap F4): krótkie ściemnienie sceny. */
+.farma-stage.is-fading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #3b2f4a;
+  pointer-events: none;
+  animation: farma-fade 0.32s ease-out forwards;
+}
+
+@keyframes farma-fade {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
   }
 }

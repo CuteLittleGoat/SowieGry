@@ -6,6 +6,7 @@
 
 export const FARM = Object.freeze({
   id: "farma",
+  kind: "farma",
   name: "Farma",
   w: 18,
   h: 26,
@@ -66,10 +67,17 @@ export function buildingAt(scene, x, y) {
   );
 }
 
-/** Obiekt na kafelku (x, y) widoczny przy poziomach `levels` albo null. */
+/** Obiekt na kafelku (x, y) widoczny przy poziomach `levels` albo null (meble wnętrz mogą mieć `w` × `h` kafelków). */
 export function objectAt(scene, x, y, levels = {}) {
   return (
-    scene.objects.find((item) => item.x === x && item.y === y && (!item.requires || levels[item.requires])) || null
+    scene.objects.find(
+      (item) =>
+        x >= item.x &&
+        x < item.x + (item.w || 1) &&
+        y >= item.y &&
+        y < item.y + (item.h || 1) &&
+        (!item.requires || levels[item.requires]),
+    ) || null
   );
 }
 

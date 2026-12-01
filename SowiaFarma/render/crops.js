@@ -16,6 +16,8 @@ export const GROWTH = Object.freeze([0.15, 0.4, 0.62, 0.82, 1]);
 const OGRODY_STAGE = Object.freeze([1, 1, 2, 3, 5]);
 // Płótno rośliny: szerokość i wysokość w kafelkach, punkt ziemi (środek dolnej krawędzi) — `BASE` od dołu.
 export const CROP_BOX = Object.freeze({ width: 1.4, height: 1.7, base: 0.2 });
+// Linia ziemi rośliny w kafelku (od góry): tu stoi dno doniczki — na grządce i na desce parapetu (render/interior.js).
+export const GROUND_LINE = 0.8;
 export const FAMILIES = Object.freeze([
   "korzen",
   "glowka",
@@ -444,9 +446,9 @@ export function createCropPainter({
     draw(context, plantId, stage, x, y, ppu, time = 0) {
       const entry = plantById(plantId);
       const canvas = image(entry, stage, ppu, time);
-      // Linia ziemi rośliny = 0,8 wysokości kafelka (grządka ma rządki niżej).
+      // Linia ziemi rośliny = 0,8 wysokości kafelka (grządka ma rządki niżej; we wnętrzach — deska parapetu).
       const left = x + 0.5 - CROP_BOX.width / 2;
-      const top = y + 0.8 + CROP_BOX.base - CROP_BOX.height;
+      const top = y + GROUND_LINE + CROP_BOX.base - CROP_BOX.height;
       context.drawImage(canvas, left, top, CROP_BOX.width, CROP_BOX.height);
     },
     /** Obrazek rośliny do arkuszy (dom, szklarnia, plecak): płótno w pikselach CSS. */

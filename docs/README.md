@@ -142,8 +142,9 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. Farma ma już
   docelowe grafiki (zaakceptowane 30 listopada 2026), Sówka ląduje tylko na grządkach, trawie i ścieżkach (przy
   przeciąganiu palcem okrąża dom i szklarnię), a w Sowim Butiku będą nasiona rośliny premium — Kalafiora, który rośnie
-  o każdej porze roku. Wnętrza domu i szklarni oraz miasteczko to na razie arkusze z listą, a **farma nie
-  zapisuje się** (po odświeżeniu — nowa).
+  o każdej porze roku. Dom i szklarnia mają już wnętrza (drzwi prowadzą do środka: doniczki na parapetach,
+  łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to na razie arkusz z listą, a **farma nie zapisuje
+  się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 

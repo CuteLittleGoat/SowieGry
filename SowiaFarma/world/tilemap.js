@@ -1,12 +1,13 @@
 // Sowia Farma — mapa kafelków sceny (Analiza 8, rozdz. 16.1): co leży na kafelku świata (grządka pola albo ogrodu
 // z zapisu, budynek, drzwi, obiekt, drzewo, las, płot), położenie grządek i szkodników na mapie, kolizje i drogi Sówki.
+// Te same funkcje obsługują farmę (data/maps.js) i wnętrza domu i szklarni (data/scenes.js — ściany, doniczki, meble).
 // Sówka LATA: po stuknięciu leci prosto (nad dachem też), ale **ląduje tylko na wolnym kafelku** (grządka albo trawa
-// i ścieżka) — na ścianie domu czy szklarni, na studni, drzewie, w lesie i na płocie nie (prośba właściciela
+// i ścieżka; we wnętrzu — podłoga i stoły szklarni) — na ścianie domu czy szklarni, na studni, drzewie, w lesie i na płocie nie (prośba właściciela
 // z 2026-11-30); wtedy ląduje na najbliższym wolnym kafelku (`nearestLandable`). Przy przeciąganiu palcem leci od
 // kafelka do kafelka i **okrąża przeszkody** (`dragRoute`: prosto, jeśli droga wolna, inaczej najkrótsza droga dookoła
 // ze skrótami). Kroki klawiaturą mają te same kolizje. Czyste funkcje (testy jednostkowe).
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
-import { coords, indexAt } from "../sim/areas.js";
+import { coords, indexAt, tilesOf } from "../sim/areas.js";
 
 /** Górny rząd siatki `areaId` na mapie (dolny rząd stoi w miejscu — siatka rośnie w górę). */
 export function areaTop(scene, state, areaId) {
@@ -14,25 +15,35 @@ export function areaTop(scene, state, areaId) {
   return origin.bottom - (state.areas[areaId]?.h || 0) + 1;
 }
 
-/** Kafelek świata grządki `index` miejsca `areaId`. */
+/** Kafelek świata grządki `index` miejsca `areaId` (siatka na scenie albo miejsce nazwane — doniczka we wnętrzu). */
 export function areaTileWorld(scene, state, areaId, index) {
   const origin = scene.areas[areaId];
   const area = state.areas[areaId];
-  if (!origin || !area?.w) return null;
-  const { x, y } = coords(area, index);
-  return { x: origin.x + x, y: areaTop(scene, state, areaId) + y };
+  if (origin && area?.w) {
+    const { x, y } = coords(area, index);
+    return { x: origin.x + x, y: areaTop(scene, state, areaId) + y };
+  }
+  const id = tilesOf(area)[index]?.id;
+  const slot = id && (scene.slots || []).find((item) => item.areaId === areaId && item.id === id);
+  return slot ? { x: slot.x, y: slot.y } : null;
 }
 
 /**
- * Co jest na kafelku świata (x, y): { kind: "area", areaId, index } | { kind: "door", building } |
- * { kind: "building", building } | { kind: "object", object } | { kind: "tree" } | { kind: "forest" } |
- * { kind: "fence" } | { kind: "gate" } | { kind: "ground" } | null (poza mapą).
+ * Co jest na kafelku świata (x, y): { kind: "area", areaId, index, slot? } | { kind: "door", building } |
+ * { kind: "building", building } | { kind: "object", object } | { kind: "wall" } (ściana wnętrza) | { kind: "tree" } |
+ * { kind: "forest" } | { kind: "fence" } | { kind: "gate" } | { kind: "ground" } | null (poza mapą). `slot` — miejsce
+ * nazwane wnętrza (doniczka na parapecie, donica, staw): roślina jak na grządce, ale Sówka staje przed nim.
  */
 export function spotAt(scene, state, x, y) {
   if (x < 0 || y < 0 || x >= scene.w || y >= scene.h) return null;
   for (const [areaId, origin] of Object.entries(scene.areas)) {
     const index = indexAt(state.areas[areaId], x - origin.x, y - areaTop(scene, state, areaId));
     if (index >= 0) return { kind: "area", areaId, index };
+  }
+  for (const slot of scene.slots || []) {
+    if (slot.x !== x || slot.y !== y) continue;
+    const index = tilesOf(state.areas[slot.areaId]).findIndex((tile) => tile.id === slot.id);
+    if (index >= 0) return { kind: "area", areaId: slot.areaId, index, slot };
   }
   const building = buildingAt(scene, x, y);
   if (building) {
@@ -41,9 +52,19 @@ export function spotAt(scene, state, x, y) {
   }
   const object = objectAt(scene, x, y, state.levels);
   if (object) return { kind: "object", object };
+  // Wnętrza: tylna ściana (rzędy 0 … walls − 1) i przednia ściana (ostatni rząd).
+  if (scene.walls !== undefined && (y < scene.walls || y === scene.h - 1)) return { kind: "wall" };
+  if (
+    scene.pond &&
+    x >= scene.pond.x &&
+    x < scene.pond.x + scene.pond.w &&
+    y >= scene.pond.y &&
+    y < scene.pond.y + scene.pond.h
+  )
+    return { kind: "wall" };
   if (isTree(scene, x, y)) return { kind: "tree" };
-  if (y < scene.forestRows) return { kind: "forest" };
-  if (y === scene.fenceY) return { kind: x === scene.gateX ? "gate" : "fence" };
+  if (y < (scene.forestRows || 0)) return { kind: "forest" };
+  if (scene.fenceY !== undefined && y === scene.fenceY) return { kind: x === scene.gateX ? "gate" : "fence" };
   return { kind: "ground" };
 }
 
@@ -53,7 +74,7 @@ export function spotAt(scene, state, x, y) {
  */
 export function walkable(scene, state, x, y) {
   const spot = spotAt(scene, state, x, y);
-  return Boolean(spot) && (spot.kind === "area" || spot.kind === "ground");
+  return Boolean(spot) && ((spot.kind === "area" && !spot.slot) || spot.kind === "ground");
 }
 
 const STEPS4 = Object.freeze([
@@ -205,7 +226,7 @@ export const pigeonTile = (scene, state, pigeon) => areaTileWorld(scene, state, 
 
 /** Kafelki drzemiącej rodzinki dzików: mama i 2–3 warchlaki w rządku pod płotem. */
 export function boarTiles(scene, state) {
-  if (!state.pests.boars) return [];
+  if (!state.pests.boars || !scene.boarsAt) return [];
   const { x, y } = scene.boarsAt;
   return Array.from({ length: 1 + state.pests.boars.count }, (_, at) => ({ x: x + at, y, piglet: at > 0 }));
 }
@@ -220,8 +241,9 @@ export function pestAt(scene, state, x, y) {
   return null;
 }
 
-/** Kafelek dzikich nasion `at` (wiatr) na mapie. */
+/** Kafelek dzikich nasion `at` (wiatr) na mapie (we wnętrzach — null). */
 export const forageTile = (scene, at) => {
+  if (!scene.forageAt?.length) return null;
   const [x, y] = scene.forageAt[at % scene.forageAt.length];
   return { x, y };
 };

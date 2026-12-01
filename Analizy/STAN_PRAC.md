@@ -191,6 +191,24 @@ czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach),
 - **Dla Ciebie:** test **F3** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) — lądowanie i omijanie domu palcem.
   Dalej: **F4 — wnętrza domu i szklarni** (najpierw obrazek do akceptacji).
 
+**2026-12-01 (Sowia Farma — etap F4: wnętrza domu i szklarni; Twoje polecenie: „Kontynuuj pracę… Testy zrobię raz
+jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
+- **Dom w środku**: drzwi (albo mapa → Dom) prowadzą do wnętrza — Sówka chodzi i lata po pokoju jak po farmie.
+  Chatka: okno z widokiem na dzisiejszą pogodę, **parapet z doniczkami** (Monstera cioci), łóżko, skrzynia, drzwi na
+  dole. Rozbudowa domu dokłada pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go,
+  fotel, obrazek z sówką), **Kuchnia** (parapet na 3 doniczki, kuchenka, stół), **Strych** (półka na 6 doniczek pod
+  oknem w dachu), **Oranżeria** (8 donic na podstawkach, szklana ściana). Meble z Gniazdka (tapeta, dywan, lampa-dynia,
+  gałąź / hamak / gniazdo / poduszka-chmurka do spania) widać w środku.
+- **Sen**: stuknij łóżko (albo gałąź…) → „Kończysz dzień?” — tam też wybierasz miejsce do spania. Rano Sówka jest
+  przed domem. Doniczki podlewasz stuknięciem (Sówka podlatuje przed parapet); dno doniczki stoi na desce (D1a).
+- **Szklarnia w środku** (po naprawie): drewniane **stoły uprawne** działają jak grządki — także przeciąganie palcem;
+  z rozbudową więcej stołów, **palmiarnia** (drzewka w donicach) i **akwarium-staw**. W ruinie — jak dotąd opis naprawy.
+- Zgodnie z Twoją decyzją bez osobnych obrazków do akceptacji — grafiki od razu w grze, w tym samym stylu; korekty
+  zbierzemy przy jednym teście na końcu.
+- Testy: 479 jednostkowych (nowe: wnętrza), Farma na 5 telefonach — 55 przeglądarkowych (wnętrze domu z testem D1a
+  na pikselach, szklarnia).
+- Dalej: **F5 — ulica Sowiogrodu z mieszkańcami** (zamiast arkusza z listą sklepów).
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
@@ -466,7 +484,8 @@ Bez zmian w kodzie gier.
 | F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; test F1 zaliczony 2026-11-30 |
 | AP1–AP3 | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`) |
 | F3 | Sowia Farma — grafiki farmy (rośliny pola i ogrodu z etapami i plonami, podłoże, płoty, dom, szklarnia, obiekty, urządzenia; `ANALIZA_8_farma_grafiki_F3.png`), Sówka ląduje tylko na wolnych kafelkach i okrąża budynki przy przeciąganiu, roślina premium Kalafior (nasiona za Wypluffki, z niespodzianką) | ✅ 2026-11-30 — grafiki zaakceptowane; **dla Ciebie:** test F3 (`TESTY_NA_TELEFONIE.md`) |
-| F4–F10 | Sowia Farma — wnętrza, ulica miasteczka, ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
+| F4 | Sowia Farma — wnętrza domu (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania) i szklarni (stoły jak grządki, palmiarnia, staw) jako sceny na płótnie | ✅ 2026-12-01 — na `main` |
+| F5–F10 | Sowia Farma — ulica miasteczka, ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w

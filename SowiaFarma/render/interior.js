@@ -1,0 +1,864 @@
+// Sowia Farma — rysunki wnętrz domu i szklarni (Analiza 8, rozdz. 7, 8.6, 9.2, 13.4–13.6; etap F4, styl grafik F3:
+// zaokrąglone pastelowe kształty z ciemnym konturem #3b2f4a i połyskiem — render/art/kit.js). Sceny: data/scenes.js.
+// `drawInterior` rysuje wszystko, co stoi w miejscu (ściany z tapetą, okna z widokiem na dzisiejszą pogodę, parapety,
+// półki, podłogi, meble, drzwi, staw) — raz do płótna z pamięci (render/world.js, „podłoże z pamięci”); `drawSlot`
+// rysuje w klatce to, co zmienia się z zapisem (pusta doniczka, kropelka „podlana”, donica palmiarni, liść w stawie).
+// Jednostki świata: 1 = kafelek.
+import { DECOR } from "../data/items.js";
+import { ROOM_W } from "../data/scenes.js";
+import {
+  INK,
+  LINE,
+  TAU,
+  beak,
+  ell,
+  eye,
+  fillStroke,
+  hash,
+  leaf,
+  poly,
+  roundRect,
+  shade,
+  shadow,
+  shine,
+  stroke,
+} from "./art/kit.js";
+import { cloud } from "./art/plants.js";
+import { GROUND_LINE, paintPot } from "./crops.js";
+import { COLORS, drop } from "./ground.js";
+
+// Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
+// w render/crops.js (`draw`: 0,8 wysokości kafelka). Dzięki temu doniczka stoi dnem dokładnie na desce (uwaga D1a).
+export const SILL_TOP = GROUND_LINE;
+
+export const WALLPAPERS = Object.freeze({
+  brak: "#f6e7c8",
+  "tapeta:kwiatki": "#fbe3ea",
+  "tapeta:paski": "#e4f0da",
+  "tapeta:gwiazdki": "#e2e6f7",
+});
+const WOOD = "#d9a86c";
+const WOOD_DARK = "#b07a47";
+const SKY = Object.freeze({
+  slonce: "#bfe8fb",
+  upal: "#ffe3a3",
+  tecza: "#c7ecfb",
+  pochmurno: "#d5dde6",
+  wiatr: "#cfe6f2",
+  mgla: "#e6e6ea",
+  deszcz: "#a9b8c8",
+  burza: "#8f9bb0",
+  snieg: "#e8eef5",
+});
+
+// ---------- Widok za oknem i ikony pogody ----------
+
+/** Widok za szybą: niebo w kolorze dzisiejszej pogody, wzgórza, krople albo płatki śniegu (bez ruchu — z pamięci). */
+function outsideView(context, x, y, w, h, weather) {
+  context.save();
+  context.beginPath();
+  context.rect(x, y, w, h);
+  context.clip();
+  context.fillStyle = SKY[weather] || SKY.slonce;
+  context.fillRect(x, y, w, h);
+  if (weather === "slonce" || weather === "upal" || weather === "tecza")
+    ell(
+      context,
+      x + w * 0.78,
+      y + h * 0.28,
+      h * 0.14,
+      h * 0.14,
+      weather === "upal" ? "#ffb547" : "#ffe27a",
+      LINE * 0.7,
+    );
+  if (weather === "tecza") {
+    ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7"].forEach((color, at) => {
+      context.beginPath();
+      context.arc(x + w * 0.45, y + h * 0.95, h * (0.7 - at * 0.08), Math.PI, TAU);
+      context.lineWidth = h * 0.07;
+      context.strokeStyle = color;
+      context.stroke();
+    });
+  }
+  if (["pochmurno", "deszcz", "burza", "snieg", "wiatr"].includes(weather))
+    cloud(
+      context,
+      [
+        [x + w * 0.3, y + h * 0.3, h * 0.14],
+        [x + w * 0.42, y + h * 0.24, h * 0.17],
+        [x + w * 0.55, y + h * 0.3, h * 0.13],
+      ],
+      "#ffffff",
+      LINE * 0.6,
+    );
+  // Wzgórza i las w oddali.
+  context.fillStyle = "#8fd27a";
+  context.beginPath();
+  context.ellipse(x + w * 0.25, y + h * 1.05, w * 0.5, h * 0.35, 0, 0, TAU);
+  context.ellipse(x + w * 0.85, y + h * 1.1, w * 0.45, h * 0.4, 0, 0, TAU);
+  context.fill();
+  if (weather === "deszcz" || weather === "burza") {
+    context.strokeStyle = "rgba(255, 255, 255, 0.8)";
+    context.lineWidth = 0.025;
+    context.beginPath();
+    for (let index = 0; index < 14; index += 1) {
+      const px = x + hash(index, 3, 51) * w;
+      const py = y + hash(index, 4, 52) * h;
+      context.moveTo(px, py);
+      context.lineTo(px - 0.05, py + 0.18);
+    }
+    context.stroke();
+  }
+  if (weather === "snieg") {
+    context.fillStyle = "#ffffff";
+    for (let index = 0; index < 16; index += 1) {
+      context.beginPath();
+      context.arc(x + hash(index, 5, 53) * w, y + hash(index, 6, 54) * h, 0.035, 0, TAU);
+      context.fill();
+    }
+  }
+  if (weather === "mgla") {
+    context.fillStyle = "rgba(255, 255, 255, 0.55)";
+    context.fillRect(x, y, w, h);
+  }
+  context.restore();
+}
+
+/** Mała ikona pogody (ekran telewizora): słońce, chmura, deszcz, burza, śnieg, mgła, wiatr, upał, tęcza. */
+export function weatherIcon(context, weather, x, y, r) {
+  const sunny = weather === "slonce" || weather === "upal" || weather === "tecza";
+  if (sunny) {
+    const color = weather === "upal" ? "#ff9d4d" : "#f4c542";
+    for (let index = 0; index < 8; index += 1) {
+      const a = (index / 8) * TAU;
+      stroke(
+        context,
+        [
+          [x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75],
+          [x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05],
+        ],
+        color,
+        r * 0.16,
+      );
+    }
+    ell(context, x, y, r * 0.55, r * 0.55, color, LINE * 0.6);
+    if (weather === "tecza")
+      ["#ff6b6b", "#69db7c", "#4dabf7"].forEach((color, at) => {
+        context.beginPath();
+        context.arc(x - r * 0.3, y + r * 0.9, r * (0.9 - at * 0.2), Math.PI, TAU);
+        context.lineWidth = r * 0.15;
+        context.strokeStyle = color;
+        context.stroke();
+      });
+    return;
+  }
+  if (weather === "mgla") {
+    for (let row = 0; row < 3; row += 1)
+      stroke(
+        context,
+        [
+          [x - r, y - r * 0.4 + row * r * 0.45],
+          [x + r, y - r * 0.4 + row * r * 0.45],
+        ],
+        "#ffffff",
+        r * 0.18,
+      );
+    return;
+  }
+  if (weather === "wiatr") {
+    for (let row = 0; row < 2; row += 1) {
+      context.beginPath();
+      context.moveTo(x - r, y - r * 0.2 + row * r * 0.6);
+      context.quadraticCurveTo(x + r * 0.4, y - r * 0.6 + row * r * 0.6, x + r * 0.7, y - r * 0.1 + row * r * 0.6);
+      context.lineWidth = r * 0.17;
+      context.strokeStyle = "#ffffff";
+      context.lineCap = "round";
+      context.stroke();
+    }
+    return;
+  }
+  cloud(
+    context,
+    [
+      [x - r * 0.45, y + r * 0.05, r * 0.42],
+      [x + r * 0.1, y - r * 0.2, r * 0.55],
+      [x + r * 0.6, y + r * 0.1, r * 0.38],
+    ],
+    "#ffffff",
+    LINE * 0.6,
+  );
+  if (weather === "deszcz" || weather === "burza")
+    for (const dx of [-0.4, 0.1, 0.55])
+      stroke(
+        context,
+        [
+          [x + dx * r, y + r * 0.6],
+          [x + dx * r - r * 0.12, y + r * 1.0],
+        ],
+        "#5cc8e8",
+        r * 0.15,
+      );
+  if (weather === "burza")
+    poly(
+      context,
+      [
+        [x + r * 0.1, y + r * 0.35],
+        [x - r * 0.15, y + r * 0.85],
+        [x + r * 0.08, y + r * 0.8],
+        [x - r * 0.05, y + r * 1.2],
+        [x + r * 0.35, y + r * 0.65],
+        [x + r * 0.12, y + r * 0.7],
+      ],
+      "#f4c542",
+      LINE * 0.5,
+    );
+  if (weather === "snieg")
+    for (const dx of [-0.4, 0.15, 0.6]) ell(context, x + dx * r, y + r * 0.85, r * 0.1, r * 0.1, "#ffffff", LINE * 0.4);
+}
+
+// ---------- Ściany, okna, parapety, podłogi ----------
+
+function wallpaper(context, x, w, h, decor) {
+  const base = WALLPAPERS[decor] || WALLPAPERS.brak;
+  context.fillStyle = base;
+  context.fillRect(x, 0, w, h);
+  if (decor === "tapeta:paski") {
+    context.fillStyle = shade(base, -0.06);
+    for (let sx = x; sx < x + w; sx += 0.5) context.fillRect(sx, 0, 0.22, h);
+  } else if (decor === "tapeta:kwiatki" || decor === "tapeta:gwiazdki") {
+    for (let row = 0; row < h * 2; row += 1)
+      for (let column = 0; column < w * 2; column += 1) {
+        const px = x + column * 0.5 + (row % 2 ? 0.25 : 0) + 0.12;
+        const py = row * 0.5 + 0.2;
+        if (decor === "tapeta:kwiatki") {
+          context.fillStyle = "#ff9fb2";
+          for (let petal = 0; petal < 4; petal += 1) {
+            const a = (petal / 4) * TAU;
+            context.beginPath();
+            context.arc(px + Math.cos(a) * 0.04, py + Math.sin(a) * 0.04, 0.03, 0, TAU);
+            context.fill();
+          }
+        } else {
+          context.fillStyle = "#f4c542";
+          context.beginPath();
+          for (let index = 0; index < 10; index += 1) {
+            const a = -Math.PI / 2 + (index * Math.PI) / 5;
+            const r = index % 2 ? 0.025 : 0.06;
+            context.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
+          }
+          context.closePath();
+          context.fill();
+        }
+      }
+  } else {
+    // Bez tapety: delikatne deski boazerii.
+    context.strokeStyle = shade(base, -0.05);
+    context.lineWidth = 0.02;
+    context.beginPath();
+    for (let sx = x + 0.5; sx < x + w; sx += 0.5) {
+      context.moveTo(sx, 0);
+      context.lineTo(sx, h);
+    }
+    context.stroke();
+  }
+}
+
+function woodFloor(context, x, y, w, h) {
+  context.fillStyle = WOOD;
+  context.fillRect(x, y, w, h);
+  context.strokeStyle = shade(WOOD, -0.12);
+  context.lineWidth = 0.025;
+  context.beginPath();
+  for (let row = 0; row < h * 2; row += 1) {
+    const py = y + row * 0.5;
+    context.moveTo(x, py);
+    context.lineTo(x + w, py);
+    const offset = row % 2 ? 0.7 : 0.2;
+    for (let px = x + offset; px < x + w; px += 1.4) {
+      context.moveTo(px, py);
+      context.lineTo(px, py + 0.5);
+    }
+  }
+  context.stroke();
+}
+
+function tileFloor(context, x, y, w, h, light, dark) {
+  for (let row = 0; row < h * 2; row += 1)
+    for (let column = 0; column < w * 2; column += 1) {
+      context.fillStyle = (row + column) % 2 ? light : dark;
+      context.fillRect(x + column * 0.5, y + row * 0.5, 0.5, 0.5);
+    }
+}
+
+function stoneFloor(context, x, y, w, h, color = "#e9e2d5") {
+  context.fillStyle = color;
+  context.fillRect(x, y, w, h);
+  context.strokeStyle = shade(color, -0.1);
+  context.lineWidth = 0.03;
+  context.beginPath();
+  for (let row = 0; row <= h; row += 1) {
+    context.moveTo(x, y + row);
+    context.lineTo(x + w, y + row);
+  }
+  for (let row = 0; row < h; row += 1)
+    for (let column = 0; column <= w; column += 1) {
+      const px = x + column + (row % 2 ? 0.5 : 0);
+      if (px > x + w) continue;
+      context.moveTo(px, y + row);
+      context.lineTo(px, y + row + 1);
+    }
+  context.stroke();
+}
+
+/** Okno z zasłonkami i widokiem na dzisiejszą pogodę; dolna krawędź szyby tuż nad deską parapetu. */
+function windowFrame(context, x, y, w, h, weather, { curtains = true, panes = 2 } = {}) {
+  roundRect(context, x - 0.08, y - 0.08, w + 0.16, h + 0.16, 0.1, WOOD, LINE);
+  outsideView(context, x, y, w, h, weather);
+  context.strokeStyle = "#ffffff";
+  context.lineWidth = 0.07;
+  context.beginPath();
+  for (let pane = 1; pane < panes; pane += 1) {
+    context.moveTo(x + (w * pane) / panes, y);
+    context.lineTo(x + (w * pane) / panes, y + h);
+  }
+  context.moveTo(x, y + h * 0.45);
+  context.lineTo(x + w, y + h * 0.45);
+  context.stroke();
+  shine(context, x + w * 0.18, y + h * 0.25, w * 0.05, h * 0.18, 0.4, 0.5);
+  roundRect(context, x, y, w, h, 0.06, null, LINE);
+  if (curtains)
+    for (const side of [-1, 1]) {
+      const cx = side < 0 ? x - 0.05 : x + w + 0.05;
+      context.beginPath();
+      context.moveTo(cx - 0.18, y - 0.12);
+      context.lineTo(cx + 0.18, y - 0.12);
+      context.quadraticCurveTo(cx + side * -0.05, y + h * 0.5, cx + side * 0.12, y + h);
+      context.lineTo(cx - side * 0.2, y + h);
+      context.quadraticCurveTo(cx - side * 0.25, y + h * 0.5, cx - 0.18, y - 0.12);
+      context.closePath();
+      fillStroke(context, "#ff9fb2", LINE * 0.8);
+    }
+}
+
+/** Deska parapetu albo półki: górna krawędź na `top` (tam stają doniczki). */
+function board(context, x0, x1, top, color = WOOD) {
+  roundRect(context, x0, top, x1 - x0, 0.14, 0.05, color, LINE);
+  context.fillStyle = shade(color, 0.25);
+  context.fillRect(x0 + 0.05, top + 0.02, x1 - x0 - 0.1, 0.03);
+  // Wsporniki pod deską.
+  for (const bx of [x0 + 0.25, x1 - 0.25])
+    roundRect(context, bx - 0.05, top + 0.12, 0.1, 0.18, 0.03, shade(color, -0.15), LINE * 0.7);
+}
+
+function pillar(context, x, top, bottom) {
+  roundRect(context, x - 0.09, top, 0.18, bottom - top, 0.04, WOOD_DARK, LINE);
+}
+
+// ---------- Meble (obiekty sceny) ----------
+
+function sleepSpot(context, object, decor) {
+  const { x, y } = object;
+  const w = object.w || 2;
+  const h = object.h || 2;
+  shadow(context, x + w / 2, y + h - 0.1, w * 0.45, 0.12);
+  if (decor === "spanie:galaz") {
+    // Gałąź na dwóch rozwidlonych podpórkach, z liśćmi — Sówka śpi jak prawdziwa sowa.
+    for (const px of [x + 0.35, x + w - 0.35])
+      stroke(
+        context,
+        [
+          [px, y + h - 0.12],
+          [px, y + 0.9],
+          [px + 0.12, y + 0.7],
+        ],
+        COLORS.trunk,
+        0.12,
+      );
+    context.beginPath();
+    context.moveTo(x + 0.05, y + 0.95);
+    context.quadraticCurveTo(x + w / 2, y + 0.75, x + w - 0.05, y + 0.92);
+    context.lineWidth = 0.2;
+    context.strokeStyle = INK;
+    context.lineCap = "round";
+    context.stroke();
+    context.lineWidth = 0.13;
+    context.strokeStyle = COLORS.trunk;
+    context.stroke();
+    for (const [lx, angle] of [
+      [0.3, -0.6],
+      [0.75, 0.5],
+      [1.2, -0.4],
+      [1.65, 0.6],
+    ])
+      leaf(context, x + lx, y + 0.86, 0.32, 0.12, angle, "#5cb85f");
+    return;
+  }
+  if (decor === "spanie:hamak") {
+    for (const px of [x + 0.12, x + w - 0.12])
+      roundRect(context, px - 0.06, y + 0.3, 0.12, h - 0.45, 0.04, COLORS.trunk);
+    context.beginPath();
+    context.moveTo(x + 0.15, y + 0.55);
+    context.quadraticCurveTo(x + w / 2, y + 1.65, x + w - 0.15, y + 0.55);
+    context.quadraticCurveTo(x + w / 2, y + 1.2, x + 0.15, y + 0.55);
+    context.closePath();
+    fillStroke(context, "#ffd84d");
+    stroke(
+      context,
+      [
+        [x + 0.45, y + 0.9],
+        [x + w - 0.45, y + 0.9],
+      ],
+      "#ff9d4d",
+      0.05,
+    );
+    return;
+  }
+  if (decor === "spanie:gniazdo") {
+    ell(context, x + w / 2, y + h * 0.62, w * 0.46, h * 0.3, "#8a5a3b");
+    ell(context, x + w / 2, y + h * 0.56, w * 0.36, h * 0.2, "#7cc96a");
+    for (let index = 0; index < 10; index += 1) {
+      const a = (index / 10) * TAU;
+      stroke(
+        context,
+        [
+          [x + w / 2 + Math.cos(a) * w * 0.4, y + h * 0.62 + Math.sin(a) * h * 0.26],
+          [x + w / 2 + Math.cos(a + 0.4) * w * 0.47, y + h * 0.62 + Math.sin(a + 0.4) * h * 0.3],
+        ],
+        "#b07a52",
+        0.035,
+      );
+    }
+    ell(context, x + w / 2, y + h * 0.5, 0.32, 0.2, "#fff6e3", LINE * 0.8);
+    return;
+  }
+  if (decor === "spanie:chmurka") {
+    cloud(
+      context,
+      [
+        [x + 0.5, y + 1.0, 0.36],
+        [x + 1.0, y + 0.85, 0.45],
+        [x + 1.5, y + 1.0, 0.36],
+        [x + 1.0, y + 1.2, 0.4],
+      ],
+      "#ffffff",
+    );
+    shine(context, x + 0.75, y + 0.78, 0.15, 0.07, -0.3, 0.8);
+    eye(context, x + 0.82, y + 1.0, 0.05, true);
+    eye(context, x + 1.18, y + 1.0, 0.05, true);
+    return;
+  }
+  // Łóżko: rama z wezgłowiem, materac, poduszka i kołdra w kratkę.
+  roundRect(context, x + 0.05, y + 0.1, w - 0.1, 0.55, 0.14, WOOD_DARK);
+  roundRect(context, x + 0.1, y + 0.45, w - 0.2, h - 0.6, 0.12, "#fff6e3");
+  roundRect(context, x + 0.35, y + 0.5, w - 0.7, 0.38, 0.14, "#ffffff", LINE * 0.8);
+  roundRect(context, x + 0.1, y + 0.95, w - 0.2, h - 1.1, 0.12, "#8fc7ef");
+  context.strokeStyle = "#6fb0de";
+  context.lineWidth = 0.04;
+  context.beginPath();
+  for (let column = 1; column < 4; column += 1) {
+    context.moveTo(x + 0.1 + ((w - 0.2) * column) / 4, y + 1.0);
+    context.lineTo(x + 0.1 + ((w - 0.2) * column) / 4, y + h - 0.2);
+  }
+  context.moveTo(x + 0.15, y + 1.4);
+  context.lineTo(x + w - 0.15, y + 1.4);
+  context.stroke();
+  roundRect(context, x + 0.1, y + 0.95, w - 0.2, h - 1.1, 0.12, null, LINE);
+}
+
+function chest(context, x, y) {
+  shadow(context, x + 0.5, y + 0.9, 0.4, 0.08);
+  roundRect(context, x + 0.1, y + 0.4, 0.8, 0.5, 0.06, WOOD);
+  roundRect(context, x + 0.06, y + 0.18, 0.88, 0.28, 0.12, WOOD_DARK);
+  for (const bx of [0.25, 0.75]) roundRect(context, x + bx - 0.04, y + 0.18, 0.08, 0.72, 0.02, "#a29bb0", LINE * 0.6);
+  roundRect(context, x + 0.43, y + 0.38, 0.14, 0.14, 0.03, COLORS.gold, LINE * 0.7);
+}
+
+function tv(context, object, state) {
+  const { x, y } = object;
+  const w = object.w || 2;
+  shadow(context, x + w / 2, y + 0.92, w * 0.42, 0.08);
+  // Szafka i telewizor „z wypukłym ekranem”.
+  roundRect(context, x + 0.15, y + 0.45, w - 0.3, 0.45, 0.08, WOOD);
+  for (const kx of [x + w * 0.35, x + w * 0.65]) ell(context, kx, y + 0.68, 0.04, 0.04, COLORS.gold, LINE * 0.5);
+  stroke(
+    context,
+    [
+      [x + w / 2 - 0.25, y - 0.62],
+      [x + w / 2 - 0.45, y - 0.95],
+    ],
+    INK,
+    0.04,
+  );
+  stroke(
+    context,
+    [
+      [x + w / 2 + 0.25, y - 0.62],
+      [x + w / 2 + 0.45, y - 0.95],
+    ],
+    INK,
+    0.04,
+  );
+  roundRect(context, x + 0.2, y - 0.65, w - 0.4, 1.1, 0.16, "#8a5a3b");
+  roundRect(context, x + 0.32, y - 0.53, w - 0.64, 0.86, 0.12, "#8fd0ef", LINE * 0.8);
+  // „Prognoza z Zatoki”: humbak i ikona jutrzejszej pogody.
+  const tomorrow = state.weather?.upcoming?.[0] || state.weather?.today || "slonce";
+  weatherIcon(context, tomorrow, x + w - 0.68, y - 0.25, 0.16);
+  ell(context, x + 0.75, y + 0.02, 0.28, 0.13, "#4d9de0", LINE * 0.7);
+  ell(context, x + 0.78, y + 0.06, 0.18, 0.06, "#dff5fb", 0);
+  poly(
+    context,
+    [
+      [x + 0.48, y - 0.02],
+      [x + 0.36, y - 0.12],
+      [x + 0.38, y + 0.08],
+    ],
+    "#4d9de0",
+    LINE * 0.6,
+  );
+  ell(context, x + 0.92, y - 0.02, 0.022, 0.022, INK, 0);
+  shine(context, x + 0.45, y - 0.4, 0.08, 0.04, -0.4, 0.6);
+}
+
+function armchair(context, object) {
+  const { x, y } = object;
+  const w = object.w || 2;
+  shadow(context, x + w / 2, y + 0.92, w * 0.45, 0.08);
+  roundRect(context, x + 0.12, y - 0.1, w - 0.24, 0.65, 0.2, "#7cc96a");
+  roundRect(context, x + 0.1, y + 0.4, w - 0.2, 0.45, 0.14, "#8fd27a");
+  for (const ax of [x + 0.05, x + w - 0.35]) roundRect(context, ax, y + 0.2, 0.3, 0.6, 0.14, "#6fb85a");
+  roundRect(context, x + w / 2 - 0.25, y + 0.15, 0.5, 0.35, 0.12, "#ff9fb2", LINE * 0.8);
+}
+
+function stove(context, x, y) {
+  shadow(context, x + 0.5, y + 0.92, 0.42, 0.08);
+  roundRect(context, x + 0.08, y + 0.1, 0.84, 0.8, 0.08, "#fff6e3");
+  roundRect(context, x + 0.2, y + 0.4, 0.6, 0.4, 0.06, "#c9c3d3", LINE * 0.8);
+  for (const kx of [0.3, 0.5, 0.7]) ell(context, x + kx, y + 0.22, 0.04, 0.04, "#e8465a", LINE * 0.5);
+  // Garnek z parą.
+  roundRect(context, x + 0.28, y - 0.25, 0.44, 0.34, 0.08, "#4d9de0");
+  for (const dx of [-0.08, 0.1])
+    stroke(
+      context,
+      [
+        [x + 0.5 + dx, y - 0.3],
+        [x + 0.45 + dx, y - 0.45],
+        [x + 0.52 + dx, y - 0.6],
+      ],
+      "rgba(255, 255, 255, 0.9)",
+      0.04,
+    );
+}
+
+function kitchenTable(context, object) {
+  const { x, y } = object;
+  const w = object.w || 2;
+  shadow(context, x + w / 2, y + 0.9, w * 0.45, 0.1);
+  for (const sx of [x - 0.15, x + w - 0.15]) ell(context, sx + 0.15, y + 0.55, 0.18, 0.12, WOOD_DARK);
+  ell(context, x + w / 2, y + 0.45, w * 0.42, 0.35, "#fff6e3");
+  ell(context, x + w / 2, y + 0.42, w * 0.34, 0.26, "#ffd6e0", LINE * 0.6);
+  roundRect(context, x + w / 2 - 0.1, y + 0.05, 0.2, 0.3, 0.06, "#4d9de0", LINE * 0.7);
+  ell(context, x + w / 2 - 0.05, y, 0.08, 0.08, "#f4c542", LINE * 0.5);
+  ell(context, x + w / 2 + 0.08, y + 0.02, 0.07, 0.07, "#ff6f91", LINE * 0.5);
+}
+
+function exitDoor(context, x, y) {
+  // Wycieraczka przed drzwiami i drzwi w przedniej ścianie (uchylone — widać trawę).
+  roundRect(context, x + 0.12, y - 0.3, 0.76, 0.24, 0.06, "#e57a5c", LINE * 0.8);
+  roundRect(context, x + 0.1, y + 0.05, 0.8, 0.9, 0.12, "#a6dc86");
+  roundRect(context, x + 0.1, y + 0.05, 0.35, 0.9, 0.08, WOOD_DARK);
+  ell(context, x + 0.36, y + 0.5, 0.04, 0.04, COLORS.gold, LINE * 0.5);
+  poly(
+    context,
+    [
+      [x + 0.62, y + 0.3],
+      [x + 0.78, y + 0.3],
+      [x + 0.78, y + 0.55],
+      [x + 0.86, y + 0.55],
+      [x + 0.7, y + 0.75],
+      [x + 0.54, y + 0.55],
+      [x + 0.62, y + 0.55],
+    ],
+    "#ffffff",
+    LINE * 0.6,
+  );
+}
+
+function pumpkinLamp(context, x, y) {
+  shadow(context, x, y + 0.02, 0.16, 0.05);
+  stroke(
+    context,
+    [
+      [x, y],
+      [x, y - 0.45],
+    ],
+    INK,
+    0.04,
+  );
+  ell(context, x, y - 0.55, 0.2, 0.15, "#ffb547");
+  ell(context, x - 0.08, y - 0.55, 0.035, 0.05, "#fff3a8", 0);
+  ell(context, x + 0.08, y - 0.55, 0.035, 0.05, "#fff3a8", 0);
+  context.fillStyle = "rgba(255, 227, 122, 0.18)";
+  context.beginPath();
+  context.arc(x, y - 0.55, 0.5, 0, TAU);
+  context.fill();
+}
+
+function rug(context, decor, x, y, w, h) {
+  if (decor === "dywan:okragly") {
+    ell(context, x + w / 2, y + h / 2, w / 2, h / 2, "#ffc2d1");
+    ell(context, x + w / 2, y + h / 2, w * 0.34, h * 0.32, "#ff9fb2", LINE * 0.6);
+    ell(context, x + w / 2, y + h / 2, w * 0.16, h * 0.15, "#fff6e3", LINE * 0.6);
+    return;
+  }
+  if (decor === "dywan:marchewki") {
+    roundRect(context, x, y, w, h, 0.15, "#ffd8a8");
+    for (let column = 0; column < 4; column += 1) {
+      const cx = x + 0.45 + column * ((w - 0.9) / 3);
+      poly(
+        context,
+        [
+          [cx - 0.1, y + h / 2 - 0.12],
+          [cx + 0.1, y + h / 2 - 0.12],
+          [cx, y + h / 2 + 0.22],
+        ],
+        "#ff9d4d",
+        LINE * 0.5,
+      );
+      leaf(context, cx, y + h / 2 - 0.12, 0.14, 0.05, 0, "#5cb85f", { vein: false, lw: LINE * 0.5 });
+    }
+  }
+}
+
+function owlPicture(context, x, y) {
+  roundRect(context, x, y, 1.6, 1.2, 0.08, WOOD_DARK);
+  roundRect(context, x + 0.12, y + 0.12, 1.36, 0.96, 0.05, "#dff5fb", LINE * 0.7);
+  ell(context, x + 0.8, y + 0.68, 0.3, 0.32, "#b07a52", LINE * 0.7);
+  ell(context, x + 0.8, y + 0.75, 0.18, 0.2, "#f3dfc0", 0);
+  eye(context, x + 0.7, y + 0.6, 0.07);
+  eye(context, x + 0.9, y + 0.6, 0.07);
+  beak(context, x + 0.8, y + 0.68, 0.035);
+}
+
+// ---------- Sceny ----------
+
+function drawHouse(context, scene, state) {
+  const decor = state.decor || {};
+  const weather = state.weather?.today || "slonce";
+  const walls = scene.walls;
+  const floorTop = walls;
+  const floorBottom = scene.h - 1;
+  for (const room of scene.rooms) {
+    const x = room.x;
+    // Tylna ściana.
+    if (room.kind === "oranzeria") {
+      outsideView(context, x, 0, ROOM_W, walls, weather);
+      context.strokeStyle = "#ffffff";
+      context.lineWidth = 0.08;
+      context.beginPath();
+      for (let column = 1; column < ROOM_W; column += 1) {
+        context.moveTo(x + column, 0);
+        context.lineTo(x + column, walls);
+      }
+      context.moveTo(x, walls * 0.5);
+      context.lineTo(x + ROOM_W, walls * 0.5);
+      context.stroke();
+    } else if (room.kind === "kuchnia") {
+      tileFloor(context, x, 0, ROOM_W, walls, "#e6f4f1", "#d4ece7");
+    } else wallpaper(context, x, ROOM_W, walls, decor.tapeta || "brak");
+    // Podłoga i listwa przypodłogowa.
+    if (room.kind === "kuchnia") tileFloor(context, x, floorTop, ROOM_W, floorBottom - floorTop, "#f6e7c8", "#e8d2a8");
+    else if (room.kind === "oranzeria") stoneFloor(context, x, floorTop, ROOM_W, floorBottom - floorTop);
+    else woodFloor(context, x, floorTop, ROOM_W, floorBottom - floorTop);
+    context.fillStyle = WOOD_DARK;
+    context.fillRect(x, floorTop - 0.08, ROOM_W, 0.12);
+    // Wyposażenie ściany według pokoju.
+    if (room.kind === "chatka") {
+      windowFrame(context, x + 1.6, 0.35, 4.8, SILL_TOP + 2 - 0.45, weather);
+      board(context, x + 1.4, x + 6.6, 2 + SILL_TOP);
+    } else if (room.kind === "pokoj") {
+      board(context, x + 0.7, x + 5.3, 1 + SILL_TOP);
+      owlPicture(context, x + 5.6, 0.35);
+    } else if (room.kind === "kuchnia") {
+      windowFrame(context, x + 0.6, 0.35, 3.8, SILL_TOP + 2 - 0.45, weather, { panes: 3 });
+      board(context, x + 0.4, x + 4.6, 2 + SILL_TOP);
+      // Półeczka ze słoikami.
+      board(context, x + 5.2, x + 7.6, 1.1);
+      ["#ff9d4d", "#e8465a", "#7cc96a"].forEach((color, at) =>
+        roundRect(context, x + 5.45 + at * 0.7, 0.72, 0.36, 0.38, 0.08, color, LINE * 0.7),
+      );
+    } else if (room.kind === "strych") {
+      // Skos dachu i okno w dachu nad półką.
+      poly(
+        context,
+        [
+          [x, 0],
+          [x + 1.3, 0],
+          [x, walls - 0.4],
+        ],
+        "#c4935a",
+        LINE,
+      );
+      poly(
+        context,
+        [
+          [x + ROOM_W, 0],
+          [x + ROOM_W - 1.3, 0],
+          [x + ROOM_W, walls - 0.4],
+        ],
+        "#c4935a",
+        LINE,
+      );
+      windowFrame(context, x + 2.2, 0.2, 3.6, 1.4, weather, { curtains: false, panes: 3 });
+      board(context, x + 0.6, x + 7.4, 2 + SILL_TOP);
+    }
+    if (room.x > 0) pillar(context, room.x, 0, floorTop + 0.05);
+  }
+  // Belka sufitu i przednia ściana z boazerią.
+  context.fillStyle = WOOD_DARK;
+  context.fillRect(0, 0, scene.w, 0.1);
+  context.fillStyle = "#c79a6a";
+  context.fillRect(0, floorBottom, scene.w, 1);
+  context.fillStyle = shade("#c79a6a", 0.2);
+  context.fillRect(0, floorBottom, scene.w, 0.1);
+  // Ozdoby z Przytulnego Gniazdka: dywan i lampa.
+  if (decor.dywan) rug(context, decor.dywan, 2.3, 5.2, 3.4, 1.5);
+  if (decor.lampa === "lampa:dynia") pumpkinLamp(context, 2.6, 4.05);
+  for (const object of scene.objects) {
+    if (object.kind === "sleep") sleepSpot(context, object, decor.spanie || "spanie:lozko");
+    else if (object.kind === "chest") chest(context, object.x, object.y);
+    else if (object.kind === "tv") tv(context, object, state);
+    else if (object.kind === "armchair") armchair(context, object);
+    else if (object.kind === "stove") stove(context, object.x, object.y);
+    else if (object.kind === "table") kitchenTable(context, object);
+    else if (object.kind === "exit") exitDoor(context, object.x, object.y);
+  }
+}
+
+function drawGreenhouse(context, scene, state) {
+  const weather = state.weather?.today || "slonce";
+  const walls = scene.walls;
+  // Szklana tylna ściana z widokiem na zewnątrz, szprosy co kafelek.
+  outsideView(context, 0, 0, scene.w, walls, weather);
+  context.fillStyle = "rgba(223, 245, 251, 0.35)";
+  context.fillRect(0, 0, scene.w, walls);
+  context.strokeStyle = "#ffffff";
+  context.lineWidth = 0.08;
+  context.beginPath();
+  for (let column = 0; column <= scene.w; column += 1) {
+    context.moveTo(column, 0);
+    context.lineTo(column, walls);
+  }
+  context.moveTo(0, walls * 0.5);
+  context.lineTo(scene.w, walls * 0.5);
+  context.stroke();
+  for (let column = 0; column < scene.w; column += 3)
+    stroke(
+      context,
+      [
+        [column + 0.3, walls * 0.85],
+        [column + 0.7, walls * 0.2],
+      ],
+      "rgba(255, 255, 255, 0.7)",
+      0.06,
+    );
+  // Pnącza pod dachem.
+  for (let column = 1; column < scene.w; column += 2)
+    leaf(context, column + 0.2, 0.1, 0.35, 0.12, 2.6 + hash(column, 1, 61) * 0.6, "#5cb85f", { vein: false });
+  // Podłoga z płytek, pod stołami żwir, w palmiarni terakota.
+  stoneFloor(context, 0, walls, scene.w, scene.h - 1 - walls, "#ece6da");
+  const table = scene.areas.szklarnia;
+  if (table) {
+    const rows = state.areas.szklarnia?.h || 0;
+    const columns = state.areas.szklarnia?.w || 0;
+    context.fillStyle = "#d9cdb8";
+    context.fillRect(table.x - 0.15, table.bottom - rows + 1 - 0.1, columns + 0.3, rows + 0.2);
+  }
+  const palms = scene.slots.filter((slot) => slot.areaId === "palmiarnia");
+  if (palms.length) {
+    const left = Math.min(...palms.map((slot) => slot.x)) - 0.2;
+    const top = Math.min(...palms.map((slot) => slot.y)) - 0.2;
+    context.fillStyle = "#e8b48f";
+    context.fillRect(left, top, 3.4, 3.4);
+  }
+  if (scene.pond) {
+    const { x, y, w, h } = scene.pond;
+    roundRect(context, x - 0.15, y - 0.15, w + 0.3, h + 0.3, 0.45, COLORS.stone);
+    roundRect(context, x, y, w, h, 0.35, "#5cc8e8", LINE * 0.8);
+    for (let index = 0; index < 3; index += 1)
+      shine(context, x + 0.4 + index * 0.5, y + 0.4 + (index % 2) * 0.8, 0.15, 0.04, 0, 0.6);
+  }
+  // Boczne ramy i przednia szklana ściana z drzwiami.
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, walls, 0.08, scene.h - walls);
+  context.fillRect(scene.w - 0.08, walls, 0.08, scene.h - walls);
+  context.fillStyle = "rgba(191, 233, 247, 0.85)";
+  context.fillRect(0, scene.h - 1, scene.w, 1);
+  context.strokeStyle = "#ffffff";
+  context.lineWidth = 0.07;
+  context.beginPath();
+  for (let column = 0; column <= scene.w; column += 1) {
+    context.moveTo(column, scene.h - 1);
+    context.lineTo(column, scene.h);
+  }
+  context.stroke();
+  for (const object of scene.objects) if (object.kind === "exit") exitDoor(context, object.x, object.y);
+}
+
+/** Wnętrze sceny `scene` (dom albo szklarnia) — wszystko, co stoi w miejscu; rysowane raz do płótna z pamięci. */
+export function drawInterior(context, scene, state) {
+  if (scene.kind === "dom") drawHouse(context, scene, state);
+  else drawGreenhouse(context, scene, state);
+}
+
+/**
+ * Miejsce na roślinę we wnętrzu (rysowane w klatce, pod rośliną): pusta doniczka na parapecie / półce, podstawka
+ * i pusta doniczka w oranżerii, drewniana donica palmiarni, liść w stawie; kropelka przy podlanej roślinie.
+ */
+export function drawSlot(context, slot, tile) {
+  const { x, y, surface } = slot;
+  const cx = x + 0.5;
+  if (surface === "podloga") {
+    // Podstawka oranżerii: doniczka stoi na niej dnem (linia SILL_TOP).
+    shadow(context, cx, y + 0.98, 0.32, 0.05);
+    roundRect(context, cx - 0.3, y + SILL_TOP, 0.6, 0.16, 0.05, WOOD_DARK);
+    for (const lx of [-0.22, 0.18])
+      roundRect(context, cx + lx, y + SILL_TOP + 0.12, 0.05, 0.08, 0.02, WOOD_DARK, LINE * 0.6);
+  }
+  if (surface === "donica") {
+    shadow(context, cx, y + 0.98, 0.4, 0.06);
+    context.beginPath();
+    context.moveTo(cx - 0.38, y + 0.6);
+    context.lineTo(cx + 0.38, y + 0.6);
+    context.lineTo(cx + 0.3, y + 0.97);
+    context.lineTo(cx - 0.3, y + 0.97);
+    context.closePath();
+    fillStroke(context, WOOD);
+    for (const by of [0.7, 0.86])
+      stroke(
+        context,
+        [
+          [cx - 0.35, y + by],
+          [cx + 0.35, y + by],
+        ],
+        WOOD_DARK,
+        0.035,
+      );
+    ell(context, cx, y + 0.6, 0.38, 0.07, "#8a5a3b", LINE * 0.8);
+  } else if (surface === "staw") {
+    ell(context, cx, y + 0.72, 0.32, 0.14, "#5cb85f", LINE * 0.8);
+    poly(
+      context,
+      [
+        [cx, y + 0.72],
+        [cx + 0.3, y + 0.62],
+        [cx + 0.3, y + 0.8],
+      ],
+      "#5cc8e8",
+      0,
+    );
+  } else if (!tile?.plant) {
+    paintPot(context, cx, y + SILL_TOP, 1);
+    ell(context, cx, y + SILL_TOP - 0.31, 0.2, 0.04, "#8a5a3b", 0);
+  }
+  if (tile?.plant && (tile.wet || 0) > 0 && surface !== "staw") drop(context, x + 0.86, y + 0.22, 0.06);
+}

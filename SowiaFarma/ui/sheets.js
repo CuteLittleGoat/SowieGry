@@ -8,9 +8,8 @@ import { AREAS, dziupaki, reasonText } from "../config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "../data/items.js";
 import { CROP_BOX } from "../render/crops.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
-import { plantById, stageOf } from "../data/plants.js";
-import { DOM_NAMES } from "../data/upgrades.js";
-import { autoAct, isReady, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
+import { plantById } from "../data/plants.js";
+import { autoAct, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
 import { bagCapacity, chestCapacity, slotsUsed } from "../sim/bag.js";
 import {
@@ -26,7 +25,7 @@ import {
   shopOpen,
 } from "../sim/economy.js";
 import { WEATHERS } from "../sim/weather.js";
-import { dayLabel, forecastDays, morningLines, shownPlant, sleepSummary, tileInfo } from "./texts.js";
+import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
 
 function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -60,17 +59,15 @@ function finishRow(item) {
 
 /**
  * Pole z obrazkiem rośliny (płótno z pamięci painter-a) w ramce `width` × `height` px — bez zniekształceń, środkiem
- * dolnej krawędzi na dole ramki (doniczka stoi dolną krawędzią na desce — uwaga D1a).
+ * dolnej krawędzi na dole ramki (listy w plecaku, sklepach i na targu).
  */
-function plantPicture(crops, plantId, stage, width = 40, height = 46, { onShelf = false } = {}) {
+function plantPicture(crops, plantId, stage, width = 40, height = 46) {
   const holder = el("span", "farma-pic");
   holder.style.width = `${width}px`;
   holder.style.height = `${height}px`;
   if (!plantId) return holder;
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const unit = Math.min(width / CROP_BOX.width, height / CROP_BOX.height);
-  // Na półce: pusty pasek pod linią ziemi obrazka chowa się pod deską — dno doniczki dotyka deski.
-  if (onShelf) holder.style.marginBottom = `${-unit * CROP_BOX.base}px`;
   const source = crops.canvasFor(plantId, stage, unit * ratio);
   const canvas = document.createElement("canvas");
   canvas.width = source.width;
@@ -154,6 +151,26 @@ export function createSheets(ctx) {
     const list = el("ul", "farma-lines");
     for (const text of sleepSummary(state)) list.append(el("li", "", text));
     content.append(list);
+    // Wybór miejsca do spania (meble z Przytulnego Gniazdka) — gdy jest z czego wybierać.
+    const owned = state.decor.owned.filter((key) => DECOR[key]?.slot === "spanie");
+    if (owned.length > 1) {
+      const choose = el("div", "farma-decor");
+      choose.append(el("span", "farma-note", "Miejsce do spania:"));
+      for (const key of owned) {
+        const chip = button(
+          DECOR[key].name,
+          () => {
+            setDecor(state, key);
+            ctx.refresh();
+            sleep();
+          },
+          { data: { decor: key } },
+        );
+        chip.setAttribute("aria-pressed", String(state.decor.spanie === key));
+        choose.append(chip);
+      }
+      content.append(choose);
+    }
     const days = forecastDays(state);
     if (days.length > 1) {
       const tomorrow = WEATHERS[days[1].weather];
@@ -330,118 +347,15 @@ export function createSheets(ctx) {
     });
   }
 
-  // ---------- Miejsca z doniczkami i stołami (dom, szklarnia) ----------
+  // ---------- Dom i szklarnia (wnętrza są scenami na płótnie — data/scenes.js; tu tylko skrzynia i opis ruiny) ----------
 
-  function slotGrid(areaIds, { columns = 4 } = {}) {
-    const state = ctx.state();
-    const grid = el("div", "farma-slots");
-    grid.style.setProperty("--columns", String(columns));
-    for (const areaId of areaIds) {
-      tilesOf(state.areas[areaId]).forEach((tile, index) => {
-        const entry = plantById(tile.plant);
-        const cell = el("button", "farma-slot");
-        cell.type = "button";
-        cell.dataset.slot = `${areaId}:${index}`;
-        const stage = entry ? stageOf(entry, tile.age || 0) : null;
-        const label = entry
-          ? `${shownPlant(entry, tile.age).name}${isReady(tile) ? " ✨" : ""}`
-          : areaId === "dom"
-            ? "pusta doniczka"
-            : "pusty stół";
-        cell.append(el("span", "farma-slot-name", label));
-        if (entry && !AREAS[areaId].alwaysWet)
-          cell.append(
-            el("span", (tile.wet || 0) > 0 ? "farma-wet is-wet" : "farma-wet", (tile.wet || 0) > 0 ? "💧" : "sucho"),
-          );
-        cell.append(
-          entry ? plantPicture(ctx.crops, tile.plant, stage, 72, 86, { onShelf: true }) : el("span", "farma-pic"),
-        );
-        cell.classList.toggle("is-ready", isReady(tile));
-        cell.addEventListener("click", () => {
-          const result = ctx.act(areaId, index);
-          if (!result.ok) ctx.toast(reasonText(result.reason));
-          cell.replaceWith(slotGrid([areaId], { columns }).querySelector(`[data-slot="${areaId}:${index}"]`) || cell);
-        });
-        grid.append(cell);
-      });
-    }
-    return grid;
-  }
-
-  function house() {
-    const state = ctx.state();
-    const content = el("div", "farma-house");
-    content.append(
-      el(
-        "p",
-        "farma-note",
-        `${DOM_NAMES[state.levels.dom || 0]}. Stuknij doniczkę: podlej (starczy na 3 noce), zbierz sadzonkę albo kwiat, posadź wybraną sadzonkę.`,
-      ),
-    );
-    content.append(slotGrid(["dom"], { columns: 3 }));
-    const sleepSpot = DECOR[state.decor.spanie]?.name || "Łóżko";
-    const owned = state.decor.owned.filter((key) => DECOR[key]?.slot === "spanie");
-    if (owned.length > 1) {
-      const choose = el("div", "farma-decor");
-      choose.append(el("span", "farma-note", "Miejsce do spania:"));
-      for (const key of owned) {
-        const chip = button(
-          DECOR[key].name,
-          () => {
-            setDecor(state, key);
-            house();
-          },
-          { data: { decor: key } },
-        );
-        chip.setAttribute("aria-pressed", String(state.decor.spanie === key));
-        choose.append(chip);
-      }
-      content.append(choose);
-    }
-    if ((state.levels.dom || 0) >= 1) {
-      const days = forecastDays(state);
-      const tv = el(
-        "p",
-        "farma-tv",
-        `📺 „Prognoza z Zatoki”: ${days
-          .slice(1)
-          .map(
-            (day) =>
-              `${day.label.toLowerCase()} ${WEATHERS[day.weather].icon} ${WEATHERS[day.weather].name.toLowerCase()}`,
-          )
-          .join(", ")} — mówi humbak w okularach.`,
-      );
-      content.append(tv);
-    }
-    const chest = el("p", "farma-note", `Skrzynia: ${slotsUsed(state.chest)} / ${chestCapacity(state)} miejsc.`);
-    content.append(chest);
-    return show({
-      title: "Dom",
-      content,
-      className: "is-house",
-      actions: [
-        {
-          label: "Odłóż plony do skrzyni",
-          onClick: () => {
-            const result = storeAllCrops(state);
-            ctx.toast(result.ok ? `Odłożone do skrzyni: ${result.moved}` : "Nie ma plonów do odłożenia.");
-            house();
-          },
-        },
-        {
-          label: "Wyjmij ze skrzyni",
-          onClick: () => chest_(),
-        },
-        { label: `Śpij (${sleepSpot})`, primary: true, onClick: () => sleep() },
-      ],
-    });
-  }
-
-  function chest_() {
+  /** Skrzynia w domu: zawartość, „Do plecaka” i „Odłóż plony do skrzyni”. */
+  function chest() {
     const state = ctx.state();
     const content = el("div", "farma-bag");
+    content.append(el("p", "farma-note", `Skrzynia: ${slotsUsed(state.chest)} / ${chestCapacity(state)} miejsc.`));
     const list = el("ul", "farma-items");
-    const keys = Object.keys(state.chest).sort();
+    const keys = Object.keys(state.chest).sort((a, b) => itemInfo(a).name.localeCompare(itemInfo(b).name, "pl"));
     if (!keys.length) list.append(el("li", "farma-empty", "Skrzynia jest pusta."));
     for (const key of keys) {
       const item = el("li", "farma-item");
@@ -449,44 +363,42 @@ export function createSheets(ctx) {
       item.append(
         button("Do plecaka", () => {
           say(moveChest(state, key, state.chest[key], "do-plecaka"));
-          chest_();
+          chest();
         }),
       );
       list.append(finishRow(item));
     }
     content.append(list);
-    return show({ title: "Skrzynia", content, actions: [{ label: "Wróć do domu", onClick: () => house() }] });
+    return show({
+      title: "Skrzynia",
+      content,
+      actions: [
+        {
+          label: "Odłóż plony do skrzyni",
+          primary: true,
+          onClick: () => {
+            const result = storeAllCrops(state);
+            ctx.toast(result.ok ? `Odłożone do skrzyni: ${result.moved}` : "Nie ma plonów do odłożenia.");
+            ctx.refresh();
+            chest();
+          },
+        },
+        { label: "Zamknij", onClick: (done) => done() },
+      ],
+    });
   }
 
+  /** Szklarnia w ruinie (przed naprawą w Stolarni) — opis; po naprawie drzwi prowadzą do wnętrza. */
   function greenhouse() {
-    const state = ctx.state();
     const content = el("div", "farma-greenhouse");
-    if (!state.levels.szklarnia) {
-      content.append(
-        el(
-          "p",
-          "",
-          "Szklarnia ma dziurę w dachu i zbite szyby. Puchacz Bartek naprawi ją w Stolarni w Sowiogrodzie (15 dowolnych warzyw i trochę Dziupaków).",
-        ),
-      );
-      return show({ title: "Szklarnia", content, actions: [{ label: "Zamknij", onClick: (done) => done() }] });
-    }
     content.append(
       el(
         "p",
-        "farma-note",
-        "Bez deszczu i bez pór roku: posiej tu dowolne nasiona z plecaka. Stuknij stół — posiej (wybrane nasiona), podlej albo zbierz.",
+        "",
+        "Szklarnia ma dziurę w dachu i zbite szyby. Puchacz Bartek naprawi ją w Stolarni w Sowiogrodzie (15 dowolnych warzyw i trochę Dziupaków).",
       ),
     );
-    content.append(slotGrid(["szklarnia"], { columns: Math.min(6, state.areas.szklarnia.w) }));
-    if (state.levels.palmiarnia) content.append(el("h3", "", "Palmiarnia"), slotGrid(["palmiarnia"], { columns: 3 }));
-    if (state.levels.akwarium) content.append(el("h3", "", "Akwarium-staw"), slotGrid(["staw"], { columns: 4 }));
-    return show({
-      title: "Szklarnia",
-      content,
-      className: "is-greenhouse",
-      actions: [{ label: "Zamknij", onClick: (done) => done() }],
-    });
+    return show({ title: "Szklarnia", content, actions: [{ label: "Zamknij", onClick: (done) => done() }] });
   }
 
   // ---------- Miasteczko i sklepy ----------
@@ -752,7 +664,7 @@ export function createSheets(ctx) {
     bag,
     forecast,
     map,
-    house,
+    chest,
     greenhouse,
     town,
     store,

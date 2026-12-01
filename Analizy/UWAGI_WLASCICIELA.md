@@ -194,3 +194,9 @@ Kod zmieniamy po odpowiedziach na pytania z rozdziału 6 analizy.
 | W8f | Sowia Farma — Kalafior | „"Kalafior" w sklepie ma mieć możliwość wysiania o dowolnej porze roku. Zawsze ma 20% szansy na stanie się "Kozim Kalafiorem".” | Kalafior (i Kozi kalafior) — każda pora roku; 20% zawsze | ✅ 2026-11-30 |
 | W8g | Sowia Farma — dokumentacja | „w pliku README dla gracza nic nie pisz o Kozim Kalafiorze - to ma być zaskoczenie.” | README bez Koziego kalafiora; opis w Butiku też milczy | ✅ 2026-11-30 |
 | W8h | Sowia Farma — dokumentacja | „Kozi Kalafior (wraz z opisem mechaniki i faktem ukrycia z README) ma być tylko w Documentation. Nie może być informacji w plikach Readme i instrukcji dostępnej dla gracza z poziomu gry.” | mechanika i fakt ukrycia — tylko w `SowiaFarma/docs/Documentation.md` (rozdz. 5.1) i w dokumentacji technicznej repozytorium; `docs/README.md`, `SowiaFarma/docs/README.md` i „Jak grać?” w grze — bez Koziego kalafiora | ✅ 2026-11-30 |
+
+## Sowia Farma — sposób pracy — 2026-11-30
+
+| # | Miejsce | Decyzja (dosłownie) | Do zrobienia | Stan |
+|---|---|---|---|---|
+| P1 | Sowia Farma — proces | „Kontynuuj pracę. Komentarze w czacie pisz po polsku. Testy zrobię raz jak już wdrożymy całość uznajmy, że wstępnie akceptuję wszystkie grafiki. Widziałem prototypy ekranów i widzę kierunek rozwoju oraz styl w jakim rysujesz. Jak będę chciał jakąś korektę to będę to zgłaszać przy testach.” | kolejne etapy Farmy (F4–F8) bez osobnych obrazków do akceptacji — grafiki rysowane od razu w grze w stylu F3; jeden zbiorczy test na telefonie po wdrożeniu całości; komentarze w czacie po polsku | ✅ obowiązuje od 2026-11-30 |

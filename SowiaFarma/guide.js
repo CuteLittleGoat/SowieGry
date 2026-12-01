@@ -31,8 +31,15 @@ export const GUIDE = Object.freeze({
     {
       id: "sen",
       title: "Dzień i sen",
-      text: "Nie ma zegara ani zmęczenia. Gdy skończysz, stuknij drzwi domu i wybierz „Śpij”. Niepodlana roślina nie usycha — po prostu tej nocy nie urośnie.",
+      text: "Nie ma zegara ani zmęczenia. Gdy skończysz, wejdź do domu (drzwi), stuknij łóżko i wybierz „Śpij”. Niepodlana roślina nie usycha — po prostu tej nocy nie urośnie.",
       sprite: "sowa-mruga",
+    },
+    {
+      id: "dom",
+      title: "Dom i szklarnia",
+      text: "Drzwi prowadzą do środka. W domu: doniczki na parapecie (podlewasz co 2–3 dni), skrzynia, miejsce do spania, a po rozbudowie telewizor z prognozą. W szklarni stoły działają jak grządki — przez cały rok. Drzwi na dole — z powrotem na farmę.",
+      sprite: "sowa-stoi",
+      gesture: "tap",
     },
     {
       id: "pogoda",

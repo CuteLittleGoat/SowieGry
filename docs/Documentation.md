@@ -17,7 +17,8 @@ Szósta gra to **Sowie Trójki** (folder `SowieTrojki/`, identyfikator `trojki`,
 Siódma gra — **Sowia Farma** (folder `SowiaFarma/`, identyfikator `farma`, przytulna gra farmerska — Analiza 8;
 `SowiaFarma/docs/Documentation.md`) — od 2026-11-29 jest w budowie jako **podgląd bez zapisu** pod adresem
 `SowiaFarma/` (etapy F1 — logika, F2 — świat i sterowanie, F3 — docelowe grafiki farmy w `SowiaFarma/render/ground.js`
-i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku `Analizy/ANALIZA_8_farma_grafiki_F3.png`; Sówka ląduje
+i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku `Analizy/ANALIZA_8_farma_grafiki_F3.png`; F4 — wnętrza
+domu i szklarni jako sceny na płótnie, `SowiaFarma/data/scenes.js` i `SowiaFarma/render/interior.js`; Sówka ląduje
 tylko na wolnych kafelkach i przy przeciąganiu okrąża budynki; roślina premium Kalafior z nasionami za Wypluffki,
 o każdej porze roku — z 20% siewów wyrasta niespodzianka Kozi kalafior, o której instrukcje dla gracza milczą; opis:
 `SowiaFarma/docs/Documentation.md`, rozdz. 5.1). Gry nie ma w rejestrze, w `GAME_IDS`

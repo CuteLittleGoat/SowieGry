@@ -477,7 +477,14 @@ function paintAreaTile(context, x, y, tile) {
     return;
   }
   const wet = (tile.wet || 0) > 0;
-  roundRect(context, x + 0.05, y + 0.08, 0.9, 0.86, 0.16, wet ? COLORS.soilWet : COLORS.soil, LINE);
+  if (tile.t === "stol") {
+    // Stół uprawny w szklarni: drewniana rama na nóżkach, w środku skrzynka z ziemią (niżej — jak grządka).
+    for (const lx of [0.12, 0.8]) roundRect(context, x + lx, y + 0.8, 0.08, 0.17, 0.03, COLORS.woodDark, LINE * 0.7);
+    roundRect(context, x + 0.03, y + 0.05, 0.94, 0.82, 0.12, COLORS.wood, LINE);
+  }
+  if (tile.t === "stol")
+    roundRect(context, x + 0.11, y + 0.12, 0.78, 0.68, 0.1, wet ? COLORS.soilWet : COLORS.soil, LINE * 0.8);
+  else roundRect(context, x + 0.05, y + 0.08, 0.9, 0.86, 0.16, wet ? COLORS.soilWet : COLORS.soil, LINE);
   // Górna krawędź jaśniejsza (grządka jest lekko wypukła) i trzy bruzdy.
   roundRect(context, x + 0.12, y + 0.13, 0.76, 0.12, 0.06, wet ? COLORS.soilWetLight : COLORS.soilLight, 0);
   context.strokeStyle = wet ? COLORS.soilWetRow : COLORS.soilRow;
