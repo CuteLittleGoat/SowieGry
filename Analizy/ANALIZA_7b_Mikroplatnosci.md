@@ -571,6 +571,10 @@ Otwarcie jajka to krótka animacja pękającej skorupki.
    tryb bez końca i dodatkowe ruchy / życia w sklepie. Dziś ruchy w Trójkach są na liście „nie sprzedajemy” (wyżej),
    a Trójki nie mają żyć — przy aktualizacji ustalimy, czy to sklep za piórka, czy za Wypluffki, i jak zostawić
    zasadę „bez płać, żeby wygrać” (np. ruchy tylko w trybie bez końca, a nie w 45 poziomach).
+   **Doprecyzowanie z 2026-12-01** („Doprecyzuję kierunek rozwoju Sowich Trójek: Trzeba będzie dorobić kilka/kilkanaście nowych poziomów. W każdym, tak jak do tej pory, jest możliwość zdobycia do trzech gwiazdek. Każdy z tych poziomów musi dać się przejść na trzy gwiazdki bez dodatkowych ruchów. Do tego ma być tryb "endless". Endless będzie musiał być jakoś losowo generowany i do niego będziemy sprzedawać ruchy w sklepie za mikropłatności. W trybie "endless" nie będzie gwiazdek do zdobycia.”): ruchy za Wypluffki będą **tylko w trybie bez końca** (losowana plansza,
+   bez gwiazdek); poziomy z gwiazdkami — także nowe — muszą dać się przejść na 3 gwiazdki bez dodatkowych ruchów, więc
+   zasada „bez płać, żeby wygrać” zostaje tam, gdzie są gwiazdki. Wiersz „ruchy… w Sowich Trójkach” w tabeli wyżej
+   dotyczy poziomów z gwiazdkami; przy aktualizacji Trójek test katalogu dostanie wyjątek „ruchy — tryb bez końca”.
 
 **Test automatyczny pilnuje tego katalogu:** każda rzecz za Wypluffki należy do kategorii „wygląd” albo do listy dwóch
 wyjątków (lista dozwolonych rodzajów) i nie ma żadnego pola, które gry czytają jako działanie (mnożnik, czas, liczba, zasięg).

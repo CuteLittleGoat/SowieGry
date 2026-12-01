@@ -612,6 +612,13 @@ są na mapie; za każde 10 gwiazdek — pochwała Sówki (krótka animacja na ma
 - **Przy aktualizacji Trójek** (prośba z 2026-12-01: „Dopisz też, że przy aktualizacji Sowich Trójek trzeba będzie pomyśleć nad "endless mode" i dodatkowymi ruchami/życiami w sklepie.”): tryb bez końca i **dodatkowe ruchy / życia w sklepie** —
   do przemyślenia razem z zasadami (dziś bez żyć — decyzja 4; ruchów nie sprzedajemy za Wypluffki — Analiza 7b,
   rozdz. 10, punkt 5): czy sklep za piórka, czy za Wypluffki, i czy tylko w trybie bez końca.
+- **Kierunek aktualizacji — doprecyzowanie z 2026-12-01** („Doprecyzuję kierunek rozwoju Sowich Trójek: Trzeba będzie dorobić kilka/kilkanaście nowych poziomów. W każdym, tak jak do tej pory, jest możliwość zdobycia do trzech gwiazdek. Każdy z tych poziomów musi dać się przejść na trzy gwiazdki bez dodatkowych ruchów. Do tego ma być tryb "endless". Endless będzie musiał być jakoś losowo generowany i do niego będziemy sprzedawać ruchy w sklepie za mikropłatności. W trybie "endless" nie będzie gwiazdek do zdobycia.”):
+  - **Nowe poziomy** (kilka–kilkanaście, np. nowy rozdział): gwiazdki 1–3 jak dotąd; **każdy da się przejść na 3 gwiazdki
+    bez dodatkowych ruchów** — symulator poziomów (rozdz. 15.2) sprawdza, że trzy gwiazdki są osiągalne w limicie ruchów.
+  - **Tryb bez końca**: plansza **losowana** z ziarnem (rodzaje kafelków, przeszkody i cele dobierane w miarę postępu),
+    **bez gwiazdek** — liczy się wynik (rekord punktów).
+  - **Ruchy za Wypluffki tylko w trybie bez końca** (Sowi Butik): gdy ruchy się kończą, można dokupić kilka i grać dalej;
+    w poziomach z gwiazdkami ruchów nie da się kupić.
 - **Wyzwanie dnia:** jeden poziom dnia z rekordem punktów (platforma ma już wyzwania dnia w grach zręcznościowych).
 - **Kolejne rozdziały** po 15 poziomów i Dymek Pracu.
 - **Nowe zdjęcia w Galerii** (decyzja 8): zdjęcia **sów, kóz, wielorybów i roślin ozdobnych** z Pexels za cele

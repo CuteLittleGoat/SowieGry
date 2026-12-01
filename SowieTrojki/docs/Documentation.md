@@ -810,6 +810,10 @@ i **dodatkowe ruchy / życia w sklepie**. Do przemyślenia razem z zasadami: dzi
 jeszcze raz, z prezentem +3 ruchy), a ruchów nie sprzedajemy za Wypluffki (Analiza 7b, rozdz. 10, punkt 5) — trzeba
 ustalić, czy to sklep za piórka, czy za Wypluffki, i czy tylko w trybie bez końca. W kodzie nic się jeszcze nie zmienia.
 
+**Doprecyzowanie (2026-12-01):** kilka–kilkanaście **nowych poziomów** z gwiazdkami 1–3, każdy do przejścia na 3
+gwiazdki **bez dodatkowych ruchów**; **tryb bez końca** z planszą losowaną (ziarno), **bez gwiazdek**; **ruchy za
+Wypluffki** w Sowim Butiku **tylko do trybu bez końca**.
+
 ## Dodatek A — kod grafik
 
 ### `assets/svg/trojki/truskawka.svg`

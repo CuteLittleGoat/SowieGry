@@ -267,7 +267,8 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
   przeloty i przeciąganie 35–37 kl./s, jak przed F6. Symulator 120 dni: kamienie milowe bez zmian (bez zmian cen).
 - **Zapisane na przyszłość** (bez zmian w grach): w etapach z walką poziom „Obroń kozę przed pająkami” (N2c) i „Packa
   na muchy” za Wypluffki — mocniejsza, na kilka użyć (N2d); przy aktualizacji Sowich Trójek — tryb bez końca
-  i dodatkowe ruchy / życia w sklepie, do ustalenia razem z zasadą „bez płać, żeby wygrać” (N3a).
+  i dodatkowe ruchy / życia w sklepie (N3a) — doprecyzowane (N3b): nowe poziomy do przejścia na 3 gwiazdki bez
+  dodatkowych ruchów, losowany tryb bez końca bez gwiazdek, ruchy za Wypluffki tylko w nim.
 - Testy: 497 jednostkowych, Farma na 5 telefonach — 70 przeglądarkowych (nowy: zadania cioci, festyn, dach z Gniazdka,
   muzyka według miejsca, zima).
 - **Dla Ciebie:** jeden test całego podglądu — **F8** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md). Twoje uwagi
