@@ -2,23 +2,14 @@
 // narzędzia nie zajmują plecaka), miejsca na nasiona i przedmioty (2 na start, 4 po „Szerokim pasku”) i plecak — razem
 // 6 (8) przycisków, każdy ≥ 44 px, więc mieszczą się na ekranie 320 px. Automatyczne narzędzie (domyślnie): gra sama
 // wybiera narzędzie dla stukniętego kafelka, a wybór na pasku decyduje tylko o rodzaju nasion. Stuknięcie narzędzia
-// = „używaj tylko tego”, drugie stuknięcie = znowu automat. Pasek poziomu narzędzia (kolor) widać zawsze.
+// = „używaj tylko tego”, drugie stuknięcie = znowu automat. Pasek poziomu narzędzia (kolor) widać zawsze. Ikony są
+// rysowane na płótnie (etap F6 — render/art/items.js): narzędzie w kolorze poziomu albo narzędzie za Wypluffki, plecak
+// ze znaczkiem, gdy zostały ≤ 2 wolne miejsca („2”) albo jest pełny („!”).
 import { CAN_CAPACITY, LEVEL_COLORS, TOOLS, itemInfo } from "../data/items.js";
 import { premiumFor, waterLeft } from "../sim/actions.js";
+import { bagFree, bagStatus } from "../sim/bag.js";
 
 export const BAR_TOOLS = Object.freeze(["konewka", "motyka", "sierp"]);
-
-// Proste ikony narzędzi (rysunki zastępcze F2; ostateczne SVG — F3).
-const ICONS = Object.freeze({
-  konewka:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20h22v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#4d9de0" stroke="#3b2f4a" stroke-width="3"/><path d="M32 24l10-8" stroke="#3b2f4a" stroke-width="4" stroke-linecap="round"/><path d="M14 20a7 7 0 0 1 14 0" fill="none" stroke="#3b2f4a" stroke-width="3"/><circle cx="43" cy="14" r="3" fill="#5cc8e8"/></svg>',
-  motyka:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 40L34 12" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/><path d="M28 8h14l-4 9H26z" fill="#c9c3d3" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/></svg>',
-  sierp:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8a14 14 0 0 1 2 24" fill="none" stroke="#c9c3d3" stroke-width="7" stroke-linecap="round"/><path d="M30 8a14 14 0 0 1 2 24" fill="none" stroke="#3b2f4a" stroke-width="2"/><path d="M28 32L14 42" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/></svg>',
-  plecak:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="12" width="28" height="30" rx="8" fill="#ff9d4d" stroke="#3b2f4a" stroke-width="3"/><path d="M18 12a6 6 0 0 1 12 0" fill="none" stroke="#3b2f4a" stroke-width="3"/><rect x="16" y="26" width="16" height="10" rx="3" fill="#f4c542" stroke="#3b2f4a" stroke-width="2"/></svg>',
-});
 
 /**
  * Przedmioty na pasku (bez narzędzi): najpierw wybrane nasiona / przedmiot, potem ostatnio używane, potem reszta
@@ -44,8 +35,17 @@ function levelBar(level) {
   return `<i class="farma-level" style="background:${color}"></i>`;
 }
 
-/** Rysuje pasek w `node`. `handlers`: { onTool(tool), onItem(key), onBag() }; `picture(key)` → węzeł obrazka. */
-export function renderToolbar(node, state, ui, handlers, { picture = () => null } = {}) {
+/**
+ * Rysuje pasek w `node`. `handlers`: { onTool(tool), onItem(key), onBag() }; `picture(key)` → węzeł obrazka przedmiotu,
+ * `toolIcon(tool, level, premiumId)` → węzeł ikony narzędzia, `bagIcon(status)` → węzeł ikony plecaka.
+ */
+export function renderToolbar(
+  node,
+  state,
+  ui,
+  handlers,
+  { picture = () => null, toolIcon = () => null, bagIcon = () => null } = {},
+) {
   node.replaceChildren();
   for (const tool of BAR_TOOLS) {
     const premium = premiumFor(state, tool);
@@ -57,7 +57,9 @@ export function renderToolbar(node, state, ui, handlers, { picture = () => null 
     slot.setAttribute("aria-pressed", String(ui.tool === tool));
     const name = premium ? premium.name : TOOLS[tool].names[level];
     slot.setAttribute("aria-label", `${name}${ui.tool === tool ? " (wybrane)" : ""}`);
-    slot.innerHTML = `${ICONS[tool]}${levelBar(premium ? premium.level : level)}`;
+    const icon = toolIcon(tool, level, premium?.id || null);
+    if (icon) slot.append(icon);
+    slot.insertAdjacentHTML("beforeend", levelBar(premium ? premium.level : level));
     if (tool === "konewka") {
       const capacity = CAN_CAPACITY[Math.min(CAN_CAPACITY.length - 1, level)];
       const left = premium?.bottomless ? Infinity : waterLeft(state);
@@ -107,8 +109,21 @@ export function renderToolbar(node, state, ui, handlers, { picture = () => null 
   bag.type = "button";
   bag.className = "farma-slot-button is-bag";
   bag.dataset.bag = "";
-  bag.setAttribute("aria-label", "Plecak");
-  bag.innerHTML = ICONS.plecak;
+  const status = bagStatus(state);
+  bag.dataset.status = status;
+  const free = bagFree(state);
+  bag.setAttribute(
+    "aria-label",
+    status === "pelny" ? "Plecak (pełny)" : status === "prawie" ? `Plecak (wolne miejsca: ${free})` : "Plecak",
+  );
+  const image = bagIcon(status);
+  if (image) bag.append(image);
+  if (status !== "ok") {
+    const badge = document.createElement("span");
+    badge.className = "farma-bag-badge";
+    badge.textContent = status === "pelny" ? "!" : String(free);
+    bag.append(badge);
+  }
   bag.addEventListener("click", () => handlers.onBag());
   node.append(bag);
 }

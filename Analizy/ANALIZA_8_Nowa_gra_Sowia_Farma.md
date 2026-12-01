@@ -986,7 +986,8 @@ Rozdzielenie testów w GitHubie (T0) robię już przed Dziuplą (rozdz. 17.4). P
 **Stan budowy:** F1 ✅ 2026-11-29 i F2 ✅ 2026-11-30 (test F1 zaliczony 2026-11-30); F4 ✅ 2026-12-01 — wnętrza domu
 i szklarni na płótnie (bez osobnego obrazka — decyzja właściciela z 2026-11-30: grafiki wstępnie zaakceptowane, jeden
 test na końcu); F5 ✅ 2026-12-01 — ulica Sowiogrodu na płótnie (drogowskaz, sklepy z mieszkańcami, tablica, port
-z targiem i Heniem); F3 ✅ 2026-11-30 — grafiki
+z targiem i Heniem); F6 ✅ 2026-12-01 — ekwipunek (rysowane ikony, plecak w grupach, „Plecak pełny!” z przyciskiem,
+skrzynia w obie strony, zasięg zraszaczy i strachów; „Posortuj” zastąpiły stałe grupy); F3 ✅ 2026-11-30 — grafiki
 zaakceptowane ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png)), do tego lądowanie tylko na wolnych
 kafelkach z omijaniem budynków przy przeciąganiu i roślina premium Kalafior (nasiona za Wypluffki)
 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej

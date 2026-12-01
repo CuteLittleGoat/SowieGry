@@ -144,7 +144,8 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   przeciąganiu palcem okrąża dom i szklarnię), a w Sowim Butiku będą nasiona rośliny premium — Kalafiora, który rośnie
   o każdej porze roku. Dom i szklarnia mają już wnętrza (drzwi prowadzą do środka: doniczki na parapetach,
   łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to ulica ze sklepami, mieszkańcami, tablicą
-  ogłoszeń i portem z targiem, a **farma nie zapisuje się** (po odświeżeniu — nowa).
+  ogłoszeń i portem z targiem, plecak ma rzeczy w grupach z rysunkami i ostrzega, gdy jest pełny, a **farma nie
+  zapisuje się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 

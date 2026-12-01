@@ -14,6 +14,7 @@ import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js"
 import { drawBoar, drawPigeon } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
 import { drawTown } from "./town.js";
+import { roundRectPath } from "./art/kit.js";
 import { rank } from "../sim/economy.js";
 import {
   drawAreaTile,
@@ -75,7 +76,18 @@ export function createWorldRenderer({
     camera.y = scene.h <= rect.h ? scene.h / 2 : Math.max(halfH, Math.min(scene.h - halfH, camera.y));
   }
 
-  function drawAreas(scene, state, rect, ppu, time) {
+  // Podgląd zasięgu urządzeń (etap F6): kolorowa nakładka na kafelkach, które już podlewają zraszacze (niebieska) albo
+  // pilnują strachy (fioletowa) — gdy w ręku jest zraszacz albo strach.
+  const COVERAGE_TINT = Object.freeze({ zraszacz: "rgba(92, 200, 232, 0.38)", strach: "rgba(167, 123, 217, 0.32)" });
+
+  function drawCoverage(item, coverage) {
+    if (!coverage || !coverage.areas[item.areaId]?.has(item.index)) return;
+    context.fillStyle = COVERAGE_TINT[coverage.kind] || COVERAGE_TINT.zraszacz;
+    roundRectPath(context, item.x + 0.06, item.y + 0.06, 0.88, 0.88, 0.16);
+    context.fill();
+  }
+
+  function drawAreas(scene, state, rect, ppu, time, coverage = null) {
     const rows = [];
     for (const [areaId, origin] of Object.entries(scene.areas)) {
       const area = state.areas[areaId];
@@ -84,7 +96,7 @@ export function createWorldRenderer({
         const x = origin.x + (index % area.w);
         const y = top + Math.floor(index / area.w);
         if (x < rect.x - 1 || x > rect.x + rect.w + 1 || y < rect.y - 2 || y > rect.y + rect.h + 1) return;
-        rows.push({ areaId, tile, x, y });
+        rows.push({ areaId, tile, x, y, index });
       });
     }
     // Wnętrza: doniczki na parapetach i półkach, donice, palmiarnia, staw (miejsca nazwane z zapisu).
@@ -96,7 +108,10 @@ export function createWorldRenderer({
     rows.sort((a, b) => a.y - b.y || a.x - b.x);
     for (const item of rows) {
       if (item.slot) drawSlot(context, item.slot, item.tile);
-      else drawAreaTile(context, item.x, item.y, item.tile, ppu);
+      else {
+        drawAreaTile(context, item.x, item.y, item.tile, ppu);
+        drawCoverage(item, coverage);
+      }
     }
     for (const item of rows) {
       const { tile, x, y, areaId } = item;
@@ -303,6 +318,7 @@ export function createWorldRenderer({
       scared = [],
       letters = false,
       evening = 0,
+      coverage = null,
     }) {
       const layout = view.layout();
       const ppu = layout.scale * layout.pixelRatio * (camera.zoom || 1);
@@ -329,7 +345,7 @@ export function createWorldRenderer({
         }
         drawGround(scene, state, rect, letters, ppu);
       });
-      timed("grzadki", () => drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time));
+      timed("grzadki", () => drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time, coverage));
       timed("szkodniki", () => drawPests(scene, state, time, scared));
       drawTarget(target);
       drawPath(path);

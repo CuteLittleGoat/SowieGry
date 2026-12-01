@@ -1,0 +1,88 @@
+// Sowia Farma — obrazki ekwipunku z pamięci (etap F6): ikony przedmiotów (plecak, skrzynia, pasek, sklepy, targ)
+// i narzędzi paska rysowane raz do małych płócien (render/art/items.js) i zapamiętane po kluczu i rozmiarze — jak
+// rośliny w render/crops.js. Rośliny bez rysunku F3 (szklarnia, dom) biorą obrazek z painter-a roślin: plon i kwiat —
+// cała roślina (etap 4), sadzonka — młoda roślina (etap 2; domowa w doniczce), nasiona — w okienku torebki.
+import { itemInfo } from "../data/items.js";
+import { CROP_BOX } from "./crops.js";
+import { paintBagIcon, paintItemIcon, paintQualityBadge, paintToolIcon } from "./art/items.js";
+
+/**
+ * Painter ikon: `crops` — painter roślin (createCropPainter), `createCanvas(w, h)` — nowe płótno (w testach — atrapa).
+ * Płótna mają `px` × `px` pikseli urządzenia; skala CSS ustawia wywołujący (ui/).
+ */
+export function createItemPainter({
+  crops,
+  createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height }),
+  limit = 300,
+} = {}) {
+  const cache = new Map();
+  let drawn = 0;
+
+  function remember(key, px, paint) {
+    const size = Math.max(8, Math.round(px));
+    const id = `${key}|${size}`;
+    let canvas = cache.get(id);
+    if (!canvas) {
+      if (cache.size >= limit) cache.clear();
+      canvas = createCanvas(size, size);
+      const context = canvas.getContext("2d");
+      context.save();
+      context.scale(size, size);
+      paint(context, size);
+      context.restore();
+      cache.set(id, canvas);
+      drawn += 1;
+    }
+    return canvas;
+  }
+
+  /**
+   * Obrazek rośliny z painter-a roślin: `cx` — środek, `ground` — linia ziemi (dno doniczki) w kwadracie jednostkowym,
+   * `unit` — kafelek rośliny w ułamku ikony (to, co wystaje poza ikonę, się obcina).
+   */
+  function plantInto(context, size, plantId, stage, cx, ground, unit) {
+    if (!crops) return;
+    const source = crops.canvasFor(plantId, stage, unit * size);
+    const width = source.width / size;
+    const height = source.height / size;
+    context.drawImage(source, cx - width / 2, ground + CROP_BOX.base * unit - height, width, height);
+  }
+
+  return {
+    /** Ikona przedmiotu `key` (klucz z plecaka) — płótno `px` × `px`. */
+    canvasFor(key, px) {
+      return remember(`item:${key}`, px, (context, size) => {
+        const info = itemInfo(key);
+        if (paintItemIcon(context, info)) return;
+        if (!info.plant) {
+          // Nieznany przedmiot — kółko, żeby miejsce nie było puste.
+          context.beginPath();
+          context.arc(0.5, 0.5, 0.22, 0, Math.PI * 2);
+          context.fillStyle = "#c9c3d3";
+          context.fill();
+          return;
+        }
+        if (info.kind === "nasiona") plantInto(context, size, info.id, 4, 0.5, 0.74, 0.3);
+        else if (info.kind === "sadzonka") plantInto(context, size, info.id, 2, 0.5, 0.94, 0.95);
+        else {
+          plantInto(context, size, info.id, 4, 0.5, 0.92, 0.62);
+          paintQualityBadge(context, info.quality);
+        }
+      });
+    },
+    /** Ikona narzędzia paska (poziom 0–4, `premiumId` — narzędzie za Wypluffki). */
+    toolCanvas(tool, level, premiumId, px) {
+      return remember(`tool:${tool}:${level}:${premiumId || ""}`, px, (context) =>
+        paintToolIcon(context, tool, level, premiumId),
+      );
+    },
+    /** Ikona plecaka; `warn` — "ok", "prawie" albo "pelny" (pełny — wystające plony). */
+    bagCanvas(warn, px) {
+      return remember(`bag:${warn === "pelny" ? "pelny" : "ok"}`, px, (context) => paintBagIcon(context, warn));
+    },
+    clear() {
+      cache.clear();
+    },
+    stats: () => ({ drawn, size: cache.size }),
+  };
+}

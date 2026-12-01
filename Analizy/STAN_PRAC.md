@@ -223,6 +223,22 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
   sklepy, zamknięta Kwiaciarnia, tablica z rangą, powrót drogowskazem).
 - Dalej: **F6 — ekwipunek** (plony z rysunkami w plecaku i skrzyni, ikony narzędzi, urządzenia na mapie).
 
+**2026-12-01 (Sowia Farma — etap F6: ekwipunek; Twoje polecenie: „Kontynuuj pracę.”):**
+- **Rysowane ikony** w tym samym stylu co rośliny: narzędzia na pasku zmieniają kolor z poziomem (zwykłe, miedziane,
+  srebrne, złote, tęczowe), narzędzia za Wypluffki mają własne rysunki (konewka-czajniczek, konewka-humbak, złota
+  łopatka, sierp-księżyc), a w plecaku, skrzyni, sklepach, na targu i na tablicy są obrazki plonów (z gwiazdkami
+  jakości), torebki nasion, worki nawozów, zraszacze, strachy, piórko i trufla.
+- **Plecak w grupach** (nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia, specjalne) z kreską zapełnienia.
+  Na przycisku plecaka liczba wolnych miejsc, gdy zostały 1–2, i czerwony „!”, gdy jest pełny; przy pełnym — nad
+  paskiem **„Plecak pełny!”** z przyciskiem **„Otwórz plecak”** (roślina czeka na grządce, nic nie ginie).
+- **Skrzynia w obie strony**: „Do plecaka” i „Do skrzyni” dla każdego stosu oraz „Odłóż wszystkie plony”.
+- **Zasięg urządzeń**: z zraszaczem w ręku grządki, które już podlewa inny zraszacz, są niebieskie, ze strachem —
+  pilnowane grządki są fioletowe; podpowiedź mówi, co znaczy kolor.
+- W „Jak grać?” nowa karta „Plecak i skrzynia”.
+- Testy: 487 jednostkowych (nowe: ekwipunek), Farma na 5 telefonach — 60 przeglądarkowych (nowy: ekwipunek —
+  ikony, grupy, pełny plecak z przyciskiem, skrzynia, niebieski zasięg zraszacza sprawdzony na pikselach).
+- Dalej: **F7 — gołębie i dziki w docelowych grafikach, pełna pogoda**.
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
@@ -500,7 +516,8 @@ Bez zmian w kodzie gier.
 | F3 | Sowia Farma — grafiki farmy (rośliny pola i ogrodu z etapami i plonami, podłoże, płoty, dom, szklarnia, obiekty, urządzenia; `ANALIZA_8_farma_grafiki_F3.png`), Sówka ląduje tylko na wolnych kafelkach i okrąża budynki przy przeciąganiu, roślina premium Kalafior (nasiona za Wypluffki, z niespodzianką) | ✅ 2026-11-30 — grafiki zaakceptowane; **dla Ciebie:** test F3 (`TESTY_NA_TELEFONIE.md`) |
 | F4 | Sowia Farma — wnętrza domu (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania) i szklarni (stoły jak grządki, palmiarnia, staw) jako sceny na płótnie | ✅ 2026-12-01 — na `main` |
 | F5 | Sowia Farma — ulica Sowiogrodu na płótnie: drogowskaz z farmy, pięć sklepów z mieszkańcami (zamknięte z kłódką rangi), tablica ogłoszeń, port z pomostem, straganem targu i humbakiem Heniem | ✅ 2026-12-01 — na `main` |
-| F6–F10 | Sowia Farma — ekwipunek i rozbudowy na mapie, pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
+| F6 | Sowia Farma — ekwipunek: rysowane ikony narzędzi (kolor poziomu, narzędzia za Wypluffki) i rzeczy, plecak w grupach z kreską zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, zasięg zraszaczy i strachów na mapie | ✅ 2026-12-01 — na `main` |
+| F7–F10 | Sowia Farma — pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w

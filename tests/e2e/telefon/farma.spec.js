@@ -476,3 +476,89 @@ test("Sowia Farma: Sówka nie ląduje na ścianie domu — stuknięcie w ścian�
   for (const tile of trail) expect(await free([tile.x, tile.y]), `lądowanie (${tile.x}, ${tile.y})`).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Plecak pełny!” z przyciskiem, skrzynia w obie strony, zasięg zraszacza", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  // Pasek: narzędzia i plecak to rysunki na płótnie (z pamięci), nasiona na pasku też.
+  await expect(page.locator('[data-tool="konewka"] canvas.farma-icon')).toBeVisible();
+  await expect(page.locator("[data-bag] canvas.farma-icon")).toBeVisible();
+  await expect(page.locator('[data-item^="nasiona:"] canvas.farma-icon').first()).toBeVisible();
+  // Plecak w grupach z paskiem zapełnienia.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.give("plon:marchew", 3);
+    F.give("nawoz:kompost", 2);
+    F.give("zraszacz:1", 2);
+    F.give("trufla", 1);
+  });
+  await page.locator("[data-bag]").click();
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.locator(".farma-capacity")).toContainText("Plecak:");
+  for (const group of ["nasiona", "plony", "nawozy", "urzadzenia", "specjalne"])
+    await expect(sheet.locator(`[data-group="${group}"]`)).toBeVisible();
+  await expect(sheet.locator('[data-item="plon:marchew"] canvas.farma-icon')).toBeVisible();
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  // Zasięg zraszacza: zraszacz na polu, w ręku drugi — sąsiednie grządki dostają niebieską nakładkę, podpowiedź mówi,
+  // co znaczy kolor.
+  const spot = await farm(page, () => {
+    const F = window.SowiaFarma;
+    // Pole 4 × 4: zraszacz na (1, 1), sprawdzamy sąsiada z prawej (2, 1).
+    F.setTile("pole", 5, { t: "grzadka", plant: null, obj: "zraszacz:1" });
+    F.setTile("pole", 6, { t: "grzadka", plant: null });
+    const tile = F.areaTile("pole", 6);
+    F.focus(tile.x, tile.y + 1);
+    F.settle();
+    return tile;
+  });
+  const before = await farm(page, ([x, y]) => window.SowiaFarma.pixel(x, y), [spot.x + 0.5, spot.y + 0.3]);
+  // Urządzenia nie mają stałego miejsca na pasku — bierze się je z plecaka („Weź”), wtedy pojawiają się na pasku.
+  await page.locator("[data-bag]").click();
+  await sheet.locator('[data-pick="zraszacz:1"]').click();
+  await expect(page.locator('[data-item="zraszacz:1"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-hint]")).toContainText("Niebieskie pola już podlewa zraszacz");
+  await expect
+    .poll(async () => {
+      const after = await farm(page, ([x, y]) => window.SowiaFarma.pixel(x, y), [spot.x + 0.5, spot.y + 0.3]);
+      return after[2] - after[0] - (before[2] - before[0]);
+    })
+    .toBeGreaterThan(20);
+  await page.locator('[data-item="zraszacz:1"]').click();
+  // Pełny plecak: zbiór się nie udaje, plon czeka na grządce, nad paskiem „Plecak pełny!” z przyciskiem.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    // 5 zajętych miejsc (rzodkiewka z prezentu, marchew, kompost, zraszacze, trufla) + 7 rodzajów nasion = 12 z 12.
+    const ids = ["ziemniak", "pomidor", "ogorek", "salata", "groszek", "czosnek", "dynia"];
+    for (const id of ids) F.give(`nasiona:${id}`, 1);
+    // Dojrzała rzodkiewka — jej plonu nie ma w plecaku, więc potrzebne nowe miejsce (do stosu marchwi by weszło).
+    F.setTile("pole", 12, { t: "grzadka", plant: "rzodkiewka", age: 20, harvests: 0, sown: 1 });
+    const tile = F.areaTile("pole", 12);
+    F.focus(tile.x, tile.y + 1);
+  });
+  await expect(page.locator("[data-bag]")).toHaveAttribute("data-status", "pelny");
+  await expect(page.locator("[data-bag] .farma-bag-badge")).toHaveText("!");
+  const ripe = await farm(page, () => window.SowiaFarma.areaTile("pole", 12));
+  await clickTile(page, ripe.x, ripe.y);
+  expect((await tileOf(page, "pole", 12)).plant).toBe("rzodkiewka");
+  await expect(page.locator("[data-bag-alert]")).toBeVisible();
+  await page.locator("[data-bag-alert]").click();
+  await expect(page.getByRole("heading", { name: "Plecak" })).toBeVisible();
+  await expect(sheet.locator(".farma-warn")).toBeVisible();
+  await expect(sheet.locator('.farma-capacity[data-status="pelny"]')).toBeVisible();
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  // Skrzynia w domu: trufla do skrzyni i z powrotem; „Odłóż wszystkie plony” robi miejsce w plecaku.
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  await farm(page, () => window.SowiaFarma.focus(6, 5));
+  await clickTile(page, 7, 3);
+  await expect(page.getByRole("heading", { name: "Skrzynia" })).toBeVisible();
+  await sheet.locator('[data-move="do-skrzyni:trufla"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().chest.trufla)).toBe(1);
+  await sheet.locator('[data-move="do-plecaka:trufla"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().bag.trufla)).toBe(1);
+  await sheet.getByRole("button", { name: "Odłóż wszystkie plony" }).click();
+  expect(await farm(page, () => window.SowiaFarma.state().chest["plon:marchew"])).toBe(3);
+  await expect(page.locator("[data-bag]")).not.toHaveAttribute("data-status", "pelny");
+  expect(errors).toEqual([]);
+});

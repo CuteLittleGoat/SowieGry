@@ -15,6 +15,7 @@ import {
   SICKLE_DOUBLE,
   SPRINKLERS,
   isCrop,
+  sprinklerCells,
   toolArea,
 } from "../data/items.js";
 import { SURPRISES, cropKey, inSeason, plantById, seedKey } from "../data/plants.js";
@@ -236,6 +237,40 @@ export function place(state, areaId, index, key) {
   if (!takeFrom(state.bag, key, 1)) return fail("brak-przedmiotu");
   tile.obj = key;
   return { ok: true, type: "place", areaId, index, key };
+}
+
+/**
+ * Zasięg urządzeń `kind` ("zraszacz" — kafelki podlewane rano, jak w sim/day.js; "strach" — kafelki, które gołębie
+ * omijają, jak w sim/pests.js) w każdym miejscu uprawy: { areaId: Set(indeksów kafelków) } — bez kafelków samych
+ * urządzeń. Do podglądu na mapie, gdy w ręku jest zraszacz albo strach (etap F6).
+ */
+export function deviceCoverage(state, kind) {
+  const result = {};
+  for (const [areaId, area] of Object.entries(state.areas)) {
+    if (!area?.w) continue;
+    const tiles = tilesOf(area);
+    const covered = new Set();
+    tiles.forEach((tile, index) => {
+      const [objKind, level] = String(tile.obj || "").split(":");
+      if (objKind !== kind) return;
+      const { x, y } = coords(area, index);
+      if (kind === "zraszacz") {
+        for (const [cx, cy] of sprinklerCells(Number(level), x, y)) {
+          const target = indexAt(area, cx, cy);
+          if (target >= 0) covered.add(target);
+        }
+      } else if (kind === "strach" && SCARECROWS[level]) {
+        tiles.forEach((_, other) => {
+          const at = coords(area, other);
+          if (other !== index && Math.hypot(at.x - x, at.y - y) <= SCARECROWS[level].radius) covered.add(other);
+        });
+      }
+    });
+    for (const [index, tile] of tiles.entries())
+      if (String(tile.obj || "").startsWith(`${kind}:`)) covered.delete(index);
+    if (covered.size) result[areaId] = covered;
+  }
+  return result;
 }
 
 /** Zabranie urządzenia z kafelka do plecaka. */

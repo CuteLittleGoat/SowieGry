@@ -206,11 +206,6 @@ button.farma-chip {
   cursor: pointer;
 }
 
-.farma-slot-button svg {
-  width: 32px;
-  height: 32px;
-}
-
 .farma-slot-button[aria-pressed="true"] {
   background: #fff6e3;
   box-shadow:
@@ -271,20 +266,84 @@ button.farma-chip {
   background: var(--fiolet);
 }
 
-.farma-item-badge {
-  font-size: 24px;
-}
-
 .farma-slot-button canvas {
   max-width: 40px;
   max-height: 46px;
 }
 
-.farma-slot-button canvas.is-seed {
-  padding: 2px;
+/* Plecak prawie pełny (≤ 2 wolne miejsca) — pomarańczowy znaczek z liczbą, pełny — czerwony „!” i pulsowanie (F6). */
+.farma-bag-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  min-width: 16px;
+  padding: 0 3px;
   border-radius: 8px;
-  background: #fff6e3;
-  box-shadow: inset 0 0 0 2px #c9a47e;
+  color: var(--bialy);
+  background: #f08a3a;
+  font-size: 11px;
+  font-weight: var(--czcionka-pogrubiona);
+  line-height: 16px;
+}
+
+.farma-slot-button[data-status="pelny"] {
+  box-shadow:
+    0 3px 8px rgba(59, 47, 74, 0.16),
+    inset 0 0 0 3px #e8465a;
+  animation: farma-bag-pulse 1.2s ease-in-out infinite;
+}
+
+.farma-slot-button[data-status="pelny"] .farma-bag-badge {
+  background: #e8465a;
+}
+
+@keyframes farma-bag-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farma-slot-button[data-status="pelny"] {
+    animation: none;
+  }
+}
+
+.sowie-reduced-effects .farma-slot-button[data-status="pelny"] {
+  animation: none;
+}
+
+/* Ostrzeżenie „Plecak pełny!” nad paskiem z przyciskiem „Otwórz plecak” (rozdz. 12). */
+.farma-bag-alert {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--kontur);
+  background: #fff1e8;
+  box-shadow:
+    0 4px 12px rgba(59, 47, 74, 0.2),
+    inset 0 0 0 3px #e8465a;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.farma-bag-alert[hidden] {
+  display: none;
+}
+
+.farma-bag-alert strong {
+  color: #c2334a;
+  text-decoration: underline;
 }
 
 /* ---------- Noc ---------- */
@@ -520,9 +579,54 @@ button.farma-chip {
   font-weight: var(--czcionka-pogrubiona);
 }
 
-.farma-premium h3 {
+.farma-premium h3,
+.farma-group h3 {
   margin: 12px 0 6px;
   font-size: 16px;
+}
+
+.farma-group:first-of-type h3 {
+  margin-top: 6px;
+}
+
+/* Pasek zapełnienia plecaka i skrzyni (F6): napis i kreska — zielona, pomarańczowa (prawie pełny), czerwona (pełny). */
+.farma-capacity {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 6px;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-capacity-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(59, 47, 74, 0.12);
+}
+
+.farma-capacity-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #3fae6a;
+}
+
+.farma-capacity[data-status="prawie"] .farma-capacity-bar b {
+  background: #f08a3a;
+}
+
+.farma-capacity[data-status="pelny"] .farma-capacity-bar b {
+  background: #e8465a;
+}
+
+.farma-warn {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: #c2334a;
+  background: #fff1e8;
+  font-weight: var(--czcionka-pogrubiona);
 }
 
 /* ---------- Telefon poziomo i komputer: pasek po prawej w kolumnie ---------- */

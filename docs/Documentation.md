@@ -19,7 +19,9 @@ Siódma gra — **Sowia Farma** (folder `SowiaFarma/`, identyfikator `farma`, pr
 `SowiaFarma/` (etapy F1 — logika, F2 — świat i sterowanie, F3 — docelowe grafiki farmy w `SowiaFarma/render/ground.js`
 i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku `Analizy/ANALIZA_8_farma_grafiki_F3.png`; F4 — wnętrza
 domu i szklarni jako sceny na płótnie, `SowiaFarma/data/scenes.js` i `SowiaFarma/render/interior.js`; F5 — ulica
-miasteczka Sowiogród jako scena, `SowiaFarma/data/town.js` i `SowiaFarma/render/town.js`; Sówka ląduje
+miasteczka Sowiogród jako scena, `SowiaFarma/data/town.js` i `SowiaFarma/render/town.js`; F6 — ekwipunek:
+rysowane ikony (`SowiaFarma/render/art/items.js`, `SowiaFarma/render/items.js`), plecak w grupach, ostrzeżenie
+„Plecak pełny!”, skrzynia w obie strony, zasięg zraszaczy i strachów; Sówka ląduje
 tylko na wolnych kafelkach i przy przeciąganiu okrąża budynki; roślina premium Kalafior z nasionami za Wypluffki,
 o każdej porze roku — z 20% siewów wyrasta niespodzianka Kozi kalafior, o której instrukcje dla gracza milczą; opis:
 `SowiaFarma/docs/Documentation.md`, rozdz. 5.1). Gry nie ma w rejestrze, w `GAME_IDS`
@@ -1145,7 +1147,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 
-`farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2–F3): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), ulica miasteczka (sklepy, zamknięta Kwiaciarnia, tablica, powrót), klawiatura, `?perf=1`, grafiki F3, Sówka nie ląduje na ścianie i okrąża dom przy przeciąganiu — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
+`farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2–F6): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), ulica miasteczka (sklepy, zamknięta Kwiaciarnia, tablica, powrót), ekwipunek (ikony, grupy plecaka, pełny plecak, skrzynia, zasięg zraszacza), klawiatura, `?perf=1`, grafiki F3, Sówka nie ląduje na ścianie i okrąża dom przy przeciąganiu — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
 
 `trojki.spec.js` (Analiza 5 — Sowie Trójki, od M5 w menu): opis w `SowieTrojki/docs/Documentation.md`, rozdział „Testy” (mapa, gesty, moce, Sowia pomoc, wygrana z zapisem w chmurze i po ponownym otwarciu — od 2026-11-23 w nowej karcie zamiast przeładowania, jak w `tory.spec.js` i `rekordy.spec.js` (WebKit zgłasza przerwane przeładowaniem zapytania kanału Firestore jako błędy strony), Akademia i Galeria na stronie gry — „Pierwsze kroki”, zdjęcie 26, metryki po wygranej, komunikaty nad oknem wyniku; tam też testy jednostkowe `tests/unit/trojki-plansza.test.mjs`, `trojki-gra.test.mjs`, `trojki-sowka.test.mjs`).
 

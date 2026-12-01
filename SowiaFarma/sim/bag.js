@@ -2,6 +2,7 @@
 // miejsce. Plecak 12 → 18 → 24 → 36 miejsc, skrzynia w domu 36 → 72. Pełny plecak NIE wyrzuca niczego: czynność się
 // nie udaje (plon czeka na grządce), a gra ostrzega. Czyste funkcje na obiektach { klucz: liczba }.
 import { BAG_SIZES, BAG_WARN_FREE, CHEST_SIZES, STACK } from "../config.js";
+import { itemInfo } from "../data/items.js";
 
 /** Liczba zajętych miejsc w zbiorze przedmiotów. */
 export function slotsUsed(items) {
@@ -87,4 +88,34 @@ export function deliver(state, key, count) {
   }
   addTo(state.chest, key, count);
   return "skrzynia";
+}
+
+/** Kategorie plecaka (rozdz. 12) — kolejność grup w arkuszu; przedmioty w grupie — alfabetycznie. */
+export const BAG_GROUPS = Object.freeze([
+  Object.freeze({ id: "nasiona", name: "Nasiona i sadzonki" }),
+  Object.freeze({ id: "plony", name: "Plony" }),
+  Object.freeze({ id: "kwiaty", name: "Kwiaty" }),
+  Object.freeze({ id: "nawozy", name: "Nawozy" }),
+  Object.freeze({ id: "urzadzenia", name: "Urządzenia" }),
+  Object.freeze({ id: "specjalne", name: "Specjalne" }),
+]);
+
+/** Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), nawozy, urządzenia, specjalne. */
+export function bagGroup(key) {
+  const info = itemInfo(key);
+  if (info.kind === "nasiona" || info.kind === "sadzonka") return "nasiona";
+  if (info.kind === "plon") return info.plant?.category === "kwiat" || info.plant?.place === "dom" ? "kwiaty" : "plony";
+  if (info.kind === "nawoz") return "nawozy";
+  if (info.kind === "zraszacz" || info.kind === "strach") return "urzadzenia";
+  return "specjalne";
+}
+
+/** Klucze przedmiotów pogrupowane: [{ group, keys }] — tylko niepuste grupy. */
+export function groupItems(items) {
+  const byName = (a, b) => itemInfo(a).name.localeCompare(itemInfo(b).name, "pl");
+  const keys = Object.keys(items || {}).filter((key) => items[key] > 0);
+  return BAG_GROUPS.map((group) => ({
+    group,
+    keys: keys.filter((key) => bagGroup(key) === group.id).sort(byName),
+  })).filter((entry) => entry.keys.length);
 }

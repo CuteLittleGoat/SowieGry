@@ -26,11 +26,13 @@ import { TOWN } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { GUIDE } from "./guide.js";
 import { createCropPainter } from "./render/crops.js";
+import { createItemPainter } from "./render/items.js";
 import { createWeatherLayer } from "./render/weather.js";
 import { createWorldRenderer } from "./render/world.js";
 import {
   autoTool,
   collectCompost,
+  deviceCoverage,
   fertilize,
   grantPremium,
   grantPremiumSeeds,
@@ -42,6 +44,7 @@ import {
   useTool,
 } from "./sim/actions.js";
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
+import { bagFree, bagStatus } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
 import { shipToBox, shopOpen } from "./sim/economy.js";
 import { SHOPS } from "./data/npcs.js";
@@ -49,6 +52,7 @@ import { shoo } from "./sim/pests.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, newSeed } from "./state.js";
 import { hintFor, dayLabel } from "./ui/texts.js";
+import { iconElement, iconRatio } from "./ui/icons.js";
 import { createSheets } from "./ui/sheets.js";
 import { renderToolbar } from "./ui/toolbar.js";
 import { bindGestures } from "./world/gestures.js";
@@ -131,6 +135,8 @@ const camera = createCamera();
 const atlas = createAtlas({ catalog: FARMA_SPRITES, baseUrl: SVG_BASE });
 linkSpecies(atlas, { onChange: () => markDirty() });
 const crops = createCropPainter();
+// Ikony ekwipunku (pasek, plecak, skrzynia, sklepy) — rysowane raz do płócien z pamięci (etap F6).
+const items = createItemPainter({ crops });
 const weatherLayer = createWeatherLayer();
 const renderer = createWorldRenderer({
   canvas,
@@ -200,25 +206,55 @@ const selectedSeed = () => (ui.seedKey ? ui.seedKey.split(":")[1] : null);
 
 // ---------- HUD, pasek, podpowiedź ----------
 
+// Ikony paska: 34 px CSS (przycisk ma 44–52 px), płótna w pikselach urządzenia (do ×2).
+const ICON_PX = 34;
+
 function itemPicture(key) {
-  const info = itemInfo(key);
-  if (info.plant) {
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
-    const source = crops.canvasFor(info.plant.id, 4, 30 * ratio);
-    const image = document.createElement("canvas");
-    image.width = source.width;
-    image.height = source.height;
-    image.style.width = `${source.width / ratio}px`;
-    image.style.height = `${source.height / ratio}px`;
-    image.getContext("2d").drawImage(source, 0, 0);
-    image.setAttribute("aria-hidden", "true");
-    if (info.kind === "nasiona") image.classList.add("is-seed");
-    return image;
-  }
-  const badge = document.createElement("span");
-  badge.className = "farma-item-badge";
-  badge.textContent = { nawoz: "🧪", zraszacz: "💦", strach: "🦉", piorko: "🪶", trufla: "🍄" }[info.kind] || "•";
-  return badge;
+  const node = iconElement(items.canvasFor(key, ICON_PX * iconRatio()), ICON_PX);
+  node.dataset.icon = key;
+  return node;
+}
+
+const toolIcon = (tool, level, premiumId) =>
+  iconElement(items.toolCanvas(tool, level, premiumId, ICON_PX * iconRatio()), ICON_PX);
+const bagIcon = (status) => iconElement(items.bagCanvas(status, ICON_PX * iconRatio()), ICON_PX);
+
+// Ostrzeżenie „Plecak pełny!” z przyciskiem „Otwórz plecak” (rozdz. 12, decyzja 2026-11-24): nad paskiem, znika po
+// 5 s albo po stuknięciu (otwiera plecak). Zbieranie się zatrzymuje — dojrzała roślina czeka na grządce.
+const bagAlert = document.createElement("button");
+bagAlert.type = "button";
+bagAlert.className = "farma-bag-alert";
+bagAlert.dataset.bagAlert = "";
+bagAlert.hidden = true;
+bagAlert.append(
+  Object.assign(document.createElement("span"), { textContent: reasonText("pelny") }),
+  Object.assign(document.createElement("strong"), { textContent: "Otwórz plecak" }),
+);
+stage.append(bagAlert);
+let bagAlertTimer = 0;
+// Ostatni stan plecaka ("ok" / "prawie" / "pelny") — „Plecak prawie pełny” mówimy raz, przy przejściu z "ok".
+let lastBagStatus = null;
+
+function showBagAlert() {
+  bagAlert.hidden = false;
+  if (liveNode) liveNode.textContent = reasonText("pelny");
+  clearTimeout(bagAlertTimer);
+  bagAlertTimer = setTimeout(() => {
+    bagAlert.hidden = true;
+  }, 5000);
+}
+
+bagAlert.addEventListener("click", () => {
+  bagAlert.hidden = true;
+  sheets.bag();
+});
+
+function watchBag() {
+  const status = bagStatus(state);
+  if (status === "prawie" && lastBagStatus === "ok")
+    toast(`Plecak prawie pełny — wolne miejsca: ${bagFree(state)}. Sprzedaj plony albo odłóż je do skrzyni.`);
+  if (status !== "pelny") bagAlert.hidden = true;
+  lastBagStatus = status;
 }
 
 /**
@@ -284,9 +320,18 @@ function refresh() {
   weatherButton.setAttribute("aria-label", `${dayLabel(state.day)}. Pogoda: ${weather.name}. Stuknij — prognoza.`);
   moneyNode.textContent = new Intl.NumberFormat("pl-PL").format(state.money);
   moneyNode.parentElement.setAttribute("aria-label", dziupaki(state.money));
-  renderToolbar(barNode, state, ui, { onTool, onItem, onBag: () => sheets.bag() }, { picture: itemPicture });
+  renderToolbar(
+    barNode,
+    state,
+    ui,
+    { onTool, onItem, onBag: () => sheets.bag() },
+    { picture: itemPicture, toolIcon, bagIcon },
+  );
+  watchBag();
   hintNode.textContent = ui.item
-    ? `${itemInfo(ui.item).name}: stuknij grządkę, żeby ${ui.item.startsWith("nawoz:") ? "dać nawóz" : "postawić"}. Stuknij jeszcze raz na pasku, żeby odłożyć.`
+    ? deviceInHand()
+      ? `${itemInfo(ui.item).name}: stuknij grządkę. ${deviceInHand() === "zraszacz" ? "Niebieskie pola już podlewa zraszacz." : "Fioletowych pól pilnuje strach."}`
+      : `${itemInfo(ui.item).name}: stuknij grządkę, żeby dać nawóz. Stuknij jeszcze raz na pasku, żeby odłożyć.`
     : ui.tool !== "auto"
       ? `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
       : hintFor(state, { seed: selectedSeed(), place: scene.kind });
@@ -342,9 +387,13 @@ function joy() {
 
 function feedback(result, tile) {
   if (!result.ok) {
-    toast(reasonText(result.reason));
-    if (result.reason === "pelny") play("klik", { pitch: 0.5, volume: 0.5 });
-    else play("klik", { pitch: 0.7, volume: 0.3 });
+    if (result.reason === "pelny") {
+      showBagAlert();
+      play("klik", { pitch: 0.5, volume: 0.5 });
+    } else {
+      toast(reasonText(result.reason));
+      play("klik", { pitch: 0.7, volume: 0.3 });
+    }
     return;
   }
   actionsToday += 1;
@@ -670,6 +719,7 @@ const sheets = createSheets({
   root,
   state: () => state,
   crops,
+  items,
   refresh,
   toast,
   play,
@@ -771,6 +821,8 @@ function newFarm(seed) {
   ui.item = null;
   actionsToday = 0;
   yawned = false;
+  lastBagStatus = null;
+  bagAlert.hidden = true;
   renderer.follow(scene, owl.state(), 0, true);
   refresh();
 }
@@ -877,8 +929,21 @@ function frame(time) {
     scared: escapes,
     letters: state.report && !state.report.seen,
     evening: eveningShare(),
+    coverage: coverage(),
   });
 }
+
+/** Zasięg urządzeń do podglądu, gdy w ręku jest zraszacz albo strach (na farmie). */
+function coverage() {
+  const kind = deviceInHand();
+  return kind && scene.kind === "farma" ? { kind, areas: deviceCoverage(state, kind) } : null;
+}
+
+/** "zraszacz" / "strach", gdy wybrany przedmiot to urządzenie; inaczej null. */
+const deviceInHand = () => {
+  const kind = ui.item?.split(":")[0];
+  return kind === "zraszacz" || kind === "strach" ? kind : null;
+};
 
 /** Dodatek z Garderoby; bez dodatku — strój dnia zależny od pogody (rozdz. 13.6; wyłączany na Mapie). */
 function cosmetic() {
@@ -1041,6 +1106,9 @@ window.SowiaFarma = Object.freeze({
   hint: () => hintNode.textContent,
   plantName: (id) => plantById(id)?.name || null,
   renderStats: () => renderer.stats(),
+  /** Ikony ekwipunku z pamięci (etap F6) i ostrzeżenie o pełnym plecaku. */
+  itemStats: () => items.stats(),
+  bagAlert: () => !bagAlert.hidden,
   quality: () => ({
     level: quality.level(),
     mode: quality.mode(),

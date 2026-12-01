@@ -12,7 +12,8 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior) | ✅ 2026-11-30 (akceptacja właściciela)       |
 | F4    | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                  | ✅ 2026-12-01                                |
 | F5    | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                    | ✅ 2026-12-01                                |
-| F6–F8 | ekwipunek i rozbudowy na mapie, pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                                                                                                                       | ⏳                                           |
+| F6    | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                        | ✅ 2026-12-01                                |
+| F7–F8 | pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                                                                                                                                                       | ⏳                                           |
 | F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
 
 - **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
@@ -37,7 +38,7 @@ SowiaFarma/
   config.js             stałe: kalendarz, miejsca uprawy, jakość, szkodniki, plecak, ranga, ceny, flagi, powody
   creatures.js          stworzenia i zdolności Sówki (furtka walki — zamknięta)
   state.js              stan domyślny, wczytanie z normalizacją, podsumowanie, nowszy zapis
-  guide.js              „Jak grać?” (8 kart) dla menu pauzy
+  guide.js              „Jak grać?” (9 kart; od F6 — „Plecak i skrzynia”) dla menu pauzy
   package.json          {"type": "module"}
   data/plants.js        53 rośliny + 2 rośliny premium, funkcje pomocnicze i sprawdzanie katalogu
   data/items.js         narzędzia, obszary, konewka, „Hu-hu!”, narzędzia za Wypluffki, zraszacze, strachy, nawozy, meble
@@ -66,14 +67,17 @@ SowiaFarma/
   render/weather.js     pogoda i pora dnia na ekranie
   render/interior.js    wnętrza: ściany, okna z pogodą, parapety, półki, podłogi, meble, miejsca na rośliny
   render/town.js        ulica: fasady i szyldy, mieszkańcy (koza, sowy, humbak), tablica, port, kwiaty
-  render/world.js       składanie klatki świata (farma albo wnętrze)
+  render/world.js       składanie klatki świata (farma albo wnętrze), podgląd zasięgu urządzeń
+  render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla
+  render/items.js       ikony ekwipunku z pamięci (płótna po kluczu i rozmiarze)
   ui/texts.js           teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza
   ui/toolbar.js         pasek narzędzi
+  ui/icons.js           ikona z pamięci jako węzeł <canvas> (pasek, arkusze)
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -422,6 +426,13 @@ Stos do 99 sztuk = 1 miejsce. `slotsUsed`, `bagCapacity(state)` (`BAG_SIZES[leve
 (najpierw zwykłe), `bagFree`, `bagStatus` → `ok` / `prawie` (≤ 2 wolne) / `pelny`, `deliver(state, key, n)` → do plecaka,
 a gdy się nie mieści — do skrzyni (ponad jej rozmiar; nic nie ginie).
 
+Grupy plecaka (F6, rozdz. 12 — zamiast osobnego „Posortuj”): `BAG_GROUPS` — `nasiona` „Nasiona i sadzonki”, `plony`
+„Plony”, `kwiaty` „Kwiaty”, `nawozy` „Nawozy”, `urzadzenia` „Urządzenia”, `specjalne` „Specjalne” (w tej kolejności).
+`bagGroup(key)`: nasiona i sadzonki → `nasiona`; plon rośliny z kategorią `kwiat` albo domowej (`place: "dom"`) →
+`kwiaty`, inny plon → `plony`; `nawoz:*` → `nawozy`; `zraszacz:*`, `strach:*` → `urzadzenia`; reszta (piórko, trufla,
+nieznane) → `specjalne`. `groupItems(items)` → `[{ group, keys }]` tylko niepustych grup, klucze w grupie alfabetycznie
+po nazwie (`localeCompare(…, "pl")`), pomija liczby ≤ 0.
+
 ### 6.3. Miejsca uprawy (`sim/areas.js`)
 
 `emptyTile` (trawa na polu i w ogrodzie, `stol` w szklarni), `emptySlot`, `isPlantable` (grzadka / stol / slot, bez
@@ -450,6 +461,7 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
 | `areaTargets`, `useTool`                                                     | obszar według poziomu (`toolArea`, przycięty do siatki; miejsca nazwane — tylko wskazane); porażki sąsiadów nie są błędem; przerywają `pelny`, `pusta-konewka`, `brak-nasion`; narzędzie za Wypluffki: poziom = max(własny, jego), 1 użycie na udane wywołanie, `premium: {id, left, warn, usedUp}`                                                                    |
 | `premiumFor`, `toolLevel`, `grantPremium`, `grantPremiumSeeds`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, nasiona premium (`grantPremiumSeeds(state, id)` → `{ok, id, key, count, where: plecak / skrzynia}` przez `deliver`), wyłączanie; `sow` losuje niespodziankę (`SURPRISES` — Kalafior → Kozi kalafior w 20% siewów), `uproot` oddaje nasiono rośliny `from` |
 | `autoAct`                                                                    | automatyczne (albo podane `tool`) narzędzie + `useTool`                                                                                                                                                                                                                                                                                                                |
+| `deviceCoverage(state, kind)`                                                | zasięg urządzeń do podglądu (F6): `{ areaId: Set(indeksów) }` — `zraszacz`: kafelki z `sprinklerCells` w siatce (jak noc), `strach`: kafelki w odległości ≤ `radius` (jak gołębie, `Math.hypot`); bez kafelków samych urządzeń tego rodzaju; puste miejsca pominięte                                                                                                   |
 | `storeAllCrops`, `moveChest`                                                 | skrzynia (pojemność); „Odłóż wszystkie plony”                                                                                                                                                                                                                                                                                                                          |
 | `collectCompost`, `pickForage`                                               | odbiór kompostu i dzikich nasion                                                                                                                                                                                                                                                                                                                                       |
 | `readyCount`, `thirstyCount`                                                 | do podpowiedzi i „Kończysz dzień?” (bez stawu, śpiących i szklarni z kroplówką)                                                                                                                                                                                                                                                                                        |
@@ -620,7 +632,9 @@ plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
   `drawInterior` zamiast terenu, budynków i drzew; w klatce miejsca nazwane (`scene.slots`) rysuje `drawSlot` (zamiast
   `drawAreaTile`) pod rośliną; szkodniki i dzikie nasiona tylko na farmie; tło poza mapą — `#6fae5c` na farmie, `#5a4030`
   we wnętrzu; we wnętrzu warstwa pogody dostaje „słońce” (zostaje tylko pora dnia — deszcz widać za oknem) (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
-  drzewa → grządki (rzędami z góry) z urządzeniami, roślinami i znaczkami → dzikie nasiona → gołębie, dziki i uciekające
+  drzewa → grządki (rzędami z góry; na kafelkach w zasięgu urządzenia z ręki — `coverage` — nakładka: zaokrąglony
+  kwadrat 0,88 kafelka z promieniem 0,16, zraszacz `rgba(92, 200, 232, 0.38)`, strach `rgba(167, 123, 217, 0.32)`,
+  pod urządzeniami i roślinami) z urządzeniami, roślinami i znaczkami → dzikie nasiona → gołębie, dziki i uciekające
   zwierzaki (podskok i odlot) → ramka celu (przerywana biel) → biała kropkowana ścieżka przeciągnięcia → cząsteczki →
   Sówka (`drawShadow` na ziemi, `drawOwl` wyżej o `lift`, wysokość `OWL_HEIGHT 1,05`, odbicie w lewo przy locie w lewo) →
   pogoda i pora dnia. `stats()` → klatki, kafelki, rośliny, `drawMs` i `parts` (średni czas w ms części klatki: teren, budynki, grządki, szkodniki, Sówka, pogoda — do pomiarów), statystyki pamięci roślin i cząsteczek.
@@ -829,6 +843,58 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
   (czapka marynarska, fontanna, uśmiech). Ikona dzisiejszej pogody nad nabrzeżem (`weatherIcon` z `interior.js`).
 - **Skrzynki z kwiatami** w ostatnim rzędzie (do portu).
 
+## 8d. Ekwipunek (`render/art/items.js`, `render/items.js`, `ui/icons.js`, etap F6)
+
+Ikony rysuje ten sam zestaw co rośliny (`render/art/kit.js`: kontur `INK #3b2f4a`, `LINE 0,034`, połysk, cień) w
+**kwadracie jednostkowym** (0, 0)–(1, 1). Drewno trzonków `#c98d5e` (`stalk` — kontur i kolor).
+
+- `metalFill(context, level)` — kolor metalu z `LEVEL_COLORS` (zwykłe `#c9c3d3`, miedziane `#d9824b`, srebrne
+  `#c9d3e0`, złote `#f4c542`); tęczowe — gradient liniowy (0,1; 0,1) → (0,9; 0,9) przez `#ff6b6b`, `#ffd43b`, `#69db7c`,
+  `#4dabf7`, `#9775fa`. `waterDrop(context, x, y, r, fill = #5cc8e8)` — kropla: czubek 1,7 r nad środkiem, dół — łuk od
+  −30° do 210°. `QUALITY_COLORS` — ★★ `#c9d3e0`, ★★★ `#f4c542`.
+- **Narzędzia** (`paintToolIcon(context, tool, level, premiumId)` → true; `worek` i inne → false):
+  - konewka: cień, rączka-łuk nad korpusem (środek (0,4; 0,42), r 0,17, kontur + kolor 0,05), dzióbek-czworokąt do
+    (0,84–0,9; 0,3–0,35) z sitkiem (elipsa 0,06 × 0,085, obrót −0,65), korpus — zaokrąglony prostokąt (0,14; 0,4) 0,52 ×
+    0,46, r 0,1; poziom 0 — niebieska `#4d9de0`, wyżej — metal poziomu (pasek przyciemniony o 15% na wys. 0,52 — tylko
+    jednolity kolor), połysk i kropla wody przy sitku;
+  - motyka: trzonek (0,22; 0,9) → (0,66; 0,22), ostrze — czworokąt (0,54; 0,1) (0,9; 0,12) (0,84; 0,36) (0,58; 0,3)
+    w kolorze metalu, tulejka-elipsa, połysk;
+  - sierp: rączka (0,24; 0,62) → (0,36; 0,92), ostrze-półksiężyc — łuk zewnętrzny (0,52; 0,46) r 0,32 od 0,86π do 2,08π
+    i wewnętrzny (0,56; 0,52) r 0,22 z powrotem, metal poziomu, połysk;
+  - za Wypluffki (z błyskiem — dwie czteroramienne gwiazdki `#fff6e3` i `#ffd43b` w lewym górnym rogu):
+    `konewka-czajniczek` — różowy czajniczek `#ffb3c7` w białe kropki, pokrywka `#ff8fb1` ze złotą gałką, ucho z lewej,
+    dzióbek z prawej; `konewka-humbak` — humbak `#4d9de0` z jasnym brzuchem w prążki, płetwą ogonową z lewej, okiem
+    i fontanną z grzbietu `#5cc8e8`; `motyka-zlota` — złota łopatka `#f4c542` (kształt z trzech krzywych) na czerwonej
+    rączce `#e8465a`; `sierp-ksiezyc` — sierp w kolorze `#ffe58a` ze śpiącą buzią (łuk oka, różowy rumieniec) i złotą
+    gwiazdką.
+- **Plecak** (`paintBagIcon(context, warn)`): pomarańczowy `#ff9d4d` (0,18; 0,24) 0,64 × 0,64, klapa `#f08a3a`, uchwyt
+  `#e07a2c`, sprzączka i kieszonka `#f4c542`; `warn === "pelny"` — wystające plony (czerwony i pomarańczowy owoc,
+  listek).
+- **Przedmioty** (`paintItemIcon(context, info)` → false, gdy potrzebny obrazek rośliny z painter-a):
+  - plon rośliny z rysunkiem F3 — `paintProduce(id, 0,5; 0,54, rozmiar 0,95)` + `paintQualityBadge` (★★ — srebrna
+    gwiazdka 0,15 w (0,82; 0,18); ★★★ — złota i druga mniejsza obok);
+  - nasiona — `paintSeedPacket(color)`: papierowa torebka `#fff6e3` (0,18; 0,12) 0,64 × 0,8 z ząbkowaną klapką w kolorze
+    rośliny (`look.color`), pasek u dołu (kolor rozjaśniony o 45%) z ziarenkami `#b07a52`; w okienku plon
+    (`paintProduce` 0,5; 0,56, rozmiar 0,5);
+  - nawozy — `paintFertilizer(id)`: worek (krzywe kwadratowe) z przewiązką `#e8465a`, falbanką u góry i okrągłą
+    etykietą: kompost (`#a0683f`, listek), ziemia trzymająca wodę (`#b07a52`, niebieska kropla), jakości (`#e8dcc4`,
+    srebrna gwiazdka), złoty (`#f4c542`, złota gwiazdka), Wypluffkowy (`#b48ce0`, różowa gwiazdka `#ff8fb1`), tęczowy
+    (`#fff6e3` w pięć pasków tęczy przyciętych do worka, żółta gwiazdka);
+  - urządzenia — `paintDeviceIcon(key)`: rysunek z mapy (`drawDevice` z render/ground.js, czas 1 — strachy z otwartymi
+    oczami) zmniejszony: strach — przesunięcie (0,14; 0,18), skala 0,72; zraszacz — (0,06; 0,14), skala 0,88;
+  - `piorko` — szaroliliowa lotka `#b9b3d6` (`leaf` od (0,3; 0,84), długość 0,74) z białą stosiną i trzema prążkami;
+  - `trufla` — guzowata bulwa `#5a3d2b` z trzema guzkami, jaśniejszymi plamkami i listkiem.
+- `createItemPainter({ crops, createCanvas, limit 300 })` (`render/items.js`): płótna `px × px` z pamięci po kluczu
+  (`item:<klucz>|px`, `tool:<narzędzie>:<poziom>:<premium>|px`, `bag:ok|pelny|px`; po 300 — czyszczenie). Rysowanie:
+  `context.scale(px, px)`, potem funkcja z `render/art/items.js`; gdy zwróci false — obrazek z painter-a roślin
+  (`plantInto(id, etap, środek, linia ziemi, kafelek)` — płótno `crops.canvasFor` dnem z `CROP_BOX.base`): nasiona bez
+  rysunku F3 — etap 4 w okienku torebki (linia 0,74, kafelek 0,3), sadzonka — etap 2 (domowa w doniczce; linia 0,94,
+  kafelek 0,95 — to, co wystaje, się obcina), plon bez rysunku F3 (szklarnia, kwiaty domowe) — etap 4 (linia 0,92,
+  kafelek 0,62) z gwiazdką jakości; nieznany przedmiot — szare kółko. `canvasFor(key, px)`, `toolCanvas(tool, level,
+premiumId, px)`, `bagCanvas(warn, px)` (prawie pełny = zwykła ikona), `clear()`, `stats()` → `{ drawn, size }`.
+- `ui/icons.js`: `iconRatio()` — `min(2, devicePixelRatio)`; `iconElement(source, cssPx, className = "farma-icon")` —
+  nowy `<canvas>` z kopią płótna z pamięci, `aria-hidden`, rozmiar CSS `cssPx` × `cssPx`.
+
 ## 9. Interfejs (`ui/`, `main.js`)
 
 - `ui/texts.js`: `dayLabel(day)` („Dzień 12 · Wiosna”, od 2. roku „· rok 2”), `morningLines(events)` (ikona + zdanie;
@@ -838,20 +904,31 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
   brak grządek, siew, podlewanie, dzikie nasiona, brak nasion → miasteczko, „połóż się spać”), `offerTitle`, `tileStage`.
 - `ui/toolbar.js`: `BAR_TOOLS` (konewka, motyka, sierp), `barKeys(state, ui, slots)` (wybrany przedmiot, wybrane nasiona,
   ostatnio używane, reszta nasion / sadzonek — tylko to, co jest w plecaku), `renderToolbar(node, state, ui, handlers,
-{picture})`: ikony SVG narzędzi (zastępcze), pasek poziomu (kolor z `LEVEL_COLORS`, tęcza — gradient), liczba wody
+{picture, toolIcon, bagIcon})`: ikony narzędzi na płótnie (F6 — `toolIcon(tool, poziom, id narzędzia za Wypluffki)`;
+  narzędzie za Wypluffki ma własny rysunek), pasek poziomu (kolor z `LEVEL_COLORS`, tęcza — gradient), liczba wody
   (`∞` dla bez dna), fioletowa liczba użyć narzędzia za Wypluffki, `aria-pressed` wybranego, miejsca na przedmioty (2,
-  z „Szerokim paskiem” 4) z obrazkiem rośliny i liczbą, plecak.
+  z „Szerokim paskiem” 4) z ikoną przedmiotu (`picture(key)`) i liczbą, plecak (`bagIcon(status)`) z `data-status`
+  (`bagStatus`: `ok` / `prawie` / `pelny`) i znaczkiem `.farma-bag-badge` — liczba wolnych miejsc przy „prawie”, „!” przy
+  pełnym; `aria-label` „Plecak (wolne miejsca: N)” / „Plecak (pełny)”.
 - `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia + karty listów
   z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
-  więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (lista,
-  „Weź”, narzędzia za Wypluffki z „Wyłącz/Włącz”), `forecast()`, `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
-  „Automatyczne narzędzie” i „Strój dnia”), `chest()` (skrzynia w domu: zawartość z „Do plecaka”,
-  „Odłóż plony do skrzyni”), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
+  więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (F6: pasek zapełnienia
+  `capacity("Plecak", zajęte, pojemność, status)` — napis „Plecak: 7 / 12 miejsc · prawie pełny / · pełny!” i kreska
+  `.farma-capacity-bar`; przy pełnym — `.farma-warn` „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”; notka
+  o stosach; grupy `groupItems` jako `section.farma-group[data-group]` z nagłówkiem `h3`, wiersze `li[data-item]`
+  z ikoną, nazwą, „× N” i „Weź” (`data-pick`) dla nasion, sadzonek, nawozów i urządzeń; narzędzia za Wypluffki
+  z ikoną i „Wyłącz/Włącz”), `forecast()`, `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
+  „Automatyczne narzędzie” i „Strój dnia”), `chest()` (skrzynia w domu, F6: paski zapełnienia
+  skrzyni i plecaka; „W skrzyni” — wiersze z „Do plecaka” (`data-move="do-plecaka:<klucz>"`, cały stos przez
+  `moveChest`), „Możesz odłożyć” — zawartość plecaka z „Do skrzyni” (`data-move="do-skrzyni:<klucz>"`); obie listy
+  w kolejności grup plecaka; przycisk „Odłóż wszystkie plony” — `storeAllCrops`), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
   wnętrza), `store(shop)` (Kup / ×5, Zamów — koszt z plonami, „Gotowe jutro rano”, meble Kup / Ustaw), `market()`
   (hit dnia, „Sprzedaj 1”, „Sprzedaj wszystkie plony”), `florist()`, `board()` (Ranga Miasteczka, serduszka i dymek pogody na górze; zamówienia, „Oddaj”, ranga w górę); w sklepach
   przycisk „Wróć na ulicę” zamyka arkusz (dawny arkusz miasteczka z listą sklepów zastąpiła ulica),
   `info(area, index)` (opis, „Wykop”, „Zabierz”). Wiersze list: obrazek | nazwa i cena | przyciski (`finishRow`);
-  obrazki roślin bez zniekształceń (`plantPicture` — skala z `CROP_BOX`).
+  ikony 40 px z `ctx.items` (F6): `itemPic(key)` — plecak, skrzynia, targ, Kwiaciarnia, zamówienia na tablicy;
+  `offerPic(offer)` — przedmiot w sklepie, ulepszenie konewki / motyki / sierpa — narzędzie na nowym poziomie,
+  większy plecak — plecak, reszta — puste pole (`picture(null)`, równe wcięcia).
 - `main.js`:
   - **Atlas** `FARMA_SPRITES` — z `SPRITES` (`shared/world/catalog.js`): pozy Sówki, Garderoba, humbak (instrukcja);
     `linkSpecies` (gatunek i skórka sowy we wszystkich grach).
@@ -881,6 +958,16 @@ item, recent}`.
     w czasie przeciągania** (inaczej kafelki „uciekałyby” spod palca), potem wraca za Sówką.
   - **Przytrzymanie** → `sheets.info`. **Klawiatura**: WASD / strzałki (`walk` z `walkable`), Spacja / E (kafelek przed
     Sówką, a gdy tam nic — własny), Digit1–8 (przyciski paska), I, M, H (najbliższy szkodnik), P / Esc (pauza).
+  - **Ekwipunek** (F6): `items = createItemPainter({ crops })` (też w kontekście arkuszy), `ICON_PX = 34` —
+    `itemPicture(key)` (`data-icon`), `toolIcon`, `bagIcon` dla paska. **Pełny plecak**: porażka `pelny` nie daje
+    zwykłego komunikatu, tylko `showBagAlert()` — przycisk `.farma-bag-alert[data-bag-alert]` na dole sceny („Plecak
+    pełny! Sprzedaj plony albo odłóż je do skrzyni.” + podkreślone „Otwórz plecak”), znika po 5 s, po stuknięciu
+    (otwiera `sheets.bag()`) albo gdy plecak przestaje być pełny; tekst trafia do `aria-live`. `watchBag()` (w każdym
+    `refresh`) mówi raz „Plecak prawie pełny — wolne miejsca: N…”, gdy stan przechodzi z `ok` w `prawie`
+    (`lastBagStatus`; nowa farma zeruje). **Zasięg urządzeń**: `deviceInHand()` (`zraszacz` / `strach` z `ui.item`),
+    `coverage()` → `{ kind, areas: deviceCoverage(state, kind) }` tylko na farmie — do `renderer.draw({ coverage })`;
+    podpowiedź: „<nazwa>: stuknij grządkę. Niebieskie pola już podlewa zraszacz.” / „Fioletowych pól pilnuje strach.”;
+    przy nawozie — „…żeby dać nawóz. Stuknij jeszcze raz na pasku, żeby odłożyć.”
   - **Informacja zwrotna** (`feedback`): powód porażki w komunikacie (`createToasts`, jeden naraz) i `aria-live`;
     cząsteczki; dźwięki (`humbak-plusk` podlewanie, `klik` przekop, `lisc` siew, `lisc-zloty` zbiór, `hu-hu`, `dzwonek`
     drzwi, `zakup`); radość Sówki 0,6 s (`radosc`); „Srebrny / Złoty plon”; narzędzie za Wypluffki: „zostało 5 użyć”,
@@ -904,7 +991,7 @@ item, recent}`.
   `setPests`, `setHearts`, `hint`, `plantName`, `renderStats`, `quality`, `setQualityLevel`, `trail` (ostatnie lądowania
   Sówki), `walkable(x, y)` (czy kafelek jest wolny), `scene()` (bieżąca scena: `id`, `kind`, `w`, `h`, `areas`,
   `entry`, `slots`, `buildings`, `objects`), `enter(kind)` (`dom`, `szklarnia`, `miasto`), `leave()`, `pixel(x, y)` (kolor piksela płótna w punkcie świata — test
-  D1a). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano.
+  D1a), `itemStats()` (ikony z pamięci), `bagAlert()` (czy widać „Plecak pełny!”). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano.
 
 ## 10. Style (`style.css`)
 
@@ -914,12 +1001,18 @@ item, recent}`.
   `env(safe-area-inset-*)`, bez zaznaczania tekstu; tło strony `#a6dc86`.
 - HUD: `.farma-chip` — 44 px, zaokrąglone białe (`rgba(255,255,255,0.88)`) z cieniem; dzień 15 px / pora 12 px.
 - Świat: `.farma-stage` — zaokrąglenie 18 px, wewnętrzna obwódka; płótno `touch-action: none`.
-- Pasek: `.farma-bar` — kolumny `minmax(44px, 1fr)`, przyciski 52 px wysokości, ikony 32 px, wybrany — `#fff6e3` z
-  obwódką `--zloto`; `.farma-level` (4 px, tęcza — gradient), `.farma-water` (niebieska plakietka), `.farma-count`
-  (granatowa), `.farma-uses` (fioletowa).
+- Pasek: `.farma-bar` — kolumny `minmax(44px, 1fr)`, przyciski 52 px wysokości, ikony-płótna 34 px (najwyżej 40 × 46),
+  wybrany — `#fff6e3` z obwódką `--zloto`; `.farma-level` (4 px, tęcza — gradient), `.farma-water` (niebieska
+  plakietka), `.farma-count` (granatowa), `.farma-uses` (fioletowa); `.farma-bag-badge` (pomarańczowa `#f08a3a`, przy
+  pełnym — czerwona `#e8465a`); plecak `[data-status="pelny"]` — czerwona obwódka 3 px i pulsowanie
+  `farma-bag-pulse` (1,2 s, skala 1,06; wyłączone przy `prefers-reduced-motion` i `.sowie-reduced-effects`).
+- `.farma-bag-alert` — na dole sceny (8 px od brzegów, nad płótnem), ≥ 44 px, tło `#fff1e8`, czerwona obwódka
+  `#e8465a`, 14 px; „Otwórz plecak” podkreślone `#c2334a`.
 - Noc: `.farma-night` — `position: fixed`, gradient `#3e3a78` → `#1d1b3f`, migotanie gwiazd 1,2 s.
 - Arkusze: `.farma-sheet .sowie-ui-sheet-actions` — przyciski zawijane (`auto-fit, minmax(128px, 1fr)`), `.farma-lines`,
-  `.farma-letter` (obwódka złota), `.farma-item` (`auto 1fr auto`: obrazek | tekst | przyciski), `.farma-decor` (wybór miejsca do spania; wybrany — złota obwódka),
+  `.farma-letter` (obwódka złota), `.farma-item` (`auto 1fr auto`: obrazek | tekst | przyciski), `.farma-group h3`
+  (16 px; pierwszy z mniejszym odstępem), `.farma-capacity` (napis pogrubiony + kreska 8 px: zielona `#3fae6a`,
+  `prawie` — `#f08a3a`, `pelny` — `#e8465a`), `.farma-warn` (czerwony tekst na `#fff1e8`), `.farma-decor` (wybór miejsca do spania; wybrany — złota obwódka),
   `.farma-forecast-day`; `.farma-stage.is-fading::after` — ściemnienie przy zmianie sceny (`#3b2f4a`, krycie 0,85 → 0
   w 0,32 s, `farma-fade`).
 - **Telefon poziomo** (`orientation: landscape` i wysokość ≤ 600 px): siatka 2 kolumn — świat z lewej, podpowiedź
@@ -928,7 +1021,11 @@ item, recent}`.
 
 ## 11. Testy
 
-- Jednostkowe (`node --test`): `farma-miasto` (każdy sklep ma budynek albo obiekt, drzwi w rzędzie fasad, Sówka staje
+- Jednostkowe (`node --test`): `farma-ekwipunek` (każdy przedmiot — nasiona, sadzonki, plony ×3 jakości wszystkich
+  roślin, nawozy, zraszacze, strachy, piórko, trufla — rysuje się na nowym płótnie bez wartości nieskończonych; rośliny
+  bez rysunku F3 i sadzonki biorą obrazek z painter-a roślin (etap 4 / 2); pamięć po kluczu i rozmiarze; narzędzia na
+  poziomach 0–4 i za Wypluffki; grupy plecaka; zasięg zraszacza (plus) i strachu (koło) jak noc i gołębie),
+  `farma-miasto` (każdy sklep ma budynek albo obiekt, drzwi w rzędzie fasad, Sówka staje
   przed drzwiami, wszystko osiągalne od wejścia, budynki bez nakładania; woda zajęta, pomost wolny, niebo i kwiaty
   zajęte; rysunki ulicy dla różnych rang i pogód, mieszkańcy — bez błędów; podpowiedź), `farma-wnetrza` (dom na poziomach 0–4: miejsca z zapisu = miejsca na scenie, unikalne
   kafelki, doniczka zajęta, ale da się przed nią stanąć i dojść od drzwi; meble na swoich kafelkach i osiągalne; telewizor
@@ -964,12 +1061,15 @@ item, recent}`.
   arkusz, po naprawie wnętrze: siew rzodkiewki przeciągnięciem po 4 stołach, wyjście → (13, 20)), klawiatura, `?perf=1`, grafiki F3 (pełne pole i ogród, urządzenia, rozbudowa domu, szklarni
   i płotu — rośliny narysowane, tło przebudowane, bez błędów), **Sówka nie ląduje na ścianie** (stuknięcie w ścianę domu
   — ląduje obok; prawdziwe przeciągnięcie palcem przez dom z lewej na prawą — okrąża dom, kończy pod palcem, a każde
-  lądowanie po drodze wypada na wolnym kafelku).
+  lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-płótna na pasku, plecak w grupach z paskiem
+  zapełnienia, zraszacz z plecaka („Weź”) → podpowiedź i niebieska nakładka na sąsiedniej grządce — na pikselach,
+  pełny plecak: znaczek „!”, zbiór rzodkiewki się nie udaje, „Plecak pełny!” → „Otwórz plecak”, ostrzeżenie w arkuszu;
+  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”).
 - Pomiar płynności grafik F3 (2026-11-30, przed włączeniem na stałe, `perf-bench` z tymi samymi scenariuszami): F3 —
   spokój 58, przeloty 43, przeciąganie 44 kl./s; rysunki zastępcze F2 — 59, 48, 46 (pierwsza wersja F3 bez grządek
   z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
 
-## 12. Odstępstwa od analizy i decyzje techniczne (F1–F3)
+## 12. Odstępstwa od analizy i decyzje techniczne (F1–F6)
 
 | Analiza                                                   | Jest                                                                              | Dlaczego                                                          |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -985,9 +1085,11 @@ item, recent}`.
 | antena na dachu od „Dużego pokoju”                        | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)  |
 | „sowa lata, więc bez szukania drogi” (rozdz. 6.2)         | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)             |
 | rzeczy Farmy za Wypluffki: narzędzia i wygląd             | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                   |
+| operacja „Posortuj” w plecaku                             | plecak zawsze pogrupowany (kategorie z rozdz. 12, w grupie alfabetycznie)         | bez przycisku — porządek jest od razu                             |
+| skrzynia: „Odłóż wszystkie plony”                         | do tego „Do skrzyni” / „Do plecaka” dla każdego stosu                             | odłożenie nasion, nawozów i rzeczy specjalnych                    |
 
 ## 13. Co dalej
 
-F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza) i F5 (ulica Sowiogrodu) zakończone; ikony narzędzi na pasku i plony w plecaku
-(`paintProduce`) — z ekwipunkiem w F6, gołębie i dziki — F7; F6–F8 — reszta (urządzenia na mapie, pogoda, festyny,
-samouczek, dźwięk, strojenie); F9 — zapis i karta w Dziupli; F10 — poprawki; F11 — audyt kodu.
+F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu) i F6 (ekwipunek) zakończone; F7 — gołębie
+i dziki, pełna pogoda; F8 — personalizacja, samouczek, dźwięk, festyny, strojenie; F9 — zapis i karta w Dziupli;
+F10 — poprawki; F11 — audyt kodu.

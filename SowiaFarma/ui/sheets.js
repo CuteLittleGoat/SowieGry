@@ -6,12 +6,12 @@
 import { openModal } from "../../shared/ui/index.js";
 import { AREAS, dziupaki, reasonText } from "../config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "../data/items.js";
-import { CROP_BOX } from "../render/crops.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
 import { autoAct, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
-import { bagCapacity, chestCapacity, slotsUsed } from "../sim/bag.js";
+import { bagCapacity, bagStatus, chestCapacity, groupItems, slotsUsed } from "../sim/bag.js";
+import { UPGRADES } from "../data/upgrades.js";
 import {
   buy,
   deliverOrder,
@@ -25,6 +25,7 @@ import {
   shopOpen,
 } from "../sim/economy.js";
 import { WEATHERS } from "../sim/weather.js";
+import { iconElement, iconRatio } from "./icons.js";
 import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
 
 function el(tag, className = "", text = "") {
@@ -57,30 +58,20 @@ function finishRow(item) {
   return item;
 }
 
-/**
- * Pole z obrazkiem rośliny (płótno z pamięci painter-a) w ramce `width` × `height` px — bez zniekształceń, środkiem
- * dolnej krawędzi na dole ramki (listy w plecaku, sklepach i na targu).
- */
-function plantPicture(crops, plantId, stage, width = 40, height = 46) {
+// Ikony w listach arkuszy (etap F6): 40 px CSS, z pamięci render/items.js (ctx.items).
+const PIC_PX = 40;
+
+/** Pole z ikoną (płótno z pamięci) albo puste pole tej samej wielkości — wiersze list mają równe wcięcia. */
+function picture(source) {
   const holder = el("span", "farma-pic");
-  holder.style.width = `${width}px`;
-  holder.style.height = `${height}px`;
-  if (!plantId) return holder;
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
-  const unit = Math.min(width / CROP_BOX.width, height / CROP_BOX.height);
-  const source = crops.canvasFor(plantId, stage, unit * ratio);
-  const canvas = document.createElement("canvas");
-  canvas.width = source.width;
-  canvas.height = source.height;
-  canvas.style.width = `${source.width / ratio}px`;
-  canvas.style.height = `${source.height / ratio}px`;
-  canvas.getContext("2d").drawImage(source, 0, 0);
-  canvas.setAttribute("aria-hidden", "true");
-  holder.append(canvas);
+  if (source) holder.append(iconElement(source, PIC_PX));
   return holder;
 }
 
-/** Wspólny kontekst arkuszy: { state(), crops, refresh(), toast(text), play(name), onSleep(), go(place) }. */
+/**
+ * Wspólny kontekst arkuszy: { state(), crops, items (ikony ekwipunku — render/items.js), refresh(), toast(text),
+ * play(name), onSleep(), go(place) }.
+ */
 export function createSheets(ctx) {
   let open = null;
   const close = () => open?.close();
@@ -99,6 +90,34 @@ export function createSheets(ctx) {
     open = modal;
     return modal;
   };
+  const px = () => PIC_PX * iconRatio();
+  /** Ikona przedmiotu z plecaka (klucz `nasiona:…`, `plon:…`, `nawoz:…`…). */
+  const itemPic = (key) => picture(key ? ctx.items.canvasFor(key, px()) : null);
+  /** Ikona oferty sklepu: przedmiot — jego ikona; ulepszenie narzędzia — narzędzie na nowym poziomie; plecak — plecak. */
+  function offerPic(offer) {
+    if (offer.kind === "item") return itemPic(offer.key);
+    if (offer.kind === "upgrade") {
+      const upgrade = UPGRADES[offer.id];
+      if (upgrade?.kind === "tool" && ["konewka", "motyka", "sierp"].includes(offer.id))
+        return picture(ctx.items.toolCanvas(offer.id, offer.level, null, px()));
+      if (offer.id === "plecak") return picture(ctx.items.bagCanvas("ok", px()));
+    }
+    return picture(null);
+  }
+  /** Pasek zapełnienia (plecak, skrzynia): „Plecak: 7 / 12 miejsc” i kreska; `status` — "ok" / "prawie" / "pelny". */
+  function capacity(label, used, total, status = "ok") {
+    const box = el("div", "farma-capacity");
+    box.dataset.status = status;
+    const words = { ok: "", prawie: " · prawie pełny", pelny: " · pełny!" };
+    box.append(el("span", "", `${label}: ${used} / ${total} miejsc${words[status] || ""}`));
+    const bar = el("i", "farma-capacity-bar");
+    const fill = el("b");
+    fill.style.width = `${Math.min(100, Math.round((used / Math.max(1, total)) * 100))}%`;
+    bar.append(fill);
+    box.append(bar);
+    return box;
+  }
+
   const say = (result, okText) => {
     if (result.ok) {
       if (okText) ctx.toast(okText);
@@ -201,46 +220,58 @@ export function createSheets(ctx) {
   function bag() {
     const state = ctx.state();
     const content = el("div", "farma-bag");
+    const status = bagStatus(state);
+    content.append(capacity("Plecak", slotsUsed(state.bag), bagCapacity(state), status));
+    if (status === "pelny")
+      content.append(el("p", "farma-warn", "Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni."));
     content.append(
-      el("p", "farma-note", `Plecak: ${slotsUsed(state.bag)} / ${bagCapacity(state)} miejsc (stos do 99 sztuk).`),
+      el("p", "farma-note", "Stos ma do 99 sztuk. „Weź” — nasiona do siewu, nawóz i urządzenie na grządkę."),
     );
-    const list = el("ul", "farma-items");
-    const keys = Object.keys(state.bag).sort((a, b) => itemInfo(a).name.localeCompare(itemInfo(b).name, "pl"));
-    if (!keys.length) list.append(el("li", "farma-empty", "Pusto. Nasiona kupisz w Kozim Sklepiku w Sowiogrodzie."));
-    for (const key of keys) {
-      const info = itemInfo(key);
-      const item = el("li", "farma-item");
-      item.append(
-        plantPicture(ctx.crops, info.plant?.id, 4),
-        el("span", "farma-item-name", info.name),
-        el("strong", "", `× ${state.bag[key]}`),
-      );
-      const usable = ["nasiona", "sadzonka", "nawoz", "zraszacz", "strach"].includes(info.kind);
-      if (usable) {
-        item.append(
-          button(
-            "Weź",
-            () => {
-              ctx.pick(key);
-              close();
-            },
-            { data: { pick: key } },
-          ),
-        );
-      }
-      list.append(finishRow(item));
+    const groups = groupItems(state.bag);
+    if (!groups.length) {
+      const list = el("ul", "farma-items");
+      list.append(el("li", "farma-empty", "Pusto. Nasiona kupisz w Kozim Sklepiku w Sowiogrodzie."));
+      content.append(list);
     }
-    content.append(list);
+    for (const { group, keys } of groups) {
+      const section = el("section", "farma-group");
+      section.dataset.group = group.id;
+      section.append(el("h3", "", group.name));
+      const list = el("ul", "farma-items");
+      for (const key of keys) {
+        const info = itemInfo(key);
+        const item = el("li", "farma-item");
+        item.dataset.item = key;
+        item.append(itemPic(key), el("span", "farma-item-name", info.name), el("strong", "", `× ${state.bag[key]}`));
+        const usable = ["nasiona", "sadzonka", "nawoz", "zraszacz", "strach"].includes(info.kind);
+        if (usable) {
+          item.append(
+            button(
+              "Weź",
+              () => {
+                ctx.pick(key);
+                close();
+              },
+              { data: { pick: key } },
+            ),
+          );
+        }
+        list.append(finishRow(item));
+      }
+      section.append(list);
+      content.append(section);
+    }
     const premium = Object.entries(state.premium.tools);
     if (premium.length) {
       const box = el("div", "farma-premium");
       box.append(el("h3", "", "Narzędzia za Wypluffki"));
       for (const [id, left] of premium) {
         const on = !state.premium.off.includes(id);
+        const info = PREMIUM_TOOLS[id];
         const row = el("div", "farma-item");
         row.append(
-          el("span", "farma-pic"),
-          el("span", "farma-item-name", `${PREMIUM_TOOLS[id]?.name || id}: zostało ${left} użyć`),
+          picture(info ? ctx.items.toolCanvas(info.tool, info.level, id, px()) : null),
+          el("span", "farma-item-name", `${info?.name || id}: zostało ${left} użyć`),
         );
         row.append(
           button(on ? "Wyłącz" : "Włącz", () => {
@@ -349,32 +380,60 @@ export function createSheets(ctx) {
 
   // ---------- Dom i szklarnia (wnętrza są scenami na płótnie — data/scenes.js; tu tylko skrzynia i opis ruiny) ----------
 
-  /** Skrzynia w domu: zawartość, „Do plecaka” i „Odłóż plony do skrzyni”. */
+  /**
+   * Skrzynia w domu (rozdz. 12): zawartość skrzyni („Do plecaka”) i plecaka („Do skrzyni” — cały stos), paski
+   * zapełnienia obu i „Odłóż wszystkie plony” jednym stuknięciem.
+   */
   function chest() {
     const state = ctx.state();
     const content = el("div", "farma-bag");
-    content.append(el("p", "farma-note", `Skrzynia: ${slotsUsed(state.chest)} / ${chestCapacity(state)} miejsc.`));
-    const list = el("ul", "farma-items");
-    const keys = Object.keys(state.chest).sort((a, b) => itemInfo(a).name.localeCompare(itemInfo(b).name, "pl"));
-    if (!keys.length) list.append(el("li", "farma-empty", "Skrzynia jest pusta."));
-    for (const key of keys) {
-      const item = el("li", "farma-item");
-      item.append(el("span", "farma-item-name", itemInfo(key).name), el("strong", "", `× ${state.chest[key]}`));
-      item.append(
-        button("Do plecaka", () => {
-          say(moveChest(state, key, state.chest[key], "do-plecaka"));
-          chest();
-        }),
-      );
-      list.append(finishRow(item));
-    }
-    content.append(list);
+    content.append(
+      capacity("Skrzynia", slotsUsed(state.chest), chestCapacity(state)),
+      capacity("Plecak", slotsUsed(state.bag), bagCapacity(state), bagStatus(state)),
+    );
+    const section = (title, items, label, direction, empty) => {
+      const box = el("section", "farma-group");
+      box.dataset.side = direction;
+      box.append(el("h3", "", title));
+      const list = el("ul", "farma-items");
+      const groups = groupItems(items);
+      if (!groups.length) list.append(el("li", "farma-empty", empty));
+      for (const { keys } of groups) {
+        for (const key of keys) {
+          const item = el("li", "farma-item");
+          item.dataset.item = key;
+          item.append(
+            itemPic(key),
+            el("span", "farma-item-name", itemInfo(key).name),
+            el("strong", "", `× ${items[key]}`),
+          );
+          item.append(
+            button(
+              label,
+              () => {
+                say(moveChest(state, key, items[key], direction));
+                chest();
+              },
+              { data: { move: `${direction}:${key}` } },
+            ),
+          );
+          list.append(finishRow(item));
+        }
+      }
+      box.append(list);
+      return box;
+    };
+    content.append(
+      section("W skrzyni", state.chest, "Do plecaka", "do-plecaka", "Skrzynia jest pusta."),
+      section("Możesz odłożyć", state.bag, "Do skrzyni", "do-skrzyni", "Plecak jest pusty."),
+    );
     return show({
       title: "Skrzynia",
       content,
+      className: "is-bag",
       actions: [
         {
-          label: "Odłóż plony do skrzyni",
+          label: "Odłóż wszystkie plony",
           primary: true,
           onClick: () => {
             const result = storeAllCrops(state);
@@ -431,7 +490,7 @@ export function createSheets(ctx) {
     for (const offer of offers) {
       const item = el("li", "farma-item");
       item.append(
-        plantPicture(ctx.crops, offer.plant, 4),
+        offerPic(offer),
         el("span", "farma-item-name", offer.name),
         el(
           "span",
@@ -485,7 +544,7 @@ export function createSheets(ctx) {
       const item = el("li", "farma-item");
       const hit = place === "targ" && state.market.hit === info.id;
       item.append(
-        plantPicture(ctx.crops, info.plant?.id, 4),
+        itemPic(key),
         el("span", "farma-item-name", `${info.name}${hit ? " · HIT DNIA" : ""}`),
         el("span", "farma-price", `${dziupaki(sellPrice(state, key, place))} / szt. · × ${state.bag[key]}`),
         button("Sprzedaj 1", () => say(sell(state, key, 1, place)) && (place === "targ" ? market() : florist()), {
@@ -537,7 +596,7 @@ export function createSheets(ctx) {
     for (const offer of offers) {
       const item = el("li", "farma-item");
       item.append(
-        plantPicture(ctx.crops, offer.plant, 4),
+        itemPic(offer.key),
         el("span", "farma-item-name", offer.name),
         el("span", "farma-price", dziupaki(offer.price)),
       );
@@ -568,7 +627,7 @@ export function createSheets(ctx) {
       const entry = plantById(order.item.split(":")[1]);
       const item = el("li", "farma-item");
       item.append(
-        plantPicture(ctx.crops, entry?.id, 4),
+        itemPic(order.item),
         el(
           "span",
           "farma-item-name",

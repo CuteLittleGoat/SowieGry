@@ -1,5 +1,5 @@
 // Sowia Farma — instrukcja „Jak grać?” w podglądzie (Analiza 8, rozdz. 15.2: Cel, Sterowanie, Dzień i sen, Pogoda,
-// Gołębie i dziki, Miasteczko, Ulepszenia). Format jak w shared/meta/guides-data.js (karty z obrazkiem z atlasu i pokazem
+// Gołębie i dziki, Miasteczko, Ulepszenia; od F6 — Plecak i skrzynia). Format jak w shared/meta/guides-data.js (karty z obrazkiem z atlasu i pokazem
 // gestu). Po włączeniu gry do SowieGry (etap F9) instrukcja przejdzie do guides-data.js pod kluczem `farma`.
 export const GUIDE = Object.freeze({
   id: "farma",
@@ -38,6 +38,13 @@ export const GUIDE = Object.freeze({
       id: "dom",
       title: "Dom i szklarnia",
       text: "Drzwi prowadzą do środka. W domu: doniczki na parapecie (podlewasz co 2–3 dni), skrzynia, miejsce do spania, a po rozbudowie telewizor z prognozą. W szklarni stoły działają jak grządki — przez cały rok. Drzwi na dole — z powrotem na farmę.",
+      sprite: "sowa-stoi",
+      gesture: "tap",
+    },
+    {
+      id: "plecak",
+      title: "Plecak i skrzynia",
+      text: "Plecak ma 12 miejsc, a rzeczy są w grupach. Gdy jest pełny, Sówka nie zbiera nowych plonów — sprzedaj je na targu albo odłóż do skrzyni w domu („Odłóż wszystkie plony”). Zraszacz i strach weź z plecaka i stuknij grządkę: niebieskie pola już podlewa zraszacz, fioletowych pilnuje strach.",
       sprite: "sowa-stoi",
       gesture: "tap",
     },

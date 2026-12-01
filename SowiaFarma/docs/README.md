@@ -10,9 +10,9 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Podgląd — co warto wiedzieć
 
-- To **podgląd** (etapy F2–F5): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
-  studnia, płoty, zraszacze i strachy-sowy mają już **docelowe grafiki**. Gołębie i dziki mają jeszcze proste
-  rysunki (nowe w etapie F7).
+- To **podgląd** (etapy F2–F6): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
+  studnia, płoty, zraszacze, strachy-sowy oraz ikony narzędzi i rzeczy w plecaku mają już **docelowe grafiki**.
+  Gołębie i dziki mają jeszcze proste rysunki (nowe w etapie F7).
 - Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
   ma karty Farmy.
 - **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
@@ -27,7 +27,9 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 - **Na środku:** farma — kamera zawsze leci za Sówką.
 - **Na dole:** jednolinijkowa **podpowiedź**, co możesz teraz zrobić, i **pasek**: konewka (niebieska liczba — ile
   wody zostało), motyka, sierp, dwa miejsca na nasiona albo przedmioty i **plecak**. Kolorowy pasek pod narzędziem
-  to jego poziom (szary — zwykłe, miedziany, srebrny, złoty, tęczowy).
+  to jego poziom (szary — zwykłe, miedziany, srebrny, złoty, tęczowy) — po ulepszeniu w Warsztacie zmienia się też
+  kolor samego narzędzia. Na plecaku pojawia się **pomarańczowa liczba**, gdy zostały 1–2 wolne miejsca, a czerwony
+  **„!”**, gdy plecak jest pełny.
 - **Telefon poziomo i komputer:** widać więcej farmy, a pasek jest z prawej strony.
 
 ## Sterowanie
@@ -41,7 +43,7 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 | **Przytrzymaj kafelek**                                                                                                                           | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach)                                         |
 | **Stuknij narzędzie na pasku**                                                                                                                    | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                           |
 | **Stuknij nasiona na pasku**                                                                                                                      | te nasiona będą siane                                                                                                                                                                                      |
-| **Plecak**                                                                                                                                        | lista rzeczy; „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                                                                                  |
+| **Plecak**                                                                                                                                        | rzeczy w grupach (nasiona, plony, kwiaty, nawozy, urządzenia, specjalne); „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                      |
 
 **Gdzie Sówka ląduje:** tylko na grządkach, trawie i ścieżkach. Na dachu domu czy szklarni, na studni, skrzynkach,
 drzewach, w lesie i na płocie — nie. Stuknięcie w ścianę domu albo drzewo: Sówka siada na najbliższym wolnym kafelku
@@ -133,9 +135,19 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
 
 ## Plecak i skrzynia
 
-- Plecak ma **12 miejsc** (stos do 99 sztuk). Gdy zostaną 2 wolne miejsca, gra ostrzega, a przy pełnym plecaku Sówka
-  **nie zbiera** — roślina poczeka na grządce. Sprzedaj plony albo odłóż je do **skrzyni w domu** („Odłóż plony do
-  skrzyni”). Większy plecak kupisz w Przytulnym Gniazdku.
+- Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
+  widać, ile miejsc jest zajętych (kreska: zielona, pomarańczowa — prawie pełny, czerwona — pełny), a rzeczy są
+  **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy) i rzeczy specjalne
+  (gołębie piórka, trufle).
+- Gdy zostaną 2 wolne miejsca, gra raz ostrzega („Plecak prawie pełny”). Przy pełnym plecaku Sówka **nie zbiera**
+  nowych rodzajów plonów — roślina poczeka na grządce, a nad paskiem pojawia się **„Plecak pełny!”** z przyciskiem
+  **„Otwórz plecak”**. Sprzedaj plony na targu („Sprzedaj wszystkie plony”) albo odłóż je do **skrzyni w domu**.
+- **Skrzynia** (stuknij ją w domu): na górze to, co w niej leży („Do plecaka”), niżej zawartość plecaka („Do skrzyni” —
+  cały stos), a **„Odłóż wszystkie plony”** przenosi wszystkie plony jednym stuknięciem. Skrzynia ma 36 miejsc,
+  większą (72) i większy plecak kupisz w Przytulnym Gniazdku.
+- **Zraszacze i strachy:** weź je z plecaka („Weź”) i stuknij grządkę. Gdy masz w ręku zraszacz, grządki, które już
+  podlewa inny zraszacz, są **niebieskie**; gdy masz strach — grządki pilnowane przez strachy są **fioletowe**. Łatwo
+  wtedy znaleźć miejsce, którego jeszcze nic nie chroni. Stuknij jeszcze raz zraszacz na pasku, żeby go odłożyć.
 - **Bez pułapki:** gdy nie masz Dziupaków, nasion ani plonów, Klementyna rano daje 5 nasion „na koszt firmy”.
 
 ## Rzeczy za Wypluffki (w przyszłości)
