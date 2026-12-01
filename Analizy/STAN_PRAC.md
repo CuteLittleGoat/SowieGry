@@ -307,6 +307,14 @@ etapem W8”):**
   zapis). Plan zapisany w `SowiaFarma/docs/Documentation.md` (rozdz. 13). Zmiany z Trójek niczego w Farmie nie psują —
   testy Farmy przechodzą na najnowszym `main`.
 
+**2026-12-01 (Sowia Farma — dwie uwagi testera):**
+- **Wykopywanie** — realny problem z obsługą: „Wykop” był tylko po przytrzymaniu kafelka. Teraz także: motyka wybrana
+  na pasku + stuknięcie rośliny → opis rośliny z przyciskiem „Wykop” (podpowiedź i „Jak grać?” to mówią).
+- **Zakup „×5”** — zakup działał (nasiona trafiały do plecaka), ale gra nic nie mówiła; teraz komunikat „Kupione: 5 ×
+  … — w plecaku.”, przy towarze „w plecaku: N”, a kupione nasiona są od razu wybrane na pasku. Przypomnienie: podgląd
+  nie zapisuje farmy — po przeładowaniu karty (także samoczynnym w tle) farma zaczyna się od nowa.
+- Testy: Farma — 85 przeglądarkowych (nowy test obu uwag).
+
 **2026-12-01 (Sowie Trójki — drugi etap; Twoje polecenie: „Zajmij się dodaniem nowych plansz, wprowadzeniem trybu
 endless oraz dodaniem do zakupu Ruchu za Wypluffki.”):**
 - **90 poziomów zamiast 45** — trzy nowe rozdziały: **Sowi Las** (46–60) z nową przeszkodą **Dymek Pracu** (szara

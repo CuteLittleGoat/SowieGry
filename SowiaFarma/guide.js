@@ -23,7 +23,7 @@ export const GUIDE = Object.freeze({
     {
       id: "przeciaganie",
       title: "Przeciągnij po grządkach",
-      text: "Przeciągnij palcem po kilku grządkach — Sówka poleci za palcem i zrobi to samo na każdej (posieje, podleje albo zbierze). Przytrzymaj kafelek, żeby zobaczyć, co na nim jest.",
+      text: "Przeciągnij palcem po kilku grządkach — Sówka poleci za palcem i zrobi to samo na każdej (posieje, podleje albo zbierze). Przytrzymaj kafelek, żeby zobaczyć, co na nim jest (i wykopać roślinę). Motyka wybrana na pasku też wykopuje roślinę po stuknięciu.",
       sprite: "sowa-szybuje",
       gesture: "drag",
       tip: "Na komputerze: WASD — chodzenie, Spacja — czynność, 1–6 — pasek, I — plecak, M — mapa.",

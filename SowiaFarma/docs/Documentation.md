@@ -1043,10 +1043,15 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   skrzyni i plecaka; „W skrzyni” — wiersze z „Do plecaka” (`data-move="do-plecaka:<klucz>"`, cały stos przez
   `moveChest`), „Możesz odłożyć” — zawartość plecaka z „Do skrzyni” (`data-move="do-skrzyni:<klucz>"`); obie listy
   w kolejności grup plecaka; przycisk „Odłóż wszystkie plony” — `storeAllCrops`), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
-  wnętrza), `store(shop)` (Kup / ×5, Zamów — koszt z plonami, „Gotowe jutro rano”, meble Kup / Ustaw), `market()`
+  wnętrza), `store(shop)` (Kup / ×5 — po zakupie `bought()`: komunikat „Kupione: N × … — w plecaku.”, kupione nasiona i sadzonki
+  od razu wybrane na pasku (`ctx.pick`), przy towarze „· w plecaku: N”; uwaga testera z 2026-12-01; Zamów — koszt
+  z plonami, „Gotowe jutro rano”, meble Kup / Ustaw), `market()`
   (hit dnia, „Sprzedaj 1”, „Sprzedaj wszystkie plony”), `florist()`, `board()` (Ranga Miasteczka, serduszka i dymek pogody na górze; zamówienia, „Oddaj”, ranga w górę); w sklepach
   przycisk „Wróć na ulicę” zamyka arkusz (dawny arkusz miasteczka z listą sklepów zastąpiła ulica),
-  `info(area, index)` (opis, „Wykop”, „Zabierz”). Wiersze list: obrazek | nazwa i cena | przyciski (`finishRow`);
+  `info(area, index)` (opis, przy roślinie notka „„Wykop” — roślina wraca do plecaka jako nasiono (to, co już urosło,
+  przepada).”, „Wykop”, „Zabierz”; otwiera się po przytrzymaniu kafelka i — od 2026-12-01 — po stuknięciu rośliny
+  motyką wybraną na pasku: `actOnArea` przy `ui.tool === "motyka"` i roślinie na kafelku otwiera ten arkusz zamiast
+  przekopu; przy przeciąganiu palcem (`dragging`) nic się nie wykopuje). Wiersze list: obrazek | nazwa i cena | przyciski (`finishRow`);
   ikony 40 px z `ctx.items` (F6): `itemPic(key)` — plecak, skrzynia, targ, Kwiaciarnia, zamówienia na tablicy;
   `offerPic(offer)` — przedmiot w sklepie, ulepszenie konewki / motyki / sierpa — narzędzie na nowym poziomie,
   większy plecak — plecak, reszta — puste pole (`picture(null)`, równe wcięcia).
@@ -1213,7 +1218,9 @@ item, recent}`.
   lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-obrazki na pasku, plecak w grupach z paskiem
   zapełnienia, zraszacz z plecaka („Weź”) → podpowiedź i niebieska nakładka na sąsiedniej grządce — na pikselach,
   pełny plecak: znaczek „!”, zbiór rzodkiewki się nie udaje, „Plecak pełny!” → „Otwórz plecak”, ostrzeżenie w arkuszu;
-  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **pauza zatrzymuje świat** (pauza w locie: warstwa zakrywa
+  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **uwagi testera** (motyka na pasku + stuknięcie
+  marchwi → „Wykop” → nasiono w plecaku; „×5” sałaty w Kozim Sklepiku → 5 nasion, komunikat „Kupione…”, „w plecaku: 5”
+  przy towarze, nasiona wybrane na pasku), **pauza zatrzymuje świat** (pauza w locie: warstwa zakrywa
   świat także u góry ekranu, stuknięcie, hak `tap` i klawisz W nic nie robią, Sówka stoi, klatki się nie rysują; po
   „Wróć do gry” Sówka doleci do celu sprzed pauzy), **kamera dojeżdża płynnie** (po wylądowaniu
   Sówki `quality().busy` jest prawdą, dopóki kamera jedzie, i wraca do fałszu w < 4 s), **pogoda i szkodniki F7** (gołąb i dziki na

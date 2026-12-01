@@ -718,3 +718,43 @@ test("Sowia Farma: pauza zatrzymuje świat — warstwa zakrywa ekran, stuknięci
   await expect.poll(async () => [(await owlAt()).tx, (await owlAt()).ty], { timeout: 10_000 }).toEqual([17, 5]);
   expect(errors).toEqual([]);
 });
+
+test("Sowia Farma: uwagi testera — motyka na roślinie: „Wykop”; zakup „×5” z komunikatem, nasiona w plecaku i na pasku", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  // Wykopywanie: motyka na pasku i stuknięcie rośliny → opis z „Wykop” → nasiono wraca do plecaka.
+  const plot = await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setTile("pole", 12, { t: "grzadka", plant: "marchew", age: 1, harvests: 0, sown: 1 });
+    const tile = F.areaTile("pole", 12);
+    F.focus(tile.x, tile.y + 1);
+    return tile;
+  });
+  await page.locator('[data-tool="motyka"]').click();
+  await expect(page.locator("[data-hint]")).toContainText("stuknij roślinę — wykop");
+  await clickTile(page, plot.x, plot.y);
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.getByRole("button", { name: "Wykop" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Wykop" }).click();
+  expect((await tileOf(page, "pole", 12)).plant).toBeUndefined();
+  expect(await farm(page, () => window.SowiaFarma.state().bag["nasiona:marchew"])).toBe(1);
+  await page.locator('[data-tool="motyka"]').click();
+  // Zakup „×5” w Kozim Sklepiku: Dziupaki w dół, 5 nasion w plecaku, komunikat i nasiona wybrane na pasku.
+  await farm(page, () => {
+    window.SowiaFarma.setMoney(500);
+    window.SowiaFarma.enter("miasto");
+  });
+  await tapShop(page, "kozy");
+  await page.locator('[data-buy5="nasiona:salata"]').click();
+  const after = await farm(page, () => ({ ...window.SowiaFarma.state() }));
+  expect(after.bag["nasiona:salata"]).toBe(5);
+  expect(after.money).toBeLessThan(500);
+  await expect(page.locator("[data-live]")).toContainText("Kupione: 5 × Nasiona: Sałata — w plecaku.");
+  await expect(sheet.locator('[data-buy5="nasiona:salata"]').locator("xpath=ancestor::li")).toContainText(
+    "w plecaku: 5",
+  );
+  await expect(page.locator('[data-item="nasiona:salata"]')).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});

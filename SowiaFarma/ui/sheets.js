@@ -516,6 +516,16 @@ export function createSheets(ctx) {
     return [dziupaki(offer.cost?.money ?? offer.price), ...itemsText(offer.cost)].join(" + ");
   }
 
+  /**
+   * Po zakupie przedmiotu (nasiona, nawóz, urządzenie): komunikat „Kupione: 5 × … — w plecaku.”, a kupione nasiona od
+   * razu wybrane na pasku (uwaga testera z 2026-12-01: po „×5” nie było widać, że nasiona są w plecaku).
+   */
+  function bought(result, offer) {
+    const ok = say(result, result.ok ? `Kupione: ${result.count} × ${itemInfo(offer.key).name} — w plecaku.` : "");
+    if (ok && (offer.key.startsWith("nasiona:") || offer.key.startsWith("sadzonka:"))) ctx.pick(offer.key);
+    return ok;
+  }
+
   function store(shopId) {
     const state = ctx.state();
     const shop = SHOPS[shopId];
@@ -535,7 +545,11 @@ export function createSheets(ctx) {
         el(
           "span",
           "farma-price",
-          offer.kind === "upgrade" ? costText(offer) : offer.owned ? "Masz" : dziupaki(offer.price),
+          offer.kind === "upgrade"
+            ? costText(offer)
+            : offer.owned
+              ? "Masz"
+              : `${dziupaki(offer.price)}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`,
         ),
       );
       if (offer.kind === "upgrade") {
@@ -563,8 +577,12 @@ export function createSheets(ctx) {
         );
       } else {
         item.append(
-          button("Kup", () => say(buy(state, shopId, offer.key, 1)) && store(shopId), { data: { buy: offer.key } }),
-          button("×5", () => say(buy(state, shopId, offer.key, 5)) && store(shopId), { data: { buy5: offer.key } }),
+          button("Kup", () => bought(buy(state, shopId, offer.key, 1), offer) && store(shopId), {
+            data: { buy: offer.key },
+          }),
+          button("×5", () => bought(buy(state, shopId, offer.key, 5), offer) && store(shopId), {
+            data: { buy5: offer.key },
+          }),
         );
       }
       list.append(finishRow(item));
@@ -642,7 +660,9 @@ export function createSheets(ctx) {
         el("span", "farma-price", dziupaki(offer.price)),
       );
       item.append(
-        button("Kup", () => say(buy(state, "kwiaciarnia", offer.key, 1)) && florist(), { data: { buy: offer.key } }),
+        button("Kup", () => bought(buy(state, "kwiaciarnia", offer.key, 1), offer) && florist(), {
+          data: { buy: offer.key },
+        }),
       );
       list.append(finishRow(item));
     }
@@ -775,9 +795,15 @@ export function createSheets(ctx) {
         },
       });
     }
+    const content = el("div", "farma-info-box");
+    content.append(el("p", "farma-info", text));
+    if (tile?.plant)
+      content.append(
+        el("p", "farma-note", "„Wykop” — roślina wraca do plecaka jako nasiono (to, co już urosło, przepada)."),
+      );
     return show({
       title: AREAS[areaId]?.name || "Kafelek",
-      content: el("p", "farma-info", text),
+      content,
       className: "is-info",
       actions,
     });

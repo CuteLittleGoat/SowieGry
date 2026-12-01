@@ -388,7 +388,9 @@ function refresh() {
       ? `${itemInfo(ui.item).name}: stuknij grządkę. ${deviceInHand() === "zraszacz" ? "Niebieskie pola już podlewa zraszacz." : "Fioletowych pól pilnuje strach."}`
       : `${itemInfo(ui.item).name}: stuknij grządkę, żeby dać nawóz. Stuknij jeszcze raz na pasku, żeby odłożyć.`
     : ui.tool !== "auto"
-      ? `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
+      ? ui.tool === "motyka"
+        ? "Motyka: stuknij trawę — przekop, stuknij roślinę — wykop. Stuknij motykę jeszcze raz — znowu automat."
+        : `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
       : hintFor(state, { seed: selectedSeed(), place: scene.kind });
   markDirty();
   maybeYawn();
@@ -508,7 +510,7 @@ function shooAt(pest, tile) {
   refresh();
 }
 
-function actOnArea(areaId, index, forcedTool = null) {
+function actOnArea(areaId, index, forcedTool = null, { dragging = false } = {}) {
   const tile = areaTileWorld(scene, state, areaId, index);
   if (ui.item && !forcedTool) {
     const key = ui.item;
@@ -530,6 +532,12 @@ function actOnArea(areaId, index, forcedTool = null) {
     if (state.prefs.autoTool === false && ui.tool === "auto")
       toast("Wybierz narzędzie na pasku (automatyczne jest wyłączone na mapie).");
     return { ok: false, tool: null };
+  }
+  // Motyka wybrana na pasku + stuknięcie rośliny = „wykopać?” — opis rośliny z przyciskiem „Wykop” (uwaga testera
+  // z 2026-12-01: „nie można wykopać roślinek z grządek”). Przy przeciąganiu palcem nic nie wykopuje się hurtem.
+  if (tool === "motyka" && ui.tool === "motyka" && tileAt(state, areaId, index)?.plant) {
+    if (!dragging) sheets.info(areaId, index);
+    return { ok: false, tool, dig: true };
   }
   const result = useTool(state, tool, areaId, index, { seed });
   feedback(result, tile);
@@ -696,7 +704,7 @@ function dragStep(tile) {
   const spot = spotAt(scene, state, tile.x, tile.y);
   if (spot?.kind !== "area" || spot.slot) return;
   // Przeciągnięcie robi wszędzie TO SAMO co na pierwszej grządce, na której coś się udało (np. tylko podlewa).
-  const result = actOnArea(spot.areaId, spot.index, drag.tool);
+  const result = actOnArea(spot.areaId, spot.index, drag.tool, { dragging: true });
   if (result.ok && !drag.tool && result.tool !== "item") drag.tool = result.tool;
   if (result.ok) drag.done += 1;
 }
