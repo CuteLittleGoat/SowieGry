@@ -54,16 +54,33 @@ function bubble(context, x, y, text, alpha = 1) {
  * Gołąb (dziobie, gdy `pecking`); `flip` — patrzy w lewo; `scared` (0–1) — podskok ze strachu z uniesionymi
  * skrzydłami; `coo` — może gruchnąć (dymek „Gru!” co kilka sekund; bez ruchu — nigdy).
  */
-export function drawPigeon(
-  context,
-  x,
-  y,
-  { size = 0.55, time = 0, flip = false, scared = 0, reducedMotion = false, coo = true } = {},
-) {
+export function drawPigeon(context, x, y, options = {}) {
+  paintPigeon(context, x, y, pigeonPose(x, y, options), options);
+}
+
+/**
+ * Poza gołębia w chwili `time` — w kilku stałych krokach (kiwanie 5, dziobanie 4, mrugnięcie, dymek „Gru!” 3), żeby
+ * spokojne gołębie dało się rysować z pamięci (render/world.js — gotowe obrazki póz). → { bob, peck, blink, coo }.
+ */
+export function pigeonPose(x, y, { time = 0, scared = 0, reducedMotion = false, coo = true } = {}) {
+  if (reducedMotion) return { bob: 0, peck: 0, blink: false, coo: 0 };
+  const bob = Math.round(Math.sin(time * 5 + x * 3) * 2) / 2;
+  const peck = scared ? 0 : Math.round(Math.max(0, Math.sin(time * 2.2 + x)) ** 8 * 3) / 3;
+  const blink = (((time + x * 1.7) % 3.7) + 3.7) % 3.7 < 0.12;
+  let bubbleAlpha = 0;
+  if (coo && !scared) {
+    const phase = (((time * 0.22 + x * 0.37 + y * 0.11) % 1) + 1) % 1;
+    if (phase < 0.14) bubbleAlpha = phase < 0.07 ? 1 : 0.6;
+  }
+  return { bob, peck, blink, coo: bubbleAlpha };
+}
+
+/** Gołąb w pozie `pose` (pigeonPose); (x, y) — środek dolnej krawędzi. */
+export function paintPigeon(context, x, y, pose, { size = 0.55, flip = false, scared = 0 } = {}) {
   const s = size;
   const lw = LINE * 0.85;
-  const bob = reducedMotion ? 0 : Math.sin(time * 5 + x * 3) * 0.03 * s;
-  const peck = reducedMotion || scared ? 0 : Math.max(0, Math.sin(time * 2.2 + x)) ** 8 * 0.18 * s;
+  const bob = pose.bob * 0.03 * s;
+  const peck = pose.peck * 0.18 * s;
   const lift = scared * 0.4;
   if (!scared) shadow(context, x, y - 0.01, 0.3 * s, 0.06 * s);
   context.save();
@@ -148,8 +165,7 @@ export function drawPigeon(
   shine(context, 0.14 * s, -0.5 * s + bob, 0.04 * s, 0.025 * s, -0.4, 0.5);
   ell(context, headX, headY, 0.15 * s, 0.14 * s, PIGEON.body, lw);
   ell(context, headX + 0.04 * s, headY + 0.06 * s, 0.045 * s, 0.03 * s, rgba(PIGEON.pink, 0.8), 0);
-  const blink = !reducedMotion && (time + x * 1.7) % 3.7 < 0.12;
-  eye(context, headX + 0.03 * s, headY - 0.03 * s, 0.048 * s, blink || scared > 0);
+  eye(context, headX + 0.03 * s, headY - 0.03 * s, 0.048 * s, pose.blink || scared > 0);
   // Dziobek z jasną woskówką.
   poly(
     context,
@@ -164,27 +180,36 @@ export function drawPigeon(
   ell(context, headX + 0.13 * s, headY - 0.025 * s, 0.03 * s, 0.018 * s, "#f3f0f8", 0);
   context.restore();
   // „Gru!” — co kilka sekund, na krótko (każdy gołąb w innym rytmie).
-  if (coo && !reducedMotion && !scared) {
-    const phase = (time * 0.22 + x * 0.37 + y * 0.11) % 1;
-    if (phase < 0.14) bubble(context, x + (flip ? -0.28 : 0.28), y - 0.8 * s - 0.16, "Gru!", 1 - phase * 4);
-  }
+  if (pose.coo > 0) bubble(context, x + (flip ? -0.28 : 0.28), y - 0.8 * s - 0.16, "Gru!", pose.coo);
 }
 
 /**
  * Dzik (mama) albo warchlak w paski; `sleeping` — leży z zamkniętymi oczkami („Zzz” nad mamą), inaczej truchta
  * (przebiera nóżkami, gdy ruch jest włączony).
  */
-export function drawBoar(
-  context,
-  x,
-  y,
-  { size = 0.75, piglet = false, sleeping = true, time = 0, reducedMotion = false } = {},
-) {
+export function drawBoar(context, x, y, options = {}) {
+  paintBoar(context, x, y, boarPose(x, options), options);
+}
+
+/**
+ * Poza dzika w chwili `time` — w stałych krokach (oddech 3, trucht 5, unoszenie „Zzz” 8), do rysowania z pamięci.
+ * → { breath, trot, zzz } (`zzz` — faza dymka 0–1 albo null, gdy bez dymka).
+ */
+export function boarPose(x, { piglet = false, sleeping = true, time = 0, reducedMotion = false } = {}) {
+  const breath = reducedMotion || !sleeping ? 0 : Math.round(Math.sin(time * 1.6 + x));
+  const trot = sleeping || reducedMotion ? 0 : Math.round(Math.sin(time * 14 + x) * 2) / 2;
+  let zzz = null;
+  if (sleeping && !piglet) zzz = reducedMotion ? 0.5 : Math.floor(((((time * 0.5 + x * 0.13) % 1) + 1) % 1) * 8) / 8;
+  return { breath, trot, zzz };
+}
+
+/** Dzik albo warchlak w pozie `pose` (boarPose); (x, y) — środek dolnej krawędzi. */
+export function paintBoar(context, x, y, pose, { size = 0.75, piglet = false, sleeping = true } = {}) {
   const s = piglet ? size * 0.6 : size;
   const lw = LINE * (piglet ? 0.75 : 0.9);
   const body = piglet ? BOAR.piglet : BOAR.mom;
-  const breath = reducedMotion || !sleeping ? 0 : Math.sin(time * 1.6 + x) * 0.015;
-  const trot = sleeping || reducedMotion ? 0 : Math.sin(time * 14 + x);
+  const breath = pose.breath * 0.015;
+  const trot = pose.trot;
   shadow(context, x, y - 0.01, 0.42 * s, 0.07 * s);
   context.save();
   context.translate(x, y);
@@ -296,8 +321,5 @@ export function drawBoar(
   ell(context, hx + 0.02 * s, hy + 0.07 * s, 0.04 * s, 0.025 * s, rgba(BOAR.snout, 0.7), 0);
   eye(context, hx - 0.01 * s, hy - 0.04 * s, 0.04 * s, sleeping);
   context.restore();
-  if (sleeping && !piglet) {
-    const phase = reducedMotion ? 0.5 : (time * 0.5 + x * 0.13) % 1;
-    bubble(context, x + 0.38, y - 0.78 * s - phase * 0.25, "Zzz", 1 - phase * 0.7);
-  }
+  if (pose.zzz !== null) bubble(context, x + 0.38, y - 0.78 * s - pose.zzz * 0.25, "Zzz", 1 - pose.zzz * 0.7);
 }

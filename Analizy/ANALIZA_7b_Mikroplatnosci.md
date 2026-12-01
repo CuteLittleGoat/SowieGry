@@ -565,7 +565,12 @@ Otwarcie jajka to krótka animacja pękającej skorupki.
    ale bez natręctwa”). Strachy, gałąź do spania, Kózka-maskotka i dach-grzybek — dalej tylko wygląd. Działanie
    i liczba użyć: `SowiaFarma/data/items.js` (`PREMIUM_TOOLS`); sprzedaż w Butiku — etap W8.
 4. **Na przyszłość (drugi etap Farmy, z walką):** w Sowim Butiku także **mikstury do regeneracji HP** (decyzja
-   z 2026-11-29) — razem z „furtką walki” (Analiza 8, rozdz. 10.5).
+   z 2026-11-29) — razem z „furtką walki” (Analiza 8, rozdz. 10.5) — i **„Packa na muchy”** (decyzja z 2026-12-01:
+   „Dopisz też, że jak będziemy robić etap walk to w sklepie za mikropłatności ma być do kupienia "packa na muchy" (większe obrażenia niż zwykłe bronie), ale ma tylko kilka użyć.”): broń mocniejsza od zwykłych, tylko na kilka użyć (jak narzędzia z wyjątku 3).
+5. **Do przemyślenia przy aktualizacji Sowich Trójek** (decyzja z 2026-12-01: „Dopisz też, że przy aktualizacji Sowich Trójek trzeba będzie pomyśleć nad "endless mode" i dodatkowymi ruchami/życiami w sklepie.”):
+   tryb bez końca i dodatkowe ruchy / życia w sklepie. Dziś ruchy w Trójkach są na liście „nie sprzedajemy” (wyżej),
+   a Trójki nie mają żyć — przy aktualizacji ustalimy, czy to sklep za piórka, czy za Wypluffki, i jak zostawić
+   zasadę „bez płać, żeby wygrać” (np. ruchy tylko w trybie bez końca, a nie w 45 poziomach).
 
 **Test automatyczny pilnuje tego katalogu:** każda rzecz za Wypluffki należy do kategorii „wygląd” albo do listy dwóch
 wyjątków (lista dozwolonych rodzajów) i nie ma żadnego pola, które gry czytają jako działanie (mnożnik, czas, liczba, zasięg).

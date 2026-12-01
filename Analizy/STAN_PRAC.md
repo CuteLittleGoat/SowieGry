@@ -251,6 +251,28 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
   farmie i na ulicy z gołębiem i dzikami, ikona w HUD i prognozie).
 - Dalej: **F8 — personalizacja, listy cioci (samouczek), dźwięk, pierwszy festyn, strojenie**.
 
+**2026-12-01 (Sowia Farma — etap F8: pełny podgląd; Twoje polecenia: „Kontynuuj pracę.” i trzy prośby na przyszłość):**
+- **Pory roku** widać na farmie i na ulicy: wiosną kwitną drzewa, latem jabłuszka, jesienią rude drzewa i liście na
+  trawie, zimą śnieg (także na dachach domu, szklarni i sklepów); w miasteczku zmieniają się kwiaty w skrzynkach.
+- **Festyn** raz na porę roku (10. dnia): Święto Kwiatów, Festyn Humbaka, Festyn Dyni, Zimowy Jarmark — girlandy
+  i lampiony na ulicy, stragan w porcie zamienia się w stoisko festynu: gospodarz prosi o kilka plonów i raz daje
+  nagrodę (Dziupaki, serduszka, rzadki nawóz); karta „Poranek” zapowiada festyn.
+- **Zadania od Cioci Uli** (samouczek): przekop, siew, podlewanie, sen, zbiór, sprzedaż, zamówienie, pierwsze
+  ulepszenie — po kolei, z małą nagrodą i komunikatem, co dalej; lista w mapie.
+- **Ozdoby farmy** w Przytulnym Gniazdku: kolor dachu domu, ścieżka z kamyków albo desek, latarenki, wiatraczki na
+  płocie, budka dla ptaków.
+- **Dźwięk**: trzy melodie (farma, dom, Sowiogród) i odgłosy — przekop, szelest nasion, „pop” zbioru, deszcz, gruchanie
+  gołębi, chrumkanie warchlaków, ziewnięcie Sówki, kołysanka nocy.
+- **Płynność**: gołębie i dziki rysują się z pamięci, ikony paska są obrazkami — pomiar (bez karty graficznej, CPU ×4):
+  przeloty i przeciąganie 35–37 kl./s, jak przed F6. Symulator 120 dni: kamienie milowe bez zmian (bez zmian cen).
+- **Zapisane na przyszłość** (bez zmian w grach): w etapach z walką poziom „Obroń kozę przed pająkami” (N2c) i „Packa
+  na muchy” za Wypluffki — mocniejsza, na kilka użyć (N2d); przy aktualizacji Sowich Trójek — tryb bez końca
+  i dodatkowe ruchy / życia w sklepie, do ustalenia razem z zasadą „bez płać, żeby wygrać” (N3a).
+- Testy: 497 jednostkowych, Farma na 5 telefonach — 70 przeglądarkowych (nowy: zadania cioci, festyn, dach z Gniazdka,
+  muzyka według miejsca, zima).
+- **Dla Ciebie:** jeden test całego podglądu — **F8** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md). Twoje uwagi
+  wprowadzę w F10; po akceptacji podglądu — zapis i karta w Dziupli (F9, z publikacją reguł).
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
@@ -530,7 +552,8 @@ Bez zmian w kodzie gier.
 | F5 | Sowia Farma — ulica Sowiogrodu na płótnie: drogowskaz z farmy, pięć sklepów z mieszkańcami (zamknięte z kłódką rangi), tablica ogłoszeń, port z pomostem, straganem targu i humbakiem Heniem | ✅ 2026-12-01 — na `main` |
 | F6 | Sowia Farma — ekwipunek: rysowane ikony narzędzi (kolor poziomu, narzędzia za Wypluffki) i rzeczy, plecak w grupach z kreską zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, zasięg zraszaczy i strachów na mapie | ✅ 2026-12-01 — na `main` |
 | F7 | Sowia Farma — gołębie i dziki w stylu F3 (gruchanie, „Zzz”, trucht), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, mgła, liście, upał, tęcza, śnieg), rysowane ikony pogody | ✅ 2026-12-01 — na `main` |
-| F8–F10 | Sowia Farma — personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
+| F8 | Sowia Farma — pory roku na farmie i ulicy, festyn raz na porę roku, zadania od Cioci Uli, ozdoby farmy z Gniazdka, dźwięk i 3 melodie, płynność (szkodniki z pamięci, ikony-obrazki), strojenie symulatorem — **pełny podgląd** | ✅ 2026-12-01 — na `main`; **dla Ciebie:** test F8 (`TESTY_NA_TELEFONIE.md`) |
+| F9–F10 | Sowia Farma — zapis i karta w Dziupli (F9, po akceptacji podglądu i Twojej publikacji reguł), poprawki po testach ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w

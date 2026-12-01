@@ -1,14 +1,15 @@
 // Sowia Farma — teksty interfejsu (Analiza 8, rozdz. 5.2, 6.4): karta „Poranek” ze zdarzeniami nocy, arkusz
 // „Kończysz dzień?”, opis kafelka po przytrzymaniu i jednolinijkowa podpowiedź nad paskiem. Wszystko po polsku, prostym
 // językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
-import { AREAS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
+import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
+import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { itemInfo } from "../data/items.js";
 import { letterById } from "../data/letters.js";
 import { plantById, stageOf } from "../data/plants.js";
 import { UPGRADES } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
-import { upgradeName } from "../sim/economy.js";
+import { festivalToday, upgradeName } from "../sim/economy.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
@@ -46,6 +47,12 @@ export function morningLines(events) {
       lines.push({
         icon: weather?.icon || "☀️",
         text: `Dziś: ${weather?.name.toLowerCase() || event.weather}. ${weather?.text || ""}`.trim(),
+      });
+    } else if (event.type === "festival") {
+      const task = FESTIVAL_TASKS[event.season];
+      lines.push({
+        icon: "🎪",
+        text: `Dziś ${FESTIVALS[event.season]} w Sowiogrodzie! ${task?.host || "Mieszkańcy"} czeka przy straganie w porcie.`,
       });
     } else if (event.type === "season") {
       lines.push({
@@ -180,8 +187,12 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     if (thirsty) return "Doniczka sucha — stuknij ją, żeby podlać (starczy na 3 noce).";
     return "Stuknij doniczkę, skrzynię albo miejsce do spania. Drzwi na dole prowadzą na farmę.";
   }
-  if (place === "miasto")
+  if (place === "miasto") {
+    const festival = festivalToday(state);
+    if (festival && !festival.done)
+      return `Dziś ${festival.name}! Stuknij stragan w porcie — ${festival.host} na Ciebie czeka.`;
     return "Stuknij sklep — Sówka podleci do drzwi. Na końcu ulicy port i targ u Henia, z lewej drogowskaz na farmę.";
+  }
   if (place === "szklarnia") {
     const tables = tilesOf(state.areas.szklarnia);
     if (tables.some((tile) => tile.plant && isReady(tile)))

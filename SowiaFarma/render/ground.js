@@ -5,6 +5,7 @@
 // Podłoże (trawa z kępkami i kwiatkami, ścieżki z kamyczkami, las, płot, budynki, obiekty, drzewa) rysuje się RAZ do
 // płótna całej mapy (render/world.js — „podłoże z pamięci”), więc może mieć więcej szczegółów; kafelki grządek
 // rysują się z pamięci (obrazek na rodzaj kafelka), a urządzenia i znaczki — w klatce, kilka kształtów na kafelek.
+import { seasonOf } from "../config.js";
 import { FENCE_VISITS } from "../data/upgrades.js";
 import { isSleeping } from "../sim/actions.js";
 import {
@@ -60,6 +61,197 @@ export const COLORS = Object.freeze({
   white: "#ffffff",
 });
 
+// ---------- Pory roku (etap F8) ----------
+
+// Wygląd farmy w porach roku (Analiza 8, rozdz. 5.5: pora roku zmienia też wygląd farmy i miasteczka): trawa, kwiatki,
+// drzewa (wiosną kwitną, latem jabłuszka, jesienią pomarańczowe i rude z opadłymi liśćmi, zimą okryte śniegiem),
+// las i śnieg. Rysunek podłoża czyta bieżący wygląd z `look` — ustawia go `setSeasonLook` (drawTerrain robi to sam
+// według dnia z zapisu, przed resztą podłoża rysowaną w tym samym przebiegu).
+export const SEASON_LOOKS = Object.freeze({
+  wiosna: Object.freeze({
+    path: "#ecd9ad",
+    grass: "#a6dc86",
+    grassDark: "#86c76a",
+    tree: "#4fae6a",
+    treeDark: "#3a9459",
+    pine: "#2f8a55",
+    forestBack: "#256847",
+    flowers: Object.freeze(["#ffffff", "#ffd6e0", "#fff3a8"]),
+    fruit: Object.freeze(["#ffd6e0", "#ffffff"]),
+    leaves: null,
+    snow: false,
+  }),
+  lato: Object.freeze({
+    path: "#ecd9ad",
+    grass: "#9bd47a",
+    grassDark: "#79bd5c",
+    tree: "#46a462",
+    treeDark: "#358a52",
+    pine: "#2b8050",
+    forestBack: "#22603f",
+    flowers: Object.freeze(["#ff6b6b", "#fff3a8", "#ffffff"]),
+    fruit: Object.freeze(["#e8465a", "#e8465a"]),
+    leaves: null,
+    snow: false,
+  }),
+  jesien: Object.freeze({
+    path: "#e6d3a2",
+    grass: "#c2cd7e",
+    grassDark: "#a4b061",
+    tree: "#e8a04a",
+    treeDark: "#d9653b",
+    pine: "#3a7d55",
+    forestBack: "#5b5a33",
+    flowers: Object.freeze(["#e8a04a", "#d9653b", "#fff3a8"]),
+    fruit: Object.freeze(["#e8465a", "#f4c542"]),
+    leaves: Object.freeze(["#e8a04a", "#d9653b", "#f4c542"]),
+    snow: false,
+  }),
+  zima: Object.freeze({
+    path: "#f1ebdd",
+    grass: "#e9f2f6",
+    grassDark: "#b9cfd9",
+    tree: "#f4f8fa",
+    treeDark: "#e1ebf0",
+    pine: "#3a7d63",
+    forestBack: "#c3d5df",
+    flowers: null,
+    fruit: null,
+    leaves: null,
+    snow: true,
+  }),
+});
+
+let look = SEASON_LOOKS.wiosna;
+
+/** Ustawia wygląd pory roku dla rysunków podłoża (trawa, drzewa, las, śnieg na dachach). → wygląd. */
+export function setSeasonLook(season) {
+  look = SEASON_LOOKS[season] || SEASON_LOOKS.wiosna;
+  return look;
+}
+
+/** Bieżący wygląd pory roku. */
+export const seasonLook = () => look;
+
+/** Śnieg na dachu: biała czapa wzdłuż górnych krawędzi łamanej `points` (szczyt dachu) — tylko zimą. */
+export function roofSnow(context, points, width = 0.16) {
+  if (!look.snow) return;
+  stroke(context, points, INK, width + LINE * 2);
+  stroke(context, points, "#ffffff", width);
+  stroke(
+    context,
+    points.map(([px, py]) => [px, py + width * 0.35]),
+    "#dbe9f2",
+    width * 0.3,
+  );
+}
+
+// ---------- Personalizacja farmy (Przytulne Gniazdko, etap F8) ----------
+
+// Kolory dachu domu (`state.decor.dach`; brak — czerwony z grafik F3).
+export const ROOF_COLORS = Object.freeze({
+  "dach:niebieski": Object.freeze({ roof: "#5b8fe2", roofDark: "#4673c0" }),
+  "dach:zielony": Object.freeze({ roof: "#5cb85f", roofDark: "#43984a" }),
+  "dach:fioletowy": Object.freeze({ roof: "#9b6ddb", roofDark: "#7d52bd" }),
+});
+
+/** Kolory dachu domu według personalizacji. */
+export const roofOf = (state) => ROOF_COLORS[state?.decor?.dach] || { roof: COLORS.roof, roofDark: COLORS.roofDark };
+
+/** Latarenka na słupku (złote światło w szybce, daszek) — przy ścieżce. (x, y) — podstawa słupka. */
+function lantern(context, x, y) {
+  roundRect(context, x - 0.025, y - 0.42, 0.05, 0.42, 0.02, "#5f5870", LINE * 0.6);
+  roundRect(context, x - 0.08, y - 0.58, 0.16, 0.18, 0.04, "#fff3a8", LINE * 0.7);
+  ell(context, x, y - 0.49, 0.035, 0.05, "#f4c542", 0);
+  poly(
+    context,
+    [
+      [x - 0.11, y - 0.58],
+      [x, y - 0.66],
+      [x + 0.11, y - 0.58],
+    ],
+    "#5f5870",
+    LINE * 0.6,
+  );
+}
+
+/** Wiatraczek na patyczku: cztery kolorowe łopatki. (x, y) — środek. */
+function pinwheel(context, x, y, colors) {
+  stroke(
+    context,
+    [
+      [x, y],
+      [x, y + 0.4],
+    ],
+    COLORS.trunk,
+    0.03,
+  );
+  for (let blade = 0; blade < 4; blade += 1) {
+    const a = (blade * Math.PI) / 2 + 0.3;
+    poly(
+      context,
+      [
+        [x, y],
+        [x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.15],
+        [x + Math.cos(a + 0.9) * 0.1, y + Math.sin(a + 0.9) * 0.1],
+      ],
+      colors[blade % colors.length],
+      LINE * 0.5,
+    );
+  }
+  ell(context, x, y, 0.025, 0.025, COLORS.gold, LINE * 0.4);
+}
+
+/** Budka dla ptaków na pniu drzewa: daszek, okrągły otworek i patyczek. (x, y) — środek budki. */
+function birdhouse(context, x, y) {
+  roundRect(context, x - 0.13, y - 0.1, 0.26, 0.26, 0.04, "#e8c86a", LINE * 0.7);
+  poly(
+    context,
+    [
+      [x - 0.18, y - 0.08],
+      [x, y - 0.26],
+      [x + 0.18, y - 0.08],
+    ],
+    "#e8465a",
+    LINE * 0.7,
+  );
+  ell(context, x, y + 0.02, 0.05, 0.05, INK, 0);
+  stroke(
+    context,
+    [
+      [x, y + 0.11],
+      [x, y + 0.16],
+    ],
+    COLORS.trunk,
+    0.025,
+  );
+}
+
+/**
+ * Ozdoby farmy z Przytulnego Gniazdka rysowane na podłożu (z pamięci): latarenki przy ścieżce (co 3 kafelki po obu
+ * stronach), wiatraczki na płocie (co 4 kafelki) i budka dla ptaków na drzewie obok domu. Ścieżkę z kamyków i z desek
+ * rysuje `pathBand`, a kolor dachu — `drawHouse`.
+ */
+export function drawFarmDecor(context, scene, state) {
+  const decor = state?.decor || {};
+  if (decor.latarenki) {
+    const rows = [...scene.pathRows].sort((a, b) => a - b);
+    for (let x = 1; x < scene.w; x += 3) {
+      if (x >= scene.roadColumns[0] && x <= scene.roadColumns[1]) continue;
+      lantern(context, x + 0.5, rows[0] + 0.12);
+      lantern(context, x + 0.5, rows[rows.length - 1] + 1.0);
+    }
+  }
+  if (decor.wiatraczki) {
+    for (let x = 1; x < scene.w; x += 4)
+      pinwheel(context, x + 0.5, scene.fenceY + 0.3, ["#e8465a", "#f4c542", "#4d9de0", "#7cc96a"]);
+  }
+  if (decor.budka && scene.trees?.length) {
+    const [tx, ty] = scene.trees[0];
+    birdhouse(context, tx + 0.5, ty + 0.4);
+  }
+}
+
 // ---------- Znaczki stanu (kropelka, iskierka, „z”) ----------
 
 /** Kropelka wody (mokra grządka). (x, y) — środek, `r` — promień. */
@@ -98,7 +290,7 @@ export function drawPlantBadges(context, state, areaId, tile, x, y, time, ready)
 
 // ---------- Trawa, ścieżki, las ----------
 
-function tuft(context, x, y, size, color = COLORS.grassDark) {
+function tuft(context, x, y, size, color = look.grassDark) {
   for (const [dx, angle, length] of [
     [-0.05, -0.45, 0.7],
     [0, 0, 1],
@@ -140,24 +332,61 @@ function grassDecor(context, x, y) {
   }
   const px = x + 0.2 + hash(x, y, 2) * 0.6;
   const py = y + 0.3 + hash(x, y, 3) * 0.55;
-  if (roll < 0.45) tuft(context, px, py, 0.12);
-  else if (roll < 0.55)
-    meadowFlower(context, px, py, 0.06, ["#ffffff", "#ffd6e0", "#fff3a8"][Math.floor(hash(x, y, 4) * 3)]);
-  else if (roll < 0.6) {
-    meadowFlower(context, px, py, 0.05, "#ffffff");
-    meadowFlower(context, px + 0.14, py + 0.06, 0.045, "#ffd6e0");
+  if (look.snow) {
+    // Zima: spod śniegu wystają pojedyncze źdźbła, a śnieg ma niebieskawe zaspy.
+    if (roll < 0.2) tuft(context, px, py, 0.09, "#9fbf8a");
+    else if (roll < 0.45) ell(context, px, py, 0.18, 0.05, "rgba(150, 185, 205, 0.25)", 0);
+    return;
   }
+  if (roll < 0.45) tuft(context, px, py, 0.12);
+  else if (roll < 0.55) meadowFlower(context, px, py, 0.06, look.flowers[Math.floor(hash(x, y, 4) * 3)]);
+  else if (roll < 0.6) {
+    meadowFlower(context, px, py, 0.05, look.flowers[0]);
+    meadowFlower(context, px + 0.14, py + 0.06, 0.045, look.flowers[1]);
+  }
+  if (look.leaves && hash(x, y, 17) < 0.35)
+    leaf(
+      context,
+      x + 0.2 + hash(x, y, 18) * 0.6,
+      y + 0.3 + hash(x, y, 19) * 0.5,
+      0.14,
+      0.06,
+      hash(x, y, 20) * 6,
+      look.leaves[Math.floor(hash(x, y, 21) * 3)],
+      { vein: false, lw: LINE * 0.6 },
+    );
   if (hash(x, y, 5) < 0.3) tuft(context, x + 0.15 + hash(x, y, 6) * 0.7, y + 0.85, 0.09);
 }
 
 /** Pas ścieżki od (x0, y0) do (x1, y1) (prostokąt w kafelkach) — piasek z kamyczkami i trawą nachodzącą na brzegi. */
-function pathBand(context, x0, y0, x1, y1, horizontal) {
+function pathBand(context, x0, y0, x1, y1, horizontal, style = null) {
   roundRectPath(context, x0, y0, x1 - x0, y1 - y0, 0.3);
-  context.fillStyle = COLORS.path;
+  context.fillStyle = look.path;
   context.fill();
   context.lineWidth = 0.05;
   context.strokeStyle = COLORS.pathEdge;
   context.stroke();
+  if (style === "sciezka:deski" || style === "sciezka:kamyki") {
+    // Personalizacja (F8): deski w poprzek ścieżki albo płaskie kamienie co pół kafelka.
+    context.save();
+    roundRectPath(context, x0, y0, x1 - x0, y1 - y0, 0.3);
+    context.clip();
+    const from = Math.floor(horizontal ? x0 : y0);
+    const to = Math.ceil(horizontal ? x1 : y1);
+    for (let at = from; at < to; at += 0.5) {
+      if (style === "sciezka:deski") {
+        if (horizontal) roundRect(context, at + 0.03, y0 + 0.08, 0.44, y1 - y0 - 0.16, 0.05, COLORS.wood, LINE * 0.6);
+        else roundRect(context, x0 + 0.08, at + 0.03, x1 - x0 - 0.16, 0.44, 0.05, COLORS.wood, LINE * 0.6);
+      } else {
+        const jitter = (hash(Math.floor(at * 2), 7, 31) - 0.5) * 0.2;
+        const cx = horizontal ? at + 0.25 : (x0 + x1) / 2 + jitter;
+        const cy = horizontal ? (y0 + y1) / 2 + jitter : at + 0.25;
+        ell(context, cx, cy, 0.19, 0.15, hash(Math.floor(at * 2), 8, 32) < 0.5 ? COLORS.stone : "#d8d2e0", LINE * 0.6);
+      }
+    }
+    context.restore();
+    return;
+  }
   const from = Math.floor(horizontal ? x0 : y0);
   const to = Math.ceil(horizontal ? x1 : y1);
   for (let at = from; at < to; at += 1) {
@@ -178,7 +407,7 @@ function pathBand(context, x0, y0, x1, y1, horizontal) {
   }
 }
 
-function roundTree(context, x, y, scale = 1, tone = COLORS.tree, fruit = null) {
+function roundTree(context, x, y, scale = 1, tone = look.tree, fruit = null) {
   shadow(context, x, y + 0.02 * scale, 0.32 * scale, 0.08 * scale);
   roundRect(context, x - 0.08 * scale, y - 0.38 * scale, 0.16 * scale, 0.4 * scale, 0.05 * scale, COLORS.trunk, LINE);
   cloud(
@@ -199,6 +428,10 @@ function roundTree(context, x, y, scale = 1, tone = COLORS.tree, fruit = null) {
   context.strokeStyle = shade(tone, 0.35);
   context.lineCap = "round";
   context.stroke();
+  if (look.snow) {
+    // Zima: śnieżna korona z niebieskawym cieniem u dołu.
+    ell(context, x, y - 0.45 * scale, 0.28 * scale, 0.06 * scale, "rgba(150, 185, 205, 0.35)", 0);
+  }
   if (fruit) {
     for (const [dx, dy] of [
       [-0.2, -0.55],
@@ -210,7 +443,7 @@ function roundTree(context, x, y, scale = 1, tone = COLORS.tree, fruit = null) {
   }
 }
 
-function pineTree(context, x, y, scale = 1, tone = COLORS.treeDark) {
+function pineTree(context, x, y, scale = 1, tone = look.pine) {
   shadow(context, x, y + 0.02 * scale, 0.28 * scale, 0.07 * scale);
   roundRect(context, x - 0.06 * scale, y - 0.22 * scale, 0.12 * scale, 0.24 * scale, 0.04 * scale, COLORS.trunk, LINE);
   for (const [top, width, base] of [
@@ -227,6 +460,21 @@ function pineTree(context, x, y, scale = 1, tone = COLORS.treeDark) {
       ],
       tone,
     );
+  if (look.snow) {
+    // Śnieg na czubku i na gałęziach świerka.
+    poly(
+      context,
+      [
+        [x, y - 1.16 * scale],
+        [x + 0.1 * scale, y - 0.98 * scale],
+        [x - 0.1 * scale, y - 0.98 * scale],
+      ],
+      "#ffffff",
+      LINE * 0.6,
+    );
+    for (const base of [0.18, 0.45, 0.7])
+      ell(context, x, y - base * scale - 0.02, 0.2 * scale, 0.035 * scale, "#ffffff", 0);
+  }
 }
 
 function mushroom(context, x, y, r) {
@@ -241,21 +489,23 @@ function mushroom(context, x, y, r) {
 
 /** Tło mapy: trawa z ozdobami, ścieżka i droga do miasteczka, skraj lasu i płot (wygląd według poziomu płotu). */
 export function drawTerrain(context, scene, state, x0, y0, x1, y1) {
-  context.fillStyle = COLORS.grass;
+  setSeasonLook(seasonOf(state.day || 1));
+  context.fillStyle = look.grass;
   context.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
   for (let y = Math.max(y0, scene.forestRows); y <= y1; y += 1)
     for (let x = x0; x <= x1; x += 1) grassDecor(context, x, y);
   // Ścieżka (rzędy obok siebie łączą się w jeden pas) i droga do miasteczka.
   const rows = [...scene.pathRows].sort((a, b) => a - b);
   const [left, right] = scene.roadColumns;
-  pathBand(context, left + 0.12, scene.roadFrom - 0.5, right + 0.88, scene.h + 0.5, false);
-  pathBand(context, x0 - 0.5, rows[0] + 0.12, x1 + 1.5, rows[rows.length - 1] + 0.88, true);
+  const style = state?.decor?.sciezka || null;
+  pathBand(context, left + 0.12, scene.roadFrom - 0.5, right + 0.88, scene.h + 0.5, false, style);
+  pathBand(context, x0 - 0.5, rows[0] + 0.12, x1 + 1.5, rows[rows.length - 1] + 0.88, true, style);
   if (y0 < scene.forestRows) drawForest(context, scene, x0, x1);
   if (scene.fenceY >= y0 && scene.fenceY <= y1) drawFence(context, scene, state, x0, x1);
 }
 
 function drawForest(context, scene, x0, x1) {
-  context.fillStyle = COLORS.forestBack;
+  context.fillStyle = look.forestBack;
   context.fillRect(x0, 0, x1 - x0 + 1, scene.forestRows);
   for (let y = 0; y < scene.forestRows; y += 1) {
     for (let x = Math.max(-1, x0 - 1); x <= x1 + 1; x += 1) {
@@ -263,13 +513,14 @@ function drawForest(context, scene, x0, x1) {
       const scale = 0.95 + hash(x, y, 22) * 0.25;
       const base = y + 0.95;
       if (hash(x, y, 23) < 0.35)
-        pineTree(context, x + 0.5 + jitter, base, scale * 1.1, y % 2 ? COLORS.treeDark : "#2f8a55");
-      else roundTree(context, x + 0.5 + jitter, base, scale, y % 2 ? COLORS.tree : COLORS.treeDark);
+        pineTree(context, x + 0.5 + jitter, base, scale * 1.1, y % 2 ? shade(look.pine, -0.1) : look.pine);
+      else roundTree(context, x + 0.5 + jitter, base, scale, y % 2 ? look.tree : look.treeDark);
     }
   }
   // Grzybki i kępki pod lasem.
   for (let x = x0; x <= x1; x += 1) {
-    if (hash(x, 0, 24) < 0.18) mushroom(context, x + 0.3 + hash(x, 1, 25) * 0.4, scene.forestRows - 0.02, 0.09);
+    if (!look.snow && hash(x, 0, 24) < 0.18)
+      mushroom(context, x + 0.3 + hash(x, 1, 25) * 0.4, scene.forestRows - 0.02, 0.09);
   }
 }
 
@@ -797,9 +1048,10 @@ function drawHouse(context, building, state) {
     [x + w / 2, y + 0.12],
     [x + w + 0.12, y + 1.72],
   ];
-  poly(context, roof, COLORS.roof, LINE * 1.2);
-  shingles(context, roof, COLORS.roof, 4, y + 0.12, y + 1.72);
-  roundRect(context, x - 0.16, y + 1.62, w + 0.32, 0.16, 0.08, COLORS.roofDark, LINE);
+  const colors = roofOf(state);
+  poly(context, roof, colors.roof, LINE * 1.2);
+  shingles(context, roof, colors.roof, 4, y + 0.12, y + 1.72);
+  roundRect(context, x - 0.16, y + 1.62, w + 0.32, 0.16, 0.08, colors.roofDark, LINE);
   ell(context, x + w / 2, y + 1.05, 0.3, 0.3, COLORS.wall, LINE);
   ell(context, x + w / 2, y + 1.05, 0.21, 0.21, "#9fd8ef", LINE * 0.8);
   // Sowia buzia w okienku (Ciocia Ula zostawiła sowią lampkę).
@@ -817,7 +1069,7 @@ function drawHouse(context, building, state) {
         [x + 1.2, y + 0.85],
         [x + 1.5, y + 1.25],
       ],
-      COLORS.roofDark,
+      colors.roofDark,
     );
     roundRect(context, x + 1.02, y + 1.08, 0.36, 0.26, 0.05, "#9fd8ef", LINE * 0.8);
   }
@@ -1113,8 +1365,36 @@ function drawGreenhouse(context, building, state) {
 
 /** Budynek: dom (rośnie z poziomem: antena, zioła kuchni, okno strychu, oranżeria) albo szklarnia (ruina / naprawiona). */
 export function drawBuilding(context, building, state) {
-  if (building.id === "dom") drawHouse(context, building, state);
-  else drawGreenhouse(context, building, state);
+  const { x, y, w } = building;
+  if (building.id === "dom") {
+    drawHouse(context, building, state);
+    // Zimą — śnieg na dachu (te same punkty co dach w drawHouse).
+    roofSnow(
+      context,
+      [
+        [x - 0.12, y + 1.72],
+        [x + w / 2, y + 0.12],
+        [x + w + 0.12, y + 1.72],
+      ],
+      0.2,
+    );
+  } else {
+    drawGreenhouse(context, building, state);
+    // Zimą — śnieg na łukowym dachu szklarni (punkty krzywej z drawGreenhouse).
+    const left = x + 0.15;
+    const right = x + w - 0.15;
+    const eave = y + 1.35;
+    const points = [];
+    for (let step = 0; step <= 12; step += 1) {
+      const t = step / 12;
+      const u = 1 - t;
+      points.push([
+        u * u * u * left + 3 * u * u * t * left + 3 * u * t * t * right + t * t * t * right,
+        u * u * u * eave + 3 * u * u * t * (y + 0.1) + 3 * u * t * t * (y + 0.1) + t * t * t * eave,
+      ]);
+    }
+    roofSnow(context, points, 0.14);
+  }
 }
 
 // ---------- Obiekty jednego kafelka ----------
@@ -1331,5 +1611,6 @@ export function drawObject(context, object, { mail = false } = {}) {
 /** Drzewo-ozdoba na kafelku (czasem z jabłuszkami albo kwiatkami — z ziarnem kafelka). */
 export function drawTree(context, x, y) {
   const roll = hash(x, y, 41);
-  roundTree(context, x + 0.5, y + 0.92, 1.05, COLORS.tree, roll < 0.4 ? "#e8465a" : roll < 0.6 ? "#ffd6e0" : null);
+  const fruit = look.fruit ? (roll < 0.4 ? look.fruit[0] : roll < 0.6 ? look.fruit[1] : null) : null;
+  roundTree(context, x + 0.5, y + 0.92, 1.05, look.tree, fruit);
 }

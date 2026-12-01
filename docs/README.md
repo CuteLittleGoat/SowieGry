@@ -145,8 +145,8 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   o każdej porze roku. Dom i szklarnia mają już wnętrza (drzwi prowadzą do środka: doniczki na parapetach,
   łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to ulica ze sklepami, mieszkańcami, tablicą
   ogłoszeń i portem z targiem, plecak ma rzeczy w grupach z rysunkami i ostrzega, gdy jest pełny, gołębie gruchają, dziki chrapią, a
-  pogodę widać na ekranie (motyle, deszcz, mgła, liście na wietrze…); **farma nie zapisuje się** (po odświeżeniu —
-  nowa).
+  pogodę widać na ekranie (motyle, deszcz, mgła, liście na wietrze…); są pory roku, festyny w Sowiogrodzie, zadania od
+  Cioci Uli, ozdoby farmy i własne melodie; **farma nie zapisuje się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 

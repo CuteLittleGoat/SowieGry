@@ -802,6 +802,14 @@ automat płynności obniża ostrość, a w spoczynku plansza nie jest przerysowy
   bez hasła, tylko pamięć, bez Akademii, pusty localStorage) i `tests/e2e/telefon/chmura.spec.js` (nowy dokument
   `sowiegry/meta` z sześcioma grami).
 
+## Na przyszłość (prośba właściciela z 2026-12-01)
+
+„Dopisz też, że przy aktualizacji Sowich Trójek trzeba będzie pomyśleć nad "endless mode" i dodatkowymi ruchami/życiami
+w sklepie.” — przy aktualizacji gry: **tryb bez końca** (plansza bez celu, z rekordem punktów — Analiza 5, rozdz. 9.6)
+i **dodatkowe ruchy / życia w sklepie**. Do przemyślenia razem z zasadami: dziś gra nie ma żyć (przegrany poziom od razu
+jeszcze raz, z prezentem +3 ruchy), a ruchów nie sprzedajemy za Wypluffki (Analiza 7b, rozdz. 10, punkt 5) — trzeba
+ustalić, czy to sklep za piórka, czy za Wypluffki, i czy tylko w trybie bez końca. W kodzie nic się jeszcze nie zmienia.
+
 ## Dodatek A — kod grafik
 
 ### `assets/svg/trojki/truskawka.svg`

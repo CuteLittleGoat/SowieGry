@@ -268,9 +268,15 @@ button.farma-chip {
   background: var(--fiolet);
 }
 
-.farma-slot-button canvas {
+.farma-slot-button canvas,
+.farma-slot-button img {
   max-width: 40px;
   max-height: 46px;
+}
+
+.farma-icon {
+  display: block;
+  pointer-events: none;
 }
 
 /* Plecak prawie pełny (≤ 2 wolne miejsca) — pomarańczowy znaczek z liczbą, pełny — czerwony „!” i pulsowanie (F6). */
@@ -581,6 +587,34 @@ button.farma-chip {
 
 .farma-forecast-line {
   font-weight: var(--czcionka-pogrubiona);
+}
+
+/* Zadania od Cioci Uli (F8): na karcie „Poranek” i w mapie — zrobione z ✓, bieżące pogrubione. */
+.farma-goal {
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-goals {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.farma-goals li {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.farma-goals .is-done {
+  opacity: 0.7;
+}
+
+.farma-goals .is-current {
+  font-weight: var(--czcionka-pogrubiona);
+  box-shadow: inset 0 0 0 2px var(--zloto);
 }
 
 .farma-premium h3,

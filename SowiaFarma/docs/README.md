@@ -10,7 +10,7 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Podgląd — co warto wiedzieć
 
-- To **podgląd** (etapy F2–F7): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
+- To **pełny podgląd** (etapy F2–F8): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
   studnia, płoty, zraszacze, strachy-sowy, gołębie i dziki, pogoda oraz ikony narzędzi i rzeczy w plecaku mają już
   **docelowe grafiki**.
 - Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
@@ -66,6 +66,15 @@ szkodnika, **P** albo **Esc** — pauza.
    wybierasz miejsce do spania, gdy masz więcej niż jedno. Noc trwa chwilę (stuknięcie ją pomija). Rano Sówka jest
    przed domem.
 4. Niebo robi się wieczorne, gdy zrobisz dużo rzeczy — to tylko podpowiedź, możesz grać dalej.
+
+**Zadania od Cioci Uli.** Na początku ciocia prowadzi Cię krok po kroku: przekop 4 grządki, posiej, podlej, połóż się
+spać, zbierz plony, sprzedaj je u Henia, oddaj zamówienie z tablicy i zamów pierwsze ulepszenie. Za każde zadanie jest
+mała nagroda (Dziupaki, nasiona albo nawóz), a gra od razu mówi, co dalej. Bieżące zadanie widać na karcie
+„Poranek”, a listę zrobionych — w **mapie**. Zadania tylko podpowiadają — niczego nie blokują.
+
+**Pory roku.** Wiosna, lato, jesień i zima wyglądają inaczej: wiosną kwitną drzewa, latem są jabłuszka, jesienią drzewa
+robią się rude, a na trawie leżą liście, zimą wszystko przykrywa śnieg (także dachy). W miasteczku zmieniają się
+kwiaty w skrzynkach.
 
 ## Dom i szklarnia (w środku)
 
@@ -137,6 +146,15 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
   i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
   większy plecak) i **Kwiaciarnię Płomykówki** (rośliny do domu), a także nowe nasiona.
 - Koszty ulepszeń to Dziupaki i **dowolne plony** (np. „15 dowolnych warzyw” na naprawę szklarni).
+- **Przytulne Gniazdko** ma też ozdoby **farmy**: niebieski, zielony albo fioletowy dach domu, ścieżkę z kamyków albo
+  z desek, latarenki przy ścieżce, wiatraczki na płocie i budkę dla ptaków (nie dla gołębi!). Kupiona ozdoba od razu
+  pojawia się na farmie; kupione wcześniej można przywrócić przyciskiem „Ustaw”.
+
+**Festyny.** Raz na porę roku, **10. dnia**, w Sowiogrodzie jest festyn: wiosną **Święto Kwiatów**, latem **Festyn
+Humbaka**, jesienią **Festyn Dyni**, zimą **Zimowy Jarmark**. Ulica ma girlandy i lampiony, a stragan w porcie zamienia
+się w stoisko festynu — gospodarz prosi o kilka plonów (np. 3 dowolne kwiaty albo dynię) i daje nagrodę: Dziupaki,
+serduszka Rangi i rzadki nawóz. Nagrodę można odebrać raz na festyn. W dzień festynu zawsze świeci słońce, a karta
+„Poranek” o nim przypomina.
 
 ## Plecak i skrzynia
 
@@ -154,6 +172,12 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
   podlewa inny zraszacz, są **niebieskie**; gdy masz strach — grządki pilnowane przez strachy są **fioletowe**. Łatwo
   wtedy znaleźć miejsce, którego jeszcze nic nie chroni. Stuknij jeszcze raz zraszacz na pasku, żeby go odłożyć.
 - **Bez pułapki:** gdy nie masz Dziupaków, nasion ani plonów, Klementyna rano daje 5 nasion „na koszt firmy”.
+
+## Dźwięk
+
+Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, a w Sowiogrodzie — wesoła. Słychać przekop,
+szelest nasion, „pop” przy zbiorze, deszcz (gdy pada), gruchanie gołębi, chrumkanie warchlaków, ziewnięcie Sówki i krótką
+kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystkich gier).
 
 ## Rzeczy za Wypluffki (w przyszłości)
 

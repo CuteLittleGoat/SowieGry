@@ -157,8 +157,29 @@ export const DECOR = Object.freeze({
   "dywan:marchewki": { slot: "dywan", name: "Dywan w marchewki", price: 300, cozy: 2 },
   "dywan:okragly": { slot: "dywan", name: "Okrągły dywan", price: 300, cozy: 2 },
   "lampa:dynia": { slot: "lampa", name: "Lampa-dynia", price: 500, cozy: 3 },
+  // Farma (rozdz. 13.6; etap F8): kolor dachu domu, ścieżki, latarenki przy ścieżce, wiatraczki na płocie i budka dla
+  // ptaków na drzewie (ironicznie — nie dla gołębi). `place: "farma"` — widać je na farmie, nie w domu; Przytulności
+  // domu nie dodają.
+  "dach:niebieski": { slot: "dach", name: "Niebieski dach domu", price: 400, cozy: 0, place: "farma" },
+  "dach:zielony": { slot: "dach", name: "Zielony dach domu", price: 400, cozy: 0, place: "farma" },
+  "dach:fioletowy": { slot: "dach", name: "Fioletowy dach domu", price: 400, cozy: 0, place: "farma" },
+  "sciezka:kamyki": { slot: "sciezka", name: "Ścieżka z kamyków", price: 600, cozy: 0, place: "farma" },
+  "sciezka:deski": { slot: "sciezka", name: "Ścieżka z desek", price: 600, cozy: 0, place: "farma" },
+  "latarenki:sowy": { slot: "latarenki", name: "Latarenki przy ścieżce", price: 500, cozy: 0, place: "farma" },
+  "wiatraczki:kolorowe": { slot: "wiatraczki", name: "Wiatraczki na płocie", price: 350, cozy: 0, place: "farma" },
+  "budka:ptaki": { slot: "budka", name: "Budka dla ptaków (nie dla gołębi!)", price: 300, cozy: 0, place: "farma" },
 });
-export const DECOR_SLOTS = Object.freeze(["spanie", "tapeta", "dywan", "lampa"]);
+export const DECOR_SLOTS = Object.freeze([
+  "spanie",
+  "tapeta",
+  "dywan",
+  "lampa",
+  "dach",
+  "sciezka",
+  "latarenki",
+  "wiatraczki",
+  "budka",
+]);
 
 const QUALITY_STARS = ["", "", " ★★", " ★★★"];
 

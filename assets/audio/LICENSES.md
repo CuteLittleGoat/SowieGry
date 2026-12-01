@@ -14,7 +14,7 @@ Sowiej Ucieczki i cztery motywy plansz Sowich Torów to własne kompozycje zapis
 
 | Plik | Opis |
 |---|---|
-| `sfx/*.mp3` | 27 efektów (mono, 64 kb/s, 44,1 kHz): skok, podwójny skok, szybowanie (pętla), ślizg, lądowanie, liść, złoty liść, tęczowy liść, start Gorączki Monster, trafienie przez Pracu („pracu!”), trafienie przez Amic (bonk), kózka („meee”), start i koniec power-upu, plusk humbaka, zawołanie humbaka, start bonusu, dodatkowe życie, nowy rekord, kliknięcie, zakup, połączenie (merge), odliczanie, odliczanie — start, koniec gry (smutne „hu-hu”), sowa „hu-hu!”, dzwonek (zapowiedź Pracu) |
+| `sfx/*.mp3` | 35 efektów (mono, 64 kb/s, 44,1 kHz): skok, podwójny skok, szybowanie (pętla), ślizg, lądowanie, liść, złoty liść, tęczowy liść, start Gorączki Monster, trafienie przez Pracu („pracu!”), trafienie przez Amic (bonk), kózka („meee”), start i koniec power-upu, plusk humbaka, zawołanie humbaka, start bonusu, dodatkowe życie, nowy rekord, kliknięcie, zakup, połączenie (merge), odliczanie, odliczanie — start, koniec gry (smutne „hu-hu”), sowa „hu-hu!”, dzwonek (zapowiedź Pracu), a dla Sowiej Farmy: gruchanie gołębia, chrumkanie warchlaków, deszcz (pętla), ziewnięcie Sówki, przekop (motyka), siew (szelest nasion), zbiór („pop”), kołysanka nocy (pozytywka) |
 | `music/menu.mp3` | motyw menu — 112 BPM, C-dur, 8 taktów, pętla bez szwu (stereo, 96 kb/s) |
 | `music/humbak.mp3` | pieśń humbaka (bonus) — 72 BPM, D-dur, 8 taktów, pady, pieśń wieloryba, krople, szum fal (stereo, 64 kb/s) |
 | `music/ucieczka.mp3` | motyw Sowiej Ucieczki (bieg) — 125 BPM, G-dur (G–e–C–D), 8 taktów, bas ósemkami, marimba, melodia, perkusja (stereo, 80 kb/s) |
@@ -25,6 +25,9 @@ Sowiej Ucieczki i cztery motywy plansz Sowich Torów to własne kompozycje zapis
 | `music/chmury.mp3` | Sowa w Chmurach (lot) — 100 BPM, G-dur (G–e–C–D), 8 taktów, flet (sinus z vibrato) wznoszący się po akordach, bas półnutami, delikatna perkusja (stereo, 48 kb/s) |
 | `music/ogrod.mp3` | Sowie Ogrody (ogród) — 84 BPM, F-dur (F–d–B–C), 8 taktów, miękki trójkąt z filtrem, bas półnutami, cicha perkusja (stereo, 48 kb/s) |
 | `music/szklarnia.mp3` | Łącz i Hoduj (szklarnia) — 76 BPM, G-dur (G–e–C–D), 8 taktów, łagodna sinusoida z filtrem, bas półnutami, ledwie słyszalna perkusja (stereo, 48 kb/s) |
+| `music/farma.mp3` | Sowia Farma (dzień na farmie) — 92 BPM, C-dur (C–a–F–G), 8 taktów, flet (sinus z vibrato), bas półnutami, cicha perkusja (stereo, 48 kb/s) |
+| `music/farma-dom.mp3` | Sowia Farma (dom i szklarnia) — 70 BPM, F-dur (F–d–B–C), 8 taktów, miękki trójkąt z filtrem, bas półnutami, bez perkusji (stereo, 48 kb/s) |
+| `music/farma-miasteczko.mp3` | Sowia Farma (ulica Sowiogrodu) — 112 BPM, G-dur (G–e–C–D), 8 taktów, kwadratowy syntezator z filtrem, bas ósemkami, perkusja (stereo, 48 kb/s) |
 | `audio.json` | manifest: plik, rozmiar, długość, liczba próbek, początek dźwięku, podpis, głośność, pętla, limit głosów, odstęp, odcisk początku pętli |
 
 ## Nagrania właściciela (opcjonalne)

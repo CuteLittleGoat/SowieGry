@@ -96,3 +96,35 @@ export function weatherQuip(weather) {
     }[weather] || "Piękny dzień na farmie!"
   );
 }
+
+// Festyny (rozdz. 5.5; etap F8): raz na porę roku, w dniu FESTIVAL_DAY (config.js) — w dzień festynu zawsze ładnie.
+// Na ulicy wiszą girlandy i lampiony, stragan w porcie zamienia się w stoisko festynu. Gospodarz prosi o kilka plonów
+// (`wants` — jak koszt ulepszeń: `items` albo `anyCategory`) i raz na festyn daje nagrodę (`reward`: Dziupaki,
+// serduszka Rangi Miasteczka i przedmioty — do plecaka, a gdy pełny — do skrzyni). Prośby da się spełnić plonami
+// z danej pory roku (wiosną tulipany są od początku, zimą jarmuż i czosnek).
+export const FESTIVAL_TASKS = Object.freeze({
+  wiosna: Object.freeze({
+    host: "Flora",
+    text: "Ozdobimy rynek kwiatami! Przyniesiesz 3 dowolne kwiaty?",
+    wants: Object.freeze({ anyCategory: Object.freeze({ kwiat: 3 }) }),
+    reward: Object.freeze({ money: 150, hearts: 2, items: Object.freeze({ "nawoz:teczowy": 1 }) }),
+  }),
+  lato: Object.freeze({
+    host: "Henio",
+    text: "Wielka uczta w porcie! Potrzebuję 6 dowolnych warzyw — plusk!",
+    wants: Object.freeze({ anyCategory: Object.freeze({ warzywo: 6 }) }),
+    reward: Object.freeze({ money: 200, hearts: 2, items: Object.freeze({ "nawoz:zloty": 2 }) }),
+  }),
+  jesien: Object.freeze({
+    host: "Klementyna",
+    text: "Konkurs na najpiękniejszą dynię! Masz jakąś dla mnie?",
+    wants: Object.freeze({ items: Object.freeze({ "plon:dynia": 1 }) }),
+    reward: Object.freeze({ money: 250, hearts: 3, items: Object.freeze({ "nawoz:teczowy": 1 }) }),
+  }),
+  zima: Object.freeze({
+    host: "Bartek",
+    text: "Na Zimowym Jarmarku gotujemy zupę dla całego miasteczka. Przyniesiesz 4 dowolne warzywa?",
+    wants: Object.freeze({ anyCategory: Object.freeze({ warzywo: 4 }) }),
+    reward: Object.freeze({ money: 300, hearts: 3, items: Object.freeze({ "nawoz:teczowy": 2 }) }),
+  }),
+});

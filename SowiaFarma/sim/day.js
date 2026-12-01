@@ -9,7 +9,7 @@
 //   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole i ogród, zraszacze i kroplówka — swoje), hit dnia, nowe
 //      zamówienia na tablicy, gołębie i dziki na rano, listy cioci, dzikie nasiona przy wietrze, „bez pułapki”.
 import { createRng } from "../../shared/engine/rng.js";
-import { AREAS, FEATURES, NO_TRAP, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
+import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
 import { sprinklerCells } from "../data/items.js";
 import { LETTERS } from "../data/letters.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
@@ -139,6 +139,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
   if (!first && calendar.seasonDay === 1) events.push({ type: "season", season: calendar.season });
   const wateredTiles = morningWater(state);
   events.push({ type: "weather", weather: state.weather.today, watered: wateredTiles });
+  // Festyn w Sowiogrodzie (raz na porę roku, etap F8) — zapowiedź na karcie „Poranek”.
+  if (calendar.seasonDay === FESTIVAL_DAY) events.push({ type: "festival", season: calendar.season });
   if (WATERING_WEATHER.includes(state.weather.today)) state.stats.rainDays += 1;
   state.market.hit = pickHit(state);
   // Nowe rośliny w karcie „Poranek” — nie na starcie farmy (wtedy odblokowują się wszystkie rośliny startowe roku).

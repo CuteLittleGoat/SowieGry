@@ -5,17 +5,17 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
-| Etap | Co                                                                                                                                                                                                                                                                   | Stan                                         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                | ✅ 2026-11-29                                |
-| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                       | ✅ 2026-11-30                                |
-| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior) | ✅ 2026-11-30 (akceptacja właściciela)       |
-| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                  | ✅ 2026-12-01                                |
-| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                    | ✅ 2026-12-01                                |
-| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                        | ✅ 2026-12-01                                |
-| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie            | ✅ 2026-12-01                                |
-| F8   | personalizacja, samouczek, dźwięk, festyny, strojenie                                                                                                                                                                                                                | ⏳                                           |
-| F9   | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
+| Etap | Co                                                                                                                                                                                                                                                                                                                  | Stan                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                               | ✅ 2026-11-29                                |
+| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                      | ✅ 2026-11-30                                |
+| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                | ✅ 2026-11-30 (akceptacja właściciela)       |
+| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                 | ✅ 2026-12-01                                |
+| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                   | ✅ 2026-12-01                                |
+| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                       | ✅ 2026-12-01                                |
+| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                           | ✅ 2026-12-01                                |
+| F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Cioci Uli (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie | ✅ 2026-12-01 — pełny podgląd do testów      |
+| F9   | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                                                                  | ⏳ po akceptacji podglądu i publikacji reguł |
 
 - **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
   ani w `GAME_IDS` SowieCloud, więc nic nie trafia do bazy. Stan żyje w pamięci strony — odświeżenie = nowa farma
@@ -57,6 +57,7 @@ SowiaFarma/
   sim/economy.js        ceny, sprzedaż, sklepy, ulepszenia, zamówienia, Ranga Miasteczka, Przytulność
   sim/day.js            noc `advanceDay` i poranek
   sim/bot.js            gracz-symulator
+  sim/tutorial.js       zadania od Cioci Uli (samouczek po kolei, z nagrodami)
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
@@ -73,12 +74,12 @@ SowiaFarma/
   render/items.js       ikony ekwipunku z pamięci (płótna po kluczu i rozmiarze)
   ui/texts.js           teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza
   ui/toolbar.js         pasek narzędzi
-  ui/icons.js           ikona z pamięci jako węzeł <canvas> (pasek, arkusze)
+  ui/icons.js           ikona z pamięci jako obrazek <img> (pasek, HUD, arkusze)
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -485,7 +486,11 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
   (`hoot`), `canHurtOwl(kind, features)` — zawsze `false` w pierwszej wersji, `hootOf(level)`, `scares(kind, power)`.
   Furtka walki i mikstury HP w drugim etapie (decyzja 2026-11-29) — komentarz w pliku i Analiza 8, rozdz. 10.5.
   Przeciwnicy w walce to **ćmy** (decyzja 2026-11-30): nowe stworzenie w `CREATURES` (np. `moth`) z `harmsOwl: true`,
-  działające tylko przy `features.combat`; gołębie i dziki zostają szkodnikami bez walki.
+  działające tylko przy `features.combat`; gołębie i dziki zostają szkodnikami bez walki. W etapach z walką jednym
+  z zadań (np. poziomem) będzie **obrona kozy przed pająkami** (decyzja 2026-12-01; Analiza 8, rozdz. 10.5) — pająki
+  też jako nowe stworzenie w `CREATURES`, kózka jako postać do ochrony; dziś nic z tego nie działa (furtka zamknięta).
+  W Sowim Butiku za Wypluffki — **„Packa na muchy”** (decyzja 2026-12-01): broń mocniejsza od zwykłych, tylko na kilka
+  użyć (jak `PREMIUM_TOOLS`: po zużyciu zwykła broń, kolejny zakup dokłada użycia).
 
 ### 6.6. Pogoda (`sim/weather.js`)
 
@@ -555,7 +560,11 @@ w szklarni tylko szklarniowe — potem potrzebne do ulepszeń / zamówień, pote
 końcem pory roku), podlewa (dolewa wody), śpi. `simulate(state, days)` → `{ state, milestones: {szklarnia, konewka, tv,
 plot, pole24, poleMax}, minMoney, stuckDays }`. Skrypt: `node scripts/farma-symulacja.mjs [dni] [farmy]` — mediana
 kamieni milowych (2026-11-29, 6 farm, 120 dni): szklarnia 10., konewka 18., telewizor 16., płot 23., pole 6 × 4 23.,
-pełne pole 108. dzień (cele z rozdz. 13.7: 6–9, 8–12, 10–15, 60–80 — dokładne strojenie w F8).
+pełne pole 108. dzień (cele z rozdz. 13.7: 6–9, 8–12, 10–15, 60–80). **Strojenie F8 (2026-12-01, 8 farm, 120 dni):**
+szklarnia 11., konewka 18., telewizor 16., płot 23., pole 6 × 4 23., pełne pole 108. — bez zmian cen: symulator kupuje
+ulepszenia po kolei według `PRIORITY` (gracz wybiera sam, więc zwykle wcześniej), nie bierze nagród za zadania od
+Cioci Uli (ok. 120 Dziupaków, nawozy i nasiona w pierwszych dniach) ani za festyny (150–300 Dziupaków na porę roku),
+a test pilnuje, że żaden kamień milowy nie wypada po 40. dniu i nikt nie zostaje bez wyjścia.
 
 ## 7. Świat i sterowanie (`world/`)
 
@@ -928,7 +937,79 @@ premiumId, px)`, `bagCanvas(warn, px)` (prawie pełny = zwykła ikona), `weather
   `#aab4c4`, wiatr `#9fd0e6`, upał `#ffd9b3`, śnieg `#c3d4ea` — i `weatherIcon` z `interior.js` o promieniu 0,27),
   `clear()`, `stats()` → `{ drawn, size }`.
 - `ui/icons.js`: `iconRatio()` — `min(2, devicePixelRatio)`; `iconElement(source, cssPx, className = "farma-icon")` —
-  nowy `<canvas>` z kopią płótna z pamięci, `aria-hidden`, rozmiar CSS `cssPx` × `cssPx`.
+  nowy `<img>` z adresem `data:` płótna z pamięci (`toDataURL` liczone raz na płótno — `WeakMap`), `alt=""`,
+  `aria-hidden`, `draggable=false`, rozmiar `cssPx` × `cssPx`. Obrazki zamiast osobnych płócien (F8): kilka małych
+  płócien w pasku i HUD spowalniało składanie każdej klatki gry bez karty graficznej (pomiar: przeloty 28 → 36 kl./s).
+
+## 8e. Pory roku, festyny, zadania i personalizacja (etap F8)
+
+- **Pory roku** (`render/ground.js`): `SEASON_LOOKS` — dla każdej pory: `path` (ścieżka; zima `#f1ebdd`, jesień
+  `#e6d3a2`), `grass` / `grassDark` (wiosna `#a6dc86` / `#86c76a`, lato `#9bd47a` / `#79bd5c`, jesień `#c2cd7e` /
+  `#a4b061`, zima `#e9f2f6` / `#b9cfd9`), `tree` / `treeDark` (wiosna i lato zielone, jesień `#e8a04a` / `#d9653b`,
+  zima śnieżne `#f4f8fa` / `#e1ebf0`), `pine` (świerki), `forestBack`, `flowers` (kwiatki trawy; zima — brak),
+  `fruit` (wiosna — kwiaty jabłoni `#ffd6e0`, lato — jabłuszka, jesień — jabłka i gruszki, zima — brak), `leaves`
+  (jesień — opadłe liście na trawie), `snow` (zima). `setSeasonLook(season)` ustawia bieżący wygląd (`drawTerrain` robi to
+  sam według `seasonOf(state.day)`, `drawTown` też), `seasonLook()`, `roofSnow(ctx, punkty, szerokość)` — zimą biała
+  czapa (kontur, biel, niebieskawy cień) wzdłuż szczytu dachu: dom (`drawBuilding`), łukowy dach szklarni (12 punktów
+  krzywej Béziera), dachy sklepów na ulicy. Zimą trawa ma zaspy i pojedyncze źdźbła, korony drzew — śnieżne z cieniem,
+  świerki — śnieg na czubku i gałęziach, bez grzybków pod lasem. Ulica: trawa w kolorze pory roku, skrzynki z kwiatami
+  `BOX_FLOWERS` (wiosna, lato, jesień — rude astry), zimą gałązki świerku ze śniegiem. Klucz tła z pamięci zawiera
+  porę roku (przebudowa tylko przy zmianie).
+- **Festyny** (`data/npcs.js` — `FESTIVAL_TASKS`, `sim/economy.js`): raz na porę roku w dniu `FESTIVAL_DAY` (10.) —
+  wiosna „Święto Kwiatów” (Flora: 3 dowolne kwiaty → 150 Dziupaków, 2 serduszka, Tęczowy nawóz), lato „Festyn Humbaka”
+  (Henio: 6 warzyw → 200, 2 ❤️, 2 × Złoty nawóz), jesień „Festyn Dyni” (Klementyna: 1 dynia → 250, 3 ❤️, Tęczowy
+  nawóz), zima „Zimowy Jarmark” (Bartek: 4 warzywa → 300, 3 ❤️, 2 × Tęczowy nawóz). `festivalToday(state)` → `{ id
+"rok:pora", season, name, host, text, wants, reward, done }` albo null; `joinFestival(state)` — `canPay` / `pay` jak
+  przy ulepszeniach, nagroda (`deliver` — plecak, a gdy pełny — skrzynia), `state.town.festivals[id] = true` (raz na
+  festyn; powody `nie-dzis`, `juz-jest`, `brak-plonow`), ranga w górę i odblokowania. Noc dodaje zdarzenie `festival`
+  (karta „Poranek”: „🎪 Dziś Święto Kwiatów w Sowiogrodzie! Flora czeka przy straganie w porcie.”), pogoda w dzień
+  festynu — zawsze słońce. Na ulicy (`render/town.js` — `festivalDecor`): girlandy z chorągiewek `BUNTING` między
+  latarniami `LAMPS` (krzywa kwadratowa, zwis 0,35 kafelka), lampiony na latarniach, baner z nazwą nad portem (x 29,6,
+  szer. 4,6), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
+  nagroda, „Oddaj” `data-join`, przycisk „Targ w porcie”), podpowiedź na ulicy: „Dziś Święto Kwiatów! Stuknij stragan
+  w porcie — Flora na Ciebie czeka.” Zapis: `town.festivals` — tylko wpisy `true`.
+- **Zadania od Cioci Uli** (`sim/tutorial.js`): `GOALS` po kolei — `kopanie` (4 przekopane grządki na polu i w ogrodzie
+  → 10 Dziupaków), `siew` (`stats.sown ≥ 4` → 10), `podlewanie` (`stats.watered ≥ 4` → 5 nasion rzodkiewki), `sen`
+  (`stats.sleeps ≥ 1` → 20), `zbior` (`stats.harvested ≥ 5` → 20), `sprzedaz` (`stats.soldTotal ≥ 1` → 2 × Nawóz
+  jakości), `zamowienie` (`stats.ordersDone ≥ 1` → 50), `ulepszenie` (jakiekolwiek ulepszenie zamówione albo gotowe →
+  Tęczowy nawóz). `currentGoal(state)` — pierwsze niezrobione; `checkGoals(state)` — od bieżącego, dopóki warunek
+  spełniony: zapis w `state.tutorial.goals`, nagroda → lista zrobionych teraz. `main.js` woła `checkGoals` na początku
+  każdego `refresh()` — komunikat „Zadanie od Cioci Uli zrobione: … +10 Dziupaków” (dźwięk `rekord`, ciszej) i
+  „Następne zadanie: …”. Karta „Poranek” pokazuje bieżące zadanie (`li.farma-goal[data-goal]`, 🎯), mapa — listę
+  zrobionych (✓, `.is-done`) i bieżące (`.is-current`, złota obwódka); następne są ukryte. Zapis: `tutorial.goals`.
+- **Personalizacja farmy** (`data/items.js` — `DECOR` z `place: "farma"`, nowe miejsca w `DECOR_SLOTS`: `dach`,
+  `sciezka`, `latarenki`, `wiatraczki`, `budka`): niebieski / zielony / fioletowy dach domu (400), ścieżka z kamyków
+  albo z desek (600), latarenki przy ścieżce (500), wiatraczki na płocie (350), budka dla ptaków (300) — w Przytulnym
+  Gniazdku, kupiona rzecz od razu „na farmie” (`setDecor` przywraca kupione). Rysunek (`render/ground.js`):
+  `ROOF_COLORS`, `roofOf(state)` (dom: dach, łuski, okap i okno dachowe), `pathBand(…, style)` — deski w poprzek
+  (`COLORS.wood`, co pół kafelka) albo płaskie kamienie (szare elipsy z przesunięciem z ziarna), `drawFarmDecor(ctx,
+scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po obu stronach ścieżki (bez drogi),
+  `pinwheel` (4 kolorowe łopatki) co 4 kafelki na płocie, `birdhouse` (żółta budka z czerwonym daszkiem i otworkiem)
+  na pierwszym drzewie z listy (obok domu). Klucz tła z pamięci zawiera personalizację farmy. Przytulności domu nie
+  dodają. Normalizacja zapisu: miejsce z ozdobą, której gracz nie ma, → null.
+- **Dźwięk** (`scripts/make-audio.mjs`, `assets/audio/`): efekty `gruchanie` (dwa niskie tony 330→300 i 360→280 Hz
+  z drżeniem 22 Hz i formantem 500 Hz), `chrumkanie` (trzy chrząknięcia piłą 140–175 Hz z filtrem i formantem 450 Hz),
+  `deszcz` (pętla 3 s: szum z filtrem górnoprzepustowym 1200 Hz i pasmowym 3500 Hz + 40 kropel „pac”, przenikanie dwóch
+  kopii), `ziewniecie` (520→250 Hz z harmonicznymi przez formanty „a”, oddech), `przekop` (140→60 Hz + szum ziemi),
+  `siew` (szelest górnoprzepustowy z drżeniem 45 Hz), `zbior` („pop” 380→950 Hz + kliknięcie), `kolysanka` (pozytywka
+  E6–C6–A5–G5–C6 z pogłosem); muzyka 48 kb/s, 8 taktów, pętla: `farma` (92 BPM, C-dur C–a–F–G, flet-sinus, bas
+  półnutami, cicha perkusja), `farma-dom` (70 BPM, F-dur, miękki trójkąt z filtrem, bez perkusji), `farma-miasteczko`
+  (112 BPM, G-dur G–e–C–D, kwadratowy syntezator z filtrem, bas ósemkami, perkusja). `config.js`: `SCENE_MUSIC` (farma
+  → `farma`, dom i szklarnia → `farma-dom`, miasto → `farma-miasteczko`), `GAME_SOUNDS` (wczytywane po odblokowaniu
+  dźwięku). `main.js`: `syncMusic()` przy wejściu do sceny, wyjściu, mapie „Farma”, śnie i starcie dźwięku (przenikanie);
+  `syncAmbience(teraz)` raz na sekundę w pętli klatek — pętla `deszcz` na farmie i ulicy w deszcz i burzę (głośność
+  0,5; we wnętrzach i w nocy — stop z wyciszeniem 0,6 s), co 5–11 s `gruchanie`, gdy gołąb siedzi na grządce;
+  przekop → `przekop`, siew → `siew`, zbiór → `zbior` + cichy `lisc-zloty`, przepędzenie dzików → po 0,35 s
+  `chrumkanie`, ziewnięcie Sówki → `ziewniecie`, sen → `kolysanka`. Budżet dźwięku Farmy (efekty + 3 motywy) < 800 KB
+  — test `audio.test.mjs`.
+- **Płynność** (F8): spokojne gołębie i dziki rysują się z pamięci — `pigeonPose` / `boarPose` (`render/creatures.js`)
+  zaokrąglają pozę do kilku kroków (kiwanie 5, dziobanie 4, mrugnięcie, dymek „Gru!” 3; oddech 3, trucht 5, „Zzz” 8),
+  `paintPigeon` / `paintBoar` rysują pozę, a `render/world.js` (`creatureSprite`) trzyma obrazki póz w pamięci
+  (pudełko 1,7 × 1,3 kafelka od −0,7 / −1,15 względem stóp, najwyżej 240 obrazków; klucz z gotowością czcionki
+  Fredoka — sprawdzanej, aż będzie gotowa) i w klatce robi jedno `drawImage`; uciekające zwierzaki — rysowane wprost.
+  Ikony ekwipunku i pogody to obrazki `<img>` (rozdz. 8d). Pomiar 2026-12-01 (`perf-bench`, Chromium bez karty
+  graficznej, profil Redmi, CPU ×4): spokój 46–50 kl./s ekranu, przeloty 35–37, przeciąganie 36–37 (F5 w tych samych
+  warunkach: 31–39 i 38); z płótnami ikon zamiast obrazków było 26–31.
 
 ## 9. Interfejs (`ui/`, `main.js`)
 
@@ -993,7 +1074,7 @@ item, recent}`.
     w czasie przeciągania** (inaczej kafelki „uciekałyby” spod palca), potem wraca za Sówką.
   - **Przytrzymanie** → `sheets.info`. **Klawiatura**: WASD / strzałki (`walk` z `walkable`), Spacja / E (kafelek przed
     Sówką, a gdy tam nic — własny), Digit1–8 (przyciski paska), I, M, H (najbliższy szkodnik), P / Esc (pauza).
-  - **Ikona pogody w HUD** (F7): `[data-weather-icon]` dostaje płótno `items.weatherCanvas(dziś, 26 px)` i
+  - **Ikona pogody w HUD** (F7): `[data-weather-icon]` dostaje obrazek z `items.weatherCanvas(dziś, 26 px)` i
     `data-pogoda` (rysuje się na nowo tylko po zmianie pogody); w HTML do pierwszego odświeżenia — emoji.
   - **Ekwipunek** (F6): `items = createItemPainter({ crops })` (też w kontekście arkuszy), `ICON_PX = 34` —
     `itemPicture(key)` (`data-icon`), `toolIcon`, `bagIcon` dla paska. **Pełny plecak**: porażka `pelny` nie daje
@@ -1019,7 +1100,8 @@ item, recent}`.
     zmianie; `createPerfMeter` (`?perf=1`), `createSlowBanner`; atlas budowany dla gęstości `max(48, skala × DPR × 1,1)`.
   - **Pauza**: `createPauseMenu` (instrukcja `GUIDE`, Garderoba, ustawienia wspólne), „Zacznij od nowa” → pytanie
     „Nowa farma?”; „Wyjdź do menu” → `../`.
-  - **Dźwięk**: `audio.json`, muzyka `ogrod`, efekty `GAME_SOUNDS` po pierwszym dotknięciu (`bindUnlock`).
+  - **Dźwięk**: `audio.json`, muzyka według miejsca (`SCENE_MUSIC` — rozdz. 8e), efekty `GAME_SOUNDS` po pierwszym
+    dotknięciu (`bindUnlock`), odgłosy otoczenia `syncAmbience`.
   - **Start**: `cloud.ready`, rozmiar, pasek, Poranek dnia 1 (bez niego: `?poranek=0`).
 - **Haki testowe** `window.SowiaFarma` (zamrożony obiekt): `ready`, `preview`, `atlasReady`, `state`, `ui`, `scene`, `owl`,
   `areaTile`, `tileCenter(x, y)` (px płótna), `tileSize`, `focus(x, y)` (Sówka i kamera od razu), `tap`, `dragTiles`, `act`,
@@ -1028,7 +1110,8 @@ item, recent}`.
   `setPests`, `setHearts`, `hint`, `plantName`, `renderStats`, `quality`, `setQualityLevel`, `trail` (ostatnie lądowania
   Sówki), `walkable(x, y)` (czy kafelek jest wolny), `scene()` (bieżąca scena: `id`, `kind`, `w`, `h`, `areas`,
   `entry`, `slots`, `buildings`, `objects`), `enter(kind)` (`dom`, `szklarnia`, `miasto`), `leave()`, `pixel(x, y)` (kolor piksela płótna w punkcie świata — test
-  D1a), `itemStats()` (ikony z pamięci), `bagAlert()` (czy widać „Plecak pełny!”). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano.
+  D1a), `itemStats()` (ikony z pamięci), `bagAlert()` (czy widać „Plecak pełny!”), `setDay(dzień)` (pora roku, festyn —
+  F8), `music()` (bieżąca muzyka albo null, gdy dźwięk niewczytany). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano.
 
 ## 10. Style (`style.css`)
 
@@ -1039,7 +1122,7 @@ item, recent}`.
 - HUD: `.farma-chip` — 44 px, zaokrąglone białe (`rgba(255,255,255,0.88)`) z cieniem; dzień 15 px / pora 12 px.
 - Świat: `.farma-stage` — zaokrąglenie 18 px, wewnętrzna obwódka; płótno `touch-action: none`.
 - `.farma-weather` i `.farma-day-icon` (F7) — siatka wyśrodkowująca płótno ikony pogody (prognoza: min. 44 px).
-- Pasek: `.farma-bar` — kolumny `minmax(44px, 1fr)`, przyciski 52 px wysokości, ikony-płótna 34 px (najwyżej 40 × 46),
+- Pasek: `.farma-bar` — kolumny `minmax(44px, 1fr)`, przyciski 52 px wysokości, ikony-obrazki 34 px (najwyżej 40 × 46; `.farma-icon` — blok, bez zdarzeń wskaźnika),
   wybrany — `#fff6e3` z obwódką `--zloto`; `.farma-level` (4 px, tęcza — gradient), `.farma-water` (niebieska
   plakietka), `.farma-count` (granatowa), `.farma-uses` (fioletowa); `.farma-bag-badge` (pomarańczowa `#f08a3a`, przy
   pełnym — czerwona `#e8465a`); plecak `[data-status="pelny"]` — czerwona obwódka 3 px i pulsowanie
@@ -1059,7 +1142,12 @@ item, recent}`.
 
 ## 11. Testy
 
-- Jednostkowe (`node --test`): `farma-pogoda-szkodniki` (F7: gołąb w każdej pozie, „Gru!” czasem — 6–59 razy na
+- Jednostkowe (`node --test`): `farma-festyny-zadania` (F8: farma i ulica w czterech porach roku — cztery różne
+  kolory trawy, śnieg tylko zimą, bez błędów; festyn w każdej porze: bez plonów — nie, z plonami — nagroda raz, zapis
+  pamięta, podpowiedź na ulicy, zapowiedź rano i słońce, poza festynem — nic, śmieci w zapisie znikają; zadania od
+  Cioci Uli po kolei z nagrodami, kilka naraz, bez powtórek, zapis; personalizacja — wszystko w Gniazdku, zakup
+  ustawia, rysunek z kolorem dachu, zapis, ozdoba bez zakupu nie wchodzi z zapisu), `audio.test.mjs` (motywy Farmy,
+  odgłosy, pętla deszczu, budżet < 800 KB), `farma-pogoda-szkodniki` (F7: gołąb w każdej pozie, „Gru!” czasem — 6–59 razy na
   200 klatek — a bez ruchu, przestraszony i z `coo: false` nigdy; mama-dzik i warchlak we śnie i w truchcie, „Zzz”
   tylko nad śpiącą mamą; każda pogoda w ruchu i bez ruchu o różnych porach, ruchome = wszystkie poza tęczą, motyl;
   ikony pogody z kółkiem nieba), `farma-ekwipunek` (każdy przedmiot — nasiona, sadzonki, plony ×3 jakości wszystkich
@@ -1102,17 +1190,21 @@ item, recent}`.
   arkusz, po naprawie wnętrze: siew rzodkiewki przeciągnięciem po 4 stołach, wyjście → (13, 20)), klawiatura, `?perf=1`, grafiki F3 (pełne pole i ogród, urządzenia, rozbudowa domu, szklarni
   i płotu — rośliny narysowane, tło przebudowane, bez błędów), **Sówka nie ląduje na ścianie** (stuknięcie w ścianę domu
   — ląduje obok; prawdziwe przeciągnięcie palcem przez dom z lewej na prawą — okrąża dom, kończy pod palcem, a każde
-  lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-płótna na pasku, plecak w grupach z paskiem
+  lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-obrazki na pasku, plecak w grupach z paskiem
   zapełnienia, zraszacz z plecaka („Weź”) → podpowiedź i niebieska nakładka na sąsiedniej grządce — na pikselach,
   pełny plecak: znaczek „!”, zbiór rzodkiewki się nie udaje, „Plecak pełny!” → „Otwórz plecak”, ostrzeżenie w arkuszu;
   skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **pogoda i szkodniki F7** (gołąb i dziki na
   ekranie, 9 pogód po kolei na farmie i na ulicy — ikona w HUD z `data-pogoda`, nowe klatki bez błędów; prognoza
-  z rysowaną ikoną); w teście snu ikona deszczu w HUD to płótno z `data-pogoda="deszcz"`.
+  z rysowaną ikoną); w teście snu ikona deszczu w HUD to obrazek z `data-pogoda="deszcz"`; w teście przeciągania
+  rzodkiewek jest 16 (15 − 4 posiane + 5 za zadanie „Podlej 4 grządki”), **F8** (zadanie „kopanie” w mapie → przekop
+  4 grządek → nagroda +10; dzień 10 → podpowiedź „Święto Kwiatów”, nowe tło ulicy, stragan → arkusz festynu, „Oddaj”
+  → `town.festivals`, przycisk zablokowany, „Targ w porcie”; muzyka `farma-miasteczko` na ulicy i `farma` po powrocie;
+  niebieski dach z Gniazdka; zima — nowe tło bez błędów).
 - Pomiar płynności grafik F3 (2026-11-30, przed włączeniem na stałe, `perf-bench` z tymi samymi scenariuszami): F3 —
   spokój 58, przeloty 43, przeciąganie 44 kl./s; rysunki zastępcze F2 — 59, 48, 46 (pierwsza wersja F3 bez grządek
   z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
 
-## 12. Odstępstwa od analizy i decyzje techniczne (F1–F6)
+## 12. Odstępstwa od analizy i decyzje techniczne (F1–F8)
 
 | Analiza                                                   | Jest                                                                              | Dlaczego                                                          |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -1130,9 +1222,13 @@ item, recent}`.
 | rzeczy Farmy za Wypluffki: narzędzia i wygląd             | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                   |
 | operacja „Posortuj” w plecaku                             | plecak zawsze pogrupowany (kategorie z rozdz. 12, w grupie alfabetycznie)         | bez przycisku — porządek jest od razu                             |
 | skrzynia: „Odłóż wszystkie plony”                         | do tego „Do skrzyni” / „Do plecaka” dla każdego stosu                             | odłożenie nasion, nawozów i rzeczy specjalnych                    |
+| samouczek w listach cioci                                 | listy zostają, a do tego zadania od Cioci Uli po kolei z małymi nagrodami         | listy mówią „co”, zadania prowadzą krok po kroku                  |
+| festyn — „mały festyn” bez szczegółów                     | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                            |
 
 ## 13. Co dalej
 
-F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu), F6 (ekwipunek) i F7 (gołębie i dziki,
-pełna pogoda) zakończone; F8 — personalizacja, samouczek, dźwięk, festyny, strojenie; F9 — zapis i karta w Dziupli;
-F10 — poprawki; F11 — audyt kodu.
+F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu), F6 (ekwipunek), F7 (gołębie i dziki,
+pełna pogoda) i F8 (pory roku, festyny, zadania od Cioci Uli, personalizacja, dźwięk) zakończone — **pełny podgląd do
+testów właściciela** (test „Farma — pełny podgląd” w `Analizy/TESTY_NA_TELEFONIE.md`); F9 — zapis i karta w Dziupli
+(po akceptacji podglądu i publikacji reguł); F10 — poprawki po testach; F11 — audyt kodu. Na później (drugi etap):
+walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).

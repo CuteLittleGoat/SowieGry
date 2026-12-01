@@ -6,7 +6,10 @@
 // z 2026-11-29: w drugim etapie (z walką) w Sowim Butiku za Wypluffki będą też mikstury do regeneracji HP — miejsce na
 // nie: zdolność / przedmiot „mikstura” obok serduszek Sówki (Analiza 8, rozdz. 10.5; Analiza 7b, rozdz. 10). Decyzja
 // z 2026-11-30: przeciwnikami w walce będą ĆMY (nowe stworzenie w CREATURES, np. `moth`, z `harmsOwl` przy włączonej
-// walce); gołębie i dziki zostają szkodnikami do przepędzania.
+// walce); gołębie i dziki zostają szkodnikami do przepędzania. Decyzja z 2026-12-01: w etapach z walką jednym
+// z zadań (np. poziomem) będzie OBRONA KOZY PRZED PAJĄKAMI — pająki jako kolejne stworzenie (np. `spider`), kózka jako
+// postać do ochrony; zadanie udaje się, gdy kózka jest cała do końca poziomu. Decyzja z 2026-12-01: w Sowim Butiku
+// za Wypluffki „Packa na muchy” — broń mocniejsza od zwykłych, ale tylko na kilka użyć (jak PREMIUM_TOOLS).
 import { FEATURES, PESTS } from "./config.js";
 import { HUHU_RANGE } from "./data/items.js";
 

@@ -15,6 +15,8 @@ import { UPGRADES } from "../data/upgrades.js";
 import {
   buy,
   deliverOrder,
+  festivalToday,
+  joinFestival,
   heartsToNext,
   rank,
   sell,
@@ -24,6 +26,7 @@ import {
   shopOffers,
   shopOpen,
 } from "../sim/economy.js";
+import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
 import { iconElement, iconRatio } from "./icons.js";
 import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
@@ -139,6 +142,14 @@ export function createSheets(ctx) {
       item.append(el("span", "farma-line-icon", line.icon), el("span", "", line.text));
       list.append(finishRow(item));
       if (line.letter) letters.push(line.letter);
+    }
+    // Bieżące zadanie od Cioci Uli (samouczek — sim/tutorial.js).
+    const goal = currentGoal(state);
+    if (goal) {
+      const item = el("li", "farma-goal");
+      item.dataset.goal = goal.id;
+      item.append(el("span", "farma-line-icon", "🎯"), el("span", "", `Zadanie od Cioci Uli: ${goal.text}.`));
+      list.append(finishRow(item));
     }
     content.append(list);
     for (const letter of letters) {
@@ -356,6 +367,21 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
+    // Zadania od Cioci Uli (samouczek): zrobione z ✓, bieżące wyróżnione, następne — jeszcze ukryte.
+    const done = state.tutorial.goals || [];
+    const goal = currentGoal(state);
+    const goals = el("ol", "farma-goals");
+    for (const entry of GOALS) {
+      if (!done.includes(entry.id) && entry !== goal) continue;
+      const item = el(
+        "li",
+        done.includes(entry.id) ? "is-done" : "is-current",
+        `${done.includes(entry.id) ? "✓ " : "🎯 "}${entry.text}`,
+      );
+      item.dataset.goal = entry.id;
+      goals.append(item);
+    }
+    content.append(el("h3", "", goal ? "Zadania od Cioci Uli" : "Zadania od Cioci Uli — wszystkie zrobione!"), goals);
     const prefs = el("div", "farma-prefs");
     const toggle = (label, key) => {
       const node = el("button", "sowie-ui-toggle");
@@ -470,15 +496,20 @@ export function createSheets(ctx) {
   // Sklepy otwiera się z ulicy Sowiogrodu (scena na płótnie — data/town.js); „Wróć na ulicę” zamyka arkusz.
   const back = { label: "Wróć na ulicę", onClick: (done) => done() };
 
+  /** Plony z kosztu (`items`, `anyCategory`) jako tekst: „1 × Dynia”, „3 dowolnych kwiatów”. → lista. */
+  function itemsText(cost) {
+    const parts = [];
+    for (const [key, count] of Object.entries(cost?.items || {})) parts.push(`${count} × ${itemInfo(key).name}`);
+    const names = { warzywo: "warzyw", kwiat: "kwiatów", owoc: "owoców", egzotyczna: "roślin szklarniowych" };
+    for (const [category, count] of Object.entries(cost?.anyCategory || {}))
+      parts.push(`${count} dowolnych ${names[category] || category}`);
+    return parts;
+  }
+
   function costText(offer) {
     if (offer.pending) return "Gotowe jutro rano";
     if (offer.max) return "Najwyższy poziom";
-    const parts = [dziupaki(offer.cost?.money ?? offer.price)];
-    for (const [key, count] of Object.entries(offer.cost?.items || {})) parts.push(`${count} × ${itemInfo(key).name}`);
-    const names = { warzywo: "warzyw", kwiat: "kwiatów", owoc: "owoców", egzotyczna: "roślin szklarniowych" };
-    for (const [category, count] of Object.entries(offer.cost?.anyCategory || {}))
-      parts.push(`${count} dowolnych ${names[category] || category}`);
-    return parts.join(" + ");
+    return [dziupaki(offer.cost?.money ?? offer.price), ...itemsText(offer.cost)].join(" + ");
   }
 
   function store(shopId) {
@@ -518,8 +549,9 @@ export function createSheets(ctx) {
           button(
             offer.owned ? "Ustaw" : "Kup",
             () => {
-              if (offer.owned) say(setDecor(state, offer.key), `${offer.name} w domu!`);
-              else say(buy(state, shopId, offer.key), `${offer.name} w domu!`);
+              const where = DECOR[offer.key]?.place === "farma" ? "na farmie" : "w domu";
+              if (offer.owned) say(setDecor(state, offer.key), `${offer.name} ${where}!`);
+              else say(buy(state, shopId, offer.key), `${offer.name} ${where}!`);
               store(shopId);
             },
             { data: { buy: offer.key } },
@@ -612,6 +644,55 @@ export function createSheets(ctx) {
     }
     content.append(list);
     return show({ title: SHOPS.kwiaciarnia.name, content, className: "is-shop", actions: [back] });
+  }
+
+  /**
+   * Festyn (etap F8): w dzień festynu stragan i Henio otwierają ten arkusz — prośba gospodarza (co przynieść), nagroda
+   * i „Oddaj” (raz na festyn), a niżej przejście do targu („Targ w porcie”).
+   */
+  function festival() {
+    const state = ctx.state();
+    const today = festivalToday(state);
+    if (!today) return market();
+    const content = el("div", "farma-shop farma-festival");
+    content.append(el("p", "farma-npc", `${today.host}: „${today.text}”`));
+    const wants = itemsText(today.wants).join(" + ");
+    const reward = [dziupaki(today.reward.money), `${"❤️".repeat(today.reward.hearts)}`];
+    for (const [key, count] of Object.entries(today.reward.items || {}))
+      reward.push(`${count} × ${itemInfo(key).name}`);
+    const list = el("ul", "farma-items");
+    const item = el("li", "farma-item");
+    item.dataset.festival = today.id;
+    item.append(
+      picture(ctx.items.canvasFor(Object.keys(today.reward.items || {})[0] || "nawoz:teczowy", px())),
+      el("span", "farma-item-name", `Przynieś: ${wants}`),
+      el("span", "farma-price", today.done ? "Nagroda odebrana — dziękujemy!" : `Nagroda: ${reward.join(" + ")}`),
+      button(
+        today.done ? "Oddane" : "Oddaj",
+        () => {
+          const result = joinFestival(state);
+          if (result.ok) {
+            ctx.toast(
+              result.rankUp !== null
+                ? `${today.name}: dziękujemy! Ranga Miasteczka ${result.rankUp}!`
+                : `${today.name}: dziękujemy! +${dziupaki(today.reward.money)}`,
+            );
+            ctx.play("rekord");
+          } else ctx.toast(result.reason === "brak-plonow" ? `Brakuje: ${wants}.` : reasonText(result.reason));
+          ctx.refresh();
+          festival();
+        },
+        { disabled: today.done, primary: !today.done, data: { join: today.id } },
+      ),
+    );
+    list.append(finishRow(item));
+    content.append(list);
+    return show({
+      title: today.name,
+      content,
+      className: "is-shop",
+      actions: [back, { label: "Targ w porcie", onClick: () => market() }],
+    });
   }
 
   function board() {
@@ -708,6 +789,7 @@ export function createSheets(ctx) {
     greenhouse,
     store,
     market,
+    festival,
     florist,
     board,
     info,

@@ -746,6 +746,166 @@ const EFFECTS = {
       ]);
     },
   },
+  // Sowia Farma (etap F8, Analiza 8 rozdz. 16.5): odgłosy farmy — gołąb, warchlaki, deszcz, ziewnięcie Sówki,
+  // przekop, siew, zbiór i kołysanka nocy.
+  gruchanie: {
+    label: "Gołąb („gru-gru”)",
+    volume: 0.45,
+    render() {
+      // Dwa niskie, okrągłe tony z formantem ok. 500 Hz i lekkim drżeniem gardła.
+      const out = buffer(1.0);
+      for (const [start, from, to, length] of [
+        [0, 330, 300, 0.22],
+        [0.3, 360, 280, 0.38],
+      ]) {
+        voice(out, start, length, {
+          frequency: glide(from, to, length),
+          env: { a: 0.04, d: 0.2, s: 0.7, r: 0.1 },
+          gain: 0.5,
+          harmonics: [
+            [1, 1],
+            [2, 0.35],
+            [3, 0.12],
+          ],
+          vibrato: { rate: 22, depth: 0.03 },
+        });
+      }
+      return reverb(add(bandpass(out, 500, 1.5), out, 0, 0.4), { size: 0.4, mix: 0.1 });
+    },
+  },
+  chrumkanie: {
+    label: "Warchlaki (chrumkanie)",
+    volume: 0.5,
+    render() {
+      // Trzy krótkie chrząknięcia: piła z filtrem i formantem „o”, z odrobiną szumu.
+      const raw = buffer(0.7);
+      for (const [start, frequency] of [
+        [0, 150],
+        [0.18, 175],
+        [0.34, 140],
+      ]) {
+        voice(raw, start, 0.09, {
+          wave: "saw",
+          frequency: glide(frequency, frequency * 1.3, 0.09),
+          env: { a: 0.005, d: 0.06, s: 0.4, r: 0.04 },
+          gain: 0.5,
+          lowpass: 1200,
+        });
+        add(raw, noiseBurst(0.05, { d: 0.04, gain: 0.12, lowpass: 900 }), start);
+      }
+      return add(bandpass(raw, 450, 2), raw, 0, 0.3);
+    },
+  },
+  deszcz: {
+    label: "Deszcz (pętla)",
+    volume: 0.3,
+    loop: true,
+    render() {
+      // Pętla 3 s: szum z filtrem górnoprzepustowym (szelest kropli) i pojedyncze „pac” kropel; zapętlenie przez
+      // przenikanie dwóch kopii (jak szybowanie).
+      const length = samples(3);
+      const noise = new Float32Array(length * 2);
+      for (let index = 0; index < noise.length; index += 1) noise[index] = random() * 2 - 1;
+      const hiss = bandpass(highpass(noise, 1200), 3500, 0.7);
+      for (let drop = 0; drop < 40; drop += 1) {
+        const at = random() * (noise.length / SR - 0.05);
+        const pitch = 1800 + random() * 2500;
+        const tick = buffer(0.03);
+        voice(tick, 0, 0.005, {
+          frequency: glide(pitch, pitch * 0.6, 0.02),
+          env: { a: 0.001, d: 0.01, s: 0, r: 0.01 },
+          gain: 0.5,
+        });
+        add(hiss, tick, at, 0.4);
+      }
+      const out = new Float32Array(length);
+      for (let index = 0; index < length; index += 1) {
+        const mix = index / length;
+        out[index] = hiss[index + length] * (1 - mix) + hiss[index] * mix;
+      }
+      return out;
+    },
+  },
+  ziewniecie: {
+    label: "Ziewnięcie Sówki",
+    volume: 0.5,
+    render() {
+      // Długie „aaah” w dół: sinus z harmonicznymi przez formanty „a”, z oddechem.
+      const raw = buffer(1.3);
+      voice(raw, 0, 0.9, {
+        frequency: glide(520, 250, 0.9),
+        env: { a: 0.15, d: 0.5, s: 0.7, r: 0.25 },
+        gain: 0.45,
+        harmonics: [
+          [1, 1],
+          [2, 0.5],
+          [3, 0.3],
+          [4, 0.15],
+        ],
+        vibrato: { rate: 5, depth: 0.015, delay: 0.3 },
+      });
+      add(raw, noiseBurst(0.9, { a: 0.2, d: 0.5, s: 0.4, r: 0.2, gain: 0.12, lowpass: 2500 }));
+      return reverb(add(bandpass(raw, 800, 2), bandpass(raw, 1200, 3), 0, 0.6), { size: 0.5, mix: 0.12 });
+    },
+  },
+  przekop: {
+    label: "Przekop (motyka)",
+    volume: 0.55,
+    maxVoices: 4,
+    minGap: 0.04,
+    render() {
+      // Głuche „puk” ziemi: niski ton w dół i szum ziemi.
+      const out = buffer(0.3);
+      voice(out, 0, 0.06, { frequency: glide(140, 60, 0.06), env: { a: 0.001, d: 0.06, s: 0.2, r: 0.05 }, gain: 0.8 });
+      add(out, noiseBurst(0.08, { d: 0.06, gain: 0.35, lowpass: 900 }));
+      return out;
+    },
+  },
+  siew: {
+    label: "Siew (szelest nasion)",
+    volume: 0.45,
+    maxVoices: 4,
+    minGap: 0.04,
+    render() {
+      // Krótki szelest: szum górnoprzepustowy z drżeniem (nasionka sypią się z garści).
+      const out = highpass(noiseBurst(0.18, { a: 0.01, d: 0.12, s: 0.3, r: 0.06, gain: 0.5 }), 2500);
+      return out.map((value, index) => value * (0.6 + 0.4 * Math.sin((TAU * 45 * index) / SR)));
+    },
+  },
+  zbior: {
+    label: "Zbiór („pop”)",
+    volume: 0.55,
+    maxVoices: 4,
+    minGap: 0.04,
+    render() {
+      // „Pop” wyrwanej rośliny: szybki ton w górę i kliknięcie.
+      const out = buffer(0.25);
+      voice(out, 0, 0.05, { frequency: glide(380, 950, 0.05), env: { a: 0.001, d: 0.05, s: 0.1, r: 0.04 }, gain: 0.6 });
+      add(out, noiseBurst(0.01, { d: 0.008, gain: 0.3 }));
+      return out;
+    },
+  },
+  kolysanka: {
+    label: "Kołysanka nocy",
+    volume: 0.5,
+    render() {
+      // Pozytywka: cztery dźwięki w dół (E6–C6–A5–G5) z pogłosem — noc na farmie.
+      const out = buffer(2.6);
+      ["E6", "C6", "A5", "G5", "C6"].forEach((name, index) =>
+        voice(out, index * 0.38, 0.05, {
+          frequency: note(name),
+          env: { a: 0.002, d: 0.5, s: 0, r: 0.5 },
+          gain: 0.3,
+          harmonics: [
+            [1, 1],
+            [3, 0.2],
+            [5.4, 0.06],
+          ],
+        }),
+      );
+      return reverb(out, { size: 1.2, mix: 0.3 });
+    },
+  },
   dzwonek: {
     label: "Dzwonek (zapowiedź Pracu)",
     volume: 0.55,
@@ -1908,6 +2068,219 @@ const greenhouseTheme = () =>
     },
   });
 
+// Sowia Farma (etap F8, Analiza 8 rozdz. 16.5): „Farma” — dzień, spokojnie (92 BPM, C-dur C–a–F–G, flet-sinus,
+// bas półnutami, cicha perkusja); „Dom” — wieczór, cicho (70 BPM, F-dur F–d–B–C, miękki trójkąt z filtrem, bez
+// bębna); „Miasteczko” — wesoło (112 BPM, G-dur G–e–C–D, kwadratowy syntezator z filtrem, bas ósemkami, perkusja).
+const farmTheme = () =>
+  stageTheme({
+    bpm: 92,
+    chords: [
+      ["C3", "C4", "E4", "G4"],
+      ["A2", "A3", "C4", "E4"],
+      ["F2", "F3", "A3", "C4"],
+      ["G2", "G3", "B3", "D4"],
+      ["C3", "C4", "E4", "G4"],
+      ["A2", "A3", "C4", "E4"],
+      ["F2", "F3", "A3", "C4"],
+      ["G2", "G3", "B3", "D4"],
+    ],
+    bars: [
+      [
+        ["E5", 1],
+        ["G5", 1],
+        ["C6", 1.5],
+        ["B5", 0.5],
+      ],
+      [
+        ["A5", 1],
+        ["E5", 1],
+        ["C5", 2],
+      ],
+      [
+        ["F5", 1],
+        ["A5", 0.5],
+        ["G5", 0.5],
+        ["F5", 1],
+        ["C5", 1],
+      ],
+      [
+        ["D5", 1],
+        ["G5", 1],
+        ["B5", 2],
+      ],
+      [
+        ["C6", 1],
+        ["B5", 0.5],
+        ["A5", 0.5],
+        ["G5", 1],
+        ["E5", 1],
+      ],
+      [
+        ["A5", 1.5],
+        ["G5", 0.5],
+        ["E5", 2],
+      ],
+      [
+        ["F5", 1],
+        ["E5", 1],
+        ["D5", 1],
+        ["C5", 1],
+      ],
+      [
+        ["D5", 1],
+        ["B4", 1],
+        ["C5", 2],
+      ],
+    ],
+    lead: "sine",
+    leadGain: 0.17,
+    lowpass: 2400,
+    bass: "half",
+    drums: {
+      pattern: ["k", "", "", "", "h", "", "", "", "k", "", "", "", "h", "", "", ""],
+      gains: { kick: 0.2, snare: 0.03, hat: 0.03 },
+    },
+  });
+
+const homeTheme = () =>
+  stageTheme({
+    bpm: 70,
+    chords: [
+      ["F2", "F3", "A3", "C4"],
+      ["D2", "D3", "F3", "A3"],
+      ["Bb2", "Bb3", "D4", "F4"],
+      ["C3", "C4", "E4", "G4"],
+      ["F2", "F3", "A3", "C4"],
+      ["D2", "D3", "F3", "A3"],
+      ["Bb2", "Bb3", "D4", "F4"],
+      ["C3", "C4", "E4", "G4"],
+    ],
+    bars: [
+      [
+        ["C5", 2],
+        ["A4", 2],
+      ],
+      [
+        ["D5", 1],
+        ["F5", 1],
+        ["A4", 2],
+      ],
+      [
+        ["Bb4", 2],
+        ["D5", 1],
+        ["F5", 1],
+      ],
+      [
+        ["E5", 2],
+        ["G4", 2],
+      ],
+      [
+        ["A4", 1],
+        ["C5", 1],
+        ["F5", 2],
+      ],
+      [
+        ["F5", 1],
+        ["E5", 1],
+        ["D5", 2],
+      ],
+      [
+        ["D5", 1],
+        ["C5", 1],
+        ["Bb4", 2],
+      ],
+      [
+        ["G4", 2],
+        ["C5", 2],
+      ],
+    ],
+    lead: "triangle",
+    leadGain: 0.15,
+    lowpass: 1400,
+    bass: "half",
+    drums: {
+      pattern: ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+      gains: { kick: 0, snare: 0, hat: 0 },
+    },
+  });
+
+const townTheme = () =>
+  stageTheme({
+    bpm: 112,
+    chords: [
+      ["G2", "G3", "B3", "D4"],
+      ["E2", "E3", "G3", "B3"],
+      ["C3", "C4", "E4", "G4"],
+      ["D3", "D4", "F#4", "A4"],
+      ["G2", "G3", "B3", "D4"],
+      ["E2", "E3", "G3", "B3"],
+      ["C3", "C4", "E4", "G4"],
+      ["D3", "D4", "F#4", "A4"],
+    ],
+    bars: [
+      [
+        ["D5", 0.5],
+        ["G5", 0.5],
+        ["B5", 1],
+        ["A5", 0.5],
+        ["G5", 0.5],
+        ["D5", 1],
+      ],
+      [
+        ["E5", 0.5],
+        ["G5", 0.5],
+        ["B5", 1],
+        ["G5", 2],
+      ],
+      [
+        ["C6", 1],
+        ["B5", 0.5],
+        ["A5", 0.5],
+        ["G5", 1],
+        ["E5", 1],
+      ],
+      [
+        ["F#5", 1],
+        ["A5", 1],
+        ["D6", 2],
+      ],
+      [
+        ["B5", 0.5],
+        ["A5", 0.5],
+        ["G5", 1],
+        ["B5", 1],
+        ["D6", 1],
+      ],
+      [
+        ["E6", 1],
+        ["D6", 0.5],
+        ["B5", 0.5],
+        ["G5", 2],
+      ],
+      [
+        ["E5", 0.5],
+        ["G5", 0.5],
+        ["C6", 1],
+        ["B5", 0.5],
+        ["A5", 0.5],
+        ["G5", 1],
+      ],
+      [
+        ["A5", 1],
+        ["F#5", 1],
+        ["G5", 2],
+      ],
+    ],
+    lead: "square",
+    leadGain: 0.09,
+    lowpass: 2600,
+    bass: "eighths",
+    drums: {
+      pattern: ["k", "", "h", "", "s", "", "h", "", "k", "", "h", "k", "s", "", "h", ""],
+      gains: { kick: 0.35, snare: 0.12, hat: 0.05 },
+    },
+  });
+
 // Muzyka: [nazwa, synteza, opis, kb/s] — motyw biegu 80 kb/s i pieśń humbaka 64 kb/s (lżejsze: Sowia Ucieczka
 // ma budżet < 800 KB razem z rejsem na humbaku).
 for (const [name, render, meta, kbps] of [
@@ -1925,6 +2298,10 @@ for (const [name, render, meta, kbps] of [
   ["ogrod", gardenTheme, { label: "Sowie Ogrody — ogród", bpm: 84, volume: 0.45 }, 48],
   // Łącz i Hoduj: motyw szklarni, 48 kb/s (z efektami w budżecie 800 KB).
   ["szklarnia", greenhouseTheme, { label: "Łącz i Hoduj — szklarnia", bpm: 76, volume: 0.4 }, 48],
+  // Sowia Farma: dzień na farmie, wieczór w domu i ulica Sowiogrodu, 48 kb/s (z efektami w budżecie 800 KB).
+  ["farma", farmTheme, { label: "Sowia Farma — dzień na farmie", bpm: 92, volume: 0.42 }, 48],
+  ["farma-dom", homeTheme, { label: "Sowia Farma — dom", bpm: 70, volume: 0.38 }, 48],
+  ["farma-miasteczko", townTheme, { label: "Sowia Farma — Sowiogród", bpm: 112, volume: 0.42 }, 48],
 ]) {
   random = mulberry32(name.length * 104729);
   const channels = render();

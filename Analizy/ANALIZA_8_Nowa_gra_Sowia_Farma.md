@@ -544,6 +544,13 @@ przerabiać**:
 - **Przeciwnicy w walce to ćmy** (decyzja z 2026-11-30: „Zapisz też na przyszłość, że jak dojdzie do projektowania
   walk to przeciwnikami mają być ćmy.”) — w stylu „cute”, jak gołębie i dziki; np. nocą w Lesie za farmą, zwabione
   światłem latarenek. Gołębie i dziki zostają szkodnikami do przepędzania (bez walki).
+- **Poziom „Obroń kozę przed pająkami”** (decyzja z 2026-12-01: „Dopisz też, że jak będziemy robić etapy z walką to jednym z zadań dla sowy (np. jeden z poziomów) będzie polegać na ochronie kozy przed pająkami.”) — jedno z zadań
+  w etapach z walką: Sówka pilnuje kózki (np. na skraju Lasu), a pająki — też w stylu „cute”, jak ćmy — próbują do niej
+  dojść; Sówka przepędza je „Hu-hu!” i skrzydłami. Zadanie udaje się, gdy kózka jest cała do końca poziomu (bez
+  „przegranej” na zawsze — poziom da się powtórzyć). Do zaprojektowania razem z walką (ćmy, mikstury HP).
+- **„Packa na muchy” za Wypluffki** (decyzja z 2026-12-01: „Dopisz też, że jak będziemy robić etap walk to w sklepie za mikropłatności ma być do kupienia "packa na muchy" (większe obrażenia niż zwykłe bronie), ale ma tylko kilka użyć.”) — broń
+  z Sowiego Butiku: większe obrażenia niż zwykłe bronie, ale tylko kilka użyć (jak narzędzia Farmy za Wypluffki —
+  po zużyciu Sówka walczy zwykłą bronią, kolejny zakup dokłada użycia; liczbę użyć ustalimy przy projektowaniu walki).
 - **Mikstury HP** (decyzja z 2026-11-29: „W przyszłości (drugi etap jak dodamy walkę) w sklepie z mikropłatnościami
   będą też np misktrury do regeneracji HP.”) — gdy dojdzie walka, serduszka Sówki dostaną „zdrowie”, a w Sowim Butiku
   za Wypluffki pojawią się mikstury, które je odnawiają (obok zwykłego odpoczynku — sen na gałęzi zawsze leczy, więc
@@ -988,7 +995,8 @@ i szklarni na płótnie (bez osobnego obrazka — decyzja właściciela z 2026-1
 test na końcu); F5 ✅ 2026-12-01 — ulica Sowiogrodu na płótnie (drogowskaz, sklepy z mieszkańcami, tablica, port
 z targiem i Heniem); F6 ✅ 2026-12-01 — ekwipunek (rysowane ikony, plecak w grupach, „Plecak pełny!” z przyciskiem,
 skrzynia w obie strony, zasięg zraszaczy i strachów; „Posortuj” zastąpiły stałe grupy); F7 ✅ 2026-12-01 — gołębie
-i dziki w stylu F3, pełna pogoda na ekranie, rysowane ikony pogody; F3 ✅ 2026-11-30 — grafiki
+i dziki w stylu F3, pełna pogoda na ekranie, rysowane ikony pogody; F8 ✅ 2026-12-01 — pory roku, festyny, zadania od
+Cioci Uli, ozdoby farmy, dźwięk i muzyka, strojenie — **pełny podgląd** do testu właściciela (test F8); F3 ✅ 2026-11-30 — grafiki
 zaakceptowane ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png)), do tego lądowanie tylko na wolnych
 kafelkach z omijaniem budynków przy przeciąganiu i roślina premium Kalafior (nasiona za Wypluffki)
 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej

@@ -11,14 +11,16 @@ import { stageOf, plantById } from "../data/plants.js";
 import { isReady } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
-import { drawBoar, drawPigeon } from "./creatures.js";
+import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
 import { drawTown } from "./town.js";
 import { roundRectPath } from "./art/kit.js";
-import { rank } from "../sim/economy.js";
+import { festivalToday, rank } from "../sim/economy.js";
+import { seasonOf } from "../config.js";
 import {
   drawAreaTile,
   drawBuilding,
+  drawFarmDecor,
   drawDevice,
   drawObject,
   drawPlantBadges,
@@ -155,12 +157,30 @@ export function createWorldRenderer({
       state.levels.antena || 0,
       objects.map((object) => object.id).join(","),
       letters ? 1 : 0,
+      // Pora roku (F8): trawa, drzewa, las, śnieg na dachach farmy i ulicy.
+      seasonOf(state.day || 1),
       // Wnętrza: meble z Gniazdka, widok za oknem (dzisiejsza pogoda) i prognoza w telewizorze.
       indoor ? [state.decor?.spanie, state.decor?.tapeta, state.decor?.dywan, state.decor?.lampa].join(",") : "",
+      // Farma: personalizacja z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka — etap F8).
+      scene.kind === "farma"
+        ? [
+            state.decor?.dach,
+            state.decor?.sciezka,
+            state.decor?.latarenki,
+            state.decor?.wiatraczki,
+            state.decor?.budka,
+          ].join(",")
+        : "",
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
       // Ulica Sowiogrodu: zamknięte sklepy (Ranga), karteczki na tablicy, hit dnia na straganie, niebo.
       scene.kind === "miasto"
-        ? [rank(state), state.town?.orders?.length || 0, state.market?.hit || "", state.weather?.today].join(",")
+        ? [
+            rank(state),
+            state.town?.orders?.length || 0,
+            state.market?.hit || "",
+            state.weather?.today,
+            festivalToday(state) ? 1 : 0,
+          ].join(",")
         : "",
     ].join("|");
     if (terrain?.key === key) return terrain;
@@ -174,6 +194,7 @@ export function createWorldRenderer({
       for (const building of scene.buildings) drawBuilding(paint, building, state);
       for (const object of objects) drawObject(paint, object, { mail: object.kind === "mailbox" && letters });
       for (const [x, y] of scene.trees) drawTree(paint, x, y);
+      drawFarmDecor(paint, scene, state);
     }
     terrain = { image, unit, key };
     stats.terrainBuilds = (stats.terrainBuilds || 0) + 1;
@@ -203,7 +224,38 @@ export function createWorldRenderer({
     context.imageSmoothingEnabled = true;
   }
 
-  function drawPests(scene, state, time, scared) {
+  // Gołębie i dziki z pamięci (etap F8 — płynność): każda poza (kilka kroków kiwania, dziobania, oddechu, dymka) rysuje
+  // się raz do małego płótna w gęstości ekranu, a w klatce jest jedno drawImage — jak rośliny. Pudełko obrazka (kafelki,
+  // względem stóp zwierzaka): od −0,7 do +1,0 w poziomie (dymki „Gru!” i „Zzz”) i od −1,15 do +0,15 w pionie.
+  const CREATURE_BOX = Object.freeze({ left: 0.7, top: 1.15, width: 1.7, height: 1.3 });
+  const creatureCache = new Map();
+  // Dymki mają czcionkę Fredoka — do jej wczytania obrazki z dymkiem dostają osobny klucz (sprawdzanie czcionki jest
+  // drogie, więc po pierwszym „gotowa” już go nie powtarzamy).
+  let fontReady = false;
+  const fontsLoaded = () =>
+    fontReady || (fontReady = typeof document === "undefined" || document.fonts?.check?.("700 12px Fredoka") !== false);
+
+  function creatureSprite(key, ppu, paint) {
+    const px = Math.max(8, Math.round(ppu));
+    const id = `${key}|${px}|${fontsLoaded() ? 1 : 0}`;
+    let image = creatureCache.get(id);
+    if (!image) {
+      if (creatureCache.size >= 240) creatureCache.clear();
+      image = createCanvas(Math.ceil(CREATURE_BOX.width * px), Math.ceil(CREATURE_BOX.height * px));
+      const paintContext = image.getContext("2d");
+      paintContext.setTransform(px, 0, 0, px, CREATURE_BOX.left * px, CREATURE_BOX.top * px);
+      paint(paintContext);
+      creatureCache.set(id, image);
+      stats.creaturesDrawn = (stats.creaturesDrawn || 0) + 1;
+    }
+    return image;
+  }
+
+  function putCreature(image, x, y) {
+    context.drawImage(image, x - CREATURE_BOX.left, y - CREATURE_BOX.top, CREATURE_BOX.width, CREATURE_BOX.height);
+  }
+
+  function drawPests(scene, state, time, scared, ppu) {
     // Szkodniki i dzikie nasiona są tylko na farmie (we wnętrzach ich nie ma).
     if (scene.kind !== "farma") return;
     state.forage.forEach((item, at) => {
@@ -219,20 +271,29 @@ export function createWorldRenderer({
     });
     for (const pigeon of state.pests.pigeons) {
       const tile = pigeonTile(scene, state, pigeon);
-      if (tile)
-        drawPigeon(context, tile.x + 0.5, tile.y + 0.85, {
-          time,
-          flip: (tile.x + tile.y) % 2 === 0,
-          reducedMotion: reducedMotion(),
-        });
+      if (!tile) continue;
+      const x = tile.x + 0.5;
+      const y = tile.y + 0.85;
+      const flip = (tile.x + tile.y) % 2 === 0;
+      const pose = pigeonPose(x, y, { time, reducedMotion: reducedMotion() });
+      const key = `p|${flip ? 1 : 0}|${pose.bob}|${pose.peck}|${pose.blink ? 1 : 0}|${pose.coo}`;
+      putCreature(
+        creatureSprite(key, ppu, (paint) => paintPigeon(paint, 0, 0, pose, { flip })),
+        x,
+        y,
+      );
     }
     for (const tile of boarTiles(scene, state)) {
-      drawBoar(context, tile.x + 0.5, tile.y + 0.9, {
-        piglet: tile.piglet,
-        sleeping: true,
-        time,
-        reducedMotion: reducedMotion(),
-      });
+      const x = tile.x + 0.5;
+      const y = tile.y + 0.9;
+      const options = { piglet: tile.piglet, sleeping: true, time, reducedMotion: reducedMotion() };
+      const pose = boarPose(x, options);
+      const key = `b|${tile.piglet ? 1 : 0}|${pose.breath}|${pose.zzz}`;
+      putCreature(
+        creatureSprite(key, ppu, (paint) => paintBoar(paint, 0, 0, pose, options)),
+        x,
+        y,
+      );
     }
     // Uciekające po „Hu-hu!” zwierzaki (krótka animacja — podskok i odlot).
     for (const escape of scared) {
@@ -349,7 +410,7 @@ export function createWorldRenderer({
         drawGround(scene, state, rect, letters, ppu);
       });
       timed("grzadki", () => drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time, coverage));
-      timed("szkodniki", () => drawPests(scene, state, time, scared));
+      timed("szkodniki", () => drawPests(scene, state, time, scared, ppu));
       drawTarget(target);
       drawPath(path);
       particles.render(context);

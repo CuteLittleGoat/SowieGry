@@ -609,6 +609,9 @@ są na mapie; za każde 10 gwiazdek — pochwała Sówki (krótka animacja na ma
   a przedmioty do niej odblokowuje się grając we wszystkie gry — także w Sowie Trójki (np. gwiazdki i rozdziały).
   Projekt: [`ANALIZA_7_Sowia_Dziupla.md`](ANALIZA_7_Sowia_Dziupla.md). W samej grze nie ma już osobnego kącika.
 - **„Tryb bez końca”** (decyzja 5): po 45 poziomach — plansza bez celu i bez limitu, z rekordem punktów.
+- **Przy aktualizacji Trójek** (prośba z 2026-12-01: „Dopisz też, że przy aktualizacji Sowich Trójek trzeba będzie pomyśleć nad "endless mode" i dodatkowymi ruchami/życiami w sklepie.”): tryb bez końca i **dodatkowe ruchy / życia w sklepie** —
+  do przemyślenia razem z zasadami (dziś bez żyć — decyzja 4; ruchów nie sprzedajemy za Wypluffki — Analiza 7b,
+  rozdz. 10, punkt 5): czy sklep za piórka, czy za Wypluffki, i czy tylko w trybie bez końca.
 - **Wyzwanie dnia:** jeden poziom dnia z rekordem punktów (platforma ma już wyzwania dnia w grach zręcznościowych).
 - **Kolejne rozdziały** po 15 poziomów i Dymek Pracu.
 - **Nowe zdjęcia w Galerii** (decyzja 8): zdjęcia **sów, kóz, wielorybów i roślin ozdobnych** z Pexels za cele

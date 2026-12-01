@@ -3,8 +3,17 @@
 // zamówienia z tablicy i Ranga Miasteczka, odblokowanie nasion (sprzedaż, ranga, szklarnia) i Przytulność domu.
 // Czyste funkcje na stanie (zmieniają przekazany `state`), losowanie tylko z ziarnem dnia.
 import { createRng } from "../../shared/engine/rng.js";
-import { COZY_THRESHOLDS, ORDERS_ON_BOARD, PRICES, RANK_HEARTS, seasonOf } from "../config.js";
-import { CUSTOMERS, SHOPS } from "../data/npcs.js";
+import {
+  COZY_THRESHOLDS,
+  FESTIVALS,
+  FESTIVAL_DAY,
+  ORDERS_ON_BOARD,
+  PRICES,
+  RANK_HEARTS,
+  calendarOf,
+  seasonOf,
+} from "../config.js";
+import { CUSTOMERS, FESTIVAL_TASKS, SHOPS } from "../data/npcs.js";
 import {
   DECOR,
   FERTILIZERS,
@@ -19,7 +28,7 @@ import {
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
-import { addTo, canAdd, countAnyQuality, countOf, takeAnyQuality, takeFrom } from "./bag.js";
+import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
 
 // ---------- Ranga Miasteczka ----------
 
@@ -461,6 +470,48 @@ export function deliverOrder(state, orderId) {
     ok: true,
     reward: order.reward,
     hearts: order.hearts,
+    rankUp: after > before ? after : null,
+    unlocked: refreshUnlocks(state),
+  };
+}
+
+// ---------- Festyny (etap F8) ----------
+
+/**
+ * Festyn dziś (dzień FESTIVAL_DAY każdej pory roku)? → { id "rok:pora", season, name, host, text, wants, reward, done }
+ * albo null. `done` — nagroda za ten festyn już odebrana (raz na festyn; `state.town.festivals`).
+ */
+export function festivalToday(state) {
+  const { season, seasonDay, year } = calendarOf(state.day);
+  if (seasonDay !== FESTIVAL_DAY) return null;
+  const id = `${year}:${season}`;
+  return { id, season, name: FESTIVALS[season], ...FESTIVAL_TASKS[season], done: Boolean(state.town.festivals?.[id]) };
+}
+
+/**
+ * Udział w festynie: oddanie plonów, o które prosi gospodarz, i nagroda (Dziupaki, serduszka, przedmioty — do plecaka,
+ * a gdy pełny — do skrzyni). → { ok, festival, reward, rankUp, where } albo { ok: false, reason, missing? }.
+ */
+export function joinFestival(state) {
+  const festival = festivalToday(state);
+  if (!festival) return { ok: false, reason: "nie-dzis" };
+  if (festival.done) return { ok: false, reason: "juz-jest" };
+  const check = canPay(state, festival.wants);
+  if (!check.ok) return { ok: false, reason: "brak-plonow", missing: check.missing };
+  const before = rank(state);
+  pay(state, festival.wants);
+  state.money += festival.reward.money;
+  state.stats.earned += festival.reward.money;
+  state.town.hearts += festival.reward.hearts;
+  const where = {};
+  for (const [key, count] of Object.entries(festival.reward.items || {})) where[key] = deliver(state, key, count);
+  state.town.festivals = { ...(state.town.festivals || {}), [festival.id]: true };
+  const after = rank(state);
+  return {
+    ok: true,
+    festival: festival.id,
+    reward: festival.reward,
+    where,
     rankUp: after > before ? after : null,
     unlocked: refreshUnlocks(state),
   };

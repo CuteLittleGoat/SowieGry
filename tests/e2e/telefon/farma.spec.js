@@ -156,7 +156,8 @@ test("Sowia Farma: stuknięcie przekopuje, przeciągnięcie palcem po 4 grządka
   await dragRow(page, 6, 9, 13);
   for (let index = 12; index < 16; index += 1) expect((await tileOf(page, "pole", index)).wet).toBe(1);
   const state = await farm(page, () => window.SowiaFarma.state());
-  expect(state.bag["nasiona:rzodkiewka"]).toBe(11);
+  // 15 − 4 posiane + 5 w nagrodę za zadanie od Cioci Uli „Podlej 4 grządki” (samouczek F8).
+  expect(state.bag["nasiona:rzodkiewka"]).toBe(16);
   expect(state.can).toBe(6);
   await expect(page.locator("[data-bar] [data-water]")).toHaveText("6");
   expect(errors).toEqual([]);
@@ -195,7 +196,7 @@ test("Sowia Farma: sen w domu — „Kończysz dzień?”, noc, Poranek; podlana
   expect((await tileOf(page, "pole", 13)).wet).toBe(1);
   await page.getByRole("button", { name: "Do pracy!" }).click();
   await expect(page.locator("[data-weather-icon]")).toHaveAttribute("data-pogoda", "deszcz");
-  await expect(page.locator("[data-weather-icon] canvas")).toBeVisible();
+  await expect(page.locator("[data-weather-icon] img")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -484,9 +485,9 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
   const errors = watchErrors(page);
   await openFarm(page, testInfo, "&poranek=0");
   // Pasek: narzędzia i plecak to rysunki na płótnie (z pamięci), nasiona na pasku też.
-  await expect(page.locator('[data-tool="konewka"] canvas.farma-icon')).toBeVisible();
-  await expect(page.locator("[data-bag] canvas.farma-icon")).toBeVisible();
-  await expect(page.locator('[data-item^="nasiona:"] canvas.farma-icon').first()).toBeVisible();
+  await expect(page.locator('[data-tool="konewka"] img.farma-icon')).toBeVisible();
+  await expect(page.locator("[data-bag] img.farma-icon")).toBeVisible();
+  await expect(page.locator('[data-item^="nasiona:"] img.farma-icon').first()).toBeVisible();
   // Plecak w grupach z paskiem zapełnienia.
   await farm(page, () => {
     const F = window.SowiaFarma;
@@ -500,7 +501,7 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
   await expect(sheet.locator(".farma-capacity")).toContainText("Plecak:");
   for (const group of ["nasiona", "plony", "nawozy", "urzadzenia", "specjalne"])
     await expect(sheet.locator(`[data-group="${group}"]`)).toBeVisible();
-  await expect(sheet.locator('[data-item="plon:marchew"] canvas.farma-icon')).toBeVisible();
+  await expect(sheet.locator('[data-item="plon:marchew"] img.farma-icon')).toBeVisible();
   await sheet.getByRole("button", { name: "Zamknij" }).first().click();
   // Zasięg zraszacza: zraszacz na polu, w ręku drugi — sąsiednie grządki dostają niebieską nakładkę, podpowiedź mówi,
   // co znaczy kolor.
@@ -586,11 +587,67 @@ test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farm
       await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().frames)).toBeGreaterThan(before);
     }
   }
-  await expect(page.locator("[data-weather-icon] canvas")).toBeVisible();
+  await expect(page.locator("[data-weather-icon] img")).toBeVisible();
   // Prognoza: dzień z rysowaną ikoną pogody.
   await page.locator("[data-weather]").click();
   await expect(page.getByRole("heading", { name: "Pogoda" })).toBeVisible();
-  await expect(page.locator('.farma-day-icon[data-pogoda="snieg"] canvas')).toBeVisible();
+  await expect(page.locator('.farma-day-icon[data-pogoda="snieg"] img')).toBeVisible();
   await page.locator(".farma-sheet").getByRole("button", { name: "Zamknij" }).first().click();
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: F8 — zadania od Cioci Uli, festyn w Sowiogrodzie, dach z Gniazdka, zima i muzyka według miejsca", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  // Zadania od Cioci Uli: w mapie bieżące zadanie; przekop 4 grządek je kończy (nagroda) i pokazuje następne.
+  await page.locator("[data-map]").click();
+  await expect(page.locator('.farma-goals [data-goal="kopanie"].is-current')).toBeVisible();
+  await page.locator(".farma-sheet").getByRole("button", { name: "Zamknij" }).first().click();
+  const money = await farm(page, () => window.SowiaFarma.state().money);
+  await farm(page, () => {
+    for (const index of [12, 13, 14, 15]) window.SowiaFarma.setTile("pole", index, { t: "grzadka" });
+  });
+  expect(await farm(page, () => window.SowiaFarma.state().tutorial.goals)).toEqual(["kopanie"]);
+  expect(await farm(page, () => window.SowiaFarma.state().money)).toBe(money + 10);
+  // Festyn (10. dzień wiosny): girlandy na ulicy, stragan otwiera arkusz festynu, kwiaty → nagroda raz.
+  const builds = await farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setDay(10);
+    F.give("plon:tulipan", 3);
+    F.enter("miasto");
+  });
+  await expect(page.locator("[data-hint]")).toContainText("Święto Kwiatów");
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0)).toBeGreaterThan(builds);
+  await tapObject(page, "stall");
+  await expect(page.getByRole("heading", { name: "Święto Kwiatów" })).toBeVisible();
+  await page.locator('[data-join="1:wiosna"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().town.festivals)).toEqual({ "1:wiosna": true });
+  await expect(page.locator('[data-join="1:wiosna"]')).toBeDisabled();
+  await page.getByRole("button", { name: "Targ w porcie" }).click();
+  await expect(page.getByRole("heading", { name: "Targ w porcie" })).toBeVisible();
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  // Muzyka ulicy (gdy manifest dźwięków jest wczytany).
+  await expect.poll(() => farm(page, () => window.SowiaFarma.music() ?? "farma-miasteczko")).toBe("farma-miasteczko");
+  // Przytulne Gniazdko: niebieski dach domu — ustawiony od razu, farma rysuje się od nowa.
+  await farm(page, () => {
+    window.SowiaFarma.setHearts(3);
+    window.SowiaFarma.setMoney(2000);
+  });
+  await tapShop(page, "gniazdko");
+  await page.locator('[data-buy="dach:niebieski"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().decor.dach)).toBe("dach:niebieski");
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  await farm(page, () => window.SowiaFarma.leave());
+  await expect.poll(() => farm(page, () => window.SowiaFarma.music() ?? "farma")).toBe("farma");
+  // Zima: farma rysuje się w śniegu (nowe tło), bez błędów.
+  const before = await farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0);
+  await farm(page, () => {
+    window.SowiaFarma.setDay(45);
+    window.SowiaFarma.focus(3, 21);
+  });
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0)).toBeGreaterThan(before);
   expect(errors).toEqual([]);
 });

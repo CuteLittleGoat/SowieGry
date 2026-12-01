@@ -10,7 +10,7 @@ export const GUIDE = Object.freeze({
     {
       id: "cel",
       title: "Cel",
-      text: "Przekop trawę, posiej nasiona, podlej je i połóż się spać. Rośliny rosną nocą. Plony sprzedasz w porcie, a za Dziupaki kupisz nasiona, lepsze narzędzia i większe pole.",
+      text: "Przekop trawę, posiej nasiona, podlej je i połóż się spać. Rośliny rosną nocą. Plony sprzedasz w porcie, a za Dziupaki kupisz nasiona, lepsze narzędzia i większe pole. Na początku Ciocia Ula daje zadania krok po kroku — za każde jest mała nagroda.",
       sprite: "sowa-stoi",
     },
     {
@@ -64,7 +64,7 @@ export const GUIDE = Object.freeze({
     {
       id: "miasteczko",
       title: "Sowiogród i ulepszenia",
-      text: "Drogowskaz na dole farmy (albo „Mapa”) prowadzi na ulicę Sowiogrodu: stuknij sklep — Kozi Sklepik, Warsztat Pójdźki, Stolarnia Puchacza — albo tablicę z zamówieniami, a na końcu ulicy targ u humbaka Henia. Ulepszenia są gotowe następnego ranka.",
+      text: "Drogowskaz na dole farmy (albo „Mapa”) prowadzi na ulicę Sowiogrodu: stuknij sklep — Kozi Sklepik, Warsztat Pójdźki, Stolarnia Puchacza — albo tablicę z zamówieniami, a na końcu ulicy targ u humbaka Henia. Ulepszenia są gotowe następnego ranka. Raz na porę roku, 10. dnia, jest festyn — stragan w porcie zamienia się w stoisko festynu z nagrodą.",
       sprite: "humbak",
     },
   ],

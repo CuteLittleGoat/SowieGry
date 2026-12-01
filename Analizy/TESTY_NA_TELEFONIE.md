@@ -20,6 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| F8   | Sowia Farma — **pełny podgląd** (F2–F8): wnętrza, ulica, ekwipunek, szkodniki i pogoda, pory roku, festyn, zadania cioci, ozdoby, dźwięk | 2026-12-01 |
 | F3   | Sowia Farma: Sówka nie ląduje na ścianie, stuknięcie w dom, przeciąganie palcem przez dom (okrąża)       | 2026-11-30 |
 | AP   | Panel admina: kolejka i zakupy z 30 dni, zwijane „Ostatnie zakupy gracza”, przycisk „Reset” ogłoszenia      | 2026-11-30 |
 | F1   | ✅ zaliczony 2026-11-30 — Sowia Farma (podgląd): sterowanie kciukiem, przeciąganie, sen, miasteczko          | 2026-11-30 |
@@ -39,7 +40,66 @@ O1–O6, Łącz i Hoduj L1–L2, Sowa w Chmurach C1, Sowia Ucieczka U1, porządk
 z tej listy 2026-11-29 na prośbę właściciela — są w historii repozytorium.
 
 Test **F1** (Sowia Farma) — zaliczony 2026-11-30 („Do Farmy nie mam uwag. Wszystko działa”). Testy **F3** (ruch
-Sówki w Farmie) i **AP** (panel admina) są niezależne od pozostałych — można je zrobić w dowolnej chwili.
+Sówki w Farmie) i **AP** (panel admina) są niezależne od pozostałych — można je zrobić w dowolnej chwili. Test **F8**
+to jedna runda testów całego podglądu Farmy (Twoja decyzja: „Testy zrobię raz jak już wdrożymy całość”) — zawiera też
+kroki z F3.
+
+---
+
+## F8 — Sowia Farma: pełny podgląd do testów (od 2026-12-01)
+
+Adres: **https://cutelittlegoat.github.io/SowieGry/SowiaFarma/** (odśwież dwa razy). Farma **nie zapisuje się** —
+po odświeżeniu zaczynasz od nowa (to celowe, zapis dojdzie w F9). Włącz dźwięk w telefonie. Kolejność kroków jest
+dowolna; przy każdym napisz, co się nie podoba (wygląd, wygoda, teksty).
+
+**A. Pierwszy dzień i zadania od Cioci Uli**
+
+1. Karta „Poranek”: list cioci i **🎯 zadanie od Cioci Uli** („Przekop motyką 4 grządki…”). Stuknij „Do pracy!”.
+2. Przekop 4 grządki (stuknięcie albo przeciągnięcie palcem) — u góry komunikat „Zadanie od Cioci Uli zrobione… +10
+   Dziupaków” i następne zadanie. Posiej i podlej — kolejne zadania i nagrody (za podlewanie 5 nasion).
+3. Stuknij **mapę** (🗺️) — lista zadań: zrobione z ✓, bieżące w złotej ramce.
+4. Słuchaj: spokojna melodia farmy, „puk” motyki, szelest nasion, plusk konewki.
+
+**B. Ruch Sówki** (jak w F3)
+
+5. Stuknij ścianę domu — Sówka siada obok, nie na ścianie. Przeciągnij palcem przez dom — Sówka obleci go bokiem.
+
+**C. Dom, sen i szklarnia**
+
+6. Wejdź do domu (drzwi): pokój z oknem (za oknem dzisiejsza pogoda), parapet z Monsterą, łóżko, skrzynia. Melodia
+   zmienia się na cichą, domową.
+7. Stuknij **skrzynię** — u góry „W skrzyni”, niżej „Możesz odłożyć” (przyciski „Do skrzyni” / „Do plecaka”).
+8. Stuknij **łóżko** → „Śpij” — krótka kołysanka, noc, rano „Poranek” z tym, co urosło. Sówka stoi przed domem.
+
+**D. Plecak i narzędzia**
+
+9. Pasek: konewka, motyka i sierp są rysowane (kolor zmienia się z poziomem narzędzia), na plecaku pojawia się
+   pomarańczowa liczba, gdy zostają 2 wolne miejsca, a czerwony „!”, gdy jest pełny.
+10. Otwórz **plecak** — rzeczy w grupach (nasiona, plony, kwiaty, nawozy…), na górze kreska zapełnienia.
+11. Napełnij plecak (np. zbierając różne plony) — przy pełnym zbiór się nie udaje, a nad paskiem jest „Plecak pełny!”
+    z przyciskiem „Otwórz plecak”.
+
+**E. Sowiogród, festyn i ozdoby**
+
+12. Drogowskaz na dole farmy → **ulica Sowiogrodu** (wesoła melodia): sklepy z mieszkańcami, tablica, port z Heniem.
+    Kup nasiona w Kozim Sklepiku, sprzedaj plony na targu, oddaj zamówienie z tablicy.
+13. **Festyn:** śpij do **10. dnia** (wiosna) — rano „Dziś Święto Kwiatów…”, na ulicy girlandy i lampiony. Przynieś
+    3 kwiaty (np. tulipany z ogrodu) i stuknij stragan → „Oddaj” → nagroda (raz na festyn).
+14. Gdy otworzy się **Przytulne Gniazdko** (Ranga 1): kup np. niebieski dach albo ścieżkę z kamyków — od razu widać
+    je na farmie.
+
+**F. Gołębie, dziki, pogoda i pory roku**
+
+15. Gołąb na świeżych nasionach (dziobie, czasem „Gru!”) — stuknij: „Hu-hu!”, podskakuje i odlatuje. Dziki pod płotem
+    śpią z „Zzz” — po „Hu-hu!” truchtają do lasu.
+16. Pogoda: w deszcz krople i kółka na ziemi (i szum deszczu), w słońce motyle, w wiatr liście. Ikona pogody u góry
+    jest rysowana; stuknij ją — prognoza.
+17. (Dłuższa gra) Po 14 dniach zaczyna się lato, potem jesień (rude drzewa, liście na trawie) i zima (śnieg, także
+    na dachach).
+
+**Wynik:** napisz, co działa, co poprawić (z numerem kroku) — zbiorę uwagi i wprowadzę je w etapie F10. Po
+akceptacji podglądu przygotuję zapis w chmurze i kartę Farmy w Sowiej Dziupli (F9 — wtedy poproszę o publikację
+reguł Firestore).
 
 ---
 

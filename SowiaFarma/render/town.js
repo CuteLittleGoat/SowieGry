@@ -5,7 +5,7 @@
 // drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
 // Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Jednostki świata: 1 = kafelek. Scena: data/town.js.
 import { SHOPS } from "../data/npcs.js";
-import { rank } from "../sim/economy.js";
+import { festivalToday, rank } from "../sim/economy.js";
 import {
   INK,
   LINE,
@@ -24,7 +24,8 @@ import {
   stroke,
 } from "./art/kit.js";
 import { cloud, goatHead } from "./art/plants.js";
-import { COLORS } from "./ground.js";
+import { COLORS, roofSnow, setSeasonLook } from "./ground.js";
+import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
 
 const SKY = Object.freeze({
@@ -261,20 +262,37 @@ function cobbles(context, scene) {
   context.fillRect(0, 4.85, scene.w, 0.12);
 }
 
-function flowerBoxes(context, scene) {
+// Skrzynki z kwiatami według pory roku (etap F8): wiosną i latem kolorowe kwiatki, jesienią rude astry, zimą gałązki
+// świerku ze śniegiem.
+const BOX_FLOWERS = Object.freeze({
+  wiosna: Object.freeze(["#ff9fb2", "#f4c542", "#ffffff", "#e8465a"]),
+  lato: Object.freeze(["#e8465a", "#ff9d4d", "#f4c542", "#b48ce0"]),
+  jesien: Object.freeze(["#e8a04a", "#d9653b", "#f4c542", "#b05a3a"]),
+});
+
+function flowerBoxes(context, scene, season, grass) {
   const y = scene.h - 1;
-  context.fillStyle = "#a6dc86";
+  context.fillStyle = grass;
   context.fillRect(0, y, scene.w, 1);
   for (let x = 0; x < scene.w; x += 2) {
     if (x >= 29) continue;
     roundRect(context, x + 0.2, y + 0.4, 1.6, 0.45, 0.08, COLORS.woodDark);
     for (let flower = 0; flower < 4; flower += 1) {
       const fx = x + 0.45 + flower * 0.37;
+      if (season === "zima") {
+        leaf(context, fx, y + 0.44, 0.22, 0.05, flower % 2 ? 0.5 : -0.5, "#3a7d63", { vein: false, lw: LINE * 0.6 });
+        ell(context, fx, y + 0.36, 0.08, 0.035, "#ffffff", LINE * 0.4);
+        continue;
+      }
       leaf(context, fx, y + 0.42, 0.18, 0.06, flower % 2 ? 0.4 : -0.4, "#5cb85f", { vein: false, lw: LINE * 0.6 });
-      ell(context, fx, y + 0.3, 0.07, 0.07, ["#ff9fb2", "#f4c542", "#ffffff", "#e8465a"][(x + flower) % 4], LINE * 0.5);
+      ell(context, fx, y + 0.3, 0.07, 0.07, BOX_FLOWERS[season][(x + flower) % 4], LINE * 0.5);
     }
+    if (season === "zima") roundRect(context, x + 0.22, y + 0.38, 1.56, 0.08, 0.04, "#ffffff", LINE * 0.4);
   }
 }
+
+// Latarnie na ulicy (kolumny) — między nimi w dzień festynu wiszą girlandy.
+const LAMPS = Object.freeze([5, 8, 13, 18, 23, 28]);
 
 function lamp(context, x) {
   roundRect(context, x - 0.04, 3.0, 0.08, 1.85, 0.03, "#5f5870", LINE * 0.7);
@@ -298,6 +316,16 @@ function facade(context, building, open, need) {
     ],
     look.roof,
     LINE * 1.1,
+  );
+  // Zimą — śnieg na dachu.
+  roofSnow(
+    context,
+    [
+      [x - 0.05, 1.6],
+      [x + w / 2, 0.35],
+      [x + w + 0.05, 1.6],
+    ],
+    0.16,
   );
   if (look.awning) {
     const stripes = 8;
@@ -462,19 +490,67 @@ function stall(context, object, state) {
       ell(context, x + 0.27 + at * 0.6 + fruit * 0.13, y + 0.88, 0.07, 0.07, color, LINE * 0.5);
   });
   roundRect(context, x + 0.5, y + 0.55, 1.0, 0.3, 0.06, "#fff6e3", LINE * 0.7);
-  text(context, state.market?.hit ? "Hit dnia!" : "Targ", x + 1, y + 0.7, 0.18);
+  const label = festivalToday(state) ? "Festyn!" : state.market?.hit ? "Hit dnia!" : "Targ";
+  text(context, label, x + 1, y + 0.7, 0.18);
+}
+
+// Kolory chorągiewek i lampionów festynu (etap F8).
+const BUNTING = Object.freeze(["#e8465a", "#f4c542", "#4d9de0", "#7cc96a", "#b48ce0", "#ff9d4d"]);
+
+/**
+ * Festyn na ulicy (raz na porę roku): girlandy z chorągiewek między latarniami, lampiony na latarniach i baner
+ * z nazwą festynu nad portem.
+ */
+function festivalDecor(context, lamps, name) {
+  for (let index = 0; index < lamps.length - 1; index += 1) {
+    const from = lamps[index];
+    const to = lamps[index + 1];
+    const sag = 0.35;
+    context.beginPath();
+    context.moveTo(from, 2.75);
+    context.quadraticCurveTo((from + to) / 2, 2.75 + sag * 2, to, 2.75);
+    context.lineWidth = 0.03;
+    context.strokeStyle = INK;
+    context.stroke();
+    const flags = Math.max(3, Math.round((to - from) * 2));
+    for (let flag = 1; flag < flags; flag += 1) {
+      const t = flag / flags;
+      const fx = from + (to - from) * t;
+      const fy = 2.75 + sag * 2 * 2 * t * (1 - t);
+      poly(
+        context,
+        [
+          [fx - 0.1, fy],
+          [fx + 0.1, fy],
+          [fx, fy + 0.22],
+        ],
+        BUNTING[(index + flag) % BUNTING.length],
+        LINE * 0.5,
+      );
+    }
+  }
+  for (const [at, x] of lamps.entries()) {
+    ell(context, x, 2.42, 0.12, 0.15, BUNTING[at % BUNTING.length], LINE * 0.6);
+    ell(context, x - 0.04, 2.38, 0.03, 0.05, "rgba(255, 255, 255, 0.6)", 0);
+  }
+  // Baner nad portem (nad wodą, między dachem Gniazdka a końcem ulicy).
+  roundRect(context, 29.6, 0.25, 4.6, 0.6, 0.12, "#fff6e3", LINE * 0.9);
+  text(context, name, 31.9, 0.56, 0.3);
 }
 
 /** Cała ulica Sowiogrodu (z pamięci): niebo, sklepy z mieszkańcami, tablica, bruk, port, kwiaty. */
 export function drawTown(context, scene, state) {
   const weather = state.weather?.today || "slonce";
+  const season = seasonOf(state.day || 1);
+  // Pora roku (F8): kolor trawy, śnieg na dachach, skrzynki z kwiatami.
+  const grass = setSeasonLook(season).grass;
   skyAndSea(context, scene, weather);
   // Pas trawy za sklepami i krawężnik.
-  context.fillStyle = "#a6dc86";
+  context.fillStyle = grass;
   context.fillRect(0, 3.2, 29, 1.7);
   cobbles(context, scene);
   quayAndPier(context, scene);
-  for (const x of [5, 8, 13, 18, 23, 28]) lamp(context, x + 0.5);
+  for (const x of LAMPS) lamp(context, x + 0.5);
   const level = rank(state);
   for (const building of scene.buildings) {
     const need = SHOPS[building.shop]?.rank ?? 0;
@@ -486,7 +562,14 @@ export function drawTown(context, scene, state) {
     else if (object.kind === "stall") stall(context, object, state);
     else if (object.kind === "whale") npcWhale(context, object.x + 1, object.y + 1.1);
   }
-  flowerBoxes(context, scene);
+  flowerBoxes(context, scene, season, grass);
+  const festival = festivalToday(state);
+  if (festival)
+    festivalDecor(
+      context,
+      LAMPS.map((x) => x + 0.5),
+      festival.name,
+    );
   // Pogoda dnia na tabliczce przy targu (jak u Henia).
   weatherIcon(context, weather, 30.5, 2.6, 0.22);
 }

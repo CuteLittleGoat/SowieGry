@@ -360,7 +360,11 @@ async function measureGame(browser, key, cpu) {
       to: t1,
     });
     const canvas = await page.evaluate(() => {
-      const node = document.querySelector("[data-canvas]") || document.querySelector("canvas");
+      // Płótno gry: [data-canvas] albo [data-world] (Sowia Farma — w HUD są też małe płótna ikon), inaczej pierwsze.
+      const node =
+        document.querySelector("[data-canvas]") ||
+        document.querySelector("[data-world]") ||
+        document.querySelector("canvas");
       return node ? (node.width / Math.max(1, node.getBoundingClientRect().width)).toFixed(2) : "—";
     });
     const seconds = (t1 - t0) / 1000;

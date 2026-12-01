@@ -18,7 +18,7 @@ import { linkSpecies } from "../shared/meta/shop.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
-import { GAME_ID, dziupaki, reasonText } from "./config.js";
+import { GAME_ID, GAME_SOUNDS, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -46,9 +46,10 @@ import {
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { bagFree, bagStatus } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
-import { shipToBox, shopOpen } from "./sim/economy.js";
+import { festivalToday, shipToBox, shopOpen } from "./sim/economy.js";
 import { SHOPS } from "./data/npcs.js";
 import { shoo } from "./sim/pests.js";
+import { checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, newSeed } from "./state.js";
 import { hintFor, dayLabel } from "./ui/texts.js";
@@ -71,8 +72,6 @@ import {
 } from "./world/tilemap.js";
 
 const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
-const MUSIC = "ogrod";
-const GAME_SOUNDS = ["klik", "hu-hu", "zakup", "dzwonek", "lisc", "lisc-zloty", "humbak-plusk", "polaczenie", "rekord"];
 // Atlas: Sówka (pozy), dodatki z Garderoby i humbak (instrukcja). Gołębie, dziki i rośliny rysuje kod (render/).
 export const FARMA_SPRITES = Object.freeze(
   Object.fromEntries(
@@ -192,6 +191,36 @@ function play(name, options) {
   }
 }
 
+/** Muzyka bieżącego miejsca (przenikanie przy zmianie sceny). */
+function syncMusic() {
+  try {
+    audio?.playMusic(SCENE_MUSIC[scene.kind] || SCENE_MUSIC.farma)?.catch?.(() => {});
+  } catch {
+    // brak manifestu albo muzyki — gra działa bez dźwięku
+  }
+}
+
+// Odgłosy otoczenia (F8): pętla deszczu na farmie i na ulicy w deszcz i burzę (we wnętrzach cisza), co kilka sekund
+// gruchanie gołębia, gdy siedzi na grządce. Sprawdzane raz na sekundę w pętli klatek.
+let rainVoice = null;
+let lastAmbience = 0;
+let nextCoo = 0;
+
+function syncAmbience(now) {
+  if (now - lastAmbience < 1) return;
+  lastAmbience = now;
+  const rainy = !indoors() && !sleeping && (state.weather.today === "deszcz" || state.weather.today === "burza");
+  if (rainy && !rainVoice) rainVoice = play("deszcz", { volume: 0.5, variation: false });
+  else if (!rainy && rainVoice) {
+    rainVoice.stop?.(0.6);
+    rainVoice = null;
+  }
+  if (scene.kind === "farma" && state.pests.pigeons.length && now >= nextCoo) {
+    play("gruchanie", { volume: 0.35 });
+    nextCoo = now + 5 + Math.random() * 6;
+  }
+}
+
 function toast(text) {
   if (text) toasts.show(text, { duration: 2400 });
   if (liveNode) liveNode.textContent = text || "";
@@ -273,6 +302,7 @@ function enterScene(kind) {
   resize();
   fade();
   refresh();
+  syncMusic();
 }
 
 /** Sklep na ulicy Sowiogrodu: arkusz sklepu (kwiaciarnia — skup i sadzonki), zamknięty — kiedy się otworzy. */
@@ -296,6 +326,7 @@ function leaveScene() {
   resize();
   fade();
   refresh();
+  syncMusic();
 }
 
 /** Krótkie ściemnienie przy zmianie sceny (0,3 s; bez animacji przy ograniczonym ruchu). */
@@ -308,6 +339,17 @@ function fade() {
 }
 
 function refresh() {
+  // Zadania od Cioci Uli (samouczek, etap F8): spełnione — nagroda i następne zadanie w komunikacie.
+  for (const goal of checkGoals(state)) {
+    const reward = [
+      goal.reward.money ? `+${dziupaki(goal.reward.money)}` : "",
+      ...Object.entries(goal.reward.items || {}).map(([key, count]) => `${count} × ${itemInfo(key).name}`),
+    ].filter(Boolean);
+    toast(`Zadanie od Cioci Uli zrobione: ${goal.text}! ${reward.join(", ")}`);
+    play("rekord", { volume: 0.35 });
+    const next = currentGoal(state);
+    if (next) toast(`Następne zadanie: ${next.text}.`);
+  }
   // Scena wnętrza zależy od poziomów (rozbudowa domu, szklarni) — po zmianie stanu bierzemy aktualną (z pamięci).
   if (indoors()) scene = sceneFor(scene.kind, state);
   const [dayPart, ...seasonPart] = dayLabel(state.day).split(" · ");
@@ -380,7 +422,10 @@ function maybeYawn() {
   if (yawned || actionsToday < 10 || thirstyCount(state) || readyCount(state) || state.pests.pigeons.length) return;
   yawned = true;
   const bed = DECOR[state.decor.spanie]?.name.toLowerCase() || "łóżko";
-  setTimeout(() => toast(`Sówka ziewa: „Chyba czas na drzemkę (${bed})…”`), 600);
+  setTimeout(() => {
+    toast(`Sówka ziewa: „Chyba czas na drzemkę (${bed})…”`);
+    play("ziewniecie", { volume: 0.5 });
+  }, 600);
 }
 
 // ---------- Czynności ----------
@@ -410,13 +455,14 @@ function feedback(result, tile) {
     if (at && kind) renderer.burst(kind, at.x, at.y);
   }
   if (kind === "water") play("humbak-plusk", { volume: 0.35, pitch: 1.5 });
-  else if (kind === "hoe") play("klik", { volume: 0.5, pitch: 0.6 });
+  else if (kind === "hoe") play("przekop", { volume: 0.6 });
   else if (kind === "harvest") {
-    play("lisc-zloty", { volume: 0.6 });
+    play("zbior", { volume: 0.6 });
+    play("lisc-zloty", { volume: 0.35 });
     joy();
     const best = Math.max(...(result.results || [result]).map((entry) => entry.quality || 1));
     if (best >= 2) toast(best === 3 ? "Złoty plon ★★★!" : "Srebrny plon ★★!");
-  } else if (kind === "sow") play("lisc", { volume: 0.4 });
+  } else if (kind === "sow") play("siew", { volume: 0.5 });
   if (result.premium?.warn) toast(`${PREMIUM_TOOLS[result.premium.id].name}: zostało ${result.premium.left} użyć.`);
   if (result.premium?.usedUp) toast("Narzędzie za Wypluffki się zużyło — wraca Twoje własne.");
 }
@@ -429,6 +475,7 @@ function shooAt(pest, tile) {
   if (!result.ok) return;
   actionsToday += 1;
   play("hu-hu", { volume: 0.7 });
+  if (pest.kind !== "pigeon") setTimeout(() => play("chrumkanie", { volume: 0.5 }), 350);
   joy();
   renderer.burst("shoo", tile.x, tile.y);
   const stillHere = (at) =>
@@ -524,7 +571,9 @@ function useObject(object) {
   } else if (object.kind === "board") {
     sheets.board();
   } else if (object.kind === "stall" || object.kind === "whale") {
-    sheets.market();
+    // W dzień festynu (raz na porę roku) stragan zamienia się w stoisko festynu — z przejściem do targu.
+    if (festivalToday(state)) sheets.festival();
+    else sheets.market();
   } else if (object.kind === "mailbox") {
     const letters = (state.report?.events || []).filter((event) => event.type === "letter");
     if (letters.length) sheets.morning(state.report.events);
@@ -739,6 +788,7 @@ const sheets = createSheets({
       resize();
       fade();
       refresh();
+      syncMusic();
     }
   },
 });
@@ -760,6 +810,8 @@ function goToSleep({ instant = false } = {}) {
   escapes = [];
   nightNode.hidden = false;
   nightNode.querySelector("[data-night-text]").textContent = `Zzz… ${dayLabel(state.day)}`;
+  play("kolysanka", { volume: 0.5, variation: false });
+  syncMusic();
   return new Promise((resolve) => {
     let finished = false;
     const finish = () => {
@@ -895,6 +947,7 @@ function frame(time) {
   lastFrame = time;
   quality.sample(dt, rate);
   meter.frame();
+  syncAmbience(time / 1000);
   if (!testHold) {
     owl.update(dt);
     escapes = escapes.filter((escape) => (escape.t += dt) < escape.duration);
@@ -982,7 +1035,7 @@ fetch(new URL("audio.json", AUDIO_BASE))
     audio = createAudio({ manifest, baseUrl: AUDIO_BASE, preloadOnUnlock: GAME_SOUNDS });
     if (cloud) connectAudioSettings(audio, cloud);
     audio.bindUnlock(window, { ignore: (event) => Boolean(event.target?.closest?.("a[href]")) });
-    audio.playMusic(MUSIC)?.catch?.(() => {});
+    syncMusic();
   })
   .catch(() => {});
 
@@ -1073,6 +1126,13 @@ window.SowiaFarma = Object.freeze({
   },
   setWeather(weather) {
     state.weather.today = weather;
+    refresh();
+  },
+  /** Muzyka, która teraz gra (albo ma zagrać po odblokowaniu dźwięku) — null, gdy dźwięk jeszcze niewczytany. */
+  music: () => audio?.currentMusic?.() ?? null,
+  /** Dzień gry (pora roku, festyn — etap F8); pogody nie losuje od nowa. */
+  setDay(day) {
+    state.day = Math.max(1, Math.floor(day));
     refresh();
   },
   setLevel(id, level) {

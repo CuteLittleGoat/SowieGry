@@ -22,6 +22,7 @@ import { BAY_MUSIC, GAME_SOUNDS as OGRODY_SOUNDS, GARDEN_MUSIC } from "../../Sow
 import { GAME_SOUNDS as LACZ_SOUNDS, GREENHOUSE_MUSIC, POOL_MUSIC } from "../../LaczIHoduj/config.js";
 import { GAME_SOUNDS as TORY_SOUNDS } from "../../SowieTory/config.js";
 import { STAGES as TORY_STAGES } from "../../SowieTory/stages.js";
+import { GAME_SOUNDS as FARMA_SOUNDS, SCENE_MUSIC as FARMA_MUSIC } from "../../SowiaFarma/config.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const audioRoot = join(root, "assets/audio");
@@ -48,6 +49,9 @@ test("manifest dźwięków: ok. 25 efektów, muzyka menu i humbaka, pliki MP3, r
   }
   assert.deepEqual(Object.keys(manifest.music).sort(), [
     "chmury",
+    "farma",
+    "farma-dom",
+    "farma-miasteczko",
     "humbak",
     "menu",
     "ogrod",
@@ -149,6 +153,27 @@ test("Łącz i Hoduj: motyw szklarni (8 taktów, pętla, 76 BPM), motyw basenu, 
     theme.bytes +
     manifest.music[POOL_MUSIC].bytes;
   assert.ok(total < 800 * 1024, `Łącz i Hoduj: ${total} B`);
+});
+
+test("Sowia Farma (F8): trzy motywy (farma, dom, Sowiogród — 8 taktów, pętla), odgłosy farmy w manifeście i budżet poniżej 800 KB", () => {
+  assert.deepEqual([...new Set(Object.values(FARMA_MUSIC))], ["farma", "farma-dom", "farma-miasteczko"]);
+  const licenses = readFileSync(join(audioRoot, "LICENSES.md"), "utf8");
+  for (const name of new Set(Object.values(FARMA_MUSIC))) {
+    const item = manifest.music[name];
+    assert.ok(item?.loop && item.bpm > 0, name);
+    assert.ok(Math.abs(item.duration - (8 * 4 * 60) / item.bpm) < 0.01, `${name}: 8 taktów`);
+    assert.ok(item.bytes < 170 * 1024, `${name}: ${item.bytes} B`);
+    assert.ok(licenses.includes(item.file), `${name}: licencja`);
+  }
+  for (const name of ["gruchanie", "chrumkanie", "deszcz", "ziewniecie", "przekop", "siew", "zbior", "kolysanka"])
+    assert.ok(FARMA_SOUNDS.includes(name), name);
+  assert.equal(manifest.sfx.deszcz.loop, true, "deszcz — pętla");
+  for (const name of FARMA_SOUNDS) assert.ok(manifest.sfx[name], name);
+  assert.equal(new Set(FARMA_SOUNDS).size, FARMA_SOUNDS.length);
+  const total =
+    FARMA_SOUNDS.reduce((sum, name) => sum + manifest.sfx[name].bytes, 0) +
+    [...new Set(Object.values(FARMA_MUSIC))].reduce((sum, name) => sum + manifest.music[name].bytes, 0);
+  assert.ok(total < 800 * 1024, `Sowia Farma: ${total} B`);
 });
 
 test("głośność: suwak 0–100 → wzmocnienie, ustawienia profilu i stare przełączniki", () => {

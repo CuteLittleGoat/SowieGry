@@ -53,10 +53,21 @@ export function defaultState(seed = newSeed()) {
     bag: { ...START.gift },
     chest: {},
     box: {},
-    decor: { spanie: "spanie:lozko", tapeta: null, dywan: null, lampa: null, owned: ["spanie:lozko"] },
+    decor: {
+      spanie: "spanie:lozko",
+      tapeta: null,
+      dywan: null,
+      lampa: null,
+      dach: null,
+      sciezka: null,
+      latarenki: null,
+      wiatraczki: null,
+      budka: null,
+      owned: ["spanie:lozko"],
+    },
     pests: { pigeons: [], boars: null, boarIn: PESTS.firstBoarsIn, shooed: { pigeons: 0, boars: 0 } },
     market: { hit: null },
-    town: { hearts: 0, orders: [], nextOrder: 1, unlocked: [], sold: {} },
+    town: { hearts: 0, orders: [], nextOrder: 1, unlocked: [], sold: {}, festivals: {} },
     stats: emptyStats(),
     compost: { scraps: 0, batches: [], ready: 0 },
     forage: [],
@@ -67,7 +78,7 @@ export function defaultState(seed = newSeed()) {
     features: { ...FEATURES },
     abilities: ["hoot"],
     adventure: null,
-    tutorial: { letters: [], seen: [] },
+    tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
   };
@@ -196,6 +207,10 @@ export function loadState(input) {
       nextOrder: Math.max(1, count(town.nextOrder)),
       unlocked: strings([...(Array.isArray(town.unlocked) ? town.unlocked : []), ...base.town.unlocked]),
       sold: normalizeItems(town.sold),
+      // Festyny z odebraną nagrodą: { "rok:pora": true } — tylko wpisy true (etap F8).
+      festivals: Object.fromEntries(
+        Object.entries(isObject(town.festivals) ? town.festivals : {}).filter(([, value]) => value === true),
+      ),
     },
     stats: {
       ...stats,
@@ -221,7 +236,13 @@ export function loadState(input) {
     features: { ...FEATURES, ...(isObject(raw.features) ? raw.features : {}) },
     abilities: strings([...(Array.isArray(raw.abilities) ? raw.abilities : []), "hoot"]),
     adventure: raw.adventure ?? null,
-    tutorial: { ...tutorial, letters: strings(tutorial.letters), seen: strings(tutorial.seen) },
+    // `goals` — zrobione zadania od Cioci Uli (sim/tutorial.js, etap F8).
+    tutorial: {
+      ...tutorial,
+      letters: strings(tutorial.letters),
+      seen: strings(tutorial.seen),
+      goals: strings(tutorial.goals),
+    },
     report: isObject(raw.report) ? raw.report : null,
     savedAt: count(raw.savedAt),
   };

@@ -205,6 +205,7 @@ export const REASONS = Object.freeze({
   "brak-skrzynki": "Najpierw postaw skrzynkę sprzedaży (Warsztat).",
   "nie-na-sprzedaz": "Tego tu nie kupią.",
   "nieznane-zamowienie": "Nie ma takiego zamówienia.",
+  "nie-dzis": "Dziś nie ma festynu — jest raz na porę roku, 10. dnia.",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";
@@ -226,3 +227,30 @@ export function dziupaki(amount) {
   const value = Math.floor(Number(amount) || 0);
   return `${new Intl.NumberFormat("pl-PL").format(value)} ${plural(value, DZIUPAKI_FORMS)}`;
 }
+
+// Muzyka według miejsca (etap F8, Analiza 8 rozdz. 16.5): dzień na farmie, cichy dom (i szklarnia), wesoły Sowiogród.
+export const SCENE_MUSIC = Object.freeze({
+  farma: "farma",
+  dom: "farma-dom",
+  szklarnia: "farma-dom",
+  miasto: "farma-miasteczko",
+});
+export const GAME_SOUNDS = Object.freeze([
+  "klik",
+  "hu-hu",
+  "zakup",
+  "dzwonek",
+  "lisc",
+  "lisc-zloty",
+  "humbak-plusk",
+  "polaczenie",
+  "rekord",
+  "przekop",
+  "siew",
+  "zbior",
+  "gruchanie",
+  "chrumkanie",
+  "ziewniecie",
+  "kolysanka",
+  "deszcz",
+]);
