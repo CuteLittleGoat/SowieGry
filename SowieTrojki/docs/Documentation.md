@@ -98,13 +98,13 @@ Kolory: tokeny Sowiego Świata (`COLORS` w `shared/world/tokens.js`, w CSS zmien
 
 ## Parametry adresu
 
-| Parametr                    | Działanie                                                                     |
-| --------------------------- | ----------------------------------------------------------------------------- |
+| Parametr                    | Działanie                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------- |
 | `?poziom=N`                 | po starcie od razu poziom N (1–90; bez mapy i karty startu); bez karty „Nowość” |
-| `&nowosc=1`                 | razem z `poziom` — pokaż też karty „Nowość”                                   |
-| `?cloud=memory`             | SowieCloud w pamięci karty (bez Firestore) — wspólny parametr wszystkich gier |
-| `?cloud=emulator&projekt=…` | emulator Firestore (testy e2e)                                                |
-| `?perf=1`                   | licznik płynności w rogu (`shared/engine/perf-meter.js`)                      |
+| `&nowosc=1`                 | razem z `poziom` — pokaż też karty „Nowość”                                     |
+| `?cloud=memory`             | SowieCloud w pamięci karty (bez Firestore) — wspólny parametr wszystkich gier   |
+| `?cloud=emulator&projekt=…` | emulator Firestore (testy e2e)                                                  |
+| `?perf=1`                   | licznik płynności w rogu (`shared/engine/perf-meter.js`)                        |
 
 ## Model planszy
 
@@ -296,7 +296,7 @@ spawned }] }` — droga pole po polu do płynnej animacji. Krok `fall`.
     `move`/`help { combo, cleared, created, fired, comboSwap, goalsDone, eggs, shuffled, phone, score, joyFull }`.
   - `afterMove` — kolejno: wszystkie cele → `goalReached` (zwykły poziom: `phase = "finale"` i zdarzenie `win`;
     tryb bez końca: `score += POINTS.stage × stage`, `stagesDone += 1`, `phase = "stage"`, zdarzenie `stage { stage,
-    points, moves: bonus etapu }`); zostały 3 ruchy (pierwszy raz) → `lowMoves`; postęp ≥ 50% (pierwszy raz) →
+points, moves: bonus etapu }`); zostały 3 ruchy (pierwszy raz) → `lowMoves`; postęp ≥ 50% (pierwszy raz) →
     `half`; ruchy > 0 → koniec; ruchy = 0: prezent (raz na podejście / wędrówkę, postęp ≥ 75%) +3 ruchy i `gift`,
     albo Tryb Przytulny +5 ruchów i `cozy`, albo — w trybie bez końca — `phase = "out"` i `out { progress, stage }`,
     albo `phase = "lost"` i `lose`. Postęp = średnia z `min(1, done / count)` celów.
@@ -311,7 +311,7 @@ spawned }] }` — droga pole po polu do płynnej animacji. Krok `fall`.
     tylko w fazie `stage`: `stage += 1`, nowy poziom z `endless.next`, nowa plansza `createBoard(poziom, { rng })`
     (ten sam generator wędrówki), cele od zera, `moves += bonus` ukończonego etapu (pozostałe ruchy przechodzą),
     `lowMovesShown`/`halfShown` od nowa, `phase = "play"` → `{ valid, steps: [], events: [{ type: "stageStart",
-    stage, moves }] }`; `addMoves(n, { source })` — w fazie `out` albo `play`: `moves += n`, `bought += n` (źródło
+stage, moves }] }`; `addMoves(n, { source })` — w fazie `out` albo `play`: `moves += n`, `bought += n` (źródło
     `zapas`), `phase = "play"` → zdarzenie `moreMoves { moves, source }`; `end()` — `phase = "over"` (raz) →
     zdarzenie `over { score, stage }`. Poza trybem bez końca te trzy akcje zwracają `valid: false`.
 
@@ -390,51 +390,51 @@ Wszystkie poziomy (rodzaje jako cyfry `KINDS`; ruchy: wartość z `LEVEL_LIST` �
 | 43   | staw     | latwy    | —         | 12345   | Wyłącz 4 telefony Pracu                                                          | 30 → 11                   | 6000  | 7900   |
 | 44   | staw     | sredni   | —         | 12456   | Sprowadź 4 jajka do gniazda; Rozbij 10 skrzyń Amic                               | 32 → 14                   | 10700 | 13300  |
 | 45   | staw     | trudny   | —         | 12345   | Zerwij 12 karteczek Pracu; Sprowadź 3 jajka do gniazda; Wyłącz 2 telefony Pracu  | 34 → 15                   | 11700 | 14400  |
-| 46 | las | latwy | dymek | 12345 | Rozwiej 10 dymków Pracu | 22 → 9 | 4900 | 6000 |
-| 47 | las | latwy | — | 12345 | Zbierz 45 złotych liści; Rozwiej 8 dymków Pracu | 24 → 18 | 11300 | 13700 |
-| 48 | las | sredni | — | 12345 | Zerwij 12 karteczek Pracu; Rozwiej 8 dymków Pracu | 26 → 9 | 5800 | 7300 |
-| 49 | las | latwy | — | 12356 | Zbierz 60 Liści Monstery | 24 → 25 | 13900 | 15900 |
-| 50 | las | trudny | — | 12345 | Sprowadź 3 jajka do gniazda; Rozwiej 12 dymków Pracu | 30 → 9 | 6900 | 7900 |
-| 51 | las | latwy | — | 12356 | Zbierz 40 truskawek; Zbierz 40 humbaków | 24 → 16 | 10200 | 11700 |
-| 52 | las | sredni | — | 12456 | Rozbij 10 skrzyń Amic; Rozwiej 6 dymków Pracu | 28 → 10 | 6200 | 7400 |
-| 53 | las | latwy | — | 12345 | Wyłącz 3 telefony Pracu; Rozwiej 6 dymków Pracu | 28 → 11 | 6600 | 7700 |
-| 54 | las | sredni | — | 12345 | Zbierz 45 kózek; Rozwiej 8 dymków Pracu | 26 → 14 | 9500 | 10500 |
-| 55 | las | trudny | — | 12345 | Zerwij 8 karteczek Pracu; Sprowadź 3 jajka do gniazda; Rozwiej 6 dymków Pracu | 32 → 12 | 10200 | 11800 |
-| 56 | las | latwy | — | 12356 | Zbierz 50 storczyków | 24 → 18 | 12000 | 13900 |
-| 57 | las | sredni | — | 12345 | Zbierz 50 humbaków; Rozwiej 12 dymków Pracu | 28 → 18 | 10900 | 13200 |
-| 58 | las | latwy | — | 12356 | Sprowadź 4 jajka do gniazda | 28 → 24 | 15600 | 18100 |
-| 59 | las | sredni | — | 12345 | Zerwij 16 karteczek Pracu; Rozwiej 8 dymków Pracu | 30 → 9 | 6400 | 7200 |
-| 60 | las | trudny | — | 12456 | Rozbij 10 skrzyń Amic; Sprowadź 3 jajka do gniazda; Rozwiej 8 dymków Pracu | 32 → 13 | 10200 | 11400 |
-| 61 | gory | latwy | — | 12345 | Zbierz 50 kózek | 24 → 23 | 11700 | 13200 |
-| 62 | gory | latwy | — | 12356 | Rozbij 8 skrzyń Amic | 26 → 9 | 4800 | 6100 |
-| 63 | gory | sredni | — | 12345 | Sprowadź 3 jajka do gniazda | 28 → 15 | 9100 | 10400 |
-| 64 | gory | latwy | — | 12345 | Zbierz 40 Liści Monstery; Zbierz 40 złotych liści | 24 → 15 | 9600 | 11000 |
-| 65 | gory | trudny | — | 12345 | Zerwij 12 karteczek Pracu; Zbierz 40 humbaków | 30 → 17 | 9500 | 11100 |
-| 66 | gory | latwy | — | 12456 | Wyłącz 3 telefony Pracu | 28 → 8 | 4100 | 4900 |
-| 67 | gory | sredni | — | 12345 | Rozwiej 8 dymków Pracu; Sprowadź 2 jajka do gniazda | 28 → 9 | 6000 | 6800 |
-| 68 | gory | latwy | — | 12356 | Zbierz 55 truskawek | 24 → 25 | 13300 | 14600 |
-| 69 | gory | sredni | — | 12356 | Rozbij 10 skrzyń Amic; Zbierz 40 złotych liści | 28 → 15 | 9500 | 10900 |
-| 70 | gory | trudny | — | 12345 | Sprowadź 4 jajka do gniazda; Wyłącz 2 telefony Pracu; Zerwij 6 karteczek Pracu | 32 → 11 | 9700 | 11300 |
-| 71 | gory | latwy | — | 12456 | Zbierz 45 storczyków; Zbierz 40 kózek | 24 → 19 | 10900 | 12600 |
-| 72 | gory | sredni | — | 12456 | Rozwiej 12 dymków Pracu; Rozbij 6 skrzyń Amic | 30 → 9 | 5300 | 6700 |
-| 73 | gory | latwy | — | 12356 | Sprowadź 3 jajka do gniazda | 26 → 21 | 12400 | 13700 |
-| 74 | gory | sredni | — | 12345 | Zerwij 12 karteczek Pracu; Zbierz 45 Liści Monstery | 30 → 17 | 11500 | 12900 |
-| 75 | gory | trudny | — | 12456 | Rozbij 10 skrzyń Amic; Sprowadź 3 jajka do gniazda; Wyłącz 2 telefony Pracu | 32 → 13 | 10800 | 12200 |
-| 76 | niebo | latwy | — | 12345 | Zbierz 60 złotych liści | 24 → 23 | 13700 | 15200 |
-| 77 | niebo | latwy | — | 12356 | Rozwiej 14 dymków Pracu | 28 → 11 | 5800 | 6600 |
-| 78 | niebo | sredni | — | 12345 | Zerwij 14 karteczek Pracu | 30 → 13 | 9300 | 10700 |
-| 79 | niebo | latwy | — | 12456 | Sprowadź 4 jajka do gniazda | 28 → 24 | 16100 | 18100 |
-| 80 | niebo | trudny | — | 123456 | Zbierz 45 humbaków; Zbierz 45 storczyków; Rozwiej 6 dymków Pracu | 28 → 22 | 9800 | 11700 |
-| 81 | niebo | latwy | — | 12345 | Rozbij 8 skrzyń Amic; Zbierz 40 Liści Monstery | 26 → 16 | 9700 | 11800 |
-| 82 | niebo | sredni | — | 12356 | Wyłącz 3 telefony Pracu; Rozwiej 8 dymków Pracu | 30 → 8 | 5200 | 6600 |
-| 83 | niebo | latwy | — | 12345 | Zbierz 50 kózek | 26 → 18 | 11800 | 13600 |
-| 84 | niebo | sredni | — | 12456 | Sprowadź 3 jajka do gniazda; Rozbij 8 skrzyń Amic | 30 → 14 | 10100 | 12300 |
-| 85 | niebo | trudny | — | 12345 | Zerwij 14 karteczek Pracu; Rozwiej 6 dymków Pracu | 32 → 10 | 7900 | 9300 |
-| 86 | niebo | latwy | — | 12356 | Zbierz 60 truskawek | 24 → 26 | 13900 | 15500 |
-| 87 | niebo | sredni | — | 12345 | Sprowadź 3 jajka do gniazda; Rozwiej 10 dymków Pracu | 30 → 11 | 7400 | 8900 |
-| 88 | niebo | latwy | — | 12456 | Wyłącz 4 telefony Pracu | 30 → 8 | 4700 | 5600 |
-| 89 | niebo | sredni | — | 12356 | Rozbij 12 skrzyń Amic; Zerwij 12 karteczek Pracu | 30 → 10 | 6500 | 8100 |
-| 90 | niebo | trudny | — | 12345 | Sprowadź 3 jajka do gniazda; Zerwij 8 karteczek Pracu; Rozwiej 6 dymków Pracu | 34 → 12 | 9600 | 11200 |
+| 46   | las      | latwy    | dymek     | 12345   | Rozwiej 10 dymków Pracu                                                          | 22 → 9                    | 4900  | 6000   |
+| 47   | las      | latwy    | —         | 12345   | Zbierz 45 złotych liści; Rozwiej 8 dymków Pracu                                  | 24 → 18                   | 11300 | 13700  |
+| 48   | las      | sredni   | —         | 12345   | Zerwij 12 karteczek Pracu; Rozwiej 8 dymków Pracu                                | 26 → 9                    | 5800  | 7300   |
+| 49   | las      | latwy    | —         | 12356   | Zbierz 60 Liści Monstery                                                         | 24 → 25                   | 13900 | 15900  |
+| 50   | las      | trudny   | —         | 12345   | Sprowadź 3 jajka do gniazda; Rozwiej 12 dymków Pracu                             | 30 → 9                    | 6900  | 7900   |
+| 51   | las      | latwy    | —         | 12356   | Zbierz 40 truskawek; Zbierz 40 humbaków                                          | 24 → 16                   | 10200 | 11700  |
+| 52   | las      | sredni   | —         | 12456   | Rozbij 10 skrzyń Amic; Rozwiej 6 dymków Pracu                                    | 28 → 10                   | 6200  | 7400   |
+| 53   | las      | latwy    | —         | 12345   | Wyłącz 3 telefony Pracu; Rozwiej 6 dymków Pracu                                  | 28 → 11                   | 6600  | 7700   |
+| 54   | las      | sredni   | —         | 12345   | Zbierz 45 kózek; Rozwiej 8 dymków Pracu                                          | 26 → 14                   | 9500  | 10500  |
+| 55   | las      | trudny   | —         | 12345   | Zerwij 8 karteczek Pracu; Sprowadź 3 jajka do gniazda; Rozwiej 6 dymków Pracu    | 32 → 12                   | 10200 | 11800  |
+| 56   | las      | latwy    | —         | 12356   | Zbierz 50 storczyków                                                             | 24 → 18                   | 12000 | 13900  |
+| 57   | las      | sredni   | —         | 12345   | Zbierz 50 humbaków; Rozwiej 12 dymków Pracu                                      | 28 → 18                   | 10900 | 13200  |
+| 58   | las      | latwy    | —         | 12356   | Sprowadź 4 jajka do gniazda                                                      | 28 → 24                   | 15600 | 18100  |
+| 59   | las      | sredni   | —         | 12345   | Zerwij 16 karteczek Pracu; Rozwiej 8 dymków Pracu                                | 30 → 9                    | 6400  | 7200   |
+| 60   | las      | trudny   | —         | 12456   | Rozbij 10 skrzyń Amic; Sprowadź 3 jajka do gniazda; Rozwiej 8 dymków Pracu       | 32 → 13                   | 10200 | 11400  |
+| 61   | gory     | latwy    | —         | 12345   | Zbierz 50 kózek                                                                  | 24 → 23                   | 11700 | 13200  |
+| 62   | gory     | latwy    | —         | 12356   | Rozbij 8 skrzyń Amic                                                             | 26 → 9                    | 4800  | 6100   |
+| 63   | gory     | sredni   | —         | 12345   | Sprowadź 3 jajka do gniazda                                                      | 28 → 15                   | 9100  | 10400  |
+| 64   | gory     | latwy    | —         | 12345   | Zbierz 40 Liści Monstery; Zbierz 40 złotych liści                                | 24 → 15                   | 9600  | 11000  |
+| 65   | gory     | trudny   | —         | 12345   | Zerwij 12 karteczek Pracu; Zbierz 40 humbaków                                    | 30 → 17                   | 9500  | 11100  |
+| 66   | gory     | latwy    | —         | 12456   | Wyłącz 3 telefony Pracu                                                          | 28 → 8                    | 4100  | 4900   |
+| 67   | gory     | sredni   | —         | 12345   | Rozwiej 8 dymków Pracu; Sprowadź 2 jajka do gniazda                              | 28 → 9                    | 6000  | 6800   |
+| 68   | gory     | latwy    | —         | 12356   | Zbierz 55 truskawek                                                              | 24 → 25                   | 13300 | 14600  |
+| 69   | gory     | sredni   | —         | 12356   | Rozbij 10 skrzyń Amic; Zbierz 40 złotych liści                                   | 28 → 15                   | 9500  | 10900  |
+| 70   | gory     | trudny   | —         | 12345   | Sprowadź 4 jajka do gniazda; Wyłącz 2 telefony Pracu; Zerwij 6 karteczek Pracu   | 32 → 11                   | 9700  | 11300  |
+| 71   | gory     | latwy    | —         | 12456   | Zbierz 45 storczyków; Zbierz 40 kózek                                            | 24 → 19                   | 10900 | 12600  |
+| 72   | gory     | sredni   | —         | 12456   | Rozwiej 12 dymków Pracu; Rozbij 6 skrzyń Amic                                    | 30 → 9                    | 5300  | 6700   |
+| 73   | gory     | latwy    | —         | 12356   | Sprowadź 3 jajka do gniazda                                                      | 26 → 21                   | 12400 | 13700  |
+| 74   | gory     | sredni   | —         | 12345   | Zerwij 12 karteczek Pracu; Zbierz 45 Liści Monstery                              | 30 → 17                   | 11500 | 12900  |
+| 75   | gory     | trudny   | —         | 12456   | Rozbij 10 skrzyń Amic; Sprowadź 3 jajka do gniazda; Wyłącz 2 telefony Pracu      | 32 → 13                   | 10800 | 12200  |
+| 76   | niebo    | latwy    | —         | 12345   | Zbierz 60 złotych liści                                                          | 24 → 23                   | 13700 | 15200  |
+| 77   | niebo    | latwy    | —         | 12356   | Rozwiej 14 dymków Pracu                                                          | 28 → 11                   | 5800  | 6600   |
+| 78   | niebo    | sredni   | —         | 12345   | Zerwij 14 karteczek Pracu                                                        | 30 → 13                   | 9300  | 10700  |
+| 79   | niebo    | latwy    | —         | 12456   | Sprowadź 4 jajka do gniazda                                                      | 28 → 24                   | 16100 | 18100  |
+| 80   | niebo    | trudny   | —         | 123456  | Zbierz 45 humbaków; Zbierz 45 storczyków; Rozwiej 6 dymków Pracu                 | 28 → 22                   | 9800  | 11700  |
+| 81   | niebo    | latwy    | —         | 12345   | Rozbij 8 skrzyń Amic; Zbierz 40 Liści Monstery                                   | 26 → 16                   | 9700  | 11800  |
+| 82   | niebo    | sredni   | —         | 12356   | Wyłącz 3 telefony Pracu; Rozwiej 8 dymków Pracu                                  | 30 → 8                    | 5200  | 6600   |
+| 83   | niebo    | latwy    | —         | 12345   | Zbierz 50 kózek                                                                  | 26 → 18                   | 11800 | 13600  |
+| 84   | niebo    | sredni   | —         | 12456   | Sprowadź 3 jajka do gniazda; Rozbij 8 skrzyń Amic                                | 30 → 14                   | 10100 | 12300  |
+| 85   | niebo    | trudny   | —         | 12345   | Zerwij 14 karteczek Pracu; Rozwiej 6 dymków Pracu                                | 32 → 10                   | 7900  | 9300   |
+| 86   | niebo    | latwy    | —         | 12356   | Zbierz 60 truskawek                                                              | 24 → 26                   | 13900 | 15500  |
+| 87   | niebo    | sredni   | —         | 12345   | Sprowadź 3 jajka do gniazda; Rozwiej 10 dymków Pracu                             | 30 → 11                   | 7400  | 8900   |
+| 88   | niebo    | latwy    | —         | 12456   | Wyłącz 4 telefony Pracu                                                          | 30 → 8                    | 4700  | 5600   |
+| 89   | niebo    | sredni   | —         | 12356   | Rozbij 12 skrzyń Amic; Zerwij 12 karteczek Pracu                                 | 30 → 10                   | 6500  | 8100   |
+| 90   | niebo    | trudny   | —         | 12345   | Sprowadź 3 jajka do gniazda; Zerwij 8 karteczek Pracu; Rozwiej 6 dymków Pracu    | 34 → 12                   | 9600  | 11200  |
 
 ```text
  1: ........ ........ ........ ........ ........ ........ ........ ........
@@ -545,7 +545,7 @@ shuffles, gift, guard }`.
 - `playEndless(seed, { skill, maxStages = 60, cozy })` (od 2026-12-01) — wędrówka trybu bez końca bez kupowania
   ruchów: etapy `stageLevel(seed, n)`, w fazie `stage` od razu `nextStage()` (do `maxStages`), przy pełnej Radości
   `help()`, ruchy jak w `playLevel` (losowanie `bot:<ziarno>`), do 5000 kroków; koniec w fazie `out`. → `{ stage,
-  stagesDone, score, movesUsed, phase, guard }` (`guard` — brak ruchu w fazie gry).
+stagesDone, score, movesUsed, phase, guard }` (`guard` — brak ruchu w fazie gry).
 - `scripts/trojki-strojenie.mjs [podejścia=60] [poziomy]`: `SKILL = 0.5`; (1) symulator bez limitu (80 ruchów),
   podejścia 1001… — ile ruchów potrzeba; (2) ruchy = percentyl według trudności (`latwy` 0,97, `sredni` 0,85,
   `trudny` 0,65), najmniej 8; (3) gra z tą liczbą ruchów (podejścia 2001…): ★★ = mediana wyników wygranych, ★★★ =
@@ -582,7 +582,7 @@ Format (wersja 1):
   gwiazdki i wynik bez cofania, `unlocked` do `id + 1` (najwyżej `totalLevels`; `main.js` podaje `LEVELS.length`);
   statystyki ze `stats` przebiegu.
 - `openUnlocked(state, totalLevels)` (od 2026-12-01) — `unlocked = max(unlocked, min(totalLevels, najwyższy wygrany
-  poziom + 1))`; nigdy nie zmniejsza. Do 2026-12-01 ostatnim poziomem był 45, więc wygrana na nim zostawiała
+poziom + 1))`; nigdy nie zmniejsza. Do 2026-12-01 ostatnim poziomem był 45, więc wygrana na nim zostawiała
   `unlocked: 45` — po aktualizacji gracz ma otwarty poziom 46. Wołane w `loadProgress` (przed `savedKey` — bez
   osobnego zapisu przy wejściu; wyższe `unlocked` trafi do bazy z najbliższym zapisem) i w `mergeRemote`.
 - `recordEndless(state, { score, stage, stagesDone, bought, stats })` — koniec wędrówki: `best` i `bestStage` —
@@ -606,7 +606,7 @@ losowo generowany i do niego będziemy sprzedawać ruchy w sklepie za mikropłat
 gwiazdek do zdobycia.”). Wędrówka = kolejne etapy; etap = losowana plansza z celami w postaci poziomu z `levels.js`.
 
 - `ENDLESS = { id: "bez-konca", rows: 9, startMoves: 20, bonusStart: 9, bonusDrop: 2, bonusMin: 3, maxBlocks: 22,
-  minOpenInRow: 4, unlockLevel: 15, tries: 24 }`.
+minOpenInRow: 4, unlockLevel: 15, tries: 24 }`.
 - `ENDLESS_ELEMENTS` — od którego etapu przeszkoda i jej karta „Nowość”: `notes` 2 (`karteczka`), `crates` 3
   (`skrzynia`), `eggs` 4 (`jajko`), `tape` 5 (`tasma`), `fogs` 6 (`dymek`), `canister` 7 (`kanister`), `phones` 9
   (`telefon`).
@@ -630,7 +630,7 @@ gwiazdek do zdobycia.”). Wędrówka = kolejne etapy; etap = losowana plansza z
   gniazda; „Zbierz” — losowy rodzaj z etapu, `collectCount`. Cel przeszkody = liczba postawionych. Ozdobne bez celu
   (gdy rodzajów elementów < 4): taśma `t` (od etapu 5, szansa 35%, 1–3 pary), kanister `C` (od 7, szansa 30%, para).
   → poziom `{ id: "bez-konca", stage, chapter: "bez-konca", difficulty: "bez-konca", moves: 20, bonus:
-  stageBonus(etap), kinds, goals, board, intro (karty przeszkód na planszy), stars: [0, 1, 2] }`.
+stageBonus(etap), kinds, goals, board, intro (karty przeszkód na planszy), stars: [0, 1, 2] }`.
 - `stageProblems(poziom)` — `validateLevel` + najwyżej `maxBlocks` pól z przeszkodą (`K D E S B C T`) + w każdym
   rzędzie ≥ `minOpenInRow` pól bez dziury i przeszkody (bez „ścian”, przez które kafelki nie spadają — wcześniejsza
   wersja potrafiła zablokować planszę pełnym rzędem karteczek) + każde pole bez dziury, przeszkody i taśmy osiągalne
@@ -858,19 +858,19 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
   „Nowość” przeszkód etapu (`stageIntro` — tylko niewidziane, zapis w `tutorial.seen`), reakcja `start` z dymkiem
   „Wędrujemy bez końca!”, komunikat `announceStage` („Bez końca, etap N. cele. Ruchy: … Punkty: …”).
   `advanceStage()` (po animacji, faza `stage`): blokada, reakcja `stage`, dźwięk „rekord”, napis `showBanner("Etap N
-  ✓ +B ruchów")` (odmiana: ruch / ruchy / ruchów), komunikat; po 1,1 s (300 ms przy ograniczeniu ruchu albo w testach
+✓ +B ruchów")` (odmiana: ruch / ruchy / ruchów), komunikat; po 1,1 s (300 ms przy ograniczeniu ruchu albo w testach
   z `hold`) `nextStage()`, `level = run.level`, `noteEndlessBest()` (rekord i najdalszy etap od razu w zapisie —
   `save()`), nowy obraz planszy, cele HUD od nowa (`goalsKey = ""`), tytuł, `resize`, karty „Nowość”, odblokowanie.
   Każdy krok sprawdza, czy przebieg jest ten sam (gracz mógł wyjść na mapę).
   `showEndlessOut()` (faza `out`): reakcja `out`, dźwięk „koniec-gry” (0,5), `bankInfo()` — portfel czytany dopiero
   tu, świeżo z serwera (`cloud.bank.load({ fresh: true })`, najwyżej `WALLET_WAIT_MS` = 2,5 s) → `{ status: "online"
-  | "offline" | "brak-portfela" | "podglad", stock, saldo }` (podgląd: bez zapisu, wersja demo — `html.sowie-demo`,
+| "offline" | "brak-portfela" | "podglad", stock, saldo }` (podgląd: bez zapisu, wersja demo — `html.sowie-demo`,
   w demo nie ma Dziupli ani Wypluffków — albo bez `bank.useStock`; tekst „W podglądzie i w wersji demo nie ma zapasu
   ruchów.”); okno
   „Ojej, koniec ruchów” (klasy `trojki-result-modal is-lose is-endless`): „Etap N · Punkty: X”, „Rekord: …”
   (`.trojki-out-record`), zapas (`.trojki-out-stock[data-out-stock]`, tekst według stanu banku). Przyciski:
   „Zakończ wędrówkę” zawsze; przy banku online i zapasie > 0 — „Weź 5 ruchów z zapasu” (`useStock("trojki:ruchy",
-  min(5, zapas))`, potem `resumeWithMoves`); przy pustym zapasie — „Kup 5 ruchów · 99 Wypluffków”
+min(5, zapas))`, potem `resumeWithMoves`); przy pustym zapasie — „Kup 5 ruchów · 99 Wypluffków”
   (`buyItem("trojki:ruchy-5", { cloud, use: 5 })` — zakup i zużycie w jednej transakcji; przycisk główny, gdy saldo
   wystarcza). Zamknięcie okna bez wyboru = koniec wędrówki. Nieudany zakup / zapas (`outFailed`) — komunikat
   („Za mało Wypluffków. Doładujesz je w Sowiej Dziupli (zielony „+”).”, „W zapasie nie ma już tylu ruchów.”, offline,
@@ -881,7 +881,7 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
   albo „Koniec wędrówki” z punktami, „Doszło Ci się do etapu N (ukończone: M).”, rekordem i przyciskami „Mapa”
   i „Jeszcze raz”. Wędrówkę kończą też: „Mapa” w nagłówku, „Zacznij od nowa” (nowa wędrówka) i „Wyjdź do menu”
   w pauzie (`finishEndless({ quiet: true })` i `cloud.flush()` przed przejściem). Stałe: `MOVES_STOCK =
-  "trojki:ruchy"`, `MOVES_PACK` = najmniejsza paczka zapasu (`stockItems`), `MOVES_TAKE` = jej `paczka` (5).
+"trojki:ruchy"`, `MOVES_PACK` = najmniejsza paczka zapasu (`stockItems`), `MOVES_TAKE` = jej `paczka` (5).
 - **HUD** (`updateHud`): ruchy (klasa `is-low` przy ≤ 3), punkty (`pl-PL`), pasek gwiazdek (`scaleX` = wynik /
   próg ★★★, `data-stars` 0–3; w trybie bez końca schowany), cele (lista budowana od nowa przy zmianie klucza
   `poziom:podejście:etap`; ikona na płótnie 56 × 56: kolorowe koło z obrazkiem rodzaju, jajko, telefon, skrzynia,
@@ -929,7 +929,7 @@ none`): stuknięcie w trakcie animacji przyspiesza ją (`skip`); przesunięcie �
   punkty, radość, gwiazdki, cele, prezent, statystyki), `progress`, `board` (`boardToText`), `start(id)`, `map`,
   `setLayout(rows)`, `setGoalDone(i, n)`, `setGoalCount(i, n)`, `setMoves(n)`, `setJoy(n)`, `swap`, `tap`, `help`, `hint`,
   tryb bez końca: `mode()`, `startEndless(opcje)` (bez kart „Nowość”), `endless()` (`{ stage, phase, moves, score,
-  stagesDone, bought, goals, board }` albo `null`), `finishEndless()`,
+stagesDone, bought, goals, board }` albo `null`), `finishEndless()`,
   `cellCenter`, `cellSize`, `busy`, `settle` (do końca animacji), `hold` (zatrzymanie animacji), `owl` (`last`,
   `current`, `view`), `bubble`, `music`, `renderStats`, `quality` (poziom, tryb, ostrość, szerokość płótna, cel
   klatek, `busy`), `setQualityLevel`.
