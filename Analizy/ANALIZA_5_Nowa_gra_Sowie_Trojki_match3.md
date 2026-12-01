@@ -27,6 +27,14 @@
 > zdjęcia Galerii 56–58 (pisklęta, gwiazdki, wszystkie poziomy). Strona gry ma `<body data-sowie-game="trojki">` —
 > bez tego znacznika Akademia na stronie nie powstaje (znalezione przy M5, pilnuje test architektury). Testy na
 > telefonie: T7–T9.
+>
+> **Stan budowy (2026-12-01): drugi etap zrobiony** (rozdz. 9.6) — **90 poziomów** w 6 rozdziałach (nowe: Sowi Las
+> 46–60 z nową przeszkodą **Dymek Pracu**, Kozie Góry 61–75, Nocne Niebo 76–90; każdy do przejścia na 3 gwiazdki bez
+> dodatkowych ruchów — sprawdza test), **tryb bez końca** (losowane etapy z ziarnem, ruchy przechodzą dalej, rekord
+> punktów, bez gwiazdek; otwiera się po poziomie 15) i **ruchy za Wypluffki tylko do trybu bez końca** (paczki
+> w Sowim Butiku i „Kup 5 ruchów” w oknie końca ruchów — wspólny mechanizm zakupów wielokrotnych, Analiza 7b,
+> rozdz. 12.5). Reguły Firestore bez zmian; nowe pola tylko dopisane (`endless` w stanie gry, `zapasy` w portfelu);
+> kto ukończył poziom 45, ma otwarty 46. Opis: `SowieTrojki/docs/`, testy na telefonie: T10–T12.
 
 Makieta i kafelki w tej analizie to **rysunek poglądowy** zrobiony z istniejących grafik Sowiego Świata (liście,
 humbak, kózka, Sówka) i kilku prostych nowych ikon — prawdziwa gra będzie wyglądać podobnie, ale dopracowana.
@@ -534,7 +542,10 @@ jeszcze raz!”, „Trzy gwiazdki!”. Teksty w jednym pliku danych, żeby łatw
 | 1. Sowia Łąka | 1–15 | łąka z kwiatami, dzień | zamiana, moce, combo, karteczki, skrzynie, jajka, taśma |
 | 2. Ogródek Sówki | 16–30 | grządki, płotek, konewka | kanister, 6 rodzajów kafelków, telefon Pracu, plansze z dziurami |
 | 3. Staw Humbaka | 31–45 | staw, lilie wodne, humbak w tle | połączenia mocy na celach, trudniejsze układy, finał rozdziału |
-| (później) 4. Sowi Las, 5. Góry, 6. Nocne niebo… | 46+ | | dymek Pracu, nowe cele |
+| 4. Sowi Las (2026-12-01) | 46–60 | głęboka zieleń | **Dymek Pracu** (zasłania rodzaj kafelka) i cel „Rozwiej dymki Pracu” |
+| 5. Kozie Góry (2026-12-01) | 61–75 | szarości skał i błękit | plansze-góry i doliny z dziur, wszystkie przeszkody |
+| 6. Nocne Niebo (2026-12-01) | 76–90 | granat z fioletem | wszystko razem, finał na poziomie 90 |
+| (później) kolejne rozdziały | 91+ | | nowe cele, wyzwanie dnia |
 
 Rozdziały po 15 poziomów — jak odcinki w Candy Crush, wygodne do dokładania. Kolejny rozdział otwiera się po
 ukończeniu ostatniego poziomu poprzedniego (bez wymogu gwiazdek).
@@ -604,6 +615,36 @@ Nieskończenie wiele podejść, od razu. Tryb Przytulny — Sówka dokłada ruch
 są na mapie; za każde 10 gwiazdek — pochwała Sówki (krótka animacja na mapie).
 
 ### 9.6. Drugi etap (po pierwszej wersji)
+
+**Zrobione 2026-12-01** (polecenie: „Zajmij się dodaniem nowych plansz, wprowadzeniem trybu endless oraz dodaniem do
+zakupu Ruchu za Wypluffki. Dodaj przynajmniej jeden nowy rozdział (15 plansz) a najlepiej kilka rozdziałów i tryb
+"endless". To jak ma technicznie działać tryb endless zostawiam Tobie.”):
+
+- **Trzy nowe rozdziały (45 poziomów, 46–90):** Sowi Las z nową przeszkodą **Dymek Pracu** (szara chmurka z „?” na
+  kafelku — nie widać rodzaju; trójka obok, trójka z jego udziałem albo moc rozwiewa dymek; cel „Rozwiej N dymków
+  Pracu”; karta „Nowość” na poziomie 46), Kozie Góry (plansze-góry i doliny z dziur), Nocne Niebo (wszystko razem).
+  Ruchy i progi gwiazdek z symulatora, który — jak człowiek — nie widzi rodzaju pod dymkiem; próg ★★★ to 75. percentyl
+  wygranych **bez prezentu Sówki**; test: każdy poziom 46–90 daje ★★★ bez prezentu co najmniej 2 razy na 40 podejść
+  symulatora. **Trzy gwiazdki bez dodatkowych ruchów** — zgodnie z doprecyzowaniem niżej.
+- **Tryb bez końca** (jak działa — moja decyzja techniczna): karta „∞ Bez końca” na górze mapy (otwarta po wygraniu
+  poziomu 15). Wędrówka = etapy jeden po drugim; każdy etap to **losowana z ziarnem**, symetryczna plansza 8 × 9
+  z celem (1–3 cele), jak ręcznie robiony poziom. Na start 20 ruchów; po celu etapu „Etap N ✓”, nowa plansza,
+  **niewykorzystane ruchy przechodzą dalej** i dochodzi `max(3, 9 − floor(N / 2))` ruchów. Z każdym etapem większe
+  cele, więcej warstw i rodzajów, kolejne przeszkody (karteczki od 2, skrzynie od 3, jajka od 4, taśma od 5, dymek od
+  6, kanister od 7, telefon od 9). **Bez gwiazdek** — punkty (+300 × N za etap) i rekord (punkty i najdalszy etap,
+  zapis już po każdym etapie). Koniec ruchów: raz prezent Sówki (+3 przy ¾ celu), potem okno „Ojej, koniec ruchów”
+  z ruchami z zapasu / zakupem albo „Zakończ wędrówkę”. Tryb Przytulny działa i tu (+5 ruchów — wędrówka trwa do
+  wyjścia). Symulator (bez kupowania) kończy wędrówkę na etapach 9–16 (mediana 13).
+- **Ruchy za Wypluffki — tylko w trybie bez końca:** paczki „Garść ruchów” (+5, 99 ●) i „Worek ruchów” (+15, 249 ●)
+  w Sowim Butiku (zakładka „Gry” → Sowie Trójki) — **zakupy wielokrotne** do wspólnego zapasu ruchów w portfelu,
+  oraz „Kup 5 ruchów · 99 Wypluffków” w oknie końca ruchów (zakup i od razu gra). **Żyć nie ma** (decyzja 4 bez zmian).
+  Mechanizm zapasów jest wspólny dla przyszłych rzeczy kupowanych wiele razy (Analiza 7b, rozdz. 12.5; Farma —
+  Analiza 8, rozdz. 15.3).
+- **Bezpieczeństwo zapisów:** reguły Firestore bez zmian; w stanie gry nowe pole `endless` (łączenie z drugim
+  telefonem — większe wygrywa), w portfelu nowe pole `zapasy`; nic nie jest kasowane. Gracz z wygranym poziomem 45
+  (dotąd ostatnim — `unlocked: 45`) dostaje otwarty poziom 46.
+
+Pomysły z listy niżej, które zostają na później: wyzwanie dnia, zdjęcia Galerii za nowe rozdziały.
 
 - **Sowia Dziupla — osobna funkcja całego SowieGry (decyzja z 2026-11-22):** dziupla zastąpi obecne menu główne,
   a przedmioty do niej odblokowuje się grając we wszystkie gry — także w Sowie Trójki (np. gwiazdki i rozdziały).

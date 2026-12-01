@@ -1,6 +1,9 @@
 // Sowie Trójki — przebieg poziomu (Analiza 5, rozdz. 6.4–6.10 i 8.4): ruchy, cele, punkty, gwiazdki, prezent od Sówki
 // (+3 ruchy raz na podejście przy ≥ 75% celu), Tryb Przytulny (Sówka dokłada 5 ruchów — nie da się przegrać), Radość
 // Sówki i Sowia pomoc (3 Pióra bez zabierania ruchu), Humbaczy Finał (pozostałe ruchy → Pióra) i podpowiedź.
+// Od 2026-12-01 także tryb bez końca (`endless` — etapy z endless.js: ruchy przechodzą na kolejny etap, po celu etapu
+// nowa plansza i dodatkowe ruchy, bez gwiazdek; koniec ruchów → faza „out”, z której ruchy dokłada prezent Sówki,
+// Tryb Przytulny albo zapas ruchów za Wypluffki — `addMoves`).
 // Czysta logika (bez strony): wynik każdej akcji to kroki planszy do animacji i zdarzenia dla Sówki.
 import { createRng } from "../shared/engine/rng.js";
 import {
@@ -26,7 +29,7 @@ export function starsFor(score, stars) {
   return 1 + (score >= stars[1] ? 1 : 0) + (score >= stars[2] ? 1 : 0);
 }
 
-/** Wskazówki celów dla planszy (Pisklę, Sowia pomoc, podpowiedź): rodzaje do zebrania, przeszkody, jajka. */
+/** Wskazówki celów dla planszy (Pisklę, Sowia pomoc, podpowiedź): rodzaje do zebrania, przeszkody, jajka, dymki. */
 export function goalHints(goals) {
   const open = goals.filter((goal) => goal.done < goal.count);
   return {
@@ -35,15 +38,18 @@ export function goalHints(goals) {
       open.flatMap((goal) => ({ notes: ["note"], crates: ["crate"], phones: ["phone"] })[goal.type] || []),
     ),
     eggs: open.some((goal) => goal.type === "eggs"),
+    fogs: open.some((goal) => goal.type === "fogs"),
   };
 }
 
 /**
  * Ocena ruchów bez rozstrzygania kaskad (szybka — podpowiedź i symulator): kafelki w ułożeniu, kafelki rodzaju
- * z celu, przeszkody obok, powstająca moc; zamiana z mocą i stuknięcie w moc — według mocy.
+ * z celu, przeszkody i Dymki Pracu obok, powstająca moc; zamiana z mocą i stuknięcie w moc — według mocy.
+ * `blind` (symulator) — jak człowiek: nie zna rodzaju kafelka pod dymkiem, więc ułożenie z jego udziałem jest dla
+ * niego niewidoczne (ruch dostaje −1, a nie wartość ułożenia).
  * → `[{ move, value, special }]` od najlepszego.
  */
-export function scoreMoves(board, hints) {
+export function scoreMoves(board, hints, { blind = false } = {}) {
   const scored = [];
   for (const move of listMoves(board)) {
     const first = board.cells[move.a].item;
@@ -61,6 +67,10 @@ export function scoreMoves(board, hints) {
     [a.item, b.item] = [b.item, a.item];
     const groups = findGroups(board).filter((group) => group.cells.includes(move.a) || group.cells.includes(move.b));
     [a.item, b.item] = [b.item, a.item];
+    if (blind && groups.some((group) => group.cells.some((cell) => board.cells[cell].item?.fog))) {
+      scored.push({ move, value: -1, special: null });
+      continue;
+    }
     let value = 0;
     let special = null;
     for (const group of groups) {
@@ -72,9 +82,14 @@ export function scoreMoves(board, hints) {
       }
       const touched = new Set();
       for (const cell of group.cells)
-        for (const near of neighbors(board, cell)) if (board.cells[near].block) touched.add(near);
+        for (const near of neighbors(board, cell))
+          if (board.cells[near].block || board.cells[near].item?.fog) touched.add(near);
       for (const near of touched) {
         const block = board.cells[near].block;
+        if (!block) {
+          value += hints.fogs ? 4 : 1;
+          continue;
+        }
         if (block.type === "canister") continue;
         value += hints.blocks.has(block.type) ? 4 : 1;
       }
@@ -88,17 +103,28 @@ export function scoreMoves(board, hints) {
 }
 
 /**
- * createLevelRun(poziom, { attempt, cozy (wartość albo funkcja), seed }) → przebieg jednego podejścia do poziomu.
- * Akcje: `swap(a, b)`, `tap(a)`, `help()`, `finale()`; każda → `{ valid, steps, events }`. Stan: `state` (ruchy,
- * punkty, cele, radość, faza: "play" → "finale" → "won" albo "lost").
+ * createLevelRun(poziom, { attempt, cozy (wartość albo funkcja), seed, endless }) → przebieg jednego podejścia do
+ * poziomu. Akcje: `swap(a, b)`, `tap(a)`, `help()`, `finale()`; każda → `{ valid, steps, events }`. Stan: `state`
+ * (ruchy, punkty, cele, radość, faza: "play" → "finale" → "won" albo "lost").
+ *
+ * Tryb bez końca: `endless: { next(etap) → poziom etapu }` (endless.js). `poziom` to etap 1; po celu etapu faza
+ * "stage" (zdarzenie `stage`, +300 × numer etapu punktów), `nextStage()` stawia nową planszę i dokłada `bonus` ruchów
+ * etapu (pozostałe ruchy przechodzą dalej). Koniec ruchów: prezent Sówki (raz na wędrówkę, ≥ 75% celu etapu), Tryb
+ * Przytulny (+5) albo faza "out" — wtedy `addMoves(n)` (zapas za Wypluffki) wraca do gry, a `end()` kończy
+ * wędrówkę (faza "over"). Bez Humbaczego Finału i bez gwiazdek.
  */
-export function createLevelRun(level, { attempt = 1, cozy = false, seed = null } = {}) {
+export function createLevelRun(level, { attempt = 1, cozy = false, seed = null, endless = null } = {}) {
   // Tryb Przytulny: wartość albo funkcja — przełącznik w pauzie działa od razu, także w trwającym poziomie.
   const isCozy = typeof cozy === "function" ? cozy : () => Boolean(cozy);
   const rng = createRng(seed ?? `trojki:${level.id}:${attempt}`);
-  const board = createBoard(level, { rng });
+  let board = createBoard(level, { rng });
+  let current = level;
   const state = {
     levelId: level.id,
+    endless: Boolean(endless),
+    stage: endless ? 1 : 0,
+    stagesDone: 0,
+    bought: 0,
     moves: level.moves,
     movesUsed: 0,
     score: 0,
@@ -110,6 +136,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
     lowMovesShown: false,
     stars: 0,
     stats: {
+      fogs: 0,
       matches: 0,
       bestCombo: 0,
       created: { pioro: 0, piskle: 0, babel: 0, teczowy: 0 },
@@ -139,6 +166,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
       else if (goal.type === "crates") goal.done += stats.removed.crate;
       else if (goal.type === "phones") goal.done += stats.removed.phone;
       else if (goal.type === "eggs") goal.done += stats.eggs;
+      else if (goal.type === "fogs") goal.done += stats.fogs;
       else if (goal.type === "score") goal.done = state.score;
       goal.done = Math.min(goal.count, goal.done);
     }
@@ -155,6 +183,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
     state.stats.fired += stats.fired.length;
     if (stats.comboSwap) state.stats.comboSwaps += 1;
     state.stats.eggs += stats.eggs;
+    state.stats.fogs += stats.fogs;
     if (stats.shuffled) state.stats.shuffles += 1;
     const goalsDone = state.goals
       .map((goal, at) => (!before[at] && goal.done >= goal.count ? at : -1))
@@ -176,13 +205,25 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
     return events;
   }
 
-  // Po ruchu gracza: wygrana (→ finał), mało ruchów, prezent od Sówki, Tryb Przytulny albo przegrana.
-  function afterMove(events) {
-    if (won()) {
+  // Cel zrobiony: zwykły poziom → Humbaczy Finał; tryb bez końca → etap ukończony (punkty za etap, czeka na nowy).
+  function goalReached(events) {
+    if (state.endless) {
+      const bonus = POINTS.stage * state.stage;
+      state.score += bonus;
+      state.stagesDone += 1;
+      state.phase = "stage";
+      events.push({ type: "stage", stage: state.stage, points: bonus, moves: current.bonus || 0 });
+    } else {
       state.phase = "finale";
       events.push({ type: "win" });
-      return events;
     }
+    return events;
+  }
+
+  // Po ruchu gracza: wygrana (→ finał albo kolejny etap), mało ruchów, prezent od Sówki, Tryb Przytulny albo przegrana
+  // (w trybie bez końca — faza "out": można dołożyć ruchy z zapasu albo zakończyć wędrówkę).
+  function afterMove(events) {
+    if (won()) return goalReached(events);
     if (state.moves === 3 && !state.lowMovesShown) {
       state.lowMovesShown = true;
       events.push({ type: "lowMoves" });
@@ -200,6 +241,9 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
       state.moves += GIFT.cozyMoves;
       state.cozyAdded += GIFT.cozyMoves;
       events.push({ type: "cozy", moves: GIFT.cozyMoves });
+    } else if (state.endless) {
+      state.phase = "out";
+      events.push({ type: "out", progress: progress(), stage: state.stage });
     } else {
       state.phase = "lost";
       events.push({ type: "lose", progress: progress() });
@@ -235,9 +279,14 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
   }
 
   return {
-    board,
+    // Plansza i poziom jako odczyt — w trybie bez końca każdy etap ma nową planszę.
+    get board() {
+      return board;
+    },
+    get level() {
+      return current;
+    },
     state,
-    level,
     hints,
     progress,
     swap(a, b) {
@@ -257,18 +306,51 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
       const targets = targetsOf(board, hints()).slice(0, JOY.helpFeathers);
       const result = dropPowers(board, targets.map(featherAt), { goals: hints() });
       const events = apply(result, { kind: "help", counts: false });
-      if (won()) {
-        state.phase = "finale";
-        events.push({ type: "win" });
-      }
+      if (won()) goalReached(events);
       return { ...result, events };
+    },
+    /**
+     * Tryb bez końca: następny etap po ukończonym (faza "stage"): nowa plansza z `endless.next`, cele od zera,
+     * + `bonus` ruchów ukończonego etapu. → `{ valid, steps: [], events: [{ type: "stageStart", … }] }`
+     */
+    nextStage() {
+      if (!state.endless || state.phase !== "stage") return { valid: false, steps: [], events: [] };
+      const bonus = current.bonus || 0;
+      state.stage += 1;
+      current = endless.next(state.stage);
+      board = createBoard(current, { rng });
+      state.goals = current.goals.map((goal) => ({ ...goal, done: 0 }));
+      state.moves += bonus;
+      state.lowMovesShown = false;
+      state.halfShown = false;
+      state.phase = "play";
+      return { valid: true, steps: [], events: [{ type: "stageStart", stage: state.stage, moves: bonus }] };
+    },
+    /**
+     * Dołożenie ruchów w trybie bez końca (zapas ruchów za Wypluffki) — z fazy "out" wraca do gry; w trakcie gry
+     * po prostu dokłada. `source` — skąd ("zapas"). → `{ valid, events }`
+     */
+    addMoves(count, { source = "zapas" } = {}) {
+      const moves = Math.floor(Number(count) || 0);
+      if (!state.endless || moves <= 0 || !["out", "play"].includes(state.phase)) return { valid: false, events: [] };
+      state.moves += moves;
+      state.bought += source === "zapas" ? moves : 0;
+      state.lowMovesShown = state.moves <= 3 && state.lowMovesShown;
+      state.phase = "play";
+      return { valid: true, events: [{ type: "moreMoves", moves, source }] };
+    },
+    /** Koniec wędrówki bez końca (z fazy "out" albo na żądanie gracza — wyjście z gry). */
+    end() {
+      if (!state.endless || state.phase === "over") return { valid: false, events: [] };
+      state.phase = "over";
+      return { valid: true, events: [{ type: "over", score: state.score, stage: state.stage }] };
     },
     /**
      * Humbaczy Finał (rozdz. 6.10): każdy pozostały ruch to Pióro w losowym miejscu (+ punkty za kafelki) i 100
      * punktów; potem wygrana i gwiazdki. → `{ steps, events, feathers }`
      */
     finale() {
-      if (state.phase !== "finale") return { valid: false, steps: [], events: [] };
+      if (state.phase !== "finale" || state.endless) return { valid: false, steps: [], events: [] };
       const steps = [];
       const left = state.moves;
       for (let move = 0; move < left; move += 1) {
@@ -288,7 +370,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null }
       }
       state.moves = 0;
       state.phase = "won";
-      state.stars = starsFor(state.score, level.stars);
+      state.stars = starsFor(state.score, current.stars);
       return { valid: true, steps, events: [{ type: "won", stars: state.stars, score: state.score }], feathers: left };
     },
     /** Podpowiedź: najlepszy ruch według szybkiej oceny (cel, moce, przeszkody). */

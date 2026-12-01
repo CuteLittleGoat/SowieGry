@@ -92,6 +92,24 @@ export const OTHER_REACTIONS = Object.freeze({
   help: { reaction: "fly", duration: 1.6, priority: 6, eyes: "stars", bubbles: ["Lecę z pomocą!"], sound: "hura" },
   helpReady: { reaction: "wings", duration: 1, priority: 3, bubbles: ["Mogę pomóc!"], effects: "sparkles" },
   start: { reaction: "wave", duration: 1.4, priority: 2, bubbles: [], sound: "huhu" },
+  // Tryb bez końca (od 2026-12-01): etap ukończony, koniec ruchów, ruchy z zapasu.
+  stage: {
+    reaction: "dance",
+    duration: 1.4,
+    priority: 5,
+    effects: "confetti",
+    bubbles: ["Etap zaliczony!", "Dalej w drogę!"],
+    sound: "hura",
+  },
+  out: { reaction: "worried", duration: 1.4, priority: 5, bubbles: ["Ojej, koniec ruchów!"], sound: "ojej" },
+  moreMoves: {
+    reaction: "wings",
+    duration: 1,
+    priority: 4,
+    effects: "sparkles",
+    bubbles: ["Lecimy dalej!"],
+    sound: "huhu",
+  },
 });
 
 /** Poziom radości ruchu (0–5) według combo, mocy i celu (rozdz. 8.2). */

@@ -619,7 +619,7 @@
       alt: "Kozioł z długimi rogami i brodą, z profilu, na tle zielonej łąki.",
       photographer: "Michelle Chadwick",
       sourceUrl: "https://www.pexels.com/photo/30672371/",
-      requirement: "Ukończ wszystkie 45 poziomów Sowich Trójek.",
+      requirement: "Ukończ poziom 45 Sowich Trójek (trzy pierwsze rozdziały).",
       goals: [["trojkiLevels", 45]],
     },
   ]);

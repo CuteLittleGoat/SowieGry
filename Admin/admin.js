@@ -3,7 +3,7 @@
 // historia. Listy pokazują ostatnie 30 dni (uwagi właściciela z 2026-11-30).
 // Dane wyłącznie przez SowieCloud (`SowieCloud.bank` — shared/sowie-cloud.js); hasło „KoziAdmin” jest w kodzie
 // (decyzja właściciela — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń).
-import { PACKAGES, itemById, packageById, vipLevel } from "../shared/meta/wypluffki.js";
+import { PACKAGES, itemById, packageById, stockLabel, vipLevel } from "../shared/meta/wypluffki.js";
 
 const cloud = window.SowieCloud;
 const bank = cloud?.bank;
@@ -123,8 +123,14 @@ function renderWallet() {
   if (!wallet) return;
   const vip = vipLevel(wallet.wydano);
   $("[data-admin-saldo]").textContent = formatNumber(wallet.saldo);
+  // Zapasy zakupów wielokrotnych (od 2026-12-01 — np. ruchy do trybu bez końca Sowich Trójek); puste się nie pokazują.
+  const stocks = Object.entries(wallet.zapasy || {})
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => `${stockLabel(key)}: ${formatNumber(count)}`);
   $("[data-admin-stats]").textContent =
-    `Doładowano ${formatNumber(wallet.doladowano)} · Wydano ${formatNumber(wallet.wydano)} · VIP: ${vip.label}`;
+    `Doładowano ${formatNumber(wallet.doladowano)} · Wydano ${formatNumber(wallet.wydano)} · VIP: ${vip.label}${
+      stocks.length ? ` · Zapasy — ${stocks.join(", ")}` : ""
+    }`;
   const bought = Object.entries(wallet.kupione || {})
     .filter(([, entry]) => isRecent(entry.at))
     .sort((a, b) => b[1].at - a[1].at);

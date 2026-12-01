@@ -4,6 +4,9 @@
 ułożyć **trzy takie same w rzędzie albo w kolumnie**. Sówka siedzi na gałęzi obok planszy i cieszy się z każdej
 trójki — im większe combo, tym większa radość.
 
+**Nowe od 1 grudnia 2026:** trzy nowe rozdziały (**90 poziomów**), nowa przeszkoda **Dymek Pracu**, **tryb bez końca**
+i **ruchy za Wypluffki** do trybu bez końca (opis niżej: „Tryb bez końca” i „Ruchy za Wypluffki”).
+
 ## Jak zacząć
 
 - W menu SowieGry, w zakładce **Gry**, znajdź kartę **Sowie Trójki** (szósty przystanek „6. Las”, znaczek „Nowe!”) i stuknij **Graj**.
@@ -17,7 +20,10 @@ trójki — im większe combo, tym większa radość.
 
 - Postęp **zapisuje się w chmurze sam**: po każdym końcu poziomu (wygranej i przegranej) i gdy przejdziesz do innej
   aplikacji. Zapisują się otwarte poziomy, gwiazdki i najlepszy wynik każdego poziomu, liczniki (wygrane, wyklute
-  pisklęta, najlepsze combo, moce) i obejrzane karty „Nowość”.
+  pisklęta, najlepsze combo, moce), obejrzane karty „Nowość” i **rekord trybu bez końca** (zapisuje się już po każdym
+  ukończonym etapie i na końcu wędrówki).
+- **Kto przed aktualizacją ukończył poziom 45**, ma od razu otwarty **poziom 46** (pierwszy poziom Sowiego Lasu) —
+  nic nie trzeba robić.
 - Na początku otwarty jest **poziom 1** — **każda wygrana otwiera następny poziom**. Na poziomie zostają **najlepsze
   gwiazdki ze wszystkich podejść**: słabsza gra niczego nie zabiera.
 - **Dwa telefony:** gdy grasz na dwóch urządzeniach, gra łączy oba zapisy — zostaje więcej gwiazdek i dalszy
@@ -27,24 +33,30 @@ trójki — im większe combo, tym większa radość.
 ## Trójki w menu SowieGry
 
 - **Rekordy:** zakładka **Sowa** → **Rekordy** → Sowie Trójki: najwyższy poziom, gwiazdki, poziomy na 3 gwiazdki,
-  najlepsze combo i wyklute pisklęta.
+  najlepsze combo, wyklute pisklęta, rekord trybu bez końca i najdalszy etap.
 - **Sowia Akademia** — zadania dnia: „Wygraj 2 poziomy w Sowich Trójkach”, „Zrób combo ×4 w Sowich Trójkach”,
   „Sprowadź jajko do gniazda w Sowich Trójkach”; osiągnięcia: **Trójkowa sówka** (3 gwiazdki na 15 poziomach)
   i **Sowie gniazdo** (10 wyklutych piskląt). Wejście do gry liczy się też do osiągnięcia **Pierwsze kroki**
   (zagraj w każdą z sześciu gier).
 - **Galeria** — trzy zdjęcia za Trójki: **Pisklę puszczyka** (wykluj 10 piskląt), **Fioletowy storczyk** (zbierz
-  60 gwiazdek) i **Kozioł z profilu** (ukończ wszystkie 45 poziomów). Do zdjęcia „Odwiedź każdą z sześciu gier”
-  liczy się też wejście do Trójek.
+  60 gwiazdek) i **Kozioł z profilu** (ukończ poziom 45 — trzy pierwsze rozdziały; kto ma to zdjęcie, ma je dalej).
+  Do zdjęcia „Odwiedź każdą z sześciu gier” liczy się też wejście do Trójek.
 - **Powtórz samouczki we wszystkich grach** (zakładka **Sowa**) pokaże znowu karty „Nowość” także w Trójkach.
 
 ## Mapa poziomów
 
-Mapa to **ścieżka przez Sowi Las** w trzech rozdziałach po 15 poziomów:
+Mapa to **ścieżka przez Sowi Las** w sześciu rozdziałach po 15 poziomów:
 
 1. **Sowia Łąka** (poziomy 1–15) — nauka: zamiana, Pióro, combo, karteczki Pracu, Bąbel, Pisklę, skrzynie Amic,
    jajka i Tęczowy liść (poziom 10), taśma Amic.
 2. **Ogródek Sówki** (16–30) — kanister Amic (poziom 19), telefon Pracu (poziom 25), plansze z dziurami.
 3. **Staw Humbaka** (31–45) — wszystko razem, w trudniejszych układach.
+4. **Sowi Las** (46–60) — nowość: **Dymek Pracu** (poziom 46).
+5. **Kozie Góry** (61–75) — plansze w kształcie gór i dolin (dziury u góry albo u dołu planszy).
+6. **Nocne Niebo** (76–90) — wszystko razem; finał na poziomie 90.
+
+**Każdy poziom da się przejść na trzy gwiazdki bez dodatkowych ruchów** — trzy gwiazdki to sprawa dobrej gry, a nie
+zakupów. Na górze mapy jest karta **∞ Bez końca** (tryb bez końca — opis niżej).
 
 Przy każdym rozdziale widać zdobyte gwiazdki (np. „★ 12 / 45”), a pod numerem poziomu — gwiazdki tego poziomu.
 Zamknięte poziomy mają kłódkę — otwiera je wygrana na poprzednim. Bieżący poziom (najdalszy otwarty) pulsuje,
@@ -129,11 +141,15 @@ z sąsiednim kafelkiem. Moc trafiona inną mocą też wybucha (reakcja łańcuch
   telefon dzwoni i przykleja **nową karteczkę** na sąsiednim kafelku.
 - **Taśma Amic** (biało-czerwony krzyżyk na kafelku) — takiego kafelka nie przesuniesz. Ułóż go w trójkę albo
   traf mocą — taśma pęka i kafelek znowu jest zwykły.
+- **Dymek Pracu** (szara chmurka z dużym „?” i czerwonym dymkiem „Pracu pracu!” w rogu; od poziomu 46) — zasłania
+  kafelek, więc **nie widać, jaki to rodzaj**. Kafelek pod dymkiem spada i przesuwa się jak zwykły i może wejść
+  do trójki (choć tego nie widać). Ułóż trójkę **tuż obok** — dymek się rozwiewa, a kafelek zostaje; dymek znika też,
+  gdy kafelek wejdzie do trójki albo trafi go moc.
 - **Jajko i gniazdo** — sprowadź jajko na sam dół, do **gniazda**: wykluje się pisklę i poleci do Sówki.
 - **Dziury** — puste miejsca na planszy; kafelki zsuwają się obok nich ukosem.
 
 Cele poziomu: **Zbierz** kafelki danego rodzaju, **Zdobądź** punkty, **Zerwij** karteczki, **Rozbij** skrzynie,
-**Wyłącz** telefony, **Sprowadź** jajka do gniazda. Poziom może mieć 1–3 cele.
+**Wyłącz** telefony, **Sprowadź** jajka do gniazda, **Rozwiej** dymki Pracu. Poziom może mieć 1–3 cele.
 
 Jeśli na planszy nie ma żadnego ruchu, **Sówka sama ją miesza** („Pomieszam!”) — bez kary.
 
@@ -159,11 +175,52 @@ Jeśli na planszy nie ma żadnego ruchu, **Sówka sama ją miesza** („Pomiesza
 - **Przegrana:** okno „Ojej, zabrakło ruchów” mówi, czego brakowało. **Nie ma żyć ani czekania** — przycisk
   **Spróbuj jeszcze raz** od razu zaczyna poziom od nowa.
 
+## Tryb bez końca
+
+- **Gdzie:** karta **∞ Bez końca** na samej górze mapy. Otwiera się po **wygraniu poziomu 15** (do tego czasu ma
+  kłódkę i napis „Odblokujesz po poziomie 15”). Stuknij **Graj**.
+- **Jak to działa:** wędrówka to **etapy jeden po drugim**. Każdy etap to **losowa plansza** z celem (albo dwoma–trzema
+  celami) — jak zwykły poziom. Na start masz **20 ruchów**. Gdy zrobisz cel etapu: napis „Etap 3 ✓ +8 ruchów”,
+  Sówka tańczy, pojawia się **nowa plansza**, a **niewykorzystane ruchy przechodzą dalej** i dochodzą nowe (na
+  początku 9, potem coraz mniej — najmniej 3).
+- **Coraz trudniej:** z każdym etapem są większe cele i nowe przeszkody: karteczki Pracu od etapu 2, skrzynie Amic
+  od 3, jajka od 4, taśma od 5, Dymek Pracu od 6, kanistry od 7, telefony Pracu od 9; więcej warstw i rodzajów
+  kafelków. Przeszkoda, której jeszcze nie znasz, ma przed etapem kartę „Nowość”.
+- **Bez gwiazdek** — liczą się **punkty** (jak na poziomach, plus 300 × numer etapu za każdy ukończony etap). Na
+  górze ekranu widać „Bez końca · etap N”, a pasek gwiazdek jest schowany.
+- **Koniec ruchów:** raz na wędrówkę działa **prezent od Sówki** (+3 ruchy, gdy cel etapu jest zrobiony w ¾). Potem
+  okno **„Ojej, koniec ruchów”** z etapem, punktami i rekordem. Możesz:
+  - **Weź 5 ruchów z zapasu** — gdy masz ruchy w zapasie (kupione za Wypluffki — niżej),
+  - **Kup 5 ruchów · 99 Wypluffków** — gdy zapas jest pusty (kupujesz i od razu grasz dalej),
+  - **Zakończ wędrówkę** — okno z wynikiem, „Nowy rekord! 🎉” albo rekordem, przyciski **Mapa** i **Jeszcze raz**.
+    Zamknięcie okna krzyżykiem też kończy wędrówkę.
+- **Wyjście w trakcie** (przycisk **Mapa**, wybór poziomu, „Wyjdź do menu” albo „Zacznij od nowa” w pauzie) kończy
+  wędrówkę — **wynik i rekord się liczą**.
+- **Rekord** widać na karcie na mapie („Rekord: 12 340 · etap 7”) i w **Rekordach** w menu.
+- **Tryb Przytulny** działa też tutaj: zamiast końca ruchów Sówka dokłada 5 ruchów — wędrówka trwa, dopóki jej nie
+  zakończysz (przycisk **Mapa**).
+
+## Ruchy za Wypluffki
+
+- Ruchy za Wypluffki działają **tylko w trybie bez końca**. Na poziomach z gwiazdkami ruchów nie da się kupić — tam
+  wszystko zależy od gry (trzy gwiazdki są możliwe bez dodatkowych ruchów).
+- **Gdzie kupić:**
+  - w **Sowim Butiku** w Sowiej Dziupli → zakładka **Gry** → **Sowie Trójki**: **Garść ruchów** (+5 ruchów,
+    99 Wypluffków) i **Worek ruchów** (+15 ruchów, 249 Wypluffków). Każdą paczkę można kupować **wiele razy** — na
+    kafelku widać „W zapasie: N”, a na paragonie stan zapasu po zakupie. Ruchy trafiają do **zapasu** i czekają;
+  - w grze, w oknie „Ojej, koniec ruchów”, gdy zapas jest pusty: **Kup 5 ruchów** (kupujesz i ruchy od razu wracają
+    do gry).
+- **Zapas jest wspólny dla wszystkich telefonów** (jest w Sowim Banku). W oknie końca ruchów bierzesz z niego po 5.
+- Do zakupu i do wzięcia ruchów z zapasu potrzebny jest internet (Sowi Bank). Bez sieci okno mówi „Sowi Bank jest
+  offline” i zostaje tylko „Zakończ wędrówkę”.
+- W **wyciągu z konta** (Butik → Wypluffki → Wyciąg z konta) zakup wygląda tak: „Zakup · Garść ruchów (+5)”.
+- Poza oknem końca ruchów Wypluffków w grze nie widać — żadnych reklam ani okienek w trakcie gry.
+
 ## Tryb Przytulny
 
 W pauzie → **Ustawienia** włączysz **Tryb Przytulny**. Wtedy **nie da się przegrać**: gdy skończą się ruchy,
 Sówka dokłada **5 ruchów** („Dokładam 5 ruchów — graj spokojnie!”), a podpowiedź pojawia się już po 3 sekundach.
-Przełącznik działa od razu, także w trwającym poziomie.
+Przełącznik działa od razu, także w trwającym poziomie i w trybie bez końca.
 
 ## Pauza
 
@@ -188,6 +245,8 @@ Sówka. Licznik klatek pokażesz, dopisując do adresu **`?perf=1`** (np. `Sowie
   „Nowość”. **Uwaga:** to zwykła gra — wynik zapisze się w Twoim postępie (wygrana na poziomie 7 otworzy poziomy
   do 8.). Do prób bez zapisu dopisz `&cloud=memory`.
 - `SowieTrojki/?cloud=memory` — gra bez połączenia z chmurą (pamięć karty, nic nie trafia do bazy).
-- Testy automatyczne gry: `npm run test:unit` (pliki `tests/unit/trojki-*.test.mjs`) i `npm run test:e2e`
-  (plik `tests/e2e/telefon/trojki.spec.js` — telefony w pionie i poziomie, na emulatorze Firestore).
+- Testy automatyczne gry: `npm run test:unit` (pliki `tests/unit/trojki-*.test.mjs`, w tym
+  `trojki-bez-konca.test.mjs`) i `npm run test:e2e` (plik `tests/e2e/telefon/trojki.spec.js` — telefony w pionie
+  i poziomie, na emulatorze Firestore; zakup ruchów w Butiku — `tests/e2e/telefon/dziupla.spec.js`).
+- Strojenie poziomów symulatorem: `node scripts/trojki-strojenie.mjs 100 46,47,48` (ruchy i progi gwiazdek).
 - Pomiar płynności: `node scripts/perf-bench.cjs --gry trojki --cpu 1,4` (po `npm run serve`).

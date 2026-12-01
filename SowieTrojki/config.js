@@ -78,8 +78,8 @@ export const BLOCK_INFO = Object.freeze({
   phone: { name: "telefon Pracu", forms: ["telefon Pracu", "telefony Pracu", "telefonów Pracu"], maxLayers: 2 },
 });
 
-// Cele poziomu (rozdz. 7.2).
-export const GOAL_TYPES = Object.freeze(["score", "collect", "notes", "crates", "phones", "eggs"]);
+// Cele poziomu (rozdz. 7.2); od 2026-12-01 także „Rozwiej dymki Pracu” (rozdział 4 — Dymek Pracu na kafelku).
+export const GOAL_TYPES = Object.freeze(["score", "collect", "notes", "crates", "phones", "eggs", "fogs"]);
 export const GOAL_VERBS = Object.freeze({
   score: "Zdobądź",
   collect: "Zbierz",
@@ -87,15 +87,19 @@ export const GOAL_VERBS = Object.freeze({
   crates: "Rozbij",
   phones: "Wyłącz",
   eggs: "Sprowadź",
+  fogs: "Rozwiej",
 });
 export const EGG_FORMS = Object.freeze(["jajko", "jajka", "jajek"]);
+export const FOG_FORMS = Object.freeze(["dymek Pracu", "dymki Pracu", "dymków Pracu"]);
 
 // Punkty (rozdz. 6.4).
 export const POINTS = Object.freeze({
   tile: 20, // × numer kaskady przy dopasowaniu; zbity mocą — 20
   layer: 50, // warstwa przeszkody
   egg: 500, // jajko w gnieździe
+  fog: 50, // rozwiany Dymek Pracu (jak warstwa przeszkody)
   finaleMove: 100, // każdy ruch zamieniony w Humbaczym Finale
+  stage: 300, // tryb bez końca: ukończony etap — 300 × numer etapu
 });
 
 // Radość Sówki (rozdz. 8.4): +1 za kafelek × numer kaskady, +5 za powstałą moc, +8 za odpaloną moc, +12 za
@@ -131,6 +135,7 @@ export function goalText(goal) {
   if (goal.type === "score") return `Zdobądź ${formatPl(count)} punktów`;
   if (goal.type === "collect") return `Zbierz ${count} ${plural(count, KIND_INFO[goal.kind]?.forms || ["", "", ""])}`;
   if (goal.type === "eggs") return `Sprowadź ${count} ${plural(count, EGG_FORMS)} do gniazda`;
+  if (goal.type === "fogs") return `Rozwiej ${count} ${plural(count, FOG_FORMS)}`;
   const block = { notes: "note", crates: "crate", phones: "phone" }[goal.type];
   return `${GOAL_VERBS[goal.type]} ${count} ${plural(count, BLOCK_INFO[block].forms)}`;
 }

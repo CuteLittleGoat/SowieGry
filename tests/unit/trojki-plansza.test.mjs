@@ -319,6 +319,8 @@ test("2000 losowych ruchów na losowych planszach z przeszkodami, dziurami, taś
     ["#......#", "........", "..KK....", "...S....", "....D...", "C.......", "...t....", "..GG...."],
     [".....#..", "..T.....", "...J....", "........", "..BB....", "........", "#......#", "GGG.GGGG"],
     ["........", "........", "...##...", "...##...", "........", "..KDK...", "........", "........", "........"],
+    // Od 2026-12-01: Dymek Pracu (kafelki pod dymkiem) z telefonem i karteczkami.
+    ["..?..?..", ".?....?.", "...T....", "?.K..K.?", "........", ".?.??.?.", "........", "...##...", "........"],
   ];
   let moves = 0;
   let shuffles = 0;
@@ -359,6 +361,8 @@ test("cele słowami i polska liczba mnoga", () => {
   assert.equal(goalText({ type: "crates", count: 3 }), "Rozbij 3 skrzynie Amic");
   assert.equal(goalText({ type: "eggs", count: 2 }), "Sprowadź 2 jajka do gniazda");
   assert.equal(goalText({ type: "phones", count: 1 }), "Wyłącz 1 telefon Pracu");
+  assert.equal(goalText({ type: "fogs", count: 10 }), "Rozwiej 10 dymków Pracu");
+  assert.equal(goalText({ type: "fogs", count: 3 }), "Rozwiej 3 dymki Pracu");
   assert.equal(goalText({ type: "score", count: 1500 }), "Zdobądź 1500 punktów");
   assert.match(goalText({ type: "score", count: 12500 }), /^Zdobądź 12\s500 punktów$/);
 });

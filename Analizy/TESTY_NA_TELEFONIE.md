@@ -20,6 +20,9 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| T10  | Sowie Trójki: rozdziały 4–6 (poziom 46 otwarty po 45), Dymek Pracu                                          | 2026-12-01 |
+| T11  | Sowie Trójki: tryb bez końca — etapy, rekord, koniec wędrówki                                               | 2026-12-01 |
+| T12  | Ruchy za Wypluffki: Sowi Butik (kilka zakupów) i „Koniec ruchów” w trybie bez końca                          | 2026-12-01 |
 | F8   | Sowia Farma — **pełny podgląd** (F2–F8): wnętrza, ulica, ekwipunek, szkodniki i pogoda, pory roku, festyn, zadania wujka, ozdoby, dźwięk | 2026-12-01 |
 | F3   | Sowia Farma: Sówka nie ląduje na ścianie, stuknięcie w dom, przeciąganie palcem przez dom (okrąża)       | 2026-11-30 |
 | AP   | Panel admina: kolejka i zakupy z 30 dni, zwijane „Ostatnie zakupy gracza”, przycisk „Reset” ogłoszenia      | 2026-11-30 |
@@ -43,6 +46,60 @@ Test **F1** (Sowia Farma) — zaliczony 2026-11-30 („Do Farmy nie mam uwag. Ws
 Sówki w Farmie) i **AP** (panel admina) są niezależne od pozostałych — można je zrobić w dowolnej chwili. Test **F8**
 to jedna runda testów całego podglądu Farmy (Twoja decyzja: „Testy zrobię raz jak już wdrożymy całość”) — zawiera też
 kroki z F3.
+
+Testy **T10–T12** (Sowie Trójki, 2026-12-01) najlepiej po kolei; T12 potrzebuje Wypluffków na koncie (co najmniej
+ok. 350 — doładuj w panelu admina, jeśli trzeba).
+
+---
+
+## T10 — Sowie Trójki: rozdziały 4–6 i Dymek Pracu (od 2026-12-01)
+
+1. Otwórz Sowie Trójki (karta „Las” w Dziupli). Odśwież dwa razy.
+2. Na mapie przewiń w dół: **sześć rozdziałów** — 4. Sowi Las (zielony), 5. Kozie Góry (szaroniebieski), 6. Nocne
+   Niebo (granatowy z jasnym tytułem). **Powinno być:** jeśli wcześniej był ukończony poziom 45, **poziom 46 jest
+   otwarty i pulsuje**, a 47 ma kłódkę.
+3. Stuknij poziom 46 → „Graj”. **Powinno być:** karta „Nowość: Dymek Pracu” i cel „Rozwiej 10 dymków Pracu” (u góry
+   ikonka czerwonego dymku z liczbą 10). Na planszy szare chmurki z „?” — nie widać, jaki kafelek jest pod spodem.
+4. Ułóż trójkę tuż obok chmurki. **Powinno być:** chmurka znika z szarymi drobinkami, a pod nią jest zwykły kafelek;
+   liczba przy celu maleje.
+5. Zagraj poziom do końca (wygrana albo przegrana — bez znaczenia). Napisz, czy dymki są czytelne i czy poziom nie
+   jest za trudny.
+
+## T11 — Sowie Trójki: tryb bez końca (od 2026-12-01)
+
+1. Na samej górze mapy karta **„∞ Bez końca”**. **Powinno być:** przycisk „Graj” (jeśli poziom 15 jest ukończony;
+   inaczej kłódka „Poziom 15”).
+2. Stuknij „Graj”. **Powinno być:** napis u góry „Bez końca · etap 1”, 20 ruchów, **bez paska gwiazdek** przy
+   punktach; Sówka mówi „Wędrujemy bez końca!”.
+3. Zrób cel etapu. **Powinno być:** napis „Etap 1 ✓ +9 ruchów”, Sówka tańczy, po chwili **nowa plansza** („etap 2”),
+   ruchy, które zostały, dodane do nowych. Na etapie 2 pojawią się karteczki Pracu (jeśli karta „Nowość” o nich była
+   już kiedyś — nie pokaże się drugi raz).
+4. Graj, aż skończą się ruchy. **Powinno być:** raz może się zdarzyć „Prawie! Masz ode mnie 3 ruchy!”; potem okno
+   **„Ojej, koniec ruchów”** z etapem, punktami i rekordem.
+5. Stuknij **„Zakończ wędrówkę”**. **Powinno być:** okno „Nowy rekord!” (za pierwszym razem) z punktami i etapem,
+   przyciski „Mapa” i „Jeszcze raz”. Po „Mapa” na karcie „∞ Bez końca” jest „Rekord: … · etap …”.
+6. Zacznij jeszcze raz i w trakcie wędrówki stuknij **„Mapa”** u góry. **Powinno być:** wynik się liczy (rekord
+   zostaje albo rośnie).
+7. Menu → Rekordy → Sowie Trójki: **„Rekord trybu bez końca”** i **„Najdalszy etap bez końca”**.
+
+## T12 — Ruchy za Wypluffki: Butik i „Koniec ruchów” (od 2026-12-01)
+
+1. W Sowiej Dziupli stuknij liczbę Wypluffków → Sowi Butik → zakładka **Gry** → **Sowie Trójki**. **Powinno być:**
+   kafelki „Garść ruchów” (99) i „Worek ruchów” (249) z napisem „W zapasie: 0” (huśtawka, złota gałąź i ramka Disco —
+   „Wkrótce”).
+2. Kup „Garść ruchów”. **Powinno być:** w oknie potwierdzenia opis „+5 ruchów do trybu bez końca…” (bez „To tylko
+   wygląd”), paragon z wierszem „Ruchy w trybie bez końca (Sowie Trójki) — w zapasie: 5”, po zamknięciu kafelek
+   „W zapasie: 5” i przycisk **dalej aktywny** (nie „Masz ✓”).
+3. Kup ją **drugi raz**. **Powinno być:** „W zapasie: 10”. Wyciąg z konta (zakładka Wypluffki): dwa wpisy „Zakup ·
+   Garść ruchów (+5)”.
+4. Otwórz Sowie Trójki → „∞ Bez końca” → graj, aż skończą się ruchy. **Powinno być:** w oknie „Ojej, koniec ruchów”
+   napis „Zapas ruchów: 10…” i przycisk **„Weź 5 ruchów z zapasu”** — po stuknięciu napis „+5 ruchów”, gra toczy się
+   dalej, a na dole komunikat „Z zapasu: +5 ruchów. W zapasie: 5.”.
+5. Zużyj zapas do zera (powtórz krok 4). Przy kolejnym końcu ruchów **powinno być:** „Zapas ruchów: 0…” i przycisk
+   **„Kup 5 ruchów · 99 Wypluffków”** — po stuknięciu gra toczy się dalej, a saldo w Dziupli jest mniejsze o 99.
+6. W panelu admina (`Admin/`) przy saldzie widać zapas („Zapasy — Ruchy w trybie bez końca (Sowie Trójki): …”),
+   gdy nie jest pusty, a w historii — zakupy.
+7. Na zwykłym poziomie (np. 46) przy końcu ruchów **nie ma** żadnego kupowania — tylko „Spróbuj jeszcze raz”.
 
 ---
 

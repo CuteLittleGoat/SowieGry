@@ -1394,6 +1394,13 @@ body.dziupla {
   font-weight: 700;
 }
 
+/* Rzecz wielokrotna (zapas w portfelu — np. ruchy do trybu bez końca Sowich Trójek): ile sztuk jest w zapasie. */
+.dz-tile-stock {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--zloto-ciemne, #8a6a00);
+}
+
 .dz-tile-price s {
   opacity: 0.6;
   font-weight: 500;

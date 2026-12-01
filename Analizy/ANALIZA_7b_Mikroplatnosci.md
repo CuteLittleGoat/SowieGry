@@ -9,6 +9,10 @@
 > zasada „nic nie ginie”: [`ANALIZA_4`, rozdz. 2](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md); lekcja zapisu
 > Butiku: uwaga G3.
 
+**2026-12-01 — zakupy wielokrotne (zapasy) wdrożone** przy aktualizacji Sowich Trójek: ruchy do trybu bez końca
+(wyjątek „ruchy” — rozdz. 10, punkt 5) i wspólny mechanizm dla rzeczy kupowanych wiele razy (nasiona i narzędzia Farmy
+w W8) — [rozdz. 12.5](#125-zakupy-wielokrotne--zapasy-wdrożone-2026-12-01). Reguły Firestore bez zmian.
+
 Pierwsza wersja (2026-11-24) powstała jako jedyny nowy plik. Tego samego dnia przyszły Twoje uwagi i odpowiedzi —
 są wpisane w tej wersji (rozdz. 1 i 19), a numery uwag i stan prac — w `UWAGI_WLASCICIELA.md` (W1, W1a–W1c, D1a, A1)
 i `STAN_PRAC.md` (punkt 0.8). Testy na telefonie dopiszę do `TESTY_NA_TELEFONIE.md` przy budowie.
@@ -575,6 +579,13 @@ Otwarcie jajka to krótka animacja pękającej skorupki.
    bez gwiazdek); poziomy z gwiazdkami — także nowe — muszą dać się przejść na 3 gwiazdki bez dodatkowych ruchów, więc
    zasada „bez płać, żeby wygrać” zostaje tam, gdzie są gwiazdki. Wiersz „ruchy… w Sowich Trójkach” w tabeli wyżej
    dotyczy poziomów z gwiazdkami; przy aktualizacji Trójek test katalogu dostanie wyjątek „ruchy — tryb bez końca”.
+   **Wdrożone 2026-12-01:** „Garść ruchów” (+5, 99 ●) i „Worek ruchów” (+15, 249 ●) — `trojki:ruchy-5`
+   i `trojki:ruchy-15`, `wyjatek: "ruchy"`, zakupy wielokrotne do wspólnego zapasu `trojki:ruchy` (rozdz. 12.5).
+   Ruchy bierze się z zapasu (po 5) albo kupuje od razu („Kup 5 ruchów · 99 Wypluffków”) **tylko w oknie „Ojej,
+   koniec ruchów” trybu bez końca** — to jedyne miejsce w grach, gdzie widać Wypluffki; bez okienek w trakcie gry,
+   bez odliczania i bez przypominania („Parodia, ale bez natręctwa”). Żyć nie ma i nie będzie (Analiza 5, decyzja 4).
+   Test katalogu dopuszcza wyjątki `polka` i `ruchy` (ruchy — tylko rodzaj `trojki`, rzecz wielokrotna z zapasem
+   `trojki:ruchy`).
 
 **Test automatyczny pilnuje tego katalogu:** każda rzecz za Wypluffki należy do kategorii „wygląd” albo do listy dwóch
 wyjątków (lista dozwolonych rodzajów) i nie ma żadnego pola, które gry czytają jako działanie (mnożnik, czas, liczba, zasięg).
@@ -679,6 +690,38 @@ wolisz zrobić to sam, pola są w rozdz. 18, krok 6.
 | **Kopia zapasowa** | `scripts/kopia-firestore.mjs` obejmie też portfel i obie podkolekcje |
 | **Testy** | tylko emulator Firestore oraz pamięć (`?cloud=memory` ma udawany portfel z hakiem „doładuj” do testów); produkcyjnej bazy testy nie dotykają |
 | **Koszt** | kilka odczytów i zapisów dziennie — daleko od darmowych limitów (50 000 odczytów i 20 000 zapisów dziennie) |
+
+### 12.5. Zakupy wielokrotne — zapasy (wdrożone 2026-12-01)
+
+Prośba właściciela z 2026-12-01: „W sklepie będę chciał też więcej jednorazowych przedmiotów. Jest to zawarte
+w dokumentacji dotyczącej Sowiej Farmy. (…) Przykładowo nasiona i narzędzia mają być kupowane wielokrotnie.” Dotąd każda
+rzecz za Wypluffki kupowała się **raz** (dziennik `kupione`, drugi zakup — „Masz już tę rzecz”). Teraz jest drugi
+rodzaj rzeczy — **wielokrotne** (zużywalne):
+
+| | Rzecz jednorazowa („na zawsze”) | Rzecz wielokrotna (zapas) |
+| --- | --- | --- |
+| Katalog | zwykły wpis | `powtarzalny: true`, `paczka: N` (sztuki na zakup), opcjonalnie `zapas: "<klucz>"` (wspólny zapas kilku paczek) |
+| Portfel | `kupione[id] = { at, cena }` | `zapasy[klucz] = liczba sztuk` (nowe pole; klucz jak id rzeczy) |
+| Zakup | `cloud.bank.buy({ id, price })` — drugi raz „owned” | `cloud.bank.buyStock({ id, price, key, amount, use })` — zawsze można jeszcze raz; `use` — sztuki zużyte od razu |
+| Zużycie | — | `cloud.bank.useStock({ key, amount })` — transakcja, za mało sztuk → „zapas” |
+| Butik | „Masz ✓” / „Załóż” | „W zapasie: N” i „Kup” zostaje; paragon ze stanem zapasu |
+| Wyciąg | „Zakup · Lodowa” | „Zakup · Garść ruchów (+5)” (wpis z `ilosc`) |
+| Oferta dnia, jajko, zwrot w panelu | tak | nie (oferta dnia i jajko tylko rzeczy „na zawsze”; zwrot — korekta ręczna w panelu) |
+| VIP (`wydano`) | liczy się | liczy się |
+
+Zasady bezpieczeństwa danych (produkcja): **reguły Firestore bez zmian** — sprawdzają `schemaVersion` i `saldo ≥ 0`,
+a `zapasy` to nowe pole portfela zapisywane jak reszta (zapis z łączeniem — `merge`), więc starsze strony (Dziupla
+z pamięci PWA) go nie kasują, a `normalizeWallet` zostawia nieznane pola. Zakup i zużycie to transakcje — dwa telefony
+naraz nie wydadzą tych samych Wypluffków ani nie zużyją tej samej sztuki. Strona gry nie ma nasłuchu portfela, więc
+przed pokazaniem zapasu czyta portfel świeżo z serwera (`cloud.bank.load({ fresh: true })`).
+
+Rzeczy wielokrotne w katalogu (2026-12-01): `trojki:ruchy-5` (Garść ruchów, +5, 99 ●), `trojki:ruchy-15` (Worek
+ruchów, +15, 249 ●) — wspólny zapas `trojki:ruchy`; `farma:nasiona-kalafior` (`paczka: 10`, w sprzedaży dopiero
+z Farmą). W W8 do tego mechanizmu dochodzą narzędzia Farmy (`paczka: 50` użyć) i Wypluffkowy nawóz jakości (`paczka:
+10`) — jak odbierać zapasy w Farmie: [Analiza 8, rozdz. 15.3](ANALIZA_8_Nowa_gra_Sowia_Farma.md). Kod:
+`shared/meta/wypluffki.js` (`isRepeatable`, `stockKey`, `packSize`, `stockOf`, `stockItems`, `stockLabel`,
+`useStock`, `buyItem(…, { use })`), `shared/sowie-cloud.js` (`bank.buyStock`, `bank.useStock`, `bank.stock`,
+`bank.load({ fresh })`), `shared/dziupla/butik.js` (kafelek, paragon, wyciąg), `Admin/admin.js` (zapasy w statystykach).
 
 ---
 
@@ -992,6 +1035,8 @@ dopisujemy (nic nie ginie). Ceny według rady (decyzja 3); po pierwszych tygodni
 | Sowie Trójki | Huśtawka zamiast gałęzi | 399 | R |
 | Sowie Trójki | Złota gałąź | 499 | E |
 | Sowie Trójki | Ramka planszy „Disco” (kafelki bez zmian) | 599 | E |
+| Sowie Trójki (od 2026-12-01) | **Garść ruchów** — +5 ruchów do trybu bez końca (zakup wielokrotny, wyjątek „ruchy”) | 99 | R |
+| Sowie Trójki (od 2026-12-01) | **Worek ruchów** — +15 ruchów do trybu bez końca (zakup wielokrotny, wyjątek „ruchy”) | 249 | E |
 | Sowia Farma (W8) | Konewka-czajniczek | 399 | R |
 | Sowia Farma (W8) | Złota motyka-łopatka · Sierp-księżyc · Strach-Sowa Pirat | 499 | E |
 | Sowia Farma (W8) | Strach-robot | 599 | E |

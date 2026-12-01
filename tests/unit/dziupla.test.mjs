@@ -298,6 +298,47 @@ test("Sowi Butik (W4): paragon, odliczanie oferty, wyciąg z konta, kantor", asy
   assert.match(KANTOR, /nieczynne.*Sowa ma zasady/);
 });
 
+test("Sowi Butik (2026-12-01): ruchy do trybu bez końca — zakup wielokrotny, zapas na kafelku, paragon i wyciąg", async () => {
+  const { shopTiles, tileButton, tileHtml, receiptHtml, historyHtml } = await import("../../shared/dziupla/butik.js");
+  const wallet = { saldo: 300, wydano: 0, kupione: {}, zapasy: { "trojki:ruchy": 20 } };
+  const tiles = shopTiles({
+    profile: {},
+    academy: { feathers: 0, level: 1 },
+    wallet,
+    cosmetics: {},
+    dayKey: "2026-12-01",
+  });
+  const small = tiles.find((tile) => tile.id === "trojki:ruchy-5");
+  const big = tiles.find((tile) => tile.id === "trojki:ruchy-15");
+  for (const tile of [small, big]) {
+    assert.equal(tile.section, "trojki");
+    assert.equal(tile.currency, "wypluffki");
+    assert.equal(tile.repeatable, true);
+    assert.equal(tile.owned, false);
+    assert.equal(tile.ready, true);
+    assert.equal(tile.stock, 20);
+    assert.equal(tile.stockKey, "trojki:ruchy");
+    assert.match(tileButton(tile), new RegExp(`data-buy="${tile.id}"`));
+    assert.match(tileHtml(tile), /W zapasie: 20/);
+  }
+  assert.equal(small.pack, 5);
+  assert.equal(big.pack, 15);
+  // Nawet gdy portfel „ma” paczkę w dzienniku (np. ręczny wpis), kafelek nie staje się „Masz ✓”.
+  const odd = shopTiles({
+    wallet: { ...wallet, kupione: { "trojki:ruchy-5": { at: 1, cena: 99 } } },
+    dayKey: "2026-12-01",
+  }).find((tile) => tile.id === "trojki:ruchy-5");
+  assert.equal(odd.owned, false);
+  const receipt = receiptHtml({ numer: 3, tile: { ...small, price: 99 }, saldo: 201, zapas: 25 });
+  assert.match(receipt, /Ruchy w trybie bez końca \(Sowie Trójki\) — w zapasie/);
+  assert.match(receipt, /data-receipt-stock>25</);
+  assert.doesNotMatch(receipt, /To tylko wygląd/);
+  assert.match(
+    historyHtml([{ rodzaj: "zakup", zmiana: -99, kod: "trojki:ruchy-5", ilosc: 5, at: 1 }]),
+    /Garść ruchów \(\+5\)/,
+  );
+});
+
 test("Sowi Bank w Dziupli (W4): „wpłynęło…” raz na doładowanie, ulotka oferty dnia", async () => {
   const { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } = await import("../../shared/dziupla/bank.js");
   const wallet = { ostatnieDoladowanie: { kwota: 550, notka: "Brawo!", kod: "HU-AAAA-AA", at: 2_000 } };

@@ -25,11 +25,18 @@ import {
   forSale,
   generateCode,
   isReady,
+  isRepeatable,
   itemById,
   ownedIds,
+  packSize,
   priceFor,
   requestTopUp,
   skinColors,
+  stockItems,
+  stockKey,
+  stockLabel,
+  stockOf,
+  useStock,
   vipLevel,
 } from "../../shared/meta/wypluffki.js";
 
@@ -100,6 +107,14 @@ test("normalizeWallet: liczby całkowite ≥ 0, dziennik zakupów, nieznane pola
   assert.deepEqual(wallet.zNowszejWersji, { x: 1 });
   assert.equal(normalizeWallet(null).saldo, 0);
   assert.equal(normalizeWallet({ ostatnieDoladowanie: { kwota: 5 } }).ostatnieDoladowanie.kod, null);
+});
+
+test("normalizeWallet (2026-12-01): zapasy — klucze jak id rzeczy, liczby całkowite ≥ 0, brak pola — pusta mapa", () => {
+  assert.deepEqual(normalizeWallet({ saldo: 5 }).zapasy, {});
+  assert.deepEqual(
+    normalizeWallet({ zapasy: { "trojki:ruchy": "15.8", "farma:nasiona-kalafior": -2, "zły klucz": 9 } }).zapasy,
+    { "trojki:ruchy": 15, "farma:nasiona-kalafior": 0 },
+  );
 });
 
 // --- panel admina ---------------------------------------------------------------------------------
@@ -276,6 +291,110 @@ test("prośba o doładowanie: poprawny kod i kwota; zły kod odrzucony", async (
   });
 });
 
+test("zakup wielokrotny (zapas): paczka za Wypluffki do zapasu, bez „owned”, użycie od razu, zużycie sztuk", async () => {
+  let online = true;
+  const { cloud, backend } = makeCloud({ online: () => online });
+  const pack = { id: "trojki:ruchy-5", price: 99, key: "trojki:ruchy", amount: 5 };
+  assert.deepEqual(await cloud.bank.buyStock(pack), { ok: false, reason: "brak-portfela" });
+  admin(cloud);
+  await cloud.bank.create({ prezent: 300 });
+  assert.deepEqual(await cloud.bank.buyStock({ ...pack, amount: 0 }), { ok: false, reason: "unknown" });
+  assert.deepEqual(await cloud.bank.buyStock({ ...pack, use: 6 }), { ok: false, reason: "unknown" });
+  assert.deepEqual(await cloud.bank.buyStock({ ...pack, key: "zły klucz" }), { ok: false, reason: "unknown" });
+  assert.deepEqual(await cloud.bank.buyStock(pack), {
+    ok: true,
+    saldo: 201,
+    id: "trojki:ruchy-5",
+    cena: 99,
+    key: "trojki:ruchy",
+    zapas: 5,
+    uzyto: 0,
+  });
+  // Drugi raz ta sama paczka — nie „owned”, zapas rośnie; nic w dzienniku `kupione`.
+  assert.equal((await cloud.bank.buyStock(pack)).zapas, 10);
+  assert.deepEqual(walletDoc(backend).kupione, {});
+  assert.equal(walletDoc(backend).wydano, 198);
+  assert.deepEqual(walletDoc(backend).zapasy, { "trojki:ruchy": 10 });
+  // Kup i od razu użyj („Kup 5 ruchów i graj dalej”): zapas bez zmian; potem za mało Wypluffków.
+  const used = await cloud.bank.buyStock({ ...pack, use: 5 });
+  assert.equal(used.saldo, 3);
+  assert.equal(used.zapas, 10);
+  assert.equal(used.uzyto, 5);
+  assert.deepEqual(await cloud.bank.buyStock(pack), { ok: false, reason: "saldo" });
+  // Wyciąg: zakupy z liczbą sztuk.
+  const purchases = historyDocs(backend).filter((entry) => entry.rodzaj === "zakup");
+  assert.equal(purchases.length, 3);
+  assert.ok(purchases.every((entry) => entry.kod === "trojki:ruchy-5" && entry.ilosc === 5 && entry.zmiana === -99));
+  // Zużycie z zapasu — transakcją; za mało sztuk — „zapas”; saldo bez zmian.
+  const saldo = walletDoc(backend).saldo;
+  assert.deepEqual(await cloud.bank.useStock({ key: "trojki:ruchy", amount: 4 }), {
+    ok: true,
+    key: "trojki:ruchy",
+    zapas: 6,
+    uzyto: 4,
+  });
+  assert.deepEqual(await cloud.bank.useStock({ key: "trojki:ruchy", amount: 7 }), { ok: false, reason: "zapas" });
+  assert.deepEqual(await cloud.bank.useStock({ key: "trojki:ruchy", amount: 0 }), { ok: false, reason: "unknown" });
+  assert.equal(walletDoc(backend).saldo, saldo);
+  await cloud.bank.load();
+  assert.equal(cloud.bank.stock("trojki:ruchy"), 6);
+  assert.equal(stockOf(cloud.bank.wallet(), "trojki:ruchy"), 6);
+  // Dwa telefony naraz nie zużyją tych samych sztuk.
+  const both = await Promise.all([
+    cloud.bank.useStock({ key: "trojki:ruchy", amount: 5 }),
+    cloud.bank.useStock({ key: "trojki:ruchy", amount: 5 }),
+  ]);
+  assert.deepEqual(
+    both.map((result) => result.ok),
+    [true, false],
+  );
+  online = false;
+  assert.deepEqual(await cloud.bank.buyStock(pack), { ok: false, reason: "offline" });
+  assert.deepEqual(await cloud.bank.useStock({ key: "trojki:ruchy", amount: 1 }), { ok: false, reason: "offline" });
+});
+
+test("buyItem rzeczy wielokrotnej: cena z katalogu (i promocji), paczka do wspólnego zapasu, bez oferty dnia", async () => {
+  assert.deepEqual(
+    stockItems("trojki:ruchy").map((entry) => [entry.id, packSize(entry)]),
+    [
+      ["trojki:ruchy-5", 5],
+      ["trojki:ruchy-15", 15],
+    ],
+  );
+  assert.equal(stockLabel("trojki:ruchy"), "Ruchy w trybie bez końca (Sowie Trójki)");
+  assert.equal(stockLabel("farma:nasiona-kalafior"), "Nasiona Kalafiora");
+  assert.equal(packSize(itemById("farma:nasiona-kalafior")), 10);
+  // Oferta dnia tylko z rzeczy „na zawsze” — przez cały rok bez rzeczy wielokrotnych.
+  for (let day = 0; day < 365; day += 1) {
+    const key = new Date(Date.UTC(2026, 0, 1) + day * 86_400_000).toISOString().slice(0, 10);
+    assert.equal(isRepeatable(itemById(dailyOfferId(key))), false, key);
+  }
+  const { cloud, backend } = makeCloud();
+  admin(cloud);
+  await cloud.bank.create({ prezent: 1000 });
+  await cloud.bank.load();
+  const first = await buyItem("trojki:ruchy-15", { cloud });
+  assert.equal(first.ok, true);
+  assert.equal(first.cena, 249);
+  assert.equal(first.zapas, 15);
+  await cloud.bank.load();
+  const second = await buyItem("trojki:ruchy-5", { cloud, use: 5 });
+  assert.equal(second.ok, true);
+  assert.equal(second.zapas, 15);
+  await cloud.bank.load();
+  assert.equal((await buyItem("trojki:ruchy-15", { cloud })).zapas, 30);
+  assert.equal(ownedIds(walletDoc(backend)).has("trojki:ruchy-15"), false);
+  assert.deepEqual(await useStock("trojki:ruchy", 30, { cloud }), {
+    ok: true,
+    key: "trojki:ruchy",
+    zapas: 0,
+    uzyto: 30,
+  });
+  assert.deepEqual(await useStock("trojki:ruchy", 1, {}), { ok: false, reason: "offline" });
+  // Kalafior Farmy (też wielokrotny) — dopiero po wdrożeniu Farmy.
+  assert.deepEqual(await buyItem("farma:nasiona-kalafior", { cloud }), { ok: false, reason: "niedostepne" });
+});
+
 // --- katalog (shared/meta/wypluffki.js) ------------------------------------------------------------------
 
 test("katalog: unikalne id, znane rodzaje i rzadkości, ceny całkowite, wyjątki opisane", () => {
@@ -290,7 +409,18 @@ test("katalog: unikalne id, znane rodzaje i rzadkości, ceny całkowite, wyjątk
     if (entry.cena === 0) assert.ok(entry.pakiet || entry.vip, `${entry.id}: cena 0 tylko dla pakietu albo VIP`);
     if (entry.kind === "dziupla") assert.ok(entry.slot, `${entry.id}: miejsce w Dziupli`);
     if (entry.kind === "skorka") assert.deepEqual(Object.keys(entry.colors), ["dark", "body", "face", "belly", "beak"]);
-    if (entry.wyjatek) assert.equal(entry.wyjatek, "polka");
+    // Wyjątki od „tylko wygląd” (rozdz. 10): miejsca na półce i — od 2026-12-01 — ruchy do trybu bez końca.
+    if (entry.wyjatek) assert.ok(["polka", "ruchy"].includes(entry.wyjatek), entry.id);
+    if (entry.wyjatek === "ruchy") {
+      assert.equal(entry.kind, "trojki", entry.id);
+      assert.equal(isRepeatable(entry), true, entry.id);
+      assert.equal(stockKey(entry), "trojki:ruchy", entry.id);
+    }
+    // Rzecz wielokrotna: paczka ≥ 1, zapas o kluczu jak identyfikator rzeczy.
+    if (isRepeatable(entry)) {
+      assert.ok(packSize(entry) >= 1, entry.id);
+      assert.match(stockKey(entry), /^[a-z0-9]+:[a-z0-9-]+$/, entry.id);
+    }
   }
   // Tylko wygląd: żadna rzecz nie ma pól, które gry czytają jako działanie (Analiza 7b, rozdz. 10).
   for (const entry of CATALOG) {

@@ -1,7 +1,9 @@
 // Sowie Trójki — stan zapisu (Analiza 5, rozdz. 13.1): domyślny, wczytanie (normalizacja, nieznane pola zostają),
 // łączenie dwóch zapisów („więcej wygrywa” — nic się nie cofa), wynik poziomu i podsumowanie do profilu. Od M5
 // (2026-11-23) stan trafia do chmury (dokument gry `trojki`; bramka zapisu — rozdz. 13.1a); bez rejestru gier
-// podgląd trzyma postęp w pamięci strony.
+// podgląd trzyma postęp w pamięci strony. Od 2026-12-01 (drugi etap): pole `endless` (rekord i liczniki trybu bez
+// końca — tylko dopisane, łączone „większe wygrywa”) i `openUnlocked` (90 poziomów: gracz, który ukończył poziom 45,
+// gdy był ostatni, ma `unlocked: 45` — po aktualizacji dostaje otwarty poziom 46; nic się nie cofa).
 import { SAVE_VERSION, SPECIALS } from "./config.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
@@ -22,9 +24,23 @@ export function defaultState() {
       helps: 0,
     },
     tutorial: { done: false, seen: [] },
+    endless: defaultEndless(),
     attempt: 0,
     savedAt: 0,
   };
+}
+
+// Tryb bez końca: rekord punktów, najdalszy etap, liczba wędrówek, ukończonych etapów i ruchów wziętych z zapasu
+// za Wypluffki (tylko licznik — same ruchy są w portfelu Sowiego Banku, `zapasy`).
+function defaultEndless() {
+  return { best: 0, bestStage: 0, runs: 0, stages: 0, bought: 0 };
+}
+
+const ENDLESS_KEYS = Object.freeze(["best", "bestStage", "runs", "stages", "bought"]);
+
+function normalizeEndless(input) {
+  const value = isObject(input) ? input : {};
+  return { ...value, ...Object.fromEntries(ENDLESS_KEYS.map((key) => [key, count(value[key])])) };
 }
 
 function normalizeLevel(entry) {
@@ -79,6 +95,7 @@ export function loadState(input) {
         ...new Set((Array.isArray(tutorial.seen) ? tutorial.seen : []).filter((item) => typeof item === "string")),
       ],
     },
+    endless: normalizeEndless(raw.endless),
     attempt: count(raw.attempt),
     savedAt: count(raw.savedAt),
   };
@@ -130,13 +147,18 @@ export function mergeStates(first, second) {
       done: a.tutorial.done || b.tutorial.done,
       seen: [...new Set([...a.tutorial.seen, ...b.tutorial.seen])],
     },
+    endless: {
+      ...b.endless,
+      ...a.endless,
+      ...Object.fromEntries(ENDLESS_KEYS.map((key) => [key, Math.max(a.endless[key], b.endless[key])])),
+    },
     attempt: Math.max(a.attempt, b.attempt),
     savedAt: Math.max(a.savedAt, b.savedAt),
   };
 }
 
 /** Wynik podejścia: liczniki, gwiazdki i najlepszy wynik poziomu, odblokowanie następnego. */
-export function recordResult(state, levelId, { won, stars = 0, score = 0, stats = null, totalLevels = 45 }) {
+export function recordResult(state, levelId, { won, stars = 0, score = 0, stats = null, totalLevels = 90 }) {
   const id = String(levelId);
   const entry = normalizeLevel(state.levels[id]);
   entry.tries += 1;
@@ -159,6 +181,43 @@ export function recordResult(state, levelId, { won, stars = 0, score = 0, stats 
   return state;
 }
 
+/**
+ * Otwarte poziomy po dojściu nowych rozdziałów: `unlocked` co najmniej o jeden za najwyższym wygranym poziomem
+ * (najwyżej `totalLevels`). Do 2026-12-01 ostatnim poziomem był 45, więc wygrana na nim zostawiała `unlocked: 45` —
+ * ta funkcja otwiera wtedy poziom 46. Nigdy nie zmniejsza `unlocked`. → state (zmieniony w miejscu)
+ */
+export function openUnlocked(state, totalLevels) {
+  const won = Object.entries(state.levels)
+    .filter(([, entry]) => entry.wins > 0)
+    .reduce((best, [id]) => Math.max(best, Number(id)), 0);
+  state.unlocked = Math.max(state.unlocked, Math.min(totalLevels, won + 1));
+  return state;
+}
+
+/**
+ * Koniec wędrówki trybu bez końca: rekord punktów i najdalszy etap (większe wygrywa), liczniki wędrówek, ukończonych
+ * etapów i ruchów z zapasu, statystyki gry (combo, pisklęta, moce). → `{ record }` — czy to nowy rekord punktów.
+ */
+export function recordEndless(state, { score = 0, stage = 0, stagesDone = 0, bought = 0, stats = null } = {}) {
+  const endless = normalizeEndless(state.endless);
+  const record = count(score) > endless.best;
+  endless.best = Math.max(endless.best, count(score));
+  endless.bestStage = Math.max(endless.bestStage, count(stage));
+  endless.runs += 1;
+  endless.stages += count(stagesDone);
+  endless.bought += count(bought);
+  state.endless = endless;
+  state.stats.plays += 1;
+  if (stats) {
+    state.stats.matches += count(stats.matches);
+    state.stats.bestCombo = Math.max(state.stats.bestCombo, count(stats.bestCombo));
+    state.stats.owlets += count(stats.eggs);
+    state.stats.helps += count(stats.helps);
+    for (const special of SPECIALS) state.stats.specials[special] += count(stats.created?.[special]);
+  }
+  return { record };
+}
+
 /** Podsumowanie do profilu (karta gry w menu i „Rekordy” w zakładce „Sowa”). */
 export function summaryOf(state) {
   const entries = Object.entries(state.levels);
@@ -168,5 +227,7 @@ export function summaryOf(state) {
     three: entries.filter(([, entry]) => entry.stars >= 3).length,
     bestCombo: state.stats.bestCombo,
     owlets: state.stats.owlets,
+    endlessBest: state.endless?.best || 0,
+    endlessStage: state.endless?.bestStage || 0,
   };
 }

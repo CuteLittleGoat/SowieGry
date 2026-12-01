@@ -396,7 +396,7 @@ export const GUIDES = Object.freeze({
       {
         id: "przeszkody",
         title: "Pracu Pracu i Amic",
-        text: "Karteczki Pracu zerwiesz trójkami obok, skrzynie Amic rozbijesz tak samo. Kanister Amic rozbijesz tylko mocą, a telefon Pracu dokleja karteczki, gdy go nie trafiasz.",
+        text: "Karteczki Pracu zerwiesz trójkami obok, skrzynie Amic rozbijesz tak samo. Kanister Amic rozbijesz tylko mocą, a telefon Pracu dokleja karteczki, gdy go nie trafiasz. Dymek Pracu zasłania kafelek — trójka obok go rozwiewa.",
         sprite: "pracu-telefon",
       },
       {
@@ -417,6 +417,13 @@ export const GUIDES = Object.freeze({
         title: "Gwiazdki i Humbaczy Finał",
         text: "Za wygraną jest gwiazdka, za dużo punktów — dwie albo trzy. Pozostałe ruchy humbak zamienia w Pióra. Bez żyć i czekania — przegrany poziom grasz od razu jeszcze raz.",
         sprite: "humbak",
+      },
+      {
+        id: "bez-konca",
+        title: "Bez końca",
+        text: "Po poziomie 15 na górze mapy otwiera się tryb bez końca: losowe etapy jeden po drugim, ruchy przechodzą dalej, a za każdy etap dostajesz nowe. Bez gwiazdek — liczy się rekord punktów.",
+        sprite: "lisc-teczowy",
+        tip: "Gdy skończą się ruchy, możesz wziąć ruchy z zapasu za Wypluffki (tylko w tym trybie) albo zakończyć wędrówkę.",
       },
     ],
   },

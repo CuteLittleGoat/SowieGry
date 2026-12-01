@@ -210,6 +210,44 @@ test("Doładuj Wypluffki: pakiety, karta i BLIK wyszarzone, dowód wpłaty dla K
   expect(errors).toEqual([]);
 });
 
+test("Sowi Butik (2026-12-01): ruchy do trybu bez końca — zakup wielokrotny do zapasu, paragon z zapasem (emulator)", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  await seedDoc(project, "sowiegry_wypluffki/portfel", {
+    schemaVersion: 1,
+    saldo: 300,
+    doladowano: 300,
+    wydano: 0,
+    kupione: {},
+  });
+  const { page: dziupla, errors } = await openDziupla(page.context(), project);
+  await page.close();
+  await expect(dziupla.locator("[data-dz-saldo]")).toHaveText("300");
+  await dziupla.locator("[data-dz-wypluffki]").tap();
+  const shop = dziupla.getByRole("dialog", { name: "Sowi Butik" });
+  await shop.getByRole("tab", { name: "Gry" }).tap();
+  const tile = shop.locator('[data-tile="trojki:ruchy-5"]').last();
+  await expect(tile.locator("[data-tile-stock]")).toHaveText("W zapasie: 0");
+  for (const round of [1, 2]) {
+    await tile.locator("[data-buy]").tap();
+    const confirm = dziupla.getByRole("dialog", { name: "Kupić za Wypluffki?" });
+    await expect(confirm).toContainText("+5 ruchów do trybu bez końca w Sowich Trójkach");
+    await expect(confirm).not.toContainText("To tylko wygląd");
+    await confirm.getByRole("button", { name: "Kup" }).tap();
+    const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+    await expect(receipt.locator("[data-receipt-stock]")).toHaveText(String(round * 5));
+    await receipt.getByRole("button", { name: "Hu-hu!" }).tap();
+    // Zakup wielokrotny: przycisk „Kup” zostaje, zapas rośnie.
+    await expect(tile.locator("[data-tile-stock]")).toHaveText(`W zapasie: ${round * 5}`);
+    await expect(tile.locator("[data-buy]")).toBeEnabled();
+  }
+  await expect
+    .poll(async () => readDoc(project, "sowiegry_wypluffki/portfel"))
+    .toMatchObject({ saldo: 102, wydano: 198, zapasy: { "trojki:ruchy": 10 }, kupione: {} });
+  expect(errors).toEqual([]);
+});
+
 test("Sowi Butik (W4): oferta dnia na tablicy, skórka za Wypluffki z paragonem, „Brakuje Ci…”, wyciąg, kantor i VIP (emulator)", async ({
   page,
 }, testInfo) => {

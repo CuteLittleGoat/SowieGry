@@ -2,7 +2,8 @@
 // gniazda) w pamięci, przerysowywane tylko przy zmianie rozmiaru, poziomu albo ostrości; kafelki, moce i przeszkody
 // z gotowych obrazków (tiles.js); na wierzchu efekty mocy, drobinki i napisy punktów. Logika planszy (board.js)
 // rozstrzyga ruch od razu — renderer ma własny „obraz planszy” i odtwarza oś czasu kroków (`play`) fazami:
-// zamiana, pyknięcie i moce, spadanie, wyklucie jajka, telefon, mieszanie, Humbaczy Finał.
+// zamiana, pyknięcie i moce, spadanie, wyklucie jajka, telefon, mieszanie, Humbaczy Finał. Kafelek pod Dymkiem Pracu
+// (od 2026-12-01) rysuje się jako chmurka z „?” (bez rodzaju); krok `fog` rozwiewa ją z drobinkami.
 import { COLORS, font } from "../shared/world/tokens.js";
 import { drawOwl } from "../shared/world/owl.js";
 import { KIND_INFO } from "./config.js";
@@ -22,7 +23,7 @@ export const TIMING = Object.freeze({
   finale: 0.32,
   pause: 0.06,
 });
-const BURST = new Set(["clear", "create", "fire", "damage", "tape"]);
+const BURST = new Set(["clear", "create", "fire", "damage", "tape", "fog"]);
 
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const easeIn = (t) => t * t;
@@ -82,6 +83,7 @@ export function createBoardRenderer({
       dir: item.dir,
       egg: item.egg,
       tape: item.tape,
+      fog: item.fog || 0,
       x: point.x,
       y: point.y,
       cell,
@@ -353,6 +355,10 @@ export function createBoardRenderer({
             const tile = tileAt(step.at);
             if (tile) tile.tape = 0;
             addParticles(step.at, COLORS.amicCzerwony, 4);
+          } else if (step.type === "fog") {
+            const tile = tileAt(step.at);
+            if (tile) tile.fog = 0;
+            addParticles(step.at, "#d6d0e2", 6);
           }
         }
         for (const step of creates) {
@@ -576,6 +582,7 @@ export function createBoardRenderer({
     let image;
     if (tile.special) image = painter.special(tile, cell, ratio);
     else if (tile.egg) image = painter.egg(cell, ratio);
+    else if (tile.fog) image = painter.fog(cell, ratio);
     else {
       // Sowi storczyk mruga co ok. 5 s (każdy w swoim rytmie) — styl ulubiony przez gracza.
       const blink = tile.kind === "storczyk" && (time * 1000 + tile.id * 937) % 5200 < 170;

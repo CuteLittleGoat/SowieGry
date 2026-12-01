@@ -34,7 +34,7 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   - `[data-admin-unknown]` — „Wczytuję portfel…” (tekst `[data-admin-unknown-text]`);
   - `[data-admin-create]` — „Portfel gracza jeszcze nie istnieje”: `[data-create-gift]` (domyślnie 500),
     `[data-create-note]` („Witamy w Sowim Banku!”), „Załóż portfel gracza” (`data-action="create"`);
-  - `[data-admin-wallet]` — karty: saldo (`[data-admin-saldo]`, `[data-admin-stats]` — doładowano, wydano, VIP),
+  - `[data-admin-wallet]` — karty: saldo (`[data-admin-saldo]`, `[data-admin-stats]` — doładowano, wydano, VIP, a od 2026-12-01 niepuste zapasy zakupów wielokrotnych: „· Zapasy — Ruchy w trybie bez końca (Sowie Trójki): 15” — `stockLabel` z `shared/meta/wypluffki.js`),
     „Hu-hu w kolejce” (`[data-admin-pending]`, „Odśwież”, lista `[data-admin-queue]`, notka „Pokazuję prośby z ostatnich
     30 dni.” `.admin-hint`, rozwijane „Załatwione (ostatnie 30 dni)” `[data-admin-done]` z licznikiem
     `[data-admin-done-count]`), „Doładuj ręcznie” (przyciski `[data-amount]` +50 / +100 / +500 / +1000, `[data-manual-amount]`,

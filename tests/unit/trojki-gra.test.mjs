@@ -1,24 +1,31 @@
-// Sowie Trójki — poziomy, przebieg poziomu i symulator (Analiza 5, rozdz. 6.4–6.10, 9 i 15.1–15.2): 45 poprawnych
-// poziomów w 3 rozdziałach z „piłą” trudności, ruchy i cele, prezent od Sówki, Tryb Przytulny, Sowia pomoc bez
+// Sowie Trójki — poziomy, przebieg poziomu i symulator (Analiza 5, rozdz. 6.4–6.10, 9 i 15.1–15.2): 90 poprawnych
+// poziomów w 6 rozdziałach z „piłą” trudności, ruchy i cele, prezent od Sówki, Tryb Przytulny, Sowia pomoc bez
 // zabierania ruchu, Humbaczy Finał i gwiazdki, podpowiedź oraz odsetek wygranych symulatora na każdym poziomie.
+// Od 2026-12-01 (rozdz. 9.6 — drugi etap): poziomy 46–90 przechodzi się na trzy gwiazdki bez dodatkowych ruchów,
+// tryb bez końca (endless.js — losowane etapy, ruchy przechodzą dalej, koniec ruchów → „out”, zapas ruchów).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { listMoves, setLayout, index } from "../../SowieTrojki/board.js";
 import { playLevel } from "../../SowieTrojki/bot.js";
 import { JOY } from "../../SowieTrojki/config.js";
-import { createLevelRun, starsFor } from "../../SowieTrojki/game.js";
+import { createLevelRun, scoreMoves, starsFor } from "../../SowieTrojki/game.js";
 import { CHAPTERS, INTROS, LEVELS, levelById, validateLevel } from "../../SowieTrojki/levels.js";
 
-test("45 poziomów w 3 rozdziałach po 15, każdy poprawny; „piła” trudności — po trudniejszym zawsze łatwy", () => {
-  assert.equal(LEVELS.length, 45);
+test("90 poziomów w 6 rozdziałach po 15, każdy poprawny; „piła” trudności — po trudniejszym zawsze łatwy", () => {
+  assert.equal(LEVELS.length, 90);
   assert.deepEqual(
     CHAPTERS.map((chapter) => [chapter.id, chapter.to - chapter.from + 1]),
     [
       ["laka", 15],
       ["ogrodek", 15],
       ["staw", 15],
+      ["las", 15],
+      ["gory", 15],
+      ["niebo", 15],
     ],
   );
+  // Rozdziały jeden po drugim, bez przerw.
+  CHAPTERS.forEach((chapter, at) => assert.equal(chapter.from, at * 15 + 1));
   assert.deepEqual(LEVELS.flatMap(validateLevel), []);
   LEVELS.forEach((level, at) => {
     assert.equal(level.id, at + 1);
@@ -28,7 +35,7 @@ test("45 poziomów w 3 rozdziałach po 15, każdy poprawny; „piła” trudnoś
     if (level.difficulty === "trudny" && next) assert.equal(next.difficulty, "latwy", `po poziomie ${level.id}`);
   });
   // W każdej piątce poziomów co najmniej dwa łatwe i najwyżej jeden trudniejszy.
-  for (let start = 0; start < 45; start += 5) {
+  for (let start = 0; start < LEVELS.length; start += 5) {
     const five = LEVELS.slice(start, start + 5).map((level) => level.difficulty);
     assert.ok(five.filter((value) => value === "latwy").length >= 2, `poziomy ${start + 1}–${start + 5}`);
     assert.ok(five.filter((value) => value === "trudny").length <= 1, `poziomy ${start + 1}–${start + 5}`);
@@ -50,6 +57,7 @@ test("45 poziomów w 3 rozdziałach po 15, każdy poprawny; „piła” trudnoś
     tasma: 13,
     kanister: 19,
     telefon: 25,
+    dymek: 46,
   });
   // Każda karta „Nowość” jest na jakimś poziomie.
   assert.deepEqual(Object.keys(introAt).sort(), Object.keys(INTROS).sort());
@@ -165,4 +173,41 @@ test("symulator: każdy poziom do wygrania (łatwe ≥ 75%, średnie ≥ 55%, tr
     assert.ok(wins / 12 >= minimum[level.difficulty], `poziom ${level.id}: ${wins}/12 wygranych`);
     assert.ok(shuffles / 12 <= 1, `poziom ${level.id}: ${shuffles / 12} mieszań na podejście`);
   }
+});
+
+test("poziomy 46–90 (2026-12-01): trzy gwiazdki do zdobycia bez dodatkowych ruchów — bez prezentu Sówki i zapasu", () => {
+  for (const level of LEVELS.filter((entry) => entry.id >= 46)) {
+    let three = 0;
+    for (let attempt = 1; attempt <= 40 && three < 2; attempt += 1) {
+      const result = playLevel(level, { attempt: 7000 + attempt, skill: 0.75 });
+      if (result.won && result.stars === 3 && !result.gift) three += 1;
+    }
+    assert.equal(three, 2, `poziom ${level.id}: ★★★ bez prezentu w 40 podejściach`);
+  }
+});
+
+test("Dymek Pracu: cel „Rozwiej”, ułożenie obok rozwiewa (kafelek zostaje), symulator nie zgaduje rodzaju pod dymkiem", () => {
+  const level = levelById(46);
+  assert.deepEqual(level.goals, [{ type: "fogs", count: 10 }]);
+  const run = createLevelRun(level, { attempt: 3 });
+  // Rząd 1: Liście 8–9, w polu 11 Złoty liść pod dymkiem (`B`); zamiana 10 ↔ 18 daje trzy Liście obok dymku.
+  const rest = ["34563456", "56345634", "34563456", "56345634", "34563456", "56345634"];
+  setLayout(run.board, ["34563456", "113B5634", "56145634", ...rest]);
+  assert.equal(run.board.cells[11].item.fog, 1);
+  const id = run.board.cells[11].item.id;
+  const result = run.swap(10, 18);
+  assert.equal(result.valid, true);
+  assert.ok(result.steps.some((step) => step.type === "fog" && step.at === 11));
+  assert.equal(run.state.goals[0].done, 1);
+  assert.equal(run.state.stats.fogs, 1);
+  // Ten sam kafelek (rodzaj bez zmian) — już bez dymku.
+  const same = run.board.cells.find((cell) => cell.item?.id === id);
+  assert.ok(same && same.item.kind === "zloty" && same.item.fog === 0);
+
+  // Ślepa ocena: ułożenie z kafelkiem pod dymkiem (pole 0) jest dla symulatora niewidoczne.
+  const blind = createLevelRun(levelById(46), { attempt: 4 });
+  setLayout(blind.board, ["A1345634", "56145634", ...rest, "34563456"]);
+  const find = (list) => list.find((entry) => entry.move.a === 2 && entry.move.b === 10);
+  assert.ok(find(scoreMoves(blind.board, blind.hints())).value > 0);
+  assert.equal(find(scoreMoves(blind.board, blind.hints(), { blind: true })).value, -1);
 });

@@ -20,7 +20,7 @@ i hybrydy w Łącz i Hoduj, wysokość w Sowie w Chmurach, poziom i osiągnięci
 nowy filtr rodzaju: Sowy, Kozy, Humbaki, Rośliny. Miniatury: `node scripts/make-thumbs.cjs <pliki>` (tylko nowe).
 
 **Zdjęcia za Sowie Trójki (2026-11-23, etap M5):** nr 56–58 — pisklę puszczyka kreskowanego (10 wyklutych piskląt),
-fioletowy storczyk (60 gwiazdek) i kozioł z profilu (wszystkie 45 poziomów).
+fioletowy storczyk (60 gwiazdek) i kozioł z profilu (poziom 45 — trzy pierwsze rozdziały; od 2026-12-01 gra ma 90 poziomów).
 
 ## Licencja
 

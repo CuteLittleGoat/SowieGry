@@ -5,7 +5,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SPECIALS } from "../../SowieTrojki/config.js";
 import { createOwlDirector, joyLevel, JOY_REACTIONS, OTHER_REACTIONS } from "../../SowieTrojki/owl-director.js";
-import { defaultState, loadState, mergeStates, recordResult, summaryOf } from "../../SowieTrojki/state.js";
+import {
+  defaultState,
+  loadState,
+  mergeStates,
+  openUnlocked,
+  recordEndless,
+  recordResult,
+  summaryOf,
+} from "../../SowieTrojki/state.js";
 
 test("stan: domyślny i wczytanie — liczby w granicach, złe dane bez błędu, nieznane pola zostają", () => {
   const base = defaultState();
@@ -76,7 +84,7 @@ test("stan: łączenie dwóch zapisów (drugi telefon) — gwiazdki, wyniki i li
   assert.equal(reversed.unlocked, merged.unlocked);
 });
 
-test("stan: wynik poziomu — próby, wygrane, gwiazdki bez cofania, odblokowanie następnego do 45; podsumowanie", () => {
+test("stan: wynik poziomu — próby, wygrane, gwiazdki bez cofania, odblokowanie następnego do 90; podsumowanie", () => {
   const state = defaultState();
   const stats = { matches: 12, bestCombo: 3, eggs: 1, helps: 1, created: { pioro: 2, teczowy: 1 } };
   recordResult(state, 1, { won: true, stars: 2, score: 8000, stats });
@@ -93,9 +101,61 @@ test("stan: wynik poziomu — próby, wygrane, gwiazdki bez cofania, odblokowani
   assert.equal(state.stats.specials.pioro, 2);
   assert.equal(state.stats.specials.teczowy, 1);
   recordResult(state, 45, { won: true, stars: 5, score: 100 });
-  assert.equal(state.unlocked, 45);
+  assert.equal(state.unlocked, 46);
   assert.equal(state.levels[45].stars, 3);
-  assert.deepEqual(summaryOf(state), { level: 45, stars: 5, three: 1, bestCombo: 3, owlets: 1 });
+  assert.deepEqual(summaryOf(state), {
+    level: 45,
+    stars: 5,
+    three: 1,
+    bestCombo: 3,
+    owlets: 1,
+    endlessBest: 0,
+    endlessStage: 0,
+  });
+  recordResult(state, 90, { won: true, stars: 3, score: 100 });
+  assert.equal(state.unlocked, 90);
+});
+
+test("stan (2026-12-01): po dojściu rozdziałów 4–6 gracz z wygranym poziomem 45 (unlocked 45) ma otwarty 46", () => {
+  // Zapis sprzed aktualizacji: wygrana na 45 zostawiała `unlocked: 45` (ostatni poziom).
+  const old = loadState({ unlocked: 45, levels: { 44: { stars: 3, wins: 1 }, 45: { stars: 2, wins: 2 } } });
+  openUnlocked(old, 90);
+  assert.equal(old.unlocked, 46);
+  // Nic się nie cofa: wyższe `unlocked` zostaje, przegrany poziom niczego nie otwiera.
+  const ahead = loadState({ unlocked: 60, levels: { 45: { wins: 1 } } });
+  assert.equal(openUnlocked(ahead, 90).unlocked, 60);
+  const tried = loadState({ unlocked: 12, levels: { 12: { wins: 0, tries: 4 } } });
+  assert.equal(openUnlocked(tried, 90).unlocked, 12);
+  assert.equal(openUnlocked(loadState({ unlocked: 1, levels: { 90: { wins: 1 } } }), 90).unlocked, 90);
+});
+
+test("stan (2026-12-01): tryb bez końca — rekord i etap tylko rosną, liczniki, łączenie dwóch telefonów", () => {
+  const base = defaultState();
+  assert.deepEqual(base.endless, { best: 0, bestStage: 0, runs: 0, stages: 0, bought: 0 });
+  // Stary zapis bez pola `endless` — domyślne; złe liczby — w granicach; nieznane pola zostają.
+  assert.deepEqual(loadState({ unlocked: 3 }).endless, base.endless);
+  assert.deepEqual(loadState({ endless: { best: "1200", runs: -3, nowe: 1 } }).endless, {
+    best: 1200,
+    bestStage: 0,
+    runs: 0,
+    stages: 0,
+    bought: 0,
+    nowe: 1,
+  });
+  const state = defaultState();
+  const stats = { matches: 30, bestCombo: 5, eggs: 2, helps: 1, created: { babel: 1 } };
+  assert.deepEqual(recordEndless(state, { score: 9000, stage: 5, stagesDone: 4, bought: 5, stats }), { record: true });
+  assert.deepEqual(recordEndless(state, { score: 4000, stage: 7, stagesDone: 6 }), { record: false });
+  assert.deepEqual(state.endless, { best: 9000, bestStage: 7, runs: 2, stages: 10, bought: 5 });
+  assert.equal(state.stats.plays, 2);
+  assert.equal(state.stats.owlets, 2);
+  assert.equal(state.stats.bestCombo, 5);
+  assert.equal(summaryOf(state).endlessBest, 9000);
+  assert.equal(summaryOf(state).endlessStage, 7);
+  const other = loadState({ endless: { best: 12000, bestStage: 4, runs: 1, stages: 3, bought: 15 } });
+  const merged = mergeStates(state, other);
+  assert.deepEqual(merged.endless, { best: 12000, bestStage: 7, runs: 2, stages: 10, bought: 15 });
+  assert.deepEqual(mergeStates(other, state).endless, merged.endless);
 });
 
 test("Sówka: skala radości 0–5 według combo, mocy, celu i zamiany dwóch mocy", () => {

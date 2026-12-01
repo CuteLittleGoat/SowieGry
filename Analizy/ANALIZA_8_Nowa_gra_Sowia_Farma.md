@@ -9,6 +9,10 @@
 > Zasady pracy bez zmian: [`ANALIZA_3_Plan_prac.md`, rozdz. 8.1](ANALIZA_3_Plan_prac.md); zasada „nic nie ginie”:
 > [`ANALIZA_4`, rozdz. 2](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md); wydajność od pierwszego dnia:
 > [`ANALIZA_6`](ANALIZA_6_Wydajnosc_lagi.md); bramka zapisu nowej gry: [`ANALIZA_5`, rozdz. 13.1a](ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md).
+>
+> **2026-12-01 — ważne dla etapu W8:** zakupy wielokrotne za Wypluffki (nasiona, narzędzia na użycia, nawozy) mają już
+> gotowy, wspólny mechanizm „zapasów” w Sowim Banku (wdrożony przy Sowich Trójkach) — opis i sposób użycia w Farmie:
+> [rozdz. 15.3](#153-zakupy-wielokrotne-za-wypluffki--mechanizm-zapasów-już-wdrożony-2026-12-01-przy-sowich-trójkach).
 
 Makieta to **rysunek poglądowy** zrobiony z prawdziwych elementów SowieGry: Sówka (także w kapeluszu ogrodnika
 z Garderoby), Pójdźka (gatunek z Sowiego Butiku), kózka i humbak z atlasu Sowiego Świata, rośliny narysowane tymi
@@ -790,7 +794,7 @@ symulator (rozdz. 14).
 | **SowieCloud** | `"farma"` w `GAME_IDS` — po Twojej publikacji reguł |
 | **Sowia Dziupla** — tablica korkowa | karta-zdjęcie „Farma” z ruchomą ilustracją (Sówka podlewa grządkę, gołąb ucieka) i karteczką „Dzień 34 · 🪙 12 500” |
 | **Sowia Dziupla** — ozdoby | **roślinki z Farmy na półce** (nowa kategoria), widok za oknem „Farma”, zabawka „pluszowy warchlak”, dywan „w marchewki”, lampa-dynia |
-| **Wypluffki** (Analiza 7b, etap W8 — dopiero po wdrożeniu Farmy) | w Sowim Butiku (zakładka „Gry”): **narzędzia z ograniczoną liczbą użyć** (decyzja z 2026-11-29 — Konewka-czajniczek, Konewka-humbak, Złota motyka-łopatka, Sierp-księżyc: działają jak narzędzie wyższego poziomu przez 50 użyć, potem wraca własne narzędzie z Warsztatu; `SowiaFarma/data/items.js`, `PREMIUM_TOOLS`), skórki strachów i domu, Kózka-maskotka — tylko wygląd; poziom własnego narzędzia widać zawsze po kolorowym pasku; oraz Wypluffkowy nawóz jakości (rozdz. 8.7); w drugim etapie (z walką) — mikstury HP (rozdz. 10.5) |
+| **Wypluffki** (Analiza 7b, etap W8 — dopiero po wdrożeniu Farmy; zakupy wielokrotne — gotowy mechanizm „zapasów”, rozdz. 15.3) | w Sowim Butiku (zakładka „Gry”): **narzędzia z ograniczoną liczbą użyć** (decyzja z 2026-11-29 — Konewka-czajniczek, Konewka-humbak, Złota motyka-łopatka, Sierp-księżyc: działają jak narzędzie wyższego poziomu przez 50 użyć, potem wraca własne narzędzie z Warsztatu; `SowiaFarma/data/items.js`, `PREMIUM_TOOLS`), skórki strachów i domu, Kózka-maskotka — tylko wygląd; poziom własnego narzędzia widać zawsze po kolorowym pasku; oraz Wypluffkowy nawóz jakości (rozdz. 8.7); w drugim etapie (z walką) — mikstury HP (rozdz. 10.5) |
 | **„Jak grać?”** (`shared/meta/guides-data.js`) | instrukcja: Cel, Sterowanie (stuknięcie i przeciąganie), Dzień i sen, Pogoda, Gołębie i dziki, Miasteczko, Ulepszenia |
 | **Sowia Akademia** | metryki `farmaDays`, `farmaHarvest`, `farmaSold`, `farmaSpecies`, `farmaShooed`, `farmaOrders`; zadania dnia („Zbierz 15 plonów w Sowiej Farmie”, „Przepędź 3 gołębie”, „Zrealizuj zamówienie z tablicy”); osiągnięcia („Zielona łapka” — 25 gatunków, „Sowi strażnik” — 50 przepędzonych, „Przyjaciółka Sowiogrodu” — Ranga 5) |
 | **Galeria** | nowe zdjęcia z Pexels za cele w Farmie (sowy, kozy, humbaki, rośliny — tak jak dotąd; decyzja 15: także warchlaki i gołębie) |
@@ -799,6 +803,60 @@ symulator (rozdz. 14).
 | **PWA** (`sw.js`) | pliki gry do pamięci przy pierwszym wejściu |
 | **Opisy „sześć gier”** | → „siedem gier” (`index.html`, `demo.html`, `manifest.webmanifest`, `docs/README.md`) |
 | **Dokumentacja** | `SowiaFarma/docs/README.md` (instrukcja po polsku) i `SowiaFarma/docs/Documentation.md` (pełny opis kodu, AGENTS.md); `docs/Documentation.md` i `docs/README.md` |
+
+### 15.3. Zakupy wielokrotne za Wypluffki — mechanizm „zapasów” (już wdrożony 2026-12-01, przy Sowich Trójkach)
+
+**Dla agenta budującego Farmę (etap W8): ten mechanizm już jest na `main` — proszę go użyć, a nie budować drugiego.**
+Prośba właściciela z 2026-12-01: „W sklepie będę chciał też więcej jednorazowych przedmiotów. (…) Przykładowo nasiona
+i narzędzia mają być kupowane wielokrotnie. (…) dopisz do analizy Sowiej Farmy jak to zrobiłeś, żeby drugi agent AI
+tworzący Sowią Farmę nie dublował rozwiązań ani nie wprowadził innego, który popsuje Twoją pracę.” Pierwszym
+użytkownikiem są ruchy do trybu bez końca w Sowich Trójkach (`SowieTrojki/main.js`). Pełny opis: Analiza 7b,
+rozdz. 12.5, i `docs/Documentation.md` (Sowi Bank).
+
+**Jak to działa:**
+
+1. **Katalog** (`shared/meta/wypluffki.js`, `CATALOG`): rzecz kupowana wiele razy ma `powtarzalny: true` i `paczka: N`
+   (ile sztuk daje jeden zakup — np. 10 nasion, 50 użyć narzędzia, 5 ruchów), opcjonalnie `zapas: "<klucz>"`, gdy
+   kilka paczek dokłada do jednego zapasu (ruchy: `trojki:ruchy-5` i `trojki:ruchy-15` → zapas `trojki:ruchy`).
+   Bez `zapas` kluczem zapasu jest id rzeczy. Klucz ma postać id rzeczy (`gra:nazwa`, małe litery, cyfry, myślnik).
+   **Już ustawione:** `farma:nasiona-kalafior` ma `powtarzalny: true, paczka: 10` (zapas `farma:nasiona-kalafior`).
+   Narzędzia Farmy (`farma:konewka-czajniczek`, `farma:motyka-zlota`, `farma:sierp-ksiezyc`, `farma:konewka-humbak`)
+   w W8 dostają `powtarzalny: true, paczka: 50` (= `PREMIUM_TOOLS[…].uses`), Wypluffkowy nawóz jakości —
+   `powtarzalny: true, paczka: 10`. Rzeczy „tylko wygląd” (strachy, dom, kózka-maskotka) zostają jednorazowe
+   (dziennik `kupione`, jak dziś).
+2. **Portfel** (`sowiegry_wypluffki/portfel`, `shared/sowie-cloud.js`): nowe pole **`zapasy`** — mapa „klucz zapasu →
+   liczba sztuk” (`{ "trojki:ruchy": 15, "farma:nasiona-kalafior": 20 }`); `normalizeWallet` zostawia tylko klucze
+   w formacie id i liczby całkowite ≥ 0. Zakup wielokrotny **nie trafia** do `kupione` (tam są rzeczy „na zawsze”;
+   z `kupione` liczy się „Masz ✓”, oferta dnia i zwroty w panelu admina). **Reguły Firestore bez zmian** (sprawdzają
+   tylko `schemaVersion` i `saldo`).
+3. **Zakup** — `buyItem(id, { cloud, games, use })` z `shared/meta/wypluffki.js` (ten sam co dla rzeczy jednorazowych):
+   dla rzeczy z `powtarzalny` woła **`cloud.bank.buyStock({ id, price, key, amount, use })`** — jedna transakcja:
+   saldo − cena, `wydano` + cena (VIP), `zapasy[key]` + `amount` − `use`, wpis w wyciągu `{ rodzaj: "zakup", kod: id,
+   zmiana: −cena, ilosc: amount }`. `use` — sztuki zużyte od razu w tej samej transakcji (np. „Kup 5 ruchów i graj
+   dalej”); zwykły zakup w Butiku ma `use: 0`. Wynik: `{ ok, saldo, id, cena, key, zapas, uzyto }`.
+4. **Zużycie / odbiór przez grę** — **`useStock(key, ile, { cloud })`** (→ `cloud.bank.useStock({ key, amount })`):
+   transakcja `zapasy[key]` − ile (za mało — `{ ok: false, reason: "zapas" }`), saldo bez zmian, bez wpisu w wyciągu.
+   Dwa telefony naraz nie zużyją tej samej sztuki. Stan zapasu: `stockOf(portfel, key)` albo `cloud.bank.stock(key)`.
+   **Strona gry nie ma nasłuchu portfela** — przed odczytem zapasu wołaj `await cloud.bank.load({ fresh: true })`
+   (najpierw serwer; zwykłe `load()` czyta najpierw pamięć telefonu, a ta po transakcji bywa nieaktualna — błąd
+   znaleziony testem Trójek).
+5. **Butik** (`shared/dziupla/butik.js`): rzecz z `powtarzalny` nigdy nie jest „Masz ✓” — kafelek pokazuje
+   „W zapasie: N” (`data-tile-stock`), przycisk „Kup” zostaje; okno potwierdzenia i paragon pokazują opis rzeczy i stan
+   zapasu (`data-receipt-stock`), zamiast „To tylko wygląd”. Oferta dnia nie losuje rzeczy wielokrotnych. Panel admina
+   pokazuje zapasy w statystykach portfela. Nazwa zapasu na paragonie: `stockLabel(key)` (`STOCK_LABELS` albo nazwa
+   pierwszej paczki).
+6. **Co zrobić w Farmie w W8** (propozycja zgodna z mechanizmem): przy wejściu do Farmy (i po powrocie z Butiku)
+   `await cloud.bank.load({ fresh: true })`; dla każdego zapasu Farmy z liczbą > 0 — `useStock(key, liczba)`, a po
+   sukcesie dopisanie do stanu gry (`grantPremiumSeeds` / `grantPremium(state, id, uses)` — już są w
+   `SowiaFarma/sim/actions.js`) i **od razu zapis stanu Farmy** (`immediate`). Kolejność „najpierw zdejmij z zapasu,
+   potem dodaj do gry” zapobiega podwójnemu odbiorowi na dwóch telefonach; okno ryzyka (zamknięcie aplikacji między
+   transakcją a zapisem) jest krótkie — można je domknąć, zapisując w stanie gry identyfikator odbioru. **Nie
+   zmieniać** nazw pól `zapasy`, `paczka`, `powtarzalny`, `zapas` ani formatu wpisów wyciągu — czytają je Trójki,
+   Butik i panel admina; nowe rzeczy tylko dopisywać.
+
+Testy mechanizmu: `tests/unit/wypluffki.test.mjs` (bank i katalog), `tests/unit/dziupla.test.mjs` (kafelek Butiku),
+`tests/e2e/telefon/dziupla.spec.js` (zakup dwa razy w Butiku) i `tests/e2e/telefon/trojki.spec.js` (zapas i zakup
+w grze).
 
 ---
 

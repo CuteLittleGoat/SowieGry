@@ -32,7 +32,14 @@
   // jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń). Porównanie po trim i małych literach.
   const HASLO_ADMINA = "koziadmin";
   const WALLET_VERSION = 1;
-  const BANK_LIMITS = Object.freeze({ maxSaldo: 10_000_000, maxKwota: 100_000, maxNotka: 120, maxPromo: 90 });
+  // maxZapas — najwięcej sztuk jednego zapasu (zakupy wielokrotne, np. ruchy w Sowich Trójkach — od 2026-12-01).
+  const BANK_LIMITS = Object.freeze({
+    maxSaldo: 10_000_000,
+    maxKwota: 100_000,
+    maxNotka: 120,
+    maxPromo: 90,
+    maxZapas: 100_000,
+  });
   // Kod prośby o doładowanie: HU-XXXX-XX bez znaków łatwych do pomylenia (0/O, 1/I) — ten sam wzór co w regułach.
   const WALLET_CODE = /^HU-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/;
   // Identyfikator rzeczy w dzienniku zakupów: „rodzaj:nazwa” (np. „skorka:zlota”).
@@ -308,12 +315,18 @@
 
   // Portfel Wypluffków z bazy → stan w pamięci (Analiza 7b, rozdz. 12.1). Liczby całkowite ≥ 0, dziennik zakupów
   // jako mapa „id → { at, cena }”; nieznane pola (np. z nowszej wersji) zostają — nic nie ginie.
+  // `zapasy` (od 2026-12-01): zakupy wielokrotne — mapa „klucz zapasu → liczba sztuk” (np. „trojki:ruchy” → 15);
+  // klucze jak identyfikatory rzeczy, liczby całkowite ≥ 0 (Analiza 7b, rozdz. 12.5).
   function normalizeWallet(raw) {
     const input = isPlainObject(raw) ? raw : {};
     const int = (value) => Math.max(0, Math.floor(Number(value) || 0));
     const kupione = {};
     for (const [id, entry] of Object.entries(isPlainObject(input.kupione) ? input.kupione : {})) {
       kupione[id] = { at: Number(entry?.at) || 0, cena: int(entry?.cena) };
+    }
+    const zapasy = {};
+    for (const [key, value] of Object.entries(isPlainObject(input.zapasy) ? input.zapasy : {})) {
+      if (WALLET_ITEM.test(key)) zapasy[key] = Math.min(BANK_LIMITS.maxZapas, int(value));
     }
     const last = isPlainObject(input.ostatnieDoladowanie) ? input.ostatnieDoladowanie : null;
     const promo = isPlainObject(input.promocja) ? input.promocja : null;
@@ -324,6 +337,7 @@
       doladowano: int(input.doladowano),
       wydano: int(input.wydano),
       kupione,
+      zapasy,
       ostatnieDoladowanie: last
         ? {
             kwota: int(last.kwota),
@@ -1118,8 +1132,18 @@
     }
 
     // Jednorazowy odczyt (pamięć telefonu, potem serwer). Nieznany portfel (np. brak reguł) zostaje „nieznany”.
-    async function loadWallet() {
+    // `fresh` (od 2026-12-01): najpierw serwer — strona bez nasłuchu portfela (np. gra po transakcji zapasu) nie
+    // dostaje z pamięci telefonu stanu sprzed transakcji; bez sieci — jak zwykły odczyt.
+    async function loadWallet({ fresh = false } = {}) {
       await ready;
+      if (fresh && backend) {
+        try {
+          setWallet(await backend.getDoc(PATHS.wallet, "server"));
+          return clone(wallet);
+        } catch (_error) {
+          // bez sieci — odczyt z pamięci telefonu niżej
+        }
+      }
       walletLoading ||= readDoc(PATHS.wallet).then((result) => {
         walletLoading = null;
         if (result.known) setWallet(result.data);
@@ -1200,6 +1224,58 @@
           ],
           result: { saldo, id, cena },
         };
+      });
+    }
+
+    // Gracz: zakup wielokrotny (Analiza 7b, rozdz. 12.5 — od 2026-12-01). Rzecz z `powtarzalny: true` nie trafia do
+    // dziennika `kupione` (tam są rzeczy „na zawsze”, kupowane raz) — Wypluffki idą za paczkę, a `amount` sztuk do
+    // zapasu `zapasy[key]`. `use` sztuk od razu zużytych w tej samej transakcji („Kup 5 ruchów i graj dalej”).
+    // Wpis w wyciągu: „zakup” z kodem rzeczy i liczbą sztuk (`ilosc`).
+    function buyStock({ id, price, key, amount, use = 0 } = {}) {
+      const cena = toInt(price);
+      const count = toInt(amount);
+      const used = toInt(use) || 0;
+      const valid =
+        WALLET_ITEM.test(String(id || "")) &&
+        WALLET_ITEM.test(String(key || "")) &&
+        validAmount(cena) &&
+        Number.isInteger(count) &&
+        count > 0 &&
+        count <= BANK_LIMITS.maxZapas &&
+        Number.isInteger(used) &&
+        used >= 0 &&
+        used <= count;
+      if (!valid) return Promise.resolve({ ok: false, reason: "unknown" });
+      return bankTransaction([PATHS.wallet], ([raw]) => {
+        if (!raw) throw bankFail("brak-portfela");
+        const current = normalizeWallet(raw);
+        if (current.saldo < cena) throw bankFail("saldo");
+        const saldo = current.saldo - cena;
+        const zapas = Math.min(BANK_LIMITS.maxZapas, (current.zapasy[key] || 0) + count - used);
+        return {
+          ops: [
+            walletOp({ saldo, wydano: current.wydano + cena, zapasy: { [key]: zapas } }),
+            historyOp({ zmiana: -cena, saldoPo: saldo, rodzaj: "zakup", kod: id, ilosc: count }),
+          ],
+          result: { saldo, id, cena, key, zapas, uzyto: used },
+        };
+      });
+    }
+
+    // Gra: zużycie sztuk z zapasu (np. 5 ruchów w trybie bez końca Sowich Trójek) — transakcją, więc dwa telefony nie
+    // zużyją tej samej sztuki. Saldo się nie zmienia, wpisu w wyciągu nie ma. Za mało sztuk — „zapas”.
+    function useStock({ key, amount } = {}) {
+      const count = toInt(amount);
+      if (!WALLET_ITEM.test(String(key || "")) || !Number.isInteger(count) || count <= 0) {
+        return Promise.resolve({ ok: false, reason: "unknown" });
+      }
+      return bankTransaction([PATHS.wallet], ([raw]) => {
+        if (!raw) throw bankFail("brak-portfela");
+        const current = normalizeWallet(raw);
+        const have = current.zapasy[key] || 0;
+        if (have < count) throw bankFail("zapas");
+        const zapas = have - count;
+        return { ops: [walletOp({ zapasy: { [key]: zapas } })], result: { key, zapas, uzyto: count } };
       });
     }
 
@@ -1387,6 +1463,10 @@
       onWallet,
       available: bankAvailable,
       buy: buyPremium,
+      // Zakupy wielokrotne (zapasy): kup paczkę, zużyj sztuki, ile jest w zapasie (z ostatnio znanego portfela).
+      buyStock,
+      useStock,
+      stock: (key) => (wallet?.zapasy?.[key] || 0),
       requestTopUp,
       requests: (limit = 20) => listRows(PATHS.walletRequests, limit),
       history: (limit = 30) => listRows(PATHS.walletHistory, limit),

@@ -1,20 +1,23 @@
 // Sowie Trójki — logika planszy (Analiza 5, rozdz. 6, 7 i 14.3): czysta, bez strony i rysowania, z ziarnem losowania
 // (to samo ziarno = ta sama gra). Wynik każdego ruchu to oś czasu kroków dla animacji: `swap`, `swapBack`, `clear`,
-// `create`, `fire`, `damage`, `tape`, `fall`, `hatch`, `phone`, `shuffle`.
+// `create`, `fire`, `damage`, `tape`, `fog`, `fall`, `hatch`, `phone`, `shuffle`.
 //
 // Plansza: `rows × cols` pól (indeks = rząd × cols + kolumna, rząd 0 u góry). Pole: `{ hole, nest, spawner, item,
 // block }`; przedmiot `item`: `{ id, kind, special, dir, egg, tape }` — zwykły kafelek ma `kind` (rodzaj), moc ma
 // `special` (pioro z `dir` "h"/"v", piskle, babel, teczowy) i nie ma rodzaju (nie pasuje do trójek), jajko `egg: true`;
 // `tape: 1` — taśma Amic (kafelek się nie rusza). Przeszkoda `block`: `{ type, layers }` zajmuje całe pole.
+// Od 2026-12-01 (rozdział 4) przedmiot może mieć `fog: 1` — Dymek Pracu: zasłania rodzaj kafelka (gracz widzi „?”),
+// ale w logice to zwykły kafelek (pasuje do trójek, spada, da się go przesunąć); ułożenie obok, ułożenie z jego
+// udziałem albo moc rozwiewa dymek (`stats.fogs`, krok `fog`).
 import { createRng } from "../shared/engine/rng.js";
-import { COLS, KINDS, MAX_WAVES, SHUFFLE_TRIES } from "./config.js";
+import { COLS, KINDS, MAX_WAVES, POINTS, SHUFFLE_TRIES } from "./config.js";
 
 // ---------- Budowa planszy z poziomu ----------
 
 // Znaki planszy poziomu (Analiza 5, rozdz. 9.4): `.` pole, `#` dziura, `K` karteczka (1 warstwa), `D` karteczka
 // (2 warstwy), `E` karteczka (3), `S` skrzynia (1), `B` skrzynia (2), `C` kanister, `T` telefon, `t` kafelek w taśmie,
 // `J` jajko, `G` gniazdo (pole w dolnym rzędzie), `W` wylot nowych kafelków (bez `W` — górne pole każdej kolumny),
-// `1`–`6` kafelek ustalonego rodzaju (samouczek).
+// `?` kafelek pod Dymkiem Pracu (od rozdziału 4), `1`–`6` kafelek ustalonego rodzaju (samouczek).
 export const BOARD_CHARS = Object.freeze({
   ".": {},
   "#": { hole: true },
@@ -26,6 +29,7 @@ export const BOARD_CHARS = Object.freeze({
   C: { block: { type: "canister", layers: 1 } },
   T: { block: { type: "phone", layers: 2 } },
   t: { tape: 1 },
+  "?": { fog: 1 },
   J: { egg: true },
   G: { nest: true },
   W: { spawner: true },
@@ -37,7 +41,7 @@ export const colOf = (board, cell) => cell % board.cols;
 
 function makeItem(board, fields) {
   board.nextId += 1;
-  return { id: board.nextId, kind: null, special: null, dir: null, egg: false, tape: 0, ...fields };
+  return { id: board.nextId, kind: null, special: null, dir: null, egg: false, tape: 0, fog: 0, ...fields };
 }
 
 /**
@@ -115,7 +119,12 @@ function fillStart(board) {
       if (cell.hole || cell.block) return;
       if (start.egg) cell.item = makeItem(board, { egg: true });
       else if (start.fixed) cell.item = makeItem(board, { kind: start.fixed });
-      else cell.item = makeItem(board, { kind: safeKind(board, at, board.kinds), tape: start.tape ? 1 : 0 });
+      else
+        cell.item = makeItem(board, {
+          kind: safeKind(board, at, board.kinds),
+          tape: start.tape ? 1 : 0,
+          fog: start.fog ? 1 : 0,
+        });
     });
     if (!findGroups(board).length && listMoves(board).length) return;
   }
@@ -144,7 +153,8 @@ export function cloneBoard(board, rng = null) {
 }
 
 // Znaki ustawienia przedmiotów (`setLayout`): `1`–`6` kafelek rodzaju, `a`–`f` kafelek rodzaju 1–6 w taśmie,
-// `h` / `v` Pióro poziome / pionowe, `q` Pisklę, `o` Bąbel, `r` Tęczowy liść, `j` jajko, `-` puste pole, `.` bez zmian.
+// `A`–`F` kafelek rodzaju 1–6 pod Dymkiem Pracu, `h` / `v` Pióro poziome / pionowe, `q` Pisklę, `o` Bąbel,
+// `r` Tęczowy liść, `j` jajko, `-` puste pole, `.` bez zmian.
 const LAYOUT_SPECIALS = Object.freeze({
   h: ["pioro", "h"],
   v: ["pioro", "v"],
@@ -162,6 +172,7 @@ export function setLayout(board, rows) {
       if (char === "-") cell.item = null;
       else if (/[1-6]/.test(char)) cell.item = makeItem(board, { kind: KINDS[Number(char) - 1] });
       else if (/[a-f]/.test(char)) cell.item = makeItem(board, { kind: KINDS[char.charCodeAt(0) - 97], tape: 1 });
+      else if (/[A-F]/.test(char)) cell.item = makeItem(board, { kind: KINDS[char.charCodeAt(0) - 65], fog: 1 });
       else if (char === "j") cell.item = makeItem(board, { egg: true });
       else if (LAYOUT_SPECIALS[char]) {
         const [special, dir = null] = LAYOUT_SPECIALS[char];
@@ -441,6 +452,7 @@ function emptyStats() {
     removed: { note: 0, crate: 0, canister: 0, phone: 0 },
     eggs: 0,
     tapes: 0,
+    fogs: 0,
     score: 0,
     scoreByWave: [],
     phoneSpread: null,
@@ -511,6 +523,7 @@ export function targetsOf(board, goals, skip = new Set()) {
       if (goals?.kinds?.has(cell.item.kind)) score = 30;
       else score = 5;
       if (cell.item.tape) score += 10;
+      if (cell.item.fog) score += goals?.fogs ? 40 : 8;
       // Pole pod jajkiem — jajko spadnie bliżej gniazda.
       const above = at - board.cols;
       if (goals?.eggs && above >= 0 && board.cells[above].item?.egg) score += 50;
@@ -675,6 +688,7 @@ function fireAt(board, fire, goals, stats, steps, wave) {
     stats.clearedByPower += 1;
     stats.cleared[target.kind] = (stats.cleared[target.kind] || 0) + 1;
     stats.score += 20;
+    if (target.fog) stats.fogs += 1;
     steps.push({ type: "clear", at: cellAt, item: { ...target }, by: "power", wave });
   }
   return chained;
@@ -716,16 +730,25 @@ function clearGroups(board, groups, wave, moved, stats, steps, scoreAsPower) {
       stats.clearedByMatch += 1;
       stats.cleared[item.kind] = (stats.cleared[item.kind] || 0) + 1;
       stats.score += scoreAsPower ? 20 : 20 * wave;
+      if (item.fog) stats.fogs += 1;
       steps.push({ type: "clear", at: cellAt, item: { ...item }, by: "match", wave });
     }
-    // Przeszkody obok ułożenia.
+    // Przeszkody obok ułożenia; Dymki Pracu na sąsiednich kafelkach się rozwiewają (kafelek zostaje).
     const touched = new Set();
+    const fogged = new Set();
     for (const cellAt of group.cells) {
       for (const near of neighbors(board, cellAt)) {
         if (board.cells[near].block && !touched.has(near)) touched.add(near);
+        if (board.cells[near].item?.fog) fogged.add(near);
       }
     }
     for (const near of touched) damageBlock(board, near, stats, steps, wave, false);
+    for (const near of fogged) {
+      board.cells[near].item.fog = 0;
+      stats.fogs += 1;
+      stats.score += POINTS.fog;
+      steps.push({ type: "fog", at: near, wave });
+    }
     // Moc w miejscu przesuniętego kafelka (jeśli w ułożeniu), inaczej najbliżej środka ułożenia.
     if (group.special && cleared.length) {
       const at =
@@ -861,7 +884,8 @@ function spreadPhone(board, stats, steps) {
     if (cell.block?.type !== "phone") return;
     for (const near of neighbors(board, at)) {
       const target = board.cells[near];
-      if (!target.block && isTile(target.item) && !target.item.tape) options.push({ from: at, at: near });
+      if (!target.block && isTile(target.item) && !target.item.tape && !target.item.fog)
+        options.push({ from: at, at: near });
     }
   });
   if (!options.length) return;
@@ -886,6 +910,8 @@ export function shuffle(board, steps = []) {
     if (fillable(cell) && isTile(cell.item) && !cell.item.tape) cells.push(at);
   });
   const original = cells.map((at) => board.cells[at].item);
+  // Dymki Pracu przy nowych rodzajach (ostatnie próby) zostają na swoich polach — cel „Rozwiej dymki” się nie psuje.
+  const fogAt = new Set(cells.filter((at) => board.cells[at].item.fog));
   for (let attempt = 0; attempt < SHUFFLE_TRIES * 2; attempt += 1) {
     const items = attempt < SHUFFLE_TRIES ? board.rng.shuffle([...original]) : original.map((item) => ({ ...item }));
     cells.forEach((at, position) => {
@@ -894,7 +920,8 @@ export function shuffle(board, steps = []) {
     if (attempt >= SHUFFLE_TRIES) {
       // Nowe rodzaje: wypełnienie jak na starcie (bez trójek).
       for (const at of cells) board.cells[at].item = null;
-      for (const at of cells) board.cells[at].item = makeItem(board, { kind: safeKind(board, at, board.kinds) });
+      for (const at of cells)
+        board.cells[at].item = makeItem(board, { kind: safeKind(board, at, board.kinds), fog: fogAt.has(at) ? 1 : 0 });
     }
     if (!findGroups(board).length && listMoves(board).length) break;
   }

@@ -3,6 +3,10 @@
 // Dla każdego poziomu: (1) symulator gra bez limitu ruchów — ile ruchów potrzebuje do wygranej; (2) liczba ruchów =
 // percentyl według trudności (łatwy 97%, średni 85%, trudniejszy 65%; najmniej 8 ruchów); (3) symulator gra z tą
 // liczbą ruchów — odsetek wygranych i progi gwiazdek (★★ — mediana wyników wygranych, ★★★ — 85. percentyl).
+// Od 2026-12-01 (poziomy 46–90 — „każdy da się przejść na trzy gwiazdki bez dodatkowych ruchów”): ★★★ liczone tylko
+// z wygranych **bez prezentu Sówki** (+3 ruchy) i niżej — 75. percentyl (`THREE_NEW`), a tabela pokazuje, jaka część
+// podejść zdobywa ★★★ bez prezentu.
+// Poziomy 1–45 zostają przy tabeli z 2026-11-23 (zdobyte gwiazdki graczy się nie zmieniają).
 // Wynik: tabela `TUNING` do wklejenia w SowieTrojki/levels.js i podsumowanie (krzywa trudności) do dokumentacji.
 import { playLevel } from "../SowieTrojki/bot.js";
 import { LEVELS, validateLevel } from "../SowieTrojki/levels.js";
@@ -13,6 +17,10 @@ const only = process.argv[3] ? process.argv[3].split(",").map(Number) : null;
 const SKILL = 0.5;
 const QUANTILE = { latwy: 0.97, sredni: 0.85, trudny: 0.65 };
 const MIN_MOVES = 8;
+// Próg ★★★: 85. percentyl wyników (poziomy 1–45), od poziomu 46 — 75. percentyl wygranych bez prezentu Sówki.
+const THREE_OLD = 0.85;
+const THREE_NEW = 0.75;
+const FIRST_NEW = 46;
 const quantile = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))];
 const round100 = (value) => Math.max(100, Math.round(value / 100) * 100);
 
@@ -34,16 +42,25 @@ for (const level of LEVELS) {
   }
   const wins = results.filter((result) => result.won);
   const scores = wins.map((result) => result.score).sort((a, b) => a - b);
+  // Trzy gwiazdki bez dodatkowych ruchów: próg z wygranych bez prezentu Sówki.
+  const clean = wins
+    .filter((result) => !result.gift)
+    .map((result) => result.score)
+    .sort((a, b) => a - b);
   const two = round100(quantile(scores, 0.5) || moves * 400);
-  const three = Math.max(two + 100, round100(quantile(scores, 0.85) || moves * 600));
+  const share = level.id >= FIRST_NEW ? THREE_NEW : THREE_OLD;
+  const three = Math.max(two + 100, round100(quantile(clean.length ? clean : scores, share) || moves * 600));
   table[level.id] = [moves, two, three];
   const shuffles = results.reduce((sum, result) => sum + result.shuffles, 0) / attempts;
+  const threeClean = clean.filter((score) => score >= three).length / attempts;
   lines.push(
-    `| ${level.id} | ${level.difficulty} | ${moves} | ${Math.round((wins.length / attempts) * 100)}% | ${quantile(needed, 0.5)} | ${two} | ${three} | ${shuffles.toFixed(2)} |${problems.length ? ` ${problems.join("; ")}` : ""}`,
+    `| ${level.id} | ${level.difficulty} | ${moves} | ${Math.round((wins.length / attempts) * 100)}% | ${quantile(needed, 0.5)} | ${two} | ${three} | ${Math.round(threeClean * 100)}% | ${shuffles.toFixed(2)} |${problems.length ? ` ${problems.join("; ")}` : ""}`,
   );
 }
-console.log("| Poziom | Trudność | Ruchy | Wygrane symulatora | Ruchy (mediana) | ★★ | ★★★ | Mieszania na podejście |");
-console.log("| --- | --- | --- | --- | --- | --- | --- | --- |");
+console.log(
+  "| Poziom | Trudność | Ruchy | Wygrane symulatora | Ruchy (mediana) | ★★ | ★★★ | ★★★ bez prezentu | Mieszania na podejście |",
+);
+console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
 for (const line of lines) console.log(line);
 console.log("\n// prettier-ignore\nconst TUNING = {");
 for (const [id, values] of Object.entries(table)) console.log(`  ${id}: [${values.join(", ")}],`);

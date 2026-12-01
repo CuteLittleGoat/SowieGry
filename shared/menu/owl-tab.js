@@ -43,6 +43,9 @@ const IDLE_SUMMARY = {
     ["three", "Poziomy na 3 gwiazdki"],
     ["bestCombo", "Najlepsze combo"],
     ["owlets", "Wyklute pisklęta"],
+    // Od 2026-12-01: rekord trybu bez końca (punkty i najdalszy etap).
+    ["endlessBest", "Rekord trybu bez końca"],
+    ["endlessStage", "Najdalszy etap bez końca"],
   ],
 };
 

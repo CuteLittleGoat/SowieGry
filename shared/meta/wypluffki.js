@@ -1,7 +1,14 @@
 // Wypluffki — udawane mikropłatności (parodia gier na telefon) w Sowim Butiku (Analiza 7b). Nikt nic nie płaci:
 // saldo zmienia admin w panelu `Admin/` (hasło „KoziAdmin”), a „ceną” doładowania jest hu-hu na kozę. Za Wypluffki
-// kupuje się tylko wygląd (rozdz. 9–10). Ten moduł to czyste dane i zasady (katalog, pakiety, VIP, oferta dnia, kod
-// prośby, sowie jajko); zapis w bazie robi SowieCloud (`cloud.bank` — shared/sowie-cloud.js).
+// kupuje się tylko wygląd (rozdz. 9–10) i wyjątki z decyzji właściciela (rozdz. 10). Ten moduł to czyste dane
+// i zasady (katalog, pakiety, VIP, oferta dnia, kod prośby, sowie jajko, zakupy wielokrotne); zapis w bazie robi
+// SowieCloud (`cloud.bank` — shared/sowie-cloud.js).
+//
+// Zakupy wielokrotne (od 2026-12-01, Analiza 7b, rozdz. 12.5): rzecz z `powtarzalny: true` można kupować wiele razy.
+// Nie trafia do dziennika `kupione` (rzeczy „na zawsze”), tylko dokłada `paczka` sztuk do zapasu w portfelu
+// (`portfel.zapasy[zapas]`, klucz `zapas` — domyślnie id rzeczy). Gra bierze sztuki z zapasu (`useStock`) transakcją.
+// Pierwsze takie rzeczy: ruchy do trybu bez końca w Sowich Trójkach (wspólny zapas „trojki:ruchy”); ten sam mechanizm
+// jest dla nasion i narzędzi Sowiej Farmy (etap W8).
 import { createRng } from "../engine/rng.js";
 
 export const WYPLUFFKI_VERSION = 1;
@@ -187,6 +194,25 @@ export const CATALOG = Object.freeze([
   item("trojki:hustawka", "Huśtawka", 399, "rzadki", "Sówka buja się obok planszy."),
   item("trojki:zlota-galaz", "Złota gałąź", 499, "epicki", "Gałąź Sówki w złocie."),
   item("trojki:ramka-disco", "Ramka planszy „Disco”", 599, "epicki", "Światełka dookoła planszy."),
+  // Ruchy do trybu bez końca (decyzja właściciela z 2026-12-01: „do niego będziemy sprzedawać ruchy w sklepie za
+  // mikropłatności”) — wyjątek „ruchy” (rozdz. 10, punkt 5): tylko tryb bez końca, bez gwiazdek; poziomy z gwiazdkami
+  // przechodzi się bez dodatkowych ruchów. Zakup wielokrotny — obie paczki dokładają do jednego zapasu.
+  item(
+    "trojki:ruchy-5",
+    "Garść ruchów",
+    99,
+    "rzadki",
+    "+5 ruchów do trybu bez końca w Sowich Trójkach. Poziomy z gwiazdkami bez zmian.",
+    { powtarzalny: true, zapas: "trojki:ruchy", paczka: 5, wyjatek: "ruchy" },
+  ),
+  item(
+    "trojki:ruchy-15",
+    "Worek ruchów",
+    249,
+    "epicki",
+    "+15 ruchów do trybu bez końca w Sowich Trójkach. Taniej na ruch — prawie jak promocja!",
+    { powtarzalny: true, zapas: "trojki:ruchy", paczka: 15, wyjatek: "ruchy" },
+  ),
   // --- Sowia Farma — dopiero po wdrożeniu Farmy (decyzja właściciela; Analiza 7b, W8) ---
   // Narzędzia (konewki, motyka, sierp) — decyzja z 2026-11-29: mocniejsze, ale z ograniczoną liczbą użyć (działanie
   // i liczba użyć: SowiaFarma/data/items.js, PREMIUM_TOOLS); reszta rzeczy Farmy — tylko wygląd.
@@ -234,7 +260,9 @@ export const CATALOG = Object.freeze([
     199,
     "rzadki",
     "10 nasion rośliny premium: Kalafior rośnie o każdej porze roku, w 6 dni, a w porcie płacą za niego 230 Dziupaków.",
-    { requires: "farma", powtarzalny: true },
+    // Zakup wielokrotny (od 2026-12-01 mechanizm zapasów — rozdz. 12.5): 10 nasion na paczkę do zapasu
+    // „farma:nasiona-kalafior”; Farma odbiera je z zapasu (etap W8 — Analiza 8, rozdz. 15.3).
+    { requires: "farma", powtarzalny: true, paczka: 10 },
   ),
 ]);
 
@@ -247,7 +275,14 @@ export const itemById = (id) => BY_ID.get(id) || null;
 // dojdą w W5), 4. i 5. miejsce na półce i złote doniczki. Pozostałe są w Butiku z naklejką „Wkrótce” i nie da się ich
 // kupić, dopóki nie powstanie ich grafika (D5, W5–W7) — żeby nikt nie kupił rzeczy, której nie widać. Lista tylko rośnie.
 export const READY_KINDS = Object.freeze(["skorka"]);
-export const READY_IDS = Object.freeze(["dziupla:polka-4", "dziupla:polka-5", "dziupla:doniczki-zlote"]);
+// Od 2026-12-01 także ruchy do trybu bez końca Sowich Trójek (zapas działa w grze od razu).
+export const READY_IDS = Object.freeze([
+  "dziupla:polka-4",
+  "dziupla:polka-5",
+  "dziupla:doniczki-zlote",
+  "trojki:ruchy-5",
+  "trojki:ruchy-15",
+]);
 
 /** Czy wygląd rzeczy jest już gotowy (da się ją kupić i zobaczyć). */
 export const isReady = (entry) => Boolean(entry) && (READY_KINDS.includes(entry.kind) || READY_IDS.includes(entry.id));
@@ -402,10 +437,48 @@ export const forSale = (games = []) => CATALOG.filter((entry) => isForSale(entry
 /** Czy rzecz można teraz kupić: jest w sprzedaży i ma gotowy wygląd (`isReady`). */
 export const canBuy = (entry, games = []) => isForSale(entry, games) && isReady(entry);
 
-/** Identyfikator oferty dnia (`dayKey` — RRRR-MM-DD; tylko rzeczy, które da się kupić) albo null, gdy nic nie zostało. */
+// --- Zakupy wielokrotne (zapasy) ---
+
+/** Czy rzecz kupuje się wiele razy (zapas w portfelu zamiast dziennika `kupione`). */
+export const isRepeatable = (entry) => Boolean(entry?.powtarzalny);
+
+/** Klucz zapasu rzeczy wielokrotnej (`zapas`, domyślnie id rzeczy) — kilka paczek może mieć wspólny zapas. */
+export const stockKey = (entry) => (entry ? entry.zapas || entry.id : null);
+
+/** Ile sztuk daje jeden zakup rzeczy wielokrotnej (`paczka`, najmniej 1). */
+export const packSize = (entry) => Math.max(1, Math.floor(Number(entry?.paczka) || 1));
+
+/** Liczba sztuk w zapasie `key` w portfelu (0, gdy brak portfela albo zapasu). */
+export function stockOf(wallet, key) {
+  return Math.max(0, Math.floor(Number(wallet?.zapasy?.[key]) || 0));
+}
+
+/** Rzeczy (paczki) dokładające do zapasu `key`, od najmniejszej paczki. */
+export const stockItems = (key) =>
+  CATALOG.filter((entry) => isRepeatable(entry) && stockKey(entry) === key).sort((a, b) => packSize(a) - packSize(b));
+
+// Nazwy zapasów (wyciąg z konta, panel admina) — klucz bez wpisu ma nazwę pierwszej paczki.
+export const STOCK_LABELS = Object.freeze({
+  "trojki:ruchy": "Ruchy w trybie bez końca (Sowie Trójki)",
+});
+export const stockLabel = (key) => STOCK_LABELS[key] || stockItems(key)[0]?.label || itemById(key)?.label || key;
+
+/**
+ * Zużycie sztuk z zapasu: useStock(key, ile, { cloud }) → wynik `cloud.bank.useStock` (`{ ok, key, zapas, uzyto }`)
+ * albo { ok: false, reason: "offline" | "unknown" | "brak-portfela" | "zapas" }.
+ */
+export async function useStock(key, amount, { cloud } = {}) {
+  if (!cloud?.bank?.useStock) return failure("offline");
+  return cloud.bank.useStock({ key, amount });
+}
+
+/**
+ * Identyfikator oferty dnia (`dayKey` — RRRR-MM-DD; tylko rzeczy „na zawsze”, które da się kupić — bez rzeczy
+ * wielokrotnych) albo null, gdy nic nie zostało.
+ */
 export function dailyOfferId(dayKey, owned = new Set(), games = []) {
   const candidates = forSale(games)
-    .filter((entry) => isReady(entry) && !owned.has(entry.id))
+    .filter((entry) => isReady(entry) && !isRepeatable(entry) && !owned.has(entry.id))
     .map((entry) => entry.id)
     .sort();
   if (!candidates.length) return null;
@@ -472,22 +545,30 @@ export function drawEgg(owned = new Set(), random = Math.random) {
   return options[Math.min(options.length - 1, Math.floor(random() * options.length))];
 }
 
-const failure = (reason) => ({ ok: false, reason });
+function failure(reason) {
+  return { ok: false, reason };
+}
 
 /**
- * Zakup za Wypluffki: buyItem(id, { cloud, dayKey, nowMs, games }) → wynik `cloud.bank.buy` albo { ok: false, reason:
- * "unknown" | "niedostepne" | "wkrotce" (wygląd jeszcze niegotowy) | "owned" | "offline" | "brak-portfela" | "saldo" }.
- * Cena z `priceFor` (oferta dnia, promocja admina).
+ * Zakup za Wypluffki: buyItem(id, { cloud, dayKey, nowMs, games, use }) → wynik `cloud.bank.buy` albo — dla rzeczy
+ * wielokrotnej — `cloud.bank.buyStock` (`{ ok, saldo, id, cena, key, zapas, uzyto }`; `use` — sztuki zużyte od razu,
+ * np. „Kup 5 ruchów i graj dalej”), albo { ok: false, reason: "unknown" | "niedostepne" | "wkrotce" (wygląd jeszcze
+ * niegotowy) | "owned" | "offline" | "brak-portfela" | "saldo" }. Cena z `priceFor` (oferta dnia, promocja admina).
  */
-export async function buyItem(id, { cloud, dayKey = "", nowMs = Date.now(), games = [] } = {}) {
+export async function buyItem(id, { cloud, dayKey = "", nowMs = Date.now(), games = [], use = 0 } = {}) {
   const entry = itemById(id);
   if (!entry) return failure("unknown");
   if (!isForSale(entry, games)) return failure("niedostepne");
   if (!isReady(entry)) return failure("wkrotce");
   const wallet = cloud?.bank?.wallet?.();
-  if (ownedIds(wallet).has(id)) return failure("owned");
+  if (!isRepeatable(entry) && ownedIds(wallet).has(id)) return failure("owned");
   if (!cloud?.bank) return failure("offline");
   const { cena } = priceFor(entry, { wallet, dayKey, nowMs, games });
+  if (isRepeatable(entry)) {
+    // Starsza strona z SowieCloud bez zapasów (pamięć PWA) — jak bez sieci.
+    if (!cloud.bank.buyStock) return failure("offline");
+    return cloud.bank.buyStock({ id, price: cena, key: stockKey(entry), amount: packSize(entry), use });
+  }
   return cloud.bank.buy({ id, price: cena });
 }
 

@@ -115,6 +115,72 @@ body {
   background: linear-gradient(180deg, rgba(191, 233, 255, 0.85), rgba(223, 245, 251, 0.8));
 }
 
+/* Rozdziały 4–6 (od 2026-12-01): Sowi Las (głęboka zieleń), Kozie Góry (szarości skał i błękit), Nocne Niebo
+   (granat z fioletem — jasny tytuł). */
+.trojki-chapter.is-las {
+  background: linear-gradient(180deg, rgba(168, 222, 176, 0.9), rgba(223, 247, 234, 0.85));
+}
+
+.trojki-chapter.is-gory {
+  background: linear-gradient(180deg, rgba(214, 220, 232, 0.92), rgba(236, 244, 255, 0.85));
+}
+
+.trojki-chapter.is-niebo {
+  background: linear-gradient(180deg, rgba(58, 52, 112, 0.9), rgba(118, 96, 170, 0.85));
+}
+
+.trojki-chapter.is-niebo h2,
+.trojki-chapter.is-niebo h2 small {
+  color: #fff6e3;
+}
+
+/* Karta trybu bez końca na górze mapy. */
+.trojki-endless {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255, 233, 166, 0.95), rgba(255, 210, 230, 0.9));
+  box-shadow: inset 0 0 0 2px rgba(59, 47, 74, 0.12);
+}
+
+.trojki-endless h2 {
+  grid-column: 1;
+  margin: 0;
+  font-size: 20px;
+}
+
+.trojki-endless p {
+  grid-column: 1;
+  margin: 0;
+  font-size: 14px;
+}
+
+.trojki-endless .trojki-endless-record {
+  font-weight: var(--czcionka-pogrubiona);
+  color: var(--zloto-ciemne);
+}
+
+.trojki-endless-start {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-width: 88px;
+  min-height: 48px;
+}
+
+.trojki-endless-start svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+
+.trojki-endless.is-locked {
+  opacity: 0.8;
+}
+
 .trojki-chapter h2 {
   margin: 0 0 6px;
   font-size: 20px;
@@ -458,6 +524,17 @@ body {
 .trojki .sowie-toasts {
   position: fixed;
   z-index: 9100;
+}
+
+/* Tryb bez końca: rekord i zapas ruchów w oknie „Koniec ruchów” i w podsumowaniu wędrówki. */
+.trojki-out-record {
+  font-weight: var(--czcionka-pogrubiona);
+  color: var(--zloto-ciemne);
+}
+
+.trojki-out-stock {
+  font-size: 14px;
+  opacity: 0.85;
 }
 
 .trojki-goal-list {

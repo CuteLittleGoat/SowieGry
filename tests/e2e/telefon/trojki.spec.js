@@ -1,8 +1,10 @@
-// Sowie Trójki (Analiza 5; od M5 w menu i z zapisem) na telefonach: mapa 45 poziomów, karta startu i „Nowość”, zamiana przesunięciem
+// Sowie Trójki (Analiza 5; od M5 w menu i z zapisem) na telefonach: mapa 90 poziomów, karta startu i „Nowość”, zamiana przesunięciem
 // palca i dwoma stuknięciami, zła zamiana bez utraty ruchu, combo z Tęczowym Liściem i radość Sówki, Sowia pomoc bez
 // kosztu ruchu, wygrana z Humbaczym Finałem i gwiazdkami, prezent Sówki i „Spróbuj jeszcze raz” od razu (bez żyć),
 // Tryb Przytulny włączony w pauzie, układ ekranu (pole ≥ 34 px, Sówka i „Sowia pomoc” w oknie), licznik ?perf=1.
 // Zapis (od M5): stan gry w dokumencie `trojki`, podsumowanie w profilu, po ponownym otwarciu postęp jest (emulator).
+// Drugi etap (2026-12-01): rozdziały 4–6 (stary zapis z poziomem 45 otwiera 46), Dymek Pracu, tryb bez końca z zapasem
+// ruchów za Wypluffki (portfel na emulatorze) i rekordem w zapisie.
 const { test, expect, swipe, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
@@ -68,7 +70,7 @@ async function tapCell(page, cell) {
   await page.mouse.click(point.x, point.y);
 }
 
-test("Sowie Trójki: mapa 45 poziomów (otwarty pierwszy), karta startu, „Nowość” i ruch przesunięciem palca", async ({
+test("Sowie Trójki: mapa 90 poziomów (otwarty pierwszy), karta startu, „Nowość” i ruch przesunięciem palca", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
@@ -77,8 +79,12 @@ test("Sowie Trójki: mapa 45 poziomów (otwarty pierwszy), karta startu, „Nowo
   await expect(page.locator("[data-preview]")).toBeHidden();
   expect(await page.evaluate(() => window.SowieTrojki.preview())).toBe(false);
   // Nowy gracz: otwarty tylko poziom 1 (pozostałe z kłódką); na mapie „Menu”, bez pauzy.
-  await expect(page.locator(".trojki-level")).toHaveCount(45);
-  await expect(page.locator(".trojki-level:disabled")).toHaveCount(44);
+  await expect(page.locator(".trojki-level")).toHaveCount(90);
+  await expect(page.locator(".trojki-level:disabled")).toHaveCount(89);
+  await expect(page.locator(".trojki-chapter")).toHaveCount(6);
+  // Tryb bez końca — zamknięty do wygrania poziomu 15.
+  await expect(page.locator("[data-endless-start]")).toBeDisabled();
+  await expect(page.locator("[data-endless]")).toContainText("Odblokujesz po poziomie 15");
   await expect(page.locator("[data-menu-link]")).toBeVisible();
   await expect(page.locator(".trojki-pause")).toBeHidden();
   await expect(page.locator(".sowie-perf-meter")).toHaveCount(0);
@@ -213,7 +219,7 @@ test("Sowie Trójki: wygrana — Humbaczy Finał, gwiazdki, „Dalej”; postęp
   await again.goto(cloudUrl("/SowieTrojki/", project), { waitUntil: "load" });
   await waitForCloud(again);
   await again.waitForFunction(() => window.SowieTrojki?.ready?.(), null, { timeout: 20_000 });
-  await expect(again.locator(".trojki-level:disabled")).toHaveCount(43);
+  await expect(again.locator(".trojki-level:disabled")).toHaveCount(88);
   await expect(again.locator('[data-level="1"]')).toHaveClass(/is-done/);
   expect((await again.evaluate(() => window.SowieTrojki.progress())).levels["1"].stars).toBe(result.stars);
   expect(errorsAgain).toEqual([]);
@@ -378,5 +384,151 @@ test("Sowie Trójki: licznik ?perf=1 pokazuje klatki i ostrość planszy", async
   await expect(page.locator(".sowie-perf-meter")).toContainText("ostrość");
   const quality = await page.evaluate(() => window.SowieTrojki.quality());
   expect(quality.canvasWidth).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test("Sowie Trójki (2026-12-01): stary zapis z wygranym poziomem 45 otwiera rozdział 4; Dymek Pracu rozwiewa się trójką obok", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  // Zapis sprzed aktualizacji: 45 poziomów wygranych, `unlocked: 45` (ostatni poziom).
+  const levels = Object.fromEntries(
+    Array.from({ length: 45 }, (_, at) => [String(at + 1), { stars: 2, best: 9000, wins: 1, tries: 1 }]),
+  );
+  await seedDoc(project, "sowiegry/profil/sowiegry_gry/trojki", {
+    state: JSON.stringify({ version: 1, unlocked: 45, levels, stats: { plays: 45, wins: 45 }, attempt: 45 }),
+    saveVersion: 1,
+  });
+  const errors = watchErrors(page);
+  await page.goto(cloudUrl("/SowieTrojki/", project), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.waitForFunction(() => window.SowieTrojki?.ready?.(), null, { timeout: 20_000 });
+  expect((await page.evaluate(() => window.SowieTrojki.progress())).unlocked).toBe(46);
+  await expect(page.locator('[data-level="46"]')).toBeEnabled();
+  await expect(page.locator('[data-level="46"]')).toHaveClass(/is-current/);
+  await expect(page.locator('[data-level="47"]')).toBeDisabled();
+  await expect(page.locator('[data-chapter="las"] h2')).toContainText("4. Sowi Las");
+  // Tryb bez końca otwarty (poziom 15 wygrany).
+  await expect(page.locator("[data-endless-start]")).toBeEnabled();
+
+  // Poziom 46: karta „Nowość” — Dymek Pracu, cel „Rozwiej 10 dymków Pracu”.
+  await page.locator('[data-level="46"]').click();
+  const card = page.getByRole("dialog");
+  await expect(card).toContainText("Rozwiej 10 dymków Pracu");
+  await card.getByRole("button", { name: "Graj" }).click();
+  const intro = page.getByRole("dialog");
+  await expect(intro).toContainText("Dymek Pracu");
+  await intro.getByRole("button", { name: "Rozumiem" }).click();
+  await expect(page.locator("[data-level-title]")).toHaveText("Poziom 46");
+  await page.waitForFunction(() => window.SowieTrojki.atlasReady(), null, { timeout: 20_000 });
+  // Rząd 1: Liście 8–9, w polu 11 Złoty liść pod dymkiem; zamiana 10 ↔ 18 układa trzy Liście obok dymku.
+  const rest = ["34563456", "56345634", "34563456", "56345634", "34563456", "56345634"];
+  await page.evaluate((rows) => window.SowieTrojki.setLayout(rows), ["34563456", "113B5634", "56145634", ...rest]);
+  await expect.poll(async () => (await owl(page)).current, { timeout: CALM }).toBeNull();
+  await swipeCells(page, 10, 18);
+  await expect.poll(async () => (await state(page)).goals[0].done).toBeGreaterThanOrEqual(1);
+  await quiet(page);
+  await expect(page.locator('[data-goal="0"]')).toHaveAttribute("aria-label", /Rozwiej 10 dymków Pracu: zostało \d/);
+  expect(errors).toEqual([]);
+});
+
+test("Sowie Trójki — tryb bez końca: etap za etapem, koniec ruchów → zapas i zakup ruchów za Wypluffki, rekord w zapisie (emulator)", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  await seedDoc(project, "sowiegry/profil/sowiegry_gry/trojki", {
+    state: JSON.stringify({ version: 1, unlocked: 16, levels: { 15: { stars: 1, best: 9000, wins: 1, tries: 1 } } }),
+    saveVersion: 1,
+  });
+  await seedDoc(project, "sowiegry_wypluffki/portfel", {
+    schemaVersion: 1,
+    saldo: 300,
+    doladowano: 300,
+    wydano: 0,
+    kupione: {},
+    zapasy: { "trojki:ruchy": 5 },
+  });
+  const errors = watchErrors(page);
+  await page.goto(cloudUrl("/SowieTrojki/", project), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.waitForFunction(() => window.SowieTrojki?.ready?.(), null, { timeout: 20_000 });
+  await page.locator("[data-endless-start]").click();
+  await expect(page.locator("[data-level-title]")).toHaveText("Bez końca · etap 1");
+  await page.waitForFunction(() => window.SowieTrojki.atlasReady(), null, { timeout: 20_000 });
+  expect(await page.evaluate(() => window.SowieTrojki.mode())).toBe("endless");
+  // Bez gwiazdek: pasek gwiazdek schowany.
+  await expect(page.locator(".trojki-starbar")).toBeHidden();
+  const endless = () => page.evaluate(() => window.SowieTrojki.endless());
+  expect((await endless()).moves).toBe(20);
+  await expect.poll(async () => (await owl(page)).current, { timeout: CALM }).toBeNull();
+
+  const playHint = async () => {
+    const hint = await page.evaluate(() => window.SowieTrojki.hint());
+    if (hint.type === "tap") await tapCell(page, hint.a);
+    else await swipeCells(page, hint.a, hint.b);
+  };
+  // Etap 1: cel prawie zrobiony → ruch kończy etap → „Etap 1 ✓”, nowa plansza, ruchy przechodzą + dodatkowe.
+  const first = await endless();
+  await page.evaluate((count) => window.SowieTrojki.setGoalDone(0, count), first.goals[0].count);
+  await playHint();
+  await expect.poll(async () => (await endless()).stage, { timeout: 20_000 }).toBe(2);
+  await expect(page.locator("[data-level-title]")).toHaveText("Bez końca · etap 2");
+  // Etap 2 wprowadza karteczki Pracu — karta „Nowość” dla gracza, który jej jeszcze nie widział.
+  const intro = page.getByRole("dialog");
+  await expect(intro).toContainText("Karteczka Pracu");
+  await intro.getByRole("button", { name: "Rozumiem" }).click();
+  const second = await endless();
+  expect(second.phase).toBe("play");
+  expect(second.stagesDone).toBe(1);
+  expect(second.moves).toBeGreaterThan(first.moves - 1);
+  expect(second.board).not.toEqual(first.board);
+  // Rekord zapisany już po etapie (zamknięta aplikacja nie zabiera wyniku).
+  expect((await page.evaluate(() => window.SowieTrojki.progress())).endless.bestStage).toBe(2);
+
+  // Koniec ruchów: cel nie do zrobienia jednym ruchem, 1 ruch (prezent Sówki niemożliwy — mniej niż ¾ celu).
+  const runOut = async () => {
+    await quiet(page);
+    await page.evaluate(() => {
+      window.SowieTrojki.setGoalCount(0, 999);
+      window.SowieTrojki.setGoalDone(0, 0);
+      window.SowieTrojki.setMoves(1);
+    });
+    await playHint();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Ojej, koniec ruchów", { timeout: 20_000 });
+    return dialog;
+  };
+  let dialog = await runOut();
+  await expect(dialog.locator(".trojki-out-stock")).toContainText("Zapas ruchów: 5");
+  await dialog.getByRole("button", { name: "Weź 5 ruchów z zapasu" }).click();
+  await expect.poll(async () => (await endless()).moves).toBe(5);
+  expect((await endless()).phase).toBe("play");
+  await expect
+    .poll(async () => (await readDoc(project, "sowiegry_wypluffki/portfel")).zapasy)
+    .toEqual({ "trojki:ruchy": 0 });
+
+  // Zapas pusty → „Kup 5 ruchów · 99 Wypluffków” (zakup i od razu w grze).
+  dialog = await runOut();
+  await expect(dialog.locator(".trojki-out-stock")).toContainText("Zapas ruchów: 0");
+  await dialog.getByRole("button", { name: /Kup 5 ruchów · 99 Wypluffków/ }).click();
+  await expect.poll(async () => (await endless()).moves).toBe(5);
+  await expect
+    .poll(async () => readDoc(project, "sowiegry_wypluffki/portfel"))
+    .toMatchObject({ saldo: 201, wydano: 99, zapasy: { "trojki:ruchy": 0 } });
+
+  // Koniec wędrówki: „Nowy rekord!”, zapis w chmurze (rekord, etap, ruchy z zapasu).
+  dialog = await runOut();
+  await dialog.getByRole("button", { name: "Zakończ wędrówkę" }).click();
+  const summary = page.getByRole("dialog");
+  await expect(summary).toContainText("Nowy rekord!");
+  await page.evaluate(() => window.SowieCloud.flush());
+  const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/trojki");
+  const saved = JSON.parse(doc.state);
+  expect(saved.endless).toMatchObject({ bestStage: 2, runs: 1, stages: 1, bought: 10 });
+  expect(saved.endless.best).toBeGreaterThan(0);
+  expect(saved.levels["15"].wins).toBe(1);
+  expect(doc.summary.endlessBest).toBe(saved.endless.best);
+  await summary.getByRole("button", { name: "Mapa" }).click();
+  await expect(page.locator("[data-endless-record]")).toContainText("etap 2");
   expect(errors).toEqual([]);
 });

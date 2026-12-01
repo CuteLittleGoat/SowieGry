@@ -7,6 +7,12 @@
 // Zapis (M5, 2026-11-23): gra jest w rejestrze SowiePlatform i w regułach Firestore — postęp w dokumencie gry
 // `sowiegry_gry/trojki` (po końcu poziomu i przy zejściu do tła; zapisy z dwóch telefonów łączy mergeStates). Bez
 // rejestru (strona bez platformy) działa podgląd: wszystkie poziomy otwarte, postęp tylko w pamięci strony.
+//
+// Drugi etap (2026-12-01, Analiza 5, rozdz. 9.6): 90 poziomów w 6 rozdziałach (Dymek Pracu od rozdziału 4) i tryb bez
+// końca (endless.js — losowane etapy, ruchy przechodzą dalej, rekord punktów, bez gwiazdek). Gdy w trybie bez końca
+// skończą się ruchy, okno „Koniec ruchów” pozwala wziąć 5 ruchów z zapasu albo kupić je za Wypluffki (zapas w portfelu
+// Sowiego Banku — `cloud.bank.useStock` / `buyStock`; portfel czytany dopiero w tym oknie) albo zakończyć wędrówkę.
+// To jedyne miejsce w grach, gdzie widać Wypluffki — i tylko w trybie bez końca (decyzja właściciela z 2026-12-01).
 import { connectAudioSettings, createAudio } from "../shared/engine/audio.js";
 import { createPerfMeter } from "../shared/engine/perf-meter.js";
 import { createFrameLimiter, createQuality } from "../shared/engine/quality.js";
@@ -15,17 +21,19 @@ import { createAtlas } from "../shared/engine/sprites.js";
 import { guideFor } from "../shared/meta/guides-data.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
 import { linkSpecies } from "../shared/meta/shop.js";
+import { buyItem, stockItems, stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal, renderGuide } from "../shared/ui/index.js";
 import { SVG_BASE } from "../shared/world/catalog.js";
 import { adjacent, boardToText, setLayout, swappable } from "./board.js";
 import { GAME_ID, JOY, KIND_INFO, SAVE_VERSION, comboWord, goalText } from "./config.js";
+import { ENDLESS, endlessOpen, endlessSeed, stageLevel } from "./endless.js";
 import { createLevelRun } from "./game.js";
 import { LEVELS, levelById } from "./levels.js";
 import { renderMap } from "./map.js";
 import { createOwlDirector } from "./owl-director.js";
 import { createOwlView } from "./owl-view.js";
 import { createBoardRenderer } from "./render.js";
-import { defaultState, loadState, mergeStates, recordResult, summaryOf } from "./state.js";
+import { defaultState, loadState, mergeStates, openUnlocked, recordEndless, recordResult, summaryOf } from "./state.js";
 import { TROJKI_SPRITES } from "./tiles.js";
 import { showHand, showIntro } from "./tutorial.js";
 
@@ -34,11 +42,28 @@ const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
 const GUIDE = guideFor(GAME_ID);
 const MUSIC = "ogrod";
 const FINALE_MUSIC = "humbak";
-const GAME_SOUNDS = ["klik", "polaczenie", "hu-hu", "rekord", "koniec-gry", "humbak-plusk", "lisc-teczowy", "dzwonek"];
+// „zakup” — od 2026-12-01: ruchy kupione w oknie końca ruchów trybu bez końca.
+const GAME_SOUNDS = [
+  "klik",
+  "polaczenie",
+  "hu-hu",
+  "rekord",
+  "koniec-gry",
+  "humbak-plusk",
+  "lisc-teczowy",
+  "dzwonek",
+  "zakup",
+];
 // Podpowiedź po 5 s bez ruchu (w Trybie Przytulnym po 3 s), sen Sówki po 40 s.
 const HINT_AFTER = 5;
 const HINT_AFTER_COZY = 3;
 const SLEEP_AFTER = 40;
+// Tryb bez końca: wspólny zapas ruchów w portfelu Sowiego Banku i ile ruchów bierze się naraz (najmniejsza paczka).
+const MOVES_STOCK = "trojki:ruchy";
+const MOVES_PACK = stockItems(MOVES_STOCK)[0];
+const MOVES_TAKE = MOVES_PACK?.paczka || 5;
+// Ile czekamy na portfel w oknie „Koniec ruchów” (bez sieci — okno i tak się otwiera, bez zakupu).
+const WALLET_WAIT_MS = 2500;
 
 const root = document.querySelector("[data-trojki]");
 const mapScreen = root.querySelector("[data-map-screen]");
@@ -112,6 +137,10 @@ let screen = "map";
 let level = null;
 let run = null;
 let attempt = 0;
+// "level" — poziom z mapy, "endless" — wędrówka trybu bez końca.
+let mode = "level";
+// Rekord trybu bez końca sprzed bieżącej wędrówki („Nowy rekord!” na końcu).
+let endlessBestBefore = 0;
 let locked = false;
 let selected = -1;
 let cursor = -1;
@@ -217,6 +246,16 @@ function showMap() {
     current: Math.min(LEVELS.length, progressState.unlocked),
     open: PREVIEW,
     onPick: (id) => openStartCard(id),
+    endless: {
+      open: PREVIEW || endlessOpen(progressState),
+      unlockLevel: ENDLESS.unlockLevel,
+      best: progressState.endless.best,
+      bestStage: progressState.endless.bestStage,
+      onStart: () => {
+        play("klik");
+        startEndless();
+      },
+    },
   });
 }
 
@@ -262,14 +301,10 @@ function openStartCard(id) {
   });
 }
 
-async function startLevel(id, { skipIntro = false } = {}) {
-  level = levelById(id);
-  if (!level) return;
-  attempt += 1;
-  progressState.attempt += 1;
-  run = createLevelRun(level, { attempt: progressState.attempt, cozy: () => Boolean(settings().cozy) });
+// Wspólny początek planszy (poziom albo wędrówka bez końca): ekran gry, czyste zaznaczenia, plansza, HUD.
+function beginRun() {
   showScreen("game");
-  titleNode.textContent = `Poziom ${level.id}`;
+  titleNode.textContent = runTitle();
   selected = -1;
   cursor = -1;
   locked = false;
@@ -284,6 +319,24 @@ async function startLevel(id, { skipIntro = false } = {}) {
   updateHud();
   hideBubble();
   audio?.playMusic(MUSIC)?.catch?.(() => {});
+}
+
+// Tytuł nad planszą: „Poziom 12” albo „Bez końca · etap 3”.
+function runTitle() {
+  if (!run) return "Sowie Trójki";
+  return run.state.endless ? `Bez końca · etap ${run.state.stage}` : `Poziom ${level.id}`;
+}
+
+async function startLevel(id, { skipIntro = false } = {}) {
+  // Wędrówka bez końca przerwana wyborem poziomu — wynik się liczy (rekord), zanim zacznie się poziom.
+  if (mode === "endless") finishEndless({ quiet: true });
+  level = levelById(id);
+  if (!level) return;
+  mode = "level";
+  attempt += 1;
+  progressState.attempt += 1;
+  run = createLevelRun(level, { attempt: progressState.attempt, cozy: () => Boolean(settings().cozy) });
+  beginRun();
   if (!skipIntro) {
     await showIntro(level, {
       seen: progressState.tutorial.seen,
@@ -295,6 +348,82 @@ async function startLevel(id, { skipIntro = false } = {}) {
   announce(`Poziom ${level.id}. ${level.goals.map(goalText).join(". ")}. Ruchy: ${run.state.moves}.`);
   // Ręka samouczka na pierwszych poziomach (z kartą „Nowość”) — do pierwszego ruchu.
   if (level.id <= 2 || level.intro === "zamiana") showHint(true);
+}
+
+/**
+ * Tryb bez końca (endless.js): nowa wędrówka z ziarnem z licznika podejść — etap 1, 20 ruchów. Karty „Nowość”
+ * przeszkód etapu, których gracz jeszcze nie widział (np. kanister, jeśli nie doszedł do poziomu 19).
+ */
+async function startEndless({ skipIntro = false } = {}) {
+  if (mode === "endless") finishEndless({ quiet: true });
+  mode = "endless";
+  attempt += 1;
+  progressState.attempt += 1;
+  const seed = endlessSeed(progressState.attempt);
+  level = stageLevel(seed, 1);
+  endlessBestBefore = progressState.endless.best;
+  run = createLevelRun(level, {
+    seed,
+    cozy: () => Boolean(settings().cozy),
+    endless: { next: (stage) => stageLevel(seed, stage) },
+  });
+  beginRun();
+  if (!skipIntro) await stageIntro();
+  react({ type: "start", text: "Wędrujemy bez końca!" });
+  announceStage();
+}
+
+// Karty „Nowość” przeszkód bieżącego etapu (tylko niewidziane — jak przed poziomem).
+function stageIntro() {
+  return showIntro(level, {
+    seen: progressState.tutorial.seen,
+    onSeen: (key) => progressState.tutorial.seen.push(key),
+  });
+}
+
+function announceStage() {
+  announce(
+    `Bez końca, etap ${run.state.stage}. ${level.goals.map(goalText).join(". ")}. Ruchy: ${run.state.moves}. Punkty: ${run.state.score}.`,
+  );
+}
+
+// Rekord trybu bez końca zapisywany na bieżąco (po każdym etapie) — zamknięta aplikacja nie zabiera wyniku.
+function noteEndlessBest() {
+  if (!run?.state.endless) return;
+  const endless = progressState.endless;
+  endless.best = Math.max(endless.best, run.state.score);
+  endless.bestStage = Math.max(endless.bestStage, run.state.stage);
+  save();
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Etap ukończony: radość Sówki, napis „Etap N ✓”, rekord na bieżąco, potem nowa plansza i dodatkowe ruchy. */
+async function advanceStage() {
+  const current = run;
+  const done = run.state.stage;
+  const bonus = level.bonus || 0;
+  locked = true;
+  react({ type: "stage" });
+  play("rekord", { volume: 0.6 });
+  showBanner(`Etap ${done} ✓ +${bonus} ${bonus === 1 ? "ruch" : bonus >= 2 && bonus <= 4 ? "ruchy" : "ruchów"}`);
+  announce(`Etap ${done} ukończony! Dodatkowe ruchy: ${bonus}.`);
+  await wait(testHold || reducedMotion() ? 300 : 1100);
+  if (run !== current || current.state.phase !== "stage") return;
+  current.nextStage();
+  level = current.level;
+  noteEndlessBest();
+  renderer.setBoard(current.board);
+  goalsKey = "";
+  titleNode.textContent = runTitle();
+  resize();
+  updateHud();
+  await stageIntro();
+  if (run !== current) return;
+  locked = false;
+  idle = 0;
+  hintShown = false;
+  announceStage();
 }
 
 // ---------- HUD ----------
@@ -315,6 +444,7 @@ function goalIcon(goal) {
       context.fill();
       atlas.draw(context, KIND_INFO[goal.kind].sprite, 28, 29, { width: 36 });
     } else if (goal.type === "eggs") atlas.draw(context, "trojki-jajko", 28, 28, { width: 44 });
+    else if (goal.type === "fogs") atlas.draw(context, "pracu-dymek", 28, 30, { width: 46 });
     else if (goal.type === "phones") atlas.draw(context, "pracu-telefon", 28, 28, { width: 46 });
     else if (goal.type === "crates") {
       context.fillStyle = "#c9a47e";
@@ -352,12 +482,16 @@ function updateHud() {
   movesNode.textContent = String(state.moves);
   movesNode.parentElement.classList.toggle("is-low", state.moves <= 3);
   scoreNode.textContent = new Intl.NumberFormat("pl-PL").format(state.score);
-  const top = level.stars[2] || 1;
-  starFill.style.transform = `scaleX(${Math.min(1, state.score / top)})`;
-  starFill.parentElement.dataset.stars = String(
-    state.score >= level.stars[2] ? 3 : state.score >= level.stars[1] ? 2 : state.score > 0 ? 1 : 0,
-  );
-  const key = `${level.id}:${attempt}`;
+  // Tryb bez końca nie ma gwiazdek — pasek gwiazdek znika.
+  starFill.parentElement.hidden = state.endless;
+  if (!state.endless) {
+    const top = level.stars[2] || 1;
+    starFill.style.transform = `scaleX(${Math.min(1, state.score / top)})`;
+    starFill.parentElement.dataset.stars = String(
+      state.score >= level.stars[2] ? 3 : state.score >= level.stars[1] ? 2 : state.score > 0 ? 1 : 0,
+    );
+  }
+  const key = `${level.id}:${attempt}:${state.stage}`;
   if (goalsKey !== key) {
     goalsKey = key;
     goalsNode.replaceChildren(
@@ -541,7 +675,12 @@ function handleResult(result, { source = "move" } = {}) {
 function showCombo(count) {
   const word = comboWord(count);
   if (!word) return;
-  comboNode.textContent = `${word} ×${count}`;
+  showBanner(`${word} ×${count}`);
+}
+
+// Napis nad planszą (combo, „Etap 3 ✓ +8 ruchów”, „+5 ruchów”) — rośnie, unosi się i znika.
+function showBanner(text) {
+  comboNode.textContent = text;
   comboNode.hidden = false;
   comboNode
     .animate?.(
@@ -562,6 +701,8 @@ function afterAnimation() {
   if (!run) return;
   if (run.state.phase === "finale") startFinale();
   else if (run.state.phase === "lost") showLose();
+  else if (run.state.phase === "stage") advanceStage();
+  else if (run.state.phase === "out") showEndlessOut();
 }
 
 function attemptSwap(a, b) {
@@ -719,6 +860,203 @@ function showLose() {
   });
 }
 
+// ---------- Tryb bez końca: koniec ruchów, zapas ruchów za Wypluffki, koniec wędrówki ----------
+
+const formatPl = (value) => new Intl.NumberFormat("pl-PL").format(Math.max(0, Math.floor(Number(value) || 0)));
+const movesWord = (count) => {
+  const units = count % 10;
+  const tens = count % 100;
+  if (count === 1) return "ruch";
+  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? "ruchy" : "ruchów";
+};
+
+/**
+ * Stan Sowiego Banku dla okna „Koniec ruchów”: portfel czytany dopiero teraz (gry na co dzień go nie potrzebują).
+ * → { status: "online" | "offline" | "brak-portfela" | "podglad", stock, saldo }
+ */
+async function bankInfo() {
+  const bank = cloud?.bank;
+  // Podgląd i wersja demo (`html.sowie-demo` — w demo nie ma Dziupli ani Wypluffków): bez Sowiego Banku.
+  const demo = document.documentElement.classList.contains("sowie-demo");
+  if (!SAVE_ENABLED || demo || !bank?.useStock) return { status: "podglad", stock: 0, saldo: 0 };
+  try {
+    // Świeży odczyt z serwera: w grze nie ma nasłuchu portfela, a pamięć telefonu po transakcji bywa nieaktualna.
+    await Promise.race([bank.load?.({ fresh: true }), wait(WALLET_WAIT_MS)]);
+  } catch {
+    // bez portfela — niżej „offline” albo „brak-portfela”
+  }
+  const wallet = bank.known?.() ? bank.wallet() : null;
+  if (bank.available?.() !== "online") return { status: "offline", stock: stockOf(wallet, MOVES_STOCK), saldo: 0 };
+  if (!wallet) return { status: "brak-portfela", stock: 0, saldo: 0 };
+  return { status: "online", stock: stockOf(wallet, MOVES_STOCK), saldo: wallet.saldo };
+}
+
+// Ruchy z zapasu albo z zakupu trafiają do wędrówki — gra toczy się dalej.
+function resumeWithMoves(count, text) {
+  const result = run.addMoves(count, { source: "zapas" });
+  if (!result.valid) return;
+  locked = false;
+  idle = 0;
+  react({ type: "moreMoves" });
+  play("lisc-teczowy", { volume: 0.6 });
+  showBanner(`+${count} ${movesWord(count)}`);
+  toasts.show(text, { duration: 2600 });
+  announce(`${text} Ruchy: ${run.state.moves}.`);
+  updateHud();
+}
+
+/**
+ * Koniec ruchów w trybie bez końca: „Weź 5 ruchów z zapasu” (gdy w zapasie są ruchy), „Kup 5 ruchów” za Wypluffki
+ * (zakup i zużycie w jednej transakcji — `use`) albo „Zakończ wędrówkę”. Bez sieci, bez portfela i w podglądzie —
+ * tylko zakończenie (z krótką informacją). Zamknięcie okna to też zakończenie.
+ */
+async function showEndlessOut() {
+  const current = run;
+  locked = true;
+  react({ type: "out" });
+  play("koniec-gry", { volume: 0.5 });
+  const info = await bankInfo();
+  if (run !== current || current.state.phase !== "out") return;
+  const content = document.createElement("div");
+  content.className = "trojki-result trojki-out";
+  const summary = document.createElement("p");
+  summary.innerHTML = `Etap <strong>${current.state.stage}</strong> · Punkty: <strong data-result-score>${formatPl(current.state.score)}</strong>`;
+  const record = document.createElement("p");
+  record.className = "trojki-out-record";
+  record.textContent = `Rekord: ${formatPl(Math.max(endlessBestBefore, current.state.score))}`;
+  const stock = document.createElement("p");
+  stock.className = "trojki-out-stock";
+  stock.dataset.outStock = String(info.stock);
+  const notes = {
+    online: `Zapas ruchów: ${formatPl(info.stock)}. Ruchy kupisz za Wypluffki — tutaj albo w Sowim Butiku w Dziupli.`,
+    offline: "Sowi Bank jest offline 📶 — ruchów z zapasu nie da się teraz wziąć.",
+    "brak-portfela": "Sowi Bank nie ma jeszcze Twojego konta — zapasu ruchów na razie nie ma.",
+    podglad: "W podglądzie i w wersji demo nie ma zapasu ruchów.",
+  };
+  stock.textContent = notes[info.status];
+  content.append(summary, record, stock);
+  const take = Math.min(MOVES_TAKE, info.stock);
+  const price = MOVES_PACK?.cena || 0;
+  let chosen = false;
+  const actions = [
+    {
+      label: "Zakończ wędrówkę",
+      onClick: (close) => {
+        chosen = true;
+        close();
+        finishEndless();
+      },
+    },
+  ];
+  if (info.status === "online" && take > 0) {
+    actions.push({
+      label: `Weź ${take} ${movesWord(take)} z zapasu`,
+      primary: true,
+      onClick: async (close) => {
+        chosen = true;
+        close();
+        const result = await useStock(MOVES_STOCK, take, { cloud });
+        if (run !== current) return;
+        if (!result.ok) return outFailed(result.reason);
+        resumeWithMoves(take, `Z zapasu: +${take} ${movesWord(take)}. W zapasie: ${formatPl(result.zapas)}.`);
+      },
+    });
+  } else if (info.status === "online" && MOVES_PACK) {
+    actions.push({
+      label: `Kup ${MOVES_TAKE} ${movesWord(MOVES_TAKE)} · ${formatPl(price)} Wypluffków`,
+      primary: info.saldo >= price,
+      onClick: async (close) => {
+        chosen = true;
+        close();
+        const result = await buyItem(MOVES_PACK.id, { cloud, use: MOVES_TAKE });
+        if (run !== current) return;
+        if (!result.ok) return outFailed(result.reason);
+        play("zakup");
+        resumeWithMoves(
+          MOVES_TAKE,
+          `Kupione: +${MOVES_TAKE} ${movesWord(MOVES_TAKE)} za ${formatPl(result.cena)} Wypluffków. Saldo: ${formatPl(result.saldo)}.`,
+        );
+      },
+    });
+  }
+  openModal({
+    title: "Ojej, koniec ruchów",
+    content,
+    className: "trojki-result-modal is-lose is-endless",
+    actions,
+    onClose: () => {
+      if (!chosen && run === current && current.state.phase === "out") finishEndless();
+    },
+  });
+}
+
+// Zakup albo zapas się nie udał (np. za mało Wypluffków) — komunikat i to samo okno jeszcze raz.
+function outFailed(reason) {
+  const texts = {
+    saldo: "Za mało Wypluffków. Doładujesz je w Sowiej Dziupli (zielony „+”).",
+    zapas: "W zapasie nie ma już tylu ruchów.",
+    offline: "Sowi Bank jest offline 📶 — spróbuj, gdy wróci zasięg.",
+    "brak-portfela": "Sowi Bank nie ma jeszcze Twojego konta.",
+  };
+  toasts.show(texts[reason] || "Coś poszło nie tak w Sowim Banku. Spróbuj jeszcze raz.", { duration: 3200 });
+  showEndlessOut();
+}
+
+/**
+ * Koniec wędrówki: zapis (rekord punktów i etapu, liczniki, statystyki), Akademia, podsumowanie z „Nowy rekord!”.
+ * `quiet` — bez okna (wyjście na mapę albo nowy poziom w trakcie wędrówki; wynik i tak się liczy).
+ */
+function finishEndless({ quiet = false } = {}) {
+  if (!run?.state.endless || run.state.phase === "over") return;
+  const ended = run;
+  ended.end();
+  const { record } = recordEndless(progressState, {
+    score: ended.state.score,
+    stage: ended.state.stage,
+    stagesDone: ended.state.stagesDone,
+    bought: ended.state.bought,
+    stats: ended.state.stats,
+  });
+  const fresh = record && ended.state.score > endlessBestBefore;
+  save();
+  reportProgress({ combo: ended.state.stats.bestCombo });
+  if (quiet) return;
+  react({ type: "won", stars: fresh ? 3 : 1 });
+  play(fresh ? "rekord" : "klik");
+  announce(`Koniec wędrówki. Etap ${ended.state.stage}. Punkty: ${ended.state.score}.${fresh ? " Nowy rekord!" : ""}`);
+  const content = document.createElement("div");
+  content.className = "trojki-result";
+  const score = document.createElement("p");
+  score.innerHTML = `Punkty: <strong data-result-score>${formatPl(ended.state.score)}</strong>`;
+  const stage = document.createElement("p");
+  stage.textContent = `Doszło Ci się do etapu ${ended.state.stage} (ukończone: ${ended.state.stagesDone}).`;
+  const best = document.createElement("p");
+  best.className = "trojki-out-record";
+  best.textContent = fresh ? "Nowy rekord! 🎉" : `Rekord: ${formatPl(progressState.endless.best)}`;
+  content.append(score, stage, best);
+  locked = true;
+  openModal({
+    title: fresh ? "Nowy rekord!" : "Koniec wędrówki",
+    content,
+    className: "trojki-result-modal is-win is-endless",
+    actions: [
+      { label: "Mapa", onClick: (close) => close() || showMap() },
+      {
+        label: "Jeszcze raz",
+        primary: true,
+        onClick: (close) => {
+          close();
+          startEndless({ skipIntro: true });
+        },
+      },
+    ],
+    onClose: () => {
+      locked = false;
+      if (screen === "game" && run === ended) showMap();
+    },
+  });
+}
+
 // ---------- Zapis ----------
 
 // Stan do porównań: bez znacznika czasu, klucze i obejrzane karty w stałej kolejności — zapis tylko po zmianie
@@ -766,6 +1104,9 @@ async function loadProgress() {
     progressState.tutorial = { ...progressState.tutorial, done: false, seen: [] };
     cloud.updateGame?.(GAME_ID, { tutorialDone: true });
   }
+  // Nowe rozdziały (2026-12-01): kto wygrał poziom 45, gdy był ostatni, ma otwarty poziom 46. Bez osobnego zapisu
+  // przy wejściu — wyższe `unlocked` trafi do bazy z najbliższym zapisem (koniec poziomu albo wędrówki).
+  openUnlocked(progressState, LEVELS.length);
   savedKey = stateKey(progressState);
   // Nowszy zapis z innego telefonu: łączymy oba (więcej gwiazdek, wyższe odblokowanie — nic się nie cofa).
   cloud?.setMergeHandler?.(GAME_ID, mergeRemote);
@@ -780,7 +1121,7 @@ function mergeRemote(doc) {
     remote = null;
   }
   if (!remote) return;
-  const merged = mergeStates(progressState, remote);
+  const merged = openUnlocked(mergeStates(progressState, remote), LEVELS.length);
   const changed = stateKey(merged) !== stateKey(progressState);
   progressState = merged;
   // Zapis tylko, gdy ten telefon ma coś, czego w bazie nie ma.
@@ -933,9 +1274,17 @@ const pause = createPauseMenu({
     lastInteraction = performance.now();
   },
   onRestart: () => {
-    if (level) startLevel(level.id, { skipIntro: true });
+    if (mode === "endless") startEndless({ skipIntro: true });
+    else if (level) startLevel(level.id, { skipIntro: true });
   },
-  onExit: () => location.assign("../"),
+  onExit: () => {
+    // Wyjście w trakcie wędrówki bez końca — wynik się liczy (zapis od razu).
+    if (mode === "endless") {
+      finishEndless({ quiet: true });
+      cloud?.flush?.();
+    }
+    location.assign("../");
+  },
 });
 
 pauseButton.addEventListener("click", () => {
@@ -953,7 +1302,10 @@ root.querySelectorAll("[data-guide]").forEach((button) =>
   }),
 );
 mapButton.addEventListener("click", () => {
-  if (screen === "game") showMap();
+  if (screen !== "game") return;
+  // Wędrówka bez końca kończy się wyjściem na mapę — wynik i rekord się liczą.
+  if (mode === "endless") finishEndless({ quiet: true });
+  showMap();
 });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
@@ -1079,6 +1431,23 @@ window.SowieTrojki = Object.freeze({
   progress: () => JSON.parse(JSON.stringify(progressState)),
   board: () => (run ? boardToText(run.board) : null),
   start: (id = 1, options = {}) => startLevel(id, { skipIntro: true, ...options }),
+  // Tryb bez końca (od 2026-12-01): start wędrówki, stan (etap, faza, ruchy), etap ukończony od razu (cele zrobione).
+  mode: () => mode,
+  startEndless: (options = {}) => startEndless({ skipIntro: true, ...options }),
+  endless: () =>
+    run?.state.endless
+      ? {
+          stage: run.state.stage,
+          phase: run.state.phase,
+          moves: run.state.moves,
+          score: run.state.score,
+          stagesDone: run.state.stagesDone,
+          bought: run.state.bought,
+          goals: JSON.parse(JSON.stringify(run.state.goals)),
+          board: [...run.level.board],
+        }
+      : null,
+  finishEndless: () => finishEndless(),
   map: () => showMap(),
   setLayout: (rows) => {
     setLayout(run.board, rows);
@@ -1086,6 +1455,11 @@ window.SowieTrojki = Object.freeze({
   },
   setGoalDone: (at, done) => {
     run.state.goals[at].done = done;
+    updateHud();
+  },
+  // Liczba w celu (testy trybu bez końca: cel nie do zrobienia jednym ruchem).
+  setGoalCount: (at, count) => {
+    run.state.goals[at].count = count;
     updateHud();
   },
   setMoves: (moves) => {

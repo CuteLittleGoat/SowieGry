@@ -1,6 +1,7 @@
 // Sowie Trójki — wygląd kafelków (Analiza 5, rozdz. 5 i 12): tła-kształty w kolorach rodzajów (kwadrat, koło, serce,
 // gwiazda, sześciokąt, romb), obrazki z atlasu Sowiego Świata, moce w jasnej bańce ze złotą (Tęczowy liść — tęczową)
-// obwódką, przeszkody (karteczka Pracu, skrzynia Amic, kanister Amic, telefon Pracu, taśma Amic), jajko i gniazdo.
+// obwódką, przeszkody (karteczka Pracu, skrzynia Amic, kanister Amic, telefon Pracu, taśma Amic, od 2026-12-01 Dymek
+// Pracu), jajko i gniazdo.
 // Każdy wygląd rysowany raz do gotowego obrazka w rozmiarze pola i ostrości ekranu (Analiza 6, rozdz. 14.4) —
 // klatka gry to kopiowanie obrazków.
 import { COLORS, font } from "../shared/world/tokens.js";
@@ -22,6 +23,7 @@ const SHARED = [
   "lisc-teczowy",
   "amic-kanister",
   "pracu-telefon",
+  "pracu-dymek",
   "humbak",
   "plusk",
 ];
@@ -117,7 +119,8 @@ const ICON_WIDTH = Object.freeze({ lisc: 0.6, zloty: 0.6, humbak: 0.78, kozka: 0
 
 /**
  * createTilePainter({ atlas }) → obrazki kafelków w pamięci: `tile(rodzaj, pole, ratio, { blink })`, `special(item,
- * pole, ratio)`, `block(typ, warstwy, pole, ratio)`, `egg(pole, ratio)`, `nest(pole, ratio)`, `tape(pole, ratio)`;
+ * pole, ratio)`, `block(typ, warstwy, pole, ratio)`, `egg(pole, ratio)`, `nest(pole, ratio)`, `tape(pole, ratio)`,
+ * `fog(pole, ratio)`;
  * `clear()` (zmiana rozmiaru, ostrości albo atlasu), `count()`.
  */
 export function createTilePainter({ atlas }) {
@@ -407,6 +410,55 @@ export function createTilePainter({ atlas }) {
           context.restore();
         }
         context.restore();
+      });
+    },
+    /**
+     * Dymek Pracu (od 2026-12-01): szarofioletowa chmurka na całe pole — zasłania kształt i kolor tła kafelka, więc
+     * nie widać rodzaju — z dużym „?” i małym czerwonym dymkiem Pracu w rogu.
+     */
+    fog(size, ratio) {
+      return sprite("fog", size, ratio, (context) => {
+        const cx = size / 2;
+        const cy = size / 2;
+        const puffs = [
+          [-0.2, -0.12, 0.24],
+          [0.12, -0.18, 0.26],
+          [0.24, 0.06, 0.22],
+          [-0.24, 0.12, 0.22],
+          [0.02, 0.16, 0.26],
+          [0, -0.02, 0.28],
+        ];
+        context.save();
+        context.translate(0, size * 0.04);
+        context.fillStyle = "rgba(59, 47, 74, 0.18)";
+        for (const [dx, dy, r] of puffs) {
+          context.beginPath();
+          context.arc(cx + dx * size, cy + dy * size, r * size, 0, Math.PI * 2);
+          context.fill();
+        }
+        context.restore();
+        const gradient = context.createLinearGradient(0, size * 0.1, 0, size * 0.9);
+        gradient.addColorStop(0, "#eeeaf5");
+        gradient.addColorStop(1, "#b9b2c9");
+        context.lineWidth = Math.max(1.5, size * 0.05);
+        context.strokeStyle = COLORS.kontur;
+        for (const [dx, dy, r] of puffs) {
+          context.beginPath();
+          context.arc(cx + dx * size, cy + dy * size, r * size, 0, Math.PI * 2);
+          context.stroke();
+        }
+        context.fillStyle = gradient;
+        for (const [dx, dy, r] of puffs) {
+          context.beginPath();
+          context.arc(cx + dx * size, cy + dy * size, r * size, 0, Math.PI * 2);
+          context.fill();
+        }
+        context.fillStyle = COLORS.kontur;
+        context.font = font(Math.max(9, Math.round(size * 0.42)));
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText("?", cx, cy + size * 0.03);
+        atlas.draw(context, "pracu-dymek", size * 0.8, size * 0.2, { width: size * 0.34 });
       });
     },
     clear: () => cache.clear(),

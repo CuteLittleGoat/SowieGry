@@ -47,6 +47,11 @@ Karta **Ostatnie zakupy gracza (30 dni)** jest domyślnie **zwinięta** — licz
 Stuknij nazwę, żeby ją rozwinąć. Lista pokazuje zakupy **z ostatnich 30 dni**. Stuknij **Zwrot** przy rzeczy kupionej
 przez pomyłkę i potwierdź — rzecz znika, a Wypluffki wracają do gracza.
 
+**Zakupy wielokrotne (od 1 grudnia 2026):** paczki kupowane wiele razy — np. **ruchy do trybu bez końca** w Sowich
+Trójkach („Garść ruchów” +5, „Worek ruchów” +15) — nie trafiają na tę listę, bo trafiają do **zapasu** gracza (stan
+zapasu widać przy saldzie: „Zapasy — Ruchy w trybie bez końca (Sowie Trójki): 15”). Zakup widać w **Historii**
+(„Zakup”). Gdyby trzeba było go cofnąć, doładuj ręcznie tę samą kwotę z notką (zapasu panel nie zmienia).
+
 ## Ogłoszenie i promocja
 
 - **Ogłoszenie na górze Butiku** — dowolny tekst do 120 znaków, np. „Black Friday w Sowim Banku!”.

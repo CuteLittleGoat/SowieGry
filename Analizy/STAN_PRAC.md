@@ -299,6 +299,29 @@ humbakiem”):**
   zatrzyma ich tak samo — zapisane w kodzie i dokumentacji.
 - Nowy test przeglądarkowy (5 telefonów) pilnuje pauzy w locie.
 
+**2026-12-01 (Sowie Trójki — drugi etap; Twoje polecenie: „Zajmij się dodaniem nowych plansz, wprowadzeniem trybu
+endless oraz dodaniem do zakupu Ruchu za Wypluffki.”):**
+- **90 poziomów zamiast 45** — trzy nowe rozdziały: **Sowi Las** (46–60) z nową przeszkodą **Dymek Pracu** (szara
+  chmurka z „?” zasłania kafelek; trójka obok go rozwiewa), **Kozie Góry** (61–75, plansze-góry i doliny) i **Nocne
+  Niebo** (76–90, wszystko razem). **Każdy nowy poziom da się przejść na trzy gwiazdki bez dodatkowych ruchów** —
+  sprawdza to test z komputerowym graczem. Kto ukończył poziom 45, ma od razu otwarty 46.
+- **Tryb bez końca** — karta „∞ Bez końca” na górze mapy (otwiera się po poziomie 15): losowe etapy jeden po drugim,
+  ruchy przechodzą na następny etap i dochodzą nowe (coraz mniej), coraz trudniejsze cele i przeszkody, **bez
+  gwiazdek — liczy się rekord punktów** (widać go na mapie i w „Rekordach”). Komputerowy gracz bez kupowania kończy
+  wędrówkę zwykle na 9–16 etapie.
+- **Ruchy za Wypluffki — tylko w trybie bez końca:** w Sowim Butiku (Gry → Sowie Trójki) „Garść ruchów” (+5, 99 ●)
+  i „Worek ruchów” (+15, 249 ●) — **można kupować wiele razy**, ruchy czekają w zapasie; gdy w wędrówce skończą się
+  ruchy, okno „Ojej, koniec ruchów” pozwala wziąć 5 z zapasu, kupić 5 od razu albo zakończyć wędrówkę. Żyć nie ma.
+- **Zakupy wielokrotne** (Twoja uwaga: „nasiona i narzędzia mają być kupowane wielokrotnie”) — wspólny mechanizm
+  „zapasów” w Sowim Banku, gotowy także dla nasion i narzędzi Farmy; opis dla Farmy: Analiza 8, rozdz. 15.3
+  (i Analiza 7b, rozdz. 12.5), żeby nikt nie budował drugiego.
+- **Bezpieczeństwo bazy:** reguły Firestore **bez zmian** (nic nie musisz publikować); nowe pola tylko dochodzą
+  (rekord trybu bez końca w zapisie gry, zapas ruchów w portfelu); nic nie jest kasowane; testy tylko na emulatorze.
+- Przy okazji poprawiony błąd: gra po zużyciu ruchów z zapasu widziała stary stan portfela (z pamięci telefonu) —
+  teraz w oknie końca ruchów czyta portfel świeżo z serwera.
+- Testy: 520 jednostkowych zielonych; przeglądarkowe — wynik w opisie commita. **Dla Ciebie:** testy T10–T12
+  w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);

@@ -1,8 +1,11 @@
 // Sowi Butik w Sowiej Dziupli (Analiza 7b, rozdz. 5 i 11; etap W4) — jeden sklep, dwie waluty. Za 🪶 piórka: gatunki
 // sów, stroje i dłuższe kózki (shared/meta/shop.js — ta sama logika co w zakładce „Sowa” menu). Za Wypluffki: skórki,
 // kostiumy, ślady, głosy, tańce, ozdoby premium Dziupli i rzeczy do gier (shared/meta/wypluffki.js, zapis w banku —
-// `cloud.bank`). Każda rzecz ma dokładnie jedną walutę; wszystko to tylko wygląd. Rzecz bez gotowej grafiki ma
+// `cloud.bank`). Każda rzecz ma dokładnie jedną walutę; wszystko to wygląd — poza wyjątkami z decyzji właściciela
+// (Analiza 7b, rozdz. 10), np. od 2026-12-01 ruchami do trybu bez końca Sowich Trójek. Rzecz bez gotowej grafiki ma
 // naklejkę „Wkrótce” (`isReady`). Parodia, ale bez natręctwa: żadnych okienek w grach — Butik otwiera tylko gracz.
+// Rzeczy wielokrotne (`powtarzalny` — zapasy w portfelu, rozdz. 12.5) nigdy nie są „Masz ✓”: kafelek pokazuje,
+// ile sztuk jest w zapasie, a przycisk „Kup” zostaje.
 //
 // `createStore(…)` to wspólna logika kafelków, zakupu i zakładania dla Butiku i Szafy (shared/dziupla/szafa.js), żeby
 // nie było dwóch różnych sklepów do utrzymania (rozdz. 5.3).
@@ -21,10 +24,15 @@ import {
   dailyOfferId,
   isForSale,
   isReady,
+  isRepeatable,
   itemById,
   ownedIds,
+  packSize,
   priceFor,
   skinColors,
+  stockKey,
+  stockLabel,
+  stockOf,
   vipLevel,
 } from "../meta/wypluffki.js";
 import { openModal } from "../ui/modal.js";
@@ -121,6 +129,8 @@ const ICONS = Object.freeze({
   "trojki:hustawka": "🎠",
   "trojki:zlota-galaz": "🌿",
   "trojki:ramka-disco": "🪩",
+  "trojki:ruchy-5": "✋",
+  "trojki:ruchy-15": "🎒",
 });
 const SLOT_ICONS = Object.freeze({
   wyglad: "🏠",
@@ -146,6 +156,7 @@ export const BUY_REASONS = Object.freeze({
   offline: "Sowi Bank jest offline 📶 — spróbuj, gdy wróci zasięg.",
   "brak-portfela": `Sowi Bank nie ma jeszcze Twojego konta. Poproś ${KOZI_ADMIN.kogo} o założenie konta.`,
   wkrotce: "Ta rzecz będzie w Butiku wkrótce.",
+  zapas: "W zapasie nie ma już tylu sztuk.",
   niedostepne: "Tej rzeczy nie ma w sprzedaży.",
   unknown: "Nie ma takiej rzeczy.",
   blad: "Coś poszło nie tak w Sowim Banku. Spróbuj jeszcze raz.",
@@ -258,7 +269,9 @@ export function shopTiles({
   }
 
   for (const entry of CATALOG) {
-    const isOwned = owned.has(entry.id);
+    // Rzecz wielokrotna nigdy nie jest „posiadana” — ma zapas (liczbę sztuk) i zawsze da się ją kupić jeszcze raz.
+    const repeatable = isRepeatable(entry);
+    const isOwned = !repeatable && owned.has(entry.id);
     if (!isOwned && !isForSale(entry, games)) continue;
     const section =
       entry.kind === "dziupla" ? (entry.slot === "polka" ? "polka" : "ozdoby") : SECTION_OF_KIND[entry.kind];
@@ -287,6 +300,10 @@ export function shopTiles({
       missing: isOwned ? 0 : Math.max(0, price.cena - saldo),
       colors: entry.kind === "skorka" ? skinColors(entry, dayKey) : null,
       icon: ICONS[entry.id] || SLOT_ICONS[entry.slot] || "✨",
+      repeatable,
+      pack: repeatable ? packSize(entry) : 0,
+      stockKey: repeatable ? stockKey(entry) : null,
+      stock: repeatable ? stockOf(wallet, stockKey(entry)) : 0,
     });
   }
   return tiles;
@@ -341,12 +358,16 @@ export function tileHtml(tile, options = {}) {
       <strong class="dz-tile-name">${escapeHtml(tile.label)}</strong>
       ${rarity ? `<small class="dz-tile-rarity">${rarity.label}</small>` : ""}
       ${!tile.owned && tile.rabat ? `<span class="dz-tile-price">było <s>${formatNumber(tile.base)}</s></span>` : ""}
+      ${tile.repeatable ? `<small class="dz-tile-stock" data-tile-stock>W zapasie: ${formatNumber(tile.stock)}</small>` : ""}
       ${tileButton(tile, options)}
     </article>`;
 }
 
-/** Treść paragonu (rozdz. 5.2): numer, rzecz, cena (z rabatem), „VAT” 0, razem i saldo po zakupie. */
-export function receiptHtml({ numer, tile, saldo }) {
+/**
+ * Treść paragonu (rozdz. 5.2): numer, rzecz, cena (z rabatem), „VAT” 0, razem i saldo po zakupie; rzecz wielokrotna —
+ * także stan zapasu po zakupie (`zapas`) i dopisek, że działa tylko tam, gdzie jej miejsce.
+ */
+export function receiptHtml({ numer, tile, saldo, zapas = null }) {
   const rabat = tile.rabat
     ? `<div><dt>${tile.rabat.zrodlo === "oferta" ? "Oferta dnia" : "Promocja Sowiego Banku"} −${tile.rabat.procent}%</dt><dd>było ${formatNumber(tile.base)}</dd></div>`
     : "";
@@ -358,9 +379,16 @@ export function receiptHtml({ numer, tile, saldo }) {
         <div><dt>VAT (Wypluffkowa Akcyza Tymczasowa)</dt><dd>0 ${WYPLUFFKA_SVG}</dd></div>
         <div class="is-total"><dt>Razem</dt><dd>${formatNumber(tile.price)} ${WYPLUFFKA_SVG}</dd></div>
         <div><dt>Saldo po zakupie</dt><dd data-receipt-saldo>${formatNumber(saldo)} ${WYPLUFFKA_SVG}</dd></div>
+        ${
+          tile.repeatable && zapas !== null
+            ? `<div><dt>${escapeHtml(stockLabel(tile.stockKey))} — w zapasie</dt><dd data-receipt-stock>${formatNumber(zapas)}</dd></div>`
+            : ""
+        }
       </dl>
       <p class="dz-receipt-thanks">Dziękujemy! Hu-hu!</p>
-      <p class="dz-proof-fine">To tylko wygląd — w grach nic nie zmienia. *Wypluffki nie są prawdziwe.</p>
+      <p class="dz-proof-fine">${
+        tile.repeatable ? escapeHtml(tile.text) : "To tylko wygląd — w grach nic nie zmienia."
+      } *Wypluffki nie są prawdziwe.</p>
     </div>`;
 }
 
@@ -544,7 +572,9 @@ export function createStore({
     }
     openModal({
       title: "Kupić za Wypluffki?",
-      content: `Kupić ${entry.label} za ${formatNumber(entry.price)} ${currencyName("wypluffki", entry.price)}? To tylko wygląd — w grach nic nie zmienia.`,
+      content: entry.repeatable
+        ? `Kupić ${entry.label} za ${formatNumber(entry.price)} ${currencyName("wypluffki", entry.price)}? ${entry.text} W zapasie masz: ${formatNumber(entry.stock)}.`
+        : `Kupić ${entry.label} za ${formatNumber(entry.price)} ${currencyName("wypluffki", entry.price)}? To tylko wygląd — w grach nic nie zmienia.`,
       actions: [
         { label: "Anuluj", onClick: (close) => close() },
         {
@@ -573,6 +603,7 @@ export function createStore({
                 numer,
                 tile: { ...entry, price: result.cena ?? entry.price },
                 saldo: result.saldo,
+                zapas: entry.repeatable ? result.zapas : null,
               }),
             });
           },
@@ -603,7 +634,11 @@ export function historyHtml(rows = []) {
   return `<ol class="dz-history">${rows
     .map((row) => {
       const change = Math.floor(Number(row.zmiana) || 0);
-      const what = row.rodzaj === "zakup" ? itemById(row.kod)?.label || row.kod : row.notka || row.kod || "";
+      const count = Math.floor(Number(row.ilosc) || 0);
+      const what =
+        row.rodzaj === "zakup"
+          ? `${itemById(row.kod)?.label || row.kod}${count > 0 ? ` (+${formatNumber(count)})` : ""}`
+          : row.notka || row.kod || "";
       return `<li data-history="${escapeHtml(row.rodzaj)}">
           <span class="dz-history-when">${escapeHtml(formatDate(row.at))}</span>
           <span class="dz-history-what"><strong>${escapeHtml(HISTORY_KINDS[row.rodzaj] || row.rodzaj)}</strong>${what ? ` · ${escapeHtml(what)}` : ""}</span>
@@ -754,7 +789,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
         <p><button type="button" class="dz-link" data-shop-rules>Regulamin</button> ·
           <button type="button" class="dz-link" data-shop-kantor>Kantor</button> ·
           <button type="button" class="dz-link" data-shop-vip>Program VIP</button></p>
-        <p class="dz-proof-fine">*Wypluffki nie są prawdziwe i nic nie kosztują. Wszystko w Butiku to tylko wygląd.</p>
+        <p class="dz-proof-fine">*Wypluffki nie są prawdziwe i nic nie kosztują. Wszystko w Butiku to tylko wygląd — poza ruchami do trybu bez końca w Sowich Trójkach (poziomy z gwiazdkami bez zmian).</p>
       </footer>`;
     sheet.root.scrollTop = scroll;
     if (focusKey)
