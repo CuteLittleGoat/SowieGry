@@ -915,8 +915,18 @@ quality.onChange(() => resize());
 
 // ---------- Pętla ----------
 
+// Kamera jeszcze dojeżdża za Sówką (po wylądowaniu, po przejściu klawiaturą) — wtedy też pełna płynność.
+let cameraMoving = false;
+
 function busy() {
-  return owl.busy() || escapes.length > 0 || renderer.animating() || clock() < joyUntil || Boolean(drag?.active);
+  return (
+    owl.busy() ||
+    cameraMoving ||
+    escapes.length > 0 ||
+    renderer.animating() ||
+    clock() < joyUntil ||
+    Boolean(drag?.active)
+  );
 }
 
 function ambient() {
@@ -961,7 +971,7 @@ function frame(time) {
   weatherLayer.update(dt, state.weather.today);
   if (!drag?.active && !owl.busy()) drag = null;
   // W czasie przeciągania kamera stoi — inaczej kafelki „uciekałyby” spod palca (Sówka leci za palcem po ekranie).
-  if (!drag?.active) renderer.follow(scene, owlState, dt);
+  cameraMoving = drag?.active ? false : renderer.follow(scene, owlState, dt);
   // Rysowanie na żądanie: w ruchu — pełna płynność, w spokoju z animacją otoczenia — 12 razy na sekundę, w ciszy — wcale.
   const now = performance.now();
   if (

@@ -65,9 +65,16 @@ export function createWorldRenderer({
   }
 
   /** Kamera za Sówką, w granicach mapy (gdy mapa mniejsza od ekranu — na środku). */
+  /**
+   * Kamera za Sówką (miękko, `stiffness 7`), w granicach mapy. → true, gdy kamera w tej klatce jeszcze się przesunęła
+   * (o więcej niż 0,001 kafelka) — wtedy gra rysuje pełną płynnością, a nie jak „w spokoju” (inaczej ekran dociągał
+   * po wylądowaniu Sówki skokami, 4–12 klatek na sekundę).
+   */
   function follow(scene, owl, dt, instant = false) {
     const rect = visibleRect();
     const target = { x: owl.x, y: owl.y - 0.5 };
+    const beforeX = camera.x;
+    const beforeY = camera.y;
     if (instant) {
       camera.x = target.x;
       camera.y = target.y;
@@ -76,6 +83,14 @@ export function createWorldRenderer({
     const halfH = rect.h / 2;
     camera.x = scene.w <= rect.w ? scene.w / 2 : Math.max(halfW, Math.min(scene.w - halfW, camera.x));
     camera.y = scene.h <= rect.h ? scene.h / 2 : Math.max(halfH, Math.min(scene.h - halfH, camera.y));
+    // Ostatnie ułamki drogi kamera pokonuje od razu (bez niewidocznego „pełzania” przez kolejne sekundy).
+    const restX = (scene.w <= rect.w ? camera.x : Math.max(halfW, Math.min(scene.w - halfW, target.x))) - camera.x;
+    const restY = (scene.h <= rect.h ? camera.y : Math.max(halfH, Math.min(scene.h - halfH, target.y))) - camera.y;
+    if (Math.abs(restX) < 0.004 && Math.abs(restY) < 0.004) {
+      camera.x += restX;
+      camera.y += restY;
+    }
+    return Math.abs(camera.x - beforeX) + Math.abs(camera.y - beforeY) > 0.001;
   }
 
   // Podgląd zasięgu urządzeń (etap F6): kolorowa nakładka na kafelkach, które już podlewają zraszacze (niebieska) albo

@@ -666,7 +666,8 @@ scared 0–1, reducedMotion, coo true})`: cień, nóżki z paluszkami (`stalk` +
   - **pora dnia**: pomarańczowy odcień do 0,16 i od 0,6 granatowy wieczór. Liczby cząsteczek × gęstość automatu
     płynności; przy ograniczonym ruchu — bez ruchu (czas 0).
 - `world.js` — `createWorldRenderer`: `visibleRect`, `follow(scene, owl, dt, instant)` (kamera `stiffness 7`, w granicach
-  mapy; mapa węższa od ekranu — na środku), `burst(kind, x, y)` (cząsteczki: woda, ziemia, iskierki, nasionka, piórka —
+  mapy; mapa węższa od ekranu — na środku; ostatnie < 0,004 kafelka pokonuje od razu; → `true`, gdy kamera w tej klatce
+  przesunęła się o > 0,001 kafelka — poprawka 2026-12-01 po zgłoszeniu „laguje przy przewijaniu”), `burst(kind, x, y)` (cząsteczki: woda, ziemia, iskierki, nasionka, piórka —
   `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni, domu i anteny, widoczne obiekty, chorągiewka poczty, a we
   wnętrzach także meble z Gniazdka (`decor`) i pogoda dziś / jutro (widok za oknem, telewizor), a na ulicy Ranga
   Miasteczka, liczba zamówień, hit dnia i pogoda (ulicę rysuje `drawTown`; pada na niej deszcz — warstwa pogody jak na
@@ -1100,8 +1101,11 @@ item, recent}`.
   - **Strój dnia** (`cosmetic`): wybrany dodatek z Garderoby; bez niego (i z włączonym „Strojem dnia”): śnieg — czapka
     zimowa, upał — okulary, deszcz i burza — kapelusz ogrodnika (kalosze — w F3).
   - **Pętla i płynność**: `createQuality`, `createFrameLimiter`, rysowanie na żądanie — w ruchu `quality.fps()`, w spokoju
-    z animacją otoczenia (szkodniki, dzikie nasiona, deszcz / śnieg, dojrzałe rośliny) 12 klatek/s, w ciszy — tylko po
-    zmianie; `createPerfMeter` (`?perf=1`), `createSlowBanner`; atlas budowany dla gęstości `max(48, skala × DPR × 1,1)`.
+    z animacją otoczenia (szkodniki, dzikie nasiona, ruchoma pogoda, dojrzałe rośliny) 12 klatek/s, w ciszy — tylko po
+    zmianie. „Ruch” (`busy()`) to lot / chodzenie Sówki, uciekające zwierzaki, cząsteczki, radość, przeciąganie **i kamera,
+    która jeszcze dojeżdża** (`cameraMoving` = wynik `renderer.follow`; poprawka 2026-12-01: wcześniej po wylądowaniu
+    Sówki kamera dociągała przez ok. 0,8 s tylko 4–12 klatkami na sekundę — ekran „szarpał” przy przewijaniu, także na
+    komputerze; pomiar: 10 → 51 klatek w sekundzie po wylądowaniu, w spoczynku dalej ok. 10); `createPerfMeter` (`?perf=1`), `createSlowBanner`; atlas budowany dla gęstości `max(48, skala × DPR × 1,1)`.
   - **Pauza**: `createPauseMenu` (instrukcja `GUIDE`, Garderoba, ustawienia wspólne), „Zacznij od nowa” → pytanie
     „Nowa farma?”; „Wyjdź do menu” → `../`.
   - **Dźwięk**: `audio.json`, muzyka według miejsca (`SCENE_MUSIC` — rozdz. 8e), efekty `GAME_SOUNDS` po pierwszym
@@ -1197,7 +1201,8 @@ item, recent}`.
   lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-obrazki na pasku, plecak w grupach z paskiem
   zapełnienia, zraszacz z plecaka („Weź”) → podpowiedź i niebieska nakładka na sąsiedniej grządce — na pikselach,
   pełny plecak: znaczek „!”, zbiór rzodkiewki się nie udaje, „Plecak pełny!” → „Otwórz plecak”, ostrzeżenie w arkuszu;
-  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **pogoda i szkodniki F7** (gołąb i dziki na
+  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **kamera dojeżdża płynnie** (po wylądowaniu
+  Sówki `quality().busy` jest prawdą, dopóki kamera jedzie, i wraca do fałszu w < 4 s), **pogoda i szkodniki F7** (gołąb i dziki na
   ekranie, 9 pogód po kolei na farmie i na ulicy — ikona w HUD z `data-pogoda`, nowe klatki bez błędów; prognoza
   z rysowaną ikoną); w teście snu ikona deszczu w HUD to obrazek z `data-pogoda="deszcz"`; w teście przeciągania
   rzodkiewek jest 16 (15 − 4 posiane + 5 za zadanie „Podlej 4 grządki”), **F8** (zadanie „kopanie” w mapie → przekop

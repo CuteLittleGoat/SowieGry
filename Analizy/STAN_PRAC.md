@@ -284,6 +284,13 @@ humbakiem”):**
 - Testy: 498 jednostkowych, Farma — 70 przeglądarkowych. Test **F8** w `TESTY_NA_TELEFONIE.md` już mówi o Wujku
   Romanie.
 
+**2026-12-01 (Sowia Farma — „laguje przy przewijaniu”; Twoje zgłoszenie w trakcie testów):**
+- Przyczyna: gdy Sówka wylądowała, kamera jeszcze przez ok. 0,8 s dojeżdżała do niej, a gra uznawała to za „spokój”
+  i rysowała wtedy tylko 4–12 klatek na sekundę — ekran dociągał skokami (na telefonie i na komputerze).
+- Poprawka: jadąca kamera liczy się jako ruch — pełna płynność do końca przewijania; w spoczynku gra dalej rysuje mało
+  (bateria). Pomiar: w sekundzie po wylądowaniu 10 → 51 klatek. Nowy test przeglądarkowy pilnuje, że tak zostanie.
+- Po odświeżeniu strony (dwa razy) przewijanie powinno być płynne — test F8 można robić dalej.
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);

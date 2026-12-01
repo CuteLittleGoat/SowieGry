@@ -651,3 +651,28 @@ test("Sowia Farma: F8 — zadania od Wujka Romana, festyn w Sowiogrodzie, dach z
   await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0)).toBeGreaterThan(before);
   expect(errors).toEqual([]);
 });
+
+test("Sowia Farma: kamera dojeżdża za Sówką płynnie — po wylądowaniu gra rysuje pełną płynnością, potem się uspokaja", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const result = await farm(page, async () => {
+    const F = window.SowiaFarma;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    F.focus(1, 22);
+    F.settle();
+    F.tap(17, 5);
+    while (F.busy()) await frame();
+    // Sówka już stoi, a kamera jeszcze dojeżdża — to też „ruch” (pełna płynność, nie 4–12 klatek na sekundę).
+    await frame();
+    const settling = F.quality().busy;
+    const started = performance.now();
+    while (F.quality().busy && performance.now() - started < 4000) await frame();
+    return { settling, settledIn: performance.now() - started, still: F.quality().busy };
+  });
+  expect(result.settling).toBe(true);
+  expect(result.still).toBe(false);
+  expect(result.settledIn).toBeLessThan(4000);
+  expect(errors).toEqual([]);
+});
