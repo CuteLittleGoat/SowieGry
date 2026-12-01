@@ -169,11 +169,11 @@ Na podstawie atlasu mechanik (numery rozdziałów atlasu w nawiasach) i krótkie
 
 ## 4. Pomysł na grę
 
-**Historia (krótka, prostym językiem):** ciocia Sówki, **Uszatka Ula**, wyrusza w rejs dookoła świata z humbakiem
-i zostawia Sówce swoją **zarośniętą farmę** na skraju nadmorskiego **Sowiogrodu** (nazwa robocza — pytanie 7). W domu
+**Historia (krótka, prostym językiem):** wujek Sówki, humbak **Roman** (decyzja właściciela z 2026-12-01 — wcześniej
+ciocia Uszatka Ula), wyrusza w podróż dookoła świata (płynie przez wszystkie oceany) i zostawia Sówce swoją **zarośniętą farmę** na skraju nadmorskiego **Sowiogrodu** (nazwa robocza — pytanie 7). W domu
 jest list: „Kochana Sówko! Farma jest Twoja. Grządki trochę zarosły, szklarnia ma dziurę w dachu, a gołębie
-i dziki myślą, że to ich stołówka. Kozy z miasteczka chętnie pomogą. Ściskam — Ciocia Ula”. Od listów cioci
-zaczynają się kolejne cele (samouczek), a co jakiś czas przychodzą pocztówki z rejsu (z prezentem: rzadkim nasionem).
+i dziki myślą, że to ich stołówka. Kozy z miasteczka chętnie pomogą. Ściskam płetwą — Wujek Roman”. Od listów wujka
+zaczynają się kolejne cele (samouczek), a co jakiś czas przychodzą pocztówki z podróży (z prezentem: rzadkim nasionem).
 
 **Filary projektu:**
 
@@ -220,7 +220,7 @@ Poranek (co urosło, pogoda, poczta)
 2. **Noc** — krótka animacja (2–3 s, gwiazdy, „Zzz”, świetliki; stuknięcie pomija).
 3. **Poranek** — karta z wynikami nocy: „Urosło 12 roślin, 4 gotowe do zbioru”, „Skrzynka sprzedaży: +340 Dziupaków”,
    „Gołębie wydziobały 2 grządki z nasionami” albo „Strach-sowa przegonił 3 gołębie”, „Dziś: deszcz — pole
-   podlane”, „Poczta: pocztówka od Cioci Uli (prezent: nasiona Sowiego słonecznika)”. Zapis od razu.
+   podlane”, „Poczta: pocztówka od Wujka Romana (prezent: nasiona Sowiego słonecznika)”. Zapis od razu.
 
 ### 5.3. Co liczy noc (w tej kolejności)
 
@@ -256,7 +256,7 @@ symulator na setki dni w kilka sekund.
   przetrwają zimy na polu. Już w pierwszej wersji każda roślina ma w katalogu pole `zimuje` (dziś każda zimą tylko
   „zasypia” — nic nie umiera), a noc ma miejsce na regułę „mróz”, wyłączoną flagą `features.frost = false`.
   Włączenie to zmiana danych i jednej reguły nocy, a nie przebudowa. Gdyby kiedyś weszło: ostrzeżenie kilka dni
-  przed zimą (prognoza, list cioci), okrycie rośliny albo przeniesienie jej do szklarni lub domu, a Tryb Przytulny
+  przed zimą (prognoza, list wujka), okrycie rośliny albo przeniesienie jej do szklarni lub domu, a Tryb Przytulny
   mrozy wyłącza.
 
 ---
@@ -385,9 +385,9 @@ i czasy ostatecznie ustawi symulator (rozdz. 14).
 
 ### 8.4. Odblokowanie nasion
 
-- Na start: rzodkiewka, marchew, sałata, ziemniak i tulipan (+ prezent cioci: 15 nasion rzodkiewki).
+- Na start: rzodkiewka, marchew, sałata, ziemniak i tulipan (+ prezent wujka: 15 nasion rzodkiewki).
 - Kolejne nasiona **po sprzedaży plonów** (jak „Ship to Unlock” w Sprout Valley — np. papryka po 30 sprzedanych
-  warzywach), **po zamówieniach** (Ranga Miasteczka) i z **pocztówek cioci** (rzadkie).
+  warzywach), **po zamówieniach** (Ranga Miasteczka) i z **pocztówek wujka** (rzadkie).
 - Każda pora roku ma swój asortyment; w szklarni można siać wszystko, co już się kupiło.
 
 ### 8.5. Jakość plonów (decyzja 2026-11-24: tak, z nawozami jakości)
@@ -420,7 +420,7 @@ i czasy ostatecznie ustawi symulator (rozdz. 14).
 | **Nawóz jakości** | większa szansa na ★★ | Kozi Sklepik (Dziupaki) |
 | **Złoty nawóz** | jeszcze większa szansa na ★★ i ★★★ | Kozi Sklepik (Dziupaki), od Rangi Miasteczka 2 |
 | **Wypluffkowy nawóz jakości** | **dokładnie jak Złoty nawóz** (nie mocniej), puchate iskierki; paczka po 10 | za Wypluffki w Sowim Butiku (Analiza 7b — wyjątek od „tylko wygląd”, decyzja 9) |
-| Tęczowy nawóz | −2 dni i iskierki; rzadki | pocztówki cioci, festyny |
+| Tęczowy nawóz | −2 dni i iskierki; rzadki | pocztówki wujka, festyny |
 
 Na grządce działa **jeden nawóz naraz** (jak w Stardew Valley) — prosto i czytelnie: albo szybciej (kompost,
 Tęczowy), albo lepiej (nawozy jakości), albo dłużej mokro (ziemia trzymająca wodę). Nawozów wzrostu za Wypluffki
@@ -537,7 +537,7 @@ przerabiać**:
   zasięg).
 - **Serduszka** Sówki już istnieją (`zycie` — serduszko-doniczka z innych gier) — gotowe na „zdrowie”, gdyby
   było potrzebne.
-- **Miejsce na mapie:** **Las** za farmą (dom dzików) — dziś zamknięty bramą („Ciocia Ula prosiła, żeby na razie
+- **Miejsce na mapie:** **Las** za farmą (dom dzików) — dziś zamknięty bramą („Wujek Roman prosił, żeby na razie
   tam nie chodzić”), w przyszłości obszar przygód: np. przeganianie **chochlików Pracu Pracu** (znani „wrogowie”
   z innych gier — pasują stylem), zbieranie grzybów, ewentualnie walka.
 - **Przełącznik funkcji** `features.combat = false` w konfiguracji i pole `adventure` zarezerwowane w zapisie.
@@ -570,9 +570,9 @@ przerabiać**:
 | **Warsztat** | **Pójdźka Pola** | ulepszenia narzędzi, zraszacze, strachy, płot, skrzynka sprzedaży; gotowe **następnego ranka** | Sówka w kolorach Pójdźki (gatunek z Butiku) |
 | **Stolarnia** | **Puchacz Bartek** | rozbudowa domu, szklarni, pola, ogrodu | Sówka w kolorach Puchacza |
 | **Kwiaciarnia** | **Płomykówka Flora** | rośliny do domu, doniczki, skup kwiatów i sadzonek | Sówka w kolorach Płomykówki |
-| **Przytulne Gniazdko** | **Uszatka Ola** (kuzynka cioci) | meble i ozdoby: gałąź do spania, hamak, tapety, dywany, lampy | Sówka w kolorach Uszatki |
+| **Przytulne Gniazdko** | **Uszatka Ola** (przyjaciółka wujka) | meble i ozdoby: gałąź do spania, hamak, tapety, dywany, lampy | Sówka w kolorach Uszatki |
 | **Tablica ogłoszeń** | wszyscy mieszkańcy | **zamówienia**: „Kózka Sprężynka prosi o 5 marchewek na urodziny” → Dziupaki + serduszko Rangi | ikony mieszkańców |
-| **Poczta** (skrzynka przy domu) | — | listy i pocztówki cioci (prezenty, nowe nasiona), rachunki „Wysłano z targu” | — |
+| **Poczta** (skrzynka przy domu) | — | listy i pocztówki wujka (prezenty, nowe nasiona), rachunki „Wysłano z targu” | — |
 | *później* | **Śnieżna** (kafejka — gotowanie), **Puszczyk** (biblioteka — „Zielnik”, czyli album roślin), kozy z festynu | — | gatunki z Butiku |
 
 Kózki z innych gier (Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka) mogą być **klientkami** zamówień — gracz je
@@ -697,7 +697,7 @@ bez siekiery i kilofa).
 
 | Dzień gry | Co się dzieje |
 | --- | --- |
-| 1–3 | samouczek w listach cioci: motyka, siew, podlewanie, zbiór, sprzedaż, sen |
+| 1–3 | samouczek w listach wujka: motyka, siew, podlewanie, zbiór, sprzedaż, sen |
 | 3–5 | pierwsze gołębie i strach-sowa; zamówienia z tablicy |
 | 6–9 | naprawa szklarni |
 | 8–12 | pierwsze ulepszenie konewki; pierwsze dziki i płot z patyków |
@@ -812,7 +812,7 @@ symulator (rozdz. 14).
 | `SowiaFarma/config.js` | identyfikator `farma`, `SAVE_VERSION`, rozmiary kafelka, czasy animacji, limity szkodników, flagi funkcji (`combat: false`) |
 | `SowiaFarma/data/plants.js` | katalog roślin (miejsce, pory roku, dni, plony, ceny, odblokowanie, rysunek) + sprawdzanie poprawności |
 | `SowiaFarma/data/items.js`, `upgrades.js` | przedmioty, narzędzia i ich poziomy, urządzenia, rozbudowy, meble i ozdoby |
-| `SowiaFarma/data/npcs.js`, `orders.js`, `letters.js` | mieszkańcy, dymki, zamówienia, listy cioci (samouczek) |
+| `SowiaFarma/data/npcs.js`, `orders.js`, `letters.js` | mieszkańcy, dymki, zamówienia, listy wujka (samouczek) |
 | `SowiaFarma/data/maps.js` | układ farmy, domu, szklarni i miasteczka (kafelki, drzwi, miejsca na rośliny) |
 | `SowiaFarma/sim/day.js` | **`advanceDay(stan, ziarno)`** — czysta noc (rozdz. 5.3) + lista zdarzeń poranka |
 | `SowiaFarma/sim/weather.js`, `pests.js`, `economy.js` | pogoda z ziarnem, gołębie i dziki (z limitami), ceny, hit dnia, zamówienia |
@@ -825,7 +825,7 @@ symulator (rozdz. 14).
 | `SowiaFarma/world/gestures.js` | stuknięcie / przeciąganie / przytrzymanie → czynności (na `shared/engine/input.js`) |
 | `SowiaFarma/render/` | `ground.js` (kafelki z pamięci), `crops.js` (rośliny jako gotowe obrazki), `props.js` (budynki, urządzenia), `creatures.js` (gołębie, dziki), `weather.js` (deszcz, mgła, śnieg), `interior.js` (dom, szklarnia) |
 | `SowiaFarma/ui/` | HUD, pasek, plecak, arkusze sklepów, „Poranek”, „Kończysz dzień?”, prognoza |
-| `SowiaFarma/tutorial.js`, `main.js` | listy cioci; strona: sceny, zapis, dźwięk, automat płynności, haki testowe `window.SowiaFarma` |
+| `SowiaFarma/tutorial.js`, `main.js` | listy wujka; strona: sceny, zapis, dźwięk, automat płynności, haki testowe `window.SowiaFarma` |
 | `SowiaFarma/docs/README.md`, `docs/Documentation.md` | instrukcja i opis kodu |
 | `assets/svg/farma/` | nowe SVG: gołąb (stoi, dziobie, leci), dzik i warchlak (stoi, śpi, trucht), narzędzia, zraszacze, strachy, studnia, skrzynka, budynki |
 | `scripts/farma-symulacja.mjs` | strojenie ekonomii symulatorem (ręcznie, nie w CI) |
@@ -918,7 +918,7 @@ GitHuba bywa bardzo wolny (lekcja z przebiegów 262–265):
 | Test | Co sprawdzasz |
 | --- | --- |
 | F1 | sterowanie: stuknięcie i przeciąganie po grządkach — czy wygodne kciukiem, czy Sówka robi to, co chcesz |
-| F2 | pierwsze 3 dni z listami cioci — czy wszystko zrozumiałe bez instrukcji |
+| F2 | pierwsze 3 dni z listami wujka — czy wszystko zrozumiałe bez instrukcji |
 | F3 | deszcz i prognoza w telewizorze; sen na gałęzi |
 | F4 | gołębie i dziki — czy są „cute” i czy przepędzanie bawi, a nie denerwuje |
 | F5 | miasteczko: sprzedaż i zakupy, zamówienia z tablicy |
@@ -957,7 +957,7 @@ zostają — przydają się też na wolnych maszynach GitHuba.
 | --- | --- | --- |
 | **Gra jest dużo większa niż dotychczasowe** | długa budowa, trudno ocenić postęp | etapy F0–F10 z podglądem po F4 (da się już grać), pierwsza wersja „Pierwszy sezon” bez dodatków z „później” |
 | Sterowanie na telefonie (przeciąganie vs przesuwanie mapy, trafianie w kafelki) | frustracja | kamera zawsze za Sówką (bez przesuwania mapy palcem), kafelek ≥ 40 px, automatyczne narzędzie, test F1 wcześnie (po F2) |
-| Brak zegara i staminy → „nuda” albo „za łatwo” | gracz nie wie, co robić | listy cioci (cele), zamówienia, kamienie milowe, rośliny rosną tylko w nocy (rozdz. 5.4) |
+| Brak zegara i staminy → „nuda” albo „za łatwo” | gracz nie wie, co robić | listy wujka (cele), zamówienia, kamienie milowe, rośliny rosną tylko w nocy (rozdz. 5.4) |
 | Szkodniki denerwują | gra przestaje być „cozy” | małe limity szkód, przepędzenie zawsze możliwe, nagrody za przepędzanie, Tryb Przytulny |
 | Wydajność (duża mapa, dużo roślin) | lagi na Redmi | podłoże i rośliny z pamięci (rozdz. 16.3), automat płynności, pomiar w każdym etapie |
 | Dużo grafik | długa praca | mieszkańcy i rośliny domowe z istniejących rysunków; nowe SVG najpierw do akceptacji na obrazku |
@@ -981,7 +981,7 @@ zostają — przydają się też na wolnych maszynach GitHuba.
 | **F5** | miasteczko: ulica, mieszkańcy (kozy, humbak, sowy), arkusze sklepów, targ, tablica zamówień, Ranga | L (5 dni) |
 | **F6** | ekwipunek (plecak z ostrzeżeniem o zapełnieniu, skrzynia, operacje zbiorcze), ulepszenia narzędzi, zraszacze, strachy, płot, rozbudowy pola / szklarni / domu | L (5 dni) |
 | **F7** | pogoda (wszystkie rodzaje, efekty), prognoza, gołębie i dziki (nowe SVG, przepędzanie), Tryb Przytulny | M–L (4 dni) |
-| **F8** | personalizacja, listy cioci (samouczek), dźwięk i muzyka, pory roku i pierwszy festyn, strojenie symulatorem, testy e2e i wydajności → **pełny podgląd** do Twoich testów F1–F7 | L (5–6 dni) |
+| **F8** | personalizacja, listy wujka (samouczek), dźwięk i muzyka, pory roku i pierwszy festyn, strojenie symulatorem, testy e2e i wydajności → **pełny podgląd** do Twoich testów F1–F7 | L (5–6 dni) |
 | **F9** | po akceptacji i publikacji reguł: zapis w chmurze, karta w Dziupli, ozdoby Dziupli, Akademia, Galeria, Rekordy, „Jak grać?”, demo, PWA; dokumentacja (`docs/README.md`, `docs/Documentation.md`, dokumentacja gry) | M–L (4 dni) |
 | **F10** | poprawki po Twoich testach (F8) i testach rodziny | M (2–3 dni) |
 | **F11** | **audyt wszystkich plików i komentarze w kodzie** (Twoja prośba z 2026-11-24 — po pierwszej wersji Farmy): przegląd każdego pliku SowieGry (gry, `shared/`, Sowia Dziupla, Wypluffki, panel admina, skrypty, testy, `sw.js`); komentarze po polsku przy każdej funkcji i w nieoczywistych miejscach (co robi, dlaczego tak, skąd liczby); usunięcie martwego kodu i powtórzeń; zgodność z `docs/Documentation.md` i dokumentacją gier. **Bez zmian w działaniu gier** — te same testy przed i po; małe commity, folder po folderze | M–L (3–5 dni) |
@@ -996,7 +996,7 @@ test na końcu); F5 ✅ 2026-12-01 — ulica Sowiogrodu na płótnie (drogowskaz
 z targiem i Heniem); F6 ✅ 2026-12-01 — ekwipunek (rysowane ikony, plecak w grupach, „Plecak pełny!” z przyciskiem,
 skrzynia w obie strony, zasięg zraszaczy i strachów; „Posortuj” zastąpiły stałe grupy); F7 ✅ 2026-12-01 — gołębie
 i dziki w stylu F3, pełna pogoda na ekranie, rysowane ikony pogody; F8 ✅ 2026-12-01 — pory roku, festyny, zadania od
-Cioci Uli, ozdoby farmy, dźwięk i muzyka, strojenie — **pełny podgląd** do testu właściciela (test F8); F3 ✅ 2026-11-30 — grafiki
+Wujka Romana, ozdoby farmy, dźwięk i muzyka, strojenie — **pełny podgląd** do testu właściciela (test F8); F3 ✅ 2026-11-30 — grafiki
 zaakceptowane ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png)), do tego lądowanie tylko na wolnych
 kafelkach z omijaniem budynków przy przeciąganiu i roślina premium Kalafior (nasiona za Wypluffki)
 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
@@ -1059,7 +1059,7 @@ Pytania (dla porządku, w pierwotnym brzmieniu):
    ekranie jako opcję? (**Polecam:** stuknięcie i przeciąganie; joystick tylko jako opcja w ustawieniach.)
 6. **Automatyczne narzędzie:** czy gra ma sama wybierać konewkę / motykę / sierp zależnie od tego, w co stukniesz?
    (**Polecam:** tak, z możliwością wyłączenia.)
-7. **Nazwy:** miasteczko **Sowiogród**, ciocia **Uszatka Ula**, koza **Klementyna**, humbak **Henio**, Pójdźka
+7. **Nazwy:** miasteczko **Sowiogród**, wujek — humbak **Roman** (2026-12-01; wcześniej ciocia Uszatka Ula), koza **Klementyna**, humbak **Henio**, Pójdźka
    **Pola**, Puchacz **Bartek**, Płomykówka **Flora**, Uszatka **Ola** — pasują? Masz inne pomysły? (Można: „zdaję
    się na Ciebie”.)
 8. **Pełny plecak:** czy nadmiar plonów ma sam trafiać do kosza przy domu (nic nie przepada)? (**Polecam:** tak.)

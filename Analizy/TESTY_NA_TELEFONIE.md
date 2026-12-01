@@ -20,7 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
-| F8   | Sowia Farma — **pełny podgląd** (F2–F8): wnętrza, ulica, ekwipunek, szkodniki i pogoda, pory roku, festyn, zadania cioci, ozdoby, dźwięk | 2026-12-01 |
+| F8   | Sowia Farma — **pełny podgląd** (F2–F8): wnętrza, ulica, ekwipunek, szkodniki i pogoda, pory roku, festyn, zadania wujka, ozdoby, dźwięk | 2026-12-01 |
 | F3   | Sowia Farma: Sówka nie ląduje na ścianie, stuknięcie w dom, przeciąganie palcem przez dom (okrąża)       | 2026-11-30 |
 | AP   | Panel admina: kolejka i zakupy z 30 dni, zwijane „Ostatnie zakupy gracza”, przycisk „Reset” ogłoszenia      | 2026-11-30 |
 | F1   | ✅ zaliczony 2026-11-30 — Sowia Farma (podgląd): sterowanie kciukiem, przeciąganie, sen, miasteczko          | 2026-11-30 |
@@ -52,10 +52,10 @@ Adres: **https://cutelittlegoat.github.io/SowieGry/SowiaFarma/** (odśwież dwa 
 po odświeżeniu zaczynasz od nowa (to celowe, zapis dojdzie w F9). Włącz dźwięk w telefonie. Kolejność kroków jest
 dowolna; przy każdym napisz, co się nie podoba (wygląd, wygoda, teksty).
 
-**A. Pierwszy dzień i zadania od Cioci Uli**
+**A. Pierwszy dzień i zadania od Wujka Romana**
 
-1. Karta „Poranek”: list cioci i **🎯 zadanie od Cioci Uli** („Przekop motyką 4 grządki…”). Stuknij „Do pracy!”.
-2. Przekop 4 grządki (stuknięcie albo przeciągnięcie palcem) — u góry komunikat „Zadanie od Cioci Uli zrobione… +10
+1. Karta „Poranek”: list wujka i **🎯 zadanie od Wujka Romana** („Przekop motyką 4 grządki…”). Stuknij „Do pracy!”.
+2. Przekop 4 grządki (stuknięcie albo przeciągnięcie palcem) — u góry komunikat „Zadanie od Wujka Romana zrobione… +10
    Dziupaków” i następne zadanie. Posiej i podlej — kolejne zadania i nagrody (za podlewanie 5 nasion).
 3. Stuknij **mapę** (🗺️) — lista zadań: zrobione z ✓, bieżące w złotej ramce.
 4. Słuchaj: spokojna melodia farmy, „puk” motyki, szelest nasion, plusk konewki.
@@ -144,7 +144,7 @@ wersję).
 Adres: **https://cutelittlegoat.github.io/SowieGry/SowiaFarma/** (karty w Dziupli jeszcze nie ma; odśwież dwa razy).
 Grafiki są **zastępcze** — oceniamy wygodę sterowania, nie wygląd. Farma się **nie zapisuje** (po odświeżeniu — nowa).
 
-1. Otwórz adres. **Powinno być:** karta „Poranek · Dzień 1 · Wiosna” z listem „Kochana Sówko!” od Cioci Uli. Stuknij
+1. Otwórz adres. **Powinno być:** karta „Poranek · Dzień 1 · Wiosna” z listem „Kochana Sówko!” od Wujka Romana. Stuknij
    **Do pracy!**. Widać: u góry domek, „Dzień 1 / Wiosna” z ikoną słońca, Dziupaki (50), mapę i pauzę; na środku farmę
    z Sówką na ścieżce, nad nią pole (trawa, kilka kamieni) i ogród, pod nią dom; na dole podpowiedź i pasek (konewka
    z liczbą 10, motyka, sierp, nasiona rzodkiewki 15, puste miejsce, plecak).
@@ -156,7 +156,7 @@ Grafiki są **zastępcze** — oceniamy wygodę sterowania, nie wygląd. Farma s
 4. Gdy konewka pokaże 0, stuknij **studnię** obok domu. **Powinno być:** „Konewka pełna!”.
 5. Przytrzymaj palec na grządce. **Powinno być:** opis (np. „Rzodkiewka — jeszcze 3 dni wzrostu. Mokra ziemia.”)
    i przycisk „Wykop”.
-6. Stuknij **drzwi domu** → arkusz „Dom” (Monstera Cioci na parapecie — doniczka stoi na desce). Stuknij Monsterę —
+6. Stuknij **drzwi domu** → arkusz „Dom” (Monstera wujka na parapecie — doniczka stoi na desce). Stuknij Monsterę —
    podlana (💧). Stuknij **Śpij (Łóżko)** → „Kończysz dzień?” → **Śpij**. **Powinno być:** krótka noc z gwiazdami,
    potem „Poranek · Dzień 2” z „Urosły … rośliny”. Dzień 3 jest deszczowy — pole podlewa się samo.
 7. Po 3–4 nocach rzodkiewki mają iskierki — przeciągnij po nich palcem (zbiór). Potem **mapa → Sowiogród → Targ

@@ -1,8 +1,8 @@
 # Sowia Farma — instrukcja (podgląd)
 
-**Sowia Farma** to przytulna gra farmerska z Sówką — siódma gra SowieGry (w budowie). Ciocia Sówki, **Uszatka Ula**,
-wyruszyła w rejs dookoła świata z humbakiem i zostawiła Sówce swoją zarośniętą farmę na skraju miasteczka
-**Sowiogród**. Sówka sieje warzywa na **polu**, kwiaty w **ogrodzie**, rośliny egzotyczne w **szklarni** i rośliny
+**Sowia Farma** to przytulna gra farmerska z Sówką — siódma gra SowieGry (w budowie). Wujek Sówki, humbak
+**Roman**, wyruszył w podróż dookoła świata (płynie przez wszystkie oceany) i zostawił Sówce swoją zarośniętą farmę
+nad zatoką, na skraju miasteczka **Sowiogród**. Sówka sieje warzywa na **polu**, kwiaty w **ogrodzie**, rośliny egzotyczne w **szklarni** i rośliny
 ozdobne w **domu**, sprzedaje plony w miasteczku i rozbudowuje farmę.
 
 **Nie ma zegara ani zmęczenia (staminy).** Dzień trwa, dopóki nie położysz Sówki spać. Rośliny rosną nocą.
@@ -39,7 +39,7 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 | **Stuknij kafelek**                                                                                                                               | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.         |
 | **Przeciągnij palcem po grządkach**                                                                                                               | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje. |
 | **Stuknij gołębia albo dziki**                                                                                                                    | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                             |
-| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy cioci), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                  |
+| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy wujka), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                  |
 | **Przytrzymaj kafelek**                                                                                                                           | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach)                                         |
 | **Stuknij narzędzie na pasku**                                                                                                                    | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                           |
 | **Stuknij nasiona na pasku**                                                                                                                      | te nasiona będą siane                                                                                                                                                                                      |
@@ -59,7 +59,7 @@ szkodnika, **P** albo **Esc** — pauza.
 ## Dzień i sen
 
 1. Rano karta **„Poranek”** mówi, co się stało w nocy: co urosło, jaka jest pogoda, czy przyszły gołębie albo dziki,
-   listy od Cioci Uli (czasem z prezentem).
+   listy od Wujka Romana (czasem z prezentem).
 2. W dzień: przekop, posiej, podlej, zbierz, sprzedaj — ile chcesz.
 3. Gdy skończysz: wejdź do **domu** (drzwi), stuknij **łóżko** (albo gałąź, hamak… — co masz) → **„Śpij”**. Arkusz
    **„Kończysz dzień?”** przypomni, co jest niepodlane albo kto został na polu — ale niczego nie blokuje. Tam też
@@ -67,7 +67,7 @@ szkodnika, **P** albo **Esc** — pauza.
    przed domem.
 4. Niebo robi się wieczorne, gdy zrobisz dużo rzeczy — to tylko podpowiedź, możesz grać dalej.
 
-**Zadania od Cioci Uli.** Na początku ciocia prowadzi Cię krok po kroku: przekop 4 grządki, posiej, podlej, połóż się
+**Zadania od Wujka Romana.** Na początku wujek prowadzi Cię krok po kroku: przekop 4 grządki, posiej, podlej, połóż się
 spać, zbierz plony, sprzedaj je u Henia, oddaj zamówienie z tablicy i zamów pierwsze ulepszenie. Za każde zadanie jest
 mała nagroda (Dziupaki, nasiona albo nawóz), a gra od razu mówi, co dalej. Bieżące zadanie widać na karcie
 „Poranek”, a listę zrobionych — w **mapie**. Zadania tylko podpowiadają — niczego nie blokują.
@@ -94,7 +94,7 @@ kwiaty w skrzynkach.
 
 - **Pole** — warzywa i owoce (rzodkiewka, marchew, ziemniak, pomidor, dynia…), **ogród** — kwiaty, **szklarnia** — rośliny
   egzotyczne (ananas, kawa…) i wszystko z plecaka przez cały rok, **dom** — rośliny ozdobne w doniczkach (Monstera
-  cioci już stoi na parapecie).
+  wujka już stoi na parapecie).
 - Roślina rośnie przez noc, jeśli była podlana. **Rośliny wielokrotne** (groszek, pomidor, truskawka…) po zbiorze
   zostają i owocują znowu.
 - **Pory roku** (po 14 dni): wiosna, lato, jesień, zima. Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją

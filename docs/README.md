@@ -136,7 +136,7 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
 - `Sowie Trójki` (folder `SowieTrojki/`, w menu od 23 listopada 2026 — karta „Las”; instrukcja: `SowieTrojki/docs/README.md`) — spokojna gra logiczna: zamieniasz sąsiednie kafelki (Liście Monstery, złote liście, humbaki, kózki, truskawki i mrugające Sowie storczyki — każdy z innym kształtem tła), żeby ułożyć trzy takie same. Są moce (Pióro, Pisklę, Bąbel, Tęczowy liść), przeszkody Pracu Pracu i Amic, jajka do gniazd i 45 poziomów w trzech rozdziałach. Sówka siedzi na gałęzi obok planszy i cieszy się z każdego combo (aż do salta i lotu nad planszą), a pełna „Radość Sówki” daje Sowią pomoc. Bez żyć — przegrany poziom grasz od razu jeszcze raz. Na początku otwarty jest poziom 1, każda wygrana otwiera następny. Postęp (otwarte poziomy, gwiazdki, obejrzane karty „Nowość”) **zapisuje się w chmurze**, a gdy grasz na dwóch telefonach, zapisy się łączą — zostaje więcej gwiazdek i dalszy poziom. Trójki mają też zadania dnia i osiągnięcia w Sowiej Akademii oraz trzy zdjęcia w Galerii.
 
 - `Sowia Farma` (folder `SowiaFarma/`, **podgląd w budowie** od 29 listopada 2026; adres `SowiaFarma/` — jeszcze bez karty
-  w Sowiej Dziupli; instrukcja: `SowiaFarma/docs/README.md`) — przytulna gra farmerska: Sówka przejmuje farmę Cioci Uli,
+  w Sowiej Dziupli; instrukcja: `SowiaFarma/docs/README.md`) — przytulna gra farmerska: Sówka przejmuje farmę Wujka Romana,
   przekopuje, sieje, podlewa i zbiera (stuknięcie albo przeciągnięcie palcem po grządkach), sprzedaje plony w miasteczku
   Sowiogród i rozbudowuje farmę. Nie ma zegara ani zmęczenia — dzień kończy sen, rośliny rosną nocą, niepodlana roślina
   nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. Farma ma już
@@ -146,7 +146,7 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to ulica ze sklepami, mieszkańcami, tablicą
   ogłoszeń i portem z targiem, plecak ma rzeczy w grupach z rysunkami i ostrzega, gdy jest pełny, gołębie gruchają, dziki chrapią, a
   pogodę widać na ekranie (motyle, deszcz, mgła, liście na wietrze…); są pory roku, festyny w Sowiogrodzie, zadania od
-  Cioci Uli, ozdoby farmy i własne melodie; **farma nie zapisuje się** (po odświeżeniu — nowa).
+  Wujka Romana, ozdoby farmy i własne melodie; **farma nie zapisuje się** (po odświeżeniu — nowa).
 
 Gry zręcznościowe mają:
 
