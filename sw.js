@@ -1,9 +1,10 @@
 // Service worker SowieGry (PWA): start bez zasięgu i szybkie ponowne wejścia.
 // Wersjonowana pamięć podręczna — przy każdej zmianie listy SHELL albo strategii podnieś VERSION.
 // Od v18 (2026-11-29) ekranem startowym jest Sowia Dziupla (index.html): w SHELL są jej moduły (shared/dziupla/) i to,
-// co importują (rysunki roślinek z SowieOgrody/ogrod/ i LaczIHoduj/config.js), a dawne menu — jako menu.html.
+// co importują (rysunki roślinek z SowieOgrody/ogrod/ i LaczIHoduj/config.js, od v20 — F9 — także rośliny Sowiej
+// Farmy z SowiaFarma/), a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v19";
+const VERSION = "sowiegry-v20";
 const SHELL = [
   "./",
   "index.html",
@@ -52,6 +53,11 @@ const SHELL = [
   "SowieOgrody/ogrod/config.js",
   "SowieOgrody/ogrod/plants.js",
   "LaczIHoduj/config.js",
+  "SowiaFarma/config.js",
+  "SowiaFarma/data/plants.js",
+  "SowiaFarma/render/crops.js",
+  "SowiaFarma/render/art/kit.js",
+  "SowiaFarma/render/art/plants.js",
   "shared/engine/assets.js",
   "shared/engine/audio.js",
   "shared/engine/loop.js",

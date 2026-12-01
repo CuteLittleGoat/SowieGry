@@ -47,6 +47,17 @@ const IDLE_SUMMARY = {
     ["endlessBest", "Rekord trybu bez końca"],
     ["endlessStage", "Najdalszy etap bez końca"],
   ],
+  // Sowia Farma (od F9): podsumowanie farmy (SowiaFarma/state.js → summaryOf) zapisywane przez saveGameState.
+  farma: [
+    ["day", "Dzień farmy"],
+    ["harvested", "Zebrane plony"],
+    ["sold", "Sprzedane plony"],
+    ["earned", "Zarobione Dziupaki"],
+    ["species", "Gatunki roślin"],
+    ["orders", "Zamówienia z tablicy"],
+    ["shooed", "Przepędzone szkodniki"],
+    ["rank", "Ranga w Sowiogrodzie"],
+  ],
 };
 
 const escapeHtml = (value) =>
@@ -430,7 +441,13 @@ export function createOwlTab({
 
     function renderIdle() {
       const summary = cloud.records(gameId);
-      content.innerHTML = `<p>Postęp tej gry zapisuje się w chmurze i jest taki sam na każdym urządzeniu.</p>
+      // Gra spoza listy zapisu (Sowia Farma przed publikacją reguł — F9b): w profilu jest tylko podsumowanie.
+      const saved = cloud.savesGame?.(gameId) !== false;
+      content.innerHTML = `<p>${
+        saved
+          ? "Postęp tej gry zapisuje się w chmurze i jest taki sam na każdym urządzeniu."
+          : "Tu widać podsumowanie postępu. Pełny zapis tej gry w chmurze włączy się wkrótce."
+      }</p>
         <dl class="menu-stats">${(IDLE_SUMMARY[gameId] || [])
           .map(([key, label]) => {
             const value = summary[key];

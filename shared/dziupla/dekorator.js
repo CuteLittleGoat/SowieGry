@@ -1,5 +1,5 @@
 // Dekorator Dziupli (Analiza 7, rozdz. 6; etap D4). Arkusz z listą miejsc w pokoju; stuknięcie miejsca → wybór:
-// półka — roślinki wyhodowane w grach (Sowie Ogrody, Łącz i Hoduj, Sowie Trójki — rysunki z gier, zablokowane
+// półka — roślinki wyhodowane w grach (Sowie Ogrody, Łącz i Hoduj, Sowie Trójki, Sowia Farma — rysunki z gier, zablokowane
 // z kłódką i opisem, skąd je wziąć), obrazek — odblokowane zdjęcia Galerii, pozostałe miejsca — ozdoby za granie (kłódka,
 // warunek i pasek postępu), za piórka (cena i „Kup”) i „Premium ✨” za Wypluffki (ten sam zakup co w Sowim Butiku).
 // Ozdoba bez gotowego rysunku ma naklejkę „Wkrótce” (`isDrawn` — grafiki w etapie D5). Wybór widać od razu w pokoju;
@@ -29,6 +29,7 @@ export const PLANT_GROUPS = Object.freeze([
   { game: "ogrody", label: "Sowie Ogrody" },
   { game: "szklarnia", label: "Łącz i Hoduj" },
   { game: "trojki", label: "Sowie Trójki" },
+  { game: "farma", label: "Sowia Farma" },
 ]);
 
 const number = new Intl.NumberFormat("pl-PL");

@@ -1,6 +1,7 @@
 // Sowia Dziupla — roślinki w doniczkach na półce i duża roślina na podłodze (Analiza 7, rozdz. 6.2; etap D2).
 // Sowie Ogrody rysują się tymi samymi funkcjami co w grze (`createPlantShapes` — SowieOgrody/ogrod/plants.js, także
-// mrugający Sowi storczyk). Łącz i Hoduj oraz Sowie Trójki — na razie prosty rysunek w kolorze rośliny (pełne
+// mrugający Sowi storczyk), Sowia Farma (F9) — rysunkiem dojrzałej rośliny z gry (`paintPlant` —
+// SowiaFarma/render/crops.js). Łącz i Hoduj oraz Sowie Trójki — na razie prosty rysunek w kolorze rośliny (pełne
 // rysunki z tych gier w etapie D4).
 //
 // Uwaga właściciela D1a (2026-11-24): na makiecie jedna roślinka „lewitowała” nad półką. Tu doniczka zawsze stoi
@@ -9,6 +10,8 @@
 import { CHAPTERS as GARDEN_CHAPTERS, PLANTS as GARDEN_PLANTS } from "../../SowieOgrody/ogrod/config.js";
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { CHAINS } from "../../LaczIHoduj/config.js";
+import { plantById as farmaPlant } from "../../SowiaFarma/data/plants.js";
+import { paintPlant as paintFarmaPlant } from "../../SowiaFarma/render/crops.js";
 import { COLORS } from "../world/tokens.js";
 
 const GARDEN = new Map(GARDEN_PLANTS.map((plant) => [plant.id, plant]));
@@ -19,6 +22,9 @@ const TROJKI = Object.freeze({
 
 // Wysokość i szerokość doniczki w jednostkach skali (jak w Sowich Ogrodach — SowieOgrody/ogrod/render.js).
 export const POT = Object.freeze({ width: 26, height: 20 });
+
+// Roślinka z Farmy: kafelek rośliny w jednostkach skali (dojrzała roślina z gry mieści się w PLANT_EXTENT).
+export const FARMA_TILE = 50;
 
 // Zasięg roślinki z doniczką w jednostkach skali (zmierzony 2026-11-29 dla wszystkich 81 roślinek półki w etapie 5,
 // z kołysaniem liści): najszersza — Strelicja (45 w lewo i 44 w prawo od środka doniczki), najwyższa — Palma (101 nad
@@ -36,10 +42,14 @@ const POT_COLORS = Object.freeze({
   "dziupla:doniczki-zlote": COLORS.zloto,
 });
 
-/** Opis roślinki do narysowania z identyfikatora półki („ogrody:monstera”, „lacz:storczyk:6”, „trojki:truskawka”). */
+/**
+ * Opis roślinki do narysowania z identyfikatora półki („ogrody:monstera”, „lacz:storczyk:6”, „trojki:truskawka”,
+ * „farma:slonecznik”).
+ */
 export function plantLook(id) {
   const [game, name, level] = String(id || "").split(":");
   if (game === "ogrody" && GARDEN.has(name)) return { kind: "ogrody", plant: GARDEN.get(name) };
+  if (game === "farma" && farmaPlant(name)) return { kind: "farma", plant: farmaPlant(name) };
   if (game === "lacz" && CHAINS[name]) {
     const lvl = Number(level) || 4;
     const shine = lvl >= 7 ? "rainbow" : lvl === 6 ? "#7fd8ff" : lvl === 5 ? COLORS.zloto : null;
@@ -115,6 +125,11 @@ export function drawPotPlant(
   if (look?.kind === "ogrody" && shapes[look.plant.shape]) {
     context.save();
     shapes[look.plant.shape](look.plant, x, top, scale, stage, time);
+    context.restore();
+  } else if (look?.kind === "farma") {
+    // Dojrzała roślina z Farmy (etap 4) w ziemi doniczki — kafelek FARMA_TILE × skala.
+    context.save();
+    paintFarmaPlant(context, shapes, look.plant, 4, x, top + 2 * scale, FARMA_TILE * scale, time);
     context.restore();
   } else if (look) {
     context.save();

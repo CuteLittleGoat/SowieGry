@@ -29,6 +29,7 @@ test("rekord na karcie: najlepszy wynik ze wszystkich poziomów, gry idle — po
     ogrody: { lifetimeLeaves: 123456 },
     szklarnia: { rooms: 4 },
     trojki: { level: 12, stars: 30, three: 4 },
+    farma: { day: 34, money: 12500, harvested: 120 },
   };
   assert.equal(recordText("runner", records), "Rekord: 1250 m");
   assert.equal(recordText("jumper", records), "Rekord: 88 m");
@@ -37,6 +38,8 @@ test("rekord na karcie: najlepszy wynik ze wszystkich poziomów, gry idle — po
   assert.equal(recordText("szklarnia", records), "Pomieszczenia: 4");
   // Sowie Trójki (od M5): najwyższy wygrany poziom i suma gwiazdek z podsumowania gry.
   assert.equal(recordText("trojki", records), "Poziom 12 · ⭐ 30");
+  // Sowia Farma (od F9): dzień farmy i Dziupaki (karteczka na tablicy w Dziupli).
+  assert.equal(recordText("farma", records), "Dzień 34 · 🪙 12 500");
   for (const id of registryIds) assert.equal(recordText(id, {}), null, id);
 });
 

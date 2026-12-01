@@ -49,7 +49,8 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
 
   const { page: dziupla, errors } = await openDziupla(page.context(), project);
   await page.close();
-  await expect(dziupla.locator("[data-dz-cards] .game-card")).toHaveCount(6);
+  await expect(dziupla.locator("[data-dz-cards] .game-card")).toHaveCount(7);
+  await expect(dziupla.locator('[data-dz-cards] [data-play="farma"]')).toHaveAttribute("href", "SowiaFarma/");
   const first = dziupla.locator("[data-dz-cards] .game-card").first();
   await expect(first.locator("[data-play]")).toHaveAttribute("href", "SowiaUcieczka/");
   // Nic nie wystaje poza szerokość telefonu.
@@ -67,7 +68,8 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
   // Liście nie są ucinane krawędzią płótna (uwaga z 2026-11-29) — na półce i duża roślina na podłodze.
   expect(shelf.slots[0].touchesEdge).toBe(false);
   expect(await dziupla.evaluate(() => window.SowiaDziupla.plantTouchesEdge())).toBe(false);
-  // Każda z 81 roślinek półki (Ogrody, Łącz i Hoduj, Trójki) mieści się w płótnie o proporcjach miejsca na półce.
+  // Każda z 86 roślinek półki (Ogrody, Łącz i Hoduj, Trójki, od F9 Farma) mieści się w płótnie o proporcjach miejsca
+  // na półce.
   const clipped = await dziupla.evaluate(async () => {
     const plants = await import("./shared/dziupla/plants.js");
     const state = await import("./shared/dziupla/state.js");
@@ -105,7 +107,7 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
     }
     return { count: state.shelfPlants(context).length, bad };
   });
-  expect(clipped.count).toBe(81);
+  expect(clipped.count).toBe(86);
   expect(clipped.bad).toEqual([]);
 
   // Sówka: stuknięcie zmienia dymek; „Dekoruj” — zapowiedź; „Więcej” — powrót do zwykłego menu.

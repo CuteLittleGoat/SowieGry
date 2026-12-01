@@ -14,7 +14,9 @@ test("demo.html: własne menu bez hasła, karty z „?demo=1”, instrukcja, muz
   const { context, blocked, page } = await lockedDevice(browser, testInfo);
   const errors = watchErrors(page);
   await page.goto("/demo.html", { waitUntil: "load" });
+  // Sześć gier — Sowia Farma jeszcze bez wersji demo (decyzja właściciela z 2026-12-01).
   await expect(page.locator(".game-card")).toHaveCount(6);
+  await expect(page.locator('[data-game="farma"]')).toHaveCount(0);
   await expect(page.locator(".demo-badge")).toHaveText("Wersja demo");
   await expect(page.getByRole("dialog", { name: "Hasło sowy" })).toHaveCount(0);
   await expect(page.locator("[data-demo-note]")).toContainText("Bez logowania i bez zapisu");

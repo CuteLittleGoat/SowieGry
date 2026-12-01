@@ -74,6 +74,19 @@
       saveVersion: 1,
       rebuilt: true,
     },
+    // Sowia Farma (Analiza 8, etap F9): przytulna farma Sówki — od F9a w menu, Rekordach i Akademii (podsumowanie
+    // w profilu `records.farma`); sam stan farmy w dokumencie gry `farma` od F9b (po publikacji reguł z „farma”).
+    {
+      id: "farma",
+      name: "Sowia Farma",
+      path: "SowiaFarma/",
+      icon: "🌾",
+      kind: "idle",
+      saveVersion: 1,
+      rebuilt: true,
+      // Bez wersji demo (decyzja właściciela z 2026-12-01: Farma w demie dopiero na samym końcu prac).
+      demo: false,
+    },
   ]);
 
   const COSMETICS = Object.freeze({

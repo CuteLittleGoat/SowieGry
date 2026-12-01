@@ -134,7 +134,12 @@ test("roślinki z gier: Ogrody z rozdziałów, Łącz i Hoduj z połączeń i na
   assert.ok(!advanced.includes("lacz:slonecznik:4"));
   assert.ok(advanced.includes("trojki:storczyk"));
   const all = shelfPlants(unlockContext({ profile: profileWith() }));
-  assert.equal(all.length, 43 + 9 * 4 + 2);
+  assert.equal(all.length, 43 + 9 * 4 + 2 + 5);
+  // Sowia Farma (F9): roślinki z postępu Farmy.
+  const farm = available(
+    unlockContext({ profile: profileWith({ farmaHarvest: 50, farmaSpecies: 10, farmaRank: 2 }) }),
+  ).filter((id) => id.startsWith("farma:"));
+  assert.deepEqual(farm, ["farma:rzodkiewka", "farma:truskawka", "farma:slonecznik"]);
   assert.ok(all.every((plant) => plant.label && plant.text));
 });
 

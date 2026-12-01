@@ -219,7 +219,7 @@ test("F8 personalizacja: dach, ścieżka, latarenki, wiatraczki i budka w Gniazd
 test("Wujek Roman (decyzja 2026-12-01): listy, zadania i „Jak grać?” mówią o wujku-humbaku, portret w chatce", async () => {
   const { LETTERS } = await import("../../SowiaFarma/data/letters.js");
   const { UNCLE } = await import("../../SowiaFarma/data/npcs.js");
-  const { GUIDE } = await import("../../SowiaFarma/guide.js");
+  const GUIDE = (await import("../../shared/meta/guides-data.js")).guideFor("farma");
   const { unclePortrait, drawInterior } = await import("../../SowiaFarma/render/interior.js");
   const { sceneFor } = await import("../../SowiaFarma/data/scenes.js");
   assert.equal(UNCLE, "Wujek Roman");

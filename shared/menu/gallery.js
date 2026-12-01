@@ -23,7 +23,8 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
   const snapshot = () => gallery().snapshot();
   const photos = () => gallery().PHOTOS;
   const academySnapshot = () => academy()?.snapshot?.() || { level: 1, feathers: 0, metrics: {} };
-  // Rodzaj zdjęcia (filtr „Sowy / Kozy / Humbaki / Rośliny”); zdjęcie bez rodzaju to sowa.
+  // Rodzaj zdjęcia (filtr „Sowy / Kozy / Humbaki / Rośliny / Farma” — od F9 warchlaki i gołębie); zdjęcie bez
+  // rodzaju to sowa.
   const ofKind = (photo) => kind === "all" || (gallery().kindOf?.(photo) || photo.kind || "sowa") === kind;
 
   function tile(photo, state, index) {

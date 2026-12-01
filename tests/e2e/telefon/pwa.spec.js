@@ -36,13 +36,13 @@ test("Sowia Dziupla (ekran startowy) startuje bez zasięgu po pierwszej wizycie"
   await context.setOffline(true);
   await page.reload({ waitUntil: "load" });
   await waitForCloud(page);
-  await expect(page.locator("[data-dz-cards] .game-card")).toHaveCount(6);
+  await expect(page.locator("[data-dz-cards] .game-card")).toHaveCount(7);
   // Grafiki postaci (SVG w pamięci startowej) i rysunki roślinek z gier też są dostępne bez sieci.
   await page.waitForFunction(() => window.SowiaDziupla?.atlas?.ready?.() === true);
   await expect.poll(() => page.evaluate(() => window.SowiaDziupla.shelf()[0]?.id)).toBe("ogrody:monstera");
   await page.goto("/menu.html?seed=pwa", { waitUntil: "load" });
   await waitForCloud(page);
-  await expect(page.locator(".game-card")).toHaveCount(6);
+  await expect(page.locator(".game-card")).toHaveCount(7);
   await expect(page.getByRole("tab")).toHaveCount(4);
   await page.waitForFunction(() => window.SowieMenu?.atlas?.ready?.() === true);
   await context.setOffline(false);

@@ -37,6 +37,12 @@ export const MENU_GAMES = Object.freeze({
     description: "Układaj trójki liści, humbaków i kózek — Sówka kibicuje Ci z gałęzi!",
     biome: [COLORS.monsteraJasna, COLORS.nieboDol],
   },
+  // Sowia Farma (Analiza 8, etap F9): przytulna farma bez zegara.
+  farma: {
+    station: "Farma",
+    description: "Siej, podlewaj i zbieraj plony, przepędzaj gołębie i sprzedawaj zbiory w Sowiogrodzie.",
+    biome: [COLORS.nieboGora, COLORS.zloto],
+  },
 });
 
 export const formatNumber = (value) => Math.floor(Number(value) || 0).toLocaleString("pl-PL");
@@ -53,6 +59,8 @@ export function recordText(gameId, records = {}) {
   if (gameId === "szklarnia") return entry.rooms ? `Pomieszczenia: ${formatNumber(entry.rooms)}` : null;
   if (gameId === "trojki")
     return entry.level ? `Poziom ${formatNumber(entry.level)} · ⭐ ${formatNumber(entry.stars)}` : null;
+  if (gameId === "farma")
+    return entry.day ? `Dzień ${formatNumber(entry.day)} · 🪙 ${formatNumber(entry.money)}` : null;
   return null;
 }
 
@@ -314,6 +322,112 @@ SCENES.trojki = function trojki(context, atlas, time, w, state) {
   context.restore();
 };
 
+// Sowia Farma: trzy grządki, na których rzodkiewki rosną w cyklu 4 s (kiełek → liście → czerwona bulwa), czerwona
+// stodoła po prawej, gołąb przelatuje górą; Sówka cieszy się, gdy plony są gotowe.
+function farmBed(context, x, y, width) {
+  context.fillStyle = "#8a5a3b";
+  context.beginPath();
+  context.ellipse(x, y, width / 2, 0.13, 0, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = 0.035;
+  context.stroke();
+  context.strokeStyle = "rgba(59, 47, 74, 0.35)";
+  context.lineWidth = 0.025;
+  context.beginPath();
+  context.moveTo(x - width * 0.32, y - 0.02);
+  context.lineTo(x + width * 0.32, y - 0.02);
+  context.stroke();
+}
+
+function radish(context, x, y, growth) {
+  const leaf = 0.08 + growth * 0.2;
+  context.fillStyle = COLORS.monsteraCiemna;
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = 0.025;
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.ellipse(x + side * leaf * 0.45, y - leaf * 0.75, leaf * 0.3, leaf * 0.62, side * 0.5, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+  }
+  if (growth > 0.66) {
+    const r = 0.07 + (growth - 0.66) * 0.18;
+    context.fillStyle = COLORS.pracu;
+    context.beginPath();
+    context.arc(x, y - r * 0.3, r, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+  }
+}
+
+function barn(context, x, y) {
+  context.fillStyle = COLORS.amicCzerwony;
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = 0.04;
+  context.beginPath();
+  context.moveTo(x - 0.55, y);
+  context.lineTo(x - 0.55, y - 0.75);
+  context.lineTo(x, y - 1.2);
+  context.lineTo(x + 0.55, y - 0.75);
+  context.lineTo(x + 0.55, y);
+  context.closePath();
+  context.fill();
+  context.stroke();
+  context.fillStyle = COLORS.koza;
+  context.fillRect(x - 0.2, y - 0.55, 0.4, 0.55);
+  context.strokeRect(x - 0.2, y - 0.55, 0.4, 0.55);
+  context.beginPath();
+  context.moveTo(x - 0.2, y - 0.55);
+  context.lineTo(x + 0.2, y);
+  context.moveTo(x + 0.2, y - 0.55);
+  context.lineTo(x - 0.2, y);
+  context.stroke();
+}
+
+function pigeon(context, x, y, time) {
+  const flap = Math.sin(time * 14) * 0.08;
+  context.fillStyle = COLORS.szary;
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = 0.03;
+  context.beginPath();
+  context.ellipse(x, y, 0.16, 0.09, 0, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+  context.beginPath();
+  context.moveTo(x - 0.04, y - 0.02);
+  context.quadraticCurveTo(x - 0.1, y - 0.2 - flap, x + 0.08, y - 0.04);
+  context.fill();
+  context.stroke();
+  context.fillStyle = COLORS.dziobek;
+  context.beginPath();
+  context.moveTo(x - 0.16, y - 0.02);
+  context.lineTo(x - 0.24, y + 0.01);
+  context.lineTo(x - 0.16, y + 0.03);
+  context.fill();
+}
+
+SCENES.farma = function farma(context, atlas, time, w, state) {
+  ground(context, w, 2.05, COLORS.monstera);
+  barn(context, w - 0.75, 2.05);
+  const growth = Math.min(1, (time % 4) / 3);
+  const ripe = growth >= 1;
+  for (let index = 0; index < 3; index += 1) {
+    const x = 2.05 + index * 0.62;
+    farmBed(context, x, 1.98, 0.5);
+    radish(context, x, 1.96, growth);
+  }
+  // Gołąb przelatuje nad polem (od prawej do lewej co 6 s).
+  const flight = (time % 6) / 6;
+  if (flight < 0.5) pigeon(context, w + 0.3 - flight * 2 * (w + 0.6), 0.55 + Math.sin(flight * 12) * 0.06, time);
+  state.owl.set(ripe ? "radosc" : "stoi");
+  drawOwl(context, atlas, 0.95, 2.05 - (ripe ? hop(time, 0.5, 0.12) : 0), {
+    state: state.owl.state(),
+    size: 1.0,
+    cosmetic: state.cosmetic,
+  });
+};
+
 export function drawCardArt(context, atlas, gameId, time, cssWidth, cssHeight, state) {
   const unit = cssHeight / 2.3;
   context.save();
@@ -324,9 +438,10 @@ export function drawCardArt(context, atlas, gameId, time, cssWidth, cssHeight, s
 
 // ---------- Karty ----------
 
-export function renderGameCards({ root, platform, onGuide }) {
+// `include(game)` — które gry pokazać (wersja demo pomija gry z `demo: false` w rejestrze, np. Sowią Farmę).
+export function renderGameCards({ root, platform, onGuide, include = () => true }) {
   root.replaceChildren();
-  const cards = platform.GAME_REGISTRY.map((game, index) => {
+  const cards = platform.GAME_REGISTRY.filter((game) => include(game)).map((game, index) => {
     const info = MENU_GAMES[game.id] || { station: "", description: "", biome: [COLORS.nieboGora, COLORS.nieboDol] };
     const card = document.createElement("article");
     card.className = "game-card";

@@ -267,6 +267,7 @@ export function summaryOf(state) {
     money: state.money,
     earned: state.stats.earned,
     harvested: state.stats.harvested,
+    sold: state.stats.soldTotal || 0,
     species: state.stats.species.filter((id) => plantById(id)).length,
     shooed: state.pests.shooed.pigeons + state.pests.shooed.boars,
     orders: state.stats.ordersDone,

@@ -1,4 +1,5 @@
-// Menu wersji demo (E10, uwaga właściciela G2 — demo.html): karty sześciu gier z ilustracjami jak w menu głównym,
+// Menu wersji demo (E10, uwaga właściciela G2 — demo.html): karty sześciu gier z ilustracjami jak w menu głównym
+// (bez Sowiej Farmy — `demo: false` w rejestrze; decyzja właściciela z 2026-12-01: Farma w demie na samym końcu),
 // „Jak grać?” i muzyka menu, bez Galerii, zakładki „Sowa”, rekordów i hasła. Postęp gier jest tylko w pamięci strony
 // (SowieCloud w trybie demo — shared/sowie-cloud.js), a odnośniki „Graj” mają `?demo=1`.
 import { createAudio } from "../engine/audio.js";
@@ -129,7 +130,12 @@ function updateHero(step) {
 // ---------- Karty gier ----------
 
 const pathRoot = document.querySelector("[data-game-path]");
-const cards = renderGameCards({ root: pathRoot, platform, onGuide: (gameId, trigger) => openGuide(gameId, trigger) });
+const cards = renderGameCards({
+  root: pathRoot,
+  platform,
+  onGuide: (gameId, trigger) => openGuide(gameId, trigger),
+  include: (game) => game.demo !== false,
+});
 for (const card of cards.cards) {
   card.art = createArtState();
   card.card.querySelector("[data-play]").href = demoGameUrl(card.game.path);

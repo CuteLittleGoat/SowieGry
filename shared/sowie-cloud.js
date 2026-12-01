@@ -1466,7 +1466,7 @@
       // Zakupy wielokrotne (zapasy): kup paczkę, zużyj sztuki, ile jest w zapasie (z ostatnio znanego portfela).
       buyStock,
       useStock,
-      stock: (key) => (wallet?.zapasy?.[key] || 0),
+      stock: (key) => wallet?.zapasy?.[key] || 0,
       requestTopUp,
       requests: (limit = 20) => listRows(PATHS.walletRequests, limit),
       history: (limit = 30) => listRows(PATHS.walletHistory, limit),
@@ -1496,6 +1496,9 @@
         return () => conflictListeners.delete(listener);
       },
       // Łączenie stanu gry idle z nowszym zapisem z innego urządzenia (zamiast pytania); null — wyłącza.
+      // Czy stan tej gry trafia do bazy (gra jest w GAME_IDS — tej samej liście co w regułach Firestore). Gra spoza
+      // listy (np. Sowia Farma przed publikacją reguł) zapisuje podsumowanie w profilu, a stan zostaje w pamięci strony.
+      savesGame: (gameId) => GAME_IDS.includes(gameId),
       setMergeHandler(gameId, handler) {
         if (typeof handler === "function") mergeHandlers.set(gameId, handler);
         else mergeHandlers.delete(gameId);

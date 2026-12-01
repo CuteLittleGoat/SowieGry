@@ -83,12 +83,15 @@ export const FREE_DECOR = Object.freeze([
   goal("okno:miasto", "Miasto", [["sowa3Finishes", 1]], "Ukończ kampanię Sowich Torów"),
   goal("okno:ogrod", "Ogród", [["ogrodyChapters", 6]], "Ukończ 6 rozdziałów Sowich Ogrodów"),
   goal("okno:staw", "Staw", [["trojkiLevels", 30]], "Dojdź do rozdziału „Staw Humbaka” w Sowich Trójkach"),
+  // Sowia Farma (F9, Analiza 8 rozdz. 15.2): widok za oknem, lampa-dynia, dywan w marchewki, pluszowy warchlak.
+  goal("okno:farma", "Farma", [["farmaDays", 15]], "Dotrwaj do lata w Sowiej Farmie (dzień 15)"),
 
   start("sufit:zarowka", "Żarówka"),
   goal("sufit:lampki", "Kolorowe lampki", [["szklarniaRooms", 6]], "Odnów 6 pomieszczeń w Łącz i Hoduj"),
   goal("sufit:chmurka", "Lampa-chmurka", [["jumperHeight", 300]], "Wzleć na 300 m w Sowie w Chmurach"),
   goal("sufit:ksiezyc", "Księżyc", [["ogrodyChapters", 14]], "Ukończ 14 rozdziałów Sowich Ogrodów"),
   goal("sufit:girlanda", "Girlanda z liści", [["leaves", 300]], "Zbierz 300 liści w grach zręcznościowych"),
+  goal("sufit:dynia", "Lampa-dynia", [["farmaDays", 29]], "Dotrwaj do jesieni w Sowiej Farmie (dzień 29)"),
 
   start("ramka:drewniana", "Drewniana"),
   goal("ramka:zlota", "Złota", [["achievements", 8]], "Zdobądź 8 osiągnięć"),
@@ -118,6 +121,7 @@ export const FREE_DECOR = Object.freeze([
   goal("dywan:monstera", "Liść Monstery", [["ogrodyLeaves", 5000]], "Zbierz 5000 liści w Sowich Ogrodach"),
   goal("dywan:kozki", "W kózki", [["goatsCaught", 10]], "Złap 10 kózek"),
   goal("dywan:teczowy", "Tęczowy", [["level", 10]], "10. poziom Sowiej Akademii"),
+  goal("dywan:marchewki", "W marchewki", [["farmaHarvest", 200]], "Zbierz 200 plonów w Sowiej Farmie"),
 
   start("roslina:monstera", "Monstera w donicy"),
   goal(
@@ -134,6 +138,7 @@ export const FREE_DECOR = Object.freeze([
   goal("zabawka:humbak", "Humbak-pluszak", [["whaleRides", 3]], "3 przygody z humbakiem w grach"),
   goal("zabawka:pociag", "Pociąg z Sowich Torów", [["sowa3Finishes", 1]], "Ukończ kampanię Sowich Torów"),
   goal("zabawka:telefon", "Telefon Pracu na smyczy", [["szklarniaRooms", 8]], "Odnów 8 pomieszczeń w Łącz i Hoduj"),
+  goal("zabawka:warchlak", "Pluszowy warchlak", [["farmaShooed", 20]], "Przepędź 20 gołębi i dzików w Sowiej Farmie"),
 ]);
 
 // Ozdoby premium za Wypluffki (Analiza 7b) — z katalogu Wypluffków, z wyjątkiem miejsc półki (to pojemność, nie

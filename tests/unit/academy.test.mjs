@@ -76,7 +76,20 @@ test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCal
     [EVENTS.IDLE, { gameId: "ogrody", lifetimeLeaves: 1, clicks: 1, buys: 1, watering: 1, prestiges: 1, plants: 1 }],
     [EVENTS.IDLE, { gameId: "szklarnia", rooms: 1, plants: 1, goats: 1, hybrids: 1 }],
     [EVENTS.IDLE, { gameId: "trojki", levels: 1, stars: 1, three: 1, wins: 1, owlets: 1, combo: 1 }],
-    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki"].map((gameId) => [EVENTS.VISIT, { gameId }]),
+    [
+      EVENTS.IDLE,
+      {
+        gameId: "farma",
+        days: 1,
+        species: 1,
+        rank: 1,
+        gains: { harvested: 1, sold: 1, shooed: 1, orders: 1 },
+      },
+    ],
+    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"].map((gameId) => [
+      EVENTS.VISIT,
+      { gameId },
+    ]),
   ];
   const metrics = new Set(events.flatMap(([type, detail]) => academyCalls(type, detail).map((call) => call[1])));
   for (const task of TASK_POOL) assert.ok(metrics.has(task.metric), task.id);
@@ -138,6 +151,8 @@ test("osiągnięcia: postęp z metryk, nagroda raz, a XP z nagrody może od razu
   }
   assert.equal(academy.state().achievements["pierwsze-kroki"], undefined, "od M5 także Sowie Trójki");
   academy.record("trojki", "trojkiVisits", 1, "add");
+  assert.equal(academy.state().achievements["pierwsze-kroki"], undefined, "od F9 także Sowia Farma");
+  academy.record("farma", "farmaVisits", 1, "add");
   assert.equal(academy.state().achievements["pierwsze-kroki"], MONDAY);
 
   // Poziom 10 od 2160 XP: 2100 XP + 80 XP za „Zbieraczkę” → „Prymuska” w tym samym przeliczeniu.

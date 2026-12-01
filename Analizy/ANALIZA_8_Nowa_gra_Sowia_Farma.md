@@ -1040,7 +1040,7 @@ zostają — przydają się też na wolnych maszynach GitHuba.
 | **F6** | ekwipunek (plecak z ostrzeżeniem o zapełnieniu, skrzynia, operacje zbiorcze), ulepszenia narzędzi, zraszacze, strachy, płot, rozbudowy pola / szklarni / domu | L (5 dni) |
 | **F7** | pogoda (wszystkie rodzaje, efekty), prognoza, gołębie i dziki (nowe SVG, przepędzanie), Tryb Przytulny | M–L (4 dni) |
 | **F8** | personalizacja, listy wujka (samouczek), dźwięk i muzyka, pory roku i pierwszy festyn, strojenie symulatorem, testy e2e i wydajności → **pełny podgląd** do Twoich testów F1–F7 | L (5–6 dni) |
-| **F9** | po akceptacji i publikacji reguł: zapis w chmurze, karta w Dziupli, ozdoby Dziupli, Akademia, Galeria, Rekordy, „Jak grać?”, demo, PWA; dokumentacja (`docs/README.md`, `docs/Documentation.md`, dokumentacja gry) | M–L (4 dni) |
+| **F9** | po akceptacji i publikacji reguł: zapis w chmurze, karta w Dziupli, ozdoby Dziupli, Akademia, Galeria, Rekordy, „Jak grać?”, demo (decyzja 2026-12-01: na samym końcu prac), PWA; w dwóch krokach — F9a (wszystko poza zapisem stanu w bazie, reguły w repo) i F9b (po publikacji reguł: `"farma"` w `GAME_IDS`); dokumentacja (`docs/README.md`, `docs/Documentation.md`, dokumentacja gry) | M–L (4 dni) |
 | **F10** | poprawki po Twoich testach (F8) i testach rodziny | M (2–3 dni) |
 | **F11** | **audyt wszystkich plików i komentarze w kodzie** (Twoja prośba z 2026-11-24 — po pierwszej wersji Farmy): przegląd każdego pliku SowieGry (gry, `shared/`, Sowia Dziupla, Wypluffki, panel admina, skrypty, testy, `sw.js`); komentarze po polsku przy każdej funkcji i w nieoczywistych miejscach (co robi, dlaczego tak, skąd liczby); usunięcie martwego kodu i powtórzeń; zgodność z `docs/Documentation.md` i dokumentacją gier. **Bez zmian w działaniu gier** — te same testy przed i po; małe commity, folder po folderze | M–L (3–5 dni) |
 
@@ -1054,7 +1054,11 @@ test na końcu); F5 ✅ 2026-12-01 — ulica Sowiogrodu na płótnie (drogowskaz
 z targiem i Heniem); F6 ✅ 2026-12-01 — ekwipunek (rysowane ikony, plecak w grupach, „Plecak pełny!” z przyciskiem,
 skrzynia w obie strony, zasięg zraszaczy i strachów; „Posortuj” zastąpiły stałe grupy); F7 ✅ 2026-12-01 — gołębie
 i dziki w stylu F3, pełna pogoda na ekranie, rysowane ikony pogody; F8 ✅ 2026-12-01 — pory roku, festyny, zadania od
-Wujka Romana, ozdoby farmy, dźwięk i muzyka, strojenie — **pełny podgląd** do testu właściciela (test F8); F3 ✅ 2026-11-30 — grafiki
+Wujka Romana, ozdoby farmy, dźwięk i muzyka, strojenie — **pełny podgląd** do testu właściciela (test F8); **F9a ✅
+2026-12-01** — Farma w SowieGry: rejestr (`demo: false` — bez dema, decyzja F9c: demo na samym końcu), karta
+w Dziupli i w menu, Rekordy, Akademia, Galeria (zdjęcia 59–64), roślinki i ozdoby Dziupli, „Jak grać?”, PWA, kod zapisu
+za bramką, `firestore.rules` z `farma` (Załącznik B — do publikacji); **F9b ⏳** — po publikacji reguł `"farma"`
+w `GAME_IDS` (zapis stanu farmy w bazie); F3 ✅ 2026-11-30 — grafiki
 zaakceptowane ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png)), do tego lądowanie tylko na wolnych
 kafelkach z omijaniem budynków przy przeciąganiu i roślina premium Kalafior (nasiona za Wypluffki)
 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
@@ -1168,11 +1172,15 @@ podlewania).
 
 ---
 
-## Załącznik B. Reguły Firestore — do opublikowania dopiero przy etapie F9
+## Załącznik B. Reguły Firestore — do opublikowania przy etapie F9
 
-**Teraz niczego nie publikuj.** Podgląd Farmy (F4–F8) nic nie zapisuje w bazie. Gdy podgląd zaakceptujesz,
-poproszę o publikację tej treści (jak przy Sowich Trójkach) — zmiana tylko **dopisuje** `"farma"` do listy gier
-i niczego nie zmienia dla obecnych gier.
+**Do opublikowania teraz (F9a, 2026-12-01).** Treść poniżej to **cały** plik `firestore.rules` z repozytorium:
+reguły SowieGry i Wypluffków ([Analiza 7b, Załącznik B](ANALIZA_7b_Mikroplatnosci.md)) bez zmian, z jedną zmianą —
+`"farma"` **dopisane** na końcu listy gier w `sowiegry_gry`. Obecnych gier ani portfela to nie zmienia. Publikacja:
+Firebase Console → projekt `sowiegry-1e1f9` → Firestore Database → **Reguły** → zastąp całą treść tą poniżej →
+**Opublikuj**. Po publikacji daj znać — wtedy etap **F9b** włączy zapis stanu farmy w bazie (jedna linijka:
+`"farma"` w `GAME_IDS` w `shared/sowie-cloud.js`). Do tego czasu Farma jest już w SowieGry (karta, Rekordy, Akademia,
+Galeria), a stan farmy żyje w pamięci strony.
 
 ```
 rules_version = '2';
@@ -1205,12 +1213,35 @@ service cloud.firestore {
         }
       }
     }
+
+    // --- Wypluffki (Analiza 7b) -------------------------------------------------------------
+    // Jeden gracz i jeden admin (hasło panelu w kodzie) — bez zaawansowanych zabezpieczeń.
+    // Reguły sprawdzają tylko poprawność danych. Kasowanie wpisów pozwala przywrócić kopię zapasową.
+    match /sowiegry_wypluffki/portfel {
+      allow read: if true;
+      allow create, update: if request.resource.data.schemaVersion is int
+                            && request.resource.data.saldo is int
+                            && request.resource.data.saldo >= 0;
+      allow delete: if false;
+
+      // „Hu-hu w kolejce”: prośby o doładowanie.
+      match /wypluffki_prosby/{kod} {
+        allow read, delete: if true;
+        allow create, update: if request.resource.data.kwota is int;
+      }
+
+      // Wyciąg z konta: zakupy, doładowania, korekty, zwroty.
+      match /wypluffki_historia/{wpis} {
+        allow read, delete: if true;
+        allow create, update: if request.resource.data.zmiana is int;
+      }
+    }
   }
 }
 ```
 
-Wcześniej reguły zmienią się przy Wypluffkach (portfel — [Analiza 7b, Załącznik B](ANALIZA_7b_Mikroplatnosci.md)),
-więc przy F9 dostaniesz jedną, połączoną treść: tamte reguły plus `"farma"` na liście gier.
+Testy reguł (emulator): `tests/rules/firestore-rules.test.mjs` — siedem identyfikatorów gier (także `farma`), inne
+odrzucone; `tests/unit/firestore-rules.test.mjs` — plik `firestore.rules` jest słowo w słowo tym blokiem.
 
 ---
 

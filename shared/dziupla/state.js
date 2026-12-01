@@ -98,11 +98,47 @@ export const TROJKI_PLANTS = Object.freeze([
   }),
 ]);
 
+// Sowia Farma (F9, Analiza 8 rozdz. 15.2 — „roślinki z Farmy na półce”): rośliny z grządek i ogrodu Farmy za postęp
+// (liczniki Akademii tylko rosną — roślinka nie znika po „Zacznij od nowa” na farmie).
+export const FARMA_PLANTS = Object.freeze([
+  Object.freeze({
+    id: "farma:rzodkiewka",
+    label: "Rzodkiewka",
+    goals: [["farmaHarvest", 1]],
+    text: "Zbierz pierwszy plon w Sowiej Farmie",
+  }),
+  Object.freeze({
+    id: "farma:truskawka",
+    label: "Truskawka z Farmy",
+    goals: [["farmaHarvest", 50]],
+    text: "Zbierz 50 plonów w Sowiej Farmie",
+  }),
+  Object.freeze({
+    id: "farma:slonecznik",
+    label: "Słonecznik",
+    goals: [["farmaSpecies", 10]],
+    text: "Wyhoduj 10 gatunków roślin w Sowiej Farmie",
+  }),
+  Object.freeze({
+    id: "farma:lawenda",
+    label: "Lawenda",
+    goals: [["farmaRank", 3]],
+    text: "Zdobądź 3. Rangę w Sowiogrodzie (Sowia Farma)",
+  }),
+  Object.freeze({
+    id: "farma:sowiSlonecznik",
+    label: "Sowi słonecznik",
+    goals: [["farmaSpecies", 25]],
+    text: "Wyhoduj 25 gatunków roślin w Sowiej Farmie",
+  }),
+]);
+
 /**
  * Wszystkie roślinki na półkę: [{ id, game, label, available, text }]. Sowie Ogrody — gatunki z rozdziałów, do
  * których gracz doszedł (`ogrodyChapters` — ukończone rozdziały; rozdziały zostają po Wielkim Przesadzaniu); Łącz
  * i Hoduj — łańcuchy odblokowane liczbą połączeń (`records.szklarnia.merges`, od D1 w podsumowaniu gry) na poziomie
- * dorosłym, a złote, diamentowe i tęczowe po wyhodowaniu takiego poziomu (`szklarniaBest`); Sowie Trójki — z postępu.
+ * dorosłym, a złote, diamentowe i tęczowe po wyhodowaniu takiego poziomu (`szklarniaBest`); Sowie Trójki i Sowia
+ * Farma — z postępu.
  */
 export function shelfPlants(context) {
   const metrics = context.academy.metrics || {};
@@ -138,7 +174,14 @@ export function shelfPlants(context) {
     available: goalProgress(plant.goals, context).done,
     text: plant.text,
   }));
-  return [...garden, ...lacz, ...trojki];
+  const farma = FARMA_PLANTS.map((plant) => ({
+    id: plant.id,
+    game: "farma",
+    label: plant.label,
+    available: goalProgress(plant.goals, context).done,
+    text: plant.text,
+  }));
+  return [...garden, ...lacz, ...trojki, ...farma];
 }
 
 /**

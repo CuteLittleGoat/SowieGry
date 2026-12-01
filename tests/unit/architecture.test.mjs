@@ -15,15 +15,17 @@ const newGamePages = [
   "LaczIHoduj/index.html",
   // Sowie Trójki (Analiza 5, od M5 w rejestrze).
   "SowieTrojki/index.html",
+  // Sowia Farma (Analiza 8, od F9 w rejestrze).
+  "SowiaFarma/index.html",
 ];
 // Nowa odsłona Sowich Ogrodów (od E7e główna strona folderu): moduł ogrod/main.js.
 const previewPages = ["SowieOgrody/index.html"];
 const gamePages = [...newGamePages, ...previewPages];
 
-test("centralny rejestr zawiera dokładnie sześć gier (od M5 także Sowie Trójki)", async () => {
+test("centralny rejestr zawiera dokładnie siedem gier (od M5 także Sowie Trójki, od F9 Sowia Farma)", async () => {
   const platform = await read("shared/sowie-platform.js");
   const ids = [...platform.matchAll(/^\s*(?:\{ )?id: "([a-z0-9]+)",$/gm)].map((match) => match[1]);
-  assert.deepEqual(ids, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki"]);
+  assert.deepEqual(ids, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]);
 });
 
 // Sowia Akademia (shared/meta/academy.js) powstaje tylko na stronie z `data-sowie-menu` albo `data-sowie-game` —
@@ -31,7 +33,7 @@ test("centralny rejestr zawiera dokładnie sześć gier (od M5 także Sowie Tró
 test("strona każdej gry z rejestru ma <body data-sowie-game> z identyfikatorem gry", async () => {
   const platform = await read("shared/sowie-platform.js");
   const games = [...platform.matchAll(/id: "([a-z0-9]+)",\s+name: "[^"]+",\s+path: "([^"]+)"/g)];
-  assert.equal(games.length, 6);
+  assert.equal(games.length, 7);
   for (const [, id, path] of games) {
     assert.match(await read(`${path}index.html`), new RegExp(`<body data-sowie-game="${id}">`), `${path}index.html`);
   }
@@ -51,7 +53,8 @@ test("menu główne jest generowane wyłącznie z centralnego rejestru", async (
   assert.match(html, /shared\/sowie-platform\.js/);
   assert.match(html, /<script type="module" src="shared\/menu\/menu\.js"><\/script>/);
   assert.doesNotMatch(html, /class="game-card"/);
-  assert.match(games, /platform\.GAME_REGISTRY\.map/);
+  // Od F9 z filtrem (`include` — wersja demo pomija gry z `demo: false`).
+  assert.match(games, /platform\.GAME_REGISTRY\.(?:map|filter)/);
   assert.doesNotMatch(games, /document\.write/);
   // Stare menu (Analiza 2, rozdz. 4.1: „zastępuje main-menu.js / main-menu.css”) zostało usunięte.
   await assert.rejects(read("shared/main-menu.js"));
@@ -115,6 +118,8 @@ async function projectScripts() {
     "SowaWChmurach",
     "LaczIHoduj",
     "SowieOgrody",
+    "SowieTrojki",
+    "SowiaFarma",
   ];
   const files = ["sw.js"];
   async function walk(folder) {

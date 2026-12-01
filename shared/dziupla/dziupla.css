@@ -454,9 +454,13 @@ body.dziupla {
     system-ui,
     sans-serif;
   transform: rotate(4deg);
-  white-space: nowrap;
+  /* Od F9 dłuższe karteczki (np. „Dzień 34 · 🪙 12 500” Sowiej Farmy) łamią się na dwie linijki zamiast „…”. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
 }
 
 .dz-cards .game-card-record .sowie-icon {

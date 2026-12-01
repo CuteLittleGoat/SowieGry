@@ -1,6 +1,6 @@
-# Sowia Farma — instrukcja (podgląd)
+# Sowia Farma — instrukcja
 
-**Sowia Farma** to przytulna gra farmerska z Sówką — siódma gra SowieGry (w budowie). Wujek Sówki, humbak
+**Sowia Farma** to przytulna gra farmerska z Sówką — siódma gra SowieGry. Wujek Sówki, humbak
 **Roman**, wyruszył w podróż dookoła świata (płynie przez wszystkie oceany) i zostawił Sówce swoją zarośniętą farmę
 nad zatoką, na skraju miasteczka **Sowiogród**. Sówka sieje warzywa na **polu**, kwiaty w **ogrodzie**, rośliny egzotyczne w **szklarni** i rośliny
 ozdobne w **domu**, sprzedaje plony w miasteczku i rozbudowuje farmę.
@@ -8,17 +8,45 @@ ozdobne w **domu**, sprzedaje plony w miasteczku i rozbudowuje farmę.
 **Nie ma zegara ani zmęczenia (staminy).** Dzień trwa, dopóki nie położysz Sówki spać. Rośliny rosną nocą.
 Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie umiera i nic nie ginie.
 
-## Podgląd — co warto wiedzieć
+## Jak zacząć
 
-- To **pełny podgląd** (etapy F2–F8): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
-  studnia, płoty, zraszacze, strachy-sowy, gołębie i dziki, pogoda oraz ikony narzędzi i rzeczy w plecaku mają już
-  **docelowe grafiki**.
-- Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
-  ma karty Farmy.
-- **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
-  gier są bezpieczne: podgląd niczego nie zapisuje w bazie.
+- W **Sowiej Dziupli** (ekran startowy) na tablicy jest karta **Sowia Farma** — ruchomy obrazek (Sówka, grządki
+  z rosnącymi rzodkiewkami, czerwona stodoła, przelatujący gołąb) i karteczka z Twoją farmą, np. **„Dzień 34 · 🪙
+  12 500”** (dzień i Dziupaki). **Graj** otwiera farmę, **?** — krótką instrukcję „Jak grać?” (ta sama jest w menu,
+  w zakładce „Jak grać”, i w pauzie gry). Adres gry: **`SowiaFarma/`**.
 - Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry. Ustawienia (głośność, Tryb Przytulny, strój z Garderoby,
   gatunek i skórka sowy) są wspólne dla wszystkich gier.
+- Farmy nie ma w **wersji demo** (`demo.html`) — dojdzie tam na samym końcu prac.
+
+## Zapis
+
+- **Na razie (do publikacji nowych reguł bazy):** u góry jest notka **„Podgląd: zapis farmy włączy się wkrótce”** —
+  sama farma jeszcze nie zapisuje się w chmurze i po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Za to
+  już teraz liczą się **Rekordy**, **Sowia Akademia** i **Galeria** (niżej) — tego nic nie cofa.
+- **Po włączeniu zapisu** (notka zniknie): farma zapisuje się sama — od razu po każdym śnie i przy wyjściu z aplikacji,
+  a w trakcie dnia co ok. 30 sekund. Dzień można przerwać i wrócić w tym samym miejscu, także na innym telefonie.
+- **Dwa telefony:** gdy na drugim telefonie farma jest dalej, gra zapyta: **„Na drugim telefonie farma jest dalej:
+  Dzień 36 · Lato. Wczytać ją tutaj?”** — **Wczytaj** przenosi tamtą farmę, **Zostaw tę** zostawia farmę z tego
+  telefonu (to ona trafi do chmury).
+- **„Zacznij od nowa”** (w pauzie) zaczyna nową farmę od 1. dnia wiosny — po włączeniu zapisu stara przepada na zawsze
+  (gra zapyta, czy na pewno).
+
+## Farma w SowieGry
+
+- **Rekordy** (menu → zakładka „Sowa” → Rekordy → Sowia Farma): dzień farmy, zebrane i sprzedane plony, zarobione
+  Dziupaki, gatunki roślin, zamówienia z tablicy, przepędzone szkodniki i Ranga w Sowiogrodzie.
+- **Sowia Akademia — zadania dnia:** „Zbierz 15 plonów w Sowiej Farmie”, „Przepędź 3 gołębie albo dziki w Sowiej
+  Farmie”, „Zrealizuj zamówienie z tablicy w Sowiej Farmie”. **Osiągnięcia:** **Zielona łapka** (wyhoduj 25 gatunków
+  roślin), **Sowi strażnik** (przepędź 50 gołębi i dzików), **Przyjaciółka Sowiogrodu** (zdobądź 5. Rangę). Osiągnięcie
+  **Pierwsze kroki** wymaga teraz zagrania w każdą z **siedmiu** gier (kto je już ma — zostaje).
+- **Galeria Sów:** 6 nowych zdjęć za Farmę — sowa na płocie (15 plonów), warchlak (10 przepędzonych gołębi i dzików),
+  gołąb (30 przepędzonych), dwie kózki (10 zamówień), rzodkiewki (15 gatunków roślin) i pole słoneczników (57. dzień —
+  cały rok na farmie). W Galerii jest nowy filtr **„Farma”** (warchlak i gołąb).
+- **Sowia Dziupla — półka:** roślinki z Farmy w doniczkach — Rzodkiewka (pierwszy plon), Truskawka z Farmy (50 plonów),
+  Słonecznik (10 gatunków), Lawenda (3. Ranga), Sowi słonecznik (25 gatunków). Stawiasz je w **Dekoratorze** (grupa
+  „Sowia Farma”). Do zdobycia są też ozdoby z Farmy: widok za oknem „Farma”, Lampa-dynia, dywan „W marchewki”
+  i Pluszowy warchlak (ich rysunki pojawią się razem z innymi ozdobami — do tego czasu mają naklejkę „Wkrótce”).
+- Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia) **tylko rosną** — także po „Zacznij od nowa”.
 
 ## Ekran
 
@@ -182,7 +210,7 @@ kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystki
 
 ## Rzeczy za Wypluffki (w przyszłości)
 
-Gdy Farma będzie już w SowieGry, w **Sowim Butiku** pojawią się narzędzia za Wypluffki (np. Konewka-humbak): działają
+Wkrótce w **Sowim Butiku** pojawią się narzędzia za Wypluffki (np. Konewka-humbak): działają
 mocniej (większy obszar, nie trzeba ich napełniać), ale mają **ograniczoną liczbę użyć** (50). Gdy się zużyją, Sówka
 wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fioletową liczbę zostałych użyć, a w plecaku
 można je wyłączyć, żeby oszczędzać użycia.

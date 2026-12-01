@@ -1,4 +1,5 @@
-// Galeria Sów: 58 fotografii (sowy, kozy, humbaki i rośliny ozdobne) odblokowywanych celami Akademii. Stan w profilu
+// Galeria Sów: 64 fotografie (sowy, kozy, humbaki, rośliny ozdobne, a od F9 także warchlaki i gołębie z Sowiej Farmy)
+// odblokowywane celami Akademii. Stan w profilu
 // (profil.gallery) przez SowieCloud.
 (() => {
   "use strict";
@@ -271,11 +272,12 @@
       alt: "Rudy syczek wyglądający z dziupli w starym pniu.",
       photographer: "Anne-Marie Gionet-Lavoie",
       sourceUrl: "https://www.pexels.com/photo/19898940/",
-      // Od M5 (2026-11-23) także Sowie Trójki — odblokowane zdjęcie zostaje odblokowane (profil.gallery.unlocked).
-      requirement: "Odwiedź każdą z sześciu gier przynajmniej raz.",
+      // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma — odblokowane zdjęcie zostaje
+      // odblokowane (profil.gallery.unlocked).
+      requirement: "Odwiedź każdą z siedmiu gier przynajmniej raz.",
       goals: [
         ["runnerVisits", 1], ["jumperVisits", 1], ["sowa3Visits", 1],
-        ["ogrodyVisits", 1], ["szklarniaVisits", 1], ["trojkiVisits", 1],
+        ["ogrodyVisits", 1], ["szklarniaVisits", 1], ["trojkiVisits", 1], ["farmaVisits", 1],
       ],
     },
     {
@@ -622,6 +624,74 @@
       requirement: "Ukończ poziom 45 Sowich Trójek (trzy pierwsze rozdziały).",
       goals: [["trojkiLevels", 45]],
     },
+    // Fotografie 59–64 (F9 Sowiej Farmy, 2026-12-01; Analiza 8 rozdz. 15.2, decyzja 15 — także warchlaki i gołębie):
+    // sowa na płocie, warchlak, gołąb, kózki, rzodkiewki i pole słoneczników za cele w Sowiej Farmie.
+    {
+      id: "owl-59",
+      kind: "sowa",
+      file: "sowa-59-na-plocie.jpg",
+      title: "Sowa na płocie",
+      alt: "Sowa jarzębata siedząca na słupku metalowego ogrodzenia przy polu.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/18714247/",
+      requirement: "Zbierz 15 plonów w Sowiej Farmie.",
+      goals: [["farmaHarvest", 15]],
+    },
+    {
+      id: "owl-60",
+      kind: "farma",
+      file: "warchlak-60-na-grzbiecie-mamy.jpg",
+      title: "Warchlak na grzbiecie mamy",
+      alt: "Pasiasty warchlak leżący na grzbiecie śpiącej lochy, na słomie.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/7449050/",
+      requirement: "Przepędź 10 gołębi i dzików w Sowiej Farmie.",
+      goals: [["farmaShooed", 10]],
+    },
+    {
+      id: "owl-61",
+      kind: "farma",
+      file: "golab-61-pomaranczowe-oko.jpg",
+      title: "Gołąb o pomarańczowym oku",
+      alt: "Gołąb z mieniącą się zielono-fioletową szyją i pomarańczowym okiem.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/757182/",
+      requirement: "Przepędź 30 gołębi i dzików w Sowiej Farmie.",
+      goals: [["farmaShooed", 30]],
+    },
+    {
+      id: "owl-62",
+      kind: "koza",
+      file: "koza-62-dwie-kozki-na-lace.jpg",
+      title: "Dwie kózki z farmy",
+      alt: "Dwie białe kózki z brązowymi łatkami na zielonej łące przy farmie.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/933648/",
+      requirement: "Zrealizuj 10 zamówień z tablicy w Sowiej Farmie.",
+      goals: [["farmaOrders", 10]],
+    },
+    {
+      id: "owl-63",
+      kind: "roslina",
+      file: "roslina-63-rzodkiewki.jpg",
+      title: "Świeże rzodkiewki",
+      alt: "Pęczek świeżo wyrwanych czerwonych rzodkiewek z liśćmi na ziemi.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/12612096/",
+      requirement: "Wyhoduj 15 gatunków roślin w Sowiej Farmie.",
+      goals: [["farmaSpecies", 15]],
+    },
+    {
+      id: "owl-64",
+      kind: "roslina",
+      file: "roslina-64-pole-slonecznikow.jpg",
+      title: "Pole słoneczników o świcie",
+      alt: "Rozległe pole kwitnących słoneczników w ciepłym świetle wschodzącego słońca.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/17843985/",
+      requirement: "Przeżyj na farmie cały rok — dojdź do 57. dnia w Sowiej Farmie.",
+      goals: [["farmaDays", 57]],
+    },
   ]);
 
   // Rodzaje zdjęć (filtr w zakładce „Galeria”); zdjęcie bez pola `kind` to sowa (fotografie 1–40).
@@ -630,6 +700,8 @@
     { id: "koza", label: "Kozy" },
     { id: "humbak", label: "Humbaki" },
     { id: "roslina", label: "Rośliny" },
+    // Od F9 (Sowia Farma): warchlaki i gołębie.
+    { id: "farma", label: "Farma" },
   ]);
   const kindOf = (photo) => photo?.kind || "sowa";
 

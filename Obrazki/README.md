@@ -1,6 +1,6 @@
 # Fotografie w Galerii Sów
 
-Folder zawiera 58 fotografii (sowy, kozy, humbaki i rośliny ozdobne) wykorzystywanych jako odblokowywane nagrody w grze. Pliki zostały pobrane z serwisu Pexels i technicznie przetworzone na potrzeby projektu: wykadrowane do proporcji 4:3, zmniejszone do 1200 × 900 px oraz skompresowane jako progresywne pliki JPEG.
+Folder zawiera 64 fotografie (sowy, kozy, humbaki, rośliny ozdobne, a od 2026-12-01 także warchlak i gołąb) wykorzystywanych jako odblokowywane nagrody w grze. Pliki zostały pobrane z serwisu Pexels i technicznie przetworzone na potrzeby projektu: wykadrowane do proporcji 4:3, zmniejszone do 1200 × 900 px oraz skompresowane jako progresywne pliki JPEG.
 
 **Podmiany (2026-11-01, uwaga G5):** zdjęcia nr 2, 12, 22, 25 i 26 były bardzo podobnymi ujęciami tej samej sowy co
 inne zdjęcia Galerii (nr 2 — ta sama fotografia co nr 1, tylko przybliżona). Dostały nowe fotografie pod tymi samymi
@@ -21,6 +21,13 @@ nowy filtr rodzaju: Sowy, Kozy, Humbaki, Rośliny. Miniatury: `node scripts/make
 
 **Zdjęcia za Sowie Trójki (2026-11-23, etap M5):** nr 56–58 — pisklę puszczyka kreskowanego (10 wyklutych piskląt),
 fioletowy storczyk (60 gwiazdek) i kozioł z profilu (poziom 45 — trzy pierwsze rozdziały; od 2026-12-01 gra ma 90 poziomów).
+
+**Zdjęcia za Sowią Farmę (2026-12-01, etap F9; Analiza 8 rozdz. 15.2, decyzja 15 — „także warchlaki i gołębie”):**
+nr 59–64 — sowa jarzębata na płocie (15 zebranych plonów), warchlak na grzbiecie mamy (10 przepędzonych gołębi
+i dzików), gołąb o pomarańczowym oku (30 przepędzonych), dwie kózki z farmy (10 zamówień z tablicy), świeże rzodkiewki
+(15 gatunków roślin) i pole słoneczników o świcie (57. dzień farmy — cały rok). Warchlak i gołąb mają nowy rodzaj
+w filtrze Galerii: **Farma**. Zdjęcia pobrane z serwisu Pexels (CDN `images.pexels.com`), wykadrowane do 4:3 i zapisane
+jako progresywne JPEG 1200 × 900 (jakość 82); miniatury: `node scripts/make-thumbs.cjs <pliki>`.
 
 ## Licencja
 
@@ -98,6 +105,12 @@ Galeria pokazuje autora lub informację o twórcy w serwisie Pexels oraz odnośn
 | `sowa-56-piskle-puszczyka.jpg` | Pexels — Andrew Patrick Photo | https://www.pexels.com/photo/23897177/ |
 | `roslina-57-fioletowy-storczyk.jpg` | Pexels — Giovana Spiller | https://www.pexels.com/photo/13617457/ |
 | `koza-58-koziol-z-profilu.jpg` | Pexels — Michelle Chadwick | https://www.pexels.com/photo/30672371/ |
+| `sowa-59-na-plocie.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/18714247/ |
+| `warchlak-60-na-grzbiecie-mamy.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/7449050/ |
+| `golab-61-pomaranczowe-oko.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/757182/ |
+| `koza-62-dwie-kozki-na-lace.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/933648/ |
+| `roslina-63-rzodkiewki.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/12612096/ |
+| `roslina-64-pole-slonecznikow.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/17843985/ |
 
 ## Zasady dalszej rozbudowy
 

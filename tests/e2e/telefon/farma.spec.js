@@ -131,6 +131,62 @@ test("Sowia Farma: start — Poranek z listem wujka, HUD i pasek w oknie, kafele
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma w SowieGry (F9a): podsumowanie w profilu, wizyta i dni w Akademii, stan farmy dalej poza bazą", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = await openFarm(page, testInfo, "&poranek=0");
+  expect(await farm(page, () => window.SowiaFarma.registered())).toBe(true);
+  // Do publikacji reguł (F9b) „farma” nie jest w GAME_IDS — stan farmy nie trafia do bazy.
+  expect(await farm(page, () => window.SowiaFarma.saving())).toBe(false);
+  await expect(page.locator("[data-preview]")).toContainText("zapis farmy włączy się wkrótce");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await closeMorning(page);
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => (await readDoc(project, "sowiegry/profil"))?.records?.farma?.day, { timeout: 10_000 })
+    .toBe(2);
+  const profile = await readDoc(project, "sowiegry/profil");
+  expect(profile.records.farma.money).toBe(50);
+  expect(profile.academy.metrics.farmaVisits).toBeGreaterThanOrEqual(1);
+  expect(profile.academy.metrics.farmaDays).toBe(2);
+  expect(await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: dwa telefony — nowsza farma z innego pyta „Wczytać?” z numerem dnia, starsza nie pyta", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  // Starszy zapis (ten sam dzień, zapisany wcześniej niż ta farma) — bez pytania.
+  await farm(page, () => {
+    window.SowiaFarma.saveNow();
+    const older = { ...window.SowiaFarma.state(), savedAt: 1 };
+    window.SowiaFarma.merge({ state: JSON.stringify(older) });
+  });
+  await expect(page.locator("[data-farma-merge]")).toHaveCount(0);
+  // Dalszy dzień na drugim telefonie — pytanie z numerem dnia; „Wczytaj” przenosi tamtą farmę.
+  await farm(page, () => {
+    const newer = { ...window.SowiaFarma.state(), day: 5, money: 777, savedAt: Date.now() };
+    window.SowiaFarma.merge({ state: JSON.stringify(newer) });
+  });
+  const question = page.locator("[data-farma-merge]");
+  await expect(question).toContainText("Na drugim telefonie farma jest dalej: Dzień 5");
+  await question.getByRole("button", { name: "Wczytaj" }).click();
+  await expect(question).toHaveCount(0);
+  await expect(page.locator("[data-day]")).toContainText("Dzień 5");
+  await expect(page.locator("[data-money]")).toHaveText("777");
+  // „Zostaw tę” zostawia farmę z tego telefonu.
+  await farm(page, () => {
+    const newer = { ...window.SowiaFarma.state(), day: 9, savedAt: Date.now() };
+    window.SowiaFarma.merge({ state: JSON.stringify(newer) });
+  });
+  await page.locator("[data-farma-merge]").getByRole("button", { name: "Zostaw tę" }).click();
+  await expect(page.locator("[data-day]")).toContainText("Dzień 5");
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: stuknięcie przekopuje, przeciągnięcie palcem po 4 grządkach przekopuje, sieje i podlewa każdą", async ({
   page,
 }, testInfo) => {

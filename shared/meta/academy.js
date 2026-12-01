@@ -131,6 +131,31 @@ export const TASK_POOL = Object.freeze([
     target: 1,
     label: "Sprowadź jajko do gniazda w Sowich Trójkach",
   },
+  // Sowia Farma (F9, Analiza 8 rozdz. 15.2): zebrane plony, przepędzone szkodniki i zamówienia z tablicy — przyrosty.
+  {
+    id: "farma-harvest",
+    game: "farma",
+    metric: "farmaHarvest",
+    type: "delta",
+    target: 15,
+    label: "Zbierz 15 plonów w Sowiej Farmie",
+  },
+  {
+    id: "farma-shoo",
+    game: "farma",
+    metric: "farmaShooed",
+    type: "delta",
+    target: 3,
+    label: "Przepędź 3 gołębie albo dziki w Sowiej Farmie",
+  },
+  {
+    id: "farma-order",
+    game: "farma",
+    metric: "farmaOrders",
+    type: "delta",
+    target: 1,
+    label: "Zrealizuj zamówienie z tablicy w Sowiej Farmie",
+  },
   {
     id: "any-leaves",
     game: "any",
@@ -160,8 +185,9 @@ export const ACHIEVEMENTS = Object.freeze([
     id: "pierwsze-kroki",
     icon: "🗺️",
     label: "Pierwsze kroki",
-    // Od M5 (2026-11-23) także Sowie Trójki — zdobyte osiągnięcie zostaje (academy.achievements), nikt go nie traci.
-    text: "Zagraj w każdą z sześciu gier.",
+    // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma — zdobyte osiągnięcie zostaje
+    // (academy.achievements), nikt go nie traci.
+    text: "Zagraj w każdą z siedmiu gier.",
     goals: [
       ["runnerVisits", 1],
       ["jumperVisits", 1],
@@ -169,6 +195,7 @@ export const ACHIEVEMENTS = Object.freeze([
       ["ogrodyVisits", 1],
       ["szklarniaVisits", 1],
       ["trojkiVisits", 1],
+      ["farmaVisits", 1],
     ],
     xp: 100,
     feathers: 10,
@@ -289,6 +316,34 @@ export const ACHIEVEMENTS = Object.freeze([
     goals: [["trojkiOwlets", 10]],
     xp: 80,
     feathers: 8,
+  },
+  // Sowia Farma (F9): gatunki roślin, przepędzone szkodniki (gołębie i dziki), Ranga w Sowiogrodzie.
+  {
+    id: "zielona-lapka",
+    icon: "🌱",
+    label: "Zielona łapka",
+    text: "Wyhoduj 25 gatunków roślin w Sowiej Farmie.",
+    goals: [["farmaSpecies", 25]],
+    xp: 100,
+    feathers: 10,
+  },
+  {
+    id: "sowi-straznik",
+    icon: "🐦",
+    label: "Sowi strażnik",
+    text: "Przepędź 50 gołębi i dzików w Sowiej Farmie.",
+    goals: [["farmaShooed", 50]],
+    xp: 80,
+    feathers: 8,
+  },
+  {
+    id: "przyjaciolka-sowiogrodu",
+    icon: "🏘️",
+    label: "Przyjaciółka Sowiogrodu",
+    text: "Zdobądź 5. Rangę w Sowiogrodzie (Sowia Farma).",
+    goals: [["farmaRank", 5]],
+    xp: 120,
+    feathers: 12,
   },
   {
     id: "prymuska",
@@ -479,6 +534,18 @@ export function academyCalls(type, detail = {}) {
       push(game, "trojkiWins", detail.wins);
       push(game, "trojkiOwlets", detail.owlets);
       if (Number(detail.combo) > 0) push(game, "trojkiCombo", detail.combo);
+    } else if (game === "farma") {
+      // Sowia Farma (F9): dzień, gatunki i Ranga — stan farmy (najwyższy); zebrane i sprzedane plony, przepędzone
+      // szkodniki i zamówienia — przyrosty od poprzedniego zgłoszenia (`detail.gains`, tryb "add"), więc liczniki
+      // rosną przez całą grę, także po „Zacznij od nowa” i na dwóch telefonach.
+      push(game, "farmaDays", detail.days);
+      push(game, "farmaSpecies", detail.species);
+      push(game, "farmaRank", detail.rank);
+      const gains = detail.gains || {};
+      if (Number(gains.harvested) > 0) push(game, "farmaHarvest", gains.harvested, "add");
+      if (Number(gains.sold) > 0) push(game, "farmaSold", gains.sold, "add");
+      if (Number(gains.shooed) > 0) push(game, "farmaShooed", gains.shooed, "add");
+      if (Number(gains.orders) > 0) push(game, "farmaOrders", gains.orders, "add");
     }
   } else if (type === EVENTS.VISIT && game) {
     push(game, `${game}Visits`, 1, "add");

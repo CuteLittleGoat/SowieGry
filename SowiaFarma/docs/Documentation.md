@@ -5,22 +5,25 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
-| Etap | Co                                                                                                                                                                                                                                                                                                                     | Stan                                         |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                  | ✅ 2026-11-29                                |
-| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                         | ✅ 2026-11-30                                |
-| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                   | ✅ 2026-11-30 (akceptacja właściciela)       |
-| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                    | ✅ 2026-12-01                                |
-| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                      | ✅ 2026-12-01                                |
-| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                          | ✅ 2026-12-01                                |
-| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                              | ✅ 2026-12-01                                |
-| F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie | ✅ 2026-12-01 — pełny podgląd do testów      |
-| F9   | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                                                                     | ⏳ po akceptacji podglądu i publikacji reguł |
+| Etap | Co                                                                                                                                                                                                                                                                                                                                                     | Stan                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                  | ✅ 2026-11-29                                  |
+| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                         | ✅ 2026-11-30                                  |
+| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                   | ✅ 2026-11-30 (akceptacja właściciela)         |
+| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                    | ✅ 2026-12-01                                  |
+| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                      | ✅ 2026-12-01                                  |
+| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                          | ✅ 2026-12-01                                  |
+| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                              | ✅ 2026-12-01                                  |
+| F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                 | ✅ 2026-12-01 — pełny podgląd do testów        |
+| F9   | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, kod zapisu w chmurze za bramką, reguły z `farma`; bez dema. F9b: włączenie zapisu stanu po publikacji reguł | ✅ F9a 2026-12-01 · ⏳ F9b po publikacji reguł |
 
-- **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
-  ani w `GAME_IDS` SowieCloud, więc nic nie trafia do bazy. Stan żyje w pamięci strony — odświeżenie = nowa farma
-  (pamięć przeglądarki wolno używać tylko w `shared/sowie-cloud.js` — test architektury). Strona nie ma znacznika
-  `data-sowie-game` (Sowia Akademia na niej nie powstaje) — dojdzie w F9 razem z zapisem.
+- **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
+  `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
+  a strona ma `<body data-sowie-game="farma">`. Sam stan farmy trafia do dokumentu gry `farma` dopiero, gdy `"farma"`
+  jest w `GAME_IDS` SowieCloud (F9b — po publikacji reguł przez właściciela); do tego czasu SowieCloud trzyma dokument
+  gry w pamięci strony (bramka zapisu), gra nie wczytuje stanu z bazy, a notka „Podgląd” mówi, że zapis włączy się
+  wkrótce — odświeżenie = nowa farma (pamięć przeglądarki wolno używać tylko w `shared/sowie-cloud.js` — test
+  architektury). Szczegóły — rozdz. 9a.
 - **Logika czysta i deterministyczna (rozdz. 16.2):** wszystkie zasady to czyste funkcje bez strony i rysowania
   (`sim/`, `data/`, `state.js`, `creatures.js`), losowanie wyłącznie `createRng` z `shared/engine/rng.js` z ziarnem
   `farma:<ziarno zapisu>:<dzień>:<cel>` — ta sama pogoda, ceny i noc na dwóch telefonach i w testach.
@@ -39,7 +42,6 @@ SowiaFarma/
   config.js             stałe: kalendarz, miejsca uprawy, jakość, szkodniki, plecak, ranga, ceny, flagi, powody
   creatures.js          stworzenia i zdolności Sówki (furtka walki — zamknięta)
   state.js              stan domyślny, wczytanie z normalizacją, podsumowanie, nowszy zapis
-  guide.js              „Jak grać?” (9 kart; od F6 — „Plecak i skrzynia”) dla menu pauzy
   package.json          {"type": "module"}
   data/plants.js        53 rośliny + 2 rośliny premium, funkcje pomocnicze i sprawdzanie katalogu
   data/items.js         narzędzia, obszary, konewka, „Hu-hu!”, narzędzia za Wypluffki, zraszacze, strachy, nawozy, meble
@@ -78,6 +80,7 @@ SowiaFarma/
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
+shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
 tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania.test.mjs
 tests/e2e/telefon/farma.spec.js
@@ -86,9 +89,11 @@ tests/e2e/telefon/farma.spec.js
 ## 3. Strona (`index.html`)
 
 Kolejność skryptów i arkuszy jak w innych grach: `config/firebase-config.js`, `shared/sowie-platform.js`,
-`shared/sowie-cloud.js`, `shared/password-gate.js` (ekran „Hasło sowy”), `shared/pwa.js`, czcionka Fredoka 700
-(`preload`), `shared/cute-ui.css`, `shared/world/tokens.css`, `shared/ui/ui.css`, `style.css`, moduł `main.js`. `<html
-class="sowie-shell">`, `theme-color` `#a6dc86`, manifest i ikony SowieGry.
+`shared/sowie-cloud.js`, `shared/password-gate.js` (ekran „Hasło sowy”), `shared/pwa.js`, `shared/owl-gallery.js`
+(`defer`, od F9 — zdjęcia Galerii odblokowują się także w grze), czcionka Fredoka 700 (`preload`),
+`shared/cute-ui.css`, `shared/world/tokens.css`, `shared/ui/ui.css`, `style.css`, moduł `main.js`. `<html
+class="sowie-shell">`, `<body data-sowie-game="farma">` (od F9 — na tej stronie powstaje Sowia Akademia),
+`theme-color` `#a6dc86`, manifest i ikony SowieGry.
 
 Elementy (`<main class="farma" data-farma>`):
 
@@ -100,7 +105,7 @@ Elementy (`<main class="farma" data-farma>`):
 | `p.farma-chip.farma-money`               | `[data-money]`                       | Dziupaki: ikona SVG (krążek `#c9a47e`, dziupla `#5f3d26`, listek `#3fae6a`) i liczba `pl-PL`                                                         |
 | `button.farma-chip.farma-map-button`     | `data-map`                           | 🗺️ — arkusz „Mapa”                                                                                                                                   |
 | `button.farma-pause`                     | `data-pause`                         | `ICONS.pause` — menu pauzy                                                                                                                           |
-| `p.farma-preview`                        | `data-preview`                       | „Podgląd: farma nie zapisuje się jeszcze (po odświeżeniu — nowa).” (widoczna, gdy gra nie jest w rejestrze)                                          |
+| `p.farma-preview`                        | `data-preview`                       | „Podgląd: zapis farmy włączy się wkrótce (po odświeżeniu — nowa farma).” (widoczna, gdy stan farmy nie trafia do bazy — przed F9b)                   |
 | `div.farma-stage` > `canvas.farma-world` | `data-stage`, `data-world`           | świat (płótno na całe pole, `touch-action: none`)                                                                                                    |
 | `p.farma-hint`                           | `data-hint`, `role="status"`         | podpowiedź w jednej linijce                                                                                                                          |
 | `nav.farma-bar`                          | `data-bar`                           | pasek (rysuje `ui/toolbar.js`)                                                                                                                       |
@@ -419,8 +424,9 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
   kafelki znormalizowane (nieznany `t` → pierwszy dozwolony, nieznana roślina **zostaje**), przedmioty tylko > 0,
   `pending` tylko znanych ulepszeń, gołębie z poprawnym `areaId` i `index`, `decor` tylko posiadane meble, `unlocked`
   łączone z roślinami startowymi, nieznane pola z nowszej wersji zostają, `features.combat` zawsze `false`, `syncAreas`.
-- `summaryOf(state)` → `{ day, season, year, money, earned, harvested, species, shooed, orders, rank, homePlants }`
-  (do `profil.records.farma` w F9). `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
+- `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
+homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy).
+  `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
 
 ### 6.2. Plecak (`sim/bag.js`)
 
@@ -1136,6 +1142,81 @@ item, recent}`.
   D1a), `itemStats()` (ikony z pamięci), `bagAlert()` (czy widać „Plecak pełny!”), `setDay(dzień)` (pora roku, festyn —
   F8), `music()` (bieżąca muzyka albo null, gdy dźwięk niewczytany). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano.
 
+## 9a. Zapis w chmurze i połączenie z SowieGry (etap F9, `main.js`)
+
+**Stałe na starcie strony:** `REGISTERED` — gra jest w `platform.GAME_REGISTRY` (wpis `farma`); `SAVE_ENABLED` —
+`REGISTERED` i `cloud.savesGame("farma")` (nowe API SowieCloud: `GAME_IDS.includes(gameId)`, ta sama lista co
+w regułach Firestore); `PREVIEW = !SAVE_ENABLED` (notka „Podgląd”, tekst okna „Nowa farma?”).
+
+**Zapis** `save({ immediate = false, force = false })`: nic, gdy gra nie jest w rejestrze, strona jeszcze nie gotowa
+(`ready`) albo brak SowieCloud. Klucz stanu `stateKey(state)` = `JSON.stringify({ ...state, savedAt: 0 })`; gdy taki
+sam jak ostatnio zapisany (`savedKey`) i bez `force` — nic. Inaczej `state.savedAt = Date.now()` i
+`cloud.saveGameState("farma", state, { immediate, saveVersion: SAVE_VERSION, summary: summaryOf(state) })` (SowieCloud
+łączy zapisy: zwykły co ok. 30 s, `immediate` — ok. 2 s; podsumowanie trafia od razu do `profil.records.farma`, dokument
+gry — tylko z `"farma"` w `GAME_IDS`), potem `reportProgress({ immediate })`. Kiedy:
+
+| Chwila                                              | Wywołanie                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------- |
+| koniec każdego `refresh()` (każda czynność, arkusz) | `save()`                                                          |
+| po śnie (`advanceDay` w `goToSleep`)                | `save({ immediate: true })`                                       |
+| „Zacznij od nowa” (`newFarm`)                       | `adoptState(defaultState(seed))`, `save({ immediate, force })`    |
+| zejście do tła (`visibilitychange` → `hidden`)      | `save({ immediate })`, `reportProgress({ immediate })`, `flush()` |
+
+**Postęp do Akademii** `reportProgress({ immediate })`: najwyżej raz na 10 s (`performance.now()`, od razu przy
+`immediate`) `progress.emit(EVENTS.IDLE, { gameId: "farma", days, harvested, sold, species, shooed, orders, rank,
+gains })`. `gains` — przyrosty liczników od poprzedniego zgłoszenia: `counters(state)` → `{ harvested, sold, shooed,
+orders }` z `summaryOf`, `gains[k] = max(0, teraz − counted[k])`, potem `counted = teraz`. `counted` ustawia też
+`adoptState` (nowa farma, wczytanie, „Wczytaj” z innego telefonu) — wczytane plony nie liczą się drugi raz, a po
+„Zacznij od nowa” liczniki Akademii dalej rosną. Na starcie (po wczytaniu) `progress.emit(EVENTS.VISIT, { gameId })`
+i `reportProgress({ immediate: true })`.
+
+**Wczytanie** `loadFarm()` (w `start()` po `await cloud.ready`): gdy `SAVE_ENABLED` — `cloud.loadGameState("farma")`
+→ `adoptState(loadState(zapis), { saved: true })` (błąd albo brak zapisu → nowa farma); potem `savedKey =
+stateKey(state)` i (gdy w rejestrze) `cloud.setMergeHandler("farma", mergeRemote)`. „Poranek” na starcie pokazuje się
+tylko, gdy `state.report.seen` jest fałszem (nowa farma albo noc zapisana przed zamknięciem aplikacji).
+
+**`adoptState(next, { saved })`:** podmienia stan (`saved` — od razu `savedKey = stateKey(next)`, żeby `refresh()` nie
+odesłał wczytanego stanu jako nowego zapisu tego telefonu), `counted = counters(next)`, scena — farma (po wnętrzu
+`resize()`), Sówka na `FARM.start`, narzędzie „auto”, nasiona rzodkiewki na pasku (gdy są w plecaku), bez wybranego
+przedmiotu, `actionsToday = 0`, bez ziewania i ostrzeżenia plecaka, kamera od razu na Sówce, `refresh()`.
+
+**Dwa telefony** `mergeRemote(doc)` (SowieCloud woła go, gdy w bazie jest nowszy `rev` z innego urządzenia —
+`watchIdleGame`): `loadState(JSON.parse(doc.state))`; poprzednie pytanie (jeśli otwarte) się zamyka. Gdy
+`newerOf(state, tamten) !== "remote"` — nasza farma wygrywa: `save({ force: true })`. Inaczej okno `openModal`
+(klasa `farma-sheet`, `data-farma-merge`): tytuł „Nowszy postęp z innego telefonu”, treść „Na drugim telefonie farma
+jest dalej: Dzień N · Pora. Wczytać ją tutaj?”, przyciski „Zostaw tę” i „Wczytaj” (główny). „Wczytaj” →
+`adoptState(tamten, { saved: true })`; „Zostaw tę”, krzyżyk i tło → `save({ force: true })` (ta farma trafi do bazy przy
+najbliższym zapisie).
+
+**Haki testowe** (dodatkowo): `registered()`, `saving()` (= `SAVE_ENABLED`), `saveNow()` (`save({ immediate, force })`).
+
+**Połączenie z resztą SowieGry (pliki wspólne, F9a):**
+
+| Miejsce                                                       | Co                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/sowie-platform.js`                                    | 7. wpis rejestru: `{ id: "farma", name: "Sowia Farma", path: "SowiaFarma/", icon: "🌾", kind: "idle", saveVersion: 1, rebuilt: true, demo: false }` (`demo: false` — bez karty w wersji demo; decyzja właściciela z 2026-12-01)                                                                                                                                                                                                                                                                |
+| `shared/sowie-cloud.js`                                       | `savesGame(gameId)`; `GAME_IDS` bez `farma` do F9b; `kind: "idle"` → `watchIdleGame("farma")` (odczyt dokumentu gry jest dozwolony w regułach)                                                                                                                                                                                                                                                                                                                                                 |
+| `shared/menu/games.js`                                        | `MENU_GAMES.farma` (przystanek „Farma”, opis, biom `nieboGora` → `zloto`), `recordText("farma")` → „Dzień 34 · 🪙 12 500” (`day`, `money` z podsumowania), ilustracja `SCENES.farma` (niżej), `renderGameCards({ include })` — filtr gier (demo: `game.demo !== false`)                                                                                                                                                                                                                        |
+| `shared/menu/owl-tab.js`                                      | Rekordy `IDLE_SUMMARY.farma`: Dzień farmy, Zebrane plony, Sprzedane plony, Zarobione Dziupaki, Gatunki roślin, Zamówienia z tablicy, Przepędzone szkodniki, Ranga w Sowiogrodzie; gra spoza `GAME_IDS` → napis „Pełny zapis tej gry w chmurze włączy się wkrótce”                                                                                                                                                                                                                              |
+| `shared/meta/academy.js`                                      | metryki `farmaDays`, `farmaSpecies`, `farmaRank` (najwyższa wartość), `farmaHarvest`, `farmaSold`, `farmaShooed`, `farmaOrders` (przyrosty `gains`, tryb `add`), `farmaVisits`; zadania dnia „Zbierz 15 plonów w Sowiej Farmie”, „Przepędź 3 gołębie albo dziki…”, „Zrealizuj zamówienie z tablicy…”; osiągnięcia „Zielona łapka” (25 gatunków, 100 XP / 10 piórek), „Sowi strażnik” (50 przepędzonych, 80 / 8), „Przyjaciółka Sowiogrodu” (Ranga 5, 120 / 12); „Pierwsze kroki” — siedem gier |
+| `shared/owl-gallery.js`, `Obrazki/`, `assets/gallery-thumbs/` | zdjęcia 59–64 (Pexels, 1200 × 900, miniatury 400 / 600 WebP): sowa jarzębata na płocie (`farmaHarvest` 15), warchlak na grzbiecie mamy (`farmaShooed` 10), gołąb (`farmaShooed` 30), dwie kózki (`farmaOrders` 10), rzodkiewki (`farmaSpecies` 15), pole słoneczników (`farmaDays` 57); nowy rodzaj `farma` („Farma” — warchlak i gołąb); zdjęcie 26 — „każda z siedmiu gier” (`farmaVisits`)                                                                                                  |
+| `menu.html`                                                   | przycisk filtru Galerii `data-kind="farma"` („Farma”)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `shared/dziupla/state.js`, `plants.js`, `dekorator.js`        | roślinki na półce `FARMA_PLANTS` (grupa „Sowia Farma”): Rzodkiewka (`farmaHarvest` 1), Truskawka z Farmy (50), Słonecznik (`farmaSpecies` 10), Lawenda (`farmaRank` 3), Sowi słonecznik (`farmaSpecies` 25); rysunek: `paintPlant` z `SowiaFarma/render/crops.js` — dojrzała roślina (etap 4), kafelek `FARMA_TILE = 50` × skala, dno 2 × skala pod górną krawędzią doniczki                                                                                                                   |
+| `shared/dziupla/items.js`                                     | ozdoby za granie (rysunki w etapie D5 — do tego czasu „Wkrótce”): okno „Farma” (`farmaDays` 15), Lampa-dynia (29), dywan „W marchewki” (`farmaHarvest` 200), Pluszowy warchlak (`farmaShooed` 20)                                                                                                                                                                                                                                                                                              |
+| `shared/dziupla/dziupla.css`                                  | karteczka rekordu na tablicy łamie się na 2 linijki (`-webkit-line-clamp: 2`) zamiast „…”                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `shared/meta/guides-data.js`                                  | `GUIDES.farma` (8 kart: Cel gry, Stuknij i zrób, Przeciągnij po grządkach, Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki, Sowiogród i ulepszenia), `GUIDE_ORDER` z `farma`; menu pauzy bierze `guideFor("farma")`                                                                                                                                                                                                                                                   |
+| `sw.js`                                                       | `sowiegry-v20`: w `SHELL` moduły Farmy, które importuje Dziupla (`SowiaFarma/config.js`, `data/plants.js`, `render/crops.js`, `render/art/kit.js`, `render/art/plants.js`); reszta plików gry trafia do pamięci przy pierwszym wejściu                                                                                                                                                                                                                                                         |
+| `firestore.rules`                                             | `"farma"` na liście gier `sowiegry_gry` (treść do publikacji — Analiza 8, Załącznik B)                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `index.html`, `menu.html`, `manifest.webmanifest`             | „siedem gier” (wersja demo dalej „sześć gier”)                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+**Ilustracja karty `SCENES.farma`** (jednostki świata, wysokość 2,3): trawa `ground(…, 2.05, monstera)`; stodoła
+(`barn(x = w − 0.75)`: ściana z dachem `amicCzerwony` — wielokąt (±0,55; 0 → −0,75 → szczyt −1,2), wrota `koza`
+0,4 × 0,55 z krzyżem, kontur 0,04); trzy grządki (`farmBed` — elipsa `#8a5a3b` 0,25 × 0,13 z bruzdą) co 0,62 od
+x = 2,05 z rzodkiewką `radish(growth)`: dwa liście `monsteraCiemna` (wielkość 0,08 + 0,2 × wzrost), od wzrostu 0,66
+czerwona bulwa `pracu`; wzrost w cyklu 4 s (`min(1, (t mod 4) / 3)`); gołąb (`pigeon` — szare ciało, skrzydło
+machające `sin(14 t)`, dziób `dziobek`) przelatuje od prawej do lewej w pierwszej połowie cyklu 6 s; Sówka
+(rozmiar 1,0, x = 0,95) — „radość” i podskok `hop(t, 0.5, 0.12)`, gdy rzodkiewki dojrzałe, inaczej „stoi”.
+
 ## 10. Style (`style.css`)
 
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
@@ -1230,11 +1311,19 @@ item, recent}`.
   4 grządek → nagroda +10; dzień 10 → podpowiedź „Święto Kwiatów”, nowe tło ulicy, stragan → arkusz festynu, „Oddaj”
   → `town.festivals`, przycisk zablokowany, „Targ w porcie”; muzyka `farma-miasteczko` na ulicy i `farma` po powrocie;
   niebieski dach z Gniazdka; zima — nowe tło bez błędów).
+- **F9 (testy wspólne):** `architecture` (siedem gier w rejestrze, `data-sowie-game="farma"`, Farma w sprawdzaniu pamięci
+  przeglądarki), `academy` (metryki Farmy ze zdarzeń, „Pierwsze kroki” dopiero z Farmą), `menu` (karteczka „Dzień 34 ·
+  🪙 12 500”), `gameplay-expansion` i `meta` („Jak grać?” — 8 przewodników, Farma z kartą „Cel gry” i gestem),
+  `dziupla` (5 roślinek Farmy z postępu), `owl-gallery` (64 zdjęcia, rodzaj „farma”, cele z Akademii), `pwa` (moduły
+  Farmy z Dziupli w `SHELL`), `firestore-rules` (plik = Załącznik B Analizy 8 = Analiza 7b + `farma`), reguły na
+  emulatorze (siedem identyfikatorów gier). E2E: menu i Dziupla — 7 kart (karta `farma` → `SowiaFarma/`, „Nowe!”),
+  demo — 6 kart bez Farmy, Galeria — 64 zdjęcia i filtr „Farma”, „Jak grać” — 8 przewodników i 5 gestów Farmy,
+  osiągnięcia — 18, roślinki półki — 86 w całości w płótnie.
 - Pomiar płynności grafik F3 (2026-11-30, przed włączeniem na stałe, `perf-bench` z tymi samymi scenariuszami): F3 —
   spokój 58, przeloty 43, przeciąganie 44 kl./s; rysunki zastępcze F2 — 59, 48, 46 (pierwsza wersja F3 bez grządek
   z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
 
-## 12. Odstępstwa od analizy i decyzje techniczne (F1–F8)
+## 12. Odstępstwa od analizy i decyzje techniczne (F1–F9)
 
 | Analiza                                                   | Jest                                                                              | Dlaczego                                                          |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -1245,7 +1334,9 @@ item, recent}`.
 | telewizor jako osobne ulepszenie                          | w „Dużym pokoju” (Stolarnia, poziom domu 1)                                       | jak w tabeli rozdz. 13.5                                          |
 | narzędzia Farmy za Wypluffki „tylko wygląd”               | mocniejsze, z ograniczoną liczbą użyć (50)                                        | decyzja właściciela z 2026-11-29 (W8a)                            |
 | wnętrza domu i szklarni, ulica miasteczka                 | sceny na płótnie (F4, F5) na tym samym silniku co farma                           | jedno sterowanie, te same zasady lądowania i omijania             |
-| zapis w trakcie dnia co 30 s                              | brak zapisu (podgląd)                                                             | etap F9 (bramka zapisu)                                           |
+| zapis w trakcie dnia co 30 s                              | kod zapisu od F9a; stan w bazie od F9b (po publikacji reguł)                      | bramka zapisu — reguły publikuje właściciel                       |
+| demo: Farma w pamięci strony od dnia 1                    | Farma bez wersji demo (`demo: false` w rejestrze)                                 | decyzja właściciela z 2026-12-01 — demo na samym końcu            |
+| okno o nowszym postępie — wspólne okno SowieCloud         | własne okno Farmy z numerem dnia (`mergeRemote`)                                  | pytanie 13: „z numerem dnia w treści”                             |
 | słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów | na polu i w ogrodzie własne rysunki F3 z konturem                                 | spójny styl z resztą pola (Ogrody rysują bez konturu)             |
 | antena na dachu od „Dużego pokoju”                        | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)  |
 | „sowa lata, więc bez szukania drogi” (rozdz. 6.2)         | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)             |
@@ -1259,8 +1350,12 @@ item, recent}`.
 
 F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu), F6 (ekwipunek), F7 (gołębie i dziki,
 pełna pogoda) i F8 (pory roku, festyny, zadania od Wujka Romana, personalizacja, dźwięk) zakończone — **pełny podgląd do
-testów właściciela** (test „Farma — pełny podgląd” w `Analizy/TESTY_NA_TELEFONIE.md`); F9 — zapis i karta w Dziupli
-(po akceptacji podglądu i publikacji reguł); F10 — poprawki po testach; F11 — audyt kodu. Na później (drugi etap):
+testów właściciela** (test „Farma — pełny podgląd” w `Analizy/TESTY_NA_TELEFONIE.md`). F9a (2026-12-01) — Farma
+w SowieGry (karta, Rekordy, Akademia, Galeria, „Jak grać?”, półka i ozdoby Dziupli, PWA, reguły z `farma` w repo);
+**F9b — po publikacji reguł (Analiza 8, Załącznik B) przez właściciela: `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js`
+i `scripts/kopia-firestore.mjs`)** — wtedy stan farmy zapisuje się w bazie, notka „Podgląd” znika; potem W8 (rzeczy
+Farmy za Wypluffki — zapasy), F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
+Na później (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, po F9) — użyć gotowego mechanizmu „zapasów”** (Analiza 8, rozdz. 15.3; Analiza 7b,

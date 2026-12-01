@@ -7,7 +7,7 @@ const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 async function openMenu(page, query = "seed=menu-telefon&testNow=1783656000000") {
   await page.goto(`/menu.html?${query}`, { waitUntil: "load" });
   await waitForCloud(page);
-  await expect(page.locator(".game-card")).toHaveCount(6);
+  await expect(page.locator(".game-card")).toHaveCount(7);
 }
 
 // Gest w przeglądarce zdjęć: zdarzenia wskaźnika (jak palec) na scenie zdjęcia.
@@ -30,14 +30,26 @@ async function gesture(page, points) {
   }, points);
 }
 
-test("zakładka „Gry”: sześć kart z rejestru, „Graj” otwiera grę", async ({ page }) => {
+test("zakładka „Gry”: siedem kart z rejestru, „Graj” otwiera grę", async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page);
   await expect(page.getByRole("tab", { name: "Gry" })).toHaveAttribute("aria-selected", "true");
   const cards = page.locator(".game-card");
-  for (const name of ["Sowia Ucieczka", "Sowa w Chmurach", "Sowie Tory", "Sowie Ogrody", "Łącz i Hoduj"]) {
+  for (const name of [
+    "Sowia Ucieczka",
+    "Sowa w Chmurach",
+    "Sowie Tory",
+    "Sowie Ogrody",
+    "Łącz i Hoduj",
+    "Sowie Trójki",
+    "Sowia Farma",
+  ]) {
     await expect(cards.filter({ hasText: name })).toHaveCount(1);
   }
+  await expect(cards).toHaveCount(7);
+  // Sowia Farma (od F9): karta „farma” prowadzi do gry i ma znaczek „Nowe!”.
+  await expect(page.locator('[data-play="farma"]')).toHaveAttribute("href", "SowiaFarma/");
+  await expect(page.locator('[data-game="farma"] .game-card-new')).toHaveText("Nowe!");
   // Rekord z profilu (tu: jeszcze bez gry) zastępuje szkielet karty po wczytaniu chmury.
   await expect(page.locator(".game-card-record.is-loading")).toHaveCount(0);
   await expect(page.locator('[data-game="runner"] [data-record]')).toHaveText(/Jeszcze bez rekordu/);
@@ -145,13 +157,15 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
 
   await page.getByRole("tab", { name: "Jak grać" }).click();
   const panel = page.locator("#jak-grac");
-  await expect(panel.locator(".menu-guide")).toHaveCount(7);
+  await expect(panel.locator(".menu-guide")).toHaveCount(8);
   await expect(panel.locator(".menu-guide").first()).toContainText("Poznaj Sowi Świat");
   // Karty sterowania mają animowaną demonstrację gestu: po jednej w obecnych grach i po trzy w Sowiej Ucieczce
   // (skok — stuknięcie, szybowanie — przytrzymanie, ślizg — przesunięcie w dół) i Sowich Torach (zmiana toru,
   // skok — przesunięcie w górę, ślizg — w dół).
-  // Od E8e Łącz i Hoduj ma dwie (przeciągnięcie — łączenie, stuknięcie — doniczka).
-  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(13);
+  // Od E8e Łącz i Hoduj ma dwie (przeciągnięcie — łączenie, stuknięcie — doniczka), od F9 Sowia Farma — pięć
+  // (stuknięcie kafelka, przeciąganie po grządkach, drzwi domu, plecak, przepędzanie szkodników).
+  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(18);
+  await expect(panel.locator("#jak-grac-farma .sowie-gesture-demo")).toHaveCount(5);
   await expect(panel.locator("#jak-grac-szklarnia .sowie-gesture-demo")).toHaveCount(2);
   await expect(panel.locator("#jak-grac-runner .sowie-gesture-demo")).toHaveCount(3);
   await expect(panel.locator("#jak-grac-sowa3 .sowie-gesture-demo")).toHaveCount(3);
@@ -186,9 +200,9 @@ test("galeria: nowe zdjęcia, zablokowane z postępem i przeglądarka z gestami"
   });
   await page.getByRole("tab", { name: "Galeria" }).click();
   const panel = page.locator("#galeria");
-  await expect(panel.locator("[data-gallery-count]")).toHaveText("3 / 58");
+  await expect(panel.locator("[data-gallery-count]")).toHaveText("3 / 64");
   await expect(panel.locator(".menu-tile.is-new")).toHaveCount(3);
-  await expect(panel.locator(".menu-tile.is-locked")).toHaveCount(55);
+  await expect(panel.locator(".menu-tile.is-locked")).toHaveCount(61);
   const locked = panel.locator(".menu-tile.is-locked").first();
   await expect(locked.locator(".menu-tile-lock")).toBeVisible();
   await expect(locked.locator("[role=progressbar]")).toHaveAttribute("aria-valuenow", /^\d+$/);
@@ -289,11 +303,11 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await openMenu(page);
   await page.getByRole("tab", { name: "Sowa" }).click();
   const card = page.locator('[data-owl-card="osiagniecia"]');
-  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 15");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 18");
   await expect(card.locator('[data-achievement="zbieraczka"]')).toContainText("0 / 1000");
 
   await page.evaluate(() => window.SowieAcademy.record("runner", "leaves", 1000, "add"));
-  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 15");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 18");
   const collector = card.locator("li").first();
   await expect(collector).toHaveAttribute("data-achievement", "zbieraczka");
   await expect(collector).toHaveClass(/is-done/);

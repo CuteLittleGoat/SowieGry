@@ -1,12 +1,13 @@
-// Sowia Farma — strona gry (Analiza 8, etap F2: świat i sterowanie; podgląd bez zapisu). Mapa farmy z kafelków,
+// Sowia Farma — strona gry (Analiza 8, etapy F2–F9: świat i sterowanie, zapis w chmurze). Mapa farmy z kafelków,
 // Sówka (przelot po stuknięciu, kolejka przy przeciąganiu palcem, kroki klawiaturą), kamera za Sówką, pasek narzędzi
 // w strefie kciuka, HUD (dzień i pora roku, pogoda, Dziupaki, mapa, pauza), podpowiedź w jednej linijce, arkusze
 // (Poranek, Kończysz dzień?, plecak, prognoza, mapa, dom, szklarnia, miasteczko ze sklepami, opis kafelka), sen z nocą
 // i karta „Poranek”, dźwięk, automat płynności (Analiza 6), licznik `?perf=1` i haki testowe `window.SowiaFarma`.
 //
-// Bezpieczeństwo produkcji (Analiza 5, rozdz. 13.1a; Analiza 8, rozdz. 15.1): gra NIE jest w rejestrze SowiePlatform
-// ani w GAME_IDS SowieCloud, więc niczego nie zapisuje w bazie — farma żyje w pamięci strony (odświeżenie = nowa farma).
-// Zapis w chmurze, karta w Sowiej Dziupli, Akademia i Galeria — etap F9, po akceptacji podglądu i publikacji reguł.
+// Zapis i SowieGry (etap F9, Analiza 8 rozdz. 15): gra jest w rejestrze SowiePlatform (karta w Dziupli, Rekordy,
+// Akademia, Galeria) — podsumowanie farmy i postęp Akademii idą do profilu. Sam stan farmy trafia do dokumentu gry
+// `farma` dopiero, gdy „farma” jest w GAME_IDS SowieCloud (F9b — po publikacji reguł przez właściciela; bezpieczeństwo
+// produkcji: Analiza 5, rozdz. 13.1a). Do tego czasu farma żyje w pamięci strony (notka „Podgląd”).
 import { connectAudioSettings, createAudio } from "../shared/engine/audio.js";
 import { createCamera } from "../shared/engine/camera.js";
 import { createPerfMeter } from "../shared/engine/perf-meter.js";
@@ -14,17 +15,17 @@ import { createFrameLimiter, createQuality } from "../shared/engine/quality.js";
 import { createSlowBanner } from "../shared/engine/shell.js";
 import { createAtlas } from "../shared/engine/sprites.js";
 import { createView } from "../shared/engine/view.js";
+import { guideFor } from "../shared/meta/guides-data.js";
 import { linkSpecies } from "../shared/meta/shop.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
-import { GAME_ID, GAME_SOUNDS, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
+import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN } from "./data/town.js";
 import { plantById } from "./data/plants.js";
-import { GUIDE } from "./guide.js";
 import { createCropPainter } from "./render/crops.js";
 import { createItemPainter } from "./render/items.js";
 import { createWeatherLayer } from "./render/weather.js";
@@ -51,7 +52,8 @@ import { SHOPS } from "./data/npcs.js";
 import { shoo } from "./sim/pests.js";
 import { checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
-import { defaultState, newSeed } from "./state.js";
+import { defaultState, loadState, newSeed, newerOf, summaryOf } from "./state.js";
+import { EVENTS, progress } from "../shared/meta/progress.js";
 import { hintFor, dayLabel } from "./ui/texts.js";
 import { iconElement, iconRatio } from "./ui/icons.js";
 import { createSheets } from "./ui/sheets.js";
@@ -106,8 +108,11 @@ const previewNote = root.querySelector("[data-preview]");
 const cloud = window.SowieCloud || null;
 const platform = window.SowiePlatform || null;
 const params = new URLSearchParams(location.search);
-// Zapis dopiero, gdy gra jest w rejestrze (i w regułach Firestore) — etap F9. Teraz: podgląd.
-const SAVE_ENABLED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
+// Etap F9: Farma w rejestrze SowieGry (karta w Dziupli, Rekordy, Akademia) — podsumowanie i postęp Akademii trafiają do
+// profilu. Sam stan farmy trafia do bazy dopiero, gdy „farma” jest na liście gier z zapisem (SowieCloud GAME_IDS = lista
+// w regułach Firestore, które publikuje właściciel — F9b); do tego czasu stan żyje w pamięci strony (notka „Podgląd”).
+const REGISTERED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
+const SAVE_ENABLED = REGISTERED && Boolean(cloud?.savesGame?.(GAME_ID));
 const PREVIEW = !SAVE_ENABLED;
 
 const settings = () => cloud?.profile?.()?.settings || {};
@@ -394,6 +399,7 @@ function refresh() {
       : hintFor(state, { seed: selectedSeed(), place: scene.kind });
   markDirty();
   maybeYawn();
+  save();
 }
 
 const barToolName = (tool) => ({ konewka: "konewka", motyka: "motyka", sierp: "sierp" })[tool] || tool;
@@ -822,6 +828,8 @@ function goToSleep({ instant = false } = {}) {
   owl.settle();
   const { state: next } = advanceDay(state, { cozy: Boolean(settings().cozy) });
   state = next;
+  // Po każdym śnie — zapis od razu (rozdz. 15.1).
+  save({ immediate: true });
   // Rano Sówka wychodzi z domu na ścieżkę (scena — farma).
   const wasInside = indoors();
   scene = FARM;
@@ -860,14 +868,16 @@ const pause = createPauseMenu({
   root,
   shell: null,
   gameId: GAME_ID,
-  guide: GUIDE,
+  guide: guideFor(GAME_ID),
   audio: () => audio,
   atlas,
   sprites: FARMA_SPRITES,
   onRestart: () => {
     openModal({
       title: "Nowa farma?",
-      content: "W podglądzie farma nie zapisuje się — zaczniesz od 1. dnia wiosny z nowym ziarnem pogody.",
+      content: PREVIEW
+        ? "W podglądzie farma nie zapisuje się — zaczniesz od 1. dnia wiosny z nowym ziarnem pogody."
+        : "Obecna farma przepadnie na zawsze — zaczniesz od 1. dnia wiosny z nowym ziarnem pogody.",
       root,
       actions: [
         { label: "Nie", onClick: (close) => close() },
@@ -895,14 +905,29 @@ function openPause() {
   markDirty();
 }
 
+/** Nowa farma (pauza → „Zacznij od nowa”) — od razu zapisana (stara przepada). */
 function newFarm(seed) {
-  state = defaultState(seed);
+  adoptState(defaultState(seed));
+  save({ immediate: true, force: true });
+}
+
+/**
+ * Podmiana stanu gry (nowa farma, zapis z bazy, nowszy zapis z innego telefonu): Sówka przed domem, scena — farma,
+ * wybór na pasku od nowa, kamera od razu na Sówce.
+ */
+function adoptState(next, { saved = false } = {}) {
+  state = next;
+  // Stan prosto z bazy (wczytanie, „Wczytaj” z innego telefonu) — już zapisany; bez tego refresh() odesłałby go z
+  // powrotem jako nowy zapis tego telefonu (a drugi telefon zapytałby o „nowszy postęp”).
+  if (saved) savedKey = stateKey(state);
+  // Liczniki do Akademii liczymy od stanu tej farmy (przyrosty — bez ponownego liczenia wczytanych plonów).
+  counted = counters(state);
   const wasInside = indoors();
   scene = FARM;
   if (wasInside) resize();
   owl.warp(FARM.start.x, FARM.start.y);
   ui.tool = "auto";
-  ui.seedKey = "nasiona:rzodkiewka";
+  ui.seedKey = state.bag["nasiona:rzodkiewka"] ? "nasiona:rzodkiewka" : null;
   ui.item = null;
   actionsToday = 0;
   yawned = false;
@@ -913,10 +938,138 @@ function newFarm(seed) {
 }
 
 document.addEventListener("visibilitychange", () => {
+  // Zejście do tła (wyjście z aplikacji, inna karta): zapis od razu i wysłanie do bazy (rozdz. 15.1).
+  if (document.visibilityState === "hidden") {
+    save({ immediate: true });
+    // Przyrosty wstrzymane przez 10-sekundowy odstęp zgłoszeń — teraz, zanim strona zniknie.
+    reportProgress({ immediate: true });
+    cloud?.flush?.();
+  }
   lastRaf = 0;
   lastFrame = 0;
   limiter.reset();
 });
+
+// ---------- Zapis w chmurze (etap F9, Analiza 8 rozdz. 15.1) ----------
+
+// Klucz stanu bez czasu zapisu — zapis tylko, gdy coś się zmieniło.
+const stateKey = (value) => JSON.stringify({ ...value, savedAt: 0 });
+let savedKey = "";
+let lastReport = -Infinity;
+// Liczniki farmy zgłoszone już do Akademii (przyrosty od poprzedniego zgłoszenia — tryb "add").
+const counters = (value) => {
+  const summary = summaryOf(value);
+  return { harvested: summary.harvested, sold: summary.sold, shooed: summary.shooed, orders: summary.orders };
+};
+let counted = counters(state);
+
+/**
+ * Zapis farmy: stan (dokument gry `farma`, pole `state`) i podsumowanie do profilu (`records.farma` — karta w Dziupli,
+ * Rekordy). `immediate` — po śnie, nowej farmie i przy zejściu do tła; w trakcie dnia SowieCloud łączy zapisy (co ok.
+ * 30 s). Przed publikacją reguł (F9b) stan zostaje w pamięci strony (bramka zapisu SowieCloud), a podsumowanie i postęp
+ * Akademii trafiają do profilu.
+ */
+function save({ immediate = false, force = false } = {}) {
+  if (!REGISTERED || !ready || !cloud?.saveGameState) return;
+  const key = stateKey(state);
+  if (!force && key === savedKey) return;
+  savedKey = key;
+  state.savedAt = Date.now();
+  cloud.saveGameState(GAME_ID, state, { immediate, saveVersion: SAVE_VERSION, summary: summaryOf(state) });
+  reportProgress({ immediate });
+}
+
+/**
+ * Postęp do Sowiej Akademii (zadania dnia, osiągnięcia, zdjęcia Galerii): dzień, zebrane i sprzedane plony, gatunki,
+ * przepędzone szkodniki, zamówienia, Ranga — najwyżej raz na 10 s (od razu przy `immediate`).
+ */
+function reportProgress({ immediate = false } = {}) {
+  if (!REGISTERED) return;
+  const now = performance.now();
+  if (!immediate && now - lastReport < 10_000) return;
+  lastReport = now;
+  const summary = summaryOf(state);
+  const current = counters(state);
+  const gains = Object.fromEntries(
+    Object.entries(current).map(([key, value]) => [key, Math.max(0, value - counted[key])]),
+  );
+  counted = current;
+  progress.emit(EVENTS.IDLE, {
+    gameId: GAME_ID,
+    days: summary.day,
+    harvested: summary.harvested,
+    sold: summary.sold,
+    species: summary.species,
+    shooed: summary.shooed,
+    orders: summary.orders,
+    rank: summary.rank,
+    gains,
+  });
+}
+
+/** Wczytanie farmy z bazy (gdy zapis jest włączony) i odbiór nowszych zapisów z innego telefonu. */
+async function loadFarm() {
+  if (SAVE_ENABLED && cloud?.loadGameState) {
+    try {
+      const saved = await cloud.loadGameState(GAME_ID);
+      if (saved) adoptState(loadState(saved), { saved: true });
+    } catch {
+      // brak zapisu albo błąd odczytu — zaczynamy od nowej farmy
+    }
+  }
+  savedKey = stateKey(state);
+  if (REGISTERED) cloud?.setMergeHandler?.(GAME_ID, mergeRemote);
+}
+
+/**
+ * Zapis z innego telefonu (dokument gry z bazy): farm nie da się połączyć (dwa różne pola), więc gdy tamten jest
+ * nowszy (dalszy dzień albo ten sam dzień zapisany później), pytamy „Wczytać?” z numerem dnia; inaczej nasza farma
+ * wygrywa i trafia do bazy przy najbliższym zapisie (rozdz. 15.1). Nowe pytanie zastępuje poprzednie.
+ */
+let mergeQuestion = null;
+function mergeRemote(doc) {
+  let remote = null;
+  try {
+    remote = typeof doc?.state === "string" ? loadState(JSON.parse(doc.state)) : null;
+  } catch {
+    remote = null;
+  }
+  if (!remote) return;
+  const previous = mergeQuestion;
+  mergeQuestion = null;
+  previous?.close();
+  if (newerOf(state, remote) !== "remote") {
+    save({ force: true });
+    return;
+  }
+  let load = false;
+  const question = openModal({
+    title: "Nowszy postęp z innego telefonu",
+    content: `Na drugim telefonie farma jest dalej: ${dayLabel(remote.day)}. Wczytać ją tutaj?`,
+    root,
+    className: "farma-sheet",
+    // Zamknięcie krzyżykiem albo tłem — jak „Zostaw tę”: ta farma trafi do bazy przy najbliższym zapisie.
+    onClose: () => {
+      if (mergeQuestion !== question) return;
+      mergeQuestion = null;
+      if (load) adoptState(remote, { saved: true });
+      else save({ force: true });
+    },
+    actions: [
+      { label: "Zostaw tę", onClick: (close) => close() },
+      {
+        label: "Wczytaj",
+        primary: true,
+        onClick: (close) => {
+          load = true;
+          close();
+        },
+      },
+    ],
+  });
+  question.element.dataset.farmaMerge = "";
+  mergeQuestion = question;
+}
 
 // ---------- Rozmiar ----------
 
@@ -1073,11 +1226,17 @@ function cosmetic() {
   } catch {
     // bez chmury — gra działa w pamięci
   }
+  await loadFarm();
   resize();
   refresh();
   ready = true;
-  if (params.get("poranek") !== "0") sheets.morning(state.report.events);
-  state.report.seen = true;
+  if (REGISTERED) {
+    progress.emit(EVENTS.VISIT, { gameId: GAME_ID });
+    reportProgress({ immediate: true });
+  }
+  // „Poranek” — gdy raport dnia jeszcze nie był pokazany (nowa farma albo noc zapisana przed zamknięciem aplikacji).
+  if (params.get("poranek") !== "0" && !state.report?.seen) sheets.morning(state.report.events);
+  if (state.report) state.report.seen = true;
 })();
 requestAnimationFrame(frame);
 
@@ -1110,6 +1269,12 @@ function screenOf(x, y) {
 window.SowiaFarma = Object.freeze({
   ready: () => ready,
   preview: () => PREVIEW,
+  /** Etap F9: gra w rejestrze SowieGry / stan farmy zapisywany w bazie (po publikacji reguł). */
+  registered: () => REGISTERED,
+  saving: () => SAVE_ENABLED,
+  saveNow: () => save({ immediate: true, force: true }),
+  /** Dokument gry „z innego telefonu” (jak z SowieCloud `setMergeHandler`) — test pytania o nowszą farmę. */
+  merge: (doc) => mergeRemote(doc),
   atlasReady: () => atlas.ready(),
   state: () => JSON.parse(JSON.stringify(state)),
   ui: () => ({ ...ui, recent: [...ui.recent] }),

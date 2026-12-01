@@ -857,3 +857,27 @@ przybyło (P3–P7) i przebieg zbliżył się do limitu 60 minut, limit czasu CI
 2. Ewentualnie inne wymagania zdjęć Galerii (punkt 3, wiersz 2) i ceny w Butiku albo w Kramie ogrodnika.
 3. Jeśli któryś test WebKit w CI nie przejdzie także przy powtórce — poprawić go tak jak w 4.3 c i d.
 4. Kiedyś: nowsza wersja Playwrighta i powrót testów w GitHubie na najnowszy system (punkt 4.5).
+
+**2026-12-01 (Sowia Farma — etap F9a: Farma w SowieGry; Twoje polecenia: „Załóżmy, że nie ma więcej błędów… Kontynuuj
+pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”):**
+- **Sowia Farma jest siódmą grą SowieGry**: karta „Farma” na tablicy w Sowiej Dziupli i w menu (ruchomy obrazek —
+  Sówka, grządki z rosnącymi rzodkiewkami, stodoła, gołąb; karteczka „Dzień 34 · 🪙 12 500”), „Jak grać?” w menu,
+  **Rekordy** (dzień, plony, sprzedaż, Dziupaki, gatunki, zamówienia, szkodniki, Ranga), **Sowia Akademia** (zadania
+  dnia: 15 plonów, 3 przepędzone szkodniki, zamówienie z tablicy; osiągnięcia: Zielona łapka, Sowi strażnik,
+  Przyjaciółka Sowiogrodu; „Pierwsze kroki” — 7 gier, kto je ma — zostaje), **Galeria** (zdjęcia 59–64 z Pexels: sowa
+  na płocie, warchlak, gołąb, kózki, rzodkiewki, pole słoneczników; nowy filtr „Farma”), **półka w Dziupli** (5
+  roślinek z Farmy rysowanych jak w grze) i 4 ozdoby z Farmy (rysunki razem z innymi ozdobami w D5). Opisy „siedem
+  gier”. **Wersji demo nie zmieniam** — Farma dojdzie tam na samym końcu (decyzja F9c).
+- **Zapis w chmurze — kod gotowy, włączę go po publikacji reguł:** farma zapisze się po każdym śnie, przy wyjściu
+  z aplikacji i w trakcie dnia co ok. 30 s; gdy na drugim telefonie farma jest dalej, gra zapyta „Na drugim telefonie
+  farma jest dalej: Dzień 36 · Lato. Wczytać ją tutaj?”. Do publikacji reguł działa bramka zapisu: stan farmy żyje
+  w pamięci strony (notka „Podgląd: zapis farmy włączy się wkrótce”), a Rekordy, Akademia i Galeria liczą się już teraz.
+- Testy: 513 jednostkowych, reguły na emulatorze (siedem gier), przeglądarkowe na 5 telefonach — nowe: podsumowanie
+  Farmy w profilu i Akademia, pytanie o nowszą farmę z drugiego telefonu; zaktualizowane: 7 kart w Dziupli i menu,
+  6 w demo, 64 zdjęcia, 8 przewodników „Jak grać”, 18 osiągnięć.
+- **Dla Ciebie — publikacja reguł (F9b):** treść w Analizie 8, **Załącznik B** (cały plik `firestore.rules` — reguły
+  SowieGry i Wypluffków bez zmian, `"farma"` dopisana na końcu listy gier). Firebase Console → projekt
+  `sowiegry-1e1f9` → Firestore Database → Reguły → zastąp całą treść → Opublikuj. Daj znać — wtedy jedną linijką
+  włączę zapis stanu farmy (F9b). Potem W8 (rzeczy Farmy za Wypluffki), F10 (poprawki po testach), F11 (audyt), a na
+  końcu Farma w demie.
+

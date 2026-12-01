@@ -20,6 +20,7 @@
     <script src="../shared/sowie-cloud.js"></script>
     <script src="../shared/password-gate.js"></script>
     <script src="../shared/pwa.js"></script>
+    <script src="../shared/owl-gallery.js" defer></script>
     <link rel="preload" href="../assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../shared/cute-ui.css" />
     <link rel="stylesheet" href="../shared/world/tokens.css" />
@@ -27,7 +28,7 @@
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="main.js"></script>
   </head>
-  <body>
+  <body data-sowie-game="farma">
     <main class="farma" data-farma aria-label="Sowia Farma">
       <header class="farma-hud">
         <a class="farma-chip farma-back" href="../" aria-label="Menu — wróć do Sowiej Dziupli" data-menu-link></a>
@@ -46,7 +47,9 @@
         <button type="button" class="farma-chip farma-map-button" data-map aria-label="Mapa i ustawienia">🗺️</button>
         <button type="button" class="farma-pause" data-pause aria-label="Pauza"></button>
       </header>
-      <p class="farma-preview" data-preview hidden>Podgląd: farma nie zapisuje się jeszcze (po odświeżeniu — nowa).</p>
+      <p class="farma-preview" data-preview hidden>
+        Podgląd: zapis farmy włączy się wkrótce (po odświeżeniu — nowa farma).
+      </p>
       <div class="farma-stage" data-stage>
         <canvas
           class="farma-world"
