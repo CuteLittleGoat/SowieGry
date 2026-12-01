@@ -1,0 +1,412 @@
+// Sowia Farma — rysunki ulicy Sowiogrodu (Analiza 8, rozdz. 11, makieta C; etap F5; styl grafik F3 — render/art/kit.js).
+// `drawTown` rysuje raz do płótna z pamięci (render/world.js) całą ulicę: niebo z morzem w oddali, fasady sklepów
+// z szyldami i mieszkańcami w drzwiach (koza Klementyna, sowy w kolorach swoich gatunków: Pójdźka Pola, Puchacz Bartek,
+// Płomykówka Flora, Uszatka Ola), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami zamówień,
+// drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
+// Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Jednostki świata: 1 = kafelek. Scena: data/town.js.
+import { SHOPS } from "../data/npcs.js";
+import { rank } from "../sim/economy.js";
+import { INK, LINE, TAU, beak, ell, eye, fillStroke, hash, leaf, poly, roundRect, shade, shadow, shine, stroke } from "./art/kit.js";
+import { cloud, goatHead } from "./art/plants.js";
+import { COLORS } from "./ground.js";
+import { weatherIcon } from "./interior.js";
+
+const SKY = Object.freeze({
+  slonce: "#bfe8fb",
+  upal: "#ffe3a3",
+  tecza: "#c7ecfb",
+  pochmurno: "#d5dde6",
+  wiatr: "#cfe6f2",
+  mgla: "#e6e6ea",
+  deszcz: "#a9b8c8",
+  burza: "#8f9bb0",
+  snieg: "#e8eef5",
+});
+const SEA = "#5cc8e8";
+
+// Wygląd sklepów: ściany, dach, kolor szyldu i mieszkaniec w drzwiach.
+export const SHOP_LOOKS = Object.freeze({
+  kozy: { wall: "#fff6e3", roof: "#3fae6a", awning: ["#3fae6a", "#ffffff"], sign: "Kozi Sklepik", resident: "goat" },
+  warsztat: { wall: "#e8a48a", roof: "#8f88a3", sign: "Warsztat", resident: "pojdzka" },
+  stolarnia: { wall: "#d9a86c", roof: "#8a5a3b", sign: "Stolarnia", resident: "puchacz" },
+  kwiaciarnia: { wall: "#ffd6e0", roof: "#ff6f91", awning: ["#ff9fb2", "#ffffff"], sign: "Kwiaciarnia", resident: "plomykowka" },
+  gniazdko: { wall: "#f3e6ff", roof: "#9b6ddb", sign: "Gniazdko", resident: "uszatka" },
+});
+
+// Sowy-mieszkanki w kolorach gatunków (jak gatunki z Sowiego Butiku).
+const OWLS = Object.freeze({
+  pojdzka: { size: 0.82, body: "#a0764e", belly: "#efe2c8", face: "#e8d6b5", iris: "#f4c542", tufts: 0, spots: true },
+  puchacz: { size: 1.12, body: "#b07a47", belly: "#e9c99a", face: "#d9b07e", iris: "#f59e3b", tufts: 0.28, apron: "#7cc96a" },
+  plomykowka: { size: 0.96, body: "#e9c07a", belly: "#fffaf2", face: "#ffffff", iris: null, heart: true, crown: true },
+  uszatka: { size: 0.96, body: "#a87b4f", belly: "#f0dcc0", face: "#e3c79e", iris: "#f59e3b", tufts: 0.34, scarf: "#e8465a" },
+});
+
+function text(context, value, x, y, size, color = INK, weight = 700) {
+  context.fillStyle = color;
+  context.font = `${weight} ${size}px Fredoka, system-ui, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(value, x, y);
+}
+
+// ---------- Mieszkańcy ----------
+
+/** Sowa-mieszkanka (od przodu): (x, y) — środek stóp. */
+export function npcOwl(context, x, y, kind) {
+  const look = OWLS[kind];
+  const s = look.size * 0.5;
+  shadow(context, x, y, s * 0.6, s * 0.12);
+  for (const side of [-1, 1]) ell(context, x + side * s * 0.25, y - s * 0.04, s * 0.14, s * 0.07, "#f59e3b", LINE * 0.6);
+  ell(context, x, y - s * 0.62, s * 0.62, s * 0.66, look.body);
+  ell(context, x, y - s * 0.48, s * 0.4, s * 0.42, look.belly, 0);
+  if (look.spots)
+    for (const [dx, dy] of [
+      [-0.15, -0.6],
+      [0.12, -0.5],
+      [-0.05, -0.38],
+      [0.2, -0.72],
+    ])
+      ell(context, x + dx * s, y + dy * s, s * 0.05, s * 0.05, "#ffffff", 0);
+  for (const side of [-1, 1]) ell(context, x + side * s * 0.56, y - s * 0.62, s * 0.18, s * 0.4, shade(look.body, -0.12), LINE, side * 0.25);
+  if (look.apron) roundRect(context, x - s * 0.32, y - s * 0.62, s * 0.64, s * 0.5, s * 0.1, look.apron, LINE * 0.8);
+  if (look.scarf) roundRect(context, x - s * 0.42, y - s * 1.02, s * 0.84, s * 0.16, s * 0.08, look.scarf, LINE * 0.8);
+  // Głowa z uszkami (Puchacz, Uszatka).
+  const hy = y - s * 1.38;
+  if (look.tufts)
+    for (const side of [-1, 1])
+      poly(
+        context,
+        [
+          [x + side * s * 0.25, hy - s * 0.3],
+          [x + side * s * 0.42, hy - s * 0.3 - look.tufts * s * 1.6],
+          [x + side * s * 0.5, hy - s * 0.12],
+        ],
+        look.body,
+        LINE * 0.8,
+      );
+  ell(context, x, hy, s * 0.55, s * 0.48, look.body);
+  if (look.heart) {
+    context.beginPath();
+    context.moveTo(x, hy + s * 0.42);
+    context.bezierCurveTo(x - s * 0.62, hy + s * 0.05, x - s * 0.45, hy - s * 0.45, x, hy - s * 0.22);
+    context.bezierCurveTo(x + s * 0.45, hy - s * 0.45, x + s * 0.62, hy + s * 0.05, x, hy + s * 0.42);
+    fillStroke(context, look.face, LINE * 0.8);
+  } else {
+    ell(context, x - s * 0.2, hy, s * 0.22, s * 0.22, look.face, 0);
+    ell(context, x + s * 0.2, hy, s * 0.22, s * 0.22, look.face, 0);
+  }
+  for (const side of [-1, 1]) {
+    if (look.iris) ell(context, x + side * s * 0.2, hy, s * 0.15, s * 0.15, look.iris, LINE * 0.5);
+    eye(context, x + side * s * 0.2, hy, s * 0.11);
+  }
+  beak(context, x, hy + s * 0.1, s * 0.07);
+  if (look.crown)
+    ["#ff6f91", "#f4c542", "#ffffff"].forEach((color, at) =>
+      ell(context, x + (at - 1) * s * 0.22, hy - s * 0.42, s * 0.08, s * 0.08, color, LINE * 0.5),
+    );
+}
+
+/** Koza Klementyna w zielonej chustce (od przodu): (x, y) — środek kopytek. */
+export function npcGoat(context, x, y) {
+  const s = 0.5;
+  shadow(context, x, y, s * 0.6, s * 0.12);
+  for (const side of [-1, 1]) roundRect(context, x + side * s * 0.25 - s * 0.07, y - s * 0.4, s * 0.14, s * 0.4, s * 0.05, "#eadcc6", LINE * 0.7);
+  ell(context, x, y - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
+  roundRect(context, x - s * 0.32, y - s * 0.8, s * 0.64, s * 0.5, s * 0.12, "#7cc96a", LINE * 0.8);
+  goatHead(context, x, y - s * 1.42, s * 0.48, false, { hair: "tuft" });
+  // Zielona chustka na szyi.
+  poly(
+    context,
+    [
+      [x - s * 0.3, y - s * 1.0],
+      [x + s * 0.3, y - s * 1.0],
+      [x, y - s * 0.78],
+    ],
+    "#3fae6a",
+    LINE * 0.7,
+  );
+}
+
+/** Humbak Henio w wodzie przy pomoście: (x, y) — środek linii wody; czapka marynarska i fontanna. */
+export function npcWhale(context, x, y) {
+  context.save();
+  context.beginPath();
+  context.rect(x - 1.2, y - 1.5, 2.4, 1.5);
+  context.clip();
+  ell(context, x, y + 0.05, 0.95, 0.55, "#4d9de0");
+  ell(context, x + 0.1, y + 0.2, 0.7, 0.28, "#dff5fb", 0);
+  context.restore();
+  poly(
+    context,
+    [
+      [x - 0.85, y - 0.1],
+      [x - 1.15, y - 0.5],
+      [x - 1.0, y - 0.05],
+    ],
+    "#4d9de0",
+  );
+  eye(context, x + 0.45, y - 0.28, 0.07);
+  context.beginPath();
+  context.arc(x + 0.6, y - 0.12, 0.12, 0.2, Math.PI - 0.6);
+  context.lineWidth = LINE * 0.8;
+  context.strokeStyle = INK;
+  context.stroke();
+  ell(context, x + 0.62, y - 0.18, 0.06, 0.035, "#ff9fb2", 0);
+  // Czapka marynarska i fontanna.
+  roundRect(context, x - 0.15, y - 0.68, 0.42, 0.14, 0.05, "#ffffff", LINE * 0.8);
+  roundRect(context, x - 0.05, y - 0.82, 0.22, 0.16, 0.05, "#3b5f9b", LINE * 0.8);
+  for (const side of [-1, 1])
+    stroke(
+      context,
+      [
+        [x - 0.25, y - 0.5],
+        [x - 0.25 + side * 0.18, y - 0.95],
+        [x - 0.25 + side * 0.32, y - 0.85],
+      ],
+      "#dff5fb",
+      0.05,
+    );
+  // Fale wokół.
+  for (const dx of [-0.9, 0.2, 0.9])
+    stroke(
+      context,
+      [
+        [x + dx - 0.15, y + 0.05],
+        [x + dx, y - 0.02],
+        [x + dx + 0.15, y + 0.05],
+      ],
+      "#ffffff",
+      0.04,
+    );
+}
+
+// ---------- Ulica ----------
+
+function skyAndSea(context, scene, weather) {
+  context.fillStyle = SKY[weather] || SKY.slonce;
+  context.fillRect(0, 0, scene.w, scene.walls + 2);
+  if (["slonce", "upal", "tecza"].includes(weather)) ell(context, scene.w - 3, 0.8, 0.45, 0.45, "#ffe27a", LINE * 0.7);
+  for (let column = 2; column < scene.w; column += 7)
+    cloud(
+      context,
+      [
+        [column, 0.7, 0.28],
+        [column + 0.4, 0.55, 0.36],
+        [column + 0.8, 0.72, 0.26],
+      ],
+      weather === "burza" || weather === "deszcz" ? "#dde3ea" : "#ffffff",
+      LINE * 0.6,
+    );
+  // Morze na horyzoncie i wzgórza za miastem.
+  context.fillStyle = SEA;
+  context.fillRect(0, 2.2, scene.w, 1.2);
+  context.fillStyle = "#8fd27a";
+  context.beginPath();
+  for (let column = -2; column < scene.w + 2; column += 5) context.ellipse(column, 2.6, 3, 0.7, 0, Math.PI, TAU);
+  context.fill();
+}
+
+function cobbles(context, scene) {
+  context.fillStyle = "#e2d6c3";
+  context.fillRect(0, 4.85, scene.w, scene.h - 5.85);
+  for (let row = 5; row < scene.h - 1; row += 1)
+    for (let column = 0; column < scene.w * 2; column += 1) {
+      const px = column * 0.5 + (row % 2 ? 0.25 : 0);
+      ell(context, px + 0.25, row + 0.25, 0.2, 0.1, hash(column, row, 71) < 0.5 ? "#d2c4ac" : "#cbbca2", 0);
+      ell(context, px + 0.25, row + 0.72, 0.2, 0.1, hash(column, row, 72) < 0.5 ? "#d6c9b2" : "#cfc0a6", 0);
+    }
+  // Krawężnik pod fasadami.
+  context.fillStyle = "#b8aa92";
+  context.fillRect(0, 4.85, scene.w, 0.12);
+}
+
+function flowerBoxes(context, scene) {
+  const y = scene.h - 1;
+  context.fillStyle = "#a6dc86";
+  context.fillRect(0, y, scene.w, 1);
+  for (let x = 0; x < scene.w; x += 2) {
+    if (x >= 29) continue;
+    roundRect(context, x + 0.2, y + 0.4, 1.6, 0.45, 0.08, COLORS.woodDark);
+    for (let flower = 0; flower < 4; flower += 1) {
+      const fx = x + 0.45 + flower * 0.37;
+      leaf(context, fx, y + 0.42, 0.18, 0.06, flower % 2 ? 0.4 : -0.4, "#5cb85f", { vein: false, lw: LINE * 0.6 });
+      ell(context, fx, y + 0.3, 0.07, 0.07, ["#ff9fb2", "#f4c542", "#ffffff", "#e8465a"][(x + flower) % 4], LINE * 0.5);
+    }
+  }
+}
+
+function lamp(context, x) {
+  roundRect(context, x - 0.04, 3.0, 0.08, 1.85, 0.03, "#5f5870", LINE * 0.7);
+  roundRect(context, x - 0.16, 2.7, 0.32, 0.36, 0.08, "#fff3a8", LINE * 0.8);
+  roundRect(context, x - 0.2, 2.62, 0.4, 0.1, 0.04, "#5f5870", LINE * 0.6);
+}
+
+function facade(context, building, open, need) {
+  const look = SHOP_LOOKS[building.shop] || SHOP_LOOKS.kozy;
+  const { x, w } = building;
+  const [doorX] = building.door;
+  shadow(context, x + w / 2, 4.95, w / 2 - 0.1, 0.1, 0.2);
+  roundRect(context, x + 0.15, 1.5, w - 0.3, 3.45, 0.08, look.wall);
+  // Dach (trójkąt) albo markiza w paski.
+  poly(
+    context,
+    [
+      [x - 0.05, 1.6],
+      [x + w / 2, 0.35],
+      [x + w + 0.05, 1.6],
+    ],
+    look.roof,
+    LINE * 1.1,
+  );
+  if (look.awning) {
+    const stripes = 8;
+    for (let index = 0; index < stripes; index += 1)
+      roundRect(context, x + 0.1 + (index * (w - 0.2)) / stripes, 2.35, (w - 0.2) / stripes, 0.45, 0.04, look.awning[index % 2], LINE * 0.6);
+    for (let index = 0; index < stripes; index += 1)
+      ell(context, x + 0.1 + ((index + 0.5) * (w - 0.2)) / stripes, 2.8, (w - 0.2) / stripes / 2, 0.1, look.awning[index % 2], LINE * 0.6);
+  }
+  // Szyld z nazwą.
+  roundRect(context, x + 0.4, 1.65, w - 0.8, 0.55, 0.12, "#fff6e3", LINE);
+  text(context, look.sign, x + w / 2, 1.93, 0.3);
+  // Okno wystawowe (po stronie bez drzwi) i drzwi.
+  const windowX = doorX - x < w / 2 ? doorX + 0.6 : x + 0.45;
+  roundRect(context, windowX, 3.05, 1.2, 0.95, 0.1, "#bfe9f7", LINE);
+  shine(context, windowX + 0.3, 3.3, 0.06, 0.2, 0.5, 0.6);
+  roundRect(context, windowX - 0.08, 3.95, 1.36, 0.14, 0.05, COLORS.woodDark, LINE * 0.8);
+  roundRect(context, doorX + 0.12, 3.05, 0.76, 1.85, 0.3, open ? COLORS.woodDark : "#8a5a3b", LINE);
+  if (open) {
+    ell(context, doorX + 0.72, 4.0, 0.05, 0.05, COLORS.gold, LINE * 0.5);
+    // Mieszkaniec w drzwiach.
+    if (look.resident === "goat") npcGoat(context, doorX + 0.5, 4.9);
+    else npcOwl(context, doorX + 0.5, 4.9, look.resident);
+  } else {
+    // Zamknięte do wyższej Rangi Miasteczka: deski na krzyż i kłódka z numerem rangi.
+    for (const turn of [0.5, -0.5]) {
+      context.save();
+      context.translate(doorX + 0.5, 3.95);
+      context.rotate(turn);
+      roundRect(context, -0.5, -0.07, 1.0, 0.14, 0.04, COLORS.wood, LINE * 0.8);
+      context.restore();
+    }
+    roundRect(context, doorX + 0.25, 3.75, 0.5, 0.42, 0.08, COLORS.gold, LINE);
+    context.beginPath();
+    context.arc(doorX + 0.5, 3.75, 0.16, Math.PI, TAU);
+    context.lineWidth = 0.06;
+    context.strokeStyle = INK;
+    context.stroke();
+    text(context, String(need), doorX + 0.5, 3.97, 0.26);
+  }
+}
+
+function noticeBoard(context, object, orders) {
+  const { x, y } = object;
+  for (const px of [x + 0.25, x + 1.75]) roundRect(context, px - 0.06, y + 0.4, 0.12, 1.5, 0.04, COLORS.trunk, LINE * 0.8);
+  roundRect(context, x + 0.05, y + 0.1, 1.9, 1.2, 0.1, COLORS.wood);
+  roundRect(context, x + 0.15, y + 0.2, 1.7, 1.0, 0.06, "#c9a47e", LINE * 0.6);
+  const notes = Math.min(4, orders);
+  for (let index = 0; index < notes; index += 1) {
+    const nx = x + 0.28 + (index % 2) * 0.8;
+    const ny = y + 0.28 + Math.floor(index / 2) * 0.46;
+    context.save();
+    context.translate(nx + 0.32, ny + 0.2);
+    context.rotate((hash(index, 9, 73) - 0.5) * 0.2);
+    roundRect(context, -0.32, -0.19, 0.64, 0.38, 0.03, "#fffaf2", LINE * 0.6);
+    for (const line of [-0.06, 0.04, 0.12]) stroke(context, [[-0.22, line], [0.2, line]], "#a29bb0", 0.025);
+    ell(context, 0, -0.17, 0.04, 0.04, "#e8465a", 0);
+    context.restore();
+  }
+  roundRect(context, x + 0.4, y - 0.12, 1.2, 0.3, 0.08, "#fff6e3", LINE * 0.8);
+  text(context, "Ogłoszenia", x + 1, y + 0.03, 0.18);
+}
+
+function farmSign(context, object) {
+  const { x, y } = object;
+  roundRect(context, x + 0.44, y - 0.3, 0.12, 1.2, 0.04, COLORS.trunk, LINE * 0.8);
+  poly(
+    context,
+    [
+      [x + 0.95, y - 0.25],
+      [x + 0.2, y - 0.25],
+      [x + 0.02, y - 0.02],
+      [x + 0.2, y + 0.2],
+      [x + 0.95, y + 0.2],
+    ],
+    COLORS.wood,
+  );
+  text(context, "Farma", x + 0.56, y - 0.02, 0.17);
+}
+
+function quayAndPier(context, scene) {
+  // Nabrzeże (kamień) i woda portu.
+  context.fillStyle = COLORS.stone;
+  context.fillRect(29, 3, 2, scene.h - 4);
+  context.fillStyle = SEA;
+  context.fillRect(31, 3, scene.w - 31, scene.h - 3);
+  for (let index = 0; index < 18; index += 1) {
+    const wx = 31.3 + hash(index, 1, 74) * (scene.w - 31.6);
+    const wy = 3.3 + hash(index, 2, 75) * (scene.h - 3.6);
+    stroke(
+      context,
+      [
+        [wx - 0.12, wy],
+        [wx, wy - 0.05],
+        [wx + 0.12, wy],
+      ],
+      "#ffffff",
+      0.035,
+    );
+  }
+  const { x, y, w, h } = scene.pier;
+  roundRect(context, x - 0.05, y, w + 0.1, h, 0.06, COLORS.wood, LINE);
+  context.strokeStyle = COLORS.woodDark;
+  context.lineWidth = 0.03;
+  context.beginPath();
+  for (let column = 1; column < w * 3; column += 1) {
+    context.moveTo(x + column / 3, y + 0.05);
+    context.lineTo(x + column / 3, y + h - 0.05);
+  }
+  context.stroke();
+  for (const px of [x + 0.1, x + w - 0.1]) for (const py of [y + h - 0.05, y + 0.05]) ell(context, px, py, 0.09, 0.09, COLORS.trunk, LINE * 0.7);
+}
+
+function stall(context, object, state) {
+  const { x, y } = object;
+  shadow(context, x + 1, y + 1.92, 0.95, 0.08);
+  for (const px of [x + 0.15, x + 1.85]) roundRect(context, px - 0.05, y + 0.25, 0.1, 1.65, 0.03, COLORS.trunk, LINE * 0.8);
+  roundRect(context, x + 0.05, y + 1.15, 1.9, 0.75, 0.08, COLORS.wood);
+  for (let index = 0; index < 6; index += 1)
+    roundRect(context, x + 0.02 + index * 0.33, y + 0.1, 0.33, 0.42, 0.04, index % 2 ? "#ffffff" : "#4d9de0", LINE * 0.6);
+  // Skrzynki z plonami i hit dnia na tabliczce.
+  ["#e8465a", "#ff9d4d", "#7cc96a"].forEach((color, at) => {
+    roundRect(context, x + 0.15 + at * 0.6, y + 0.9, 0.5, 0.3, 0.05, COLORS.woodDark, LINE * 0.6);
+    for (let fruit = 0; fruit < 3; fruit += 1) ell(context, x + 0.27 + at * 0.6 + fruit * 0.13, y + 0.88, 0.07, 0.07, color, LINE * 0.5);
+  });
+  roundRect(context, x + 0.5, y + 0.55, 1.0, 0.3, 0.06, "#fff6e3", LINE * 0.7);
+  text(context, state.market?.hit ? "Hit dnia!" : "Targ", x + 1, y + 0.7, 0.18);
+}
+
+/** Cała ulica Sowiogrodu (z pamięci): niebo, sklepy z mieszkańcami, tablica, bruk, port, kwiaty. */
+export function drawTown(context, scene, state) {
+  const weather = state.weather?.today || "slonce";
+  skyAndSea(context, scene, weather);
+  // Pas trawy za sklepami i krawężnik.
+  context.fillStyle = "#a6dc86";
+  context.fillRect(0, 3.2, 29, 1.7);
+  cobbles(context, scene);
+  quayAndPier(context, scene);
+  for (const x of [5, 8, 13, 18, 23, 28]) lamp(context, x + 0.5);
+  const level = rank(state);
+  for (const building of scene.buildings) {
+    const need = SHOPS[building.shop]?.rank ?? 0;
+    facade(context, building, level >= need, need);
+  }
+  for (const object of scene.objects) {
+    if (object.kind === "board") noticeBoard(context, object, state.town?.orders?.length || 0);
+    else if (object.kind === "farmSign") farmSign(context, object);
+    else if (object.kind === "stall") stall(context, object, state);
+    else if (object.kind === "whale") npcWhale(context, object.x + 1, object.y + 1.1);
+  }
+  flowerBoxes(context, scene);
+  // Pogoda dnia na tabliczce przy targu (jak u Henia).
+  weatherIcon(context, weather, 30.5, 2.6, 0.22);
+}
