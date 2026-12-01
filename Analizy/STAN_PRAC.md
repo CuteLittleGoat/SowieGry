@@ -291,6 +291,14 @@ humbakiem”):**
   (bateria). Pomiar: w sekundzie po wylądowaniu 10 → 51 klatek. Nowy test przeglądarkowy pilnuje, że tak zostanie.
 - Po odświeżeniu strony (dwa razy) przewijanie powinno być płynne — test F8 można robić dalej.
 
+**2026-12-01 (Sowia Farma — pauza; Twoje zgłoszenie: w pauzie dało się klikać Sówką u góry ekranu):**
+- Przyczyna: warstwa pauzy w Farmie nie zakrywała całego ekranu, a gra nie sprawdzała pauzy przy stuknięciach.
+- Teraz w pauzie: warstwa zakrywa cały ekran, stuknięcia, przeciąganie i klawiatura nic nie robią, a świat stoi —
+  Sówka (także w locie), gołębie, dziki, cząsteczki, pogoda, kamera i zegar gry. Po „Wróć do gry” wszystko rusza
+  dalej od tego samego miejsca. Przyszli wrogowie (walka) będą się ruszać w tym samym kroku świata, więc pauza
+  zatrzyma ich tak samo — zapisane w kodzie i dokumentacji.
+- Nowy test przeglądarkowy (5 telefonów) pilnuje pauzy w locie.
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);

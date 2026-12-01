@@ -173,6 +173,15 @@ let escapes = [];
 let actionsToday = 0;
 let yawned = false;
 let joyUntil = 0;
+// Zegar gry (sekundy): płynie tylko poza pauzą — animacje (kiwanie gołębi, „Zzz”, motyle, radość Sówki) stoją w pauzie.
+let gameTime = 0;
+const gameClock = () => gameTime;
+
+/**
+ * Pauza (menu pauzy otwarte): świat stoi — Sówka, zwierzęta (i przyszli wrogowie z furtki walki), cząsteczki, pogoda,
+ * kamera i zegar gry — a stuknięcia, przeciąganie i klawiatura nic nie robią (prośba właściciela z 2026-12-01).
+ */
+const paused = () => Boolean(pause?.isOpen());
 let lastDraw = 0;
 let sleeping = false;
 
@@ -431,7 +440,7 @@ function maybeYawn() {
 // ---------- Czynności ----------
 
 function joy() {
-  joyUntil = clock() + 0.6;
+  joyUntil = gameClock() + 0.6;
 }
 
 function feedback(result, tile) {
@@ -612,7 +621,7 @@ function useObject(object) {
  * i szklarni, drzewo, las, płot — ląduje na najbliższym wolnym kafelku (po stronie, z której przyleciała), bez czynności.
  */
 function tapTile(x, y) {
-  if (sleeping || sheets.isOpen()) return;
+  if (sleeping || sheets.isOpen() || paused()) return;
   const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   target = { x, y };
@@ -698,17 +707,22 @@ const gestures = bindGestures(canvas, {
     tapTile(tile.x, tile.y);
   },
   onHold(point) {
+    if (paused()) return;
     const tile = worldTile(point);
     const spot = spotAt(scene, state, tile.x, tile.y);
     if (spot?.kind === "area") sheets.info(spot.areaId, spot.index);
   },
   onDragStart(point) {
-    if (sleeping || sheets.isOpen()) return;
+    if (sleeping || sheets.isOpen() || paused()) return;
     dragBegin(worldTile(point));
     markDirty();
   },
   onDrag(point) {
     if (!drag?.active) return;
+    if (paused()) {
+      drag.active = false;
+      return;
+    }
     const tile = worldTile(point);
     const key = `${tile.x},${tile.y}`;
     if (key === drag.last) return;
@@ -762,7 +776,7 @@ window.addEventListener("keydown", (event) => {
     if (tile) tapTile(tile.x, tile.y);
   } else if (event.code === "KeyP" || event.code === "Escape") {
     event.preventDefault();
-    pause.open("gracz");
+    openPause();
   }
 });
 
@@ -864,7 +878,14 @@ const pause = createPauseMenu({
 });
 pauseButton.innerHTML = ICONS.pause;
 root.querySelector("[data-menu-link]").innerHTML = ICONS.home;
-pauseButton.addEventListener("click", () => pause.open("gracz"));
+pauseButton.addEventListener("click", () => openPause());
+
+/** Otwiera pauzę: przerwane przeciąganie palcem, cel znika — po wznowieniu Sówka stoi tam, gdzie była. */
+function openPause() {
+  if (drag) drag.active = false;
+  pause.open("gracz");
+  markDirty();
+}
 
 function newFarm(seed) {
   state = defaultState(seed);
@@ -924,7 +945,7 @@ function busy() {
     cameraMoving ||
     escapes.length > 0 ||
     renderer.animating() ||
-    clock() < joyUntil ||
+    gameClock() < joyUntil ||
     Boolean(drag?.active)
   );
 }
@@ -952,19 +973,32 @@ function frame(time) {
   const moving = busy();
   const rate = moving ? quality.fps() : Math.min(30, quality.fps());
   if (limiter.rate() !== rate) limiter.setRate(rate);
+  // Pauza: świat stoi — bez kroku Sówki, zwierząt (i przyszłych wrogów), cząsteczek, pogody, kamery i zegara gry.
+  // Po wznowieniu pierwszy krok ma dt = 0 (bez „skoku” o czas pauzy).
+  if (paused()) {
+    lastFrame = 0;
+    return;
+  }
   if (lastFrame && !limiter.tick(rafDelta)) return;
   const dt = lastFrame ? Math.min(0.1, (time - lastFrame) / 1000) : 0;
   lastFrame = time;
+  gameTime += dt;
   quality.sample(dt, rate);
   meter.frame();
-  syncAmbience(time / 1000);
+  syncAmbience(gameClock());
   if (!testHold) {
     owl.update(dt);
     escapes = escapes.filter((escape) => (escape.t += dt) < escape.duration);
   }
   const owlState = owl.state();
   animator.set(
-    clock() < joyUntil ? "radosc" : owlState.mode === "fly" ? "szybowanie" : owlState.mode === "walk" ? "bieg" : "stoi",
+    gameClock() < joyUntil
+      ? "radosc"
+      : owlState.mode === "fly"
+        ? "szybowanie"
+        : owlState.mode === "walk"
+          ? "bieg"
+          : "stoi",
   );
   animator.update(dt);
   renderer.update(dt);
@@ -990,7 +1024,7 @@ function frame(time) {
     owl: owlState,
     animator,
     cosmetic: cosmetic(),
-    time: clock(),
+    time: gameClock(),
     path: owl.queued(),
     target,
     scared: escapes,

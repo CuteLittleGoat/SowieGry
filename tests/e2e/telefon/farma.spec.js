@@ -676,3 +676,45 @@ test("Sowia Farma: kamera dojeżdża za Sówką płynnie — po wylądowaniu gra
   expect(result.settledIn).toBeLessThan(4000);
   expect(errors).toEqual([]);
 });
+
+test("Sowia Farma: pauza zatrzymuje świat — warstwa zakrywa ekran, stuknięcia i klawiatura nic nie robią, Sówka stoi w locie", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const owlAt = () => farm(page, () => ({ ...window.SowiaFarma.owl() }));
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setPests({ pigeons: [{ areaId: "pole", index: 1 }], boars: { count: 2 } });
+    F.focus(1, 22);
+    F.settle();
+    F.tap(17, 5);
+  });
+  // Pauza w locie: Sówka zatrzymuje się w powietrzu, świat się nie rysuje.
+  await page.locator("[data-pause]").click();
+  await expect(page.locator(".sowie-pause-overlay")).toBeVisible();
+  const frozen = await owlAt();
+  const frames = await farm(page, () => window.SowiaFarma.renderStats().frames);
+  // Warstwa pauzy zakrywa cały świat — także górną część ekranu (tam stuknięcie trafiało w świat).
+  const box = await page.locator("[data-world]").boundingBox();
+  for (const y of [box.y + 20, box.y + box.height / 2]) {
+    const hit = await farm(
+      page,
+      ([x, at]) => document.elementFromPoint(x, at)?.closest(".sowie-pause-overlay") !== null,
+      [box.x + box.width / 2, y],
+    );
+    expect(hit).toBe(true);
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + 20);
+  await farm(page, () => window.SowiaFarma.tap(3, 12));
+  await page.keyboard.press("KeyW");
+  await page.waitForTimeout(700);
+  const still = await owlAt();
+  expect([still.x, still.y]).toEqual([frozen.x, frozen.y]);
+  expect(await farm(page, () => window.SowiaFarma.renderStats().frames)).toBe(frames);
+  // Wznowienie: Sówka leci dalej do celu z przed pauzy (a nie tam, gdzie stukano w pauzie).
+  await page.locator('[data-pause="resume"]').click();
+  await expect(page.locator(".sowie-pause-overlay")).toBeHidden();
+  await expect.poll(async () => [(await owlAt()).tx, (await owlAt()).ty], { timeout: 10_000 }).toEqual([17, 5]);
+  expect(errors).toEqual([]);
+});

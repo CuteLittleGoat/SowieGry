@@ -147,6 +147,28 @@ button.farma-chip {
   text-align: center;
 }
 
+/* ---------- Pauza ---------- */
+
+/* Warstwa pauzy (shared/ui/pause-menu.js). Farma nie wczytuje shared/engine/shell.css, więc styl warstwy jest tutaj:
+   zakrywa CAŁY ekran (HUD, świat, pasek), karta pauzy na dole. Poprawka 2026-12-01: wcześniej warstwa stała pod grą
+   jak zwykły element siatki, a stuknięcia u góry ekranu trafiały w świat (Sówka latała w pauzie). */
+.farma > .sowie-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(59, 47, 74, 0.45);
+  touch-action: manipulation;
+}
+
+.farma > .sowie-pause-overlay[hidden] {
+  display: none;
+}
+
 /* ---------- Świat ---------- */
 
 .farma-stage {

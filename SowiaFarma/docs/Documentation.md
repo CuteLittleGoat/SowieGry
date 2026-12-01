@@ -1106,6 +1106,16 @@ item, recent}`.
     która jeszcze dojeżdża** (`cameraMoving` = wynik `renderer.follow`; poprawka 2026-12-01: wcześniej po wylądowaniu
     Sówki kamera dociągała przez ok. 0,8 s tylko 4–12 klatkami na sekundę — ekran „szarpał” przy przewijaniu, także na
     komputerze; pomiar: 10 → 51 klatek w sekundzie po wylądowaniu, w spoczynku dalej ok. 10); `createPerfMeter` (`?perf=1`), `createSlowBanner`; atlas budowany dla gęstości `max(48, skala × DPR × 1,1)`.
+  - **Pauza zatrzymuje świat** (prośba 2026-12-01: „w menu pauzy nie można było poruszać sową, wykonywać akcji i żeby
+    przyszli NPC (wrogowie) też nie mogli się poruszać”): `paused()` = menu pauzy otwarte; `frame` w pauzie kończy się
+    od razu (`lastFrame = 0` — po wznowieniu pierwszy krok ma dt 0): bez kroku Sówki, uciekających zwierząt,
+    animatora, cząsteczek, pogody, kamery, odgłosów i **zegara gry** `gameTime` (`gameClock()` — czas animacji
+    rysunku, radości Sówki, gruchania; płynie tylko poza pauzą). Ruch przyszłych wrogów (furtka walki) ma być liczony
+    w tym samym kroku świata. Wejście w pauzie nic nie robi: `tapTile` (stuknięcia i hak `tap`), przytrzymanie,
+    przeciąganie (`onDrag` przerywa trwające), klawiatura (poza otwarciem pauzy). `openPause()` (przycisk i P / Esc)
+    przerywa przeciąganie. Warstwa `.farma > .sowie-pause-overlay` (`style.css`) — `position: fixed; inset: 0`
+    (Farma nie wczytuje `shared/engine/shell.css`; wcześniej warstwa stała pod grą i stuknięcia u góry ekranu
+    trafiały w świat).
   - **Pauza**: `createPauseMenu` (instrukcja `GUIDE`, Garderoba, ustawienia wspólne), „Zacznij od nowa” → pytanie
     „Nowa farma?”; „Wyjdź do menu” → `../`.
   - **Dźwięk**: `audio.json`, muzyka według miejsca (`SCENE_MUSIC` — rozdz. 8e), efekty `GAME_SOUNDS` po pierwszym
@@ -1128,6 +1138,8 @@ item, recent}`.
 - `.farma`: siatka `auto auto 1fr auto` (HUD, notka podglądu, świat, dół), `100dvh`, max 1280 px, marginesy z
   `env(safe-area-inset-*)`, bez zaznaczania tekstu; tło strony `#a6dc86`.
 - HUD: `.farma-chip` — 44 px, zaokrąglone białe (`rgba(255,255,255,0.88)`) z cieniem; dzień 15 px / pora 12 px.
+- Pauza: `.farma > .sowie-pause-overlay` — cały ekran (`position: fixed; inset: 0`, z-index 50), tło
+  `rgba(59, 47, 74, 0.45)`, karta na dole, `[hidden]` — ukryta.
 - Świat: `.farma-stage` — zaokrąglenie 18 px, wewnętrzna obwódka; płótno `touch-action: none`.
 - `.farma-weather` i `.farma-day-icon` (F7) — siatka wyśrodkowująca płótno ikony pogody (prognoza: min. 44 px).
 - Pasek: `.farma-bar` — kolumny `minmax(44px, 1fr)`, przyciski 52 px wysokości, ikony-obrazki 34 px (najwyżej 40 × 46; `.farma-icon` — blok, bez zdarzeń wskaźnika),
@@ -1201,7 +1213,9 @@ item, recent}`.
   lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-obrazki na pasku, plecak w grupach z paskiem
   zapełnienia, zraszacz z plecaka („Weź”) → podpowiedź i niebieska nakładka na sąsiedniej grządce — na pikselach,
   pełny plecak: znaczek „!”, zbiór rzodkiewki się nie udaje, „Plecak pełny!” → „Otwórz plecak”, ostrzeżenie w arkuszu;
-  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **kamera dojeżdża płynnie** (po wylądowaniu
+  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **pauza zatrzymuje świat** (pauza w locie: warstwa zakrywa
+  świat także u góry ekranu, stuknięcie, hak `tap` i klawisz W nic nie robią, Sówka stoi, klatki się nie rysują; po
+  „Wróć do gry” Sówka doleci do celu sprzed pauzy), **kamera dojeżdża płynnie** (po wylądowaniu
   Sówki `quality().busy` jest prawdą, dopóki kamera jedzie, i wraca do fałszu w < 4 s), **pogoda i szkodniki F7** (gołąb i dziki na
   ekranie, 9 pogód po kolei na farmie i na ulicy — ikona w HUD z `data-pogoda`, nowe klatki bez błędów; prognoza
   z rysowaną ikoną); w teście snu ikona deszczu w HUD to obrazek z `data-pogoda="deszcz"`; w teście przeciągania

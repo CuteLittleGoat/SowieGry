@@ -10,6 +10,8 @@
 // z zadań (np. poziomem) będzie OBRONA KOZY PRZED PAJĄKAMI — pająki jako kolejne stworzenie (np. `spider`), kózka jako
 // postać do ochrony; zadanie udaje się, gdy kózka jest cała do końca poziomu. Decyzja z 2026-12-01: w Sowim Butiku
 // za Wypluffki „Packa na muchy” — broń mocniejsza od zwykłych, ale tylko na kilka użyć (jak PREMIUM_TOOLS).
+// Pauza (prośba z 2026-12-01): ruch wszystkich stworzeń — także przyszłych wrogów — liczy się tylko w kroku świata
+// w `frame` (main.js) po sprawdzeniu `paused()`; w pauzie świat stoi, a zegar gry (`gameClock`) nie płynie.
 import { FEATURES, PESTS } from "./config.js";
 import { HUHU_RANGE } from "./data/items.js";
 
