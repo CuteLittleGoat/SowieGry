@@ -71,6 +71,8 @@ body {
 }
 
 .farma-weather {
+  display: grid;
+  place-items: center;
   font-size: 22px;
 }
 
@@ -536,7 +538,9 @@ button.farma-chip {
 }
 
 .farma-day-icon {
-  font-size: 30px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
 }
 
 .farma-places {

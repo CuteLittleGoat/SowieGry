@@ -5,6 +5,28 @@
 import { itemInfo } from "../data/items.js";
 import { CROP_BOX } from "./crops.js";
 import { paintBagIcon, paintItemIcon, paintQualityBadge, paintToolIcon } from "./art/items.js";
+import { LINE, ell } from "./art/kit.js";
+import { weatherIcon } from "./interior.js";
+
+// Tło ikony pogody (HUD, prognoza): kółko w kolorze nieba danej pogody — białe chmury i mgła są wtedy widoczne
+// także na jasnym przycisku.
+export const WEATHER_SKY = Object.freeze({
+  slonce: "#cdeefa",
+  pochmurno: "#b9d3e6",
+  deszcz: "#9fb7d6",
+  burza: "#8b93b8",
+  mgla: "#aab4c4",
+  wiatr: "#9fd0e6",
+  upal: "#ffd9b3",
+  tecza: "#cdeefa",
+  snieg: "#c3d4ea",
+});
+
+/** Ikona pogody w kwadracie jednostkowym: kółko nieba i rysunek pogody (ten sam co w oknie i telewizorze). */
+export function paintWeatherBadge(context, weather) {
+  ell(context, 0.5, 0.5, 0.46, 0.46, WEATHER_SKY[weather] || WEATHER_SKY.slonce, LINE * 0.7);
+  weatherIcon(context, weather, 0.5, 0.46, 0.27);
+}
 
 /**
  * Painter ikon: `crops` — painter roślin (createCropPainter), `createCanvas(w, h)` — nowe płótno (w testach — atrapa).
@@ -75,6 +97,10 @@ export function createItemPainter({
       return remember(`tool:${tool}:${level}:${premiumId || ""}`, px, (context) =>
         paintToolIcon(context, tool, level, premiumId),
       );
+    },
+    /** Ikona pogody (HUD, prognoza) — etap F7. */
+    weatherCanvas(weather, px) {
+      return remember(`weather:${weather}`, px, (context) => paintWeatherBadge(context, weather));
     },
     /** Ikona plecaka; `warn` — "ok", "prawie" albo "pelny" (pełny — wystające plony). */
     bagCanvas(warn, px) {

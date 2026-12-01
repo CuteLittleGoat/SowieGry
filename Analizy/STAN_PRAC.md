@@ -239,6 +239,18 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
   ikony, grupy, pełny plecak z przyciskiem, skrzynia, niebieski zasięg zraszacza sprawdzony na pikselach).
 - Dalej: **F7 — gołębie i dziki w docelowych grafikach, pełna pogoda**.
 
+**2026-12-01 (Sowia Farma — etap F7: gołębie, dziki i pogoda; Twoje polecenie: „Kontynuuj pracę.”):**
+- **Gołębie i dziki** w tym samym stylu co reszta farmy: gołąb drepcze, dziobie, mruga i czasem gruchnie „Gru!”
+  (dymek), a po „Hu-hu!” podskakuje z uniesionymi skrzydłami i odlatuje; mama-dzik ma grzywkę szczeciny, małe kły
+  i różowy ryjek, warchlaki — kremowe paski; śpią z „Zzz”, a przepędzone truchtają do lasu, przebierając nóżkami.
+- **Pogoda na ekranie** — każda inna: motyle w słońce, cienie chmur w pochmurny dzień, rozbryzgi kółek w deszcz,
+  błyskawica w oddali w burzę, pasma mgły, listki na wietrze, drgające powietrze w upał, iskierki przy tęczy, płatki
+  śniegu. Przy ograniczonym ruchu obraz stoi.
+- Ikona pogody w górnym pasku i w prognozie jest teraz rysowana (ta sama co w oknie domu i w telewizorze).
+- Testy: 492 jednostkowe (nowe: pogoda i szkodniki), Farma na 5 telefonach — 65 przeglądarkowych (nowy: 9 pogód na
+  farmie i na ulicy z gołębiem i dzikami, ikona w HUD i prognozie).
+- Dalej: **F8 — personalizacja, listy cioci (samouczek), dźwięk, pierwszy festyn, strojenie**.
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
@@ -517,7 +529,8 @@ Bez zmian w kodzie gier.
 | F4 | Sowia Farma — wnętrza domu (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania) i szklarni (stoły jak grządki, palmiarnia, staw) jako sceny na płótnie | ✅ 2026-12-01 — na `main` |
 | F5 | Sowia Farma — ulica Sowiogrodu na płótnie: drogowskaz z farmy, pięć sklepów z mieszkańcami (zamknięte z kłódką rangi), tablica ogłoszeń, port z pomostem, straganem targu i humbakiem Heniem | ✅ 2026-12-01 — na `main` |
 | F6 | Sowia Farma — ekwipunek: rysowane ikony narzędzi (kolor poziomu, narzędzia za Wypluffki) i rzeczy, plecak w grupach z kreską zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, zasięg zraszaczy i strachów na mapie | ✅ 2026-12-01 — na `main` |
-| F7–F10 | Sowia Farma — pogoda i szkodniki, personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
+| F7 | Sowia Farma — gołębie i dziki w stylu F3 (gruchanie, „Zzz”, trucht), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, mgła, liście, upał, tęcza, śnieg), rysowane ikony pogody | ✅ 2026-12-01 — na `main` |
+| F8–F10 | Sowia Farma — personalizacja, samouczek, dźwięk, festyny, strojenie, zapis i karta w Dziupli (F9, po Twojej publikacji reguł), poprawki ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w

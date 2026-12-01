@@ -194,7 +194,8 @@ test("Sowia Farma: sen w domu — „Kończysz dzień?”, noc, Poranek; podlana
   await expect(page.locator(".farma-morning")).toContainText("Dziś: deszcz");
   expect((await tileOf(page, "pole", 13)).wet).toBe(1);
   await page.getByRole("button", { name: "Do pracy!" }).click();
-  await expect(page.locator("[data-weather-icon]")).toHaveText("🌧️");
+  await expect(page.locator("[data-weather-icon]")).toHaveAttribute("data-pogoda", "deszcz");
+  await expect(page.locator("[data-weather-icon] canvas")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -560,5 +561,36 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
   await sheet.getByRole("button", { name: "Odłóż wszystkie plony" }).click();
   expect(await farm(page, () => window.SowiaFarma.state().chest["plon:marchew"])).toBe(3);
   await expect(page.locator("[data-bag]")).not.toHaveAttribute("data-status", "pelny");
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const weathers = ["slonce", "pochmurno", "deszcz", "burza", "mgla", "wiatr", "upal", "tecza", "snieg"];
+  // Gołąb i dziki na ekranie razem z pogodą (gruchanie, „Zzz”, cienie chmur, liście, motyle…).
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setTile("pole", 13, { t: "grzadka", plant: "rzodkiewka", age: 0, harvests: 0, sown: 1 });
+    F.setPests({ pigeons: [{ areaId: "pole", index: 13 }], boars: { count: 3 } });
+    F.focus(9, 10);
+  });
+  for (const place of ["farma", "miasto"]) {
+    if (place === "miasto") await farm(page, () => window.SowiaFarma.enter("miasto"));
+    for (const weather of weathers) {
+      const before = await farm(page, () => window.SowiaFarma.renderStats().frames);
+      await farm(page, (id) => window.SowiaFarma.setWeather(id), weather);
+      await expect(page.locator("[data-weather-icon]")).toHaveAttribute("data-pogoda", weather);
+      await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().frames)).toBeGreaterThan(before);
+    }
+  }
+  await expect(page.locator("[data-weather-icon] canvas")).toBeVisible();
+  // Prognoza: dzień z rysowaną ikoną pogody.
+  await page.locator("[data-weather]").click();
+  await expect(page.getByRole("heading", { name: "Pogoda" })).toBeVisible();
+  await expect(page.locator('.farma-day-icon[data-pogoda="snieg"] canvas')).toBeVisible();
+  await page.locator(".farma-sheet").getByRole("button", { name: "Zamknij" }).first().click();
   expect(errors).toEqual([]);
 });

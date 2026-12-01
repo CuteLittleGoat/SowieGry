@@ -10,9 +10,9 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Podgląd — co warto wiedzieć
 
-- To **podgląd** (etapy F2–F6): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
-  studnia, płoty, zraszacze, strachy-sowy oraz ikony narzędzi i rzeczy w plecaku mają już **docelowe grafiki**.
-  Gołębie i dziki mają jeszcze proste rysunki (nowe w etapie F7).
+- To **podgląd** (etapy F2–F7): farma, rośliny, dom i szklarnia (z wnętrzami), ulica Sowiogrodu z mieszkańcami,
+  studnia, płoty, zraszacze, strachy-sowy, gołębie i dziki, pogoda oraz ikony narzędzi i rzeczy w plecaku mają już
+  **docelowe grafiki**.
 - Adres: **`SowiaFarma/`** (np. https://cutelittlegoat.github.io/SowieGry/SowiaFarma/). W Sowiej Dziupli jeszcze nie
   ma karty Farmy.
 - **Farma nie zapisuje się** — po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Twoje zapisy z innych
@@ -101,13 +101,18 @@ szkodnika, **P** albo **Esc** — pauza.
 - **Deszcz** (i burza, a zimą śnieg) podlewa **pole i ogród**. Szklarni i domu nie — tam jest dach.
 - Burza: ani gołębie, ani dziki nie przychodzą. Mgła: dziki są śmielsze. Wiatr: na skraju farmy leżą dzikie nasiona
   kwiatów. Upał: podlane rośliny lata rosną szybciej. Tęcza: w porcie lepsze ceny.
+- **Pogodę widać na farmie i na ulicy:** w słońce latają motyle, w pochmurny dzień po polu suną cienie chmur, w deszcz
+  na ziemi rozchodzą się kółka, w burzę czasem błyska w oddali, mgła snuje się pasmami, wiatr niesie listki, w upał
+  drga powietrze, a przy tęczy migoczą iskierki. Przy ograniczonym ruchu (ustawienia telefonu albo „Efekty”) obraz
+  stoi.
 - **Prognozę na jutro** pokazuje **telewizor** — przyjdzie z rozbudową domu („Duży pokój” w Stolarni). Antena — prognoza
   na 3 dni.
 
 ## Gołębie i dziki (bez walki)
 
 - **Gołębie** przylatują rano na **świeżo zasiane grządki**. Jeśli zostaną na noc, wydziobią nasiona (najwyżej
-  2 grządki). Stuknij gołębia — „Hu-hu!” i odlatuje (czasem zostawia piórko). **Strach-sowa** chroni grządki dookoła.
+  2 grządki). Dreptają, dziobią i czasem gruchają **„Gru!”**. Stuknij gołębia — „Hu-hu!”, podskakuje z uniesionymi
+  skrzydłami i odlatuje (czasem zostawia piórko). **Strach-sowa** chroni grządki dookoła.
 - **Dziki z warchlakami** czasem drzemią rano pod płotem. Jeśli ich nie przepędzisz, w nocy zaryją 1–2 grządki z warzywami
   korzeniowymi (roślina cofnie się o etap — nie zniknie). Czasem zostawiają **truflę**. Lepszy **płot** — rzadsze wizyty.
 - **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.

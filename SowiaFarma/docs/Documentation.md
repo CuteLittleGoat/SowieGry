@@ -5,16 +5,17 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
-| Etap  | Co                                                                                                                                                                                                                                                                   | Stan                                         |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                | ✅ 2026-11-29                                |
-| F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                       | ✅ 2026-11-30                                |
-| F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior) | ✅ 2026-11-30 (akceptacja właściciela)       |
-| F4    | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                  | ✅ 2026-12-01                                |
-| F5    | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                    | ✅ 2026-12-01                                |
-| F6    | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                        | ✅ 2026-12-01                                |
-| F7–F8 | pełna pogoda i szkodniki (grafiki gołębi i dzików — F7), personalizacja, samouczek, dźwięk, festyny, strojenie                                                                                                                                                       | ⏳                                           |
-| F9    | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
+| Etap | Co                                                                                                                                                                                                                                                                   | Stan                                         |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                | ✅ 2026-11-29                                |
+| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                       | ✅ 2026-11-30                                |
+| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior) | ✅ 2026-11-30 (akceptacja właściciela)       |
+| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                  | ✅ 2026-12-01                                |
+| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                    | ✅ 2026-12-01                                |
+| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                        | ✅ 2026-12-01                                |
+| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie            | ✅ 2026-12-01                                |
+| F8   | personalizacja, samouczek, dźwięk, festyny, strojenie                                                                                                                                                                                                                | ⏳                                           |
+| F9   | zapis w chmurze, karta w Sowiej Dziupli, Akademia, Galeria, Rekordy, „Jak grać?” w menu, demo, PWA                                                                                                                                                                   | ⏳ po akceptacji podglądu i publikacji reguł |
 
 - **Podgląd bez zapisu (bramka zapisu, Analiza 5 rozdz. 13.1a):** gry nie ma w rejestrze `SowiePlatform.GAME_REGISTRY`
   ani w `GAME_IDS` SowieCloud, więc nic nie trafia do bazy. Stan żyje w pamięci strony — odświeżenie = nowa farma
@@ -63,8 +64,8 @@ SowiaFarma/
   render/crops.js       rysunki roślin z pamięci (pole i ogród — grafiki F3; reszta — Sowie Ogrody i rodziny Farmy)
   render/art/kit.js     zestaw do rysowania (kontur, liście, łodygi, połysk, oczka, odcienie, ziarno kafelka)
   render/art/plants.js  33 rośliny pola i ogrodu (etapy 0–4, z roślinami premium) i obrazki plonów
-  render/creatures.js   gołębie i dziki
-  render/weather.js     pogoda i pora dnia na ekranie
+  render/creatures.js   gołębie i dziki z warchlakami (grafiki F7)
+  render/weather.js     pogoda (wszystkie rodzaje, F7) i pora dnia na ekranie
   render/interior.js    wnętrza: ściany, okna z pogodą, parapety, półki, podłogi, meble, miejsca na rośliny
   render/town.js        ulica: fasady i szyldy, mieszkańcy (koza, sowy, humbak), tablica, port, kwiaty
   render/world.js       składanie klatki świata (farma albo wnętrze), podgląd zasięgu urządzeń
@@ -77,7 +78,7 @@ SowiaFarma/
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -617,12 +618,43 @@ lift, mode: idle|fly|walk, queued}`.
   z Ogrodów albo rodzina — rodziny roślin pola zostają jako zapas dla nowych roślin bez rysunku F3), `isAnimated`,
   `createCropPainter({createCanvas, limit 400})` — obrazki z pamięci (klucz `roślina|etap|px|mrugnięcie`), `draw(ctx,
 plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
-- `creatures.js` — `drawPigeon` (tułów `#a9b7d6`, ogon `#7d8fb3`, szyjka `#5fbf9a` / `#9b6ddb`, policzek i nóżki
-  `#ff9fb2`, dziobek `#ff9d4d`; kiwanie i dziobanie), `drawBoar` (mama `#8a5a3b` z kłami, warchlak `#c9935f` w paski
-  `#f3e3c8`, ryjek `#ff9fb2`, kręcony ogonek, śpiące oczy i „Zzz”).
-- `weather.js` — `createWeatherLayer`: krople deszczu (60, burza 110; przyciemnienie, rzadki błysk), śnieg (50 płatków),
-  mgła (gradient bieli), upał (ciepły odcień), pochmurno, tęcza (6 łuków), **pora dnia**: pomarańczowy odcień do 0,16
-  i od 0,6 granatowy wieczór; liczba kropli × gęstość cząsteczek automatu płynności; ograniczony ruch — bez cząsteczek.
+- `creatures.js` (grafiki F7, zestaw `render/art/kit.js`; (x, y) — środek dolnej krawędzi, `size` — wysokość w kafelkach):
+  - `PIGEON` (tułów `#a9b7d6`, brzuszek `#c3cde6`, skrzydło `#8fa0c6` z dwoma paskami `#5b6a8e`, ogon `#7d8fb3`, szyjka
+    `#5fbf9a` / `#9b6ddb`, nóżki i policzek `#ff9fb2`, dziobek `#ff9d4d`), `drawPigeon(ctx, x, y, {size 0,55, time, flip,
+scared 0–1, reducedMotion, coo true})`: cień, nóżki z paluszkami (`stalk` + kreska), ogon-wachlarz z ciemnym końcem,
+    tułów z połyskiem, skrzydło (złożone pod kątem −0,2 rad; przestraszony — uniesione o −0,9 × `scared` i drugie
+    rozłożone po drugiej stronie, podskok o 0,4 × `scared`), opalizująca szyjka (zielona elipsa, fioletowa niżej,
+    połysk), główka z rumieńcem, oczkiem `eye` (mruga co 3,7 s przez 0,12 s; przestraszony — zamknięte) i dziobkiem
+    z jasną woskówką `#f3f0f8`; kiwanie `sin(5t)`, dziobanie `max(0, sin(2,2t))⁸`. **„Gru!”** — dymek (biała elipsa
+    z konturem, tekst Fredoka 700 0,2 kafelka) gdy faza `(0,22t + 0,37x + 0,11y) mod 1 < 0,14` (każdy gołąb w innym
+    rytmie, ok. raz na 4,5 s), znika w miarę fazy; nie przy ograniczonym ruchu, nie przestraszony, nie przy
+    `coo: false` (uciekający).
+  - `BOAR` (mama `#8a5a3b`, warchlak `#c9935f`, szczecina `#5f3d26`, paski `#f3e3c8`, ryjek `#ff9fb2`, kły `#fffaf2`,
+    kopytka `#4a3020`), `drawBoar(ctx, x, y, {size 0,75, piglet, sleeping, time, reducedMotion})` (warchlak — 0,6
+    rozmiaru): cień, 4 nóżki z kopytkami (w truchcie przebierają parami — `sin(14t)`), kręcony ogonek, tułów (oddycha
+    we śnie — ±1,5%), jaśniejszy brzuch i (warchlak) trzy kremowe paski przycięte do tułowia, (mama) grzywka szczeciny
+    zygzakiem po grzbiecie, połysk, uszko z różowym środkiem, głowa, ryjek z dziurkami, (mama) dwa kły, rumieniec,
+    oczko (we śnie zamknięte); nad śpiącą mamą dymek „Zzz” unoszący się co 2 s.
+- `weather.js` (F7) — `createWeatherLayer({random, max 140})`: cząsteczki w `Float32Array` (położenie 0–1 w widoku,
+  prędkość 0,6–1,2); `MOVING_WEATHER` — pogody ruchome (wszystkie poza tęczą): `animated(weather, reduced)` → gra rysuje
+  12 klatek/s także w spokoju (przy ograniczonym ruchu — nigdy). `update(dt, weather)`: deszcz / burza — spadanie
+  0,9 × prędkość, śnieg — 0,08 z falowaniem, wiatr — 14 listków w prawo (0,22 × prędkość) z falowaniem i powrotem
+  z lewej. `draw(ctx, rect, weather, {time, density, reduced, evening})`:
+  - deszcz / burza — przyciemnienie `rgba(59,47,74, 0,12 / 0,22)`, krople (60 / 110 × gęstość; kreski 0,35 kafelka),
+    **rozbryzgi** (12 × gęstość kółek-elips rosnących od 0,05 do 0,21 kafelka i znikających, każde w swoim rytmie);
+    burza — co 7 s błysk (biel 0,35 przez 0,12 s) i **błyskawica** (żółty zygzak `#fff3a8` z konturem) w innym miejscu
+    przy każdym błysku;
+  - śnieg — biel 0,16 i płatki (50 × gęstość; przy ograniczonym ruchu 12 nieruchomych);
+  - mgła — gradient bieli (0,5 → 0,2 → 0,35) i 4 **sunące pasma** (elipsy 3,2 × 0,45 kafelka, biel 0,22);
+  - upał — ciepły odcień `rgba(255,157,77,0.12)` i 7 **drgających smug** (falujące linie wznoszące się powoli);
+  - pochmurno — lekki szary odcień i 3 **cienie chmur** (podwójne elipsy `rgba(59,47,74,0.08)`) sunące w prawo;
+  - wiatr — 5 **smug** (białe łuki) i **listki** (`leaf` 0,2 × 0,08 kafelka, zielone, seledynowe, żółte, pomarańczowe,
+    obracające się);
+  - słońce — 3 **motyle** (`drawButterfly(ctx, x, y, r 0,16, kolor, mach)`: różowy, żółty, liliowy; po krzywych
+    Lissajous w widoku, machanie skrzydłami `|sin(9t)|`);
+  - tęcza — 6 łuków (krycie 0,35) i 5 białych iskierek na łuku;
+  - **pora dnia**: pomarańczowy odcień do 0,16 i od 0,6 granatowy wieczór. Liczby cząsteczek × gęstość automatu
+    płynności; przy ograniczonym ruchu — bez ruchu (czas 0).
 - `world.js` — `createWorldRenderer`: `visibleRect`, `follow(scene, owl, dt, instant)` (kamera `stiffness 7`, w granicach
   mapy; mapa węższa od ekranu — na środku), `burst(kind, x, y)` (cząsteczki: woda, ziemia, iskierki, nasionka, piórka —
   `shared/engine/particles.js`), `update`, `animating`, **podłoże z pamięci** (rozdz. 16.3): trawa, ścieżki, las, płot, budynki, obiekty i drzewa rysują się raz do płótna całej mapy w gęstości ekranu (najwyżej 5,5 mln pikseli; większe — mniejszy obrazek, skalowany z wygładzaniem), klucz przebudowy: scena, gęstość, poziomy płotu, szklarni, domu i anteny, widoczne obiekty, chorągiewka poczty, a we
@@ -891,7 +923,10 @@ Ikony rysuje ten sam zestaw co rośliny (`render/art/kit.js`: kontur `INK #3b2f4
   rysunku F3 — etap 4 w okienku torebki (linia 0,74, kafelek 0,3), sadzonka — etap 2 (domowa w doniczce; linia 0,94,
   kafelek 0,95 — to, co wystaje, się obcina), plon bez rysunku F3 (szklarnia, kwiaty domowe) — etap 4 (linia 0,92,
   kafelek 0,62) z gwiazdką jakości; nieznany przedmiot — szare kółko. `canvasFor(key, px)`, `toolCanvas(tool, level,
-premiumId, px)`, `bagCanvas(warn, px)` (prawie pełny = zwykła ikona), `clear()`, `stats()` → `{ drawn, size }`.
+premiumId, px)`, `bagCanvas(warn, px)` (prawie pełny = zwykła ikona), `weatherCanvas(weather, px)` (F7 — `paintWeatherBadge`: kółko
+  nieba `WEATHER_SKY` — słońce i tęcza `#cdeefa`, pochmurno `#b9d3e6`, deszcz `#9fb7d6`, burza `#8b93b8`, mgła
+  `#aab4c4`, wiatr `#9fd0e6`, upał `#ffd9b3`, śnieg `#c3d4ea` — i `weatherIcon` z `interior.js` o promieniu 0,27),
+  `clear()`, `stats()` → `{ drawn, size }`.
 - `ui/icons.js`: `iconRatio()` — `min(2, devicePixelRatio)`; `iconElement(source, cssPx, className = "farma-icon")` —
   nowy `<canvas>` z kopią płótna z pamięci, `aria-hidden`, rozmiar CSS `cssPx` × `cssPx`.
 
@@ -917,7 +952,7 @@ premiumId, px)`, `bagCanvas(warn, px)` (prawie pełny = zwykła ikona), `clear()
   `.farma-capacity-bar`; przy pełnym — `.farma-warn` „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”; notka
   o stosach; grupy `groupItems` jako `section.farma-group[data-group]` z nagłówkiem `h3`, wiersze `li[data-item]`
   z ikoną, nazwą, „× N” i „Weź” (`data-pick`) dla nasion, sadzonek, nawozów i urządzeń; narzędzia za Wypluffki
-  z ikoną i „Wyłącz/Włącz”), `forecast()`, `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
+  z ikoną i „Wyłącz/Włącz”), `forecast()` (dni z rysowaną ikoną pogody 44 px — `.farma-day-icon[data-pogoda]`, F7), `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
   „Automatyczne narzędzie” i „Strój dnia”), `chest()` (skrzynia w domu, F6: paski zapełnienia
   skrzyni i plecaka; „W skrzyni” — wiersze z „Do plecaka” (`data-move="do-plecaka:<klucz>"`, cały stos przez
   `moveChest`), „Możesz odłożyć” — zawartość plecaka z „Do skrzyni” (`data-move="do-skrzyni:<klucz>"`); obie listy
@@ -958,6 +993,8 @@ item, recent}`.
     w czasie przeciągania** (inaczej kafelki „uciekałyby” spod palca), potem wraca za Sówką.
   - **Przytrzymanie** → `sheets.info`. **Klawiatura**: WASD / strzałki (`walk` z `walkable`), Spacja / E (kafelek przed
     Sówką, a gdy tam nic — własny), Digit1–8 (przyciski paska), I, M, H (najbliższy szkodnik), P / Esc (pauza).
+  - **Ikona pogody w HUD** (F7): `[data-weather-icon]` dostaje płótno `items.weatherCanvas(dziś, 26 px)` i
+    `data-pogoda` (rysuje się na nowo tylko po zmianie pogody); w HTML do pierwszego odświeżenia — emoji.
   - **Ekwipunek** (F6): `items = createItemPainter({ crops })` (też w kontekście arkuszy), `ICON_PX = 34` —
     `itemPicture(key)` (`data-icon`), `toolIcon`, `bagIcon` dla paska. **Pełny plecak**: porażka `pelny` nie daje
     zwykłego komunikatu, tylko `showBagAlert()` — przycisk `.farma-bag-alert[data-bag-alert]` na dole sceny („Plecak
@@ -1001,6 +1038,7 @@ item, recent}`.
   `env(safe-area-inset-*)`, bez zaznaczania tekstu; tło strony `#a6dc86`.
 - HUD: `.farma-chip` — 44 px, zaokrąglone białe (`rgba(255,255,255,0.88)`) z cieniem; dzień 15 px / pora 12 px.
 - Świat: `.farma-stage` — zaokrąglenie 18 px, wewnętrzna obwódka; płótno `touch-action: none`.
+- `.farma-weather` i `.farma-day-icon` (F7) — siatka wyśrodkowująca płótno ikony pogody (prognoza: min. 44 px).
 - Pasek: `.farma-bar` — kolumny `minmax(44px, 1fr)`, przyciski 52 px wysokości, ikony-płótna 34 px (najwyżej 40 × 46),
   wybrany — `#fff6e3` z obwódką `--zloto`; `.farma-level` (4 px, tęcza — gradient), `.farma-water` (niebieska
   plakietka), `.farma-count` (granatowa), `.farma-uses` (fioletowa); `.farma-bag-badge` (pomarańczowa `#f08a3a`, przy
@@ -1021,7 +1059,10 @@ item, recent}`.
 
 ## 11. Testy
 
-- Jednostkowe (`node --test`): `farma-ekwipunek` (każdy przedmiot — nasiona, sadzonki, plony ×3 jakości wszystkich
+- Jednostkowe (`node --test`): `farma-pogoda-szkodniki` (F7: gołąb w każdej pozie, „Gru!” czasem — 6–59 razy na
+  200 klatek — a bez ruchu, przestraszony i z `coo: false` nigdy; mama-dzik i warchlak we śnie i w truchcie, „Zzz”
+  tylko nad śpiącą mamą; każda pogoda w ruchu i bez ruchu o różnych porach, ruchome = wszystkie poza tęczą, motyl;
+  ikony pogody z kółkiem nieba), `farma-ekwipunek` (każdy przedmiot — nasiona, sadzonki, plony ×3 jakości wszystkich
   roślin, nawozy, zraszacze, strachy, piórko, trufla — rysuje się na nowym płótnie bez wartości nieskończonych; rośliny
   bez rysunku F3 i sadzonki biorą obrazek z painter-a roślin (etap 4 / 2); pamięć po kluczu i rozmiarze; narzędzia na
   poziomach 0–4 i za Wypluffki; grupy plecaka; zasięg zraszacza (plus) i strachu (koło) jak noc i gołębie),
@@ -1064,7 +1105,9 @@ item, recent}`.
   lądowanie po drodze wypada na wolnym kafelku), **ekwipunek F6** (ikony-płótna na pasku, plecak w grupach z paskiem
   zapełnienia, zraszacz z plecaka („Weź”) → podpowiedź i niebieska nakładka na sąsiedniej grządce — na pikselach,
   pełny plecak: znaczek „!”, zbiór rzodkiewki się nie udaje, „Plecak pełny!” → „Otwórz plecak”, ostrzeżenie w arkuszu;
-  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”).
+  skrzynia: trufla do skrzyni i z powrotem, „Odłóż wszystkie plony”), **pogoda i szkodniki F7** (gołąb i dziki na
+  ekranie, 9 pogód po kolei na farmie i na ulicy — ikona w HUD z `data-pogoda`, nowe klatki bez błędów; prognoza
+  z rysowaną ikoną); w teście snu ikona deszczu w HUD to płótno z `data-pogoda="deszcz"`.
 - Pomiar płynności grafik F3 (2026-11-30, przed włączeniem na stałe, `perf-bench` z tymi samymi scenariuszami): F3 —
   spokój 58, przeloty 43, przeciąganie 44 kl./s; rysunki zastępcze F2 — 59, 48, 46 (pierwsza wersja F3 bez grządek
   z pamięci: 38 / 36 — stąd obrazki kafelków w `drawAreaTile`).
@@ -1090,6 +1133,6 @@ item, recent}`.
 
 ## 13. Co dalej
 
-F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu) i F6 (ekwipunek) zakończone; F7 — gołębie
-i dziki, pełna pogoda; F8 — personalizacja, samouczek, dźwięk, festyny, strojenie; F9 — zapis i karta w Dziupli;
+F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu), F6 (ekwipunek) i F7 (gołębie i dziki,
+pełna pogoda) zakończone; F8 — personalizacja, samouczek, dźwięk, festyny, strojenie; F9 — zapis i karta w Dziupli;
 F10 — poprawki; F11 — audyt kodu.

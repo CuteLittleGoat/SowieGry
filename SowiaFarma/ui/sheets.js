@@ -302,7 +302,12 @@ export function createSheets(ctx) {
       const weather = WEATHERS[day.weather];
       const item = el("li", "farma-forecast-day");
       item.append(
-        el("span", "farma-day-icon", weather.icon),
+        (() => {
+          const icon = el("span", "farma-day-icon");
+          icon.dataset.pogoda = day.weather;
+          icon.append(iconElement(ctx.items.weatherCanvas(day.weather, 44 * iconRatio()), 44));
+          return icon;
+        })(),
         el("strong", "", day.label),
         el("span", "", weather.name),
       );

@@ -316,7 +316,11 @@ function refresh() {
     Object.assign(document.createElement("span"), { textContent: seasonPart.join(" · ") }),
   );
   const weather = WEATHERS[state.weather.today];
-  weatherIcon.textContent = weather.icon;
+  // Ikona pogody rysowana (F7) — ta sama co w oknie domu i w telewizorze; `data-pogoda` — rodzaj pogody.
+  if (weatherIcon.dataset.pogoda !== state.weather.today) {
+    weatherIcon.replaceChildren(iconElement(items.weatherCanvas(state.weather.today, 26 * iconRatio()), 26));
+    weatherIcon.dataset.pogoda = state.weather.today;
+  }
   weatherButton.setAttribute("aria-label", `${dayLabel(state.day)}. Pogoda: ${weather.name}. Stuknij — prognoza.`);
   moneyNode.textContent = new Intl.NumberFormat("pl-PL").format(state.money);
   moneyNode.parentElement.setAttribute("aria-label", dziupaki(state.money));

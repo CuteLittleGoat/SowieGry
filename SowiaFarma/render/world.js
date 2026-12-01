@@ -238,17 +238,20 @@ export function createWorldRenderer({
     for (const escape of scared) {
       const p = escape.t / escape.duration;
       if (escape.kind === "pigeon") {
+        // Gołąb podskakuje z uniesionymi skrzydłami i odlatuje (bez gruchania).
         drawPigeon(context, escape.x + p * 3, escape.y - p * 4, {
           time,
           scared: Math.min(1, p * 3),
           reducedMotion: true,
+          coo: false,
         });
       } else {
+        // Dziki truchtają do lasu — przebierają nóżkami (bez ruchu przy ograniczonym ruchu).
         drawBoar(context, escape.x - p * 2, escape.y - p * 3, {
           piglet: escape.piglet,
           sleeping: false,
           time,
-          reducedMotion: true,
+          reducedMotion: reducedMotion(),
         });
       }
     }
