@@ -1,5 +1,5 @@
 // Sowia Farma — etap F8 (Analiza 8, rozdz. 4, 5.5, 13.6, 13.7): wygląd pór roku (farma i ulica), festyn raz na porę
-// roku (zapowiedź rano, prośba gospodarza, nagroda raz na festyn, zapis), zadania od Cioci Uli (samouczek po kolei
+// roku (zapowiedź rano, prośba gospodarza, nagroda raz na festyn, zapis), zadania od Wujka Romana (samouczek po kolei
 // z nagrodami) i personalizacja farmy z Przytulnego Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -145,7 +145,7 @@ test("F8 festyn: raz na porę roku (10. dzień) — zapowiedź rano, prośba, na
   assert.deepEqual(odd.town.festivals, { "1:wiosna": true });
 });
 
-test("F8 zadania od Cioci Uli: po kolei, z nagrodą, bez powtórek; zapis pamięta zrobione", () => {
+test("F8 zadania od Wujka Romana: po kolei, z nagrodą, bez powtórek; zapis pamięta zrobione", () => {
   const state = defaultState("f-zadania");
   assert.equal(currentGoal(state).id, "kopanie");
   assert.deepEqual(checkGoals(state), [], "na starcie nic nie jest zrobione");
@@ -214,4 +214,30 @@ test("F8 personalizacja: dach, ścieżka, latarenki, wiatraczki i budka w Gniazd
   // Ozdoba, której gracz nie ma, nie wchodzi z zapisu.
   const cheat = loadState({ ...defaultState("x"), decor: { dach: "dach:zielony", owned: ["spanie:lozko"] } });
   assert.equal(cheat.decor.dach, null);
+});
+
+test("Wujek Roman (decyzja 2026-12-01): listy, zadania i „Jak grać?” mówią o wujku-humbaku, portret w chatce", async () => {
+  const { LETTERS } = await import("../../SowiaFarma/data/letters.js");
+  const { UNCLE } = await import("../../SowiaFarma/data/npcs.js");
+  const { GUIDE } = await import("../../SowiaFarma/guide.js");
+  const { unclePortrait, drawInterior } = await import("../../SowiaFarma/render/interior.js");
+  const { sceneFor } = await import("../../SowiaFarma/data/scenes.js");
+  assert.equal(UNCLE, "Wujek Roman");
+  assert.match(LETTERS[0].text, /Wujek Roman/);
+  const texts = [
+    ...LETTERS.map((letter) => `${letter.title} ${letter.text}`),
+    GUIDE.summary,
+    ...GUIDE.cards.map((card) => card.text),
+  ].join(" ");
+  assert.doesNotMatch(texts, /[Cc]ioci|Ciocia|\bUla\b|\bUli\b/, "bez dawnej cioci");
+  assert.match(GUIDE.summary, /Wujka Romana/);
+  const portrait = fakeContext();
+  unclePortrait(portrait, 6.62, 0.45);
+  assert.equal(portrait.calls.bad, 0);
+  assert.ok(portrait.calls.fills.includes("#5b7fc9"), "humbak");
+  assert.ok(portrait.calls.fills.includes("#e8c86a"), "słomkowy kapelusz");
+  // Portret wisi w chatce (pierwszym pokoju domu).
+  const house = fakeContext();
+  drawInterior(house, sceneFor("dom", defaultState("f-wujek")), defaultState("f-wujek"));
+  assert.ok(house.calls.fills.includes("#5b7fc9"));
 });

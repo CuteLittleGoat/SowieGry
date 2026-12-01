@@ -18,6 +18,7 @@ import {
   leaf,
   poly,
   roundRect,
+  roundRectPath,
   shade,
   shadow,
   shine,
@@ -639,6 +640,69 @@ function owlPicture(context, x, y) {
   beak(context, x + 0.8, y + 0.68, 0.035);
 }
 
+/**
+ * Portret Wujka Romana (decyzja 2026-12-01: wujek Sówki jest humbakiem) — w ramce nad parapetem w chatce: humbak
+ * w słomkowym kapeluszu farmera, z wąsami i uśmiechem, na tle morza. (x, y) — lewy górny róg ramki 1,25 × 1,05.
+ */
+export function unclePortrait(context, x, y) {
+  roundRect(context, x, y, 1.25, 1.05, 0.08, WOOD_DARK);
+  roundRect(context, x + 0.1, y + 0.1, 1.05, 0.85, 0.05, "#cdeefa", LINE * 0.7);
+  context.save();
+  roundRectPath(context, x + 0.1, y + 0.1, 1.05, 0.85, 0.05);
+  context.clip();
+  context.fillStyle = "#7cc8e8";
+  context.fillRect(x + 0.1, y + 0.72, 1.05, 0.23);
+  // Humbak: tułów z jasnym, prążkowanym brzuchem, płetwa.
+  ell(context, x + 0.64, y + 0.68, 0.42, 0.24, "#5b7fc9", LINE * 0.7);
+  ell(context, x + 0.7, y + 0.78, 0.3, 0.1, "#dff5fb", 0);
+  for (const dx of [0.55, 0.68, 0.81])
+    stroke(
+      context,
+      [
+        [x + dx, y + 0.74],
+        [x + dx + 0.02, y + 0.84],
+      ],
+      "#9fb7d6",
+      0.015,
+    );
+  context.restore();
+  // Oko, uśmiech, rumieniec i wąsy.
+  eye(context, x + 0.86, y + 0.6, 0.045);
+  context.beginPath();
+  context.arc(x + 0.95, y + 0.68, 0.06, 0.3, Math.PI - 0.5);
+  context.lineWidth = LINE * 0.6;
+  context.strokeStyle = INK;
+  context.stroke();
+  ell(context, x + 0.78, y + 0.7, 0.04, 0.025, "#ff9fb2", 0);
+  for (const side of [-1, 1])
+    stroke(
+      context,
+      [
+        [x + 1.0, y + 0.66],
+        [x + 1.0 + side * 0.05, y + 0.69],
+        [x + 1.0 + side * 0.09, y + 0.66],
+      ],
+      INK,
+      0.025,
+    );
+  // Słomkowy kapelusz farmera z czerwoną wstążką.
+  ell(context, x + 0.66, y + 0.46, 0.3, 0.06, "#e8c86a", LINE * 0.7);
+  roundRect(context, x + 0.5, y + 0.28, 0.32, 0.18, 0.08, "#e8c86a", LINE * 0.7);
+  roundRect(context, x + 0.5, y + 0.38, 0.32, 0.05, 0.02, "#e8465a", 0);
+  // Mała fontanna z grzbietu.
+  for (const side of [-1, 1])
+    stroke(
+      context,
+      [
+        [x + 0.4, y + 0.48],
+        [x + 0.4 + side * 0.06, y + 0.3],
+        [x + 0.4 + side * 0.11, y + 0.36],
+      ],
+      "#ffffff",
+      0.025,
+    );
+}
+
 // ---------- Sceny ----------
 
 function drawHouse(context, scene, state) {
@@ -675,6 +739,8 @@ function drawHouse(context, scene, state) {
     if (room.kind === "chatka") {
       windowFrame(context, x + 1.6, 0.35, 4.8, SILL_TOP + 2 - 0.45, weather);
       board(context, x + 1.4, x + 6.6, 2 + SILL_TOP);
+      // Portret Wujka Romana (humbaka) obok okna.
+      unclePortrait(context, x + 6.62, 0.45);
     } else if (room.kind === "pokoj") {
       board(context, x + 0.7, x + 5.3, 1 + SILL_TOP);
       owlPicture(context, x + 5.6, 0.35);

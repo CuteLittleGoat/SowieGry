@@ -139,17 +139,18 @@ export function createSheets(ctx) {
     const letters = [];
     for (const line of morningLines(events)) {
       const item = el("li");
+      // Ikona | tekst (siatka `.farma-lines li` — 28 px i reszta; bez finishRow, który zbiera spany w jedną kolumnę).
       item.append(el("span", "farma-line-icon", line.icon), el("span", "", line.text));
-      list.append(finishRow(item));
+      list.append(item);
       if (line.letter) letters.push(line.letter);
     }
-    // Bieżące zadanie od Cioci Uli (samouczek — sim/tutorial.js).
+    // Bieżące zadanie od Wujka Romana (samouczek — sim/tutorial.js).
     const goal = currentGoal(state);
     if (goal) {
       const item = el("li", "farma-goal");
       item.dataset.goal = goal.id;
-      item.append(el("span", "farma-line-icon", "🎯"), el("span", "", `Zadanie od Cioci Uli: ${goal.text}.`));
-      list.append(finishRow(item));
+      item.append(el("span", "farma-line-icon", "🎯"), el("span", "", `Zadanie od Wujka Romana: ${goal.text}.`));
+      list.append(item);
     }
     content.append(list);
     for (const letter of letters) {
@@ -367,7 +368,7 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
-    // Zadania od Cioci Uli (samouczek): zrobione z ✓, bieżące wyróżnione, następne — jeszcze ukryte.
+    // Zadania od Wujka Romana (samouczek): zrobione z ✓, bieżące wyróżnione, następne — jeszcze ukryte.
     const done = state.tutorial.goals || [];
     const goal = currentGoal(state);
     const goals = el("ol", "farma-goals");
@@ -381,7 +382,10 @@ export function createSheets(ctx) {
       item.dataset.goal = entry.id;
       goals.append(item);
     }
-    content.append(el("h3", "", goal ? "Zadania od Cioci Uli" : "Zadania od Cioci Uli — wszystkie zrobione!"), goals);
+    content.append(
+      el("h3", "", goal ? "Zadania od Wujka Romana" : "Zadania od Wujka Romana — wszystkie zrobione!"),
+      goals,
+    );
     const prefs = el("div", "farma-prefs");
     const toggle = (label, key) => {
       const node = el("button", "sowie-ui-toggle");

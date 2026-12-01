@@ -1,5 +1,5 @@
-// Sowia Farma — listy i pocztówki Cioci Uli (Analiza 8, rozdz. 4 i 13.7): samouczek w listach (pierwsze dni)
-// i pocztówki z rejsu z prezentem (rzadkie nasiono). List przychodzi rano dnia `day` (karta „Poranek”), każdy tylko
+// Sowia Farma — listy i pocztówki Wujka Romana (humbaka — decyzja z 2026-12-01; Analiza 8, rozdz. 4 i 13.7): samouczek
+// w listach (pierwsze dni) i pocztówki z podróży dookoła świata z prezentem (rzadkie nasiono). List przychodzi rano dnia `day` (karta „Poranek”), każdy tylko
 // raz (`state.tutorial.letters`). `gift` — przedmioty do plecaka (gdy plecak pełny — do skrzyni w domu, nic nie ginie).
 // Pełny samouczek z podpowiedziami na ekranie — etap F8.
 
@@ -8,7 +8,7 @@ export const LETTERS = Object.freeze([
     id: "list-1",
     day: 1,
     title: "Kochana Sówko!",
-    text: "Farma jest Twoja. Grządki trochę zarosły, szklarnia ma dziurę w dachu, a gołębie i dziki myślą, że to ich stołówka. Przekop ziemię motyką, posiej rzodkiewki i podlej je. Ściskam — Ciocia Ula",
+    text: "Farma jest Twoja. Grządki trochę zarosły, szklarnia ma dziurę w dachu, a gołębie i dziki myślą, że to ich stołówka. Przekop ziemię motyką, posiej rzodkiewki i podlej je. Ściskam płetwą — Wujek Roman",
     gift: Object.freeze({}),
   },
   {
@@ -49,22 +49,22 @@ export const LETTERS = Object.freeze([
   {
     id: "pocztowka-lato",
     day: 15,
-    title: "Pocztówka z rejsu",
-    text: "Pozdrowienia z ciepłych mórz! Humbaki śpiewają co wieczór. Przesyłam nasiona Sowiego słonecznika — jego kwiat patrzy za Tobą!",
+    title: "Pocztówka z ciepłych mórz",
+    text: "Pozdrowienia z ciepłych mórz! Co wieczór śpiewam z innymi humbakami. Przesyłam nasiona Sowiego słonecznika — jego kwiat patrzy za Tobą!",
     gift: Object.freeze({ "nasiona:sowiSlonecznik": 3 }),
   },
   {
     id: "pocztowka-jesien",
     day: 29,
     title: "Pocztówka z wysp",
-    text: "Tu jest ciepło, a u Ciebie pewnie liście już żółkną. W paczce trochę Tęczowego nawozu — rośliny urosną szybciej.",
+    text: "Pływam wśród wysp — tu jest ciepło, a u Ciebie pewnie liście już żółkną. W paczce trochę Tęczowego nawozu — rośliny urosną szybciej.",
     gift: Object.freeze({ "nawoz:teczowy": 3 }),
   },
   {
     id: "pocztowka-zima",
     day: 43,
     title: "Pocztówka z lodowców",
-    text: "Pingwiny pozdrawiają! Zimą pole odpoczywa, ale szklarnia i dom działają. Śpij ciepło, Sówko.",
+    text: "Pingwiny pozdrawiają, a ja chlapię między krami! Zimą pole odpoczywa, ale szklarnia i dom działają. Śpij ciepło, Sówko.",
     gift: Object.freeze({ "nasiona:jarmuz": 5 }),
   },
 ]);

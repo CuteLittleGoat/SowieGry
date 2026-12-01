@@ -179,7 +179,7 @@ export function tileInfo(state, areaId, index) {
   return parts.join(" ");
 }
 
-/** Jednolinijkowa podpowiedź nad paskiem (samouczek „w locie” — pełny samouczek w listach cioci, etap F8). */
+/** Jednolinijkowa podpowiedź nad paskiem (samouczek „w locie” — pełny samouczek w listach wujka, etap F8). */
 export function hintFor(state, { seed = null, place = "farma" } = {}) {
   // Wnętrza (etap F4): podpowiedź o tym, co się tu robi.
   if (place === "dom") {

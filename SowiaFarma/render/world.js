@@ -416,11 +416,12 @@ export function createWorldRenderer({
       particles.render(context);
       timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic));
       timed("pogoda", () =>
-        // We wnętrzach nie pada (pogoda widać za oknem — w tle z pamięci); zostaje tylko pora dnia.
+        // We wnętrzach nie pada i nie latają motyle (pogodę widać za oknem — w tle z pamięci); zostaje tylko pora dnia
+        // („wnetrze” — pogoda bez efektów).
         weather.draw(
           context,
           rect,
-          scene.kind === "farma" || scene.kind === "miasto" ? state.weather.today : "slonce",
+          scene.kind === "farma" || scene.kind === "miasto" ? state.weather.today : "wnetrze",
           {
             time,
             density: particleScale(),

@@ -152,7 +152,7 @@ test("zamówienia z tablicy: 2 na start, realizacja → Dziupaki i serduszka, Ra
   assert.deepEqual([0, 2, 3, 8, 15, 25, 40, 99].map(rankOf), [0, 0, 1, 2, 3, 4, 5, 5]);
 });
 
-test("stan domyślny: dzień 1, 50 Dziupaków, 15 nasion rzodkiewki, Monstera cioci, list nr 1; podsumowanie", () => {
+test("stan domyślny: dzień 1, 50 Dziupaków, 15 nasion rzodkiewki, Monstera wujka, list nr 1; podsumowanie", () => {
   const state = fresh();
   assert.equal(state.version, SAVE_VERSION);
   assert.equal(state.day, 1);

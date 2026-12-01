@@ -274,6 +274,16 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
 - **Dla Ciebie:** jeden test całego podglądu — **F8** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md). Twoje uwagi
   wprowadzę w F10; po akceptacji podglądu — zapis i karta w Dziupli (F9, z publikacją reguł).
 
+**2026-12-01 (Sowia Farma — Wujek Roman; Twoja korekta: „"Ciocia Ula" zmień na "Wujek Roman"… żeby "Wujek Roman" był
+humbakiem”):**
+- Farma należy teraz do **Wujka Romana — humbaka**, który płynie dookoła świata: listy („Ściskam płetwą — Wujek
+  Roman”), pocztówki z podróży, **zadania od Wujka Romana**, komunikaty i „Jak grać?”; w chatce wisi jego **portret**
+  (humbak w słomkowym kapeluszu, z wąsami). Humbak Henio z targu zostaje osobną postacią.
+- Przy okazji dwie poprawki: karta „Poranek” znów ma ikonę obok tekstu (wcześniej tekst ściskał się w wąską kolumnę)
+  i we wnętrzach nie latają motyle z pogody.
+- Testy: 498 jednostkowych, Farma — 70 przeglądarkowych. Test **F8** w `TESTY_NA_TELEFONIE.md` już mówi o Wujku
+  Romanie.
+
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
 Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);

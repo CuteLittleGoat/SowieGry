@@ -7,7 +7,7 @@
 //   2. szkodniki, które zostały na noc: gołębie wydziobują świeże nasiona, dziki cofają warzywa korzeniowe o etap;
 //   3. skrzynka sprzedaży → Dziupaki; zamówione ulepszenia gotowe; kompost dojrzewa;
 //   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole i ogród, zraszacze i kroplówka — swoje), hit dnia, nowe
-//      zamówienia na tablicy, gołębie i dziki na rano, listy cioci, dzikie nasiona przy wietrze, „bez pułapki”.
+//      zamówienia na tablicy, gołębie i dziki na rano, listy wujka, dzikie nasiona przy wietrze, „bez pułapki”.
 import { createRng } from "../../shared/engine/rng.js";
 import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
 import { sprinklerCells } from "../data/items.js";

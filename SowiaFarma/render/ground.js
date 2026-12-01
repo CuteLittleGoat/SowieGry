@@ -1054,7 +1054,7 @@ function drawHouse(context, building, state) {
   roundRect(context, x - 0.16, y + 1.62, w + 0.32, 0.16, 0.08, colors.roofDark, LINE);
   ell(context, x + w / 2, y + 1.05, 0.3, 0.3, COLORS.wall, LINE);
   ell(context, x + w / 2, y + 1.05, 0.21, 0.21, "#9fd8ef", LINE * 0.8);
-  // Sowia buzia w okienku (Ciocia Ula zostawiła sowią lampkę).
+  // Sowia buzia w okienku (Wujek Roman zostawił dla Sówki sowią lampkę).
   ell(context, x + w / 2 - 0.08, y + 1.03, 0.06, 0.06, COLORS.white, LINE * 0.6);
   ell(context, x + w / 2 + 0.08, y + 1.03, 0.06, 0.06, COLORS.white, LINE * 0.6);
   ell(context, x + w / 2 - 0.08, y + 1.04, 0.028, 0.028, INK, 0);

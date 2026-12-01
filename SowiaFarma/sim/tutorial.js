@@ -1,4 +1,4 @@
-// Sowia Farma — zadania od Cioci Uli (samouczek; Analiza 8, rozdz. 4 i 13.7 — „samouczek w listach cioci: motyka,
+// Sowia Farma — zadania od Wujka Romana (samouczek; Analiza 8, rozdz. 4 i 13.7 — „samouczek w listach wujka: motyka,
 // siew, podlewanie, zbiór, sprzedaż, sen”; etap F8). Jedno zadanie naraz, po kolei: gdy warunek jest spełniony, zadanie
 // trafia do `state.tutorial.goals`, gracz dostaje małą nagrodę (Dziupaki albo przedmioty — do plecaka, a gdy pełny —
 // do skrzyni), a gra pokazuje następne. Warunki czytają stan farmy i liczniki `state.stats` (czyste funkcje, bez strony),

@@ -171,7 +171,7 @@ export const PRICES = Object.freeze({
 // Bez pułapki (rozdz. 14): mniej niż tyle Dziupaków, nic nie rośnie i nie ma czego sprzedać → 5 nasion od Klementyny.
 export const NO_TRAP = Object.freeze({ money: 10, seeds: 5 });
 
-// Start (rozdz. 8.4): 50 Dziupaków i prezent cioci — 15 nasion rzodkiewki; na parapecie Monstera cioci.
+// Start (rozdz. 8.4): 50 Dziupaków i prezent wujka — 15 nasion rzodkiewki; na parapecie Monstera wujka.
 export const START = Object.freeze({ money: 50, gift: Object.freeze({ "nasiona:rzodkiewka": 15 }), plant: "monstera" });
 
 // Flagi funkcji (rozdz. 5.5 i 10.5): walka i mrozy wyłączone w pierwszej wersji (furtki na przyszłość).

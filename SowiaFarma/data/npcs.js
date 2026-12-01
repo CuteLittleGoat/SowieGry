@@ -4,7 +4,10 @@
 // otwarte (nie ma zegara). Dymki: krótkie (1–2 zdania), zależne od pogody i pory roku.
 
 export const TOWN_NAME = "Sowiogród";
-export const AUNT = "Ciocia Ula";
+// Właściciel farmy, który wyruszył w podróż dookoła świata: wujek Sówki — humbak Roman (decyzja właściciela
+// z 2026-12-01; wcześniej ciocia Uszatka Ula). Pisze listy i pocztówki (data/letters.js), daje zadania (sim/tutorial.js),
+// jego portret wisi w chatce (render/interior.js).
+export const UNCLE = "Wujek Roman";
 
 export const SHOPS = Object.freeze({
   kozy: {

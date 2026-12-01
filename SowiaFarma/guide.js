@@ -5,12 +5,12 @@ export const GUIDE = Object.freeze({
   id: "farma",
   title: "Sowia Farma",
   summary:
-    "Farma Cioci Uli jest teraz Twoja! Siej, podlewaj i zbieraj, sprzedawaj plony w Sowiogrodzie i rozbudowuj farmę. Nie ma zegara ani zmęczenia — dzień kończysz, kiedy chcesz.",
+    "Farma Wujka Romana (humbaka, który płynie dookoła świata) jest teraz Twoja! Siej, podlewaj i zbieraj, sprzedawaj plony w Sowiogrodzie i rozbudowuj farmę. Nie ma zegara ani zmęczenia — dzień kończysz, kiedy chcesz.",
   cards: [
     {
       id: "cel",
       title: "Cel",
-      text: "Przekop trawę, posiej nasiona, podlej je i połóż się spać. Rośliny rosną nocą. Plony sprzedasz w porcie, a za Dziupaki kupisz nasiona, lepsze narzędzia i większe pole. Na początku Ciocia Ula daje zadania krok po kroku — za każde jest mała nagroda.",
+      text: "Przekop trawę, posiej nasiona, podlej je i połóż się spać. Rośliny rosną nocą. Plony sprzedasz w porcie, a za Dziupaki kupisz nasiona, lepsze narzędzia i większe pole. Na początku Wujek Roman daje zadania krok po kroku — za każde jest mała nagroda.",
       sprite: "sowa-stoi",
     },
     {

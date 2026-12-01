@@ -1,6 +1,6 @@
 // Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny + 2 rośliny premium (Kalafior, Kozi kalafior) z poprawnymi danymi i rysunkiem,
 // unikalne identyfikatory, rośliny wielokrotne z czasem odrastania, ulepszenia w kolejności (każdy poziom droższy),
-// każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy cioci z prawdziwymi prezentami.
+// każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy wujka z prawdziwymi prezentami.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
@@ -177,7 +177,7 @@ test("ulepszenia: poziomy w kolejności (każdy droższy), koszty wskazują istn
   assert.equal(maxLevel("plot"), 3);
 });
 
-test("miasteczko, listy cioci i stworzenia: sklepy z rangą, prezenty istnieją, furtka walki zamknięta", () => {
+test("miasteczko, listy wujka i stworzenia: sklepy z rangą, prezenty istnieją, furtka walki zamknięta", () => {
   assert.deepEqual(Object.keys(SHOPS), ["kozy", "targ", "warsztat", "stolarnia", "kwiaciarnia", "gniazdko", "tablica"]);
   assert.equal(SHOPS.kwiaciarnia.rank, 2);
   assert.ok(CUSTOMERS.length >= 10);

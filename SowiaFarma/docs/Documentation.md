@@ -673,7 +673,8 @@ scared 0–1, reducedMotion, coo true})`: cień, nóżki z paluszkami (`stalk` +
   farmie; tło poza mapą `#8fd27a`); wnętrze rysuje
   `drawInterior` zamiast terenu, budynków i drzew; w klatce miejsca nazwane (`scene.slots`) rysuje `drawSlot` (zamiast
   `drawAreaTile`) pod rośliną; szkodniki i dzikie nasiona tylko na farmie; tło poza mapą — `#6fae5c` na farmie, `#5a4030`
-  we wnętrzu; we wnętrzu warstwa pogody dostaje „słońce” (zostaje tylko pora dnia — deszcz widać za oknem) (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
+  we wnętrzu; we wnętrzu warstwa pogody dostaje „wnetrze” — pogodę bez efektów (zostaje tylko pora dnia — deszcz i słońce widać za
+  oknem, motyle nie latają po pokoju) (`stats().terrainBuilds`); w klatce — jedno `drawImage` widocznego kawałka bez wygładzania, a transformacja świata ma przesunięcie zaokrąglone do pełnych pikseli płótna (kopiowanie 1:1); `draw({...})` (płótno nieprzezroczyste — `getContext("2d", {alpha: false})`, bez czyszczenia, bo klatka zawsze zamalowuje cały ekran): tło poza mapą `#6fae5c` (tylko gdy ekran wychodzi poza mapę) → teren → budynki, obiekty,
   drzewa → grządki (rzędami z góry; na kafelkach w zasięgu urządzenia z ręki — `coverage` — nakładka: zaokrąglony
   kwadrat 0,88 kafelka z promieniem 0,16, zraszacz `rgba(92, 200, 232, 0.38)`, strach `rgba(167, 123, 217, 0.32)`,
   pod urządzeniami i roślinami) z urządzeniami, roślinami i znaczkami → dzikie nasiona → gołębie, dziki i uciekające
@@ -1029,7 +1030,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   z „Szerokim paskiem” 4) z ikoną przedmiotu (`picture(key)`) i liczbą, plecak (`bagIcon(status)`) z `data-status`
   (`bagStatus`: `ok` / `prawie` / `pelny`) i znaczkiem `.farma-bag-badge` — liczba wolnych miejsc przy „prawie”, „!” przy
   pełnym; `aria-label` „Plecak (wolne miejsca: N)” / „Plecak (pełny)”.
-- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia + karty listów
+- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow` — + karty listów
   z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
   więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (F6: pasek zapełnienia
   `capacity("Plecak", zajęte, pojemność, status)` — napis „Plecak: 7 / 12 miejsc · prawie pełny / · pełny!” i kreska

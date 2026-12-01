@@ -83,7 +83,7 @@ export function defaultState(seed = newSeed()) {
     savedAt: 0,
   };
   syncAreas(state);
-  // Monstera Cioci Uli na parapecie (rośnie, trzeba ją podlewać co 2–3 dni).
+  // Monstera Wujka Romana na parapecie (rośnie, trzeba ją podlewać co 2–3 dni).
   const slot = state.areas.dom.slots[slotIndex(state, "dom", "parapet-1")];
   Object.assign(slot, { plant: START.plant, age: 4, harvests: 0, sown: 0, dry: 0 });
   const events = morning(state, { first: true });
@@ -236,7 +236,7 @@ export function loadState(input) {
     features: { ...FEATURES, ...(isObject(raw.features) ? raw.features : {}) },
     abilities: strings([...(Array.isArray(raw.abilities) ? raw.abilities : []), "hoot"]),
     adventure: raw.adventure ?? null,
-    // `goals` — zrobione zadania od Cioci Uli (sim/tutorial.js, etap F8).
+    // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,
       letters: strings(tutorial.letters),

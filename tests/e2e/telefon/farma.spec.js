@@ -1,4 +1,4 @@
-// Sowia Farma (Analiza 8, etap F2 — podgląd bez zapisu) na telefonach: start (Poranek z listem cioci, HUD, pasek,
+// Sowia Farma (Analiza 8, etap F2 — podgląd bez zapisu) na telefonach: start (Poranek z listem wujka, HUD, pasek,
 // kafelek ≥ 40 px, nic nie wychodzi poza ekran), stuknięcie i przeciąganie palcem po grządkach (przekop, siew,
 // podlewanie), sen („Kończysz dzień?” → noc → Poranek, wzrost, deszcz podlewa pole), zbiór i miasteczko (targ, Kozi
 // Sklepik, Warsztat — konewka gotowa rano), gołąb i dziki („Hu-hu!”), wnętrze domu (doniczka stoi dnem na parapecie
@@ -67,7 +67,7 @@ async function dragRow(page, x0, x1, y) {
   await farm(page, () => window.SowiaFarma.settle());
 }
 
-test("Sowia Farma: start — Poranek z listem cioci, HUD i pasek w oknie, kafelek ≥ 40 px, bez zapisu w bazie", async ({
+test("Sowia Farma: start — Poranek z listem wujka, HUD i pasek w oknie, kafelek ≥ 40 px, bez zapisu w bazie", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
@@ -156,7 +156,7 @@ test("Sowia Farma: stuknięcie przekopuje, przeciągnięcie palcem po 4 grządka
   await dragRow(page, 6, 9, 13);
   for (let index = 12; index < 16; index += 1) expect((await tileOf(page, "pole", index)).wet).toBe(1);
   const state = await farm(page, () => window.SowiaFarma.state());
-  // 15 − 4 posiane + 5 w nagrodę za zadanie od Cioci Uli „Podlej 4 grządki” (samouczek F8).
+  // 15 − 4 posiane + 5 w nagrodę za zadanie od Wujka Romana „Podlej 4 grządki” (samouczek F8).
   expect(state.bag["nasiona:rzodkiewka"]).toBe(16);
   expect(state.can).toBe(6);
   await expect(page.locator("[data-bar] [data-water]")).toHaveText("6");
@@ -596,12 +596,12 @@ test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farm
   expect(errors).toEqual([]);
 });
 
-test("Sowia Farma: F8 — zadania od Cioci Uli, festyn w Sowiogrodzie, dach z Gniazdka, zima i muzyka według miejsca", async ({
+test("Sowia Farma: F8 — zadania od Wujka Romana, festyn w Sowiogrodzie, dach z Gniazdka, zima i muzyka według miejsca", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
   await openFarm(page, testInfo, "&poranek=0");
-  // Zadania od Cioci Uli: w mapie bieżące zadanie; przekop 4 grządek je kończy (nagroda) i pokazuje następne.
+  // Zadania od Wujka Romana: w mapie bieżące zadanie; przekop 4 grządek je kończy (nagroda) i pokazuje następne.
   await page.locator("[data-map]").click();
   await expect(page.locator('.farma-goals [data-goal="kopanie"].is-current')).toBeVisible();
   await page.locator(".farma-sheet").getByRole("button", { name: "Zamknij" }).first().click();

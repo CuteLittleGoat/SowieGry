@@ -339,13 +339,13 @@ function fade() {
 }
 
 function refresh() {
-  // Zadania od Cioci Uli (samouczek, etap F8): spełnione — nagroda i następne zadanie w komunikacie.
+  // Zadania od Wujka Romana (samouczek, etap F8): spełnione — nagroda i następne zadanie w komunikacie.
   for (const goal of checkGoals(state)) {
     const reward = [
       goal.reward.money ? `+${dziupaki(goal.reward.money)}` : "",
       ...Object.entries(goal.reward.items || {}).map(([key, count]) => `${count} × ${itemInfo(key).name}`),
     ].filter(Boolean);
-    toast(`Zadanie od Cioci Uli zrobione: ${goal.text}! ${reward.join(", ")}`);
+    toast(`Zadanie od Wujka Romana zrobione: ${goal.text}! ${reward.join(", ")}`);
     play("rekord", { volume: 0.35 });
     const next = currentGoal(state);
     if (next) toast(`Następne zadanie: ${next.text}.`);
@@ -555,7 +555,7 @@ function actAt(x, y) {
     if (spot.building.shop) openShop(spot.building.shop);
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
-  else if (spot.kind === "gate") toast("Brama do Lasu. Ciocia Ula prosiła, żeby na razie tam nie chodzić.");
+  else if (spot.kind === "gate") toast("Brama do Lasu. Wujek Roman prosił, żeby na razie tam nie chodzić.");
 }
 
 function useObject(object) {
@@ -577,7 +577,7 @@ function useObject(object) {
   } else if (object.kind === "mailbox") {
     const letters = (state.report?.events || []).filter((event) => event.type === "letter");
     if (letters.length) sheets.morning(state.report.events);
-    else toast("Skrzynka na listy jest pusta. Listy od Cioci Uli przychodzą rano.");
+    else toast("Skrzynka na listy jest pusta. Listy od Wujka Romana przychodzą rano.");
   } else if (object.kind === "shipbox") {
     let count = 0;
     for (const key of Object.keys(state.bag))
@@ -595,7 +595,7 @@ function useObject(object) {
   } else if (object.kind === "stove" || object.kind === "table") {
     toast("Kuchnia czeka na przepisy Śnieżnej — gotowanie przyjdzie w drugim etapie gry.");
   } else if (object.kind === "armchair") {
-    toast("Ulubiony fotel Cioci Uli. Jeszcze pachnie herbatą z miętą.");
+    toast("Ulubiony fotel Wujka Romana — trochę za mały na humbaka, ale wujek go uwielbiał. Pachnie morską bryzą.");
   } else if (object.kind === "composter") {
     const result = collectCompost(state);
     toast(

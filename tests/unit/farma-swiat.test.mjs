@@ -206,7 +206,7 @@ test("teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza (t
   assert.equal(lines[4].text, "Na świeżych nasionach siedzą 2 gołębie — stuknij, żeby przepędzić.");
   assert.match(lines[5].text, /340 Dziupaków/);
   assert.equal(lines[6].letter.id, "list-1");
-  // Pierwszy poranek: list cioci i pogoda, bez listy wszystkich roślin roku.
+  // Pierwszy poranek: list wujka i pogoda, bez listy wszystkich roślin roku.
   assert.ok(!state.report.events.some((event) => event.type === "unlocked"));
   assert.deepEqual(sleepSummary(state), ["Niepodlane: 1 roślina (nie uschną, tylko jutro nie urosną)."]);
   state.pests.pigeons = [{ areaId: "pole", index: 0 }];
