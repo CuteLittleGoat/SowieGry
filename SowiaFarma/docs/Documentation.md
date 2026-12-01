@@ -1255,3 +1255,18 @@ pełna pogoda) i F8 (pory roku, festyny, zadania od Wujka Romana, personalizacja
 testów właściciela** (test „Farma — pełny podgląd” w `Analizy/TESTY_NA_TELEFONIE.md`); F9 — zapis i karta w Dziupli
 (po akceptacji podglądu i publikacji reguł); F10 — poprawki po testach; F11 — audyt kodu. Na później (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
+
+**Rzeczy Farmy za Wypluffki (etap W8, po F9) — użyć gotowego mechanizmu „zapasów”** (Analiza 8, rozdz. 15.3; Analiza 7b,
+rozdz. 12.5; wdrożony 2026-12-01 przy Sowich Trójkach — przeczytane 2026-12-01, nie budować drugiego):
+
+- Katalog `shared/meta/wypluffki.js`: `farma:nasiona-kalafior` ma już `powtarzalny: true, paczka: 10`; w W8 narzędzia
+  (`farma:konewka-czajniczek`, `farma:konewka-humbak`, `farma:motyka-zlota`, `farma:sierp-ksiezyc`) dostaną
+  `powtarzalny: true, paczka: 50` (= `PREMIUM_TOOLS[…].uses`), Wypluffkowy nawóz — `powtarzalny: true, paczka: 10`;
+  rzeczy „tylko wygląd” zostają jednorazowe. Nazw pól `zapasy`, `paczka`, `powtarzalny`, `zapas` i formatu wyciągu nie
+  zmieniać — czytają je Trójki, Butik i panel admina.
+- Odbiór w Farmie: przy wejściu do gry i po powrocie z Butiku `await cloud.bank.load({ fresh: true })` (strona gry nie ma
+  nasłuchu portfela), potem dla każdego zapasu Farmy > 0 — najpierw `useStock(key, liczba)` (transakcja w banku), po
+  sukcesie `grantPremiumSeeds(state, id)` (paczki po 10 nasion) albo `grantPremium(state, id, uses)` (`sim/actions.js`)
+  i **od razu zapis stanu Farmy** (`immediate`); w stanie gry warto zapisać identyfikator odbioru, żeby domknąć okno
+  między transakcją a zapisem. Kolejność „zdejmij z zapasu, potem dodaj do gry” chroni przed podwójnym odbiorem na
+  dwóch telefonach.

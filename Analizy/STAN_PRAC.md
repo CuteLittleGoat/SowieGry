@@ -299,6 +299,14 @@ humbakiem”):**
   zatrzyma ich tak samo — zapisane w kodzie i dokumentacji.
 - Nowy test przeglądarkowy (5 telefonów) pilnuje pauzy w locie.
 
+**2026-12-01 (Sowia Farma — przed W8: mechanizm „zapasów” z Sowich Trójek; Twoja informacja: „Zapoznaj się z nim przed
+etapem W8”):**
+- Przeczytane: Analiza 8, rozdz. 15.3 (i Analiza 7b, rozdz. 12.5). W W8 Farma użyje tego samego mechanizmu: nasiona
+  Kalafiora (już `powtarzalny`, paczka 10), narzędzia za Wypluffki (paczki po 50 użyć) i Wypluffkowy nawóz (paczka 10)
+  trafiają do zapasu w portfelu, a Farma odbiera je przy wejściu (`useStock`, potem dodanie do gry i natychmiastowy
+  zapis). Plan zapisany w `SowiaFarma/docs/Documentation.md` (rozdz. 13). Zmiany z Trójek niczego w Farmie nie psują —
+  testy Farmy przechodzą na najnowszym `main`.
+
 **2026-12-01 (Sowie Trójki — drugi etap; Twoje polecenie: „Zajmij się dodaniem nowych plansz, wprowadzeniem trybu
 endless oraz dodaniem do zakupu Ruchu za Wypluffki.”):**
 - **90 poziomów zamiast 45** — trzy nowe rozdziały: **Sowi Las** (46–60) z nową przeszkodą **Dymek Pracu** (szara
