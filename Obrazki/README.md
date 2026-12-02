@@ -25,7 +25,7 @@ fioletowy storczyk (60 gwiazdek) i kozioł z profilu (poziom 45 — trzy pierwsz
 **Zdjęcia za Sowią Farmę (2026-12-01, etap F9; Analiza 8 rozdz. 15.2, decyzja 15 — „także warchlaki i gołębie”):**
 nr 59–64 — sowa jarzębata na płocie (15 zebranych plonów), warchlak na grzbiecie mamy (10 przepędzonych gołębi
 i dzików), gołąb o pomarańczowym oku (30 przepędzonych), dwie kózki z farmy (10 zamówień z tablicy), świeże rzodkiewki
-(15 gatunków roślin) i pole słoneczników o świcie (57. dzień farmy — cały rok). Warchlak i gołąb mają nowy rodzaj
+(15 gatunków roślin) i pole słoneczników o świcie (113. dzień farmy — cały rok; do 2026-12-02 — 57. dzień). Warchlak i gołąb mają nowy rodzaj
 w filtrze Galerii: **Farma**. Zdjęcia pobrane z serwisu Pexels (CDN `images.pexels.com`), wykadrowane do 4:3 i zapisane
 jako progresywne JPEG 1200 × 900 (jakość 82); miniatury: `node scripts/make-thumbs.cjs <pliki>`.
 

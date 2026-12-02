@@ -2,7 +2,7 @@
 // funkcjami co gra (bez strony i rysowania), żeby ustawić ceny i sprawdzić kamienie milowe (pierwsza lepsza konewka
 // ok. 8.–12. dnia, telewizor ok. 10.–15., pełne pole ok. 60.–80.) i brak „pułapki” bez pieniędzy. Symulator nie chodzi
 // po mapie — robi czynności od razu (w grze Sówka podlatuje), a do miasteczka „teleportuje się”.
-import { AREAS, calendarOf, seasonOf } from "../config.js";
+import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
 import { itemInfo } from "../data/items.js";
 import { PLANTS, inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
 import { costOf } from "../data/upgrades.js";
@@ -165,7 +165,7 @@ function buyUpgrades(state) {
 /** Najlepsze nasiona dla miejsca: najpierw potrzebne do ulepszeń i zamówień, potem najbardziej opłacalne. */
 function seedChoice(state, areaId, need) {
   const season = seasonOf(state.day);
-  const left = 14 - calendarOf(state.day).seasonDay + 1;
+  const left = SEASON_DAYS - calendarOf(state.day).seasonDay + 1;
   const offers = shopOffers(state, "kozy").filter((offer) => offer.plant);
   const options = offers
     .map((offer) => plantById(offer.plant))

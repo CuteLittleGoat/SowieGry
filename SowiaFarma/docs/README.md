@@ -37,7 +37,7 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
   roślin), **Sowi strażnik** (przepędź 50 gołębi i dzików), **Przyjaciółka Sowiogrodu** (zdobądź 5. Rangę). Osiągnięcie
   **Pierwsze kroki** wymaga teraz zagrania w każdą z **siedmiu** gier (kto je już ma — zostaje).
 - **Galeria Sów:** 6 nowych zdjęć za Farmę — sowa na płocie (15 plonów), warchlak (10 przepędzonych gołębi i dzików),
-  gołąb (30 przepędzonych), dwie kózki (10 zamówień), rzodkiewki (15 gatunków roślin) i pole słoneczników (57. dzień —
+  gołąb (30 przepędzonych), dwie kózki (10 zamówień), rzodkiewki (15 gatunków roślin) i pole słoneczników (113. dzień —
   cały rok na farmie). W Galerii jest nowy filtr **„Farma”** (warchlak i gołąb).
 - **Sowia Dziupla — półka:** roślinki z Farmy w doniczkach — Rzodkiewka (pierwszy plon), Truskawka z Farmy (50 plonów),
   Słonecznik (10 gatunków), Lawenda (3. Ranga), Sowi słonecznik (25 gatunków). Stawiasz je w **Dekoratorze** (grupa
@@ -107,7 +107,9 @@ kwiaty w skrzynkach.
   z powrotem na farmę. Sówka chodzi i lata po pokoju tak samo jak po farmie.
 - **Dom:** u góry ściana z oknem (za oknem widać dzisiejszą pogodę) i **parapet z doniczkami**. Stuknij doniczkę —
   Sówka podleci i ją podleje (starczy na 3 noce), zbierze sadzonkę albo kwiat, a pustą obsadzi wybraną sadzonką.
-  **Skrzynia** (odkładanie plonów i wyjmowanie), **miejsce do spania** i **drzwi**. Rozbudowa domu w Stolarni dokłada
+  **Skrzynia** (odkładanie plonów i wyjmowanie), **miejsce do spania**, **kalendarz** na ścianie (z lewej strony okna —
+  stuknij: dzień, ile dni do następnej pory roku, najbliższy festyn i wszystkie dni tej pory roku) i **drzwi**.
+  Rozbudowa domu w Stolarni dokłada
   pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go), **Kuchnia** (parapet na
   3 doniczki), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
   z Przytulnego Gniazdka (tapeta, dywan, lampa, miejsce do spania) widać w domu.
@@ -122,7 +124,8 @@ kwiaty w skrzynkach.
   wujka już stoi na parapecie).
 - Roślina rośnie przez noc, jeśli była podlana. **Rośliny wielokrotne** (groszek, pomidor, truskawka…) po zbiorze
   zostają i owocują znowu.
-- **Pory roku** (po 14 dni): wiosna, lato, jesień, zima. Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
+- **Pory roku** (po 28 dni — od 2 grudnia 2026 dwa razy dłuższe): wiosna, lato, jesień, zima. Który jest dzień i kiedy
+  zmieni się pora roku, pokazuje **kalendarz na ścianie w domu** (stuknij go). Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
   porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop” albo motyka na pasku → stuknij roślinę) i posadzić w szklarni.
 - **Doniczki w domu** podlewasz co 2–3 dni (jedno podlanie starcza na 3 noce). Dorosła roślina daje sadzonki albo kwiaty.
 - **Jakość plonów:** ★ zwykła, ★★ srebrna (+25% ceny), ★★★ złota (+50%) — szansa rośnie, gdy roślina była podlewana
@@ -163,11 +166,15 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
 
 - **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy. Po zakupie („Kup” albo „×5”) gra pisze
   „Kupione: 5 × … — w plecaku”, przy towarze widać, ile już masz w plecaku, a kupione nasiona od razu są wybrane na pasku.
+  **Gdy plecak jest pełny**, sklep od razu to pokazuje („Plecak pełny…”), a przy rzeczach, które się nie zmieszczą, zamiast
+  „Kup” jest nieaktywny przycisk **„Brak miejsca”** — Dziupaki nie znikają. Zrób miejsce (odłóż plony do skrzyni w domu
+  albo sprzedaj na targu) i wróć. Nasiona, które już masz w plecaku, można dokupić (dokładają się do stosu).
 - **Targ w porcie** (humbak Henio) — sprzedaż plonów od razu; **hit dnia** jest o połowę droższy; **„Sprzedaj wszystkie
   plony”** jednym stuknięciem.
 - **Warsztat Pójdźki** (Pola) — lepsze narzędzia (miedziane, srebrne, złote, tęczowe: większy obszar), zraszacze,
   strachy, płot, skrzynka sprzedaży, kompostownik. **Gotowe następnego ranka.**
 - **Stolarnia Puchacza** (Bartek) — większe pole i ogród, naprawa i rozbudowa szklarni, rozbudowa domu (telewizor!).
+  Pole rośnie od 4 × 4 aż do **14 × 10 (140 grządek)** — sięga wtedy pod płot, a szklarnia od 8 aż do **80 miejsc**.
 - **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”) za Dziupaki
   i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
   większy plecak) i **Kwiaciarnię Płomykówki** (rośliny do domu), a także nowe nasiona.

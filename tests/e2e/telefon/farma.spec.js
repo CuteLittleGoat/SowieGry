@@ -407,8 +407,10 @@ test("Sowia Farma: gołąb na grządce i dziki pod płotem — stuknięcie, „H
   expect(pests.shooed.pigeons).toBe(1);
   expect((await tileOf(page, "pole", 13)).plant).toBe("rzodkiewka");
   await expect(page.locator("[data-hint]")).toContainText("Dziki");
-  await farm(page, () => window.SowiaFarma.focus(12, 6));
-  await clickTile(page, 13, 4);
+  // Dziki drzemią pod płotem (od 2026-12-02 nad ogrodem — największe pole sięga pod płot).
+  const boars = await farm(page, () => window.SowiaFarma.scene().boarsAt);
+  await farm(page, ([x]) => window.SowiaFarma.focus(x + 1, 6), [boars.x]);
+  await clickTile(page, boars.x + 1, boars.y);
   pests = await farm(page, () => window.SowiaFarma.pests());
   expect(pests.boars).toBeNull();
   expect(pests.shooed.boars).toBe(1);
@@ -775,7 +777,7 @@ test("Sowia Farma: F8 — zadania od Wujka Romana, festyn w Sowiogrodzie, dach z
   // Zima: farma rysuje się w śniegu (nowe tło), bez błędów.
   const before = await farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0);
   await farm(page, () => {
-    window.SowiaFarma.setDay(45);
+    window.SowiaFarma.setDay(87); // zima (od 2026-12-02 pora roku ma 28 dni)
     window.SowiaFarma.focus(3, 21);
   });
   await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().terrainBuilds || 0)).toBeGreaterThan(before);
@@ -886,5 +888,62 @@ test("Sowia Farma: uwagi testera — motyka na roślinie: „Wykop”; zakup „
     "w plecaku: 5",
   );
   await expect(page.locator('[data-item="nasiona:salata"]')).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: pełny plecak blokuje zakup w sklepie — „Brak miejsca”, Dziupaki zostają (uwaga 2026-12-02)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  // Plecak 12/12: stos nasion rzodkiewki i 11 różnych plonów.
+  await farm(page, () => {
+    const keys = ["marchew", "salata", "groszek", "ziemniak", "truskawka", "pomidor", "ogorek", "papryka", "cukinia"];
+    for (const key of [...keys, "kukurydza", "arbuz"]) window.SowiaFarma.give(`plon:${key}`, 3);
+    window.SowiaFarma.setMoney(500);
+    window.SowiaFarma.enter("miasto");
+  });
+  await tapShop(page, "kozy");
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.locator("[data-shop-full]")).toContainText("Plecak pełny");
+  // Nowe nasiona się nie zmieszczą — przyciski nieaktywne; nasiona rzodkiewki (stos w plecaku) — można dokupić.
+  await expect(sheet.locator('[data-buy="nasiona:salata"]')).toBeDisabled();
+  await expect(sheet.locator('[data-buy="nasiona:salata"]')).toHaveText("Brak miejsca");
+  await expect(sheet.locator('[data-buy5="nasiona:salata"]')).toBeDisabled();
+  await sheet.locator('[data-buy="nasiona:salata"]').click({ force: true });
+  let state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.money).toBe(500);
+  expect(state.bag["nasiona:salata"]).toBeUndefined();
+  await expect(sheet.locator('[data-buy5="nasiona:rzodkiewka"]')).toBeEnabled();
+  await sheet.locator('[data-buy5="nasiona:rzodkiewka"]').click();
+  state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.bag["nasiona:rzodkiewka"]).toBe(20);
+  expect(state.money).toBeLessThan(500);
+  expect(errors).toEqual([]);
+});
+
+test("Sowia Farma: kalendarz w Sowim Domu — dzień, zmiana pory roku i festyn (uwaga 2026-12-02)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  const calendar = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "calendar"));
+  expect(calendar).toMatchObject({ x: 0, y: 0, h: 2 });
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [calendar.x, 4]);
+  await clickTile(page, calendar.x, calendar.y + 1);
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.getByRole("heading", { name: "Kalendarz · Wiosna" })).toBeVisible();
+  await expect(sheet.locator("[data-calendar-today]")).toHaveText("1");
+  await expect(sheet.locator("[data-calendar-change]")).toHaveText("Lato za 28 dni — od dnia 29.");
+  await expect(sheet.locator(".farma-calendar-day")).toHaveCount(28);
+  await expect(sheet).toContainText("Święto Kwiatów: za 9 dni");
+  await sheet.locator(".sowie-ui-sheet-actions").getByRole("button", { name: "Zamknij" }).click();
+  await expect(sheet).toHaveCount(0);
+  // Ostatni dzień wiosny: jutro lato.
+  await farm(page, () => window.SowiaFarma.setDay(28));
+  await clickTile(page, calendar.x, calendar.y + 1);
+  await expect(sheet.locator("[data-calendar-change]")).toHaveText("Jutro zaczyna się lato (dzień 29)!");
+  await expect(sheet.locator("[data-calendar-today]")).toHaveText("28");
   expect(errors).toEqual([]);
 });

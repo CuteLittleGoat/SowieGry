@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRng } from "../../shared/engine/rng.js";
-import { PESTS } from "../../SowiaFarma/config.js";
+import { FESTIVAL_DAY, PESTS, SEASON_DAYS } from "../../SowiaFarma/config.js";
 import { tileAt } from "../../SowiaFarma/sim/areas.js";
 import { advanceDay, growNight, isStuck, morningWater } from "../../SowiaFarma/sim/day.js";
 import { orderUpgrade, shipToBox } from "../../SowiaFarma/sim/economy.js";
@@ -97,14 +97,14 @@ test("deszcz podlewa pole i ogród, ale nie szklarnię i dom; zraszacz — tylko
 
 test("pory roku usypiają rośliny bez więdnięcia; furtka „mróz” wyłączona (włączona — tylko w testach)", () => {
   const state = fresh();
-  state.day = 15; // lato
+  state.day = 29; // lato
   plant(state, "pole", 0, { plant: "rzodkiewka", wet: 1, age: 1 });
   plant(state, "pole", 1, { plant: "truskawka", wet: 1, age: 1 });
   const night = growNight(state, createRng("x"));
   assert.equal(tileAt(state, "pole", 0).age, 1, "wiosenna rzodkiewka latem śpi");
   assert.equal(tileAt(state, "pole", 1).age, 2, "truskawka rośnie wiosną i latem");
   assert.equal(night.slept, 1);
-  state.day = 43; // zima
+  state.day = 85; // zima
   growNight(state, createRng("x"));
   assert.equal(tileAt(state, "pole", 0).plant, "rzodkiewka", "zimą bez mrozu nic nie umiera");
   growNight(state, createRng("x"), { features: { frost: true } });
@@ -114,7 +114,7 @@ test("pory roku usypiają rośliny bez więdnięcia; furtka „mróz” wyłącz
 
 test("upał przyspiesza podlane rośliny lata; nawóz kompost — o dzień szybciej raz", () => {
   const state = fresh();
-  state.day = 16;
+  state.day = 30; // lato
   state.weather.today = "upal";
   plant(state, "pole", 0, { plant: "pomidor", wet: 1 });
   plant(state, "pole", 1, { plant: "pomidor", wet: 1, boost: 1, fert: "kompost" });
@@ -175,8 +175,9 @@ test("pogoda: ta sama z tym samym ziarnem, ≤ 3 dni deszczu z rzędu, ≥ 1 opa
           days.slice(index - 6, index + 1).some(isPrecipitation),
           `${seed}: tydzień bez opadów do dnia ${index + 1}`,
         );
-      if ((index % 14) + 1 === 10) assert.equal(value, "slonce", `${seed}: festyn w dniu ${index + 1}`);
-      const season = ["wiosna", "lato", "jesien", "zima"][Math.floor(index / 14) % 4];
+      if ((index % SEASON_DAYS) + 1 === FESTIVAL_DAY)
+        assert.equal(value, "slonce", `${seed}: festyn w dniu ${index + 1}`);
+      const season = ["wiosna", "lato", "jesien", "zima"][Math.floor(index / SEASON_DAYS) % 4];
       if (value === "snieg") assert.equal(season, "zima");
       if (value === "tecza") assert.ok(isRainy(days[index - 1]), "tęcza tylko po deszczu");
     });
@@ -304,6 +305,6 @@ test("Tryb Przytulny: 60 nocy bez szkodników; bez pułapki — Klementyna daje 
   const { state: rescued, events } = advanceDay(broke);
   assert.ok(events.some((event) => event.type === "gift" && event.count === 5));
   assert.equal(rescued.bag["nasiona:rzodkiewka"], 5);
-  broke.day = 44; // zima — prezent na tę porę roku
+  broke.day = 86; // zima — prezent na tę porę roku
   assert.equal(advanceDay(broke).state.bag["nasiona:jarmuz"], 5);
 });

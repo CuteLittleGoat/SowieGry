@@ -4,6 +4,7 @@
 // półki, podłogi, meble, drzwi, staw) — raz do płótna z pamięci (render/world.js, „podłoże z pamięci”); `drawSlot`
 // rysuje w klatce to, co zmienia się z zapisem (pusta doniczka, kropelka „podlana”, donica palmiarni, liść w stawie).
 // Jednostki świata: 1 = kafelek.
+import { SEASON_DAYS, calendarOf } from "../config.js";
 import { DECOR } from "../data/items.js";
 import { ROOM_W } from "../data/scenes.js";
 import {
@@ -630,6 +631,52 @@ function rug(context, decor, x, y, w, h) {
   }
 }
 
+// Kolor górnego paska kalendarza według pory roku.
+export const CALENDAR_COLORS = Object.freeze({
+  wiosna: "#7cc96a",
+  lato: "#f4c542",
+  jesien: "#ff9d4d",
+  zima: "#8fc3ea",
+});
+
+/**
+ * Kalendarz na ścianie chatki (uwaga z 2026-12-02): kartka z paskiem w kolorze pory roku, dwa kółka zawieszki, duży
+ * numer dnia pory roku i „z 28” pod spodem, a na dole kreska postępu pory roku. (x, y) — lewy górny róg obiektu
+ * (kafelek); rysunek 1,3 × 1,6 kafelka.
+ */
+export function wallCalendar(context, x, y, day = 1) {
+  const { season, seasonDay } = calendarOf(day);
+  const left = x + 0.12;
+  const top = y + 0.32;
+  const w = 1.3;
+  const h = 1.55;
+  shadow(context, left + w / 2, top + h + 0.02, w * 0.4, 0.05);
+  roundRect(context, left, top, w, h, 0.08, "#fffaf2");
+  roundRect(context, left, top, w, 0.36, 0.08, CALENDAR_COLORS[season] || CALENDAR_COLORS.wiosna);
+  for (const rx of [left + 0.32, left + w - 0.32]) {
+    ell(context, rx, top + 0.02, 0.07, 0.07, "#c9c3d3", LINE * 0.6);
+    stroke(
+      context,
+      [
+        [rx, top - 0.1],
+        [rx, top + 0.06],
+      ],
+      INK,
+      0.035,
+    );
+  }
+  context.fillStyle = INK;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `700 0.62px Fredoka, system-ui, sans-serif`;
+  context.fillText(String(seasonDay), left + w / 2, top + 0.84);
+  context.font = `700 0.22px Fredoka, system-ui, sans-serif`;
+  context.fillText(`z ${SEASON_DAYS}`, left + w / 2, top + 1.2);
+  // Postęp pory roku.
+  roundRect(context, left + 0.16, top + h - 0.22, w - 0.32, 0.08, 0.04, "#e6dccc", 0);
+  roundRect(context, left + 0.16, top + h - 0.22, (w - 0.32) * (seasonDay / SEASON_DAYS), 0.08, 0.04, INK, 0);
+}
+
 function owlPicture(context, x, y) {
   roundRect(context, x, y, 1.6, 1.2, 0.08, WOOD_DARK);
   roundRect(context, x + 0.12, y + 0.12, 1.36, 0.96, 0.05, "#dff5fb", LINE * 0.7);
@@ -796,6 +843,7 @@ function drawHouse(context, scene, state) {
     else if (object.kind === "armchair") armchair(context, object);
     else if (object.kind === "stove") stove(context, object.x, object.y);
     else if (object.kind === "table") kitchenTable(context, object);
+    else if (object.kind === "calendar") wallCalendar(context, object.x, object.y, state.day || 1);
     else if (object.kind === "exit") exitDoor(context, object.x, object.y);
   }
 }

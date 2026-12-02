@@ -6,10 +6,11 @@ export const GAME_ID = "farma";
 export const SAVE_VERSION = 1;
 export const GAME_NAME = "Sowia Farma";
 
-// Kalendarz (rozdz. 5.5): 4 pory roku po 14 dni, rok = 56 dni gry. Dzień 1 = 1. dzień wiosny.
+// Kalendarz (rozdz. 5.5): 4 pory roku po 28 dni, rok = 112 dni gry. Dzień 1 = 1. dzień wiosny. Uwaga użytkownika
+// z 2026-12-02: „Pora roku mają 2x dłużej.” (wcześniej po 14 dni, rok = 56 dni).
 export const SEASONS = Object.freeze(["wiosna", "lato", "jesien", "zima"]);
 export const SEASON_NAMES = Object.freeze({ wiosna: "Wiosna", lato: "Lato", jesien: "Jesień", zima: "Zima" });
-export const SEASON_DAYS = 14;
+export const SEASON_DAYS = 28;
 export const YEAR_DAYS = SEASON_DAYS * SEASONS.length;
 
 /** Pora roku dnia `day` (1, 2, …). */
@@ -18,7 +19,7 @@ export function seasonOf(day) {
   return SEASONS[index];
 }
 
-/** Dzień pory roku (1–14) i rok (1, 2, …) dnia `day`. */
+/** Dzień pory roku (1–28) i rok (1, 2, …) dnia `day`. */
 export function calendarOf(day) {
   const value = Math.max(1, Math.floor(day)) - 1;
   return {

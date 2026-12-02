@@ -125,7 +125,7 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 64 fotograf
         farmaShooed: 30,
         farmaOrders: 10,
         farmaSpecies: 15,
-        farmaDays: 57,
+        farmaDays: 113,
         farmaVisits: 1,
         // Od E9d: liczniki z całych biegów (Akademia przyzna z nich osiągnięcia — zdjęcia 8 i 30 wymagają ich liczby).
         leaves: 1000,

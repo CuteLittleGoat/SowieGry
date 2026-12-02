@@ -918,3 +918,19 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
 - Dopiski: Analiza 8 (rozdz. 10.5 i 11.2), Analiza 7b (rozdz. 10 — ekwipunek za Wypluffki zależny od klasy),
   `SowiaFarma/docs/Documentation.md` (rozdz. 13), `UWAGI_WLASCICIELA.md` (N4a–N4f).
 
+**2026-12-02 (Sowia Farma — poprawki po uwagach użytkownika, F10 — pierwsza runda):**
+- **Pory roku 2× dłuższe:** 28 dni (rok — 112 dni). Pocztówki wujka przychodzą pierwszego dnia każdej pory roku
+  (29, 57, 85), festyn dalej 10. dnia. Cele zależne od dnia przeliczone (zdjęcie „Pole słoneczników” — dzień 113,
+  ozdoby Dziupli — 29 i 57). Uwaga: istniejąca farma liczy dalej ten sam dzień, więc po zmianie pora roku może być
+  inna niż wczoraj (np. dzień 20 to teraz wiosna) — rośliny poza porą roku tylko śpią, nic nie ginie.
+- **Kalendarz w Sowim Domu:** na ścianie chatki (z lewej strony okna) — duży numer dnia pory roku w kolorze pory roku;
+  stuknięcie: dzień, „Lato za N dni — od dnia X”, najbliższy festyn i siatka 28 dni z dzisiejszym dniem.
+- **Zakup przy pełnym plecaku:** nie udało mi się odtworzyć utraty Dziupaków (gra już odmawiała zakupu), ale dodałem
+  wyraźną blokadę: zamiast „Kup” — nieaktywne „Brak miejsca”, nad listą ostrzeżenie „Plecak pełny…”, a zakup liczy się
+  zawsze na aktualnym stanie gry. Nasiona, które są już w plecaku, można dokupić do stosu.
+- **Większe pole i szklarnia:** pole do **14 × 10 (140 grządek)**, szklarnia do **80 miejsc** (dwa i trzy nowe
+  poziomy w Stolarni). Mapa farmy szersza o 4 kolumny (22 × 26), drzemiące dziki przeniesione nad ogród.
+- **Trzecia klasa kopalni:** klasy „Żyd” z mycką, pejsami i workiem pieniędzy nie zrobię (stereotyp „Żydzi i
+  pieniądze”) — mechanika „więcej nagród” zostaje, propozycje innej klasy w Analizie 9, rozdz. 6.3.
+- Testy: 515 jednostkowych, Farma w przeglądarce — nowe: blokada zakupu przy pełnym plecaku, kalendarz w domu.
+

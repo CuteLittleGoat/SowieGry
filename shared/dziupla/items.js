@@ -84,14 +84,15 @@ export const FREE_DECOR = Object.freeze([
   goal("okno:ogrod", "Ogród", [["ogrodyChapters", 6]], "Ukończ 6 rozdziałów Sowich Ogrodów"),
   goal("okno:staw", "Staw", [["trojkiLevels", 30]], "Dojdź do rozdziału „Staw Humbaka” w Sowich Trójkach"),
   // Sowia Farma (F9, Analiza 8 rozdz. 15.2): widok za oknem, lampa-dynia, dywan w marchewki, pluszowy warchlak.
-  goal("okno:farma", "Farma", [["farmaDays", 15]], "Dotrwaj do lata w Sowiej Farmie (dzień 15)"),
+  // Od 2026-12-02 pora roku w Farmie trwa 28 dni: lato od dnia 29, jesień od 57.
+  goal("okno:farma", "Farma", [["farmaDays", 29]], "Dotrwaj do lata w Sowiej Farmie (dzień 29)"),
 
   start("sufit:zarowka", "Żarówka"),
   goal("sufit:lampki", "Kolorowe lampki", [["szklarniaRooms", 6]], "Odnów 6 pomieszczeń w Łącz i Hoduj"),
   goal("sufit:chmurka", "Lampa-chmurka", [["jumperHeight", 300]], "Wzleć na 300 m w Sowie w Chmurach"),
   goal("sufit:ksiezyc", "Księżyc", [["ogrodyChapters", 14]], "Ukończ 14 rozdziałów Sowich Ogrodów"),
   goal("sufit:girlanda", "Girlanda z liści", [["leaves", 300]], "Zbierz 300 liści w grach zręcznościowych"),
-  goal("sufit:dynia", "Lampa-dynia", [["farmaDays", 29]], "Dotrwaj do jesieni w Sowiej Farmie (dzień 29)"),
+  goal("sufit:dynia", "Lampa-dynia", [["farmaDays", 57]], "Dotrwaj do jesieni w Sowiej Farmie (dzień 57)"),
 
   start("ramka:drewniana", "Drewniana"),
   goal("ramka:zlota", "Złota", [["achievements", 8]], "Zdobądź 8 osiągnięć"),

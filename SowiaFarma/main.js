@@ -614,6 +614,8 @@ function useObject(object) {
     sheets.chest();
   } else if (object.kind === "tv") {
     sheets.forecast();
+  } else if (object.kind === "calendar") {
+    sheets.calendar();
   } else if (object.kind === "exit") {
     play("dzwonek", { volume: 0.3, pitch: 0.8 });
     leaveScene();
@@ -1344,6 +1346,7 @@ window.SowiaFarma = Object.freeze({
     h: scene.h,
     areas: scene.areas,
     start: FARM.start,
+    boarsAt: scene.boarsAt || null,
     entry: scene.entry || null,
     slots: (scene.slots || []).map((slot) => ({ ...slot })),
     buildings: scene.buildings.map((building) => ({ ...building })),

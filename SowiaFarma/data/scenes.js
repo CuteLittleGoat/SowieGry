@@ -8,7 +8,9 @@
 //   na podłodze, beczka w palmiarni, liść w stawie; na miejscu się nie staje — Sówka podlatuje przed nie;
 // - `areas` — siatki z zapisu (stoły w szklarni): {x, bottom} jak pole na farmie (siatka rośnie w górę od `bottom`);
 // - `objects` — meble i drzwi: {id, kind, name, x, y, w, h}; kind: sleep (miejsce do spania), chest (skrzynia),
-//   tv (telewizor), exit (drzwi na farmę), stove, table, armchair (ozdoby — na razie tylko krótki dymek);
+//   tv (telewizor), exit (drzwi na farmę), stove, table, armchair (ozdoby — na razie tylko krótki dymek), calendar
+//   (kalendarz na ścianie chatki — uwaga użytkownika z 2026-12-02: „W Sowim Domu ma być kalendarz w którym będzie
+//   widoczne jaki jest dzień i kiedy będzie zmiana pory roku.”);
 // - `entry` — kafelek, na którym Sówka staje po wejściu; `door` — drzwi budynku na farmie (powrót staje przed nimi);
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
@@ -74,6 +76,8 @@ export function houseScene(level = 0) {
   const objects = [
     { id: "spanie", kind: "sleep", name: "Miejsce do spania", x: 0, y: 3, w: 2, h: 2 },
     { id: "skrzynia", kind: "chest", name: "Skrzynia", x: 7, y: 3 },
+    // Kalendarz wisi na tylnej ścianie chatki, z lewej strony okna (nad miejscem do spania): 2 rzędy ściany.
+    { id: "kalendarz", kind: "calendar", name: "Kalendarz", x: 0, y: 0, h: 2 },
     { id: "wyjscie", kind: "exit", name: "Drzwi na farmę", x: 3, y: HOUSE_H - 1 },
   ];
   if (rooms.length > 1) {

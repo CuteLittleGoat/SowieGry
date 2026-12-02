@@ -16,6 +16,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                               | ✅ 2026-12-01                           |
 | F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                  | ✅ 2026-12-01 — pełny podgląd do testów |
 | F9   | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8) | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
+| F10  | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                            | ✅ 2026-12-02 (pierwsza runda)          |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -48,7 +49,7 @@ SowiaFarma/
   data/upgrades.js      ulepszenia i rozbudowy (koszty), rozmiary pola / ogrodu / szklarni, miejsca w domu, płot
   data/npcs.js          Sowiogród: sklepy i mieszkańcy, klienci zamówień, dymki pogody
   data/letters.js       listy i pocztówki Wujka Romana
-  data/maps.js          układ farmy 18 × 26
+  data/maps.js          układ farmy 22 × 26 (od 2026-12-02; wcześniej 18 × 26)
   data/scenes.js        wnętrza: dom (pokoje według poziomu) i szklarnia (stoły, palmiarnia, staw) — sceny jak farma
   data/town.js          ulica Sowiogrodu: sklepy, tablica, port z pomostem, stragan, humbak
   sim/bag.js            plecak i skrzynia (stosy do 99)
@@ -324,27 +325,29 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
   (kózki Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka i mieszkańcy) z powodem („na urodziny”). `weatherQuip(weather)`.
 - `data/letters.js`: `LETTERS` — `list-1` (dzień 1, „Kochana Sówko!”), `list-2` (2, rośliny rosną nocą), `list-3` (3,
   gołębie; prezent `strach:1`), `list-4` (5, miasteczko; 5 nasion marchwi), `list-5` (7, szklarnia), `list-6` (9, dziki),
-  pocztówki `pocztowka-lato` (15; 3 nasiona Sowiego słonecznika), `pocztowka-jesien` (29; 3 Tęczowe nawozy),
-  `pocztowka-zima` (43; 5 nasion jarmużu); `letterById`.
+  pocztówki `pocztowka-lato` (29; 3 nasiona Sowiego słonecznika), `pocztowka-jesien` (57; 3 Tęczowe nawozy),
+  `pocztowka-zima` (85; 5 nasion jarmużu) — pierwszy dzień każdej pory roku (od 2026-12-02, gdy pora roku ma 28 dni;
+  wcześniej 15, 29, 43); `letterById`.
 
 ### 5.5. Mapa farmy (`data/maps.js`)
 
-`FARM`: 18 × 26 kafelków (1 jednostka świata = 1 kafelek; x w prawo, y w dół).
+`FARM`: 22 × 26 kafelków (1 jednostka świata = 1 kafelek; x w prawo, y w dół). Od 2026-12-02 (uwaga użytkownika:
+„więcej rozwinąć wielkości pola…”) mapa jest szersza o 4 kolumny z prawej (było 18), a pole sięga pod płot.
 
-| Element        | Położenie                                                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| las            | rzędy 0–2 (`forestRows 3`)                                                                                                                                         |
-| płot           | rząd 3 (`fenceY`), brama do Lasu w kolumnie 9 (`gateX`) — zamknięta                                                                                                |
-| ogród          | `areas.ogrod = {x: 1, bottom: 13}` — rośnie w górę: 2×4 → rzędy 10–13, największy 4×6 → kolumny 1–4, rzędy 8–13                                                    |
-| pole           | `areas.pole = {x: 6, bottom: 13}` — 4×4 → kolumny 6–9, rzędy 10–13; największe 10×8 → kolumny 6–15, rzędy 6–13                                                     |
-| ścieżka        | rzędy 14–15 (`pathRows`); droga do miasteczka — kolumny 8–9 od rzędu 16 (`roadColumns`, `roadFrom`)                                                                |
-| dom            | `x 1, y 16, 5 × 4`, drzwi (3, 19)                                                                                                                                  |
-| szklarnia      | `x 11, y 16, 6 × 4`, drzwi (13, 19)                                                                                                                                |
-| obiekty        | studnia (7, 17), skrzynka na listy (6, 20), skrzynka sprzedaży (11, 21, po ulepszeniu), kompostownik (16, 21), beczka (16, 6), drogowskaz „Do Sowiogrodu” (10, 24) |
-| drzewa         | (0, 13), (17, 15), (0, 23), (16, 24), (4, 24), (13, 23)                                                                                                            |
-| dziki          | drzemią od (12, 4) w prawo (`boarsAt`)                                                                                                                             |
-| dzikie nasiona | (17, 10), (0, 15), (15, 22), (2, 22) (`forageAt`)                                                                                                                  |
-| start Sówki    | (5, 15) — ścieżka między domem a polem (widać stąd pole, ogród i drzwi)                                                                                            |
+| Element        | Położenie                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| las            | rzędy 0–2 (`forestRows 3`)                                                                                                                                                                |
+| płot           | rząd 3 (`fenceY`), brama do Lasu w kolumnie 9 (`gateX`) — zamknięta                                                                                                                       |
+| ogród          | `areas.ogrod = {x: 1, bottom: 13}` — rośnie w górę: 2×4 → rzędy 10–13, największy 4×6 → kolumny 1–4, rzędy 8–13                                                                           |
+| pole           | `areas.pole = {x: 6, bottom: 13}` — 4×4 → kolumny 6–9, rzędy 10–13; największe 14×10 → kolumny 6–19, rzędy 4–13 (do 2026-12-02: 10×8, kolumny 6–15, rzędy 6–13)                           |
+| ścieżka        | rzędy 14–15 (`pathRows`); droga do miasteczka — kolumny 8–9 od rzędu 16 (`roadColumns`, `roadFrom`)                                                                                       |
+| dom            | `x 1, y 16, 5 × 4`, drzwi (3, 19)                                                                                                                                                         |
+| szklarnia      | `x 11, y 16, 6 × 4`, drzwi (13, 19)                                                                                                                                                       |
+| obiekty        | studnia (7, 17), skrzynka na listy (6, 20), skrzynka sprzedaży (11, 21, po ulepszeniu), kompostownik (16, 21), beczka (21, 6; do 2026-12-02 — 16, 6), drogowskaz „Do Sowiogrodu” (10, 24) |
+| drzewa         | (0, 13), (17, 15), (0, 23), (16, 24), (4, 24), (13, 23), od 2026-12-02 także (21, 17), (20, 22), (21, 25)                                                                                 |
+| dziki          | drzemią od (1, 4) w prawo — mama i 2–3 warchlaki nad ogrodem (`boarsAt`; do 2026-12-02 od (12, 4) — tam sięga teraz pole)                                                                 |
+| dzikie nasiona | (17, 10), (0, 15), (15, 22), (2, 22) (`forageAt`)                                                                                                                                         |
+| start Sówki    | (5, 15) — ścieżka między domem a polem (widać stąd pole, ogród i drzwi)                                                                                                                   |
 
 `buildingAt`, `objectAt(scene, x, y, levels)` (z `requires`), `isTree`.
 
@@ -1199,10 +1202,10 @@ najbliższym zapisie).
 | `shared/menu/games.js`                                        | `MENU_GAMES.farma` (przystanek „Farma”, opis, biom `nieboGora` → `zloto`), `recordText("farma")` → „Dzień 34 · 🪙 12 500” (`day`, `money` z podsumowania), ilustracja `SCENES.farma` (niżej), `renderGameCards({ include })` — filtr gier (demo: `game.demo !== false`)                                                                                                                                                                                                                        |
 | `shared/menu/owl-tab.js`                                      | Rekordy `IDLE_SUMMARY.farma`: Dzień farmy, Zebrane plony, Sprzedane plony, Zarobione Dziupaki, Gatunki roślin, Zamówienia z tablicy, Przepędzone szkodniki, Ranga w Sowiogrodzie; gra spoza `GAME_IDS` → napis „Pełny zapis tej gry w chmurze włączy się wkrótce”                                                                                                                                                                                                                              |
 | `shared/meta/academy.js`                                      | metryki `farmaDays`, `farmaSpecies`, `farmaRank` (najwyższa wartość), `farmaHarvest`, `farmaSold`, `farmaShooed`, `farmaOrders` (przyrosty `gains`, tryb `add`), `farmaVisits`; zadania dnia „Zbierz 15 plonów w Sowiej Farmie”, „Przepędź 3 gołębie albo dziki…”, „Zrealizuj zamówienie z tablicy…”; osiągnięcia „Zielona łapka” (25 gatunków, 100 XP / 10 piórek), „Sowi strażnik” (50 przepędzonych, 80 / 8), „Przyjaciółka Sowiogrodu” (Ranga 5, 120 / 12); „Pierwsze kroki” — siedem gier |
-| `shared/owl-gallery.js`, `Obrazki/`, `assets/gallery-thumbs/` | zdjęcia 59–64 (Pexels, 1200 × 900, miniatury 400 / 600 WebP): sowa jarzębata na płocie (`farmaHarvest` 15), warchlak na grzbiecie mamy (`farmaShooed` 10), gołąb (`farmaShooed` 30), dwie kózki (`farmaOrders` 10), rzodkiewki (`farmaSpecies` 15), pole słoneczników (`farmaDays` 57); nowy rodzaj `farma` („Farma” — warchlak i gołąb); zdjęcie 26 — „każda z siedmiu gier” (`farmaVisits`)                                                                                                  |
+| `shared/owl-gallery.js`, `Obrazki/`, `assets/gallery-thumbs/` | zdjęcia 59–64 (Pexels, 1200 × 900, miniatury 400 / 600 WebP): sowa jarzębata na płocie (`farmaHarvest` 15), warchlak na grzbiecie mamy (`farmaShooed` 10), gołąb (`farmaShooed` 30), dwie kózki (`farmaOrders` 10), rzodkiewki (`farmaSpecies` 15), pole słoneczników (`farmaDays` 113 — od 2026-12-02, wcześniej 57); nowy rodzaj `farma` („Farma” — warchlak i gołąb); zdjęcie 26 — „każda z siedmiu gier” (`farmaVisits`)                                                                   |
 | `menu.html`                                                   | przycisk filtru Galerii `data-kind="farma"` („Farma”)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `shared/dziupla/state.js`, `plants.js`, `dekorator.js`        | roślinki na półce `FARMA_PLANTS` (grupa „Sowia Farma”): Rzodkiewka (`farmaHarvest` 1), Truskawka z Farmy (50), Słonecznik (`farmaSpecies` 10), Lawenda (`farmaRank` 3), Sowi słonecznik (`farmaSpecies` 25); rysunek: `paintPlant` z `SowiaFarma/render/crops.js` — dojrzała roślina (etap 4), kafelek `FARMA_TILE = 50` × skala, dno 2 × skala pod górną krawędzią doniczki                                                                                                                   |
-| `shared/dziupla/items.js`                                     | ozdoby za granie (rysunki w etapie D5 — do tego czasu „Wkrótce”): okno „Farma” (`farmaDays` 15), Lampa-dynia (29), dywan „W marchewki” (`farmaHarvest` 200), Pluszowy warchlak (`farmaShooed` 20)                                                                                                                                                                                                                                                                                              |
+| `shared/dziupla/items.js`                                     | ozdoby za granie (rysunki w etapie D5 — do tego czasu „Wkrótce”): okno „Farma” (`farmaDays` 29), Lampa-dynia (57) — od 2026-12-02 (wcześniej 15 i 29), dywan „W marchewki” (`farmaHarvest` 200), Pluszowy warchlak (`farmaShooed` 20)                                                                                                                                                                                                                                                          |
 | `shared/dziupla/dziupla.css`                                  | karteczka rekordu na tablicy łamie się na 2 linijki (`-webkit-line-clamp: 2`) zamiast „…”                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `shared/meta/guides-data.js`                                  | `GUIDES.farma` (8 kart: Cel gry, Stuknij i zrób, Przeciągnij po grządkach, Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki, Sowiogród i ulepszenia), `GUIDE_ORDER` z `farma`; menu pauzy bierze `guideFor("farma")`                                                                                                                                                                                                                                                   |
 | `sw.js`                                                       | `sowiegry-v20`: w `SHELL` moduły Farmy, które importuje Dziupla (`SowiaFarma/config.js`, `data/plants.js`, `render/crops.js`, `render/art/kit.js`, `render/art/plants.js`); reszta plików gry trafia do pamięci przy pierwszym wejściu                                                                                                                                                                                                                                                         |
@@ -1216,6 +1219,41 @@ x = 2,05 z rzodkiewką `radish(growth)`: dwa liście `monsteraCiemna` (wielkoś�
 czerwona bulwa `pracu`; wzrost w cyklu 4 s (`min(1, (t mod 4) / 3)`); gołąb (`pigeon` — szare ciało, skrzydło
 machające `sin(14 t)`, dziób `dziobek`) przelatuje od prawej do lewej w pierwszej połowie cyklu 6 s; Sówka
 (rozmiar 1,0, x = 0,95) — „radość” i podskok `hop(t, 0.5, 0.12)`, gdy rzodkiewki dojrzałe, inaczej „stoi”.
+
+## 9b. Poprawki po uwagach użytkownika (2026-12-02)
+
+1. **Pory roku 2× dłuższe** („Pora roku mają 2x dłużej.”): `SEASON_DAYS = 28` (było 14), rok = 112 dni
+   (`YEAR_DAYS`), `calendarOf` — dzień pory roku 1–28. Festyn dalej 10. dnia pory roku (`FESTIVAL_DAY`). Pocztówki
+   wujka — pierwszy dzień każdej pory roku (29, 57, 85). Gracz-symulator liczy dni do końca pory roku z `SEASON_DAYS`.
+   Cele zależne od dnia: zdjęcie Galerii „Pole słoneczników” — `farmaDays` 113 (cały rok; było 57), ozdoby Dziupli
+   „Farma” (okno) — 29 i „Lampa-dynia” — 57. Istniejące zapisy liczą dalej ten sam dzień farmy, więc po zmianie pora
+   roku może być inna niż przed zmianą (np. dzień 20 to teraz wiosna) — rośliny poza porą roku śpią, nic nie ginie.
+2. **Kalendarz w Sowim Domu** („W Sowim Domu ma być kalendarz w którym będzie widoczne jaki jest dzień i kiedy będzie
+   zmiana pory roku.”): obiekt `{ id: "kalendarz", kind: "calendar", x: 0, y: 0, h: 2 }` na tylnej ścianie chatki
+   (z lewej strony okna, nad miejscem do spania) — we wszystkich rozmiarach domu. Rysunek `wallCalendar(context, x, y,
+day)` (`render/interior.js`): kartka 1,3 × 1,55 kafelka z paskiem w kolorze pory roku (`CALENDAR_COLORS`: wiosna
+   `#7cc96a`, lato `#f4c542`, jesień `#ff9d4d`, zima `#8fc3ea`), dwa kółka zawieszki, duży numer dnia pory roku
+   (Fredoka 700, 0,62), „z 28” i kreska postępu pory roku. Klucz tła wnętrza (`render/world.js`) zawiera dzień farmy
+   dla domu — kalendarz zmienia się co rano. Stuknięcie → `sheets.calendar()`: tytuł „Kalendarz · Pora”, „Dzień N ·
+   Pora — K. dzień pory roku”, zmiana pory roku (`data-calendar-change` = dni do zmiany): „Lato za 28 dni — od dnia 29.”
+   albo „Jutro zaczyna się lato (dzień 29)!”, najbliższy festyn („Święto Kwiatów: za 9 dni (10. dzień pory roku).”,
+   „dziś!” albo festyn następnej pory roku), siatka 28 dni (`ol.farma-calendar-grid`, 7 kolumn; dziś — złota ramka,
+   `data-calendar-today`, `aria-current="date"`; minione — przygaszone; festyn — 🎪; ostatni dzień — „→”) i notka
+   o długości roku.
+3. **Blokada zakupu przy pełnym plecaku** („jak ma pełen plecak i zakupuje ziarna to pobiera Dziupaki ale nasion nie
+   ma w plecaku ani skrzyni — napraw to. Wprowadź jakąś blokadę.”): `buy` już wcześniej sprawdzał miejsce
+   (`canAdd`) przed pobraniem Dziupaków — w testach (logika i przeglądarka) zakup przy pełnym plecaku nie pobierał
+   Dziupaków; dodatkowo w Kozim Sklepiku, Warsztacie i Kwiaciarni (`ui/sheets.js`): przycisk przedmiotu, który się nie
+   zmieści, jest nieaktywny z napisem **„Brak miejsca”** (osobno „Kup” i „×5”), nad listą stoi ostrzeżenie
+   `[data-shop-full]` „Plecak pełny — nowe rzeczy się nie zmieszczą. Odłóż plony do skrzyni w domu albo sprzedaj je na
+   targu.”, a każde stuknięcie liczy się na aktualnym stanie gry (`ctx.state()` w chwili stuknięcia — arkusz otwarty
+   przed podmianą stanu, np. po wczytaniu nowszej farmy z innego telefonu, nie może już zmienić „starej” farmy).
+   Nasiona, które dokładają się do stosu w plecaku (do 99), dalej można kupić.
+4. **Większe pole i szklarnia** („Użytkownik chce więcej rozwinąć wielkości pola i stanowisk szklarni.”): `POLE_SIZES`
+   - 10 × 10 (100 grządek), 12 × 10 (120) i 14 × 10 (140) — koszty 26 000 / 40 000 / 60 000 Dziupaków + 50 / 65 / 80
+     dowolnych warzyw; `SZKLARNIA_SIZES` + 8 × 8 (64) i 10 × 8 (80) — 40 000 / 60 000 + 35 / 50 roślin szklarniowych.
+     Mapa farmy 22 × 26 (rozdz. 5.5); scena szklarni rośnie sama (`greenhouseScene` liczy szerokość i wysokość z rozmiaru).
+     Symulator 120 dni: kamienie milowe bez zmian (mediana: szklarnia 11, konewka 20, telewizor 20, płot 22, pole 6 × 4 — 22).
 
 ## 10. Style (`style.css`)
 

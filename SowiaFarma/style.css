@@ -570,6 +570,67 @@ button.farma-chip {
   background: #fffaf2;
 }
 
+/* Kalendarz w Sowim Domu (uwaga z 2026-12-02): siatka 7 kolumn, dziś — złota ramka, minione — przygaszone, festyn —
+   namiot w rogu, ostatni dzień — strzałka do następnej pory roku. */
+.farma-calendar-today {
+  margin: 0 0 4px;
+  font-weight: var(--czcionka-pogrubiona);
+  font-size: 17px;
+}
+
+.farma-calendar-change {
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #fff1a8;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.farma-calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: 10px;
+  background: #fffaf2;
+  font-weight: var(--czcionka-pogrubiona);
+  font-size: 14px;
+}
+
+.farma-calendar-day.is-past {
+  opacity: 0.45;
+}
+
+.farma-calendar-day.is-today {
+  background: #fff1a8;
+  box-shadow: inset 0 0 0 3px var(--zloto);
+}
+
+.farma-calendar-day.is-festival::after {
+  content: "🎪";
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  font-size: 12px;
+}
+
+.farma-calendar-day:last-child::after {
+  content: "→";
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: 11px;
+}
+
 .farma-day-icon {
   display: grid;
   place-items: center;

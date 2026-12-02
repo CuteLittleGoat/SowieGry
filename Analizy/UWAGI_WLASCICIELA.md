@@ -241,3 +241,13 @@ Kod zmieniamy po odpowiedziach na pytania z rozdziału 6 analizy.
 | N4e | Sowia Farma — kolejność | „Ponieważ projekt się rozrasta przygotuj może nową analizę dotyczącą drugiego etapu Farmy (czyli kopalnie i walki) oraz mechanika przyjaźni i prezentów dla NPC.” oraz „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.” | etap 2 — kopalnia i walka (K1–K9), etap 3 — przyjaźnie i prezenty (projekt w rozdz. 10 Analizy 9, P1–P3) | ✅ zapisane |
 | N4f | Proces | „Przygotuj tylko dokumentacje - nie zmieniaj nic w kodzie gry.” | Analiza 9 i dopiski w dokumentach — bez zmian w kodzie gry | ✅ |
 
+## Sowia Farma — uwagi użytkownika (F10) i trzecia klasa kopalni — 2026-12-02
+
+| # | Miejsce | Uwaga / prośba (dosłownie) | Zrobione | Stan |
+|---|---|---|---|---|
+| F10a | Sowia Farma — pory roku | „Pora roku mają 2x dłużej.” | pora roku 28 dni (było 14), rok 112 dni; pocztówki wujka 29 / 57 / 85; cele Galerii i Dziupli zależne od dnia przeliczone (cały rok — dzień 113) | ✅ 2026-12-02 |
+| F10b | Sowia Farma — kalendarz | „W Sowim Domu ma być kalendarz w którym będzie widoczne jaki jest dzień i kiedy będzie zmiana pory roku.” | kalendarz na ścianie chatki (numer dnia pory roku, kolor pory roku) → arkusz: dzień, „Lato za N dni — od dnia X”, festyn, siatka 28 dni | ✅ 2026-12-02 |
+| F10c | Sowia Farma — zakup przy pełnym plecaku | „Użytkownik zgłasza, że jak ma pełen plecak i zakupuje ziarna to pobiera Dziupaki ale nasion nie ma w plecaku ani skrzyni - napraw to. Wprowadź jakąś blokadę.” | w testach (logika i przeglądarka) zakup przy pełnym plecaku nie pobierał Dziupaków; dodana blokada w sklepach: „Brak miejsca” zamiast „Kup”, ostrzeżenie nad listą, zakup zawsze na aktualnym stanie gry; nowy test przeglądarkowy | ✅ 2026-12-02 |
+| F10d | Sowia Farma — rozbudowy | „Użytkownik chce więcej rozwinieć wielkości pola i stanowisk szklarni.” | pole +3 poziomy (10×10, 12×10, 14×10 — 140 grządek), szklarnia +2 (64 i 80 miejsc); mapa farmy 22 × 26, dziki drzemią nad ogrodem | ✅ 2026-12-02 |
+| N4g | Kopalnia — trzecia klasa | „Rozwińmy punkt 6.3. … Dlatego chciałbym klasę "Żyd" i sówkę z mycką i pejsami. Jako broni może używać worka z pieniędzmi. Jeżeli nie możesz tego zrobić z uwagi na jakieś wewnętrzne ograniczenia to napisz wprost - zrobimy inną klasę.” | odpowiedź wprost: tej wersji nie robię (żydowski wygląd + worek pieniędzy + premia do łupów = stereotyp); mechanika „więcej nagród” zostaje — propozycje innej klasy w Analizie 9, rozdz. 6.3 (np. Złodziejaszka z worem łupów) | ⏳ wybór innej klasy |
+

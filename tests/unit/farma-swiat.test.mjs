@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { FARM, buildingAt, objectAt } from "../../SowiaFarma/data/maps.js";
 import { PLANTS } from "../../SowiaFarma/data/plants.js";
+import { POLE_SIZES } from "../../SowiaFarma/data/upgrades.js";
 import { FAMILIES, paintPlant, paintPot } from "../../SowiaFarma/render/crops.js";
 import { tileAt } from "../../SowiaFarma/sim/areas.js";
 import { advanceDay } from "../../SowiaFarma/sim/day.js";
@@ -32,9 +33,10 @@ import {
 
 const fresh = () => defaultState("f-swiat1");
 
-test("mapa farmy: 18 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzwiami, studnia, drogowskaz, las i płot", () => {
+test("mapa farmy: 22 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzwiami, studnia, drogowskaz, las i płot", () => {
   const state = fresh();
-  assert.equal(FARM.w, 18);
+  // Od 2026-12-02 szersza o 4 kolumny (było 18) — pole rośnie do 14 × 10.
+  assert.equal(FARM.w, 22);
   assert.equal(FARM.h, 26);
   // Pole 4 × 4: kolumny 6–9, rzędy 10–13 (dolny rząd 13 — tuż nad ścieżką).
   assert.deepEqual(areaTileWorld(FARM, state, "pole", 0), { x: 6, y: 10 });
@@ -61,7 +63,16 @@ test("mapa farmy: 18 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzw
     assert.ok(!taken.has(`${x},${y}`), `${what} na ${taken.get(`${x},${y}`)} (${x}, ${y})`);
     taken.set(`${x},${y}`, what);
   };
-  for (let x = 6; x <= 15; x += 1) for (let y = 6; y <= 13; y += 1) mark(x, y, "pole");
+  const [poleW, poleH] = POLE_SIZES[POLE_SIZES.length - 1];
+  assert.deepEqual([poleW, poleH], [14, 10]);
+  for (let x = 6; x < 6 + poleW; x += 1) for (let y = 14 - poleH; y <= 13; y += 1) mark(x, y, "pole");
+  assert.ok(14 - poleH > FARM.fenceY, "pole pod płotem");
+  assert.ok(6 + poleW <= FARM.w, "pole na mapie");
+  // Drzemiące dziki (mama i do 3 warchlaków w rządku) i dzikie nasiona — poza największym polem i ogrodem, na mapie.
+  for (let at = 0; at < 4; at += 1) mark(FARM.boarsAt.x + at, FARM.boarsAt.y, "dziki");
+  assert.ok(FARM.boarsAt.x + 3 < FARM.w && FARM.boarsAt.y > FARM.fenceY, "dziki pod płotem, na mapie");
+  for (const [x, y] of FARM.forageAt)
+    assert.ok(!(x >= 6 && x < 6 + poleW && y >= 14 - poleH && y <= 13), `nasiona (${x}, ${y})`);
   for (let x = 1; x <= 4; x += 1) for (let y = 8; y <= 13; y += 1) mark(x, y, "ogród");
   for (const item of FARM.buildings)
     for (let x = item.x; x < item.x + item.w; x += 1)
@@ -185,7 +196,7 @@ test("gesty: stuknięcie, przytrzymanie, przeciąganie po kafelkach, martwe stre
 test("teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza (telewizor, antena), pasek", () => {
   const state = fresh();
   assert.equal(dayLabel(1), "Dzień 1 · Wiosna");
-  assert.equal(dayLabel(57), "Dzień 57 · Wiosna · rok 2");
+  assert.equal(dayLabel(113), "Dzień 113 · Wiosna · rok 2");
   const lines = morningLines([
     { type: "growth", grew: 12, ready: 4, slept: 0 },
     { type: "weather", weather: "deszcz", watered: 16 },

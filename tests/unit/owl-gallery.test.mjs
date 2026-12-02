@@ -201,7 +201,7 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
   );
   // Zdjęcia 59–64 (F9): cele w Sowiej Farmie; „Odwiedź każdą z siedmiu gier” — także Farma.
   assert.deepEqual(goalsOf("owl-60"), [["farmaShooed", 10]]);
-  assert.deepEqual(goalsOf("owl-64"), [["farmaDays", 57]]);
+  assert.deepEqual(goalsOf("owl-64"), [["farmaDays", 113]]);
   assert.ok(goalsOf("owl-26").some(([source]) => source === "farmaVisits"));
   assert.deepEqual(goalsOf("owl-44"), [["goatsCaught", 40]]);
   assert.deepEqual(goalsOf("owl-48"), [["whaleRides", 15]]);

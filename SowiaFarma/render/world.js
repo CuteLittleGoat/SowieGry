@@ -187,6 +187,8 @@ export function createWorldRenderer({
           ].join(",")
         : "",
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
+      // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02).
+      scene.kind === "dom" ? state.day || 1 : "",
       // Ulica Sowiogrodu: zamknięte sklepy (Ranga), karteczki na tablicy, hit dnia na straganie, niebo.
       scene.kind === "miasto"
         ? [

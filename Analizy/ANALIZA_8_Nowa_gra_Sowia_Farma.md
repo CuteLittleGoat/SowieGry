@@ -249,7 +249,8 @@ symulator na setki dni w kilka sekund.
 
 ### 5.5. Kalendarz i pory roku (propozycja — pytanie 1)
 
-- **4 pory roku po 14 dni** (rok = 56 dni gry). Pora roku zmienia: **ofertę nasion** w Kozim Sklepiku, **pogodę**
+- **4 pory roku po 14 dni** (rok = 56 dni gry) — **od 2026-12-02 po 28 dni** (rok = 112 dni; uwaga użytkownika:
+  „Pora roku mają 2x dłużej.”), a w Sowim Domu wisi kalendarz z dniem i zmianą pory roku. Pora roku zmienia: **ofertę nasion** w Kozim Sklepiku, **pogodę**
   (zimą śnieg), **wygląd** farmy i miasteczka, a raz na porę — mały **festyn** (np. Festyn Dyni, Święto Kwiatów).
 - **Łagodnie (jak w Littlewood):** posadzona roślina **nie więdnie** przy zmianie pory roku — „zasypia” (nie rośnie),
   dopóki nie wróci jej pora; wielosezonowe (kukurydza, truskawka) rosną dalej.

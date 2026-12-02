@@ -104,8 +104,8 @@ test("rośliny: czasy, ceny, odrastanie, pory roku, kształty z Sowich Ogrodów 
   assert.equal(itemInfo("nasiona:rzodkiewka").name, "Nasiona: Rzodkiewka");
 });
 
-test("kalendarz: 4 pory roku po 14 dni, liczby i Dziupaki po polsku", () => {
-  assert.deepEqual([1, 14, 15, 28, 29, 43, 56, 57].map(seasonOf), [
+test("kalendarz: 4 pory roku po 28 dni (od 2026-12-02 — „2x dłużej”), liczby i Dziupaki po polsku", () => {
+  assert.deepEqual([1, 28, 29, 56, 57, 85, 112, 113].map(seasonOf), [
     "wiosna",
     "wiosna",
     "lato",
@@ -115,7 +115,9 @@ test("kalendarz: 4 pory roku po 14 dni, liczby i Dziupaki po polsku", () => {
     "zima",
     "wiosna",
   ]);
-  assert.deepEqual(calendarOf(57), { season: "wiosna", seasonDay: 1, year: 2 });
+  assert.deepEqual(calendarOf(113), { season: "wiosna", seasonDay: 1, year: 2 });
+  assert.deepEqual(calendarOf(28), { season: "wiosna", seasonDay: 28, year: 1 });
+  assert.deepEqual(calendarOf(29), { season: "lato", seasonDay: 1, year: 1 });
   assert.equal(dziupaki(1), "1 Dziupak");
   assert.equal(dziupaki(3), "3 Dziupaki");
   assert.equal(dziupaki(12), "12 Dziupaków");
@@ -171,8 +173,9 @@ test("ulepszenia: poziomy w kolejności (każdy droższy), koszty wskazują istn
   }
   // Narzędzia: 4 ulepszenia (zwykłe → miedziane → srebrne → złote → tęczowe).
   for (const tool of TOOL_IDS) assert.equal(maxLevel(tool), 4, tool);
-  assert.equal(maxLevel("pole"), 5);
-  assert.equal(maxLevel("szklarnia"), 5);
+  // Od 2026-12-02 („więcej rozwinąć wielkości pola i stanowisk szklarni”): pole do 14 × 10, szklarnia do 80 miejsc.
+  assert.equal(maxLevel("pole"), 8);
+  assert.equal(maxLevel("szklarnia"), 7);
   assert.equal(maxLevel("dom"), 4);
   assert.equal(maxLevel("plot"), 3);
 });

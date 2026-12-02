@@ -689,8 +689,9 @@
       alt: "Rozległe pole kwitnących słoneczników w ciepłym świetle wschodzącego słońca.",
       photographer: "Twórca w serwisie Pexels",
       sourceUrl: "https://www.pexels.com/photo/17843985/",
-      requirement: "Przeżyj na farmie cały rok — dojdź do 57. dnia w Sowiej Farmie.",
-      goals: [["farmaDays", 57]],
+      // Od 2026-12-02 pora roku trwa 28 dni (rok = 112 dni) — cały rok to dzień 113 (wcześniej 57).
+      requirement: "Przeżyj na farmie cały rok — dojdź do 113. dnia w Sowiej Farmie.",
+      goals: [["farmaDays", 113]],
     },
   ]);
 

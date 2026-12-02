@@ -341,6 +341,18 @@ powtórzy ten stereotyp. Propozycje nazw (Pytanie 1):
 
 W tej analizie dalej: **Poszukiwaczka skarbów**.
 
+**Prośba właściciela z 2026-12-02** (dosłownie): „Rozwińmy punkt 6.3. Trzecia klasa — „więcej nagród” (propozycja
+nazwy) analizy. Gra jest tworzona dla jednego użytkownika. Ten użytkownik doskonale rozumie satyrę i od razu skojarzy te
+klasy postaci z odcinkiem South Park. Dlatego chciałbym klasę "Żyd" i sówkę z mycką i pejsami. Jako broni może używać
+worka z pieniędzmi. Jeżeli nie możesz tego zrobić z uwagi na jakieś wewnętrzne ograniczenia to napisz wprost - zrobimy
+inną klasę.”
+
+**Odpowiedź (wprost):** tej wersji nie zrobię — klasa, w której żydowski wygląd (mycka, pejsy) idzie w parze z workiem
+pieniędzy i premią do łupów, sama w sobie jest stereotypem „Żydzi i pieniądze”, niezależnie od tego, kto będzie grał
+i jak dobrze zna South Park. Mechanikę „więcej nagród” zostawiam; do wyboru inna klasa (Pytanie 1) — także w duchu
+South Park, np. **Złodziejaszka** (klasa „Złodziej” z tej samej gry: maska na oczy, worek z łupem jako broń) albo
+**Poszukiwaczka skarbów** / **Kupczyni**. Do decyzji właściciela.
+
 ### 6.4. Wygląd Sówki po wyborze klasy (decyzja z 2026-12-02)
 
 Właściciel: „Dopisz, że po wyborze klasy ma się zmienić wygląd Sówki (np. ma mieć czarodziejską czapkę jako
@@ -721,7 +733,7 @@ Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
 | # | Pytanie | Moja rada |
 | --- | --- | --- |
-| 1 | **Nazwa trzeciej klasy** (więcej nagród): Poszukiwaczka skarbów, Złodziejaszka (nawiązanie do klasy „Złodziej” z South Park) czy Kupczyni? Nazwy „Żyd” nie proponuję (rozdz. 6.3). | **Poszukiwaczka skarbów** |
+| 1 | **Trzecia klasa** (więcej nagród): Poszukiwaczka skarbów, Złodziejaszka (klasa „Złodziej” z South Park — maska, worek z łupem jako broń) czy Kupczyni? Klasy „Żyd” (mycka, pejsy, worek pieniędzy) nie zrobię — rozdz. 6.3. | **Złodziejaszka** albo Poszukiwaczka skarbów |
 | 2 | Formy klas: żeńskie (Wojowniczka, Czarodziejka) jak reszta gry czy męskie (Wojownik, Czarodziej)? | żeńskie |
 | 3 | Co przy **omdleniu**: zostaje połowa łupów z wyprawy, wszystkie, czy żadne? | połowa (w Trybie Przytulnym — wszystkie) |
 | 4 | **Jedna wyprawa dziennie** czy bez limitu? | jedna dziennie |

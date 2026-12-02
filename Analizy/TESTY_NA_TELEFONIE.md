@@ -20,6 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| F10  | Sowia Farma — poprawki: kalendarz w domu, pory roku po 28 dni, „Brak miejsca” przy pełnym plecaku, większe pole i szklarnia | 2026-12-02 |
 | F9   | Sowia Farma w SowieGry: karta w Dziupli, „Jak grać?”, Rekordy, Akademia, Galeria, roślinki na półce, zapis w chmurze, zakupy z Butiku, demo bez Farmy | 2026-12-02 |
 | T10  | Sowie Trójki: rozdziały 4–6 (poziom 46 otwarty po 45), Dymek Pracu                                          | 2026-12-01 |
 | T11  | Sowie Trójki: tryb bez końca — etapy, rekord, koniec wędrówki                                               | 2026-12-01 |
@@ -52,6 +53,21 @@ Test **F9** (Farma w SowieGry, od 2026-12-02 z zapisem w chmurze i zakupami z Bu
 
 Testy **T10–T12** (Sowie Trójki, 2026-12-01) najlepiej po kolei; T12 potrzebuje Wypluffków na koncie (co najmniej
 ok. 350 — doładuj w panelu admina, jeśli trzeba).
+
+---
+
+## F10 — Sowia Farma: poprawki po uwagach (od 2026-12-02)
+
+Odśwież SowieGry dwa razy.
+
+1. **Kalendarz:** w domu, na ścianie z lewej strony okna, wisi kalendarz z numerem dnia pory roku. Stuknij go —
+   „Kalendarz · Wiosna”: dzień, „Lato za N dni — od dnia X”, najbliższy festyn i 28 kratek (dziś — złota ramka).
+2. **Pory roku:** pora roku trwa teraz 28 dni (kalendarz pokazuje „z 28”). Po śnie numer w kalendarzu rośnie o 1.
+3. **Pełny plecak w sklepie:** zapełnij plecak (12 miejsc) i wejdź do Koziego Sklepiku — nad listą „Plecak pełny…”,
+   przy nowych nasionach nieaktywne „Brak miejsca”, Dziupaki się nie zmieniają. Nasiona, które już masz w plecaku,
+   da się dokupić.
+4. **Rozbudowy:** w Stolarni Puchacza po polu 10 × 8 są kolejne poziomy (10 × 10, 12 × 10, 14 × 10), a po szklarni
+   na 48 miejsc — 64 i 80 (to drogie poziomy — do sprawdzenia, czy są na liście i ile kosztują).
 
 ---
 

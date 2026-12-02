@@ -12,6 +12,8 @@ const cost = (money, items = {}, anyCategory = {}) =>
   Object.freeze({ money, items: Object.freeze(items), anyCategory: Object.freeze(anyCategory) });
 
 // Rozmiary pola, ogrodu i szklarni [szerokość, wysokość] według poziomu (rozdz. 13.3–13.4).
+// Od 2026-12-02 (uwaga użytkownika: „więcej rozwinąć wielkości pola i stanowisk szklarni”) pole ma 3 kolejne poziomy:
+// 10 × 10 (100 grządek), 12 × 10 (120) i 14 × 10 (140), a szklarnia — 8 × 8 (64) i 10 × 8 (80 miejsc).
 export const POLE_SIZES = Object.freeze([
   [4, 4],
   [6, 4],
@@ -19,13 +21,16 @@ export const POLE_SIZES = Object.freeze([
   [8, 6],
   [8, 8],
   [10, 8],
+  [10, 10],
+  [12, 10],
+  [14, 10],
 ]);
 export const OGROD_SIZES = Object.freeze([
   [2, 4],
   [4, 4],
   [4, 6],
 ]);
-// Szklarnia: poziom 0 — ruina (0 miejsc), 1 — po naprawie (8), dalej 16 → 24 → 36 → 48.
+// Szklarnia: poziom 0 — ruina (0 miejsc), 1 — po naprawie (8), dalej 16 → 24 → 36 → 48 → 64 → 80.
 export const SZKLARNIA_SIZES = Object.freeze([
   [0, 0],
   [4, 2],
@@ -33,6 +38,8 @@ export const SZKLARNIA_SIZES = Object.freeze([
   [6, 4],
   [6, 6],
   [8, 6],
+  [8, 8],
+  [10, 8],
 ]);
 
 // Miejsca na rośliny w domu według poziomu domu (rozdz. 13.5): chatka — parapet 3; duży pokój — 4. miejsce na parapecie,
@@ -137,6 +144,9 @@ export const UPGRADES = Object.freeze({
       cost(4500, {}, { warzywo: 20 }),
       cost(9000, {}, { warzywo: 30 }),
       cost(16000, {}, { warzywo: 40 }),
+      cost(26000, {}, { warzywo: 50 }),
+      cost(40000, {}, { warzywo: 65 }),
+      cost(60000, {}, { warzywo: 80 }),
     ]),
   },
   ogrod: {
@@ -156,6 +166,8 @@ export const UPGRADES = Object.freeze({
       cost(6000, {}, { egzotyczna: 5 }),
       cost(12000, {}, { egzotyczna: 15 }),
       cost(25000, {}, { egzotyczna: 25 }),
+      cost(40000, {}, { egzotyczna: 35 }),
+      cost(60000, {}, { egzotyczna: 50 }),
     ]),
   },
   palmiarnia: {

@@ -4,13 +4,23 @@
 // przytrzymaniu. Arkusze to wspólne okna `openModal` (shared/ui/modal.js): duże wiersze, cena w Dziupakach, „Kup” /
 // „Kup ×5”. Wszystkie czynności idą przez czyste funkcje z sim/ — arkusz tylko je wywołuje i odświeża się.
 import { openModal } from "../../shared/ui/index.js";
-import { AREAS, dziupaki, reasonText } from "../config.js";
+import {
+  AREAS,
+  FESTIVALS,
+  FESTIVAL_DAY,
+  SEASONS,
+  SEASON_DAYS,
+  SEASON_NAMES,
+  calendarOf,
+  dziupaki,
+  reasonText,
+} from "../config.js";
 import { DECOR, PREMIUM_TOOLS, itemInfo } from "../data/items.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
 import { autoAct, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
-import { bagCapacity, bagStatus, chestCapacity, groupItems, slotsUsed } from "../sim/bag.js";
+import { bagCapacity, bagStatus, canAdd, chestCapacity, groupItems, slotsUsed } from "../sim/bag.js";
 import { UPGRADES } from "../data/upgrades.js";
 import {
   buy,
@@ -305,6 +315,68 @@ export function createSheets(ctx) {
 
   // ---------- Prognoza i mapa ----------
 
+  /**
+   * Kalendarz w Sowim Domu (uwaga użytkownika z 2026-12-02: „W Sowim Domu ma być kalendarz w którym będzie widoczne
+   * jaki jest dzień i kiedy będzie zmiana pory roku.”): dzień, pora roku i rok, ile dni do następnej pory roku (i od
+   * którego dnia), najbliższy festyn i siatka dni tej pory roku — dziś w złotej ramce, minione przygaszone, festyn
+   * z namiotem, ostatni dzień ze strzałką do następnej pory roku.
+   */
+  function calendar() {
+    const state = ctx.state();
+    const { season, seasonDay, year } = calendarOf(state.day);
+    const next = SEASONS[(SEASONS.indexOf(season) + 1) % SEASONS.length];
+    const left = SEASON_DAYS - seasonDay + 1;
+    const content = el("div", "farma-calendar");
+    content.append(el("p", "farma-calendar-today", `${dayLabel(state.day)} — ${seasonDay}. dzień pory roku`));
+    const change = el(
+      "p",
+      "farma-calendar-change",
+      left === 1
+        ? `Jutro zaczyna się ${SEASON_NAMES[next].toLowerCase()} (dzień ${state.day + 1})!`
+        : `${SEASON_NAMES[next]} za ${left} dni — od dnia ${state.day + left}.`,
+    );
+    change.dataset.calendarChange = String(left);
+    content.append(change);
+    const festival =
+      seasonDay < FESTIVAL_DAY
+        ? `${FESTIVALS[season]}: ${FESTIVAL_DAY - seasonDay === 1 ? "jutro" : `za ${FESTIVAL_DAY - seasonDay} dni`} (${FESTIVAL_DAY}. dzień pory roku).`
+        : seasonDay === FESTIVAL_DAY
+          ? `${FESTIVALS[season]}: dziś! Stragan w porcie zamienił się w stoisko festynu.`
+          : `${FESTIVALS[next]}: za ${left + FESTIVAL_DAY - 1} dni (${FESTIVAL_DAY}. dzień następnej pory roku).`;
+    content.append(el("p", "farma-note", `🎪 ${festival}`));
+    const grid = el("ol", "farma-calendar-grid");
+    grid.setAttribute("aria-label", `${SEASON_NAMES[season]}: dni 1–${SEASON_DAYS}`);
+    for (let day = 1; day <= SEASON_DAYS; day += 1) {
+      const cell = el("li", "farma-calendar-day", String(day));
+      if (day < seasonDay) cell.classList.add("is-past");
+      if (day === seasonDay) {
+        cell.classList.add("is-today");
+        cell.dataset.calendarToday = String(day);
+        cell.setAttribute("aria-current", "date");
+      }
+      if (day === FESTIVAL_DAY) {
+        cell.classList.add("is-festival");
+        cell.title = FESTIVALS[season];
+      }
+      if (day === SEASON_DAYS) cell.title = `Jutro: ${SEASON_NAMES[next]}`;
+      grid.append(cell);
+    }
+    content.append(
+      grid,
+      el(
+        "p",
+        "farma-note",
+        `Rok ${year}. Pora roku trwa ${SEASON_DAYS} dni, a rok — ${SEASON_DAYS * SEASONS.length} dni (wiosna, lato, jesień, zima).`,
+      ),
+    );
+    return show({
+      title: `Kalendarz · ${SEASON_NAMES[season]}`,
+      content,
+      className: "is-calendar",
+      actions: [{ label: "Zamknij", onClick: (done) => done() }],
+    });
+  }
+
   function forecast() {
     const state = ctx.state();
     const content = el("div", "farma-forecast");
@@ -520,6 +592,41 @@ export function createSheets(ctx) {
    * Po zakupie przedmiotu (nasiona, nawóz, urządzenie): komunikat „Kupione: 5 × … — w plecaku.”, a kupione nasiona od
    * razu wybrane na pasku (uwaga testera z 2026-12-01: po „×5” nie było widać, że nasiona są w plecaku).
    */
+  /**
+   * Blokada zakupu przy pełnym plecaku (uwaga użytkownika z 2026-12-02: „jak ma pełen plecak i zakupuje ziarna to
+   * pobiera Dziupaki ale nasion nie ma w plecaku ani skrzyni”): przycisk przedmiotu, który się nie zmieści (`canAdd`
+   * — nowy stos albo stos ponad 99), jest nieaktywny z napisem „Brak miejsca”, a nad listą stoi ostrzeżenie. Zakup
+   * zawsze liczy się na aktualnym stanie gry (`ctx.state()` w chwili stuknięcia, nie z chwili otwarcia arkusza), a `buy`
+   * i tak sprawdza miejsce przed pobraniem Dziupaków.
+   */
+  function fitsBag(key, count) {
+    return canAdd(ctx.state(), key, count);
+  }
+
+  function fullBagNote(offers) {
+    const blocked = offers.some((offer) => offer.kind === "item" && !fitsBag(offer.key, 1));
+    if (!blocked) return null;
+    const note = el(
+      "p",
+      "farma-warn",
+      "Plecak pełny — nowe rzeczy się nie zmieszczą. Odłóż plony do skrzyni w domu albo sprzedaj je na targu.",
+    );
+    note.dataset.shopFull = "";
+    return note;
+  }
+
+  function buyButtons(shopId, offer, again) {
+    const room1 = fitsBag(offer.key, 1);
+    const room5 = fitsBag(offer.key, 5);
+    const buyNow = (count) => bought(buy(ctx.state(), shopId, offer.key, count), offer) && again();
+    const buttons = [
+      button(room1 ? "Kup" : "Brak miejsca", () => buyNow(1), { disabled: !room1, data: { buy: offer.key } }),
+    ];
+    if (shopId !== "kwiaciarnia")
+      buttons.push(button("×5", () => buyNow(5), { disabled: !room5, data: { buy5: offer.key } }));
+    return buttons;
+  }
+
   function bought(result, offer) {
     const ok = say(result, result.ok ? `Kupione: ${result.count} × ${itemInfo(offer.key).name} — w plecaku.` : "");
     if (ok && (offer.key.startsWith("nasiona:") || offer.key.startsWith("sadzonka:"))) ctx.pick(offer.key);
@@ -536,6 +643,8 @@ export function createSheets(ctx) {
     content.append(el("p", "farma-note", `Masz: ${dziupaki(state.money)}`));
     const list = el("ul", "farma-items");
     const offers = shopOffers(state, shopId);
+    const full = fullBagNote(offers);
+    if (full) content.append(full);
     if (!offers.length) list.append(el("li", "farma-empty", "Na razie nic tu nie ma."));
     for (const offer of offers) {
       const item = el("li", "farma-item");
@@ -557,7 +666,7 @@ export function createSheets(ctx) {
           button(
             "Zamów",
             () => {
-              if (say(buy(state, shopId, offer.key), "Zamówione — gotowe jutro rano!")) store(shopId);
+              if (say(buy(ctx.state(), shopId, offer.key), "Zamówione — gotowe jutro rano!")) store(shopId);
             },
             { disabled: offer.pending || offer.max, data: { buy: offer.key } },
           ),
@@ -568,22 +677,15 @@ export function createSheets(ctx) {
             offer.owned ? "Ustaw" : "Kup",
             () => {
               const where = DECOR[offer.key]?.place === "farma" ? "na farmie" : "w domu";
-              if (offer.owned) say(setDecor(state, offer.key), `${offer.name} ${where}!`);
-              else say(buy(state, shopId, offer.key), `${offer.name} ${where}!`);
+              if (offer.owned) say(setDecor(ctx.state(), offer.key), `${offer.name} ${where}!`);
+              else say(buy(ctx.state(), shopId, offer.key), `${offer.name} ${where}!`);
               store(shopId);
             },
             { data: { buy: offer.key } },
           ),
         );
       } else {
-        item.append(
-          button("Kup", () => bought(buy(state, shopId, offer.key, 1), offer) && store(shopId), {
-            data: { buy: offer.key },
-          }),
-          button("×5", () => bought(buy(state, shopId, offer.key, 5), offer) && store(shopId), {
-            data: { buy5: offer.key },
-          }),
-        );
+        item.append(...buyButtons(shopId, offer, () => store(shopId)));
       }
       list.append(finishRow(item));
     }
@@ -651,6 +753,8 @@ export function createSheets(ctx) {
     content.append(el("h3", "", "Kupię od Ciebie"), sellList("kwiaciarnia"));
     content.append(el("h3", "", "Sadzonki do domu"));
     const offers = shopOffers(state, "kwiaciarnia");
+    const full = fullBagNote(offers);
+    if (full) content.append(full);
     const list = el("ul", "farma-items");
     for (const offer of offers) {
       const item = el("li", "farma-item");
@@ -659,11 +763,7 @@ export function createSheets(ctx) {
         el("span", "farma-item-name", offer.name),
         el("span", "farma-price", dziupaki(offer.price)),
       );
-      item.append(
-        button("Kup", () => bought(buy(state, "kwiaciarnia", offer.key, 1), offer) && florist(), {
-          data: { buy: offer.key },
-        }),
-      );
+      item.append(...buyButtons("kwiaciarnia", offer, () => florist()));
       list.append(finishRow(item));
     }
     content.append(list);
@@ -814,6 +914,7 @@ export function createSheets(ctx) {
     sleep,
     bag,
     forecast,
+    calendar,
     map,
     chest,
     greenhouse,
