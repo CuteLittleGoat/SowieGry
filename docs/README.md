@@ -155,7 +155,9 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   W Sowim Butiku (zakładka „Gry”) są narzędzia Farmy, nasiona Kalafiora i Wypluffkowy nawóz — kupione same trafiają
   do Farmy przy wejściu do gry. Od 2 grudnia 2026 pora roku trwa 28 dni (dzień i zmianę pory roku pokazuje
   **kalendarz na ścianie w domu**), pole można rozbudować aż do 140 grządek, a szklarnię — do 80 miejsc; przy pełnym
-  plecaku sklepy pokazują „Brak miejsca” zamiast „Kup”.
+  plecaku sklepy pokazują „Brak miejsca” zamiast „Kup”. W budowie jest drugi etap — **kopalnia** z wyprawami w głąb
+  ziemi, trzema klasami Sówki (Wojowniczka, Czarodziejka, Poszukiwaczka skarbów) i przepędzaniem ciem (opis
+  w `SowiaFarma/docs/README.md`, rozdział „Kopalnia (w przygotowaniu)”); w grze jeszcze jej nie widać.
 
 Gry zręcznościowe mają:
 

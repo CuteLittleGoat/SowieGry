@@ -17,11 +17,13 @@ import { CUSTOMERS, FESTIVAL_TASKS, SHOPS } from "../data/npcs.js";
 import {
   DECOR,
   FERTILIZERS,
+  MINE_ITEMS,
   SCARECROWS,
   SPECIALS,
   SPRINKLERS,
   TOOLS,
   isCrop,
+  isMineItem,
   itemInfo,
   qualityMultiplier,
 } from "../data/items.js";
@@ -106,6 +108,8 @@ export function pickHit(state) {
 export function sellPrice(state, key, place = "targ") {
   const info = itemInfo(key);
   if (SPECIALS[info.kind]) return place === "targ" ? SPECIALS[info.kind].sell : 0;
+  // Łupy z kopalni: kryształy i grzyby kupuje Flora w Kwiaciarni (bez wahań cen), rud nie kupuje nikt (Kuźnia).
+  if (info.mine) return MINE_ITEMS[key].sell && place === MINE_ITEMS[key].place ? MINE_ITEMS[key].sell : 0;
   const entry = info.plant;
   if (!entry) return 0;
   if (info.kind === "nasiona") return 0;
@@ -148,7 +152,8 @@ export function sellAll(state, place = "targ") {
   let count = 0;
   for (const key of Object.keys(state.bag).sort()) {
     // Na targu — tylko plony (piórka i trufle zostają: płaci się nimi za ulepszenia); w kwiaciarni — kwiaty i sadzonki.
-    const sellable = place === "kwiaciarnia" ? sellPrice(state, key, place) > 0 : isCrop(key);
+    // Łupy z kopalni tylko pojedynczo (kryształy przydają się w Kuźni).
+    const sellable = place === "kwiaciarnia" ? sellPrice(state, key, place) > 0 && !isMineItem(key) : isCrop(key);
     if (!sellable) continue;
     const result = sell(state, key, state.bag[key], place);
     if (result.ok) {

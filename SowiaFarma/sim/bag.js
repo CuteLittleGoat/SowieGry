@@ -97,16 +97,18 @@ export const BAG_GROUPS = Object.freeze([
   Object.freeze({ id: "kwiaty", name: "Kwiaty" }),
   Object.freeze({ id: "nawozy", name: "Nawozy" }),
   Object.freeze({ id: "urzadzenia", name: "Urządzenia" }),
+  Object.freeze({ id: "kopalnia", name: "Z kopalni" }),
   Object.freeze({ id: "specjalne", name: "Specjalne" }),
 ]);
 
-/** Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), nawozy, urządzenia, specjalne. */
+/** Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), nawozy, urządzenia, łupy z kopalni, specjalne. */
 export function bagGroup(key) {
   const info = itemInfo(key);
   if (info.kind === "nasiona" || info.kind === "sadzonka") return "nasiona";
   if (info.kind === "plon") return info.plant?.category === "kwiat" || info.plant?.place === "dom" ? "kwiaty" : "plony";
   if (info.kind === "nawoz") return "nawozy";
   if (info.kind === "zraszacz" || info.kind === "strach") return "urzadzenia";
+  if (info.mine) return "kopalnia";
   return "specjalne";
 }
 

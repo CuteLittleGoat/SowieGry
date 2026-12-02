@@ -52,6 +52,8 @@ SowiaFarma/
   data/maps.js          układ farmy 22 × 26 (od 2026-12-02; wcześniej 18 × 26)
   data/scenes.js        wnętrza: dom (pokoje według poziomu) i szklarnia (stoły, palmiarnia, staw) — sceny jak farma
   data/town.js          ulica Sowiogrodu: sklepy, tablica, port z pomostem, stragan, humbak
+  data/mine.js          kopalnia (K1): strefy, kamienie, kilof, skamieniałości, ćmy i pająki, boss, wydarzenia, klasy,
+                        ekwipunek, mikstury, Iskierki wyprawy, skrzynki, kózka, omdlenie
   sim/bag.js            plecak i skrzynia (stosy do 99)
   sim/areas.js          miejsca uprawy w zapisie (siatki i miejsca nazwane)
   sim/actions.js        czynności na kafelkach, automatyczne narzędzie, obszar, narzędzia za Wypluffki
@@ -61,6 +63,8 @@ SowiaFarma/
   sim/day.js            noc `advanceDay` i poranek
   sim/bot.js            gracz-symulator
   sim/tutorial.js       zadania od Wujka Romana (samouczek po kolei, z nagrodami)
+  sim/mine.js           kopalnia (K1): stan, ekwipunek, wyprawa, generator poziomów, wydarzenia, łupy, Iskierki, koniec
+  sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
@@ -81,9 +85,10 @@ SowiaFarma/
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
+scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -142,7 +147,13 @@ Elementy (`<main class="farma" data-farma>`):
 - `START`: 50 Dziupaków, prezent `{"nasiona:rzodkiewka": 15}`, Monstera na `parapet-1`.
 - `FEATURES = {combat: false, frost: false}`.
 - `REASONS` — kody powodów porażki → zdanie po polsku (np. `"pusta-konewka"` → „Konewka pusta! Napełnij ją przy
-  studni.”, `"pelny"` → „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”); `reasonText(code)`.
+  studni.”, `"pelny"` → „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”); `reasonText(code)`. Kopalnia (K1):
+  `kopalnia-zamknieta` „Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można.”, `w-wyprawie` „Najpierw
+  wróć na powierzchnię.”, `juz-dzis` „Lampy w kopalni ładują się do rana — następna wyprawa jutro.”, `nie-klasa`
+  „Najpierw wybierz klasę.”, `zly-slot` „To tu nie pasuje.”, `inna-klasa` „Ta klasa tego nie użyje.”, `brak-wyprawy`
+  „Nie ma wyprawy w toku.”, `nic-tu-nie-ma` „Tu nic nie ma.”, `za-twardy` „Za twardy kamień — ulepsz kilof w Kuźni.”,
+  `zla-kolejnosc` „Nie ta kolejność — spójrz jeszcze raz na rysunek na ścianie.”, `pelne-serduszka` „Serduszka są
+  pełne.”.
 - `plural(n, [1, 2–4, 5+])` (polska liczba mnoga, 12–14 → forma 3), `DZIUPAKI_FORMS`, `dziupaki(n)` → „1 240 Dziupaków”
   (`Intl.NumberFormat("pl-PL")` — odstęp tysięcy od 5 cyfr).
 
@@ -274,6 +285,14 @@ Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<i
   (0 / 300 / 900 / 1500 / 3000), `tapeta:kwiatki|paski|gwiazdki`, `dywan:marchewki|okragly`, `lampa:dynia` — każdy
   z `slot`, `price`, `cozy` (punkty Przytulności); `DECOR_SLOTS = ["spanie","tapeta","dywan","lampa"]`.
 - `qualityMultiplier(q)`.
+- **Łupy z kopalni** (etap K1, rozdz. 9c): `MINE_ITEMS` — `ruda:miedz` „Ruda miedzi”, `ruda:srebro` „Ruda srebra”,
+  `ruda:zloto` „Ruda złota”, `ruda:teczowa` „Tęczowa ruda” (nie na sprzedaż — Kuźnia), `krysztal:rozowy` „Różowy
+  kryształ” (5), `krysztal:blekitny` „Błękitny kryształ” (7), `krysztal:kozi` „Kozi kryształ” (11),
+  `krysztal:ksiezycowy` „Księżycowy kryształ” (18), `grzyb:kurka-lampka` „Kurka-lampka” (5), `grzyb:boczniak-swietlik`
+  „Boczniak-świetlik” (7), `grzyb:podgrzybek` „Podgrzybek” (4) — ceny w Kwiaciarni (`place: "kwiaciarnia"`), `pylek:zloty`
+  „Złoty pyłek” (nie na sprzedaż). `MINE_KINDS = ["ruda","krysztal","grzyb","pylek"]`, `isMineItem(key)`. `itemInfo`
+  zwraca dla nich `{ …, name, mine: true }`, a dla `skamienialosc:<id>` — nazwę z `FOSSILS` (skamieniałości nie trafiają
+  do plecaka — gablota).
 
 ### 5.3. Ulepszenia (`data/upgrades.js`)
 
@@ -412,7 +431,9 @@ powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek s
   compost: { scraps, batches: [dzień gotowości], ready }, forage: [{ key, count }],
   prefs: { autoTool: true, outfit: true }, premium: { tools: { id: użycia }, off: [] },
   owl: { scene: "farma", x: null, y: null }, features: { combat: false, frost: false }, abilities: ["hoot"],
-  adventure: null, tutorial: { letters: [], seen: [] }, report: { day, events, seen }, savedAt: 0,
+  adventure: null,                                   // kopalnia (K1): null do pierwszego użycia, potem { mine: {…} }
+  fossils: [],                                       // gablota: skamieniałości z kopalni (każda raz)
+  tutorial: { letters: [], seen: [] }, report: { day, events, seen }, savedAt: 0,
 }
 ```
 
@@ -426,7 +447,8 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
   w granicach `maxLevel`, `day ≥ 1`, pogoda z poprawnych identyfikatorów (brak prognozy → `forecast` z historii),
   kafelki znormalizowane (nieznany `t` → pierwszy dozwolony, nieznana roślina **zostaje**), przedmioty tylko > 0,
   `pending` tylko znanych ulepszeń, gołębie z poprawnym `areaId` i `index`, `decor` tylko posiadane meble, `unlocked`
-  łączone z roślinami startowymi, nieznane pola z nowszej wersji zostają, `features.combat` zawsze `false`, `syncAreas`.
+  łączone z roślinami startowymi, nieznane pola z nowszej wersji zostają, `features.combat` zawsze `false`, `syncAreas`;
+  `adventure` przez `normalizeAdventure` (`sim/mine.js` — nie-obiekt → `null`), `fossils` — tylko napisy, bez powtórek.
 - `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
 homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy).
   `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
@@ -439,9 +461,11 @@ Stos do 99 sztuk = 1 miejsce. `slotsUsed`, `bagCapacity(state)` (`BAG_SIZES[leve
 a gdy się nie mieści — do skrzyni (ponad jej rozmiar; nic nie ginie).
 
 Grupy plecaka (F6, rozdz. 12 — zamiast osobnego „Posortuj”): `BAG_GROUPS` — `nasiona` „Nasiona i sadzonki”, `plony`
-„Plony”, `kwiaty` „Kwiaty”, `nawozy` „Nawozy”, `urzadzenia` „Urządzenia”, `specjalne` „Specjalne” (w tej kolejności).
+„Plony”, `kwiaty` „Kwiaty”, `nawozy` „Nawozy”, `urzadzenia` „Urządzenia”, `kopalnia` „Z kopalni” (K1), `specjalne`
+„Specjalne” (w tej kolejności).
 `bagGroup(key)`: nasiona i sadzonki → `nasiona`; plon rośliny z kategorią `kwiat` albo domowej (`place: "dom"`) →
-`kwiaty`, inny plon → `plony`; `nawoz:*` → `nawozy`; `zraszacz:*`, `strach:*` → `urzadzenia`; reszta (piórko, trufla,
+`kwiaty`, inny plon → `plony`; `nawoz:*` → `nawozy`; `zraszacz:*`, `strach:*` → `urzadzenia`; łupy z kopalni
+(`itemInfo(key).mine`) → `kopalnia`; reszta (piórko, trufla,
 nieznane) → `specjalne`. `groupItems(items)` → `[{ group, keys }]` tylko niepustych grup, klucze w grupie alfabetycznie
 po nazwie (`localeCompare(…, "pl")`), pomija liczby ≤ 0.
 
@@ -525,7 +549,10 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
 - Ceny: `dailyFactor(seed, day, plant)` ∈ [0,9; 1,1]; `pickHit` (odblokowane plony tej pory / szklarni);
   `sellPrice(state, key, place)`: `sell × jakość × wahanie`, targ: × 1,5 hit dnia, × 1,2 tęcza; kwiaciarnia: tylko kwiaty
   i sadzonki × 1,2; skrzynka: bez hitu; nasion nikt nie kupuje; piórko / trufla tylko targ. `max(1, round(...))`.
-- Sprzedaż: `sell`, `sellAll` (targ — tylko `plon:*`; piórka i trufle zostają, kwiaciarnia — wszystko, co kupuje),
+  Łupy z kopalni (K1): stała cena `MINE_ITEMS[key].sell` tylko w miejscu `place` (Kwiaciarnia — kryształy i grzyby),
+  gdzie indziej 0; rud i złotego pyłku nie kupuje nikt.
+- Sprzedaż: `sell`, `sellAll` (targ — tylko `plon:*`; piórka i trufle zostają, kwiaciarnia — wszystko, co kupuje,
+  poza łupami z kopalni — te tylko pojedynczo),
   `shipToBox` (wymaga skrzynki), `payBox` (noc). Liczniki `town.sold`, `stats.soldTotal`, `stats.earned` + odblokowania.
 - Płacenie: `canPay(state, cost)` → `{ok, missing}`, `countCategory`, `pay` (kategorie: najpierw najniższa jakość).
 - Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`), `nextUpgrade`, `orderUpgrade` (płatność od razu,
@@ -1255,6 +1282,238 @@ day)` (`render/interior.js`): kartka 1,3 × 1,55 kafelka z paskiem w kolorze por
      Mapa farmy 22 × 26 (rozdz. 5.5); scena szklarni rośnie sama (`greenhouseScene` liczy szerokość i wysokość z rozmiaru).
      Symulator 120 dni: kamienie milowe bez zmian (mediana: szklarnia 11, konewka 20, telewizor 20, płot 22, pole 6 × 4 — 22).
 
+## 9c. Kopalnia — logika (etap K1, Analiza 9)
+
+Właściciel 2026-12-02: „Zgadzam się ze wszystkimi Twoimi rekomendacjami. Zacznij pracę nad wdrożeniem etapu z walkami
+w kopalni.” — rozstrzygnięcia z rozdz. 17 Analizy 9: formy żeńskie klas, przy omdleniu zostaje połowa łupów (Tryb
+Przytulny — wszystkie), jedna wyprawa na dzień gry, boss 40% na co piątym poziomie z „licznikiem pecha”, wejście za
+bramą w Lesie, bronie za Wypluffki na 5 wypraw / Packa na 10 uderzeń, Iskierki wyprawy. Etap K1 to **sama logika**
+(czyste funkcje, bez strony i rysowania) — w grze kopalni jeszcze nie widać (wejście, poziom 0 i ekran poziomu — K3,
+walka w kroku świata — K4). Zdrowie i obrażenia liczone są w **połówkach serduszka** (liczby całkowite; 2 = jedno
+serduszko).
+
+### 9c.1. Katalog (`data/mine.js`)
+
+- `MINE_OPEN = { day: 29, rank: 2 }`. `LEVEL_SIZE = { w: 11, h: 15 }`, `BIG_LEVEL = { w: 15, h: 21, from: 20, chance:
+0.3 }`, `ZONE_LEVELS = 10`.
+- `ZONES` (kolejność = numer strefy; `rocks` — wagi kamieni): `kamienna` „Kamienna” {kamien 60, miedz 30, srebro 5,
+  krysztal-rozowy 5}; `krysztalowa` „Kryształowa” {kamien 40, miedz 18, srebro 15, zloto 4, krysztal-rozowy 9,
+  krysztal-blekitny 14}; `grzybowa` „Grzybowa” {kamien 45, srebro 25, miedz 10, zloto 10, krysztal-kozi 10};
+  `bursztynowa` „Bursztynowa” {kamien 40, zloto 20, srebro 15, krysztal-blekitny 10, krysztal-kozi 15}; `lodowa`
+  „Lodowa” {kamien 35, zloto 25, srebro 15, krysztal-ksiezycowy 15, teczowa 10}; `gwiezdna` „Gwiezdna” {kamien 30,
+  zloto 20, teczowa 15, krysztal-ksiezycowy 25, krysztal-kozi 10}.
+- `zoneOf(level)` → `{ ...strefa, index, round, label }`: `block = floor(max(1, level) / 10)`, strefa
+  `ZONES[block % 6]`, `round = floor(block / 6) + 1`, `label` = nazwa + „ II”…„ X” (dalej — liczba). Poziomy 1–9
+  Kamienna, 10–19 Kryształowa, …, 50–59 Gwiezdna, 60–69 „Kamienna II”, 120–129 „Kamienna III”.
+- `ROCKS` (`hits` — uderzenia starym kilofem, `pick` — najsłabszy kilof, `drop`): `kamien` „Kamień” (2, 0, —), `miedz`
+  „Kamień z miedzią” (3, 0, `ruda:miedz`), `srebro` „Kamień ze srebrem” (3, 0, `ruda:srebro`), `zloto` „Kamień ze
+  złotem” (4, 1, `ruda:zloto`), `teczowa` „Tęczowy kamień” (4, 2, `ruda:teczowa`), `krysztal-rozowy` (3, 0),
+  `krysztal-blekitny` (3, 0), `krysztal-kozi` (3, 1), `krysztal-ksiezycowy` (4, 1) — kryształy dają `krysztal:<kolor>`.
+  `rockHits(rock, pick)` → `Infinity`, gdy `pick < rock.pick`; inaczej `max(1, hits − (pick ≥ 4 ? 2 : pick ≥ 2 ? 1 :
+0))`. `PICK_NAMES` — „Stary kilof Wujka Romana”, „Miedziany kilof”, „Srebrny kilof”, „Złoty kilof”, „Tęczowy kilof”.
+- Zwykły kamień i skrzynki: `PLAIN_DROPS = { nugget: 0.07, fossil: 0.015, fossilAmber: 0.05, seed: 0.03 }`, `NUGGET =
+{ min: 2, max: 5 }` (× numer strefy + 1). `FOSSILS` (8; `amber` — w bursztynie): muszla-humbaka, odcisk-sowiej-lapki,
+  prakoza-w-bursztynie, lisc-paproci, pioro-w-bursztynie, slimak-amonit, kamienna-szyszka, cma-w-bursztynie.
+  `MINE_SEEDS` — grzyb-lampka, krysztalowy-kwiat, ksiezycowa-paproc, sowia-rzodkiewka (w łupach dopiero, gdy roślina
+  jest w `data/plants.js`). `MUSHROOMS` — `grzyb:kurka-lampka`, `grzyb:boczniak-swietlik`, `grzyb:podgrzybek`.
+- `FOES` (`hp` na poziomie 1, `damage` w połówkach, `speed` kafelki/s, `from`, `weight`): `pylek` „Ćma-pyłek” (2, 1,
+  1.6, 1, 50, `group`), `lampion` „Ćma lampionowa” (4, 1, 1, 1, 30, `dims`), `pancerna` „Ćma pancerna” (8, 2, 0.6, 10,
+  20, `armor: "front"`), `usypiajaca` „Ćma usypiająca” (5, 1, 1, 20, 15, `sleep: 3`), `cienia` „Ćma cienia” (6, 2, 1.2,
+  30, 15, `blink`), `pajak` „Pająk” (2, 1, 0.8, 1, 0, `goat`), `zlota-cma` „Złota ćma” (3, 0, 2.2, 3, 0, `flees: 20`).
+  `MOTH_IDS` — z wagą > 0. `FOE_GROWTH = 0.1`, `DAMAGE_STEP = 15`, `MAX_FOES = 12`.
+- `foeHp(kind, level, {cozy})` = `max(1, round(hp × (1 + 0.1 × (level − 1))))`; boss: `round(60 × (1 + 0.1 ×
+max(0, level − 5)))`, w Trybie Przytulnym × 0,75. `foeDamage(kind, level, {cozy})` = `damage + floor(level / 15)`
+  (0 dla złotej ćmy); Tryb Przytulny — `max(1, floor(d / 2))`.
+- `BOSS = { name: "Ćma Księżycowa", hp: 60, damage: 2, every: 5, chance: 0.4, pity: 2, phases: [0.66, 0.33], summon:
+{3–5}, variants: ["Ćma Księżycowa", "Ćma Słoneczna", "Ćma Tęczowa", "Ćma Gwiezdna"] }`.
+- `EVENT_FROM = 3`, `EVENT_CHANCE = 1/3`, `EVENTS` (`weight`; `spark` — po wydarzeniu Iskierka): `boss` (0, iskierka),
+  `kozka` „Obroń kózkę przed pająkami” (20, `seconds: 45`), `komnata` „Kryształowa komnata” (10, iskierka), `kupiec`
+  „Wędrowny kupiec — Kret Kazik” (10), `zrodelko` „Źródełko” (10, iskierka), `golab` „Zgubiony gołąb pocztowy” (8),
+  `zagadka` „Skrzynia-zagadka” (10), `zlota-cma` „Złota ćma” (6), `grzybowy-deszcz` „Grzybowy deszcz” (12, tylko strefa
+  `grzybowa`), `tunel` „Zawalony tunel” (8, `skip: 2`), `ciemny` „Ciemny poziom” (8); każde ma `text` (napis u góry
+  poziomu, np. „Słychać szelest… pająki!”). `PUZZLE_SYMBOLS = ["ksiezyc", "gwiazda", "lisc", "krysztal"]`.
+- `CLASSES` (`hearts`, `damage`, `loot`, `chest`, `ability`, `outfit`, `short`): `wojowniczka` „Wojowniczka” (6, 1, 1,
+  1, `huragan`, `helm-garnek`, „więcej serduszek”), `czarodziejka` „Czarodziejka” (3, 1.5, 1, 1, `gwiezdny-deszcz`,
+  `czapka-czarodziejki`, „mocne gwiazdki z dystansu”), `poszukiwaczka` „Poszukiwaczka skarbów” (4, 0.8, 1.5, 1.25,
+  `nosek`, `kapelusz-poszukiwaczki`, „więcej nagród · bicz”). `ABILITIES`: `huragan` „Huragan skrzydeł” (12 s, promień
+  1,5), `gwiezdny-deszcz` „Gwiezdny deszcz” (15 s, 6 gwiazdek), `nosek` „Nosek do skarbów” (raz na poziom).
+- `SLOTS = ["bron", "reka", "stroj", "amulet"]`, `BELT_SIZE = 3`.
+- `GEAR` (id → `{ id, slot, name, classes, … }`): bronie startowe (`start: true`) — `bron:patyk` „Patyk z gałęzi”
+  (W, P; `kind: "miecz"`, moc 1, zasięg 1), `bron:rozdzka-galazka` „Różdżka z gałązki” (C; moc 1, zasięg 4),
+  `bron:bicz-skorzany` „Skórzany bicz” (P; moc 1, zasięg 2, `pull: 3`). Kuźnia (`tier` 1–4: miedziany, srebrny, złoty,
+  tęczowy; moc `tier + 1`; cena 300 / 900 / 2500 / 6000 Dziupaków + 5 / 8 / 10 / 12 rud tego poziomu):
+  `bron:miecz-<poziom>` „Miedziany miecz”… (W, zasięg 1), `bron:rozdzka-<poziom>` „Miedziana różdżka”… (C, zasięg 4),
+  `bron:bicz-<poziom>` „Miedziany bicz”… (P, zasięg 2, `pull: 3`). Za Wypluffki (`premium`): `bron:packa` „Packa na
+  muchy” (W, P; `premium: "hits"`, `hits: 10`, `strength: 3`), `bron:miecz-swietlika` „Miecz Świetlika” (W; moc 4,
+  `light: 2`, 5 wypraw), `bron:rozdzka-kometa` „Różdżka z kometą” (C; moc 4, `pierce: 2`, 5 wypraw),
+  `bron:bicz-kometa` „Bicz z kometą” (P; moc 4, `pull: 3`, `pierce: 2`, 5 wypraw). Druga ręka: `reka:tarcza-lisc`
+  (W; `block: 0.25`; 400 + 4 miedzi), `reka:tarcza-kora` (0.4; 1200 + 6 srebra), `reka:tarcza-krysztal` (0.55; 3000 +
+  8 złota + 3 błękitne), `reka:ksiega` „Księga zaklęć” (C; `stars: 1`; 1200 + 5 różowych), `reka:latarka` (C, P;
+  `light: 2`; 300 + 3 miedzi), `reka:kompas` (P; `compass`; 700 + 3 srebra). Strój: `stroj:pancerz-kora` (W; +1
+  serduszko; 500 + 5 miedzi), `stroj:kolczuga` „Kolczuga z łusek” (+2; 1500 + 8 srebra), `stroj:zbroja-krysztalowa`
+  (+3; 4000 + 10 złota + 3 kozie), `stroj:szata-mech` (C; `cooldown: 0.1`; 500 + 5 miedzi), `stroj:szata-pajeczyna`
+  (0.2; 1500 + 8 srebra), `stroj:szata-gwiezdna` (0.3; 4000 + 10 złota + 3 księżycowe), `stroj:kamizelka` „Kamizelka
+  z kieszeniami” (P; `loot: 0.1`; 500 + 5 miedzi), `stroj:kamizelka-kieszonki` „Kamizelka z kieszonkami w kieszeniach”
+  (0.2; 1500 + 8 srebra). Amulety (wszystkie klasy, 800 + 2 kryształy, `boss: true` — mogą wypaść ze skrzyni bossa):
+  `amulet:kawowe-ziarenko` (`noSleep`), `amulet:piorko` (`speed: 0.2`), `amulet:kozi-dzwoneczek` (`goat: 2`).
+  `GEAR_IDS`, `START_GEAR`.
+- `POTIONS`: `mikstura:herbatka` „Herbatka z rumianku” (`heal: 2`, 60 Dziupaków), `mikstura:serduszek` „Mikstura
+  serduszek” (4, za Wypluffki), `mikstura:wielka` „Wielka mikstura” (`Infinity` — wszystkie, za Wypluffki).
+- `SPARK_CHOICES = 3`, `SPARKS` (Iskierki wyprawy; `classes`): `serduszko` (+1 serduszko), `sila` (obrażenia +20%),
+  `ruda` (+1 rudy z kamienia z rudą), `mikstura` (+½ serduszka z mikstury), `skrzydla` (szybszy lot), `odnowienie`
+  (−20% odnowienia), `skrzynki` (częściej skrzynki), `oczy` (+2 kafelki widzenia) — wszystkie klasy; `tarcza`
+  (pierwszy cios na poziomie nie boli — W), `odbicie` (gwiazdka odbija się raz — C), `lasso` (bicz przyciąga z 4 — P).
+- `CHEST = { chance: 0.2, ore: {2–4}, crystal: 0.5, pouch: 0.2 }`, `BOSS_CHEST = { ore: {5–8}, crystals: {2–4}, pouch:
+40, fossil: 0.3 }`, `GOAT = { hearts: 3, helperFrom: 5 }`, `FAINT_KEEP = 0.5`.
+- `canUse(cls, id)` — mikstury: każda klasa; rzeczy: `GEAR[id].classes`. `onlyFor(id)` → `null` (wszystkie klasy) albo
+  „Tylko dla Wojowniczki”, „Tylko dla Wojowniczki i Poszukiwaczki”… (dopisek w Skrzyni górniczej).
+
+### 9c.2. Stan kopalni (`sim/mine.js`)
+
+`state.adventure = null` aż do pierwszego użycia; `mineOf(state)` tworzy `{ mine: defaultMine() }`. `defaultMine()`:
+
+```js
+{
+  unlocked: false, best: 0, runs: 0, bosses: 0, goatsSaved: 0, mothsShooed: 0, earned: 0, lastRunDay: 0,
+  pick: 0,                                            // kilof 0–4
+  stash: { "bron:patyk": 1, "bron:rozdzka-galazka": 1, "bron:bicz-skorzany": 1 },   // Skrzynia górnicza
+  loadouts: { wojowniczka: { bron, reka, stroj, amulet, pas: [null, null, null] }, czarodziejka, poszukiwaczka },
+  premium: {},                                        // rzeczy za Wypluffki: wyprawy albo uderzenia
+  cls: null,                                          // ostatnio wybrana klasa
+  run: null,                                          // wyprawa w toku
+  last: null,                                         // wynik ostatniej wyprawy (arkusz po powrocie), `seen`
+}
+```
+
+Wyprawa (`run`): `{ no, cls, level, hp, loot: { klucz: liczba }, gear: [], fossils: [], moths, bosses, goats,
+deepest, bestBefore, boss: { misses }, lastEvent, event: { kind, done, order? } | null, sparks: [], offer: { level,
+choices } | null, cleared: { rocks: [], foes: [], chests: [], pickups: [] }, loadout, premiumWeapon, chest, day }`.
+
+- `startWeapon(cls)` — Patyk (W), Różdżka z gałązki (C), Skórzany bicz (P). `defaultLoadout(cls)`.
+- `normalizeMine(raw)` / `normalizeAdventure(raw)`: liczby `max(0, floor)`, `pick ≤ 4`, rzeczy startowe zawsze w
+  Skrzyni (≥ 1), zestawy — tylko rzeczy właściwego slotu i klasy (inaczej startowa broń / pusto), pas — tylko znane
+  mikstury (3 miejsca), `run` z nieznaną klasą → `null`, wydarzenie tylko znane, Iskierki tylko znane, `cleared` —
+  liczby całkowite bez powtórek, `chest` > 0 (inaczej 1); nieznane pola zostają.
+- `mineOpen(state)` — `unlocked` albo `day ≥ 29` albo ranga ≥ 2. `unlockMine(state)` → true przy pierwszym otwarciu.
+
+### 9c.3. Ekwipunek i cechy Sówki
+
+- `owns(mine, id)` — rzecz za Wypluffki: `premium[id] > 0`; inne i mikstury: `stash[id] > 0`.
+- `equip(state, cls, slot, id, index)` — tylko poza wyprawą (`w-wyprawie`); `pas` z `index` 0–2 (tylko mikstury, które
+  są w Skrzyni); slot musi pasować (`zly-slot`), klasa musi móc użyć (`inna-klasa` — np. Miecz Świetlika
+  u Czarodziejki), rzecz musi być (`brak-przedmiotu`); `id = null` zdejmuje (broń → startowa).
+- `chooseClass(state, cls)` → `{ ok, outfit }` (strój klasy — K3 rysuje go od razu na Sówce).
+- `packaPower(mine, cls)` = najlepsza moc miecza / bicza z Kuźni tej klasy w Skrzyni (min. 1) × 3.
+- `heroStats(mine, cls, loadout, sparks)` → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
+× mnożnik klasy × (Siła ? 1,2 : 1), range, pull (Długi bicz → 4), pierce, block, stars (6 + Księga), cooldown: (1 −
+strój) × (Świeży oddech ? 0,8 : 1), loot: mnożnik klasy + kamizelka, chest: mnożnik klasy + (Szczęście ? 0,25 : 0),
+light: 3 + broń + druga ręka + (Sowie oczy ? 2 : 0), speed: 1 + Piórko + (Lekkie skrzydła ? 0,2 : 0), noSleep, goat,
+compass, potionBonus, oreBonus, firstHitFree, bounce, ability }`. Rzeczy, których Sówka nie ma albo innej klasy —
+  pomijane (broń → startowa).
+
+### 9c.4. Wyprawa
+
+- `canStartRun(state)` → `kopalnia-zamknieta` / `w-wyprawie` / `juz-dzis` (jedna wyprawa na dzień gry:
+  `lastRunDay ≥ day`) / `{ ok: true }`.
+- `startRun(state, cls)` („Schodzę!”): zestaw klasy po normalizacji (rzeczy, których już nie ma → startowe), broń za
+  Wypluffki na wyprawy traci jedną wyprawę (`premiumWeapon` — działa do końca tej wyprawy, także gdy to była
+  ostatnia), `runs + 1`, `lastRunDay = day`, `hp = maxHp`, `bestBefore = best`, zejście na poziom 1 (`descend`).
+- `levelKey(state, run, level)` = `farma:<ziarno>:kopalnia:<nr wyprawy>:<poziom>`. `runStats(state)` — `heroStats`
+  wyprawy (z bronią za Wypluffki zużytą przy zejściu).
+- `rollEvent(run, level, key)` — `createRng(key + ":wydarzenie")`: na poziomie podzielnym przez 5 boss, gdy
+  `misses ≥ 2` albo los < 0,4 (wtedy `misses = 0`), inaczej `misses + 1`; potem od poziomu 3 z szansą ⅓ wydarzenie
+  ważone wagami spośród dozwolonych w strefie i innych niż `lastEvent`; zagadka dostaje `order` (pomieszane znaki).
+- `descend(state)`: z poziomu 0 → 1, inaczej +1 (Zawalony tunel → +2), `deepest`, `best` od razu, nowe wydarzenie
+  (`lastEvent`), czyści `cleared` i `offer`, zapamiętuje `chest` (szansa na skrzynkę przy wejściu — Iskierka wybrana na
+  poziomie nie zmienia jego układu).
+
+### 9c.5. Generator poziomu
+
+`generateLevel(key, level, event, { chest })` — `createRng(key)`, kolejność losowań stała (ten sam poziom z tego samego
+ziarna — test):
+
+1. Rozmiar 11 × 15; od poziomu 20 (bez bossa) z szansą 0,3 — 15 × 21. Start (miejsce pod drabiną z góry) —
+   `(floor(w / 2), h − 2)`.
+2. Podłoga: boss — arena (elipsa w środku, `rx = (w − 3) / 2`, `ry = (h − 3) / 2`, warunek ≤ 1,05, i korytarz od
+   środka do startu); inaczej „pijany górnik”: wycięte 3 × 2 nad startem, kroki (32% w górę, 16% w dół, po 26% w bok)
+   do 52% wnętrza, co 60 kroków skok na losową podłogę, potem 2–3 komnaty (±1–2 kafelki). Zostaje tylko podłoga
+   osiągalna od startu (`distances` — BFS w 4 kierunkach).
+3. Drabina: boss — `(start.x, round(h / 2))`, `hidden: "boss"`, boss `(start.x, max(2, round(h / 2) − 3))`; inaczej
+   losowa podłoga w odległości ≥ max(3, 0,6 × najdalszej).
+4. Kamienie: liczba `round(podłoga × 0.13)` (komnata — 0.18 i tylko kryształy strefy; boss — 0); od poziomu 5 bez
+   wydarzenia z szansą ½ drabina pod zwykłym kamieniem (`ladder: true`, `hidden: "rock"`); Zawalony tunel — zwykłe
+   kamienie (`tunnel: true`) dookoła drabiny (8 sąsiadów, poza okolicą startu). Kamienie nie stają w promieniu 1 od
+   startu. Na najkrótszej drodze start → drabina (`shortestPath`, bez patrzenia na kamienie) znikają kamienie,
+   których nie rozbije stary kilof (`pick > 0`) — do drabiny zawsze da się dojść, rozbijając zwykłe kamienie.
+5. Ćmy (bez kózki, komnaty i bossa): `min(12 − 2 − rezerwa, 3 + floor(level / 4))` (rezerwa: 2 w strefie Grzybowej,
+   1 przy złotej ćmie), rodzaj ważony z `from ≤ level`, w odległości ≥ 4 od startu; ćmy-pyłki w gromadce (+1–2 obok).
+   Strefa Grzybowa (bez kózki, komnaty, bossa): 1–2 wędrujące pająki (`wander`) i 2–4 pajęczyny (`webs`). Złota ćma —
+   jedna, ≥ 3 od startu.
+6. Skrzynka (bez bossa): szansa `min(0.9, 0.2 × chest)`, ≥ 3 od startu. Grzyby: Grzybowy deszcz 8–12, strefa Grzybowa
+   2–4.
+7. Wydarzenia: kózka — najbliżej środka (`event.goat`), 3–4 szczeliny przy ścianach ≥ 4 od kózki (`event.cracks`);
+   kupiec (2–5 od startu), źródełko, gołąb, zagadka (≥ 3) — `event.spot`; zagadka — `event.order`; Ciemny poziom —
+   `dark: true`.
+
+Poziom: `{ key, level, zone: { id, label, index }, w, h, tiles (0 ściana / 1 podłoga), start, ladder: { x, y, hidden
+}, rocks: [{ x, y, kind, ladder?, tunnel? }], foes: [{ kind, x, y, wander? }], chests, pickups: [{ x, y, key }], webs,
+event, dark }`. Wszystko na podłodze, nic na sobie (poza kamieniem nad drabiną), nic na starcie, ≤ 12 stworzeń.
+
+- `currentLevel(state)` — poziom wyprawy z ziarna + `done` na rozbitych kamieniach, przepędzonych ćmach, otwartych
+  skrzynkach i podniesionych grzybach (`run.cleared`), `event.done`, `ladder.open` (`ladderOpen`: zwykła — tak; pod
+  kamieniem — po rozbiciu go albo przepędzeniu wszystkich ciem; boss — po wygranej). Po wczytaniu zapisu poziom jest
+  ten sam i to, co Sówka na nim zrobiła, zostaje.
+
+### 9c.6. Łupy i wydarzenia
+
+Każdy łup losuje własny `createRng` (`<klucz poziomu>:kamien:<i>`, `:cma:<i>`, `:skrzynka:<i>`, `:boss`, `:zagadka`,
+`:iskierki`) — wczytanie zapisu nic nie przelosowuje. Łupy idą do `run.loot` (surowe liczby), skamieniałości do
+`run.fossils`, rzeczy ze skrzyni bossa do `run.gear`.
+
+- `breakRock(state, i)` — za twardy na kilof → `za-twardy`; ruda / kryształ: 1 (+1 od strefy Grzybowej, +1 rudy
+  z Iskierką „Bogata żyła”); zwykły kamień: bryłka Dziupaków (7%, 2–5 × numer strefy + 1), skamieniałość (1,5%,
+  w Bursztynowej 5% i częściej bursztynowe; każda raz — gdy wszystkie są, kryształ strefy), nasiona z kopalni (3%,
+  gdy roślina istnieje); Ciemny poziom — × 2. → `{ ok, drops, ladder }` (`ladder` — drabina właśnie się odsłoniła).
+- `shooFoe(state, i)` — ćma: licznik `moths`, 10% na rudę strefy; złota ćma: 1–2 `pylek:zloty` i 25 × numer strefy
+  Dziupaków; pająk — bez łupu.
+- `openChest` — 2–4 rudy strefy, 50% kryształ, 20% sakiewka 10–30 × numer strefy. `pickUp` — grzyb.
+- `bossVariant(state)` — co 3. pokonanie następny kolor. `defeatBoss(state)` — `event.done`, skrzynia bossa: 5–8
+  najlepszej rudy strefy, 2–4 kryształy, 40 × numer strefy Dziupaków, amulet, którego Sówka nie ma (`gear:`; gdy ma
+  wszystkie — 2 kryształy), 30% skamieniałość; `bosses + 1`; Iskierki do wyboru.
+- `goatSaved` — 2 najlepsze rudy strefy i kozi kryształ, `goats + 1`; `goatFled` — bez kary. `finishChamber` (komnata)
+  i `drinkSpring` (wszystkie serduszka) — Iskierki do wyboru. `deliverPigeon` — 25 × numer strefy Dziupaków
+  i serduszko Rangi od razu. `solvePuzzle(state, order)` — zła kolejność → `zla-kolejnosc` (bez kary), dobra: 3–5 rudy,
+  1–2 kryształy, 30 × numer strefy Dziupaków.
+- Iskierki: `sparkChoices(state)` — 3 z ziarna poziomu, bez posiadanych, tylko dla klasy; `offerSparks`;
+  `chooseSpark(state, id)` (Serduszko od razu +2 do `hp`).
+- Zdrowie: `hurt(state, amount, { front })` — tarcza zatrzymuje `floor(amount × block)` ciosu z przodu → `{ hp,
+fainted }`; `drinkPotion(state, slot)` — zużywa miksturę ze Skrzyni, leczy `heal` (+1 z Iskierką), nie ponad
+  `maxHp`; pełne serduszka → `pelne-serduszka`.
+
+### 9c.7. Koniec wyprawy
+
+`lootTotals(state, { keep })` — każdy łup `ceil(ceil(liczba × mnożnik łupów) × keep)` (Poszukiwaczka ×1,5, kamizelka
++0,1 / +0,2). `finishRun(state, { reason: "surface" | "faint", cozy })`: omdlenie bez Trybu Przytulnego — `keep = 0,5`;
+Dziupaki → `money`, `stats.earned`, `mine.earned`; reszta → `deliver` (plecak, a gdy pełny — skrzynia w domu); rzeczy
+ze skrzyni bossa → Skrzynia górnicza, skamieniałości → `state.fossils` (rzeczy i skamieniałości zostają także po
+omdleniu); liczniki `mothsShooed`, `bosses`, `goatsSaved`, `best`; `mine.last = { no, cls, reason, deepest, record,
+moths, bosses, goats, loot, places, money, gear, fossils, day, seen: false }`; `run = null` (Iskierki znikają).
+
+### 9c.8. Gracz-symulator kopalni (`sim/mine-bot.js`, `scripts/farma-kopalnia-symulacja.mjs`)
+
+`botRun(state, cls, { cozy, retreat = 0.35, dodge = 0.5, fight = 0.7, maxLevel })` — uproszczony model walki
+(do K4): uderzenia `ceil(zdrowie ćmy / obrażenia)` co 0,6 s, ćma atakuje co 2,5 s (`round(uderzenia × 0,6 / 2,5) +
+0,5` bez dystansu), unik z szansą `dodge`, dystans chroni (zasięg ≥ 4 — 45%, ≥ 2 — 25%); przepędza 70% ciem (gdy
+drabina ukryta — wszystkie), rozbija kamienie, otwiera skrzynki, przechodzi wydarzenia (kózka — 75%), wybiera Iskierki
+(`serduszko`, `sila`, `tarcza`, `odbicie`, `lasso`, `mikstura`, `ruda`, `odnowienie`, `skrzynki`), pije mikstury
+poniżej połowy serduszek i wraca przy ≤ 35%. Skrypt `node scripts/farma-kopalnia-symulacja.mjs [dni = 30] [farmy = 6]`:
+od 29. dnia jedna wyprawa dziennie, przed nią 3 herbatki, po niej zakupy w Kuźni (gdy starcza rudy); obok dochód farmy
+z `sim/bot.js`. **Strojenie K1 (2026-12-02, 6 farm, 30 dni):** najgłębiej (mediana) Wojowniczka 16, Czarodziejka 19,
+Poszukiwaczka 16; mediana wyprawy 10–12 poziomów; kopalnia ok. 17–19% dochodu farmy (bryłki, sakiewki, sprzedane
+kryształy i grzyby). Zmiany względem liczb „na start” z Analizy 9: zdrowie ciem +10% na poziom (było 12%), obrażenia
++½ serduszka co 15 poziomów (było co 10), odrobina złota w strefie Kryształowej, tańsze kryształy i grzyby, mniejsze
+sakiewki. Dokładne strojenie — po prawdziwej walce (K4).
+
 ## 10. Style (`style.css`)
 
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
@@ -1289,6 +1548,16 @@ day)` (`render/interior.js`): kartka 1,3 × 1,55 kafelka z paskiem w kolorze por
 
 ## 11. Testy
 
+- `farma-kopalnia` (K1): katalog (strefy co 10 poziomów, „Kamienna II/III”, kamienie z łupami w katalogu przedmiotów,
+  klasy 6/3/4 serduszka i mnożniki, bronie i ich nazwy, bicz — zasięg 2 i przyciąganie 3, premium — 5 wypraw / 10
+  uderzeń); zdrowie i obrażenia ciem, boss 60 na poziomie 5, kilof; generator — 1000 poziomów (ramka ze ścian, spójna
+  podłoga, drabina osiągalna przez zwykłe kamienie, nic na sobie i nic na ścianie, ≤ 12 stworzeń, wydarzenia na swoich
+  miejscach, ten sam poziom z tego samego ziarna); wydarzenia (200 wypraw × 40 poziomów — udział 25–40%, nigdy dwa
+  razy z rzędu, boss tylko co 5 i najwyżej 2 poziomy bez bossa, Grzybowy deszcz tylko w strefie Grzybowej); wyprawa
+  (otwarcie 29. dnia albo od Rangi 2, jedna dziennie); ekwipunek (miecz za Wypluffki nie u Czarodziejki, „Tylko dla …”,
+  zużycie wyprawy, ostatnia wyprawa, Packa ×3); łupy (×1,5 w górę, omdlenie — połowa, Tryb Przytulny — wszystko, pełny
+  plecak — skrzynia, kamizelka); ukryta drabina (wszystkie ćmy albo kamień); wydarzenia (boss z amuletem i Iskierką,
+  kózka, źródełko, zagadka); rany, tarcza i mikstury; zapis wyprawy w toku i normalizacja; łupy w plecaku i u Flory.
 - Jednostkowe (`node --test`): `farma-festyny-zadania` (F8: farma i ulica w czterech porach roku — cztery różne
   kolory trawy, śnieg tylko zimą, bez błędów; festyn w każdej porze: bez plonów — nie, z plonami — nagroda raz, zapis
   pamięta, podpowiedź na ulicy, zapowiedź rano i słońce, poza festynem — nic, śmieci w zapisie znikają; zadania od
@@ -1401,7 +1670,9 @@ w SowieGry (karta, Rekordy, Akademia, Galeria, „Jak grać?”, półka i ozdob
 W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)** — reguły opublikowane przez
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
-**Drugi etap — Kopalnia z walką (projekt 2026-12-02, do akceptacji):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
+**Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
+9c; dalej K2 — grafiki do akceptacji, K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu
 Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…), własna muzyka kopalni, walki i bossa; kod

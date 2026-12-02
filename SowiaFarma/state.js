@@ -9,6 +9,7 @@ import { PLANTS, plantById } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
+import { normalizeAdventure } from "./sim/mine.js";
 import { rank } from "./sim/economy.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
 
@@ -77,7 +78,10 @@ export function defaultState(seed = newSeed()) {
     owl: { scene: "farma", x: null, y: null },
     features: { ...FEATURES },
     abilities: ["hoot"],
+    // Kopalnia (Analiza 9, rozdz. 11): null do pierwszego użycia, potem { mine: { … } } — sim/mine.js.
     adventure: null,
+    // Gablota: skamieniałości z kopalni (każda raz).
+    fossils: [],
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -235,7 +239,8 @@ export function loadState(input) {
     owl: isObject(raw.owl) ? { ...base.owl, ...raw.owl } : base.owl,
     features: { ...FEATURES, ...(isObject(raw.features) ? raw.features : {}) },
     abilities: strings([...(Array.isArray(raw.abilities) ? raw.abilities : []), "hoot"]),
-    adventure: raw.adventure ?? null,
+    adventure: normalizeAdventure(raw.adventure),
+    fossils: strings(raw.fossils),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,

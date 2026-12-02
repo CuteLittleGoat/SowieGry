@@ -207,6 +207,18 @@ export const REASONS = Object.freeze({
   "nie-na-sprzedaz": "Tego tu nie kupią.",
   "nieznane-zamowienie": "Nie ma takiego zamówienia.",
   "nie-dzis": "Dziś nie ma festynu — jest raz na porę roku, 10. dnia.",
+  // Kopalnia (Analiza 9, etap K1).
+  "kopalnia-zamknieta": "Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można.",
+  "w-wyprawie": "Najpierw wróć na powierzchnię.",
+  "juz-dzis": "Lampy w kopalni ładują się do rana — następna wyprawa jutro.",
+  "nie-klasa": "Najpierw wybierz klasę.",
+  "zly-slot": "To tu nie pasuje.",
+  "inna-klasa": "Ta klasa tego nie użyje.",
+  "brak-wyprawy": "Nie ma wyprawy w toku.",
+  "nic-tu-nie-ma": "Tu nic nie ma.",
+  "za-twardy": "Za twardy kamień — ulepsz kilof w Kuźni.",
+  "zla-kolejnosc": "Nie ta kolejność — spójrz jeszcze raz na rysunek na ścianie.",
+  "pelne-serduszka": "Serduszka są pełne.",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";

@@ -153,8 +153,29 @@ kwiaty w skrzynkach.
 - **Dziki z warchlakami** czasem drzemią rano pod płotem. Jeśli ich nie przepędzisz, w nocy zaryją 1–2 grządki z warzywami
   korzeniowymi (roślina cofnie się o etap — nie zniknie). Czasem zostawiają **truflę**. Lepszy **płot** — rzadsze wizyty.
 - **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.
-- Sówka nigdy nie traci zdrowia — w tej wersji Farmy **nie ma walki**. Walka (z **ćmami**) może przyjść w drugim etapie
-  gry; gołębie i dziki zawsze będą tylko do przepędzania.
+- Sówka nigdy nie traci zdrowia — na farmie **nie ma walki**. Gołębie i dziki zawsze będą tylko do przepędzania.
+
+## Kopalnia (w przygotowaniu)
+
+Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią — jest w budowie i jeszcze jej w grze nie
+widać. Jak będzie działać:
+
+- Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
+  wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
+- **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
+  serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
+  poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy.
+- Potem **drabina w dół** — każdy poziom jest inny, a kopalnia nie ma dna. Co 10 poziomów zmienia się okolica
+  (Kamienna, Kryształowa, Grzybowa…). Na poziomach czekają **ćmy** (przepędzasz je — nikt nie ginie, ćma odlatuje do
+  domu), kamienie z **rudą** i **kryształami**, skrzynki i niespodzianki: **Ćma Księżycowa** (co piąty poziom — nie
+  zawsze), **obrona kózki przed pająkami**, źródełko, wędrowny kupiec i inne.
+- Po pokonaniu bossa, w kryształowej komnacie i przy źródełku wybierasz jedną z trzech **Iskierek wyprawy** — pomagają
+  do końca tej wyprawy (np. +1 serduszko).
+- **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od
+  poziomu 0. Gdy serduszka się skończą, kózka-ratowniczka wyniesie Sówkę na górę i **zostanie połowa łupów**
+  (w Trybie Przytulnym — wszystkie).
+- Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
+  w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
 
 ## Sowiogród (miasteczko)
 
@@ -193,8 +214,8 @@ serduszka Rangi i rzadki nawóz. Nagrodę można odebrać raz na festyn. W dzie�
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
   widać, ile miejsc jest zajętych (kreska: zielona, pomarańczowa — prawie pełny, czerwona — pełny), a rzeczy są
-  **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy) i rzeczy specjalne
-  (gołębie piórka, trufle).
+  **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy), łupy z kopalni (gdy
+  kopalnia się pojawi) i rzeczy specjalne (gołębie piórka, trufle).
 - Gdy zostaną 2 wolne miejsca, gra raz ostrzega („Plecak prawie pełny”). Przy pełnym plecaku Sówka **nie zbiera**
   nowych rodzajów plonów — roślina poczeka na grządce, a nad paskiem pojawia się **„Plecak pełny!”** z przyciskiem
   **„Otwórz plecak”**. Sprzedaj plony na targu („Sprzedaj wszystkie plony”) albo odłóż je do **skrzyni w domu**.

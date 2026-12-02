@@ -3,6 +3,7 @@
 // w plecaku: `nasiona:<roślina>`, `sadzonka:<roślina>`, `plon:<roślina>[:<jakość 2–3>]`, `nawoz:<nawóz>`,
 // `zraszacz:<1–4>`, `strach:<1–4>`, `piorko`, `trufla`. Identyfikatory są na zawsze (zapis gry).
 import { QUALITY } from "../config.js";
+import { FOSSILS } from "./mine.js";
 import { plantById } from "./plants.js";
 
 // Poziomy narzędzi (rozdz. 13.1): zwykłe → miedziane → srebrne → złote → tęczowe. Kolor paska poziomu na ikonie.
@@ -156,6 +157,29 @@ export const SPECIALS = Object.freeze({
   trufla: { name: "Trufla", sell: 250 },
 });
 
+// Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K1): rudy (do Kuźni — nie na sprzedaż), kryształy (Kuźnia albo
+// sprzedaż u Flory w Kwiaciarni), grzyby (u Flory) i złoty pyłek (rzadki składnik do Kuźni). Klucze:
+// `ruda:<id>`, `krysztal:<id>`, `grzyb:<id>`, `pylek:zloty`; skamieniałości nie trafiają do plecaka (gablota).
+// `sell` — cena w Kwiaciarni (`place`), null — nie na sprzedaż.
+export const MINE_ITEMS = Object.freeze({
+  "ruda:miedz": { name: "Ruda miedzi", sell: null },
+  "ruda:srebro": { name: "Ruda srebra", sell: null },
+  "ruda:zloto": { name: "Ruda złota", sell: null },
+  "ruda:teczowa": { name: "Tęczowa ruda", sell: null },
+  "krysztal:rozowy": { name: "Różowy kryształ", sell: 5, place: "kwiaciarnia" },
+  "krysztal:blekitny": { name: "Błękitny kryształ", sell: 7, place: "kwiaciarnia" },
+  "krysztal:kozi": { name: "Kozi kryształ", sell: 11, place: "kwiaciarnia" },
+  "krysztal:ksiezycowy": { name: "Księżycowy kryształ", sell: 18, place: "kwiaciarnia" },
+  "grzyb:kurka-lampka": { name: "Kurka-lampka", sell: 5, place: "kwiaciarnia" },
+  "grzyb:boczniak-swietlik": { name: "Boczniak-świetlik", sell: 7, place: "kwiaciarnia" },
+  "grzyb:podgrzybek": { name: "Podgrzybek", sell: 4, place: "kwiaciarnia" },
+  "pylek:zloty": { name: "Złoty pyłek", sell: null },
+});
+export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek"]);
+
+/** Czy przedmiot to łup z kopalni. */
+export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]);
+
 // Meble i ozdoby domu (rozdz. 13.6, Przytulne Gniazdko). `spanie` — miejsce do spania (czysto ozdobne, każde z inną
 // animacją zasypiania), `cozy` — punkty Przytulności domu.
 export const DECOR = Object.freeze({
@@ -213,6 +237,8 @@ export function itemInfo(key) {
   if (kind === "zraszacz") return { key, kind, id, quality: 1, level: Number(id), name: SPRINKLERS[id]?.name || key };
   if (kind === "strach") return { key, kind, id, quality: 1, level: Number(id), name: SCARECROWS[id]?.name || key };
   if (SPECIALS[kind]) return { key, kind, id: kind, quality: 1, name: SPECIALS[kind].name };
+  if (MINE_ITEMS[key]) return { key, kind, id, quality: 1, name: MINE_ITEMS[key].name, mine: true };
+  if (kind === "skamienialosc") return { key, kind, id, quality: 1, name: FOSSILS[id]?.name || key };
   return { key, kind, id, quality: 1, name: key };
 }
 

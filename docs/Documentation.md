@@ -35,7 +35,11 @@ w `GAME_IDS`: stan farmy zapisuje się w dokumencie `sowiegry/profil/sowiegry_gr
 w `profil.records.farma`, a rzeczy Farmy za Wypluffki (W8 — zapasy) są w Sowim Butiku (szczegóły:
 `SowiaFarma/docs/Documentation.md`, rozdz. 9a i 13). Od 2026-12-02 (poprawki F10): pora roku 28 dni, kalendarz
 w Sowim Domu, blokada zakupu przy pełnym plecaku („Brak miejsca”), pole do 14 × 10 i szklarnia do 80 miejsc (mapa
-farmy 22 × 26) — `SowiaFarma/docs/Documentation.md`, rozdz. 9b. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
+farmy 22 × 26) — `SowiaFarma/docs/Documentation.md`, rozdz. 9b. **Drugi etap — Kopalnia** (Analiza 9, zaakceptowana
+2026-12-02): etap K1 — sama logika (`SowiaFarma/data/mine.js`, `SowiaFarma/sim/mine.js`, gracz-symulator
+`SowiaFarma/sim/mine-bot.js` i `scripts/farma-kopalnia-symulacja.mjs`, łupy z kopalni w `SowiaFarma/data/items.js`,
+stan `adventure.mine` i `fossils` w zapisie farmy; w grze jeszcze niewidoczna) — `SowiaFarma/docs/Documentation.md`,
+rozdz. 9c. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
 motyka-łopatka, Sierp-księżyc) mają od decyzji właściciela z 2026-11-29 ograniczoną liczbę użyć
 (`SowiaFarma/data/items.js`, `PREMIUM_TOOLS`; opisy w `shared/meta/wypluffki.js`; sprzedaż w Butiku — etap W8).
 
