@@ -931,6 +931,9 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
 - **Większe pole i szklarnia:** pole do **14 × 10 (140 grządek)**, szklarnia do **80 miejsc** (dwa i trzy nowe
   poziomy w Stolarni). Mapa farmy szersza o 4 kolumny (22 × 26), drzemiące dziki przeniesione nad ogród.
 - **Trzecia klasa kopalni:** klasy „Żyd” z mycką, pejsami i workiem pieniędzy nie zrobię (stereotyp „Żydzi i
-  pieniądze”) — mechanika „więcej nagród” zostaje, propozycje innej klasy w Analizie 9, rozdz. 6.3.
+  pieniądze”) — mechanika „więcej nagród” zostaje. **Twoja decyzja: Poszukiwaczka skarbów** — Analiza 9 uzupełniona:
+  brązowy kapelusz poszukiwacza przygód w stylu Indiany Jonesa, broń **bicz** (zasięg 2 kafelki, przyciąga łupy i małe
+  skrzynki z 3 kafelków), w Kuźni bicze od skórzanego do tęczowego, za Wypluffki „Bicz z kometą”; makieta D
+  przerysowana (Pytanie 1 rozstrzygnięte).
 - Testy: 515 jednostkowych, Farma w przeglądarce — nowe: blokada zakupu przy pełnym plecaku, kalendarz w domu.
 

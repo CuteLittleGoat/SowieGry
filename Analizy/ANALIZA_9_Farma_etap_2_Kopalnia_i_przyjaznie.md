@@ -16,7 +16,7 @@ Makieta to **rysunek poglądowy**: Sówka i kózka z atlasu Sowiego Świata (te 
 kamienie, kryształy, drabina i stroje klas narysowane na nowo — tylko na potrzeby makiety (docelowe grafiki — obrazek do
 akceptacji w etapie K2).
 
-![Makieta (rysunek poglądowy): A — Poziom 0 kopalni: wybór klasy (Sówka od razu w czapce Czarodziejki) i ekwipunek ze Skrzyni górniczej, miecz z Butiku wyszarzony „Tylko dla Wojowniczki”; B — poziom kopalni: ćmy (świecąca ostrzega przed atakiem), gwiazdka z różdżki, kamienie z rudą, kryształy, drabina w dół, pasek walki w strefie kciuka; C — walka z bossem Ćmą Księżycową (Wojowniczka w hełmie, ostrzeżenie przed szarżą); D — „Obroń kózkę przed pająkami” (Poszukiwaczka z latarką)](ANALIZA_9_kopalnia_makieta.png)
+![Makieta (rysunek poglądowy): A — Poziom 0 kopalni: wybór klasy (Sówka od razu w czapce Czarodziejki) i ekwipunek ze Skrzyni górniczej, miecz z Butiku wyszarzony „Tylko dla Wojowniczki”; B — poziom kopalni: ćmy (świecąca ostrzega przed atakiem), gwiazdka z różdżki, kamienie z rudą, kryształy, drabina w dół, pasek walki w strefie kciuka; C — walka z bossem Ćmą Księżycową (Wojowniczka w hełmie, ostrzeżenie przed szarżą); D — „Obroń kózkę przed pająkami” (Poszukiwaczka skarbów w kapeluszu poszukiwacza przygód, z biczem)](ANALIZA_9_kopalnia_makieta.png)
 
 ---
 
@@ -32,12 +32,13 @@ akceptacji w etapie K2).
 - **Wydarzenia na poziomach:** **boss — Ćma Księżycowa** (szansa na co piątym poziomie), **„Obroń kózkę przed
   pająkami”**, kryształowa komnata, wędrowny kupiec, zgubiona kózka-górniczka, źródełko, skrzynia-zagadka i inne.
 - **Trzy klasy:** **Wojowniczka** (więcej serduszek, broń do walki wręcz, tarcze), **Czarodziejka** (większe
-  obrażenia, atak z dystansu, mniej serduszek), **trzecia klasa — więcej nagród** (Twoja prośba nawiązywała do South
-  Park; w grze proponuję inną nazwę — wyjaśnienie w rozdz. 6.3). Klasa decyduje o ekwipunku: miecz kupiony za
+  obrażenia, atak z dystansu, mniej serduszek) i **Poszukiwaczka skarbów** (więcej nagród; kapelusz w stylu Indiany
+  Jonesa i **bicz** — decyzja z 2026-12-02, rozdz. 6.3). Klasa decyduje o ekwipunku: miecz kupiony za
   Wypluffki nie zadziała u Czarodziejki.
 - **Po wyborze klasy zmienia się wygląd Sówki** (decyzja z 2026-12-02): Czarodziejka dostaje czarodziejską czapkę
-  z gwiazdką i różdżkę, Wojowniczka — hełm-garnek z piórkiem i tarczę z liścia, Poszukiwaczka — kapelusz z latarką
-  i torbę. Strój widać od razu na poziomie 0 i przez całą wyprawę (rozdz. 6.4).
+  z gwiazdką i różdżkę, Wojowniczka — hełm-garnek z piórkiem i tarczę z liścia, Poszukiwaczka — brązowy kapelusz
+  poszukiwacza przygód (w stylu Indiany Jonesa), bicz i torbę. Strój widać od razu na poziomie 0 i przez całą
+  wyprawę (rozdz. 6.4).
 - **Nagrody:** rudy i kryształy (do Kuźni), rzadkie nasiona roślin, które rosną tylko z kopalni, skamieniałości do
   gabloty w domu, ozdoby domu i farmy, skrzynie bossa, Dziupaki. Klasa „nagród” zbiera ich więcej.
 - **Walka na telefonie:** stuknięcie ćmy = atak (Sówka podlatuje albo — Czarodziejka — strzela gwiazdką z różdżki),
@@ -124,11 +125,11 @@ akceptacji w etapie K2).
 Każda wyprawa zaczyna się tutaj (makieta A). To spokojna komnata bez wrogów, z latarnią, tablicą rekordów i **Skrzynią
 górniczą**.
 
-1. **Wybór klasy** — trzy duże karty (Wojowniczka, Czarodziejka, trzecia klasa — rozdz. 6) z Sówką w stroju klasy,
+1. **Wybór klasy** — trzy duże karty (Wojowniczka, Czarodziejka, Poszukiwaczka skarbów — rozdz. 6) z Sówką w stroju klasy,
    liczbą serduszek i jednym zdaniem. **Po stuknięciu karty Sówka w Przedsionku od razu zmienia wygląd** — zakłada
    strój klasy (np. czarodziejską czapkę), z krótką chmurką iskierek. Wybrana klasa obowiązuje do końca wyprawy; przy
    następnej można wybrać inną.
-2. **Ekwipunek** — sloty: **broń**, **druga ręka** (tarcza / księga zaklęć / latarka poszukiwaczki), **strój**,
+2. **Ekwipunek** — sloty: **broń**, **druga ręka** (tarcza / księga zaklęć / latarka albo kompas), **strój**,
    **amulet** i **pas z miksturami** (3 miejsca). Stuknięcie slotu otwiera arkusz z rzeczami ze Skrzyni górniczej:
    rzeczy tej klasy na górze, rzeczy innych klas wyszarzone z dopiskiem „Tylko dla Wojowniczki” (nie da się ich
    założyć). Ostatni zestaw każdej klasy gra pamięta — przy kolejnej wyprawie wystarczy „Schodzę!”.
@@ -155,7 +156,7 @@ górniczej”), więc nie trzeba ich nosić w plecaku farmy.
 - **Trudność rośnie łagodnie:** zdrowie ciem `bazowe × (1 + 0,12 × poziom)`, obrażenia +½ serduszka co 10 poziomów,
   więcej ciem od strefy do strefy. Strojenie — graczem-symulatorem (jak ekonomia Farmy).
 - **Ciemność i sowie oczy:** kopalnia jest ciemna, ale sowy widzą w ciemności — Sówka widzi wyraźnie w promieniu kilku
-  kafelków, dalej jest półmrok. Latarka (druga ręka trzeciej klasy) i kryształy rozjaśniają. Rysowane tanio: jedna
+  kafelków, dalej jest półmrok. Latarka (druga ręka Czarodziejki albo Poszukiwaczki) i kryształy rozjaśniają. Rysowane tanio: jedna
   warstwa cienia z „dziurą” wokół Sówki (Analiza 6).
 
 ### 3.4. Powrót na powierzchnię i koniec wyprawy
@@ -200,7 +201,8 @@ górniczej”), więc nie trzeba ich nosić w plecaku farmy.
 | --- | --- |
 | **stuknięcie podłogi** | Sówka leci tam (jak na farmie), omija ściany i kamienie |
 | **przeciągnięcie** | Sówka leci za palcem — także **unik** w bok przed świecącą ćmą |
-| **stuknięcie ćmy** | atak: Wojowniczka i trzecia klasa podlatują i uderzają (zasięg 1 kafelka), Czarodziejka **strzela gwiazdką** z różdżki (zasięg 4 kafelki, bez podlatywania) |
+| **stuknięcie ćmy** | atak: Wojowniczka podlatuje i uderza (zasięg 1 kafelka), Poszukiwaczka **smaga biczem** (zasięg 2 kafelki, bez podlatywania na sąsiedni kafelek), Czarodziejka **strzela gwiazdką** z różdżki (zasięg 4 kafelki) |
+| **stuknięcie łupu albo skrzynki daleko** (Poszukiwaczka) | bicz przyciąga łup lub małą skrzynkę z odległości do 3 kafelków (jak lasso) |
 | **stuknięcie kamienia / kryształu** | Sówka podlatuje i rozbija go kilofem (2–4 uderzenia, zależnie od kamienia i kilofa) |
 | **przycisk umiejętności** (duży, okrągły, w strefie kciuka) | umiejętność klasy z czasem odnowienia (pierścień dookoła przycisku) |
 | **3 przyciski mikstur** (pas) | wypicie mikstury (liczba na przycisku) |
@@ -233,15 +235,15 @@ bossa** (rozdz. 7.4). Co 3. pokonanie — nowy wariant kolorystyczny (Ćma Słon
 
 ### 4.5. Liczby na start (do strojenia symulatorem)
 
-| | Wojowniczka | Czarodziejka | 3. klasa (nagrody) |
+| | Wojowniczka | Czarodziejka | Poszukiwaczka skarbów |
 | --- | --- | --- | --- |
 | serduszka | **6** | 3 | 4 |
 | obrażenia (bazowe ×) | 1,0 | **1,5** | 0,8 |
-| zasięg ataku | 1 kafelek | **4 kafelki** (gwiazdka) | 1 kafelek (procą — 3) |
+| zasięg ataku | 1 kafelek | **4 kafelki** (gwiazdka) | **2 kafelki** (bicz) |
 | łupy | ×1 | ×1 | **×1,5** + częstsze skrzynie |
 | umiejętność (odnowienie) | **Huragan skrzydeł** — atak dookoła (12 s) | **Gwiezdny deszcz** — 6 gwiazdek w ćmy na ekranie (15 s) | **Nosek do skarbów** — pokazuje drabinę i skrzynie na poziomie (raz na poziom) |
 
-Obrażenia broni: Patyk 1 · Miedziany miecz 2 · Srebrny 3 · Złoty 4 · Tęczowy 5 (analogicznie różdżki i proce).
+Obrażenia broni: Patyk 1 · Miedziany miecz 2 · Srebrny 3 · Złoty 4 · Tęczowy 5 (analogicznie różdżki i bicze).
 Ćma-pyłek 2 HP, ćma lampionowa 4, pancerna 8, Ćma Księżycowa 60 (na poziomie 5; dalej rośnie).
 
 ### 4.6. Pauza i płynność
@@ -311,12 +313,12 @@ Nowe wydarzenia łatwo dopisywać (katalog `data/mine.js` — rozdz. 13); ich id
 
 ### 6.2. Kto czego używa
 
-| Rzecz | Wojowniczka | Czarodziejka | 3. klasa (nagrody) |
+| Rzecz | Wojowniczka | Czarodziejka | Poszukiwaczka skarbów |
 | --- | :---: | :---: | :---: |
 | **Miecze, młoty** | ✅ | — | — |
 | **„Packa na muchy”** (Wypluffki) | ✅ | — | ✅ |
 | **Różdżki, kostury** | — | ✅ | — |
-| **Proce, bumerangi** | — | — | ✅ |
+| **Bicze** (zasięg 2, przyciąganie łupów) | — | — | ✅ |
 | **Sztylet-łopatka** (krótka broń) | ✅ | — | ✅ |
 | **Tarcze** (druga ręka) | ✅ | — | — |
 | **Księgi zaklęć** (druga ręka: +1 gwiazdka w umiejętności) | — | ✅ | — |
@@ -328,18 +330,19 @@ Nowe wydarzenia łatwo dopisywać (katalog `data/mine.js` — rozdz. 13); ich id
 | **Mikstury, herbatka** | ✅ | ✅ | ✅ |
 | **Kilof** (zawsze, nie zajmuje slotu) | ✅ | ✅ | ✅ |
 
-### 6.3. Trzecia klasa — „więcej nagród” (propozycja nazwy)
+### 6.3. Trzecia klasa — Poszukiwaczka skarbów (decyzja z 2026-12-02)
 
-Mechanika zostaje dokładnie taka, jak chcesz: ta klasa **zdobywa więcej nagród** (łupy ×1,5, częstsze skrzynie,
-umiejętność „Nosek do skarbów”). **Nazwy „Żyd” nie proponuję** — w South Park to satyra na stereotyp „Żydzi i
-pieniądze”, a w przytulnej grze dla rodziny, bez tego kontekstu, połączenie narodowości z „więcej łupów” po prostu
-powtórzy ten stereotyp. Propozycje nazw (Pytanie 1):
+**Decyzja właściciela:** „Odnośnie klasy: "Poszukiwaczka skarbów" - dodaj kapelusz w stylu Indiana Jones i bicz jako
+broń.”
 
-1. **Poszukiwaczka skarbów** (rekomendacja) — latarka, kompas, kamizelka z kieszeniami, proca; jasne dla dzieci.
-2. **Złodziejaszka** — nawiązanie do klasy „Złodziej” (Thief) z tej samej gry South Park, w żartobliwej formie.
-3. **Kupczyni** — handlarka, która wszędzie znajdzie okazję (lepsze ceny u Kreta Kazika).
-
-W tej analizie dalej: **Poszukiwaczka skarbów**.
+- **Mechanika:** ta klasa **zdobywa więcej nagród** — łupy ×1,5 (zaokrąglone w górę), +25% szansy na skrzynię na
+  poziomie, umiejętność **„Nosek do skarbów”** (raz na poziom pokazuje drabinę i skrzynie).
+- **Wygląd:** brązowy kapelusz poszukiwacza przygód z ciemną opaską (fedora w stylu Indiany Jonesa — nasz własny,
+  „sowi” rysunek, bez postaci z filmu), skórzana torba przez ramię, zwinięty bicz przy skrzydle.
+- **Broń — bicz:** atak z zasięgiem **2 kafelków** (dalej niż miecz, bliżej niż gwiazdka Czarodziejki), a do tego
+  **przyciąganie** — stuknięcie łupu albo małej skrzynki do 3 kafelków dalej przyciąga ją do Sówki (jak lasso). Bicze
+  w Kuźni od skórzanego do tęczowego (rozdz. 7.2), za Wypluffki — Bicz z kometą (rozdz. 7.3).
+- Wcześniejsze propozycje nazw (Złodziejaszka, Kupczyni) — nieaktualne.
 
 **Prośba właściciela z 2026-12-02** (dosłownie): „Rozwińmy punkt 6.3. Trzecia klasa — „więcej nagród” (propozycja
 nazwy) analizy. Gra jest tworzona dla jednego użytkownika. Ten użytkownik doskonale rozumie satyrę i od razu skojarzy te
@@ -349,9 +352,8 @@ inną klasę.”
 
 **Odpowiedź (wprost):** tej wersji nie zrobię — klasa, w której żydowski wygląd (mycka, pejsy) idzie w parze z workiem
 pieniędzy i premią do łupów, sama w sobie jest stereotypem „Żydzi i pieniądze”, niezależnie od tego, kto będzie grał
-i jak dobrze zna South Park. Mechanikę „więcej nagród” zostawiam; do wyboru inna klasa (Pytanie 1) — także w duchu
-South Park, np. **Złodziejaszka** (klasa „Złodziej” z tej samej gry: maska na oczy, worek z łupem jako broń) albo
-**Poszukiwaczka skarbów** / **Kupczyni**. Do decyzji właściciela.
+i jak dobrze zna South Park. **Rozstrzygnięte tego samego dnia:** Poszukiwaczka skarbów z kapeluszem w stylu Indiany
+Jonesa i biczem (wyżej).
 
 ### 6.4. Wygląd Sówki po wyborze klasy (decyzja z 2026-12-02)
 
@@ -362,7 +364,7 @@ Czarodziej)”.
 | --- | --- | --- |
 | **Wojowniczka** | hełm-garnek z piórkiem, tarcza z liścia na skrzydle | miecz w skrzydle (miedziany → tęczowy), pancerz z kory / kolczuga / zbroja kryształowa, kolor tarczy |
 | **Czarodziejka** | **czarodziejska czapka** (szpiczasta, z gwiazdką i księżycem), mała peleryna | różdżka / kostur z kryształem w kolorze poziomu, szata z mchu / pajęczyny / gwiezdna, świecąca księga |
-| **Poszukiwaczka skarbów** | kapelusz z latarką-czołówką, torba przez ramię | proca / bumerang, kamizelka z kieszeniami, kompas na szyi |
+| **Poszukiwaczka skarbów** | brązowy kapelusz poszukiwacza przygód z ciemną opaską (w stylu Indiany Jonesa), skórzana torba przez ramię | bicz przy skrzydle (skórzany → tęczowy), kamizelka z kieszeniami, kompas na szyi albo latarka |
 
 - **Kiedy:** od razu po stuknięciu karty klasy na poziomie 0 (iskierki, dźwięk „pyk”), przez całą wyprawę, także
   w HUD-zie (mała ikonka Sówki przy serduszkach) i na ekranie wyniku. Po powrocie na powierzchnię Sówka zdejmuje strój
@@ -395,9 +397,9 @@ z kopalnią. Wszystko na stałe (bez liczby użyć).
 | --- | --- | --- | --- |
 | Patyk z gałęzi (start) | W, P | — | obrażenia 1 |
 | Różdżka z gałązki (start) | C | — | obrażenia 1, zasięg 4 |
-| Proca z rzemyka (start) | P | — | obrażenia 1, zasięg 3 |
+| Skórzany bicz (start) | P | — | obrażenia 1, zasięg 2, przyciąga łupy z 3 kafelków |
 | Miedziany / srebrny / złoty / tęczowy miecz | W | 300 / 900 / 2500 / 6000 Dziupaków + 5 / 8 / 10 / 12 rud danego rodzaju | obrażenia 2 / 3 / 4 / 5 |
-| Różdżki i proce tych samych poziomów | C / P | jak miecze | jak miecze |
+| Różdżki i bicze tych samych poziomów (miedziany, srebrny, złoty, tęczowy) | C / P | jak miecze | jak miecze |
 | Tarcza z liścia → z kory → z kryształu | W | 400 / 1200 / 3000 + ruda | blok części obrażeń z przodu |
 | Pancerz z kory → kolczuga z łusek → zbroja kryształowa | W | 500 / 1500 / 4000 + ruda | +1 / +2 / +3 serduszka |
 | Szata z mchu → z pajęczyny → gwiezdna | C | jak wyżej | odnowienie umiejętności −10% / −20% / −30% |
@@ -421,9 +423,9 @@ Wszystko przez **zapasy Sowiego Banku** (W8) i Skrzynię górniczą; zakładka B
 | **„Packa na muchy”** (zapas: 10 uderzeń) | W, P | 249 | obrażenia ×3 względem najlepszej broni z Kuźni (decyzja 2026-12-01); po zużyciu — zwykła broń |
 | **Miecz Świetlika** (zapas: 5 wypraw) | W | 399 | jak złoty miecz + świeci w ciemności (większe pole widzenia) |
 | **Różdżka z kometą** (zapas: 5 wypraw) | C | 399 | jak złota różdżka + gwiazdka przebija dwie ćmy |
-| **Złota proca z gumką-żelką** (zapas: 5 wypraw) | P | 399 | jak złota proca + pocisk odbija się od ścian |
+| **Bicz z kometą** (zapas: 5 wypraw) | P | 399 | jak złoty bicz + iskierki: smagnięcie trafia dwie ćmy w linii |
 | **Lampa-humbak** (wygląd) | wszystkie | 499 | latarka w kształcie humbaka — tylko wygląd |
-| **Hełm-czajniczek, kapelusz-galaktyka, torba-kózka** (wygląd) | W / C / P | 299–599 | tylko wygląd stroju klasy |
+| **Hełm-czajniczek, kapelusz-galaktyka, kapelusz poszukiwacza z piórem humbaka** (wygląd) | W / C / P | 299–599 | tylko wygląd stroju klasy |
 | **Wagonik-rakieta** (wygląd) | — | 699 | animacja zjazdu na poziom 1 — tylko wygląd |
 
 - „Wyprawa” zużywa się, gdy Sówka zejdzie z poziomu 0 z tą bronią (jedna wyprawa = jedno użycie, niezależnie od
@@ -733,7 +735,7 @@ Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
 | # | Pytanie | Moja rada |
 | --- | --- | --- |
-| 1 | **Trzecia klasa** (więcej nagród): Poszukiwaczka skarbów, Złodziejaszka (klasa „Złodziej” z South Park — maska, worek z łupem jako broń) czy Kupczyni? Klasy „Żyd” (mycka, pejsy, worek pieniędzy) nie zrobię — rozdz. 6.3. | **Złodziejaszka** albo Poszukiwaczka skarbów |
+| 1 | ~~Trzecia klasa~~ — **rozstrzygnięte 2026-12-02:** Poszukiwaczka skarbów, kapelusz w stylu Indiany Jonesa, bicz (rozdz. 6.3) | — |
 | 2 | Formy klas: żeńskie (Wojowniczka, Czarodziejka) jak reszta gry czy męskie (Wojownik, Czarodziej)? | żeńskie |
 | 3 | Co przy **omdleniu**: zostaje połowa łupów z wyprawy, wszystkie, czy żadne? | połowa (w Trybie Przytulnym — wszystkie) |
 | 4 | **Jedna wyprawa dziennie** czy bez limitu? | jedna dziennie |
