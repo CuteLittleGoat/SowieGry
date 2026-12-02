@@ -5,7 +5,9 @@
 > (przeciwnicy to ćmy, poziom „Obroń kózkę przed pająkami”, „Packa na muchy” i mikstury HP za Wypluffki, pauza zatrzymuje
 > świat) · Kod na `main` po etapach F1–F9 i W8 (Sowia Farma w SowieGry, zapis w chmurze, zapasy Sowiego Banku) ·
 > **Kolejność (decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”): etap 2 — kopalnia
-> i walka (rozdz. 3–9), etap 3 — przyjaźnie i prezenty (rozdz. 10, projekt zapisany na później)** ·
+> i walka (rozdz. 3–9), etap 3 — przyjaźnie i prezenty (rozdz. 10, projekt zapisany na później)** · **Założenie
+> kopalni: tryb w stylu gier rogue-lite; w przyszłości drzewko rozwoju Sówki z punktami z przyjaźni (decyzja
+> z 2026-12-02, rozdz. 3.6 i 10.6)** ·
 > Status: **projekt do akceptacji — bez zmian w kodzie** (polecenie właściciela z 2026-12-02: „Przygotuj tylko
 > dokumentacje - nie zmieniaj nic w kodzie gry.”) · Zasady pracy bez zmian: [`ANALIZA_3`, rozdz. 8.1](ANALIZA_3_Plan_prac.md);
 > „nic nie ginie”: [`ANALIZA_4`, rozdz. 2](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md); płynność:
@@ -29,6 +31,9 @@ akceptacji w etapie K2).
   **losowy układ**, a kopalnia **nie ma dna**. Co kilka poziomów zmienia się wygląd (kamienna, kryształowa, grzybowa,
   bursztynowa, lodowa…), a przeciwnicy są coraz silniejsi.
 - **W każdej chwili** można **wrócić na powierzchnię** (łupy zostają), ale kolejna wyprawa zaczyna się od poziomu 0.
+- **Tryb jak w grach rogue-lite** (decyzja z 2026-12-02, rozdz. 3.6): krótkie wyprawy zawsze od poziomu 0, losowe
+  poziomy i wydarzenia, wzmocnienia tylko na jedną wyprawę (propozycja: **„Iskierki wyprawy”** — wybór 1 z 3), a między
+  wyprawami zostaje **stały postęp**: łupy, ekwipunek z Kuźni, rekord i — w przyszłości — **drzewko rozwoju Sówki**.
 - **Wydarzenia na poziomach:** **boss — Ćma Księżycowa** (szansa na co piątym poziomie), **„Obroń kózkę przed
   pająkami”**, kryształowa komnata, wędrowny kupiec, zgubiona kózka-górniczka, źródełko, skrzynia-zagadka i inne.
 - **Trzy klasy:** **Wojowniczka** (więcej serduszek, broń do walki wręcz, tarcze), **Czarodziejka** (większe
@@ -50,11 +55,15 @@ akceptacji w etapie K2).
   (ulubiony — 3 kwiatki, lubiany — 2, zwykły — 1, nielubiany — 0, nigdy na minus), urodziny podwajają. Za kolejne
   kwiatki: listy z podziękowaniem i prezentami, zniżki, specjalne zamówienia, odwiedziny na farmie, a przy 10 —
   wyjątkowa nagroda (np. kózka-pomocnica na farmie). Księga **„Przyjaciele”** pokazuje odkryte ulubione rzeczy i urodziny.
+- **Drzewko rozwoju Sówki (w przyszłości — decyzja z 2026-12-02, rozdz. 10.6):** punkty do drzewka pochodzą
+  z **przyjaźni z mieszkańcami Sowiogrodu** (propozycja: 1 „listek” za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków); pąki
+  drzewka dają stałe, umiarkowane premie w kopalni (serduszka, obrażenia, łupy, pąki klas). Przesadzenie drzewka — za
+  darmo.
 - **Wypluffki** (zgodnie z wcześniejszymi decyzjami): mikstury HP, „Packa na muchy” (bardzo mocna, kilka uderzeń),
   bronie klasowe na kilka wypraw i rzeczy „tylko wygląd”. Wszystko kupione czeka w Skrzyni górniczej. Zwykły
   ekwipunek — w **Kuźni** w Sowiogrodzie za Dziupaki i rudę.
 - **Rozmiar:** etap 2 — kopalnia z walką ok. **25–30 dni pracy** (K1–K9); etap 3 — przyjaźnie ok. **8–10 dni**
-  (P1–P3), później. Pytania w [rozdziale 17](#17-pytania-do-właściciela-prostym-językiem).
+  (P1–P3) i drzewko rozwoju ok. **4–5 dni** (P4–P5), później. Pytania w [rozdziale 17](#17-pytania-do-właściciela-prostym-językiem).
 
 ---
 
@@ -78,6 +87,12 @@ akceptacji w etapie K2).
 > Dopisz, że po wyborze klasy ma się zmienić wygląd Sówki (np. ma mieć czarodziejską czapkę jako Czarodziej)
 
 > mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.
+
+> Odnośnie klasy: "Poszukiwaczka skarbów" - dodaj kapelusz w stylu Indiana Jones i bicz jako broń.
+
+> Dopisz do analizy, że założeniem kopalni jest tryb podobny do gier Rouge-lite.
+> W przyszłości dodamy jakieś drzewko rozwoju sowy.
+> Punkty do drzewka rozwoju będą powiązane z przyjaźnią z NPC z miasteczka.
 
 **Wcześniejsze decyzje o walce** (zapisane w Analizie 8, rozdz. 10.5, i Analizie 7b, rozdz. 10 — tu tylko przypomnienie):
 
@@ -110,6 +125,9 @@ akceptacji w etapie K2).
 ---
 
 ## 3. Kopalnia — zasady
+
+Założenie całej kopalni (decyzja z 2026-12-02): **tryb podobny do gier rogue-lite** — co to znaczy dla zasad poniżej,
+opisuje [rozdział 3.6](#36-założenie-tryb-w-stylu-gier-rogue-lite-decyzja-z-2026-12-02).
 
 ### 3.1. Gdzie i od kiedy
 
@@ -181,6 +199,29 @@ górniczej”), więc nie trzeba ich nosić w plecaku farmy.
 
 **Najgłębszy poziom** (rekord wszech czasów i rekord bieżącej wyprawy) — w HUD kopalni, w Rekordach SowieGry
 („Najgłębszy poziom kopalni”) i w Akademii (rozdz. 12).
+
+### 3.6. Założenie: tryb w stylu gier rogue-lite (decyzja z 2026-12-02)
+
+Właściciel: „Dopisz do analizy, że założeniem kopalni jest tryb podobny do gier Rouge-lite.”
+
+Gry **rogue-lite** to gry z krótkimi, powtarzanymi podejściami („runami”) przez losowo budowany świat: każde podejście
+zaczyna się od początku, ale **część postępu zostaje** i następne podejście jest trochę łatwiejsze (to odróżnia je od
+surowszych rogue-like, w których po porażce nie zostaje nic). Kopalnia jest zbudowana właśnie tak:
+
+| Cecha gier rogue-lite | W kopalni |
+| --- | --- |
+| **krótkie, powtarzane podejścia** | **wyprawa** — zawsze od poziomu 0; kończy się powrotem na powierzchnię albo omdleniem (rozdz. 3.4); następna znów od poziomu 0, **bez skrótów** z poprzedniej (Twoja decyzja: „ale potem zaczna kopalnie od początku”) |
+| **losowy świat** | każdy poziom losowany z ziarna (rozdz. 3.3), losowe wydarzenia (rozdz. 5) — żadne dwie wyprawy nie są takie same |
+| **wybór na starcie** | klasa i ekwipunek na poziomie 0 (rozdz. 3.2 i 6) — każda klasa gra się inaczej |
+| **wzmocnienia tylko na jedno podejście** | propozycja: **„Iskierki wyprawy”** — po pokonaniu bossa, w kryształowej komnacie i przy źródełku Sówka wybiera **1 z 3** losowych wzmocnień, które działają **do końca wyprawy** (np. „+1 serduszko”, „gwiazdka odbija się raz od ściany”, „bicz przyciąga z 4 kafelków”, „kamienie dają więcej rudy”, „mikstura leczy więcej”); po powrocie znikają. Pokazane jako małe ikonki iskierek pod serduszkami w HUD. (Pytanie 9.) |
+| **coraz trudniej** | strefy co 10 poziomów, rosnące zdrowie i liczba ciem (rozdz. 3.3) — o długości wyprawy decyduje gracz: „jeszcze jeden poziom czy wracam z łupami?” |
+| **stały postęp między podejściami** | łupy, rzeczy w Skrzyni górniczej, ulepszenia z Kuźni (rozdz. 7), rekord, gablota, a **w przyszłości drzewko rozwoju Sówki z punktami z przyjaźni** z mieszkańcami Sowiogrodu (rozdz. 10.6) |
+
+- **Przytulnie, nie karząco** (zasada „nic nie ginie”): koniec wyprawy nigdy nie zabiera ekwipunku ani niczego sprzed
+  wyprawy; omdlenie zabiera najwyżej część łupów z bieżącej wyprawy (Pytanie 3), w Trybie Przytulnym — nic.
+- **Iskierki i drzewko się sumują:** Iskierki to „szczęście tej wyprawy”, drzewko — „to, czego Sówka nauczyła się na
+  zawsze”. Iskierki losuje `createRng` z ziarnem wyprawy (jak poziomy), więc wczytanie zapisu ich nie zmienia.
+- **Nie na sprzedaż:** Iskierek wyprawy ani punktów drzewka nie można kupić za Wypluffki ani za Dziupaki (rozdz. 7.3).
 
 ---
 
@@ -431,7 +472,8 @@ Wszystko przez **zapasy Sowiego Banku** (W8) i Skrzynię górniczą; zakładka B
 - „Wyprawa” zużywa się, gdy Sówka zejdzie z poziomu 0 z tą bronią (jedna wyprawa = jedno użycie, niezależnie od
   długości). Zostawione w Skrzyni — nie zużywa się.
 - **Nie sprzedajemy** (dopisujemy do listy w Analizie 7b): poziomów, „wskrzeszenia” po omdleniu, skrótów w dół,
-  rudy, kryształów, łupów, ochrony kózki, odsłaniania drabiny i miejsc w Skrzyni górniczej.
+  rudy, kryształów, łupów, ochrony kózki, odsłaniania drabiny, miejsc w Skrzyni górniczej, **Iskierek wyprawy**
+  i **punktów (listków) drzewka rozwoju** (rozdz. 3.6 i 10.6).
 
 ### 7.4. Nagrody w kopalni („ciekawe nagrody”)
 
@@ -532,6 +574,8 @@ Odgłosy: machnięcie skrzydłem, „pyk” gwiazdki, uderzenie kilofem w kamie�
 
 > **Decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”** Ten rozdział to projekt zapisany
 > na później — budowa po etapie 2 (kopalni). Do tego czasu kopalnia nie zależy od przyjaźni (rozdz. 5.3 i 7.4).
+> **Decyzja z 2026-12-02:** przyjaźń z mieszkańcami da w przyszłości **punkty do drzewka rozwoju Sówki**
+> (rozdz. 10.6).
 
 ### 10.1. Kto
 
@@ -596,6 +640,41 @@ Ulubione **odkrywa się**: pierwszy prezent danej rzeczy zapisuje reakcję w ksi
   (ikony; nieodkryte „?”), urodziny, następna nagroda („Przy 6 kwiatkach: specjalne zamówienia”).
 - **Na ulicy:** nad mieszkańcem, który dziś nie dostał prezentu, mała ikonka prezentu; w dniu urodzin — balonik.
 
+### 10.6. Drzewko rozwoju Sówki — punkty z przyjaźni (w przyszłości; decyzja z 2026-12-02)
+
+Właściciel: „W przyszłości dodamy jakieś drzewko rozwoju sowy. Punkty do drzewka rozwoju będą powiązane z przyjaźnią
+z NPC z miasteczka.”
+
+Drzewko to **stały postęp między wyprawami** z rozdz. 3.6 — dzięki niemu każda kolejna wyprawa jest trochę łatwiejsza,
+nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5, rozdz. 15):
+
+- **Nazwa i miejsce:** **„Sowie Drzewko”** — drzewko w doniczce w Sowim Domu (stuknięcie otwiera arkusz drzewka)
+  i przycisk 🌳 w Przedsionku kopalni (poziom 0), żeby przed wyprawą sprawdzić ustawienie. Węzły drzewka to **pąki** —
+  wydany punkt rozwija pąk w liść albo kwiat (drzewko na rysunku rośnie razem z Sówką).
+- **Punkty — „listki przyjaźni”:** propozycja — **1 listek za każdy próg przyjaźni 2 / 4 / 6 / 8 / 10 kwiatków**
+  u każdego mieszkańca (te same progi co nagrody z rozdz. 10.4), czyli 5 listków od jednej osoby i **60 listków** od
+  12 przyjaciół (nowi mieszkańcy — nowe listki). Kwiatki nigdy nie maleją, więc listki nigdy nie przepadają. Listek
+  przychodzi z listem od tej osoby („Za naszą przyjaźń — listek do Twojego drzewka!”). (Pytanie 11.)
+- **Gałęzie (propozycja)** — każda ma **opiekuna** z Sowiogrodu (podpowiada w dymkach, a jego przyjaźń otwiera
+  specjalne pąki):
+
+| Gałąź | Opiekun | Przykładowe pąki |
+| --- | --- | --- |
+| **Korzenie — Wytrwałość** | Klementyna | +1 serduszko (3 stopnie), mikstura leczy o ½ serduszka więcej, przy omdleniu zostaje więcej łupów |
+| **Pień — Walka** | Bogna (Kuźnia) | +10% obrażeń (3 stopnie), krótsze odnowienie umiejętności, dłuższy unik |
+| **Konary klas** | — | po 3–4 pąki tylko dla jednej klasy: tarcza Wojowniczki zatrzymuje pierwszy cios na poziomie; gwiazdka Czarodziejki odbija się raz od ściany; bicz Poszukiwaczki przyciąga z 4 kafelków, „Nosek do skarbów” dwa razy na poziom |
+| **Korona — Skarby** | Henio | więcej rudy z kamieni, częściej skrzynie, Kret Kazik taniej, **czwarta Iskierka wyprawy do wyboru** |
+| **Gałązka Farmy** (do decyzji — Pytanie 10) | Flora | drobne ułatwienia na farmie |
+
+- **Pąki od przyjaciół:** część pąków otwiera się dopiero przy przyjaźni z konkretną osobą (np. „Lekcja Bogny” —
+  6 kwiatków u Bogny; „Kozi spryt” — 10 kwiatków u kózki Tarczy: kózka w wydarzeniu z pająkami ma +1 serduszko).
+- **Przesadzenie drzewka** (zwrot wszystkich listków) — **za darmo**, w każdej chwili poza wyprawą: można próbować
+  różnych ustawień pod różne klasy.
+- **Umiarkowanie:** całe drzewko daje mniej więcej tyle, co jeden–dwa poziomy ekwipunku z Kuźni (strojenie
+  symulatorem); kopalnia musi dać się przechodzić także bez drzewka.
+- **Furtka już w etapie 2:** obliczenia walki i łupów (K1, K4) przyjmują listę **modyfikatorów** — dziś pustą — więc
+  drzewko i Iskierki wyprawy tylko ją wypełnią, bez przerabiania walki.
+
 ---
 
 ## 11. Zapis (stan Farmy, `SAVE_VERSION` 2)
@@ -612,13 +691,17 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
       stash: { "bron:miecz-srebrny": 1, "stroj:pancerz-kora": 1, … },   // Skrzynia górnicza
       loadouts: { wojowniczka: { bron, reka, stroj, amulet, pas: [...] }, czarodziejka: {…}, poszukiwaczka: {…} },
       premium: { "kopalnia:packa": 7, "kopalnia:miecz-swietlika": 3 },  // uderzenia / wyprawy (jak premium.tools)
-      run: null | { no: 12, cls: "wojowniczka", level: 7, hearts: 9, loot: {…}, boss: { misses: 1 } },
+      run: null | { no: 12, cls: "wojowniczka", level: 7, hearts: 9, loot: {…}, boss: { misses: 1 },
+                    sparks: ["serduszko", "ruda+"] },   // Iskierki wyprawy (rozdz. 3.6) — znikają z końcem wyprawy
     },
   },
   friends: {                        // dopiero w etapie 3 (przyjaźnie)
     klementyna: { points: 6.25, lastGift: 41, lastTalk: 41, known: ["kozi-lisc", "kaktus"], rewards: [2, 4, 6] },
     …
   },
+  tree: {                           // w przyszłości (drzewko rozwoju, rozdz. 10.6)
+    spent: { "korzenie:serduszko": 2, "konar-poszukiwaczka:bicz": 1, … },   // wydane listki na pąki
+  },                                // zdobyte listki liczone z progów przyjaźni (friends), nie zapisywane osobno
   fossils: ["muszla-humbaka", …],   // gablota
 }
 ```
@@ -636,7 +719,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | --- | --- |
 | **Metryki Akademii** | `farmaMineDepth` (najgłębiej — najwyższa wartość), `farmaMineRuns`, `farmaBosses`, `farmaGoatsSaved`, `farmaMoths` (przyrosty); w etapie 3 `farmaFriends` (mieszkańcy z 10 kwiatkami) |
 | **Zadania dnia** | „Zejdź na poziom 10 kopalni”, „Przepędź 15 ciem”; w etapie 3 „Daj prezent dwóm mieszkańcom Sowiogrodu” |
-| **Osiągnięcia** | **Górniczka** (poziom 25), **Pogromczyni Ciem** (5 bossów), **Pasterka kózek** (5 uratowanych kózek), **Kolekcjonerka** (10 skamieniałości); w etapie 3 **Dusza towarzystwa** (3 przyjaciół z 10 kwiatkami) |
+| **Osiągnięcia** | **Górniczka** (poziom 25), **Pogromczyni Ciem** (5 bossów), **Pasterka kózek** (5 uratowanych kózek), **Kolekcjonerka** (10 skamieniałości); w etapie 3 **Dusza towarzystwa** (3 przyjaciół z 10 kwiatkami) i **Rozłożyste drzewko** (20 listków w drzewku) |
 | **Rekordy** | „Najgłębszy poziom kopalni”, „Wyprawy”, „Pokonane Ćmy Księżycowe”; w etapie 3 „Przyjaciele” |
 | **Galeria** | 4–6 zdjęć z Pexels: ćmy (np. ćma atlas, ćma księżycowa — *Actias luna*), kryształy, sowa w jaskini/dziupli nocą, kózka na skałach |
 | **Dziupla** | ozdoby: lampa-kryształ (sufit), hełm-garnek (zabawka), widok „Kopalnia” (okno), roślinka z kopalni na półkę (Grzyb-lampka) |
@@ -649,9 +732,10 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | --- | --- |
 | `SowiaFarma/data/mine.js` | strefy, kamienie, rudy, ćmy i pająki (statystyki), boss, wydarzenia, klasy, przedmioty kopalni (klasy, sloty, działanie) |
 | `SowiaFarma/sim/mine.js` | czysta logika: generator poziomu z ziarna (z gwarancją dojścia do drabiny), wydarzenia, licznik pecha bossa, łupy (z mnożnikiem klasy), wynik wyprawy, omdlenie |
-| `SowiaFarma/sim/combat.js` | czysty krok walki: ruch i ataki stworzeń, obrażenia, odnowienia umiejętności, mikstury — w kroku świata (`gameTime`, pauza) |
+| `SowiaFarma/sim/combat.js` | czysty krok walki: ruch i ataki stworzeń, obrażenia, odnowienia umiejętności, mikstury — w kroku świata (`gameTime`, pauza); obrażenia, serduszka i łupy liczone z listy **modyfikatorów** (Iskierki wyprawy; w przyszłości drzewko) |
 | `SowiaFarma/sim/friends.js` (etap 3) | rozmowy, prezenty (reakcje, urodziny, raz dziennie), progi nagród |
 | `SowiaFarma/data/friends.js` (etap 3) | ulubione / nielubiane, urodziny, nagrody, dymki |
+| `SowiaFarma/data/tree.js`, `sim/tree.js`, `ui/tree.js` (drzewko, później) | pąki i gałęzie, listki z progów przyjaźni, przesadzenie, modyfikatory dla walki; arkusz drzewka w Sowim Domu i w Przedsionku |
 | `SowiaFarma/render/mine.js` | ściany i podłoga stref z pamięci, kamienie, kryształy, cień „sowich oczu” |
 | `SowiaFarma/render/creatures.js` | + ćmy, pająki, boss (pozy z pamięci — jak gołębie i dziki) |
 | `SowiaFarma/ui/mine.js` | poziom 0, HUD kopalni, przyciski walki, wynik wyprawy |
@@ -675,7 +759,9 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
   Przytulny), ekwipunek (rzeczy innych klas nie dają się założyć — także za Wypluffki; Packa zużywa uderzenia, bronie
   premium — wyprawy), łupy (×1,5 dla Poszukiwaczki), zapis i normalizacja (wyprawa w toku, nieznane pola zostają),
   wygląd (po wyborze klasy Sówka ma strój klasy, po powrocie — swój wygląd z Garderoby), katalog Wypluffków (lista
-  „nie sprzedajemy”); w etapie 3 — przyjaźnie (raz dziennie, bez kar, urodziny ×2, progi nagród raz).
+  „nie sprzedajemy”), Iskierki wyprawy (1 z 3, te same po wczytaniu, znikają z końcem wyprawy); w etapie 3 — przyjaźnie
+  (raz dziennie, bez kar, urodziny ×2, progi nagród raz) i drzewko (listki = progi przyjaźni, przesadzenie zwraca
+  wszystko, pąki klas działają tylko w swojej klasie, premie z sufitem).
 - **Gracz-symulator:** wyprawy różnymi klasami na kilka ziaren — głębokość po 30 dniach, ile Dziupaków z kopalni
   (nie więcej niż ok. 15% dochodu farmy), czy każda klasa dochodzi do strefy Grzybowej.
 - **W przeglądarce (5 telefonów):** wejście do kopalni, wybór klasy i rzeczy (rzecz innej klasy wyszarzona), zejście
@@ -696,7 +782,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K2** | grafika: obrazek do akceptacji (strefy, kamienie, kryształy, ćmy, pająki, boss, **Sówka w strojach trzech klas**, Kuźnia) | M–L (4 dni) |
 | **K3** | wejście z farmy, poziom 0 (klasy ze zmianą wyglądu Sówki, ekwipunek, Skrzynia górnicza), zejście drabiną, powrót, wynik wyprawy | M–L (4 dni) |
 | **K4** | walka: sterowanie, ataki, umiejętności, mikstury, omdlenie, pauza, Tryb Przytulny | L (5 dni) |
-| **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …) | M–L (4 dni) |
+| **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) | M–L (4–5 dni) |
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota | M (3 dni) |
 | **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
 | **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu | S–M (1–2 dni) |
@@ -706,13 +792,15 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 potem K1–K9. Jak przy Farmie: grafiki najpierw na obrazku do akceptacji (K2), testy na telefonie w jednej rundzie po
 K9.
 
-**Etap 3 — przyjaźnie i prezenty (później):**
+**Etap 3 — przyjaźnie, prezenty i drzewko rozwoju Sówki (później):**
 
 | Etap | Co | Rozmiar |
 | --- | --- | --- |
 | **P1** | logika (kwiatki, prezenty raz dziennie, urodziny, progi), dane ulubionych, testy | S–M (2–3 dni) |
 | **P2** | rozmowa i „Daj prezent” na ulicy, tryb prezentu w plecaku, księga „Przyjaciele”, dymki | M (3 dni) |
 | **P3** | nagrody za przyjaźń (listy, zniżki, specjalne zamówienia, odwiedziny na farmie), Akademia, dokumentacja | M (2–3 dni) |
+| **P4** | drzewko rozwoju — logika: listki z progów przyjaźni, pąki i gałęzie, przesadzenie, modyfikatory w walce i łupach, testy, strojenie symulatorem | M (2–3 dni) |
+| **P5** | drzewko w Sowim Domu i w Przedsionku: rysunek rosnącego drzewka, arkusz z gałęziami, listy z listkami, dokumentacja | S–M (2 dni) |
 
 Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
@@ -728,6 +816,7 @@ Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 | płynność przy wielu ćmach | limit stworzeń, rysowanie z pamięci, scenariusz `perf-bench` |
 | zapis w trakcie wyprawy (dwa telefony, zamknięcie aplikacji) | zapis przy każdym poziomie, poziom z ziarna, istniejące pytanie „Wczytać?” |
 | rozrost zapisu | dane kopalni — kilka KB; normalizacja i testy jak w Farmie |
+| drzewko rozwoju robi kopalnię za łatwą (albo bez przyjaciół — za trudną) | umiarkowane premie z sufitem, kopalnia przechodnia bez drzewka, symulator z pustym i pełnym drzewkiem |
 
 ---
 
@@ -743,8 +832,11 @@ Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 | 6 | Gdzie wejście: **za bramą w Lesie na farmie** czy w Sowiogrodzie? | za bramą w Lesie |
 | 7 | Bronie za Wypluffki na **5 wypraw** (i Packa na 10 uderzeń) — może być? | tak |
 | 8 | Strój klasy zakrywa dodatek z Garderoby, który koliduje z czapką (korona, kapelusz) — schować go na czas wyprawy? | tak (okulary, szalik i plecak zostają) |
+| 9 | **„Iskierki wyprawy”** (wybór 1 z 3 wzmocnień na jedną wyprawę — typowe dla rogue-lite) — dodać? | tak |
+| 10 | **Drzewko rozwoju** — tylko dla kopalni czy także drobne ułatwienia na farmie (Gałązka Farmy)? | głównie kopalnia + mała Gałązka Farmy |
+| 11 | Listki do drzewka: **1 za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków** u mieszkańca (60 razem), przesadzenie za darmo — może być? | tak |
 | — | ~~Kolejność przyjaźnie / kopalnia~~ — **rozstrzygnięte 2026-12-02:** najpierw walka (etap 2), przyjaźnie w etapie 3 | — |
-| — | Przyjaźnie (kwiatki 0–10, prezent raz dziennie, bez kar) — zapytam przy etapie 3 | — |
+| — | Przyjaźnie (kwiatki 0–10, prezent raz dziennie, bez kar) i szczegóły drzewka — zapytam przy etapie 3 | — |
 
 ---
 
@@ -758,7 +850,8 @@ Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 3. **Poziomy 1–4.** Ćmy-pyłki, kamienie z miedzią. Na poziomie 3 — **kózka Tarcza i pająki**: 45 s obrony, kózka cała,
    prezent: srebrna ruda.
 4. **Poziom 5 — boss!** Ćma Księżycowa, trzy fazy. Jedna mikstura. Wygrana — skrzynia bossa: amulet „Kawowe ziarenko”
-   i Lampa-ćma (ozdoba farmy).
+   i Lampa-ćma (ozdoba farmy) — oraz **Iskierka wyprawy** do wyboru z trzech: Sówka bierze „+1 serduszko” (do końca
+   tej wyprawy).
 5. **Poziomy 6–9.** Kryształowa komnata na 7 (dużo kryształów), na 9 drabina ukryta — rozbija kamienie.
 6. **Poziom 10 — Kryształowa strefa**, nowa muzyka, ćmy pancerne. Serduszka: 2. Sówka stuka **↑ Na powierzchnię** →
    „Wracam”.

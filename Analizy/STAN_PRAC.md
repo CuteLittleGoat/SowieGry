@@ -937,3 +937,15 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   przerysowana (Pytanie 1 rozstrzygnięte).
 - Testy: 515 jednostkowych, Farma w przeglądarce — nowe: blokada zakupu przy pełnym plecaku, kalendarz w domu.
 
+**2026-12-02 (Analiza 9 — kopalnia jako rogue-lite i drzewko rozwoju Sówki; tylko dokumentacja):**
+- **Rozdz. 3.6 — założenie: tryb w stylu gier rogue-lite.** Wyprawy zawsze od poziomu 0, losowe poziomy i wydarzenia,
+  wybór klasy na starcie, coraz trudniej z głębokością, a między wyprawami zostaje stały postęp (łupy, Skrzynia
+  górnicza, Kuźnia, rekord). Propozycja typowa dla gatunku: **„Iskierki wyprawy”** — po bossie, w kryształowej komnacie
+  i przy źródełku wybór 1 z 3 wzmocnień działających tylko do końca wyprawy (Pytanie 9).
+- **Rozdz. 10.6 — drzewko rozwoju Sówki (w przyszłości):** „Sowie Drzewko” w Sowim Domu i w Przedsionku; punkty —
+  **listki przyjaźni**: propozycja 1 listek za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków u mieszkańca (60 razem);
+  gałęzie z opiekunami z Sowiogrodu (Wytrwałość — Klementyna, Walka — Bogna, Skarby — Henio, konary klas, Gałązka
+  Farmy do decyzji), pąki otwierane przyjaźnią z konkretną osobą, przesadzenie za darmo, umiarkowane premie.
+  Furtka już w etapie 2: walka i łupy liczone z listy modyfikatorów (dziś pustej).
+- Dopisane też: skrót, zapis (`run.sparks`, `tree.spent`), technika, testy, plan (K5 + Iskierki; etap 3: P4–P5
+  drzewko, ok. 4–5 dni), ryzyka, pytania 9–11, lista „nie sprzedajemy” (Iskierki i listki), przykład wyprawy.

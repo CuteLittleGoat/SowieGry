@@ -1405,8 +1405,10 @@ rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu
 Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…), własna muzyka kopalni, walki i bossa; kod
-zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `features.combat`). **Etap 3** — przyjaźnie
-i prezenty (ta sama analiza, rozdz. 10). Dawny opis „na później” (drugi etap):
+zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `features.combat`). Założenie kopalni: tryb w stylu
+gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
+**Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10), a w przyszłości drzewko rozwoju Sówki z punktami
+z przyjaźni z mieszkańcami Sowiogrodu (rozdz. 10.6). Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy
