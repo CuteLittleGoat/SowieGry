@@ -8,8 +8,9 @@
 > i walka (rozdz. 3–9), etap 3 — przyjaźnie i prezenty (rozdz. 10, projekt zapisany na później)** · **Założenie
 > kopalni: tryb w stylu gier rogue-lite; w przyszłości drzewko rozwoju Sówki z punktami z przyjaźni (decyzja
 > z 2026-12-02, rozdz. 3.6 i 10.6)** ·
-> Status: **projekt do akceptacji — bez zmian w kodzie** (polecenie właściciela z 2026-12-02: „Przygotuj tylko
-> dokumentacje - nie zmieniaj nic w kodzie gry.”) · Zasady pracy bez zmian: [`ANALIZA_3`, rozdz. 8.1](ANALIZA_3_Plan_prac.md);
+> Status: **zaakceptowany 2026-12-02** („Zgadzam się ze wszystkimi Twoimi rekomendacjami. Zacznij pracę nad wdrożeniem
+> etapu z walkami w kopalni.”) — **wdrażanie etapu 2 rozpoczęte (K1)**; wcześniej projekt bez zmian w kodzie
+> (polecenie z 2026-12-02: „Przygotuj tylko dokumentacje - nie zmieniaj nic w kodzie gry.”) · Zasady pracy bez zmian: [`ANALIZA_3`, rozdz. 8.1](ANALIZA_3_Plan_prac.md);
 > „nic nie ginie”: [`ANALIZA_4`, rozdz. 2](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md); płynność:
 > [`ANALIZA_6`](ANALIZA_6_Wydajnosc_lagi.md); Wypluffki — „Parodia, ale bez natręctwa” i lista „czego nie sprzedajemy”:
 > [`ANALIZA_7b`, rozdz. 10–11](ANALIZA_7b_Mikroplatnosci.md).
@@ -187,13 +188,13 @@ górniczej”), więc nie trzeba ich nosić w plecaku farmy.
 - **Omdlenie** (serduszka spadły do zera): Sówka mdleje, a **kózka-ratowniczka** wynosi ją na powierzchnię (krótka
   scenka z wagonikiem). Propozycja: **zostaje połowa łupów z tej wyprawy** (zaokrąglona w górę; ekwipunek i wszystko
   sprzed wyprawy — bez zmian; mikstury zużyte w wyprawie są zużyte). W **Trybie Przytulnym** omdlenie nic nie zabiera.
-  (Pytanie 3.)
+  (Pytanie 3 — przyjęte 2026-12-02.)
 - **Zamknięcie aplikacji w trakcie wyprawy:** stan wyprawy zapisuje się przy wejściu na każdy poziom (rozdz. 11), więc
   po powrocie do gry Sówka jest na początku tego samego poziomu (ten sam układ — bez „losowania od nowa” przez
   odświeżenie strony).
 - **Ile wypraw dziennie:** propozycja — **jedna wyprawa na dzień gry** („Lampy w kopalni ładują się do rana”), bez
   ograniczenia długości wyprawy. Dzięki temu farma zostaje głównym zajęciem, a łupy z kopalni nie psują ekonomii
-  Dziupaków. (Pytanie 4.)
+  Dziupaków. (Pytanie 4 — przyjęte 2026-12-02.)
 
 ### 3.5. Rekord
 
@@ -213,12 +214,12 @@ surowszych rogue-like, w których po porażce nie zostaje nic). Kopalnia jest zb
 | **krótkie, powtarzane podejścia** | **wyprawa** — zawsze od poziomu 0; kończy się powrotem na powierzchnię albo omdleniem (rozdz. 3.4); następna znów od poziomu 0, **bez skrótów** z poprzedniej (Twoja decyzja: „ale potem zaczna kopalnie od początku”) |
 | **losowy świat** | każdy poziom losowany z ziarna (rozdz. 3.3), losowe wydarzenia (rozdz. 5) — żadne dwie wyprawy nie są takie same |
 | **wybór na starcie** | klasa i ekwipunek na poziomie 0 (rozdz. 3.2 i 6) — każda klasa gra się inaczej |
-| **wzmocnienia tylko na jedno podejście** | propozycja: **„Iskierki wyprawy”** — po pokonaniu bossa, w kryształowej komnacie i przy źródełku Sówka wybiera **1 z 3** losowych wzmocnień, które działają **do końca wyprawy** (np. „+1 serduszko”, „gwiazdka odbija się raz od ściany”, „bicz przyciąga z 4 kafelków”, „kamienie dają więcej rudy”, „mikstura leczy więcej”); po powrocie znikają. Pokazane jako małe ikonki iskierek pod serduszkami w HUD. (Pytanie 9.) |
+| **wzmocnienia tylko na jedno podejście** | **„Iskierki wyprawy”** (przyjęte 2026-12-02) — po pokonaniu bossa, w kryształowej komnacie i przy źródełku Sówka wybiera **1 z 3** losowych wzmocnień, które działają **do końca wyprawy** (np. „+1 serduszko”, „gwiazdka odbija się raz od ściany”, „bicz przyciąga z 4 kafelków”, „kamienie dają więcej rudy”, „mikstura leczy więcej”); po powrocie znikają. Pokazane jako małe ikonki iskierek pod serduszkami w HUD. (Pytanie 9 — przyjęte 2026-12-02.) |
 | **coraz trudniej** | strefy co 10 poziomów, rosnące zdrowie i liczba ciem (rozdz. 3.3) — o długości wyprawy decyduje gracz: „jeszcze jeden poziom czy wracam z łupami?” |
 | **stały postęp między podejściami** | łupy, rzeczy w Skrzyni górniczej, ulepszenia z Kuźni (rozdz. 7), rekord, gablota, a **w przyszłości drzewko rozwoju Sówki z punktami z przyjaźni** z mieszkańcami Sowiogrodu (rozdz. 10.6) |
 
 - **Przytulnie, nie karząco** (zasada „nic nie ginie”): koniec wyprawy nigdy nie zabiera ekwipunku ani niczego sprzed
-  wyprawy; omdlenie zabiera najwyżej część łupów z bieżącej wyprawy (Pytanie 3), w Trybie Przytulnym — nic.
+  wyprawy; omdlenie zabiera najwyżej część łupów z bieżącej wyprawy (Pytanie 3 — przyjęte 2026-12-02), w Trybie Przytulnym — nic.
 - **Iskierki i drzewko się sumują:** Iskierki to „szczęście tej wyprawy”, drzewko — „to, czego Sówka nauczyła się na
   zawsze”. Iskierki losuje `createRng` z ziarnem wyprawy (jak poziomy), więc wczytanie zapisu ich nie zmienia.
 - **Nie na sprzedaż:** Iskierek wyprawy ani punktów drzewka nie można kupić za Wypluffki ani za Dziupaki (rozdz. 7.3).
@@ -310,7 +311,7 @@ tego samego rodzaju). Wydarzenie zapowiada krótki napis u góry („Słychać s
 ### 5.1. Boss — Ćma Księżycowa
 
 - **Kiedy:** na poziomach 5, 10, 15… szansa **40%**; jeśli boss nie pojawił się na dwóch takich poziomach z rzędu, na
-  trzecim jest na pewno („licznik pecha” — żeby każda dłuższa wyprawa miała bossa). (Pytanie 5.)
+  trzecim jest na pewno („licznik pecha” — żeby każda dłuższa wyprawa miała bossa). (Pytanie 5 — przyjęte 2026-12-02.)
 - **Jak:** poziom-arena (okrągła komnata, bez kamieni), drabina pojawia się po przepędzeniu bossa. Ucieczka na
   powierzchnię możliwa zawsze.
 
@@ -654,7 +655,7 @@ nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5
 - **Punkty — „listki przyjaźni”:** propozycja — **1 listek za każdy próg przyjaźni 2 / 4 / 6 / 8 / 10 kwiatków**
   u każdego mieszkańca (te same progi co nagrody z rozdz. 10.4), czyli 5 listków od jednej osoby i **60 listków** od
   12 przyjaciół (nowi mieszkańcy — nowe listki). Kwiatki nigdy nie maleją, więc listki nigdy nie przepadają. Listek
-  przychodzi z listem od tej osoby („Za naszą przyjaźń — listek do Twojego drzewka!”). (Pytanie 11.)
+  przychodzi z listem od tej osoby („Za naszą przyjaźń — listek do Twojego drzewka!”). (Pytanie 11 — przyjęte 2026-12-02.)
 - **Gałęzie (propozycja)** — każda ma **opiekuna** z Sowiogrodu (podpowiada w dymkach, a jego przyjaźń otwiera
   specjalne pąki):
 
@@ -664,7 +665,7 @@ nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5
 | **Pień — Walka** | Bogna (Kuźnia) | +10% obrażeń (3 stopnie), krótsze odnowienie umiejętności, dłuższy unik |
 | **Konary klas** | — | po 3–4 pąki tylko dla jednej klasy: tarcza Wojowniczki zatrzymuje pierwszy cios na poziomie; gwiazdka Czarodziejki odbija się raz od ściany; bicz Poszukiwaczki przyciąga z 4 kafelków, „Nosek do skarbów” dwa razy na poziom |
 | **Korona — Skarby** | Henio | więcej rudy z kamieni, częściej skrzynie, Kret Kazik taniej, **czwarta Iskierka wyprawy do wyboru** |
-| **Gałązka Farmy** (do decyzji — Pytanie 10) | Flora | drobne ułatwienia na farmie |
+| **Gałązka Farmy** (przyjęte 2026-12-02) | Flora | drobne ułatwienia na farmie |
 
 - **Pąki od przyjaciół:** część pąków otwiera się dopiero przy przyjaźni z konkretną osobą (np. „Lekcja Bogny” —
   6 kwiatków u Bogny; „Kozi spryt” — 10 kwiatków u kózki Tarczy: kózka w wydarzeniu z pająkami ma +1 serduszko).
@@ -822,21 +823,23 @@ Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
 ## 17. Pytania do właściciela (prostym językiem)
 
-| # | Pytanie | Moja rada |
+**Wszystkie rozstrzygnięte 2026-12-02** — właściciel: „Zgadzam się ze wszystkimi Twoimi rekomendacjami. Zacznij pracę
+nad wdrożeniem etapu z walkami w kopalni.”
+
+| # | Pytanie | Decyzja (2026-12-02) |
 | --- | --- | --- |
-| 1 | ~~Trzecia klasa~~ — **rozstrzygnięte 2026-12-02:** Poszukiwaczka skarbów, kapelusz w stylu Indiany Jonesa, bicz (rozdz. 6.3) | — |
-| 2 | Formy klas: żeńskie (Wojowniczka, Czarodziejka) jak reszta gry czy męskie (Wojownik, Czarodziej)? | żeńskie |
-| 3 | Co przy **omdleniu**: zostaje połowa łupów z wyprawy, wszystkie, czy żadne? | połowa (w Trybie Przytulnym — wszystkie) |
-| 4 | **Jedna wyprawa dziennie** czy bez limitu? | jedna dziennie |
-| 5 | Boss: **40% na co piątym poziomie z „licznikiem pecha”** czy zawsze na co piątym? | 40% + licznik pecha |
-| 6 | Gdzie wejście: **za bramą w Lesie na farmie** czy w Sowiogrodzie? | za bramą w Lesie |
-| 7 | Bronie za Wypluffki na **5 wypraw** (i Packa na 10 uderzeń) — może być? | tak |
-| 8 | Strój klasy zakrywa dodatek z Garderoby, który koliduje z czapką (korona, kapelusz) — schować go na czas wyprawy? | tak (okulary, szalik i plecak zostają) |
-| 9 | **„Iskierki wyprawy”** (wybór 1 z 3 wzmocnień na jedną wyprawę — typowe dla rogue-lite) — dodać? | tak |
-| 10 | **Drzewko rozwoju** — tylko dla kopalni czy także drobne ułatwienia na farmie (Gałązka Farmy)? | głównie kopalnia + mała Gałązka Farmy |
-| 11 | Listki do drzewka: **1 za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków** u mieszkańca (60 razem), przesadzenie za darmo — może być? | tak |
-| — | ~~Kolejność przyjaźnie / kopalnia~~ — **rozstrzygnięte 2026-12-02:** najpierw walka (etap 2), przyjaźnie w etapie 3 | — |
-| — | Przyjaźnie (kwiatki 0–10, prezent raz dziennie, bez kar) i szczegóły drzewka — zapytam przy etapie 3 | — |
+| 1 | Trzecia klasa | **Poszukiwaczka skarbów**, kapelusz w stylu Indiany Jonesa, bicz (rozdz. 6.3) |
+| 2 | Formy klas: żeńskie czy męskie? | **żeńskie** (Wojowniczka, Czarodziejka, Poszukiwaczka skarbów) |
+| 3 | Co przy **omdleniu**? | **zostaje połowa łupów z wyprawy** (zaokrąglona w górę); w Trybie Przytulnym — wszystkie |
+| 4 | Jedna wyprawa dziennie czy bez limitu? | **jedna wyprawa na dzień gry** |
+| 5 | Boss | **40% na co piątym poziomie z „licznikiem pecha”** (na trzecim takim poziomie bez bossa — na pewno) |
+| 6 | Gdzie wejście? | **za bramą w Lesie na farmie** |
+| 7 | Bronie za Wypluffki | **na 5 wypraw**, Packa — **10 uderzeń** |
+| 8 | Dodatek z Garderoby kolidujący z czapką klasy | **chowany na czas wyprawy** (okulary, szalik i plecak zostają) |
+| 9 | „Iskierki wyprawy” | **tak** — wybór 1 z 3 wzmocnień na jedną wyprawę (rozdz. 3.6) |
+| 10 | Drzewko rozwoju — gdzie działa? | **głównie kopalnia + mała Gałązka Farmy** (rozdz. 10.6) |
+| 11 | Listki do drzewka | **1 listek za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków** (60 razem), **przesadzenie za darmo** |
+| — | Kolejność przyjaźnie / kopalnia | najpierw walka (etap 2), przyjaźnie i drzewko w etapie 3 |
 
 ---
 
