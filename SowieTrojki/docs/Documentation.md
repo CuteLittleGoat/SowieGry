@@ -1077,7 +1077,8 @@ automat płynności obniża ostrość, a w spoczynku plansza nie jest przerysowy
   telefonu zamiast przeładowania — WebKit zgłaszał przerwane przeładowaniem długie zapytania kanału Firestore jako
   błędy strony „…due to access control checks”, przez co test padał na wszystkich 5 telefonach WebKit w przebiegach
   CI 264–265; tak samo jak `tory.spec.js` i `rekordy.spec.js`), **Akademia i Galeria na stronie gry**
-  (profil w emulatorze z wizytami w pięciu pozostałych grach → komunikaty „Osiągnięcie: Pierwsze kroki” i „Nowa
+  (profil w emulatorze z wizytami w pozostałych grach — od 2026-12-01 sześciu, także `farmaVisits` (Sowia Farma) →
+  komunikaty „Osiągnięcie: Pierwsze kroki” i „Nowa
   fotografia w Galerii Sów!”; po wygranej warstwa komunikatów `position: fixed` nad tłem okna wyniku; w bazie metryki
   `trojkiVisits` 1, `trojkiWins` 1, `trojkiLevels` 1, `trojkiStars`, osiągnięcie `pierwsze-kroki` i zdjęcie
   `owl-26`), prezent i „Spróbuj jeszcze raz”, Tryb Przytulny z pauzy, układ ekranu (pole ≥ 34 px, Sówka i pomoc
@@ -1094,7 +1095,8 @@ automat płynności obniża ostrość, a w spoczynku plansza nie jest przerysowy
 - Testy wspólne (M5): `tests/unit/sowie-cloud.test.mjs` (`trojki` w `GAME_IDS`, zapis stanu i podsumowania
   w `records.trojki`, `setMergeHandler` — nowszy zapis z drugiego urządzenia trafia do gry zamiast okna konfliktu,
   następny zapis ma wyższy `rev`), `tests/unit/academy.test.mjs` (zdarzenie `IDLE` Trójek → metryki, zadania
-  i osiągnięcia, „Pierwsze kroki” po wizytach w sześciu grach), `tests/unit/owl-gallery.test.mjs` (58 zdjęć, cele
+  i osiągnięcia, „Pierwsze kroki” po wizytach w siedmiu grach — od 2026-12-01 także Sowia Farma),
+  `tests/unit/owl-gallery.test.mjs` (64 zdjęcia — od 2026-12-01, cele
   z metryk Trójek), `tests/unit/menu.test.mjs` (rekord na karcie „Poziom 12 · ⭐ 30”),
   `tests/unit/architecture.test.mjs` (strona w rejestrze z `<body data-sowie-game="trojki">`),
   `tests/rules/firestore-rules.test.mjs` (dokument `trojki` dozwolony), testy e2e menu (sześć kart, instrukcja,

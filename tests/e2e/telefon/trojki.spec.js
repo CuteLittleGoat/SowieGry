@@ -229,8 +229,8 @@ test("Sowie Trójki w Sowiej Akademii i Galerii: wejście kończy „Pierwsze kr
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
-  // Profil zapisany wcześniej (emulator): wizyty w pięciu pozostałych grach — do „Pierwszych kroków” i zdjęcia 26
-  // brakuje tylko Sowich Trójek.
+  // Profil zapisany wcześniej (emulator): wizyty w sześciu pozostałych grach (od F9 także w Sowiej Farmie) — do
+  // „Pierwszych kroków” i zdjęcia 26 brakuje tylko Sowich Trójek.
   const project = uniqueProject(testInfo);
   await seedDoc(project, "sowiegry/profil", {
     schemaVersion: 1,
@@ -238,7 +238,14 @@ test("Sowie Trójki w Sowiej Akademii i Galerii: wejście kończy „Pierwsze kr
       version: 2,
       xp: 0,
       feathers: 0,
-      metrics: { runnerVisits: 1, jumperVisits: 1, sowa3Visits: 1, ogrodyVisits: 1, szklarniaVisits: 1 },
+      metrics: {
+        runnerVisits: 1,
+        jumperVisits: 1,
+        sowa3Visits: 1,
+        ogrodyVisits: 1,
+        szklarniaVisits: 1,
+        farmaVisits: 1,
+      },
       achievements: {},
       daily: null,
       weekly: null,

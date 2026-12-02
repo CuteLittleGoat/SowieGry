@@ -872,7 +872,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   z aplikacji i w trakcie dnia co ok. 30 s; gdy na drugim telefonie farma jest dalej, gra zapyta „Na drugim telefonie
   farma jest dalej: Dzień 36 · Lato. Wczytać ją tutaj?”. Do publikacji reguł działa bramka zapisu: stan farmy żyje
   w pamięci strony (notka „Podgląd: zapis farmy włączy się wkrótce”), a Rekordy, Akademia i Galeria liczą się już teraz.
-- Testy: 513 jednostkowych, reguły na emulatorze (siedem gier), przeglądarkowe na 5 telefonach — nowe: podsumowanie
+- Testy: 513 jednostkowych, 12 reguł na emulatorze (siedem gier), 834 przeglądarkowe (5 telefonów i komputer) — nowe: podsumowanie
   Farmy w profilu i Akademia, pytanie o nowszą farmę z drugiego telefonu; zaktualizowane: 7 kart w Dziupli i menu,
   6 w demo, 64 zdjęcia, 8 przewodników „Jak grać”, 18 osiągnięć.
 - **Dla Ciebie — publikacja reguł (F9b):** treść w Analizie 8, **Załącznik B** (cały plik `firestore.rules` — reguły
