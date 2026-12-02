@@ -22,7 +22,7 @@ import { pathToFileURL } from "node:url";
 export const FORMAT = "sowiegry-kopia-firestore";
 export const VERSION = 1;
 // Gry z reguł Firestore (`sowiegry_gry/{gra}`) — dokumenty innych gier reguły i tak by odrzuciły.
-export const GAME_IDS = Object.freeze(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki"]);
+export const GAME_IDS = Object.freeze(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]);
 const BATCH = 200;
 
 const GAMES = GAME_IDS.join("|");

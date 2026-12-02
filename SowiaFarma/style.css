@@ -138,7 +138,10 @@ button.farma-chip {
   height: 22px;
 }
 
+/* Wiersze siatki podane wprost (poprawka F9b, 2026-12-02): bez notki „Podgląd” (ukryta, gdy farma zapisuje się
+   w bazie) świat i pasek przesuwały się o wiersz wyżej — świat w wierszu „auto”, a podpowiedź z paskiem w „1fr”. */
 .farma-preview {
+  grid-row: 2;
   margin: 0;
   padding: 4px 10px;
   border-radius: 12px;
@@ -172,6 +175,7 @@ button.farma-chip {
 /* ---------- Świat ---------- */
 
 .farma-stage {
+  grid-row: 3;
   position: relative;
   min-height: 0;
   overflow: hidden;
@@ -189,6 +193,7 @@ button.farma-chip {
 /* ---------- Podpowiedź i pasek ---------- */
 
 .farma-bottom {
+  grid-row: 4;
   display: grid;
   gap: 4px;
 }

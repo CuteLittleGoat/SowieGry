@@ -1057,8 +1057,8 @@ i dziki w stylu F3, pełna pogoda na ekranie, rysowane ikony pogody; F8 ✅ 2026
 Wujka Romana, ozdoby farmy, dźwięk i muzyka, strojenie — **pełny podgląd** do testu właściciela (test F8); **F9a ✅
 2026-12-01** — Farma w SowieGry: rejestr (`demo: false` — bez dema, decyzja F9c: demo na samym końcu), karta
 w Dziupli i w menu, Rekordy, Akademia, Galeria (zdjęcia 59–64), roślinki i ozdoby Dziupli, „Jak grać?”, PWA, kod zapisu
-za bramką, `firestore.rules` z `farma` (Załącznik B — do publikacji); **F9b ⏳** — po publikacji reguł `"farma"`
-w `GAME_IDS` (zapis stanu farmy w bazie); F3 ✅ 2026-11-30 — grafiki
+za bramką, `firestore.rules` z `farma` (Załącznik B); **F9b ✅ 2026-12-02** — reguły opublikowane, `"farma"`
+w `GAME_IDS` (zapis stanu farmy w bazie); **W8 ✅ 2026-12-02** — rzeczy Farmy za Wypluffki przez zapasy (rozdz. 15.3); F3 ✅ 2026-11-30 — grafiki
 zaakceptowane ([`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png)), do tego lądowanie tylko na wolnych
 kafelkach z omijaniem budynków przy przeciąganiu i roślina premium Kalafior (nasiona za Wypluffki)
 (podgląd `SowiaFarma/`, bez zapisu; opis i odstępstwa od tej
@@ -1172,15 +1172,13 @@ podlewania).
 
 ---
 
-## Załącznik B. Reguły Firestore — do opublikowania przy etapie F9
+## Załącznik B. Reguły Firestore — etap F9 (opublikowane 2026-12-02)
 
-**Do opublikowania teraz (F9a, 2026-12-01).** Treść poniżej to **cały** plik `firestore.rules` z repozytorium:
-reguły SowieGry i Wypluffków ([Analiza 7b, Załącznik B](ANALIZA_7b_Mikroplatnosci.md)) bez zmian, z jedną zmianą —
-`"farma"` **dopisane** na końcu listy gier w `sowiegry_gry`. Obecnych gier ani portfela to nie zmienia. Publikacja:
-Firebase Console → projekt `sowiegry-1e1f9` → Firestore Database → **Reguły** → zastąp całą treść tą poniżej →
-**Opublikuj**. Po publikacji daj znać — wtedy etap **F9b** włączy zapis stanu farmy w bazie (jedna linijka:
-`"farma"` w `GAME_IDS` w `shared/sowie-cloud.js`). Do tego czasu Farma jest już w SowieGry (karta, Rekordy, Akademia,
-Galeria), a stan farmy żyje w pamięci strony.
+**Opublikowane przez właściciela 2026-12-02** (treść sprawdzona — słowo w słowo jak niżej). Treść poniżej to **cały**
+plik `firestore.rules` z repozytorium: reguły SowieGry i Wypluffków ([Analiza 7b, Załącznik B](ANALIZA_7b_Mikroplatnosci.md))
+bez zmian, z jedną zmianą — `"farma"` **dopisane** na końcu listy gier w `sowiegry_gry`. Po publikacji etap **F9b**
+dopisał `"farma"` do `GAME_IDS` (`shared/sowie-cloud.js`, `scripts/kopia-firestore.mjs`) — stan farmy zapisuje się
+w bazie.
 
 ```
 rules_version = '2';

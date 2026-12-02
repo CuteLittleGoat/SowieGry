@@ -20,7 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
-| F9   | Sowia Farma w SowieGry (F9a): karta w Dziupli, „Jak grać?”, Rekordy, Akademia, Galeria, roślinki na półce, demo bez Farmy | 2026-12-01 |
+| F9   | Sowia Farma w SowieGry: karta w Dziupli, „Jak grać?”, Rekordy, Akademia, Galeria, roślinki na półce, zapis w chmurze, zakupy z Butiku, demo bez Farmy | 2026-12-02 |
 | T10  | Sowie Trójki: rozdziały 4–6 (poziom 46 otwarty po 45), Dymek Pracu                                          | 2026-12-01 |
 | T11  | Sowie Trójki: tryb bez końca — etapy, rekord, koniec wędrówki                                               | 2026-12-01 |
 | T12  | Ruchy za Wypluffki: Sowi Butik (kilka zakupów) i „Koniec ruchów” w trybie bez końca                          | 2026-12-01 |
@@ -48,8 +48,7 @@ Sówki w Farmie) i **AP** (panel admina) są niezależne od pozostałych — mo�
 to jedna runda testów całego podglądu Farmy (Twoja decyzja: „Testy zrobię raz jak już wdrożymy całość”) — zawiera też
 kroki z F3.
 
-Test **F9** (Farma w SowieGry) można zrobić razem z F8 — przed publikacją reguł z Analizy 8 (Załącznik B) farma
-jeszcze się nie zapisuje; po publikacji i etapie F9b dojdą do niego kroki zapisu (opisane w teście).
+Test **F9** (Farma w SowieGry, od 2026-12-02 z zapisem w chmurze i zakupami z Butiku) można zrobić razem z F8.
 
 Testy **T10–T12** (Sowie Trójki, 2026-12-01) najlepiej po kolei; T12 potrzebuje Wypluffków na koncie (co najmniej
 ok. 350 — doładuj w panelu admina, jeśli trzeba).
@@ -64,11 +63,11 @@ Odśwież SowieGry dwa razy (nowa wersja aplikacji).
    rosną rzodkiewki (dojrzałe — Sówka podskakuje), czerwona stodoła, co kilka sekund przelatuje gołąb. **?** otwiera
    „Jak grać — Sowia Farma” (8 kart), **Graj** — Farmę. Po pierwszej grze w rogu karty jest żółta karteczka, np.
    „Dzień 2 · 🪙 50” (dłuższy napis w dwóch linijkach, bez „…”).
-2. **W Farmie:** u góry notka „Podgląd: zapis farmy włączy się wkrótce (po odświeżeniu — nowa farma)”. Pauza → „Jak
-   grać?” — te same 8 kart. Zagraj chwilę: przekop, posiej, połóż Sówkę spać, zbierz plony, przepędź gołębia.
+2. **W Farmie:** nie ma już notki „Podgląd”. Pauza → „Jak grać?” — te same 8 kart. Zagraj chwilę: przekop, posiej,
+   połóż Sówkę spać, zbierz plony, przepędź gołębia.
 3. **Rekordy:** Dziupla → Więcej → Sowia Akademia i Rekordy (dawne menu) → zakładka **Sowa** → **Rekordy** → Sowia
    Farma: dzień farmy, zebrane i sprzedane plony, Dziupaki, gatunki, zamówienia, szkodniki, Ranga — z Twojej gry.
-   Nad nimi: „Tu widać podsumowanie postępu. Pełny zapis tej gry w chmurze włączy się wkrótce.”
+   Nad nimi: „Postęp tej gry zapisuje się w chmurze i jest taki sam na każdym urządzeniu.”
 4. **Sowia Akademia** (zakładka Sowa): w osiągnięciach są **Zielona łapka**, **Sowi strażnik** i **Przyjaciółka
    Sowiogrodu** (18 osiągnięć); „Pierwsze kroki” mówi o siedmiu grach (kto je ma — zostaje). W niektóre dni zadanie dnia
    z Farmy (np. „Zbierz 15 plonów w Sowiej Farmie”) — po zebraniu 15 plonów pasek się zapełnia.
@@ -78,9 +77,13 @@ Odśwież SowieGry dwa razy (nowa wersja aplikacji).
    i kłódki przy pozostałych (Truskawka z Farmy, Słonecznik, Lawenda, Sowi słonecznik). Postaw Rzodkiewkę — na półce
    stoi w doniczce cała.
 7. **Wersja demo** (`…/SowieGry/demo.html`): dalej 6 kart, **bez** Sowiej Farmy (dojdzie na samym końcu).
-8. **Po publikacji reguł i F9b** (dam znać): notka „Podgląd” znika; zagraj, połóż Sówkę spać, odśwież stronę —
-   farma jest w tym samym miejscu (ten sam dzień i plecak). Na drugim telefonie (albo w drugiej karcie) przejdź dalej
-   o dzień i wróć do pierwszego — pojawi się pytanie „Na drugim telefonie farma jest dalej: Dzień N… Wczytać ją tutaj?”.
+8. **Zapis:** zagraj, połóż Sówkę spać, odśwież stronę (dwa razy) — farma jest w tym samym miejscu (ten sam dzień
+   i plecak, bez ponownego „Poranka”). Na drugim telefonie (albo w drugiej karcie) przejdź dalej o dzień i wróć do
+   pierwszego — pojawi się pytanie „Na drugim telefonie farma jest dalej: Dzień N… Wczytać ją tutaj?”.
+9. **Zakupy z Butiku (W8):** Dziupla → Wypluffki → zakładka „Gry” → Sowia Farma: są narzędzia, nasiona Kalafiora
+   i Wypluffkowy nawóz (rzeczy „tylko wygląd” — „Wkrótce”). Kup nasiona Kalafiora (można kilka razy — „W zapasie: 10,
+   20…”), wejdź do Farmy — komunikat „Z Sowiego Butiku: 10 × Nasiona Kalafiora — w plecaku.” i nasiona na pasku.
+   Konewka-humbak po zakupie jest na pasku z fioletową liczbą 50.
 
 ---
 

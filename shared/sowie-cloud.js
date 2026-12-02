@@ -13,7 +13,9 @@
   const MODE_KEY = "sowiegry:tryb-chmury";
   // Wersja demo (E10) — znacznik tej karty w sessionStorage (nigdy w localStorage).
   const DEMO_KEY = "sowiegry:demo";
-  const GAME_IDS = Object.freeze(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki"]);
+  // Gry z zapisem w bazie = lista w regułach Firestore (`sowiegry_gry/{gra}`). Nową grę dopisujemy dopiero po publikacji
+  // reguł przez właściciela (bramka zapisu): `trojki` — M5 (2026-11-23), `farma` — F9b (reguły opublikowane 2026-12-02).
+  const GAME_IDS = Object.freeze(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]);
   const EMULATOR = Object.freeze({ host: "127.0.0.1", port: 8080, projectId: "demo-sowiegry" });
 
   const PATHS = Object.freeze({

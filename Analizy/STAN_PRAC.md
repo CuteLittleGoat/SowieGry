@@ -891,3 +891,14 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   do czasu grafik.
 - Testy: 514 jednostkowych (nowy: paczki zgodne z Farmą, sprzedaż dopiero z zapisem Farmy, odbiór zapasu).
 
+**2026-12-02 (Sowia Farma — etap F9b: zapis farmy w chmurze; Twoja publikacja reguł):**
+- Wklejone reguły sprawdziłem — są słowo w słowo takie jak plik `firestore.rules`. `"farma"` jest teraz na liście gier
+  z zapisem: **farma zapisuje się w chmurze** (po każdym śnie, przy wyjściu, co ok. 30 s) i wczytuje przy wejściu,
+  także na drugim telefonie (pytanie „Wczytać?” z numerem dnia). Notka „Podgląd” zniknęła.
+- **Rzeczy Farmy w Sowim Butiku** (W8) są w sprzedaży: narzędzia, nasiona Kalafiora, Wypluffkowy nawóz — kupione
+  trafiają do Farmy przy wejściu do gry.
+- **Poprawka znaleziona testem:** bez notki „Podgląd” układ ekranu Farmy się rozjeżdżał (mała plansza, wielka
+  podpowiedź) — wiersze siatki są teraz podane wprost.
+- Testy: nowe przeglądarkowe — zapis i ta sama farma po ponownym otwarciu, odbiór rzeczy z Butiku w Farmie, zakup
+  nasion Kalafiora dwa razy w Butiku.
+

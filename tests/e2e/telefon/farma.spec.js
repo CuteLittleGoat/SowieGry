@@ -7,7 +7,7 @@
 // i lądowanie tylko na wolnych kafelkach. Testy nie czekają na klatki — używają haków `window.SowiaFarma` (settle,
 // focus, setTile…). Bramka zapisu: po nocy w bazie (emulator) nie ma dokumentu `farma`.
 const { test, expect, waitForCloud, watchErrors, swipe } = require("../fixtures");
-const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
+const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -67,17 +67,16 @@ async function dragRow(page, x0, x1, y) {
   await farm(page, () => window.SowiaFarma.settle());
 }
 
-test("Sowia Farma: start — Poranek z listem wujka, HUD i pasek w oknie, kafelek ≥ 40 px, bez zapisu w bazie", async ({
+test("Sowia Farma: start — Poranek z listem wujka, HUD i pasek w oknie, kafelek ≥ 40 px, noc zapisana w bazie", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
   const project = await openFarm(page, testInfo);
   await expect(page.locator(".farma-letter h3")).toHaveText("Kochana Sówko!");
   await closeMorning(page);
-  expect(await farm(page, () => window.SowiaFarma.preview())).toBe(true);
-  // Notka „Podgląd…” — w pionie; telefon poziomo ma mało wysokości, więc notkę chowa.
-  const portrait = page.viewportSize().height > page.viewportSize().width;
-  await expect(page.locator("[data-preview]")).toBeVisible({ visible: portrait });
+  // Od F9b (reguły z „farma” opublikowane 2026-12-02) farma zapisuje się w bazie — bez notki „Podgląd”.
+  expect(await farm(page, () => window.SowiaFarma.preview())).toBe(false);
+  await expect(page.locator("[data-preview]")).toBeHidden();
   await expect(page.locator("[data-day]")).toContainText("Dzień 1");
   await expect(page.locator("[data-money]")).toHaveText("50");
   // Pasek: konewka, motyka, sierp, 2 miejsca na nasiona i plecak — każde ≥ 44 px, w oknie, bez nachodzenia.
@@ -124,33 +123,108 @@ test("Sowia Farma: start — Poranek z listem wujka, HUD i pasek w oknie, kafele
     expect(point.y).toBeGreaterThan(stage.y);
     expect(point.y).toBeLessThan(stage.y + stage.height);
   }
-  // Bramka zapisu: noc w podglądzie nie zapisuje farmy w bazie.
+  // Po nocy stan farmy jest w dokumencie gry `farma` (zapis od razu po śnie).
   await farm(page, () => window.SowiaFarma.sleep());
   await closeMorning(page);
-  expect(await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).toBeNull();
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).day : null;
+    })
+    .toBe(2);
   expect(errors).toEqual([]);
 });
 
-test("Sowia Farma w SowieGry (F9a): podsumowanie w profilu, wizyta i dni w Akademii, stan farmy dalej poza bazą", async ({
+test("Sowia Farma w SowieGry (F9b): zapis w bazie, ta sama farma po ponownym otwarciu, profil i Akademia", async ({
   page,
 }, testInfo) => {
   const errors = watchErrors(page);
   const project = await openFarm(page, testInfo, "&poranek=0");
   expect(await farm(page, () => window.SowiaFarma.registered())).toBe(true);
-  // Do publikacji reguł (F9b) „farma” nie jest w GAME_IDS — stan farmy nie trafia do bazy.
-  expect(await farm(page, () => window.SowiaFarma.saving())).toBe(false);
-  await expect(page.locator("[data-preview]")).toContainText("zapis farmy włączy się wkrótce");
+  expect(await farm(page, () => window.SowiaFarma.saving())).toBe(true);
   await farm(page, () => window.SowiaFarma.sleep());
   await closeMorning(page);
+  // Przekop jednej grządki — zmiana w trakcie dnia; zapis od razu (jak przy wyjściu z aplikacji).
+  await clickTile(page, 6, 13);
+  await farm(page, () => window.SowiaFarma.settle());
+  await farm(page, () => window.SowiaFarma.saveNow());
   await page.evaluate(() => window.SowieCloud.flush());
   await expect
-    .poll(async () => (await readDoc(project, "sowiegry/profil"))?.records?.farma?.day, { timeout: 10_000 })
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).day : null;
+    })
     .toBe(2);
+  const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+  expect(doc.saveVersion).toBe(1);
+  expect(doc.summary.day).toBe(2);
+  const saved = JSON.parse(doc.state);
   const profile = await readDoc(project, "sowiegry/profil");
-  expect(profile.records.farma.money).toBe(50);
+  expect(profile.records.farma).toMatchObject({ day: 2, money: saved.money });
   expect(profile.academy.metrics.farmaVisits).toBeGreaterThanOrEqual(1);
   expect(profile.academy.metrics.farmaDays).toBe(2);
-  expect(await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).toBeNull();
+  // Ponowne otwarcie (nowa karta, jak powrót do aplikacji): ta sama farma — dzień 2, przekopana grządka, bez Poranka.
+  const again = await page.context().newPage();
+  const errorsAgain = watchErrors(again);
+  await page.close();
+  await again.goto(cloudUrl("/SowiaFarma/", project), { waitUntil: "load" });
+  await waitForCloud(again);
+  await again.waitForFunction(() => window.SowiaFarma?.ready?.(), null, { timeout: 20_000 });
+  await expect(again.locator("[data-day]")).toContainText("Dzień 2");
+  expect(await again.evaluate(() => window.SowiaFarma.state().seed)).toBe(saved.seed);
+  expect(await again.evaluate(() => window.SowiaFarma.state().areas.pole.tiles[12].t)).toBe(
+    saved.areas.pole.tiles[12].t,
+  );
+  await expect(again.getByRole("heading", { name: /^Poranek/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+  expect(errorsAgain).toEqual([]);
+});
+
+test("Sowia Farma (W8): rzeczy z Sowiego Butiku czekające w zapasach trafiają do farmy przy wejściu", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await seedDoc(project, "sowiegry_wypluffki/portfel", {
+    schemaVersion: 1,
+    saldo: 100,
+    doladowano: 500,
+    wydano: 400,
+    kupione: {},
+    zapasy: { "farma:nasiona-kalafior": 10, "farma:konewka-humbak": 50, "farma:nawoz-wypluffkowy": 10 },
+  });
+  await page.goto(cloudUrl("/SowiaFarma/", project, "&ziarno=f-e2e01&poranek=0"), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.waitForFunction(() => window.SowiaFarma?.ready?.() && window.SowiaFarma.atlasReady(), null, {
+    timeout: 20_000,
+  });
+  // Komunikaty „Z Sowiego Butiku: …” pokazują się po kolei (narzędzie, nasiona, nawóz) — ostatni zostaje na ekranie.
+  await expect(page.getByText("Z Sowiego Butiku: 10 × Wypluffkowy nawóz jakości — w plecaku.")).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect.poll(() => page.evaluate(() => window.SowiaFarma.state().bag["nasiona:kalafior"] || 0)).toBe(10);
+  const state = await page.evaluate(() => window.SowiaFarma.state());
+  expect(state.premium.tools["konewka-humbak"]).toBe(50);
+  expect(state.bag["nawoz:wypluffkowy"]).toBe(10);
+  // Zapas zdjęty z portfela (transakcja), saldo bez zmian; farma od razu zapisana z nowymi rzeczami.
+  const wallet = await readDoc(project, "sowiegry_wypluffki/portfel");
+  expect(wallet.saldo).toBe(100);
+  expect(wallet.zapasy).toMatchObject({
+    "farma:nasiona-kalafior": 0,
+    "farma:konewka-humbak": 0,
+    "farma:nawoz-wypluffkowy": 0,
+  });
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).bag["nasiona:kalafior"] || 0 : 0;
+    })
+    .toBe(10);
+  // Drugi odbiór niczego nie dubluje.
+  await page.evaluate(() => window.SowiaFarma.claimStocks());
+  expect(await page.evaluate(() => window.SowiaFarma.state().bag["nasiona:kalafior"])).toBe(10);
   expect(errors).toEqual([]);
 });
 

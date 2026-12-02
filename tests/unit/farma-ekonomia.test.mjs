@@ -220,9 +220,11 @@ test("dwa telefony: nowszy zapis to dalszy dzień, przy tym samym dniu — póź
   assert.equal(newerOf({ day: 6 }, null), "local");
 });
 
-test("bramka zapisu: podgląd Farmy nie jest w rejestrze gier ani w GAME_IDS (nic nie trafia do bazy)", () => {
+test("zapis Farmy (F9b, reguły opublikowane 2026-12-02): „farma” jest w GAME_IDS SowieCloud i skryptu kopii", async () => {
   const { GAME_IDS } = require("../../shared/sowie-cloud.js");
-  assert.equal(GAME_IDS.includes("farma"), false);
+  assert.equal(GAME_IDS.includes("farma"), true);
+  const backup = await import("../../scripts/kopia-firestore.mjs");
+  assert.equal(backup.GAME_IDS.includes("farma"), true);
 });
 
 test("symulator 120 dni: kamienie milowe w rozsądnych dniach, bez długów i bez „pułapki”", () => {

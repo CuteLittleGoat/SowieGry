@@ -20,16 +20,13 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Zapis
 
-- **Na razie (do publikacji nowych reguł bazy):** u góry jest notka **„Podgląd: zapis farmy włączy się wkrótce”** —
-  sama farma jeszcze nie zapisuje się w chmurze i po odświeżeniu strony zaczynasz nową farmę (1. dzień wiosny). Za to
-  już teraz liczą się **Rekordy**, **Sowia Akademia** i **Galeria** (niżej) — tego nic nie cofa.
-- **Po włączeniu zapisu** (notka zniknie): farma zapisuje się sama — od razu po każdym śnie i przy wyjściu z aplikacji,
-  a w trakcie dnia co ok. 30 sekund. Dzień można przerwać i wrócić w tym samym miejscu, także na innym telefonie.
+- Farma **zapisuje się sama w chmurze** — od razu po każdym śnie i przy wyjściu z aplikacji, a w trakcie dnia co ok.
+  30 sekund. Dzień można przerwać i wrócić w tym samym miejscu — także na innym telefonie.
 - **Dwa telefony:** gdy na drugim telefonie farma jest dalej, gra zapyta: **„Na drugim telefonie farma jest dalej:
   Dzień 36 · Lato. Wczytać ją tutaj?”** — **Wczytaj** przenosi tamtą farmę, **Zostaw tę** zostawia farmę z tego
   telefonu (to ona trafi do chmury).
-- **„Zacznij od nowa”** (w pauzie) zaczyna nową farmę od 1. dnia wiosny — po włączeniu zapisu stara przepada na zawsze
-  (gra zapyta, czy na pewno).
+- **„Zacznij od nowa”** (w pauzie) zaczyna nową farmę od 1. dnia wiosny — stara przepada na zawsze (gra zapyta, czy
+  na pewno).
 
 ## Farma w SowieGry
 
@@ -210,8 +207,8 @@ kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystki
 
 ## Rzeczy za Wypluffki
 
-Gdy farma zacznie zapisywać się w chmurze (notka „Podgląd” zniknie), w **Sowim Butiku** (Sowia Dziupla → Wypluffki →
-zakładka „Gry” → Sowia Farma) będzie można kupować — także wiele razy — narzędzia, **nasiona Kalafiora** i
+W **Sowim Butiku** (Sowia Dziupla → Wypluffki → zakładka „Gry” → Sowia Farma) można kupować — także wiele razy —
+narzędzia, **nasiona Kalafiora** i
 **Wypluffkowy nawóz jakości** (10 porcji; działa jak Złoty nawóz z Koziego Sklepiku). Kupione rzeczy czekają w Sowim
 Banku i **same trafiają do Farmy** przy następnym wejściu do gry (albo gdy do niej wrócisz) — gra pokaże np. „Z Sowiego
 Butiku: 10 × Nasiona Kalafiora — w plecaku.” (gdy plecak jest pełny — do skrzyni w domu). Każde narzędzie to
@@ -222,6 +219,6 @@ mocniej (większy obszar, nie trzeba ich napełniać), ale mają **ograniczoną 
 wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fioletową liczbę zostałych użyć, a w plecaku
 można je wyłączyć, żeby oszczędzać użycia.
 
-**Roślina premium.** W Sowim Butiku będą też **nasiona Kalafiora** — tylko za Wypluffki (w Kozim Sklepiku ich nie
+**Roślina premium.** W Sowim Butiku są też **nasiona Kalafiora** — tylko za Wypluffki (w Kozim Sklepiku ich nie
 ma), po **10 nasion** na zakup, a zakup można powtarzać. **Kalafior** rośnie **o każdej porze roku** (na polu też zimą),
 w 6 dni; w porcie płacą za niego 230 Dziupaków. Sieje się go jak zwykłe nasiona.

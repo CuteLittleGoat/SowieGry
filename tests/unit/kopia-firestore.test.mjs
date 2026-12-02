@@ -30,11 +30,12 @@ const backup = (documents = docs) => ({
   suma: checksum(documents),
 });
 
-test("dopuszczone ścieżki: tylko dane SowieGry z reguł (6 gier) i ich historia", () => {
+test("dopuszczone ścieżki: tylko dane SowieGry z reguł (7 gier — od F9b także farma) i ich historia", () => {
   for (const path of [
     "sowiegry/meta",
     "sowiegry/profil",
     "sowiegry/profil/sowiegry_gry/trojki",
+    "sowiegry/profil/sowiegry_gry/farma",
     "sowiegry/profil/sowiegry_gry/sowa3/sowiegry_historia/x1",
     "sowiegry_wypluffki/portfel",
     "sowiegry_wypluffki/portfel/wypluffki_prosby/HU-7F3K-2Q",

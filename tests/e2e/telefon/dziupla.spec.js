@@ -250,6 +250,43 @@ test("Sowi Butik (2026-12-01): ruchy do trybu bez końca — zakup wielokrotny d
   expect(errors).toEqual([]);
 });
 
+test("Sowi Butik (W8): rzeczy Sowiej Farmy w zakładce „Gry” — nasiona Kalafiora kupowane wiele razy do zapasu (emulator)", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  await seedDoc(project, "sowiegry_wypluffki/portfel", {
+    schemaVersion: 1,
+    saldo: 500,
+    doladowano: 500,
+    wydano: 0,
+    kupione: {},
+  });
+  const { page: dziupla, errors } = await openDziupla(page.context(), project);
+  await page.close();
+  await dziupla.locator("[data-dz-wypluffki]").tap();
+  const shop = dziupla.getByRole("dialog", { name: "Sowi Butik" });
+  await shop.getByRole("tab", { name: "Gry" }).tap();
+  // Od F9b (Farma zapisuje się w bazie) rzeczy Farmy są w sprzedaży: narzędzia, nasiona i nawóz.
+  for (const id of ["farma:konewka-humbak", "farma:motyka-zlota", "farma:nawoz-wypluffkowy"]) {
+    await expect(shop.locator(`[data-tile="${id}"]`).last()).toBeVisible();
+  }
+  const tile = shop.locator('[data-tile="farma:nasiona-kalafior"]').last();
+  await expect(tile.locator("[data-tile-stock]")).toHaveText("W zapasie: 0");
+  for (const round of [1, 2]) {
+    await tile.locator("[data-buy]").tap();
+    const confirm = dziupla.getByRole("dialog", { name: "Kupić za Wypluffki?" });
+    await confirm.getByRole("button", { name: "Kup" }).tap();
+    const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+    await expect(receipt.locator("[data-receipt-stock]")).toHaveText(String(round * 10));
+    await receipt.getByRole("button", { name: "Hu-hu!" }).tap();
+    await expect(tile.locator("[data-tile-stock]")).toHaveText(`W zapasie: ${round * 10}`);
+  }
+  await expect
+    .poll(async () => readDoc(project, "sowiegry_wypluffki/portfel"))
+    .toMatchObject({ saldo: 102, zapasy: { "farma:nasiona-kalafior": 20 }, kupione: {} });
+  expect(errors).toEqual([]);
+});
+
 test("Sowi Butik (W4): oferta dnia na tablicy, skórka za Wypluffki z paragonem, „Brakuje Ci…”, wyciąg, kantor i VIP (emulator)", async ({
   page,
 }, testInfo) => {

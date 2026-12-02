@@ -150,10 +150,10 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   ogłoszeń i portem z targiem, plecak ma rzeczy w grupach z rysunkami i ostrzega, gdy jest pełny, gołębie gruchają, dziki chrapią, a
   pogodę widać na ekranie (motyle, deszcz, mgła, liście na wietrze…); są pory roku, festyny w Sowiogrodzie, zadania od
   Wujka Romana, ozdoby farmy i własne melodie. Farma ma Rekordy, zadania dnia i trzy osiągnięcia w Sowiej Akademii,
-  6 zdjęć w Galerii i 5 roślinek na półkę w Dziupli. **Zapis:** dopóki właściciel nie opublikuje nowych reguł bazy,
-  w grze jest notka „Podgląd: zapis farmy włączy się wkrótce” (po odświeżeniu — nowa farma; Rekordy, Akademia
-  i Galeria liczą się już teraz); potem farma zapisuje się w chmurze (po każdym śnie, przy wyjściu i co ok. 30 s),
-  a gdy na drugim telefonie jest dalej, gra zapyta, czy ją wczytać.
+  6 zdjęć w Galerii i 5 roślinek na półkę w Dziupli. **Zapis** (od 2 grudnia 2026): farma zapisuje się w chmurze
+  po każdym śnie, przy wyjściu i co ok. 30 s, a gdy na drugim telefonie jest dalej, gra zapyta, czy ją wczytać.
+  W Sowim Butiku (zakładka „Gry”) są narzędzia Farmy, nasiona Kalafiora i Wypluffkowy nawóz — kupione same trafiają
+  do Farmy przy wejściu do gry.
 
 Gry zręcznościowe mają:
 
