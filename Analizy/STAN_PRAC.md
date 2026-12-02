@@ -899,6 +899,6 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   trafiają do Farmy przy wejściu do gry.
 - **Poprawka znaleziona testem:** bez notki „Podgląd” układ ekranu Farmy się rozjeżdżał (mała plansza, wielka
   podpowiedź) — wiersze siatki są teraz podane wprost.
-- Testy: nowe przeglądarkowe — zapis i ta sama farma po ponownym otwarciu, odbiór rzeczy z Butiku w Farmie, zakup
-  nasion Kalafiora dwa razy w Butiku.
+- Testy: 515 jednostkowych, 12 reguł na emulatorze, 844 przeglądarkowe (5 telefonów i komputer) — nowe: zapis i ta
+  sama farma po ponownym otwarciu, odbiór rzeczy z Butiku w Farmie, zakup nasion Kalafiora dwa razy w Butiku.
 

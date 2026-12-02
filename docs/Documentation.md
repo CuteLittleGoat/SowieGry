@@ -1201,7 +1201,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 - ekran „Hasło sowy”: atrybuty pola (`autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint`), czcionka ≥ 16 px, przycisk „Wejdź” ≥ 48 px, w całości na ekranie i w dolnej połowie, pole, oczko i przycisk w całości w szerokości ekranu, brak przewijania w bok i powiększenia po dotknięciu pola, błąd dla „hu hu”, oczko, wejście przez „ Huhu ” + Enter, w `localStorage` tylko `sowiegry:urzadzenie`, po przeładowaniu brak ekranu hasła;
 - pisanie hasła (ze spacjami) na stronie Sowiej Ucieczki nie uruchamia gry (ekran hasła przykrywa przycisk Start, ekran tytułowy zostaje); po wejściu stuknięcie w „Start” zaczyna bieg;
-- emulator: pierwsze połączenie tworzy `sowiegry/meta` (schemaVersion 1, 6 gier — od M5 z `trojki`; istniejącego dokumentu meta SowieCloud nie nadpisuje, `createdAt`) i `sowiegry/profil`; status `online`;
+- emulator: pierwsze połączenie tworzy `sowiegry/meta` (schemaVersion 1, 7 gier — od M5 z `trojki`, od F9b z `farma`; istniejącego dokumentu meta SowieCloud nie nadpisuje, `createdAt`) i `sowiegry/profil`; status `online`;
 - emulator: koniec lotu w Sowie w Chmurach (`SowieCloud.submitRun("jumper", …)`, jak w grze) zapisuje rekord (`records.jumper.arcade`, `runs`, `top10`, historia), a **drugi kontekst przeglądarki (drugie urządzenie)** widzi ten rekord w `SowieCloud.records` i na ekranie tytułowym gry („Rekord (Arcade): …”);
 - emulator: zejście do tła zapisuje stan Sowich Ogrodów (v3, pole `state`) od razu, a powrót po 10 minutach pokazuje okno „Witaj z powrotem!” (do E9a był tu też test „ekran hasła przykrywa dok przycisków gry” — doku już nie ma).
 
