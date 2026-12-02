@@ -17,11 +17,12 @@ import { createAtlas } from "../shared/engine/sprites.js";
 import { createView } from "../shared/engine/view.js";
 import { guideFor } from "../shared/meta/guides-data.js";
 import { linkSpecies } from "../shared/meta/shop.js";
+import { stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
 import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
-import { DECOR, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
+import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN } from "./data/town.js";
@@ -32,6 +33,7 @@ import { createWeatherLayer } from "./render/weather.js";
 import { createWorldRenderer } from "./render/world.js";
 import {
   autoTool,
+  claimStock,
   collectCompost,
   deviceCoverage,
   fertilize,
@@ -939,6 +941,8 @@ function adoptState(next, { saved = false } = {}) {
 
 document.addEventListener("visibilitychange", () => {
   // Zejście do tła (wyjście z aplikacji, inna karta): zapis od razu i wysłanie do bazy (rozdz. 15.1).
+  // Powrót do gry (np. z Sowiego Butiku w innej karcie) — odbiór nowych zapasów (W8).
+  if (document.visibilityState === "visible" && ready) claimStocks();
   if (document.visibilityState === "hidden") {
     save({ immediate: true });
     // Przyrosty wstrzymane przez 10-sekundowy odstęp zgłoszeń — teraz, zanim strona zniknie.
@@ -1069,6 +1073,57 @@ function mergeRemote(doc) {
   });
   question.element.dataset.farmaMerge = "";
   mergeQuestion = question;
+}
+
+// ---------- Zapasy z Sowiego Butiku (etap W8, Analiza 8 rozdz. 15.3; Analiza 7b, rozdz. 12.5) ----------
+
+// Ile czekamy na świeży odczyt portfela (bez sieci — odbiór przy następnym wejściu).
+const WALLET_WAIT_MS = 4000;
+let claiming = false;
+
+/**
+ * Odbiór rzeczy kupionych w Sowim Butiku (zapasy w portfelu — narzędzia, nasiona Kalafiora, nawóz): tylko gdy farma
+ * zapisuje się w bazie (inaczej odebrane rzeczy zniknęłyby po odświeżeniu) i nie w wersji demo. Świeży odczyt portfela
+ * z serwera (strona gry nie ma nasłuchu), potem dla każdego zapasu Farmy > 0: najpierw `useStock` (transakcja — dwa
+ * telefony nie odbiorą tej samej sztuki), po sukcesie `claimStock` (stan gry), komunikat, a na końcu od razu zapis farmy.
+ */
+async function claimStocks() {
+  const bank = cloud?.bank;
+  const demo = document.documentElement.classList.contains("sowie-demo");
+  if (!SAVE_ENABLED || demo || claiming || !bank?.useStock) return;
+  claiming = true;
+  try {
+    try {
+      await Promise.race([bank.load?.({ fresh: true }), new Promise((done) => setTimeout(done, WALLET_WAIT_MS))]);
+    } catch {
+      // bez portfela — spróbujemy przy następnym wejściu
+    }
+    if (bank.available?.() !== "online" || !bank.known?.()) return;
+    const wallet = bank.wallet?.();
+    let claimed = 0;
+    for (const key of Object.keys(PREMIUM_STOCKS)) {
+      const count = stockOf(wallet, key);
+      if (!count) continue;
+      const taken = await useStock(key, count, { cloud });
+      if (!taken?.ok) continue;
+      const result = claimStock(state, key, Number(taken.uzyto) || count);
+      if (!result.ok) continue;
+      claimed += 1;
+      toast(
+        result.tool
+          ? `Z Sowiego Butiku: ${PREMIUM_TOOLS[result.tool].name} — +${result.count} użyć.`
+          : `Z Sowiego Butiku: ${result.count} × ${itemInfo(result.item).name} — ${result.where === "skrzynia" ? "w skrzyni" : "w plecaku"}.`,
+      );
+    }
+    if (claimed) {
+      play("zakup", { volume: 0.5 });
+      refresh();
+      save({ immediate: true, force: true });
+      cloud?.flush?.();
+    }
+  } finally {
+    claiming = false;
+  }
 }
 
 // ---------- Rozmiar ----------
@@ -1234,6 +1289,8 @@ function cosmetic() {
     progress.emit(EVENTS.VISIT, { gameId: GAME_ID });
     reportProgress({ immediate: true });
   }
+  // Rzeczy z Sowiego Butiku czekające w zapasach (W8) — w tle, gra działa od razu.
+  claimStocks();
   // „Poranek” — gdy raport dnia jeszcze nie był pokazany (nowa farma albo noc zapisana przed zamknięciem aplikacji).
   if (params.get("poranek") !== "0" && !state.report?.seen) sheets.morning(state.report.events);
   if (state.report) state.report.seen = true;
@@ -1275,6 +1332,8 @@ window.SowiaFarma = Object.freeze({
   saveNow: () => save({ immediate: true, force: true }),
   /** Dokument gry „z innego telefonu” (jak z SowieCloud `setMergeHandler`) — test pytania o nowszą farmę. */
   merge: (doc) => mergeRemote(doc),
+  /** Odbiór zapasów z Sowiego Butiku (W8) — Promise. */
+  claimStocks: () => claimStocks(),
   atlasReady: () => atlas.ready(),
   state: () => JSON.parse(JSON.stringify(state)),
   ui: () => ({ ...ui, recent: [...ui.recent] }),

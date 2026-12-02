@@ -9,6 +9,7 @@ import {
   CAN_CAPACITY,
   FERTILIZERS,
   PREMIUM_SEEDS,
+  PREMIUM_STOCKS,
   PREMIUM_TOOLS,
   PREMIUM_WARN,
   SCARECROWS,
@@ -354,6 +355,21 @@ export function grantPremiumSeeds(state, id) {
   if (!info) return fail("zablokowane");
   const key = `nasiona:${info.plant}`;
   return { ok: true, id, key, count: info.count, where: deliver(state, key, info.count) };
+}
+
+/**
+ * Odbiór zapasu z Sowiego Banku (etap W8): `count` sztuk zapasu `key` (PREMIUM_STOCKS) → użycia narzędzia
+ * (`grantPremium`) albo przedmioty do plecaka (pełny — do skrzyni). → { ok, key, count, tool?, item?, where? }
+ */
+export function claimStock(state, key, count) {
+  const stock = PREMIUM_STOCKS[key];
+  const amount = Math.floor(Number(count) || 0);
+  if (!stock || amount <= 0) return fail("zablokowane");
+  if (stock.tool) {
+    const result = grantPremium(state, stock.tool, amount);
+    return result.ok ? { ok: true, key, count: amount, tool: stock.tool, left: result.left } : result;
+  }
+  return { ok: true, key, count: amount, item: stock.item, where: deliver(state, stock.item, amount) };
 }
 
 /** Włączenie / wyłączenie narzędzia za Wypluffki (gracz może oszczędzać użycia). */

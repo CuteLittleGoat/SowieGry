@@ -395,6 +395,43 @@ test("buyItem rzeczy wielokrotnej: cena z katalogu (i promocji), paczka do wspó
   assert.deepEqual(await buyItem("farma:nasiona-kalafior", { cloud }), { ok: false, reason: "niedostepne" });
 });
 
+test("W8: rzeczy Farmy za Wypluffki — paczki zgodne z Farmą, w sprzedaży dopiero z grą „farma”, odbiór zapasu", async () => {
+  const { PREMIUM_STOCKS, PREMIUM_TOOLS, PREMIUM_SEEDS } = await import("../../SowiaFarma/data/items.js");
+  const { claimStock } = await import("../../SowiaFarma/sim/actions.js");
+  const { defaultState } = await import("../../SowiaFarma/state.js");
+  // Każdy zapas Farmy to rzecz wielokrotna z katalogu, gotowa do kupienia — paczka = tyle, ile daje Farma.
+  for (const [key, stock] of Object.entries(PREMIUM_STOCKS)) {
+    const entry = itemById(key);
+    assert.ok(entry && isRepeatable(entry) && isReady(entry), key);
+    assert.equal(entry.requires, "farma", key);
+    const expected = stock.tool ? PREMIUM_TOOLS[stock.tool].uses : 10;
+    assert.equal(packSize(entry), expected, key);
+  }
+  assert.equal(packSize(itemById("farma:nasiona-kalafior")), PREMIUM_SEEDS["nasiona-kalafior"].count);
+  // Rzeczy „tylko wygląd” zostają jednorazowe i „Wkrótce”.
+  for (const id of ["farma:strach-pirat", "farma:strach-robot", "farma:kozka-maskotka", "farma:dom-grzybek"]) {
+    assert.equal(isRepeatable(itemById(id)), false, id);
+    assert.equal(isReady(itemById(id)), false, id);
+  }
+  // Bez gry „farma” na liście (Farma bez zapisu w bazie — przed F9b) nic z Farmy nie jest w sprzedaży.
+  assert.equal(
+    forSale([]).some((entry) => entry.requires === "farma"),
+    false,
+  );
+  assert.ok(forSale(["farma"]).some((entry) => entry.id === "farma:nawoz-wypluffkowy"));
+  // Odbiór: użycia narzędzia, nasiona i nawóz do plecaka.
+  const state = defaultState("w8-test");
+  assert.equal(claimStock(state, "farma:konewka-humbak", 100).left, 100);
+  assert.equal(state.premium.tools["konewka-humbak"], 100);
+  const seeds = claimStock(state, "farma:nasiona-kalafior", 20);
+  assert.equal(seeds.where, "plecak");
+  assert.equal(state.bag["nasiona:kalafior"], 20);
+  claimStock(state, "farma:nawoz-wypluffkowy", 10);
+  assert.equal(state.bag["nawoz:wypluffkowy"], 10);
+  assert.equal(claimStock(state, "farma:strach-pirat", 1).ok, false);
+  assert.equal(claimStock(state, "farma:nasiona-kalafior", 0).ok, false);
+});
+
 // --- katalog (shared/meta/wypluffki.js) ------------------------------------------------------------------
 
 test("katalog: unikalne id, znane rodzaje i rzadkości, ceny całkowite, wyjątki opisane", () => {

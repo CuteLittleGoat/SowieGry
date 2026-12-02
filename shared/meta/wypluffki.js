@@ -214,21 +214,29 @@ export const CATALOG = Object.freeze([
     { powtarzalny: true, zapas: "trojki:ruchy", paczka: 15, wyjatek: "ruchy" },
   ),
   // --- Sowia Farma — dopiero po wdrożeniu Farmy (decyzja właściciela; Analiza 7b, W8) ---
+  // `requires: "farma"` — w sprzedaży dopiero, gdy Farma zapisuje swój stan w bazie (Dziupla podaje Butikowi listę gier
+  // z zapisem — `cloud.savesGame`; Analiza 8, F9b): odebrane rzeczy muszą trafić do zapisanej farmy.
   // Narzędzia (konewki, motyka, sierp) — decyzja z 2026-11-29: mocniejsze, ale z ograniczoną liczbą użyć (działanie
-  // i liczba użyć: SowiaFarma/data/items.js, PREMIUM_TOOLS); reszta rzeczy Farmy — tylko wygląd.
+  // i liczba użyć: SowiaFarma/data/items.js, PREMIUM_TOOLS). Od W8 kupowane wiele razy: paczka = 50 użyć do zapasu
+  // (klucz = id rzeczy), Farma odbiera zapasy przy wejściu (SowiaFarma/data/items.js, PREMIUM_STOCKS). Reszta rzeczy
+  // Farmy — tylko wygląd (jednorazowe, „Wkrótce” do czasu grafik).
   item(
     "farma:konewka-czajniczek",
     "Konewka-czajniczek",
     399,
     "rzadki",
     "Podlewa 3 × 3 grządki i nie trzeba jej napełniać. 50 użyć.",
-    { requires: "farma" },
+    { requires: "farma", powtarzalny: true, paczka: 50 },
   ),
   item("farma:motyka-zlota", "Złota motyka-łopatka", 499, "epicki", "Kopie 5 × 3 grządki naraz. 50 użyć.", {
     requires: "farma",
+    powtarzalny: true,
+    paczka: 50,
   }),
   item("farma:sierp-ksiezyc", "Sierp-księżyc", 499, "epicki", "Zbiera 5 × 3 grządki naraz. 50 użyć.", {
     requires: "farma",
+    powtarzalny: true,
+    paczka: 50,
   }),
   item("farma:strach-pirat", "Strach-Sowa Pirat", 499, "epicki", "Straszy tak samo, ale z fasonem.", {
     requires: "farma",
@@ -240,7 +248,7 @@ export const CATALOG = Object.freeze([
     699,
     "epicki",
     "Woda leci z fontanny na grzbiecie: 5 × 5 grządek, bez napełniania. 50 użyć.",
-    { requires: "farma" },
+    { requires: "farma", powtarzalny: true, paczka: 50 },
   ),
   item("farma:galaz-zlota", "Gałąź do spania ze złotymi liśćmi", 699, "epicki", "Śpi się tak samo dobrze.", {
     requires: "farma",
@@ -264,6 +272,16 @@ export const CATALOG = Object.freeze([
     // „farma:nasiona-kalafior”; Farma odbiera je z zapasu (etap W8 — Analiza 8, rozdz. 15.3).
     { requires: "farma", powtarzalny: true, paczka: 10 },
   ),
+  // Wypluffkowy nawóz jakości (Analiza 7b, rozdz. 10 — wyjątek; W8): działa jak Złoty nawóz z Koziego Sklepiku (ta sama
+  // szansa na lepszy plon — SowiaFarma/data/items.js, FERTILIZERS.wypluffkowy), nie przyspiesza wzrostu. 10 porcji.
+  item(
+    "farma:nawoz-wypluffkowy",
+    "Wypluffkowy nawóz jakości",
+    199,
+    "rzadki",
+    "10 porcji nawozu: plon częściej srebrny albo złoty — jak Złoty nawóz z Koziego Sklepiku.",
+    { requires: "farma", powtarzalny: true, paczka: 10 },
+  ),
 ]);
 
 const BY_ID = new Map(CATALOG.map((entry) => [entry.id, entry]));
@@ -275,13 +293,20 @@ export const itemById = (id) => BY_ID.get(id) || null;
 // dojdą w W5), 4. i 5. miejsce na półce i złote doniczki. Pozostałe są w Butiku z naklejką „Wkrótce” i nie da się ich
 // kupić, dopóki nie powstanie ich grafika (D5, W5–W7) — żeby nikt nie kupił rzeczy, której nie widać. Lista tylko rośnie.
 export const READY_KINDS = Object.freeze(["skorka"]);
-// Od 2026-12-01 także ruchy do trybu bez końca Sowich Trójek (zapas działa w grze od razu).
+// Od 2026-12-01 także ruchy do trybu bez końca Sowich Trójek (zapas działa w grze od razu), a od W8 rzeczy Farmy, które
+// działają w grze (narzędzia, nasiona Kalafiora, nawóz) — w sprzedaży i tak dopiero z zapisem Farmy (`requires`).
 export const READY_IDS = Object.freeze([
   "dziupla:polka-4",
   "dziupla:polka-5",
   "dziupla:doniczki-zlote",
   "trojki:ruchy-5",
   "trojki:ruchy-15",
+  "farma:konewka-czajniczek",
+  "farma:konewka-humbak",
+  "farma:motyka-zlota",
+  "farma:sierp-ksiezyc",
+  "farma:nasiona-kalafior",
+  "farma:nawoz-wypluffkowy",
 ]);
 
 /** Czy wygląd rzeczy jest już gotowy (da się ją kupić i zobaczyć). */

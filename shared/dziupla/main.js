@@ -319,11 +319,15 @@ const topUp = (trigger, onClose) => openTopUp({ cloud, atlas, sound, trigger, co
 
 // Szafa i Sowi Butik — jedna logika zakupu i zakładania (shared/dziupla/butik.js).
 let wardrobe = null;
+// Gry, których rzeczy są w sprzedaży (`requires` w katalogu Wypluffków): tylko te z zapisem stanu w bazie — Sowia Farma
+// od F9b (`cloud.savesGame("farma")`), bo odebrane rzeczy muszą trafić do zapisanej farmy (W8).
+const shopGames = (platform?.GAME_REGISTRY || []).filter((game) => cloud?.savesGame?.(game.id)).map((game) => game.id);
 const store = createStore({
   cloud,
   platform,
   sound,
   topUp,
+  games: shopGames,
   onChange: () => {
     for (const card of cards.cards) card.dirty = true;
     renderRoom();

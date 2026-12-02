@@ -878,7 +878,7 @@ Resztą zajmuje się aplikacja:
 | **W5** | grafiki premium: ikonka, Wypluffkomat, skórki (palety + wzory), kostiumy, ozdoby Dziupli, gałąź i ramka w Trójkach (najpierw obrazek do akceptacji) | L (3 dni) |
 | **W6** | wygląd w grach: skórki i kostiumy (atlas), ślady (Ucieczka, Tory, Chmury, iskierki w Trójkach), głosy, tańce | M (1–2 dni) |
 | **W7** | „na deser”: jajko-niespodzianka, „reklama” za 0 Wypluffków, Mityczny Puch | S (1 dzień) |
-| **W8** | Sowia Farma: narzędzia z ograniczoną liczbą użyć (decyzja z 2026-11-29 — wyjątek 3 w rozdz. 10), skórki strachów i domu, Kózka-maskotka, Wypluffkowy nawóz jakości — **dopiero po wdrożeniu Farmy** (Twoja decyzja; Analiza 8, etap F9) | S–M (1–2 dni, w budżecie Farmy) |
+| **W8** | Sowia Farma: narzędzia z ograniczoną liczbą użyć (decyzja z 2026-11-29 — wyjątek 3 w rozdz. 10), skórki strachów i domu, Kózka-maskotka, Wypluffkowy nawóz jakości — **dopiero po wdrożeniu Farmy** (Twoja decyzja; Analiza 8, etap F9). **Stan 2026-12-02:** narzędzia, nasiona Kalafiora i nawóz — zakupy wielokrotne (zapasy, paczki 50 / 10 / 10), odbiór w Farmie przy wejściu (`SowiaFarma/docs/Documentation.md`, rozdz. 13); w sprzedaży automatycznie od F9b (Farma zapisuje stan w bazie); rzeczy „tylko wygląd” — „Wkrótce” do czasu grafik | S–M (1–2 dni, w budżecie Farmy) |
 | **W9** | dokumentacja (`docs/`, `Admin/docs/`, dokumentacja gier), `TESTY_NA_TELEFONIE.md` (SB1–SB7), `UWAGI_WLASCICIELA.md`, `STAN_PRAC.md` — na bieżąco w każdym etapie, zamknięcie na końcu | S |
 | **W10** | *w przyszłości, na Twoje polecenie:* kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina (rozdz. 8.3) | M (1–2 dni) |
 

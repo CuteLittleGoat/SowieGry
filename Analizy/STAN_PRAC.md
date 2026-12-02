@@ -881,3 +881,13 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   włączę zapis stanu farmy (F9b). Potem W8 (rzeczy Farmy za Wypluffki), F10 (poprawki po testach), F11 (audyt), a na
   końcu Farma w demie.
 
+**2026-12-02 (Sowia Farma — etap W8 przygotowany: rzeczy Farmy za Wypluffki; Twoje polecenie: „Kontynuuj pracę.”):**
+- Użyłem gotowego mechanizmu „zapasów” z Sowich Trójek (Analiza 8, rozdz. 15.3): **narzędzia Farmy** (Konewka-czajniczek,
+  Konewka-humbak, Złota motyka-łopatka, Sierp-księżyc — paczka 50 użyć), **nasiona Kalafiora** (10) i nowy
+  **Wypluffkowy nawóz jakości** (10 porcji, 199 Wypluffków) można kupować wiele razy; kupione czekają w Sowim Banku
+  i **same trafiają do Farmy** przy wejściu do gry (komunikat „Z Sowiego Butiku: …”), potem farma zapisuje się od razu.
+- **Włączy się samo razem z zapisem farmy (F9b)** — do tego czasu rzeczy Farmy nie są w Butiku, bo odebrane narzędzia
+  i nasiona zniknęłyby po odświeżeniu strony. Rzeczy „tylko wygląd” (strachy, dom, Kózka-maskotka, gałąź) — „Wkrótce”
+  do czasu grafik.
+- Testy: 514 jednostkowych (nowy: paczki zgodne z Farmą, sprzedaż dopiero z zapisem Farmy, odbiór zapasu).
+

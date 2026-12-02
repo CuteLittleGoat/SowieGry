@@ -1358,17 +1358,32 @@ Farmy za Wypluffki — zapasy), F10 — poprawki po testach, F11 — audyt kodu,
 Na później (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
-**Rzeczy Farmy za Wypluffki (etap W8, po F9) — użyć gotowego mechanizmu „zapasów”** (Analiza 8, rozdz. 15.3; Analiza 7b,
-rozdz. 12.5; wdrożony 2026-12-01 przy Sowich Trójkach — przeczytane 2026-12-01, nie budować drugiego):
+**Rzeczy Farmy za Wypluffki (etap W8 — kod gotowy 2026-12-02, włącza się razem z zapisem farmy w F9b)** — gotowy
+mechanizm „zapasów” (Analiza 8, rozdz. 15.3; Analiza 7b, rozdz. 12.5; wdrożony 2026-12-01 przy Sowich Trójkach — nie
+budujemy drugiego):
 
-- Katalog `shared/meta/wypluffki.js`: `farma:nasiona-kalafior` ma już `powtarzalny: true, paczka: 10`; w W8 narzędzia
-  (`farma:konewka-czajniczek`, `farma:konewka-humbak`, `farma:motyka-zlota`, `farma:sierp-ksiezyc`) dostaną
-  `powtarzalny: true, paczka: 50` (= `PREMIUM_TOOLS[…].uses`), Wypluffkowy nawóz — `powtarzalny: true, paczka: 10`;
-  rzeczy „tylko wygląd” zostają jednorazowe. Nazw pól `zapasy`, `paczka`, `powtarzalny`, `zapas` i formatu wyciągu nie
-  zmieniać — czytają je Trójki, Butik i panel admina.
-- Odbiór w Farmie: przy wejściu do gry i po powrocie z Butiku `await cloud.bank.load({ fresh: true })` (strona gry nie ma
-  nasłuchu portfela), potem dla każdego zapasu Farmy > 0 — najpierw `useStock(key, liczba)` (transakcja w banku), po
-  sukcesie `grantPremiumSeeds(state, id)` (paczki po 10 nasion) albo `grantPremium(state, id, uses)` (`sim/actions.js`)
-  i **od razu zapis stanu Farmy** (`immediate`); w stanie gry warto zapisać identyfikator odbioru, żeby domknąć okno
-  między transakcją a zapisem. Kolejność „zdejmij z zapasu, potem dodaj do gry” chroni przed podwójnym odbiorem na
-  dwóch telefonach.
+- Katalog `shared/meta/wypluffki.js`: narzędzia (`farma:konewka-czajniczek`, `farma:konewka-humbak`,
+  `farma:motyka-zlota`, `farma:sierp-ksiezyc`) — `powtarzalny: true, paczka: 50` (= `PREMIUM_TOOLS[…].uses`),
+  `farma:nasiona-kalafior` — `paczka: 10`, nowy **`farma:nawoz-wypluffkowy`** „Wypluffkowy nawóz jakości” (199,
+  rzadki, `paczka: 10`; działa jak Złoty nawóz — `FERTILIZERS.wypluffkowy`); te sześć jest w `READY_IDS`. Rzeczy
+  „tylko wygląd” (strachy, gałąź, Kózka-maskotka, dom) — jednorazowe i „Wkrótce” do czasu grafik. Wszystkie mają
+  `requires: "farma"`, a Sowia Dziupla podaje Butikowi (`createStore({ games })`) tylko gry z zapisem stanu w bazie
+  (`cloud.savesGame(id)`) — **rzeczy Farmy są w sprzedaży dopiero od F9b**, żeby odebrane rzeczy trafiały do zapisanej
+  farmy. Ikony kafelków Butiku: 🫖 🐋 ⛏️ 🌙 🌱 ✨ (oraz 🏴‍☠️ 🤖 🌿 🐐 🍄 dla rzeczy „tylko wygląd”).
+- `data/items.js` — **`PREMIUM_STOCKS`**: klucz zapasu (= id rzeczy) → `{ tool }` (jedna sztuka = jedno użycie
+  narzędzia) albo `{ item }` (jedna sztuka = jeden przedmiot: `nasiona:kalafior`, `nawoz:wypluffkowy`).
+  `sim/actions.js` — **`claimStock(state, key, count)`**: narzędzie → `grantPremium(state, id, count)` (`{ ok, key,
+count, tool, left }`), przedmiot → `deliver` do plecaka, a gdy pełny — do skrzyni (`{ ok, key, count, item,
+where }`); nieznany klucz albo `count ≤ 0` → `{ ok: false, reason: "zablokowane" }`.
+- `main.js` — **`claimStocks()`** (na starcie po wczytaniu farmy, w tle; po powrocie na stronę — `visibilitychange`
+  → `visible`; hak `claimStocks`): tylko gdy `SAVE_ENABLED`, nie w wersji demo (`html.sowie-demo`) i nie dwa razy
+  naraz. `bank.load({ fresh: true })` (najwyżej `WALLET_WAIT_MS = 4000` ms), bez sieci albo bez portfela — nic (odbiór
+  przy następnym wejściu). Dla każdego klucza z `PREMIUM_STOCKS` z `stockOf(portfel, klucz) > 0`: najpierw
+  `useStock(klucz, liczba, { cloud })` (transakcja — dwa telefony nie odbiorą tej samej sztuki), po sukcesie
+  `claimStock(state, klucz, uzyto)` i komunikat „Z Sowiego Butiku: Konewka-humbak — +50 użyć.” albo „Z Sowiego
+  Butiku: 10 × Nasiona Kalafiora — w plecaku.” („w skrzyni”, gdy plecak pełny). Po odbiorze: dźwięk `zakup`,
+  `refresh()`, `save({ immediate, force })` i `flush()`. Okno ryzyka (zamknięcie aplikacji między transakcją a zapisem)
+  jest krótkie — świadomie bez identyfikatora odbioru w stanie gry.
+- Nazw pól `zapasy`, `paczka`, `powtarzalny`, `zapas` i formatu wyciągu nie zmieniamy — czytają je Trójki, Butik
+  i panel admina. Test: `tests/unit/wypluffki.test.mjs` („W8: rzeczy Farmy za Wypluffki…”); test przeglądarkowy
+  odbioru dojdzie w F9b (wtedy farma zapisuje się w bazie).

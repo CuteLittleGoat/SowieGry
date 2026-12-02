@@ -89,6 +89,19 @@ export const PREMIUM_SEEDS = Object.freeze({
   "nasiona-kalafior": Object.freeze({ plant: "kalafior", name: "Nasiona Kalafiora", count: 10 }),
 });
 
+// Etap W8 (Analiza 8, rozdz. 15.3; Analiza 7b, rozdz. 12.5): zapasy Sowiego Banku, które Farma odbiera przy wejściu —
+// klucz zapasu (= id rzeczy w katalogu Wypluffków) → co daje jedna sztuka zapasu: jedno użycie narzędzia (`tool`)
+// albo jeden przedmiot do plecaka (`item`; pełny plecak — do skrzyni). Paczka w Butiku: narzędzie 50 użyć, nasiona
+// i nawóz po 10 sztuk.
+export const PREMIUM_STOCKS = Object.freeze({
+  "farma:konewka-czajniczek": Object.freeze({ tool: "konewka-czajniczek" }),
+  "farma:konewka-humbak": Object.freeze({ tool: "konewka-humbak" }),
+  "farma:motyka-zlota": Object.freeze({ tool: "motyka-zlota" }),
+  "farma:sierp-ksiezyc": Object.freeze({ tool: "sierp-ksiezyc" }),
+  "farma:nasiona-kalafior": Object.freeze({ item: "nasiona:kalafior" }),
+  "farma:nawoz-wypluffkowy": Object.freeze({ item: "nawoz:wypluffkowy" }),
+});
+
 // Zraszacze (rozdz. 13.2): podlewają rano kafelki wokół siebie (nie podlewają doniczek w domu).
 export const SPRINKLERS = Object.freeze({
   1: { name: "Zraszacz", pattern: "plus", radius: 1, price: 250 },

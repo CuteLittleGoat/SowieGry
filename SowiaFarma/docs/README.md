@@ -208,9 +208,16 @@ Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, a w Sow
 szelest nasion, „pop” przy zbiorze, deszcz (gdy pada), gruchanie gołębi, chrumkanie warchlaków, ziewnięcie Sówki i krótką
 kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystkich gier).
 
-## Rzeczy za Wypluffki (w przyszłości)
+## Rzeczy za Wypluffki
 
-Wkrótce w **Sowim Butiku** pojawią się narzędzia za Wypluffki (np. Konewka-humbak): działają
+Gdy farma zacznie zapisywać się w chmurze (notka „Podgląd” zniknie), w **Sowim Butiku** (Sowia Dziupla → Wypluffki →
+zakładka „Gry” → Sowia Farma) będzie można kupować — także wiele razy — narzędzia, **nasiona Kalafiora** i
+**Wypluffkowy nawóz jakości** (10 porcji; działa jak Złoty nawóz z Koziego Sklepiku). Kupione rzeczy czekają w Sowim
+Banku i **same trafiają do Farmy** przy następnym wejściu do gry (albo gdy do niej wrócisz) — gra pokaże np. „Z Sowiego
+Butiku: 10 × Nasiona Kalafiora — w plecaku.” (gdy plecak jest pełny — do skrzyni w domu). Każde narzędzie to
+50 użyć; kolejny zakup dokłada następne 50.
+
+Narzędzia za Wypluffki (np. Konewka-humbak) działają
 mocniej (większy obszar, nie trzeba ich napełniać), ale mają **ograniczoną liczbę użyć** (50). Gdy się zużyją, Sówka
 wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fioletową liczbę zostałych użyć, a w plecaku
 można je wyłączyć, żeby oszczędzać użycia.

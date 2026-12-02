@@ -131,6 +131,18 @@ const ICONS = Object.freeze({
   "trojki:ramka-disco": "🪩",
   "trojki:ruchy-5": "✋",
   "trojki:ruchy-15": "🎒",
+  // Sowia Farma (W8 — w sprzedaży z zapisem Farmy).
+  "farma:konewka-czajniczek": "🫖",
+  "farma:konewka-humbak": "🐋",
+  "farma:motyka-zlota": "⛏️",
+  "farma:sierp-ksiezyc": "🌙",
+  "farma:nasiona-kalafior": "🌱",
+  "farma:nawoz-wypluffkowy": "✨",
+  "farma:strach-pirat": "🏴‍☠️",
+  "farma:strach-robot": "🤖",
+  "farma:galaz-zlota": "🌿",
+  "farma:kozka-maskotka": "🐐",
+  "farma:dom-grzybek": "🍄",
 });
 const SLOT_ICONS = Object.freeze({
   wyglad: "🏠",
