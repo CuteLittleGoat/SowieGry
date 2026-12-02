@@ -902,3 +902,19 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
 - Testy: 515 jednostkowych, 12 reguł na emulatorze, 844 przeglądarkowe (5 telefonów i komputer) — nowe: zapis i ta
   sama farma po ponownym otwarciu, odbiór rzeczy z Butiku w Farmie, zakup nasion Kalafiora dwa razy w Butiku.
 
+**2026-12-02 (Sowia Farma — dokumentacja etapu walk: Kopalnia; Twoje prośby — tylko dokumentacja, bez zmian w kodzie):**
+- Nowa analiza [`ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md)
+  z makietą (`ANALIZA_9_kopalnia_makieta.png`): **Kopalnia** — poziom 0 z wyborem klasy i ekwipunku (Skrzynia górnicza
+  — tam czeka to, co kupisz w Kuźni i w Butiku), losowane poziomy bez dna z drabiną, strefy co 10 poziomów, powrót
+  na powierzchnię w każdej chwili, boss **Ćma Księżycowa** (40% na co piątym poziomie z „licznikiem pecha”), **„Obroń
+  kózkę przed pająkami”** i 9 innych wydarzeń, nagrody (rudy, kryształy, rzadkie nasiona, skamieniałości, ozdoby),
+  **trzy klasy** z tabelą „kto czego używa”, **zmiana wyglądu Sówki po wyborze klasy** (czapka Czarodziejki, hełm
+  Wojowniczki, kapelusz z latarką), Kuźnia w Sowiogrodzie, rzeczy za Wypluffki, sterowanie walką na telefonie, **własna
+  muzyka** kopalni, walki i bossa, zapis, testy, plan **K1–K9 (ok. 25–30 dni)**.
+- **Etap 3 — przyjaźnie i prezenty** (Twoja decyzja: „Teraz walka.”) — projekt zapisany w rozdz. 10 tej analizy.
+- **Do Twojej decyzji** (rozdz. 17): m.in. nazwa trzeciej klasy — mechanikę „więcej nagród” zostawiam, ale nazwy „Żyd”
+  nie proponuję (w grze dla rodziny bez kontekstu satyry South Park powtórzyłaby stereotyp „Żydzi i pieniądze”);
+  propozycja: **Poszukiwaczka skarbów** (albo Złodziejaszka — nawiązanie do klasy „Złodziej” z tej samej gry).
+- Dopiski: Analiza 8 (rozdz. 10.5 i 11.2), Analiza 7b (rozdz. 10 — ekwipunek za Wypluffki zależny od klasy),
+  `SowiaFarma/docs/Documentation.md` (rozdz. 13), `UWAGI_WLASCICIELA.md` (N4a–N4f).
+

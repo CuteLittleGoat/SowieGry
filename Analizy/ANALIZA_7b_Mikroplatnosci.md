@@ -571,6 +571,11 @@ Otwarcie jajka to krótka animacja pękającej skorupki.
 4. **Na przyszłość (drugi etap Farmy, z walką):** w Sowim Butiku także **mikstury do regeneracji HP** (decyzja
    z 2026-11-29) — razem z „furtką walki” (Analiza 8, rozdz. 10.5) — i **„Packa na muchy”** (decyzja z 2026-12-01:
    „Dopisz też, że jak będziemy robić etap walk to w sklepie za mikropłatności ma być do kupienia "packa na muchy" (większe obrażenia niż zwykłe bronie), ale ma tylko kilka użyć.”): broń mocniejsza od zwykłych, tylko na kilka użyć (jak narzędzia z wyjątku 3).
+   **Doprecyzowanie z 2026-12-02** (etap walk = Kopalnia — [Analiza 9, rozdz. 7.3](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md)):
+   ekwipunek za Wypluffki zależy od **klasy postaci** („Jeżeli sowa kupi np. miecz za Wypluffki a wybierze Czarodzieja
+   to nie może użyć tego miecza.”) i czeka w Skrzyni górniczej kopalni; proponowane: mikstury (zapasy), Packa (10
+   uderzeń), bronie klasowe na 5 wypraw (moc jak najlepsze z Kuźni) i stroje klas „tylko wygląd”. Do listy „nie
+   sprzedajemy” dojdą: poziomy kopalni, „wskrzeszenie” po omdleniu, skróty w dół, ruda, łupy, odsłanianie drabiny.
 5. **Do przemyślenia przy aktualizacji Sowich Trójek** (decyzja z 2026-12-01: „Dopisz też, że przy aktualizacji Sowich Trójek trzeba będzie pomyśleć nad "endless mode" i dodatkowymi ruchami/życiami w sklepie.”):
    tryb bez końca i dodatkowe ruchy / życia w sklepie. Dziś ruchy w Trójkach są na liście „nie sprzedajemy” (wyżej),
    a Trójki nie mają żyć — przy aktualizacji ustalimy, czy to sklep za piórka, czy za Wypluffki, i jak zostawić

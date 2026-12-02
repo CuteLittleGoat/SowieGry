@@ -1,0 +1,753 @@
+# Analiza 9 — Sowia Farma: etap 2 — Kopalnia (walka, klasy, ekwipunek); etap 3 — przyjaźnie i prezenty
+
+> Data: 2026-12-02 · Podstawa: prośby właściciela z 2026-12-02 (dosłownie w [rozdziale 1](#1-prośby-dosłownie)) i wcześniejsze
+> decyzje o walce zapisane w [Analizie 8, rozdz. 10.5](ANALIZA_8_Nowa_gra_Sowia_Farma.md#105-furtka-na-przyszłą-walkę-bez-walki-w-pierwszej-wersji)
+> (przeciwnicy to ćmy, poziom „Obroń kózkę przed pająkami”, „Packa na muchy” i mikstury HP za Wypluffki, pauza zatrzymuje
+> świat) · Kod na `main` po etapach F1–F9 i W8 (Sowia Farma w SowieGry, zapis w chmurze, zapasy Sowiego Banku) ·
+> **Kolejność (decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”): etap 2 — kopalnia
+> i walka (rozdz. 3–9), etap 3 — przyjaźnie i prezenty (rozdz. 10, projekt zapisany na później)** ·
+> Status: **projekt do akceptacji — bez zmian w kodzie** (polecenie właściciela z 2026-12-02: „Przygotuj tylko
+> dokumentacje - nie zmieniaj nic w kodzie gry.”) · Zasady pracy bez zmian: [`ANALIZA_3`, rozdz. 8.1](ANALIZA_3_Plan_prac.md);
+> „nic nie ginie”: [`ANALIZA_4`, rozdz. 2](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md); płynność:
+> [`ANALIZA_6`](ANALIZA_6_Wydajnosc_lagi.md); Wypluffki — „Parodia, ale bez natręctwa” i lista „czego nie sprzedajemy”:
+> [`ANALIZA_7b`, rozdz. 10–11](ANALIZA_7b_Mikroplatnosci.md).
+
+Makieta to **rysunek poglądowy**: Sówka i kózka z atlasu Sowiego Świata (te same co w grach), a ćmy, pająki, boss,
+kamienie, kryształy, drabina i stroje klas narysowane na nowo — tylko na potrzeby makiety (docelowe grafiki — obrazek do
+akceptacji w etapie K2).
+
+![Makieta (rysunek poglądowy): A — Poziom 0 kopalni: wybór klasy (Sówka od razu w czapce Czarodziejki) i ekwipunek ze Skrzyni górniczej, miecz z Butiku wyszarzony „Tylko dla Wojowniczki”; B — poziom kopalni: ćmy (świecąca ostrzega przed atakiem), gwiazdka z różdżki, kamienie z rudą, kryształy, drabina w dół, pasek walki w strefie kciuka; C — walka z bossem Ćmą Księżycową (Wojowniczka w hełmie, ostrzeżenie przed szarżą); D — „Obroń kózkę przed pająkami” (Poszukiwaczka z latarką)](ANALIZA_9_kopalnia_makieta.png)
+
+---
+
+## 0. W skrócie (dla właściciela)
+
+- **Kopalnia pod Sowiogrodem** — drugi etap Farmy. Wejście jest na farmie, za bramą w Lesie (dziś zamkniętą: „Wujek
+  Roman prosił, żeby na razie tam nie chodzić”). List od wujka otwiera ją po pierwszej porze roku.
+- **Wyprawa** zaczyna się zawsze na **poziomie 0** („Przedsionek”): wybór **klasy** i **ekwipunku** ze **Skrzyni
+  górniczej** (tam czeka wszystko, co kupisz w mieście albo w Sowim Butiku). Potem **drabina w dół** — każdy poziom ma
+  **losowy układ**, a kopalnia **nie ma dna**. Co kilka poziomów zmienia się wygląd (kamienna, kryształowa, grzybowa,
+  bursztynowa, lodowa…), a przeciwnicy są coraz silniejsi.
+- **W każdej chwili** można **wrócić na powierzchnię** (łupy zostają), ale kolejna wyprawa zaczyna się od poziomu 0.
+- **Wydarzenia na poziomach:** **boss — Ćma Księżycowa** (szansa na co piątym poziomie), **„Obroń kózkę przed
+  pająkami”**, kryształowa komnata, wędrowny kupiec, zgubiona kózka-górniczka, źródełko, skrzynia-zagadka i inne.
+- **Trzy klasy:** **Wojowniczka** (więcej serduszek, broń do walki wręcz, tarcze), **Czarodziejka** (większe
+  obrażenia, atak z dystansu, mniej serduszek), **trzecia klasa — więcej nagród** (Twoja prośba nawiązywała do South
+  Park; w grze proponuję inną nazwę — wyjaśnienie w rozdz. 6.3). Klasa decyduje o ekwipunku: miecz kupiony za
+  Wypluffki nie zadziała u Czarodziejki.
+- **Po wyborze klasy zmienia się wygląd Sówki** (decyzja z 2026-12-02): Czarodziejka dostaje czarodziejską czapkę
+  z gwiazdką i różdżkę, Wojowniczka — hełm-garnek z piórkiem i tarczę z liścia, Poszukiwaczka — kapelusz z latarką
+  i torbę. Strój widać od razu na poziomie 0 i przez całą wyprawę (rozdz. 6.4).
+- **Nagrody:** rudy i kryształy (do Kuźni), rzadkie nasiona roślin, które rosną tylko z kopalni, skamieniałości do
+  gabloty w domu, ozdoby domu i farmy, skrzynie bossa, Dziupaki. Klasa „nagród” zbiera ich więcej.
+- **Walka na telefonie:** stuknięcie ćmy = atak (Sówka podlatuje albo — Czarodziejka — strzela gwiazdką z różdżki),
+  przeciągnięcie = ruch i unik, duży przycisk umiejętności i mikstury w strefie kciuka. Wrogowie **nie giną** — zmęczona
+  ćma odlatuje w chmurce iskierek. Pauza zatrzymuje wszystko (tak już działa Farma).
+- **Muzyka:** kopalnia dostaje **własne melodie** — spokojną do zwiedzania, szybszą do walki i osobną na bossa (zrobię je
+  tym samym generatorem co melodie Farmy).
+- **Etap 3 (później — decyzja z 2026-12-02) — przyjaźnie i prezenty:** każdy mieszkaniec Sowiogrodu (i kózki) ma **kwiatki przyjaźni 0–10**. Prezent raz dziennie
+  (ulubiony — 3 kwiatki, lubiany — 2, zwykły — 1, nielubiany — 0, nigdy na minus), urodziny podwajają. Za kolejne
+  kwiatki: listy z podziękowaniem i prezentami, zniżki, specjalne zamówienia, odwiedziny na farmie, a przy 10 —
+  wyjątkowa nagroda (np. kózka-pomocnica na farmie). Księga **„Przyjaciele”** pokazuje odkryte ulubione rzeczy i urodziny.
+- **Wypluffki** (zgodnie z wcześniejszymi decyzjami): mikstury HP, „Packa na muchy” (bardzo mocna, kilka uderzeń),
+  bronie klasowe na kilka wypraw i rzeczy „tylko wygląd”. Wszystko kupione czeka w Skrzyni górniczej. Zwykły
+  ekwipunek — w **Kuźni** w Sowiogrodzie za Dziupaki i rudę.
+- **Rozmiar:** etap 2 — kopalnia z walką ok. **25–30 dni pracy** (K1–K9); etap 3 — przyjaźnie ok. **8–10 dni**
+  (P1–P3), później. Pytania w [rozdziale 17](#17-pytania-do-właściciela-prostym-językiem).
+
+---
+
+## 1. Prośby (dosłownie)
+
+**2026-12-02:**
+
+> Dopisz do dokumentacji, że etap walk ma mieć inną muzykę (sam ją zrobisz).
+> Dopisz też do dokumentacji, że etap walk wyobrażam sobie jako kopalnie. Sowa wchodzi do kopalni i ma losowo generowany layout jednego poziomu. W nim jest drabina na dół. Sowa schodzi na dół i kolejny poziom itd bez końca.
+> Na każdym poziomie może być specjalny event np. walka z bossem Ćmą (np. szansa na co piątym poziomie), ochrona kózki przed pająkami i inne.
+> W każdym momencie sowa może wrócić na powierzchnię, ale potem zaczna kopalnie od początku.
+> W kopalni mają być jakieś ciekawe nagrody.
+> Przy wejści do kopalni sowa zaczyna na poziomie 0. Na tym poziomie wybiera klasę postaci oraz ekwipunek. Ekwipunek ma zależeć od klasy postaci. Jeżeli sowa kupi np. miecz za Wypluffki a wybierze Czarodzieja to nie może użyć tego miecza. Ekwipunek można też kupić w mieście i będzie czekać w kopalni.
+> Do wyboru klasy postaci Wojownik (Sowa ma więcej HP), Czarodzej (Sowa zadaje większe obrażenia i ma atak dystansowy), Żyd (Sowa zdobywa więcej nagród) - jest to nawiązanie do South Park.
+> Detale co jaka klasa może używać, jakie przedmioty dodać za Wypluffki a jakie do zwykłego sklepu z ekwipunkiem oraz zaprojektowanie UI, żeby było wygodne do tego modułu zostawiam Tobie.
+>
+> Ponieważ projekt się rozrasta przygotuj może nową analizę dotyczącą drugiego etapu Farmy (czyli kopalnie i walki) oraz mechanika przyjaźni i prezentów dla NPC.
+
+> Przygotuj tylko dokumentacje - nie zmieniaj nic w kodzie gry.
+
+> Dopisz, że po wyborze klasy ma się zmienić wygląd Sówki (np. ma mieć czarodziejską czapkę jako Czarodziej)
+
+> mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.
+
+**Wcześniejsze decyzje o walce** (zapisane w Analizie 8, rozdz. 10.5, i Analizie 7b, rozdz. 10 — tu tylko przypomnienie):
+
+| Data | Decyzja (dosłownie) | Gdzie w tej analizie |
+| --- | --- | --- |
+| 2026-11-29 | „W przyszłości (drugi etap jak dodamy walkę) w sklepie z mikropłatnościami będą też np misktrury do regeneracji HP.” | rozdz. 7.3 |
+| 2026-11-30 | „Zapisz też na przyszłość, że jak dojdzie do projektowania walk to przeciwnikami mają być ćmy.” | rozdz. 4.3 |
+| 2026-12-01 | „Dopisz też, że jak będziemy robić etapy z walką to jednym z zadań dla sowy (np. jeden z poziomów) będzie polegać na ochronie kozy przed pająkami.” | rozdz. 5.2 |
+| 2026-12-01 | „Dopisz też, że jak będziemy robić etap walk to w sklepie za mikropłatności ma być do kupienia "packa na muchy" (większe obrażenia niż zwykłe bronie), ale ma tylko kilka użyć.” | rozdz. 7.3 |
+| 2026-12-01 | „Zrób tak, żeby w menu pauzy nie można było poruszać sową, wykonywać akcji i żeby przyszli NPC (wrogowie) też nie mogli się poruszać.” (wdrożone w F8) | rozdz. 4.6 |
+| 2026-11-24 | przyjaźnie z mieszkańcami — drugi etap (Analiza 8, decyzja 14) | rozdz. 10 |
+
+---
+
+## 2. Co już mamy (i co się przyda)
+
+| Co | Gdzie | Do czego w drugim etapie |
+| --- | --- | --- |
+| **Furtka walki** — stworzenia z opisem zachowania i „odwagą”, akcja Sówki `hoot` z siłą i zasięgiem, lista zdolności, `features.combat = false`, pole `adventure: null` w zapisie | `SowiaFarma/creatures.js`, `state.js` | walka to kolejne akcje i „zdrowie” stworzeń; `adventure` — stan kopalni (rozdz. 11) |
+| **Pauza zatrzymuje świat** (Sówka, stworzenia, cząsteczki, kamera, zegar gry) | `SowiaFarma/main.js` (`paused()`, `gameTime`) | wrogowie poruszają się w tym samym kroku świata — pauza zatrzyma ich bez dodatkowej pracy |
+| **Sceny na płótnie** z kafelków (farma, dom, szklarnia, ulica), lądowanie tylko na wolnych kafelkach, omijanie przeszkód, kamera | `world/`, `render/world.js`, `data/scenes.js` | poziom kopalni to kolejna scena z tymi samymi zasadami ruchu |
+| **Gesty** (stuknięcie, przytrzymanie, przeciąganie), pasek w strefie kciuka, arkusze od dołu | `world/gestures.js`, `ui/` | sterowanie walką i ekran poziomu 0 |
+| **Zapasy Sowiego Banku** (zakupy wielokrotne, odbiór przy wejściu, natychmiastowy zapis) | `shared/meta/wypluffki.js`, `SowiaFarma/main.js` (`claimStocks`) — W8 | mikstury, Packa, bronie na wyprawy — ten sam mechanizm, nic nowego w banku |
+| **Rysowanie z pamięci** (sprite'y póz, ikony-obrazki, automat płynności) | `render/creatures.js`, `ui/icons.js`, `shared/engine/quality.js` | ćmy, pająki i boss rysowane raz do płócien |
+| **Generator muzyki i dźwięków** | `scripts/make-audio.mjs` (motywy `farma`, `farma-dom`, `farma-miasteczko`) | nowe motywy kopalni, walki i bossa (rozdz. 9) |
+| **Mieszkańcy z imionami, dymki, Ranga Miasteczka (serduszka za zamówienia)** | `data/npcs.js`, `sim/economy.js`, `render/town.js` | przyjaźnie (rozdz. 10) — osobne „kwiatki”, żeby nie mylić z serduszkami Rangi |
+| **Atlas Sowiego Świata**: Sówka w 12 dodatkach i gatunkach, kózki, humbak | `shared/world/` | Sówka w kopalni (strój klasy na wierzchu), kózka w wydarzeniu z pająkami |
+| **Sowia Akademia, Galeria, Rekordy, Dziupla** | `shared/meta/academy.js`, `shared/owl-gallery.js`, `shared/menu/owl-tab.js`, `shared/dziupla/` | rekord głębokości, nowe zadania, osiągnięcia, zdjęcia i ozdoby (rozdz. 12) |
+
+---
+
+## 3. Kopalnia — zasady
+
+### 3.1. Gdzie i od kiedy
+
+- **Wejście:** na mapie farmy, za bramą w Lesie (dziś zamkniętą). Za bramą — ścieżka do skały z drewnianym wejściem
+  i wagonikiem: **„Stara kopalnia Wujka Romana”**.
+- **Otwarcie:** list od wujka po pierwszej porze roku (dzień 29 — od 2026-12-02 pora roku trwa 28 dni) albo od
+  Rangi 2 — co pierwsze. Wujek pisze, że
+  w kopalni zamieszkały ćmy, które „pożerają światło latarenek”, i zostawia Sówce klucz oraz stary kilof.
+- **Kilof** (pierwsze narzędzie kopalni) — rozbija kamienie i kryształy; ulepsza się w Kuźni (rozdz. 7.2).
+
+### 3.2. Poziom 0 — „Przedsionek”
+
+Każda wyprawa zaczyna się tutaj (makieta A). To spokojna komnata bez wrogów, z latarnią, tablicą rekordów i **Skrzynią
+górniczą**.
+
+1. **Wybór klasy** — trzy duże karty (Wojowniczka, Czarodziejka, trzecia klasa — rozdz. 6) z Sówką w stroju klasy,
+   liczbą serduszek i jednym zdaniem. **Po stuknięciu karty Sówka w Przedsionku od razu zmienia wygląd** — zakłada
+   strój klasy (np. czarodziejską czapkę), z krótką chmurką iskierek. Wybrana klasa obowiązuje do końca wyprawy; przy
+   następnej można wybrać inną.
+2. **Ekwipunek** — sloty: **broń**, **druga ręka** (tarcza / księga zaklęć / latarka poszukiwaczki), **strój**,
+   **amulet** i **pas z miksturami** (3 miejsca). Stuknięcie slotu otwiera arkusz z rzeczami ze Skrzyni górniczej:
+   rzeczy tej klasy na górze, rzeczy innych klas wyszarzone z dopiskiem „Tylko dla Wojowniczki” (nie da się ich
+   założyć). Ostatni zestaw każdej klasy gra pamięta — przy kolejnej wyprawie wystarczy „Schodzę!”.
+3. **„Schodzę!”** — duży przycisk na dole; Sówka zjeżdża drabiną na poziom 1.
+
+Skrzynia górnicza to zwykła skrzynia z grupami jak plecak (bronie, stroje, amulety, mikstury), ale tylko na rzeczy
+kopalni. Rzeczy kupione w **Kuźni** w Sowiogrodzie i w **Sowim Butiku** trafiają do niej same („Czeka w Skrzyni
+górniczej”), więc nie trzeba ich nosić w plecaku farmy.
+
+### 3.3. Poziomy
+
+- **Losowy układ jednego poziomu** — z ziarna `farma:<ziarno zapisu>:kopalnia:<nr wyprawy>:<poziom>` (`createRng`, jak
+  pogoda i noc): ten sam poziom wygląda tak samo po wczytaniu zapisu i w testach, a każda wyprawa jest inna.
+- **Wielkość:** ok. 11 × 15 kafelków (cały poziom mieści się na telefonie w pionie, kamera lekko przewija); od poziomu
+  20 czasem większe jaskinie (15 × 21).
+- **Na poziomie:** ściany skalne, podłoga, **kamienie** (zwykłe, z rudą, kryształy), skrzynki, grzyby, kałuże, tory
+  z wagonikiem (ozdoba), ćmy i — w wydarzeniach — pająki, kózka, kupiec, źródełko.
+- **Drabina w dół:** na poziomach 1–4 zawsze widoczna (nauka). Od poziomu 5 w połowie poziomów drabina jest **ukryta pod
+  kamieniem** — trzeba rozbijać kamienie albo przepędzić wszystkie ćmy (wtedy drabina „wysuwa się” z ziemi). Generator
+  zawsze sprawdza, że do drabiny da się dojść (test).
+- **Bez dna:** poziomy idą bez końca. Co 10 poziomów zmienia się **strefa** (wygląd, ćmy, rudy, muzyka w tej samej
+  tonacji): 1–9 **Kamienna**, 10–19 **Kryształowa**, 20–29 **Grzybowa**, 30–39 **Bursztynowa**, 40–49 **Lodowa**,
+  50+ **Gwiezdna** (potem strefy wracają z większą trudnością: „Kamienna II” itd.).
+- **Trudność rośnie łagodnie:** zdrowie ciem `bazowe × (1 + 0,12 × poziom)`, obrażenia +½ serduszka co 10 poziomów,
+  więcej ciem od strefy do strefy. Strojenie — graczem-symulatorem (jak ekonomia Farmy).
+- **Ciemność i sowie oczy:** kopalnia jest ciemna, ale sowy widzą w ciemności — Sówka widzi wyraźnie w promieniu kilku
+  kafelków, dalej jest półmrok. Latarka (druga ręka trzeciej klasy) i kryształy rozjaśniają. Rysowane tanio: jedna
+  warstwa cienia z „dziurą” wokół Sówki (Analiza 6).
+
+### 3.4. Powrót na powierzchnię i koniec wyprawy
+
+- **„Na powierzchnię”** — przycisk ze strzałką w górę w HUD (stały, zawsze widoczny) → okno „Wracasz na powierzchnię?
+  Łupy z wyprawy zostają. Następna wyprawa zacznie się od poziomu 0.” → „Wracam” / „Zostaję”.
+- **Wynik wyprawy** (arkusz po powrocie): najgłębszy poziom (i rekord), przepędzone ćmy, bossy, uratowane kózki,
+  zebrane łupy z obrazkami. Łupy trafiają do plecaka farmy (pełny — do skrzyni w domu), rzeczy kopalni — do Skrzyni
+  górniczej.
+- **Omdlenie** (serduszka spadły do zera): Sówka mdleje, a **kózka-ratowniczka** wynosi ją na powierzchnię (krótka
+  scenka z wagonikiem). Propozycja: **zostaje połowa łupów z tej wyprawy** (zaokrąglona w górę; ekwipunek i wszystko
+  sprzed wyprawy — bez zmian; mikstury zużyte w wyprawie są zużyte). W **Trybie Przytulnym** omdlenie nic nie zabiera.
+  (Pytanie 3.)
+- **Zamknięcie aplikacji w trakcie wyprawy:** stan wyprawy zapisuje się przy wejściu na każdy poziom (rozdz. 11), więc
+  po powrocie do gry Sówka jest na początku tego samego poziomu (ten sam układ — bez „losowania od nowa” przez
+  odświeżenie strony).
+- **Ile wypraw dziennie:** propozycja — **jedna wyprawa na dzień gry** („Lampy w kopalni ładują się do rana”), bez
+  ograniczenia długości wyprawy. Dzięki temu farma zostaje głównym zajęciem, a łupy z kopalni nie psują ekonomii
+  Dziupaków. (Pytanie 4.)
+
+### 3.5. Rekord
+
+**Najgłębszy poziom** (rekord wszech czasów i rekord bieżącej wyprawy) — w HUD kopalni, w Rekordach SowieGry
+(„Najgłębszy poziom kopalni”) i w Akademii (rozdz. 12).
+
+---
+
+## 4. Walka
+
+### 4.1. Zasady przytulne
+
+- Walka jest **spokojna i czytelna**: ćmy latają powoli zygzakiem, przed atakiem **świecą na chwilę** (ostrzeżenie),
+  a Sówka zdąży odskoczyć. Bez krwi i bez „śmierci” — przepędzona ćma zamienia się w chmurkę pyłku i **odlatuje do
+  domu**, zostawiając łupy.
+- **Serduszka** (zdrowie) Sówki — te same serduszka-doniczki co w innych grach (`zycie`), z połówkami.
+- **Leczenie:** mikstury (rozdz. 7), źródełko (wydarzenie), herbatka z rumianku z Kuźni (zwykły sklep, mniejsza), a po
+  wyprawie serduszka wracają same — nie trzeba niczego kupować, żeby grać dalej.
+
+### 4.2. Sterowanie na telefonie (makieta B)
+
+| Gest / przycisk | Co robi |
+| --- | --- |
+| **stuknięcie podłogi** | Sówka leci tam (jak na farmie), omija ściany i kamienie |
+| **przeciągnięcie** | Sówka leci za palcem — także **unik** w bok przed świecącą ćmą |
+| **stuknięcie ćmy** | atak: Wojowniczka i trzecia klasa podlatują i uderzają (zasięg 1 kafelka), Czarodziejka **strzela gwiazdką** z różdżki (zasięg 4 kafelki, bez podlatywania) |
+| **stuknięcie kamienia / kryształu** | Sówka podlatuje i rozbija go kilofem (2–4 uderzenia, zależnie od kamienia i kilofa) |
+| **przycisk umiejętności** (duży, okrągły, w strefie kciuka) | umiejętność klasy z czasem odnowienia (pierścień dookoła przycisku) |
+| **3 przyciski mikstur** (pas) | wypicie mikstury (liczba na przycisku) |
+| **„Na powierzchnię” ↑** (HUD) | okno powrotu (rozdz. 3.4) |
+| **pauza** (HUD) | jak w Farmie: świat stoi, wrogowie też |
+| **komputer** | WASD / strzałki — ruch, klik — atak / kopanie, Spacja — umiejętność, 1–3 — mikstury, Esc — pauza |
+
+**Celowanie bez celowania:** stuknięcie w pobliżu ćmy (do pół kafelka obok) liczy się jako stuknięcie ćmy — palec na
+telefonie jest gruby. Przytrzymanie palca na ćmie = **atak ciągły** (Sówka atakuje, dopóki ćma jest w zasięgu).
+
+### 4.3. Przeciwnicy — ćmy (decyzja z 2026-11-30) i pająki
+
+| Kto | Strefa | Zachowanie | Uwagi |
+| --- | --- | --- | --- |
+| **Ćma-pyłek** | od 1 | mała, szybka, słaba, lata w gromadkach | uczy unikania |
+| **Ćma lampionowa** | od 1 | świeci; „gasi” światło kryształów wokół siebie | przepędzona — kryształy wokół wracają do blasku |
+| **Ćma pancerna** | od 10 | wolna, twarda, odporna na gwiazdki z przodu | lepiej z boku albo umiejętnością |
+| **Ćma usypiająca** | od 20 | sypie pyłek — Sówka zwalnia na 3 s | latarka i amulet „Kawowe ziarenko” chronią |
+| **Ćma cienia** | od 30 | znika w ciemności i pojawia się obok | widać ją tylko w blasku — atak dystansowy pomaga |
+| **Pająki** (tylko w wydarzeniu z kózką i w strefie Grzybowej) | od 1 / 20 | idą do celu (kózka), nie do Sówki | pajęczyna spowalnia; przepędzony pająk ucieka do szczeliny |
+
+Wszystkie w stylu „cute”, jak gołębie i dziki (duże oczy, kontur `#3b2f4a`), z pozami rysowanymi raz do płócien.
+
+### 4.4. Boss — **Ćma Księżycowa** (wydarzenie, rozdz. 5.1)
+
+Duża, srebrzysto-fioletowa ćma z sierpem księżyca na skrzydłach (makieta C). Pasek zdrowia u góry ekranu z jej imieniem.
+Trzy fazy (zmiana przy 66% i 33% zdrowia): **1. pyłek** (rzuca obłoczki — unikaj), **2. wezwanie** (przylatuje 3–5
+ćm-pyłków), **3. szarża** (świeci i leci prosto — odskocz). Przepędzona odlatuje „do księżyca” i zostawia **skrzynię
+bossa** (rozdz. 7.4). Co 3. pokonanie — nowy wariant kolorystyczny (Ćma Słoneczna, Ćma Tęczowa…), żeby było co zbierać.
+
+### 4.5. Liczby na start (do strojenia symulatorem)
+
+| | Wojowniczka | Czarodziejka | 3. klasa (nagrody) |
+| --- | --- | --- | --- |
+| serduszka | **6** | 3 | 4 |
+| obrażenia (bazowe ×) | 1,0 | **1,5** | 0,8 |
+| zasięg ataku | 1 kafelek | **4 kafelki** (gwiazdka) | 1 kafelek (procą — 3) |
+| łupy | ×1 | ×1 | **×1,5** + częstsze skrzynie |
+| umiejętność (odnowienie) | **Huragan skrzydeł** — atak dookoła (12 s) | **Gwiezdny deszcz** — 6 gwiazdek w ćmy na ekranie (15 s) | **Nosek do skarbów** — pokazuje drabinę i skrzynie na poziomie (raz na poziom) |
+
+Obrażenia broni: Patyk 1 · Miedziany miecz 2 · Srebrny 3 · Złoty 4 · Tęczowy 5 (analogicznie różdżki i proce).
+Ćma-pyłek 2 HP, ćma lampionowa 4, pancerna 8, Ćma Księżycowa 60 (na poziomie 5; dalej rośnie).
+
+### 4.6. Pauza i płynność
+
+- Ruch ciem, pocisków i pająków liczy się w **tym samym kroku świata** co Sówka (`gameTime`) — pauza zatrzymuje
+  wszystko (decyzja z 2026-12-01, wdrożone w F8).
+- Najwyżej ~12 stworzeń naraz na ekranie, cząsteczki z puli, poziom rysowany z pamięci (tło przebudowywane tylko po
+  rozbiciu kamienia). Automat płynności z Analizy 6 obejmuje kopalnię od pierwszego dnia; pomiar `perf-bench` dostanie
+  scenariusz „walka z bossem”.
+
+### 4.7. Tryb Przytulny
+
+Ćmy zadają połowę obrażeń, omdlenie nic nie zabiera, a boss ma mniej zdrowia. (Szkodników na farmie w Trybie
+Przytulnym nie ma — kopalnia zostaje, bo to wybór gracza, ale łagodniejsza.)
+
+---
+
+## 5. Wydarzenia na poziomach
+
+Na każdym poziomie od 3. może być **jedno** wydarzenie. Szansa ok. **1 na 3 poziomy** (bez wydarzeń dwa razy pod rząd
+tego samego rodzaju). Wydarzenie zapowiada krótki napis u góry („Słychać szelest… pająki!”).
+
+### 5.1. Boss — Ćma Księżycowa
+
+- **Kiedy:** na poziomach 5, 10, 15… szansa **40%**; jeśli boss nie pojawił się na dwóch takich poziomach z rzędu, na
+  trzecim jest na pewno („licznik pecha” — żeby każda dłuższa wyprawa miała bossa). (Pytanie 5.)
+- **Jak:** poziom-arena (okrągła komnata, bez kamieni), drabina pojawia się po przepędzeniu bossa. Ucieczka na
+  powierzchnię możliwa zawsze.
+
+### 5.2. „Obroń kózkę przed pająkami” (decyzja z 2026-12-01)
+
+- Kózka-górniczka zgubiła się w kopalni i stoi na środku poziomu (makieta D). Z 3–4 szczelin wychodzą pająki i idą do
+  niej; Sówka je przepędza (pająki nie atakują Sówki — tylko kózkę). Kózka ma własne serduszka (3).
+- **Wygrana:** kózka cała po 45 s (fale pająków) → kózka daje **prezent** (rzadka ruda albo kozi przysmak) i +1 do
+  licznika „Uratowane kózki”; od 5 uratowanych kózek przy wyprawie może się pojawić **kózka-górniczka**, która niesie
+  część łupów.
+- **Przegrana:** kózka „ucieka” na powierzchnię (nic się jej nie dzieje), poziom idzie dalej — bez kary dla Sówki.
+
+### 5.3. Pozostałe wydarzenia
+
+| Wydarzenie | Co się dzieje | Nagroda |
+| --- | --- | --- |
+| **Kryształowa komnata** | poziom bez ciem, pełen kryształów | dużo kryształów i rudy |
+| **Wędrowny kupiec — Kret Kazik** | kret z wózkiem sprzedaje za Dziupaki herbatkę z rumianku, latarki, rzadkie nasiona | zakupy w środku wyprawy |
+| **Źródełko** | ciepłe źródło na poziomie | jedno picie leczy wszystkie serduszka |
+| **Zgubiony gołąb pocztowy** | gołąb z listem do kogoś z Sowiogrodu | oddany list: Dziupaki i serduszko Rangi; od etapu 3 także +2 kwiatki przyjaźni u adresata (rozdz. 10) |
+| **Skrzynia-zagadka** | ułóż 4 symbole w kolejności z rysunku na ścianie | skrzynia z łupem (bez kary za błąd) |
+| **Złota ćma** | ucieka po poziomie i znika po 20 s | złoty pyłek — rzadki składnik do Kuźni |
+| **Grzybowy deszcz** (strefa Grzybowa) | z sufitu spadają świecące grzyby | grzyby do gotowania i prezentów |
+| **Zawalony tunel** | drabina za kamieniami do rozbicia | skrót: zejście **o dwa poziomy** w dół |
+| **Ciemny poziom** | widać tylko w promieniu sowich oczu | podwójne łupy z kamieni |
+
+Nowe wydarzenia łatwo dopisywać (katalog `data/mine.js` — rozdz. 13); ich identyfikatory tylko dopisujemy.
+
+---
+
+## 6. Klasy postaci
+
+### 6.1. Zasada
+
+- Klasę wybiera się **na poziomie 0, na całą wyprawę**. Każda klasa ma własny zestaw ekwipunku (zapamiętany).
+- **Ekwipunek zależy od klasy:** każda rzecz ma listę klas, które mogą jej używać. Rzecz innej klasy jest w Skrzyni
+  górniczej wyszarzona z dopiskiem, dla kogo jest — dotyczy też rzeczy za Wypluffki (miecz z Butiku nie zadziała
+  u Czarodziejki — Twój przykład).
+- Formy żeńskie (Wojowniczka, Czarodziejka), bo Sówka jest „nią” w całym SowieGry (Przyjaciółka Sowiogrodu,
+  Zbieraczka liści…).
+
+### 6.2. Kto czego używa
+
+| Rzecz | Wojowniczka | Czarodziejka | 3. klasa (nagrody) |
+| --- | :---: | :---: | :---: |
+| **Miecze, młoty** | ✅ | — | — |
+| **„Packa na muchy”** (Wypluffki) | ✅ | — | ✅ |
+| **Różdżki, kostury** | — | ✅ | — |
+| **Proce, bumerangi** | — | — | ✅ |
+| **Sztylet-łopatka** (krótka broń) | ✅ | — | ✅ |
+| **Tarcze** (druga ręka) | ✅ | — | — |
+| **Księgi zaklęć** (druga ręka: +1 gwiazdka w umiejętności) | — | ✅ | — |
+| **Latarka, kompas** (druga ręka) | — | ✅ (latarka) | ✅ |
+| **Pancerze** (strój: +serduszko) | ✅ | — | — |
+| **Szaty** (strój: krótsze odnowienie umiejętności) | — | ✅ | — |
+| **Kamizelka z kieszeniami** (strój: +łupy) | — | — | ✅ |
+| **Amulety** | ✅ | ✅ | ✅ |
+| **Mikstury, herbatka** | ✅ | ✅ | ✅ |
+| **Kilof** (zawsze, nie zajmuje slotu) | ✅ | ✅ | ✅ |
+
+### 6.3. Trzecia klasa — „więcej nagród” (propozycja nazwy)
+
+Mechanika zostaje dokładnie taka, jak chcesz: ta klasa **zdobywa więcej nagród** (łupy ×1,5, częstsze skrzynie,
+umiejętność „Nosek do skarbów”). **Nazwy „Żyd” nie proponuję** — w South Park to satyra na stereotyp „Żydzi i
+pieniądze”, a w przytulnej grze dla rodziny, bez tego kontekstu, połączenie narodowości z „więcej łupów” po prostu
+powtórzy ten stereotyp. Propozycje nazw (Pytanie 1):
+
+1. **Poszukiwaczka skarbów** (rekomendacja) — latarka, kompas, kamizelka z kieszeniami, proca; jasne dla dzieci.
+2. **Złodziejaszka** — nawiązanie do klasy „Złodziej” (Thief) z tej samej gry South Park, w żartobliwej formie.
+3. **Kupczyni** — handlarka, która wszędzie znajdzie okazję (lepsze ceny u Kreta Kazika).
+
+W tej analizie dalej: **Poszukiwaczka skarbów**.
+
+### 6.4. Wygląd Sówki po wyborze klasy (decyzja z 2026-12-02)
+
+Właściciel: „Dopisz, że po wyborze klasy ma się zmienić wygląd Sówki (np. ma mieć czarodziejską czapkę jako
+Czarodziej)”.
+
+| Klasa | Strój podstawowy (zawsze po wyborze klasy) | Zmienia się z ekwipunkiem |
+| --- | --- | --- |
+| **Wojowniczka** | hełm-garnek z piórkiem, tarcza z liścia na skrzydle | miecz w skrzydle (miedziany → tęczowy), pancerz z kory / kolczuga / zbroja kryształowa, kolor tarczy |
+| **Czarodziejka** | **czarodziejska czapka** (szpiczasta, z gwiazdką i księżycem), mała peleryna | różdżka / kostur z kryształem w kolorze poziomu, szata z mchu / pajęczyny / gwiezdna, świecąca księga |
+| **Poszukiwaczka skarbów** | kapelusz z latarką-czołówką, torba przez ramię | proca / bumerang, kamizelka z kieszeniami, kompas na szyi |
+
+- **Kiedy:** od razu po stuknięciu karty klasy na poziomie 0 (iskierki, dźwięk „pyk”), przez całą wyprawę, także
+  w HUD-zie (mała ikonka Sówki przy serduszkach) i na ekranie wyniku. Po powrocie na powierzchnię Sówka zdejmuje strój
+  klasy i wraca do swojego wyglądu z Garderoby (dodatek, gatunek, skórka).
+- **Jak rysujemy:** strój klasy to warstwy na wierzchu Sówki — jak dodatki z Garderoby (`cosmetic` w `drawOwl`),
+  w kolorach z gatunku Sówki tam, gdzie pasuje; broń i druga ręka — osobne małe rysunki przy skrzydłach, które poruszają
+  się z pozą (atak, lot, radość). Dodatek z Garderoby, który koliduje z czapką klasy (np. korona, kapelusz ogrodnika),
+  na czas wyprawy jest schowany; okulary, szalik i plecak zostają.
+- **Za Wypluffki** (tylko wygląd — rozdz. 7.3): inne wersje stroju klasy (hełm-czajniczek, kapelusz-galaktyka,
+  torba-kózka) — zmieniają rysunek, nie działanie.
+- Rysunki strojów będą na obrazku do akceptacji w etapie K2 (makieta tej analizy to tylko rysunek poglądowy).
+
+---
+
+## 7. Ekwipunek, sklepy i nagrody
+
+### 7.1. Skrzynia górnicza (poziom 0)
+
+- Jedno miejsce na wszystkie rzeczy kopalni: kupione w Kuźni, odebrane z Sowiego Banku (mechanizm zapasów z W8 — odbiór
+  przy wejściu do Farmy albo kopalni), zdobyte w skrzyniach bossa.
+- Na powierzchni Skrzynię górniczą można podejrzeć z mapy („Kopalnia → Skrzynia górnicza”), ale zakładać rzeczy można
+  tylko na poziomie 0.
+
+### 7.2. Kuźnia w Sowiogrodzie (zwykły sklep — Dziupaki i ruda)
+
+Nowy sklep na ulicy: **Kuźnia Kozy Bogny** (koza z atlasu w skórzanym fartuchu, ognisko kuźni). Otwiera się razem
+z kopalnią. Wszystko na stałe (bez liczby użyć).
+
+| Rzecz | Klasy | Cena | Działanie |
+| --- | --- | --- | --- |
+| Patyk z gałęzi (start) | W, P | — | obrażenia 1 |
+| Różdżka z gałązki (start) | C | — | obrażenia 1, zasięg 4 |
+| Proca z rzemyka (start) | P | — | obrażenia 1, zasięg 3 |
+| Miedziany / srebrny / złoty / tęczowy miecz | W | 300 / 900 / 2500 / 6000 Dziupaków + 5 / 8 / 10 / 12 rud danego rodzaju | obrażenia 2 / 3 / 4 / 5 |
+| Różdżki i proce tych samych poziomów | C / P | jak miecze | jak miecze |
+| Tarcza z liścia → z kory → z kryształu | W | 400 / 1200 / 3000 + ruda | blok części obrażeń z przodu |
+| Pancerz z kory → kolczuga z łusek → zbroja kryształowa | W | 500 / 1500 / 4000 + ruda | +1 / +2 / +3 serduszka |
+| Szata z mchu → z pajęczyny → gwiezdna | C | jak wyżej | odnowienie umiejętności −10% / −20% / −30% |
+| Kamizelka z kieszeniami → z kieszonkami w kieszeniach | P | jak wyżej | łupy +10% / +20% |
+| Amulety: „Kawowe ziarenko” (bez usypiania), „Piórko” (szybszy lot), „Kozi dzwoneczek” (kózka w wydarzeniu ma +1 serduszko) | wszystkie | 800 każdy | jedna cecha |
+| Herbatka z rumianku | wszystkie | 60 Dziupaków | leczy 1 serduszko (mniej niż mikstura) |
+| Kilof: miedziany → srebrny → złoty → tęczowy | wszystkie | jak narzędzia w Warsztacie + ruda | szybsze rozbijanie, rzadkie kamienie |
+
+Ruda i kryształy pochodzą tylko z kopalni — to łączy kopalnię z resztą Farmy.
+
+### 7.3. Sowi Butik — Wypluffki (decyzje z 2026-11-29 i 2026-12-01)
+
+Zasady z Analizy 7b (rozdz. 10–11) zostają: **bez okienek w grze**, rzeczy na użycia jak narzędzia Farmy, a te same
+poziomy mocy da się zdobyć bez Wypluffków (wyjątek: „Packa na muchy” — Twoja decyzja: mocniejsza, ale na kilka użyć).
+Wszystko przez **zapasy Sowiego Banku** (W8) i Skrzynię górniczą; zakładka Butiku „Gry → Sowia Farma → Kopalnia”.
+
+| Rzecz | Klasy | Cena | Działanie |
+| --- | --- | --- | --- |
+| **Mikstura serduszek** ×3 (zapas) | wszystkie | 149 | leczy 2 serduszka (decyzja 2026-11-29) |
+| **Wielka mikstura** ×3 (zapas) | wszystkie | 299 | leczy wszystkie serduszka |
+| **„Packa na muchy”** (zapas: 10 uderzeń) | W, P | 249 | obrażenia ×3 względem najlepszej broni z Kuźni (decyzja 2026-12-01); po zużyciu — zwykła broń |
+| **Miecz Świetlika** (zapas: 5 wypraw) | W | 399 | jak złoty miecz + świeci w ciemności (większe pole widzenia) |
+| **Różdżka z kometą** (zapas: 5 wypraw) | C | 399 | jak złota różdżka + gwiazdka przebija dwie ćmy |
+| **Złota proca z gumką-żelką** (zapas: 5 wypraw) | P | 399 | jak złota proca + pocisk odbija się od ścian |
+| **Lampa-humbak** (wygląd) | wszystkie | 499 | latarka w kształcie humbaka — tylko wygląd |
+| **Hełm-czajniczek, kapelusz-galaktyka, torba-kózka** (wygląd) | W / C / P | 299–599 | tylko wygląd stroju klasy |
+| **Wagonik-rakieta** (wygląd) | — | 699 | animacja zjazdu na poziom 1 — tylko wygląd |
+
+- „Wyprawa” zużywa się, gdy Sówka zejdzie z poziomu 0 z tą bronią (jedna wyprawa = jedno użycie, niezależnie od
+  długości). Zostawione w Skrzyni — nie zużywa się.
+- **Nie sprzedajemy** (dopisujemy do listy w Analizie 7b): poziomów, „wskrzeszenia” po omdleniu, skrótów w dół,
+  rudy, kryształów, łupów, ochrony kózki, odsłaniania drabiny i miejsc w Skrzyni górniczej.
+
+### 7.4. Nagrody w kopalni („ciekawe nagrody”)
+
+| Nagroda | Skąd | Do czego |
+| --- | --- | --- |
+| **Ruda**: miedź, srebro, złoto, tęczowy kryształ | kamienie z rudą (coraz rzadsze rudy w głębszych strefach) | Kuźnia; ulepszenia kilofa; w etapie 3 — prezenty dla Poli i Bogny |
+| **Kryształy** (różowy, błękitny, kozi, księżycowy) | kryształy na ścianach | Kuźnia, sprzedaż u Flory; w etapie 3 — prezenty |
+| **Rzadkie nasiona z kopalni**: Grzyb-lampka, Kryształowy kwiat, Księżycowa paproć, Sowia rzodkiewka (mruga!) | kamienie i skrzynie, kupiec | rośliny, które rosną tylko w szklarni / domu — nowe gatunki do „Zielonej łapki” i półki w Dziupli |
+| **Skamieniałości** (muszla humbaka, odcisk sowiej łapki, prakoza w bursztynie…) | kamienie (rzadko) | **gablota w domu** (kolekcja — nowe ulepszenie w Stolarni; podgląd w arkuszu „Gablota”) |
+| **Skrzynia bossa** | Ćma Księżycowa | rzecz kopalni (amulet, strój), duża ruda, ozdoba farmy (np. Lampa-ćma, latarenki-ćmy), czasem skamieniałość |
+| **Ozdoby domu i farmy** | skrzynie, wydarzenia | wagonik przed domem, kryształowa lampa, tor kolejki na podwórzu |
+| **Dziupaki** | bryłki w kamieniach | niewiele — kopalnia nie zastępuje farmy (strojenie symulatorem) |
+| **Grzyby** | strefa Grzybowa | sprzedaż u Flory, zamówienia z tablicy; w etapie 3 — prezenty, w przyszłości gotowanie |
+
+Poszukiwaczka skarbów dostaje **×1,5** ilości (zaokrąglone w górę) i +25% szansy na skrzynię na poziomie.
+
+---
+
+## 8. Interfejs (telefon najpierw — makieta)
+
+### 8.1. Poziom 0 — wybór klasy i ekwipunku (makieta A)
+
+```
+┌──────────────────────────────┐
+│ ⌂  Kopalnia · Poziom 0   ❚❚   │  HUD: dom (na powierzchnię), nazwa, pauza
+│ Rekord: −23   Wyprawa nr 12   │
+├──────────────────────────────┤
+│ ┌────────┐┌────────┐┌────────┐│  3 karty klas: obrazek Sówki w stroju,
+│ │Wojow-  ││Czaro-  ││Poszuki-││  serduszka, jedno zdanie;
+│ │niczka  ││dziejka ││waczka  ││  wybrana — złota ramka
+│ │❤❤❤❤❤❤ ││❤❤❤     ││❤❤❤❤    ││
+│ └────────┘└────────┘└────────┘│
+│  Broń [🗡 Srebrny miecz]       │  sloty ekwipunku (≥ 56 px);
+│  Ręka [🛡 Tarcza z kory]       │  stuknięcie → arkusz ze Skrzyni
+│  Strój [🦺 Pancerz z kory]     │  górniczej (rzeczy innych klas
+│  Amulet [🪶 Piórko]            │  wyszarzone: „Tylko dla …”)
+│  Pas [🧪3][🧪2][  ]            │
+├──────────────────────────────┤
+│        [  SCHODZĘ! ↓  ]        │  duży przycisk w strefie kciuka
+└──────────────────────────────┘
+```
+
+### 8.2. Poziom kopalni (makieta B)
+
+```
+┌──────────────────────────────┐
+│ ↑  ❤❤❤❤❤♡   −7   💎 23  ❚❚   │  ↑ na powierzchnię, serduszka, poziom,
+├──────────────────────────────┤  licznik łupów, pauza
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │
+│  ▓   🪨   🦋        💎   ▓▓▓▓  │  ćmy, kamienie, kryształy;
+│  ▓  🦉        🪨       🪜  ▓▓  │  drabina; półmrok poza
+│  ▓▓▓     🦋     🍄        ▓▓▓  │  „sowimi oczami”
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │
+├──────────────────────────────┤
+│ Stuknij ćmę — Sówka ją przepędzi│ podpowiedź (jak na farmie)
+│ [🧪3][🧪2][  ]   ( 🌪 )  [🎒] │ mikstury, DUŻY przycisk umiejętności
+└──────────────────────────────┘  (pierścień odnowienia), łupy
+```
+
+### 8.3. Boss (makieta C)
+
+Pasek zdrowia bossa u góry („Ćma Księżycowa — faza 2”), arena bez kamieni, ostrzeżenie przed szarżą (świecący kontur
+i strzałka na podłodze). Po wygranej: skrzynia bossa na środku i drabina.
+
+### 8.4. Wynik wyprawy
+
+Arkusz od dołu: „Wyprawa nr 12 · najgłębiej: −23 (rekord!)”, ikony łupów w siatce (jak plecak), przepędzone ćmy,
+bossy, kózki; przycisk „Do domu” (Sówka ląduje przed wejściem do kopalni na farmie).
+
+### 8.5. Dostępność i wygoda
+
+- Cele dotyku ≥ 48 px, przyciski walki w dolnej ⅓ ekranu, nic ważnego w rogach przy wcięciu ekranu.
+- Ostrzeżenia nie tylko kolorem: świecąca ćma ma też **wykrzyknik**, a pajęczyna — wzór.
+- „Ograniczenie ruchu” — bez wstrząsów ekranu, krótsze błyski; tryb „Efekty” wyłącza cząsteczki pyłku.
+- Telefon poziomo i komputer — przyciski walki w kolumnie z prawej (jak pasek Farmy).
+
+---
+
+## 9. Muzyka i dźwięk (decyzja z 2026-12-02: „etap walk ma mieć inną muzykę (sam ją zrobisz)”)
+
+Nowe motywy zrobię tym samym generatorem co melodie Farmy (`scripts/make-audio.mjs` — syntezator w kodzie, bez
+cudzych nagrań), w tej samej „przytulnej” palecie instrumentów, ale w innym nastroju:
+
+| Motyw | Kiedy | Nastrój |
+| --- | --- | --- |
+| `farma-kopalnia` | zwiedzanie poziomów (bez walki) | tajemniczy, spokojny: ksylofon i dzwoneczki z echem, kapiąca woda, tonacja molowa, ok. 80 bpm, pętla ~60 s |
+| `farma-walka` | gdy ćmy są blisko (płynne przejście z `farma-kopalnia` — ta sama tonacja) | szybszy: bębenki, pizzicato, ok. 132 bpm, pętla ~40 s |
+| `farma-boss` | Ćma Księżycowa | „wielki” ale wesoły: organy-zabawki, chór „hu-hu”, ok. 120 bpm |
+| `farma-poziom-0` | Przedsionek | ciepły, przy ognisku (krótka pętla) |
+| dżingle | drabina w dół, skrzynia, wygrana z bossem, omdlenie, powrót na powierzchnię | 1–3 s |
+
+Odgłosy: machnięcie skrzydłem, „pyk” gwiazdki, uderzenie kilofem w kamień / kryształ, szelest ćmy, tupot pająków,
+„mee!” kózki, łyk mikstury. Budżet audio Farmy pilnuje test (dziś < 800 KB) — nowe motywy dostaną własny limit.
+
+---
+
+## 10. Etap 3 (później): przyjaźnie i prezenty dla mieszkańców
+
+> **Decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”** Ten rozdział to projekt zapisany
+> na później — budowa po etapie 2 (kopalni). Do tego czasu kopalnia nie zależy od przyjaźni (rozdz. 5.3 i 7.4).
+
+### 10.1. Kto
+
+Właściciele sklepów — **Klementyna** (Kozi Sklepik), **Henio** (Targ w porcie), **Pola** (Warsztat), **Bartek**
+(Stolarnia), **Flora** (Kwiaciarnia), **Ola** (Przytulne Gniazdko), od drugiego etapu **Bogna** (Kuźnia) — i kózki
+z tablicy zamówień: **Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka**. Razem 12 przyjaciół (lista tylko rośnie).
+
+### 10.2. Kwiatki przyjaźni
+
+- Każdy mieszkaniec ma **przyjaźń 0–10**, pokazaną jako **kwiatki** 🌸 (nie serduszka — serduszka to Ranga Miasteczka,
+  żeby się nie myliło). Kwiatki rosną, **nigdy nie maleją** (zasada „nic nie ginie”; bez „zaniedbania”).
+- **Rozmowa** (stuknięcie mieszkańca na ulicy) raz dziennie: dymek zależny od pory roku, pogody i przyjaźni + ¼ kwiatka.
+- **Prezent** raz dziennie dla każdego mieszkańca:
+
+| Reakcja | Kwiatki | Dymek (przykład) |
+| --- | --- | --- |
+| **ulubiony** | +3 | „Och! Skąd wiedziałaś? Uwielbiam truskawki!” |
+| **lubiany** | +2 | „Jaki ładny! Dziękuję, Sówko.” |
+| **zwykły** | +1 | „Dziękuję!” |
+| **nielubiany** | 0 (bez kary) | „Hmm… dziękuję. Może dam go kózkom.” |
+
+- **Urodziny** (każdy ma jeden dzień w kalendarzu Farmy — widać je w kalendarzu w Sowim Domu, np. Klementyna — 7. dzień
+  lata): prezent ×2 i baloniki przed
+  sklepem; poranek przypomina „Dziś urodziny Klementyny!”.
+- **Zamówienia z tablicy** od tej osoby: +1 kwiatek (obok serduszka Rangi).
+- **Jakość** prezentu (srebrny / złoty plon): +1 kwiatek do reakcji.
+
+### 10.3. Co kto lubi (propozycja — do dopracowania przy pisaniu dymków)
+
+| Kto | Ulubione | Nielubiane |
+| --- | --- | --- |
+| Klementyna (koza) | Kozi liść, sałata, jarmuż | kaktus |
+| Henio (humbak) | arbuz, ogórek, kryształ błękitny | papryka chili |
+| Pola (Pójdźka, Warsztat) | ruda miedzi i srebra, słonecznik | grzyby |
+| Bartek (Puchacz, Stolarnia) | dynia, kukurydza, skamieniałości | kwiaty cięte |
+| Flora (Płomykówka, Kwiaciarnia) | tulipan, lawenda, storczyk, Kryształowy kwiat | ruda |
+| Ola (Uszatka, Gniazdko) | wrzos, Monstera, Grzyb-lampka | czosnek |
+| Bogna (koza, Kuźnia) | złota ruda, kryształ kozi, pomidor | sałata |
+| Kózki (Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka) | każda co innego: truskawka, marchew, rzodkiewka, groszek, kozi przysmak | — |
+
+Ulubione **odkrywa się**: pierwszy prezent danej rzeczy zapisuje reakcję w księdze; do tego podpowiedzi w dymkach
+(„Marzy mi się coś słodkiego i czerwonego…”) i w listach Wujka Romana.
+
+### 10.4. Nagrody za przyjaźń
+
+| Kwiatki | Nagroda (przykłady) |
+| --- | --- |
+| 2 | list z podziękowaniem i małym prezentem (nasiona, nawóz, ruda) |
+| 4 | **zniżka 10%** w sklepie tej osoby (kózki — nagroda w liście) |
+| 6 | **specjalne zamówienia** tylko od tej osoby (wyżej płatne, z ulubionych rzeczy) |
+| 8 | **odwiedziny na farmie** raz w tygodniu (np. Flora podlewa ogród, Pola dokręca zraszacze, Bogna ostrzy kilof) |
+| 10 | wyjątkowa nagroda: Klementyna — **kózka-pomocnica na farmie** (niesie plony do skrzynki sprzedaży — „drugi etap” z Analizy 8; inna niż kózka-górniczka z kopalni), Henio — rejs po zatoce (pocztówka z wysepki z nową rośliną), Flora — Kryształowy kwiat w doniczce, Ola — hamak-chmurka, Bartek — gablota na skamieniałości, Pola — złota konewka-ozdoba, Bogna — amulet „Kowadełko” (+1 obrażenia), kózka — jej dzwoneczek do Dziupli |
+
+### 10.5. Interfejs przyjaźni
+
+- **Stuknięcie mieszkańca** (w drzwiach sklepu na ulicy): dymek z rozmową + dwa przyciski: **„Daj prezent”**
+  i **„Sklep”** (dziś stuknięcie otwiera od razu sklep — zostaje szybki dostęp: stuknięcie budynku = sklep, stuknięcie
+  postaci = rozmowa).
+- **„Daj prezent”** → plecak w trybie prezentu: rzeczy pogrupowane jak w plecaku, **znane ulubione** z serduszkiem
+  🩷, nielubiane z szarą ikonką; stuknięcie rzeczy → reakcja z animacją kwiatków.
+- **Księga „Przyjaciele”** (mapa → „Przyjaciele”): kafelki mieszkańców z kwiatkami 0–10, odkryte ulubione rzeczy
+  (ikony; nieodkryte „?”), urodziny, następna nagroda („Przy 6 kwiatkach: specjalne zamówienia”).
+- **Na ulicy:** nad mieszkańcem, który dziś nie dostał prezentu, mała ikonka prezentu; w dniu urodzin — balonik.
+
+---
+
+## 11. Zapis (stan Farmy, `SAVE_VERSION` 2)
+
+Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normalizacja jak dziś w `loadState`):
+
+```js
+{
+  adventure: {                      // dziś null (furtka walki) — od drugiego etapu obiekt kopalni
+    mine: {
+      unlocked: true,
+      best: 23, runs: 12, bosses: 4, goatsSaved: 6, mothsShooed: 380,
+      lastRunDay: 41,               // jedna wyprawa na dzień gry (pytanie 4)
+      stash: { "bron:miecz-srebrny": 1, "stroj:pancerz-kora": 1, … },   // Skrzynia górnicza
+      loadouts: { wojowniczka: { bron, reka, stroj, amulet, pas: [...] }, czarodziejka: {…}, poszukiwaczka: {…} },
+      premium: { "kopalnia:packa": 7, "kopalnia:miecz-swietlika": 3 },  // uderzenia / wyprawy (jak premium.tools)
+      run: null | { no: 12, cls: "wojowniczka", level: 7, hearts: 9, loot: {…}, boss: { misses: 1 } },
+    },
+  },
+  friends: {                        // dopiero w etapie 3 (przyjaźnie)
+    klementyna: { points: 6.25, lastGift: 41, lastTalk: 41, known: ["kozi-lisc", "kaktus"], rewards: [2, 4, 6] },
+    …
+  },
+  fossils: ["muszla-humbaka", …],   // gablota
+}
+```
+
+- **Wyprawa w toku** (`run`) zapisuje się przy wejściu na każdy poziom (natychmiastowy zapis), układ poziomu wynika
+  z ziarna — po wczytaniu Sówka jest na początku tego samego poziomu.
+- **Dwa telefony:** jak dziś — nowszy zapis (dalszy dzień, potem później zapisany) z pytaniem „Wczytać?”.
+- **Reguły Firestore bez zmian** (to wciąż dokument gry `farma`); rozmiar dokumentu rośnie o kilka KB.
+
+---
+
+## 12. Sowia Akademia, Galeria, Rekordy, Dziupla
+
+| Co | Propozycja |
+| --- | --- |
+| **Metryki Akademii** | `farmaMineDepth` (najgłębiej — najwyższa wartość), `farmaMineRuns`, `farmaBosses`, `farmaGoatsSaved`, `farmaMoths` (przyrosty); w etapie 3 `farmaFriends` (mieszkańcy z 10 kwiatkami) |
+| **Zadania dnia** | „Zejdź na poziom 10 kopalni”, „Przepędź 15 ciem”; w etapie 3 „Daj prezent dwóm mieszkańcom Sowiogrodu” |
+| **Osiągnięcia** | **Górniczka** (poziom 25), **Pogromczyni Ciem** (5 bossów), **Pasterka kózek** (5 uratowanych kózek), **Kolekcjonerka** (10 skamieniałości); w etapie 3 **Dusza towarzystwa** (3 przyjaciół z 10 kwiatkami) |
+| **Rekordy** | „Najgłębszy poziom kopalni”, „Wyprawy”, „Pokonane Ćmy Księżycowe”; w etapie 3 „Przyjaciele” |
+| **Galeria** | 4–6 zdjęć z Pexels: ćmy (np. ćma atlas, ćma księżycowa — *Actias luna*), kryształy, sowa w jaskini/dziupli nocą, kózka na skałach |
+| **Dziupla** | ozdoby: lampa-kryształ (sufit), hełm-garnek (zabawka), widok „Kopalnia” (okno), roślinka z kopalni na półkę (Grzyb-lampka) |
+
+---
+
+## 13. Technika (propozycja)
+
+| Plik | Rola |
+| --- | --- |
+| `SowiaFarma/data/mine.js` | strefy, kamienie, rudy, ćmy i pająki (statystyki), boss, wydarzenia, klasy, przedmioty kopalni (klasy, sloty, działanie) |
+| `SowiaFarma/sim/mine.js` | czysta logika: generator poziomu z ziarna (z gwarancją dojścia do drabiny), wydarzenia, licznik pecha bossa, łupy (z mnożnikiem klasy), wynik wyprawy, omdlenie |
+| `SowiaFarma/sim/combat.js` | czysty krok walki: ruch i ataki stworzeń, obrażenia, odnowienia umiejętności, mikstury — w kroku świata (`gameTime`, pauza) |
+| `SowiaFarma/sim/friends.js` (etap 3) | rozmowy, prezenty (reakcje, urodziny, raz dziennie), progi nagród |
+| `SowiaFarma/data/friends.js` (etap 3) | ulubione / nielubiane, urodziny, nagrody, dymki |
+| `SowiaFarma/render/mine.js` | ściany i podłoga stref z pamięci, kamienie, kryształy, cień „sowich oczu” |
+| `SowiaFarma/render/creatures.js` | + ćmy, pająki, boss (pozy z pamięci — jak gołębie i dziki) |
+| `SowiaFarma/ui/mine.js` | poziom 0, HUD kopalni, przyciski walki, wynik wyprawy |
+| `SowiaFarma/ui/friends.js` (etap 3) | księga „Przyjaciele”, tryb prezentu w plecaku |
+| `SowiaFarma/render/owl-outfits.js` | stroje klas na Sówce (czapka, hełm, kapelusz, broń przy skrzydle) — warstwy jak dodatki z Garderoby |
+| `shared/meta/wypluffki.js` | rzeczy kopalni (`requires: "farma"`, zapasy, `wyjatek: "kopalnia"`), lista „nie sprzedajemy” w teście katalogu |
+| `scripts/make-audio.mjs` | motywy `farma-kopalnia`, `farma-walka`, `farma-boss`, `farma-poziom-0`, dżingle i odgłosy |
+
+- **Deterministycznie** (rozdz. 16.2 Analizy 8): losowanie tylko `createRng` z ziarnem — generator i walka dają te same
+  wyniki w testach i na dwóch telefonach.
+- `features.combat` przełącza kopalnię (do testów i stopniowego wdrażania).
+- Furtka walki z Analizy 8 (`creatures.js`, `abilities`, `adventure`) zostaje — kopalnia ją wypełnia, nie przerabia.
+
+---
+
+## 14. Testy
+
+- **Jednostkowe:** generator (1000 poziomów × kilka ziaren — drabina zawsze osiągalna, brak zamkniętych kieszeni, rozmiar,
+  strefy co 10 poziomów, wydarzenia ~1/3 i nie dwa razy pod rząd, boss na poziomach podzielnych przez 5 z licznikiem
+  pecha), walka (obrażenia klas i broni, zasięg Czarodziejki, odnowienia, mikstury, omdlenie i połowa łupów, Tryb
+  Przytulny), ekwipunek (rzeczy innych klas nie dają się założyć — także za Wypluffki; Packa zużywa uderzenia, bronie
+  premium — wyprawy), łupy (×1,5 dla Poszukiwaczki), zapis i normalizacja (wyprawa w toku, nieznane pola zostają),
+  wygląd (po wyborze klasy Sówka ma strój klasy, po powrocie — swój wygląd z Garderoby), katalog Wypluffków (lista
+  „nie sprzedajemy”); w etapie 3 — przyjaźnie (raz dziennie, bez kar, urodziny ×2, progi nagród raz).
+- **Gracz-symulator:** wyprawy różnymi klasami na kilka ziaren — głębokość po 30 dniach, ile Dziupaków z kopalni
+  (nie więcej niż ok. 15% dochodu farmy), czy każda klasa dochodzi do strefy Grzybowej.
+- **W przeglądarce (5 telefonów):** wejście do kopalni, wybór klasy i rzeczy (rzecz innej klasy wyszarzona), zejście
+  drabiną, przepędzenie ćmy stuknięciem, mikstura, pauza w walce (wrogowie stoją), powrót na powierzchnię z łupami,
+  wznowienie wyprawy po ponownym otwarciu, zmiana wyglądu Sówki po wyborze klasy (piksele czapki na płótnie); w etapie 3
+  — prezent dla mieszkańca i księga „Przyjaciele”.
+- **Płynność:** `perf-bench` — scenariusz „boss i 10 ciem” (cel jak Farma: płynnie na telefonie z Analizy 6).
+
+---
+
+## 15. Plan prac
+
+**Etap 2 — kopalnia i walka (teraz; decyzja z 2026-12-02: „Teraz walka.”):**
+
+| Etap | Co | Rozmiar |
+| --- | --- | --- |
+| **K1** | logika kopalni: generator poziomów, strefy, wydarzenia, łupy, wyprawa, zapis `adventure` + testy i symulator | L (5 dni) |
+| **K2** | grafika: obrazek do akceptacji (strefy, kamienie, kryształy, ćmy, pająki, boss, **Sówka w strojach trzech klas**, Kuźnia) | M–L (4 dni) |
+| **K3** | wejście z farmy, poziom 0 (klasy ze zmianą wyglądu Sówki, ekwipunek, Skrzynia górnicza), zejście drabiną, powrót, wynik wyprawy | M–L (4 dni) |
+| **K4** | walka: sterowanie, ataki, umiejętności, mikstury, omdlenie, pauza, Tryb Przytulny | L (5 dni) |
+| **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …) | M–L (4 dni) |
+| **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota | M (3 dni) |
+| **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
+| **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu | S–M (1–2 dni) |
+| **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
+
+**Razem ok. 25–30 dni** (5–6 tygodni roboczych). Kolejność: po F10 (poprawki po Twoich testach F8/F9) i F11 (audyt),
+potem K1–K9. Jak przy Farmie: grafiki najpierw na obrazku do akceptacji (K2), testy na telefonie w jednej rundzie po
+K9.
+
+**Etap 3 — przyjaźnie i prezenty (później):**
+
+| Etap | Co | Rozmiar |
+| --- | --- | --- |
+| **P1** | logika (kwiatki, prezenty raz dziennie, urodziny, progi), dane ulubionych, testy | S–M (2–3 dni) |
+| **P2** | rozmowa i „Daj prezent” na ulicy, tryb prezentu w plecaku, księga „Przyjaciele”, dymki | M (3 dni) |
+| **P3** | nagrody za przyjaźń (listy, zniżki, specjalne zamówienia, odwiedziny na farmie), Akademia, dokumentacja | M (2–3 dni) |
+
+Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
+
+---
+
+## 16. Ryzyka
+
+| Ryzyko | Jak ograniczamy |
+| --- | --- |
+| walka na małym ekranie jest nieczytelna albo za trudna | wolne ćmy z ostrzeżeniem, celowanie „obok się liczy”, atak ciągły przytrzymaniem, Tryb Przytulny, strojenie symulatorem |
+| kopalnia „zjada” farmę (lepiej kopać niż siać) | jedna wyprawa dziennie, mało Dziupaków z kopalni, ruda potrzebna farmie tylko na rzeczy dodatkowe |
+| „płać, żeby wygrać” | bronie premium = poziom złotych z Kuźni (poza Packą — kilka uderzeń), test katalogu z listą „nie sprzedajemy” |
+| płynność przy wielu ćmach | limit stworzeń, rysowanie z pamięci, scenariusz `perf-bench` |
+| zapis w trakcie wyprawy (dwa telefony, zamknięcie aplikacji) | zapis przy każdym poziomie, poziom z ziarna, istniejące pytanie „Wczytać?” |
+| rozrost zapisu | dane kopalni — kilka KB; normalizacja i testy jak w Farmie |
+
+---
+
+## 17. Pytania do właściciela (prostym językiem)
+
+| # | Pytanie | Moja rada |
+| --- | --- | --- |
+| 1 | **Nazwa trzeciej klasy** (więcej nagród): Poszukiwaczka skarbów, Złodziejaszka (nawiązanie do klasy „Złodziej” z South Park) czy Kupczyni? Nazwy „Żyd” nie proponuję (rozdz. 6.3). | **Poszukiwaczka skarbów** |
+| 2 | Formy klas: żeńskie (Wojowniczka, Czarodziejka) jak reszta gry czy męskie (Wojownik, Czarodziej)? | żeńskie |
+| 3 | Co przy **omdleniu**: zostaje połowa łupów z wyprawy, wszystkie, czy żadne? | połowa (w Trybie Przytulnym — wszystkie) |
+| 4 | **Jedna wyprawa dziennie** czy bez limitu? | jedna dziennie |
+| 5 | Boss: **40% na co piątym poziomie z „licznikiem pecha”** czy zawsze na co piątym? | 40% + licznik pecha |
+| 6 | Gdzie wejście: **za bramą w Lesie na farmie** czy w Sowiogrodzie? | za bramą w Lesie |
+| 7 | Bronie za Wypluffki na **5 wypraw** (i Packa na 10 uderzeń) — może być? | tak |
+| 8 | Strój klasy zakrywa dodatek z Garderoby, który koliduje z czapką (korona, kapelusz) — schować go na czas wyprawy? | tak (okulary, szalik i plecak zostają) |
+| — | ~~Kolejność przyjaźnie / kopalnia~~ — **rozstrzygnięte 2026-12-02:** najpierw walka (etap 2), przyjaźnie w etapie 3 | — |
+| — | Przyjaźnie (kwiatki 0–10, prezent raz dziennie, bez kar) — zapytam przy etapie 3 | — |
+
+---
+
+## Załącznik A. Przykładowa wyprawa
+
+1. **Dzień 41, lato.** Sówka podlewa pole, potem leci za bramę w Lesie. Wejście do kopalni: „Wyprawa nr 12”.
+2. **Poziom 0.** Wybiera **Wojowniczkę** (6 serduszek) — Sówka od razu ma hełm-garnek z piórkiem i tarczę z liścia;
+   zakłada srebrny miecz (pojawia się w skrzydle), tarczę z kory, amulet „Piórko”, na pas
+   2 mikstury (z Sowiego Banku — odebrane rano). Miecz Świetlika z Butiku zostaje w Skrzyni (oszczędza wyprawy).
+   „Schodzę!”.
+3. **Poziomy 1–4.** Ćmy-pyłki, kamienie z miedzią. Na poziomie 3 — **kózka Tarcza i pająki**: 45 s obrony, kózka cała,
+   prezent: srebrna ruda.
+4. **Poziom 5 — boss!** Ćma Księżycowa, trzy fazy. Jedna mikstura. Wygrana — skrzynia bossa: amulet „Kawowe ziarenko”
+   i Lampa-ćma (ozdoba farmy).
+5. **Poziomy 6–9.** Kryształowa komnata na 7 (dużo kryształów), na 9 drabina ukryta — rozbija kamienie.
+6. **Poziom 10 — Kryształowa strefa**, nowa muzyka, ćmy pancerne. Serduszka: 2. Sówka stuka **↑ Na powierzchnię** →
+   „Wracam”.
+7. **Wynik:** najgłębiej −10, 34 ćmy, 1 boss, 1 kózka, łupy: 18 miedzi, 6 srebra, 9 kryształów, Grzyb-lampka (nasiona),
+   skamieniałość „odcisk sowiej łapki”. Sówka zdejmuje hełm-garnek i wraca do swojego wyglądu. Nazajutrz: Kuźnia
+   (złoty miecz? brakuje jeszcze 4 złotych rud…). W etapie 3 kryształ błękitny będzie świetnym prezentem dla Henia.

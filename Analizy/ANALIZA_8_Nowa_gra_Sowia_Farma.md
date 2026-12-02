@@ -560,6 +560,15 @@ przerabiać**:
   za Wypluffki pojawią się mikstury, które je odnawiają (obok zwykłego odpoczynku — sen na gałęzi zawsze leczy, więc
   mikstury przyspieszają, ale nie są konieczne).
 - **Testy** pilnują, że w pierwszej wersji żadne stworzenie nie może „zranić” Sówki ani zniszczyć więcej niż limit.
+- **Etap walk = Kopalnia** (decyzje z 2026-12-02 — pełny projekt w
+  [`ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md)): „etap walk
+  wyobrażam sobie jako kopalnie. Sowa wchodzi do kopalni i ma losowo generowany layout jednego poziomu. W nim jest
+  drabina na dół. Sowa schodzi na dół i kolejny poziom itd bez końca.” — wydarzenia na poziomach (boss Ćma z szansą na
+  co piątym poziomie, ochrona kózki przed pająkami i inne), powrót na powierzchnię w każdej chwili (potem kopalnia od
+  początku), ciekawe nagrody, **poziom 0 z wyborem klasy i ekwipunku** (ekwipunek zależy od klasy — miecz kupiony za
+  Wypluffki nie zadziała u Czarodziejki; rzeczy kupione w mieście czekają w kopalni), trzy klasy (więcej HP / większe
+  obrażenia z dystansu / więcej nagród), **po wyborze klasy zmienia się wygląd Sówki** (np. czarodziejska czapka),
+  a **etap walk ma własną muzykę** („sam ją zrobisz”). Przyjaźnie z mieszkańcami — **etap 3** (później).
 
 ---
 
@@ -588,7 +597,8 @@ zna, a grafiki są gotowe.
   kałuże!”). Bez długich dialogów i bez wyborów odpowiedzi w pierwszej wersji.
 - **Ranga Miasteczka** (jak Town Rank w Mistrii): za zamówienia z tablicy przybywa serduszek; kolejne progi
   otwierają nowe sklepy (Kwiaciarnia, Przytulne Gniazdko), nowe nasiona, większe zamówienia i festyny.
-- **Przyjaźnie z mieszkańcami** (prezenty, ulubione rośliny) — drugi etap (decyzja 14).
+- **Przyjaźnie z mieszkańcami** (prezenty, ulubione rośliny) — drugi etap (decyzja 14); od 2026-12-02 **etap 3**
+  („mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”) — projekt w Analizie 9, rozdz. 10.
 
 ### 11.3. Jak wygląda miasteczko na telefonie
 
