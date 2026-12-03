@@ -909,8 +909,8 @@ nad wdrożeniem etapu z walkami w kopalni.”
 
 Właściciel: „Dodaj więcej elementów customizacyjnych na farmie, szklarni i w mieście.”
 
-Do zrobienia od razu (etap **F12**, poza kolejnością kopalni — Przytulne Gniazdko Oli dostaje nowe ozdoby; wszystko
-widać od razu w grze):
+Etap **F12** — **zrobione 2026-12-03** (`SowiaFarma/docs/Documentation.md`, rozdz. 9g; Przytulne Gniazdko Oli ma
+nowe ozdoby w grupach, wszystko widać od razu w grze):
 
 - **Farma:** kolor i styl płotu, skrzynka na listy, ławka, karmnik dla ptaków, fontanna albo posąg sowy, huśtawka na
   drzewie, girlanda świetlna, kwietniki przy domu, wycieraczka, chorągiewki.

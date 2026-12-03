@@ -1004,3 +1004,13 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Pasek walki:** 3 mikstury z pasa i przycisk umiejętności z pierścieniem odnowienia (Huragan skrzydeł, Gwiezdny deszcz,
   Nosek do skarbów). Omdlenie — kózka-ratowniczka i połowa łupów (Tryb Przytulny — wszystkie, ćmy zadają połowę obrażeń).
 - Dalej: K5 — boss Ćma Księżycowa, obrona kózki przed pająkami, Kret Kazik, skrzynia-zagadka.
+
+**2026-12-03 (Sowia Farma — ozdoby F12 i Twoje nowe uwagi):**
+- **Walka (K4) jest w grze** (na `main` po zielonych testach).
+- **Ozdoby (F12):** w Przytulnym Gniazdku 28 nowych ozdób w grupach „W domu”, „Na farmie”, „W szklarni”, „W Sowiogrodzie”
+  i przycisk „Zdejmij”: płotki w kolorach, skrzynka-sówka, ławka, karmnik, fontanna albo posąg sowy, huśtawka, girlanda
+  świateł, rabatka, wycieraczka, chorągiewki; rama, lampki, podłoga, tabliczka i zegar w szklarni; kwiaty w donicach,
+  chorągiewki, ławka w porcie i latarnie z koszami kwiatów w Sowiogrodzie.
+- **Zapisane na dalej** (Analiza 9): wyprawy nie tylko w kopalni — Ciemny Las, Górska Grota, Lochy (rozdz. 3.7, etap K5b);
+  przeciwnicy-szkodniki „cute” — mszyce, ślimaki, stonki, gąsienice bielinka, przędziorki, mączliki, turkucie i inni
+  (rozdz. 4.8); wędrowni NPC co kilka dni w etapie przyjaźni (rozdz. 10.7).
