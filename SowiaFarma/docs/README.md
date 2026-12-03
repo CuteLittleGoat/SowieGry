@@ -194,6 +194,12 @@ Kuźnia i własna muzyka — wkrótce). Jak działa kopalnia:
   przez ramię i bicz. Lepsza broń z Kuźni ma kolor swojego poziomu (miedziany, srebrny, złoty, tęczowy).
 - Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
+- **Ozdoby z wypraw** (od 3 grudnia 2026) — tylko za odwagę, nie da się ich kupić: za kolejne zwycięstwa nad Ćmą
+  Księżycową **Latarenki-ćmy przy ścieżce**, **Księżycowy dywan z ćmą** i **Posąg sowy**; za skrzynie-zagadki
+  **Kryształowa lampa**, **Tapeta w kryształki** i **Złota rama szklarni**; za uratowaną kózkę **Wagonik
+  z kryształami**; za zejście na **10. poziom** — **Kryształowy płotek**, a na **20.** — **Kryształy w donicach
+  Sowiogrodu**. Ozdoba jest Twoja od razu (nie przepada, nawet gdy Sówka zemdleje) — ustawisz ją w Przytulnym
+  Gniazdku.
 
 ## Sowiogród (miasteczko)
 
@@ -231,6 +237,17 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
   - **W Sowiogrodzie** (Sówka dziękuje miastu): różowe, niebieskie albo żółte kwiaty w donicach na ulicy, chorągiewki
     nad ulicą, ławka Sówki w porcie i latarnie z koszami kwiatów.
   - Przy ozdobie, którą widać teraz, jest przycisk **„Zdejmij”** — chowa ją (zostaje Twoja, „Ustaw” przywraca).
+- **Skąd są ozdoby** (od 3 grudnia 2026). W Gniazdku widać wszystkie, ale nie wszystkie da się tam kupić:
+  - **za Dziupaki** — większość (z ceną i przyciskiem „Kup”);
+  - **nagrody z wypraw** — wiersz mówi, za co je dostać (np. „Nagroda z wypraw: pokonaj Ćmę Księżycową”; opis
+    w rozdziale „Kopalnia”);
+  - **z Sowiego Butiku (Wypluffki)** — Gałąź ze złotymi liśćmi, Tapeta-galaktyka, Tęczowy dywan, Dach-grzybek,
+    Tęczowy płotek, Skrzynka na listy — sówka, Fontanna z sówką i Girlanda świateł (opis w rozdziale „Rzeczy za
+    Wypluffki”);
+  - w przyszłości także **od wędrownych kupców**, którzy będą odwiedzać Sowiogród co kilka dni.
+
+  Gdy ozdobę zdobędziesz, przy jej wierszu pojawi się „Masz” i przycisk **„Ustaw”**. Ozdoby z wypraw i z Butiku dają
+  tyle samo Przytulności co podobne za Dziupaki.
 
 **Festyny.** Raz na porę roku, **10. dnia**, w Sowiogrodzie jest festyn: wiosną **Święto Kwiatów**, latem **Festyn
 Humbaka**, jesienią **Festyn Dyni**, zimą **Zimowy Jarmark**. Ulica ma girlandy i lampiony, a stragan w porcie zamienia
@@ -274,6 +291,11 @@ Narzędzia za Wypluffki (np. Konewka-humbak) działają
 mocniej (większy obszar, nie trzeba ich napełniać), ale mają **ograniczoną liczbę użyć** (50). Gdy się zużyją, Sówka
 wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fioletową liczbę zostałych użyć, a w plecaku
 można je wyłączyć, żeby oszczędzać użycia.
+
+**Ozdoby za Wypluffki** (od 3 grudnia 2026). W Sowim Butiku są też ozdoby Farmy — kupuje się je raz: Gałąź do
+spania ze złotymi liśćmi, Dom z dachem-grzybkiem, Fontanna z sówką, Skrzynka na listy — sówka, Tęczowy płotek,
+Girlanda świateł, Tapeta-galaktyka i Tęczowy dywan. Przy następnym wejściu do Farmy gra pokaże „Z Sowiego Butiku:
+Nowa ozdoba: …”, a ozdobę ustawisz w **Przytulnym Gniazdku** w Sowiogrodzie. To tylko wygląd — nie daje przewagi.
 
 **Roślina premium.** W Sowim Butiku są też **nasiona Kalafiora** — tylko za Wypluffki (w Kozim Sklepiku ich nie
 ma), po **10 nasion** na zakup, a zakup można powtarzać. **Kalafior** rośnie **o każdej porze roku** (na polu też zimą),

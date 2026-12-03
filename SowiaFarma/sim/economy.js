@@ -16,6 +16,9 @@ import {
 import { CUSTOMERS, FESTIVAL_TASKS, SHOPS } from "../data/npcs.js";
 import {
   DECOR,
+  DECOR_BUTIK,
+  DECOR_PLACES,
+  DECOR_REWARDS,
   DECOR_SLOTS,
   FERTILIZERS,
   MINE_ITEMS,
@@ -24,6 +27,7 @@ import {
   SPRINKLERS,
   TOOLS,
   isCrop,
+  decorSource,
   isMineItem,
   itemInfo,
   qualityMultiplier,
@@ -339,9 +343,25 @@ export function shopOffers(state, shopId) {
     }
   }
   if (shopId === "gniazdko") {
-    for (const [key, info] of Object.entries(DECOR)) {
-      if (info.price > 0)
-        offers.push({ key, name: info.name, price: info.price, kind: "decor", owned: state.decor.owned.includes(key) });
+    // Wszystkie ozdoby w grupach miejsc (dom, farma, szklarnia, Sowiogród). Za Dziupaki — z ceną („Kup”); z wypraw
+    // i z Sowiego Butiku — bez ceny (F13: kupić się ich tu nie da, a gdy Sówka je ma — „Ustaw” / „Zdejmij”).
+    // Ozdoby wędrownych kupców pojawiają się dopiero, gdy Sówka je ma.
+    const places = Object.keys(DECOR_PLACES);
+    const entries = Object.entries(DECOR).sort(
+      ([, a], [, b]) => places.indexOf(a.place || "dom") - places.indexOf(b.place || "dom"),
+    );
+    for (const [key, info] of entries) {
+      const source = decorSource(key);
+      const owned = state.decor.owned.includes(key);
+      if (source === "dziupaki" ? !(info.price > 0) : source === "wedrowiec" && !owned) continue;
+      offers.push({
+        key,
+        name: info.name,
+        price: source === "dziupaki" ? info.price : null,
+        kind: "decor",
+        owned,
+        source,
+      });
     }
   }
   for (const [id, upgrade] of Object.entries(UPGRADES)) {
@@ -386,6 +406,7 @@ export function buy(state, shopId, key, count = 1) {
   if (offer.kind === "upgrade") return orderUpgrade(state, offer.id);
   if (offer.kind === "decor") {
     if (offer.owned) return { ok: false, reason: "juz-jest" };
+    if (offer.source !== "dziupaki") return { ok: false, reason: "nie-na-sprzedaz" };
     if (state.money < offer.price) return { ok: false, reason: "za-malo-dziupakow" };
     pay(state, { money: offer.price });
     state.decor.owned.push(key);
@@ -405,6 +426,43 @@ export function clearDecor(state, slot) {
   if (!DECOR_SLOTS.includes(slot) || slot === "spanie") return { ok: false, reason: "zablokowane" };
   state.decor[slot] = null;
   return { ok: true, slot };
+}
+
+/**
+ * Nagroda-ozdoba z wyprawy (F13): pierwsza ozdoba z listy `DECOR_REWARDS[from]`, której Sówka jeszcze nie ma — trafia
+ * od razu do posiadanych (nie przepada przy omdleniu; ustawia się ją w Przytulnym Gniazdku). Gdy Sówka ma wszystkie
+ * — null.
+ */
+export function awardDecor(state, from) {
+  const key = (DECOR_REWARDS[from] || []).find((entry) => !state.decor.owned.includes(entry));
+  if (!key) return null;
+  state.decor.owned.push(key);
+  return key;
+}
+
+/** Ozdoby za rekord głębokości (F13): wszystkie z `reward.depth` ≤ `best`, których Sówka nie ma. → lista kluczy. */
+export function awardDepthDecor(state, best) {
+  const keys = DECOR_REWARDS.rekord.filter(
+    (key) => DECOR[key].reward.depth <= best && !state.decor.owned.includes(key),
+  );
+  state.decor.owned.push(...keys);
+  return keys;
+}
+
+/**
+ * Ozdoby z Sowiego Butiku (F13): `ids` — identyfikatory rzeczy, które gracz ma w portfelu (dziennik `kupione`); każda
+ * ozdoba z `butik` z tej listy, której farma jeszcze nie ma, trafia do posiadanych. → lista dopisanych kluczy.
+ */
+export function claimButikDecor(state, ids) {
+  const added = [];
+  for (const id of ids || []) {
+    const key = DECOR_BUTIK[id];
+    if (key && !state.decor.owned.includes(key)) {
+      state.decor.owned.push(key);
+      added.push(key);
+    }
+  }
+  return added;
 }
 
 /** Ustawienie posiadanego mebla (np. gałąź zamiast łóżka). */

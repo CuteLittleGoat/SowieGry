@@ -27,7 +27,7 @@ import { cloud, goatHead } from "./art/plants.js";
 import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
-import { TOWN_BOX_COLORS, bench, bunting, lampBasket } from "./art/decor.js";
+import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket } from "./art/decor.js";
 
 const SKY = Object.freeze({
   slonce: "#bfe8fb",
@@ -271,7 +271,7 @@ const BOX_FLOWERS = Object.freeze({
   jesien: Object.freeze(["#e8a04a", "#d9653b", "#f4c542", "#b05a3a"]),
 });
 
-function flowerBoxes(context, scene, season, grass, own = null) {
+function flowerBoxes(context, scene, season, grass, own = null, crystals = false) {
   const y = scene.h - 1;
   context.fillStyle = grass;
   context.fillRect(0, y, scene.w, 1);
@@ -280,6 +280,11 @@ function flowerBoxes(context, scene, season, grass, own = null) {
     roundRect(context, x + 0.2, y + 0.4, 1.6, 0.45, 0.08, COLORS.woodDark);
     for (let flower = 0; flower < 4; flower += 1) {
       const fx = x + 0.45 + flower * 0.37;
+      if (crystals) {
+        // F13: kryształy w donicach (o każdej porze roku).
+        crystalShard(context, fx, y + 0.44, flower % 2 ? 0.2 : 0.26, own[(x + flower) % 4], flower % 2 ? 0.25 : -0.2);
+        continue;
+      }
       if (season === "zima") {
         leaf(context, fx, y + 0.44, 0.22, 0.05, flower % 2 ? 0.5 : -0.5, "#3a7d63", { vein: false, lw: LINE * 0.6 });
         ell(context, fx, y + 0.36, 0.08, 0.035, "#ffffff", LINE * 0.4);
@@ -563,7 +568,14 @@ export function drawTown(context, scene, state) {
     else if (object.kind === "stall") stall(context, object, state);
     else if (object.kind === "whale") npcWhale(context, object.x + 1, object.y + 1.1);
   }
-  flowerBoxes(context, scene, season, grass, TOWN_BOX_COLORS[state.decor?.donice] || null);
+  flowerBoxes(
+    context,
+    scene,
+    season,
+    grass,
+    TOWN_BOX_COLORS[state.decor?.donice] || null,
+    state.decor?.donice === "donice:krysztaly",
+  );
   const festival = festivalToday(state);
   // Chorągiewki nad ulicą z Gniazdka (F12) — gdy nie ma festynu (w festyn wiszą festynowe).
   if (state.decor?.["choragiewki-miasto"] && !festival)

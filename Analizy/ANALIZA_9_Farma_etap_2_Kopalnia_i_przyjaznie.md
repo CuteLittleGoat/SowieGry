@@ -739,6 +739,14 @@ z nasionami z dalekich krajów, **Grajek-świerszcz**, **Handlarka ozdób**. Ka�
 rzeczy) i coś wyjątkowego: rzadkie nasiona, ozdoby, zadania, plotki o skarbach w kopalni. Kalendarz w domu pokazuje,
 kiedy ktoś przyjdzie. Listki drzewka rozwoju (rozdz. 10.6) — także od wędrownych gości.
 
+**Unikatowe ozdoby od wędrowców** (uwaga z 2026-12-03: „Wędrowni NPC (którzy mają być dodani później) też mogą
+sprzedawać unikatowe przedmioty kosmetyczne.”). Każdy wędrowiec ma 2–3 ozdoby, których nie ma nigdzie indziej
+(czwarte źródło ozdób — rozdz. 18.1; w kodzie już jest miejsce: `source: "wedrowiec"` w katalogu ozdób). Propozycje:
+Pszczelarz — ul-domek przy płocie i słoiki miodu na parapecie; Sowa-podróżniczka — globus w chatce, mapa świata na
+ścianie, parasol z dalekiego portu nad ławką; Grajek-świerszcz — pozytywka i wiatrowskaz-skrzypce; Handlarka ozdób —
+lampiony z papieru, dywan w orientalne wzory; Kret Kazik — kryształowa ławka i stara latarnia górnicza. Płaci się
+Dziupakami albo rzadkimi łupami (ruda, kryształy); wybór zmienia się z każdą wizytą, więc warto zaglądać.
+
 ## 11. Zapis (stan Farmy, `SAVE_VERSION` 2)
 
 Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normalizacja jak dziś w `loadState`):
@@ -918,6 +926,43 @@ nowe ozdoby w grupach, wszystko widać od razu w grze):
   zegar.
 - **Sowiogród:** ozdoby, którymi Sówka „dziękuje” miastu (widać je na ulicy): kwiaty w donicach w wybranym kolorze,
   girlanda chorągiewek nad ulicą, ławka Sówki w porcie, fontanna na placyku, ozdobne latarnie.
+
+### 18.1. Balans ozdób — skąd są (uwaga z 2026-12-03; etap F13 — zrobione 2026-12-03)
+
+Właściciel: „Zrób tak, żeby był balans w ozdobach. Część jako nagrody za walkę, część za Dziupaki a część za
+Wypluffki. Wędrowni NPC (którzy mają być dodani później) też mogą sprzedawać unikatowe przedmioty kosmetyczne.”
+
+Zasada: **Dziupaki** — podstawa (kolory, meble, codzienne ozdoby); **wyprawy** — trofea w klimacie kopalni (kryształy,
+ćmy, wagonik), których nie da się kupić; **Wypluffki** — ozdoby „luksusowe” i zabawne (tęcza, galaktyka, złoto,
+grzybek), tylko wygląd — tyle samo Przytulności co podobne za Dziupaki; **wędrowcy** (etap 3) — unikaty z wizyt.
+Ozdoby F12 nie były jeszcze w grze, więc część od razu przeniesiona do wypraw i Butiku (nikt ich nie kupił).
+
+| Źródło | Teraz (F13) | Po K5b i etapie 3 (plan) |
+|---|---|---|
+| **Za Dziupaki** (Gniazdko) | 41 (+ łóżko) — m.in. dachy, ścieżki, płotki, tapety, dywany, ławki, donice | ok. 41–45 |
+| **Nagrody z wypraw** | 9: Latarenki-ćmy, Księżycowy dywan, Posąg sowy (1., 2., 3. boss); Kryształowa lampa, Tapeta w kryształki, Złota rama szklarni (skrzynie-zagadki); Wagonik z kryształami (kózka); Kryształowy płotek (10. poziom), Kryształy w donicach (20. poziom) | ok. 18 — każde miejsce wypraw (Ciemny Las, Grota, Lochy) i jego boss dorzucą 2–3 trofea (np. lampiony-świetliki, kryształowe sople, herb z zamku) |
+| **Sowi Butik (Wypluffki)** | 8: Gałąź ze złotymi liśćmi, Dach-grzybek, Tapeta-galaktyka, Tęczowy dywan, Tęczowy płotek, Skrzynka-sówka, Fontanna z sówką, Girlanda świateł | ok. 11 — z rysunkami Strachów (pirat, robot) i Kózki-maskotki |
+| **Wędrowni kupcy** (etap 3) | — | ok. 8–12 unikatów (rozdz. 10.7) |
+
+W grze: w Przytulnym Gniazdku widać wszystkie ozdoby; za Dziupaki — „Kup”; z wypraw — podpis, za co je dostać; z Butiku
+— „Z Sowiego Butiku (Wypluffki)”; zdobyta — „Masz” i „Ustaw”. Nagrody z wypraw trafiają do Sówki od razu (nie
+przepadają przy omdleniu). Szczegóły — `SowiaFarma/docs/Documentation.md`, rozdz. 9h.
+
+## 19. Kozie odmiany roślin (plan — prośba z 2026-12-03)
+
+Właściciel: „Dopisz też, że będę chciał więcej roślinek podobnych do kozy (jak Kozi Kalafior), które mają ok 10% szansy
+na zastąpienie zwykłej odmiany (Kalafior zostaje 20%).”
+
+- **Zasada:** przy siewie zwykłej rośliny z szansą **ok. 10%** wyrasta jej **kozia odmiana** (ten sam mechanizm co
+  Kozi kalafior — „niespodzianka przy siewie”, los z ziarnem, ten sam czas wzrostu; do etapu 2 wygląda i nazywa się jak
+  zwykła roślina, od etapu 3 wychodzi główka kózki). **Kalafior → Kozi kalafior zostaje 20%.**
+- **Propozycje** (do wyboru przy wdrożeniu): Kozia dynia (dynia z rogami i bródką), Kozi słonecznik (kozia buzia
+  w środku kwiatu), Kozia kapusta (główka w liściach jak w chuście), Kozia truskawka, Kozia rzodkiewka, Kozi tulipan.
+- **Nagroda:** plon ok. 10–15% droższy od zwykłego; każda kozia odmiana — nowa roślina w kolekcji (Galeria, Akademia).
+- **Tajemnica:** jak przy Kozim kalafiorze (decyzja z 2026-11-30) — opis tylko w dokumentacji technicznej i w Analizach;
+  **nie** w README ani w „Jak grać?” w grze. Gracz odkrywa kozie odmiany sam na grządce.
+- **Kiedy:** osobny mały etap po kopalni (propozycja: razem z etapem 3 albo jako przerwa między K-etapami); każda
+  odmiana potrzebuje rysunku (obrazek do akceptacji jak przy F3/K2).
 
 ---
 

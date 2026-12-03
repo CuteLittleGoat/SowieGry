@@ -161,7 +161,10 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   pasku walki); jest jeszcze rozbudowywana — boss, obrona kózki, Kuźnia i muzyka przyjdą później (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”). Przytulne Gniazdko ma od tego dnia dużo nowych ozdób — na farmie (płotki,
   ławka, fontanna, huśtawka, girlandy…), w szklarni (rama, lampki, podłoga, zegar) i w Sowiogrodzie (kwiaty
-  w donicach, chorągiewki, ławka w porcie, latarnie z koszami kwiatów).
+  w donicach, chorągiewki, ławka w porcie, latarnie z koszami kwiatów). Ozdoby mają trzy źródła: większość kupisz
+  za Dziupaki, część to **nagrody z wypraw** (np. Latarenki-ćmy za pokonanie Ćmy Księżycowej, Kryształowy płotek za
+  10. poziom), a część jest w **Sowim Butiku** za Wypluffki (np. Dach-grzybek, Tęczowy płotek, Fontanna z sówką) —
+  w Gniazdku przy każdej ozdobie widać, skąd ją wziąć.
 
 Gry zręcznościowe mają:
 

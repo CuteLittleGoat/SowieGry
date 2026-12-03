@@ -46,7 +46,7 @@ import {
 } from "../data/mine.js";
 import { plantById } from "../data/plants.js";
 import { deliver } from "./bag.js";
-import { rank } from "./economy.js";
+import { awardDecor, awardDepthDecor, rank } from "./economy.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -408,13 +408,15 @@ export function descend(state) {
   run.level += run.level === 0 ? 1 : skip;
   run.deepest = Math.max(run.deepest, run.level);
   mine.best = Math.max(mine.best, run.level);
+  // Ozdoby za rekord głębokości (F13) — od razu (także dla rekordów sprzed F13).
+  const decor = awardDepthDecor(state, mine.best);
   run.event = rollEvent(run, run.level, levelKey(state, run));
   if (run.event) run.lastEvent = run.event.kind;
   run.cleared = { rocks: [], foes: [], chests: [], pickups: [] };
   run.offer = null;
   // Szansa na skrzynkę ustalona przy wejściu (Iskierka wybrana na tym poziomie nie zmienia już jego układu).
   run.chest = runStats(state).chest;
-  return { ok: true, level: run.level, event: run.event };
+  return { ok: true, level: run.level, event: run.event, decor };
 }
 
 // ---------- Generator poziomu ----------
@@ -933,7 +935,8 @@ export function defeatBoss(state) {
   run.bosses += 1;
   grant(state, run, drops);
   offerSparks(state);
-  return { ok: true, drops, variant };
+  // Ozdoba z wypraw (F13): kolejne zwycięstwa — Latarenki-ćmy, Księżycowy dywan, Posąg sowy.
+  return { ok: true, drops, variant, decor: awardDecor(state, "boss") };
 }
 
 /** Kózka cała po 45 s: prezent (2 najlepsze rudy strefy i kozi kryształ) i licznik uratowanych kózek. */
@@ -949,6 +952,8 @@ export function goatSaved(state) {
       [bestOre(level.zone), 2],
       ["krysztal:kozi", 1],
     ]),
+    // F13: pierwsza uratowana kózka — Wagonik z kryształami.
+    decor: awardDecor(state, "kozka"),
   };
 }
 
@@ -1003,7 +1008,8 @@ export function solvePuzzle(state, order) {
     [zoneCrystal(rng, level.zone), rng.int(1, 2)],
     ["dziupaki", 30 * (level.zone.index + 1)],
   ];
-  return { ok: true, drops: grant(state, run, drops) };
+  // F13: kolejne skrzynie-zagadki — Kryształowa lampa, Tapeta w kryształki, Złota rama szklarni.
+  return { ok: true, drops: grant(state, run, drops), decor: awardDecor(state, "zagadka") };
 }
 
 // ---------- Iskierki wyprawy ----------

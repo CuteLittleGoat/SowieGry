@@ -17,7 +17,7 @@ import { createAtlas } from "../shared/engine/sprites.js";
 import { createView } from "../shared/engine/view.js";
 import { guideFor } from "../shared/meta/guides-data.js";
 import { linkSpecies } from "../shared/meta/shop.js";
-import { stockOf, useStock } from "../shared/meta/wypluffki.js";
+import { ownedIds, stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
@@ -86,7 +86,7 @@ import {
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { bagFree, bagStatus } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
-import { festivalToday, shipToBox, shopOpen } from "./sim/economy.js";
+import { claimButikDecor, festivalToday, shipToBox, shopOpen } from "./sim/economy.js";
 import { SHOPS } from "./data/npcs.js";
 import { shoo } from "./sim/pests.js";
 import { checkGoals, currentGoal } from "./sim/tutorial.js";
@@ -1060,6 +1060,12 @@ function lootToast(drops = []) {
   if (parts.length) toast(parts.join(", "));
 }
 
+/** Nowa ozdoba z wypraw albo z Sowiego Butiku (F13): komunikat, gdzie ją ustawić. */
+function decorToast(key, from = "") {
+  if (!key || !DECOR[key]) return;
+  toast(`${from}Nowa ozdoba: ${DECOR[key].name}! Ustawisz ją w Przytulnym Gniazdku w Sowiogrodzie.`);
+}
+
 /** Iskierki wyprawy czekają (po bossie, w komnacie, przy źródełku) — arkusz wyboru. */
 function offerSparksIfAny() {
   const run = mineOf(state).run;
@@ -1106,6 +1112,7 @@ function mineAct(spot, foe, boss) {
       play("rekord", { volume: 0.4 });
       toast(`${result.variant} odlatuje do księżyca! Skrzynia bossa:`);
       lootToast(result.drops);
+      decorToast(result.decor);
     }
     rebuildLevel();
     offerSparksIfAny();
@@ -1125,7 +1132,8 @@ function mineAct(spot, foe, boss) {
   } else if (spot.kind === "ladderDown") {
     if (scene.kind === "przedsionek") mineSheets.lobby();
     else {
-      descend(state);
+      const result = descend(state);
+      for (const key of result.decor || []) decorToast(key, "Rekord głębokości! ");
       play("przekop", { volume: 0.4, pitch: 0.6 });
       save({ immediate: true });
       showLevel();
@@ -1153,6 +1161,7 @@ function mineAct(spot, foe, boss) {
     if (result.ok) {
       toast("Kózka bezpieczna! W podziękowaniu:");
       lootToast(result.drops);
+      decorToast(result.decor);
     }
     rebuildLevel();
   } else if (spot.kind === "eventSpot") eventAct(spot.event);
@@ -1708,6 +1717,12 @@ async function claimStocks() {
     if (bank.available?.() !== "online" || !bank.known?.()) return;
     const wallet = bank.wallet?.();
     let claimed = 0;
+    // Ozdoby kupione w Sowim Butiku (F13): dziennik `kupione` jest „na zawsze”, więc odbiór można powtarzać — dopisuje
+    // tylko te, których farma jeszcze nie ma.
+    for (const key of claimButikDecor(state, [...ownedIds(wallet)])) {
+      claimed += 1;
+      decorToast(key, "Z Sowiego Butiku: ");
+    }
     for (const key of Object.keys(PREMIUM_STOCKS)) {
       const count = stockOf(wallet, key);
       if (!count) continue;

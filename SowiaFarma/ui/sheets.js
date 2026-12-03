@@ -15,7 +15,7 @@ import {
   dziupaki,
   reasonText,
 } from "../config.js";
-import { DECOR, DECOR_PLACES, PREMIUM_TOOLS, itemInfo } from "../data/items.js";
+import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, itemInfo, rewardHint } from "../data/items.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
 import { autoAct, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
@@ -642,6 +642,14 @@ export function createSheets(ctx) {
       el("p", "farma-npc", `${shop.npc}: „${shop.greetings[state.day % shop.greetings.length] || shop.text}”`),
     );
     content.append(el("p", "farma-note", `Masz: ${dziupaki(state.money)}`));
+    if (shopId === "gniazdko")
+      content.append(
+        el(
+          "p",
+          "farma-note",
+          "Część ozdób kupisz tu za Dziupaki. Inne to nagrody z wypraw albo rzeczy z Sowiego Butiku — gdy je zdobędziesz, ustawisz je tutaj.",
+        ),
+      );
     const list = el("ul", "farma-items");
     const offers = shopOffers(state, shopId);
     const full = fullBagNote(offers);
@@ -660,6 +668,9 @@ export function createSheets(ctx) {
         }
       }
       const item = el("li", "farma-item");
+      // Ozdoba spoza Dziupaków (F13): zamiast ceny — skąd ją wziąć („Nagroda z wypraw: pokonaj Ćmę Księżycową”).
+      const elsewhere = offer.kind === "decor" && offer.source !== "dziupaki";
+      if (offer.kind === "decor") item.dataset.decorSource = offer.source;
       item.append(
         offerPic(offer),
         el("span", "farma-item-name", offer.name),
@@ -669,8 +680,12 @@ export function createSheets(ctx) {
           offer.kind === "upgrade"
             ? costText(offer)
             : offer.owned
-              ? "Masz"
-              : `${dziupaki(offer.price)}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`,
+              ? elsewhere
+                ? `Masz · ${DECOR_SOURCES[offer.source]?.label.toLowerCase() || ""}`
+                : "Masz"
+              : elsewhere
+                ? [DECOR_SOURCES[offer.source]?.label, rewardHint(offer.key)].filter(Boolean).join(": ")
+                : `${dziupaki(offer.price)}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`,
         ),
       );
       if (offer.kind === "upgrade") {
@@ -683,6 +698,8 @@ export function createSheets(ctx) {
             { disabled: offer.pending || offer.max, data: { buy: offer.key } },
           ),
         );
+      } else if (elsewhere && !offer.owned) {
+        // Bez przycisku — tej ozdoby nie kupuje się w Gniazdku.
       } else if (offer.kind === "decor") {
         const slot = DECOR[offer.key]?.slot;
         const wearing = offer.owned && state.decor[slot] === offer.key;

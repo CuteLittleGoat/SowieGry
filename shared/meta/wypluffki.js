@@ -250,15 +250,71 @@ export const CATALOG = Object.freeze([
     "Woda leci z fontanny na grzbiecie: 5 × 5 grządek, bez napełniania. 50 użyć.",
     { requires: "farma", powtarzalny: true, paczka: 50 },
   ),
-  item("farma:galaz-zlota", "Gałąź do spania ze złotymi liśćmi", 699, "epicki", "Śpi się tak samo dobrze.", {
-    requires: "farma",
-  }),
+  item(
+    "farma:galaz-zlota",
+    "Gałąź do spania ze złotymi liśćmi",
+    699,
+    "epicki",
+    "Śpi się tak samo dobrze. Ustawisz ją w Przytulnym Gniazdku Farmy.",
+    { requires: "farma" },
+  ),
   item("farma:kozka-maskotka", "Kózka-maskotka", 799, "legendarny", "Spaceruje i meczy — nic nie zbiera.", {
     requires: "farma",
   }),
-  item("farma:dom-grzybek", "Dom z dachem-grzybkiem", 999, "legendarny", "Tylko dach, za to jaki!", {
+  item(
+    "farma:dom-grzybek",
+    "Dom z dachem-grzybkiem",
+    999,
+    "legendarny",
+    "Tylko dach, za to jaki! Ustawisz go w Przytulnym Gniazdku Farmy.",
+    { requires: "farma" },
+  ),
+  // Ozdoby Farmy (etap F13 — balans ozdób: część za Dziupaki w Gniazdku, część to nagrody z wypraw, część — tu). Tylko
+  // wygląd, jednorazowe; Farma dopisuje je przy wejściu z dziennika `kupione` (SowiaFarma/data/items.js — DECOR, pole
+  // `butik`), a ustawia się je w Przytulnym Gniazdku.
+  item(
+    "farma:fontanna-sowka",
+    "Fontanna z sówką",
+    599,
+    "epicki",
+    "Na placyku przed szklarnią — sówka na czubku pluska wodą. Ozdoba Farmy.",
+    { requires: "farma" },
+  ),
+  item(
+    "farma:skrzynka-sowka",
+    "Skrzynka na listy — sówka",
+    299,
+    "rzadki",
+    "Listy przylatują prosto do sówki, a ona mruga, gdy jest poczta. Ozdoba Farmy.",
+    { requires: "farma" },
+  ),
+  item("farma:plot-teczowy", "Tęczowy płotek", 399, "rzadki", "Każda sztacheta w innym kolorze. Ozdoba Farmy.", {
     requires: "farma",
   }),
+  item(
+    "farma:girlanda-swiatla",
+    "Girlanda świateł",
+    299,
+    "rzadki",
+    "Kolorowe światełka na płocie farmy. Ozdoba Farmy.",
+    { requires: "farma" },
+  ),
+  item(
+    "farma:tapeta-galaktyka",
+    "Tapeta-galaktyka",
+    399,
+    "rzadki",
+    "Planety i gwiazdy na ścianach chatki. Ozdoba Farmy (tyle Przytulności, co tapeta w gwiazdki).",
+    { requires: "farma" },
+  ),
+  item(
+    "farma:dywan-teczowy",
+    "Tęczowy dywan",
+    299,
+    "rzadki",
+    "Okrągły, w paski tęczy. Ozdoba Farmy (tyle Przytulności, co zwykły dywan).",
+    { requires: "farma" },
+  ),
   // Nasiona rośliny premium (prośby właściciela z 2026-11-30): Kalafior rośnie tylko z tych nasion, o każdej porze roku.
   // Opis celowo milczy o Kozim kalafiorze (20% siewów — niespodzianka; SowiaFarma/data/plants.js, SURPRISES). Zakup
   // można powtarzać — każdy daje 10 nasion (SowiaFarma/data/items.js, PREMIUM_SEEDS; powtórne zakupy — etap W8).
@@ -307,6 +363,15 @@ export const READY_IDS = Object.freeze([
   "farma:sierp-ksiezyc",
   "farma:nasiona-kalafior",
   "farma:nawoz-wypluffkowy",
+  // F13 — ozdoby Farmy (rysunki w grze gotowe; SowiaFarma/data/items.js — DECOR z `butik`).
+  "farma:galaz-zlota",
+  "farma:dom-grzybek",
+  "farma:fontanna-sowka",
+  "farma:skrzynka-sowka",
+  "farma:plot-teczowy",
+  "farma:girlanda-swiatla",
+  "farma:tapeta-galaktyka",
+  "farma:dywan-teczowy",
 ]);
 
 /** Czy wygląd rzeczy jest już gotowy (da się ją kupić i zobaczyć). */

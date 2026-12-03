@@ -17,6 +17,8 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                  | ✅ 2026-12-01 — pełny podgląd do testów |
 | F9   | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8) | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
 | F10  | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                            | ✅ 2026-12-02 (pierwsza runda)          |
+| F12  | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                            | ✅ 2026-12-03                           |
+| F13  | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                            | ✅ 2026-12-03                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -86,7 +88,8 @@ SowiaFarma/
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Kazik, Kuźnia
   render/art/outfits.js stroje klas na Sówce i ikony ekwipunku kopalni (K2)
   render/art/decor.js   ozdoby z Gniazdka (F12): ławka, karmnik, fontanna, posąg, huśtawka, girlandy, rabatka, wycieraczka,
-                        skrzynka-sówka, zegar, tabliczka, kosze na latarniach, wzory podłogi szklarni
+                        skrzynka-sówka, zegar, tabliczka, kosze na latarniach, wzory podłogi szklarni; F13: kryształki,
+                        latarenka-ćma, wagonik, kropki dachu-grzybka, kryształowa lampa, tapety i dywany F13
   render/items.js       ikony ekwipunku z pamięci (płótna po kluczu i rozmiarze)
   ui/texts.js           teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza
   ui/toolbar.js         pasek narzędzi
@@ -199,6 +202,14 @@ gracza z poziomu gry.”). Obie rośliny są dopisane na końcu listy i rosną o
 - **Ukrycie przed graczem:** o Kozim kalafiorze nie piszą `docs/README.md`, `SowiaFarma/docs/README.md`, „Jak grać?”
   w grze (`guide.js`) ani opis w Sowim Butiku — gracz odkrywa go sam na grządce. Ten opis jest tylko tutaj (i w
   dokumentacji technicznej repozytorium, `docs/Documentation.md`).
+- **Plan — więcej kozich odmian** (prośba właściciela z 2026-12-03, dosłownie: „Dopisz też, że będę chciał więcej
+  roślinek podobnych do kozy (jak Kozi Kalafior), które mają ok 10% szansy na zastąpienie zwykłej odmiany (Kalafior
+  zostaje 20%).”). Jeszcze nie w grze. Ten sam mechanizm: nowy wpis w `SURPRISES` (`<zwykła roślina>: { plant:
+"<kozia odmiana>", chance: 0.1 }`) i roślina z `from: "<zwykła roślina>"` (bez własnych nasion, „Wykop” oddaje
+  nasiono zwykłej). Kalafior → Kozi kalafior zostaje 0,2. Propozycje (Analiza 9, rozdz. 19): Kozia dynia, Kozi
+  słonecznik, Kozia kapusta, Kozia truskawka, Kozia rzodkiewka, Kozi tulipan — do etapu 2 wyglądają i nazywają się jak
+  zwykła roślina, od 3 wychodzi główka kózki w stylu Koziego kalafiora; plon ok. 10–15% droższy od zwykłego. Te same
+  zasady ukrycia co wyżej — tylko tu i w Analizach, nigdy w README ani w „Jak grać?”.
 
 Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w Kozim Sklepiku nasion nie ma.
 
@@ -1821,6 +1832,100 @@ Sowiogrodzie" }`.
   kafelki na 0,45), zegar na szybie (`wallClock`). Ulica (`render/town.js`): kosze kwiatów na latarniach (`lampBasket`),
   ławka na pomoście (`bench`), chorągiewki między latarniami (gdy nie ma festynu), kolory kwiatów w donicach.
 - Klucz tła z pamięci (`render/world.js`) — wszystkie sloty `DECOR_SLOTS` (zamiast wyliczanych ręcznie).
+- **Zmiana w F13 (rozdz. 9h):** `plac:fontanna`, `skrzynka:sowa` i `girlanda:swiatla` są od F13 w Sowim Butiku,
+  a `plac:posag` i `rama:zlota` — nagrodami z wypraw (`price: null`); reszta ozdób F12 zostaje za Dziupaki.
+
+## 9h. Balans ozdób — Dziupaki, nagrody z wypraw, Sowi Butik (etap F13)
+
+Uwaga właściciela z 2026-12-03 (dosłownie): „Zrób tak, żeby był balans w ozdobach. Część jako nagrody za walkę, część
+za Dziupaki a część za Wypluffki. Wędrowni NPC (którzy mają być dodani później) też mogą sprzedawać unikatowe
+przedmioty kosmetyczne.”
+
+**Dane (`data/items.js`).** Każda ozdoba `DECOR` ma źródło `source` (brak pola = `"dziupaki"`):
+
+| Źródło      | Ozdoby                                                                                                                                                         | Liczba |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -----: |
+| `dziupaki`  | meble, tapety i dywany F8, dachy, ścieżki, latarenki, wiatraczki, budka i 23 ozdoby F12 (łóżko — darmowe)                                                      |     42 |
+| `walka`     | `latarenki:cmy`, `dywan:ksiezycowy`, `plac:posag`, `lampa:krysztal`, `tapeta:krysztalki`, `rama:zlota`, `plac:wagonik`, `plot:krysztalowy`, `donice:krysztaly` |      9 |
+| `wypluffki` | `spanie:galaz-zlota`, `tapeta:galaktyka`, `dywan:teczowy`, `dach:grzybek`, `plot:teczowy`, `skrzynka:sowa`, `plac:fontanna`, `girlanda:swiatla`                |      8 |
+| `wedrowiec` | jeszcze żadnej — wędrowni kupcy z etapu 3 (Analiza 9, rozdz. 10.7) będą mieć własne, unikatowe ozdoby                                                          |      0 |
+
+- Ozdoby spoza Dziupaków mają `price: null`. Ozdoba z wypraw ma `reward` (`{ from: "boss" | "zagadka" | "kozka" }`
+  albo `{ from: "rekord", depth }`), ozdoba z Butiku — `butik` (identyfikator rzeczy w `shared/meta/wypluffki.js`).
+- Nowe ozdoby F13 (`name`, `cozy`, `place`): dom — `spanie:galaz-zlota` „Gałąź ze złotymi liśćmi” (3),
+  `tapeta:krysztalki` „Tapeta w kryształki” (3), `tapeta:galaktyka` „Tapeta-galaktyka” (3), `dywan:ksiezycowy`
+  „Księżycowy dywan z ćmą” (3), `dywan:teczowy` „Tęczowy dywan” (2), `lampa:krysztal` „Kryształowa lampa” (4);
+  farma — `dach:grzybek` „Dach-grzybek”, `latarenki:cmy` „Latarenki-ćmy przy ścieżce”, `plot:krysztalowy`
+  „Kryształowy płotek”, `plot:teczowy` „Tęczowy płotek”, `plac:wagonik` „Wagonik z kryształami”; Sowiogród —
+  `donice:krysztaly` „Kryształy w donicach Sowiogrodu” (ozdoby poza domem — `cozy: 0`).
+- **Przytulność bez przewagi:** ozdoba z Butiku ma najwyżej tyle punktów Przytulności, co najlepsza ozdoba za Dziupaki
+  w tym samym slocie; nagroda z wypraw — najwyżej o 1 więcej (test `farma-ozdoby`).
+- `DECOR_SOURCES` — podpisy: „Za Dziupaki”, „Nagroda z wypraw”, „Z Sowiego Butiku (Wypluffki)”, „Od wędrownych
+  kupców”. `decorSource(key)` — źródło ozdoby. `DECOR_REWARDS` — kolejność nagród: `boss` — `latarenki:cmy`,
+  `dywan:ksiezycowy`, `plac:posag` (1., 2. i 3. zwycięstwo nad bossem); `zagadka` — `lampa:krysztal`,
+  `tapeta:krysztalki`, `rama:zlota`; `kozka` — `plac:wagonik`; `rekord` — `plot:krysztalowy` (10. poziom),
+  `donice:krysztaly` (20.). `rewardHint(key)` — „pokonaj Ćmę Księżycową”, „otwórz skrzynię-zagadkę”, „uratuj kózkę
+  przed pająkami”, „zejdź na N. poziom wypraw”. `DECOR_BUTIK` — identyfikator w Butiku → klucz ozdoby.
+
+**Logika (`sim/economy.js`, `sim/mine.js`).**
+
+- `shopOffers(state, "gniazdko")` — wszystkie ozdoby (bez darmowego łóżka) posortowane po miejscach w kolejności
+  `DECOR_PLACES` (dom, farma, szklarnia, Sowiogród); oferta ma `source`, a `price` tylko za Dziupaki. Ozdoby
+  `wedrowiec` — tylko posiadane. `buy` ozdoby spoza Dziupaków → `{ ok: false, reason: "nie-na-sprzedaz" }`.
+- `awardDecor(state, from)` — pierwsza nieposiadana ozdoba z `DECOR_REWARDS[from]` od razu do `state.decor.owned`
+  (nie przepada przy omdleniu, nie jest ustawiana); gdy Sówka ma wszystkie — `null`.
+- `awardDepthDecor(state, best)` — wszystkie ozdoby za rekord z `depth ≤ best`, których nie ma (lista kluczy).
+- `claimButikDecor(state, ids)` — ozdoby z `butik` z listy `ids`, których farma nie ma (lista dopisanych).
+- `descend` woła `awardDepthDecor(state, mine.best)` po zapisaniu rekordu i zwraca `decor` (lista; działa też dla
+  rekordów sprzed F13 — przy najbliższym zejściu); `defeatBoss` zwraca `decor: awardDecor(state, "boss")`,
+  `goatSaved` — `awardDecor(state, "kozka")`, `solvePuzzle` (dobra kolejność) — `awardDecor(state, "zagadka")`.
+
+**W grze (`main.js`, `ui/sheets.js`).**
+
+- `decorToast(key, from)` — „<from>Nowa ozdoba: <nazwa>! Ustawisz ją w Przytulnym Gniazdku w Sowiogrodzie.”; po
+  bossie, uratowanej kózce i zejściu z rekordem (`from` = „Rekord głębokości! ”).
+- `claimStocks` (przy wejściu do gry, z bramką zapisu — rozdz. W8): po świeżym odczycie portfela najpierw
+  `claimButikDecor(state, [...ownedIds(wallet)])` (dziennik `kupione` i nagrody VIP z `shared/meta/wypluffki.js`)
+  i komunikat „Z Sowiego Butiku: Nowa ozdoba: …”, potem zapasy; gdy coś odebrano — dźwięk „zakup”, odświeżenie
+  i natychmiastowy zapis. Odbiór można powtarzać (dziennik zakupów jest „na zawsze”).
+- Gniazdko (`store`): pod saldem notka „Część ozdób kupisz tu za Dziupaki. Inne to nagrody z wypraw albo rzeczy
+  z Sowiego Butiku — gdy je zdobędziesz, ustawisz je tutaj.”; wiersz ozdoby ma `data-decor-source`; ozdoba spoza
+  Dziupaków, której Sówka nie ma: zamiast ceny „Nagroda z wypraw: pokonaj Ćmę Księżycową” albo „Z Sowiego Butiku
+  (Wypluffki)”, bez przycisku; posiadana — „Masz · nagroda z wypraw” i jak dotąd „Ustaw” / „Zdejmij”.
+
+**Sowi Butik (`shared/meta/wypluffki.js`, `shared/dziupla/butik.js`).** Rzeczy Farmy (`requires: "farma"`,
+jednorazowe, gotowe — `READY_IDS`): `farma:galaz-zlota` (699, epicki), `farma:dom-grzybek` (999, legendarny) — opisy
+z dopiskiem „Ustawisz … w Przytulnym Gniazdku Farmy.”; nowe: `farma:fontanna-sowka` „Fontanna z sówką” (599,
+epicki, ⛲), `farma:skrzynka-sowka` „Skrzynka na listy — sówka” (299, rzadki, 📮), `farma:plot-teczowy` „Tęczowy
+płotek” (399, rzadki, 🌈), `farma:girlanda-swiatla` „Girlanda świateł” (299, rzadki, 💡), `farma:tapeta-galaktyka`
+„Tapeta-galaktyka” (399, rzadki, 🌌), `farma:dywan-teczowy` „Tęczowy dywan” (299, rzadki, 🧶). Strachy (pirat, robot)
+i Kózka-maskotka zostają „Wkrótce” (brak rysunku w grze).
+
+**Rysunki (`render/art/decor.js`).** `RAINBOW` (`#ff7a8a`, `#ffb347`, `#ffe066`, `#7cd992`, `#6ec3f4`, `#b48ce0`),
+`CRYSTALS` (`#8fd3ff`, `#c6a6ff`, `#a6f0e0`, `#ffc2e2`).
+
+- `crystalShard(context, x, y, r, color, angle)` — kryształek: pięciokąt (słupek ze szpicem) z ciemniejszą prawą
+  ścianką (`shade(color, -0.12)`) i połyskiem; `crystalCluster(context, x, y, size, colors)` — trzy kryształki
+  (lewy 0,62 wysokości pochylony −0,35, prawy 0,55 pochylony 0,4, środkowy pełny).
+- `mothLantern(context, x, y)` — słupek `#5f5870`, para skrzydełek (`#d9c8ff` górne, `#ffd6ec` dolne, złota kropka),
+  szybka `#e6f6ff` z niebieskim światłem `#8fd3ff`, poświata `rgba(143, 211, 255, 0.18)` r = 0,3, czułki;
+  `drawFarmDecor` rysuje ją zamiast zwykłej latarenki, gdy `decor.latarenki === "latarenki:cmy"`.
+- `mineCart(context, x, y)` — tor (4 podkłady `#a8743f`, szyna `#8a93a6`), kryształy, skrzynia-trapez `#b07a52`
+  z obrzeżem `#8a5a3c` i złotymi nitami, dwa kółka; plac (19,5; 19,95).
+- `mushroomSpots(context, roof)` — 6 białych kropek `#fffaf2` na trójkącie dachu; `ROOF_COLORS["dach:grzybek"]`
+  (`#e8465a` / `#c23a4c`, `spots: true`) — `drawHouse` rysuje kropki zamiast dachówek (`shingles`).
+- `crystalLamp(context, x, y)` — podstawka, nóżka, poświata r = 0,5 i kępka kryształów; w chatce w miejscu lampy
+  (2,6; 4,05).
+- `wallpaperPattern(context, kind, x, w, h)` — `tapeta:krysztalki` (tło `#e8f4fb`, kryształki 0,12 co ½ kafelka,
+  rzędy przesunięte) i `tapeta:galaktyka` (tło `#2e3366`, gwiazdki i kropki w siatce co ⅓, planety co 2,2 kafelka —
+  pomarańczowa, błękitna, fioletowa, co druga z pierścieniem); `wallpaper` w `render/interior.js` próbuje go najpierw.
+- `rugPattern(context, kind, x, y, w, h)` — `dywan:teczowy` (6 elips tęczy od zewnątrz, biały środek) i
+  `dywan:ksiezycowy` (granat `#3d4a8a`, sierp księżyca, ćmuszka, 4 gwiazdki); `rug` próbuje go najpierw.
+- Płot (`drawFence` w `render/ground.js`): `plot:teczowy` — każda sztacheta w kolejnym kolorze `RAINBOW`, a na
+  kamiennym murku kamienie w jaśniejszych kolorach tęczy; `plot:krysztalowy` (`FENCE_COLORS` `#dff1ff`) — kryształek
+  0,2 na lewej sztachecie każdego kafelka, na murku kryształek 0,26 co drugi kafelek.
+- Gałąź ze złotymi liśćmi (`sleepSpot`) — kształt gałęzi, liście `#f4c542` i trzy iskierki. Ulica: `flowerBoxes`
+  z `crystals` — kryształki w kolorach `TOWN_BOX_COLORS["donice:krysztaly"]` o każdej porze roku (także zimą).
 
 ## 10. Style (`style.css`)
 
@@ -1877,9 +1982,16 @@ Sowiogrodzie" }`.
   „Tylko dla Czarodziejki”), wyprawa (poziom 1, serduszka 4 z 4), kamienie rozbite po uderzeniach, ćmy przepędzone,
   drabina → poziom 2, ↑ → wynik (najgłębiej 2), łupy ×1,5 w plecaku, ta sama wyprawa dziś niemożliwa; wyprawa w toku
   po ponownym otwarciu karty — ten sam poziom, rozbity kamień zostaje.
-- `farma-ozdoby` (F12): katalog (sloty z listy, miejsca, identyfikatory ASCII, ≥ 25 nowych), stan domyślny, Gniazdko
-  sprzedaje wszystko, zakup ustawia, „Zdejmij” chowa (łóżka nie), zapis pamięta, nie kupione nie wchodzi z zapisu;
-  każda ozdoba rysuje się na farmie, w szklarni i w Sowiogrodzie bez błędów i zmienia rysunek; tabliczka z napisem.
+- `farma-ozdoby` (F12, F13): katalog (sloty z listy, miejsca, identyfikatory ASCII, ≥ 28 nowych poza domem), stan
+  domyślny, Gniazdko pokazuje wszystkie ozdoby w kolejności grup, zakup za Dziupaki ustawia, ozdoby z wypraw i z
+  Butiku — „nie-na-sprzedaz”, „Zdejmij” chowa (łóżka nie), zapis pamięta, nie kupione nie wchodzi z zapisu; każda
+  ozdoba rysuje się na farmie, w szklarni, w chatce i w Sowiogrodzie bez błędów i zmienia rysunek; tabliczka z
+  napisem. F13: balans (≥ 30 / 8 / 8), każda nagroda raz na liście z podpowiedzią, Przytulność bez przewagi; nagrody
+  bossa po kolei (4. — `null`), rekord głębokości (9 — nic, 25 — oba), odbiór z Butiku bez dublowania, `descend` na 10. poziom daje Kryształowy płotek; ozdoby chatki F13 i dach-grzybek (białe kropki) rysują się bez błędów.
+- `farma-kopalnia` (F13): `defeatBoss` → `decor: "latarenki:cmy"`, `goatSaved` → `"plac:wagonik"`, `solvePuzzle` →
+  `"lampa:krysztal"`.
+- `wypluffki` (F13): ozdoby Farmy z Butiku — jednorazowe, gotowe, `requires: "farma"`, każda z `DECOR_BUTIK` to
+  ozdoba `source: "wypluffki"`.
 - `farma-walka` (K4): ćma zauważa, podlatuje, świeci i dopiero rani (z przodu), przerwy między ranami ≥ 1 s; unik
   odlotem; daleko — wraca na miejsce; Tryb Przytulny i Twarda skorupka; miecz (2 uderzenia na ćmę-pyłek, odnowienie),
   za daleko, bicz na 2, gwiazdka w locie; pancerna od gwiazdek połowę; bicz z kometą — dwie ćmy; ściana zatrzymuje
