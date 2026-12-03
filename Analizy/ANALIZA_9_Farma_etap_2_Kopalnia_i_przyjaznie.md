@@ -226,6 +226,28 @@ surowszych rogue-like, w których po porażce nie zostaje nic). Kopalnia jest zb
 
 ---
 
+### 3.7. Nie tylko kopalnia — miejsca wypraw (uwaga z 2026-12-03)
+
+Właściciel: „Walki mogą być nie tylko w kopalniach. Tła mogą być stylizowane na ciemny las, lochy, górskie groty
+itd.”
+
+Projekt: **Przedsionek Wujka Romana** (poziom 0) zostaje wspólnym miejscem startu, ale ma kilka wyjść — Sówka
+wybiera, **dokąd idzie dziś** (dalej jedna wyprawa dziennie, ta sama klasa, ekwipunek i Iskierki). Ten sam silnik
+(generator poziomów bez dna, wydarzenia, walka, łupy), a każde miejsce ma własny wygląd, przeciwników, łupy, bossa
+i **własny rekord głębokości**:
+
+| Miejsce | Wygląd (tło) | Przeciwnicy (rozdz. 4.8) | Łupy | Boss | Otwarcie |
+| --- | --- | --- | --- | --- | --- |
+| **Stara kopalnia** (jest) | strefy: kamienna, kryształowa, grzybowa, bursztynowa, lodowa, gwiezdna | ćmy (5 rodzajów), mszyce, wciornastki | rudy, kryształy, skamieniałości | Ćma Księżycowa | od razu |
+| **Ciemny Las** | ściany z pni i krzaków, ściółka z liśćmi, polanki, świetliki, mgiełka | gąsienice bielinka, ślimaki, mszyce, ćma bukszpanowa | szyszki, żołędzie, grzyby leśne, leśne nasiona, piórka | Królowa Bielinków (wielka gąsienica, która w fazie 3 zamienia się w motyla) | rekord 10 w kopalni |
+| **Górska Grota** | skalne półki, stalaktyty, wodospadziki, mech, kryształki w ścianach | turkucie podjadki (wyskakują spod ziemi), opuchlaki, chrabąszcze | kryształy, rudy, skamieniałości, górskie zioła | Turkuć Olbrzym | rekord 20 |
+| **Lochy pod starym zamkiem** | ceglane mury, pochodnie, kraty, beczki, pajęczyny | stonki (szarża), mączliki (roje), przędziorki (sieci), wciornastki | dawne monety (Dziupaki), skrzynie, ozdoby z zamku | Królowa Mszyc (z „dworem” mszyc) | rekord 30 |
+
+- W Przedsionku: drogowskaz z miejscami (zamknięte — kłódka i warunek), rekordy każdego miejsca na tablicy.
+- Zapis: `adventure.mine.best` zostaje rekordem kopalni; nowe miejsca — `adventure.places[id] = { best, runs,
+  bosses }`, wyprawa w toku ma `place` (stare zapisy — kopalnia).
+- Plan: **K5b** (po K5 — boss i wydarzenia): Ciemny Las z pierwszymi szkodnikami; potem Grota i Lochy.
+
 ## 4. Walka
 
 ### 4.1. Zasady przytulne
@@ -302,6 +324,34 @@ Obrażenia broni: Patyk 1 · Miedziany miecz 2 · Srebrny 3 · Złoty 4 · Tęcz
 Przytulnym nie ma — kopalnia zostaje, bo to wybór gracza, ale łagodniejsza.)
 
 ---
+
+### 4.8. Więcej przeciwników — szkodniki roślin w stylu „cute” (uwagi z 2026-12-03)
+
+Właściciel: „Możesz też dodać więcej rodzajów wrogów, ale wszystkie mają być w "cute" stylu.” i „Fajnie by było gdyby
+przeciwnicy byli stylizowani na powszechne znane szkodniki roślin uprawnych i ozdobnych.”
+
+Wszystkie w stylu naklejek Farmy (duże błyszczące oczka, różowe policzki, kontur `#3b2f4a`, pastelowe kolory, czasem
+drobny dodatek — czapeczka, listek w buzi). Nikt nie ginie: przepędzony szkodnik ucieka do swojej norki / liścia.
+Ćmy zostają (to też szkodniki — np. ćma bukszpanowa), a pająki — tylko w wydarzeniu z kózką.
+
+| Szkodnik | Na czym żeruje (prawdziwy) | Zachowanie w walce | Wygląd „cute” |
+| --- | --- | --- | --- |
+| **Mszyca** | róże, warzywa | mała, szybka, słaba, gromadkami; nieprzepędzona po chwili przyprowadza siostrę | zielona kropelka z czułkami i rumieńcami |
+| **Ślimak** | sałata, kapusta, hosty | wolny, twardy; zostawia śluz, który spowalnia Sówkę; od przodu chowa się w muszelkę | muszelka w różowe zawijasy, oczka na czułkach |
+| **Stonka ziemniaczana** | ziemniaki | pancerna w paski, **szarżuje** po prostej (ostrzeżenie — strzałka) | żółta kopułka w czarne paski, uśmiech |
+| **Gąsienica bielinka** | kapusta | pełznie falami, przepędzona zwija się w kłębek i ucieka | zielona w żółte kropki, czapeczka z listka |
+| **Ćma bukszpanowa** | bukszpan | jak ćmy; jej gąsieniczki chodzą stadkiem | biało-brązowe skrzydełka z falbanką |
+| **Przędziorek** | ogórki, rośliny w szklarni | malutki, tka sieci (spowalniają), ucieka | czerwony pajączek z kropeczką na grzbiecie |
+| **Mączlik** | pomidory, szklarnie | rój białych muszek krążących wokół Sówki | białe puszyste muszki ze skrzydełkami jak płatki |
+| **Turkuć podjadek** | korzenie | ryje pod ziemią — kopczyk ziemi ostrzega, gdzie wyskoczy | brązowy „kret-świerszcz” z łopatkami jak rękawiczki |
+| **Opuchlak** | truskawki, rododendrony | ryjkowiec — wolny, odporny, uderza z bliska | czarny guziczek z długim noskiem |
+| **Chrabąszcz majowy (pędrak)** | korzenie, liście drzew | lata ciężko, uderza z rozpędu | brązowy „miś” z wachlarzykami czułków |
+| **Wciornastek** | kwiaty, ogórki | maleńki, bardzo szybki, w rojach | cienki jak kreseczka, frędzelkowe skrzydełka |
+| **Nornica** | korzenie, cebulki | wyskakuje z norek, ucieka i wraca | pulchna myszka z krótkim ogonkiem |
+
+Bossowie miejsc: Ćma Księżycowa (kopalnia), Królowa Bielinków (las), Turkuć Olbrzym (grota), Królowa Mszyc (lochy).
+Najpierw rysunki w grze (bez osobnego obrazka do akceptacji — decyzja „Wrzucaj od razu do normalnej gry”), uwagi
+właściciela — na żywo.
 
 ## 5. Wydarzenia na poziomach
 
@@ -678,6 +728,17 @@ nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5
 
 ---
 
+### 10.7. Wędrowni NPC (w przyszłości, etap 3 — uwaga z 2026-12-03)
+
+Właściciel: „W przyszłości (na etapie przyjaźni z NPC) będę chciał też, żebyś dodał wędrownych NPC, którzy będą
+pojawiać się co kilka dni.”
+
+Projekt (do rozwinięcia w etapie 3): co 3–5 dni na 1–2 dni w Sowiogrodzie (albo na farmie) pojawia się wędrowny gość —
+np. **Kret Kazik** z wózkiem (ten z kopalni), **Pszczelarz** z miodem i rojem w kapeluszu, **Sowa-podróżniczka**
+z nasionami z dalekich krajów, **Grajek-świerszcz**, **Handlarka ozdób**. Każdy ma przyjaźń (kwiatki, prezenty, ulubione
+rzeczy) i coś wyjątkowego: rzadkie nasiona, ozdoby, zadania, plotki o skarbach w kopalni. Kalendarz w domu pokazuje,
+kiedy ktoś przyjdzie. Listki drzewka rozwoju (rozdz. 10.6) — także od wędrownych gości.
+
 ## 11. Zapis (stan Farmy, `SAVE_VERSION` 2)
 
 Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normalizacja jak dziś w `loadState`):
@@ -787,6 +848,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota | M (3 dni) |
 | **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
 | **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu | S–M (1–2 dni) |
+| **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc | L (6–8 dni) |
 | **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
 
 **Razem ok. 25–30 dni** (5–6 tygodni roboczych). Kolejność: po F10 (poprawki po Twoich testach F8/F9) i F11 (audyt),
@@ -840,6 +902,22 @@ nad wdrożeniem etapu z walkami w kopalni.”
 | 10 | Drzewko rozwoju — gdzie działa? | **głównie kopalnia + mała Gałązka Farmy** (rozdz. 10.6) |
 | 11 | Listki do drzewka | **1 listek za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków** (60 razem), **przesadzenie za darmo** |
 | — | Kolejność przyjaźnie / kopalnia | najpierw walka (etap 2), przyjaźnie i drzewko w etapie 3 |
+
+---
+
+## 18. Personalizacja farmy, szklarni i miasta (uwaga z 2026-12-03)
+
+Właściciel: „Dodaj więcej elementów customizacyjnych na farmie, szklarni i w mieście.”
+
+Do zrobienia od razu (etap **F12**, poza kolejnością kopalni — Przytulne Gniazdko Oli dostaje nowe ozdoby; wszystko
+widać od razu w grze):
+
+- **Farma:** kolor i styl płotu, skrzynka na listy, ławka, karmnik dla ptaków, fontanna albo posąg sowy, huśtawka na
+  drzewie, girlanda świetlna, kwietniki przy domu, wycieraczka, chorągiewki.
+- **Szklarnia:** kolor ramy, girlanda lampek, podłoga (kafelki / deski), tabliczka z nazwą, dekoracyjne doniczki,
+  zegar.
+- **Sowiogród:** ozdoby, którymi Sówka „dziękuje” miastu (widać je na ulicy): kwiaty w donicach w wybranym kolorze,
+  girlanda chorągiewek nad ulicą, ławka Sówki w porcie, fontanna na placyku, ozdobne latarnie.
 
 ---
 
