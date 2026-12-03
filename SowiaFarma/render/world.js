@@ -454,6 +454,7 @@ export function createWorldRenderer({
               hits: mine?.hits,
               fight: mine?.fight,
               nose: mine?.nose,
+              bossVariant: mine?.bossVariant ?? 0,
               atlas,
             })
           : drawPests(scene, state, time, scared, ppu),

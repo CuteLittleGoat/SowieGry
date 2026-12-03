@@ -3,6 +3,7 @@
 // wydarzeń; w Przedsionku — ognisko, Skrzynia górnicza i tablica rekordów. Co klatkę: ćmy, pająki, boss, kózka
 // i Kret Kazik (unoszą się i machają skrzydłami — `time`), a po Sówce — ciemność poza „sowimi oczami” (półmrok dalej
 // niż `light` kafelków; Ciemny poziom — bliżej). Rysunki z render/art/mine.js (grafiki K2, zaakceptowane 2026-12-03).
+import { COMBAT } from "../sim/combat.js";
 import * as art from "./art/mine.js";
 import { drawPigeon } from "./creatures.js";
 
@@ -48,7 +49,16 @@ export function paintMineScene(context, scene) {
 export function drawMineActors(
   context,
   scene,
-  { time = 0, reducedMotion = false, scared = new Map(), hits = new Map(), atlas = null, fight = null, nose = [] } = {},
+  {
+    time = 0,
+    reducedMotion = false,
+    scared = new Map(),
+    hits = new Map(),
+    atlas = null,
+    fight = null,
+    nose = [],
+    bossVariant = 0,
+  } = {},
 ) {
   if (scene.kind === "przedsionek") {
     art.drawCampfire(context, scene.fire.x + 0.5, scene.fire.y + 0.5, { time: reducedMotion ? 0 : time });
@@ -67,7 +77,9 @@ export function drawMineActors(
     drawPigeon(context, event.spot.x + 0.5, event.spot.y + 0.85, { time, reducedMotion, coo: false });
     art.drawLetter(context, event.spot.x + 0.75, event.spot.y + 0.35, 0.2);
   }
-  if (event?.goat && atlas?.ready())
+  // Kózka (obrona przed pająkami, K5): stoi, dopóki ma serduszka; uciekła — znika. Bez walki — dopóki trwa wydarzenie.
+  const goatHere = fight?.goat ? fight.goat.hp > 0 : event?.goat && !event.done;
+  if (event?.goat && goatHere && atlas?.ready())
     atlas.draw(context, "kozka-tarcza", event.goat.x + 0.5, event.goat.y + 0.92, { width: 1.05 });
   // Nosek do skarbów: złote iskierki nad drabiną (także ukrytą pod kamieniem) i skrzynkami.
   for (const point of nose) {
@@ -86,9 +98,33 @@ export function drawMineActors(
         scared: fading ?? 0,
         warn: foe.state === "wind" && !foe.gone,
       };
-      if (foe.kind === "pajak") art.drawSpider(context, foe.x, foe.y + 0.35, options);
+      if (foe.kind === "boss") {
+        // Boss (K5): duża ćma w swoim położeniu; przed szarżą świeci i pokazuje strzałkę, którędy poleci.
+        const charge = foe.charge;
+        if (charge?.stage === "warn" && !foe.gone) {
+          const reach = COMBAT.chargeSpeed * COMBAT.chargeTime;
+          art.drawChargeWarning(
+            context,
+            foe.x,
+            foe.y,
+            foe.x + charge.dx * reach,
+            foe.y + charge.dy * reach,
+            reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(time * 12),
+          );
+        }
+        art.drawBossMoth(context, foe.x, foe.y + 1.55, {
+          variant: bossVariant,
+          phase: foe.phase,
+          charge: charge?.stage === "warn" ? 1 : 0,
+          time,
+          reducedMotion,
+          size: 2.6,
+          scared: fading ?? 0,
+        });
+      } else if (foe.kind === "pajak") art.drawSpider(context, foe.x, foe.y + 0.35, options);
       else art.drawMoth(context, foe.x, foe.y + 0.35, foe.kind, options);
     }
+    for (const cloud of fight.dust) art.drawDustCloud(context, cloud.x, cloud.y, { time, reducedMotion });
     for (const star of fight.stars) art.drawStarShot(context, star.x, star.y, star.dx, star.dy);
   } else {
     scene.foes.forEach((foe, index) => {
@@ -99,7 +135,7 @@ export function drawMineActors(
       else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
     });
   }
-  if (event?.kind === "boss" && event.boss && (!event.done || scared.has("boss"))) {
+  if (!fight && event?.kind === "boss" && event.boss && !event.done) {
     art.drawBossMoth(context, event.boss.x + 0.5, event.boss.y + 2.6, {
       time,
       reducedMotion,

@@ -25,8 +25,10 @@ export const COMBAT = Object.freeze({
   // `dustLife` s), w fazie 2 wezwanie ćm-pyłków, w fazie 3 szarża: świeci `chargeWarn` s, leci `chargeSpeed`
   // przez `chargeTime` s, potem odpoczywa `chargeRest` s.
   bossRadius: 1.1,
-  dustEvery: 2.6,
-  dustSpeed: 3.2,
+  dustEvery: 3.2,
+  dustSpeed: 2.6,
+  dustSafe: 0.45,
+  dustNear: 3.3,
   dustLife: 3,
   chargeWarn: 1,
   chargeSpeed: 9,
@@ -96,7 +98,7 @@ export function createCombat(level, stats, { cozy = false } = {}) {
       cd: 2,
       facing: 1,
       gone: false,
-      summoned: false,
+      called: false,
       charge: null,
     });
   }
@@ -326,15 +328,13 @@ function stepDust(combat, dt, owl, events) {
     cloud.x += cloud.dx * COMBAT.dustSpeed * dt;
     cloud.y += cloud.dy * COMBAT.dustSpeed * dt;
     cloud.life -= dt;
-    if (cloud.life > 0 && dist(cloud.x, cloud.y, owl.x, owl.y) < 0.5 && combat.invuln <= 0) {
+    // Pierwsze `dustSafe` s obłoczek dopiero się rozwija (nie rani) — Sówka tuż przy bossie nie dostaje „za darmo”.
+    const ready = COMBAT.dustLife - cloud.life > COMBAT.dustSafe;
+    if (cloud.life > 0 && ready && dist(cloud.x, cloud.y, owl.x, owl.y) < 0.45 && combat.invuln <= 0) {
       cloud.life = 0;
       combat.invuln = COMBAT.invuln;
-      events.push({
-        type: "hurt",
-        amount: combat.cozy ? 1 : 1 + Math.floor(combat.level / 15),
-        kind: "pylek-bossa",
-        front: true,
-      });
+      // Pyłek bossa — zawsze pół serduszka (da się go ominąć; boli szarża).
+      events.push({ type: "hurt", amount: 1, kind: "pylek-bossa", front: true });
     }
   }
   combat.dust = combat.dust.filter((cloud) => cloud.life > 0);
@@ -356,14 +356,14 @@ function stepBoss(combat, dt, owl, events, isFloor) {
     boss.phase = phase;
     events.push({ type: "bossPhase", phase });
   }
-  if (phase >= 2 && !boss.summoned) {
-    boss.summoned = true;
+  if (phase >= 2 && !boss.called) {
+    boss.called = true;
     const count = combat.rng.int(BOSS.summon.min, BOSS.summon.max);
     for (let index = 0; index < count; index += 1) {
       const angle = (index / count) * Math.PI * 2;
       const hp = foeHp("pylek", combat.level, { cozy: combat.cozy });
       combat.foes.push({
-        index: BOSS_INDEX + 1 + index + (combat.foes.length % 50) * 10,
+        index: BOSS_INDEX + combat.foes.length,
         kind: "pylek",
         x: boss.x + Math.cos(angle) * 1.2,
         y: boss.y + Math.sin(angle) * 0.8,
@@ -436,6 +436,8 @@ function stepBoss(combat, dt, owl, events, isFloor) {
     return;
   }
   boss.cd = COMBAT.dustEvery * (phase === 3 ? 0.8 : 1);
+  // Sówka tuż przy bossie (walka wręcz) — w fazach 1–2 boss nie sypie pyłkiem (ryzyko to wezwane ćmy i szarża).
+  if (phase < 3 && dist(owl.x, owl.y, boss.x, boss.y) < COMBAT.dustNear) return;
   const shots = phase === 1 ? 1 : 2;
   for (let shot = 0; shot < shots; shot += 1) {
     const spread = (shot - (shots - 1) / 2) * 0.35;

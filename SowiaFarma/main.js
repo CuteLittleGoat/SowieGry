@@ -22,18 +22,20 @@ import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/in
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
 import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
-import { EVENTS as MINE_EVENTS, FOSSILS, GEAR, rockHits } from "./data/mine.js";
+import { BOSS, EVENTS as MINE_EVENTS, FOSSILS, GEAR, rockHits } from "./data/mine.js";
 import {
   breakRock,
   chooseSpark,
   drinkPotion,
   hurt as mineHurt,
+  bossVariant,
   defeatBoss,
   deliverPigeon,
   descend,
   drinkSpring,
   finishChamber,
   finishRun,
+  goatFled,
   goatSaved,
   lootTotals,
   mineOf,
@@ -47,6 +49,7 @@ import {
 } from "./sim/mine.js";
 import { LOBBY, bossAt, foeAt, levelScene, lobbyScene, mineSpotAt } from "./world/mine-scene.js";
 import {
+  BOSS_INDEX,
   COMBAT,
   abilityLeft,
   createCombat,
@@ -960,6 +963,7 @@ function mineView() {
     hits,
     fight,
     nose,
+    bossVariant: Math.max(0, BOSS.variants.indexOf(bossVariant(state))),
     blink: Boolean(fight?.invuln > 0) && Math.floor(gameClock() * 10) % 2 === 0,
   };
 }
@@ -1009,6 +1013,7 @@ function showLevel() {
   const run = mineOf(state).run;
   if (run.event && !run.event.done) toast(MINE_EVENTS[run.event.kind].text);
   if (run.offer) mineSheets.sparks(run.offer.choices);
+  refreshMineEvent();
 }
 
 /** Po czynności na poziomie: nowa scena z tego samego ziarna (kamień rozbity, skrzynka otwarta…). */
@@ -1021,6 +1026,7 @@ function rebuildLevel() {
 /** Z kopalni na farmę: Sówka staje przed bramą do Lasu. */
 function leaveMine() {
   fight = null;
+  mineEventBox.hidden = true;
   scene = FARM;
   const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
   owl.warp(stand.x, stand.y);
@@ -1093,6 +1099,7 @@ function mineTap(x, y) {
   }
   if (spot.kind === "wall") return;
   const foe = !fight && level && ["ground", "pickup"].includes(spot.kind) ? foeAt(scene, x, y, { near: true }) : -1;
+  // Boss (K5): stuknięcie w bossa to atak (`foeNear` wyżej); jego kafelki są zajęte — Sówka ląduje obok.
   const boss = level && bossAt(scene, x, y);
   const goal = foe >= 0 ? scene.foes[foe] : { x, y };
   const stand = foe < 0 && !boss && walkable(scene, state, x, y) ? { x, y } : standTile(scene, state, goal.x, goal.y);
@@ -1106,16 +1113,7 @@ function mineTap(x, y) {
 
 function mineAct(spot, foe, boss) {
   if (boss) {
-    const result = defeatBoss(state);
-    if (result.ok) {
-      mineUi.scared.set("boss", 0);
-      play("rekord", { volume: 0.4 });
-      toast(`${result.variant} odlatuje do księżyca! Skrzynia bossa:`);
-      lootToast(result.drops);
-      decorToast(result.decor);
-    }
-    rebuildLevel();
-    offerSparksIfAny();
+    // Bez walki (np. po wygranej) nic się nie dzieje; walka z bossem — stuknięciem w bossa (`engage`).
   } else if (foe >= 0) {
     const result = shooFoe(state, foe);
     if (result.ok) {
@@ -1156,14 +1154,7 @@ function mineAct(spot, foe, boss) {
     }
     rebuildLevel();
   } else if (spot.kind === "goat") {
-    // Obrona kózki przed pająkami — prawdziwe wydarzenie w etapie K5; na razie kózka od razu bezpieczna.
-    const result = goatSaved(state);
-    if (result.ok) {
-      toast("Kózka bezpieczna! W podziękowaniu:");
-      lootToast(result.drops);
-      decorToast(result.decor);
-    }
-    rebuildLevel();
+    toast("Broń kózki! Pająki wychodzą ze szczelin w ścianach — stuknij pająka, zanim dojdzie do kózki.");
   } else if (spot.kind === "eventSpot") eventAct(spot.event);
   refresh();
 }
@@ -1296,7 +1287,25 @@ function handleFight(events) {
     } else if (event.type === "hit") {
       const foe = fight.foes.find((item) => item.index === event.index);
       if (foe) renderer.burst("shoo", foe.x - 0.5, foe.y - 0.5);
-    } else if (event.type === "shooed") {
+    } else if (event.type === "shooed" && (event.summoned || event.goatSpider)) {
+      // Ćmy wezwane przez bossa i pająki z obrony kózki — bez łupów (nie ma ich w układzie poziomu).
+      mineUi.scared.set(event.index, 0);
+      play("hu-hu", { volume: 0.4, pitch: event.goatSpider ? 1.3 : 1 });
+    } else if (event.type === "bossDefeated") bossWon();
+    else if (event.type === "bossPhase") {
+      play("gruchanie", { volume: 0.35, pitch: 0.6 });
+      toast(
+        event.phase === 2
+          ? "Ćma Księżycowa woła na pomoc ćmy-pyłki!"
+          : "Ćma Księżycowa świeci coraz mocniej — gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!",
+      );
+    } else if (event.type === "charge") play("przekop", { volume: 0.3, pitch: 1.6 });
+    else if (event.type === "goatBite") {
+      play("gruchanie", { volume: 0.25, pitch: 2 });
+      refreshMineEvent();
+    } else if (event.type === "goatSaved") goatDone(true);
+    else if (event.type === "goatFled") goatDone(false);
+    else if (event.type === "shooed") {
       const result = shooFoe(state, event.index);
       mineUi.scared.set(event.index, 0);
       play("hu-hu", { volume: 0.45 });
@@ -1315,6 +1324,67 @@ function handleFight(events) {
   markDirty();
 }
 
+/** Wygrana z bossem (K5): skrzynia bossa, ozdoba z wypraw, drabina, Iskierka; boss odlatuje (znika powoli). */
+function bossWon() {
+  mineUi.scared.set(BOSS_INDEX, 0);
+  const result = defeatBoss(state);
+  if (result.ok) {
+    play("rekord", { volume: 0.45 });
+    toast(`${result.variant} odlatuje do księżyca! Skrzynia bossa:`);
+    lootToast(result.drops);
+    decorToast(result.decor);
+    toast("Drabina w dół wysunęła się na środku areny.");
+  }
+  rebuildLevel();
+  refreshMineHud();
+  refreshMineEvent();
+  save({ immediate: true });
+  offerSparksIfAny();
+}
+
+/** Koniec obrony kózki: cała po 45 s — prezent (i ozdoba); bez serduszek — ucieka na powierzchnię, bez kary. */
+function goatDone(saved) {
+  if (saved) {
+    const result = goatSaved(state);
+    if (result.ok) {
+      play("rekord", { volume: 0.4, pitch: 1.2 });
+      toast("Kózka bezpieczna! Meee — w podziękowaniu:");
+      lootToast(result.drops);
+      decorToast(result.decor);
+    }
+  } else if (goatFled(state).ok)
+    toast("Kózka uciekła na powierzchnię — jest cała, nic się nie stało. Tym razem bez prezentu.");
+  rebuildLevel();
+  refreshMineEvent();
+  save({ immediate: true });
+}
+
+// Pasek wydarzenia nad poziomem (K5): siły bossa albo serduszka kózki i czas do końca obrony.
+const mineEventBox = root.querySelector("[data-mine-event]");
+const mineEventName = mineEventBox.querySelector("[data-mine-event-name]");
+const mineEventFill = mineEventBox.querySelector("[data-mine-event-fill]");
+const mineEventNote = mineEventBox.querySelector("[data-mine-event-note]");
+
+/** Odświeża pasek wydarzenia: boss — nazwa i siły; obrona kózki — serduszka i sekundy; inaczej ukryty. */
+function refreshMineEvent() {
+  const boss = fight?.foes.find((foe) => foe.kind === "boss" && !foe.gone);
+  const goat = fight?.goat && !fight.goat.done ? fight.goat : null;
+  const show = scene.kind === "kopalnia" && Boolean(boss || goat);
+  mineEventBox.hidden = !show;
+  if (!show) return;
+  mineEventBox.dataset.kind = boss ? "boss" : "kozka";
+  if (boss) {
+    mineEventName.textContent = bossVariant(state);
+    mineEventFill.style.width = `${Math.max(0, Math.round((boss.hp / boss.max) * 100))}%`;
+    mineEventNote.textContent = boss.phase >= 3 ? "szarżuje!" : boss.phase === 2 ? "woła pomoc" : "";
+  } else {
+    const hearts = Math.max(0, Math.ceil(goat.hp / 2));
+    mineEventName.textContent = `Kózka ${"❤️".repeat(hearts)}`;
+    mineEventFill.style.width = `${Math.max(0, Math.round((goat.hp / goat.max) * 100))}%`;
+    mineEventNote.textContent = `${Math.max(0, Math.ceil(goat.left))} s`;
+  }
+}
+
 /** Krok walki w klatce: ćmy, gwiazdki, atak ciągły na cel, podlatywanie do celu. */
 let barAt = 0;
 function mineFightStep(dt) {
@@ -1323,6 +1393,7 @@ function mineFightStep(dt) {
   if (gameClock() - barAt > 0.25) {
     barAt = gameClock();
     refreshMineBar();
+    refreshMineEvent();
   }
   const here = owl.state();
   handleFight(stepCombat(fight, dt, { x: here.x, y: here.y, facing: here.facing }, { isFloor: mineFloor }));
@@ -2033,7 +2104,11 @@ window.SowiaFarma = Object.freeze({
           slow: fight.slow,
           abilityCd: fight.abilityCd,
           stars: fight.stars.length,
-          foes: fight.foes.map(({ index, kind, x, y, hp, max, state: mode, gone }) => ({
+          dust: fight.dust.length,
+          goat: fight.goat
+            ? { hp: fight.goat.hp, max: fight.goat.max, left: fight.goat.left, done: fight.goat.done }
+            : null,
+          foes: fight.foes.map(({ index, kind, x, y, hp, max, state: mode, gone, phase, charge }) => ({
             index,
             kind,
             x,
@@ -2042,6 +2117,8 @@ window.SowiaFarma = Object.freeze({
             max,
             state: mode,
             gone,
+            phase,
+            charge: charge?.stage || null,
           })),
         }
       : null,
@@ -2067,6 +2144,23 @@ window.SowiaFarma = Object.freeze({
   mineSetHp(hp) {
     if (mineOf(state).run) mineOf(state).run.hp = hp;
     refresh();
+  },
+  /** Testy: wydarzenie na bieżącym poziomie („boss”, „kozka”, „kupiec”, „zagadka”…) — poziom budowany od nowa. */
+  mineEvent(kind, extra = {}) {
+    const run = mineOf(state).run;
+    if (!run || run.level < 1) return false;
+    run.event = { kind, done: false, ...extra };
+    run.cleared = { rocks: [], foes: [], chests: [], pickups: [] };
+    showLevel();
+    return true;
+  },
+  /** Testy: siły bossa (np. 1 — wygrana jednym ciosem) i sekundy obrony kózki. */
+  mineBossHp(hp) {
+    const boss = fight?.foes.find((foe) => foe.kind === "boss");
+    if (boss) boss.hp = hp;
+  },
+  mineGoatLeft(seconds) {
+    if (fight?.goat) fight.goat.left = seconds;
   },
   mineAbility: () => mineAbility(),
   minePotion: (slot) => minePotion(slot),

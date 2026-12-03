@@ -1007,6 +1007,18 @@ export function drawBossMoth(
 }
 
 /** Ostrzeżenie przed szarżą bossa: świecąca strzałka na podłodze od (x0, y0) do (x1, y1). */
+/** Obłoczek pyłku bossa (K5): trzy liliowe kłębki z iskierką; (x, y) — środek. */
+export function drawDustCloud(context, x, y, { time = 0, reducedMotion = false } = {}) {
+  const pulse = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(time * 8 + x);
+  for (const [dx, dy, r] of [
+    [-0.12, 0.03, 0.14],
+    [0.12, 0.04, 0.13],
+    [0, -0.07, 0.16],
+  ])
+    ell(context, x + dx, y + dy, r * pulse, r * pulse, "rgba(217, 200, 255, 0.85)", LINE * 0.5);
+  star(context, x + 0.05, y - 0.05, 0.05, 4, 0.4, "#fff6c4", 0);
+}
+
 export function drawChargeWarning(context, x0, y0, x1, y1, alpha = 1) {
   context.save();
   context.globalAlpha *= alpha;

@@ -113,13 +113,13 @@ test("katalog kopalni: strefy co 10 poziomów, kamienie z łupami w katalogu prz
   assert.equal(POTIONS["mikstura:serduszek"].heal, 4);
 });
 
-test("przeciwnicy: zdrowie rośnie o 10% na poziom, obrażenia +½ serduszka co 15 poziomów, boss 60 na poziomie 5", () => {
+test("przeciwnicy: zdrowie rośnie o 10% na poziom, obrażenia +½ serduszka co 15 poziomów, boss 40 na poziomie 5", () => {
   assert.equal(foeHp("pylek", 1), 2);
   assert.equal(foeHp("lampion", 1), 4);
   assert.equal(foeHp("pancerna", 11), 16);
-  assert.equal(foeHp("boss", 5), 60);
-  assert.equal(foeHp("boss", 10), 90);
-  assert.ok(foeHp("boss", 5, { cozy: true }) < 60);
+  assert.equal(foeHp("boss", 5), 40);
+  assert.equal(foeHp("boss", 10), 60);
+  assert.ok(foeHp("boss", 5, { cozy: true }) < 40);
   assert.equal(foeDamage("pylek", 1), 1);
   assert.equal(foeDamage("pylek", 14), 1);
   assert.equal(foeDamage("pylek", 15), 2);

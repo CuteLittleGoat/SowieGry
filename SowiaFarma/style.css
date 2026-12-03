@@ -848,6 +848,54 @@ button.farma-chip {
   display: none;
 }
 
+/* Pasek wydarzenia nad poziomem (K5): siły bossa albo serduszka kózki i sekundy obrony. */
+.farma-mine-event {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: min(86%, 340px);
+  padding: 6px 10px;
+  color: #fffaf2;
+  font-size: 14px;
+  font-weight: var(--czcionka-pogrubiona);
+  pointer-events: none;
+  background: rgba(36, 26, 48, 0.82);
+  border-radius: 14px;
+  transform: translateX(-50%);
+}
+
+.farma-mine-event[hidden] {
+  display: none;
+}
+
+.farma-mine-event-bar {
+  height: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+}
+
+.farma-mine-event-bar b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b48ce0, #fff3a8);
+  border-radius: 5px;
+  transition: width 0.2s;
+}
+
+.farma-mine-event[data-kind="kozka"] .farma-mine-event-bar b {
+  background: linear-gradient(90deg, #7cd992, #c9f2a6);
+}
+
+.farma-mine-event-name,
+.farma-mine-event-note {
+  white-space: nowrap;
+}
+
 .farma-mine-up {
   min-width: 48px;
   min-height: 48px;

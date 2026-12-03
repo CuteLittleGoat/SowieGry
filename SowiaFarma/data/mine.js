@@ -138,7 +138,7 @@ export const MAX_FOES = 12;
 // poziomach bez bossa — na pewno („licznik pecha”, decyzja z 2026-12-02). Co 3. pokonanie — nowy kolor.
 export const BOSS = Object.freeze({
   name: "Ćma Księżycowa",
-  hp: 60,
+  hp: 40,
   damage: 2,
   every: 5,
   chance: 0.4,

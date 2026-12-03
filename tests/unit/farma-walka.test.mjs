@@ -2,10 +2,13 @@
 // (ostrzeżenie) i dopiero potem rani — Sówka, która odleci, unika rany; po ranie chwila bez ran; Tryb Przytulny —
 // połowa obrażeń; ataki klas (miecz z bliska, bicz na 2, gwiazdka z różdżki na 4 — w locie, pancerna dostaje od gwiazdek
 // połowę), przepędzona ćma odlatuje (zdarzenie `shooed`), umiejętności (Huragan, Gwiezdny deszcz, Nosek raz na poziom),
-// złota ćma ucieka i znika, ćmy nie przelatują przez ściany.
+// złota ćma ucieka i znika, ćmy nie przelatują przez ściany. Etap K5: boss Ćma Księżycowa (pyłek, trzy fazy, wezwane
+// ćmy, szarża z ostrzeżeniem) i obrona kózki przed pająkami (zdarzenia `goatSaved` / `goatFled`).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { foeDamage, foeHp } from "../../SowiaFarma/data/mine.js";
 import {
+  BOSS_INDEX,
   COMBAT,
   createCombat,
   foeNear,
@@ -174,4 +177,129 @@ test("złota ćma ucieka i znika po 20 s; ćmy nie wlatują w ściany; stuknięc
   const tapped = createCombat(level([{ kind: "pylek", x: 6, y: 3 }]), stats());
   assert.equal(foeNear(tapped, 6.6, 3.3), 0);
   assert.equal(foeNear(tapped, 9, 9), -1);
+});
+
+const bossLevel = (levelNo = 5) => ({
+  key: `farma:f-walka:kopalnia:1:${levelNo}`,
+  level: levelNo,
+  foes: [],
+  event: { kind: "boss", done: false, boss: { x: 10, y: 6 } },
+});
+
+test("boss: zdrowie z poziomu, pyłek tylko z daleka (rani po chwili, pół serduszka), z bliska w fazie 1 — bez pyłku", () => {
+  const combat = createCombat(bossLevel(), stats());
+  const boss = foeOf(combat, BOSS_INDEX);
+  assert.equal(boss.hp, foeHp("boss", 5));
+  assert.equal(createCombat(bossLevel(), stats(), { cozy: true }).foes[0].hp, foeHp("boss", 5, { cozy: true }));
+  // Z daleka: obłoczki lecą do Sówki; rana zawsze pół serduszka.
+  const far = run(combat, { x: 3.5, y: 7.5, facing: 1 }, 8);
+  assert.ok(far.some((event) => event.type === "dust"));
+  const dustHurt = far.filter((event) => event.type === "hurt");
+  assert.ok(dustHurt.length > 0);
+  assert.ok(dustHurt.every((event) => event.amount === 1 && event.kind === "pylek-bossa"));
+  // Tuż przy bossie w fazie 1 — bez pyłku (walka wręcz nie jest karana „za darmo”).
+  const near = createCombat(bossLevel(), stats());
+  const owl = { x: 10.5, y: 7.5, facing: 1 };
+  const events = [];
+  for (let step = 0; step < 30 * 8; step += 1) {
+    const foe = foeOf(near, BOSS_INDEX);
+    owl.x = foe.x;
+    owl.y = foe.y + 1;
+    events.push(...stepCombat(near, 1 / 30, owl));
+  }
+  assert.ok(!events.some((event) => event.type === "dust"));
+});
+
+test("boss: faza 2 wzywa 3–5 ćm-pyłków, faza 3 — szarża świeci i dopiero potem rani; pokonany — wezwane odlatują", () => {
+  const combat = createCombat(bossLevel(10), stats());
+  const boss = foeOf(combat, BOSS_INDEX);
+  const owl = { x: 4.5, y: 7.5, facing: 1 };
+  boss.hp = boss.max * 0.6;
+  const second = run(combat, owl, 0.2);
+  assert.ok(second.some((event) => event.type === "bossPhase" && event.phase === 2));
+  const summon = second.find((event) => event.type === "summon");
+  assert.ok(summon && summon.count >= 3 && summon.count <= 5);
+  const summoned = combat.foes.filter((foe) => foe.summoned && !foe.gone);
+  assert.equal(summoned.length, summon.count);
+  // Faza 3: szarża — najpierw ostrzeżenie (`charge`), rana bossa dopiero po `chargeWarn` s.
+  for (const foe of summoned) foe.gone = true;
+  boss.hp = boss.max * 0.3;
+  const third = [];
+  let chargeAt = -1;
+  let hurtAt = -1;
+  for (let step = 0; step < 30 * 20 && hurtAt < 0; step += 1) {
+    for (const event of stepCombat(combat, 1 / 30, owl)) {
+      third.push(event);
+      if (event.type === "charge" && chargeAt < 0) chargeAt = step / 30;
+      if (event.type === "hurt" && event.kind === "boss") hurtAt = step / 30;
+    }
+    // Sówka stoi w miejscu — szarża w nią trafi.
+  }
+  assert.ok(third.some((event) => event.type === "bossPhase" && event.phase === 3));
+  assert.ok(chargeAt >= 0, "szarża");
+  assert.ok(hurtAt >= chargeAt + COMBAT.chargeWarn - 0.05, "rana po ostrzeżeniu");
+  const hurt = third.find((event) => event.type === "hurt" && event.kind === "boss");
+  assert.equal(hurt.amount, foeDamage("boss", 10));
+  // Pokonanie: `bossDefeated`, wezwane ćmy odlatują, pyłek znika.
+  const last = createCombat(bossLevel(), stats());
+  const lastBoss = foeOf(last, BOSS_INDEX);
+  lastBoss.hp = lastBoss.max * 0.5;
+  run(last, { x: 3.5, y: 7.5, facing: 1 }, 4);
+  assert.ok(last.foes.some((foe) => foe.summoned && !foe.gone));
+  lastBoss.hp = 0.5;
+  const hit = owlAttack(last, BOSS_INDEX, { x: lastBoss.x, y: lastBoss.y + 1, facing: 1 }, stats());
+  assert.ok(hit.events.some((event) => event.type === "bossDefeated"));
+  assert.ok(last.foes.every((foe) => foe.gone));
+  assert.equal(last.dust.length, 0);
+});
+
+const goatLevel = (levelNo = 4) => ({
+  key: `farma:f-walka:kopalnia:1:${levelNo}`,
+  level: levelNo,
+  foes: [],
+  event: {
+    kind: "kozka",
+    done: false,
+    goat: { x: 8, y: 6 },
+    cracks: [
+      { x: 2, y: 2 },
+      { x: 14, y: 10 },
+    ],
+  },
+});
+
+test("kózka: pająki ze szczelin idą do kózki i gryzą — bez pomocy kózka ucieka; Sówki nie ranią", () => {
+  const combat = createCombat(goatLevel(), stats());
+  assert.equal(combat.goat.hp, 6);
+  assert.equal(createCombat(goatLevel(), stats({ goat: 2 })).goat.hp, 8);
+  const events = run(combat, { x: 20, y: 20, facing: 1 }, 60);
+  assert.ok(events.some((event) => event.type === "spider"));
+  assert.ok(events.some((event) => event.type === "goatBite"));
+  assert.ok(events.some((event) => event.type === "goatFled"));
+  assert.ok(!events.some((event) => event.type === "goatSaved"));
+  assert.ok(!events.some((event) => event.type === "hurt"));
+  assert.ok(combat.goat.done);
+  assert.ok(combat.foes.every((foe) => foe.gone));
+});
+
+test("kózka: przepędzone pająki (`goatSpider`) — po 45 s kózka uratowana, reszta pająków znika", () => {
+  const combat = createCombat(goatLevel(), stats());
+  const owl = { x: 8.5, y: 7.2, facing: 1 };
+  const events = [];
+  for (let step = 0; step < 30 * 60 && !combat.goat.done; step += 1) {
+    for (const spider of combat.foes.filter((foe) => foe.goatSpider && !foe.gone)) {
+      // Sówka „podlatuje” do pająka i go przegania.
+      owl.x = spider.x;
+      owl.y = spider.y + 0.5;
+      combat.attackCd = 0;
+      const attack = owlAttack(combat, spider.index, owl, stats({ damage: 9 }));
+      events.push(...attack.events);
+    }
+    events.push(...stepCombat(combat, 1 / 30, owl));
+  }
+  assert.ok(events.some((event) => event.type === "shooed" && event.goatSpider));
+  assert.ok(events.some((event) => event.type === "goatSaved"));
+  assert.ok(!events.some((event) => event.type === "goatFled"));
+  assert.ok(combat.time >= 45);
+  assert.ok(combat.foes.every((foe) => foe.gone));
 });
