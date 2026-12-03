@@ -155,13 +155,11 @@ kwiaty w skrzynkach.
 - **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.
 - Sówka nigdy nie traci zdrowia — na farmie **nie ma walki**. Gołębie i dziki zawsze będą tylko do przepędzania.
 
-## Kopalnia (w przygotowaniu)
+## Kopalnia (w budowie)
 
-Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią — jest w budowie. Od 3 grudnia 2026 można
-ją wypróbować w **podglądzie**: dopisz do adresu Farmy **`?kopalnia=1`** (np.
-`https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?kopalnia=1`) i stuknij **bramę do Lasu** w płocie u góry farmy.
-W podglądzie nie ma jeszcze walki — ćma odlatuje po jednym stuknięciu, a Sówka nie traci serduszek; łupy trafiają do
-prawdziwego plecaka. Jak działa kopalnia:
+Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana: na razie nie ma walki — ćma odlatuje po
+jednym stuknięciu, a Sówka nie traci serduszek. Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.

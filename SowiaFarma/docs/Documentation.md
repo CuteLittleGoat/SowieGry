@@ -1615,11 +1615,11 @@ i `skamienialosc:*`): ruda — 3 błyszczące grudki w kolorze rudy (tęczowa �
 grzyb — `glowMushroom` (kurka `#ffb347`, boczniak `#bfe6ff`, podgrzybek `#a8743f`); złoty pyłek — złoty woreczek
 z iskierkami; skamieniałość — kamień z odciśniętą spiralą albo (bursztynowa) kropla bursztynu z cieniem w środku.
 
-## 9e. Kopalnia w grze (etap K3 — podgląd `?kopalnia=1`)
+## 9e. Kopalnia w grze (etap K3)
 
-Kopalnia działa w grze za flagą: `MINE_ON = FEATURES.combat || params.get("kopalnia") === "1"` (`main.js`; walka
-i wydanie — K4–K9, wtedy `FEATURES.combat`). Bez flagi brama do Lasu mówi dalej „Brama do Lasu. Wujek Roman prosił,
-żeby na razie tam nie chodzić.”. Do etapu K4 nie ma walki: stuknięta ćma odlatuje od razu (`shooFoe`), boss —
+Kopalnia jest w normalnej grze od 2026-12-03 (decyzja właściciela: „Nie rób testowych linków. Wrzucaj od razu do
+normalnej gry na Main. Będę testować na żywo.” — wcześniej przez chwilę była za flagą `?kopalnia=1`, usuniętą tego
+samego dnia): brama do Lasu zawsze prowadzi do kopalni. Do etapu K4 nie ma walki: stuknięta ćma odlatuje od razu (`shooFoe`), boss —
 `defeatBoss`, kózka — `goatSaved`, a Sówka nie traci serduszek.
 
 ### 9e.1. Sceny (`world/mine-scene.js`)
@@ -1688,7 +1688,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 
 ### 9e.4. Gra (`main.js`)
 
-- Brama do Lasu (`actAt`, spot `gate`): z flagą → `enterMine()`: zamknięta (`mineOpen` — przed 29. dniem i Rangą 2) —
+- Brama do Lasu (`actAt`, spot `gate`) → `enterMine()`: zamknięta (`mineOpen` — przed 29. dniem i Rangą 2) —
   komunikat „Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można (po pierwszej porze roku albo od
   Rangi 2).”; pierwsze wejście (`unlockMine`) — „Stara kopalnia Wujka Romana! Wujek zostawił Sówce klucz i swój stary
   kilof.”; wyprawa w toku — `showLevel()`; inaczej Przedsionek (Sówka na `LOBBY.entry`) i arkusz `lobby()`.
@@ -1720,7 +1720,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
   bez wieczoru (`evening` 0). Strój: `mineOutfit()` (klasa i zestaw wyprawy, w Przedsionku — wybrana klasa);
   dodatek z Garderoby w kopalni ze strojem — tylko okulary, szalik, plecak, kokardka, muszka, bąbelki (decyzja 8).
   Muzyka: `SCENE_MUSIC.przedsionek` i `.kopalnia` = `farma-dom` (do własnych melodii — K7).
-- Haki testowe (`window.SowiaFarma`): `mineOn()`, `mine()` (kopia `adventure.mine`), `mineScene()` (rodzaj, wymiary,
+- Haki testowe (`window.SowiaFarma`): `mine()` (kopia `adventure.mine`), `mineScene()` (rodzaj, wymiary,
   start, drabina, skrzynia, kamienie, ćmy, skrzynki, grzyby, wydarzenie), `enterMine()`, `mineStart(cls)`,
   `mineSurface()`.
 - Wyprawa w toku zapisuje się przy „Schodzę!”, każdej drabinie w dół i powrocie (zapis od razu) oraz zwykłym zapisem
@@ -1770,7 +1770,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
   szkodników), poziom (kamień → `rock`, Sówka staje obok, po rozbiciu — podłoga i nowa `version`), ćma na kafelku
   i obok palca, przepędzona — już nie.
-- E2E `farma-kopalnia.spec.js` (5 telefonów): bez `?kopalnia=1` brama zamknięta; z flagą — zamknięta przed 29. dniem,
+- E2E `farma-kopalnia.spec.js` (5 telefonów): brama zamknięta przed 29. dniem,
   Przedsionek (pasek kopalni, „Schodzę!” nieaktywne bez klasy, wybór Poszukiwaczki, bicz w slocie broni, różdżka
   „Tylko dla Czarodziejki”), wyprawa (poziom 1, serduszka 4 z 4), kamienie rozbite po uderzeniach, ćmy przepędzone,
   drabina → poziom 2, ↑ → wynik (najgłębiej 2), łupy ×1,5 w plecaku, ta sama wyprawa dziś niemożliwa; wyprawa w toku
@@ -1902,7 +1902,7 @@ W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)**
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
-9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze za flagą `?kopalnia=1`, rozdz. 9e; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

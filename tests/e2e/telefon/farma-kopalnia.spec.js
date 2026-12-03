@@ -1,5 +1,5 @@
-// Sowia Farma — kopalnia, etap K3 (Analiza 9, rozdz. 3 i 8; podgląd z `?kopalnia=1`) na telefonach: bez flagi brama
-// do Lasu dalej zamknięta; z flagą brama prowadzi do Przedsionka (arkusz: karty klas, zestaw ekwipunku, „Schodzę!”),
+// Sowia Farma — kopalnia, etap K3 (Analiza 9, rozdz. 3 i 8; od 2026-12-03 w normalnej grze) na telefonach: brama do
+// Lasu prowadzi do Przedsionka (arkusz: karty klas, zestaw ekwipunku, „Schodzę!”),
 // wybór klasy zapisuje się, „Schodzę!” zaczyna wyprawę (poziom 1, pasek kopalni zamiast dnia i Dziupaków), kamienie
 // pękają od uderzeń i dają łupy, ćmy da się przepędzić (do walki K4 — od razu), drabina prowadzi niżej, ↑ pyta o powrót,
 // wynik wyprawy pokazuje łupy, które trafiają do plecaka; jedna wyprawa dziennie; wyprawa w toku wraca po ponownym
@@ -9,7 +9,7 @@ const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 90_000 });
 
-async function openFarm(page, project, extra = "&kopalnia=1") {
+async function openFarm(page, project, extra = "") {
   await page.goto(cloudUrl("/SowiaFarma/", project, `&ziarno=f-kop-e2e&poranek=0${extra}`), { waitUntil: "load" });
   await waitForCloud(page);
   await page.waitForFunction(() => window.SowiaFarma?.ready?.() && window.SowiaFarma.atlasReady(), null, {
@@ -43,19 +43,6 @@ const tap = (page, x, y) =>
     },
     [x, y],
   );
-
-test("kopalnia bez ?kopalnia=1: brama do Lasu dalej zamknięta", async ({ page }, testInfo) => {
-  const errors = watchErrors(page);
-  await openFarm(page, uniqueProject(testInfo), "");
-  await farm(page, () => window.SowiaFarma.setDay(40));
-  expect(await farm(page, () => window.SowiaFarma.mineOn())).toBe(false);
-  await tapGate(page);
-  await expect(
-    page.locator(".sowie-toast-chip", { hasText: "Wujek Roman prosił, żeby na razie tam nie chodzić." }),
-  ).toBeVisible();
-  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
-  expect(errors).toEqual([]);
-});
 
 test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina, powrót i wynik wyprawy", async ({
   page,
@@ -171,7 +158,7 @@ test("kopalnia K3: wyprawa w toku wraca po ponownym otwarciu gry — ten sam poz
   const errorsAgain = watchErrors(again);
   await page.close();
   page = again;
-  await page.goto(cloudUrl("/SowiaFarma/", project, "&kopalnia=1"), { waitUntil: "load" });
+  await page.goto(cloudUrl("/SowiaFarma/", project), { waitUntil: "load" });
   await waitForCloud(page);
   await page.waitForFunction(() => window.SowiaFarma?.ready?.() && window.SowiaFarma.atlasReady(), null, {
     timeout: 20_000,

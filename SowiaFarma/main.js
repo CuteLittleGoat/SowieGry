@@ -21,7 +21,7 @@ import { stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
-import { FEATURES, GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
+import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
 import { EVENTS as MINE_EVENTS, FOSSILS, GEAR, rockHits } from "./data/mine.js";
 import {
   breakRock,
@@ -145,9 +145,6 @@ const params = new URLSearchParams(location.search);
 const REGISTERED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
 const SAVE_ENABLED = REGISTERED && Boolean(cloud?.savesGame?.(GAME_ID));
 const PREVIEW = !SAVE_ENABLED;
-// Kopalnia (Analiza 9, etap K3): do czasu walki (K4) i wydania (K9) — tylko w podglądzie z `?kopalnia=1`; potem
-// `FEATURES.combat`. Bez flagi brama do Lasu dalej jest zamknięta.
-const MINE_ON = FEATURES.combat || params.get("kopalnia") === "1";
 
 const settings = () => cloud?.profile?.()?.settings || {};
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -617,10 +614,8 @@ function actAt(x, y) {
     if (spot.building.shop) openShop(spot.building.shop);
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
-  else if (spot.kind === "gate") {
-    if (MINE_ON) enterMine();
-    else toast("Brama do Lasu. Wujek Roman prosił, żeby na razie tam nie chodzić.");
-  }
+  // Brama do Lasu prowadzi do kopalni (Analiza 9, etap K3; od 2026-12-03 w normalnej grze — decyzja właściciela).
+  else if (spot.kind === "gate") enterMine();
 }
 
 function useObject(object) {
@@ -1738,8 +1733,7 @@ window.SowiaFarma = Object.freeze({
     markDirty();
   },
   tap: (x, y) => tapTile(x, y),
-  /** Kopalnia (etap K3; w grze z `?kopalnia=1`): stan, scena, wejście, wyprawa, powrót. */
-  mineOn: () => MINE_ON,
+  /** Kopalnia (etap K3): stan, scena, wejście, wyprawa, powrót. */
   mine: () => JSON.parse(JSON.stringify(state.adventure?.mine ?? null)),
   mineScene: () =>
     inMine()
