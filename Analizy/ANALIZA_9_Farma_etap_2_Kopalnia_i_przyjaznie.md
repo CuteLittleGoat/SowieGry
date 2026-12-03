@@ -469,6 +469,29 @@ Czarodziej)”.
   torba-kózka) — zmieniają rysunek, nie działanie.
 - Rysunki strojów będą na obrazku do akceptacji w etapie K2 (makieta tej analizy to tylko rysunek poglądowy).
 
+### 6.5. Klasa premium za Wypluffki — na jedną wyprawę (w przyszłości; zapowiedź z 2026-12-03)
+
+Właściciel: „W przyszłości dodamy za Wypluffki też klasę postaci premium. Będzie do użycia na jedną wyprawę.”
+
+Propozycja (do potwierdzenia przy wdrożeniu — osobny mały etap po K8):
+
+- **Jak działa:** w Sowim Butiku „Wyprawa z klasą premium” — zakup można powtarzać (zapas Sowiego Banku, paczka = 1
+  wyprawa, jak bronie na wyprawy — rozdz. 7.3). Na poziomie 0 karta klasy premium jest czwarta, ze złotą ramką
+  i licznikiem „zostało: N wypraw”; **zejście z poziomu 0 zużywa jedną wyprawę** (powrót z poziomu 0 — nie). Gdy zapas
+  się skończy, karta jest wyszarzona z dopiskiem „W Sowim Butiku”.
+- **Moc jak zwykłe klasy, inna zabawa** (zasada z Analizy 7b, rozdz. 10–11 — bez przewagi za pieniądze, jak Packa:
+  ciekawiej, nie dużo mocniej): podobne serduszka i obrażenia jak trzy klasy z rozdz. 6.2, własna umiejętność,
+  własny strój i własne Iskierki; rekordy i nagrody liczą się normalnie. Klasa premium **nie** daje Iskierek, listków
+  drzewka ani ochrony przed omdleniem (lista „nie sprzedajemy” z rozdz. 7.3 zostaje).
+- **Propozycje postaci** (styl „cute”, do wyboru): **Sowa-Astronautka** (hełm-bańka, plecak odrzutowy — krótki
+  „podskok” nad ćmami, strzela gwiezdnym pyłem; umiejętność „Orbita” — Sówka okrąża pole walki, odpychając ćmy),
+  **Sowa-Piratka** (kapelusz z piórem humbaka, lunetka; armatka z konfetti na 3 kafelki; umiejętność „Abordaż” —
+  przyciąga skrzynki na poziomie), **Sowa-Ogrodniczka-Ninja** (opaska z liścia, konewka-wyrzutnia; umiejętność
+  „Deszczyk” — usypia szkodniki na chwilę). Rekomendacja: Sowa-Astronautka (najłatwiej odróżnić od trzech klas).
+- **W kodzie** (gotowe mechanizmy): `CLASSES` w `SowiaFarma/data/mine.js` z polem `premium: true`, zapas
+  w `shared/meta/wypluffki.js` (`powtarzalny`, `paczka: 1`), odbiór przy wejściu do Farmy jak zapasy W8
+  (`mine.premium` z licznikiem wypraw), sprawdzenie w `startRun`.
+
 ---
 
 ## 7. Ekwipunek, sklepy i nagrody
