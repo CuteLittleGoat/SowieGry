@@ -254,6 +254,8 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   await sheet.locator("[data-mine-go]").click();
   await farm(page, () => window.SowiaFarma.hold(true));
   const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  // Komunikaty w grze idą po jednym (kolejka) — ważny napis może pojawić się dopiero po 2–3 wcześniejszych.
+  const TOAST_WAIT = 12000;
 
   // Boss Ćma Księżycowa: pasek sił z imieniem; ostatni cios — skrzynia bossa, ozdoba z wypraw i Iskierka.
   await farm(page, () => window.SowiaFarma.mineEvent("boss"));
@@ -267,7 +269,7 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(boss.x), Math.floor(boss.y) + 2]);
   await farm(page, (index) => window.SowiaFarma.mineEngage(index), boss.index);
   await farm(page, () => window.SowiaFarma.mineStep(1.5));
-  await expect(toastChip("odlatuje do księżyca")).toBeVisible();
+  await expect(toastChip("odlatuje do księżyca")).toBeVisible({ timeout: TOAST_WAIT });
   await expect(bar).toBeHidden();
   await expect(sheet.getByRole("heading", { name: "Iskierka wyprawy" })).toBeVisible();
   await sheet.locator("[data-spark-take]").first().click();
@@ -285,7 +287,7 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   expect(fight.foes.some((foe) => foe.kind === "pajak" && !foe.gone)).toBe(true);
   await farm(page, () => window.SowiaFarma.mineGoatLeft(0.4));
   await farm(page, () => window.SowiaFarma.mineStep(1));
-  await expect(toastChip("Kózka bezpieczna")).toBeVisible();
+  await expect(toastChip("Kózka bezpieczna")).toBeVisible({ timeout: TOAST_WAIT });
   await expect(bar).toBeHidden();
   run = await farm(page, () => window.SowiaFarma.mine().run);
   expect(run.goats).toBe(1);
@@ -297,10 +299,10 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   await tap(page, spot.x, spot.y);
   await expect(sheet.getByRole("heading", { name: "Kret Wiesław" })).toBeVisible();
   await sheet.locator('[data-merchant-buy="herbatka"]').click();
-  await expect(toastChip("na pasie")).toBeVisible();
+  await expect(toastChip("na pasie")).toBeVisible({ timeout: TOAST_WAIT });
   await expect(page.locator('[data-potion="0"]')).toContainText("1");
   await sheet.locator('[data-merchant-buy="latarka"]').click();
-  await expect(toastChip("od razu w łapce")).toBeVisible();
+  await expect(toastChip("od razu w łapce")).toBeVisible({ timeout: TOAST_WAIT });
   await expect(sheet.locator('[data-merchant="latarka"]')).toContainText("już masz");
   await expect(sheet.locator('[data-merchant-buy="latarka"]')).toBeDisabled();
   expect(await farm(page, () => window.SowiaFarma.state().money)).toBe(80);
@@ -320,11 +322,11 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   await expect(shown).toHaveCount(0);
   for (const symbol of ["gwiazda", "lisc", "ksiezyc", "krysztal"])
     await sheet.locator(`[data-puzzle-symbol="${symbol}"]`).click();
-  await expect(toastChip("Nie ta kolejność")).toBeVisible();
+  await expect(toastChip("Nie ta kolejność")).toBeVisible({ timeout: TOAST_WAIT });
   await expect(shown).toHaveCount(4);
   await sheet.locator("[data-puzzle-ready]").click();
   for (const symbol of order) await sheet.locator(`[data-puzzle-symbol="${symbol}"]`).click();
-  await expect(toastChip("Skrzynia-zagadka otwarta")).toBeVisible();
+  await expect(toastChip("Skrzynia-zagadka otwarta")).toBeVisible({ timeout: TOAST_WAIT });
   await expect(sheet).toBeHidden();
   run = await farm(page, () => window.SowiaFarma.mine().run);
   expect(run.event.done).toBe(true);
