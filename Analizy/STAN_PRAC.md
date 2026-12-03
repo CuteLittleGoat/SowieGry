@@ -1023,5 +1023,5 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   Gałąź ze złotymi liśćmi, Dach-grzybek, Tapeta-galaktyka, Tęczowy dywan, Tęczowy płotek, Skrzynka-sówka, Fontanna
   z sówką i Girlanda świateł (Farma odbiera je sama przy wejściu). Ozdoby F12 trafiły na Main razem z tym balansem.
 - **Zapisane na dalej:** unikatowe ozdoby od wędrownych kupców (Analiza 9, rozdz. 10.7) i więcej kozich odmian roślin
-  (ok. 10%, Kalafior zostaje 20% — Analiza 9, rozdz. 19; tylko w dokumentacji technicznej, nie w instrukcji dla gracza).
-
+  (ok. 10%, Kalafior zostaje 20% — Analiza 9, rozdz. 19; tylko w dokumentacji technicznej, nie w instrukcji dla gracza);
+  klasa postaci premium za Wypluffki na jedną wyprawę (Analiza 9, rozdz. 6.5).
