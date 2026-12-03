@@ -221,6 +221,16 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
 - **Przytulne Gniazdko** ma też ozdoby **farmy**: niebieski, zielony albo fioletowy dach domu, ścieżkę z kamyków albo
   z desek, latarenki przy ścieżce, wiatraczki na płocie i budkę dla ptaków (nie dla gołębi!). Kupiona ozdoba od razu
   pojawia się na farmie; kupione wcześniej można przywrócić przyciskiem „Ustaw”.
+- **Więcej ozdób** (od 3 grudnia 2026): w Gniazdku ozdoby są w grupach **W domu**, **Na farmie**, **W szklarni**
+  i **W Sowiogrodzie**.
+  - **Na farmie:** biały, niebieski albo różowy płotek, czerwona skrzynka na listy albo skrzynka-sówka, ławka przy
+    domu, karmnik dla sikorek, fontanna z sówką albo posąg sowy, huśtawka na drzewie, girlanda świateł na płocie,
+    rabatka kwiatów przy drodze, wycieraczka z sówką i chorągiewki nad ścieżką.
+  - **W szklarni:** miętowa, różowa albo złota rama (widać ją na farmie), lampki pod dachem, drewniana podłoga albo
+    kafelki w kratkę, tabliczka „Szklarnia Sówki” przy drzwiach i zegar.
+  - **W Sowiogrodzie** (Sówka dziękuje miastu): różowe, niebieskie albo żółte kwiaty w donicach na ulicy, chorągiewki
+    nad ulicą, ławka Sówki w porcie i latarnie z koszami kwiatów.
+  - Przy ozdobie, którą widać teraz, jest przycisk **„Zdejmij”** — chowa ją (zostaje Twoja, „Ustaw” przywraca).
 
 **Festyny.** Raz na porę roku, **10. dnia**, w Sowiogrodzie jest festyn: wiosną **Święto Kwiatów**, latem **Festyn
 Humbaka**, jesienią **Festyn Dyni**, zimą **Zimowy Jarmark**. Ulica ma girlandy i lampiony, a stragan w porcie zamienia

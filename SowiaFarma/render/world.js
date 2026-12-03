@@ -18,6 +18,7 @@ import { drawMineActors, drawMineDarkness, paintMineScene } from "./mine.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank } from "../sim/economy.js";
+import { DECOR_SLOTS } from "../data/items.js";
 import { seasonOf } from "../config.js";
 import {
   drawAreaTile,
@@ -176,18 +177,8 @@ export function createWorldRenderer({
       letters ? 1 : 0,
       // Pora roku (F8): trawa, drzewa, las, śnieg na dachach farmy i ulicy.
       seasonOf(state.day || 1),
-      // Wnętrza: meble z Gniazdka, widok za oknem (dzisiejsza pogoda) i prognoza w telewizorze.
-      indoor ? [state.decor?.spanie, state.decor?.tapeta, state.decor?.dywan, state.decor?.lampa].join(",") : "",
-      // Farma: personalizacja z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka — etap F8).
-      scene.kind === "farma"
-        ? [
-            state.decor?.dach,
-            state.decor?.sciezka,
-            state.decor?.latarenki,
-            state.decor?.wiatraczki,
-            state.decor?.budka,
-          ].join(",")
-        : "",
+      // Ozdoby z Gniazdka — wszystkie sloty (dom, farma, szklarnia, Sowiogród; F8 i F12).
+      DECOR_SLOTS.map((slot) => state.decor?.[slot] || "").join(","),
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
       // Kopalnia (etap K3): poziom i to, co na nim zrobiono (rozbite kamienie, otwarte skrzynki, drabina).
       scene.mine ? scene.version : "",
@@ -214,7 +205,8 @@ export function createWorldRenderer({
     else {
       drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
       for (const building of scene.buildings) drawBuilding(paint, building, state);
-      for (const object of objects) drawObject(paint, object, { mail: object.kind === "mailbox" && letters });
+      for (const object of objects)
+        drawObject(paint, object, { mail: object.kind === "mailbox" && letters, decor: state.decor });
       for (const [x, y] of scene.trees) drawTree(paint, x, y);
       drawFarmDecor(paint, scene, state);
     }

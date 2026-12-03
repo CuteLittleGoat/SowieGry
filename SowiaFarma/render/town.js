@@ -27,6 +27,7 @@ import { cloud, goatHead } from "./art/plants.js";
 import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
+import { TOWN_BOX_COLORS, bench, bunting, lampBasket } from "./art/decor.js";
 
 const SKY = Object.freeze({
   slonce: "#bfe8fb",
@@ -270,7 +271,7 @@ const BOX_FLOWERS = Object.freeze({
   jesien: Object.freeze(["#e8a04a", "#d9653b", "#f4c542", "#b05a3a"]),
 });
 
-function flowerBoxes(context, scene, season, grass) {
+function flowerBoxes(context, scene, season, grass, own = null) {
   const y = scene.h - 1;
   context.fillStyle = grass;
   context.fillRect(0, y, scene.w, 1);
@@ -285,7 +286,7 @@ function flowerBoxes(context, scene, season, grass) {
         continue;
       }
       leaf(context, fx, y + 0.42, 0.18, 0.06, flower % 2 ? 0.4 : -0.4, "#5cb85f", { vein: false, lw: LINE * 0.6 });
-      ell(context, fx, y + 0.3, 0.07, 0.07, BOX_FLOWERS[season][(x + flower) % 4], LINE * 0.5);
+      ell(context, fx, y + 0.3, 0.07, 0.07, (own || BOX_FLOWERS[season])[(x + flower) % 4], LINE * 0.5);
     }
     if (season === "zima") roundRect(context, x + 0.22, y + 0.38, 1.56, 0.08, 0.04, "#ffffff", LINE * 0.4);
   }
@@ -548,6 +549,9 @@ export function drawTown(context, scene, state) {
   cobbles(context, scene);
   quayAndPier(context, scene);
   for (const x of LAMPS) lamp(context, x + 0.5);
+  // Ozdoby Sowiogrodu z Gniazdka (F12): kosze kwiatów na latarniach i ławka Sówki na pomoście.
+  if (state.decor?.latarnie) for (const x of LAMPS) lampBasket(context, x + 0.5, 3.3);
+  if (state.decor?.["lawka-port"] && scene.pier) bench(context, scene.pier.x + 1.5, scene.pier.y + 0.85, 1.3);
   const level = rank(state);
   for (const building of scene.buildings) {
     const need = SHOPS[building.shop]?.rank ?? 0;
@@ -559,8 +563,12 @@ export function drawTown(context, scene, state) {
     else if (object.kind === "stall") stall(context, object, state);
     else if (object.kind === "whale") npcWhale(context, object.x + 1, object.y + 1.1);
   }
-  flowerBoxes(context, scene, season, grass);
+  flowerBoxes(context, scene, season, grass, TOWN_BOX_COLORS[state.decor?.donice] || null);
   const festival = festivalToday(state);
+  // Chorągiewki nad ulicą z Gniazdka (F12) — gdy nie ma festynu (w festyn wiszą festynowe).
+  if (state.decor?.["choragiewki-miasto"] && !festival)
+    for (let index = 0; index < LAMPS.length - 1; index += 1)
+      bunting(context, LAMPS[index] + 0.5, LAMPS[index + 1] + 0.5, 2.75, 0.35);
   if (festival)
     festivalDecor(
       context,

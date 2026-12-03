@@ -85,6 +85,8 @@ SowiaFarma/
                         łupy z kopalni (K2)
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Kazik, Kuźnia
   render/art/outfits.js stroje klas na Sówce i ikony ekwipunku kopalni (K2)
+  render/art/decor.js   ozdoby z Gniazdka (F12): ławka, karmnik, fontanna, posąg, huśtawka, girlandy, rabatka, wycieraczka,
+                        skrzynka-sówka, zegar, tabliczka, kosze na latarniach, wzory podłogi szklarni
   render/items.js       ikony ekwipunku z pamięci (płótna po kluczu i rozmiarze)
   ui/texts.js           teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza
   ui/toolbar.js         pasek narzędzi
@@ -96,7 +98,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
@@ -1787,8 +1789,42 @@ time, target: −1, attackCd, abilityCd, nosek, invuln, slow, firstHitFree (Iski
   `mineEngage(index)`, `mineAbility()`, `minePotion(slot)`, `mineGive(id, liczba)`, `mineSetHp(hp)`.
 - `world/owl-controller.js`: `face(direction)` — zwrot bez ruchu.
 
+## 9g. Ozdoby z Przytulnego Gniazdka — farma, szklarnia, Sowiogród (etap F12)
+
+Uwaga właściciela z 2026-12-03: „Dodaj więcej elementów customizacyjnych na farmie, szklarni i w mieście.”
+
+- `DECOR` (data/items.js) — nowe ozdoby (`slot`, `name`, `price`, `cozy: 0`, `place`): farma — `plot:bialy`,
+  `plot:niebieski`, `plot:rozowy` (450), `skrzynka:czerwona` (250), `skrzynka:sowa` (600), `lawka:drewniana` (500),
+  `karmnik:sikorki` (350), `plac:fontanna` (2500), `plac:posag` (1800), `hustawka:drzewo` (700),
+  `girlanda:swiatla` (800), `rabatka:kwiaty` (400), `wycieraczka:sowa` (150), `choragiewki:farma` (500); szklarnia —
+  `rama:mietowa`, `rama:rozowa` (600), `rama:zlota` (1500), `lampki:szklarnia` (500), `podloga:deski`,
+  `podloga:kafelki` (700), `tabliczka:szklarnia` (200), `zegar:szklarnia` (400); Sowiogród (`place: "miasto"`) —
+  `donice:rozowe`, `donice:niebieskie`, `donice:zolte` (500), `choragiewki-miasto:kolorowe` (900), `lawka-port:sowka`
+  (700), `latarnie:kwiaty` (1200). `DECOR_SLOTS` — dopisane sloty (plot, skrzynka, lawka, karmnik, plac, hustawka,
+  girlanda, rabatka, wycieraczka, choragiewki, rama, lampki, podloga, tabliczka, zegar, donice, choragiewki-miasto,
+  lawka-port, latarnie). `DECOR_PLACES` — `{ dom: "W domu", farma: "Na farmie", szklarnia: "W szklarni", miasto: "W
+Sowiogrodzie" }`.
+- Stan: `defaultState` — wszystkie sloty `null` (łóżko — `spanie:lozko`); `loadState` jak dotąd (tylko posiadane
+  ozdoby właściwego slotu). `clearDecor(state, slot)` (sim/economy.js) — chowa ozdobę (`null`; łóżka nie).
+- Gniazdko (`ui/sheets.js`, `store`): ozdoby w grupach z nagłówkiem `li.farma-shop-group` (`data-decor-group` — dom,
+  farma, szklarnia, miasto), przycisk „Kup” / „Ustaw” / „Zdejmij” (ozdoba ustawiona; łóżko — nieaktywny), komunikat
+  „<nazwa> na farmie / w szklarni / w Sowiogrodzie / w domu!” albo „<nazwa> — schowane.”.
+- Rysowanie (`render/art/decor.js`): `FENCE_COLORS` (`#fffaf2`, `#8ec5f0`, `#ffc2d2` — `drawFence`, płoty drewniane),
+  `FRAME_COLORS` (`#a6e8c9`, `#ffc2d2`, `#f4c542` — rama w `drawGreenhouse` na farmie; złota — gwiazdka na szczycie),
+  `MAILBOX_COLORS` (czerwona `#e8465a`; sówka — `owlMailbox`: brązowa sowa na słupku, uszka, oczy, dziobek, szczelina,
+  chorągiewka listu), `TOWN_BOX_COLORS` (kolory kwiatów w donicach ulicy poza zimą). `drawFarmDecor`: chorągiewki
+  nad ścieżką (`bunting` 0,3 → szerokość − 0,3 na rzędzie ścieżki + 0,05), girlanda świateł na płocie (`lightString`
+  co 2 kafelki, bez bramy), ławka (2,1; 20,85), wycieraczka pod drzwiami domu, karmnik na drzewie (0, 23), huśtawka
+  (17,5; 16,75 — pod drzewem 17, 15), rabatka (kolumna 10, rzędy 17–19), fontanna z sówką / posąg (19,5; 19,95),
+  tabliczka „Szklarnia Sówki” przy szklarni. Wnętrze szklarni (`render/interior.js`): podłoga `floorPattern` (deski
+  `#e0b886` w rzędach po ⅓ kafelka albo kratka `#fffaf2` / `#a6e8c9` co ½), lampki pod dachem (`lightString` co 2
+  kafelki na 0,45), zegar na szybie (`wallClock`). Ulica (`render/town.js`): kosze kwiatów na latarniach (`lampBasket`),
+  ławka na pomoście (`bench`), chorągiewki między latarniami (gdy nie ma festynu), kolory kwiatów w donicach.
+- Klucz tła z pamięci (`render/world.js`) — wszystkie sloty `DECOR_SLOTS` (zamiast wyliczanych ręcznie).
+
 ## 10. Style (`style.css`)
 
+- Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy).
 - Pasek walki (K4): `.farma-mine-bar` (siatka: 3 × 0–64 px i reszta min. 64 px — mieści się też w wąskiej kolumnie przy telefonie
   poziomo; `[hidden]` — brak), `.farma-mine-potion` (56 px
   wysokości, zaokrąglenie 16 px, białe tło 0,9; nieaktywny — 0,45; liczba `b` w prawym dolnym rogu, 13 px),
@@ -1841,6 +1877,9 @@ time, target: −1, attackCd, abilityCd, nosek, invuln, slow, firstHitFree (Iski
   „Tylko dla Czarodziejki”), wyprawa (poziom 1, serduszka 4 z 4), kamienie rozbite po uderzeniach, ćmy przepędzone,
   drabina → poziom 2, ↑ → wynik (najgłębiej 2), łupy ×1,5 w plecaku, ta sama wyprawa dziś niemożliwa; wyprawa w toku
   po ponownym otwarciu karty — ten sam poziom, rozbity kamień zostaje.
+- `farma-ozdoby` (F12): katalog (sloty z listy, miejsca, identyfikatory ASCII, ≥ 25 nowych), stan domyślny, Gniazdko
+  sprzedaje wszystko, zakup ustawia, „Zdejmij” chowa (łóżka nie), zapis pamięta, nie kupione nie wchodzi z zapisu;
+  każda ozdoba rysuje się na farmie, w szklarni i w Sowiogrodzie bez błędów i zmienia rysunek; tabliczka z napisem.
 - `farma-walka` (K4): ćma zauważa, podlatuje, świeci i dopiero rani (z przodu), przerwy między ranami ≥ 1 s; unik
   odlotem; daleko — wraca na miejsce; Tryb Przytulny i Twarda skorupka; miecz (2 uderzenia na ćmę-pyłek, odnowienie),
   za daleko, bicz na 2, gwiazdka w locie; pancerna od gwiazdek połowę; bicz z kometą — dwie ćmy; ściana zatrzymuje

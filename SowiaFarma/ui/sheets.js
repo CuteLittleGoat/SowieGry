@@ -15,7 +15,7 @@ import {
   dziupaki,
   reasonText,
 } from "../config.js";
-import { DECOR, PREMIUM_TOOLS, itemInfo } from "../data/items.js";
+import { DECOR, DECOR_PLACES, PREMIUM_TOOLS, itemInfo } from "../data/items.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
 import { autoAct, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
@@ -24,6 +24,7 @@ import { bagCapacity, bagStatus, canAdd, chestCapacity, groupItems, slotsUsed } 
 import { UPGRADES } from "../data/upgrades.js";
 import {
   buy,
+  clearDecor,
   deliverOrder,
   festivalToday,
   joinFestival,
@@ -646,7 +647,18 @@ export function createSheets(ctx) {
     const full = fullBagNote(offers);
     if (full) content.append(full);
     if (!offers.length) list.append(el("li", "farma-empty", "Na razie nic tu nie ma."));
+    let group = null;
     for (const offer of offers) {
+      // Przytulne Gniazdko (F12): ozdoby w grupach — w domu, na farmie, w szklarni, w Sowiogrodzie.
+      if (offer.kind === "decor") {
+        const place = DECOR[offer.key]?.place || "dom";
+        if (place !== group) {
+          group = place;
+          const heading = el("li", "farma-shop-group", DECOR_PLACES[place] || place);
+          heading.dataset.decorGroup = place;
+          list.append(heading);
+        }
+      }
       const item = el("li", "farma-item");
       item.append(
         offerPic(offer),
@@ -672,16 +684,21 @@ export function createSheets(ctx) {
           ),
         );
       } else if (offer.kind === "decor") {
+        const slot = DECOR[offer.key]?.slot;
+        const wearing = offer.owned && state.decor[slot] === offer.key;
+        const where =
+          { farma: "na farmie", szklarnia: "w szklarni", miasto: "w Sowiogrodzie" }[DECOR[offer.key]?.place] ||
+          "w domu";
         item.append(
           button(
-            offer.owned ? "Ustaw" : "Kup",
+            wearing && slot !== "spanie" ? "Zdejmij" : offer.owned ? "Ustaw" : "Kup",
             () => {
-              const where = DECOR[offer.key]?.place === "farma" ? "na farmie" : "w domu";
-              if (offer.owned) say(setDecor(ctx.state(), offer.key), `${offer.name} ${where}!`);
+              if (wearing && slot !== "spanie") say(clearDecor(ctx.state(), slot), `${offer.name} — schowane.`);
+              else if (offer.owned) say(setDecor(ctx.state(), offer.key), `${offer.name} ${where}!`);
               else say(buy(ctx.state(), shopId, offer.key), `${offer.name} ${where}!`);
               store(shopId);
             },
-            { data: { buy: offer.key } },
+            { disabled: wearing && slot === "spanie", data: { buy: offer.key } },
           ),
         );
       } else {
