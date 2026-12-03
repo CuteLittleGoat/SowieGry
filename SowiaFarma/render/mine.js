@@ -127,7 +127,7 @@ export function drawMineActors(
   if (fight) {
     // Śluz ślimaków (K5b) — pod stworzeniami.
     for (const spot of fight.slime || [])
-      forest.drawSlime(context, spot.x, spot.y + 0.25, spot.life / COMBAT.slimeLife);
+      forest.drawSlime(context, spot.x, spot.y + 0.32, spot.life / COMBAT.slimeLife);
     // Walka (etap K4): ćmy w swoich położeniach (latają poza siatką), świecące przed atakiem, przepędzone — odlatują.
     for (const foe of fight.foes) {
       const fading = scared.get(foe.index);

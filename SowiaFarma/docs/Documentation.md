@@ -2172,12 +2172,13 @@ Styl naklejek z `kit.js` (kontur `#3b2f4a`, pastele, białe połyski, oczka „c
 #e8f0f4`. Listki ściółki: `#e8a04a`, `#d9734a`, `#f2c05a`, `#b8c86a`.
 - `paintForestFloor(context, x, y, zone)` — szachownica `floor`/`floor2`, 0–2 opadłe listki (`leaf` 0,14 × 0,05,
   `hash` kafelka), kępka trawy (45%: trzy kreski 0,12 w odcieniu `shade(floor, −0,22)`), na Polanie świetlików (30%)
-  świetlik — poświata `#fff1a8` (promień 0,16) i kropka `#fffbe0`; w Mglistym borze (30%) — mgiełka (biała elipsa
-  0,42 × 0,09, krycie 0,45).
+  świetlik — poświata `#fff1a8` (promień 0,16) i kropka `#fffbe0`; w Mglistym borze (30%) — mgiełka `mist` (miękka
+  smuga 0,6 × 0,16, biel 0,4 w środku → przezroczysta). `mist(context, cx, cy, rx, ry, alpha)` — eliptyczna poświata
+  bez brzegów: `translate`, `scale(1, ry / rx)`, gradient kołowy o promieniu `rx` od `rgba(#fff, alpha)` do 0.
 - `paintForestWall(context, x, y, zone, { floorBelow, floorAbove, floorLeft, floorRight })` — tło `canopy`, kępka
   korony `canopyClump` (trzy elipsy `canopy`/`canopy2`, czasem połysk); z ściółką poniżej — od przodu pień (0,2 ×
   0,55, `trunk`), dwa krzaki `bush` u stóp i ozdoba strefy (paprocie — 4 liście `accent`, świetliki — dwie poświaty,
-  mgła — biała smuga); z ściółką powyżej / z boku — kontur krawędzi.
+  mgła — `mist` 0,65 × 0,14, krycie 0,45 u stóp); z ściółką powyżej / z boku — kontur krawędzi.
 - `paintForest(context, level, zone)` — cały poziom z `level.tiles` (podłoga — ściółka, reszta — ściana z sąsiadami).
 - Łupy: `forestMushroom(context, x, y, size, id)` (opieńki — kępka trzech miodowych kapeluszy `#d9a04a` na nóżkach
   `#f3e2c0`; kurka — pomarańczowy lejek `#ffb347` z falbanką `#ffc76b` i żyłkami `#e8952e`; prawdziwek — pękata nóżka
@@ -2224,7 +2225,7 @@ time, reducedMotion, size = 2,4, scared })` — fazy 1–2: wielka gąsienica (6
   `forest.drawForestPickup`; w Przedsionku drogowskaz `forest.drawSignpost(sign.x + 0,5, sign.y + 0,45)` z kolorami
   `SIGN_COLORS` (kopalnia `#c9c3d3`, las `#8ed16a`, grota `#8fc3ff`, lochy `#e8a0a0`) i kłódkami dla nieotwartych.
 - `drawMineActors` — w lesie pęknięte przeszkody `drawObstacle(…, { crack })`; śluz (`fight.slime`) pod stworzeniami
-  (`drawSlime(x, y + 0,25, life / slimeLife)`); szkodniki z `PESTS` (mszyca, ślimak, gąsienica) — `drawPest(foe.x,
+  (`drawSlime(x, y + 0,32, life / slimeLife)` — na wysokości stópki ślimaka); szkodniki z `PESTS` (mszyca, ślimak, gąsienica) — `drawPest(foe.x,
 foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMoth`; boss w lesie — `drawQueen` (zamiast
   `drawBossMoth`, te same opcje), listki — `drawLeafShot` (zamiast `drawDustCloud`). Bez walki szkodniki stoją na
   kafelkach (`drawPest(x + 0,5, y + 0,85)`).
@@ -2243,7 +2244,7 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
 - `main.js`: `runPlace()`, `inForest()`, `placeBoss()` (`PLACE_BOSS` miejsca wyprawy — indeks koloru bossa
   w `mineView`), `ladderToast()` („Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!” /
   „Wszystkie ćmy przepędzone — …”); `enterMine` — `lobbyScene(state)`; napis wydarzenia przy wejściu na poziom —
-  `eventInfo(kind, run.place).text`; drogowskaz (`sign`) otwiera arkusz Przedsionka. Fazy bossa: las — „<nazwa> woła
+  `eventInfo(kind, run.place).text`; drogowskaz (`sign`) otwiera arkusz Przedsionka. Fazy bossa (zdarzenie `bossPhase` od razu odświeża pasek wydarzenia — `refreshMineEvent`): las — „<nazwa> woła
   na pomoc gąsieniczki!” / „<nazwa> zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć
   w bok!”, kopalnia — z nazwą wariantu (`bossVariant`). Wygrana: „<nazwa> odfruwa w korony drzew! Skrzynia bossa:”.
   `tellOnce(key, text)` — podpowiedź raz na wyprawę (`<nr wyprawy>:<key>`): `breed` — dźwięk „hu-hu” (0,25, wysokość

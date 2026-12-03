@@ -1369,6 +1369,7 @@ function handleFight(events) {
     } else if (event.type === "bossDefeated") bossWon();
     else if (event.type === "bossPhase") {
       play("gruchanie", { volume: 0.35, pitch: 0.6 });
+      refreshMineEvent();
       const name = bossVariant(state);
       if (inForest())
         toast(

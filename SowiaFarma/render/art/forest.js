@@ -102,12 +102,20 @@ export function paintForestFloor(context, x, y, zone) {
     context.restore();
     ell(context, fx, fy, 0.025, 0.025, "#fffbe0", 0);
   }
-  if (zone === "mglisty" && hash(x, y, 71) < 0.3) {
-    context.save();
-    context.globalAlpha = 0.45;
-    ell(context, x + 0.5, y + 0.55, 0.42, 0.09, "#ffffff", 0);
-    context.restore();
-  }
+  if (zone === "mglisty" && hash(x, y, 71) < 0.3) mist(context, x + 0.5, y + 0.55, 0.6, 0.16, 0.4);
+}
+
+/** Miękka smuga mgły: eliptyczna poświata bez brzegów (biel `alpha` w środku → przezroczysta). */
+function mist(context, cx, cy, rx, ry, alpha) {
+  context.save();
+  context.translate(cx, cy);
+  context.scale(1, ry / rx);
+  const glow = context.createRadialGradient(0, 0, 0, 0, 0, rx);
+  glow.addColorStop(0, rgba("#ffffff", alpha));
+  glow.addColorStop(1, rgba("#ffffff", 0));
+  context.fillStyle = glow;
+  context.fillRect(-rx, -rx, rx * 2, rx * 2);
+  context.restore();
 }
 
 /** Kępka liści korony (wierzch ściany): trzy kółka w odcieniach zieleni z połyskiem. */
@@ -170,12 +178,7 @@ export function paintForestWall(
         context.fillRect(x + dx - 0.12, y + dy - 0.12, 0.24, 0.24);
         context.restore();
       }
-    } else if (zone === "mglisty" && deco < 0.6) {
-      context.save();
-      context.globalAlpha = 0.5;
-      ell(context, x + 0.5, y + 0.96, 0.5, 0.07, "#ffffff", 0);
-      context.restore();
-    }
+    } else if (zone === "mglisty" && deco < 0.6) mist(context, x + 0.5, y + 0.95, 0.65, 0.14, 0.45);
   } else if (floorAbove)
     stroke(
       context,
