@@ -28,6 +28,7 @@ import {
   LEVEL_SIZE,
   MAX_FOES,
   MINE_OPEN,
+  MERCHANT,
   MINE_SEEDS,
   MOTH_IDS,
   MUSHROOMS,
@@ -992,6 +993,71 @@ export function deliverPigeon(state) {
   finishEvent(run);
   state.town.hearts += 1;
   return { ok: true, drops: grant(state, run, [["dziupaki", 25 * (level.zone.index + 1)]]) };
+}
+
+/**
+ * Oferta Kreta Wiesława na bieżącym poziomie (wydarzenie „kupiec”): [{ key, id, price, left, reason }] — `left` sztuk
+ * jeszcze na tym spotkaniu, `reason` — czemu nie można kupić („juz-jest”, „wyprzedane”, „za-malo-dziupakow”) albo null.
+ */
+export function merchantOffers(state) {
+  const run = activeRun(state);
+  if (!run || run.event?.kind !== "kupiec") return [];
+  const mine = mineOf(state);
+  const bought = isObject(run.event.bought) ? run.event.bought : {};
+  const offers = [];
+  const seeds = MINE_SEEDS.filter((id) => plantById(id));
+  for (const [key, offer] of Object.entries(MERCHANT)) {
+    let id = offer.id;
+    if (key === "nasiona") {
+      if (!seeds.length) continue;
+      id = `nasiona:${seeds[(run.no + run.level) % seeds.length]}`;
+    }
+    const left = Math.max(0, offer.limit - (Number(bought[key]) || 0));
+    let reason = null;
+    if (GEAR[id] && owns(mine, id)) reason = "juz-jest";
+    else if (!left) reason = "wyprzedane";
+    else if (state.money < offer.price) reason = "za-malo-dziupakow";
+    offers.push({ key, id, price: offer.price, left, reason });
+  }
+  return offers;
+}
+
+/**
+ * Zakup u Kreta Wiesława: Dziupaki z sakiewki farmy od razu. Herbatka — do Skrzyni górniczej i na wolne miejsce pasa
+ * (gdy jeszcze jej tam nie ma); latarka — do Skrzyni górniczej, a gdy druga ręka jest pusta i klasa może ją nosić —
+ * od razu w łapce (więcej światła). → { ok, id, equipped, belt } albo { ok: false, reason }.
+ */
+export function buyFromMerchant(state, key) {
+  const offer = merchantOffers(state).find((item) => item.key === key);
+  if (!offer) return { ok: false, reason: "nic-tu-nie-ma" };
+  if (offer.reason) return { ok: false, reason: offer.reason };
+  const run = activeRun(state);
+  const mine = mineOf(state);
+  state.money -= offer.price;
+  run.event.bought = { ...(isObject(run.event.bought) ? run.event.bought : {}) };
+  run.event.bought[key] = (Number(run.event.bought[key]) || 0) + 1;
+  let equipped = false;
+  let belt = false;
+  if (offer.id.startsWith("nasiona:")) gain(run, offer.id, 1);
+  else {
+    mine.stash[offer.id] = (mine.stash[offer.id] || 0) + 1;
+    if (POTIONS[offer.id] && !run.loadout.pas.includes(offer.id)) {
+      const slot = run.loadout.pas.indexOf(null);
+      if (slot >= 0) {
+        run.loadout.pas[slot] = offer.id;
+        belt = true;
+      }
+    }
+    const gear = GEAR[offer.id];
+    if (gear && !run.loadout[gear.slot] && canUse(run.cls, offer.id)) {
+      run.loadout[gear.slot] = offer.id;
+      // Zestaw klasy też — na następnej wyprawie latarka będzie w łapce.
+      const saved = mine.loadouts[run.cls];
+      if (saved && !saved[gear.slot]) saved[gear.slot] = offer.id;
+      equipped = true;
+    }
+  }
+  return { ok: true, id: offer.id, equipped, belt };
 }
 
 /** Skrzynia-zagadka: ułożenie 4 znaków w kolejności z rysunku. Błąd — bez kary, można próbować dalej. */

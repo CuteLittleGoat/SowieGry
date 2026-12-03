@@ -85,7 +85,7 @@ SowiaFarma/
   render/world.js       składanie klatki świata (farma albo wnętrze), podgląd zasięgu urządzeń
   render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla,
                         łupy z kopalni (K2)
-  render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Kazik, Kuźnia
+  render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/outfits.js stroje klas na Sówce i ikony ekwipunku kopalni (K2)
   render/art/decor.js   ozdoby z Gniazdka (F12): ławka, karmnik, fontanna, posąg, huśtawka, girlandy, rabatka, wycieraczka,
                         skrzynka-sówka, zegar, tabliczka, kosze na latarniach, wzory podłogi szklarni; F13: kryształki,
@@ -1351,14 +1351,14 @@ serduszko).
   20, `armor: "front"`), `usypiajaca` „Ćma usypiająca” (5, 1, 1, 20, 15, `sleep: 3`), `cienia` „Ćma cienia” (6, 2, 1.2,
   30, 15, `blink`), `pajak` „Pająk” (2, 1, 0.8, 1, 0, `goat`), `zlota-cma` „Złota ćma” (3, 0, 2.2, 3, 0, `flees: 20`).
   `MOTH_IDS` — z wagą > 0. `FOE_GROWTH = 0.1`, `DAMAGE_STEP = 15`, `MAX_FOES = 12`.
-- `foeHp(kind, level, {cozy})` = `max(1, round(hp × (1 + 0.1 × (level − 1))))`; boss: `round(60 × (1 + 0.1 ×
+- `foeHp(kind, level, {cozy})` = `max(1, round(hp × (1 + 0.1 × (level − 1))))`; boss: `round(40 × (1 + 0.1 ×
 max(0, level − 5)))`, w Trybie Przytulnym × 0,75. `foeDamage(kind, level, {cozy})` = `damage + floor(level / 15)`
   (0 dla złotej ćmy); Tryb Przytulny — `max(1, floor(d / 2))`.
-- `BOSS = { name: "Ćma Księżycowa", hp: 60, damage: 2, every: 5, chance: 0.4, pity: 2, phases: [0.66, 0.33], summon:
+- `BOSS = { name: "Ćma Księżycowa", hp: 40, damage: 2, every: 5, chance: 0.4, pity: 2, phases: [0.66, 0.33], summon:
 {3–5}, variants: ["Ćma Księżycowa", "Ćma Słoneczna", "Ćma Tęczowa", "Ćma Gwiezdna"] }`.
 - `EVENT_FROM = 3`, `EVENT_CHANCE = 1/3`, `EVENTS` (`weight`; `spark` — po wydarzeniu Iskierka): `boss` (0, iskierka),
   `kozka` „Obroń kózkę przed pająkami” (20, `seconds: 45`), `komnata` „Kryształowa komnata” (10, iskierka), `kupiec`
-  „Wędrowny kupiec — Kret Kazik” (10), `zrodelko` „Źródełko” (10, iskierka), `golab` „Zgubiony gołąb pocztowy” (8),
+  „Wędrowny kupiec — Kret Wiesław” (10), `zrodelko` „Źródełko” (10, iskierka), `golab` „Zgubiony gołąb pocztowy” (8),
   `zagadka` „Skrzynia-zagadka” (10), `zlota-cma` „Złota ćma” (6), `grzybowy-deszcz` „Grzybowy deszcz” (12, tylko strefa
   `grzybowa`), `tunel` „Zawalony tunel” (8, `skip: 2`), `ciemny` „Ciemny poziom” (8); każde ma `text` (napis u góry
   poziomu, np. „Słychać szelest… pająki!”). `PUZZLE_SYMBOLS = ["ksiezyc", "gwiazda", "lisc", "krysztal"]`.
@@ -1590,7 +1590,7 @@ z Playwrighta rysuje te same funkcje co gra; pliki podaje `page.route` z dysku, 
 { variant, phase, charge, time, reducedMotion, size = 2.4, scared })` — poświata w fazie 3 i przy `charge`,
   skrzydła z brzegiem i znakami, puszysta kryza (9 kłębków), korona z pierzastych czułków, w fazie 3 — zmarszczone
   brwi. `drawChargeWarning(context, x0, y0, x1, y1)` — przerywana świecąca strzałka na podłodze.
-- `drawMole(context, x, y, { size, cart })` — Kret Kazik (aksamitny `#6b5a6e`, różowy nosek, okularki, łapki) z
+- `drawMole(context, x, y, { size, cart })` — Kret Wiesław (aksamitny `#6b5a6e`, różowy nosek, okularki, łapki) z
   wózkiem (koła, herbatka, latarka, torebka nasion). `drawForge(context, x, y, w, h, { time, open })` — Kuźnia: komin
   z dymkiem, dach `#8a5a3b`, kamienne ściany, szyld „Kuźnia” z kowadłem, palenisko w oknie (gradient ognia), drzwi,
   kowadło. `forgeApron(context, x, y)` — skórzany fartuch na `npcGoat` (Koza Bogna).
@@ -1663,7 +1663,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
   tablica rekordów; poziom: otwarta drabina w dół, potem (rzędami z góry) kamienie, skrzynki (otwarte / zamknięte),
   grzyby, źródełko i skrzynia zagadki.
 - `drawMineActors(context, scene, { time, reducedMotion, scared, hits, atlas })` — co klatkę: Przedsionek — ognisko
-  (`drawCampfire`, migotanie); poziom — kamienie z pęknięciami (`hits`: indeks → 0–1), Kret Kazik, gołąb z listem,
+  (`drawCampfire`, migotanie); poziom — kamienie z pęknięciami (`hits`: indeks → 0–1), Kret Wiesław, gołąb z listem,
   kózka (`kozka-tarcza` z atlasu — dodana do `FARMA_SPRITES`), ćmy i pająki (`scared`: indeks → 0–1 — odlatują
   i bledną), boss (`"boss"` w `scared`).
 - `drawMineDarkness(context, scene, owl, rect, light)` — poza Przedsionkiem: gradient od `0,6 × r` do `2,2 × r`
@@ -1743,7 +1743,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 ## 9f. Walka w kopalni (etap K4)
 
 Od K4 ćmy latają i atakują, a Sówka walczy bronią swojej klasy (Analiza 9, rozdz. 4). Przeciwnicy nie giną — ćma bez
-sił odlatuje w chmurce pyłku (łupy: `shooFoe`). Boss, obrona kózki, kupiec i zagadka — K5 (do tego czasu jak w K3).
+sił odlatuje w chmurce pyłku (łupy: `shooFoe`). Boss, obrona kózki, kupiec i zagadka — rozdz. 9i (etap K5).
 
 ### 9f.1. Krok walki (`sim/combat.js`)
 
@@ -1927,6 +1927,125 @@ i Kózka-maskotka zostają „Wkrótce” (brak rysunku w grze).
 - Gałąź ze złotymi liśćmi (`sleepSpot`) — kształt gałęzi, liście `#f4c542` i trzy iskierki. Ulica: `flowerBoxes`
   z `crystals` — kryształki w kolorach `TOWN_BOX_COLORS["donice:krysztaly"]` o każdej porze roku (także zimą).
 
+## 9i. Wydarzenia w kopalni — boss, obrona kózki, Kret Wiesław, skrzynia-zagadka (etap K5)
+
+Od K5 wydarzenia z Analizy 9 (rozdz. 4.4, 5.2, 5.3) dzieją się naprawdę: z bossem i pająkami Sówka walczy w zwykłej
+walce (rozdz. 9f), u kupca kupuje, a zagadkę rozwiązuje w arkuszu. Wędrowny kupiec nazywa się **Kret Wiesław** (uwaga
+właściciela N4u z 2026-12-03 — wcześniej „Kret Kazik”). `BOSS.hp` = 40 (było 60 — strojenie K5).
+
+### 9i.1. Boss Ćma Księżycowa (`sim/combat.js`)
+
+- Stałe w `COMBAT`: `bossRadius` 1,1 (boss jest „gruby” — dolicza się do zasięgu i stuknięć), `dustEvery` 3,2 s,
+  `dustSpeed` 2,6 kafelka/s, `dustSafe` 0,45 s (świeży obłoczek jeszcze nie rani), `dustNear` 3,3 (Sówka bliżej —
+  w fazach 1–2 bez pyłku), `dustLife` 3 s, `chargeWarn` 1 s, `chargeSpeed` 9 kafelków/s, `chargeTime` 0,6 s,
+  `chargeRest` 1,6 s. `BOSS_INDEX = 1000` (indeks bossa w walce; wezwane ćmy — `BOSS_INDEX + liczba przeciwników`
+  w chwili wezwania), pająki kózki — `2000 + numer`.
+- `createCombat`: wydarzenie `boss` (niezrobione, z `event.boss`) dodaje `{ index: 1000, kind: "boss", x: boss.x + 0,5,
+y: boss.y + 1,5 (home — to samo), hp = max = foeHp("boss", poziom, cozy), state: "boss", phase: 1, t: 0, cd: 2,
+facing: 1, gone: false, called: false, charge: null }`; walka ma też `dust: []`.
+- `stepBoss` (co krok, po ćmach): najpierw `stepDust` — obłoczki lecą `dustSpeed`, tracą życie; po `dustSafe` s
+  obłoczek bliżej niż 0,45 od Sówki rani: `hurt { amount: 1 (zawsze pół serduszka), kind: "pylek-bossa", front: true }`
+  i znika. Faza z udziału sił: ≤ 0,33 — 3, ≤ 0,66 — 2, inaczej 1 (zmiana → `bossPhase { phase }`). Faza ≥ 2 i jeszcze
+  bez wezwania — `called = true`, 3–5 ćm-pyłków (`rng.int(BOSS.summon.min, max)`) w kole (1,2 × 0,8) wokół bossa,
+  `state: "chase"`, `summoned: true`, `cd: 1 + i × 0,3` → `summon { count }`. Szarża (`charge`): `warn` przez
+  `chargeWarn` s → `go`: boss leci `chargeSpeed` w zapisanym kierunku przez `chargeTime` s (ściana — koniec), Sówka
+  bliżej niż 0,9 i bez `invuln` → `hurt { amount: foeDamage("boss", poziom, cozy), kind: "boss", front: true }`
+  i `invuln`; potem `rest` `chargeRest` s. Bez szarży boss krąży ósemką wokół domu (`sin(0,6t) × 2,2`,
+  `sin(1,2t) × 0,9`, dojście `min(1, 2dt)`), `cd` w dół; przy `cd ≤ 0`: w fazie 3 z szansą 0,6 — szarża
+  (`charge { stage: "warn", t, dx, dy }` w stronę Sówki, `cd` 1, zdarzenie `charge`), inaczej `cd = dustEvery`
+  (× 0,8 w fazie 3) i — gdy Sówka dalej niż `dustNear` albo faza 3 — 1 obłoczek (faza 1) lub 2 (rozrzut ±0,175 rad)
+  z `(boss.x, boss.y + 0,3)` w stronę Sówki → `dust`.
+- `hurtFoe` bossa bez sił: `gone`, wezwane ćmy odlatują razem z nim, pyłek znika → `bossDefeated` (zwykłe ćmy —
+  `shooed { index, kind, summoned, goatSpider }`).
+- Strojenie (symulator bez uników przed pyłkiem, tylko przed szarżą, sprzęt startowy, poziom 5): Wojowniczka ok. 30 s
+  i 2,5 połówki serduszka ran, Czarodziejka 25 s / 3,9, Poszukiwaczka 38 s / 4,6; wygrywa każda klasa.
+
+### 9i.2. Obrona kózki (`sim/combat.js`)
+
+- `COMBAT`: `spiderEvery` 3,5 s, `spiderMax` 6, `biteEvery` 1,5 s, `goatDelay` 2,5 s.
+- `createCombat`: wydarzenie `kozka` (niezrobione, z `event.goat`) → `combat.goat = { x, y (środek kafelka), hp = max
+= (GOAT.hearts + stats.goat / 2) × 2 (3 serduszka; amulet „Kozi dzwoneczek” — więcej), left = EVENTS.kozka.seconds
+(45) + goatDelay, spawn = goatDelay, cracks (szczeliny + 0,5), spiders: 0, done: false }`, inaczej `null`.
+- `stepGoat`: `left` i `spawn` w dół; gdy `spawn ≤ 0`, zostało > 3 s, są szczeliny i żywych pająków < `spiderMax` —
+  pająk z losowej szczeliny (`index 2000 + n`, `kind: "pajak"`, `goatSpider: true`, `hp = foeHp("pajak", poziom,
+cozy)`, `state: "goat"`, `cd: biteEvery`) → `spider`. Pająk idzie do kózki (`FOES.pajak.speed` 0,8, × 0,75
+  w Trybie Przytulnym), przy kózce (≤ 0,55) co `biteEvery` gryzie: `goat.hp − 1` → `goatBite { hp }`. Pająki nie
+  atakują Sówki. Kózka bez serduszek — `done`, pająki znikają → `goatFled`; czas minął — `done`, pająki znikają →
+  `goatSaved`.
+- Symulacja (bot przegania najbliższy kózki pająk): Wojowniczka i Czarodziejka ratują kózkę prawie zawsze na
+  poziomach 3–25; bez pomocy kózka ucieka (0–3 na 20).
+
+### 9i.3. Kret Wiesław — wędrowny kupiec (`data/mine.js`, `sim/mine.js`)
+
+- `MERCHANT = { herbatka: { id: "mikstura:herbatka", price: 60, limit: 3 }, latarka: { id: "reka:latarka", price:
+360, limit: 1 }, nasiona: { price: 120, limit: 1 } }` — ceny w Dziupakach, `limit` — sztuk na jedno spotkanie.
+- `merchantOffers(state)` — bez wyprawy albo poza wydarzeniem `kupiec` → `[]`; inaczej po kolei `herbatka`,
+  `latarka` i (tylko gdy rośliny z kopalni są w grze — `MINE_SEEDS` z `plantById`) `nasiona` (`nasiona:<id>`, id
+  z `(run.no + run.level) % liczba`): `{ key, id, price, left = limit − event.bought[key], reason }`, `reason` —
+  „juz-jest” (rzecz kopalni, którą Sówka już ma — `owns`), „wyprzedane”, „za-malo-dziupakow” albo `null`.
+- `buyFromMerchant(state, key)` → `{ ok, id, equipped, belt }` albo `{ ok: false, reason }` („nic-tu-nie-ma” — brak
+  oferty): `state.money −= price`, `run.event.bought[key] += 1` (zostaje w zapisie wyprawy); nasiona — do łupów
+  wyprawy (`gain`); reszta — `mine.stash[id] + 1`; mikstura, której nie ma na pasie wyprawy — na pierwsze wolne
+  miejsce pasa (`belt: true`); rzecz z pustym slotem klasy, która może jej używać — od razu w zestawie wyprawy
+  i w zestawie klasy na następne wyprawy (`equipped: true`, latarka — od razu więcej światła).
+- Powód „wyprzedane” w `REASONS` (`config.js`): „Kret Wiesław nie ma już tego na wózku.”
+
+### 9i.4. Skrzynia-zagadka
+
+- Kolejność znaków `event.order` (z `rollEvent` — tasowanie `PUZZLE_SYMBOLS`: księżyc, gwiazda, liść, kryształ).
+  `solvePuzzle(state, order)` (K1) — zła kolejność bez kary („zla-kolejnosc”), dobra — łupy i ozdoba z wypraw
+  (`awardDecor(state, "zagadka")`, rozdz. 9h).
+- Rysunek na scenie (`paintMineScene`): przy skrzyni-zagadce szukamy ściany nad skrzynią (do 3 kafelków w górę) —
+  tablica `drawMural(cx, y − dy + 0,62, order)`; bez ściany — tablica na dwóch słupkach za skrzynią (`drawMural(cx,
+y − 0,3, order, { stand: true })` — słupki 0,1 × 0,55 `#8a6a4a` pod końcami tablicy).
+- Ikona znaku: `items.symbolCanvas(symbol, px)` (`render/items.js`, pamięć `znak:<symbol>`) — `drawSymbol(0,5, 0,46,
+symbol, 0,3)`, ten sam rysunek co na ścianie.
+
+### 9i.5. Arkusze (`ui/mine-sheets.js`)
+
+- `merchant()` — tytuł „Kret Wiesław”, `.is-mine-merchant`: notka „„Dzień dobry, Sówko! Mam coś na drogę.” W sakiewce:
+  …”, lista `.farma-items` z `merchantOffers`: wiersz `[data-merchant=<key>]` — obrazek (`gearCanvas`, nasiona —
+  `canvasFor`), nazwa (`nameOf`), cena „60 Dziupaków · zostało: 3” albo „już masz” / „wyprzedane” (+ „Tylko dla …”
+  z `onlyFor`), przycisk „Kupuję” `[data-merchant-buy=<key>]` (główny, gdy można kupić; nieaktywny przy „już masz”
+  i „wyprzedane”; przy za małej sakiewce aktywny — powód w komunikacie). Akcja „Dziękuję!” `[data-merchant-close]`.
+- `puzzle()` — tytuł „Skrzynia-zagadka”, `.is-mine-puzzle`, kontener `.farma-mine-puzzle[data-puzzle-mode]`:
+  tryb `look` — notka „Rysunek na ścianie: zapamiętaj kolejność znaków.”, rząd `.farma-mine-puzzle-row` z 4 polami
+  `.farma-mine-puzzle-cell.is-shown[data-puzzle-show=<znak>]` (ikony znaków), przycisk „Pamiętam!” `[data-puzzle-ready]`;
+  tryb `solve` — notka „Stukaj znaki po kolei — tak jak na rysunku.”, rząd 4 pól (ułożony znak albo „?”
+  `.farma-mine-puzzle-empty`), pod nim 4 przyciski `.farma-mine-puzzle-key[data-puzzle-symbol]` (ikona i nazwa:
+  Księżyc, Gwiazda, Liść, Kryształ; użyty — nieaktywny), „Od nowa” `[data-puzzle-reset]` i „Zerknij na rysunek”
+  `[data-puzzle-look]`. Po czwartym znaku — `ctx.onPuzzle(order)`; nie wyszło — z powrotem tryb `look`. Akcja „Później”.
+
+### 9i.6. W grze (`main.js`, `render/`, `index.html`)
+
+- Pasek wydarzenia `[data-mine-event]` (`.farma-mine-event`, `role="status"`, nad płótnem) z nazwą
+  `[data-mine-event-name]`, paskiem `[data-mine-event-fill]` i notką `[data-mine-event-note]`. `refreshMineEvent()`
+  (w `showLevel`, co 0,25 s walki, po ugryzieniu, wygranej i końcu obrony): boss — `data-kind="boss"`, nazwa koloru
+  (`bossVariant`), pasek = siły w %, notka „woła pomoc” (faza 2) / „szarżuje!” (faza 3); kózka — `data-kind="kozka"`,
+  „Kózka ❤️❤️❤️” (serduszka w górę), pasek = serduszka w %, notka „45 s”; inaczej ukryty (też po wyjściu z kopalni).
+- `handleFight`: `shooed` wezwanej ćmy albo pająka kózki — tylko chmurka i „hu-hu” (bez łupów — nie ma ich w układzie
+  poziomu); `bossDefeated` → `bossWon()` (`defeatBoss`: skrzynia bossa, ozdoba z wypraw, drabina, Iskierka; komunikaty
+  „… odlatuje do księżyca! Skrzynia bossa:”, łupy, ozdoba, „Drabina w dół wysunęła się na środku areny.”, zapis od
+  razu); `bossPhase` — „Ćma Księżycowa woła na pomoc ćmy-pyłki!” / „… świeci coraz mocniej — gdy pokaże świecącą
+  strzałkę, zaraz szarżuje. Odleć w bok!”; `charge` — dźwięk; `goatBite` — dźwięk i pasek; `goatSaved` / `goatFled` →
+  `goatDone(saved)` („Kózka bezpieczna! Meee — w podziękowaniu:” + łupy i ozdoba albo „Kózka uciekła na powierzchnię —
+  jest cała, nic się nie stało. Tym razem bez prezentu.”).
+- Stuknięcie bossa = atak (`foeNear` z `bossRadius`); `mineAct` dla kafelków bossa nic nie robi. Stuknięcie kózki —
+  podpowiedź „Broń kózki! Pająki wychodzą ze szczelin w ścianach — stuknij pająka, zanim dojdzie do kózki.”
+- `eventAct`: `kupiec` → `mineSheets.merchant()`; `zagadka` → arkusz zagadki (otwarta — „Skrzynia-zagadka jest już
+  otwarta.”). `merchantBuy(key)` — `buyFromMerchant`; komunikat: „<nazwa> — na pasie, gotowa do wypicia.” / „— od razu
+  w łapce! Jaśniej wokół Sówki.” / „— do Skrzyni górniczej.” / „— w łupach wyprawy.”, dźwięk „zakup”, HUD, zapis od
+  razu, arkusz od nowa. `puzzleTry(order)` — `solvePuzzle`; dobrze: arkusz zamknięty, „Klik! Skrzynia-zagadka
+  otwarta:”, łupy, ozdoba, nowa scena, zapis.
+- Rysowanie (`drawMineActors`, opcja `bossVariant` — indeks koloru z `mineView`): boss z walki w `(foe.x, foe.y +
+1,55)` rozmiar 2,6 (`drawBossMoth` z fazą, `charge` 1 przy ostrzeżeniu, odlot jak ćmy); przy `warn` — świecąca
+  strzałka `drawChargeWarning` na drogę szarży (`chargeSpeed × chargeTime`, migotanie `0,6 + 0,4 sin(12t)`); obłoczki
+  pyłku `drawDustCloud` (trzy liliowe kłębki `rgba(217, 200, 255, 0.85)` 0,14 / 0,13 / 0,16 z pulsowaniem
+  `0,9 + 0,1 sin(8t + x)` i iskierką `#fff6c4`); kózka — póki ma serduszka (bez walki — póki trwa wydarzenie); boss bez
+  walki (np. podgląd) — jak w K3.
+- Haki testów: `mineEvent(kind, extra)` (wydarzenie na bieżącym poziomie, poziom od nowa), `mineBossHp(hp)`,
+  `mineGoatLeft(s)`; `mineFight()` podaje też `dust`, `goat { hp, max, left, done }`, `phase` i `charge` przeciwników.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy).
@@ -1942,6 +2061,17 @@ i Kózka-maskotka zostają „Wkrótce” (brak rysunku w grze).
   odstęp 6 px), `.farma-mine-class` (min. 96 px wysokości, ramka 3 px przezroczysta, zaokrąglenie 16 px, tło
   `#fffaf2`, 13 px; `.is-chosen` — ramka `#f4c542`, tło `#fff3c4`), ikona 24 px, nazwa 14 px, `.farma-item.is-locked`
   (przezroczystość 0,55), `.farma-mine-why` (pogrubione), `.farma-mine-spark` (24 px).
+- Wydarzenia (K5): `.farma-mine-event` (absolutnie: 8 px od góry, na środku — `left: 50%` i `translateX(−50%)`; siatka
+  `auto | minmax(60px, 1fr) | auto`, odstęp 8 px; szerokość `min(86%, 340px)`, wypełnienie 6 × 10 px, tekst `#fffaf2`
+  14 px pogrubiony, tło `rgba(36, 26, 48, 0.82)`, zaokrąglenie 14 px, `pointer-events: none`; `[hidden]` — brak),
+  `.farma-mine-event-bar` (10 px, tło `rgba(255, 255, 255, 0.2)`, zaokrąglenie 5 px) z `b` (gradient `#b48ce0 →
+#fff3a8`, szerokość z JS, przejście 0,2 s; kózka `[data-kind="kozka"]` — `#7cd992 → #c9f2a6`), nazwa i notka bez
+  zawijania. Zagadka: `.farma-mine-puzzle-row` i `.farma-mine-puzzle-pad` (siatka 4 kolumn, odstęp 6 px, margines
+  dolny 10 px), `.farma-mine-puzzle-cell` (min. 56 px, ramka 3 px przerywana `#c4b59f`, zaokrąglenie 14 px, tło
+  `#f3ecdf`; `.is-shown` — ramka ciągła `#a8916f`, tło `#d8cbb8` jak tablica na ścianie), `.farma-mine-puzzle-empty`
+  („?” `#8a7a64`, 22 px, 700), `.farma-mine-puzzle-key` (min. 72 px, wypełnienie 6 × 2 px, ramka 3 px przezroczysta,
+  zaokrąglenie 16 px, tło `#fff8ea`, 13 px; nieaktywny — przezroczystość 0,4), `.farma-mine-puzzle-tools` (flex,
+  zawijanie, odstęp 8 px, na środku).
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
   `--niebieski`, `--fiolet`, `--bialy`).
 - `.farma`: siatka `auto auto 1fr auto` (HUD, notka podglądu, świat, dół), `100dvh`, max 1280 px, marginesy z
@@ -1996,11 +2126,25 @@ i Kózka-maskotka zostają „Wkrótce” (brak rysunku w grze).
   odlotem; daleko — wraca na miejsce; Tryb Przytulny i Twarda skorupka; miecz (2 uderzenia na ćmę-pyłek, odnowienie),
   za daleko, bicz na 2, gwiazdka w locie; pancerna od gwiazdek połowę; bicz z kometą — dwie ćmy; ściana zatrzymuje
   gwiazdkę; Huragan, Gwiezdny deszcz, Nosek raz na poziom; złota ćma ucieka i znika; ćmy nie wchodzą w ściany; stuknięcie
-  obok ćmy ją wskazuje.
+  obok ćmy ją wskazuje. K5: boss — zdrowie z poziomu (też w Trybie Przytulnym), pyłek z daleka rani pół serduszka,
+  z bliska w fazie 1 bez pyłku; faza 2 wzywa 3–5 ćm-pyłków (tyle, ile w zdarzeniu `summon`), faza 3 — szarża rani
+  dopiero po `chargeWarn` s z obrażeniami `foeDamage("boss")`; pokonany — `bossDefeated`, wezwane ćmy odlatują, pyłek
+  znika. Kózka — 6 połówek serduszka (z amuletem +2), bez pomocy pająki gryzą i kózka ucieka (`goatFled`, Sówka bez
+  ran, pająki znikają); przeganiane pająki (`shooed` z `goatSpider`) — po 45 s `goatSaved`, reszta znika.
+- `farma-kopalnia` (K5): Kret Wiesław — bez wydarzenia brak oferty („nic-tu-nie-ma”), oferta herbatka i latarka (bez
+  roślin z kopalni — bez nasion), herbatka −60 Dziupaków, do Skrzyni i na pas (druga — bez pasa), limit 3
+  („wyprzedane”), wypita z pasa; latarka u Czarodziejki od razu w łapce (+2 światła, zestaw klasy), potem „juz-jest”;
+  za mało Dziupaków — bez zmian; `event.bought`; Wojowniczka — latarka tylko do Skrzyni górniczej. Boss 40 na poziomie
+  5, 60 na poziomie 10.
+- E2E wydarzenia (K5): boss — pasek z nazwą „Ćma Księżycowa”, cios gwiazdką przy 1 sile → komunikat, pasek znika,
+  Iskierka, `bosses` 1; kózka — pasek `kozka`, pająki wychodzą, kózka cała → „Kózka bezpieczna”; Kret Wiesław —
+  arkusz, herbatka na pasie (licznik 1), latarka w łapce, „już masz” i nieaktywny przycisk, 500 → 80 Dziupaków; zagadka —
+  rysunek z 4 znakami w kolejności, „Pamiętam!”, zła kolejność → komunikat i rysunek znowu, dobra → „Skrzynia-zagadka
+  otwarta”, wydarzenie zrobione.
 - E2E walka (K4): mikstura na pas w Przedsionku, pasek walki, umiejętność w odnowieniu, ćma rani stojącą Sówkę (serduszka
   w nagłówku), mikstura leczy, atak ciągły aż ćma odleci, omdlenie → wynik z kózką-ratowniczką.
 - `farma-kopalnia-grafiki` (K2): każda ćma w pięciu pozach, pająk, boss w 4 kolorach i 3 fazach, wszystkie kamienie
-  w każdej strefie z pęknięciami, rzeczy na poziomie, Kret Kazik, Kuźnia, cała jaskinia każdej strefy (z kózką
+  w każdej strefie z pęknięciami, rzeczy na poziomie, Kret Wiesław, Kuźnia, cała jaskinia każdej strefy (z kózką
   i bossem) z generatora, stroje trzech klas z każdą rzeczą obu warstw, ikony całego ekwipunku i łupów — bez błędów
   i bez wartości nieskończonych.
 - `farma-kopalnia` (K1): katalog (strefy co 10 poziomów, „Kamienna II/III”, kamienie z łupami w katalogu przedmiotów,
@@ -2126,7 +2270,8 @@ W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)**
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
-9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

@@ -241,3 +241,92 @@ test("walka K4: ćma rani stojącą Sówkę, stuknięcie ćmy — atak ciągły,
   expect(await farm(page, () => window.SowiaFarma.mine().last.reason)).toBe("faint");
   expect(errors).toEqual([]);
 });
+
+test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława, skrzynia-zagadka z rysunkiem", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  await sheet.locator('[data-mine-class="czarodziejka"]').click();
+  await sheet.locator("[data-mine-go]").click();
+  await farm(page, () => window.SowiaFarma.hold(true));
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+
+  // Boss Ćma Księżycowa: pasek sił z imieniem; ostatni cios — skrzynia bossa, ozdoba z wypraw i Iskierka.
+  await farm(page, () => window.SowiaFarma.mineEvent("boss"));
+  const bar = page.locator("[data-mine-event]");
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveAttribute("data-kind", "boss");
+  await expect(bar.locator("[data-mine-event-name]")).toHaveText("Ćma Księżycowa");
+  await farm(page, () => window.SowiaFarma.mineBossHp(1));
+  let fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const boss = fight.foes.find((foe) => foe.kind === "boss");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(boss.x), Math.floor(boss.y) + 2]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), boss.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1.5));
+  await expect(toastChip("odlatuje do księżyca")).toBeVisible();
+  await expect(bar).toBeHidden();
+  await expect(sheet.getByRole("heading", { name: "Iskierka wyprawy" })).toBeVisible();
+  await sheet.locator("[data-spark-take]").first().click();
+  let run = await farm(page, () => window.SowiaFarma.mine().run);
+  expect(run.bosses).toBe(1);
+  expect(run.event.done).toBe(true);
+
+  // Obrona kózki: pasek serduszek kózki; po czasie — kózka bezpieczna.
+  await farm(page, () => window.SowiaFarma.mineEvent("kozka"));
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveAttribute("data-kind", "kozka");
+  await farm(page, () => window.SowiaFarma.mineStep(3));
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  expect(fight.goat.hp).toBe(fight.goat.max);
+  expect(fight.foes.some((foe) => foe.kind === "pajak" && !foe.gone)).toBe(true);
+  await farm(page, () => window.SowiaFarma.mineGoatLeft(0.4));
+  await farm(page, () => window.SowiaFarma.mineStep(1));
+  await expect(toastChip("Kózka bezpieczna")).toBeVisible();
+  await expect(bar).toBeHidden();
+  run = await farm(page, () => window.SowiaFarma.mine().run);
+  expect(run.goats).toBe(1);
+
+  // Kret Wiesław: herbatka od razu na pasie, latarka od razu w łapce, potem „już masz”.
+  await farm(page, () => window.SowiaFarma.mineEvent("kupiec"));
+  await farm(page, () => window.SowiaFarma.setMoney(500));
+  let spot = (await farm(page, () => window.SowiaFarma.mineScene())).event.spot;
+  await tap(page, spot.x, spot.y);
+  await expect(sheet.getByRole("heading", { name: "Kret Wiesław" })).toBeVisible();
+  await sheet.locator('[data-merchant-buy="herbatka"]').click();
+  await expect(toastChip("na pasie")).toBeVisible();
+  await expect(page.locator('[data-potion="0"]')).toContainText("1");
+  await sheet.locator('[data-merchant-buy="latarka"]').click();
+  await expect(toastChip("od razu w łapce")).toBeVisible();
+  await expect(sheet.locator('[data-merchant="latarka"]')).toContainText("już masz");
+  await expect(sheet.locator('[data-merchant-buy="latarka"]')).toBeDisabled();
+  expect(await farm(page, () => window.SowiaFarma.state().money)).toBe(80);
+  await sheet.locator("[data-merchant-close]").click();
+  await expect(sheet).toBeHidden();
+
+  // Skrzynia-zagadka: rysunek, „Pamiętam!”, zła kolejność — bez kary i rysunek znowu; dobra — skrzynia otwarta.
+  const order = ["lisc", "gwiazda", "ksiezyc", "krysztal"];
+  await farm(page, (list) => window.SowiaFarma.mineEvent("zagadka", { order: list }), order);
+  spot = (await farm(page, () => window.SowiaFarma.mineScene())).event.spot;
+  await tap(page, spot.x, spot.y);
+  await expect(sheet.getByRole("heading", { name: "Skrzynia-zagadka" })).toBeVisible();
+  const shown = sheet.locator("[data-puzzle-show]");
+  await expect(shown).toHaveCount(4);
+  expect(await shown.evaluateAll((nodes) => nodes.map((node) => node.dataset.puzzleShow))).toEqual(order);
+  await sheet.locator("[data-puzzle-ready]").click();
+  await expect(shown).toHaveCount(0);
+  for (const symbol of ["gwiazda", "lisc", "ksiezyc", "krysztal"])
+    await sheet.locator(`[data-puzzle-symbol="${symbol}"]`).click();
+  await expect(toastChip("Nie ta kolejność")).toBeVisible();
+  await expect(shown).toHaveCount(4);
+  await sheet.locator("[data-puzzle-ready]").click();
+  for (const symbol of order) await sheet.locator(`[data-puzzle-symbol="${symbol}"]`).click();
+  await expect(toastChip("Skrzynia-zagadka otwarta")).toBeVisible();
+  await expect(sheet).toBeHidden();
+  run = await farm(page, () => window.SowiaFarma.mine().run);
+  expect(run.event.done).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -158,8 +158,8 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (boss, obrona kózki, kupiec i zagadka,
-Kuźnia i własna muzyka — wkrótce). Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia, nowe miejsca wypraw i własna
+muzyka — wkrótce). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -183,7 +183,22 @@ Kuźnia i własna muzyka — wkrótce). Jak działa kopalnia:
 - Potem **drabina w dół** — każdy poziom jest inny, a kopalnia nie ma dna. Co 10 poziomów zmienia się okolica
   (Kamienna, Kryształowa, Grzybowa…). Na poziomach czekają **ćmy** (przepędzasz je — nikt nie ginie, ćma odlatuje do
   domu), kamienie z **rudą** i **kryształami**, skrzynki i niespodzianki: **Ćma Księżycowa** (co piąty poziom — nie
-  zawsze), **obrona kózki przed pająkami**, źródełko, wędrowny kupiec i inne.
+  zawsze), **obrona kózki przed pająkami**, źródełko, wędrowny kupiec **Kret Wiesław**, skrzynia-zagadka i inne.
+- **Ćma Księżycowa (boss):** u góry ekranu pasek pokazuje jej siły. Stuknij ją — Sówka atakuje jak zwykłą ćmę.
+  Z daleka Ćma sypie **liliowym pyłkiem** — odleć w bok, a pyłek Cię ominie (z bliska nie sypie, ale uważaj na inne
+  ćmy). Gdy straci trochę sił, **woła na pomoc ćmy-pyłki**; na końcu **szarżuje** — najpierw świeci i pokazuje
+  **świecącą strzałkę**, którędy poleci: wtedy szybko odleć w bok. Pokonana odlatuje do księżyca i zostawia skrzynię
+  z nagrodami, a na środku areny pojawia się drabina w dół.
+- **Obrona kózki:** kózka stoi na poziomie, a ze **szczelin w ścianach** wychodzą pająki i idą do niej. Stuknij pająka —
+  Sówka go przegoni. Pasek u góry pokazuje serduszka kózki i ile sekund zostało. Gdy czas minie, kózka jest
+  bezpieczna i daje prezent. Jeśli pająki ją podgryzą, kózka ucieka na powierzchnię — nic się jej nie dzieje, Sówce
+  też nie (tylko bez prezentu). Pająki nie atakują Sówki.
+- **Kret Wiesław** rozstawia czasem wózek. Stuknij go — sprzedaje za Dziupaki **Herbatkę z rumianku** (do 3 na
+  spotkanie; trafia od razu na wolne miejsce pasa) i **Latarkę** (więcej światła wokół Sówki; Czarodziejka
+  i Poszukiwaczka od razu ją zakładają). Rzeczy, które już masz, są wyszarzone.
+- **Skrzynia-zagadka:** na ścianie nad skrzynią jest **rysunek z czterema znakami** (księżyc, gwiazda, liść,
+  kryształ). Stuknij skrzynię, zapamiętaj kolejność, stuknij „Pamiętam!” i ułóż znaki po kolei. Pomyłka nic nie
+  kosztuje — rysunek pokaże się znowu. Dobra kolejność otwiera skrzynię.
 - Po pokonaniu bossa, w kryształowej komnacie i przy źródełku wybierasz jedną z trzech **Iskierek wyprawy** — pomagają
   do końca tej wyprawy (np. +1 serduszko).
 - **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od

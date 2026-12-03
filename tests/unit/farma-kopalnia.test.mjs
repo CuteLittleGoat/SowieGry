@@ -44,6 +44,8 @@ import {
   heroStats,
   hurt,
   lootTotals,
+  merchantOffers,
+  buyFromMerchant,
   mineOf,
   mineOpen,
   normalizeMine,
@@ -398,6 +400,56 @@ test("wydarzenia: boss (skrzynia, amulet, Iskierka), kózka, źródełko, zagadk
   assert.equal(result.goats, 1);
   assert.equal(mineOf(state).bosses, 1);
   assert.ok(mineOf(state).stash[result.gear[0]] >= 1);
+});
+
+test("Kret Wiesław (K5): herbatka na pas, latarka w łapce, limit na spotkanie, „już masz”, za mało Dziupaków", () => {
+  const state = farmOn(30, "f-kupiec01");
+  startRun(state, "czarodziejka");
+  assert.deepEqual(merchantOffers(state), []);
+  assert.equal(buyFromMerchant(state, "herbatka").reason, "nic-tu-nie-ma");
+  withEvent(state, "kupiec");
+  state.money = 1000;
+  const offers = merchantOffers(state);
+  assert.deepEqual(
+    offers.map((offer) => offer.key),
+    ["herbatka", "latarka"],
+  );
+  assert.ok(offers.every((offer) => offer.reason === null));
+  // Herbatka: Dziupaki od razu, do Skrzyni górniczej i na wolny pas.
+  const tea = buyFromMerchant(state, "herbatka");
+  assert.ok(tea.ok && tea.belt);
+  assert.equal(state.money, 940);
+  assert.equal(mineOf(state).stash["mikstura:herbatka"], 1);
+  assert.equal(mineOf(state).run.loadout.pas.filter((id) => id === "mikstura:herbatka").length, 1);
+  assert.equal(buyFromMerchant(state, "herbatka").belt, false);
+  buyFromMerchant(state, "herbatka");
+  assert.equal(mineOf(state).stash["mikstura:herbatka"], 3);
+  assert.equal(buyFromMerchant(state, "herbatka").reason, "wyprzedane");
+  hurt(state, 2);
+  assert.ok(drinkPotion(state, mineOf(state).run.loadout.pas.indexOf("mikstura:herbatka")).ok);
+  // Latarka: czarodziejka ma wolną drugą rękę — od razu w łapce (więcej światła) i w zestawie na następną wyprawę.
+  const light = runStats(state).light;
+  const lamp = buyFromMerchant(state, "latarka");
+  assert.ok(lamp.ok && lamp.equipped);
+  assert.equal(runStats(state).light, light + GEAR["reka:latarka"].light);
+  assert.equal(mineOf(state).loadouts.czarodziejka.reka, "reka:latarka");
+  assert.equal(merchantOffers(state).find((offer) => offer.key === "latarka").reason, "juz-jest");
+  // Za mało Dziupaków — nic się nie zmienia; zakupy zostają w zapisie (wydarzenie `bought`).
+  const other = farmOn(30, "f-kupiec02");
+  startRun(other, "wojowniczka");
+  withEvent(other, "kupiec");
+  other.money = 100;
+  assert.equal(buyFromMerchant(other, "latarka").reason, "za-malo-dziupakow");
+  assert.equal(other.money, 100);
+  const bought = buyFromMerchant(other, "herbatka");
+  assert.ok(bought.ok);
+  assert.equal(mineOf(other).run.event.bought.herbatka, 1);
+  // Wojowniczka nie nosi latarki: kupiona trafia tylko do Skrzyni górniczej.
+  other.money = 400;
+  const stashed = buyFromMerchant(other, "latarka");
+  assert.ok(stashed.ok && !stashed.equipped);
+  assert.equal(mineOf(other).run.loadout.reka, null);
+  assert.equal(mineOf(other).stash["reka:latarka"], 1);
 });
 
 test("Iskierka „Serduszko”, rany i mikstury: tarcza zatrzymuje część ciosu z przodu, mikstura zużywa się ze Skrzyni", () => {

@@ -379,7 +379,7 @@ tego samego rodzaju). Wydarzenie zapowiada krótki napis u góry („Słychać s
 | Wydarzenie | Co się dzieje | Nagroda |
 | --- | --- | --- |
 | **Kryształowa komnata** | poziom bez ciem, pełen kryształów | dużo kryształów i rudy |
-| **Wędrowny kupiec — Kret Kazik** | kret z wózkiem sprzedaje za Dziupaki herbatkę z rumianku, latarki, rzadkie nasiona | zakupy w środku wyprawy |
+| **Wędrowny kupiec — Kret Wiesław** | kret z wózkiem sprzedaje za Dziupaki herbatkę z rumianku, latarki, rzadkie nasiona | zakupy w środku wyprawy |
 | **Źródełko** | ciepłe źródło na poziomie | jedno picie leczy wszystkie serduszka |
 | **Zgubiony gołąb pocztowy** | gołąb z listem do kogoś z Sowiogrodu | oddany list: Dziupaki i serduszko Rangi; od etapu 3 także +2 kwiatki przyjaźni u adresata (rozdz. 10) |
 | **Skrzynia-zagadka** | ułóż 4 symbole w kolejności z rysunku na ścianie | skrzynia z łupem (bez kary za błąd) |
@@ -737,7 +737,7 @@ nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5
 | **Korzenie — Wytrwałość** | Klementyna | +1 serduszko (3 stopnie), mikstura leczy o ½ serduszka więcej, przy omdleniu zostaje więcej łupów |
 | **Pień — Walka** | Bogna (Kuźnia) | +10% obrażeń (3 stopnie), krótsze odnowienie umiejętności, dłuższy unik |
 | **Konary klas** | — | po 3–4 pąki tylko dla jednej klasy: tarcza Wojowniczki zatrzymuje pierwszy cios na poziomie; gwiazdka Czarodziejki odbija się raz od ściany; bicz Poszukiwaczki przyciąga z 4 kafelków, „Nosek do skarbów” dwa razy na poziom |
-| **Korona — Skarby** | Henio | więcej rudy z kamieni, częściej skrzynie, Kret Kazik taniej, **czwarta Iskierka wyprawy do wyboru** |
+| **Korona — Skarby** | Henio | więcej rudy z kamieni, częściej skrzynie, Kret Wiesław taniej, **czwarta Iskierka wyprawy do wyboru** |
 | **Gałązka Farmy** (przyjęte 2026-12-02) | Flora | drobne ułatwienia na farmie |
 
 - **Pąki od przyjaciół:** część pąków otwiera się dopiero przy przyjaźni z konkretną osobą (np. „Lekcja Bogny” —
@@ -757,7 +757,7 @@ Właściciel: „W przyszłości (na etapie przyjaźni z NPC) będę chciał te�
 pojawiać się co kilka dni.”
 
 Projekt (do rozwinięcia w etapie 3): co 3–5 dni na 1–2 dni w Sowiogrodzie (albo na farmie) pojawia się wędrowny gość —
-np. **Kret Kazik** z wózkiem (ten z kopalni), **Pszczelarz** z miodem i rojem w kapeluszu, **Sowa-podróżniczka**
+np. **Kret Wiesław** z wózkiem (ten z kopalni), **Pszczelarz** z miodem i rojem w kapeluszu, **Sowa-podróżniczka**
 z nasionami z dalekich krajów, **Grajek-świerszcz**, **Handlarka ozdób**. Każdy ma przyjaźń (kwiatki, prezenty, ulubione
 rzeczy) i coś wyjątkowego: rzadkie nasiona, ozdoby, zadania, plotki o skarbach w kopalni. Kalendarz w domu pokazuje,
 kiedy ktoś przyjdzie. Listki drzewka rozwoju (rozdz. 10.6) — także od wędrownych gości.
@@ -767,7 +767,7 @@ sprzedawać unikatowe przedmioty kosmetyczne.”). Każdy wędrowiec ma 2–3 oz
 (czwarte źródło ozdób — rozdz. 18.1; w kodzie już jest miejsce: `source: "wedrowiec"` w katalogu ozdób). Propozycje:
 Pszczelarz — ul-domek przy płocie i słoiki miodu na parapecie; Sowa-podróżniczka — globus w chatce, mapa świata na
 ścianie, parasol z dalekiego portu nad ławką; Grajek-świerszcz — pozytywka i wiatrowskaz-skrzypce; Handlarka ozdób —
-lampiony z papieru, dywan w orientalne wzory; Kret Kazik — kryształowa ławka i stara latarnia górnicza. Płaci się
+lampiony z papieru, dywan w orientalne wzory; Kret Wiesław — kryształowa ławka i stara latarnia górnicza. Płaci się
 Dziupakami albo rzadkimi łupami (ruda, kryształy); wybór zmienia się z każdą wizytą, więc warto zaglądać.
 
 ## 11. Zapis (stan Farmy, `SAVE_VERSION` 2)

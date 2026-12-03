@@ -161,7 +161,7 @@ export const EVENTS = Object.freeze({
     seconds: 45,
   }),
   komnata: Object.freeze({ name: "Kryształowa komnata", text: "Wszystko tu lśni!", weight: 10, spark: true }),
-  kupiec: Object.freeze({ name: "Wędrowny kupiec — Kret Kazik", text: "Kret Kazik rozstawił wózek.", weight: 10 }),
+  kupiec: Object.freeze({ name: "Wędrowny kupiec — Kret Wiesław", text: "Kret Wiesław rozstawił wózek.", weight: 10 }),
   zrodelko: Object.freeze({
     name: "Źródełko",
     text: "Ciepłe źródełko — łyk leczy serduszka.",
@@ -184,6 +184,16 @@ export const EVENT_IDS = Object.freeze(Object.keys(EVENTS));
 
 // Skrzynia-zagadka: cztery znaki z rysunku na ścianie.
 export const PUZZLE_SYMBOLS = Object.freeze(["ksiezyc", "gwiazda", "lisc", "krysztal"]);
+
+// Wędrowny kupiec Kret Wiesław (rozdz. 5.3, etap K5): za Dziupaki z sakiewki farmy, `limit` sztuk na jedno spotkanie.
+// Herbatka trafia do Skrzyni górniczej (i na wolne miejsce pasa — od razu do wypicia), latarka — do Skrzyni
+// górniczej (pusta druga ręka klasy, która może ją nosić — od razu w łapce). Rzadkie nasiona z kopalni — gdy ich
+// rośliny będą w grze (`MINE_SEEDS` z `plantById`), do łupów wyprawy.
+export const MERCHANT = Object.freeze({
+  herbatka: Object.freeze({ id: "mikstura:herbatka", price: 60, limit: 3 }),
+  latarka: Object.freeze({ id: "reka:latarka", price: 360, limit: 1 }),
+  nasiona: Object.freeze({ price: 120, limit: 1 }),
+});
 
 // Klasy (rozdz. 4.5 i 6; formy żeńskie — decyzja z 2026-12-02). `hearts` — serduszka, `damage` — mnożnik obrażeń
 // broni, `loot` — mnożnik łupów, `chest` — mnożnik szansy na skrzynkę, `ability` i `cooldown` (sekundy; `perLevel` —

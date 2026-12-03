@@ -1,7 +1,7 @@
 // Sowia Farma — rysowanie scen kopalni w klatce (Analiza 9; etap K3). Tło z pamięci (render/world.js — `ensureTerrain`
 // z kluczem `scene.version`): jaskinia strefy, pajęczyny, szczeliny, drabiny, kamienie, skrzynki, grzyby, miejsca
 // wydarzeń; w Przedsionku — ognisko, Skrzynia górnicza i tablica rekordów. Co klatkę: ćmy, pająki, boss, kózka
-// i Kret Kazik (unoszą się i machają skrzydłami — `time`), a po Sówce — ciemność poza „sowimi oczami” (półmrok dalej
+// i Kret Wiesław (unoszą się i machają skrzydłami — `time`), a po Sówce — ciemność poza „sowimi oczami” (półmrok dalej
 // niż `light` kafelków; Ciemny poziom — bliżej). Rysunki z render/art/mine.js (grafiki K2, zaakceptowane 2026-12-03).
 import { COMBAT } from "../sim/combat.js";
 import * as art from "./art/mine.js";
@@ -39,8 +39,17 @@ export function paintMineScene(context, scene) {
     const { x, y } = event.spot;
     if (event.kind === "zrodelko")
       things.push([y, () => art.drawSpring(context, x + 0.5, y + 0.5, { used: event.done })]);
-    else if (event.kind === "zagadka")
+    else if (event.kind === "zagadka") {
       things.push([y, () => art.drawChest(context, x + 0.5, y + 0.5, { open: event.done })]);
+      // Rysunek ze znakami (K5): na najbliższej ścianie nad skrzynią (do 3 kafelków), bez ściany — na tabliczce
+      // za skrzynią.
+      const order = event.order || [];
+      const floor = (tx, ty) => scene.tiles?.[ty * scene.w + tx] === 1;
+      let wall = 0;
+      for (let dy = 1; dy <= 3 && !wall; dy += 1) if (y - dy >= 0 && !floor(x, y - dy)) wall = dy;
+      if (wall) things.push([y - wall, () => art.drawMural(context, x + 0.5, y - wall + 0.62, order)]);
+      else things.push([y - 0.5, () => art.drawMural(context, x + 0.5, y - 0.3, order, { stand: true })]);
+    }
   }
   things.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
 }

@@ -8,6 +8,7 @@ import { paintBagIcon, paintItemIcon, paintQualityBadge, paintToolIcon } from ".
 import { LINE, ell } from "./art/kit.js";
 import { weatherIcon } from "./interior.js";
 import { paintGearIcon } from "./art/outfits.js";
+import { drawSymbol } from "./art/mine.js";
 
 // Tło ikony pogody (HUD, prognoza): kółko w kolorze nieba danej pogody — białe chmury i mgła są wtedy widoczne
 // także na jasnym przycisku.
@@ -105,6 +106,10 @@ export function createItemPainter({
         context.scale(1 / 128, 1 / 128);
         paintGearIcon(context, id);
       });
+    },
+    /** Znak skrzyni-zagadki (arkusz zagadki — etap K5): taki sam jak na rysunku na ścianie w kopalni. */
+    symbolCanvas(symbol, px) {
+      return remember(`znak:${symbol}`, px, (context) => drawSymbol(context, 0.5, 0.46, symbol, 0.3));
     },
     /** Ikona pogody (HUD, prognoza) — etap F7. */
     weatherCanvas(weather, px) {

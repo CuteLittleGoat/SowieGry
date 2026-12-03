@@ -963,7 +963,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   — sześć stref na poziomach z generatora, Sówka w strojach trzech klas (podstawowy strój i z lepszym ekwipunkiem),
   pięć rodzajów ciem i złota ćma (także świecąca przed atakiem i przepędzona), pająk, boss w czterech kolorach
   z ostrzeżeniem przed szarżą, kamienie, rudy i kryształy z pęknięciami, drabiny, skrzynki, źródełko, grzyby,
-  pajęczyna, skrzynia-zagadka, Kret Kazik, gołąb pocztowy, obrona kózki, ikony łupów i ekwipunku, Kuźnia Kozy Bogny
+  pajęczyna, skrzynia-zagadka, Kret Wiesław, gołąb pocztowy, obrona kózki, ikony łupów i ekwipunku, Kuźnia Kozy Bogny
   i poziom w ciemności. Rysunki to kod gry (te same funkcje trafią do gry w K3).
 - Testy: 531 jednostkowych (nowe: logika kopalni i jej grafiki).
 
@@ -1003,7 +1003,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   dostaje połowę, usypiająca spowalnia, cienia przeskakuje, złota ucieka.
 - **Pasek walki:** 3 mikstury z pasa i przycisk umiejętności z pierścieniem odnowienia (Huragan skrzydeł, Gwiezdny deszcz,
   Nosek do skarbów). Omdlenie — kózka-ratowniczka i połowa łupów (Tryb Przytulny — wszystkie, ćmy zadają połowę obrażeń).
-- Dalej: K5 — boss Ćma Księżycowa, obrona kózki przed pająkami, Kret Kazik, skrzynia-zagadka.
+- Dalej: K5 — boss Ćma Księżycowa, obrona kózki przed pająkami, Kret Wiesław, skrzynia-zagadka.
 
 **2026-12-03 (Sowia Farma — ozdoby F12 i Twoje nowe uwagi):**
 - **Walka (K4) jest w grze** (na `main` po zielonych testach).
@@ -1025,3 +1025,17 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Zapisane na dalej:** unikatowe ozdoby od wędrownych kupców (Analiza 9, rozdz. 10.7) i więcej kozich odmian roślin
   (ok. 10%, Kalafior zostaje 20% — Analiza 9, rozdz. 19; tylko w dokumentacji technicznej, nie w instrukcji dla gracza);
   klasa postaci premium za Wypluffki na jedną wyprawę (Analiza 9, rozdz. 6.5).
+
+**2026-12-03 (Sowia Farma — wydarzenia w kopalni K5):**
+- **Ćma Księżycowa naprawdę walczy:** pasek sił u góry ekranu; z daleka sypie liliowym pyłkiem (pół serduszka, da się
+  odlecieć), przy ⅔ sił woła 3–5 ćm-pyłków, przy ⅓ szarżuje — najpierw świeci i pokazuje świecącą strzałkę. Pokonana
+  zostawia skrzynię bossa, ozdobę z wypraw, drabinę i Iskierkę. Siły bossa zmniejszone (40 zamiast 60 na poziomie 5) —
+  po symulacji każda klasa wygrywa z rzeczami startowymi (ok. 25–40 s).
+- **Obrona kózki:** pająki wychodzą ze szczelin i idą do kózki (pasek: serduszka kózki i sekundy). Kózka cała po 45 s —
+  prezent; podgryziona — ucieka na powierzchnię bez kary. Pająki nie atakują Sówki.
+- **Kret Wiesław** (nowe imię kupca — Twoja uwaga): wózek z Herbatką z rumianku (60 Dziupaków, do 3, od razu na pas)
+  i Latarką (360 Dziupaków, od razu w łapce Czarodziejki i Poszukiwaczki); rzadkie nasiona dojdą razem z roślinami
+  z kopalni.
+- **Skrzynia-zagadka:** rysunek z czterema znakami na ścianie nad skrzynią; w okienku zapamiętujesz kolejność,
+  „Pamiętam!” i układasz znaki — pomyłka bez kary.
+- Dalej: K5b — wyprawy w nowe miejsca (Ciemny Las, Górska Grota, Lochy) i szkodniki „cute”, potem K6 — Kuźnia.

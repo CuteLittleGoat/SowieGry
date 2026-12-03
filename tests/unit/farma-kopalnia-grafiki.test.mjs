@@ -1,6 +1,6 @@
 // Sowia Farma — grafiki kopalni, etap K2 (Analiza 9): każda ćma (w ruchu, bez ruchu, świecąca przed atakiem,
 // przepędzona), pająk, boss w czterech kolorach i trzech fazach, kamienie i kryształy (z pęknięciami), rzeczy
-// na poziomie, Kret Kazik, Kuźnia, stroje trzech klas z każdą rzeczą ekwipunku, ikony łupów i ekwipunku oraz cała
+// na poziomie, Kret Wiesław, Kuźnia, stroje trzech klas z każdą rzeczą ekwipunku, ikony łupów i ekwipunku oraz cała
 // jaskinia każdej strefy z generatora rysują się bez błędów i bez wartości nieskończonych.
 import assert from "node:assert/strict";
 import { test } from "node:test";

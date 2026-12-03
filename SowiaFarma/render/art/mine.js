@@ -1,7 +1,7 @@
 // Sowia Farma — grafiki kopalni (Analiza 9; etap K2 — obrazek do akceptacji właściciela). Ten sam styl naklejek co
 // farma (render/art/kit.js: ciemny kontur #3b2f4a, pastelowe kolory, białe połyski, oczka „cute”): podłoga i ściany
 // sześciu stref, kamienie z rudą, kryształy, drabiny, skrzynki, grzyby, pajęczyny, szczeliny, źródełko, tablica
-// zagadki, ćmy (pięć rodzajów i złota), pająk, boss Ćma Księżycowa (cztery kolory), Kret Kazik z wózkiem i Kuźnia
+// zagadki, ćmy (pięć rodzajów i złota), pająk, boss Ćma Księżycowa (cztery kolory), Kret Wiesław z wózkiem i Kuźnia
 // Kozy Bogny. Wszystko w JEDNOSTKACH KAFELKA (1 = kafelek); stworzenia: (x, y) — punkt na ziemi pod stworzeniem,
 // rzeczy na kafelku: (cx, cy) — środek kafelka. Przeciwnicy nie giną — przepędzona ćma odlatuje w chmurce pyłku.
 import {
@@ -614,8 +614,10 @@ export function drawSymbol(context, cx, cy, symbol, size = 0.2) {
   else crystalCluster(context, cx, cy + size * 0.8, size * 1.5, "rozowy");
 }
 
-/** Tablica z rysunkiem na ścianie (skrzynia-zagadka): cztery znaki w kolejności. */
-export function drawMural(context, cx, cy, order) {
+/** Tablica z rysunkiem na ścianie (skrzynia-zagadka): cztery znaki w kolejności; `stand` — na dwóch słupkach. */
+export function drawMural(context, cx, cy, order, { stand = false } = {}) {
+  if (stand)
+    for (const side of [-1, 1]) roundRect(context, cx + side * 0.6 - 0.05, cy, 0.1, 0.55, 0.03, "#8a6a4a", LINE * 0.5);
   roundRect(context, cx - 0.9, cy - 0.32, 1.8, 0.64, 0.12, "#d8cbb8");
   roundRect(context, cx - 0.82, cy - 0.25, 1.64, 0.5, 0.08, "#c4b59f", LINE * 0.5);
   order.forEach((symbol, index) => drawSymbol(context, cx - 0.6 + index * 0.4, cy, symbol, 0.12));
@@ -1006,7 +1008,6 @@ export function drawBossMoth(
   context.restore();
 }
 
-/** Ostrzeżenie przed szarżą bossa: świecąca strzałka na podłodze od (x0, y0) do (x1, y1). */
 /** Obłoczek pyłku bossa (K5): trzy liliowe kłębki z iskierką; (x, y) — środek. */
 export function drawDustCloud(context, x, y, { time = 0, reducedMotion = false } = {}) {
   const pulse = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(time * 8 + x);
@@ -1019,6 +1020,7 @@ export function drawDustCloud(context, x, y, { time = 0, reducedMotion = false }
   star(context, x + 0.05, y - 0.05, 0.05, 4, 0.4, "#fff6c4", 0);
 }
 
+/** Ostrzeżenie przed szarżą bossa: świecąca strzałka na podłodze od (x0, y0) do (x1, y1). */
 export function drawChargeWarning(context, x0, y0, x1, y1, alpha = 1) {
   context.save();
   context.globalAlpha *= alpha;
@@ -1044,7 +1046,7 @@ export function drawChargeWarning(context, x0, y0, x1, y1, alpha = 1) {
   context.restore();
 }
 
-/** Kret Kazik — wędrowny kupiec (rozdz. 5.3): aksamitny kret w okularkach, z różowym noskiem i łapkami, obok wózek. */
+/** Kret Wiesław — wędrowny kupiec (rozdz. 5.3): aksamitny kret w okularkach, z różowym noskiem i łapkami, obok wózek. */
 export function drawMole(context, x, y, { size = 0.8, cart = true } = {}) {
   const s = size;
   if (cart) {

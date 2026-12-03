@@ -29,6 +29,7 @@ import {
   drinkPotion,
   hurt as mineHurt,
   bossVariant,
+  buyFromMerchant,
   defeatBoss,
   deliverPigeon,
   descend,
@@ -44,6 +45,7 @@ import {
   pickUp as minePickUp,
   runStats,
   shooFoe,
+  solvePuzzle,
   startRun,
   unlockMine,
 } from "./sim/mine.js";
@@ -932,7 +934,47 @@ const mineSheets = createMineSheets({
     refresh();
   },
   onEquip: () => markDirty(),
+  onBuy: (key) => merchantBuy(key),
+  onPuzzle: (order) => puzzleTry(order),
 });
+
+/** Zakup u Kreta Wiesława (K5): Dziupaki od razu; herbatka na pas, latarka w łapce — HUD i światło od razu. */
+function merchantBuy(key) {
+  const result = buyFromMerchant(state, key);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    return result;
+  }
+  play("zakup", { volume: 0.5 });
+  const name = GEAR[result.id]?.name || POTIONS[result.id]?.name || itemInfo(result.id).name;
+  if (result.belt) toast(`${name} — na pasie, gotowa do wypicia.`);
+  else if (result.equipped) toast(`${name} — od razu w łapce! Jaśniej wokół Sówki.`);
+  else if (GEAR[result.id] || POTIONS[result.id]) toast(`${name} — do Skrzyni górniczej.`);
+  else toast(`${name} — w łupach wyprawy.`);
+  refresh();
+  refreshMineHud();
+  save({ immediate: true });
+  mineSheets.merchant();
+  return result;
+}
+
+/** Skrzynia-zagadka (K5): dobra kolejność — skrzynia się otwiera (łupy, ozdoba z wypraw), zła — bez kary. */
+function puzzleTry(order) {
+  const result = solvePuzzle(state, order);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    return result;
+  }
+  sheets.close();
+  play("rekord", { volume: 0.4, pitch: 1.1 });
+  toast("Klik! Skrzynia-zagadka otwarta:");
+  lootToast(result.drops);
+  decorToast(result.decor);
+  rebuildLevel();
+  refreshMineHud();
+  save({ immediate: true });
+  return result;
+}
 
 /** Strój klasy Sówki w kopalni: klasa i zestaw wyprawy (w Przedsionku — wybrana klasa i jej zestaw). */
 function mineOutfit() {
@@ -1192,7 +1234,7 @@ function hitRock(index) {
   }
 }
 
-/** Miejsca wydarzeń (rozdz. 5.3): źródełko, gołąb pocztowy; kupiec i zagadka — w etapie K5. */
+/** Miejsca wydarzeń (rozdz. 5.3): źródełko, gołąb pocztowy, wózek Kreta Wiesława, skrzynia-zagadka (K5). */
 function eventAct(kind) {
   if (kind === "zrodelko") {
     const result = drinkSpring(state);
@@ -1209,8 +1251,13 @@ function eventAct(kind) {
       lootToast(result.drops);
     }
     rebuildLevel();
-  } else if (kind === "kupiec") toast("Kret Kazik: „Wózek się jeszcze rozkłada — handel już niedługo!”");
-  else if (kind === "zagadka") toast("Skrzynia-zagadka: na ścianie są cztery znaki. Zagadkę rozwiążesz już niedługo.");
+  } else if (kind === "kupiec") {
+    play("klik", { volume: 0.4 });
+    mineSheets.merchant();
+  } else if (kind === "zagadka") {
+    if (mineOf(state).run?.event?.done) toast("Skrzynia-zagadka jest już otwarta.");
+    else mineSheets.puzzle();
+  }
 }
 
 mineUpButton.addEventListener("click", () => {

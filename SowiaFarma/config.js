@@ -219,6 +219,7 @@ export const REASONS = Object.freeze({
   "za-twardy": "Za twardy kamień — ulepsz kilof w Kuźni.",
   "zla-kolejnosc": "Nie ta kolejność — spójrz jeszcze raz na rysunek na ścianie.",
   "pelne-serduszka": "Serduszka są pełne.",
+  wyprzedane: "Kret Wiesław nie ma już tego na wózku.",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";

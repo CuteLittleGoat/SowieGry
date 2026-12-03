@@ -158,7 +158,8 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   plecaku sklepy pokazują „Brak miejsca” zamiast „Kup”. Od 3 grudnia 2026 w grze jest drugi etap — **kopalnia** (brama do
   Lasu na farmie) z wyprawami w głąb ziemi, trzema klasami Sówki (Wojowniczka, Czarodziejka, Poszukiwaczka skarbów)
   i walką z ćmami (od tego samego dnia: świecąca ćma zaraz uderzy — trzeba odlecieć; mikstury i umiejętność na
-  pasku walki); jest jeszcze rozbudowywana — boss, obrona kózki, Kuźnia i muzyka przyjdą później (opis w `SowiaFarma/docs/README.md`,
+  pasku walki), a od wydarzeń K5 także z bossem Ćmą Księżycową, obroną kózki przed pająkami, wózkiem Kreta Wiesława
+  i skrzynią-zagadką; jest jeszcze rozbudowywana — Kuźnia, nowe miejsca wypraw i muzyka przyjdą później (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”). Przytulne Gniazdko ma od tego dnia dużo nowych ozdób — na farmie (płotki,
   ławka, fontanna, huśtawka, girlandy…), w szklarni (rama, lampki, podłoga, zegar) i w Sowiogrodzie (kwiaty
   w donicach, chorągiewki, ławka w porcie, latarnie z koszami kwiatów). Ozdoby mają trzy źródła: większość kupisz

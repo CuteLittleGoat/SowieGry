@@ -1,11 +1,12 @@
-// Sowia Farma — arkusze kopalni (Analiza 9, rozdz. 3.2–3.4 i 8; etap K3): Przedsionek (poziom 0 — wybór klasy, zestaw
-// ekwipunku ze Skrzyni górniczej, „Schodzę!”), wybór rzeczy do slotu (rzeczy innych klas wyszarzone z dopiskiem
-// „Tylko dla …”), pytanie o powrót na powierzchnię, wynik wyprawy i wybór Iskierki wyprawy. Okna jak reszta Farmy
-// (`sheets.show` — jedno naraz); czynności przez czyste funkcje z sim/mine.js.
-import { reasonText } from "../config.js";
+// Sowia Farma — arkusze kopalni (Analiza 9, rozdz. 3.2–3.4, 5.3 i 8; etapy K3 i K5): Przedsionek (poziom 0 — wybór
+// klasy, zestaw ekwipunku ze Skrzyni górniczej, „Schodzę!”), wybór rzeczy do slotu (rzeczy innych klas wyszarzone
+// z dopiskiem „Tylko dla …”), pytanie o powrót na powierzchnię, wynik wyprawy, wybór Iskierki wyprawy, wózek Kreta
+// Wiesława i skrzynia-zagadka. Okna jak reszta Farmy (`sheets.show` — jedno naraz); czynności przez czyste funkcje
+// z sim/mine.js.
+import { dziupaki, reasonText } from "../config.js";
 import { itemInfo } from "../data/items.js";
-import { CLASSES, CLASS_IDS, GEAR, POTIONS, SLOTS, SPARKS, canUse, onlyFor } from "../data/mine.js";
-import { canStartRun, chooseClass, equip, heroStats, mineOf, owns } from "../sim/mine.js";
+import { CLASSES, CLASS_IDS, GEAR, POTIONS, PUZZLE_SYMBOLS, SLOTS, SPARKS, canUse, onlyFor } from "../data/mine.js";
+import { canStartRun, chooseClass, equip, heroStats, merchantOffers, mineOf, owns } from "../sim/mine.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture } from "./sheets.js";
 
@@ -13,12 +14,14 @@ const SLOT_NAMES = Object.freeze({ bron: "Broń", reka: "Druga ręka", stroj: "S
 const CLASS_ICONS = Object.freeze({ wojowniczka: "🛡️", czarodziejka: "🪄", poszukiwaczka: "🧭" });
 const PIC_PX = 40;
 
+const SYMBOL_NAMES = Object.freeze({ ksiezyc: "Księżyc", gwiazda: "Gwiazda", lisc: "Liść", krysztal: "Kryształ" });
+
 const nameOf = (id) => GEAR[id]?.name || POTIONS[id]?.name || itemInfo(id).name;
 const hearts = (count) => "❤".repeat(count);
 
 /**
  * `ctx`: { sheets, state(), items, refresh(), toast(), play(), onStart(cls), onLeave(), onSurface(), onSpark(id),
- * onEquip() }.
+ * onEquip(), onBuy(key) (zakup u Kreta Wiesława), onPuzzle(order) → wynik `solvePuzzle` }.
  */
 export function createMineSheets(ctx) {
   const pic = (id) => picture(id ? ctx.items.gearCanvas(id, PIC_PX * iconRatio()) : null);
@@ -280,5 +283,128 @@ export function createMineSheets(ctx) {
     return ctx.sheets.show({ title: "Iskierka wyprawy", content, className: "is-mine-sparks", actions: [] });
   }
 
-  return { lobby, pickFor, surface, result, sparks };
+  /**
+   * Wózek Kreta Wiesława (rozdz. 5.3): herbatka, latarka, czasem nasiona — za Dziupaki z sakiewki. Rzeczy, które Sówka
+   * już ma, i wyprzedane — wyszarzone; „Kupuję” przy za małej sakiewce mówi, czego brakuje.
+   */
+  function merchant() {
+    const state = ctx.state();
+    const content = el("div", "farma-mine-merchant");
+    content.append(
+      el("p", "farma-note", `„Dzień dobry, Sówko! Mam coś na drogę.” W sakiewce: ${dziupaki(state.money)}.`),
+    );
+    const list = el("ul", "farma-items");
+    for (const offer of merchantOffers(state)) {
+      const item = el("li", "farma-item");
+      item.dataset.merchant = offer.key;
+      const status =
+        offer.reason === "juz-jest"
+          ? "już masz"
+          : offer.reason === "wyprzedane"
+            ? "wyprzedane"
+            : `${dziupaki(offer.price)} · zostało: ${offer.left}`;
+      const only = onlyFor(offer.id);
+      item.append(
+        offer.id.startsWith("nasiona:") ? lootPic(offer.id) : pic(offer.id),
+        el("span", "farma-item-name", nameOf(offer.id)),
+        el("span", "farma-price", only ? `${status} · ${only}` : status),
+      );
+      const blocked = offer.reason === "juz-jest" || offer.reason === "wyprzedane";
+      item.append(
+        button("Kupuję", () => ctx.onBuy(offer.key), {
+          primary: !offer.reason,
+          disabled: blocked,
+          data: { merchantBuy: offer.key },
+        }),
+      );
+      list.append(finishRow(item));
+    }
+    content.append(list);
+    return ctx.sheets.show({
+      title: "Kret Wiesław",
+      content,
+      className: "is-mine-merchant",
+      actions: [{ label: "Dziękuję!", data: { merchantClose: "1" }, onClick: (done) => done() }],
+    });
+  }
+
+  /**
+   * Skrzynia-zagadka (rozdz. 5.3): najpierw rysunek ze ściany (kolejność znaków) — „Pamiętam!” go zasłania i Sówka
+   * stuka znaki po kolei. Po czwartym — `ctx.onPuzzle(order)`: dobrze — skrzynia się otwiera (arkusz zamyka main.js),
+   * źle — bez kary, rysunek pokazuje się znowu.
+   */
+  function puzzle() {
+    const order = mineOf(ctx.state()).run?.event?.order || [...PUZZLE_SYMBOLS];
+    const symbolPic = (symbol) => picture(ctx.items.symbolCanvas(symbol, PIC_PX * iconRatio()));
+    const content = el("div", "farma-mine-puzzle");
+    const note = el("p", "farma-note");
+    const row = el("div", "farma-mine-puzzle-row");
+    const pad = el("div", "farma-mine-puzzle-pad");
+    const tools = el("div", "farma-mine-puzzle-tools");
+    content.append(note, row, pad, tools);
+    let chosen = [];
+
+    function look() {
+      chosen = [];
+      note.textContent = "Rysunek na ścianie: zapamiętaj kolejność znaków.";
+      content.dataset.puzzleMode = "look";
+      row.replaceChildren(
+        ...order.map((symbol) => {
+          const cell = el("span", "farma-mine-puzzle-cell is-shown");
+          cell.dataset.puzzleShow = symbol;
+          cell.setAttribute("aria-label", SYMBOL_NAMES[symbol]);
+          cell.append(symbolPic(symbol));
+          return cell;
+        }),
+      );
+      pad.replaceChildren();
+      tools.replaceChildren(button("Pamiętam!", () => solve(), { primary: true, data: { puzzleReady: "1" } }));
+    }
+
+    function solve() {
+      note.textContent = "Stukaj znaki po kolei — tak jak na rysunku.";
+      content.dataset.puzzleMode = "solve";
+      row.replaceChildren(
+        ...order.map((_, index) => {
+          const cell = el("span", "farma-mine-puzzle-cell");
+          if (chosen[index]) cell.append(symbolPic(chosen[index]));
+          else cell.append(el("span", "farma-mine-puzzle-empty", "?"));
+          return cell;
+        }),
+      );
+      pad.replaceChildren(
+        ...PUZZLE_SYMBOLS.map((symbol) => {
+          const key = button(
+            "",
+            () => {
+              chosen.push(symbol);
+              ctx.play("klik", { volume: 0.4 });
+              if (chosen.length < order.length) return solve();
+              const result = ctx.onPuzzle([...chosen]);
+              if (!result?.ok) look();
+            },
+            { disabled: chosen.includes(symbol), data: { puzzleSymbol: symbol } },
+          );
+          key.className = "farma-mine-puzzle-key";
+          key.setAttribute("aria-label", SYMBOL_NAMES[symbol]);
+          key.append(symbolPic(symbol), el("span", "", SYMBOL_NAMES[symbol]));
+          return key;
+        }),
+      );
+      tools.replaceChildren(
+        button("Od nowa", () => ((chosen = []), solve()), { disabled: !chosen.length, data: { puzzleReset: "1" } }),
+        button("Zerknij na rysunek", () => look(), { data: { puzzleLook: "1" } }),
+      );
+    }
+
+    look();
+    return ctx.sheets.show({
+      title: "Skrzynia-zagadka",
+      content,
+      className: "is-mine-puzzle",
+      actions: [{ label: "Później", onClick: (done) => done() }],
+    });
+  }
+
+  return { lobby, pickFor, surface, result, sparks, merchant, puzzle };
 }

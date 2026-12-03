@@ -379,7 +379,7 @@ async function drawSheet() {
   heading(
     "F",
     "Na poziomie i w wydarzeniach",
-    "Drabiny, skrzynki, źródełko, grzyby, pajęczyna i szczelina pająków, skrzynia-zagadka, Kret Kazik, gołąb pocztowy, kózka.",
+    "Drabiny, skrzynki, źródełko, grzyby, pajęczyna i szczelina pająków, skrzynia-zagadka, Kret Wiesław, gołąb pocztowy, kózka.",
     y,
   );
   y += 70;
@@ -419,7 +419,7 @@ async function drawSheet() {
       },
     ],
     [
-      "Wędrowny kupiec — Kret Kazik z wózkiem",
+      "Wędrowny kupiec — Kret Wiesław z wózkiem",
       560,
       () => {
         for (let tx = 0; tx < 4; tx += 1) for (let ty = 0; ty < 2; ty += 1) art.paintFloorTile(c, tx, ty, "kamienna");

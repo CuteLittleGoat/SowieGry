@@ -983,6 +983,61 @@ button.farma-chip {
   font-size: 24px;
 }
 
+/* Skrzynia-zagadka (K5): rząd czterech znaków (rysunek albo ułożone), pod nim cztery duże przyciski znaków. */
+.farma-mine-puzzle-row,
+.farma-mine-puzzle-pad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.farma-mine-puzzle-cell {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border: 3px dashed #c4b59f;
+  border-radius: 14px;
+  background: #f3ecdf;
+}
+
+.farma-mine-puzzle-cell.is-shown {
+  border-style: solid;
+  border-color: #a8916f;
+  background: #d8cbb8;
+}
+
+.farma-mine-puzzle-empty {
+  color: #8a7a64;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.farma-mine-puzzle-key {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: 6px 2px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: #fff8ea;
+  font: inherit;
+  font-size: 13px;
+}
+
+.farma-mine-puzzle-key:disabled {
+  opacity: 0.4;
+}
+
+.farma-mine-puzzle-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
 /* Pasek walki (etap K4): 3 mikstury z pasa i duży okrągły przycisk umiejętności z pierścieniem odnowienia
    (`--cd` — 0 gotowa … 1 dopiero użyta), w strefie kciuka. */
 .farma-mine-bar {

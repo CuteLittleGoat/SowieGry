@@ -44,7 +44,10 @@ w `SowiaFarma/render/art/items.js`) na obrazku do akceptacji `Analizy/ANALIZA_9_
 (`scripts/farma-kopalnia-grafiki.cjs`) — rozdz. 9d, zaakceptowane 2026-12-03; etap K3 — kopalnia w normalnej grze (od 2026-12-03;
 brama do Lasu, Przedsionek, poziomy, powrót i wynik; `SowiaFarma/world/mine-scene.js`,
 `SowiaFarma/render/mine.js`, `SowiaFarma/ui/mine-sheets.js`) — rozdz. 9e; etap K4 — walka (ćmy latają i atakują
-z ostrzeżeniem, ataki trzech klas, umiejętności, mikstury z paska walki, omdlenie; `SowiaFarma/sim/combat.js`) — rozdz. 9f.
+z ostrzeżeniem, ataki trzech klas, umiejętności, mikstury z paska walki, omdlenie; `SowiaFarma/sim/combat.js`) — rozdz. 9f;
+etap K5 — wydarzenia (boss Ćma Księżycowa z pyłkiem, wezwanymi ćmami i szarżą, obrona kózki przed pająkami, wózek
+Kreta Wiesława, skrzynia-zagadka z rysunkiem na ścianie; pasek wydarzenia `[data-mine-event]`, arkusze `merchant`
+i `puzzle` w `SowiaFarma/ui/mine-sheets.js`, `merchantOffers` / `buyFromMerchant` w `SowiaFarma/sim/mine.js`) — rozdz. 9i.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
 (`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
 część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości — `awardDecor`, `awardDepthDecor`
