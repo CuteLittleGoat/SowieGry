@@ -6,7 +6,7 @@
 // sim/mine.js `shooFoe`). Ruch i ataki liczą się tylko w kroku świata (main.js — po sprawdzeniu pauzy), więc w pauzie
 // wszystko stoi. Położenia w jednostkach świata (środek kafelka x, y to x + 0,5, y + 0,5).
 import { createRng } from "../../shared/engine/rng.js";
-import { ABILITIES, FOES, foeDamage, foeHp } from "../data/mine.js";
+import { ABILITIES, BOSS, EVENTS, FOES, GOAT, foeDamage, foeHp } from "../data/mine.js";
 
 export const COMBAT = Object.freeze({
   aggro: 4.5, // z tylu kafelków ćma zauważa Sówkę
@@ -21,7 +21,28 @@ export const COMBAT = Object.freeze({
   blinkEvery: 4, // ćma cienia przeskakuje co tyle sekund
   armor: 0.5, // ćma pancerna dostaje tyle obrażeń od gwiazdek (z dystansu)
   radius: 0.45, // ćma jest „trafiona”, gdy gwiazdka jest bliżej niż tyle
+  // Boss Ćma Księżycowa (etap K5, rozdz. 4.4): obłoczki pyłku co `dustEvery` s (lecą `dustSpeed`, znikają po
+  // `dustLife` s), w fazie 2 wezwanie ćm-pyłków, w fazie 3 szarża: świeci `chargeWarn` s, leci `chargeSpeed`
+  // przez `chargeTime` s, potem odpoczywa `chargeRest` s.
+  bossRadius: 1.1,
+  dustEvery: 2.6,
+  dustSpeed: 3.2,
+  dustLife: 3,
+  chargeWarn: 1,
+  chargeSpeed: 9,
+  chargeTime: 0.6,
+  chargeRest: 1.6,
+  // Obrona kózki (rozdz. 5.2): pająk co `spiderEvery` s z losowej szczeliny (najwyżej `spiderMax` naraz), gryzie
+  // kózkę co `biteEvery` s; początek po `goatDelay` s.
+  spiderEvery: 3.5,
+  spiderMax: 6,
+  biteEvery: 1.5,
+  goatDelay: 2.5,
 });
+
+// Indeks bossa i pająków z wydarzenia w walce (ćmy poziomu mają indeksy 0, 1, …).
+export const BOSS_INDEX = 1000;
+const SPIDER_BASE = 2000;
 
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 
@@ -56,11 +77,51 @@ export function createCombat(level, stats, { cozy = false } = {}) {
       wy: foe.y + 0.5,
     });
   });
+  // Boss (arena): duża ćma nad środkiem areny.
+  const event = level.event;
+  if (event?.kind === "boss" && !event.done && event.boss) {
+    const hp = foeHp("boss", level.level, { cozy });
+    foes.push({
+      index: BOSS_INDEX,
+      kind: "boss",
+      x: event.boss.x + 0.5,
+      y: event.boss.y + 1.5,
+      homeX: event.boss.x + 0.5,
+      homeY: event.boss.y + 1.5,
+      hp,
+      max: hp,
+      state: "boss",
+      phase: 1,
+      t: 0,
+      cd: 2,
+      facing: 1,
+      gone: false,
+      summoned: false,
+      charge: null,
+    });
+  }
+  // Obrona kózki: kózka z serduszkami (amulet „Kozi dzwoneczek” — więcej), pająki ze szczelin przez 45 s.
+  const goat =
+    event?.kind === "kozka" && !event.done && event.goat
+      ? {
+          x: event.goat.x + 0.5,
+          y: event.goat.y + 0.5,
+          hp: (GOAT.hearts + (stats?.goat || 0) / 2) * 2,
+          max: (GOAT.hearts + (stats?.goat || 0) / 2) * 2,
+          left: (EVENTS.kozka.seconds || 45) + COMBAT.goatDelay,
+          spawn: COMBAT.goatDelay,
+          cracks: (event.cracks || []).map((crack) => ({ x: crack.x + 0.5, y: crack.y + 0.5 })),
+          spiders: 0,
+          done: false,
+        }
+      : null;
   return {
     rng,
     level: level.level,
     cozy,
     foes,
+    goat,
+    dust: [],
     stars: [],
     time: 0,
     target: -1,
@@ -82,7 +143,9 @@ export function foeNear(combat, x, y, radius = 0.8) {
   let bestDistance = radius;
   for (const foe of combat.foes) {
     if (foe.gone) continue;
-    const distance = Math.min(dist(foe.x, foe.y - 0.35, x, y), dist(foe.x, foe.y, x, y));
+    const distance =
+      Math.min(dist(foe.x, foe.y - 0.35, x, y), dist(foe.x, foe.y, x, y)) -
+      (foe.kind === "boss" ? COMBAT.bossRadius : 0);
     if (distance <= bestDistance) {
       best = foe.index;
       bestDistance = distance;
@@ -98,7 +161,19 @@ function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
   events.push({ type: "hit", index: foe.index, amount: damage });
   if (foe.hp <= 0) {
     foe.gone = true;
-    events.push({ type: "shooed", index: foe.index, kind: foe.kind });
+    if (foe.kind === "boss") {
+      // Pokonany boss: wezwane ćmy-pyłki odlatują razem z nim, pyłek znika.
+      for (const other of combat.foes) if (other.summoned && !other.gone) other.gone = true;
+      combat.dust = [];
+      events.push({ type: "bossDefeated" });
+    } else
+      events.push({
+        type: "shooed",
+        index: foe.index,
+        kind: foe.kind,
+        summoned: Boolean(foe.summoned),
+        goatSpider: Boolean(foe.goatSpider),
+      });
     if (combat.target === foe.index) combat.target = -1;
   }
 }
@@ -128,7 +203,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   combat.invuln = Math.max(0, combat.invuln - dt);
   combat.slow = Math.max(0, combat.slow - dt);
   for (const foe of combat.foes) {
-    if (foe.gone) continue;
+    if (foe.gone || foe.kind === "boss" || foe.goatSpider) continue;
     const info = FOES[foe.kind] || FOES.pylek;
     const speed = info.speed || 1;
     const distance = dist(foe.x, foe.y, owl.x, owl.y);
@@ -214,6 +289,8 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
       events.push({ type: "warn", index: foe.index });
     }
   }
+  stepBoss(combat, dt, owl, events, isFloor);
+  stepGoat(combat, dt, events, isFloor);
   // Gwiazdki z różdżki: lecą prosto, trafiają pierwszą ćmę na drodze (z kometą — dwie), odbijają się raz od ściany
   // (Iskierka „Odbita gwiazdka”), znikają za zasięgiem.
   for (const star of combat.stars) {
@@ -243,10 +320,195 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   return events;
 }
 
+/** Obłoczki pyłku bossa: lecą do miejsca, gdzie była Sówka; dotknięcie — pół serduszka (bez `invuln`). */
+function stepDust(combat, dt, owl, events) {
+  for (const cloud of combat.dust) {
+    cloud.x += cloud.dx * COMBAT.dustSpeed * dt;
+    cloud.y += cloud.dy * COMBAT.dustSpeed * dt;
+    cloud.life -= dt;
+    if (cloud.life > 0 && dist(cloud.x, cloud.y, owl.x, owl.y) < 0.5 && combat.invuln <= 0) {
+      cloud.life = 0;
+      combat.invuln = COMBAT.invuln;
+      events.push({
+        type: "hurt",
+        amount: combat.cozy ? 1 : 1 + Math.floor(combat.level / 15),
+        kind: "pylek-bossa",
+        front: true,
+      });
+    }
+  }
+  combat.dust = combat.dust.filter((cloud) => cloud.life > 0);
+}
+
+/**
+ * Boss: faza 1 — krąży nad areną i rzuca obłoczki pyłku; faza 2 (≤ 66% sił) — raz wzywa 3–5 ćm-pyłków; faza 3
+ * (≤ 33%) — szarża: świeci i pokazuje kierunek (`charge.warn`), leci prosto, potem odpoczywa. Zdarzenia: `bossPhase`,
+ * `summon`, `charge`, `hurt`.
+ */
+function stepBoss(combat, dt, owl, events, isFloor) {
+  const boss = combat.foes.find((foe) => foe.kind === "boss" && !foe.gone);
+  stepDust(combat, dt, owl, events);
+  if (!boss) return;
+  boss.t += dt;
+  const share = boss.hp / boss.max;
+  const phase = share <= BOSS.phases[1] ? 3 : share <= BOSS.phases[0] ? 2 : 1;
+  if (phase !== boss.phase) {
+    boss.phase = phase;
+    events.push({ type: "bossPhase", phase });
+  }
+  if (phase >= 2 && !boss.summoned) {
+    boss.summoned = true;
+    const count = combat.rng.int(BOSS.summon.min, BOSS.summon.max);
+    for (let index = 0; index < count; index += 1) {
+      const angle = (index / count) * Math.PI * 2;
+      const hp = foeHp("pylek", combat.level, { cozy: combat.cozy });
+      combat.foes.push({
+        index: BOSS_INDEX + 1 + index + (combat.foes.length % 50) * 10,
+        kind: "pylek",
+        x: boss.x + Math.cos(angle) * 1.2,
+        y: boss.y + Math.sin(angle) * 0.8,
+        homeX: boss.x,
+        homeY: boss.y,
+        hp,
+        max: hp,
+        state: "chase",
+        t: 0,
+        cd: 1 + index * 0.3,
+        blink: 0,
+        phase: angle,
+        facing: 1,
+        gone: false,
+        summoned: true,
+      });
+    }
+    events.push({ type: "summon", count });
+  }
+  const charge = boss.charge;
+  if (charge) {
+    charge.t -= dt;
+    if (charge.stage === "warn" && charge.t <= 0) {
+      charge.stage = "go";
+      charge.t = COMBAT.chargeTime;
+    } else if (charge.stage === "go") {
+      const nx = boss.x + charge.dx * COMBAT.chargeSpeed * dt;
+      const ny = boss.y + charge.dy * COMBAT.chargeSpeed * dt;
+      if (isFloor(Math.floor(nx), Math.floor(ny))) {
+        boss.x = nx;
+        boss.y = ny;
+      } else charge.t = 0;
+      if (dist(boss.x, boss.y, owl.x, owl.y) < 0.9 && combat.invuln <= 0) {
+        combat.invuln = COMBAT.invuln;
+        events.push({
+          type: "hurt",
+          amount: foeDamage("boss", combat.level, { cozy: combat.cozy }),
+          kind: "boss",
+          front: true,
+        });
+      }
+      if (charge.t <= 0) {
+        charge.stage = "rest";
+        charge.t = COMBAT.chargeRest;
+      }
+    } else if (charge.stage === "rest" && charge.t <= 0) boss.charge = null;
+    return;
+  }
+  // Krążenie nad areną (ósemka wokół domu) i ataki.
+  const orbit = boss.t * 0.6;
+  const tx = boss.homeX + Math.sin(orbit) * 2.2;
+  const ty = boss.homeY + Math.sin(orbit * 2) * 0.9;
+  const step = Math.min(1, dt * 2);
+  boss.x += (tx - boss.x) * step;
+  boss.y += (ty - boss.y) * step;
+  boss.cd -= dt;
+  if (boss.cd > 0) return;
+  if (phase === 3 && combat.rng.chance(0.6)) {
+    const distance = Math.max(0.01, dist(owl.x, owl.y, boss.x, boss.y));
+    boss.charge = {
+      stage: "warn",
+      t: COMBAT.chargeWarn,
+      dx: (owl.x - boss.x) / distance,
+      dy: (owl.y - boss.y) / distance,
+      fromX: boss.x,
+      fromY: boss.y,
+    };
+    boss.cd = 1;
+    events.push({ type: "charge" });
+    return;
+  }
+  boss.cd = COMBAT.dustEvery * (phase === 3 ? 0.8 : 1);
+  const shots = phase === 1 ? 1 : 2;
+  for (let shot = 0; shot < shots; shot += 1) {
+    const spread = (shot - (shots - 1) / 2) * 0.35;
+    const angle = Math.atan2(owl.y - boss.y, owl.x - boss.x) + spread;
+    combat.dust.push({ x: boss.x, y: boss.y + 0.3, dx: Math.cos(angle), dy: Math.sin(angle), life: COMBAT.dustLife });
+  }
+  events.push({ type: "dust" });
+}
+
+/**
+ * Obrona kózki: po `goatDelay` co `spiderEvery` s pająk wychodzi z losowej szczeliny i idzie do kózki; przy kózce
+ * gryzie ją (pół serduszka co `biteEvery` s). Kózka cała do końca — `goatSaved`; bez serduszek — `goatFled`
+ * (ucieka na powierzchnię, bez kary dla Sówki). Pająki nie atakują Sówki.
+ */
+function stepGoat(combat, dt, events, isFloor) {
+  const goat = combat.goat;
+  if (!goat || goat.done) return;
+  goat.left -= dt;
+  goat.spawn -= dt;
+  const alive = combat.foes.filter((foe) => foe.goatSpider && !foe.gone);
+  if (goat.spawn <= 0 && goat.left > 3 && goat.cracks.length && alive.length < COMBAT.spiderMax) {
+    goat.spawn = COMBAT.spiderEvery;
+    const crack = goat.cracks[combat.rng.int(0, goat.cracks.length - 1)];
+    const hp = foeHp("pajak", combat.level, { cozy: combat.cozy });
+    goat.spiders += 1;
+    combat.foes.push({
+      index: SPIDER_BASE + goat.spiders,
+      kind: "pajak",
+      goatSpider: true,
+      x: crack.x,
+      y: crack.y,
+      homeX: crack.x,
+      homeY: crack.y,
+      hp,
+      max: hp,
+      state: "goat",
+      t: 0,
+      cd: COMBAT.biteEvery,
+      facing: 1,
+      gone: false,
+    });
+    events.push({ type: "spider" });
+  }
+  for (const spider of alive) {
+    spider.t += dt;
+    if (dist(spider.x, spider.y, goat.x, goat.y) > 0.55)
+      moveToward(spider, goat.x, goat.y, (FOES.pajak.speed || 0.8) * (combat.cozy ? 0.75 : 1), dt, isFloor);
+    else {
+      spider.cd -= dt;
+      if (spider.cd <= 0) {
+        spider.cd = COMBAT.biteEvery;
+        goat.hp -= 1;
+        events.push({ type: "goatBite", hp: goat.hp });
+      }
+    }
+  }
+  if (goat.hp <= 0) {
+    goat.done = true;
+    for (const spider of alive) spider.gone = true;
+    events.push({ type: "goatFled" });
+  } else if (goat.left <= 0) {
+    goat.done = true;
+    for (const spider of combat.foes.filter((foe) => foe.goatSpider && !foe.gone)) spider.gone = true;
+    events.push({ type: "goatSaved" });
+  }
+}
+
 /** Czy ćma `index` jest w zasięgu broni Sówki (od środka do środka, z zapasem na grubość ćmy). */
 export function inReach(combat, index, owl, stats) {
   const foe = foeOf(combat, index);
-  return Boolean(foe) && dist(foe.x, foe.y, owl.x, owl.y) <= stats.range + 0.35;
+  return (
+    Boolean(foe) && dist(foe.x, foe.y, owl.x, owl.y) <= stats.range + (foe.kind === "boss" ? COMBAT.bossRadius : 0.35)
+  );
 }
 
 /**
