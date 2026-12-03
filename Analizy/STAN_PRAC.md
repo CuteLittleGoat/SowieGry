@@ -992,3 +992,15 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Jeszcze bez walki** (K4): ćma odlatuje po jednym stuknięciu, Sówka nie traci serduszek; boss, kózka z pająkami,
   kupiec i zagadka — pełne wydarzenia w K5.
 - Testy: 532 jednostkowe, w przeglądarce testy kopalni na 5 telefonach.
+
+**2026-12-03 (Sowia Farma — Kopalnia, etap K4: walka — w grze):**
+- Twoja zasada: „Jeżeli użytkownik może normalnie grać w trakcie Twoich prac i testów to nie zatrzymuj się.” — kopalnia
+  została otwarta (zapis kopalni jest normalizowany, kolejne etapy tylko dopisują pola — nic się nie psuje).
+- **Walka:** ćmy krążą przy swoich miejscach, a gdy zauważą Sówkę (ok. 4,5 kafelka), lecą zygzakiem; przed atakiem
+  **świecą z wykrzyknikiem** (0,85 s — czas na unik), potem rana (½ serduszka, głębiej więcej) i przerwa; po ranie Sówka
+  chwilę miga (bez ran). **Stuknięcie ćmy** — cel i atak ciągły: Wojowniczka podlatuje i uderza, Poszukiwaczka smaga
+  biczem z 2 kafelków, Czarodziejka strzela gwiazdką z 4 (gwiazdka leci, ściana ją zatrzymuje). Ćma pancerna od gwiazdek
+  dostaje połowę, usypiająca spowalnia, cienia przeskakuje, złota ucieka.
+- **Pasek walki:** 3 mikstury z pasa i przycisk umiejętności z pierścieniem odnowienia (Huragan skrzydeł, Gwiezdny deszcz,
+  Nosek do skarbów). Omdlenie — kózka-ratowniczka i połowa łupów (Tryb Przytulny — wszystkie, ćmy zadają połowę obrażeń).
+- Dalej: K5 — boss Ćma Księżycowa, obrona kózki przed pająkami, Kret Kazik, skrzynia-zagadka.

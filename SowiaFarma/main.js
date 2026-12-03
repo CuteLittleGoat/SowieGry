@@ -26,6 +26,8 @@ import { EVENTS as MINE_EVENTS, FOSSILS, GEAR, rockHits } from "./data/mine.js";
 import {
   breakRock,
   chooseSpark,
+  drinkPotion,
+  hurt as mineHurt,
   defeatBoss,
   deliverPigeon,
   descend,
@@ -44,6 +46,18 @@ import {
   unlockMine,
 } from "./sim/mine.js";
 import { LOBBY, bossAt, foeAt, levelScene, lobbyScene, mineSpotAt } from "./world/mine-scene.js";
+import {
+  COMBAT,
+  abilityLeft,
+  createCombat,
+  foeNear,
+  foeOf,
+  inReach,
+  owlAttack,
+  stepCombat,
+  useAbility,
+} from "./sim/combat.js";
+import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
@@ -201,6 +215,12 @@ const inMine = () => Boolean(scene.mine);
 // Kopalnia: uderzenia w kamienie bieżącego poziomu (indeks → liczba; nie zapisujemy — po wczytaniu kamień jest cały)
 // i przepędzane właśnie ćmy / boss (indeks albo "boss" → 0–1, chmurka pyłku).
 const mineUi = { hits: new Map(), scared: new Map() };
+// Walka na bieżącym poziomie (sim/combat.js; etap K4) — null w Przedsionku i poza kopalnią. `noseUntil` — do kiedy
+// Nosek do skarbów pokazuje drabinę i skrzynki; `approachAt` — kiedy Sówka ostatnio podlatywała do celu.
+let fight = null;
+let noseUntil = 0;
+let approachAt = 0;
+let lastTapWorld = null;
 const animator = createOwlAnimator();
 const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, recent: [] };
 let audio = null;
@@ -761,7 +781,10 @@ function dragStep(tile) {
 const gestures = bindGestures(canvas, {
   onTap(point) {
     const tile = worldTile(point);
+    // Kopalnia: ćmy latają poza siatką kafelków — stuknięcie liczy się w punkcie świata (etap K4).
+    lastTapWorld = view.toWorld(camera, point.x, point.y);
     tapTile(tile.x, tile.y);
+    lastTapWorld = null;
   },
   onHold(point) {
     if (paused()) return;
@@ -771,6 +794,8 @@ const gestures = bindGestures(canvas, {
   },
   onDragStart(point) {
     if (sleeping || sheets.isOpen() || paused()) return;
+    // Przeciągnięcie w kopalni to ruch (i unik) — Sówka przestaje gonić cel.
+    if (fight) fight.target = -1;
     dragBegin(worldTile(point));
     markDirty();
   },
@@ -819,6 +844,19 @@ window.addEventListener("keydown", (event) => {
     const ahead = owl.ahead();
     if (inMine()) {
       const here = owl.state();
+      // Walka: najbliższa ćma w zasięgu broni (z zapasem kafelka) — cel i atak.
+      if (fight) {
+        const stats = runStats(state);
+        const near = fight.foes
+          .filter((foe) => !foe.gone && foe.kind !== "pajak")
+          .map((foe) => [foe, Math.hypot(foe.x - here.x, foe.y - here.y)])
+          .filter(([, distance]) => distance <= stats.range + 1.2)
+          .sort((a, b) => a[1] - b[1])[0];
+        if (near) {
+          engage(near[0].index);
+          return;
+        }
+      }
       const front = mineSpotAt(scene, ahead.x, ahead.y);
       const useFront = foeAt(scene, ahead.x, ahead.y) >= 0 || (front && !["ground", "wall"].includes(front.kind));
       mineTap(useFront ? ahead.x : here.tx, useFront ? ahead.y : here.ty);
@@ -829,7 +867,9 @@ window.addEventListener("keydown", (event) => {
     const useAhead =
       pestAt(scene, state, ahead.x, ahead.y) || (spot && ["area", "door", "object", "gate"].includes(spot.kind));
     actAt(useAhead ? ahead.x : here.tx, useAhead ? ahead.y : here.ty);
-  } else if (/^Digit[1-8]$/.test(event.code)) {
+  } else if (inMine() && /^Digit[1-3]$/.test(event.code)) minePotion(Number(event.code.slice(5)) - 1);
+  else if (inMine() && event.code === "KeyQ") mineAbility();
+  else if (/^Digit[1-8]$/.test(event.code)) {
     const button = barNode.querySelectorAll("button")[Number(event.code.slice(5)) - 1];
     if (button && !button.disabled) button.click();
   } else if (event.code === "KeyI") sheets.bag();
@@ -908,7 +948,20 @@ function mineView() {
     const rock = scene.rocks?.[index];
     if (rock) hits.set(index, Math.min(1, count / rockHits(rock.kind, mineOf(state).pick)));
   }
-  return { outfit: mineOutfit(), light: stats?.light ?? 3, scared: mineUi.scared, hits };
+  // Nosek do skarbów: przez chwilę świecą drabina (także ukryta) i nieotwarte skrzynki.
+  const nose =
+    gameClock() < noseUntil && scene.kind === "kopalnia"
+      ? [scene.ladder, ...scene.chests.filter((chest) => !chest.done)].filter(Boolean)
+      : [];
+  return {
+    outfit: mineOutfit(),
+    light: stats?.light ?? 3,
+    scared: mineUi.scared,
+    hits,
+    fight,
+    nose,
+    blink: Boolean(fight?.invuln > 0) && Math.floor(gameClock() * 10) % 2 === 0,
+  };
 }
 
 /** Wspólne po zmianie sceny: bez celu i przeciągnięcia, kamera, ściemnienie, odświeżenie, muzyka. */
@@ -935,6 +988,7 @@ function enterMine() {
     showLevel();
     return;
   }
+  fight = null;
   scene = lobbyScene();
   owl.warp(LOBBY.entry.x, LOBBY.entry.y);
   sceneChanged();
@@ -948,6 +1002,8 @@ function showLevel() {
   scene = next;
   mineUi.hits.clear();
   mineUi.scared.clear();
+  fight = createCombat(scene, runStats(state), { cozy: Boolean(settings().cozy) });
+  noseUntil = 0;
   owl.warp(scene.start.x, scene.start.y);
   sceneChanged();
   const run = mineOf(state).run;
@@ -964,6 +1020,7 @@ function rebuildLevel() {
 
 /** Z kopalni na farmę: Sówka staje przed bramą do Lasu. */
 function leaveMine() {
+  fight = null;
   scene = FARM;
   const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
   owl.warp(stand.x, stand.y);
@@ -1016,9 +1073,20 @@ function offerSparksIfAny() {
  */
 function mineTap(x, y) {
   const spot = mineSpotAt(scene, x, y);
-  if (!spot || spot.kind === "wall") return;
+  if (!spot) return;
   const level = scene.kind === "kopalnia";
-  const foe = level && ["ground", "pickup"].includes(spot.kind) ? foeAt(scene, x, y, { near: true }) : -1;
+  // Walka (K4): ćma pod palcem (także tuż obok — palec jest gruby) — cel i atak ciągły.
+  if (fight) {
+    const point = lastTapWorld || { x: x + 0.5, y: y + 0.5 };
+    const index = foeNear(fight, point.x, point.y);
+    if (index >= 0) {
+      engage(index);
+      return;
+    }
+    fight.target = -1;
+  }
+  if (spot.kind === "wall") return;
+  const foe = !fight && level && ["ground", "pickup"].includes(spot.kind) ? foeAt(scene, x, y, { near: true }) : -1;
   const boss = level && bossAt(scene, x, y);
   const goal = foe >= 0 ? scene.foes[foe] : { x, y };
   const stand = foe < 0 && !boss && walkable(scene, state, x, y) ? { x, y } : standTile(scene, state, goal.x, goal.y);
@@ -1151,11 +1219,196 @@ mineUpButton.addEventListener("click", () => {
   else if (inMine()) mineSheets.surface();
 });
 
+/** Czy kafelek (x, y) bieżącego poziomu jest podłogą — ćmy i gwiazdki nie przelatują przez ściany. */
+const mineFloor = (x, y) => x >= 0 && y >= 0 && x < scene.w && y < scene.h && scene.tiles?.[y * scene.w + x] === 1;
+
+/** Stuknięta ćma: cel walki; w zasięgu — atak od razu, dalej — Sówka podlatuje (atak ciągły w `mineFightStep`). */
+function engage(index) {
+  if (!fight || !foeOf(fight, index)) return;
+  fight.target = index;
+  approachAt = 0;
+  if (!tryAttack()) approach(index);
+  markDirty();
+}
+
+/** Atak na cel, gdy jest w zasięgu i broń gotowa. → true, gdy zaatakowała. */
+function tryAttack() {
+  if (!fight || fight.target < 0 || owl.busy()) return false;
+  const here = owl.state();
+  const result = owlAttack(fight, fight.target, here, runStats(state));
+  if (!result.ok) return false;
+  const foe = foeOf(fight, fight.target) || fight.foes.find((item) => item.index === fight.target);
+  if (foe) owl.face(foe.x > here.x ? 1 : -1);
+  joyUntil = gameClock() + 0.15;
+  play(result.ranged ? "lisc" : "klik", { volume: 0.4, pitch: result.ranged ? 1.4 : 0.8 });
+  handleFight(result.events);
+  return true;
+}
+
+/** Sówka podlatuje do celu na odległość swojej broni (najwyżej co 0,4 s, tylko gdy stoi). */
+function approach(index) {
+  const foe = foeOf(fight, index);
+  if (!foe || owl.busy() || gameClock() - approachAt < 0.4) return;
+  approachAt = gameClock();
+  const here = owl.state();
+  const stats = runStats(state);
+  const distance = Math.hypot(foe.x - here.x, foe.y - here.y);
+  if (distance <= stats.range + 0.35) return;
+  const keep = Math.max(0.6, stats.range - 0.4);
+  const px = foe.x + ((here.x - foe.x) / Math.max(0.01, distance)) * keep;
+  const py = foe.y + ((here.y - foe.y) / Math.max(0.01, distance)) * keep;
+  const tile = nearestLandable(scene, state, Math.floor(px), Math.floor(py), { x: here.tx, y: here.ty }) || {
+    x: here.tx,
+    y: here.ty,
+  };
+  if (tile.x !== here.tx || tile.y !== here.ty) owl.flyTo(tile.x, tile.y);
+}
+
+/** Zdarzenia walki: rany Sówki (omdlenie), trafienia, przepędzone i uciekające ćmy, Nosek. */
+function handleFight(events) {
+  for (const event of events) {
+    if (event.type === "hurt") {
+      if (event.amount <= 0) {
+        toast("Twarda skorupka — ten cios nie bolał!");
+        continue;
+      }
+      const result = mineHurt(state, event.amount, { front: event.front });
+      play("gruchanie", { volume: 0.3, pitch: 1.6 });
+      if (event.sleep && !runStats(state).noSleep) {
+        fight.slow = COMBAT.sleep;
+        toast("Ćma usypiająca — Sówka zwalnia na chwilę. (Kawowe ziarenko chroni.)");
+      }
+      refreshMineHud();
+      if (result.fainted) {
+        toast("Sówka zemdlała… Kózka-ratowniczka wynosi ją na powierzchnię.");
+        mineSurface({ reason: "faint" });
+        return;
+      }
+    } else if (event.type === "hit") {
+      const foe = fight.foes.find((item) => item.index === event.index);
+      if (foe) renderer.burst("shoo", foe.x - 0.5, foe.y - 0.5);
+    } else if (event.type === "shooed") {
+      const result = shooFoe(state, event.index);
+      mineUi.scared.set(event.index, 0);
+      play("hu-hu", { volume: 0.45 });
+      if (result.ok) {
+        lootToast(result.drops);
+        if (result.ladder) toast("Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!");
+      }
+      rebuildLevel();
+      refreshMineHud();
+    } else if (event.type === "escaped") toast("Złota ćma odleciała — następnym razem trzeba szybciej!");
+    else if (event.type === "nosek") {
+      noseUntil = gameClock() + 8;
+      toast("Nosek do skarbów: drabina i skrzynki zaświeciły!");
+    }
+  }
+  markDirty();
+}
+
+/** Krok walki w klatce: ćmy, gwiazdki, atak ciągły na cel, podlatywanie do celu. */
+let barAt = 0;
+function mineFightStep(dt) {
+  if (!fight || scene.kind !== "kopalnia" || sheets.isOpen()) return;
+  // Pierścień odnowienia umiejętności — 4 razy na sekundę.
+  if (gameClock() - barAt > 0.25) {
+    barAt = gameClock();
+    refreshMineBar();
+  }
+  const here = owl.state();
+  handleFight(stepCombat(fight, dt, { x: here.x, y: here.y, facing: here.facing }, { isFloor: mineFloor }));
+  if (!fight || fight.target < 0) return;
+  if (!foeOf(fight, fight.target)) {
+    fight.target = -1;
+    return;
+  }
+  if (!tryAttack() && !inReach(fight, fight.target, owl.state(), runStats(state))) approach(fight.target);
+}
+
+/** Szybkość lotu Sówki w kopalni: amulet „Piórko” i Iskierka szybciej, ćma usypiająca i pajęczyna — wolniej. */
+function owlSpeed() {
+  if (!fight || scene.kind !== "kopalnia") return 1;
+  const here = owl.state();
+  const web = (scene.webs || []).some((item) => item.x === here.tx && item.y === here.ty);
+  return runStats(state).speed * (fight.slow > 0 ? 0.5 : 1) * (web ? 0.6 : 1);
+}
+
+/** Umiejętność klasy (przycisk w pasku walki, klawisz Q). */
+function mineAbility() {
+  if (!fight || sheets.isOpen() || paused()) return;
+  const result = useAbility(fight, owl.state(), runStats(state));
+  if (!result.ok) {
+    toast(result.reason === "juz" ? "Nosek do skarbów działa raz na poziom." : "Umiejętność jeszcze się odnawia.");
+    return;
+  }
+  play("rekord", { volume: 0.3, pitch: 1.3 });
+  if (result.ability !== "nosek") toast(`${ABILITIES[result.ability].name}!`);
+  handleFight(result.events);
+  refreshMineHud();
+}
+
+/** Mikstura z pasa (miejsce 0–2; przyciski paska walki, klawisze 1–3). */
+function minePotion(slot) {
+  if (!mineOf(state).run || sheets.isOpen() || paused()) return;
+  const result = drinkPotion(state, slot);
+  if (!result.ok) toast(reasonText(result.reason));
+  else {
+    play("humbak-plusk", { volume: 0.35, pitch: 1.4 });
+    toast("Glug! Serduszka wracają.");
+  }
+  refreshMineHud();
+}
+
+const mineBar = root.querySelector("[data-mine-bar]");
+const potionButtons = [...mineBar.querySelectorAll("[data-potion]")];
+const abilityButton = mineBar.querySelector("[data-ability]");
+potionButtons.forEach((node, slot) => node.addEventListener("click", () => minePotion(slot)));
+abilityButton.addEventListener("click", () => mineAbility());
+const ABILITY_ICONS = Object.freeze({ huragan: "🌪️", "gwiezdny-deszcz": "🌠", nosek: "🔍" });
+
+/** Pasek walki: mikstury z pasa (ikona, liczba) i umiejętność z pierścieniem odnowienia. */
+function refreshMineBar() {
+  const run = mineOf(state).run;
+  const level = scene.kind === "kopalnia" && run;
+  mineBar.hidden = !level;
+  if (!level) return;
+  const mine = mineOf(state);
+  run.loadout.pas.forEach((id, slot) => {
+    const node = potionButtons[slot];
+    const count = id ? mine.stash[id] || 0 : 0;
+    node.disabled = !count;
+    const key = `${id || ""}:${count}`;
+    if (node.dataset.key !== key) {
+      node.dataset.key = key;
+      node.replaceChildren();
+      if (id)
+        node.append(
+          iconElement(items.gearCanvas(id, 34 * iconRatio()), 34),
+          Object.assign(document.createElement("b"), { textContent: String(count) }),
+        );
+      node.setAttribute("aria-label", id ? `${POTIONS[id].name} × ${count}` : `Pas — miejsce ${slot + 1} puste`);
+    }
+  });
+  const stats = runStats(state);
+  const ability = ABILITIES[stats.ability];
+  const left = fight ? abilityLeft(fight, stats) : 0;
+  const share =
+    left === Infinity ? 1 : ability.cooldown ? Math.min(1, left / (ability.cooldown * (stats.cooldown || 1))) : 0;
+  abilityButton.style.setProperty("--cd", share.toFixed(2));
+  abilityButton.textContent = ABILITY_ICONS[stats.ability] || "✨";
+  abilityButton.disabled = left > 0;
+  abilityButton.setAttribute(
+    "aria-label",
+    `${ability.name}${left > 0 ? (left === Infinity ? " — już użyty na tym poziomie" : ` — za ${Math.ceil(left)} s`) : ""}`,
+  );
+}
+
 /** Pasek kopalni w nagłówku: poziom, serduszka i łupy wyprawy. */
 function refreshMineHud() {
   root.dataset.scene = inMine() ? "kopalnia" : "";
   mineHud.hidden = !inMine();
   barNode.hidden = inMine();
+  refreshMineBar();
   if (!inMine()) return;
   const run = mineOf(state).run;
   const stats = run ? runStats(state) : null;
@@ -1174,7 +1427,7 @@ function refreshMineHud() {
   hintNode.textContent =
     scene.kind === "przedsionek"
       ? "Stuknij Skrzynię górniczą — klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę."
-      : "Stuknij kamień — kilof. Ćmę — przepędzisz ją. Drabina w dół — następny poziom. ↑ — na powierzchnię.";
+      : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
 }
 
 /** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */
@@ -1517,6 +1770,7 @@ function busy() {
     renderer.animating() ||
     gameClock() < joyUntil ||
     mineUi.scared.size > 0 ||
+    Boolean(fight) ||
     Boolean(drag?.active)
   );
 }
@@ -1560,7 +1814,8 @@ function frame(time) {
   meter.frame();
   syncAmbience(gameClock());
   if (!testHold) {
-    owl.update(dt);
+    owl.update(dt * owlSpeed());
+    mineFightStep(dt);
     escapes = escapes.filter((escape) => (escape.t += dt) < escape.duration);
     // Przepędzone ćmy (i boss) odlatują w chmurce pyłku przez ok. 0,7 s.
     for (const [key, value] of mineUi.scared) {
@@ -1754,6 +2009,52 @@ window.SowiaFarma = Object.freeze({
         )
       : null,
   enterMine: () => enterMine(),
+  /** Walka (K4): ćmy w walce, cel, odnowienia; krok świata bez klatek; atak, umiejętność, mikstura. */
+  mineFight: () =>
+    fight
+      ? {
+          target: fight.target,
+          invuln: fight.invuln,
+          slow: fight.slow,
+          abilityCd: fight.abilityCd,
+          stars: fight.stars.length,
+          foes: fight.foes.map(({ index, kind, x, y, hp, max, state: mode, gone }) => ({
+            index,
+            kind,
+            x,
+            y,
+            hp,
+            max,
+            state: mode,
+            gone,
+          })),
+        }
+      : null,
+  mineStep(seconds) {
+    for (let time = 0; time < seconds; time += 1 / 30) {
+      owl.update((1 / 30) * owlSpeed());
+      mineFightStep(1 / 30);
+      for (const [key, value] of mineUi.scared) {
+        if (value + 0.05 >= 1) mineUi.scared.delete(key);
+        else mineUi.scared.set(key, value + 0.05);
+      }
+    }
+    markDirty();
+  },
+  mineEngage: (index) => engage(index),
+  /** Rzecz kopalni do Skrzyni górniczej (rzeczy za Wypluffki — wyprawy / uderzenia) i serduszka wyprawy (testy). */
+  mineGive(id, count = 1) {
+    const mine = mineOf(state);
+    if (GEAR[id]?.premium) mine.premium[id] = (mine.premium[id] || 0) + count;
+    else mine.stash[id] = (mine.stash[id] || 0) + count;
+    refresh();
+  },
+  mineSetHp(hp) {
+    if (mineOf(state).run) mineOf(state).run.hp = hp;
+    refresh();
+  },
+  mineAbility: () => mineAbility(),
+  minePotion: (slot) => minePotion(slot),
   mineStart: (cls) => mineStart(cls),
   mineSurface: () => mineSurface(),
   /** Przeciągnięcie po kafelkach świata (bez wskaźnika) — jak palec po grządkach. */

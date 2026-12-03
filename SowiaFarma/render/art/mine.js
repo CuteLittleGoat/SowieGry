@@ -1290,3 +1290,34 @@ export function drawRecordBoard(context, cx, cy) {
   roundRect(context, cx - 0.4, cy - 0.42, 0.8, 0.44, 0.06, "#c98d5e");
   star(context, cx, cy - 0.2, 0.12, 5, 0.45, "#f4c542", LINE * 0.6);
 }
+
+// ---------- Walka (etap K4) ----------
+
+/** Gwiazdka z różdżki w locie: złota gwiazdka ze smugą za sobą (kierunek `dx`, `dy`). */
+export function drawStarShot(context, x, y, dx = 1, dy = 0) {
+  context.save();
+  context.globalAlpha *= 0.55;
+  stroke(
+    context,
+    [
+      [x - dx * 0.55, y - dy * 0.55],
+      [x, y],
+    ],
+    "#fff1a8",
+    0.12,
+  );
+  context.restore();
+  star(context, x, y, 0.16, 5, 0.45, "#f4c542", LINE * 0.7);
+}
+
+/** Złota iskierka (Nosek do skarbów, nagroda): czteroramienna gwiazdka z poświatą. */
+export function warnSparkle(context, x, y, size = 0.2) {
+  context.save();
+  const glow = context.createRadialGradient(x, y, 0, x, y, size * 2.4);
+  glow.addColorStop(0, rgba("#fff6c4", 0.8));
+  glow.addColorStop(1, rgba("#fff6c4", 0));
+  context.fillStyle = glow;
+  context.fillRect(x - size * 2.4, y - size * 2.4, size * 4.8, size * 4.8);
+  context.restore();
+  star(context, x, y, size, 4, 0.35, "#f4c542", LINE * 0.6);
+}

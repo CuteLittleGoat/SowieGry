@@ -109,6 +109,10 @@ export function createOwlController({ x = 0, y = 0 } = {}) {
     clear() {
       queue.length = 0;
     },
+    /** Zwrot w lewo (−1) albo w prawo (1) bez ruchu — np. atak w kopalni (etap K4). */
+    face(direction) {
+      owl.facing = direction < 0 ? -1 : 1;
+    },
     queued: () => queue.map((item) => ({ x: item.x, y: item.y })),
   };
 }

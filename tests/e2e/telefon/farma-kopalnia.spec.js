@@ -78,6 +78,8 @@ test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina,
 
   await sheet.locator("[data-mine-go]").click();
   await expect(sheet).toHaveCount(0);
+  // Walka toczy się w czasie rzeczywistym — w teście zegar świata stoi, a kroki robi `mineStep`.
+  await farm(page, () => window.SowiaFarma.hold(true));
   let mine = await farm(page, () => window.SowiaFarma.mine());
   expect(mine.run.level).toBe(1);
   expect(mine.runs).toBe(1);
@@ -92,7 +94,12 @@ test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina,
   for (const rock of rocks) for (let hit = 0; hit < 3; hit += 1) await tap(page, rock.x, rock.y);
   level = await farm(page, () => window.SowiaFarma.mineScene());
   expect(rocks.every((rock) => level.rocks.find((item) => item.x === rock.x && item.y === rock.y).done)).toBe(true);
-  for (const foe of level.foes) await tap(page, foe.x, foe.y);
+  // Ćmy: stuknięcie = cel i atak ciągły, aż odleci (etap K4).
+  for (const foe of level.foes) {
+    if (foe.kind === "pajak") continue;
+    await farm(page, (index) => window.SowiaFarma.mineEngage(index), level.foes.indexOf(foe));
+    await farm(page, () => window.SowiaFarma.mineStep(4));
+  }
   mine = await farm(page, () => window.SowiaFarma.mine());
   expect(mine.run.moths).toBe(level.foes.filter((foe) => foe.kind !== "pajak").length);
   expect(mine.run.cleared.rocks.length).toBeGreaterThanOrEqual(rocks.length);
@@ -173,4 +180,64 @@ test("kopalnia K3: wyprawa w toku wraca po ponownym otwarciu gry — ten sam poz
   expect(after.rocks[rock].done).toBe(true);
   expect(errors).toEqual([]);
   expect(errorsAgain).toEqual([]);
+});
+
+test("walka K4: ćma rani stojącą Sówkę, stuknięcie ćmy — atak ciągły, mikstura leczy, omdlenie kończy wyprawę", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.mineGive("mikstura:herbatka", 2));
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  await sheet.locator('[data-mine-change="pas0"]').click();
+  await sheet.locator('[data-mine-wear="mikstura:herbatka"]').click();
+  await expect(sheet.locator('[data-mine-slot="pas0"]')).toContainText("Herbatka z rumianku × 2");
+  await sheet.locator("[data-mine-go]").click();
+  await farm(page, () => window.SowiaFarma.hold(true));
+  await expect(page.locator("[data-mine-bar]")).toBeVisible();
+  await expect(page.locator('[data-potion="0"]')).toContainText("2");
+  await expect(page.locator('[data-potion="1"]')).toBeDisabled();
+  // Umiejętność (Huragan skrzydeł) — po użyciu odnowienie na pasku (przycisk nieaktywny).
+  await page.locator("[data-ability]").click();
+  await farm(page, () => window.SowiaFarma.mineStep(0.3));
+  await expect(page.locator("[data-ability]")).toBeDisabled();
+  let fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const moth = fight.foes.find((foe) => foe.kind !== "pajak");
+  // Sówka stoi obok ćmy i nic nie robi — ćma świeci i rani (6 serduszek Wojowniczki = 12 połówek).
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(moth.x), Math.floor(moth.y) + 1]);
+  await farm(page, () => window.SowiaFarma.mineStep(5));
+  let run = await farm(page, () => window.SowiaFarma.mine().run);
+  expect(run.hp).toBeLessThan(12);
+  await expect(page.locator("[data-mine-hearts]")).toHaveAttribute(
+    "aria-label",
+    new RegExp(`Serduszka: ${run.hp / 2} z 6`),
+  );
+  // Mikstura z paska walki: +1 serduszko, jedna herbatka mniej.
+  await expect(page.locator('[data-potion="0"]')).toBeEnabled();
+  await page.locator('[data-potion="0"]').click();
+  const healed = await farm(page, () => window.SowiaFarma.mine());
+  expect(healed.run.hp).toBe(Math.min(12, run.hp + 2));
+  expect(healed.stash["mikstura:herbatka"]).toBe(1);
+  // Stuknięcie ćmy — cel; Sówka atakuje, aż ćma odleci (atak ciągły).
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), moth.index);
+  await farm(page, () => window.SowiaFarma.mineStep(4));
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  expect(fight.foes.find((foe) => foe.index === moth.index).gone).toBe(true);
+  run = await farm(page, () => window.SowiaFarma.mine().run);
+  expect(run.moths).toBeGreaterThanOrEqual(1);
+  expect(run.cleared.foes).toContain(moth.index);
+  // Omdlenie: pół serduszka i ćma obok — wynik wyprawy z opisem kózki-ratowniczki.
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const next = fight.foes.find((foe) => !foe.gone && foe.kind !== "pajak");
+  await farm(page, () => window.SowiaFarma.mineSetHp(1));
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(next.x), Math.floor(next.y) + 1]);
+  await farm(page, () => window.SowiaFarma.mineStep(8));
+  await expect(sheet.getByRole("heading", { name: "Wynik wyprawy" })).toBeVisible();
+  await expect(sheet).toContainText("kózka-ratowniczka");
+  expect(await farm(page, () => window.SowiaFarma.mine().run)).toBeNull();
+  expect(await farm(page, () => window.SowiaFarma.mine().last.reason)).toBe("faint");
+  expect(errors).toEqual([]);
 });

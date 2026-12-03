@@ -65,6 +65,7 @@ SowiaFarma/
   sim/tutorial.js       zadania od Wujka Romana (samouczek po kolei, z nagrodami)
   sim/mine.js           kopalnia (K1): stan, ekwipunek, wyprawa, generator poziomów, wydarzenia, łupy, Iskierki, koniec
   sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
+  sim/combat.js         walka w kopalni (K4): ruch i ataki ciem, ostrzeżenie, rany, ataki klas, gwiazdki, umiejętności
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
@@ -95,7 +96,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
@@ -1726,8 +1727,73 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 - Wyprawa w toku zapisuje się przy „Schodzę!”, każdej drabinie w dół i powrocie (zapis od razu) oraz zwykłym zapisem
   (co ok. 30 s, przy wyjściu); po ponownym otwarciu gry Sówka jest na farmie, a brama prowadzi na ten sam poziom.
 
+## 9f. Walka w kopalni (etap K4)
+
+Od K4 ćmy latają i atakują, a Sówka walczy bronią swojej klasy (Analiza 9, rozdz. 4). Przeciwnicy nie giną — ćma bez
+sił odlatuje w chmurce pyłku (łupy: `shooFoe`). Boss, obrona kózki, kupiec i zagadka — K5 (do tego czasu jak w K3).
+
+### 9f.1. Krok walki (`sim/combat.js`)
+
+- `COMBAT`: `aggro` 4,5 (ćma zauważa Sówkę), `keep` 0,75 (podlatuje tak blisko), `reach` 1,05 (uderza z tej
+  odległości), `windup` 0,85 s (świeci przed atakiem — czas na unik), `cooldown` 2,2 s (przerwa po ataku, / szybkość
+  ćmy, min. 0,6), `invuln` 1 s (po ranie Sówka bezpieczna), `hitEvery` 0,5 s (atak Sówki), `starSpeed` 11 kafelków/s,
+  `sleep` 3 s (ćma usypiająca), `blinkEvery` 4 s (ćma cienia), `armor` 0,5 (pancerna od gwiazdek), `radius` 0,45
+  (trafienie gwiazdką).
+- `createCombat(level, stats, { cozy })` — ćmy poziomu bez przepędzonych: `{ index, kind, x, y (środek kafelka), homeX,
+homeY, hp = max = foeHp(kind, poziom, cozy), state: "idle" (złota ćma — "flee"), t, cd (0,6–1,6 s), blink, phase,
+facing, gone, life (złota ćma — 20 s), wx, wy }` z `createRng(<klucz poziomu>:walka)`; walka: `{ foes, stars: [],
+time, target: −1, attackCd, abilityCd, nosek, invuln, slow, firstHitFree (Iskierka „Twarda skorupka”), cozy, level }`.
+- `stepCombat(combat, dt, owl { x, y, facing }, { isFloor })` → zdarzenia. Każda ćma: pająk — wędruje między losowymi
+  punktami (±1,5 od domu, 0,6 × szybkość); złota ćma — ucieka od Sówki (zygzak), po 20 s `escaped`; `idle` — krąży
+  wokół domu (0,35 × 0,25, pół szybkości), Sówka bliżej niż `aggro` → `chase`; `chase` — ćma cienia co 4 s przeskakuje
+  1,4 kafelka od Sówki (gdy dalej niż 1,5), dalej niż 1,6 × `aggro` → `idle`, zygzakiem (sin(4t + faza) × 0,6 w bok)
+  do odległości `keep`; w `reach` i bez przerwy → `wind` (`warn`); `wind` — po `windup`: przerwa, a gdy Sówka dalej
+  w `reach` + 0,3 i bez `invuln` → `hurt { amount: foeDamage (Twarda skorupka — 0 raz na poziom), kind, index, front
+(ćma po stronie, w którą patrzy Sówka), sleep }` i `invuln`. Ćmy nie wchodzą w ściany (`isFloor` osobno w x i y).
+  Gwiazdki: lot `starSpeed`, ściana — znika (Odbita gwiazdka — raz odbija), trafia ćmy w `radius` (każdą raz), `pierce`.
+  Trafienie: `hit { index, amount }`, ćma bez sił → `gone`, `shooed { index, kind }`, cel czyszczony.
+- `foeOf(combat, index)`, `foeNear(combat, x, y, radius = 0,8)` (odległość do ćmy i do jej cienia − 0,35), `inReach` (od
+  środka do środka ≤ zasięg + 0,35).
+- `owlAttack(combat, index, owl, stats)` → `brak` / `odnowienie` / `daleko` albo `{ ok, events }`: zasięg ≥ 4 —
+  gwiazdka (`ranged: true`, obrażenia `stats.damage`, `pierce`, `bounce`, zasięg + 1); inaczej od razu; `pierce` > 1 —
+  druga ćma do 1,5 kafelka za pierwszą. Pancerna od gwiazdek — połowa.
+- `useAbility(combat, owl, stats)` — Huragan skrzydeł: obrażenia ×2 ćmom w promieniu 1,5; Gwiezdny deszcz: `stats.stars`
+  trafień w ćmy (bez pająków) do 6 kafelków, najbliższe pierwsze (po kolei, w kółko); odnowienie `cooldown × stats.cooldown`;
+  Nosek do skarbów — raz na poziom (`nosek`). `abilityLeft` — sekundy (Nosek użyty — Infinity).
+
+### 9f.2. W grze (`main.js`, `render/`)
+
+- Poziom: `fight = createCombat(scena, runStats, { cozy })` w `showLevel`; Przedsionek i farma — `null`.
+- Klatka (nie w pauzie, nie przy otwartym arkuszu): `owl.update(dt × owlSpeed())` — `stats.speed` (Piórko, Lekkie
+  skrzydła) × 0,5 po ćmie usypiającej × 0,6 na pajęczynie; `mineFightStep(dt)` — `stepCombat`, potem atak ciągły na cel
+  (`tryAttack` — w zasięgu, broń gotowa, Sówka stoi; zwrot do celu `owl.face`), a cel za daleko — `approach` (co
+  najmniej 0,4 s przerwy: lądowanie na wolnym kafelku na odległość `max(0,6, zasięg − 0,4)` od ćmy). Pierścień
+  umiejętności odświeża się 4 razy na sekundę. W kopalni klatki zawsze w pełnej płynności (`busy`).
+- Stuknięcie (`mineTap`): punkt świata palca (`lastTapWorld` z `view.toWorld`) → `foeNear` → `engage(index)` (cel,
+  atak albo podlot); stuknięcie podłogi i przeciągnięcie czyszczą cel (unik). Spacja — najbliższa ćma w zasięgu + 1,2.
+- `handleFight(events)`: `hurt` — `hurt(state, amount, { front })` (tarcza z przodu), odgłos, usypiająca → `slow` 3 s
+  (bez Kawowego ziarenka) i komunikat, serduszka w nagłówku, omdlenie → „Sówka zemdlała… Kózka-ratowniczka wynosi ją na
+  powierzchnię.” i `mineSurface({ reason: "faint" })`; 0 obrażeń — „Twarda skorupka — ten cios nie bolał!”; `hit` —
+  cząsteczki; `shooed` — `shooFoe` (łupy, drabina), chmurka pyłku, nowa scena; `escaped` — „Złota ćma odleciała…”;
+  `nosek` — przez 8 s złote iskierki nad drabiną (także ukrytą) i skrzynkami.
+- Pasek walki `[data-mine-bar]` (zamiast paska narzędzi, tylko na poziomie): 3 przyciski mikstur `[data-potion="0–2"]`
+  (ikona z pasa, liczba w Skrzyni, nieaktywny bez mikstury; `drinkPotion` — „Glug! Serduszka wracają.” albo powód),
+  przycisk umiejętności `[data-ability]` (🌪️ / 🌠 / 🔍, pierścień `--cd`, nieaktywny w odnowieniu). Klawisze: 1–3 —
+  mikstury, Q — umiejętność.
+- Rysowanie: `drawMineActors(…, { fight, nose })` — ćmy z położeń walki (`foe.y + 0,35` — ziemia), świecące (`wind`)
+  z wykrzyknikiem, przepędzone — odlatują; gwiazdki — `drawStarShot` (złota gwiazdka ze smugą), Nosek — `warnSparkle`;
+  Sówka po ranie miga (`blink` — przezroczystość 0,45 co 0,1 s).
+- Haki: `mineFight()`, `mineStep(s)` (kroki 1/30 s: Sówka i walka — przy `hold(true)` świat stoi i testy liczą same),
+  `mineEngage(index)`, `mineAbility()`, `minePotion(slot)`, `mineGive(id, liczba)`, `mineSetHp(hp)`.
+- `world/owl-controller.js`: `face(direction)` — zwrot bez ruchu.
+
 ## 10. Style (`style.css`)
 
+- Pasek walki (K4): `.farma-mine-bar` (siatka: 3 × 0–64 px i reszta min. 64 px — mieści się też w wąskiej kolumnie przy telefonie
+  poziomo; `[hidden]` — brak), `.farma-mine-potion` (56 px
+  wysokości, zaokrąglenie 16 px, białe tło 0,9; nieaktywny — 0,45; liczba `b` w prawym dolnym rogu, 13 px),
+  `.farma-mine-ability` (64 × 64 px, koło: środek `#fff3c4`, pierścień `conic-gradient` — ciemny łuk `--cd × 360°`, reszta
+  `#f4c542`; 30 px; nieaktywny — 0,6).
 - Kopalnia (K3): `.farma[data-scene="kopalnia"]` chowa `.farma-day-button`, `.farma-money`, `.farma-map-button`;
   `.farma-mine-hud` (flex, `grid-column: 2 / 5`, odstęp 4 px; `[hidden]` — brak), `.farma-mine-up` (48 × 48 px, 22 px,
   pogrubione), `.farma-mine-hearts` (`#e8465a`, 15 px, odstęp liter 1 px, bez zawijania; pusty — ukryty),
@@ -1775,6 +1841,13 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
   „Tylko dla Czarodziejki”), wyprawa (poziom 1, serduszka 4 z 4), kamienie rozbite po uderzeniach, ćmy przepędzone,
   drabina → poziom 2, ↑ → wynik (najgłębiej 2), łupy ×1,5 w plecaku, ta sama wyprawa dziś niemożliwa; wyprawa w toku
   po ponownym otwarciu karty — ten sam poziom, rozbity kamień zostaje.
+- `farma-walka` (K4): ćma zauważa, podlatuje, świeci i dopiero rani (z przodu), przerwy między ranami ≥ 1 s; unik
+  odlotem; daleko — wraca na miejsce; Tryb Przytulny i Twarda skorupka; miecz (2 uderzenia na ćmę-pyłek, odnowienie),
+  za daleko, bicz na 2, gwiazdka w locie; pancerna od gwiazdek połowę; bicz z kometą — dwie ćmy; ściana zatrzymuje
+  gwiazdkę; Huragan, Gwiezdny deszcz, Nosek raz na poziom; złota ćma ucieka i znika; ćmy nie wchodzą w ściany; stuknięcie
+  obok ćmy ją wskazuje.
+- E2E walka (K4): mikstura na pas w Przedsionku, pasek walki, umiejętność w odnowieniu, ćma rani stojącą Sówkę (serduszka
+  w nagłówku), mikstura leczy, atak ciągły aż ćma odleci, omdlenie → wynik z kózką-ratowniczką.
 - `farma-kopalnia-grafiki` (K2): każda ćma w pięciu pozach, pająk, boss w 4 kolorach i 3 fazach, wszystkie kamienie
   w każdej strefie z pęknięciami, rzeczy na poziomie, Kret Kazik, Kuźnia, cała jaskinia każdej strefy (z kózką
   i bossem) z generatora, stroje trzech klas z każdą rzeczą obu warstw, ikony całego ekwipunku i łupów — bez błędów
@@ -1902,7 +1975,7 @@ W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)**
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
-9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

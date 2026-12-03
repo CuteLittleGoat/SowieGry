@@ -934,3 +934,56 @@ button.farma-chip {
 .farma-mine-spark {
   font-size: 24px;
 }
+
+/* Pasek walki (etap K4): 3 mikstury z pasa i duży okrągły przycisk umiejętności z pierścieniem odnowienia
+   (`--cd` — 0 gotowa … 1 dopiero użyta), w strefie kciuka. */
+.farma-mine-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 64px)) minmax(64px, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.farma-mine-bar[hidden] {
+  display: none;
+}
+
+.farma-mine-potion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: rgba(255, 255, 255, 0.9);
+  font: inherit;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-mine-potion:disabled {
+  opacity: 0.45;
+}
+
+.farma-mine-potion b {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 13px;
+}
+
+.farma-mine-ability {
+  justify-self: end;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff3c4 58%, transparent 60%),
+    conic-gradient(rgba(59, 47, 74, 0.55) calc(var(--cd, 0) * 360deg), #f4c542 0);
+  font-size: 30px;
+}
+
+.farma-mine-ability:disabled {
+  opacity: 0.6;
+}

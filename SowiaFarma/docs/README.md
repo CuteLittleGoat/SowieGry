@@ -158,8 +158,8 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana: na razie nie ma walki — ćma odlatuje po
-jednym stuknięciu, a Sówka nie traci serduszek. Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (boss, obrona kózki, kupiec i zagadka,
+Kuźnia i własna muzyka — wkrótce). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -169,6 +169,15 @@ jednym stuknięciu, a Sówka nie traci serduszek. Jak działa kopalnia:
 - **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
   serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
   poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy.
+- **Walka:** ćmy latają po poziomie, a gdy zauważą Sówkę — lecą zygzakiem do niej. **Ćma, która świeci i ma
+  wykrzyknik, zaraz uderzy** — odleć (stuknij podłogę obok albo przeciągnij palcem), a rany nie będzie. **Stuknij ćmę**
+  — Sówka atakuje ją, aż ćma odleci w chmurce pyłku (Wojowniczka podlatuje i uderza, Poszukiwaczka smaga biczem
+  z 2 kafelków, Czarodziejka strzela gwiazdką z 4 kafelków). Po ranie Sówka chwilę miga — wtedy nic jej nie zrani.
+- **Pasek walki** (na dole): trzy **mikstury** z pasa (załóż je w Przedsionku: Skrzynia górnicza → Pas) i duży okrągły
+  przycisk **umiejętności** — Huragan skrzydeł (Wojowniczka: cios dookoła), Gwiezdny deszcz (Czarodziejka: gwiazdki we
+  wszystkie ćmy w pobliżu), Nosek do skarbów (Poszukiwaczka: raz na poziom pokazuje drabinę i skrzynki). Pierścień
+  wokół przycisku pokazuje, kiedy umiejętność znowu będzie gotowa. Na komputerze: 1–3 — mikstury, Q — umiejętność,
+  Spacja — atak na najbliższą ćmę.
 - **Kamień** stuknij kilka razy — Sówka rozbija go kilofem (widać pęknięcia), a komunikat mówi, co wypadło.
   **Skrzynkę** stuknij raz — otwiera się. Grzyb zbierzesz, gdy Sówka na nim wyląduje.
 - Potem **drabina w dół** — każdy poziom jest inny, a kopalnia nie ma dna. Co 10 poziomów zmienia się okolica
@@ -179,7 +188,7 @@ jednym stuknięciu, a Sówka nie traci serduszek. Jak działa kopalnia:
   do końca tej wyprawy (np. +1 serduszko).
 - **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od
   poziomu 0. Gdy serduszka się skończą, kózka-ratowniczka wyniesie Sówkę na górę i **zostanie połowa łupów**
-  (w Trybie Przytulnym — wszystkie).
+  (w Trybie Przytulnym — wszystkie, a ćmy zadają połowę obrażeń).
 - Wygląd: Wojowniczka nosi **hełm-garnek z czerwonym piórkiem** i tarczę z liścia, Czarodziejka — **fioletową czapkę
   z gwiazdką i księżycem** i pelerynę, a Poszukiwaczka skarbów — **brązowy kapelusz poszukiwaczki przygód**, torbę
   przez ramię i bicz. Lepsza broń z Kuźni ma kolor swojego poziomu (miedziany, srebrny, złoty, tęczowy).

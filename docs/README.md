@@ -157,7 +157,8 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   **kalendarz na ścianie w domu**), pole można rozbudować aż do 140 grządek, a szklarnię — do 80 miejsc; przy pełnym
   plecaku sklepy pokazują „Brak miejsca” zamiast „Kup”. Od 3 grudnia 2026 w grze jest drugi etap — **kopalnia** (brama do
   Lasu na farmie) z wyprawami w głąb ziemi, trzema klasami Sówki (Wojowniczka, Czarodziejka, Poszukiwaczka skarbów)
-  i przepędzaniem ciem; jest jeszcze rozbudowywana — walka przyjdzie później (opis w `SowiaFarma/docs/README.md`,
+  i walką z ćmami (od tego samego dnia: świecąca ćma zaraz uderzy — trzeba odlecieć; mikstury i umiejętność na
+  pasku walki); jest jeszcze rozbudowywana — boss, obrona kózki, Kuźnia i muzyka przyjdą później (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”).
 
 Gry zręcznościowe mają:

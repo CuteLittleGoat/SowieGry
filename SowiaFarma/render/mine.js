@@ -48,7 +48,7 @@ export function paintMineScene(context, scene) {
 export function drawMineActors(
   context,
   scene,
-  { time = 0, reducedMotion = false, scared = new Map(), hits = new Map(), atlas = null } = {},
+  { time = 0, reducedMotion = false, scared = new Map(), hits = new Map(), atlas = null, fight = null, nose = [] } = {},
 ) {
   if (scene.kind === "przedsionek") {
     art.drawCampfire(context, scene.fire.x + 0.5, scene.fire.y + 0.5, { time: reducedMotion ? 0 : time });
@@ -69,13 +69,36 @@ export function drawMineActors(
   }
   if (event?.goat && atlas?.ready())
     atlas.draw(context, "kozka-tarcza", event.goat.x + 0.5, event.goat.y + 0.92, { width: 1.05 });
-  scene.foes.forEach((foe, index) => {
-    const fading = scared.get(index);
-    if (foe.done && fading === undefined) return;
-    const options = { time: time + index * 0.7, flip: (foe.x + foe.y) % 2 === 1, reducedMotion, scared: fading ?? 0 };
-    if (foe.kind === "pajak") art.drawSpider(context, foe.x + 0.5, foe.y + 0.85, options);
-    else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
-  });
+  // Nosek do skarbów: złote iskierki nad drabiną (także ukrytą pod kamieniem) i skrzynkami.
+  for (const point of nose) {
+    const pulse = reducedMotion ? 1 : 0.8 + Math.sin(time * 6) * 0.2;
+    art.warnSparkle(context, point.x + 0.5, point.y + 0.15, 0.22 * pulse);
+  }
+  if (fight) {
+    // Walka (etap K4): ćmy w swoich położeniach (latają poza siatką), świecące przed atakiem, przepędzone — odlatują.
+    for (const foe of fight.foes) {
+      const fading = scared.get(foe.index);
+      if (foe.gone && fading === undefined) continue;
+      const options = {
+        time: time + foe.index * 0.7,
+        flip: foe.facing < 0,
+        reducedMotion,
+        scared: fading ?? 0,
+        warn: foe.state === "wind" && !foe.gone,
+      };
+      if (foe.kind === "pajak") art.drawSpider(context, foe.x, foe.y + 0.35, options);
+      else art.drawMoth(context, foe.x, foe.y + 0.35, foe.kind, options);
+    }
+    for (const star of fight.stars) art.drawStarShot(context, star.x, star.y, star.dx, star.dy);
+  } else {
+    scene.foes.forEach((foe, index) => {
+      const fading = scared.get(index);
+      if (foe.done && fading === undefined) return;
+      const options = { time: time + index * 0.7, flip: (foe.x + foe.y) % 2 === 1, reducedMotion, scared: fading ?? 0 };
+      if (foe.kind === "pajak") art.drawSpider(context, foe.x + 0.5, foe.y + 0.85, options);
+      else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
+    });
+  }
   if (event?.kind === "boss" && event.boss && (!event.done || scared.has("boss"))) {
     art.drawBossMoth(context, event.boss.x + 0.5, event.boss.y + 2.6, {
       time,

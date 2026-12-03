@@ -460,6 +460,8 @@ export function createWorldRenderer({
               reducedMotion: reducedMotion(),
               scared: mine?.scared,
               hits: mine?.hits,
+              fight: mine?.fight,
+              nose: mine?.nose,
               atlas,
             })
           : drawPests(scene, state, time, scared, ppu),
@@ -467,7 +469,12 @@ export function createWorldRenderer({
       drawTarget(target);
       drawPath(path);
       particles.render(context);
-      timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic, mine?.outfit));
+      timed("sowka", () => {
+        // Po ranie w kopalni Sówka miga (chwila bez ran — etap K4).
+        if (mine?.blink) context.globalAlpha = 0.45;
+        drawOwlOnMap(owl, animator, cosmetic, mine?.outfit);
+        context.globalAlpha = 1;
+      });
       if (scene.mine) drawMineDarkness(context, scene, owl, rect, mine?.light ?? 3);
       timed("pogoda", () =>
         // We wnętrzach nie pada i nie latają motyle (pogodę widać za oknem — w tle z pamięci); zostaje tylko pora dnia

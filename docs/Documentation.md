@@ -43,7 +43,8 @@ rozdz. 9c; etap K2 — grafiki kopalni (`SowiaFarma/render/art/mine.js`, `SowiaF
 w `SowiaFarma/render/art/items.js`) na obrazku do akceptacji `Analizy/ANALIZA_9_kopalnia_grafiki_K2.png`
 (`scripts/farma-kopalnia-grafiki.cjs`) — rozdz. 9d, zaakceptowane 2026-12-03; etap K3 — kopalnia w normalnej grze (od 2026-12-03;
 brama do Lasu, Przedsionek, poziomy, powrót i wynik; `SowiaFarma/world/mine-scene.js`,
-`SowiaFarma/render/mine.js`, `SowiaFarma/ui/mine-sheets.js`) — rozdz. 9e. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
+`SowiaFarma/render/mine.js`, `SowiaFarma/ui/mine-sheets.js`) — rozdz. 9e; etap K4 — walka (ćmy latają i atakują
+z ostrzeżeniem, ataki trzech klas, umiejętności, mikstury z paska walki, omdlenie; `SowiaFarma/sim/combat.js`) — rozdz. 9f. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
 motyka-łopatka, Sierp-księżyc) mają od decyzji właściciela z 2026-11-29 ograniczoną liczbę użyć
 (`SowiaFarma/data/items.js`, `PREMIUM_TOOLS`; opisy w `shared/meta/wypluffki.js`; sprzedaż w Butiku — etap W8).
 
