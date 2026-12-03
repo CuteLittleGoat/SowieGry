@@ -1091,3 +1091,11 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   w fazie 3 rozkłada skrzydełka i szarżuje. Własny rekord lochów.
 - Kopalnia była otwarta przez cały czas prac. K5b (miejsca wypraw) jest skończony.
 - Dalej: K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
+
+**2026-12-03 (Sowia Farma — szkic nowego etapu: Sowia Pralnia i Kuchnia):**
+- Twoje prośby: Sówka prowadzi też **pralnię dla mieszkańców Sowiogrodu** — kupuje pralki i suszarki, pierze, suszy,
+  prasuje, a później może zatrudniać pomocników; w tym samym etapie **kuchnia** — przepisy kupowane u mieszkańców,
+  gotowanie z plonów, dania na sprzedaż albo na czasowe bonusy w kopalni. Na razie **szkic** (bez zmian w grze):
+  [`ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md).
+- Kolejność: etap 2 (kopalnia, teraz K6–K9) → etap 3 (przyjaźnie) → **etap 4 (pralnia i kuchnia)**; pełna Analiza 10 —
+  po etapie 3, bo kosze z praniem, przepisy i ulubione dania są związane z przyjaźnią z mieszkańcami.

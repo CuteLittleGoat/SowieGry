@@ -920,6 +920,13 @@ K9.
 | **P4** | drzewko rozwoju — logika: listki z progów przyjaźni, pąki i gałęzie, przesadzenie, modyfikatory w walce i łupach, testy, strojenie symulatorem | M (2–3 dni) |
 | **P5** | drzewko w Sowim Domu i w Przedsionku: rysunek rosnącego drzewka, arkusz z gałęziami, listy z listkami, dokumentacja | S–M (2 dni) |
 
+**Etap 4 — Sowia Pralnia i Kuchnia (prośby z 2026-12-03; na razie szkic, pełna analiza po etapie 3):**
+Sówka prowadzi pralnię dla mieszkańców — kupuje pralki i suszarki, pierze, suszy i prasuje kosze z praniem za Dziupaki,
+serduszka Rangi i kwiatki przyjaźni, później zatrudnia pomocników; w kuchni gotuje z plonów według przepisów kupionych
+u mieszkańców — dania sprzedaje albo zjada przed wyprawą (czasowy bonus w kopalni). Szkic:
+[`ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md) (pralnia ok. 12–16 dni,
+kuchnia ok. 8–10 dni).
+
 Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
 ---
