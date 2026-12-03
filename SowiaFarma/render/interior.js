@@ -28,6 +28,7 @@ import {
 import { cloud } from "./art/plants.js";
 import { GROUND_LINE, paintPot } from "./crops.js";
 import { COLORS, drop } from "./ground.js";
+import { floorPattern, lightString, wallClock } from "./art/decor.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
 // w render/crops.js (`draw`: 0,8 wysokości kafelka). Dzięki temu doniczka stoi dnem dokładnie na desce (uwaga D1a).
@@ -878,8 +879,14 @@ function drawGreenhouse(context, scene, state) {
   // Pnącza pod dachem.
   for (let column = 1; column < scene.w; column += 2)
     leaf(context, column + 0.2, 0.1, 0.35, 0.12, 2.6 + hash(column, 1, 61) * 0.6, "#5cb85f", { vein: false });
-  // Podłoga z płytek, pod stołami żwir, w palmiarni terakota.
-  stoneFloor(context, 0, walls, scene.w, scene.h - 1 - walls, "#ece6da");
+  // Z Gniazdka (F12): lampki pod dachem i zegar na szybie.
+  if (state.decor?.lampki)
+    for (let column = 0; column < scene.w - 1; column += 2)
+      lightString(context, column + 0.1, column + 1.9, 0.45, 0.12);
+  if (state.decor?.zegar) wallClock(context, scene.w - 1.1, walls * 0.42, 0.34);
+  // Podłoga z płytek (z Gniazdka — deski albo kafelki w kratkę, F12), pod stołami żwir, w palmiarni terakota.
+  if (!floorPattern(context, state.decor?.podloga, 0, walls, scene.w, scene.h - 1 - walls))
+    stoneFloor(context, 0, walls, scene.w, scene.h - 1 - walls, "#ece6da");
   const table = scene.areas.szklarnia;
   if (table) {
     const rows = state.areas.szklarnia?.h || 0;

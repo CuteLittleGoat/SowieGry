@@ -27,6 +27,7 @@ import {
   stroke,
 } from "./art/kit.js";
 import { cloud } from "./art/plants.js";
+import * as decorArt from "./art/decor.js";
 
 export const COLORS = Object.freeze({
   grass: "#a6dc86",
@@ -323,6 +324,30 @@ export function drawFarmDecor(context, scene, state) {
     const [tx, ty] = scene.trees[0];
     birdhouse(context, tx + 0.5, ty + 0.4);
   }
+  // Etap F12 — ozdoby farmy z Gniazdka (miejsca na wolnej trawie, z dala od pól, budynków i obiektów).
+  const house = scene.buildings?.find((building) => building.id === "dom");
+  const greenhouse = scene.buildings?.find((building) => building.id === "szklarnia");
+  if (decor.choragiewki) decorArt.bunting(context, 0.3, scene.w - 0.3, (scene.pathRows?.[0] ?? 14) + 0.05, 0.12);
+  if (decor.girlanda) {
+    for (let x = 0; x < scene.w - 1; x += 2) {
+      if (x === scene.gateX || x + 2 === scene.gateX) continue;
+      decorArt.lightString(context, x + 0.1, x + 1.9, scene.fenceY + 0.35, 0.1);
+    }
+  }
+  if (decor.lawka) decorArt.bench(context, 2.1, 20.85);
+  if (decor.wycieraczka && house) decorArt.doorMat(context, house.door[0] + 0.5, house.door[1] + 1.12);
+  if (decor.karmnik) {
+    const tree = scene.trees?.find(([tx, ty]) => tx === 0 && ty === 23) || scene.trees?.[1];
+    if (tree) decorArt.birdFeeder(context, tree[0] + 0.62, tree[1] + 0.42);
+  }
+  if (decor.hustawka) decorArt.swing(context, 17.5, 16.75);
+  if (decor.rabatka) for (let row = 17; row <= 19; row += 1) decorArt.flowerBed(context, 10.05, 10.95, row + 0.95);
+  if (decor.plac === "plac:fontanna") decorArt.fountain(context, 19.5, 19.95);
+  else if (decor.plac === "plac:posag") decorArt.owlStatue(context, 19.5, 19.95);
+  if (decor.tabliczka && greenhouse)
+    decorArt.signBoard(context, greenhouse.x + 0.9, greenhouse.y + greenhouse.h + 0.85, "Szklarnia Sówki");
+  if (decor.rama === "rama:zlota" && greenhouse)
+    decorArt.goldStar(context, greenhouse.x + greenhouse.w / 2, greenhouse.y + 0.25, 0.14);
 }
 
 // ---------- Znaczki stanu (kropelka, iskierka, „z”) ----------
@@ -620,7 +645,8 @@ export function drawFence(context, scene, state, x0, x1) {
     return;
   }
   const colors = ["#b8a58c", COLORS.wood, "#e0b866"];
-  const color = colors[level];
+  // Kolor płotka z Gniazdka (F12) — drewniane płoty (kamienny murek zostaje kamienny).
+  const color = decorArt.FENCE_COLORS[state?.decor?.plot] || colors[level];
   // Poprzeczki (żerdzie) za sztachetami.
   for (const rail of level === 0 ? [0.45] : [0.38, 0.66])
     roundRect(context, x0 - 0.5, y + rail, x1 - x0 + 2, 0.1, 0.05, shade(color, -0.12), LINE * 0.8);
@@ -1263,7 +1289,8 @@ function drawGreenhouse(context, building, state) {
   const level = state.levels.szklarnia || 0;
   const ruined = level < 1;
   const glass = ruined ? "#cfdcd6" : COLORS.glass;
-  const frame = ruined ? "#b8b0a4" : COLORS.white;
+  // Rama szklarni z Gniazdka (F12).
+  const frame = ruined ? "#b8b0a4" : decorArt.FRAME_COLORS[state?.decor?.rama] || COLORS.white;
   const left = x + 0.15;
   const right = x + w - 0.15;
   const baseY = y + h - 0.05;
@@ -1479,9 +1506,14 @@ export function drawBuilding(context, building, state) {
 
 /** Obiekt: studnia, skrzynka na listy (chorągiewka w górę — nowy list), skrzynka sprzedaży, kompostownik, beczka,
  * drogowskaz do miasteczka. */
-export function drawObject(context, object, { mail = false } = {}) {
+export function drawObject(context, object, { mail = false, decor = {} } = {}) {
   const { x, y } = object;
   const cx = x + 0.5;
+  // Skrzynka na listy z Gniazdka (F12): sówka albo inny kolor.
+  if (object.kind === "mailbox" && decor?.skrzynka === "skrzynka:sowa") {
+    decorArt.owlMailbox(context, cx, y, mail);
+    return;
+  }
   if (object.kind === "well") {
     shadow(context, cx, y + 0.92, 0.44, 0.08);
     // Daszek na dwóch słupkach, korbka i wiaderko.
@@ -1545,8 +1577,9 @@ export function drawObject(context, object, { mail = false } = {}) {
     context.arc(cx, y + 0.32, 0.3, Math.PI, TAU);
     context.lineTo(cx + 0.3, y + 0.52);
     context.closePath();
-    fillStroke(context, "#4d9de0");
-    ell(context, cx - 0.3, y + 0.38, 0.06, 0.14, shade("#4d9de0", -0.15), LINE * 0.8);
+    const box = decorArt.MAILBOX_COLORS[decor?.skrzynka] || "#4d9de0";
+    fillStroke(context, box);
+    ell(context, cx - 0.3, y + 0.38, 0.06, 0.14, shade(box, -0.15), LINE * 0.8);
     // Serduszko na boku.
     context.beginPath();
     context.moveTo(cx + 0.02, y + 0.46);

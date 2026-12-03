@@ -54,16 +54,10 @@ export function defaultState(seed = newSeed()) {
     bag: { ...START.gift },
     chest: {},
     box: {},
+    // Ozdoby: każdy slot z DECOR_SLOTS (null — brak), łóżko od początku (etap F12 dopisał sloty farmy, szklarni i miasta).
     decor: {
+      ...Object.fromEntries(DECOR_SLOTS.map((slot) => [slot, null])),
       spanie: "spanie:lozko",
-      tapeta: null,
-      dywan: null,
-      lampa: null,
-      dach: null,
-      sciezka: null,
-      latarenki: null,
-      wiatraczki: null,
-      budka: null,
       owned: ["spanie:lozko"],
     },
     pests: { pigeons: [], boars: null, boarIn: PESTS.firstBoarsIn, shooed: { pigeons: 0, boars: 0 } },

@@ -987,3 +987,11 @@ button.farma-chip {
 .farma-mine-ability:disabled {
   opacity: 0.6;
 }
+
+/* Przytulne Gniazdko (F12): nagłówki grup ozdób — w domu, na farmie, w szklarni, w Sowiogrodzie. */
+.farma-shop-group {
+  margin: 8px 0 0;
+  padding: 0 4px;
+  font-weight: var(--czcionka-pogrubiona);
+  list-style: none;
+}

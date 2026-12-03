@@ -205,6 +205,62 @@ export const DECOR = Object.freeze({
   "latarenki:sowy": { slot: "latarenki", name: "Latarenki przy ścieżce", price: 500, cozy: 0, place: "farma" },
   "wiatraczki:kolorowe": { slot: "wiatraczki", name: "Wiatraczki na płocie", price: 350, cozy: 0, place: "farma" },
   "budka:ptaki": { slot: "budka", name: "Budka dla ptaków (nie dla gołębi!)", price: 300, cozy: 0, place: "farma" },
+  // Etap F12 (uwaga właściciela z 2026-12-03: „Dodaj więcej elementów customizacyjnych na farmie, szklarni i w mieście.”).
+  // Farma:
+  "plot:bialy": { slot: "plot", name: "Biały płotek", price: 450, cozy: 0, place: "farma" },
+  "plot:niebieski": { slot: "plot", name: "Niebieski płotek", price: 450, cozy: 0, place: "farma" },
+  "plot:rozowy": { slot: "plot", name: "Różowy płotek", price: 450, cozy: 0, place: "farma" },
+  "skrzynka:czerwona": { slot: "skrzynka", name: "Czerwona skrzynka na listy", price: 250, cozy: 0, place: "farma" },
+  "skrzynka:sowa": { slot: "skrzynka", name: "Skrzynka na listy — sówka", price: 600, cozy: 0, place: "farma" },
+  "lawka:drewniana": { slot: "lawka", name: "Ławka przy domu", price: 500, cozy: 0, place: "farma" },
+  "karmnik:sikorki": { slot: "karmnik", name: "Karmnik dla sikorek", price: 350, cozy: 0, place: "farma" },
+  "plac:fontanna": { slot: "plac", name: "Fontanna z sówką", price: 2500, cozy: 0, place: "farma" },
+  "plac:posag": { slot: "plac", name: "Posąg sowy", price: 1800, cozy: 0, place: "farma" },
+  "hustawka:drzewo": { slot: "hustawka", name: "Huśtawka na drzewie", price: 700, cozy: 0, place: "farma" },
+  "girlanda:swiatla": { slot: "girlanda", name: "Girlanda świateł na płocie", price: 800, cozy: 0, place: "farma" },
+  "rabatka:kwiaty": { slot: "rabatka", name: "Rabatka kwiatów przy drodze", price: 400, cozy: 0, place: "farma" },
+  "wycieraczka:sowa": { slot: "wycieraczka", name: "Wycieraczka z sówką", price: 150, cozy: 0, place: "farma" },
+  "choragiewki:farma": { slot: "choragiewki", name: "Chorągiewki nad ścieżką", price: 500, cozy: 0, place: "farma" },
+  // Szklarnia (rama — na farmie, reszta — w środku):
+  "rama:mietowa": { slot: "rama", name: "Miętowa rama szklarni", price: 600, cozy: 0, place: "szklarnia" },
+  "rama:rozowa": { slot: "rama", name: "Różowa rama szklarni", price: 600, cozy: 0, place: "szklarnia" },
+  "rama:zlota": { slot: "rama", name: "Złota rama szklarni", price: 1500, cozy: 0, place: "szklarnia" },
+  "lampki:szklarnia": { slot: "lampki", name: "Lampki pod dachem szklarni", price: 500, cozy: 0, place: "szklarnia" },
+  "podloga:deski": { slot: "podloga", name: "Drewniana podłoga w szklarni", price: 700, cozy: 0, place: "szklarnia" },
+  "podloga:kafelki": { slot: "podloga", name: "Kafelki w kratkę w szklarni", price: 700, cozy: 0, place: "szklarnia" },
+  "tabliczka:szklarnia": {
+    slot: "tabliczka",
+    name: "Tabliczka „Szklarnia Sówki”",
+    price: 200,
+    cozy: 0,
+    place: "szklarnia",
+  },
+  "zegar:szklarnia": { slot: "zegar", name: "Zegar w szklarni", price: 400, cozy: 0, place: "szklarnia" },
+  // Sowiogród — ozdoby, którymi Sówka „dziękuje” miastu (widać je na ulicy):
+  "donice:rozowe": {
+    slot: "donice",
+    name: "Różowe kwiaty w donicach Sowiogrodu",
+    price: 500,
+    cozy: 0,
+    place: "miasto",
+  },
+  "donice:niebieskie": {
+    slot: "donice",
+    name: "Niebieskie kwiaty w donicach Sowiogrodu",
+    price: 500,
+    cozy: 0,
+    place: "miasto",
+  },
+  "donice:zolte": { slot: "donice", name: "Żółte kwiaty w donicach Sowiogrodu", price: 500, cozy: 0, place: "miasto" },
+  "choragiewki-miasto:kolorowe": {
+    slot: "choragiewki-miasto",
+    name: "Chorągiewki nad ulicą Sowiogrodu",
+    price: 900,
+    cozy: 0,
+    place: "miasto",
+  },
+  "lawka-port:sowka": { slot: "lawka-port", name: "Ławka Sówki w porcie", price: 700, cozy: 0, place: "miasto" },
+  "latarnie:kwiaty": { slot: "latarnie", name: "Latarnie z koszami kwiatów", price: 1200, cozy: 0, place: "miasto" },
 });
 export const DECOR_SLOTS = Object.freeze([
   "spanie",
@@ -216,7 +272,35 @@ export const DECOR_SLOTS = Object.freeze([
   "latarenki",
   "wiatraczki",
   "budka",
+  // F12:
+  "plot",
+  "skrzynka",
+  "lawka",
+  "karmnik",
+  "plac",
+  "hustawka",
+  "girlanda",
+  "rabatka",
+  "wycieraczka",
+  "choragiewki",
+  "rama",
+  "lampki",
+  "podloga",
+  "tabliczka",
+  "zegar",
+  "donice",
+  "choragiewki-miasto",
+  "lawka-port",
+  "latarnie",
 ]);
+
+// Gdzie widać ozdobę (grupy w Przytulnym Gniazdku, komunikat po zakupie): dom, farma, szklarnia, Sowiogród.
+export const DECOR_PLACES = Object.freeze({
+  dom: "W domu",
+  farma: "Na farmie",
+  szklarnia: "W szklarni",
+  miasto: "W Sowiogrodzie",
+});
 
 const QUALITY_STARS = ["", "", " ★★", " ★★★"];
 

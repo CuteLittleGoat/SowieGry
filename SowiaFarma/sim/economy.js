@@ -16,6 +16,7 @@ import {
 import { CUSTOMERS, FESTIVAL_TASKS, SHOPS } from "../data/npcs.js";
 import {
   DECOR,
+  DECOR_SLOTS,
   FERTILIZERS,
   MINE_ITEMS,
   SCARECROWS,
@@ -397,6 +398,13 @@ export function buy(state, shopId, key, count = 1) {
   pay(state, { money: total });
   addTo(state.bag, key, count);
   return { ok: true, key, count };
+}
+
+/** Zdjęcie ozdoby ze slotu (łóżka nie — miejsce do spania musi być; etap F12). */
+export function clearDecor(state, slot) {
+  if (!DECOR_SLOTS.includes(slot) || slot === "spanie") return { ok: false, reason: "zablokowane" };
+  state.decor[slot] = null;
+  return { ok: true, slot };
 }
 
 /** Ustawienie posiadanego mebla (np. gałąź zamiast łóżka). */
