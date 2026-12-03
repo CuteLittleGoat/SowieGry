@@ -1055,3 +1055,16 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   zamienia się w motyla i szarżuje; cztery kolory (Bielinków, Cytrynków, Modraszków, Pawików).
 - Kopalnia była otwarta przez cały czas prac (zmiany nie psują zapisów — stare wyprawy to kopalnia).
 - Dalej: Górska Grota i Lochy (reszta K5b), potem K6 — Kuźnia.
+
+**2026-12-03 (Sowia Farma — klasy premium, Kapeć i rzeczy kopalni za Wypluffki, część K8):**
+- **Klasy premium** (Analiza 9, rozdz. 6.5 — wszystkie trzy): Sowa-Astronautka (Orbita), Sowa-Piratka (Abordaż)
+  i Sowa-Ogrodniczka-Ninja (Deszczyk usypia szkodniki). W Przedsionku rząd złotych kart „Klasy premium · na jedną
+  wyprawę”; wyprawy kupuje się w Sowim Butiku, zejście w dół zużywa jedną. Własne stroje, bronie z dystansu
+  (gwiezdny pył, armatka z konfetti, konewka-wyrzutnia — siła jak najlepsza broń z Kuźni) i Iskierki.
+- **Kapeć** (prośba z 2026-12-03): broń do rzucania dla każdej klasy, 10 rzutów, przypomnienie przy 3, potem Sówka
+  bierze najlepszą zwykłą broń. **Packa na muchy** też zużywa teraz uderzenia (10).
+- **Sowi Butik:** półka „Sowia Farma · Kopalnia” (zakładka „Gry”) — mikstury ×3, Wielka mikstura ×3, Packa, Kapeć,
+  Miecz Świetlika, Różdżka z kometą, Bicz z kometą (na 5 wypraw) i wyprawy trzema klasami premium. Kupione trafiają
+  do Skrzyni górniczej przy wejściu do Farmy („Z Sowiego Butiku do kopalni: …”).
+- Kopalnia była otwarta przez cały czas prac (nowe pola zapisu są dopisywane — stare zapisy działają).
+- Dalej: Górska Grota i Lochy (reszta K5b), potem K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.

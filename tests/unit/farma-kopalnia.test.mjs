@@ -7,9 +7,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  ABILITIES,
+  BASIC_CLASS_IDS,
   BOSS,
   CLASSES,
   CLASS_IDS,
+  PREMIUM_CLASS_IDS,
   EVENTS,
   FOES,
   GEAR,
@@ -28,9 +31,15 @@ import { MINE_ITEMS, itemInfo } from "../../SowiaFarma/data/items.js";
 import { bagGroup } from "../../SowiaFarma/sim/bag.js";
 import { sellAll, sellPrice } from "../../SowiaFarma/sim/economy.js";
 import {
+  bestWeapon,
   breakRock,
   canStartRun,
+  chooseClass,
   chooseSpark,
+  classRuns,
+  forgedPower,
+  grantMineItem,
+  spendHit,
   currentLevel,
   defeatBoss,
   descend,
@@ -58,6 +67,12 @@ import {
   startRun,
 } from "../../SowiaFarma/sim/mine.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
+
+// Iskierki tylko dla jednej klasy (własne Iskierki klas premium — rozdz. 6.5).
+const sparkChoicesFor = (cls) =>
+  Object.entries(SPARKS)
+    .filter(([, spark]) => spark.classes.length === 1 && spark.classes[0] === cls)
+    .map(([id]) => id);
 
 const farmOn = (day = 30, seed = "f-kop01") => {
   const state = defaultState(seed);
@@ -91,14 +106,31 @@ test("katalog kopalni: strefy co 10 poziomów, kamienie z łupami w katalogu prz
       [6, 1, 1],
       [3, 1.5, 1],
       [4, 0.8, 1.5],
+      // Klasy premium (rozdz. 6.5): moc jak zwykłe klasy.
+      [4, 1.2, 1],
+      [5, 1, 1],
+      [4, 1.1, 1],
     ],
   );
+  assert.deepEqual(BASIC_CLASS_IDS, ["wojowniczka", "czarodziejka", "poszukiwaczka"]);
+  assert.deepEqual(PREMIUM_CLASS_IDS, ["astronautka", "piratka", "ogrodniczka"]);
+  for (const cls of PREMIUM_CLASS_IDS) {
+    assert.equal(CLASSES[cls].premium, true, cls);
+    assert.ok(ABILITIES[CLASSES[cls].ability], cls);
+    assert.ok(
+      Object.values(SPARKS).some((spark) => spark.classes.length === 1 && spark.classes[0] === cls),
+      cls,
+    );
+  }
   assert.equal(CLASSES.poszukiwaczka.name, "Poszukiwaczka skarbów");
   assert.equal(CLASSES.poszukiwaczka.outfit, "kapelusz-poszukiwaczki");
   for (const [id, gear] of Object.entries(GEAR)) {
     assert.ok(gear.classes.length && gear.classes.every((cls) => CLASS_IDS.includes(cls)), id);
     assert.ok(["bron", "reka", "stroj", "amulet"].includes(gear.slot), id);
     if (gear.premium) assert.ok(gear.premium === "runs" ? gear.runs === 5 : gear.hits === 10, id);
+    // Bronie z dystansu — pocisk w locie (różdżki, bronie klas premium, Kapeć).
+    if (gear.slot === "bron")
+      assert.equal(Boolean(gear.ranged), ["rozdzka", "pyl", "armatka", "konewka", "kapec"].includes(gear.kind), id);
   }
   // Bicze — broń Poszukiwaczki (zasięg 2, przyciąganie z 3 kafelków); Czarodziejka — różdżki z zasięgiem 4.
   assert.deepEqual([GEAR["bron:bicz-skorzany"].range, GEAR["bron:bicz-skorzany"].pull], [2, 3]);
@@ -290,6 +322,108 @@ test("ekwipunek zależy od klasy: miecz za Wypluffki nie zadziała u Czarodziejk
   assert.deepEqual([seeker.range, seeker.pull, seeker.loot], [2, 3, 1.5]);
   assert.equal(heroStats(mine, "poszukiwaczka", undefined, ["lasso"]).pull, 4);
   assert.equal(heroStats(mine, "czarodziejka").range, 4);
+});
+
+test("klasy premium (rozdz. 6.5): bez wypraw — „W Sowim Butiku”, zejście zużywa jedną wyprawę, moc jak broń z Kuźni", () => {
+  const state = farmOn(30, "f-premium1");
+  const mine = mineOf(state);
+  // Bez zapasu z Sowiego Banku klasy premium nie da się wybrać ani zejść nią na wyprawę.
+  assert.equal(classRuns(mine, "wojowniczka"), Infinity);
+  assert.equal(classRuns(mine, "astronautka"), 0);
+  assert.deepEqual(chooseClass(state, "astronautka"), { ok: false, reason: "klasa-w-butiku" });
+  assert.deepEqual(startRun(state, "piratka"), { ok: false, reason: "klasa-w-butiku" });
+  assert.equal(mine.runs, 0);
+  // Odbiór z Banku: wyprawy klasy, broń startowa klasy w Skrzyni górniczej od początku.
+  assert.deepEqual(grantMineItem(state, "klasa:astronautka", 2), {
+    ok: true,
+    id: "klasa:astronautka",
+    count: 2,
+    left: 2,
+  });
+  assert.equal(grantMineItem(state, "klasa:wojowniczka", 1).ok, false);
+  assert.equal(grantMineItem(state, "bron:miecz-zloty", 1).ok, false);
+  assert.deepEqual(chooseClass(state, "astronautka"), { ok: true, outfit: "helm-banka" });
+  const base = heroStats(mine, "astronautka");
+  assert.deepEqual(
+    [base.weapon, base.maxHp, base.damage, base.range, base.ranged, base.shot, base.ability, base.premium],
+    ["bron:gwiezdny-pyl", 8, 1.2, 4, true, "pyl", "orbita", true],
+  );
+  // Siła broni klasy premium = najlepsza broń z Kuźni dowolnej klasy (tu: tęczowa różdżka, 5).
+  mine.stash["bron:rozdzka-teczowy"] = 1;
+  assert.equal(forgedPower(mine, "astronautka"), 5);
+  assert.equal(forgedPower(mine, "wojowniczka"), 1);
+  assert.equal(heroStats(mine, "astronautka").damage, 6);
+  // Iskierki klas premium: Gęsty pył (przebija dwie ćmy), Większa armatka (+1 zasięgu), Ulewa (+2 s snu).
+  assert.equal(heroStats(mine, "astronautka", undefined, ["pyl"]).pierce, 2);
+  assert.equal(heroStats(mine, "piratka", undefined, ["armata"]).range, 4);
+  assert.equal(heroStats(mine, "ogrodniczka", undefined, ["ulewa"]).sleep, 6);
+  assert.deepEqual(
+    PREMIUM_CLASS_IDS.map((cls) => sparkChoicesFor(cls)),
+    [["pyl"], ["armata"], ["ulewa"]],
+  );
+  // Zejście zużywa jedną wyprawę (powrót z poziomu 0 — nie), klasa działa do końca wyprawy.
+  assert.ok(startRun(state, "astronautka").ok);
+  assert.equal(classRuns(mine, "astronautka"), 1);
+  assert.equal(mine.run.premiumClass, true);
+  assert.equal(runStats(state).cls, "astronautka");
+  finishRun(state);
+  state.day += 1;
+  assert.ok(startRun(state, "astronautka").ok);
+  assert.equal(classRuns(mine, "astronautka"), 0);
+  assert.equal(mine.premium["klasa:astronautka"], undefined);
+  assert.equal(runStats(state).ability, "orbita");
+  finishRun(state);
+  state.day += 1;
+  assert.deepEqual(startRun(state, "astronautka"), { ok: false, reason: "klasa-w-butiku" });
+  // Klasa premium nosi swoją broń, amulety, mikstury i Kapeć — nie rzeczy klas podstawowych.
+  assert.equal(canUse("piratka", "amulet:piorko"), true);
+  assert.equal(canUse("piratka", "bron:kapec"), true);
+  assert.equal(canUse("piratka", "bron:packa"), false);
+  assert.equal(canUse("wojowniczka", "bron:armatka-konfetti"), false);
+  assert.equal(onlyFor("bron:konewka-wyrzutnia"), "Tylko dla Sowy-Ogrodniczki-Ninja");
+  assert.equal(onlyFor("bron:kapec"), null);
+});
+
+test("Kapeć i Packa za Wypluffki: każde uderzenie / rzut ubywa z zapasu, po ostatnim — najlepsza zwykła broń", () => {
+  const state = farmOn(30, "f-kapec1");
+  const mine = mineOf(state);
+  mine.stash["bron:miecz-srebrny"] = 1;
+  mine.stash["bron:rozdzka-zloty"] = 1;
+  grantMineItem(state, "bron:kapec", 4);
+  // Kapeć — każda klasa, rzut na 3 kafelki, × 2,5 najlepszej broni z Kuźni tej klasy.
+  assert.ok(equip(state, "czarodziejka", "bron", "bron:kapec").ok);
+  const thrower = heroStats(mine, "czarodziejka");
+  assert.deepEqual([thrower.range, thrower.ranged, thrower.shot], [3, true, "kapec"]);
+  assert.equal(thrower.damage, 4 * 2.5 * 1.5);
+  assert.equal(heroStats(mine, "wojowniczka", { bron: "bron:kapec", pas: [] }).damage, 3 * 2.5);
+  assert.equal(bestWeapon(mine, "czarodziejka"), "bron:rozdzka-zloty");
+  assert.equal(bestWeapon(mine, "wojowniczka"), "bron:miecz-srebrny");
+  assert.equal(spendHit(state).reason, "brak-wyprawy");
+  assert.ok(startRun(state, "czarodziejka").ok);
+  assert.deepEqual(spendHit(state), {
+    ok: true,
+    id: "bron:kapec",
+    left: 3,
+    warn: true,
+    usedUp: false,
+    weapon: "bron:kapec",
+  });
+  spendHit(state);
+  spendHit(state);
+  const last = spendHit(state);
+  assert.deepEqual([last.left, last.usedUp, last.weapon], [0, true, "bron:rozdzka-zloty"]);
+  assert.equal(mine.premium["bron:kapec"], undefined);
+  assert.equal(runStats(state).weapon, "bron:rozdzka-zloty");
+  assert.equal(mine.loadouts.czarodziejka.bron, "bron:rozdzka-zloty");
+  assert.equal(spendHit(state).reason, "nic-tu-nie-ma");
+  // Packa — tak samo (uderzenia).
+  finishRun(state);
+  state.day += 1;
+  grantMineItem(state, "bron:packa", 1);
+  equip(state, "wojowniczka", "bron", "bron:packa");
+  startRun(state, "wojowniczka");
+  assert.equal(runStats(state).damage, 9);
+  assert.deepEqual([spendHit(state).usedUp, runStats(state).weapon], [true, "bron:miecz-srebrny"]);
 });
 
 test("łupy: Poszukiwaczka ×1,5 (w górę), omdlenie — połowa, Tryb Przytulny — wszystko, pełny plecak — skrzynia", () => {

@@ -89,6 +89,7 @@ export const SECTIONS = Object.freeze([
   { id: "kozki", tab: "gry", wardrobe: null, label: "Kózki" },
   { id: "trojki", tab: "gry", wardrobe: null, label: "Sowie Trójki" },
   { id: "farma", tab: "gry", wardrobe: null, label: "Sowia Farma" },
+  { id: "kopalnia", tab: "gry", wardrobe: null, label: "Sowia Farma · Kopalnia" },
 ]);
 const SECTION_OF_KIND = Object.freeze({
   skorka: "skorki",
@@ -149,6 +150,17 @@ const ICONS = Object.freeze({
   "farma:girlanda-swiatla": "💡",
   "farma:tapeta-galaktyka": "🌌",
   "farma:dywan-teczowy": "🧶",
+  // Sowia Farma · Kopalnia (K8 i klasy premium).
+  "farma:mikstura-serduszek": "🧪",
+  "farma:mikstura-wielka": "❤️",
+  "farma:packa": "🪰",
+  "farma:kapec": "🩴",
+  "farma:miecz-swietlika": "🗡️",
+  "farma:rozdzka-kometa": "☄️",
+  "farma:bicz-kometa": "🪢",
+  "farma:klasa-astronautka": "🚀",
+  "farma:klasa-piratka": "🏴‍☠️",
+  "farma:klasa-ogrodniczka": "🥷",
 });
 const SLOT_ICONS = Object.freeze({
   wyglad: "🏠",
@@ -291,8 +303,10 @@ export function shopTiles({
     const repeatable = isRepeatable(entry);
     const isOwned = !repeatable && owned.has(entry.id);
     if (!isOwned && !isForSale(entry, games)) continue;
+    // Półka rzeczy: `section` z katalogu (np. „kopalnia” — rzeczy kopalni Farmy), inaczej według rodzaju.
     const section =
-      entry.kind === "dziupla" ? (entry.slot === "polka" ? "polka" : "ozdoby") : SECTION_OF_KIND[entry.kind];
+      entry.section ||
+      (entry.kind === "dziupla" ? (entry.slot === "polka" ? "polka" : "ozdoby") : SECTION_OF_KIND[entry.kind]);
     if (!section) continue;
     const price = priceFor(entry, { wallet, dayKey, nowMs, games });
     const decorSlot = entry.kind === "dziupla" && entry.slot !== "polka" ? entry.slot : null;

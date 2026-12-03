@@ -227,6 +227,28 @@ muzyka — wkrótce). Jak działa kopalnia:
 - Wygląd: Wojowniczka nosi **hełm-garnek z czerwonym piórkiem** i tarczę z liścia, Czarodziejka — **fioletową czapkę
   z gwiazdką i księżycem** i pelerynę, a Poszukiwaczka skarbów — **brązowy kapelusz poszukiwaczki przygód**, torbę
   przez ramię i bicz. Lepsza broń z Kuźni ma kolor swojego poziomu (miedziany, srebrny, złoty, tęczowy).
+- **Klasy premium** (od 3 grudnia 2026): w Skrzyni górniczej, pod trzema zwykłymi klasami, jest rząd „Klasy premium · na
+  jedną wyprawę” ze złotymi kartami:
+  - **Sowa-Astronautka** (hełm-bańka, skafander i plecak odrzutowy) strzela z **pistoletu na gwiezdny pył** z daleka.
+    Umiejętność **Orbita** 🪐 — gwiazdki krążą wokół Sówki, ranią ćmy obok i odpychają je, a Sówka przez chwilę jest
+    bezpieczna.
+  - **Sowa-Piratka** (kapelusz z piórem, chusta w kropki i lunetka) strzela z **armatki z konfetti** i ma 5 serduszek.
+    Umiejętność **Abordaż** 🏴‍☠️ — raz na poziom wszystkie skrzynki poziomu od razu się otwierają, a łupy trafiają do
+    Sówki.
+  - **Sowa-Ogrodniczka-Ninja** (zielona opaska z liśćmi i pas) strzela z **konewki-wyrzutni**. Umiejętność **Deszczyk**
+    🌧️ — chmurka z deszczem usypia szkodniki i ćmy w pobliżu (nad nimi widać „zzz”): przez chwilę nie latają i nie
+    atakują. Boss śpi krócej, ale przestaje szarżować.
+
+  Wyprawy klasą premium kupuje się w Sowim Butiku za Wypluffki (patrz „Rzeczy za Wypluffki”). Na karcie widać, ile
+  wypraw zostało („zostało: 2 wyprawy”); bez wypraw karta jest szara z napisem „W Sowim Butiku”. Każde **zejście
+  w dół** klasą premium zużywa jedną wyprawę (powrót z poziomu 0 niczego nie zużywa), a klasa działa do końca tej
+  wyprawy. Bronie klas premium są tak silne jak Twoja najlepsza broń z Kuźni. Klasy premium noszą swoją broń, Kapeć,
+  amulety i mikstury (bez drugiej ręki i stroju — mają własny).
+
+- **Kapeć i Packa na muchy** (za Wypluffki): **Kapeć** 🩴 to broń dla każdej klasy — Sówka rzuca nim z 3 kafelków,
+  a jest bardzo mocny. **Packa** uderza z bliska. Oba się **zużywają**: Kapeć ma 10 rzutów, Packa 10 uderzeń (na liście
+  w Skrzyni górniczej widać, ile zostało). Gdy zostaną 3, gra o tym przypomni, a po ostatnim Sówka sama bierze swoją
+  najlepszą zwykłą broń.
 - Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
 - **Ozdoby z wypraw** (od 3 grudnia 2026) — tylko za odwagę, nie da się ich kupić: za kolejne zwycięstwa nad Ćmą
@@ -326,6 +348,13 @@ Narzędzia za Wypluffki (np. Konewka-humbak) działają
 mocniej (większy obszar, nie trzeba ich napełniać), ale mają **ograniczoną liczbę użyć** (50). Gdy się zużyją, Sówka
 wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fioletową liczbę zostałych użyć, a w plecaku
 można je wyłączyć, żeby oszczędzać użycia.
+
+**Rzeczy do kopalni za Wypluffki** (od 3 grudnia 2026). W Sowim Butiku jest półka **„Sowia Farma · Kopalnia”**
+(zakładka „Gry”): **Mikstura serduszek ×3**, **Wielka mikstura ×3**, **Packa na muchy** (10 uderzeń), **Kapeć**
+(10 rzutów), bronie na 5 wypraw (**Miecz Świetlika**, **Różdżka z kometą**, **Bicz z kometą**) i wyprawy klasami
+premium (**Sowa-Astronautka**, **Sowa-Piratka**, **Sowa-Ogrodniczka-Ninja** — po jednej wyprawie na zakup). Zakupy
+można powtarzać. Przy następnym wejściu do Farmy gra pokaże np. „Z Sowiego Butiku do kopalni: Kapeć — +10 rzutów”;
+rzeczy czekają w **Skrzyni górniczej** w Przedsionku, a wyprawy klasą premium — na karcie klasy.
 
 **Ozdoby za Wypluffki** (od 3 grudnia 2026). W Sowim Butiku są też ozdoby Farmy — kupuje się je raz: Gałąź do
 spania ze złotymi liśćmi, Dom z dachem-grzybkiem, Fontanna z sówką, Skrzynka na listy — sówka, Tęczowy płotek,

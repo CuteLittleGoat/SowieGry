@@ -3,12 +3,13 @@
 // z dopiskiem „Tylko dla …”), pytanie o powrót na powierzchnię, wynik wyprawy, wybór Iskierki wyprawy, wózek Kreta
 // Wiesława i skrzynia-zagadka. Okna jak reszta Farmy (`sheets.show` — jedno naraz); czynności przez czyste funkcje
 // z sim/mine.js.
-import { dziupaki, reasonText } from "../config.js";
+import { dziupaki, plural, reasonText } from "../config.js";
 import { itemInfo } from "../data/items.js";
 import {
+  BASIC_CLASS_IDS,
   CLASSES,
-  CLASS_IDS,
   GEAR,
+  PREMIUM_CLASS_IDS,
   PLACES,
   PLACE_IDS,
   POTIONS,
@@ -22,6 +23,8 @@ import {
   canStartRun,
   choosePlace,
   chooseClass,
+  classReady,
+  classRuns,
   equip,
   heroStats,
   merchantOffers,
@@ -34,7 +37,14 @@ import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture } from "./sheets.js";
 
 const SLOT_NAMES = Object.freeze({ bron: "Broń", reka: "Druga ręka", stroj: "Strój", amulet: "Amulet", pas: "Pas" });
-const CLASS_ICONS = Object.freeze({ wojowniczka: "🛡️", czarodziejka: "🪄", poszukiwaczka: "🧭" });
+const CLASS_ICONS = Object.freeze({
+  wojowniczka: "🛡️",
+  czarodziejka: "🪄",
+  poszukiwaczka: "🧭",
+  astronautka: "🚀",
+  piratka: "🏴‍☠️",
+  ogrodniczka: "🥷",
+});
 const PLACE_ICONS = Object.freeze({ kopalnia: "⛏️", las: "🌲", grota: "🏔️", lochy: "🏰" });
 const PIC_PX = 40;
 
@@ -42,6 +52,14 @@ const SYMBOL_NAMES = Object.freeze({ ksiezyc: "Księżyc", gwiazda: "Gwiazda", l
 
 const nameOf = (id) => GEAR[id]?.name || POTIONS[id]?.name || itemInfo(id).name;
 const hearts = (count) => "❤".repeat(count);
+const runsText = (count) => `${count} ${plural(count, ["wyprawa", "wyprawy", "wypraw"])}`;
+/** Ile zostało rzeczy za Wypluffki: wyprawy (bronie na wyprawy), rzuty (Kapeć) albo uderzenia (Packa). */
+const premiumLeft = (id, count) =>
+  GEAR[id]?.premium === "runs"
+    ? runsText(count)
+    : `${count} ${plural(count, id === "bron:kapec" ? ["rzut", "rzuty", "rzutów"] : ["uderzenie", "uderzenia", "uderzeń"])}`;
+// Sloty klas premium: bez drugiej ręki i stroju (mają własny strój — rozdz. 6.5).
+const slotsOf = (cls) => (CLASSES[cls]?.premium ? SLOTS.filter((slot) => slot === "bron" || slot === "amulet") : SLOTS);
 
 /**
  * `ctx`: { sheets, state(), items, refresh(), toast(), play(), onStart(cls), onLeave(), onSurface(), onSpark(id),
@@ -101,11 +119,60 @@ export function createMineSheets(ctx) {
     return box;
   }
 
+  /**
+   * Karta klasy: ikonka, nazwa, serduszka, jedno zdanie; klasa premium — złota ramka i „zostało: N wypraw”, a bez
+   * wypraw — wyszarzona z dopiskiem „W Sowim Butiku” (stuknięcie mówi, skąd ją wziąć).
+   */
+  function classCard(mine, id, chosen) {
+    const info = CLASSES[id];
+    const ready = classReady(mine, id);
+    const card = button(
+      "",
+      () => {
+        const result = chooseClass(ctx.state(), id);
+        if (!result.ok) {
+          ctx.toast(reasonText(result.reason));
+          return;
+        }
+        ctx.play("klik", { volume: 0.4 });
+        ctx.onEquip();
+        lobby();
+      },
+      { data: { mineClass: id } },
+    );
+    card.className = `farma-mine-class${id === chosen ? " is-chosen" : ""}${info.premium ? " is-premium" : ""}${ready ? "" : " is-locked"}`;
+    card.setAttribute("aria-pressed", String(id === chosen));
+    // Nazwa w częściach po łącznikach i spacjach („Sowa-” „Ogrodniczka-” „Ninja”) — na wąskim telefonie łamie się
+    // między nimi, a w środku słowa tylko wtedy, gdy samo słowo się nie mieści.
+    const name = el("strong", "");
+    info.name.split(" ").forEach((word, index) => {
+      if (index) name.append(" ");
+      for (const part of word.split(/(?<=-)/)) name.append(el("span", "farma-mine-class-part", part));
+    });
+    card.append(
+      el("span", "farma-mine-class-icon", CLASS_ICONS[id]),
+      name,
+      el("span", "farma-mine-hearts", hearts(info.hearts)),
+      el("span", "farma-mine-class-short", info.short),
+    );
+    if (info.premium) {
+      const note = el(
+        "span",
+        "farma-mine-class-runs",
+        ready ? `zostało: ${runsText(classRuns(mine, id))}` : "W Sowim Butiku",
+      );
+      note.dataset.mineClassRuns = String(ready ? classRuns(mine, id) : 0);
+      card.append(note);
+    }
+    return card;
+  }
+
   /** Przedsionek: drogowskaz (miejsce wyprawy), karty klas, zestaw wybranej klasy i „Schodzę!”. */
   function lobby() {
     const state = ctx.state();
     const mine = mineOf(state);
-    const cls = mine.cls;
+    // Klasa premium bez wypraw (zapas się skończył) — jak „nie wybrano klasy”.
+    const cls = mine.cls && classReady(mine, mine.cls) ? mine.cls : null;
     const place = placeOpen(mine, mine.place) ? mine.place : "kopalnia";
     const content = el("div", "farma-mine-lobby");
     content.append(
@@ -117,29 +184,13 @@ export function createMineSheets(ctx) {
     );
     content.append(placeCards(mine));
     const cards = el("div", "farma-mine-classes");
-    for (const id of CLASS_IDS) {
-      const info = CLASSES[id];
-      const card = button(
-        "",
-        () => {
-          chooseClass(ctx.state(), id);
-          ctx.play("klik", { volume: 0.4 });
-          ctx.onEquip();
-          lobby();
-        },
-        { data: { mineClass: id } },
-      );
-      card.className = `farma-mine-class${id === cls ? " is-chosen" : ""}`;
-      card.setAttribute("aria-pressed", String(id === cls));
-      card.append(
-        el("span", "farma-mine-class-icon", CLASS_ICONS[id]),
-        el("strong", "", info.name),
-        el("span", "farma-mine-hearts", hearts(info.hearts)),
-        el("span", "farma-mine-class-short", info.short),
-      );
-      cards.append(card);
-    }
+    for (const id of BASIC_CLASS_IDS) cards.append(classCard(mine, id, cls));
     content.append(cards);
+    // Klasy premium za Wypluffki (rozdz. 6.5): osobny rząd kart ze złotą ramką.
+    const premium = el("div", "farma-mine-classes is-premium");
+    premium.dataset.minePremium = "1";
+    for (const id of PREMIUM_CLASS_IDS) premium.append(classCard(mine, id, cls));
+    content.append(el("p", "farma-mine-places-title", "Klasy premium · na jedną wyprawę"), premium);
     if (cls) {
       const loadout = mine.loadouts[cls];
       const stats = heroStats(mine, cls);
@@ -147,11 +198,11 @@ export function createMineSheets(ctx) {
         el(
           "p",
           "farma-note",
-          `${CLASSES[cls].name}: ${hearts(stats.maxHp / 2)} · obrażenia ${Math.round(stats.damage * 10) / 10} · zasięg ${stats.range}${stats.pull ? ` · przyciąga z ${stats.pull}` : ""}.`,
+          `${CLASSES[cls].name}: ${hearts(stats.maxHp / 2)} · obrażenia ${Math.round(stats.damage * 10) / 10} · zasięg ${stats.range}${stats.pull ? ` · przyciąga z ${stats.pull}` : ""}${CLASSES[cls].premium ? ` · zostało: ${runsText(classRuns(mine, cls))} (zejście zużywa jedną)` : ""}.`,
         ),
       );
       const list = el("ul", "farma-items farma-mine-slots");
-      for (const slot of SLOTS) {
+      for (const slot of slotsOf(cls)) {
         const id = loadout[slot];
         const item = el("li", "farma-item");
         item.dataset.mineSlot = slot;
@@ -202,21 +253,20 @@ export function createMineSheets(ctx) {
     const mine = mineOf(state);
     const content = el("div");
     const list = el("ul", "farma-items");
+    // Rzeczy innych klas wyszarzone; klasa premium widzi tylko swoje, a rzeczy klas premium — tylko one same.
+    const shown = (id) =>
+      canUse(cls, id) || (!CLASSES[cls]?.premium && GEAR[id].classes.some((other) => !CLASSES[other].premium));
     const ids =
       slot === "pas"
         ? Object.keys(POTIONS).filter((id) => owns(mine, id))
-        : Object.keys(GEAR).filter((id) => GEAR[id].slot === slot && owns(mine, id));
+        : Object.keys(GEAR).filter((id) => GEAR[id].slot === slot && owns(mine, id) && shown(id));
     ids.sort((a, b) => Number(canUse(cls, b)) - Number(canUse(cls, a)));
     for (const id of ids) {
       const usable = canUse(cls, id);
       const item = el("li", `farma-item${usable ? "" : " is-locked"}`);
       item.dataset.mineItem = id;
       const premium = GEAR[id]?.premium;
-      const left = premium
-        ? `${mine.premium[id] || 0} ${premium === "runs" ? "wypraw" : "uderzeń"}`
-        : slot === "pas"
-          ? `× ${mine.stash[id] || 0}`
-          : "";
+      const left = premium ? premiumLeft(id, mine.premium[id] || 0) : slot === "pas" ? `× ${mine.stash[id] || 0}` : "";
       item.append(
         pic(id),
         el("span", "farma-item-name", nameOf(id)),

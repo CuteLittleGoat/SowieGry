@@ -165,6 +165,79 @@ test("umiejętności: Huragan rani wszystkie ćmy obok, Gwiezdny deszcz — ćmy
   assert.equal(abilityLeft(nose, stats({ ability: "nosek" })), Infinity);
 });
 
+test("klasy premium: Orbita odpycha i rani, Deszczyk usypia (śpiący nie atakuje), Abordaż — raz na poziom, przy skrzynkach", () => {
+  const owl = { x: 5.5, y: 5.5, facing: 1 };
+  // Orbita: obrażenia × 1,5 w promieniu 2,5, ćmy odlatują o 2 kafelki, chwila bez ran.
+  const orbit = createCombat(
+    level([
+      { kind: "lampion", x: 6, y: 5 },
+      { kind: "lampion", x: 10, y: 10 },
+    ]),
+    stats(),
+  );
+  const near = orbit.foes[0];
+  const before = Math.hypot(near.x - owl.x, near.y - owl.y);
+  const used = useAbility(orbit, owl, stats({ ability: "orbita", damage: 2 }));
+  assert.ok(used.ok);
+  assert.ok(used.events.some((event) => event.type === "orbit"));
+  assert.equal(near.hp, near.max - 3);
+  assert.ok(Math.hypot(near.x - owl.x, near.y - owl.y) >= before + 1.9);
+  assert.equal(orbit.foes[1].hp, orbit.foes[1].max);
+  assert.ok(orbit.invuln >= 1.2 && orbit.orbit > 0);
+  assert.equal(useAbility(orbit, owl, stats({ ability: "orbita" })).reason, "odnowienie");
+  // Ściana zatrzymuje odpychaną ćmę.
+  const walled = createCombat(level([{ kind: "lampion", x: 6, y: 5 }]), stats());
+  const startX = walled.foes[0].x;
+  useAbility(walled, owl, stats({ ability: "orbita" }), { isFloor: (x) => x <= 6 });
+  assert.ok(walled.foes[0].x < 7 && walled.foes[0].x >= startX);
+  // Deszczyk: przeciwnicy w promieniu 3,5 śpią `stats.sleep` s — nie podlatują i nie atakują; potem znów walczą.
+  const rain = createCombat(
+    level([
+      { kind: "pylek", x: 6, y: 5 },
+      { kind: "pylek", x: 12, y: 12 },
+    ]),
+    stats(),
+  );
+  const asleep = useAbility(rain, owl, stats({ ability: "deszczyk", sleep: 4 }));
+  assert.deepEqual(asleep.events, [{ type: "rain", count: 1 }]);
+  assert.equal(rain.foes[0].sleepT, 4);
+  assert.equal(rain.foes[1].sleepT, 0);
+  const x = rain.foes[0].x;
+  const quiet = run(rain, owl, 3.5, { isFloor: open });
+  assert.equal(quiet.filter((event) => event.type === "hurt" || event.type === "warn").length, 0);
+  assert.equal(rain.foes[0].x, x);
+  const awake = run(rain, owl, 4, { isFloor: open });
+  assert.ok(awake.some((event) => event.type === "warn"));
+  // Boss śpi krócej (1,5 s), a szarża się przerywa.
+  const boss = createCombat({ ...level([], 5), event: { kind: "boss", boss: { x: 5, y: 4 }, done: false } }, stats());
+  boss.foes[0].charge = { stage: "warn", t: 1, dx: 1, dy: 0 };
+  useAbility(boss, owl, stats({ ability: "deszczyk", sleep: 4 }));
+  assert.equal(boss.foes[0].sleepT, 1.5);
+  assert.equal(boss.foes[0].charge, null);
+  // Abordaż: raz na poziom i tylko, gdy są skrzynki.
+  const board = createCombat(level([]), stats());
+  assert.equal(useAbility(board, owl, stats({ ability: "abordaz" }), { chests: 0 }).reason, "bez-skrzynek");
+  assert.deepEqual(useAbility(board, owl, stats({ ability: "abordaz" }), { chests: 2 }).events, [{ type: "abordaz" }]);
+  assert.equal(useAbility(board, owl, stats({ ability: "abordaz" }), { chests: 2 }).reason, "juz");
+  assert.equal(abilityLeft(board, stats({ ability: "abordaz" })), Infinity);
+});
+
+test("bronie z dystansu klas premium i Kapeć: pocisk w locie z własnym wyglądem (`look`), zasięg z broni", () => {
+  const owl = { x: 5.5, y: 5.5, facing: 1 };
+  const combat = createCombat(level([{ kind: "lampion", x: 8, y: 5 }]), stats());
+  const shot = owlAttack(combat, 0, owl, stats({ range: 3, ranged: true, shot: "kapec", damage: 2 }));
+  assert.ok(shot.ok && shot.ranged);
+  assert.equal(combat.stars[0].look, "kapec");
+  run(combat, owl, 0.6, { isFloor: open });
+  assert.equal(combat.foes[0].hp, combat.foes[0].max - 2);
+  // Broń z bliska z `ranged: false` (Packa) — od razu; stare wywołania bez `ranged` — zasięg ≥ 4 to gwiazdka.
+  const melee = createCombat(level([{ kind: "lampion", x: 6, y: 5 }]), stats());
+  assert.equal(owlAttack(melee, 0, owl, stats({ range: 1, ranged: false })).ranged, undefined);
+  const legacy = createCombat(level([{ kind: "lampion", x: 8, y: 5 }]), stats());
+  owlAttack(legacy, 0, owl, stats({ range: 4 }));
+  assert.equal(legacy.stars[0].look, "rozdzka");
+});
+
 test("złota ćma ucieka i znika po 20 s; ćmy nie wlatują w ściany; stuknięcie obok ćmy ją wskazuje", () => {
   const owl = { x: 3.5, y: 3.5, facing: 1 };
   const gold = createCombat(level([{ kind: "zlota-cma", x: 5, y: 3 }]), stats());

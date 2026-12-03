@@ -338,6 +338,108 @@ export const CATALOG = Object.freeze([
     "10 porcji nawozu: plon częściej srebrny albo złoty — jak Złoty nawóz z Koziego Sklepiku.",
     { requires: "farma", powtarzalny: true, paczka: 10 },
   ),
+  // --- Sowia Farma · Kopalnia (Analiza 9, rozdz. 6.5 i 7.3; etap K8 i klasy premium — 2026-12-03) ---
+  // Wszystko wielokrotne (zapasy), osobna półka Butiku „Sowia Farma · Kopalnia” (`section`). Farma odbiera zapasy przy
+  // wejściu (SowiaFarma/data/items.js, PREMIUM_STOCKS → Skrzynia górnicza). Moc jak rzeczy z Kuźni — ciekawiej, nie
+  // dużo mocniej (rozdz. 10–11); nie sprzedajemy Iskierek, listków drzewka ani ochrony przed omdleniem.
+  item(
+    "farma:mikstura-serduszek",
+    "Mikstura serduszek ×3",
+    149,
+    "rzadki",
+    "3 mikstury do pasa w kopalni: każda leczy 2 serduszka.",
+    {
+      requires: "farma",
+      powtarzalny: true,
+      paczka: 3,
+      section: "kopalnia",
+    },
+  ),
+  item(
+    "farma:mikstura-wielka",
+    "Wielka mikstura ×3",
+    299,
+    "epicki",
+    "3 wielkie mikstury do pasa: leczą wszystkie serduszka.",
+    {
+      requires: "farma",
+      powtarzalny: true,
+      paczka: 3,
+      section: "kopalnia",
+    },
+  ),
+  item(
+    "farma:packa",
+    "Packa na muchy",
+    249,
+    "epicki",
+    "10 uderzeń: trzy razy mocniej niż najlepszy miecz albo bicz z Kuźni. Dla Wojowniczki i Poszukiwaczki.",
+    { requires: "farma", powtarzalny: true, paczka: 10, section: "kopalnia" },
+  ),
+  // Kapeć (prośba właściciela z 2026-12-03 — obok Packi, do walki, zużywalny).
+  item(
+    "farma:kapec",
+    "Kapeć",
+    199,
+    "rzadki",
+    "10 rzutów na 3 kafelki: dwa i pół raza mocniej niż najlepsza broń z Kuźni. Dla każdej klasy.",
+    { requires: "farma", powtarzalny: true, paczka: 10, section: "kopalnia" },
+  ),
+  item(
+    "farma:miecz-swietlika",
+    "Miecz Świetlika",
+    399,
+    "epicki",
+    "5 wypraw: jak złoty miecz i świeci w ciemności. Dla Wojowniczki.",
+    {
+      requires: "farma",
+      powtarzalny: true,
+      paczka: 5,
+      section: "kopalnia",
+    },
+  ),
+  item(
+    "farma:rozdzka-kometa",
+    "Różdżka z kometą",
+    399,
+    "epicki",
+    "5 wypraw: jak złota różdżka, a gwiazdka przelatuje przez dwie ćmy. Dla Czarodziejki.",
+    { requires: "farma", powtarzalny: true, paczka: 5, section: "kopalnia" },
+  ),
+  item(
+    "farma:bicz-kometa",
+    "Bicz z kometą",
+    399,
+    "epicki",
+    "5 wypraw: jak złoty bicz, a smagnięcie trafia dwie ćmy w linii. Dla Poszukiwaczki.",
+    { requires: "farma", powtarzalny: true, paczka: 5, section: "kopalnia" },
+  ),
+  // Klasy premium (rozdz. 6.5 — prośba właściciela z 2026-12-03): jeden zakup = jedna wyprawa tą klasą (zejście
+  // z poziomu 0 zużywa wyprawę; powrót z poziomu 0 — nie).
+  item(
+    "farma:klasa-astronautka",
+    "Wyprawa: Sowa-Astronautka",
+    149,
+    "legendarny",
+    "1 wyprawa klasą premium: hełm-bańka, pistolet na gwiezdny pył (4 kafelki) i Orbita, która odpycha ćmy.",
+    { requires: "farma", powtarzalny: true, paczka: 1, section: "kopalnia" },
+  ),
+  item(
+    "farma:klasa-piratka",
+    "Wyprawa: Sowa-Piratka",
+    149,
+    "legendarny",
+    "1 wyprawa klasą premium: kapelusz z piórem humbaka, armatka z konfetti (3 kafelki) i Abordaż — skrzynki poziomu same przylatują.",
+    { requires: "farma", powtarzalny: true, paczka: 1, section: "kopalnia" },
+  ),
+  item(
+    "farma:klasa-ogrodniczka",
+    "Wyprawa: Sowa-Ogrodniczka-Ninja",
+    149,
+    "legendarny",
+    "1 wyprawa klasą premium: opaska z liścia, konewka-wyrzutnia (3 kafelki) i Deszczyk, który usypia szkodniki.",
+    { requires: "farma", powtarzalny: true, paczka: 1, section: "kopalnia" },
+  ),
 ]);
 
 const BY_ID = new Map(CATALOG.map((entry) => [entry.id, entry]));
@@ -372,6 +474,17 @@ export const READY_IDS = Object.freeze([
   "farma:girlanda-swiatla",
   "farma:tapeta-galaktyka",
   "farma:dywan-teczowy",
+  // Kopalnia (K8 i klasy premium, 2026-12-03) — działają w kopalni od razu po odbiorze zapasu.
+  "farma:mikstura-serduszek",
+  "farma:mikstura-wielka",
+  "farma:packa",
+  "farma:kapec",
+  "farma:miecz-swietlika",
+  "farma:rozdzka-kometa",
+  "farma:bicz-kometa",
+  "farma:klasa-astronautka",
+  "farma:klasa-piratka",
+  "farma:klasa-ogrodniczka",
 ]);
 
 /** Czy wygląd rzeczy jest już gotowy (da się ją kupić i zobaczyć). */

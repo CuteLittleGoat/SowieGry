@@ -404,8 +404,16 @@ test("W8: rzeczy Farmy za Wypluffki — paczki zgodne z Farmą, w sprzedaży dop
     const entry = itemById(key);
     assert.ok(entry && isRepeatable(entry) && isReady(entry), key);
     assert.equal(entry.requires, "farma", key);
-    const expected = stock.tool ? PREMIUM_TOOLS[stock.tool].uses : 10;
+    // Paczki: narzędzie — jego liczba użyć, rzeczy kopalni (K8 i klasy premium) — mikstury ×3, Packa i Kapeć ×10
+    // (uderzeń / rzutów), bronie na wyprawy ×5, klasa premium ×1 (wyprawa); nasiona i nawóz — ×10.
+    const mineSizes = { mikstura: 3, packa: 10, kapec: 10, klasa: 1 };
+    const expected = stock.tool
+      ? PREMIUM_TOOLS[stock.tool].uses
+      : stock.mine
+        ? (mineSizes[stock.mine.split(":")[0]] ?? mineSizes[stock.mine.split(":")[1]] ?? 5)
+        : 10;
     assert.equal(packSize(entry), expected, key);
+    if (stock.mine) assert.equal(entry.section, "kopalnia", key);
   }
   assert.equal(packSize(itemById("farma:nasiona-kalafior")), PREMIUM_SEEDS["nasiona-kalafior"].count);
   // Rzeczy „tylko wygląd” bez rysunku w grze zostają jednorazowe i „Wkrótce”.
@@ -439,6 +447,27 @@ test("W8: rzeczy Farmy za Wypluffki — paczki zgodne z Farmą, w sprzedaży dop
   assert.equal(state.bag["nawoz:wypluffkowy"], 10);
   assert.equal(claimStock(state, "farma:strach-pirat", 1).ok, false);
   assert.equal(claimStock(state, "farma:nasiona-kalafior", 0).ok, false);
+  // Kopalnia (K8 i klasy premium, 2026-12-03): mikstury do Skrzyni górniczej, Kapeć i Packa — uderzenia / rzuty,
+  // klasa premium — wyprawy (`mine.premium`).
+  assert.deepEqual(claimStock(state, "farma:mikstura-serduszek", 3), {
+    ok: true,
+    key: "farma:mikstura-serduszek",
+    count: 3,
+    mine: "mikstura:serduszek",
+    left: 3,
+  });
+  assert.equal(state.adventure.mine.stash["mikstura:serduszek"], 3);
+  assert.equal(claimStock(state, "farma:kapec", 10).left, 10);
+  assert.equal(claimStock(state, "farma:packa", 20).left, 20);
+  assert.equal(claimStock(state, "farma:klasa-piratka", 2).left, 2);
+  assert.equal(claimStock(state, "farma:miecz-swietlika", 5).left, 5);
+  assert.deepEqual(state.adventure.mine.premium, {
+    "bron:kapec": 10,
+    "bron:packa": 20,
+    "klasa:piratka": 2,
+    "bron:miecz-swietlika": 5,
+  });
+  assert.ok(forSale(["farma"]).some((entry) => entry.id === "farma:klasa-astronautka"));
 });
 
 // --- katalog (shared/meta/wypluffki.js) ------------------------------------------------------------------

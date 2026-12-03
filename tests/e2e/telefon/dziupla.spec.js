@@ -270,6 +270,12 @@ test("Sowi Butik (W8): rzeczy Sowiej Farmy w zakładce „Gry” — nasiona Kal
   for (const id of ["farma:konewka-humbak", "farma:motyka-zlota", "farma:nawoz-wypluffkowy"]) {
     await expect(shop.locator(`[data-tile="${id}"]`).last()).toBeVisible();
   }
+  // Osobna półka „Sowia Farma · Kopalnia” (K8 i klasy premium): mikstury, Packa obok Kapcia, bronie na wyprawy,
+  // wyprawy klasami premium.
+  const mineShelf = shop.locator('[data-shop-section="kopalnia"]');
+  await expect(mineShelf.getByRole("heading", { name: "Sowia Farma · Kopalnia" })).toBeVisible();
+  for (const id of ["farma:packa", "farma:kapec", "farma:mikstura-serduszek", "farma:klasa-astronautka"])
+    await expect(mineShelf.locator(`[data-tile="${id}"]`)).toHaveCount(1);
   const tile = shop.locator('[data-tile="farma:nasiona-kalafior"]').last();
   await expect(tile.locator("[data-tile-stock]")).toHaveText("W zapasie: 0");
   for (const round of [1, 2]) {

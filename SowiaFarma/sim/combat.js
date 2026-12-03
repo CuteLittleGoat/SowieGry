@@ -6,7 +6,9 @@
 // sim/mine.js `shooFoe`). Ruch i ataki liczą się tylko w kroku świata (main.js — po sprawdzeniu pauzy), więc w pauzie
 // wszystko stoi. Położenia w jednostkach świata (środek kafelka x, y to x + 0,5, y + 0,5). Szkodniki Ciemnego Lasu
 // (etap K5b) walczą tak samo jak ćmy, z własnymi cechami z data/mine.js `FOES`: mszyca przyprowadza siostrę (`breed`),
-// ślimak chowa się w muszelkę (`shell`) i zostawia śluz (`slime`), gąsienica pełznie falami (`wave`).
+// ślimak chowa się w muszelkę (`shell`) i zostawia śluz (`slime`), gąsienica pełznie falami (`wave`). Klasy premium
+// (rozdz. 6.5): bronie z dystansu strzelają pociskiem jak gwiazdka (`stats.ranged`, wygląd `stats.shot`), Orbita
+// odpycha ćmy, Deszczyk usypia przeciwników (`sleepT` — śpiący stoi i nie atakuje), Abordaż działa raz na poziom.
 import { createRng } from "../../shared/engine/rng.js";
 import { ABILITIES, BOSS, EVENTS, FOES, GOAT, PLACE_BOSS, foeDamage, foeHp } from "../data/mine.js";
 
@@ -91,6 +93,7 @@ export function createCombat(level, stats, { cozy = false } = {}) {
       bred: false,
       shellT: 0,
       slimeT: COMBAT.slimeEvery,
+      sleepT: 0,
     });
   });
   // Boss (arena): duża ćma nad środkiem areny.
@@ -114,6 +117,7 @@ export function createCombat(level, stats, { cozy = false } = {}) {
       gone: false,
       called: false,
       charge: null,
+      sleepT: 0,
     });
   }
   // Obrona kózki: kózka z serduszkami (amulet „Kozi dzwoneczek” — więcej), pająki ze szczelin przez 45 s.
@@ -148,6 +152,9 @@ export function createCombat(level, stats, { cozy = false } = {}) {
     nosek: false,
     invuln: 0,
     slow: 0,
+    // Widok umiejętności klas premium: Orbita (pierścień gwiazdek) i Deszczyk (chmurka) — sekundy do końca.
+    orbit: 0,
+    rain: 0,
     firstHitFree: Boolean(stats?.firstHitFree),
   };
 }
@@ -231,6 +238,8 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   combat.abilityCd = Math.max(0, combat.abilityCd - dt);
   combat.invuln = Math.max(0, combat.invuln - dt);
   combat.slow = Math.max(0, combat.slow - dt);
+  combat.orbit = Math.max(0, combat.orbit - dt);
+  combat.rain = Math.max(0, combat.rain - dt);
   for (const foe of combat.foes) {
     if (foe.gone || foe.kind === "boss" || foe.goatSpider) continue;
     const info = FOES[foe.kind] || FOES.pylek;
@@ -239,6 +248,11 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
     const distance = dist(foe.x, foe.y, owl.x, owl.y);
     foe.t += dt;
     foe.cd = Math.max(0, foe.cd - dt);
+    // Uśpiony Deszczykiem stoi i nie atakuje (pościg zaczyna się od nowa po przebudzeniu).
+    if (foe.sleepT > 0) {
+      foe.sleepT = Math.max(0, foe.sleepT - dt);
+      continue;
+    }
     // Ślimak schowany w muszelce stoi i nie atakuje.
     if (foe.shellT > 0) {
       foe.shellT = Math.max(0, foe.shellT - dt);
@@ -275,6 +289,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
           bred: true,
           shellT: 0,
           slimeT: COMBAT.slimeEvery,
+          sleepT: 0,
         };
         combat.foes.push(sister);
         events.push({ type: "breed", index: sister.index });
@@ -376,6 +391,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   // (Iskierka „Odbita gwiazdka”), znikają za zasięgiem.
   for (const star of combat.stars) {
     const step = COMBAT.starSpeed * dt;
+    star.spin = (star.spin || 0) + dt * 14;
     star.x += star.dx * step;
     star.y += star.dy * step;
     star.left -= step;
@@ -476,9 +492,15 @@ function stepBoss(combat, dt, owl, events, isFloor) {
         bred: true,
         shellT: 0,
         slimeT: COMBAT.slimeEvery,
+        sleepT: 0,
       });
     }
     events.push({ type: "summon", count, kind: helper });
+  }
+  // Boss uśpiony Deszczykiem (krócej niż zwykłe ćmy) nie szarżuje i nie sypie pyłkiem.
+  if (boss.sleepT > 0) {
+    boss.sleepT = Math.max(0, boss.sleepT - dt);
+    return;
   }
   const charge = boss.charge;
   if (charge) {
@@ -575,11 +597,16 @@ function stepGoat(combat, dt, events, isFloor) {
       cd: COMBAT.biteEvery,
       facing: 1,
       gone: false,
+      sleepT: 0,
     });
     events.push({ type: "spider" });
   }
   for (const spider of alive) {
     spider.t += dt;
+    if (spider.sleepT > 0) {
+      spider.sleepT = Math.max(0, spider.sleepT - dt);
+      continue;
+    }
     if (dist(spider.x, spider.y, goat.x, goat.y) > 0.55)
       moveToward(spider, goat.x, goat.y, (FOES.pajak.speed || 0.8) * (combat.cozy ? 0.75 : 1), dt, isFloor);
     else {
@@ -611,8 +638,8 @@ export function inReach(combat, index, owl, stats) {
 }
 
 /**
- * Atak Sówki na ćmę `index` bronią klasy: z bliska i biczem — od razu (bicz z kometą trafia też ćmę za nią), różdżką —
- * gwiazdka w locie. → { ok, events } albo { ok: false, reason: "brak" | "odnowienie" | "daleko" }.
+ * Atak Sówki na ćmę `index` bronią klasy: z bliska i biczem — od razu (bicz z kometą trafia też ćmę za nią), różdżką,
+ * bronią klasy premium i Kapciem — pocisk w locie (`look` — jego wygląd). → { ok, events } albo { ok: false, reason: "brak" | "odnowienie" | "daleko" }.
  */
 export function owlAttack(combat, index, owl, stats) {
   const foe = foeOf(combat, index);
@@ -622,7 +649,8 @@ export function owlAttack(combat, index, owl, stats) {
   combat.attackCd = COMBAT.hitEvery;
   combat.target = index;
   const events = [];
-  if (stats.range >= 4) {
+  // Z dystansu (różdżki, bronie klas premium, Kapeć): pocisk w locie; starsze wywołania bez `ranged` — zasięg ≥ 4.
+  if (stats.ranged ?? stats.range >= 4) {
     const distance = Math.max(0.01, dist(foe.x, foe.y, owl.x, owl.y));
     combat.stars.push({
       x: owl.x,
@@ -633,6 +661,8 @@ export function owlAttack(combat, index, owl, stats) {
       damage: stats.damage,
       pierce: stats.pierce || 1,
       bounce: Boolean(stats.bounce),
+      look: stats.shot || "rozdzka",
+      spin: 0,
       hit: [],
     });
     events.push({ type: "star" });
@@ -657,17 +687,22 @@ export function owlAttack(combat, index, owl, stats) {
 
 /**
  * Umiejętność klasy: Huragan skrzydeł (obrażenia ×2 wszystkim ćmom w promieniu 1,5), Gwiezdny deszcz (gwiazdki w ćmy
- * na ekranie — do `stats.stars`), Nosek do skarbów (raz na poziom — pokazuje drabinę i skrzynki). Odnowienie ×
- * `stats.cooldown`. → { ok, events, ability } albo { ok: false, reason: "odnowienie" | "juz" }.
+ * na ekranie — do `stats.stars`), Nosek do skarbów (raz na poziom — pokazuje drabinę i skrzynki); klasy premium:
+ * Orbita (obrażenia w promieniu, ćmy odlatują, chwila bez ran), Abordaż (raz na poziom — skrzynki poziomu; `chests` —
+ * ile ich jeszcze jest, bez nich nic się nie dzieje), Deszczyk (sen przeciwników w promieniu). Odnowienie ×
+ * `stats.cooldown`; `isFloor` — ćmy odpychane Orbitą nie wlatują w ściany.
+ * → { ok, events, ability } albo { ok: false, reason: "odnowienie" | "juz" | "bez-skrzynek" }.
  */
-export function useAbility(combat, owl, stats) {
+export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 1 } = {}) {
   const id = stats.ability;
   const ability = ABILITIES[id];
   if (!ability) return { ok: false, reason: "brak" };
   if (ability.perLevel) {
+    // Raz na poziom (`combat.nosek` — umiejętność tego poziomu już użyta; nowy poziom to nowa walka).
     if (combat.nosek) return { ok: false, reason: "juz" };
+    if (id === "abordaz" && !(chests > 0)) return { ok: false, reason: "bez-skrzynek" };
     combat.nosek = true;
-    return { ok: true, ability: id, events: [{ type: "nosek" }] };
+    return { ok: true, ability: id, events: [{ type: id }] };
   }
   if (combat.abilityCd > 0) return { ok: false, reason: "odnowienie" };
   combat.abilityCd = ability.cooldown * (stats.cooldown || 1);
@@ -676,6 +711,44 @@ export function useAbility(combat, owl, stats) {
     for (const foe of combat.foes)
       if (!foe.gone && dist(foe.x, foe.y, owl.x, owl.y) <= ability.radius)
         hurtFoe(combat, foe, stats.damage * 2, events);
+  } else if (id === "orbita") {
+    // Sówka okrąża pole walki: trafia wszystko w promieniu, odpycha ćmy (boss stoi), przez chwilę nic jej nie zrani.
+    combat.orbit = 0.9;
+    combat.invuln = Math.max(combat.invuln, ability.shield);
+    for (const foe of combat.foes) {
+      const distance = dist(foe.x, foe.y, owl.x, owl.y);
+      if (foe.gone || distance > ability.radius + (foe.kind === "boss" ? COMBAT.bossRadius : 0)) continue;
+      hurtFoe(combat, foe, stats.damage * ability.power, events);
+      if (foe.gone || foe.kind === "boss") continue;
+      if (foe.state === "wind") foe.state = "chase";
+      foe.cd = Math.max(foe.cd, COMBAT.cooldown / 2);
+      const nx = distance > 0.01 ? (foe.x - owl.x) / distance : 1;
+      const ny = distance > 0.01 ? (foe.y - owl.y) / distance : 0;
+      for (let step = 0; step < 8; step += 1) {
+        const px = foe.x + (nx * ability.push) / 8;
+        const py = foe.y + (ny * ability.push) / 8;
+        if (!isFloor(Math.floor(px), Math.floor(py))) break;
+        foe.x = px;
+        foe.y = py;
+      }
+    }
+    events.push({ type: "orbit" });
+  } else if (id === "deszczyk") {
+    // Chmurka nad Sówką: przeciwnicy w promieniu zasypiają (przerwany atak, boss — krócej, bez szarży).
+    combat.rain = 1.4;
+    let count = 0;
+    for (const foe of combat.foes) {
+      const distance = dist(foe.x, foe.y, owl.x, owl.y);
+      if (foe.gone || distance > ability.radius + (foe.kind === "boss" ? COMBAT.bossRadius : 0)) continue;
+      foe.sleepT = foe.kind === "boss" ? ability.bossSleep : stats.sleep || ability.sleep;
+      if (foe.state === "wind") {
+        foe.state = "chase";
+        foe.cd = COMBAT.cooldown;
+      }
+      if (foe.charge) foe.charge = null;
+      count += 1;
+    }
+    events.push({ type: "rain", count });
   } else {
     const targets = combat.foes
       .filter((foe) => !foe.gone && foe.kind !== "pajak" && dist(foe.x, foe.y, owl.x, owl.y) <= 6)

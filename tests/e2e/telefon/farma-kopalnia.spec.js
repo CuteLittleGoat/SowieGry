@@ -242,6 +242,72 @@ test("walka K4: ćma rani stojącą Sówkę, stuknięcie ćmy — atak ciągły,
   expect(errors).toEqual([]);
 });
 
+test("klasy premium i Kapeć: karty ze złotą ramką, wyprawa zużywa jedną, Abordaż otwiera skrzynki, Kapeć się zużywa", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  // Bez wypraw z Sowiego Butiku karty klas premium są wyszarzone („W Sowim Butiku”) i nie da się ich wybrać.
+  const pirate = sheet.locator('[data-mine-class="piratka"]');
+  await expect(pirate).toHaveClass(/is-premium/);
+  await expect(pirate).toHaveClass(/is-locked/);
+  await expect(pirate).toContainText("W Sowim Butiku");
+  await pirate.click();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Ta klasa jest w Sowim Butiku" })).toBeVisible({
+    timeout: 12_000,
+  });
+  expect((await farm(page, () => window.SowiaFarma.mine())).cls).toBeNull();
+  // Odbiór z Banku (hak testowy): 2 wyprawy Piratką, 1 rzut Kapciem.
+  await farm(page, () => {
+    window.SowiaFarma.mineGive("klasa:piratka", 2);
+    window.SowiaFarma.mineGive("bron:kapec", 1);
+  });
+  await farm(page, () => window.SowiaFarma.enterMine());
+  await expect(pirate).not.toHaveClass(/is-locked/);
+  await expect(pirate.locator("[data-mine-class-runs]")).toHaveText("zostało: 2 wyprawy");
+  await pirate.click();
+  await expect(pirate).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.locator('[data-mine-slot="bron"]')).toContainText("Armatka z konfetti");
+  // Klasa premium: tylko broń, amulet i pas (bez drugiej ręki i stroju).
+  await expect(sheet.locator('[data-mine-slot="reka"]')).toHaveCount(0);
+  await sheet.locator('[data-mine-change="bron"]').click();
+  await expect(sheet.locator('[data-mine-item="bron:kapec"]')).toContainText("1 rzut");
+  await expect(sheet.locator('[data-mine-item="bron:patyk"]')).toHaveCount(0);
+  await sheet.locator('[data-mine-wear="bron:kapec"]').click();
+  await expect(sheet.locator('[data-mine-slot="bron"]')).toContainText("Kapeć");
+  await sheet.locator("[data-mine-go]").click();
+  await farm(page, () => window.SowiaFarma.hold(true));
+  let mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.run.cls).toBe("piratka");
+  expect(mine.premium["klasa:piratka"]).toBe(1);
+  // Abordaż (raz na poziom): skrzynki poziomu same się otwierają.
+  const chests = await farm(page, () => window.SowiaFarma.mineScene().chests.length);
+  await page.locator("[data-ability]").click();
+  if (chests) {
+    await farm(page, () => window.SowiaFarma.mineStep(0.2));
+    const level = await farm(page, () => window.SowiaFarma.mineScene());
+    expect(level.chests.every((chest) => chest.done)).toBe(true);
+    await expect(page.locator("[data-ability]")).toBeDisabled();
+  } else
+    await expect(page.locator(".sowie-toast-chip", { hasText: "nie ma już skrzynek" })).toBeVisible({
+      timeout: 12_000,
+    });
+  // Kapeć: rzut w ćmę zużywa ostatnią sztukę zapasu — w łapce znów armatka (także w zestawie klasy).
+  const fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const moth = fight.foes.find((foe) => !foe.gone && foe.kind !== "pajak");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(moth.x), Math.floor(moth.y) + 1]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), moth.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1));
+  mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.premium["bron:kapec"]).toBeUndefined();
+  expect(mine.run.loadout.bron).toBe("bron:armatka-konfetti");
+  expect(mine.loadouts.piratka.bron).toBe("bron:armatka-konfetti");
+  expect(errors).toEqual([]);
+});
+
 test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława, skrzynia-zagadka z rysunkiem", async ({
   page,
 }, testInfo) => {

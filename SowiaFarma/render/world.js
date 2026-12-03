@@ -14,7 +14,7 @@ import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js"
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
 import { drawTown } from "./town.js";
-import { drawMineActors, drawMineDarkness, paintMineScene } from "./mine.js";
+import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank } from "../sim/economy.js";
@@ -469,6 +469,8 @@ export function createWorldRenderer({
         drawOwlOnMap(owl, animator, cosmetic, mine?.outfit);
         context.globalAlpha = 1;
       });
+      if (scene.mine && mine?.fight)
+        drawMineEffects(context, mine.fight, owl, { time, reducedMotion: reducedMotion() });
       if (scene.mine) drawMineDarkness(context, scene, owl, rect, mine?.light ?? 3);
       timed("pogoda", () =>
         // We wnętrzach nie pada i nie latają motyle (pogodę widać za oknem — w tle z pamięci); zostaje tylko pora dnia

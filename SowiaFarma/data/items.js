@@ -101,6 +101,20 @@ export const PREMIUM_STOCKS = Object.freeze({
   "farma:sierp-ksiezyc": Object.freeze({ tool: "sierp-ksiezyc" }),
   "farma:nasiona-kalafior": Object.freeze({ item: "nasiona:kalafior" }),
   "farma:nawoz-wypluffkowy": Object.freeze({ item: "nawoz:wypluffkowy" }),
+  // Kopalnia (Analiza 9, rozdz. 6.5 i 7.3 — etap K8 i klasy premium): `mine` — rzecz kopalni (SowiaFarma/data/mine.js):
+  // jedna sztuka zapasu = jedna mikstura do Skrzyni górniczej, jedno uderzenie Packą / rzut Kapciem, jedna wyprawa
+  // z bronią na wyprawy albo jedna wyprawa klasą premium (`klasa:<id>`). Paczki w Butiku: mikstury ×3, Packa i Kapeć
+  // ×10, bronie ×5, klasa ×1.
+  "farma:mikstura-serduszek": Object.freeze({ mine: "mikstura:serduszek" }),
+  "farma:mikstura-wielka": Object.freeze({ mine: "mikstura:wielka" }),
+  "farma:packa": Object.freeze({ mine: "bron:packa" }),
+  "farma:kapec": Object.freeze({ mine: "bron:kapec" }),
+  "farma:miecz-swietlika": Object.freeze({ mine: "bron:miecz-swietlika" }),
+  "farma:rozdzka-kometa": Object.freeze({ mine: "bron:rozdzka-kometa" }),
+  "farma:bicz-kometa": Object.freeze({ mine: "bron:bicz-kometa" }),
+  "farma:klasa-astronautka": Object.freeze({ mine: "klasa:astronautka" }),
+  "farma:klasa-piratka": Object.freeze({ mine: "klasa:piratka" }),
+  "farma:klasa-ogrodniczka": Object.freeze({ mine: "klasa:ogrodniczka" }),
 });
 
 // Zraszacze (rozdz. 13.2): podlewają rano kafelki wokół siebie (nie podlewają doniczek w domu).

@@ -21,8 +21,8 @@ import { ownedIds, stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
-import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
-import { FOSSILS, GEAR, PLACE_BOSS, eventInfo, rockHits } from "./data/mine.js";
+import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, plural, reasonText } from "./config.js";
+import { CLASSES, FOSSILS, GEAR, PLACE_BOSS, eventInfo, rockHits } from "./data/mine.js";
 import {
   breakRock,
   chooseSpark,
@@ -43,9 +43,12 @@ import {
   mineOpen,
   openChest,
   pickUp as minePickUp,
+  classReady,
+  grantMineItem,
   runStats,
   shooFoe,
   solvePuzzle,
+  spendHit,
   startRun,
   unlockMine,
 } from "./sim/mine.js";
@@ -983,7 +986,8 @@ function mineOutfit() {
   if (!inMine() || !state.adventure?.mine) return null;
   const mine = mineOf(state);
   const cls = mine.run?.cls || mine.cls;
-  if (!cls) return null;
+  // Klasa premium bez wypraw (zapas się skończył) — na poziomie 0 Sówka zdejmuje jej strój.
+  if (!cls || (!mine.run && !classReady(mine, cls))) return null;
   return { cls, loadout: mine.run?.loadout || mine.loadouts[cls] };
 }
 
@@ -1308,6 +1312,18 @@ function tryAttack() {
   joyUntil = gameClock() + 0.15;
   play(result.ranged ? "lisc" : "klik", { volume: 0.4, pitch: result.ranged ? 1.4 : 0.8 });
   handleFight(result.events);
+  // Packa na muchy i Kapeć (za Wypluffki): każde uderzenie / rzut ubywa z zapasu; po ostatnim — zwykła broń.
+  const hit = spendHit(state);
+  if (hit.ok) {
+    const name = GEAR[hit.id].name;
+    const unit = hit.id === "bron:kapec" ? "rzuty" : "uderzenia";
+    if (hit.warn) toast(`${name}: ${hit.left === 1 ? "został" : "zostały"} ${hit.left} ${unit}.`);
+    if (hit.usedUp)
+      toast(
+        `${name} się zużył${hit.id === "bron:packa" ? "a" : ""} — w łapce znów ${GEAR[hit.weapon]?.name || "zwykła broń"}.`,
+      );
+    refreshMineHud();
+  }
   return true;
 }
 
@@ -1407,9 +1423,33 @@ function handleFight(events) {
     else if (event.type === "nosek") {
       noseUntil = gameClock() + 8;
       toast("Nosek do skarbów: drabina i skrzynki zaświeciły!");
+    } else if (event.type === "abordaz") boardChests();
+    else if (event.type === "orbit") play("lisc", { volume: 0.35, pitch: 0.7 });
+    else if (event.type === "rain") {
+      play("humbak-plusk", { volume: 0.3, pitch: 1.6 });
+      if (event.count) tellOnce("rain", "Deszczyk — szkodniki i ćmy zasnęły na chwilę (zzz).");
     }
   }
   markDirty();
+}
+
+/** Abordaż (Sowa-Piratka): skrzynki poziomu lecą do Sówki i same się otwierają — wszystkie łupy naraz. */
+function boardChests() {
+  const drops = [];
+  (scene.chests || []).forEach((chest, index) => {
+    if (chest.done) return;
+    const result = openChest(state, index);
+    if (!result.ok) return;
+    renderer.burst("shoo", chest.x, chest.y);
+    drops.push(...result.drops);
+  });
+  play("zbior", { volume: 0.5 });
+  toast("Abordaż! Skrzynki poziomu przyleciały do Sówki:");
+  const merged = new Map();
+  for (const [key, count] of drops) merged.set(key, (merged.get(key) || 0) + count);
+  lootToast([...merged]);
+  rebuildLevel();
+  refreshMineHud();
 }
 
 /** Wygrana z bossem (K5): skrzynia bossa, ozdoba z wypraw, drabina, Iskierka; boss odlatuje (znika powoli). */
@@ -1520,13 +1560,21 @@ function owlSpeed() {
 /** Umiejętność klasy (przycisk w pasku walki, klawisz Q). */
 function mineAbility() {
   if (!fight || sheets.isOpen() || paused()) return;
-  const result = useAbility(fight, owl.state(), runStats(state));
+  const stats = runStats(state);
+  const chests = (scene.chests || []).filter((chest) => !chest.done).length;
+  const result = useAbility(fight, owl.state(), stats, { isFloor: mineFloor, chests });
   if (!result.ok) {
-    toast(result.reason === "juz" ? "Nosek do skarbów działa raz na poziom." : "Umiejętność jeszcze się odnawia.");
+    toast(
+      result.reason === "juz"
+        ? `${ABILITIES[stats.ability]?.name || "Umiejętność"} działa raz na poziom.`
+        : result.reason === "bez-skrzynek"
+          ? reasonText("bez-skrzynek")
+          : "Umiejętność jeszcze się odnawia.",
+    );
     return;
   }
   play("rekord", { volume: 0.3, pitch: 1.3 });
-  if (result.ability !== "nosek") toast(`${ABILITIES[result.ability].name}!`);
+  if (!ABILITIES[result.ability]?.perLevel) toast(`${ABILITIES[result.ability].name}!`);
   handleFight(result.events);
   refreshMineHud();
 }
@@ -1548,7 +1596,14 @@ const potionButtons = [...mineBar.querySelectorAll("[data-potion]")];
 const abilityButton = mineBar.querySelector("[data-ability]");
 potionButtons.forEach((node, slot) => node.addEventListener("click", () => minePotion(slot)));
 abilityButton.addEventListener("click", () => mineAbility());
-const ABILITY_ICONS = Object.freeze({ huragan: "🌪️", "gwiezdny-deszcz": "🌠", nosek: "🔍" });
+const ABILITY_ICONS = Object.freeze({
+  huragan: "🌪️",
+  "gwiezdny-deszcz": "🌠",
+  nosek: "🔍",
+  orbita: "🪐",
+  abordaz: "🏴‍☠️",
+  deszczyk: "🌧️",
+});
 
 /** Pasek walki: mikstury z pasa (ikona, liczba) i umiejętność z pierścieniem odnowienia. */
 function refreshMineBar() {
@@ -1880,6 +1935,17 @@ let claiming = false;
  * z serwera (strona gry nie ma nasłuchu), potem dla każdego zapasu Farmy > 0: najpierw `useStock` (transakcja — dwa
  * telefony nie odbiorą tej samej sztuki), po sukcesie `claimStock` (stan gry), komunikat, a na końcu od razu zapis farmy.
  */
+/** Opis odebranej rzeczy kopalni: wyprawy klasy premium, rzeczy na wyprawy / uderzenia / rzuty, mikstury. */
+function mineStockText(id, count) {
+  const runs = plural(count, ["wyprawa", "wyprawy", "wypraw"]);
+  if (id.startsWith("klasa:")) return `${CLASSES[id.slice(6)]?.name || id} — +${count} ${runs}`;
+  const gear = GEAR[id];
+  if (gear?.premium === "runs") return `${gear.name} — +${count} ${runs}`;
+  if (gear?.premium === "hits")
+    return `${gear.name} — +${count} ${plural(count, id === "bron:kapec" ? ["rzut", "rzuty", "rzutów"] : ["uderzenie", "uderzenia", "uderzeń"])}`;
+  return `${count} × ${POTIONS[id]?.name || id} (Skrzynia górnicza)`;
+}
+
 async function claimStocks() {
   const bank = cloud?.bank;
   const demo = document.documentElement.classList.contains("sowie-demo");
@@ -1911,7 +1977,9 @@ async function claimStocks() {
       toast(
         result.tool
           ? `Z Sowiego Butiku: ${PREMIUM_TOOLS[result.tool].name} — +${result.count} użyć.`
-          : `Z Sowiego Butiku: ${result.count} × ${itemInfo(result.item).name} — ${result.where === "skrzynia" ? "w skrzyni" : "w plecaku"}.`,
+          : result.mine
+            ? `Z Sowiego Butiku do kopalni: ${mineStockText(result.mine, result.count)}.`
+            : `Z Sowiego Butiku: ${result.count} × ${itemInfo(result.item).name} — ${result.where === "skrzynia" ? "w skrzyni" : "w plecaku"}.`,
       );
     }
     if (claimed) {
@@ -2250,7 +2318,8 @@ window.SowiaFarma = Object.freeze({
   /** Rzecz kopalni do Skrzyni górniczej (rzeczy za Wypluffki — wyprawy / uderzenia) i serduszka wyprawy (testy). */
   mineGive(id, count = 1) {
     const mine = mineOf(state);
-    if (GEAR[id]?.premium) mine.premium[id] = (mine.premium[id] || 0) + count;
+    // Rzeczy za Wypluffki i wyprawy klas premium („klasa:astronautka”) — jak odbiór z Sowiego Banku.
+    if (GEAR[id]?.premium || id.startsWith("klasa:") || POTIONS[id]) grantMineItem(state, id, count);
     else mine.stash[id] = (mine.stash[id] || 0) + count;
     refresh();
   },

@@ -409,8 +409,50 @@ export const CLASSES = Object.freeze({
     ability: "nosek",
     outfit: "kapelusz-poszukiwaczki",
   }),
+  // Klasy premium za Wypluffki (rozdz. 6.5 — prośba właściciela z 2026-12-03: „Wprowadź wszystkie trzy klasy premium”).
+  // `premium: true` — każda wyprawa tą klasą zużywa jedną sztukę zapasu `klasa:<id>` (mine.premium — odbiór
+  // z Sowiego Banku, `classKey`); moc jak zwykłe klasy (zasada „ciekawiej, nie dużo mocniej” z Analizy 7b): podobne
+  // serduszka i obrażenia, własna broń z dystansu (siła — najlepsza broń z Kuźni, `forged`), umiejętność i Iskierka.
+  astronautka: Object.freeze({
+    name: "Sowa-Astronautka",
+    short: "gwiezdny pył · Orbita",
+    hearts: 4,
+    damage: 1.2,
+    loot: 1,
+    chest: 1,
+    ability: "orbita",
+    outfit: "helm-banka",
+    premium: true,
+  }),
+  piratka: Object.freeze({
+    name: "Sowa-Piratka",
+    short: "armatka z konfetti · Abordaż",
+    hearts: 5,
+    damage: 1,
+    loot: 1,
+    chest: 1.1,
+    ability: "abordaz",
+    outfit: "kapelusz-piratki",
+    premium: true,
+  }),
+  ogrodniczka: Object.freeze({
+    name: "Sowa-Ogrodniczka-Ninja",
+    short: "konewka-wyrzutnia · Deszczyk",
+    hearts: 4,
+    damage: 1.1,
+    loot: 1,
+    chest: 1,
+    ability: "deszczyk",
+    outfit: "opaska-ninja",
+    premium: true,
+  }),
 });
 export const CLASS_IDS = Object.freeze(Object.keys(CLASSES));
+// Trzy klasy podstawowe (zawsze dostępne) i klasy premium (karty ze złotą ramką i licznikiem wypraw).
+export const BASIC_CLASS_IDS = Object.freeze(CLASS_IDS.filter((cls) => !CLASSES[cls].premium));
+export const PREMIUM_CLASS_IDS = Object.freeze(CLASS_IDS.filter((cls) => CLASSES[cls].premium));
+/** Klucz zapasu wypraw klasy premium w `mine.premium` (i w Sowim Banku: `farma:klasa-<id>`). */
+export const classKey = (cls) => `klasa:${cls}`;
 
 export const ABILITIES = Object.freeze({
   huragan: Object.freeze({ name: "Huragan skrzydeł", text: "Atak dookoła Sówki.", cooldown: 12, radius: 1.5 }),
@@ -421,6 +463,28 @@ export const ABILITIES = Object.freeze({
     stars: 6,
   }),
   nosek: Object.freeze({ name: "Nosek do skarbów", text: "Pokazuje drabinę i skrzynki.", perLevel: 1 }),
+  // Klasy premium (rozdz. 6.5): Orbita — Sówka okrąża pole walki (obrażenia × `power` w promieniu `radius`, ćmy
+  // odlatują o `push` kafelków, przez `shield` s nic jej nie zrani); Abordaż — raz na poziom przyciąga i otwiera
+  // wszystkie skrzynki poziomu; Deszczyk — chmurka usypia przeciwników w promieniu `radius` na `sleep` s (boss — krócej,
+  // `bossSleep`).
+  orbita: Object.freeze({
+    name: "Orbita",
+    text: "Sówka okrąża pole walki i odpycha ćmy.",
+    cooldown: 14,
+    radius: 2.5,
+    power: 1.5,
+    push: 2,
+    shield: 1.2,
+  }),
+  abordaz: Object.freeze({ name: "Abordaż", text: "Przyciąga i otwiera skrzynki na poziomie.", perLevel: 1 }),
+  deszczyk: Object.freeze({
+    name: "Deszczyk",
+    text: "Usypia szkodniki i ćmy dookoła.",
+    cooldown: 15,
+    radius: 3.5,
+    sleep: 4,
+    bossSleep: 1.5,
+  }),
 });
 
 // Sloty ekwipunku (rozdz. 3.2) i pas z miksturami (3 miejsca).
@@ -431,6 +495,9 @@ const ALL = Object.freeze([...CLASS_IDS]);
 const W = Object.freeze(["wojowniczka"]);
 const C = Object.freeze(["czarodziejka"]);
 const P = Object.freeze(["poszukiwaczka"]);
+const A = Object.freeze(["astronautka"]);
+const R = Object.freeze(["piratka"]);
+const O = Object.freeze(["ogrodniczka"]);
 const WP = Object.freeze(["wojowniczka", "poszukiwaczka"]);
 const CP = Object.freeze(["czarodziejka", "poszukiwaczka"]);
 const TIER_NAMES = Object.freeze(["", "Miedziany", "Srebrny", "Złoty", "Tęczowy"]);
@@ -448,6 +515,7 @@ function weapons() {
       classes: C,
       power: 1,
       range: 4,
+      ranged: true,
       start: true,
     },
     "bron:bicz-skorzany": {
@@ -458,6 +526,38 @@ function weapons() {
       power: 1,
       range: 2,
       pull: 3,
+      start: true,
+    },
+    // Bronie klas premium (rozdz. 6.5): z dystansu (`ranged` — pocisk w locie jak gwiazdka z różdżki), siła jak
+    // najlepsza broń z Kuźni, którą Sówka ma (`forged` — sim/mine.js `forgedPower`), bez poziomów w Kuźni.
+    "bron:gwiezdny-pyl": {
+      slot: "bron",
+      kind: "pyl",
+      name: "Pistolet na gwiezdny pył",
+      classes: A,
+      range: 4,
+      ranged: true,
+      forged: true,
+      start: true,
+    },
+    "bron:armatka-konfetti": {
+      slot: "bron",
+      kind: "armatka",
+      name: "Armatka z konfetti",
+      classes: R,
+      range: 3,
+      ranged: true,
+      forged: true,
+      start: true,
+    },
+    "bron:konewka-wyrzutnia": {
+      slot: "bron",
+      kind: "konewka",
+      name: "Konewka-wyrzutnia",
+      classes: O,
+      range: 3,
+      ranged: true,
+      forged: true,
       start: true,
     },
   };
@@ -477,6 +577,7 @@ function weapons() {
         power: tier + 1,
         range,
         ...(kind === "bicz" ? { pull: 3 } : {}),
+        ...(kind === "rozdzka" ? { ranged: true } : {}),
         tier,
         price: TIER_PRICE[tier],
         ore: { [TIER_ORES[tier]]: TIER_ORE_COUNT[tier] },
@@ -488,9 +589,11 @@ function weapons() {
 
 // Ekwipunek kopalni (rozdz. 6.2, 7.2 i 7.3). `classes` — kto może go założyć (rzecz innej klasy jest w Skrzyni
 // górniczej wyszarzona — także rzeczy za Wypluffki), `price` i `ore` — Kuźnia (Dziupaki + ruda), `premium` — rzecz
-// za Wypluffki na `runs` wypraw albo `hits` uderzeń (Packa na muchy — decyzja z 2026-12-01), `boss` — może wypaść
-// ze skrzyni bossa. Działanie: `power` (obrażenia broni), `range` i `pull` (kafelki), `block` (część obrażeń z przodu),
-// `hearts` (+serduszka), `cooldown` (krótsze odnowienie), `loot` (+łupy), `light` (+kafelki widzenia).
+// za Wypluffki na `runs` wypraw albo `hits` uderzeń / rzutów (Packa na muchy — decyzja z 2026-12-01, Kapeć —
+// 2026-12-03), `boss` — może wypaść ze skrzyni bossa. Działanie: `power` (obrażenia broni; `forged` — jak najlepsza
+// broń z Kuźni, `strength` — tyle razy najlepsza broń z Kuźni tej klasy), `range` i `pull` (kafelki), `ranged`
+// (pocisk w locie), `block` (część obrażeń z przodu), `hearts` (+serduszka), `cooldown` (krótsze odnowienie), `loot`
+// (+łupy), `light` (+kafelki widzenia).
 export const GEAR = Object.freeze(
   Object.fromEntries(
     Object.entries({
@@ -504,6 +607,20 @@ export const GEAR = Object.freeze(
         premium: "hits",
         hits: 10,
         strength: 3,
+      },
+      // Kapeć (prośba właściciela z 2026-12-03: „Obok Packi za Wypluffki dodaj też przedmiot "Kapeć". Też ma służyć do
+      // walk i być zużywalny.”): rzucany na 3 kafelki (wraca do łapki), każda klasa, × 2,5 najlepszej broni z Kuźni
+      // tej klasy, 10 rzutów z zapasu; po ostatnim — zwykła broń.
+      "bron:kapec": {
+        slot: "bron",
+        kind: "kapec",
+        name: "Kapeć",
+        classes: ALL,
+        range: 3,
+        ranged: true,
+        premium: "hits",
+        hits: 10,
+        strength: 2.5,
       },
       "bron:miecz-swietlika": {
         slot: "bron",
@@ -523,6 +640,7 @@ export const GEAR = Object.freeze(
         classes: C,
         power: 4,
         range: 4,
+        ranged: true,
         pierce: 2,
         premium: "runs",
         runs: 5,
@@ -694,6 +812,10 @@ export const SPARKS = Object.freeze({
   tarcza: Object.freeze({ name: "Twarda skorupka", text: "Pierwszy cios na każdym poziomie nie boli.", classes: W }),
   odbicie: Object.freeze({ name: "Odbita gwiazdka", text: "Gwiazdka odbija się raz od ściany.", classes: C }),
   lasso: Object.freeze({ name: "Długi bicz", text: "Bicz przyciąga łupy z 4 kafelków.", classes: P }),
+  // Iskierki klas premium (rozdz. 6.5 — „własne Iskierki”).
+  pyl: Object.freeze({ name: "Gęsty pył", text: "Gwiezdny pył przelatuje przez dwie ćmy.", classes: A }),
+  armata: Object.freeze({ name: "Większa armatka", text: "Armatka strzela o 1 kafelek dalej.", classes: R }),
+  ulewa: Object.freeze({ name: "Ulewa", text: "Deszczyk usypia o 2 sekundy dłużej.", classes: O }),
 });
 export const SPARK_IDS = Object.freeze(Object.keys(SPARKS));
 
@@ -760,6 +882,13 @@ export function canUse(cls, id) {
 export function onlyFor(id) {
   const classes = GEAR[id]?.classes || [];
   if (!classes.length || classes.length === CLASS_IDS.length) return null;
-  const names = { wojowniczka: "Wojowniczki", czarodziejka: "Czarodziejki", poszukiwaczka: "Poszukiwaczki" };
+  const names = {
+    wojowniczka: "Wojowniczki",
+    czarodziejka: "Czarodziejki",
+    poszukiwaczka: "Poszukiwaczki",
+    astronautka: "Sowy-Astronautki",
+    piratka: "Sowy-Piratki",
+    ogrodniczka: "Sowy-Ogrodniczki-Ninja",
+  };
   return `Tylko dla ${classes.map((cls) => names[cls]).join(" i ")}`;
 }

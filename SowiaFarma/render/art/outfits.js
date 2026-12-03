@@ -10,7 +10,10 @@
 // Czarodziejka — fioletowa czapka czarodziejki z gwiazdką i księżycem, mała peleryna; Poszukiwaczka skarbów —
 // brązowy kapelusz poszukiwacza przygód z ciemną opaską (w stylu Indiany Jonesa — nasz własny, sowi rysunek),
 // skórzana torba przez ramię i bicz. Broń i reszta ekwipunku zmieniają wygląd (kolor poziomu, tarcza, pancerz, szata,
-// kamizelka, latarka, księga, kompas).
+// kamizelka, latarka, księga, kompas). Klasy premium (rozdz. 6.5): Sowa-Astronautka — hełm-bańka, kołnierz skafandra
+// z panelem i plecak odrzutowy z płomyczkami, pistolet na gwiezdny pył; Sowa-Piratka — trójgraniasty kapelusz
+// z piórem humbaka, czerwona chusta i lunetka, armatka z konfetti; Sowa-Ogrodniczka-Ninja — opaska z liścia z dwoma
+// liściastymi końcami i pas ninja, konewka-wyrzutnia. Kapeć — różowy, puchaty, z pomponem.
 import { GEAR } from "../../data/mine.js";
 import { LEVEL_COLORS } from "../../data/items.js";
 import { RAINBOW } from "./mine.js";
@@ -237,6 +240,264 @@ function explorerHat(context) {
   );
 }
 
+/** Sowa-Astronautka: kołnierz skafandra z panelem na brzuszku (pod hełmem-bańką). */
+function spaceSuit(context) {
+  context.beginPath();
+  context.moveTo(44, 86);
+  context.quadraticCurveTo(64, 80, 84, 86);
+  context.lineTo(82, 106);
+  context.quadraticCurveTo(64, 112, 46, 106);
+  context.closePath();
+  context.fillStyle = "#f5f8ff";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  path(
+    context,
+    [
+      [54, 90],
+      [74, 90],
+      [74, 102],
+      [54, 102],
+    ],
+    "#c9d3e0",
+    2.5,
+  );
+  oval(context, 59, 96, 2.5, 2.5, "#e8465a", 1.5);
+  oval(context, 64, 96, 2.5, 2.5, "#f4c542", 1.5);
+  oval(context, 69, 96, 2.5, 2.5, "#3fae6a", 1.5);
+}
+
+/** Hełm-bańka Sowy-Astronautki: przezroczysta kula na głowie, kołnierz i antenka z gwiazdką. */
+function bubbleHelmet(context) {
+  oval(context, 64, 78, 34, 7, "#e9eef5", 3);
+  context.beginPath();
+  context.arc(64, 38, 44, 0, Math.PI * 2);
+  context.fillStyle = "rgba(190, 230, 255, 0.22)";
+  context.fill();
+  context.lineWidth = 3;
+  context.strokeStyle = INK;
+  context.stroke();
+  context.beginPath();
+  context.arc(64, 38, 36, Math.PI * 1.08, Math.PI * 1.42);
+  context.lineWidth = 5;
+  context.strokeStyle = "rgba(255,255,255,0.85)";
+  context.lineCap = "round";
+  context.stroke();
+  line(
+    context,
+    [
+      [88, 2],
+      [96, -12],
+    ],
+    INK,
+    3,
+  );
+  starShape(context, 97, -15, 6, "#f4c542", 2);
+}
+
+/** Plecak odrzutowy Sowy-Astronautki (za Sówką): dwa zbiorniczki po bokach i płomyczki. */
+function jetpack(context) {
+  for (const x of [18, 94]) {
+    path(
+      context,
+      [
+        [x, 58],
+        [x + 16, 58],
+        [x + 16, 98],
+        [x, 98],
+      ],
+      "#c9d3e0",
+    );
+    oval(context, x + 8, 58, 8, 4, "#e9eef5", 3);
+    context.beginPath();
+    context.moveTo(x + 3, 100);
+    context.quadraticCurveTo(x + 8, 122, x + 13, 100);
+    context.closePath();
+    context.fillStyle = "#ffb347";
+    context.fill();
+    context.lineWidth = 2.5;
+    context.strokeStyle = INK;
+    context.stroke();
+    oval(context, x + 8, 104, 2.5, 4, "#fff1a8", 0);
+  }
+}
+
+/** Trójgraniasty kapelusz Sowy-Piratki z piórem humbaka i złotą gwiazdką. */
+function pirateHat(context) {
+  // Pióro humbaka (niebieskoszare, z paskiem) — za kapeluszem, z lewej.
+  context.save();
+  context.translate(32, 14);
+  context.rotate(-0.7);
+  oval(context, 0, -12, 7, 20, "#8fb3d9", 3);
+  line(
+    context,
+    [
+      [0, 6],
+      [0, -28],
+    ],
+    "#5b7fa8",
+    2,
+  );
+  context.restore();
+  context.beginPath();
+  context.moveTo(34, 34);
+  context.quadraticCurveTo(38, 4, 64, 2);
+  context.quadraticCurveTo(90, 4, 94, 34);
+  context.closePath();
+  context.fillStyle = "#4a3660";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  context.beginPath();
+  context.moveTo(12, 30);
+  context.quadraticCurveTo(40, 22, 64, 30);
+  context.quadraticCurveTo(88, 22, 116, 30);
+  context.quadraticCurveTo(102, 46, 64, 42);
+  context.quadraticCurveTo(26, 46, 12, 30);
+  context.closePath();
+  context.fillStyle = "#3b2a4a";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  context.beginPath();
+  context.moveTo(18, 31);
+  context.quadraticCurveTo(40, 25, 64, 32);
+  context.quadraticCurveTo(88, 25, 110, 31);
+  context.lineWidth = 3;
+  context.strokeStyle = "#f4c542";
+  context.stroke();
+  starShape(context, 64, 18, 7, "#f4c542");
+}
+
+/** Czerwona chusta Sowy-Piratki pod dziobkiem. */
+function pirateScarf(context) {
+  path(
+    context,
+    [
+      [44, 74],
+      [84, 74],
+      [64, 90],
+    ],
+    "#e8465a",
+    3,
+  );
+  for (const x of [56, 64, 72]) oval(context, x, 78, 2, 2, "#fffaf2", 0);
+}
+
+/** Lunetka Sowy-Piratki w lewym skrzydle (jak druga ręka). */
+function spyglass(context) {
+  context.save();
+  context.translate(22, 92);
+  context.rotate(-0.5);
+  path(
+    context,
+    [
+      [-5, 12],
+      [-5, -10],
+      [5, -10],
+      [5, 12],
+    ],
+    "#a8743f",
+    3,
+  );
+  path(
+    context,
+    [
+      [-7, -10],
+      [-7, -28],
+      [7, -28],
+      [7, -10],
+    ],
+    "#f4c542",
+    3,
+  );
+  oval(context, 0, -28, 7, 3, "#bfe6ff", 2.5);
+  context.restore();
+}
+
+/** Opaska z liścia Sowy-Ogrodniczki-Ninja: zielony pasek na czole, węzeł i dwa liściaste końce z prawej. */
+function leafBand(context) {
+  context.beginPath();
+  context.moveTo(30, 30);
+  context.quadraticCurveTo(64, 16, 98, 30);
+  context.lineTo(98, 40);
+  context.quadraticCurveTo(64, 26, 30, 40);
+  context.closePath();
+  context.fillStyle = "#3fae6a";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  for (const [angle, fill] of [
+    [0.5, "#7cc96a"],
+    [1.1, "#3fae6a"],
+  ]) {
+    context.save();
+    context.translate(100, 36);
+    context.rotate(angle);
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.quadraticCurveTo(14, -8, 28, 0);
+    context.quadraticCurveTo(14, 8, 0, 0);
+    context.closePath();
+    context.fillStyle = fill;
+    context.fill();
+    context.lineWidth = 3;
+    context.strokeStyle = INK;
+    context.stroke();
+    line(
+      context,
+      [
+        [3, 0],
+        [24, 0],
+      ],
+      "rgba(59,47,74,0.45)",
+      1.5,
+    );
+    context.restore();
+  }
+  oval(context, 100, 36, 6, 6, "#2f8f5a", 3);
+  oval(context, 64, 28, 4, 3, "#c8f5ea", 2);
+}
+
+/** Pas ninja Sowy-Ogrodniczki-Ninja na brzuszku, z węzłem. */
+function ninjaBelt(context) {
+  path(
+    context,
+    [
+      [36, 98],
+      [92, 98],
+      [92, 106],
+      [36, 106],
+    ],
+    "#2f6b4a",
+    3,
+  );
+  oval(context, 76, 102, 5, 5, "#3fae6a", 2.5);
+  line(
+    context,
+    [
+      [76, 106],
+      [72, 116],
+    ],
+    "#2f6b4a",
+    4,
+  );
+  line(
+    context,
+    [
+      [78, 106],
+      [84, 115],
+    ],
+    "#2f6b4a",
+    4,
+  );
+}
+
 // ---------- Ekwipunek ----------
 
 function weaponArt(context, id) {
@@ -375,6 +636,94 @@ function weaponArt(context, id) {
     );
     oval(context, 0, 0, 6, 3, "#a8743f", 2.5);
     if (gear.id === "bron:bicz-kometa") starShape(context, -14, -38, 5, "#fff6c4", 2);
+  } else if (gear.kind === "pyl") {
+    // Pistolet na gwiezdny pył (Sowa-Astronautka): biały korpus, błękitny pierścień, różowa gwiazdka na czubku.
+    context.rotate(-0.5);
+    path(
+      context,
+      [
+        [-4, 0],
+        [4, 0],
+        [5, 14],
+        [-5, 14],
+      ],
+      "#5b6b8a",
+      3,
+    );
+    oval(context, 0, -12, 9, 14, "#f5f8ff");
+    oval(context, 0, -24, 7, 3, "#7fe3ff", 2.5);
+    starShape(context, 0, -34, 8, "#ff9ccf", 2.5);
+    oval(context, -3, -14, 2.5, 5, "rgba(255,255,255,0.9)", 0);
+  } else if (gear.kind === "armatka") {
+    // Armatka z konfetti (Sowa-Piratka): lufa ze złotym rantem, kółko i kolorowe paseczki nad wylotem.
+    context.rotate(-0.6);
+    path(
+      context,
+      [
+        [-7, 6],
+        [7, 6],
+        [9, -30],
+        [-9, -30],
+      ],
+      "#5b5168",
+    );
+    oval(context, 0, -30, 11, 4, "#f4c542", 3);
+    oval(context, 0, 10, 8, 8, "#a8743f", 3);
+    oval(context, 0, 10, 2.5, 2.5, "#3b2a22", 0);
+    for (const [x, y, color] of [
+      [-8, -42, "#e8465a"],
+      [0, -46, "#4f8fe8"],
+      [8, -40, "#3fae6a"],
+      [4, -52, "#f4c542"],
+    ]) {
+      context.fillStyle = color;
+      context.fillRect(x - 2.5, y - 1.5, 5, 3);
+    }
+  } else if (gear.kind === "konewka") {
+    // Konewka-wyrzutnia (Sowa-Ogrodniczka-Ninja): zielona konewka z długim dzióbkiem i kroplą.
+    context.rotate(-0.25);
+    line(
+      context,
+      [
+        [6, -8],
+        [26, -30],
+      ],
+      INK,
+      7,
+    );
+    line(
+      context,
+      [
+        [6, -8],
+        [26, -30],
+      ],
+      "#2f8f5a",
+      3.5,
+    );
+    oval(context, 27, -31, 5, 3, "#2f8f5a", 2.5, -0.8);
+    path(
+      context,
+      [
+        [-14, -18],
+        [8, -18],
+        [10, 8],
+        [-16, 8],
+      ],
+      "#3fae6a",
+    );
+    context.beginPath();
+    context.arc(-14, -6, 9, Math.PI * 0.55, Math.PI * 1.45);
+    context.lineWidth = W;
+    context.strokeStyle = INK;
+    context.stroke();
+    oval(context, -2, -6, 4, 3, "#c8f5ea", 2);
+    oval(context, 33, -40, 3, 4, "#6ec1ff", 2);
+  } else if (gear.kind === "kapec") {
+    // Kapeć (za Wypluffki): różowy, puchaty, z pomponem.
+    context.rotate(-0.3);
+    oval(context, 0, -14, 11, 22, "#ff9ccf");
+    oval(context, 0, -20, 7, 13, "#ffd6ec", 2.5);
+    oval(context, 0, -34, 6, 6, "#fffaf2", 2.5);
   } else if (gear.kind === "packa") {
     context.rotate(-0.4);
     path(
@@ -868,6 +1217,7 @@ export function paintGearIcon(context, id) {
 export function paintOutfit(context, cls, layer, loadout = {}) {
   if (layer === "behind") {
     if (cls === "czarodziejka") cape(context);
+    else if (cls === "astronautka") jetpack(context);
     return;
   }
   if (loadout.stroj) outfitArt(context, loadout.stroj);
@@ -875,11 +1225,29 @@ export function paintOutfit(context, cls, layer, loadout = {}) {
   if (cls === "wojowniczka") potHelmet(context);
   else if (cls === "czarodziejka") wizardHat(context);
   else if (cls === "poszukiwaczka") explorerHat(context);
+  else if (cls === "astronautka") {
+    spaceSuit(context);
+    bubbleHelmet(context);
+  } else if (cls === "piratka") {
+    pirateScarf(context);
+    pirateHat(context);
+  } else if (cls === "ogrodniczka") {
+    ninjaBelt(context);
+    leafBand(context);
+  }
   const hand = loadout.reka || (cls === "wojowniczka" ? "reka:tarcza-lisc" : null);
   if (hand) handArt(context, hand);
+  else if (cls === "piratka") spyglass(context);
   const weapon =
     loadout.bron ||
-    { wojowniczka: "bron:patyk", czarodziejka: "bron:rozdzka-galazka", poszukiwaczka: "bron:bicz-skorzany" }[cls];
+    {
+      wojowniczka: "bron:patyk",
+      czarodziejka: "bron:rozdzka-galazka",
+      poszukiwaczka: "bron:bicz-skorzany",
+      astronautka: "bron:gwiezdny-pyl",
+      piratka: "bron:armatka-konfetti",
+      ogrodniczka: "bron:konewka-wyrzutnia",
+    }[cls];
   if (weapon) weaponArt(context, weapon);
 }
 

@@ -221,6 +221,9 @@ export const REASONS = Object.freeze({
   "pelne-serduszka": "Serduszka są pełne.",
   wyprzedane: "Kret Wiesław nie ma już tego na wózku.",
   "miejsce-zamkniete": "Tam jeszcze nie można — najpierw rekord głębokości w kopalni (na drogowskazie).",
+  // Klasy premium i Abordaż (rozdz. 6.5).
+  "klasa-w-butiku": "Ta klasa jest w Sowim Butiku — wyprawy z nią kupisz za Wypluffki.",
+  "bez-skrzynek": "Abordaż: na tym poziomie nie ma już skrzynek.",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";

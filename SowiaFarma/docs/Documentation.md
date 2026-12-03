@@ -1367,8 +1367,9 @@ max(0, level − 5)))`, w Trybie Przytulnym × 0,75. `foeDamage(kind, level, {co
 - `CLASSES` (`hearts`, `damage`, `loot`, `chest`, `ability`, `outfit`, `short`): `wojowniczka` „Wojowniczka” (6, 1, 1,
   1, `huragan`, `helm-garnek`, „więcej serduszek”), `czarodziejka` „Czarodziejka” (3, 1.5, 1, 1, `gwiezdny-deszcz`,
   `czapka-czarodziejki`, „mocne gwiazdki z dystansu”), `poszukiwaczka` „Poszukiwaczka skarbów” (4, 0.8, 1.5, 1.25,
-  `nosek`, `kapelusz-poszukiwaczki`, „więcej nagród · bicz”). `ABILITIES`: `huragan` „Huragan skrzydeł” (12 s, promień
-  1,5), `gwiezdny-deszcz` „Gwiezdny deszcz” (15 s, 6 gwiazdek), `nosek` „Nosek do skarbów” (raz na poziom).
+  `nosek`, `kapelusz-poszukiwaczki`, „więcej nagród · bicz”); od 2026-12-03 także trzy klasy premium (rozdz. 9k).
+  `ABILITIES`: `huragan` „Huragan skrzydeł” (12 s, promień 1,5), `gwiezdny-deszcz` „Gwiezdny deszcz” (15 s, 6 gwiazdek),
+  `nosek` „Nosek do skarbów” (raz na poziom); Orbita, Abordaż, Deszczyk — rozdz. 9k.
 - `SLOTS = ["bron", "reka", "stroj", "amulet"]`, `BELT_SIZE = 3`.
 - `GEAR` (id → `{ id, slot, name, classes, … }`): bronie startowe (`start: true`) — `bron:patyk` „Patyk z gałęzi”
   (W, P; `kind: "miecz"`, moc 1, zasięg 1), `bron:rozdzka-galazka` „Różdżka z gałązki” (C; moc 1, zasięg 4),
@@ -1435,7 +1436,7 @@ choices } | null, cleared: { rocks: [], foes: [], chests: [], pickups: [] }, loa
   są w Skrzyni); slot musi pasować (`zly-slot`), klasa musi móc użyć (`inna-klasa` — np. Miecz Świetlika
   u Czarodziejki), rzecz musi być (`brak-przedmiotu`); `id = null` zdejmuje (broń → startowa).
 - `chooseClass(state, cls)` → `{ ok, outfit }` (strój klasy — K3 rysuje go od razu na Sówce).
-- `packaPower(mine, cls)` = najlepsza moc miecza / bicza z Kuźni tej klasy w Skrzyni (min. 1) × 3.
+- `packaPower(mine, cls)` = najlepsza moc zwykłej broni tej klasy w Skrzyni (`forgedPower`, min. 1) × 3 (rozdz. 9k).
 - `heroStats(mine, cls, loadout, sparks)` → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
 × mnożnik klasy × (Siła ? 1,2 : 1), range, pull (Długi bicz → 4), pierce, block, stars (6 + Księga), cooldown: (1 −
 strój) × (Świeży oddech ? 0,8 : 1), loot: mnożnik klasy + kamizelka, chest: mnożnik klasy + (Szczęście ? 0,25 : 0),
@@ -2266,6 +2267,154 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
   gdy te rośliny wejdą do katalogu Farmy (jak w kopalni).
 - Grota i Lochy są na drogowskazie jako „wkrótce” (`soon`) — następne kroki K5b.
 
+## 9k. Klasy premium, Kapeć i rzeczy kopalni za Wypluffki (2026-12-03)
+
+Prośby właściciela z 2026-12-03 (dosłownie): „Wprowadź wszystkie trzy klasy premium z analizy
+Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md” (rozdz. 6.5) oraz „Obok Packi za Wypluffki dodaj też przedmiot
+"Kapeć". Też ma służyć do walk i być zużywalny.” Razem z tym weszła główna część etapu K8 (rozdz. 7.3): mikstury, Packa,
+Kapeć i bronie na wyprawy w Sowim Butiku przez zapasy Sowiego Banku (W8). Wygląd za Wypluffki z rozdz. 7.3 (Lampa-humbak,
+hełm-czajniczek, Wagonik-rakieta) — jeszcze nie (reszta K8).
+
+### 9k.1. Katalog (`data/mine.js`)
+
+- `CLASSES` — trzy klasy premium dopisane po trzech podstawowych (`premium: true`; pola jak w 9c.1):
+  `astronautka` „Sowa-Astronautka” (serduszka 4, obrażenia 1.2, łupy 1, skrzynki 1, `orbita`, strój `helm-banka`,
+  „gwiezdny pył · Orbita”), `piratka` „Sowa-Piratka” (5, 1, 1, 1.1, `abordaz`, `kapelusz-piratki`, „armatka z konfetti ·
+  Abordaż”), `ogrodniczka` „Sowa-Ogrodniczka-Ninja” (4, 1.1, 1, 1, `deszczyk`, `opaska-ninja`, „konewka-wyrzutnia ·
+  Deszczyk”). `CLASS_IDS` — wszystkie sześć; **`BASIC_CLASS_IDS`** (bez `premium`) i **`PREMIUM_CLASS_IDS`**;
+  **`classKey(cls)`** → `"klasa:<cls>"` (klucz zapasu wypraw w `mine.premium`).
+- `ABILITIES` (nowe): `orbita` „Orbita” (`cooldown: 14`, `radius: 2.5`, `power: 1.5`, `push: 2`, `shield: 1.2`),
+  `abordaz` „Abordaż” (`perLevel: 1` — raz na poziom), `deszczyk` „Deszczyk” (`cooldown: 15`, `radius: 3.5`, `sleep: 4`,
+  `bossSleep: 1.5`).
+- Listy klas: `A = ["astronautka"]`, `R = ["piratka"]`, `O = ["ogrodniczka"]`; `ALL` (amulety, Kapeć) obejmuje też klasy
+  premium.
+- `GEAR` — nowe pole **`ranged: true`** (pocisk w locie): różdżki (startowa, z Kuźni, z kometą), bronie klas premium
+  i Kapeć. Bronie startowe klas premium (`start: true`, `forged: true` — siła jak najlepsza broń z Kuźni, bez `power`):
+  `bron:gwiezdny-pyl` „Pistolet na gwiezdny pył” (A; `kind: "pyl"`, zasięg 4), `bron:armatka-konfetti` „Armatka
+  z konfetti” (R; `kind: "armatka"`, zasięg 3), `bron:konewka-wyrzutnia` „Konewka-wyrzutnia” (O; `kind: "konewka"`,
+  zasięg 3). **`bron:kapec`** „Kapeć” (wszystkie klasy; `kind: "kapec"`, zasięg 3, `ranged`, `premium: "hits"`,
+  `hits: 10`, `strength: 2.5`). Bronie startowe klas premium trafiają do Skrzyni górniczej każdej farmy (jak inne
+  `START_GEAR`).
+- `SPARKS` (Iskierki klas premium): `pyl` „Gęsty pył” (A — pył przelatuje przez dwie ćmy), `armata` „Większa armatka”
+  (R — +1 zasięgu armatki), `ulewa` „Ulewa” (O — Deszczyk +2 s).
+- `onlyFor(id)` zna też „Sowy-Astronautki”, „Sowy-Piratki”, „Sowy-Ogrodniczki-Ninja”.
+
+### 9k.2. Logika (`sim/mine.js`)
+
+- **`classRuns(mine, cls)`** — klasa podstawowa: `Infinity`; premium: `mine.premium["klasa:<cls>"] || 0`.
+  **`classReady(mine, cls)`** — znana klasa i `classRuns > 0`.
+- `chooseClass` i `startRun` — klasa premium bez wypraw → `{ ok: false, reason: "klasa-w-butiku" }` (w `startRun` po
+  sprawdzeniu dnia i miejsca). `startRun` klasą premium zmniejsza zapas o 1 (0 → klucz usunięty) i zapisuje w wyprawie
+  `premiumClass: true`; klasa działa do końca wyprawy (także ostatnia). Powrót z poziomu 0 niczego nie zużywa.
+- **`forgedPower(mine, cls)`** — największa `power` zwykłej broni (bez `premium`) ze Skrzyni górniczej, którą klasa może
+  nosić (najmniej 1); klasa premium — największa z broni wszystkich klas. `packaPower(mine, cls)` = `forgedPower × 3`.
+- `heroStats` — siła broni: `strength` (Packa, Kapeć) → `forgedPower × strength`; `forged` (bronie klas premium) →
+  `forgedPower`; inaczej `power || 1`. Nowe pola: `ranged` (z broni), `shot` (rodzaj broni z dystansu — wygląd
+  pocisku), `sleep` (sekundy Deszczyku: 4, z Iskierką „Ulewa” 6), `premium` (klasa premium). `range` +1 z Iskierką
+  „Większa armatka” (tylko armatka), `pierce` co najmniej 2 z Iskierką „Gęsty pył” (tylko pył).
+- **`bestWeapon(mine, cls)`** — najsilniejsza zwykła broń klasy w Skrzyni (broń klasy premium liczy się z
+  `forgedPower`), inaczej startowa.
+- **`HIT_WARN = 3`**. **`spendHit(state)`** — po każdym ataku bronią `premium: "hits"` (Packa, Kapeć) w wyprawie:
+  zapas −1 (0 → klucz usunięty); po ostatniej sztuce `run.loadout.bron` = `bestWeapon` (i w zestawie klasy na poziomie
+  0, jeśli tam była ta broń). → `{ ok, id, left, warn: left === 3, usedUp, weapon }`; bez wyprawy — `brak-wyprawy`,
+  inna broń — `nic-tu-nie-ma`.
+- **`grantMineItem(state, id, amount)`** (odbiór z Sowiego Banku i hak testowy `mineGive`): `klasa:<premium>` i rzeczy
+  `GEAR` z `premium` → `mine.premium[id] += amount`; mikstury → `mine.stash[id] += amount` → `{ ok, id, count, left }`;
+  inne (np. `klasa:wojowniczka`, broń z Kuźni) albo `amount ≤ 0` → `zablokowane`.
+
+### 9k.3. Walka (`sim/combat.js`)
+
+- Przeciwnicy (także boss, siostry mszyc, pomocnicy bossa, pająki kózki) mają **`sleepT`** (sekundy snu). W
+  `stepCombat` śpiący zwykły przeciwnik tylko odlicza sen (stoi, nie atakuje); pająk kózki nie idzie i nie gryzie; boss
+  po zmianie fazy i wezwaniu pomocników kończy krok (bez szarży i pyłku).
+- Walka ma `orbit` i `rain` (sekundy efektu do narysowania), odliczane w `stepCombat`.
+- `owlAttack`: z dystansu, gdy `stats.ranged` (bez tego pola — jak dawniej `range ≥ 4`); pocisk ma `look`
+  (`stats.shot` albo `"rozdzka"`) i `spin` (obrót, +14 rad/s).
+- **`useAbility(combat, owl, stats, { isFloor, chests })`**: `perLevel` (Nosek, Abordaż) — raz na poziom
+  (`combat.nosek`), Abordaż bez skrzynek (`chests ≤ 0`) → `bez-skrzynek` (nie zużywa); zdarzenie `{ type: id }`
+  („nosek” / „abordaz”). **Orbita**: `orbit = 0.9`, `invuln ≥ 1.2`; każdy przeciwnik w promieniu 2,5 (boss + 1,1) dostaje
+  `damage × 1.5`; zwykli (nie boss) przerywają świecenie, `cd ≥ 1.1` i odlatują od Sówki o 2 kafelki w 8 krokach
+  (zatrzymuje ich ściana — `isFloor`); zdarzenie `orbit`. **Deszczyk**: `rain = 1.4`; w promieniu 3,5 (boss + 1,1)
+  `sleepT = stats.sleep` (boss — 1,5 s), świecenie przerwane (`cd = 2.2`), szarża przerwana; zdarzenie `{ type:
+"rain", count }`.
+
+### 9k.4. Rysunki
+
+- `render/art/outfits.js`: `spaceSuit` (biały kołnierz skafandra z panelem i trzema światełkami: czerwone, żółte,
+  zielone), `bubbleHelmet` (kołnierz `#e9eef5`, przezroczysta kula r 44 w (64, 38) `rgba(190, 230, 255, 0.22)` z białym
+  połyskiem, antenka z gwiazdką `#f4c542`), `jetpack` (warstwa „behind”: dwa zbiorniczki `#c9d3e0` po bokach, płomyczki
+  `#ffb347` z jasnym środkiem `#fff1a8`), `pirateHat` (pióro humbaka `#8fb3d9`, główka `#4a3660`, rondo `#3b2a4a`,
+  złota lamówka i gwiazdka), `pirateScarf` (czerwona chusta `#e8465a` w białe kropki), `spyglass` (lunetka w lewym
+  skrzydle: `#a8743f`, `#f4c542`, szkło `#bfe6ff`), `leafBand` (opaska `#3fae6a` z węzłem `#2f8f5a` i dwoma liściastymi
+  końcami `#7cc96a` / `#3fae6a`), `ninjaBelt` (pas `#2f6b4a` z węzłem). `weaponArt` zna `pyl` (biały korpus, błękitny
+  pierścień `#7fe3ff`, różowa gwiazdka `#ff9ccf`), `armatka` (lufa `#5b5168`, złoty rant, kółko `#a8743f`, konfetti),
+  `konewka` (zielona konewka z dzióbkiem i kroplą `#6ec1ff`), `kapec` (różowy `#ff9ccf`, środek `#ffd6ec`, pompon
+  `#fffaf2`). `paintOutfit`: „behind” — peleryna (C) albo plecak odrzutowy (A); „front” — strój z ekwipunku, potem
+  stroje klas (A: skafander + hełm, R: chusta + kapelusz, O: pas + opaska), druga ręka (R bez niej — lunetka), broń
+  (domyślne bronie startowe klas premium).
+- `render/art/mine.js`: `drawStarShot(context, x, y, dx, dy, { look, spin })` — smuga w kolorze broni i pocisk:
+  `pyl` (trzy iskierki: `#7fe3ff`, `#ff9ccf`, `#f4c542`), `armatka` (czerwona kulka i 5 kolorowych paseczków
+  dookoła), `konewka` (kropla `#6ec1ff` z połyskiem), `kapec` (`drawSlipper`), inaczej złota gwiazdka;
+  **`drawSlipper(context, x, y, size, spin)`**; **`drawOrbit(context, x, y, alpha, time)`** (elipsa 1,05 × 0,55 i 6 gwiazdek
+  krążących 7 rad/s); **`drawRainCloud(context, x, y, alpha, time)`** (9 kropel w pasie 1,8 kafelka spadających 1,3
+  kafelka, chmurka z trzech owali 1,05 nad Sówką); **`drawSleepMark(context, x, y, time)`** (dwie niebieskie literki „Z”).
+- `render/mine.js`: „zzz” nad uśpionym przeciwnikiem (boss — wyżej), pociski z `look` i `spin` (bez ruchu przy
+  ograniczonych animacjach — 0); **`drawMineEffects(context, fight, owl, { time, reducedMotion })`** — Orbita i Deszczyk
+  przy Sówce (krycie `min(1, sekundy / 0.3)`), wołane w `render/world.js` po Sówce, przed ciemnością kopalni.
+
+### 9k.5. Przedsionek (`ui/mine-sheets.js`) i gra (`main.js`)
+
+- Arkusz Przedsionka: trzy karty klas podstawowych (`BASIC_CLASS_IDS`), potem napis „Klasy premium · na jedną wyprawę”
+  i rząd `.farma-mine-classes.is-premium` (`data-mine-premium`). **`classCard(mine, id, chosen)`** — ikona
+  (`CLASS_ICONS`: 🚀, 🏴‍☠️, 🥷), nazwa w częściach po spacjach i łącznikach (`.farma-mine-class-part` — wąski telefon
+  łamie „Sowa-” / „Ogrodniczka-” / „Ninja”, nie środek słowa), serduszka, opis; premium — klasa `is-premium` i plakietka
+  `.farma-mine-class-runs` (`data-mine-class-runs`) „zostało: 2 wyprawy”, a bez wypraw — `is-locked` i „W Sowim
+  Butiku”; stuknięcie zablokowanej — komunikat `klasa-w-butiku`. Klasa premium bez wypraw jest traktowana jak
+  niewybrana. Notka klasy premium kończy się „· zostało: N wypraw (zejście zużywa jedną)”.
+- `slotsOf(cls)` — klasy premium mają tylko „Broń” i „Amulet” (i pas). Lista rzeczy do slotu: rzeczy klasy, a wyszarzone
+  tylko rzeczy klas podstawowych i tylko dla klas podstawowych (klasa premium nie widzi cudzych broni, klasy podstawowe
+  nie widzą broni klas premium). `premiumLeft(id, n)` — „5 wypraw”, „1 rzut” / „3 rzuty” / „10 rzutów”, „10 uderzeń”
+  (`plural`), `runsText(n)`.
+- `main.js`: `tryAttack` po każdym ataku woła `spendHit` — przy 3 sztukach „Kapeć: zostały 3 rzuty.” („uderzenia” —
+  Packa), po ostatniej „Kapeć się zużył — w łapce znów <broń>.” („zużyła” — Packa). `mineAbility` podaje `isFloor`
+  i liczbę nieotwartych skrzynek; odmowy: „<nazwa> działa raz na poziom.”, „Abordaż: na tym poziomie nie ma już
+  skrzynek.”, „Umiejętność jeszcze się odnawia.”; nazwa umiejętności w komunikacie — dla umiejętności bez `perLevel`.
+  Zdarzenia: `abordaz` → **`boardChests()`** (każda nieotwarta skrzynka: `openChest`, chmurka w jej miejscu; dźwięk
+  `zbior`, „Abordaż! Skrzynki poziomu przyleciały do Sówki:” i jeden komunikat z łupami zsumowanymi po kluczu), `orbit`
+  → dźwięk `lisc` (0,35, ton 0,7), `rain` → `humbak-plusk` (0,3, ton 1,6) i raz na wyprawę „Deszczyk — szkodniki i ćmy
+  zasnęły na chwilę (zzz).”. `ABILITY_ICONS`: 🪐 (Orbita), 🏴‍☠️ (Abordaż), 🌧️ (Deszczyk). `mineOutfit()` — klasa
+  premium bez wypraw poza wyprawą: bez stroju. Hak `mineGive(id, n)` — rzeczy za Wypluffki, `klasa:<id>` i mikstury
+  przez `grantMineItem`.
+- `config.js` — powody `klasa-w-butiku` („Ta klasa jest w Sowim Butiku — wyprawy z nią kupisz za Wypluffki.”)
+  i `bez-skrzynek`.
+- Odbiór z Banku: `data/items.js` `PREMIUM_STOCKS` — klucze z `{ mine }`: `farma:mikstura-serduszek` →
+  `mikstura:serduszek`, `farma:mikstura-wielka` → `mikstura:wielka`, `farma:packa` → `bron:packa`, `farma:kapec` →
+  `bron:kapec`, `farma:miecz-swietlika`, `farma:rozdzka-kometa`, `farma:bicz-kometa` (bronie na wyprawy),
+  `farma:klasa-astronautka` / `-piratka` / `-ogrodniczka` → `klasa:<id>`. `claimStock` dla `mine` woła
+  `grantMineItem` (`{ ok, key, count, mine, left }`), a `claimStocks()` pokazuje „Z Sowiego Butiku do kopalni: …”
+  (`mineStockText`: „Sowa-Piratka — +1 wyprawa”, „Kapeć — +10 rzutów”, „Packa na muchy — +10 uderzeń”, „Miecz Świetlika
+  — +5 wypraw”, „3 × Mikstura serduszek (Skrzynia górnicza)”).
+
+### 9k.6. Sowi Butik (`shared/meta/wypluffki.js`, `shared/dziupla/butik.js`)
+
+Dziesięć rzeczy wielokrotnych z `requires: "farma"` i nowym polem **`section: "kopalnia"`** (półka Butiku „Sowia Farma
+· Kopalnia”, zakładka „Gry”), wszystkie w `READY_IDS`: `farma:mikstura-serduszek` „Mikstura serduszek ×3” (149, rzadki,
+paczka 3), `farma:mikstura-wielka` „Wielka mikstura ×3” (299, epicki, 3), `farma:packa` „Packa na muchy” (249, epicki,
+10), `farma:kapec` „Kapeć” (199, rzadki, 10), `farma:miecz-swietlika`, `farma:rozdzka-kometa`, `farma:bicz-kometa`
+(399, epicki, 5), `farma:klasa-astronautka` „Wyprawa: Sowa-Astronautka”, `farma:klasa-piratka` „Wyprawa: Sowa-Piratka”,
+`farma:klasa-ogrodniczka` „Wyprawa: Sowa-Ogrodniczka-Ninja” (149, legendarny, 1). Butik: `SECTIONS` + `{ id:
+"kopalnia", tab: "gry", label: "Sowia Farma · Kopalnia" }`, półka z `entry.section`, jeśli jest; ikony kafelków 🧪 ❤️ 🪰
+🩴 🗡️ ☄️ 🪢 🚀 🏴‍☠️ 🥷.
+
+### 9k.7. Odstępstwa od Analizy 9
+
+- Klasy premium nie mają drugiej ręki ani stroju z Kuźni (mają własny strój); noszą swoją broń, Kapeć, amulety
+  i mikstury.
+- Abordaż od razu otwiera skrzynki (łupy w wyprawie) zamiast przyciągać je na środek — mniej stukania na telefonie.
+- Astronautka nie ma osobnego „podskoku” nad ćmami — Orbita daje chwilę bez ran (`shield`) i odpycha ćmy.
+- Siła broni klas premium = najlepsza broń z Kuźni dowolnej klasy (`forged`), żeby klasa „na jedną wyprawę” była tak
+  samo przydatna na głębokich poziomach jak zwykłe (moc jak zwykłe klasy).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy).
@@ -2298,6 +2447,11 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
   kolor `--kontur`, tło `#f2f8ea`, 12 px; `strong` — 13 px z zawijaniem długich słów; `.is-chosen` — ramka `#8ed16a`,
   tło `#e4f6d4`; `.is-locked` — przezroczystość 0,6), `.farma-mine-place-note` (pogrubiona); ikona i opis — klasy kart
   klas `.farma-mine-class-icon` i `.farma-mine-class-short`.
+- Klasy premium (9k): `.farma-mine-class-part` (`inline-block` — części nazwy po spacjach i łącznikach),
+  `.farma-mine-class.is-premium` (wypełnienie 8 × 2 px, ramka `#f4c542`, tło gradient 160° `#fff8dc → #fde9b0`,
+  wewnętrzna obwódka 1 px `#fffaf2`; nazwa 13 px, wysokość linii 1,2; `.is-chosen` — ramka `#e09b1a`, gradient
+  `#fff3c4 → #f9d77a`; `.is-locked` — ramka `#d8cfc0`, tło `#f1ede6`, `grayscale(0.85)`, przezroczystość 0,7),
+  `.farma-mine-class-runs` (plakietka: wypełnienie 1 × 6 px, zaokrąglenie 999 px, tło `#f4c542`, 11 px, pogrubiona).
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
   `--niebieski`, `--fiolet`, `--bialy`).
 - `.farma`: siatka `auto auto 1fr auto` (HUD, notka podglądu, świat, dół), `100dvh`, max 1280 px, marginesy z
@@ -2368,6 +2522,20 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
   arkusz, herbatka na pasie (licznik 1), latarka w łapce, „już masz” i nieaktywny przycisk, 500 → 80 Dziupaków; zagadka —
   rysunek z 4 znakami w kolejności, „Pamiętam!”, zła kolejność → komunikat i rysunek znowu, dobra → „Skrzynia-zagadka
   otwarta”, wydarzenie zrobione.
+- Klasy premium i Kapeć (9k): `farma-kopalnia` — „klasy premium (rozdz. 6.5)…” (bez wypraw `klasa-w-butiku`, odbiór
+  `grantMineItem`, cechy Astronautki, `forgedPower` z tęczową różdżką, Iskierki klas premium, zejście zużywa wyprawę,
+  ostatnia działa do końca wyprawy, potem znów „w Butiku”, kto czego może używać, `onlyFor`) i „Kapeć i Packa za
+  Wypluffki…” (Kapeć u Czarodziejki × 2,5 złotej różdżki × 1,5, `bestWeapon`, `spendHit` z ostrzeżeniem przy 3 i powrotem
+  do złotej różdżki, Packa jednorazowa → srebrny miecz); `farma-walka` — „klasy premium: Orbita…” (obrażenia i odepchnięcie,
+  ściana zatrzymuje, sen bez ataków i przebudzenie, boss śpi 1,5 s i traci szarżę, Abordaż: bez skrzynek / raz na
+  poziom) i „bronie z dystansu klas premium i Kapeć…” (pocisk z `look`, broń z bliska, starsze wywołania); katalog
+  `farma-kopalnia` — sześć klas, `ranged` broni; `wypluffki` — paczki rzeczy kopalni i `section`, odbiór mikstur,
+  Kapcia, Packi, klasy i broni na wyprawy. E2E `farma-kopalnia.spec.js` („klasy premium i Kapeć…”, 5 telefonów):
+  wyszarzona Piratka z „W Sowim Butiku” i komunikatem, po odbiorze „zostało: 2 wyprawy”, Armatka w slocie, bez slotu
+  drugiej ręki, Kapeć „1 rzut” bez patyka na liście, zejście zużywa wyprawę, Abordaż otwiera skrzynki (albo komunikat
+  bez skrzynek), rzut Kapciem → znów armatka; `dziupla.spec.js` („Sowi Butik (W8)…”) — półka „Sowia Farma · Kopalnia”
+  z Packą, Kapciem, miksturą i wyprawą Astronautką. Zrzuty sprawdzone na iPhonie SE i Pixelu 7 (karty, stroje, pociski,
+  Orbita, Deszczyk z „zzz”).
 - `farma-las` (K5b, 8 testów): drogowskaz — las otwiera rekord −10 w kopalni, Grota i Lochy „wkrótce”
   („miejsce-zamkniete”), wybór miejsca, drogowskaz na kafelku (2, 7) i lista otwartych miejsc; wyprawa do lasu —
   własne ziarno poziomów, rekord w `mine.places.las`, rekord kopalni bez zmian, wynik z miejscem, zapis pamięta
@@ -2515,7 +2683,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j (dalej Górska Grota i Lochy); K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j (dalej Górska Grota i Lochy); klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

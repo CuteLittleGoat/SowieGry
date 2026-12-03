@@ -1316,7 +1316,9 @@ export function drawRecordBoard(context, cx, cy) {
 // ---------- Walka (etap K4) ----------
 
 /** Gwiazdka z różdżki w locie: złota gwiazdka ze smugą za sobą (kierunek `dx`, `dy`). */
-export function drawStarShot(context, x, y, dx = 1, dy = 0) {
+export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", spin = 0 } = {}) {
+  // Smuga za pociskiem (kolor według broni).
+  const trail = { pyl: "#bff3ff", armatka: "#ffd6ec", konewka: "#bfe6ff", kapec: "#ffe0ef" }[look] || "#fff1a8";
   context.save();
   context.globalAlpha *= 0.55;
   stroke(
@@ -1325,11 +1327,136 @@ export function drawStarShot(context, x, y, dx = 1, dy = 0) {
       [x - dx * 0.55, y - dy * 0.55],
       [x, y],
     ],
-    "#fff1a8",
+    trail,
     0.12,
   );
   context.restore();
-  star(context, x, y, 0.16, 5, 0.45, "#f4c542", LINE * 0.7);
+  if (look === "pyl") {
+    // Gwiezdny pył (Sowa-Astronautka): trzy iskierki — błękitna, różowa, złota.
+    star(context, x, y, 0.13, 4, 0.35, "#7fe3ff", LINE * 0.6, spin);
+    star(context, x - dx * 0.2 + dy * 0.1, y - dy * 0.2 - dx * 0.1, 0.08, 4, 0.35, "#ff9ccf", LINE * 0.5, -spin);
+    star(context, x - dx * 0.28 - dy * 0.1, y - dy * 0.28 + dx * 0.1, 0.07, 4, 0.35, "#f4c542", LINE * 0.5, spin);
+  } else if (look === "armatka") {
+    // Kulka konfetti (Sowa-Piratka): kolorowe paseczki wokół.
+    ell(context, x, y, 0.11, 0.11, "#e8465a", LINE * 0.6);
+    const colors = ["#f4c542", "#4f8fe8", "#3fae6a", "#9b5de5", "#ff7a9a"];
+    colors.forEach((color, index) => {
+      const angle = spin + (index * TAU) / colors.length;
+      const px = x + Math.cos(angle) * 0.2;
+      const py = y + Math.sin(angle) * 0.2;
+      context.save();
+      context.translate(px, py);
+      context.rotate(angle * 2);
+      context.fillStyle = color;
+      context.fillRect(-0.045, -0.02, 0.09, 0.04);
+      context.restore();
+    });
+  } else if (look === "konewka") {
+    // Kropla wody (Sowa-Ogrodniczka-Ninja) lecąca w stronę celu.
+    const angle = Math.atan2(dy, dx);
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle - Math.PI / 2);
+    context.beginPath();
+    context.moveTo(0, 0.17);
+    context.quadraticCurveTo(0.12, -0.02, 0, -0.09);
+    context.quadraticCurveTo(-0.12, -0.02, 0, 0.17);
+    context.closePath();
+    fillStroke(context, "#6ec1ff", LINE * 0.6);
+    context.restore();
+    shine(context, x - 0.03, y - 0.03, 0.025, 0.04, -0.5, 0.8);
+  } else if (look === "kapec") {
+    drawSlipper(context, x, y, 0.3, spin);
+  } else star(context, x, y, 0.16, 5, 0.45, "#f4c542", LINE * 0.7);
+}
+
+/** Kapeć (rzecz za Wypluffki): różowy, puchaty, z pomponem — w locie kręci się (`spin`). */
+export function drawSlipper(context, x, y, size = 0.3, spin = 0) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(spin);
+  context.scale(size, size);
+  ell(context, 0, 0, 0.5, 0.26, "#ff9ccf", LINE / size);
+  ell(context, 0.12, -0.02, 0.3, 0.17, "#ffd6ec", LINE / size);
+  ell(context, -0.3, -0.08, 0.13, 0.13, "#fffaf2", LINE / size);
+  context.restore();
+}
+
+/**
+ * Efekty umiejętności klas premium przy Sówce (x, y — środek Sówki): Orbita — pierścień gwiazdek dookoła
+ * (`orbit` 0–1), Deszczyk — chmurka nad Sówką i krople (`rain` 0–1).
+ */
+export function drawOrbit(context, x, y, alpha = 1, time = 0) {
+  context.save();
+  context.globalAlpha *= Math.max(0, Math.min(1, alpha));
+  context.beginPath();
+  context.ellipse(x, y, 1.05, 0.55, 0, 0, TAU);
+  context.lineWidth = 0.05;
+  context.strokeStyle = rgba("#bff3ff", 0.8);
+  context.stroke();
+  for (let index = 0; index < 6; index += 1) {
+    const angle = time * 7 + (index * TAU) / 6;
+    star(
+      context,
+      x + Math.cos(angle) * 1.05,
+      y + Math.sin(angle) * 0.55,
+      0.12,
+      5,
+      0.45,
+      index % 2 ? "#7fe3ff" : "#f4c542",
+      LINE * 0.6,
+    );
+  }
+  context.restore();
+}
+
+export function drawRainCloud(context, x, y, alpha = 1, time = 0) {
+  context.save();
+  context.globalAlpha *= Math.max(0, Math.min(1, alpha));
+  for (let index = 0; index < 9; index += 1) {
+    const px = x + (hash(index, 3, 41) - 0.5) * 1.8;
+    const fall = (time * 3.2 + hash(index, 7, 43)) % 1;
+    const py = y - 0.75 + fall * 1.3;
+    stroke(
+      context,
+      [
+        [px, py],
+        [px - 0.03, py + 0.16],
+      ],
+      "#6ec1ff",
+      0.05,
+    );
+  }
+  const cy = y - 1.05;
+  ell(context, x - 0.32, cy + 0.05, 0.3, 0.2, "#e9f3ff", LINE * 0.7);
+  ell(context, x + 0.3, cy + 0.05, 0.28, 0.19, "#e9f3ff", LINE * 0.7);
+  ell(context, x, cy - 0.07, 0.36, 0.26, "#f5f9ff", LINE * 0.7);
+  context.restore();
+}
+
+/** „Zzz” nad przeciwnikiem uśpionym Deszczykiem. */
+export function drawSleepMark(context, x, y, time = 0) {
+  context.save();
+  const bob = Math.sin(time * 3) * 0.04;
+  for (const [dx, dy, size] of [
+    [0, 0, 0.13],
+    [0.16, -0.18, 0.09],
+  ]) {
+    const px = x + dx;
+    const py = y + dy + bob;
+    stroke(
+      context,
+      [
+        [px - size / 2, py - size / 2],
+        [px + size / 2, py - size / 2],
+        [px - size / 2, py + size / 2],
+        [px + size / 2, py + size / 2],
+      ],
+      "#4f8fe8",
+      0.045,
+    );
+  }
+  context.restore();
 }
 
 /** Złota iskierka (Nosek do skarbów, nagroda): czteroramienna gwiazdka z poświatą. */

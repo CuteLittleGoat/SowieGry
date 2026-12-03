@@ -493,6 +493,25 @@ Propozycja (do potwierdzenia przy wdrożeniu — osobny mały etap po K8):
   w `shared/meta/wypluffki.js` (`powtarzalny`, `paczka: 1`), odbiór przy wejściu do Farmy jak zapasy W8
   (`mine.premium` z licznikiem wypraw), sprawdzenie w `startRun`.
 
+**Wdrożone 2026-12-03** (prośba właściciela: „Wprowadź wszystkie trzy klasy premium z analizy …”) — wszystkie trzy
+postaci, w normalnej grze; opis techniczny: `SowiaFarma/docs/Documentation.md`, rozdz. 9k. Jak to wyszło:
+
+- W Przedsionku pod trzema klasami jest rząd „Klasy premium · na jedną wyprawę” — trzy złote karty z plakietką
+  „zostało: N wypraw” albo wyszarzone z „W Sowim Butiku”. Zejście w dół zużywa jedną wyprawę; klasa działa do końca
+  tej wyprawy.
+- **Sowa-Astronautka** (4 serduszka, obrażenia ×1,2): hełm-bańka z antenką, skafander, plecak odrzutowy; pistolet na
+  gwiezdny pył (4 kafelki); **Orbita** (co 14 s) — gwiazdki dookoła ranią ćmy w promieniu 2,5 i odpychają je o 2
+  kafelki, Sówka przez 1,2 s bez ran; Iskierka „Gęsty pył” (pył przelatuje przez dwie ćmy). Zamiast osobnego
+  „podskoku” — chwila bez ran w Orbicie.
+- **Sowa-Piratka** (5 serduszek, skrzynki ×1,1): kapelusz z piórem humbaka, chusta w kropki, lunetka; armatka
+  z konfetti (3 kafelki); **Abordaż** (raz na poziom) — wszystkie nieotwarte skrzynki poziomu otwierają się od razu
+  (zamiast przyciągania — mniej stukania na telefonie); Iskierka „Większa armatka” (+1 zasięgu).
+- **Sowa-Ogrodniczka-Ninja** (4 serduszka, obrażenia ×1,1): opaska z liści, pas ninja; konewka-wyrzutnia
+  (3 kafelki); **Deszczyk** (co 15 s) — chmurka nad Sówką usypia przeciwników w promieniu 3,5 na 4 s („zzz”; boss
+  1,5 s i traci szarżę); Iskierka „Ulewa” (+2 s snu).
+- Bronie klas premium są tak silne jak najlepsza broń z Kuźni (dowolnej klasy) — „moc jak zwykłe klasy”. Klasy
+  premium noszą swoją broń, Kapeć, amulety i mikstury (bez drugiej ręki i stroju z Kuźni).
+
 ---
 
 ## 7. Ekwipunek, sklepy i nagrody
@@ -537,6 +556,8 @@ Wszystko przez **zapasy Sowiego Banku** (W8) i Skrzynię górniczą; zakładka B
 | **Mikstura serduszek** ×3 (zapas) | wszystkie | 149 | leczy 2 serduszka (decyzja 2026-11-29) |
 | **Wielka mikstura** ×3 (zapas) | wszystkie | 299 | leczy wszystkie serduszka |
 | **„Packa na muchy”** (zapas: 10 uderzeń) | W, P | 249 | obrażenia ×3 względem najlepszej broni z Kuźni (decyzja 2026-12-01); po zużyciu — zwykła broń |
+| **Kapeć** (zapas: 10 rzutów; prośba z 2026-12-03: „Obok Packi za Wypluffki dodaj też przedmiot "Kapeć". Też ma służyć do walk i być zużywalny.”) | wszystkie (także klasy premium) | 199 | rzut z 3 kafelków, obrażenia ×2,5 względem najlepszej broni z Kuźni; ostrzeżenie przy 3 rzutach, po zużyciu — najlepsza zwykła broń |
+| **Wyprawa klasą premium** (zapas: 1 wyprawa) — Sowa-Astronautka, Sowa-Piratka, Sowa-Ogrodniczka-Ninja | — | 149 | rozdz. 6.5 |
 | **Miecz Świetlika** (zapas: 5 wypraw) | W | 399 | jak złoty miecz + świeci w ciemności (większe pole widzenia) |
 | **Różdżka z kometą** (zapas: 5 wypraw) | C | 399 | jak złota różdżka + gwiazdka przebija dwie ćmy |
 | **Bicz z kometą** (zapas: 5 wypraw) | P | 399 | jak złoty bicz + iskierki: smagnięcie trafia dwie ćmy w linii |
@@ -879,7 +900,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) — **gotowe 2026-12-03, w grze** (kupiec to Kret Wiesław; `SowiaFarma/docs/Documentation.md`, rozdz. 9i) | M–L (4–5 dni) |
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota | M (3 dni) |
 | **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
-| **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu | S–M (1–2 dni) |
+| **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu — **mikstury, Packa, Kapeć, bronie na wyprawy i klasy premium (rozdz. 6.5) gotowe 2026-12-03, w grze** (półka Butiku „Sowia Farma · Kopalnia”; rozdz. 9k dokumentacji technicznej); wygląd (Lampa-humbak, hełmy, Wagonik-rakieta) — później | S–M (1–2 dni) |
 | **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); Grota i Lochy — na drogowskazie „wkrótce” | L (6–8 dni) |
 | **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
 

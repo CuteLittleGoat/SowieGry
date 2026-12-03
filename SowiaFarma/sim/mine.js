@@ -47,6 +47,7 @@ import {
   SPARK_CHOICES,
   START_GEAR,
   canUse,
+  classKey,
   rockHits,
   zoneOf,
 } from "../data/mine.js";
@@ -240,14 +241,47 @@ export function owns(mine, id) {
   return (mine.stash[id] || 0) > 0;
 }
 
+/** Ile wypraw zostało klasie premium `cls` (zapas `klasa:<id>`); klasy podstawowe — bez końca (Infinity). */
+export function classRuns(mine, cls) {
+  if (!CLASSES[cls]?.premium) return Infinity;
+  return mine.premium?.[classKey(cls)] || 0;
+}
+
+/** Czy można wybrać klasę `cls`: podstawowa — zawsze, premium — gdy ma jeszcze wyprawy z Sowiego Butiku. */
+export const classReady = (mine, cls) => Boolean(CLASSES[cls]) && classRuns(mine, cls) > 0;
+
+/**
+ * Siła najlepszej broni z Kuźni (bez rzeczy za Wypluffki), którą Sówka ma i którą klasa `cls` może nosić (najmniej 1);
+ * klasy premium nie mają broni z Kuźni — liczy się najlepsza broń z Kuźni dowolnej klasy (rozdz. 6.5).
+ */
+export function forgedPower(mine, cls) {
+  let best = 1;
+  const any = Boolean(CLASSES[cls]?.premium);
+  for (const [id, gear] of Object.entries(GEAR)) {
+    if (gear.slot !== "bron" || gear.premium || !gear.power || !(mine.stash[id] > 0)) continue;
+    if (any || gear.classes.includes(cls)) best = Math.max(best, gear.power);
+  }
+  return best;
+}
+
 /** Siła Packi na muchy: × 3 względem najlepszej broni z Kuźni tej klasy, którą Sówka ma (decyzja z 2026-12-01). */
 export function packaPower(mine, cls) {
-  let best = 1;
+  return forgedPower(mine, cls) * (GEAR["bron:packa"].strength || 3);
+}
+
+/** Najlepsza zwykła broń klasy w Skrzyni górniczej (po zużyciu Packi / Kapcia); bez niej — broń startowa. */
+export function bestWeapon(mine, cls) {
+  let best = startWeapon(cls);
+  let power = 0;
   for (const [id, gear] of Object.entries(GEAR)) {
-    if (gear.slot !== "bron" || gear.premium || !gear.classes.includes(cls) || !(mine.stash[id] > 0)) continue;
-    if (gear.kind === "miecz" || gear.kind === "bicz") best = Math.max(best, gear.power || 1);
+    if (gear.slot !== "bron" || gear.premium || !canUse(cls, id) || !(mine.stash[id] > 0)) continue;
+    const value = gear.power || (gear.forged ? forgedPower(mine, cls) : 1);
+    if (value > power) {
+      best = id;
+      power = value;
+    }
   }
-  return best * (GEAR["bron:packa"].strength || 3);
+  return best || null;
 }
 
 /**
@@ -278,11 +312,12 @@ export function equip(state, cls, slot, id, index = 0) {
   return { ok: true };
 }
 
-/** Wybór klasy na poziomie 0 (Sówka od razu zakłada strój klasy — rozdz. 6.4). */
+/** Wybór klasy na poziomie 0 (Sówka od razu zakłada strój klasy — rozdz. 6.4; klasa premium — gdy ma wyprawy). */
 export function chooseClass(state, cls) {
   const mine = mineOf(state);
   if (!CLASS_IDS.includes(cls)) return { ok: false, reason: "nie-klasa" };
   if (mine.run) return { ok: false, reason: "w-wyprawie" };
+  if (!classReady(mine, cls)) return { ok: false, reason: "klasa-w-butiku" };
   mine.cls = cls;
   return { ok: true, outfit: CLASSES[cls].outfit };
 }
@@ -324,15 +359,23 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = []) 
   const outfit = pick("stroj") || {};
   const amulet = pick("amulet") || {};
   const has = (id) => sparks.includes(id);
-  const power = weapon.kind === "packa" ? packaPower(mine, cls) : weapon.power || 1;
+  // Packa i Kapeć — wielokrotność najlepszej broni z Kuźni (`strength`), bronie klas premium — jak ona (`forged`).
+  const power = weapon.strength
+    ? forgedPower(mine, cls) * weapon.strength
+    : weapon.forged
+      ? forgedPower(mine, cls)
+      : weapon.power || 1;
   return {
     cls,
     weapon: weapon.id,
     maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2,
     damage: power * klass.damage * (has("sila") ? 1.2 : 1),
-    range: weapon.range || 1,
+    range: (weapon.range || 1) + (has("armata") && weapon.kind === "armatka" ? 1 : 0),
+    // Broń z dystansu: pocisk w locie (`shot` — jak wygląda: gwiazdka, pył, konfetti, kropla, kapeć).
+    ranged: Boolean(weapon.ranged),
+    shot: weapon.ranged ? weapon.kind : null,
     pull: weapon.pull ? (has("lasso") ? 4 : weapon.pull) : 0,
-    pierce: weapon.pierce || 1,
+    pierce: Math.max(weapon.pierce || 1, has("pyl") && weapon.kind === "pyl" ? 2 : 1),
     block: hand.block || 0,
     stars: (ABILITIES["gwiezdny-deszcz"].stars || 6) + (hand.stars || 0),
     cooldown: (1 - (outfit.cooldown || 0)) * (has("odnowienie") ? 0.8 : 1),
@@ -348,6 +391,9 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = []) 
     firstHitFree: has("tarcza"),
     bounce: has("odbicie"),
     ability: klass.ability,
+    // Deszczyk (Sowa-Ogrodniczka-Ninja): sekundy snu przeciwników (+2 z Iskierką „Ulewa”).
+    sleep: (ABILITIES.deszczyk.sleep || 4) + (has("ulewa") ? 2 : 0),
+    premium: Boolean(klass.premium),
   };
 }
 
@@ -376,6 +422,7 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
   if (!CLASS_IDS.includes(cls)) return { ok: false, reason: "nie-klasa" };
   const mine = mineOf(state);
   if (!placeOpen(mine, place)) return { ok: false, reason: "miejsce-zamkniete" };
+  if (!classReady(mine, cls)) return { ok: false, reason: "klasa-w-butiku" };
   mine.unlocked = true;
   mine.cls = cls;
   mine.place = place;
@@ -390,6 +437,13 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
   if (weapon?.premium === "runs") {
     mine.premium[weapon.id] -= 1;
     if (mine.premium[weapon.id] <= 0) delete mine.premium[weapon.id];
+  }
+  // Klasa premium: zejście z poziomu 0 zużywa jedną wyprawę z zapasu (rozdz. 6.5); działa do końca tej wyprawy.
+  const premiumClass = Boolean(CLASSES[cls].premium);
+  if (premiumClass) {
+    const key = classKey(cls);
+    mine.premium[key] -= 1;
+    if (mine.premium[key] <= 0) delete mine.premium[key];
   }
   mine.runs += 1;
   mine.lastRunDay = state.day;
@@ -410,6 +464,7 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
     loadout: { ...loadout, pas: [...loadout.pas] },
     // Broń za Wypluffki zużyta przy zejściu działa do końca tej wyprawy.
     premiumWeapon: weapon?.premium === "runs" ? weapon.id : null,
+    premiumClass,
     helper,
     day: state.day,
   });
@@ -427,6 +482,52 @@ export function runStats(state) {
     ? { ...mine, premium: { ...mine.premium, [premium]: Math.max(1, mine.premium[premium] || 0) } }
     : mine;
   return heroStats(view, run.cls, run.loadout, run.sparks);
+}
+
+// Przy tylu uderzeniach / rzutach Packą albo Kapciem gra raz mówi „zostały …” (bez okienek).
+export const HIT_WARN = 3;
+
+/**
+ * Jedno uderzenie Packą na muchy albo rzut Kapciem w wyprawie (rzeczy za Wypluffki na uderzenia): ubywa jedna sztuka
+ * zapasu; po ostatniej w łapce zostaje najlepsza zwykła broń klasy (`bestWeapon`) — także w zestawie na poziomie 0.
+ * → { ok, id, left, warn, usedUp, weapon } albo { ok: false, reason }.
+ */
+export function spendHit(state) {
+  const mine = mineOf(state);
+  const run = mine.run;
+  if (!run) return { ok: false, reason: "brak-wyprawy" };
+  const weapon = GEAR[run.loadout.bron];
+  if (weapon?.premium !== "hits") return { ok: false, reason: "nic-tu-nie-ma" };
+  const left = Math.max(0, (mine.premium[weapon.id] || 0) - 1);
+  if (left > 0) mine.premium[weapon.id] = left;
+  else delete mine.premium[weapon.id];
+  const usedUp = left <= 0;
+  if (usedUp) {
+    run.loadout.bron = bestWeapon(mine, run.cls);
+    if (mine.loadouts[run.cls]?.bron === weapon.id) mine.loadouts[run.cls].bron = run.loadout.bron;
+  }
+  return { ok: true, id: weapon.id, left, warn: left === HIT_WARN, usedUp, weapon: run.loadout.bron };
+}
+
+/**
+ * Rzecz kopalni z Sowiego Banku (zapasy — etap K8 i klasy premium): mikstury do Skrzyni górniczej, rzeczy za
+ * Wypluffki na wyprawy / uderzenia i wyprawy klasy premium (`klasa:<id>`) — do licznika `mine.premium`.
+ * → { ok, id, count, left } albo { ok: false, reason }.
+ */
+export function grantMineItem(state, id, amount) {
+  const value = Math.floor(Number(amount) || 0);
+  if (value <= 0) return { ok: false, reason: "zablokowane" };
+  const mine = mineOf(state);
+  const cls = id.startsWith("klasa:") ? id.slice(6) : null;
+  if (cls ? CLASSES[cls]?.premium : GEAR[id]?.premium) {
+    mine.premium[id] = (mine.premium[id] || 0) + value;
+    return { ok: true, id, count: value, left: mine.premium[id] };
+  }
+  if (POTIONS[id]) {
+    mine.stash[id] = (mine.stash[id] || 0) + value;
+    return { ok: true, id, count: value, left: mine.stash[id] };
+  }
+  return { ok: false, reason: "zablokowane" };
 }
 
 /**

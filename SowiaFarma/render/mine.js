@@ -170,10 +170,18 @@ export function drawMineActors(
           sister: Boolean(foe.sister),
         });
       else art.drawMoth(context, foe.x, foe.y + 0.35, foe.kind, options);
+      // Uśpiony Deszczykiem (klasa premium) — „zzz” nad głową.
+      if (foe.sleepT > 0 && !foe.gone)
+        art.drawSleepMark(context, foe.x + 0.25, foe.y - (foe.kind === "boss" ? 1.4 : 0.45), reducedMotion ? 0 : time);
     }
     const shot = woods ? forest.drawLeafShot : art.drawDustCloud;
     for (const cloud of fight.dust) shot(context, cloud.x, cloud.y, { time, reducedMotion });
-    for (const star of fight.stars) art.drawStarShot(context, star.x, star.y, star.dx, star.dy);
+    // Pociski z dystansu: gwiazdka z różdżki, gwiezdny pył, konfetti, kropla, kapeć (`look`).
+    for (const star of fight.stars)
+      art.drawStarShot(context, star.x, star.y, star.dx, star.dy, {
+        look: star.look,
+        spin: reducedMotion ? 0 : star.spin || 0,
+      });
   } else {
     scene.foes.forEach((foe, index) => {
       const fading = scared.get(index);
@@ -192,6 +200,17 @@ export function drawMineActors(
       scared: scared.get("boss") ?? 0,
     });
   }
+}
+
+/**
+ * Efekty umiejętności klas premium przy Sówce (po Sówce, przed ciemnością): pierścień Orbity i chmurka Deszczyku —
+ * póki trwają (`fight.orbit`, `fight.rain` w sekundach).
+ */
+export function drawMineEffects(context, fight, owl, { time = 0, reducedMotion = false } = {}) {
+  if (!fight || !owl) return;
+  const clock = reducedMotion ? 0 : time;
+  if (fight.orbit > 0) art.drawOrbit(context, owl.x, owl.y - 0.35, Math.min(1, fight.orbit / 0.3), clock);
+  if (fight.rain > 0) art.drawRainCloud(context, owl.x, owl.y - 0.2, Math.min(1, fight.rain / 0.3), clock);
 }
 
 /** Ciemność poza „sowimi oczami” — półmrok dalej niż `light` kafelków od Sówki (rozdz. 3.3). */

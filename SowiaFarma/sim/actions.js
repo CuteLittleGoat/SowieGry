@@ -22,6 +22,7 @@ import {
 import { SURPRISES, cropKey, inSeason, plantById, seedKey } from "../data/plants.js";
 import { coords, indexAt, isPlantable, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
+import { grantMineItem } from "./mine.js";
 import { clearPlant, shoo } from "./pests.js";
 
 const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
@@ -359,7 +360,9 @@ export function grantPremiumSeeds(state, id) {
 
 /**
  * Odbiór zapasu z Sowiego Banku (etap W8): `count` sztuk zapasu `key` (PREMIUM_STOCKS) → użycia narzędzia
- * (`grantPremium`) albo przedmioty do plecaka (pełny — do skrzyni). → { ok, key, count, tool?, item?, where? }
+ * (`grantPremium`), rzeczy kopalni (`mine` — mikstury, Packa, Kapeć, bronie na wyprawy, wyprawy klas premium;
+ * sim/mine.js `grantMineItem`) albo przedmioty do plecaka (pełny — do skrzyni).
+ * → { ok, key, count, tool?, mine?, item?, where? }
  */
 export function claimStock(state, key, count) {
   const stock = PREMIUM_STOCKS[key];
@@ -368,6 +371,10 @@ export function claimStock(state, key, count) {
   if (stock.tool) {
     const result = grantPremium(state, stock.tool, amount);
     return result.ok ? { ok: true, key, count: amount, tool: stock.tool, left: result.left } : result;
+  }
+  if (stock.mine) {
+    const result = grantMineItem(state, stock.mine, amount);
+    return result.ok ? { ok: true, key, count: amount, mine: stock.mine, left: result.left } : result;
   }
   return { ok: true, key, count: amount, item: stock.item, where: deliver(state, stock.item, amount) };
 }
