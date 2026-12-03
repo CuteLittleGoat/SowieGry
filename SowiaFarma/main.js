@@ -67,6 +67,7 @@ import {
 } from "./sim/combat.js";
 import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
+import { createForgeSheets } from "./ui/forge-sheets.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -387,10 +388,16 @@ function enterScene(kind) {
 /** Sklep na ulicy Sowiogrodu: arkusz sklepu (kwiaciarnia — skup i sadzonki), zamknięty — kiedy się otworzy. */
 function openShop(shopId) {
   if (!shopOpen(state, shopId)) {
-    toast(`${SHOPS[shopId].name} otworzy się przy Randze Miasteczka ${SHOPS[shopId].rank}.`);
+    // Kuźnia Kozy Bogny (K6) otwiera się razem z kopalnią — list Wujka Romana (dzień 29) albo Ranga 2.
+    toast(
+      SHOPS[shopId].mine
+        ? `${SHOPS[shopId].name} otworzy się razem z kopalnią — gdy przyjdzie list od Wujka Romana (po pierwszej porze roku) albo przy Randze Miasteczka ${SHOPS[shopId].rank}.`
+        : `${SHOPS[shopId].name} otworzy się przy Randze Miasteczka ${SHOPS[shopId].rank}.`,
+    );
     return;
   }
   if (shopId === "kwiaciarnia") sheets.florist();
+  else if (shopId === "kuznia") forgeSheets.forge();
   else sheets.store(shopId);
 }
 
@@ -681,11 +688,14 @@ function useObject(object) {
     sheets.forecast();
   } else if (object.kind === "calendar") {
     sheets.calendar();
+  } else if (object.kind === "showcase") {
+    // Gablota na skamieniałości (K6) — arkusz kolekcji.
+    forgeSheets.showcase();
   } else if (object.kind === "exit") {
     play("dzwonek", { volume: 0.3, pitch: 0.8 });
     leaveScene();
   } else if (object.kind === "stove" || object.kind === "table") {
-    toast("Kuchnia czeka na przepisy Śnieżnej — gotowanie przyjdzie w drugim etapie gry.");
+    toast("Kuchnia czeka na przepisy od mieszkańców Sowiogrodu — gotowanie przyjdzie w jednym z kolejnych etapów gry.");
   } else if (object.kind === "armchair") {
     toast("Ulubiony fotel Wujka Romana — trochę za mały na humbaka, ale wujek go uwielbiał. Pachnie morską bryzą.");
   } else if (object.kind === "composter") {
@@ -942,6 +952,9 @@ const mineSheets = createMineSheets({
   onBuy: (key) => merchantBuy(key),
   onPuzzle: (order) => puzzleTry(order),
 });
+
+// Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6) — ui/forge-sheets.js.
+const forgeSheets = createForgeSheets({ sheets, state: () => state, items, toast, play, refresh });
 
 /** Zakup u Kreta Wiesława (K5): Dziupaki od razu; herbatka na pas, latarka w łapce — HUD i światło od razu. */
 function merchantBuy(key) {
@@ -2378,6 +2391,11 @@ window.SowiaFarma = Object.freeze({
   /** Testy (K5b): rekord głębokości w kopalni (np. 10 — otwiera Ciemny Las na drogowskazie). */
   mineSetBest(best) {
     mineOf(state).best = best;
+    refresh();
+  },
+  /** Testy (K6): znalezione skamieniałości (gablota w chatce) — lista id z FOSSIL_IDS. */
+  mineSetFossils(ids) {
+    state.fossils = [...ids];
     refresh();
   },
   /** Testy: wydarzenie na bieżącym poziomie („boss”, „kozka”, „kupiec”, „zagadka”…) — poziom budowany od nowa. */

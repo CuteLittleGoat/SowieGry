@@ -217,6 +217,15 @@ export const UPGRADES = Object.freeze({
     requires: Object.freeze({ dom: 1 }),
     levels: Object.freeze([cost(1200)]),
   },
+  // Gablota na skamieniałości z kopalni (Analiza 9, rozdz. 7.4; etap K6): staje w chatce obok skrzyni, stuknięcie —
+  // arkusz „Gablota”. `mine` — w ofercie Stolarni dopiero, gdy kopalnia jest otwarta.
+  gablota: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Gablota na skamieniałości",
+    mine: true,
+    levels: Object.freeze([cost(1500, {}, { warzywo: 10 })]),
+  },
 
   // ---------- Przytulne Gniazdko Uszatki (plecak, pasek, skrzynia; od Rangi 1) ----------
   plecak: {

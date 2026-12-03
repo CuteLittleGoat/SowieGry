@@ -5,7 +5,8 @@
 // rysuje w klatce to, co zmienia się z zapisem (pusta doniczka, kropelka „podlana”, donica palmiarni, liść w stawie).
 // Jednostki świata: 1 = kafelek.
 import { SEASON_DAYS, calendarOf } from "../config.js";
-import { DECOR } from "../data/items.js";
+import { DECOR, itemInfo } from "../data/items.js";
+import { FOSSIL_IDS } from "../data/mine.js";
 import { ROOM_W } from "../data/scenes.js";
 import {
   INK,
@@ -30,6 +31,7 @@ import { cloud } from "./art/plants.js";
 import { GROUND_LINE, paintPot } from "./crops.js";
 import { COLORS, drop } from "./ground.js";
 import { crystalLamp, floorPattern, lightString, rugPattern, wallClock, wallpaperPattern } from "./art/decor.js";
+import { paintMineLoot } from "./art/items.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
 // w render/crops.js (`draw`: 0,8 wysokości kafelka). Dzięki temu doniczka stoi dnem dokładnie na desce (uwaga D1a).
@@ -694,6 +696,51 @@ export function wallCalendar(context, x, y, day = 1) {
   roundRect(context, left + 0.16, top + h - 0.22, (w - 0.32) * (seasonDay / SEASON_DAYS), 0.08, 0.04, INK, 0);
 }
 
+/**
+ * Gablota na skamieniałości (etap K6; ulepszenie w Stolarni): niska witryna z jasnego drewna na czterech nóżkach,
+ * w środku granatowy aksamit z ośmioma dołkami (dwa rzędy po 4 — kolejność FOSSIL_IDS): znaleziona skamieniałość leży
+ * w swoim dołku (ikona z `paintMineLoot`), brakująca — pusty dołek. Na wierzchu szklana pokrywa z odblaskami,
+ * na przodzie mosiężna tabliczka. (x, y) — lewy górny kafelek obiektu (2 × 1 kafelka podłogi przy tylnej ścianie);
+ * witryna nie zasłania parapetu (górna krawędź 0,1 pod rzędem podłogi wyżej niż deska parapetu).
+ */
+export function fossilShowcase(context, x, y, fossils = []) {
+  const left = x + 0.1;
+  const top = y - 0.1;
+  const w = 1.8;
+  shadow(context, x + 1, y + 0.95, 0.85, 0.07);
+  for (const lx of [left + 0.12, left + w - 0.22])
+    roundRect(context, lx, y + 0.6, 0.1, 0.34, 0.03, WOOD_DARK, LINE * 0.7);
+  roundRect(context, left, top, w, 0.78, 0.07, "#e3b27a");
+  roundRect(context, left + 0.08, top + 0.08, w - 0.16, 0.56, 0.04, "#3b3f7a", LINE * 0.7);
+  const owned = new Set(fossils);
+  FOSSIL_IDS.forEach((id, index) => {
+    const cx = left + 0.08 + ((index % 4) + 0.5) * ((w - 0.16) / 4);
+    const cy = top + 0.08 + (Math.floor(index / 4) + 0.5) * 0.28;
+    if (!owned.has(id)) {
+      ell(context, cx, cy + 0.02, 0.1, 0.06, "#2c2f60", 0);
+      return;
+    }
+    context.save();
+    context.translate(cx - 0.15, cy - 0.17);
+    context.scale(0.3, 0.3);
+    paintMineLoot(context, itemInfo(`skamienialosc:${id}`));
+    context.restore();
+  });
+  // Szklana pokrywa i odblaski.
+  roundRect(context, left + 0.08, top + 0.08, w - 0.16, 0.56, 0.04, "rgba(205, 238, 250, 0.28)", 0);
+  for (const sx of [left + 0.35, left + 1.1])
+    stroke(
+      context,
+      [
+        [sx, top + 0.6],
+        [sx + 0.22, top + 0.12],
+      ],
+      "rgba(255, 255, 255, 0.7)",
+      0.035,
+    );
+  roundRect(context, left + w / 2 - 0.3, top + 0.67, 0.6, 0.08, 0.03, COLORS.gold, LINE * 0.5);
+}
+
 function owlPicture(context, x, y) {
   roundRect(context, x, y, 1.6, 1.2, 0.08, WOOD_DARK);
   roundRect(context, x + 0.12, y + 0.12, 1.36, 0.96, 0.05, "#dff5fb", LINE * 0.7);
@@ -855,6 +902,8 @@ function drawHouse(context, scene, state) {
   if (decor.lampa === "lampa:dynia") pumpkinLamp(context, 2.6, 4.05);
   else if (decor.lampa === "lampa:krysztal") crystalLamp(context, 2.6, 4.05);
   for (const object of scene.objects) {
+    // Meble po ulepszeniu (gablota — etap K6) stoją dopiero, gdy ulepszenie jest gotowe.
+    if (object.requires && !state.levels?.[object.requires]) continue;
     if (object.kind === "sleep") sleepSpot(context, object, decor.spanie || "spanie:lozko");
     else if (object.kind === "chest") chest(context, object.x, object.y);
     else if (object.kind === "tv") tv(context, object, state);
@@ -862,6 +911,7 @@ function drawHouse(context, scene, state) {
     else if (object.kind === "stove") stove(context, object.x, object.y);
     else if (object.kind === "table") kitchenTable(context, object);
     else if (object.kind === "calendar") wallCalendar(context, object.x, object.y, state.day || 1);
+    else if (object.kind === "showcase") fossilShowcase(context, object.x, object.y, state.fossils || []);
     else if (object.kind === "exit") exitDoor(context, object.x, object.y);
   }
 }

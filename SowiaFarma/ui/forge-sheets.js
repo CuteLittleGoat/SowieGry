@@ -1,0 +1,257 @@
+// Sowia Farma — arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (Analiza 9, rozdz. 7.2 i 7.4; etap K6).
+// Kuźnia: powitanie Bogny, Dziupaki, ruda i kryształy (plecak + skrzynia w domu), a pod spodem grupy — Kilof (następny
+// poziom z opisem), Herbatka z rumianku (×1 / ×5 do Skrzyni górniczej), rzeczy Wojowniczki, Czarodziejki i Poszukiwaczki
+// (broń, druga ręka, strój — od najtańszej) i amulety dla każdej klasy. Każdy wiersz: ikona, nazwa, co daje, koszt
+// z tym, ile Sówka ma rudy („masz 3”), przycisk „Wykuj” („Masz” — już w Skrzyni górniczej). Gablota: osiem dołków
+// w kolejności kolekcji — znaleziona skamieniałość z nazwą, brakująca — „???”. Okna jak reszta Farmy (`sheets.show`),
+// czynności przez czyste funkcje z sim/forge.js.
+import { dziupaki, plural, reasonText } from "../config.js";
+import { itemInfo } from "../data/items.js";
+import { FOSSILS, FOSSIL_IDS, GEAR, PICK_TEXTS, onlyFor } from "../data/mine.js";
+import { SHOPS } from "../data/npcs.js";
+import { FORGE_GROUPS, TEA, buyTea, forgeGear, forgeOffers, forgePick, oreCount } from "../sim/forge.js";
+import { iconRatio } from "./icons.js";
+import { button, el, finishRow, picture } from "./sheets.js";
+
+const PIC_PX = 40;
+
+// Rudy i kryształy z kopalni — wiersz „Ruda i kryształy” na górze arkusza Kuźni (tylko te, które Sówka ma).
+export const FORGE_ORES = Object.freeze([
+  "ruda:miedz",
+  "ruda:srebro",
+  "ruda:zloto",
+  "ruda:teczowa",
+  "krysztal:rozowy",
+  "krysztal:blekitny",
+  "krysztal:kozi",
+  "krysztal:ksiezycowy",
+]);
+
+const percent = (value) => `${Math.round(value * 100)}%`;
+
+/** Co daje rzecz kopalni — krótko, do wiersza Kuźni („obrażenia 2 · zasięg 1”). */
+export function gearEffect(id) {
+  const gear = GEAR[id];
+  if (!gear) return "";
+  const parts = [];
+  if (gear.power) parts.push(`obrażenia ${gear.power}`);
+  if (gear.slot === "bron") parts.push(`zasięg ${gear.range}`);
+  if (gear.pull) parts.push(`przyciąga łupy z ${gear.pull}`);
+  if (gear.block) parts.push(`zatrzymuje ${percent(gear.block)} ran z przodu`);
+  if (gear.hearts) parts.push(`+${gear.hearts} ${plural(gear.hearts, ["serduszko", "serduszka", "serduszek"])}`);
+  if (gear.cooldown) parts.push(`umiejętność wraca o ${percent(gear.cooldown)} szybciej`);
+  if (gear.loot) parts.push(`łupy +${percent(gear.loot)}`);
+  if (gear.light) parts.push(`widać o ${gear.light} kratki dalej`);
+  if (gear.stars) parts.push(`Gwiezdny deszcz: +${gear.stars} gwiazdka`);
+  if (gear.compass) parts.push("strzałka do drabiny");
+  if (gear.noSleep) parts.push("Sówka nie zasypia");
+  if (gear.speed) parts.push(`lot szybszy o ${percent(gear.speed)}`);
+  if (gear.goat) parts.push("kózka ma +1 serduszko");
+  return parts.join(" · ");
+}
+
+/** Koszt w Kuźni jako tekst: „300 Dziupaków + 5 × Ruda miedzi (masz 3)”. */
+export function forgeCostText(state, cost) {
+  const parts = [dziupaki(cost.money || 0)];
+  for (const [key, need] of Object.entries(cost.ore || {}))
+    parts.push(`${need} × ${itemInfo(key).name} (masz ${oreCount(state, key)})`);
+  return parts.join(" + ");
+}
+
+/** Brakujące rzeczy z wyniku `forgeCheck` jako tekst: „2 × Ruda miedzi, 1 × Kozi kryształ”. */
+const missingText = (missing = []) =>
+  missing.map(({ key, need, have }) => `${need - have} × ${itemInfo(key).name}`).join(", ");
+
+/**
+ * `ctx`: { sheets (okno — `sheets.show`), state(), items (ikony — render/items.js), toast(text), play(name),
+ * refresh() (HUD i zapis) }.
+ */
+export function createForgeSheets(ctx) {
+  const px = () => PIC_PX * iconRatio();
+  const gearPic = (id) => picture(ctx.items.gearCanvas(id, px()));
+  const itemPic = (key) => picture(ctx.items.canvasFor(key, px()));
+  const pickPic = (level) => picture(ctx.items.toolCanvas("kilof", level, null, px()));
+  // Otwarty arkusz Kuźni — po wykuciu arkusz rysuje się od nowa w tym samym miejscu listy (bez skoku na górę).
+  let shown = null;
+
+  /** Wynik kucia: dźwięk i komunikat; brak rudy — co dokładnie brakuje. → czy się udało. */
+  function settle(result, okText) {
+    if (result.ok) {
+      ctx.toast(okText);
+      ctx.play("zakup");
+    } else if (result.reason === "brak-rudy" && result.missing?.length)
+      ctx.toast(`Brakuje: ${missingText(result.missing)}. Wykopiesz je w kopalni.`);
+    else ctx.toast(reasonText(result.reason));
+    ctx.refresh();
+    return result.ok;
+  }
+
+  /** Wiersz oferty: ikona, nazwa, opis, koszt (brakuje — na czerwono), przyciski. */
+  function row(list, { id, pic, name, effect, cost, short, buttons }) {
+    const item = el("li", "farma-item");
+    item.dataset.forgeItem = id;
+    const costNode = el("span", `farma-price farma-forge-cost${short ? " is-short" : ""}`, cost);
+    item.append(
+      pic,
+      el("span", "farma-item-name", name),
+      el("span", "farma-price farma-forge-effect", effect),
+      costNode,
+    );
+    item.append(...buttons);
+    list.append(finishRow(item));
+  }
+
+  function heading(list, id, text) {
+    const node = el("li", "farma-shop-group", text);
+    node.dataset.forgeGroup = id;
+    list.append(node);
+  }
+
+  /** Arkusz Kuźni Kozy Bogny; `keep` — po wykuciu: to samo przewinięcie listy co przed chwilą. */
+  function forge(keep = false) {
+    const top = keep && shown?.body?.isConnected ? shown.body.scrollTop : 0;
+    const state = ctx.state();
+    const shop = SHOPS.kuznia;
+    const offers = forgeOffers(state);
+    const content = el("div", "farma-shop farma-forge");
+    content.append(
+      el("p", "farma-npc", `${shop.npc}: „${shop.greetings[state.day % shop.greetings.length] || shop.text}”`),
+      el("p", "farma-note", `Masz: ${dziupaki(state.money)}`),
+    );
+    const owned = FORGE_ORES.filter((key) => oreCount(state, key) > 0);
+    const ores = el(
+      "p",
+      "farma-note farma-forge-ores",
+      owned.length
+        ? `Ruda i kryształy (plecak i skrzynia): ${owned.map((key) => `${itemInfo(key).name} ${oreCount(state, key)}`).join(" · ")}`
+        : "Nie masz jeszcze rudy ani kryształów — wykopiesz je w kopalni.",
+    );
+    ores.dataset.forgeOres = String(owned.length);
+    content.append(
+      ores,
+      el(
+        "p",
+        "farma-note",
+        "Bogna bierze rudę z plecaka i ze skrzyni w domu. Wykute rzeczy czekają w Skrzyni górniczej.",
+      ),
+    );
+    const list = el("ul", "farma-items");
+
+    // Kilof: następny poziom (albo „najwyższy”).
+    heading(list, "kilof", "Kilof");
+    const pick = offers.pick;
+    const next = pick.next;
+    row(list, {
+      id: "kilof",
+      pic: pickPic(next ? next.level : pick.level),
+      name: next ? next.name : pick.name,
+      effect: next ? PICK_TEXTS[next.level] : `Masz najlepszy kilof. ${PICK_TEXTS[pick.level]}`,
+      cost: next ? `Teraz: ${pick.name}. ${forgeCostText(state, next.cost)}` : "Najwyższy poziom",
+      short: Boolean(next && !next.check.ok),
+      buttons: [
+        button(
+          next ? "Wykuj" : "Masz",
+          () => {
+            if (
+              settle(
+                forgePick(ctx.state()),
+                `${next.name} gotowy! Rozbije twardsze kamienie już na następnej wyprawie.`,
+              )
+            )
+              forge(true);
+          },
+          { disabled: !next, data: { forgeBuy: "kilof" } },
+        ),
+      ],
+    });
+
+    // Herbatka z rumianku (pas mikstur) — za same Dziupaki.
+    heading(list, "herbatka", "Na wyprawę");
+    const tea = (count) => {
+      if (settle(buyTea(ctx.state(), count), `Herbatka z rumianku × ${count} — w Skrzyni górniczej.`)) forge(true);
+    };
+    row(list, {
+      id: TEA,
+      pic: gearPic(TEA),
+      name: "Herbatka z rumianku",
+      effect: "leczy 1 serduszko · na pas mikstur",
+      cost: `${dziupaki(offers.tea.price)}${offers.tea.have ? ` · w Skrzyni górniczej: ${offers.tea.have}` : ""}`,
+      short: state.money < offers.tea.price,
+      buttons: [
+        button("Kup", () => tea(1), { data: { forgeTea: "1" } }),
+        button("×5", () => tea(5), { data: { forgeTea: "5" } }),
+      ],
+    });
+
+    // Rzeczy klas i amulety.
+    for (const group of FORGE_GROUPS) {
+      heading(list, group.id, group.name);
+      for (const offer of offers.gear.filter((entry) => entry.group === group.id)) {
+        const shared = GEAR[offer.id].classes.length > 1 && group.id !== "amulet" ? ` · ${onlyFor(offer.id)}` : "";
+        row(list, {
+          id: offer.id,
+          pic: gearPic(offer.id),
+          name: GEAR[offer.id].name,
+          effect: `${gearEffect(offer.id)}${shared}`,
+          cost: offer.owned ? "Masz — w Skrzyni górniczej" : forgeCostText(state, offer.cost),
+          short: Boolean(offer.check && !offer.check.ok),
+          buttons: [
+            button(
+              offer.owned ? "Masz" : "Wykuj",
+              () => {
+                if (settle(forgeGear(ctx.state(), offer.id), `${GEAR[offer.id].name} — czeka w Skrzyni górniczej!`))
+                  forge(true);
+              },
+              { disabled: offer.owned, data: { forgeBuy: offer.id } },
+            ),
+          ],
+        });
+      }
+    }
+    content.append(list);
+    shown = ctx.sheets.show({
+      title: shop.name,
+      content,
+      className: "is-shop is-forge",
+      actions: [{ label: "Wróć na ulicę", onClick: (done) => done() }],
+    });
+    if (top && shown?.body) shown.body.scrollTop = top;
+    return shown;
+  }
+
+  /** Arkusz „Gablota”: kolekcja skamieniałości z kopalni (osiem miejsc, brakujące — „???”). */
+  function showcase() {
+    const state = ctx.state();
+    const found = new Set(state.fossils || []);
+    const content = el("div", "farma-showcase");
+    content.append(
+      el(
+        "p",
+        "farma-note",
+        `Zebrane: ${FOSSIL_IDS.filter((id) => found.has(id)).length} z ${FOSSIL_IDS.length}. Skamieniałości trafiają się rzadko w zwykłych kamieniach (bursztynowe — w Bursztynowej strefie) i w skrzyniach bossów.`,
+      ),
+    );
+    const list = el("ul", "farma-items");
+    for (const id of FOSSIL_IDS) {
+      const has = found.has(id);
+      const item = el("li", `farma-item${has ? "" : " is-locked"}`);
+      item.dataset.fossil = id;
+      item.dataset.found = has ? "1" : "0";
+      item.append(
+        has ? itemPic(`skamienialosc:${id}`) : picture(null),
+        el("span", "farma-item-name", has ? FOSSILS[id].name : "???"),
+        el("span", "farma-price", has ? (FOSSILS[id].amber ? "w bursztynie" : "w kamieniu") : "jeszcze nie znaleziona"),
+      );
+      list.append(finishRow(item));
+    }
+    content.append(list);
+    return ctx.sheets.show({
+      title: "Gablota",
+      content,
+      className: "is-showcase",
+      actions: [{ label: "Zamknij", primary: true, onClick: (done) => done() }],
+    });
+  }
+
+  return { forge, showcase };
+}

@@ -58,6 +58,22 @@ export const SHOPS = Object.freeze({
     text: "Meble i ozdoby: gałąź do spania, hamak, tapety. Większy plecak i skrzynia.",
     greetings: Object.freeze(["Witaj, kuzynko! Mam coś miękkiego.", "Gałąź do spania? Najwygodniejsza na świecie!"]),
   },
+  // Kuźnia Kozy Bogny (Analiza 9, rozdz. 7.2; etap K6): broń, tarcze, stroje, amulety, herbatka i lepszy kilof za
+  // Dziupaki i rudę z kopalni. `mine` — otwiera się razem z kopalnią (list Wujka Romana w dniu 29 albo Ranga 2),
+  // nie według Rangi Miasteczka; `rank` — numer na kłódce zamkniętej Kuźni.
+  kuznia: {
+    name: "Kuźnia Kozy Bogny",
+    npc: "Bogna",
+    species: "koza",
+    rank: 2,
+    mine: true,
+    text: "Miecze, różdżki, bicze, tarcze, stroje i lepszy kilof — za Dziupaki i rudę z kopalni.",
+    greetings: Object.freeze([
+      "Brzdęk! Przyniosłaś rudę? Wykuję coś pięknego!",
+      "Ogień w palenisku gorący — co dziś kujemy?",
+      "Lepszy kilof rozbije nawet kamień ze złotem!",
+    ]),
+  },
   tablica: {
     name: "Tablica ogłoszeń",
     npc: null,

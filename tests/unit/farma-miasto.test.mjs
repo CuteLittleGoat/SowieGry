@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SHOPS } from "../../SowiaFarma/data/npcs.js";
-import { TOWN, shopBuilding } from "../../SowiaFarma/data/town.js";
+import { PORT_X, TOWN, shopBuilding } from "../../SowiaFarma/data/town.js";
 import { drawTown, npcGoat, npcOwl, npcWhale } from "../../SowiaFarma/render/town.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 import { hintFor } from "../../SowiaFarma/ui/texts.js";
@@ -49,7 +49,7 @@ test("ulica: każdy sklep ma budynek albo obiekt; drzwi w rzędzie fasad, przed 
     for (let x = building.x; x < building.x + building.w; x += 1) {
       assert.ok(!taken.has(x), `${building.id}: kolumna ${x}`);
       taken.add(x);
-      assert.ok(x < 29, `${building.id}: przed portem`);
+      assert.ok(x < PORT_X, `${building.id}: przed portem`);
     }
 });
 
@@ -104,6 +104,9 @@ function fakeContext() {
     rotate: noop,
     scale: noop,
     clip: noop,
+    // Palenisko Kuźni (K6) — gradient.
+    createRadialGradient: (...values) => (check(...values), { addColorStop: noop }),
+    createLinearGradient: (...values) => (check(...values), { addColorStop: noop }),
   };
 }
 

@@ -17,7 +17,7 @@ import { drawTown } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
-import { festivalToday, rank } from "../sim/economy.js";
+import { festivalToday, rank, shopOpen } from "../sim/economy.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { seasonOf } from "../config.js";
 import {
@@ -182,12 +182,14 @@ export function createWorldRenderer({
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
       // Kopalnia (etap K3): poziom i to, co na nim zrobiono (rozbite kamienie, otwarte skrzynki, drabina).
       scene.mine ? scene.version : "",
-      // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02).
-      scene.kind === "dom" ? state.day || 1 : "",
+      // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02), gablota — skamieniałości (K6).
+      scene.kind === "dom" ? `${state.day || 1}:${state.levels.gablota || 0}:${(state.fossils || []).length}` : "",
       // Ulica Sowiogrodu: zamknięte sklepy (Ranga), karteczki na tablicy, hit dnia na straganie, niebo.
       scene.kind === "miasto"
         ? [
             rank(state),
+            // Kuźnia Kozy Bogny (K6) otwiera się razem z kopalnią (nie według Rangi).
+            shopOpen(state, "kuznia") ? 1 : 0,
             state.town?.orders?.length || 0,
             state.market?.hit || "",
             state.weather?.today,

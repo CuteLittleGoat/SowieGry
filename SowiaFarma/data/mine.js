@@ -228,6 +228,26 @@ export const PICK_NAMES = Object.freeze([
   "Tęczowy kilof",
 ]);
 
+// Ulepszenie kilofa w Kuźni Kozy Bogny (etap K6; rozdz. 7.2 — „jak narzędzia w Warsztacie + ruda”): koszt poziomu
+// 1…4 (Dziupaki jak motyka w Warsztacie Pójdźki + ruda danego rodzaju). Gotowe od razu (bez czekania do rana).
+export const PICK_COSTS = Object.freeze([
+  null,
+  Object.freeze({ money: 400, ore: Object.freeze({ "ruda:miedz": 5 }) }),
+  Object.freeze({ money: 1800, ore: Object.freeze({ "ruda:srebro": 8 }) }),
+  Object.freeze({ money: 5500, ore: Object.freeze({ "ruda:zloto": 10 }) }),
+  Object.freeze({ money: 14000, ore: Object.freeze({ "ruda:teczowa": 12 }) }),
+]);
+// Co daje kilof (opis w Kuźni) — zgodnie z `rockHits` i `PICK_LUCK`.
+export const PICK_TEXTS = Object.freeze([
+  "Rozbija zwykłe kamienie, miedź, srebro i dwa kryształy.",
+  "Rozbija też kamienie ze złotem, kozie i księżycowe kryształy.",
+  "Rozbija tęczowe kamienie; o jedno uderzenie mniej.",
+  "Czasem jedna ruda albo kryształ więcej.",
+  "O dwa uderzenia mniej i czasem jedna ruda albo kryształ więcej.",
+]);
+// Złoty i tęczowy kilof: szansa na +1 rudy albo kryształu z kamienia z rudą / kryształu (sim/mine.js `breakRock`).
+export const PICK_LUCK = Object.freeze([0, 0, 0, 0.3, 0.3]);
+
 /** Ile uderzeń kilofem poziomu `pick` trzeba na kamień `rockId` (Infinity — za twardy na ten kilof). */
 export function rockHits(rockId, pick = 0) {
   const rock = ROCKS[rockId];

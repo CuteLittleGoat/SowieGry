@@ -1187,3 +1187,9 @@ button.farma-chip {
   font-weight: var(--czcionka-pogrubiona);
   list-style: none;
 }
+
+/* Kuźnia Kozy Bogny (K6): koszt, na który Sówki jeszcze nie stać (Dziupaki albo ruda) — na czerwono, bez przygaszenia. */
+.farma-forge-cost.is-short {
+  color: #c2334a;
+  opacity: 1;
+}

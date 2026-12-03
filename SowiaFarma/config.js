@@ -224,6 +224,9 @@ export const REASONS = Object.freeze({
   // Klasy premium i Abordaż (rozdz. 6.5).
   "klasa-w-butiku": "Ta klasa jest w Sowim Butiku — wyprawy z nią kupisz za Wypluffki.",
   "bez-skrzynek": "Abordaż: na tym poziomie nie ma już skrzynek.",
+  // Kuźnia Kozy Bogny (etap K6).
+  "kuznia-zamknieta": "Kuźnia otworzy się razem z kopalnią.",
+  "brak-rudy": "Za mało rudy albo kryształów — wykopiesz je w kopalni.",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";

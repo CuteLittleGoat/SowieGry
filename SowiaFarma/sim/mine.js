@@ -28,7 +28,6 @@ import {
   GOAT,
   LEVEL_SIZE,
   MAX_FOES,
-  MINE_OPEN,
   MERCHANT,
   MINE_SEEDS,
   FOREST_MUSHROOMS,
@@ -41,6 +40,7 @@ import {
   PLACE_FOES,
   MUSHROOMS,
   NUGGET,
+  PICK_LUCK,
   PLAIN_DROPS,
   POTIONS,
   PUZZLE_SYMBOLS,
@@ -56,7 +56,7 @@ import {
 } from "../data/mine.js";
 import { plantById } from "../data/plants.js";
 import { deliver } from "./bag.js";
-import { awardDecor, awardDepthDecor, rank } from "./economy.js";
+import { awardDecor, awardDepthDecor, mineOpen, rank } from "./economy.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -223,10 +223,9 @@ export function mineOf(state) {
   return state.adventure.mine;
 }
 
-/** Czy kopalnia jest otwarta: list Wujka (dzień 29) albo Ranga 2 — co pierwsze (rozdz. 3.1). */
-export function mineOpen(state) {
-  return Boolean(state.adventure?.mine?.unlocked) || state.day >= MINE_OPEN.day || rank(state) >= MINE_OPEN.rank;
-}
+// Czy kopalnia jest otwarta (list Wujka w dniu 29 albo Ranga 2) — od etapu K6 w sim/economy.js (razem z kopalnią
+// otwiera się Kuźnia i gablota w Stolarni); tu — ten sam eksport dla reszty gry.
+export { mineOpen };
 
 /** Otwarcie kopalni (list Wujka z kluczem i starym kilofem). → true, gdy właśnie się otworzyła. */
 export function unlockMine(state) {
@@ -1070,7 +1069,14 @@ export function breakRock(state, index) {
   const drops = [];
   const info = ROCKS[rock.kind];
   const deep = level.zone.index >= 2 ? 1 : 0;
-  if (info.drop) drops.push([info.drop, 1 + deep + (info.drop.startsWith("ruda:") ? stats.oreBonus : 0)]);
+  // Złoty i tęczowy kilof z Kuźni (K6): czasem +1 rudy albo kryształu (osobne ziarno — reszta łupów bez zmian).
+  const pick = mineOf(state).pick;
+  const lucky =
+    PICK_LUCK[pick] > 0 &&
+    /^(ruda|krysztal):/.test(info.drop || "") &&
+    createRng(`${level.key}:kilof:${index}`).chance(PICK_LUCK[pick]);
+  if (info.drop)
+    drops.push([info.drop, 1 + deep + (info.drop.startsWith("ruda:") ? stats.oreBonus : 0) + (lucky ? 1 : 0)]);
   else drops.push(...plainDrops(rng, state, run, level));
   if (level.dark) for (const drop of drops) if (!drop[0].startsWith("skamienialosc:")) drop[1] *= 2;
   grant(state, run, drops);

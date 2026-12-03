@@ -625,3 +625,82 @@ test("Lochy K5b: wyprawa do lochów, szkodniki zamku, dawne monety, Królowa Msz
   expect(mine.last.place).toBe("lochy");
   expect(errors).toEqual([]);
 });
+
+/** Ulica Sowiogrodu: Sówka przed drzwiami sklepu, stuknięcie fasady palcem. */
+async function tapShop(page, shopId) {
+  const door = await farm(
+    page,
+    (id) => window.SowiaFarma.scene().buildings.find((item) => item.shop === id).door,
+    shopId,
+  );
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), door);
+  await clickTile(page, door[0], door[1] - 1);
+}
+
+test("Kuźnia K6: zamknięta przed kopalnią, kucie za Dziupaki i rudę, kilof, herbatka; gablota ze skamieniałościami w chatce", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  await farm(page, () => window.SowiaFarma.enter("miasto"));
+  // Przed listem Wujka (dzień 29) Kuźnia zamknięta — kłódka i komunikat, bez arkusza.
+  await tapShop(page, "kuznia");
+  expect(await farm(page, () => window.SowiaFarma.sheetOpen())).toBe(false);
+  await expect(toastChip("otworzy się razem z kopalnią")).toBeVisible({ timeout: 12000 });
+  await farm(page, () => {
+    window.SowiaFarma.setDay(30);
+    window.SowiaFarma.setMoney(2000);
+    window.SowiaFarma.give("ruda:miedz", 5);
+  });
+  await tapShop(page, "kuznia");
+  await expect(sheet.getByRole("heading", { name: "Kuźnia Kozy Bogny" })).toBeVisible();
+  await expect(sheet.locator("[data-forge-group]")).toHaveCount(6);
+  await expect(sheet.locator("[data-forge-ores]")).toHaveAttribute("data-forge-ores", "1");
+  await expect(sheet.locator("[data-forge-ores]")).toContainText("Ruda miedzi 5");
+  // Miedziany miecz: 300 Dziupaków + 5 rudy miedzi — od razu w Skrzyni górniczej.
+  await sheet.locator('[data-forge-buy="bron:miecz-miedziany"]').click();
+  await expect(toastChip("Miedziany miecz — czeka w Skrzyni górniczej")).toBeVisible({ timeout: 12000 });
+  await expect(sheet.locator('[data-forge-buy="bron:miecz-miedziany"]')).toBeDisabled();
+  let mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.stash["bron:miecz-miedziany"]).toBe(1);
+  let saved = await farm(page, () => window.SowiaFarma.state());
+  expect(saved.money).toBe(1700);
+  expect(saved.bag["ruda:miedz"]).toBeUndefined();
+  // Kilof: bez rudy — co brakuje; z rudą — miedziany kilof, w wierszu następny (srebrny, na czerwono).
+  await sheet.locator('[data-forge-buy="kilof"]').click();
+  await expect(toastChip("Brakuje: 5 × Ruda miedzi")).toBeVisible({ timeout: 12000 });
+  await farm(page, () => window.SowiaFarma.give("ruda:miedz", 5));
+  await sheet.locator('[data-forge-buy="kilof"]').click();
+  await expect(toastChip("Miedziany kilof gotowy")).toBeVisible({ timeout: 12000 });
+  expect((await farm(page, () => window.SowiaFarma.mine())).pick).toBe(1);
+  await expect(sheet.locator('[data-forge-item="kilof"]')).toContainText("Srebrny kilof");
+  await expect(sheet.locator('[data-forge-item="kilof"] .farma-forge-cost')).toHaveClass(/is-short/);
+  // Herbatka z rumianku ×5 — za same Dziupaki.
+  await sheet.locator('[data-forge-tea="5"]').click();
+  mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.stash["mikstura:herbatka"]).toBe(5);
+  saved = await farm(page, () => window.SowiaFarma.state());
+  expect(saved.money).toBe(1700 - 400 - 300);
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  await expect(sheet).toHaveCount(0);
+
+  // Gablota (ulepszenie ze Stolarni) w chatce: stuknięcie — kolekcja skamieniałości, brakujące „???”.
+  await farm(page, () => {
+    window.SowiaFarma.setLevel("gablota", 1);
+    window.SowiaFarma.mineSetFossils(["muszla-humbaka", "slimak-amonit"]);
+    window.SowiaFarma.enter("dom");
+  });
+  const showcase = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "showcase"));
+  expect([showcase.x, showcase.y]).toEqual([5, 3]);
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), [showcase.x, showcase.y]);
+  await clickTile(page, showcase.x, showcase.y);
+  await expect(sheet.getByRole("heading", { name: "Gablota" })).toBeVisible();
+  await expect(sheet).toContainText("Zebrane: 2 z 8");
+  await expect(sheet.locator('[data-found="1"]')).toHaveCount(2);
+  await expect(sheet.locator('[data-found="0"]').first()).toContainText("???");
+  await sheet.locator("[data-modal-actions]").getByRole("button", { name: "Zamknij" }).click();
+  await expect(sheet).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

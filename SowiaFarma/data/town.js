@@ -7,12 +7,17 @@
 // Rzędy: 0–2 niebo i dachy (zajęte), 3–4 fasady sklepów (drzwi w rzędzie 4), 5–7 bruk (wolny), 8 skrzynki z kwiatami
 // (zajęte). Budynki mają `shop` — identyfikator sklepu z SHOPS (data/npcs.js); obiekty: farmSign (drogowskaz na farmę),
 // board (tablica ogłoszeń), stall (stragan targu), whale (humbak Henio — też targ).
+//
+// Etap K6 (Kuźnia Kozy Bogny): Kuźnia stoi za Gniazdkiem (kolumny 29–32), a port przesunął się o 5 kolumn w prawo —
+// nabrzeże zaczyna się w kolumnie PORT_X (rysunki portu w render/town.js liczą wszystko od PORT_X).
 
 export const TOWN_H = 9;
-export const TOWN_W = 36;
+export const TOWN_W = 41;
+// Pierwsza kolumna nabrzeża (2 kolumny kamienia), dalej woda z pomostem.
+export const PORT_X = 34;
 
-const shop = (id, x, name) =>
-  Object.freeze({ id, shop: id, name, x, y: 0, w: 4, h: 5, door: Object.freeze([x + 2, 4]) });
+const shop = (id, x, name, doorX = x + 2) =>
+  Object.freeze({ id, shop: id, name, x, y: 0, w: 4, h: 5, door: Object.freeze([doorX, 4]) });
 
 export const TOWN = Object.freeze({
   id: "miasto",
@@ -31,20 +36,22 @@ export const TOWN = Object.freeze({
     shop("stolarnia", 14, "Stolarnia Puchacza"),
     shop("kwiaciarnia", 19, "Kwiaciarnia Płomykówki"),
     shop("gniazdko", 24, "Przytulne Gniazdko"),
+    // Drzwi Kuźni są po prawej stronie fasady (rysunek `drawForge` — render/art/mine.js), z lewej palenisko w oknie.
+    shop("kuznia", 29, "Kuźnia Kozy Bogny", 32),
   ]),
   objects: Object.freeze([
     Object.freeze({ id: "na-farme", kind: "farmSign", name: "Na farmę", x: 0, y: 5, w: 1, h: 1 }),
     Object.freeze({ id: "tablica", kind: "board", name: "Tablica ogłoszeń", x: 6, y: 3, w: 2, h: 2 }),
-    Object.freeze({ id: "stragan", kind: "stall", name: "Targ w porcie", x: 29, y: 3, w: 2, h: 2 }),
-    Object.freeze({ id: "henio", kind: "whale", name: "Humbak Henio", x: 34, y: 5, w: 2, h: 2 }),
+    Object.freeze({ id: "stragan", kind: "stall", name: "Targ w porcie", x: PORT_X, y: 3, w: 2, h: 2 }),
+    Object.freeze({ id: "henio", kind: "whale", name: "Humbak Henio", x: PORT_X + 5, y: 5, w: 2, h: 2 }),
   ]),
-  // Woda w porcie (zajęta) — wokół pomostu (rzędy 5–6, kolumny 31–33).
+  // Woda w porcie (zajęta) — wokół pomostu (rzędy 5–6, kolumny PORT_X + 2 … PORT_X + 4).
   water: Object.freeze([
-    Object.freeze({ x: 31, y: 3, w: 5, h: 2 }),
-    Object.freeze({ x: 31, y: 7, w: 5, h: 1 }),
-    Object.freeze({ x: 34, y: 5, w: 2, h: 2 }),
+    Object.freeze({ x: PORT_X + 2, y: 3, w: 5, h: 2 }),
+    Object.freeze({ x: PORT_X + 2, y: 7, w: 5, h: 1 }),
+    Object.freeze({ x: PORT_X + 5, y: 5, w: 2, h: 2 }),
   ]),
-  pier: Object.freeze({ x: 31, y: 5, w: 3, h: 2 }),
+  pier: Object.freeze({ x: PORT_X + 2, y: 5, w: 3, h: 2 }),
   trees: Object.freeze([]),
   entry: Object.freeze({ x: 1, y: 6 }),
   // Drogowskaz „Do Sowiogrodu” na farmie — po powrocie Sówka staje przed nim.

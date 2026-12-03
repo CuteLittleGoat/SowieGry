@@ -181,7 +181,16 @@ test("ulepszenia: poziomy w kolejności (każdy droższy), koszty wskazują istn
 });
 
 test("miasteczko, listy wujka i stworzenia: sklepy z rangą, prezenty istnieją, furtka walki zamknięta", () => {
-  assert.deepEqual(Object.keys(SHOPS), ["kozy", "targ", "warsztat", "stolarnia", "kwiaciarnia", "gniazdko", "tablica"]);
+  assert.deepEqual(Object.keys(SHOPS), [
+    "kozy",
+    "targ",
+    "warsztat",
+    "stolarnia",
+    "kwiaciarnia",
+    "gniazdko",
+    "kuznia",
+    "tablica",
+  ]);
   assert.equal(SHOPS.kwiaciarnia.rank, 2);
   assert.ok(CUSTOMERS.length >= 10);
   const ids = new Set();

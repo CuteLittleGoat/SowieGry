@@ -32,6 +32,7 @@ import {
   itemInfo,
   qualityMultiplier,
 } from "../data/items.js";
+import { MINE_OPEN } from "../data/mine.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
@@ -246,11 +247,20 @@ function pay(state, cost) {
 const levelOf = (state, id) => state.levels[id] || 0;
 const pendingLevel = (state, id) => state.pending.find((entry) => entry.id === id)?.level ?? null;
 
-/** Czy ulepszenie spełnia warunki (sklep otwarty, wymagane poziomy). */
+/**
+ * Czy kopalnia jest otwarta: list Wujka (dzień 29) albo Ranga 2 — co pierwsze (Analiza 9, rozdz. 3.1). Razem z nią
+ * otwiera się Kuźnia Kozy Bogny i gablota w Stolarni (etap K6). sim/mine.js eksportuje tę samą funkcję dalej.
+ */
+export function mineOpen(state) {
+  return Boolean(state.adventure?.mine?.unlocked) || state.day >= MINE_OPEN.day || rank(state) >= MINE_OPEN.rank;
+}
+
+/** Czy ulepszenie spełnia warunki (sklep otwarty, wymagane poziomy; `mine` — kopalnia otwarta). */
 export function upgradeAvailable(state, id) {
   const upgrade = UPGRADES[id];
   if (!upgrade) return false;
   if (rank(state) < (SHOPS[upgrade.shop]?.rank || 0)) return false;
+  if (upgrade.mine && !mineOpen(state)) return false;
   return Object.entries(upgrade.requires || {}).every(([need, level]) => levelOf(state, need) >= level);
 }
 
@@ -294,8 +304,9 @@ export function applyPending(state) {
 
 // ---------- Sklepy ----------
 
-/** Czy sklep jest otwarty (Ranga Miasteczka). */
-export const shopOpen = (state, shopId) => rank(state) >= (SHOPS[shopId]?.rank ?? Infinity);
+/** Czy sklep jest otwarty (Ranga Miasteczka; Kuźnia — razem z kopalnią). */
+export const shopOpen = (state, shopId) =>
+  SHOPS[shopId]?.mine ? mineOpen(state) : rank(state) >= (SHOPS[shopId]?.rank ?? Infinity);
 
 /** Nasiona w Kozim Sklepiku: odblokowane rośliny pola i ogrodu tej pory roku + szklarniowe (po naprawie szklarni). */
 function seedOffers(state) {

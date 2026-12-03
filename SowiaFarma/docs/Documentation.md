@@ -68,9 +68,11 @@ SowiaFarma/
   sim/mine.js           kopalnia (K1): stan, ekwipunek, wyprawa, generator poziomów, wydarzenia, łupy, Iskierki, koniec
   sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
   sim/combat.js         walka w kopalni (K4): ruch i ataki ciem, ostrzeżenie, rany, ataki klas, gwiazdki, umiejętności
+  sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
+  ui/forge-sheets.js    arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (K6)
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
@@ -103,7 +105,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
@@ -168,7 +170,8 @@ Elementy (`<main class="farma" data-farma>`):
   „Najpierw wybierz klasę.”, `zly-slot` „To tu nie pasuje.”, `inna-klasa` „Ta klasa tego nie użyje.”, `brak-wyprawy`
   „Nie ma wyprawy w toku.”, `nic-tu-nie-ma` „Tu nic nie ma.”, `za-twardy` „Za twardy kamień — ulepsz kilof w Kuźni.”,
   `zla-kolejnosc` „Nie ta kolejność — spójrz jeszcze raz na rysunek na ścianie.”, `pelne-serduszka` „Serduszka są
-  pełne.”.
+  pełne.”. Kuźnia (K6): `kuznia-zamknieta` „Kuźnia otworzy się razem z kopalnią.”, `brak-rudy` „Za mało rudy albo
+  kryształów — wykopiesz je w kopalni.”.
 - `plural(n, [1, 2–4, 5+])` (polska liczba mnoga, 12–14 → forma 3), `DZIUPAKI_FORMS`, `dziupaki(n)` → „1 240 Dziupaków”
   (`Intl.NumberFormat("pl-PL")` — odstęp tysięcy od 5 cyfr).
 
@@ -345,6 +348,7 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 | `dom`          | stolarnia | expansion | —             | 1: 1200; 2: 4000 + 10 dow. warzyw; 3: 9000 + 15 dow. kwiatów; 4: 18000 + 10 dow. roślin szklarniowych                                                     |
 | `antena`       | stolarnia | flag      | dom ≥ 1       | 1: 2500                                                                                                                                                   |
 | `podstawki`    | stolarnia | flag      | dom ≥ 1       | 1: 1200                                                                                                                                                   |
+| `gablota`      | stolarnia | flag      | kopalnia      | 1: 1500 + 10 dow. warzyw (K6: `mine: true` — w ofercie dopiero przy otwartej kopalni)                                                                     |
 | `plecak`       | gniazdko  | level     | —             | 1: 1000; 2: 3000; 3: 8000                                                                                                                                 |
 | `pasek`        | gniazdko  | flag      | —             | 1: 1500                                                                                                                                                   |
 | `skrzynia`     | gniazdko  | flag      | —             | 1: 2500                                                                                                                                                   |
@@ -362,7 +366,8 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 - `data/npcs.js`: `TOWN_NAME = "Sowiogród"`, `UNCLE = "Wujek Roman"` (właściciel farmy — humbak w podróży dookoła
   świata; decyzja 2026-12-01, wcześniej ciocia Uszatka Ula), `SHOPS` — `kozy` (Kozi Sklepik, Klementyna, ranga 0), `targ` (Targ
   w porcie, humbak Henio, 0), `warsztat` (Pójdźka Pola, 0), `stolarnia` (Puchacz Bartek, 0), `kwiaciarnia` (Płomykówka
-  Flora, 2), `gniazdko` (Przytulne Gniazdko, Uszatka Ola, 1), `tablica` (0); każdy z `species` (gatunek z
+  Flora, 2), `gniazdko` (Przytulne Gniazdko, Uszatka Ola, 1), `kuznia` (Kuźnia Kozy Bogny, Bogna, `koza`, `rank: 2`,
+  **`mine: true`** — otwiera się razem z kopalnią, K6; rozdz. 9n), `tablica` (0); każdy z `species` (gatunek z
   `shared/world/species.js` — mieszkańcy bez nowych rysunków), `text`, `greetings`. `CUSTOMERS` — 11 klientów zamówień
   (kózki Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka i mieszkańcy) z powodem („na urodziny”). `weatherQuip(weather)`.
 - `data/letters.js`: `LETTERS` — `list-1` (dzień 1, „Kochana Sówko!”), `list-2` (2, rośliny rosną nocą), `list-3` (3,
@@ -407,7 +412,8 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
 
 - **Dom** — `houseScene(level)`: pokoje po `ROOM_W = 8` kafelków obok siebie (szerokość `8 × (poziom + 1)`), wysokość
   `HOUSE_H = 9` (`HOUSE_WALLS = 3` rzędy ściany, rzędy 3–7 podłoga, rząd 8 przednia ściana). Pokoje (`DOM_NAMES`):
-  Chatka (x 0–7: okno z parapetem, `spanie` (0, 3) 2 × 2, `skrzynia` (7, 3), `wyjscie` (3, 8)), Duży pokój (x 8–15: półka,
+  Chatka (x 0–7: okno z parapetem, `spanie` (0, 3) 2 × 2, `skrzynia` (7, 3), `wyjscie` (3, 8), `gablota` (5, 3) 2 × 1
+  — `kind: "showcase"`, `requires: "gablota"`: stoi dopiero po ulepszeniu w Stolarni, K6), Duży pokój (x 8–15: półka,
   obrazek z sówką, `telewizor` (13, 3) 2 × 1, `fotel` (9, 5) 2 × 1), Kuchnia (x 16–23: okno z parapetem, półeczka ze
   słoikami, `kuchenka` (22, 3), `stol` (18, 5) 2 × 1), Strych (x 24–31: skosy dachu, okno w dachu, półka), Oranżeria
   (x 32–39: szklana ściana, kamienna podłoga). `HOUSE_SLOT_TILES` — kafelki miejsc z `DOM_SLOTS`: `parapet-1…4` (2–5, 2),
@@ -423,13 +429,16 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
 
 ### 5.7. Ulica Sowiogrodu (`data/town.js`, etap F5)
 
-`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), 36 × 9 kafelków, przewijana w bok (makieta C). Rzędy: 0–2 niebo
-i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4), 5–7 bruk (wolny), 8 skrzynki z kwiatami (zajęte —
-ostatni rząd). `buildings` — sklepy (`{id, shop, name, x, y: 0, w: 4, h: 5, door: [x + 2, 4]}`): Kozi Sklepik (x 1),
-Warsztat Pójdźki (9), Stolarnia Puchacza (14), Kwiaciarnia Płomykówki (19), Przytulne Gniazdko (24). `objects`:
-`farmSign` „Na farmę” (0, 5), `board` tablica ogłoszeń (6, 3) 2 × 2, `stall` stragan targu (29, 3) 2 × 2 na nabrzeżu,
-`whale` humbak Henio (34, 5) 2 × 2 w wodzie. `water` — prostokąty wody w porcie (zajęte; `spotAt` → `wall`) wokół
-`pier` — pomostu (31–33 × 5–6, wolny). `entry` (1, 6) — Sówka po wejściu; `door` (10, 24) — drogowskaz na farmie (po
+`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **41 × 9** kafelków (`TOWN_W = 41`, `TOWN_H = 9`; do etapu K6 —
+36), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
+5–7 bruk (wolny), 8 skrzynki z kwiatami (zajęte — ostatni rząd). `buildings` — sklepy z pomocnika `shop(id, x, name,
+doorX = x + 2)` → `{id, shop, name, x, y: 0, w: 4, h: 5, door: [doorX, 4]}`: Kozi Sklepik (x 1), Warsztat Pójdźki (9),
+Stolarnia Puchacza (14), Kwiaciarnia Płomykówki (19), Przytulne Gniazdko (24), **Kuźnia Kozy Bogny (29, drzwi
+w kolumnie 32 — po prawej stronie fasady)**. **`PORT_X = 34`** — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
+woda); wszystko w porcie liczy się od niej. `objects`: `farmSign` „Na farmę” (0, 5), `board` tablica ogłoszeń (6, 3)
+2 × 2, `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
+`water` — prostokąty wody w porcie (zajęte; `spotAt` → `wall`): (`PORT_X + 2`, 3) 5 × 2, (`PORT_X + 2`, 7) 5 × 1,
+(`PORT_X + 5`, 5) 2 × 2 — wokół `pier` — pomostu (`PORT_X + 2` … `PORT_X + 4` × 5–6, wolny). `entry` (1, 6) — Sówka po wejściu; `door` (10, 24) — drogowskaz na farmie (po
 powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek sklepu.
 
 ## 6. Symulacja (`sim/`, `state.js`, `creatures.js`)
@@ -442,7 +451,7 @@ powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek s
   money: 50,
   weather: { today, upcoming: [3 dni], history: [≤ 14 dni] },
   levels: { konewka, motyka, sierp, worek, huhu, plot, skrzynka, kompostownik, beczka, kroplowka, pole, ogrod,
-            szklarnia, palmiarnia, akwarium, trzmiele, dom, antena, podstawki, plecak, pasek, skrzynia },
+            szklarnia, palmiarnia, akwarium, trzmiele, dom, antena, podstawki, gablota, plecak, pasek, skrzynia },
   pending: [{ id, level }],                          // zamówione ulepszenia (gotowe rano)
   areas: { pole: {w, h, tiles}, ogrod, szklarnia, palmiarnia: {slots}, staw: {slots}, dom: {slots} },
   can: 10,                                           // woda w konewce
@@ -578,9 +587,12 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
   poza łupami z kopalni — te tylko pojedynczo),
   `shipToBox` (wymaga skrzynki), `payBox` (noc). Liczniki `town.sold`, `stats.soldTotal`, `stats.earned` + odblokowania.
 - Płacenie: `canPay(state, cost)` → `{ok, missing}`, `countCategory`, `pay` (kategorie: najpierw najniższa jakość).
-- Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`), `nextUpgrade`, `orderUpgrade` (płatność od razu,
+- Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`; `mine: true` — tylko przy `mineOpen`, K6), `nextUpgrade`, `orderUpgrade` (płatność od razu,
   `pending`; powody `w-drodze`, `zablokowane`, `juz-jest`, `za-malo-dziupakow`, `brak-plonow`), `applyPending` (noc).
-- Sklepy: `shopOpen`, `shopOffers(state, shop)` → oferty `{key, name, price, kind: item|upgrade|decor, …}` (Kozi Sklepik —
+- Kopalnia: `mineOpen(state)` (od K6 tutaj; `sim/mine.js` eksportuje ją dalej) — `adventure.mine.unlocked` albo
+  `day ≥ MINE_OPEN.day` (29) albo ranga ≥ `MINE_OPEN.rank` (2).
+- Sklepy: `shopOpen(state, shopId)` — sklep z `mine` (Kuźnia) → `mineOpen(state)`, inne → `rank(state) ≥ SHOPS[shop].rank`
+  (nieznany sklep — zamknięty); `shopOffers(state, shop)` (Kuźnia — pusta lista; jej oferta jest w `sim/forge.js`) → oferty `{key, name, price, kind: item|upgrade|decor, …}` (Kozi Sklepik —
   nasiona odblokowanych roślin tej pory roku + szklarniowe, nawozy z ceną i rangą; Kwiaciarnia — sadzonki; Warsztat —
   zraszacze, strachy; Gniazdko — meble; każdy sklep — swoje ulepszenia z następnym poziomem i kosztem), `upgradeName`
   („Miedziana konewka”, „Pole 6 × 4 (24)”, „Naprawa szklarni (8 miejsc)”, „Duży pokój”), `buy` (przedmiot / mebel /
@@ -911,7 +923,8 @@ doniczka stoi dnem na desce (uwaga D1a). Kolory: tapety `WALLPAPERS` (brak `#f6e
   rozwidlonych podpórkach, z liśćmi), hamak (dwa słupki, żółta tkanina), gniazdo z mchu, poduszka-chmurka (śpiące
   oczka); `chest` (wieko, okucia, złoty zamek), `tv` (szafka, antenka, ekran z humbakiem i ikoną pogody na jutro),
   `armchair` (zielona kanapa z różową poduszką), `stove` (kuchenka z garnkiem i parą), `kitchenTable` (okrągły stół
-  z obrusem i wazonikiem, dwa stołki), `exitDoor` (wycieraczka, uchylone drzwi z trawą za nimi, strzałka w dół),
+  z obrusem i wazonikiem, dwa stołki), `fossilShowcase` (gablota na skamieniałości — rozdz. 9n.4; obiekt z `requires`
+  rysuje się tylko przy `state.levels[requires]`), `exitDoor` (wycieraczka, uchylone drzwi z trawą za nimi, strzałka w dół),
   `pumpkinLamp` (lampa-dynia ze światłem), `rug` (okrągły różowy albo „w marchewki”), `owlPicture` (obrazek z sówką), `unclePortrait(ctx, x, y)` (portret Wujka Romana — decyzja 2026-12-01: ramka
   1,25 × 1,05 kafelka, tło `#cdeefa` z morzem `#7cc8e8`, humbak `#5b7fc9` z jasnym prążkowanym brzuchem, oko, uśmiech,
   rumieniec, wąsy, słomkowy kapelusz `#e8c86a` z czerwoną wstążką, mała fontanna).
@@ -932,15 +945,24 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
 - **Niebo i morze** (`skyAndSea`): kolor nieba według pogody (jak za oknem we wnętrzach), słońce przy pogodzie
   słonecznej, chmurki co 7 kafelków (szare w deszcz i burzę), pas morza `#5cc8e8` i zielone wzgórza na horyzoncie.
 - **Bruk** (`cobbles`): owalne kamienie w dwóch odcieniach (z ziarnem kafelka `hash`), krawężnik pod fasadami;
-  pas trawy za sklepami; **latarnie** w przerwach między sklepami (kolumny 5, 8, 13, 18, 23, 28).
+  pas trawy za sklepami (do `PORT_X`); **latarnie** w przerwach między sklepami (`LAMPS`: kolumny 5, 8, 13, 18, 23, 28, 33).
 - **Sklepy** (`facade` według `SHOP_LOOKS`): ściana, dach (trójkąt), markiza w paski (Kozi Sklepik — zielono-biała,
   Kwiaciarnia — różowo-biała), szyld z nazwą (Fredoka 0,3 kafelka: „Kozi Sklepik”, „Warsztat”, „Stolarnia”,
   „Kwiaciarnia”, „Gniazdko”), okno wystawowe z parapetem, drzwi; w otwartym sklepie w drzwiach stoi mieszkaniec:
-  `npcGoat` (koza Klementyna — tułów z fartuszkiem, główka `goatHead` z białym kosmykiem, zielona chustka),
+  `npcGoat(context, x, y, { apron = "#7cc96a", scarf = "#3fae6a" })` (koza Klementyna — tułów z fartuszkiem
+  w kolorze `apron` (null — bez fartuszka), główka `goatHead` z białym kosmykiem, chustka w kolorze `scarf`),
   `npcOwl(kind)` w kolorach gatunków (`OWLS`: Pójdźka Pola — mała, z białymi kropkami; Puchacz Bartek — duży,
   z uszami i pomarańczowymi oczami, zielony fartuch; Płomykówka Flora — sercowata twarz, wianek; Uszatka Ola —
-  długie uszy, czerwony szalik). Sklep zamknięty (`SHOPS[shop].rank` > `rank(state)`): deski na krzyż i złota kłódka
-  z numerem potrzebnej rangi.
+  długie uszy, czerwony szalik). Sklep zamknięty (`!shopOpen(state, shop)`): **`closedDoor(context, cx, need)`** —
+  dwie deski `COLORS.wood` na krzyż (obrót ±0,5 rad wokół (cx; 3,95), 1,0 × 0,14) i złota kłódka (`COLORS.gold`,
+  (cx − 0,25; 3,75) 0,5 × 0,42, pałąk — półokrąg r 0,16, kreska 0,06 `INK`) z numerem potrzebnej rangi (0,26).
+- **Kuźnia Kozy Bogny** (K6, `forgeFacade(context, building, open, need)`, `FORGE_H = 4`): cień pod budynkiem,
+  rysunek `drawForge(context, x, 4.95, w, 4, { open })` z `render/art/mine.js` (rozdz. 9d.1; zamknięta — wygaszone
+  palenisko) postawiony na krawężniku jak fasady innych sklepów; zimą `roofSnowCap` na trójkącie dachu ((x − 0,2;
+  okap), (x + w/2; 4,95 − 4 − 0,2), (x + w + 0,2; okap), okap = 4,95 − 4 × 0,62) i `icicles` (max(3, round(w × 1,5))).
+  Środek drzwi `cx = x + w − 0,85`: otwarta — `npcGoat(cx, 4.9, { apron: null, scarf: "#e8465a" })` (Koza Bogna
+  w czerwonej chustce) i `forgeApron(cx, 4.9)` (skórzany fartuch); zamknięta — `closedDoor(cx, 2)`. W `drawTown`
+  budynek ze sklepem `kuznia` rysuje `forgeFacade`, reszta — `facade`; `open = shopOpen(state, building.shop)`.
 - **Tablica ogłoszeń** (`noticeBoard`): drewniana, z korkiem, karteczki (najwyżej 4) według liczby zamówień, napis
   „Ogłoszenia”. **Drogowskaz** „Farma” ze strzałką w lewo.
 - **Port** (`quayAndPier`, `stall`, `npcWhale`): kamienne nabrzeże, woda z falami, pomost z desek z palami, stragan
@@ -966,6 +988,10 @@ Ikony rysuje ten sam zestaw co rośliny (`render/art/kit.js`: kontur `INK #3b2f4
     w kolorze metalu, tulejka-elipsa, połysk;
   - sierp: rączka (0,24; 0,62) → (0,36; 0,92), ostrze-półksiężyc — łuk zewnętrzny (0,52; 0,46) r 0,32 od 0,86π do 2,08π
     i wewnętrzny (0,56; 0,52) r 0,22 z powrotem, metal poziomu, połysk;
+  - kilof (K6 — arkusz Kuźni, `pickaxe`): trzonek `WOOD` (0,26; 0,9) → (0,6; 0,28) grubości 0,07, ostrze-półksiężyc
+    w kolorze metalu poziomu (`metalFill`) — krzywe kwadratowe (0,12; 0,52) → przez (0,48; 0,02) do (0,94; 0,36)
+    i z powrotem przez (0,56; 0,22), obejma — elipsa (0,58; 0,26) 0,07 × 0,06 (jednolity metal przyciemniony o 15%),
+    połysk; poziom 0 (stary kilof Wujka) — dwie plamki rdzy `#b5713e` (0,28; 0,36) i (0,78; 0,26);
   - za Wypluffki (z błyskiem — dwie czteroramienne gwiazdki `#fff6e3` i `#ffd43b` w lewym górnym rogu):
     `konewka-czajniczek` — różowy czajniczek `#ffb3c7` w białe kropki, pokrywka `#ff8fb1` ze złotą gałką, ucho z lewej,
     dzióbek z prawej; `konewka-humbak` — humbak `#4d9de0` z jasnym brzuchem w prążki, płetwą ogonową z lewej, okiem
@@ -1037,8 +1063,8 @@ x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) 
   festyn; powody `nie-dzis`, `juz-jest`, `brak-plonow`), ranga w górę i odblokowania. Noc dodaje zdarzenie `festival`
   (karta „Poranek”: „🎪 Dziś Święto Kwiatów w Sowiogrodzie! Flora czeka przy straganie w porcie.”), pogoda w dzień
   festynu — zawsze słońce. Na ulicy (`render/town.js` — `festivalDecor`): girlandy z chorągiewek `BUNTING` między
-  latarniami `LAMPS` (krzywa kwadratowa, zwis 0,35 kafelka), lampiony na latarniach, baner z nazwą nad portem (x 29,6,
-  szer. 4,6), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
+  latarniami `LAMPS` (krzywa kwadratowa, zwis 0,35 kafelka), lampiony na latarniach, baner z nazwą nad portem (x
+  `PORT_X + 0,6` = 34,6, szer. 4,6; napis w x `PORT_X + 2,9`), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
   nagroda, „Oddaj” `data-join`, przycisk „Targ w porcie”), podpowiedź na ulicy: „Dziś Święto Kwiatów! Stuknij stragan
   w porcie — Flora na Ciebie czeka.” Zapis: `town.festivals` — tylko wpisy `true`.
 - **Zadania od Wujka Romana** (`sim/tutorial.js`): `GOALS` po kolei — `kopanie` (4 przekopane grządki na polu i w ogrodzie
@@ -1145,7 +1171,7 @@ item, recent}`.
     `actOnArea` (przedmiot z paska: nawóz / urządzenie; ręczne narzędzie; automatyczne), drzwi → `enterScene`,
     studnia i beczka → `refill`, drogowskaz → miasteczko, we wnętrzu: miejsce do spania → „Kończysz
     dzień?”, skrzynia → `sheets.chest()`, telewizor → prognoza, drzwi na dole → `leaveScene()`, kuchenka i stół →
-    „Kuchnia czeka na przepisy Śnieżnej…”, fotel → „Ulubiony fotel Wujka Romana…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
+    „Kuchnia czeka na przepisy od mieszkańców Sowiogrodu…” (gotowanie — etap 4, szkic w `Analizy/ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`), fotel → „Ulubiony fotel Wujka Romana…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
     wszystkie plony do skrzynki, kompostownik → kompost, brama → „Wujek Roman prosił…”.
   - **Przeciąganie**: start → przelot na pierwszy kafelek, każdy nowy kafelek pod palcem → `enqueue`; czynność ustala
     pierwsza udana grządka (`drag.tool`) i jest powtarzana na kolejnych; szkodniki po drodze — „Hu-hu!”. **Kamera stoi
@@ -1293,7 +1319,7 @@ machające `sin(14 t)`, dziób `dziobek`) przelatuje od prawej do lewej w pierws
 day)` (`render/interior.js`): kartka 1,3 × 1,55 kafelka z paskiem w kolorze pory roku (`CALENDAR_COLORS`: wiosna
    `#7cc96a`, lato `#f4c542`, jesień `#ff9d4d`, zima `#8fc3ea`), dwa kółka zawieszki, duży numer dnia pory roku
    (Fredoka 700, 0,62), „z 28” i kreska postępu pory roku. Klucz tła wnętrza (`render/world.js`) zawiera dzień farmy
-   dla domu — kalendarz zmienia się co rano. Stuknięcie → `sheets.calendar()`: tytuł „Kalendarz · Pora”, „Dzień N ·
+   dla domu — kalendarz zmienia się co rano (od K6: `dzień:poziom gabloty:liczba skamieniałości`). Stuknięcie → `sheets.calendar()`: tytuł „Kalendarz · Pora”, „Dzień N ·
    Pora — K. dzień pory roku”, zmiana pory roku (`data-calendar-change` = dni do zmiany): „Lato za 28 dni — od dnia 29.”
    albo „Jutro zaczyna się lato (dzień 29)!”, najbliższy festyn („Święto Kwiatów: za 9 dni (10. dzień pory roku).”,
    „dziś!” albo festyn następnej pory roku), siatka 28 dni (`ol.farma-calendar-grid`, 7 kolumn; dziś — złota ramka,
@@ -1343,6 +1369,11 @@ serduszko).
   `krysztal-blekitny` (3, 0), `krysztal-kozi` (3, 1), `krysztal-ksiezycowy` (4, 1) — kryształy dają `krysztal:<kolor>`.
   `rockHits(rock, pick)` → `Infinity`, gdy `pick < rock.pick`; inaczej `max(1, hits − (pick ≥ 4 ? 2 : pick ≥ 2 ? 1 :
 0))`. `PICK_NAMES` — „Stary kilof Wujka Romana”, „Miedziany kilof”, „Srebrny kilof”, „Złoty kilof”, „Tęczowy kilof”.
+  Kuźnia (K6): `PICK_COSTS` (poziom 1–4; 0 — `null`): 400 + 5 × `ruda:miedz`, 1800 + 8 × `ruda:srebro`, 5500 + 10 ×
+  `ruda:zloto`, 14000 + 12 × `ruda:teczowa`; `PICK_TEXTS` (opis w Kuźni; poziom 0–4): „Rozbija zwykłe kamienie, miedź,
+  srebro i dwa kryształy.”, „Rozbija też kamienie ze złotem, kozie i księżycowe kryształy.”, „Rozbija tęczowe kamienie;
+  o jedno uderzenie mniej.”, „Czasem jedna ruda albo kryształ więcej.”, „O dwa uderzenia mniej i czasem jedna ruda albo
+  kryształ więcej.”; `PICK_LUCK = [0, 0, 0, 0.3, 0.3]` — szansa na +1 sztukę z kamienia z rudą albo kryształu.
 - Zwykły kamień i skrzynki: `PLAIN_DROPS = { nugget: 0.07, fossil: 0.015, fossilAmber: 0.05, seed: 0.03 }`, `NUGGET =
 { min: 2, max: 5 }` (× numer strefy + 1). `FOSSILS` (8; `amber` — w bursztynie): muszla-humbaka, odcisk-sowiej-lapki,
   prakoza-w-bursztynie, lisc-paproci, pioro-w-bursztynie, slimak-amonit, kamienna-szyszka, cma-w-bursztynie.
@@ -1427,7 +1458,9 @@ choices } | null, cleared: { rocks: [], foes: [], chests: [], pickups: [] }, loa
   Skrzyni (≥ 1), zestawy — tylko rzeczy właściwego slotu i klasy (inaczej startowa broń / pusto), pas — tylko znane
   mikstury (3 miejsca), `run` z nieznaną klasą → `null`, wydarzenie tylko znane, Iskierki tylko znane, `cleared` —
   liczby całkowite bez powtórek, `chest` > 0 (inaczej 1); nieznane pola zostają.
-- `mineOpen(state)` — `unlocked` albo `day ≥ 29` albo ranga ≥ 2. `unlockMine(state)` → true przy pierwszym otwarciu.
+- `mineOpen(state)` — `unlocked` albo `day ≥ 29` albo ranga ≥ 2 (od K6 zdefiniowana w `sim/economy.js` — razem z kopalnią
+  otwiera się Kuźnia i gablota w Stolarni; `sim/mine.js` robi `export { mineOpen }`). `unlockMine(state)` → true przy
+  pierwszym otwarciu.
 
 ### 9c.3. Ekwipunek i cechy Sówki
 
@@ -1504,7 +1537,8 @@ Każdy łup losuje własny `createRng` (`<klucz poziomu>:kamien:<i>`, `:cma:<i>`
 `run.fossils`, rzeczy ze skrzyni bossa do `run.gear`.
 
 - `breakRock(state, i)` — za twardy na kilof → `za-twardy`; ruda / kryształ: 1 (+1 od strefy Grzybowej, +1 rudy
-  z Iskierką „Bogata żyła”); zwykły kamień: bryłka Dziupaków (7%, 2–5 × numer strefy + 1), skamieniałość (1,5%,
+  z Iskierką „Bogata żyła”, +1 czasem ze złotym i tęczowym kilofem — `PICK_LUCK[pick]`, osobne ziarno
+  `${level.key}:kilof:${index}`, więc reszta łupów się nie zmienia; K6); zwykły kamień: bryłka Dziupaków (7%, 2–5 × numer strefy + 1), skamieniałość (1,5%,
   w Bursztynowej 5% i częściej bursztynowe; każda raz — gdy wszystkie są, kryształ strefy), nasiona z kopalni (3%,
   gdy roślina istnieje); Ciemny poziom — × 2. → `{ ok, drops, ladder }` (`ladder` — drabina właśnie się odsłoniła).
 - `shooFoe(state, i)` — ćma: licznik `moths`, 10% na rudę strefy; złota ćma: 1–2 `pylek:zloty` i 25 × numer strefy
@@ -2714,9 +2748,157 @@ Mszyc z mszycami-dworzankami, wygrana („wraca na tron w zamkowej wieży”), w
   z wypraw — rozdz. F13).
 - Kopalnia była otwarta przez cały czas prac — Lochy są nowym miejscem, a nowe pola zapisu się dopisują.
 
+## 9n. Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6, 2026-12-03)
+
+Analiza 9, rozdz. 7.2 i 7.4. **Kuźnia Kozy Bogny** stoi na ulicy Sowiogrodu za Przytulnym Gniazdkiem (port przesunął się
+o 5 kolumn w prawo) i otwiera się razem z kopalnią — gdy przyjdzie list Wujka Romana (dzień 29) albo przy Randze
+Miasteczka 2, co pierwsze. Bogna kuje **od razu** (bez czekania do rana) za Dziupaki i rudę z kopalni: rzeczy klas
+podstawowych i amulety trafiają do Skrzyni górniczej, kilof ulepsza się po kolei (stary → miedziany → srebrny → złoty →
+tęczowy), herbatka z rumianku — za same Dziupaki. Rudę i kryształy bierze najpierw z plecaka, resztę ze skrzyni w domu.
+**Gablota na skamieniałości** — ulepszenie w Stolarni (w ofercie dopiero przy otwartej kopalni), gotowe rano, staje
+w chatce; stuknięcie pokazuje kolekcję. Kopalnia była otwarta przez cały czas prac: Kuźnia korzysta z pól zapisu, które
+już były (`adventure.mine.pick`, `adventure.mine.stash`, `fossils`), a `levels.gablota` dopisuje się samo
+(`UPGRADE_IDS`).
+
+### 9n.1. Dane (`data/npcs.js`, `data/town.js`, `data/mine.js`, `data/upgrades.js`, `data/scenes.js`, `config.js`)
+
+- `SHOPS.kuznia` (przed `tablica`): `name` „Kuźnia Kozy Bogny”, `npc` „Bogna”, `species` „koza”, `rank: 2` (numer na
+  kłódce), **`mine: true`** (otwarta razem z kopalnią), `text` „Miecze, różdżki, bicze, tarcze, stroje i lepszy kilof —
+  za Dziupaki i rudę z kopalni.”, `greetings`: „Brzdęk! Przyniosłaś rudę? Wykuję coś pięknego!”, „Ogień w palenisku
+  gorący — co dziś kujemy?”, „Lepszy kilof rozbije nawet kamień ze złotem!”.
+- `data/town.js`: `TOWN_W = 41`, `PORT_X = 34`, `shop("kuznia", 29, "Kuźnia Kozy Bogny", 32)` (drzwi po prawej stronie
+  fasady — tak jest na rysunku `drawForge`), stragan, Henio, woda i pomost liczone od `PORT_X` (rozdz. 5.7).
+- `data/mine.js`: `PICK_COSTS`, `PICK_TEXTS`, `PICK_LUCK` (rozdz. 9c.1). Ceny rzeczy z Kuźni (`GEAR[id].price`
+  i `GEAR[id].ore`) — jak w katalogu z etapu K1 (rozdz. 9c.1, `tier` 1–4).
+- `UPGRADES.gablota` (Stolarnia, za `podstawki`): `kind: "flag"`, `name` „Gablota na skamieniałości”, **`mine: true`**,
+  jeden poziom `cost(1500, {}, { warzywo: 10 })`.
+- `houseScene` — obiekt `{ id: "gablota", kind: "showcase", name: "Gablota", x: 5, y: 3, w: 2, requires: "gablota" }`
+  (niska witryna pod oknem, obok skrzyni). `objectAt` (`data/maps.js`) pomija obiekt z `requires`, gdy
+  `levels[requires]` = 0 — bez gabloty to zwykła podłoga.
+- `REASONS`: `kuznia-zamknieta`, `brak-rudy` (rozdz. 4).
+
+### 9n.2. Logika (`sim/economy.js`, `sim/forge.js` — nowy plik, `sim/mine.js`)
+
+- `sim/economy.js`: `mineOpen` (przeniesiona z `sim/mine.js`), `upgradeAvailable` — `mine` wymaga `mineOpen`,
+  `shopOpen` — sklep z `mine` według `mineOpen` (rozdz. 6.7). `shopOffers(state, "kuznia")` → `[]` (Kuźnia ma własną
+  ofertę).
+- `sim/forge.js` (czyste funkcje na stanie):
+  - `TEA = "mikstura:herbatka"`, `TEA_MAX = 99` (najwięcej herbatek w Skrzyni górniczej).
+  - `FORGE_GROUPS` — `[{ id: "wojowniczka", name: "Wojowniczka" }, { id: "czarodziejka", … }, { id: "poszukiwaczka",
+… }, { id: "amulet", name: "Amulety dla każdej klasy" }]` (klasy z `BASIC_CLASS_IDS`, nazwy z `CLASSES`).
+  - `FORGE_GEAR` — rzeczy z `GEAR` z ceną (`price > 0`) i bez `premium` (29 rzeczy), posortowane: grupa (klasa
+    pierwsza w `classes`; amulety na końcu), slot (`bron`, `reka`, `stroj`, `amulet`), cena. `forgeGroup(id)` — grupa
+    rzeczy (Latarka — Czarodziejki i Poszukiwaczki — stoi u Czarodziejki).
+  - `oreCount(state, key)` — sztuki w plecaku + w skrzyni (`countAnyQuality`). `forgeCheck(state, cost)` → `{ ok,
+money (czy starczy Dziupaków), missing: [{ key, need, have }] }`. `payForge` (wewnętrzna): Dziupaki
+    (`state.money`, `stats.spent`), potem każda ruda — najpierw `takeAnyQuality` z plecaka, reszta ze skrzyni.
+  - `gearCost(id)` → `{ money: price, ore }` albo `null` (rzecz nie z Kuźni). `nextPick(state)` → `{ level, name, cost }`
+    (poziom `pick + 1`) albo `null` (tęczowy).
+  - `forgeGear(state, id)` → `{ ok: true, id, name }` i `mine.stash[id] = 1`; odmowy po kolei: `kuznia-zamknieta`,
+    `zablokowane` (nie z Kuźni), `juz-jest` (już w Skrzyni górniczej), `za-malo-dziupakow` (najpierw Dziupaki) albo
+    `brak-rudy` (z `missing`) — przy odmowie nic nie jest zabierane.
+  - `forgePick(state)` → `{ ok: true, level, name }` (`mine.pick = level`; od razu — także w trakcie wyprawy);
+    `kuznia-zamknieta`, `juz-jest` (tęczowy), `za-malo-dziupakow`, `brak-rudy`.
+  - `buyTea(state, count = 1)` → `{ ok: true, count, left }` (60 Dziupaków za sztukę — `POTIONS[TEA].price`;
+    `count` zaokrąglony w dół, co najmniej 1); `kuznia-zamknieta`, `skrzynia-pelna` (ponad 99), `za-malo-dziupakow`.
+  - `forgeOffers(state)` → `{ pick: { level, name, next: { level, name, cost, check } | null }, tea: { price, have },
+gear: [{ id, group, cost, owned, check }] }` (`check` — `forgeCheck`, dla posiadanych `null`).
+- `sim/mine.js` `breakRock` — szczęście złotego i tęczowego kilofa (rozdz. 9c.6).
+
+### 9n.3. Ulica (`render/town.js`, `render/world.js`)
+
+Kuźnia — `forgeFacade` (rozdz. 8c „Sklepy”), zamknięte drzwi — wspólne `closedDoor`, `npcGoat` z opcjami `apron`
+i `scarf`, port od `PORT_X`, nowa latarnia w kolumnie 33. Klucz tła ulicy (`render/world.js`) zawiera po randze
+`shopOpen(state, "kuznia") ? 1 : 0` — po otwarciu kopalni ulica rysuje się od nowa (otwarta Kuźnia z Bogną).
+
+### 9n.4. Gablota (`render/interior.js`)
+
+`fossilShowcase(context, x, y, fossils = [])` — `left = x + 0,1`, `top = y − 0,1`, szerokość 1,8: cień (środek x + 1,
+y + 0,95; 0,85 × 0,07), dwie nóżki `WOOD_DARK` (0,1 × 0,34 od y + 0,6; w x `left + 0,12` i `left + 1,58`), skrzynka
+`#e3b27a` 1,8 × 0,78 (r 0,07), granatowy aksamit `#3b3f7a` (`left + 0,08`, `top + 0,08`, 1,64 × 0,56) z ośmioma
+dołkami w dwóch rzędach po 4 (kolejność `FOSSIL_IDS`; środek `left + 0,08 + (i % 4 + 0,5) × 0,41`, `top + 0,08 +
+(⌊i / 4⌋ + 0,5) × 0,28`): znaleziona skamieniałość — ikona `paintMineLoot(itemInfo("skamienialosc:<id>"))` w skali
+0,3 (przesunięcie −0,15; −0,17), brakująca — pusty dołek (elipsa `#2c2f60` 0,1 × 0,06). Szklana pokrywa
+`rgba(205, 238, 250, 0.28)`, dwa ukośne odblaski (biel 0,7, grubość 0,035, od `top + 0,6` do `top + 0,12`, w x
+`left + 0,35` i `left + 1,1`), mosiężna tabliczka `COLORS.gold` (0,6 × 0,08 na środku pod aksamitem). `drawHouse`
+pomija obiekty z `requires` bez ulepszenia i rysuje `showcase` przez `fossilShowcase(…, state.fossils || [])`.
+
+### 9n.5. Arkusze (`ui/forge-sheets.js` — nowy plik)
+
+- `FORGE_ORES` — rudy i kryształy pokazywane na górze arkusza: `ruda:miedz`, `ruda:srebro`, `ruda:zloto`,
+  `ruda:teczowa`, `krysztal:rozowy`, `krysztal:blekitny`, `krysztal:kozi`, `krysztal:ksiezycowy`.
+- `gearEffect(id)` — co daje rzecz, części złączone „ · ”: `obrażenia N`, `zasięg N` (broń), `przyciąga łupy z N`,
+  `zatrzymuje N% ran z przodu`, `+N serduszko/serduszka/serduszek`, `umiejętność wraca o N% szybciej`, `łupy +N%`,
+  `widać o N kratki dalej`, `Gwiezdny deszcz: +N gwiazdka`, `strzałka do drabiny`, `Sówka nie zasypia`, `lot szybszy
+o N%`, `kózka ma +1 serduszko` (np. Srebrny miecz — „obrażenia 3 · zasięg 1”, Kolczuga — „+2 serduszka”).
+- `forgeCostText(state, cost)` — „300 Dziupaków + 5 × Ruda miedzi (masz 2)” (`dziupaki`, `itemInfo(key).name`,
+  `oreCount`).
+- `createForgeSheets({ sheets, state, items, toast, play, refresh })` → `{ forge, showcase }` (ikony 40 px CSS ×
+  `iconRatio()`: `items.gearCanvas`, `items.canvasFor`, `items.toolCanvas("kilof", poziom)`).
+  - `forge()` — tytuł „Kuźnia Kozy Bogny”, `className: "is-shop is-forge"`, akcja „Wróć na ulicę”. Treść
+    (`div.farma-shop.farma-forge`): `p.farma-npc` „Bogna: „<powitanie dnia>”” (`greetings[day % 3]`), „Masz: N
+    Dziupaków”, `p.farma-forge-ores` (`data-forge-ores` = liczba rodzajów) „Ruda i kryształy (plecak i skrzynia):
+    Ruda miedzi 5 · …” albo „Nie masz jeszcze rudy ani kryształów — wykopiesz je w kopalni.”, notka „Bogna bierze rudę
+    z plecaka i ze skrzyni w domu. Wykute rzeczy czekają w Skrzyni górniczej.” i lista `ul.farma-items` z nagłówkami
+    grup `li.farma-shop-group` (`data-forge-group`): „Kilof” (`kilof`), „Na wyprawę” (`herbatka`), trzy klasy,
+    „Amulety dla każdej klasy” (`amulet`).
+  - Wiersz (`li.farma-item`, `data-forge-item`): ikona, nazwa, opis (`span.farma-price.farma-forge-effect`), koszt
+    (`span.farma-price.farma-forge-cost`, `is-short` — Sówki nie stać), przyciski. Kilof — ikona i nazwa następnego
+    poziomu, opis `PICK_TEXTS[następny]`, koszt „Teraz: <obecny>. 400 Dziupaków + 5 × Ruda miedzi (masz 3)”, przycisk
+    „Wykuj” (`data-forge-buy="kilof"`); przy tęczowym — „Masz najlepszy kilof. …”, „Najwyższy poziom”, „Masz”
+    (nieaktywny). Herbatka z rumianku — „leczy 1 serduszko · na pas mikstur”, „60 Dziupaków · w Skrzyni górniczej:
+    N”, przyciski „Kup” (`data-forge-tea="1"`) i „×5” (`"5"`). Rzeczy klas — opis `gearEffect` (rzecz dwóch klas
+    - „ · Tylko dla …” z `onlyFor`), koszt albo „Masz — w Skrzyni górniczej”, „Wykuj” / „Masz” (nieaktywny;
+      `data-forge-buy="<id>"`).
+  - Wynik (`settle`): udany — komunikat i dźwięk `zakup` („Miedziany miecz — czeka w Skrzyni górniczej!”, „Miedziany
+    kilof gotowy! Rozbije twardsze kamienie już na następnej wyprawie.”, „Herbatka z rumianku × 5 — w Skrzyni
+    górniczej.”) i arkusz od nowa w tym samym miejscu listy (`forge(true)` przenosi `scrollTop` ciała okna
+    `[data-modal-body]` z poprzedniego arkusza); `brak-rudy` — „Brakuje: 5 × Ruda miedzi, 1 × Kozi kryształ. Wykopiesz je
+    w kopalni.”; inne — `reasonText`. Zawsze `refresh()` (HUD i zapis).
+  - `showcase()` — tytuł „Gablota”, `className: "is-showcase"`, akcja „Zamknij”; „Zebrane: N z 8. Skamieniałości
+    trafiają się rzadko w zwykłych kamieniach (bursztynowe — w Bursztynowej strefie) i w skrzyniach bossów.” i osiem
+    wierszy (`data-fossil`, `data-found` 1/0): znaleziona — ikona, nazwa, „w bursztynie” / „w kamieniu”; brakująca
+    (`is-locked`) — pusta ikona, „???”, „jeszcze nie znaleziona”.
+
+### 9n.6. Gra (`main.js`, `style.css`)
+
+- `openShop`: zamknięta Kuźnia → komunikat „Kuźnia Kozy Bogny otworzy się razem z kopalnią — gdy przyjdzie list od
+  Wujka Romana (po pierwszej porze roku) albo przy Randze Miasteczka 2.”; otwarta → `forgeSheets.forge()`.
+- `useObject`: `showcase` → `forgeSheets.showcase()`. `const forgeSheets = createForgeSheets({ sheets, state: () =>
+state, items, toast, play, refresh })`.
+- Hak testów `mineSetFossils(ids)` — `state.fossils = [...ids]`.
+- `style.css`: `.farma-forge-cost.is-short { color: #c2334a; opacity: 1; }`.
+
+### 9n.7. Testy
+
+`tests/unit/farma-kuznia.test.mjs` (9 testów): Kuźnia na ulicy (budynek 29–32, drzwi 32, port od `PORT_X`, woda
+w granicach), zamknięta przed kopalnią i otwarta w dniu 29 / przy Randze 2 / po otwarciu kopalni, inne sklepy dalej
+według rangi; katalog Kuźni (29 rzeczy, grupy po kolei, ruda przy każdej, miecze 300 / 900 / 2500 / 6000 + 5 / 8 / 10 /
+12 rudy); kucie (najpierw plecak, potem skrzynia, `stats.spent`, „juz-jest”, lista braków, najpierw Dziupaki, rzeczy
+spoza Kuźni); kilof po kolei z rudą do tęczowego; szczęście złotego kilofa (więcej rudy na tych samych poziomach);
+herbatka (cena, limit 99); gablota (oferta Stolarni dopiero przy kopalni, rano, mebel tylko z ulepszeniem); rysunki
+gabloty, kilofa i ulicy bez błędów; `gearEffect` i `forgeCostText`. Zmienione: `farma-katalog` (klucze `SHOPS`),
+`farma-miasto` (port od `PORT_X`, `createRadialGradient` / `createLinearGradient` w atrapie płótna — `drawForge`),
+`farma-wnetrza` (dom z gablotą). E2E `farma-kopalnia.spec.js` („Kuźnia K6…”, 5 telefonów): zamknięta Kuźnia —
+komunikat bez arkusza; w dniu 30 arkusz z 6 grupami i rudą, Miedziany miecz (300 + 5 rudy) w Skrzyni górniczej,
+kilof bez rudy — „Brakuje: 5 × Ruda miedzi”, z rudą — Miedziany kilof, następny Srebrny na czerwono, herbatka ×5;
+gablota w chatce (5, 3) — „Zebrane: 2 z 8”, brakujące „???”.
+
+### 9n.8. Odstępstwa od Analizy 9
+
+- Kucie i kilof są gotowe od razu (nie następnego ranka jak ulepszenia w Warsztacie) — po wyprawie można od razu
+  wykuć coś za świeżo wykopaną rudę.
+- Kuźnia otwiera się razem z kopalnią, nie przy Randze Miasteczka (kłódka pokazuje 2 — drugi sposób otwarcia).
+- Koszt kilofa: Dziupaki jak motyka w Warsztacie Pójdźki + ruda danego poziomu (rozdz. 7.2 mówi tylko „jak narzędzia
+  - ruda”). Złoty i tęczowy kilof dają czasem jedną rudę albo kryształ więcej (30%).
+- Gablota jest ulepszeniem w Stolarni Puchacza za Dziupaki i warzywa (Analiza 9, rozdz. 10.4 wymienia gablotę też jako
+  nagrodę przyjaźni z Bartkiem — w etapie 3 ta nagroda zmieni się na inną, np. podświetlaną gablotę).
+
 ## 10. Style (`style.css`)
 
-- Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy).
+- Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
+  od K6 także grupy Kuźni).
+- Kuźnia (K6): `.farma-forge-cost.is-short` — koszt, na który Sówki nie stać: `#c2334a`, `opacity: 1`.
 - Pasek walki (K4): `.farma-mine-bar` (siatka: 3 × 0–64 px i reszta min. 64 px — mieści się też w wąskiej kolumnie przy telefonie
   poziomo; `[hidden]` — brak), `.farma-mine-potion` (56 px
   wysokości, zaokrąglenie 16 px, białe tło 0,9; nieaktywny — 0,45; liczba `b` w prawym dolnym rogu, 13 px),
@@ -2823,6 +3005,7 @@ Mszyc z mszycami-dworzankami, wygrana („wraca na tron w zamkowej wieży”), w
   otwarta”, wydarzenie zrobione.
 - Górska Grota (9l): `farma-grota` (7 testów) i e2e „Górska Grota K5b…” — opis w rozdz. 9l.6.
 - Lochy pod starym zamkiem (9m): `farma-lochy` (7 testów) i e2e „Lochy K5b…” — opis w rozdz. 9m.6.
+- Kuźnia Kozy Bogny i gablota (9n): `farma-kuznia` (9 testów) i e2e „Kuźnia K6…” — opis w rozdz. 9n.7.
 - Klasy premium i Kapeć (9k): `farma-kopalnia` — „klasy premium (rozdz. 6.5)…” (bez wypraw `klasa-w-butiku`, odbiór
   `grantMineItem`, cechy Astronautki, `forgedPower` z tęczową różdżką, Iskierki klas premium, zejście zużywa wyprawę,
   ostatnia działa do końca wyprawy, potem znów „w Butiku”, kto czego może używać, `onlyFor`) i „Kapeć i Packa za
@@ -2984,7 +3167,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

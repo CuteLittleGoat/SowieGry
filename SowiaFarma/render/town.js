@@ -5,7 +5,8 @@
 // drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
 // Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Jednostki świata: 1 = kafelek. Scena: data/town.js.
 import { SHOPS } from "../data/npcs.js";
-import { festivalToday, rank } from "../sim/economy.js";
+import { PORT_X } from "../data/town.js";
+import { festivalToday, shopOpen } from "../sim/economy.js";
 import {
   INK,
   LINE,
@@ -28,6 +29,7 @@ import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
 import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket } from "./art/decor.js";
+import { drawForge, forgeApron } from "./art/mine.js";
 
 const SKY = Object.freeze({
   slonce: "#bfe8fb",
@@ -148,16 +150,19 @@ export function npcOwl(context, x, y, kind) {
     );
 }
 
-/** Koza Klementyna w zielonej chustce (od przodu): (x, y) — środek kopytek. */
-export function npcGoat(context, x, y) {
+/**
+ * Koza Klementyna w zielonej chustce (od przodu): (x, y) — środek kopytek. `apron` — kolor fartuszka (null — bez,
+ * np. Koza Bogna ma skórzany fartuch `forgeApron`), `scarf` — kolor chustki na szyi (etap K6).
+ */
+export function npcGoat(context, x, y, { apron = "#7cc96a", scarf = "#3fae6a" } = {}) {
   const s = 0.5;
   shadow(context, x, y, s * 0.6, s * 0.12);
   for (const side of [-1, 1])
     roundRect(context, x + side * s * 0.25 - s * 0.07, y - s * 0.4, s * 0.14, s * 0.4, s * 0.05, "#eadcc6", LINE * 0.7);
   ell(context, x, y - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
-  roundRect(context, x - s * 0.32, y - s * 0.8, s * 0.64, s * 0.5, s * 0.12, "#7cc96a", LINE * 0.8);
+  if (apron) roundRect(context, x - s * 0.32, y - s * 0.8, s * 0.64, s * 0.5, s * 0.12, apron, LINE * 0.8);
   goatHead(context, x, y - s * 1.42, s * 0.48, false, { hair: "tuft" });
-  // Zielona chustka na szyi.
+  // Chustka na szyi (Klementyna — zielona).
   poly(
     context,
     [
@@ -165,7 +170,7 @@ export function npcGoat(context, x, y) {
       [x + s * 0.3, y - s * 1.0],
       [x, y - s * 0.78],
     ],
-    "#3fae6a",
+    scarf,
     LINE * 0.7,
   );
 }
@@ -276,7 +281,7 @@ function flowerBoxes(context, scene, season, grass, own = null, crystals = false
   context.fillStyle = grass;
   context.fillRect(0, y, scene.w, 1);
   for (let x = 0; x < scene.w; x += 2) {
-    if (x >= 29) continue;
+    if (x >= PORT_X) continue;
     roundRect(context, x + 0.2, y + 0.4, 1.6, 0.45, 0.08, COLORS.woodDark);
     for (let flower = 0; flower < 4; flower += 1) {
       const fx = x + 0.45 + flower * 0.37;
@@ -298,7 +303,7 @@ function flowerBoxes(context, scene, season, grass, own = null, crystals = false
 }
 
 // Latarnie na ulicy (kolumny) — między nimi w dzień festynu wiszą girlandy.
-const LAMPS = Object.freeze([5, 8, 13, 18, 23, 28]);
+const LAMPS = Object.freeze([5, 8, 13, 18, 23, 28, 33]);
 
 function lamp(context, x) {
   roundRect(context, x - 0.04, 3.0, 0.08, 1.85, 0.03, "#5f5870", LINE * 0.7);
@@ -368,23 +373,56 @@ function facade(context, building, open, need) {
     // Mieszkaniec w drzwiach.
     if (look.resident === "goat") npcGoat(context, doorX + 0.5, 4.9);
     else npcOwl(context, doorX + 0.5, 4.9, look.resident);
-  } else {
-    // Zamknięte do wyższej Rangi Miasteczka: deski na krzyż i kłódka z numerem rangi.
-    for (const turn of [0.5, -0.5]) {
-      context.save();
-      context.translate(doorX + 0.5, 3.95);
-      context.rotate(turn);
-      roundRect(context, -0.5, -0.07, 1.0, 0.14, 0.04, COLORS.wood, LINE * 0.8);
-      context.restore();
-    }
-    roundRect(context, doorX + 0.25, 3.75, 0.5, 0.42, 0.08, COLORS.gold, LINE);
-    context.beginPath();
-    context.arc(doorX + 0.5, 3.75, 0.16, Math.PI, TAU);
-    context.lineWidth = 0.06;
-    context.strokeStyle = INK;
-    context.stroke();
-    text(context, String(need), doorX + 0.5, 3.97, 0.26);
+  } else closedDoor(context, doorX + 0.5, need);
+}
+
+/** Zamknięte do wyższej Rangi Miasteczka: deski na krzyż i kłódka z numerem rangi; `cx` — środek drzwi. */
+function closedDoor(context, cx, need) {
+  for (const turn of [0.5, -0.5]) {
+    context.save();
+    context.translate(cx, 3.95);
+    context.rotate(turn);
+    roundRect(context, -0.5, -0.07, 1.0, 0.14, 0.04, COLORS.wood, LINE * 0.8);
+    context.restore();
   }
+  roundRect(context, cx - 0.25, 3.75, 0.5, 0.42, 0.08, COLORS.gold, LINE);
+  context.beginPath();
+  context.arc(cx, 3.75, 0.16, Math.PI, TAU);
+  context.lineWidth = 0.06;
+  context.strokeStyle = INK;
+  context.stroke();
+  text(context, String(need), cx, 3.97, 0.26);
+}
+
+// Wysokość Kuźni na ulicy (od krawężnika do szczytu dachu bez komina) — rysunek `drawForge` z render/art/mine.js.
+const FORGE_H = 4;
+
+/**
+ * Kuźnia Kozy Bogny (etap K6): rysunek `drawForge` (komin z dymkiem, kamienny dół, drewniana góra, szyld „Kuźnia”
+ * z kowadłem, palenisko w oknie, drzwi po prawej, kowadło przed ścianą) postawiony na krawężniku (4,95) jak fasady
+ * innych sklepów; zimą czapa śniegu na dachu i sople. W drzwiach Koza Bogna w czerwonej chustce i skórzanym fartuchu
+ * (`forgeApron`). Zamknięta (kopalnia jeszcze zamknięta) — wygaszone palenisko, deski na krzyż i kłódka z numerem
+ * Rangi 2 (kopalnię i Kuźnię otwiera też list Wujka Romana w dniu 29).
+ */
+function forgeFacade(context, building, open, need) {
+  const { x, w } = building;
+  const bottom = 4.95;
+  shadow(context, x + w / 2, bottom, w / 2 - 0.1, 0.1, 0.2);
+  drawForge(context, x, bottom, w, FORGE_H, { open });
+  const eave = bottom - FORGE_H * 0.62;
+  const roof = [
+    [x - 0.2, eave],
+    [x + w / 2, bottom - FORGE_H - 0.2],
+    [x + w + 0.2, eave],
+  ];
+  roofSnowCap(context, roof);
+  icicles(context, x, x + w, eave, Math.max(3, Math.round(w * 1.5)));
+  // Środek drzwi z rysunku Kuźni (drzwi 0,9 kafelka, 0,4 od prawej krawędzi).
+  const cx = x + w - 0.85;
+  if (open) {
+    npcGoat(context, cx, 4.9, { apron: null, scarf: "#e8465a" });
+    forgeApron(context, cx, 4.9);
+  } else closedDoor(context, cx, need);
 }
 
 function noticeBoard(context, object, orders) {
@@ -436,13 +474,14 @@ function farmSign(context, object) {
 }
 
 function quayAndPier(context, scene) {
-  // Nabrzeże (kamień) i woda portu.
+  // Nabrzeże (kamień, kolumny PORT_X i PORT_X + 1) i woda portu.
+  const water = PORT_X + 2;
   context.fillStyle = COLORS.stone;
-  context.fillRect(29, 3, 2, scene.h - 4);
+  context.fillRect(PORT_X, 3, 2, scene.h - 4);
   context.fillStyle = SEA;
-  context.fillRect(31, 3, scene.w - 31, scene.h - 3);
+  context.fillRect(water, 3, scene.w - water, scene.h - 3);
   for (let index = 0; index < 18; index += 1) {
-    const wx = 31.3 + hash(index, 1, 74) * (scene.w - 31.6);
+    const wx = water + 0.3 + hash(index, 1, 74) * (scene.w - water - 0.6);
     const wy = 3.3 + hash(index, 2, 75) * (scene.h - 3.6);
     stroke(
       context,
@@ -536,9 +575,9 @@ function festivalDecor(context, lamps, name) {
     ell(context, x, 2.42, 0.12, 0.15, BUNTING[at % BUNTING.length], LINE * 0.6);
     ell(context, x - 0.04, 2.38, 0.03, 0.05, "rgba(255, 255, 255, 0.6)", 0);
   }
-  // Baner nad portem (nad wodą, między dachem Gniazdka a końcem ulicy).
-  roundRect(context, 29.6, 0.25, 4.6, 0.6, 0.12, "#fff6e3", LINE * 0.9);
-  text(context, name, 31.9, 0.56, 0.3);
+  // Baner nad portem (nad nabrzeżem i wodą, za Kuźnią).
+  roundRect(context, PORT_X + 0.6, 0.25, 4.6, 0.6, 0.12, "#fff6e3", LINE * 0.9);
+  text(context, name, PORT_X + 2.9, 0.56, 0.3);
 }
 
 /** Cała ulica Sowiogrodu (z pamięci): niebo, sklepy z mieszkańcami, tablica, bruk, port, kwiaty. */
@@ -550,17 +589,18 @@ export function drawTown(context, scene, state) {
   skyAndSea(context, scene, weather);
   // Pas trawy za sklepami i krawężnik.
   context.fillStyle = grass;
-  context.fillRect(0, 3.2, 29, 1.7);
+  context.fillRect(0, 3.2, PORT_X, 1.7);
   cobbles(context, scene);
   quayAndPier(context, scene);
   for (const x of LAMPS) lamp(context, x + 0.5);
   // Ozdoby Sowiogrodu z Gniazdka (F12): kosze kwiatów na latarniach i ławka Sówki na pomoście.
   if (state.decor?.latarnie) for (const x of LAMPS) lampBasket(context, x + 0.5, 3.3);
   if (state.decor?.["lawka-port"] && scene.pier) bench(context, scene.pier.x + 1.5, scene.pier.y + 0.85, 1.3);
-  const level = rank(state);
   for (const building of scene.buildings) {
     const need = SHOPS[building.shop]?.rank ?? 0;
-    facade(context, building, level >= need, need);
+    const open = shopOpen(state, building.shop);
+    if (building.shop === "kuznia") forgeFacade(context, building, open, need);
+    else facade(context, building, open, need);
   }
   for (const object of scene.objects) {
     if (object.kind === "board") noticeBoard(context, object, state.town?.orders?.length || 0);
@@ -588,5 +628,5 @@ export function drawTown(context, scene, state) {
       festival.name,
     );
   // Pogoda dnia na tabliczce przy targu (jak u Henia).
-  weatherIcon(context, weather, 30.5, 2.6, 0.22);
+  weatherIcon(context, weather, PORT_X + 1.5, 2.6, 0.22);
 }

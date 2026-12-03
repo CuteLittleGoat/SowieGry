@@ -1099,3 +1099,16 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   [`ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md).
 - Kolejność: etap 2 (kopalnia, teraz K6–K9) → etap 3 (przyjaźnie) → **etap 4 (pralnia i kuchnia)**; pełna Analiza 10 —
   po etapie 3, bo kosze z praniem, przepisy i ulubione dania są związane z przyjaźnią z mieszkańcami.
+
+**2026-12-03 (Sowia Farma — Kuźnia Kozy Bogny i gablota, K6):**
+- **Kuźnia Kozy Bogny** stoi na ulicy Sowiogrodu tuż przed portem (port przesunął się w prawo). Otwiera się razem
+  z kopalnią (list Wujka Romana w 29. dniu albo Ranga 2) — wcześniej deski na drzwiach i kłódka.
+- Bogna kuje **od razu** za Dziupaki i rudę (bierze z plecaka, potem ze skrzyni w domu): broń, drugą rękę, stroje
+  trzech klas i amulety (do Skrzyni górniczej), **kilof** po kolei — miedziany, srebrny, złoty, tęczowy (złoty
+  i tęczowy czasem dają jedną rudę albo kryształ więcej) — i herbatkę z rumianku. Braki na czerwono, komunikat mówi,
+  czego brakuje.
+- **Gablota na skamieniałości** — ulepszenie w Stolarni Puchacza (1500 Dziupaków + 10 dowolnych warzyw, gdy kopalnia
+  jest otwarta), gotowa rano; stoi w chatce pod oknem, osiem dołków, arkusz „Gablota” („Zebrane: N z 8”, brakujące
+  „???”). Nagroda przyjaźni Bartka z rozdz. 10.4 Analizy 9 zmieni się w etapie 3.
+- Kopalnia była otwarta przez cały czas prac (Kuźnia korzysta z pól zapisu, które już były).
+- Dalej: K7 — muzyka, reszta K8 (wygląd), K9.

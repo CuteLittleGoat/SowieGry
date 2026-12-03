@@ -109,6 +109,7 @@ kwiaty w skrzynkach.
   Sówka podleci i ją podleje (starczy na 3 noce), zbierze sadzonkę albo kwiat, a pustą obsadzi wybraną sadzonką.
   **Skrzynia** (odkładanie plonów i wyjmowanie), **miejsce do spania**, **kalendarz** na ścianie (z lewej strony okna —
   stuknij: dzień, ile dni do następnej pory roku, najbliższy festyn i wszystkie dni tej pory roku) i **drzwi**.
+  Po zakupie w Stolarni pod oknem, obok skrzyni, staje **gablota na skamieniałości** (opis w rozdziale „Kopalnia”).
   Rozbudowa domu w Stolarni dokłada
   pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go), **Kuchnia** (parapet na
   3 doniczki), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
@@ -158,7 +159,7 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia i własna muzyka — wkrótce). Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (własna muzyka — wkrótce). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -275,6 +276,30 @@ Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od
   najlepszą zwykłą broń.
 - Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
+
+**Kuźnia Kozy Bogny** (od 3 grudnia 2026) stoi na ulicy Sowiogrodu tuż przed portem. Otwiera się **razem z kopalnią**
+(list od Wujka Romana albo Ranga 2) — wcześniej drzwi są zabite deskami i mają kłódkę. Stuknij Kuźnię — koza Bogna
+pokaże, co może wykuć:
+
+- Na górze widać Twoje Dziupaki oraz **rudę i kryształy** — Bogna bierze je **z plecaka i ze skrzyni w domu** (nie
+  trzeba niczego przenosić).
+- **Kilof** — po kolei: miedziany, srebrny, złoty, tęczowy. Lepszy kilof rozbija twardsze kamienie (złoto, tęczowe,
+  kozie i księżycowe kryształy), szybciej kruszy kamienie, a złoty i tęczowy czasem dają **jedną rudę albo kryształ
+  więcej**. Przy kilofie widać, co da następny poziom i ile kosztuje (np. 400 Dziupaków + 5 rud miedzi).
+- **Herbatka z rumianku** (60 Dziupaków; „Kup” albo „×5”) — trafia do Skrzyni górniczej, a stamtąd na pas mikstur.
+- **Rzeczy dla każdej klasy** (Wojowniczka, Czarodziejka, Poszukiwaczka skarbów: broń, druga ręka, strój) i **amulety**
+  — przy każdej widać, co daje (np. „obrażenia 3 · zasięg 1”, „+2 serduszka”) i ile kosztuje: Dziupaki i ruda
+  (w nawiasie — ile rudy masz). Koszt na czerwono znaczy, że jeszcze czegoś brakuje.
+- **„Wykuj”** — rzecz jest gotowa **od razu**: kilof działa na najbliższej wyprawie, a broń, stroje, amulety i herbatka
+  czekają w **Skrzyni górniczej** w Przedsionku kopalni. Gdy brakuje rudy, gra powie dokładnie, czego (np. „Brakuje:
+  5 × Ruda miedzi”). Każdą rzecz wykuwa się raz — potem przy niej jest „Masz”.
+
+**Gablota na skamieniałości** — kupisz ją w **Stolarni Puchacza** (1500 Dziupaków i 10 dowolnych warzyw), gdy kopalnia
+jest już otwarta. Następnego ranka stoi w chatce pod oknem, obok skrzyni. W środku jest osiem dołków — każda znaleziona
+skamieniałość (muszla humbaka, odcisk sowiej łapki, skamieniałości w bursztynie…) leży w swoim. Stuknij gablotę —
+zobaczysz, ile już masz („Zebrane: 2 z 8”); brakujące mają znak „???”. Skamieniałości zbierasz także bez gabloty —
+gablota tylko je pokazuje.
+
 - **Ozdoby z wypraw** (od 3 grudnia 2026) — tylko za odwagę, nie da się ich kupić: za kolejne zwycięstwa nad Ćmą
   Księżycową **Latarenki-ćmy przy ścieżce**, **Księżycowy dywan z ćmą** i **Posąg sowy**; za skrzynie-zagadki
   **Kryształowa lampa**, **Tapeta w kryształki** i **Złota rama szklarni**; za uratowaną kózkę **Wagonik
@@ -299,8 +324,11 @@ numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (s
   plony”** jednym stuknięciem.
 - **Warsztat Pójdźki** (Pola) — lepsze narzędzia (miedziane, srebrne, złote, tęczowe: większy obszar), zraszacze,
   strachy, płot, skrzynka sprzedaży, kompostownik. **Gotowe następnego ranka.**
-- **Stolarnia Puchacza** (Bartek) — większe pole i ogród, naprawa i rozbudowa szklarni, rozbudowa domu (telewizor!).
+- **Stolarnia Puchacza** (Bartek) — większe pole i ogród, naprawa i rozbudowa szklarni, rozbudowa domu (telewizor!),
+  a po otwarciu kopalni — **gablota na skamieniałości**.
   Pole rośnie od 4 × 4 aż do **14 × 10 (140 grządek)** — sięga wtedy pod płot, a szklarnia od 8 aż do **80 miejsc**.
+- **Kuźnia Kozy Bogny** (koza Bogna, tuż przed portem) — lepszy kilof, broń, stroje, amulety i herbatka za Dziupaki
+  i rudę z kopalni; gotowe od razu. Otwiera się razem z kopalnią (opis w rozdziale „Kopalnia”).
 - **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”) za Dziupaki
   i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
   większy plecak) i **Kwiaciarnię Płomykówki** (rośliny do domu), a także nowe nasiona.

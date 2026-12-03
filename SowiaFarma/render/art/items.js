@@ -123,6 +123,38 @@ function hoe(context, level) {
   shine(context, 0.76, 0.18, 0.08, 0.02, 0, 0.6);
 }
 
+/**
+ * Kilof (etap K6 — ulepszenia w Kuźni Kozy Bogny): drewniany trzonek po skosie i zakrzywione ostrze w kolorze metalu
+ * poziomu (`metalFill`: stary kilof Wujka Romana — szary z plamkami rdzy, miedziany, srebrny, złoty, tęczowy),
+ * obejma na styku z trzonkiem i odblask.
+ */
+function pickaxe(context, level) {
+  stalk(
+    context,
+    [
+      [0.26, 0.9],
+      [0.6, 0.28],
+    ],
+    WOOD,
+    0.07,
+  );
+  const head = metalFill(context, level);
+  context.beginPath();
+  context.moveTo(0.12, 0.52);
+  context.quadraticCurveTo(0.48, 0.02, 0.94, 0.36);
+  context.quadraticCurveTo(0.56, 0.22, 0.12, 0.52);
+  context.closePath();
+  fillStroke(context, head);
+  ell(context, 0.58, 0.26, 0.07, 0.06, typeof head === "string" ? shade(head, -0.15) : head, LINE * 0.8);
+  shine(context, 0.42, 0.19, 0.1, 0.02, -0.3, 0.6);
+  if (!level)
+    for (const [x, y] of [
+      [0.28, 0.36],
+      [0.78, 0.26],
+    ])
+      ell(context, x, y, 0.035, 0.022, "#b5713e", 0);
+}
+
 function sickle(context, level, blade = metalFill(context, level)) {
   stalk(
     context,
@@ -250,7 +282,7 @@ function moonSickle(context) {
 }
 
 /**
- * Ikona narzędzia z paska: `tool` (konewka / motyka / sierp), poziom 0–4, `premiumId` — narzędzie za Wypluffki
+ * Ikona narzędzia z paska: `tool` (konewka / motyka / sierp; kilof — arkusz Kuźni, etap K6), poziom 0–4, `premiumId` — narzędzie za Wypluffki
  * (PREMIUM_TOOLS) — wtedy jego własny rysunek z błyskiem.
  */
 export function paintToolIcon(context, tool, level = 0, premiumId = null) {
@@ -265,6 +297,7 @@ export function paintToolIcon(context, tool, level = 0, premiumId = null) {
   if (tool === "konewka") wateringCan(context, level);
   else if (tool === "motyka") hoe(context, level);
   else if (tool === "sierp") sickle(context, level);
+  else if (tool === "kilof") pickaxe(context, level);
   else return false;
   return true;
 }

@@ -1,0 +1,153 @@
+// Sowia Farma — Kuźnia Kozy Bogny w Sowiogrodzie (Analiza 9, rozdz. 7.2; etap K6). Bogna kuje za Dziupaki i rudę
+// (rudy i kryształy z kopalni) rzeczy kopalni na stałe — broń, drugą rękę, stroje i amulety klas podstawowych —
+// i ulepsza kilof (stary kilof Wujka Romana → miedziany → srebrny → złoty → tęczowy); sprzedaje też herbatkę
+// z rumianku za same Dziupaki. Wszystko gotowe OD RAZU: rzeczy i herbatka trafiają do Skrzyni górniczej („Czeka
+// w Skrzyni górniczej”), kilof — od następnej wyprawy (i od razu, gdy wyprawa trwa). Rudę i kryształy Bogna bierze
+// najpierw z plecaka, potem ze skrzyni w domu. Czyste funkcje na stanie (zmieniają przekazany `state`).
+import { BASIC_CLASS_IDS, CLASSES, GEAR, GEAR_IDS, PICK_COSTS, PICK_NAMES, POTIONS } from "../data/mine.js";
+import { countAnyQuality, takeAnyQuality } from "./bag.js";
+import { shopOpen } from "./economy.js";
+import { mineOf } from "./mine.js";
+
+export const TEA = "mikstura:herbatka";
+// Najwięcej herbatek w Skrzyni górniczej (jak stos w plecaku).
+export const TEA_MAX = 99;
+
+// Grupy rzeczy w arkuszu Kuźni: klasy podstawowe (po kolei broń, druga ręka, strój), potem amulety dla każdej klasy.
+// Rzecz dwóch klas (Latarka — Czarodziejka i Poszukiwaczka) stoi w grupie pierwszej z nich.
+export const FORGE_GROUPS = Object.freeze([
+  ...BASIC_CLASS_IDS.map((cls) => Object.freeze({ id: cls, name: CLASSES[cls].name })),
+  Object.freeze({ id: "amulet", name: "Amulety dla każdej klasy" }),
+]);
+
+const SLOT_ORDER = Object.freeze(["bron", "reka", "stroj", "amulet"]);
+
+/** Rzeczy z Kuźni: z ceną (`price`) i bez Wypluffków — w kolejności grup, slotów i poziomów. */
+export const FORGE_GEAR = Object.freeze(
+  GEAR_IDS.filter((id) => GEAR[id].price > 0 && !GEAR[id].premium).sort((a, b) => {
+    const group = (id) =>
+      GEAR[id].slot === "amulet" ? BASIC_CLASS_IDS.length : BASIC_CLASS_IDS.indexOf(GEAR[id].classes[0]);
+    return (
+      group(a) - group(b) ||
+      SLOT_ORDER.indexOf(GEAR[a].slot) - SLOT_ORDER.indexOf(GEAR[b].slot) ||
+      (GEAR[a].price || 0) - (GEAR[b].price || 0)
+    );
+  }),
+);
+
+/** Grupa rzeczy z Kuźni w arkuszu (`FORGE_GROUPS`): klasa pierwszej klasy rzeczy albo "amulet". */
+export const forgeGroup = (id) => (GEAR[id]?.slot === "amulet" ? "amulet" : GEAR[id]?.classes[0] || null);
+
+/** Ile sztuk `key` (ruda, kryształ) Sówka ma w plecaku i w skrzyni w domu — Bogna bierze z obu. */
+export function oreCount(state, key) {
+  return countAnyQuality(state.bag || {}, key) + countAnyQuality(state.chest || {}, key);
+}
+
+/**
+ * Czy stać Sówkę na koszt Kuźni `{ money, ore }`. → { ok, money (czy starczy Dziupaków), missing: [{ key, need, have }] }.
+ */
+export function forgeCheck(state, cost) {
+  const missing = [];
+  for (const [key, need] of Object.entries(cost?.ore || {})) {
+    const have = oreCount(state, key);
+    if (have < need) missing.push({ key, need, have });
+  }
+  const money = state.money >= (cost?.money || 0);
+  return { ok: money && missing.length === 0, money, missing };
+}
+
+/** Płatność w Kuźni: Dziupaki, potem ruda — najpierw z plecaka, resztę ze skrzyni w domu. */
+function payForge(state, cost) {
+  state.money -= cost.money || 0;
+  state.stats.spent += cost.money || 0;
+  for (const [key, need] of Object.entries(cost.ore || {})) {
+    const fromBag = Math.min(need, countAnyQuality(state.bag, key));
+    if (fromBag > 0) takeAnyQuality(state.bag, key, fromBag);
+    if (need > fromBag) takeAnyQuality(state.chest, key, need - fromBag);
+  }
+}
+
+/** Koszt rzeczy z Kuźni `id` → { money, ore } albo null (nie z Kuźni). */
+export function gearCost(id) {
+  const gear = GEAR[id];
+  if (!gear?.price || gear.premium) return null;
+  return { money: gear.price, ore: gear.ore || {} };
+}
+
+/** Następny kilof: { level, name, cost } albo null (Sówka ma już tęczowy). */
+export function nextPick(state) {
+  const level = mineOf(state).pick + 1;
+  if (level >= PICK_NAMES.length) return null;
+  return { level, name: PICK_NAMES[level], cost: PICK_COSTS[level] };
+}
+
+/** Wynik nieudanej płatności: brak Dziupaków (najpierw) albo brak rudy (z listą braków). */
+function refused(check) {
+  return check.money
+    ? { ok: false, reason: "brak-rudy", missing: check.missing }
+    : { ok: false, reason: "za-malo-dziupakow", missing: check.missing };
+}
+
+/**
+ * Wykucie rzeczy `id` (Kuźnia otwarta, rzecz z Kuźni, jeszcze jej nie ma) — od razu do Skrzyni górniczej.
+ * → { ok, id, name } albo { ok: false, reason, missing? }.
+ */
+export function forgeGear(state, id) {
+  if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
+  const cost = gearCost(id);
+  if (!cost) return { ok: false, reason: "zablokowane" };
+  const mine = mineOf(state);
+  if ((mine.stash[id] || 0) > 0) return { ok: false, reason: "juz-jest" };
+  const check = forgeCheck(state, cost);
+  if (!check.ok) return refused(check);
+  payForge(state, cost);
+  mine.stash[id] = 1;
+  return { ok: true, id, name: GEAR[id].name };
+}
+
+/** Ulepszenie kilofa o jeden poziom — od razu. → { ok, level, name } albo { ok: false, reason, missing? }. */
+export function forgePick(state) {
+  if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
+  const next = nextPick(state);
+  if (!next) return { ok: false, reason: "juz-jest" };
+  const check = forgeCheck(state, next.cost);
+  if (!check.ok) return refused(check);
+  payForge(state, next.cost);
+  mineOf(state).pick = next.level;
+  return { ok: true, level: next.level, name: next.name };
+}
+
+/** Herbatka z rumianku (`count` sztuk po 60 Dziupaków) — do Skrzyni górniczej. → { ok, count, left } albo błąd. */
+export function buyTea(state, count = 1) {
+  if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
+  const amount = Math.max(1, Math.floor(Number(count) || 1));
+  const mine = mineOf(state);
+  if ((mine.stash[TEA] || 0) + amount > TEA_MAX) return { ok: false, reason: "skrzynia-pelna" };
+  const money = POTIONS[TEA].price * amount;
+  if (state.money < money) return { ok: false, reason: "za-malo-dziupakow" };
+  payForge(state, { money });
+  mine.stash[TEA] = (mine.stash[TEA] || 0) + amount;
+  return { ok: true, count: amount, left: mine.stash[TEA] };
+}
+
+/**
+ * Oferta Kuźni do arkusza: kilof (obecny i następny), herbatka i rzeczy z Kuźni z informacją, czy Sówka je ma i czy ją
+ * stać. → { pick: { level, name, next }, tea: { price, have }, gear: [{ id, group, cost, owned, check }] }.
+ */
+export function forgeOffers(state) {
+  const mine = mineOf(state);
+  const next = nextPick(state);
+  return {
+    pick: {
+      level: mine.pick,
+      name: PICK_NAMES[mine.pick],
+      next: next ? { ...next, check: forgeCheck(state, next.cost) } : null,
+    },
+    tea: { price: POTIONS[TEA].price, have: mine.stash[TEA] || 0 },
+    gear: FORGE_GEAR.map((id) => {
+      const cost = gearCost(id);
+      const owned = (mine.stash[id] || 0) > 0;
+      return { id, group: forgeGroup(id), cost, owned, check: owned ? null : forgeCheck(state, cost) };
+    }),
+  };
+}

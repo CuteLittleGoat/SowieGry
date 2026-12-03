@@ -51,6 +51,11 @@ i `puzzle` w `SowiaFarma/ui/mine-sheets.js`, `merchantOffers` / `buyFromMerchant
 etap K5b — miejsca wypraw: drogowskaz w Przedsionku (`PLACES`, `choosePlace`, `placeOpen`, rekordy w `mine.places`)
 i Ciemny Las (strefy, przeszkody, szkodniki „cute” — mszyca z siostrą, ślimak z muszelką i śluzem, gąsienica, ćma
 bukszpanowa — boss Królowa Bielinków; grafiki `SowiaFarma/render/art/forest.js`) — rozdz. 9j.
+Etap K6 (2026-12-03) — Kuźnia Kozy Bogny na ulicy Sowiogrodu (`TOWN_W = 41`, port od `PORT_X = 34`
+w `SowiaFarma/data/town.js`; `SowiaFarma/sim/forge.js` — kucie od razu za Dziupaki i rudę z plecaka i skrzyni,
+kilof po kolei z `PICK_COSTS`, herbatka; arkusz `SowiaFarma/ui/forge-sheets.js`; otwiera się razem z kopalnią —
+`mineOpen` / `shopOpen` w `SowiaFarma/sim/economy.js`) i gablota na skamieniałości (ulepszenie `gablota` w Stolarni,
+mebel `showcase` w chatce, `fossilShowcase` w `SowiaFarma/render/interior.js`) — rozdz. 9n.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
 (`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
 część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości — `awardDecor`, `awardDepthDecor`
