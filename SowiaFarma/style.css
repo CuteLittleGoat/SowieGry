@@ -825,3 +825,112 @@ button.farma-chip {
     opacity: 0;
   }
 }
+
+/* ---------- Kopalnia (Analiza 9, etap K3) ---------- */
+
+/* W kopalni nagłówek pokazuje pasek kopalni (↑ na powierzchnię, serduszka, poziom, łupy) zamiast dnia, Dziupaków
+   i mapy; pasek narzędzi farmy jest ukryty (podpowiedź zostaje). */
+.farma[data-scene="kopalnia"] .farma-day-button,
+.farma[data-scene="kopalnia"] .farma-money,
+.farma[data-scene="kopalnia"] .farma-map-button {
+  display: none;
+}
+
+.farma-mine-hud {
+  display: flex;
+  grid-column: 2 / 5;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.farma-mine-hud[hidden] {
+  display: none;
+}
+
+.farma-mine-up {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 22px;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-mine-hearts {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  color: #e8465a;
+  font-size: 15px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.farma-mine-hearts:empty {
+  display: none;
+}
+
+.farma-mine-level,
+.farma-mine-loot {
+  font-size: 15px;
+  font-weight: var(--czcionka-pogrubiona);
+  white-space: nowrap;
+}
+
+.farma-mine-classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.farma-mine-class {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 96px;
+  padding: 8px 4px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: #fffaf2;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.farma-mine-class.is-chosen {
+  border-color: #f4c542;
+  background: #fff3c4;
+}
+
+.farma-mine-class-icon {
+  font-size: 24px;
+}
+
+.farma-mine-class strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.farma-mine-hearts,
+.farma-mine-class .farma-mine-hearts {
+  color: #e8465a;
+}
+
+.farma-mine-class-short {
+  opacity: 0.8;
+}
+
+.farma-item.is-locked {
+  opacity: 0.55;
+}
+
+.farma-mine-why {
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-mine-spark {
+  font-size: 24px;
+}

@@ -157,14 +157,22 @@ kwiaty w skrzynkach.
 
 ## Kopalnia (w przygotowaniu)
 
-Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią — jest w budowie i jeszcze jej w grze nie
-widać. Jak będzie działać:
+Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią — jest w budowie. Od 3 grudnia 2026 można
+ją wypróbować w **podglądzie**: dopisz do adresu Farmy **`?kopalnia=1`** (np.
+`https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?kopalnia=1`) i stuknij **bramę do Lasu** w płocie u góry farmy.
+W podglądzie nie ma jeszcze walki — ćma odlatuje po jednym stuknięciu, a Sówka nie traci serduszek; łupy trafiają do
+prawdziwego plecaka. Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
+- **Przedsionek (poziom 0)** to komnata z ogniskiem, Skrzynią górniczą (stuknij ją — wybór klasy i ekwipunku),
+  drabiną w dół (u góry) i drabiną na farmę (na dole). W kopalni nagłówek pokazuje **↑** (powrót na powierzchnię),
+  serduszka, numer poziomu i 💎 z liczbą łupów.
 - **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
   serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
   poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy.
+- **Kamień** stuknij kilka razy — Sówka rozbija go kilofem (widać pęknięcia), a komunikat mówi, co wypadło.
+  **Skrzynkę** stuknij raz — otwiera się. Grzyb zbierzesz, gdy Sówka na nim wyląduje.
 - Potem **drabina w dół** — każdy poziom jest inny, a kopalnia nie ma dna. Co 10 poziomów zmienia się okolica
   (Kamienna, Kryształowa, Grzybowa…). Na poziomach czekają **ćmy** (przepędzasz je — nikt nie ginie, ćma odlatuje do
   domu), kamienie z **rudą** i **kryształami**, skrzynki i niespodzianki: **Ćma Księżycowa** (co piąty poziom — nie

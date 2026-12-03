@@ -13,7 +13,8 @@ export function focusableIn(element) {
 }
 
 /**
- * openModal({ title, content (Node | tekst), actions: [{ label, primary, onClick(close) }], onClose, root, className })
+ * openModal({ title, content (Node | tekst), actions: [{ label, primary, disabled, data, onClick(close) }], onClose, root,
+ *   className })
  * → { element, body, close() }
  */
 export function openModal({
@@ -58,6 +59,9 @@ export function openModal({
     button.type = "button";
     button.className = action.primary ? "sowie-ui-button is-primary" : "sowie-ui-button";
     button.textContent = action.label;
+    // `disabled` — przycisk widoczny, ale nieaktywny (np. „Schodzę!” w Sowiej Farmie, gdy wyprawa była już dziś).
+    button.disabled = Boolean(action.disabled);
+    if (action.data) Object.assign(button.dataset, action.data);
     button.addEventListener("click", () => action.onClick?.(close));
     actionsNode.appendChild(button);
   }

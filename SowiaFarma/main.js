@@ -21,7 +21,30 @@ import { stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
-import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
+import { FEATURES, GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
+import { EVENTS as MINE_EVENTS, FOSSILS, GEAR, rockHits } from "./data/mine.js";
+import {
+  breakRock,
+  chooseSpark,
+  defeatBoss,
+  deliverPigeon,
+  descend,
+  drinkSpring,
+  finishChamber,
+  finishRun,
+  goatSaved,
+  lootTotals,
+  mineOf,
+  mineOpen,
+  openChest,
+  pickUp as minePickUp,
+  runStats,
+  shooFoe,
+  startRun,
+  unlockMine,
+} from "./sim/mine.js";
+import { LOBBY, bossAt, foeAt, levelScene, lobbyScene, mineSpotAt } from "./world/mine-scene.js";
+import { createMineSheets } from "./ui/mine-sheets.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -80,7 +103,8 @@ const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
 export const FARMA_SPRITES = Object.freeze(
   Object.fromEntries(
     Object.entries(SPRITES).filter(
-      ([name]) => name.startsWith("sowa-") || name.startsWith("garderoba-") || name === "humbak",
+      ([name]) =>
+        name.startsWith("sowa-") || name.startsWith("garderoba-") || name === "humbak" || name === "kozka-tarcza",
     ),
   ),
 );
@@ -106,6 +130,11 @@ const barNode = root.querySelector("[data-bar]");
 const liveNode = root.querySelector("[data-live]");
 const nightNode = root.querySelector("[data-night]");
 const previewNote = root.querySelector("[data-preview]");
+const mineHud = root.querySelector("[data-mine-hud]");
+const mineUpButton = root.querySelector("[data-mine-up]");
+const mineHeartsNode = root.querySelector("[data-mine-hearts]");
+const mineLevelNode = root.querySelector("[data-mine-level] span");
+const mineLootNode = root.querySelector("[data-mine-loot]");
 
 const cloud = window.SowieCloud || null;
 const platform = window.SowiePlatform || null;
@@ -116,6 +145,9 @@ const params = new URLSearchParams(location.search);
 const REGISTERED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
 const SAVE_ENABLED = REGISTERED && Boolean(cloud?.savesGame?.(GAME_ID));
 const PREVIEW = !SAVE_ENABLED;
+// Kopalnia (Analiza 9, etap K3): do czasu walki (K4) i wydania (K9) — tylko w podglądzie z `?kopalnia=1`; potem
+// `FEATURES.combat`. Bez flagi brama do Lasu dalej jest zamknięta.
+const MINE_ON = FEATURES.combat || params.get("kopalnia") === "1";
 
 const settings = () => cloud?.profile?.()?.settings || {};
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -168,6 +200,10 @@ const owl = createOwlController(FARM.start);
 let scene = FARM;
 // Wnętrza (dom, szklarnia) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest „na zewnątrz” (pada deszcz).
 const indoors = () => scene.kind === "dom" || scene.kind === "szklarnia";
+const inMine = () => Boolean(scene.mine);
+// Kopalnia: uderzenia w kamienie bieżącego poziomu (indeks → liczba; nie zapisujemy — po wczytaniu kamień jest cały)
+// i przepędzane właśnie ćmy / boss (indeks albo "boss" → 0–1, chmurka pyłku).
+const mineUi = { hits: new Map(), scared: new Map() };
 const animator = createOwlAnimator();
 const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, recent: [] };
 let audio = null;
@@ -399,6 +435,7 @@ function refresh() {
         ? "Motyka: stuknij trawę — przekop, stuknij roślinę — wykop. Stuknij motykę jeszcze raz — znowu automat."
         : `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
       : hintFor(state, { seed: selectedSeed(), place: scene.kind });
+  refreshMineHud();
   markDirty();
   maybeYawn();
   save();
@@ -580,7 +617,10 @@ function actAt(x, y) {
     if (spot.building.shop) openShop(spot.building.shop);
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
-  else if (spot.kind === "gate") toast("Brama do Lasu. Wujek Roman prosił, żeby na razie tam nie chodzić.");
+  else if (spot.kind === "gate") {
+    if (MINE_ON) enterMine();
+    else toast("Brama do Lasu. Wujek Roman prosił, żeby na razie tam nie chodzić.");
+  }
 }
 
 function useObject(object) {
@@ -640,6 +680,10 @@ function useObject(object) {
  */
 function tapTile(x, y) {
   if (sleeping || sheets.isOpen() || paused()) return;
+  if (inMine()) {
+    mineTap(x, y);
+    return;
+  }
   const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   target = { x, y };
@@ -778,6 +822,13 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
     if (event.repeat) return;
     const ahead = owl.ahead();
+    if (inMine()) {
+      const here = owl.state();
+      const front = mineSpotAt(scene, ahead.x, ahead.y);
+      const useFront = foeAt(scene, ahead.x, ahead.y) >= 0 || (front && !["ground", "wall"].includes(front.kind));
+      mineTap(useFront ? ahead.x : here.tx, useFront ? ahead.y : here.ty);
+      return;
+    }
     const spot = spotAt(scene, state, ahead.x, ahead.y);
     const here = owl.state();
     const useAhead =
@@ -824,6 +875,312 @@ const sheets = createSheets({
     }
   },
 });
+
+// ---------- Kopalnia (Analiza 9, etap K3) ----------
+
+const mineSheets = createMineSheets({
+  sheets,
+  state: () => state,
+  items,
+  toast,
+  play,
+  refresh,
+  onStart: (cls) => mineStart(cls),
+  onLeave: () => leaveMine(),
+  onSurface: () => mineSurface(),
+  onSpark: (id) => {
+    const result = chooseSpark(state, id);
+    if (result.ok) toast(`Iskierka: ${result.spark === "serduszko" ? "+1 serduszko" : "działa do końca wyprawy"}.`);
+    refresh();
+  },
+  onEquip: () => markDirty(),
+});
+
+/** Strój klasy Sówki w kopalni: klasa i zestaw wyprawy (w Przedsionku — wybrana klasa i jej zestaw). */
+function mineOutfit() {
+  if (!inMine() || !state.adventure?.mine) return null;
+  const mine = mineOf(state);
+  const cls = mine.run?.cls || mine.cls;
+  if (!cls) return null;
+  return { cls, loadout: mine.run?.loadout || mine.loadouts[cls] };
+}
+
+/** Co renderer kopalni potrzebuje w klatce: strój, zasięg „sowich oczu”, przepędzane ćmy i pęknięcia kamieni. */
+function mineView() {
+  const stats = mineOf(state).run ? runStats(state) : null;
+  const hits = new Map();
+  for (const [index, count] of mineUi.hits) {
+    const rock = scene.rocks?.[index];
+    if (rock) hits.set(index, Math.min(1, count / rockHits(rock.kind, mineOf(state).pick)));
+  }
+  return { outfit: mineOutfit(), light: stats?.light ?? 3, scared: mineUi.scared, hits };
+}
+
+/** Wspólne po zmianie sceny: bez celu i przeciągnięcia, kamera, ściemnienie, odświeżenie, muzyka. */
+function sceneChanged() {
+  target = null;
+  drag = null;
+  resize();
+  fade();
+  refresh();
+  syncMusic();
+}
+
+/** Brama do Lasu → kopalnia: wyprawa w toku — jej poziom, inaczej Przedsionek z arkuszem klas i ekwipunku. */
+function enterMine() {
+  if (!mineOpen(state)) {
+    toast(
+      "Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można (po pierwszej porze roku albo od Rangi 2).",
+    );
+    return;
+  }
+  if (unlockMine(state)) toast("Stara kopalnia Wujka Romana! Wujek zostawił Sówce klucz i swój stary kilof.");
+  play("dzwonek", { volume: 0.3, pitch: 0.7 });
+  if (mineOf(state).run) {
+    showLevel();
+    return;
+  }
+  scene = lobbyScene();
+  owl.warp(LOBBY.entry.x, LOBBY.entry.y);
+  sceneChanged();
+  mineSheets.lobby();
+}
+
+/** Poziom wyprawy: Sówka na starcie pod drabiną z góry, napis wydarzenia, Iskierki do wyboru (gdy czekają). */
+function showLevel() {
+  const next = levelScene(state);
+  if (!next) return;
+  scene = next;
+  mineUi.hits.clear();
+  mineUi.scared.clear();
+  owl.warp(scene.start.x, scene.start.y);
+  sceneChanged();
+  const run = mineOf(state).run;
+  if (run.event && !run.event.done) toast(MINE_EVENTS[run.event.kind].text);
+  if (run.offer) mineSheets.sparks(run.offer.choices);
+}
+
+/** Po czynności na poziomie: nowa scena z tego samego ziarna (kamień rozbity, skrzynka otwarta…). */
+function rebuildLevel() {
+  const next = levelScene(state);
+  if (next) scene = next;
+  markDirty();
+}
+
+/** Z kopalni na farmę: Sówka staje przed bramą do Lasu. */
+function leaveMine() {
+  scene = FARM;
+  const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
+  owl.warp(stand.x, stand.y);
+  sceneChanged();
+}
+
+/** „Schodzę!” — wyprawa klasą `cls`, zapis od razu (wyprawa w toku), poziom 1. */
+function mineStart(cls) {
+  const result = startRun(state, cls);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    return;
+  }
+  play("przekop", { volume: 0.5, pitch: 0.7 });
+  save({ immediate: true });
+  showLevel();
+}
+
+/** Koniec wyprawy: łupy do plecaka (pełny — do skrzyni), zapis, farma i arkusz wyniku. */
+function mineSurface({ reason = "surface" } = {}) {
+  const result = finishRun(state, { reason, cozy: Boolean(settings().cozy) });
+  if (!result.ok) return;
+  if (result.record) play("rekord", { volume: 0.4 });
+  save({ immediate: true });
+  leaveMine();
+  mineSheets.result(result);
+}
+
+/** Krótki komunikat o łupach: „+2 Ruda miedzi, +15 Dziupaków…”. */
+function lootToast(drops = []) {
+  const parts = drops.map(([key, count]) => {
+    if (key === "dziupaki") return `+${dziupaki(count)}`;
+    if (key.startsWith("skamienialosc:")) return `skamieniałość: ${FOSSILS[key.split(":")[1]]?.name || key}!`;
+    if (key.startsWith("gear:")) return `${GEAR[key.slice(5)]?.name || key} (do Skrzyni górniczej)`;
+    return `+${count} ${itemInfo(key).name}`;
+  });
+  if (parts.length) toast(parts.join(", "));
+}
+
+/** Iskierki wyprawy czekają (po bossie, w komnacie, przy źródełku) — arkusz wyboru. */
+function offerSparksIfAny() {
+  const run = mineOf(state).run;
+  if (run?.offer) mineSheets.sparks(run.offer.choices);
+}
+
+/**
+ * Stuknięcie w kopalni: ćma (także na sąsiednim kafelku) albo boss — Sówka podlatuje obok i ją przepędza (do etapu K4
+ * jednym „Hu-hu!”, bez walki); kamień, skrzynka, drabina, miejsce wydarzenia — Sówka staje obok i działa; podłoga —
+ * przelot (grzyb pod stopami — zbiera go).
+ */
+function mineTap(x, y) {
+  const spot = mineSpotAt(scene, x, y);
+  if (!spot || spot.kind === "wall") return;
+  const level = scene.kind === "kopalnia";
+  const foe = level && ["ground", "pickup"].includes(spot.kind) ? foeAt(scene, x, y, { near: true }) : -1;
+  const boss = level && bossAt(scene, x, y);
+  const goal = foe >= 0 ? scene.foes[foe] : { x, y };
+  const stand = foe < 0 && !boss && walkable(scene, state, x, y) ? { x, y } : standTile(scene, state, goal.x, goal.y);
+  target = { x: goal.x, y: goal.y };
+  owl.flyTo(stand.x, stand.y, () => {
+    target = null;
+    mineAct(spot, foe, boss);
+  });
+  markDirty();
+}
+
+function mineAct(spot, foe, boss) {
+  if (boss) {
+    const result = defeatBoss(state);
+    if (result.ok) {
+      mineUi.scared.set("boss", 0);
+      play("rekord", { volume: 0.4 });
+      toast(`${result.variant} odlatuje do księżyca! Skrzynia bossa:`);
+      lootToast(result.drops);
+    }
+    rebuildLevel();
+    offerSparksIfAny();
+  } else if (foe >= 0) {
+    const result = shooFoe(state, foe);
+    if (result.ok) {
+      mineUi.scared.set(foe, 0);
+      play("hu-hu", { volume: 0.5 });
+      renderer.burst("shoo", scene.foes[foe].x, scene.foes[foe].y);
+      lootToast(result.drops);
+      if (result.ladder) toast("Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!");
+    }
+    rebuildLevel();
+  } else if (spot.kind === "ladderUp") {
+    if (scene.kind === "przedsionek") leaveMine();
+    else mineSheets.surface();
+  } else if (spot.kind === "ladderDown") {
+    if (scene.kind === "przedsionek") mineSheets.lobby();
+    else {
+      descend(state);
+      play("przekop", { volume: 0.4, pitch: 0.6 });
+      save({ immediate: true });
+      showLevel();
+    }
+  } else if (spot.kind === "stash" || spot.kind === "board") mineSheets.lobby();
+  else if (spot.kind === "fire") toast("Ognisko Wujka Romana — przy nim zawsze ciepło i jasno.");
+  else if (spot.kind === "rock") hitRock(spot.index);
+  else if (spot.kind === "mineChest" && !spot.done) {
+    const result = openChest(state, spot.index);
+    if (result.ok) {
+      play("zbior", { volume: 0.5 });
+      lootToast(result.drops);
+    }
+    rebuildLevel();
+  } else if (spot.kind === "pickup") {
+    const result = minePickUp(state, spot.index);
+    if (result.ok) {
+      play("zbior", { volume: 0.4 });
+      lootToast(result.drops);
+    }
+    rebuildLevel();
+  } else if (spot.kind === "goat") {
+    // Obrona kózki przed pająkami — prawdziwe wydarzenie w etapie K5; na razie kózka od razu bezpieczna.
+    const result = goatSaved(state);
+    if (result.ok) {
+      toast("Kózka bezpieczna! W podziękowaniu:");
+      lootToast(result.drops);
+    }
+    rebuildLevel();
+  } else if (spot.kind === "eventSpot") eventAct(spot.event);
+  refresh();
+}
+
+/** Uderzenie kilofem: po tylu uderzeniach, ile trzeba na ten kamień i kilof — rozbity, łupy, czasem drabina. */
+function hitRock(index) {
+  const rock = scene.rocks[index];
+  const need = rockHits(rock.kind, mineOf(state).pick);
+  if (!Number.isFinite(need)) {
+    toast(reasonText("za-twardy"));
+    return;
+  }
+  const hits = (mineUi.hits.get(index) || 0) + 1;
+  play("przekop", { volume: 0.4, pitch: 1.2 });
+  renderer.burst("hoe", rock.x, rock.y);
+  if (hits < need) {
+    mineUi.hits.set(index, hits);
+    markDirty();
+    return;
+  }
+  mineUi.hits.delete(index);
+  const result = breakRock(state, index);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    return;
+  }
+  lootToast(result.drops);
+  if (result.ladder) toast("Pod kamieniem była drabina w dół!");
+  rebuildLevel();
+  // Kryształowa komnata: po rozbiciu wszystkich kryształów — Iskierka.
+  const run = mineOf(state).run;
+  if (run.event?.kind === "komnata" && !run.event.done && scene.rocks.every((item) => item.done)) {
+    finishChamber(state);
+    offerSparksIfAny();
+  }
+}
+
+/** Miejsca wydarzeń (rozdz. 5.3): źródełko, gołąb pocztowy; kupiec i zagadka — w etapie K5. */
+function eventAct(kind) {
+  if (kind === "zrodelko") {
+    const result = drinkSpring(state);
+    if (result.ok) {
+      play("humbak-plusk", { volume: 0.4 });
+      toast("Łyk ze źródełka — serduszka pełne!");
+      rebuildLevel();
+      offerSparksIfAny();
+    } else toast("Źródełko już dziś pomogło.");
+  } else if (kind === "golab") {
+    const result = deliverPigeon(state);
+    if (result.ok) {
+      toast("List oddany do Sowiogrodu! +1 serduszko Rangi.");
+      lootToast(result.drops);
+    }
+    rebuildLevel();
+  } else if (kind === "kupiec") toast("Kret Kazik: „Wózek się jeszcze rozkłada — handel już niedługo!”");
+  else if (kind === "zagadka") toast("Skrzynia-zagadka: na ścianie są cztery znaki. Zagadkę rozwiążesz już niedługo.");
+}
+
+mineUpButton.addEventListener("click", () => {
+  if (sheets.isOpen() || paused()) return;
+  if (scene.kind === "przedsionek") leaveMine();
+  else if (inMine()) mineSheets.surface();
+});
+
+/** Pasek kopalni w nagłówku: poziom, serduszka i łupy wyprawy. */
+function refreshMineHud() {
+  root.dataset.scene = inMine() ? "kopalnia" : "";
+  mineHud.hidden = !inMine();
+  barNode.hidden = inMine();
+  if (!inMine()) return;
+  const run = mineOf(state).run;
+  const stats = run ? runStats(state) : null;
+  mineLevelNode.textContent = run ? `−${run.level}` : "Poziom 0";
+  mineLevelNode.parentElement.dataset.mineLevel = String(run?.level || 0);
+  const full = stats ? stats.maxHp / 2 : 0;
+  const now = run ? run.hp / 2 : 0;
+  mineHeartsNode.textContent = run
+    ? `${"❤".repeat(Math.floor(now))}${now % 1 ? "♥" : ""}${"♡".repeat(Math.max(0, full - Math.ceil(now)))}`
+    : "";
+  mineHeartsNode.setAttribute("aria-label", run ? `Serduszka: ${now} z ${full}` : "Serduszka");
+  const loot = run ? lootTotals(state) : {};
+  const count = Object.entries(loot).reduce((sum, [key, value]) => sum + (key === "dziupaki" ? 0 : value), 0);
+  mineLootNode.textContent = `💎 ${count}`;
+  mineLootNode.setAttribute("aria-label", `Łupy z wyprawy: ${count}`);
+  hintNode.textContent =
+    scene.kind === "przedsionek"
+      ? "Stuknij Skrzynię górniczą — klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę."
+      : "Stuknij kamień — kilof. Ćmę — przepędzisz ją. Drabina w dół — następny poziom. ↑ — na powierzchnię.";
+}
 
 /** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */
 function goToSleep({ instant = false } = {}) {
@@ -1164,12 +1521,15 @@ function busy() {
     escapes.length > 0 ||
     renderer.animating() ||
     gameClock() < joyUntil ||
+    mineUi.scared.size > 0 ||
     Boolean(drag?.active)
   );
 }
 
 function ambient() {
   if (reducedMotion()) return false;
+  // Kopalnia: ćmy machają skrzydłami, w Przedsionku migocze ognisko.
+  if (inMine()) return true;
   if (indoors()) return readyCount(state) > 0;
   if (scene.kind === "miasto") return weatherLayer.animated(state.weather.today, reducedMotion());
   return (
@@ -1207,6 +1567,11 @@ function frame(time) {
   if (!testHold) {
     owl.update(dt);
     escapes = escapes.filter((escape) => (escape.t += dt) < escape.duration);
+    // Przepędzone ćmy (i boss) odlatują w chmurce pyłku przez ok. 0,7 s.
+    for (const [key, value] of mineUi.scared) {
+      if (value + dt * 1.5 >= 1) mineUi.scared.delete(key);
+      else mineUi.scared.set(key, value + dt * 1.5);
+    }
   }
   const owlState = owl.state();
   animator.set(
@@ -1247,8 +1612,9 @@ function frame(time) {
     target,
     scared: escapes,
     letters: state.report && !state.report.seen,
-    evening: eveningShare(),
+    evening: inMine() ? 0 : eveningShare(),
     coverage: coverage(),
+    mine: inMine() ? mineView() : null,
   });
 }
 
@@ -1265,8 +1631,13 @@ const deviceInHand = () => {
 };
 
 /** Dodatek z Garderoby; bez dodatku — strój dnia zależny od pogody (rozdz. 13.6; wyłączany na Mapie). */
+// W kopalni strój klasy zakrywa dodatki, które kolidują z nakryciem głowy (decyzja z 2026-12-02 — Pytanie 8);
+// okulary, szalik, plecak, kokardka i muszka zostają.
+const MINE_COSMETICS = new Set(["glasses", "scarf", "backpack", "bow", "bowTie", "bubbleTrail"]);
+
 function cosmetic() {
   const chosen = cloud?.profile?.()?.cosmetics?.selected;
+  if (inMine() && mineOutfit()) return MINE_COSMETICS.has(chosen) ? chosen : "none";
   if (chosen && chosen !== "none") return chosen;
   if (state.prefs.outfit === false) return "none";
   return (
@@ -1367,6 +1738,30 @@ window.SowiaFarma = Object.freeze({
     markDirty();
   },
   tap: (x, y) => tapTile(x, y),
+  /** Kopalnia (etap K3; w grze z `?kopalnia=1`): stan, scena, wejście, wyprawa, powrót. */
+  mineOn: () => MINE_ON,
+  mine: () => JSON.parse(JSON.stringify(state.adventure?.mine ?? null)),
+  mineScene: () =>
+    inMine()
+      ? JSON.parse(
+          JSON.stringify({
+            kind: scene.kind,
+            w: scene.w,
+            h: scene.h,
+            start: scene.start,
+            ladder: scene.ladder,
+            stash: scene.stash || null,
+            rocks: scene.rocks,
+            foes: scene.foes,
+            chests: scene.chests,
+            pickups: scene.pickups,
+            event: scene.event,
+          }),
+        )
+      : null,
+  enterMine: () => enterMine(),
+  mineStart: (cls) => mineStart(cls),
+  mineSurface: () => mineSurface(),
   /** Przeciągnięcie po kafelkach świata (bez wskaźnika) — jak palec po grządkach. */
   dragTiles(tiles) {
     tiles.forEach((tile, at) => (at === 0 ? dragBegin(tile) : dragOver(tile)));

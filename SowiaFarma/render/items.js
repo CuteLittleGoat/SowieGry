@@ -7,6 +7,7 @@ import { CROP_BOX } from "./crops.js";
 import { paintBagIcon, paintItemIcon, paintQualityBadge, paintToolIcon } from "./art/items.js";
 import { LINE, ell } from "./art/kit.js";
 import { weatherIcon } from "./interior.js";
+import { paintGearIcon } from "./art/outfits.js";
 
 // Tło ikony pogody (HUD, prognoza): kółko w kolorze nieba danej pogody — białe chmury i mgła są wtedy widoczne
 // także na jasnym przycisku.
@@ -97,6 +98,13 @@ export function createItemPainter({
       return remember(`tool:${tool}:${level}:${premiumId || ""}`, px, (context) =>
         paintToolIcon(context, tool, level, premiumId),
       );
+    },
+    /** Ikona rzeczy kopalni (broń, druga ręka, strój, amulet, mikstura — Skrzynia górnicza, etap K3). */
+    gearCanvas(id, px) {
+      return remember(`gear:${id}`, px, (context) => {
+        context.scale(1 / 128, 1 / 128);
+        paintGearIcon(context, id);
+      });
     },
     /** Ikona pogody (HUD, prognoza) — etap F7. */
     weatherCanvas(weather, px) {

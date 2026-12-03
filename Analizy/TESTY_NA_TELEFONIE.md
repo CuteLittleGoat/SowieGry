@@ -20,6 +20,7 @@ telefonie — i jeśli się da, zrób zrzut ekranu.
 
 | Test | Co sprawdza                                                                                                 | Od kiedy   |
 | ---- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| K3   | Sowia Farma — **podgląd kopalni** (`?kopalnia=1`): brama do Lasu, Przedsionek, klasy i stroje Sówki, poziomy, kamienie, ćmy, drabina, powrót i wynik wyprawy | 2026-12-03 |
 | F10  | Sowia Farma — poprawki: kalendarz w domu, pory roku po 28 dni, „Brak miejsca” przy pełnym plecaku, większe pole i szklarnia | 2026-12-02 |
 | F9   | Sowia Farma w SowieGry: karta w Dziupli, „Jak grać?”, Rekordy, Akademia, Galeria, roślinki na półce, zapis w chmurze, zakupy z Butiku, demo bez Farmy | 2026-12-02 |
 | T10  | Sowie Trójki: rozdziały 4–6 (poziom 46 otwarty po 45), Dymek Pracu                                          | 2026-12-01 |
@@ -53,6 +54,37 @@ Test **F9** (Farma w SowieGry, od 2026-12-02 z zapisem w chmurze i zakupami z Bu
 
 Testy **T10–T12** (Sowie Trójki, 2026-12-01) najlepiej po kolei; T12 potrzebuje Wypluffków na koncie (co najmniej
 ok. 350 — doładuj w panelu admina, jeśli trzeba).
+
+---
+
+## K3 — Sowia Farma: podgląd kopalni (od 2026-12-03)
+
+Kopalnia jest jeszcze w budowie — widać ją tylko pod adresem z dopiskiem **`?kopalnia=1`**:
+**https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?kopalnia=1**. Odśwież dwa razy. Walki jeszcze nie ma (etap
+K4) — ćmy znikają po jednym stuknięciu, a Sówka nie traci serduszek. Łupy z wypraw trafiają do Twojego prawdziwego
+plecaka.
+
+1. **Brama do Lasu** (w płocie u góry farmy): przed 29. dniem farmy (i przed Rangą 2) — „Kopalnia jest jeszcze
+   zamknięta…”. Od 29. dnia — komunikat o kluczu i kilofie Wujka Romana i **Przedsionek**: komnata z ogniskiem,
+   Skrzynią górniczą, tablicą z gwiazdką, drabiną w dół (u góry) i drabiną na farmę (na dole).
+2. **Nagłówek** w kopalni: ↑, (w wyprawie) serduszka, numer poziomu i 💎 z liczbą łupów — zamiast dnia, Dziupaków i mapy.
+   Pasek narzędzi znika, zostaje podpowiedź.
+3. **Arkusz Przedsionka:** trzy karty klas. Stuknij kartę — złota ramka, a Sówka **od razu zmienia strój**
+   (hełm-garnek z piórkiem i tarcza z liścia / fioletowa czapka z gwiazdką i peleryna / kapelusz poszukiwaczki
+   przygód, torba i bicz). Niżej sloty: broń, druga ręka, strój, amulet i 3 miejsca pasa. „Zmień” przy broni —
+   rzeczy innych klas są wyszarzone, np. „Tylko dla Czarodziejki”.
+4. **„Schodzę! ↓”** — poziom 1: jaskinia, kamienie (zwykłe szare, z kolorowymi grudkami rudy, kryształy), ćmy,
+   czasem skrzynka; poza „sowimi oczami” jest półmrok. Nagłówek: „−1”.
+5. Stuknij **kamień** — Sówka podlatuje i uderza (pęknięcia); po 2–3 uderzeniach kamień znika, a komunikat mówi, co
+   wypadło (np. „+1 Ruda miedzi”). Stuknij **ćmę** — odlatuje w chmurce pyłku. **Skrzynka** — otwiera się (łupy).
+6. **Drabina w dół** — następny poziom („−2”…). Od poziomu 5 drabina bywa ukryta pod kamieniem — rozbij kamienie
+   albo przepędź wszystkie ćmy.
+7. **↑** — „Wracasz na powierzchnię?” → „Wracam ↑” → **Wynik wyprawy** (najgłębszy poziom, łupy z obrazkami) →
+   „Do domu”: Sówka stoi przed bramą, łupy są w plecaku w grupie **„Z kopalni”**.
+8. Brama jeszcze raz tego samego dnia: w Przedsionku „Lampy w kopalni ładują się do rana — następna wyprawa jutro.”,
+   „Schodzę!” nieaktywne. Następnego dnia (po śnie) — znowu można.
+9. **Zamknij aplikację w trakcie wyprawy** i otwórz ponownie (z `?kopalnia=1`): Sówka jest na farmie; brama do Lasu
+   prowadzi z powrotem na ten sam poziom (rozbite kamienie zostają rozbite).
 
 ---
 

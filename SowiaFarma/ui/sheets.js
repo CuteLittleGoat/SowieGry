@@ -41,14 +41,14 @@ import { WEATHERS } from "../sim/weather.js";
 import { iconElement, iconRatio } from "./icons.js";
 import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
 
-function el(tag, className = "", text = "") {
+export function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
 }
 
-function button(label, onClick, { primary = false, disabled = false, data = null } = {}) {
+export function button(label, onClick, { primary = false, disabled = false, data = null } = {}) {
   const node = el("button", primary ? "sowie-ui-button is-primary" : "sowie-ui-button", label);
   node.type = "button";
   node.disabled = disabled;
@@ -58,7 +58,7 @@ function button(label, onClick, { primary = false, disabled = false, data = null
 }
 
 /** Wiersz listy: [obrazek] [nazwa i cena jedna pod drugą] [przyciski obok siebie] — mieści się od 320 px. */
-function finishRow(item) {
+export function finishRow(item) {
   const text = el("div", "farma-item-text");
   const actions = el("div", "farma-item-actions");
   for (const child of [...item.children]) {
@@ -75,7 +75,7 @@ function finishRow(item) {
 const PIC_PX = 40;
 
 /** Pole z ikoną (płótno z pamięci) albo puste pole tej samej wielkości — wiersze list mają równe wcięcia. */
-function picture(source) {
+export function picture(source) {
   const holder = el("span", "farma-pic");
   if (source) holder.append(iconElement(source, PIC_PX));
   return holder;
@@ -925,6 +925,8 @@ export function createSheets(ctx) {
     board,
     info,
     close,
+    /** Okno arkusza (wspólne dla arkuszy kopalni — ui/mine-sheets.js): jedno naraz. */
+    show,
     isOpen: () => Boolean(open),
     act: (areaId, index, options) => autoAct(ctx.state(), areaId, index, options),
   };

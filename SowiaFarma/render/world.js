@@ -14,6 +14,8 @@ import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js"
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
 import { drawTown } from "./town.js";
+import { drawMineActors, drawMineDarkness, paintMineScene } from "./mine.js";
+import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank } from "../sim/economy.js";
 import { seasonOf } from "../config.js";
@@ -187,6 +189,8 @@ export function createWorldRenderer({
           ].join(",")
         : "",
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
+      // Kopalnia (etap K3): poziom i to, co na nim zrobiono (rozbite kamienie, otwarte skrzynki, drabina).
+      scene.mine ? scene.version : "",
       // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02).
       scene.kind === "dom" ? state.day || 1 : "",
       // Ulica Sowiogrodu: zamknięte sklepy (Ranga), karteczki na tablicy, hit dnia na straganie, niebo.
@@ -206,6 +210,7 @@ export function createWorldRenderer({
     paint.setTransform(unit, 0, 0, unit, 0, 0);
     if (indoor) drawInterior(paint, scene, state);
     else if (scene.kind === "miasto") drawTown(paint, scene, state);
+    else if (scene.mine) paintMineScene(paint, scene);
     else {
       drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
       for (const building of scene.buildings) drawBuilding(paint, building, state);
@@ -354,17 +359,31 @@ export function createWorldRenderer({
     context.setLineDash?.([]);
   }
 
-  function drawOwlOnMap(owl, animator, cosmetic) {
+  function drawOwlOnMap(owl, animator, cosmetic, outfit = null) {
     const ground = { x: owl.x, y: owl.y + 0.35 };
     drawShadow(context, ground.x, ground.y, OWL_HEIGHT * 0.7, { lift: owl.lift });
     if (!atlas.ready()) return;
+    const pose = animator.state();
+    // Kopalnia: strój klasy (rozdz. 6.4) — warstwa za Sówką i na niej, w tej samej pozie.
+    const dress = (layer) =>
+      outfit?.cls &&
+      drawOutfit(context, ground.x, ground.y - owl.lift, {
+        cls: outfit.cls,
+        layer,
+        loadout: outfit.loadout,
+        size: OWL_HEIGHT,
+        state: pose,
+        flipX: owl.facing < 0,
+      });
+    dress("behind");
     drawOwl(context, atlas, ground.x, ground.y - owl.lift, {
       size: OWL_HEIGHT,
-      state: animator.state(),
+      state: pose,
       cosmetic,
       flipX: owl.facing < 0,
       shadow: false,
     });
+    dress("front");
   }
 
   return {
@@ -400,6 +419,7 @@ export function createWorldRenderer({
       letters = false,
       evening = 0,
       coverage = null,
+      mine = null,
     }) {
       const layout = view.layout();
       const ppu = layout.scale * layout.pixelRatio * (camera.zoom || 1);
@@ -421,24 +441,41 @@ export function createWorldRenderer({
         // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
         const outside = rect.x < 0 || rect.y < 0 || rect.x + rect.w > scene.w || rect.y + rect.h > scene.h;
         if (outside) {
-          context.fillStyle = scene.kind === "farma" ? "#6fae5c" : scene.kind === "miasto" ? "#8fd27a" : "#5a4030";
+          context.fillStyle = scene.mine
+            ? "#1d1724"
+            : scene.kind === "farma"
+              ? "#6fae5c"
+              : scene.kind === "miasto"
+                ? "#8fd27a"
+                : "#5a4030";
           context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
         }
         drawGround(scene, state, rect, letters, ppu);
       });
       timed("grzadki", () => drawAreas(scene, state, rect, ppu, reducedMotion() ? 0 : time, coverage));
-      timed("szkodniki", () => drawPests(scene, state, time, scared, ppu));
+      timed("szkodniki", () =>
+        scene.mine
+          ? drawMineActors(context, scene, {
+              time,
+              reducedMotion: reducedMotion(),
+              scared: mine?.scared,
+              hits: mine?.hits,
+              atlas,
+            })
+          : drawPests(scene, state, time, scared, ppu),
+      );
       drawTarget(target);
       drawPath(path);
       particles.render(context);
-      timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic));
+      timed("sowka", () => drawOwlOnMap(owl, animator, cosmetic, mine?.outfit));
+      if (scene.mine) drawMineDarkness(context, scene, owl, rect, mine?.light ?? 3);
       timed("pogoda", () =>
         // We wnętrzach nie pada i nie latają motyle (pogodę widać za oknem — w tle z pamięci); zostaje tylko pora dnia
         // („wnetrze” — pogoda bez efektów).
         weather.draw(
           context,
           rect,
-          scene.kind === "farma" || scene.kind === "miasto" ? state.weather.today : "wnetrze",
+          !scene.mine && (scene.kind === "farma" || scene.kind === "miasto") ? state.weather.today : "wnetrze",
           {
             time,
             density: particleScale(),

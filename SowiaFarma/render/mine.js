@@ -1,0 +1,98 @@
+// Sowia Farma — rysowanie scen kopalni w klatce (Analiza 9; etap K3). Tło z pamięci (render/world.js — `ensureTerrain`
+// z kluczem `scene.version`): jaskinia strefy, pajęczyny, szczeliny, drabiny, kamienie, skrzynki, grzyby, miejsca
+// wydarzeń; w Przedsionku — ognisko, Skrzynia górnicza i tablica rekordów. Co klatkę: ćmy, pająki, boss, kózka
+// i Kret Kazik (unoszą się i machają skrzydłami — `time`), a po Sówce — ciemność poza „sowimi oczami” (półmrok dalej
+// niż `light` kafelków; Ciemny poziom — bliżej). Rysunki z render/art/mine.js (grafiki K2, zaakceptowane 2026-12-03).
+import * as art from "./art/mine.js";
+import { drawPigeon } from "./creatures.js";
+
+/** Tło sceny kopalni (bez stworzeń) — do płótna z pamięci w jednostkach kafelka. */
+export function paintMineScene(context, scene) {
+  art.paintCave(context, scene, scene.zone?.id || "kamienna");
+  for (const web of scene.webs || []) art.drawWeb(context, web.x + 0.5, web.y + 0.5);
+  for (const crack of scene.event?.cracks || []) art.drawCrack(context, crack.x + 0.5, crack.y + 0.5);
+  art.drawLadderUp(context, scene.start.x + 0.5, scene.start.y + 0.45);
+  if (scene.kind === "przedsionek") {
+    art.drawLadderDown(context, scene.ladder.x + 0.5, scene.ladder.y + 0.5, { glow: 0.6 });
+    art.drawChest(context, scene.stash.x + 0.5, scene.stash.y + 0.5, { size: 1.15 });
+    art.drawRecordBoard(context, scene.board.x + 0.5, scene.board.y + 0.6);
+    return;
+  }
+  if (scene.ladder.open) art.drawLadderDown(context, scene.ladder.x + 0.5, scene.ladder.y + 0.5);
+  const things = [];
+  scene.rocks.forEach((rock) => {
+    if (!rock.done)
+      things.push([
+        rock.y,
+        () => art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id }),
+      ]);
+  });
+  scene.chests.forEach((chest) =>
+    things.push([chest.y, () => art.drawChest(context, chest.x + 0.5, chest.y + 0.5, { open: chest.done })]),
+  );
+  scene.pickups.forEach((item) => {
+    if (!item.done) things.push([item.y, () => art.drawMushroomPickup(context, item.x + 0.5, item.y + 0.5, item.key)]);
+  });
+  const event = scene.event;
+  if (event?.spot) {
+    const { x, y } = event.spot;
+    if (event.kind === "zrodelko")
+      things.push([y, () => art.drawSpring(context, x + 0.5, y + 0.5, { used: event.done })]);
+    else if (event.kind === "zagadka")
+      things.push([y, () => art.drawChest(context, x + 0.5, y + 0.5, { open: event.done })]);
+  }
+  things.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
+}
+
+/** Stworzenia i postaci wydarzeń (co klatkę). `scared` — mapa indeks → 0–1 (przepędzane właśnie ćmy). */
+export function drawMineActors(
+  context,
+  scene,
+  { time = 0, reducedMotion = false, scared = new Map(), hits = new Map(), atlas = null } = {},
+) {
+  if (scene.kind === "przedsionek") {
+    art.drawCampfire(context, scene.fire.x + 0.5, scene.fire.y + 0.5, { time: reducedMotion ? 0 : time });
+    return;
+  }
+  // Kamienie, w które Sówka już uderzyła — z pęknięciami (na wierzchu tła z pamięci).
+  for (const [index, crack] of hits) {
+    const rock = scene.rocks[index];
+    if (rock && !rock.done)
+      art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
+  }
+  const event = scene.event;
+  if (event?.kind === "kupiec" && event.spot)
+    art.drawMole(context, event.spot.x + 0.3, event.spot.y + 0.9, { size: 0.75 });
+  if (event?.kind === "golab" && event.spot && !event.done) {
+    drawPigeon(context, event.spot.x + 0.5, event.spot.y + 0.85, { time, reducedMotion, coo: false });
+    art.drawLetter(context, event.spot.x + 0.75, event.spot.y + 0.35, 0.2);
+  }
+  if (event?.goat && atlas?.ready())
+    atlas.draw(context, "kozka-tarcza", event.goat.x + 0.5, event.goat.y + 0.92, { width: 1.05 });
+  scene.foes.forEach((foe, index) => {
+    const fading = scared.get(index);
+    if (foe.done && fading === undefined) return;
+    const options = { time: time + index * 0.7, flip: (foe.x + foe.y) % 2 === 1, reducedMotion, scared: fading ?? 0 };
+    if (foe.kind === "pajak") art.drawSpider(context, foe.x + 0.5, foe.y + 0.85, options);
+    else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
+  });
+  if (event?.kind === "boss" && event.boss && (!event.done || scared.has("boss"))) {
+    art.drawBossMoth(context, event.boss.x + 0.5, event.boss.y + 2.6, {
+      time,
+      reducedMotion,
+      size: 2.6,
+      scared: scared.get("boss") ?? 0,
+    });
+  }
+}
+
+/** Ciemność poza „sowimi oczami” — półmrok dalej niż `light` kafelków od Sówki (rozdz. 3.3). */
+export function drawMineDarkness(context, scene, owl, rect, light = 3) {
+  if (scene.kind === "przedsionek") return;
+  const radius = scene.dark ? Math.max(1.5, light - 1.5) : light;
+  const gradient = context.createRadialGradient(owl.x, owl.y, radius * 0.6, owl.x, owl.y, radius * 2.2);
+  gradient.addColorStop(0, "rgba(20, 14, 28, 0)");
+  gradient.addColorStop(1, scene.dark ? "rgba(20, 14, 28, 0.82)" : "rgba(20, 14, 28, 0.6)");
+  context.fillStyle = gradient;
+  context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
+}

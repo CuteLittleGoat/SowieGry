@@ -1,0 +1,189 @@
+// Sowia Farma — kopalnia, etap K3 (Analiza 9, rozdz. 3 i 8; podgląd z `?kopalnia=1`) na telefonach: bez flagi brama
+// do Lasu dalej zamknięta; z flagą brama prowadzi do Przedsionka (arkusz: karty klas, zestaw ekwipunku, „Schodzę!”),
+// wybór klasy zapisuje się, „Schodzę!” zaczyna wyprawę (poziom 1, pasek kopalni zamiast dnia i Dziupaków), kamienie
+// pękają od uderzeń i dają łupy, ćmy da się przepędzić (do walki K4 — od razu), drabina prowadzi niżej, ↑ pyta o powrót,
+// wynik wyprawy pokazuje łupy, które trafiają do plecaka; jedna wyprawa dziennie; wyprawa w toku wraca po ponownym
+// otwarciu gry (ten sam poziom). Testy nie czekają na klatki — używają haków `window.SowiaFarma`.
+const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
+const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
+
+test.describe.configure({ timeout: 90_000 });
+
+async function openFarm(page, project, extra = "&kopalnia=1") {
+  await page.goto(cloudUrl("/SowiaFarma/", project, `&ziarno=f-kop-e2e&poranek=0${extra}`), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.waitForFunction(() => window.SowiaFarma?.ready?.() && window.SowiaFarma.atlasReady(), null, {
+    timeout: 20_000,
+  });
+}
+
+const farm = (page, fn, arg) => page.evaluate(fn, arg);
+
+async function clickTile(page, x, y) {
+  const box = await page.locator("[data-world]").boundingBox();
+  const point = await farm(page, ([tx, ty]) => window.SowiaFarma.tileCenter(tx, ty), [x, y]);
+  await page.mouse.click(box.x + point.x, box.y + point.y);
+  await farm(page, () => window.SowiaFarma.settle());
+}
+
+/** Brama do Lasu (rząd płotu) — Sówka obok, stuknięcie bramy palcem. */
+async function tapGate(page) {
+  const gate = await farm(page, () => ({ x: 9, y: 3 }));
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), [gate.x, gate.y]);
+  await clickTile(page, gate.x, gate.y);
+}
+
+/** Stuknięcie kafelka hakiem (bez wskaźnika) i koniec lotu. */
+const tap = (page, x, y) =>
+  farm(
+    page,
+    ([tx, ty]) => {
+      window.SowiaFarma.tap(tx, ty);
+      window.SowiaFarma.settle();
+    },
+    [x, y],
+  );
+
+test("kopalnia bez ?kopalnia=1: brama do Lasu dalej zamknięta", async ({ page }, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo), "");
+  await farm(page, () => window.SowiaFarma.setDay(40));
+  expect(await farm(page, () => window.SowiaFarma.mineOn())).toBe(false);
+  await tapGate(page);
+  await expect(
+    page.locator(".sowie-toast-chip", { hasText: "Wujek Roman prosił, żeby na razie tam nie chodzić." }),
+  ).toBeVisible();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  expect(errors).toEqual([]);
+});
+
+test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina, powrót i wynik wyprawy", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  // Przed 29. dniem (i bez Rangi 2) kopalnia zamknięta.
+  await farm(page, () => window.SowiaFarma.setDay(12));
+  await tapGate(page);
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Kopalnia jest jeszcze zamknięta" })).toBeVisible();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+
+  await farm(page, () => window.SowiaFarma.setDay(29));
+  await tapGate(page);
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
+  expect(await farm(page, () => window.SowiaFarma.mineScene().kind)).toBe("przedsionek");
+  // Pasek kopalni zamiast dnia i Dziupaków.
+  await expect(page.locator("[data-mine-hud]")).toBeVisible();
+  await expect(page.locator(".farma-money")).toBeHidden();
+  await expect(sheet.locator("[data-mine-go]")).toBeDisabled();
+  await sheet.locator('[data-mine-class="poszukiwaczka"]').click();
+  await expect(sheet.locator('[data-mine-class="poszukiwaczka"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.locator('[data-mine-slot="bron"]')).toContainText("Skórzany bicz");
+  expect((await farm(page, () => window.SowiaFarma.mine())).cls).toBe("poszukiwaczka");
+  // Wybór rzeczy do slotu: bicz, a patyk (Wojowniczki i Poszukiwaczki) też można założyć; różdżka — nie ma jej
+  // w slocie broni Poszukiwaczki („Tylko dla Czarodziejki”).
+  await sheet.locator('[data-mine-change="bron"]').click();
+  await expect(sheet.getByRole("heading", { name: "Skrzynia górnicza · Broń" })).toBeVisible();
+  await expect(sheet.locator('[data-mine-item="bron:rozdzka-galazka"]')).toContainText("Tylko dla Czarodziejki");
+  await expect(sheet.locator('[data-mine-wear="bron:rozdzka-galazka"]')).toBeDisabled();
+  await sheet.getByRole("button", { name: "Wróć" }).click();
+
+  await sheet.locator("[data-mine-go]").click();
+  await expect(sheet).toHaveCount(0);
+  let mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.run.level).toBe(1);
+  expect(mine.runs).toBe(1);
+  expect(mine.lastRunDay).toBe(29);
+  await expect(page.locator("[data-mine-level]")).toContainText("−1");
+  await expect(page.locator("[data-mine-hearts]")).toHaveAttribute("aria-label", "Serduszka: 4 z 4");
+  let level = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(level.kind).toBe("kopalnia");
+
+  // Kamienie: uderzenia aż do rozbicia (zwykły kamień — 2), łupy w wyprawie; ćmy — przepędzone.
+  const rocks = level.rocks.filter((rock) => ["kamien", "miedz", "srebro"].includes(rock.kind));
+  for (const rock of rocks) for (let hit = 0; hit < 3; hit += 1) await tap(page, rock.x, rock.y);
+  level = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(rocks.every((rock) => level.rocks.find((item) => item.x === rock.x && item.y === rock.y).done)).toBe(true);
+  for (const foe of level.foes) await tap(page, foe.x, foe.y);
+  mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.run.moths).toBe(level.foes.filter((foe) => foe.kind !== "pajak").length);
+  expect(mine.run.cleared.rocks.length).toBeGreaterThanOrEqual(rocks.length);
+
+  // Drabina w dół (odsłonięta) → poziom 2.
+  level = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(level.ladder.open).toBe(true);
+  await tap(page, level.ladder.x, level.ladder.y);
+  mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.run.level).toBe(2);
+  await expect(page.locator("[data-mine-level]")).toContainText("−2");
+
+  // ↑ — pytanie i powrót; wynik wyprawy; łupy w plecaku; jedna wyprawa dziennie.
+  const loot = await farm(page, () => window.SowiaFarma.mine().run.loot);
+  await page.locator("[data-mine-up]").click();
+  await expect(sheet.getByRole("heading", { name: "Wracasz na powierzchnię?" })).toBeVisible();
+  await sheet.locator("[data-mine-surface]").click();
+  await expect(sheet.getByRole("heading", { name: "Wynik wyprawy" })).toBeVisible();
+  await expect(sheet.locator("[data-mine-deepest]")).toHaveAttribute("data-mine-deepest", "2");
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  const bag = await farm(page, () => window.SowiaFarma.state().bag);
+  for (const [key, count] of Object.entries(loot))
+    if (key !== "dziupaki") expect(bag[key] || 0).toBeGreaterThanOrEqual(Math.ceil(count * 1.5));
+  await sheet.locator("[data-mine-home]").click();
+  mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.run).toBeNull();
+  expect(mine.best).toBe(2);
+  await expect(page.locator("[data-mine-hud]")).toBeHidden();
+  await tapGate(page);
+  await expect(sheet.getByText("Lampy w kopalni ładują się do rana — następna wyprawa jutro.")).toBeVisible();
+  await expect(sheet.locator("[data-mine-go]")).toBeDisabled();
+  await sheet.locator("[data-mine-leave]").click();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  expect(errors).toEqual([]);
+});
+
+test("kopalnia K3: wyprawa w toku wraca po ponownym otwarciu gry — ten sam poziom", async ({
+  page: first,
+}, testInfo) => {
+  let page = first;
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => window.SowiaFarma.setDay(30));
+  await farm(page, () => {
+    window.SowiaFarma.enterMine();
+    window.SowiaFarma.closeSheet();
+  });
+  await farm(page, () => window.SowiaFarma.mineStart("wojowniczka"));
+  const before = await farm(page, () => window.SowiaFarma.mineScene());
+  const rock = before.rocks.findIndex((item) => item.kind === "kamien");
+  for (let hit = 0; hit < 2; hit += 1) await tap(page, before.rocks[rock].x, before.rocks[rock].y);
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? (JSON.parse(doc.state).adventure?.mine?.run?.cleared?.rocks || []).length : 0;
+    })
+    .toBe(1);
+  // Ponowne otwarcie (nowa karta, jak powrót do aplikacji) — farma z bazy, Sówka na farmie; brama — ten sam poziom.
+  const again = await page.context().newPage();
+  const errorsAgain = watchErrors(again);
+  await page.close();
+  page = again;
+  await page.goto(cloudUrl("/SowiaFarma/", project, "&kopalnia=1"), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.waitForFunction(() => window.SowiaFarma?.ready?.() && window.SowiaFarma.atlasReady(), null, {
+    timeout: 20_000,
+  });
+  expect(await farm(page, () => window.SowiaFarma.mine().run.level)).toBe(1);
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const after = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(after.kind).toBe("kopalnia");
+  expect(after.rocks.map((item) => [item.x, item.y, item.kind])).toEqual(
+    before.rocks.map((item) => [item.x, item.y, item.kind]),
+  );
+  expect(after.rocks[rock].done).toBe(true);
+  expect(errors).toEqual([]);
+  expect(errorsAgain).toEqual([]);
+});

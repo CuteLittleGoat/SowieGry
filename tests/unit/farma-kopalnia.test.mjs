@@ -473,3 +473,46 @@ test("łupy w plecaku: nazwy, grupa „Z kopalni”, kryształy i grzyby u Flory
     assert.ok(result.ok || result.reason === "za-twardy");
   });
 });
+
+test("sceny kopalni (K3): Przedsionek i poziom na mapie kafelków — co jest na kafelku, lądowanie, ćmy obok palca", async () => {
+  const { LOBBY, foeAt, levelScene, lobbyScene, mineSpotAt, mineWalkable } =
+    await import("../../SowiaFarma/world/mine-scene.js");
+  const { spotAt, walkable, standTile, pestAt } = await import("../../SowiaFarma/world/tilemap.js");
+  const lobby = lobbyScene();
+  const state = farmOn(30, "f-scena1");
+  assert.equal(mineSpotAt(lobby, 0, 0).kind, "wall");
+  assert.equal(mineSpotAt(lobby, LOBBY.stash.x, LOBBY.stash.y).kind, "stash");
+  assert.equal(mineSpotAt(lobby, LOBBY.ladder.x, LOBBY.ladder.y).kind, "ladderDown");
+  assert.equal(mineSpotAt(lobby, LOBBY.up.x, LOBBY.up.y).kind, "ladderUp");
+  assert.equal(spotAt(lobby, state, LOBBY.fire.x, LOBBY.fire.y).kind, "fire");
+  assert.equal(walkable(lobby, state, LOBBY.entry.x, LOBBY.entry.y), true);
+  assert.equal(walkable(lobby, state, LOBBY.stash.x, LOBBY.stash.y), false);
+  assert.equal(pestAt(lobby, state, 3, 3), null);
+  assert.equal(mineSpotAt(lobby, -1, 2), null);
+  assert.equal(levelScene(state), null);
+  startRun(state, "wojowniczka");
+  const scene = levelScene(state);
+  assert.equal(scene.kind, "kopalnia");
+  assert.ok(scene.mine && scene.areas && scene.buildings.length === 0);
+  assert.equal(mineWalkable(mineSpotAt(scene, scene.start.x, scene.start.y)), true);
+  const rock = scene.rocks.findIndex((item) => item.kind === "kamien");
+  assert.deepEqual(mineSpotAt(scene, scene.rocks[rock].x, scene.rocks[rock].y), { kind: "rock", index: rock });
+  const stand = standTile(scene, state, scene.rocks[rock].x, scene.rocks[rock].y);
+  assert.equal(walkable(scene, state, stand.x, stand.y), true);
+  breakRock(state, rock);
+  const after = levelScene(state);
+  assert.notEqual(after.version, scene.version);
+  assert.equal(mineSpotAt(after, scene.rocks[rock].x, scene.rocks[rock].y).kind, "ground");
+  const foe = after.foes[0];
+  assert.equal(foeAt(after, foe.x, foe.y), 0);
+  const side = [
+    [foe.x + 1, foe.y],
+    [foe.x - 1, foe.y],
+    [foe.x, foe.y + 1],
+    [foe.x, foe.y - 1],
+  ].find(([x, y]) => !after.foes.some((item) => item.x === x && item.y === y));
+  assert.equal(foeAt(after, side[0], side[1]), -1);
+  assert.ok(foeAt(after, side[0], side[1], { near: true }) >= 0);
+  shooFoe(state, 0);
+  assert.equal(foeAt(levelScene(state), foe.x, foe.y), -1);
+});

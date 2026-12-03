@@ -976,3 +976,17 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   okapem. Ten sam błąd był na dachach sklepów w Sowiogrodzie — poprawiony tak samo. Do sprawdzenia na telefonie:
   `TESTY_NA_TELEFONIE.md`, F10 pkt 5.
 
+**2026-12-03 (Sowia Farma — Kopalnia, etap K3: kopalnia w grze, podgląd):**
+- **Jak wypróbować:** https://cutelittlegoat.github.io/SowieGry/SowiaFarma/?kopalnia=1 → **brama do Lasu** w płocie u góry
+  farmy (od 29. dnia farmy albo od Rangi 2). Bez dopisku `?kopalnia=1` brama dalej jest zamknięta.
+- **Przedsionek (poziom 0):** komnata z ogniskiem, Skrzynią górniczą, tablicą i drabinami; arkusz z trzema klasami
+  (Sówka od razu zmienia strój), slotami ekwipunku (rzeczy innych klas wyszarzone — „Tylko dla …”) i „Schodzę!”.
+- **Poziomy:** jaskinie z generatora (K1) narysowane grafikami K2, ćmy, kamienie (2–4 uderzenia kilofem, pęknięcia,
+  łupy), skrzynki, grzyby, źródełko, gołąb pocztowy, półmrok poza „sowimi oczami”; drabina w dół (czasem pod kamieniem
+  — albo po przepędzeniu wszystkich ciem); pasek kopalni w nagłówku (↑, serduszka, poziom, łupy).
+- **Powrót:** ↑ → pytanie → wynik wyprawy z obrazkami łupów; łupy w plecaku (grupa „Z kopalni”); jedna wyprawa dziennie;
+  wyprawa w toku wraca po ponownym otwarciu gry.
+- **Jeszcze bez walki** (K4): ćma odlatuje po jednym stuknięciu, Sówka nie traci serduszek; boss, kózka z pająkami,
+  kupiec i zagadka — pełne wydarzenia w K5. Kroki do sprawdzenia: `TESTY_NA_TELEFONIE.md`, test K3.
+- Testy: 532 jednostkowe, w przeglądarce nowe testy kopalni na 5 telefonach (razem z Farmą — 125).
+

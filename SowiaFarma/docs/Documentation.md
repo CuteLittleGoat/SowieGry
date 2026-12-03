@@ -65,6 +65,9 @@ SowiaFarma/
   sim/tutorial.js       zadania od Wujka Romana (samouczek po kolei, z nagrodami)
   sim/mine.js           kopalnia (K1): stan, ekwipunek, wyprawa, generator poziomów, wydarzenia, łupy, Iskierki, koniec
   sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
+  world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
+  render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
+  ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
@@ -93,7 +96,7 @@ scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/AN
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
 tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki.test.mjs
-tests/e2e/telefon/farma.spec.js
+tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
 ## 3. Strona (`index.html`)
@@ -1612,8 +1615,126 @@ i `skamienialosc:*`): ruda — 3 błyszczące grudki w kolorze rudy (tęczowa �
 grzyb — `glowMushroom` (kurka `#ffb347`, boczniak `#bfe6ff`, podgrzybek `#a8743f`); złoty pyłek — złoty woreczek
 z iskierkami; skamieniałość — kamień z odciśniętą spiralą albo (bursztynowa) kropla bursztynu z cieniem w środku.
 
+## 9e. Kopalnia w grze (etap K3 — podgląd `?kopalnia=1`)
+
+Kopalnia działa w grze za flagą: `MINE_ON = FEATURES.combat || params.get("kopalnia") === "1"` (`main.js`; walka
+i wydanie — K4–K9, wtedy `FEATURES.combat`). Bez flagi brama do Lasu mówi dalej „Brama do Lasu. Wujek Roman prosił,
+żeby na razie tam nie chodzić.”. Do etapu K4 nie ma walki: stuknięta ćma odlatuje od razu (`shooFoe`), boss —
+`defeatBoss`, kózka — `goatSaved`, a Sówka nie traci serduszek.
+
+### 9e.1. Sceny (`world/mine-scene.js`)
+
+- `LOBBY` — Przedsionek 9 × 11 (podłoga w rzędach 1–9 i kolumnach 1–7): `entry` (4, 8), drabina na powierzchnię
+  `up` (4, 9), drabina w dół `ladder` (4, 2), Skrzynia górnicza `stash` (2, 4), ognisko `fire` (6, 4), tablica
+  rekordów `board` (6, 7). `lobbyScene()` → `{ id: "przedsionek", kind: "przedsionek", mine: true, w, h, tiles,
+entry, start: up, ladder (open), stash, fire, board, zone: kamienna, rocks/foes/chests/pickups/webs: [], event: null,
+version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
+- `levelScene(state)` — `currentLevel` (sim/mine.js) + te same pola sceny (`kind: "kopalnia"`, `id:
+"kopalnia:<klucz poziomu>"`, `entry` = start) i `version` = klucz | rozbite kamienie | przepędzone ćmy | skrzynki |
+  grzyby | drabina | wydarzenie (np. `…|0110|10|0||1|0`); bez wyprawy (albo na poziomie 0) — `null`.
+- `mineSpotAt(scene, x, y)` → `null` (poza mapą) | `wall` | `ladderUp` (start) | Przedsionek: `ladderDown`, `stash`,
+  `fire`, `board` | poziom: `rock` (z `index`, nierozbity), `ladderDown` (otwarta drabina), `mineChest` (`index`,
+  `done`), `pickup` (`index`), `goat` (kózka w wydarzeniu, póki nieuratowana), `eventSpot` (`event`) | `ground`.
+  `mineWalkable(spot)` — `ground`, `pickup`, `ladderUp`. `foeAt(scene, x, y, { near })` — nieprzepędzona ćma na
+  kafelku, a z `near` także na sąsiednim (najbliższa; palec jest gruby). `bossAt(scene, x, y)` — kafelki pod bossem
+  (±1 w poziomie, od `boss.y` do `boss.y + 3`).
+- `world/tilemap.js`: `spotAt` dla scen z `mine` oddaje `mineSpotAt`, `walkable` — `mineWalkable`, `pestAt` — `null`
+  (w kopalni nie ma gołębi ani dzików). Lądowanie, `standTile`, `nearestLandable`, droga przeciągnięcia i klawiatura
+  działają więc w kopalni bez zmian.
+
+### 9e.2. Rysowanie (`render/mine.js`, `render/world.js`)
+
+- `paintMineScene(context, scene)` — tło z pamięci: `paintCave` (strefa poziomu; Przedsionek — kamienna), pajęczyny,
+  szczeliny, drabina w górę na starcie; Przedsionek: drabina w dół z poświatą 0,6, Skrzynia górnicza (×1,15),
+  tablica rekordów; poziom: otwarta drabina w dół, potem (rzędami z góry) kamienie, skrzynki (otwarte / zamknięte),
+  grzyby, źródełko i skrzynia zagadki.
+- `drawMineActors(context, scene, { time, reducedMotion, scared, hits, atlas })` — co klatkę: Przedsionek — ognisko
+  (`drawCampfire`, migotanie); poziom — kamienie z pęknięciami (`hits`: indeks → 0–1), Kret Kazik, gołąb z listem,
+  kózka (`kozka-tarcza` z atlasu — dodana do `FARMA_SPRITES`), ćmy i pająki (`scared`: indeks → 0–1 — odlatują
+  i bledną), boss (`"boss"` w `scared`).
+- `drawMineDarkness(context, scene, owl, rect, light)` — poza Przedsionkiem: gradient od `0,6 × r` do `2,2 × r`
+  (`r = light`, Ciemny poziom — `max(1,5; light − 1,5)` i ciemniej: 0,82 zamiast 0,6).
+- `render/world.js`: klucz tła z pamięci zawiera `scene.version`, tło sceny kopalni maluje `paintMineScene`; poza
+  mapą — `#1d1724`; zamiast szkodników `drawMineActors`; po Sówce — `drawMineDarkness`; bez pogody (`"wnetrze"`).
+  `drawOwlOnMap(owl, animator, cosmetic, outfit)` — z `outfit` rysuje strój klasy (`drawOutfit` — warstwa `behind`,
+  Sówka, warstwa `front`, ta sama poza). `draw({ …, mine })` — `mine: { outfit, light, scared, hits }`.
+- `render/items.js`: `gearCanvas(id, px)` — ikona rzeczy kopalni (`paintGearIcon` w skali 1/128) z pamięci.
+- `render/art/mine.js` (dopisane): `drawCampfire(context, cx, cy, { time })` (poświata, krąg 7 kamieni, polana,
+  płomień `#ff9d4d` z jasnym środkiem, migotanie ±6%), `drawRecordBoard(context, cx, cy)` (deska z gwiazdką).
+
+### 9e.3. Arkusze (`ui/mine-sheets.js`)
+
+`createMineSheets(ctx)` (okna przez `sheets.show` — jedno naraz; `ui/sheets.js` eksportuje `el`, `button`,
+`finishRow`, `picture`). `shared/ui/modal.js` przyjmuje w akcjach `disabled` i `data` (atrybuty `data-*`).
+
+- `lobby()` — „Przedsionek · poziom 0”: notka „Rekord: −N · Wypraw: N…”, trzy karty klas (`data-mine-class`,
+  `aria-pressed`, ikona 🛡️ / 🪄 / 🧭, nazwa, serduszka, opis; wybrana — złota ramka `.is-chosen`; stuknięcie →
+  `chooseClass`, Sówka zakłada strój), cechy wybranej klasy (serduszka, obrażenia, zasięg, przyciąganie), sloty
+  `data-mine-slot` (broń, druga ręka, strój, amulet, pas 0–2) z ikoną, nazwą i „Zmień” (`data-mine-change`); gdy
+  nie można zejść — powód (np. „Lampy w kopalni ładują się do rana…”). Akcje: „Na farmę” (`data-mine-leave`),
+  „Schodzę! ↓” (`data-mine-go`; bez klasy — „Najpierw wybierz klasę”, nieaktywne bez klasy albo gdy `canStartRun`
+  odmawia).
+- `pickFor(cls, slot, index)` — „Skrzynia górnicza · <slot>”: rzeczy ze Skrzyni dla slotu (pas — mikstury), najpierw
+  tej klasy; wiersz `data-mine-item` z ikoną, nazwą i opisem (zostałe wyprawy / uderzenia, liczba mikstur albo „Tylko
+  dla …” — `.is-locked`, przycisk „Nie” nieaktywny), „Załóż” (`data-mine-wear`); pusto — „W Skrzyni górniczej nie ma
+  jeszcze takich rzeczy — kupisz je w Kuźni w Sowiogrodzie.”. Akcje: „Zdejmij”, „Wróć”.
+- `surface()` — „Wracasz na powierzchnię?” + „Łupy z wyprawy zostają. Następna wyprawa zacznie się od poziomu 0.”;
+  „Zostaję”, „Wracam ↑” (`data-mine-surface`).
+- `result(last)` — „Wynik wyprawy”: „Wyprawa nr N · najgłębiej: −D (rekord!)” (`data-mine-deepest`), przy omdleniu
+  zdanie o kózce-ratowniczce, wiersze: Dziupaki („do sakiewki”), łupy z ikonami (`data-mine-loot`, „do plecaka” / „do
+  skrzyni w domu”), rzeczy („do Skrzyni górniczej”), skamieniałości („do gabloty”); pusto — „Tym razem bez łupów.”;
+  notka z ćmami, bossami i kózkami; „Do domu” (`data-mine-home`).
+- `sparks(choices)` — „Iskierka wyprawy”: 3 wiersze (`data-spark`) z ✨, nazwą, opisem i „Biorę” (`data-spark-take`).
+
+### 9e.4. Gra (`main.js`)
+
+- Brama do Lasu (`actAt`, spot `gate`): z flagą → `enterMine()`: zamknięta (`mineOpen` — przed 29. dniem i Rangą 2) —
+  komunikat „Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można (po pierwszej porze roku albo od
+  Rangi 2).”; pierwsze wejście (`unlockMine`) — „Stara kopalnia Wujka Romana! Wujek zostawił Sówce klucz i swój stary
+  kilof.”; wyprawa w toku — `showLevel()`; inaczej Przedsionek (Sówka na `LOBBY.entry`) i arkusz `lobby()`.
+- `showLevel()` — scena poziomu, czyści uderzenia i przepędzane ćmy, Sówka na starcie, zmiana sceny (kamera,
+  ściemnienie, muzyka), napis wydarzenia (`EVENTS[kind].text`), czekające Iskierki → arkusz. `rebuildLevel()` — nowa
+  scena po czynności. `leaveMine()` — farma, Sówka przed bramą (`standTile(FARM, …, gateX, fenceY)`).
+- `mineStart(cls)` — `startRun`, odgłos, zapis od razu, `showLevel`. `mineSurface({ reason })` — `finishRun` (Tryb
+  Przytulny z ustawień), rekord — odgłos, zapis od razu, `leaveMine`, arkusz wyniku.
+- Stuknięcie (`tapTile` → `mineTap(x, y)`; Spacja — kafelek przed Sówką, gdy jest tam coś poza podłogą): ćma (na
+  kafelku albo obok — tylko gdy stuknięto podłogę albo grzyb) albo boss — Sówka podlatuje obok i ją przepędza
+  („hu-hu”, cząsteczki, łupy, „Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!”); podłoga / grzyb /
+  drabina w górę — przelot na kafelek; reszta — `standTile` obok. Po wylądowaniu `mineAct`: drabina w górę —
+  Przedsionek: farma, poziom: `surface()`; drabina w dół — Przedsionek: `lobby()`, poziom: `descend`, zapis od razu,
+  `showLevel`; Skrzynia górnicza i tablica — `lobby()`; ognisko — „Ognisko Wujka Romana — przy nim zawsze ciepło
+  i jasno.”; kamień — `hitRock`; skrzynka — `openChest`; grzyb — `pickUp`; kózka — `goatSaved`; miejsce wydarzenia —
+  `eventAct` (źródełko — `drinkSpring` i Iskierki, gołąb — `deliverPigeon`, kupiec i zagadka — zapowiedź „już
+  niedługo” — K5).
+- `hitRock(index)` — za twardy na kilof — powód `za-twardy`; inaczej uderzenie (odgłos `przekop`, grudki): licznik
+  `mineUi.hits` aż do `rockHits(kamień, kilof)`, potem `breakRock`, komunikat łupów („+1 Ruda miedzi, +12
+  Dziupaków…” — `lootToast`), „Pod kamieniem była drabina w dół!”; Kryształowa komnata po rozbiciu wszystkich
+  kryształów — `finishChamber` i Iskierki.
+- Nagłówek kopalni (`refreshMineHud`, w `refresh`): `data-scene="kopalnia"` na `.farma` (CSS chowa dzień, Dziupaki,
+  mapę), `[data-mine-hud]` z ↑ (`data-mine-up`: Przedsionek — farma, poziom — `surface()`), serduszkami
+  (`aria-label` „Serduszka: X z Y”, ❤ / ♥ (pół) / ♡), poziomem („Poziom 0” albo „−N”, `data-mine-level`) i łupami
+  („💎 N” — suma łupów po mnożniku, bez Dziupaków); pasek narzędzi ukryty; podpowiedź: Przedsionek — „Stuknij
+  Skrzynię górniczą — klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę.”, poziom — „Stuknij
+  kamień — kilof. Ćmę — przepędzisz ją. Drabina w dół — następny poziom. ↑ — na powierzchnię.”.
+- Klatka: przepędzane ćmy bledną przez ok. 0,7 s (`+1,5 × dt`), w kopalni zawsze animacja otoczenia (ćmy, ognisko),
+  bez wieczoru (`evening` 0). Strój: `mineOutfit()` (klasa i zestaw wyprawy, w Przedsionku — wybrana klasa);
+  dodatek z Garderoby w kopalni ze strojem — tylko okulary, szalik, plecak, kokardka, muszka, bąbelki (decyzja 8).
+  Muzyka: `SCENE_MUSIC.przedsionek` i `.kopalnia` = `farma-dom` (do własnych melodii — K7).
+- Haki testowe (`window.SowiaFarma`): `mineOn()`, `mine()` (kopia `adventure.mine`), `mineScene()` (rodzaj, wymiary,
+  start, drabina, skrzynia, kamienie, ćmy, skrzynki, grzyby, wydarzenie), `enterMine()`, `mineStart(cls)`,
+  `mineSurface()`.
+- Wyprawa w toku zapisuje się przy „Schodzę!”, każdej drabinie w dół i powrocie (zapis od razu) oraz zwykłym zapisem
+  (co ok. 30 s, przy wyjściu); po ponownym otwarciu gry Sówka jest na farmie, a brama prowadzi na ten sam poziom.
+
 ## 10. Style (`style.css`)
 
+- Kopalnia (K3): `.farma[data-scene="kopalnia"]` chowa `.farma-day-button`, `.farma-money`, `.farma-map-button`;
+  `.farma-mine-hud` (flex, `grid-column: 2 / 5`, odstęp 4 px; `[hidden]` — brak), `.farma-mine-up` (48 × 48 px, 22 px,
+  pogrubione), `.farma-mine-hearts` (`#e8465a`, 15 px, odstęp liter 1 px, bez zawijania; pusty — ukryty),
+  `.farma-mine-level` i `.farma-mine-loot` (15 px, pogrubione). Arkusze: `.farma-mine-classes` (siatka 3 kolumn,
+  odstęp 6 px), `.farma-mine-class` (min. 96 px wysokości, ramka 3 px przezroczysta, zaokrąglenie 16 px, tło
+  `#fffaf2`, 13 px; `.is-chosen` — ramka `#f4c542`, tło `#fff3c4`), ikona 24 px, nazwa 14 px, `.farma-item.is-locked`
+  (przezroczystość 0,55), `.farma-mine-why` (pogrubione), `.farma-mine-spark` (24 px).
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
   `--niebieski`, `--fiolet`, `--bialy`).
 - `.farma`: siatka `auto auto 1fr auto` (HUD, notka podglądu, świat, dół), `100dvh`, max 1280 px, marginesy z
@@ -1646,6 +1767,14 @@ z iskierkami; skamieniałość — kamień z odciśniętą spiralą albo (burszt
 
 ## 11. Testy
 
+- `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
+  szkodników), poziom (kamień → `rock`, Sówka staje obok, po rozbiciu — podłoga i nowa `version`), ćma na kafelku
+  i obok palca, przepędzona — już nie.
+- E2E `farma-kopalnia.spec.js` (5 telefonów): bez `?kopalnia=1` brama zamknięta; z flagą — zamknięta przed 29. dniem,
+  Przedsionek (pasek kopalni, „Schodzę!” nieaktywne bez klasy, wybór Poszukiwaczki, bicz w slocie broni, różdżka
+  „Tylko dla Czarodziejki”), wyprawa (poziom 1, serduszka 4 z 4), kamienie rozbite po uderzeniach, ćmy przepędzone,
+  drabina → poziom 2, ↑ → wynik (najgłębiej 2), łupy ×1,5 w plecaku, ta sama wyprawa dziś niemożliwa; wyprawa w toku
+  po ponownym otwarciu karty — ten sam poziom, rozbity kamień zostaje.
 - `farma-kopalnia-grafiki` (K2): każda ćma w pięciu pozach, pająk, boss w 4 kolorach i 3 fazach, wszystkie kamienie
   w każdej strefie z pęknięciami, rzeczy na poziomie, Kret Kazik, Kuźnia, cała jaskinia każdej strefy (z kózką
   i bossem) z generatora, stroje trzech klas z każdą rzeczą obu warstw, ikony całego ekwipunku i łupów — bez błędów
@@ -1773,7 +1902,7 @@ W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)**
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
-9c; K2 — grafiki na obrazku do akceptacji, rozdz. 9d; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze za flagą `?kopalnia=1`, rozdz. 9e; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

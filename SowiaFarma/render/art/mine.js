@@ -1225,3 +1225,68 @@ export function forgeApron(context, x, y) {
     0.02,
   );
 }
+
+// ---------- Przedsionek (poziom 0) ----------
+
+/** Ognisko w kręgu kamieni (Przedsionek); `time` — migotanie płomieni (bez ruchu — stałe). */
+export function drawCampfire(context, cx, cy, { time = 0 } = {}) {
+  const flicker = 1 + Math.sin(time * 9) * 0.06;
+  context.save();
+  const glow = context.createRadialGradient(cx, cy, 0, cx, cy, 1.6);
+  glow.addColorStop(0, rgba("#ffb86b", 0.45));
+  glow.addColorStop(1, rgba("#ffb86b", 0));
+  context.fillStyle = glow;
+  context.fillRect(cx - 1.6, cy - 1.6, 3.2, 3.2);
+  context.restore();
+  for (let index = 0; index < 7; index += 1) {
+    const angle = (index / 7) * TAU;
+    ell(context, cx + Math.cos(angle) * 0.34, cy + 0.18 + Math.sin(angle) * 0.16, 0.09, 0.06, "#9a8a7c", LINE * 0.6);
+  }
+  stroke(
+    context,
+    [
+      [cx - 0.25, cy + 0.24],
+      [cx + 0.25, cy + 0.1],
+    ],
+    "#8a5a3b",
+    0.08,
+  );
+  stroke(
+    context,
+    [
+      [cx - 0.25, cy + 0.1],
+      [cx + 0.25, cy + 0.24],
+    ],
+    "#a8743f",
+    0.08,
+  );
+  poly(
+    context,
+    [
+      [cx - 0.2, cy + 0.16],
+      [cx - 0.05, cy - 0.34 * flicker],
+      [cx + 0.05, cy - 0.05],
+      [cx + 0.14, cy - 0.26 * flicker],
+      [cx + 0.22, cy + 0.16],
+    ],
+    "#ff9d4d",
+    LINE * 0.7,
+  );
+  poly(
+    context,
+    [
+      [cx - 0.1, cy + 0.16],
+      [cx, cy - 0.14 * flicker],
+      [cx + 0.1, cy + 0.16],
+    ],
+    "#fff1a8",
+    0,
+  );
+}
+
+/** Tablica rekordów kopalni w Przedsionku (deska na dwóch słupkach z gwiazdką). */
+export function drawRecordBoard(context, cx, cy) {
+  for (const dx of [-0.28, 0.28]) roundRect(context, cx + dx - 0.04, cy - 0.1, 0.08, 0.5, 0.03, "#8a5a3b", LINE * 0.6);
+  roundRect(context, cx - 0.4, cy - 0.42, 0.8, 0.44, 0.06, "#c98d5e");
+  star(context, cx, cy - 0.2, 0.12, 5, 0.45, "#f4c542", LINE * 0.6);
+}

@@ -8,6 +8,7 @@
 // ze skrótami). Kroki klawiaturą mają te same kolizje. Czyste funkcje (testy jednostkowe).
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt, tilesOf } from "../sim/areas.js";
+import { mineSpotAt, mineWalkable } from "./mine-scene.js";
 
 /** Górny rząd siatki `areaId` na mapie (dolny rząd stoi w miejscu — siatka rośnie w górę). */
 export function areaTop(scene, state, areaId) {
@@ -35,6 +36,8 @@ export function areaTileWorld(scene, state, areaId, index) {
  * nazwane wnętrza (doniczka na parapecie, donica, staw): roślina jak na grządce, ale Sówka staje przed nim.
  */
 export function spotAt(scene, state, x, y) {
+  // Kopalnia (Analiza 9, etap K3): własna mapa kafelków (ściany, kamienie, drabiny, skrzynki…).
+  if (scene.mine) return mineSpotAt(scene, x, y);
   if (x < 0 || y < 0 || x >= scene.w || y >= scene.h) return null;
   for (const [areaId, origin] of Object.entries(scene.areas)) {
     const index = indexAt(state.areas[areaId], x - origin.x, y - areaTop(scene, state, areaId));
@@ -76,6 +79,7 @@ export function spotAt(scene, state, x, y) {
  */
 export function walkable(scene, state, x, y) {
   const spot = spotAt(scene, state, x, y);
+  if (scene.mine) return mineWalkable(spot);
   return Boolean(spot) && ((spot.kind === "area" && !spot.slot) || spot.kind === "ground");
 }
 
@@ -235,6 +239,8 @@ export function boarTiles(scene, state) {
 
 /** Szkodnik na kafelku świata: { kind: "pigeon", pigeon } | { kind: "boar" } | null. */
 export function pestAt(scene, state, x, y) {
+  // W kopalni nie ma gołębi ani dzików (ćmy — world/mine-scene.js, `foeAt`).
+  if (scene.mine) return null;
   for (const pigeon of state.pests.pigeons) {
     const tile = pigeonTile(scene, state, pigeon);
     if (tile && tile.x === x && tile.y === y) return { kind: "pigeon", pigeon };

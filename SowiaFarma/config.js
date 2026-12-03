@@ -247,6 +247,9 @@ export const SCENE_MUSIC = Object.freeze({
   dom: "farma-dom",
   szklarnia: "farma-dom",
   miasto: "farma-miasteczko",
+  // Kopalnia (etap K3): do czasu własnych melodii (K7) — cicha melodia domu.
+  przedsionek: "farma-dom",
+  kopalnia: "farma-dom",
 });
 export const GAME_SOUNDS = Object.freeze([
   "klik",
