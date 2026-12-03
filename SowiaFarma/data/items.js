@@ -196,8 +196,12 @@ export const MINE_ITEMS = Object.freeze({
   "grzyb:maslak": { name: "Maślak", sell: 5, place: "kwiaciarnia" },
   "grzyb:kurka": { name: "Kurka", sell: 6, place: "kwiaciarnia" },
   "grzyb:opienka": { name: "Opieńki", sell: 4, place: "kwiaciarnia" },
+  // Górska Grota (K5b): górskie zioła — Flora suszy je do bukietów.
+  "ziele:szarotka": { name: "Szarotka", sell: 9, place: "kwiaciarnia" },
+  "ziele:arnika": { name: "Arnika", sell: 6, place: "kwiaciarnia" },
+  "ziele:macierzanka": { name: "Macierzanka", sell: 7, place: "kwiaciarnia" },
 });
-export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek", "las"]);
+export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek", "las", "ziele"]);
 
 /** Czy przedmiot to łup z kopalni. */
 export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]);

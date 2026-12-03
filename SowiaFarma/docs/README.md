@@ -158,8 +158,7 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia, Górska Grota, Lochy i własna
-muzyka — wkrótce). Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia, Lochy i własna muzyka — wkrótce). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -204,7 +203,8 @@ muzyka — wkrótce). Jak działa kopalnia:
   Stuknij go (albo Skrzynię) — u góry arkusza są karty miejsc: **Stara kopalnia**, **Ciemny Las**, **Górska Grota**
   i **Lochy pod starym zamkiem**. Stuknij kartę, żeby wybrać miejsce dzisiejszej wyprawy (dalej jedna wyprawa
   dziennie, ta sama klasa i ekwipunek). Każde miejsce ma **własny rekord głębokości** (na karcie). Zamknięte miejsca
-  mają kłódkę: **Ciemny Las** otwiera się, gdy w kopalni zejdziesz na **10. poziom**; Grota i Lochy — **wkrótce**.
+  mają kłódkę: **Ciemny Las** otwiera się, gdy w kopalni zejdziesz na **10. poziom**, a **Górska Grota** — na
+  **20. poziom**; Lochy — **wkrótce**.
 - **Ciemny Las:** zamiast kamieni są **krzaki, pniaki z żołędziami, świerczki z szyszkami, pnie z dziuplą** (piórka
   sójki) i **pniaki z opieńkami** (te rozgarnia dopiero miedziany kilof) — stukasz je tak samo jak kamienie. Na
   ściółce rosną **grzyby leśne** (prawdziwki, maślaki, kurki) — zbierzesz je, gdy Sówka na nich wyląduje. Okolica
@@ -219,6 +219,17 @@ muzyka — wkrótce). Jak działa kopalnia:
   **woła na pomoc gąsieniczki**, a na końcu **zamienia się w motyla** i szarżuje — gdy pokaże świecącą strzałkę,
   odleć w bok. Pokonana odfruwa w korony drzew i zostawia skrzynię z nagrodami. W lesie są też źródełko, Kret
   Wiesław, kózka, skrzynia-zagadka (znaki na starym pniu) i inne niespodzianki (bez Kryształowej komnaty).
+- **Górska Grota** (od 3 grudnia 2026): skalne półki z mchem, grota wodospadów i sala stalaktytów. Są tu kamienie,
+  rudy i kryształy jak w kopalni, **skałki z górskimi ziołami** (szarotka, arnika, macierzanka — macierzankę rozbije
+  dopiero miedziany kilof), a zioła rosną też na podłodze (zbierzesz je, gdy Sówka na nich wyląduje). Zioła kupuje Flora
+  w Kwiaciarni. Szkodniki groty: **turkuć podjadek** ryje pod ziemią — widać tylko **kopczyk**, a wtedy nic go nie
+  trafi; gdy podryje do Sówki, wyskakuje obok niej (wtedy go przepędzisz), a po chwili znów się zakopuje;
+  **opuchlak** jest wolny, ale twardy — gwiazdki i inne pociski bolą go tylko w połowie (z bliska — normalnie);
+  **chrabąszcz majowy** rozpędza się, gdy goni Sówkę (zwalnia po swoim ataku albo po trafieniu).
+- **Turkuć Olbrzym (boss groty):** wielki turkuć w kasku górnika. Rzuca **grudkami ziemi** (odleć w bok), potem **woła
+  małe turkucie** (patrz na kopczyki), a na końcu ryje i szarżuje — gdy pokaże świecącą strzałkę, odleć w bok.
+  Pokonany zakopuje się pod górą i zostawia skrzynię z nagrodami. W grocie są też Kryształowa komnata, Górskie
+  źródełko, Kret Wiesław, kózka, skrzynia-zagadka (znaki na skalnej ścianie) i inne niespodzianki.
 - Po pokonaniu bossa, w kryształowej komnacie i przy źródełku wybierasz jedną z trzech **Iskierek wyprawy** — pomagają
   do końca tej wyprawy (np. +1 serduszko).
 - **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od

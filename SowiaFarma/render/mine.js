@@ -4,14 +4,18 @@
 // i Kret Wiesław (unoszą się i machają skrzydłami — `time`), a po Sówce — ciemność poza „sowimi oczami” (półmrok dalej
 // niż `light` kafelków; Ciemny poziom — bliżej). Rysunki z render/art/mine.js (grafiki K2, zaakceptowane 2026-12-03),
 // a w Ciemnym Lesie (K5b, `scene.place === "las"`) — z render/art/forest.js: ściółka i korony drzew, przeszkody, grzyby
-// leśne, szkodniki, śluz, listki i Królowa Bielinków; w Przedsionku — drogowskaz miejsc wypraw.
+// leśne, szkodniki, śluz, listki i Królowa Bielinków; w Górskiej Grocie (`scene.place === "grota"`) — z render/art/
+// grotto.js: skalne strefy, skałki z ziołami, zioła, turkucie (pod ziemią — kopczyk), opuchlaki, chrabąszcze, grudki
+// ziemi i Turkuć Olbrzym; w Przedsionku — drogowskaz miejsc wypraw.
 import { PLACES } from "../data/mine.js";
 import { COMBAT } from "../sim/combat.js";
 import * as forest from "./art/forest.js";
+import * as grotto from "./art/grotto.js";
 import * as art from "./art/mine.js";
 
 // Szkodniki rysowane jako „pełzające” (render/art/forest.js `drawPest`); ćma bukszpanowa — jak ćmy.
 const PESTS = new Set(["mszyca", "slimak", "gasienica"]);
+const GROTTO_PESTS = new Set(grotto.GROTTO_PESTS);
 // Kolory deseczek drogowskazu (kopalnia, las, grota, lochy).
 const SIGN_COLORS = Object.freeze({ kopalnia: "#c9c3d3", las: "#8ed16a", grota: "#8fc3ff", lochy: "#e8a0a0" });
 import { drawPigeon } from "./creatures.js";
@@ -19,7 +23,9 @@ import { drawPigeon } from "./creatures.js";
 /** Tło sceny kopalni (bez stworzeń) — do płótna z pamięci w jednostkach kafelka. */
 export function paintMineScene(context, scene) {
   const woods = scene.place === "las";
+  const cave = scene.place === "grota";
   if (woods) forest.paintForest(context, scene, scene.zone?.id || "paprocie");
+  else if (cave) grotto.paintGrotto(context, scene, scene.zone?.id || "polki");
   else art.paintCave(context, scene, scene.zone?.id || "kamienna");
   for (const web of scene.webs || []) art.drawWeb(context, web.x + 0.5, web.y + 0.5);
   for (const crack of scene.event?.cracks || []) art.drawCrack(context, crack.x + 0.5, crack.y + 0.5);
@@ -46,7 +52,9 @@ export function paintMineScene(context, scene) {
         () =>
           woods
             ? forest.drawObstacle(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })
-            : art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id }),
+            : cave
+              ? grotto.drawGrottoRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })
+              : art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id }),
       ]);
   });
   scene.chests.forEach((chest) =>
@@ -54,7 +62,7 @@ export function paintMineScene(context, scene) {
   );
   scene.pickups.forEach((item) => {
     if (item.done) return;
-    const draw = woods ? forest.drawForestPickup : art.drawMushroomPickup;
+    const draw = woods ? forest.drawForestPickup : cave ? grotto.drawGrottoPickup : art.drawMushroomPickup;
     things.push([item.y, () => draw(context, item.x + 0.5, item.y + 0.5, item.key)]);
   });
   const event = scene.event;
@@ -98,11 +106,16 @@ export function drawMineActors(
     return;
   }
   const woods = scene.place === "las";
+  const cave = scene.place === "grota";
+  // Boss miejsca: Ćma Księżycowa, Królowa Bielinków, Turkuć Olbrzym.
+  const drawBoss = woods ? forest.drawQueen : cave ? grotto.drawGiantMoleCricket : art.drawBossMoth;
   // Kamienie (w lesie — przeszkody), w które Sówka już uderzyła — z pęknięciami (na wierzchu tła z pamięci).
   for (const [index, crack] of hits) {
     const rock = scene.rocks[index];
     if (!rock || rock.done) continue;
     if (woods) forest.drawObstacle(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
+    else if (cave)
+      grotto.drawGrottoRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
     else art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
   }
   const event = scene.event;
@@ -153,7 +166,7 @@ export function drawMineActors(
             reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(time * 12),
           );
         }
-        (woods ? forest.drawQueen : art.drawBossMoth)(context, foe.x, foe.y + 1.55, {
+        drawBoss(context, foe.x, foe.y + 1.55, {
           variant: bossVariant,
           phase: foe.phase,
           charge: charge?.stage === "warn" ? 1 : 0,
@@ -169,12 +182,18 @@ export function drawMineActors(
           shell: foe.shellT > 0,
           sister: Boolean(foe.sister),
         });
+      else if (GROTTO_PESTS.has(foe.kind))
+        grotto.drawGrottoPest(context, foe.x, foe.y + 0.35, foe.kind, {
+          ...options,
+          under: Boolean(foe.under) && !foe.gone,
+          rush: Math.min(1, (foe.rushT || 0) / 2),
+        });
       else art.drawMoth(context, foe.x, foe.y + 0.35, foe.kind, options);
       // Uśpiony Deszczykiem (klasa premium) — „zzz” nad głową.
       if (foe.sleepT > 0 && !foe.gone)
         art.drawSleepMark(context, foe.x + 0.25, foe.y - (foe.kind === "boss" ? 1.4 : 0.45), reducedMotion ? 0 : time);
     }
-    const shot = woods ? forest.drawLeafShot : art.drawDustCloud;
+    const shot = woods ? forest.drawLeafShot : cave ? grotto.drawClodShot : art.drawDustCloud;
     for (const cloud of fight.dust) shot(context, cloud.x, cloud.y, { time, reducedMotion });
     // Pociski z dystansu: gwiazdka z różdżki, gwiezdny pył, konfetti, kropla, kapeć (`look`).
     for (const star of fight.stars)
@@ -189,11 +208,16 @@ export function drawMineActors(
       const options = { time: time + index * 0.7, flip: (foe.x + foe.y) % 2 === 1, reducedMotion, scared: fading ?? 0 };
       if (foe.kind === "pajak") art.drawSpider(context, foe.x + 0.5, foe.y + 0.85, options);
       else if (PESTS.has(foe.kind)) forest.drawPest(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
+      else if (GROTTO_PESTS.has(foe.kind))
+        grotto.drawGrottoPest(context, foe.x + 0.5, foe.y + 0.85, foe.kind, {
+          ...options,
+          under: foe.kind === "turkuc",
+        });
       else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
     });
   }
   if (!fight && event?.kind === "boss" && event.boss && !event.done) {
-    (woods ? forest.drawQueen : art.drawBossMoth)(context, event.boss.x + 0.5, event.boss.y + 2.6, {
+    drawBoss(context, event.boss.x + 0.5, event.boss.y + 2.6, {
       time,
       reducedMotion,
       size: 2.6,

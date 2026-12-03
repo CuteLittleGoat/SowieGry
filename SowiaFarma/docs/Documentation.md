@@ -2063,8 +2063,8 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
 Od K5b Przedsionek jest wspólny dla kilku miejsc wypraw (Analiza 9, rozdz. 3.7 — uwaga właściciela z 2026-12-03):
 Sówka wybiera na **drogowskazie**, dokąd idzie dziś (dalej jedna wyprawa dziennie). Ten sam silnik poziomów i walki;
 każde miejsce ma własne strefy (tło, przeszkody), przeciwników, łupy, bossa i rekord głębokości. W grze jest
-**Ciemny Las** (otwiera go rekord −10 w kopalni); Górska Grota i Lochy pod starym zamkiem stoją na drogowskazie
-z kłódką i napisem „wkrótce”. Szkodniki lasu są w stylu „cute” (rozdz. 4.8) — nikt nie ginie, przepędzony szkodnik
+**Ciemny Las** (otwiera go rekord −10 w kopalni) i od 2026-12-03 **Górska Grota** (rekord −20 — rozdz. 9l); Lochy pod
+starym zamkiem stoją na drogowskazie z kłódką i napisem „wkrótce”. Szkodniki lasu są w stylu „cute” (rozdz. 4.8) — nikt nie ginie, przepędzony szkodnik
 zwija się / chowa i ucieka.
 
 ### 9j.1. Katalog (`data/mine.js`, `data/items.js`)
@@ -2072,7 +2072,7 @@ zwija się / chowa i ucieka.
 - `PLACES` (zamrożone): `kopalnia { name: "Stara kopalnia", short: "rudy, kryształy, skamieniałości", open: 0, boss:
 "Ćma Księżycowa" }`, `las { name: "Ciemny Las", short: "szyszki, żołędzie, grzyby, piórka", open: 10, boss:
 "Królowa Bielinków" }`, `grota { name: "Górska Grota", short: "kryształy, rudy, górskie zioła", open: 20, boss:
-"Turkuć Olbrzym", soon: true }`, `lochy { name: "Lochy pod starym zamkiem", short: "dawne monety, skrzynie, ozdoby
+"Turkuć Olbrzym" }` (do 2026-12-03 z `soon: true` — rozdz. 9l), `lochy { name: "Lochy pod starym zamkiem", short: "dawne monety, skrzynie, ozdoby
 z zamku", open: 30, boss: "Królowa Mszyc", soon: true }`. `open` — rekord w kopalni potrzebny do otwarcia, `soon` —
   jeszcze nie w grze. `PLACE_IDS = Object.keys(PLACES)` (kolejność: kopalnia, las, grota, lochy).
 - `FOREST_ZONES` — trzy strefy lasu co 10 poziomów (potem od nowa z „II”), `rocks` — wagi przeszkód: `paprocie`
@@ -2415,6 +2415,139 @@ paczka 3), `farma:mikstura-wielka` „Wielka mikstura ×3” (299, epicki, 3), `
 - Siła broni klas premium = najlepsza broń z Kuźni dowolnej klasy (`forged`), żeby klasa „na jedną wyprawę” była tak
   samo przydatna na głębokich poziomach jak zwykłe (moc jak zwykłe klasy).
 
+## 9l. Górska Grota (etap K5b, 2026-12-03)
+
+Drugie nowe miejsce wypraw z drogowskazu (Analiza 9, rozdz. 3.7 i 4.8): skalne półki, wodospadziki, stalaktyty, mech
+i kryształki w ścianach; szkodniki „cute” — turkucie podjadki (wyskakują spod ziemi), opuchlaki, chrabąszcze; łupy —
+kamienie, rudy i kryształy jak w kopalni oraz górskie zioła; boss Turkuć Olbrzym. Otwiera ją rekord **−20** w kopalni.
+Kopalnia była otwarta przez cały czas prac (nowe pola są dopisywane; stary zapis z miejscem „grota” — dawniej „wkrótce”
+— byłby teraz poprawny).
+
+### 9l.1. Katalog (`data/mine.js`, `data/items.js`)
+
+- `PLACES.grota` — bez `soon` (w grze; `open: 20`).
+- **`GROTTO_ZONES`** — trzy strefy co 10 poziomów (potem od nowa z „II”): `polki` „Skalne półki” `{ kamien: 40, miedz:
+20, "krysztal-blekitny": 15, "ziola-szarotka": 15, srebro: 10 }`, `wodospady` „Grota wodospadów” `{ kamien: 35,
+srebro: 20, "krysztal-blekitny": 15, "ziola-arnika": 15, "krysztal-kozi": 15 }`, `stalaktyty` „Sala stalaktytów”
+  `{ kamien: 30, srebro: 20, zloto: 15, "ziola-macierzanka": 15, "krysztal-ksiezycowy": 10, "krysztal-kozi": 10 }`.
+  **`GROTTO_HERBS`** = `["ziele:szarotka", "ziele:arnika", "ziele:macierzanka"]`. `zoneOf(level, "grota")` — z
+  `GROTTO_ZONES` (mapa `PLACE_ZONES = { kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES }`).
+- `ROCKS` — skałki z ziołami (`place: "grota"`): `ziola-szarotka` „Skałka z szarotkami” (`hits` 3, `pick` 0,
+  `ziele:szarotka`), `ziola-arnika` „Skałka z arniką” (3, 0, `ziele:arnika`), `ziola-macierzanka` „Skałka
+  z macierzanką” (3, `pick` 1 — miedziany kilof, `ziele:macierzanka`). Pozostałe kamienie groty — kamienie kopalni.
+- `PLAIN_DROPS.grottoHerb: 0.06` — zwykły kamień w grocie czasem daje górskie zioło.
+- `FOES` — szkodniki groty (`place: "grota"`): `turkuc` „Turkuć podjadek” (`hp` 4, `damage` 1, `speed` 1,1, `from` 1,
+  `weight` 30, **`burrow: true`**), `opuchlak` „Opuchlak” (5, 1, 0,5, 1, 30, **`tough: true`**), `chrabaszcz`
+  „Chrabąszcz majowy” (4, 1, 0,7, `from` 3, 25, **`rush: true`**). `PLACE_FOES.grota = ["turkuc", "opuchlak",
+"chrabaszcz"]`.
+- `PLACE_BOSS.grota` = `{ summon: "turkuc", variants: ["Turkuć Olbrzym", "Turkuć Miedziany", "Turkuć Srebrny",
+"Turkuć Złoty"] }`.
+- `EVENTS` — pole `grota`: `boss` → „Turkuć Olbrzym” / „Ziemia drży… ktoś wielki ryje tunel!”, `zrodelko` → „Górskie
+  źródełko” / „Górskie źródełko — łyk leczy serduszka.”, `golab` → „Gołąb z listem zabłądził w grocie.”, `zagadka` →
+  „Na skalnej ścianie są cztery znaki…”, `ciemny` → „Ciemna grota” / „Tu jest bardzo ciemno… ale skałki dają więcej.”;
+  `komnata.places` = `["kopalnia", "grota"]` (Kryształowa komnata jest też w grocie). Grzybowego deszczu w grocie nie
+  ma (strefy `grzybowa`, `swietliki`).
+- `data/items.js` — `MINE_ITEMS`: `ziele:szarotka` „Szarotka” (9), `ziele:arnika` „Arnika” (6), `ziele:macierzanka`
+  „Macierzanka” (7) — `place: "kwiaciarnia"` (Flora suszy je do bukietów); `MINE_KINDS` + `"ziele"`.
+
+### 9l.2. Wyprawa i łupy (`sim/mine.js`, `world/mine-scene.js`)
+
+- `generateLevel(..., { place: "grota" })`: kamienie stref groty, zwykły kamień `kamien` (drabina pod kamieniem jak
+  w kopalni), przeciwnicy z `PLACE_FOES.grota` (`PLACE_FOES[where]` dla każdego miejsca poza kopalnią), na każdym
+  poziomie 0–2 zioła do zebrania (`pickups` z `GROTTO_HERBS`; boss — 0).
+- Łupy: pomocnicze `zoneRocks(zone)` = kamienie strefy z miejsca poziomu (`zoneOf(index × 10 + 1, zone.place)`) —
+  `bestOre`, `zoneOre` i `zoneCrystal` liczą rudy i kryształy z kamieni strefy groty (prezent kózki, skrzynka, boss).
+  `plainDrops` w grocie: bryłka Dziupaków, czasem zioło (`grottoHerb`), potem jak w kopalni (skamieniałości, nasiona).
+  Skrzynia bossa — ruda, kryształy, sakiewka, amulet, czasem skamieniałość (jak w kopalni).
+- Rekord: `mine.places.grota` (`best`, `runs`, `bosses`), rekord kopalni (`mine.best`) bez zmian.
+- `world/mine-scene.js` — nazwa sceny poziomu: `PLACES[place].name` dla miejsc innych niż kopalnia („Górska Grota”).
+
+### 9l.3. Walka (`sim/combat.js`)
+
+- `COMBAT` + `popReach: 1.4`, `popTime: 0.6`, `surface: 3.5`, `digSpeed: 1.3`, `rushGain: 0.6`, `rushMax: 2.2`.
+  Przeciwnicy mają pola **`under`** (turkuć pod ziemią; na starcie `true` dla `burrow`, także dla małych turkuci
+  bossa; siostry mszyc — `false`), **`surfaceT`** i **`rushT`**.
+- **Turkuć** (`burrow`): pod ziemią (`under`) widać tylko kopczyk — `foeOf` i `foeNear` go pomijają (nie da się go
+  stuknąć, cel znika), `hurtFoe` nic mu nie robi (ciosy, umiejętności), pociski przelatują nad nim, Orbita go nie
+  odpycha, Gwiezdny deszcz go nie wybiera. W spokoju krąży przy domu jak ćma; w pościgu ryje do Sówki `speed × 1,3`,
+  a gdy jest bliżej niż 1,4 kafelka i bez przerwy (`cd ≤ 0`) — **wyskakuje** (`under = false`, `surfaceT = 3.5`,
+  `cd = 0.6`, zdarzenie `{ type: "pop", index }`); dalej niż `aggro × 1,6` — wraca do spokoju. Na wierzchu walczy
+  jak ćma; po `surface` s (nie w trakcie świecenia) **znów się zakopuje** (`under`, `cd ≥ 1.1`, cel Sówki znika,
+  zdarzenie `dig`).
+- **Opuchlak** (`tough`): z dystansu dostaje połowę obrażeń (`COMBAT.armor` — jak ćma pancerna), z bliska całe.
+- **Chrabąszcz** (`rush`): w pościgu `rushT` rośnie, szybkość × `min(2.2, 1 + rushT × 0.6)`; `rushT = 0` na początku
+  świecenia (swój atak), po trafieniu przez Sówkę i w spokoju.
+- Boss groty walczy jak inni bossowie (rozdz. 9i.1): „pyłek” to grudki ziemi (inny rysunek), w fazie 2 woła 3–5 małych
+  turkuci (pod ziemią), w fazie 3 szarżuje (rysunek — ryje).
+
+### 9l.4. Grafiki (`render/art/grotto.js`, nowy plik)
+
+- `GROTTO_ART` — kolory stref (podłoga, podłoga 2, ściana, wierzch, mech, akcent): `polki` `#b9b3a6`, `#aca597`,
+  `#5d6470`, `#78808c`, `#7cc96a`, `#8fc3ff`; `wodospady` `#a3c2c4`, `#97b6b8`, `#3f5f6e`, `#557888`, `#6fcf9a`,
+  `#7fd8ff`; `stalaktyty` `#c2a99a`, `#b59c8d`, `#5a4258`, `#72566f`, `#a8d08a`, `#d9c9ff`. `STONE_ZONE` — kamienie
+  groty rysuje `drawRock` z kopalni w kolorze skały strefy: `polki` → `kamienna`, `wodospady` → `lodowa`, `stalaktyty`
+  → `krysztalowa`.
+- `paintGrottoFloor(context, x, y, zone)` — szachownica dwóch odcieni, 0–2 kamyki (jak kopalnia); ozdoba z ziarna
+  kafelka: półki — kępka mchu (3 owale; 20%), wodospady — kałuża (owal `accent` 0,75 z białym połyskiem; 18%),
+  stalaktyty — mały stalagmit (trójkąt; 12%) albo gwiazdka-kryształek (13%).
+- `paintGrottoWall(context, x, y, zone, { floorBelow, floorAbove, floorLeft, floorRight })` — wierzch z linią warstwy
+  skały (półka), czasem kępka mchu; nad podłogą przednia ściana (dolne 40%, ciemniejszy pasek u dołu, kontur), kępki
+  mchu zwisające z krawędzi (55%), ozdoba: wodospady — strużka wody (zaokrąglony pas `accent` 0,85, białe kreski,
+  pianka; 30%), stalaktyty — trzy sople (50%) albo kryształek-gwiazdka (15%), półki — błękitny kryształek (25%);
+  kontury przy podłodze jak w kopalni. `paintGrotto(context, level, zone)` — cały poziom.
+- Zioła: `edelweiss` (szarotka — biała gwiazdka 7 płatków `#fbf8ef`, żółte kropki, szarozielone listki), `arnica`
+  (arnika — 10 płatków `#ffc93c`, środek `#f08a24`), `thyme` (macierzanka — zielona poduszka, 7 kwiatków `#d68fd6`
+  / `#b86fc8`); **`drawHerb(context, x, y, id, s)`**; **`drawGrottoRock(context, cx, cy, kind, { zone, crack })`**
+  (kamień kopalni; skałka z ziołami — kamień z mchem i trzema roślinkami); **`drawGrottoPickup`** (zioło na podłodze);
+  **`paintGrottoLoot(context, key)`** — ikona `ziele:*` w plecaku (render/art/items.js `paintMineLoot`).
+- Szkodniki: **`drawMound(context, x, y, { time, reducedMotion, size })`** — kopczyk ziemi `#9a6a45` z grudkami
+  `#7a5236`, drży i podrzuca grudki; `moleCricket` (turkuć: prążkowany odwłok `#b07a4f`, pancerzyk `#8a5a3a`, główka
+  `#c08a5f`, łopatki-rękawiczki `#f4d9b8`, które kopią), `weevil` (opuchlak: czarny guziczek `#4a4258` w złote kropki,
+  długi nosek z różowym końcem, czułki „w łokciu”), `cockchafer` (chrabąszcz: rudobrązowe pokrywy `#b5652e` z białymi
+  ząbkami, futerko `#d9c3a8`, ciemna główka, wachlarzyki czułków, machające skrzydełka; rozpędzony — białe kreski).
+  **`GROTTO_PESTS`**; **`drawGrottoPest(context, x, y, kind, { time, warn, flip, scared, reducedMotion, under, rush,
+size })`** — turkuć `under` → kopczyk; świecenie i wykrzyknik jak u ciem; przepędzony: turkuć zapada się w kopczyk,
+  opuchlak przewraca się na grzbiet, chrabąszcz odlatuje w górę.
+- **`drawClodShot`** — grudka ziemi z listkiem i krążącymi okruszkami (zamiast pyłku bossa).
+- **`GIANT_ART`** (pancerzyk, odwłok, łapki, kask): Olbrzym `#8a5a3a` / `#b07a4f` / `#f4d9b8` / `#f4c542`, Miedziany
+  `#c0643a` / `#d9824b` / `#ffd9b8` / `#c9d3e0`, Srebrny `#8f99a8` / `#b9c3cf` / `#f1f5fa` / `#f4c542`, Złoty `#d9a520`
+  / `#f4c542` / `#fff1c4` / `#ff9ccf`. **`drawGiantMoleCricket(context, x, y, { variant, phase, charge, time,
+reducedMotion, size, scared })`** — wielki turkuć w kasku górnika ze świecącą lampką; od fazy 2 marszczy brewki,
+  w fazie 3 do połowy w kopcu ziemi (ryje); świeci przed szarżą; pokonany zapada się i blednie.
+
+### 9l.5. Gra (`render/mine.js`, `main.js`, `ui/mine-sheets.js`)
+
+- `render/mine.js`: `scene.place === "grota"` → tło `paintGrotto`, kamienie i pęknięcia `drawGrottoRock`, zioła
+  `drawGrottoPickup`, szkodniki `drawGrottoPest` (`under` z walki, `rush` = `min(1, rushT / 2)`; przed walką turkuć
+  jako kopczyk), boss `drawGiantMoleCricket` (`drawBoss` — boss miejsca), grudki `drawClodShot`.
+- `main.js`: `inGrotto()`; komunikaty: drabina „…wysunęła się zza skałki!”, faza 2 bossa „<imię> woła na pomoc małe
+  turkucie — patrz na kopczyki!”, faza 3 „<imię> ryje coraz szybciej — gdy pokaże świecącą strzałkę, zaraz przekopie
+  się do Sówki. Odleć w bok!”, wygrana „<imię> zakopuje się głęboko pod górą! Skrzynia bossa:”; podpowiedź na dole
+  „Stuknij szkodnika — Sówka atakuje. Kopczyk to turkuć pod ziemią — zaraz wyskoczy. Kamień — kilof. Drabina w dół —
+  dalej.”; zdarzenie `pop` — grudki (`burst("hoe")`), dźwięk `przekop` (0,3, ton 1,3) i raz na wyprawę „Turkuć
+  wyskoczył spod ziemi! Gdy jest pod ziemią (kopczyk), nic go nie trafi — poczekaj.”; `dig` — grudki. Spacja / E
+  pomija turkucie pod ziemią. Hak `mineFight()` podaje `under`, `mineScene()` — `name`.
+- `ui/mine-sheets.js`: przycisk „Idę do groty! ↓”; karta Groty na drogowskazie — otwarta od rekordu −20 (inaczej
+  kłódka „🔒 rekord −20 w kopalni”).
+
+### 9l.6. Testy
+
+`tests/unit/farma-grota.test.mjs` (7 testów): otwarcie przy −20 i rekord groty (kopalnia bez zmian, nazwa sceny),
+generator 300 poziomów (strefy, kamienie i skałki, szkodniki, zioła, drabina pod kamieniem, to samo ziarno), wydarzenia
+(z komnatą, bez grzybowego deszczu, napisy groty), łupy (zioła u Flory, skałki z ziołami, boss — ruda i kryształy,
+kolory bossa), turkuć (pod ziemią nietrafialny, wyskakuje obok Sówki, trafiony, znów się zakopuje), opuchlak (połowa
+z dystansu) i chrabąszcz (rozpęd, zwolnienie po ataku), Turkuć Olbrzym (grudki, małe turkucie pod ziemią).
+`farma-las.test.mjs` — drogowskaz: Grota otwarta od −20, Lochy „wkrótce”. E2E `farma-kopalnia.spec.js` („Górska Grota
+K5b…”, 5 telefonów): Grota z rekordem −20, „Idę do groty!”, scena „Górska Grota” / „polki”, szkodniki groty i zioła,
+turkuć `under`, przepędzenie szkodnika, Turkuć Olbrzym z małymi turkuciami, wygrana, wynik z nazwą miejsca i rekord
+groty.
+
+### 9l.7. Odstępstwa od Analizy 9
+
+- Turkuć wyskakuje tuż przy Sówce i najpierw chwilę się „gramoli” (`popTime`) — kopczyk ostrzega, a nie zaskakuje
+  raną; po kilku sekundach znów się zakopuje.
+- Turkuć Olbrzym w fazie 3 szarżuje jak inni bossowie (ze strzałką), a rysunek pokazuje, że ryje.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy).
@@ -2522,6 +2655,7 @@ paczka 3), `farma:mikstura-wielka` „Wielka mikstura ×3” (299, epicki, 3), `
   arkusz, herbatka na pasie (licznik 1), latarka w łapce, „już masz” i nieaktywny przycisk, 500 → 80 Dziupaków; zagadka —
   rysunek z 4 znakami w kolejności, „Pamiętam!”, zła kolejność → komunikat i rysunek znowu, dobra → „Skrzynia-zagadka
   otwarta”, wydarzenie zrobione.
+- Górska Grota (9l): `farma-grota` (7 testów) i e2e „Górska Grota K5b…” — opis w rozdz. 9l.6.
 - Klasy premium i Kapeć (9k): `farma-kopalnia` — „klasy premium (rozdz. 6.5)…” (bez wypraw `klasa-w-butiku`, odbiór
   `grantMineItem`, cechy Astronautki, `forgedPower` z tęczową różdżką, Iskierki klas premium, zejście zużywa wyprawę,
   ostatnia działa do końca wyprawy, potem znów „w Butiku”, kto czego może używać, `onlyFor`) i „Kapeć i Packa za
@@ -2683,7 +2817,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j (dalej Górska Grota i Lochy); klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j (dalej Górska Grota i Lochy); klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

@@ -25,6 +25,7 @@ import {
 } from "./kit.js";
 import { ORE_COLORS, RAINBOW as ORE_RAINBOW, crystalCluster, glowMushroom } from "./mine.js";
 import { paintForestLoot } from "./forest.js";
+import { paintGrottoLoot } from "./grotto.js";
 import { paintProduce } from "./plants.js";
 
 const WOOD = "#c98d5e";
@@ -445,11 +446,14 @@ export function paintDeviceIcon(context, key) {
 /**
  * Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K2): rudy — kupka błyszczących grudek w kolorze rudy (tęczowa —
  * gradient), kryształy — kępa kryształów, grzyby — świecący grzybek, złoty pyłek — woreczek z iskierkami,
- * skamieniałość — kamień z odciskiem (bursztynowe — kropla bursztynu); łupy Ciemnego Lasu (K5b) — `paintForestLoot`.
+ * skamieniałość — kamień z odciskiem (bursztynowe — kropla bursztynu); łupy Ciemnego Lasu (K5b) — `paintForestLoot`,
+ * górskie zioła z Górskiej Groty — `paintGrottoLoot`.
  */
 export function paintMineLoot(context, info) {
   // Łupy Ciemnego Lasu (K5b): grzyby leśne, szyszka, żołądź, piórko sójki — render/art/forest.js.
   if (paintForestLoot(context, info.key)) return true;
+  // Górskie zioła z Górskiej Groty (K5b): szarotka, arnika, macierzanka — render/art/grotto.js.
+  if (paintGrottoLoot(context, info.key)) return true;
   const [kind, id] = String(info.key).split(":");
   if (kind === "ruda") {
     const color = ORE_COLORS[id] || "#c9c3d3";

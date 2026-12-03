@@ -6,7 +6,9 @@
 // sim/mine.js `shooFoe`). Ruch i ataki liczą się tylko w kroku świata (main.js — po sprawdzeniu pauzy), więc w pauzie
 // wszystko stoi. Położenia w jednostkach świata (środek kafelka x, y to x + 0,5, y + 0,5). Szkodniki Ciemnego Lasu
 // (etap K5b) walczą tak samo jak ćmy, z własnymi cechami z data/mine.js `FOES`: mszyca przyprowadza siostrę (`breed`),
-// ślimak chowa się w muszelkę (`shell`) i zostawia śluz (`slime`), gąsienica pełznie falami (`wave`). Klasy premium
+// ślimak chowa się w muszelkę (`shell`) i zostawia śluz (`slime`), gąsienica pełznie falami (`wave`); w Górskiej
+// Grocie turkuć ryje pod ziemią (`burrow` — widać kopczyk, nie da się go trafić) i wyskakuje obok Sówki, opuchlak
+// jest odporny na pociski (`tough`), a chrabąszcz w pościgu się rozpędza (`rush`). Klasy premium
 // (rozdz. 6.5): bronie z dystansu strzelają pociskiem jak gwiazdka (`stats.ranged`, wygląd `stats.shot`), Orbita
 // odpycha ćmy, Deszczyk usypia przeciwników (`sleepT` — śpiący stoi i nie atakuje), Abordaż działa raz na poziom.
 import { createRng } from "../../shared/engine/rng.js";
@@ -52,6 +54,16 @@ export const COMBAT = Object.freeze({
   slimeMax: 12,
   slimeSlow: 0.4,
   shellArmor: 0.5,
+  // Szkodniki Górskiej Groty (K5b): turkuć pod ziemią ryje do Sówki `digSpeed` razy szybciej i wyskakuje, gdy jest
+  // bliżej niż `popReach` (potem przez `popTime` s gramoli się — nie atakuje), po `surface` s na wierzchu znów się
+  // zakopuje; chrabąszcz w pościgu przyspiesza o `rushGain` na sekundę (najwyżej ×`rushMax`), po swoim ataku albo
+  // trafieniu zwalnia.
+  popReach: 1.4,
+  popTime: 0.6,
+  surface: 3.5,
+  digSpeed: 1.3,
+  rushGain: 0.6,
+  rushMax: 2.2,
 });
 
 // Indeks bossa i pająków z wydarzenia w walce (ćmy poziomu mają indeksy 0, 1, …).
@@ -94,6 +106,9 @@ export function createCombat(level, stats, { cozy = false } = {}) {
       shellT: 0,
       slimeT: COMBAT.slimeEvery,
       sleepT: 0,
+      under: Boolean(FOES[foe.kind]?.burrow),
+      surfaceT: 0,
+      rushT: 0,
     });
   });
   // Boss (arena): duża ćma nad środkiem areny.
@@ -159,15 +174,16 @@ export function createCombat(level, stats, { cozy = false } = {}) {
   };
 }
 
-/** Ćma o indeksie `index` (z poziomu) — jeszcze w walce. */
-export const foeOf = (combat, index) => combat.foes.find((foe) => foe.index === index && !foe.gone) || null;
+/** Ćma o indeksie `index` (z poziomu) — jeszcze w walce i nie pod ziemią (turkuć w tunelu to tylko kopczyk). */
+export const foeOf = (combat, index) =>
+  combat.foes.find((foe) => foe.index === index && !foe.gone && !foe.under) || null;
 
 /** Najbliższa ćma przy punkcie świata (x, y) — do stuknięcia palcem (ćma lata nad swoim cieniem). → indeks albo −1. */
 export function foeNear(combat, x, y, radius = 0.8) {
   let best = -1;
   let bestDistance = radius;
   for (const foe of combat.foes) {
-    if (foe.gone) continue;
+    if (foe.gone || foe.under) continue;
     const distance =
       Math.min(dist(foe.x, foe.y - 0.35, x, y), dist(foe.x, foe.y, x, y)) -
       (foe.kind === "boss" ? COMBAT.bossRadius : 0);
@@ -180,8 +196,13 @@ export function foeNear(combat, x, y, radius = 0.8) {
 }
 
 function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
-  if (foe.gone) return;
-  let damage = foe.kind === "pancerna" && ranged ? amount * COMBAT.armor : amount;
+  // Turkuć pod ziemią — nic go nie trafi (ciosy, pociski i umiejętności przechodzą nad kopczykiem).
+  if (foe.gone || foe.under) return;
+  // Ćma pancerna i opuchlak (Górska Grota) dostają połowę obrażeń z dystansu.
+  const armored = foe.kind === "pancerna" || FOES[foe.kind]?.tough;
+  let damage = armored && ranged ? amount * COMBAT.armor : amount;
+  // Chrabąszcz trafiony traci rozpęd.
+  foe.rushT = 0;
   // Ślimak (K5b): po trafieniu chowa się w muszelkę na `shell` s — wtedy dostaje połowę (pierwszy cios — cały).
   const shell = FOES[foe.kind]?.shell;
   if (shell) {
@@ -229,7 +250,8 @@ function moveToward(foe, tx, ty, speed, dt, isFloor) {
  * nie przelatują przez ściany). → zdarzenia: { type: "hurt", amount, kind, front, sleep } (rana Sówki — main.js woła
  * `hurt`), { type: "hit" | "shooed", index } (ćma trafiona / odlatuje), { type: "escaped", index } (złota ćma uciekła),
  * { type: "warn", index } (ćma zaczyna świecić), { type: "breed", index } (mszyca przyprowadziła siostrę — K5b),
- * { type: "slime" } (Sówka weszła w śluz ślimaka).
+ * { type: "slime" } (Sówka weszła w śluz ślimaka), { type: "pop" | "dig", index } (turkuć wyskoczył spod ziemi /
+ * znów się zakopał — Górska Grota).
  */
 export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   const events = [];
@@ -243,8 +265,11 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   for (const foe of combat.foes) {
     if (foe.gone || foe.kind === "boss" || foe.goatSpider) continue;
     const info = FOES[foe.kind] || FOES.pylek;
-    // Gąsienica (K5b) pełznie falami: raz szybciej, raz prawie stoi.
-    const speed = (info.speed || 1) * (info.wave ? 0.4 + 0.9 * Math.max(0, Math.sin(foe.t * 4 + foe.phase)) : 1);
+    // Gąsienica (K5b) pełznie falami: raz szybciej, raz prawie stoi; chrabąszcz (grota) rozpędza się w pościgu.
+    const speed =
+      (info.speed || 1) *
+      (info.wave ? 0.4 + 0.9 * Math.max(0, Math.sin(foe.t * 4 + foe.phase)) : 1) *
+      (info.rush ? Math.min(COMBAT.rushMax, 1 + (foe.rushT || 0) * COMBAT.rushGain) : 1);
     const distance = dist(foe.x, foe.y, owl.x, owl.y);
     foe.t += dt;
     foe.cd = Math.max(0, foe.cd - dt);
@@ -290,9 +315,38 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
           shellT: 0,
           slimeT: COMBAT.slimeEvery,
           sleepT: 0,
+          under: false,
+          surfaceT: COMBAT.surface,
+          rushT: 0,
         };
         combat.foes.push(sister);
         events.push({ type: "breed", index: sister.index });
+      }
+    }
+    // Turkuć (Górska Grota): pod ziemią ryje do Sówki (kopczyk ostrzega, gdzie jest) i wyskakuje tuż obok niej
+    // (`pop`); na wierzchu walczy jak ćma, a po `surface` s (nie w trakcie ataku) znów się zakopuje (`dig`).
+    if (info.burrow) {
+      if (foe.under && foe.state !== "idle") {
+        if (distance > COMBAT.aggro * 1.6) foe.state = "idle";
+        else if (distance > COMBAT.popReach) moveToward(foe, owl.x, owl.y, speed * COMBAT.digSpeed, dt, isFloor);
+        else if (foe.cd <= 0) {
+          foe.under = false;
+          foe.surfaceT = COMBAT.surface;
+          foe.cd = COMBAT.popTime;
+          foe.state = "chase";
+          events.push({ type: "pop", index: foe.index });
+        }
+        continue;
+      }
+      if (!foe.under && foe.state !== "wind") {
+        foe.surfaceT -= dt;
+        if (foe.surfaceT <= 0) {
+          foe.under = true;
+          foe.cd = Math.max(foe.cd, COMBAT.cooldown / 2);
+          if (combat.target === foe.index) combat.target = -1;
+          events.push({ type: "dig", index: foe.index });
+          continue;
+        }
       }
     }
     // Ślimak w ruchu zostawia śluz.
@@ -333,6 +387,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
       continue;
     }
     if (foe.state === "idle") {
+      foe.rushT = 0;
       const orbit = foe.t * 1.2 + foe.phase;
       moveToward(foe, foe.homeX + Math.cos(orbit) * 0.35, foe.homeY + Math.sin(orbit) * 0.25, speed * 0.5, dt, isFloor);
       if (distance < COMBAT.aggro) foe.state = "chase";
@@ -378,9 +433,11 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
     const ny = distance > 0.01 ? (owl.y - foe.y) / distance : 0;
     if (distance > COMBAT.keep)
       moveToward(foe, owl.x - nx * COMBAT.keep - ny * side, owl.y - ny * COMBAT.keep + nx * side, speed, dt, isFloor);
+    if (info.rush) foe.rushT = (foe.rushT || 0) + dt;
     if (distance <= COMBAT.reach && foe.cd <= 0) {
       foe.state = "wind";
       foe.windup = COMBAT.windup;
+      foe.rushT = 0;
       events.push({ type: "warn", index: foe.index });
     }
   }
@@ -405,7 +462,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
       } else star.left = 0;
     }
     for (const foe of combat.foes) {
-      if (foe.gone || star.left <= 0 || star.hit.includes(foe.index)) continue;
+      if (foe.gone || foe.under || star.left <= 0 || star.hit.includes(foe.index)) continue;
       if (dist(foe.x, foe.y, star.x, star.y) > COMBAT.radius) continue;
       star.hit.push(foe.index);
       hurtFoe(combat, foe, star.damage, events, { ranged: true });
@@ -493,6 +550,9 @@ function stepBoss(combat, dt, owl, events, isFloor) {
         shellT: 0,
         slimeT: COMBAT.slimeEvery,
         sleepT: 0,
+        under: Boolean(FOES[helper]?.burrow),
+        surfaceT: 0,
+        rushT: 0,
       });
     }
     events.push({ type: "summon", count, kind: helper });
@@ -717,7 +777,7 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
     combat.invuln = Math.max(combat.invuln, ability.shield);
     for (const foe of combat.foes) {
       const distance = dist(foe.x, foe.y, owl.x, owl.y);
-      if (foe.gone || distance > ability.radius + (foe.kind === "boss" ? COMBAT.bossRadius : 0)) continue;
+      if (foe.gone || foe.under || distance > ability.radius + (foe.kind === "boss" ? COMBAT.bossRadius : 0)) continue;
       hurtFoe(combat, foe, stats.damage * ability.power, events);
       if (foe.gone || foe.kind === "boss") continue;
       if (foe.state === "wind") foe.state = "chase";
@@ -751,7 +811,7 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
     events.push({ type: "rain", count });
   } else {
     const targets = combat.foes
-      .filter((foe) => !foe.gone && foe.kind !== "pajak" && dist(foe.x, foe.y, owl.x, owl.y) <= 6)
+      .filter((foe) => !foe.gone && !foe.under && foe.kind !== "pajak" && dist(foe.x, foe.y, owl.x, owl.y) <= 6)
       .sort((a, b) => dist(a.x, a.y, owl.x, owl.y) - dist(b.x, b.y, owl.x, owl.y));
     for (let index = 0; index < (stats.stars || ability.stars) && targets.length; index += 1) {
       const foe = targets[index % targets.length];

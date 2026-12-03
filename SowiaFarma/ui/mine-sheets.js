@@ -237,7 +237,13 @@ export function createMineSheets(ctx) {
       actions: [
         { label: "Na farmę", data: { mineLeave: "1" }, onClick: (done) => (done(), ctx.onLeave()) },
         {
-          label: cls ? (place === "las" ? "Idę do lasu! ↓" : "Schodzę! ↓") : "Najpierw wybierz klasę",
+          label: cls
+            ? place === "las"
+              ? "Idę do lasu! ↓"
+              : place === "grota"
+                ? "Idę do groty! ↓"
+                : "Schodzę! ↓"
+            : "Najpierw wybierz klasę",
           primary: true,
           disabled: !cls || !check.ok,
           data: { mineGo: "1" },

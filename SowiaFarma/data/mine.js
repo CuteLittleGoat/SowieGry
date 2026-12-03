@@ -76,7 +76,6 @@ export const PLACES = Object.freeze({
     short: "kryształy, rudy, górskie zioła",
     open: 20,
     boss: "Turkuć Olbrzym",
-    soon: true,
   }),
   lochy: Object.freeze({
     name: "Lochy pod starym zamkiem",
@@ -109,6 +108,34 @@ export const FOREST_ZONES = Object.freeze([
 // Grzyby leśne do zebrania na każdym poziomie lasu (0–2, w Polanie świetlików 1–3).
 export const FOREST_MUSHROOMS = Object.freeze(["grzyb:prawdziwek", "grzyb:maslak", "grzyb:kurka"]);
 
+// Strefy Górskiej Groty (K5b, co 10 poziomów): kamienie i kryształy jak w kopalni, a do tego skałki z górskimi ziołami.
+export const GROTTO_ZONES = Object.freeze([
+  Object.freeze({
+    id: "polki",
+    name: "Skalne półki",
+    rocks: Object.freeze({ kamien: 40, miedz: 20, "krysztal-blekitny": 15, "ziola-szarotka": 15, srebro: 10 }),
+  }),
+  Object.freeze({
+    id: "wodospady",
+    name: "Grota wodospadów",
+    rocks: Object.freeze({ kamien: 35, srebro: 20, "krysztal-blekitny": 15, "ziola-arnika": 15, "krysztal-kozi": 15 }),
+  }),
+  Object.freeze({
+    id: "stalaktyty",
+    name: "Sala stalaktytów",
+    rocks: Object.freeze({
+      kamien: 30,
+      srebro: 20,
+      zloto: 15,
+      "ziola-macierzanka": 15,
+      "krysztal-ksiezycowy": 10,
+      "krysztal-kozi": 10,
+    }),
+  }),
+]);
+// Górskie zioła do zebrania na każdym poziomie groty (0–2).
+export const GROTTO_HERBS = Object.freeze(["ziele:szarotka", "ziele:arnika", "ziele:macierzanka"]);
+
 // Kamienie (rozdz. 7.4): `hits` — uderzenia kilofem na starcie (lepszy kilof — mniej), `pick` — najsłabszy kilof, który
 // go rozbije (0 — stary kilof Wujka), `drop` — klucz przedmiotu do plecaka (rudy i kryształy po 1 sztuce, „głębiej —
 // więcej”: +1 od strefy Grzybowej). Zwykły kamień: czasem bryłka Dziupaków, rzadko skamieniałość albo nasiona.
@@ -128,6 +155,22 @@ export const ROCKS = Object.freeze({
   swierczyna: Object.freeze({ name: "Świerczek z szyszkami", hits: 3, pick: 0, drop: "las:szyszka", place: "las" }),
   dziupla: Object.freeze({ name: "Pień z dziuplą", hits: 3, pick: 0, drop: "las:piorko", place: "las" }),
   "pniak-opienki": Object.freeze({ name: "Pniak z opieńkami", hits: 3, pick: 1, drop: "grzyb:opienka", place: "las" }),
+  // Górska Grota (K5b): skałki porośnięte górskimi ziołami (reszta — kamienie i kryształy kopalni).
+  "ziola-szarotka": Object.freeze({
+    name: "Skałka z szarotkami",
+    hits: 3,
+    pick: 0,
+    drop: "ziele:szarotka",
+    place: "grota",
+  }),
+  "ziola-arnika": Object.freeze({ name: "Skałka z arniką", hits: 3, pick: 0, drop: "ziele:arnika", place: "grota" }),
+  "ziola-macierzanka": Object.freeze({
+    name: "Skałka z macierzanką",
+    hits: 3,
+    pick: 1,
+    drop: "ziele:macierzanka",
+    place: "grota",
+  }),
 });
 export const ROCK_IDS = Object.freeze(Object.keys(ROCKS));
 
@@ -142,6 +185,7 @@ export const PLAIN_DROPS = Object.freeze({
   seed: 0.03,
   forestMushroom: 0.12,
   forestSeed: 0.06,
+  grottoHerb: 0.06,
 });
 export const NUGGET = Object.freeze({ min: 2, max: 5 }); // × numer strefy (1, 2, …)
 
@@ -239,6 +283,39 @@ export const FOES = Object.freeze({
     weight: 20,
     place: "las",
   }),
+  // Szkodniki Górskiej Groty (K5b): `burrow` — turkuć ryje pod ziemią (widać tylko kopczyk, nie da się go trafić)
+  // i wyskakuje obok Sówki; `tough` — opuchlak dostaje połowę obrażeń z dystansu (gwiazdki); `rush` — chrabąszcz
+  // w pościgu rozpędza się (aż do ×2,2), po uderzeniu zwalnia.
+  turkuc: Object.freeze({
+    name: "Turkuć podjadek",
+    hp: 4,
+    damage: 1,
+    speed: 1.1,
+    from: 1,
+    weight: 30,
+    burrow: true,
+    place: "grota",
+  }),
+  opuchlak: Object.freeze({
+    name: "Opuchlak",
+    hp: 5,
+    damage: 1,
+    speed: 0.5,
+    from: 1,
+    weight: 30,
+    tough: true,
+    place: "grota",
+  }),
+  chrabaszcz: Object.freeze({
+    name: "Chrabąszcz majowy",
+    hp: 4,
+    damage: 1,
+    speed: 0.7,
+    from: 3,
+    weight: 25,
+    rush: true,
+    place: "grota",
+  }),
 });
 /** Miejsce przeciwnika (`place` — domyślnie kopalnia). */
 export const foePlace = (id) => FOES[id]?.place || "kopalnia";
@@ -248,7 +325,7 @@ export const MOTH_IDS = Object.freeze(
 );
 export const PLACE_FOES = Object.freeze(
   Object.fromEntries(
-    ["kopalnia", "las"].map((place) => [
+    ["kopalnia", "las", "grota"].map((place) => [
       place,
       Object.freeze(Object.keys(FOES).filter((id) => FOES[id].weight > 0 && foePlace(id) === place)),
     ]),
@@ -283,6 +360,11 @@ export const PLACE_BOSS = Object.freeze({
     summon: "gasienica",
     variants: Object.freeze(["Królowa Bielinków", "Królowa Cytrynków", "Królowa Modraszków", "Królowa Pawików"]),
   }),
+  // Turkuć Olbrzym (grota): rzuca grudkami ziemi, w fazie 2 woła małe turkucie, w fazie 3 ryje i szarżuje.
+  grota: Object.freeze({
+    summon: "turkuc",
+    variants: Object.freeze(["Turkuć Olbrzym", "Turkuć Miedziany", "Turkuć Srebrny", "Turkuć Złoty"]),
+  }),
 });
 
 // Wydarzenia (rozdz. 5): na poziomach od 3. szansa ok. 1 na 3 (nigdy dwa razy z rzędu to samo). `zones` — tylko
@@ -297,6 +379,7 @@ export const EVENTS = Object.freeze({
     weight: 0,
     spark: true,
     las: Object.freeze({ name: "Królowa Bielinków", text: "Liście szeleszczą… coś wielkiego pełznie!" }),
+    grota: Object.freeze({ name: "Turkuć Olbrzym", text: "Ziemia drży… ktoś wielki ryje tunel!" }),
   }),
   kozka: Object.freeze({
     name: "Obroń kózkę przed pająkami",
@@ -309,7 +392,7 @@ export const EVENTS = Object.freeze({
     text: "Wszystko tu lśni!",
     weight: 10,
     spark: true,
-    places: Object.freeze(["kopalnia"]),
+    places: Object.freeze(["kopalnia", "grota"]),
   }),
   kupiec: Object.freeze({ name: "Wędrowny kupiec — Kret Wiesław", text: "Kret Wiesław rozstawił wózek.", weight: 10 }),
   zrodelko: Object.freeze({
@@ -318,18 +401,21 @@ export const EVENTS = Object.freeze({
     weight: 10,
     spark: true,
     las: Object.freeze({ name: "Leśne źródełko", text: "Leśne źródełko — łyk leczy serduszka." }),
+    grota: Object.freeze({ name: "Górskie źródełko", text: "Górskie źródełko — łyk leczy serduszka." }),
   }),
   golab: Object.freeze({
     name: "Zgubiony gołąb pocztowy",
     text: "Gołąb z listem zabłądził w kopalni.",
     weight: 8,
     las: Object.freeze({ text: "Gołąb z listem zabłądził w lesie." }),
+    grota: Object.freeze({ text: "Gołąb z listem zabłądził w grocie." }),
   }),
   zagadka: Object.freeze({
     name: "Skrzynia-zagadka",
     text: "Na ścianie są cztery znaki…",
     weight: 10,
     las: Object.freeze({ text: "Na starym pniu są cztery znaki…" }),
+    grota: Object.freeze({ text: "Na skalnej ścianie są cztery znaki…" }),
   }),
   "zlota-cma": Object.freeze({ name: "Złota ćma", text: "Złota ćma! Szybko, zanim odleci!", weight: 6 }),
   "grzybowy-deszcz": Object.freeze({
@@ -351,6 +437,7 @@ export const EVENTS = Object.freeze({
     text: "Tu jest bardzo ciemno… ale kamienie dają więcej.",
     weight: 8,
     las: Object.freeze({ name: "Mroczny gąszcz", text: "Tu jest bardzo ciemno… ale krzaki i pniaki dają więcej." }),
+    grota: Object.freeze({ name: "Ciemna grota", text: "Tu jest bardzo ciemno… ale skałki dają więcej." }),
   }),
 });
 export const EVENT_IDS = Object.freeze(Object.keys(EVENTS));
@@ -841,12 +928,15 @@ export const GOAT = Object.freeze({ hearts: 3, helperFrom: 5, helperChance: 0.5,
 // Omdlenie (rozdz. 3.4, decyzja z 2026-12-02): zostaje połowa łupów z wyprawy (w górę), w Trybie Przytulnym — wszystkie.
 export const FAINT_KEEP = 0.5;
 
+// Strefy każdego miejsca wypraw.
+const PLACE_ZONES = Object.freeze({ kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES });
+
 /**
  * Strefa poziomu `level` (1, 2, …) miejsca `place`: { id, name, index, round, place } — „Kamienna II” od poziomu 60,
  * w Ciemnym Lesie strefy co 10 poziomów z `FOREST_ZONES`.
  */
 export function zoneOf(level, place = "kopalnia") {
-  const list = place === "las" ? FOREST_ZONES : ZONES;
+  const list = PLACE_ZONES[place] || ZONES;
   const block = Math.max(0, Math.floor(Math.max(1, level) / ZONE_LEVELS));
   const zone = list[block % list.length];
   const round = Math.floor(block / list.length) + 1;

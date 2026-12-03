@@ -409,12 +409,13 @@ test("Ciemny Las K5b: drogowskaz w Przedsionku, wyprawa do lasu, szkodniki, Kró
   const sheet = page.locator(".farma-sheet");
   const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
   const TOAST_WAIT = 12000;
-  // Drogowskaz: las zamknięty (rekord −10 w kopalni), Grota i Lochy — wkrótce.
+  // Drogowskaz: las zamknięty (rekord −10 w kopalni), Grota — rekord −20, Lochy — wkrótce.
   const forest = sheet.locator('[data-mine-place="las"]');
   await expect(sheet.locator(".farma-mine-places")).toContainText("Dokąd dziś?");
   await expect(forest).toHaveClass(/is-locked/);
   await expect(forest).toContainText("rekord −10 w kopalni");
-  await expect(sheet.locator('[data-mine-place="grota"]')).toContainText("wkrótce");
+  await expect(sheet.locator('[data-mine-place="grota"]')).toContainText("rekord −20 w kopalni");
+  await expect(sheet.locator('[data-mine-place="lochy"]')).toContainText("wkrótce");
   await forest.click();
   await expect(toastChip("otworzy się przy rekordzie −10")).toBeVisible({ timeout: TOAST_WAIT });
   const lobby = await farm(page, () => window.SowiaFarma.mineScene());
@@ -478,5 +479,81 @@ test("Ciemny Las K5b: drogowskaz w Przedsionku, wyprawa do lasu, szkodniki, Kró
   expect(mine.places.las.runs).toBe(1);
   expect(mine.places.las.bosses).toBe(1);
   expect(mine.last.place).toBe("las");
+  expect(errors).toEqual([]);
+});
+
+test("Górska Grota K5b: wyprawa do groty, szkodniki (turkuć pod ziemią), Turkuć Olbrzym z małymi turkuciami, rekord groty", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.mineSetBest(20));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  const TOAST_WAIT = 12000;
+  // Rekord −20 w kopalni: Grota otwarta, „Idę do groty!”.
+  const grotto = sheet.locator('[data-mine-place="grota"]');
+  await expect(grotto).not.toHaveClass(/is-locked/);
+  await grotto.click();
+  await expect(grotto).toHaveAttribute("aria-pressed", "true");
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  await expect(sheet.locator("[data-mine-go]")).toHaveText("Idę do groty! ↓");
+  await sheet.locator("[data-mine-go]").click();
+  await expect(sheet).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.hold(true));
+  const level = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(level.place).toBe("grota");
+  expect(level.name).toBe("Górska Grota");
+  expect(level.zone.id).toBe("polki");
+  for (const foe of level.foes) expect(["turkuc", "opuchlak", "chrabaszcz"]).toContain(foe.kind);
+  for (const item of level.pickups) expect(item.key).toMatch(/^ziele:/);
+  await expect(page.locator(".farma-hint")).toContainText("Kopczyk to turkuć");
+
+  // Turkuć ryje pod ziemią (kopczyk) — dopiero gdy wyskoczy, da się go przepędzić.
+  let fight = await farm(page, () => window.SowiaFarma.mineFight());
+  for (const foe of fight.foes) expect(foe.under).toBe(foe.kind === "turkuc");
+  let pest = fight.foes.find((foe) => !foe.under && !foe.gone);
+  if (!pest) {
+    const mole = fight.foes[0];
+    await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(mole.x) - 1, Math.floor(mole.y)]);
+    await farm(page, () => window.SowiaFarma.mineStep(3));
+    fight = await farm(page, () => window.SowiaFarma.mineFight());
+    pest = fight.foes.find((foe) => !foe.under && !foe.gone);
+  }
+  expect(pest).toBeTruthy();
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(pest.x) - 1, Math.floor(pest.y)]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), pest.index);
+  await farm(page, () => window.SowiaFarma.mineStep(8));
+  expect((await farm(page, () => window.SowiaFarma.mine())).run.moths).toBeGreaterThanOrEqual(1);
+
+  // Turkuć Olbrzym: pasek sił z imieniem; z małą ilością sił woła małe turkucie (pod ziemią); wygrana — zakopuje się.
+  await farm(page, () => window.SowiaFarma.mineEvent("boss"));
+  await expect(page.locator("[data-mine-event] [data-mine-event-name]")).toHaveText("Turkuć Olbrzym");
+  await farm(page, () => window.SowiaFarma.mineBossHp(1));
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const boss = fight.foes.find((foe) => foe.kind === "boss");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(boss.x), Math.floor(boss.y) + 2]);
+  await farm(page, () => window.SowiaFarma.mineStep(0.2));
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const helpers = fight.foes.filter((foe) => foe.kind === "turkuc" && foe.index >= 1000);
+  expect(helpers.length).toBeGreaterThanOrEqual(3);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), boss.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1.5));
+  await expect(toastChip("zakopuje się głęboko pod górą")).toBeVisible({ timeout: TOAST_WAIT });
+  await expect(sheet.getByRole("heading", { name: "Iskierka wyprawy" })).toBeVisible();
+  await sheet.locator("[data-spark-take]").first().click();
+  expect((await farm(page, () => window.SowiaFarma.mine())).run.bosses).toBe(1);
+
+  // Powrót: wynik z nazwą miejsca, rekord groty osobno, rekord kopalni bez zmian.
+  await farm(page, () => window.SowiaFarma.mineSurface());
+  await expect(sheet.getByRole("heading", { name: "Wynik wyprawy" })).toBeVisible();
+  await expect(sheet).toContainText("Górska Grota");
+  const mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.best).toBe(20);
+  expect(mine.places.grota.runs).toBe(1);
+  expect(mine.places.grota.bosses).toBe(1);
+  expect(mine.last.place).toBe("grota");
   expect(errors).toEqual([]);
 });

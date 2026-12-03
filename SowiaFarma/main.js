@@ -858,7 +858,7 @@ window.addEventListener("keydown", (event) => {
       if (fight) {
         const stats = runStats(state);
         const near = fight.foes
-          .filter((foe) => !foe.gone && foe.kind !== "pajak")
+          .filter((foe) => !foe.gone && !foe.under && foe.kind !== "pajak")
           .map((foe) => [foe, Math.hypot(foe.x - here.x, foe.y - here.y)])
           .filter(([, distance]) => distance <= stats.range + 1.2)
           .sort((a, b) => a[1] - b[1])[0];
@@ -1017,9 +1017,10 @@ function mineView() {
   };
 }
 
-/** Miejsce bieżącej wyprawy (K5b): kopalnia albo Ciemny Las. */
+/** Miejsce bieżącej wyprawy (K5b): kopalnia, Ciemny Las albo Górska Grota. */
 const runPlace = () => mineOf(state).run?.place || "kopalnia";
 const inForest = () => runPlace() === "las";
+const inGrotto = () => runPlace() === "grota";
 /** Boss miejsca bieżącej wyprawy (kolory i pomocnicy — data/mine.js `PLACE_BOSS`). */
 const placeBoss = () => PLACE_BOSS[runPlace()] || PLACE_BOSS.kopalnia;
 /** Komunikat po przepędzeniu ostatniego przeciwnika, gdy drabina była ukryta. */
@@ -1027,7 +1028,9 @@ const ladderToast = () =>
   toast(
     inForest()
       ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!"
-      : "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
+      : inGrotto()
+        ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza skałki!"
+        : "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
   );
 
 /** Wspólne po zmianie sceny: bez celu i przeciągnięcia, kamera, ściemnienie, odświeżenie, muzyka. */
@@ -1393,6 +1396,12 @@ function handleFight(events) {
             ? `${name} woła na pomoc gąsieniczki!`
             : `${name} zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
         );
+      else if (inGrotto())
+        toast(
+          event.phase === 2
+            ? `${name} woła na pomoc małe turkucie — patrz na kopczyki!`
+            : `${name} ryje coraz szybciej — gdy pokaże świecącą strzałkę, zaraz przekopie się do Sówki. Odleć w bok!`,
+        );
       else
         toast(
           event.phase === 2
@@ -1403,7 +1412,16 @@ function handleFight(events) {
       play("hu-hu", { volume: 0.25, pitch: 1.6 });
       tellOnce("breed", "Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.");
     } else if (event.type === "slime") tellOnce("slime", "Śluz ślimaka — Sówka zwalnia, póki po nim chodzi.");
-    else if (event.type === "charge") play("przekop", { volume: 0.3, pitch: 1.6 });
+    else if (event.type === "pop") {
+      // Turkuć (Górska Grota) wyskoczył spod ziemi: chmurka ziemi i podpowiedź raz na wyprawę.
+      const foe = fight.foes.find((item) => item.index === event.index);
+      if (foe) renderer.burst("hoe", foe.x - 0.5, foe.y - 0.5);
+      play("przekop", { volume: 0.3, pitch: 1.3 });
+      tellOnce("pop", "Turkuć wyskoczył spod ziemi! Gdy jest pod ziemią (kopczyk), nic go nie trafi — poczekaj.");
+    } else if (event.type === "dig") {
+      const foe = fight.foes.find((item) => item.index === event.index);
+      if (foe) renderer.burst("hoe", foe.x - 0.5, foe.y - 0.5);
+    } else if (event.type === "charge") play("przekop", { volume: 0.3, pitch: 1.6 });
     else if (event.type === "goatBite") {
       play("gruchanie", { volume: 0.25, pitch: 2 });
       refreshMineEvent();
@@ -1458,7 +1476,12 @@ function bossWon() {
   const result = defeatBoss(state);
   if (result.ok) {
     play("rekord", { volume: 0.45 });
-    toast(`${result.variant} ${inForest() ? "odfruwa w korony drzew" : "odlatuje do księżyca"}! Skrzynia bossa:`);
+    const away = inForest()
+      ? "odfruwa w korony drzew"
+      : inGrotto()
+        ? "zakopuje się głęboko pod górą"
+        : "odlatuje do księżyca";
+    toast(`${result.variant} ${away}! Skrzynia bossa:`);
     lootToast(result.drops);
     decorToast(result.decor);
     toast("Drabina w dół wysunęła się na środku areny.");
@@ -1668,7 +1691,9 @@ function refreshMineHud() {
       ? "Stuknij Skrzynię górniczą albo drogowskaz — miejsce, klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę."
       : inForest()
         ? "Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak, pniak — kilof. Drabina w dół — dalej."
-        : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
+        : inGrotto()
+          ? "Stuknij szkodnika — Sówka atakuje. Kopczyk to turkuć pod ziemią — zaraz wyskoczy. Kamień — kilof. Drabina w dół — dalej."
+          : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
 }
 
 /** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */
@@ -2255,6 +2280,7 @@ window.SowiaFarma = Object.freeze({
       ? JSON.parse(
           JSON.stringify({
             kind: scene.kind,
+            name: scene.name,
             place: scene.place || null,
             zone: scene.zone || null,
             sign: scene.sign || null,
@@ -2287,20 +2313,23 @@ window.SowiaFarma = Object.freeze({
           goat: fight.goat
             ? { hp: fight.goat.hp, max: fight.goat.max, left: fight.goat.left, done: fight.goat.done }
             : null,
-          foes: fight.foes.map(({ index, kind, x, y, hp, max, state: mode, gone, phase, charge, sister, shellT }) => ({
-            index,
-            kind,
-            x,
-            y,
-            hp,
-            max,
-            state: mode,
-            gone,
-            phase,
-            charge: charge?.stage || null,
-            sister: Boolean(sister),
-            shell: shellT > 0,
-          })),
+          foes: fight.foes.map(
+            ({ index, kind, x, y, hp, max, state: mode, gone, phase, charge, sister, shellT, under }) => ({
+              index,
+              kind,
+              x,
+              y,
+              hp,
+              max,
+              state: mode,
+              gone,
+              phase,
+              charge: charge?.stage || null,
+              sister: Boolean(sister),
+              shell: shellT > 0,
+              under: Boolean(under),
+            }),
+          ),
         }
       : null,
   mineStep(seconds) {

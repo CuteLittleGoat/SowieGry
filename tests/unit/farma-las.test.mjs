@@ -59,7 +59,7 @@ function withEvent(state, kind, extra = {}) {
   return currentLevel(state);
 }
 
-test("drogowskaz: las otwiera rekord −10 w kopalni, Grota i Lochy — wkrótce; wybór miejsca przed wyprawą", () => {
+test("drogowskaz: las otwiera rekord −10 w kopalni, Grota — rekord −20, Lochy — wkrótce; wybór miejsca przed wyprawą", () => {
   assert.deepEqual(Object.keys(PLACES), ["kopalnia", "las", "grota", "lochy"]);
   const state = farmWith(9);
   const mine = mineOf(state);
@@ -69,8 +69,10 @@ test("drogowskaz: las otwiera rekord −10 w kopalni, Grota i Lochy — wkrótce
   assert.equal(startRun(state, "wojowniczka", "las").reason, "miejsce-zamkniete");
   mine.best = 10;
   assert.equal(placeOpen(mine, "las"), true);
-  mine.best = 99;
-  assert.equal(placeOpen(mine, "grota"), false, "Grota — jeszcze nie w grze");
+  assert.equal(placeOpen(mine, "grota"), false, "Grota — od rekordu −20");
+  mine.best = 20;
+  assert.equal(placeOpen(mine, "grota"), true);
+  mine.best = 10;
   assert.equal(placeOpen(mine, "lochy"), false);
   assert.ok(choosePlace(state, "las").ok);
   assert.equal(mine.place, "las");
@@ -106,7 +108,7 @@ test("wyprawa do lasu: własne ziarno, rekord lasu w `mine.places`, rekord kopal
   const saved = normalizeMine(JSON.parse(JSON.stringify(mine)));
   assert.deepEqual(saved.places.las, mine.places.las);
   assert.equal(saved.place, "las");
-  const broken = normalizeMine({ ...mine, place: "grota", places: { las: { best: "x" }, smok: { best: 3 } } });
+  const broken = normalizeMine({ ...mine, place: "lochy", places: { las: { best: "x" }, smok: { best: 3 } } });
   assert.equal(broken.place, "kopalnia");
   assert.deepEqual(broken.places, { las: { best: 0, runs: 0, bosses: 0 } });
   assert.equal(normalizeMine({ ...mine, run: { cls: "wojowniczka", place: "lochy" } }).run.place, "kopalnia");

@@ -29,7 +29,8 @@ function base(kind, id, w, h, tiles, entry, place = "kopalnia") {
     id,
     kind,
     mine: true,
-    name: kind === "przedsionek" ? "Przedsionek" : place === "las" ? PLACES.las.name : "Kopalnia",
+    name:
+      kind === "przedsionek" ? "Przedsionek" : place !== "kopalnia" && PLACES[place] ? PLACES[place].name : "Kopalnia",
     w,
     h,
     tiles,

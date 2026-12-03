@@ -1068,3 +1068,14 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   do Skrzyni górniczej przy wejściu do Farmy („Z Sowiego Butiku do kopalni: …”).
 - Kopalnia była otwarta przez cały czas prac (nowe pola zapisu są dopisywane — stare zapisy działają).
 - Dalej: Górska Grota i Lochy (reszta K5b), potem K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
+
+**2026-12-03 (Sowia Farma — Górska Grota, K5b):**
+- **Górska Grota** na drogowskazie otwiera się przy rekordzie −20 w kopalni. Strefy: Skalne półki (mech), Grota
+  wodospadów (kałuże, strużki wody), Sala stalaktytów (sople, kryształki). Kamienie, rudy i kryształy jak w kopalni
+  oraz skałki z górskimi ziołami (szarotka, arnika, macierzanka) i zioła na podłodze — kupuje je Flora.
+- **Szkodniki groty:** turkuć podjadek ryje pod ziemią (widać kopczyk, nic go nie trafi), wyskakuje obok Sówki i po
+  chwili znów się zakopuje; opuchlak — połowa obrażeń z pocisków; chrabąszcz majowy rozpędza się w pościgu.
+- **Turkuć Olbrzym** (boss, w kasku górnika z lampką; 4 kolory): grudki ziemi, małe turkucie w fazie 2, w fazie 3 ryje
+  i szarżuje. Własny rekord groty; Kryształowa komnata jest też w grocie.
+- Kopalnia była otwarta przez cały czas prac.
+- Dalej: Lochy pod starym zamkiem (reszta K5b), potem K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
