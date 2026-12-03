@@ -23,6 +23,7 @@ import {
   star,
   stroke,
 } from "./kit.js";
+import { ORE_COLORS, RAINBOW as ORE_RAINBOW, crystalCluster, glowMushroom } from "./mine.js";
 import { paintProduce } from "./plants.js";
 
 const WOOD = "#c98d5e";
@@ -440,7 +441,108 @@ export function paintDeviceIcon(context, key) {
  * jakości), torebka nasion z rysunkiem plonu, nawóz, urządzenie, piórko, trufla. → false, gdy przedmiot potrzebuje
  * obrazka rośliny (render/items.js dorysuje go z painter-a roślin).
  */
+/**
+ * Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K2): rudy — kupka błyszczących grudek w kolorze rudy (tęczowa —
+ * gradient), kryształy — kępa kryształów, grzyby — świecący grzybek, złoty pyłek — woreczek z iskierkami,
+ * skamieniałość — kamień z odciskiem (bursztynowe — kropla bursztynu).
+ */
+export function paintMineLoot(context, info) {
+  const [kind, id] = String(info.key).split(":");
+  if (kind === "ruda") {
+    const color = ORE_COLORS[id] || "#c9c3d3";
+    const fill =
+      color === "rainbow"
+        ? (() => {
+            const gradient = context.createLinearGradient(0.15, 0.3, 0.85, 0.85);
+            ORE_RAINBOW.forEach((stop, index) => gradient.addColorStop(index / (ORE_RAINBOW.length - 1), stop));
+            return gradient;
+          })()
+        : color;
+    shadow(context, 0.5, 0.84, 0.36, 0.06);
+    for (const [x, y, r] of [
+      [0.34, 0.68, 0.17],
+      [0.64, 0.7, 0.16],
+      [0.5, 0.48, 0.18],
+    ]) {
+      poly(
+        context,
+        [
+          [x - r, y + r * 0.5],
+          [x - r * 0.7, y - r * 0.6],
+          [x + r * 0.3, y - r],
+          [x + r, y - r * 0.1],
+          [x + r * 0.6, y + r * 0.7],
+        ],
+        fill,
+        LINE * 0.9,
+      );
+      ell(context, x - r * 0.3, y - r * 0.45, r * 0.25, r * 0.14, "rgba(255,255,255,0.85)", 0);
+    }
+    return true;
+  }
+  if (kind === "krysztal") {
+    shadow(context, 0.5, 0.86, 0.3, 0.05);
+    crystalCluster(context, 0.5, 0.86, 0.72, id);
+    return true;
+  }
+  if (kind === "grzyb") {
+    const caps = { "kurka-lampka": "#ffb347", "boczniak-swietlik": "#bfe6ff", podgrzybek: "#a8743f" };
+    glowMushroom(context, 0.5, 0.88, 0.7, caps[id] || "#ffb86b");
+    return true;
+  }
+  if (kind === "pylek") {
+    roundRect(context, 0.26, 0.38, 0.48, 0.48, 0.18, "#f4c542");
+    poly(
+      context,
+      [
+        [0.3, 0.4],
+        [0.5, 0.28],
+        [0.7, 0.4],
+      ],
+      "#e8b030",
+      LINE * 0.8,
+    );
+    stroke(
+      context,
+      [
+        [0.32, 0.42],
+        [0.68, 0.42],
+      ],
+      "#a8743f",
+      0.04,
+    );
+    for (const [x, y, r] of [
+      [0.2, 0.25, 0.07],
+      [0.8, 0.3, 0.06],
+      [0.82, 0.7, 0.05],
+    ])
+      star(context, x, y, r, 4, 0.4, "#fff6c4", LINE * 0.5);
+    return true;
+  }
+  if (kind === "skamienialosc") {
+    if (/bursztyn/.test(id)) {
+      ell(context, 0.5, 0.56, 0.32, 0.3, "#f4b942");
+      ell(context, 0.5, 0.58, 0.14, 0.1, "rgba(95,61,38,0.6)", 0);
+      shine(context, 0.38, 0.42, 0.08, 0.05);
+    } else {
+      ell(context, 0.5, 0.56, 0.36, 0.3, "#c4b59f");
+      context.beginPath();
+      for (let index = 0; index < 40; index += 1) {
+        const angle = index * 0.35;
+        const r = 0.02 + index * 0.006;
+        context.lineTo(0.5 + Math.cos(angle) * r, 0.56 + Math.sin(angle) * r * 0.85);
+      }
+      context.lineWidth = LINE * 0.8;
+      context.strokeStyle = INK;
+      context.stroke();
+    }
+    return true;
+  }
+  return false;
+}
+
 export function paintItemIcon(context, info) {
+  if (info.mine || info.kind === "skamienialosc") return paintMineLoot(context, info);
   if (info.kind === "plon") {
     if (!paintProduce(context, info.id, 0.5, 0.54, 0.95)) return false;
     paintQualityBadge(context, info.quality);

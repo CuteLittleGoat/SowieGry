@@ -1,0 +1,907 @@
+// Sowia Farma — stroje klas na Sówce w kopalni (Analiza 9, rozdz. 6.4: „po wyborze klasy ma się zmienić wygląd
+// Sówki”; etap K2 — obrazek do akceptacji). Warstwy jak dodatki z Garderoby: rysowane w UKŁADZIE PUDEŁKA SÓWKI
+// 128 × 128 (te same współrzędne co pliki SVG w assets/svg/sowa/: głowa u góry ok. y 26, uszka 17, brzuszek 94,
+// lewe skrzydło ok. x 24, prawe ok. x 104), z konturem #3b2f4a grubości 4. `drawOutfit` powtarza przekształcenia
+// `drawOwl` (shared/world/owl.js: punkt zaczepienia 64 / 122, przesunięcie, obrót, skala, odbicie), więc strój
+// rusza się razem z Sówką. Warstwa "behind" — za Sówką (peleryna, torba), "front" — na wierzchu (nakrycie głowy,
+// strój, broń w prawym skrzydle, druga ręka w lewym).
+//
+// Klasy (data/mine.js, CLASSES[cls].outfit): Wojowniczka — hełm-garnek z czerwonym piórkiem i tarcza z liścia;
+// Czarodziejka — fioletowa czapka czarodziejki z gwiazdką i księżycem, mała peleryna; Poszukiwaczka skarbów —
+// brązowy kapelusz poszukiwacza przygód z ciemną opaską (w stylu Indiany Jonesa — nasz własny, sowi rysunek),
+// skórzana torba przez ramię i bicz. Broń i reszta ekwipunku zmieniają wygląd (kolor poziomu, tarcza, pancerz, szata,
+// kamizelka, latarka, księga, kompas).
+import { GEAR } from "../../data/mine.js";
+import { LEVEL_COLORS } from "../../data/items.js";
+import { RAINBOW } from "./mine.js";
+
+const INK = "#3b2f4a";
+const W = 4;
+
+function path(context, points, fill, width = W, close = true) {
+  context.beginPath();
+  points.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
+  if (close) context.closePath();
+  if (fill) {
+    context.fillStyle = fill;
+    context.fill();
+  }
+  if (width) {
+    context.lineWidth = width;
+    context.strokeStyle = INK;
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.stroke();
+  }
+}
+
+function oval(context, x, y, rx, ry, fill, width = W, rotation = 0) {
+  context.beginPath();
+  context.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+  if (fill) {
+    context.fillStyle = fill;
+    context.fill();
+  }
+  if (width) {
+    context.lineWidth = width;
+    context.strokeStyle = INK;
+    context.stroke();
+  }
+}
+
+function line(context, points, color, width) {
+  context.beginPath();
+  points.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
+  context.lineWidth = width;
+  context.strokeStyle = color;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.stroke();
+}
+
+function starShape(context, x, y, r, fill, width = 2.5) {
+  context.beginPath();
+  for (let index = 0; index < 10; index += 1) {
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+    const radius = index % 2 ? r * 0.45 : r;
+    context.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+  }
+  context.closePath();
+  context.fillStyle = fill;
+  context.fill();
+  context.lineWidth = width;
+  context.strokeStyle = INK;
+  context.stroke();
+}
+
+function moon(context, x, y, r, fill) {
+  context.beginPath();
+  context.arc(x, y, r, 0.6, 5.7);
+  context.arc(x + r * 0.45, y - r * 0.1, r * 0.8, 5.7, 0.6, true);
+  context.closePath();
+  context.fillStyle = fill;
+  context.fill();
+  context.lineWidth = 2.5;
+  context.strokeStyle = INK;
+  context.stroke();
+}
+
+/** Kolor metalu poziomu `tier` (0 — drewno, 1 miedź, 2 srebro, 3 złoto, 4 tęcza — gradient). */
+function tierFill(context, tier, x0 = 0, y0 = 0, x1 = 128, y1 = 128) {
+  if (!tier) return "#c98d5e";
+  const color = LEVEL_COLORS[tier];
+  if (color !== "rainbow") return color;
+  const gradient = context.createLinearGradient(x0, y0, x1, y1);
+  RAINBOW.forEach((stop, index) => gradient.addColorStop(index / (RAINBOW.length - 1), stop));
+  return gradient;
+}
+
+// ---------- Nakrycia głowy ----------
+
+function potHelmet(context) {
+  // Hełm-garnek: kopułka z rantem, uszka garnka po bokach i czerwone piórko.
+  context.beginPath();
+  context.moveTo(38, 40);
+  context.bezierCurveTo(38, 14, 90, 14, 90, 40);
+  context.closePath();
+  context.fillStyle = "#b8bfc9";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  path(
+    context,
+    [
+      [33, 38],
+      [95, 38],
+      [95, 46],
+      [33, 46],
+    ],
+    "#8a93a0",
+  );
+  oval(context, 30, 42, 5, 6, "#8a93a0", 3);
+  oval(context, 98, 42, 5, 6, "#8a93a0", 3);
+  line(
+    context,
+    [
+      [48, 22],
+      [52, 18],
+    ],
+    "rgba(255,255,255,0.85)",
+    3,
+  );
+  // Piórko.
+  context.save();
+  context.translate(70, 12);
+  context.rotate(0.45);
+  oval(context, 0, -10, 6, 15, "#e8465a", 3);
+  line(
+    context,
+    [
+      [0, 4],
+      [0, -22],
+    ],
+    "#b8293c",
+    2,
+  );
+  context.restore();
+}
+
+function wizardHat(context) {
+  // Szeroka kreska ronda i szpiczasta czapka zagięta w bok, z gwiazdką i księżycem.
+  oval(context, 64, 36, 44, 9, "#6d4bc4");
+  context.beginPath();
+  context.moveTo(40, 34);
+  context.quadraticCurveTo(52, 8, 70, -12);
+  context.quadraticCurveTo(80, -20, 92, -14);
+  context.quadraticCurveTo(80, -10, 78, 0);
+  context.quadraticCurveTo(82, 18, 88, 34);
+  context.quadraticCurveTo(64, 40, 40, 34);
+  context.closePath();
+  context.fillStyle = "#7b58d6";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  path(
+    context,
+    [
+      [44, 28],
+      [86, 28],
+      [87, 34],
+      [42, 34],
+    ],
+    "#f4c542",
+    3,
+  );
+  starShape(context, 64, 16, 7, "#f4c542");
+  moon(context, 74, 2, 4.5, "#fff6c4");
+  oval(context, 92, -14, 4, 4, "#f4c542", 2.5);
+}
+
+function explorerHat(context) {
+  // Kapelusz poszukiwacza przygód (w stylu Indiany Jonesa): szerokie, lekko wygięte rondo, główka z wgnieceniem
+  // na środku i ciemna opaska.
+  context.beginPath();
+  context.moveTo(16, 38);
+  context.quadraticCurveTo(24, 26, 64, 28);
+  context.quadraticCurveTo(104, 26, 112, 38);
+  context.quadraticCurveTo(64, 50, 16, 38);
+  context.closePath();
+  context.fillStyle = "#8a5a3b";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  context.beginPath();
+  context.moveTo(40, 32);
+  context.lineTo(42, 12);
+  context.quadraticCurveTo(52, 4, 64, 12);
+  context.quadraticCurveTo(76, 4, 86, 12);
+  context.lineTo(88, 32);
+  context.quadraticCurveTo(64, 38, 40, 32);
+  context.closePath();
+  context.fillStyle = "#a8743f";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  path(
+    context,
+    [
+      [40.6, 24],
+      [87.4, 24],
+      [88, 32],
+      [40, 32],
+    ],
+    "#3b2a22",
+    3,
+  );
+  line(
+    context,
+    [
+      [64, 12],
+      [64, 20],
+    ],
+    "rgba(59,42,34,0.6)",
+    2.5,
+  );
+  line(
+    context,
+    [
+      [47, 14],
+      [50, 11],
+    ],
+    "rgba(255,255,255,0.6)",
+    2.5,
+  );
+}
+
+// ---------- Ekwipunek ----------
+
+function weaponArt(context, id) {
+  const gear = GEAR[id];
+  if (!gear) return;
+  const tier = gear.tier || 0;
+  context.save();
+  context.translate(106, 92);
+  if (gear.kind === "miecz" && gear.id !== "bron:patyk") {
+    context.rotate(-0.5);
+    const blade = gear.id === "bron:miecz-swietlika" ? "#fff1a8" : tierFill(context, tier, 0, -40, 6, 0);
+    if (gear.id === "bron:miecz-swietlika") {
+      const glow = context.createRadialGradient(0, -24, 0, 0, -24, 26);
+      glow.addColorStop(0, "rgba(255,241,168,0.75)");
+      glow.addColorStop(1, "rgba(255,241,168,0)");
+      context.fillStyle = glow;
+      context.fillRect(-26, -52, 52, 52);
+    }
+    path(
+      context,
+      [
+        [-5, -6],
+        [-5, -38],
+        [0, -46],
+        [5, -38],
+        [5, -6],
+      ],
+      blade,
+      3,
+    );
+    line(
+      context,
+      [
+        [-1.5, -10],
+        [-1.5, -36],
+      ],
+      "rgba(255,255,255,0.8)",
+      2,
+    );
+    path(
+      context,
+      [
+        [-12, -6],
+        [12, -6],
+        [12, 0],
+        [-12, 0],
+      ],
+      "#8a5a3b",
+      3,
+    );
+    path(
+      context,
+      [
+        [-3, 0],
+        [3, 0],
+        [3, 12],
+        [-3, 12],
+      ],
+      "#5f3d26",
+      3,
+    );
+    oval(context, 0, 14, 4, 4, "#f4c542", 2.5);
+  } else if (gear.kind === "miecz" || gear.id === "bron:patyk") {
+    context.rotate(-0.55);
+    path(
+      context,
+      [
+        [-3, 12],
+        [-4, -34],
+        [0, -38],
+        [3, -34],
+        [4, 12],
+      ],
+      "#a8743f",
+      3,
+    );
+    oval(context, 6, -18, 5, 3, "#7cc96a", 2, -0.6);
+  } else if (gear.kind === "rozdzka") {
+    context.rotate(-0.45);
+    path(
+      context,
+      [
+        [-2.5, 12],
+        [-2.5, -30],
+        [2.5, -30],
+        [2.5, 12],
+      ],
+      "#8a5a3b",
+      3,
+    );
+    const tip =
+      gear.id === "bron:rozdzka-kometa" ? "#ffb6e1" : tier ? tierFill(context, tier, -10, -50, 10, -30) : "#f4c542";
+    starShape(context, 0, -38, 10, tip, 3);
+    if (gear.id === "bron:rozdzka-kometa")
+      line(
+        context,
+        [
+          [6, -36],
+          [22, -30],
+          [30, -22],
+        ],
+        "rgba(255,182,225,0.8)",
+        4,
+      );
+  } else if (gear.kind === "bicz") {
+    // Rękojeść w skrzydle i rzemień zwinięty w pętle, z końcówką (kolor rzemienia według poziomu).
+    const strap =
+      gear.id === "bron:bicz-kometa" ? "#f4c542" : tier ? tierFill(context, tier, -20, -30, 20, 10) : "#8a5a3b";
+    const coil = () => {
+      context.beginPath();
+      context.ellipse(-4, -14, 12, 9, -0.3, 0, Math.PI * 2);
+      context.moveTo(6, -6);
+      context.ellipse(-2, -8, 9, 7, -0.3, 0.2, Math.PI * 2);
+      context.moveTo(-14, -18);
+      context.quadraticCurveTo(-24, -30, -14, -36);
+    };
+    context.lineCap = "round";
+    coil();
+    context.lineWidth = 8;
+    context.strokeStyle = INK;
+    context.stroke();
+    coil();
+    context.lineWidth = 4.5;
+    context.strokeStyle = strap;
+    context.stroke();
+    path(
+      context,
+      [
+        [-4, 0],
+        [4, 0],
+        [5, 18],
+        [-5, 18],
+      ],
+      "#3b2a22",
+      3,
+    );
+    oval(context, 0, 0, 6, 3, "#a8743f", 2.5);
+    if (gear.id === "bron:bicz-kometa") starShape(context, -14, -38, 5, "#fff6c4", 2);
+  } else if (gear.kind === "packa") {
+    context.rotate(-0.4);
+    path(
+      context,
+      [
+        [-2.5, 14],
+        [-2.5, -22],
+        [2.5, -22],
+        [2.5, 14],
+      ],
+      "#e8465a",
+      3,
+    );
+    path(
+      context,
+      [
+        [-13, -22],
+        [13, -22],
+        [13, -48],
+        [-13, -48],
+      ],
+      "#f4c542",
+      3,
+    );
+    for (const x of [-6, 0, 6])
+      line(
+        context,
+        [
+          [x, -46],
+          [x, -24],
+        ],
+        "rgba(59,47,74,0.5)",
+        1.5,
+      );
+    for (const y of [-40, -32])
+      line(
+        context,
+        [
+          [-11, y],
+          [11, y],
+        ],
+        "rgba(59,47,74,0.5)",
+        1.5,
+      );
+  }
+  context.restore();
+}
+
+function handArt(context, id) {
+  const gear = GEAR[id];
+  if (!gear) return;
+  context.save();
+  context.translate(22, 92);
+  if (id === "reka:tarcza-lisc") {
+    context.beginPath();
+    context.moveTo(0, -22);
+    context.quadraticCurveTo(18, -6, 0, 20);
+    context.quadraticCurveTo(-18, -6, 0, -22);
+    context.closePath();
+    context.fillStyle = "#3fae6a";
+    context.fill();
+    context.lineWidth = W;
+    context.strokeStyle = INK;
+    context.stroke();
+    line(
+      context,
+      [
+        [0, -16],
+        [0, 14],
+      ],
+      "#7ddc9b",
+      2.5,
+    );
+  } else if (id === "reka:tarcza-kora") {
+    oval(context, 0, 0, 15, 19, "#a8743f");
+    for (const r of [10, 5]) oval(context, 0, 0, r, r * 1.25, null, 2);
+  } else if (id === "reka:tarcza-krysztal") {
+    path(
+      context,
+      [
+        [0, -21],
+        [15, -8],
+        [11, 14],
+        [0, 21],
+        [-11, 14],
+        [-15, -8],
+      ],
+      "#7fd8ff",
+    );
+    path(
+      context,
+      [
+        [0, -21],
+        [15, -8],
+        [0, 0],
+      ],
+      "rgba(255,255,255,0.45)",
+      0,
+    );
+    path(
+      context,
+      [
+        [0, 0],
+        [11, 14],
+        [0, 21],
+      ],
+      "rgba(59,47,74,0.15)",
+      0,
+    );
+  } else if (id === "reka:ksiega") {
+    path(
+      context,
+      [
+        [-14, -12],
+        [14, -12],
+        [14, 14],
+        [-14, 14],
+      ],
+      "#6d4bc4",
+    );
+    path(
+      context,
+      [
+        [-10, -9],
+        [10, -9],
+        [10, 11],
+        [-10, 11],
+      ],
+      "#fffaf2",
+      2,
+    );
+    starShape(context, 0, 1, 6, "#f4c542", 2);
+  } else if (id === "reka:latarka") {
+    line(
+      context,
+      [
+        [0, -20],
+        [0, -10],
+      ],
+      INK,
+      3,
+    );
+    path(
+      context,
+      [
+        [-9, -10],
+        [9, -10],
+        [11, 12],
+        [-11, 12],
+      ],
+      "#f4c542",
+    );
+    oval(context, 0, 2, 6, 7, "#fff6c4", 2);
+  } else if (id === "reka:kompas") {
+    oval(context, 0, 0, 13, 13, "#f4c542");
+    oval(context, 0, 0, 9, 9, "#fffaf2", 2);
+    path(
+      context,
+      [
+        [0, -8],
+        [3, 0],
+        [0, 8],
+        [-3, 0],
+      ],
+      "#e8465a",
+      1.5,
+    );
+  }
+  context.restore();
+}
+
+function outfitArt(context, id) {
+  const gear = GEAR[id];
+  if (!gear) return;
+  if (id.startsWith("stroj:pancerz") || id === "stroj:kolczuga" || id === "stroj:zbroja-krysztalowa") {
+    const fill = id === "stroj:pancerz-kora" ? "#a8743f" : id === "stroj:kolczuga" ? "#c9d3e0" : "#7fd8ff";
+    context.beginPath();
+    context.moveTo(42, 78);
+    context.quadraticCurveTo(64, 70, 86, 78);
+    context.lineTo(84, 104);
+    context.quadraticCurveTo(64, 114, 44, 104);
+    context.closePath();
+    context.fillStyle = fill;
+    context.fill();
+    context.lineWidth = W;
+    context.strokeStyle = INK;
+    context.stroke();
+    if (id === "stroj:kolczuga")
+      for (const y of [84, 92, 100]) for (const x of [52, 60, 68, 76]) oval(context, x, y, 3.5, 2.5, null, 1.5);
+    else if (id === "stroj:pancerz-kora")
+      for (const y of [86, 96])
+        line(
+          context,
+          [
+            [48, y],
+            [80, y],
+          ],
+          "#6b4528",
+          2,
+        );
+    else
+      path(
+        context,
+        [
+          [64, 76],
+          [78, 90],
+          [64, 108],
+          [50, 90],
+        ],
+        "rgba(255,255,255,0.4)",
+        2,
+      );
+  } else if (id.startsWith("stroj:szata")) {
+    const fill = id === "stroj:szata-mech" ? "#7cc96a" : id === "stroj:szata-pajeczyna" ? "#e9e4ee" : "#3f4a8a";
+    context.beginPath();
+    context.moveTo(30, 96);
+    context.quadraticCurveTo(64, 88, 98, 96);
+    context.lineTo(102, 116);
+    context.quadraticCurveTo(64, 124, 26, 116);
+    context.closePath();
+    context.fillStyle = fill;
+    context.fill();
+    context.lineWidth = W;
+    context.strokeStyle = INK;
+    context.stroke();
+    if (id === "stroj:szata-gwiezdna") for (const x of [42, 64, 86]) starShape(context, x, 108, 4, "#fff6c4", 1.5);
+  } else if (id.startsWith("stroj:kamizelka")) {
+    for (const side of [-1, 1]) {
+      context.beginPath();
+      context.moveTo(64 + side * 6, 74);
+      context.lineTo(64 + side * 24, 78);
+      context.lineTo(64 + side * 22, 108);
+      context.lineTo(64 + side * 6, 110);
+      context.closePath();
+      context.fillStyle = "#c9935f";
+      context.fill();
+      context.lineWidth = W;
+      context.strokeStyle = INK;
+      context.stroke();
+      path(
+        context,
+        [
+          [64 + side * 10, 90],
+          [64 + side * 20, 90],
+          [64 + side * 20, 100],
+          [64 + side * 10, 100],
+        ],
+        "#a8743f",
+        2.5,
+      );
+      if (id === "stroj:kamizelka-kieszonki")
+        path(
+          context,
+          [
+            [64 + side * 12, 80],
+            [64 + side * 19, 80],
+            [64 + side * 19, 86],
+            [64 + side * 12, 86],
+          ],
+          "#a8743f",
+          2,
+        );
+    }
+  }
+}
+
+/** Torba Poszukiwaczki: pasek przez pierś (z prawego ramienia) i torba przy lewym boku. */
+function satchelStrap(context) {
+  line(
+    context,
+    [
+      [94, 60],
+      [40, 104],
+    ],
+    INK,
+    9,
+  );
+  line(
+    context,
+    [
+      [94, 60],
+      [40, 104],
+    ],
+    "#8a5a3b",
+    5,
+  );
+  path(
+    context,
+    [
+      [22, 96],
+      [44, 96],
+      [46, 116],
+      [20, 116],
+    ],
+    "#a8743f",
+  );
+  path(
+    context,
+    [
+      [22, 96],
+      [44, 96],
+      [42, 106],
+      [24, 106],
+    ],
+    "#8a5a3b",
+    3,
+  );
+  oval(context, 33, 104, 2.5, 2.5, "#f4c542", 1.5);
+}
+
+/** Peleryna Czarodziejki (za Sówką). */
+function cape(context) {
+  context.beginPath();
+  context.moveTo(40, 58);
+  context.quadraticCurveTo(64, 50, 88, 58);
+  context.lineTo(106, 116);
+  context.quadraticCurveTo(64, 126, 22, 116);
+  context.closePath();
+  context.fillStyle = "#9b7fe0";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  for (const [x, y] of [
+    [30, 108],
+    [98, 108],
+    [70, 118],
+  ])
+    starShape(context, x, y, 3.5, "#f4c542", 1.5);
+}
+
+function amuletArt(context, id) {
+  line(
+    context,
+    [
+      [40, 30],
+      [64, 56],
+      [88, 30],
+    ],
+    "#c9935f",
+    3,
+  );
+  if (id === "amulet:kawowe-ziarenko") {
+    oval(context, 64, 74, 18, 24, "#6b4528", W, 0.3);
+    context.beginPath();
+    context.moveTo(58, 54);
+    context.bezierCurveTo(72, 66, 56, 82, 70, 94);
+    context.lineWidth = 3;
+    context.strokeStyle = "#3b2a22";
+    context.stroke();
+  } else if (id === "amulet:piorko") {
+    context.save();
+    context.translate(64, 76);
+    context.rotate(0.5);
+    oval(context, 0, 0, 12, 26, "#fffaf2");
+    line(
+      context,
+      [
+        [0, 26],
+        [0, -22],
+      ],
+      "#c9c3d3",
+      2.5,
+    );
+    context.restore();
+  } else if (id === "amulet:kozi-dzwoneczek") {
+    context.beginPath();
+    context.moveTo(46, 90);
+    context.quadraticCurveTo(46, 58, 64, 58);
+    context.quadraticCurveTo(82, 58, 82, 90);
+    context.closePath();
+    context.fillStyle = "#f4c542";
+    context.fill();
+    context.lineWidth = W;
+    context.strokeStyle = INK;
+    context.stroke();
+    oval(context, 64, 92, 6, 5, "#c98d5e", 3);
+    line(
+      context,
+      [
+        [54, 66],
+        [52, 80],
+      ],
+      "rgba(255,255,255,0.8)",
+      3,
+    );
+  }
+}
+
+function potionArt(context, id) {
+  if (id === "mikstura:herbatka") {
+    path(
+      context,
+      [
+        [36, 56],
+        [84, 56],
+        [80, 92],
+        [40, 92],
+      ],
+      "#fffaf2",
+    );
+    oval(context, 60, 60, 22, 5, "#e0a85a", 2.5);
+    context.beginPath();
+    context.arc(88, 72, 9, -1.2, 1.2);
+    context.lineWidth = W;
+    context.strokeStyle = INK;
+    context.stroke();
+    oval(context, 60, 96, 30, 5, "#c9c3d3", 3);
+    for (const x of [50, 66])
+      line(
+        context,
+        [
+          [x, 48],
+          [x + 4, 40],
+          [x, 32],
+        ],
+        "rgba(201,195,211,0.9)",
+        3,
+      );
+    return;
+  }
+  const big = id === "mikstura:wielka";
+  const fill = big ? "#e8465a" : "#ff7a9a";
+  path(
+    context,
+    [
+      [56, 30],
+      [72, 30],
+      [72, 44],
+      [56, 44],
+    ],
+    "#c9d3e0",
+    3,
+  );
+  oval(context, 64, 26, 9, 5, "#a8743f", 3);
+  oval(context, 64, 74, big ? 28 : 23, big ? 30 : 25, "#e9f7ff");
+  oval(context, 64, 80, big ? 24 : 19, big ? 22 : 17, fill, 0);
+  context.beginPath();
+  context.moveTo(64, 92);
+  context.bezierCurveTo(48, 80, 54, 66, 64, 74);
+  context.bezierCurveTo(74, 66, 80, 80, 64, 92);
+  context.closePath();
+  context.fillStyle = "#fffaf2";
+  context.fill();
+  line(
+    context,
+    [
+      [48, 60],
+      [46, 70],
+    ],
+    "rgba(255,255,255,0.9)",
+    4,
+  );
+}
+
+/**
+ * Ikona rzeczy kopalni `id` (bronie, druga ręka, stroje, amulety, mikstury) w pudełku 128 × 128 — do Skrzyni
+ * górniczej i Kuźni (render/items.js skaluje ją do kwadratu jednostkowego).
+ */
+export function paintGearIcon(context, id) {
+  const gear = GEAR[id];
+  context.save();
+  if (id.startsWith("mikstura:")) potionArt(context, id);
+  else if (!gear) {
+    context.restore();
+    return false;
+  } else if (gear.slot === "bron") {
+    context.translate(64, 64);
+    context.scale(1.45, 1.45);
+    context.translate(-106, -77);
+    weaponArt(context, id);
+  } else if (gear.slot === "reka") {
+    context.translate(64, 64);
+    context.scale(2.2, 2.2);
+    context.translate(-22, -92);
+    handArt(context, id);
+  } else if (gear.slot === "stroj") {
+    context.translate(64, 64);
+    context.scale(1.5, 1.5);
+    context.translate(-64, -94);
+    outfitArt(context, id);
+  } else amuletArt(context, id);
+  context.restore();
+  return true;
+}
+
+/**
+ * Strój klasy `cls` w układzie pudełka Sówki (128 × 128) — warstwa `layer` ("behind" albo "front").
+ * `loadout` — { bron, reka, stroj } (identyfikatory GEAR); bez niego — sam strój podstawowy klasy.
+ */
+export function paintOutfit(context, cls, layer, loadout = {}) {
+  if (layer === "behind") {
+    if (cls === "czarodziejka") cape(context);
+    return;
+  }
+  if (loadout.stroj) outfitArt(context, loadout.stroj);
+  if (cls === "poszukiwaczka") satchelStrap(context);
+  if (cls === "wojowniczka") potHelmet(context);
+  else if (cls === "czarodziejka") wizardHat(context);
+  else if (cls === "poszukiwaczka") explorerHat(context);
+  const hand = loadout.reka || (cls === "wojowniczka" ? "reka:tarcza-lisc" : null);
+  if (hand) handArt(context, hand);
+  const weapon =
+    loadout.bron ||
+    { wojowniczka: "bron:patyk", czarodziejka: "bron:rozdzka-galazka", poszukiwaczka: "bron:bicz-skorzany" }[cls];
+  if (weapon) weaponArt(context, weapon);
+}
+
+/**
+ * Strój na Sówce narysowanej przez `drawOwl` w (x, y) — te same opcje (`size`, `state`, `flipX`). Wywołanie z
+ * `layer: "behind"` przed Sówką i z `layer: "front"` po niej.
+ */
+export function drawOutfit(
+  context,
+  x,
+  y,
+  { cls, layer = "front", loadout = {}, size = 1.2, state = null, flipX = false } = {},
+) {
+  if (!cls) return;
+  const pose = state || { scaleX: 1, scaleY: 1, rotation: 0, offsetY: 0, body: 0 };
+  const unit = size / 128;
+  context.save();
+  context.translate(x, y + (pose.offsetY || 0) * unit);
+  if (pose.rotation) context.rotate(pose.rotation);
+  context.scale((pose.scaleX ?? 1) * (flipX ? -1 : 1), pose.scaleY ?? 1);
+  context.scale(unit, unit);
+  context.translate(-64, -122 + (pose.body || 0));
+  paintOutfit(context, cls, layer, loadout);
+  context.restore();
+}

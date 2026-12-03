@@ -77,7 +77,10 @@ SowiaFarma/
   render/interior.js    wnętrza: ściany, okna z pogodą, parapety, półki, podłogi, meble, miejsca na rośliny
   render/town.js        ulica: fasady i szyldy, mieszkańcy (koza, sowy, humbak), tablica, port, kwiaty
   render/world.js       składanie klatki świata (farma albo wnętrze), podgląd zasięgu urządzeń
-  render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla
+  render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla,
+                        łupy z kopalni (K2)
+  render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Kazik, Kuźnia
+  render/art/outfits.js stroje klas na Sówce i ikony ekwipunku kopalni (K2)
   render/items.js       ikony ekwipunku z pamięci (płótna po kluczu i rozmiarze)
   ui/texts.js           teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza
   ui/toolbar.js         pasek narzędzi
@@ -86,9 +89,10 @@ SowiaFarma/
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
 scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1)
+scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki.test.mjs
 tests/e2e/telefon/farma.spec.js
 ```
 
@@ -1514,6 +1518,91 @@ kryształy i grzyby). Zmiany względem liczb „na start” z Analizy 9: zdrowie
 +½ serduszka co 15 poziomów (było co 10), odrobina złota w strefie Kryształowej, tańsze kryształy i grzyby, mniejsze
 sakiewki. Dokładne strojenie — po prawdziwej walce (K4).
 
+## 9d. Grafiki kopalni (etap K2, do akceptacji właściciela)
+
+Obrazek `Analizy/ANALIZA_9_kopalnia_grafiki_K2.png` (skrypt `node scripts/farma-kopalnia-grafiki.cjs` — Chromium
+z Playwrighta rysuje te same funkcje co gra; pliki podaje `page.route` z dysku, atlas Sowiego Świata z
+`assets/svg/`). Grafiki jeszcze nie są w grze (ekran kopalni — K3). Styl naklejek F3 (`render/art/kit.js`).
+
+### 9d.1. `render/art/mine.js` (jednostki kafelka)
+
+- `ZONE_ART` — kolory stref `{ floor, floor2, wall, top, stone, accent }`: kamienna (`#a08c78`, `#937f6b`, `#5e4a39`,
+  `#76604b`, `#9a8a7c`, `#c97b4a`), krysztalowa (`#8a84ad`, `#7e77a2`, `#45486e`, `#585c86`, `#8f8db0`, `#7fd8ff`),
+  grzybowa (`#7f906a`, `#73845f`, `#3f4a32`, `#525f42`, `#8b9480`, `#ffb86b`), bursztynowa (`#b58856`, `#a77c4c`,
+  `#5f3d26`, `#784e31`, `#a68a6c`, `#f4b942`), lodowa (`#c3dcec`, `#b4d1e4`, `#5f86a6`, `#7aa0be`, `#b9c8d6`,
+  `#e8f6ff`), gwiezdna (`#4d4878`, `#443f6d`, `#24204a`, `#33305e`, `#6a6596`, `#fff6c4`). `ORE_COLORS`: miedz
+  `#d9824b`, srebro `#dfe6ef`, zloto `#f4c542`, teczowa `rainbow` (gradient `RAINBOW` — `#ff6b6b`, `#ffd43b`,
+  `#69db7c`, `#4dabf7`, `#9775fa`), rozowy `#ff9fc4`, blekitny `#7fd8ff`, kozi `#b8f07a`, ksiezycowy `#d9c9ff`.
+- `paintFloorTile(context, x, y, zone)` — szachownica dwóch odcieni, 0–2 kamyki z ziarna kafelka (`hash`), gwiazdki
+  (gwiezdna), rysy lodu (lodowa). `paintWallTile(context, x, y, zone, { floorBelow, floorAbove, floorLeft, floorRight })`
+  — wierzch ściany (`top`) z rysą; nad podłogą przednia ściana (dolne 40%, `wall`, ciemniejszy pasek u stóp, kontur)
+  z ozdobą strefy (kryształki, świecący grzybek, bursztyn, sople, gwiazdka); kontur na granicy z podłogą.
+  `paintCave(context, level)` — cały poziom z `level.tiles`.
+- `crystalCluster(context, cx, cy, size, color)` — 3 graniastosłupy (pochylone −0,35 / 0 / 0,3 rad) z jaśniejszą
+  ścianką i połyskiem. `glowMushroom(context, x, y, size, cap)` — poświata, nóżka `#fff6e6`, kapelusz z kropkami.
+- `drawRock(context, cx, cy, kind, { zone, crack })` — cień; kryształ: podstawa + `crystalCluster`; inny: głaz (9
+  punktów z ziarna) w kolorze `stone`, połysk, przy rudzie 4 błyszczące grudki w kolorze rudy; `crack` 0–1 — 1–3
+  linie pęknięć.
+- `drawLadderDown(context, cx, cy, { glow })` — rama z desek `#a8743f`, ciemny otwór z gradientem, szczeble
+  znikające w głębi (przezroczystość), gwoździki; `glow` — złota poświata (drabina odsłonięta).
+  `drawLadderUp(context, cx, cy)` — smuga światła z góry i drabina. `drawChest(context, cx, cy, { boss, open, size })`
+  — drewniana (`#c98d5e`, okucia `#8a93a0`) albo bossa (×1,2, `#8a6bd1`, złote okucia, księżyc); otwarta — blask.
+  `drawMushroomPickup`, `drawWeb` (8 promieni, 3 pierścienie — wzór, nie tylko kolor), `drawCrack`, `drawSpring`
+  (kamienie, woda `#7fd8ff`, para; `used` — bez pary), `drawSymbol` (księżyc, gwiazda, liść, kryształ), `drawMural`
+  (tablica z 4 znakami), `drawLetter`.
+- Ćmy — `MOTH_ART` (`wing`, `wing2`, `spot`, `body`, `size` + cecha): pylek (`#ffd6e0`, 0,6), lampion (`#ffc27a`,
+  0,8, `glow`), pancerna (`#a3acbd`, 0,9, `armor` — płytki i nity), usypiajaca (`#c9b6f0`, 0,8, `sleepy` — zaspane
+  oczka, pyłek), cienia (`#4a3a6a`, 0,85, `dark` — żółte oczy, przezroczysta), zlota-cma (`#f4c542`, 0,7, `gold`).
+  `drawMoth(context, x, y, kind, { time, warn, flip, scared, reducedMotion, size })` — cień na ziemi, ćma unosi się
+  `0,55 × size` (kołysanie), machanie skrzydłami `0,7–1` (bez ruchu — rozłożone), skrzydła dolne i górne z plamką,
+  puchaty tułów w paski, główka z oczami (`eye`), policzki, czułki z kulkami; `warn` — poświata i `warnMark`
+  (wykrzyknik); `scared` — odlatuje w górę i blednie w chmurce pyłku.
+- `drawSpider(context, x, y, { time, flip, scared, reducedMotion, size })` — 8 nóżek (tupot), odwłok `#5b5270`,
+  główka `#6d6480`, oczy, policzki.
+- `BOSS_ART` (4 kolory): Księżycowa (`#cbbcf3`, brzeg `#9b86e0`, księżyce), Słoneczna (`#ffd27a`, `#ff9d4d`,
+  słońca), Tęczowa (gradient, gwiazdki), Gwiezdna (`#3f4a8a`, `#232a5c`, gwiazdki). `drawBossMoth(context, x, y,
+{ variant, phase, charge, time, reducedMotion, size = 2.4, scared })` — poświata w fazie 3 i przy `charge`,
+  skrzydła z brzegiem i znakami, puszysta kryza (9 kłębków), korona z pierzastych czułków, w fazie 3 — zmarszczone
+  brwi. `drawChargeWarning(context, x0, y0, x1, y1)` — przerywana świecąca strzałka na podłodze.
+- `drawMole(context, x, y, { size, cart })` — Kret Kazik (aksamitny `#6b5a6e`, różowy nosek, okularki, łapki) z
+  wózkiem (koła, herbatka, latarka, torebka nasion). `drawForge(context, x, y, w, h, { time, open })` — Kuźnia: komin
+  z dymkiem, dach `#8a5a3b`, kamienne ściany, szyld „Kuźnia” z kowadłem, palenisko w oknie (gradient ognia), drzwi,
+  kowadło. `forgeApron(context, x, y)` — skórzany fartuch na `npcGoat` (Koza Bogna).
+
+### 9d.2. `render/art/outfits.js` (pudełko Sówki 128 × 128)
+
+Kontur `#3b2f4a`, grubość 4 (jak pliki SVG Sówki). `paintOutfit(context, cls, layer, loadout)`: warstwa `behind` —
+peleryna Czarodziejki (`#9b7fe0` z gwiazdkami); `front` — strój z ekwipunku, torba Poszukiwaczki (pasek z prawego
+ramienia, torba przy lewym boku), nakrycie głowy, druga ręka (Wojowniczka bez niej — tarcza z liścia) i broń
+(domyślnie startowa klasy).
+
+- Hełm-garnek: kopułka `#b8bfc9` (krzywa 38,40 → 90,40), rant `#8a93a0` 33–95 × 38–46, uszka garnka po bokach,
+  czerwone piórko `#e8465a` (obrócone 0,45 rad). Czapka Czarodziejki: rondo `#6d4bc4` (64, 36, 44 × 9), szpiczasta
+  czapka `#7b58d6` zagięta w prawo do (92, −14) z kulką, złota opaska, gwiazdka i księżyc. Kapelusz Poszukiwaczki
+  (w stylu Indiany Jonesa): szerokie wygięte rondo `#8a5a3b` (16 → 112), główka `#a8743f` z wgnieceniem na środku,
+  ciemna opaska `#3b2a22`.
+- Broń (zaczepiona w (106, 92)): miecz — ostrze w kolorze poziomu (`LEVEL_COLORS`, tęczowy — gradient), jelec
+  i rękojeść, Miecz Świetlika — jasne ostrze z poświatą; patyk — gałązka z listkiem; różdżka — patyczek z gwiazdką
+  w kolorze poziomu (z kometą — różowa ze smugą); bicz — rękojeść i rzemień zwinięty w pętle z końcówką (kolor
+  poziomu, z kometą — złoty z gwiazdką); Packa — czerwona rączka i żółta siatka.
+- Druga ręka (w (22, 92)): tarcza z liścia (zielony liść z nerwem), z kory (słoje), z kryształu (sześciokąt
+  `#7fd8ff` z odblaskiem), księga (fioletowa ze złotą gwiazdką), latarka, kompas. Strój: pancerz z kory / kolczuga
+  (łuski) / zbroja kryształowa na brzuszku, szaty (mech, pajęczyna, gwiezdna — ze złotymi gwiazdkami) na dole,
+  kamizelki z kieszeniami (z kieszonkami).
+- `drawOutfit(context, x, y, { cls, layer, loadout, size, state, flipX })` — przekształcenia jak `drawOwl`
+  (przesunięcie `offsetY`, obrót, skala, odbicie, potem skala `size / 128` i przesunięcie o (−64, −122 + `body`)).
+  Kolejność: `drawOutfit(… "behind")`, `drawOwl`, `drawOutfit(… "front")`.
+- `paintGearIcon(context, id)` — ikona rzeczy kopalni w pudełku 128: broń (powiększona ×1,45 wokół (106, 77)), druga
+  ręka (×2,2 wokół (22, 92)), strój (×1,5 wokół (64, 94)), amulety (kawowe ziarenko, piórko, kozi dzwoneczek na
+  rzemyku), mikstury (herbatka w filiżance z parą, buteleczki z serduszkiem — wielka czerwona); nieznana → `false`.
+
+### 9d.3. Ikony łupów (`render/art/items.js`)
+
+`paintMineLoot(context, info)` (kwadrat jednostkowy; `paintItemIcon` przekazuje do niej `info.mine`
+i `skamienialosc:*`): ruda — 3 błyszczące grudki w kolorze rudy (tęczowa — gradient); kryształ — `crystalCluster`;
+grzyb — `glowMushroom` (kurka `#ffb347`, boczniak `#bfe6ff`, podgrzybek `#a8743f`); złoty pyłek — złoty woreczek
+z iskierkami; skamieniałość — kamień z odciśniętą spiralą albo (bursztynowa) kropla bursztynu z cieniem w środku.
+
 ## 10. Style (`style.css`)
 
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
@@ -1548,6 +1637,10 @@ sakiewki. Dokładne strojenie — po prawdziwej walce (K4).
 
 ## 11. Testy
 
+- `farma-kopalnia-grafiki` (K2): każda ćma w pięciu pozach, pająk, boss w 4 kolorach i 3 fazach, wszystkie kamienie
+  w każdej strefie z pęknięciami, rzeczy na poziomie, Kret Kazik, Kuźnia, cała jaskinia każdej strefy (z kózką
+  i bossem) z generatora, stroje trzech klas z każdą rzeczą obu warstw, ikony całego ekwipunku i łupów — bez błędów
+  i bez wartości nieskończonych.
 - `farma-kopalnia` (K1): katalog (strefy co 10 poziomów, „Kamienna II/III”, kamienie z łupami w katalogu przedmiotów,
   klasy 6/3/4 serduszka i mnożniki, bronie i ich nazwy, bicz — zasięg 2 i przyciąganie 3, premium — 5 wypraw / 10
   uderzeń); zdrowie i obrażenia ciem, boss 60 na poziomie 5, kilof; generator — 1000 poziomów (ramka ze ścian, spójna
@@ -1671,7 +1764,7 @@ W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)**
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
-9c; dalej K2 — grafiki do akceptacji, K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+9c; K2 — grafiki na obrazku do akceptacji, rozdz. 9d; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

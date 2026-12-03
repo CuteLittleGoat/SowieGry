@@ -949,3 +949,21 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   Furtka już w etapie 2: walka i łupy liczone z listy modyfikatorów (dziś pustej).
 - Dopisane też: skrót, zapis (`run.sparks`, `tree.spent`), technika, testy, plan (K5 + Iskierki; etap 3: P4–P5
   drzewko, ok. 4–5 dni), ryzyka, pytania 9–11, lista „nie sprzedajemy” (Iskierki i listki), przykład wyprawy.
+
+**2026-12-02 / 2026-12-03 (Sowia Farma — Kopalnia: Twoja decyzja „Zgadzam się ze wszystkimi Twoimi rekomendacjami.
+Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
+- **Decyzje** zapisane w Analizie 9 (rozdz. 17 — wszystkie pytania rozstrzygnięte zgodnie z moimi radami).
+- **K1 — logika kopalni (gotowe):** katalog (`SowiaFarma/data/mine.js`: strefy, kamienie i kilof, ćmy, pająki, boss,
+  wydarzenia, klasy, ekwipunek Kuźni i za Wypluffki, mikstury, Iskierki), wyprawy (`SowiaFarma/sim/mine.js`: poziom 0
+  → losowane poziomy bez dna z gwarancją dojścia do drabiny, boss 40% z licznikiem pecha, łupy, omdlenie — połowa,
+  jedna wyprawa dziennie, zapis wyprawy w toku), łupy w plecaku (grupa „Z kopalni”, kryształy i grzyby kupuje Flora).
+  Gracz-symulator: po 30 dniach najgłębiej ok. 16–19. poziom, kopalnia ok. 17–19% dochodu farmy (do dostrojenia po
+  prawdziwej walce w K4). W grze jeszcze niewidoczne.
+- **K2 — grafiki do Twojej akceptacji:** obrazek [`ANALIZA_9_kopalnia_grafiki_K2.png`](ANALIZA_9_kopalnia_grafiki_K2.png)
+  — sześć stref na poziomach z generatora, Sówka w strojach trzech klas (podstawowy strój i z lepszym ekwipunkiem),
+  pięć rodzajów ciem i złota ćma (także świecąca przed atakiem i przepędzona), pająk, boss w czterech kolorach
+  z ostrzeżeniem przed szarżą, kamienie, rudy i kryształy z pęknięciami, drabiny, skrzynki, źródełko, grzyby,
+  pajęczyna, skrzynia-zagadka, Kret Kazik, gołąb pocztowy, obrona kózki, ikony łupów i ekwipunku, Kuźnia Kozy Bogny
+  i poziom w ciemności. Rysunki to kod gry (te same funkcje trafią do gry w K3).
+- Testy: 531 jednostkowych (nowe: logika kopalni i jej grafiki).
+

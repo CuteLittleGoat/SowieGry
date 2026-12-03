@@ -174,6 +174,9 @@ widać. Jak będzie działać:
 - **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od
   poziomu 0. Gdy serduszka się skończą, kózka-ratowniczka wyniesie Sówkę na górę i **zostanie połowa łupów**
   (w Trybie Przytulnym — wszystkie).
+- Wygląd: Wojowniczka nosi **hełm-garnek z czerwonym piórkiem** i tarczę z liścia, Czarodziejka — **fioletową czapkę
+  z gwiazdką i księżycem** i pelerynę, a Poszukiwaczka skarbów — **brązowy kapelusz poszukiwaczki przygód**, torbę
+  przez ramię i bicz. Lepsza broń z Kuźni ma kolor swojego poziomu (miedziany, srebrny, złoty, tęczowy).
 - Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
 

@@ -39,7 +39,9 @@ farmy 22 × 26) — `SowiaFarma/docs/Documentation.md`, rozdz. 9b. **Drugi etap 
 2026-12-02): etap K1 — sama logika (`SowiaFarma/data/mine.js`, `SowiaFarma/sim/mine.js`, gracz-symulator
 `SowiaFarma/sim/mine-bot.js` i `scripts/farma-kopalnia-symulacja.mjs`, łupy z kopalni w `SowiaFarma/data/items.js`,
 stan `adventure.mine` i `fossils` w zapisie farmy; w grze jeszcze niewidoczna) — `SowiaFarma/docs/Documentation.md`,
-rozdz. 9c. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
+rozdz. 9c; etap K2 — grafiki kopalni (`SowiaFarma/render/art/mine.js`, `SowiaFarma/render/art/outfits.js`, ikony łupów
+w `SowiaFarma/render/art/items.js`) na obrazku do akceptacji `Analizy/ANALIZA_9_kopalnia_grafiki_K2.png`
+(`scripts/farma-kopalnia-grafiki.cjs`) — rozdz. 9d. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
 motyka-łopatka, Sierp-księżyc) mają od decyzji właściciela z 2026-11-29 ograniczoną liczbę użyć
 (`SowiaFarma/data/items.js`, `PREMIUM_TOOLS`; opisy w `shared/meta/wypluffki.js`; sprzedaż w Butiku — etap W8).
 
