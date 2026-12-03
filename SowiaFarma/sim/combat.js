@@ -8,7 +8,9 @@
 // (etap K5b) walczą tak samo jak ćmy, z własnymi cechami z data/mine.js `FOES`: mszyca przyprowadza siostrę (`breed`),
 // ślimak chowa się w muszelkę (`shell`) i zostawia śluz (`slime`), gąsienica pełznie falami (`wave`); w Górskiej
 // Grocie turkuć ryje pod ziemią (`burrow` — widać kopczyk, nie da się go trafić) i wyskakuje obok Sówki, opuchlak
-// jest odporny na pociski (`tough`), a chrabąszcz w pościgu się rozpędza (`rush`). Klasy premium
+// jest odporny na pociski (`tough`), a chrabąszcz w pościgu się rozpędza (`rush`); w Lochach pod starym zamkiem stonka
+// celuje i szarżuje (`dash`), przędziorek zostawia pajęczynki (`web`), mączliki krążą wokół Sówki (`circle`),
+// a wciornastek po ataku ucieka (`scurry`). Klasy premium
 // (rozdz. 6.5): bronie z dystansu strzelają pociskiem jak gwiazdka (`stats.ranged`, wygląd `stats.shot`), Orbita
 // odpycha ćmy, Deszczyk usypia przeciwników (`sleepT` — śpiący stoi i nie atakuje), Abordaż działa raz na poziom.
 import { createRng } from "../../shared/engine/rng.js";
@@ -64,6 +66,20 @@ export const COMBAT = Object.freeze({
   digSpeed: 1.3,
   rushGain: 0.6,
   rushMax: 2.2,
+  // Szkodniki Lochów (K5b): stonka bliżej niż `dashReach` celuje `dashWarn` s (świecąca strzałka), potem biegnie prosto
+  // `dashSpeed` kafelków na sekundę przez `dashTime` s (rani, gdy dobiegnie bliżej niż `dashHit`); przędziorek co
+  // `webEvery` s ruchu zostawia pajęczynkę (znika po `webLife` s, spowalnia jak śluz); mączliki krążą wokół Sówki
+  // w odległości `circleRadius` (`circleSpin` radianów na sekundę); wciornastek po ataku ucieka przez `scurry` s.
+  dashReach: 2.8,
+  dashWarn: 0.8,
+  dashSpeed: 6,
+  dashTime: 0.5,
+  dashHit: 0.6,
+  webEvery: 2,
+  webLife: 7,
+  circleRadius: 0.9,
+  circleSpin: 1.8,
+  scurry: 1.3,
 });
 
 // Indeks bossa i pająków z wydarzenia w walce (ćmy poziomu mają indeksy 0, 1, …).
@@ -195,6 +211,19 @@ export function foeNear(combat, x, y, radius = 0.8) {
   return best;
 }
 
+/** Cios przeciwnika w Sówkę (atak po świeceniu, szarża stonki): rana (Iskierka „Twarda skorupka” — pierwszy za darmo). */
+function strike(combat, foe, owl, events) {
+  let amount = foeDamage(foe.kind, combat.level, { cozy: combat.cozy });
+  if (combat.firstHitFree) {
+    combat.firstHitFree = false;
+    amount = 0;
+  }
+  combat.invuln = COMBAT.invuln;
+  const front = Math.sign(foe.x - owl.x || 1) === Math.sign(owl.facing || 1);
+  const sleep = Boolean((FOES[foe.kind] || FOES.pylek).sleep);
+  events.push({ type: "hurt", amount, kind: foe.kind, index: foe.index, front, sleep });
+}
+
 function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
   // Turkuć pod ziemią — nic go nie trafi (ciosy, pociski i umiejętności przechodzą nad kopczykiem).
   if (foe.gone || foe.under) return;
@@ -250,8 +279,9 @@ function moveToward(foe, tx, ty, speed, dt, isFloor) {
  * nie przelatują przez ściany). → zdarzenia: { type: "hurt", amount, kind, front, sleep } (rana Sówki — main.js woła
  * `hurt`), { type: "hit" | "shooed", index } (ćma trafiona / odlatuje), { type: "escaped", index } (złota ćma uciekła),
  * { type: "warn", index } (ćma zaczyna świecić), { type: "breed", index } (mszyca przyprowadziła siostrę — K5b),
- * { type: "slime" } (Sówka weszła w śluz ślimaka), { type: "pop" | "dig", index } (turkuć wyskoczył spod ziemi /
- * znów się zakopał — Górska Grota).
+ * { type: "slime", kind } (Sówka weszła w śluz ślimaka — `kind: "slime"` — albo w pajęczynkę przędziorka — `"web"`),
+ * { type: "pop" | "dig", index } (turkuć wyskoczył spod ziemi / znów się zakopał — Górska Grota), { type: "aim", index }
+ * (stonka celuje — zaraz szarża; Lochy).
  */
 export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   const events = [];
@@ -349,6 +379,15 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
         }
       }
     }
+    // Przędziorek (lochy) w ruchu zostawia pajęczynki — spowalniają Sówkę jak śluz.
+    if (info.web && foe.state !== "idle") {
+      foe.webT = (foe.webT ?? COMBAT.webEvery) - dt;
+      if (foe.webT <= 0) {
+        foe.webT = COMBAT.webEvery;
+        combat.slime.push({ x: foe.x, y: foe.y, life: COMBAT.webLife, kind: "web" });
+        if (combat.slime.length > COMBAT.slimeMax) combat.slime.shift();
+      }
+    }
     // Ślimak w ruchu zostawia śluz.
     if (info.slime && foe.state !== "idle") {
       foe.slimeT -= dt;
@@ -398,15 +437,35 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
       if (foe.windup > 0) continue;
       foe.state = "chase";
       foe.cd = COMBAT.cooldown / Math.max(0.6, speed);
-      if (distance <= COMBAT.reach + 0.3 && combat.invuln <= 0) {
-        let amount = foeDamage(foe.kind, combat.level, { cozy: combat.cozy });
-        if (combat.firstHitFree) {
-          combat.firstHitFree = false;
-          amount = 0;
-        }
-        combat.invuln = COMBAT.invuln;
-        const front = Math.sign(foe.x - owl.x || 1) === Math.sign(owl.facing || 1);
-        events.push({ type: "hurt", amount, kind: foe.kind, index: foe.index, front, sleep: Boolean(info.sleep) });
+      if (distance <= COMBAT.reach + 0.3 && combat.invuln <= 0) strike(combat, foe, owl, events);
+      // Wciornastek (lochy) po swoim ataku na chwilę ucieka.
+      if (info.scurry) foe.scurryT = COMBAT.scurry;
+      continue;
+    }
+    // Stonka (lochy): celuje (świecąca strzałka w stronę, gdzie była Sówka), potem biegnie prosto — omija ją unik w bok.
+    if (foe.state === "aim") {
+      foe.aimT -= dt;
+      if (foe.aimT <= 0) {
+        foe.state = "dash";
+        foe.dashT = COMBAT.dashTime;
+      }
+      continue;
+    }
+    if (foe.state === "dash") {
+      foe.dashT -= dt;
+      const dx = foe.x + foe.dx * COMBAT.dashSpeed * dt;
+      const dy = foe.y + foe.dy * COMBAT.dashSpeed * dt;
+      if (isFloor(Math.floor(dx), Math.floor(dy))) {
+        foe.x = dx;
+        foe.y = dy;
+      } else foe.dashT = 0;
+      if (dist(foe.x, foe.y, owl.x, owl.y) < COMBAT.dashHit && combat.invuln <= 0) {
+        strike(combat, foe, owl, events);
+        foe.dashT = 0;
+      }
+      if (foe.dashT <= 0) {
+        foe.state = "chase";
+        foe.cd = COMBAT.cooldown;
       }
       continue;
     }
@@ -428,10 +487,32 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
       foe.state = "idle";
       continue;
     }
-    const side = Math.sin(foe.t * 4 + foe.phase) * 0.6;
     const nx = distance > 0.01 ? (owl.x - foe.x) / distance : 0;
     const ny = distance > 0.01 ? (owl.y - foe.y) / distance : 0;
-    if (distance > COMBAT.keep)
+    // Wciornastek po ataku ucieka od Sówki (zygzakiem), potem wraca do pościgu.
+    if (foe.scurryT > 0) {
+      foe.scurryT = Math.max(0, foe.scurryT - dt);
+      const wiggle = Math.sin(foe.t * 9) * 0.8;
+      moveToward(foe, foe.x - nx * 2 - ny * wiggle, foe.y - ny * 2 + nx * wiggle, speed, dt, isFloor);
+      continue;
+    }
+    // Stonka (lochy) z kilku kafelków celuje i szarżuje (z bliska bije jak inni).
+    if (info.dash && foe.cd <= 0 && distance > COMBAT.reach && distance <= COMBAT.dashReach) {
+      foe.state = "aim";
+      foe.aimT = COMBAT.dashWarn;
+      foe.dx = nx;
+      foe.dy = ny;
+      foe.facing = nx < 0 ? -1 : 1;
+      events.push({ type: "aim", index: foe.index });
+      continue;
+    }
+    const side = Math.sin(foe.t * 4 + foe.phase) * 0.6;
+    if (info.circle) {
+      // Mączliki krążą wokół Sówki białą chmurką (każdy pod swoim kątem) i z krążenia uderzają.
+      const angle = foe.t * COMBAT.circleSpin + foe.phase;
+      const radius = COMBAT.circleRadius;
+      moveToward(foe, owl.x + Math.cos(angle) * radius, owl.y + Math.sin(angle) * radius * 0.8, speed, dt, isFloor);
+    } else if (distance > COMBAT.keep)
       moveToward(foe, owl.x - nx * COMBAT.keep - ny * side, owl.y - ny * COMBAT.keep + nx * side, speed, dt, isFloor);
     if (info.rush) foe.rushT = (foe.rushT || 0) + dt;
     if (distance <= COMBAT.reach && foe.cd <= 0) {
@@ -474,13 +555,17 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   return events;
 }
 
-/** Śluz ślimaka: blednie po `slimeLife` s; Sówka na śluzie zwalnia (zdarzenie `slime`, gdy właśnie weszła). */
+/**
+ * Śluz ślimaka i pajęczynki przędziorka (`kind: "web"`): bledną po `slimeLife` / `webLife` s; Sówka na nich zwalnia
+ * (zdarzenie `slime` z rodzajem plamy, gdy właśnie weszła).
+ */
 function stepSlime(combat, dt, owl, events) {
   if (!combat.slime.length) return;
   for (const spot of combat.slime) spot.life -= dt;
   combat.slime = combat.slime.filter((spot) => spot.life > 0);
-  if (combat.slime.some((spot) => Math.abs(spot.x - owl.x) < 0.45 && Math.abs(spot.y - owl.y) < 0.35)) {
-    if (combat.slow <= 0) events.push({ type: "slime" });
+  const spot = combat.slime.find((item) => Math.abs(item.x - owl.x) < 0.45 && Math.abs(item.y - owl.y) < 0.35);
+  if (spot) {
+    if (combat.slow <= 0) events.push({ type: "slime", kind: spot.kind || "slime" });
     combat.slow = Math.max(combat.slow, COMBAT.slimeSlow);
   }
 }
@@ -780,7 +865,7 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
       if (foe.gone || foe.under || distance > ability.radius + (foe.kind === "boss" ? COMBAT.bossRadius : 0)) continue;
       hurtFoe(combat, foe, stats.damage * ability.power, events);
       if (foe.gone || foe.kind === "boss") continue;
-      if (foe.state === "wind") foe.state = "chase";
+      if (["wind", "aim", "dash"].includes(foe.state)) foe.state = "chase";
       foe.cd = Math.max(foe.cd, COMBAT.cooldown / 2);
       const nx = distance > 0.01 ? (foe.x - owl.x) / distance : 1;
       const ny = distance > 0.01 ? (foe.y - owl.y) / distance : 0;

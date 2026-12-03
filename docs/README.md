@@ -161,12 +161,14 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   pasku walki), a od wydarzeń K5 także z bossem Ćmą Księżycową, obroną kózki przed pająkami, wózkiem Kreta Wiesława
   i skrzynią-zagadką, a w Przedsionku stoi **drogowskaz**: po zejściu na 10. poziom kopalni otwiera się **Ciemny Las**
   (krzaki i pniaki zamiast kamieni, grzyby leśne, szkodniki — mszyce, ślimaki, gąsienice — i Królowa Bielinków),
-  a po zejściu na 20. poziom — **Górska Grota** (skałki z górskimi ziołami, turkucie ryjące pod ziemią, opuchlaki,
-  chrabąszcze i Turkuć Olbrzym);
+  po zejściu na 20. poziom — **Górska Grota** (skałki z górskimi ziołami, turkucie ryjące pod ziemią, opuchlaki,
+  chrabąszcze i Turkuć Olbrzym), a po zejściu na 30. poziom — **Lochy pod starym zamkiem** (beczki, kufry i zbroje
+  z zamkowymi skarbami na targ, stonki szarżujące po świecącej strzałce, przędziorki z pajęczynkami, mączliki,
+  wciornastki i Królowa Mszyc);
   w Sowim Butiku jest półka **„Sowia Farma · Kopalnia”** (zakładka „Gry”) z miksturami, **Packą na muchy**,
   **Kapciem** (broń do rzucania — zużywa się), bronią na 5 wypraw i wyprawami trzema **klasami premium**
   (Sowa-Astronautka, Sowa-Piratka, Sowa-Ogrodniczka-Ninja) — kupione czekają w Skrzyni górniczej w kopalni;
-  jest jeszcze rozbudowywana — Kuźnia, Lochy i muzyka przyjdą później (opis w `SowiaFarma/docs/README.md`,
+  jest jeszcze rozbudowywana — Kuźnia i muzyka przyjdą później (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”). Przytulne Gniazdko ma od tego dnia dużo nowych ozdób — na farmie (płotki,
   ławka, fontanna, huśtawka, girlandy…), w szklarni (rama, lampki, podłoga, zegar) i w Sowiogrodzie (kwiaty
   w donicach, chorągiewki, ławka w porcie, latarnie z koszami kwiatów). Ozdoby mają trzy źródła: większość kupisz

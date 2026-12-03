@@ -33,6 +33,8 @@ import {
   MINE_SEEDS,
   FOREST_MUSHROOMS,
   GROTTO_HERBS,
+  DUNGEON_CHEST,
+  DUNGEON_COIN,
   MOTH_IDS,
   PLACES,
   PLACE_BOSS,
@@ -701,9 +703,11 @@ export function generateLevel(key, levelNo, event = null, { chest = 1, place: wh
   const rng = createRng(key);
   const forest = where === "las";
   const grotto = where === "grota";
+  const dungeon = where === "lochy";
   const zone = zoneOf(levelNo, where);
-  // Przeszkoda w lesie zamiast zwykłego kamienia (drabina pod krzakiem, zarośnięta ścieżka).
-  const plainRock = forest ? "krzak" : "kamien";
+  // Przeszkoda w lesie (krzak) i w lochach (gruz) zamiast zwykłego kamienia (drabina pod krzakiem / gruzem, zarośnięta
+  // ścieżka, tajne przejście).
+  const plainRock = forest ? "krzak" : dungeon ? "gruz" : "kamien";
   const kind = event?.kind || null;
   let { w, h } = LEVEL_SIZE;
   if (kind !== "boss" && levelNo >= BIG_LEVEL.from && rng.chance(BIG_LEVEL.chance)) ({ w, h } = BIG_LEVEL);
@@ -844,13 +848,13 @@ export function generateLevel(key, levelNo, event = null, { chest = 1, place: wh
     if (cell) level.foes.push({ kind: "zlota-cma", ...cell });
   }
 
-  // Skrzynka (szansa × klasa i Iskierki) i grzyby.
-  if (kind !== "boss" && rng.chance(Math.min(0.9, CHEST.chance * chest))) {
+  // Skrzynka (szansa × klasa i Iskierki, w lochach × `DUNGEON_CHEST`) i grzyby.
+  if (kind !== "boss" && rng.chance(Math.min(0.9, CHEST.chance * chest * (dungeon ? DUNGEON_CHEST : 1)))) {
     const cell = place(reachFree(3).length ? reachFree(3) : free());
     if (cell) level.chests.push(cell);
   }
   // Grzyby: strefa Grzybowa 2–4, Grzybowy deszcz 8–12; w lesie na każdym poziomie 0–2 (Polana świetlików 1–3);
-  // w Górskiej Grocie zamiast grzybów górskie zioła 0–2.
+  // w Górskiej Grocie zamiast grzybów górskie zioła 0–2, w lochach — dawne monety 0–2.
   const forestMushrooms = zone.id === "swietliki" ? rng.int(1, 3) : rng.int(0, 2);
   const mushrooms =
     kind === "grzybowy-deszcz"
@@ -859,12 +863,12 @@ export function generateLevel(key, levelNo, event = null, { chest = 1, place: wh
         ? 0
         : forest
           ? forestMushrooms
-          : grotto
+          : grotto || dungeon
             ? rng.int(0, 2)
             : zone.id === "grzybowa"
               ? rng.int(2, 4)
               : 0;
-  const pickupKeys = forest ? FOREST_MUSHROOMS : grotto ? GROTTO_HERBS : MUSHROOMS;
+  const pickupKeys = forest ? FOREST_MUSHROOMS : grotto ? GROTTO_HERBS : dungeon ? [DUNGEON_COIN] : MUSHROOMS;
   for (let index = 0; index < mushrooms; index += 1) {
     const cell = place(free());
     if (cell) level.pickups.push({ ...cell, key: rng.pick(pickupKeys) });
@@ -960,8 +964,14 @@ function forestGoods(zone) {
   return Object.fromEntries(Object.entries(rocks).filter(([id]) => ROCKS[id].drop));
 }
 
-/** Kamienie strefy poziomu (strefa miejsca wyprawy — kopalnia albo Górska Grota). */
+/** Kamienie strefy poziomu (strefa miejsca wyprawy — kopalnia, Górska Grota albo Lochy). */
 const zoneRocks = (zone) => zoneOf(zone.index * 10 + 1, zone.place || "kopalnia").rocks;
+
+/** Zamkowe skarby strefy lochów (z jej beczek, kufrów i zbroi) — wagi jak przeszkody. */
+function castleGoods(zone) {
+  const rocks = zoneRocks(zone);
+  return Object.fromEntries(Object.entries(rocks).filter(([id]) => ROCKS[id].drop?.startsWith("zamek:")));
+}
 
 /** Najlepsza ruda strefy (do prezentów kózki i skrzyni bossa); w lesie — piórka. */
 function bestOre(zone) {
@@ -979,9 +989,10 @@ function zoneOre(rng, zone) {
   return ROCKS[pickWeighted(rng, ores) || "miedz"].drop;
 }
 
-/** Kryształ strefy; w lesie — grzyb leśny (kryształów tam nie ma). */
+/** Kryształ strefy; w lesie — grzyb leśny, w lochach — zamkowy skarb (kryształów tam nie ma). */
 function zoneCrystal(rng, zone) {
   if (zone.place === "las") return rng.pick(FOREST_MUSHROOMS);
+  if (zone.place === "lochy") return ROCKS[pickWeighted(rng, castleGoods(zone)) || "beczka"].drop;
   const crystals = Object.fromEntries(Object.entries(zoneRocks(zone)).filter(([id]) => id.startsWith("krysztal")));
   return ROCKS[pickWeighted(rng, Object.keys(crystals).length ? crystals : { "krysztal-rozowy": 1 })].drop;
 }
@@ -1001,6 +1012,13 @@ function plainDrops(rng, state, run, level) {
     if (rng.chance(PLAIN_DROPS.forestMushroom)) drops.push([rng.pick(FOREST_MUSHROOMS), 1]);
     const seeds = MINE_SEEDS.filter((id) => plantById(id));
     if (seeds.length && rng.chance(PLAIN_DROPS.forestSeed)) drops.push([`nasiona:${rng.pick(seeds)}`, 1]);
+    return drops;
+  }
+  if (zone.place === "lochy") {
+    // Gruz w lochach: zamiast skamieniałości — czasem dawna moneta (nasiona jak w kopalni).
+    if (rng.chance(PLAIN_DROPS.dungeonCoin)) drops.push([DUNGEON_COIN, 1]);
+    const seeds = MINE_SEEDS.filter((id) => plantById(id));
+    if (seeds.length && rng.chance(PLAIN_DROPS.seed)) drops.push([`nasiona:${rng.pick(seeds)}`, 1]);
     return drops;
   }
   // Górska Grota: zwykły kamień czasem kryje górskie zioło (reszta jak w kopalni — skamieniałości, nasiona).

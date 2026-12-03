@@ -247,7 +247,9 @@ i **własny rekord głębokości**:
 - Zapis: `adventure.mine.best` zostaje rekordem kopalni; nowe miejsca — `adventure.places[id] = { best, runs,
   bosses }`, wyprawa w toku ma `place` (stare zapisy — kopalnia). W kodzie (K5b): `adventure.mine.places[id]` — cały
   stan wypraw w jednym obiekcie `mine` (`SowiaFarma/docs/Documentation.md`, rozdz. 9j.7).
-- Plan: **K5b** (po K5 — boss i wydarzenia): Ciemny Las z pierwszymi szkodnikami; potem Grota i Lochy.
+- Plan: **K5b** (po K5 — boss i wydarzenia): Ciemny Las z pierwszymi szkodnikami; potem Grota i Lochy. **Stan
+  2026-12-03:** wszystkie trzy nowe miejsca są w grze (Ciemny Las, Górska Grota, Lochy pod starym zamkiem —
+  `SowiaFarma/docs/Documentation.md`, rozdz. 9j, 9l i 9m).
 
 ## 4. Walka
 
@@ -901,7 +903,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota | M (3 dni) |
 | **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
 | **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu — **mikstury, Packa, Kapeć, bronie na wyprawy i klasy premium (rozdz. 6.5) gotowe 2026-12-03, w grze** (półka Butiku „Sowia Farma · Kopalnia”; rozdz. 9k dokumentacji technicznej); wygląd (Lampa-humbak, hełmy, Wagonik-rakieta) — później | S–M (1–2 dni) |
-| **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); **Górska Grota gotowa 2026-12-03, w grze** (rekord −20; turkucie ryjące pod ziemią, opuchlaki odporne na pociski, rozpędzone chrabąszcze, skałki z górskimi ziołami, Turkuć Olbrzym w kasku górnika; rozdz. 9l); Lochy — na drogowskazie „wkrótce” | L (6–8 dni) |
+| **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); **Górska Grota gotowa 2026-12-03, w grze** (rekord −20; turkucie ryjące pod ziemią, opuchlaki odporne na pociski, rozpędzone chrabąszcze, skałki z górskimi ziołami, Turkuć Olbrzym w kasku górnika; rozdz. 9l); **Lochy pod starym zamkiem gotowe 2026-12-03, w grze** (rekord −30; gruz, beczki, kufry i zbroje z zamkowymi skarbami na targ, dawne monety na posadzce, więcej skrzynek; stonki celujące i szarżujące, przędziorki z pajęczynkami, mączliki krążące wokół Sówki, uciekające wciornastki, Królowa Mszyc z mszycami-dworzankami; rozdz. 9m) | L (6–8 dni) |
 | **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
 
 **Razem ok. 25–30 dni** (5–6 tygodni roboczych). Kolejność: po F10 (poprawki po Twoich testach F8/F9) i F11 (audyt),

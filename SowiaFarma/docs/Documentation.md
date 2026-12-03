@@ -2063,8 +2063,8 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
 Od K5b Przedsionek jest wspólny dla kilku miejsc wypraw (Analiza 9, rozdz. 3.7 — uwaga właściciela z 2026-12-03):
 Sówka wybiera na **drogowskazie**, dokąd idzie dziś (dalej jedna wyprawa dziennie). Ten sam silnik poziomów i walki;
 każde miejsce ma własne strefy (tło, przeszkody), przeciwników, łupy, bossa i rekord głębokości. W grze jest
-**Ciemny Las** (otwiera go rekord −10 w kopalni) i od 2026-12-03 **Górska Grota** (rekord −20 — rozdz. 9l); Lochy pod
-starym zamkiem stoją na drogowskazie z kłódką i napisem „wkrótce”. Szkodniki lasu są w stylu „cute” (rozdz. 4.8) — nikt nie ginie, przepędzony szkodnik
+**Ciemny Las** (otwiera go rekord −10 w kopalni), od 2026-12-03 **Górska Grota** (rekord −20 — rozdz. 9l) i **Lochy pod
+starym zamkiem** (rekord −30 — rozdz. 9m). Szkodniki lasu są w stylu „cute” (rozdz. 4.8) — nikt nie ginie, przepędzony szkodnik
 zwija się / chowa i ucieka.
 
 ### 9j.1. Katalog (`data/mine.js`, `data/items.js`)
@@ -2073,8 +2073,8 @@ zwija się / chowa i ucieka.
 "Ćma Księżycowa" }`, `las { name: "Ciemny Las", short: "szyszki, żołędzie, grzyby, piórka", open: 10, boss:
 "Królowa Bielinków" }`, `grota { name: "Górska Grota", short: "kryształy, rudy, górskie zioła", open: 20, boss:
 "Turkuć Olbrzym" }` (do 2026-12-03 z `soon: true` — rozdz. 9l), `lochy { name: "Lochy pod starym zamkiem", short: "dawne monety, skrzynie, ozdoby
-z zamku", open: 30, boss: "Królowa Mszyc", soon: true }`. `open` — rekord w kopalni potrzebny do otwarcia, `soon` —
-  jeszcze nie w grze. `PLACE_IDS = Object.keys(PLACES)` (kolejność: kopalnia, las, grota, lochy).
+z zamku", open: 30, boss: "Królowa Mszyc" }` (do 2026-12-03 z `soon: true` — rozdz. 9m). `open` — rekord w kopalni
+  potrzebny do otwarcia, `soon` — jeszcze nie w grze (dziś żadne miejsce). `PLACE_IDS = Object.keys(PLACES)` (kolejność: kopalnia, las, grota, lochy).
 - `FOREST_ZONES` — trzy strefy lasu co 10 poziomów (potem od nowa z „II”), `rocks` — wagi przeszkód: `paprocie`
   „Paprociowy gąszcz” `{ krzak: 45, pniak: 25, swierczyna: 20, dziupla: 10 }`, `swietliki` „Polana świetlików”
   `{ krzak: 35, pniak: 20, swierczyna: 20, "pniak-opienki": 15, dziupla: 10 }`, `mglisty` „Mglisty bór” `{ krzak: 30,
@@ -2265,7 +2265,7 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
 - Mszyce i wciornastki w kopalni (tabela rozdz. 3.7) — jeszcze nie: w kopalni dalej same ćmy (mszyce są w lesie).
 - „Leśne nasiona” w lesie to nasiona roślin z kopalni (`MINE_SEEDS`, częściej niż w kopalni) — pojawią się w łupach,
   gdy te rośliny wejdą do katalogu Farmy (jak w kopalni).
-- Grota i Lochy są na drogowskazie jako „wkrótce” (`soon`) — następne kroki K5b.
+- Grota i Lochy były na drogowskazie jako „wkrótce” (`soon`) — weszły do gry 2026-12-03 (rozdz. 9l i 9m).
 
 ## 9k. Klasy premium, Kapeć i rzeczy kopalni za Wypluffki (2026-12-03)
 
@@ -2537,7 +2537,7 @@ generator 300 poziomów (strefy, kamienie i skałki, szkodniki, zioła, drabina 
 (z komnatą, bez grzybowego deszczu, napisy groty), łupy (zioła u Flory, skałki z ziołami, boss — ruda i kryształy,
 kolory bossa), turkuć (pod ziemią nietrafialny, wyskakuje obok Sówki, trafiony, znów się zakopuje), opuchlak (połowa
 z dystansu) i chrabąszcz (rozpęd, zwolnienie po ataku), Turkuć Olbrzym (grudki, małe turkucie pod ziemią).
-`farma-las.test.mjs` — drogowskaz: Grota otwarta od −20, Lochy „wkrótce”. E2E `farma-kopalnia.spec.js` („Górska Grota
+`farma-las.test.mjs` — drogowskaz: Grota otwarta od −20, Lochy od −30 (rozdz. 9m). E2E `farma-kopalnia.spec.js` („Górska Grota
 K5b…”, 5 telefonów): Grota z rekordem −20, „Idę do groty!”, scena „Górska Grota” / „polki”, szkodniki groty i zioła,
 turkuć `under`, przepędzenie szkodnika, Turkuć Olbrzym z małymi turkuciami, wygrana, wynik z nazwą miejsca i rekord
 groty.
@@ -2547,6 +2547,172 @@ groty.
 - Turkuć wyskakuje tuż przy Sówce i najpierw chwilę się „gramoli” (`popTime`) — kopczyk ostrzega, a nie zaskakuje
   raną; po kilku sekundach znów się zakopuje.
 - Turkuć Olbrzym w fazie 3 szarżuje jak inni bossowie (ze strzałką), a rysunek pokazuje, że ryje.
+
+## 9m. Lochy pod starym zamkiem (etap K5b, 2026-12-03)
+
+Trzecie nowe miejsce wypraw z drogowskazu (Analiza 9, rozdz. 3.7 i 4.8): zamkowe piwnice, zbrojownia i skarbiec —
+posadzka z płyt, ceglane mury z pochodniami, kratami, chorągwiami i tarczami herbowymi; zamiast kamieni gruz, beczki,
+stare kufry i zbroje; szkodniki „cute” — stonki (celują i szarżują), przędziorki (pajęczynki), mączliki (krążą wokół
+Sówki), wciornastki (po ataku uciekają); łupy — zamkowe skarby (dawne monety, srebrne kielichy, tarcze z herbem —
+na targ) i rudy; boss **Królowa Mszyc**. Otwiera je rekord **−30** w kopalni. Kopalnia była otwarta przez cały czas
+prac (nowe pola są dopisywane; zapis z miejscem „lochy” — dawniej „wkrótce” — byłby teraz poprawny).
+
+### 9m.1. Katalog (`data/mine.js`, `data/items.js`)
+
+- `PLACES.lochy` — bez `soon` (w grze; `open: 30`).
+- **`DUNGEON_ZONES`** — trzy strefy co 10 poziomów (potem od nowa z „II”): `piwnice` „Zamkowe piwnice” `{ gruz: 45,
+beczka: 30, kufer: 15, miedz: 10 }`, `zbrojownia` „Zbrojownia” `{ gruz: 40, beczka: 15, kufer: 15, zbroja: 20,
+srebro: 10 }`, `skarbiec` „Skarbiec” `{ gruz: 35, beczka: 15, kufer: 20, zbroja: 15, zloto: 15 }`. `zoneOf(level,
+"lochy")` — z `DUNGEON_ZONES` (`PLACE_ZONES = { kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES, lochy:
+DUNGEON_ZONES }`). **`DUNGEON_COIN`** = `"zamek:moneta"` (monety do zebrania z posadzki), **`DUNGEON_CHEST`** = `1.5`
+  (mnożnik szansy na skrzynkę w lochach).
+- `ROCKS` — przeszkody lochów (`place: "lochy"`): `gruz` „Gruz” (`hits` 2, `pick` 0, bez łupu — zwykła przeszkoda),
+  `beczka` „Beczka” (2, 0, `zamek:moneta`), `kufer` „Stary kufer” (3, `pick` 1 — miedziany kilof, `zamek:kielich`),
+  `zbroja` „Stara zbroja” (4, 1, `zamek:herb`). Rudy w lochach — kamienie kopalni (`miedz`, `srebro`, `zloto`).
+- `PLAIN_DROPS.dungeonCoin: 0.12` — gruz czasem kryje dawną monetę.
+- `FOES` — szkodniki lochów (`place: "lochy"`): `stonka` „Stonka” (`hp` 6, `damage` 1, `speed` 0,8, `from` 1, `weight`
+  30, **`dash: true`**), `przedziorek` „Przędziorek” (2, 1, 1,3, 1, 30, **`web: true`**), `maczlik` „Mączlik” (1, 1,
+  1,6, 1, 25, `group: true`, **`circle: true`**), `wciornastek` „Wciornastek” (2, 1, 2,2, `from` 3, 20, **`scurry:
+true`**). `PLACE_FOES.lochy = ["stonka", "przedziorek", "maczlik", "wciornastek"]` (lista miejsc w `PLACE_FOES`:
+  kopalnia, las, grota, lochy).
+- `PLACE_BOSS.lochy` = `{ summon: "mszyca", variants: ["Królowa Mszyc", "Królowa Mszyc Różana", "Królowa Mszyc
+Fiołkowa", "Królowa Mszyc Złota"] }` — w fazie 2 woła mszyce z lasu (mszyce-dworzanki; jako pomocnicy bossa mają
+  `bred: true` — nie przyprowadzają sióstr).
+- `EVENTS` — pole `lochy`: `boss` → „Królowa Mszyc” / „Z ciemnego korytarza słychać dworskie trąbki…”, `zrodelko` →
+  „Zamkowa studnia” / „Zamkowa studnia — łyk leczy serduszka.”, `golab` → „Gołąb z listem zabłądził w lochach.”,
+  `zagadka` → „Na zamkowym murze są cztery znaki…”, `tunel` → „Tajne przejście” / „Za gruzem jest tajne przejście —
+  prowadzi niżej!”, `ciemny` → „Zgasłe pochodnie” / „Pochodnie zgasły… ale beczki i kufry dają więcej.”. Kryształowej
+  komnaty (`places: ["kopalnia", "grota"]`) i grzybowego deszczu w lochach nie ma. Komentarz nad `EVENTS`: pola `las`,
+  `grota`, `lochy` — nazwa / napis w tym miejscu.
+- `data/items.js` — `MINE_ITEMS`: `zamek:moneta` „Dawna moneta” (12), `zamek:kielich` „Srebrny kielich” (30),
+  `zamek:herb` „Tarcza z herbem” (40) — **`place: "targ"`** (kupują je na targu, nie w Kwiaciarni; `sellPrice` zwraca
+  cenę tylko dla `place` przedmiotu, więc lista „Sprzedaj” na targu je pokazuje, a „Sprzedaj wszystkie plony” — nie,
+  bo to nie plony); `MINE_KINDS` + `"zamek"`. Komentarz: „`sell` — cena w miejscu `place` (Kwiaciarnia; zamkowe
+  skarby z lochów — targ)”.
+
+### 9m.2. Wyprawa i łupy (`sim/mine.js`)
+
+- `generateLevel(..., { place: "lochy" })` (`dungeon = where === "lochy"`): zwykła przeszkoda **`gruz`** (`plainRock` —
+  drabina pod gruzem, tajne przejście z gruzu), przeszkody stref lochów, przeciwnicy z `PLACE_FOES.lochy`, skrzynka
+  z szansą `min(0.9, CHEST.chance × chest × 1.5)`, na każdym poziomie 0–2 dawne monety do zebrania (`pickups` z kluczem
+  `DUNGEON_COIN`; boss — 0).
+- Łupy: **`castleGoods(zone)`** — przeszkody strefy z łupem `zamek:*` (wagi jak przeszkody); `zoneCrystal` w lochach
+  zwraca zamkowy skarb z `castleGoods` (zamiast kryształu: skrzynka na poziomie, skrzynia bossa 2–4 skarby i +2 przy
+  komplecie amuletów); `bestOre` / `zoneOre` — rudy stref lochów (`zoneRocks`). `plainDrops` w lochach (gruz): bryłka
+  Dziupaków (jak w kopalni), moneta (`dungeonCoin` 12%), nasiona roślin z kopalni (`seed`, gdy są w katalogu) — bez
+  skamieniałości. Skrzynia bossa — ruda, skarby, sakiewka, amulet, czasem skamieniałość (jak w kopalni).
+- Rekord: `mine.places.lochy` (`best`, `runs`, `bosses`), rekord kopalni (`mine.best`) bez zmian. Nazwa sceny poziomu —
+  „Lochy pod starym zamkiem” (`PLACES.lochy.name`).
+
+### 9m.3. Walka (`sim/combat.js`)
+
+- `COMBAT` + `dashReach: 2.8`, `dashWarn: 0.8`, `dashSpeed: 6`, `dashTime: 0.5`, `dashHit: 0.6`, `webEvery: 2`,
+  `webLife: 7`, `circleRadius: 0.9`, `circleSpin: 1.8`, `scurry: 1.3`. Pola przeciwnika (dopisywane w biegu): `aimT`,
+  `dashT`, `dx`, `dy` (stonka), `webT` (przędziorek), `scurryT` (wciornastek).
+- **`strike(combat, foe, owl, events)`** — wspólny cios przeciwnika (świecenie i szarża stonki): obrażenia
+  `foeDamage` (Iskierka „Twarda skorupka” — pierwszy za darmo), `invuln = 1`, zdarzenie `{ type: "hurt", amount, kind,
+index, front, sleep }`.
+- **Stonka** (`dash`): w pościgu, gdy `cd ≤ 0` i odległość jest między `reach` (1,05) a 2,8 — **celuje**: stan `aim`
+  na 0,8 s, kierunek `dx, dy` do Sówki (zapamiętany), `facing` w tę stronę, zdarzenie `{ type: "aim", index }`; potem
+  stan `dash` na 0,5 s — biegnie prosto 6 kafelków na sekundę (ściana kończy bieg); bliżej Sówki niż 0,6 (bez
+  `invuln`) — `strike` i koniec biegu; po biegu `chase` i `cd = 2.2`. Z bliska bije jak inni (świecenie).
+- **Przędziorek** (`web`): w ruchu (nie w spokoju) co 2 s zostawia pajęczynkę `{ x, y, life: 7, kind: "web" }`
+  w `combat.slime` (razem ze śluzem; najwyżej 12 plam). `stepSlime` — Sówka na plamie (|dx| < 0,45, |dy| < 0,35)
+  zwalnia jak na śluzie (`slow`), zdarzenie **`{ type: "slime", kind }`** (`"web"` albo `"slime"`).
+- **Mączlik** (`circle`): w pościgu leci do punktu na okręgu wokół Sówki (promień 0,9, w pionie × 0,8; kąt `t × 1,8 +
+phase` — każdy pod swoim kątem) i z krążenia uderza (świecenie, gdy `distance ≤ reach`).
+- **Wciornastek** (`scurry`): po swoim ataku (koniec świecenia) `scurryT = 1.3` — przez ten czas ucieka od Sówki
+  zygzakiem (cel: 2 kafelki dalej, w bok `sin(t × 9) × 0,8`).
+- Orbita przerywa celowanie i bieg stonki (stany `wind`, `aim`, `dash` → `chase`).
+- Boss lochów walczy jak inni bossowie (rozdz. 9i.1): „pyłek” to krople spadzi (inny rysunek), w fazie 2 woła 3–5
+  mszyc-dworzanek, w fazie 3 szarżuje (rysunek — rozkłada skrzydełka).
+
+### 9m.4. Grafiki (`render/art/dungeon.js`, nowy plik)
+
+- `DUNGEON_ART` — kolory stref (płyty, płyty 2, fugi, mur przód, mur wierzch, cegły, płomień, chorągiew): `piwnice`
+  `#c9b8a3`, `#bca992`, `#9c8a76`, `#8a6f62`, `#a3877a`, `#b39283`, `#ffb347`, `#c9605a`; `zbrojownia` `#b9c0ca`,
+  `#abb3be`, `#8b94a1`, `#5f6a7d`, `#77839a`, `#8792a7`, `#ffc94d`, `#5b8bd9`; `skarbiec` `#c9b5cb`, `#bba7be`,
+  `#9a869d`, `#6a4f74`, `#836690`, `#977aa3`, `#ffd45e`, `#d94d7a`. `STONE_ZONE` — rudy rysuje `drawRock` z kopalni:
+  `piwnice` → `kamienna`, `zbrojownia` → `lodowa`, `skarbiec` → `krysztalowa`. Stałe: `GOLD` `#f4c542`, `WOOD`
+  `#b5774b`, `IRON` `#8f99a8`.
+- `paintDungeonFloor(context, x, y, zone)` — szachownica dwóch odcieni, płyty z fugami (pozioma fuga w połowie, pionowe
+  co pół kafelka, co drugi rząd przesunięte o ćwierć), czasem biały połysk; ozdoba z ziarna kafelka: piwnice — garść
+  słomy (4 kreski `#e8c96a`; 16%), zbrojownia — podkówka (łuk `IRON`; 12%), skarbiec — złota moneta (18%) albo
+  gwiazdka-błysk (8%).
+- `torch(context, x, y, flame)` — pochodnia: poświata (gradient promieniowy 0,42), kij `WOOD`, uchwyt `IRON`, płomyk
+  (trójkąt w kolorze `flame`) z jasnym środkiem.
+- `paintDungeonWall(context, x, y, zone, { floorBelow, floorAbove, floorLeft, floorRight })` — wierzch: trzy rzędy cegieł
+  (0,16 wysokości, co drugi przesunięty, odcienie z ziarna); nad posadzką przednia ściana (dolne 40%) z dwoma rzędami
+  cegieł, ciemnym paskiem u dołu i konturem; ozdoba: pochodnia (22%; każda strefa), piwnice — okienko z kratą (14%),
+  zbrojownia — chorągiew z gwiazdką (20%), skarbiec — tarcza herbowa (20%); kontury przy posadzce jak w kopalni.
+  `paintDungeon(context, level, zone)` — cały poziom.
+- Skarby: `crest(context, x, y, r, color)` — tarcza herbowa (dwa pola w kolorze i kremowe, złota gwiazdka);
+  **`drawCoin(context, x, y, r)`** — dawna moneta (złoty krążek z koroną i połyskiem); `goblet` — srebrny kielich
+  `#d6dde6` z rubinkiem; **`drawDungeonPickup(context, cx, cy)`** — dwie monety z błyskiem;
+  **`paintDungeonLoot(context, key)`** — ikona `zamek:moneta` / `zamek:kielich` / `zamek:herb` w plecaku (tarcza
+  `#5b8bd9`; render/art/items.js `paintMineLoot`).
+- Przeszkody: `rubble` (gruz — 4 cegły w kolorze `brick` strefy, 2 kamyki), `barrel` (beczka — klepki, 2 obręcze
+  `IRON`, wieczko), `trunk` (stary kufer `#8a5a3a` z wiekiem, okuciami, złotą kłódką i pajęczynką w rogu), `armor`
+  (zbroja na stojaku — napierśnik `#c9d3e0`, naramienniki, hełm z przyłbicą, czerwone piórko); `cracks` — pęknięcia
+  (jak kamienie kopalni). **`drawDungeonRock(context, cx, cy, kind, { zone, crack })`** — przeszkoda lochów albo ruda
+  (`drawRock`).
+- Szkodniki (pomocnicze `legs` — trzy pary przebierających nóżek, `blush`, `warnMark`): `beetle` (stonka: kremowa
+  kopułka `#fff1c4` w czarne paski, pomarańczowa główka `#ff9d4d` z kropkami, czułki), `mite` (przędziorek: czerwony
+  `#e8604a` pajączek z ośmioma nóżkami i nitką do góry), `whitefly` (mączlik: białe pudrowe skrzydełka `#fbf8ef`
+  machające szybko, żółtawe ciałko `#fff07a`), `thrips` (wciornastek: smukły bursztynowy `#c98d3a` z frędzlowanymi
+  skrzydełkami). `PEST_SIZE` `{ stonka: 0.8, przedziorek: 0.72, maczlik: 0.8, wciornastek: 0.82 }`; **`DUNGEON_PESTS`**;
+  **`drawDungeonPest(context, x, y, kind, { time, warn, aim, dash, flip, scared, reducedMotion, size })`** — mączlik
+  unosi się; świecenie i wykrzyknik (`warn` albo `aim` — mocniejsza poświata); `dash` — trzy białe smugi za stonką;
+  przepędzony: stonka przewraca się na grzbiet, przędziorek wspina się po nitce, mączlik odlatuje w górę, wciornastek
+  ucieka w bok — i blednie.
+- **`drawWebSpot(context, x, y, life)`** — pajęczynka (6 nitek i 3 spłaszczone okręgi, biel 0,85; blednie z `life`).
+- **`drawHoneyShot`** — kropla spadzi `#f4b942` z połyskiem i dwiema krążącymi kropelkami (zamiast pyłku bossa).
+- **`APHID_QUEEN_ART`** (ciałko, brzuszek, rurki, lamówka płaszcza): Królowa Mszyc `#9ad86a` / `#c8ef9f` / `#6fae45` /
+  `#e8465a`, Różana `#ff9fb2` / `#ffd0da` / `#e8708a` / `#8f5bd9`, Fiołkowa `#b79cff` / `#dccfff` / `#8c6fe0` /
+  `#f4c542`, Złota `#f4c542` / `#fff1a8` / `#d9a520` / `#5b8bd9`. **`drawAphidQueen(context, x, y, { variant, phase,
+charge, time, reducedMotion, size, scared })`** — pulchna mszyca (gruszka) z jaśniejszym brzuszkiem, dwiema rurkami
+  na grzbiecie, gronostajowym płaszczykiem (biały z czarnymi ogonkami, kolorowa lamówka), złotą koroną z klejnotami,
+  oczkami i długimi czułkami; od fazy 2 marszczy brewki, w fazie 3 rozkłada przezroczyste skrzydełka `#e6f4ff`
+  (machają) i unosi się; świeci przed szarżą; pokonana odfruwa w górę i blednie.
+
+### 9m.5. Gra (`render/mine.js`, `main.js`, `ui/mine-sheets.js`, `render/art/items.js`)
+
+- `render/mine.js`: `castle = scene.place === "lochy"` → tło `paintDungeon`, przeszkody i pęknięcia `drawDungeonRock`,
+  monety `drawDungeonPickup`, szkodniki `drawDungeonPest` (`aim` — stan `aim`, `dash` — stan `dash`; przed szarżą
+  **strzałka** `art.drawChargeWarning` od stonki do punktu `dx, dy × 6 × 0,5`, pulsuje), pajęczynki `drawWebSpot`
+  (`life / webLife`; śluz dalej `forest.drawSlime`), boss `drawAphidQueen`, krople `drawHoneyShot`.
+- `render/art/items.js` — `paintMineLoot` woła też `paintDungeonLoot` (ikony zamkowych skarbów).
+- `main.js`: `inDungeon()`; komunikaty: drabina „Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza
+  beczki!”, faza 2 bossa „<imię> woła na pomoc mszyce-dworzanki!”, faza 3 „<imię> rozkłada skrzydełka! Gdy pokaże
+  świecącą strzałkę, zaraz szarżuje. Odleć w bok!”, wygrana „<imię> wraca na tron w zamkowej wieży! Skrzynia bossa:”;
+  podpowiedź na dole „Stuknij szkodnika — Sówka atakuje. Strzałka stonki — zaraz szarża, odleć w bok! Gruz, beczka,
+  kufer — kilof. Drabina w dół — dalej.”; zdarzenie `aim` — dźwięk `przekop` (0,2, ton 1,9) i raz na wyprawę
+  „Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!”; `slime` z `kind: "web"` — raz
+  na wyprawę „Pajęczynka przędziorka — Sówka zwalnia, póki po niej chodzi.” (śluz — jak dotąd).
+- `ui/mine-sheets.js`: przycisk „Schodzę do lochów! ↓”; karta Lochów na drogowskazie (🏰) — otwarta od rekordu −30
+  (inaczej kłódka „🔒 rekord −30 w kopalni”).
+
+### 9m.6. Testy
+
+`tests/unit/farma-lochy.test.mjs` (7 testów): otwarcie przy −30 i rekord lochów (kopalnia bez zmian, nazwa sceny,
+cztery otwarte miejsca), generator 300 poziomów (strefy, przeszkody, szkodniki, monety, drabina pod gruzem, więcej
+skrzynek niż w kopalni, tajne przejście z gruzu, to samo ziarno), wydarzenia (bez komnaty i grzybowego deszczu, zamkowe
+napisy), łupy (skarby z beczek, kufrów i zbroi, monety, boss — ruda i skarby, kolory bossa, sprzedaż na targu, nie
+u Flory), stonka (celuje, szarża rani stojącą Sówkę, unik w bok, ściana zatrzymuje, Orbita przerywa), przędziorek
+(pajęczynki spowalniają, bledną), mączliki (krążą), wciornastek (ucieka po ataku), Królowa Mszyc (krople, mszyce bez
+sióstr). E2E `farma-kopalnia.spec.js` („Lochy K5b…”, 5 telefonów): Lochy z rekordem −30, „Schodzę do lochów!”,
+scena „Lochy pod starym zamkiem” / „piwnice”, szkodniki zamku i monety, podpowiedź, przepędzenie szkodnika, Królowa
+Mszyc z mszycami-dworzankami, wygrana („wraca na tron w zamkowej wieży”), wynik z nazwą miejsca i rekord lochów.
+
+### 9m.7. Odstępstwa od Analizy 9
+
+- Stonka zamiast „twardej” walki szarżuje ze strzałką (jak bossowie) — szkodnik, który uczy uniku w bok.
+- Mszyce-dworzanki Królowej to mszyce z lasu (ten sam rysunek), bez rozmnażania.
+- Zamkowe skarby sprzedaje się na targu (Flora kupuje tylko kwiaty, kryształy i rośliny z lasu i groty). „Dawne
+  monety (Dziupaki)” z tabeli rozdz. 3.7 to przedmiot `zamek:moneta` (12 Dziupaków na targu), a „ozdoby z zamku” —
+  srebrne kielichy i tarcze z herbem na sprzedaż; zamkowe ozdoby do Przytulnego Gniazdka mogą dojść później (nagrody
+  z wypraw — rozdz. F13).
+- Kopalnia była otwarta przez cały czas prac — Lochy są nowym miejscem, a nowe pola zapisu się dopisują.
 
 ## 10. Style (`style.css`)
 
@@ -2656,6 +2822,7 @@ groty.
   rysunek z 4 znakami w kolejności, „Pamiętam!”, zła kolejność → komunikat i rysunek znowu, dobra → „Skrzynia-zagadka
   otwarta”, wydarzenie zrobione.
 - Górska Grota (9l): `farma-grota` (7 testów) i e2e „Górska Grota K5b…” — opis w rozdz. 9l.6.
+- Lochy pod starym zamkiem (9m): `farma-lochy` (7 testów) i e2e „Lochy K5b…” — opis w rozdz. 9m.6.
 - Klasy premium i Kapeć (9k): `farma-kopalnia` — „klasy premium (rozdz. 6.5)…” (bez wypraw `klasa-w-butiku`, odbiór
   `grantMineItem`, cechy Astronautki, `forgedPower` z tęczową różdżką, Iskierki klas premium, zejście zużywa wyprawę,
   ostatnia działa do końca wyprawy, potem znów „w Butiku”, kto czego może używać, `onlyFor`) i „Kapeć i Packa za
@@ -2670,10 +2837,10 @@ groty.
   bez skrzynek), rzut Kapciem → znów armatka; `dziupla.spec.js` („Sowi Butik (W8)…”) — półka „Sowia Farma · Kopalnia”
   z Packą, Kapciem, miksturą i wyprawą Astronautką. Zrzuty sprawdzone na iPhonie SE i Pixelu 7 (karty, stroje, pociski,
   Orbita, Deszczyk z „zzz”).
-- `farma-las` (K5b, 8 testów): drogowskaz — las otwiera rekord −10 w kopalni, Grota i Lochy „wkrótce”
+- `farma-las` (K5b, 8 testów): drogowskaz — las otwiera rekord −10 w kopalni, Grota −20, Lochy −30
   („miejsce-zamkniete”), wybór miejsca, drogowskaz na kafelku (2, 7) i lista otwartych miejsc; wyprawa do lasu —
   własne ziarno poziomów, rekord w `mine.places.las`, rekord kopalni bez zmian, wynik z miejscem, zapis pamięta
-  miejsca (nieznane i „wkrótce” → kopalnia); generator (300 poziomów lasu): strefy lasu, tylko przeszkody lasu, tylko
+  miejsca (nieznane → kopalnia); generator (300 poziomów lasu): strefy lasu, tylko przeszkody lasu, tylko
   szkodniki, grzyby leśne, drabina czasem pod krzakiem, ten sam poziom z tego samego ziarna; wydarzenia
   w lesie bez Kryształowej komnaty, Grzybowy wysyp na Polanie świetlików, leśne napisy (`eventInfo`); łupy lasu bez rud
   i skamieniałości, w katalogu u Flory; mszyca po 6 s przyprowadza siostrę (raz, siostra bez łupów i bez sióstr);
@@ -2683,7 +2850,7 @@ groty.
   z generatora, szkodniki w sześciu pozach, śluz, listki, Królowa Bielinków w 4 kolorach i 3 fazach, drogowskaz, ikony
   łupów lasu — bez błędów i bez wartości nieskończonych.
 - E2E Ciemny Las (K5b): drogowskaz w arkuszu Przedsionka („Dokąd dziś?”, las zamknięty z „rekord −10 w kopalni”,
-  Grota „wkrótce”, komunikat po stuknięciu), `open` i `sign` sceny; po rekordzie −10 las otwarty, „Idę do lasu! ↓”;
+  Grota „rekord −20 w kopalni”, Lochy „rekord −30 w kopalni”, komunikat po stuknięciu), `open` i `sign` sceny; po rekordzie −10 las otwarty, „Idę do lasu! ↓”;
   poziom lasu (strefa „paprocie”, tylko szkodniki i przeszkody lasu, podpowiedź „Stuknij szkodnika”); szkodnik
   przepędzony atakiem ciągłym; Królowa Bielinków — pasek z imieniem, wygrana → „odfruwa w korony drzew”, Iskierka,
   piórka w łupach; wynik z „Ciemny Las”, `mine.places.las` (1 wyprawa, 1 boss), rekord kopalni bez zmian.
@@ -2817,7 +2984,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j (dalej Górska Grota i Lochy); klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

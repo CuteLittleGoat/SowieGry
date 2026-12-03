@@ -409,13 +409,13 @@ test("Ciemny Las K5b: drogowskaz w Przedsionku, wyprawa do lasu, szkodniki, Kró
   const sheet = page.locator(".farma-sheet");
   const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
   const TOAST_WAIT = 12000;
-  // Drogowskaz: las zamknięty (rekord −10 w kopalni), Grota — rekord −20, Lochy — wkrótce.
+  // Drogowskaz: las zamknięty (rekord −10 w kopalni), Grota — rekord −20, Lochy — rekord −30.
   const forest = sheet.locator('[data-mine-place="las"]');
   await expect(sheet.locator(".farma-mine-places")).toContainText("Dokąd dziś?");
   await expect(forest).toHaveClass(/is-locked/);
   await expect(forest).toContainText("rekord −10 w kopalni");
   await expect(sheet.locator('[data-mine-place="grota"]')).toContainText("rekord −20 w kopalni");
-  await expect(sheet.locator('[data-mine-place="lochy"]')).toContainText("wkrótce");
+  await expect(sheet.locator('[data-mine-place="lochy"]')).toContainText("rekord −30 w kopalni");
   await forest.click();
   await expect(toastChip("otworzy się przy rekordzie −10")).toBeVisible({ timeout: TOAST_WAIT });
   const lobby = await farm(page, () => window.SowiaFarma.mineScene());
@@ -555,5 +555,73 @@ test("Górska Grota K5b: wyprawa do groty, szkodniki (turkuć pod ziemią), Turk
   expect(mine.places.grota.runs).toBe(1);
   expect(mine.places.grota.bosses).toBe(1);
   expect(mine.last.place).toBe("grota");
+  expect(errors).toEqual([]);
+});
+
+test("Lochy K5b: wyprawa do lochów, szkodniki zamku, dawne monety, Królowa Mszyc z mszycami-dworzankami, rekord lochów", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.mineSetBest(30));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  const TOAST_WAIT = 12000;
+  // Rekord −30 w kopalni: Lochy otwarte, „Schodzę do lochów!”.
+  const dungeon = sheet.locator('[data-mine-place="lochy"]');
+  await expect(dungeon).not.toHaveClass(/is-locked/);
+  await expect(dungeon).toContainText("rekord: brak");
+  await dungeon.click();
+  await expect(dungeon).toHaveAttribute("aria-pressed", "true");
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  await expect(sheet.locator("[data-mine-go]")).toHaveText("Schodzę do lochów! ↓");
+  await sheet.locator("[data-mine-go]").click();
+  await expect(sheet).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.hold(true));
+  const level = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(level.place).toBe("lochy");
+  expect(level.name).toBe("Lochy pod starym zamkiem");
+  expect(level.zone.id).toBe("piwnice");
+  for (const foe of level.foes) expect(["stonka", "przedziorek", "maczlik", "wciornastek"]).toContain(foe.kind);
+  for (const item of level.pickups) expect(item.key).toBe("zamek:moneta");
+  await expect(page.locator(".farma-hint")).toContainText("Strzałka stonki");
+
+  // Szkodnik zamku — przepędzony.
+  const fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const pest = fight.foes.find((foe) => !foe.gone);
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(pest.x) - 1, Math.floor(pest.y)]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), pest.index);
+  await farm(page, () => window.SowiaFarma.mineStep(8));
+  expect((await farm(page, () => window.SowiaFarma.mine())).run.moths).toBeGreaterThanOrEqual(1);
+
+  // Królowa Mszyc: pasek sił z imieniem; z małą ilością sił woła mszyce-dworzanki; wygrana — wraca na tron.
+  await farm(page, () => window.SowiaFarma.mineEvent("boss"));
+  await expect(page.locator("[data-mine-event] [data-mine-event-name]")).toHaveText("Królowa Mszyc");
+  await farm(page, () => window.SowiaFarma.mineBossHp(1));
+  let arena = await farm(page, () => window.SowiaFarma.mineFight());
+  const boss = arena.foes.find((foe) => foe.kind === "boss");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(boss.x), Math.floor(boss.y) + 2]);
+  await farm(page, () => window.SowiaFarma.mineStep(0.2));
+  arena = await farm(page, () => window.SowiaFarma.mineFight());
+  const helpers = arena.foes.filter((foe) => foe.kind === "mszyca" && foe.index >= 1000);
+  expect(helpers.length).toBeGreaterThanOrEqual(3);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), boss.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1.5));
+  await expect(toastChip("wraca na tron w zamkowej wieży")).toBeVisible({ timeout: TOAST_WAIT });
+  await expect(sheet.getByRole("heading", { name: "Iskierka wyprawy" })).toBeVisible();
+  await sheet.locator("[data-spark-take]").first().click();
+  expect((await farm(page, () => window.SowiaFarma.mine())).run.bosses).toBe(1);
+
+  // Powrót: wynik z nazwą miejsca, rekord lochów osobno, rekord kopalni bez zmian.
+  await farm(page, () => window.SowiaFarma.mineSurface());
+  await expect(sheet.getByRole("heading", { name: "Wynik wyprawy" })).toBeVisible();
+  await expect(sheet).toContainText("Lochy pod starym zamkiem");
+  const mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.best).toBe(30);
+  expect(mine.places.lochy.runs).toBe(1);
+  expect(mine.places.lochy.bosses).toBe(1);
+  expect(mine.last.place).toBe("lochy");
   expect(errors).toEqual([]);
 });

@@ -1017,10 +1017,11 @@ function mineView() {
   };
 }
 
-/** Miejsce bieżącej wyprawy (K5b): kopalnia, Ciemny Las albo Górska Grota. */
+/** Miejsce bieżącej wyprawy (K5b): kopalnia, Ciemny Las, Górska Grota albo Lochy pod starym zamkiem. */
 const runPlace = () => mineOf(state).run?.place || "kopalnia";
 const inForest = () => runPlace() === "las";
 const inGrotto = () => runPlace() === "grota";
+const inDungeon = () => runPlace() === "lochy";
 /** Boss miejsca bieżącej wyprawy (kolory i pomocnicy — data/mine.js `PLACE_BOSS`). */
 const placeBoss = () => PLACE_BOSS[runPlace()] || PLACE_BOSS.kopalnia;
 /** Komunikat po przepędzeniu ostatniego przeciwnika, gdy drabina była ukryta. */
@@ -1030,7 +1031,9 @@ const ladderToast = () =>
       ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!"
       : inGrotto()
         ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza skałki!"
-        : "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
+        : inDungeon()
+          ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza beczki!"
+          : "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
   );
 
 /** Wspólne po zmianie sceny: bez celu i przeciągnięcia, kamera, ściemnienie, odświeżenie, muzyka. */
@@ -1402,6 +1405,12 @@ function handleFight(events) {
             ? `${name} woła na pomoc małe turkucie — patrz na kopczyki!`
             : `${name} ryje coraz szybciej — gdy pokaże świecącą strzałkę, zaraz przekopie się do Sówki. Odleć w bok!`,
         );
+      else if (inDungeon())
+        toast(
+          event.phase === 2
+            ? `${name} woła na pomoc mszyce-dworzanki!`
+            : `${name} rozkłada skrzydełka! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
+        );
       else
         toast(
           event.phase === 2
@@ -1411,8 +1420,14 @@ function handleFight(events) {
     } else if (event.type === "breed") {
       play("hu-hu", { volume: 0.25, pitch: 1.6 });
       tellOnce("breed", "Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.");
-    } else if (event.type === "slime") tellOnce("slime", "Śluz ślimaka — Sówka zwalnia, póki po nim chodzi.");
-    else if (event.type === "pop") {
+    } else if (event.type === "slime") {
+      if (event.kind === "web") tellOnce("web", "Pajęczynka przędziorka — Sówka zwalnia, póki po niej chodzi.");
+      else tellOnce("slime", "Śluz ślimaka — Sówka zwalnia, póki po nim chodzi.");
+    } else if (event.type === "aim") {
+      // Stonka (Lochy) celuje: świecąca strzałka pokazuje, którędy zaraz pobiegnie.
+      play("przekop", { volume: 0.2, pitch: 1.9 });
+      tellOnce("aim", "Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!");
+    } else if (event.type === "pop") {
       // Turkuć (Górska Grota) wyskoczył spod ziemi: chmurka ziemi i podpowiedź raz na wyprawę.
       const foe = fight.foes.find((item) => item.index === event.index);
       if (foe) renderer.burst("hoe", foe.x - 0.5, foe.y - 0.5);
@@ -1480,7 +1495,9 @@ function bossWon() {
       ? "odfruwa w korony drzew"
       : inGrotto()
         ? "zakopuje się głęboko pod górą"
-        : "odlatuje do księżyca";
+        : inDungeon()
+          ? "wraca na tron w zamkowej wieży"
+          : "odlatuje do księżyca";
     toast(`${result.variant} ${away}! Skrzynia bossa:`);
     lootToast(result.drops);
     decorToast(result.decor);
@@ -1693,7 +1710,9 @@ function refreshMineHud() {
         ? "Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak, pniak — kilof. Drabina w dół — dalej."
         : inGrotto()
           ? "Stuknij szkodnika — Sówka atakuje. Kopczyk to turkuć pod ziemią — zaraz wyskoczy. Kamień — kilof. Drabina w dół — dalej."
-          : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
+          : inDungeon()
+            ? "Stuknij szkodnika — Sówka atakuje. Strzałka stonki — zaraz szarża, odleć w bok! Gruz, beczka, kufer — kilof. Drabina w dół — dalej."
+            : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
 }
 
 /** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */

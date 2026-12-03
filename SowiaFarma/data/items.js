@@ -174,7 +174,7 @@ export const SPECIALS = Object.freeze({
 // Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K1): rudy (do Kuźni — nie na sprzedaż), kryształy (Kuźnia albo
 // sprzedaż u Flory w Kwiaciarni), grzyby (u Flory) i złoty pyłek (rzadki składnik do Kuźni). Klucze:
 // `ruda:<id>`, `krysztal:<id>`, `grzyb:<id>`, `pylek:zloty`; skamieniałości nie trafiają do plecaka (gablota).
-// `sell` — cena w Kwiaciarni (`place`), null — nie na sprzedaż.
+// `sell` — cena w miejscu `place` (Kwiaciarnia; zamkowe skarby z lochów — targ), null — nie na sprzedaż.
 export const MINE_ITEMS = Object.freeze({
   "ruda:miedz": { name: "Ruda miedzi", sell: null },
   "ruda:srebro": { name: "Ruda srebra", sell: null },
@@ -200,8 +200,12 @@ export const MINE_ITEMS = Object.freeze({
   "ziele:szarotka": { name: "Szarotka", sell: 9, place: "kwiaciarnia" },
   "ziele:arnika": { name: "Arnika", sell: 6, place: "kwiaciarnia" },
   "ziele:macierzanka": { name: "Macierzanka", sell: 7, place: "kwiaciarnia" },
+  // Lochy pod starym zamkiem (K5b): zamkowe skarby — kupują je na targu (nie w Kwiaciarni).
+  "zamek:moneta": { name: "Dawna moneta", sell: 12, place: "targ" },
+  "zamek:kielich": { name: "Srebrny kielich", sell: 30, place: "targ" },
+  "zamek:herb": { name: "Tarcza z herbem", sell: 40, place: "targ" },
 });
-export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek", "las", "ziele"]);
+export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek", "las", "ziele", "zamek"]);
 
 /** Czy przedmiot to łup z kopalni. */
 export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]);

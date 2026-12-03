@@ -57,7 +57,7 @@ export const ZONE_LEVELS = 10;
 // Miejsca wypraw (etap K5b, Analiza 9, rozdz. 3.7 — uwaga właściciela z 2026-12-03): Przedsionek jest wspólny,
 // Sówka wybiera, dokąd idzie dziś (dalej jedna wyprawa dziennie). Ten sam silnik poziomów i walki; każde miejsce ma
 // własne strefy (tło, przeszkody), przeciwników, łupy, bossa i rekord głębokości. `open` — rekord w kopalni potrzebny
-// do otwarcia (0 — od razu), `soon` — jeszcze nie w grze (na drogowskazie z kłódką i „wkrótce”).
+// do otwarcia (0 — od razu), `soon` — jeszcze nie w grze (na drogowskazie z kłódką i „wkrótce”; dziś żadne miejsce).
 export const PLACES = Object.freeze({
   kopalnia: Object.freeze({
     name: "Stara kopalnia",
@@ -82,7 +82,6 @@ export const PLACES = Object.freeze({
     short: "dawne monety, skrzynie, ozdoby z zamku",
     open: 30,
     boss: "Królowa Mszyc",
-    soon: true,
   }),
 });
 export const PLACE_IDS = Object.freeze(Object.keys(PLACES));
@@ -136,6 +135,29 @@ export const GROTTO_ZONES = Object.freeze([
 // Górskie zioła do zebrania na każdym poziomie groty (0–2).
 export const GROTTO_HERBS = Object.freeze(["ziele:szarotka", "ziele:arnika", "ziele:macierzanka"]);
 
+// Strefy Lochów pod starym zamkiem (K5b, co 10 poziomów): zamiast zwykłych kamieni — gruz, do tego beczki, stare kufry
+// i zbroje z zamkowymi skarbami (dawne monety, srebrne kielichy, tarcze z herbem), a w głębszych salach rudy.
+export const DUNGEON_ZONES = Object.freeze([
+  Object.freeze({
+    id: "piwnice",
+    name: "Zamkowe piwnice",
+    rocks: Object.freeze({ gruz: 45, beczka: 30, kufer: 15, miedz: 10 }),
+  }),
+  Object.freeze({
+    id: "zbrojownia",
+    name: "Zbrojownia",
+    rocks: Object.freeze({ gruz: 40, beczka: 15, kufer: 15, zbroja: 20, srebro: 10 }),
+  }),
+  Object.freeze({
+    id: "skarbiec",
+    name: "Skarbiec",
+    rocks: Object.freeze({ gruz: 35, beczka: 15, kufer: 20, zbroja: 15, zloto: 15 }),
+  }),
+]);
+// Dawne monety do zebrania z posadzki lochów (0–2 na poziomie) i mnożnik szansy na skrzynkę (lochy pełne skrzyń).
+export const DUNGEON_COIN = "zamek:moneta";
+export const DUNGEON_CHEST = 1.5;
+
 // Kamienie (rozdz. 7.4): `hits` — uderzenia kilofem na starcie (lepszy kilof — mniej), `pick` — najsłabszy kilof, który
 // go rozbije (0 — stary kilof Wujka), `drop` — klucz przedmiotu do plecaka (rudy i kryształy po 1 sztuce, „głębiej —
 // więcej”: +1 od strefy Grzybowej). Zwykły kamień: czasem bryłka Dziupaków, rzadko skamieniałość albo nasiona.
@@ -171,13 +193,19 @@ export const ROCKS = Object.freeze({
     drop: "ziele:macierzanka",
     place: "grota",
   }),
+  // Lochy pod starym zamkiem (K5b): gruz (zwykła przeszkoda), beczki, stare kufry i zbroje ze skarbami zamku.
+  gruz: Object.freeze({ name: "Gruz", hits: 2, pick: 0, drop: null, place: "lochy" }),
+  beczka: Object.freeze({ name: "Beczka", hits: 2, pick: 0, drop: "zamek:moneta", place: "lochy" }),
+  kufer: Object.freeze({ name: "Stary kufer", hits: 3, pick: 1, drop: "zamek:kielich", place: "lochy" }),
+  zbroja: Object.freeze({ name: "Stara zbroja", hits: 4, pick: 1, drop: "zamek:herb", place: "lochy" }),
 });
 export const ROCK_IDS = Object.freeze(Object.keys(ROCKS));
 
 // Zwykły kamień i skrzynki (rozdz. 7.4): bryłki Dziupaków (niewiele — kopalnia nie zastępuje farmy), skamieniałości
 // (do gabloty — każda raz; powtórka zamienia się w kryształ) i nasiona roślin z kopalni (gdy roślina jest już
 // w katalogu Farmy — do tego czasu ich nie ma w łupach).
-// W lesie (K5b) zwykły krzak zamiast skamieniałości daje czasem grzyb leśny, a nasiona częściej.
+// W lesie (K5b) zwykły krzak zamiast skamieniałości daje czasem grzyb leśny, a nasiona częściej; w lochach gruz zamiast
+// skamieniałości kryje czasem dawną monetę (`dungeonCoin`).
 export const PLAIN_DROPS = Object.freeze({
   nugget: 0.07,
   fossil: 0.015,
@@ -186,6 +214,7 @@ export const PLAIN_DROPS = Object.freeze({
   forestMushroom: 0.12,
   forestSeed: 0.06,
   grottoHerb: 0.06,
+  dungeonCoin: 0.12,
 });
 export const NUGGET = Object.freeze({ min: 2, max: 5 }); // × numer strefy (1, 2, …)
 
@@ -316,6 +345,50 @@ export const FOES = Object.freeze({
     rush: true,
     place: "grota",
   }),
+  // Szkodniki Lochów pod starym zamkiem (K5b): `dash` — stonka celuje (świecąca strzałka) i szarżuje prosto na Sówkę,
+  // `web` — przędziorek w ruchu zostawia pajęczynki (spowalniają Sówkę jak śluz), `circle` — mączliki krążą wokół
+  // Sówki białą chmurką, `scurry` — wciornastek po swoim ataku na chwilę ucieka (trudno go dogonić).
+  stonka: Object.freeze({
+    name: "Stonka",
+    hp: 6,
+    damage: 1,
+    speed: 0.8,
+    from: 1,
+    weight: 30,
+    dash: true,
+    place: "lochy",
+  }),
+  przedziorek: Object.freeze({
+    name: "Przędziorek",
+    hp: 2,
+    damage: 1,
+    speed: 1.3,
+    from: 1,
+    weight: 30,
+    web: true,
+    place: "lochy",
+  }),
+  maczlik: Object.freeze({
+    name: "Mączlik",
+    hp: 1,
+    damage: 1,
+    speed: 1.6,
+    from: 1,
+    weight: 25,
+    group: true,
+    circle: true,
+    place: "lochy",
+  }),
+  wciornastek: Object.freeze({
+    name: "Wciornastek",
+    hp: 2,
+    damage: 1,
+    speed: 2.2,
+    from: 3,
+    weight: 20,
+    scurry: true,
+    place: "lochy",
+  }),
 });
 /** Miejsce przeciwnika (`place` — domyślnie kopalnia). */
 export const foePlace = (id) => FOES[id]?.place || "kopalnia";
@@ -325,7 +398,7 @@ export const MOTH_IDS = Object.freeze(
 );
 export const PLACE_FOES = Object.freeze(
   Object.fromEntries(
-    ["kopalnia", "las", "grota"].map((place) => [
+    ["kopalnia", "las", "grota", "lochy"].map((place) => [
       place,
       Object.freeze(Object.keys(FOES).filter((id) => FOES[id].weight > 0 && foePlace(id) === place)),
     ]),
@@ -365,11 +438,17 @@ export const PLACE_BOSS = Object.freeze({
     summon: "turkuc",
     variants: Object.freeze(["Turkuć Olbrzym", "Turkuć Miedziany", "Turkuć Srebrny", "Turkuć Złoty"]),
   }),
+  // Królowa Mszyc (lochy): pulchna mszyca w koronie i gronostajowym płaszczu — rzuca kroplami spadzi, w fazie 2 woła
+  // mszyce-dworzanki, w fazie 3 rozkłada skrzydełka i szarżuje.
+  lochy: Object.freeze({
+    summon: "mszyca",
+    variants: Object.freeze(["Królowa Mszyc", "Królowa Mszyc Różana", "Królowa Mszyc Fiołkowa", "Królowa Mszyc Złota"]),
+  }),
 });
 
 // Wydarzenia (rozdz. 5): na poziomach od 3. szansa ok. 1 na 3 (nigdy dwa razy z rzędu to samo). `zones` — tylko
 // w tych strefach, `places` — tylko w tych miejscach wypraw, `weight` — jak często, `spark` — po wydarzeniu Sówka
-// wybiera Iskierkę wyprawy, `las` — inna nazwa / napis w Ciemnym Lesie (K5b; `eventInfo`).
+// wybiera Iskierkę wyprawy, `las`, `grota`, `lochy` — inna nazwa / napis w tym miejscu (K5b; `eventInfo`).
 export const EVENT_FROM = 3;
 export const EVENT_CHANCE = 1 / 3;
 export const EVENTS = Object.freeze({
@@ -380,6 +459,7 @@ export const EVENTS = Object.freeze({
     spark: true,
     las: Object.freeze({ name: "Królowa Bielinków", text: "Liście szeleszczą… coś wielkiego pełznie!" }),
     grota: Object.freeze({ name: "Turkuć Olbrzym", text: "Ziemia drży… ktoś wielki ryje tunel!" }),
+    lochy: Object.freeze({ name: "Królowa Mszyc", text: "Z ciemnego korytarza słychać dworskie trąbki…" }),
   }),
   kozka: Object.freeze({
     name: "Obroń kózkę przed pająkami",
@@ -402,6 +482,7 @@ export const EVENTS = Object.freeze({
     spark: true,
     las: Object.freeze({ name: "Leśne źródełko", text: "Leśne źródełko — łyk leczy serduszka." }),
     grota: Object.freeze({ name: "Górskie źródełko", text: "Górskie źródełko — łyk leczy serduszka." }),
+    lochy: Object.freeze({ name: "Zamkowa studnia", text: "Zamkowa studnia — łyk leczy serduszka." }),
   }),
   golab: Object.freeze({
     name: "Zgubiony gołąb pocztowy",
@@ -409,6 +490,7 @@ export const EVENTS = Object.freeze({
     weight: 8,
     las: Object.freeze({ text: "Gołąb z listem zabłądził w lesie." }),
     grota: Object.freeze({ text: "Gołąb z listem zabłądził w grocie." }),
+    lochy: Object.freeze({ text: "Gołąb z listem zabłądził w lochach." }),
   }),
   zagadka: Object.freeze({
     name: "Skrzynia-zagadka",
@@ -416,6 +498,7 @@ export const EVENTS = Object.freeze({
     weight: 10,
     las: Object.freeze({ text: "Na starym pniu są cztery znaki…" }),
     grota: Object.freeze({ text: "Na skalnej ścianie są cztery znaki…" }),
+    lochy: Object.freeze({ text: "Na zamkowym murze są cztery znaki…" }),
   }),
   "zlota-cma": Object.freeze({ name: "Złota ćma", text: "Złota ćma! Szybko, zanim odleci!", weight: 6 }),
   "grzybowy-deszcz": Object.freeze({
@@ -431,6 +514,7 @@ export const EVENTS = Object.freeze({
     weight: 8,
     skip: 2,
     las: Object.freeze({ name: "Zarośnięta ścieżka", text: "Drabina za krzakami — prowadzi niżej!" }),
+    lochy: Object.freeze({ name: "Tajne przejście", text: "Za gruzem jest tajne przejście — prowadzi niżej!" }),
   }),
   ciemny: Object.freeze({
     name: "Ciemny poziom",
@@ -438,6 +522,7 @@ export const EVENTS = Object.freeze({
     weight: 8,
     las: Object.freeze({ name: "Mroczny gąszcz", text: "Tu jest bardzo ciemno… ale krzaki i pniaki dają więcej." }),
     grota: Object.freeze({ name: "Ciemna grota", text: "Tu jest bardzo ciemno… ale skałki dają więcej." }),
+    lochy: Object.freeze({ name: "Zgasłe pochodnie", text: "Pochodnie zgasły… ale beczki i kufry dają więcej." }),
   }),
 });
 export const EVENT_IDS = Object.freeze(Object.keys(EVENTS));
@@ -929,7 +1014,7 @@ export const GOAT = Object.freeze({ hearts: 3, helperFrom: 5, helperChance: 0.5,
 export const FAINT_KEEP = 0.5;
 
 // Strefy każdego miejsca wypraw.
-const PLACE_ZONES = Object.freeze({ kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES });
+const PLACE_ZONES = Object.freeze({ kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES, lochy: DUNGEON_ZONES });
 
 /**
  * Strefa poziomu `level` (1, 2, …) miejsca `place`: { id, name, index, round, place } — „Kamienna II” od poziomu 60,

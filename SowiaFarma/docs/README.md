@@ -158,7 +158,7 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia, Lochy i własna muzyka — wkrótce). Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia i własna muzyka — wkrótce). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -203,8 +203,8 @@ Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od
   Stuknij go (albo Skrzynię) — u góry arkusza są karty miejsc: **Stara kopalnia**, **Ciemny Las**, **Górska Grota**
   i **Lochy pod starym zamkiem**. Stuknij kartę, żeby wybrać miejsce dzisiejszej wyprawy (dalej jedna wyprawa
   dziennie, ta sama klasa i ekwipunek). Każde miejsce ma **własny rekord głębokości** (na karcie). Zamknięte miejsca
-  mają kłódkę: **Ciemny Las** otwiera się, gdy w kopalni zejdziesz na **10. poziom**, a **Górska Grota** — na
-  **20. poziom**; Lochy — **wkrótce**.
+  mają kłódkę: **Ciemny Las** otwiera się, gdy w kopalni zejdziesz na **10. poziom**, **Górska Grota** — na
+  **20. poziom**, a **Lochy pod starym zamkiem** — na **30. poziom**.
 - **Ciemny Las:** zamiast kamieni są **krzaki, pniaki z żołędziami, świerczki z szyszkami, pnie z dziuplą** (piórka
   sójki) i **pniaki z opieńkami** (te rozgarnia dopiero miedziany kilof) — stukasz je tak samo jak kamienie. Na
   ściółce rosną **grzyby leśne** (prawdziwki, maślaki, kurki) — zbierzesz je, gdy Sówka na nich wyląduje. Okolica
@@ -230,6 +230,19 @@ Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od
   małe turkucie** (patrz na kopczyki), a na końcu ryje i szarżuje — gdy pokaże świecącą strzałkę, odleć w bok.
   Pokonany zakopuje się pod górą i zostawia skrzynię z nagrodami. W grocie są też Kryształowa komnata, Górskie
   źródełko, Kret Wiesław, kózka, skrzynia-zagadka (znaki na skalnej ścianie) i inne niespodzianki.
+- **Lochy pod starym zamkiem** (od 3 grudnia 2026): zamkowe piwnice, zbrojownia i skarbiec — kamienna posadzka,
+  ceglane mury z pochodniami. Zamiast kamieni jest **gruz**, a do tego **beczki** (dawne monety), **stare kufry**
+  (srebrne kielichy) i **stare zbroje** (tarcze z herbem) — kufry i zbroje rozbije dopiero miedziany kilof. Na posadzce
+  leżą **dawne monety** (zbierzesz je, gdy Sówka na nich wyląduje), a skrzynek jest tu więcej niż w kopalni. Zamkowe
+  skarby kupują **na targu** (lista „Sprzedaj”). Szkodniki lochów: **stonka** w paski z kilku kratek **celuje** —
+  pokazuje świecącą strzałkę i zaraz biegnie prosto przed siebie (odleć w bok!); **przędziorek** zostawia
+  **pajęczynki**, na których Sówka zwalnia; **mączliki** krążą wokół Sówki białą chmurką; **wciornastek** jest bardzo
+  szybki i po swoim ataku na chwilę ucieka.
+- **Królowa Mszyc (boss lochów):** pulchna mszyca w koronie i gronostajowym płaszczyku. Rzuca **kroplami spadzi**
+  (odleć w bok), potem **woła mszyce-dworzanki**, a na końcu rozkłada skrzydełka i szarżuje — gdy pokaże świecącą
+  strzałkę, odleć w bok. Pokonana wraca na tron w zamkowej wieży i zostawia skrzynię z nagrodami. W lochach są też
+  Zamkowa studnia (leczy serduszka), Tajne przejście, Kret Wiesław, kózka, skrzynia-zagadka (znaki na zamkowym murze)
+  i inne niespodzianki (bez Kryształowej komnaty).
 - Po pokonaniu bossa, w kryształowej komnacie i przy źródełku wybierasz jedną z trzech **Iskierek wyprawy** — pomagają
   do końca tej wyprawy (np. +1 serduszko).
 - **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od

@@ -1079,3 +1079,15 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   i szarżuje. Własny rekord groty; Kryształowa komnata jest też w grocie.
 - Kopalnia była otwarta przez cały czas prac.
 - Dalej: Lochy pod starym zamkiem (reszta K5b), potem K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
+
+**2026-12-03 (Sowia Farma — Lochy pod starym zamkiem, K5b):**
+- **Lochy pod starym zamkiem** na drogowskazie otwierają się przy rekordzie −30 w kopalni. Strefy: Zamkowe piwnice
+  (pochodnie, kraty, słoma), Zbrojownia (chorągwie), Skarbiec (tarcze herbowe, monety na posadzce). Zamiast kamieni —
+  gruz, beczki (dawne monety), stare kufry (srebrne kielichy) i stare zbroje (tarcze z herbem); dawne monety leżą też
+  na posadzce, skrzynek jest o połowę więcej. Zamkowe skarby kupują na targu.
+- **Szkodniki lochów:** stonka z kilku kratek celuje (świecąca strzałka) i biegnie prosto — unik w bok; przędziorek
+  zostawia pajęczynki (spowalniają jak śluz); mączliki krążą wokół Sówki; wciornastek po ataku ucieka.
+- **Królowa Mszyc** (boss w koronie i gronostajowym płaszczyku; 4 kolory): krople spadzi, mszyce-dworzanki w fazie 2,
+  w fazie 3 rozkłada skrzydełka i szarżuje. Własny rekord lochów.
+- Kopalnia była otwarta przez cały czas prac. K5b (miejsca wypraw) jest skończony.
+- Dalej: K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.

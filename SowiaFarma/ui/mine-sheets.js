@@ -242,7 +242,9 @@ export function createMineSheets(ctx) {
               ? "Idę do lasu! ↓"
               : place === "grota"
                 ? "Idę do groty! ↓"
-                : "Schodzę! ↓"
+                : place === "lochy"
+                  ? "Schodzę do lochów! ↓"
+                  : "Schodzę! ↓"
             : "Najpierw wybierz klasę",
           primary: true,
           disabled: !cls || !check.ok,
