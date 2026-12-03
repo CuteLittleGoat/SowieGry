@@ -927,6 +927,12 @@ u mieszkańców — dania sprzedaje albo zjada przed wyprawą (czasowy bonus w k
 [`ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md) (pralnia ok. 12–16 dni,
 kuchnia ok. 8–10 dni).
 
+**Zagroda z roślinami-zwierzątkami (prośba z 2026-12-03; szkic, pełna analiza razem z Analizą 10):** ulepszenie
+farmy w Stolarni — ogrodzona Zagroda, w której zamiast zwierząt rosną rośliny z główkami zwierząt (roślina-krówka —
+mleko, roślina-świnka — boczek, roślina-kurka — jajka, roślina-owieczka — serek i wełna); plon co kilka dni, **bez
+kozich odmian**; składniki do gotowania w kuchni z etapu 4. Szkic:
+[`ANALIZA_11_szkic_Farma_Zagroda.md`](ANALIZA_11_szkic_Farma_Zagroda.md) (ok. 6–8 dni; propozycja: razem z kuchnią).
+
 Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
 ---
@@ -1013,6 +1019,8 @@ na zastąpienie zwykłej odmiany (Kalafior zostaje 20%).”
 - **Propozycje** (do wyboru przy wdrożeniu): Kozia dynia (dynia z rogami i bródką), Kozi słonecznik (kozia buzia
   w środku kwiatu), Kozia kapusta (główka w liściach jak w chuście), Kozia truskawka, Kozia rzodkiewka, Kozi tulipan.
 - **Nagroda:** plon ok. 10–15% droższy od zwykłego; każda kozia odmiana — nowa roślina w kolekcji (Galeria, Akademia).
+- **Wyjątek:** rośliny-zwierzątka z Zagrody ([szkic Analizy 11](ANALIZA_11_szkic_Farma_Zagroda.md)) **nie mają kozich
+  odmian** (prośba z 2026-12-03).
 - **Tajemnica:** jak przy Kozim kalafiorze (decyzja z 2026-11-30) — opis tylko w dokumentacji technicznej i w Analizach;
   **nie** w README ani w „Jak grać?” w grze. Gracz odkrywa kozie odmiany sam na grządce.
 - **Kiedy:** osobny mały etap po kopalni (propozycja: razem z etapem 3 albo jako przerwa między K-etapami); każda

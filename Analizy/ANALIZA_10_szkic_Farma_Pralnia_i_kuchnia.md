@@ -17,7 +17,9 @@
 > W etapie z pralnią ma też być "kuchnia". Sowa będzie mogła kupować u NPC przepisy a potem wykorzystywać plony z pola
 > do gotowania jedzenia. Jedzenie będzie można sprzedawać albo używać do zyskiwania czasowych bonusów w kopalni.
 
-Etap 4 ma więc dwie części: **Pralnia** (rozdz. 2–7) i **Kuchnia** (rozdz. 8).
+Etap 4 ma więc dwie części: **Pralnia** (rozdz. 2–7) i **Kuchnia** (rozdz. 8). Składniki do kuchni da też **Zagroda
+z roślinami-zwierzątkami** (mleko, boczek, jajka, serek — osobny szkic:
+[`ANALIZA_11_szkic_Farma_Zagroda.md`](ANALIZA_11_szkic_Farma_Zagroda.md)).
 
 ## 2. Pomysł w skrócie
 

@@ -1112,3 +1112,10 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   „???”). Nagroda przyjaźni Bartka z rozdz. 10.4 Analizy 9 zmieni się w etapie 3.
 - Kopalnia była otwarta przez cały czas prac (Kuźnia korzysta z pól zapisu, które już były).
 - Dalej: K7 — muzyka, reszta K8 (wygląd), K9.
+
+**2026-12-03 (Sowia Farma — szkic: Zagroda z roślinami-zwierzątkami):**
+- Twoja prośba (po wypchnięciu Kuźni): **Zagroda** na farmie jako ulepszenie, a w niej zamiast krów, owiec i świń
+  **rośliny z główkami zwierząt** — roślina-krówka daje mleko, roślina-świnka boczek, roślina-kurka jajka,
+  roślina-owieczka serek (i wełnę do pralni); składniki do gotowania. Rośliny-zwierzątka **nie mają kozich odmian**.
+  Na razie **szkic** (bez zmian w grze): [`ANALIZA_11_szkic_Farma_Zagroda.md`](ANALIZA_11_szkic_Farma_Zagroda.md).
+- Propozycja kolejności: w etapie 4 najpierw Kuchnia + Zagroda, potem Pralnia; pełna analiza razem z Analizą 10.
