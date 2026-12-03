@@ -1014,3 +1014,14 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Zapisane na dalej** (Analiza 9): wyprawy nie tylko w kopalni — Ciemny Las, Górska Grota, Lochy (rozdz. 3.7, etap K5b);
   przeciwnicy-szkodniki „cute” — mszyce, ślimaki, stonki, gąsienice bielinka, przędziorki, mączliki, turkucie i inni
   (rozdz. 4.8); wędrowni NPC co kilka dni w etapie przyjaźni (rozdz. 10.7).
+
+**2026-12-03 (Sowia Farma — balans ozdób F13):**
+- **Ozdoby mają trzy źródła** (Twoja uwaga): w Przytulnym Gniazdku widać wszystkie; **za Dziupaki** kupisz większość,
+  **nagrody z wypraw** zdobywa się w kopalni (Latarenki-ćmy, Księżycowy dywan i Posąg sowy za kolejne zwycięstwa nad
+  Ćmą Księżycową; Kryształowa lampa, Tapeta w kryształki i Złota rama za skrzynie-zagadki; Wagonik z kryształami za
+  uratowaną kózkę; Kryształowy płotek za 10. poziom, Kryształy w donicach Sowiogrodu za 20.), a **w Sowim Butiku** są
+  Gałąź ze złotymi liśćmi, Dach-grzybek, Tapeta-galaktyka, Tęczowy dywan, Tęczowy płotek, Skrzynka-sówka, Fontanna
+  z sówką i Girlanda świateł (Farma odbiera je sama przy wejściu). Ozdoby F12 trafiły na Main razem z tym balansem.
+- **Zapisane na dalej:** unikatowe ozdoby od wędrownych kupców (Analiza 9, rozdz. 10.7) i więcej kozich odmian roślin
+  (ok. 10%, Kalafior zostaje 20% — Analiza 9, rozdz. 19; tylko w dokumentacji technicznej, nie w instrukcji dla gracza).
+

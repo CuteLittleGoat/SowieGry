@@ -46,7 +46,11 @@ brama do Lasu, Przedsionek, poziomy, powrót i wynik; `SowiaFarma/world/mine-sce
 `SowiaFarma/render/mine.js`, `SowiaFarma/ui/mine-sheets.js`) — rozdz. 9e; etap K4 — walka (ćmy latają i atakują
 z ostrzeżeniem, ataki trzech klas, umiejętności, mikstury z paska walki, omdlenie; `SowiaFarma/sim/combat.js`) — rozdz. 9f.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
-(`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
+(`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
+część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości — `awardDecor`, `awardDepthDecor`
+w `SowiaFarma/sim/economy.js`), część z Sowiego Butiku (8 ozdób Farmy w `shared/meta/wypluffki.js`, odbiór
+z dziennika `kupione` — `claimButikDecor`); pole `source` w `DECOR` (`SowiaFarma/data/items.js`) zostawia miejsce na
+ozdoby wędrownych kupców z etapu 3 — rozdz. 9h. Narzędzia Farmy za Wypluffki (Konewka-czajniczek, Konewka-humbak, Złota
 motyka-łopatka, Sierp-księżyc) mają od decyzji właściciela z 2026-11-29 ograniczoną liczbę użyć
 (`SowiaFarma/data/items.js`, `PREMIUM_TOOLS`; opisy w `shared/meta/wypluffki.js`; sprzedaż w Butiku — etap W8).
 

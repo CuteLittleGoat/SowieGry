@@ -408,10 +408,19 @@ test("W8: rzeczy Farmy za Wypluffki — paczki zgodne z Farmą, w sprzedaży dop
     assert.equal(packSize(entry), expected, key);
   }
   assert.equal(packSize(itemById("farma:nasiona-kalafior")), PREMIUM_SEEDS["nasiona-kalafior"].count);
-  // Rzeczy „tylko wygląd” zostają jednorazowe i „Wkrótce”.
-  for (const id of ["farma:strach-pirat", "farma:strach-robot", "farma:kozka-maskotka", "farma:dom-grzybek"]) {
+  // Rzeczy „tylko wygląd” bez rysunku w grze zostają jednorazowe i „Wkrótce”.
+  for (const id of ["farma:strach-pirat", "farma:strach-robot", "farma:kozka-maskotka"]) {
     assert.equal(isRepeatable(itemById(id)), false, id);
     assert.equal(isReady(itemById(id)), false, id);
+  }
+  // F13: ozdoby Farmy z Butiku — jednorazowe, gotowe, tylko z grą „farma”, każda to ozdoba Farmy (DECOR z `butik`).
+  const { DECOR, DECOR_BUTIK } = await import("../../SowiaFarma/data/items.js");
+  assert.ok(Object.keys(DECOR_BUTIK).length >= 8);
+  for (const [id, key] of Object.entries(DECOR_BUTIK)) {
+    const entry = itemById(id);
+    assert.ok(entry && isReady(entry) && !isRepeatable(entry), id);
+    assert.equal(entry.requires, "farma", id);
+    assert.equal(DECOR[key].source, "wypluffki", key);
   }
   // Bez gry „farma” na liście (Farma bez zapisu w bazie — przed F9b) nic z Farmy nie jest w sprzedaży.
   assert.equal(

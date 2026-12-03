@@ -143,6 +143,12 @@ const ICONS = Object.freeze({
   "farma:galaz-zlota": "🌿",
   "farma:kozka-maskotka": "🐐",
   "farma:dom-grzybek": "🍄",
+  "farma:fontanna-sowka": "⛲",
+  "farma:skrzynka-sowka": "📮",
+  "farma:plot-teczowy": "🌈",
+  "farma:girlanda-swiatla": "💡",
+  "farma:tapeta-galaktyka": "🌌",
+  "farma:dywan-teczowy": "🧶",
 });
 const SLOT_ICONS = Object.freeze({
   wyglad: "🏠",

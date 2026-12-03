@@ -23,12 +23,13 @@ import {
   shade,
   shadow,
   shine,
+  star,
   stroke,
 } from "./art/kit.js";
 import { cloud } from "./art/plants.js";
 import { GROUND_LINE, paintPot } from "./crops.js";
 import { COLORS, drop } from "./ground.js";
-import { floorPattern, lightString, wallClock } from "./art/decor.js";
+import { crystalLamp, floorPattern, lightString, rugPattern, wallClock, wallpaperPattern } from "./art/decor.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
 // w render/crops.js (`draw`: 0,8 wysokości kafelka). Dzięki temu doniczka stoi dnem dokładnie na desce (uwaga D1a).
@@ -39,6 +40,9 @@ export const WALLPAPERS = Object.freeze({
   "tapeta:kwiatki": "#fbe3ea",
   "tapeta:paski": "#e4f0da",
   "tapeta:gwiazdki": "#e2e6f7",
+  // F13: z wypraw (skrzynia-zagadka) i z Sowiego Butiku.
+  "tapeta:krysztalki": "#e8f4fb",
+  "tapeta:galaktyka": "#2e3366",
 });
 const WOOD = "#d9a86c";
 const WOOD_DARK = "#b07a47";
@@ -225,7 +229,9 @@ function wallpaper(context, x, w, h, decor) {
   const base = WALLPAPERS[decor] || WALLPAPERS.brak;
   context.fillStyle = base;
   context.fillRect(x, 0, w, h);
-  if (decor === "tapeta:paski") {
+  if (wallpaperPattern(context, decor, x, w, h)) {
+    // Tapety F13 (render/art/decor.js).
+  } else if (decor === "tapeta:paski") {
     context.fillStyle = shade(base, -0.06);
     for (let sx = x; sx < x + w; sx += 0.5) context.fillRect(sx, 0, 0.22, h);
   } else if (decor === "tapeta:kwiatki" || decor === "tapeta:gwiazdki") {
@@ -364,7 +370,9 @@ function sleepSpot(context, object, decor) {
   const w = object.w || 2;
   const h = object.h || 2;
   shadow(context, x + w / 2, y + h - 0.1, w * 0.45, 0.12);
-  if (decor === "spanie:galaz") {
+  if (decor === "spanie:galaz" || decor === "spanie:galaz-zlota") {
+    // Gałąź ze złotymi liśćmi (F13, Sowi Butik) — ten sam kształt, złote liście i iskierki.
+    const gold = decor === "spanie:galaz-zlota";
     // Gałąź na dwóch rozwidlonych podpórkach, z liśćmi — Sówka śpi jak prawdziwa sowa.
     for (const px of [x + 0.35, x + w - 0.35])
       stroke(
@@ -393,7 +401,14 @@ function sleepSpot(context, object, decor) {
       [1.2, -0.4],
       [1.65, 0.6],
     ])
-      leaf(context, x + lx, y + 0.86, 0.32, 0.12, angle, "#5cb85f");
+      leaf(context, x + lx, y + 0.86, 0.32, 0.12, angle, gold ? "#f4c542" : "#5cb85f");
+    if (gold)
+      for (const [sx, sy] of [
+        [0.5, 0.62],
+        [1.45, 0.66],
+        [1.0, 1.08],
+      ])
+        star(context, x + sx, y + sy, 0.05, 4, 0.4, "#fff3a8", 0);
     return;
   }
   if (decor === "spanie:hamak") {
@@ -607,6 +622,7 @@ function pumpkinLamp(context, x, y) {
 }
 
 function rug(context, decor, x, y, w, h) {
+  if (rugPattern(context, decor, x, y, w, h)) return;
   if (decor === "dywan:okragly") {
     ell(context, x + w / 2, y + h / 2, w / 2, h / 2, "#ffc2d1");
     ell(context, x + w / 2, y + h / 2, w * 0.34, h * 0.32, "#ff9fb2", LINE * 0.6);
@@ -837,6 +853,7 @@ function drawHouse(context, scene, state) {
   // Ozdoby z Przytulnego Gniazdka: dywan i lampa.
   if (decor.dywan) rug(context, decor.dywan, 2.3, 5.2, 3.4, 1.5);
   if (decor.lampa === "lampa:dynia") pumpkinLamp(context, 2.6, 4.05);
+  else if (decor.lampa === "lampa:krysztal") crystalLamp(context, 2.6, 4.05);
   for (const object of scene.objects) {
     if (object.kind === "sleep") sleepSpot(context, object, decor.spanie || "spanie:lozko");
     else if (object.kind === "chest") chest(context, object.x, object.y);

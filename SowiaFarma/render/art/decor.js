@@ -11,6 +11,8 @@ export const FENCE_COLORS = Object.freeze({
   "plot:bialy": "#fffaf2",
   "plot:niebieski": "#8ec5f0",
   "plot:rozowy": "#ffc2d2",
+  "plot:krysztalowy": "#dff1ff",
+  "plot:teczowy": "#ffe066",
 });
 export const FRAME_COLORS = Object.freeze({
   "rama:mietowa": "#a6e8c9",
@@ -22,6 +24,8 @@ export const TOWN_BOX_COLORS = Object.freeze({
   "donice:rozowe": Object.freeze(["#ff9fb2", "#ff7a9a", "#ffd6e0", "#e8465a"]),
   "donice:niebieskie": Object.freeze(["#7fb6e8", "#4d9de0", "#c9e6ff", "#9b86e0"]),
   "donice:zolte": Object.freeze(["#f4c542", "#ffd43b", "#fff3a8", "#ff9d4d"]),
+  // F13 (rekord 20. poziomu): kryształy zamiast kwiatów — świecą także zimą (town.js, `flowerBoxes`).
+  "donice:krysztaly": Object.freeze(["#8fd3ff", "#c6a6ff", "#a6f0e0", "#ffc2e2"]),
 });
 
 /** Ławka z oparciem (x, y — środek, dół nóżek); `w` — szerokość w kafelkach. */
@@ -378,3 +382,224 @@ export function floorPattern(context, kind, x, y, w, h) {
 
 /** Złota gwiazdka-ozdoba (np. na ramie szklarni w złotym kolorze). */
 export const goldStar = (context, x, y, r = 0.1) => star(context, x, y, r, 5, 0.45, "#f4c542", LINE * 0.5);
+
+// ---------- Etap F13 — ozdoby z wypraw i z Sowiego Butiku ----------
+
+// Tęcza (płotek, dywan) i kolory kryształów (płotek, donice, lampa, tapeta) — jak kryształy w kopalni (render/art/mine.js).
+export const RAINBOW = Object.freeze(["#ff7a8a", "#ffb347", "#ffe066", "#7cd992", "#6ec3f4", "#b48ce0"]);
+export const CRYSTALS = Object.freeze(["#8fd3ff", "#c6a6ff", "#a6f0e0", "#ffc2e2"]);
+
+/** Kryształek (x, y — podstawa, `r` — wysokość): sześciokątny słupek z połyskiem. */
+export function crystalShard(context, x, y, r = 0.14, color = CRYSTALS[0], angle = 0) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  poly(
+    context,
+    [
+      [-r * 0.32, 0],
+      [-r * 0.36, -r * 0.62],
+      [0, -r],
+      [r * 0.36, -r * 0.62],
+      [r * 0.32, 0],
+    ],
+    color,
+    LINE * 0.6,
+  );
+  poly(
+    context,
+    [
+      [0, -r],
+      [r * 0.36, -r * 0.62],
+      [r * 0.32, 0],
+      [0, 0],
+    ],
+    shade(color, -0.12),
+    0,
+  );
+  shine(context, -r * 0.14, -r * 0.55, r * 0.06, r * 0.2, 0, 0.8);
+  context.restore();
+}
+
+/** Kępka kryształów (x, y — środek podstawy, `size` — wysokość najwyższego). */
+export function crystalCluster(context, x, y, size = 0.3, colors = CRYSTALS) {
+  crystalShard(context, x - size * 0.32, y, size * 0.62, colors[1 % colors.length], -0.35);
+  crystalShard(context, x + size * 0.34, y, size * 0.55, colors[2 % colors.length], 0.4);
+  crystalShard(context, x, y, size, colors[0], 0);
+}
+
+/**
+ * Latarenka-ćma na słupku (x, y — podstawa słupka): szybka z niebieskawym światłem i para pastelowych skrzydełek ćmy
+ * po bokach — nagroda za pierwszą wygraną z Ćmą Księżycową.
+ */
+export function mothLantern(context, x, y) {
+  roundRect(context, x - 0.025, y - 0.42, 0.05, 0.42, 0.02, "#5f5870", LINE * 0.6);
+  for (const side of [-1, 1]) {
+    ell(context, x + side * 0.15, y - 0.55, 0.12, 0.08, "#d9c8ff", LINE * 0.6, side * 0.5);
+    ell(context, x + side * 0.12, y - 0.45, 0.07, 0.05, "#ffd6ec", LINE * 0.5, side * -0.4);
+    ell(context, x + side * 0.16, y - 0.56, 0.03, 0.03, "#fff3a8", 0);
+  }
+  roundRect(context, x - 0.07, y - 0.62, 0.14, 0.18, 0.06, "#e6f6ff", LINE * 0.7);
+  ell(context, x, y - 0.53, 0.035, 0.05, "#8fd3ff", 0);
+  context.fillStyle = "rgba(143, 211, 255, 0.18)";
+  context.beginPath();
+  context.arc(x, y - 0.53, 0.3, 0, TAU);
+  context.fill();
+  // Czułki na daszku.
+  stroke(
+    context,
+    [
+      [x - 0.03, y - 0.62],
+      [x - 0.08, y - 0.72],
+    ],
+    INK,
+    0.018,
+  );
+  stroke(
+    context,
+    [
+      [x + 0.03, y - 0.62],
+      [x + 0.08, y - 0.72],
+    ],
+    INK,
+    0.018,
+  );
+}
+
+/** Wagonik z kryształami na kawałku toru (x, y — środek podstawy) — prezent kózki-górniczki. */
+export function mineCart(context, x, y) {
+  shadow(context, x, y, 0.7, 0.1);
+  // Tor: dwie szyny i podkłady.
+  for (const dx of [-0.55, -0.2, 0.15, 0.5])
+    roundRect(context, x + dx, y - 0.1, 0.1, 0.14, 0.02, "#a8743f", LINE * 0.5);
+  roundRect(context, x - 0.75, y - 0.08, 1.5, 0.05, 0.02, "#8a93a6", LINE * 0.5);
+  // Kryształy wystające z wagonika.
+  crystalCluster(context, x - 0.12, y - 0.5, 0.34);
+  crystalShard(context, x + 0.22, y - 0.5, 0.24, CRYSTALS[3], 0.3);
+  // Skrzynia wagonika (trapez) z nitami.
+  poly(
+    context,
+    [
+      [x - 0.5, y - 0.55],
+      [x + 0.5, y - 0.55],
+      [x + 0.4, y - 0.18],
+      [x - 0.4, y - 0.18],
+    ],
+    "#b07a52",
+    LINE * 0.8,
+  );
+  roundRect(context, x - 0.52, y - 0.6, 1.04, 0.08, 0.03, "#8a5a3c", LINE * 0.6);
+  for (const dx of [-0.32, 0, 0.32]) ell(context, x + dx, y - 0.38, 0.025, 0.025, "#f4c542", 0);
+  shine(context, x - 0.3, y - 0.48, 0.08, 0.03, 0, 0.5);
+  // Kółka.
+  for (const dx of [-0.28, 0.28]) {
+    ell(context, x + dx, y - 0.14, 0.1, 0.1, "#5f5870", LINE * 0.7);
+    ell(context, x + dx, y - 0.14, 0.035, 0.035, "#c9c3d3", 0);
+  }
+}
+
+/** Białe kropki na dachu-grzybku (trójkąt `roof` — [lewy okap, szczyt, prawy okap]). */
+export function mushroomSpots(context, roof) {
+  const [[lx, ly], [px, py], [rx]] = roof;
+  const h = ly - py;
+  const spots = [
+    [0.5, 0.25, 0.13],
+    [0.32, 0.55, 0.11],
+    [0.68, 0.55, 0.12],
+    [0.18, 0.82, 0.09],
+    [0.82, 0.82, 0.1],
+    [0.5, 0.75, 0.08],
+  ];
+  for (const [fx, fy, r] of spots) {
+    const yy = py + fy * h;
+    const half = ((rx - lx) / 2) * fy;
+    ell(context, px - half + fx * half * 2, yy, r, r * 0.8, "#fffaf2", LINE * 0.5);
+  }
+}
+
+/** Kryształowa lampa stojąca (x, y — podstawa): nóżka i kępka kryształów, która świeci na niebiesko. */
+export function crystalLamp(context, x, y) {
+  shadow(context, x, y + 0.02, 0.16, 0.05);
+  roundRect(context, x - 0.12, y - 0.06, 0.24, 0.06, 0.03, "#8a93a6", LINE * 0.6);
+  stroke(
+    context,
+    [
+      [x, y - 0.04],
+      [x, y - 0.42],
+    ],
+    INK,
+    0.04,
+  );
+  context.fillStyle = "rgba(143, 211, 255, 0.2)";
+  context.beginPath();
+  context.arc(x, y - 0.58, 0.5, 0, TAU);
+  context.fill();
+  crystalCluster(context, x, y - 0.42, 0.34);
+}
+
+/** Tapeta F13 (x — lewy brzeg, w × h): kryształki (jasny błękit) albo galaktyka (granat, gwiazdki i planety). */
+export function wallpaperPattern(context, kind, x, w, h) {
+  if (kind === "tapeta:krysztalki") {
+    for (let row = 0; row < h * 2; row += 1)
+      for (let column = 0; column < w * 2; column += 1) {
+        const px = x + column * 0.5 + (row % 2 ? 0.25 : 0) + 0.12;
+        const py = row * 0.5 + 0.32;
+        crystalShard(context, px, py, 0.12, CRYSTALS[(row + column) % CRYSTALS.length], 0);
+      }
+    return true;
+  }
+  if (kind === "tapeta:galaktyka") {
+    for (let row = 0; row < h * 3; row += 1)
+      for (let column = 0; column < w * 3; column += 1) {
+        const seed = (row * 31 + column * 17) % 23;
+        const px = x + column / 3 + (seed % 5) * 0.04;
+        const py = row / 3 + ((seed * 7) % 5) * 0.03;
+        if (seed % 7 === 0) star(context, px, py, 0.05, 5, 0.45, "#fff3a8", 0);
+        else if (seed % 3 === 0) ell(context, px, py, 0.015, 0.015, "#ffffff", 0);
+      }
+    for (let index = 0; index * 2.2 < w; index += 1) {
+      const px = x + 0.9 + index * 2.2;
+      const py = 0.5 + (index % 2) * 0.7;
+      const color = ["#ff9d4d", "#8fd3ff", "#c6a6ff"][index % 3];
+      ell(context, px, py, 0.16, 0.16, color, LINE * 0.5);
+      if (index % 2 === 0) ell(context, px, py, 0.28, 0.06, null, LINE * 0.5, -0.3);
+      shine(context, px - 0.06, py - 0.06, 0.04, 0.03, 0, 0.6);
+    }
+    return true;
+  }
+  return false;
+}
+
+/** Dywan F13 (x, y — lewy górny róg, w × h): księżycowy z ćmą albo tęczowy (koła). → czy narysowany. */
+export function rugPattern(context, kind, x, y, w, h) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  if (kind === "dywan:teczowy") {
+    RAINBOW.forEach((color, index) => {
+      const k = 1 - index / RAINBOW.length;
+      ell(context, cx, cy, (w / 2) * k, (h / 2) * k, color, index ? 0 : LINE);
+    });
+    ell(context, cx, cy, w * 0.08, h * 0.08, "#fffaf2", 0);
+    return true;
+  }
+  if (kind === "dywan:ksiezycowy") {
+    ell(context, cx, cy, w / 2, h / 2, "#3d4a8a");
+    ell(context, cx, cy, w / 2 - 0.08, h / 2 - 0.08, null, LINE * 0.5);
+    // Sierp księżyca.
+    ell(context, cx - w * 0.22, cy, 0.26, 0.26, "#fff3a8", LINE * 0.5);
+    ell(context, cx - w * 0.22 + 0.1, cy - 0.05, 0.22, 0.22, "#3d4a8a", 0);
+    // Ćmuszka.
+    for (const side of [-1, 1])
+      ell(context, cx + w * 0.16 + side * 0.13, cy, 0.13, 0.09, "#d9c8ff", LINE * 0.5, side * 0.5);
+    ell(context, cx + w * 0.16, cy, 0.05, 0.11, "#b48ce0", LINE * 0.5);
+    for (const [dx, dy] of [
+      [-0.5, -0.3],
+      [0.55, 0.32],
+      [-0.1, 0.4],
+      [0.75, -0.3],
+    ])
+      star(context, cx + dx * (w / 2), cy + dy * (h / 2), 0.05, 5, 0.45, "#fff3a8", 0);
+    return true;
+  }
+  return false;
+}

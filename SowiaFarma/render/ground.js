@@ -227,6 +227,8 @@ export const ROOF_COLORS = Object.freeze({
   "dach:niebieski": Object.freeze({ roof: "#5b8fe2", roofDark: "#4673c0" }),
   "dach:zielony": Object.freeze({ roof: "#5cb85f", roofDark: "#43984a" }),
   "dach:fioletowy": Object.freeze({ roof: "#9b6ddb", roofDark: "#7d52bd" }),
+  // F13 (Sowi Butik): czerwony kapelusz grzybka w białe kropki, bez dachówek.
+  "dach:grzybek": Object.freeze({ roof: "#e8465a", roofDark: "#c23a4c", spots: true }),
 });
 
 /** Kolory dachu domu według personalizacji. */
@@ -310,10 +312,12 @@ export function drawFarmDecor(context, scene, state) {
   const decor = state?.decor || {};
   if (decor.latarenki) {
     const rows = [...scene.pathRows].sort((a, b) => a - b);
+    // Latarenki-ćmy (F13, nagroda za pierwszą wygraną z bossem) albo zwykłe latarenki.
+    const draw = decor.latarenki === "latarenki:cmy" ? decorArt.mothLantern : lantern;
     for (let x = 1; x < scene.w; x += 3) {
       if (x >= scene.roadColumns[0] && x <= scene.roadColumns[1]) continue;
-      lantern(context, x + 0.5, rows[0] + 0.12);
-      lantern(context, x + 0.5, rows[rows.length - 1] + 1.0);
+      draw(context, x + 0.5, rows[0] + 0.12);
+      draw(context, x + 0.5, rows[rows.length - 1] + 1.0);
     }
   }
   if (decor.wiatraczki) {
@@ -344,6 +348,7 @@ export function drawFarmDecor(context, scene, state) {
   if (decor.rabatka) for (let row = 17; row <= 19; row += 1) decorArt.flowerBed(context, 10.05, 10.95, row + 0.95);
   if (decor.plac === "plac:fontanna") decorArt.fountain(context, 19.5, 19.95);
   else if (decor.plac === "plac:posag") decorArt.owlStatue(context, 19.5, 19.95);
+  else if (decor.plac === "plac:wagonik") decorArt.mineCart(context, 19.5, 19.95);
   if (decor.tabliczka && greenhouse)
     decorArt.signBoard(context, greenhouse.x + 0.9, greenhouse.y + greenhouse.h + 0.85, "Szklarnia Sówki");
   if (decor.rama === "rama:zlota" && greenhouse)
@@ -626,6 +631,10 @@ function drawForest(context, scene, x0, x1) {
 export function drawFence(context, scene, state, x0, x1) {
   const level = Math.min(FENCE_VISITS.length - 1, state.levels.plot || 0);
   const y = scene.fenceY;
+  // F13: Tęczowy płotek (Sowi Butik) — każda sztacheta (i kamień murku) w innym kolorze; Kryształowy płotek (rekord
+  // 10. poziomu) — jasnobłękitne sztachety z kryształkami (na murku — kryształki co drugi kafelek).
+  const rainbow = state?.decor?.plot === "plot:teczowy";
+  const crystals = state?.decor?.plot === "plot:krysztalowy";
   if (level === FENCE_VISITS.length - 1) {
     // Kamienny murek porośnięty kwiatami.
     for (let x = x0; x <= x1; x += 1) {
@@ -635,7 +644,21 @@ export function drawFence(context, scene, state, x0, x1) {
         [0.5, 0.5, 0.48],
         [0.25, 0.25, 0.52],
       ])
-        roundRect(context, x + dx, y + dy, w, 0.28, 0.1, hash(x, dx * 10, 31) < 0.5 ? COLORS.stone : "#d8d3e0", LINE);
+        roundRect(
+          context,
+          x + dx,
+          y + dy,
+          w,
+          0.28,
+          0.1,
+          rainbow
+            ? shade(decorArt.RAINBOW[(x + Math.round(dx * 4)) % decorArt.RAINBOW.length], 0.35)
+            : hash(x, dx * 10, 31) < 0.5
+              ? COLORS.stone
+              : "#d8d3e0",
+          LINE,
+        );
+      if (crystals && x % 2 === 0) decorArt.crystalShard(context, x + 0.5, y + 0.3, 0.26, decorArt.CRYSTALS[x % 4]);
       if (hash(x, y, 32) < 0.5) {
         leaf(context, x + 0.3, y + 0.28, 0.16, 0.06, -0.8, "#5cb85f", { vein: false });
         meadowFlower(context, x + 0.62, y + 0.24, 0.06, hash(x, y, 33) < 0.5 ? "#ff9fb2" : "#fff3a8");
@@ -659,9 +682,10 @@ export function drawFence(context, scene, state, x0, x1) {
       context.translate(x + offset, y + 0.92);
       if (broken) context.rotate(0.28);
       const height = broken ? 0.5 : level === 2 ? 0.82 : 0.78;
+      const post = rainbow ? decorArt.RAINBOW[(x * 2 + (offset > 0.5 ? 1 : 0)) % decorArt.RAINBOW.length] : color;
       if (level === 1) {
         // Płot z patyków: nieregularne patyki ze sznurkiem.
-        roundRect(context, -0.05, -height - hash(x, offset * 10, 34) * 0.08, 0.1, height, 0.05, color, LINE * 0.8);
+        roundRect(context, -0.05, -height - hash(x, offset * 10, 34) * 0.08, 0.1, height, 0.05, post, LINE * 0.8);
       } else {
         context.beginPath();
         context.moveTo(-0.08, 0);
@@ -670,8 +694,10 @@ export function drawFence(context, scene, state, x0, x1) {
         context.lineTo(0.08, -height + 0.08);
         context.lineTo(0.08, 0);
         context.closePath();
-        fillStroke(context, color, LINE * 0.8);
+        fillStroke(context, post, LINE * 0.8);
       }
+      if (crystals && !broken && offset < 0.5)
+        decorArt.crystalShard(context, 0, -height + 0.02, 0.2, decorArt.CRYSTALS[x % 4]);
       context.restore();
     }
     if (level === 1) {
@@ -1151,7 +1177,8 @@ function drawHouse(context, building, state) {
   ];
   const colors = roofOf(state);
   poly(context, roof, colors.roof, LINE * 1.2);
-  shingles(context, roof, colors.roof, 4, y + 0.12, y + 1.72);
+  if (colors.spots) decorArt.mushroomSpots(context, roof);
+  else shingles(context, roof, colors.roof, 4, y + 0.12, y + 1.72);
   // Zimą — czapa śniegu na dachu (okienko strychu wygląda spod śniegu) i sople pod okapem.
   roofSnowCap(context, roof, { depth: 0.66 });
   roundRect(context, x - 0.16, y + 1.62, w + 0.32, 0.16, 0.08, colors.roofDark, LINE);

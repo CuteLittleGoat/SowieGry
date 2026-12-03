@@ -371,6 +371,9 @@ test("wydarzenia: boss (skrzynia, amulet, Iskierka), kózka, źródełko, zagadk
   const boss = defeatBoss(state);
   assert.ok(boss.ok);
   assert.equal(boss.variant, "Ćma Księżycowa");
+  // F13: pierwsza wygrana z bossem — ozdoba Latarenki-ćmy (od razu u Sówki, nie w łupach).
+  assert.equal(boss.decor, "latarenki:cmy");
+  assert.ok(state.decor.owned.includes("latarenki:cmy"));
   assert.ok(mineOf(state).run.gear.length === 1 && GEAR[mineOf(state).run.gear[0]].boss);
   assert.equal(currentLevel(state).ladder.open, true);
   assert.equal(mineOf(state).run.offer.choices.length, 3);
@@ -382,14 +385,14 @@ test("wydarzenia: boss (skrzynia, amulet, Iskierka), kózka, źródełko, zagadk
   // Iskierki tylko dla klasy Sówki.
   for (const id of sparkChoices(state)) assert.ok(SPARKS[id].classes.includes("czarodziejka"));
   withEvent(state, "kozka");
-  assert.ok(goatSaved(state).ok);
+  assert.equal(goatSaved(state).decor, "plac:wagonik");
   assert.equal(mineOf(state).run.goats, 1);
   withEvent(state, "zrodelko");
   hurt(state, 3);
   assert.equal(drinkSpring(state).hp, runStats(state).maxHp);
   withEvent(state, "zagadka", { order: ["lisc", "gwiazda", "ksiezyc", "krysztal"] });
   assert.equal(solvePuzzle(state, ["gwiazda", "lisc", "ksiezyc", "krysztal"]).reason, "zla-kolejnosc");
-  assert.ok(solvePuzzle(state, ["lisc", "gwiazda", "ksiezyc", "krysztal"]).ok);
+  assert.equal(solvePuzzle(state, ["lisc", "gwiazda", "ksiezyc", "krysztal"]).decor, "lampa:krysztal");
   const result = finishRun(state);
   assert.equal(result.bosses, 1);
   assert.equal(result.goats, 1);

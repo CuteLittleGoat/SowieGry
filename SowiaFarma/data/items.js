@@ -182,6 +182,17 @@ export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]
 
 // Meble i ozdoby domu (rozdz. 13.6, Przytulne Gniazdko). `spanie` — miejsce do spania (czysto ozdobne, każde z inną
 // animacją zasypiania), `cozy` — punkty Przytulności domu.
+//
+// Skąd ozdoba (etap F13; uwaga właściciela z 2026-12-03: „Zrób tak, żeby był balans w ozdobach. Część jako nagrody za
+// walkę, część za Dziupaki a część za Wypluffki. Wędrowni NPC (którzy mają być dodani później) też mogą sprzedawać
+// unikatowe przedmioty kosmetyczne.”) — pole `source` (domyślnie "dziupaki" — kupno w Gniazdku za `price`):
+// - "walka" — nagroda z wypraw (`price: null`); `reward` mówi za co: { from: "boss" } — kolejne zwycięstwa nad bossem,
+//   { from: "zagadka" } — kolejne skrzynie-zagadki, { from: "kozka" } — uratowana kózka, { from: "rekord", depth } —
+//   rekord głębokości. Kolejność nagród jednego rodzaju = kolejność w tym katalogu (DECOR_REWARDS);
+// - "wypluffki" — z Sowiego Butiku (`price: null`, `butik` — identyfikator rzeczy w shared/meta/wypluffki.js);
+//   Farma dopisuje ją przy wejściu, gdy rzecz jest w dzienniku zakupów portfela (`kupione`);
+// - "wedrowiec" — od wędrownych kupców (etap 3, Analiza 9, rozdz. 10.7) — jeszcze żadnej.
+// Ozdoby za Wypluffki i z wypraw mają tyle Przytulności, co podobne za Dziupaki (bez przewagi za Wypluffki).
 export const DECOR = Object.freeze({
   "spanie:lozko": { slot: "spanie", name: "Łóżko", price: 0, cozy: 1 },
   "spanie:galaz": { slot: "spanie", name: "Gałąź do spania", price: 300, cozy: 3 },
@@ -194,6 +205,55 @@ export const DECOR = Object.freeze({
   "dywan:marchewki": { slot: "dywan", name: "Dywan w marchewki", price: 300, cozy: 2 },
   "dywan:okragly": { slot: "dywan", name: "Okrągły dywan", price: 300, cozy: 2 },
   "lampa:dynia": { slot: "lampa", name: "Lampa-dynia", price: 500, cozy: 3 },
+  // F13 — dom: nagrody z wypraw i rzeczy z Sowiego Butiku.
+  "spanie:galaz-zlota": {
+    slot: "spanie",
+    name: "Gałąź ze złotymi liśćmi",
+    price: null,
+    cozy: 3,
+    source: "wypluffki",
+    butik: "farma:galaz-zlota",
+  },
+  "tapeta:krysztalki": {
+    slot: "tapeta",
+    name: "Tapeta w kryształki",
+    price: null,
+    cozy: 3,
+    source: "walka",
+    reward: { from: "zagadka" },
+  },
+  "tapeta:galaktyka": {
+    slot: "tapeta",
+    name: "Tapeta-galaktyka",
+    price: null,
+    cozy: 3,
+    source: "wypluffki",
+    butik: "farma:tapeta-galaktyka",
+  },
+  "dywan:ksiezycowy": {
+    slot: "dywan",
+    name: "Księżycowy dywan z ćmą",
+    price: null,
+    cozy: 3,
+    source: "walka",
+    reward: { from: "boss" },
+  },
+  "dywan:teczowy": {
+    slot: "dywan",
+    name: "Tęczowy dywan",
+    price: null,
+    cozy: 2,
+    source: "wypluffki",
+    butik: "farma:dywan-teczowy",
+  },
+  "lampa:krysztal": {
+    slot: "lampa",
+    name: "Kryształowa lampa",
+    price: null,
+    cozy: 4,
+    source: "walka",
+    reward: { from: "zagadka" },
+  },
   // Farma (rozdz. 13.6; etap F8): kolor dachu domu, ścieżki, latarenki przy ścieżce, wiatraczki na płocie i budka dla
   // ptaków na drzewie (ironicznie — nie dla gołębi). `place: "farma"` — widać je na farmie, nie w domu; Przytulności
   // domu nie dodają.
@@ -205,26 +265,112 @@ export const DECOR = Object.freeze({
   "latarenki:sowy": { slot: "latarenki", name: "Latarenki przy ścieżce", price: 500, cozy: 0, place: "farma" },
   "wiatraczki:kolorowe": { slot: "wiatraczki", name: "Wiatraczki na płocie", price: 350, cozy: 0, place: "farma" },
   "budka:ptaki": { slot: "budka", name: "Budka dla ptaków (nie dla gołębi!)", price: 300, cozy: 0, place: "farma" },
+  // F13 — farma: nagrody z wypraw i rzeczy z Sowiego Butiku.
+  "dach:grzybek": {
+    slot: "dach",
+    name: "Dach-grzybek",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wypluffki",
+    butik: "farma:dom-grzybek",
+  },
+  "latarenki:cmy": {
+    slot: "latarenki",
+    name: "Latarenki-ćmy przy ścieżce",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "walka",
+    reward: { from: "boss" },
+  },
+  "plot:krysztalowy": {
+    slot: "plot",
+    name: "Kryształowy płotek",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "walka",
+    reward: { from: "rekord", depth: 10 },
+  },
+  "plot:teczowy": {
+    slot: "plot",
+    name: "Tęczowy płotek",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wypluffki",
+    butik: "farma:plot-teczowy",
+  },
+  "plac:wagonik": {
+    slot: "plac",
+    name: "Wagonik z kryształami",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "walka",
+    reward: { from: "kozka" },
+  },
   // Etap F12 (uwaga właściciela z 2026-12-03: „Dodaj więcej elementów customizacyjnych na farmie, szklarni i w mieście.”).
   // Farma:
   "plot:bialy": { slot: "plot", name: "Biały płotek", price: 450, cozy: 0, place: "farma" },
   "plot:niebieski": { slot: "plot", name: "Niebieski płotek", price: 450, cozy: 0, place: "farma" },
   "plot:rozowy": { slot: "plot", name: "Różowy płotek", price: 450, cozy: 0, place: "farma" },
   "skrzynka:czerwona": { slot: "skrzynka", name: "Czerwona skrzynka na listy", price: 250, cozy: 0, place: "farma" },
-  "skrzynka:sowa": { slot: "skrzynka", name: "Skrzynka na listy — sówka", price: 600, cozy: 0, place: "farma" },
+  "skrzynka:sowa": {
+    slot: "skrzynka",
+    name: "Skrzynka na listy — sówka",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wypluffki",
+    butik: "farma:skrzynka-sowka",
+  },
   "lawka:drewniana": { slot: "lawka", name: "Ławka przy domu", price: 500, cozy: 0, place: "farma" },
   "karmnik:sikorki": { slot: "karmnik", name: "Karmnik dla sikorek", price: 350, cozy: 0, place: "farma" },
-  "plac:fontanna": { slot: "plac", name: "Fontanna z sówką", price: 2500, cozy: 0, place: "farma" },
-  "plac:posag": { slot: "plac", name: "Posąg sowy", price: 1800, cozy: 0, place: "farma" },
+  "plac:fontanna": {
+    slot: "plac",
+    name: "Fontanna z sówką",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wypluffki",
+    butik: "farma:fontanna-sowka",
+  },
+  "plac:posag": {
+    slot: "plac",
+    name: "Posąg sowy",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "walka",
+    reward: { from: "boss" },
+  },
   "hustawka:drzewo": { slot: "hustawka", name: "Huśtawka na drzewie", price: 700, cozy: 0, place: "farma" },
-  "girlanda:swiatla": { slot: "girlanda", name: "Girlanda świateł na płocie", price: 800, cozy: 0, place: "farma" },
+  "girlanda:swiatla": {
+    slot: "girlanda",
+    name: "Girlanda świateł na płocie",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wypluffki",
+    butik: "farma:girlanda-swiatla",
+  },
   "rabatka:kwiaty": { slot: "rabatka", name: "Rabatka kwiatów przy drodze", price: 400, cozy: 0, place: "farma" },
   "wycieraczka:sowa": { slot: "wycieraczka", name: "Wycieraczka z sówką", price: 150, cozy: 0, place: "farma" },
   "choragiewki:farma": { slot: "choragiewki", name: "Chorągiewki nad ścieżką", price: 500, cozy: 0, place: "farma" },
   // Szklarnia (rama — na farmie, reszta — w środku):
   "rama:mietowa": { slot: "rama", name: "Miętowa rama szklarni", price: 600, cozy: 0, place: "szklarnia" },
   "rama:rozowa": { slot: "rama", name: "Różowa rama szklarni", price: 600, cozy: 0, place: "szklarnia" },
-  "rama:zlota": { slot: "rama", name: "Złota rama szklarni", price: 1500, cozy: 0, place: "szklarnia" },
+  "rama:zlota": {
+    slot: "rama",
+    name: "Złota rama szklarni",
+    price: null,
+    cozy: 0,
+    place: "szklarnia",
+    source: "walka",
+    reward: { from: "zagadka" },
+  },
   "lampki:szklarnia": { slot: "lampki", name: "Lampki pod dachem szklarni", price: 500, cozy: 0, place: "szklarnia" },
   "podloga:deski": { slot: "podloga", name: "Drewniana podłoga w szklarni", price: 700, cozy: 0, place: "szklarnia" },
   "podloga:kafelki": { slot: "podloga", name: "Kafelki w kratkę w szklarni", price: 700, cozy: 0, place: "szklarnia" },
@@ -261,7 +407,57 @@ export const DECOR = Object.freeze({
   },
   "lawka-port:sowka": { slot: "lawka-port", name: "Ławka Sówki w porcie", price: 700, cozy: 0, place: "miasto" },
   "latarnie:kwiaty": { slot: "latarnie", name: "Latarnie z koszami kwiatów", price: 1200, cozy: 0, place: "miasto" },
+  // F13 — Sowiogród: nagroda z wypraw.
+  "donice:krysztaly": {
+    slot: "donice",
+    name: "Kryształy w donicach Sowiogrodu",
+    price: null,
+    cozy: 0,
+    place: "miasto",
+    source: "walka",
+    reward: { from: "rekord", depth: 20 },
+  },
 });
+
+// Źródła ozdób (F13) — podpis w Przytulnym Gniazdku.
+export const DECOR_SOURCES = Object.freeze({
+  dziupaki: Object.freeze({ label: "Za Dziupaki" }),
+  walka: Object.freeze({ label: "Nagroda z wypraw" }),
+  wypluffki: Object.freeze({ label: "Z Sowiego Butiku (Wypluffki)" }),
+  wedrowiec: Object.freeze({ label: "Od wędrownych kupców" }),
+});
+
+/** Skąd jest ozdoba `key`: "dziupaki" (domyślnie), "walka", "wypluffki" albo "wedrowiec". */
+export const decorSource = (key) => DECOR[key]?.source || "dziupaki";
+
+// Nagrody z wypraw (F13): rodzaj nagrody → ozdoby w kolejności zdobywania (pierwsza — ta, którą widać od razu na
+// farmie). Każda ozdoba „walka” jest tu dokładnie raz (test farma-ozdoby).
+export const DECOR_REWARDS = Object.freeze({
+  boss: Object.freeze(["latarenki:cmy", "dywan:ksiezycowy", "plac:posag"]),
+  zagadka: Object.freeze(["lampa:krysztal", "tapeta:krysztalki", "rama:zlota"]),
+  kozka: Object.freeze(["plac:wagonik"]),
+  rekord: Object.freeze(["plot:krysztalowy", "donice:krysztaly"]),
+});
+
+/** Podpowiedź w Gniazdku, jak zdobyć ozdobę z wypraw („Nagroda: pokonaj Ćmę Księżycową”). */
+export function rewardHint(key) {
+  const reward = DECOR[key]?.reward;
+  if (!reward) return "";
+  if (reward.from === "boss") return "pokonaj Ćmę Księżycową";
+  if (reward.from === "zagadka") return "otwórz skrzynię-zagadkę";
+  if (reward.from === "kozka") return "uratuj kózkę przed pająkami";
+  if (reward.from === "rekord") return `zejdź na ${reward.depth}. poziom wypraw`;
+  return "";
+}
+
+// Ozdoby z Sowiego Butiku: identyfikator rzeczy w Butiku → klucz ozdoby.
+export const DECOR_BUTIK = Object.freeze(
+  Object.fromEntries(
+    Object.entries(DECOR)
+      .filter(([, info]) => info.butik)
+      .map(([key, info]) => [info.butik, key]),
+  ),
+);
 export const DECOR_SLOTS = Object.freeze([
   "spanie",
   "tapeta",
