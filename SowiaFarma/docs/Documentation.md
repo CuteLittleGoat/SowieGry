@@ -55,7 +55,7 @@ SowiaFarma/
   data/scenes.js        wnętrza: dom (pokoje według poziomu) i szklarnia (stoły, palmiarnia, staw) — sceny jak farma
   data/town.js          ulica Sowiogrodu: sklepy, tablica, port z pomostem, stragan, humbak
   data/mine.js          kopalnia (K1): strefy, kamienie, kilof, skamieniałości, ćmy i pająki, boss, wydarzenia, klasy,
-                        ekwipunek, mikstury, Iskierki wyprawy, skrzynki, kózka, omdlenie
+                        ekwipunek, mikstury, Iskierki wyprawy, skrzynki, kózka, omdlenie; miejsca wypraw i Ciemny Las (K5b)
   sim/bag.js            plecak i skrzynia (stosy do 99)
   sim/areas.js          miejsca uprawy w zapisie (siatki i miejsca nazwane)
   sim/actions.js        czynności na kafelkach, automatyczne narzędzie, obszar, narzędzia za Wypluffki
@@ -86,6 +86,8 @@ SowiaFarma/
   render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla,
                         łupy z kopalni (K2)
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
+  render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
+                        śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
   render/art/outfits.js stroje klas na Sówce i ikony ekwipunku kopalni (K2)
   render/art/decor.js   ozdoby z Gniazdka (F12): ławka, karmnik, fontanna, posąg, huśtawka, girlandy, rabatka, wycieraczka,
                         skrzynka-sówka, zegar, tabliczka, kosze na latarniach, wzory podłogi szklarni; F13: kryształki,
@@ -2055,6 +2057,214 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
 - Haki testów: `mineEvent(kind, extra)` (wydarzenie na bieżącym poziomie, poziom od nowa), `mineBossHp(hp)`,
   `mineGoatLeft(s)`; `mineFight()` podaje też `dust`, `goat { hp, max, left, done }`, `phase` i `charge` przeciwników.
 
+## 9j. Miejsca wypraw — Ciemny Las (etap K5b)
+
+Od K5b Przedsionek jest wspólny dla kilku miejsc wypraw (Analiza 9, rozdz. 3.7 — uwaga właściciela z 2026-12-03):
+Sówka wybiera na **drogowskazie**, dokąd idzie dziś (dalej jedna wyprawa dziennie). Ten sam silnik poziomów i walki;
+każde miejsce ma własne strefy (tło, przeszkody), przeciwników, łupy, bossa i rekord głębokości. W grze jest
+**Ciemny Las** (otwiera go rekord −10 w kopalni); Górska Grota i Lochy pod starym zamkiem stoją na drogowskazie
+z kłódką i napisem „wkrótce”. Szkodniki lasu są w stylu „cute” (rozdz. 4.8) — nikt nie ginie, przepędzony szkodnik
+zwija się / chowa i ucieka.
+
+### 9j.1. Katalog (`data/mine.js`, `data/items.js`)
+
+- `PLACES` (zamrożone): `kopalnia { name: "Stara kopalnia", short: "rudy, kryształy, skamieniałości", open: 0, boss:
+"Ćma Księżycowa" }`, `las { name: "Ciemny Las", short: "szyszki, żołędzie, grzyby, piórka", open: 10, boss:
+"Królowa Bielinków" }`, `grota { name: "Górska Grota", short: "kryształy, rudy, górskie zioła", open: 20, boss:
+"Turkuć Olbrzym", soon: true }`, `lochy { name: "Lochy pod starym zamkiem", short: "dawne monety, skrzynie, ozdoby
+z zamku", open: 30, boss: "Królowa Mszyc", soon: true }`. `open` — rekord w kopalni potrzebny do otwarcia, `soon` —
+  jeszcze nie w grze. `PLACE_IDS = Object.keys(PLACES)` (kolejność: kopalnia, las, grota, lochy).
+- `FOREST_ZONES` — trzy strefy lasu co 10 poziomów (potem od nowa z „II”), `rocks` — wagi przeszkód: `paprocie`
+  „Paprociowy gąszcz” `{ krzak: 45, pniak: 25, swierczyna: 20, dziupla: 10 }`, `swietliki` „Polana świetlików”
+  `{ krzak: 35, pniak: 20, swierczyna: 20, "pniak-opienki": 15, dziupla: 10 }`, `mglisty` „Mglisty bór” `{ krzak: 30,
+pniak: 25, swierczyna: 15, "pniak-opienki": 15, dziupla: 15 }`. `FOREST_MUSHROOMS = ["grzyb:prawdziwek",
+"grzyb:maslak", "grzyb:kurka"]`.
+- `ROCKS` — przeszkody lasu (`place: "las"`; Sówka rozgarnia je tym samym kilofem, `rockHits` liczy tak samo):
+  `krzak` „Krzak” (`hits` 2, `pick` 0, `drop: null` — jak zwykły kamień), `pniak` „Pniak z żołędziami” (3, 0,
+  `las:zoladz`), `swierczyna` „Świerczek z szyszkami” (3, 0, `las:szyszka`), `dziupla` „Pień z dziuplą” (3, 0,
+  `las:piorko`), `pniak-opienki` „Pniak z opieńkami” (3, `pick` 1 — miedziany kilof, `grzyb:opienka`).
+- `PLAIN_DROPS` — do tego `forestMushroom: 0.12` i `forestSeed: 0.06` (krzak w lesie: zamiast skamieniałości grzyb
+  leśny, nasiona częściej).
+- `FOES` — szkodniki lasu (`place: "las"`): `mszyca` „Mszyca” (`hp` 1, `damage` 1, `speed` 1,8, `from` 1, `weight`
+  35, `group: true`, `breed: 6` — po 6 s przyprowadza siostrę), `slimak` „Ślimak” (6, 1, 0,45, 1, 20, `shell: 1.5` —
+  po trafieniu 1,5 s w muszelce, `slime: true` — zostawia śluz), `gasienica` „Gąsienica bielinka” (3, 1, 1, 1, 30,
+  `wave: true` — pełznie falami), `cma-bukszpanowa` „Ćma bukszpanowa” (4, 1, 1,2, `from` 5, 20 — lata jak ćmy).
+  `foePlace(id)` → `FOES[id].place || "kopalnia"`. `MOTH_IDS` — tylko zwykli przeciwnicy kopalni (`weight > 0`
+  i `foePlace === "kopalnia"`), `PLACE_FOES = { kopalnia: [...], las: ["mszyca", "slimak", "gasienica",
+"cma-bukszpanowa"] }` (zwykli przeciwnicy z wagą > 0 każdego miejsca).
+- `PLACE_BOSS` — boss każdego miejsca: `kopalnia { summon: "pylek", variants: BOSS.variants }`, `las { summon:
+"gasienica", variants: ["Królowa Bielinków", "Królowa Cytrynków", "Królowa Modraszków", "Królowa Pawików"] }`.
+  Walka bossa ta sama (fazy, siły z `foeHp("boss")`, szarża — rozdz. 9i.1); inny wygląd, pomocnicy i kolory.
+- `EVENTS` — pole `places` (tylko w tych miejscach: `komnata` — `["kopalnia"]`, Kryształowej komnaty w lesie nie ma)
+  i pole `las` (inna nazwa / napis w lesie): `boss` → „Królowa Bielinków” / „Liście szeleszczą… coś wielkiego
+  pełznie!”, `zrodelko` → „Leśne źródełko” / „Leśne źródełko — łyk leczy serduszka.”, `golab` → „Gołąb z listem
+  zabłądził w lesie.”, `zagadka` → „Na starym pniu są cztery znaki…”, `grzybowy-deszcz` (strefy `["grzybowa",
+"swietliki"]`) → „Grzybowy wysyp” / „Pod liśćmi wyrosło mnóstwo grzybów!”, `tunel` → „Zarośnięta ścieżka” /
+  „Drabina za krzakami — prowadzi niżej!”, `ciemny` → „Mroczny gąszcz” / „Tu jest bardzo ciemno… ale krzaki i pniaki
+  dają więcej.”. `eventInfo(id, place = "kopalnia")` → `{ ...EVENTS[id], ...EVENTS[id][place] }` albo `null`
+  (nieznane wydarzenie).
+- `zoneOf(level, place = "kopalnia")` — lista `FOREST_ZONES` dla lasu, inaczej `ZONES`; wynik ma też `place`.
+- `data/items.js` — `MINE_ITEMS`: `las:szyszka` „Szyszka” (3), `las:zoladz` „Żołądź” (3), `las:piorko` „Piórko” (8),
+  `grzyb:prawdziwek` „Prawdziwek” (9), `grzyb:maslak` „Maślak” (5), `grzyb:kurka` „Kurka” (6), `grzyb:opienka`
+  „Opieńki” (4) — wszystkie `place: "kwiaciarnia"` (Flora robi z nich wianki i bukiety); `MINE_KINDS` + `"las"`
+  (łupy lasu są łupami wypraw — `isMineItem`, ×1,5 przy sprzedaży jak inne).
+- `config.js` `REASONS["miejsce-zamkniete"]`: „Tam jeszcze nie można — najpierw rekord głębokości w kopalni (na
+  drogowskazie).”
+
+### 9j.2. Stan i wyprawa (`sim/mine.js`)
+
+- `defaultMine()` — `place: "kopalnia"` (wybrane miejsce) i `places: {}` (rekordy miejsc innych niż kopalnia:
+  `{ [id]: { best, runs, bosses } }`; rekord kopalni zostaje w `mine.best`, liczniki — w `mine.runs` i `mine.bosses`
+  razem dla wszystkich miejsc). `normalizeMine`: `place` — tylko miejsce w grze (`playable(id)`: jest w `PLACES`
+  i bez `soon`), inaczej „kopalnia”; `places` — `normalizePlaces` (tylko znane miejsca poza kopalnią, liczby ≥ 0).
+  `normalizeRun`: `run.place` — tak samo (stare zapisy — kopalnia).
+- `placeBest(mine, id)` — kopalnia: `mine.best`, inne: `mine.places[id].best` albo 0. `placeOpen(mine, id)` —
+  `playable(id) && mine.best ≥ PLACES[id].open`. `choosePlace(state, id)` → `{ ok }` (zapisuje `mine.place`) albo
+  `{ ok: false, reason }`: „nic-tu-nie-ma” (nieznane), „w-wyprawie”, „miejsce-zamkniete”.
+- `levelKey` — dla kopalni bez zmian (`farma:<ziarno>:kopalnia:<nr>:<poziom>`), dla lasu
+  `farma:<ziarno>:las:<nr>:<poziom>` (inne poziomy niż w kopalni).
+- `startRun(state, cls, place = mine.place || "kopalnia")` — zamknięte miejsce → „miejsce-zamkniete”; zapisuje
+  `mine.place`, `run.place`, a `run.bestBefore = placeBest(mine, place)` (rekord wyprawy liczy się w jej miejscu).
+- `descend` — w lesie rekord `mine.places.las.best` (tworzony `{ best: 0, runs: 0, bosses: 0 }`), bez ozdób za
+  głębokość (`awardDepthDecor` tylko w kopalni); w kopalni — jak było.
+- `rollEvent` — strefa `zoneOf(level, run.place)`, wydarzenie musi pasować do strefy (`zones`) i miejsca (`places`).
+- `generateLevel(key, levelNo, event, { chest, place })` — `level.place` i `level.zone.place`; w lesie: strefa z
+  `FOREST_ZONES`, przeszkoda „krzak” zamiast zwykłego kamienia (drabina pod krzakiem, Zarośnięta ścieżka, zapas
+  wag), przeciwnicy z `PLACE_FOES.las` (od `from`), grzyby leśne z `FOREST_MUSHROOMS` na każdym poziomie (0–2,
+  Polana świetlików 1–3, Grzybowy wysyp 8–12, arena bossa 0). `currentLevel` podaje `run.place`.
+- Łupy: `forestGoods(zone)` — łupy przeszkód strefy lasu z wagami; `bestOre` w lesie — `las:piorko` (prezenty kózki,
+  skrzynia bossa), `zoneOre` — losowy łup przeszkody, `zoneCrystal` — grzyb leśny (w lesie nie ma kryształów);
+  `plainDrops` w lesie — bryłka Dziupaków, grzyb leśny (`forestMushroom`), nasiona roślin z kopalni (`forestSeed`,
+  gdy są w katalogu), bez skamieniałości; `defeatBoss` — skamieniałość tylko poza lasem.
+- `bossVariant(state)` — warianty z `PLACE_BOSS[miejsce]`, licznik pokonanych w tym miejscu: kopalnia —
+  `mine.bosses` minus bossowie innych miejsc, las — `mine.places.las.bosses` (+ bossowie bieżącej wyprawy); co 3.
+  pokonanie następny kolor.
+- `finishRun` — kopalnia: `mine.best`; inne miejsce: `places[id].best`, `runs + 1`, `bosses + run.bosses`;
+  `mine.bosses` i `mine.runs` liczą wszystkie miejsca; `mine.last.place`.
+- Strojenie (symulacja walki poziomów 1–20 lasu i kopalni, sprzęt startowy): las nieco łagodniejszy od kopalni na tej samej
+  głębokości (mniej ran), Królowa Bielinków — jak Ćma Księżycowa.
+
+### 9j.3. Walka ze szkodnikami (`sim/combat.js`)
+
+- `COMBAT`: `slimeEvery` 0,8 s, `slimeLife` 6 s, `slimeMax` 12 plam, `slimeSlow` 0,4 s, `shellArmor` 0,5.
+- `createCombat` — każdy przeciwnik ma `breedT: 0`, `bred: false`, `shellT: 0`, `slimeT: slimeEvery`; walka ma
+  `place` (z `level.place`, domyślnie kopalnia) i `slime: []`.
+- `hurtFoe` — ślimak (`shell`): pierwszy cios cały i `shellT = 1,5` (gdy szykował atak — wraca do pościgu), w muszelce
+  obrażenia × `shellArmor`. Zdarzenie `shooed` ma też `sister`.
+- `stepCombat` — gąsienica (`wave`): szybkość × `0,4 + 0,9 × max(0, sin(4t + phase))`; ślimak z `shellT > 0` stoi
+  i nie atakuje (`shellT` w dół); mszyca (`breed`), gdy już nie śpi (`state !== "idle"`), po `breed` s raz
+  przyprowadza siostrę: kąt losowy, 0,7 kafelka obok (ściana — w miejscu mszycy), `index = BOSS_INDEX + liczba
+przeciwników`, zdrowie `foeHp`, `state: "chase"`, `cd: 1`, `summoned: true` (bez łupów), `sister: true`, `bred:
+true` (bez własnych sióstr) → zdarzenie `breed { index }`; ślimak w ruchu co `slimeEvery` s zostawia plamę `{ x, y,
+life: slimeLife }` (najwyżej `slimeMax` — najstarsza znika). `stepSlime` (przed bossem): plamy bledną, Sówka bliżej
+  niż 0,45 × 0,35 od plamy → `combat.slow = max(slow, slimeSlow)` (szybkość Sówki × 0,5 — `owlSpeed` w `main.js`, jak po ćmie usypiającej),
+  zdarzenie `slime`, gdy właśnie weszła (`slow` było 0).
+- `stepBoss` — w fazie 2 wzywa pomocników `PLACE_BOSS[combat.place].summon` (las — gąsieniczki, z `bred: true`) →
+  `summon { count, kind }`. Listki Królowej to te same „obłoczki” (`dust`) co pyłek Ćmy — inne tylko rysowanie.
+
+### 9j.4. Grafiki (`render/art/forest.js`, nowy plik)
+
+Styl naklejek z `kit.js` (kontur `#3b2f4a`, pastele, białe połyski, oczka „cute”), wszystko w jednostkach kafelka.
+
+- `FOREST_ART` — kolory stref (`floor`, `floor2`, `litter`, `canopy`, `canopy2`, `trunk`, `bush`, `accent`):
+  paprocie `#8fa86a #86a062 #c98d5e #4f7a45 #5f8c52 #7a5236 #6fa05a #a8d88a`; swietliki `#7d9a6e #759266 #d9a066
+#3f6248 #4c7256 #6b4a34 #5f9060 #fff1a8`; mglisty `#8a9a92 #82928a #b39270 #435a5a #506868 #5f4a3e #6a8a7c
+#e8f0f4`. Listki ściółki: `#e8a04a`, `#d9734a`, `#f2c05a`, `#b8c86a`.
+- `paintForestFloor(context, x, y, zone)` — szachownica `floor`/`floor2`, 0–2 opadłe listki (`leaf` 0,14 × 0,05,
+  `hash` kafelka), kępka trawy (45%: trzy kreski 0,12 w odcieniu `shade(floor, −0,22)`), na Polanie świetlików (30%)
+  świetlik — poświata `#fff1a8` (promień 0,16) i kropka `#fffbe0`; w Mglistym borze (30%) — mgiełka (biała elipsa
+  0,42 × 0,09, krycie 0,45).
+- `paintForestWall(context, x, y, zone, { floorBelow, floorAbove, floorLeft, floorRight })` — tło `canopy`, kępka
+  korony `canopyClump` (trzy elipsy `canopy`/`canopy2`, czasem połysk); z ściółką poniżej — od przodu pień (0,2 ×
+  0,55, `trunk`), dwa krzaki `bush` u stóp i ozdoba strefy (paprocie — 4 liście `accent`, świetliki — dwie poświaty,
+  mgła — biała smuga); z ściółką powyżej / z boku — kontur krawędzi.
+- `paintForest(context, level, zone)` — cały poziom z `level.tiles` (podłoga — ściółka, reszta — ściana z sąsiadami).
+- Łupy: `forestMushroom(context, x, y, size, id)` (opieńki — kępka trzech miodowych kapeluszy `#d9a04a` na nóżkach
+  `#f3e2c0`; kurka — pomarańczowy lejek `#ffb347` z falbanką `#ffc76b` i żyłkami `#e8952e`; prawdziwek — pękata nóżka
+  `#f6ead2` i brązowy kapelusz `#8a5a34`; maślak — nóżka `#f2d98a` i błyszczący kapelusz `#c9873a`),
+  `paintPineCone` (elipsa `#a8743f` z łuseczkami `#c98d5e` i igiełką `#6fa05a`), `paintAcorn` (orzeszek `#d9a066`,
+  kapturek `#8a5a34` w kratkę `#6b4226`, ogonek), `paintJayFeather(x0, y0, x1, y1)` (liść `#6ab0e8`, trzy prążki
+  `#2a3a6a`, biała stosina `#f5f2fb`), `paintForestLoot(context, key)` — ikona łupu lasu w kwadracie 1 × 1 (cień
+  i rysunek; `false` — to nie łup lasu; `paintMineLoot` z `render/art/items.js` pyta ją najpierw),
+  `drawForestPickup(context, cx, cy, key)` — grzyb do zebrania (0,42).
+- `drawObstacle(context, cx, cy, kind, { zone, crack })` — krzak (trzy kule `bush` z czerwonymi jagódkami `#e8465a`),
+  świerczek (pień i trzy trójkąty `#4f8a5a` z dwiema szyszkami), pniak (słoje `#e8c79a`/`#d4ad7a`, dwa żołędzie),
+  pniak z opieńkami (kępka opieniek), pień z dziuplą (wyższy, dziupla `#2a1f2e` z piórkiem sójki); `crack` 0–1 —
+  krzak gubi 1–3 listki `#8ac06a`, drewno dostaje 1–3 pęknięcia.
+- Szkodniki: `drawPest(context, x, y, kind, { time, warn, flip, scared, reducedMotion, shell, sister, size })` —
+  rozmiar `PEST_SIZE` (mszyca 0,55, ślimak 0,85, gąsienica 0,8); `warn` — poświata `#fff6c4` i wykrzyknik (`warnMark`
+  — kółko `#fff6c4`, kreska i kropka `#e8465a`), `scared` — unosi się o 0,4 i blednie (krycie × (1 − 0,8 scared)),
+  gąsienica zwija się w kłębek, ślimak chowa w muszelkę. Mszyca `aphid` — zielona kropelka `#8ed16a` (siostra
+  jaśniejsza `#b8e88a`) z podskokiem `|sin 10t|`, czułkami, oczkami i rumieńcami `#ff9fb2`; ślimak `snail` —
+  stópka `#f4d9b8` z oczkami na czułkach i uśmiechem, muszelka `#ffc2d2` ze spiralą `#e86f9a` (schowany — tylko
+  muszelka i zamknięte oczka); gąsienica `caterpillar` — 5 segmentów `#8ed16a` (ostatni `#a3e07a`) z żółtymi
+  kropkami `#ffd43b` falujących `sin(6t − 0,9 i)`, główka z czapeczką z listka `#5fa04a`.
+- `drawSlime(context, x, y, life)` — plama `#bfe6ff` 0,3 × 0,12 z jaśniejszą `#d8f2ff` i połyskiem, krycie
+  `life × 0,75`. `drawLeafShot(context, x, y, { time, reducedMotion })` — wirujący listek `#8ed16a` z gwiazdką
+  `#fff6c4`.
+- `QUEEN_ART` — 4 kolory (`body`, `dots`, `wing`, `edge`, `spot`): Bielinków `#9ad66e #ffd43b #fbf8ef #3b2f4a
+#3b2f4a`, Cytrynków `#c2e06a #ffffff #fff07a #d9b82e #ff9d4d`, Modraszków `#8fd0c8 #bfe6ff #8fc3ff #4a6fd1
+#ffffff`, Pawików `#d99a7a #ffd43b #e8604a #5f3d26 #4dabf7`. `drawQueen(context, x, y, { variant, phase, charge,
+time, reducedMotion, size = 2,4, scared })` — fazy 1–2: wielka gąsienica (6 falujących segmentów, głowa
+  z koroną `crown` — `#f4c542` z różowym oczkiem `#ff6b9a`, w fazie 2 marsowe brwi), faza 3: motyl (dwie pary
+  skrzydeł `wing` z ciemnymi końcami `edge` i plamkami `spot`, machanie `0,8 + 0,2 sin 5t`, unosi się o 0,55 ×
+  rozmiar); poświata przed szarżą i w fazie 3; `scared` — odlatuje w górę i blednie.
+- `drawSignpost(context, cx, cy, places)` — słupek `#a8743f` z 4 deseczkami-strzałkami na przemian w prawo i w lewo
+  (kolor miejsca), zamknięte — złota kłódka `#f4c542`; listek `#6fa05a` na czubku.
+- `render/art/mine.js` `MOTH_ART["cma-bukszpanowa"]` — białe skrzydła `#fbf8ef` z brązową falbanką `#a07850`, plamki
+  `#c9a27a`, tułów `#f0e6d6`, rozmiar 0,75.
+
+### 9j.5. Sceny i rysowanie (`world/mine-scene.js`, `render/mine.js`)
+
+- `LOBBY.sign = { x: 2, y: 7 }` (po lewej, pod Skrzynią górniczą). `lobbyScene(state = null)` — `open`: miejsca
+  otwarte (`placeOpen`; bez stanu — tylko kopalnia), `sign`, `version: przedsionek:<otwarte po przecinku>` (otwarcie
+  lasu przerysowuje tło). `base(…, place)` — nazwa sceny poziomu w lesie „Ciemny Las”. `mineSpotAt` → `{ kind:
+"sign" }` na drogowskazie.
+- `paintMineScene` — `scene.place === "las"`: tło `forest.paintForest`, przeszkody `forest.drawObstacle`, grzyby
+  `forest.drawForestPickup`; w Przedsionku drogowskaz `forest.drawSignpost(sign.x + 0,5, sign.y + 0,45)` z kolorami
+  `SIGN_COLORS` (kopalnia `#c9c3d3`, las `#8ed16a`, grota `#8fc3ff`, lochy `#e8a0a0`) i kłódkami dla nieotwartych.
+- `drawMineActors` — w lesie pęknięte przeszkody `drawObstacle(…, { crack })`; śluz (`fight.slime`) pod stworzeniami
+  (`drawSlime(x, y + 0,25, life / slimeLife)`); szkodniki z `PESTS` (mszyca, ślimak, gąsienica) — `drawPest(foe.x,
+foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMoth`; boss w lesie — `drawQueen` (zamiast
+  `drawBossMoth`, te same opcje), listki — `drawLeafShot` (zamiast `drawDustCloud`). Bez walki szkodniki stoją na
+  kafelkach (`drawPest(x + 0,5, y + 0,85)`).
+
+### 9j.6. Arkusz Przedsionka i gra (`ui/mine-sheets.js`, `main.js`)
+
+- `placeCards(mine)` — `.farma-mine-places` z tytułem „Dokąd dziś?” i rzędem `.farma-mine-place-row`: dla każdego
+  miejsca przycisk `.farma-mine-place[data-mine-place=<id>]` (`is-chosen` + `aria-pressed="true"` — wybrane i otwarte,
+  inaczej kopalnia; `is-locked` — zamknięte): ikona (`PLACE_ICONS`: ⛏️ 🌲 🏔️ 🏰), nazwa, `short`, notka
+  `.farma-mine-place-note` — „rekord: −N” / „rekord: brak”, „🔒 rekord −10 w kopalni” albo „🔒 wkrótce”. Stuknięcie:
+  `choosePlace` — dobrze: dźwięk „klik”, `ctx.onEquip()` (zapis), arkusz od nowa; źle: komunikat „<nazwa> — wkrótce
+  otwarcie!” (`soon`) albo „<nazwa> — otworzy się przy rekordzie −10 w kopalni.”.
+- `lobby()` — notka „Rekord w kopalni: … · Wypraw: N. Wybierz miejsce, klasę i ekwipunek ze Skrzyni górniczej, potem
+  „Schodzę!”.”, potem drogowskaz, karty klas…; przycisk zejścia w lesie „Idę do lasu! ↓”. `result(last)` — nagłówek
+  „Wyprawa nr N · Ciemny Las · najgłębiej: −N” (kopalnia — bez nazwy).
+- `main.js`: `runPlace()`, `inForest()`, `placeBoss()` (`PLACE_BOSS` miejsca wyprawy — indeks koloru bossa
+  w `mineView`), `ladderToast()` („Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!” /
+  „Wszystkie ćmy przepędzone — …”); `enterMine` — `lobbyScene(state)`; napis wydarzenia przy wejściu na poziom —
+  `eventInfo(kind, run.place).text`; drogowskaz (`sign`) otwiera arkusz Przedsionka. Fazy bossa: las — „<nazwa> woła
+  na pomoc gąsieniczki!” / „<nazwa> zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć
+  w bok!”, kopalnia — z nazwą wariantu (`bossVariant`). Wygrana: „<nazwa> odfruwa w korony drzew! Skrzynia bossa:”.
+  `tellOnce(key, text)` — podpowiedź raz na wyprawę (`<nr wyprawy>:<key>`): `breed` — dźwięk „hu-hu” (0,25, wysokość
+  1,6) i „Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.”, `slime` — „Śluz ślimaka —
+  Sówka zwalnia, póki po nim chodzi.”. Podpowiedź na dole: Przedsionek — „Stuknij Skrzynię górniczą albo drogowskaz —
+  miejsce, klasa i ekwipunek. …”, las — „Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak,
+  pniak — kilof. Drabina w dół — dalej.”.
+- Haki testów: `mineScene()` podaje też `place`, `zone`, `sign`, `open`; `mineFight()` — `slime` (liczba plam),
+  a przeciwnicy `sister` i `shell`; `mineSetBest(best)` (rekord w kopalni, np. 10 — otwiera las), `mineDescend()`
+  (zejście poziom niżej bez szukania drabiny).
+
+### 9j.7. Odstępstwa od Analizy 9 (rozdz. 3.7)
+
+- Rekordy miejsc są w `adventure.mine.places[id] = { best, runs, bosses }` (Analiza: `adventure.places[id]`) — cały
+  stan wypraw zostaje w jednym obiekcie `mine` (ta sama normalizacja i zapis); rekord kopalni dalej w `mine.best`.
+- Rekordy miejsc pokazują karty drogowskazu w arkuszu Przedsionka („rekord: −N”), a nie tablica rekordów na scenie.
+- Mszyce i wciornastki w kopalni (tabela rozdz. 3.7) — jeszcze nie: w kopalni dalej same ćmy (mszyce są w lesie).
+- „Leśne nasiona” w lesie to nasiona roślin z kopalni (`MINE_SEEDS`, częściej niż w kopalni) — pojawią się w łupach,
+  gdy te rośliny wejdą do katalogu Farmy (jak w kopalni).
+- Grota i Lochy są na drogowskazie jako „wkrótce” (`soon`) — następne kroki K5b.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy).
@@ -2081,6 +2291,12 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
   („?” `#8a7a64`, 22 px, 700), `.farma-mine-puzzle-key` (min. 72 px, wypełnienie 6 × 2 px, ramka 3 px przezroczysta,
   zaokrąglenie 16 px, tło `#fff8ea`, 13 px; nieaktywny — przezroczystość 0,4), `.farma-mine-puzzle-tools` (flex,
   zawijanie, odstęp 8 px, na środku).
+- Drogowskaz (K5b): `.farma-mine-places` (margines dolny 10 px), `.farma-mine-places-title` (pogrubiony, margines
+  dolny 4 px), `.farma-mine-place-row` (siatka 2 kolumn `minmax(0, 1fr)`, odstęp 6 px), `.farma-mine-place` (siatka,
+  na środku, odstęp 2 px, min. 84 px wysokości, wypełnienie 6 × 4 px, ramka 3 px przezroczysta, zaokrąglenie 16 px,
+  kolor `--kontur`, tło `#f2f8ea`, 12 px; `strong` — 13 px z zawijaniem długich słów; `.is-chosen` — ramka `#8ed16a`,
+  tło `#e4f6d4`; `.is-locked` — przezroczystość 0,6), `.farma-mine-place-note` (pogrubiona); ikona i opis — klasy kart
+  klas `.farma-mine-class-icon` i `.farma-mine-class-short`.
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
   `--niebieski`, `--fiolet`, `--bialy`).
 - `.farma`: siatka `auto auto 1fr auto` (HUD, notka podglądu, świat, dół), `100dvh`, max 1280 px, marginesy z
@@ -2151,6 +2367,23 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
   arkusz, herbatka na pasie (licznik 1), latarka w łapce, „już masz” i nieaktywny przycisk, 500 → 80 Dziupaków; zagadka —
   rysunek z 4 znakami w kolejności, „Pamiętam!”, zła kolejność → komunikat i rysunek znowu, dobra → „Skrzynia-zagadka
   otwarta”, wydarzenie zrobione.
+- `farma-las` (K5b, 8 testów): drogowskaz — las otwiera rekord −10 w kopalni, Grota i Lochy „wkrótce”
+  („miejsce-zamkniete”), wybór miejsca, drogowskaz na kafelku (2, 7) i lista otwartych miejsc; wyprawa do lasu —
+  własne ziarno poziomów, rekord w `mine.places.las`, rekord kopalni bez zmian, wynik z miejscem, zapis pamięta
+  miejsca (nieznane i „wkrótce” → kopalnia); generator (300 poziomów lasu): strefy lasu, tylko przeszkody lasu, tylko
+  szkodniki, grzyby leśne, drabina czasem pod krzakiem, ten sam poziom z tego samego ziarna; wydarzenia
+  w lesie bez Kryształowej komnaty, Grzybowy wysyp na Polanie świetlików, leśne napisy (`eventInfo`); łupy lasu bez rud
+  i skamieniałości, w katalogu u Flory; mszyca po 6 s przyprowadza siostrę (raz, siostra bez łupów i bez sióstr);
+  ślimak w muszelce (połowa obrażeń, stoi), śluz spowalnia Sówkę; gąsienica wolniejsza od ćmy tej samej szybkości;
+  Królowa Bielinków woła gąsieniczki.
+- `farma-kopalnia-grafiki` (K5b): ściółka i ściany trzech stref, wszystkie przeszkody z pęknięciami, cały poziom lasu
+  z generatora, szkodniki w sześciu pozach, śluz, listki, Królowa Bielinków w 4 kolorach i 3 fazach, drogowskaz, ikony
+  łupów lasu — bez błędów i bez wartości nieskończonych.
+- E2E Ciemny Las (K5b): drogowskaz w arkuszu Przedsionka („Dokąd dziś?”, las zamknięty z „rekord −10 w kopalni”,
+  Grota „wkrótce”, komunikat po stuknięciu), `open` i `sign` sceny; po rekordzie −10 las otwarty, „Idę do lasu! ↓”;
+  poziom lasu (strefa „paprocie”, tylko szkodniki i przeszkody lasu, podpowiedź „Stuknij szkodnika”); szkodnik
+  przepędzony atakiem ciągłym; Królowa Bielinków — pasek z imieniem, wygrana → „odfruwa w korony drzew”, Iskierka,
+  piórka w łupach; wynik z „Ciemny Las”, `mine.places.las` (1 wyprawa, 1 boss), rekord kopalni bez zmian.
 - E2E walka (K4): mikstura na pas w Przedsionku, pasek walki, umiejętność w odnowieniu, ćma rani stojącą Sówkę (serduszka
   w nagłówku), mikstura leczy, atak ciągły aż ćma odleci, omdlenie → wynik z kózką-ratowniczką.
 - `farma-kopalnia-grafiki` (K2): każda ćma w pięciu pozach, pająk, boss w 4 kolorach i 3 fazach, wszystkie kamienie
@@ -2281,7 +2514,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j (dalej Górska Grota i Lochy); K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

@@ -245,7 +245,8 @@ i **własny rekord głębokości**:
 
 - W Przedsionku: drogowskaz z miejscami (zamknięte — kłódka i warunek), rekordy każdego miejsca na tablicy.
 - Zapis: `adventure.mine.best` zostaje rekordem kopalni; nowe miejsca — `adventure.places[id] = { best, runs,
-  bosses }`, wyprawa w toku ma `place` (stare zapisy — kopalnia).
+  bosses }`, wyprawa w toku ma `place` (stare zapisy — kopalnia). W kodzie (K5b): `adventure.mine.places[id]` — cały
+  stan wypraw w jednym obiekcie `mine` (`SowiaFarma/docs/Documentation.md`, rozdz. 9j.7).
 - Plan: **K5b** (po K5 — boss i wydarzenia): Ciemny Las z pierwszymi szkodnikami; potem Grota i Lochy.
 
 ## 4. Walka
@@ -875,11 +876,11 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K2** | grafika: obrazek do akceptacji (strefy, kamienie, kryształy, ćmy, pająki, boss, **Sówka w strojach trzech klas**, Kuźnia) — **obrazek [`ANALIZA_9_kopalnia_grafiki_K2.png`](ANALIZA_9_kopalnia_grafiki_K2.png) zaakceptowany 2026-12-03 („Akceptuję.”)** | M–L (4 dni) |
 | **K3** | wejście z farmy, poziom 0 (klasy ze zmianą wyglądu Sówki, ekwipunek, Skrzynia górnicza), zejście drabiną, powrót, wynik wyprawy — **gotowe 2026-12-03, w normalnej grze** (decyzja właściciela: bez linków testowych, kolejne etapy od razu na `main`; bez walki: ćma odlatuje po stuknięciu do K4) | M–L (4 dni) |
 | **K4** | walka: sterowanie, ataki, umiejętności, mikstury, omdlenie, pauza, Tryb Przytulny — **gotowe 2026-12-03, w grze** (`SowiaFarma/sim/combat.js`; boss — K5) | L (5 dni) |
-| **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) | M–L (4–5 dni) |
+| **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) — **gotowe 2026-12-03, w grze** (kupiec to Kret Wiesław; `SowiaFarma/docs/Documentation.md`, rozdz. 9i) | M–L (4–5 dni) |
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota | M (3 dni) |
 | **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
 | **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu | S–M (1–2 dni) |
-| **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc | L (6–8 dni) |
+| **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); Grota i Lochy — na drogowskazie „wkrótce” | L (6–8 dni) |
 | **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
 
 **Razem ok. 25–30 dni** (5–6 tygodni roboczych). Kolejność: po F10 (poprawki po Twoich testach F8/F9) i F11 (audyt),

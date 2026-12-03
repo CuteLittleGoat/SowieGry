@@ -971,6 +971,56 @@ button.farma-chip {
   opacity: 0.8;
 }
 
+/* Drogowskaz miejsc wypraw w Przedsionku (K5b): cztery karty w dwóch kolumnach; zamknięte — przygaszone z kłódką. */
+.farma-mine-places {
+  margin: 0 0 10px;
+}
+
+.farma-mine-places-title {
+  margin: 0 0 4px;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-mine-place-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.farma-mine-place {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 84px;
+  padding: 6px 4px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: #f2f8ea;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.farma-mine-place strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.farma-mine-place.is-chosen {
+  border-color: #8ed16a;
+  background: #e4f6d4;
+}
+
+.farma-mine-place.is-locked {
+  opacity: 0.6;
+}
+
+.farma-mine-place-note {
+  font-weight: var(--czcionka-pogrubiona);
+}
+
 .farma-item.is-locked {
   opacity: 0.55;
 }

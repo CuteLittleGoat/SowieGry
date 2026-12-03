@@ -158,13 +158,13 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia, nowe miejsca wypraw i własna
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (Kuźnia, Górska Grota, Lochy i własna
 muzyka — wkrótce). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
 - **Przedsionek (poziom 0)** to komnata z ogniskiem, Skrzynią górniczą (stuknij ją — wybór klasy i ekwipunku),
-  drabiną w dół (u góry) i drabiną na farmę (na dole). W kopalni nagłówek pokazuje **↑** (powrót na powierzchnię),
+  **drogowskazem** (wybór miejsca wyprawy), drabiną w dół (u góry) i drabiną na farmę (na dole). W kopalni nagłówek pokazuje **↑** (powrót na powierzchnię),
   serduszka, numer poziomu i 💎 z liczbą łupów.
 - **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
   serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
@@ -200,6 +200,25 @@ muzyka — wkrótce). Jak działa kopalnia:
 - **Skrzynia-zagadka:** na ścianie nad skrzynią jest **rysunek z czterema znakami** (księżyc, gwiazda, liść,
   kryształ). Stuknij skrzynię, zapamiętaj kolejność, stuknij „Pamiętam!” i ułóż znaki po kolei. Pomyłka nic nie
   kosztuje — rysunek pokaże się znowu. Dobra kolejność otwiera skrzynię.
+- **Drogowskaz — dokąd dziś?** (od 3 grudnia 2026): w Przedsionku, pod Skrzynią górniczą, stoi drogowskaz.
+  Stuknij go (albo Skrzynię) — u góry arkusza są karty miejsc: **Stara kopalnia**, **Ciemny Las**, **Górska Grota**
+  i **Lochy pod starym zamkiem**. Stuknij kartę, żeby wybrać miejsce dzisiejszej wyprawy (dalej jedna wyprawa
+  dziennie, ta sama klasa i ekwipunek). Każde miejsce ma **własny rekord głębokości** (na karcie). Zamknięte miejsca
+  mają kłódkę: **Ciemny Las** otwiera się, gdy w kopalni zejdziesz na **10. poziom**; Grota i Lochy — **wkrótce**.
+- **Ciemny Las:** zamiast kamieni są **krzaki, pniaki z żołędziami, świerczki z szyszkami, pnie z dziuplą** (piórka
+  sójki) i **pniaki z opieńkami** (te rozgarnia dopiero miedziany kilof) — stukasz je tak samo jak kamienie. Na
+  ściółce rosną **grzyby leśne** (prawdziwki, maślaki, kurki) — zbierzesz je, gdy Sówka na nich wyląduje. Okolica
+  zmienia się co 10 poziomów: **Paprociowy gąszcz**, **Polana świetlików**, **Mglisty bór**. Szyszki, żołędzie,
+  piórka i grzyby leśne kupuje Flora w Kwiaciarni.
+- **Szkodniki w lesie** (nikt nie ginie — przepędzony szkodnik zwija się albo chowa i ucieka): **mszyce** są
+  słabe, ale szybkie, a mszyca, której szybko nie przepędzisz, **przyprowadza siostrę**; **ślimak** po trafieniu
+  **chowa się w muszelkę** (wtedy ciosy działają słabiej — poczekaj chwilę) i zostawia **śluz**, na którym Sówka
+  zwalnia; **gąsienica bielinka** pełznie falami — raz szybko, raz wolno; głębiej lata też **ćma bukszpanowa**.
+  Świecący szkodnik z wykrzyknikiem zaraz uderzy — odleć w bok.
+- **Królowa Bielinków (boss lasu):** wielka gąsienica w złotej koronie. Rzuca **listkami** (odleć w bok), potem
+  **woła na pomoc gąsieniczki**, a na końcu **zamienia się w motyla** i szarżuje — gdy pokaże świecącą strzałkę,
+  odleć w bok. Pokonana odfruwa w korony drzew i zostawia skrzynię z nagrodami. W lesie są też źródełko, Kret
+  Wiesław, kózka, skrzynia-zagadka (znaki na starym pniu) i inne niespodzianki (bez Kryształowej komnaty).
 - Po pokonaniu bossa, w kryształowej komnacie i przy źródełku wybierasz jedną z trzech **Iskierek wyprawy** — pomagają
   do końca tej wyprawy (np. +1 serduszko).
 - **W każdej chwili** możesz wrócić na powierzchnię — wszystkie łupy zostają, a następna wyprawa zacznie się znów od

@@ -661,6 +661,14 @@ export const MOTH_ART = Object.freeze({
     size: 0.85,
     dark: true,
   }),
+  // Ćma bukszpanowa (Ciemny Las, K5b): białe skrzydła z brązową falbanką.
+  "cma-bukszpanowa": Object.freeze({
+    wing: "#fbf8ef",
+    wing2: "#a07850",
+    spot: "#c9a27a",
+    body: "#f0e6d6",
+    size: 0.75,
+  }),
   "zlota-cma": Object.freeze({
     wing: "#f4c542",
     wing2: "#e8b030",

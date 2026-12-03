@@ -22,7 +22,7 @@ import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/in
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
 import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, reasonText } from "./config.js";
-import { BOSS, EVENTS as MINE_EVENTS, FOSSILS, GEAR, rockHits } from "./data/mine.js";
+import { FOSSILS, GEAR, PLACE_BOSS, eventInfo, rockHits } from "./data/mine.js";
 import {
   breakRock,
   chooseSpark,
@@ -1007,11 +1007,24 @@ function mineView() {
     hits,
     fight,
     nose,
-    bossVariant: Math.max(0, BOSS.variants.indexOf(bossVariant(state))),
+    bossVariant: Math.max(0, placeBoss().variants.indexOf(bossVariant(state))),
     helper: scene.kind === "kopalnia" ? helperPos : null,
     blink: Boolean(fight?.invuln > 0) && Math.floor(gameClock() * 10) % 2 === 0,
   };
 }
+
+/** Miejsce bieżącej wyprawy (K5b): kopalnia albo Ciemny Las. */
+const runPlace = () => mineOf(state).run?.place || "kopalnia";
+const inForest = () => runPlace() === "las";
+/** Boss miejsca bieżącej wyprawy (kolory i pomocnicy — data/mine.js `PLACE_BOSS`). */
+const placeBoss = () => PLACE_BOSS[runPlace()] || PLACE_BOSS.kopalnia;
+/** Komunikat po przepędzeniu ostatniego przeciwnika, gdy drabina była ukryta. */
+const ladderToast = () =>
+  toast(
+    inForest()
+      ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!"
+      : "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
+  );
 
 /** Wspólne po zmianie sceny: bez celu i przeciągnięcia, kamera, ściemnienie, odświeżenie, muzyka. */
 function sceneChanged() {
@@ -1038,7 +1051,7 @@ function enterMine() {
     return;
   }
   fight = null;
-  scene = lobbyScene();
+  scene = lobbyScene(state);
   owl.warp(LOBBY.entry.x, LOBBY.entry.y);
   sceneChanged();
   mineSheets.lobby();
@@ -1057,7 +1070,7 @@ function showLevel() {
   helperPos = mineOf(state).run?.helper ? { x: scene.start.x - 0.3, y: scene.start.y + 0.9, facing: 1 } : null;
   sceneChanged();
   const run = mineOf(state).run;
-  if (run.event && !run.event.done) toast(MINE_EVENTS[run.event.kind].text);
+  if (run.event && !run.event.done) toast(eventInfo(run.event.kind, run.place).text);
   if (run.offer) mineSheets.sparks(run.offer.choices);
   refreshMineEvent();
 }
@@ -1169,7 +1182,7 @@ function mineAct(spot, foe, boss) {
       play("hu-hu", { volume: 0.5 });
       renderer.burst("shoo", scene.foes[foe].x, scene.foes[foe].y);
       lootToast(result.drops);
-      if (result.ladder) toast("Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!");
+      if (result.ladder) ladderToast();
     }
     rebuildLevel();
   } else if (spot.kind === "ladderUp") {
@@ -1184,7 +1197,7 @@ function mineAct(spot, foe, boss) {
       save({ immediate: true });
       showLevel();
     }
-  } else if (spot.kind === "stash" || spot.kind === "board") mineSheets.lobby();
+  } else if (spot.kind === "stash" || spot.kind === "board" || spot.kind === "sign") mineSheets.lobby();
   else if (spot.kind === "fire") toast("Ognisko Wujka Romana — przy nim zawsze ciepło i jasno.");
   else if (spot.kind === "rock") hitRock(spot.index);
   else if (spot.kind === "mineChest" && !spot.done) {
@@ -1317,6 +1330,15 @@ function approach(index) {
   if (tile.x !== here.tx || tile.y !== here.ty) owl.flyTo(tile.x, tile.y);
 }
 
+/** Podpowiedź walki raz na wyprawę (mszyce i ich siostry, śluz ślimaka — K5b). */
+const told = new Set();
+function tellOnce(key, text) {
+  const id = `${mineOf(state).run?.no || 0}:${key}`;
+  if (told.has(id)) return;
+  told.add(id);
+  toast(text);
+}
+
 /** Zdarzenia walki: rany Sówki (omdlenie), trafienia, przepędzone i uciekające ćmy, Nosek. */
 function handleFight(events) {
   for (const event of events) {
@@ -1347,12 +1369,24 @@ function handleFight(events) {
     } else if (event.type === "bossDefeated") bossWon();
     else if (event.type === "bossPhase") {
       play("gruchanie", { volume: 0.35, pitch: 0.6 });
-      toast(
-        event.phase === 2
-          ? "Ćma Księżycowa woła na pomoc ćmy-pyłki!"
-          : "Ćma Księżycowa świeci coraz mocniej — gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!",
-      );
-    } else if (event.type === "charge") play("przekop", { volume: 0.3, pitch: 1.6 });
+      const name = bossVariant(state);
+      if (inForest())
+        toast(
+          event.phase === 2
+            ? `${name} woła na pomoc gąsieniczki!`
+            : `${name} zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
+        );
+      else
+        toast(
+          event.phase === 2
+            ? `${name} woła na pomoc ćmy-pyłki!`
+            : `${name} świeci coraz mocniej — gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
+        );
+    } else if (event.type === "breed") {
+      play("hu-hu", { volume: 0.25, pitch: 1.6 });
+      tellOnce("breed", "Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.");
+    } else if (event.type === "slime") tellOnce("slime", "Śluz ślimaka — Sówka zwalnia, póki po nim chodzi.");
+    else if (event.type === "charge") play("przekop", { volume: 0.3, pitch: 1.6 });
     else if (event.type === "goatBite") {
       play("gruchanie", { volume: 0.25, pitch: 2 });
       refreshMineEvent();
@@ -1364,7 +1398,7 @@ function handleFight(events) {
       play("hu-hu", { volume: 0.45 });
       if (result.ok) {
         lootToast(result.drops);
-        if (result.ladder) toast("Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!");
+        if (result.ladder) ladderToast();
       }
       rebuildLevel();
       refreshMineHud();
@@ -1383,7 +1417,7 @@ function bossWon() {
   const result = defeatBoss(state);
   if (result.ok) {
     play("rekord", { volume: 0.45 });
-    toast(`${result.variant} odlatuje do księżyca! Skrzynia bossa:`);
+    toast(`${result.variant} ${inForest() ? "odfruwa w korony drzew" : "odlatuje do księżyca"}! Skrzynia bossa:`);
     lootToast(result.drops);
     decorToast(result.decor);
     toast("Drabina w dół wysunęła się na środku areny.");
@@ -1575,8 +1609,10 @@ function refreshMineHud() {
   mineLootNode.setAttribute("aria-label", `Łupy z wyprawy: ${count}`);
   hintNode.textContent =
     scene.kind === "przedsionek"
-      ? "Stuknij Skrzynię górniczą — klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę."
-      : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
+      ? "Stuknij Skrzynię górniczą albo drogowskaz — miejsce, klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę."
+      : inForest()
+        ? "Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak, pniak — kilof. Drabina w dół — dalej."
+        : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
 }
 
 /** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */
@@ -2150,6 +2186,10 @@ window.SowiaFarma = Object.freeze({
       ? JSON.parse(
           JSON.stringify({
             kind: scene.kind,
+            place: scene.place || null,
+            zone: scene.zone || null,
+            sign: scene.sign || null,
+            open: scene.open || null,
             w: scene.w,
             h: scene.h,
             start: scene.start,
@@ -2174,10 +2214,11 @@ window.SowiaFarma = Object.freeze({
           abilityCd: fight.abilityCd,
           stars: fight.stars.length,
           dust: fight.dust.length,
+          slime: fight.slime?.length || 0,
           goat: fight.goat
             ? { hp: fight.goat.hp, max: fight.goat.max, left: fight.goat.left, done: fight.goat.done }
             : null,
-          foes: fight.foes.map(({ index, kind, x, y, hp, max, state: mode, gone, phase, charge }) => ({
+          foes: fight.foes.map(({ index, kind, x, y, hp, max, state: mode, gone, phase, charge, sister, shellT }) => ({
             index,
             kind,
             x,
@@ -2188,6 +2229,8 @@ window.SowiaFarma = Object.freeze({
             gone,
             phase,
             charge: charge?.stage || null,
+            sister: Boolean(sister),
+            shell: shellT > 0,
           })),
         }
       : null,
@@ -2214,12 +2257,24 @@ window.SowiaFarma = Object.freeze({
     if (mineOf(state).run) mineOf(state).run.hp = hp;
     refresh();
   },
+  /** Testy (K5b): rekord głębokości w kopalni (np. 10 — otwiera Ciemny Las na drogowskazie). */
+  mineSetBest(best) {
+    mineOf(state).best = best;
+    refresh();
+  },
   /** Testy: wydarzenie na bieżącym poziomie („boss”, „kozka”, „kupiec”, „zagadka”…) — poziom budowany od nowa. */
   mineEvent(kind, extra = {}) {
     const run = mineOf(state).run;
     if (!run || run.level < 1) return false;
     run.event = { kind, done: false, ...extra };
     run.cleared = { rocks: [], foes: [], chests: [], pickups: [] };
+    showLevel();
+    return true;
+  },
+  /** Testy (K5b): zejście poziom niżej bez szukania drabiny (np. do kolejnej strefy). */
+  mineDescend() {
+    if (!mineOf(state).run) return false;
+    descend(state);
     showLevel();
     return true;
   },

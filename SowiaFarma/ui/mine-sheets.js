@@ -5,13 +5,37 @@
 // z sim/mine.js.
 import { dziupaki, reasonText } from "../config.js";
 import { itemInfo } from "../data/items.js";
-import { CLASSES, CLASS_IDS, GEAR, POTIONS, PUZZLE_SYMBOLS, SLOTS, SPARKS, canUse, onlyFor } from "../data/mine.js";
-import { canStartRun, chooseClass, equip, heroStats, merchantOffers, mineOf, owns } from "../sim/mine.js";
+import {
+  CLASSES,
+  CLASS_IDS,
+  GEAR,
+  PLACES,
+  PLACE_IDS,
+  POTIONS,
+  PUZZLE_SYMBOLS,
+  SLOTS,
+  SPARKS,
+  canUse,
+  onlyFor,
+} from "../data/mine.js";
+import {
+  canStartRun,
+  choosePlace,
+  chooseClass,
+  equip,
+  heroStats,
+  merchantOffers,
+  mineOf,
+  owns,
+  placeBest,
+  placeOpen,
+} from "../sim/mine.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture } from "./sheets.js";
 
 const SLOT_NAMES = Object.freeze({ bron: "Broń", reka: "Druga ręka", stroj: "Strój", amulet: "Amulet", pas: "Pas" });
 const CLASS_ICONS = Object.freeze({ wojowniczka: "🛡️", czarodziejka: "🪄", poszukiwaczka: "🧭" });
+const PLACE_ICONS = Object.freeze({ kopalnia: "⛏️", las: "🌲", grota: "🏔️", lochy: "🏰" });
 const PIC_PX = 40;
 
 const SYMBOL_NAMES = Object.freeze({ ksiezyc: "Księżyc", gwiazda: "Gwiazda", lisc: "Liść", krysztal: "Kryształ" });
@@ -27,19 +51,71 @@ export function createMineSheets(ctx) {
   const pic = (id) => picture(id ? ctx.items.gearCanvas(id, PIC_PX * iconRatio()) : null);
   const lootPic = (key) => picture(ctx.items.canvasFor(key, PIC_PX * iconRatio()));
 
-  /** Przedsionek: karty klas, zestaw wybranej klasy i „Schodzę!”. */
+  /**
+   * Drogowskaz (K5b): karty miejsc wypraw — nazwa, łupy, rekord; zamknięte — kłódka i warunek (rekord w kopalni),
+   * „wkrótce” — jeszcze nie w grze.
+   */
+  function placeCards(mine) {
+    const box = el("div", "farma-mine-places");
+    box.append(el("p", "farma-mine-places-title", "Dokąd dziś?"));
+    const row = el("div", "farma-mine-place-row");
+    const current = placeOpen(mine, mine.place) ? mine.place : "kopalnia";
+    for (const id of PLACE_IDS) {
+      const info = PLACES[id];
+      const open = placeOpen(mine, id);
+      const card = button(
+        "",
+        () => {
+          const result = choosePlace(ctx.state(), id);
+          if (!result.ok) {
+            ctx.toast(
+              info.soon
+                ? `${info.name} — wkrótce otwarcie!`
+                : `${info.name} — otworzy się przy rekordzie −${info.open} w kopalni.`,
+            );
+            return;
+          }
+          ctx.play("klik", { volume: 0.4 });
+          ctx.onEquip();
+          lobby();
+        },
+        { data: { minePlace: id } },
+      );
+      card.className = `farma-mine-place${id === current ? " is-chosen" : ""}${open ? "" : " is-locked"}`;
+      card.setAttribute("aria-pressed", String(id === current));
+      const best = placeBest(mine, id);
+      const note = info.soon
+        ? "🔒 wkrótce"
+        : open
+          ? `rekord: ${best ? `−${best}` : "brak"}`
+          : `🔒 rekord −${info.open} w kopalni`;
+      card.append(
+        el("span", "farma-mine-class-icon", PLACE_ICONS[id] || "🧭"),
+        el("strong", "", info.name),
+        el("span", "farma-mine-class-short", info.short),
+        el("span", "farma-mine-place-note", note),
+      );
+      row.append(card);
+    }
+    box.append(row);
+    return box;
+  }
+
+  /** Przedsionek: drogowskaz (miejsce wyprawy), karty klas, zestaw wybranej klasy i „Schodzę!”. */
   function lobby() {
     const state = ctx.state();
     const mine = mineOf(state);
     const cls = mine.cls;
+    const place = placeOpen(mine, mine.place) ? mine.place : "kopalnia";
     const content = el("div", "farma-mine-lobby");
     content.append(
       el(
         "p",
         "farma-note",
-        `Rekord: ${mine.best ? `−${mine.best}` : "jeszcze brak"} · Wypraw: ${mine.runs}. Wybierz klasę i ekwipunek ze Skrzyni górniczej, potem „Schodzę!”.`,
+        `Rekord w kopalni: ${mine.best ? `−${mine.best}` : "jeszcze brak"} · Wypraw: ${mine.runs}. Wybierz miejsce, klasę i ekwipunek ze Skrzyni górniczej, potem „Schodzę!”.`,
       ),
     );
+    content.append(placeCards(mine));
     const cards = el("div", "farma-mine-classes");
     for (const id of CLASS_IDS) {
       const info = CLASSES[id];
@@ -110,7 +186,7 @@ export function createMineSheets(ctx) {
       actions: [
         { label: "Na farmę", data: { mineLeave: "1" }, onClick: (done) => (done(), ctx.onLeave()) },
         {
-          label: cls ? "Schodzę! ↓" : "Najpierw wybierz klasę",
+          label: cls ? (place === "las" ? "Idę do lasu! ↓" : "Schodzę! ↓") : "Najpierw wybierz klasę",
           primary: true,
           disabled: !cls || !check.ok,
           data: { mineGo: "1" },
@@ -200,10 +276,11 @@ export function createMineSheets(ctx) {
   /** Wynik wyprawy (rozdz. 8.4): najgłębiej (rekord), łupy z obrazkami, ćmy, bossy, kózki. */
   function result(last) {
     const content = el("div", "farma-mine-result");
+    const where = last.place && last.place !== "kopalnia" ? `${PLACES[last.place]?.name || last.place} · ` : "";
     const head = el(
       "p",
       "farma-calendar-today",
-      `Wyprawa nr ${last.no} · najgłębiej: −${last.deepest}${last.record ? " (rekord!)" : ""}`,
+      `Wyprawa nr ${last.no} · ${where}najgłębiej: −${last.deepest}${last.record ? " (rekord!)" : ""}`,
     );
     head.dataset.mineDeepest = String(last.deepest);
     content.append(head);

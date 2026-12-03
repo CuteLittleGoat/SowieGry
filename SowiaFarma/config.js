@@ -220,6 +220,7 @@ export const REASONS = Object.freeze({
   "zla-kolejnosc": "Nie ta kolejność — spójrz jeszcze raz na rysunek na ścianie.",
   "pelne-serduszka": "Serduszka są pełne.",
   wyprzedane: "Kret Wiesław nie ma już tego na wózku.",
+  "miejsce-zamkniete": "Tam jeszcze nie można — najpierw rekord głębokości w kopalni (na drogowskazie).",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";

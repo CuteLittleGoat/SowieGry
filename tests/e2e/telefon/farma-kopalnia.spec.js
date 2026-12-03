@@ -332,3 +332,85 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   expect(run.event.done).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("Ciemny Las K5b: drogowskaz w Przedsionku, wyprawa do lasu, szkodniki, Królowa Bielinków, rekord lasu", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  const TOAST_WAIT = 12000;
+  // Drogowskaz: las zamknięty (rekord −10 w kopalni), Grota i Lochy — wkrótce.
+  const forest = sheet.locator('[data-mine-place="las"]');
+  await expect(sheet.locator(".farma-mine-places")).toContainText("Dokąd dziś?");
+  await expect(forest).toHaveClass(/is-locked/);
+  await expect(forest).toContainText("rekord −10 w kopalni");
+  await expect(sheet.locator('[data-mine-place="grota"]')).toContainText("wkrótce");
+  await forest.click();
+  await expect(toastChip("otworzy się przy rekordzie −10")).toBeVisible({ timeout: TOAST_WAIT });
+  const lobby = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(lobby.open).toEqual(["kopalnia"]);
+  expect(lobby.sign).toEqual({ x: 2, y: 7 });
+
+  // Rekord −10 w kopalni: las otwarty, „Idę do lasu!”.
+  await farm(page, () => window.SowiaFarma.mineSetBest(10));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  await expect(forest).not.toHaveClass(/is-locked/);
+  await forest.click();
+  await expect(forest).toHaveAttribute("aria-pressed", "true");
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  await expect(sheet.locator("[data-mine-go]")).toHaveText("Idę do lasu! ↓");
+  await sheet.locator("[data-mine-go]").click();
+  await expect(sheet).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.hold(true));
+  const level = await farm(page, () => window.SowiaFarma.mineScene());
+  expect(level.place).toBe("las");
+  expect(level.zone.id).toBe("paprocie");
+  const pests = ["mszyca", "slimak", "gasienica", "cma-bukszpanowa"];
+  for (const foe of level.foes) expect(pests).toContain(foe.kind);
+  for (const rock of level.rocks)
+    expect(["krzak", "pniak", "swierczyna", "dziupla", "pniak-opienki"]).toContain(rock.kind);
+  await expect(page.locator("[data-mine-hud]")).toBeVisible();
+  await expect(page.locator(".farma-hint")).toContainText("Stuknij szkodnika");
+
+  // Szkodnik: stuknięcie — atak ciągły; przepędzony liczy się do wyprawy.
+  let fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const pest = fight.foes[0];
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(pest.x) - 1, Math.floor(pest.y)]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), pest.index);
+  await farm(page, () => window.SowiaFarma.mineStep(8));
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  expect(fight.foes.find((foe) => foe.index === pest.index).gone).toBe(true);
+  expect((await farm(page, () => window.SowiaFarma.mine())).run.moths).toBeGreaterThanOrEqual(1);
+
+  // Królowa Bielinków: pasek sił z imieniem, wygrana — skrzynia bossa z leśnymi łupami.
+  await farm(page, () => window.SowiaFarma.mineEvent("boss"));
+  const bar = page.locator("[data-mine-event]");
+  await expect(bar.locator("[data-mine-event-name]")).toHaveText("Królowa Bielinków");
+  await farm(page, () => window.SowiaFarma.mineBossHp(1));
+  fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const boss = fight.foes.find((foe) => foe.kind === "boss");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(boss.x), Math.floor(boss.y) + 2]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), boss.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1.5));
+  await expect(toastChip("odfruwa w korony drzew")).toBeVisible({ timeout: TOAST_WAIT });
+  await expect(sheet.getByRole("heading", { name: "Iskierka wyprawy" })).toBeVisible();
+  await sheet.locator("[data-spark-take]").first().click();
+  const run = (await farm(page, () => window.SowiaFarma.mine())).run;
+  expect(run.bosses).toBe(1);
+  expect(run.loot["las:piorko"]).toBeGreaterThanOrEqual(2);
+
+  // Powrót: wynik z nazwą miejsca, rekord lasu osobno, rekord kopalni bez zmian.
+  await farm(page, () => window.SowiaFarma.mineSurface());
+  await expect(sheet.getByRole("heading", { name: "Wynik wyprawy" })).toBeVisible();
+  await expect(sheet).toContainText("Ciemny Las");
+  const mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.best).toBe(10);
+  expect(mine.places.las.runs).toBe(1);
+  expect(mine.places.las.bosses).toBe(1);
+  expect(mine.last.place).toBe("las");
+  expect(errors).toEqual([]);
+});

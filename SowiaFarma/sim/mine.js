@@ -31,7 +31,11 @@ import {
   MINE_OPEN,
   MERCHANT,
   MINE_SEEDS,
+  FOREST_MUSHROOMS,
   MOTH_IDS,
+  PLACES,
+  PLACE_BOSS,
+  PLACE_FOES,
   MUSHROOMS,
   NUGGET,
   PLAIN_DROPS,
@@ -87,6 +91,9 @@ export function defaultMine() {
     loadouts: Object.fromEntries(CLASS_IDS.map((cls) => [cls, defaultLoadout(cls)])),
     premium: {},
     cls: null,
+    // Miejsca wypraw (K5b): wybrane miejsce i rekordy miejsc innych niż kopalnia (rekord kopalni — `best`).
+    place: "kopalnia",
+    places: {},
     run: null,
     last: null,
   };
@@ -150,8 +157,21 @@ function normalizeRun(raw) {
     loadout: normalizeLoadout(raw.cls, raw.loadout),
     chest: Number.isFinite(Number(raw.chest)) && Number(raw.chest) > 0 ? Number(raw.chest) : 1,
     helper: Boolean(raw.helper),
+    place: playable(raw.place) ? raw.place : "kopalnia",
     day: count(raw.day),
   };
+}
+
+/** Czy miejsce `id` jest w grze (nie „wkrótce”). */
+const playable = (id) => Boolean(PLACES[id]) && !PLACES[id].soon;
+
+function normalizePlaces(raw) {
+  const result = {};
+  for (const id of Object.keys(PLACES)) {
+    if (id === "kopalnia" || !isObject(raw?.[id])) continue;
+    result[id] = { best: count(raw[id].best), runs: count(raw[id].runs), bosses: count(raw[id].bosses) };
+  }
+  return result;
 }
 
 /** Normalizacja stanu kopalni z zapisu: brakujące pola — domyślne, liczby w granicach, nieznane pola zostają. */
@@ -179,6 +199,8 @@ export function normalizeMine(raw) {
     },
     premium: normalizeCounts(raw.premium),
     cls: CLASS_IDS.includes(raw.cls) ? raw.cls : null,
+    place: playable(raw.place) ? raw.place : "kopalnia",
+    places: normalizePlaces(raw.places),
     run: normalizeRun(raw.run),
     last: isObject(raw.last) ? raw.last : null,
   };
@@ -265,6 +287,28 @@ export function chooseClass(state, cls) {
   return { ok: true, outfit: CLASSES[cls].outfit };
 }
 
+// ---------- Miejsca wypraw (K5b) ----------
+
+/** Rekord miejsca `id`: kopalnia — `mine.best`, inne — `mine.places[id].best` (0, gdy jeszcze tam nie było wyprawy). */
+export function placeBest(mine, id) {
+  return id === "kopalnia" ? mine.best : mine.places?.[id]?.best || 0;
+}
+
+/** Czy miejsce `id` jest otwarte: w grze i rekord kopalni co najmniej `open`. */
+export function placeOpen(mine, id) {
+  return playable(id) && mine.best >= PLACES[id].open;
+}
+
+/** Wybór miejsca dzisiejszej wyprawy (w Przedsionku, przed zejściem). → { ok } albo { ok: false, reason }. */
+export function choosePlace(state, id) {
+  const mine = mineOf(state);
+  if (!PLACES[id]) return { ok: false, reason: "nic-tu-nie-ma" };
+  if (mine.run) return { ok: false, reason: "w-wyprawie" };
+  if (!placeOpen(mine, id)) return { ok: false, reason: "miejsce-zamkniete" };
+  mine.place = id;
+  return { ok: true };
+}
+
 /**
  * Cechy Sówki w wyprawie: klasa + założone rzeczy (tylko te, które Sówka ma i których klasa może używać — inaczej
  * broń startowa) + Iskierki. Zdrowie w połówkach serduszka.
@@ -319,19 +363,22 @@ export function canStartRun(state) {
 }
 
 /** Ziarno poziomu `level` wyprawy `run`. */
-export const levelKey = (state, run, level = run.level) => `farma:${state.seed}:kopalnia:${run.no}:${level}`;
+export const levelKey = (state, run, level = run.level) =>
+  `farma:${state.seed}:${run.place && run.place !== "kopalnia" ? run.place : "kopalnia"}:${run.no}:${level}`;
 
 /**
  * „Schodzę!” — początek wyprawy klasą `cls` z jej zestawem: broń za Wypluffki na wyprawy zużywa jedną wyprawę,
  * zapisuje się dzień (jedna wyprawa dziennie) i Sówka zjeżdża na poziom 1. → { ok, run, level } albo { ok: false }.
  */
-export function startRun(state, cls = mineOf(state).cls) {
+export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).place || "kopalnia") {
   const check = canStartRun(state);
   if (!check.ok) return check;
   if (!CLASS_IDS.includes(cls)) return { ok: false, reason: "nie-klasa" };
   const mine = mineOf(state);
+  if (!placeOpen(mine, place)) return { ok: false, reason: "miejsce-zamkniete" };
   mine.unlocked = true;
   mine.cls = cls;
+  mine.place = place;
   const loadout = normalizeLoadout(cls, mine.loadouts[cls]);
   // Rzeczy, których Sówka już nie ma (np. zużyta broń za Wypluffki), wracają do startowych.
   for (const slot of SLOTS)
@@ -357,7 +404,8 @@ export function startRun(state, cls = mineOf(state).cls) {
     hp: stats.maxHp,
     loot: {},
     deepest: 0,
-    bestBefore: mine.best,
+    bestBefore: placeBest(mine, place),
+    place,
     boss: { misses: 0 },
     loadout: { ...loadout, pas: [...loadout.pas] },
     // Broń za Wypluffki zużyta przy zejściu działa do końca tej wyprawy.
@@ -396,10 +444,16 @@ export function rollEvent(run, level, key) {
     run.boss.misses += 1;
   }
   if (level < EVENT_FROM || !rng.chance(EVENT_CHANCE)) return null;
-  const zone = zoneOf(level);
+  const place = run.place || "kopalnia";
+  const zone = zoneOf(level, place);
   const eligible = EVENT_IDS.filter((id) => {
     const entry = EVENTS[id];
-    return entry.weight > 0 && id !== run.lastEvent && (!entry.zones || entry.zones.includes(zone.id));
+    return (
+      entry.weight > 0 &&
+      id !== run.lastEvent &&
+      (!entry.zones || entry.zones.includes(zone.id)) &&
+      (!entry.places || entry.places.includes(place))
+    );
   });
   const kind = pickWeighted(rng, Object.fromEntries(eligible.map((id) => [id, EVENTS[id].weight])));
   const event = { kind, done: false };
@@ -415,9 +469,16 @@ export function descend(state) {
   const skip = run.event?.kind === "tunel" ? EVENTS.tunel.skip : 1;
   run.level += run.level === 0 ? 1 : skip;
   run.deepest = Math.max(run.deepest, run.level);
-  mine.best = Math.max(mine.best, run.level);
-  // Ozdoby za rekord głębokości (F13) — od razu (także dla rekordów sprzed F13).
-  const decor = awardDepthDecor(state, mine.best);
+  let decor = [];
+  if (run.place && run.place !== "kopalnia") {
+    // Rekord miejsca (K5b) — od razu, jak w kopalni.
+    const record = (mine.places[run.place] ||= { best: 0, runs: 0, bosses: 0 });
+    record.best = Math.max(record.best, run.level);
+  } else {
+    mine.best = Math.max(mine.best, run.level);
+    // Ozdoby za rekord głębokości (F13) — od razu (także dla rekordów sprzed F13).
+    decor = awardDepthDecor(state, mine.best);
+  }
   run.event = rollEvent(run, run.level, levelKey(state, run));
   if (run.event) run.lastEvent = run.event.kind;
   run.cleared = { rocks: [], foes: [], chests: [], pickups: [] };
@@ -534,16 +595,20 @@ function carveArena(level, start) {
  * istnieje droga do drabiny przez zwykłe kamienie), ćmy, skrzynka, grzyby i miejsca wydarzenia.
  * `options.chest` — mnożnik szansy na skrzynkę (klasa i Iskierki).
  */
-export function generateLevel(key, levelNo, event = null, { chest = 1 } = {}) {
+export function generateLevel(key, levelNo, event = null, { chest = 1, place: where = "kopalnia" } = {}) {
   const rng = createRng(key);
-  const zone = zoneOf(levelNo);
+  const forest = where === "las";
+  const zone = zoneOf(levelNo, where);
+  // Przeszkoda w lesie zamiast zwykłego kamienia (drabina pod krzakiem, zarośnięta ścieżka).
+  const plainRock = forest ? "krzak" : "kamien";
   const kind = event?.kind || null;
   let { w, h } = LEVEL_SIZE;
   if (kind !== "boss" && levelNo >= BIG_LEVEL.from && rng.chance(BIG_LEVEL.chance)) ({ w, h } = BIG_LEVEL);
   const level = {
     key,
     level: levelNo,
-    zone: { id: zone.id, label: zone.label, index: zone.index },
+    zone: { id: zone.id, label: zone.label, index: zone.index, place: where },
+    place: where,
     w,
     h,
     tiles: new Array(w * h).fill(0),
@@ -596,7 +661,7 @@ export function generateLevel(key, levelNo, event = null, { chest = 1 } = {}) {
   const rockCount = kind === "boss" ? 0 : Math.round(floorCells.length * (kind === "komnata" ? 0.18 : 0.13));
   const hideLadder = !kind && levelNo >= 5 && rng.chance(0.5);
   if (hideLadder) {
-    level.rocks.push({ x: level.ladder.x, y: level.ladder.y, kind: "kamien", ladder: true });
+    level.rocks.push({ x: level.ladder.x, y: level.ladder.y, kind: plainRock, ladder: true });
     level.ladder.hidden = "rock";
   }
   if (kind === "tunel") {
@@ -607,7 +672,7 @@ export function generateLevel(key, levelNo, event = null, { chest = 1 } = {}) {
         if ((!dx && !dy) || level.tiles[y * w + x] !== 1 || taken.has(y * w + x)) continue;
         if (near({ x, y }, level.start, 1)) continue;
         taken.add(y * w + x);
-        level.rocks.push({ x, y, kind: "kamien", tunnel: true });
+        level.rocks.push({ x, y, kind: plainRock, tunnel: true });
       }
     }
   }
@@ -616,7 +681,7 @@ export function generateLevel(key, levelNo, event = null, { chest = 1 } = {}) {
     if (!cell) break;
     level.rocks.push({
       ...cell,
-      kind: pickWeighted(rng, Object.keys(rockWeights).length ? rockWeights : { "krysztal-rozowy": 1 }),
+      kind: pickWeighted(rng, Object.keys(rockWeights).length ? rockWeights : { [plainRock]: 1 }),
     });
   }
   // Droga do drabiny zawsze przez zwykłe kamienie (kilof Wujka): z najkrótszej drogi (bez patrzenia na kamienie)
@@ -633,14 +698,15 @@ export function generateLevel(key, levelNo, event = null, { chest = 1 } = {}) {
   level.rocks = level.rocks.filter((_, index) => !remove.has(index));
   for (const cell of path) if (!level.rocks.some((rock) => rock.y * w + rock.x === cell)) taken.add(cell);
 
-  // Przeciwnicy: ćmy coraz liczniej, daleko od startu (wydarzenia: kózka, komnata, boss — bez zwykłych ciem).
+  // Przeciwnicy: ćmy (w lesie — szkodniki) coraz liczniej, daleko od startu (wydarzenia: kózka, komnata, boss — bez
+  // zwykłych przeciwników).
   const reachFree = (minDist) => free((cell, dist) => dist >= minDist);
   if (!["kozka", "komnata", "boss"].includes(kind)) {
-    // Najwyżej 12 stworzeń razem z pająkami strefy Grzybowej i złotą ćmą.
+    // Najwyżej 12 stworzeń razem z pająkami strefy Grzybowej i złotą ćmą (siostry mszyc dochodzą w walce).
     const reserve = (zone.id === "grzybowa" ? 2 : 0) + (kind === "zlota-cma" ? 1 : 0);
     const moths = Math.min(MAX_FOES - 2 - reserve, 3 + Math.floor(levelNo / 4));
     const kinds = Object.fromEntries(
-      MOTH_IDS.filter((id) => FOES[id].from <= levelNo).map((id) => [id, FOES[id].weight]),
+      (forest ? PLACE_FOES.las : MOTH_IDS).filter((id) => FOES[id].from <= levelNo).map((id) => [id, FOES[id].weight]),
     );
     while (level.foes.length < moths) {
       const foe = pickWeighted(rng, kinds);
@@ -678,11 +744,21 @@ export function generateLevel(key, levelNo, event = null, { chest = 1 } = {}) {
     const cell = place(reachFree(3).length ? reachFree(3) : free());
     if (cell) level.chests.push(cell);
   }
+  // Grzyby: strefa Grzybowa 2–4, Grzybowy deszcz 8–12; w lesie na każdym poziomie 0–2 (Polana świetlików 1–3).
+  const forestMushrooms = zone.id === "swietliki" ? rng.int(1, 3) : rng.int(0, 2);
   const mushrooms =
-    kind === "grzybowy-deszcz" ? rng.int(8, 12) : zone.id === "grzybowa" && kind !== "boss" ? rng.int(2, 4) : 0;
+    kind === "grzybowy-deszcz"
+      ? rng.int(8, 12)
+      : kind === "boss"
+        ? 0
+        : forest
+          ? forestMushrooms
+          : zone.id === "grzybowa"
+            ? rng.int(2, 4)
+            : 0;
   for (let index = 0; index < mushrooms; index += 1) {
     const cell = place(free());
-    if (cell) level.pickups.push({ ...cell, key: rng.pick(MUSHROOMS) });
+    if (cell) level.pickups.push({ ...cell, key: rng.pick(forest ? FOREST_MUSHROOMS : MUSHROOMS) });
   }
 
   // Miejsca wydarzeń.
@@ -741,7 +817,7 @@ export function currentLevel(state) {
   const mine = mineOf(state);
   const run = mine.run;
   if (!run || run.level < 1) return null;
-  const level = generateLevel(levelKey(state, run), run.level, run.event, { chest: run.chest });
+  const level = generateLevel(levelKey(state, run), run.level, run.event, { chest: run.chest, place: run.place });
   const mark = (list, done) => list.forEach((item, index) => done.includes(index) && (item.done = true));
   mark(level.rocks, run.cleared.rocks);
   mark(level.foes, run.cleared.foes);
@@ -769,21 +845,31 @@ function gain(run, key, amount = 1) {
   if (amount > 0) run.loot[key] = (run.loot[key] || 0) + amount;
 }
 
-/** Najlepsza ruda strefy (do prezentów kózki i skrzyni bossa). */
+/** Leśne łupy strefy lasu (z jej przeszkód: żołędzie, szyszki, piórka, opieńki) — wagi jak przeszkody. */
+function forestGoods(zone) {
+  const rocks = zoneOf(zone.index * 10 + 1, "las").rocks;
+  return Object.fromEntries(Object.entries(rocks).filter(([id]) => ROCKS[id].drop));
+}
+
+/** Najlepsza ruda strefy (do prezentów kózki i skrzyni bossa); w lesie — piórka. */
 function bestOre(zone) {
+  if (zone.place === "las") return "las:piorko";
   const order = ["teczowa", "zloto", "srebro", "miedz"];
   const id = order.find((rock) => zoneOf(zone.index * 10 + 1).rocks[rock]) || "miedz";
   return ROCKS[id].drop;
 }
 
 function zoneOre(rng, zone) {
+  if (zone.place === "las") return ROCKS[pickWeighted(rng, forestGoods(zone)) || "pniak"].drop;
   const ores = Object.fromEntries(
     Object.entries(zoneOf(zone.index * 10 + 1).rocks).filter(([id]) => ROCKS[id].drop?.startsWith("ruda:")),
   );
   return ROCKS[pickWeighted(rng, ores) || "miedz"].drop;
 }
 
+/** Kryształ strefy; w lesie — grzyb leśny (kryształów tam nie ma). */
 function zoneCrystal(rng, zone) {
+  if (zone.place === "las") return rng.pick(FOREST_MUSHROOMS);
   const crystals = Object.fromEntries(
     Object.entries(zoneOf(zone.index * 10 + 1).rocks).filter(([id]) => id.startsWith("krysztal")),
   );
@@ -800,6 +886,13 @@ function plainDrops(rng, state, run, level) {
   const drops = [];
   const zone = level.zone;
   if (rng.chance(PLAIN_DROPS.nugget)) drops.push(["dziupaki", rng.int(NUGGET.min, NUGGET.max) * (zone.index + 1)]);
+  if (zone.place === "las") {
+    // Krzak: zamiast skamieniałości — czasem grzyb leśny, a nasiona częściej (leśne nasiona — Analiza 9, rozdz. 3.7).
+    if (rng.chance(PLAIN_DROPS.forestMushroom)) drops.push([rng.pick(FOREST_MUSHROOMS), 1]);
+    const seeds = MINE_SEEDS.filter((id) => plantById(id));
+    if (seeds.length && rng.chance(PLAIN_DROPS.forestSeed)) drops.push([`nasiona:${rng.pick(seeds)}`, 1]);
+    return drops;
+  }
   const fossilChance = zone.id === "bursztynowa" ? PLAIN_DROPS.fossilAmber : PLAIN_DROPS.fossil;
   if (rng.chance(fossilChance)) {
     const fossil = fossilFor(rng, state, run, { amber: zone.id === "bursztynowa" });
@@ -911,11 +1004,19 @@ function finishEvent(run) {
   if (run.event) run.event.done = true;
 }
 
-/** Kolor bossa: co 3. pokonanie — nowy wariant (Ćma Księżycowa, Słoneczna, Tęczowa, Gwiezdna, potem od nowa). */
+/**
+ * Kolor bossa: co 3. pokonanie w danym miejscu — nowy wariant (kopalnia: Ćma Księżycowa, Słoneczna, Tęczowa, Gwiezdna;
+ * las: Królowa Bielinków, Cytrynków, Modraszków, Pawików; potem od nowa).
+ */
 export function bossVariant(state) {
   const mine = mineOf(state);
-  const done = mine.bosses + (mine.run?.bosses || 0);
-  return BOSS.variants[Math.floor(done / 3) % BOSS.variants.length];
+  const place = mine.run?.place || mine.place || "kopalnia";
+  const variants = (PLACE_BOSS[place] || PLACE_BOSS.kopalnia).variants;
+  // `mine.bosses` liczy bossów ze wszystkich miejsc — kopalnia to reszta po odjęciu innych miejsc.
+  const others = Object.values(mine.places || {}).reduce((sum, record) => sum + (record.bosses || 0), 0);
+  const before = place === "kopalnia" ? Math.max(0, mine.bosses - others) : mine.places[place]?.bosses || 0;
+  const done = before + (mine.run?.bosses || 0);
+  return variants[Math.floor(done / 3) % variants.length];
 }
 
 /** Wygrana z bossem: skrzynia bossa (ruda, kryształy, sakiewka, amulet, którego Sówka nie ma; czasem skamieniałość), drabina i Iskierka. */
@@ -935,7 +1036,7 @@ export function defeatBoss(state) {
   const gifts = Object.keys(GEAR).filter((id) => GEAR[id].boss && !owns(mine, id) && !run.gear.includes(id));
   if (gifts.length) drops.push([`gear:${rng.pick(gifts)}`, 1]);
   else drops.push([zoneCrystal(rng, zone), 2]);
-  if (rng.chance(BOSS_CHEST.fossil)) {
+  if (zone.place !== "las" && rng.chance(BOSS_CHEST.fossil)) {
     const fossil = fossilFor(rng, state, run);
     if (fossil) drops.push([`skamienialosc:${fossil}`, 1]);
   }
@@ -1189,10 +1290,18 @@ export function finishRun(state, { reason = "surface", cozy = false } = {}) {
   mine.mothsShooed += run.moths;
   mine.bosses += run.bosses;
   mine.goatsSaved += run.goats;
-  mine.best = Math.max(mine.best, run.deepest);
+  const place = run.place || "kopalnia";
+  if (place === "kopalnia") mine.best = Math.max(mine.best, run.deepest);
+  else {
+    const record = (mine.places[place] ||= { best: 0, runs: 0, bosses: 0 });
+    record.best = Math.max(record.best, run.deepest);
+    record.runs += 1;
+    record.bosses += run.bosses;
+  }
   mine.last = {
     no: run.no,
     cls: run.cls,
+    place,
     reason,
     deepest: run.deepest,
     record: run.deepest > run.bestBefore,

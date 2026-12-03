@@ -4,9 +4,11 @@
 // Poszukiwaczka biczem na 2 kafelki, Czarodziejka gwiazdką z różdżki na 4), ma umiejętność z odnowieniem, a po ranie
 // chwilę nie da się jej zranić. Przeciwnicy nie giną: ćma bez sił „odlatuje do domu” (zdarzenie `shooed` — łupy daje
 // sim/mine.js `shooFoe`). Ruch i ataki liczą się tylko w kroku świata (main.js — po sprawdzeniu pauzy), więc w pauzie
-// wszystko stoi. Położenia w jednostkach świata (środek kafelka x, y to x + 0,5, y + 0,5).
+// wszystko stoi. Położenia w jednostkach świata (środek kafelka x, y to x + 0,5, y + 0,5). Szkodniki Ciemnego Lasu
+// (etap K5b) walczą tak samo jak ćmy, z własnymi cechami z data/mine.js `FOES`: mszyca przyprowadza siostrę (`breed`),
+// ślimak chowa się w muszelkę (`shell`) i zostawia śluz (`slime`), gąsienica pełznie falami (`wave`).
 import { createRng } from "../../shared/engine/rng.js";
-import { ABILITIES, BOSS, EVENTS, FOES, GOAT, foeDamage, foeHp } from "../data/mine.js";
+import { ABILITIES, BOSS, EVENTS, FOES, GOAT, PLACE_BOSS, foeDamage, foeHp } from "../data/mine.js";
 
 export const COMBAT = Object.freeze({
   aggro: 4.5, // z tylu kafelków ćma zauważa Sówkę
@@ -40,6 +42,14 @@ export const COMBAT = Object.freeze({
   spiderMax: 6,
   biteEvery: 1.5,
   goatDelay: 2.5,
+  // Szkodniki Ciemnego Lasu (K5b, rozdz. 4.8): śluz ślimaka co `slimeEvery` s ruchu (znika po `slimeLife` s, najwyżej
+  // `slimeMax` plam) spowalnia Sówkę o połowę, póki na nim stoi (i `slimeSlow` s dłużej); ślimak schowany w muszelce
+  // dostaje `shellArmor` obrażeń.
+  slimeEvery: 0.8,
+  slimeLife: 6,
+  slimeMax: 12,
+  slimeSlow: 0.4,
+  shellArmor: 0.5,
 });
 
 // Indeks bossa i pająków z wydarzenia w walce (ćmy poziomu mają indeksy 0, 1, …).
@@ -77,6 +87,10 @@ export function createCombat(level, stats, { cozy = false } = {}) {
       life: FOES[foe.kind]?.flees || 0,
       wx: foe.x + 0.5,
       wy: foe.y + 0.5,
+      breedT: 0,
+      bred: false,
+      shellT: 0,
+      slimeT: COMBAT.slimeEvery,
     });
   });
   // Boss (arena): duża ćma nad środkiem areny.
@@ -120,10 +134,12 @@ export function createCombat(level, stats, { cozy = false } = {}) {
   return {
     rng,
     level: level.level,
+    place: level.place || "kopalnia",
     cozy,
     foes,
     goat,
     dust: [],
+    slime: [],
     stars: [],
     time: 0,
     target: -1,
@@ -158,7 +174,16 @@ export function foeNear(combat, x, y, radius = 0.8) {
 
 function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
   if (foe.gone) return;
-  const damage = foe.kind === "pancerna" && ranged ? amount * COMBAT.armor : amount;
+  let damage = foe.kind === "pancerna" && ranged ? amount * COMBAT.armor : amount;
+  // Ślimak (K5b): po trafieniu chowa się w muszelkę na `shell` s — wtedy dostaje połowę (pierwszy cios — cały).
+  const shell = FOES[foe.kind]?.shell;
+  if (shell) {
+    if (foe.shellT > 0) damage *= COMBAT.shellArmor;
+    else {
+      foe.shellT = shell;
+      if (foe.state === "wind") foe.state = "chase";
+    }
+  }
   foe.hp -= damage;
   events.push({ type: "hit", index: foe.index, amount: damage });
   if (foe.hp <= 0) {
@@ -174,6 +199,7 @@ function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
         index: foe.index,
         kind: foe.kind,
         summoned: Boolean(foe.summoned),
+        sister: Boolean(foe.sister),
         goatSpider: Boolean(foe.goatSpider),
       });
     if (combat.target === foe.index) combat.target = -1;
@@ -195,7 +221,8 @@ function moveToward(foe, tx, ty, speed, dt, isFloor) {
  * Krok walki o `dt` sekund. `owl` — { x, y, facing } (środek Sówki), `isFloor(x, y)` — czy kafelek jest podłogą (ćmy
  * nie przelatują przez ściany). → zdarzenia: { type: "hurt", amount, kind, front, sleep } (rana Sówki — main.js woła
  * `hurt`), { type: "hit" | "shooed", index } (ćma trafiona / odlatuje), { type: "escaped", index } (złota ćma uciekła),
- * { type: "warn", index } (ćma zaczyna świecić).
+ * { type: "warn", index } (ćma zaczyna świecić), { type: "breed", index } (mszyca przyprowadziła siostrę — K5b),
+ * { type: "slime" } (Sówka weszła w śluz ślimaka).
  */
 export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   const events = [];
@@ -207,10 +234,61 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   for (const foe of combat.foes) {
     if (foe.gone || foe.kind === "boss" || foe.goatSpider) continue;
     const info = FOES[foe.kind] || FOES.pylek;
-    const speed = info.speed || 1;
+    // Gąsienica (K5b) pełznie falami: raz szybciej, raz prawie stoi.
+    const speed = (info.speed || 1) * (info.wave ? 0.4 + 0.9 * Math.max(0, Math.sin(foe.t * 4 + foe.phase)) : 1);
     const distance = dist(foe.x, foe.y, owl.x, owl.y);
     foe.t += dt;
     foe.cd = Math.max(0, foe.cd - dt);
+    // Ślimak schowany w muszelce stoi i nie atakuje.
+    if (foe.shellT > 0) {
+      foe.shellT = Math.max(0, foe.shellT - dt);
+      continue;
+    }
+    // Mszyca nieprzepędzona po `breed` s walki przyprowadza siostrę (raz; siostra bez łupów i bez własnych sióstr).
+    if (info.breed && !foe.bred && foe.state !== "idle") {
+      foe.breedT += dt;
+      if (foe.breedT >= info.breed) {
+        foe.bred = true;
+        const angle = combat.rng.next() * Math.PI * 2;
+        const sx = foe.x + Math.cos(angle) * 0.7;
+        const sy = foe.y + Math.sin(angle) * 0.7;
+        const hp = foeHp(foe.kind, combat.level, { cozy: combat.cozy });
+        const sister = {
+          index: BOSS_INDEX + combat.foes.length,
+          kind: foe.kind,
+          x: isFloor(Math.floor(sx), Math.floor(sy)) ? sx : foe.x,
+          y: isFloor(Math.floor(sx), Math.floor(sy)) ? sy : foe.y,
+          homeX: foe.homeX,
+          homeY: foe.homeY,
+          hp,
+          max: hp,
+          state: "chase",
+          t: 0,
+          cd: 1,
+          blink: 0,
+          phase: angle,
+          facing: foe.facing,
+          gone: false,
+          summoned: true,
+          sister: true,
+          breedT: 0,
+          bred: true,
+          shellT: 0,
+          slimeT: COMBAT.slimeEvery,
+        };
+        combat.foes.push(sister);
+        events.push({ type: "breed", index: sister.index });
+      }
+    }
+    // Ślimak w ruchu zostawia śluz.
+    if (info.slime && foe.state !== "idle") {
+      foe.slimeT -= dt;
+      if (foe.slimeT <= 0) {
+        foe.slimeT = COMBAT.slimeEvery;
+        combat.slime.push({ x: foe.x, y: foe.y, life: COMBAT.slimeLife });
+        if (combat.slime.length > COMBAT.slimeMax) combat.slime.shift();
+      }
+    }
     if (foe.kind === "pajak") {
       // Pająki w strefie Grzybowej tylko wędrują (do kózki idą w wydarzeniu — etap K5).
       if (dist(foe.x, foe.y, foe.wx, foe.wy) < 0.1) {
@@ -291,6 +369,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
       events.push({ type: "warn", index: foe.index });
     }
   }
+  stepSlime(combat, dt, owl, events);
   stepBoss(combat, dt, owl, events, isFloor);
   stepGoat(combat, dt, events, isFloor);
   // Gwiazdki z różdżki: lecą prosto, trafiają pierwszą ćmę na drodze (z kometą — dwie), odbijają się raz od ściany
@@ -322,6 +401,17 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   return events;
 }
 
+/** Śluz ślimaka: blednie po `slimeLife` s; Sówka na śluzie zwalnia (zdarzenie `slime`, gdy właśnie weszła). */
+function stepSlime(combat, dt, owl, events) {
+  if (!combat.slime.length) return;
+  for (const spot of combat.slime) spot.life -= dt;
+  combat.slime = combat.slime.filter((spot) => spot.life > 0);
+  if (combat.slime.some((spot) => Math.abs(spot.x - owl.x) < 0.45 && Math.abs(spot.y - owl.y) < 0.35)) {
+    if (combat.slow <= 0) events.push({ type: "slime" });
+    combat.slow = Math.max(combat.slow, COMBAT.slimeSlow);
+  }
+}
+
 /** Obłoczki pyłku bossa: lecą do miejsca, gdzie była Sówka; dotknięcie — pół serduszka (bez `invuln`). */
 function stepDust(combat, dt, owl, events) {
   for (const cloud of combat.dust) {
@@ -341,7 +431,8 @@ function stepDust(combat, dt, owl, events) {
 }
 
 /**
- * Boss: faza 1 — krąży nad areną i rzuca obłoczki pyłku; faza 2 (≤ 66% sił) — raz wzywa 3–5 ćm-pyłków; faza 3
+ * Boss: faza 1 — krąży nad areną i rzuca obłoczki pyłku (Królowa Bielinków — listki); faza 2 (≤ 66% sił) — raz
+ * wzywa 3–5 pomocników (ćmy-pyłki; w lesie gąsieniczki — `PLACE_BOSS`); faza 3
  * (≤ 33%) — szarża: świeci i pokazuje kierunek (`charge.warn`), leci prosto, potem odpoczywa. Zdarzenia: `bossPhase`,
  * `summon`, `charge`, `hurt`.
  */
@@ -359,12 +450,14 @@ function stepBoss(combat, dt, owl, events, isFloor) {
   if (phase >= 2 && !boss.called) {
     boss.called = true;
     const count = combat.rng.int(BOSS.summon.min, BOSS.summon.max);
+    // Pomocnicy bossa miejsca: ćmy-pyłki (kopalnia), gąsieniczki (Ciemny Las).
+    const helper = (PLACE_BOSS[combat.place] || PLACE_BOSS.kopalnia).summon;
     for (let index = 0; index < count; index += 1) {
       const angle = (index / count) * Math.PI * 2;
-      const hp = foeHp("pylek", combat.level, { cozy: combat.cozy });
+      const hp = foeHp(helper, combat.level, { cozy: combat.cozy });
       combat.foes.push({
         index: BOSS_INDEX + combat.foes.length,
-        kind: "pylek",
+        kind: helper,
         x: boss.x + Math.cos(angle) * 1.2,
         y: boss.y + Math.sin(angle) * 0.8,
         homeX: boss.x,
@@ -379,9 +472,13 @@ function stepBoss(combat, dt, owl, events, isFloor) {
         facing: 1,
         gone: false,
         summoned: true,
+        breedT: 0,
+        bred: true,
+        shellT: 0,
+        slimeT: COMBAT.slimeEvery,
       });
     }
-    events.push({ type: "summon", count });
+    events.push({ type: "summon", count, kind: helper });
   }
   const charge = boss.charge;
   if (charge) {

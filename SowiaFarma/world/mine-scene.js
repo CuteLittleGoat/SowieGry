@@ -4,10 +4,11 @@
 // `slots`, `buildings`, `objects`, `trees`), a do tego `mine: true`, `tiles` (0 — ściana, 1 — podłoga) i `version`
 // (zmienia się po rozbiciu kamienia, otwarciu skrzynki… — klucz tła z pamięci). `mineSpotAt` mówi, co jest na
 // kafelku — `world/tilemap.js` pyta go dla scen kopalni (lądowanie, droga przeciągnięcia, klawiatura).
-import { mineOf, currentLevel } from "../sim/mine.js";
+import { PLACES, PLACE_IDS } from "../data/mine.js";
+import { mineOf, currentLevel, placeOpen } from "../sim/mine.js";
 
 // Przedsionek: 9 × 11 kafelków, podłoga w rzędach 1–9 i kolumnach 1–7. Sówka wchodzi po drabinie z góry (od farmy)
-// i staje nad nią; drabina w dół — na środku u góry.
+// i staje nad nią; drabina w dół — na środku u góry; drogowskaz miejsc wypraw (K5b) — po lewej, pod Skrzynią górniczą.
 export const LOBBY = Object.freeze({
   w: 9,
   h: 11,
@@ -17,17 +18,18 @@ export const LOBBY = Object.freeze({
   stash: Object.freeze({ x: 2, y: 4 }),
   fire: Object.freeze({ x: 6, y: 4 }),
   board: Object.freeze({ x: 6, y: 7 }),
+  sign: Object.freeze({ x: 2, y: 7 }),
 });
 
 const EMPTY = Object.freeze({});
 const NONE = Object.freeze([]);
 
-function base(kind, id, w, h, tiles, entry) {
+function base(kind, id, w, h, tiles, entry, place = "kopalnia") {
   return {
     id,
     kind,
     mine: true,
-    name: kind === "przedsionek" ? "Przedsionek" : "Kopalnia",
+    name: kind === "przedsionek" ? "Przedsionek" : place === "las" ? PLACES.las.name : "Kopalnia",
     w,
     h,
     tiles,
@@ -40,8 +42,9 @@ function base(kind, id, w, h, tiles, entry) {
   };
 }
 
-/** Scena Przedsionka (poziom 0). */
-export function lobbyScene() {
+/** Scena Przedsionka (poziom 0); `state` — do drogowskazu (które miejsca wypraw są otwarte). */
+export function lobbyScene(state = null) {
+  const open = state ? PLACE_IDS.filter((id) => placeOpen(mineOf(state), id)) : ["kopalnia"];
   const tiles = new Array(LOBBY.w * LOBBY.h).fill(0);
   for (let y = 1; y <= LOBBY.h - 2; y += 1) for (let x = 1; x <= LOBBY.w - 2; x += 1) tiles[y * LOBBY.w + x] = 1;
   return {
@@ -52,13 +55,15 @@ export function lobbyScene() {
     stash: LOBBY.stash,
     fire: LOBBY.fire,
     board: LOBBY.board,
+    sign: LOBBY.sign,
+    open,
     rocks: NONE,
     foes: NONE,
     chests: NONE,
     pickups: NONE,
     webs: NONE,
     event: null,
-    version: "przedsionek",
+    version: `przedsionek:${open.join(",")}`,
   };
 }
 
@@ -79,7 +84,7 @@ export function levelScene(state) {
   ].join("|");
   return {
     ...level,
-    ...base("kopalnia", `kopalnia:${level.key}`, level.w, level.h, level.tiles, level.start),
+    ...base("kopalnia", `kopalnia:${level.key}`, level.w, level.h, level.tiles, level.start, level.place),
     version,
   };
 }
@@ -90,7 +95,8 @@ const same = (point, x, y) => Boolean(point) && point.x === x && point.y === y;
 /**
  * Co jest na kafelku sceny kopalni: { kind: "wall" } | { kind: "ladderUp" } (drabina na powierzchnię — można na niej
  * stanąć) | { kind: "ladderDown" } (otwarta drabina w dół) | { kind: "rock", index } | { kind: "mineChest", index,
- * done } | { kind: "pickup", index } | { kind: "stash" } | { kind: "fire" } | { kind: "board" } | { kind: "goat" } |
+ * done } | { kind: "pickup", index } | { kind: "stash" } | { kind: "fire" } | { kind: "board" } | { kind: "sign" } |
+ * { kind: "goat" } |
  * { kind: "eventSpot", event } | { kind: "ground" } | null (poza mapą).
  */
 export function mineSpotAt(scene, x, y) {
@@ -102,6 +108,7 @@ export function mineSpotAt(scene, x, y) {
     if (same(scene.stash, x, y)) return { kind: "stash" };
     if (same(scene.fire, x, y)) return { kind: "fire" };
     if (same(scene.board, x, y)) return { kind: "board" };
+    if (same(scene.sign, x, y)) return { kind: "sign" };
     return { kind: "ground" };
   }
   const rock = scene.rocks.findIndex((item) => !item.done && same(item, x, y));

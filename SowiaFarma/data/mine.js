@@ -54,6 +54,61 @@ export const ZONES = Object.freeze([
 ]);
 export const ZONE_LEVELS = 10;
 
+// Miejsca wypraw (etap K5b, Analiza 9, rozdz. 3.7 — uwaga właściciela z 2026-12-03): Przedsionek jest wspólny,
+// Sówka wybiera, dokąd idzie dziś (dalej jedna wyprawa dziennie). Ten sam silnik poziomów i walki; każde miejsce ma
+// własne strefy (tło, przeszkody), przeciwników, łupy, bossa i rekord głębokości. `open` — rekord w kopalni potrzebny
+// do otwarcia (0 — od razu), `soon` — jeszcze nie w grze (na drogowskazie z kłódką i „wkrótce”).
+export const PLACES = Object.freeze({
+  kopalnia: Object.freeze({
+    name: "Stara kopalnia",
+    short: "rudy, kryształy, skamieniałości",
+    open: 0,
+    boss: "Ćma Księżycowa",
+  }),
+  las: Object.freeze({
+    name: "Ciemny Las",
+    short: "szyszki, żołędzie, grzyby, piórka",
+    open: 10,
+    boss: "Królowa Bielinków",
+  }),
+  grota: Object.freeze({
+    name: "Górska Grota",
+    short: "kryształy, rudy, górskie zioła",
+    open: 20,
+    boss: "Turkuć Olbrzym",
+    soon: true,
+  }),
+  lochy: Object.freeze({
+    name: "Lochy pod starym zamkiem",
+    short: "dawne monety, skrzynie, ozdoby z zamku",
+    open: 30,
+    boss: "Królowa Mszyc",
+    soon: true,
+  }),
+});
+export const PLACE_IDS = Object.freeze(Object.keys(PLACES));
+
+// Strefy Ciemnego Lasu (co 10 poziomów, potem od nowa z „II”): przeszkody zamiast kamieni (krzaki, pniaki…).
+export const FOREST_ZONES = Object.freeze([
+  Object.freeze({
+    id: "paprocie",
+    name: "Paprociowy gąszcz",
+    rocks: Object.freeze({ krzak: 45, pniak: 25, swierczyna: 20, dziupla: 10 }),
+  }),
+  Object.freeze({
+    id: "swietliki",
+    name: "Polana świetlików",
+    rocks: Object.freeze({ krzak: 35, pniak: 20, swierczyna: 20, "pniak-opienki": 15, dziupla: 10 }),
+  }),
+  Object.freeze({
+    id: "mglisty",
+    name: "Mglisty bór",
+    rocks: Object.freeze({ krzak: 30, pniak: 25, swierczyna: 15, "pniak-opienki": 15, dziupla: 15 }),
+  }),
+]);
+// Grzyby leśne do zebrania na każdym poziomie lasu (0–2, w Polanie świetlików 1–3).
+export const FOREST_MUSHROOMS = Object.freeze(["grzyb:prawdziwek", "grzyb:maslak", "grzyb:kurka"]);
+
 // Kamienie (rozdz. 7.4): `hits` — uderzenia kilofem na starcie (lepszy kilof — mniej), `pick` — najsłabszy kilof, który
 // go rozbije (0 — stary kilof Wujka), `drop` — klucz przedmiotu do plecaka (rudy i kryształy po 1 sztuce, „głębiej —
 // więcej”: +1 od strefy Grzybowej). Zwykły kamień: czasem bryłka Dziupaków, rzadko skamieniałość albo nasiona.
@@ -67,13 +122,27 @@ export const ROCKS = Object.freeze({
   "krysztal-blekitny": Object.freeze({ name: "Błękitny kryształ", hits: 3, pick: 0, drop: "krysztal:blekitny" }),
   "krysztal-kozi": Object.freeze({ name: "Kozi kryształ", hits: 3, pick: 1, drop: "krysztal:kozi" }),
   "krysztal-ksiezycowy": Object.freeze({ name: "Księżycowy kryształ", hits: 4, pick: 1, drop: "krysztal:ksiezycowy" }),
+  // Ciemny Las (K5b): przeszkody — Sówka rozgarnia je tym samym narzędziem (kilof liczy się tak samo).
+  krzak: Object.freeze({ name: "Krzak", hits: 2, pick: 0, drop: null, place: "las" }),
+  pniak: Object.freeze({ name: "Pniak z żołędziami", hits: 3, pick: 0, drop: "las:zoladz", place: "las" }),
+  swierczyna: Object.freeze({ name: "Świerczek z szyszkami", hits: 3, pick: 0, drop: "las:szyszka", place: "las" }),
+  dziupla: Object.freeze({ name: "Pień z dziuplą", hits: 3, pick: 0, drop: "las:piorko", place: "las" }),
+  "pniak-opienki": Object.freeze({ name: "Pniak z opieńkami", hits: 3, pick: 1, drop: "grzyb:opienka", place: "las" }),
 });
 export const ROCK_IDS = Object.freeze(Object.keys(ROCKS));
 
 // Zwykły kamień i skrzynki (rozdz. 7.4): bryłki Dziupaków (niewiele — kopalnia nie zastępuje farmy), skamieniałości
 // (do gabloty — każda raz; powtórka zamienia się w kryształ) i nasiona roślin z kopalni (gdy roślina jest już
 // w katalogu Farmy — do tego czasu ich nie ma w łupach).
-export const PLAIN_DROPS = Object.freeze({ nugget: 0.07, fossil: 0.015, fossilAmber: 0.05, seed: 0.03 });
+// W lesie (K5b) zwykły krzak zamiast skamieniałości daje czasem grzyb leśny, a nasiona częściej.
+export const PLAIN_DROPS = Object.freeze({
+  nugget: 0.07,
+  fossil: 0.015,
+  fossilAmber: 0.05,
+  seed: 0.03,
+  forestMushroom: 0.12,
+  forestSeed: 0.06,
+});
 export const NUGGET = Object.freeze({ min: 2, max: 5 }); // × numer strefy (1, 2, …)
 
 // Kilof (rozdz. 3.1 i 7.2): stary kilof Wujka Romana → miedziany → srebrny → złoty → tęczowy (Kuźnia). Lepszy kilof:
@@ -126,8 +195,65 @@ export const FOES = Object.freeze({
   cienia: Object.freeze({ name: "Ćma cienia", hp: 6, damage: 2, speed: 1.2, from: 30, weight: 15, blink: true }),
   pajak: Object.freeze({ name: "Pająk", hp: 2, damage: 1, speed: 0.8, from: 1, weight: 0, goat: true }),
   "zlota-cma": Object.freeze({ name: "Złota ćma", hp: 3, damage: 0, speed: 2.2, from: 3, weight: 0, flees: 20 }),
+  // Szkodniki Ciemnego Lasu (K5b, rozdz. 4.8 — styl „cute”, nikt nie ginie: przepędzony ucieka do norki / na liść).
+  // `breed` — mszyca po tylu sekundach przyprowadza siostrę (raz), `shell` — ślimak po trafieniu chowa się w muszelkę
+  // (tyle sekund połowa obrażeń), `slime` — zostawia śluz (spowalnia Sówkę), `wave` — gąsienica pełznie falami.
+  mszyca: Object.freeze({
+    name: "Mszyca",
+    hp: 1,
+    damage: 1,
+    speed: 1.8,
+    from: 1,
+    weight: 35,
+    group: true,
+    breed: 6,
+    place: "las",
+  }),
+  slimak: Object.freeze({
+    name: "Ślimak",
+    hp: 6,
+    damage: 1,
+    speed: 0.45,
+    from: 1,
+    weight: 20,
+    shell: 1.5,
+    slime: true,
+    place: "las",
+  }),
+  gasienica: Object.freeze({
+    name: "Gąsienica bielinka",
+    hp: 3,
+    damage: 1,
+    speed: 1,
+    from: 1,
+    weight: 30,
+    wave: true,
+    place: "las",
+  }),
+  "cma-bukszpanowa": Object.freeze({
+    name: "Ćma bukszpanowa",
+    hp: 4,
+    damage: 1,
+    speed: 1.2,
+    from: 5,
+    weight: 20,
+    place: "las",
+  }),
 });
-export const MOTH_IDS = Object.freeze(Object.keys(FOES).filter((id) => FOES[id].weight > 0));
+/** Miejsce przeciwnika (`place` — domyślnie kopalnia). */
+export const foePlace = (id) => FOES[id]?.place || "kopalnia";
+// Zwykli przeciwnicy kopalni (ćmy) i każdego miejsca — z wagą > 0.
+export const MOTH_IDS = Object.freeze(
+  Object.keys(FOES).filter((id) => FOES[id].weight > 0 && foePlace(id) === "kopalnia"),
+);
+export const PLACE_FOES = Object.freeze(
+  Object.fromEntries(
+    ["kopalnia", "las"].map((place) => [
+      place,
+      Object.freeze(Object.keys(FOES).filter((id) => FOES[id].weight > 0 && foePlace(id) === place)),
+    ]),
+  ),
+);
 export const FOE_GROWTH = 0.1;
 // Obrażenia ciem rosną o ½ serduszka co 15 poziomów (strojenie symulatorem; w Analizie na start — co 10).
 export const DAMAGE_STEP = 15;
@@ -148,39 +274,93 @@ export const BOSS = Object.freeze({
   variants: Object.freeze(["Ćma Księżycowa", "Ćma Słoneczna", "Ćma Tęczowa", "Ćma Gwiezdna"]),
 });
 
+// Bossowie miejsc (K5b, rozdz. 3.7): ta sama walka w trzech fazach (siły, pyłek/listki, wezwanie pomocników, szarża),
+// inny wygląd, pomocnicy i kolory. Królowa Bielinków to wielka gąsienica, która w fazie 3 zamienia się w motyla; zamiast
+// pyłku rzuca listki, w fazie 2 woła gąsieniczki.
+export const PLACE_BOSS = Object.freeze({
+  kopalnia: Object.freeze({ summon: "pylek", variants: BOSS.variants }),
+  las: Object.freeze({
+    summon: "gasienica",
+    variants: Object.freeze(["Królowa Bielinków", "Królowa Cytrynków", "Królowa Modraszków", "Królowa Pawików"]),
+  }),
+});
+
 // Wydarzenia (rozdz. 5): na poziomach od 3. szansa ok. 1 na 3 (nigdy dwa razy z rzędu to samo). `zones` — tylko
-// w tych strefach, `weight` — jak często, `spark` — po wydarzeniu Sówka wybiera Iskierkę wyprawy.
+// w tych strefach, `places` — tylko w tych miejscach wypraw, `weight` — jak często, `spark` — po wydarzeniu Sówka
+// wybiera Iskierkę wyprawy, `las` — inna nazwa / napis w Ciemnym Lesie (K5b; `eventInfo`).
 export const EVENT_FROM = 3;
 export const EVENT_CHANCE = 1 / 3;
 export const EVENTS = Object.freeze({
-  boss: Object.freeze({ name: "Ćma Księżycowa", text: "Coś wielkiego trzepocze w ciemności…", weight: 0, spark: true }),
+  boss: Object.freeze({
+    name: "Ćma Księżycowa",
+    text: "Coś wielkiego trzepocze w ciemności…",
+    weight: 0,
+    spark: true,
+    las: Object.freeze({ name: "Królowa Bielinków", text: "Liście szeleszczą… coś wielkiego pełznie!" }),
+  }),
   kozka: Object.freeze({
     name: "Obroń kózkę przed pająkami",
     text: "Słychać szelest… pająki!",
     weight: 20,
     seconds: 45,
   }),
-  komnata: Object.freeze({ name: "Kryształowa komnata", text: "Wszystko tu lśni!", weight: 10, spark: true }),
+  komnata: Object.freeze({
+    name: "Kryształowa komnata",
+    text: "Wszystko tu lśni!",
+    weight: 10,
+    spark: true,
+    places: Object.freeze(["kopalnia"]),
+  }),
   kupiec: Object.freeze({ name: "Wędrowny kupiec — Kret Wiesław", text: "Kret Wiesław rozstawił wózek.", weight: 10 }),
   zrodelko: Object.freeze({
     name: "Źródełko",
     text: "Ciepłe źródełko — łyk leczy serduszka.",
     weight: 10,
     spark: true,
+    las: Object.freeze({ name: "Leśne źródełko", text: "Leśne źródełko — łyk leczy serduszka." }),
   }),
-  golab: Object.freeze({ name: "Zgubiony gołąb pocztowy", text: "Gołąb z listem zabłądził w kopalni.", weight: 8 }),
-  zagadka: Object.freeze({ name: "Skrzynia-zagadka", text: "Na ścianie są cztery znaki…", weight: 10 }),
+  golab: Object.freeze({
+    name: "Zgubiony gołąb pocztowy",
+    text: "Gołąb z listem zabłądził w kopalni.",
+    weight: 8,
+    las: Object.freeze({ text: "Gołąb z listem zabłądził w lesie." }),
+  }),
+  zagadka: Object.freeze({
+    name: "Skrzynia-zagadka",
+    text: "Na ścianie są cztery znaki…",
+    weight: 10,
+    las: Object.freeze({ text: "Na starym pniu są cztery znaki…" }),
+  }),
   "zlota-cma": Object.freeze({ name: "Złota ćma", text: "Złota ćma! Szybko, zanim odleci!", weight: 6 }),
   "grzybowy-deszcz": Object.freeze({
     name: "Grzybowy deszcz",
     text: "Z sufitu sypią się świecące grzyby!",
     weight: 12,
-    zones: Object.freeze(["grzybowa"]),
+    zones: Object.freeze(["grzybowa", "swietliki"]),
+    las: Object.freeze({ name: "Grzybowy wysyp", text: "Pod liśćmi wyrosło mnóstwo grzybów!" }),
   }),
-  tunel: Object.freeze({ name: "Zawalony tunel", text: "Drabina za kamieniami — prowadzi niżej!", weight: 8, skip: 2 }),
-  ciemny: Object.freeze({ name: "Ciemny poziom", text: "Tu jest bardzo ciemno… ale kamienie dają więcej.", weight: 8 }),
+  tunel: Object.freeze({
+    name: "Zawalony tunel",
+    text: "Drabina za kamieniami — prowadzi niżej!",
+    weight: 8,
+    skip: 2,
+    las: Object.freeze({ name: "Zarośnięta ścieżka", text: "Drabina za krzakami — prowadzi niżej!" }),
+  }),
+  ciemny: Object.freeze({
+    name: "Ciemny poziom",
+    text: "Tu jest bardzo ciemno… ale kamienie dają więcej.",
+    weight: 8,
+    las: Object.freeze({ name: "Mroczny gąszcz", text: "Tu jest bardzo ciemno… ale krzaki i pniaki dają więcej." }),
+  }),
 });
 export const EVENT_IDS = Object.freeze(Object.keys(EVENTS));
+
+/** Nazwa i napis wydarzenia `id` w miejscu `place` (Ciemny Las — własne, gdy są). */
+export function eventInfo(id, place = "kopalnia") {
+  const entry = EVENTS[id];
+  if (!entry) return null;
+  return { ...entry, ...(entry[place] || {}) };
+}
 
 // Skrzynia-zagadka: cztery znaki z rysunku na ścianie.
 export const PUZZLE_SYMBOLS = Object.freeze(["ksiezyc", "gwiazda", "lisc", "krysztal"]);
@@ -539,13 +719,17 @@ export const GOAT = Object.freeze({ hearts: 3, helperFrom: 5, helperChance: 0.5,
 // Omdlenie (rozdz. 3.4, decyzja z 2026-12-02): zostaje połowa łupów z wyprawy (w górę), w Trybie Przytulnym — wszystkie.
 export const FAINT_KEEP = 0.5;
 
-/** Strefa poziomu `level` (1, 2, …): { id, name, index, round } — „Kamienna II” od poziomu 60. */
-export function zoneOf(level) {
+/**
+ * Strefa poziomu `level` (1, 2, …) miejsca `place`: { id, name, index, round, place } — „Kamienna II” od poziomu 60,
+ * w Ciemnym Lesie strefy co 10 poziomów z `FOREST_ZONES`.
+ */
+export function zoneOf(level, place = "kopalnia") {
+  const list = place === "las" ? FOREST_ZONES : ZONES;
   const block = Math.max(0, Math.floor(Math.max(1, level) / ZONE_LEVELS));
-  const zone = ZONES[block % ZONES.length];
-  const round = Math.floor(block / ZONES.length) + 1;
+  const zone = list[block % list.length];
+  const round = Math.floor(block / list.length) + 1;
   const roman = ["", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"];
-  return { ...zone, index: block, round, label: `${zone.name}${roman[round] ?? ` ${round}`}` };
+  return { ...zone, index: block, round, place, label: `${zone.name}${roman[round] ?? ` ${round}`}` };
 }
 
 /** Zdrowie przeciwnika `kind` na poziomie `level` (Tryb Przytulny — boss ma mniej). */

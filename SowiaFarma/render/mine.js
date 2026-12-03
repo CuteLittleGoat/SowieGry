@@ -2,14 +2,25 @@
 // z kluczem `scene.version`): jaskinia strefy, pajęczyny, szczeliny, drabiny, kamienie, skrzynki, grzyby, miejsca
 // wydarzeń; w Przedsionku — ognisko, Skrzynia górnicza i tablica rekordów. Co klatkę: ćmy, pająki, boss, kózka
 // i Kret Wiesław (unoszą się i machają skrzydłami — `time`), a po Sówce — ciemność poza „sowimi oczami” (półmrok dalej
-// niż `light` kafelków; Ciemny poziom — bliżej). Rysunki z render/art/mine.js (grafiki K2, zaakceptowane 2026-12-03).
+// niż `light` kafelków; Ciemny poziom — bliżej). Rysunki z render/art/mine.js (grafiki K2, zaakceptowane 2026-12-03),
+// a w Ciemnym Lesie (K5b, `scene.place === "las"`) — z render/art/forest.js: ściółka i korony drzew, przeszkody, grzyby
+// leśne, szkodniki, śluz, listki i Królowa Bielinków; w Przedsionku — drogowskaz miejsc wypraw.
+import { PLACES } from "../data/mine.js";
 import { COMBAT } from "../sim/combat.js";
+import * as forest from "./art/forest.js";
 import * as art from "./art/mine.js";
+
+// Szkodniki rysowane jako „pełzające” (render/art/forest.js `drawPest`); ćma bukszpanowa — jak ćmy.
+const PESTS = new Set(["mszyca", "slimak", "gasienica"]);
+// Kolory deseczek drogowskazu (kopalnia, las, grota, lochy).
+const SIGN_COLORS = Object.freeze({ kopalnia: "#c9c3d3", las: "#8ed16a", grota: "#8fc3ff", lochy: "#e8a0a0" });
 import { drawPigeon } from "./creatures.js";
 
 /** Tło sceny kopalni (bez stworzeń) — do płótna z pamięci w jednostkach kafelka. */
 export function paintMineScene(context, scene) {
-  art.paintCave(context, scene, scene.zone?.id || "kamienna");
+  const woods = scene.place === "las";
+  if (woods) forest.paintForest(context, scene, scene.zone?.id || "paprocie");
+  else art.paintCave(context, scene, scene.zone?.id || "kamienna");
   for (const web of scene.webs || []) art.drawWeb(context, web.x + 0.5, web.y + 0.5);
   for (const crack of scene.event?.cracks || []) art.drawCrack(context, crack.x + 0.5, crack.y + 0.5);
   art.drawLadderUp(context, scene.start.x + 0.5, scene.start.y + 0.45);
@@ -17,6 +28,13 @@ export function paintMineScene(context, scene) {
     art.drawLadderDown(context, scene.ladder.x + 0.5, scene.ladder.y + 0.5, { glow: 0.6 });
     art.drawChest(context, scene.stash.x + 0.5, scene.stash.y + 0.5, { size: 1.15 });
     art.drawRecordBoard(context, scene.board.x + 0.5, scene.board.y + 0.6);
+    if (scene.sign)
+      forest.drawSignpost(
+        context,
+        scene.sign.x + 0.5,
+        scene.sign.y + 0.45,
+        Object.keys(PLACES).map((id) => ({ color: SIGN_COLORS[id], open: (scene.open || []).includes(id) })),
+      );
     return;
   }
   if (scene.ladder.open) art.drawLadderDown(context, scene.ladder.x + 0.5, scene.ladder.y + 0.5);
@@ -25,14 +43,19 @@ export function paintMineScene(context, scene) {
     if (!rock.done)
       things.push([
         rock.y,
-        () => art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id }),
+        () =>
+          woods
+            ? forest.drawObstacle(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })
+            : art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id }),
       ]);
   });
   scene.chests.forEach((chest) =>
     things.push([chest.y, () => art.drawChest(context, chest.x + 0.5, chest.y + 0.5, { open: chest.done })]),
   );
   scene.pickups.forEach((item) => {
-    if (!item.done) things.push([item.y, () => art.drawMushroomPickup(context, item.x + 0.5, item.y + 0.5, item.key)]);
+    if (item.done) return;
+    const draw = woods ? forest.drawForestPickup : art.drawMushroomPickup;
+    things.push([item.y, () => draw(context, item.x + 0.5, item.y + 0.5, item.key)]);
   });
   const event = scene.event;
   if (event?.spot) {
@@ -74,11 +97,13 @@ export function drawMineActors(
     art.drawCampfire(context, scene.fire.x + 0.5, scene.fire.y + 0.5, { time: reducedMotion ? 0 : time });
     return;
   }
-  // Kamienie, w które Sówka już uderzyła — z pęknięciami (na wierzchu tła z pamięci).
+  const woods = scene.place === "las";
+  // Kamienie (w lesie — przeszkody), w które Sówka już uderzyła — z pęknięciami (na wierzchu tła z pamięci).
   for (const [index, crack] of hits) {
     const rock = scene.rocks[index];
-    if (rock && !rock.done)
-      art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
+    if (!rock || rock.done) continue;
+    if (woods) forest.drawObstacle(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
+    else art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
   }
   const event = scene.event;
   if (event?.kind === "kupiec" && event.spot)
@@ -100,6 +125,9 @@ export function drawMineActors(
     art.warnSparkle(context, point.x + 0.5, point.y + 0.15, 0.22 * pulse);
   }
   if (fight) {
+    // Śluz ślimaków (K5b) — pod stworzeniami.
+    for (const spot of fight.slime || [])
+      forest.drawSlime(context, spot.x, spot.y + 0.25, spot.life / COMBAT.slimeLife);
     // Walka (etap K4): ćmy w swoich położeniach (latają poza siatką), świecące przed atakiem, przepędzone — odlatują.
     for (const foe of fight.foes) {
       const fading = scared.get(foe.index);
@@ -125,7 +153,7 @@ export function drawMineActors(
             reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(time * 12),
           );
         }
-        art.drawBossMoth(context, foe.x, foe.y + 1.55, {
+        (woods ? forest.drawQueen : art.drawBossMoth)(context, foe.x, foe.y + 1.55, {
           variant: bossVariant,
           phase: foe.phase,
           charge: charge?.stage === "warn" ? 1 : 0,
@@ -135,9 +163,16 @@ export function drawMineActors(
           scared: fading ?? 0,
         });
       } else if (foe.kind === "pajak") art.drawSpider(context, foe.x, foe.y + 0.35, options);
+      else if (PESTS.has(foe.kind))
+        forest.drawPest(context, foe.x, foe.y + 0.35, foe.kind, {
+          ...options,
+          shell: foe.shellT > 0,
+          sister: Boolean(foe.sister),
+        });
       else art.drawMoth(context, foe.x, foe.y + 0.35, foe.kind, options);
     }
-    for (const cloud of fight.dust) art.drawDustCloud(context, cloud.x, cloud.y, { time, reducedMotion });
+    const shot = woods ? forest.drawLeafShot : art.drawDustCloud;
+    for (const cloud of fight.dust) shot(context, cloud.x, cloud.y, { time, reducedMotion });
     for (const star of fight.stars) art.drawStarShot(context, star.x, star.y, star.dx, star.dy);
   } else {
     scene.foes.forEach((foe, index) => {
@@ -145,11 +180,12 @@ export function drawMineActors(
       if (foe.done && fading === undefined) return;
       const options = { time: time + index * 0.7, flip: (foe.x + foe.y) % 2 === 1, reducedMotion, scared: fading ?? 0 };
       if (foe.kind === "pajak") art.drawSpider(context, foe.x + 0.5, foe.y + 0.85, options);
+      else if (PESTS.has(foe.kind)) forest.drawPest(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
       else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
     });
   }
   if (!fight && event?.kind === "boss" && event.boss && !event.done) {
-    art.drawBossMoth(context, event.boss.x + 0.5, event.boss.y + 2.6, {
+    (woods ? forest.drawQueen : art.drawBossMoth)(context, event.boss.x + 0.5, event.boss.y + 2.6, {
       time,
       reducedMotion,
       size: 2.6,

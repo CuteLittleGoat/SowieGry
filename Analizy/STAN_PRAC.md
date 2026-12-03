@@ -1040,3 +1040,18 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Skrzynia-zagadka:** rysunek z czterema znakami na ścianie nad skrzynią; w okienku zapamiętujesz kolejność,
   „Pamiętam!” i układasz znaki — pomyłka bez kary.
 - Dalej: K5b — wyprawy w nowe miejsca (Ciemny Las, Górska Grota, Lochy) i szkodniki „cute”, potem K6 — Kuźnia.
+
+**2026-12-03 (Sowia Farma — miejsca wypraw i Ciemny Las, K5b):**
+- **Drogowskaz w Przedsionku:** pod Skrzynią górniczą stoi drogowskaz; w arkuszu Przedsionka „Dokąd dziś?” — karty
+  Starej kopalni, Ciemnego Lasu, Górskiej Groty i Lochów z rekordem każdego miejsca. Ciemny Las otwiera rekord −10
+  w kopalni; Grota i Lochy mają kłódkę i napis „wkrótce”. Jedna wyprawa dziennie — do wybranego miejsca.
+- **Ciemny Las:** ściółka z liśćmi, ściany z koron drzew, pni i krzaków; strefy Paprociowy gąszcz, Polana świetlików
+  i Mglisty bór; zamiast kamieni krzaki, pniaki z żołędziami, świerczki z szyszkami, pnie z dziuplą (piórka) i pniaki
+  z opieńkami; grzyby leśne na ściółce. Łupy (szyszki, żołędzie, piórka, prawdziwki, maślaki, kurki, opieńki) kupuje
+  Flora. Własny rekord lasu (kopalni nie zmienia), bez Kryształowej komnaty, leśne nazwy wydarzeń.
+- **Szkodniki „cute”** (nikt nie ginie): mszyca przyprowadza siostrę, gdy długo jej nie przepędzisz; ślimak chowa się
+  w muszelkę (słabsze ciosy) i zostawia śluz, który spowalnia Sówkę; gąsienica bielinka pełznie falami; ćma
+  bukszpanowa. **Królowa Bielinków** — wielka gąsienica w koronie: rzuca listkami, woła gąsieniczki, w fazie 3
+  zamienia się w motyla i szarżuje; cztery kolory (Bielinków, Cytrynków, Modraszków, Pawików).
+- Kopalnia była otwarta przez cały czas prac (zmiany nie psują zapisów — stare wyprawy to kopalnia).
+- Dalej: Górska Grota i Lochy (reszta K5b), potem K6 — Kuźnia.

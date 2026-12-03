@@ -174,8 +174,16 @@ export const MINE_ITEMS = Object.freeze({
   "grzyb:boczniak-swietlik": { name: "Boczniak-świetlik", sell: 7, place: "kwiaciarnia" },
   "grzyb:podgrzybek": { name: "Podgrzybek", sell: 4, place: "kwiaciarnia" },
   "pylek:zloty": { name: "Złoty pyłek", sell: null },
+  // Ciemny Las (K5b): Flora robi z nich wianki i bukiety.
+  "las:szyszka": { name: "Szyszka", sell: 3, place: "kwiaciarnia" },
+  "las:zoladz": { name: "Żołądź", sell: 3, place: "kwiaciarnia" },
+  "las:piorko": { name: "Piórko", sell: 8, place: "kwiaciarnia" },
+  "grzyb:prawdziwek": { name: "Prawdziwek", sell: 9, place: "kwiaciarnia" },
+  "grzyb:maslak": { name: "Maślak", sell: 5, place: "kwiaciarnia" },
+  "grzyb:kurka": { name: "Kurka", sell: 6, place: "kwiaciarnia" },
+  "grzyb:opienka": { name: "Opieńki", sell: 4, place: "kwiaciarnia" },
 });
-export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek"]);
+export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek", "las"]);
 
 /** Czy przedmiot to łup z kopalni. */
 export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]);

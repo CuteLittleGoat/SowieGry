@@ -1,12 +1,14 @@
 // Sowia Farma — grafiki kopalni, etap K2 (Analiza 9): każda ćma (w ruchu, bez ruchu, świecąca przed atakiem,
 // przepędzona), pająk, boss w czterech kolorach i trzech fazach, kamienie i kryształy (z pęknięciami), rzeczy
 // na poziomie, Kret Wiesław, Kuźnia, stroje trzech klas z każdą rzeczą ekwipunku, ikony łupów i ekwipunku oraz cała
-// jaskinia każdej strefy z generatora rysują się bez błędów i bez wartości nieskończonych.
+// jaskinia każdej strefy z generatora rysują się bez błędów i bez wartości nieskończonych; Ciemny Las (K5b) — ściółka
+// i ściany trzech stref, przeszkody, szkodniki, śluz, listki, Królowa Bielinków i drogowskaz — też.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLASS_IDS, GEAR, POTIONS, ROCKS, ZONES } from "../../SowiaFarma/data/mine.js";
+import { CLASS_IDS, FOREST_ZONES, GEAR, POTIONS, ROCKS, ZONES } from "../../SowiaFarma/data/mine.js";
 import { MINE_ITEMS, itemInfo } from "../../SowiaFarma/data/items.js";
 import * as art from "../../SowiaFarma/render/art/mine.js";
+import * as forest from "../../SowiaFarma/render/art/forest.js";
 import { drawOutfit, paintGearIcon, paintOutfit } from "../../SowiaFarma/render/art/outfits.js";
 import { paintItemIcon } from "../../SowiaFarma/render/art/items.js";
 import { generateLevel } from "../../SowiaFarma/sim/mine.js";
@@ -131,5 +133,51 @@ test("stroje klas: każda klasa z każdą swoją rzeczą, obie warstwy; ikony ek
   assert.equal(paintGearIcon(context, "bron:nic"), false);
   for (const key of [...Object.keys(MINE_ITEMS), "skamienialosc:slimak-amonit", "skamienialosc:prakoza-w-bursztynie"])
     assert.equal(paintItemIcon(context, itemInfo(key)), true, key);
+  assert.equal(context.calls.bad, 0);
+});
+
+test("Ciemny Las (K5b): ściółka i ściany stref, przeszkody, szkodniki, Królowa Bielinków, drogowskaz — bez błędów", () => {
+  const context = fakeContext();
+  for (const zone of FOREST_ZONES) {
+    for (const rock of Object.keys(zone.rocks))
+      for (const crack of [0, 0.5, 1]) {
+        const before = context.calls.fill;
+        forest.drawObstacle(context, 1.5, 2.5, rock, { zone: zone.id, crack });
+        assert.ok(context.calls.fill > before + 3, rock);
+      }
+    forest.paintForestFloor(context, 3, 4, zone.id);
+    forest.paintForestWall(context, 3, 4, zone.id, { floorBelow: true, floorLeft: true, floorRight: true });
+    forest.paintForestWall(context, 3, 4, zone.id, { floorAbove: true });
+    for (const [index, levelNo] of [4, 14, 24].entries()) {
+      const level = generateLevel(`farma:f-graf:las:${index}:${levelNo}`, levelNo, null, { place: "las" });
+      forest.paintForest(context, level);
+    }
+  }
+  for (const kind of ["mszyca", "slimak", "gasienica"])
+    for (const options of [
+      {},
+      { time: 1.3 },
+      { warn: true },
+      { scared: 0.5 },
+      { shell: true },
+      { sister: true, flip: true, reducedMotion: true },
+    ]) {
+      const before = context.calls.fill;
+      forest.drawPest(context, 2, 3, kind, options);
+      assert.ok(context.calls.fill > before + 1, kind);
+    }
+  for (let variant = 0; variant < 4; variant += 1)
+    for (const phase of [1, 2, 3]) forest.drawQueen(context, 3, 4, { variant, phase, charge: 0.5, time: 2 });
+  forest.drawQueen(context, 3, 4, { variant: -1, scared: 0.5, reducedMotion: true });
+  forest.drawLeafShot(context, 1, 1, { time: 1 });
+  forest.drawSlime(context, 1, 1, 0.5);
+  forest.drawForestPickup(context, 1, 1, "grzyb:kurka");
+  forest.drawSignpost(context, 2, 2, [
+    { color: "#c9c3d3", open: true },
+    { color: "#8ed16a", open: false },
+    { open: false },
+    { open: false },
+  ]);
+  assert.equal(forest.paintForestLoot(context, "ruda:miedz"), false);
   assert.equal(context.calls.bad, 0);
 });
