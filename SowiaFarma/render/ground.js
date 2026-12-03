@@ -146,6 +146,79 @@ export function roofSnow(context, points, width = 0.16) {
   );
 }
 
+/**
+ * Śnieg na dwuspadowym dachu (uwaga właściciela z 2026-12-03: biała krzywa przez środek dachu „dziwnie wygląda” —
+ * śnieg ma przykrywać dach także nad nią): biała czapa od szczytu `roof[1]` w dół obu połaci do `depth` wysokości
+ * dachu (0–1), leżąca odrobinę nad krawędziami, z miękkim falistym brzegiem (dwa dłuższe „języki” śniegu), cieniem
+ * pod spodem, niebieskawym pasem przy brzegu i połyskiem przy szczycie. `roof` — [lewy okap, szczyt, prawy okap].
+ * Tylko zimą.
+ */
+export function roofSnowCap(context, roof, { depth = 0.62, waves = 5 } = {}) {
+  if (!look.snow) return;
+  const [[lx, ly], [px, py], [rx, ry]] = roof;
+  const height = ly - py;
+  const lift = Math.min(0.06, height * 0.05);
+  const bottom = py + height * depth;
+  const leftX = px + (lx - px) * depth - lift;
+  const rightX = px + (rx - px) * ((bottom - py) / (ry - py)) + lift;
+  const span = rightX - leftX;
+  const sags = Array.from(
+    { length: waves },
+    (_, index) => (index === 1 || index === waves - 2 ? 0.17 : 0.07) * Math.min(1, height / 1.6),
+  );
+  const trace = (dy = 0) => {
+    context.beginPath();
+    context.moveTo(px, py - lift * 1.6 + dy);
+    context.lineTo(leftX, bottom - lift * 0.4 + dy);
+    sags.forEach((sag, index) => {
+      const x0 = leftX + (span * index) / waves;
+      const x1 = leftX + (span * (index + 1)) / waves;
+      context.quadraticCurveTo((x0 + x1) / 2, bottom + sag + dy, x1, bottom - lift * 0.4 + dy);
+    });
+    context.closePath();
+  };
+  // Cień pod śniegiem, czapa, niebieskawy pas przy brzegu i połysk przy szczycie.
+  trace(0.05);
+  context.fillStyle = "rgba(59, 47, 74, 0.16)";
+  context.fill();
+  trace();
+  fillStroke(context, "#ffffff", LINE);
+  context.save();
+  trace();
+  context.clip();
+  context.beginPath();
+  context.moveTo(leftX, bottom - lift * 0.4 - 0.05);
+  sags.forEach((sag, index) => {
+    const x0 = leftX + (span * index) / waves;
+    const x1 = leftX + (span * (index + 1)) / waves;
+    context.quadraticCurveTo((x0 + x1) / 2, bottom + sag - 0.05, x1, bottom - lift * 0.4 - 0.05);
+  });
+  context.lineWidth = 0.07;
+  context.strokeStyle = "#dbe9f2";
+  context.stroke();
+  context.restore();
+  shine(context, px - height * 0.12, py + height * 0.2, height * 0.08, height * 0.025, -0.9, 0.9);
+}
+
+/** Sople pod okapem: `count` niebieskawych sopli wzdłuż odcinka od `x0` do `x1` na wysokości `y`. Tylko zimą. */
+export function icicles(context, x0, x1, y, count = 6) {
+  if (!look.snow) return;
+  for (let index = 0; index < count; index += 1) {
+    const x = x0 + ((index + 0.5) / count) * (x1 - x0);
+    const length = 0.1 + hash(Math.round(x * 10), Math.round(y * 10), index) * 0.1;
+    poly(
+      context,
+      [
+        [x - 0.04, y],
+        [x + 0.04, y],
+        [x, y + length],
+      ],
+      "#dbeff8",
+      LINE * 0.6,
+    );
+  }
+}
+
 // ---------- Personalizacja farmy (Przytulne Gniazdko, etap F8) ----------
 
 // Kolory dachu domu (`state.decor.dach`; brak — czerwony z grafik F3).
@@ -1015,6 +1088,8 @@ function drawHouse(context, building, state) {
   // Komin z dymkiem.
   roundRect(context, x + w - 1.35, y + 0.35, 0.36, 0.9, 0.05, "#c96b5a", LINE);
   roundRect(context, x + w - 1.42, y + 0.28, 0.5, 0.14, 0.04, "#b65a4a", LINE);
+  // Zimą — śnieg na kominie.
+  if (look.snow) roundRect(context, x + w - 1.45, y + 0.2, 0.56, 0.13, 0.065, "#ffffff", LINE);
   for (const [dx, dy, r] of [
     [0.0, -0.05, 0.12],
     [0.15, -0.25, 0.15],
@@ -1051,7 +1126,10 @@ function drawHouse(context, building, state) {
   const colors = roofOf(state);
   poly(context, roof, colors.roof, LINE * 1.2);
   shingles(context, roof, colors.roof, 4, y + 0.12, y + 1.72);
+  // Zimą — czapa śniegu na dachu (okienko strychu wygląda spod śniegu) i sople pod okapem.
+  roofSnowCap(context, roof, { depth: 0.66 });
   roundRect(context, x - 0.16, y + 1.62, w + 0.32, 0.16, 0.08, colors.roofDark, LINE);
+  icicles(context, x + 0.1, x + w - 0.1, y + 1.76, 7);
   ell(context, x + w / 2, y + 1.05, 0.3, 0.3, COLORS.wall, LINE);
   ell(context, x + w / 2, y + 1.05, 0.21, 0.21, "#9fd8ef", LINE * 0.8);
   // Sowia buzia w okienku (Wujek Roman zostawił dla Sówki sowią lampkę).
@@ -1070,6 +1148,15 @@ function drawHouse(context, building, state) {
         [x + 1.5, y + 1.25],
       ],
       colors.roofDark,
+    );
+    roofSnowCap(
+      context,
+      [
+        [x + 0.9, y + 1.25],
+        [x + 1.2, y + 0.85],
+        [x + 1.5, y + 1.25],
+      ],
+      { depth: 0.5, waves: 3 },
     );
     roundRect(context, x + 1.02, y + 1.08, 0.36, 0.26, 0.05, "#9fd8ef", LINE * 0.8);
   }
@@ -1367,17 +1454,8 @@ function drawGreenhouse(context, building, state) {
 export function drawBuilding(context, building, state) {
   const { x, y, w } = building;
   if (building.id === "dom") {
+    // Zimą śnieg na dachu rysuje drawHouse (roofSnowCap — pod okienkiem strychu).
     drawHouse(context, building, state);
-    // Zimą — śnieg na dachu (te same punkty co dach w drawHouse).
-    roofSnow(
-      context,
-      [
-        [x - 0.12, y + 1.72],
-        [x + w / 2, y + 0.12],
-        [x + w + 0.12, y + 1.72],
-      ],
-      0.2,
-    );
   } else {
     drawGreenhouse(context, building, state);
     // Zimą — śnieg na łukowym dachu szklarni (punkty krzywej z drawGreenhouse).

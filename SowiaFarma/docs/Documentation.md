@@ -995,8 +995,17 @@ premiumId, px)`, `bagCanvas(warn, px)` (prawie pełny = zwykła ikona), `weather
   `fruit` (wiosna — kwiaty jabłoni `#ffd6e0`, lato — jabłuszka, jesień — jabłka i gruszki, zima — brak), `leaves`
   (jesień — opadłe liście na trawie), `snow` (zima). `setSeasonLook(season)` ustawia bieżący wygląd (`drawTerrain` robi to
   sam według `seasonOf(state.day)`, `drawTown` też), `seasonLook()`, `roofSnow(ctx, punkty, szerokość)` — zimą biała
-  czapa (kontur, biel, niebieskawy cień) wzdłuż szczytu dachu: dom (`drawBuilding`), łukowy dach szklarni (12 punktów
-  krzywej Béziera), dachy sklepów na ulicy. Zimą trawa ma zaspy i pojedyncze źdźbła, korony drzew — śnieżne z cieniem,
+  czapa (kontur, biel, niebieskawy cień) wzdłuż łukowego dachu szklarni (12 punktów krzywej Béziera). **Dachy
+  dwuspadowe** (od 2026-12-03 — uwaga właściciela: biały łuk przez środek dachu „dziwnie wyglądał”, śnieg ma przykrywać
+  dach także nad nim): `roofSnowCap(ctx, [lewy okap, szczyt, prawy okap], { depth = 0.62, waves = 5 })` — biała czapa od
+  szczytu w dół obu połaci do `depth` wysokości dachu, uniesiona o `lift = min(0.06, 0.05 × wysokość)` nad krawędzie
+  (szczyt o 1,6 × `lift`), dolny brzeg z `waves` łuków `quadraticCurveTo` (drugi i przedostatni zwisają niżej — 0,17,
+  pozostałe 0,07, × min(1, wysokość / 1,6)), pod spodem cień `rgba(59, 47, 74, 0.16)` przesunięty o 0,05, kontur,
+  niebieskawy pas `#dbe9f2` (0,07) tuż nad brzegiem (przycięty do czapy) i połysk przy szczycie; `icicles(ctx, x0,
+x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) pod okapem. Dom (`drawHouse`): czapa
+  `depth: 0.66` po dachówkach, a przed okapem i okienkiem strychu (sowia buzia wygląda spod śniegu), 7 sopli pod
+  okapem, śnieg na kominie (biały zaokrąglony prostokąt na daszku komina), okno dachowe strychu (poziom 3+) — własna
+  czapa `depth: 0.5, waves: 3`. Sklepy na ulicy (`render/town.js`): czapa na dachu i sople (`max(3, round(1,5 × szerokość))`). Zimą trawa ma zaspy i pojedyncze źdźbła, korony drzew — śnieżne z cieniem,
   świerki — śnieg na czubku i gałęziach, bez grzybków pod lasem. Ulica: trawa w kolorze pory roku, skrzynki z kwiatami
   `BOX_FLOWERS` (wiosna, lato, jesień — rude astry), zimą gałązki świerku ze śniegiem. Klucz tła z pamięci zawiera
   porę roku (przebudowa tylko przy zmianie).

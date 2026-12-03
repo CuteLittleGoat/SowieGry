@@ -24,7 +24,7 @@ import {
   stroke,
 } from "./art/kit.js";
 import { cloud, goatHead } from "./art/plants.js";
-import { COLORS, roofSnow, setSeasonLook } from "./ground.js";
+import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
 
@@ -317,16 +317,13 @@ function facade(context, building, open, need) {
     look.roof,
     LINE * 1.1,
   );
-  // Zimą — śnieg na dachu.
-  roofSnow(
-    context,
-    [
-      [x - 0.05, 1.6],
-      [x + w / 2, 0.35],
-      [x + w + 0.05, 1.6],
-    ],
-    0.16,
-  );
+  // Zimą — czapa śniegu na dachu i sople pod okapem (jak dom na farmie).
+  roofSnowCap(context, [
+    [x - 0.05, 1.6],
+    [x + w / 2, 0.35],
+    [x + w + 0.05, 1.6],
+  ]);
+  icicles(context, x + 0.1, x + w - 0.1, 1.6, Math.max(3, Math.round(w * 1.5)));
   if (look.awning) {
     const stripes = 8;
     for (let index = 0; index < stripes; index += 1)

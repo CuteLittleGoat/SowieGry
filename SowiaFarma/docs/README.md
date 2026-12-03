@@ -98,7 +98,7 @@ mała nagroda (Dziupaki, nasiona albo nawóz), a gra od razu mówi, co dalej. Bi
 „Poranek”, a listę zrobionych — w **mapie**. Zadania tylko podpowiadają — niczego nie blokują.
 
 **Pory roku.** Wiosna, lato, jesień i zima wyglądają inaczej: wiosną kwitną drzewa, latem są jabłuszka, jesienią drzewa
-robią się rude, a na trawie leżą liście, zimą wszystko przykrywa śnieg (także dachy). W miasteczku zmieniają się
+robią się rude, a na trawie leżą liście, zimą wszystko przykrywa śnieg (dachy domu i sklepów mają grubą czapę śniegu, a pod okapem wiszą sople). W miasteczku zmieniają się
 kwiaty w skrzynkach.
 
 ## Dom i szklarnia (w środku)

@@ -780,7 +780,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | Etap | Co | Rozmiar |
 | --- | --- | --- |
 | **K1** | logika kopalni: generator poziomów, strefy, wydarzenia, łupy, wyprawa, zapis `adventure` + testy i symulator — **gotowe 2026-12-02** (`SowiaFarma/docs/Documentation.md`, rozdz. 9c) | L (5 dni) |
-| **K2** | grafika: obrazek do akceptacji (strefy, kamienie, kryształy, ćmy, pająki, boss, **Sówka w strojach trzech klas**, Kuźnia) — **obrazek gotowy 2026-12-03: [`ANALIZA_9_kopalnia_grafiki_K2.png`](ANALIZA_9_kopalnia_grafiki_K2.png), czeka na akceptację** | M–L (4 dni) |
+| **K2** | grafika: obrazek do akceptacji (strefy, kamienie, kryształy, ćmy, pająki, boss, **Sówka w strojach trzech klas**, Kuźnia) — **obrazek [`ANALIZA_9_kopalnia_grafiki_K2.png`](ANALIZA_9_kopalnia_grafiki_K2.png) zaakceptowany 2026-12-03 („Akceptuję.”)** | M–L (4 dni) |
 | **K3** | wejście z farmy, poziom 0 (klasy ze zmianą wyglądu Sówki, ekwipunek, Skrzynia górnicza), zejście drabiną, powrót, wynik wyprawy | M–L (4 dni) |
 | **K4** | walka: sterowanie, ataki, umiejętności, mikstury, omdlenie, pauza, Tryb Przytulny | L (5 dni) |
 | **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) | M–L (4–5 dni) |

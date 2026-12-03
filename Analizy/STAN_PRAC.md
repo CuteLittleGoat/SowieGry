@@ -967,3 +967,12 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   i poziom w ciemności. Rysunki to kod gry (te same funkcje trafią do gry w K3).
 - Testy: 531 jednostkowych (nowe: logika kopalni i jej grafiki).
 
+**2026-12-03 (Twoja akceptacja grafik kopalni i poprawka domu zimą):**
+- **Grafiki kopalni (K2) zaakceptowane** („Akceptuję.”) — dalej etap K3: wejście do kopalni, poziom 0 z wyborem klasy
+  i ekwipunku, ekran poziomu.
+- **Dom zimą** („…na dachu jest krzywa linia/pół okrąg biały. Dziwnie to wygląda. Zrób tak, żeby śnieg przykrywał też
+  część dachu powyżej tej linii.”): zamiast białej krzywej — gruba czapa śniegu od szczytu dachu do ⅔ wysokości, z falistym
+  brzegiem i cieniem; okienko strychu z sowią buzią wygląda spod śniegu, śnieg na kominie i oknie dachowym, sople pod
+  okapem. Ten sam błąd był na dachach sklepów w Sowiogrodzie — poprawiony tak samo. Do sprawdzenia na telefonie:
+  `TESTY_NA_TELEFONIE.md`, F10 pkt 5.
+

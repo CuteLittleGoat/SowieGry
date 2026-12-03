@@ -68,6 +68,9 @@ Odśwież SowieGry dwa razy.
    da się dokupić.
 4. **Rozbudowy:** w Stolarni Puchacza po polu 10 × 8 są kolejne poziomy (10 × 10, 12 × 10, 14 × 10), a po szklarni
    na 48 miejsc — 64 i 80 (to drogie poziomy — do sprawdzenia, czy są na liście i ile kosztują).
+5. **Dom zimą** (od 2026-12-03; zima — od 85. dnia farmy): dach domu przykrywa gruba czapa śniegu od szczytu w dół
+   (z falistym brzegiem — bez białej krzywej przez środek dachu), okienko strychu z sowią buzią wygląda spod śniegu,
+   na kominie leży śnieg, pod okapem wiszą sople. W Sowiogrodzie dachy sklepów wyglądają tak samo.
 
 ---
 
