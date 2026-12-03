@@ -452,6 +452,36 @@ test("Kret Wiesław (K5): herbatka na pas, latarka w łapce, limit na spotkanie,
   assert.equal(mineOf(other).stash["reka:latarka"], 1);
 });
 
+test("kózka-górniczka (K5): od 5 uratowanych kózek część wypraw z nią — przy omdleniu zostają trzy czwarte łupów", () => {
+  const helped = [];
+  for (let seed = 0; seed < 12; seed += 1) {
+    const state = farmOn(30, `f-gorn${seed}`);
+    mineOf(state).goatsSaved = 4;
+    startRun(state, "wojowniczka");
+    assert.equal(mineOf(state).run.helper, false, "za mało uratowanych kózek");
+    finishRun(state);
+    state.day += 1;
+    mineOf(state).goatsSaved = 5;
+    startRun(state, "wojowniczka");
+    helped.push(mineOf(state).run.helper);
+    if (!mineOf(state).run.helper) continue;
+    mineOf(state).run.loot = { "ruda:miedz": 8 };
+    const result = finishRun(state, { reason: "faint" });
+    assert.equal(result.helper, true);
+    assert.equal(result.loot["ruda:miedz"], Math.ceil(8 * 0.75));
+  }
+  assert.ok(helped.some(Boolean) && !helped.every(Boolean), "czasem tak, czasem nie");
+  // Zapis pamięta kózkę-górniczkę w trwającej wyprawie.
+  const state = farmOn(30, "f-gorn-zapis");
+  mineOf(state).goatsSaved = 9;
+  for (let day = 30; day < 40 && !mineOf(state).run?.helper; day += 1) {
+    state.day = day;
+    startRun(state, "wojowniczka");
+    if (!mineOf(state).run.helper) finishRun(state);
+  }
+  assert.equal(normalizeMine(JSON.parse(JSON.stringify(mineOf(state)))).run.helper, true);
+});
+
 test("Iskierka „Serduszko”, rany i mikstury: tarcza zatrzymuje część ciosu z przodu, mikstura zużywa się ze Skrzyni", () => {
   const state = farmOn(30, "f-hp001");
   const mine = mineOf(state);

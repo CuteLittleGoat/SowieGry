@@ -67,6 +67,7 @@ export function drawMineActors(
     fight = null,
     nose = [],
     bossVariant = 0,
+    helper = null,
   } = {},
 ) {
   if (scene.kind === "przedsionek") {
@@ -90,6 +91,9 @@ export function drawMineActors(
   const goatHere = fight?.goat ? fight.goat.hp > 0 : event?.goat && !event.done;
   if (event?.goat && goatHere && atlas?.ready())
     atlas.draw(context, "kozka-tarcza", event.goat.x + 0.5, event.goat.y + 0.92, { width: 1.05 });
+  // Kózka-górniczka (K5): mała kózka z magnesem (zbiera łupy) za Sówką.
+  if (helper && atlas?.ready())
+    atlas.draw(context, "kozka-magnes", helper.x, helper.y, { width: 0.8, flipX: helper.facing < 0 });
   // Nosek do skarbów: złote iskierki nad drabiną (także ukrytą pod kamieniem) i skrzynkami.
   for (const point of nose) {
     const pulse = reducedMotion ? 1 : 0.8 + Math.sin(time * 6) * 0.2;

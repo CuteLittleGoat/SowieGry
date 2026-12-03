@@ -25,6 +25,7 @@ import {
   FOSSILS,
   FOSSIL_IDS,
   GEAR,
+  GOAT,
   LEVEL_SIZE,
   MAX_FOES,
   MINE_OPEN,
@@ -148,6 +149,7 @@ function normalizeRun(raw) {
     },
     loadout: normalizeLoadout(raw.cls, raw.loadout),
     chest: Number.isFinite(Number(raw.chest)) && Number(raw.chest) > 0 ? Number(raw.chest) : 1,
+    helper: Boolean(raw.helper),
     day: count(raw.day),
   };
 }
@@ -344,6 +346,10 @@ export function startRun(state, cls = mineOf(state).cls) {
   }
   mine.runs += 1;
   mine.lastRunDay = state.day;
+  // Kózka-górniczka (K5): od 5 uratowanych kózek — co druga wyprawa (z ziarna wyprawy).
+  const helper =
+    mine.goatsSaved >= GOAT.helperFrom &&
+    createRng(`farma:${state.seed}:kopalnia:${mine.runs}:kozka-gorniczka`).chance(GOAT.helperChance);
   mine.run = normalizeRun({
     no: mine.runs,
     cls,
@@ -356,6 +362,7 @@ export function startRun(state, cls = mineOf(state).cls) {
     loadout: { ...loadout, pas: [...loadout.pas] },
     // Broń za Wypluffki zużyta przy zejściu działa do końca tej wyprawy.
     premiumWeapon: weapon?.premium === "runs" ? weapon.id : null,
+    helper,
     day: state.day,
   });
   const level = descend(state).level;
@@ -1163,7 +1170,7 @@ export function finishRun(state, { reason = "surface", cozy = false } = {}) {
   const mine = mineOf(state);
   const run = mine.run;
   if (!run) return { ok: false, reason: "brak-wyprawy" };
-  const keep = reason === "faint" && !cozy ? FAINT_KEEP : 1;
+  const keep = reason === "faint" && !cozy ? (run.helper ? GOAT.helperKeep : FAINT_KEEP) : 1;
   const loot = lootTotals(state, { keep });
   const places = {};
   let money = 0;
@@ -1192,6 +1199,7 @@ export function finishRun(state, { reason = "surface", cozy = false } = {}) {
     moths: run.moths,
     bosses: run.bosses,
     goats: run.goats,
+    helper: Boolean(run.helper),
     loot,
     places,
     money,

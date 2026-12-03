@@ -531,9 +531,10 @@ export const BOSS_CHEST = Object.freeze({
   fossil: 0.3,
 });
 
-// Uratowana kózka (rozdz. 5.2): prezent — rzadka ruda albo kozi przysmak; od 5 uratowanych kózek przy wyprawie może się
-// pojawić kózka-górniczka, która niesie część łupów.
-export const GOAT = Object.freeze({ hearts: 3, helperFrom: 5 });
+// Uratowana kózka (rozdz. 5.2): prezent — rzadka ruda albo kozi przysmak; od `helperFrom` uratowanych kózek na wyprawę
+// może pójść (szansa `helperChance` przy zejściu) kózka-górniczka, która niesie część łupów — przy omdleniu zostaje
+// `helperKeep` łupów zamiast `FAINT_KEEP` (etap K5).
+export const GOAT = Object.freeze({ hearts: 3, helperFrom: 5, helperChance: 0.5, helperKeep: 0.75 });
 
 // Omdlenie (rozdz. 3.4, decyzja z 2026-12-02): zostaje połowa łupów z wyprawy (w górę), w Trybie Przytulnym — wszystkie.
 export const FAINT_KEEP = 0.5;

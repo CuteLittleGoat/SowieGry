@@ -192,7 +192,8 @@ muzyka — wkrótce). Jak działa kopalnia:
 - **Obrona kózki:** kózka stoi na poziomie, a ze **szczelin w ścianach** wychodzą pająki i idą do niej. Stuknij pająka —
   Sówka go przegoni. Pasek u góry pokazuje serduszka kózki i ile sekund zostało. Gdy czas minie, kózka jest
   bezpieczna i daje prezent. Jeśli pająki ją podgryzą, kózka ucieka na powierzchnię — nic się jej nie dzieje, Sówce
-  też nie (tylko bez prezentu). Pająki nie atakują Sówki.
+  też nie (tylko bez prezentu). Pająki nie atakują Sówki. Gdy uratujesz **5 kózek**, czasem na wyprawę pójdzie
+  z Tobą **kózka-górniczka** (drepcze za Sówką) — jeśli Sówka zemdleje, zostaną trzy czwarte łupów zamiast połowy.
 - **Kret Wiesław** rozstawia czasem wózek. Stuknij go — sprzedaje za Dziupaki **Herbatkę z rumianku** (do 3 na
   spotkanie; trafia od razu na wolne miejsce pasa) i **Latarkę** (więcej światła wokół Sówki; Czarodziejka
   i Poszukiwaczka od razu ją zakładają). Rzeczy, które już masz, są wyszarzone.

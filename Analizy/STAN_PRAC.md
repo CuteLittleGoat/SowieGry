@@ -1032,7 +1032,8 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   zostawia skrzynię bossa, ozdobę z wypraw, drabinę i Iskierkę. Siły bossa zmniejszone (40 zamiast 60 na poziomie 5) —
   po symulacji każda klasa wygrywa z rzeczami startowymi (ok. 25–40 s).
 - **Obrona kózki:** pająki wychodzą ze szczelin i idą do kózki (pasek: serduszka kózki i sekundy). Kózka cała po 45 s —
-  prezent; podgryziona — ucieka na powierzchnię bez kary. Pająki nie atakują Sówki.
+  prezent; podgryziona — ucieka na powierzchnię bez kary. Pająki nie atakują Sówki. Od 5 uratowanych kózek co druga
+  wyprawa (mniej więcej) idzie z **kózką-górniczką** — przy omdleniu zostają ¾ łupów zamiast połowy.
 - **Kret Wiesław** (nowe imię kupca — Twoja uwaga): wózek z Herbatką z rumianku (60 Dziupaków, do 3, od razu na pas)
   i Latarką (360 Dziupaków, od razu w łapce Czarodziejki i Poszukiwaczki); rzadkie nasiona dojdą razem z roślinami
   z kopalni.

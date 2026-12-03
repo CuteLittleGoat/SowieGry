@@ -1974,6 +1974,15 @@ cozy)`, `state: "goat"`, `cd: biteEvery`) → `spider`. Pająk idzie do kózki (
   `goatSaved`.
 - Symulacja (bot przegania najbliższy kózki pająk): Wojowniczka i Czarodziejka ratują kózkę prawie zawsze na
   poziomach 3–25; bez pomocy kózka ucieka (0–3 na 20).
+- **Kózka-górniczka** (`GOAT = { hearts: 3, helperFrom: 5, helperChance: 0.5, helperKeep: 0.75 }`): `startRun` —
+  gdy `mine.goatsSaved ≥ 5`, z ziarna `farma:<seed>:kopalnia:<nr wyprawy>:kozka-gorniczka` z szansą 0,5 →
+  `run.helper = true` (zostaje w zapisie — `normalizeRun`). `finishRun` przy omdleniu (bez Trybu Przytulnego) zostawia
+  `helperKeep` łupów zamiast `FAINT_KEEP`; `mine.last.helper`. W grze: komunikat przy zejściu „Kózka-górniczka idzie
+  z Tobą! Gdy Sówka zemdleje, wyniesie więcej łupów.”, `helperPos` (start: `start.x − 0,3`, `start.y + 0,9`)
+  dochodzi co klatkę (`stepHelper` w `mineFightStep`) do punktu 0,8 kafelka za Sówką (`x − facing × 0,8`, `y + 0,35`)
+  z szybkością `max(2, odległość × 3)` kafelka/s; `drawMineActors` rysuje ją sprite’em `kozka-magnes` (szerokość 0,8,
+  `flipX` przy ruchu w lewo); wynik wyprawy po omdleniu: „… a kózka-górniczka doniosła więcej: zostały trzy czwarte
+  łupów.”
 
 ### 9i.3. Kret Wiesław — wędrowny kupiec (`data/mine.js`, `sim/mine.js`)
 
@@ -2135,7 +2144,8 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
   roślin z kopalni — bez nasion), herbatka −60 Dziupaków, do Skrzyni i na pas (druga — bez pasa), limit 3
   („wyprzedane”), wypita z pasa; latarka u Czarodziejki od razu w łapce (+2 światła, zestaw klasy), potem „juz-jest”;
   za mało Dziupaków — bez zmian; `event.bought`; Wojowniczka — latarka tylko do Skrzyni górniczej. Boss 40 na poziomie
-  5, 60 na poziomie 10.
+  5, 60 na poziomie 10. Kózka-górniczka: przy 4 uratowanych — nigdy, przy 5 — czasem tak, czasem nie; po omdleniu
+  z nią `ceil(8 × 0,75)` rudy i `helper` w wyniku; zapis pamięta ją w trwającej wyprawie.
 - E2E wydarzenia (K5): boss — pasek z nazwą „Ćma Księżycowa”, cios gwiazdką przy 1 sile → komunikat, pasek znika,
   Iskierka, `bosses` 1; kózka — pasek `kozka`, pająki wychodzą, kózka cała → „Kózka bezpieczna”; Kret Wiesław —
   arkusz, herbatka na pasie (licznik 1), latarka w łapce, „już masz” i nieaktywny przycisk, 500 → 80 Dziupaków; zagadka —

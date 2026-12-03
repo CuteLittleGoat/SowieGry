@@ -224,6 +224,8 @@ const mineUi = { hits: new Map(), scared: new Map() };
 // Nosek do skarbów pokazuje drabinę i skrzynki; `approachAt` — kiedy Sówka ostatnio podlatywała do celu.
 let fight = null;
 let noseUntil = 0;
+// Kózka-górniczka (K5): idzie za Sówką po poziomie ({ x, y, facing } — punkt na ziemi) albo null.
+let helperPos = null;
 let approachAt = 0;
 let lastTapWorld = null;
 const animator = createOwlAnimator();
@@ -1006,6 +1008,7 @@ function mineView() {
     fight,
     nose,
     bossVariant: Math.max(0, BOSS.variants.indexOf(bossVariant(state))),
+    helper: scene.kind === "kopalnia" ? helperPos : null,
     blink: Boolean(fight?.invuln > 0) && Math.floor(gameClock() * 10) % 2 === 0,
   };
 }
@@ -1051,6 +1054,7 @@ function showLevel() {
   fight = createCombat(scene, runStats(state), { cozy: Boolean(settings().cozy) });
   noseUntil = 0;
   owl.warp(scene.start.x, scene.start.y);
+  helperPos = mineOf(state).run?.helper ? { x: scene.start.x - 0.3, y: scene.start.y + 0.9, facing: 1 } : null;
   sceneChanged();
   const run = mineOf(state).run;
   if (run.event && !run.event.done) toast(MINE_EVENTS[run.event.kind].text);
@@ -1068,6 +1072,7 @@ function rebuildLevel() {
 /** Z kopalni na farmę: Sówka staje przed bramą do Lasu. */
 function leaveMine() {
   fight = null;
+  helperPos = null;
   mineEventBox.hidden = true;
   scene = FARM;
   const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
@@ -1085,6 +1090,7 @@ function mineStart(cls) {
   play("przekop", { volume: 0.5, pitch: 0.7 });
   save({ immediate: true });
   showLevel();
+  if (result.run.helper) toast("Kózka-górniczka idzie z Tobą! Gdy Sówka zemdleje, wyniesie więcej łupów.");
 }
 
 /** Koniec wyprawy: łupy do plecaka (pełny — do skrzyni), zapis, farma i arkusz wyniku. */
@@ -1432,10 +1438,26 @@ function refreshMineEvent() {
   }
 }
 
+/** Kózka-górniczka dochodzi za Sówką (0,8 kafelka za nią, z boku, w którą Sówka nie patrzy). */
+function stepHelper(dt) {
+  if (!helperPos) return;
+  const here = owl.state();
+  const tx = here.x - here.facing * 0.8;
+  const ty = here.y + 0.35;
+  const distance = Math.hypot(tx - helperPos.x, ty - helperPos.y);
+  if (distance > 0.05) {
+    const step = Math.min(distance, Math.max(2, distance * 3) * dt);
+    helperPos.x += ((tx - helperPos.x) / distance) * step;
+    helperPos.y += ((ty - helperPos.y) / distance) * step;
+    if (Math.abs(tx - helperPos.x) > 0.05) helperPos.facing = tx > helperPos.x ? 1 : -1;
+  }
+}
+
 /** Krok walki w klatce: ćmy, gwiazdki, atak ciągły na cel, podlatywanie do celu. */
 let barAt = 0;
 function mineFightStep(dt) {
   if (!fight || scene.kind !== "kopalnia" || sheets.isOpen()) return;
+  stepHelper(dt);
   // Pierścień odnowienia umiejętności — 4 razy na sekundę.
   if (gameClock() - barAt > 0.25) {
     barAt = gameClock();

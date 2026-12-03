@@ -208,7 +208,15 @@ export function createMineSheets(ctx) {
     head.dataset.mineDeepest = String(last.deepest);
     content.append(head);
     if (last.reason === "faint")
-      content.append(el("p", "farma-note", "Sówka zemdlała — kózka-ratowniczka wyniosła ją na górę z połową łupów."));
+      content.append(
+        el(
+          "p",
+          "farma-note",
+          last.helper
+            ? "Sówka zemdlała — kózka-ratowniczka wyniosła ją na górę, a kózka-górniczka doniosła więcej: zostały trzy czwarte łupów."
+            : "Sówka zemdlała — kózka-ratowniczka wyniosła ją na górę z połową łupów.",
+        ),
+      );
     const list = el("ul", "farma-items");
     if (last.money) {
       const item = el("li", "farma-item");
