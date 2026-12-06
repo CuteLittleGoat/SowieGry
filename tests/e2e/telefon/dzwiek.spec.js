@@ -22,7 +22,8 @@ test("dźwięk startuje po dotknięciu, gra efekty i muzykę, a suwaki zapisują
   await expect
     .poll(() => page.evaluate(async () => (await window.SowieLab.soundReady).audio.stats().played))
     .toBeGreaterThanOrEqual(1);
-  await expect(status).toContainText(/efekty wczytane: (2[5-9]|3\d)\//);
+  // Wszystkie efekty wczytane (od K7 kopalnia ma własne odgłosy — liczba efektów rośnie z kolejnymi etapami).
+  await expect(status).toContainText(/efekty wczytane: ([2-9]\d)\/\1(?!\d)/);
   expect(await page.evaluate(async () => (await window.SowieLab.soundReady).audio.stats().failed)).toBe(0);
 
   // Muzyka menu w pętli, ściszanie i zatrzymanie.
