@@ -1156,3 +1156,23 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   i „Załóż”. Czapka pasuje tylko do swojej klasy; nic nie zmienia walki.
 - Gra działała normalnie przez cały czas prac (nowe pola zapisu są puste, dopóki nic nie kupisz).
 - Dalej: K9 (Akademia, Rekordy, Galeria, Dziupla, strojenie, testy, „Jak grać?”).
+
+**2026-12-06 (Sowia Farma — K9: kopalnia w całym Sowim Świecie; koniec etapu 2 — kopalni z walką):**
+- **Sowia Akademia:** dwa nowe zadania dnia („Zejdź na 10. poziom wyprawy w Sowiej Farmie”, „Przepędź 15 ciem albo
+  szkodników na wyprawach”) i cztery osiągnięcia: **Górniczka** (25. poziom kopalni), **Pogromczyni Ciem** (5 bossów
+  wypraw), **Pasterka kózek** (5 obronionych kózek), **Kolekcjonerka** (wszystkie 8 skamieniałości w gablocie).
+  Wyprawy rozegrane wcześniej liczą się od razu.
+- **Rekordy Farmy:** najgłębszy poziom kopalni, wyprawy, pokonani bossowie wypraw, obronione kózki, skamieniałości.
+- **Galeria:** 5 nowych zdjęć (65–69) — sowa w dziupli (5. poziom), ćma księżycowa (pierwszy boss), ćma atlas
+  (100 ciem i szkodników), geoda ametystu (20. poziom), kózka na skale (3 obronione kózki); razem 69 zdjęć.
+- **Sowia Dziupla:** ozdoby za kopalnię — okno „Kopalnia” (10. poziom), Lampa-kryształ (3 bossów), Hełm-garnek
+  (10 wypraw); rysunki w etapie D5 („Wkrótce”).
+- **„Jak grać?”:** 9. karta Farmy „Kopalnia i wyprawy”.
+- **Sowi Butik (uwaga właściciela):** Packa na muchy ma rysunek prawdziwej packi (żółta siateczka, czerwona rączka)
+  zamiast emoji muchy.
+- **Strojenie i płynność:** symulator — Dziupaki z kopalni to 8–12% dochodu farmy (cel: do ok. 15%), razem
+  z kryształami 16–26%, a Kuźnia i herbatki kosztują więcej; liczby walki bez zmian do testów na telefonie. Kopalnia
+  z bossem i 12 ćmami — ok. 34 kl./s na słabszym telefonie (tak jak przeciąganie po grządkach).
+- Gra działała normalnie przez cały czas prac (zmiany tylko dopisują podsumowanie do Akademii i Rekordów).
+- Etap 2 (kopalnia z walką, K1–K9) gotowy — czas na testy na telefonie. Dalej (w nowym oknie rozmowy): etap 3 —
+  przyjaźnie i mieszkańcy Sowiogrodu.

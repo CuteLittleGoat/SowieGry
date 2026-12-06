@@ -6,7 +6,7 @@
 // doszła do strefy Grzybowej (poziom 20), Dziupaki z kopalni (bryłki, sakiewki, sprzedane kryształy i grzyby) i ich
 // udział w dochodzie farmy (cel: najwyżej ok. 15%).
 import { MINE_ITEMS } from "../SowiaFarma/data/items.js";
-import { CLASS_IDS, GEAR } from "../SowiaFarma/data/mine.js";
+import { CLASSES, CLASS_IDS, GEAR, classKey } from "../SowiaFarma/data/mine.js";
 import { botRun } from "../SowiaFarma/sim/mine-bot.js";
 import { equip, mineOf } from "../SowiaFarma/sim/mine.js";
 import { simulate } from "../SowiaFarma/sim/bot.js";
@@ -21,7 +21,9 @@ function forge(state, cls) {
   const mine = mineOf(state);
   let spent = 0;
   const offers = Object.values(GEAR)
-    .filter((gear) => gear.price && gear.classes.includes(cls) && !(mine.stash[gear.id] > 0))
+    // Klasa premium nie ma broni z Kuźni — gracz kuje bronie innych klas (siła broni premium = najlepsza z Kuźni).
+    .filter((gear) => gear.price && (gear.classes.includes(cls) || (CLASSES[cls].premium && gear.slot === "bron")))
+    .filter((gear) => !(mine.stash[gear.id] > 0))
     .sort((a, b) => a.price - b.price);
   for (const gear of offers) {
     const ore = Object.entries(gear.ore || {});
@@ -29,6 +31,7 @@ function forge(state, cls) {
     for (const [key, amount] of ore) state.bag[key] -= amount;
     mine.stash[gear.id] = 1;
     spent += gear.price;
+    if (!gear.classes.includes(cls)) continue;
     const current = GEAR[mine.loadouts[cls][gear.slot]];
     if (!current || (gear.power || 0) >= (current.power || 0)) equip(state, cls, gear.slot, gear.id);
   }
@@ -39,6 +42,7 @@ for (const cls of CLASS_IDS) {
   const deepest = [];
   const depths = [];
   const shares = [];
+  const coinShares = [];
   let reachedGrzybowa = 0;
   for (let farm = 1; farm <= farms; farm += 1) {
     const seed = `f-kop${String(farm).padStart(2, "0")}`;
@@ -53,6 +57,8 @@ for (const cls of CLASS_IDS) {
     for (let day = 0; day < days; day += 1) {
       // Przed wyprawą: 3 herbatki z rumianku na pas (60 Dz każda).
       const mine = mineOf(state);
+      // Klasa premium (Wypluffki): jedna wyprawa z zapasu na każdą wyprawę symulatora (K9).
+      if (CLASSES[cls].premium) mine.premium[classKey(cls)] = 1;
       mine.stash["mikstura:herbatka"] = 3;
       equip(state, cls, "pas", "mikstura:herbatka", 0);
       forgeMoney += 180;
@@ -72,6 +78,7 @@ for (const cls of CLASS_IDS) {
     deepest.push(mine.best);
     if (mine.best >= 20) reachedGrzybowa += 1;
     shares.push(income / Math.max(1, farmIncome));
+    coinShares.push(mine.earned / Math.max(1, farmIncome));
     console.log(
       `${cls} ${seed}: najgłębiej ${mine.best}, wypraw ${mine.runs}, bossy ${mine.bosses}, ćmy ${mine.mothsShooed}, ` +
         `(Dziupaki ${mine.earned}, kryształy i grzyby ${crystals}) ` +
@@ -81,6 +88,7 @@ for (const cls of CLASS_IDS) {
   }
   console.log(
     `== ${cls}: najgłębiej (mediana) ${median(deepest)}, wyprawa (mediana) ${median(depths)}, ` +
-      `strefa Grzybowa: ${reachedGrzybowa}/${farms}, udział kopalni w dochodzie (mediana) ${Math.round(median(shares) * 100)}%`,
+      `strefa Grzybowa: ${reachedGrzybowa}/${farms}, udział kopalni w dochodzie (mediana) ${Math.round(median(shares) * 100)}% ` +
+      `(same Dziupaki z kopalni ${Math.round(median(coinShares) * 100)}%)`,
   );
 }

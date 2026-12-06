@@ -860,6 +860,17 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **Galeria** | 4–6 zdjęć z Pexels: ćmy (np. ćma atlas, ćma księżycowa — *Actias luna*), kryształy, sowa w jaskini/dziupli nocą, kózka na skałach |
 | **Dziupla** | ozdoby: lampa-kryształ (sufit), hełm-garnek (zabawka), widok „Kopalnia” (okno), roślinka z kopalni na półkę (Grzyb-lampka) |
 
+> **Zrobione w K9 (2026-12-06):** metryki `farmaMineDepth`, `farmaMineRuns`, `farmaBosses`, `farmaGoatsSaved`, `farmaMoths`,
+> `farmaFossils` (stan farmy — najwyższa wartość, więc wyprawy sprzed K9 też się liczą) i `farmaRunDepth` (najgłębiej
+> na dzisiejszej wyprawie); zadania dnia „Zejdź na 10. poziom wyprawy” i „Przepędź 15 ciem albo szkodników”; osiągnięcia
+> Górniczka (25), Pogromczyni Ciem (5 bossów), Pasterka kózek (5), Kolekcjonerka (**8** skamieniałości — tyle jest
+> w grze); w Rekordach „Najgłębszy poziom kopalni”, „Wyprawy”, „Pokonani bossowie wypraw” (wszystkie miejsca),
+> „Obronione kózki”, „Skamieniałości w gablocie”; w Galerii 5 zdjęć (65–69: sowa w dziupli, ćma księżycowa, ćma atlas,
+> geoda ametystu, kózka na skale); w Dziupli okno „Kopalnia” (10. poziom), Lampa-kryształ (3 bossów), Hełm-garnek
+> (10 wypraw) — rysunki w etapie D5; Grzyb-lampka na półce — później (rośliny z nasion kopalni nie są jeszcze
+> w katalogu roślin). W „Jak grać?” Farmy 9. karta „Kopalnia i wyprawy”. Szczegóły: `SowiaFarma/docs/Documentation.md`,
+> rozdz. 9r.
+
 ---
 
 ## 13. Technika (propozycja)
@@ -923,7 +934,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K7** | muzyka i dźwięki kopalni, walki i bossa — **gotowe 2026-12-06, w grze** (4 motywy: Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według tego, czy szkodniki gonią Sówkę; 19 nowych odgłosów i dżingle; ta sama muzyka w kopalni, lesie, grocie i lochach; rozdz. 9p dokumentacji technicznej) | S–M (2 dni) |
 | **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu — **mikstury, Packa, Kapeć, bronie na wyprawy i klasy premium (rozdz. 6.5) gotowe 2026-12-03, w grze** (półka Butiku „Sowia Farma · Kopalnia”; rozdz. 9k dokumentacji technicznej); **wygląd (Lampa-humbak, hełm-czajniczek, kapelusz-galaktyka, kapelusz poszukiwaczki z piórem humbaka, Wagonik-rakieta) — gotowe 2026-12-06, w grze** (kupowane raz, zakładane i zdejmowane w Przedsionku; rozdz. 9q) | S–M (1–2 dni) |
 | **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); **Górska Grota gotowa 2026-12-03, w grze** (rekord −20; turkucie ryjące pod ziemią, opuchlaki odporne na pociski, rozpędzone chrabąszcze, skałki z górskimi ziołami, Turkuć Olbrzym w kasku górnika; rozdz. 9l); **Lochy pod starym zamkiem gotowe 2026-12-03, w grze** (rekord −30; gruz, beczki, kufry i zbroje z zamkowymi skarbami na targ, dawne monety na posadzce, więcej skrzynek; stonki celujące i szarżujące, przędziorki z pajęczynkami, mączliki krążące wokół Sówki, uciekające wciornastki, Królowa Mszyc z mszycami-dworzankami; rozdz. 9m) | L (6–8 dni) |
-| **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
+| **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** — **gotowe 2026-12-06, w grze** (rozdz. 12 — „Zrobione w K9”; strojenie: Dziupaki z kopalni 8–12% dochodu farmy, płynność z bossem i 12 ćmami jak przeciąganie po grządkach; liczby walki bez zmian do testów na telefonie; Packa w Sowim Butiku ma rysunek packi; rozdz. 9r dokumentacji technicznej) | M (3 dni) |
 
 **Razem ok. 25–30 dni** (5–6 tygodni roboczych). Kolejność: po F10 (poprawki po Twoich testach F8/F9) i F11 (audyt),
 potem K1–K9. Jak przy Farmie: grafiki najpierw na obrazku do akceptacji (K2), testy na telefonie w jednej rundzie po

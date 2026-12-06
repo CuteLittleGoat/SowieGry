@@ -2022,7 +2022,8 @@ function save({ immediate = false, force = false } = {}) {
 
 /**
  * Postęp do Sowiej Akademii (zadania dnia, osiągnięcia, zdjęcia Galerii): dzień, zebrane i sprzedane plony, gatunki,
- * przepędzone szkodniki, zamówienia, Ranga — najwyżej raz na 10 s (od razu przy `immediate`).
+ * przepędzone szkodniki, zamówienia, Ranga, a od K9 kopalnia (rekord, skamieniałości, poziom wyprawy, wyprawy,
+ * bossowie, kózki, ćmy) — najwyżej raz na 10 s (od razu przy `immediate`).
  */
 function reportProgress({ immediate = false } = {}) {
   if (!REGISTERED) return;
@@ -2044,6 +2045,15 @@ function reportProgress({ immediate = false } = {}) {
     shooed: summary.shooed,
     orders: summary.orders,
     rank: summary.rank,
+    // Kopalnia (K9): stan farmy — rekord kopalni, wyprawy, bossowie wypraw, obronione kózki, przepędzone ćmy
+    // i szkodniki, skamieniałości — oraz najgłębszy poziom trwającej wyprawy (zapis przy „Schodzę!” i po zejściu).
+    mineBest: summary.mineBest,
+    mineRuns: summary.mineRuns,
+    bosses: summary.bosses,
+    goatsSaved: summary.goatsSaved,
+    moths: summary.moths,
+    fossils: summary.fossils,
+    runDepth: state.adventure?.mine?.run?.deepest || 0,
     gains,
   });
 }
@@ -2569,6 +2579,12 @@ window.SowiaFarma = Object.freeze({
   mineBossHp(hp) {
     const boss = fight?.foes.find((foe) => foe.kind === "boss");
     if (boss) boss.hp = hp;
+  },
+  /** Pomiar płynności (K9, `perf-bench` „boss i ok. 10 ciem”): boss w fazie 2 i 3 wzywa pomoc jeszcze raz. */
+  mineCallHelp() {
+    const boss = fight?.foes.find((foe) => foe.kind === "boss" && !foe.gone);
+    if (boss) boss.called = false;
+    return Boolean(boss);
   },
   mineGoatLeft(seconds) {
     if (fight?.goat) fight.goat.left = seconds;

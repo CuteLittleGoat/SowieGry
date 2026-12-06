@@ -131,6 +131,7 @@ const SCENARIOS = {
       { name: "Sowia Farma — spokój (deszcz, gołębie, dziki)", action: "farmFill" },
       { name: "Sowia Farma — przeloty po polu", action: "farmFill,flights" },
       { name: "Sowia Farma — przeciąganie palcem po grządkach", action: "farmFill,farmDrag" },
+      { name: "Sowia Farma — kopalnia: boss i ok. 10 ciem", action: "mineBoss" },
     ],
   },
   menu: { url: "/?cloud=memory", runs: [{ name: "Menu (zakładka Gry)" }] },
@@ -236,6 +237,28 @@ function startActions({ actions, hook }) {
     });
     game.setWeather("deszcz");
     game.focus(7, 14);
+  }
+  if (actions.includes("mineBoss")) {
+    // Kopalnia (K9, Analiza 9 rozdz. 14): Czarodziejka na poziomie z Ćmą Księżycową; boss od razu w fazie 2 i trzy razy
+    // woła pomoc (po 3–5 ciem-pyłków) — boss i ok. 10 ciem w ruchu. Serduszka Sówki wracają, żeby wyprawa trwała.
+    const game = window[hook];
+    game.setDay(31);
+    game.enterMine();
+    game.mineStart("czarodziejka");
+    game.closeSheet();
+    game.mineEvent("boss");
+    const boss = game.mineFight()?.foes.find((foe) => foe.kind === "boss");
+    if (boss) game.mineBossHp(Math.round(boss.max * 0.6));
+    let calls = 0;
+    timers.push(
+      setInterval(() => {
+        game.mineSetHp(99);
+        if (calls < 2) {
+          calls += 1;
+          game.mineCallHelp();
+        }
+      }, 700),
+    );
   }
   if (actions.includes("flights")) {
     let at = 0;

@@ -429,7 +429,7 @@ export const GUIDES = Object.freeze({
   },
   // Sowia Farma (SowiaFarma/, Analiza 8) — od F9 w menu (wcześniej SowiaFarma/guide.js w podglądzie; 8 kart): Cel gry,
   // sterowanie (stuknięcie i przeciąganie), Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki,
-  // Sowiogród i ulepszenia.
+  // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”.
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -489,6 +489,14 @@ export const GUIDES = Object.freeze({
         title: "Sowiogród i ulepszenia",
         text: "Drogowskaz na dole farmy (albo „Mapa”) prowadzi na ulicę Sowiogrodu: stuknij sklep — Kozi Sklepik, Warsztat Pójdźki, Stolarnia Puchacza — albo tablicę z zamówieniami, a na końcu ulicy targ u humbaka Henia. Ulepszenia są gotowe następnego ranka. Raz na porę roku, 10. dnia, jest festyn — stragan w porcie zamienia się w stoisko festynu z nagrodą.",
         sprite: "humbak",
+      },
+      {
+        id: "kopalnia",
+        title: "Kopalnia i wyprawy",
+        text: "Po pierwszej porze roku (albo z Rangą 2) Wujek Roman otwiera starą kopalnię — wejście jest za bramą do Lasu w płocie u góry farmy. W Przedsionku stuknij Skrzynię górniczą: wybierz klasę i rzeczy na wyprawę, a drogowskazem — miejsce (kopalnia, Ciemny Las, Górska Grota, Lochy). Stuknij ćmę albo szkodnika — Sówka go przepędzi (nikt nie ginie). Ćma, która świeci i ma wykrzyknik, zaraz uderzy — odleć w bok. Stuknij kamień kilka razy, żeby wykopać rudę i kryształy, a drabiną zejdź niżej. Jedna wyprawa dziennie.",
+        sprite: "kozka-tarcza-skok",
+        gesture: "tap",
+        tip: "Drabina na farmę w Przedsionku albo ↑ w nagłówku kończy wyprawę — łupy zostają w plecaku.",
       },
     ],
   },

@@ -12,6 +12,20 @@ export const WYPLUFFKA_SVG = `<svg class="dz-wypluffka" viewBox="0 0 32 32" aria
   <path d="M23 6.5l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#f4c542" stroke="${K}" stroke-width=".8"/>
 </svg>`;
 
+// Rysowane ikonki rzeczy w Sowim Butiku, dla których nie ma pasującego emoji (uwaga właściciela z 2026-12-06: „Packa
+// na muchy” z emoji 🪰 wyglądała jak mucha). Packa — jak w grze (SowiaFarma/render/art/outfits.js): żółta siateczka
+// z dziurkami i czerwona rączka, przechylona w lewo.
+export const PACKA_SVG = `<svg class="dz-icon-svg" viewBox="-4.5 -2.6 42 42" aria-hidden="true" focusable="false">
+  <g transform="rotate(-28 20 20)" stroke="${K}" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="17.5" y="21" width="5" height="18" rx="2.3" fill="#e8465a" stroke-width="2"/>
+    <path d="M18.5 25 H21.5 M18.5 28.5 H21.5" stroke="#fff" stroke-width="1" opacity=".7"/>
+    <rect x="9" y="2" width="22" height="20" rx="4.5" fill="#f4c542" stroke-width="2.4"/>
+    <path d="M14.5 4 V20 M20 4 V20 M25.5 4 V20 M11 7 H29 M11 12 H29 M11 17 H29" fill="none" stroke-width="1.2"
+      opacity=".55"/>
+    <ellipse cx="14" cy="5.6" rx="3" ry="1.5" fill="#fff" stroke="none" opacity=".7"/>
+  </g>
+</svg>`;
+
 // Ozdoby, które mają już rysunek w pokoju (etap D4, 2026-11-29): ozdoby domyślne wszystkich miejsc (okno — Łąka,
 // lampa, ramka i tablica z pinezkami w CSS, szafa, poduszka, dywan, Monstera), Sowi storczyk jako duża roślina
 // (rysunek z Sowich Ogrodów) i złote doniczki (kolor w plants.js). Pozostałe są w Dekoratorze z naklejką „Wkrótce”

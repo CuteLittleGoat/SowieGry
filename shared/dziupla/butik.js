@@ -38,7 +38,7 @@ import {
 import { openModal } from "../ui/modal.js";
 import { owlSwatch } from "../ui/swatch.js";
 import { SPECIES } from "../world/species.js";
-import { WYPLUFFKA_SVG, vipIcon } from "./art.js";
+import { PACKA_SVG, WYPLUFFKA_SVG, vipIcon } from "./art.js";
 import { REGULAMIN } from "./doladuj.js";
 import { normalizeDziupla, placeDecor } from "./state.js";
 import { openSheet } from "./sheet.js";
@@ -153,7 +153,8 @@ const ICONS = Object.freeze({
   // Sowia Farma · Kopalnia (K8 i klasy premium).
   "farma:mikstura-serduszek": "🧪",
   "farma:mikstura-wielka": "❤️",
-  "farma:packa": "🪰",
+  // Packa — rysowana (emoji 🪰 to sama mucha; uwaga właściciela z 2026-12-06).
+  "farma:packa": PACKA_SVG,
   "farma:kapec": "🩴",
   "farma:miecz-swietlika": "🗡️",
   "farma:rozdzka-kometa": "☄️",

@@ -407,3 +407,19 @@ test("Dekorator (D4): ozdoby z rysunkiem, stany kafelków, zakup ozdoby za piór
   assert.deepEqual(buyDecor("ramka:kwiatowa", { cloud, academy }), { ok: false, reason: "feathers" });
   assert.equal(feathers, 30, "za mało piórek — nic nie zabiera");
 });
+
+test("Sowi Butik: Packa na muchy ma rysowaną ikonkę packi (nie emoji muchy 🪰 — uwaga z 2026-12-06)", async () => {
+  const { shopTiles, tileArt } = await import("../../shared/dziupla/butik.js");
+  const { PACKA_SVG } = await import("../../shared/dziupla/art.js");
+  const tile = shopTiles({ games: ["farma"], wallet: { saldo: 0, kupione: {} } }).find(
+    (item) => item.id === "farma:packa",
+  );
+  assert.ok(tile, "Packa w Butiku z Farmą");
+  assert.equal(tile.icon, PACKA_SVG);
+  assert.doesNotMatch(tileArt(tile), /🪰/);
+  assert.match(tileArt(tile), /^<span class="dz-tile-icon" aria-hidden="true"><svg class="dz-icon-svg"/);
+  // Siateczka (żółta) i rączka (czerwona) jak Packa w grze; ikonka nie jest dla czytnika ekranu.
+  assert.match(PACKA_SVG, /#f4c542/);
+  assert.match(PACKA_SVG, /#e8465a/);
+  assert.match(PACKA_SVG, /aria-hidden="true"/);
+});

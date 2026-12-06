@@ -23,33 +23,34 @@ test("Galeria Sów w menu: odblokowane i zablokowane zdjęcia, przeglądarka, ul
 
   await page.getByRole("tab", { name: "Galeria" }).click();
   const panel = page.locator("#galeria");
-  await expect(panel.locator("[data-gallery-count]")).toHaveText("1 / 64");
-  await expect(panel.locator(".menu-tile")).toHaveCount(64);
-  await expect(panel.locator(".menu-tile.is-locked")).toHaveCount(63);
+  await expect(panel.locator("[data-gallery-count]")).toHaveText("1 / 69");
+  await expect(panel.locator(".menu-tile")).toHaveCount(69);
+  await expect(panel.locator(".menu-tile.is-locked")).toHaveCount(68);
   // Zablokowane: wymaganie i pasek postępu; siatka używa miniatur WebP zamiast pełnych zdjęć.
-  await expect(panel.locator(".menu-tile.is-locked [role=progressbar]")).toHaveCount(63);
+  await expect(panel.locator(".menu-tile.is-locked [role=progressbar]")).toHaveCount(68);
   await expect(panel.locator('[data-photo="owl-02"] .menu-tile-need')).not.toBeEmpty();
   await expect(panel.locator('[data-photo="owl-01"] img')).toHaveAttribute("src", /gallery-thumbs\/.+-400\.webp$/);
   await expect(panel.locator('[data-open-photo="owl-01"]')).toHaveClass(/is-new/);
 
   await panel.getByRole("button", { name: "Do zdobycia" }).click();
-  await expect(panel.locator(".menu-tile")).toHaveCount(63);
+  await expect(panel.locator(".menu-tile")).toHaveCount(68);
   await panel.getByRole("button", { name: "Odblokowane" }).click();
   await expect(panel.locator(".menu-tile")).toHaveCount(1);
   await panel.getByRole("button", { name: "Wszystkie", exact: true }).click();
-  // Rodzaj zdjęć (uwaga G7): sowy, kozy, humbaki, rośliny ozdobne; od F9 — „Farma” (warchlak i gołąb).
+  // Rodzaj zdjęć (uwaga G7): sowy, kozy, humbaki, rośliny ozdobne; od F9 — „Farma” (warchlak i gołąb, od K9 także
+  // ćmy i geoda z kopalni).
   await panel.getByRole("button", { name: "Kozy" }).click();
-  await expect(panel.locator(".menu-tile")).toHaveCount(6);
+  await expect(panel.locator(".menu-tile")).toHaveCount(7);
   await expect(panel.locator('[data-photo="owl-44"] .menu-tile-need')).toContainText("kózek");
   await panel.getByRole("button", { name: "Rośliny" }).click();
   await expect(panel.locator(".menu-tile")).toHaveCount(7);
   await panel.getByRole("button", { name: "Farma" }).click();
-  await expect(panel.locator(".menu-tile")).toHaveCount(2);
+  await expect(panel.locator(".menu-tile")).toHaveCount(5);
   await expect(panel.locator('[data-photo="owl-60"] .menu-tile-need')).toContainText("Sowiej Farmie");
   await panel.getByRole("button", { name: "Sowy" }).click();
-  await expect(panel.locator(".menu-tile")).toHaveCount(45);
+  await expect(panel.locator(".menu-tile")).toHaveCount(46);
   await panel.getByRole("button", { name: "Wszystkie rodzaje" }).click();
-  await expect(panel.locator(".menu-tile")).toHaveCount(64);
+  await expect(panel.locator(".menu-tile")).toHaveCount(69);
 
   const tile = panel.locator('[data-open-photo="owl-01"]');
   await tile.click();
@@ -79,7 +80,7 @@ test("Galeria Sów w menu: odblokowane i zablokowane zdjęcia, przeglądarka, ul
   expect(errors).toEqual([]);
 });
 
-test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 64 fotografii", async ({ page }, testInfo) => {
+test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 69 fotografii", async ({ page }, testInfo) => {
   // Profil zapisany wcześniej w bazie (emulator) — jak postęp z innego urządzenia.
   const project = uniqueProject(testInfo);
   await seedDoc(project, "sowiegry/profil", {
@@ -127,6 +128,11 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 64 fotograf
         farmaSpecies: 15,
         farmaDays: 113,
         farmaVisits: 1,
+        // Od K9 kopalnia Sowiej Farmy: zdjęcia 65–69 (rekord kopalni, boss, ćmy, kózki).
+        farmaMineDepth: 20,
+        farmaBosses: 1,
+        farmaMoths: 100,
+        farmaGoatsSaved: 3,
         // Od E9d: liczniki z całych biegów (Akademia przyzna z nich osiągnięcia — zdjęcia 8 i 30 wymagają ich liczby).
         leaves: 1000,
         goatsCaught: 80,
@@ -146,19 +152,19 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 64 fotograf
   await page.getByRole("tab", { name: "Galeria" }).click();
   const panel = page.locator("#galeria");
 
-  await expect(panel.locator("[data-gallery-count]")).toHaveText("64 / 64");
+  await expect(panel.locator("[data-gallery-count]")).toHaveText("69 / 69");
   await expect(panel.locator(".menu-tile.is-locked")).toHaveCount(0);
-  await expect(panel.locator("[data-open-photo] img")).toHaveCount(64);
+  await expect(panel.locator("[data-open-photo] img")).toHaveCount(69);
 
   // Przeglądarka przechodzi między odblokowanymi zdjęciami (strzałki na klawiaturze, przyciski).
   await panel.locator('[data-open-photo="owl-01"]').click();
   const viewer = page.getByRole("dialog", { name: /^Zdjęcie: / });
-  await expect(viewer.locator("[data-viewer-count]")).toHaveText("1 / 64");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("1 / 69");
   await page.keyboard.press("ArrowRight");
-  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 / 64");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 / 69");
   await viewer.getByRole("button", { name: "Poprzednie zdjęcie" }).click();
   await viewer.getByRole("button", { name: "Poprzednie zdjęcie" }).click();
-  await expect(viewer.locator("[data-viewer-count]")).toHaveText("64 / 64");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("69 / 69");
   await viewer.getByRole("button", { name: "Zamknij zdjęcie" }).click();
   await expect(viewer).toBeHidden();
   // Z filtrem „Humbaki” przeglądarka przechodzi tylko między humbakami.
@@ -169,7 +175,7 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 64 fotograf
 
   await page.evaluate(() => window.SowieCloud.flush());
   const profile = await readDoc(project, "sowiegry/profil");
-  expect(profile.gallery.unlocked).toHaveLength(64);
+  expect(profile.gallery.unlocked).toHaveLength(69);
   expect(profile.academy.xp).toBeGreaterThanOrEqual(6000);
   expect(Object.keys(profile.academy.achievements).length).toBeGreaterThanOrEqual(8);
   expect(errors).toEqual([]);

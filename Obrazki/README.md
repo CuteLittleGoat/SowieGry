@@ -1,6 +1,6 @@
 # Fotografie w Galerii Sów
 
-Folder zawiera 64 fotografie (sowy, kozy, humbaki, rośliny ozdobne, a od 2026-12-01 także warchlak i gołąb) wykorzystywanych jako odblokowywane nagrody w grze. Pliki zostały pobrane z serwisu Pexels i technicznie przetworzone na potrzeby projektu: wykadrowane do proporcji 4:3, zmniejszone do 1200 × 900 px oraz skompresowane jako progresywne pliki JPEG.
+Folder zawiera 69 fotografii (sowy, kozy, humbaki, rośliny ozdobne, od 2026-12-01 także warchlak i gołąb, a od 2026-12-06 — za kopalnię Sowiej Farmy — ćmy i geoda ametystu) wykorzystywanych jako odblokowywane nagrody w grze. Pliki zostały pobrane z serwisu Pexels i technicznie przetworzone na potrzeby projektu: wykadrowane do proporcji 4:3, zmniejszone do 1200 × 900 px oraz skompresowane jako progresywne pliki JPEG.
 
 **Podmiany (2026-11-01, uwaga G5):** zdjęcia nr 2, 12, 22, 25 i 26 były bardzo podobnymi ujęciami tej samej sowy co
 inne zdjęcia Galerii (nr 2 — ta sama fotografia co nr 1, tylko przybliżona). Dostały nowe fotografie pod tymi samymi
@@ -28,6 +28,13 @@ i dzików), gołąb o pomarańczowym oku (30 przepędzonych), dwie kózki z farm
 (15 gatunków roślin) i pole słoneczników o świcie (113. dzień farmy — cały rok; do 2026-12-02 — 57. dzień). Warchlak i gołąb mają nowy rodzaj
 w filtrze Galerii: **Farma**. Zdjęcia pobrane z serwisu Pexels (CDN `images.pexels.com`), wykadrowane do 4:3 i zapisane
 jako progresywne JPEG 1200 × 900 (jakość 82); miniatury: `node scripts/make-thumbs.cjs <pliki>`.
+
+**Zdjęcia za kopalnię Sowiej Farmy (2026-12-06, etap K9; Analiza 9 rozdz. 12 — „ćmy, kryształy, sowa w dziupli,
+kózka na skałach”):** nr 65–69 — sowa w dziupli (5. poziom kopalni), ćma księżycowa (pierwszy pokonany boss wyprawy),
+ćma atlas (100 przepędzonych ciem i szkodników), geoda ametystu (20. poziom kopalni) i kózka na skale (3 obronione
+kózki). Ćmy i geoda mają rodzaj **Farma**, sowa — **Sowy**, kózka — **Kozy**. Pobrane z CDN Pexels w szerokości
+1800 px, wykadrowane do 4:3 (środek; sowa i ćma atlas nieco wyżej), zapisane jako progresywne JPEG 1200 × 900
+(jakość 82, bez metadanych); miniatury: `node scripts/make-thumbs.cjs <pliki>`.
 
 ## Licencja
 
@@ -111,6 +118,11 @@ Galeria pokazuje autora lub informację o twórcy w serwisie Pexels oraz odnośn
 | `koza-62-dwie-kozki-na-lace.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/933648/ |
 | `roslina-63-rzodkiewki.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/12612096/ |
 | `roslina-64-pole-slonecznikow.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/17843985/ |
+| `sowa-65-w-dziupli.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/19898940/ |
+| `cma-66-ksiezycowa.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/34064610/ |
+| `cma-67-atlas.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/920596/ |
+| `krysztaly-68-geoda-ametystu.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/34703308/ |
+| `koza-69-na-skale.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/20171503/ |
 
 ## Zasady dalszej rozbudowy
 

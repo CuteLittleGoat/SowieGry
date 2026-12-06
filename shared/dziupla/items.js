@@ -86,6 +86,9 @@ export const FREE_DECOR = Object.freeze([
   // Sowia Farma (F9, Analiza 8 rozdz. 15.2): widok za oknem, lampa-dynia, dywan w marchewki, pluszowy warchlak.
   // Od 2026-12-02 pora roku w Farmie trwa 28 dni: lato od dnia 29, jesień od 57.
   goal("okno:farma", "Farma", [["farmaDays", 29]], "Dotrwaj do lata w Sowiej Farmie (dzień 29)"),
+  // Kopalnia Sowiej Farmy (K9, Analiza 9 rozdz. 12): widok „Kopalnia”, lampa-kryształ i hełm-garnek — za postęp
+  // w kopalni (liczniki Akademii z K9: najgłębszy poziom, pokonani bossowie wypraw, wyprawy).
+  goal("okno:kopalnia", "Kopalnia", [["farmaMineDepth", 10]], "Zejdź na 10. poziom kopalni w Sowiej Farmie"),
 
   start("sufit:zarowka", "Żarówka"),
   goal("sufit:lampki", "Kolorowe lampki", [["szklarniaRooms", 6]], "Odnów 6 pomieszczeń w Łącz i Hoduj"),
@@ -93,6 +96,7 @@ export const FREE_DECOR = Object.freeze([
   goal("sufit:ksiezyc", "Księżyc", [["ogrodyChapters", 14]], "Ukończ 14 rozdziałów Sowich Ogrodów"),
   goal("sufit:girlanda", "Girlanda z liści", [["leaves", 300]], "Zbierz 300 liści w grach zręcznościowych"),
   goal("sufit:dynia", "Lampa-dynia", [["farmaDays", 57]], "Dotrwaj do jesieni w Sowiej Farmie (dzień 57)"),
+  goal("sufit:krysztal", "Lampa-kryształ", [["farmaBosses", 3]], "Pokonaj 3 bossów wypraw w Sowiej Farmie"),
 
   start("ramka:drewniana", "Drewniana"),
   goal("ramka:zlota", "Złota", [["achievements", 8]], "Zdobądź 8 osiągnięć"),
@@ -140,6 +144,7 @@ export const FREE_DECOR = Object.freeze([
   goal("zabawka:pociag", "Pociąg z Sowich Torów", [["sowa3Finishes", 1]], "Ukończ kampanię Sowich Torów"),
   goal("zabawka:telefon", "Telefon Pracu na smyczy", [["szklarniaRooms", 8]], "Odnów 8 pomieszczeń w Łącz i Hoduj"),
   goal("zabawka:warchlak", "Pluszowy warchlak", [["farmaShooed", 20]], "Przepędź 20 gołębi i dzików w Sowiej Farmie"),
+  goal("zabawka:helm-garnek", "Hełm-garnek", [["farmaMineRuns", 10]], "Wyrusz na 10 wypraw w Sowiej Farmie"),
 ]);
 
 // Ozdoby premium za Wypluffki (Analiza 7b) — z katalogu Wypluffków, z wyjątkiem miejsc półki (to pojemność, nie

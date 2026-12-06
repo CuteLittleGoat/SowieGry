@@ -57,6 +57,12 @@ const IDLE_SUMMARY = {
     ["orders", "Zamówienia z tablicy"],
     ["shooed", "Przepędzone szkodniki"],
     ["rank", "Ranga w Sowiogrodzie"],
+    // Kopalnia (od K9): rekord kopalni, wyprawy, bossowie wypraw, obronione kózki i skamieniałości.
+    ["mineBest", "Najgłębszy poziom kopalni"],
+    ["mineRuns", "Wyprawy"],
+    ["bosses", "Pokonani bossowie wypraw"],
+    ["goatsSaved", "Obronione kózki"],
+    ["fossils", "Skamieniałości w gablocie"],
   ],
 };
 

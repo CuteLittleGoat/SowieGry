@@ -802,3 +802,55 @@ test("wygląd K8: rzeczy z Sowiego Butiku w Przedsionku, czapka klasy, Lampa-hum
     .toEqual([4, ["wyglad:lampa-humbak"]]);
   expect(errors).toEqual([]);
 });
+
+test("Akademia i Rekordy K9: wyprawa z bossem → metryki kopalni w Akademii i rekord kopalni w Rekordach", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  await sheet.locator('[data-mine-class="czarodziejka"]').click();
+  await sheet.locator("[data-mine-go]").click();
+  await farm(page, () => window.SowiaFarma.hold(true));
+  // Boss na pierwszym poziomie — jeden cios kończy walkę; Iskierka po bossie.
+  await farm(page, () => window.SowiaFarma.mineEvent("boss"));
+  await farm(page, () => window.SowiaFarma.mineBossHp(1));
+  const fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const boss = fight.foes.find((foe) => foe.kind === "boss");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(boss.x), Math.floor(boss.y) + 2]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), boss.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1.5));
+  await expect(sheet.getByRole("heading", { name: "Iskierka wyprawy" })).toBeVisible();
+  await sheet.locator("[data-spark-take]").first().click();
+  expect((await farm(page, () => window.SowiaFarma.mine())).run.bosses).toBe(1);
+  // Dwa poziomy niżej (poziom 3) i powrót na powierzchnię — wynik wyprawy i zapis od razu.
+  await farm(page, () => window.SowiaFarma.mineDescend());
+  await farm(page, () => window.SowiaFarma.mineDescend());
+  await farm(page, () => window.SowiaFarma.mineSurface());
+  await page.evaluate(() => window.SowieCloud.flush());
+  // Profil: rekord kopalni w Rekordach (podsumowanie Farmy) i metryki Akademii z K9.
+  await expect
+    .poll(async () => {
+      const profile = await readDoc(project, "sowiegry/profil");
+      const record = profile?.records?.farma || {};
+      const metrics = profile?.academy?.metrics || {};
+      return [
+        record.mineBest,
+        record.mineRuns,
+        record.bosses,
+        metrics.farmaMineDepth,
+        metrics.farmaMineRuns,
+        metrics.farmaBosses,
+      ];
+    })
+    .toEqual([3, 1, 1, 3, 1, 1]);
+  const profile = await readDoc(project, "sowiegry/profil");
+  expect(profile.records.farma.fossils).toBeGreaterThanOrEqual(0);
+  expect(profile.records.farma.moths).toBeGreaterThanOrEqual(0);
+  // Poziom trwającej wyprawy (do zadania dnia „Zejdź na 10. poziom wyprawy”) — z zapisu przy „Schodzę!”.
+  expect(profile.academy.metrics.farmaRunDepth).toBeGreaterThanOrEqual(1);
+  expect(errors).toEqual([]);
+});

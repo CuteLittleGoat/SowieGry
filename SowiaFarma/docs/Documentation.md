@@ -5,23 +5,24 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
-| Etap | Co                                                                                                                                                                                                                                                                                                                                                      | Stan                                    |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                   | ✅ 2026-11-29                           |
-| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                          | ✅ 2026-11-30                           |
-| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                    | ✅ 2026-11-30 (akceptacja właściciela)  |
-| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                     | ✅ 2026-12-01                           |
-| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                       | ✅ 2026-12-01                           |
-| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                           | ✅ 2026-12-01                           |
-| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                               | ✅ 2026-12-01                           |
-| F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                  | ✅ 2026-12-01 — pełny podgląd do testów |
-| F9   | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8) | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
-| F10  | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                            | ✅ 2026-12-02 (pierwsza runda)          |
-| F12  | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                            | ✅ 2026-12-03                           |
-| F13  | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                            | ✅ 2026-12-03                           |
-| K7   | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p             | ✅ 2026-12-06                           |
-| F14  | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o              | ✅ 2026-12-06                           |
-| K8   | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                               | ✅ 2026-12-06                           |
+| Etap | Co                                                                                                                                                                                                                                                                                                                                                           | Stan                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                        | ✅ 2026-11-29                           |
+| F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                               | ✅ 2026-11-30                           |
+| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                         | ✅ 2026-11-30 (akceptacja właściciela)  |
+| F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                          | ✅ 2026-12-01                           |
+| F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                            | ✅ 2026-12-01                           |
+| F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                                | ✅ 2026-12-01                           |
+| F7   | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                                    | ✅ 2026-12-01                           |
+| F8   | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                       | ✅ 2026-12-01 — pełny podgląd do testów |
+| F9   | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8)      | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
+| F10  | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                                 | ✅ 2026-12-02 (pierwsza runda)          |
+| F12  | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                                 | ✅ 2026-12-03                           |
+| F13  | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                                 | ✅ 2026-12-03                           |
+| K7   | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p                  | ✅ 2026-12-06                           |
+| F14  | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o                   | ✅ 2026-12-06                           |
+| K8   | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                    | ✅ 2026-12-06                           |
+| K9   | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -109,7 +110,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
@@ -1586,7 +1587,8 @@ z `sim/bot.js`. **Strojenie K1 (2026-12-02, 6 farm, 30 dni):** najgłębiej (med
 Poszukiwaczka 16; mediana wyprawy 10–12 poziomów; kopalnia ok. 17–19% dochodu farmy (bryłki, sakiewki, sprzedane
 kryształy i grzyby). Zmiany względem liczb „na start” z Analizy 9: zdrowie ciem +10% na poziom (było 12%), obrażenia
 +½ serduszka co 15 poziomów (było co 10), odrobina złota w strefie Kryształowej, tańsze kryształy i grzyby, mniejsze
-sakiewki. Dokładne strojenie — po prawdziwej walce (K4).
+sakiewki. Dokładne strojenie — po prawdziwej walce (K4). Strojenie K9 (klasy premium, udział samych Dziupaków) —
+rozdz. 9r.8.
 
 ## 9d. Grafiki kopalni (etap K2, do akceptacji właściciela)
 
@@ -2448,8 +2450,9 @@ paczka 3), `farma:mikstura-wielka` „Wielka mikstura ×3” (299, epicki, 3), `
 10), `farma:kapec` „Kapeć” (199, rzadki, 10), `farma:miecz-swietlika`, `farma:rozdzka-kometa`, `farma:bicz-kometa`
 (399, epicki, 5), `farma:klasa-astronautka` „Wyprawa: Sowa-Astronautka”, `farma:klasa-piratka` „Wyprawa: Sowa-Piratka”,
 `farma:klasa-ogrodniczka` „Wyprawa: Sowa-Ogrodniczka-Ninja” (149, legendarny, 1). Butik: `SECTIONS` + `{ id:
-"kopalnia", tab: "gry", label: "Sowia Farma · Kopalnia" }`, półka z `entry.section`, jeśli jest; ikony kafelków 🧪 ❤️ 🪰
-🩴 🗡️ ☄️ 🪢 🚀 🏴‍☠️ 🥷.
+"kopalnia", tab: "gry", label: "Sowia Farma · Kopalnia" }`, półka z `entry.section`, jeśli jest; ikony kafelków 🧪 ❤️, Packa —
+rysowana ikonka packi `PACKA_SVG` (`shared/dziupla/art.js`, od 2026-12-06 — emoji 🪰 wyglądało jak mucha), 🩴 🗡️ ☄️ 🪢
+🚀 🏴‍☠️ 🥷.
 
 ### 9k.7. Odstępstwa od Analizy 9
 
@@ -3283,6 +3286,150 @@ min(1, t / 1,6)`, `fall = min(1, progress / 0,75)`, `up = (1 − fall)³ × 7` (
   samo (wpis w `LOOKS` z `kind: "torba"`).
 - Lampa-humbak nie powiększa pola widzenia w ciemności — „tylko wygląd”, jak w tabeli; świeci tylko jej poświata.
 
+## 9r. Kopalnia w Sowim Świecie — Akademia, Rekordy, Galeria, Dziupla, „Jak grać?” i strojenie (etap K9, 2026-12-06)
+
+Ostatni etap kopalni z Analizy 9 (rozdz. 12 i 14, tabela etapów — K9): postęp w kopalni trafia do Sowiej Akademii
+(metryki, zadania dnia, osiągnięcia), Rekordów, Galerii i Sowiej Dziupli, a „Jak grać?” Farmy ma kartę kopalni. Do tego
+strojenie graczem-symulatorem, scenariusz płynności „boss i ok. 10 ciem” i testy.
+
+### 9r.1. Podsumowanie farmy (`state.js` — `summaryOf`)
+
+Nowe pola podsumowania (`profil.records.farma`, karta w Dziupli, Rekordy) z `state.adventure?.mine` (bez kopalni —
+zera): `mineBest` (`mine.best` — rekord Starej kopalni), `mineRuns` (`mine.runs` — wyprawy; licznik rośnie przy
+„Schodzę!”), `bosses` (`mine.bosses` — bossowie ze wszystkich miejsc wypraw), `goatsSaved` (`mine.goatsSaved`), `moths`
+(`mine.mothsShooed` — przepędzone ćmy i szkodniki ze wszystkich miejsc) i `fossils` (`state.fossils.length` —
+skamieniałości w gablocie). `records.farma` to zagnieżdżona mapa — nowe klucze nie zwiększają liczby pól profilu
+(limit 30 pól najwyższego poziomu).
+
+### 9r.2. Zgłoszenie postępu (`main.js` — `reportProgress`)
+
+Zdarzenie `EVENTS.IDLE` Farmy ma od K9 pola `mineBest`, `mineRuns`, `bosses`, `goatsSaved`, `moths`, `fossils` (z
+podsumowania) i `runDepth` (`state.adventure?.mine?.run?.deepest || 0` — najgłębszy poziom trwającej wyprawy w dowolnym
+miejscu). `counters()` i przyrosty `gains` (plony, sprzedaż, szkodniki na farmie, zamówienia) — bez zmian. Zgłoszenie idzie
+przy każdym zapisie (`save` → `reportProgress`, najwyżej raz na 10 s, od razu przy `immediate`): „Schodzę!”
+(`mineStart` — zapis od razu), powrót na powierzchnię (`mineSurface`), zejście na kolejny poziom i wyjście z aplikacji.
+
+### 9r.3. Sowia Akademia (`shared/meta/academy.js`)
+
+- `academyCalls` (gałąź `farma`): `farmaMineDepth` ← `mineBest`, `farmaMineRuns` ← `mineRuns`, `farmaBosses` ←
+  `bosses`, `farmaGoatsSaved` ← `goatsSaved`, `farmaMoths` ← `moths`, `farmaFossils` ← `fossils` — wszystkie w trybie
+  `"max"` (stan farmy, a nie przyrosty: wyprawy sprzed K9 liczą się od razu po aktualizacji); `farmaRunDepth` ←
+  `runDepth` (`"max"`) tylko, gdy `runDepth > 0`. Pole nieobecne w zdarzeniu (starsza wersja gry) — bez wpisu
+  (`push` pomija `null`).
+- Zadania dnia (`TASK_POOL`, po `farma-order`): `farma-depth` — „Zejdź na 10. poziom wyprawy w Sowiej Farmie”
+  (`farmaRunDepth`, `type: "max"` — najwyższa wartość dnia, cel 10) i `farma-moths` — „Przepędź 15 ciem albo szkodników
+  na wyprawach w Sowiej Farmie” (`farmaMoths`, `type: "delta"` — przyrost od początku dnia, cel 15). Losowanie jak
+  dotąd: jedno zadanie na grę z daty.
+- Osiągnięcia (`ACHIEVEMENTS`, po „Przyjaciółka Sowiogrodu”): **Górniczka** ⛏️ — 25. poziom kopalni
+  (`farmaMineDepth` 25; 120 XP, 12 piórek), **Pogromczyni Ciem** 🌙 — 5 bossów wypraw (`farmaBosses` 5; 120 / 12),
+  **Pasterka kózek** 🐐 — 5 obronionych kózek (`farmaGoatsSaved` 5; 100 / 10), **Kolekcjonerka** 🐚 — wszystkie 8
+  skamieniałości (`farmaFossils` 8 = `FOSSIL_IDS.length`; 120 / 12).
+
+### 9r.4. Rekordy (`shared/menu/owl-tab.js`)
+
+`IDLE_SUMMARY.farma` — po „Ranga w Sowiogrodzie” pięć wierszy: „Najgłębszy poziom kopalni” (`mineBest`), „Wyprawy”
+(`mineRuns`), „Pokonani bossowie wypraw” (`bosses`), „Obronione kózki” (`goatsSaved`), „Skamieniałości w gablocie”
+(`fossils`). Ćmy nie mają wiersza (są w Akademii i Galerii).
+
+### 9r.5. Galeria (`shared/owl-gallery.js`, `Obrazki/`, `assets/gallery-thumbs/`)
+
+Pięć zdjęć z Pexels (licencja Pexels; JPEG 1200 × 900, jakość 82, progresywny; miniatury 400 i 600 px WebP z
+`node scripts/make-thumbs.cjs <pliki>` z `SOWIE_CHROMIUM`): `owl-65` „Sowa w dziupli” (`sowa-65-w-dziupli.jpg`, rodzaj
+sowa, `farmaMineDepth` 5), `owl-66` „Ćma księżycowa” (`cma-66-ksiezycowa.jpg`, `farma`, `farmaBosses` 1), `owl-67` „Ćma
+atlas” (`cma-67-atlas.jpg`, `farma`, `farmaMoths` 100), `owl-68` „Geoda ametystu” (`krysztaly-68-geoda-ametystu.jpg`,
+`farma`, `farmaMineDepth` 20), `owl-69` „Kózka na skale” (`koza-69-na-skale.jpg`, `koza`, `farmaGoatsSaved` 3). Autor:
+„Twórca w serwisie Pexels”, `sourceUrl` — strona zdjęcia. Razem 69 zdjęć (rodzaje: sowa 46, humbak 7, łąka 4, farma 7,
+koza 5); budżet miniatur w teście podniesiony do 1,3 MB (138 plików). Tabela autorów — `Obrazki/README.md`.
+
+### 9r.6. Sowia Dziupla (`shared/dziupla/items.js`)
+
+Trzy ozdoby za postęp w kopalni (jak ozdoby Farmy z F9 — bez rysunku do etapu D5 Dziupli, w Dekoratorze z naklejką
+„Wkrótce”): okno **„Kopalnia”** (`okno:kopalnia`, `farmaMineDepth` 10 — „Zejdź na 10. poziom kopalni w Sowiej
+Farmie”), **Lampa-kryształ** (`sufit:krysztal`, `farmaBosses` 3 — „Pokonaj 3 bossów wypraw w Sowiej Farmie”)
+i **Hełm-garnek** (`zabawka:helm-garnek`, `farmaMineRuns` 10 — „Wyrusz na 10 wypraw w Sowiej Farmie”). Roślinka
+z kopalni na półkę (Grzyb-lampka z rozdz. 12) — gdy rośliny z nasion z kopalni (`MINE_SEEDS`) trafią do katalogu
+roślin (wtedy wpis w `FARMA_PLANTS` w `shared/dziupla/state.js`, rysunek z `plantById`).
+
+### 9r.7. „Jak grać?” (`shared/meta/guides-data.js`)
+
+Dziewiąta karta Farmy `kopalnia` — „Kopalnia i wyprawy” (`sprite: "kozka-tarcza-skok"`, `gesture: "tap"`): otwarcie
+kopalni (pierwsza pora roku albo Ranga 2, brama do Lasu), Skrzynia górnicza (klasa i rzeczy), drogowskaz (kopalnia,
+Ciemny Las, Górska Grota, Lochy), stuknięcie ćmy albo szkodnika, świecąca ćma z wykrzyknikiem, kamienie, drabina, jedna
+wyprawa dziennie; wskazówka (`tip`): „Drabina na farmę w Przedsionku albo ↑ w nagłówku kończy wyprawę — łupy zostają
+w plecaku.”. Limit kart w `tests/unit/meta.test.mjs`: 8, dla Farmy 9.
+
+### 9r.8. Strojenie graczem-symulatorem (`scripts/farma-kopalnia-symulacja.mjs`)
+
+Zmiany w skrypcie: klasy premium dostają jedną wyprawę z zapasu przed każdą wyprawą (`mine.premium[classKey(cls)] = 1`
+— wcześniej nie mogły zejść), w Kuźni kują bronie wszystkich klas (broń premium ma siłę najlepszej broni z Kuźni —
+`forgedPower`), ale zakładają tylko swoje; podsumowanie klasy pokazuje osobno udział samych Dziupaków z kopalni (bryłki,
+sakiewki, skrzynie bossów). Wyniki (6 farm, 30 dni od 29. dnia, 3 herbatki przed wyprawą):
+
+| Klasa         | najgłębiej (mediana) | wyprawa (mediana) | strefa Grzybowa | kopalnia / dochód farmy | same Dziupaki |
+| ------------- | -------------------- | ----------------- | --------------- | ----------------------- | ------------- |
+| Wojowniczka   | 17                   | 12                | 1 / 6           | 21%                     | 10%           |
+| Czarodziejka  | 19                   | 13                | 2 / 6           | 21%                     | 10%           |
+| Poszukiwaczka | 16                   | 11                | 0 / 6           | 26%                     | 12%           |
+| Astronautka   | 20                   | 14                | 4 / 6           | 24%                     | 12%           |
+| Piratka       | 17                   | 12                | 1 / 6           | 20%                     | 10%           |
+| Ogrodniczka   | 17                   | 11                | 0 / 6           | 16%                     | 8%            |
+
+Wnioski: Dziupaki z kopalni mieszczą się w celu z rozdz. 14 („nie więcej niż ok. 15% dochodu farmy”); razem ze
+sprzedanymi kryształami i grzybami kopalnia daje ok. 16–26%, ale Kuźnia i herbatki kosztują w tym czasie więcej
+(11–13 tys. Dz), więc kopalnia nie zastępuje farmy. Po 60 dniach udział spada do ok. 15–16% (farma rośnie szybciej).
+Głębokość prawie nie rośnie z czasem (60 dni: mediana 17–20), a uproszczony model walki z K1 (`sim/mine-bot.js`) mdleje
+w połowie wypraw; próba wolniejszego wzrostu siły ciem (`FOE_GROWTH` 0,08 zamiast 0,1) prawie nic nie zmieniła dla
+zwykłych klas — liczby walki zostają bez zmian do testów na telefonie (prawdziwa walka z K4 to uniki, dystans
+i umiejętności, których symulator nie odtwarza).
+
+### 9r.9. Płynność (`scripts/perf-bench.cjs`, hak `mineCallHelp`)
+
+Nowy scenariusz Farmy „Sowia Farma — kopalnia: boss i ok. 10 ciem” (`action: "mineBoss"`): `setDay(31)`,
+`enterMine()`, `mineStart("czarodziejka")`, `closeSheet()`, `mineEvent("boss")`, siły bossa 60% (`mineBossHp` —
+faza 2, boss woła 3–5 ciem-pyłków), co 0,7 s `mineSetHp(99)` (wyprawa trwa), a przy pierwszych dwóch odstępach
+`mineCallHelp()` — boss woła pomoc jeszcze raz (razem ok. 10 ciem). Hak `mineCallHelp()` (`main.js`, tylko do pomiaru):
+żyjącemu bossowi zeruje `called`, więc w fazie ≥ 2 następny krok walki znowu wzywa pomocników; zwraca, czy boss jest.
+Uruchomienie: `node scripts/perf-bench.cjs --gry farma` (serwer na porcie 4173). Sprawdzenie sceny: po 1 s boss i 7 ciem,
+od 3 s boss i 12 ciem. **Pomiar 2026-12-06** (Chromium bez karty graficznej, profil Redmi Note 10 Pro, CPU ×4, 6 s):
+kopalnia z bossem i 12 ćmami — 34,3 kl./s ekranu i 34,8 kl./s gry, p95 50 ms, najdłuższa przerwa 50 ms, automat płynności
+na poziomie 2 (ostrość 1,0); w tym samym przebiegu farma: spokój 41,2 (gra 10,2 — rysowanie na żądanie), przeloty 39,0,
+przeciąganie 35,8. Kopalnia z bossem jest tak płynna jak przeciąganie po grządkach (cel z rozdz. 14: „jak Farma”).
+
+### 9r.10. Testy
+
+- `tests/unit/farma-akademia.test.mjs` (4 testy): pola podsumowania (zera bez kopalni, wartości z `adventure.mine`
+  i gabloty); `academyCalls` — siedem metryk kopalni w trybie `"max"`, bez `farmaRunDepth` poza wyprawą i bez metryk
+  kopalni w starszym zdarzeniu; zadania dnia i osiągnięcia (progi, `kolekcjonerka` = `FOSSIL_IDS.length`, zadanie
+  „max” rośnie z dziennym maksimum); ozdoby Dziupli — miejsce, warunek, bez rysunku, zablokowane o 1 przed progiem.
+- `tests/unit/academy.test.mjs`, `tests/unit/owl-gallery.test.mjs` — zdarzenie Farmy z polami kopalni (każde zadanie
+  i osiągnięcie ma metrykę); Galeria: 69 plików, rodzaje `[46, 7, 4, 7, 5]`, warunki zdjęć 65–69, 138 miniatur
+  poniżej 1,3 MB. `tests/unit/meta.test.mjs` — Farma może mieć 9 kart.
+- E2E `tests/e2e/telefon/farma-kopalnia.spec.js` („Akademia i Rekordy K9…”, 5 telefonów): Czarodziejka, boss z 1
+  punktem sił na poziomie 1, Iskierka, dwa zejścia, powrót — w profilu `records.farma` (`mineBest` 3, `mineRuns` 1,
+  `bosses` 1) i metryki Akademii (`farmaMineDepth` 3, `farmaMineRuns` 1, `farmaBosses` 1, `farmaRunDepth` ≥ 1).
+  `tests/e2e/owl-gallery.spec.js` — 69 zdjęć; `tests/e2e/telefon/menu.spec.js` — „3 / 69” w Galerii, 19 animacji gestów
+  w „Jak grać” (Farma — 6, z kartą „Kopalnia i wyprawy”).
+
+### 9r.11. Odstępstwa od Analizy 9
+
+- Grzyb-lampka na półce Dziupli — jeszcze nie (rośliny z nasion z kopalni nie są w katalogu roślin); trzy pozostałe
+  ozdoby są, ale bez rysunków do etapu D5 (jak ozdoby Farmy z F9).
+- Liczniki wypraw, bossów, kózek i ciem idą do Akademii jako stan farmy (tryb `"max"`), a nie przyrosty jak plony —
+  wyprawy rozegrane przed K9 liczą się od razu; po „Zacznij od nowa” nowa farma dogania poprzedni wynik.
+- Kolekcjonerka — wszystkie 8 skamieniałości gabloty (`FOSSIL_IDS.length`), a nie 10: w grze jest 8 skamieniałości.
+- W Rekordach „Pokonani bossowie wypraw” (wszyscy bossowie miejsc), a nie tylko „Pokonane Ćmy Księżycowe”; doszły
+  „Obronione kózki” i „Skamieniałości w gablocie”.
+- Strojenie walki symulatorem odłożone do testów na telefonie (rozdz. 9r.8); liczby ekonomii bez zmian.
+
+### 9r.12. Ikonka Packi na muchy w Sowim Butiku (uwaga właściciela z 2026-12-06)
+
+„Zmień wygląd packi na muchy w sklepie. Niech wygląda jak packa na muchy, a nie mucha.” — kafelek `farma:packa`
+w Sowim Butiku miał emoji 🪰 (sama mucha; emoji packi nie ma). Teraz ma rysowaną ikonkę `PACKA_SVG`
+(`shared/dziupla/art.js`, opis rysunku — `docs/Documentation.md`, Sowia Dziupla, `art.js`): żółta siateczka z kratką
+i czerwona rączka, przechylona w lewo — kolory jak Packa w grze (`render/art/outfits.js`, `gear.kind === "packa"`).
+`ICONS["farma:packa"]` w `shared/dziupla/butik.js` to tekst SVG — `tileArt` wstawia go w `.dz-tile-icon` jak emoji;
+CSS `.dz-icon-svg` (1,2 em). Test: `tests/unit/dziupla.test.mjs` („Packa na muchy ma rysowaną ikonkę…”).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -3560,7 +3707,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K7 — muzyka i dźwięki kopalni (2026-12-06), rozdz. 9p; reszta K8 — wygląd z Sowiego Butiku: Lampa-humbak, hełmy klas i Wagonik-rakieta (2026-12-06), rozdz. 9q; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K7 — muzyka i dźwięki kopalni (2026-12-06), rozdz. 9p; reszta K8 — wygląd z Sowiego Butiku: Lampa-humbak, hełmy klas i Wagonik-rakieta (2026-12-06), rozdz. 9q; K9 — Akademia, Rekordy, Galeria, ozdoby Dziupli, „Jak grać?”, strojenie symulatorem i płynność (2026-12-06), rozdz. 9r — kopalnia gotowa do testów na telefonie; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

@@ -254,6 +254,7 @@ export function loadState(input) {
 /** Podsumowanie do profilu (`profil.records.farma`): karta w Dziupli, Rekordy, Akademia (etap F9). */
 export function summaryOf(state) {
   const calendar = calendarOf(state.day);
+  const mine = state.adventure?.mine || null;
   const homePlants = strings(
     tilesOf(state.areas.dom)
       .map((slot) => slot.plant)
@@ -272,6 +273,14 @@ export function summaryOf(state) {
     orders: state.stats.ordersDone,
     rank: rank(state),
     homePlants,
+    // Kopalnia (K9): rekord kopalni, wyprawy, bossowie wypraw, obronione kózki, przepędzone ćmy i szkodniki,
+    // skamieniałości w gablocie — Rekordy i Sowia Akademia.
+    mineBest: mine?.best || 0,
+    mineRuns: mine?.runs || 0,
+    bosses: mine?.bosses || 0,
+    goatsSaved: mine?.goatsSaved || 0,
+    moths: mine?.mothsShooed || 0,
+    fossils: (state.fossils || []).length,
   };
 }
 

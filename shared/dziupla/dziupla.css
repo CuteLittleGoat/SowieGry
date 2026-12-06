@@ -1382,6 +1382,13 @@ body.dziupla {
   line-height: 1;
 }
 
+/* Rysowana ikonka rzeczy (np. Packa na muchy) — wielkość jak emoji kafelka (emoji rysuje się większe niż 1em). */
+.dz-icon-svg {
+  display: block;
+  width: 1.2em;
+  height: 1.2em;
+}
+
 .dz-tile-name {
   overflow-wrap: anywhere;
   font-size: 13.5px;

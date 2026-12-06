@@ -156,6 +156,24 @@ export const TASK_POOL = Object.freeze([
     target: 1,
     label: "Zrealizuj zamówienie z tablicy w Sowiej Farmie",
   },
+  // Kopalnia Sowiej Farmy (etap K9, Analiza 9 rozdz. 12): najgłębszy poziom dzisiejszej wyprawy (dowolne miejsce
+  // wyprawy) i przepędzone ćmy oraz szkodniki — przyrost.
+  {
+    id: "farma-depth",
+    game: "farma",
+    metric: "farmaRunDepth",
+    type: "max",
+    target: 10,
+    label: "Zejdź na 10. poziom wyprawy w Sowiej Farmie",
+  },
+  {
+    id: "farma-moths",
+    game: "farma",
+    metric: "farmaMoths",
+    type: "delta",
+    target: 15,
+    label: "Przepędź 15 ciem albo szkodników na wyprawach w Sowiej Farmie",
+  },
   {
     id: "any-leaves",
     game: "any",
@@ -342,6 +360,44 @@ export const ACHIEVEMENTS = Object.freeze([
     label: "Przyjaciółka Sowiogrodu",
     text: "Zdobądź 5. Rangę w Sowiogrodzie (Sowia Farma).",
     goals: [["farmaRank", 5]],
+    xp: 120,
+    feathers: 12,
+  },
+  // Kopalnia Sowiej Farmy (K9): rekord kopalni, bossowie wypraw, obronione kózki i skamieniałości w gablocie (8 —
+  // wszystkie z SowiaFarma/data/mine.js, FOSSIL_IDS; test farma-akademia pilnuje tej liczby).
+  {
+    id: "gorniczka",
+    icon: "⛏️",
+    label: "Górniczka",
+    text: "Zejdź na 25. poziom kopalni w Sowiej Farmie.",
+    goals: [["farmaMineDepth", 25]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "pogromczyni-ciem",
+    icon: "🌙",
+    label: "Pogromczyni Ciem",
+    text: "Pokonaj 5 bossów na wyprawach w Sowiej Farmie (Ćma Księżycowa, królowe i olbrzymy).",
+    goals: [["farmaBosses", 5]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "pasterka-kozek",
+    icon: "🐐",
+    label: "Pasterka kózek",
+    text: "Obroń 5 kózek przed pająkami w kopalni Sowiej Farmy.",
+    goals: [["farmaGoatsSaved", 5]],
+    xp: 100,
+    feathers: 10,
+  },
+  {
+    id: "kolekcjonerka",
+    icon: "🐚",
+    label: "Kolekcjonerka",
+    text: "Znajdź wszystkie 8 skamieniałości do gabloty w Sowiej Farmie.",
+    goals: [["farmaFossils", 8]],
     xp: 120,
     feathers: 12,
   },
@@ -546,6 +602,16 @@ export function academyCalls(type, detail = {}) {
       if (Number(gains.sold) > 0) push(game, "farmaSold", gains.sold, "add");
       if (Number(gains.shooed) > 0) push(game, "farmaShooed", gains.shooed, "add");
       if (Number(gains.orders) > 0) push(game, "farmaOrders", gains.orders, "add");
+      // Kopalnia (K9): stan farmy (najwyższy — wyprawy sprzed K9 też się liczą): rekord kopalni, wyprawy, bossowie
+      // wypraw, obronione kózki, przepędzone ćmy i szkodniki, skamieniałości; najgłębszy poziom trwającej wyprawy
+      // (dowolne miejsce) — do zadania dnia „max”.
+      push(game, "farmaMineDepth", detail.mineBest);
+      push(game, "farmaMineRuns", detail.mineRuns);
+      push(game, "farmaBosses", detail.bosses);
+      push(game, "farmaGoatsSaved", detail.goatsSaved);
+      push(game, "farmaMoths", detail.moths);
+      push(game, "farmaFossils", detail.fossils);
+      if (Number(detail.runDepth) > 0) push(game, "farmaRunDepth", detail.runDepth);
     }
   } else if (type === EVENTS.VISIT && game) {
     push(game, `${game}Visits`, 1, "add");

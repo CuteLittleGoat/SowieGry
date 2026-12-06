@@ -31,19 +31,31 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 ## Farma w SowieGry
 
 - **Rekordy** (menu → zakładka „Sowa” → Rekordy → Sowia Farma): dzień farmy, zebrane i sprzedane plony, zarobione
-  Dziupaki, gatunki roślin, zamówienia z tablicy, przepędzone szkodniki i Ranga w Sowiogrodzie.
+  Dziupaki, gatunki roślin, zamówienia z tablicy, przepędzone szkodniki i Ranga w Sowiogrodzie, a od 6 grudnia 2026
+  także kopalnia: najgłębszy poziom kopalni, wyprawy, pokonani bossowie wypraw, obronione kózki i skamieniałości
+  w gablocie.
 - **Sowia Akademia — zadania dnia:** „Zbierz 15 plonów w Sowiej Farmie”, „Przepędź 3 gołębie albo dziki w Sowiej
   Farmie”, „Zrealizuj zamówienie z tablicy w Sowiej Farmie”. **Osiągnięcia:** **Zielona łapka** (wyhoduj 25 gatunków
   roślin), **Sowi strażnik** (przepędź 50 gołębi i dzików), **Przyjaciółka Sowiogrodu** (zdobądź 5. Rangę). Osiągnięcie
   **Pierwsze kroki** wymaga teraz zagrania w każdą z **siedmiu** gier (kto je już ma — zostaje).
+- **Sowia Akademia — kopalnia** (od 6 grudnia 2026): zadania dnia „Zejdź na 10. poziom wyprawy w Sowiej Farmie”
+  i „Przepędź 15 ciem albo szkodników na wyprawach w Sowiej Farmie”; osiągnięcia **Górniczka** (25. poziom kopalni),
+  **Pogromczyni Ciem** (5 bossów na wyprawach), **Pasterka kózek** (obroń 5 kózek przed pająkami) i **Kolekcjonerka**
+  (wszystkie 8 skamieniałości w gablocie). Wyprawy rozegrane wcześniej też się liczą.
 - **Galeria Sów:** 6 nowych zdjęć za Farmę — sowa na płocie (15 plonów), warchlak (10 przepędzonych gołębi i dzików),
   gołąb (30 przepędzonych), dwie kózki (10 zamówień), rzodkiewki (15 gatunków roślin) i pole słoneczników (113. dzień —
-  cały rok na farmie). W Galerii jest nowy filtr **„Farma”** (warchlak i gołąb).
+  cały rok na farmie). W Galerii jest nowy filtr **„Farma”** (warchlak i gołąb). Od 6 grudnia 2026 — 5 zdjęć za kopalnię:
+  sowa w dziupli (5. poziom kopalni), ćma księżycowa (pierwszy pokonany boss), ćma atlas (100 przepędzonych ciem
+  i szkodników), geoda ametystu (20. poziom kopalni) i kózka na skale (3 obronione kózki).
 - **Sowia Dziupla — półka:** roślinki z Farmy w doniczkach — Rzodkiewka (pierwszy plon), Truskawka z Farmy (50 plonów),
   Słonecznik (10 gatunków), Lawenda (3. Ranga), Sowi słonecznik (25 gatunków). Stawiasz je w **Dekoratorze** (grupa
   „Sowia Farma”). Do zdobycia są też ozdoby z Farmy: widok za oknem „Farma”, Lampa-dynia, dywan „W marchewki”
-  i Pluszowy warchlak (ich rysunki pojawią się razem z innymi ozdobami — do tego czasu mają naklejkę „Wkrótce”).
+  i Pluszowy warchlak, a za kopalnię — widok za oknem „Kopalnia” (10. poziom kopalni), Lampa-kryształ (3 bossowie
+  wypraw) i Hełm-garnek (10 wypraw) (ich rysunki pojawią się razem z innymi ozdobami — do tego czasu mają naklejkę
+  „Wkrótce”).
 - Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia) **tylko rosną** — także po „Zacznij od nowa”.
+- **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
+  górnicza, drogowskaz, ćmy, kamienie i drabina).
 
 ## Ekran
 
@@ -156,11 +168,12 @@ kwiaty w skrzynkach.
 - **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.
 - Sówka nigdy nie traci zdrowia — na farmie **nie ma walki**. Gołębie i dziki zawsze będą tylko do przepędzania.
 
-## Kopalnia (w budowie)
+## Kopalnia
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana; od 6 grudnia 2026 ma własną muzykę
-i odgłosy (rozdział „Dźwięk”). Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Od 6 grudnia 2026 kopalnia ma wszystko z planu: własną muzykę i odgłosy
+(rozdział „Dźwięk”), wygląd z Sowiego Butiku, a postęp w kopalni liczy się w Sowiej Akademii, Rekordach, Galerii
+i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -422,7 +435,8 @@ wraca do swojego narzędzia z Warsztatu — nic nie ginie. Na pasku widać fiole
 można je wyłączyć, żeby oszczędzać użycia.
 
 **Rzeczy do kopalni za Wypluffki** (od 3 grudnia 2026). W Sowim Butiku jest półka **„Sowia Farma · Kopalnia”**
-(zakładka „Gry”): **Mikstura serduszek ×3**, **Wielka mikstura ×3**, **Packa na muchy** (10 uderzeń), **Kapeć**
+(zakładka „Gry”): **Mikstura serduszek ×3**, **Wielka mikstura ×3**, **Packa na muchy** (10 uderzeń; na kafelku
+żółta packa z czerwoną rączką), **Kapeć**
 (10 rzutów), bronie na 5 wypraw (**Miecz Świetlika**, **Różdżka z kometą**, **Bicz z kometą**) i wyprawy klasami
 premium (**Sowa-Astronautka**, **Sowa-Piratka**, **Sowa-Ogrodniczka-Ninja** — po jednej wyprawie na zakup). Zakupy
 można powtarzać. Przy następnym wejściu do Farmy gra pokaże np. „Z Sowiego Butiku do kopalni: Kapeć — +10 rzutów”;

@@ -73,9 +73,15 @@ const photoFiles = [
   "koza-62-dwie-kozki-na-lace.jpg",
   "roslina-63-rzodkiewki.jpg",
   "roslina-64-pole-slonecznikow.jpg",
+  // K9 kopalni Sowiej Farmy (2026-12-06): sowa w dziupli, ćmy, geoda ametystu i kózka na skale.
+  "sowa-65-w-dziupli.jpg",
+  "cma-66-ksiezycowa.jpg",
+  "cma-67-atlas.jpg",
+  "krysztaly-68-geoda-ametystu.jpg",
+  "koza-69-na-skale.jpg",
 ];
 
-test("folder Obrazki zawiera 64 poprawnych, zoptymalizowanych plików JPEG (z miniaturami WebP)", () => {
+test("folder Obrazki zawiera 69 poprawnych, zoptymalizowanych plików JPEG (z miniaturami WebP)", () => {
   for (const filename of photoFiles) {
     const file = path.join(root, "Obrazki", filename);
     assert.equal(fs.existsSync(file), true, `Brak ${filename}`);
@@ -91,7 +97,7 @@ test("folder Obrazki zawiera 64 poprawnych, zoptymalizowanych plików JPEG (z mi
       assert.equal(fs.existsSync(thumb), true, `Brak miniatury ${width} px dla ${filename}`);
     }
   }
-  assert.equal(fs.readdirSync(path.join(root, "Obrazki")).filter((name) => name.endsWith(".jpg")).length, 64);
+  assert.equal(fs.readdirSync(path.join(root, "Obrazki")).filter((name) => name.endsWith(".jpg")).length, 69);
 });
 
 test("dokumentacja podaje licencję i źródło każdego zdjęcia", () => {
@@ -101,9 +107,9 @@ test("dokumentacja podaje licencję i źródło każdego zdjęcia", () => {
   for (const filename of photoFiles) assert.match(documentation, new RegExp(filename.replaceAll(".", "\\.")));
 });
 
-test("katalog galerii ma 64 trwałe nagrody i warunki z siedmiu gier", () => {
+test("katalog galerii ma 69 trwałych nagród i warunki z siedmiu gier", () => {
   const source = read("shared/owl-gallery.js");
-  assert.equal((source.match(/id: "owl-\d\d"/g) || []).length, 64);
+  assert.equal((source.match(/id: "owl-\d\d"/g) || []).length, 69);
   assert.match(source, /profile\?\.\(\)\.gallery/);
   assert.match(source, /profile\.gallery = stored/);
   assert.match(source, /const VERSION = 2/);
@@ -170,7 +176,7 @@ async function loadGallery() {
 
 test("cele galerii są danymi: warunek odblokowania i postęp do paska", async () => {
   const gallery = await loadGallery();
-  assert.equal(gallery.PHOTOS.length, 64);
+  assert.equal(gallery.PHOTOS.length, 69);
   // Zdjęcia 31–40 (uwaga G4): wymagania z nowych treści — Mgławica, Olimp, Sowie Zaświaty, rozdziały Ogrodów, diamentowa
   // i tęczowa roślina, nowe pomieszczenia Łącz i Hoduj.
   // Kopia JSON — tablice z piaskownicy `vm` mają inny prototyp niż tablice testu.
@@ -183,8 +189,8 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
     ["szklarniaRooms", 16],
     ["level", 10],
   ]);
-  assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.file)).size, 64);
-  assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.id)).size, 64);
+  assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.file)).size, 69);
+  assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.id)).size, 69);
   // Zdjęcia 41–55 (uwaga G7): rodzaje sowa / koza / humbak / roslina (filtr w zakładce), wymagania z kózek, humbaków
   // i roślin we wszystkich grach; zdjęcia 1–40 bez pola `kind` to sowy.
   const kindCount = (kind) => gallery.PHOTOS.filter((photo) => gallery.kindOf(photo) === kind).length;
@@ -197,11 +203,17 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
   ]);
   assert.deepEqual(
     [kindCount("sowa"), kindCount("koza"), kindCount("humbak"), kindCount("roslina"), kindCount("farma")],
-    [45, 6, 4, 7, 2],
+    [46, 7, 4, 7, 5],
   );
   // Zdjęcia 59–64 (F9): cele w Sowiej Farmie; „Odwiedź każdą z siedmiu gier” — także Farma.
   assert.deepEqual(goalsOf("owl-60"), [["farmaShooed", 10]]);
   assert.deepEqual(goalsOf("owl-64"), [["farmaDays", 113]]);
+  // Zdjęcia 65–69 (K9): kopalnia Sowiej Farmy.
+  assert.deepEqual(goalsOf("owl-65"), [["farmaMineDepth", 5]]);
+  assert.deepEqual(goalsOf("owl-66"), [["farmaBosses", 1]]);
+  assert.deepEqual(goalsOf("owl-67"), [["farmaMoths", 100]]);
+  assert.deepEqual(goalsOf("owl-68"), [["farmaMineDepth", 20]]);
+  assert.deepEqual(goalsOf("owl-69"), [["farmaGoatsSaved", 3]]);
   assert.ok(goalsOf("owl-26").some(([source]) => source === "farmaVisits"));
   assert.deepEqual(goalsOf("owl-44"), [["goatsCaught", 40]]);
   assert.deepEqual(goalsOf("owl-48"), [["whaleRides", 15]]);
@@ -248,7 +260,7 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
   assert.equal(gallery.progressOf("nie-ma", academy), null);
 });
 
-test("miniatury WebP 400 i 600 px dla każdego zdjęcia, siatka poniżej 1,2 MB", async () => {
+test("miniatury WebP 400 i 600 px dla każdego zdjęcia, siatka poniżej 1,3 MB", async () => {
   const gallery = await loadGallery();
   let total400 = 0;
   for (const photo of gallery.PHOTOS) {
@@ -261,9 +273,10 @@ test("miniatury WebP 400 i 600 px dla każdego zdjęcia, siatka poniżej 1,2 MB"
       if (width === 400) total400 += data.length;
     }
   }
-  // Od F9 (64 zdjęcia, ok. 18 KB na miniaturę) limit 1,2 MB — wcześniej 1 MB dla 58 zdjęć.
-  assert.ok(total400 < 1.2 * 1024 * 1024, `miniatury 400 px: ${total400} B`);
-  assert.equal(fs.readdirSync(path.join(root, "assets/gallery-thumbs")).length, 128);
+  // Od F9 (64 zdjęcia, ok. 18 KB na miniaturę) limit 1,2 MB — wcześniej 1 MB dla 58 zdjęć; od K9 (69 zdjęć —
+  // ćmy, geoda i sowa w dziupli mają dużo drobnych szczegółów) 1,3 MB, tyle samo na zdjęcie co przy 64.
+  assert.ok(total400 < 1.3 * 1024 * 1024, `miniatury 400 px: ${total400} B`);
+  assert.equal(fs.readdirSync(path.join(root, "assets/gallery-thumbs")).length, 138);
 });
 
 test("każdy cel zdjęcia powstaje ze zdarzeń gier (Sowia Akademia, E9d) albo to poziom / liczba osiągnięć", async () => {
@@ -283,7 +296,20 @@ test("każdy cel zdjęcia powstaje ze zdarzeń gier (Sowia Akademia, E9d) albo t
     [EVENTS.IDLE, { gameId: "trojki", levels: 1, stars: 1, three: 1, wins: 1, owlets: 1, combo: 1 }],
     [
       EVENTS.IDLE,
-      { gameId: "farma", days: 1, species: 1, rank: 1, gains: { harvested: 1, sold: 1, shooed: 1, orders: 1 } },
+      {
+        gameId: "farma",
+        days: 1,
+        species: 1,
+        rank: 1,
+        mineBest: 1,
+        mineRuns: 1,
+        bosses: 1,
+        goatsSaved: 1,
+        moths: 1,
+        fossils: 1,
+        runDepth: 1,
+        gains: { harvested: 1, sold: 1, shooed: 1, orders: 1 },
+      },
     ],
     ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"].map((gameId) => [
       EVENTS.VISIT,
