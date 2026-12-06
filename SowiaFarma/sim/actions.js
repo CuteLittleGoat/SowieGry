@@ -485,6 +485,19 @@ export function moveChest(state, key, count, direction = "do-skrzyni") {
   return { ok: true, key, count: amount };
 }
 
+/**
+ * „Fruuu” — wyrzucenie całego stosu ze skrzyni w domu (uwaga użytkownika z 2026-12-06: nasiona, których nie da się
+ * sprzedać, zajmowały miejsce w skrzyni). Działa dla każdego przedmiotu, także takiego, który dojdzie do gry później —
+ * nie trzeba pamiętać o sprzedaży każdej nowej rzeczy. Potwierdzenie („Czy na pewno…?”) pokazuje arkusz skrzyni.
+ * → { ok, key, count } albo „brak-przedmiotu”.
+ */
+export function discardFromChest(state, key) {
+  const count = countOf(state.chest, key);
+  if (count <= 0) return fail("brak-przedmiotu");
+  takeFrom(state.chest, key, count);
+  return { ok: true, key, count };
+}
+
 /** Odbiór gotowego kompostu z kompostownika. */
 export function collectCompost(state) {
   const count = state.compost.ready;

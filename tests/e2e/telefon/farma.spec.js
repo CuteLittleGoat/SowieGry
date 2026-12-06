@@ -947,3 +947,72 @@ test("Sowia Farma: kalendarz w Sowim Domu — dzień, zmiana pory roku i festyn 
   await expect(sheet.locator("[data-calendar-today]")).toHaveText("28");
   expect(errors).toEqual([]);
 });
+
+test("Sowia Farma: skrzynka sprzedaży pyta przed sprzedażą, a w skrzyni w domu „Fruuu” wyrzuca stos po pytaniu (uwagi 2026-12-06)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setLevel("skrzynka", 1);
+    F.give("plon:marchew", 4);
+    F.give("plon:dynia", 2);
+  });
+  const sheet = page.locator(".farma-sheet");
+  const shipbox = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "shipbox"));
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [shipbox.x - 1, shipbox.y]);
+  // Stuknięcie skrzynki nic nie sprzedaje — otwiera okno z plonami i ceną.
+  await clickTile(page, shipbox.x, shipbox.y);
+  await expect(sheet.getByRole("heading", { name: "Skrzynka sprzedaży" })).toBeVisible();
+  let state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.bag["plon:marchew"]).toBe(4);
+  expect(state.box).toEqual({});
+  await expect(sheet.locator('[data-ship="plon:marchew"]')).toBeVisible();
+  await expect(sheet.locator('[data-side="skrzynka"]')).toContainText("Skrzynka jest pusta.");
+  // Jeden stos do skrzynki i z powrotem („Wyjmij” — do nocy można się rozmyślić).
+  await sheet.locator('[data-ship="plon:marchew"]').click();
+  await expect(sheet.locator('[data-unship="plon:marchew"]')).toBeVisible();
+  await expect(sheet.locator('[data-side="skrzynka"] h3')).toContainText("rano:");
+  expect((await farm(page, () => window.SowiaFarma.state())).box["plon:marchew"]).toBe(4);
+  await sheet.locator('[data-unship="plon:marchew"]').click();
+  state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.bag["plon:marchew"]).toBe(4);
+  expect(state.box).toEqual({});
+  // „Zostaw” zamyka okno bez sprzedaży.
+  await sheet.locator("[data-ship-cancel]").click();
+  await expect(sheet).toHaveCount(0);
+  expect((await farm(page, () => window.SowiaFarma.state())).box).toEqual({});
+  // „Sprzedaj wszystkie plony” — oba stosy w skrzynce, przycisk nieaktywny (nie ma już plonów).
+  await clickTile(page, shipbox.x, shipbox.y);
+  await sheet.locator("[data-ship-all]").click();
+  state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.box).toEqual({ "plon:dynia": 2, "plon:marchew": 4 });
+  expect(state.bag["plon:marchew"]).toBeUndefined();
+  await expect(sheet.locator("[data-ship-all]")).toBeDisabled();
+  await sheet.locator("[data-ship-cancel]").click();
+  // Skrzynia w domu: nasiona do skrzyni, „Fruuu” → pytanie; „Nie, zostaw” — zostają, „Fruuu!” — odlatują.
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  await farm(page, () => window.SowiaFarma.focus(6, 5));
+  await clickTile(page, 7, 3);
+  await expect(sheet.getByRole("heading", { name: "Skrzynia" })).toBeVisible();
+  const seeds = (await farm(page, () => window.SowiaFarma.state())).bag["nasiona:rzodkiewka"];
+  expect(seeds).toBeGreaterThan(0);
+  await sheet.locator('[data-move="do-skrzyni:nasiona:rzodkiewka"]').click();
+  await sheet.locator('[data-discard="nasiona:rzodkiewka"]').click();
+  await expect(sheet.getByRole("heading", { name: "Fruuu?" })).toBeVisible();
+  await expect(sheet.locator(".farma-discard-question")).toHaveText(
+    "Czy na pewno kcesz zrupić Fruuu Nasiona: Rzodkiewka?",
+  );
+  await sheet.locator('[data-discard-cancel="nasiona:rzodkiewka"]').click();
+  await expect(sheet.getByRole("heading", { name: "Skrzynia" })).toBeVisible();
+  expect((await farm(page, () => window.SowiaFarma.state())).chest["nasiona:rzodkiewka"]).toBe(seeds);
+  await sheet.locator('[data-discard="nasiona:rzodkiewka"]').click();
+  await sheet.locator('[data-discard-confirm="nasiona:rzodkiewka"]').click();
+  await expect(sheet.getByRole("heading", { name: "Skrzynia" })).toBeVisible();
+  await expect(sheet.locator('[data-discard="nasiona:rzodkiewka"]')).toHaveCount(0);
+  state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.chest["nasiona:rzodkiewka"]).toBeUndefined();
+  expect(state.bag["nasiona:rzodkiewka"]).toBeUndefined();
+  expect(errors).toEqual([]);
+});

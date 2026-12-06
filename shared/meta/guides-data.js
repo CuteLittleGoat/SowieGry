@@ -473,7 +473,7 @@ export const GUIDES = Object.freeze({
       {
         id: "plecak",
         title: "Plecak i skrzynia",
-        text: "Plecak ma 12 miejsc, a rzeczy są w grupach. Gdy jest pełny, Sówka nie zbiera nowych plonów — sprzedaj je na targu albo odłóż do skrzyni w domu („Odłóż wszystkie plony”). Zraszacz i strach weź z plecaka i stuknij grządkę: niebieskie pola już podlewa zraszacz, fioletowych pilnuje strach.",
+        text: "Plecak ma 12 miejsc, a rzeczy są w grupach. Gdy jest pełny, Sówka nie zbiera nowych plonów — sprzedaj je na targu albo odłóż do skrzyni w domu („Odłóż wszystkie plony”). Niepotrzebną rzecz ze skrzyni wyrzucisz przyciskiem „Fruuu” (gra najpierw zapyta). Skrzynka sprzedaży na podwórku otwiera okno — plony trafiają do niej dopiero po stuknięciu „Do skrzynki” albo „Sprzedaj wszystkie plony”. Zraszacz i strach weź z plecaka i stuknij grządkę: niebieskie pola już podlewa zraszacz, fioletowych pilnuje strach.",
         sprite: "sowa-stoi",
         gesture: "tap",
       },

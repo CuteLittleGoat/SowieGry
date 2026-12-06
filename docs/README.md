@@ -169,7 +169,9 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   **Kapciem** (broń do rzucania — zużywa się), bronią na 5 wypraw i wyprawami trzema **klasami premium**
   (Sowa-Astronautka, Sowa-Piratka, Sowa-Ogrodniczka-Ninja) — kupione czekają w Skrzyni górniczej w kopalni;
   na ulicy Sowiogrodu stoi **Kuźnia Kozy Bogny** (otwiera się razem z kopalnią: lepszy kilof, broń, stroje, amulety
-  i herbatka za Dziupaki i rudę — gotowe od razu), a w Stolarni Puchacza jest **gablota na skamieniałości** do chatki;
+  i herbatka za Dziupaki i rudę — gotowe od razu), a w Stolarni Puchacza jest **gablota na skamieniałości** do chatki
+  (od 6 grudnia 2026 każdą rzecz ze skrzyni w domu można wyrzucić przyciskiem **„Fruuu”** — gra najpierw zapyta,
+  a skrzynka sprzedaży na podwórku otwiera okno z potwierdzeniem, więc przypadkowe stuknięcie niczego nie sprzeda);
   kopalnia jest jeszcze rozbudowywana — muzyka przyjdzie później (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”). Przytulne Gniazdko ma od tego dnia dużo nowych ozdób — na farmie (płotki,
   ławka, fontanna, huśtawka, girlandy…), w szklarni (rama, lampki, podłoga, zegar) i w Sowiogrodzie (kwiaty

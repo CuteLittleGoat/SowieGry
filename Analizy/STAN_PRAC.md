@@ -1119,3 +1119,13 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   roślina-owieczka serek (i wełnę do pralni); składniki do gotowania. Rośliny-zwierzątka **nie mają kozich odmian**.
   Na razie **szkic** (bez zmian w grze): [`ANALIZA_11_szkic_Farma_Zagroda.md`](ANALIZA_11_szkic_Farma_Zagroda.md).
 - Propozycja kolejności: w etapie 4 najpierw Kuchnia + Zagroda, potem Pralnia; pełna analiza razem z Analizą 10.
+
+**2026-12-06 (Sowia Farma — poprawki: „Fruuu” w skrzyni i okno skrzynki sprzedaży):**
+- **Skrzynia w domu:** przy każdej rzeczy w skrzyni jest przycisk **„Fruuu”**. Najpierw pytanie (tekst dokładnie
+  z Twojej uwagi): „Czy na pewno kcesz zrupić Fruuu [nazwa]?” — „Nie, zostaw” albo „Fruuu!” (cały stos odlatuje
+  i zwalnia miejsce). Działa dla każdej rzeczy, także tych, które dojdą do gry później.
+- **Skrzynka sprzedaży na podwórku:** stuknięcie niczego już nie sprzedaje — otwiera okno z plonami z plecaka (cena za
+  sztukę, „Do skrzynki”), z tym, co już leży w skrzynce (ile Dziupaków przyjdzie rano, „Wyjmij” — do wieczora można
+  się rozmyślić) i z przyciskami „Sprzedaj wszystkie plony” i „Zostaw”.
+- Gra działała normalnie przez cały czas prac (zmiany nie dotykają zapisu — te same pola `chest` i `box`).
+- Dalej: K7 — muzyka kopalni, reszta K8 (wygląd), K9.

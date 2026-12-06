@@ -56,6 +56,11 @@ w `SowiaFarma/data/town.js`; `SowiaFarma/sim/forge.js` — kucie od razu za Dziu
 kilof po kolei z `PICK_COSTS`, herbatka; arkusz `SowiaFarma/ui/forge-sheets.js`; otwiera się razem z kopalnią —
 `mineOpen` / `shopOpen` w `SowiaFarma/sim/economy.js`) i gablota na skamieniałości (ulepszenie `gablota` w Stolarni,
 mebel `showcase` w chatce, `fossilShowcase` w `SowiaFarma/render/interior.js`) — rozdz. 9n.
+Poprawki z 2026-12-06 — „Fruuu” w skrzyni w domu (każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz
+zrupić Fruuu [nazwa]?”; `discardFromChest` w `SowiaFarma/sim/actions.js`, `discard(key)` w `SowiaFarma/ui/sheets.js`)
+i okno skrzynki sprzedaży z potwierdzeniem (stuknięcie niczego nie sprzedaje; „Do skrzynki”, „Wyjmij”, „Sprzedaj
+wszystkie plony”, „Zostaw”; `boxCrops`, `shipAllToBox`, `takeFromBox`, `boxValue` w `SowiaFarma/sim/economy.js`,
+`shipBox()` w `SowiaFarma/ui/sheets.js`) — rozdz. 9o.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
 (`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
 część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości — `awardDecor`, `awardDepthDecor`

@@ -19,6 +19,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F10  | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                            | ✅ 2026-12-02 (pierwsza runda)          |
 | F12  | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                            | ✅ 2026-12-03                           |
 | F13  | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                            | ✅ 2026-12-03                           |
+| F14  | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o              | ✅ 2026-12-06                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -32,7 +33,8 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
   `farma:<ziarno zapisu>:<dzień>:<cel>` — ta sama pogoda, ceny i noc na dwóch telefonach i w testach.
 - **Nic nie ginie:** niepodlana roślina nie usycha, dojrzała czeka bez końca, pełny plecak zatrzymuje zbiór (roślina
   zostaje), dostawy nocne przy pełnym plecaku idą do skrzyni, „Wykop” oddaje nasiono, szkodniki mają limity, nieznane
-  pola i rośliny z nowszej wersji zostają w zapisie.
+  pola i rośliny z nowszej wersji zostają w zapisie. Jedyny wyjątek to świadome „Fruuu” w skrzyni w domu (wyrzucenie
+  stosu dopiero po pytaniu — rozdz. 9o).
 - Wszystkie moduły to moduły ES (`SowiaFarma/package.json`: `{"type": "module"}`), bez budowania; ładowane z GitHub Pages.
 
 ## 2. Pliki
@@ -105,7 +107,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
@@ -530,7 +532,7 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
 | `premiumFor`, `toolLevel`, `grantPremium`, `grantPremiumSeeds`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, nasiona premium (`grantPremiumSeeds(state, id)` → `{ok, id, key, count, where: plecak / skrzynia}` przez `deliver`), wyłączanie; `sow` losuje niespodziankę (`SURPRISES` — Kalafior → Kozi kalafior w 20% siewów), `uproot` oddaje nasiono rośliny `from` |
 | `autoAct`                                                                    | automatyczne (albo podane `tool`) narzędzie + `useTool`                                                                                                                                                                                                                                                                                                                |
 | `deviceCoverage(state, kind)`                                                | zasięg urządzeń do podglądu (F6): `{ areaId: Set(indeksów) }` — `zraszacz`: kafelki z `sprinklerCells` w siatce (jak noc), `strach`: kafelki w odległości ≤ `radius` (jak gołębie, `Math.hypot`); bez kafelków samych urządzeń tego rodzaju; puste miejsca pominięte                                                                                                   |
-| `storeAllCrops`, `moveChest`                                                 | skrzynia (pojemność); „Odłóż wszystkie plony”                                                                                                                                                                                                                                                                                                                          |
+| `storeAllCrops`, `moveChest`, `discardFromChest`                             | skrzynia (pojemność); „Odłóż wszystkie plony”; „Fruuu” — cały stos ze skrzyni (`{ok, key, count}`, brak stosu — `brak-przedmiotu`; rozdz. 9o)                                                                                                                                                                                                                          |
 | `collectCompost`, `pickForage`                                               | odbiór kompostu i dzikich nasion                                                                                                                                                                                                                                                                                                                                       |
 | `readyCount`, `thirstyCount`                                                 | do podpowiedzi i „Kończysz dzień?” (bez stawu, śpiących i szklarni z kroplówką)                                                                                                                                                                                                                                                                                        |
 
@@ -585,7 +587,8 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
   gdzie indziej 0; rud i złotego pyłku nie kupuje nikt.
 - Sprzedaż: `sell`, `sellAll` (targ — tylko `plon:*`; piórka i trufle zostają, kwiaciarnia — wszystko, co kupuje,
   poza łupami z kopalni — te tylko pojedynczo),
-  `shipToBox` (wymaga skrzynki), `payBox` (noc). Liczniki `town.sold`, `stats.soldTotal`, `stats.earned` + odblokowania.
+  `shipToBox` (wymaga skrzynki), `payBox` (noc); okno skrzynki (2026-12-06, rozdz. 9o): `boxCrops`, `shipAllToBox`,
+  `takeFromBox`, `boxValue`. Liczniki `town.sold`, `stats.soldTotal`, `stats.earned` + odblokowania.
 - Płacenie: `canPay(state, cost)` → `{ok, missing}`, `countCategory`, `pay` (kategorie: najpierw najniższa jakość).
 - Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`; `mine: true` — tylko przy `mineOpen`, K6), `nextUpgrade`, `orderUpgrade` (płatność od razu,
   `pending`; powody `w-drodze`, `zablokowane`, `juz-jest`, `za-malo-dziupakow`, `brak-plonow`), `applyPending` (noc).
@@ -1135,8 +1138,9 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   z ikoną i „Wyłącz/Włącz”), `forecast()` (dni z rysowaną ikoną pogody 44 px — `.farma-day-icon[data-pogoda]`, F7), `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
   „Automatyczne narzędzie” i „Strój dnia”), `chest()` (skrzynia w domu, F6: paski zapełnienia
   skrzyni i plecaka; „W skrzyni” — wiersze z „Do plecaka” (`data-move="do-plecaka:<klucz>"`, cały stos przez
-  `moveChest`), „Możesz odłożyć” — zawartość plecaka z „Do skrzyni” (`data-move="do-skrzyni:<klucz>"`); obie listy
-  w kolejności grup plecaka; przycisk „Odłóż wszystkie plony” — `storeAllCrops`), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
+  `moveChest`) i — od 2026-12-06 — „Fruuu” (`data-discard="<klucz>"`, pytanie `discard(key)`, rozdz. 9o), „Możesz odłożyć” — zawartość plecaka z „Do skrzyni” (`data-move="do-skrzyni:<klucz>"`); obie listy
+  w kolejności grup plecaka; przycisk „Odłóż wszystkie plony” — `storeAllCrops`), `discard(key)` i `shipBox()` (pytanie „Fruuu?” i okno skrzynki
+  sprzedaży — rozdz. 9o), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
   wnętrza), `store(shop)` (Kup / ×5 — po zakupie `bought()`: komunikat „Kupione: N × … — w plecaku.”, kupione nasiona i sadzonki
   od razu wybrane na pasku (`ctx.pick`), przy towarze „· w plecaku: N”; uwaga testera z 2026-12-01; Zamów — koszt
   z plonami, „Gotowe jutro rano”, meble Kup / Ustaw), `market()`
@@ -1172,7 +1176,8 @@ item, recent}`.
     studnia i beczka → `refill`, drogowskaz → miasteczko, we wnętrzu: miejsce do spania → „Kończysz
     dzień?”, skrzynia → `sheets.chest()`, telewizor → prognoza, drzwi na dole → `leaveScene()`, kuchenka i stół →
     „Kuchnia czeka na przepisy od mieszkańców Sowiogrodu…” (gotowanie — etap 4, szkic w `Analizy/ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`), fotel → „Ulubiony fotel Wujka Romana…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
-    wszystkie plony do skrzynki, kompostownik → kompost, brama → „Wujek Roman prosił…”.
+    okno `sheets.shipBox()` (od 2026-12-06; gdy w plecaku nie ma plonów, a skrzynka jest pusta — komunikat „Nie masz
+    plonów do odłożenia.”; rozdz. 9o), kompostownik → kompost, brama → „Wujek Roman prosił…”.
   - **Przeciąganie**: start → przelot na pierwszy kafelek, każdy nowy kafelek pod palcem → `enqueue`; czynność ustala
     pierwsza udana grządka (`drag.tool`) i jest powtarzana na kolejnych; szkodniki po drodze — „Hu-hu!”. **Kamera stoi
     w czasie przeciągania** (inaczej kafelki „uciekałyby” spod palca), potem wraca za Sówką.
@@ -2894,11 +2899,95 @@ gablota w chatce (5, 3) — „Zebrane: 2 z 8”, brakujące „???”.
 - Gablota jest ulepszeniem w Stolarni Puchacza za Dziupaki i warzywa (Analiza 9, rozdz. 10.4 wymienia gablotę też jako
   nagrodę przyjaźni z Bartkiem — w etapie 3 ta nagroda zmieni się na inną, np. podświetlaną gablotę).
 
+## 9o. Skrzynia „Fruuu” i okno skrzynki sprzedaży (poprawki z 2026-12-06)
+
+Dwie uwagi użytkownika: (1) w skrzyni w domu leżały nasiona, których nie da się sprzedać, i zajmowały miejsce —
+każdy przedmiot ze skrzyni ma się dać usunąć z ostrzeżeniem o treści (dosłownie od właściciela) **„Czy na pewno kcesz
+zrupić Fruuu [NazwaPrzedmiotu]?”**, żeby przy nowych przedmiotach nie trzeba było pamiętać o ich sprzedaży;
+(2) przy przeciąganiu palcem zdarzało się przypadkiem trafić w skrzynkę sprzedaży na podwórku i sprzedać plony, które
+miały zostać — potrzebne okno z potwierdzeniem sprzedaży.
+
+### 9o.1. Logika (`sim/actions.js`, `sim/economy.js`)
+
+- `discardFromChest(state, key)` (`sim/actions.js`, zaraz po `moveChest`): `count = countOf(state.chest, key)`;
+  `count ≤ 0` → `fail("brak-przedmiotu")`; inaczej `takeFrom(state.chest, key, count)` (cały stos — klucz znika
+  ze skrzyni, miejsce się zwalnia) → `{ ok: true, key, count }`. Działa dla każdego klucza (nasiona, plony, nawozy,
+  urządzenia, łupy z kopalni, przedmioty, które dojdą później) — bez listy wyjątków.
+- `boxCrops(state)` (`sim/economy.js`, przed `payBox`): klucze plecaka zaczynające się od `plon:` z
+  `sellPrice(state, key, "skrzynka") > 0`, posortowane — to samo, co dawniej skrzynka brała hurtem przy stuknięciu
+  (nasiona, trufle, piórka, łupy z kopalni zostają w plecaku).
+- `shipAllToBox(state)`: dla każdego klucza z `boxCrops` — `shipToBox(state, key, state.bag[key])`; →
+  `{ ok: count > 0, count (stosy), pieces (sztuki), reason: count ? undefined : "brak-przedmiotu" }`.
+- `takeFromBox(state, key)`: `amount = countOf(state.box, key)`; 0 → `{ ok: false, reason: "brak-przedmiotu" }`;
+  `!canAdd(state, key, amount)` → `{ ok: false, reason: "pelny" }` (stos zostaje w skrzynce); inaczej
+  `takeFrom(state.box…)` + `addTo(state.bag…)` → `{ ok: true, key, count: amount }`. Do nocy (`payBox`) można się
+  rozmyślić.
+- `boxValue(state)`: suma `sellPrice(state, key, "skrzynka") × liczba` po `state.box` — dokładnie tyle, ile wypłaci
+  `payBox` tej nocy (ceny dnia, który się kończy).
+
+### 9o.2. Skrzynia w domu (`ui/sheets.js` — `chest()` i `discard(key)`)
+
+- W sekcji „W skrzyni” (`direction === "do-plecaka"`) każdy wiersz ma po „Do plecaka” drugi przycisk **„Fruuu”**
+  (`button("Fruuu", () => discard(key), { data: { discard: key } })`, klasa `farma-discard-button`,
+  `aria-label` „Fruuu — wyrzuć <nazwa>”). Sekcja „Możesz odłożyć” (plecak) jest bez zmian.
+- `discard(key)`: gdy w skrzyni już nie ma stosu — wraca do `chest()`. Inaczej arkusz `show({ title: "Fruuu?",
+className: "is-discard" })`: `div.farma-discard[data-discard-item]` z wierszem `.farma-discard-row` (ikona
+  `itemPic(key)` | `p.farma-discard-question` „Czy na pewno kcesz zrupić Fruuu <itemInfo(key).name>?”) i notką
+  `.farma-note` „W skrzyni: × N. Cały stos odleci i już nie wróci.” Przyciski: **„Nie, zostaw”** (`primary` — fokus na
+  nim, `data-discard-cancel`) → `chest()`; **„Fruuu!”** (`data-discard-confirm`, czerwony tekst) →
+  `discardFromChest(ctx.state(), key)`; udane — komunikat „Fruuu! Odleciało ze skrzyni: <nazwa> × N.” i dźwięk
+  `lisc` (głośność 0,5, wysokość 0,8), nieudane — `reasonText`; potem `ctx.refresh()` i `chest()`. Krzyżyk w nagłówku
+  zamyka arkusz bez zmian.
+- Przykład nazwy: `nasiona:rzodkiewka` → „Czy na pewno kcesz zrupić Fruuu Nasiona: Rzodkiewka?” (nazwa z `itemInfo`
+  bez zmian, tekst pytania dosłownie jak w uwadze właściciela).
+
+### 9o.3. Skrzynka sprzedaży (`ui/sheets.js` — `shipBox()`, `main.js`)
+
+- `useObject` dla `shipbox`: gdy `boxCrops(state).length` albo coś leży w `state.box` → `sheets.shipBox()`; inaczej
+  komunikat „Nie masz plonów do odłożenia.”. Samo stuknięcie (także przypadkowe przy przeciąganiu palcem) **niczego
+  nie sprzedaje**. Import w `main.js`: `boxCrops` zamiast `shipToBox`.
+- `shipBox()` — arkusz „Skrzynka sprzedaży” (`className: "is-shop is-shipbox"`, treść `div.farma-shop.farma-shipbox`):
+  - notka „Plony w skrzynce sprzedadzą się w nocy — Dziupaki będą rano. Do wieczora możesz je jeszcze wyjąć.”;
+  - `section.farma-group[data-side="plecak"]` „Plony w plecaku”: wiersze `li.farma-item[data-item]` z ikoną, nazwą,
+    „<cena> / szt. · × N” (`sellPrice(…, "skrzynka")`) i **„Do skrzynki”** (`data-ship="<klucz>"` — cały stos
+    `shipToBox`; udane — dźwięk `zakup`, nieudane — `reasonText`; arkusz rysuje się od nowa); pusto — „Nie masz plonów
+    do sprzedania.”;
+  - `section.farma-group[data-side="skrzynka"]` — nagłówek „W skrzynce — rano: <boxValue>” (pusta: „W skrzynce”),
+    wiersze `li.farma-item[data-box-item]` z ikoną, nazwą, „× N · <cena × N>” i **„Wyjmij”** (`data-unship` —
+    `takeFromBox`; pełny plecak — komunikat `REASONS.pelny` „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”); pusto — „Skrzynka jest pusta.”;
+  - przyciski: **„Zostaw”** (`data-ship-cancel`, zamyka) i **„Sprzedaj wszystkie plony”** (`primary`, `data-ship-all`,
+    nieaktywny bez plonów) → `shipAllToBox`; udane — komunikat „Plony w skrzynce sprzedaży (N) — Dziupaki będą rano.”
+    i dźwięk `zakup`; arkusz rysuje się od nowa.
+- Każda czynność bierze stan w chwili stuknięcia (`ctx.state()`), potem `ctx.refresh()` (HUD i zapis).
+
+### 9o.4. Style
+
+Opisane w rozdz. 10 („Fruuu” w skrzyni): `.farma-discard-button`, `.farma-discard-row`, `.farma-discard-question`,
+`.farma-sheet [data-discard-confirm]`. Okno skrzynki sprzedaży używa istniejących klas (`.farma-shop`,
+`.farma-group`, `.farma-item`, `.farma-price`, `.farma-empty`).
+
+### 9o.5. Testy
+
+- `tests/unit/farma-skrzynie.test.mjs` (3 testy): „Fruuu” — cały stos znika (nasiona, ruda), inne stosy zostają,
+  drugi raz i nieznany klucz — `brak-przedmiotu`; skrzynka — `boxCrops` tylko plony (nasiona, trufla, ruda zostają),
+  „Do skrzynki” i `takeFromBox` z powrotem, `shipAllToBox` (2 stosy, 7 sztuk; drugi raz — `brak-przedmiotu`),
+  `boxValue` równe Dziupakom wypłaconym rano przez `advanceDay`; pełny plecak — „Wyjmij” odmawia (`pelny`), stos
+  zostaje w skrzynce.
+- E2E `tests/e2e/telefon/farma.spec.js` — „Sowia Farma: skrzynka sprzedaży pyta przed sprzedażą, a w skrzyni w domu
+  „Fruuu” wyrzuca stos po pytaniu (uwagi 2026-12-06)”: stuknięcie skrzynki → okno, nic nie sprzedane; „Do skrzynki”
+  → „Wyjmij” → plon z powrotem w plecaku; „Zostaw” zamyka bez sprzedaży; „Sprzedaj wszystkie plony” → oba stosy
+  w skrzynce, przycisk nieaktywny; w domu nasiona rzodkiewki do skrzyni, „Fruuu” → arkusz „Fruuu?” z dokładnym
+  pytaniem, „Nie, zostaw” → stos zostaje, „Fruuu!” → stos znika (ani w skrzyni, ani w plecaku).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
   od K6 także grupy Kuźni).
 - Kuźnia (K6): `.farma-forge-cost.is-short` — koszt, na który Sówki nie stać: `#c2334a`, `opacity: 1`.
+- „Fruuu” w skrzyni (2026-12-06, rozdz. 9o): `.farma-item .farma-discard-button` (`padding-inline: 8px`, tekst
+  `#c2334a`), `.farma-discard-row` (siatka `auto minmax(0, 1fr)`, odstęp 10 px, środek w pionie, margines 8 px pod
+  spodem), `.farma-discard-question` (18 px, pogrubiony, `overflow-wrap: anywhere`, bez marginesu),
+  `.farma-sheet [data-discard-confirm]` (tekst `#c2334a`).
 - Pasek walki (K4): `.farma-mine-bar` (siatka: 3 × 0–64 px i reszta min. 64 px — mieści się też w wąskiej kolumnie przy telefonie
   poziomo; `[hidden]` — brak), `.farma-mine-potion` (56 px
   wysokości, zaokrąglenie 16 px, białe tło 0,9; nieaktywny — 0,45; liczba `b` w prawym dolnym rogu, 13 px),
@@ -3115,7 +3204,7 @@ gablota w chatce (5, 3) — „Zebrane: 2 z 8”, brakujące „???”.
   rzodkiewek jest 16 (15 − 4 posiane + 5 za zadanie „Podlej 4 grządki”), **F8** (zadanie „kopanie” w mapie → przekop
   4 grządek → nagroda +10; dzień 10 → podpowiedź „Święto Kwiatów”, nowe tło ulicy, stragan → arkusz festynu, „Oddaj”
   → `town.festivals`, przycisk zablokowany, „Targ w porcie”; muzyka `farma-miasteczko` na ulicy i `farma` po powrocie;
-  niebieski dach z Gniazdka; zima — nowe tło bez błędów).
+  niebieski dach z Gniazdka; zima — nowe tło bez błędów), **skrzynki (2026-12-06)** — opis w rozdz. 9o.5.
 - **F9b (2026-12-02):** `farma-ekonomia` („farma” w `GAME_IDS` SowieCloud i skryptu kopii), `sowie-cloud` (Farma
   na liście: stan i podsumowanie w bazie, `savesGame`), `kopia-firestore` (ścieżka `sowiegry_gry/farma`); e2e
   `farma.spec.js` — start bez notki „Podgląd”, po nocy dokument gry z dniem 2; „Sowia Farma w SowieGry (F9b)…” —

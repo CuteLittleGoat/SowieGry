@@ -18,11 +18,13 @@ import {
 import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, itemInfo, rewardHint } from "../data/items.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
-import { autoAct, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
+import { autoAct, discardFromChest, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
 import { bagCapacity, bagStatus, canAdd, chestCapacity, groupItems, slotsUsed } from "../sim/bag.js";
 import { UPGRADES } from "../data/upgrades.js";
 import {
+  boxCrops,
+  boxValue,
   buy,
   clearDecor,
   deliverOrder,
@@ -34,8 +36,11 @@ import {
   sellAll,
   sellPrice,
   setDecor,
+  shipAllToBox,
+  shipToBox,
   shopOffers,
   shopOpen,
+  takeFromBox,
 } from "../sim/economy.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
@@ -489,8 +494,8 @@ export function createSheets(ctx) {
   // ---------- Dom i szklarnia (wnętrza są scenami na płótnie — data/scenes.js; tu tylko skrzynia i opis ruiny) ----------
 
   /**
-   * Skrzynia w domu (rozdz. 12): zawartość skrzyni („Do plecaka”) i plecaka („Do skrzyni” — cały stos), paski
-   * zapełnienia obu i „Odłóż wszystkie plony” jednym stuknięciem.
+   * Skrzynia w domu (rozdz. 12): zawartość skrzyni („Do plecaka” i „Fruuu” — wyrzucenie stosu po potwierdzeniu)
+   * i plecaka („Do skrzyni” — cały stos), paski zapełnienia obu i „Odłóż wszystkie plony” jednym stuknięciem.
    */
   function chest() {
     const state = ctx.state();
@@ -525,6 +530,13 @@ export function createSheets(ctx) {
               { data: { move: `${direction}:${key}` } },
             ),
           );
+          // „Fruuu” — każdy przedmiot ze skrzyni da się wyrzucić (najpierw pytanie, `discard`).
+          if (direction === "do-plecaka") {
+            const fly = button("Fruuu", () => discard(key), { data: { discard: key } });
+            fly.classList.add("farma-discard-button");
+            fly.setAttribute("aria-label", `Fruuu — wyrzuć ${itemInfo(key).name}`);
+            item.append(fly);
+          }
           list.append(finishRow(item));
         }
       }
@@ -551,6 +563,145 @@ export function createSheets(ctx) {
           },
         },
         { label: "Zamknij", onClick: (done) => done() },
+      ],
+    });
+  }
+
+  /**
+   * Pytanie przed wyrzuceniem stosu ze skrzyni (uwaga użytkownika z 2026-12-06, tekst pytania dosłownie od
+   * właściciela): „Czy na pewno kcesz zrupić Fruuu [nazwa]?”. „Nie, zostaw” (wyróżniony — fokus na nim) wraca do
+   * skrzyni bez zmian, „Fruuu!” wyrzuca cały stos (`discardFromChest`) i też wraca do skrzyni.
+   */
+  function discard(key) {
+    const state = ctx.state();
+    const count = state.chest[key] || 0;
+    if (!count) return chest();
+    const name = itemInfo(key).name;
+    const content = el("div", "farma-discard");
+    content.dataset.discardItem = key;
+    const row = el("div", "farma-discard-row");
+    row.append(itemPic(key), el("p", "farma-discard-question", `Czy na pewno kcesz zrupić Fruuu ${name}?`));
+    content.append(row, el("p", "farma-note", `W skrzyni: × ${count}. Cały stos odleci i już nie wróci.`));
+    return show({
+      title: "Fruuu?",
+      content,
+      className: "is-discard",
+      actions: [
+        { label: "Nie, zostaw", primary: true, data: { discardCancel: key }, onClick: () => chest() },
+        {
+          label: "Fruuu!",
+          data: { discardConfirm: key },
+          onClick: () => {
+            const result = discardFromChest(ctx.state(), key);
+            if (result.ok) {
+              ctx.toast(`Fruuu! Odleciało ze skrzyni: ${name} × ${result.count}.`);
+              ctx.play("lisc", { volume: 0.5, pitch: 0.8 });
+            } else ctx.toast(reasonText(result.reason));
+            ctx.refresh();
+            chest();
+          },
+        },
+      ],
+    });
+  }
+
+  /**
+   * Skrzynka sprzedaży na podwórku (uwaga użytkownika z 2026-12-06: przy przeciąganiu palcem zdarzało się przypadkiem
+   * przesunąć po skrzynce i sprzedać plony, które miały zostać). Stuknięcie skrzynki niczego już nie sprzedaje — otwiera
+   * to okno: plony z plecaka z ceną za sztukę i „Do skrzynki” (cały stos), niżej to, co już czeka w skrzynce, z kwotą
+   * na rano i „Wyjmij” (do nocy można się rozmyślić), na dole „Sprzedaj wszystkie plony” i „Zostaw”.
+   */
+  function shipBox() {
+    const state = ctx.state();
+    const content = el("div", "farma-shop farma-shipbox");
+    content.append(
+      el(
+        "p",
+        "farma-note",
+        "Plony w skrzynce sprzedadzą się w nocy — Dziupaki będą rano. Do wieczora możesz je jeszcze wyjąć.",
+      ),
+    );
+    const crops = boxCrops(state);
+    const bagBox = el("section", "farma-group");
+    bagBox.dataset.side = "plecak";
+    bagBox.append(el("h3", "", "Plony w plecaku"));
+    const bagList = el("ul", "farma-items");
+    if (!crops.length) bagList.append(el("li", "farma-empty", "Nie masz plonów do sprzedania."));
+    for (const key of crops) {
+      const item = el("li", "farma-item");
+      item.dataset.item = key;
+      item.append(
+        itemPic(key),
+        el("span", "farma-item-name", itemInfo(key).name),
+        el("span", "farma-price", `${dziupaki(sellPrice(state, key, "skrzynka"))} / szt. · × ${state.bag[key]}`),
+        button(
+          "Do skrzynki",
+          () => {
+            const result = shipToBox(ctx.state(), key, ctx.state().bag[key] || 0);
+            if (result.ok) ctx.play("zakup");
+            else ctx.toast(reasonText(result.reason));
+            ctx.refresh();
+            shipBox();
+          },
+          { data: { ship: key } },
+        ),
+      );
+      bagList.append(finishRow(item));
+    }
+    bagBox.append(bagList);
+    const boxed = Object.keys(state.box).sort();
+    const boxBox = el("section", "farma-group");
+    boxBox.dataset.side = "skrzynka";
+    boxBox.append(el("h3", "", boxed.length ? `W skrzynce — rano: ${dziupaki(boxValue(state))}` : "W skrzynce"));
+    const boxList = el("ul", "farma-items");
+    if (!boxed.length) boxList.append(el("li", "farma-empty", "Skrzynka jest pusta."));
+    for (const key of boxed) {
+      const item = el("li", "farma-item");
+      item.dataset.boxItem = key;
+      item.append(
+        itemPic(key),
+        el("span", "farma-item-name", itemInfo(key).name),
+        el(
+          "span",
+          "farma-price",
+          `× ${state.box[key]} · ${dziupaki(sellPrice(state, key, "skrzynka") * state.box[key])}`,
+        ),
+        button(
+          "Wyjmij",
+          () => {
+            const result = takeFromBox(ctx.state(), key);
+            if (!result.ok) ctx.toast(reasonText(result.reason));
+            ctx.refresh();
+            shipBox();
+          },
+          { data: { unship: key } },
+        ),
+      );
+      boxList.append(finishRow(item));
+    }
+    boxBox.append(boxList);
+    content.append(bagBox, boxBox);
+    return show({
+      title: "Skrzynka sprzedaży",
+      content,
+      className: "is-shop is-shipbox",
+      actions: [
+        { label: "Zostaw", data: { shipCancel: "1" }, onClick: (done) => done() },
+        {
+          label: "Sprzedaj wszystkie plony",
+          primary: true,
+          disabled: !crops.length,
+          data: { shipAll: "1" },
+          onClick: () => {
+            const result = shipAllToBox(ctx.state());
+            if (result.ok) {
+              ctx.toast(`Plony w skrzynce sprzedaży (${result.pieces}) — Dziupaki będą rano.`);
+              ctx.play("zakup");
+            } else ctx.toast("Nie masz plonów do sprzedania.");
+            ctx.refresh();
+            shipBox();
+          },
+        },
       ],
     });
   }
@@ -951,6 +1102,8 @@ export function createSheets(ctx) {
     calendar,
     map,
     chest,
+    discard,
+    shipBox,
     greenhouse,
     store,
     market,

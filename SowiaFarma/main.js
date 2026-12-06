@@ -95,7 +95,7 @@ import {
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { bagFree, bagStatus } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
-import { claimButikDecor, festivalToday, shipToBox, shopOpen } from "./sim/economy.js";
+import { boxCrops, claimButikDecor, festivalToday, shopOpen } from "./sim/economy.js";
 import { SHOPS } from "./data/npcs.js";
 import { shoo } from "./sim/pests.js";
 import { checkGoals, currentGoal } from "./sim/tutorial.js";
@@ -676,10 +676,10 @@ function useObject(object) {
     if (letters.length) sheets.morning(state.report.events);
     else toast("Skrzynka na listy jest pusta. Listy od Wujka Romana przychodzą rano.");
   } else if (object.kind === "shipbox") {
-    let count = 0;
-    for (const key of Object.keys(state.bag))
-      if (key.startsWith("plon:") && shipToBox(state, key, state.bag[key]).ok) count += 1;
-    toast(count ? "Plony w skrzynce sprzedaży — Dziupaki będą rano." : "Nie masz plonów do odłożenia.");
+    // Okno z potwierdzeniem (uwaga użytkownika z 2026-12-06: przy przeciąganiu palcem plony sprzedawały się
+    // przypadkiem) — nic nie trafia do skrzynki bez stuknięcia przycisku w oknie.
+    if (boxCrops(state).length || Object.keys(state.box).length) sheets.shipBox();
+    else toast("Nie masz plonów do odłożenia.");
   } else if (object.kind === "sleep") {
     sheets.sleep();
   } else if (object.kind === "chest") {

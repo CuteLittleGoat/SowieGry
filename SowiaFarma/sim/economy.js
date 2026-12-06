@@ -187,6 +187,46 @@ export function shipToBox(state, key, count = 1) {
   return { ok: true, count: amount };
 }
 
+/** Plony z plecaka, które przyjmie skrzynka sprzedaży (klucze `plon:…` z ceną w skrzynce), po kolei. */
+export function boxCrops(state) {
+  return Object.keys(state.bag)
+    .filter((key) => key.startsWith("plon:") && sellPrice(state, key, "skrzynka") > 0)
+    .sort();
+}
+
+/** „Sprzedaj wszystkie plony” w oknie skrzynki sprzedaży — wszystkie plony z `boxCrops`. → { ok, count, pieces }. */
+export function shipAllToBox(state) {
+  let count = 0;
+  let pieces = 0;
+  for (const key of boxCrops(state)) {
+    const result = shipToBox(state, key, state.bag[key]);
+    if (!result.ok) continue;
+    count += 1;
+    pieces += result.count;
+  }
+  return { ok: count > 0, count, pieces, reason: count ? undefined : "brak-przedmiotu" };
+}
+
+/**
+ * Wyjęcie stosu ze skrzynki sprzedaży z powrotem do plecaka (do rana można się rozmyślić — uwaga użytkownika
+ * z 2026-12-06 o przypadkowej sprzedaży). → { ok, key, count } albo „brak-przedmiotu” / „pelny”.
+ */
+export function takeFromBox(state, key) {
+  const amount = countOf(state.box, key);
+  if (amount <= 0) return { ok: false, reason: "brak-przedmiotu" };
+  if (!canAdd(state, key, amount)) return { ok: false, reason: "pelny" };
+  takeFrom(state.box, key, amount);
+  addTo(state.bag, key, amount);
+  return { ok: true, key, count: amount };
+}
+
+/** Ile Dziupaków da rano skrzynka sprzedaży (ceny dzisiejszego dnia — jak `payBox`). */
+export function boxValue(state) {
+  let money = 0;
+  for (const [key, count] of Object.entries(state.box)) money += sellPrice(state, key, "skrzynka") * count;
+  return money;
+}
+
 /** Noc: skrzynka sprzedaży → Dziupaki (cena dnia, który się kończy). → zarobione Dziupaki. */
 export function payBox(state) {
   let money = 0;

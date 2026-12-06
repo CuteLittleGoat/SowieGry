@@ -376,6 +376,15 @@ serduszka Rangi i rzadki nawóz. Nagrodę można odebrać raz na festyn. W dzie�
 - **Skrzynia** (stuknij ją w domu): na górze to, co w niej leży („Do plecaka”), niżej zawartość plecaka („Do skrzyni” —
   cały stos), a **„Odłóż wszystkie plony”** przenosi wszystkie plony jednym stuknięciem. Skrzynia ma 36 miejsc,
   większą (72) i większy plecak kupisz w Przytulnym Gniazdku.
+- **Fruuu — wyrzucanie ze skrzyni** (od 6 grudnia 2026): przy każdej rzeczy w skrzyni jest przycisk **„Fruuu”**. Gra
+  zapyta: „Czy na pewno kcesz zrupić Fruuu …?” (z nazwą rzeczy). **„Nie, zostaw”** — nic się nie dzieje,
+  **„Fruuu!”** — cały stos odlatuje ze skrzyni na zawsze i zwalnia miejsce. Przydaje się np. na nasiona, których nikt
+  nie kupuje.
+- **Skrzynka sprzedaży** (na podwórku, z Warsztatu Pójdźki): stuknij ją — otworzy się okno. Niczego nie sprzedaje
+  samo stuknięcie, więc przypadkowe przesunięcie palcem po skrzynce nic nie zabierze. W oknie widać plony z plecaka
+  z ceną za sztukę: **„Do skrzynki”** odkłada jeden rodzaj plonu, **„Sprzedaj wszystkie plony”** — wszystkie naraz,
+  **„Zostaw”** zamyka okno. Niżej jest to, co już leży w skrzynce, i ile Dziupaków przyjdzie **rano** — do wieczora
+  możesz się rozmyślić i stuknąć **„Wyjmij”** (plon wraca do plecaka).
 - **Zraszacze i strachy:** weź je z plecaka („Weź”) i stuknij grządkę. Gdy masz w ręku zraszacz, grządki, które już
   podlewa inny zraszacz, są **niebieskie**; gdy masz strach — grządki pilnowane przez strachy są **fioletowe**. Łatwo
   wtedy znaleźć miejsce, którego jeszcze nic nie chroni. Stuknij jeszcze raz zraszacz na pasku, żeby go odłożyć.

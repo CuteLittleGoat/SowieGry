@@ -746,6 +746,31 @@ button.farma-chip {
   background: #e8465a;
 }
 
+/* „Fruuu” w skrzyni (2026-12-06): mniejszy przycisk obok „Do plecaka”, pytanie z ikoną i czerwony „Fruuu!”. */
+.farma-item .farma-discard-button {
+  padding-inline: 8px;
+  color: #c2334a;
+}
+
+.farma-discard-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.farma-discard-question {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--czcionka-pogrubiona);
+  overflow-wrap: anywhere;
+}
+
+.farma-sheet [data-discard-confirm] {
+  color: #c2334a;
+}
+
 .farma-warn {
   margin: 0 0 8px;
   padding: 8px 12px;
