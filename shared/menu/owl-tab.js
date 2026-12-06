@@ -6,6 +6,7 @@ import { MISSION_LABELS } from "../meta/missions.js";
 import { taskProgress } from "../meta/progress.js";
 import { owlSwatch } from "../ui/swatch.js";
 import { buy, GOAT_LEVELS, OUTFIT_PRICES, selectSpecies, shopOffer } from "../meta/shop.js";
+import { shopIcon, uiIcon } from "../dziupla/butik-icons.js";
 import { ICONS } from "../ui/icons.js";
 import { openModal } from "../ui/modal.js";
 import { drawOwl } from "../world/owl.js";
@@ -205,7 +206,8 @@ export function createOwlTab({
     </section>`;
   }
 
-  // Sowi Butik (E9c): gatunki sów, stroje do kupienia (posiadane są w Garderobie) i dłuższe działanie kózek.
+  // Sowi Butik (E9c): gatunki sów, stroje do kupienia (posiadane są w Garderobie) i dłuższe działanie kózek. Od 2026-12-06
+  // ikonki rysowane (shared/dziupla/butik-icons.js — te same co w Sowim Butiku Dziupli), bez emoji.
   function shopCard() {
     const data = academy()?.snapshot?.();
     if (!data || !cloud?.isReady?.()) return "";
@@ -213,7 +215,7 @@ export function createOwlTab({
     const buyButton = (item) =>
       item.locked
         ? `<button type="button" class="menu-button" disabled>${ICONS.lock}<span>Poziom ${item.level}</span></button>`
-        : `<button type="button" class="menu-button is-buy" data-buy="${item.id}" aria-label="Kup: ${escapeHtml(item.label)} za ${item.price} piórek" ${item.affordable ? "" : "disabled"}>🪶 ${formatNumber(item.price)}</button>`;
+        : `<button type="button" class="menu-button is-buy" data-buy="${item.id}" aria-label="Kup: ${escapeHtml(item.label)} za ${item.price} piórek" ${item.affordable ? "" : "disabled"}>${uiIcon("piorko", { inline: true })} ${formatNumber(item.price)}</button>`;
     const species = offer.species
       .map(
         (item) => `<li class="menu-shop-row${item.owned ? " is-owned" : ""}" data-shop-item="${item.id}">
@@ -232,7 +234,7 @@ export function createOwlTab({
       ? outfits
           .map(
             (item) => `<li class="menu-shop-row" data-shop-item="${item.id}">
-          <span class="menu-shop-icon" aria-hidden="true">${platform.COSMETICS[item.key]?.icon || "🎁"}</span>
+          <span class="menu-shop-icon" aria-hidden="true">${shopIcon(`outfit:${item.key}`)}</span>
           <span><strong>${escapeHtml(item.label)}</strong><small>Sowa nosi go we wszystkich grach.</small></span>
           ${buyButton(item)}
         </li>`,
@@ -242,7 +244,7 @@ export function createOwlTab({
     const goat = offer.goat;
     const factor = (value) => `×${String(value).replace(".", ",")}`;
     return `<section class="menu-card" data-owl-card="butik" aria-labelledby="sowa-butik">
-      <h3 id="sowa-butik">Sowi Butik <small data-shop-feathers>🪶 ${formatNumber(offer.feathers)} piórek</small></h3>
+      <h3 id="sowa-butik">Sowi Butik <small data-shop-feathers>${uiIcon("piorko", { inline: true })} ${formatNumber(offer.feathers)} piórek</small></h3>
       <p>Piórka zdobywasz za zadania dnia i tygodnia oraz osiągnięcia. Gatunek sowy zmienia tylko jej wygląd.</p>
       <h4>Gatunki sów</h4>
       <ul class="menu-list menu-shop">${species}</ul>
@@ -251,7 +253,7 @@ export function createOwlTab({
       <h4>Kózki</h4>
       <ul class="menu-list menu-shop">
         <li class="menu-shop-row" data-shop-item="goat">
-          <span class="menu-shop-icon" aria-hidden="true">🐐</span>
+          <span class="menu-shop-icon" aria-hidden="true">${shopIcon("kozki")}</span>
           <span><strong>Dłuższe działanie kózek</strong><small data-goat-level>W Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach. Teraz: ${factor(goat.factor)} (poziom ${goat.level} z ${goat.max}).</small></span>
           ${goat.next ? buyButton({ ...goat.next, label: `dłuższe kózki ${factor(GOAT_LEVELS[goat.level].factor)}` }) : '<strong class="menu-shop-max">Najwyżej!</strong>'}
         </li>

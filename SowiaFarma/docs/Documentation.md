@@ -2450,9 +2450,9 @@ paczka 3), `farma:mikstura-wielka` „Wielka mikstura ×3” (299, epicki, 3), `
 10), `farma:kapec` „Kapeć” (199, rzadki, 10), `farma:miecz-swietlika`, `farma:rozdzka-kometa`, `farma:bicz-kometa`
 (399, epicki, 5), `farma:klasa-astronautka` „Wyprawa: Sowa-Astronautka”, `farma:klasa-piratka` „Wyprawa: Sowa-Piratka”,
 `farma:klasa-ogrodniczka` „Wyprawa: Sowa-Ogrodniczka-Ninja” (149, legendarny, 1). Butik: `SECTIONS` + `{ id:
-"kopalnia", tab: "gry", label: "Sowia Farma · Kopalnia" }`, półka z `entry.section`, jeśli jest; ikony kafelków 🧪 ❤️, Packa —
-rysowana ikonka packi `PACKA_SVG` (`shared/dziupla/art.js`, od 2026-12-06 — emoji 🪰 wyglądało jak mucha), 🩴 🗡️ ☄️ 🪢
-🚀 🏴‍☠️ 🥷.
+"kopalnia", tab: "gry", label: "Sowia Farma · Kopalnia" }`, półka z `entry.section`, jeśli jest; ikony kafelków — od 2026-12-06 rysunki SVG
+z `shared/dziupla/butik-icons.js` (mikstury, Packa, Kapeć, broń premium, klasy premium, wygląd w kopalni; wcześniej
+emoji 🧪 ❤️ 🪰 🩴 🗡️ ☄️ 🪢 🚀 🏴‍☠️ 🥷 — rozdz. 9r.12).
 
 ### 9k.7. Odstępstwa od Analizy 9
 
@@ -3424,11 +3424,13 @@ przeciąganie 35,8. Kopalnia z bossem jest tak płynna jak przeciąganie po grz�
 ### 9r.12. Ikonka Packi na muchy w Sowim Butiku (uwaga właściciela z 2026-12-06)
 
 „Zmień wygląd packi na muchy w sklepie. Niech wygląda jak packa na muchy, a nie mucha.” — kafelek `farma:packa`
-w Sowim Butiku miał emoji 🪰 (sama mucha; emoji packi nie ma). Teraz ma rysowaną ikonkę `PACKA_SVG`
-(`shared/dziupla/art.js`, opis rysunku — `docs/Documentation.md`, Sowia Dziupla, `art.js`): żółta siateczka z kratką
+w Sowim Butiku miał emoji 🪰 (sama mucha; emoji packi nie ma). Teraz ma rysowaną ikonkę: żółta siateczka z kratką
 i czerwona rączka, przechylona w lewo — kolory jak Packa w grze (`render/art/outfits.js`, `gear.kind === "packa"`).
-`ICONS["farma:packa"]` w `shared/dziupla/butik.js` to tekst SVG — `tileArt` wstawia go w `.dz-tile-icon` jak emoji;
-CSS `.dz-icon-svg` (1,2 em). Test: `tests/unit/dziupla.test.mjs` („Packa na muchy ma rysowaną ikonkę…”).
+Najpierw (K9) była to stała `PACKA_SVG` w `shared/dziupla/art.js`; jeszcze tego samego dnia — po drugiej uwadze
+właściciela („Popraw wszystkie ikony w butiku, żeby to nie były zwykłe emoji tylko ikony SVG w stylu Sowiego Świata”)
+— wszystkie ikonki Butiku, także rzeczy Farmy i kopalni, są rysunkami z `shared/dziupla/butik-icons.js`
+(`shopIcon("farma:packa")` itd.; opis każdego rysunku — `docs/Documentation.md`, rozdz. „Ikonki Sowiego Butiku”).
+CSS `.dz-icon-svg` (1,2 em). Test: `tests/unit/dziupla.test.mjs` („Sowi Butik: wszystkie ikonki rysowane…”).
 
 ## 10. Style (`style.css`)
 

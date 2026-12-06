@@ -347,7 +347,7 @@ test("zakładka „Sowa”: Sowi Butik — gatunek sowy, dłuższe kózki i str�
   await page.evaluate(() => window.SowieAcademy.award("test:piorka", 0, 100, "Piórka do testu"));
   await page.getByRole("tab", { name: "Sowa" }).click();
   const shop = page.locator('[data-owl-card="butik"]');
-  await expect(shop.locator("[data-shop-feathers]")).toHaveText("🪶 100 piórek");
+  await expect(shop.locator("[data-shop-feathers]")).toHaveText("100 piórek");
   await expect(shop.locator('[data-species="sowka"]')).toHaveAttribute("aria-pressed", "true");
   await expect(shop.locator('[data-shop-item="species:uszatka"]')).toContainText("Poziom 3");
   await expect(page.locator('[data-owl-card="garderoba"]')).toContainText("W Sowim Butiku za 80 piórek");
@@ -360,14 +360,14 @@ test("zakładka „Sowa”: Sowi Butik — gatunek sowy, dłuższe kózki i str�
   await dialog.getByRole("button", { name: "Kup", exact: true }).click();
   await expect(page.getByText("Kupione: Puszczyk!")).toBeVisible();
   await expect(shop.locator('[data-species="puszczyk"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(shop.locator("[data-shop-feathers]")).toHaveText("🪶 60 piórek");
+  await expect(shop.locator("[data-shop-feathers]")).toHaveText("60 piórek");
   // Atlas przebudowany z kolorami Puszczyka — sówka w profilu jest szarobrązowa.
   await expect.poll(() => profileOwlWarmShare(page)).toBeLessThan(10);
 
   // Dłuższe kózki: poziom 1 (×1,2); na poziom 2 (60 piórek) już nie starcza.
   await shop.locator('[data-buy="goat:1"]').click();
   await dialog.getByRole("button", { name: "Anuluj" }).click();
-  await expect(shop.locator("[data-shop-feathers]")).toHaveText("🪶 60 piórek");
+  await expect(shop.locator("[data-shop-feathers]")).toHaveText("60 piórek");
   await shop.locator('[data-buy="goat:1"]').click();
   await dialog.getByRole("button", { name: "Kup", exact: true }).click();
   await expect(shop.locator("[data-goat-level]")).toContainText("Teraz: ×1,2 (poziom 1 z 3)");
@@ -379,7 +379,7 @@ test("zakładka „Sowa”: Sowi Butik — gatunek sowy, dłuższe kózki i str�
   await dialog.getByRole("button", { name: "Kup", exact: true }).click();
   await expect(shop.locator('[data-shop-item="outfit:bowTie"]')).toHaveCount(0);
   await expect(page.locator('[data-cosmetic="bowTie"]')).toBeEnabled();
-  await expect(shop.locator("[data-shop-feathers]")).toHaveText("🪶 0 piórek");
+  await expect(shop.locator("[data-shop-feathers]")).toHaveText("0 piórek");
 
   // Powrót do Sówki — bez zakupu.
   await shop.locator('[data-species="sowka"]').click();
@@ -414,13 +414,13 @@ test("Sowi Butik (uwaga G3): zakup Płomykówki zostaje po ponownym wejściu, pr
   await expect(page.getByText(/Przeprosiny za Sowi Butik/).first()).toBeVisible();
   await page.getByRole("tab", { name: "Sowa" }).click();
   const shop = page.locator('[data-owl-card="butik"]');
-  await expect(shop.locator("[data-shop-feathers]")).toHaveText("🪶 250 piórek");
+  await expect(shop.locator("[data-shop-feathers]")).toHaveText("250 piórek");
   await expect(shop.locator('[data-species="sniezna"]')).toHaveAttribute("aria-pressed", "true");
   await shop.locator('[data-buy="species:plomykowka"]').click();
   const dialog = page.getByRole("dialog", { name: "Kupić w Sowim Butiku?" });
   await dialog.getByRole("button", { name: "Kup", exact: true }).click();
   await expect(shop.locator('[data-species="plomykowka"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(shop.locator("[data-shop-feathers]")).toHaveText("🪶 180 piórek");
+  await expect(shop.locator("[data-shop-feathers]")).toHaveText("180 piórek");
   // Zakup idzie do bazy od razu (nie po 30 s).
   await expect
     .poll(async () => (await readDoc(project, "sowiegry/profil")).shop?.species?.selected, { timeout: 5000 })
@@ -435,7 +435,7 @@ test("Sowi Butik (uwaga G3): zakup Płomykówki zostaje po ponownym wejściu, pr
   const shopAgain = again.locator('[data-owl-card="butik"]');
   await expect(shopAgain.locator('[data-species="plomykowka"]')).toHaveAttribute("aria-pressed", "true");
   await expect(shopAgain.locator('[data-species="sniezna"]')).toHaveAttribute("aria-pressed", "false");
-  await expect(shopAgain.locator("[data-shop-feathers]")).toHaveText("🪶 180 piórek");
+  await expect(shopAgain.locator("[data-shop-feathers]")).toHaveText("180 piórek");
   await again.waitForTimeout(1500);
   await expect(shopAgain.locator('[data-species="plomykowka"]')).toHaveAttribute("aria-pressed", "true");
   const saved = await readDoc(project, "sowiegry/profil");

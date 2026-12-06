@@ -408,18 +408,74 @@ test("Dekorator (D4): ozdoby z rysunkiem, stany kafelków, zakup ozdoby za piór
   assert.equal(feathers, 30, "za mało piórek — nic nie zabiera");
 });
 
-test("Sowi Butik: Packa na muchy ma rysowaną ikonkę packi (nie emoji muchy 🪰 — uwaga z 2026-12-06)", async () => {
-  const { shopTiles, tileArt } = await import("../../shared/dziupla/butik.js");
-  const { PACKA_SVG } = await import("../../shared/dziupla/art.js");
-  const tile = shopTiles({ games: ["farma"], wallet: { saldo: 0, kupione: {} } }).find(
-    (item) => item.id === "farma:packa",
+test("Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez emoji — uwaga z 2026-12-06", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { shopTiles, tileArt, tileButton, SHOP_FILTERS } = await import("../../shared/dziupla/butik.js");
+  const icons = await import("../../shared/dziupla/butik-icons.js");
+  const { CATALOG } = await import("../../shared/meta/wypluffki.js");
+  // Emoji (piktogramy) — w ikonkach i kafelkach Butiku nie może być żadnego.
+  const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2B00}-\u{2BFF}]/u;
+  // Stroje za piórka z SowiePlatform.COSMETICS (shared/sowie-platform.js).
+  const platformSource = readFileSync(new URL("../../shared/sowie-platform.js", import.meta.url), "utf8");
+  const outfitKeys = [...platformSource.matchAll(/^ {4}(\w+): \{ label: "/gm)].map((match) => match[1]);
+  assert.ok(outfitKeys.length >= 13, "stroje z COSMETICS");
+  const cosmetics = Object.fromEntries(outfitKeys.map((key) => [key, { label: key }]));
+  // Każda rzecz z katalogu Wypluffków (poza skórkami — te mają głowę sowy w kolorach) i każdy strój ma własny rysunek.
+  for (const entry of CATALOG) if (entry.kind !== "skorka") assert.ok(icons.hasShopIcon(entry.id), entry.id);
+  for (const key of outfitKeys) assert.ok(icons.hasShopIcon(`outfit:${key}`), key);
+  assert.ok(icons.hasShopIcon("kozki"));
+  // Wszystkie kafelki (z Farmą i Trójkami, z portfelem): ikonka to SVG, przycisk bez emoji.
+  const tiles = shopTiles({
+    profile: { cosmetics: { unlocked: ["none"], selected: "none" } },
+    academy: { feathers: 10, level: 1 },
+    wallet: { saldo: 0, wydano: 0, kupione: {} },
+    cosmetics,
+    games: ["farma", "trojki"],
+    dayKey: "2026-12-06",
+  });
+  assert.ok(tiles.length > 80);
+  for (const tile of tiles) {
+    const art = tileArt(tile);
+    assert.doesNotMatch(art, emoji, tile.id);
+    if (!tile.colors)
+      assert.match(
+        art,
+        /^<span class="dz-tile-icon" aria-hidden="true"><svg class="dz-icon-svg" viewBox="0 0 40 40" aria-hidden="true"/,
+        tile.id,
+      );
+    assert.doesNotMatch(tileButton({ ...tile, locked: true, level: 3 }), emoji, tile.id);
+    assert.doesNotMatch(tileButton(tile), emoji, tile.id);
+  }
+  // Packa — siateczka (żółta) i rączka (czerwona) jak w grze, nie mucha 🪰.
+  const packa = tiles.find((tile) => tile.id === "farma:packa");
+  assert.match(packa.icon, /#f4c542/);
+  assert.match(packa.icon, /#e8465a/);
+  // Ikonki interfejsu: piórko (waluta i filtr „Za piórka”), kłódka, ogłoszenie, klepsydra, jajko, reklama, sówka.
+  for (const name of icons.UI_ICON_IDS) {
+    assert.match(icons.uiIcon(name), /^<svg class="dz-icon-svg" viewBox="0 0 40 40"/, name);
+    assert.match(icons.uiIcon(name, { inline: true }), /^<svg class="dz-icon-svg is-inline"/, name);
+  }
+  assert.deepEqual(
+    SHOP_FILTERS.map((filter) => filter.label),
+    ["Wszystko", "Za piórka", "Premium"],
   );
-  assert.ok(tile, "Packa w Butiku z Farmą");
-  assert.equal(tile.icon, PACKA_SVG);
-  assert.doesNotMatch(tileArt(tile), /🪰/);
-  assert.match(tileArt(tile), /^<span class="dz-tile-icon" aria-hidden="true"><svg class="dz-icon-svg"/);
-  // Siateczka (żółta) i rączka (czerwona) jak Packa w grze; ikonka nie jest dla czytnika ekranu.
-  assert.match(PACKA_SVG, /#f4c542/);
-  assert.match(PACKA_SVG, /#e8465a/);
-  assert.match(PACKA_SVG, /aria-hidden="true"/);
+  // Ozdoba Dziupli spoza listy rysunków dostaje ikonkę swojego miejsca, nieznana rzecz — prezent.
+  assert.equal(icons.shopIcon("dziupla:nowa-lampa", "sufit"), icons.shopIcon("dziupla:sufit-zyrandol"));
+  assert.equal(icons.shopIcon("cos:nowego"), icons.uiIcon("prezent"));
+  // Źródła Butiku (Dziupla, doładowanie, Dekorator, zakładka „Sowa”) nie wstawiają już emoji w ikonki.
+  for (const file of [
+    "../../shared/dziupla/butik.js",
+    "../../shared/dziupla/doladuj.js",
+    "../../shared/dziupla/dekorator.js",
+  ]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8")
+      .split("\n")
+      .filter((row) => !row.trim().startsWith("//") && !row.trim().startsWith("*"));
+    for (const row of source) {
+      assert.doesNotMatch(row, /[🪶🔒📣⏳🦉🥚📺🎁🐐📸📶🎉✨]/u, `${file}: ${row.trim().slice(0, 60)}`);
+    }
+  }
+  const owlTab = readFileSync(new URL("../../shared/menu/owl-tab.js", import.meta.url), "utf8");
+  const shopCard = owlTab.slice(owlTab.indexOf("function shopCard()"), owlTab.indexOf("// Potwierdzenie zakupu"));
+  assert.doesNotMatch(shopCard, emoji);
 });

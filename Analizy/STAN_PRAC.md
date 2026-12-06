@@ -1176,3 +1176,14 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Gra działała normalnie przez cały czas prac (zmiany tylko dopisują podsumowanie do Akademii i Rekordów).
 - Etap 2 (kopalnia z walką, K1–K9) gotowy — czas na testy na telefonie. Dalej (w nowym oknie rozmowy): etap 3 —
   przyjaźnie i mieszkańcy Sowiogrodu.
+
+**2026-12-06 (Sowi Butik — wszystkie ikonki rysowane, uwaga właściciela):**
+- „Popraw wszystkie ikony w butiku, żeby to nie były zwykłe emoji tylko ikony SVG w stylu Sowiego Świata.” — każda
+  rzecz w Butiku ma własny rysunek w stylu Sowiego Świata (ciemny kontur, pastelowe kolory, biały błysk): 13 strojów
+  za piórka, dłuższe kózki, 9 kostiumów, 6 śladów, 5 głosów, 4 tańce, 24 ozdoby premium Dziupli, 5 rzeczy z Sowich
+  Trójek, 17 rzeczy z Farmy i 15 z kopalni (razem 99 rysunków) oraz ikonki Butiku: piórko (waluta), kłódka, tuba
+  ogłoszenia, klepsydra, jajko-niespodzianka, telewizor z reklamą, prezent, sówka, aparat, humbak i błysk „Premium”.
+- To samo w Szafie, w „Doładuj Wypluffki”, w Dekoratorze Dziupli i w Sowim Butiku w zakładce **Sowa** dawnego menu —
+  nigdzie w sklepie nie ma już emoji.
+- Nowy moduł `shared/dziupla/butik-icons.js` (service worker v21 — telefony pobiorą go same).
+- Gra działała normalnie przez cały czas prac (zmienia się tylko wygląd ikonek).

@@ -29,12 +29,16 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
    **Zrób zrzut ekranu i wyślij go Koziemu Adminowi** (albo stuknij „Udostępnij obrazek”). Gdy Kozi Admin zatwierdzi
    Twoje hu-hu, Wypluffki pojawią się na koncie, a w Dziupli wyskoczy okienko „Sowi Bank: wpłynęło… 🎉” (raz).
 6. **Sowi Butik** — stuknij liczbę Wypluffków, automat z kulkami na podłodze, ulotkę „OFERTA DNIA” na końcu tablicy
-   albo **Więcej → Sowi Butik**. Jeden sklep, dwie waluty: za 🪶 piórka gatunki sów, stroje i dłuższe kózki (jak
+   albo **Więcej → Sowi Butik**. Jeden sklep, dwie waluty: za piórka gatunki sów, stroje i dłuższe kózki (jak
    w zwykłym menu), za Wypluffki skórki Sówki, miejsca na półce i złote doniczki. Rzeczy z naklejką **Wkrótce** dojdą,
    gdy powstanie ich wygląd. Co dzień jedna rzecz jest tańsza o 20% (oferta dnia). Po zakupie za Wypluffki dostajesz
    paragon i możesz od razu **Załóż teraz**. Gdy brakuje Wypluffków — „Może hu-hu na kozę?”. W zakładce **Wypluffki**:
    Sowi Klub (VIP: Płotka → Śledź → Delfin → Humbak — tylko wygląd), wyciąg z konta i kolejka hu-hu. Na dole
    regulamin, kantor (nieczynny — „Sowa ma zasady”) i program VIP. Wszystko to tylko wygląd — w grach nic nie zmienia.
+   Od 6 grudnia 2026 każda ikonka w Butiku jest rysowana w stylu Sowiego Świata (zamiast zwykłych emoji): stroje,
+   kostiumy, ślady, głosy, tańce, ozdoby Dziupli, rzeczy z Farmy i kopalni, piórko przy cenie, kłódki, klepsydra
+   w kolejce hu-hu i humbak przy pakiecie „DLA WIELORYBÓW”. Tak samo w Szafie, w „Doładuj Wypluffki”,
+   w Dekoratorze Dziupli i w Sowim Butiku w zakładce **Sowa** dawnego menu.
 7. **Szafa** — szafa na podłodze albo **Szafa** na dolnym pasku: duża Sówka i zakładki Gatunki, Stroje, Skórki, Ślad,
    Głos, Taniec. Stuknij **Załóż**, żeby zmienić wygląd, albo cenę, żeby kupić (ten sam zakup co w Butiku). Skórka
    zmienia kolory Sówki we wszystkich grach; **Bez skórki** przywraca wybrany gatunek.
@@ -75,7 +79,7 @@ Najpewniejszym sposobem uruchomienia jest GitHub Pages albo lokalny serwer HTTP.
 
 Ten sam sklep za piórka jest też w **Sowim Butiku** w Dziupli (razem z rzeczami za Wypluffki).
 
-W zakładce **Sowa** jest **Sowi Butik**. Płacisz w nim **piórkami**, które dostajesz za zadania dnia, zadanie tygodnia i osiągnięcia Sowiej Akademii (saldo widać w nagłówku Butiku, np. „🪶 45 piórek”). Każdy zakup trzeba potwierdzić przyciskiem **Kup** — „Anuluj” niczego nie zabiera.
+W zakładce **Sowa** jest **Sowi Butik**. Płacisz w nim **piórkami**, które dostajesz za zadania dnia, zadanie tygodnia i osiągnięcia Sowiej Akademii (saldo widać w nagłówku Butiku, np. „45 piórek” z rysowanym piórkiem). Każdy zakup trzeba potwierdzić przyciskiem **Kup** — „Anuluj” niczego nie zabiera.
 
 - **Gatunki sów** — Puszczyk, Pójdźka, Uszatka, Płomykówka, Śnieżna i Puchacz (od 40 do 120 piórek; rzadsze gatunki wymagają wyższego poziomu Akademii — wtedy przycisk pokazuje kłódkę i „Poziom N”). Kupiony gatunek od razu staje się Twoją sową w menu, w Sowiej Ucieczce, Sowich Torach, Sowie w Chmurach i Sowich Ogrodach. Między posiadanymi gatunkami przełączasz przyciskiem **Wybierz** (Sówka jest zawsze). Gatunek zmienia tylko wygląd.
 - **Stroje** — dodatki, których jeszcze nie masz: dawne z misji garderoby (można je też nadal zdobyć misją) i nowe: **Muszka**, **Czapka z pomponem**, **Słuchawki** i **Korona**. Kupiony strój pojawia się w Garderobie.

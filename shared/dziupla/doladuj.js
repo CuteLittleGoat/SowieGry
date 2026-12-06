@@ -9,6 +9,7 @@ import { SVG_BASE } from "../world/catalog.js";
 import { COSMETIC_SPRITES } from "../world/owl.js";
 import { recolorOwl } from "../world/species.js";
 import { WYPLUFFKA_SVG } from "./art.js";
+import { uiIcon } from "./butik-icons.js";
 import { onEscape } from "./sheet.js";
 
 const K = "#3b2f4a";
@@ -234,7 +235,7 @@ export function openTopUp({
     const card = (
       pack,
     ) => `<button type="button" class="dz-pack${pack.id === "humbak" ? " is-wide" : ""}${pack.raz ? " is-starter" : ""}" data-pack="${pack.id}">
-        ${pack.naklejka ? `<span class="dz-pack-badge">${escapeHtml(pack.naklejka)}</span>` : ""}
+        ${pack.naklejka ? `<span class="dz-pack-badge">${escapeHtml(pack.naklejka)}${pack.naklejkaIkona ? ` ${uiIcon(pack.naklejkaIkona, { inline: true })}` : ""}</span>` : ""}
         <strong>${escapeHtml(pack.label)}</strong>
         <span class="dz-pack-amount">${WYPLUFFKA_SVG} ${formatNumber(pack.kwota)}${pack.gratis ? ` <small>(${escapeHtml(pack.gratis)})</small>` : ""}</span>
         ${pack.opis ? `<small>${escapeHtml(pack.opis)}</small>` : ""}
@@ -248,7 +249,10 @@ export function openTopUp({
       ${
         pending.length
           ? `<p class="dz-topup-queue">Twoje hu-hu w kolejce (${pending.length}/${MAX_PENDING}): ${pending
-              .map((request) => `<span>${escapeHtml(request.id || request.kod)} ⏳</span>`)
+              .map(
+                (request) =>
+                  `<span>${escapeHtml(request.id || request.kod)} ${uiIcon("klepsydra", { inline: true })}</span>`,
+              )
               .join(" ")}</p>`
           : ""
       }
@@ -283,7 +287,7 @@ export function openTopUp({
   // Krok 3 — „Przetwarzanie płatności…” (w tym czasie zapis prośby).
   function showProcessing(pack) {
     root.innerHTML = `<div class="dz-topup-sheet dz-topup-processing" data-topup-processing>
-      <div class="dz-topup-spinner" aria-hidden="true">🦉</div>
+      <div class="dz-topup-spinner" aria-hidden="true">${uiIcon("sowa")}</div>
       <p class="dz-topup-step" role="status" aria-live="polite">${PROCESSING[0]}</p>
       <p class="dz-topup-skip">Stuknij, żeby pominąć</p>
     </div>`;
@@ -339,9 +343,9 @@ export function openTopUp({
         <div><dt>Zapłacono</dt><dd>${escapeHtml(pack.cena)}</dd></div>
         <div><dt>Kod</dt><dd class="dz-receipt-code" data-topup-code>${escapeHtml(result.kod)}</dd></div>
         <div><dt>Data</dt><dd>${formatDate(result.at || now())}</dd></div>
-        <div><dt>Status</dt><dd>${offline ? "zapisze się po powrocie internetu" : `czeka na ${KOZI_ADMIN.kogo} ⏳`}</dd></div>
+        <div><dt>Status</dt><dd>${offline ? "zapisze się po powrocie internetu" : `czeka na ${KOZI_ADMIN.kogo} ${uiIcon("klepsydra", { inline: true })}`}</dd></div>
       </dl>
-      <p class="dz-proof-tip">📸 Zrób zrzut ekranu i wyślij go ${KOZI_ADMIN.komu}</p>
+      <p class="dz-proof-tip">${uiIcon("aparat", { inline: true })} Zrób zrzut ekranu i wyślij go ${KOZI_ADMIN.komu}</p>
       <div class="dz-proof-actions">
         <button type="button" class="dz-topup-secondary" data-topup-share>Udostępnij obrazek</button>
         <button type="button" class="dz-topup-pay" data-topup-close>Gotowe</button>

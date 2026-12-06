@@ -84,7 +84,8 @@ zadania dnia `farma-depth` i `farma-moths`, osiągnięcia `gorniczka`, `pogromcz
 pięć pól kopalni w Rekordach (`IDLE_SUMMARY` w `shared/menu/owl-tab.js`); zdjęcia 65–69 Galerii (`shared/owl-gallery.js`,
 miniatury w `assets/gallery-thumbs/`); trzy ozdoby Dziupli (`okno:kopalnia`, `sufit:krysztal`, `zabawka:helm-garnek`
 w `shared/dziupla/items.js`); 9. karta „Kopalnia i wyprawy” w `GUIDES.farma`; rysowana ikonka Packi na muchy w Sowim
-Butiku (`PACKA_SVG` w `shared/dziupla/art.js`, klasa `.dz-icon-svg`); strojenie z symulatorem
+Butiku (od 2026-12-06 razem ze wszystkimi ikonkami Butiku w `shared/dziupla/butik-icons.js` — rozdz. „Ikonki Sowiego
+Butiku”); strojenie z symulatorem
 (`scripts/farma-kopalnia-symulacja.mjs`) i pomiar `perf-bench` „boss i ok. 10 ciem” — rozdz. 9r.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
 (`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
@@ -116,7 +117,7 @@ shared/
   world/                  (Sowi Świat — tokeny kolorów, czcionka, Sówka, gatunki sów, katalog grafik postaci)
   ui/                     (wspólny interfejs gier: HUD, komunikaty, okna, menu pauzy, ekran wyników, ui.css; od W4 swatch.js — główka sowy w kolorach palety)
   meta/                   (SowieProgress — zdarzenia; academy.js — Sowia Akademia; shop.js — Sowi Butik; wypluffki.js — Wypluffki: katalog i zasady (Analiza 7b); missions.js — misje garderoby; guides-data.js — instrukcje)
-  dziupla/                (Sowia Dziupla — moduły ES (Analiza 7, od D1): items.js — miejsca i ozdoby, state.js — zapis, odblokowania, półka z roślinkami z gier; od D2: main.js — strona podglądu dziupla.html, art.js — rysunki pokoju, plants.js — doniczki i roślinki, doladuj.js — „Doładuj Wypluffki” (W3), dziupla.css; od D3 + W4: sheet.js — pełnoekranowe arkusze i stos Escape, butik.js — Sowi Butik i wspólna logika zakupu, szafa.js — Szafa, bank.js — „wpłynęło…” i ulotka oferty dnia; od D4: dekorator.js — Dekorator Dziupli)
+  dziupla/                (Sowia Dziupla — moduły ES (Analiza 7, od D1): items.js — miejsca i ozdoby, state.js — zapis, odblokowania, półka z roślinkami z gier; od D2: main.js — strona podglądu dziupla.html, art.js — rysunki pokoju, plants.js — doniczki i roślinki, doladuj.js — „Doładuj Wypluffki” (W3), dziupla.css; od D3 + W4: sheet.js — pełnoekranowe arkusze i stos Escape, butik.js — Sowi Butik i wspólna logika zakupu, szafa.js — Szafa, bank.js — „wpłynęło…” i ulotka oferty dnia; od D4: dekorator.js — Dekorator Dziupli; od 2026-12-06: butik-icons.js — rysowane ikonki Sowiego Butiku)
   menu/                   (menu główne — moduły ES: zakładki Gry, Jak grać, Galeria, Sowa; menu.css; menu wersji demo)
 SowiaUcieczka/            (Sowia Ucieczka — przebudowany SowaRunner, moduły ES na Sowim Silniku; docs/)
 SowieTory/                (Sowie Tory — przebudowana Sowa3 (E5), moduły ES na Sowim Silniku; docs/)
@@ -253,7 +254,7 @@ Nowe menu (Analiza 2, rozdz. 4.1) zastąpiło `shared/main-menu.js`, `shared/mai
 2. **zadania** — `taskProgress(...)`: 3 zadania dnia i zadanie tygodnia (`li[data-task]`, „X / Y” albo „Zrobione!”, pasek);
 3. **osiągnięcia** (od E9b; `section[data-owl-card="osiagniecia"]`, bez Akademii — pomijana) — nagłówek „Osiągnięcia” z licznikiem `small[data-achievements-count]` „zdobyte / 13”; lista `SowieAcademy.achievements()` posortowana: zdobyte na górze, potem malejąco wg postępu (`progress.share`); wiersz `li.menu-achievement[data-achievement]` (zdobyty — `.is-done`): ikona i nazwa (pogrubione), pod spodem `small` 13 px z opisem i nagrodą („+80 XP · +8 piórek”), po prawej „Zdobyte!” albo postęp („250 / 1000” dla jednego celu, „2 / 5” — liczba spełnionych celów przy kilku), pasek `role="progressbar"` (zdobyte — pełny);
 4. **garderoba** — chip dla każdego `SowiePlatform.COSMETICS` (`[data-cosmetic]`, `aria-pressed` = wybrany); zablokowane (`profil.cosmetics.unlocked` bez klucza; „Bez dodatku” zawsze odblokowany) — `disabled`, kłódka i podpowiedź `cosmeticHint` („Zbierz 20 liści monster (12 / 20)” — misja z `DEFAULT_MISSIONS` o tej nagrodzie, postęp z `profil.missions`, opisy `MISSION_LABELS` z `missions.js`; dodatek bez misji — od E9c „W Sowim Butiku za N piórek” z `OUTFIT_PRICES`); wybór zapisuje `profil.cosmetics.selected` (po 1 s), przerysowuje sowę i woła `onCosmetic` (menu przerysowuje karty, sówka podskakuje);
-5. **Sowi Butik** (od E9c; `section[data-owl-card="butik"]`, dopiero po wczytaniu chmury i z Akademią) — nagłówek „Sowi Butik” z saldem `small[data-shop-feathers]` „🪶 N piórek”, opis („Piórka zdobywasz za zadania dnia i tygodnia oraz osiągnięcia. Gatunek sowy zmienia tylko jej wygląd.”) i trzy listy `ul.menu-list.menu-shop` (nagłówki `h4` 17 px): **Gatunki sów** (7 wierszy `li.menu-shop-row[data-shop-item="species:<id>"]`: głowa sowy w kolorach gatunku — `speciesSwatch(colors)` (od W4 = `owlSwatch(colors, "menu-shop-swatch")` ze wspólnego `shared/ui/swatch.js`, którego używa też Butik w Dziupli), inline SVG 44 × 44: uszka `dark`, głowa `body` r = 17, brzuszek `belly`, tarcza twarzy `face`, białe oczy z źrenicami, dziobek `beak`, kontur `#3b2f4a` — nazwa i opis; posiadany: chip `[data-species]` „Wybrana” / „Wybierz” z `aria-pressed`; nieposiadany: przycisk zakupu), **Stroje** (tylko jeszcze nieposiadane z cennika: ikona `COSMETICS[klucz].icon` 28 px, nazwa, „Sowa nosi go we wszystkich grach.”, przycisk zakupu; wszystkie kupione — „Masz już wszystkie stroje!”) i **Kózki** (🐐 „Dłuższe działanie kózek”, `small[data-goat-level]` „W Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach. Teraz: ×1,2 (poziom 1 z 3).”, przycisk następnego poziomu albo „Najwyżej!”). Przycisk zakupu `.menu-button.is-buy[data-buy="<id>"]` „🪶 cena” (`aria-label` „Kup: <nazwa> za N piórek”, nieaktywny przy za małym saldzie); za niski poziom Akademii — nieaktywny przycisk z kłódką „Poziom N”. Stuknięcie → okno „Kupić w Sowim Butiku?” („<Nazwa> za N piórek (masz M).”, „Anuluj” / „Kup”) → `buy(id)` → `onShop({ ok, reason, id, label })`, przebudowa zakładki, fokus na wierszu; wybór gatunku → `selectSpecies` → `onShop({ ok: true, id: "select:<id>" })` i przebudowa;
+5. **Sowi Butik** (od E9c; `section[data-owl-card="butik"]`, dopiero po wczytaniu chmury i z Akademią) — nagłówek „Sowi Butik” z saldem `small[data-shop-feathers]` „N piórek” (przed liczbą rysowane piórko `uiIcon("piorko", { inline: true })` — od 2026-12-06 zamiast 🪶), opis („Piórka zdobywasz za zadania dnia i tygodnia oraz osiągnięcia. Gatunek sowy zmienia tylko jej wygląd.”) i trzy listy `ul.menu-list.menu-shop` (nagłówki `h4` 17 px): **Gatunki sów** (7 wierszy `li.menu-shop-row[data-shop-item="species:<id>"]`: głowa sowy w kolorach gatunku — `speciesSwatch(colors)` (od W4 = `owlSwatch(colors, "menu-shop-swatch")` ze wspólnego `shared/ui/swatch.js`, którego używa też Butik w Dziupli), inline SVG 44 × 44: uszka `dark`, głowa `body` r = 17, brzuszek `belly`, tarcza twarzy `face`, białe oczy z źrenicami, dziobek `beak`, kontur `#3b2f4a` — nazwa i opis; posiadany: chip `[data-species]` „Wybrana” / „Wybierz” z `aria-pressed`; nieposiadany: przycisk zakupu), **Stroje** (tylko jeszcze nieposiadane z cennika: ikona `shopIcon("outfit:<klucz>")` z `shared/dziupla/butik-icons.js` (od 2026-12-06; wcześniej emoji `COSMETICS[klucz].icon`) 28 px, nazwa, „Sowa nosi go we wszystkich grach.”, przycisk zakupu; wszystkie kupione — „Masz już wszystkie stroje!”) i **Kózki** (rysowana główka kózki `shopIcon("kozki")` — do 2026-12-06 🐐 — „Dłuższe działanie kózek”, `small[data-goat-level]` „W Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach. Teraz: ×1,2 (poziom 1 z 3).”, przycisk następnego poziomu albo „Najwyżej!”). Przycisk zakupu `.menu-button.is-buy[data-buy="<id>"]` „cena” z rysowanym piórkiem (`aria-label` „Kup: <nazwa> za N piórek”, nieaktywny przy za małym saldzie); za niski poziom Akademii — nieaktywny przycisk z kłódką „Poziom N”. Stuknięcie → okno „Kupić w Sowim Butiku?” („<Nazwa> za N piórek (masz M).”, „Anuluj” / „Kup”) → `buy(id)` → `onShop({ ok, reason, id, label })`, przebudowa zakładki, fokus na wierszu; wybór gatunku → `selectSpecies` → `onShop({ ok: true, id: "select:<id>" })` i przebudowa;
 6. **rekordy** — dla każdej gry nazwa, `recordText` (przed wczytaniem „…”) i przycisk „Rekordy” `[data-records]` → okno „Rekordy — <nazwa>”: gry zręcznościowe — przy grze z trybami (`GAME_REGISTRY[].modes`, od E5d2 `sowa3`) najpierw chipy trybów (`[data-mode]`, „Tryb gry”, domyślnie pierwszy — „Kampania”, potem „Nieskończony”; rekordy i top 10 z `records(gra, poziom, tryb)` / `topRuns(gra, poziom, tryb)`, nagłówek „Top 10 — <tryb>, <poziom>”), chipy Chill / Arcade / Chaos (domyślnie Arcade), „Najlepszy wynik”, „Dystans” (Sowia Ucieczka) / „Wysokość” (Sowa w Chmurach), „Rozgrywki”, „Top 10 — <poziom>” z `SowieCloud.topRuns(gra, poziom)` (odczyt `sowiegry_gry/<gra>`; „Wczytuję…”, błąd — „Nie udało się wczytać wyników…”, pusto — „Brak rozgrywek na tym poziomie…”; wiersz: wynik, dystans / wysokość, data `pl-PL`); gry idle — pola podsumowania z `IDLE_SUMMARY` (Ogrody: „Liście w całej grze”, „Wielkie Przesadzania”, „Rozdział”; Łącz i Hoduj: „Odnowione pomieszczenia”, „Zamówienia sąsiadek”, „Hybrydy”, „Rekord Basenu Humbaka”; od M5 Sowie Trójki: „Najwyższy poziom”, „Gwiazdki”, „Poziomy na 3 gwiazdki”, „Najlepsze combo”, „Wyklute pisklęta”; od F9 Sowia Farma: „Dzień farmy”, „Zebrane plony”, „Sprzedane plony”, „Zarobione Dziupaki”, „Gatunki roślin”, „Zamówienia z tablicy”, „Przepędzone szkodniki”, „Ranga w Sowiogrodzie”, od K9 także „Najgłębszy poziom kopalni” (`mineBest`), „Wyprawy” (`mineRuns`), „Pokonani bossowie wypraw” (`bosses`), „Obronione kózki” (`goatsSaved`), „Skamieniałości w gablocie” (`fossils`); nad polami napis „Postęp tej gry zapisuje się w chmurze…”, a dla gry spoza `GAME_IDS` (`cloud.savesGame(id) === false` — Farma przed F9b) „Tu widać podsumowanie postępu. Pełny zapis tej gry w chmurze włączy się wkrótce.”);
 7. miejsce na **kartę instalacji** (`[data-install-slot="sowa"]`);
 8. **ustawienia** (`#ustawienia`, `tabindex="-1"`): suwaki „Głośność ogólna”, „Muzyka”, „Efekty dźwiękowe” (`.sowie-ui-slider`, `[data-volume]`, nieaktywne do wczytania dźwięku — `updateAudio()` włącza je bez przebudowy zakładki); przełączniki `.sowie-ui-toggle[data-setting]`: „Efekty (wstrząsy, cząsteczki)” (`reducedEffects` odwrotnie + klasa `sowie-reduced-effects`), „Wibracje” (`vibration`; dopisek „Ten telefon nie obsługuje wibracji.”, gdy brak `navigator.vibrate`), „Tryb Przytulny (wolniej, bez końca gry)” (`cozy`, dopisek „Na poziomie Chill w Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach.” — do E9e „Zadziała w nowych wersjach gier.”), „Komentarze sowy” (`quips`); od Analizy 6 (W6) pod przełącznikiem „Efekty” wybór **„Płynność”** (`qualityChoiceHtml(tryb, "menu-chip")`; tryb z `createQuality({ store: deviceQualityStore(cloud) })`, kliknięcie `[data-quality]` → `setMode` (zapis we wpisie urządzenia) i `markQualityChoice`; gry czytają wybór przy starcie); stan zapisu (`[data-save-state]`, długi opis); **„Powtórz samouczki we wszystkich grach”** (`[data-tutorials-reset]`, ikona `restart`; uwaga właściciela G1) → okno „Powtórzyć samouczki?” („Przy następnym wejściu do Sowiej Ucieczki, Sowich Torów, Sowy w Chmurach, nowych Sowich Ogrodów, Łącz i Hoduj i Sowich Trójek samouczek pokaże się jeszcze raz. Postęp i rekordy zostają.”) z „Anuluj” i „Powtórz” → `loadGame` dokumentów gier z `TUTORIAL_GAMES = ["runner", "sowa3", "jumper", "ogrody", "szklarnia", "trojki"]` (od M5 z `trojki`) (eksport `owl-tab.js`; najpierw wczytanie, żeby w pamięci nie został niepełny dokument), potem `updateGame(id, { tutorialDone: false })` dla każdej i `flush()`; napis przycisku „Samouczki wrócą przy następnym wejściu ✓” (gry z `tutorialDone: false` pokazują samouczek; nowe Ogrody i Łącz i Hoduj kasują wtedy `tutorialDone` w stanie i po samouczku zapisują `true`; Sowie Trójki czyszczą listę obejrzanych kart „Nowość” (`tutorial.seen`) i od razu zapisują `tutorialDone: true`; dawna Sowia Szklarnia pole ignoruje); **„Wyloguj to urządzenie”** (`[data-logout]`) → okno „Wylogować to urządzenie?” („Postęp zostaje w chmurze…”) z „Anuluj” i „Wyloguj” → `SowieCloud.lock()` (wysyła kolejkę, zapomina hasło na tym urządzeniu, przeładowuje stronę — pojawia się ekran hasła).
@@ -698,7 +699,7 @@ Od W4 importuje go też `shop.js`, więc razem z `rng.js` jest na liście `SHELL
 - `WYPLUFFKI_VERSION = 1`; `RARITY` — `rzadki` (`#4f8fe8`), `epicki` (`#9b5de5`), `legendarny` (`#f4b400`), `mityczny` („Mityczny Puch”, `rainbow`); `KINDS` — `skorka`, `stroj`, `slad`, `glos`, `taniec` (grupa `sowka`), `dziupla` (grupa `dziupla`), `trojki`, `farma` (grupa `gry`).
 - **`CATALOG`** (od 2026-12-03 89 rzeczy, w tym 27 Sowiej Farmy; zamrożone obiekty `{ id, kind, label, cena, rarity, text, … }`, `kind` = część `id` przed dwukropkiem): 9 skórek z paletą `colors` (`dark`, `body`, `face`, `belly`, `beak` — jak `OWL_PALETTE`) i wzorem `pattern` (`szron`, `poswiata`, `gwiazdki`, `duszek`, `tecza`, `iskierki`, `mityczny`), 9 kostiumów (w tym `stroj:nowicjusz` za 0 z `pakiet: "startowy"`), 6 śladów, 5 głosów, 4 tańce, 24 ozdoby Dziupli z `slot` (miejsce z Analizy 7, rozdz. 6.1; `dziupla:polka-4` i `polka-5` z `wyjatek: "polka"`, `dziupla:humbak-vip` za 0 z `vip: "humbak"`), 3 rzeczy do Sowich Trójek, 11 do Sowiej Farmy z `requires: "farma"` (od 2026-11-30 także `farma:nasiona-kalafior` — 10 nasion rośliny premium Kalafior, 199 Wypluffków, z `powtarzalny:
 true`; opis celowo nie wspomina o niespodziance — Kozim kalafiorze; od W8, 2026-12-02, narzędzia Farmy z `powtarzalny: true, paczka: 50` i nowy `farma:nawoz-wypluffkowy` „Wypluffkowy nawóz jakości” — 199, `paczka: 10`; sześć rzeczy Farmy działających w grze w `READY_IDS`; w sprzedaży dopiero, gdy Dziupla poda Butikowi grę `farma` — `createStore({ games })` z gier, dla których `cloud.savesGame(id)`, czyli od F9b; Farma odbiera zapasy sama — `SowiaFarma/docs/Documentation.md`, rozdz. 13; od 2026-12-03 dziesięć rzeczy kopalni Farmy z `powtarzalny: true` i nowym polem **`section: "kopalnia"`** (półka Butiku): `farma:mikstura-serduszek` „Mikstura serduszek ×3” (149, rzadki, `paczka: 3`), `farma:mikstura-wielka` „Wielka mikstura ×3” (299, epicki, 3), `farma:packa` „Packa na muchy” (249, epicki, 10 uderzeń), `farma:kapec` „Kapeć” (199, rzadki, 10 rzutów), `farma:miecz-swietlika` „Miecz Świetlika”, `farma:rozdzka-kometa` „Różdżka z kometą”, `farma:bicz-kometa` „Bicz z kometą” (399, epicki, 5 wypraw), `farma:klasa-astronautka` „Wyprawa: Sowa-Astronautka”, `farma:klasa-piratka` „Wyprawa: Sowa-Piratka”, `farma:klasa-ogrodniczka` „Wyprawa: Sowa-Ogrodniczka-Ninja” (149, legendarny, 1 wyprawa) — wszystkie w `READY_IDS`; Farma odbiera je do `adventure.mine` — `SowiaFarma/docs/Documentation.md`, rozdz. 9k). Ceny 149–2499 (Załącznik A analizy). `itemById(id)`.
-- **`PACKAGES`** — pakiety „Doładuj Wypluffki”: `startowy` (300 + `bonus: ["stroj:nowicjusz"]`, `raz: true`, „TYLKO RAZ!”, ~~3 × Hu-hu~~ 1 × Hu-hu), `garstka` 100, `kieszen` 550 („NAJPOPULARNIEJSZE”), `worek` 1200, `skrzynia` 2600 („NAJLEPSZA OFERTA”), `humbak` 6500 („DLA WIELORYBÓW 🐋”); pola `label`, `kwota`, `cena` (tekst z „Hu-hu”), `gratis`, `naklejka`. `packageById(id)`, `MAX_PENDING = 3` (najwyżej tyle próśb czeka naraz).
+- **`PACKAGES`** — pakiety „Doładuj Wypluffki”: `startowy` (300 + `bonus: ["stroj:nowicjusz"]`, `raz: true`, „TYLKO RAZ!”, ~~3 × Hu-hu~~ 1 × Hu-hu), `garstka` 100, `kieszen` 550 („NAJPOPULARNIEJSZE”), `worek` 1200, `skrzynia` 2600 („NAJLEPSZA OFERTA”), `humbak` 6500 („DLA WIELORYBÓW” i `naklejkaIkona: "wieloryb"` — rysowany humbak przy naklejce, od 2026-12-06 zamiast 🐋); pola `label`, `kwota`, `cena` (tekst z „Hu-hu”), `gratis`, `naklejka`, opcjonalnie `naklejkaIkona` (nazwa ikonki `uiIcon` z `butik-icons.js`, którą `doladuj.js` dopisuje za tekstem naklejki). `packageById(id)`, `MAX_PENDING = 3` (najwyżej tyle próśb czeka naraz).
 - **`TOPUP_SCENES`** (od 2026-11-29, uwaga W1f) — warianty obrazka „Sówka robi hu-hu na kozę” według kwoty prośby: `cichy` od 1 („Hu Hu”, skrzydła w dół, koza „Mee?”, łąka), `glosny` od 500 („HU HU!”, skrzydła poziomo, koza „MEEE?!”), `humbak` od 5000 („HU HU HU!”, zatoka, koza „MEEE!?”); `sceneFor(kwota)` → wariant (Garstka i Pakiet Startowy — cichy, Kieszeń, Worek, Skrzynia — głośny, Humbaczy Ładunek — z humbakiem). `KOZI_ADMIN` — `{ kto: "Kozi Admin", kogo: "Koziego Admina", komu: "Koziemu Adminowi" }`: w widoku gracza admin to zawsze „Kozi Admin”.
 - **`VIP_LEVELS`** — Sowi Klub `{ id, label, min, rewards }`: `plotka` Płotka (0), `sledz` Śledź (1000), `delfin` Delfin (5000), `humbak` Humbak (15 000 wydanych; nagroda `dziupla:humbak-vip`). Do 2026-11-29 poziomy miały pole `emoji` (🐟 🐠 🐬 🐋) — usunięte po uwadze właściciela („🐠” przypominało ozdobną rybę tropikalną, a nie śledzia); rysunki poziomów są w `shared/dziupla/art.js` (`VIP_ICONS`), a panel admina pisze sam tekst „VIP: Śledź”. `vipLevel(wydano)` → poziom z `index`, `next`, `brakuje`. `ownedIds(portfel)` → `Set` z kluczy `kupione` i nagród VIP osiągniętych poziomów.
 - `isForSale(rzecz, gry)` — cena > 0, nie z pakietu ani VIP, a rzecz z `requires` tylko, gdy gra jest na liście `gry`; `forSale(gry)`.
@@ -846,14 +847,9 @@ ma (decyzja właściciela). Nagłówek rozdziału i opis niżej zachowują nazwy
   z błyskiem i złotą gwiazdką), `windowSvg` (okrągłe okno z widokiem „Łąka”), `ceilingSvg` (lampa), `wardrobeSvg`
   (szafa z serduszkami), `vendingSvg` (Wypluffkomat — automat z kulkami), `cushionSvg`, `rugSvg`, `NAV_ICONS`
   (`brush`, `more`). To rysunki ozdób domyślnych; pozostałe ozdoby — etap D5 (najpierw obrazek do akceptacji).
-  Od 2026-12-06 także `PACKA_SVG` — ikonka kafelka „Packa na muchy” w Sowim Butiku (uwaga właściciela: emoji 🪰
-  wyglądało jak mucha): `<svg class="dz-icon-svg" viewBox="-4.5 -2.6 42 42">`, grupa obrócona `rotate(-28 20 20)`,
-  kontur `#3b2f4a` (zaokrąglone łączenia i końce); rączka — prostokąt x 17,5, y 21, 5 × 18, `rx` 2,3, `#e8465a`, kontur
-  2, z dwiema białymi kreskami (y 25 i 28,5, grubość 1, przezroczystość 0,7); siateczka — prostokąt x 9, y 2,
-  22 × 20, `rx` 4,5, `#f4c542`, kontur 2,4, z kratką (pionowe x 14,5 / 20 / 25,5 od y 4 do 20, poziome y 7 / 12 / 17
-  od x 11 do 29; grubość 1,2, przezroczystość 0,55) i białym błyskiem (elipsa 14; 5,6, 3 × 1,5, 0,7) — kolory jak
-  Packa w grze (`SowiaFarma/render/art/outfits.js`). CSS: `.dz-icon-svg { display: block; width: 1.2em; height:
-  1.2em }` (emoji rysuje się większe niż 1em, więc rysunek ma 1,2 em, żeby był tej samej wielkości).
+  Przez chwilę (K9, 2026-12-06) także `PACKA_SVG` — ikonka Packi na muchy w Sowim Butiku; jeszcze tego samego dnia
+  przeniesiona do `butik-icons.js` (`ITEMS["farma:packa"]`) razem ze wszystkimi ikonkami Butiku — rozdz. „Ikonki Sowiego
+  Butiku”.
 - **`plants.js`** — `POT` (26 × 20 jednostek, jak w Sowich Ogrodach), od 2026-11-29 `PLANT_EXTENT = { side: 48, top:
   106 }` (zasięg roślinki z doniczką w jednostkach skali — zmierzony dla wszystkich 81 roślinek półki w etapie 5
   z kołysaniem: najszersza Strelicja 45/44 od środka doniczki, najwyższa Palma 101 nad dnem; z zapasem) i
@@ -882,21 +878,21 @@ ma (decyzja właściciela). Nagłówek rozdziału i opis niżej zachowują nazwy
   kwotą, gratisem i „ceną” w hu-hu (Pakiet Startowy znika, gdy już wzięty albo jego bonus jest w portfelu), kolejka
   czekających próśb „(N/3)”, „Regulamin Sowiego Banku” (`REGULAMIN` — „§3 Kozi Admin ma zawsze rację.”); (2) **metoda
   płatności** — `METHODS`: tylko „Hu-hu na kozę”, karta i BLIK wyszarzone z napisem „Banki nie akceptują wypluffków”,
-  „Szyszki — wkrótce”; (3) **„Przetwarzanie płatności…”** — wirująca sówka i napisy `PROCESSING` co 650 ms (stuknięcie
+  „Szyszki — wkrótce”; (3) **„Przetwarzanie płatności…”** — wirująca sówka (`uiIcon("sowa")`, od 2026-12-06 zamiast 🦉) i napisy `PROCESSING` co 650 ms (stuknięcie
   pomija), w tym czasie `requestTopUp` z `wypluffki.js`; odmowa → `TOPUP_REASONS` (np. „Sowi Bank przetwarza Twoje
   poprzednie hu-hu. Koza musi odpocząć.”); (4) **dowód wpłaty** `[data-topup-proof]` (`data-scene`) — obrazek
   `sceneSvg(sceneFor(kwota), url, { cosmetic })` (warstwy atlasu w kolorach gatunku gracza — `partUrl` pobiera SVG,
   `recolorOwl`, data URL — strój z Garderoby, dorysowany otwarty dziobek; wariant cichy: „Hu Hu”, skrzydła w dół,
   koza mruga; głośny: „HU HU!”, skrzydła poziomo, fale, koza podskakuje; z humbakiem: zatoka, mokra koza), dane
-  (pakiet, kwota, zapłacono, kod `[data-topup-code]`, data, status „czeka na Koziego Admina ⏳” albo bez internetu
-  „zapisze się po powrocie internetu”), „📸 Zrób zrzut ekranu i wyślij go Koziemu Adminowi”, „Udostępnij obrazek”
+  (pakiet, kwota, zapłacono, kod `[data-topup-code]`, data, status „czeka na Koziego Admina” z rysowaną klepsydrą (`uiIcon("klepsydra", { inline: true })`) albo bez internetu
+  „zapisze się po powrocie internetu”), „Zrób zrzut ekranu i wyślij go Koziemu Adminowi” z rysowanym aparatem (`uiIcon("aparat", { inline: true })`), „Udostępnij obrazek”
   (`proofSvg` — cały dowód 600 × 760 → płótno 1200 × 1520 → PNG → `navigator.share` z plikiem, bez obsługi —
   pobranie pliku `sowi-bank-<kod>.png`) i „Gotowe”; dźwięk „hu-hu”. Cały dowód mieści się na ekranie 320 × 568.
 
 ### Szafa i Sowi Butik (etapy D3 i W4, 2026-11-29)
 
 Jeden sklep z dwiema walutami (Analiza 7b, rozdz. 5) i Szafa (Analiza 7, rozdz. 5) — **jedna logika** kafelków,
-zakupu i zakładania (`createStore` w `butik.js`). Każda rzecz ma dokładnie jedną walutę: 🪶 piórka (gatunki, stroje
+zakupu i zakładania (`createStore` w `butik.js`). Każda rzecz ma dokładnie jedną walutę: piórka (gatunki, stroje
 z Garderoby, dłuższe kózki — `shared/meta/shop.js`, bez zmian zasad) albo Wypluffki (katalog `wypluffki.js`, zapis
 w banku). Wszystko to tylko wygląd; rzeczy bez gotowej grafiki mają naklejkę „Wkrótce” i nie da się ich kupić.
 Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
@@ -907,12 +903,12 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   zamknięciu fokus wraca na `trigger`. `onEscape(close)` — wspólny stos: jeden nasłuch `keydown` na dokumencie,
   Escape zamyka tylko ostatnio otwarty arkusz (Butik → Doładuj); zwraca funkcję wyrejestrowującą.
 - **`butik.js`**:
-  - stałe: `SHOP_TABS` (Sówka, Dziupla, Gry, Wypluffki), `SHOP_FILTERS` (Wszystko, 🪶 Za piórka, Premium),
+  - stałe: `SHOP_TABS` (Sówka, Dziupla, Gry, Wypluffki), `SHOP_FILTERS` (Wszystko, Za piórka — z rysowanym piórkiem, pole `icon: "piorko"`, Premium),
     `SECTIONS` — działy `{ id, tab, wardrobe, label }`: `gatunki`, `skorki`, `stroje`, `kostiumy`, `slady`, `glosy`,
     `tance` (zakładka Sówka; w Szafie — zakładki `gatunki`, `skorki`, `stroje` (stroje i kostiumy), `slad`, `glos`,
-    `taniec`), `ozdoby`, `polka` (Dziupla), `kozki`, `trojki`, `farma`, od 2026-12-03 `kopalnia` „Sowia Farma · Kopalnia” (Gry; rzeczy z polem `section` katalogu trafiają na swoją półkę — `entry.section`, inaczej półka z rodzaju rzeczy; ikonki 🧪 ❤️, Packa — rysowana `PACKA_SVG` z `art.js` (od 2026-12-06; emoji 🪰 to sama mucha), 🩴 🗡️ ☄️ 🪢 🚀 🏴‍☠️ 🥷); ikonka może być tekstem SVG — `tileArt` wstawia ją do `.dz-tile-icon` jak emoji; ikonki kafelków bez grafiki (`ICONS` —
-    np. Kapelusz Pirata 🏴‍☠️, Kula Disco 🪩, ślady ✨💕🎶🎊🪶🌈; ozdoby według miejsca — `SLOT_ICONS`); `BUY_REASONS`
-    (komunikaty odmów, np. `offline` „Sowi Bank jest offline 📶 — spróbuj, gdy wróci zasięg.”, `brak-portfela`
+    `taniec`), `ozdoby`, `polka` (Dziupla), `kozki`, `trojki`, `farma`, od 2026-12-03 `kopalnia` „Sowia Farma · Kopalnia” (Gry; rzeczy z polem `section` katalogu trafiają na swoją półkę — `entry.section`, inaczej półka z rodzaju rzeczy; ); ikonki kafelków — od 2026-12-06 rysunki SVG `shopIcon(id, slot)` z `butik-icons.js` (rozdz. „Ikonki Sowiego
+    Butiku”; do 2026-12-06 emoji z map `ICONS` i `SLOT_ICONS`, usuniętych), `tileArt` wstawia je do `.dz-tile-icon`; `BUY_REASONS`
+    (komunikaty odmów, np. `offline` „Sowi Bank jest offline — spróbuj, gdy wróci zasięg.” (do 2026-12-06 z 📶), `brak-portfela`
     „…Poproś Koziego Admina o założenie konta.”, `wkrotce`); `KANTOR` („Kantor Sowiego Banku: Wypluffki → piórka —
     nieczynne. Piórka → Wypluffki — nieczynne. Sowa ma zasady.”); `HISTORY_KINDS` (Doładowanie, Korekta, Zwrot, Zakup);
   - `offerCountdown(nowMs)` → „GG:MM:SS” do północy UTC (dzień jak w zadaniach dnia Akademii);
@@ -925,10 +921,10 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
     `isReady`, skórka z paletą `skinColors`, ozdoba premium z miejscem `slot` (założona, gdy stoi w
     `profil.dziupla.placed`), skórka założona, gdy jest w `lookState`; od 2026-12-01 rzecz wielokrotna (`isRepeatable`)
     nigdy nie jest `owned` (nawet z wpisem w `kupione`) i ma dodatkowo `repeatable: true`, `pack` (sztuki na zakup),
-    `stockKey`, `stock` (sztuki w zapasie z `stockOf`); ikonki ruchów: `trojki:ruchy-5` ✋, `trojki:ruchy-15` 🎒;
+    `stockKey`, `stock` (sztuki w zapasie z `stockOf`); ikonki ruchów: `trojki:ruchy-5` — sakiewka, `trojki:ruchy-15` — worek (rysunki; do 2026-12-06 ✋ i 🎒);
   - `tileArt(kafelek)` — główka sowy `owlSwatch(colors, "dz-tile-swatch")` albo ikonka; **`tileButton(kafelek,
     { bankOnline })`** — „Założone” (`[data-wear]`, `aria-pressed="true"`, klasa `is-on`) / „Załóż” / „Masz ✓” /
-    „Wkrótce” (wyłączony) / „🔒 Poziom N” albo „🔒 Za misję” / cena z ikonką waluty `[data-buy]` (`aria-label` „Kup:
+    „Wkrótce” (wyłączony) / „Poziom N” albo „Za misję” z rysowaną kłódką `uiIcon("klodka", { inline: true })` / cena z ikonką waluty `[data-buy]` (`aria-label` „Kup:
     <nazwa> za <cena> piórek|Wypluffków”; za piórka bez pokrycia — wyłączony z „Brakuje N”; za Wypluffki wyłączony
     tylko przy banku offline — przy braku salda stuknięcie otwiera „Brakuje Ci…”); `tileHtml` — `article.dz-tile`
     (`is-rzadki|is-epicki|is-legendarny|is-mityczny` albo `is-piorka`, `is-owned`, `is-soon`, `data-tile`,
@@ -941,11 +937,11 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   - **`createStore({ cloud, academy, platform, sound, topUp, now, games, onChange })`** → `{ tiles(), tile(id),
     wallet(), bankOnline(), offerId(), purchase(id, trigger, { onDone }), wear(id), today(), message(), onChange }`:
     `purchase` — za piórka: okno „Kupić w Sowim Butiku?” → `buy()` z `shop.js` → dźwięk „zakup” → okno „Kupione
-    w Sowim Butiku! 🎉”; za Wypluffki: bank offline → komunikat, brak portfela → komunikat, saldo < cena → „Za mało
+    w Sowim Butiku!”; za Wypluffki: bank offline → komunikat, brak portfela → komunikat, saldo < cena → „Za mało
     Wypluffków”: „Brakuje Ci N Wypluffków. Może hu-hu na kozę?” [Nie teraz] [Doładuj → `topUp`], inaczej „Kupić za
     Wypluffki?” („…To tylko wygląd — w grach nic nie zmienia.”; rzecz wielokrotna — jej opis i „W zapasie masz: N.”)
     → nakładka `div.dz-buying` „Przetwarzanie… hu-hu”
-    (co najmniej 0,5 s, równolegle `buyItem`) → `bank.load()` → okno „Kupione! 🎉” z paragonem (numer = liczba
+    (co najmniej 0,5 s, równolegle `buyItem`) → `bank.load()` → okno „Kupione!” z paragonem (do 2026-12-06 tytuły okien kończyło 🎉) (numer = liczba
     rzeczy w `kupione` przed zakupem + 1); w oknie po zakupie rzecz do założenia ma [Później] [Załóż teraz] (ozdoba —
     „Postaw teraz”); `wear(id)` — gatunek `selectSpecies`, strój `cosmetics.selected`, skórka `selectLook` (ponowne
     stuknięcie założonej zdejmuje), ozdoba premium `placeDecor(profil, slot, id)` (zapis po 300 ms);
@@ -956,7 +952,7 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
     „Sowi Wieloryb”), wydano, „do poziomu X brakuje N”, pasek, lista poziomów, dopisek „Poziomy dają tylko wygląd…”;
   - **`openShop({ store, cloud, topUp, tab, offer, trigger, now })`** — arkusz „Sowi Butik” (`data-sheet="butik"`):
     pasek (piórka `[data-shop-feathers]`, saldo `[data-shop-saldo]` z „+” `[data-shop-topup]`, plakietka VIP),
-    ogłoszenie admina `[data-shop-announce]` („📣 …”), aktywna promocja `[data-shop-promo]`, przy banku offline
+    ogłoszenie admina `[data-shop-announce]` (tekst z rysowaną tubą `uiIcon("ogloszenie", { inline: true })`), aktywna promocja `[data-shop-promo]`, przy banku offline
     `.dz-shop-offline`, **oferta dnia** `section.dz-offer[data-shop-offer]` („OFERTA DNIA −N%” — N = rabat kafelka,
     odliczanie `[data-offer-timer]` co 1 s; po północy nowa oferta i „Oferta przedłużona! (jak zawsze)”), zakładki
     `[data-shop-tab]` (`role="tab"`, `aria-selected`), filtr waluty `[data-shop-filter]` (`aria-pressed`), działy
@@ -1020,6 +1016,238 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   działa; wybór w profilu (`shop.wyglad`, `cosmetics.selected`, `dziupla.placed`) gry czytają bez portfela, a Dziupla
   cofa wybór zwróconej rzeczy (`reconcileLooks`; ozdoby — `resolvePlaced` i tak pokazuje domyślną).
 
+### Ikonki Sowiego Butiku (2026-12-06)
+
+Uwaga właściciela: „Popraw wszystkie ikony w butiku, żeby to nie były zwykłe emoji tylko ikony SVG w stylu Sowiego
+Świata.” Od 2026-12-06 Sowi Butik (kafelki, filtry, pasek, przyciski, okna), Szafa (te same kafelki), Doładuj Wypluffki,
+Dekorator Dziupli (zakup ozdób za piórka, kłódki, „Premium”) i karta „Sowi Butik” w zakładce Sowa menu
+(`shared/menu/owl-tab.js`) nie mają już żadnego emoji — każda ikonka jest
+rysunkiem SVG wstawianym jako tekst (bez plików i bez pobrań). Rysunki są w jednym module
+**`shared/dziupla/butik-icons.js`** (ES, importuje tylko `OWL_PALETTE` z `shared/world/species.js`: `dark #8a5a3b`,
+`body #b07a52`, `face #e2b98f`, `belly #f3e3c8`, `beak #f59e3b`). Moduł jest w `SHELL` service workera (v21).
+
+**Styl wspólny.** Każda ikonka to `<svg class="dz-icon-svg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"
+stroke-linejoin="round" stroke-linecap="round">` (funkcja `iconSvg(body, { inline })`; przy `inline: true` klasa
+`dz-icon-svg is-inline`). Kontur zawsze `K = "#3b2f4a"` (funkcja `line(grubość = 2)` → `stroke="#3b2f4a"
+stroke-width="…"`), wypełnienia z palety, biały błysk na wypukłościach. Ikonka nie ma opisu (`aria-hidden`) — obok
+zawsze stoi nazwa rzeczy albo tekst przycisku. Liczby zaokrągla `r1(x) = Math.round(x × 100) / 100`. „Gruba kreska
+z kolorem” (gałązki, rączki, łuki) to zawsze dwie ścieżki o tym samym `d`: najpierw kontur `#3b2f4a` grubszy o ok. 2,
+potem kolor węższy.
+
+**`ICON_COLORS`** (eksport, zamrożony; w kodzie skrót `C`): `gold #f4c542`, `goldD #d99a1e`, `pink #ff6f91`, `pinkL
+#ffc2d1`, `rose #ff9fb2`, `red #e8465a`, `orange #ff9d4d`, `blue #4d9de0`, `sky #bfe9ff`, `ice #dff5fb`, `navy #2b2f5a`,
+`whale #3e5f8a`, `whaleL #c9d9ea`, `green #3fae6a`, `greenL #8fdcaa`, `violet #9b6ddb`, `violetD #5b3f8f`, `wood
+#c98a4f`, `woodD #a8743f`, `cream #fff6e3`, `straw #f2d48a`, `silver #d5dde6`, `silverD #8a97a6`, `cocoa #c9a27e`, `ink
+#2d2a3a`, `white #ffffff`.
+
+**Klocki rysunków** (funkcje prywatne, poza `owlHead`):
+
+- `shine(x, y, rx = 2,6, ry = 1,3, kąt = −25)` — biała elipsa obrócona `rotate(kąt x y)`, przezroczystość 0,8;
+- `starPath(cx, cy, r, inner = 0,45)` — gwiazdka: 10 wierzchołków co 36°, od −90°, na przemian promień r i r × 0,45;
+  `star(cx, cy, r, fill = gold, grubość = 1,3)` — ścieżka z konturem;
+- `sparkle(cx, cy, r, fill = gold, grubość = 1,1)` — błysk czteroramienny (jak ✨): cztery krzywe `Q` przez środek do
+  punktów góra–prawo–dół–lewo w odległości r;
+- `heart(cx, cy, s, fill = pink, grubość = 1,6)` — serduszko: od (cx, cy + 0,95 s) krzywą `C` przez (cx − 1,5 s,
+  cy − 0,05 s) i (cx − 0,85 s, cy − 1,25 s) do (cx, cy − 0,4 s), symetrycznie z prawej (szerokość ok. 2,6 s);
+- `note(x, y, fill = violet, skala = 1)` — nutka w `translate(x y) scale(skala)`: laseczka `M2.2 0 V-11` z chorągiewką
+  `Q6 -9 7.6 -5.6 Q5.4 -7.4 2.2 -7.6` (kontur 1,8, bez wypełnienia), główka — elipsa (0; 0,4) 3 × 2,3 obrócona −20°,
+  kontur 1,6;
+- `cloud(cx, cy, s = 1)` — biała chmurka (środek dołu w (cx, cy)), kontur 1,6 / s, żeby po skali miał zawsze 1,6;
+- `tile(x, y, rozmiar, fill, kąt = 0)` — kafelek z Sowich Trójek: kwadrat z `rx` = 0,28 rozmiaru, kontur 1,5, biały
+  błysk (elipsa w 0,33 / 0,3 rozmiaru, 0,16 × 0,09 rozmiaru, 0,8), cały obrócony wokół środka;
+- `flower(cx, cy, r, fill, środek = gold, płatki = 5)` — kółka-płatki r × 0,5 w odległości r × 0,62 (od −90°, co
+  360° / płatki; kontur 1,1) i środek r × 0,36 (kontur 1);
+- `fluffBall(cx, cy, r, fill = cocoa)` — puchata kulka Wypluffki (jak `WYPLUFFKA_SVG`): pięć kłębków r × 0,32
+  w odległości r × 0,95 pod kątami −90°, −30°, 30°, 150°, 210° (kontur 1,2), na nich kulka r (kontur 1,6) i biały błysk
+  (elipsa w (cx − 0,35 r, cy − 0,35 r), 0,3 r × 0,18 r, 0,85);
+- `feather(fill, prążki)` — piórko: chorągiewka `M9 33 Q7 21 16 13 Q24 6 35 4 Q34 13 28 20 Q24 25 19 26 L21 28 Q15 32
+  9 33 Z` (kontur 2), trzy prążki w kolorze `prążki` (grubość 2): `M15 17 Q19 19 21 23`, `M20 12 Q24 15 25 19`,
+  `M26 8 Q29 10 30 14`, stosina `M5 37 Q14 24 33 6` (kontur 1,8) i błysk (20; 10,5, 3 × 1,2, −35°);
+- **`owlHead(cx, cy, rozmiar, kolory = OWL_PALETTE)`** (eksport) — główka sowy jak `owlSwatch` (rysunek 44 × 44
+  przesunięty do kwadratu `rozmiar` o środku (cx, cy), skala `rozmiar / 44` zaokrąglona do 0,001): uszka `M9 15 L6 4
+  Q12 6 16 11 Z` i lustrzane (kolor `dark`, kontur 2,4), głowa — koło (22, 24) r 17 `body` (kontur 2,8), brzuszek —
+  elipsa (22, 35) 9 × 5,5 `belly`, tarcza twarzy `M22 17 C17 12 9 13 9 21 C9 28 17 30 22 26 C27 30 35 28 35 21 C35 13
+  27 12 22 17 Z` w kolorze `face`, oczy — białe koła (16, 21) i (28, 21) r 3,6 (kontur 1,6) ze źrenicami (16,6; 21,4)
+  i (28,6; 21,4) r 1,7, dziobek `M20 26 L24 26 L22 30 Z` `beak` (kontur 1,3), policzki — koła (12,5; 27) i (31,5; 27)
+  r 2,2 `#ff9fb2` (0,7);
+- `goatHead({ fill = "#fffaf2", horn = "#d9c7a0", ear = "#f3e3c8", inner = pinkL, muzzle = pinkL })` — główka kózki
+  z przodu: rogi (`M14.5 11 Q10 3.5 15 1.6 Q14.6 6 17.6 9.6 Z` i lustrzany), uszy — elipsy (8,6; 16) i (31,4; 16)
+  5,6 × 2,8 obrócone ±18°, bródka `M18.4 32 L20 38 L21.6 32 Z`, głowa `M12 13.5 Q12 8.6 20 8.6 Q28 8.6 28 13.5 L27.2 26
+  Q26.4 33.4 20 33.4 Q13.6 33.4 12.8 26 Z`, pyszczek — elipsa (20; 28,2) 5 × 3,6 (kontur 1,5) — wszystko z konturem 2;
+  wnętrza uszu 3 × 1,1 w kolorze `inner`, oczka (16,2; 18,6) i (23,8; 18,6) r 1,8 z białymi blikami r 0,6, nozdrza
+  (18,4; 28) i (21,6; 28) r 0,8, błysk (15,5; 12, 2,2 × 1);
+- `whale(x, y, skala = 0,86, { body = whale, belly = whaleL })` — humbak z boku (jak poziom VIP „Humbak”, patrzy
+  w lewo; rysunek 44 × 26 w `translate(x y) scale(skala)`): ciało z ogonem `M2.6 13 Q3.6 5.8 16 5.4 Q30 5 36 11 L42.4
+  6.4 Q42.8 12 40.2 14 Q42.8 16 42.4 21.4 L36 16.6 Q31 21 18 21 Q4.6 20.6 2.6 13 Z` (kontur 2,2), dwie bruzdy na
+  brzuchu (kolor `belly`, 1,3), długa płetwa `M17 16.8 Q16 23.4 9 24.6 Q12.2 21.2 13 16.8 Z` (`belly`, kontur 1,8),
+  oko — białe r 1,6 ze źrenicą r 0,9, odblask na grzbiecie (16; 8,4, 3,6 × 1,2, biały 0,55);
+- `pirateHat` — trójgraniasty kapelusz pirata w kwadracie 40 × 40: korona `M9.5 21 Q11 7 20 7 Q29 7 30.5 21 Z` i rondo
+  `M2 20 Q11 17 20 23 Q29 17 38 20 Q35 30 20 30.5 Q5 30 2 20 Z` (oba `ink`, kontur 2), złota lamówka (1,6), czaszka —
+  biały krzyż piszczeli (1,8) i biała główka (20, 14) r 3,6 z oczodołami r 0,9;
+- `roundWindow(widok)` — okrągłe okno Dziupli: niebo `sky` r 14, widok, szczeble `M20 6 V34 M6 20 H34` (`woodD`,
+  2,6), rama — okrąg r 15,6 `woodD` grubości 4 i dwa kontury r 17,8 (1,8) i r 13,6 (1,4);
+- `hollow(pień, otwór, dodatki)` — dziupla w pniu: pień `M5 38 Q9 30 9 18 Q9 5 20 4.5 Q31 5 31 18 Q31 30 35 38 Z`,
+  otwór — elipsa (20, 19) 7 × 9, dodatki, dwie kreski kory (1,2, przezroczystość 0,5);
+- `wardrobe(korpus, drzwi, dodatki)` — szafa: prostokąt 7, 4, 26 × 33, `rx` 4 i dwoje drzwi 9,4 × 27 (`rx` 2,4,
+  kontur 1,5) od x 10 i 20,6;
+- `frame(rama, obrazek)` — rama 4,5, 4,5, 31 × 31, `rx` 4 i niebo 10, 10, 20 × 20 (`rx` 2, kontur 1,6);
+- `shelf(liczba)` — półka: deska 2, 24, 36 × 5 (`wood`), wsporniki `woodD`; `liczba` doniczek równo na szerokości 30
+  od x 5 (trapezy `orange`, ostatnia `gold` — nowe miejsce) z zielonym łukiem kiełka; błysk (33, 8) r 4,4;
+- `rug(kolor, wzór)` — dywan w perspektywie: elipsa (20, 24) 18 × 11 i po trzy frędzle z każdej strony;
+- `teapot(kolor, kropki, dzióbek)` — czajniczek: ucho (dwie ścieżki, 5,4 i 2,8), dzióbek, korpus — elipsa (19,6; 25)
+  12,4 × 10, pokrywka z gałką `gold`, cztery kropki, błysk.
+
+**`ITEMS`** — rysunek dla każdej rzeczy (klucz = `id` z katalogu `CATALOG` w `shared/meta/wypluffki.js`, `outfit:<klucz>`
+dla strojów z `SowiePlatform.COSMETICS` albo `kozki`):
+
+- **Stroje za piórka** (kolory jak nakładki `assets/svg/garderoba/`): `outfit:none` — główka sowy (20, 21) 38;
+  `outfit:bow` — różowa kokarda (dwie pętle `C…` i dwa końce, złoty węzeł r 4,4, białe połyski); `outfit:glasses` —
+  dwa szkła 14,4 × 12, `rx` 5,4, `sky`, kontur 2,6, z mostkiem, zausznikami i białymi odblaskami; `outfit:flowerCrown`
+  — zielony wianek (elipsa 16 × 7,4: kontur 4,6 i zieleń 2,4), dwa listki `greenL`, siedem kwiatków `flower`
+  (róż, biel, pomarańcz); `outfit:gardenerHat` — słomkowy kapelusz `gold` z rondem 18 × 7, zieloną wstążką, prążkami
+  `goldD` i różowym kwiatkiem; `outfit:cap` — niebieska czapka z różowym daszkiem w prawo, szwy i różowy guzik;
+  `outfit:scarf` — różowy szalik z białymi paskami i frędzlami; `outfit:backpack` — plecak `rose` z szelką, klapą
+  i kieszenią `violet`, złotym zapięciem; `outfit:bubbleTrail` — cztery bańki `ice` (r 10, 6,4, 4,4, 3,2) z białymi
+  łukami; `outfit:crown` — złota korona z pięcioma zębami, opaską `goldD`, różowym klejnotem, kulkami na rogach,
+  niebieskim i zielonym kamieniem; `outfit:bowTie` — fioletowa muszka ze złotym węzłem; `outfit:headphones` — różowy
+  pałąk (kontur 6 i kolor 3) i nauszniki 9,4 × 15 z fioletowymi poduszkami; `outfit:beanie` — kremowa czapka
+  `#fffaf2` z zielonym paskiem, wywinięciem `green` z prążkami `#2f8a52` i pomponem r 5,2.
+- **Dłuższe kózki**: `kozki` — `goatHead()`.
+- **Kostiumy**: `stroj:pizama` — szlafmyca `sky` z niebieskimi prążkami, białym pomponem i białym otokiem oraz
+  fioletowe „Zz”; `stroj:pirat` — `pirateHat` przesunięty o 4 w dół; `stroj:koza` — główka sowy (20, 23) 34 w kolorach
+  kózki (`dark #f3e3c8`, `body #fffaf2`) z rogami `#d9c7a0` i uszami; `stroj:rycerz` — srebrny hełm z przyłbicą
+  `silverD`, szczelinami, nitami i czerwonym pióropuszem; `stroj:astronautka` — biały hełm r 15 z granatową szybą,
+  odblaskiem, gwiazdkami i złotym błyskiem, srebrny kołnierz, różowa antenka; `stroj:czarodziejka` — fioletowa
+  spiczasta czapka z rondem `violetD`, złotą opaską, gwiazdką i błyskami; `stroj:humbak` — `whale(1, 7,6)`;
+  `stroj:disco` — srebrna kula disco r 14 (siatka `silverD`, kolorowe lusterka różowe / niebieskie / złote) na
+  sznurku, błyski; `stroj:nowicjusz` — granatowy biret ze złotym chwostem.
+- **Ślady**: `slad:brokat` — trzy błyski (złoty r 10, różowy 5,4, `sky` 6,4) i złote drobinki; `slad:serduszka` — trzy
+  serduszka (`pink` 8,4, `rose` 5,6, `red` 3,6) z białym połyskiem; `slad:nutki` — fioletowa ósemka podwójna
+  z belką, niebieska nutka i błysk; `slad:konfetti` — paski, trójkąty i kółka w pięciu kolorach oraz zielone
+  serpentyny; `slad:zlote-piorka` — `feather(gold, goldD)`; `slad:tecza` — tęcza: najpierw łuk konturu `M10.2 30
+  A9.8 9.8 0 0 1 29.8 30` grubości 13,8, na nim cztery łuki grubości 3 (r 14 `red`, 11 `gold`, 8 `green`, 5 `blue`),
+  środek `sky` i dwie chmurki `cloud` (7,4; 34) i (32,6; 34).
+- **Głosy**: `glos:echo` — główka sowy (13, 21) 24 i trzy niebieskie fale (2,8 / 2,6 / 2,4; przezroczystość 1 / 0,6 /
+  0,3); `glos:bas` — drewniany głośnik z dwiema granatowymi membranami i fioletowymi falami; `glos:opera` — srebrny
+  mikrofon z czerwoną rączką i złotym pierścieniem (obrót 32°), nutka i błysk; `glos:8bit` — pikselowa sówka 8 × 8
+  (wiersze `10000001`, `11111111`, `13311331`, `13411431`, `11155111`, `12222221`, `12222221`, `01111110`; 1 = `body`,
+  2 = `belly`, 3 = biały, 4 = kontur, 5 = `beak`; kwadraty 4,5 co 4,4 od (2,4; 2,4)) na tle `violetD` 37,2 × 37,2,
+  `rx` 3 (na zielonym tle wyglądała jak postać z innej gry — tło zmienione na fiolet); `glos:mee-hu` — główka kózki
+  (skala 0,86) i dwie nutki (fiolet, róż).
+- **Tańce**: `taniec:radosc` — główka sowy w różowej czapeczce imprezowej ze złotym pomponem i konfetti;
+  `taniec:salto` — złota strzałka-okrąg (łuk r 12,4 z grotem) i mała główka sowy w środku; `taniec:klebek` — puchata
+  kula `face` z siedmioma kłębkami i spiralą `body`; `taniec:moonwalk` — złoty księżyc-rogal, czarny kapelusz `ink`
+  z białą wstążką i fioletowe kreski ruchu.
+- **Ozdoby premium Dziupli** (szkice — rysunki w pokoju w etapie D5): `dziupla:wyglad-disco` (pień `violet`, otwór
+  `navy` z kolorowymi kropkami), `dziupla:wyglad-kosmos` (pień `navy`, otwór `#1b1c3a` z planetą i gwiazdkami),
+  `dziupla:wyglad-zlota` (pień `gold`, otwór `goldD`, błyski) — `hollow`; `dziupla:okno-gory` (góry `cocoa`
+  z białymi czubkami i chmurką) i `dziupla:okno-wodospad` (zielone brzegi i tęczowy wodospad w czterech pasach
+  z pianą) — `roundWindow`; `dziupla:sufit-neon` — granatowa tabliczka `#2b2350` na dwóch linkach z neonem „HU”
+  (poświata różowa 5 px, 0,35 i jasna linia `#ffd6e1` 2,4) i serduszkiem; `dziupla:sufit-disco` — kula disco
+  (lusterka fioletowe i różowe) z promieniami; `dziupla:sufit-zyrandol` — złoty żyrandol: korpus, dwa ramiona
+  ze świecami `#fff3b0` i trzy kryształy `sky`; `dziupla:ramka-neon` — ciemna ramka z błękitną poświatą `#36d6f5`
+  i linią `#7fe9ff` oraz różowym serduszkiem; `dziupla:ramka-barok` — `frame(gold, …)` z pejzażem, słońcem `#fff3b0`
+  i ozdobami `goldD` w rogach i na bokach; `dziupla:polka-4` i `dziupla:polka-5` — `shelf(4)` / `shelf(5)`;
+  `dziupla:doniczki-zlote` — złota doniczka z obręczą `goldD`, trzy liście, biały błysk; `dziupla:pinezki-zlote` —
+  korkowa tablica `#d9a066` z kartką i trzema złotymi pinezkami; `dziupla:tablica-neon` — tablica z różową poświatą,
+  linią `#ffd6e1` i dwiema karteczkami; `dziupla:szafa-sejf` — srebrny sejf z pokrętłem, złotą rączką i nitami;
+  `dziupla:szafa-gwiazdy` — `wardrobe(navy, "#3a4078", …)` ze złotymi gwiazdkami i różowymi serduszkami-gałkami;
+  `dziupla:fotel-gamingowy` — czarny fotel `ink` z różowymi pasami i kółkami; `dziupla:tron` — złoty tron z czerwonym
+  oparciem i poduszką, niebieskim klejnotem; `dziupla:dywan-wypluffki` — `rug(cream, …)` z pięcioma kulkami `cocoa`
+  i przerywanym obrębieniem; `dziupla:dywan-vip` — rozwinięty czerwony chodnik ze złotymi pasami i zwiniętą rolką
+  (spirala `#b8323f`) oraz dwa złote słupki z fioletowym sznurem (pierwsza wersja wyglądała jak namiot);
+  `dziupla:pluszowa-wypluffka` — pluszowa kulka `cocoa` z oczkami, uśmiechem, rumieńcami, szwem i złotą gwiazdką;
+  `dziupla:zlota-koza` — złota główka kózki (`gold`, rogi `goldD`, pyszczek `#f8dd84`) z białym błyskiem;
+  `dziupla:humbak-vip` — jasny humbak (`#6f9bd1` / `#e3eef8`) w złotej koronie.
+- **Sowie Trójki**: `trojki:hustawka` — drewniana gałąź z listkami, linki i różowe siedzisko z serduszkiem;
+  `trojki:zlota-galaz` — gałązka `goldD` ze złotymi listkami i błyskami; `trojki:ramka-disco` — fioletowa plansza
+  z 3 × 3 kafelkami `tile` (róż, złoto, błękit, zieleń); `trojki:ruchy-5` — różowa sakiewka `rose` z fioletowym
+  sznurkiem i dwoma kafelkami (zamiast ✋); `trojki:ruchy-15` — słomkowy worek `straw` z czterema kafelkami i różową
+  gwiazdką (zamiast 🎒).
+- **Sowia Farma**: `farma:konewka-czajniczek` — `teapot(rose, białe kropki)` ze złotą sitką i niebieskimi kroplami;
+  `farma:konewka-humbak` — humbak z rurką-dzióbkiem, kroplami `sky` i uchwytem; `farma:motyka-zlota` — złote ostrze
+  na drewnianym trzonku ze srebrną skuwką (obrót 38°); `farma:sierp-ksiezyc` — złoty sierp-księżyc z uśmiechem
+  i rumieńcem na drewnianej rączce; `farma:nasiona-kalafior` — kremowa torebka nasion z ząbkowaną górą, kalafiorem
+  i nasionami; `farma:nawoz-wypluffkowy` — worek `#e9d6b0` z zieloną tasiemką i kulką Wypluffki (`fluffBall`)
+  z gwiazdką; `farma:strach-pirat` — drewniany krzyż, słoma `straw`, główka sowy w kapeluszu pirata z przepaską;
+  `farma:strach-robot` — srebrna głowa robota z antenką, błękitnymi oczami `#7fe9ff` i rumieńcami; `farma:galaz-zlota`
+  — gałąź ze złotymi liśćmi i fioletowymi „Zz”; `farma:kozka-maskotka` — kremowa główka kózki z różową kokardką;
+  `farma:dom-grzybek` — domek z czerwonym kapeluszem w białe kropki, drzwiami i okienkiem; `farma:fontanna-sowka` —
+  srebrna misa z wodą `sky`, kolumna i srebrna główka sowy, niebieskie strumienie; `farma:skrzynka-sowka` — skrzynka
+  na listy w kształcie główki sowy na słupku, z listem i serduszkiem; `farma:plot-teczowy` — dwie drewniane belki
+  i sześć sztachet z daszkiem (czerwień, pomarańcz, złoto, zieleń, błękit, fiolet); `farma:girlanda-swiatla` — linka
+  i pięć żarówek (róż, złoto, błękit, zieleń, fiolet) z poświatą 0,3 i srebrnymi oprawkami; `farma:tapeta-galaktyka`
+  — granatowa rolka z planetą, gwiazdkami i wałkiem `violetD`; `farma:dywan-teczowy` — `rug(red, …)` z czterema
+  współśrodkowymi elipsami (złoto, zieleń, błękit, fiolet).
+- **Sowia Farma · Kopalnia**: `farma:mikstura-serduszek` — okrągła butelka `#e8f7ff` z różowym płynem, białym
+  serduszkiem i korkiem `wood`; `farma:mikstura-wielka` — kolba z czerwonym płynem, złotym korkiem, białym
+  serduszkiem i gwiazdką; **`farma:packa`** — packa na muchy (uwaga z 2026-12-06: emoji 🪰 to sama mucha), cała
+  w `translate(-1.8 -1.2) scale(.95)` i obrócona `rotate(-28 20 20)`: rączka — prostokąt x 17,5, y 21, 5 × 18, `rx`
+  2,3, `red`, kontur 2, z dwiema białymi kreskami (y 25 i 28,5, grubość 1, 0,7); siateczka — prostokąt x 9, y 2,
+  22 × 20, `rx` 4,5, `gold`, kontur 2,4, z kratką (pionowe x 14,5 / 20 / 25,5 od y 4 do 20, poziome y 7 / 12 / 17
+  od x 11 do 29; grubość 1,2, 0,55) i białym błyskiem (14; 5,6, 3 × 1,5, 0,7) — kolory jak Packa w grze
+  (`SowiaFarma/render/art/outfits.js`); `farma:kapec` — fioletowy kapeć z różowym przodem i białym pomponem;
+  `farma:miecz-swietlika` — świecące ostrze `#f9f6c8` z poświatą `#fff27a`, złotym jelcem i głowicą (obrót 45°)
+  oraz świetlik `#d8f56a`; `farma:rozdzka-kometa` — fioletowa różdżka z dużą złotą gwiazdą i ogonem komety `sky`;
+  `farma:bicz-kometa` — drewniany bicz z rączką `violetD`, gwiazdką i smugami; `farma:klasa-astronautka` — główka
+  sowy w przezroczystym hełmie (`sky` 0,3) ze srebrnym kołnierzem; `farma:klasa-piratka` — główka sowy w kapeluszu
+  pirata z przepaską; `farma:klasa-ogrodniczka` — główka sowy z zieloną opaską ninja (białe szczeliny oczu, końce
+  opaski) i listkiem; `farma:lampa-humbak` — jasny humbak-lampa z poświatą `#fff3b0` i żarówką; `farma:helm-czajniczek`
+  — biały czajniczek-hełm z niebieskim wzorkiem, rondem `blue`, złotą gałką i paskiem; `farma:kapelusz-humbak` —
+  kapelusz `wood` / `woodD` z czarną wstążką i ogonem humbaka; `farma:kapelusz-galaktyka` — granatowa spiczasta
+  czapka z planetą i gwiazdkami; `farma:wagonik-rakieta` — srebrny wagonik z czerwoną górą, okienkiem, kołami,
+  płomieniem rakiety i lotkami.
+
+`SLOT_FALLBACK` — ozdoba Dziupli bez własnego rysunku (gdyby katalog urósł) dostaje rysunek swojego miejsca: `wyglad` →
+`dziupla:wyglad-zlota`, `okno` → `okno-gory`, `sufit` → `sufit-zyrandol`, `ramka` → `ramka-barok`, `polka` → `polka-4`,
+`doniczki` → `doniczki-zlote`, `pinezki` → `pinezki-zlote`, `tablica` → `tablica-neon`, `szafa` → `szafa-gwiazdy`,
+`miejsce` → `tron`, `dywan` → `dywan-wypluffki`, `zabawka` → `pluszowa-wypluffka`.
+
+**`UI`** — ikonki interfejsu: `piorko` — `feather(face, body)` (piórko Akademii w kolorach Sówki; waluta „piórka”),
+`klodka` — złota kłódka 24,8 × 20 z srebrnym kabłąkiem (5,6 / 2,8) i dziurką, `ogloszenie` — różowa tuba z fioletowym
+uchwytem, srebrną rączką i złotymi kreskami dźwięku, `klepsydra` — klepsydra z drewnianymi denkami, szkłem `#e8f7ff`
+i złotym piaskiem, `jajko` — kremowe jajko-niespodzianka z fioletowym zygzakiem, kropkami, gwiazdką i błyskiem,
+`reklama` — drewniany telewizor z antenkami, ekranem `sky` z różowym „play” i złotymi pokrętłami, `prezent` — różowe
+pudełko z wieczkiem `rose` i złotą wstążką z kokardą (ikonka zastępcza), `sowa` — `owlHead(20, 21, 38)`, `aparat` —
+fioletowy aparat z granatowym obiektywem w srebrnej oprawie i złotą lampą błyskową, `wieloryb` — `whale(1, 8)`, `blysk`
+— trzy błyski `sparkle` (złoty (17, 21) r 14, różowy (32, 8) r 5,4, `sky` (32,6; 31) r 4,2) z białym połyskiem
+(13,4; 15,6, 2,2 × 1, −45°) — „Premium” w Dekoratorze Dziupli.
+
+**Eksporty**: `shopIcon(id, slot = null)` → `iconSvg(ITEMS[id] ?? (slot && SLOT_FALLBACK[slot] ?
+ITEMS[SLOT_FALLBACK[slot]] : UI.prezent))` (nieznana rzecz — prezent); `uiIcon(nazwa, { inline })` → ikonka `UI` (nieznana — prezent); `hasShopIcon(id)`;
+`SHOP_ICON_IDS`, `UI_ICON_IDS` (klucze, do testów i podglądu); `owlHead`, `iconSvg`, `ICON_COLORS`.
+
+**Gdzie są ikonki** (wszystkie wcześniejsze emoji zastąpione):
+
+- `butik.js`: filtr „Za piórka” — `SHOP_FILTERS` ma pole `icon: "piorko"`, a chip rysuje `uiIcon(icon, { inline:
+  true })` przed nazwą (było „🪶 Za piórka”); kafelki strojów `shopIcon("outfit:<klucz>")` (było `entry.icon` z
+  `COSMETICS`), kózek `shopIcon("kozki")` (było 🐐), rzeczy z katalogu `shopIcon(entry.id, entry.slot)` (było `ICONS`
+  i `SLOT_ICONS` z emoji — oba usunięte); waluta piórek przy cenie `uiIcon("piorko", { inline: true })`; zastępczy
+  obrazek kafelka `uiIcon("prezent")`; przycisk „Poziom N” / „Za misję” z kłódką `uiIcon("klodka", { inline: true })`;
+  nakładka „Przetwarzanie… hu-hu” z kręcącą się `uiIcon("sowa")`; piórka w pasku; ogłoszenie admina z tubą
+  `ogloszenie`; kafelki „Na deser” — `jajko` i `reklama`; kolejka hu-hu z `klepsydra`; tytuły okien po zakupie
+  „Kupione w Sowim Butiku!” i „Kupione!” (bez 🎉); `BUY_REASONS.offline` „Sowi Bank jest offline — spróbuj, gdy wróci
+  zasięg.” (bez 📶);
+- `doladuj.js`: kolejka i status „czeka na Koziego Admina” z klepsydrą (było ⏳), „Przetwarzanie płatności…” z sówką
+  `uiIcon("sowa")` (było 🦉), „Zrób zrzut ekranu i wyślij go Koziemu Adminowi” z aparatem (było 📸), naklejka pakietu
+  z polem `naklejkaIkona` dostaje ikonkę za tekstem (Humbaczy Ładunek: „DLA WIELORYBÓW” + `wieloryb`, było 🐋);
+- `dekorator.js`: kłódki przy zablokowanych miejscach półki, przy roślinkach do zdobycia, przy zakrytych zdjęciach
+  (duża `uiIcon("klodka")` zamiast 🔒) i przy ozdobach „za granie” — `uiIcon("klodka", { inline: true })`; przycisk
+  „Kup” za piórka `[data-buy-decor]` z piórkiem (było 🪶); nagłówek działu „Premium” z błyskiem `uiIcon("blysk", {
+  inline: true })` (było „Premium ✨”);
+- `shared/meta/wypluffki.js`: `PACKAGES` — `humbak.naklejka = "DLA WIELORYBÓW"`, `naklejkaIkona: "wieloryb"`;
+- `shared/menu/owl-tab.js` (karta „Sowi Butik” w zakładce Sowa): saldo „N piórek” i przyciski zakupu z piórkiem
+  `uiIcon("piorko", { inline: true })` (było 🪶), stroje `shopIcon("outfit:<klucz>")`, kózki `shopIcon("kozki")`.
+
+**CSS**: `shared/dziupla/dziupla.css` — `.dz-icon-svg { display: block; width: 1.2em; height: 1.2em }` (na kafelku —
+wielkość dawnych emoji, które rysowały się większe niż 1em), `.dz-icon-svg.is-inline { display: inline-block; width:
+1.25em; height: 1.25em; vertical-align: -0.28em }` (w tekście), `.dz-topup-spinner .dz-icon-svg { width: 1em; height:
+1em }` (kręcąca się sówka); `shared/menu/menu.css` — `.menu-shop-icon .dz-icon-svg { display: block; width: 1.2em;
+height: 1.2em }` i ta sama reguła `.dz-icon-svg.is-inline`.
+
+Rysunek Packi był przez chwilę (K9) stałą `PACKA_SVG` w `shared/dziupla/art.js` — przeniesiony tu jako
+`ITEMS["farma:packa"]`, a `PACKA_SVG` usunięta.
+
 ### Dekorator Dziupli (etap D4, 2026-11-29)
 
 Analiza 7, rozdz. 6. Arkusz „Dekorator Dziupli” (`openSheet`, `data-sheet="dekorator"`) otwiera „Dekoruj” na dolnym
@@ -1043,8 +1271,8 @@ roślinkę / zmień roślinkę” — od razu wybór dla tego miejsca) i adres `
     nazwa, „Postaw” / „Stoi tu” `[data-pick]` albo kłódka z opisem, skąd roślinka (`shelfPlants().text`);
   - **obrazek** — odblokowane zdjęcia Galerii (miniatura `thumbUrl(zdjęcie, 400)`, tytuł, „Powieś” / „Wisi”), licznik
     „(odblokowane z wszystkich)”, „Pusto”, dopisek o odblokowywaniu w grach;
-  - **pozostałe miejsca** — „Pusto” (tylko gdzie wolno), „Za granie i za piórka” i „Premium ✨” (kafelek z ramką
-    legendarną): „Stoi tu” / „Postaw” `[data-pick]`, „🪶 cena” `[data-buy-decor]` (okno `store.confirm` „Kupić
+  - **pozostałe miejsca** — „Pusto” (tylko gdzie wolno), „Za granie i za piórka” i „Premium” z rysowanym błyskiem `uiIcon("blysk")` (do 2026-12-06 „Premium ✨”; kafelek z ramką
+    legendarną): „Stoi tu” / „Postaw” `[data-pick]`, „cena” z rysowanym piórkiem (do 2026-12-06 🪶) `[data-buy-decor]` (okno `store.confirm` „Kupić
     w Dekoratorze?” → `buyDecor`), „● cena” `[data-buy-premium]` (`store.purchase` — ten sam zakup co w Sowim Butiku,
     po nim „Postaw teraz”), „Wkrótce” (wyłączony) albo pasek postępu `.dz-decor-progress` (zielony `--monstera`);
     „Przywróć domyślne” `[data-pick-default]`;
@@ -1086,8 +1314,8 @@ Wszystkie dźwięki są syntezowane kodem (własna twórczość, CC0 — `assets
 - każda strona (menu, gry, Laboratorium) ma w `<head>`: `<link rel="manifest">`, ikonę SVG, `apple-touch-icon`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-title` „SowieGry” oraz skrypt `shared/pwa.js` po `password-gate.js`;
 - `shared/pwa.js` — po `load` rejestruje `sw.js` z katalogu głównego (zakres = cała strona) na `https` i `localhost`; błąd rejestracji to tylko `console.warn`; od E3 od razu przechwytuje `beforeinstallprompt` (`preventDefault`, zdarzenie zapamiętane — może przyjść, zanim wczyta się menu) i `appinstalled`; `window.SowiePwa` (zawsze, także bez service workera): `standalone()` — czy gra działa jako zainstalowana aplikacja (`display-mode: standalone` albo `navigator.standalone`), `canPrompt()` — czy przeglądarka pozwala zainstalować przyciskiem, `prompt()` → `"accepted"` / `"dismissed"` / `null` (systemowe okno instalacji; zdarzenie jednorazowe), `onInstallChange(słuchacz)` → odłączenie (słuchacz dostaje `true` po `beforeinstallprompt`, `false` po instalacji);
 - `sw.js` (katalog główny — service worker w `shared/` obejmowałby tylko ten katalog, a GitHub Pages nie pozwala ustawić nagłówka `Service-Worker-Allowed`):
-  - `VERSION = "sowiegry-v20"` (v20 — F9a, 2026-12-01: Dziupla importuje rysunki roślin Sowiej Farmy — w `SHELL` `SowiaFarma/config.js`, `SowiaFarma/data/plants.js`, `SowiaFarma/render/crops.js`, `SowiaFarma/render/art/kit.js`, `SowiaFarma/render/art/plants.js`; v19 — D4, 2026-11-29: `shared/dziupla/dekorator.js` w `SHELL`; v18 — 2026-11-29: Sowia Dziupla ekranem startowym — `index.html` to Dziupla, dawne menu `menu.html`; w `SHELL` także `menu.html`, `shared/dziupla/dziupla.css`, 10 modułów `shared/dziupla/` i to, co importują: `SowieOgrody/ogrod/config.js`, `SowieOgrody/ogrod/plants.js`, `LaczIHoduj/config.js`; v17 — W4, 2026-11-29: menu importuje `meta/wypluffki.js`, `engine/rng.js` i `ui/swatch.js`, dopisane do `SHELL`; v2 — E3a: `shared/meta/guides-data.js`; v3 — nowe menu E3; v4 — E4f: podmiana SowaRunner na Sowią Ucieczkę, nowe moduły `meta/progress-events.js` i `meta/missions.js`, a podniesienie wersji usuwa z telefonów stare pliki SowaRunner razem z `p5.js` ok. 5 MB; v5 — E5f: podmiana Sowa3 na Sowie Tory, podniesienie usuwa z pamięci telefonów stare pliki Sowa3; v6 — E6f: podmiana SowaJumper na Sowę w Chmurach; v7 — E7e: nowa odsłona Sowich Ogrodów, usunięte `SowieOgrody/script.js` i `style.css`; v8 — E8e: Łącz i Hoduj zamiast Sowiej Szklarni, usunięte `SowiaSzklarnia/script.js`, `style.css` i `shared/stable-panel.js`; v9 — E9a: usunięte dawne moduły interfejsu gier i ich pliki z listy `SHELL`; v10 — E9b: Sowia Akademia jako moduł `meta/academy.js` zamiast `sowie-academy.js`; v11 — E9c: `meta/shop.js`, `world/species.js` i 4 nowe stroje SVG; v12 — E10: wersja demo `demo.html`, `menu/demo.js`, `menu/demo.css`; v13 — Analiza 6: `engine/quality.js` i `engine/perf-meter.js` w grafie modułów menu; v14 — przeniesienie bazy do projektu `sowiegry-1e1f9` (nowy `config/firebase-config.js`); v15 — M5: Sowie Trójki w menu — zmienione moduły menu z listy `SHELL` (`menu/games.js`, `menu/owl-tab.js`, `meta/guides-data.js`, `meta/academy.js`, `owl-gallery.js`, `sowie-platform.js`, `sowie-cloud.js`) muszą trafić do telefonów od razu; v16 — Analiza 7b, W1–W2: nowy `sowie-cloud.js` z portfelem Wypluffków (`SowieCloud.bank`) i pomijanie adresów `/Admin/` — panel admina zawsze z sieci, nigdy z pamięci aplikacji) — jedna pamięć podręczna na wersję; przy aktywacji usuwane są stare `sowiegry-*`; **przy każdej zmianie listy lub strategii trzeba podnieść `VERSION`**;
-  - `SHELL` (127 plików — od v19 także `dziupla/dekorator.js`; od v18 Sowia Dziupla i `menu.html`; od W4 także `engine/rng.js`, `meta/wypluffki.js` i `ui/swatch.js`; od Analizy 6 także `engine/quality.js` i `engine/perf-meter.js`; od E9c także `meta/shop.js`, `world/species.js` i 4 nowe stroje, od E10 `demo.html`, `menu/demo.js` i `menu/demo.css`; od E9a bez dawnych modułów `game-enhancements.css`, `owl-gallery.css`, `sowie-core.js`, `notification-manager.js`, `game-guides.js`): `./`, `index.html`, `demo.html`, manifest, 6 ikon, obie czcionki Fredoka, `config/firebase-config.js`, style (`cute-ui.css`, `world/tokens.css`, `ui/ui.css`, `menu/menu.css`, `menu/demo.css`), skrypty klasyczne (`sowie-platform`, `sowie-cloud`, `password-gate`, `pwa`, `owl-gallery`; od E9b bez `sowie-academy`), **cały graf modułów ES menu i menu demo** (8 plików `shared/menu/` — od E10 także `demo.js`, `engine/assets, audio, loop, sprites, quality, perf-meter`, `meta/guides-data, academy, progress, progress-events, missions, shop`, `ui/guide-view, icons, modal, toasts`, `world/catalog, owl, species, tokens`), `assets/audio/audio.json` z czterema efektami menu (`klik`, `hu-hu`, `zakup`, `rekord`) i **52 pliki SVG postaci** z katalogu (`svgFiles(SPRITES)`) — menu rysuje postacie także przy pierwszym starcie bez zasięgu; kompletność pilnuje test jednostkowy (graf `import … from "./…"` od `shared/menu/menu.js`);
+  - `VERSION = "sowiegry-v21"` (v21 — 2026-12-06: rysowane ikonki Sowiego Butiku — w `SHELL` nowy `shared/dziupla/butik-icons.js`, który importują Butik, Doładuj, Dekorator i karta Butiku w zakładce Sowa menu; v20 — F9a, 2026-12-01: Dziupla importuje rysunki roślin Sowiej Farmy — w `SHELL` `SowiaFarma/config.js`, `SowiaFarma/data/plants.js`, `SowiaFarma/render/crops.js`, `SowiaFarma/render/art/kit.js`, `SowiaFarma/render/art/plants.js`; v19 — D4, 2026-11-29: `shared/dziupla/dekorator.js` w `SHELL`; v18 — 2026-11-29: Sowia Dziupla ekranem startowym — `index.html` to Dziupla, dawne menu `menu.html`; w `SHELL` także `menu.html`, `shared/dziupla/dziupla.css`, 10 modułów `shared/dziupla/` i to, co importują: `SowieOgrody/ogrod/config.js`, `SowieOgrody/ogrod/plants.js`, `LaczIHoduj/config.js`; v17 — W4, 2026-11-29: menu importuje `meta/wypluffki.js`, `engine/rng.js` i `ui/swatch.js`, dopisane do `SHELL`; v2 — E3a: `shared/meta/guides-data.js`; v3 — nowe menu E3; v4 — E4f: podmiana SowaRunner na Sowią Ucieczkę, nowe moduły `meta/progress-events.js` i `meta/missions.js`, a podniesienie wersji usuwa z telefonów stare pliki SowaRunner razem z `p5.js` ok. 5 MB; v5 — E5f: podmiana Sowa3 na Sowie Tory, podniesienie usuwa z pamięci telefonów stare pliki Sowa3; v6 — E6f: podmiana SowaJumper na Sowę w Chmurach; v7 — E7e: nowa odsłona Sowich Ogrodów, usunięte `SowieOgrody/script.js` i `style.css`; v8 — E8e: Łącz i Hoduj zamiast Sowiej Szklarni, usunięte `SowiaSzklarnia/script.js`, `style.css` i `shared/stable-panel.js`; v9 — E9a: usunięte dawne moduły interfejsu gier i ich pliki z listy `SHELL`; v10 — E9b: Sowia Akademia jako moduł `meta/academy.js` zamiast `sowie-academy.js`; v11 — E9c: `meta/shop.js`, `world/species.js` i 4 nowe stroje SVG; v12 — E10: wersja demo `demo.html`, `menu/demo.js`, `menu/demo.css`; v13 — Analiza 6: `engine/quality.js` i `engine/perf-meter.js` w grafie modułów menu; v14 — przeniesienie bazy do projektu `sowiegry-1e1f9` (nowy `config/firebase-config.js`); v15 — M5: Sowie Trójki w menu — zmienione moduły menu z listy `SHELL` (`menu/games.js`, `menu/owl-tab.js`, `meta/guides-data.js`, `meta/academy.js`, `owl-gallery.js`, `sowie-platform.js`, `sowie-cloud.js`) muszą trafić do telefonów od razu; v16 — Analiza 7b, W1–W2: nowy `sowie-cloud.js` z portfelem Wypluffków (`SowieCloud.bank`) i pomijanie adresów `/Admin/` — panel admina zawsze z sieci, nigdy z pamięci aplikacji) — jedna pamięć podręczna na wersję; przy aktywacji usuwane są stare `sowiegry-*`; **przy każdej zmianie listy lub strategii trzeba podnieść `VERSION`**;
+  - `SHELL` (133 pliki — od v21 także `dziupla/butik-icons.js`; od v20 5 modułów Sowiej Farmy dla roślinek na półce Dziupli; od v19 także `dziupla/dekorator.js`; od v18 Sowia Dziupla i `menu.html`; od W4 także `engine/rng.js`, `meta/wypluffki.js` i `ui/swatch.js`; od Analizy 6 także `engine/quality.js` i `engine/perf-meter.js`; od E9c także `meta/shop.js`, `world/species.js` i 4 nowe stroje, od E10 `demo.html`, `menu/demo.js` i `menu/demo.css`; od E9a bez dawnych modułów `game-enhancements.css`, `owl-gallery.css`, `sowie-core.js`, `notification-manager.js`, `game-guides.js`): `./`, `index.html`, `demo.html`, manifest, 6 ikon, obie czcionki Fredoka, `config/firebase-config.js`, style (`cute-ui.css`, `world/tokens.css`, `ui/ui.css`, `menu/menu.css`, `menu/demo.css`), skrypty klasyczne (`sowie-platform`, `sowie-cloud`, `password-gate`, `pwa`, `owl-gallery`; od E9b bez `sowie-academy`), **cały graf modułów ES menu i menu demo** (8 plików `shared/menu/` — od E10 także `demo.js`, `engine/assets, audio, loop, sprites, quality, perf-meter`, `meta/guides-data, academy, progress, progress-events, missions, shop`, `ui/guide-view, icons, modal, toasts`, `world/catalog, owl, species, tokens`), `assets/audio/audio.json` z czterema efektami menu (`klik`, `hu-hu`, `zakup`, `rekord`) i **52 pliki SVG postaci** z katalogu (`svgFiles(SPRITES)`) — menu rysuje postacie także przy pierwszym starcie bez zasięgu; kompletność pilnuje test jednostkowy (graf `import … from "./…"` od `shared/menu/menu.js`);
   - instalacja: `SHELL` z `cache: "reload"`, w tle pliki SDK Firebase 12.19.0 z gstatic (błąd nie blokuje instalacji), `skipWaiting`, przy aktywacji `clients.claim`;
   - pobieranie (tylko `GET`): strony i kod z tej domeny — **najpierw sieć** (aktualizacje z GitHub Pages od razu), przy braku sieci lub po 4 s — pamięć, a dla nawigacji bez kopii — ekran startowy `./` (od v18 Sowia Dziupla); obrazki, czcionki i dźwięki (`png, jpg, webp, gif, svg, ico, woff/woff2, mp3, ogg, wav`) oraz SDK z gstatic — **najpierw pamięć**; zapisywane są tylko odpowiedzi `ok` typu `basic`/`cors`; żądania do Firestore nie są obsługiwane (zapis offline robi SDK w IndexedDB);
   - gry trafiają do pamięci przy pierwszej wizycie (start bez zasięgu działa dla menu i gier już otwieranych);
@@ -1234,7 +1462,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `lacz.spec.js` (E8 — Łącz i Hoduj, od E8e gra „szklarnia”): opis w `LaczIHoduj/docs/Documentation.md`, rozdział „Testy” (tam też test jednostkowy `tests/unit/lacz-plansza.test.mjs` — m.in. to, że plansza nigdy nie blokuje się bez wyjścia).
 
-`dziupla.spec.js` (Analiza 7 D2 i 7b W3, emulator; od 2026-11-29 Dziupla pod `/` — ekran startowy): w dawnym menu `menu.html` odnośnik z domkiem `[data-menu-home]` i w ustawieniach „Wróć do Sowiej Dziupli” `[data-dziupla-home]` (oba `href="./"`; do 2026-11-29 „Wypróbuj Sowią Dziuplę” → `dziupla.html`); Dziupla w nowej karcie — 6 kart gier na tablicy (pierwsza „Graj” → `SowiaUcieczka/`), bez przewijania w bok, 3 miejsca na półce z Monsterą na 1., **dół płótna roślinki = górna krawędź deski (±1 px) i dół doniczki = dół płótna** (uwaga D1a), od 2026-11-29 **liście nie dotykają krawędzi płótna** (`touchesEdge` na półce, `plantTouchesEdge` na podłodze) i każda z 81 roślinek półki narysowana w płótnie o rozmiarze płótna półki ze skalą `fitPlantScale` (3 chwile kołysania) nie ma nieprzezroczystych pikseli w skrajnych kolumnach ani w górnym wierszu, stuknięcie Sówki zmienia dymek, „Dekoruj” (od D4 Dekorator: 18 miejsc na liście) i „Więcej” („Dawne menu z zakładkami” → `menu.html`, przycisk „Sowi Butik”); „Doładuj Wypluffki” z portfelem 500: 6 pakietów, karta i BLIK wyłączone z napisem „Banki nie akceptują wypluffków”, Kieszeń → dowód wpłaty w wariancie głośnym („HU HU!”), „czeka na Koziego Admina ⏳”, „wyślij go Koziemu Adminowi”, kod HU-XXXX-XX, cały dowód na ekranie (telefony w pionie), prośba w bazie; Garstka → wariant cichy „Hu Hu”; trzecia prośba przechodzi, czwarta — „Koza musi odpocząć”; bez błędów strony (od W4 Doładuj przez „+” `[data-dz-topup]`). **Sowi Butik (W4)** z portfelem 600 i ogłoszeniem: ulotka „OFERTA DNIA −20%” na tablicy → Butik z odliczaniem „kończy się za GG:MM:SS”, ogłoszenie „📣 …”, 4 zakładki, nic nie wystaje w bok; Kapelusz Pirata „Wkrótce” (wyłączony); Cukrowa Wata (299 albo 239 w ofercie dnia) → „Kupić za Wypluffki?” („To tylko wygląd…”) → paragon „Paragon nr 0001”, VAT, saldo po zakupie → „Załóż teraz” → `profil.shop.wyglad.skorka` w bazie, saldo w portfelu i na liczniku, kafelek „Założone”; Złota → „Za mało Wypluffków” („Brakuje Ci … Może hu-hu na kozę?”) → „Nie teraz”; zakładka Wypluffki: VIP „Płotka” i rysunek śledzia (`[data-vip-icon="sledz"]`, „Śledź”), wyciąg z zakupem Cukrowej Waty, Kantor („Sowa ma zasady.”), zamknięcie ✕. **Szafa (D3) i „wpłynęło…”** z portfelem z `ostatnieDoladowanie` (550, notka): okno „Sowi Bank: wpłynęło 550 Wypluffków! 🎉” z „Kozi Admin pisze: „…”” → `profil.shop.bank.widziane` w bazie; 100 piórek z Akademii → Szafa z dolnego paska (6 zakładek) → Puszczyk za piórka („Kupić w Sowim Butiku?” → „Kupione w Sowim Butiku! 🎉”) → „Założone”, podpis „Puszczyk”; Skórki → Cukrowa Wata „Załóż” → podpis „Skórka: Cukrowa Wata” i **różowe piksele `#f6b3d1` na podglądzie** (> 5%), „Bez skórki” → brak różu, `skorka: null` w bazie; ponowne wejście w nowej karcie — saldo 550, bez okienka; bez błędów strony. **Dekorator (D4)** z portfelem 1000: stuknięcie 2. miejsca na półce → „Półka — miejsce 2”, Monstera „Postaw” (Palma z kłódką) → „Stoi tu”, roślinka na 2. miejscu w pokoju i w `profil.dziupla.placed` w bazie; lista: 2. miejsce z Monsterą, 4. zablokowane („5. poziom Sowiej Akademii”); Dywan: Różowy „Stoi tu”, „W kózki” — „Wkrótce”, „Pusto” → brak dywanu, „Przywróć domyślne” → Różowy; Doniczki → Złote doniczki za Wypluffki (paragon) → „Postaw teraz” → `placed.doniczki` = `dziupla:doniczki-zlote`, „Stoi tu”; bez błędów strony.
+`dziupla.spec.js` (Analiza 7 D2 i 7b W3, emulator; od 2026-11-29 Dziupla pod `/` — ekran startowy): w dawnym menu `menu.html` odnośnik z domkiem `[data-menu-home]` i w ustawieniach „Wróć do Sowiej Dziupli” `[data-dziupla-home]` (oba `href="./"`; do 2026-11-29 „Wypróbuj Sowią Dziuplę” → `dziupla.html`); Dziupla w nowej karcie — 6 kart gier na tablicy (pierwsza „Graj” → `SowiaUcieczka/`), bez przewijania w bok, 3 miejsca na półce z Monsterą na 1., **dół płótna roślinki = górna krawędź deski (±1 px) i dół doniczki = dół płótna** (uwaga D1a), od 2026-11-29 **liście nie dotykają krawędzi płótna** (`touchesEdge` na półce, `plantTouchesEdge` na podłodze) i każda z 81 roślinek półki narysowana w płótnie o rozmiarze płótna półki ze skalą `fitPlantScale` (3 chwile kołysania) nie ma nieprzezroczystych pikseli w skrajnych kolumnach ani w górnym wierszu, stuknięcie Sówki zmienia dymek, „Dekoruj” (od D4 Dekorator: 18 miejsc na liście) i „Więcej” („Dawne menu z zakładkami” → `menu.html`, przycisk „Sowi Butik”); „Doładuj Wypluffki” z portfelem 500: 6 pakietów, karta i BLIK wyłączone z napisem „Banki nie akceptują wypluffków”, Kieszeń → dowód wpłaty w wariancie głośnym („HU HU!”), „czeka na Koziego Admina” z jedną rysowaną klepsydrą `dd .dz-icon-svg.is-inline` (od 2026-12-06 — bez ⏳), „wyślij go Koziemu Adminowi”, kod HU-XXXX-XX, cały dowód na ekranie (telefony w pionie), prośba w bazie; Garstka → wariant cichy „Hu Hu”; trzecia prośba przechodzi, czwarta — „Koza musi odpocząć”; bez błędów strony (od W4 Doładuj przez „+” `[data-dz-topup]`). **Sowi Butik (W4)** z portfelem 600 i ogłoszeniem: ulotka „OFERTA DNIA −20%” na tablicy → Butik z odliczaniem „kończy się za GG:MM:SS”, ogłoszenie z tekstem „Black Friday w Sowim Banku!” i jedną rysowaną tubą (od 2026-12-06 — bez 📣), 4 zakładki, nic nie wystaje w bok; Kapelusz Pirata „Wkrótce” (wyłączony); Cukrowa Wata (299 albo 239 w ofercie dnia) → „Kupić za Wypluffki?” („To tylko wygląd…”) → paragon „Paragon nr 0001”, VAT, saldo po zakupie → „Załóż teraz” → `profil.shop.wyglad.skorka` w bazie, saldo w portfelu i na liczniku, kafelek „Założone”; Złota → „Za mało Wypluffków” („Brakuje Ci … Może hu-hu na kozę?”) → „Nie teraz”; zakładka Wypluffki: VIP „Płotka” i rysunek śledzia (`[data-vip-icon="sledz"]`, „Śledź”), wyciąg z zakupem Cukrowej Waty, Kantor („Sowa ma zasady.”), zamknięcie ✕. **Szafa (D3) i „wpłynęło…”** z portfelem z `ostatnieDoladowanie` (550, notka): okno „Sowi Bank: wpłynęło 550 Wypluffków! 🎉” z „Kozi Admin pisze: „…”” → `profil.shop.bank.widziane` w bazie; 100 piórek z Akademii → Szafa z dolnego paska (6 zakładek) → Puszczyk za piórka („Kupić w Sowim Butiku?” → „Kupione w Sowim Butiku!”) → „Założone”, podpis „Puszczyk”; Skórki → Cukrowa Wata „Załóż” → podpis „Skórka: Cukrowa Wata” i **różowe piksele `#f6b3d1` na podglądzie** (> 5%), „Bez skórki” → brak różu, `skorka: null` w bazie; ponowne wejście w nowej karcie — saldo 550, bez okienka; bez błędów strony. **Dekorator (D4)** z portfelem 1000: stuknięcie 2. miejsca na półce → „Półka — miejsce 2”, Monstera „Postaw” (Palma z rysowaną kłódką `.dz-tile-rarity .dz-icon-svg.is-inline`, bez emoji 🔒 — od 2026-12-06) → „Stoi tu”, roślinka na 2. miejscu w pokoju i w `profil.dziupla.placed` w bazie; lista: 2. miejsce z Monsterą, 4. zablokowane („5. poziom Sowiej Akademii”); Dywan: Różowy „Stoi tu”, „W kózki” — „Wkrótce”, „Pusto” → brak dywanu, „Przywróć domyślne” → Różowy; Doniczki → Złote doniczki za Wypluffki (paragon) → „Postaw teraz” → `placed.doniczki` = `dziupla:doniczki-zlote`, „Stoi tu”; bez błędów strony.
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 
@@ -1253,8 +1481,8 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 - odnośnik `#jak-grac-sowa3` otwiera zakładkę i sekcję Sowich Torów w widoku; klawiatura na pasku zakładek (→, End, Home) z adresem `#galeria` i bez `#` dla „Gry”;
 - galeria: dwa cele Akademii (1500 m, 300 m) odblokowują zdjęcia → „3 / 58” (od M5; wcześniej 55 i 40), 3 „Nowe!”, 55 zablokowanych z kłódką i paskiem; przeglądarka: przesunięcie w lewo → „2 / 3”, w prawo → „1 / 3”, podwójne stuknięcie → powiększenie 2,5×, kolejne → 1×, przesunięcie w dół zamyka; zostaje 1 „Nowe!” (gesty jako zdarzenia `PointerEvent` na scenie — tak samo w Chromium i WebKit);
 - zakładka „Sowa”: przycisk ustawień w nagłówku otwiera zakładkę z fokusem na `#ustawienia`; „Kokardka” wybrana, „Okulary” zablokowane z podpowiedzią „Zbierz 20 liści monster (0 / 20)”; Tryb Przytulny, Efekty (klasa `sowie-reduced-effects`), suwak muzyki 0 → profil `{ cosmetics.selected: "bow", cozy: true, reducedEffects: true, volumeMusic: 0, music: false }`; okno „Rekordy — Sowia Ucieczka” z chipem Chaos; „Wyloguj to urządzenie” → „Anuluj” zostawia, „Wyloguj” przeładowuje stronę z ekranem hasła (`unlocked: false`); emulator: „Powtórz samouczki we wszystkich grach” → „Anuluj” zostawia, „Powtórz” — `tutorialDone: false` w dokumentach `runner`, `sowa3`, `jumper`, `ogrody`, Top 10 `runner` bez zmian;
-- zakładka „Sowa”, Sowi Butik (E9c): 100 piórek z nagrody testowej → „🪶 100 piórek”, Sówka wybrana, Uszatka „Poziom 3”, w garderobie „W Sowim Butiku za 80 piórek”, sówka w profilu rudobrązowa (ponad 15% „ciepłych” pikseli płótna: czerwony − niebieski > 60); zakup Puszczyka z oknem „Kupić w Sowim Butiku?” („Puszczyk za 40 piórek (masz 100).”) → „Kupione: Puszczyk!”, chip „Wybrana”, „🪶 60 piórek”, sówka w profilu szarobrązowa (poniżej 10% „ciepłych” pikseli — miara odporna na zarządzanie kolorem w WebKit); kózki: „Anuluj” nic nie zabiera, „Kup” → „Teraz: ×1,2 (poziom 1 z 3)”, poziom 2 nieaktywny; Korona nieaktywna, Muszka kupiona (znika z Butiku, odblokowana w garderobie), „🪶 0 piórek”; powrót do Sówki (znowu ponad 15% „ciepłych” pikseli); w profilu `shop` (`goatLevel` 1, gatunki, 3 zakupy), `bowTie` w garderobie, 0 piórek;
-- Sowi Butik, uwaga G3 (emulator): profil ze Śnieżną kupioną przed poprawką (wybrana), poziom 6, 200 piórek → komunikat „Przeprosiny za Sowi Butik”, „🪶 250 piórek”; zakup Płomykówki → chip „Wybrana”, „🪶 180 piórek”, w bazie po chwili `shop.species.selected` = `plomykowka` (nie po 30 s); ponowne wejście do menu w nowej karcie (ta sama pamięć bazy) — Płomykówka wybrana także po 1,5 s, Śnieżna „Wybierz”, „🪶 180 piórek” (przeprosiny tylko raz); w bazie 180 piórek, nagroda `przeprosiny:butik-2026-11`, zakup w dzienniku, `owned` = Sówka, Śnieżna, Płomykówka;
+- zakładka „Sowa”, Sowi Butik (E9c): 100 piórek z nagrody testowej → „100 piórek” (od 2026-12-06 przed liczbą rysowane piórko zamiast 🪶 — test sprawdza sam tekst), Sówka wybrana, Uszatka „Poziom 3”, w garderobie „W Sowim Butiku za 80 piórek”, sówka w profilu rudobrązowa (ponad 15% „ciepłych” pikseli płótna: czerwony − niebieski > 60); zakup Puszczyka z oknem „Kupić w Sowim Butiku?” („Puszczyk za 40 piórek (masz 100).”) → „Kupione: Puszczyk!”, chip „Wybrana”, „60 piórek”, sówka w profilu szarobrązowa (poniżej 10% „ciepłych” pikseli — miara odporna na zarządzanie kolorem w WebKit); kózki: „Anuluj” nic nie zabiera, „Kup” → „Teraz: ×1,2 (poziom 1 z 3)”, poziom 2 nieaktywny; Korona nieaktywna, Muszka kupiona (znika z Butiku, odblokowana w garderobie), „0 piórek”; powrót do Sówki (znowu ponad 15% „ciepłych” pikseli); w profilu `shop` (`goatLevel` 1, gatunki, 3 zakupy), `bowTie` w garderobie, 0 piórek;
+- Sowi Butik, uwaga G3 (emulator): profil ze Śnieżną kupioną przed poprawką (wybrana), poziom 6, 200 piórek → komunikat „Przeprosiny za Sowi Butik”, „250 piórek”; zakup Płomykówki → chip „Wybrana”, „180 piórek”, w bazie po chwili `shop.species.selected` = `plomykowka` (nie po 30 s); ponowne wejście do menu w nowej karcie (ta sama pamięć bazy) — Płomykówka wybrana także po 1,5 s, Śnieżna „Wybierz”, „180 piórek” (przeprosiny tylko raz); w bazie 180 piórek, nagroda `przeprosiny:butik-2026-11`, zakup w dzienniku, `owned` = Sówka, Śnieżna, Płomykówka;
 - zakładka „Sowa”, osiągnięcia (E9b): licznik „0 / 22” (od K9; od F9a — 18, od M5 — 15, wcześniej 13), „Zbieraczka liści” z postępem „0 / 1000”; `SowieAcademy.record("runner", "leaves", 1000, "add")` → „1 / 22”, „Zbieraczka liści” pierwsza na liście, `.is-done`, „Zdobyte!”, komunikat „Osiągnięcie: Zbieraczka liści”, w profilu `academy.version` 3, `achievements.zbieraczka`, nagroda `achievement:zbieraczka`, co najmniej 8 piórek;
 - emulator, uwaga G1: dokument `sowiegry/profil/sowiegry_gry/runner` z `tutorialDone: true` i top 10 → zakładka „Sowa” → „Powtórz samouczki we wszystkich grach” → okno „Powtórzyć samouczki?”: „Anuluj” zamyka bez zmian, „Powtórz” → `[data-tutorials-reset]` „Samouczki wrócą przy następnym wejściu”; po `flush` dokumenty `runner`, `sowa3`, `jumper`, `ogrody`, `szklarnia` i od M5 `trojki` mają `tutorialDone: false`, a reszta dokumentu (top 10) zostaje; bez błędów;
 - 320 × 568: w każdej zakładce brak przewijania w bok i żadnego przycisku, odnośnika, suwaka ani zakładki mniejszego niż 48 × 48 px (mierzone po zakończeniu animacji o skończonej długości — np. obrót nowego zdjęcia w Galerii trwa 0,9 s i w trakcie kafelek jest wizualnie wąski; nieskończone animacje tła są pomijane).
@@ -1448,6 +1676,17 @@ z miejscem `doniczki`, miejsce na półce bez zakładania, dokładnie jedna rzec
 (doładowanie z notką, zakup z nazwą rzeczy, „−499”, pusty wyciąg), `HISTORY_KINDS`, `KANTOR`; **„wpłynęło…”**
 (`topUpNotice` — brak portfela, czas 0, nowe doładowanie, tytuł; `markNoticeSeen` — zapis bez zmiany reszty
 `profil.shop`, nigdy wstecz), `flyerFor`.
+
+Od 2026-12-06 test „Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez emoji”: każda rzecz
+z `CATALOG` poza skórkami, każdy strój z `COSMETICS` (klucze czytane ze źródła `shared/sowie-platform.js`) i `kozki` mają
+własny rysunek (`hasShopIcon`); wszystkie kafelki `shopTiles` (z Farmą i Trójkami, ponad 80) — `tileArt` bez emoji,
+a bez palety sowy zaczyna się od `<span class="dz-tile-icon" aria-hidden="true"><svg class="dz-icon-svg" viewBox="0 0
+40 40" aria-hidden="true"`; `tileButton` (także z kłódką „Poziom 3”) bez emoji; Packa ma kolory `#f4c542` i `#e8465a`;
+każda ikonka `UI_ICON_IDS` w obu postaciach (`dz-icon-svg` i `dz-icon-svg is-inline`); etykiety `SHOP_FILTERS`
+„Wszystko”, „Za piórka”, „Premium”; ozdoba spoza listy (`dziupla:nowa-lampa`, miejsce `sufit`) = rysunek
+`dziupla:sufit-zyrandol`, nieznana rzecz = prezent; w kodzie (bez komentarzy) `butik.js`, `doladuj.js` i `dekorator.js`
+nie ma 🪶 🔒 📣 ⏳ 🦉 🥚 📺 🎁 🐐 📸 📶 🎉 ✨, a funkcja `shopCard` z `shared/menu/owl-tab.js` nie ma żadnego emoji.
+(Zastąpił test K9 samej ikonki Packi.)
 
 ### Testy galerii (`tests/unit/owl-gallery.test.mjs`, uzupełnienie E3)
 

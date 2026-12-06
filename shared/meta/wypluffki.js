@@ -607,7 +607,9 @@ export const PACKAGES = Object.freeze([
     label: "Humbaczy Ładunek",
     kwota: 6500,
     cena: "Hu-hu w duecie z humbakiem",
-    naklejka: "DLA WIELORYBÓW 🐋",
+    naklejka: "DLA WIELORYBÓW",
+    // Rysowany humbak przy naklejce (shared/dziupla/butik-icons.js — od 2026-12-06 zamiast emoji 🐋).
+    naklejkaIkona: "wieloryb",
     bonus: [],
   }),
 ]);

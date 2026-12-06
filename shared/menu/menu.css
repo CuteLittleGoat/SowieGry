@@ -950,6 +950,21 @@ body.menu.has-photo {
   font-size: 28px;
 }
 
+/* Rysowane ikonki Butiku (shared/dziupla/butik-icons.js — od 2026-12-06 zamiast emoji): strój i kózki 1,2 em,
+   piórko przy cenie i liczbie piórek — w tekście. */
+.menu-shop-icon .dz-icon-svg {
+  display: block;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.dz-icon-svg.is-inline {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.28em;
+}
+
 .menu-shop-row .menu-button {
   min-width: 88px;
 }

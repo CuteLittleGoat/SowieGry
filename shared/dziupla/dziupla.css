@@ -1382,11 +1382,25 @@ body.dziupla {
   line-height: 1;
 }
 
-/* Rysowana ikonka rzeczy (np. Packa na muchy) — wielkość jak emoji kafelka (emoji rysuje się większe niż 1em). */
+/* Rysowane ikonki Sowiego Butiku (shared/dziupla/butik-icons.js, od 2026-12-06 zamiast emoji) — na kafelku 1,2 em
+   (jak dawne emoji, które rysowało się większe niż 1em); w tekście (`is-inline`: piórko przy cenie, kłódka, ogłoszenie,
+   klepsydra) — wysokość wiersza; w kręcącej się sówce „Przetwarzanie…” — 1 em. */
 .dz-icon-svg {
   display: block;
   width: 1.2em;
   height: 1.2em;
+}
+
+.dz-icon-svg.is-inline {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.28em;
+}
+
+.dz-topup-spinner .dz-icon-svg {
+  width: 1em;
+  height: 1em;
 }
 
 .dz-tile-name {

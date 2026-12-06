@@ -1,9 +1,11 @@
-// Sowi Butik w Sowiej Dziupli (Analiza 7b, rozdz. 5 i 11; etap W4) — jeden sklep, dwie waluty. Za 🪶 piórka: gatunki
+// Sowi Butik w Sowiej Dziupli (Analiza 7b, rozdz. 5 i 11; etap W4) — jeden sklep, dwie waluty. Za piórka: gatunki
 // sów, stroje i dłuższe kózki (shared/meta/shop.js — ta sama logika co w zakładce „Sowa” menu). Za Wypluffki: skórki,
 // kostiumy, ślady, głosy, tańce, ozdoby premium Dziupli i rzeczy do gier (shared/meta/wypluffki.js, zapis w banku —
 // `cloud.bank`). Każda rzecz ma dokładnie jedną walutę; wszystko to wygląd — poza wyjątkami z decyzji właściciela
 // (Analiza 7b, rozdz. 10), np. od 2026-12-01 ruchami do trybu bez końca Sowich Trójek. Rzecz bez gotowej grafiki ma
 // naklejkę „Wkrótce” (`isReady`). Parodia, ale bez natręctwa: żadnych okienek w grach — Butik otwiera tylko gracz.
+// Od 2026-12-06 wszystkie ikonki Butiku są rysowane (SVG w stylu Sowiego Świata, shared/dziupla/butik-icons.js) —
+// bez emoji (uwaga właściciela).
 // Rzeczy wielokrotne (`powtarzalny` — zapasy w portfelu, rozdz. 12.5) nigdy nie są „Masz ✓”: kafelek pokazuje,
 // ile sztuk jest w zapasie, a przycisk „Kup” zostaje.
 //
@@ -38,7 +40,8 @@ import {
 import { openModal } from "../ui/modal.js";
 import { owlSwatch } from "../ui/swatch.js";
 import { SPECIES } from "../world/species.js";
-import { PACKA_SVG, WYPLUFFKA_SVG, vipIcon } from "./art.js";
+import { WYPLUFFKA_SVG, vipIcon } from "./art.js";
+import { shopIcon, uiIcon } from "./butik-icons.js";
 import { REGULAMIN } from "./doladuj.js";
 import { normalizeDziupla, placeDecor } from "./state.js";
 import { openSheet } from "./sheet.js";
@@ -71,7 +74,7 @@ export const SHOP_TABS = Object.freeze([
 // Filtr kafelków według waluty.
 export const SHOP_FILTERS = Object.freeze([
   { id: "wszystko", label: "Wszystko" },
-  { id: "piorka", label: "🪶 Za piórka" },
+  { id: "piorka", label: "Za piórka", icon: "piorko" },
   { id: "wypluffki", label: "Premium" },
 ]);
 
@@ -101,96 +104,13 @@ const SECTION_OF_KIND = Object.freeze({
   farma: "farma",
 });
 
-// Obrazki kafelków bez własnej grafiki (do etapu W5 — grafiki premium).
-const ICONS = Object.freeze({
-  "stroj:pizama": "🛌",
-  "stroj:pirat": "🏴‍☠️",
-  "stroj:koza": "🐐",
-  "stroj:rycerz": "🛡️",
-  "stroj:astronautka": "🚀",
-  "stroj:czarodziejka": "🪄",
-  "stroj:humbak": "🐋",
-  "stroj:disco": "🪩",
-  "stroj:nowicjusz": "🎓",
-  "slad:brokat": "✨",
-  "slad:serduszka": "💕",
-  "slad:nutki": "🎶",
-  "slad:konfetti": "🎊",
-  "slad:zlote-piorka": "🪶",
-  "slad:tecza": "🌈",
-  "glos:echo": "🔁",
-  "glos:bas": "🔊",
-  "glos:opera": "🎤",
-  "glos:8bit": "👾",
-  "glos:mee-hu": "🐐",
-  "taniec:radosc": "🥳",
-  "taniec:salto": "🤸",
-  "taniec:klebek": "🧶",
-  "taniec:moonwalk": "🕺",
-  "trojki:hustawka": "🎠",
-  "trojki:zlota-galaz": "🌿",
-  "trojki:ramka-disco": "🪩",
-  "trojki:ruchy-5": "✋",
-  "trojki:ruchy-15": "🎒",
-  // Sowia Farma (W8 — w sprzedaży z zapisem Farmy).
-  "farma:konewka-czajniczek": "🫖",
-  "farma:konewka-humbak": "🐋",
-  "farma:motyka-zlota": "⛏️",
-  "farma:sierp-ksiezyc": "🌙",
-  "farma:nasiona-kalafior": "🌱",
-  "farma:nawoz-wypluffkowy": "✨",
-  "farma:strach-pirat": "🏴‍☠️",
-  "farma:strach-robot": "🤖",
-  "farma:galaz-zlota": "🌿",
-  "farma:kozka-maskotka": "🐐",
-  "farma:dom-grzybek": "🍄",
-  "farma:fontanna-sowka": "⛲",
-  "farma:skrzynka-sowka": "📮",
-  "farma:plot-teczowy": "🌈",
-  "farma:girlanda-swiatla": "💡",
-  "farma:tapeta-galaktyka": "🌌",
-  "farma:dywan-teczowy": "🧶",
-  // Sowia Farma · Kopalnia (K8 i klasy premium).
-  "farma:mikstura-serduszek": "🧪",
-  "farma:mikstura-wielka": "❤️",
-  // Packa — rysowana (emoji 🪰 to sama mucha; uwaga właściciela z 2026-12-06).
-  "farma:packa": PACKA_SVG,
-  "farma:kapec": "🩴",
-  "farma:miecz-swietlika": "🗡️",
-  "farma:rozdzka-kometa": "☄️",
-  "farma:bicz-kometa": "🪢",
-  "farma:klasa-astronautka": "🚀",
-  "farma:klasa-piratka": "🏴‍☠️",
-  "farma:klasa-ogrodniczka": "🥷",
-  // Wygląd w kopalni (K8).
-  "farma:lampa-humbak": "🐋",
-  "farma:helm-czajniczek": "🫖",
-  "farma:kapelusz-humbak": "🤠",
-  "farma:kapelusz-galaktyka": "🌌",
-  "farma:wagonik-rakieta": "🚀",
-});
-const SLOT_ICONS = Object.freeze({
-  wyglad: "🏠",
-  okno: "🪟",
-  sufit: "💡",
-  ramka: "🖼️",
-  polka: "🪴",
-  doniczki: "🪴",
-  pinezki: "📌",
-  tablica: "📋",
-  szafa: "🚪",
-  miejsce: "🪑",
-  dywan: "🧶",
-  zabawka: "🧸",
-});
-
 // Komunikaty powodów odmowy zakupu.
 export const BUY_REASONS = Object.freeze({
   owned: "Masz już tę rzecz.",
   level: "Ta rzecz odblokuje się na wyższym poziomie Sowiej Akademii.",
   feathers: "Za mało piórek. Piórka zdobywasz za zadania dnia i tygodnia oraz osiągnięcia.",
   saldo: "Za mało Wypluffków.",
-  offline: "Sowi Bank jest offline 📶 — spróbuj, gdy wróci zasięg.",
+  offline: "Sowi Bank jest offline — spróbuj, gdy wróci zasięg.",
   "brak-portfela": `Sowi Bank nie ma jeszcze Twojego konta. Poproś ${KOZI_ADMIN.kogo} o założenie konta.`,
   wkrotce: "Ta rzecz będzie w Butiku wkrótce.",
   zapas: "W zapasie nie ma już tylu sztuk.",
@@ -283,7 +203,7 @@ export function shopTiles({
       level: 1,
       affordable: !isOwned && price > 0 && offer.feathers >= price,
       missing: isOwned ? 0 : Math.max(0, price - offer.feathers),
-      icon: entry.icon || "🎁",
+      icon: shopIcon(`outfit:${key}`),
     });
   }
   if (offer.goat.next) {
@@ -301,7 +221,7 @@ export function shopTiles({
       wearable: false,
       ready: true,
       missing: Math.max(0, next.price - offer.feathers),
-      icon: "🐐",
+      icon: shopIcon("kozki"),
     });
   }
 
@@ -338,7 +258,7 @@ export function shopTiles({
       affordable: !isOwned && saldo >= price.cena,
       missing: isOwned ? 0 : Math.max(0, price.cena - saldo),
       colors: entry.kind === "skorka" ? skinColors(entry, dayKey) : null,
-      icon: ICONS[entry.id] || SLOT_ICONS[entry.slot] || "✨",
+      icon: shopIcon(entry.id, entry.slot),
       repeatable,
       pack: repeatable ? packSize(entry) : 0,
       stockKey: repeatable ? stockKey(entry) : null,
@@ -348,7 +268,7 @@ export function shopTiles({
   return tiles;
 }
 
-const currencyIcon = (currency) => (currency === "piorka" ? "🪶" : WYPLUFFKA_SVG);
+const currencyIcon = (currency) => (currency === "piorka" ? uiIcon("piorko", { inline: true }) : WYPLUFFKA_SVG);
 const currencyName = (currency, price) => {
   if (currency === "piorka") return "piórek";
   return price === 1 ? "Wypluffka" : "Wypluffków";
@@ -357,7 +277,7 @@ const currencyName = (currency, price) => {
 /** Obrazek kafelka: głowa sowy w kolorach (gatunek, skórka) albo ikonka. */
 export function tileArt(tile) {
   if (tile.colors) return owlSwatch(tile.colors, "dz-tile-swatch");
-  return `<span class="dz-tile-icon" aria-hidden="true">${tile.icon || "🎁"}</span>`;
+  return `<span class="dz-tile-icon" aria-hidden="true">${tile.icon || uiIcon("prezent")}</span>`;
 }
 
 /**
@@ -375,7 +295,7 @@ export function tileButton(tile, { bankOnline = true } = {}) {
   if (!tile.ready) return `<button type="button" class="dz-tile-button" disabled>Wkrótce</button>`;
   if (tile.locked) {
     const label = tile.price ? `Poziom ${tile.level}` : "Za misję";
-    return `<button type="button" class="dz-tile-button" disabled>🔒 ${label}</button>`;
+    return `<button type="button" class="dz-tile-button" disabled>${uiIcon("klodka", { inline: true })} ${label}</button>`;
   }
   const offline = tile.currency === "wypluffki" && !bankOnline;
   const short = tile.currency === "piorka" && !tile.affordable;
@@ -527,7 +447,7 @@ export function createStore({
     const content = receipt ? node(receipt) : `${entry.label} — kupione!`;
     const canWear = entry.wearable && entry.owned && !entry.selected;
     openModal({
-      title: receipt ? "Kupione! 🎉" : "Kupione w Sowim Butiku! 🎉",
+      title: receipt ? "Kupione!" : "Kupione w Sowim Butiku!",
       content,
       className: receipt ? "is-receipt" : "",
       actions: canWear
@@ -580,7 +500,7 @@ export function createStore({
 
   function processing() {
     const overlay = node(`<div class="dz-buying" role="status" aria-live="polite">
-        <span class="dz-topup-spinner" aria-hidden="true">🦉</span><p>Przetwarzanie… hu-hu</p></div>`);
+        <span class="dz-topup-spinner" aria-hidden="true">${uiIcon("sowa")}</span><p>Przetwarzanie… hu-hu</p></div>`);
     document.body.appendChild(overlay);
     return () => overlay.remove();
   }
@@ -732,12 +652,12 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
     const vip = vipLevel(wallet?.wydano || 0);
     const promo = activePromo(wallet, clock());
     return `<div class="dz-shop-bar">
-        <span class="dz-pill" data-shop-feathers aria-label="Piórka">🪶 <strong>${formatNumber(feathers)}</strong></span>
+        <span class="dz-pill" data-shop-feathers aria-label="Piórka">${uiIcon("piorko", { inline: true })} <strong>${formatNumber(feathers)}</strong></span>
         <span class="dz-pill dz-pill-wypluffki" data-vip="${vip.id}"><span aria-label="Wypluffki">${WYPLUFFKA_SVG} <strong data-shop-saldo>${wallet ? formatNumber(wallet.saldo) : "–"}</strong></span>
           <button type="button" class="dz-plus" data-shop-topup aria-label="Doładuj Wypluffki">+</button></span>
         <span class="dz-vip-badge" title="Sowi Klub">${vipIcon(vip.id)} ${vip.label}</span>
       </div>
-      ${wallet?.ogloszenie ? `<p class="dz-shop-announce" data-shop-announce>📣 ${escapeHtml(wallet.ogloszenie)}</p>` : ""}
+      ${wallet?.ogloszenie ? `<p class="dz-shop-announce" data-shop-announce>${uiIcon("ogloszenie", { inline: true })} ${escapeHtml(wallet.ogloszenie)}</p>` : ""}
       ${
         promo
           ? `<p class="dz-shop-announce" data-shop-promo>Promocja Sowiego Banku: −${promo.procent}% na rzeczy premium do ${escapeHtml(
@@ -797,13 +717,13 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
         <h3>Na deser</h3>
         <div class="dz-tiles">
           <article class="dz-tile is-epicki is-soon"><span class="dz-tile-soon">Wkrótce</span>
-            <div class="dz-tile-art"><span class="dz-tile-icon" aria-hidden="true">🥚</span></div>
+            <div class="dz-tile-art"><span class="dz-tile-icon" aria-hidden="true">${uiIcon("jajko")}</span></div>
             <strong class="dz-tile-name">${EGG.label}</strong>
             <small class="dz-tile-rarity">Rzadki 60% · Epicki 35% · Legendarny 5%</small>
             <span class="dz-tile-price">${WYPLUFFKA_SVG} ${formatNumber(EGG.cena)}</span>
             <button type="button" class="dz-tile-button" disabled>Wkrótce</button></article>
           <article class="dz-tile is-rzadki is-soon"><span class="dz-tile-soon">Wkrótce</span>
-            <div class="dz-tile-art"><span class="dz-tile-icon" aria-hidden="true">📺</span></div>
+            <div class="dz-tile-art"><span class="dz-tile-icon" aria-hidden="true">${uiIcon("reklama")}</span></div>
             <strong class="dz-tile-name">Obejrzyj reklamę</strong>
             <small class="dz-tile-rarity">za 0 Wypluffków</small>
             <button type="button" class="dz-tile-button" disabled>Wkrótce</button></article>
@@ -821,7 +741,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
           ? wypluffkiHtml()
           : `<div class="dz-shop-filter" role="group" aria-label="Waluta">${SHOP_FILTERS.map(
               (entry) =>
-                `<button type="button" class="dz-chip" data-shop-filter="${entry.id}" aria-pressed="${entry.id === state.filter}">${entry.label}</button>`,
+                `<button type="button" class="dz-chip" data-shop-filter="${entry.id}" aria-pressed="${entry.id === state.filter}">${entry.icon ? `${uiIcon(entry.icon, { inline: true })} ` : ""}${entry.label}</button>`,
             ).join("")}</div><div data-shop-panel>${sectionsHtml()}</div>`
       }
       <footer class="dz-shop-foot">
@@ -843,7 +763,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
     if (!target || !pending.length) return;
     target.hidden = false;
     target.innerHTML = `Twoje hu-hu w kolejce (${pending.length}/${MAX_PENDING}): ${pending
-      .map((row) => `<span>${escapeHtml(row.id || row.kod)} ⏳</span>`)
+      .map((row) => `<span>${escapeHtml(row.id || row.kod)} ${uiIcon("klepsydra", { inline: true })}</span>`)
       .join(" ")} — czeka na ${KOZI_ADMIN.kogo}`;
   }
 

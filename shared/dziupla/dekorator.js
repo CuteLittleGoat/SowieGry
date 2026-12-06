@@ -1,11 +1,13 @@
 // Dekorator Dziupli (Analiza 7, rozdz. 6; etap D4). Arkusz z listą miejsc w pokoju; stuknięcie miejsca → wybór:
 // półka — roślinki wyhodowane w grach (Sowie Ogrody, Łącz i Hoduj, Sowie Trójki, Sowia Farma — rysunki z gier, zablokowane
 // z kłódką i opisem, skąd je wziąć), obrazek — odblokowane zdjęcia Galerii, pozostałe miejsca — ozdoby za granie (kłódka,
-// warunek i pasek postępu), za piórka (cena i „Kup”) i „Premium ✨” za Wypluffki (ten sam zakup co w Sowim Butiku).
+// warunek i pasek postępu), za piórka (cena i „Kup”) i „Premium” za Wypluffki (ten sam zakup co w Sowim Butiku).
+// Od 2026-12-06 piórko, kłódki i błysk „Premium” są rysowane (shared/dziupla/butik-icons.js — jak w Sowim Butiku).
 // Ozdoba bez gotowego rysunku ma naklejkę „Wkrótce” (`isDrawn` — grafiki w etapie D5). Wybór widać od razu w pokoju;
 // zapis zmiany jednego miejsca (`placeDecor` — klucz po kluczu) po ok. 1 s.
 import { itemById } from "../meta/wypluffki.js";
 import { WYPLUFFKA_SVG, isDrawn } from "./art.js";
+import { uiIcon } from "./butik-icons.js";
 import { SHELF, SLOTS, decorById, decorForSlot, slotById } from "./items.js";
 import { drawPotPlant, fitPlantScale, plantShapesFor } from "./plants.js";
 import { openSheet } from "./sheet.js";
@@ -126,7 +128,7 @@ export function openDecorator({
       }
       const extra = SHELF.extra.find((entry) => entry.slot === key);
       const premium = itemById(extra?.premium);
-      return `<li><button type="button" class="dz-place is-locked" data-place-locked="${key}"><strong>🔒 Miejsce ${index + 1}</strong><span>${escapeHtml(extra?.text || "")}${premium ? ` albo ${number.format(premium.cena)} Wypluffków w Sowim Butiku` : ""}</span></button></li>`;
+      return `<li><button type="button" class="dz-place is-locked" data-place-locked="${key}"><strong>${uiIcon("klodka", { inline: true })} Miejsce ${index + 1}</strong><span>${escapeHtml(extra?.text || "")}${premium ? ` albo ${number.format(premium.cena)} Wypluffków w Sowim Butiku` : ""}</span></button></li>`;
     }).join("");
     const others = SLOTS.map(
       (entry) =>
@@ -152,7 +154,7 @@ export function openDecorator({
           ${
             plant.available
               ? `<button type="button" class="dz-tile-button${selected ? " is-on" : ""}" data-pick="${plant.id}" aria-pressed="${selected}" aria-label="${selected ? "Stoi tu" : "Postaw"}: ${escapeHtml(plant.label)}">${selected ? "Stoi tu" : "Postaw"}</button>`
-              : `<small class="dz-tile-rarity">🔒 ${escapeHtml(plant.text)}</small>`
+              : `<small class="dz-tile-rarity">${uiIcon("klodka", { inline: true })} ${escapeHtml(plant.text)}</small>`
           }
         </article>`;
     };
@@ -198,7 +200,7 @@ export function openDecorator({
       const open = ctx.photos.has(photo.id);
       const selected = placed.obrazek === photo.id;
       return `<article class="dz-tile${open ? "" : " is-soon"}" data-tile="${photo.id}">
-          ${open ? `<img class="dz-photo-thumb" alt="" src="${gallery()?.thumbUrl?.(photo, 400) || ""}" loading="lazy" />` : `<span class="dz-tile-icon" aria-hidden="true">🔒</span>`}
+          ${open ? `<img class="dz-photo-thumb" alt="" src="${gallery()?.thumbUrl?.(photo, 400) || ""}" loading="lazy" />` : `<span class="dz-tile-icon" aria-hidden="true">${uiIcon("klodka")}</span>`}
           <strong class="dz-tile-name">${escapeHtml(open ? photo.title : "Zdjęcie do odkrycia")}</strong>
           ${open ? `<button type="button" class="dz-tile-button${selected ? " is-on" : ""}" data-pick="${photo.id}" aria-pressed="${selected}">${selected ? "Wisi" : "Powieś"}</button>` : ""}
         </article>`;
@@ -222,7 +224,7 @@ export function openDecorator({
       if (option.state === "masz")
         return `<button type="button" class="dz-tile-button" data-pick="${option.id}" aria-pressed="false" aria-label="Postaw: ${escapeHtml(option.label)}">Postaw</button>`;
       if (option.state === "piorka")
-        return `<button type="button" class="dz-tile-button is-buy" data-buy-decor="${option.id}" aria-label="Kup: ${escapeHtml(option.label)} za ${option.price} piórek">🪶 ${number.format(option.price)}</button>`;
+        return `<button type="button" class="dz-tile-button is-buy" data-buy-decor="${option.id}" aria-label="Kup: ${escapeHtml(option.label)} za ${option.price} piórek">${uiIcon("piorko", { inline: true })} ${number.format(option.price)}</button>`;
       if (option.state === "premium")
         return `<button type="button" class="dz-tile-button is-buy" data-buy-premium="${option.id}" aria-label="Kup: ${escapeHtml(option.label)} za ${option.price} Wypluffków">${WYPLUFFKA_SVG} ${number.format(option.price)}</button>`;
       if (option.state === "wkrotce") return `<button type="button" class="dz-tile-button" disabled>Wkrótce</button>`;
@@ -232,7 +234,7 @@ export function openDecorator({
       option.state === "wkrotce" ? " is-soon" : ""
     }" data-tile="${option.id}">
         ${option.state === "wkrotce" ? `<span class="dz-tile-soon">Wkrótce</span>` : ""}
-        <strong class="dz-tile-name">${option.state === "zablokowane" ? "🔒 " : ""}${escapeHtml(option.label)}</strong>
+        <strong class="dz-tile-name">${option.state === "zablokowane" ? `${uiIcon("klodka", { inline: true })} ` : ""}${escapeHtml(option.label)}</strong>
         <small class="dz-tile-rarity">${escapeHtml(option.text)}</small>
         ${button(option)}
       </article>`;
@@ -242,7 +244,7 @@ export function openDecorator({
     sheet.body.innerHTML = `${back}<h3 class="dz-decor-title">${escapeHtml(entry?.label || slotId)}</h3>
       ${entry?.empty ? `<button type="button" class="dz-tile-button${empty ? " is-on" : ""}" data-pick-empty aria-pressed="${empty}">Pusto</button>` : ""}
       <section class="dz-shop-section"><h3>Za granie i za piórka</h3><div class="dz-tiles">${free.map(tile).join("")}</div></section>
-      ${premium.length ? `<section class="dz-shop-section"><h3>Premium ✨</h3><div class="dz-tiles">${premium.map(tile).join("")}</div></section>` : ""}
+      ${premium.length ? `<section class="dz-shop-section"><h3>Premium ${uiIcon("blysk", { inline: true })}</h3><div class="dz-tiles">${premium.map(tile).join("")}</div></section>` : ""}
       ${entry?.default ? `<button type="button" class="dz-topup-secondary" data-pick-default>Przywróć domyślne</button>` : ""}`;
   }
 

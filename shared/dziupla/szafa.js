@@ -1,5 +1,5 @@
 // Szafa — wygląd Sówki w Sowiej Dziupli (Analiza 7, rozdz. 5; Analiza 7b, rozdz. 5.3; etap D3). Duży podgląd Sówki
-// i zakładki: Gatunki (🪶), Stroje (z Garderoby — 🪶, oraz kostiumy za Wypluffki), Skórki (Wypluffki), Ślad, Głos
+// i zakładki: Gatunki (piórka), Stroje (z Garderoby — piórka, oraz kostiumy za Wypluffki), Skórki (Wypluffki), Ślad, Głos
 // i Taniec (Wypluffki). Rzecz, której nie mamy, ma cenę i „Kup” — ten sam zakup co w Sowim Butiku (`createStore`
 // z shared/dziupla/butik.js). Wybór widać od razu na Sówce w Dziupli i we wszystkich grach.
 import { lookState, selectLook } from "../meta/shop.js";

@@ -174,9 +174,11 @@ test("Doładuj Wypluffki: pakiety, karta i BLIK wyszarzone, dowód wpłaty dla K
   await expect(proof).toBeVisible();
   await expect(proof).toHaveAttribute("data-scene", "glosny");
   await expect(proof.locator(".dz-topup-scene")).toContainText("HU HU!");
-  await expect(proof).toContainText("czeka na Koziego Admina ⏳");
-  await expect(proof).toContainText("📸 Zrób zrzut ekranu i wyślij go Koziemu Adminowi");
-  await expect(proof).not.toContainText("admina ⏳".replace("admina", "admin"));
+  // Od 2026-12-06 klepsydra przy statusie to rysowana ikonka (SVG), nie emoji ⏳.
+  await expect(proof).toContainText("czeka na Koziego Admina");
+  await expect(proof.locator("dd .dz-icon-svg.is-inline")).toHaveCount(1);
+  await expect(proof).toContainText("Zrób zrzut ekranu i wyślij go Koziemu Adminowi");
+  await expect(proof).not.toContainText("Koziego admin ");
   const code = (await proof.locator("[data-topup-code]").textContent()).trim();
   expect(code).toMatch(/^HU-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/);
   // Cały dowód wpłaty mieści się na ekranie telefonu w pionie (do zrzutu ekranu).
@@ -237,7 +239,7 @@ test("Sowi Butik (2026-12-01): ruchy do trybu bez końca — zakup wielokrotny d
     await expect(confirm).toContainText("+5 ruchów do trybu bez końca w Sowich Trójkach");
     await expect(confirm).not.toContainText("To tylko wygląd");
     await confirm.getByRole("button", { name: "Kup" }).tap();
-    const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+    const receipt = dziupla.getByRole("dialog", { name: "Kupione!" });
     await expect(receipt.locator("[data-receipt-stock]")).toHaveText(String(round * 5));
     await receipt.getByRole("button", { name: "Hu-hu!" }).tap();
     // Zakup wielokrotny: przycisk „Kup” zostaje, zapas rośnie.
@@ -282,7 +284,7 @@ test("Sowi Butik (W8): rzeczy Sowiej Farmy w zakładce „Gry” — nasiona Kal
     await tile.locator("[data-buy]").tap();
     const confirm = dziupla.getByRole("dialog", { name: "Kupić za Wypluffki?" });
     await confirm.getByRole("button", { name: "Kup" }).tap();
-    const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+    const receipt = dziupla.getByRole("dialog", { name: "Kupione!" });
     await expect(receipt.locator("[data-receipt-stock]")).toHaveText(String(round * 10));
     await receipt.getByRole("button", { name: "Hu-hu!" }).tap();
     await expect(tile.locator("[data-tile-stock]")).toHaveText(`W zapasie: ${round * 10}`);
@@ -317,7 +319,9 @@ test("Sowi Butik (W4): oferta dnia na tablicy, skórka za Wypluffki z paragonem,
   const shop = dziupla.getByRole("dialog", { name: "Sowi Butik" });
   await expect(shop).toBeVisible();
   await expect(shop.locator("[data-shop-offer]")).toContainText(/kończy się za \d\d:\d\d:\d\d/);
-  await expect(shop.locator("[data-shop-announce]")).toHaveText("📣 Black Friday w Sowim Banku!");
+  // Megafon przed ogłoszeniem — rysowana ikonka (od 2026-12-06 zamiast emoji 📣).
+  await expect(shop.locator("[data-shop-announce]")).toHaveText("Black Friday w Sowim Banku!");
+  await expect(shop.locator("[data-shop-announce] svg.dz-icon-svg")).toHaveCount(1);
   await expect(shop.getByRole("tab")).toHaveCount(4);
   expect(await dziupla.evaluate(() => document.querySelector(".dz-overlay").scrollWidth <= innerWidth)).toBe(true);
 
@@ -334,7 +338,7 @@ test("Sowi Butik (W4): oferta dnia na tablicy, skórka za Wypluffki z paragonem,
   const confirm = dziupla.getByRole("dialog", { name: "Kupić za Wypluffki?" });
   await expect(confirm).toContainText("To tylko wygląd — w grach nic nie zmienia.");
   await confirm.getByRole("button", { name: "Kup" }).tap();
-  const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+  const receipt = dziupla.getByRole("dialog", { name: "Kupione!" });
   await expect(receipt.locator("[data-receipt]")).toContainText("Paragon nr 0001");
   await expect(receipt).toContainText("VAT (Wypluffkowa Akcyza Tymczasowa)");
   await expect(receipt.locator("[data-receipt-saldo]")).toContainText(String(600 - price));
@@ -403,10 +407,7 @@ test("Szafa (D3): gatunek za piórka, skórka widoczna na Sówce, „Bez skórki
   await expect(wardrobe.getByRole("tab")).toHaveCount(6);
   await wardrobe.locator('[data-tile="species:puszczyk"] [data-buy]').tap();
   await dziupla.getByRole("dialog", { name: "Kupić w Sowim Butiku?" }).getByRole("button", { name: "Kup" }).tap();
-  await dziupla
-    .getByRole("dialog", { name: "Kupione w Sowim Butiku! 🎉" })
-    .getByRole("button", { name: "Hu-hu!" })
-    .tap();
+  await dziupla.getByRole("dialog", { name: "Kupione w Sowim Butiku!" }).getByRole("button", { name: "Hu-hu!" }).tap();
   await expect(wardrobe.locator('[data-tile="species:puszczyk"] [data-wear]')).toHaveText("Założone");
   await expect(wardrobe.locator("[data-wardrobe-look]")).toContainText("Puszczyk");
 
@@ -453,7 +454,9 @@ test("Dekorator (D4): roślinka na 2. miejscu półki, dywan pusto i z powrotem,
   const decor = dziupla.getByRole("dialog", { name: "Dekorator Dziupli" });
   await expect(decor.locator(".dz-decor-title")).toHaveText("Półka — miejsce 2");
   await expect(decor.locator('[data-tile="ogrody:monstera"] [data-pick]')).toHaveText("Postaw");
-  await expect(decor.locator('[data-tile="ogrody:palma"]')).toContainText("🔒");
+  // Kłódka rysowana (od 2026-12-06 — jak w Sowim Butiku, bez emoji).
+  await expect(decor.locator('[data-tile="ogrody:palma"] .dz-tile-rarity .dz-icon-svg.is-inline')).toHaveCount(1);
+  await expect(decor.locator('[data-tile="ogrody:palma"]')).not.toContainText("🔒");
   await decor.locator('[data-tile="ogrody:monstera"] [data-pick]').tap();
   await expect(decor.locator('[data-tile="ogrody:monstera"] [data-pick]')).toHaveText("Stoi tu");
   await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.shelf()[1].id)).toBe("ogrody:monstera");
@@ -474,12 +477,13 @@ test("Dekorator (D4): roślinka na 2. miejscu półki, dywan pusto i z powrotem,
   await decor.locator("[data-pick-default]").tap();
   await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.placed().dywan)).toBe("dywan:rozowy");
 
-  // Złote doniczki — Premium ✨: zakup jak w Sowim Butiku → „Postaw teraz”.
+  // Złote doniczki — Premium: zakup jak w Sowim Butiku → „Postaw teraz”.
   await decor.locator("[data-decor-back]").tap();
   await decor.locator('[data-place="doniczki"]').tap();
+  await expect(decor.locator(".dz-shop-section h3", { hasText: "Premium" }).locator(".dz-icon-svg")).toHaveCount(1);
   await decor.locator('[data-tile="dziupla:doniczki-zlote"] [data-buy-premium]').tap();
   await dziupla.getByRole("dialog", { name: "Kupić za Wypluffki?" }).getByRole("button", { name: "Kup" }).tap();
-  const receipt = dziupla.getByRole("dialog", { name: "Kupione! 🎉" });
+  const receipt = dziupla.getByRole("dialog", { name: "Kupione!" });
   await expect(receipt.locator("[data-receipt]")).toContainText("Złote doniczki");
   await receipt.getByRole("button", { name: "Postaw teraz" }).tap();
   await expect.poll(() => dziupla.evaluate(() => window.SowiaDziupla.placed().doniczki)).toBe("dziupla:doniczki-zlote");
