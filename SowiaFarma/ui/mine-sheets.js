@@ -9,6 +9,8 @@ import {
   BASIC_CLASS_IDS,
   CLASSES,
   GEAR,
+  LOOKS,
+  LOOK_IDS,
   PREMIUM_CLASS_IDS,
   PLACES,
   PLACE_IDS,
@@ -27,11 +29,13 @@ import {
   classRuns,
   equip,
   heroStats,
+  lookOn,
   merchantOffers,
   mineOf,
   owns,
   placeBest,
   placeOpen,
+  toggleLook,
 } from "../sim/mine.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture } from "./sheets.js";
@@ -228,6 +232,7 @@ export function createMineSheets(ctx) {
       });
       content.append(list);
     }
+    content.append(...looks(mine));
     const check = canStartRun(state);
     if (cls && !check.ok) content.append(el("p", "farma-note farma-mine-why", reasonText(check.reason)));
     return ctx.sheets.show({
@@ -253,6 +258,37 @@ export function createMineSheets(ctx) {
         },
       ],
     });
+  }
+
+  /**
+   * Wygląd z Sowiego Butiku (K8): kupione rzeczy „tylko wygląd” — „Zdejmij” / „Załóż” (`data-mine-look`,
+   * `aria-pressed`). Bez kupionych rzeczy sekcji nie ma.
+   */
+  function looks(mine) {
+    const owned = LOOK_IDS.filter((id) => (mine.looks || []).includes(id));
+    if (!owned.length) return [];
+    const list = el("ul", "farma-items farma-mine-looks");
+    for (const id of owned) {
+      const on = lookOn(mine, id);
+      const item = el("li", "farma-item");
+      item.dataset.mineLookItem = id;
+      item.append(pic(id), el("span", "farma-item-name", LOOKS[id].name), el("span", "farma-price", LOOKS[id].note));
+      const toggle = button(
+        on ? "Zdejmij" : "Załóż",
+        () => {
+          const result = toggleLook(ctx.state(), id);
+          if (!result.ok) ctx.toast(reasonText(result.reason));
+          else ctx.play("klik", { volume: 0.4 });
+          ctx.onEquip();
+          lobby();
+        },
+        { data: { mineLook: id } },
+      );
+      toggle.setAttribute("aria-pressed", String(on));
+      item.append(toggle);
+      list.append(finishRow(item));
+    }
+    return [el("p", "farma-mine-places-title", "Wygląd z Sowiego Butiku · tylko wygląd"), list];
   }
 
   /** Wybór rzeczy do slotu: rzeczy tej klasy, potem wyszarzone innych klas („Tylko dla …”), „Zdejmij”. */

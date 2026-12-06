@@ -440,6 +440,48 @@ export const CATALOG = Object.freeze([
     "1 wyprawa klasą premium: opaska z liścia, konewka-wyrzutnia (3 kafelki) i Deszczyk, który usypia szkodniki.",
     { requires: "farma", powtarzalny: true, paczka: 1, section: "kopalnia" },
   ),
+  // Wygląd w kopalni (etap K8, rozdz. 7.3 — „tylko wygląd”): jednorazowe; Farma dopisuje je przy wejściu z dziennika
+  // `kupione` (SowiaFarma/data/mine.js — LOOKS, pole `butik`), a zakłada się je w Przedsionku kopalni.
+  item(
+    "farma:lampa-humbak",
+    "Lampa-humbak",
+    499,
+    "epicki",
+    "Latarka w kształcie humbaka — świeci przy Sówce na każdej wyprawie. Tylko wygląd, dla każdej klasy.",
+    { requires: "farma", section: "kopalnia" },
+  ),
+  item(
+    "farma:helm-czajniczek",
+    "Hełm-czajniczek",
+    299,
+    "rzadki",
+    "Porcelanowy czajniczek w niebieskie kwiatki zamiast hełmu-garnka. Tylko wygląd, dla Wojowniczki.",
+    { requires: "farma", section: "kopalnia" },
+  ),
+  item(
+    "farma:kapelusz-humbak",
+    "Kapelusz poszukiwaczki z piórem humbaka",
+    399,
+    "rzadki",
+    "Kapelusz poszukiwaczki z niebieskim piórem zakończonym ogonem humbaka. Tylko wygląd, dla Poszukiwaczki.",
+    { requires: "farma", section: "kopalnia" },
+  ),
+  item(
+    "farma:kapelusz-galaktyka",
+    "Kapelusz-galaktyka",
+    599,
+    "epicki",
+    "Czapka czarodziejki z całą galaktyką: gwiazdy, mgławica i planeta z pierścieniem. Tylko wygląd, dla Czarodziejki.",
+    { requires: "farma", section: "kopalnia" },
+  ),
+  item(
+    "farma:wagonik-rakieta",
+    "Wagonik-rakieta",
+    699,
+    "legendarny",
+    "Sówka zjeżdża na pierwszy poziom wyprawy w wagoniku z silnikami rakietowymi. Tylko wygląd.",
+    { requires: "farma", section: "kopalnia" },
+  ),
 ]);
 
 const BY_ID = new Map(CATALOG.map((entry) => [entry.id, entry]));
@@ -485,6 +527,12 @@ export const READY_IDS = Object.freeze([
   "farma:klasa-astronautka",
   "farma:klasa-piratka",
   "farma:klasa-ogrodniczka",
+  // Wygląd w kopalni (K8, 2026-12-06) — rysunki w grze gotowe (SowiaFarma/data/mine.js — LOOKS z `butik`).
+  "farma:lampa-humbak",
+  "farma:helm-czajniczek",
+  "farma:kapelusz-humbak",
+  "farma:kapelusz-galaktyka",
+  "farma:wagonik-rakieta",
 ]);
 
 /** Czy wygląd rzeczy jest już gotowy (da się ją kupić i zobaczyć). */

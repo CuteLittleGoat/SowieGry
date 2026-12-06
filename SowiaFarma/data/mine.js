@@ -989,6 +989,58 @@ export const POTIONS = Object.freeze({
 });
 export const POTION_IDS = Object.freeze(Object.keys(POTIONS));
 
+// Wygląd z Sowiego Butiku (etap K8, Analiza 9 rozdz. 7.3 — „tylko wygląd”): jednorazowy zakup, odbierany z dziennika
+// `kupione` Sowiego Banku (`butik` — identyfikator rzeczy w shared/meta/wypluffki.js), zakładany i zdejmowany
+// w Przedsionku. Nie zmienia działania: czapki zastępują rysunek nakrycia głowy klasy (`classes`), Lampa-humbak świeci
+// przy Sówce na każdej wyprawie, Wagonik-rakieta zwozi Sówkę na pierwszy poziom wyprawy.
+export const LOOKS = Object.freeze(
+  Object.fromEntries(
+    Object.entries({
+      "wyglad:lampa-humbak": {
+        name: "Lampa-humbak",
+        kind: "lampa",
+        classes: null,
+        butik: "farma:lampa-humbak",
+        note: "Tylko wygląd · każda klasa",
+      },
+      "wyglad:helm-czajniczek": {
+        name: "Hełm-czajniczek",
+        kind: "czapka",
+        classes: W,
+        butik: "farma:helm-czajniczek",
+        note: "Tylko wygląd · Wojowniczka",
+      },
+      "wyglad:kapelusz-galaktyka": {
+        name: "Kapelusz-galaktyka",
+        kind: "czapka",
+        classes: C,
+        butik: "farma:kapelusz-galaktyka",
+        note: "Tylko wygląd · Czarodziejka",
+      },
+      "wyglad:kapelusz-humbak": {
+        name: "Kapelusz poszukiwaczki z piórem humbaka",
+        kind: "czapka",
+        classes: P,
+        butik: "farma:kapelusz-humbak",
+        note: "Tylko wygląd · Poszukiwaczka",
+      },
+      "wyglad:wagonik-rakieta": {
+        name: "Wagonik-rakieta",
+        kind: "zjazd",
+        classes: null,
+        butik: "farma:wagonik-rakieta",
+        note: "Tylko wygląd · zjazd na 1. poziom",
+      },
+    }).map(([id, entry]) => [id, Object.freeze({ id, ...entry })]),
+  ),
+);
+export const LOOK_IDS = Object.freeze(Object.keys(LOOKS));
+/** Identyfikator rzeczy z Sowiego Butiku → klucz wyglądu kopalni. */
+export const LOOK_BUTIK = Object.freeze(Object.fromEntries(LOOK_IDS.map((id) => [LOOKS[id].butik, id])));
+// Zjazd Wagonikiem-rakietą: `seconds` — cały przejazd, `land` — część czasu na opadanie (potem lądowanie i znikanie
+// wagonika), `height` — z ilu kafelków nad miejscem startu zjeżdża.
+export const ROCKET_RIDE = Object.freeze({ seconds: 1.6, land: 0.75, height: 7 });
+
 // Iskierki wyprawy (rozdz. 3.6 — przyjęte 2026-12-02): po bossie, w kryształowej komnacie i przy źródełku Sówka wybiera
 // 1 z 3; działają do końca wyprawy i znikają po powrocie. Nie na sprzedaż. `classes` — tylko dla tych klas.
 export const SPARK_CHOICES = 3;

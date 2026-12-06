@@ -174,7 +174,10 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   a skrzynka sprzedaży na podwórku otwiera okno z potwierdzeniem, więc przypadkowe stuknięcie niczego nie sprzeda);
   od 6 grudnia 2026 kopalnia ma własną muzykę — ciepłą przy ognisku w Przedsionku, tajemniczą przy zwiedzaniu,
   szybką, gdy szkodnik goni Sówkę, i wesołą przy bossie — oraz nowe odgłosy (kilof, kryształy, skrzynki, mikstury,
-  fanfara po wygranej z bossem); kopalnia jest jeszcze rozbudowywana (opis w `SowiaFarma/docs/README.md`,
+  fanfara po wygranej z bossem), a na półce „Sowia Farma · Kopalnia” jest wygląd za Wypluffki (kupowany raz, tylko
+  wygląd): Lampa-humbak przy Sówce, Hełm-czajniczek, Kapelusz-galaktyka, Kapelusz poszukiwaczki z piórem humbaka
+  i Wagonik-rakieta, którym Sówka zjeżdża na pierwszy poziom — zakładasz i zdejmujesz je w Przedsionku; kopalnia jest
+  jeszcze rozbudowywana (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”). Przytulne Gniazdko ma od tego dnia dużo nowych ozdób — na farmie (płotki,
   ławka, fontanna, huśtawka, girlandy…), w szklarni (rama, lampki, podłoga, zegar) i w Sowiogrodzie (kwiaty
   w donicach, chorągiewki, ławka w porcie, latarnie z koszami kwiatów). Ozdoby mają trzy źródła: większość kupisz

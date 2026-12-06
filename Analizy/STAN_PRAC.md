@@ -1144,3 +1144,15 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   wczytują się dopiero przy pierwszym wejściu do kopalni (farma startuje tak samo szybko jak dotąd).
 - Gra działała normalnie przez cały czas prac (zmiany nie dotykają zapisu).
 - Dalej: reszta K8 (wygląd: Lampa-humbak, hełmy, Wagonik-rakieta), K9.
+
+**2026-12-06 (Sowia Farma — reszta K8: wygląd z Sowiego Butiku w kopalni):**
+- Na półce Sowiego Butiku „Sowia Farma · Kopalnia” jest pięć rzeczy „tylko wygląd” (kupowanych raz): **Lampa-humbak**
+  (499 — mały niebieski humbak-lampion przy Sówce, każda klasa), **Hełm-czajniczek** (299 — Wojowniczka),
+  **Kapelusz poszukiwaczki z piórem humbaka** (399 — Poszukiwaczka), **Kapelusz-galaktyka** (599 — Czarodziejka)
+  i **Wagonik-rakieta** (699 — po „Schodzę!” Sówka zjeżdża na pierwszy poziom w wagoniku z silnikami; szkodniki czekają,
+  aż wysiądzie).
+- Kupione rzeczy Farma odbiera przy wejściu (komunikat „Z Sowiego Butiku do kopalni: …”) i od razu je zakłada;
+  w Przedsionku (Skrzynia górnicza) jest lista „Wygląd z Sowiego Butiku · tylko wygląd” z przyciskami „Zdejmij”
+  i „Załóż”. Czapka pasuje tylko do swojej klasy; nic nie zmienia walki.
+- Gra działała normalnie przez cały czas prac (nowe pola zapisu są puste, dopóki nic nie kupisz).
+- Dalej: K9 (Akademia, Rekordy, Galeria, Dziupla, strojenie, testy, „Jak grać?”).

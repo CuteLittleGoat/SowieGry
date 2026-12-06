@@ -27,6 +27,8 @@ import {
   GEAR,
   GOAT,
   LEVEL_SIZE,
+  LOOKS,
+  LOOK_BUTIK,
   MAX_FOES,
   MERCHANT,
   MINE_SEEDS,
@@ -98,6 +100,9 @@ export function defaultMine() {
     // Miejsca wypraw (K5b): wybrane miejsce i rekordy miejsc innych niż kopalnia (rekord kopalni — `best`).
     place: "kopalnia",
     places: {},
+    // Wygląd z Sowiego Butiku (K8): kupione (`looks`) i zdjęte w Przedsionku (`looksOff`).
+    looks: [],
+    looksOff: [],
     run: null,
     last: null,
   };
@@ -205,6 +210,8 @@ export function normalizeMine(raw) {
     cls: CLASS_IDS.includes(raw.cls) ? raw.cls : null,
     place: playable(raw.place) ? raw.place : "kopalnia",
     places: normalizePlaces(raw.places),
+    looks: strings(raw.looks).filter((id) => LOOKS[id]),
+    looksOff: strings(raw.looksOff).filter((id) => LOOKS[id]),
     run: normalizeRun(raw.run),
     last: isObject(raw.last) ? raw.last : null,
   };
@@ -236,6 +243,51 @@ export function unlockMine(state) {
 }
 
 // ---------- Ekwipunek ----------
+
+/** Wygląd z Sowiego Butiku (K8): czy rzecz `id` jest kupiona i założona (nie zdjęta w Przedsionku). */
+export const lookOn = (mine, id) => (mine.looks || []).includes(id) && !(mine.looksOff || []).includes(id);
+
+/**
+ * Wygląd na wyprawie klasą `cls`: { hat — założona czapka tej klasy albo null, lamp — Lampa-humbak, rocket —
+ * Wagonik-rakieta }. Czapki są tylko dla swoich klas (klasy premium mają własny strój).
+ */
+export function activeLook(mine, cls) {
+  const hat = Object.keys(LOOKS).find((id) => LOOKS[id].kind === "czapka" && LOOKS[id].classes.includes(cls));
+  return {
+    hat: hat && lookOn(mine, hat) ? hat : null,
+    lamp: lookOn(mine, "wyglad:lampa-humbak"),
+    rocket: lookOn(mine, "wyglad:wagonik-rakieta"),
+  };
+}
+
+/** Załóż / zdejmij kupiony wygląd `id`. → { ok, id, on } albo powód „brak-przedmiotu”. */
+export function toggleLook(state, id) {
+  const mine = mineOf(state);
+  if (!Array.isArray(mine.looks)) mine.looks = [];
+  if (!Array.isArray(mine.looksOff)) mine.looksOff = [];
+  if (!LOOKS[id] || !mine.looks.includes(id)) return { ok: false, reason: "brak-przedmiotu" };
+  const on = mine.looksOff.includes(id);
+  mine.looksOff = on ? mine.looksOff.filter((item) => item !== id) : [...mine.looksOff, id];
+  return { ok: true, id, on };
+}
+
+/**
+ * Wygląd kupiony w Sowim Butiku (dziennik `kupione` — identyfikatory rzeczy): dopisuje do `mine.looks` te, których
+ * jeszcze nie ma (od razu założone). → lista dopisanych kluczy. Odbiór można powtarzać — dziennik jest „na zawsze”.
+ */
+export function claimButikLooks(state, ids) {
+  const added = [];
+  for (const id of ids || []) {
+    const key = LOOK_BUTIK[id];
+    if (!key) continue;
+    const mine = mineOf(state);
+    if (!Array.isArray(mine.looks)) mine.looks = [];
+    if (mine.looks.includes(key)) continue;
+    mine.looks.push(key);
+    added.push(key);
+  }
+  return added;
+}
 
 /** Czy Sówka ma rzecz `id` (rzeczy za Wypluffki — póki mają wyprawy / uderzenia, mikstury — póki są w Skrzyni). */
 export function owns(mine, id) {

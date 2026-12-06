@@ -714,3 +714,91 @@ test("Kuźnia K6: zamknięta przed kopalnią, kucie za Dziupaki i rudę, kilof, 
   await expect(sheet).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// Wygląd z Sowiego Butiku (K8, tylko wygląd): odbiór z dziennika `kupione` (hak), sekcja w Przedsionku z „Zdejmij” /
+// „Załóż”, czapka tylko swojej klasy, Lampa-humbak, a Wagonik-rakieta zwozi Sówkę na 1. poziom (walka czeka).
+test("wygląd K8: rzeczy z Sowiego Butiku w Przedsionku, czapka klasy, Lampa-humbak i zjazd Wagonikiem-rakietą", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.locator("[data-mine-go]")).toBeVisible();
+  // Bez zakupów sekcji wyglądu nie ma.
+  await expect(sheet.locator("[data-mine-look-item]")).toHaveCount(0);
+  const added = await farm(page, () =>
+    window.SowiaFarma.mineClaimLooks([
+      "farma:helm-czajniczek",
+      "farma:kapelusz-galaktyka",
+      "farma:lampa-humbak",
+      "farma:wagonik-rakieta",
+      "farma:kapec",
+    ]),
+  );
+  expect(added).toEqual([
+    "wyglad:helm-czajniczek",
+    "wyglad:kapelusz-galaktyka",
+    "wyglad:lampa-humbak",
+    "wyglad:wagonik-rakieta",
+  ]);
+  await farm(page, () => window.SowiaFarma.enterMine());
+  await expect(sheet.getByText("Wygląd z Sowiego Butiku · tylko wygląd")).toBeVisible();
+  await expect(sheet.locator("[data-mine-look-item]")).toHaveCount(4);
+  for (const height of await sheet
+    .locator("[data-mine-look]")
+    .evaluateAll((nodes) => nodes.map((node) => node.offsetHeight)))
+    expect(height).toBeGreaterThanOrEqual(44);
+  // Czapka tylko dla swojej klasy: Wojowniczka — hełm-czajniczek, Czarodziejka — kapelusz-galaktyka.
+  await sheet.locator('[data-mine-class="czarodziejka"]').click();
+  expect((await farm(page, () => window.SowiaFarma.mineLook())).hat).toBe("wyglad:kapelusz-galaktyka");
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  expect(await farm(page, () => window.SowiaFarma.mineLook())).toMatchObject({
+    hat: "wyglad:helm-czajniczek",
+    lamp: true,
+    rocket: true,
+    ride: null,
+  });
+  const teapot = sheet.locator('[data-mine-look="wyglad:helm-czajniczek"]');
+  await expect(teapot).toHaveText("Zdejmij");
+  await expect(teapot).toHaveAttribute("aria-pressed", "true");
+  await teapot.click();
+  await expect(teapot).toHaveText("Załóż");
+  await expect(teapot).toHaveAttribute("aria-pressed", "false");
+  expect((await farm(page, () => window.SowiaFarma.mineLook())).hat).toBeNull();
+  await teapot.click();
+  await expect(teapot).toHaveText("Zdejmij");
+  // Lampa-humbak zdjęta — zostaje zdjęta także po zapisie.
+  await sheet.locator('[data-mine-look="wyglad:lampa-humbak"]').click();
+  await expect(sheet.locator('[data-mine-look="wyglad:lampa-humbak"]')).toHaveText("Załóż");
+  expect((await farm(page, () => window.SowiaFarma.mineLook())).lamp).toBe(false);
+  // „Schodzę!” z Wagonikiem-rakietą: Sówka zjeżdża z góry; walka czeka, aż wysiądzie.
+  await farm(page, () => window.SowiaFarma.hold(true));
+  await sheet.locator("[data-mine-go]").click();
+  let look = await farm(page, () => window.SowiaFarma.mineLook());
+  expect(look).toMatchObject({ hat: "wyglad:helm-czajniczek", lamp: false, rocket: true });
+  expect(look.ride).toEqual({ progress: 0, up: 7, fade: 1 });
+  const foes = async () =>
+    (await farm(page, () => window.SowiaFarma.mineFight())).foes.map((foe) => [foe.x, foe.y, foe.gone]);
+  const before = await foes();
+  await farm(page, () => window.SowiaFarma.mineStep(0.5));
+  look = await farm(page, () => window.SowiaFarma.mineLook());
+  expect(look.ride.progress).toBeGreaterThan(0.25);
+  expect(look.ride.up).toBeLessThan(7);
+  expect(await foes()).toEqual(before);
+  await farm(page, () => window.SowiaFarma.mineStep(1.2));
+  expect((await farm(page, () => window.SowiaFarma.mineLook())).ride).toBeNull();
+  // Zapis: kupione rzeczy i zdjęta lampa w dokumencie Farmy.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      const mine = doc?.state ? JSON.parse(doc.state).adventure?.mine : null;
+      return mine ? [mine.looks.length, mine.looksOff] : null;
+    })
+    .toEqual([4, ["wyglad:lampa-humbak"]]);
+  expect(errors).toEqual([]);
+});

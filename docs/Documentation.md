@@ -68,6 +68,14 @@ szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drab
 `MINE_MUSIC`, `MINE_MUSIC_CALM`, `MINE_MUSIC_FADE`, `MINE_SOUNDS` w `SowiaFarma/config.js`, `fightMood` (spokój /
 walka / boss) w `SowiaFarma/sim/combat.js`, `musicName`, `mineMood`, `jingle`, `rockSounds`, `preloadMineSounds`
 w `SowiaFarma/main.js` — rozdz. 9p.
+Reszta etapu K8 (2026-12-06) — wygląd z Sowiego Butiku w kopalni (tylko wygląd, kupowany raz): `LOOKS`, `LOOK_IDS`,
+`LOOK_BUTIK`, `ROCKET_RIDE` w `SowiaFarma/data/mine.js`; `lookOn`, `activeLook`, `toggleLook`, `claimButikLooks`
+i pola `looks` / `looksOff` w `SowiaFarma/sim/mine.js`; rysunki `teapotHelmet`, `galaxyHat`, `whaleFeatherHat`,
+`whaleLamp`, `rocketCart`, `paintLookIcon` w `SowiaFarma/render/art/outfits.js`; lista „Zdejmij” / „Załóż”
+w Przedsionku (`looks(mine)` w `SowiaFarma/ui/mine-sheets.js`); zjazd Wagonikiem-rakietą (`ride`, `rideView`,
+`rideStep` w `SowiaFarma/main.js`, `drawOwlOnMap` w `SowiaFarma/render/world.js`); pięć rzeczy `farma:lampa-humbak`,
+`farma:helm-czajniczek`, `farma:kapelusz-humbak`, `farma:kapelusz-galaktyka`, `farma:wagonik-rakieta`
+w `shared/meta/wypluffki.js` (półka „Sowia Farma · Kopalnia”) — rozdz. 9q.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
 (`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
 część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości — `awardDecor`, `awardDepthDecor`

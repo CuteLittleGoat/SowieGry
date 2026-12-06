@@ -14,7 +14,7 @@
 // z panelem i plecak odrzutowy z płomyczkami, pistolet na gwiezdny pył; Sowa-Piratka — trójgraniasty kapelusz
 // z piórem humbaka, czerwona chusta i lunetka, armatka z konfetti; Sowa-Ogrodniczka-Ninja — opaska z liścia z dwoma
 // liściastymi końcami i pas ninja, konewka-wyrzutnia. Kapeć — różowy, puchaty, z pomponem.
-import { GEAR } from "../../data/mine.js";
+import { GEAR, LOOKS } from "../../data/mine.js";
 import { LEVEL_COLORS } from "../../data/items.js";
 import { RAINBOW } from "./mine.js";
 
@@ -1183,10 +1183,423 @@ function potionArt(context, id) {
  * Ikona rzeczy kopalni `id` (bronie, druga ręka, stroje, amulety, mikstury) w pudełku 128 × 128 — do Skrzyni
  * górniczej i Kuźni (render/items.js skaluje ją do kwadratu jednostkowego).
  */
+// ---------- Wygląd z Sowiego Butiku (etap K8) ----------
+
+function teapotHelmet(context) {
+  // Hełm-czajniczek (Wojowniczka): biała porcelanowa kopułka z niebieskim rantem i kwiatkami, pokrywka z gałką,
+  // dzióbek z prawej (z obłoczkiem pary) i ucho z lewej.
+  context.beginPath();
+  context.moveTo(30, 26);
+  context.bezierCurveTo(16, 24, 16, 42, 34, 42);
+  context.lineWidth = 7;
+  context.strokeStyle = INK;
+  context.lineCap = "round";
+  context.stroke();
+  context.lineWidth = 3.5;
+  context.strokeStyle = "#f7f3ea";
+  context.stroke();
+  path(
+    context,
+    [
+      [86, 32],
+      [100, 22],
+      [108, 10],
+      [113, 12],
+      [106, 28],
+      [92, 40],
+    ],
+    "#f7f3ea",
+    3.5,
+  );
+  oval(context, 110.5, 11, 3.2, 2, "#5b8fd6", 2.5, -0.5);
+  context.beginPath();
+  context.moveTo(36, 42);
+  context.bezierCurveTo(34, 14, 94, 14, 92, 42);
+  context.closePath();
+  context.fillStyle = "#f7f3ea";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  path(
+    context,
+    [
+      [32, 38],
+      [96, 38],
+      [96, 46],
+      [32, 46],
+    ],
+    "#5b8fd6",
+  );
+  // Pokrywka i gałka.
+  oval(context, 64, 19, 16, 4.5, "#f7f3ea", 3);
+  oval(context, 64, 12, 5, 4.5, "#5b8fd6", 3);
+  // Niebieskie kwiatki (pięć płatków) na kopułce.
+  for (const [x, y, r] of [
+    [48, 30, 4],
+    [66, 28, 4.5],
+    [82, 31, 3.5],
+  ]) {
+    context.fillStyle = "#5b8fd6";
+    for (let index = 0; index < 5; index += 1) {
+      const angle = (index * Math.PI * 2) / 5;
+      context.beginPath();
+      context.arc(x + Math.cos(angle) * r * 0.7, y + Math.sin(angle) * r * 0.7, r * 0.45, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.fillStyle = "#f4c542";
+    context.beginPath();
+    context.arc(x, y, r * 0.35, 0, Math.PI * 2);
+    context.fill();
+  }
+  line(
+    context,
+    [
+      [44, 22],
+      [48, 18],
+    ],
+    "rgba(255,255,255,0.95)",
+    3,
+  );
+  // Obłoczek pary nad dzióbkiem.
+  context.fillStyle = "rgba(255,255,255,0.85)";
+  for (const [x, y, r] of [
+    [114, 2, 3.5],
+    [118, -4, 2.8],
+    [115, -9, 2.2],
+  ]) {
+    context.beginPath();
+    context.arc(x, y, r, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+function galaxyHat(context) {
+  // Kapelusz-galaktyka (Czarodziejka): kształt czapki czarodziejki, w środku granatowa noc z różową mgławicą, białe
+  // gwiazdki, złota gwiazda i planeta z pierścieniem na czubku; srebrna opaska.
+  const sky = context.createLinearGradient(40, 36, 90, -16);
+  sky.addColorStop(0, "#1f2a6b");
+  sky.addColorStop(0.55, "#4b2c8f");
+  sky.addColorStop(1, "#8a3fb0");
+  oval(context, 64, 36, 44, 9, "#2a2f7a");
+  context.save();
+  context.beginPath();
+  context.moveTo(40, 34);
+  context.quadraticCurveTo(52, 8, 70, -12);
+  context.quadraticCurveTo(80, -20, 92, -14);
+  context.quadraticCurveTo(80, -10, 78, 0);
+  context.quadraticCurveTo(82, 18, 88, 34);
+  context.quadraticCurveTo(64, 40, 40, 34);
+  context.closePath();
+  context.fillStyle = sky;
+  context.fill();
+  context.clip();
+  // Mgławica: dwie miękkie różowe smugi.
+  for (const [x, y, rx, ry, color] of [
+    [58, 18, 18, 7, "rgba(255,120,190,0.45)"],
+    [72, 6, 12, 5, "rgba(120,200,255,0.4)"],
+  ]) {
+    context.beginPath();
+    context.ellipse(x, y, rx, ry, -0.6, 0, Math.PI * 2);
+    context.fillStyle = color;
+    context.fill();
+  }
+  context.fillStyle = "#ffffff";
+  for (const [x, y, r] of [
+    [50, 26, 1.4],
+    [60, 10, 1.1],
+    [70, 22, 1.6],
+    [76, 12, 1.1],
+    [80, 26, 1.2],
+    [66, -2, 1.2],
+    [54, 18, 0.9],
+  ]) {
+    context.beginPath();
+    context.arc(x, y, r, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+  context.beginPath();
+  context.moveTo(40, 34);
+  context.quadraticCurveTo(52, 8, 70, -12);
+  context.quadraticCurveTo(80, -20, 92, -14);
+  context.quadraticCurveTo(80, -10, 78, 0);
+  context.quadraticCurveTo(82, 18, 88, 34);
+  context.quadraticCurveTo(64, 40, 40, 34);
+  context.closePath();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  path(
+    context,
+    [
+      [44, 28],
+      [86, 28],
+      [87, 34],
+      [42, 34],
+    ],
+    "#cfd6e6",
+    3,
+  );
+  starShape(context, 62, 15, 6, "#f4c542");
+  // Planeta z pierścieniem na czubku.
+  oval(context, 93, -15, 5, 5, "#ff9fcf", 2.5);
+  context.beginPath();
+  context.ellipse(93, -15, 9, 2.6, -0.35, 0, Math.PI * 2);
+  context.lineWidth = 2;
+  context.strokeStyle = "#f4c542";
+  context.stroke();
+}
+
+function whaleFeatherHat(context) {
+  // Kapelusz z piórem humbaka (Poszukiwaczka): kapelusz poszukiwaczki z granatową opaską i długim niebieskim piórem
+  // zatkniętym z prawej — jasne prążki jak u humbaka, na końcu ogon humbaka.
+  context.save();
+  context.translate(84, 30);
+  context.rotate(0.5);
+  context.beginPath();
+  context.moveTo(-2, 0);
+  context.quadraticCurveTo(12, -22, 4, -48);
+  context.quadraticCurveTo(-10, -24, -2, 0);
+  context.closePath();
+  context.fillStyle = "#5b7fb8";
+  context.fill();
+  context.lineWidth = 3;
+  context.strokeStyle = INK;
+  context.stroke();
+  line(
+    context,
+    [
+      [-1, -4],
+      [3, -44],
+    ],
+    "#2a3f6b",
+    1.6,
+  );
+  for (const y of [-12, -20, -28, -36])
+    line(
+      context,
+      [
+        [-4, y],
+        [2, y - 4],
+      ],
+      "rgba(234,244,255,0.9)",
+      1.8,
+    );
+  // Ogon humbaka na końcu pióra.
+  path(
+    context,
+    [
+      [4, -46],
+      [-6, -54],
+      [-2, -57],
+      [4, -51],
+      [10, -58],
+      [14, -54],
+    ],
+    "#5b7fb8",
+    2.5,
+  );
+  context.restore();
+  explorerHat(context);
+  path(
+    context,
+    [
+      [40.6, 24],
+      [87.4, 24],
+      [88, 32],
+      [40, 32],
+    ],
+    "#2a3f6b",
+    3,
+  );
+  oval(context, 84, 28, 3, 3, "#f4c542", 2);
+}
+
+function whaleLamp(context, time = 0) {
+  // Lampa-humbak: mały niebieski humbak-lampion unoszący się przy głowie Sówki (lekko się kołysze), z ciepłym
+  // światłem w okienku na brzuszku.
+  const bob = Math.sin(time * 2.2) * 3;
+  context.save();
+  context.translate(4, 34 + bob);
+  context.rotate(Math.sin(time * 1.3) * 0.06);
+  const glow = context.createRadialGradient(0, 4, 2, 0, 4, 22);
+  glow.addColorStop(0, "rgba(255,226,138,0.55)");
+  glow.addColorStop(1, "rgba(255,226,138,0)");
+  context.fillStyle = glow;
+  context.beginPath();
+  context.arc(0, 4, 22, 0, Math.PI * 2);
+  context.fill();
+  // Ogon (w prawo w górę) i płetwa.
+  path(
+    context,
+    [
+      [12, -1],
+      [20, -8],
+      [24, -4],
+      [19, 0],
+      [25, 3],
+      [21, 6],
+      [13, 3],
+    ],
+    "#6a8fc7",
+    2.5,
+  );
+  oval(context, 0, 2, 14, 9, "#6a8fc7", 3);
+  // Jasny brzuszek z prążkami i okienko ze światłem.
+  context.save();
+  context.beginPath();
+  context.ellipse(0, 2, 12.5, 7.5, 0, 0, Math.PI * 2);
+  context.clip();
+  context.fillStyle = "#dde9fb";
+  context.fillRect(-14, 4, 28, 8);
+  context.restore();
+  oval(context, -1, 2, 5, 4, "#ffe28a", 2);
+  oval(context, -10, 0, 1.6, 1.6, INK, 0);
+  path(
+    context,
+    [
+      [-2, 9],
+      [4, 15],
+      [7, 9],
+    ],
+    "#6a8fc7",
+    2,
+  );
+  // Uchwyt lampionu.
+  context.beginPath();
+  context.arc(0, -8, 3.5, Math.PI, 0);
+  context.lineWidth = 2;
+  context.strokeStyle = INK;
+  context.stroke();
+  context.restore();
+}
+
+/**
+ * Wagonik-rakieta (zjazd na 1. poziom): `layer` "behind" — wnętrze wagonika i płomienie silników pod spodem; "front" —
+ * czerwona burta z białym pasem, nitami, okienkiem i złotymi statecznikami, kółka. `time` — migotanie płomieni.
+ */
+function rocketCart(context, layer, time = 0) {
+  if (layer === "behind") {
+    const flicker = 1 + Math.sin(time * 40) * 0.15;
+    for (const x of [38, 64, 90]) {
+      const length = 22 * flicker * (x === 64 ? 1.25 : 1);
+      context.beginPath();
+      context.moveTo(x - 7, 122);
+      context.quadraticCurveTo(x, 122 + length * 1.2, x + 7, 122);
+      context.closePath();
+      context.fillStyle = "#ff9f2e";
+      context.fill();
+      context.beginPath();
+      context.moveTo(x - 3.5, 122);
+      context.quadraticCurveTo(x, 122 + length * 0.75, x + 3.5, 122);
+      context.closePath();
+      context.fillStyle = "#fff2a8";
+      context.fill();
+    }
+    path(
+      context,
+      [
+        [20, 82],
+        [108, 82],
+        [108, 92],
+        [20, 92],
+      ],
+      "#9b2a3a",
+    );
+    return;
+  }
+  // Stateczniki po bokach.
+  path(
+    context,
+    [
+      [18, 96],
+      [4, 122],
+      [18, 118],
+    ],
+    "#f4c542",
+    3,
+  );
+  path(
+    context,
+    [
+      [110, 96],
+      [124, 122],
+      [110, 118],
+    ],
+    "#f4c542",
+    3,
+  );
+  context.beginPath();
+  context.roundRect?.(16, 86, 96, 34, 8);
+  if (!context.roundRect) context.rect(16, 86, 96, 34);
+  context.fillStyle = "#e8465a";
+  context.fill();
+  context.lineWidth = W;
+  context.strokeStyle = INK;
+  context.stroke();
+  context.fillStyle = "#ffffff";
+  context.fillRect(18, 99, 92, 7);
+  oval(context, 64, 103, 8, 8, "#bfe6ff", 3);
+  line(
+    context,
+    [
+      [60, 99],
+      [63, 96],
+    ],
+    "rgba(255,255,255,0.95)",
+    2,
+  );
+  context.fillStyle = INK;
+  for (const x of [26, 40, 88, 102]) {
+    context.beginPath();
+    context.arc(x, 92, 1.8, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.arc(x, 113, 1.8, 0, Math.PI * 2);
+    context.fill();
+  }
+  oval(context, 36, 121, 6, 6, "#5d5a66", 3);
+  oval(context, 92, 121, 6, 6, "#5d5a66", 3);
+}
+
+/** Ikona wyglądu z Sowiego Butiku w pudełku 128 × 128 (arkusz Przedsionka). */
+function paintLookIcon(context, id) {
+  const kind = LOOKS[id]?.kind;
+  if (kind === "lampa") {
+    context.translate(64, 64);
+    context.scale(2.6, 2.6);
+    context.translate(-6, -36);
+    whaleLamp(context, 0);
+  } else if (kind === "zjazd") {
+    context.translate(64, 64);
+    context.scale(0.95, 0.95);
+    context.translate(-64, -100);
+    rocketCart(context, "behind", 0);
+    rocketCart(context, "front", 0);
+  } else if (id === "wyglad:helm-czajniczek") {
+    context.translate(64, 64);
+    context.scale(1.05, 1.05);
+    context.translate(-68, -18);
+    teapotHelmet(context);
+  } else if (id === "wyglad:kapelusz-galaktyka") {
+    context.translate(64, 64);
+    context.scale(1.2, 1.2);
+    context.translate(-64, -18);
+    galaxyHat(context);
+  } else {
+    context.translate(64, 64);
+    context.scale(1.1, 1.1);
+    context.translate(-70, -16);
+    whaleFeatherHat(context);
+  }
+}
+
 export function paintGearIcon(context, id) {
   const gear = GEAR[id];
   context.save();
-  if (id.startsWith("mikstura:")) potionArt(context, id);
+  if (LOOKS[id]) paintLookIcon(context, id);
+  else if (id.startsWith("mikstura:")) potionArt(context, id);
   else if (!gear) {
     context.restore();
     return false;
@@ -1213,16 +1626,31 @@ export function paintGearIcon(context, id) {
 /**
  * Strój klasy `cls` w układzie pudełka Sówki (128 × 128) — warstwa `layer` ("behind" albo "front").
  * `loadout` — { bron, reka, stroj } (identyfikatory GEAR); bez niego — sam strój podstawowy klasy.
+ * `look` (K8) — wygląd z Sowiego Butiku: { hat (klucz LOOKS czapki albo null), lamp, ride ({ fade } — zjazd
+ * Wagonikiem-rakietą albo null) }; `time` — sekundy (kołysanie lampy, migotanie płomieni; 0 — bez ruchu).
  */
-export function paintOutfit(context, cls, layer, loadout = {}) {
+export function paintOutfit(context, cls, layer, loadout = {}, look = null, time = 0) {
+  const ride = look?.ride || null;
+  const cart = (part) => {
+    if (!ride) return;
+    context.save();
+    context.globalAlpha *= ride.fade ?? 1;
+    rocketCart(context, part, time);
+    context.restore();
+  };
   if (layer === "behind") {
+    cart("behind");
     if (cls === "czarodziejka") cape(context);
     else if (cls === "astronautka") jetpack(context);
     return;
   }
   if (loadout.stroj) outfitArt(context, loadout.stroj);
   if (cls === "poszukiwaczka") satchelStrap(context);
-  if (cls === "wojowniczka") potHelmet(context);
+  const hat = look?.hat || null;
+  if (hat === "wyglad:helm-czajniczek") teapotHelmet(context);
+  else if (hat === "wyglad:kapelusz-galaktyka") galaxyHat(context);
+  else if (hat === "wyglad:kapelusz-humbak") whaleFeatherHat(context);
+  else if (cls === "wojowniczka") potHelmet(context);
   else if (cls === "czarodziejka") wizardHat(context);
   else if (cls === "poszukiwaczka") explorerHat(context);
   else if (cls === "astronautka") {
@@ -1249,6 +1677,8 @@ export function paintOutfit(context, cls, layer, loadout = {}) {
       ogrodniczka: "bron:konewka-wyrzutnia",
     }[cls];
   if (weapon) weaponArt(context, weapon);
+  if (look?.lamp) whaleLamp(context, time);
+  cart("front");
 }
 
 /**
@@ -1259,7 +1689,7 @@ export function drawOutfit(
   context,
   x,
   y,
-  { cls, layer = "front", loadout = {}, size = 1.2, state = null, flipX = false } = {},
+  { cls, layer = "front", loadout = {}, look = null, time = 0, size = 1.2, state = null, flipX = false } = {},
 ) {
   if (!cls) return;
   const pose = state || { scaleX: 1, scaleY: 1, rotation: 0, offsetY: 0, body: 0 };
@@ -1270,6 +1700,6 @@ export function drawOutfit(
   context.scale((pose.scaleX ?? 1) * (flipX ? -1 : 1), pose.scaleY ?? 1);
   context.scale(unit, unit);
   context.translate(-64, -122 + (pose.body || 0));
-  paintOutfit(context, cls, layer, loadout);
+  paintOutfit(context, cls, layer, loadout, look, time);
   context.restore();
 }

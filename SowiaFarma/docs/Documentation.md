@@ -21,6 +21,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F13  | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                            | ✅ 2026-12-03                           |
 | K7   | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p             | ✅ 2026-12-06                           |
 | F14  | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o              | ✅ 2026-12-06                           |
+| K8   | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                               | ✅ 2026-12-06                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -108,7 +109,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
 ```
 
@@ -2317,7 +2318,7 @@ Prośby właściciela z 2026-12-03 (dosłownie): „Wprowadź wszystkie trzy kla
 Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md” (rozdz. 6.5) oraz „Obok Packi za Wypluffki dodaj też przedmiot
 "Kapeć". Też ma służyć do walk i być zużywalny.” Razem z tym weszła główna część etapu K8 (rozdz. 7.3): mikstury, Packa,
 Kapeć i bronie na wyprawy w Sowim Butiku przez zapasy Sowiego Banku (W8). Wygląd za Wypluffki z rozdz. 7.3 (Lampa-humbak,
-hełm-czajniczek, Wagonik-rakieta) — jeszcze nie (reszta K8).
+hełmy klas, Wagonik-rakieta) doszedł 2026-12-06 — rozdz. 9q.
 
 ### 9k.1. Katalog (`data/mine.js`)
 
@@ -3110,6 +3111,178 @@ drewno ? pitch × 0,75 : 1 })`.
 - Jedna muzyka dla wszystkich miejsc wypraw (las, grota, lochy grają motywy kopalni) — własne motywy miejsc można
   dopisać później bez zmian w logice (`MINE_MUSIC` według miejsca).
 
+## 9q. Wygląd z Sowiego Butiku w kopalni (reszta etapu K8, 2026-12-06)
+
+Reszta etapu K8 z Analizy 9 (rozdz. 7.3, tabela „Za Wypluffki”): pięć rzeczy „tylko wygląd” — Lampa-humbak,
+hełm-czajniczek, kapelusz-galaktyka, kapelusz poszukiwaczki z piórem humbaka i Wagonik-rakieta. Kupuje się je raz
+(nie są zapasem), Farma odbiera je z dziennika `kupione` Sowiego Banku (jak ozdoby z Butiku — rozdz. 9h), od razu są
+założone, a w Przedsionku kopalni można je zdjąć i założyć z powrotem. Nie zmieniają działania: czapki zastępują
+rysunek nakrycia głowy klasy, lampa świeci obok Sówki (zasięg „sowich oczu” bez zmian), wagonik tylko zwozi Sówkę na
+pierwszy poziom wyprawy.
+
+### 9q.1. Katalog (`data/mine.js`)
+
+- **`LOOKS`** (zamrożony obiekt, klucze w tej kolejności; każdy wpis zamrożony i ma pole `id` równe kluczowi):
+
+| Klucz                       | `name`                                  | `kind`   | `classes`           | `butik`                    | `note`                              |
+| --------------------------- | --------------------------------------- | -------- | ------------------- | -------------------------- | ----------------------------------- |
+| `wyglad:lampa-humbak`       | Lampa-humbak                            | `lampa`  | `null` (każda)      | `farma:lampa-humbak`       | „Tylko wygląd · każda klasa”        |
+| `wyglad:helm-czajniczek`    | Hełm-czajniczek                         | `czapka` | `["wojowniczka"]`   | `farma:helm-czajniczek`    | „Tylko wygląd · Wojowniczka”        |
+| `wyglad:kapelusz-galaktyka` | Kapelusz-galaktyka                      | `czapka` | `["czarodziejka"]`  | `farma:kapelusz-galaktyka` | „Tylko wygląd · Czarodziejka”       |
+| `wyglad:kapelusz-humbak`    | Kapelusz poszukiwaczki z piórem humbaka | `czapka` | `["poszukiwaczka"]` | `farma:kapelusz-humbak`    | „Tylko wygląd · Poszukiwaczka”      |
+| `wyglad:wagonik-rakieta`    | Wagonik-rakieta                         | `zjazd`  | `null`              | `farma:wagonik-rakieta`    | „Tylko wygląd · zjazd na 1. poziom” |
+
+- **`LOOK_IDS`** — klucze `LOOKS`; **`LOOK_BUTIK`** — identyfikator rzeczy z Butiku → klucz wyglądu.
+- **`ROCKET_RIDE = { seconds: 1.6, land: 0.75, height: 7 }`** — cały przejazd trwa 1,6 s, przez pierwsze 75% wagonik
+  opada (z 7 kafelków nad miejscem startu), potem stoi i znika.
+
+### 9q.2. Stan i logika (`sim/mine.js`)
+
+- `defaultMine()` ma dwa nowe pola: **`looks: []`** (kupione rzeczy — klucze `LOOKS`) i **`looksOff: []`** (zdjęte
+  w Przedsionku). `normalizeMine` zostawia w obu listach tylko napisy będące kluczami `LOOKS` (`strings(…)
+.filter((id) => LOOKS[id])`).
+- **`lookOn(mine, id)`** — kupione i niezdjęte (`looks` zawiera `id`, `looksOff` nie); brak list = nic nie jest
+  założone.
+- **`activeLook(mine, cls)`** → `{ hat, lamp, rocket }`: `hat` — klucz czapki z `kind: "czapka"`, której `classes`
+  zawiera `cls`, jeśli jest założona, inaczej `null` (klasy premium nie mają czapek — noszą własny strój); `lamp` —
+  `lookOn(mine, "wyglad:lampa-humbak")`; `rocket` — `lookOn(mine, "wyglad:wagonik-rakieta")`.
+- **`toggleLook(state, id)`** — brakujące listy (stary zapis) tworzy jako `[]`; nieznany klucz albo niekupiony →
+  `{ ok: false, reason: "brak-przedmiotu" }`; inaczej dopisuje `id` do `looksOff` albo go z niej usuwa → `{ ok: true,
+id, on }` (`on` — czy po zmianie jest założony).
+- **`claimButikLooks(state, ids)`** — dla każdego identyfikatora z `ids`, który jest w `LOOK_BUTIK`, dopisuje klucz do
+  `mine.looks` (brakującą listę tworzy), jeśli jeszcze go nie ma → lista dopisanych kluczy. Dziennik `kupione` jest „na
+  zawsze”, więc odbiór można powtarzać — drugi raz nic nie dopisuje. Nowa rzecz jest od razu założona (nie ma jej
+  w `looksOff`).
+
+### 9q.3. Sowi Butik (`shared/meta/wypluffki.js`, `shared/dziupla/butik.js`)
+
+Pięć rzeczy jednorazowych (bez `powtarzalny` i `paczka`) z `{ requires: "farma", section: "kopalnia" }` — półka
+„Sowia Farma · Kopalnia”, zaraz po wyprawach klas premium; wszystkie w `READY_IDS`:
+
+| Id                         | Nazwa                                   | Cena | Rzadkość     | Opis                                                                                                                |
+| -------------------------- | --------------------------------------- | ---- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `farma:lampa-humbak`       | Lampa-humbak                            | 499  | `epicki`     | „Latarka w kształcie humbaka — świeci przy Sówce na każdej wyprawie. Tylko wygląd, dla każdej klasy.”               |
+| `farma:helm-czajniczek`    | Hełm-czajniczek                         | 299  | `rzadki`     | „Porcelanowy czajniczek w niebieskie kwiatki zamiast hełmu-garnka. Tylko wygląd, dla Wojowniczki.”                  |
+| `farma:kapelusz-humbak`    | Kapelusz poszukiwaczki z piórem humbaka | 399  | `rzadki`     | „Kapelusz poszukiwaczki z niebieskim piórem zakończonym ogonem humbaka. Tylko wygląd, dla Poszukiwaczki.”           |
+| `farma:kapelusz-galaktyka` | Kapelusz-galaktyka                      | 599  | `epicki`     | „Czapka czarodziejki z całą galaktyką: gwiazdy, mgławica i planeta z pierścieniem. Tylko wygląd, dla Czarodziejki.” |
+| `farma:wagonik-rakieta`    | Wagonik-rakieta                         | 699  | `legendarny` | „Sówka zjeżdża na pierwszy poziom wyprawy w wagoniku z silnikami rakietowymi. Tylko wygląd.”                        |
+
+Ikony kafelków (`ICONS` w `butik.js`): 🐋 (lampa), 🫖 (hełm), 🤠 (kapelusz z piórem), 🌌 (galaktyka), 🚀 (wagonik).
+
+### 9q.4. Rysunki (`render/art/outfits.js`)
+
+Wszystkie w układzie pudełka Sówki 128 × 128 (jak stroje klas), kontur `INK` `#3b2f4a`, `W = 4` — pomocnicze `path`,
+`oval`, `line`, `starShape` z tego pliku.
+
+- **`teapotHelmet(context)`** (Wojowniczka) — ucho z lewej: krzywa Béziera (30, 26) → (16, 24) (16, 42) → (34, 42),
+  najpierw kreska `INK` 7 px, na niej `#f7f3ea` 3,5 px (zaokrąglone końce); dzióbek z prawej — wielokąt (86, 32),
+  (100, 22), (108, 10), (113, 12), (106, 28), (92, 40) w `#f7f3ea` (kontur 3,5) z niebieskim wylotem — owal (110,5, 11) 3,2 × 2, obrót −0,5, `#5b8fd6`; kopułka — (36, 42) → krzywa (34, 14) (94, 14) → (92, 42), `#f7f3ea`, kontur `W`;
+  rant — prostokąt 32–96 × 38–46 `#5b8fd6`; pokrywka — owal (64, 19) 16 × 4,5 `#f7f3ea` (kontur 3), gałka — owal (64, 12) 5 × 4,5 `#5b8fd6`; trzy kwiatki w (48, 30, r 4), (66, 28, r 4,5), (82, 31, r 3,5): pięć płatków `#5b8fd6` (koła
+  r × 0,45 w odległości r × 0,7, co 72°) i środek `#f4c542` (r × 0,35); połysk — kreska (44, 22)–(48, 18) biała 0,95,
+  3 px; para nad dzióbkiem — trzy kółka `rgba(255,255,255,0.85)`: (114, 2, r 3,5), (118, −4, r 2,8), (115, −9, r 2,2).
+- **`galaxyHat(context)`** (Czarodziejka) — rondo: owal (64, 36) 44 × 9 `#2a2f7a`; czapka: (40, 34) → kwadratowe
+  krzywe przez (52, 8) do (70, −12), przez (80, −20) do (92, −14), przez (80, −10) do (78, 0), przez (82, 18) do
+  (88, 34), przez (64, 40) z powrotem do (40, 34); wypełnienie gradientem liniowym (40, 36) → (90, −16): `#1f2a6b`
+  (0), `#4b2c8f` (0,55), `#8a3fb0` (1). W przycięciu do czapki: mgławica — elipsy (58, 18) 18 × 7
+  `rgba(255,120,190,0.45)` i (72, 6) 12 × 5 `rgba(120,200,255,0.4)`, obie obrócone o −0,6; białe gwiazdki (x, y, r):
+  (50, 26, 1,4), (60, 10, 1,1), (70, 22, 1,6), (76, 12, 1,1), (80, 26, 1,2), (66, −2, 1,2), (54, 18, 0,9). Potem
+  kontur czapki `W`, srebrna opaska — wielokąt (44, 28), (86, 28), (87, 34), (42, 34) `#cfd6e6` (kontur 3), złota
+  gwiazda `starShape(62, 15, r 6, "#f4c542")`, na czubku planeta — owal (93, −15) r 5 `#ff9fcf` (kontur 2,5)
+  i pierścień — elipsa 9 × 2,6, obrót −0,35, kreska `#f4c542` 2 px.
+- **`whaleFeatherHat(context)`** (Poszukiwaczka) — najpierw pióro (pod kapeluszem): przesunięcie do (84, 30), obrót
+  0,5; kształt (−2, 0) → kwadratowa (12, −22) do (4, −48) → kwadratowa (−10, −24) do (−2, 0), `#5b7fb8`, kontur 3;
+  stosina — kreska (−1, −4)–(3, −44) `#2a3f6b` 1,6 px; jasne prążki jak u humbaka — kreski (−4, y)–(2, y − 4) dla
+  y = −12, −20, −28, −36, `rgba(234,244,255,0.9)` 1,8 px; ogon humbaka na końcu — wielokąt (4, −46), (−6, −54),
+  (−2, −57), (4, −51), (10, −58), (14, −54) `#5b7fb8` (kontur 2,5). Potem zwykły `explorerHat`, na nim granatowa
+  opaska (40,6, 24), (87,4, 24), (88, 32), (40, 32) `#2a3f6b` (kontur 3) i złota szpilka — owal (84, 28) r 3
+  `#f4c542` (kontur 2).
+- **`whaleLamp(context, time)`** (Lampa-humbak) — unosi się przy głowie Sówki, z lewej: przesunięcie do (4, 34 +
+  sin(time × 2,2) × 3), obrót sin(time × 1,3) × 0,06; poświata — koło r 22 w (0, 4) z gradientem promienistym r 2 → 22
+  `rgba(255,226,138,0.55)` → `rgba(255,226,138,0)`; ogon w prawo w górę — wielokąt (12, −1), (20, −8), (24, −4), (19,
+  0), (25, 3), (21, 6), (13, 3) `#6a8fc7` (kontur 2,5); ciało — owal (0, 2) 14 × 9 `#6a8fc7` (kontur 3); jasny
+  brzuszek — w przycięciu do elipsy (0, 2) 12,5 × 7,5 prostokąt (−14, 4) 28 × 8 `#dde9fb`; okienko ze światłem —
+  owal (−1, 2) 5 × 4 `#ffe28a` (kontur 2); oko — owal (−10, 0) r 1,6 `INK`; płetwa — trójkąt (−2, 9), (4, 15), (7, 9)
+  `#6a8fc7` (kontur 2); uchwyt — półokrąg r 3,5 nad (0, −8), kreska `INK` 2 px.
+- **`rocketCart(context, layer, time)`** (Wagonik-rakieta) — warstwa „behind”: trzy płomienie pod wagonikiem przy
+  x = 38, 64, 90 (długość 22 × migotanie, środkowy × 1,25; migotanie = 1 + sin(time × 40) × 0,15): zewnętrzny — od
+  (x − 7, 122) krzywą przez (x, 122 + długość × 1,2) do (x + 7, 122) `#ff9f2e`, wewnętrzny — ±3,5 i × 0,75 `#fff2a8`;
+  wnętrze wagonika — prostokąt 20–108 × 82–92 `#9b2a3a`. Warstwa „front”: stateczniki — trójkąty (18, 96), (4, 122),
+  (18, 118) i (110, 96), (124, 122), (110, 118) `#f4c542` (kontur 3); burta — `roundRect(16, 86, 96, 34, 8)` (bez
+  `roundRect` — zwykły prostokąt) `#e8465a`, kontur `W`; biały pas — prostokąt (18, 99) 92 × 7; okienko — owal
+  (64, 103) r 8 `#bfe6ff` (kontur 3) z połyskiem (60, 99)–(63, 96) biały 0,95 2 px; nity — kółka r 1,8 `INK` przy
+  x = 26, 40, 88, 102 na y = 92 i 113; kółka — owale (36, 121) i (92, 121) r 6 `#5d5a66` (kontur 3).
+- **`paintLookIcon(context, id)`** — ikona w pudełku 128 × 128 (arkusz Przedsionka): lampa — przesunięcie (64, 64),
+  skala 2,6, przesunięcie (−6, −36), `whaleLamp(…, 0)`; wagonik — (64, 64), skala 0,95, (−64, −100), obie warstwy;
+  hełm-czajniczek — (64, 64), skala 1,05, (−68, −18); kapelusz-galaktyka — (64, 64), skala 1,2, (−64, −18); kapelusz
+  z piórem — (64, 64), skala 1,1, (−70, −16). **`paintGearIcon`** najpierw sprawdza `LOOKS[id]` (wtedy
+  `paintLookIcon`), potem mikstury i rzeczy `GEAR`.
+- **`paintOutfit(context, cls, layer, loadout = {}, look = null, time = 0)`** — `look` = `{ hat, lamp, ride }`.
+  Wagonik rysuje się tylko, gdy jest `look.ride`, z kryciem `globalAlpha × (ride.fade ?? 1)`. „behind”: najpierw
+  wnętrze i płomienie wagonika, potem peleryna / plecak odrzutowy. „front”: strój z ekwipunku, pasek torby
+  Poszukiwaczki, **czapka z `look.hat` zamiast nakrycia głowy klasy** (hełm-czajniczek, kapelusz-galaktyka, kapelusz
+  z piórem; bez czapki — dawne hełm-garnek, czapka czarodziejki, kapelusz poszukiwacza i stroje klas premium), druga
+  ręka, broń, potem Lampa-humbak (`look.lamp`) i na końcu burta wagonika — Sówka siedzi w wagoniku.
+- **`drawOutfit(context, x, y, { cls, layer, loadout, look = null, time = 0, size, state, flipX })`** — przekazuje
+  `look` i `time` do `paintOutfit`.
+
+### 9q.5. Przedsionek (`ui/mine-sheets.js`)
+
+- **`looks(mine)`** — gdy Sówka nie ma żadnej rzeczy z `LOOKS`, sekcji nie ma (pusta lista). Inaczej napis
+  `p.farma-mine-places-title` „Wygląd z Sowiego Butiku · tylko wygląd” i lista `ul.farma-items.farma-mine-looks`
+  w kolejności `LOOK_IDS`: wiersz `li.farma-item` z `data-mine-look-item="<klucz>"`, ikona `pic(id)` (rysowana przez
+  `paintGearIcon`), nazwa `.farma-item-name`, notka `.farma-price` (`note`) i przycisk „Zdejmij” (założona) albo
+  „Załóż” z `data-mine-look="<klucz>"` i `aria-pressed` (`true` — założona); stuknięcie: `toggleLook`, przy odmowie —
+  komunikat powodu, inaczej dźwięk `klik` (0,4); potem `ctx.onEquip()` i odświeżenie arkusza (`lobby()`). Wiersz
+  kończy `finishRow` (jak wiersze ekwipunku). Bez nowych stylów — te same klasy co lista rzeczy i miejsca wypraw.
+- Sekcja stoi w arkuszu Przedsionka zaraz po zestawie ekwipunku klasy (`content.append(...looks(mine))`).
+
+### 9q.6. Gra (`main.js`, `render/world.js`)
+
+- **`mineOutfit()`** zwraca `{ cls, loadout, look: { ...activeLook(mine, cls), ride: rideView() } }` — Sówka nosi
+  wygląd w Przedsionku i na wyprawie.
+- **Zjazd Wagonikiem-rakietą:** zmienna `ride` (`null` albo `{ t, landed }`). `mineStart(cls)` — gdy
+  `activeLook(…, cls).rocket`, zamiast dźwięku `drabina` (0,45) gra `swist` (0,45, ton 0,6), a po `showLevel()`
+  ustawia `ride = { t: 0, landed: false }`. **`rideView()`** → `null` albo `{ progress, up, fade }`: `progress =
+min(1, t / 1,6)`, `fall = min(1, progress / 0,75)`, `up = (1 − fall)³ × 7` (kafelki nad miejscem startu — szybki
+  zjazd, miękkie hamowanie), `fade` = 1 do lądowania, potem liniowo do 0. **`rideStep(dt)`** — `t += dt`; przy `t ≥
+1,6 × 0,75` raz chmurka `renderer.burst("shoo", x − 0,5, y − 0,2)` w miejscu Sówki i dźwięk `puf` (0,5, ton 0,7); przy
+  `t ≥ 1,6` — `ride = null` (Sówka wysiada); zawsze `markDirty()`. `mineFightStep(dt)` w czasie zjazdu woła tylko
+  `rideStep` i kończy — ćmy, szkodniki, kózka-górniczka i odnowienia czekają; zjazd stoi przy pauzie i otwartym
+  arkuszu (jak walka). `showLevel()` i `leaveMine()` zerują `ride`.
+- `render/world.js` — **`drawOwlOnMap(owl, animator, cosmetic, outfit = null, time = 0)`**: `up = outfit?.look?.ride?.up
+|| 0`; cień dostaje `lift: owl.lift + up` (mniejszy, gdy Sówka wysoko), a Sówka i strój rysują się `up` kafelków
+  wyżej; strój dostaje `look` i `time`. Wywołanie z `reducedMotion() ? 0 : time` — przy ograniczonych animacjach
+  lampa się nie kołysze, a płomienie nie migoczą.
+- **Odbiór:** `claimStocks()` po ozdobach z Butiku woła `claimButikLooks(state, [...ownedIds(wallet)])` i dla każdej
+  nowej rzeczy pokazuje „Z Sowiego Butiku do kopalni: <nazwa> — założysz albo zdejmiesz w Przedsionku.”
+  (liczy się do `claimed`, więc farma się zapisuje).
+- Haki: **`mineLook()`** → `{ hat, lamp, rocket, owned, ride }` (klasa wyprawy albo wybrana w Przedsionku);
+  **`mineClaimLooks(ids)`** — odbiór jak z dziennika `kupione` (identyfikatory Butiku) → dopisane klucze, odświeża
+  ekran.
+
+### 9q.7. Testy
+
+- `tests/unit/farma-wyglad.test.mjs` (4 testy): dane — pięć kluczy w kolejności, czapki dla W / C / P, `note` „Tylko
+  wygląd…”, `LOOK_BUTIK` w obie strony, rzecz w katalogu Wypluffek o tej samej nazwie — gotowa, jednorazowa,
+  `requires: "farma"`, `section: "kopalnia"`, opis z „Tylko wygląd”, kafelek w Butiku z własną ikoną, `ROCKET_RIDE`
+  sensowny; odbiór — dopisuje raz, pomija inne rzeczy, normalizacja wyrzuca obce klucze; Przedsionek — czapka tylko
+  swojej klasy, klasy premium bez czapek (lampa i wagonik tak), zdejmowanie i zakładanie, odmowa bez zakupu, stary
+  zapis bez pól; rysunki — pięć ikon i Sówka każdej klasy z każdą czapką, lampą i wagonikiem (także znikającym) bez
+  błędów i wartości nieskończonych.
+- E2E `tests/e2e/telefon/farma-kopalnia.spec.js` („wygląd K8…”, 5 telefonów): bez zakupów sekcji nie ma; odbiór hakiem
+  (Kapeć pomijany), sekcja z 4 rzeczami, przyciski ≥ 44 px; Czarodziejka — kapelusz-galaktyka, Wojowniczka —
+  hełm-czajniczek; „Zdejmij” / „Załóż” (`aria-pressed`); zdjęta lampa; „Schodzę!” przy `hold(true)` — zjazd od
+  `{ progress: 0, up: 7, fade: 1 }`, po 0,5 s niżej, a szkodniki stoją; po 1,7 s Sówka wysiadła; w zapisie 4 rzeczy
+  i zdjęta lampa.
+
+### 9q.8. Odstępstwa od Analizy 9
+
+- Nazwa „kapelusz poszukiwaczki z piórem humbaka” (w analizie „poszukiwacza”) — jak klasa „Poszukiwaczka skarbów”;
+  w grze jest też kapelusz z piórem humbaka Sowy-Piratki, więc nazwa mówi, czyj to kapelusz.
+- Torba-kózka (wspomniana w rozdz. 6.4 analizy, nie ma jej w tabeli rozdz. 7.3) — jeszcze nie; można ją dopisać tak
+  samo (wpis w `LOOKS` z `kind: "torba"`).
+- Lampa-humbak nie powiększa pola widzenia w ciemności — „tylko wygląd”, jak w tabeli; świeci tylko jej poświata.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -3387,7 +3560,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K7 — muzyka i dźwięki kopalni (2026-12-06), rozdz. 9p; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K7 — muzyka i dźwięki kopalni (2026-12-06), rozdz. 9p; reszta K8 — wygląd z Sowiego Butiku: Lampa-humbak, hełmy klas i Wagonik-rakieta (2026-12-06), rozdz. 9q; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

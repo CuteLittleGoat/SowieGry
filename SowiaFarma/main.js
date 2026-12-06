@@ -34,10 +34,12 @@ import {
   plural,
   reasonText,
 } from "./config.js";
-import { CLASSES, FOSSILS, GEAR, PLACE_BOSS, eventInfo, rockHits } from "./data/mine.js";
+import { CLASSES, FOSSILS, GEAR, LOOKS, PLACE_BOSS, ROCKET_RIDE, eventInfo, rockHits } from "./data/mine.js";
 import {
+  activeLook,
   breakRock,
   chooseSpark,
+  claimButikLooks,
   drinkPotion,
   hurt as mineHurt,
   bossVariant,
@@ -1067,7 +1069,41 @@ function mineOutfit() {
   const cls = mine.run?.cls || mine.cls;
   // Klasa premium bez wypraw (zapas się skończył) — na poziomie 0 Sówka zdejmuje jej strój.
   if (!cls || (!mine.run && !classReady(mine, cls))) return null;
-  return { cls, loadout: mine.run?.loadout || mine.loadouts[cls] };
+  // Wygląd z Sowiego Butiku (K8): czapka klasy, Lampa-humbak i — przy zjeździe — Wagonik-rakieta.
+  return {
+    cls,
+    loadout: mine.run?.loadout || mine.loadouts[cls],
+    look: { ...activeLook(mine, cls), ride: rideView() },
+  };
+}
+
+// Zjazd Wagonikiem-rakietą (K8): sekundy od „Schodzę!” (liczone krokami walki — w pauzie i przy otwartym arkuszu stoi)
+// i czy wagonik już wylądował. Walka i kózka-górniczka czekają, aż Sówka wysiądzie.
+let ride = null;
+
+/** Stan zjazdu dla rysowania: { progress 0–1, up — kafelki nad miejscem startu, fade — krycie wagonika } albo null. */
+function rideView() {
+  if (!ride) return null;
+  const progress = Math.min(1, ride.t / ROCKET_RIDE.seconds);
+  const fall = Math.min(1, progress / ROCKET_RIDE.land);
+  return {
+    progress,
+    up: (1 - fall) ** 3 * ROCKET_RIDE.height,
+    fade: progress <= ROCKET_RIDE.land ? 1 : Math.max(0, 1 - (progress - ROCKET_RIDE.land) / (1 - ROCKET_RIDE.land)),
+  };
+}
+
+/** Krok zjazdu: lądowanie — chmurka i „puf”, koniec — Sówka wysiada (walka rusza). */
+function rideStep(dt) {
+  ride.t += dt;
+  if (!ride.landed && ride.t >= ROCKET_RIDE.seconds * ROCKET_RIDE.land) {
+    ride.landed = true;
+    const here = owl.state();
+    renderer.burst("shoo", here.x - 0.5, here.y - 0.2);
+    play("puf", { volume: 0.5, pitch: 0.7 });
+  }
+  if (ride.t >= ROCKET_RIDE.seconds) ride = null;
+  markDirty();
 }
 
 /** Co renderer kopalni potrzebuje w klatce: strój, zasięg „sowich oczu”, przepędzane ćmy i pęknięcia kamieni. */
@@ -1156,6 +1192,7 @@ function showLevel() {
   mineUi.scared.clear();
   fight = createCombat(scene, runStats(state), { cozy: Boolean(settings().cozy) });
   fightMusicAt = -Infinity;
+  ride = null;
   noseUntil = 0;
   owl.warp(scene.start.x, scene.start.y);
   helperPos = mineOf(state).run?.helper ? { x: scene.start.x - 0.3, y: scene.start.y + 0.9, facing: 1 } : null;
@@ -1176,6 +1213,7 @@ function rebuildLevel() {
 /** Z kopalni na farmę: Sówka staje przed bramą do Lasu. */
 function leaveMine() {
   fight = null;
+  ride = null;
   helperPos = null;
   mineEventBox.hidden = true;
   scene = FARM;
@@ -1191,9 +1229,12 @@ function mineStart(cls) {
     toast(reasonText(result.reason));
     return;
   }
-  play("drabina", { volume: 0.45 });
+  const rocket = activeLook(mineOf(state), cls).rocket;
+  play(rocket ? "swist" : "drabina", rocket ? { volume: 0.45, pitch: 0.6 } : { volume: 0.45 });
   save({ immediate: true });
   showLevel();
+  // Wagonik-rakieta (K8, tylko wygląd): Sówka zjeżdża z góry na miejsce startu.
+  if (rocket) ride = { t: 0, landed: false };
   if (result.run.helper) toast("Kózka-górniczka idzie z Tobą! Gdy Sówka zemdleje, wyniesie więcej łupów.");
 }
 
@@ -1670,6 +1711,10 @@ function stepHelper(dt) {
 let barAt = 0;
 function mineFightStep(dt) {
   if (!fight || scene.kind !== "kopalnia" || sheets.isOpen()) return;
+  if (ride) {
+    rideStep(dt);
+    return;
+  }
   stepHelper(dt);
   // Pierścień odnowienia umiejętności — 4 razy na sekundę.
   if (gameClock() - barAt > 0.25) {
@@ -2110,6 +2155,11 @@ async function claimStocks() {
       claimed += 1;
       decorToast(key, "Z Sowiego Butiku: ");
     }
+    // Wygląd w kopalni (K8): też z dziennika `kupione` — od razu założony, zdjąć można w Przedsionku.
+    for (const key of claimButikLooks(state, [...ownedIds(wallet)])) {
+      claimed += 1;
+      toast(`Z Sowiego Butiku do kopalni: ${LOOKS[key].name} — założysz albo zdejmiesz w Przedsionku.`);
+    }
     for (const key of Object.keys(PREMIUM_STOCKS)) {
       const count = stockOf(wallet, key);
       if (!count) continue;
@@ -2465,6 +2515,18 @@ window.SowiaFarma = Object.freeze({
     markDirty();
   },
   mineEngage: (index) => engage(index),
+  /** Wygląd z Sowiego Butiku (K8): założone rzeczy klasy wyprawy i stan zjazdu Wagonikiem-rakietą. */
+  mineLook() {
+    const mine = mineOf(state);
+    const cls = mine.run?.cls || mine.cls;
+    return { ...activeLook(mine, cls), owned: [...(mine.looks || [])], ride: rideView() };
+  },
+  /** Odbiór wyglądu jak z dziennika `kupione` (identyfikatory Butiku, np. „farma:lampa-humbak”) → dopisane klucze. */
+  mineClaimLooks(ids) {
+    const added = claimButikLooks(state, ids);
+    refresh();
+    return added;
+  },
   /** Rzecz kopalni do Skrzyni górniczej (rzeczy za Wypluffki — wyprawy / uderzenia) i serduszka wyprawy (testy). */
   mineGive(id, count = 1) {
     const mine = mineOf(state);

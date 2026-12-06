@@ -573,6 +573,15 @@ Wszystko przez **zapasy Sowiego Banku** (W8) i Skrzynię górniczą; zakładka B
   rudy, kryształów, łupów, ochrony kózki, odsłaniania drabiny, miejsc w Skrzyni górniczej, **Iskierek wyprawy**
   i **punktów (listków) drzewka rozwoju** (rozdz. 3.6 i 10.6).
 
+> **Zrobione w K8 — wygląd (2026-12-06):** pięć rzeczy „tylko wygląd” na półce Butiku „Sowia Farma · Kopalnia”, kupowanych
+> raz (jak ozdoby — z dziennika `kupione`): Lampa-humbak (499, epicki — humbak-lampion przy głowie Sówki, każda klasa),
+> Hełm-czajniczek (299, rzadki — Wojowniczka), Kapelusz poszukiwaczki z piórem humbaka (399, rzadki — Poszukiwaczka;
+> „poszukiwaczki”, bo tak nazywa się klasa, a Sowa-Piratka ma już swój kapelusz z piórem humbaka), Kapelusz-galaktyka
+> (599, epicki — Czarodziejka) i Wagonik-rakieta (699, legendarny — zjazd z góry na miejsce startu 1. poziomu w 1,6 s;
+> walka czeka, aż Sówka wysiądzie). Od razu założone; w Przedsionku lista „Wygląd z Sowiego Butiku · tylko wygląd”
+> z „Zdejmij” / „Załóż”. Czapki tylko dla swoich klas (klasy premium mają własny strój). Torba-kózka z rozdz. 6.4 —
+> jeszcze nie (nie było jej w tabeli). Szczegóły: `SowiaFarma/docs/Documentation.md`, rozdz. 9q.
+
 ### 7.4. Nagrody w kopalni („ciekawe nagrody”)
 
 | Nagroda | Skąd | Do czego |
@@ -912,7 +921,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) — **gotowe 2026-12-03, w grze** (kupiec to Kret Wiesław; `SowiaFarma/docs/Documentation.md`, rozdz. 9i) | M–L (4–5 dni) |
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota — **gotowe 2026-12-03, w grze** (Kuźnia Kozy Bogny na ulicy przed portem, otwiera się razem z kopalnią; kucie od razu za Dziupaki i rudę z plecaka i skrzyni; kilof po kolei do tęczowego — złoty i tęczowy czasem dają rudę więcej; herbatka; gablota na skamieniałości — ulepszenie w Stolarni, mebel w chatce; rozdz. 9n dokumentacji technicznej) | M (3 dni) |
 | **K7** | muzyka i dźwięki kopalni, walki i bossa — **gotowe 2026-12-06, w grze** (4 motywy: Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według tego, czy szkodniki gonią Sówkę; 19 nowych odgłosów i dżingle; ta sama muzyka w kopalni, lesie, grocie i lochach; rozdz. 9p dokumentacji technicznej) | S–M (2 dni) |
-| **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu — **mikstury, Packa, Kapeć, bronie na wyprawy i klasy premium (rozdz. 6.5) gotowe 2026-12-03, w grze** (półka Butiku „Sowia Farma · Kopalnia”; rozdz. 9k dokumentacji technicznej); wygląd (Lampa-humbak, hełmy, Wagonik-rakieta) — później | S–M (1–2 dni) |
+| **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu — **mikstury, Packa, Kapeć, bronie na wyprawy i klasy premium (rozdz. 6.5) gotowe 2026-12-03, w grze** (półka Butiku „Sowia Farma · Kopalnia”; rozdz. 9k dokumentacji technicznej); **wygląd (Lampa-humbak, hełm-czajniczek, kapelusz-galaktyka, kapelusz poszukiwaczki z piórem humbaka, Wagonik-rakieta) — gotowe 2026-12-06, w grze** (kupowane raz, zakładane i zdejmowane w Przedsionku; rozdz. 9q) | S–M (1–2 dni) |
 | **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); **Górska Grota gotowa 2026-12-03, w grze** (rekord −20; turkucie ryjące pod ziemią, opuchlaki odporne na pociski, rozpędzone chrabąszcze, skałki z górskimi ziołami, Turkuć Olbrzym w kasku górnika; rozdz. 9l); **Lochy pod starym zamkiem gotowe 2026-12-03, w grze** (rekord −30; gruz, beczki, kufry i zbroje z zamkowymi skarbami na targ, dawne monety na posadzce, więcej skrzynek; stonki celujące i szarżujące, przędziorki z pajęczynkami, mączliki krążące wokół Sówki, uciekające wciornastki, Królowa Mszyc z mszycami-dworzankami; rozdz. 9m) | L (6–8 dni) |
 | **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
 

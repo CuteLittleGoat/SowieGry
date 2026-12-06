@@ -353,24 +353,28 @@ export function createWorldRenderer({
     context.setLineDash?.([]);
   }
 
-  function drawOwlOnMap(owl, animator, cosmetic, outfit = null) {
+  function drawOwlOnMap(owl, animator, cosmetic, outfit = null, time = 0) {
     const ground = { x: owl.x, y: owl.y + 0.35 };
-    drawShadow(context, ground.x, ground.y, OWL_HEIGHT * 0.7, { lift: owl.lift });
+    // Zjazd Wagonikiem-rakietą (K8): Sówka z wagonikiem jeszcze `ride.up` kafelków nad miejscem startu.
+    const up = outfit?.look?.ride?.up || 0;
+    drawShadow(context, ground.x, ground.y, OWL_HEIGHT * 0.7, { lift: owl.lift + up });
     if (!atlas.ready()) return;
     const pose = animator.state();
-    // Kopalnia: strój klasy (rozdz. 6.4) — warstwa za Sówką i na niej, w tej samej pozie.
+    // Kopalnia: strój klasy (rozdz. 6.4) — warstwa za Sówką i na niej, w tej samej pozie; od K8 z wyglądem z Butiku.
     const dress = (layer) =>
       outfit?.cls &&
-      drawOutfit(context, ground.x, ground.y - owl.lift, {
+      drawOutfit(context, ground.x, ground.y - owl.lift - up, {
         cls: outfit.cls,
         layer,
         loadout: outfit.loadout,
+        look: outfit.look,
+        time,
         size: OWL_HEIGHT,
         state: pose,
         flipX: owl.facing < 0,
       });
     dress("behind");
-    drawOwl(context, atlas, ground.x, ground.y - owl.lift, {
+    drawOwl(context, atlas, ground.x, ground.y - owl.lift - up, {
       size: OWL_HEIGHT,
       state: pose,
       cosmetic,
@@ -468,7 +472,7 @@ export function createWorldRenderer({
       timed("sowka", () => {
         // Po ranie w kopalni Sówka miga (chwila bez ran — etap K4).
         if (mine?.blink) context.globalAlpha = 0.45;
-        drawOwlOnMap(owl, animator, cosmetic, mine?.outfit);
+        drawOwlOnMap(owl, animator, cosmetic, mine?.outfit, reducedMotion() ? 0 : time);
         context.globalAlpha = 1;
       });
       if (scene.mine && mine?.fight)

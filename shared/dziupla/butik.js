@@ -161,6 +161,12 @@ const ICONS = Object.freeze({
   "farma:klasa-astronautka": "🚀",
   "farma:klasa-piratka": "🏴‍☠️",
   "farma:klasa-ogrodniczka": "🥷",
+  // Wygląd w kopalni (K8).
+  "farma:lampa-humbak": "🐋",
+  "farma:helm-czajniczek": "🫖",
+  "farma:kapelusz-humbak": "🤠",
+  "farma:kapelusz-galaktyka": "🌌",
+  "farma:wagonik-rakieta": "🚀",
 });
 const SLOT_ICONS = Object.freeze({
   wyglad: "🏠",

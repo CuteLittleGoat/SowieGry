@@ -169,7 +169,9 @@ i odgłosy (rozdział „Dźwięk”). Jak działa kopalnia:
   serduszka, numer poziomu i 💎 z liczbą łupów.
 - **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
   serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
-  poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy.
+  poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy. Wygląd
+  kupiony w Sowim Butiku (np. Hełm-czajniczek, Lampa-humbak, Wagonik-rakieta) nosi od razu — zdejmiesz go w Skrzyni
+  górniczej (rozdział „Rzeczy za Wypluffki”).
 - **Walka:** ćmy latają po poziomie, a gdy zauważą Sówkę — lecą zygzakiem do niej. **Ćma, która świeci i ma
   wykrzyknik, zaraz uderzy** — odleć (stuknij podłogę obok albo przeciągnij palcem), a rany nie będzie. **Stuknij ćmę**
   — Sówka atakuje ją, aż ćma odleci w chmurce pyłku (Wojowniczka podlatuje i uderza, Poszukiwaczka smaga biczem
@@ -425,6 +427,17 @@ można je wyłączyć, żeby oszczędzać użycia.
 premium (**Sowa-Astronautka**, **Sowa-Piratka**, **Sowa-Ogrodniczka-Ninja** — po jednej wyprawie na zakup). Zakupy
 można powtarzać. Przy następnym wejściu do Farmy gra pokaże np. „Z Sowiego Butiku do kopalni: Kapeć — +10 rzutów”;
 rzeczy czekają w **Skrzyni górniczej** w Przedsionku, a wyprawy klasą premium — na karcie klasy.
+
+**Wygląd do kopalni za Wypluffki** (od 6 grudnia 2026). Na tej samej półce są rzeczy „tylko wygląd” — kupuje się je
+raz: **Lampa-humbak** (mały niebieski humbak-lampion unosi się przy Sówce na każdej wyprawie, każda klasa),
+**Hełm-czajniczek** (porcelanowy czajniczek w niebieskie kwiatki zamiast hełmu-garnka Wojowniczki),
+**Kapelusz-galaktyka** (czapka Czarodziejki z gwiazdami, mgławicą i planetą z pierścieniem), **Kapelusz poszukiwaczki
+z piórem humbaka** (dla Poszukiwaczki) i **Wagonik-rakieta** (po „Schodzę!” Sówka zjeżdża na pierwszy poziom
+w czerwonym wagoniku z silnikami rakietowymi — szkodniki czekają, aż wysiądzie). Przy następnym wejściu do Farmy gra
+pokaże „Z Sowiego Butiku do kopalni: … — założysz albo zdejmiesz w Przedsionku.”. Rzeczy są od razu założone;
+w Przedsionku (Skrzynia górnicza) pod ekwipunkiem jest lista **„Wygląd z Sowiego Butiku · tylko wygląd”** z przyciskami
+**„Zdejmij”** i **„Załóż”**. Czapka pasuje tylko do swojej klasy — inne klasy noszą swój zwykły strój. Wygląd nie
+daje przewagi w walce.
 
 **Ozdoby za Wypluffki** (od 3 grudnia 2026). W Sowim Butiku są też ozdoby Farmy — kupuje się je raz: Gałąź do
 spania ze złotymi liśćmi, Dom z dachem-grzybkiem, Fontanna z sówką, Skrzynka na listy — sówka, Tęczowy płotek,
