@@ -599,10 +599,10 @@ Moduły ES (`shared/ui/package.json` z `"type": "module"`, `index.js` eksportuje
 
 ### `toasts.js` — komunikaty
 
-`createToasts({ root, isInGame, maxInGame = 1, maxOutside = 3, maxQueue = 3, duration = 2200, mergeMs = 1800 })` → kontener `.sowie-toasts` (`role="status"`, `aria-live="polite"`):
+`createToasts({ root, isInGame, maxInGame = 1, maxOutside = 3, maxQueue = 3, duration = 2200, mergeMs = 1800, overflow = "newest" })` → kontener `.sowie-toasts` (`role="status"`, `aria-live="polite"`):
 
 - **w trakcie gry (`isInGame()`) najwyżej 1 komunikat**, u góry planszy pod HUD (`top: safe-area + 84px`, szerokość `min(72vw, 300px)`); poza grą do 3 przy dolnej krawędzi;
-- `show(tekst, { kind: "info" | "success" | "warn" | "reward", duration, key, priority })` — ten sam `key` w ciągu 1,8 s zwiększa licznik („×2”) i przedłuża czas; nadmiar trafia do kolejki (max 3, sortowanie po priorytecie, najstarsze pierwsze);
+- `show(tekst, { kind: "info" | "success" | "warn" | "reward", duration, key, priority })` — ten sam `key` w ciągu 1,8 s zwiększa licznik („×2”) i przedłuża czas; nadmiar trafia do kolejki (max 3, sortowanie po priorytecie malejąco, przy równym — najstarsze pierwsze); przy pełnej kolejce odpada komunikat o najniższym priorytecie — domyślnie (`overflow: "newest"`) najnowszy z nich, a od 2026-12-06 z `overflow: "oldest"` najstarszy z nich (używa tego Sowia Farma: najnowszy komunikat to odpowiedź na ruch gracza; `SowiaFarma/docs/Documentation.md`, rozdz. 9r.10a);
 - `defer(tekst)` / `takeDeferred()` — komunikaty odłożone do ekranu wyników (np. postęp zadań w trakcie biegu); `refresh()` (po zmianie stanu gry — przy wejściu do gry nadmiar znika), `clear()`, `state()` → `{ visible, queued, inGame }`, `destroy()`;
 - w menu głównym kontener jest `fixed` nad dolnym paskiem zakładek (`shared/menu/menu.css`);
 - wygląd: biała „pigułka” 16 px Fredoka 700, zaokrąglenie 16 px, ramka wewnętrzna 2 px: sukces — monstera, ostrzeżenie — `--pracu`, nagroda — złota na tle `--niebo-dol`; wejście 180 ms, wyjście 200 ms.

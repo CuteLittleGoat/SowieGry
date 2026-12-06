@@ -1,6 +1,9 @@
 // Komunikaty (Analiza 2, rozdz. 4.3): w trakcie gry najwyżej 1 naraz — u góry, pod HUD, żeby nie zasłaniać sowy;
 // poza grą do 3 przy dolnej krawędzi. Te same komunikaty w krótkim czasie łączą się („×2”).
 // Postęp zadań odkładamy (defer) i pokazujemy dopiero na ekranie wyników.
+// Przy pełnej kolejce (`maxQueue`) odpada komunikat o najniższym priorytecie: domyślnie najnowszy z nich
+// (`overflow: "newest"`), a z `overflow: "oldest"` — najstarszy (Sowia Farma, od 2026-12-06: najnowszy komunikat to
+// odpowiedź na to, co gracz właśnie zrobił, np. zakup, a starsze łupy widać i tak w plecaku).
 
 export const TOAST_DEFAULTS = Object.freeze({
   maxInGame: 1,
@@ -8,6 +11,7 @@ export const TOAST_DEFAULTS = Object.freeze({
   maxQueue: 3,
   duration: 2200,
   mergeMs: 1800,
+  overflow: "newest",
 });
 
 export function createToasts({ root, isInGame = () => false, now = () => performance.now(), ...options } = {}) {
@@ -98,7 +102,16 @@ export function createToasts({ root, isInGame = () => false, now = () => perform
       else {
         queue.push(item);
         queue.sort((a, b) => b.priority - a.priority || a.id - b.id);
-        while (queue.length > config.maxQueue) queue.pop();
+        while (queue.length > config.maxQueue) {
+          if (config.overflow === "oldest") {
+            // Kolejka: priorytet malejąco, potem od najstarszego — pierwszy z najniższym priorytetem to najstarszy z nich.
+            const lowest = queue[queue.length - 1].priority;
+            queue.splice(
+              queue.findIndex((entry) => entry.priority === lowest),
+              1,
+            );
+          } else queue.pop();
+        }
       }
       return item.id;
     },

@@ -1173,6 +1173,9 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Strojenie i płynność:** symulator — Dziupaki z kopalni to 8–12% dochodu farmy (cel: do ok. 15%), razem
   z kryształami 16–26%, a Kuźnia i herbatki kosztują więcej; liczby walki bez zmian do testów na telefonie. Kopalnia
   z bossem i 12 ćmami — ok. 34 kl./s na słabszym telefonie (tak jak przeciąganie po grządkach).
+- **Komunikaty w Farmie:** gdy naraz przychodzi dużo komunikatów (nagrody Akademii i Galerii, łupy), ważne napisy
+  wyprawy — „Boss odlatuje… Skrzynia bossa”, „Kózka bezpieczna!”, „Skrzynia-zagadka otwarta” — pokazują się pierwsze,
+  a odpowiedź na ostatni ruch gracza (np. zakup u Kreta) nie znika; przy nadmiarze odpadają najstarsze.
 - Gra działała normalnie przez cały czas prac (zmiany tylko dopisują podsumowanie do Akademii i Rekordów).
 - Etap 2 (kopalnia z walką, K1–K9) gotowy — czas na testy na telefonie. Dalej (w nowym oknie rozmowy): etap 3 —
   przyjaźnie i mieszkańcy Sowiogrodu.

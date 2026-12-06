@@ -3410,6 +3410,30 @@ przeciąganie 35,8. Kopalnia z bossem jest tak płynna jak przeciąganie po grz�
   `tests/e2e/owl-gallery.spec.js` — 69 zdjęć; `tests/e2e/telefon/menu.spec.js` — „3 / 69” w Galerii, 19 animacji gestów
   w „Jak grać” (Farma — 6, z kartą „Kopalnia i wyprawy”).
 
+### 9r.10a. Priorytety komunikatów (poprawka po pełnych testach K9)
+
+Od K9 kopalnia zgłasza postęp do Akademii i Galerii, więc po wygranej z bossem (albo nowym rekordzie głębokości) naraz
+przychodzi kilka nagród — „Zadanie dnia…”, „Nowe zdjęcie w Galerii…”. Komunikaty Farmy (`createToasts` z
+`shared/ui/toasts.js`) pokazują się po jednym, a kolejka ma najwyżej 3 miejsca (sortowanie po `priority` malejąco,
+potem od najstarszego). Do tej poprawki przy nadmiarze odpadał najnowszy komunikat, więc nagrody wypychały z kolejki
+„<boss> odfruwa w korony drzew! Skrzynia bossa:”, a łupy bossa — „Kózka bezpieczna!” i „…— na pasie” po zakupie u Kreta
+Wiesława. Dlatego:
+
+- `createToasts({ root, isInGame: () => true, overflow: "oldest" })` — przy nadmiarze odpada **najstarszy** komunikat
+  o najniższym priorytecie (najnowszy to zwykle odpowiedź na ruch gracza; starsze łupy widać i tak w plecaku); inne
+  gry zostają przy domyślnym `overflow: "newest"`;
+- `window.SowieNotifications.toast` (nagrody Akademii i Galerii) — `toasts.show(…, { kind: "reward", duration: 3200,
+priority: -1 })`: przy nadmiarze odpadają najpierw one;
+- `toast(text, options = {})` — `toasts.show(text, { duration: 2400, ...options })` (domyślnie priorytet 0);
+- `HEADLINE = Object.freeze({ priority: 1 })` — nagłówki wydarzeń kopalni, zawsze pierwsze w kolejce: wygrana z bossem
+  (`bossWon`: „<boss> <odlatuje…>! Skrzynia bossa:”), „Kózka bezpieczna! Meee — w podziękowaniu:” i „Kózka uciekła na
+  powierzchnię…” (`goatDone`), „Klik! Skrzynia-zagadka otwarta:”.
+
+Wykryte przez E2E „Ciemny Las K5b…”, „Górska Grota K5b…”, „Lochy K5b…” i „wydarzenia K5…” (`farma-kopalnia.spec.js`)
+na wszystkich telefonach — komunikat nie pojawiał się w ciągu 12 s. Test jednostkowy: `tests/unit/engine.test.mjs`
+(„komunikaty (shared/ui/toasts.js): przy pełnej kolejce…” — atrapa DOM; domyślnie odpada najniższy priorytet, a z równych
+najnowszy; z `overflow: "oldest"` najpierw nagroda −1, potem najstarszy z priorytetem 0, nagłówek 1 zawsze pierwszy).
+
 ### 9r.11. Odstępstwa od Analizy 9
 
 - Grzyb-lampka na półce Dziupli — jeszcze nie (rośliny z nasion z kopalni nie są w katalogu roślin); trzy pozostałe

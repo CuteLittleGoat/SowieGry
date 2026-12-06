@@ -271,10 +271,14 @@ const paused = () => Boolean(pause?.isOpen());
 let lastDraw = 0;
 let sleeping = false;
 
-const toasts = createToasts({ root, isInGame: () => true });
+// Kolejka komunikatów: najwyżej 3; przy nadmiarze odpada najstarszy o najniższym priorytecie (`overflow: "oldest"` —
+// najnowszy to zwykle odpowiedź na ruch gracza, np. „…— na pasie” po zakupie u Kreta).
+const toasts = createToasts({ root, isInGame: () => true, overflow: "oldest" });
+// Nagrody Akademii i Galerii (K9: kopalnia daje ich dużo naraz) mają niższy priorytet (−1) niż komunikaty gry (0):
+// przy nadmiarze odpadają najpierw one, a nie np. „Boss odlatuje… Skrzynia bossa”.
 window.SowieNotifications ||= {
   toast({ title = "", detail = "", reward = "" } = {}) {
-    toasts.show([title, detail, reward].filter(Boolean).join(" · "), { kind: "reward", duration: 3200 });
+    toasts.show([title, detail, reward].filter(Boolean).join(" · "), { kind: "reward", duration: 3200, priority: -1 });
   },
 };
 
@@ -369,8 +373,12 @@ function syncAmbience(now) {
   }
 }
 
-function toast(text) {
-  if (text) toasts.show(text, { duration: 2400 });
+// Nagłówek wydarzenia kopalni (wygrana z bossem, kózka bezpieczna / uciekła, skrzynia-zagadka) — priorytet 1: pierwszy
+// w kolejce przed starszymi komunikatami (łupy, ozdoby), żeby nigdy nie wypadł z niej przy nadmiarze.
+const HEADLINE = Object.freeze({ priority: 1 });
+
+function toast(text, options = {}) {
+  if (text) toasts.show(text, { duration: 2400, ...options });
   if (liveNode) liveNode.textContent = text || "";
 }
 
@@ -1053,7 +1061,7 @@ function puzzleTry(order) {
   }
   sheets.close();
   jingle("skrzynka", 1.6, { volume: 0.55 });
-  toast("Klik! Skrzynia-zagadka otwarta:");
+  toast("Klik! Skrzynia-zagadka otwarta:", HEADLINE);
   lootToast(result.drops);
   decorToast(result.decor);
   rebuildLevel();
@@ -1636,7 +1644,7 @@ function bossWon() {
         : inDungeon()
           ? "wraca na tron w zamkowej wieży"
           : "odlatuje do księżyca";
-    toast(`${result.variant} ${away}! Skrzynia bossa:`);
+    toast(`${result.variant} ${away}! Skrzynia bossa:`, HEADLINE);
     lootToast(result.drops);
     decorToast(result.decor);
     toast("Drabina w dół wysunęła się na środku areny.");
@@ -1655,12 +1663,12 @@ function goatDone(saved) {
     if (result.ok) {
       play("koza-meee", { volume: 0.5 });
       play("skrzynka", { volume: 0.4 });
-      toast("Kózka bezpieczna! Meee — w podziękowaniu:");
+      toast("Kózka bezpieczna! Meee — w podziękowaniu:", HEADLINE);
       lootToast(result.drops);
       decorToast(result.decor);
     }
   } else if (goatFled(state).ok)
-    toast("Kózka uciekła na powierzchnię — jest cała, nic się nie stało. Tym razem bez prezentu.");
+    toast("Kózka uciekła na powierzchnię — jest cała, nic się nie stało. Tym razem bez prezentu.", HEADLINE);
   rebuildLevel();
   refreshMineEvent();
   save({ immediate: true });

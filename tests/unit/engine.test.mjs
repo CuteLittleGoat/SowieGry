@@ -334,3 +334,52 @@ test("auto-pauza: tylko w rozgrywce, powrót przez odliczanie 3-2-1", () => {
   assert.equal(controller.state(), "paused");
   assert.equal(timers.filter(Boolean).length, 0, "odliczanie anulowane");
 });
+
+test("komunikaty (shared/ui/toasts.js): przy pełnej kolejce odpada najnowszy, a z overflow „oldest” — najstarszy o najniższym priorytecie (Sowia Farma, 2026-12-06)", async () => {
+  const { createToasts } = await import("../../shared/ui/toasts.js");
+  // Atrapa DOM: tylko to, czego używa moduł (bez przeglądarki).
+  const element = () => ({
+    className: "",
+    textContent: "",
+    classList: { toggle() {}, add() {} },
+    setAttribute() {},
+    appendChild() {},
+    remove() {},
+  });
+  const previous = globalThis.document;
+  globalThis.document = { createElement: element };
+  const created = [];
+  try {
+    const make = (options) => {
+      const toasts = createToasts({ root: element(), isInGame: () => true, now: () => 0, ...options });
+      created.push(toasts);
+      return toasts;
+    };
+    const fill = (toasts) => {
+      toasts.show("widoczny");
+      toasts.show("nagroda", { priority: -1 });
+      toasts.show("łup 1");
+      toasts.show("łup 2");
+    };
+    // Domyślnie (inne gry — bez zmian): odpada najniższy priorytet, a z równych — najnowszy.
+    const plain = make();
+    fill(plain);
+    plain.show("zakup");
+    assert.deepEqual(plain.state().queued, ["łup 1", "łup 2", "zakup"]);
+    plain.show("kupione");
+    assert.deepEqual(plain.state().queued, ["łup 1", "łup 2", "zakup"]);
+    // Farma: najpierw odpada nagroda (−1), potem najstarszy z priorytetem 0; nagłówek (1) zawsze pierwszy.
+    const farm = make({ overflow: "oldest" });
+    fill(farm);
+    farm.show("zakup");
+    assert.deepEqual(farm.state().queued, ["łup 1", "łup 2", "zakup"]);
+    farm.show("kupione");
+    assert.deepEqual(farm.state().queued, ["łup 2", "zakup", "kupione"]);
+    farm.show("Kózka bezpieczna", { priority: 1 });
+    assert.deepEqual(farm.state().queued, ["Kózka bezpieczna", "zakup", "kupione"]);
+    assert.deepEqual(farm.state().visible, ["widoczny"]);
+  } finally {
+    for (const toasts of created) toasts.destroy();
+    globalThis.document = previous;
+  }
+});
