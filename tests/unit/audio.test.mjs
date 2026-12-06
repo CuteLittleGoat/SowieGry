@@ -22,7 +22,12 @@ import { BAY_MUSIC, GAME_SOUNDS as OGRODY_SOUNDS, GARDEN_MUSIC } from "../../Sow
 import { GAME_SOUNDS as LACZ_SOUNDS, GREENHOUSE_MUSIC, POOL_MUSIC } from "../../LaczIHoduj/config.js";
 import { GAME_SOUNDS as TORY_SOUNDS } from "../../SowieTory/config.js";
 import { STAGES as TORY_STAGES } from "../../SowieTory/stages.js";
-import { GAME_SOUNDS as FARMA_SOUNDS, SCENE_MUSIC as FARMA_MUSIC } from "../../SowiaFarma/config.js";
+import {
+  GAME_SOUNDS as FARMA_SOUNDS,
+  MINE_MUSIC,
+  MINE_SOUNDS,
+  SCENE_MUSIC as FARMA_MUSIC,
+} from "../../SowiaFarma/config.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const audioRoot = join(root, "assets/audio");
@@ -50,8 +55,12 @@ test("manifest dźwięków: ok. 25 efektów, muzyka menu i humbaka, pliki MP3, r
   assert.deepEqual(Object.keys(manifest.music).sort(), [
     "chmury",
     "farma",
+    "farma-boss",
     "farma-dom",
+    "farma-kopalnia",
     "farma-miasteczko",
+    "farma-przedsionek",
+    "farma-walka",
     "humbak",
     "menu",
     "ogrod",
@@ -174,6 +183,29 @@ test("Sowia Farma (F8): trzy motywy (farma, dom, Sowiogród — 8 taktów, pętl
     FARMA_SOUNDS.reduce((sum, name) => sum + manifest.sfx[name].bytes, 0) +
     [...new Set(Object.values(FARMA_MUSIC))].reduce((sum, name) => sum + manifest.music[name].bytes, 0);
   assert.ok(total < 800 * 1024, `Sowia Farma: ${total} B`);
+});
+
+test("Sowia Farma (K7): cztery motywy kopalni (przedsionek, zwiedzanie, walka, boss — 8 taktów, pętla), odgłosy kopalni i budżet poniżej 800 KB", () => {
+  assert.deepEqual(Object.values(MINE_MUSIC), ["farma-przedsionek", "farma-kopalnia", "farma-walka", "farma-boss"]);
+  const licenses = readFileSync(join(audioRoot, "LICENSES.md"), "utf8");
+  for (const name of Object.values(MINE_MUSIC)) {
+    const item = manifest.music[name];
+    assert.ok(item?.loop && item.bpm > 0, name);
+    assert.ok(Math.abs(item.duration - (8 * 4 * 60) / item.bpm) < 0.01, `${name}: 8 taktów`);
+    assert.ok(item.bytes < 170 * 1024, `${name}: ${item.bytes} B`);
+    assert.ok(licenses.includes(item.file), `${name}: licencja`);
+  }
+  // Walka szybsza od zwiedzania, boss pomiędzy — zmiana nastroju słyszalna od razu.
+  assert.ok(manifest.music["farma-walka"].bpm > manifest.music["farma-boss"].bpm);
+  assert.ok(manifest.music["farma-boss"].bpm > manifest.music["farma-kopalnia"].bpm);
+  for (const name of MINE_SOUNDS) assert.ok(manifest.sfx[name], name);
+  assert.equal(new Set(MINE_SOUNDS).size, MINE_SOUNDS.length);
+  for (const name of ["kilof", "machniecie", "au", "lyk", "boss-wygrana", "omdlenie"])
+    assert.ok(MINE_SOUNDS.includes(name), name);
+  const total =
+    MINE_SOUNDS.reduce((sum, name) => sum + manifest.sfx[name].bytes, 0) +
+    Object.values(MINE_MUSIC).reduce((sum, name) => sum + manifest.music[name].bytes, 0);
+  assert.ok(total < 800 * 1024, `kopalnia: ${total} B`);
 });
 
 test("głośność: suwak 0–100 → wzmocnienie, ustawienia profilu i stare przełączniki", () => {

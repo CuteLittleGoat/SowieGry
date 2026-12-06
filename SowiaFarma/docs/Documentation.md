@@ -19,6 +19,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F10  | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                            | ✅ 2026-12-02 (pierwsza runda)          |
 | F12  | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                            | ✅ 2026-12-03                           |
 | F13  | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                            | ✅ 2026-12-03                           |
+| K7   | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p             | ✅ 2026-12-06                           |
 | F14  | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o              | ✅ 2026-12-06                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
@@ -1103,7 +1104,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   0,5; we wnętrzach i w nocy — stop z wyciszeniem 0,6 s), co 5–11 s `gruchanie`, gdy gołąb siedzi na grządce;
   przekop → `przekop`, siew → `siew`, zbiór → `zbior` + cichy `lisc-zloty`, przepędzenie dzików → po 0,35 s
   `chrumkanie`, ziewnięcie Sówki → `ziewniecie`, sen → `kolysanka`. Budżet dźwięku Farmy (efekty + 3 motywy) < 800 KB
-  — test `audio.test.mjs`.
+  — test `audio.test.mjs`. Kopalnia ma od K7 własne motywy i odgłosy z osobnym budżetem < 800 KB (rozdz. 9p).
 - **Płynność** (F8): spokojne gołębie i dziki rysują się z pamięci — `pigeonPose` / `boarPose` (`render/creatures.js`)
   zaokrąglają pozę do kilku kroków (kiwanie 5, dziobanie 4, mrugnięcie, dymek „Gru!” 3; oddech 3, trucht 5, „Zzz” 8),
   `paintPigeon` / `paintBoar` rysują pozę, a `render/world.js` (`creatureSprite`) trzyma obrazki póz w pamięci
@@ -1751,18 +1752,20 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 - `showLevel()` — scena poziomu, czyści uderzenia i przepędzane ćmy, Sówka na starcie, zmiana sceny (kamera,
   ściemnienie, muzyka), napis wydarzenia (`EVENTS[kind].text`), czekające Iskierki → arkusz. `rebuildLevel()` — nowa
   scena po czynności. `leaveMine()` — farma, Sówka przed bramą (`standTile(FARM, …, gateX, fenceY)`).
-- `mineStart(cls)` — `startRun`, odgłos, zapis od razu, `showLevel`. `mineSurface({ reason })` — `finishRun` (Tryb
-  Przytulny z ustawień), rekord — odgłos, zapis od razu, `leaveMine`, arkusz wyniku.
+- `mineStart(cls)` — `startRun`, odgłos `drabina`, zapis od razu, `showLevel`. `mineSurface({ reason })` — odgłos
+  `powierzchnia` (omdlenie — `omdlenie`), `finishRun` (Tryb Przytulny z ustawień), zapis od razu, `leaveMine`, arkusz
+  wyniku.
 - Stuknięcie (`tapTile` → `mineTap(x, y)`; Spacja — kafelek przed Sówką, gdy jest tam coś poza podłogą): ćma (na
   kafelku albo obok — tylko gdy stuknięto podłogę albo grzyb) albo boss — Sówka podlatuje obok i ją przepędza
-  („hu-hu”, cząsteczki, łupy, „Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!”); podłoga / grzyb /
+  (`hu-hu` i `szelest`, cząsteczki, łupy, „Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!”); podłoga / grzyb /
   drabina w górę — przelot na kafelek; reszta — `standTile` obok. Po wylądowaniu `mineAct`: drabina w górę —
   Przedsionek: farma, poziom: `surface()`; drabina w dół — Przedsionek: `lobby()`, poziom: `descend`, zapis od razu,
   `showLevel`; Skrzynia górnicza i tablica — `lobby()`; ognisko — „Ognisko Wujka Romana — przy nim zawsze ciepło
   i jasno.”; kamień — `hitRock`; skrzynka — `openChest`; grzyb — `pickUp`; kózka — `goatSaved`; miejsce wydarzenia —
   `eventAct` (źródełko — `drinkSpring` i Iskierki, gołąb — `deliverPigeon`, kupiec i zagadka — zapowiedź „już
   niedługo” — K5).
-- `hitRock(index)` — za twardy na kilof — powód `za-twardy`; inaczej uderzenie (odgłos `przekop`, grudki): licznik
+- `hitRock(index)` — za twardy na kilof — powód `za-twardy`; inaczej uderzenie (odgłos z `rockSounds` — rozdz. 9p.3,
+  grudki): licznik
   `mineUi.hits` aż do `rockHits(kamień, kilof)`, potem `breakRock`, komunikat łupów („+1 Ruda miedzi, +12
   Dziupaków…” — `lootToast`), „Pod kamieniem była drabina w dół!”; Kryształowa komnata po rozbiciu wszystkich
   kryształów — `finishChamber` i Iskierki.
@@ -1775,7 +1778,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 - Klatka: przepędzane ćmy bledną przez ok. 0,7 s (`+1,5 × dt`), w kopalni zawsze animacja otoczenia (ćmy, ognisko),
   bez wieczoru (`evening` 0). Strój: `mineOutfit()` (klasa i zestaw wyprawy, w Przedsionku — wybrana klasa);
   dodatek z Garderoby w kopalni ze strojem — tylko okulary, szalik, plecak, kokardka, muszka, bąbelki (decyzja 8).
-  Muzyka: `SCENE_MUSIC.przedsionek` i `.kopalnia` = `farma-dom` (do własnych melodii — K7).
+  Muzyka: od K7 własne motywy kopalni — `MINE_MUSIC` i `musicName()` (rozdz. 9p); do K7 grała tu melodia domu.
 - Haki testowe (`window.SowiaFarma`): `mine()` (kopia `adventure.mine`), `mineScene()` (rodzaj, wymiary,
   start, drabina, skrzynia, kamienie, ćmy, skrzynki, grzyby, wydarzenie), `enterMine()`, `mineStart(cls)`,
   `mineSurface()`.
@@ -1839,7 +1842,9 @@ time, target: −1, attackCd, abilityCd, nosek, invuln, slow, firstHitFree (Iski
   z wykrzyknikiem, przepędzone — odlatują; gwiazdki — `drawStarShot` (złota gwiazdka ze smugą), Nosek — `warnSparkle`;
   Sówka po ranie miga (`blink` — przezroczystość 0,45 co 0,1 s).
 - Haki: `mineFight()`, `mineStep(s)` (kroki 1/30 s: Sówka i walka — przy `hold(true)` świat stoi i testy liczą same),
-  `mineEngage(index)`, `mineAbility()`, `minePotion(slot)`, `mineGive(id, liczba)`, `mineSetHp(hp)`.
+  `mineEngage(index)`, `mineAbility()`, `minePotion(slot)`, `mineGive(id, liczba)`, `mineSetHp(hp)`. Od K7 `mineStep`
+  na końcu woła `syncMusic()` (muzyka według nastroju walki bez ruszania zegara świata), a `musicFor()` podaje nazwę
+  melodii wybranej dla bieżącego miejsca (rozdz. 9p.4).
 - `world/owl-controller.js`: `face(direction)` — zwrot bez ruchu.
 
 ## 9g. Ozdoby z Przytulnego Gniazdka — farma, szklarnia, Sowiogród (etap F12)
@@ -2074,11 +2079,11 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
   (w `showLevel`, co 0,25 s walki, po ugryzieniu, wygranej i końcu obrony): boss — `data-kind="boss"`, nazwa koloru
   (`bossVariant`), pasek = siły w %, notka „woła pomoc” (faza 2) / „szarżuje!” (faza 3); kózka — `data-kind="kozka"`,
   „Kózka ❤️❤️❤️” (serduszka w górę), pasek = serduszka w %, notka „45 s”; inaczej ukryty (też po wyjściu z kopalni).
-- `handleFight`: `shooed` wezwanej ćmy albo pająka kózki — tylko chmurka i „hu-hu” (bez łupów — nie ma ich w układzie
+- `handleFight`: `shooed` wezwanej ćmy albo pająka kózki — tylko chmurka i `szelest` (bez łupów — nie ma ich w układzie
   poziomu); `bossDefeated` → `bossWon()` (`defeatBoss`: skrzynia bossa, ozdoba z wypraw, drabina, Iskierka; komunikaty
   „… odlatuje do księżyca! Skrzynia bossa:”, łupy, ozdoba, „Drabina w dół wysunęła się na środku areny.”, zapis od
   razu); `bossPhase` — „Ćma Księżycowa woła na pomoc ćmy-pyłki!” / „… świeci coraz mocniej — gdy pokaże świecącą
-  strzałkę, zaraz szarżuje. Odleć w bok!”; `charge` — dźwięk; `goatBite` — dźwięk i pasek; `goatSaved` / `goatFled` →
+  strzałkę, zaraz szarżuje. Odleć w bok!”; `charge` — dźwięk `swist`; `goatBite` — „meee” i pasek; `goatSaved` / `goatFled` →
   `goatDone(saved)` („Kózka bezpieczna! Meee — w podziękowaniu:” + łupy i ozdoba albo „Kózka uciekła na powierzchnię —
   jest cała, nic się nie stało. Tym razem bez prezentu.”).
 - Stuknięcie bossa = atak (`foeNear` z `bossRadius`); `mineAct` dla kafelków bossa nic nie robi. Stuknięcie kózki —
@@ -2287,7 +2292,7 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
   `eventInfo(kind, run.place).text`; drogowskaz (`sign`) otwiera arkusz Przedsionka. Fazy bossa (zdarzenie `bossPhase` od razu odświeża pasek wydarzenia — `refreshMineEvent`): las — „<nazwa> woła
   na pomoc gąsieniczki!” / „<nazwa> zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć
   w bok!”, kopalnia — z nazwą wariantu (`bossVariant`). Wygrana: „<nazwa> odfruwa w korony drzew! Skrzynia bossa:”.
-  `tellOnce(key, text)` — podpowiedź raz na wyprawę (`<nr wyprawy>:<key>`): `breed` — dźwięk „hu-hu” (0,25, wysokość
+  `tellOnce(key, text)` — podpowiedź raz na wyprawę (`<nr wyprawy>:<key>`): `breed` — dźwięk `szelest` (0,25, wysokość
   1,6) i „Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.”, `slime` — „Śluz ślimaka —
   Sówka zwalnia, póki po nim chodzi.”. Podpowiedź na dole: Przedsionek — „Stuknij Skrzynię górniczą albo drogowskaz —
   miejsce, klasa i ekwipunek. …”, las — „Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak,
@@ -2419,7 +2424,7 @@ hełm-czajniczek, Wagonik-rakieta) — jeszcze nie (reszta K8).
   i liczbę nieotwartych skrzynek; odmowy: „<nazwa> działa raz na poziom.”, „Abordaż: na tym poziomie nie ma już
   skrzynek.”, „Umiejętność jeszcze się odnawia.”; nazwa umiejętności w komunikacie — dla umiejętności bez `perLevel`.
   Zdarzenia: `abordaz` → **`boardChests()`** (każda nieotwarta skrzynka: `openChest`, chmurka w jej miejscu; dźwięk
-  `zbior`, „Abordaż! Skrzynki poziomu przyleciały do Sówki:” i jeden komunikat z łupami zsumowanymi po kluczu), `orbit`
+  `skrzynka`, „Abordaż! Skrzynki poziomu przyleciały do Sówki:” i jeden komunikat z łupami zsumowanymi po kluczu), `orbit`
   → dźwięk `lisc` (0,35, ton 0,7), `rain` → `humbak-plusk` (0,3, ton 1,6) i raz na wyprawę „Deszczyk — szkodniki i ćmy
   zasnęły na chwilę (zzz).”. `ABILITY_ICONS`: 🪐 (Orbita), 🏴‍☠️ (Abordaż), 🌧️ (Deszczyk). `mineOutfit()` — klasa
   premium bez wypraw poza wyprawą: bez stroju. Hak `mineGive(id, n)` — rzeczy za Wypluffki, `klasa:<id>` i mikstury
@@ -2725,7 +2730,7 @@ charge, time, reducedMotion, size, scared })`** — pulchna mszyca (gruszka) z j
   beczki!”, faza 2 bossa „<imię> woła na pomoc mszyce-dworzanki!”, faza 3 „<imię> rozkłada skrzydełka! Gdy pokaże
   świecącą strzałkę, zaraz szarżuje. Odleć w bok!”, wygrana „<imię> wraca na tron w zamkowej wieży! Skrzynia bossa:”;
   podpowiedź na dole „Stuknij szkodnika — Sówka atakuje. Strzałka stonki — zaraz szarża, odleć w bok! Gruz, beczka,
-  kufer — kilof. Drabina w dół — dalej.”; zdarzenie `aim` — dźwięk `przekop` (0,2, ton 1,9) i raz na wyprawę
+  kufer — kilof. Drabina w dół — dalej.”; zdarzenie `aim` — dźwięk `swist` (0,3, ton 1,2; do K7 — `przekop`) i raz na wyprawę
   „Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!”; `slime` z `kind: "web"` — raz
   na wyprawę „Pajęczynka przędziorka — Sówka zwalnia, póki po niej chodzi.” (śluz — jak dotąd).
 - `ui/mine-sheets.js`: przycisk „Schodzę do lochów! ↓”; karta Lochów na drogowskazie (🏰) — otwarta od rekordu −30
@@ -2979,6 +2984,132 @@ Opisane w rozdz. 10 („Fruuu” w skrzyni): `.farma-discard-button`, `.farma-di
   w skrzynce, przycisk nieaktywny; w domu nasiona rzodkiewki do skrzyni, „Fruuu” → arkusz „Fruuu?” z dokładnym
   pytaniem, „Nie, zostaw” → stos zostaje, „Fruuu!” → stos znika (ani w skrzyni, ani w plecaku).
 
+## 9p. Muzyka i dźwięki kopalni (etap K7, 2026-12-06)
+
+Od K7 kopalnia ma własną muzykę i własne odgłosy (Analiza 9, rozdz. 9). Muzyka jest wspólna dla kopalni, Ciemnego
+Lasu, Górskiej Groty i Lochów pod starym zamkiem (rozdz. 9.2 analizy przewidywał to samo dla każdego miejsca). Odgłosy
+zastępują tymczasowe dźwięki farmy (`przekop`, `gruchanie`, `rekord`, `humbak-plusk`), których kopalnia używała od K3.
+Wszystko jest wygenerowane kodem skryptu `scripts/make-audio.mjs` (CC0, `assets/audio/LICENSES.md`); skrypt jest
+deterministyczny — losowość ma stałe ziarno dla każdej nazwy, więc dopisanie nowych efektów nie zmienia istniejących
+plików.
+
+### 9p.1. Muzyka (`scripts/make-audio.mjs`)
+
+- `stageTheme({ … })` (wspólny układ motywów Sowich Torów) dostał trzy nowe, opcjonalne parametry; bez nich motyw
+  brzmi jak dawniej:
+  - `pluck` (domyślnie `false`) — nuta melodii jako krótkie szarpnięcie (pizzicato): długość 0,03 s, obwiednia
+    `{ a: 0,002, d: 0,12, s: 0, r: 0,1 }` zamiast `duration × beat × 0,85` i `{ a: 0,008, d: 0,15, s: 0,45, r: 0,08 }`;
+  - `harmonics` (domyślnie `null`) — barwa melodii z alikwotów (`[[krotność, głośność]…]`), przekazywana do `voice`;
+  - `after(channels, beat)` (domyślnie `null`) — dodatkowe głosy w tej samej pętli, wołane po perkusji.
+- `barsToMelody(bars, label)` — takty `[[nuta | "-", długość w ćwierćnutach]…]` → lista `[nuta, początek, długość]`
+  (każdy takt musi mieć 4 ćwierćnuty; inaczej błąd „<label>, takt N: zła długość”).
+- Melodie poniżej: `nuta·długość` w ćwierćnutach, „-” — pauza, takty rozdzielone „|”.
+
+| Plik (`music/`)         | Motyw                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Manifest                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `farma-przedsionek.mp3` | `lobbyTheme` — `stageTheme`: 76 BPM, akordy F2/F3 A3 C4, A2/A3 C4 E4, B♭2/B♭3 D4 F4, C3/C4 E4 G4, F2/F3 A3 C4, D2/D3 F3 A3, G2/G3 B♭3 D4, C3/C4 E4 G4; melodia A4·1 C5·1 F5·2 \| E5·1,5 D5·0,5 C5·2 \| D5·1 F5·1 B♭4·2 \| G4·1 C5·1 E5·2 \| F5·1 E5·0,5 F5·0,5 A5·2 \| F5·1 D5·1 A4·2 \| B♭4·1 D5·1 G5·1 F5·1 \| E5·2 C5·2; `lead: "triangle"`, `leadGain` 0,14, `lowpass` 1600, `bass: "half"`, perkusja: tylko bęben na raz (`kick` 0,12, `snare` 0, `hat` 0); `after` — 40 trzasków ogniska: każdy w losowym miejscu pętli, szum 0,008 s (`d` 0,006, `gain` 0,25) przez filtr górnoprzepustowy 1500 Hz, głośność 0,05–0,13, w prawym kanale 0,003 s później i ×0,8                                                                                                                                                                                                                                                                                                                                                                                                                                          | „Sowia Farma — Przedsionek kopalni”, 76 BPM, głośność 0,38, 48 kb/s, 152 032 B, 25,26 s |
+| `farma-kopalnia.mp3`    | `caveTheme()` — własny układ: 80 BPM, akordy A2/A3 C4 E4, F2/F3 A3 C4, G2/G3 B3 D4, E2/E3 G3 B3, A2/A3 C4 E4, F2/F3 A3 C4, D2/D3 F3 A3, E2/E3 G♯3 B3; w każdym takcie: bas trójkątem na 1 i 3 (`beat × 1,6`, `{ a: 0,01, d: 0,4, s: 0,5, r: 0,2 }`, 0,26), tło akordu — trzy sinusy przez cały takt (`{ a: 0,4, d: 1, s: 0,6, r: 0,5 }`, 0,035, panorama −0,5 / 0 / 0,5, vibrato 0,3–0,5 Hz, 0,003), ksylofon ćwierćnutami po dźwiękach akordu 1, 2, 3, 2 oktawę wyżej (0,02 s, `{ a: 0,001, d: 0,18, s: 0, r: 0,15 }`, 0,06, alikwoty [1, 1], [3,9, 0,2], [9,5, 0,05], panorama ±0,4 na zmianę); melodia dzwoneczków E5·1,5 C5·0,5 A4·2 \| -·1 F5·1 E5·1 C5·1 \| D5·2 B4·1 G4·1 \| -·1 E5·1 B4·2 \| A5·1,5 G5·0,5 E5·2 \| -·1 C6·1 A5·1 F5·1 \| F5·1 E5·1 D5·2 \| G♯5·2 B5·1 -·1 (0,03 s, `{ a: 0,001, d: 0,6, s: 0, r: 0,5 }`, 0,14, alikwoty [1, 1], [2,76, 0,25], [5,4, 0,08], panorama 0,15) na osobnych kanałach z echem `echo(…, beat × 0,75, 0,32)`; 7 kropli wody w losowych miejscach (ton 1400–2600 Hz → ×1,8 w 0,03 s, 0,12, echo 0,23 s / 0,3, losowa panorama, ×0,9); bęben na raz (`kick` 0,15) | „Sowia Farma — kopalnia (zwiedzanie)”, 80 BPM, głośność 0,4, 48 kb/s, 144 352 B, 24 s   |
+| `farma-walka.mp3`       | `fightTheme` — `stageTheme`: 132 BPM, akordy jak w zwiedzaniu (a-moll, czwarty i ósmy takt E-dur: E2/E3 G♯3 B3) — przejście brzmi płynnie; melodia A4·0,5 C5·0,5 E5·0,5 A5·0,5 G5·0,5 E5·0,5 C5·1 \| F5·0,5 A5·0,5 C6·0,5 A5·0,5 F5·1 -·1 \| G5·0,5 B5·0,5 D6·0,5 B5·0,5 G5·0,5 D5·0,5 B4·1 \| E5·0,5 G♯5·0,5 B5·1 G♯5·0,5 E5·0,5 B4·1 \| A5·0,5 E5·0,5 A5·0,5 C6·0,5 B5·0,5 A5·0,5 E5·1 \| F5·0,5 C5·0,5 F5·0,5 A5·0,5 G5·0,5 F5·0,5 C5·1 \| D5·0,5 F5·0,5 A5·0,5 D6·0,5 C6·0,5 A5·0,5 F5·1 \| E5·1 G♯5·0,5 B5·0,5 E6·1 -·1; `lead: "saw"`, `leadGain` 0,16, `lowpass` 2200, `pluck: true`, `bass: "eighths"`, perkusja `k . . k s . . . k . k . s . . s` (`kick` 0,4, `snare` 0,16, `hat` 0,06)                                                                                                                                                                                                                                                                                                                                                                                                              | „Sowia Farma — walka”, 132 BPM, głośność 0,42, 48 kb/s, 87 614 B, 14,55 s               |
+| `farma-boss.mp3`        | `bossTheme` — `stageTheme`: 120 BPM, d-moll: akordy D3/D4 F4 A4, B♭2/B♭3 D4 F4, C3/C4 E4 G4, A2/A3 C♯4 E4, D3/D4 F4 A4, B♭2/B♭3 D4 F4, G2/G3 B♭3 D4, A2/A3 C♯4 E4; melodia D5·1 A4·0,5 D5·0,5 F5·1 A5·1 \| B♭5·1,5 A5·0,5 F5·1 D5·1 \| E5·1 G5·0,5 E5·0,5 C5·1 E5·1 \| A5·2 C♯5·1 E5·1 \| F5·0,5 E5·0,5 D5·1 A5·1 D6·1 \| D6·1 B♭5·0,5 A5·0,5 F5·2 \| G5·1 B♭5·1 D6·0,5 C6·0,5 B♭5·1 \| A5·1,5 G5·0,5 E5·1 C♯5·1; organy-zabawki: `lead: "square"`, `leadGain` 0,09, `lowpass` 3000, `harmonics` [1, 1], [2, 0,5], [3, 0,3], [4, 0,15]; `bass: "eighths"`; perkusja marszowa `k . . . s . . k k . . . s . s .` (`kick` 0,45, `snare` 0,18, `hat` 0,05); `after` — chór „hu-hu” w taktach 2, 4, 6 i 8 (indeksy 1, 3, 5, 7; ćwierćnuty 2 i 3, w ósmym takcie 0,5 i 1,5): F4 D4, E4 A3, F4 D4, E4 A3, każda nuta dwoma głosami rozstrojonymi o ±0,6 % (panorama ±0,6), zjazd z ×1,06 w `beat × 0,3`, długość `beat × 0,7`, `{ a: 0,04, d: 0,2, s: 0,7, r: 0,15 }`, 0,07, alikwoty [1, 1], [2, 0,15], [3, 0,05], vibrato 5,5 Hz / 0,012                                                                            | „Sowia Farma — boss”, 120 BPM, głośność 0,5, 48 kb/s, 96 392 B, 16 s                    |
+
+- Głośność w manifeście wyrównuje odczuwalną głośność (RMS pliku × `volume`): farma 0,086, dom 0,101, Sowiogród
+  0,076, Przedsionek 0,080, zwiedzanie 0,084, walka 0,087, boss 0,075 (boss z 0,42 podniesiony do 0,5).
+- Wszystkie cztery motywy: 8 taktów, pętla bez szwu (`circular`), stereo, odcisk początku pętli w manifeście.
+- Rozmiar razem z odgłosami kopalni: 653 KB (budżet kopalni < 800 KB); cały katalog `assets/audio` — 2662 KB (< 3 MB).
+
+### 9p.2. Odgłosy (`EFFECTS` w `scripts/make-audio.mjs`, mono 64 kb/s)
+
+| Nazwa          | Podpis                                 | Synteza                                                                                                                                                                                                                                          | Głośność, głosy, odstęp |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `kilof`        | Kilof w kamień                         | 0,35 s: metaliczne „dzyń” 1850 Hz (0,02 s, `{ a: 0,001, d: 0,09, s: 0, r: 0,08 }`, 0,35, alikwoty [1, 1], [2,76, 0,5], [5,4, 0,25], [8,9, 0,1]) + „puk” 220 → 90 Hz w 0,05 s (0,6) + szum 0,06 s (`d` 0,04, 0,4, dolnoprzepustowy 2500 Hz)       | 0,5; 4; 0,04 s          |
+| `kamien`       | Rozbity kamień                         | 0,6 s: „bum” 160 → 55 Hz (0,08 s, 0,7), pięć porcji szumu w 0 / 0,05 / 0,11 / 0,18 / 0,27 s (0,05 s, `d` 0,035, głośność 0,45 − 0,06 × i, filtr 1800 − 200 × i Hz), cztery kamyczki „tik” w 0,14 / 0,22 / 0,31 / 0,4 s (2400 + 370 × i Hz, 0,12) | 0,55                    |
+| `krysztal`     | Kryształ („dzyń!”)                     | 1,2 s: E6, G♯6, B6, E7 co 0,045 s (`{ a: 0,001, d: 0,35, s: 0, r: 0,3 }`, 0,22, alikwoty [1, 1], [2,4, 0,3], [5,1, 0,1]) + iskra szumu 0,04 s (0,25, górnoprzepustowy 5000 Hz); pogłos `size` 0,9, `mix` 0,3                                     | 0,5                     |
+| `drewno`       | Kilof w drewno („tok”)                 | 0,3 s: 520 Hz (0,03 s, `{ a: 0,001, d: 0,06, s: 0, r: 0,05 }`, 0,5, alikwoty [1, 1], [2,3, 0,35], [4,1, 0,12]) + szum 0,03 s (0,25, filtr 1600 Hz)                                                                                               | 0,5; 4; 0,04 s          |
+| `machniecie`   | Machnięcie skrzydłem                   | 0,25 s: szum 0,1 s (`{ a: 0,03, d: 0,06, s: 0,3, r: 0,05 }`, 0,7) z filtrem dolnoprzepustowym 500 → 4000 Hz, całość przez górnoprzepustowy 350 Hz                                                                                                | 0,45; 4; 0,05 s         |
+| `gwiazdka`     | Gwiazdka („pyk”)                       | 0,4 s: „pyk” 700 → 1500 Hz w 0,04 s (0,45) + błysk E7 od 0,03 s (`{ a: 0,001, d: 0,12, s: 0, r: 0,1 }`, 0,15, alikwoty [1, 1], [2,7, 0,2])                                                                                                       | 0,45; 4; 0,05 s         |
+| `puf`          | Trafienie szkodnika („puf”)            | 0,25 s: 300 → 140 Hz w 0,04 s (0,5) + ciemny szum 0,07 s (`a` 0,003, `d` 0,05, 0,35, filtr 1500 Hz)                                                                                                                                              | 0,4; 4; 0,04 s          |
+| `szelest`      | Szelest skrzydełek (szkodnik odlatuje) | 0,45 s szumu (`{ a: 0,02, d: 0,3, s: 0,4, r: 0,1 }`, 0,6, filtr 5000 Hz, górnoprzepustowy 900 Hz) × drżenie 24 Hz (0,5 + 0,5 sin) × wyciszanie do 0,4                                                                                            | 0,4; 3; 0,08 s          |
+| `tupot`        | Tupot pajączków                        | 0,5 s: 10 „tik” co 0,04 s (co drugi +0,008 s), 900 + 260 × (i mod 3) Hz, 0,005 s, `{ a: 0,001, d: 0,012, s: 0, r: 0,01 }`, 0,3, alikwoty [1, 1], [3,1, 0,3]                                                                                      | 0,35; 2; 0,3 s          |
+| `au`           | Sówka oberwała („ojej”)                | 0,5 s: piła 780 → 470 Hz w 0,22 s (`{ a: 0,01, d: 0,15, s: 0,5, r: 0,06 }`, 0,45, vibrato 14 Hz / 0,03) przez formanty 750 Hz (Q 3) + 1300 Hz (Q 5, ×0,5)                                                                                        | 0,5; odstęp 0,2 s       |
+| `lyk`          | Łyk mikstury („glug”)                  | 0,8 s: dwa „glug” w 0 i 0,17 s (180 → 420 Hz w 0,08 s, krzywa 0,6, `{ a: 0,005, d: 0,07, s: 0,3, r: 0,04 }`, 0,55) + C6, E6, G6 od 0,36 s co 0,06 s (`{ a: 0,001, d: 0,2, s: 0, r: 0,15 }`, 0,16)                                                | 0,5                     |
+| `swist`        | Ostrzeżenie (szkodnik zaraz uderzy)    | 0,45 s: 700 → 1600 Hz w 0,3 s (krzywa 1,5, `{ a: 0,02, d: 0,2, s: 0,6, r: 0,06 }`, 0,3, vibrato 9 Hz / 0,02)                                                                                                                                     | 0,4; odstęp 0,25 s      |
+| `boss-faza`    | Boss zmienia fazę („buuu”)             | 1 s: piła G3 → D3 (196 → 147 Hz) w 0,6 s (`{ a: 0,05, d: 0,3, s: 0,7, r: 0,15 }`, 0,3, filtr 900 Hz, vibrato 6 Hz / 0,02) + kwadrat D4 → A3 (294 → 220 Hz, 0,12, filtr 1400 Hz); pogłos `size` 1, `mix` 0,25                                     | 0,5                     |
+| `umiejetnosc`  | Umiejętność klasy                      | 0,9 s: A5, C♯6, E6, A6, C♯7 co 0,05 s (0,08 s, `{ a: 0,003, d: 0,2, s: 0,2, r: 0,2 }`, 0,15, alikwoty [1, 1], [2, 0,3], [3, 0,1]) + jasny szum 0,35 s (0,12, górnoprzepustowy 6000 Hz); pogłos 0,8 / 0,25                                        | 0,45                    |
+| `drabina`      | Drabina w dół (dżingiel)               | 1,6 s: ksylofon E6, C6, A5, E5, A4 co 0,13 s (0,03 s, `{ a: 0,001, d: 0,25, s: 0, r: 0,2 }`, 0,3, alikwoty [1, 1], [4, 0,25], [9,2, 0,06]); pogłos 1,1 / 0,3                                                                                     | 0,5                     |
+| `skrzynka`     | Skrzynka otwarta (dżingiel)            | 1,4 s: skrzypnięcie — piła 140 → 260 Hz w 0,22 s (0,18, filtr 1200 Hz, drżenie 30 Hz / 0,05) + C6, E6, G6, C7 od 0,26 s co 0,07 s (`{ a: 0,001, d: 0,3, s: 0, r: 0,25 }`, 0,2, alikwoty [1, 1], [3, 0,15]); pogłos 0,9 / 0,22                    | 0,5                     |
+| `boss-wygrana` | Wygrana z bossem (fanfara)             | 2,6 s: kwadrat (filtr 3500 Hz, 0,14, vibrato 6 Hz / 0,008 po 0,15 s) G5 0 s / 0,12, G5 0,15 / 0,12, G5 0,3 / 0,12, C6 0,45 / 0,35, E6 0,85 / 0,2, G6 1,1 / 0,7 + akord trójkątem C4 E4 G4 C5 od 1,1 s (0,7 s, 0,12); pogłos 1 / 0,2              | 0,55                    |
+| `omdlenie`     | Omdlenie (Sówka mdleje)                | 1,8 s: gwizdek 1200 → 300 Hz w 0,9 s (krzywa 0,8, 0,3, vibrato 7 Hz / 0,02) + E5, C5, A4 od 0,95 s co 0,18 s (`{ a: 0,002, d: 0,3, s: 0, r: 0,25 }`, 0,25, alikwoty [1, 1], [3, 0,2]); pogłos 1 / 0,25                                           | 0,5                     |
+| `powierzchnia` | Powrót na powierzchnię (dżingiel)      | 1,8 s: C5, E5, G5, C6, E6 co 0,09 s (`{ a: 0,002, d: 0,3, s: 0,2, r: 0,25 }`, 0,2, alikwoty [1, 1], [2, 0,2], [3, 0,08]) + dwa ćwierknięcia 2800 → 4200 Hz w 0,6 i 0,75 s (0,12); pogłos 0,9 / 0,2                                               | 0,5                     |
+
+### 9p.3. Konfiguracja i nastrój walki (`config.js`, `sim/combat.js`)
+
+- `SCENE_MUSIC` — już bez `przedsionek` i `kopalnia` (do K7 grała tam `farma-dom`).
+- `MINE_MUSIC = { przedsionek: "farma-przedsionek", spokoj: "farma-kopalnia", walka: "farma-walka", boss:
+"farma-boss" }`, `MINE_MUSIC_CALM = 3` (sekundy spokoju po walce, zanim wróci zwiedzanie), `MINE_MUSIC_FADE = 1,2`
+  (przenikanie w kopalni; poza kopalnią 0,8 s).
+- `MINE_SOUNDS` — 20 odgłosów wczytywanych przy pierwszym wejściu do kopalni: 19 nowych z rozdz. 9p.2 i `koza-meee`.
+- `fightMood(combat)` (`sim/combat.js`, czysta funkcja): brak walki → `"spokoj"`; boss, który jeszcze nie odleciał →
+  `"boss"`; obrona kózki w toku (`combat.goat && !combat.goat.done`) → `"walka"`; jakikolwiek nieprzepędzony
+  przeciwnik w stanie z `FIGHTING = new Set(["chase", "wind", "dash", "aim"])` (goni, świeci przed ciosem, szarżuje,
+  celuje — także turkuć ryjący pod ziemią) → `"walka"`; inaczej `"spokoj"` (szkodniki śpią na swoich miejscach albo
+  wszystkie przepędzone; złota ćma tylko ucieka).
+
+### 9p.4. W grze (`main.js`)
+
+- `musicName()` — Przedsionek → `MINE_MUSIC.przedsionek`; poziom (`scene.kind === "kopalnia"`, także las, grota
+  i lochy) → `MINE_MUSIC[mineMood()]`; reszta → `SCENE_MUSIC[scene.kind] || SCENE_MUSIC.farma`.
+- `mineMood()` — `fightMood(fight)`; `"boss"` od razu; przy `"walka"` zapamiętuje czas gry w `fightMusicAt`; zwraca
+  `"walka"`, dopóki od ostatniej chwili walki minęło mniej niż `MINE_MUSIC_CALM` s (bez skakania muzyki, gdy szkodnik
+  na moment zgubi Sówkę), potem `"spokoj"`. `showLevel()` zeruje `fightMusicAt` (`-Infinity`) — nowy poziom zaczyna się
+  od zwiedzania (albo od razu bossa).
+- `syncMusic()` — `audio.playMusic(musicName(), { fade: inMine() ? MINE_MUSIC_FADE : 0,8 })`; woła ją też co klatkę
+  `mineFightStep` (silnik nie robi nic, gdy melodia się nie zmienia).
+- `preloadMineSounds()` — raz na sesję, w `enterMine()`: `audio.preload(MINE_SOUNDS)` (gdy silnik ma `preload`).
+- `jingle(name, seconds = 2, options)` — `play(name, options)`, ściszenie muzyki `audio.duck(0,3, { attack: 0,15 })`
+  i po `seconds` s `audio.unduck({ release: 0,8 })` (jeden wspólny licznik `jingleTimer`).
+- `rockSounds(kind)` → `[uderzenie, rozbicie, wysokość]`: kryształy (`krysztal…`) — `kilof` / `krysztal` / 1,3;
+  pniak, świerczyna, dziupla, pniak z opieńkami — `drewno` / `drewno` / 1, beczka i kufer — 0,85; krzak i górskie zioła
+  (`ziola-…`) — `siew` / `siew` / 0,7; zbroja — `kilof` / `kamien` / 1,5; reszta (kamień, rudy, tęczowa żyła, gruz)
+  — `kilof` / `kamien` / 1.
+  `hitRock`: uderzenie `play(uderzenie, { volume: 0,45, pitch })`, rozbicie `play(rozbicie, { volume: 0,5, pitch:
+drewno ? pitch × 0,75 : 1 })`.
+- Pozostałe odgłosy (głośność, wysokość): „Schodzę!” i drabina w dół — `drabina` (0,45); powrót — `powierzchnia`
+  (0,5), omdlenie — `omdlenie` (0,5); przepędzenie bez walki — `hu-hu` (0,4) + `szelest` (0,4); skrzynka —
+  `skrzynka` (0,5); atak z dystansu (gwiazdka, pocisk) — `gwiazdka`, z bliska — `machniecie` (0,45); rana — `au` (0,5), cios bez
+  bólu (Twarda skorupka) — `kilof` (0,3, 1,6); trafienie — `puf` (0,35); przepędzony szkodnik — `szelest` (0,45),
+  wezwana ćma / pająk kózki — `szelest` (0,35, pająk 1,3); faza bossa — `boss-faza` (0,5); mszyca-siostra (`breed`)
+  — `szelest` (0,25, 1,6); celowanie stonki (`aim`) — `swist` (0,3, 1,2); szarża (`charge`) — `swist` (0,4, 0,8);
+  ostrzeżenie (`warn`) — `swist` (0,18); pająki ze szczelin (`spider`) — `tupot` (0,35); wezwanie (`summon`) —
+  `szelest` (0,35, 0,8); ugryzienie kózki (`goatBite`) — `koza-meee` (0,35, 1,2), najwyżej raz na 1,2 s czasu gry
+  (`meeAt`); kózka uratowana — `koza-meee` (0,5) + `skrzynka` (0,4); Abordaż — `skrzynka` (0,5); wygrana z bossem —
+  `jingle("boss-wygrana", 3, { volume: 0,55 })`; skrzynia-zagadka otwarta — `jingle("skrzynka", 1,6, { volume:
+0,55 })`; umiejętność — `umiejetnosc` (0,45); mikstura — `lyk` (0,5). Bez zmian: grudki turkucia (`pop`) —
+  `przekop`, Orbita — `lisc`, Deszczyk — `humbak-plusk`.
+- Haki testowe: `musicFor()` — `musicName()` (nazwa melodii także bez odblokowanego dźwięku); `mineStep(s)` po krokach
+  woła `syncMusic()` (w teście zegar świata stoi).
+
+### 9p.5. Testy
+
+- `tests/unit/audio.test.mjs`: manifest ma cztery nowe motywy; test „Sowia Farma (K7)” — `MINE_MUSIC` w kolejności
+  przedsionek, spokój, walka, boss; każdy motyw w pętli, 8 taktów (`duration = 8 × 4 × 60 / bpm`), < 170 KB, plik
+  w `LICENSES.md`; walka szybsza od bossa, boss szybszy od zwiedzania; każdy z `MINE_SOUNDS` w manifeście, bez
+  powtórek, wśród nich `kilof`, `machniecie`, `au`, `lyk`, `boss-wygrana`, `omdlenie`; odgłosy i motywy kopalni razem
+  < 800 KB.
+- `tests/unit/farma-walka.test.mjs` — „nastrój muzyki (K7)”: bez walki — spokój; ćma śpi — spokój; ćma zauważyła
+  Sówkę — walka; wszystkie przepędzone — spokój; poziom z bossem — boss od wejścia, po wygranej spokój; obrona kózki —
+  walka, po końcu — spokój.
+- E2E `tests/e2e/telefon/farma-kopalnia.spec.js`: K3 — w Przedsionku `musicFor()` = `farma-przedsionek` (i grana
+  melodia, gdy dźwięk odblokowany), po wyjściu z kopalni `farma`; K4 — ćma rani Sówkę → `farma-walka`; K5 — poziom
+  z bossem → `farma-boss`.
+
+### 9p.6. Odstępstwa od Analizy 9
+
+- Nazwa motywu poziomu 0 to `farma-przedsionek` (w analizie roboczo `farma-poziom-0`).
+- Pętle mają 8 taktów jak wszystkie motywy gier (zwiedzanie 24 s, walka 14,5 s, boss 16 s, Przedsionek 25,3 s), a nie
+  ok. 60 / 40 s z analizy — mieszczą się w budżecie i zmieniają się razem z nastrojem walki.
+- Jedna muzyka dla wszystkich miejsc wypraw (las, grota, lochy grają motywy kopalni) — własne motywy miejsc można
+  dopisać później bez zmian w logice (`MINE_MUSIC` według miejsca).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -3147,7 +3278,7 @@ Opisane w rozdz. 10 („Fruuu” w skrzyni): `.farma-discard-button`, `.farma-di
   pamięta, podpowiedź na ulicy, zapowiedź rano i słońce, poza festynem — nic, śmieci w zapisie znikają; zadania od
   Wujka Romana po kolei z nagrodami, kilka naraz, bez powtórek, zapis; personalizacja — wszystko w Gniazdku, zakup
   ustawia, rysunek z kolorem dachu, zapis, ozdoba bez zakupu nie wchodzi z zapisu), `audio.test.mjs` (motywy Farmy,
-  odgłosy, pętla deszczu, budżet < 800 KB), `farma-pogoda-szkodniki` (F7: gołąb w każdej pozie, „Gru!” czasem — 6–59 razy na
+  odgłosy, pętla deszczu, budżet < 800 KB; od K7 — cztery motywy kopalni i `MINE_SOUNDS`, osobny budżet < 800 KB), `farma-pogoda-szkodniki` (F7: gołąb w każdej pozie, „Gru!” czasem — 6–59 razy na
   200 klatek — a bez ruchu, przestraszony i z `coo: false` nigdy; mama-dzik i warchlak we śnie i w truchcie, „Zzz”
   tylko nad śpiącą mamą; każda pogoda w ruchu i bez ruchu o różnych porach, ruchome = wszystkie poza tęczą, motyl;
   ikony pogody z kółkiem nieba), `farma-ekwipunek` (każdy przedmiot — nasiona, sadzonki, plony ×3 jakości wszystkich
@@ -3256,7 +3387,7 @@ właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-
 rzeczy Farmy w Butiku. Dalej: F10 — poprawki po testach, F11 — audyt kodu, a na samym końcu Farma w wersji demo.
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
-K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
+K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K7 — muzyka i dźwięki kopalni (2026-12-06), rozdz. 9p; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
 K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu

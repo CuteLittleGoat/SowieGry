@@ -1129,3 +1129,18 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   się rozmyślić) i z przyciskami „Sprzedaj wszystkie plony” i „Zostaw”.
 - Gra działała normalnie przez cały czas prac (zmiany nie dotykają zapisu — te same pola `chest` i `box`).
 - Dalej: K7 — muzyka kopalni, reszta K8 (wygląd), K9.
+
+**2026-12-06 (Sowia Farma — K7: muzyka i dźwięki kopalni):**
+- **Muzyka kopalni** (wygenerowana kodem, tak jak melodie Farmy — bez cudzych nagrań): w Przedsionku ciepła melodia przy ognisku
+  (słychać trzaskanie), na poziomach spokojna i tajemnicza (dzwoneczki z echem, ksylofon, kapiąca woda). Gdy szkodnik
+  zauważy Sówkę, świeci przed ciosem, szarżuje albo celuje — i przy obronie kózki — muzyka płynnie przechodzi
+  w szybką melodię walki (ta sama tonacja), a po 3 s spokoju wraca do zwiedzania. Poziom z bossem ma własną, „wielką”,
+  ale wesołą melodię z organkami i chórkiem „hu-hu”. Ta sama muzyka gra w kopalni, Ciemnym Lesie, Górskiej Grocie
+  i Lochach.
+- **19 nowych odgłosów** zamiast tymczasowych dźwięków farmy: kilof (inaczej kamień, kryształ, drewno, zbroja, krzaki
+  i zioła), machnięcie skrzydłem, gwiazdka, „puf” przy trafieniu, szelest odlatujących szkodników, tupot pajączków,
+  „ojej”, gdy Sówka oberwie, gwizdek ostrzeżenia, łyk mikstury, faza bossa, umiejętność klasy, drabina, skrzynka,
+  fanfara po bossie (muzyka na chwilę cichnie), omdlenie i melodyjka powrotu na powierzchnię. Odgłosy kopalni
+  wczytują się dopiero przy pierwszym wejściu do kopalni (farma startuje tak samo szybko jak dotąd).
+- Gra działała normalnie przez cały czas prac (zmiany nie dotykają zapisu).
+- Dalej: reszta K8 (wygląd: Lampa-humbak, hełmy, Wagonik-rakieta), K9.

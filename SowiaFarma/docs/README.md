@@ -159,7 +159,8 @@ kwiaty w skrzynkach.
 ## Kopalnia (w budowie)
 
 Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od 3 grudnia 2026 jest w grze — stuknij
-**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana (własna muzyka — wkrótce). Jak działa kopalnia:
+**bramę do Lasu** w płocie u góry farmy. Kopalnia jest jeszcze rozbudowywana; od 6 grudnia 2026 ma własną muzykę
+i odgłosy (rozdział „Dźwięk”). Jak działa kopalnia:
 
 - Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
@@ -395,6 +396,14 @@ serduszka Rangi i rzadki nawóz. Nagrodę można odebrać raz na festyn. W dzie�
 Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, a w Sowiogrodzie — wesoła. Słychać przekop,
 szelest nasion, „pop” przy zbiorze, deszcz (gdy pada), gruchanie gołębi, chrumkanie warchlaków, ziewnięcie Sówki i krótką
 kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystkich gier).
+
+W kopalni (i w Ciemnym Lesie, Górskiej Grocie i Lochach) gra własna muzyka: w Przedsionku — ciepła melodia przy
+ognisku, na poziomie — spokojna i tajemnicza (dzwoneczki, kapiąca woda), a gdy szkodnik zauważy Sówkę albo pająki
+idą do kózki — szybka melodia walki. Po walce muzyka po kilku sekundach spokoju sama wraca do zwiedzania. Na poziomie
+z bossem od razu gra wesoła, „wielka” melodia bossa (z chórkiem „hu-hu”). W kopalni słychać też kilof (inaczej
+kamień, kryształ i drewno), machnięcie skrzydłem i gwiazdki, „puf” przy trafieniu, szelest odlatujących szkodników,
+tupot pajączków, „ojej”, gdy Sówka oberwie, gwizdek ostrzeżenia przed ciosem, łyk mikstury, drabinę, otwieraną
+skrzynkę, fanfarę po wygranej z bossem i melodyjkę powrotu na powierzchnię.
 
 ## Rzeczy za Wypluffki
 

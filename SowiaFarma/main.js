@@ -21,7 +21,19 @@ import { ownedIds, stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
-import { GAME_ID, GAME_SOUNDS, SAVE_VERSION, SCENE_MUSIC, dziupaki, plural, reasonText } from "./config.js";
+import {
+  GAME_ID,
+  GAME_SOUNDS,
+  MINE_MUSIC,
+  MINE_MUSIC_CALM,
+  MINE_MUSIC_FADE,
+  MINE_SOUNDS,
+  SAVE_VERSION,
+  SCENE_MUSIC,
+  dziupaki,
+  plural,
+  reasonText,
+} from "./config.js";
 import { CLASSES, FOSSILS, GEAR, PLACE_BOSS, eventInfo, rockHits } from "./data/mine.js";
 import {
   breakRock,
@@ -58,6 +70,7 @@ import {
   COMBAT,
   abilityLeft,
   createCombat,
+  fightMood,
   foeNear,
   foeOf,
   inReach,
@@ -271,13 +284,66 @@ function play(name, options) {
   }
 }
 
-/** Muzyka bieżącego miejsca (przenikanie przy zmianie sceny). */
+// Muzyka kopalni (K7): ostatnia chwila walki (czas gry) — do zwiedzania wraca dopiero po `MINE_MUSIC_CALM` s spokoju.
+let fightMusicAt = -Infinity;
+
+/** Nastrój muzyki na poziomie kopalni: "boss", "walka" albo "spokoj" (`fightMood` + chwila spokoju po walce). */
+function mineMood() {
+  const mood = fightMood(fight);
+  if (mood === "boss") return mood;
+  if (mood === "walka") fightMusicAt = gameClock();
+  return gameClock() - fightMusicAt < MINE_MUSIC_CALM ? "walka" : "spokoj";
+}
+
+/** Nazwa melodii bieżącego miejsca: farma, dom, Sowiogród; w kopalni — Przedsionek albo nastrój poziomu (K7). */
+function musicName() {
+  if (scene.kind === "przedsionek") return MINE_MUSIC.przedsionek;
+  if (scene.kind === "kopalnia") return MINE_MUSIC[mineMood()];
+  return SCENE_MUSIC[scene.kind] || SCENE_MUSIC.farma;
+}
+
+/** Muzyka bieżącego miejsca (przenikanie przy zmianie sceny; w kopalni dłuższe — `MINE_MUSIC_FADE`). */
 function syncMusic() {
   try {
-    audio?.playMusic(SCENE_MUSIC[scene.kind] || SCENE_MUSIC.farma)?.catch?.(() => {});
+    audio?.playMusic(musicName(), { fade: inMine() ? MINE_MUSIC_FADE : 0.8 })?.catch?.(() => {});
   } catch {
     // brak manifestu albo muzyki — gra działa bez dźwięku
   }
+}
+
+// Odgłosy kopalni (K7) wczytują się raz, przy pierwszym wejściu do kopalni.
+let mineSoundsLoaded = false;
+function preloadMineSounds() {
+  if (mineSoundsLoaded || !audio?.preload) return;
+  mineSoundsLoaded = true;
+  try {
+    audio.preload(MINE_SOUNDS)?.catch?.(() => {});
+  } catch {
+    // bez dźwięku
+  }
+}
+
+/** Dżingiel (K7): efekt i na chwilę ściszona muzyka (wygrana z bossem, skrzynia-zagadka). */
+let jingleTimer = 0;
+function jingle(name, seconds = 2, options = {}) {
+  play(name, options);
+  try {
+    audio?.duck?.(0.3, { attack: 0.15 });
+    clearTimeout(jingleTimer);
+    jingleTimer = setTimeout(() => audio?.unduck?.({ release: 0.8 }), seconds * 1000);
+  } catch {
+    // bez dźwięku
+  }
+}
+
+/** Odgłosy kilofa (K7): materiał kamienia z kopalni, lasu, groty i lochów → [uderzenie, rozbicie, wysokość dźwięku]. */
+function rockSounds(kind) {
+  if (kind.startsWith("krysztal")) return ["kilof", "krysztal", 1.3];
+  if (["pniak", "swierczyna", "dziupla", "pniak-opienki", "beczka", "kufer"].includes(kind))
+    return ["drewno", "drewno", kind === "beczka" || kind === "kufer" ? 0.85 : 1];
+  if (kind === "krzak" || kind.startsWith("ziola")) return ["siew", "siew", 0.7];
+  if (kind === "zbroja") return ["kilof", "kamien", 1.5];
+  return ["kilof", "kamien", 1];
 }
 
 // Odgłosy otoczenia (F8): pętla deszczu na farmie i na ulicy w deszcz i burzę (we wnętrzach cisza), co kilka sekund
@@ -984,7 +1050,7 @@ function puzzleTry(order) {
     return result;
   }
   sheets.close();
-  play("rekord", { volume: 0.4, pitch: 1.1 });
+  jingle("skrzynka", 1.6, { volume: 0.55 });
   toast("Klik! Skrzynia-zagadka otwarta:");
   lootToast(result.drops);
   decorToast(result.decor);
@@ -1069,6 +1135,7 @@ function enterMine() {
   }
   if (unlockMine(state)) toast("Stara kopalnia Wujka Romana! Wujek zostawił Sówce klucz i swój stary kilof.");
   play("dzwonek", { volume: 0.3, pitch: 0.7 });
+  preloadMineSounds();
   if (mineOf(state).run) {
     showLevel();
     return;
@@ -1088,6 +1155,7 @@ function showLevel() {
   mineUi.hits.clear();
   mineUi.scared.clear();
   fight = createCombat(scene, runStats(state), { cozy: Boolean(settings().cozy) });
+  fightMusicAt = -Infinity;
   noseUntil = 0;
   owl.warp(scene.start.x, scene.start.y);
   helperPos = mineOf(state).run?.helper ? { x: scene.start.x - 0.3, y: scene.start.y + 0.9, facing: 1 } : null;
@@ -1123,7 +1191,7 @@ function mineStart(cls) {
     toast(reasonText(result.reason));
     return;
   }
-  play("przekop", { volume: 0.5, pitch: 0.7 });
+  play("drabina", { volume: 0.45 });
   save({ immediate: true });
   showLevel();
   if (result.run.helper) toast("Kózka-górniczka idzie z Tobą! Gdy Sówka zemdleje, wyniesie więcej łupów.");
@@ -1133,6 +1201,7 @@ function mineStart(cls) {
 function mineSurface({ reason = "surface" } = {}) {
   const result = finishRun(state, { reason, cozy: Boolean(settings().cozy) });
   if (!result.ok) return;
+  play(reason === "faint" ? "omdlenie" : "powierzchnia", { volume: 0.5 });
   if (result.record) play("rekord", { volume: 0.4 });
   save({ immediate: true });
   leaveMine();
@@ -1202,7 +1271,8 @@ function mineAct(spot, foe, boss) {
     const result = shooFoe(state, foe);
     if (result.ok) {
       mineUi.scared.set(foe, 0);
-      play("hu-hu", { volume: 0.5 });
+      play("hu-hu", { volume: 0.4 });
+      play("szelest", { volume: 0.4 });
       renderer.burst("shoo", scene.foes[foe].x, scene.foes[foe].y);
       lootToast(result.drops);
       if (result.ladder) ladderToast();
@@ -1216,7 +1286,7 @@ function mineAct(spot, foe, boss) {
     else {
       const result = descend(state);
       for (const key of result.decor || []) decorToast(key, "Rekord głębokości! ");
-      play("przekop", { volume: 0.4, pitch: 0.6 });
+      play("drabina", { volume: 0.45 });
       save({ immediate: true });
       showLevel();
     }
@@ -1226,7 +1296,7 @@ function mineAct(spot, foe, boss) {
   else if (spot.kind === "mineChest" && !spot.done) {
     const result = openChest(state, spot.index);
     if (result.ok) {
-      play("zbior", { volume: 0.5 });
+      play("skrzynka", { volume: 0.5 });
       lootToast(result.drops);
     }
     rebuildLevel();
@@ -1252,7 +1322,8 @@ function hitRock(index) {
     return;
   }
   const hits = (mineUi.hits.get(index) || 0) + 1;
-  play("przekop", { volume: 0.4, pitch: 1.2 });
+  const [hitSound, breakSound, pitch] = rockSounds(rock.kind);
+  play(hitSound, { volume: 0.45, pitch });
   renderer.burst("hoe", rock.x, rock.y);
   if (hits < need) {
     mineUi.hits.set(index, hits);
@@ -1265,6 +1336,7 @@ function hitRock(index) {
     toast(reasonText(result.reason));
     return;
   }
+  play(breakSound, { volume: 0.5, pitch: breakSound === "drewno" ? pitch * 0.75 : 1 });
   lootToast(result.drops);
   if (result.ladder) toast("Pod kamieniem była drabina w dół!");
   rebuildLevel();
@@ -1329,7 +1401,7 @@ function tryAttack() {
   const foe = foeOf(fight, fight.target) || fight.foes.find((item) => item.index === fight.target);
   if (foe) owl.face(foe.x > here.x ? 1 : -1);
   joyUntil = gameClock() + 0.15;
-  play(result.ranged ? "lisc" : "klik", { volume: 0.4, pitch: result.ranged ? 1.4 : 0.8 });
+  play(result.ranged ? "gwiazdka" : "machniecie", { volume: 0.45 });
   handleFight(result.events);
   // Packa na muchy i Kapeć (za Wypluffki): każde uderzenie / rzut ubywa z zapasu; po ostatnim — zwykła broń.
   const hit = spendHit(state);
@@ -1374,16 +1446,20 @@ function tellOnce(key, text) {
   toast(text);
 }
 
+/** Ostatnie „meee!” kózki w obronie (czas gry) — K7. */
+let meeAt = -Infinity;
+
 /** Zdarzenia walki: rany Sówki (omdlenie), trafienia, przepędzone i uciekające ćmy, Nosek. */
 function handleFight(events) {
   for (const event of events) {
     if (event.type === "hurt") {
       if (event.amount <= 0) {
+        play("kilof", { volume: 0.3, pitch: 1.6 });
         toast("Twarda skorupka — ten cios nie bolał!");
         continue;
       }
       const result = mineHurt(state, event.amount, { front: event.front });
-      play("gruchanie", { volume: 0.3, pitch: 1.6 });
+      play("au", { volume: 0.5 });
       if (event.sleep && !runStats(state).noSleep) {
         fight.slow = COMBAT.sleep;
         toast("Ćma usypiająca — Sówka zwalnia na chwilę. (Kawowe ziarenko chroni.)");
@@ -1397,13 +1473,14 @@ function handleFight(events) {
     } else if (event.type === "hit") {
       const foe = fight.foes.find((item) => item.index === event.index);
       if (foe) renderer.burst("shoo", foe.x - 0.5, foe.y - 0.5);
+      play("puf", { volume: 0.35 });
     } else if (event.type === "shooed" && (event.summoned || event.goatSpider)) {
       // Ćmy wezwane przez bossa i pająki z obrony kózki — bez łupów (nie ma ich w układzie poziomu).
       mineUi.scared.set(event.index, 0);
-      play("hu-hu", { volume: 0.4, pitch: event.goatSpider ? 1.3 : 1 });
+      play("szelest", { volume: 0.35, pitch: event.goatSpider ? 1.3 : 1 });
     } else if (event.type === "bossDefeated") bossWon();
     else if (event.type === "bossPhase") {
-      play("gruchanie", { volume: 0.35, pitch: 0.6 });
+      play("boss-faza", { volume: 0.5 });
       refreshMineEvent();
       const name = bossVariant(state);
       if (inForest())
@@ -1431,14 +1508,14 @@ function handleFight(events) {
             : `${name} świeci coraz mocniej — gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
         );
     } else if (event.type === "breed") {
-      play("hu-hu", { volume: 0.25, pitch: 1.6 });
+      play("szelest", { volume: 0.25, pitch: 1.6 });
       tellOnce("breed", "Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.");
     } else if (event.type === "slime") {
       if (event.kind === "web") tellOnce("web", "Pajęczynka przędziorka — Sówka zwalnia, póki po niej chodzi.");
       else tellOnce("slime", "Śluz ślimaka — Sówka zwalnia, póki po nim chodzi.");
     } else if (event.type === "aim") {
       // Stonka (Lochy) celuje: świecąca strzałka pokazuje, którędy zaraz pobiegnie.
-      play("przekop", { volume: 0.2, pitch: 1.9 });
+      play("swist", { volume: 0.3, pitch: 1.2 });
       tellOnce("aim", "Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!");
     } else if (event.type === "pop") {
       // Turkuć (Górska Grota) wyskoczył spod ziemi: chmurka ziemi i podpowiedź raz na wyprawę.
@@ -1449,16 +1526,23 @@ function handleFight(events) {
     } else if (event.type === "dig") {
       const foe = fight.foes.find((item) => item.index === event.index);
       if (foe) renderer.burst("hoe", foe.x - 0.5, foe.y - 0.5);
-    } else if (event.type === "charge") play("przekop", { volume: 0.3, pitch: 1.6 });
+    } else if (event.type === "charge") play("swist", { volume: 0.4, pitch: 0.8 });
+    else if (event.type === "warn") play("swist", { volume: 0.18 });
+    else if (event.type === "spider") play("tupot", { volume: 0.35 });
+    else if (event.type === "summon") play("szelest", { volume: 0.35, pitch: 0.8 });
     else if (event.type === "goatBite") {
-      play("gruchanie", { volume: 0.25, pitch: 2 });
+      // „Meee!” — najwyżej co 1,2 s (pająki gryzą często).
+      if (gameClock() - meeAt > 1.2) {
+        meeAt = gameClock();
+        play("koza-meee", { volume: 0.35, pitch: 1.2 });
+      }
       refreshMineEvent();
     } else if (event.type === "goatSaved") goatDone(true);
     else if (event.type === "goatFled") goatDone(false);
     else if (event.type === "shooed") {
       const result = shooFoe(state, event.index);
       mineUi.scared.set(event.index, 0);
-      play("hu-hu", { volume: 0.45 });
+      play("szelest", { volume: 0.45 });
       if (result.ok) {
         lootToast(result.drops);
         if (result.ladder) ladderToast();
@@ -1489,7 +1573,7 @@ function boardChests() {
     renderer.burst("shoo", chest.x, chest.y);
     drops.push(...result.drops);
   });
-  play("zbior", { volume: 0.5 });
+  play("skrzynka", { volume: 0.5 });
   toast("Abordaż! Skrzynki poziomu przyleciały do Sówki:");
   const merged = new Map();
   for (const [key, count] of drops) merged.set(key, (merged.get(key) || 0) + count);
@@ -1503,7 +1587,7 @@ function bossWon() {
   mineUi.scared.set(BOSS_INDEX, 0);
   const result = defeatBoss(state);
   if (result.ok) {
-    play("rekord", { volume: 0.45 });
+    jingle("boss-wygrana", 3, { volume: 0.55 });
     const away = inForest()
       ? "odfruwa w korony drzew"
       : inGrotto()
@@ -1528,7 +1612,8 @@ function goatDone(saved) {
   if (saved) {
     const result = goatSaved(state);
     if (result.ok) {
-      play("rekord", { volume: 0.4, pitch: 1.2 });
+      play("koza-meee", { volume: 0.5 });
+      play("skrzynka", { volume: 0.4 });
       toast("Kózka bezpieczna! Meee — w podziękowaniu:");
       lootToast(result.drops);
       decorToast(result.decor);
@@ -1591,6 +1676,8 @@ function mineFightStep(dt) {
     barAt = gameClock();
     refreshMineBar();
     refreshMineEvent();
+    // Muzyka według nastroju (K7): zwiedzanie ↔ walka ↔ boss (przenikanie; ta sama melodia — bez zmian).
+    syncMusic();
   }
   const here = owl.state();
   handleFight(stepCombat(fight, dt, { x: here.x, y: here.y, facing: here.facing }, { isFloor: mineFloor }));
@@ -1626,7 +1713,7 @@ function mineAbility() {
     );
     return;
   }
-  play("rekord", { volume: 0.3, pitch: 1.3 });
+  play("umiejetnosc", { volume: 0.45 });
   if (!ABILITIES[result.ability]?.perLevel) toast(`${ABILITIES[result.ability].name}!`);
   handleFight(result.events);
   refreshMineHud();
@@ -1638,7 +1725,7 @@ function minePotion(slot) {
   const result = drinkPotion(state, slot);
   if (!result.ok) toast(reasonText(result.reason));
   else {
-    play("humbak-plusk", { volume: 0.35, pitch: 1.4 });
+    play("lyk", { volume: 0.5 });
     toast("Glug! Serduszka wracają.");
   }
   refreshMineHud();
@@ -2373,6 +2460,8 @@ window.SowiaFarma = Object.freeze({
         else mineUi.scared.set(key, value + 0.05);
       }
     }
+    // Zegar świata w teście stoi — muzyka według nastroju walki od razu po krokach (K7).
+    syncMusic();
     markDirty();
   },
   mineEngage: (index) => engage(index),
@@ -2468,6 +2557,8 @@ window.SowiaFarma = Object.freeze({
   },
   /** Muzyka, która teraz gra (albo ma zagrać po odblokowaniu dźwięku) — null, gdy dźwięk jeszcze niewczytany. */
   music: () => audio?.currentMusic?.() ?? null,
+  /** Melodia, którą gra wybiera dla bieżącego miejsca i nastroju kopalni (K7) — także bez wczytanego dźwięku. */
+  musicFor: () => musicName(),
   /** Dzień gry (pora roku, festyn — etap F8); pogody nie losuje od nowa. */
   setDay(day) {
     state.day = Math.max(1, Math.floor(day));

@@ -925,6 +925,421 @@ const EFFECTS = {
       return out.map((value, index) => value * (0.6 + 0.4 * Math.sin((TAU * 20 * index) / SR)));
     },
   },
+  // ---------- Sowia Farma — kopalnia, walka i boss (etap K7, Analiza 9 rozdz. 9) ----------
+  kilof: {
+    label: "Kilof w kamień",
+    volume: 0.5,
+    maxVoices: 4,
+    minGap: 0.04,
+    render() {
+      // Metaliczne „dzyń” (nieharmoniczne alikwoty jak stal) i głuche „puk” kamienia z szumem.
+      const out = buffer(0.35);
+      voice(out, 0, 0.02, {
+        frequency: 1850,
+        env: { a: 0.001, d: 0.09, s: 0, r: 0.08 },
+        gain: 0.35,
+        harmonics: [
+          [1, 1],
+          [2.76, 0.5],
+          [5.4, 0.25],
+          [8.9, 0.1],
+        ],
+      });
+      voice(out, 0, 0.05, { frequency: glide(220, 90, 0.05), env: { a: 0.001, d: 0.05, s: 0.1, r: 0.04 }, gain: 0.6 });
+      add(out, noiseBurst(0.06, { d: 0.04, gain: 0.4, lowpass: 2500 }));
+      return out;
+    },
+  },
+  kamien: {
+    label: "Rozbity kamień",
+    volume: 0.55,
+    render() {
+      // Kruszenie: niski „bum”, pięć coraz cichszych i ciemniejszych porcji szumu i cztery kamyczki („tik”).
+      const out = buffer(0.6);
+      voice(out, 0, 0.08, { frequency: glide(160, 55, 0.08), env: { a: 0.001, d: 0.08, s: 0.1, r: 0.06 }, gain: 0.7 });
+      [0, 0.05, 0.11, 0.18, 0.27].forEach((at, index) =>
+        add(out, noiseBurst(0.05, { d: 0.035, gain: 0.45 - index * 0.06, lowpass: 1800 - index * 200 }), at),
+      );
+      [0.14, 0.22, 0.31, 0.4].forEach((at, index) =>
+        voice(out, at, 0.01, {
+          frequency: 2400 + index * 370,
+          env: { a: 0.001, d: 0.02, s: 0, r: 0.02 },
+          gain: 0.12,
+        }),
+      );
+      return out;
+    },
+  },
+  krysztal: {
+    label: "Kryształ („dzyń!”)",
+    volume: 0.5,
+    render() {
+      // Szklane dzwoneczki w górę (E-dur: E6–G#6–H6–E7) z iskrą szumu i pogłosem.
+      const out = buffer(1.2);
+      ["E6", "G#6", "B6", "E7"].forEach((name, index) =>
+        voice(out, index * 0.045, 0.02, {
+          frequency: note(name),
+          env: { a: 0.001, d: 0.35, s: 0, r: 0.3 },
+          gain: 0.22,
+          harmonics: [
+            [1, 1],
+            [2.4, 0.3],
+            [5.1, 0.1],
+          ],
+        }),
+      );
+      add(out, highpass(noiseBurst(0.04, { d: 0.03, gain: 0.25 }), 5000));
+      return reverb(out, { size: 0.9, mix: 0.3 });
+    },
+  },
+  drewno: {
+    label: "Kilof w drewno („tok”)",
+    volume: 0.5,
+    maxVoices: 4,
+    minGap: 0.04,
+    render() {
+      // Drewniany „tok”: 520 Hz z alikwotami 2,3 i 4,1 (jak klocek) i krótki szum.
+      const out = buffer(0.3);
+      voice(out, 0, 0.03, {
+        frequency: 520,
+        env: { a: 0.001, d: 0.06, s: 0, r: 0.05 },
+        gain: 0.5,
+        harmonics: [
+          [1, 1],
+          [2.3, 0.35],
+          [4.1, 0.12],
+        ],
+      });
+      add(out, noiseBurst(0.03, { d: 0.02, gain: 0.25, lowpass: 1600 }));
+      return out;
+    },
+  },
+  machniecie: {
+    label: "Machnięcie skrzydłem",
+    volume: 0.45,
+    maxVoices: 4,
+    minGap: 0.05,
+    render() {
+      // „Fiu”: szum z filtrem otwierającym się 500 → 4000 Hz w 0,1 s, bez basu.
+      const out = buffer(0.25);
+      voice(out, 0, 0.1, {
+        wave: "noise",
+        env: { a: 0.03, d: 0.06, s: 0.3, r: 0.05 },
+        gain: 0.7,
+        lowpass: glide(500, 4000, 0.1),
+      });
+      return highpass(out, 350);
+    },
+  },
+  gwiazdka: {
+    label: "Gwiazdka („pyk”)",
+    volume: 0.45,
+    maxVoices: 4,
+    minGap: 0.05,
+    render() {
+      // „Pyk” w górę (700 → 1500 Hz) i błysk E7.
+      const out = buffer(0.4);
+      voice(out, 0, 0.04, {
+        frequency: glide(700, 1500, 0.04),
+        env: { a: 0.001, d: 0.04, s: 0.1, r: 0.03 },
+        gain: 0.45,
+      });
+      voice(out, 0.03, 0.02, {
+        frequency: note("E7"),
+        env: { a: 0.001, d: 0.12, s: 0, r: 0.1 },
+        gain: 0.15,
+        harmonics: [
+          [1, 1],
+          [2.7, 0.2],
+        ],
+      });
+      return out;
+    },
+  },
+  puf: {
+    label: "Trafienie szkodnika („puf”)",
+    volume: 0.4,
+    maxVoices: 4,
+    minGap: 0.04,
+    render() {
+      // Miękkie „puf” (poduszka): ton 300 → 140 Hz i ciemny szum.
+      const out = buffer(0.25);
+      voice(out, 0, 0.04, { frequency: glide(300, 140, 0.04), env: { a: 0.001, d: 0.04, s: 0.1, r: 0.03 }, gain: 0.5 });
+      add(out, noiseBurst(0.07, { a: 0.003, d: 0.05, gain: 0.35, lowpass: 1500 }));
+      return out;
+    },
+  },
+  szelest: {
+    label: "Szelest skrzydełek (szkodnik odlatuje)",
+    volume: 0.4,
+    maxVoices: 3,
+    minGap: 0.08,
+    render() {
+      // Trzepot: jasny szum z drżeniem 24 Hz (uderzenia skrzydełek), coraz cichszy — odlatuje.
+      const raw = highpass(noiseBurst(0.45, { a: 0.02, d: 0.3, s: 0.4, r: 0.1, gain: 0.6, lowpass: 5000 }), 900);
+      return raw.map(
+        (value, index) => value * (0.5 + 0.5 * Math.sin((TAU * 24 * index) / SR)) * (1 - (index / raw.length) * 0.6),
+      );
+    },
+  },
+  tupot: {
+    label: "Tupot pajączków",
+    volume: 0.35,
+    maxVoices: 2,
+    minGap: 0.3,
+    render() {
+      // Dziesięć drobnych „tik” co 0,04 s (co drugi lekko spóźniony), trzy wysokości na zmianę.
+      const out = buffer(0.5);
+      for (let index = 0; index < 10; index += 1)
+        voice(out, index * 0.04 + (index % 2) * 0.008, 0.005, {
+          frequency: 900 + (index % 3) * 260,
+          env: { a: 0.001, d: 0.012, s: 0, r: 0.01 },
+          gain: 0.3,
+          harmonics: [
+            [1, 1],
+            [3.1, 0.3],
+          ],
+        });
+      return out;
+    },
+  },
+  au: {
+    label: "Sówka oberwała („ojej”)",
+    volume: 0.5,
+    minGap: 0.2,
+    render() {
+      // Krótkie „uu” w dół: piła 780 → 470 Hz z drżeniem i formantami 750 i 1300 Hz.
+      const raw = buffer(0.5);
+      voice(raw, 0, 0.22, {
+        wave: "saw",
+        frequency: glide(780, 470, 0.22),
+        env: { a: 0.01, d: 0.15, s: 0.5, r: 0.06 },
+        gain: 0.45,
+        vibrato: { rate: 14, depth: 0.03 },
+      });
+      return add(bandpass(raw, 750, 3), bandpass(raw, 1300, 5), 0, 0.5);
+    },
+  },
+  lyk: {
+    label: "Łyk mikstury („glug”)",
+    volume: 0.5,
+    render() {
+      // Dwa bąbelki „glug” (180 → 420 Hz) i błysk C-dur na koniec.
+      const out = buffer(0.8);
+      [0, 0.17].forEach((at) =>
+        voice(out, at, 0.08, {
+          frequency: glide(180, 420, 0.08, 0.6),
+          env: { a: 0.005, d: 0.07, s: 0.3, r: 0.04 },
+          gain: 0.55,
+        }),
+      );
+      ["C6", "E6", "G6"].forEach((name, index) =>
+        voice(out, 0.36 + index * 0.06, 0.02, {
+          frequency: note(name),
+          env: { a: 0.001, d: 0.2, s: 0, r: 0.15 },
+          gain: 0.16,
+        }),
+      );
+      return out;
+    },
+  },
+  swist: {
+    label: "Ostrzeżenie (szkodnik zaraz uderzy)",
+    volume: 0.4,
+    minGap: 0.25,
+    render() {
+      // Rosnący gwizdek 700 → 1600 Hz z drżeniem.
+      const out = buffer(0.45);
+      voice(out, 0, 0.3, {
+        frequency: glide(700, 1600, 0.3, 1.5),
+        env: { a: 0.02, d: 0.2, s: 0.6, r: 0.06 },
+        gain: 0.3,
+        vibrato: { rate: 9, depth: 0.02 },
+      });
+      return out;
+    },
+  },
+  "boss-faza": {
+    label: "Boss zmienia fazę („buuu”)",
+    volume: 0.5,
+    render() {
+      // Niski, zabawny róg: piła G3 → D3 i kwadrat D4 → A3 z filtrem, pogłos.
+      const out = buffer(1.0);
+      voice(out, 0, 0.6, {
+        wave: "saw",
+        frequency: glide(196, 147, 0.6),
+        env: { a: 0.05, d: 0.3, s: 0.7, r: 0.15 },
+        gain: 0.3,
+        lowpass: 900,
+        vibrato: { rate: 6, depth: 0.02 },
+      });
+      voice(out, 0, 0.6, {
+        wave: "square",
+        frequency: glide(294, 220, 0.6),
+        env: { a: 0.05, d: 0.3, s: 0.6, r: 0.15 },
+        gain: 0.12,
+        lowpass: 1400,
+      });
+      return reverb(out, { size: 1, mix: 0.25 });
+    },
+  },
+  umiejetnosc: {
+    label: "Umiejętność klasy",
+    volume: 0.45,
+    render() {
+      // Magiczny błysk: arpeggio A-dur w górę (A5–C#7) i jasny szum, pogłos.
+      const out = buffer(0.9);
+      ["A5", "C#6", "E6", "A6", "C#7"].forEach((name, index) =>
+        voice(out, index * 0.05, 0.08, {
+          frequency: note(name),
+          env: { a: 0.003, d: 0.2, s: 0.2, r: 0.2 },
+          gain: 0.15,
+          harmonics: [
+            [1, 1],
+            [2, 0.3],
+            [3, 0.1],
+          ],
+        }),
+      );
+      add(out, highpass(noiseBurst(0.35, { a: 0.05, d: 0.2, s: 0.3, r: 0.1, gain: 0.12 }), 6000));
+      return reverb(out, { size: 0.8, mix: 0.25 });
+    },
+  },
+  drabina: {
+    label: "Drabina w dół (dżingiel)",
+    volume: 0.5,
+    render() {
+      // Ksylofon po szczeblach w dół: E6–C6–A5–E5–A4 co 0,13 s, pogłos jak w korytarzu.
+      const out = buffer(1.6);
+      ["E6", "C6", "A5", "E5", "A4"].forEach((name, index) =>
+        voice(out, index * 0.13, 0.03, {
+          frequency: note(name),
+          env: { a: 0.001, d: 0.25, s: 0, r: 0.2 },
+          gain: 0.3,
+          harmonics: [
+            [1, 1],
+            [4, 0.25],
+            [9.2, 0.06],
+          ],
+        }),
+      );
+      return reverb(out, { size: 1.1, mix: 0.3 });
+    },
+  },
+  skrzynka: {
+    label: "Skrzynka otwarta (dżingiel)",
+    volume: 0.5,
+    render() {
+      // Skrzypnięcie wieka (piła 140 → 260 Hz z drżeniem 30 Hz) i iskierki C-dur w górę.
+      const out = buffer(1.4);
+      voice(out, 0, 0.22, {
+        wave: "saw",
+        frequency: glide(140, 260, 0.22),
+        env: { a: 0.01, d: 0.15, s: 0.5, r: 0.05 },
+        gain: 0.18,
+        lowpass: 1200,
+        vibrato: { rate: 30, depth: 0.05 },
+      });
+      ["C6", "E6", "G6", "C7"].forEach((name, index) =>
+        voice(out, 0.26 + index * 0.07, 0.03, {
+          frequency: note(name),
+          env: { a: 0.001, d: 0.3, s: 0, r: 0.25 },
+          gain: 0.2,
+          harmonics: [
+            [1, 1],
+            [3, 0.15],
+          ],
+        }),
+      );
+      return reverb(out, { size: 0.9, mix: 0.22 });
+    },
+  },
+  "boss-wygrana": {
+    label: "Wygrana z bossem (fanfara)",
+    volume: 0.55,
+    render() {
+      // Fanfara: G5 ×3, C6, E6, G6 (kwadrat z filtrem) i akord C-dur pod ostatnią nutą.
+      const out = buffer(2.6);
+      for (const [name, at, length] of [
+        ["G5", 0, 0.12],
+        ["G5", 0.15, 0.12],
+        ["G5", 0.3, 0.12],
+        ["C6", 0.45, 0.35],
+        ["E6", 0.85, 0.2],
+        ["G6", 1.1, 0.7],
+      ])
+        voice(out, at, length, {
+          wave: "square",
+          frequency: note(name),
+          env: { a: 0.005, d: 0.12, s: 0.6, r: 0.12 },
+          gain: 0.14,
+          lowpass: 3500,
+          vibrato: { rate: 6, depth: 0.008, delay: 0.15 },
+        });
+      for (const name of ["C4", "E4", "G4", "C5"])
+        voice(out, 1.1, 0.7, {
+          wave: "triangle",
+          frequency: note(name),
+          env: { a: 0.01, d: 0.4, s: 0.5, r: 0.3 },
+          gain: 0.12,
+        });
+      return reverb(out, { size: 1, mix: 0.2 });
+    },
+  },
+  omdlenie: {
+    label: "Omdlenie (Sówka mdleje)",
+    volume: 0.5,
+    render() {
+      // Gwizdek w dół (1200 → 300 Hz) i trzy miękkie nuty E5–C5–A4 — smutno, ale łagodnie.
+      const out = buffer(1.8);
+      voice(out, 0, 0.9, {
+        frequency: glide(1200, 300, 0.9, 0.8),
+        env: { a: 0.02, d: 0.6, s: 0.6, r: 0.1 },
+        gain: 0.3,
+        vibrato: { rate: 7, depth: 0.02 },
+      });
+      ["E5", "C5", "A4"].forEach((name, index) =>
+        voice(out, 0.95 + index * 0.18, 0.05, {
+          frequency: note(name),
+          env: { a: 0.002, d: 0.3, s: 0, r: 0.25 },
+          gain: 0.25,
+          harmonics: [
+            [1, 1],
+            [3, 0.2],
+          ],
+        }),
+      );
+      return reverb(out, { size: 1, mix: 0.25 });
+    },
+  },
+  powierzchnia: {
+    label: "Powrót na powierzchnię (dżingiel)",
+    volume: 0.5,
+    render() {
+      // Jasne arpeggio C-dur w górę (C5–E6) i dwa ćwierknięcia ptaszków (2800 → 4200 Hz).
+      const out = buffer(1.8);
+      ["C5", "E5", "G5", "C6", "E6"].forEach((name, index) =>
+        voice(out, index * 0.09, 0.05, {
+          frequency: note(name),
+          env: { a: 0.002, d: 0.3, s: 0.2, r: 0.25 },
+          gain: 0.2,
+          harmonics: [
+            [1, 1],
+            [2, 0.2],
+            [3, 0.08],
+          ],
+        }),
+      );
+      [0.6, 0.75].forEach((at) =>
+        voice(out, at, 0.06, {
+          frequency: glide(2800, 4200, 0.06),
+          env: { a: 0.002, d: 0.05, s: 0.2, r: 0.03 },
+          gain: 0.12,
+        }),
+      );
+      return reverb(out, { size: 0.9, mix: 0.2 });
+    },
+  },
 };
 
 // Pohukiwanie sowy: sinus z oddechem, formant ok. 450 Hz; każde [od, do, start, długość].
@@ -1218,7 +1633,21 @@ function runTheme() {
 // Motywy plansz Sowich Torów (E5e): wspólny układ jak motyw Sowiej Ucieczki — bas, marimba na „i”, melodia
 // z dzwoneczkiem oktawę wyżej i perkusja; każda plansza ma własne tempo, tonację, barwę melodii i rytm.
 // `bars` — melodia w taktach: [nuta | "-" (pauza), długość w ćwierćnutach], każdy takt = 4 ćwierćnuty.
-function stageTheme({ bpm, chords, bars, lead, leadGain = 0.1, lowpass = 3000, bass = "eighths", drums: kit }) {
+// `pluck` (K7) — krótkie szarpnięcie zamiast trzymanej nuty (pizzicato); `harmonics` (K7) — barwa melodii z alikwotów
+// (organy-zabawki); `after(channels, beat)` (K7) — dodatkowe głosy w tej samej pętli. Bez nich motyw jak dawniej.
+function stageTheme({
+  bpm,
+  chords,
+  bars,
+  lead,
+  leadGain = 0.1,
+  lowpass = 3000,
+  bass = "eighths",
+  drums: kit,
+  pluck = false,
+  harmonics = null,
+  after = null,
+}) {
   const beat = 60 / bpm;
   const length = samples(chords.length * 4 * beat);
   const melody = [];
@@ -1269,14 +1698,15 @@ function stageTheme({ bpm, chords, bars, lead, leadGain = 0.1, lowpass = 3000, b
       }
     });
     for (const [name, start, duration] of melody) {
-      voice(channels, start * beat, duration * beat * 0.85, {
+      voice(channels, start * beat, pluck ? 0.03 : duration * beat * 0.85, {
         wave: lead,
         frequency: note(name),
-        env: { a: 0.008, d: 0.15, s: 0.45, r: 0.08 },
+        env: pluck ? { a: 0.002, d: 0.12, s: 0, r: 0.1 } : { a: 0.008, d: 0.15, s: 0.45, r: 0.08 },
         gain: leadGain,
         lowpass,
         vibrato: { rate: 6, depth: lead === "sine" ? 0.01 : 0.006, delay: 0.12 },
         pan: 0.1,
+        ...(harmonics ? { harmonics } : {}),
       });
       voice(channels, start * beat, 0.04, {
         frequency: note(name) * 2,
@@ -1286,6 +1716,7 @@ function stageTheme({ bpm, chords, bars, lead, leadGain = 0.1, lowpass = 3000, b
       });
     }
     drums(channels, beat, kit.pattern, chords.length, kit.gains);
+    after?.(channels, beat);
   });
 }
 
@@ -2281,6 +2712,440 @@ const townTheme = () =>
     },
   });
 
+// ---------- Sowia Farma — kopalnia (etap K7, Analiza 9 rozdz. 9) ----------
+
+// Takty melodii [[nuta | "-", długość w ćwierćnutach]…] → [nuta, początek, długość] (każdy takt = 4 ćwierćnuty).
+function barsToMelody(bars, label) {
+  const melody = [];
+  bars.forEach((bar, index) => {
+    let at = index * 4;
+    for (const [name, duration] of bar) {
+      if (name !== "-") melody.push([name, at, duration]);
+      at += duration;
+    }
+    if (Math.abs(at - (index + 1) * 4) > 1e-9) throw new Error(`${label}, takt ${index + 1}: zła długość`);
+  });
+  return melody;
+}
+
+// Przedsionek (poziom 0): ciepło przy ognisku — 76 BPM, F-dur (F–a–B–C, F–d–g–C), miękki trójkąt z filtrem, bas
+// półnutami, ledwie słyszalny bęben i trzaskanie ogniska (40 krótkich trzasków w stałych, losowych miejscach).
+const lobbyTheme = () =>
+  stageTheme({
+    bpm: 76,
+    chords: [
+      ["F2", "F3", "A3", "C4"],
+      ["A2", "A3", "C4", "E4"],
+      ["Bb2", "Bb3", "D4", "F4"],
+      ["C3", "C4", "E4", "G4"],
+      ["F2", "F3", "A3", "C4"],
+      ["D2", "D3", "F3", "A3"],
+      ["G2", "G3", "Bb3", "D4"],
+      ["C3", "C4", "E4", "G4"],
+    ],
+    bars: [
+      [
+        ["A4", 1],
+        ["C5", 1],
+        ["F5", 2],
+      ],
+      [
+        ["E5", 1.5],
+        ["D5", 0.5],
+        ["C5", 2],
+      ],
+      [
+        ["D5", 1],
+        ["F5", 1],
+        ["Bb4", 2],
+      ],
+      [
+        ["G4", 1],
+        ["C5", 1],
+        ["E5", 2],
+      ],
+      [
+        ["F5", 1],
+        ["E5", 0.5],
+        ["F5", 0.5],
+        ["A5", 2],
+      ],
+      [
+        ["F5", 1],
+        ["D5", 1],
+        ["A4", 2],
+      ],
+      [
+        ["Bb4", 1],
+        ["D5", 1],
+        ["G5", 1],
+        ["F5", 1],
+      ],
+      [
+        ["E5", 2],
+        ["C5", 2],
+      ],
+    ],
+    lead: "triangle",
+    leadGain: 0.14,
+    lowpass: 1600,
+    bass: "half",
+    drums: {
+      pattern: ["k", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+      gains: { kick: 0.12, snare: 0, hat: 0 },
+    },
+    after(channels, beat) {
+      const loop = 8 * 4 * beat;
+      for (let index = 0; index < 40; index += 1) {
+        const at = random() * loop;
+        const pop = highpass(noiseBurst(0.008, { d: 0.006, gain: 0.25 }), 1500);
+        const gain = 0.05 + random() * 0.08;
+        add(channels[0], pop, at, gain);
+        add(channels[1], pop, at + 0.003, gain * 0.8);
+      }
+    },
+  });
+
+// Kopalnia — zwiedzanie: tajemniczo i spokojnie — 80 BPM, a-moll (a–F–G–e, a–F–d–E), bas półnutami, ciche tło
+// akordu (sinusy), ksylofon ćwierćnutami po akordzie, melodia dzwoneczków z echem (¾ ćwierćnuty, sprzężenie 0,32),
+// 7 kropli wody z echem w stałych, losowych miejscach i cichy bęben na raz.
+function caveTheme() {
+  const bpm = 80;
+  const beat = 60 / bpm;
+  const chords = [
+    ["A2", "A3", "C4", "E4"],
+    ["F2", "F3", "A3", "C4"],
+    ["G2", "G3", "B3", "D4"],
+    ["E2", "E3", "G3", "B3"],
+    ["A2", "A3", "C4", "E4"],
+    ["F2", "F3", "A3", "C4"],
+    ["D2", "D3", "F3", "A3"],
+    ["E2", "E3", "G#3", "B3"],
+  ];
+  const melody = barsToMelody(
+    [
+      [
+        ["E5", 1.5],
+        ["C5", 0.5],
+        ["A4", 2],
+      ],
+      [
+        ["-", 1],
+        ["F5", 1],
+        ["E5", 1],
+        ["C5", 1],
+      ],
+      [
+        ["D5", 2],
+        ["B4", 1],
+        ["G4", 1],
+      ],
+      [
+        ["-", 1],
+        ["E5", 1],
+        ["B4", 2],
+      ],
+      [
+        ["A5", 1.5],
+        ["G5", 0.5],
+        ["E5", 2],
+      ],
+      [
+        ["-", 1],
+        ["C6", 1],
+        ["A5", 1],
+        ["F5", 1],
+      ],
+      [
+        ["F5", 1],
+        ["E5", 1],
+        ["D5", 2],
+      ],
+      [
+        ["G#5", 2],
+        ["B5", 1],
+        ["-", 1],
+      ],
+    ],
+    "Kopalnia",
+  );
+  const length = samples(chords.length * 4 * beat);
+  return circular(length, (channels) => {
+    chords.forEach((chord, bar) => {
+      const at = bar * 4 * beat;
+      [0, 2].forEach((offset) =>
+        voice(channels, at + offset * beat, beat * 1.6, {
+          wave: "triangle",
+          frequency: note(chord[0]),
+          env: { a: 0.01, d: 0.4, s: 0.5, r: 0.2 },
+          gain: 0.26,
+        }),
+      );
+      chord.slice(1).forEach((name, index) =>
+        voice(channels, at, 4 * beat * 0.95, {
+          frequency: note(name),
+          env: { a: 0.4, d: 1, s: 0.6, r: 0.5 },
+          gain: 0.035,
+          pan: (index - 1) * 0.5,
+          vibrato: { rate: 0.3 + index * 0.1, depth: 0.003 },
+        }),
+      );
+      [1, 2, 3, 2].forEach((tone, step) =>
+        voice(channels, at + step * beat, 0.02, {
+          frequency: note(chord[tone]) * 2,
+          env: { a: 0.001, d: 0.18, s: 0, r: 0.15 },
+          gain: 0.06,
+          harmonics: [
+            [1, 1],
+            [3.9, 0.2],
+            [9.5, 0.05],
+          ],
+          pan: step % 2 ? 0.4 : -0.4,
+        }),
+      );
+    });
+    const bells = [new Float32Array(channels[0].length), new Float32Array(channels[1].length)];
+    for (const [name, start] of melody)
+      voice(bells, start * beat, 0.03, {
+        frequency: note(name),
+        env: { a: 0.001, d: 0.6, s: 0, r: 0.5 },
+        gain: 0.14,
+        harmonics: [
+          [1, 1],
+          [2.76, 0.25],
+          [5.4, 0.08],
+        ],
+        pan: 0.15,
+      });
+    bells.forEach((data, index) => add(channels[index], echo(data, beat * 0.75, 0.32)));
+    const loop = length / SR;
+    for (let index = 0; index < 7; index += 1) {
+      const at = random() * loop;
+      const pitch = 1400 + random() * 1200;
+      const pan = random() * 2 - 1;
+      const drop = buffer(0.2);
+      voice(drop, 0, 0.03, {
+        frequency: glide(pitch, pitch * 1.8, 0.03),
+        env: { a: 0.001, d: 0.03, s: 0, r: 0.03 },
+        gain: 0.12,
+      });
+      const wet = echo(drop, 0.23, 0.3);
+      add(channels[0], wet, at, 0.9 * ((1 - pan) / 2));
+      add(channels[1], wet, at, 0.9 * ((1 + pan) / 2));
+    }
+    drums(channels, beat, ["k", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], chords.length, {
+      kick: 0.15,
+      snare: 0,
+      hat: 0,
+    });
+  });
+}
+
+// Walka: ta sama tonacja co zwiedzanie (płynne przejście) — 132 BPM, a-moll (a–F–G–E, a–F–d–E), pizzicato (krótka
+// piła z filtrem), bas ósemkami, bębenki.
+const fightTheme = () =>
+  stageTheme({
+    bpm: 132,
+    chords: [
+      ["A2", "A3", "C4", "E4"],
+      ["F2", "F3", "A3", "C4"],
+      ["G2", "G3", "B3", "D4"],
+      ["E2", "E3", "G#3", "B3"],
+      ["A2", "A3", "C4", "E4"],
+      ["F2", "F3", "A3", "C4"],
+      ["D2", "D3", "F3", "A3"],
+      ["E2", "E3", "G#3", "B3"],
+    ],
+    bars: [
+      [
+        ["A4", 0.5],
+        ["C5", 0.5],
+        ["E5", 0.5],
+        ["A5", 0.5],
+        ["G5", 0.5],
+        ["E5", 0.5],
+        ["C5", 1],
+      ],
+      [
+        ["F5", 0.5],
+        ["A5", 0.5],
+        ["C6", 0.5],
+        ["A5", 0.5],
+        ["F5", 1],
+        ["-", 1],
+      ],
+      [
+        ["G5", 0.5],
+        ["B5", 0.5],
+        ["D6", 0.5],
+        ["B5", 0.5],
+        ["G5", 0.5],
+        ["D5", 0.5],
+        ["B4", 1],
+      ],
+      [
+        ["E5", 0.5],
+        ["G#5", 0.5],
+        ["B5", 1],
+        ["G#5", 0.5],
+        ["E5", 0.5],
+        ["B4", 1],
+      ],
+      [
+        ["A5", 0.5],
+        ["E5", 0.5],
+        ["A5", 0.5],
+        ["C6", 0.5],
+        ["B5", 0.5],
+        ["A5", 0.5],
+        ["E5", 1],
+      ],
+      [
+        ["F5", 0.5],
+        ["C5", 0.5],
+        ["F5", 0.5],
+        ["A5", 0.5],
+        ["G5", 0.5],
+        ["F5", 0.5],
+        ["C5", 1],
+      ],
+      [
+        ["D5", 0.5],
+        ["F5", 0.5],
+        ["A5", 0.5],
+        ["D6", 0.5],
+        ["C6", 0.5],
+        ["A5", 0.5],
+        ["F5", 1],
+      ],
+      [
+        ["E5", 1],
+        ["G#5", 0.5],
+        ["B5", 0.5],
+        ["E6", 1],
+        ["-", 1],
+      ],
+    ],
+    lead: "saw",
+    leadGain: 0.16,
+    lowpass: 2200,
+    bass: "eighths",
+    pluck: true,
+    drums: {
+      pattern: ["k", "", "", "k", "s", "", "", "", "k", "", "k", "", "s", "", "", "s"],
+      gains: { kick: 0.4, snare: 0.16, hat: 0.06 },
+    },
+  });
+
+// Boss: wielki, ale wesoły — 120 BPM, d-moll (d–B–C–A, d–B–g–A), organy-zabawki (alikwoty 1–4), bas ósemkami,
+// marszowy bęben i chór „hu-hu” (po dwa sinusy rozstrojone o ±0,6% z lekkim zjazdem w dół, szeroko w stereo).
+const bossTheme = () =>
+  stageTheme({
+    bpm: 120,
+    chords: [
+      ["D3", "D4", "F4", "A4"],
+      ["Bb2", "Bb3", "D4", "F4"],
+      ["C3", "C4", "E4", "G4"],
+      ["A2", "A3", "C#4", "E4"],
+      ["D3", "D4", "F4", "A4"],
+      ["Bb2", "Bb3", "D4", "F4"],
+      ["G2", "G3", "Bb3", "D4"],
+      ["A2", "A3", "C#4", "E4"],
+    ],
+    bars: [
+      [
+        ["D5", 1],
+        ["A4", 0.5],
+        ["D5", 0.5],
+        ["F5", 1],
+        ["A5", 1],
+      ],
+      [
+        ["Bb5", 1.5],
+        ["A5", 0.5],
+        ["F5", 1],
+        ["D5", 1],
+      ],
+      [
+        ["E5", 1],
+        ["G5", 0.5],
+        ["E5", 0.5],
+        ["C5", 1],
+        ["E5", 1],
+      ],
+      [
+        ["A5", 2],
+        ["C#5", 1],
+        ["E5", 1],
+      ],
+      [
+        ["F5", 0.5],
+        ["E5", 0.5],
+        ["D5", 1],
+        ["A5", 1],
+        ["D6", 1],
+      ],
+      [
+        ["D6", 1],
+        ["Bb5", 0.5],
+        ["A5", 0.5],
+        ["F5", 2],
+      ],
+      [
+        ["G5", 1],
+        ["Bb5", 1],
+        ["D6", 0.5],
+        ["C6", 0.5],
+        ["Bb5", 1],
+      ],
+      [
+        ["A5", 1.5],
+        ["G5", 0.5],
+        ["E5", 1],
+        ["C#5", 1],
+      ],
+    ],
+    lead: "square",
+    leadGain: 0.09,
+    lowpass: 3000,
+    bass: "eighths",
+    harmonics: [
+      [1, 1],
+      [2, 0.5],
+      [3, 0.3],
+      [4, 0.15],
+    ],
+    drums: {
+      pattern: ["k", "", "", "", "s", "", "", "k", "k", "", "", "", "s", "", "s", ""],
+      gains: { kick: 0.45, snare: 0.18, hat: 0.05 },
+    },
+    after(channels, beat) {
+      for (const [bar, at, name] of [
+        [1, 2, "F4"],
+        [1, 3, "D4"],
+        [3, 2, "E4"],
+        [3, 3, "A3"],
+        [5, 2, "F4"],
+        [5, 3, "D4"],
+        [7, 0.5, "E4"],
+        [7, 1.5, "A3"],
+      ])
+        for (const side of [-1, 1])
+          voice(channels, (bar * 4 + at) * beat, beat * 0.7, {
+            frequency: glide(note(name) * 1.06 * (1 + side * 0.006), note(name) * (1 + side * 0.006), beat * 0.3),
+            env: { a: 0.04, d: 0.2, s: 0.7, r: 0.15 },
+            gain: 0.07,
+            harmonics: [
+              [1, 1],
+              [2, 0.15],
+              [3, 0.05],
+            ],
+            vibrato: { rate: 5.5, depth: 0.012 },
+            pan: side * 0.6,
+          });
+    },
+  });
+
 // Muzyka: [nazwa, synteza, opis, kb/s] — motyw biegu 80 kb/s i pieśń humbaka 64 kb/s (lżejsze: Sowia Ucieczka
 // ma budżet < 800 KB razem z rejsem na humbaku).
 for (const [name, render, meta, kbps] of [
@@ -2302,6 +3167,11 @@ for (const [name, render, meta, kbps] of [
   ["farma", farmTheme, { label: "Sowia Farma — dzień na farmie", bpm: 92, volume: 0.42 }, 48],
   ["farma-dom", homeTheme, { label: "Sowia Farma — dom", bpm: 70, volume: 0.38 }, 48],
   ["farma-miasteczko", townTheme, { label: "Sowia Farma — Sowiogród", bpm: 112, volume: 0.42 }, 48],
+  // Sowia Farma — kopalnia (K7): Przedsionek, zwiedzanie, walka i boss, 48 kb/s (własny budżet kopalni < 800 KB).
+  ["farma-przedsionek", lobbyTheme, { label: "Sowia Farma — Przedsionek kopalni", bpm: 76, volume: 0.38 }, 48],
+  ["farma-kopalnia", caveTheme, { label: "Sowia Farma — kopalnia (zwiedzanie)", bpm: 80, volume: 0.4 }, 48],
+  ["farma-walka", fightTheme, { label: "Sowia Farma — walka", bpm: 132, volume: 0.42 }, 48],
+  ["farma-boss", bossTheme, { label: "Sowia Farma — boss", bpm: 120, volume: 0.5 }, 48],
 ]) {
   random = mulberry32(name.length * 104729);
   const channels = render();

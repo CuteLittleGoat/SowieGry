@@ -172,7 +172,9 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
   i herbatka za Dziupaki i rudę — gotowe od razu), a w Stolarni Puchacza jest **gablota na skamieniałości** do chatki
   (od 6 grudnia 2026 każdą rzecz ze skrzyni w domu można wyrzucić przyciskiem **„Fruuu”** — gra najpierw zapyta,
   a skrzynka sprzedaży na podwórku otwiera okno z potwierdzeniem, więc przypadkowe stuknięcie niczego nie sprzeda);
-  kopalnia jest jeszcze rozbudowywana — muzyka przyjdzie później (opis w `SowiaFarma/docs/README.md`,
+  od 6 grudnia 2026 kopalnia ma własną muzykę — ciepłą przy ognisku w Przedsionku, tajemniczą przy zwiedzaniu,
+  szybką, gdy szkodnik goni Sówkę, i wesołą przy bossie — oraz nowe odgłosy (kilof, kryształy, skrzynki, mikstury,
+  fanfara po wygranej z bossem); kopalnia jest jeszcze rozbudowywana (opis w `SowiaFarma/docs/README.md`,
   rozdział „Kopalnia (w budowie)”). Przytulne Gniazdko ma od tego dnia dużo nowych ozdób — na farmie (płotki,
   ławka, fontanna, huśtawka, girlandy…), w szklarni (rama, lampki, podłoga, zegar) i w Sowiogrodzie (kwiaty
   w donicach, chorągiewki, ławka w porcie, latarnie z koszami kwiatów). Ozdoby mają trzy źródła: większość kupisz

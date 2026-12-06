@@ -11,6 +11,7 @@ import {
   BOSS_INDEX,
   COMBAT,
   createCombat,
+  fightMood,
   foeNear,
   foeOf,
   owlAttack,
@@ -375,4 +376,25 @@ test("kózka: przepędzone pająki (`goatSpider`) — po 45 s kózka uratowana, 
   assert.ok(!events.some((event) => event.type === "goatFled"));
   assert.ok(combat.time >= 45);
   assert.ok(combat.foes.every((foe) => foe.gone));
+});
+
+test("nastrój muzyki (K7): spokój, kiedy szkodniki śpią lub odleciały; walka, kiedy gonią albo kózka w opałach; boss", () => {
+  assert.equal(fightMood(null), "spokoj", "poza poziomem (Przedsionek)");
+  const combat = createCombat(level([{ kind: "pylek", x: 6, y: 5 }]), stats());
+  run(combat, { x: 20, y: 20, facing: 1 }, 1);
+  assert.equal(combat.foes[0].state, "idle");
+  assert.equal(fightMood(combat), "spokoj", "ćma śpi na swoim miejscu");
+  run(combat, { x: 4.5, y: 5.5, facing: 1 }, 0.5);
+  assert.equal(fightMood(combat), "walka", "ćma zauważyła Sówkę");
+  combat.foes[0].gone = true;
+  assert.equal(fightMood(combat), "spokoj", "wszystkie przepędzone");
+  const boss = createCombat(bossLevel(), stats());
+  assert.equal(fightMood(boss), "boss", "boss od wejścia, nawet zanim zauważy Sówkę");
+  for (const foe of boss.foes) foe.gone = true;
+  assert.equal(fightMood(boss), "spokoj", "po wygranej — spokój");
+  const goat = createCombat(goatLevel(), stats());
+  assert.equal(fightMood(goat), "walka", "obrona kózki");
+  goat.goat.done = true;
+  for (const foe of goat.foes) foe.gone = true;
+  assert.equal(fightMood(goat), "spokoj");
 });

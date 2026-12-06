@@ -61,6 +61,13 @@ zrupić Fruuu [nazwa]?”; `discardFromChest` w `SowiaFarma/sim/actions.js`, `di
 i okno skrzynki sprzedaży z potwierdzeniem (stuknięcie niczego nie sprzedaje; „Do skrzynki”, „Wyjmij”, „Sprzedaj
 wszystkie plony”, „Zostaw”; `boxCrops`, `shipAllToBox`, `takeFromBox`, `boxValue` w `SowiaFarma/sim/economy.js`,
 `shipBox()` w `SowiaFarma/ui/sheets.js`) — rozdz. 9o.
+Etap K7 (2026-12-06) — muzyka i dźwięki kopalni: 4 motywy (`farma-przedsionek`, `farma-kopalnia`, `farma-walka`,
+`farma-boss` — `lobbyTheme`, `caveTheme`, `fightTheme`, `bossTheme` w `scripts/make-audio.mjs`; `stageTheme` dostał
+opcje `pluck`, `harmonics`, `after`) i 19 odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”,
+szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót);
+`MINE_MUSIC`, `MINE_MUSIC_CALM`, `MINE_MUSIC_FADE`, `MINE_SOUNDS` w `SowiaFarma/config.js`, `fightMood` (spokój /
+walka / boss) w `SowiaFarma/sim/combat.js`, `musicName`, `mineMood`, `jingle`, `rockSounds`, `preloadMineSounds`
+w `SowiaFarma/main.js` — rozdz. 9p.
 Etap F12 (2026-12-03) — 28 nowych ozdób z Przytulnego Gniazdka na farmie, w szklarni i w Sowiogrodzie
 (`SowiaFarma/render/art/decor.js`) — rozdz. 9g. Etap F13 (2026-12-03) — balans ozdób: część za Dziupaki w Gniazdku,
 część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości — `awardDecor`, `awardDepthDecor`
@@ -105,7 +112,7 @@ assets/icons/             (ikona aplikacji SVG i PNG)
 assets/svg/               (źródła SVG postaci: sowa/, garderoba/, kozki/, humbak/, pracu/, amic/, liscie/, interfejs/, trojki/)
 assets/fonts/             (Fredoka 500 i 700 z polskimi literami, WOFF2, licencja OFL.txt)
 assets/gallery-thumbs/    (miniatury zdjęć Galerii Sów, WebP 400 i 600 px)
-assets/audio/             (dźwięki: sfx/ — 35 efektów (od F8 także odgłosy Sowiej Farmy), music/ — 13 motywów: menu, pieśń humbaka, Sowia Ucieczka, Sowa w Chmurach, 4 plansze Sowich Torów, ogród, Łącz i Hoduj, Sowia Farma — farma, dom, Sowiogród; audio.json, LICENSES.md)
+assets/audio/             (dźwięki: sfx/ — 54 efekty (od F8 także odgłosy Sowiej Farmy, od K7 — 19 odgłosów kopalni), music/ — 17 motywów: menu, pieśń humbaka, Sowia Ucieczka, Sowa w Chmurach, 4 plansze Sowich Torów, ogród, Łącz i Hoduj, Sowia Farma — farma, dom, Sowiogród, a od K7 Przedsionek kopalni, kopalnia, walka i boss; audio.json, LICENSES.md)
 manifest.webmanifest      (PWA)
 sw.js                     (service worker — w katalogu głównym, żeby obejmował całą stronę)
 scripts/make-icons.cjs    (generowanie ikon PNG z SVG)
@@ -1031,7 +1038,7 @@ roślinkę / zmień roślinkę” — od razu wybór dla tego miejsca) i adres `
 
 ## Dźwięki (`assets/audio/`, `scripts/make-audio.mjs`) — etap E2c
 
-Wszystkie dźwięki są syntezowane kodem (własna twórczość, CC0 — `assets/audio/LICENSES.md`); `node scripts/make-audio.mjs` (ok. 35 s) generuje pliki i manifest, wynik jest powtarzalny (generator losowy `mulberry32` z ziarnem zależnym od nazwy). Zależność deweloperska `@breezystack/lamejs` **1.2.7** (czysty JavaScript, LGPL-3.0) koduje MP3; nie trafia na stronę.
+Wszystkie dźwięki są syntezowane kodem (własna twórczość, CC0 — `assets/audio/LICENSES.md`); `node scripts/make-audio.mjs` (ok. 70 s) generuje pliki i manifest, wynik jest powtarzalny (generator losowy `mulberry32` z ziarnem zależnym od nazwy). Zależność deweloperska `@breezystack/lamejs` **1.2.7** (czysty JavaScript, LGPL-3.0) koduje MP3; nie trafia na stronę.
 
 - **Syntezator** (44,1 kHz, `Float32Array`): obwiednia ADSR (`envelope`), oscylatory o ograniczonym paśmie (suma harmonicznych do połowy częstotliwości próbkowania, max 40: sinus, prostokąt, piła, trójkąt; albo własna lista harmonicznych), szum, `voice(wyjście, start, długość, { frequency (liczba albo funkcja czasu), wave, env, gain, vibrato { rate, depth, delay }, lowpass (liczba albo funkcja), pan, harmonics })` (mono albo stereo z panoramą równej mocy), filtry: pasmowy biquad RBJ (`bandpass` — formanty głosów), górnoprzepustowy i dolnoprzepustowy jednobiegunowy, `echo` (opóźnienie ze sprzężeniem), `reverb` (Schroeder: 4 filtry grzebieniowe 1557/1617/1491/1422 próbek × rozmiar, tłumienie 0,2, sprzężenie 0,78, 2 wszechprzepustowe 556/441), `trimSilence`, `fadeOut` (10 ms), `normalize` (szczyt 0,89 ≈ −1 dBFS, miękkie obcięcie `tanh`);
 - **Efekty** (35, mono 64 kb/s; w nawiasie charakter): `skok` (prostokąt+sinus 280→720 Hz), `podwojny-skok` (dwa wznoszące „bip” + iskra), `szybowanie` (pętla 2 s: szum pasmowy 700 Hz falujący 0,5 Hz, zapętlenie przez przenikanie dwóch kopii), `slizg` (szum z opadającym filtrem + ton 300→140 Hz), `ladowanie` (tąpnięcie 190→55 Hz), `lisc` (dzwoneczek E6 + B6; w grze wyższy z combo), `lisc-zloty` (E6–B6–E7), `lisc-teczowy` (arpeggio C6–E7 + wibrujący ton), `goraczka-start` (narastający szum + akord C-dur piłą + stopa), `trafienie-pracu` (dwa piski „pra-cu!” z formantami 1300/2700 Hz), `trafienie-amic` (metaliczny „bonk”: 220/563/1130/1790/2650 Hz + tąpnięcie), `koza-meee` (piła 470→400 Hz z drżeniem 18 Hz, formanty 600/2300 Hz), `powerup-start` (arpeggio w górę), `powerup-koniec` (w dół), `humbak-plusk` (szum + tąpnięcie + 9 bąbelków), `humbak-piesn` (zawołanie wieloryba 300→520→260 Hz z echem i pogłosem), `bonus-start` (fanfara C–E–G–C), `zycie` (G5–C6–E6–G6), `rekord` (fanfara z iskrami), `klik`, `zakup` (moneta B5→E6), `polaczenie` („blup” + dzwoneczek), `odliczanie` (A5), `odliczanie-start` (E6+E5), `koniec-gry` (smutne „hu-hu” G4→F4, E4→C4), `hu-hu` (wesołe A4, C5→D5), `dzwonek` (zapowiedź Pracu: 1400+1750 Hz z drżeniem 20 Hz, dwa razy); od F8 także 8 odgłosów Sowiej Farmy — `gruchanie`, `chrumkanie`, `deszcz` (pętla), `ziewniecie`, `przekop`, `siew`, `zbior`, `kolysanka` (opis: `SowiaFarma/docs/Documentation.md`, rozdz. 8e); pohukiwanie (`hoots`) = sinus z harmonicznymi i vibrato + oddech (szum przez filtr pasmowy) + pogłos;

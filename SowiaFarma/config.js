@@ -255,10 +255,42 @@ export const SCENE_MUSIC = Object.freeze({
   dom: "farma-dom",
   szklarnia: "farma-dom",
   miasto: "farma-miasteczko",
-  // Kopalnia (etap K3): do czasu własnych melodii (K7) — cicha melodia domu.
-  przedsionek: "farma-dom",
-  kopalnia: "farma-dom",
 });
+// Muzyka kopalni (etap K7, Analiza 9 rozdz. 9): Przedsionek przy ognisku, zwiedzanie poziomu, walka (szkodniki gonią
+// Sówkę albo trwa obrona kózki — `fightMood` w sim/combat.js) i boss na arenie. Ta sama w kopalni, Ciemnym Lesie,
+// Górskiej Grocie i Lochach. Przejście między nastrojami — przenikanie `MINE_MUSIC_FADE` s; z walki do zwiedzania
+// dopiero po `MINE_MUSIC_CALM` s spokoju (bez skakania muzyki, gdy szkodnik na chwilę zgubi Sówkę).
+export const MINE_MUSIC = Object.freeze({
+  przedsionek: "farma-przedsionek",
+  spokoj: "farma-kopalnia",
+  walka: "farma-walka",
+  boss: "farma-boss",
+});
+export const MINE_MUSIC_CALM = 3;
+export const MINE_MUSIC_FADE = 1.2;
+// Odgłosy kopalni (K7) — wczytywane przy pierwszym wejściu do kopalni (nie przy starcie gry: farma ładuje się szybciej).
+export const MINE_SOUNDS = Object.freeze([
+  "kilof",
+  "kamien",
+  "krysztal",
+  "drewno",
+  "machniecie",
+  "gwiazdka",
+  "puf",
+  "szelest",
+  "tupot",
+  "au",
+  "lyk",
+  "swist",
+  "boss-faza",
+  "umiejetnosc",
+  "drabina",
+  "skrzynka",
+  "boss-wygrana",
+  "omdlenie",
+  "powierzchnia",
+  "koza-meee",
+]);
 export const GAME_SOUNDS = Object.freeze([
   "klik",
   "hu-hu",

@@ -60,6 +60,9 @@ test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina,
   const sheet = page.locator(".farma-sheet");
   await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
   expect(await farm(page, () => window.SowiaFarma.mineScene().kind)).toBe("przedsionek");
+  // Muzyka (K7): w Przedsionku własny, ciepły motyw (przy ognisku); bez odblokowanego dźwięku — sama nazwa.
+  expect(await farm(page, () => window.SowiaFarma.musicFor())).toBe("farma-przedsionek");
+  await expect.poll(() => farm(page, () => window.SowiaFarma.music() ?? "farma-przedsionek")).toBe("farma-przedsionek");
   // Pasek kopalni zamiast dnia i Dziupaków.
   await expect(page.locator("[data-mine-hud]")).toBeVisible();
   await expect(page.locator(".farma-money")).toBeHidden();
@@ -133,6 +136,8 @@ test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina,
   await expect(sheet.locator("[data-mine-go]")).toBeDisabled();
   await sheet.locator("[data-mine-leave]").click();
   expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+  // Po wyjściu z kopalni wraca muzyka farmy.
+  expect(await farm(page, () => window.SowiaFarma.musicFor())).toBe("farma");
   expect(errors).toEqual([]);
 });
 
@@ -211,6 +216,9 @@ test("walka K4: ćma rani stojącą Sówkę, stuknięcie ćmy — atak ciągły,
   await farm(page, () => window.SowiaFarma.mineStep(5));
   let run = await farm(page, () => window.SowiaFarma.mine().run);
   expect(run.hp).toBeLessThan(12);
+  // Muzyka (K7): ćma goni Sówkę — szybki motyw walki.
+  expect(await farm(page, () => window.SowiaFarma.musicFor())).toBe("farma-walka");
+  await expect.poll(() => farm(page, () => window.SowiaFarma.music() ?? "farma-walka")).toBe("farma-walka");
   await expect(page.locator("[data-mine-hearts]")).toHaveAttribute(
     "aria-label",
     new RegExp(`Serduszka: ${run.hp / 2} z 6`),
@@ -329,6 +337,8 @@ test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława,
   await expect(bar).toBeVisible();
   await expect(bar).toHaveAttribute("data-kind", "boss");
   await expect(bar.locator("[data-mine-event-name]")).toHaveText("Ćma Księżycowa");
+  // Muzyka (K7): poziom z bossem — motyw bossa od wejścia.
+  expect(await farm(page, () => window.SowiaFarma.musicFor())).toBe("farma-boss");
   await farm(page, () => window.SowiaFarma.mineBossHp(1));
   let fight = await farm(page, () => window.SowiaFarma.mineFight());
   const boss = fight.foes.find((foe) => foe.kind === "boss");

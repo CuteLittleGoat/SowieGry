@@ -190,6 +190,21 @@ export function createCombat(level, stats, { cozy = false } = {}) {
   };
 }
 
+// Stany szkodnika, w których walczy z Sówką: goni ją, świeci przed ciosem, szarżuje albo celuje (etap K7 — muzyka).
+const FIGHTING = new Set(["chase", "wind", "dash", "aim"]);
+
+/**
+ * Nastrój walki do muzyki kopalni (etap K7): "boss" — boss jeszcze na arenie; "walka" — trwa obrona kózki albo któryś
+ * szkodnik goni Sówkę, świeci przed ciosem, szarżuje lub celuje (także turkuć ryjący pod ziemią); inaczej "spokoj"
+ * (szkodniki śpią na swoich miejscach albo wszystkie przepędzone; złota ćma tylko ucieka).
+ */
+export function fightMood(combat) {
+  if (!combat) return "spokoj";
+  if (combat.foes.some((foe) => foe.kind === "boss" && !foe.gone)) return "boss";
+  if (combat.goat && !combat.goat.done) return "walka";
+  return combat.foes.some((foe) => !foe.gone && FIGHTING.has(foe.state)) ? "walka" : "spokoj";
+}
+
 /** Ćma o indeksie `index` (z poziomu) — jeszcze w walce i nie pod ziemią (turkuć w tunelu to tylko kopczyk). */
 export const foeOf = (combat, index) =>
   combat.foes.find((foe) => foe.index === index && !foe.gone && !foe.under) || null;

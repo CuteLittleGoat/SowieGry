@@ -666,6 +666,16 @@ cudzych nagrań), w tej samej „przytulnej” palecie instrumentów, ale w inny
 Odgłosy: machnięcie skrzydłem, „pyk” gwiazdki, uderzenie kilofem w kamień / kryształ, szelest ćmy, tupot pająków,
 „mee!” kózki, łyk mikstury. Budżet audio Farmy pilnuje test (dziś < 800 KB) — nowe motywy dostaną własny limit.
 
+> **Zrobione w K7 (2026-12-06):** motywy `farma-przedsionek` (zamiast roboczej nazwy `farma-poziom-0`; 76 bpm,
+> F-dur, trzaskanie ogniska), `farma-kopalnia` (80 bpm, a-moll, dzwoneczki z echem, ksylofon, krople), `farma-walka`
+> (132 bpm, ta sama tonacja, pizzicato i bębenki) i `farma-boss` (120 bpm, d-moll, organy-zabawki, chór „hu-hu”) —
+> każdy 8 taktów (pętle 14–25 s zamiast ~40–60 s: mieszczą się w budżecie i nie nudzą, bo zmieniają się z nastrojem).
+> Walka zaczyna się, gdy szkodnik goni Sówkę, świeci przed ciosem, szarżuje albo celuje, i przy obronie kózki;
+> do zwiedzania muzyka wraca po 3 s spokoju. Dżingle: drabina, skrzynka (także skrzynia-zagadka), fanfara po bossie,
+> omdlenie, powrót. Odgłosy: kilof (kamień, kryształ, drewno), machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”,
+> łyk, gwizdek ostrzeżenia, faza bossa, umiejętność; „meee” kózki z istniejącego efektu. Własny limit kopalni:
+> < 800 KB (dziś 653 KB). Ta sama muzyka w lesie, grocie i lochach.
+
 ---
 
 ## 10. Etap 3 (później): przyjaźnie i prezenty dla mieszkańców
@@ -901,7 +911,7 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 | **K4** | walka: sterowanie, ataki, umiejętności, mikstury, omdlenie, pauza, Tryb Przytulny — **gotowe 2026-12-03, w grze** (`SowiaFarma/sim/combat.js`; boss — K5) | L (5 dni) |
 | **K5** | boss Ćma Księżycowa i wydarzenia (kózka i pająki, kupiec, źródełko, zagadka, …), Iskierki wyprawy (wybór 1 z 3) — **gotowe 2026-12-03, w grze** (kupiec to Kret Wiesław; `SowiaFarma/docs/Documentation.md`, rozdz. 9i) | M–L (4–5 dni) |
 | **K6** | Kuźnia w Sowiogrodzie, ruda, ulepszenia kilofa i broni, gablota — **gotowe 2026-12-03, w grze** (Kuźnia Kozy Bogny na ulicy przed portem, otwiera się razem z kopalnią; kucie od razu za Dziupaki i rudę z plecaka i skrzyni; kilof po kolei do tęczowego — złoty i tęczowy czasem dają rudę więcej; herbatka; gablota na skamieniałości — ulepszenie w Stolarni, mebel w chatce; rozdz. 9n dokumentacji technicznej) | M (3 dni) |
-| **K7** | muzyka i dźwięki kopalni, walki i bossa | S–M (2 dni) |
+| **K7** | muzyka i dźwięki kopalni, walki i bossa — **gotowe 2026-12-06, w grze** (4 motywy: Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według tego, czy szkodniki gonią Sówkę; 19 nowych odgłosów i dżingle; ta sama muzyka w kopalni, lesie, grocie i lochach; rozdz. 9p dokumentacji technicznej) | S–M (2 dni) |
 | **K8** | Wypluffki: mikstury, Packa, bronie na wyprawy, wygląd — przez zapasy (W8); test katalogu — **mikstury, Packa, Kapeć, bronie na wyprawy i klasy premium (rozdz. 6.5) gotowe 2026-12-03, w grze** (półka Butiku „Sowia Farma · Kopalnia”; rozdz. 9k dokumentacji technicznej); wygląd (Lampa-humbak, hełmy, Wagonik-rakieta) — później | S–M (1–2 dni) |
 | **K5b** | miejsca wypraw (rozdz. 3.7): Ciemny Las, potem Górska Grota i Lochy — tła, szkodniki „cute” (rozdz. 4.8), łupy, bossowie, rekordy miejsc — **drogowskaz i Ciemny Las gotowe 2026-12-03, w grze** (mszyce z siostrami, ślimaki z muszelką i śluzem, gąsienice, ćma bukszpanowa, Królowa Bielinków; rozdz. 9j dokumentacji technicznej); **Górska Grota gotowa 2026-12-03, w grze** (rekord −20; turkucie ryjące pod ziemią, opuchlaki odporne na pociski, rozpędzone chrabąszcze, skałki z górskimi ziołami, Turkuć Olbrzym w kasku górnika; rozdz. 9l); **Lochy pod starym zamkiem gotowe 2026-12-03, w grze** (rekord −30; gruz, beczki, kufry i zbroje z zamkowymi skarbami na targ, dawne monety na posadzce, więcej skrzynek; stonki celujące i szarżujące, przędziorki z pajęczynkami, mączliki krążące wokół Sówki, uciekające wciornastki, Królowa Mszyc z mszycami-dworzankami; rozdz. 9m) | L (6–8 dni) |
 | **K9** | Akademia, Rekordy, Galeria, Dziupla, strojenie symulatorem, testy e2e i płynności, dokumentacja → **podgląd do Twoich testów** | M (3 dni) |
