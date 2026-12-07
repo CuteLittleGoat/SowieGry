@@ -4,6 +4,7 @@
 // (kwadrat `px` pikseli) i pokazywane w arkuszu jako <img> (ui/icons.js, `iconElement`).
 import { FRIENDS } from "../data/friends.js";
 import { forgeApron } from "./art/mine.js";
+import { drawVisitor } from "./art/visitors.js";
 import { npcGoat, npcOwl, npcWhale } from "./town.js";
 
 // Pudełko portretu w jednostkach świata (kafelkach): postać stoi stopami w (BOX / 2, FEET).
@@ -31,6 +32,11 @@ export function paintPortrait(context, id, atlas = null) {
     if (atlas?.ready?.() && atlas.draw(context, `kozka-${id}`, cx, FEET + 0.02, { width: 1.25 })) return true;
     npcGoat(context, cx, FEET, { apron: null, scarf: "#f4c542" });
     return false;
+  }
+  // Wędrowni goście (P5a) — te same rysunki co na Placu wędrowców.
+  if (friend.visitor) {
+    drawVisitor(context, id, cx, FEET);
+    return true;
   }
   if (id === "bogna") {
     npcGoat(context, cx, FEET, { apron: null, scarf: "#e8465a" });

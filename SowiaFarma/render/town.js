@@ -4,12 +4,15 @@
 // w kolorach swoich gatunków: Pójdźka Pola, Puchacz Bartek, Płomykówka Flora, Uszatka Ola, Koza Bogna przed Kuźnią;
 // kózki dnia rysuje co klatkę render/world.js — z atlasu), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami zamówień,
 // drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
-// Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Jednostki świata: 1 = kafelek. Scena: data/town.js.
+// Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Od P5a między Kuźnią a portem jest Plac wędrowców
+// (render/art/visitors.js): tabliczka i latarenki, a gdy w mieście jest gość — jego wóz i on sam przy wozie. Jednostki
+// świata: 1 = kafelek. Scena: data/town.js.
 import { FRIENDS } from "../data/friends.js";
 import { SHOPS } from "../data/npcs.js";
-import { NPC_SPOTS, PORT_X } from "../data/town.js";
+import { NPC_SPOTS, PLAZA, PORT_X, VISITOR_SPOT } from "../data/town.js";
 import { festivalToday, shopOpen } from "../sim/economy.js";
 import { visitorIds } from "../sim/friends.js";
+import { visitorOn } from "../sim/visitors.js";
 import {
   INK,
   LINE,
@@ -33,6 +36,7 @@ import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
 import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket } from "./art/decor.js";
 import { drawForge, forgeApron } from "./art/mine.js";
+import { drawKram, drawPlaza, drawVisitor } from "./art/visitors.js";
 
 const SKY = Object.freeze({
   slonce: "#bfe8fb",
@@ -304,8 +308,9 @@ function flowerBoxes(context, scene, season, grass, own = null, crystals = false
   }
 }
 
-// Latarnie na ulicy (kolumny) — między nimi w dzień festynu wiszą girlandy.
-const LAMPS = Object.freeze([5, 8, 13, 18, 23, 28, 33]);
+// Latarnie na ulicy (kolumny) — między nimi w dzień festynu wiszą girlandy. Ostatnie dwie stoją na początku i na końcu
+// Placu wędrowców (P5a).
+const LAMPS = Object.freeze([5, 8, 13, 18, 23, 28, PLAZA.x, PLAZA.x + PLAZA.w - 1]);
 
 function lamp(context, x) {
   roundRect(context, x - 0.04, 3.0, 0.08, 1.85, 0.03, "#5f5870", LINE * 0.7);
@@ -417,7 +422,8 @@ export function drawResident(context, id, x, y) {
   if (!friend) return;
   const fx = x + 0.5;
   const fy = y + 0.88;
-  if (id === "bogna") {
+  if (friend.visitor) drawVisitor(context, id, fx, fy);
+  else if (id === "bogna") {
     npcGoat(context, fx, fy, { apron: null, scarf: "#e8465a" });
     forgeApron(context, fx, fy);
   } else if (friend.species === "koza") npcGoat(context, fx, fy);
@@ -687,7 +693,17 @@ export function drawTown(context, scene, state) {
     if (building.shop === "kuznia") forgeFacade(context, building, open, need);
     else facade(context, building, open, need);
   }
+  // Plac wędrowców (P5a): tabliczka i latarenki (w festyn i przy chorągiewkach z Gniazdka — bez latarenek, wiszą
+  // girlandy), wóz gościa i gość obok wozu.
+  const guest = visitorOn(state);
+  const festival = festivalToday(state);
+  drawPlaza(context, PLAZA.x, PLAZA.w, guest, {
+    lights: !festival && !state.decor?.["choragiewki-miasto"],
+  });
+  const kram = scene.objects.find((object) => object.kind === "kram");
+  if (guest && kram) drawKram(context, guest, kram.x, kram.y);
   streetResidents(context, state);
+  if (guest) drawResident(context, guest, VISITOR_SPOT[0], VISITOR_SPOT[1]);
   for (const object of scene.objects) {
     if (object.kind === "board") noticeBoard(context, object, state.town?.orders?.length || 0);
     else if (object.kind === "farmSign") farmSign(context, object);
@@ -702,7 +718,6 @@ export function drawTown(context, scene, state) {
     TOWN_BOX_COLORS[state.decor?.donice] || null,
     state.decor?.donice === "donice:krysztaly",
   );
-  const festival = festivalToday(state);
   // Chorągiewki nad ulicą z Gniazdka (F12) — gdy nie ma festynu (w festyn wiszą festynowe).
   if (state.decor?.["choragiewki-miasto"] && !festival)
     for (let index = 0; index < LAMPS.length - 1; index += 1)

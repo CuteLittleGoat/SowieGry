@@ -1,10 +1,13 @@
 // Atlas grafik — dział 13: Sowia Farma — Sowiogród i mieszkańcy. Portrety przyjaciół (render/portraits.js — te same
 // rysunki co na ulicy), znaczki prezentu i urodzin (render/town.js) oraz sklepy, tablica, targ i festyny — wycinki
-// prawdziwej sceny miasteczka (render/world.js → drawTown).
+// prawdziwej sceny miasteczka (render/world.js → drawTown). Od P5a — wędrowni goście (portrety, ich wozy na Placu
+// wędrowców i pusty plac).
 import { FESTIVALS } from "../../SowiaFarma/config.js";
 import { FRIENDS } from "../../SowiaFarma/data/friends.js";
 import { SHOPS } from "../../SowiaFarma/data/npcs.js";
-import { TOWN } from "../../SowiaFarma/data/town.js";
+import { PLAZA, PORT_X, TOWN } from "../../SowiaFarma/data/town.js";
+import { VISITORS, VISITOR_IDS } from "../../SowiaFarma/data/visitors.js";
+import { nextVisitOf, visitOn } from "../../SowiaFarma/sim/visitors.js";
 import { portraitCanvas } from "../../SowiaFarma/render/portraits.js";
 import { balloonMark, giftMark } from "../../SowiaFarma/render/town.js";
 import { fill, item } from "../kit.js";
@@ -30,6 +33,38 @@ const SHOP_TEXT = {
   gniazdko: "Fioletowy domek, szyld „Gniazdko”.",
   kuznia: "Kamienna kuźnia z kominem i kowadłem, szyld „Kuźnia”.",
 };
+
+// Wędrowni goście (P5a): wygląd i wozy.
+const GUEST_LOOKS = {
+  wieslaw: "Szary aksamitny kret w okularkach, z różowym noskiem i różowymi łapkami.",
+  bazyli:
+    "Szary borsuk z biało-czarną buzią, w słomkowym kapeluszu pszczelarza z białą siatką; trzyma słoik miodu, obok latają dwie pszczółki.",
+  aurora:
+    "Biała śnieżna sowa w ciemne kropki, z żółtymi oczami, niebieską chustą i pomarańczową torbą podróżną z naklejkami na pasku przez ramię.",
+  fryderyk: "Zielony świerszcz z długimi czułkami, dużymi oczami i czerwoną muszką; trzyma skrzypki i smyczek.",
+  gabrysia:
+    "Czarno-biała sroka z niebieskimi skrzydłami, długim niebieskozielonym ogonem i naszyjnikiem z kolorowych koralików z różowym kryształkiem.",
+};
+const KRAM_TEXT = {
+  wieslaw:
+    "Wóz z szaro-fioletowym daszkiem w paski i szyldem „Wiesław”; na skrzyni bryłki rudy (miedź, srebro, złoto) i trzy kryształy.",
+  bazyli: "Wóz z żółtym daszkiem w paski i szyldem „Bazyli”; na skrzyni trzy słoiki miodu i ul-kopułka z pszczółką.",
+  aurora: "Wóz z niebieskim daszkiem w paski i szyldem „Aurora”; na skrzyni globus i kolorowe torebki z nasionami.",
+  fryderyk:
+    "Wóz z zielonym daszkiem w paski i szyldem „Fryderyk”; na skrzyni futerał na skrzypki, czerwony bębenek i nutka.",
+  gabrysia:
+    "Wóz z fioletowym daszkiem w paski i szyldem „Gabrysia”; na skrzyni złote lusterko, sznur kolorowych korali i fioletowy wazonik.",
+};
+// Ziarno stanu atlasu — dni z gościem na placu (pierwsza wizyta od lata) i dzień bez gościa.
+const SEED = farmState().seed;
+const guestDay = (id) => nextVisitOf(SEED, id, DAY.lato).from;
+const emptyDay = () => {
+  let day = DAY.lato;
+  while (visitOn(SEED, day)) day += 1;
+  return day;
+};
+const PLAZA_SIZE = [5.8, 5.4];
+const PLAZA_LOOK = { x: PLAZA.x + 2.6, y: 3.3 };
 
 // Festyn jest 10. dnia pory roku (DAY — 14. dzień, więc 4 dni wcześniej).
 const FESTIVAL_SIZE = [11, 6.6];
@@ -66,7 +101,7 @@ export const SECTION = {
       title: "Mieszkańcy",
       note: "Ten sam rysunek stoi na ulicy przed sklepem, w rozmowie i w księdze Przyjaciele.",
       items: Object.entries(FRIENDS)
-        .filter(([, friend]) => friend.species !== "kozka")
+        .filter(([, friend]) => friend.species !== "kozka" && !friend.visitor)
         .map(([id, friend]) =>
           item(
             `farma:mieszkaniec:${id}`,
@@ -81,6 +116,46 @@ export const SECTION = {
             { size: PORTRAIT },
           ),
         ),
+    },
+    {
+      title: "Wędrowni goście",
+      note: "Co kilka dni jeden gość przyjeżdża na Plac wędrowców (między Kuźnią a portem) i zostaje 2 dni. Ten sam rysunek stoi przy wozie, w rozmowie i w księdze Przyjaciele.",
+      items: [
+        ...VISITOR_IDS.map((id) =>
+          item(
+            `farma:gosc:${id}`,
+            VISITORS[id].name,
+            GUEST_LOOKS[id],
+            "Na Placu wędrowców w Sowiogrodzie (co kilka dni, na 2 dni), w rozmowie i w księdze Przyjaciele (część „Wędrowni goście”).",
+            FARMA,
+            (context, w, h) => {
+              fill(context, w, h, "#f4efe6");
+              context.drawImage(portraitCanvas(id, 300), 0, 0, w, h);
+            },
+            { size: PORTRAIT },
+          ),
+        ),
+        ...VISITOR_IDS.map((id) =>
+          item(
+            `farma:kram:${id}`,
+            VISITORS[id].kram.name,
+            `${KRAM_TEXT[id]} Obok wozu stoi ${VISITORS[id].short}.`,
+            `Na Placu wędrowców, gdy w Sowiogrodzie jest ${VISITORS[id].name} — stuknij wóz, żeby zajrzeć na kram.`,
+            FARMA,
+            street(PLAZA_LOOK, PLAZA_SIZE, (state) => (state.day = guestDay(id))),
+            { size: cardOf(PLAZA_SIZE) },
+          ),
+        ),
+        item(
+          "farma:ulica:plac-wedrowcow",
+          "Plac wędrowców",
+          "Tabliczka „Plac wędrowców” na latarni, kolorowe latarenki na sznurku, parasol w pomarańczowo-białe paski i okrągły stolik.",
+          "W Sowiogrodzie między Kuźnią a portem, gdy nie ma żadnego wędrownego gościa.",
+          FARMA,
+          street(PLAZA_LOOK, PLAZA_SIZE, (state) => (state.day = emptyDay())),
+          { size: cardOf(PLAZA_SIZE) },
+        ),
+      ],
     },
     {
       title: "Znaczki nad mieszkańcami",
@@ -169,7 +244,7 @@ export const SECTION = {
           "Targ w porcie",
           "Stragan ze skrzynkami plonów i tabliczką „Targ” (albo „Hit dnia!”).",
           "W porcie — tu sprzedaje się plony.",
-          { x: 35, y: 3.8 },
+          { x: PORT_X + 1, y: 3.8 },
           [4.4, 3.8],
         ],
         [
@@ -197,7 +272,7 @@ export const SECTION = {
             .join(", ")}.`,
           "10. dnia każdej pory roku (tu: Festyn Humbaka latem).",
           FARMA,
-          street({ x: 33, y: 3.3 }, FESTIVAL_SIZE, (state) => (state.day = DAY.lato - 4)),
+          street({ x: PORT_X - 1, y: 3.3 }, FESTIVAL_SIZE, (state) => (state.day = DAY.lato - 4)),
           { size: cardOf(FESTIVAL_SIZE, 36) },
         ),
       ],

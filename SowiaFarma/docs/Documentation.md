@@ -6,33 +6,34 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 
 ## 1. Stan i zasady
 
-| Etap   | Co                                                                                                                                                                                                                                                                                                                                                           | Stan                                    |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| F1     | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                        | ✅ 2026-11-29                           |
-| F2     | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                               | ✅ 2026-11-30                           |
-| F3     | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek ze skryptu `scripts/farma-grafiki.cjs`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                           | ✅ 2026-11-30 (akceptacja właściciela)  |
-| F4     | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                          | ✅ 2026-12-01                           |
-| F5     | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                            | ✅ 2026-12-01                           |
-| F6     | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                                | ✅ 2026-12-01                           |
-| F7     | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                                    | ✅ 2026-12-01                           |
-| F8     | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                       | ✅ 2026-12-01 — pełny podgląd do testów |
-| F9     | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8)      | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
-| F10    | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                                 | ✅ 2026-12-02 (pierwsza runda)          |
-| F12    | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                                 | ✅ 2026-12-03                           |
-| F13    | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                                 | ✅ 2026-12-03                           |
-| K7     | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p                  | ✅ 2026-12-06                           |
-| F14    | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o                   | ✅ 2026-12-06                           |
-| K8     | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                    | ✅ 2026-12-06                           |
-| K9     | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
-| P1     | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
-| P2     | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
-| P3     | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                   | ✅ 2026-12-07                           |
-| P4a    | przyjaźnie — nagrody za 2 / 4 / 6 kwiatków: listy od przyjaciół w Poranku (prezent, zniżka, prośby), zniżki 10% w sklepach i +5% u Henia, prośby przyjaciół na tablicy, „Masz:” w księdze — rozdz. 9v                                                                                                                                                        | ✅ 2026-12-07                           |
-| P4c    | przyjaźnie — spadek bez prezentów: tydzień spokoju po prezencie, potem rano −1 płatek (linijka w Poranku), „tęskni za prezentem” od 5. dnia w rozmowie i księdze, zniżki i prośby czekają do odrobienia kwiatków, listki i nagrody z najlepszej przyjaźni — rozdz. 9w                                                                                        | ✅ 2026-12-07                           |
-| P4b-1  | przyjaźnie — odwiedziny na farmie za 8 kwiatków: list, stały „dzień tygodnia” (dzień % 7), gość na ścieżce farmy zamiast na ulicy (rozmowa bez sklepu, prezent, znaczki), pomoc rano (nasiona, gołębie, płot, ogród, doniczki, herbatki, mewa Henia +10%, trawa → grządki), linijki w Poranku, księga — rozdz. 9x                                            | ✅ 2026-12-07                           |
-| P4b-2a | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 1: list za 10 kwiatków (gotowe nagrody `UNIQUE_READY`), kózka-pomocnica Klementyny (rano plony z najwyżej 6 grządek pola do skrzyni w domu), Wózek dostawczy Bartka (zamówienia i prośba z tablicy prosto z farmy), amulet „Kowadełko” Bogny (+1 do obrażeń); pomoc czeka po spadku — rozdz. 9y         | ✅ 2026-12-07                           |
-| P4b-2b | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 2 (ozdoby): złota konewka z kwiatkiem od Poli (ozdoba farmy przy studni, od razu stoi), Hamak-chmurka od Oli (miejsce do spania, wybór przy łóżku), dzwoneczki pięciu kózek (girlanda pod okapem domu rośnie z każdym dzwoneczkiem); ozdoby zostają na zawsze — rozdz. 9z                               | ✅ 2026-12-07                           |
-| P4b-2c | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 3 (rośliny): pocztówka Henia z rejsu po zatoce i 3 nasiona Kokosowej palemki (palmiarnia, 3 kokosy co 6 dni), sadzonka Kryształowego kwiatu od Flory (doniczka w domu, kwiat co 6 dni, czasem Różowy kryształ); rośliny tylko z listów; wszystkie wyjątkowe nagrody w grze — rozdz. 9za                 | ✅ 2026-12-07                           |
+| Etap   | Co                                                                                                                                                                                                                                                                                                                                                                             | Stan                                    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| F1     | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                                          | ✅ 2026-11-29                           |
+| F2     | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                                                 | ✅ 2026-11-30                           |
+| F3     | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek ze skryptu `scripts/farma-grafiki.cjs`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                                             | ✅ 2026-11-30 (akceptacja właściciela)  |
+| F4     | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                                            | ✅ 2026-12-01                           |
+| F5     | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                                              | ✅ 2026-12-01                           |
+| F6     | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                                                  | ✅ 2026-12-01                           |
+| F7     | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                                                      | ✅ 2026-12-01                           |
+| F8     | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                                         | ✅ 2026-12-01 — pełny podgląd do testów |
+| F9     | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8)                        | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
+| F10    | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                                                   | ✅ 2026-12-02 (pierwsza runda)          |
+| F12    | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                                                   | ✅ 2026-12-03                           |
+| F13    | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                                                   | ✅ 2026-12-03                           |
+| K7     | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p                                    | ✅ 2026-12-06                           |
+| F14    | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o                                     | ✅ 2026-12-06                           |
+| K8     | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                                      | ✅ 2026-12-06                           |
+| K9     | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r                   | ✅ 2026-12-06                           |
+| P1     | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                                         | ✅ 2026-12-07                           |
+| P2     | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                                               | ✅ 2026-12-07                           |
+| P3     | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                                     | ✅ 2026-12-07                           |
+| P4a    | przyjaźnie — nagrody za 2 / 4 / 6 kwiatków: listy od przyjaciół w Poranku (prezent, zniżka, prośby), zniżki 10% w sklepach i +5% u Henia, prośby przyjaciół na tablicy, „Masz:” w księdze — rozdz. 9v                                                                                                                                                                          | ✅ 2026-12-07                           |
+| P4c    | przyjaźnie — spadek bez prezentów: tydzień spokoju po prezencie, potem rano −1 płatek (linijka w Poranku), „tęskni za prezentem” od 5. dnia w rozmowie i księdze, zniżki i prośby czekają do odrobienia kwiatków, listki i nagrody z najlepszej przyjaźni — rozdz. 9w                                                                                                          | ✅ 2026-12-07                           |
+| P4b-1  | przyjaźnie — odwiedziny na farmie za 8 kwiatków: list, stały „dzień tygodnia” (dzień % 7), gość na ścieżce farmy zamiast na ulicy (rozmowa bez sklepu, prezent, znaczki), pomoc rano (nasiona, gołębie, płot, ogród, doniczki, herbatki, mewa Henia +10%, trawa → grządki), linijki w Poranku, księga — rozdz. 9x                                                              | ✅ 2026-12-07                           |
+| P4b-2a | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 1: list za 10 kwiatków (gotowe nagrody `UNIQUE_READY`), kózka-pomocnica Klementyny (rano plony z najwyżej 6 grządek pola do skrzyni w domu), Wózek dostawczy Bartka (zamówienia i prośba z tablicy prosto z farmy), amulet „Kowadełko” Bogny (+1 do obrażeń); pomoc czeka po spadku — rozdz. 9y                           | ✅ 2026-12-07                           |
+| P4b-2b | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 2 (ozdoby): złota konewka z kwiatkiem od Poli (ozdoba farmy przy studni, od razu stoi), Hamak-chmurka od Oli (miejsce do spania, wybór przy łóżku), dzwoneczki pięciu kózek (girlanda pod okapem domu rośnie z każdym dzwoneczkiem); ozdoby zostają na zawsze — rozdz. 9z                                                 | ✅ 2026-12-07                           |
+| P4b-2c | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 3 (rośliny): pocztówka Henia z rejsu po zatoce i 3 nasiona Kokosowej palemki (palmiarnia, 3 kokosy co 6 dni), sadzonka Kryształowego kwiatu od Flory (doniczka w domu, kwiat co 6 dni, czasem Różowy kryształ); rośliny tylko z listów; wszystkie wyjątkowe nagrody w grze — rozdz. 9za                                   | ✅ 2026-12-07                           |
+| P5a    | przyjaźnie — wędrowni goście, część 1: Plac wędrowców między Kuźnią a portem (ulica dłuższa o 4 kolumny), kalendarz wizyt z ziarnem (co 3–5 dni jeden z 5 gości na 2 dni, nigdy w festyn), gość i jego wóz na placu, rozmowa i prezenty tylko w dniach wizyty (bez urodzin i bez spadku), list za 2 kwiatki, kram „Wkrótce otwarcie!”, Poranek, kalendarz, księga — rozdz. 9zb | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -68,7 +69,7 @@ SowiaFarma/
   data/letters.js       listy i pocztówki Wujka Romana
   data/maps.js          układ farmy 22 × 26 (od 2026-12-02; wcześniej 18 × 26)
   data/scenes.js        wnętrza: dom (pokoje według poziomu) i szklarnia (stoły, palmiarnia, staw) — sceny jak farma
-  data/town.js          ulica Sowiogrodu: sklepy, tablica, port z pomostem, stragan, humbak
+  data/town.js          ulica Sowiogrodu: sklepy, tablica, Plac wędrowców (P5a), port z pomostem, stragan, humbak
   data/mine.js          kopalnia (K1): strefy, kamienie, kilof, skamieniałości, ćmy i pająki, boss, wydarzenia, klasy,
                         ekwipunek, mikstury, Iskierki wyprawy, skrzynki, kózka, omdlenie; miejsca wypraw i Ciemny Las (K5b)
   sim/bag.js            plecak i skrzynia (stosy do 99)
@@ -84,15 +85,17 @@ SowiaFarma/
   sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
   sim/combat.js         walka w kopalni (K4): ruch i ataki ciem, ostrzeżenie, rany, ataki klas, gwiazdki, umiejętności
   sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
-  data/friends.js       przyjaciele (etap 3, P1): 12 osób, urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
-  data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a, za 8 kwiatków — P4b)
+  data/friends.js       przyjaciele (etap 3, P1): 12 mieszkańców (+ 5 gości od P5a), urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
+  data/visitors.js      wędrowni goście (P5a): 5 gości z kramami, gustami i nagrodami, stałe kalendarza wizyt
+  data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a, za 8 kwiatków — P4b, od gości — P5a)
+  sim/visitors.js       kalendarz wędrownych gości (P5a): wizyty z ziarnem zapisu, kto jest dziś na Placu wędrowców
   sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a–c): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko, ozdoby i dzwoneczki, rośliny od Henia i Flory), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
   ui/forge-sheets.js    arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (K6)
-  ui/friends.js         arkusze przyjaźni (P2): „Rozmowa” i księga „Przyjaciele”
-  ui/friend-icons.js    rysowane ikonki SVG przyjaźni (P2): kwiatek z płatkami, prezent, balonik, list, serce, buźka, chmurka
+  ui/friends.js         arkusze przyjaźni (P2): „Rozmowa”, księga „Przyjaciele” (z wędrownymi gośćmi — P5a), kram gościa
+  ui/friend-icons.js    rysowane ikonki SVG przyjaźni (P2): kwiatek z płatkami, prezent, balonik, list, serce, buźka, chmurka, wóz wędrowca (P5a)
   render/portraits.js   portrety przyjaciół do arkuszy (P2) — te same rysunki co na ulicy, z pamięci
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
@@ -112,6 +115,7 @@ SowiaFarma/
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
   render/art/outfits.js stroje klas na Sówce i ikony ekwipunku kopalni (K2)
+  render/art/visitors.js wędrowni goście (P5a): pięcioro gości, ich wozy-kramy i Plac wędrowców
   render/art/decor.js   ozdoby z Gniazdka (F12): ławka, karmnik, fontanna, posąg, huśtawka, girlandy, rabatka, wycieraczka,
                         skrzynka-sówka, zegar, tabliczka, kosze na latarniach, wzory podłogi szklarni; F13: kryształki,
                         latarenka-ćma, wagonik, kropki dachu-grzybka, kryształowa lampa, tapety i dywany F13
@@ -455,14 +459,15 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
 
 ### 5.7. Ulica Sowiogrodu (`data/town.js`, etap F5)
 
-`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **41 × 9** kafelków (`TOWN_W = 41`, `TOWN_H = 9`; do etapu K6 —
-36), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
+`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **45 × 9** kafelków (`TOWN_W = 45`, `TOWN_H = 9`; do etapu K6 —
+36, do P5a — 41), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
 5–7 bruk (wolny), 8 skrzynki z kwiatami (zajęte — ostatni rząd). `buildings` — sklepy z pomocnika `shop(id, x, name,
 doorX = x + 2)` → `{id, shop, name, x, y: 0, w: 4, h: 5, door: [doorX, 4]}`: Kozi Sklepik (x 1), Warsztat Pójdźki (9),
 Stolarnia Puchacza (14), Kwiaciarnia Płomykówki (19), Przytulne Gniazdko (24), **Kuźnia Kozy Bogny (29, drzwi
-w kolumnie 32 — po prawej stronie fasady)**. **`PORT_X = 34`** — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
+w kolumnie 32 — po prawej stronie fasady)**, za nią **Plac wędrowców** (`PLAZA = { x: 33, w: 5 }`, kolumny 33–37;
+gość dnia stoi w `VISITOR_SPOT = [37, 5]` — rozdz. 9zb). **`PORT_X = 38`** (do P5a — 34) — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
 woda); wszystko w porcie liczy się od niej. `objects`: `farmSign` „Na farmę” (0, 5), `board` tablica ogłoszeń (6, 3)
-2 × 2, `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
+2 × 2, `kram` wóz wędrownego gościa (34, 3) 3 × 2 z `visitor: true` (obiektem jest tylko w dniach wizyty — P5a), `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
 `water` — prostokąty wody w porcie (zajęte; `spotAt` → `wall`): (`PORT_X + 2`, 3) 5 × 2, (`PORT_X + 2`, 7) 5 × 1,
 (`PORT_X + 5`, 5) 2 × 2 — wokół `pier` — pomostu (`PORT_X + 2` … `PORT_X + 4` × 5–6, wolny). `entry` (1, 6) — Sówka po wejściu; `door` (10, 24) — drogowskaz na farmie (po
 powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek sklepu.
@@ -977,7 +982,7 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
 - **Niebo i morze** (`skyAndSea`): kolor nieba według pogody (jak za oknem we wnętrzach), słońce przy pogodzie
   słonecznej, chmurki co 7 kafelków (szare w deszcz i burzę), pas morza `#5cc8e8` i zielone wzgórza na horyzoncie.
 - **Bruk** (`cobbles`): owalne kamienie w dwóch odcieniach (z ziarnem kafelka `hash`), krawężnik pod fasadami;
-  pas trawy za sklepami (do `PORT_X`); **latarnie** w przerwach między sklepami (`LAMPS`: kolumny 5, 8, 13, 18, 23, 28, 33).
+  pas trawy za sklepami (do `PORT_X`); **latarnie** w przerwach między sklepami (`LAMPS`: kolumny 5, 8, 13, 18, 23, 28, 33, 37 — od P5a dwie ostatnie na początku i końcu Placu wędrowców).
 - **Sklepy** (`facade` według `SHOP_LOOKS`): ściana, dach (trójkąt), markiza w paski (Kozi Sklepik — zielono-biała,
   Kwiaciarnia — różowo-biała), szyld z nazwą (Fredoka 0,3 kafelka: „Kozi Sklepik”, „Warsztat”, „Stolarnia”,
   „Kwiaciarnia”, „Gniazdko”), okno wystawowe z parapetem, drzwi; otwarty sklep — klamka i tabliczka „Otwarte”
@@ -1099,7 +1104,7 @@ x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) 
   (karta „Poranek”: „🎪 Dziś Święto Kwiatów w Sowiogrodzie! Flora czeka przy straganie w porcie.”), pogoda w dzień
   festynu — zawsze słońce. Na ulicy (`render/town.js` — `festivalDecor`): girlandy z chorągiewek `BUNTING` między
   latarniami `LAMPS` (krzywa kwadratowa, zwis 0,35 kafelka), lampiony na latarniach, baner z nazwą nad portem (x
-  `PORT_X + 0,6` = 34,6, szer. 4,6; napis w x `PORT_X + 2,9`), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
+  `PORT_X + 0,6` = 38,6 (do P5a — 34,6), szer. 4,6; napis w x `PORT_X + 2,9`), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
   nagroda, „Oddaj” `data-join`, przycisk „Targ w porcie”), podpowiedź na ulicy: „Dziś Święto Kwiatów! Stuknij stragan
   w porcie — Flora na Ciebie czeka.” Zapis: `town.festivals` — tylko wpisy `true`.
 - **Zadania od Wujka Romana** (`sim/tutorial.js`): `GOALS` po kolei — `kopanie` (4 przekopane grządki na polu i w ogrodzie
@@ -4710,6 +4715,199 @@ letterItems(state, { items })` (plecak; pełny — skrzynia w domu, przez `deliv
   Humbaków”).
 - Rośliny od przyjaciół nie stoją na półce w Sowiej Dziupli (półka ma stałą listę roślinek Farmy).
 
+## 9zb. Wędrowni goście, część 1 — Plac wędrowców, kalendarz wizyt, rozmowa i prezenty (etap P5a etapu 3, 2026-12-07)
+
+Analiza 9, rozdz. 10.7 (decyzja 7): pięciu **wędrownych gości** — Kret Wiesław (wózek z kopalni), Borsuk Bazyli
+(pszczelarz), Sowa-podróżniczka Aurora, Świerszcz Fryderyk (grajek) i Sroka Gabrysia (handlarka ozdób). Goście nie
+mieszkają w Sowiogrodzie: co 3–5 dni na nowy **Plac wędrowców** (między Kuźnią a portem) przyjeżdża jeden gość i zostaje
+2 dni. Przyjaźń z gościem działa jak z mieszkańcami (rozmowa +1 płatek i prezent raz dziennie, ulubione / lubiane /
+nielubiane), ale tylko w dniach wizyty, **bez urodzin i bez spadku**. Etap P5 jest podzielony: **P5a** (ten rozdział) —
+plac, kalendarz, rozmowa, prezenty, list za 2 kwiatki; **P5b** — kramy gości z ofertami (miód, ozdoby wędrowców);
+**P5c** — nagrody za 4 / 6 / 8 / 10 kwiatków. Do P5b kram pokazuje „Wkrótce otwarcie!”, a nagrody 4–10 czekają
+„z zaległością” (nic nie przepada).
+
+### 9zb.1. Dane (`data/visitors.js` — nowy plik, `data/friends.js`, `data/dialogues.js`, `data/town.js`)
+
+- `data/visitors.js`: `VISITOR_STAY = 2` (dni wizyty), `VISITOR_GAP = { min: 3, max: 5 }` (odstęp między początkami
+  wizyt), `VISITORS_FROM = 3` (pierwszy gość w dniu 3 + 0…2). `visitorRewards(items, unique)` → `{ 2: { kind: "list",
+items }, 4: { kind: "znizka-kram", percent: 10 }, 6: { kind: "odklada" }, 8: { kind: "czesciej" }, 10: { kind:
+"wyjatkowa", unique } }`. **`VISITORS`** — wpisy w kształcie katalogu przyjaciół (rozdz. 9s.1) i dodatkowo
+  `visitor: true`, `shop: null`, `place: "Plac wędrowców"`, `birthday: null`, `kram: { name, color, sign }`:
+
+  | id         | Imię (`name`, `short`)           | `species`   | Kram (`name`, `color`, `sign`)                     | Ulubione (`loved`)                                                     | Lubiane (`liked`)                                      | Nielubiane        | List za 2             | Za 10 (`unique`)     |
+  | ---------- | -------------------------------- | ----------- | -------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------ | ----------------- | --------------------- | -------------------- |
+  | `wieslaw`  | Kret Wiesław, Wiesław            | `kret`      | Wózek Kreta Wiesława, `#8f88a3`, „Wiesław”         | `plon:ziemniak`, `plon:marchew`, `grzyb:prawdziwek`                    | `kategoria:warzywo`, `grzyb:*`, `ruda:*`               | `kategoria:kwiat` | `ruda:miedz` × 3      | `wieslaw-wozek`      |
+  | `bazyli`   | Borsuk Bazyli, Bazyli            | `borsuk`    | Kram Pszczelarza Bazylego, `#f4c542`, „Bazyli”     | `plon:lawenda`, `plon:wrzos`, `plon:slonecznik`, `pylek:zloty`         | `kategoria:kwiat`, `kategoria:owoc`                    | `plon:czosnek`    | `nasiona:lawenda` × 3 | `bazyli-ul`          |
+  | `aurora`   | Sowa-podróżniczka Aurora, Aurora | `sniezna`   | Kram Sowy-podróżniczki Aurory, `#4d9de0`, „Aurora” | `plon:ananas`, `plon:pitaja`, `krysztal:ksiezycowy`, `plon:ciemiernik` | `kategoria:egzotyczna`, `krysztal:*`, `ziele:szarotka` | `plon:chili`      | `nasiona:pitaja` × 2  | `aurora-balon`       |
+  | `fryderyk` | Świerszcz Fryderyk, Fryderyk     | `swierszcz` | Scenka Świerszcza Fryderyka, `#3fae6a`, „Fryderyk” | `plon:groszek`, `plon:mak`, `plon:cukinia`                             | `kategoria:warzywo`, `miejsce:ogrod`, `las:*`          | `ruda:*`          | `nawoz:zloty` × 1     | `fryderyk-pozytywka` |
+  | `gabrysia` | Sroka Gabrysia, Gabrysia         | `sroka`     | Kram Sroki Gabrysi, `#9b6ddb`, „Gabrysia”          | `krysztal:rozowy`, `krysztal:blekitny`, `zamek:moneta`, `ruda:zloto`   | `krysztal:*`, `ruda:*`, `zamek:*`                      | `grzyb:*`         | `krysztal:rozowy` × 2 | `gabrysia-gniazdo`   |
+
+  Każdy gość ma 3–4 podpowiedzi (`hints` — dymek dnia z podpowiedzią, jak u mieszkańców — `hintOf`) i `lines` (`loved`, `liked`,
+  `neutral`, `disliked` — odpowiedzi na prezent; np. Wiesław: „Ojej, ojej! Moje ulubione! Okularki mi zaparowały ze
+  wzruszenia!”, Aurora `neutral`: „Dziękuję! Jakoś zmieszczę to w torbie.”). `VISITOR_IDS` (kolejność jak wyżej),
+  `VISITOR_GENITIVE` (Wiesława, Bazylego, Aurory, Fryderyka, Gabrysi), `VISITOR_REWARD_TEXT` (`"znizka-kram"`: „Zniżka
+  10% na kramie”, `odklada`: „Odkłada dla Ciebie wyjątkową ozdobę”, `czesciej`: „Przyjeżdża do Sowiogrodu częściej”),
+  `VISITOR_UNIQUE_REWARDS` (`wieslaw-wozek` „Wózek z kryształami na farmie”, `bazyli-ul` „Złoty ul-domek
+  z pszczołami”, `aurora-balon` „Balon podróżniczki nad farmą”, `fryderyk-pozytywka` „Pozytywka z tańczącą sówką”,
+  `gabrysia-gniazdo` „Błyszczące gniazdo sroki”).
+
+- `data/friends.js`: katalog mieszkańców nazywa się teraz `RESIDENTS`; **`FRIENDS = { ...RESIDENTS, ...VISITORS }`**
+  (17 osób — rozmowa, prezent, reakcje, księga i normalizacja zapisu działają bez zmian), **`FRIEND_IDS`** — tylko 12
+  mieszkańców (urodziny, spadek, prośby, odwiedziny na farmie, gospodarz festynu), nowe **`PEOPLE_IDS = [...FRIEND_IDS,
+...VISITOR_IDS]`** (nagrody `rewardsDue`, `uniqueOwner`, listki `leavesOf`, podsumowanie `friendsSummary`).
+  `FRIEND_GENITIVE`, `REWARD_TEXT` i `UNIQUE_REWARDS` dołączają wpisy gości; plik eksportuje dalej `VISITORS`
+  i `VISITOR_IDS`. Wyjątkowe ozdoby gości **nie** są w `UNIQUE_READY`, a rodzaje `znizka-kram`, `odklada`, `czesciej`
+  — w `LETTER_KINDS` (`sim/friends.js`), więc nagrody 4–10 gości czekają w `rewardsDue` (`thresholdNote`: „{Imię} ma dla Ciebie nagrodę
+  za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!”).
+- `data/dialogues.js`: `DIALOGUES` gości — 4 poziomy po 2 dymki i 4 pory roku (bez urodzin; np. Fryderyk poziom 1:
+  „Cyk-cyk! Świerszcz Fryderyk, grajek. Zagrać coś?”). **`VISITOR_LETTERS`** — list za 2 kwiatki każdego gościa
+  (`{ 2: { text } }`, np. Bazyli: „Droga Sówko! Pszczoły przesyłają Ci brzęczące pozdrowienia. W kopercie nasiona
+  lawendy — posiej je latem, a moje pszczoły na pewno przylecą w odwiedziny. Bzzz!”); `FRIEND_LETTERS = { ...listy
+mieszkańców, ...VISITOR_LETTERS }`.
+- `data/town.js`: **`TOWN_W = 45`** (było 41), **`PORT_X = 38`** (było 34 — port, stragan, Henio, woda i pomost
+  przesunęły się o 4 kolumny w prawo), **`PLAZA = { x: 33, w: 5 }`** (kolumny 33–37 — zaraz za Kuźnią 29–32, do
+  nabrzeża), **`VISITOR_SPOT = [37, 5]`** (gość stoi na bruku po prawej stronie wozu; rząd 6 zostaje wolną drogą).
+  Nowy obiekt **`{ id: "kram", kind: "kram", name: "Kram wędrowca", x: 34, y: 3, w: 3, h: 2, visitor: true }`** (po
+  tablicy ogłoszeń).
+
+### 9zb.2. Kalendarz wizyt (`sim/visitors.js` — nowy plik)
+
+Czyste funkcje od ziarna zapisu (`state.seed`) i dnia — ten sam kalendarz na dwóch telefonach, niezależny od gracza.
+
+- `planUntil(seed, until)` (wewnętrzna): plan w pamięci `plans` (Map po `String(seed)`; powyżej 16 ziaren — czyszczona),
+  losowanie `createRng("farma:<seed>:wedrowcy")`. Start: `next = VISITORS_FROM + rng.int(0, 2)`. Dopóki `next ≤ until`:
+  `from = next`, a gdy wizyta obejmowałaby dzień festynu (`coversFestival(from)` — któryś z dni `from … from + 1` ma
+  `calendarOf(day).seasonDay === FESTIVAL_DAY`) — `from += 1` aż do skutku (wizyta zaczyna się dzień po festynie);
+  goście w **rundach**: gdy kolejka pusta — `rng.shuffle([...VISITOR_IDS])`, a gdy pierwszy z nowej rundy to ostatni gość
+  — przenosi go na koniec (nikt dwa razy z rzędu); wizyta `{ who, from, to: from + 1 }` (zamrożona);
+  `next = from + rng.int(3, 5)`. Plan rośnie tylko do przodu, więc wynik nie zależy od kolejności pytań.
+- **`visitsBetween(seed, fromDay, toDay)`** — wizyty, które choć jednym dniem wypadają w `fromDay … toDay`.
+- **`visitOn(seed, day)`** — wizyta trwająca w dniu `day` albo null (najwyżej jedna naraz; pamięć ostatniego pytania
+  `todayMemo`, bo `spotAt` i rysowanie pytają wiele razy).
+- **`visitorOn(state, day = state.day)`** — id gościa w Sowiogrodzie albo null.
+- **`firstVisitOf(seed, who)`**, **`nextVisitOf(seed, who, day)`** (najbliższa wizyta z `to ≥ day`),
+  **`upcomingVisits(seed, day, limit = 3)`** — szukają w planie co 30 dni (najwyżej 5000 dni naprzód).
+
+### 9zb.3. Przyjaźń z gośćmi (`sim/friends.js`)
+
+- `friendMet(state, id)` — gość jest „znany”, gdy ma kiedykolwiek płatki (`bestPetalsOf > 0`) albo minął pierwszy dzień
+  jego pierwszej wizyty (`firstVisitOf(seed, id).from ≤ state.day`). Nowe `isVisitor(id)`.
+- `friendHere(state, id)` — gość: **tylko** `visitorOn(state) === id` (rozmowa i prezent — „nie-ma” poza wizytą).
+- `streetPeople(state)` — na końcu listy gość dnia `{ id, x: 37, y: 5, goat: false, visitor: true }` (kafelek zajęty,
+  stuknięcie — rozmowa, znaczki paczuszki jak u mieszkańców — `streetMarks`).
+- `missesGift` i `fading` — zawsze false dla gości; `friendsDecay` liczy tylko `FRIEND_IDS` (goście nie tracą płatków).
+  Urodziny (`birthdaysOn`) — tylko mieszkańcy.
+- `rewardsDue`, `uniqueOwner`, `leavesOf`, `friendsSummary` — po `PEOPLE_IDS` (listki do Sowiego Drzewka i podsumowanie
+  w profilu liczą też gości). List za 2 kwiatki gościa idzie zwykłą drogą `friendLetters` (rzeczy do plecaka, pełny —
+  skrzynia; Poranek „List od Bazylego”, podpis „— Bazyli”).
+
+### 9zb.4. Ulica i rysunki (`render/art/visitors.js` — nowy plik, `render/town.js`, `render/world.js`, `world/tilemap.js`)
+
+Styl Sowiego Świata (`render/art/kit.js`: kontur `INK #3b2f4a`, `LINE`, `ell`, `roundRect`, `poly`, `stroke`,
+`shine`, `shadow`, `eye`, `beak`, `star`, `fillStroke`, `shade`); jednostki świata (1 = kafelek). `WOOD #c98d5e`,
+`WOOD_DARK #8a5a3b`, `BULBS = #f4c542, #ff9fb2, #7cc96a, #4d9de0, #ff9d4d, #b48ce0`. Napisy `label(value, x, y,
+size)` — `700 {size}px Fredoka, system-ui, sans-serif`, środek, kolor `INK`.
+
+- **`drawVisitor(context, id, x, y)`** — gość od przodu, (x, y) — środek stóp; skala `s = 0,5`:
+  - `wieslaw` — `drawMole(context, x, y, { size: 1.15, cart: false })` z `render/art/mine.js` (ten sam kret co w kopalni).
+  - `bazyli` (`badger`) — stopy `#4a4048`, tułów `#9d97a6` (0,6 s) z ciemnym brzuszkiem `#5f5870`, słoik miodu
+    `#f4a52a` z białą nakrętką i etykietką `#fff6e3` w łapkach `#4a4048`; głowa w y − 1,38 s: uszka, biała buzia
+    z czarnymi paskami przez oczy (elipsy 0,1 × 0,3 s, obrót ∓0,25), czarny nosek; słomkowy kapelusz `#f2d48a`
+    (rondo 0,66 s, główka 0,6 × 0,32 s) z białą siatką pszczelarza (5 cienkich kresek `rgba(59, 47, 74, 0.35)`);
+    dwie pszczółki (`bee` — żółta elipsa, czarny pasek, białe skrzydełka).
+  - `aurora` (`snowyOwl`) — biała sowa `#f7f5ef` w ciemne kropki `#5f5870`, żółte stopy i oczy `#f4c542`, skrzydła
+    `#ecebe4`; pasek torby przez ramię (z prawego ramienia do lewego boku: kontur 0,1 s, `#c97f32` 0,06 s),
+    pomarańczowa torba `#e8a04a` z klapą `#d9893a` i naklejkami (różowe i niebieskie kółko, zielona gwiazdka, żółty
+    guzik), niebieska chusta `#4d9de0` z rożkiem.
+  - `fryderyk` (`cricket`) — zielony świerszcz `#7cc96a` z jasnym brzuszkiem `#c8eab0` i 3 prążkami; duże tylne nogi:
+    udo (elipsa `#5a9e4b` z jaśniejszym środkiem `#8fd37a`, obrót ±0,35) i goleń od kolana (±0,62 s; y − 0,98 s) do
+    stopy (±0,78 s) — kontur 0,12 s, `#5a9e4b` 0,065 s, stopa `#3a7d63`; skrzypki `#c96f3b` z gryfem `#5a3b28`
+    (obrót −0,55) i smyczek `#8a5a3b`; długie czułki (krzywe kwadratowe z kulką), białe oczy, uśmiech, czerwona
+    muszka `#e8465a`.
+  - `gabrysia` (`magpie`) — czarno-biała sroka `#2e2a3a` / `#ffffff`, długi ogon `#2f6f8f` z połyskiem `#4fa3b8`
+    (w prawo w dół), skrzydła `#355d86` z białą plamą, różowe policzki, naszyjnik z 7 koralików (różowy, niebieski,
+    żółty, zielony…) i różowy kryształek `crystalShard` (z `render/art/decor.js`).
+- **`drawKram(context, id, x, y)`** — wóz 3 × 2 (lewy górny róg obiektu; linia ziemi y + 1,9): cień, 2 słupki
+  `WOOD_DARK` od y − 1 (daszek wystaje w niebo), skrzynia `WOOD` (x + 0,15, y + 0,85, 2,7 × 0,75) z 3 deskami, 2 koła
+  (r 0,3, 4 szprychy, żółta piasta `#f4c542`), towar `goods` na skrzyni, **daszek w 7 pasów** (na przemian
+  `kram.color` i biały, 0,414 × 0,5) z falbanką z 7 półkoli, szyld `#fff6e3` (1,9 × 0,42) z `kram.sign` (0,24).
+  Towar: Wiesław — 3 bryłki rudy (miedź `#d9824a`, srebro `#c9d1d9`, złoto `#f4c542`) i 3 kryształki (różowy,
+  błękitny, fioletowy); Bazyli — 3 słoiki miodu i ul-kopułka z 3 pierścieni (`#f4c542` / `#e0a92e`) z pszczółką;
+  Aurora — globus na nóżce (`#4d9de0` z zielonymi lądami) i 3 torebki nasion; Fryderyk — futerał, czerwony bębenek
+  `#e8465a` ze złotymi sznurkami i nuta; Gabrysia — złote lusterko, sznur 5 korali i fioletowy wazonik `#b48ce0`.
+- **`drawPlaza(context, x, w, guest, { lights })`** — latarenki na sznurku (`plazaLights`: krzywa od (x + 0,5; 2,8)
+  do (x + w − 0,5; 2,8) ze zwisem, 7 kolorowych latarenek z białym błyskiem; bez nich w festyn i przy chorągiewkach
+  z Gniazdka), tabliczka `#fff6e3` na latarni w pierwszej kolumnie placu („Plac” 0,15 / „wędrowców” 0,13); bez gościa
+  — parasol w pomarańczowo-białe kliny (`#ff9d4d`, r 0,95) na słupku `#5f5870` i okrągły stolik.
+- `render/town.js`: `LAMPS = [5, 8, 13, 18, 23, 28, PLAZA.x, PLAZA.x + PLAZA.w − 1]` (latarnie 33 i 37 na początku
+  i końcu placu — girlandy festynu i chorągiewki z Gniazdka wiszą też nad placem). W `drawTown` po budynkach:
+  `drawPlaza(…, { lights: !festiwal && !chorągiewki })`, wóz (`drawKram` w miejscu obiektu `kram`, gdy jest gość),
+  mieszkańcy (`streetResidents`), potem gość w `VISITOR_SPOT` (`drawResident` → gałąź `friend.visitor` →
+  `drawVisitor`). Ulica i port liczą się od `PORT_X`, więc przesunęły się same.
+- `render/world.js`: klucz tła ulicy zawiera też `visitorOn(state) || ""` i flagę chorągiewek z Gniazdka.
+- `render/portraits.js`: gość → `drawVisitor(context, id, cx, FEET)` (portret w rozmowie i księdze).
+- `world/tilemap.js` (`spotAt`): obiekt z `visitor: true` (wóz) jest obiektem tylko wtedy, gdy gość jest w mieście —
+  inaczej kafelek jest zwykłym brukiem / trawą (Sówka przechodzi).
+
+### 9zb.5. Interfejs (`ui/friends.js`, `ui/texts.js`, `ui/sheets.js`, `ui/friend-icons.js`, `main.js`, `style.css`)
+
+- `ui/friend-icons.js`: **`wagonIcon`** (pudełko 40 × 40) — 2 słupki, daszek-kopuła `#ff9d4d` z dwoma białymi pasami,
+  skrzynia `#c98d5e`, 2 koła `#8a5a3b` z żółtymi piastami `#f4c542`, biały błysk; w `FRIEND_ICONS` jako `wagon`.
+- `ui/friends.js`:
+  - **`wandererText(state, id)`** (eksport): „Na Placu wędrowców: dziś i jutro.” / „Na Placu wędrowców: dziś — jutro
+    wyjeżdża.” / „Przyjedzie na Plac wędrowców jutro | za N dni (dzień A–B).”; pusty dla mieszkańców.
+  - `lockedText(id, state)` — gość: „Wędrowny gość. {wandererText}”.
+  - Rozmowa z gościem: notka `.farma-talk-visit` z `wandererText` i przycisk **„Kram”** (`data-kram`) zamiast
+    „Sklep” / „Targ”.
+  - Księga: po liście mieszkańców **`section.farma-friend-guests`** — `h3` „Wędrowni goście”, notka „Co kilka dni na
+    Plac wędrowców (między Kuźnią a portem) przyjeżdża gość i zostaje 2 dni. Rozmawiaj z nim i dawaj prezenty, póki
+    jest w mieście — przyjaźń z gośćmi nie maleje.” i lista kart gości. Karta gościa: zamiast urodzin — ikonka wozu
+    i `wandererText`; gdy gościa nie ma — „Dziś w podróży.”; nieznany gość — zarys i „Wędrowny gość. Przyjedzie…”.
+  - **`kram(id)`** — arkusz „{kram.name}” (`.farma-talk.farma-kram`, `data-kram`): portret i kwiatki (`head`), dymek
+    „Wkrótce otwarcie! {short} dopiero rozkłada towar. Na razie możesz porozmawiać i dać prezent.”, linijka
+    `.farma-kram-stay` (ikonka wozu + `wandererText`); przyciski „Porozmawiaj” (`data-talk`, rozmowa) i „Zamknij”.
+- `ui/texts.js`: **`wandererLines(state)`** → `[{ id, when, text }]`: `przyjazd` — „Na Placu wędrowców jest {name} —
+  zostaje do jutra. Porozmawiaj i daj prezent!”, `ostatni` — „{name} jest dziś na Placu wędrowców ostatni dzień — jutro
+  wyjeżdża.”, `jutro` — „Jutro na Plac wędrowców przyjeżdża {name}.”; **`nextVisitorsText(state)`** — „Wędrowni goście:
+  {name} — dziś i jutro; {name} — za N dni (dzień A–B).” (dwie najbliższe wizyty).
+- `ui/sheets.js`: Poranek — `li.farma-wanderer-line` (`data-wanderer`, `data-when`, duża ikonka wozu) przed listami od
+  przyjaciół; kalendarz — dni wizyt w bieżącej porze roku: klasa `is-visitor`, `data-visitor`, podpowiedź „Plac
+  wędrowców: {name}”, `span.farma-calendar-wagon` z ikonką wozu; pod „Najbliższe urodziny” linijka
+  `p.farma-calendar-visitors` z `nextVisitorsText`.
+- `main.js`: stuknięcie wozu (`object.kind === "kram"`) → `friendSheets.kram(gość)`; haki testowe `wanderer()` (gość
+  dnia albo null), `visits(od, do)` (`visitsBetween` dla ziarna farmy) i `kram()` (arkusz kramu gościa dnia).
+- `style.css`: `.farma-calendar-visitors` — razem z `.farma-calendar-birthdays` (flex, odstęp 6 px, środek; osobna klasa,
+  żeby linijki urodzin i gości się nie myliły), `.farma-calendar-wagon` (absolutnie, `bottom: -6px; left: -3px`, ikonka 15 × 15 px),
+  `.farma-calendar-day.is-visitor { background: #fff1e0; }`, `.farma-friend-guests h3 { margin: 14px 0 4px;
+font-size: 16px; }`.
+- Atlas grafik (`Uzyte_Grafiki/sekcje/farma-miasto.js`, `farma-przyjazn.js`): grupa „Wędrowni goście” — portrety
+  `farma:gosc:<id>` (12022–12026), wozy na placu `farma:kram:<id>` (12027–12031), pusty plac
+  `farma:ulica:plac-wedrowcow` (12032), ikonka `farma:przyjazn:woz` (14512); mieszkańcy bez gości.
+
+### 9zb.6. Testy
+
+- `tests/unit/farma-wedrowcy.test.mjs` (8 testów): katalog (gusta istnieją, dymki, listy za 2, nagrody za każdy próg,
+  ozdoby za 10 jeszcze nie w grze, bez emoji); kalendarz na 5 ziarnach i 600 dniach (2 dni, odstęp 3–5 — dłuższy tylko
+  przez festyn, nigdy w festyn, rundy po 5, nikt dwa razy z rzędu, `visitOn`); ten sam kalendarz w świeżym module przy
+  innej kolejności pytań; Plac (`TOWN_W` 45, `PORT_X` 38, plac za Kuźnią do nabrzeża, wóz i gość tylko w dniach wizyty,
+  rząd 6 wolny, znaczek prezentu); przyjaźń (poznanie przy pierwszej wizycie, rozmowa i prezent tylko w mieście,
+  30 dni bez spadku); nagrody (list za 2 do plecaka, 4–10 czekają, listki i podsumowanie); Poranek i kalendarz;
+  rysunki bez NaN (goście, wozy z szyldem, plac, portrety, ikonka wozu).
+- E2E `farma-przyjaznie.spec.js` (+1 test, 5 telefonów): pierwsza wizyta po dniu 20 (`visits`) → sen w przeddzień:
+  linijka Poranka `przyjazd`; ulica — gość w (37, 5), stuknięcie: rozmowa (+1 płatek, „Na Placu wędrowców: dziś
+  i jutro.”), ulubiony prezent (+3); stuknięcie wozu — kram „Wkrótce otwarcie!”, „Porozmawiaj”; kalendarz (`is-visitor`,
+  „— dziś i jutro”); księga (część „Wędrowni goście”, karta gościa, pozostali „Wędrowny gość.”); dzień po wyjeździe —
+  pusty plac; zapis płatków w bazie. Zmienione: test P2 liczy 12 kart mieszkańców i 5 kart gości, test kózek — zamknięte
+  karty tylko wśród mieszkańców.
+
+### 9zb.7. Odstępstwa od Analizy 9
+
+- Goście przyjeżdżają **pojedynczo** (najwyżej jeden naraz, co najmniej dzień przerwy) w rundach po pięciu — każdy
+  przyjeżdża mniej więcej raz na 20 dni.
+- Kram w P5a nie ma towaru („Wkrótce otwarcie!”) — oferty, miód i ozdoby wędrowców w P5b; nagrody za 4–10 kwiatków
+  gości czekają do P5c.
+- Gość jest „znany” od pierwszego dnia pierwszej wizyty (wcześniej karta w księdze ma zarys i datę przyjazdu).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -5000,8 +5198,9 @@ gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyp
 prezentów (2026-12-07), rozdz. 9w; P4b-1 — odwiedziny na farmie za 8 kwiatków (2026-12-07), rozdz. 9x; P4b-2a —
 kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz. 9y; P4b-2b — ozdoby za 10 kwiatków:
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
-palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za**; dalej
-P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
+rozmowa i prezenty (2026-12-07), rozdz. 9zb**; dalej P5b — kramy gości (oferty, miód, ozdoby wędrowców), P5c — nagrody
+za przyjaźń z gośćmi, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

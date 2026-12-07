@@ -1,6 +1,8 @@
 // Sowia Farma — przyjaciele z Sowiogrodu (etap 3, Analiza 9, rozdz. 10): kto, gdzie stoi, urodziny, co lubi, podpowiedzi
-// w dymkach i nagrody za progi przyjaźni. Katalog tylko rośnie (wędrowni goście — etap P5); identyfikatory osób
-// i nagród się nie zmieniają, bo są w zapisie (`state.friends`).
+// w dymkach i nagrody za progi przyjaźni. Katalog tylko rośnie; identyfikatory osób i nagród się nie zmieniają, bo są
+// w zapisie (`state.friends`). Od P5 `FRIENDS` zawiera też wędrownych gości (data/visitors.js, `visitor: true`):
+// `FRIEND_IDS` — 12 mieszkańców (urodziny, spadek, prośby, odwiedziny na farmie), `VISITOR_IDS` — 5 gości,
+// `PEOPLE_IDS` — wszyscy (nagrody, listki, podsumowanie).
 //
 // Przyjaźń: 0–10 kwiatków, kwiatek rośnie płatek po płatku (PETALS_PER_FLOWER). Płatki (decyzja 1, rozdz. 10.2):
 // rozmowa +1 (raz dziennie), prezent ulubiony +3 / lubiany +2 / zwykły +1 / nielubiany 0 (raz dziennie), jakość ★★ albo
@@ -17,6 +19,10 @@
 //
 // NIESPODZIANKA (tylko w dokumentacji technicznej, nigdy w README ani w tekstach dla gracza): Klementyna i Bogna
 // uwielbiają Koziego kalafiora — `secret` ma pierwszeństwo przed resztą listy i ma własny dymek (`secretLine`).
+
+import { VISITORS, VISITOR_GENITIVE, VISITOR_IDS, VISITOR_REWARD_TEXT, VISITOR_UNIQUE_REWARDS } from "./visitors.js";
+
+export { VISITORS, VISITOR_IDS };
 
 export const PETALS_PER_FLOWER = 5;
 export const MAX_FLOWERS = 10;
@@ -148,8 +154,10 @@ export const REQUEST_VALUE = Object.freeze({
   "krysztal:kozi": 35,
   "krysztal:ksiezycowy": 55,
 });
-// Imiona w dopełniaczu („List od Klementyny”, „Prezent dla Poli”); Magnes i Turbo się nie odmieniają.
+// Imiona w dopełniaczu („List od Klementyny”, „Prezent dla Poli”); Magnes i Turbo się nie odmieniają. Od P5 — także
+// goście (data/visitors.js).
 export const FRIEND_GENITIVE = Object.freeze({
+  ...VISITOR_GENITIVE,
   klementyna: "Klementyny",
   henio: "Henia",
   pola: "Poli",
@@ -176,13 +184,13 @@ const GOAT_REWARDS = (bell) =>
   });
 
 /**
- * Katalog przyjaciół. Pola: `name` (pełne, do księgi), `short` (w dymkach i listach), `species` (rysunek: "koza",
+ * Katalog mieszkańców (od P5 `FRIENDS` = mieszkańcy i goście). Pola: `name` (pełne, do księgi), `short` (w dymkach i listach), `species` (rysunek: "koza",
  * "humbak", gatunek sowy z Sowiego Butiku albo "kozka" — kózka z atlasu `kozka-<id>`), `shop` (sklep, przed którym
  * stoi; kózki — null, stoją na ulicy), `place` (do księgi), `birthday` ({ season, day } — nigdy w dzień festynu),
  * `loved` / `liked` / `disliked` (wybieracze), `secret` (niespodzianka), `hints` (podpowiedzi w dymkach, jedna dziennie),
  * `lines` (reakcje na prezent), `rewards` (progi 2 / 4 / 6 / 8 / 10 → co dają; identyfikator nagrody to "<id>:<próg>").
  */
-export const FRIENDS = Object.freeze({
+const RESIDENTS = Object.freeze({
   klementyna: Object.freeze({
     name: "Koza Klementyna",
     short: "Klementyna",
@@ -506,7 +514,12 @@ export const FRIENDS = Object.freeze({
     rewards: GOAT_REWARDS("dzwoneczek-podwajaczka"),
   }),
 });
-export const FRIEND_IDS = Object.freeze(Object.keys(FRIENDS));
+// Wszyscy przyjaciele: mieszkańcy i wędrowni goście (P5).
+export const FRIENDS = Object.freeze({ ...RESIDENTS, ...VISITORS });
+// Mieszkańcy Sowiogrodu (12) — urodziny, spadek przyjaźni, prośby i odwiedziny na farmie dotyczą tylko ich.
+export const FRIEND_IDS = Object.freeze(Object.keys(RESIDENTS));
+// Wszyscy (mieszkańcy, potem goście) — nagrody za progi, listki do drzewka, podsumowanie do profilu.
+export const PEOPLE_IDS = Object.freeze([...FRIEND_IDS, ...VISITOR_IDS]);
 // Kózki z tablicy zamówień (codziennie dwie na ulicy, solenizantka zawsze).
 export const GOAT_IDS = Object.freeze(FRIEND_IDS.filter((id) => FRIENDS[id].species === "kozka"));
 export const GOATS_ON_STREET = 2;
@@ -518,6 +531,7 @@ export const REWARD_TEXT = Object.freeze({
   znizka: "Zniżka 10% w sklepie",
   prosby: "Prośby przyjaciół na tablicy ogłoszeń",
   odwiedziny: "Odwiedziny na farmie raz w tygodniu",
+  ...VISITOR_REWARD_TEXT,
 });
 export const UNIQUE_REWARDS = Object.freeze({
   "kozka-pomocnica": "Kózka-pomocnica na farmie",
@@ -532,4 +546,5 @@ export const UNIQUE_REWARDS = Object.freeze({
   "dzwoneczek-magnes": "Dzwoneczek Magnes",
   "dzwoneczek-turbo": "Dzwoneczek Turbo",
   "dzwoneczek-podwajaczka": "Dzwoneczek Podwajaczki",
+  ...VISITOR_UNIQUE_REWARDS,
 });

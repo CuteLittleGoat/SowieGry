@@ -13,6 +13,7 @@ import {
   heartIcon,
   letterIcon,
   smileIcon,
+  wagonIcon,
 } from "../../SowiaFarma/ui/friend-icons.js";
 import { drawSvg, fill, item } from "../kit.js";
 import { FARMA } from "./farma-kit.js";
@@ -95,6 +96,13 @@ const ICONS = [
     "Granatowy znak zapytania na błękitnym kółku.",
     "W księdze Przyjaciele — gust przyjaciela, którego jeszcze nie znasz.",
     askIcon(),
+  ],
+  [
+    "woz",
+    "Wóz wędrowca",
+    "Wóz z daszkiem w pomarańczowo-białe paski, drewnianą skrzynią i dwoma kołami.",
+    "W podsumowaniu dnia (wędrowny gość na Placu wędrowców), w kalendarzu (dni wizyt gości), w księdze Przyjaciele i w oknie kramu.",
+    wagonIcon(),
   ],
 ];
 

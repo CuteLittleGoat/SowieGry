@@ -151,6 +151,21 @@ export const askIcon = (options) =>
     options,
   );
 
+/** Wóz wędrowca (etap P5a): daszek w pomarańczowo-białe paski, drewniana skrzynia i dwa koła. */
+export const wagonIcon = (options) =>
+  iconSvg(
+    `<path d="M8 14 L8 24 M32 14 L32 24" stroke="${K}" stroke-width="2"/>
+     <path d="M5 14 Q5 7 20 7 Q35 7 35 14 Z" fill="#ff9d4d" stroke="${K}" stroke-width="2"/>
+     <path d="M15 8 L13.5 14 M25 8 L26.5 14" stroke="#fff" stroke-width="2.6"/>
+     <path d="M5 14 Q5 7 20 7 Q35 7 35 14 Z" fill="none" stroke="${K}" stroke-width="2"/>
+     <rect x="5" y="20" width="30" height="9" rx="2" fill="#c98d5e" stroke="${K}" stroke-width="2"/>
+     <circle cx="12" cy="31" r="4.6" fill="#8a5a3b" stroke="${K}" stroke-width="2"/>
+     <circle cx="28" cy="31" r="4.6" fill="#8a5a3b" stroke="${K}" stroke-width="2"/>
+     <circle cx="12" cy="31" r="1.4" fill="#f4c542"/><circle cx="28" cy="31" r="1.4" fill="#f4c542"/>
+     ${shine(10, 23, 2.2, 1)}`,
+    options,
+  );
+
 /** Wszystkie ikonki (testy: kontur, bez emoji). */
 export const FRIEND_ICONS = Object.freeze({
   flower: flowerIcon,
@@ -162,4 +177,5 @@ export const FRIEND_ICONS = Object.freeze({
   cloud: cloudIcon,
   check: checkIcon,
   ask: askIcon,
+  wagon: wagonIcon,
 });

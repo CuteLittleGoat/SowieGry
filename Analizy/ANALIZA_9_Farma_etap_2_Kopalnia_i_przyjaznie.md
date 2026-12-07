@@ -1010,8 +1010,10 @@ osobny mały etap, kiedy zechcesz.
 za 8 kwiatków)**, **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, Kowadełko)** i **P4b-2b (ozdoby za
 10 kwiatków: złota konewka, Hamak-chmurka, dzwoneczki kózek pod okapem domu; zawieszka w Dziupli — w P6)** oraz
 **P4b-2c (rośliny za 10 kwiatków: Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory)** — wszystkie wyjątkowe
-nagrody za 10 kwiatków są w grze; następne — P5 (wędrowni goście). Szczegóły wdrożenia:
-`SowiaFarma/docs/Documentation.md`, rozdz. 9s–9za.
+nagrody za 10 kwiatków są w grze; **P5a (wędrowni goście, część 1: Plac wędrowców za Kuźnią, kalendarz wizyt z ziarnem,
+rozmowa i prezenty, list za 2 kwiatki, kram „Wkrótce otwarcie!”)**. P5 podzieliłem na trzy części: P5a (gotowe),
+P5b — kramy gości (oferty, miód, ozdoby wędrowców), P5c — nagrody za 4 / 6 / 8 / 10 kwiatków od gości; następne —
+P5b. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9zb.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

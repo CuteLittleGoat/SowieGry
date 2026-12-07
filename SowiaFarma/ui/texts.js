@@ -14,6 +14,7 @@ import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
+import { upcomingVisits, visitOn } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
@@ -171,6 +172,51 @@ export function nextBirthdaysText(state) {
   return `Najbliższe urodziny: ${next
     .map(({ id, days }) => `${FRIENDS[id].name} — ${when(days)} (${birthdayDate(id)})`)
     .join("; ")}.`;
+}
+
+/**
+ * Wędrowni goście w karcie „Poranek” (etap P5a): dziś przyjechał gość, dziś jego ostatni dzień albo jutro ktoś
+ * przyjeżdża. → [{ id, when: "przyjazd" | "ostatni" | "jutro", text }].
+ */
+export function wandererLines(state) {
+  const lines = [];
+  const today = visitOn(state.seed, state.day);
+  if (today) {
+    const name = FRIENDS[today.who]?.name || "";
+    lines.push(
+      today.from === state.day
+        ? {
+            id: today.who,
+            when: "przyjazd",
+            text: `Na Placu wędrowców jest ${name} — zostaje do jutra. Porozmawiaj i daj prezent!`,
+          }
+        : {
+            id: today.who,
+            when: "ostatni",
+            text: `${name} jest dziś na Placu wędrowców ostatni dzień — jutro wyjeżdża.`,
+          },
+    );
+  }
+  const tomorrow = visitOn(state.seed, state.day + 1);
+  if (tomorrow && tomorrow.from === state.day + 1)
+    lines.push({
+      id: tomorrow.who,
+      when: "jutro",
+      text: `Jutro na Plac wędrowców przyjeżdża ${FRIENDS[tomorrow.who]?.name || ""}.`,
+    });
+  return lines;
+}
+
+/** Najbliżsi wędrowni goście do kalendarza (P5a): „Wędrowni goście: Kret Wiesław — dziś i jutro; … — za 5 dni (dzień 33).” */
+export function nextVisitorsText(state) {
+  const next = upcomingVisits(state.seed, state.day, 2);
+  if (!next.length) return "";
+  const when = (visit) => {
+    if (visit.from <= state.day) return visit.to > state.day ? "dziś i jutro" : "dziś, jutro wyjeżdża";
+    const left = visit.from - state.day;
+    return `${left === 1 ? "jutro" : `za ${left} dni`} (dzień ${visit.from}–${visit.to})`;
+  };
+  return `Wędrowni goście: ${next.map((visit) => `${FRIENDS[visit.who]?.name} — ${when(visit)}`).join("; ")}.`;
 }
 
 /** Linijki karty „Poranek” ze zdarzeń nocy. → [{ icon, text, letter? }]. */

@@ -10,11 +10,20 @@
 //
 // Etap K6 (Kuźnia Kozy Bogny): Kuźnia stoi za Gniazdkiem (kolumny 29–32), a port przesunął się o 5 kolumn w prawo —
 // nabrzeże zaczyna się w kolumnie PORT_X (rysunki portu w render/town.js liczą wszystko od PORT_X).
+//
+// Etap P5 (wędrowni goście, Analiza 9 rozdz. 10.7): między Kuźnią a portem jest **Plac wędrowców** (kolumny
+// PLAZA.x … PLAZA.x + PLAZA.w − 1: parasol, latarenki na sznurku, tabliczka) — ulica wydłużyła się o 4 kolumny, port
+// przesunął się w prawo. Gdy w mieście jest gość (sim/visitors.js), na placu stoi jego wóz (obiekt `kram`, rzędy 3–4
+// — widoczny i do stuknięcia tylko z gościem), a gość stoi na bruku obok (VISITOR_SPOT).
 
 export const TOWN_H = 9;
-export const TOWN_W = 41;
+export const TOWN_W = 45;
 // Pierwsza kolumna nabrzeża (2 kolumny kamienia), dalej woda z pomostem.
-export const PORT_X = 34;
+export const PORT_X = 38;
+// Plac wędrowców (P5): kolumny 33–37 (od lewej: latarnia, parasol, wóz gościa, gość).
+export const PLAZA = Object.freeze({ x: 33, w: 5 });
+// Gość stoi na bruku po prawej stronie swojego wozu (kafelek zajęty jak u mieszkańców; rząd 6 zostaje wolną drogą).
+export const VISITOR_SPOT = Object.freeze([37, 5]);
 
 const shop = (id, x, name, doorX = x + 2) =>
   Object.freeze({ id, shop: id, name, x, y: 0, w: 4, h: 5, door: Object.freeze([doorX, 4]) });
@@ -42,6 +51,8 @@ export const TOWN = Object.freeze({
   objects: Object.freeze([
     Object.freeze({ id: "na-farme", kind: "farmSign", name: "Na farmę", x: 0, y: 5, w: 1, h: 1 }),
     Object.freeze({ id: "tablica", kind: "board", name: "Tablica ogłoszeń", x: 6, y: 3, w: 2, h: 2 }),
+    // Wóz gościa na Placu wędrowców (P5) — tylko gdy gość jest w mieście (world/tilemap.js, render/town.js).
+    Object.freeze({ id: "kram", kind: "kram", name: "Kram wędrowca", x: 34, y: 3, w: 3, h: 2, visitor: true }),
     Object.freeze({ id: "stragan", kind: "stall", name: "Targ w porcie", x: PORT_X, y: 3, w: 2, h: 2 }),
     Object.freeze({ id: "henio", kind: "whale", name: "Humbak Henio", x: PORT_X + 5, y: 5, w: 2, h: 2 }),
   ]),

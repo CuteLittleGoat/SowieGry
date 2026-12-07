@@ -27,6 +27,7 @@ import {
   streetPeople,
   visitorIds,
 } from "../sim/friends.js";
+import { visitorOn } from "../sim/visitors.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { objectShown } from "../data/maps.js";
 import { seasonOf } from "../config.js";
@@ -207,6 +208,9 @@ export function createWorldRenderer({
             festivalToday(state) ? 1 : 0,
             // Odwiedziny (P4b): kto jest dziś na farmie, tego nie ma na bruku.
             visitorIds(state).join(" "),
+            // Wędrowny gość na Placu wędrowców (P5a) i chorągiewki z Gniazdka (bez latarenek placu).
+            visitorOn(state) || "",
+            state.decor?.["choragiewki-miasto"] ? 1 : 0,
           ].join(",")
         : "",
       // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu); P4b-2b — dzwoneczki kózek

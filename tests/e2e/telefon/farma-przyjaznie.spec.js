@@ -93,8 +93,10 @@ test("przyjaźnie P2: rozmowa z mieszkańcem (+1 płatek raz dziennie), sklep z 
   await expect(sheet.getByRole("heading", { name: "Mapa" })).toBeVisible();
   await sheet.locator("[data-friends]").click();
   await expect(sheet.getByRole("heading", { name: "Przyjaciele" })).toBeVisible();
-  const cards = sheet.locator(".farma-friend");
+  // Mieszkańcy (12) w pierwszej liście, wędrowni goście (5, P5a) w osobnej części księgi.
+  const cards = sheet.locator(".farma-friends > .farma-friend-list > .farma-friend");
   await expect(cards).toHaveCount(12);
+  await expect(sheet.locator(".farma-friend-guests .farma-friend")).toHaveCount(5);
   await expect(sheet.locator('[data-friend="klementyna"]')).toContainText("Dziś: rozmowa");
   await expect(sheet.locator('[data-friend="klementyna"]')).toContainText("Urodziny: 7. dzień lata");
   await expect(sheet.locator('[data-friend="klementyna"]')).toContainText("Przy 2 kwiatkach:");
@@ -155,7 +157,7 @@ test("przyjaźnie P2: przy Randze 2 (8 serc) i otwartej kopalni sześcioro sklep
   await expect(sheet.getByRole("heading", { name: "Przyjaciele" })).toBeVisible();
   await expect(sheet.locator(`[data-friend="${goats[0].id}"]`)).toContainText("Dziś: rozmowa");
   await expect(sheet.locator(`[data-friend="${goats[1].id}"]`)).toContainText("Dziś w Sowiogrodzie — porozmawiaj!");
-  await expect(sheet.locator(".farma-friend.is-locked")).toHaveCount(0);
+  await expect(sheet.locator(".farma-friends > .farma-friend-list > .farma-friend.is-locked")).toHaveCount(0);
   await sheet.getByText("Zamknij", { exact: true }).click();
   // Bogna w Kuźni: rozmowa ze „Sklepem”.
   await tapPerson(page, "bogna");
@@ -761,5 +763,113 @@ test("nagrody za 10 kwiatków P4b-2c: pocztówka Henia z nasionami palemki, Krys
   const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
   expect(saved.bag["nasiona:kokosowaPalemka"]).toBe(3);
   expect(saved.friends.henio.got).toContain("henio:10");
+  expect(errors).toEqual([]);
+});
+
+test("wędrowni goście P5a: Plac wędrowców — gość i wóz w dniach wizyty, rozmowa, prezent, kram, Poranek, kalendarz, księga", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  // Ulubiony prezent każdego gościa (data/visitors.js).
+  const LOVED = {
+    wieslaw: "plon:ziemniak",
+    bazyli: "plon:lawenda",
+    aurora: "plon:ananas",
+    fryderyk: "plon:groszek",
+    gabrysia: "krysztal:rozowy",
+  };
+  // Pierwsza wizyta zaczynająca się po dniu 20 (kalendarz z ziarna farmy) — Sówka śpi w przeddzień przyjazdu.
+  const visit = await farm(page, () => window.SowiaFarma.visits(20, 60).find((item) => item.from > 20));
+  expect(visit.to - visit.from).toBe(1);
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setDay(day);
+      F.sleep();
+    },
+    visit.from - 1,
+  );
+  const sheet = page.locator(".farma-sheet");
+  const morning = sheet.locator(`.farma-wanderer-line[data-wanderer="${visit.who}"]`);
+  await expect(morning).toHaveAttribute("data-when", "przyjazd");
+  await expect(morning).toContainText("— zostaje do jutra. Porozmawiaj i daj prezent!");
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+
+  // Ulica: gość stoi na Placu wędrowców obok wozu; stuknięcie — rozmowa (+1 płatek) z przyciskiem „Kram”.
+  await farm(page, () => window.SowiaFarma.enter("miasto"));
+  expect(await farm(page, () => window.SowiaFarma.wanderer())).toBe(visit.who);
+  const guest = await tapPerson(page, visit.who);
+  expect(guest).toMatchObject({ x: 37, y: 5, visitor: true });
+  const talk = sheet.locator(`.farma-talk[data-friend="${visit.who}"]`);
+  await expect(talk).toBeVisible();
+  await expect(talk.locator(".farma-talk-gain")).toContainText("+1 płatek przyjaźni za rozmowę");
+  await expect(talk.locator(".farma-talk-visit")).toHaveText("Na Placu wędrowców: dziś i jutro.");
+  expect(await petals(page, visit.who)).toBe(1);
+  // Ulubiony prezent: +3 płatki.
+  await farm(page, (key) => window.SowiaFarma.give(key, 1), LOVED[visit.who]);
+  await sheet.locator(`[data-give-gift="${visit.who}"]`).click();
+  await sheet.locator(`[data-give="${LOVED[visit.who]}"]`).click();
+  await expect.poll(() => petals(page, visit.who)).toBe(4);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  // Wóz na placu: stuknięcie — kram gościa „Wkrótce otwarcie!” i powrót do rozmowy.
+  const kram = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "kram"));
+  await farm(page, ([x]) => window.SowiaFarma.focus(x, 6), [kram.x + 1]);
+  await clickTile(page, kram.x + 1, kram.y + 1);
+  const stall = sheet.locator(`.farma-kram[data-kram="${visit.who}"]`);
+  await expect(stall).toBeVisible();
+  await expect(stall.locator(".farma-talk-bubble")).toContainText("Wkrótce otwarcie!");
+  await expect(stall.locator(".farma-kram-stay")).toHaveText("Na Placu wędrowców: dziś i jutro.");
+  await sheet.getByRole("button", { name: "Porozmawiaj" }).click();
+  await expect(talk).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Kram" })).toBeVisible();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Kalendarz w chatce: wóz na dniach wizyty, „Wędrowni goście: … — dziś i jutro”.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.enter("dom");
+    const calendar = F.scene().objects.find((object) => object.kind === "calendar");
+    F.focus(calendar.x, calendar.y + 2);
+    F.tap(calendar.x, calendar.y);
+    F.settle();
+  });
+  await expect(sheet.locator(`.farma-calendar-day.is-visitor[data-visitor="${visit.who}"]`).first()).toBeVisible();
+  await expect(sheet.locator(".farma-calendar-visitors")).toContainText("— dziś i jutro");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Księga: osobna część „Wędrowni goście” — gość poznany (rozmowa i prezent), pozostali jeszcze w drodze.
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  const guests = sheet.locator(".farma-friend-guests");
+  await expect(guests.getByRole("heading", { name: "Wędrowni goście" })).toBeVisible();
+  const card = guests.locator(`[data-friend="${visit.who}"]`);
+  await expect(card).not.toHaveClass(/is-locked/);
+  await expect(card).toContainText("Na Placu wędrowców: dziś i jutro.");
+  await expect(card.locator(".farma-friend-today")).toContainText("Dziś: rozmowa i prezent");
+  // Pozostali goście: jeszcze nie poznani („Wędrowny gość.”) albo poznani wcześniej i dziś w podróży.
+  const others = guests.locator(`.farma-friend:not([data-friend="${visit.who}"])`);
+  await expect(others).toHaveCount(4);
+  for (let at = 0; at < 4; at += 1)
+    await expect(others.nth(at)).toContainText(/Wędrowny gość\. Przyjedzie|Dziś w podróży\./);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Po wyjeździe: placu nie zajmuje wóz ani gość, kramu nie ma.
+  await farm(page, (day) => window.SowiaFarma.setDay(day), visit.to + 1);
+  await farm(page, () => window.SowiaFarma.enter("miasto"));
+  expect(await farm(page, () => window.SowiaFarma.wanderer())).toBe(null);
+  expect(await farm(page, () => window.SowiaFarma.streetPeople().some((person) => person.visitor))).toBe(false);
+  expect(await farm(page, () => window.SowiaFarma.kram())).toBe(false);
+
+  // Zapis: płatki gościa w dokumencie gry `farma`.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).friends?.[visit.who]?.petals : null;
+    })
+    .toBe(4);
   expect(errors).toEqual([]);
 });

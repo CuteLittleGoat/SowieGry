@@ -53,6 +53,19 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-07 — Sowia Farma, przyjaźnie P5a: wędrowni goście — Plac wędrowców.** Ulica Sowiogrodu wydłużyła się:
+za Kuźnią jest **Plac wędrowców** (tabliczka, latarenki na sznurku, parasol ze stolikiem), a port przesunął się w prawo.
+Co 3–5 dni na plac przyjeżdża na **2 dni** jeden z pięciorga gości — **Kret Wiesław** (ten z kopalni), **Borsuk Bazyli**
+(pszczelarz), **Sowa-podróżniczka Aurora**, **Świerszcz Fryderyk** (grajek) i **Sroka Gabrysia** (błyskotki). Gość
+stoi przy swoim kolorowym wozie z szyldem; nigdy nie przyjeżdża w festyn. Kalendarz wizyt jest losowany z ziarnem
+farmy — na dwóch telefonach ten sam. Z gościem rozmawia się i daje prezenty jak z mieszkańcami (płatki, ulubione,
+nielubiane), ale tylko w dniach wizyty; przyjaźń z gośćmi **nie maleje** i nie mają urodzin. Przy 2 kwiatkach gość
+przysyła list z prezentem; nagrody za 4–10 kwiatków czekają (przyjdą w P5c). Poranek zapowiada przyjazd i wyjazd,
+kalendarz w domu ma wóz na dniach wizyt i „Wędrowni goście: … — za N dni”, a księga „Przyjaciele” — osobną część
+„Wędrowni goście”. **Kram** (stuknięcie wozu albo „Kram” w rozmowie) mówi na razie „Wkrótce otwarcie!” — towar gości
+(miód, ozdoby wędrowców) w P5b. Nowe grafiki w atlasie: portrety gości (ID 12022–12026), wozy na placu (12027–12031),
+pusty Plac wędrowców (12032), ikonka wozu (14512). Następny etap: P5b — kramy gości.
+
 **2026-12-07 — Sowia Farma, przyjaźnie P4b-2c: rośliny za 10 kwiatków — komplet wyjątkowych nagród.**
 **Henio — Rejs po zatoce:** zamiast listu przychodzi błękitna pocztówka z Wysepki Humbaków, a w niej 3 nasiona nowej
 rośliny **Kokosowa palemka** (rośnie tylko w palmiarni, dojrzewa 22 dni, potem co 6 dni daje 3 kokosy).

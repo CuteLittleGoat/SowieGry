@@ -330,8 +330,9 @@ Drogowskaz na dole farmy albo **mapa → Sowiogród** prowadzi na **ulicę** —
 po farmie. Przed otwartymi sklepami, tuż obok drzwi, stoją na bruku mieszkańcy, a na drzwiach wisi tabliczka
 „Otwarte”. **Stuknij sklep** (budynek) — Sówka podleci do drzwi i otworzy się lista towarów („Wróć na ulicę” ją
 zamyka). **Stuknij mieszkańca** — Sówka podleci obok i zacznie się rozmowa (rozdział „Przyjaźnie z mieszkańcami”
-niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Na końcu ulicy
-**port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
+niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Za Kuźnią jest
+**Plac wędrowców** z tabliczką i kolorowymi latarenkami — co kilka dni staje tam wóz wędrownego gościa (rozdział
+„Wędrowni goście” niżej). Na końcu ulicy **port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
 „Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń** (tam też prośby przyjaciół).
 
 - **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy. Po zakupie („Kup” albo „×5”) gra pisze
@@ -456,7 +457,7 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     (do Skrzyni górniczej), a kózki wyskubują trawę na polu — 4 nowe grządki. **Henio** nie wyjdzie z wody — przysyła
     **mewę**: tego dnia płaci Ci w porcie **10% więcej** za plony. W dzień festynu nikt nie przychodzi — wszyscy są
     w Sowiogrodzie. W księdze widać, za ile dni następne odwiedziny.
-  - **10 kwiatków — wyjątkowa nagroda** (od 7 grudnia 2026 — od wszystkich poza Heniem i Florą, ich nagrody wkrótce).
+  - **10 kwiatków — wyjątkowa nagroda** (od 7 grudnia 2026 — od każdego mieszkańca).
     Rano przychodzi list:
     - **Klementyna — kózka-pomocnica:** mała biała kózka w zielonej chustce zamieszka przy **skrzynce sprzedaży**.
       Co rano zbiera dojrzałe plony z **najwyżej 6 grządek pola** i odkłada je do **skrzyni w domu** — nie sprzedaje
@@ -494,6 +495,36 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko”, złota konewka, Hamak-chmurka, dzwoneczki,
     Kokosowa palemka i Kryształowy kwiat zostają na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
+
+## Wędrowni goście
+
+Od 7 grudnia 2026 do Sowiogrodu przyjeżdżają **wędrowni goście** — pięcioro podróżników, którzy nie mieszkają w mieście:
+
+- **Kret Wiesław** — wędrowny kupiec z wózkiem (ten sam, którego spotykasz w kopalni),
+- **Borsuk Bazyli** — pszczelarz w słomkowym kapeluszu, z pszczołami i miodem,
+- **Sowa-podróżniczka Aurora** — śnieżna sowa z torbą pełną naklejek z podróży,
+- **Świerszcz Fryderyk** — grajek ze skrzypkami i czerwoną muszką,
+- **Sroka Gabrysia** — handlarka błyskotek i ozdób.
+
+Co kilka dni (zwykle co 3–5 dni) jeden z nich przyjeżdża na **Plac wędrowców** — za Kuźnią, przed portem — i zostaje
+**2 dni**. Na placu stoi wtedy jego **kolorowy wóz** z daszkiem w paski i szyldem z imieniem, a gość czeka obok. Gdy
+nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu goście nie przyjeżdżają.
+
+- **Kiedy ktoś przyjedzie?** Karta **„Poranek”** mówi: „Jutro na Plac wędrowców przyjeżdża …”, „Na Placu wędrowców
+  jest … — zostaje do jutra” albo „… jest dziś ostatni dzień — jutro wyjeżdża”. W **kalendarzu na ścianie w domu** dni
+  wizyt mają mały **wóz** w rogu, a pod kalendarzem widać, kto przyjedzie najbliżej („Wędrowni goście: … — za 5 dni”).
+- **Rozmowa i prezenty** — stuknij gościa na placu. Wszystko działa jak z mieszkańcami: pierwsza rozmowa danego dnia daje
+  **1 płatek**, prezent raz dziennie (ulubiony +3, lubiany +2, zwykły +1, nielubiany — bez płatka). Ale z gościem można
+  rozmawiać i dawać mu prezenty **tylko wtedy, gdy jest w Sowiogrodzie**. Słuchaj, co mówi — zdradza, co lubi.
+- **Przyjaźń z gościem nie maleje** — goście bywają rzadko, więc nie tęsknią za prezentami i nie tracą płatków. Nie
+  mają też urodzin w Sowiogrodzie.
+- **Wóz gościa (kram)** — stuknij wóz albo przycisk **„Kram”** w rozmowie. Goście dopiero rozkładają towar —
+  **wkrótce otwarcie** kramów z ich własnymi rzeczami.
+- **Nagrody** — przy **2 kwiatkach** gość przysyła rano **list z prezentem** (do plecaka; gdy pełny — do skrzyni
+  w domu). Kolejne nagrody (4, 6, 8 i 10 kwiatków) gość przygotowuje — **poczekają na Ciebie**, nic nie przepadnie.
+- **Księga „Przyjaciele”** ma osobną część **„Wędrowni goście”**: przy każdym widać, kiedy jest albo kiedy przyjedzie
+  na plac (ikonka wozu), kwiatki, odkryte gusta i nagrodę przy następnym progu. Gościa, którego jeszcze nie spotkałaś,
+  widać jako ciemny zarys z napisem „Wędrowny gość. Przyjedzie na Plac wędrowców za … dni”.
 
 ## Plecak i skrzynia
 

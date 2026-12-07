@@ -9,12 +9,23 @@
 // kafelek każdej osoby — portret, kwiatki, urodziny, dzisiejsza rozmowa i prezent, odkryte gusta („?” — jeszcze nie),
 // następna nagroda, a u kózek — czy są dziś w mieście; osoby, których Sówka jeszcze nie zna (zamknięty sklep), mają
 // zarys i „Poznasz ją, gdy…”. Ikonki — rysowane SVG (ui/friend-icons.js), bez emoji. Okna jak reszta Farmy.
+// Od P5a — wędrowni goście: w rozmowie przycisk „Kram” (okno kramu — na razie „wkrótce otwarcie”), w księdze osobna
+// część „Wędrowni goście” (kiedy gość przyjedzie albo do kiedy zostanie).
 import { plural } from "../config.js";
-import { FRIENDS, FRIEND_GENITIVE, FRIEND_IDS, MAX_FLOWERS, REWARD_TEXT, UNIQUE_REWARDS } from "../data/friends.js";
+import {
+  FRIENDS,
+  FRIEND_GENITIVE,
+  FRIEND_IDS,
+  MAX_FLOWERS,
+  REWARD_TEXT,
+  UNIQUE_REWARDS,
+  VISITOR_IDS,
+} from "../data/friends.js";
 import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { portraitCanvas } from "../render/portraits.js";
 import { groupItems } from "../sim/bag.js";
+import { nextVisitOf } from "../sim/visitors.js";
 import {
   baseKey,
   daysToBirthday,
@@ -51,6 +62,7 @@ import {
   giftIcon,
   heartIcon,
   smileIcon,
+  wagonIcon,
 } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import { el } from "./sheets.js";
@@ -173,8 +185,23 @@ export function missText(state, id) {
     : `${name} tęskni za prezentem.`;
 }
 
-/** Kiedy Sówka pozna osobę, której sklep jest jeszcze zamknięty. */
-export function lockedText(id) {
+/**
+ * Wizyty wędrownego gościa (P5a) do księgi i rozmowy: „Na Placu wędrowców: dziś i jutro.”, „… dziś — jutro wyjeżdża.”
+ * albo „Przyjedzie na Plac wędrowców za 5 dni (dzień 33–34).” Pusty dla mieszkańców.
+ */
+export function wandererText(state, id) {
+  if (!FRIENDS[id]?.visitor) return "";
+  const visit = nextVisitOf(state.seed, id, state.day);
+  if (!visit) return "";
+  if (visit.from <= state.day)
+    return visit.to > state.day ? "Na Placu wędrowców: dziś i jutro." : "Na Placu wędrowców: dziś — jutro wyjeżdża.";
+  const left = visit.from - state.day;
+  return `Przyjedzie na Plac wędrowców ${left === 1 ? "jutro" : `za ${left} dni`} (dzień ${visit.from}–${visit.to}).`;
+}
+
+/** Kiedy Sówka pozna osobę, której sklep jest jeszcze zamknięty (gościa — kiedy przyjedzie, P5a). */
+export function lockedText(id, state = null) {
+  if (FRIENDS[id]?.visitor) return state ? `Wędrowny gość. ${wandererText(state, id)}` : "Wędrowny gość.";
   const shop = SHOPS[FRIENDS[id]?.shop];
   if (!shop) return "";
   if (shop.mine) return `Poznasz ją, gdy otworzy się ${shop.name} — razem z kopalnią.`;
@@ -290,7 +317,15 @@ export function createFriendSheets(ctx) {
     // Gość na farmie (P4b) jest dziś poza sklepem — bez przycisku „Sklep” (sklep w Sowiogrodzie działa dalej).
     const away = visitorIds(state).includes(id);
     if (away) content.append(el("p", "farma-note farma-talk-visit", `${friend.short} odwiedza dziś Twoją farmę.`));
-    if (friend.shop === "targ")
+    if (friend.visitor) content.append(el("p", "farma-note farma-talk-visit", wandererText(state, id)));
+    // Wędrowny gość (P5a): kram na Placu wędrowców.
+    if (friend.visitor)
+      actions.push({
+        label: "Kram",
+        data: { kram: id },
+        onClick: () => kram(id),
+      });
+    else if (friend.shop === "targ")
       actions.push({
         label: "Targ",
         onClick: (done) => {
@@ -475,20 +510,23 @@ export function createFriendSheets(ctx) {
     if (!met) {
       item.classList.add("is-locked");
       const text = el("div", "farma-friend-text");
-      text.append(el("strong", "", friend.name), el("span", "farma-note", lockedText(id)));
+      text.append(el("strong", "", friend.name), el("span", "farma-note", lockedText(id, state)));
       item.append(portrait(id, PORTRAIT_PX.book), text);
       return item;
     }
     const text = el("div", "farma-friend-text");
     text.append(el("strong", "", friend.name), svgNode(flowerRow(petalsOf(state, id)), "farma-friend-flowers"));
-    const birthday = el("span", "farma-note", birthdayText(id, state.day));
-    if (isBirthday(id, state.day)) birthday.prepend(svgNode(balloonIcon()));
+    // Urodziny (mieszkańcy) albo wizyty na Placu wędrowców (goście, P5a — z ikonką wozu).
+    const birthday = el("span", "farma-note", friend.visitor ? wandererText(state, id) : birthdayText(id, state.day));
+    if (friend.visitor) birthday.prepend(svgNode(wagonIcon()));
+    else if (isBirthday(id, state.day)) birthday.prepend(svgNode(balloonIcon()));
     text.append(birthday);
     // Dziś: rozmowa i prezent (✓ — rysowany znaczek) i u kózek — czy są dziś na ulicy.
     const today = el("span", "farma-note farma-friend-today");
     const done = [talkedToday(state, id) && "rozmowa", giftedToday(state, id) && "prezent"].filter(Boolean);
     const visiting = visitorIds(state).includes(id);
-    if (friend.species === "kozka" && !friendHere(state, id)) today.textContent = "Dziś poza Sowiogrodem.";
+    if (friend.visitor && !friendHere(state, id)) today.textContent = "Dziś w podróży.";
+    else if (friend.species === "kozka" && !friendHere(state, id)) today.textContent = "Dziś poza Sowiogrodem.";
     else if (done.length) {
       today.append(svgNode(checkIcon()), el("span", "", `Dziś: ${done.join(" i ")}`));
       if (!giftedToday(state, id)) today.append(svgNode(giftIcon()), el("span", "", "prezent czeka"));
@@ -534,7 +572,39 @@ export function createFriendSheets(ctx) {
     return item;
   }
 
-  /** Księga „Przyjaciele”: wszyscy przyjaciele w kolejności katalogu. */
+  /**
+   * Kram wędrownego gościa (P5a — stuknięcie wozu na Placu wędrowców albo „Kram” w rozmowie): portret, nazwa kramu,
+   * do kiedy gość zostaje i „Wkrótce otwarcie!” (towar gości — w następnym etapie). Przyciski: „Porozmawiaj”, „Zamknij”.
+   */
+  function kram(id) {
+    const state = ctx.state();
+    const friend = FRIENDS[id];
+    if (!friend?.visitor) return null;
+    const content = el("div", "farma-talk farma-kram");
+    content.dataset.kram = id;
+    content.append(head(state, id));
+    const stay = el("p", "farma-note farma-kram-stay");
+    stay.append(svgNode(wagonIcon()), el("span", "", wandererText(state, id)));
+    content.append(
+      el(
+        "p",
+        "farma-talk-bubble",
+        `Wkrótce otwarcie! ${friend.short} dopiero rozkłada towar. Na razie możesz porozmawiać i dać prezent.`,
+      ),
+      stay,
+    );
+    return ctx.sheets.show({
+      title: friend.kram.name,
+      content,
+      className: "is-talk",
+      actions: [
+        { label: "Porozmawiaj", primary: true, data: { talk: id }, onClick: () => talkTo(id) },
+        { label: "Zamknij", onClick: (done) => done() },
+      ],
+    });
+  }
+
+  /** Księga „Przyjaciele”: mieszkańcy w kolejności katalogu, potem wędrowni goście (P5a). */
   function book() {
     const state = ctx.state();
     const content = el("div", "farma-friends");
@@ -548,6 +618,20 @@ export function createFriendSheets(ctx) {
     const list = el("ul", "farma-friend-list");
     for (const id of FRIEND_IDS) list.append(card(state, id));
     content.append(list);
+    // Wędrowni goście (P5a): osobna część księgi.
+    const guests = el("section", "farma-friend-guests");
+    guests.append(
+      el("h3", "", "Wędrowni goście"),
+      el(
+        "p",
+        "farma-note",
+        "Co kilka dni na Plac wędrowców (między Kuźnią a portem) przyjeżdża gość i zostaje 2 dni. Rozmawiaj z nim i dawaj prezenty, póki jest w mieście — przyjaźń z gośćmi nie maleje.",
+      ),
+    );
+    const guestList = el("ul", "farma-friend-list");
+    for (const id of VISITOR_IDS) guestList.append(card(state, id));
+    guests.append(guestList);
+    content.append(guests);
     return ctx.sheets.show({
       title: "Przyjaciele",
       content,
@@ -556,5 +640,5 @@ export function createFriendSheets(ctx) {
     });
   }
 
-  return { talkTo, giftPicker, gift, book };
+  return { talkTo, giftPicker, gift, book, kram };
 }

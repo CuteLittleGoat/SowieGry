@@ -2219,7 +2219,8 @@ Działy (kolejność `SECTIONS` = kolejność na stronie; 1462 grafiki w wersji 
 po nagrodach za 10 kwiatków w Sowiej Farmie: Wózek dostawczy Bartka 11092, Kózka-pomocnica 11093, amulet Kowadełko
 14059; 1469 — po ozdobach za 10 kwiatków: Dom z dzwoneczkiem kózki 11094, Dom z girlandą dzwoneczków 11095, Złota
 konewka z kwiatkiem 11096, Hamak-chmurka 12536; 1481 — po roślinach za 10 kwiatków: Kokosowa palemka 10574–10579,
-Kryształowy kwiat 10580–10585):
+Kryształowy kwiat 10580–10585; 1493 — po wędrownych gościach: portrety gości 12022–12026, wozy na Placu wędrowców
+12027–12031, pusty plac 12032, ikonka wozu 14512):
 
 | `id` | Tytuł | Zakres ID | Plik | Grupy |
 | --- | --- | --- | --- | --- |
@@ -2235,11 +2236,11 @@ Kryształowy kwiat 10580–10585):
 | `farma-rosliny` | Sowia Farma — rośliny | 10200–10699 | `farma-rosliny.js` | rośliny pola, ogrodu, szklarni, palmiarni, domowe i stawu — 5 etapów (wspólne rysunki wczesnych etapów raz), ikony nasion/sadzonki i plonu |
 | `farma-elementy` | Sowia Farma — elementy farmy | 11000–11499 | `farma-elementy.js` | kafelki uprawy, urządzenia, obiekty, budynki, płot, drzewa, szkodniki, ozdoby z Przytulnego Gniazdka |
 | `farma-ikony` | Sowia Farma — ikony przedmiotów | 11500–11999 | `farma-ikony.js` | narzędzia (5 poziomów), narzędzia z Butiku, plecak, nawozy, rzeczy specjalne, łupy, skamieniałości, jakość, pogoda |
-| `farma-miasto` | Sowia Farma — Sowiogród i mieszkańcy | 12000–12499 | `farma-miasto.js` | mieszkańcy (portrety), znaczki prezentu i urodzin, sklepy (otwarte i zamknięte), ulica i port, festyn |
+| `farma-miasto` | Sowia Farma — Sowiogród i mieszkańcy | 12000–12499 | `farma-miasto.js` | mieszkańcy (portrety), wędrowni goście (portrety, wozy na Placu wędrowców, pusty plac), znaczki prezentu i urodzin, sklepy (otwarte i zamknięte), ulica i port, festyn |
 | `farma-wnetrza` | Sowia Farma — wnętrza | 12500–12999 | `farma-wnetrza.js` | meble, kalendarz (4 pory roku), gablota, miejsca na rośliny, ozdoby domu |
 | `farma-wyprawy` | Sowia Farma — wyprawy | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska (w lesie tylko `FOREST_MUSHROOMS` — to, co gra kładzie na podłodze), przeciwnicy, bossowie, strzały, efekty walki |
 | `farma-stroje` | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js` | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu |
-| `farma-przyjazn` | Sowia Farma — ikonki przyjaźni | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik) |
+| `farma-przyjazn` | Sowia Farma — ikonki przyjaźni | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik, wóz wędrowca) |
 
 Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 15000.
 

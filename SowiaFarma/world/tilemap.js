@@ -9,6 +9,7 @@
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt, tilesOf } from "../sim/areas.js";
 import { ownedUniques, personAt, visitorAt } from "../sim/friends.js";
+import { visitorOn } from "../sim/visitors.js";
 import { mineSpotAt, mineWalkable } from "./mine-scene.js";
 
 /** Górny rząd siatki `areaId` na mapie (dolny rząd stoi w miejscu — siatka rośnie w górę). */
@@ -57,7 +58,8 @@ export function spotAt(scene, state, x, y) {
     return { kind: dx === x && dy === y ? "door" : "building", building };
   }
   const object = objectAt(scene, x, y, state.levels, ownedUniques(state));
-  if (object) return { kind: "object", object };
+  // Wóz gościa na Placu wędrowców (P5a) stoi tylko wtedy, gdy gość jest w mieście.
+  if (object && !(object.visitor && !visitorOn(state))) return { kind: "object", object };
   // Ulica Sowiogrodu (etap 3, P2): przyjaciel na bruku (sklepikarz obok drzwi albo kózka dnia) — kafelek zajęty,
   // stuknięcie otwiera rozmowę (Sówka staje obok).
   if (scene.kind === "miasto") {

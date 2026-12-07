@@ -1,7 +1,9 @@
 // Sowia Farma — przyjaźnie z mieszkańcami Sowiogrodu (etap 3, Analiza 9, rozdz. 10; etap P1 — logika bez interfejsu).
 // Czyste funkcje na stanie: płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje na prezenty, urodziny, płatki
 // za zamówienia z tablicy i festyn, progi nagród z identyfikatorami (nagrody „z zaległością”), listki do Sowiego
-// Drzewka, kózki na ulicy (los z ziarnem dnia) i normalizacja pola zapisu `friends`.
+// Drzewka, kózki na ulicy (los z ziarnem dnia) i normalizacja pola zapisu `friends`. Od P5a — także wędrowni goście
+// (data/visitors.js; kalendarz wizyt — sim/visitors.js): ta sama przyjaźń, ale tylko gdy gość jest w mieście, bez urodzin
+// i bez spadku.
 //
 // Zapis: `state.friends = { <id>: { petals, talk, gift, gifts, known, got, lastGift, best } }` — `petals` 0–50
 // (od P4c maleją bez prezentów — `friendsDecay`), `talk` / `gift` — dzień ostatniej rozmowy / ostatniego prezentu
@@ -28,6 +30,7 @@ import {
   MAX_PETALS,
   PETALS,
   PETALS_PER_FLOWER,
+  PEOPLE_IDS,
   REQUEST,
   REQUEST_VALUE,
   HELPER_GOAT,
@@ -44,13 +47,14 @@ import { DECOR, MINE_ITEMS, SPECIALS } from "../data/items.js";
 import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
 import { FARM } from "../data/maps.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
-import { GOAT_SPOTS, NPC_SPOTS, TOWN } from "../data/town.js";
+import { GOAT_SPOTS, NPC_SPOTS, TOWN, VISITOR_SPOT } from "../data/town.js";
 import { harvest, isReady, wetNights } from "./actions.js";
 import { coords, tilesOf } from "./areas.js";
 import { countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
 import { mineOpen, orderablePlants, rank, refreshUnlocks, shopOpen } from "./economy.js";
 import { TEA_MAX } from "./forge.js";
 import { mineOf } from "./mine.js";
+import { firstVisitOf, visitorOn } from "./visitors.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -125,12 +129,20 @@ export const birthdaysOn = (day) => FRIEND_IDS.filter((id) => isBirthday(id, day
 
 // ---------- Kto jest dziś w Sowiogrodzie ----------
 
-/** Czy Sówka już zna osobę: sklepikarze — gdy ich sklep jest otwarty (Kuźnia — razem z kopalnią); kózki — od początku. */
+/**
+ * Czy Sówka już zna osobę: sklepikarze — gdy ich sklep jest otwarty (Kuźnia — razem z kopalnią); kózki — od początku;
+ * wędrowni goście (P5a) — od pierwszego dnia pierwszej wizyty (albo gdy mają już płatki).
+ */
 export function friendMet(state, id) {
   const friend = FRIENDS[id];
   if (!friend) return false;
+  if (friend.visitor)
+    return bestPetalsOf(state, id) > 0 || (firstVisitOf(state.seed, id)?.from ?? Infinity) <= state.day;
   return friend.shop ? shopOpen(state, friend.shop) : true;
 }
+
+/** Czy osoba jest wędrownym gościem (P5a). */
+export const isVisitor = (id) => Boolean(FRIENDS[id]?.visitor);
 
 // Ostatnio policzone kózki dnia (spotAt pyta o nie wiele razy przy szukaniu drogi Sówki po ulicy).
 let goatsMemo = { key: "", goats: [] };
@@ -151,8 +163,8 @@ export function streetGoats(state, day = state.day) {
 
 /**
  * Przyjaciele stojący dziś na ulicy (etap P2): sklepikarze otwartych sklepów na swoich miejscach obok drzwi
- * (data/town.js, NPC_SPOTS) i kózki dnia na miejscach GOAT_SPOTS. → [{ id, x, y, goat }] (Henio jest w wodzie — obiekt
- * `whale`, nie ma go na tej liście).
+ * (data/town.js, NPC_SPOTS), kózki dnia na miejscach GOAT_SPOTS i wędrowny gość przy swoim wozie na Placu wędrowców
+ * (P5a, VISITOR_SPOT). → [{ id, x, y, goat, visitor }] (Henio jest w wodzie — obiekt `whale`, nie ma go na tej liście).
  */
 export function streetPeople(state) {
   const people = [];
@@ -163,6 +175,8 @@ export function streetPeople(state) {
     const [x, y] = GOAT_SPOTS[at % GOAT_SPOTS.length];
     people.push({ id, x, y, goat: true });
   });
+  const guest = visitorOn(state);
+  if (guest) people.push({ id: guest, x: VISITOR_SPOT[0], y: VISITOR_SPOT[1], goat: false, visitor: true });
   return people;
 }
 
@@ -196,9 +210,10 @@ export const personAt = (state, x, y) => streetPeople(state).find((person) => pe
 
 /**
  * Czy z osobą można dziś porozmawiać i dać jej prezent: jest w Sowiogrodzie (sklepikarze otwartych sklepów, Henio,
- * kózki dnia) albo odwiedza dziś farmę (P4b).
+ * kózki dnia, gość na Placu wędrowców — P5a) albo odwiedza dziś farmę (P4b).
  */
 export function friendHere(state, id) {
+  if (FRIENDS[id]?.visitor) return visitorOn(state) === id;
   if (!friendMet(state, id)) return false;
   if (visitorIds(state).includes(id)) return true;
   return FRIENDS[id].species === "kozka" ? streetGoats(state).includes(id) : true;
@@ -329,10 +344,12 @@ export function daysWithoutGift(state, id) {
 }
 
 /** Czy osoba „tęskni za prezentem”: ma płatki i od `DECAY.warn` dni nie dostała prezentu (księga, rozmowa). */
-export const missesGift = (state, id) => Boolean(FRIENDS[id]) && daysWithoutGift(state, id) >= DECAY.warn;
+export const missesGift = (state, id) =>
+  Boolean(FRIENDS[id]) && !FRIENDS[id].visitor && daysWithoutGift(state, id) >= DECAY.warn;
 
 /** Czy przyjaźń osoby już maleje (od 8. dnia bez prezentu — co rano 1 płatek mniej). */
-export const fading = (state, id) => Boolean(FRIENDS[id]) && daysWithoutGift(state, id) > DECAY.calm;
+export const fading = (state, id) =>
+  Boolean(FRIENDS[id]) && !FRIENDS[id].visitor && daysWithoutGift(state, id) > DECAY.calm;
 
 /**
  * Rano (sim/day.js, przed listami): każdy przyjaciel z płatkami, który od ponad `DECAY.calm` dni nie dostał
@@ -377,7 +394,7 @@ export const rewardId = (id, threshold) => `${id}:${threshold}`;
  */
 export function rewardsDue(state) {
   const due = [];
-  for (const who of FRIEND_IDS) {
+  for (const who of PEOPLE_IDS) {
     const flowers = bestFlowersOf(state, who);
     const got = state.friends?.[who]?.got || [];
     for (const threshold of THRESHOLDS) {
@@ -761,7 +778,7 @@ export const farmVisits = (state) => visitsOn(state).map((who) => visitHelp(stat
 // ---------- Wyjątkowe nagrody za 10 kwiatków (etap P4b-2) ----------
 
 /** Kto daje wyjątkową nagrodę `unique` (np. "wozek" → "bartek") albo null. */
-export const uniqueOwner = (unique) => FRIEND_IDS.find((id) => FRIENDS[id].rewards?.[10]?.unique === unique) || null;
+export const uniqueOwner = (unique) => PEOPLE_IDS.find((id) => FRIENDS[id].rewards?.[10]?.unique === unique) || null;
 
 /** Czy wyjątkowa nagroda przyszła już listem (rzeczy i ozdoby zostają na zawsze — także po spadku przyjaźni). */
 export const hasUnique = (state, unique) => {
@@ -838,7 +855,7 @@ export const goatBells = (state) =>
  * przyjaźni (`best`), więc spadek nie zabiera listków (P4c).
  */
 export const leavesOf = (state) =>
-  FRIEND_IDS.reduce((sum, id) => sum + THRESHOLDS.filter((need) => bestFlowersOf(state, id) >= need).length, 0);
+  PEOPLE_IDS.reduce((sum, id) => sum + THRESHOLDS.filter((need) => bestFlowersOf(state, id) >= need).length, 0);
 
 /** Następny próg z nową nagrodą (ponad najlepszą przyjaźń) albo null, gdy wszystkie już były. */
 export const nextThreshold = (state, id) => THRESHOLDS.find((need) => bestFlowersOf(state, id) < need) ?? null;
@@ -916,13 +933,13 @@ export function hintOf(state, id, day = state.day) {
  * z najlepszej przyjaźni (`best`), więc spadek nie zabiera osiągnięć; płatki — obecne.
  */
 export function friendsSummary(state) {
-  const ids = FRIEND_IDS.filter((id) => bestPetalsOf(state, id) > 0);
+  const ids = PEOPLE_IDS.filter((id) => bestPetalsOf(state, id) > 0);
   return {
-    friends: FRIEND_IDS.filter((id) => bestFlowersOf(state, id) >= THRESHOLDS[THRESHOLDS.length - 1]).length,
+    friends: PEOPLE_IDS.filter((id) => bestFlowersOf(state, id) >= THRESHOLDS[THRESHOLDS.length - 1]).length,
     known: ids.length,
     leaves: leavesOf(state),
-    petals: FRIEND_IDS.reduce((sum, id) => sum + petalsOf(state, id), 0),
-    gifts: FRIEND_IDS.reduce((sum, id) => sum + count(state.friends?.[id]?.gifts), 0),
+    petals: PEOPLE_IDS.reduce((sum, id) => sum + petalsOf(state, id), 0),
+    gifts: PEOPLE_IDS.reduce((sum, id) => sum + count(state.friends?.[id]?.gifts), 0),
   };
 }
 

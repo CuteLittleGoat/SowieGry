@@ -243,6 +243,125 @@ export const DIALOGUES = Object.freeze({
       zima: "Zimą lepimy dwa bałwany — jeden dla siostry.",
     }),
   }),
+  // Wędrowni goście (etap P5a, Analiza 9 rozdz. 10.7) — bez urodzin (nie obchodzą ich w Sowiogrodzie).
+  wieslaw: Object.freeze({
+    levels: Object.freeze([
+      Object.freeze([
+        "Dzień dobry! Kret Wiesław, wędrowny kupiec. Znamy się z kopalni?",
+        "Ach, słońce! Muszę przetrzeć okularki.",
+      ]),
+      Object.freeze(["Miło znów Cię widzieć, Sówko!", "Mój wózek zjeździł wszystkie korytarze pod Sowiogrodem."]),
+      Object.freeze([
+        "Dla Ciebie zawsze znajdę coś błyszczącego na wózku.",
+        "Opowiem Ci o skarbach, o których nikt nie wie… ciii!",
+      ]),
+      Object.freeze([
+        "Moja najlepsza przyjaciółka spod ziemi i nad ziemią!",
+        "Gdy przyjeżdżam do Sowiogrodu, najpierw szukam Ciebie.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną ziemia jest miękka — kopie się jak w maśle!",
+      lato: "Latem na powierzchni za jasno. Dobrze, że mam okularki.",
+      jesien: "Jesienią w lesie pełno grzybów. Kret zawsze wie, gdzie szukać!",
+      zima: "Zimą pod ziemią jest cieplej niż na ulicy. Brr!",
+    }),
+  }),
+  bazyli: Object.freeze({
+    levels: Object.freeze([
+      Object.freeze([
+        "Dzień dobry! Borsuk Bazyli, pszczelarz. Nie bój się — pszczoły w kapeluszu są grzeczne.",
+        "Bzzz… to nie ja, to pszczoły!",
+      ]),
+      Object.freeze([
+        "O, Sówka! Pszczoły Cię poznają — zobacz, jak brzęczą.",
+        "W kwiatach z Twojej farmy pszczoły aż tańczą.",
+      ]),
+      Object.freeze([
+        "Moje pszczoły zrobiłyby dla Ciebie najsłodszy miód na świecie.",
+        "Lubię nasze rozmowy — są słodkie jak plaster miodu.",
+      ]),
+      Object.freeze(["Moja najsłodsza przyjaciółka! Bzzz!", "Gdyby przyjaźń była miodem, mielibyśmy go całą beczkę."]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosna! Pszczoły budzą się i lecą do pierwszych kwiatów.",
+      lato: "Latem pszczoły pracują od świtu. Ja wolę drzemkę w cieniu.",
+      jesien: "Jesienią zbieram ostatni miód — z wrzosu, najciemniejszy.",
+      zima: "Zimą pszczoły śpią w ulu, przytulone w kulkę. Ja też bym chciał!",
+    }),
+  }),
+  aurora: Object.freeze({
+    levels: Object.freeze([
+      Object.freeze([
+        "Dzień dobry! Aurora, sowa-podróżniczka. Przyleciałam zza siedmiu mórz!",
+        "Jaki uroczy port! Dodam go do mojej mapy.",
+      ]),
+      Object.freeze([
+        "Sówka! Opowiedzieć Ci o lodowych górach na północy?",
+        "Na moim plecaku jest już naklejka z Sowiogrodu.",
+      ]),
+      Object.freeze([
+        "Z żadnego portu nie wyjeżdżam tak niechętnie jak stąd.",
+        "Gdy lecę nad chmurami, myślę o Twojej farmie.",
+      ]),
+      Object.freeze(["Najlepsza przyjaciółka z całej mojej podróży!", "Kiedyś polecimy razem dookoła świata, Sówko."]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną wracają ptaki z ciepłych krajów — mijałam je po drodze!",
+      lato: "Latem jest mi gorąco w moich śnieżnych piórkach. Uff!",
+      jesien: "Jesienią lecę za żurawiami na południe.",
+      zima: "Zima! Śnieg przypomina mi dom na dalekiej północy.",
+    }),
+  }),
+  fryderyk: Object.freeze({
+    levels: Object.freeze([
+      Object.freeze(["Cyk-cyk! Świerszcz Fryderyk, grajek. Zagrać coś?", "Dzień dobry! Stroję właśnie skrzypki."]),
+      Object.freeze([
+        "Sówka! Ułożyłem o Tobie piosenkę — na razie jedną zwrotkę.",
+        "Twoja farma ma swój rytm: stuk motyki, plusk konewki…",
+      ]),
+      Object.freeze([
+        "Zagram Ci dziś najpiękniejszą melodię z mojego futerału.",
+        "Z Tobą każda piosenka brzmi weselej.",
+      ]),
+      Object.freeze([
+        "Moja najlepsza słuchaczka i przyjaciółka! Cyk-cyk!",
+        "Piosenka o Sówce ma już dziesięć zwrotek!",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną gram cicho, żeby nie obudzić pąków.",
+      lato: "Lato to pora świerszczy! Gram co wieczór do późna.",
+      jesien: "Jesienią liście szeleszczą do taktu moich skrzypek.",
+      zima: "Zimą gram w ciepłych kuchniach — za kubek herbaty.",
+    }),
+  }),
+  gabrysia: Object.freeze({
+    levels: Object.freeze([
+      Object.freeze([
+        "Dzień dobry! Sroka Gabrysia — ozdoby, błyskotki, cudeńka!",
+        "Ojej, ale błyszczy Ci się dziobek w słońcu!",
+      ]),
+      Object.freeze([
+        "Sówka! Mam dla Ciebie nowinki z całej okolicy.",
+        "Błyskotki z mojego kramu pasują do Twojego domku.",
+      ]),
+      Object.freeze([
+        "Najładniejsze cudeńka zawsze odkładam z myślą o Tobie.",
+        "Ty błyszczysz bardziej niż wszystkie moje kryształy!",
+      ]),
+      Object.freeze([
+        "Moja najcenniejsza przyjaciółka — cenniejsza niż złoto!",
+        "Cała moja kolekcja nie jest warta tyle, co nasza przyjaźń.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną krople rosy błyszczą jak brylanciki!",
+      lato: "Latem słońce odbija się w morzu — tyle blasku naraz!",
+      jesien: "Jesienią kasztany błyszczą jak polerowane guziki.",
+      zima: "Zimą sople lodu wiszą jak kryształowe kolczyki.",
+    }),
+  }),
 });
 
 // Listy od przyjaciół z nagrodami za kwiatki (etap P4a; Analiza 9, rozdz. 10.4): przychodzą rano (karta „Poranek”)
@@ -419,11 +538,40 @@ const TEN_LETTERS = Object.freeze({
     "zielony",
   ),
 });
-export const FRIEND_LETTERS = Object.freeze(
-  Object.fromEntries(
+// Listy od wędrownych gości (etap P5a): za 2 kwiatki — list z prezentem (pozostałe progi gości — w kolejnych etapach).
+const VISITOR_LETTERS = Object.freeze({
+  wieslaw: Object.freeze({
+    2: Object.freeze({
+      text: "Kochana Sówko! Piszę spod ziemi, przy świetle latarki. W kopercie trochę miedzianej rudy z mojego wózka — przyda się w Kuźni. Do zobaczenia na Placu wędrowców!",
+    }),
+  }),
+  bazyli: Object.freeze({
+    2: Object.freeze({
+      text: "Droga Sówko! Pszczoły przesyłają Ci brzęczące pozdrowienia. W kopercie nasiona lawendy — posiej je latem, a moje pszczoły na pewno przylecą w odwiedziny. Bzzz!",
+    }),
+  }),
+  aurora: Object.freeze({
+    2: Object.freeze({
+      text: "Sówko! Pozdrowienia z dalekiej podróży! W kopercie nasiona pitai — smoczego owocu z gorących krajów. Rośnie w szklarni. Ściskam skrzydłem!",
+    }),
+  }),
+  fryderyk: Object.freeze({
+    2: Object.freeze({
+      text: "Droga Sówko! Ułożyłem o Tobie piosenkę i gram ją w każdym miasteczku. W kopercie złoty nawóz — niech Twoje grządki rosną do taktu! Cyk-cyk!",
+    }),
+  }),
+  gabrysia: Object.freeze({
+    2: Object.freeze({
+      text: "Sówko! Znalazłam dwa różowe kryształy — błyszczą jak Twój uśmiech, więc są dla Ciebie. Tylko nie oddawaj ich nikomu innemu!",
+    }),
+  }),
+});
+export const FRIEND_LETTERS = Object.freeze({
+  ...Object.fromEntries(
     Object.entries(BASE_LETTERS).map(([id, base]) => [
       id,
       Object.freeze({ ...base, 8: EIGHT_LETTERS[id], ...(TEN_LETTERS[id] ? { 10: TEN_LETTERS[id] } : {}) }),
     ]),
   ),
-);
+  ...VISITOR_LETTERS,
+});

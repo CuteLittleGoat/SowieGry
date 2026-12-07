@@ -85,6 +85,7 @@ import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
+import { visitorOn, visitsBetween } from "./sim/visitors.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -760,6 +761,10 @@ function useObject(object) {
   } else if (object.kind === "stall") {
     // W dzień festynu (raz na porę roku) stragan zamienia się w stoisko festynu — z przejściem do targu.
     openMarket();
+  } else if (object.kind === "kram") {
+    // Wóz wędrownego gościa na Placu wędrowców (etap P5a): kram gościa.
+    const guest = visitorOn(state);
+    if (guest) friendSheets.kram(guest);
   } else if (object.kind === "whale") {
     // Etap 3 (P2): stuknięcie Henia w wodzie — rozmowa (z przyciskiem „Targ”); stragan — targ jak dotąd.
     friendSheets.talkTo("henio");
@@ -2545,6 +2550,13 @@ window.SowiaFarma = Object.freeze({
   streetMarks: () => streetMarks(state),
   /** Odwiedziny na farmie (etap P4b): goście dziś na farmie (z kafelkami). */
   farmVisitors: () => farmVisitors(state),
+  /** Wędrowni goście (etap P5a): kto jest dziś na Placu wędrowców (null — nikt), wizyty w dniach od–do, kram gościa. */
+  wanderer: () => visitorOn(state),
+  visits: (fromDay, toDay) => visitsBetween(state.seed, fromDay, toDay).map((visit) => ({ ...visit })),
+  kram: () => {
+    const guest = visitorOn(state);
+    return Boolean(guest && friendSheets.kram(guest));
+  },
   friends: () => JSON.parse(JSON.stringify(state.friends || {})),
   /** Nagrody za przyjaźń (etap 3, P4a): płatki dla osoby (jak z rozmów i prezentów), tablica ogłoszeń, sklep. */
   befriend: (id, petals) => {

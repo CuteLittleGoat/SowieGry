@@ -47,7 +47,8 @@ import {
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
 import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
-import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon } from "./friend-icons.js";
+import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon, wagonIcon } from "./friend-icons.js";
+import { visitsBetween } from "../sim/visitors.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
@@ -59,10 +60,12 @@ import {
   helperGoatMorningText,
   morningLines,
   nextBirthdaysText,
+  nextVisitorsText,
   requestMorningText,
   requestText,
   sleepSummary,
   tileInfo,
+  wandererLines,
 } from "./texts.js";
 
 export function el(tag, className = "", text = "") {
@@ -235,6 +238,14 @@ export function createSheets(ctx) {
       const icon = el("span", "farma-line-icon farma-svg");
       icon.innerHTML = line.icon === "balloon" ? balloonIcon({ big: true }) : giftIcon({ big: true });
       item.append(icon, el("span", "", line.text));
+      list.append(item);
+    }
+    // Wędrowni goście (etap P5a): kto jest na Placu wędrowców, kto jutro przyjeżdża (ikonka wozu SVG).
+    for (const line of wandererLines(state)) {
+      const item = el("li", "farma-wanderer-line");
+      item.dataset.wanderer = line.id;
+      item.dataset.when = line.when;
+      item.append(svgSpan(wagonIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", line.text));
       list.append(item);
     }
     // Listy od przyjaciół (jedna linijka na osobę: „Poczta: 2 listy od Klementyny!”) i nowa prośba na tablicy
@@ -493,6 +504,8 @@ export function createSheets(ctx) {
     content.append(el("p", "farma-note", `🎪 ${festival}`));
     const grid = el("ol", "farma-calendar-grid");
     grid.setAttribute("aria-label", `${SEASON_NAMES[season]}: dni 1–${SEASON_DAYS}`);
+    const seasonStart = state.day - seasonDay + 1;
+    const visits = visitsBetween(state.seed, seasonStart, seasonStart + SEASON_DAYS - 1);
     for (let day = 1; day <= SEASON_DAYS; day += 1) {
       const cell = el("li", "farma-calendar-day", String(day));
       if (day < seasonDay) cell.classList.add("is-past");
@@ -517,6 +530,19 @@ export function createSheets(ctx) {
         balloon.innerHTML = balloonIcon();
         cell.append(balloon);
       }
+      // Wędrowni goście (etap P5a): wóz w rogu dnia, imię w podpowiedzi.
+      const visit = visits.find(
+        (item) => item.from <= state.day - seasonDay + day && item.to >= state.day - seasonDay + day,
+      );
+      if (visit) {
+        cell.classList.add("is-visitor");
+        cell.dataset.visitor = visit.who;
+        const name = `Plac wędrowców: ${FRIENDS[visit.who].name}`;
+        cell.title = cell.title ? `${cell.title} · ${name}` : name;
+        const wagon = el("span", "farma-calendar-wagon");
+        wagon.innerHTML = wagonIcon();
+        cell.append(wagon);
+      }
       grid.append(cell);
     }
     content.append(grid);
@@ -526,6 +552,14 @@ export function createSheets(ctx) {
       const line = el("p", "farma-note farma-calendar-birthdays");
       line.innerHTML = balloonIcon();
       line.append(el("span", "", upcoming));
+      content.append(line);
+    }
+    // Najbliżsi wędrowni goście (etap P5a).
+    const guests = nextVisitorsText(state);
+    if (guests) {
+      const line = el("p", "farma-note farma-calendar-visitors");
+      line.innerHTML = wagonIcon();
+      line.append(el("span", "", guests));
       content.append(line);
     }
     content.append(
