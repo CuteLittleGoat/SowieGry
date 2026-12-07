@@ -17,7 +17,7 @@ import { SUNNY_BONUS } from "../data/upgrades.js";
 import { coords, indexAt, syncAreas, tilesOf } from "./areas.js";
 import { countOf, deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
-import { friendLetters, refreshRequest } from "./friends.js";
+import { friendLetters, friendsDecay, refreshRequest } from "./friends.js";
 import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
@@ -161,6 +161,10 @@ export function morning(state, { cozy = false, first = false } = {}) {
       events.push({ type: "letter", id: letter.id });
     }
   }
+  // Etap 3 (P4c): spadek przyjaźni — tydzień bez prezentu, potem co rano 1 płatek mniej (przed prośbą na tablicy,
+  // bo prośby i zniżki liczą się z obecnych kwiatków). Nie na starcie farmy.
+  const decay = first ? null : friendsDecay(state);
+  if (decay) events.push(decay);
   // Etap 3 (P4a): listy od przyjaciół za 2 / 4 / 6 kwiatków (prezent, zniżka, prośby), potem prośba na tablicy.
   events.push(...friendLetters(state));
   const request = refreshRequest(state);

@@ -35,6 +35,15 @@ Pracu — daleko” była tym samym obrazkiem co kraina Łąka; w lesie były zn
 pilnuje, żeby dwie karty nie pokazywały tego samego. **Do decyzji:** Złota różdżka (ID 14023) wygląda w grze dokładnie
 jak Różdżka z gałązki (ID 14012) — mogę jej dać złoty kolor i gwiazdkę na czubku; wystarczy polecenie.
 
+**2026-12-07 — Sowia Farma, przyjaźnie P4c: spadek przyjaźni** (Twoja decyzja: przyjaźń maleje bez prezentów). Przez
+**tydzień** po prezencie nic się nie dzieje, potem bez prezentu **co rano 1 płatek mniej** — karta „Poranek”: „Dawno
+bez prezentu: Klementyna — 1 płatek przyjaźni mniej. Prezent zatrzyma spadek.” Po 5 dniach bez prezentu rozmowa
+i księga mówią „Klementyna tęskni za prezentem”. Każdy prezent (nawet nielubiany) zatrzymuje spadek, codzienna rozmowa
+go wyrównuje. Nic zdobytego nie ginie: listy i nagrody nie przychodzą drugi raz, listki i przyszłe osiągnięcia liczą
+się z najlepszej przyjaźni. Zniżki (i +5% u Henia) oraz prośby działają przy obecnych 4 / 6 kwiatkach — po spadku
+czekają (fioletowa notka w sklepie i w księdze „…wróci przy 4 kwiatkach”). Po aktualizacji tydzień spokoju liczy się od
+dnia pierwszego wczytania, więc nikt nie traci płatków od razu. Następny etap: P4b (nagrody za 8 i 10 kwiatków).
+
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według
 [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md). Zadanie 9.5 zamknięte według Twoich decyzji (punkt 3.1): sprzątanie

@@ -46,12 +46,13 @@ import {
 } from "../sim/economy.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
-import { birthdayFriends, deliverRequest, sellBonus, shopDiscount } from "../sim/friends.js";
+import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
 import { balloonIcon, flowerIcon, giftIcon, heartIcon, letterIcon } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
   dayLabel,
+  decayMorningText,
   forecastDays,
   friendLetterCards,
   morningLines,
@@ -88,10 +89,23 @@ export function strikeFull(node, full) {
   return node;
 }
 
-/** Notka nad listą sklepu: zniżka albo lepsza cena od przyjaciela (serduszko SVG). → węzeł albo null. */
+/**
+ * Notka nad listą sklepu: zniżka albo lepsza cena od przyjaciela (serduszko SVG). Po spadku przyjaźni (P4c) — że
+ * nagroda wróci przy 4 kwiatkach (paczuszka SVG, `data-waiting`). → węzeł albo null.
+ */
 export function perkNote(state, shopId, { sells = false } = {}) {
   const perk = sells ? sellBonus(state, shopId) : shopDiscount(state, shopId);
-  if (!perk) return null;
+  if (!perk) {
+    const waiting = perkWaiting(state, shopId, { sells });
+    if (!waiting) return null;
+    const note = el("p", "farma-note farma-perk is-waiting");
+    note.dataset.waiting = waiting.who;
+    const text = sells
+      ? `${FRIENDS[waiting.who].short} znów zapłaci ${waiting.percent}% więcej za plony, gdy przyjaźń wróci do ${waiting.need} kwiatków.`
+      : `Zniżka od ${FRIEND_GENITIVE[waiting.who]} (${waiting.percent}%) wróci przy ${waiting.need} kwiatkach przyjaźni.`;
+    note.append(svgSpan(giftIcon()), el("span", "", text));
+    return note;
+  }
   const note = el("p", "farma-note farma-perk");
   note.dataset[sells ? "bonus" : "discount"] = perk.who;
   const text = sells
@@ -231,6 +245,16 @@ export function createSheets(ctx) {
         svgSpan(letterIcon({ big: true }), "farma-line-icon farma-svg"),
         el("span", "", `Poczta: ${what} od ${FRIEND_GENITIVE[who]}!`),
       );
+      list.append(item);
+    }
+    // Spadek przyjaźni (etap P4c): jedna linijka na wszystkie osoby, które dziś straciły płatek.
+    for (const event of events) {
+      if (event.type !== "friendDecay") continue;
+      const text = decayMorningText(event);
+      if (!text) continue;
+      const item = el("li", "farma-decay-line");
+      item.dataset.decay = event.who.join(" ");
+      item.append(svgSpan(giftIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", text));
       list.append(item);
     }
     for (const event of events) {

@@ -87,7 +87,8 @@ export function defaultState(seed = newSeed()) {
     adventure: null,
     // Gablota: skamieniałości z kopalni (każda raz).
     fossils: [],
-    // Przyjaźnie (etap 3, Analiza 9, rozdz. 10): { <id>: { petals, talk, gift, gifts, known, got } } — sim/friends.js.
+    // Przyjaźnie (etap 3, Analiza 9, rozdz. 10): { <id>: { petals, talk, gift, gifts, known, got, lastGift, best } }
+    // — sim/friends.js.
     friends: {},
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
@@ -251,7 +252,7 @@ export function loadState(input) {
     abilities: strings([...(Array.isArray(raw.abilities) ? raw.abilities : []), "hoot"]),
     adventure: normalizeAdventure(raw.adventure),
     fossils: strings(raw.fossils),
-    friends: normalizeFriends(raw.friends),
+    friends: normalizeFriends(raw.friends, day),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,

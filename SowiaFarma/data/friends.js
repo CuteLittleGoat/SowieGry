@@ -34,6 +34,9 @@ export const PETALS = Object.freeze({
   festival: 3,
 });
 export const BIRTHDAY_MULTIPLIER = 2;
+// Spadek przyjaźni (etap P4c, Analiza 9, rozdz. 10.2a): przez `calm` dni po prezencie nic nie maleje, potem
+// −`petals` płatek każdego ranka (do 0 i do prezentu); po `warn` dniach bez prezentu — „tęskni za prezentem”.
+export const DECAY = Object.freeze({ calm: 7, petals: 1, warn: 5 });
 // Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
 // narzędzia. W etapie 4 dojdą "danie" i "zagroda", w P5 — "miod" (rozdz. 10.8).
 export const GIFT_KINDS = Object.freeze([

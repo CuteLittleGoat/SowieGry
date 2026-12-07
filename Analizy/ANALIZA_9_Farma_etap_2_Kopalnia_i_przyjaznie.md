@@ -1006,6 +1006,9 @@ wcześniej — np. razem z P3, bo wtedy i tak zmieniam Poranek i kalendarz). Po 
 kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany roślin** (rozdz. 19) — poza etapem 3,
 osobny mały etap, kiedy zechcesz.
 
+**Postęp (2026-12-07):** gotowe i w grze — P1, P2, P3, P4a i **P4c (spadek przyjaźni)**; następny — P4b. Szczegóły
+wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9w.
+
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 
 Wszystkie mają moją rekomendację; **potwierdzone przez właściciela 2026-12-07**: „Jeżeli chodzi o pytania np.

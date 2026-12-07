@@ -19,6 +19,7 @@ import {
   baseKey,
   daysToBirthday,
   dialogueOf,
+  fading,
   flowersOf,
   friendHere,
   friendMet,
@@ -28,7 +29,9 @@ import {
   hasReward,
   isBirthday,
   LETTER_KINDS,
+  missesGift,
   nextThreshold,
+  perkPaused,
   petalsOf,
   reactionOf,
   talk,
@@ -109,10 +112,39 @@ export function thresholdNote(id, result) {
     : `${FRIENDS[id]?.short || ""} ma dla Ciebie nagrodę za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!`;
 }
 
-/** Nagrody już odebrane listem (do księgi): „List z prezentem · Zniżka 10% — Kozi Sklepik”. */
+// Nagrody „na co dzień” (P4c): działają, póki osoba ma tyle kwiatków co próg — po spadku czekają.
+const ONGOING = Object.freeze(["znizka", "prosby"]);
+const ongoing = (id, need) => ONGOING.includes(FRIENDS[id]?.rewards?.[need]?.kind);
+
+/**
+ * Nagrody już odebrane listem i działające (do księgi): „Masz: List z prezentem · Zniżka 10% — Kozi Sklepik”. Zniżka
+ * i prośby po spadku przyjaźni są w `waitingText`.
+ */
 export function perksText(state, id) {
-  const got = [2, 4, 6].filter((need) => hasReward(state, id, need)).map((need) => rewardText(id, need));
+  const got = [2, 4, 6]
+    .filter((need) => hasReward(state, id, need) && !(ongoing(id, need) && perkPaused(state, id, need)))
+    .map((need) => rewardText(id, need));
   return got.length ? `Masz: ${got.join(" · ")}` : "";
+}
+
+/** Nagrody „na co dzień”, które czekają po spadku przyjaźni (P4c): „Zniżka 10% — Kozi Sklepik wróci przy 4 kwiatkach”. */
+export function waitingText(state, id) {
+  const waiting = [4, 6]
+    .filter((need) => ongoing(id, need) && perkPaused(state, id, need))
+    .map((need) => `${rewardText(id, need)} wróci przy ${need} ${plural(need, ["kwiatku", "kwiatkach", "kwiatkach"])}`);
+  return waiting.join(" · ");
+}
+
+/**
+ * „Tęskni za prezentem” (P4c) — po `DECAY.warn` dniach bez prezentu; gdy przyjaźń już maleje (od 8. dnia) — z dopiskiem
+ * o płatku mniej każdego ranka. Pusty, gdy nie tęskni.
+ */
+export function missText(state, id) {
+  if (!missesGift(state, id)) return "";
+  const name = FRIENDS[id].short;
+  return fading(state, id)
+    ? `${name} tęskni za prezentem — bez prezentu co rano 1 płatek przyjaźni mniej.`
+    : `${name} tęskni za prezentem.`;
 }
 
 /** Kiedy Sówka pozna osobę, której sklep jest jeszcze zamknięty. */
@@ -197,6 +229,13 @@ export function createFriendSheets(ctx) {
     bubble.dataset.kind = line.kind;
     if (line.kind === "birthday") bubble.prepend(svgNode(balloonIcon()));
     content.append(head(state, id), bubble);
+    // Spadek przyjaźni (P4c): ostrzeżenie zawczasu, póki dziś nie było prezentu.
+    const miss = giftedToday(state, id) ? "" : missText(state, id);
+    if (miss) {
+      const note = el("p", "farma-note farma-miss");
+      note.append(svgNode(giftIcon()), el("span", "", miss));
+      content.append(note);
+    }
     if (result.first) {
       const gain = el("p", "farma-talk-gain");
       gain.append(
@@ -427,6 +466,13 @@ export function createFriendSheets(ctx) {
       today.textContent =
         friend.species === "kozka" ? "Dziś w Sowiogrodzie — porozmawiaj!" : `Dziś: ${friend.place} — porozmawiaj!`;
     text.append(today);
+    // Spadek przyjaźni (P4c): „tęskni za prezentem” (paczuszka SVG).
+    const miss = giftedToday(state, id) ? "" : missText(state, id);
+    if (miss) {
+      const note = el("span", "farma-note farma-friend-miss");
+      note.append(svgNode(giftIcon()), el("span", "", miss));
+      text.append(note);
+    }
     // Odkryte gusta (P3): ulubione — miejsce na każdą („?” — nieodkryta), lubiane i nielubiane — odkryte albo „?”.
     const tastes = tastesOf(state, id);
     const box = el("div", "farma-friend-tastes");
@@ -434,13 +480,17 @@ export function createFriendSheets(ctx) {
     text.append(box);
     const perks = perksText(state, id);
     if (perks) text.append(el("span", "farma-note farma-friend-perks", perks));
+    const waiting = waitingText(state, id);
+    if (waiting) text.append(el("span", "farma-note farma-friend-waiting", waiting));
     const next = nextThreshold(state, id);
     text.append(
       el(
         "span",
         "farma-note",
         next === null
-          ? "Pełna przyjaźń — 10 kwiatków!"
+          ? flowersOf(state, id) >= MAX_FLOWERS
+            ? "Pełna przyjaźń — 10 kwiatków!"
+            : "Wszystkie nagrody już są — prezenty utrzymają przyjaźń."
           : `Przy ${next} ${plural(next, ["kwiatku", "kwiatkach", "kwiatkach"])}: ${rewardText(id, next)}`,
       ),
     );
@@ -456,7 +506,7 @@ export function createFriendSheets(ctx) {
       el(
         "p",
         "farma-note",
-        "Rozmawiaj z mieszkańcami Sowiogrodu codziennie — każda rozmowa to płatek, a 5 płatków to kwiatek przyjaźni. Płatki dają też zamówienia z tablicy i festyny.",
+        "Rozmawiaj z mieszkańcami Sowiogrodu codziennie — każda rozmowa to płatek, a 5 płatków to kwiatek przyjaźni. Płatki dają też zamówienia z tablicy i festyny. Pamiętaj o prezentach: po tygodniu bez prezentu przyjaźń co rano maleje o płatek.",
       ),
     );
     const list = el("ul", "farma-friend-list");

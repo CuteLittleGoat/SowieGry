@@ -3,7 +3,7 @@
 // językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
 import { FRIEND_LETTERS } from "../data/dialogues.js";
-import { FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
+import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { itemInfo } from "../data/items.js";
 import { letterById } from "../data/letters.js";
@@ -104,6 +104,21 @@ export function requestMorningText(state, event) {
   const request = state.town.request;
   if (!request || request.id !== event.id || !FRIENDS[request.who]) return "";
   return `Na tablicy ogłoszeń w Sowiogrodzie prośba od ${FRIEND_GENITIVE[request.who]}: ${request.count} × ${itemInfo(request.item).name}.`;
+}
+
+/**
+ * Linijka Poranka o spadku przyjaźni (zdarzenie `friendDecay`, etap P4c): „Dawno bez prezentu: Klementyna, Bartek —
+ * po 1 płatku mniej.” (jedna osoba — „… — 1 płatek przyjaźni mniej.”). Pusty bez osób z katalogu.
+ */
+export function decayMorningText(event) {
+  const names = (event?.who || []).filter((id) => FRIENDS[id]).map((id) => FRIENDS[id].short);
+  if (!names.length) return "";
+  const petals = event.petals || DECAY.petals;
+  const less =
+    names.length > 1
+      ? `po ${petals} ${plural(petals, ["płatku", "płatki", "płatków"])} mniej`
+      : `${petals} ${plural(petals, ["płatek", "płatki", "płatków"])} przyjaźni mniej`;
+  return `Dawno bez prezentu: ${names.join(", ")} — ${less}. Prezent zatrzyma spadek.`;
 }
 
 /** „Najbliższe urodziny: …” pod kalendarzem w chatce (etap P3) — dwie najbliższe; pusty, gdy Sówka nikogo nie zna. */

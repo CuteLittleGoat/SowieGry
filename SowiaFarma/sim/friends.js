@@ -3,10 +3,13 @@
 // za zamówienia z tablicy i festyn, progi nagród z identyfikatorami (nagrody „z zaległością”), listki do Sowiego
 // Drzewka, kózki na ulicy (los z ziarnem dnia) i normalizacja pola zapisu `friends`.
 //
-// Zapis: `state.friends = { <id>: { petals, talk, gift, gifts, known, got } }` — `petals` 0–50 (nigdy nie maleją),
-// `talk` / `gift` — dzień ostatniej rozmowy / ostatniego prezentu (raz dziennie), `gifts` — ile prezentów dostał(a),
-// `known` — podarowane rzeczy (klucz bez jakości; księga pokazuje przy nich odkrytą reakcję), `got` — odebrane
-// nagrody ("<id>:<próg>"). Osoby spoza katalogu (np. wędrowcy z nowszej wersji gry) zostają w zapisie bez zmian.
+// Zapis: `state.friends = { <id>: { petals, talk, gift, gifts, known, got, lastGift, best } }` — `petals` 0–50
+// (od P4c maleją bez prezentów — `friendsDecay`), `talk` / `gift` — dzień ostatniej rozmowy / ostatniego prezentu
+// (raz dziennie), `gifts` — ile prezentów dostał(a), `known` — podarowane rzeczy (klucz bez jakości; księga pokazuje
+// przy nich odkrytą reakcję), `got` — odebrane nagrody ("<id>:<próg>"), `lastGift` — dzień, od którego liczy się
+// tydzień spokoju (ostatni prezent; przed pierwszym — dzień pierwszych płatków albo pierwszego wczytania wersji z P4c),
+// `best` — najwięcej płatków kiedykolwiek (z niego listki, nagrody jednorazowe i osiągnięcia). Osoby spoza katalogu
+// (np. wędrowcy z nowszej wersji gry) zostają w zapisie bez zmian.
 //
 // Wszystkie płatki przechodzą przez jedną funkcję `befriend` — w etapie 4 tą samą drogą przyjdą płatki za kosze
 // z praniem i dania (furtka, rozdz. 10.8).
@@ -15,6 +18,7 @@ import { SEASONS, SEASON_DAYS, YEAR_DAYS, calendarOf } from "../config.js";
 import { DIALOGUES, FRIEND_LEVELS, WEATHER_LINES } from "../data/dialogues.js";
 import {
   BIRTHDAY_MULTIPLIER,
+  DECAY,
   FRIENDS,
   FRIEND_IDS,
   GIFT_KINDS,
@@ -41,7 +45,7 @@ const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 
-const blank = () => ({ petals: 0, talk: 0, gift: 0, gifts: 0, known: [], got: [] });
+const blank = () => ({ petals: 0, talk: 0, gift: 0, gifts: 0, known: [], got: [], lastGift: 0, best: 0 });
 
 /** Wpis przyjaźni osoby (tworzy pusty, gdy go nie ma). Tylko dla osób z katalogu. */
 export function friendState(state, id) {
@@ -56,6 +60,11 @@ export const petalsOf = (state, id) => count(state.friends?.[id]?.petals);
 export const flowersFrom = (petals) => Math.floor(Math.min(MAX_PETALS, count(petals)) / PETALS_PER_FLOWER);
 /** Pełne kwiatki osoby (0–10). */
 export const flowersOf = (state, id) => flowersFrom(petalsOf(state, id));
+/** Najwięcej płatków osoby kiedykolwiek (spadek go nie zmniejsza; stare zapisy — co najmniej obecne płatki). */
+export const bestPetalsOf = (state, id) =>
+  Math.min(MAX_PETALS, Math.max(count(state.friends?.[id]?.best), petalsOf(state, id)));
+/** Najwięcej pełnych kwiatków osoby kiedykolwiek — listki, nagrody jednorazowe, osiągnięcia (P4c). */
+export const bestFlowersOf = (state, id) => flowersFrom(bestPetalsOf(state, id));
 /** Osoba po nazwie skróconej („Flora”) — gospodarze festynów w data/npcs.js mają imiona, nie identyfikatory. */
 export const friendByName = (name) => FRIEND_IDS.find((id) => FRIENDS[id].short === name) || null;
 
@@ -69,9 +78,15 @@ export function befriend(state, id, petals, why = "") {
   const entry = friendState(state, id);
   const before = Math.min(MAX_PETALS, count(entry.petals));
   const after = Math.min(MAX_PETALS, before + count(petals));
+  const bestBefore = Math.min(MAX_PETALS, Math.max(count(entry.best), before));
   entry.petals = after;
+  entry.best = Math.max(bestBefore, after);
+  // Tydzień spokoju (P4c) liczy się od pierwszych płatków, gdy jeszcze nie było prezentu.
+  if (!count(entry.lastGift)) entry.lastGift = count(state.day) || 1;
   const flowersBefore = flowersFrom(before);
   const flowers = flowersFrom(after);
+  // Progi nagród — tylko nowe w całej grze (ponad najlepszą przyjaźń); po spadku odrobione kwiatki nie dają ich drugi raz.
+  const bestFlowers = flowersFrom(bestBefore);
   return {
     id,
     why,
@@ -80,7 +95,7 @@ export function befriend(state, id, petals, why = "") {
     after,
     flowers,
     newFlowers: flowers - flowersBefore,
-    thresholds: THRESHOLDS.filter((need) => need > flowersBefore && need <= flowers),
+    thresholds: THRESHOLDS.filter((need) => need > bestFlowers && need <= flowers),
   };
 }
 
@@ -265,6 +280,7 @@ export function giveGift(state, id, key) {
   const petals = giftPetals(id, key, { birthday });
   const entry = friendState(state, id);
   entry.gift = state.day;
+  entry.lastGift = state.day;
   entry.gifts = count(entry.gifts) + 1;
   entry.known = strings([...(entry.known || []), baseKey(key)]);
   return {
@@ -275,6 +291,44 @@ export function giveGift(state, id, key) {
     petals,
     ...befriend(state, id, petals, "prezent"),
   };
+}
+
+// ---------- Spadek przyjaźni (etap P4c, rozdz. 10.2a) ----------
+
+/** Ile dni minęło od dnia, od którego liczy się tydzień spokoju (0 — bez płatków albo bez daty). */
+export function daysWithoutGift(state, id) {
+  const entry = state.friends?.[id];
+  const since = count(entry?.lastGift);
+  if (!since || !petalsOf(state, id)) return 0;
+  return Math.max(0, count(state.day) - since);
+}
+
+/** Czy osoba „tęskni za prezentem”: ma płatki i od `DECAY.warn` dni nie dostała prezentu (księga, rozmowa). */
+export const missesGift = (state, id) => Boolean(FRIENDS[id]) && daysWithoutGift(state, id) >= DECAY.warn;
+
+/** Czy przyjaźń osoby już maleje (od 8. dnia bez prezentu — co rano 1 płatek mniej). */
+export const fading = (state, id) => Boolean(FRIENDS[id]) && daysWithoutGift(state, id) > DECAY.calm;
+
+/**
+ * Rano (sim/day.js, przed listami): każdy przyjaciel z płatkami, który od ponad `DECAY.calm` dni nie dostał
+ * prezentu, traci `DECAY.petals` płatek (najniżej 0). `best`, listy i nagrody zostają. Wpis bez daty (zapis sprzed
+ * P4c) dostaje dzisiejszy dzień i nic nie traci. → zdarzenie { type: "friendDecay", who: [id…], petals } albo null.
+ */
+export function friendsDecay(state) {
+  const who = [];
+  for (const id of FRIEND_IDS) {
+    const entry = state.friends?.[id];
+    if (!isObject(entry) || !count(entry.petals)) continue;
+    entry.best = Math.min(MAX_PETALS, Math.max(count(entry.best), count(entry.petals)));
+    if (!count(entry.lastGift)) {
+      entry.lastGift = count(state.day) || 1;
+      continue;
+    }
+    if (count(state.day) - count(entry.lastGift) <= DECAY.calm) continue;
+    entry.petals = Math.max(0, count(entry.petals) - DECAY.petals);
+    who.push(id);
+  }
+  return who.length ? { type: "friendDecay", who, petals: DECAY.petals } : null;
 }
 
 /** Płatki za zamówienie z tablicy od tej osoby (sim/economy.js, `deliverOrder`). */
@@ -292,13 +346,14 @@ export function festivalPetals(state, hostName) {
 export const rewardId = (id, threshold) => `${id}:${threshold}`;
 
 /**
- * Nagrody do odebrania: każdy osiągnięty próg, którego nagrody nie ma jeszcze w `got` — także progi osiągnięte przed
- * dopisaniem nagrody w nowszej wersji gry („z zaległością”). → [{ id, who, threshold, reward }] (kolejność katalogu).
+ * Nagrody do odebrania: każdy osiągnięty próg (najlepszej przyjaźni — `best`, P4c), którego nagrody nie ma jeszcze
+ * w `got` — także progi osiągnięte przed dopisaniem nagrody w nowszej wersji gry („z zaległością”).
+ * → [{ id, who, threshold, reward }] (kolejność katalogu).
  */
 export function rewardsDue(state) {
   const due = [];
   for (const who of FRIEND_IDS) {
-    const flowers = flowersOf(state, who);
+    const flowers = bestFlowersOf(state, who);
     const got = state.friends?.[who]?.got || [];
     for (const threshold of THRESHOLDS) {
       const reward = FRIENDS[who].rewards?.[threshold];
@@ -359,20 +414,44 @@ export function friendLetters(state) {
   return events;
 }
 
-/** Nagroda za 4 kwiatki (zniżka) spełniająca warunek, już odebrana listem. → { who, percent } albo null. */
-function perk(state, test) {
+/**
+ * Czy nagroda „na co dzień” za próg (4 — zniżka, 6 — prośby; od P4b 8 — odwiedziny) działa: odebrana listem i osoba
+ * ma teraz co najmniej tyle kwiatków (po spadku czeka, aż przyjaźń znów urośnie — P4c).
+ */
+export const perkActive = (state, who, threshold) =>
+  hasReward(state, who, threshold) && flowersOf(state, who) >= threshold;
+
+/** Czy nagroda „na co dzień” za próg czeka po spadku przyjaźni (odebrana, ale kwiatków teraz za mało). */
+export const perkPaused = (state, who, threshold) =>
+  hasReward(state, who, threshold) && flowersOf(state, who) < threshold;
+
+/**
+ * Zniżka za 4 kwiatki spełniająca warunek, już odebrana listem. → { who, percent, active } albo null; `active` —
+ * działa teraz (inaczej czeka, aż przyjaźń znów urośnie do 4 kwiatków).
+ */
+function perkOf(state, test) {
   for (const who of FRIEND_IDS) {
     const reward = FRIENDS[who].rewards?.[4];
-    if (reward?.kind === "znizka" && test(reward) && hasReward(state, who, 4)) return { who, percent: reward.percent };
+    if (reward?.kind === "znizka" && test(reward) && hasReward(state, who, 4))
+      return { who, percent: reward.percent, active: perkActive(state, who, 4) };
   }
   return null;
 }
+const shopTest = (shopId) => (reward) => !reward.sells && reward.shop === shopId;
+const sellTest = (place) => (reward) => Boolean(reward.sells) && reward.shop === place;
+const activeOnly = (found) => (found?.active ? { who: found.who, percent: found.percent } : null);
 
 /** Zniżka w sklepie przyjaciela (10% za Dziupaki — plony i ruda w koszcie bez zmian). → { who, percent } albo null. */
-export const shopDiscount = (state, shopId) => perk(state, (reward) => !reward.sells && reward.shop === shopId);
+export const shopDiscount = (state, shopId) => activeOnly(perkOf(state, shopTest(shopId)));
 
 /** Lepsza cena za plony u przyjaciela (Henio w porcie: +5%). → { who, percent } albo null. */
-export const sellBonus = (state, place) => perk(state, (reward) => Boolean(reward.sells) && reward.shop === place);
+export const sellBonus = (state, place) => activeOnly(perkOf(state, sellTest(place)));
+
+/** Zniżka albo lepsza cena, która czeka po spadku przyjaźni (notka w sklepie). → { who, percent, need: 4 } albo null. */
+export function perkWaiting(state, shopId, { sells = false } = {}) {
+  const found = perkOf(state, sells ? sellTest(shopId) : shopTest(shopId));
+  return found && !found.active ? { who: found.who, percent: found.percent, need: 4 } : null;
+}
 
 /** Cena po zniżce: pełne Dziupaki (zaokrąglenie), co najmniej 1; bez zniżki — bez zmian. */
 export const discounted = (price, discount) =>
@@ -410,9 +489,12 @@ export function requestOptions(state, who) {
 /** Wartość jednej sztuki do nagrody za prośbę: plon — cena bazowa, ruda i kryształ — `REQUEST_VALUE`. */
 export const requestValue = (key) => REQUEST_VALUE[key] ?? plantById(String(key).split(":")[1])?.sell ?? 0;
 
-/** Kto może poprosić: osoby po liście za 6 kwiatków, które mają dziś o co (kolejność katalogu). */
+/**
+ * Kto może poprosić: osoby po liście za 6 kwiatków, które mają teraz co najmniej 6 kwiatków (P4c) i dziś o co
+ * (kolejność katalogu).
+ */
 export const requestFriends = (state) =>
-  FRIEND_IDS.filter((who) => hasReward(state, who, 6) && requestOptions(state, who).length > 0);
+  FRIEND_IDS.filter((who) => perkActive(state, who, 6) && requestOptions(state, who).length > 0);
 
 /** Nowa prośba z ziarnem: osoba, rzecz, 1–3 sztuki, nagroda 2,5 × wartość (co najmniej 30, pełne piątki). */
 export function makeRequest(state, rng) {
@@ -496,12 +578,15 @@ export function deliverRequest(state) {
   };
 }
 
-/** Listki do Sowiego Drzewka: 1 za każdy osiągnięty próg (2 / 4 / 6 / 8 / 10 kwiatków) u każdego przyjaciela. */
+/**
+ * Listki do Sowiego Drzewka: 1 za każdy osiągnięty próg (2 / 4 / 6 / 8 / 10 kwiatków) u każdego przyjaciela — z najlepszej
+ * przyjaźni (`best`), więc spadek nie zabiera listków (P4c).
+ */
 export const leavesOf = (state) =>
-  FRIEND_IDS.reduce((sum, id) => sum + THRESHOLDS.filter((need) => flowersOf(state, id) >= need).length, 0);
+  FRIEND_IDS.reduce((sum, id) => sum + THRESHOLDS.filter((need) => bestFlowersOf(state, id) >= need).length, 0);
 
-/** Następny próg nagrody osoby (albo null przy pełnej przyjaźni). */
-export const nextThreshold = (state, id) => THRESHOLDS.find((need) => flowersOf(state, id) < need) ?? null;
+/** Następny próg z nową nagrodą (ponad najlepszą przyjaźń) albo null, gdy wszystkie już były. */
+export const nextThreshold = (state, id) => THRESHOLDS.find((need) => bestFlowersOf(state, id) < need) ?? null;
 
 /** Za ile dni urodziny osoby (0 — dziś), licząc od dnia `day`. */
 export function daysToBirthday(id, day) {
@@ -571,11 +656,14 @@ export function hintOf(state, id, day = state.day) {
   return createRng(`farma:${state.seed}:${day}:${id}:podpowiedz`).pick(hints);
 }
 
-/** Podsumowanie przyjaźni do profilu (karta w Dziupli, Rekordy, Akademia — etap P6). */
+/**
+ * Podsumowanie przyjaźni do profilu (karta w Dziupli, Rekordy, Akademia — etap P6): pełne przyjaźnie i poznani —
+ * z najlepszej przyjaźni (`best`), więc spadek nie zabiera osiągnięć; płatki — obecne.
+ */
 export function friendsSummary(state) {
-  const ids = FRIEND_IDS.filter((id) => petalsOf(state, id) > 0);
+  const ids = FRIEND_IDS.filter((id) => bestPetalsOf(state, id) > 0);
   return {
-    friends: FRIEND_IDS.filter((id) => flowersOf(state, id) >= THRESHOLDS[THRESHOLDS.length - 1]).length,
+    friends: FRIEND_IDS.filter((id) => bestFlowersOf(state, id) >= THRESHOLDS[THRESHOLDS.length - 1]).length,
     known: ids.length,
     leaves: leavesOf(state),
     petals: FRIEND_IDS.reduce((sum, id) => sum + petalsOf(state, id), 0),
@@ -586,8 +674,10 @@ export function friendsSummary(state) {
 /**
  * Normalizacja pola zapisu `friends`: osoby z katalogu — liczby w granicach (płatki 0–50), listy napisów bez
  * powtórzeń, nagrody tylko tej osoby; osoby spoza katalogu i nieznane pola wpisów — bez zmian („nic nie ginie”).
+ * P4c: `best` — co najmniej obecne płatki; `lastGift` — zapis sprzed P4c z płatkami dostaje dzień `day` (dzień
+ * wczytania), więc nikt nie traci płatków od razu po aktualizacji.
  */
-export function normalizeFriends(raw) {
+export function normalizeFriends(raw, day = 1) {
   const input = isObject(raw) ? raw : {};
   const friends = {};
   for (const [id, value] of Object.entries(input)) {
@@ -596,14 +686,17 @@ export function normalizeFriends(raw) {
       continue;
     }
     if (!isObject(value)) continue;
+    const petals = Math.min(MAX_PETALS, count(value.petals));
     friends[id] = {
       ...value,
-      petals: Math.min(MAX_PETALS, count(value.petals)),
+      petals,
       talk: count(value.talk),
       gift: count(value.gift),
       gifts: count(value.gifts),
       known: strings(value.known),
       got: strings(value.got).filter((reward) => reward.startsWith(`${id}:`)),
+      lastGift: count(value.lastGift) || (petals > 0 ? Math.max(1, count(day)) : 0),
+      best: Math.min(MAX_PETALS, Math.max(count(value.best), petals)),
     };
   }
   return friends;

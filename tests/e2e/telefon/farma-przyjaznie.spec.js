@@ -414,3 +414,79 @@ test("nagrody P4a: listy od przyjaciół w Poranku, zniżka w Kozim Sklepiku, pr
   expect(saved.stats.requests).toBe(1);
   expect(errors).toEqual([]);
 });
+
+test("spadek P4c: tydzień bez prezentu — płatek mniej rano, zniżka czeka, księga i rozmowa przypominają, prezent zatrzymuje", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(15);
+    F.setDay(40);
+    F.setMoney(5000);
+    // Dokładnie 4 kwiatki (20 płatków) z Klementyną — jutro list ze zniżką; ostatni prezent liczy się od dziś (40).
+    F.befriend("klementyna", 20);
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('[data-friend-letter="klementyna:4"]')).toBeVisible();
+  await expect(sheet.locator(".farma-decay-line")).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+
+  // Dzień 48 — ósmy bez prezentu: rano jeden płatek mniej (19 — trzy pełne kwiatki i cztery płatki).
+  await farm(page, () => window.SowiaFarma.setDay(47));
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('.farma-decay-line[data-decay="klementyna"]')).toHaveText(
+    "Dawno bez prezentu: Klementyna — 1 płatek przyjaźni mniej. Prezent zatrzyma spadek.",
+  );
+  expect(await petals(page, "klementyna")).toBe(19);
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+
+  // Kozi Sklepik: zniżka czeka na 4 kwiatki — pełne ceny i notka z paczuszką.
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  await expect(sheet.locator('.farma-perk.is-waiting[data-waiting="klementyna"]')).toHaveText(
+    "Zniżka od Klementyny (10%) wróci przy 4 kwiatkach przyjaźni.",
+  );
+  await expect(sheet.locator(".farma-price-full")).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Księga: „tęskni za prezentem” i zniżka, która czeka; nagroda za 4 kwiatki zostaje (najwyższa przyjaźń — 20).
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  const card = sheet.locator('[data-friend="klementyna"]');
+  await expect(card.locator(".farma-friend-miss")).toHaveText(
+    "Klementyna tęskni za prezentem — bez prezentu co rano 1 płatek przyjaźni mniej.",
+  );
+  await expect(card.locator(".farma-friend-waiting")).toHaveText("Zniżka 10% — Kozi Sklepik wróci przy 4 kwiatkach");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Rozmowa też przypomina (i daje płatek — 20, zniżka wraca); prezent zatrzymuje spadek.
+  expect(await farm(page, () => window.SowiaFarma.talkTo("klementyna"))).toBe(true);
+  await expect(sheet.locator(".farma-miss")).toContainText("Klementyna tęskni za prezentem");
+  expect(await petals(page, "klementyna")).toBe(20);
+  await farm(page, () => window.SowiaFarma.give("plon:salata", 1));
+  expect(await farm(page, () => window.SowiaFarma.gift("klementyna", "plon:salata"))).toBe(true);
+  expect(await petals(page, "klementyna")).toBe(23);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  await expect(sheet.locator('.farma-perk[data-discount="klementyna"]')).toContainText("Zniżka od Klementyny: 10%");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Następny ranek — bez spadku; dzień prezentu i najwyższa przyjaźń w zapisie.
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.getByRole("button", { name: "Do pracy!" })).toBeVisible();
+  await expect(sheet.locator(".farma-decay-line")).toHaveCount(0);
+  expect(await petals(page, "klementyna")).toBe(23);
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      const entry = doc?.state ? JSON.parse(doc.state).friends?.klementyna : null;
+      return entry ? { petals: entry.petals, lastGift: entry.lastGift, best: entry.best } : null;
+    })
+    .toEqual({ petals: 23, lastGift: 48, best: 23 });
+  expect(errors).toEqual([]);
+});

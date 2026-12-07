@@ -28,6 +28,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P2   | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
 | P3   | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                   | ✅ 2026-12-07                           |
 | P4a  | przyjaźnie — nagrody za 2 / 4 / 6 kwiatków: listy od przyjaciół w Poranku (prezent, zniżka, prośby), zniżki 10% w sklepach i +5% u Henia, prośby przyjaciół na tablicy, „Masz:” w księdze — rozdz. 9v                                                                                                                                                        | ✅ 2026-12-07                           |
+| P4c  | przyjaźnie — spadek bez prezentów: tydzień spokoju po prezencie, potem rano −1 płatek (linijka w Poranku), „tęskni za prezentem” od 5. dnia w rozmowie i księdze, zniżki i prośby czekają do odrobienia kwiatków, listki i nagrody z najlepszej przyjaźni — rozdz. 9w                                                                                        | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -81,7 +82,7 @@ SowiaFarma/
   sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
   data/friends.js       przyjaciele (etap 3, P1): 12 osób, urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
   data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a)
-  sim/friends.js        przyjaźnie (P1–P4a): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby), kto stoi na ulicy, dymek dnia
+  sim/friends.js        przyjaźnie (P1–P4c): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
@@ -1150,7 +1151,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   z „Szerokim paskiem” 4) z ikoną przedmiotu (`picture(key)`) i liczbą, plecak (`bagIcon(status)`) z `data-status`
   (`bagStatus`: `ok` / `prawie` / `pelny`) i znaczkiem `.farma-bag-badge` — liczba wolnych miejsc przy „prawie”, „!” przy
   pełnym; `aria-label` „Plecak (wolne miejsca: N)” / „Plecak (pełny)”.
-- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow`; od P3 — urodziny przyjaciół, rozdz. 9u.5; od P4a — listy od przyjaciół i prośba, rozdz. 9v.5 — + karty listów
+- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow`; od P3 — urodziny przyjaciół, rozdz. 9u.5; od P4a — listy od przyjaciół i prośba, rozdz. 9v.5; od P4c — spadek przyjaźni, rozdz. 9w.4 — + karty listów
   z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
   więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (F6: pasek zapełnienia
   `capacity("Plecak", zajęte, pojemność, status)` — napis „Plecak: 7 / 12 miejsc · prawie pełny / · pełny!” i kreska
@@ -3564,7 +3565,7 @@ Podpowiedzi (`hints`) i reakcje (`lines`: ulubiony · lubiany · zwykły · niel
 
 ### 9s.2. Logika (`sim/friends.js` — nowy plik)
 
-Zapis osoby: `{ petals, talk, gift, gifts, known, got }` — `petals` 0–50 (nigdy nie maleją), `talk` / `gift` — dzień
+Zapis osoby: `{ petals, talk, gift, gifts, known, got }` (od P4c także `lastGift` i `best` — rozdz. 9w) — `petals` 0–50 (w P1–P4a nigdy nie malały; od P4c maleją bez prezentów), `talk` / `gift` — dzień
 ostatniej rozmowy / ostatniego prezentu, `gifts` — liczba prezentów, `known` — podarowane rzeczy (klucz bez jakości),
 `got` — odebrane nagrody. Funkcje:
 
@@ -4126,6 +4127,104 @@ pogrubiony, margines 4 px pod spodem), `.farma-request .farma-items` (bez margin
 - Kilka listów od jednej osoby tego samego ranka (np. po festynie) — jedna linijka „Poczta: 2 listy od …!”, a pod nią
   wszystkie karty.
 
+## 9w. Spadek przyjaźni bez prezentów (etap P4c etapu 3, 2026-12-07)
+
+Decyzja właściciela (Analiza 9, rozdz. 10.2a): przyjaźń z czasem maleje, jeśli Sówka nie daje prezentów — prezenty
+mają sens przez całą grę, nie tylko do 10 kwiatków. Zasada: **tydzień spokoju** po prezencie, potem **co rano
+1 płatek mniej** (do 0 albo do prezentu). Rozmowy dalej dają płatek — codzienna rozmowa równoważy spadek, ale nie
+buduje przyjaźni. Nagrody już zdobyte zostają: listy, listki do Sowiego Drzewka, osiągnięcia i nagrody jednorazowe
+liczą się z **najlepszej przyjaźni** (`best`), a nagrody „na co dzień” (zniżka za 4 kwiatki, prośby za 6) **czekają**,
+aż przyjaźń znów urośnie do progu.
+
+### 9w.1. Dane (`data/friends.js`)
+
+`DECAY = Object.freeze({ calm: 7, petals: 1, warn: 5 })` (po `BIRTHDAY_MULTIPLIER`): `calm` — dni bez spadku liczone
+od `lastGift`, `petals` — ile płatków ubywa rano, `warn` — od ilu dni bez prezentu osoba „tęskni za prezentem”.
+
+### 9w.2. Logika (`sim/friends.js`)
+
+- Wpis osoby (`blank()`): nowe pola `lastGift: 0` (dzień, od którego liczy się tydzień spokoju) i `best: 0`
+  (najwięcej płatków kiedykolwiek, 0–50).
+- `bestPetalsOf(state, id)` = `min(50, max(best, petals))`; `bestFlowersOf(state, id)` = `flowersFrom(bestPetalsOf)`.
+- `befriend` — `bestBefore = min(50, max(best, before))`, po dodaniu `best = max(bestBefore, after)`; gdy `lastGift`
+  jest 0 — `lastGift = day` (tydzień spokoju od pierwszych płatków). `thresholds` — progi `need > flowersFrom(bestBefore)
+&& need ≤ flowers` (odrobione po spadku kwiatki nie zapowiadają nagrody drugi raz).
+- `giveGift` — także `lastGift = state.day` (każdy prezent, nawet nielubiany z 0 płatków, zatrzymuje spadek).
+- `daysWithoutGift(state, id)` — `max(0, day − lastGift)`; 0, gdy brak `lastGift` albo płatków.
+  `missesGift(state, id)` — osoba z katalogu i `daysWithoutGift ≥ DECAY.warn` (od 5. dnia);
+  `fading(state, id)` — `daysWithoutGift > DECAY.calm` (od 8. dnia — rano już ubywa).
+- **`friendsDecay(state)`** — dla każdej osoby z katalogu (kolejność `FRIEND_IDS`) z wpisem-obiektem i płatkami > 0:
+  `best = min(50, max(best, petals))`; bez `lastGift` (zapis sprzed P4c) — `lastGift = day || 1` i nic nie traci;
+  gdy `day − lastGift > DECAY.calm` — `petals = max(0, petals − DECAY.petals)` i osoba trafia do listy →
+  `{ type: "friendDecay", who: [id…], petals: 1 }` albo `null`. Osoby spoza katalogu (wędrowcy z P5) — bez spadku.
+- `rewardsDue`, `leavesOf`, `nextThreshold` (następny próg **ponad `best`**; `null`, gdy wszystkie były)
+  i `friendsSummary` (`friends` — osoby z `best` ≥ 10 kwiatków, `known` — z `best` > 0; `petals` — obecne) liczą
+  z najlepszej przyjaźni.
+- `perkActive(state, who, threshold)` = `hasReward(…) && flowersOf(state, who) ≥ threshold`; `perkPaused` =
+  `hasReward(…) && flowersOf(…) < threshold`.
+- `perkOf(state, test)` (dawne `perk`) → `{ who, percent, active }`; `shopTest(shopId)`, `sellTest(place)`;
+  `shopDiscount` i `sellBonus` zwracają `{ who, percent }` tylko przy `active` (cena po zniżce tylko wtedy).
+  **`perkWaiting(state, shopId, { sells })`** → `{ who, percent, need: 4 }` dla nagrody odebranej, ale wstrzymanej.
+- `requestFriends` — `perkActive(state, who, 6)` zamiast `hasReward(…, 6)` (nowe prośby tylko od osób, które mają teraz
+  6 kwiatków; prośba już wisząca na tablicy zostaje do końca swojego terminu).
+- `normalizeFriends(raw, day = 1)` — `petals` jak dotąd; `lastGift: count(lastGift) || (petals > 0 ? max(1, day) : 0)`,
+  `best: min(50, max(count(best), petals))`. `state.js`: `loadState` woła `normalizeFriends(raw.friends, day)` (dzień
+  z zapisu) — po aktualizacji nikt nie traci płatków od razu, tydzień spokoju liczy się od dnia wczytania.
+
+### 9w.3. Poranek (`sim/day.js`)
+
+W `morning` po listach Wujka Romana, **przed** `friendLetters` i `refreshRequest` (prośby i zniżki liczą się
+z obecnych kwiatków): `const decay = first ? null : friendsDecay(state); if (decay) events.push(decay);` — nie rano
+pierwszego dnia farmy.
+
+### 9w.4. Interfejs
+
+- `ui/texts.js`: `decayMorningText(event)` — imiona (`FRIENDS[id].short`, osoby z katalogu) złączone „, ”: jedna
+  osoba — „Dawno bez prezentu: Klementyna — 1 płatek przyjaźni mniej. Prezent zatrzyma spadek.”, kilka — „Dawno bez
+  prezentu: Klementyna, Bogna — po 1 płatku mniej. Prezent zatrzyma spadek.” (`plural`); pusty bez osób.
+- `ui/sheets.js`: `morning` — po liniach listów od przyjaciół `li.farma-decay-line` z `data-decay` (identyfikatory
+  oddzielone spacją), ikonka paczuszki `giftIcon({ big: true })` (`farma-line-icon farma-svg`) i tekst.
+  `perkNote(state, shopId, { sells })` — bez działającej nagrody, ale z `perkWaiting`: `p.farma-note.farma-perk.is-waiting`
+  z `data-waiting=<id>`, paczuszka SVG i tekst „Zniżka od Klementyny (10%) wróci przy 4 kwiatkach przyjaźni.”
+  (dopełniacz z `FRIEND_GENITIVE`) albo dla Henia „Henio znów zapłaci 5% więcej za plony, gdy przyjaźń wróci do
+  4 kwiatków.”; ceny bez przekreśleń.
+- `ui/friends.js`: `ONGOING = ["znizka", "prosby"]` (nagrody „na co dzień”); `perksText` pomija nagrodę „na co dzień”
+  z `perkPaused`; **`waitingText(state, id)`** — „Zniżka 10% — Kozi Sklepik wróci przy 4 kwiatkach” (progi 4 i 6,
+  złączone „ · ”); **`missText(state, id)`** — przy `missesGift`: „Klementyna tęskni za prezentem.”, a przy `fading`:
+  „Klementyna tęskni za prezentem — bez prezentu co rano 1 płatek przyjaźni mniej.”; pusty, gdy nie tęskni.
+  - Rozmowa: pod dymkiem (gdy dziś nie było prezentu) `p.farma-note.farma-miss` — paczuszka SVG + `missText`.
+  - Księga: po „Dziś: …” `span.farma-note.farma-friend-miss` (ta sama treść), po „Masz: …”
+    `span.farma-note.farma-friend-waiting` z `waitingText`; gdy `nextThreshold` jest `null`, a kwiatków < 10 —
+    „Wszystkie nagrody już są — prezenty utrzymają przyjaźń.” (przy 10 — jak dotąd „Pełna przyjaźń — 10 kwiatków!”).
+    Wstęp księgi kończy się zdaniem „Pamiętaj o prezentach: po tygodniu bez prezentu przyjaźń co rano maleje o płatek.”
+
+### 9w.5. Style (`style.css`)
+
+`.farma-friend-miss, .farma-miss` (flex, odstęp 6 px, środek, kolor `#7a3b5c`, pogrubiony), `.farma-miss` (margines
+0 0 8 px, wypełnienie 6 × 10 px, zaokrąglenie 12 px, tło `#f3ecfb`), `.farma-friend-waiting` (`#6b5f7a`, kursywa),
+`.farma-perk.is-waiting` (tło `#f3ecfb`, kolor `#6b5f7a`).
+
+### 9w.6. Testy
+
+- `tests/unit/farma-przyjaznie-spadek.test.mjs` (9 testów): stałe `DECAY`; tydzień spokoju, spadek od 8. dnia,
+  „tęskni” od 5. dnia, prezent (także nielubiany) zeruje licznik; dno 0; codzienne rozmowy trzymają przyjaźń w miejscu;
+  progi i listki z `best` (odrobione kwiatki bez drugiej nagrody); zniżka i lepsza cena czekają i wracają
+  (`perkWaiting`); prośby tylko przy obecnych 6 kwiatkach; stare zapisy (`lastGift` z dnia wczytania, `best` ≥
+  płatki); zdarzenie w Poranku (nie pierwszego dnia) i teksty. `farma-przyjaznie.test.mjs` — normalizacja z nowymi
+  polami.
+- E2E `farma-przyjaznie.spec.js` (+1 test, 5 telefonów): dzień 40, 20 płatków u Klementyny → list za 4 kwiatki;
+  dzień 48 — „Dawno bez prezentu: Klementyna — 1 płatek przyjaźni mniej…”, 19 płatków; Kozi Sklepik — notka
+  `is-waiting`, bez przekreśleń; księga — „tęskni za prezentem — …” i „Zniżka 10% — Kozi Sklepik wróci przy
+  4 kwiatkach”; rozmowa — notka i płatek (20), sałata w prezencie (23), zniżka wraca; następny ranek bez spadku;
+  zapis `{ petals: 23, lastGift: 48, best: 23 }` w bazie.
+
+### 9w.7. Odstępstwa od Analizy 9
+
+- Tydzień spokoju liczy się od ostatniego prezentu, a przed pierwszym — od pierwszych płatków (inaczej osoby poznane
+  tylko z rozmów traciłyby płatki od razu); zapisy sprzed P4c — od dnia pierwszego wczytania nowej wersji.
+- „Tęskni za prezentem” — tekst w rozmowie i księdze (bez nowego znaczka nad głową: paczuszka „prezent czeka” już tam
+  jest).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -4412,7 +4511,8 @@ zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `fe
 gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
 **Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
 (2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t; P3 — prezenty i urodziny
-(2026-12-07), rozdz. 9u; P4a — nagrody za 2 / 4 / 6 kwiatków (2026-12-07), rozdz. 9v**; dalej P4b — nagrody za 8 i 10,
+(2026-12-07), rozdz. 9u; P4a — nagrody za 2 / 4 / 6 kwiatków (2026-12-07), rozdz. 9v; P4c — spadek przyjaźni bez
+prezentów (2026-12-07), rozdz. 9w**; dalej P4b — nagrody za 8 i 10,
 P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).

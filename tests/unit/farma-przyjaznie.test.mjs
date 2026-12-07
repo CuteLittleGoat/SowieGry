@@ -393,6 +393,9 @@ test("P1 zapis: pole `friends` w nowej farmie, normalizacja złego zapisu, niezn
     known: ["plon:salata"],
     got: ["klementyna:2"],
     nowe: 1,
+    // P4c: zapis sprzed spadku przyjaźni — tydzień spokoju od dnia wczytania, najlepsza przyjaźń = obecne płatki.
+    lastGift: fresh.day,
+    best: MAX_PETALS,
   });
   assert.equal(odd.friends.henio.petals, 0);
   assert.equal("pola" in odd.friends, false);

@@ -1364,6 +1364,28 @@ button.farma-chip {
   align-items: center;
 }
 
+/* Spadek przyjaźni (P4c): „tęskni za prezentem” (paczuszka SVG) i nagrody, które czekają po spadku. */
+.farma-friend-miss,
+.farma-miss {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #7a3b5c;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-miss {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #f3ecfb;
+}
+
+.farma-friend-waiting {
+  color: #6b5f7a;
+  font-style: italic;
+}
+
 .farma-friend.is-locked .farma-portrait-img {
   filter: brightness(0) opacity(0.35);
 }
@@ -1501,6 +1523,11 @@ button.farma-chip {
   background: #fff0f5;
   opacity: 1;
   font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-perk.is-waiting {
+  background: #f3ecfb;
+  color: #6b5f7a;
 }
 
 .farma-price-full {

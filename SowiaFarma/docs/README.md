@@ -448,8 +448,18 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     po poprzedniej (Poranek o niej przypomina).
   - W księdze „Przyjaciele” przy każdej osobie widać, co już masz („Masz: List z podziękowaniem i prezentem · Zniżka
     10% — Kozi Sklepik · …”) i co czeka przy następnym progu.
-- **Wkrótce:** nagrody za 8 i 10 kwiatków (odwiedziny na farmie i wyjątkowe nagrody). Płatki zebrane już teraz nie
-  przepadną — nagrody za osiągnięte progi przyjdą, gdy się otworzą.
+- **Pamiętaj o prezentach** (od 7 grudnia 2026) — przyjaźń trzeba podlewać jak roślinkę. Przez **tydzień** od
+  ostatniego prezentu nic się nie dzieje, ale potem, dopóki ktoś nie dostanie prezentu, **co rano traci 1 płatek**
+  (karta „Poranek”: „Dawno bez prezentu: Klementyna — 1 płatek przyjaźni mniej. Prezent zatrzyma spadek.”). Już po
+  5 dniach bez prezentu w rozmowie i w księdze widać napis **„… tęskni za prezentem”**. Każdy prezent — nawet
+  nielubiany — zatrzymuje spadek i znów daje tydzień spokoju, a codzienna rozmowa (+1 płatek) wyrównuje stratę.
+  - To, co już zdobyłaś, zostaje: listy, prezenty z listów i nagrody za progi nie przychodzą drugi raz, ale też nie
+    znikają.
+  - **Zniżka** (i lepsza cena u Henia) oraz **prośby przyjaciół** działają, póki macie co najmniej 4 (zniżka) albo
+    6 kwiatków (prośby). Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
+    przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
+- **Wkrótce:** nagrody za 8 i 10 kwiatków (odwiedziny na farmie i wyjątkowe nagrody). Progi, które już osiągnęłaś, nie
+  przepadną — nagrody za nie przyjdą, gdy się otworzą.
 
 ## Plecak i skrzynia
 
