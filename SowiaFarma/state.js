@@ -9,6 +9,7 @@ import { PLANTS, plantById } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
+import { friendsSummary, normalizeFriends } from "./sim/friends.js";
 import { normalizeAdventure } from "./sim/mine.js";
 import { rank } from "./sim/economy.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
@@ -76,6 +77,8 @@ export function defaultState(seed = newSeed()) {
     adventure: null,
     // Gablota: skamieniałości z kopalni (każda raz).
     fossils: [],
+    // Przyjaźnie (etap 3, Analiza 9, rozdz. 10): { <id>: { petals, talk, gift, gifts, known, got } } — sim/friends.js.
+    friends: {},
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -235,6 +238,7 @@ export function loadState(input) {
     abilities: strings([...(Array.isArray(raw.abilities) ? raw.abilities : []), "hoot"]),
     adventure: normalizeAdventure(raw.adventure),
     fossils: strings(raw.fossils),
+    friends: normalizeFriends(raw.friends),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,
@@ -255,6 +259,7 @@ export function loadState(input) {
 export function summaryOf(state) {
   const calendar = calendarOf(state.day);
   const mine = state.adventure?.mine || null;
+  const friends = friendsSummary(state);
   const homePlants = strings(
     tilesOf(state.areas.dom)
       .map((slot) => slot.plant)
@@ -281,6 +286,11 @@ export function summaryOf(state) {
     goatsSaved: mine?.goatsSaved || 0,
     moths: mine?.mothsShooed || 0,
     fossils: (state.fossils || []).length,
+    // Przyjaźnie (etap 3, P1): przyjaciele z 10 kwiatkami, listki do Sowiego Drzewka, płatki i prezenty razem.
+    friends: friends.friends,
+    leaves: friends.leaves,
+    petals: friends.petals,
+    gifts: friends.gifts,
   };
 }
 

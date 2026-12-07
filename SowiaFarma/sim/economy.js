@@ -37,6 +37,7 @@ import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
 import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
+import { festivalPetals, orderPetals } from "./friends.js";
 
 // ---------- Ranga Miasteczka ----------
 
@@ -575,7 +576,10 @@ export function refillOrders(state) {
   return added;
 }
 
-/** Realizacja zamówienia: plony z plecaka (dowolna jakość) → Dziupaki i serduszka. → { ok, reward, hearts, rankUp }. */
+/**
+ * Realizacja zamówienia: plony z plecaka (dowolna jakość) → Dziupaki, serduszka i płatek przyjaźni dla zamawiającego.
+ * → { ok, reward, hearts, friend, rankUp, unlocked }.
+ */
 export function deliverOrder(state, orderId) {
   const order = state.town.orders.find((entry) => entry.id === orderId);
   if (!order) return { ok: false, reason: "nieznane-zamowienie" };
@@ -587,11 +591,14 @@ export function deliverOrder(state, orderId) {
   state.stats.ordersDone += 1;
   state.town.hearts += order.hearts;
   state.town.orders = state.town.orders.filter((entry) => entry.id !== orderId);
+  // Etap 3 (P1): +1 płatek przyjaźni dla osoby, która zamówiła (kózki i mieszkańcy; inni — null).
+  const friend = orderPetals(state, order.who);
   const after = rank(state);
   return {
     ok: true,
     reward: order.reward,
     hearts: order.hearts,
+    friend,
     rankUp: after > before ? after : null,
     unlocked: refreshUnlocks(state),
   };
@@ -628,12 +635,15 @@ export function joinFestival(state) {
   const where = {};
   for (const [key, count] of Object.entries(festival.reward.items || {})) where[key] = deliver(state, key, count);
   state.town.festivals = { ...(state.town.festivals || {}), [festival.id]: true };
+  // Etap 3 (P1): +3 płatki przyjaźni dla gospodarza festynu (Flora, Henio, Klementyna, Bartek).
+  const friend = festivalPetals(state, festival.host);
   const after = rank(state);
   return {
     ok: true,
     festival: festival.id,
     reward: festival.reward,
     where,
+    friend,
     rankUp: after > before ? after : null,
     unlocked: refreshUnlocks(state),
   };

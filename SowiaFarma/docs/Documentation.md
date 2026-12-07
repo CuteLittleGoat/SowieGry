@@ -23,6 +23,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | F14  | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o                   | ✅ 2026-12-06                           |
 | K8   | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                    | ✅ 2026-12-06                           |
 | K9   | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
+| P1   | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -470,6 +471,7 @@ powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek s
   owl: { scene: "farma", x: null, y: null }, features: { combat: false, frost: false }, abilities: ["hoot"],
   adventure: null,                                   // kopalnia (K1): null do pierwszego użycia, potem { mine: {…} }
   fossils: [],                                       // gablota: skamieniałości z kopalni (każda raz)
+  friends: {},                                       // przyjaźnie (P1): { id: { petals, talk, gift, gifts, known, got } }
   tutorial: { letters: [], seen: [] }, report: { day, events, seen }, savedAt: 0,
 }
 ```
@@ -485,9 +487,11 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
   kafelki znormalizowane (nieznany `t` → pierwszy dozwolony, nieznana roślina **zostaje**), przedmioty tylko > 0,
   `pending` tylko znanych ulepszeń, gołębie z poprawnym `areaId` i `index`, `decor` tylko posiadane meble, `unlocked`
   łączone z roślinami startowymi, nieznane pola z nowszej wersji zostają, `features.combat` zawsze `false`, `syncAreas`;
-  `adventure` przez `normalizeAdventure` (`sim/mine.js` — nie-obiekt → `null`), `fossils` — tylko napisy, bez powtórek.
+  `adventure` przez `normalizeAdventure` (`sim/mine.js` — nie-obiekt → `null`), `fossils` — tylko napisy, bez powtórek,
+  `friends` przez `normalizeFriends` (`sim/friends.js`, rozdz. 9s).
 - `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
-homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy).
+homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy), od K9 także
+  pola kopalni (rozdz. 9r.1), od P1 — przyjaźni: `friends`, `leaves`, `petals`, `gifts` (rozdz. 9s.4).
   `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
 
 ### 6.2. Plecak (`sim/bag.js`)
@@ -3456,6 +3460,171 @@ właściciela („Popraw wszystkie ikony w butiku, żeby to nie były zwykłe em
 (`shopIcon("farma:packa")` itd.; opis każdego rysunku — `docs/Documentation.md`, rozdz. „Ikonki Sowiego Butiku”).
 CSS `.dz-icon-svg` (1,2 em). Test: `tests/unit/dziupla.test.mjs` („Sowi Butik: wszystkie ikonki rysowane…”).
 
+## 9s. Przyjaźnie z mieszkańcami — logika (etap P1 etapu 3, 2026-12-07)
+
+Pierwszy etap przyjaźni i prezentów (Analiza 9, rozdz. 10; plan P1–P9 — rozdz. 10.9): katalog 12 przyjaciół, płatki
+i kwiatki, rozmowa i prezent raz dziennie, reakcje na prezenty, urodziny, płatki za zamówienia z tablicy i festyn,
+progi nagród z identyfikatorami (nagrody „z zaległością”), listki do Sowiego Drzewka, kózki na ulicy i pole zapisu
+`friends`. **W P1 nie ma jeszcze interfejsu** — w grze działa tylko tyle, że zamówienia z tablicy i festyn liczą płatki
+(nic nie ginie, gdy w P2–P3 przyjdzie rozmowa, prezent i księga „Przyjaciele”). Poranek (urodziny, listy z nagrodami)
+— od P3 / P4a: `sim/day.js` w P1 bez zmian.
+
+### 9s.1. Katalog (`data/friends.js` — nowy plik)
+
+Stałe: `PETALS_PER_FLOWER = 5`, `MAX_FLOWERS = 10`, `MAX_PETALS = 50`, `THRESHOLDS = [2, 4, 6, 8, 10]` (progi nagród
+w kwiatkach; każdy próg = 1 listek do drzewka), `PETALS = { talk: 1, loved: 3, liked: 2, neutral: 1, disliked: 0,
+quality: 1, order: 1, festival: 3 }`, `BIRTHDAY_MULTIPLIER = 2`, `GIFT_KINDS = ["plon", "sadzonka", "ruda",
+"krysztal", "grzyb", "pylek", "las", "ziele", "zamek", "trufla", "piorko"]` (pierwsza część klucza przedmiotu; **nie**
+nasiona, nawozy, zraszacze, strachy, narzędzia; furtka: w etapie 4 dojdą `danie` i `zagroda`, w P5 — `miod`),
+`UNIVERSAL = { liked: ["trufla"], disliked: ["piorko"] }` (gołębie piórko), `GOATS_ON_STREET = 2`,
+`BIRTHDAY_LINE = "Pamiętałaś o moich urodzinach!"`, `REWARD_TEXT` (`list` „List z podziękowaniem i prezentem”,
+`znizka` „Zniżka 10% w sklepie”, `prosby` „Prośby przyjaciół na tablicy ogłoszeń”, `odwiedziny` „Odwiedziny na farmie
+raz w tygodniu”), `UNIQUE_REWARDS` (`kozka-pomocnica` „Kózka-pomocnica na farmie”, `rejs` „Rejs po zatoce i Kokosowa
+palemka”, `zlota-konewka` „Złota konewka-ozdoba”, `wozek` „Wózek dostawczy Bartka”, `krysztalowy-kwiat` „Kryształowy
+kwiat w doniczce”, `hamak-chmurka` „Hamak-chmurka”, `kowadelko` „Amulet „Kowadełko””, `dzwoneczek-<kózka>`
+„Dzwoneczek Sprężynki / Tarczy / Magnesu / Turbo / Podwajaczki”). `FRIEND_IDS` — klucze `FRIENDS` w kolejności katalogu,
+`GOAT_IDS` — osoby z `species: "kozka"`.
+
+**Wybieracze rzeczy** (listy `loved`, `liked`, `disliked`, `secret`): klucz bez jakości (`plon:salata`,
+`sadzonka:koziLisc`, `ruda:miedz`, `trufla`), cały rodzaj (`ruda:*`, `krysztal:*`, `grzyb:*`, `zamek:*`, `ziele:*`),
+kategoria plonu (`kategoria:warzywo` / `owoc` / `kwiat` / `egzotyczna`) albo miejsce uprawy plonu (`miejsce:ogrod` —
+kwiaty cięte, `miejsce:dom` — kwiaty roślin domowych). Kategoria i miejsce pasują **tylko do plonów** (`plon:`), nie do
+sadzonek. Klucze rzeczy, których jeszcze nie ma, wolno wpisać (nigdy nie pasują).
+
+`FRIENDS` (zamrożone obiekty; pola: `name`, `short`, `species`, `shop`, `place`, `birthday { season, day }`, `loved`,
+`liked`, `disliked`, opcjonalnie `secret` i `secretLine`, `hints` (2–3), `lines { loved, liked, neutral, disliked }`,
+`rewards { 2, 4, 6, 8, 10 }`):
+
+| Id            | `name` · `short`                | `species` · `shop` · `place`                      | Urodziny  | Ulubione                                                                                 | Lubiane                                                                                                       | Nielubiane                      |
+| ------------- | ------------------------------- | ------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `klementyna`  | Koza Klementyna · Klementyna    | koza · kozy · Kozi Sklepik                        | lato 7    | `sadzonka:koziLisc`, `plon:salata`, `plon:jarmuz`                                        | `kategoria:warzywo`, `plon:truskawka`                                                                         | `sadzonka:kaktus`, `plon:chili` |
+| `henio`       | Humbak Henio · Henio            | humbak · targ · Targ w porcie                     | lato 21   | `plon:arbuz`, `plon:ogorek`, `krysztal:blekitny`, `plon:humbakowiec`                     | `plon:truskawka`, `plon:zurawina`, `plon:ananas`, `plon:pitaja`, `plon:cytryna`, `plon:bananowiec`, `zamek:*` | `plon:chili`                    |
+| `pola`        | Pójdźka Pola · Pola             | pojdzka · warsztat · Warsztat Pójdźki             | wiosna 15 | `ruda:miedz`, `ruda:srebro`, `plon:slonecznik`, `plon:kawa`                              | `ruda:*`, `plon:kukurydza`, `plon:groszek`, `las:szyszka`                                                     | `grzyb:*`                       |
+| `bartek`      | Puchacz Bartek · Bartek         | puchacz · stolarnia · Stolarnia Puchacza          | zima 4    | `plon:dynia`, `plon:kukurydza`, `sadzonka:bonsai`                                        | `plon:ziemniak`, `plon:burak`, `plon:marchew`, `plon:kapusta`, `las:szyszka`, `las:zoladz`                    | `miejsce:ogrod`                 |
+| `flora`       | Płomykówka Flora · Flora        | plomykowka · kwiaciarnia · Kwiaciarnia Płomykówki | wiosna 22 | `plon:tulipan`, `plon:lawenda`, `plon:roza`, `plon:storczyk`, `plon:sowiStorczyk`        | `kategoria:kwiat`, `miejsce:dom`, `ziele:*`                                                                   | `ruda:*`                        |
+| `ola`         | Uszatka Ola · Ola               | uszatka · gniazdko · Przytulne Gniazdko           | jesień 13 | `plon:wrzos`, `sadzonka:monstera`, `grzyb:kurka-lampka`, `krysztal:rozowy`, `plon:kakao` | `plon:wanilia`, `plon:fiolek`, `miejsce:ogrod`, `las:piorko`                                                  | `plon:czosnek`                  |
+| `bogna`       | Koza Bogna · Bogna              | koza · kuznia · Kuźnia Kozy Bogny                 | zima 18   | `ruda:zloto`, `krysztal:kozi`, `plon:pomidor`                                            | `ruda:*`, `krysztal:*`, `plon:papryka`, `plon:chili`                                                          | `plon:salata`                   |
+| `sprezynka`   | Kózka Sprężynka · Sprężynka     | kozka · null · Ulica Sowiogrodu                   | wiosna 5  | `plon:truskawka`, `plon:rzodkiewka`                                                      | `kategoria:warzywo`, `sadzonka:koziLisc`                                                                      | `plon:dynia`                    |
+| `tarcza`      | Kózka Tarcza · Tarcza           | kozka · null · Ulica Sowiogrodu                   | jesień 3  | `plon:marchew`, `plon:kapusta`                                                           | jak wyżej                                                                                                     | `plon:chili`                    |
+| `magnes`      | Kózka Magnes · Magnes           | kozka · null · Ulica Sowiogrodu                   | zima 25   | `plon:burak`, `plon:zurawina`                                                            | jak wyżej                                                                                                     | `plon:czosnek`                  |
+| `turbo`       | Kózka Turbo · Turbo             | kozka · null · Ulica Sowiogrodu                   | lato 14   | `plon:groszek`, `plon:ogorek`                                                            | jak wyżej                                                                                                     | `plon:ziemniak`                 |
+| `podwajaczka` | Kózka Podwajaczka · Podwajaczka | kozka · null · Ulica Sowiogrodu                   | jesień 24 | `plon:brokul`, `plon:kukurydza`                                                          | jak wyżej                                                                                                     | `plon:papryka`                  |
+
+Urodziny: 3 w każdej porze roku, każde w innym dniu, nigdy w dzień festynu (10.). **Niespodzianka** (tylko w tej
+dokumentacji i w Analizach — nigdy w README ani w tekstach dla gracza): Klementyna i Bogna mają `secret:
+["plon:koziKalafior"]` i `secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!"`.
+
+Podpowiedzi (`hints`) i reakcje (`lines`: ulubiony · lubiany · zwykły · nielubiany):
+
+| Id            | Podpowiedzi                                                                                                                                                                                                                          | Reakcje                                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `klementyna`  | „Coś zielonego, chrupiącego, prosto z grządki — to jest dopiero przysmak!” · „Mam w sklepiku jedną pustą doniczkę… Kozi liść wyglądałby w niej przepięknie.” · „Zimą najbardziej tęsknię za jarmużem. Kędzierzawy jak moja grzywka!” | „Mee! To moje ulubione! Skąd wiedziałaś?” · „Pyszności! Dziękuję, Sówko!” · „Dziękuję! Postawię to na ladzie.” · „Ojej… kłuje. Ale dziękuję za pamięć!”                                     |
+| `henio`       | „Marzy mi się coś zielonego, chrupiącego, co rośnie latem…” · „Kryształ w kolorze morza… plusk, ależ by błyszczał pod wodą!” · „Owoce z dalekich krajów pachną jak moje podróże.”                                                    | „PLUSK! Najlepszy prezent od lat!” · „Mniam! Mewy będą zazdrosne.” · „Dziękuję! Schowam to w porcie.” · „Pali! Fiu, fiu — aż para z fontanny!”                                              |
+| `pola`        | „Z kawałka miedzi zrobiłabym najpiękniejszy zraszacz w Sowiogrodzie!” · „Bez filiżanki kawy żaden śrubokręt mnie nie słucha.” · „Słoneczniki zawsze patrzą w stronę słońca — jak ja w stronę warsztatu.”                             | „Stuk-puk! Właśnie tego mi brakowało!” · „Przyda się! Dziękuję!” · „Dziękuję! Położę to przy imadle.” · „Grzyby? Brr… rosną mi w kątach warsztatu.”                                         |
+| `bartek`      | „Jesienią w stolarni pachnie dynią i trocinami — najlepszy zapach na świecie.” · „Małe drzewko w doniczce… jak to ktoś przyciął tak równo? Podziwiam!” · „Na Zimowy Jarmark gotuję zupę — ziemniaki, buraki, kapusta… mniam.”        | „Hu-hu! To mi się podoba! Dziękuję z całego serca!” · „Dobre, sycące! Dziękuję.” · „Dziękuję! Postawię na warsztacie.” · „Kwiaty? Kichnę od nich na całą stolarnię… a-psik!”                |
+| `flora`       | „Lawenda pachnie jak letni wieczór… mogłabym ją wąchać godzinami.” · „Storczyk w domu to mały cud. Widziałaś kiedyś Sowi storczyk?” · „Wiosną najbardziej czekam na tulipany i róże.”                                                | „Och! Piękniejszego bukietu nie widziałam!” · „Jak ładnie pachnie! Dziękuję.” · „Dziękuję! Znajdę temu miejsce w kwiaciarni.” · „Kamień? Trochę ciężki do wazonu…”                          |
+| `ola`         | „Coś, co świeci w ciemności, byłoby idealną lampką do Gniazdka…” · „Jesienią wrzosy są fioletowe jak mój ulubiony kocyk.” · „Kubek gorącego kakao i ciepły koc — tak wygląda przytulność!”                                           | „Kuzynko! To jest przecudne! Postawię na honorowym miejscu.” · „Jak przytulnie! Dziękuję.” · „Dziękuję! Znajdę na to miejsce w Gniazdku.” · „Czosnek… cały sklep będzie pachniał jak zupa!” |
+| `bogna`       | „Złoto w palenisku świeci jak słońce. Ech, gdybym miała choć kawałek…” · „Kryształ z kozią mordką? Podobno jest taki gdzieś w kopalni!” · „Kowalska zupa pomidorowa rozgrzewa lepiej niż ogień.”                                     | „BRZDĘK! Wspaniałe! Wykuję Ci coś w podzięce!” · „Dobre! Przyda się w kuźni.” · „Dziękuję! Odłożę na kowadło.” · „Sałata? To dla kóz z miasta… ja jestem kowalką!”                          |
+| `sprezynka`   | „Coś czerwonego i słodkiego dodaje mi sprężyny w kopytkach!” · „Rzodkiewki są tak małe, że da się je jeść w podskokach.”                                                                                                             | „Hop-hop! Moje ulubione! Skaczę z radości!” · „Mniam! Dziękuję!” · „Dziękuję! Hop!” · „Dynia? Za ciężka do skakania!”                                                                       |
+| `tarcza`      | „Pomarańczowe i chrupiące — na to zawsze mam ochotę!” · „Liść kapusty jest okrągły jak moja tarcza.”                                                                                                                                 | „Hurra! Moje ulubione! Dziękuję!” · „Mniam! Dzięki, Sówko!” · „Dziękuję! Schowam za tarczą.” · „Pali! Nawet tarcza nie pomoże!”                                                             |
+| `magnes`      | „Czerwone przyciągam! Buraki, żurawiny…” · „Jesienią wszystko jest takie czerwone i pyszne.”                                                                                                                                         | „Czerwone przyciągam! Dziękuję!” · „Mniam! Przyciąga!” · „Dziękuję! Przylgnęło!” · „Czosnek? Odpycha mnie jak magnes!”                                                                      |
+| `turbo`       | „Najlepsze są przekąski, które chrupią w biegu!” · „Zielone kuleczki w strączku — szybkie jak ja!”                                                                                                                                   | „Turbo-pyszne! Zjem w biegu!” · „Mniam! Dzięki!” · „Dziękuję! Biegnę dalej!” · „Ziemniak? Za ciężki na wyścig!”                                                                             |
+| `podwajaczka` | „Dwie kolby — jedna dla mnie, jedna dla siostry!” · „Brokuł wygląda jak małe drzewko. Dwa drzewka!”                                                                                                                                  | „Podwójnie dziękuję! I za siostrę też!” · „Mniam! Podzielę się z siostrą.” · „Dziękuję! Dwa razy!” · „Papryka? Siostra też nie lubi…”                                                       |
+
+**Nagrody** (`rewards[próg]`; identyfikator nagrody `"<id>:<próg>"`; wydawanie — od P4a / P4b):
+
+| Kto                          | 2 (`list` — `items`)                         | 4                                                | 6        | 8 (`odwiedziny` — `help`) | 10 (`wyjatkowa` — `unique`) |
+| ---------------------------- | -------------------------------------------- | ------------------------------------------------ | -------- | ------------------------- | --------------------------- |
+| Klementyna                   | `nawoz:jakosc` × 3                           | `znizka` `kozy` 10%                              | `prosby` | `nasiona`                 | `kozka-pomocnica`           |
+| Henio                        | `nawoz:zloty` × 2                            | `znizka` `targ` 5%, `sells: true` (płaci więcej) | `prosby` | `mewa`                    | `rejs`                      |
+| Pola                         | `zraszacz:1` × 1                             | `znizka` `warsztat` 10%                          | `prosby` | `golebie`                 | `zlota-konewka`             |
+| Bartek                       | `nawoz:ziemia` × 5                           | `znizka` `stolarnia` 10%                         | `prosby` | `plot`                    | `wozek`                     |
+| Flora                        | `sadzonka:pilea` × 1                         | `znizka` `kwiaciarnia` 10%                       | `prosby` | `ogrod`                   | `krysztalowy-kwiat`         |
+| Ola                          | `nawoz:teczowy` × 2                          | `znizka` `gniazdko` 10%                          | `prosby` | `doniczki`                | `hamak-chmurka`             |
+| Bogna                        | `mikstura:herbatka` × 2, `chest: "gornicza"` | `znizka` `kuznia` 10%                            | `prosby` | `herbatka`                | `kowadelko`                 |
+| kózki (`GOAT_REWARDS(bell)`) | `nawoz:jakosc` × 2                           | `list` `nawoz:teczowy` × 1                       | `prosby` | `trawa`                   | `dzwoneczek-<id>`           |
+
+### 9s.2. Logika (`sim/friends.js` — nowy plik)
+
+Zapis osoby: `{ petals, talk, gift, gifts, known, got }` — `petals` 0–50 (nigdy nie maleją), `talk` / `gift` — dzień
+ostatniej rozmowy / ostatniego prezentu, `gifts` — liczba prezentów, `known` — podarowane rzeczy (klucz bez jakości),
+`got` — odebrane nagrody. Funkcje:
+
+- `friendState(state, id)` — wpis osoby (tworzy pusty; tworzy też `state.friends`, gdy go nie ma).
+- `petalsOf(state, id)`, `flowersFrom(petals)` (`floor(min(50, petals) / 5)`), `flowersOf(state, id)`,
+  `friendByName(name)` (po `short` — gospodarze festynów w `data/npcs.js` mają imiona).
+- **`befriend(state, id, petals, why)`** — jedyna droga płatków (furtka: pranie i dania w etapie 4): ujemne → 0,
+  ucięte do 50; → `{ id, why, added, before, after, flowers, newFlowers, thresholds }` (progi przekroczone teraz —
+  każdy raz w całej grze), `null` dla osoby spoza katalogu.
+- `isBirthday(id, day)` (`calendarOf(day)` — pora roku i dzień pory roku), `birthdaysOn(day)` → identyfikatory.
+- `friendMet(state, id)` — sklepikarze: `shopOpen(state, shop)` (`sim/economy.js`: Flora od Rangi 2, Ola od Rangi 1,
+  Bogna razem z kopalnią — dzień 29 albo Ranga 2), kózki — zawsze. (`sim/friends.js` importuje `shopOpen`
+  z `sim/economy.js`, a `sim/economy.js` — `orderPetals` i `festivalPetals` z `sim/friends.js`: cykl modułów ES jest
+  bezpieczny, bo obie strony używają importów tylko wewnątrz funkcji.)
+- `streetGoats(state, day = state.day)` — `createRng("farma:<seed>:<day>:kozki").shuffle([...GOAT_IDS])`, przed nimi
+  kózki z urodzinami tego dnia; pierwsze `max(2, liczba solenizantek)` bez powtórek.
+- `friendHere(state, id)` — poznana, a kózka — w `streetGoats` dnia.
+- `baseKey(key)` (`plon:x:3` → `plon:x`, reszta bez zmian), `giftable(key)` — rodzaj z `GIFT_KINDS` i rzecz istnieje
+  (`plon` / `sadzonka` — `plantById`; `trufla` / `piorko` — bez drugiej części; łupy — `MINE_ITEMS[key]`).
+- `matches(selector, key)` (opis wybieraczy wyżej), **`reactionOf(id, key)`** — kolejność: `secret` → `loved` →
+  `disliked` → `liked` → `UNIVERSAL.liked` → `UNIVERSAL.disliked` → `neutral`.
+- **`giftPetals(id, key, { birthday })`** — `secret` liczy się jak `loved`; nielubiany → 0 (bez jakości i mnożnika);
+  inaczej `PETALS[reakcja] + (jakość > 1 ? 1 : 0)`, w urodziny × 2.
+- `giftLine(id, reaction)` — `secretLine` dla niespodzianki, inaczej `lines[reaction]`.
+- `giftedToday`, `talkedToday` — `gift` / `talk` równe `state.day`.
+- **`talk(state, id)`** → `{ ok: false, reason: "nieznany" | "nie-ma" }`; druga rozmowa dnia →
+  `{ ok: true, first: false, added: 0, flowers, thresholds: [] }`; pierwsza → `talk = day`, `befriend(+1, "rozmowa")`
+  i `first: true`.
+- **`giveGift(state, id, key)`** — kolejno: `nieznany`, `nie-ma`, `juz-dzis`, `nie-na-prezent`, `brak` (brak w plecaku);
+  potem `takeFrom(bag, key, 1)`, reakcja, płatki, `gift = day`, `gifts + 1`, `known` + `baseKey(key)` (bez powtórek),
+  `befriend(…, "prezent")` → `{ ok, reaction, line, birthday, petals, …befriend }`.
+- `orderPetals(state, who)` — `befriend(who, 1, "zamowienie")`; `festivalPetals(state, hostName)` —
+  `befriend(friendByName(hostName), 3, "festyn")`.
+- `rewardId(id, threshold)`, **`rewardsDue(state)`** — każdy osiągnięty próg z nagrodą w katalogu, której nie ma
+  w `got` (także progi osiągnięte, zanim nagrodę dopisano w nowszej wersji — „z zaległością”) →
+  `[{ id, who, threshold, reward }]`; `claimReward(state, id)` — dopisuje do `got` (raz; zły próg / osoba → `false`).
+- `leavesOf(state)` — liczba osiągniętych progów u wszystkich osób z katalogu (listki; od 12 osób najwyżej 60).
+- `nextThreshold(state, id)` — następny próg albo `null`.
+- `hintOf(state, id, day)` — `createRng("farma:<seed>:<day>:<id>:podpowiedz").pick(hints)`.
+- `friendsSummary(state)` → `{ friends (osoby z 10 kwiatkami), known (osoby z płatkami), leaves, petals, gifts }`.
+- **`normalizeFriends(raw)`** — nie-obiekt → `{}`; osoba z katalogu: nie-obiekt — usunięta, inaczej `...value`
+  (nieznane pola zostają), `petals` 0–50, `talk` / `gift` / `gifts` — `max(0, floor)`, `known` — napisy bez
+  powtórek, `got` — napisy zaczynające się od `"<id>:"`; **osoba spoza katalogu zostaje bez zmian** (wędrowcy
+  z nowszej wersji).
+
+### 9s.3. Płatki za zamówienia i festyn (`sim/economy.js`)
+
+- `deliverOrder` — po zapłacie i serduszkach: `friend = orderPetals(state, order.who)`; wynik ma nowe pole `friend`
+  (wynik `befriend` albo `null`). Wszyscy klienci z `CUSTOMERS` są w katalogu przyjaciół.
+- `joinFestival` — po nagrodzie i zapisaniu festynu: `friend = festivalPetals(state, festival.host)` (Flora, Henio,
+  Klementyna, Bartek — +3 płatki, raz na festyn, bo drugi udział jest zablokowany); wynik ma pole `friend`.
+
+### 9s.4. Zapis i profil (`state.js`)
+
+`defaultState` — `friends: {}`; `loadState` — `friends: normalizeFriends(raw.friends)`; `summaryOf` — nowe pola
+`friends` (przyjaciele z 10 kwiatkami), `leaves` (listki), `petals` (płatki razem), `gifts` (prezenty razem) z
+`friendsSummary` (Akademia i Rekordy — w P6).
+
+### 9s.5. Testy (`tests/unit/farma-przyjaznie.test.mjs`, 13 testów)
+
+Katalog (12 osób w kolejności, kózki, sklepy i sklepikarze z `SHOPS`, urodziny: 3 na porę roku, różne dni, nigdy
+w festyn, co roku; klienci zamówień i gospodarze festynów to przyjaciele); wybieracze wskazują istniejące rzeczy,
+2–3 podpowiedzi, reakcje i nagrody dla każdego progu; niespodzianka (Kozi kalafior tylko w `secret` Klementyny i Bogny,
+ani słowa w dymkach, podpowiedziach i README); kolejność reakcji i co nadaje się na prezent; płatki i kwiatki (próg raz,
+bez kar, sufit 50); rozmowa (raz dziennie, sklep zamknięty → „nie-ma”, kózki tylko z ulicy); kózki na ulicy (2 z 5, ten
+sam wybór po wczytaniu zapisu, solenizantka zawsze, każda bywa w mieście, inna farma — inne kózki); prezent (+3 / +2 / +1
+/ 0, jakość, raz dziennie, zabiera 1 sztukę, `known`); urodziny × 2; zamówienie +1 i festyn +3 dla gospodarza w każdej
+porze roku; nagrody i listki „z zaległością”; normalizacja i zapis → wczytanie; tempo (gracz-symulator: ulubiony
+
+- rozmowa — 13 dni, lubiany — 17, zwykły — 25, same rozmowy — 50, pierwszy list po 3 dniach).
+
+### 9s.6. Odstępstwa od Analizy 9
+
+- Poranek (urodziny w karcie „Poranek”, listy z nagrodami) — nie w P1, tylko razem z interfejsem (P3 — urodziny,
+  P4a — listy): bez rozmowy i prezentu zapowiedź urodzin nic by graczowi nie dała.
+- Wybieracz „kwiaty cięte” (Bartek nie lubi, Ola lubi) to `miejsce:ogrod` — słonecznik rośnie na polu, więc dla Bartka
+  jest zwykły (a Pola go uwielbia).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -3740,8 +3909,10 @@ skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od kl
 Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…), własna muzyka kopalni, walki i bossa; kod
 zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `features.combat`). Założenie kopalni: tryb w stylu
 gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
-**Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10), a w przyszłości drzewko rozwoju Sówki z punktami
-z przyjaźni z mieszkańcami Sowiogrodu (rozdz. 10.6). Dawny opis „na później” (drugi etap):
+**Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
+(2026-12-07), rozdz. 9s**; dalej P2 — mieszkańcy na ulicy i rozmowa, P3 — prezenty i urodziny, P4a/P4b — nagrody,
+P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

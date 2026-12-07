@@ -1,0 +1,423 @@
+// Sowia Farma — przyjaciele z Sowiogrodu (etap 3, Analiza 9, rozdz. 10): kto, gdzie stoi, urodziny, co lubi, podpowiedzi
+// w dymkach i nagrody za progi przyjaźni. Katalog tylko rośnie (wędrowni goście — etap P5); identyfikatory osób
+// i nagród się nie zmieniają, bo są w zapisie (`state.friends`).
+//
+// Przyjaźń: 0–10 kwiatków, kwiatek rośnie płatek po płatku (PETALS_PER_FLOWER). Płatki (decyzja 1, rozdz. 10.2):
+// rozmowa +1 (raz dziennie), prezent ulubiony +3 / lubiany +2 / zwykły +1 / nielubiany 0 (raz dziennie), jakość ★★ albo
+// ★★★ +1 (poza nielubianym), urodziny — prezent ×2, zamówienie z tablicy od tej osoby +1, festyn — gospodarz +3.
+// Kwiatki nigdy nie maleją.
+//
+// Listy rzeczy (`loved`, `liked`, `disliked`) to „wybieracze”:
+// - klucz przedmiotu bez jakości: "plon:salata", "sadzonka:koziLisc", "ruda:miedz", "trufla";
+// - cały rodzaj łupów: "ruda:*", "krysztal:*", "grzyb:*", "zamek:*", "ziele:*";
+// - kategoria plonu: "kategoria:warzywo" | "kategoria:owoc" | "kategoria:kwiat" | "kategoria:egzotyczna";
+// - miejsce uprawy plonu: "miejsce:ogrod" (kwiaty cięte), "miejsce:dom" (kwiaty roślin domowych).
+// Klucze rzeczy, których jeszcze nie ma w grze (np. dania z kuchni z etapu 4), wolno wpisać — po prostu nigdy nie
+// pasują (furtka, rozdz. 10.8).
+//
+// NIESPODZIANKA (tylko w dokumentacji technicznej, nigdy w README ani w tekstach dla gracza): Klementyna i Bogna
+// uwielbiają Koziego kalafiora — `secret` ma pierwszeństwo przed resztą listy i ma własny dymek (`secretLine`).
+
+export const PETALS_PER_FLOWER = 5;
+export const MAX_FLOWERS = 10;
+export const MAX_PETALS = PETALS_PER_FLOWER * MAX_FLOWERS;
+// Progi nagród (kwiatki). Każdy próg to też listek do Sowiego Drzewka (rozdz. 10.6).
+export const THRESHOLDS = Object.freeze([2, 4, 6, 8, 10]);
+export const PETALS = Object.freeze({
+  talk: 1,
+  loved: 3,
+  liked: 2,
+  neutral: 1,
+  disliked: 0,
+  quality: 1,
+  order: 1,
+  festival: 3,
+});
+export const BIRTHDAY_MULTIPLIER = 2;
+// Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
+// narzędzia. W etapie 4 dojdą "danie" i "zagroda", w P5 — "miod" (rozdz. 10.8).
+export const GIFT_KINDS = Object.freeze([
+  "plon",
+  "sadzonka",
+  "ruda",
+  "krysztal",
+  "grzyb",
+  "pylek",
+  "las",
+  "ziele",
+  "zamek",
+  "trufla",
+  "piorko",
+]);
+// Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla — lubiana, gołębie piórko — nielubiane.
+export const UNIVERSAL = Object.freeze({ liked: Object.freeze(["trufla"]), disliked: Object.freeze(["piorko"]) });
+
+// Wspólne dla pięciu kózek z tablicy zamówień.
+const GOAT_LIKED = Object.freeze(["kategoria:warzywo", "sadzonka:koziLisc"]);
+const GOAT_REWARDS = (bell) =>
+  Object.freeze({
+    2: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:jakosc": 2 }) }),
+    4: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:teczowy": 1 }) }),
+    6: Object.freeze({ kind: "prosby" }),
+    8: Object.freeze({ kind: "odwiedziny", help: "trawa" }),
+    10: Object.freeze({ kind: "wyjatkowa", unique: bell }),
+  });
+
+/**
+ * Katalog przyjaciół. Pola: `name` (pełne, do księgi), `short` (w dymkach i listach), `species` (rysunek: "koza",
+ * "humbak", gatunek sowy z Sowiego Butiku albo "kozka" — kózka z atlasu `kozka-<id>`), `shop` (sklep, przed którym
+ * stoi; kózki — null, stoją na ulicy), `place` (do księgi), `birthday` ({ season, day } — nigdy w dzień festynu),
+ * `loved` / `liked` / `disliked` (wybieracze), `secret` (niespodzianka), `hints` (podpowiedzi w dymkach, jedna dziennie),
+ * `lines` (reakcje na prezent), `rewards` (progi 2 / 4 / 6 / 8 / 10 → co dają; identyfikator nagrody to "<id>:<próg>").
+ */
+export const FRIENDS = Object.freeze({
+  klementyna: Object.freeze({
+    name: "Koza Klementyna",
+    short: "Klementyna",
+    species: "koza",
+    shop: "kozy",
+    place: "Kozi Sklepik",
+    birthday: Object.freeze({ season: "lato", day: 7 }),
+    loved: Object.freeze(["sadzonka:koziLisc", "plon:salata", "plon:jarmuz"]),
+    liked: Object.freeze(["kategoria:warzywo", "plon:truskawka"]),
+    disliked: Object.freeze(["sadzonka:kaktus", "plon:chili"]),
+    secret: Object.freeze(["plon:koziKalafior"]),
+    secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!",
+    hints: Object.freeze([
+      "Coś zielonego, chrupiącego, prosto z grządki — to jest dopiero przysmak!",
+      "Mam w sklepiku jedną pustą doniczkę… Kozi liść wyglądałby w niej przepięknie.",
+      "Zimą najbardziej tęsknię za jarmużem. Kędzierzawy jak moja grzywka!",
+    ]),
+    lines: Object.freeze({
+      loved: "Mee! To moje ulubione! Skąd wiedziałaś?",
+      liked: "Pyszności! Dziękuję, Sówko!",
+      neutral: "Dziękuję! Postawię to na ladzie.",
+      disliked: "Ojej… kłuje. Ale dziękuję za pamięć!",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:jakosc": 3 }) }),
+      4: Object.freeze({ kind: "znizka", shop: "kozy", percent: 10 }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "nasiona" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "kozka-pomocnica" }),
+    }),
+  }),
+  henio: Object.freeze({
+    name: "Humbak Henio",
+    short: "Henio",
+    species: "humbak",
+    shop: "targ",
+    place: "Targ w porcie",
+    birthday: Object.freeze({ season: "lato", day: 21 }),
+    loved: Object.freeze(["plon:arbuz", "plon:ogorek", "krysztal:blekitny", "plon:humbakowiec"]),
+    liked: Object.freeze([
+      "plon:truskawka",
+      "plon:zurawina",
+      "plon:ananas",
+      "plon:pitaja",
+      "plon:cytryna",
+      "plon:bananowiec",
+      "zamek:*",
+    ]),
+    disliked: Object.freeze(["plon:chili"]),
+    hints: Object.freeze([
+      "Marzy mi się coś zielonego, chrupiącego, co rośnie latem…",
+      "Kryształ w kolorze morza… plusk, ależ by błyszczał pod wodą!",
+      "Owoce z dalekich krajów pachną jak moje podróże.",
+    ]),
+    lines: Object.freeze({
+      loved: "PLUSK! Najlepszy prezent od lat!",
+      liked: "Mniam! Mewy będą zazdrosne.",
+      neutral: "Dziękuję! Schowam to w porcie.",
+      disliked: "Pali! Fiu, fiu — aż para z fontanny!",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:zloty": 2 }) }),
+      4: Object.freeze({ kind: "znizka", shop: "targ", percent: 5, sells: true }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "mewa" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "rejs" }),
+    }),
+  }),
+  pola: Object.freeze({
+    name: "Pójdźka Pola",
+    short: "Pola",
+    species: "pojdzka",
+    shop: "warsztat",
+    place: "Warsztat Pójdźki",
+    birthday: Object.freeze({ season: "wiosna", day: 15 }),
+    loved: Object.freeze(["ruda:miedz", "ruda:srebro", "plon:slonecznik", "plon:kawa"]),
+    liked: Object.freeze(["ruda:*", "plon:kukurydza", "plon:groszek", "las:szyszka"]),
+    disliked: Object.freeze(["grzyb:*"]),
+    hints: Object.freeze([
+      "Z kawałka miedzi zrobiłabym najpiękniejszy zraszacz w Sowiogrodzie!",
+      "Bez filiżanki kawy żaden śrubokręt mnie nie słucha.",
+      "Słoneczniki zawsze patrzą w stronę słońca — jak ja w stronę warsztatu.",
+    ]),
+    lines: Object.freeze({
+      loved: "Stuk-puk! Właśnie tego mi brakowało!",
+      liked: "Przyda się! Dziękuję!",
+      neutral: "Dziękuję! Położę to przy imadle.",
+      disliked: "Grzyby? Brr… rosną mi w kątach warsztatu.",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "zraszacz:1": 1 }) }),
+      4: Object.freeze({ kind: "znizka", shop: "warsztat", percent: 10 }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "golebie" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "zlota-konewka" }),
+    }),
+  }),
+  bartek: Object.freeze({
+    name: "Puchacz Bartek",
+    short: "Bartek",
+    species: "puchacz",
+    shop: "stolarnia",
+    place: "Stolarnia Puchacza",
+    birthday: Object.freeze({ season: "zima", day: 4 }),
+    loved: Object.freeze(["plon:dynia", "plon:kukurydza", "sadzonka:bonsai"]),
+    liked: Object.freeze(["plon:ziemniak", "plon:burak", "plon:marchew", "plon:kapusta", "las:szyszka", "las:zoladz"]),
+    disliked: Object.freeze(["miejsce:ogrod"]),
+    hints: Object.freeze([
+      "Jesienią w stolarni pachnie dynią i trocinami — najlepszy zapach na świecie.",
+      "Małe drzewko w doniczce… jak to ktoś przyciął tak równo? Podziwiam!",
+      "Na Zimowy Jarmark gotuję zupę — ziemniaki, buraki, kapusta… mniam.",
+    ]),
+    lines: Object.freeze({
+      loved: "Hu-hu! To mi się podoba! Dziękuję z całego serca!",
+      liked: "Dobre, sycące! Dziękuję.",
+      neutral: "Dziękuję! Postawię na warsztacie.",
+      disliked: "Kwiaty? Kichnę od nich na całą stolarnię… a-psik!",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:ziemia": 5 }) }),
+      4: Object.freeze({ kind: "znizka", shop: "stolarnia", percent: 10 }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "plot" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "wozek" }),
+    }),
+  }),
+  flora: Object.freeze({
+    name: "Płomykówka Flora",
+    short: "Flora",
+    species: "plomykowka",
+    shop: "kwiaciarnia",
+    place: "Kwiaciarnia Płomykówki",
+    birthday: Object.freeze({ season: "wiosna", day: 22 }),
+    loved: Object.freeze(["plon:tulipan", "plon:lawenda", "plon:roza", "plon:storczyk", "plon:sowiStorczyk"]),
+    liked: Object.freeze(["kategoria:kwiat", "miejsce:dom", "ziele:*"]),
+    disliked: Object.freeze(["ruda:*"]),
+    hints: Object.freeze([
+      "Lawenda pachnie jak letni wieczór… mogłabym ją wąchać godzinami.",
+      "Storczyk w domu to mały cud. Widziałaś kiedyś Sowi storczyk?",
+      "Wiosną najbardziej czekam na tulipany i róże.",
+    ]),
+    lines: Object.freeze({
+      loved: "Och! Piękniejszego bukietu nie widziałam!",
+      liked: "Jak ładnie pachnie! Dziękuję.",
+      neutral: "Dziękuję! Znajdę temu miejsce w kwiaciarni.",
+      disliked: "Kamień? Trochę ciężki do wazonu…",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "sadzonka:pilea": 1 }) }),
+      4: Object.freeze({ kind: "znizka", shop: "kwiaciarnia", percent: 10 }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "ogrod" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "krysztalowy-kwiat" }),
+    }),
+  }),
+  ola: Object.freeze({
+    name: "Uszatka Ola",
+    short: "Ola",
+    species: "uszatka",
+    shop: "gniazdko",
+    place: "Przytulne Gniazdko",
+    birthday: Object.freeze({ season: "jesien", day: 13 }),
+    loved: Object.freeze(["plon:wrzos", "sadzonka:monstera", "grzyb:kurka-lampka", "krysztal:rozowy", "plon:kakao"]),
+    liked: Object.freeze(["plon:wanilia", "plon:fiolek", "miejsce:ogrod", "las:piorko"]),
+    disliked: Object.freeze(["plon:czosnek"]),
+    hints: Object.freeze([
+      "Coś, co świeci w ciemności, byłoby idealną lampką do Gniazdka…",
+      "Jesienią wrzosy są fioletowe jak mój ulubiony kocyk.",
+      "Kubek gorącego kakao i ciepły koc — tak wygląda przytulność!",
+    ]),
+    lines: Object.freeze({
+      loved: "Kuzynko! To jest przecudne! Postawię na honorowym miejscu.",
+      liked: "Jak przytulnie! Dziękuję.",
+      neutral: "Dziękuję! Znajdę na to miejsce w Gniazdku.",
+      disliked: "Czosnek… cały sklep będzie pachniał jak zupa!",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:teczowy": 2 }) }),
+      4: Object.freeze({ kind: "znizka", shop: "gniazdko", percent: 10 }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "doniczki" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "hamak-chmurka" }),
+    }),
+  }),
+  bogna: Object.freeze({
+    name: "Koza Bogna",
+    short: "Bogna",
+    species: "koza",
+    shop: "kuznia",
+    place: "Kuźnia Kozy Bogny",
+    birthday: Object.freeze({ season: "zima", day: 18 }),
+    loved: Object.freeze(["ruda:zloto", "krysztal:kozi", "plon:pomidor"]),
+    liked: Object.freeze(["ruda:*", "krysztal:*", "plon:papryka", "plon:chili"]),
+    disliked: Object.freeze(["plon:salata"]),
+    secret: Object.freeze(["plon:koziKalafior"]),
+    secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!",
+    hints: Object.freeze([
+      "Złoto w palenisku świeci jak słońce. Ech, gdybym miała choć kawałek…",
+      "Kryształ z kozią mordką? Podobno jest taki gdzieś w kopalni!",
+      "Kowalska zupa pomidorowa rozgrzewa lepiej niż ogień.",
+    ]),
+    lines: Object.freeze({
+      loved: "BRZDĘK! Wspaniałe! Wykuję Ci coś w podzięce!",
+      liked: "Dobre! Przyda się w kuźni.",
+      neutral: "Dziękuję! Odłożę na kowadło.",
+      disliked: "Sałata? To dla kóz z miasta… ja jestem kowalką!",
+    }),
+    rewards: Object.freeze({
+      2: Object.freeze({ kind: "list", items: Object.freeze({ "mikstura:herbatka": 2 }), chest: "gornicza" }),
+      4: Object.freeze({ kind: "znizka", shop: "kuznia", percent: 10 }),
+      6: Object.freeze({ kind: "prosby" }),
+      8: Object.freeze({ kind: "odwiedziny", help: "herbatka" }),
+      10: Object.freeze({ kind: "wyjatkowa", unique: "kowadelko" }),
+    }),
+  }),
+  sprezynka: Object.freeze({
+    name: "Kózka Sprężynka",
+    short: "Sprężynka",
+    species: "kozka",
+    shop: null,
+    place: "Ulica Sowiogrodu",
+    birthday: Object.freeze({ season: "wiosna", day: 5 }),
+    loved: Object.freeze(["plon:truskawka", "plon:rzodkiewka"]),
+    liked: GOAT_LIKED,
+    disliked: Object.freeze(["plon:dynia"]),
+    hints: Object.freeze([
+      "Coś czerwonego i słodkiego dodaje mi sprężyny w kopytkach!",
+      "Rzodkiewki są tak małe, że da się je jeść w podskokach.",
+    ]),
+    lines: Object.freeze({
+      loved: "Hop-hop! Moje ulubione! Skaczę z radości!",
+      liked: "Mniam! Dziękuję!",
+      neutral: "Dziękuję! Hop!",
+      disliked: "Dynia? Za ciężka do skakania!",
+    }),
+    rewards: GOAT_REWARDS("dzwoneczek-sprezynka"),
+  }),
+  tarcza: Object.freeze({
+    name: "Kózka Tarcza",
+    short: "Tarcza",
+    species: "kozka",
+    shop: null,
+    place: "Ulica Sowiogrodu",
+    birthday: Object.freeze({ season: "jesien", day: 3 }),
+    loved: Object.freeze(["plon:marchew", "plon:kapusta"]),
+    liked: GOAT_LIKED,
+    disliked: Object.freeze(["plon:chili"]),
+    hints: Object.freeze([
+      "Pomarańczowe i chrupiące — na to zawsze mam ochotę!",
+      "Liść kapusty jest okrągły jak moja tarcza.",
+    ]),
+    lines: Object.freeze({
+      loved: "Hurra! Moje ulubione! Dziękuję!",
+      liked: "Mniam! Dzięki, Sówko!",
+      neutral: "Dziękuję! Schowam za tarczą.",
+      disliked: "Pali! Nawet tarcza nie pomoże!",
+    }),
+    rewards: GOAT_REWARDS("dzwoneczek-tarcza"),
+  }),
+  magnes: Object.freeze({
+    name: "Kózka Magnes",
+    short: "Magnes",
+    species: "kozka",
+    shop: null,
+    place: "Ulica Sowiogrodu",
+    birthday: Object.freeze({ season: "zima", day: 25 }),
+    loved: Object.freeze(["plon:burak", "plon:zurawina"]),
+    liked: GOAT_LIKED,
+    disliked: Object.freeze(["plon:czosnek"]),
+    hints: Object.freeze(["Czerwone przyciągam! Buraki, żurawiny…", "Jesienią wszystko jest takie czerwone i pyszne."]),
+    lines: Object.freeze({
+      loved: "Czerwone przyciągam! Dziękuję!",
+      liked: "Mniam! Przyciąga!",
+      neutral: "Dziękuję! Przylgnęło!",
+      disliked: "Czosnek? Odpycha mnie jak magnes!",
+    }),
+    rewards: GOAT_REWARDS("dzwoneczek-magnes"),
+  }),
+  turbo: Object.freeze({
+    name: "Kózka Turbo",
+    short: "Turbo",
+    species: "kozka",
+    shop: null,
+    place: "Ulica Sowiogrodu",
+    birthday: Object.freeze({ season: "lato", day: 14 }),
+    loved: Object.freeze(["plon:groszek", "plon:ogorek"]),
+    liked: GOAT_LIKED,
+    disliked: Object.freeze(["plon:ziemniak"]),
+    hints: Object.freeze([
+      "Najlepsze są przekąski, które chrupią w biegu!",
+      "Zielone kuleczki w strączku — szybkie jak ja!",
+    ]),
+    lines: Object.freeze({
+      loved: "Turbo-pyszne! Zjem w biegu!",
+      liked: "Mniam! Dzięki!",
+      neutral: "Dziękuję! Biegnę dalej!",
+      disliked: "Ziemniak? Za ciężki na wyścig!",
+    }),
+    rewards: GOAT_REWARDS("dzwoneczek-turbo"),
+  }),
+  podwajaczka: Object.freeze({
+    name: "Kózka Podwajaczka",
+    short: "Podwajaczka",
+    species: "kozka",
+    shop: null,
+    place: "Ulica Sowiogrodu",
+    birthday: Object.freeze({ season: "jesien", day: 24 }),
+    loved: Object.freeze(["plon:brokul", "plon:kukurydza"]),
+    liked: GOAT_LIKED,
+    disliked: Object.freeze(["plon:papryka"]),
+    hints: Object.freeze([
+      "Dwie kolby — jedna dla mnie, jedna dla siostry!",
+      "Brokuł wygląda jak małe drzewko. Dwa drzewka!",
+    ]),
+    lines: Object.freeze({
+      loved: "Podwójnie dziękuję! I za siostrę też!",
+      liked: "Mniam! Podzielę się z siostrą.",
+      neutral: "Dziękuję! Dwa razy!",
+      disliked: "Papryka? Siostra też nie lubi…",
+    }),
+    rewards: GOAT_REWARDS("dzwoneczek-podwajaczka"),
+  }),
+});
+export const FRIEND_IDS = Object.freeze(Object.keys(FRIENDS));
+// Kózki z tablicy zamówień (codziennie dwie na ulicy, solenizantka zawsze).
+export const GOAT_IDS = Object.freeze(FRIEND_IDS.filter((id) => FRIENDS[id].species === "kozka"));
+export const GOATS_ON_STREET = 2;
+// Reakcja na urodziny (dymek przed reakcją na prezent).
+export const BIRTHDAY_LINE = "Pamiętałaś o moich urodzinach!";
+// Opisy nagród do księgi „Przyjaciele” (rozdz. 10.4); wyjątkowe — UNIQUE_REWARDS.
+export const REWARD_TEXT = Object.freeze({
+  list: "List z podziękowaniem i prezentem",
+  znizka: "Zniżka 10% w sklepie",
+  prosby: "Prośby przyjaciół na tablicy ogłoszeń",
+  odwiedziny: "Odwiedziny na farmie raz w tygodniu",
+});
+export const UNIQUE_REWARDS = Object.freeze({
+  "kozka-pomocnica": "Kózka-pomocnica na farmie",
+  rejs: "Rejs po zatoce i Kokosowa palemka",
+  "zlota-konewka": "Złota konewka-ozdoba",
+  wozek: "Wózek dostawczy Bartka",
+  "krysztalowy-kwiat": "Kryształowy kwiat w doniczce",
+  "hamak-chmurka": "Hamak-chmurka",
+  kowadelko: "Amulet „Kowadełko”",
+  "dzwoneczek-sprezynka": "Dzwoneczek Sprężynki",
+  "dzwoneczek-tarcza": "Dzwoneczek Tarczy",
+  "dzwoneczek-magnes": "Dzwoneczek Magnesu",
+  "dzwoneczek-turbo": "Dzwoneczek Turbo",
+  "dzwoneczek-podwajaczka": "Dzwoneczek Podwajaczki",
+});

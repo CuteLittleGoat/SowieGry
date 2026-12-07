@@ -1204,3 +1204,19 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Plan P1–P9** (ok. 22–28 dni): P1 logika, P2 rozmowa i księga, P3 prezenty i urodziny, P4a nagrody 2 / 4 / 6, P4b
   nagrody 8 / 10, P5 wędrowni goście, P6 Akademia i Rekordy, P7–P8 Sowie Drzewko, P9 ikonki Farmy bez emoji.
   **10 decyzji do potwierdzenia** — Analiza 9, rozdz. 10.10; zaczynam według rekomendacji, każdą można zmienić.
+
+**2026-12-07 (Sowia Farma — etap 3, P1: logika przyjaźni):**
+- W grze przybyła „pamięć przyjaźni” — bez nowych ekranów. Gra wie już, kto jest przyjacielem (12 osób: Klementyna,
+  Henio, Pola, Bartek, Flora, Ola, Bogna i 5 kózek z tablicy), kiedy ma urodziny, co lubi, czego nie lubi i jakie
+  nagrody da przy 2 / 4 / 6 / 8 / 10 kwiatkach.
+- **Już teraz liczą się płatki:** każde zamówienie z tablicy daje +1 płatek osobie, która prosiła, a festyn +3 płatki
+  gospodarzowi (Flora, Henio, Klementyna, Bartek). Gdy w kolejnych etapach przyjdą rozmowy, prezenty i księga
+  „Przyjaciele”, te płatki już będą — nic nie przepada.
+- Rozmowa (+1 raz dziennie) i prezent (raz dziennie, ulubiony +3, lubiany +2, zwykły +1, nielubiany 0, lepsza jakość
+  +1, urodziny ×2) są gotowe w logice — na ekranie pojawią się w P2–P3.
+- Tempo sprawdzone graczem-symulatorem: rozmowa i ulubiony prezent codziennie — pełna przyjaźń po 13 dniach, pierwszy
+  list (2 kwiatki) po 3 dniach; same rozmowy — 50 dni.
+- Urodziny w Poranku i listy z nagrodami — razem z rozmową i prezentami (P3, P4a), żeby zapowiedź nie wisiała bez
+  możliwości dania prezentu.
+- Gra działała normalnie przez cały czas prac (stary zapis wczytuje się bez zmian, nowe pole `friends` dopisuje się
+  samo).

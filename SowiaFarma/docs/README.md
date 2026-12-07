@@ -380,6 +380,11 @@ się w stoisko festynu — gospodarz prosi o kilka plonów (np. 3 dowolne kwiaty
 serduszka Rangi i rzadki nawóz. Nagrodę można odebrać raz na festyn. W dzień festynu zawsze świeci słońce, a karta
 „Poranek” o nim przypomina.
 
+**Przyjaźnie z mieszkańcami (wkrótce).** Niedługo z mieszkańcami Sowiogrodu i z kózkami z tablicy ogłoszeń będzie
+można rozmawiać, dawać im prezenty i zbierać **kwiatki przyjaźni** (za przyjaźń przyjdą listy z nagrodami). Już teraz
+każde zrealizowane zamówienie z tablicy i każdy festyn liczą się do przyjaźni z osobą, która prosiła — nic nie przepadnie,
+gdy przyjaźnie się otworzą.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
