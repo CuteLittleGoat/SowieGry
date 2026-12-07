@@ -1031,3 +1031,81 @@ test("ozdoby wędrowców P5b-2: kryształowa ławka z kramu Wiesława stoi od ra
     .toBe("lawka:krysztalowa");
   expect(errors).toEqual([]);
 });
+
+test("nagrody gości P5c-1: listy za 4 / 6 / 8 kwiatków, odłożona ozdoba, zniżka na kramie, wizyta na dodatek", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(40);
+    F.setDay(10);
+    F.befriend("wieslaw", 40);
+    F.setPests({ pigeons: [], boars: null });
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('[data-friend-letter="wieslaw:4"] .farma-letter-gain')).toHaveText(
+    "Od dziś: 10% taniej na kramie Kreta Wiesława (ruda, kryształy i ozdoby).",
+  );
+  await expect(sheet.locator('[data-friend-letter="wieslaw:6"] .farma-letter-gain')).toHaveText(
+    "Kryształowa ławka — na farmie! Zmienisz to w Przytulnym Gniazdku.",
+  );
+  await expect(sheet.locator('[data-friend-letter="wieslaw:8"] .farma-letter-gain')).toContainText(
+    "Kret Wiesław czasem wpada na Plac wędrowców na dodatkowy dzień",
+  );
+  await expect(sheet.locator('[data-friend-letter="wieslaw:10"]')).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.decor.lawka).toBe("lawka:krysztalowa");
+  expect(after.friends.wieslaw.got).toEqual(expect.arrayContaining(["wieslaw:4", "wieslaw:6", "wieslaw:8"]));
+
+  // Wizyta na dodatek: jeden dzień w dłuższej przerwie — Poranek „tylko dziś”, gość na placu, kram ze zniżką.
+  const extra = await farm(page, () => window.SowiaFarma.visits(12, 300).find((visit) => visit.extra));
+  expect(extra).toMatchObject({ who: "wieslaw", extra: true });
+  expect(extra.to).toBe(extra.from);
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setDay(day);
+      F.sleep();
+    },
+    extra.from - 1,
+  );
+  const morning = sheet.locator('.farma-wanderer-line[data-wanderer="wieslaw"]');
+  await expect(morning).toHaveAttribute("data-when", "dodatek");
+  await expect(morning).toContainText("— tylko dziś, specjalnie dla Ciebie!");
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  expect(await farm(page, () => window.SowiaFarma.wanderer())).toBe("wieslaw");
+  await farm(page, () => window.SowiaFarma.setMoney(1000));
+  expect(await farm(page, () => window.SowiaFarma.kram())).toBe(true);
+  const stall = sheet.locator('.farma-kram[data-kram="wieslaw"]');
+  await expect(stall.locator(".farma-kram-stay")).toHaveText("Na Placu wędrowców: tylko dziś — specjalnie dla Ciebie.");
+  await expect(stall.locator(".farma-kram-perk")).toContainText("Dla przyjaciół: wszystko 10% taniej.");
+  await expect(stall.locator('[data-kram-offer="lawka:krysztalowa"]')).toContainText("Masz · na farmie");
+  const lamp = stall.locator('[data-kram-offer="lampa:gornicza"]');
+  await expect(lamp).toContainText("630 Dziupaków (zamiast 700) · w domu");
+  await lamp.locator('[data-kram-decor="lampa:gornicza"]').click();
+  await expect(page.locator("[data-live]")).toContainText("Stara latarnia górnicza — w domu!");
+  const state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.money).toBe(370);
+  expect(state.decor.lampa).toBe("lampa:gornicza");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Zapis w bazie.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).decor?.lampa : null;
+    })
+    .toBe("lampa:gornicza");
+  const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
+  expect(saved.friends.wieslaw.got).toContain("wieslaw:8");
+  expect(saved.decor.lawka).toBe("lawka:krysztalowa");
+  expect(errors).toEqual([]);
+});

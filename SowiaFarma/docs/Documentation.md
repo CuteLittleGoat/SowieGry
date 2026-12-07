@@ -36,6 +36,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P5a    | przyjaźnie — wędrowni goście, część 1: Plac wędrowców między Kuźnią a portem (ulica dłuższa o 4 kolumny), kalendarz wizyt z ziarnem (co 3–5 dni jeden z 5 gości na 2 dni, nigdy w festyn), gość i jego wóz na placu, rozmowa i prezenty tylko w dniach wizyty (bez urodzin i bez spadku), list za 2 kwiatki, kram „Wkrótce otwarcie!”, Poranek, kalendarz, księga — rozdz. 9zb                    | ✅ 2026-12-07                           |
 | P5b-1  | przyjaźnie — wędrowni goście, część 2: kramy z towarem (ziarno wizyty, limit sztuk) — rudy i kryształy u Wiesława, miód (nowy przedmiot, prezent lubiany przez wszystkich) i nasiona kwiatów u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka (rośliny rosną szybciej), skup kryształów i skarbów u Gabrysi; zapis `kram` — rozdz. 9zc                                            | ✅ 2026-12-07                           |
 | P5b-2  | przyjaźnie — wędrowni goście, część 3: 11 ozdób wędrowców (`source: "wedrowiec"`) na kramach gości — kryształowa ławka i latarnia górnicza (Wiesław), rabatka lawendy i słoiki miodu (Bazyli), tapeta-mapa, globus i parasol w porcie (Aurora), wiatrowskaz-skrzypce i chorągiewki z nutkami (Fryderyk), lampiony i dywan orientalny (Gabrysia, co wizytę też 2 ozdoby innych gości) — rozdz. 9zd | ✅ 2026-12-07                           |
+| P5c-1  | przyjaźnie — nagrody gości za 4 / 6 / 8 kwiatków: zniżka 10% na kramie (u Gabrysi skup o 10% drożej), gość odkłada ozdobę ze swojego kramu (stoi od razu), wizyty „na dodatek” — jeden dzień w dłuższej przerwie; listy, Poranek, kalendarz, księga — rozdz. 9ze                                                                                                                                  | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -90,7 +91,8 @@ SowiaFarma/
   data/friends.js       przyjaciele (etap 3, P1): 12 mieszkańców (+ 5 gości od P5a), urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
   data/visitors.js      wędrowni goście (P5a): 5 gości z kramami, gustami i nagrodami, stałe kalendarza wizyt
   data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a, za 8 kwiatków — P4b, od gości — P5a)
-  sim/visitors.js       kalendarz wędrownych gości (P5a): wizyty z ziarnem zapisu, kto jest dziś na Placu wędrowców
+  sim/visitors.js       kalendarz wędrownych gości (P5a): wizyty z ziarnem zapisu, kto jest dziś na Placu wędrowców;
+                        wizyty „na dodatek” za 8 kwiatków (P5c-1)
   sim/kram.js           kramy gości (P5b-1): towar z ziarnem wizyty, zakupy, koncert Fryderyka, skup u Gabrysi, pole zapisu `kram`; ozdoby wędrowców (P5b-2)
   sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a–c): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko, ozdoby i dzwoneczki, rośliny od Henia i Flory), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
@@ -5147,6 +5149,96 @@ skrzynia.y + 0,2)`.
 - Ceny tylko w Dziupakach (bez „rzadkich łupów”) — łupy kupuje się i sprzedaje na kramach Wiesława i Gabrysi.
 - W Gniazdku ozdoby wędrowców widać od razu (z podpowiedzią), a nie dopiero po zakupie — jak nagrody z wypraw.
 
+## 9ze. Nagrody za przyjaźń z gośćmi za 4 / 6 / 8 kwiatków (etap P5c-1 etapu 3, 2026-12-07)
+
+Analiza 9, rozdz. 10.7 („Nagrody: 2 — list z prezentem, 4 — zniżka u gościa, 6 — gość odkłada dla Sówki unikatową
+ozdobę, 8 — przyjeżdża częściej, 10 — wyjątkowa ozdoba tylko dla przyjaciół”). Nagrody gości (`VISITORS[who].rewards`
+z P5a: `4: { kind: "znizka-kram", percent: 10 }`, `6: { kind: "odklada" }`, `8: { kind: "czesciej" }`) przychodzą
+od P5c-1 listem rano, jak nagrody mieszkańców (P4a); za 10 kwiatków (`unique`) — czeka do P5c-2. Przyjaźń gości nie
+maleje (P5a), więc raz dostana nagroda działa na zawsze.
+
+### 9ze.1. Listy (`sim/friends.js`, `data/dialogues.js`, `ui/texts.js`)
+
+- `LETTER_KINDS` = `["list", "znizka", "prosby", "odwiedziny", "znizka-kram", "odklada", "czesciej"]` — trzy nowe
+  rodzaje przychodzą listem (`rewardsDue` → `friendLetters` → zdarzenie `friendLetter`, zapis `${who}:${próg}`
+  w `friends[who].got`).
+- `friendLetters` — rodzaj **`odklada`**: pierwsza (w kolejności `DECOR`) ozdoba `source: "wedrowiec"` gościa
+  (`visitor === who`), której nie ma w `state.decor.owned` → `giveUniqueDecor(state, key)` i `event.decor = key`.
+  Gdy Sówka ma już wszystkie ozdoby gościa — w kopercie prezent jak za 2 kwiatki (`FRIENDS[who].rewards[2].items`,
+  przez `letterItems` → `event.items`, `event.where`).
+- `giveUniqueDecor(state, key)` (od P4b-2b) — dopisuje do posiadanych i **od razu stawia ozdobę na każdym pustym
+  miejscu** (wcześniej tylko na farmie); zajętego miejsca nie zmienia, miejsca do spania (`slot: "spanie"`) — nigdy.
+- `data/dialogues.js`, `VISITOR_LETTERS` — dla każdego z 5 gości listy **4** (`text` + `gain`), **6** (`text`)
+  i **8** (`text` + `gain`). Pomocnicze: `kramGain(dopełniacz, co)` → „Od dziś: 10% taniej na kramie {dopełniacz}
+  ({co}).” (Wiesław — „ruda, kryształy i ozdoby”, Bazyli — „miód, nasiona i ozdoby”, Aurora — „nasiona i ozdoby”,
+  Fryderyk — „koncert na polu i ozdoby”); Gabrysia: „Od dziś u Sroki Gabrysi: kryształy i zamkowe skarby skupuje
+  o 10% drożej, a ozdoby sprzedaje 10% taniej.”; `oftenGain(imię)` → „Od dziś: {imię} czasem wpada na Plac wędrowców
+  na dodatkowy dzień — wypatruj w Poranku i w kalendarzu.” Treści listów — bez emoji, w głosie gościa (np. Wiesław 6:
+  „Kochana Sówko! Odłożyłem dla Ciebie coś z mojego wózka — nikomu innemu tego nie sprzedam. Przyjaciołom się nie
+  odmawia!”).
+- `ui/texts.js`, `friendLetterCards` — gdy list nie ma własnego `gain`, a zdarzenie ma `decor`: **`decorGain(key)`**
+  → „{nazwa} — {miejsce małą literą z `DECOR_PLACES`}! Zmienisz to w Przytulnym Gniazdku.” (np. „Kryształowa ławka —
+  na farmie! …”).
+
+### 9ze.2. Zniżka na kramie (`sim/kram.js`, `ui/friends.js`)
+
+- **`kramPerk(state, who)`** → `VISITORS[who].rewards[4].percent` (10), gdy `friends[who].got` zawiera `${who}:4`,
+  inaczej 0.
+- `cheaper(price, percent)` = `max(1, round(price × (100 − percent) / 100))`; `withPerk(offer, percent)` — przy
+  zniżce i cenie > 0 zwraca kopię z `price` po zniżce i **`full`** (cena bez zniżki).
+- `kramOffers(state)` — towar, koncert i ozdoby przez `withPerk`; oferty skupu Gabrysi (`kind: "sell"`) odwrotnie:
+  `price = ceil(price × (100 + percent) / 100)` i `full`. `kramBuy`, `kramSell`, `concert` i `kramBuyDecor` biorą
+  cenę z `kramOffers`, więc płaci się (i dostaje) już po zniżce.
+- `ui/friends.js` — **`kramPrice(offer)`** → „630 Dziupaków (zamiast 700)” przy `full`, inaczej „700 Dziupaków”
+  (towar, koncert, ozdoby); skup: „… za sztukę (więcej dla przyjaciół) · masz: …”. Pod „Masz: …” notka
+  `p.farma-note.farma-kram-perk` z ikonką `flowerIcon()`: „Dla przyjaciół: wszystko 10% taniej.” albo u Gabrysi
+  „Dla przyjaciół: skupuje o 10% drożej, a ozdoby sprzedaje 10% taniej.”
+
+### 9ze.3. Wizyty „na dodatek” (`data/visitors.js`, `sim/visitors.js`)
+
+- `VISITOR_EXTRA = { gap: 3 }` — najmniejsza liczba wolnych dni między dwiema zwykłymi wizytami, w którą wpada gość
+  „na dodatek”.
+- **`oftenGuests(state)`** — goście z `${who}:8` w `friends[who].got` (czyta zapis wprost — bez importu
+  `sim/friends.js`, który sam importuje `sim/visitors.js`).
+- **`extraVisits(seed, fromDay, toDay, often)`** — czysta funkcja: dla każdej pary kolejnych zwykłych wizyt
+  (`before`, `after` z `planUntil`) dzień `before.to + 2` (drugi wolny dzień), gdy wolnych dni jest co najmniej
+  `VISITOR_EXTRA.gap` (więc dzień przed i po dodatkowej wizycie jest wolny) i nie jest to festyn. Kandydaci — `often`
+  bez `before.who` i `after.who` (nikt dwa dni z rzędu); wybór: kolejność `VISITOR_IDS` obrócona o
+  `createRng("farma:<seed>:wedrowcy:extra:<dzień>").int(0, 4)` i pierwszy kandydat z tej kolejności (dzięki temu,
+  gdy nagrodę dostaje drugi gość, dni pierwszego zostają dniami dodatkowej wizyty). → `[{ who, from: dzień, to: dzień,
+extra: true }]`. Zwykły plan (`visitOn`, `visitsBetween`, `nextVisitOf`, `firstVisitOf`) się nie zmienia.
+- Plan farmy (zwykłe + dodatkowe): **`visitsFor(state, from, to)`** (po kolei), **`visitFor(state, day)`** (zwykła
+  albo dodatkowa trwająca w dniu), **`upcomingFor(state, day, limit = 3)`**, **`nextVisitFor(state, who, day)`**;
+  `visitorOn(state, day)` idzie przez `visitFor` — gość i wóz na placu, rozmowa, prezenty i kram działają w dniu
+  dodatkowej wizyty jak zwykle (kram — nowa wizyta, `kramState` z `from` = ten dzień).
+- Użycia: `sim/kram.js` (`visitFor`), `ui/texts.js` (`wandererLines`, `nextVisitorsText`), `ui/sheets.js`
+  (kalendarz — `visitsFor`), `ui/friends.js` (`wandererText` — `nextVisitFor`), `main.js` (`window.SowiaFarma.visits`
+  — `visitsFor`, oferty z polem `extra`).
+- Teksty: Poranek — `when: "dodatek"`: „Na Placu wędrowców jest {imię} — tylko dziś, specjalnie dla Ciebie!
+  Porozmawiaj i zajrzyj na kram.”, dzień wcześniej „Jutro na Plac wędrowców przyjeżdża {imię} — na jeden dzień,
+  specjalnie dla Ciebie.”; kalendarz — „{imię} — tylko dziś” / „za 5 dni (dzień 33)”; rozmowa, kram i księga —
+  „Na Placu wędrowców: tylko dziś — specjalnie dla Ciebie.” / „Przyjedzie na Plac wędrowców za 5 dni (dzień 33, na
+  jeden dzień).”
+
+### 9ze.4. Testy
+
+- `tests/unit/farma-wedrowcy-nagrody.test.mjs` (nowy, 5 testów): listy 4 / 6 / 8 (treść bez emoji, „Od dziś” przy 4
+  i 8, za 10 — nic); odłożona ozdoba (pierwsza nieposiadana, stoi od razu, zajęte miejsce zostaje, potem prezent jak
+  za 2); zniżka (towar, koncert, ozdoby 10% taniej z `full`, skup Gabrysi 10% drożej, zakup po zniżce); wizyty na
+  dodatek (jeden dzień, wolne dni przed i po, bez festynu, zwykły plan bez zmian, ten sam kalendarz w świeżym module,
+  z dwoma gośćmi — dni pierwszego zostają); teksty (Poranek, kalendarz, księga).
+- `tests/unit/farma-wedrowcy.test.mjs` — test nagród P5a: od P5c-1 listy 2 / 4 / 6 / 8, za 10 czeka.
+- E2E `farma-przyjaznie.spec.js` (+1 test): 40 płatków z Wiesławem → rano listy 4 / 6 / 8 („Od dziś: 10% taniej…”,
+  „Kryształowa ławka — na farmie!…”), ławka stoi; dzień wizyty na dodatek — Poranek „tylko dziś”, kram z notką
+  „Dla przyjaciół…”, „630 Dziupaków (zamiast 700)”, zakup latarni za 630, zapis w bazie.
+
+### 9ze.5. Odstępstwa od Analizy 9
+
+- „Zniżka u gościa” — 10% na wszystko na kramie (jak zniżki mieszkańców z P4a); u Gabrysi, która głównie skupuje —
+  także wyższe ceny skupu.
+- „Przyjeżdża częściej” — zwykły kalendarz zostaje (nikt nie traci wizyt innych gości), a gość z nagrodą wpada
+  dodatkowo na jeden dzień w dłuższe przerwy.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -5439,7 +5531,7 @@ kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
-rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd**; dalej P5c — nagrody za przyjaźń z gośćmi, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze**; dalej P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

@@ -53,6 +53,14 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-07 — Sowia Farma, przyjaźnie P5c-1: nagrody gości za 4 / 6 / 8 kwiatków.** Wędrowni goście przysyłają
+rano listy jak mieszkańcy: za **4 kwiatki** — zniżka 10% na ich kramie (towar, koncert i ozdoby; przy cenie
+„(zamiast …)”), a Sroka Gabrysia płaci za kryształy i zamkowe skarby 10% więcej; za **6 kwiatków** gość odkłada dla
+Sówki ozdobę ze swojego kramu (pierwszą, której jeszcze nie ma — od razu stoi na swoim miejscu; gdy ma wszystkie —
+prezent w kopercie); za **8 kwiatków** gość przyjeżdża częściej — w dłuższej przerwie między wizytami wpada na Plac
+wędrowców na jeden dzień („tylko dziś, specjalnie dla Ciebie” w Poranku, wóz w kalendarzu, ten sam kalendarz na
+dwóch telefonach). Za 10 kwiatków — czeka (P5c-2). Następny etap: P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków.
+
 **2026-12-07 — Sowia Farma, przyjaźnie P5b-2: ozdoby wędrowców.** Pod towarem na kramie każdy wędrowny gość ma
 swoje **unikatowe ozdoby** (11 sztuk, tylko za Dziupaki): Kret Wiesław — Kryształowa ławka i Stara latarnia górnicza,
 Borsuk Bazyli — Rabatka lawendy z pszczołami i Słoiki miodu na parapecie, Aurora — Tapeta z mapą świata, Globus na
@@ -147,9 +155,10 @@ ją dwa razy). Do sprawdzenia na telefonie: test O6 w [`TESTY_NA_TELEFONIE.md`](
 (nowa gra „match 3” Sowie Trójki z Sówką kibicującą z boku planszy) i `ANALIZA_6_Wydajnosc_lagi.md`
 (dlaczego gry „lagują”, gdy dużo się dzieje). **Tego samego dnia przyszły Twoje decyzje** (wszystko według
 rekomendacji; telefon użytkownika: Redmi Note 10 Pro, MIUI Global 14.0.7, Chrome) i kolejność prac:
-1) dokumentacja, 2) analiza Sowiej Dziupli, 3) poprawki wydajności, 4) nowa gra jako podgląd — w jednym zadaniu
-i jednym PR na `main` (punkt 0.3). **Dla Ciebie teraz:** nowe reguły Firestore do skopiowania są w Analizie 5,
-Załącznik B — możesz je opublikować od razu (to bezpieczne), potem napisz „reguły opublikowane”.
+
+1. dokumentacja, 2) analiza Sowiej Dziupli, 3) poprawki wydajności, 4) nowa gra jako podgląd — w jednym zadaniu
+   i jednym PR na `main` (punkt 0.3). **Dla Ciebie teraz:** nowe reguły Firestore do skopiowania są w Analizie 5,
+   Załącznik B — możesz je opublikować od razu (to bezpieczne), potem napisz „reguły opublikowane”.
 
 **2026-11-23:** krok 4 zrobiony (punkt 0.5): nowa gra **Sowie Trójki jako podgląd** — 45 poziomów w trzech
 rozdziałach, Sówka na gałęzi obok planszy cieszy się z każdego combo (aż do salta i lotu nad planszą), moce, przeszkody
@@ -195,6 +204,7 @@ polecenie** („Czekaj na moje polecenie”). Jeden gracz i jeden admin — bez 
 w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 
 **2026-11-24 (start budowy Dziupli z Wypluffkami — punkt 0.8):**
+
 - **Testy w GitHubie** w dwóch równoległych częściach, z WebKitem tylko na iPhone'ach — przebieg trwa ok. 26 minut
   zamiast prawie godziny (T0).
 - **Sowi Bank:** portfel Wypluffków w bazie, katalog rzeczy, pakiety, VIP i oferta dnia (W1) oraz **panel admina**
@@ -203,12 +213,14 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 - Gracz jeszcze niczego nowego nie widzi.
 
 **Dla Ciebie:**
+
 1. Opublikuj reguły Firestore z Analizy 7b, Załącznik B (= plik `firestore.rules`).
 2. Zrób test **SB1** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) — założenie portfela z prezentem.
 3. Obejrzyj makietę obrazka „Sówka robi HU HU! na kozę”
    (`ANALIZA_7b_huhu_makieta.png`) — napisz, czy może tak być.
 
 **2026-11-29 (podgląd Sowiej Dziupli i „Doładuj Wypluffki” — punkt 0.8):**
+
 - Twoje uwagi do makiety (W1f) są wprowadzone: „Hu Hu” w najtańszym wariancie, w grze „Kozi Admin”, bez podpowiedzi
   o zrzucie. Wariant obrazka zależy od kwoty: do 499, od 500 do 4999 i od 5000 Wypluffków.
 - **Podgląd Sowiej Dziupli** (D2): Menu → Sowa → Ustawienia → **Wypróbuj Sowią Dziuplę**. Obecne menu działa bez zmian.
@@ -229,6 +241,7 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 - Przebieg 275 w GitHubie (Szafa i Butik) — zielony; lokalnie 719 testów przeglądarkowych zielonych.
 
 **2026-11-29, później (Twoje uwagi D7a, D1b, R1, TN1):**
+
 - **Reguły Firestore opublikowane** — wklejone przez Ciebie reguły są znak w znak takie jak `firestore.rules`.
 - **Sowia Dziupla jest ekranem głównym** (`index.html`): adres SowieGry i aplikacja z ekranu telefonu otwierają od razu
   Dziuplę, „Menu” w grach wraca do Dziupli. Dawne menu z zakładkami jest pod `menu.html` (Galeria i „Więcej” w Dziupli:
@@ -248,6 +261,7 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 
 **2026-11-29/30 (Sowia Farma — start budowy, etapy F1 i F2; Twoje polecenie: „Zajmij się wdrażaniem nowej gry zgodnie
 z analizą”, „Wszystkie zmiany wypychaj na main”):**
+
 - **F1 — logika gry** (bez ekranu): 53 rośliny (pole, ogród, szklarnia, palmiarnia, staw, dom — rośliny domowe z rysunków
   Sowich Ogrodów), narzędzia w 5 poziomach, zraszacze, strachy-sowy, nawozy i meble, ulepszenia w Warsztacie, Stolarni
   i Przytulnym Gniazdku, noc (wzrost, szkodniki, skrzynka sprzedaży, gotowe ulepszenia, pogoda, zamówienia, listy Cioci
@@ -278,6 +292,7 @@ czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach),
 → **Zaliczony 2026-11-30** („Do Farmy nie mam uwag. Wszystko działa”).
 
 **2026-11-30 (panel admina — Twoje uwagi AP1–AP3; decyzja o walce):**
+
 - **„Hu-hu w kolejce”** i **„Załatwione”** pokazują tylko prośby z **ostatnich 30 dni** (przy „Załatwione” licznik).
   **„Historia”** też liczy teraz 30 dni (wcześniej było to 30 ostatnich wpisów, nie dni).
 - **„Ostatnie zakupy gracza”** — karta zwijana jak „Załatwione” (domyślnie zwinięta, w nagłówku liczba zakupów), tylko
@@ -290,6 +305,7 @@ czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach),
 - Dalej: **F3 — grafiki Farmy**, najpierw obrazek do Twojej akceptacji.
 
 **2026-11-30 (Sowia Farma — etap F3: grafiki, ruch Sówki, rośliny premium):**
+
 - **Grafiki F3 zaakceptowane** („Akceptuję grafiki…”) i **włączone na stałe** — bez dopisku w adresie. Obrazek:
   `ANALIZA_8_farma_grafiki_F3.png` (farma na start i po rozbudowie, rośliny pola
   i ogrodu na każdym etapie z plonem, podłoże, płoty, dom, szklarnia, obiekty, zraszacze, strachy-sowy) — po akceptacji
@@ -313,6 +329,7 @@ czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach),
 
 **2026-12-01 (Sowia Farma — etap F4: wnętrza domu i szklarni; Twoje polecenie: „Kontynuuj pracę… Testy zrobię raz
 jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
+
 - **Dom w środku**: drzwi (albo mapa → Dom) prowadzą do wnętrza — Sówka chodzi i lata po pokoju jak po farmie.
   Chatka: okno z widokiem na dzisiejszą pogodę, **parapet z doniczkami** (Monstera cioci), łóżko, skrzynia, drzwi na
   dole. Rozbudowa domu dokłada pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go,
@@ -330,6 +347,7 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
 - Dalej: **F5 — ulica Sowiogrodu z mieszkańcami** (zamiast arkusza z listą sklepów).
 
 **2026-12-01 (Sowia Farma — etap F5: ulica Sowiogrodu; Twoje polecenie: „Kontynuuj pracę.”):**
+
 - **Miasteczko jako ulica**: drogowskaz „Do Sowiogrodu” na farmie (albo mapa → Miasteczko) prowadzi na ulicę —
   Sówka lata po bruku jak po farmie, a ulica przewija się w bok. Z lewej drogowskaz „Na farmę”, potem pięć sklepów
   z mieszkańcami w drzwiach: **Kozi Sklepik** (kózka), **Warsztat Pójdźki**, **Stolarnia Puchacza**,
@@ -344,6 +362,7 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
 - Dalej: **F6 — ekwipunek** (plony z rysunkami w plecaku i skrzyni, ikony narzędzi, urządzenia na mapie).
 
 **2026-12-01 (Sowia Farma — etap F6: ekwipunek; Twoje polecenie: „Kontynuuj pracę.”):**
+
 - **Rysowane ikony** w tym samym stylu co rośliny: narzędzia na pasku zmieniają kolor z poziomem (zwykłe, miedziane,
   srebrne, złote, tęczowe), narzędzia za Wypluffki mają własne rysunki (konewka-czajniczek, konewka-humbak, złota
   łopatka, sierp-księżyc), a w plecaku, skrzyni, sklepach, na targu i na tablicy są obrazki plonów (z gwiazdkami
@@ -360,6 +379,7 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
 - Dalej: **F7 — gołębie i dziki w docelowych grafikach, pełna pogoda**.
 
 **2026-12-01 (Sowia Farma — etap F7: gołębie, dziki i pogoda; Twoje polecenie: „Kontynuuj pracę.”):**
+
 - **Gołębie i dziki** w tym samym stylu co reszta farmy: gołąb drepcze, dziobie, mruga i czasem gruchnie „Gru!”
   (dymek), a po „Hu-hu!” podskakuje z uniesionymi skrzydłami i odlatuje; mama-dzik ma grzywkę szczeciny, małe kły
   i różowy ryjek, warchlaki — kremowe paski; śpią z „Zzz”, a przepędzone truchtają do lasu, przebierając nóżkami.
@@ -372,6 +392,7 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
 - Dalej: **F8 — personalizacja, listy cioci (samouczek), dźwięk, pierwszy festyn, strojenie**.
 
 **2026-12-01 (Sowia Farma — etap F8: pełny podgląd; Twoje polecenia: „Kontynuuj pracę.” i trzy prośby na przyszłość):**
+
 - **Pory roku** widać na farmie i na ulicy: wiosną kwitną drzewa, latem jabłuszka, jesienią rude drzewa i liście na
   trawie, zimą śnieg (także na dachach domu, szklarni i sklepów); w miasteczku zmieniają się kwiaty w skrzynkach.
 - **Festyn** raz na porę roku (10. dnia): Święto Kwiatów, Festyn Humbaka, Festyn Dyni, Zimowy Jarmark — girlandy
@@ -396,6 +417,7 @@ jak już wdrożymy całość… wstępnie akceptuję wszystkie grafiki”):**
 
 **2026-12-01 (Sowia Farma — Wujek Roman; Twoja korekta: „"Ciocia Ula" zmień na "Wujek Roman"… żeby "Wujek Roman" był
 humbakiem”):**
+
 - Farma należy teraz do **Wujka Romana — humbaka**, który płynie dookoła świata: listy („Ściskam płetwą — Wujek
   Roman”), pocztówki z podróży, **zadania od Wujka Romana**, komunikaty i „Jak grać?”; w chatce wisi jego **portret**
   (humbak w słomkowym kapeluszu, z wąsami). Humbak Henio z targu zostaje osobną postacią.
@@ -405,6 +427,7 @@ humbakiem”):**
   Romanie.
 
 **2026-12-01 (Sowia Farma — „laguje przy przewijaniu”; Twoje zgłoszenie w trakcie testów):**
+
 - Przyczyna: gdy Sówka wylądowała, kamera jeszcze przez ok. 0,8 s dojeżdżała do niej, a gra uznawała to za „spokój”
   i rysowała wtedy tylko 4–12 klatek na sekundę — ekran dociągał skokami (na telefonie i na komputerze).
 - Poprawka: jadąca kamera liczy się jako ruch — pełna płynność do końca przewijania; w spoczynku gra dalej rysuje mało
@@ -412,6 +435,7 @@ humbakiem”):**
 - Po odświeżeniu strony (dwa razy) przewijanie powinno być płynne — test F8 można robić dalej.
 
 **2026-12-01 (Sowia Farma — pauza; Twoje zgłoszenie: w pauzie dało się klikać Sówką u góry ekranu):**
+
 - Przyczyna: warstwa pauzy w Farmie nie zakrywała całego ekranu, a gra nie sprawdzała pauzy przy stuknięciach.
 - Teraz w pauzie: warstwa zakrywa cały ekran, stuknięcia, przeciąganie i klawiatura nic nie robią, a świat stoi —
   Sówka (także w locie), gołębie, dziki, cząsteczki, pogoda, kamera i zegar gry. Po „Wróć do gry” wszystko rusza
@@ -421,6 +445,7 @@ humbakiem”):**
 
 **2026-12-01 (Sowia Farma — przed W8: mechanizm „zapasów” z Sowich Trójek; Twoja informacja: „Zapoznaj się z nim przed
 etapem W8”):**
+
 - Przeczytane: Analiza 8, rozdz. 15.3 (i Analiza 7b, rozdz. 12.5). W W8 Farma użyje tego samego mechanizmu: nasiona
   Kalafiora (już `powtarzalny`, paczka 10), narzędzia za Wypluffki (paczki po 50 użyć) i Wypluffkowy nawóz (paczka 10)
   trafiają do zapasu w portfelu, a Farma odbiera je przy wejściu (`useStock`, potem dodanie do gry i natychmiastowy
@@ -428,6 +453,7 @@ etapem W8”):**
   testy Farmy przechodzą na najnowszym `main`.
 
 **2026-12-01 (Sowia Farma — dwie uwagi testera):**
+
 - **Wykopywanie** — realny problem z obsługą: „Wykop” był tylko po przytrzymaniu kafelka. Teraz także: motyka wybrana
   na pasku + stuknięcie rośliny → opis rośliny z przyciskiem „Wykop” (podpowiedź i „Jak grać?” to mówią).
 - **Zakup „×5”** — zakup działał (nasiona trafiały do plecaka), ale gra nic nie mówiła; teraz komunikat „Kupione: 5 ×
@@ -437,6 +463,7 @@ etapem W8”):**
 
 **2026-12-01 (Sowie Trójki — drugi etap; Twoje polecenie: „Zajmij się dodaniem nowych plansz, wprowadzeniem trybu
 endless oraz dodaniem do zakupu Ruchu za Wypluffki.”):**
+
 - **90 poziomów zamiast 45** — trzy nowe rozdziały: **Sowi Las** (46–60) z nową przeszkodą **Dymek Pracu** (szara
   chmurka z „?” zasłania kafelek; trójka obok go rozwiewa), **Kozie Góry** (61–75, plansze-góry i doliny) i **Nocne
   Niebo** (76–90, wszystko razem). **Każdy nowy poziom da się przejść na trzy gwiazdki bez dodatkowych ruchów** —
@@ -465,18 +492,18 @@ Diagnoza i plan: `ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`;
 uwagi w tabeli „Uwagi z testów — 2026-11-01” w `UWAGI_WLASCICIELA.md` — wszystkie 15 mają stan ✅ z numerem commita.
 Kolejność według Twojej odpowiedzi: P1 → P2 → P3 → P4 → P6 → P5 → P7 → P8.
 
-| Etap | Co | Uwagi | Commit na `main` |
-| --- | --- | --- | --- |
-| P1 | Sowi Butik: zakup i wybór koloru sowy się nie cofają, zapis od razu, 50 piórek przeprosin | G3 | c38cbef, 1e9771c |
-| P2 | duże liczby w Ogrodach („150 mln” zamiast „15 mln”), podpowiedzi w Łącz i Hoduj w dwóch wierszach, humbak mniej więcej raz na krainę, nowe zdjęcia zamiast podobnych | O5, L4, U1, G5 | ecf6e36, c25dafb, 8583f63, aad4394 |
-| P3 | Sowie Ogrody: lista roślin do samego końca, „Rozwiń listę”, wybór tła ogrodu | O4, O7 | 8ba7f5c |
-| P4 | Sowie Ogrody: 8 nowych rozdziałów (7–14), 16 roślin, 24 ulepszenia, 26 nawozów, gałąź „Słońce” | O2, O3, O6 | 57baf87 |
-| P6 | Sowa w Chmurach: od 1900 m Mgławica, 7 krain z mitów świata i Sowie Zaświaty | C2 | 803ab38 |
-| P5 | Łącz i Hoduj: bezpiecznik zapisu, poziomy 6–7 (diamentowy, tęczowy), 5 nowych roślin z Baobabem, 4 hybrydy, 6 pomieszczeń, Kram ogrodnika | L2, L3, L5 | 822c60d, 8f351ef |
-| P7 | Galeria: 10 nowych zdjęć (nr 31–40) za nowe krainy, rozdziały, rośliny i pomieszczenia | G4 | a549fdb, 651d539 |
-| — | testy w GitHubie na maszynie z Ubuntu 24.04 (punkt 4.5) | — | f7dbb86 |
-| P8 | zamknięcie: ten plik, stan uwag, pytanie o zadanie 9.5 (punkt 3.1) | — | commit „P8: …” z 2026-11-02 |
-| 9.5 | Twoje decyzje: „b — usuń” — SowieGry niczego nie kasuje z pamięci przeglądarki (usunięte jednorazowe sprzątanie dawnych zapisów); „stare adresy gier (jeżeli już nie są potrzebne) też usuń” — usunięte `SowaRunner/`, `Sowa3/`, `SowaJumper/`, `SowiaSzklarnia/` i `SowieOgrody/nowa.html` | — | 1711584, 4bb58ca |
+| Etap | Co                                                                                                                                                                                                                                                                                          | Uwagi          | Commit na `main`                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------- |
+| P1   | Sowi Butik: zakup i wybór koloru sowy się nie cofają, zapis od razu, 50 piórek przeprosin                                                                                                                                                                                                   | G3             | c38cbef, 1e9771c                   |
+| P2   | duże liczby w Ogrodach („150 mln” zamiast „15 mln”), podpowiedzi w Łącz i Hoduj w dwóch wierszach, humbak mniej więcej raz na krainę, nowe zdjęcia zamiast podobnych                                                                                                                        | O5, L4, U1, G5 | ecf6e36, c25dafb, 8583f63, aad4394 |
+| P3   | Sowie Ogrody: lista roślin do samego końca, „Rozwiń listę”, wybór tła ogrodu                                                                                                                                                                                                                | O4, O7         | 8ba7f5c                            |
+| P4   | Sowie Ogrody: 8 nowych rozdziałów (7–14), 16 roślin, 24 ulepszenia, 26 nawozów, gałąź „Słońce”                                                                                                                                                                                              | O2, O3, O6     | 57baf87                            |
+| P6   | Sowa w Chmurach: od 1900 m Mgławica, 7 krain z mitów świata i Sowie Zaświaty                                                                                                                                                                                                                | C2             | 803ab38                            |
+| P5   | Łącz i Hoduj: bezpiecznik zapisu, poziomy 6–7 (diamentowy, tęczowy), 5 nowych roślin z Baobabem, 4 hybrydy, 6 pomieszczeń, Kram ogrodnika                                                                                                                                                   | L2, L3, L5     | 822c60d, 8f351ef                   |
+| P7   | Galeria: 10 nowych zdjęć (nr 31–40) za nowe krainy, rozdziały, rośliny i pomieszczenia                                                                                                                                                                                                      | G4             | a549fdb, 651d539                   |
+| —    | testy w GitHubie na maszynie z Ubuntu 24.04 (punkt 4.5)                                                                                                                                                                                                                                     | —              | f7dbb86                            |
+| P8   | zamknięcie: ten plik, stan uwag, pytanie o zadanie 9.5 (punkt 3.1)                                                                                                                                                                                                                          | —              | commit „P8: …” z 2026-11-02        |
+| 9.5  | Twoje decyzje: „b — usuń” — SowieGry niczego nie kasuje z pamięci przeglądarki (usunięte jednorazowe sprzątanie dawnych zapisów); „stare adresy gier (jeżeli już nie są potrzebne) też usuń” — usunięte `SowaRunner/`, `Sowa3/`, `SowaJumper/`, `SowiaSzklarnia/` i `SowieOgrody/nowa.html` | —              | 1711584, 4bb58ca                   |
 
 **Zmiany niczego nie kasują z postępu.** Każda zmiana tylko dopisuje: nowe pola zapisu dostają wartości domyślne,
 identyfikatory roślin, rozdziałów, pomieszczeń i zdjęć są tylko dopisywane na końcu (żadnego nie usunąłem ani nie
@@ -490,9 +517,9 @@ Każdy etap przed wypchnięciem przeszedł u mnie pełny `npm test` (składnia, 
 
 ### 0.1. Uwaga z 2026-11-11 (O8)
 
-| Uwaga | Co | Commit na `main` |
-| --- | --- | --- |
-| O8 | Sowie Ogrody: wszystkie posiadane rośliny w jednej linii (wcześniej najwyżej 12 w dwóch rzędach), o 20% większe i nigdy nie maleją; strzałki ‹ › po bokach ogrodu, przesuwanie palcem z rozpędem (na komputerze także mysz, klawisze ← → i kółko); nowa roślina i roślina pod ciężarówką Amic same wjeżdżają w widok; przesunięcie palcem nie zbiera liści | 8db8ec1 |
+| Uwaga | Co                                                                                                                                                                                                                                                                                                                                                         | Commit na `main` |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| O8    | Sowie Ogrody: wszystkie posiadane rośliny w jednej linii (wcześniej najwyżej 12 w dwóch rzędach), o 20% większe i nigdy nie maleją; strzałki ‹ › po bokach ogrodu, przesuwanie palcem z rozpędem (na komputerze także mysz, klawisze ← → i kółko); nowa roślina i roślina pod ciężarówką Amic same wjeżdżają w widok; przesunięcie palcem nie zbiera liści | 8db8ec1          |
 
 Zapis gry bez zmian — położenie półki nie jest zapisywane (po wejściu zawsze koniec linii), postęp zostaje.
 Zmiana jest na `main` (2026-11-11, na Twoją prośbę „Wrzuć zmiany na Main”), więc też na stronie. Przed
@@ -505,12 +532,12 @@ w GitHubie.
 Uwagi od użytkownika (dosłownie w [`UWAGI_WLASCICIELA.md`](UWAGI_WLASCICIELA.md), tabela „Uwagi — 2026-11-15”),
 zrobione od razu na Twoją prośbę („Zmiany wrzuć na gałąź Main. Kontynuuj pracę.”).
 
-| Uwaga | Co | Commit na `main` |
-| --- | --- | --- |
-| O9 | 8 nowych rozdziałów 15–22 — krainy fantazji: Ogród czarownicy, Nawiedzony ogród, Zaczarowany las, Smocza dolina, Kryształowa grota, Łąka wróżek, Podniebny ogród, Drzewo świata — każdy z własnym, ruchomym tłem (np. chatka czarownicy z kociołkiem, duszki i nagrobki, wulkan i smok, latające wyspy); 16 roślin: rośliny czarownic i z legend (Belladonna, Mandragora, Tojad, Kwiat paproci, Naparstnica, Muchomor) i zmyślone (Upiorna dynia, Smocze drzewo, Ognisty kwiat, Kryształowa róża, Świecący dzwonek, Tęczowy tulipan, Chmurnik, Sowi storczyk, Feniksowy kwiat, Drzewo życia); dłuższe skróty liczb (do „decyld”) | cafc20d |
-| O10 | każda z 43 roślin ma własny rysunek (nowy plik `SowieOgrody/ogrod/plants.js`), żaden się nie powtarza — 11 pierwszych roślin (wcześniej ta sama roślinka w innych kolorach) i rośliny, które dzieliły kształt (Palma / Daktylowiec, Bambus / Lawenda, Sakura / Klon / Ostrokrzew, Grzybienie / Wiktoria); rośliny rosną i bujnieją przy 10, 25, 50 i 100 sztukach; część się rusza (kołysanie, migotanie, mruganie, spadające liście) | cafc20d |
-| O11 | po trzy ulepszenia w każdym nowym rozdziale (rośliny rozdziału ×2, wszystkie rośliny, efekt specjalny) i nawozy nowych roślin; nowe rodzaje efektów: więcej nasion (Eliksir obfitości), rzadsza ciężarówka Amic (Upiorny strach na wróble), częstsze złote kózki (Czterolistna koniczyna), dłuższa Zatoka Humbaka (Echo groty) | cafc20d |
-| O12 | nowe ulepszenia za nasiona — dwie gałęzie drzewka prestiżu: „Magia” (Zaklęcie wzrostu — rośliny krain fantazji szybciej, Kocioł nasion — więcej nasion, Czar dojrzewania — produkcja ×2 także przy 50 i 10 sztukach) i „Przyjaciele” (Złota obroża — mocniejsze premie złotej kózki, Latarnia humbaka — dłuższa Zatoka, Bystra sowa zakupowa — Sowa zakupowa kupuje szybciej) | cafc20d |
+| Uwaga | Co                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Commit na `main` |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| O9    | 8 nowych rozdziałów 15–22 — krainy fantazji: Ogród czarownicy, Nawiedzony ogród, Zaczarowany las, Smocza dolina, Kryształowa grota, Łąka wróżek, Podniebny ogród, Drzewo świata — każdy z własnym, ruchomym tłem (np. chatka czarownicy z kociołkiem, duszki i nagrobki, wulkan i smok, latające wyspy); 16 roślin: rośliny czarownic i z legend (Belladonna, Mandragora, Tojad, Kwiat paproci, Naparstnica, Muchomor) i zmyślone (Upiorna dynia, Smocze drzewo, Ognisty kwiat, Kryształowa róża, Świecący dzwonek, Tęczowy tulipan, Chmurnik, Sowi storczyk, Feniksowy kwiat, Drzewo życia); dłuższe skróty liczb (do „decyld”) | cafc20d          |
+| O10   | każda z 43 roślin ma własny rysunek (nowy plik `SowieOgrody/ogrod/plants.js`), żaden się nie powtarza — 11 pierwszych roślin (wcześniej ta sama roślinka w innych kolorach) i rośliny, które dzieliły kształt (Palma / Daktylowiec, Bambus / Lawenda, Sakura / Klon / Ostrokrzew, Grzybienie / Wiktoria); rośliny rosną i bujnieją przy 10, 25, 50 i 100 sztukach; część się rusza (kołysanie, migotanie, mruganie, spadające liście)                                                                                                                                                                                            | cafc20d          |
+| O11   | po trzy ulepszenia w każdym nowym rozdziale (rośliny rozdziału ×2, wszystkie rośliny, efekt specjalny) i nawozy nowych roślin; nowe rodzaje efektów: więcej nasion (Eliksir obfitości), rzadsza ciężarówka Amic (Upiorny strach na wróble), częstsze złote kózki (Czterolistna koniczyna), dłuższa Zatoka Humbaka (Echo groty)                                                                                                                                                                                                                                                                                                   | cafc20d          |
+| O12   | nowe ulepszenia za nasiona — dwie gałęzie drzewka prestiżu: „Magia” (Zaklęcie wzrostu — rośliny krain fantazji szybciej, Kocioł nasion — więcej nasion, Czar dojrzewania — produkcja ×2 także przy 50 i 10 sztukach) i „Przyjaciele” (Złota obroża — mocniejsze premie złotej kózki, Latarnia humbaka — dłuższa Zatoka, Bystra sowa zakupowa — Sowa zakupowa kupuje szybciej)                                                                                                                                                                                                                                                    | cafc20d          |
 
 **Tempo gry:** ceny nowych roślin dobrałem symulatorem długiej gry (bot gra aktywnie, bez przerw): każdy z rozdziałów
 15–22 to ok. 5–7 h, razem ok. 42–51 h po Księżycowym ogrodzie (rozdziały 7–14 z gałęzią „Magia” — ok. 30–35 h,
@@ -538,23 +565,23 @@ dnia (iPhone 13), Łącz i Hoduj — Kram ogrodnika (iPhone 13 poziomo; przycisk
 
 Prośba i zgłoszenie dosłownie: [`UWAGI_WLASCICIELA.md`](UWAGI_WLASCICIELA.md), tabela „Prośby i uwagi — 2026-11-22”.
 
-| # | Co | Wynik analizy | Stan |
-| --- | --- | --- | --- |
-| G6 | „jak się za dużo dzieje na ekranie to gra laguje” (zwłaszcza Sowie Ogrody; „zawiesza się przesuwanie roślin”) | przyczyną jest rysowanie całego obrazu od nowa co klatkę w podwójnej ostrości (logika i panel są lekkie — bez rysowania gra ma 60 kl./s nawet na „wolnym telefonie”); Ogrody na symulowanym średnim telefonie: 43 kl./s w spokoju, 24–28 w Zatoce Humbaka; Łącz i Hoduj z pełną planszą 18–24; Sowie Tory 17 (na słabszym telefonie gra zwalnia o ok. 12%); próbne poprawki dają w Ogrodach 55–60 kl./s, w Łącz i Hoduj 49–55 | ✅ odpowiedzi 2026-11-22 (rozdz. 10 Analizy 6) — ⏳ wdrożenie W0–W8 (krok 3) |
-| N1 | nowa gra „match 3” z sową z boku ekranu, reagującą na postępy (radośniej przy combo); kafelki z istniejących grafik, każdy rodzaj z własnym tłem (kolor + kształt) | projekt „Sowie Trójki”: 6 rodzajów kafelków (liście, humbak, kózka, truskawka, storczyk) na tłach różnych kształtów i kolorów, 4 moce i ich połączenia, przeszkody Pracu i Amic, jajka i pisklęta, skala radości Sówki 0–5, Sowia pomoc, 45 poziomów na start, bez żyć i płatności; plan M0–M7 (ok. 3–4 tygodnie) | ✅ decyzje 2026-11-22 (rozdz. 19 Analizy 5) — ⏳ budowa podglądu (krok 4); reguły Firestore do skopiowania: Załącznik B |
-| D1 | Sowia Dziupla zamiast menu głównego (tablica korkowa z grami, szafa, Dekorator Dziupli, przedmioty odblokowywane w grach; roślinki z gier na półce w co najmniej 3 miejscach; wygląd dziupli do wyboru) | projekt: Dziupla jako ekran startowy (podgląd, potem przełączenie), ozdoby z postępu w grach i za piórka, zapis w profilu bez zmiany reguł, plan D0–D7 (ok. 10–14 dni) | ✅ analiza 2026-11-22 (`ANALIZA_7_Sowia_Dziupla.md`) — czeka na odpowiedzi (rozdz. 16); budowa jako osobne zadanie po Sowich Trójkach |
-| G7 | Galeria: nowe zdjęcia sów, kóz, wielorybów i roślin ozdobnych z Pexels | — | ✅ 2026-11-23 — 15 zdjęć (nr 41–55) i filtr rodzaju w Galerii (punkt 0.5) |
+| #   | Co                                                                                                                                                                                                      | Wynik analizy                                                                                                                                                                                                                                                                                                                                                                                                                 | Stan                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| G6  | „jak się za dużo dzieje na ekranie to gra laguje” (zwłaszcza Sowie Ogrody; „zawiesza się przesuwanie roślin”)                                                                                           | przyczyną jest rysowanie całego obrazu od nowa co klatkę w podwójnej ostrości (logika i panel są lekkie — bez rysowania gra ma 60 kl./s nawet na „wolnym telefonie”); Ogrody na symulowanym średnim telefonie: 43 kl./s w spokoju, 24–28 w Zatoce Humbaka; Łącz i Hoduj z pełną planszą 18–24; Sowie Tory 17 (na słabszym telefonie gra zwalnia o ok. 12%); próbne poprawki dają w Ogrodach 55–60 kl./s, w Łącz i Hoduj 49–55 | ✅ odpowiedzi 2026-11-22 (rozdz. 10 Analizy 6) — ⏳ wdrożenie W0–W8 (krok 3)                                                          |
+| N1  | nowa gra „match 3” z sową z boku ekranu, reagującą na postępy (radośniej przy combo); kafelki z istniejących grafik, każdy rodzaj z własnym tłem (kolor + kształt)                                      | projekt „Sowie Trójki”: 6 rodzajów kafelków (liście, humbak, kózka, truskawka, storczyk) na tłach różnych kształtów i kolorów, 4 moce i ich połączenia, przeszkody Pracu i Amic, jajka i pisklęta, skala radości Sówki 0–5, Sowia pomoc, 45 poziomów na start, bez żyć i płatności; plan M0–M7 (ok. 3–4 tygodnie)                                                                                                             | ✅ decyzje 2026-11-22 (rozdz. 19 Analizy 5) — ⏳ budowa podglądu (krok 4); reguły Firestore do skopiowania: Załącznik B               |
+| D1  | Sowia Dziupla zamiast menu głównego (tablica korkowa z grami, szafa, Dekorator Dziupli, przedmioty odblokowywane w grach; roślinki z gier na półce w co najmniej 3 miejscach; wygląd dziupli do wyboru) | projekt: Dziupla jako ekran startowy (podgląd, potem przełączenie), ozdoby z postępu w grach i za piórka, zapis w profilu bez zmiany reguł, plan D0–D7 (ok. 10–14 dni)                                                                                                                                                                                                                                                        | ✅ analiza 2026-11-22 (`ANALIZA_7_Sowia_Dziupla.md`) — czeka na odpowiedzi (rozdz. 16); budowa jako osobne zadanie po Sowich Trójkach |
+| G7  | Galeria: nowe zdjęcia sów, kóz, wielorybów i roślin ozdobnych z Pexels                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                                                                                                             | ✅ 2026-11-23 — 15 zdjęć (nr 41–55) i filtr rodzaju w Galerii (punkt 0.5)                                                             |
 
 **Kolejność prac (Twoja decyzja) i miejsce wznowienia** — aktualizuję po każdym kroku:
 
-| Krok | Co | Stan |
-| --- | --- | --- |
-| 1 | dokumentacja: telefon użytkownika i odpowiedzi w Analizie 6 (rozdz. 10, limit 60 kl./s dla ekranu 120 Hz), decyzje w Analizie 5 (rozdz. 19, rozdz. 14.4 zgodny z Analizą 6, pełne reguły w Załączniku B, bramka zapisu 13.1a), styl „mrugająca sówka jako kwiat” (`docs/Documentation.md`, dokumentacja Sowich Ogrodów, Analiza 5 rozdz. 12), `UWAGI_WLASCICIELA.md`, ten plik | ✅ 2026-11-22 |
-| 2 | analiza Sowiej Dziupli (`ANALIZA_7_Sowia_Dziupla.md`) z makietą (`ANALIZA_7_dziupla_makieta.png`): tablica korkowa z grami, Szafa, Dekorator, półka z co najmniej 3 roślinkami z gier, wygląd dziupli do wyboru; 8 pytań w rozdz. 16 | ✅ 2026-11-22 |
-| 3 | poprawki wydajności W0–W8 (Analiza 6): automat płynności i limit 60 kl./s we wszystkich grach, Ogrody i Łącz i Hoduj warstwami z obrazkami roślin, Zatoka bez ogrodu pod wodą, rekwizyty Torów z obrazków, HUD 10×/s, ustawienie „Płynność” (menu i pauza, zapamiętane na urządzeniu), propozycja oszczędzania baterii, licznik `?perf=1`, skrypt `scripts/perf-bench.cjs`, testy `plynnosc` (jednostkowe i e2e), dokumentacja; pomiar niżej (0.4) | ✅ 2026-11-22 (8dbc30f, 79eb786, dokumentacja) |
-| 4 | nowa gra Sowie Trójki jako podgląd (Analiza 5, M1–M6), nowe zdjęcia Galerii | ✅ 2026-11-23 (punkt 0.5) |
-| — | jeden PR na `main` z całością (pełny `npm test` u mnie, testy w GitHubie zielone) | ✅ 2026-11-23 ([CuteLittleGoat/SowieGry#14](https://github.com/CuteLittleGoat/SowieGry/pull/14), 0c7292f) |
-| M5 | Sowie Trójki w menu i z zapisem, po akceptacji podglądu i publikacji reguł (punkt 0.6) | ✅ 2026-11-23 |
+| Krok | Co                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Stan                                                                                                      |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1    | dokumentacja: telefon użytkownika i odpowiedzi w Analizie 6 (rozdz. 10, limit 60 kl./s dla ekranu 120 Hz), decyzje w Analizie 5 (rozdz. 19, rozdz. 14.4 zgodny z Analizą 6, pełne reguły w Załączniku B, bramka zapisu 13.1a), styl „mrugająca sówka jako kwiat” (`docs/Documentation.md`, dokumentacja Sowich Ogrodów, Analiza 5 rozdz. 12), `UWAGI_WLASCICIELA.md`, ten plik                                                                     | ✅ 2026-11-22                                                                                             |
+| 2    | analiza Sowiej Dziupli (`ANALIZA_7_Sowia_Dziupla.md`) z makietą (`ANALIZA_7_dziupla_makieta.png`): tablica korkowa z grami, Szafa, Dekorator, półka z co najmniej 3 roślinkami z gier, wygląd dziupli do wyboru; 8 pytań w rozdz. 16                                                                                                                                                                                                               | ✅ 2026-11-22                                                                                             |
+| 3    | poprawki wydajności W0–W8 (Analiza 6): automat płynności i limit 60 kl./s we wszystkich grach, Ogrody i Łącz i Hoduj warstwami z obrazkami roślin, Zatoka bez ogrodu pod wodą, rekwizyty Torów z obrazków, HUD 10×/s, ustawienie „Płynność” (menu i pauza, zapamiętane na urządzeniu), propozycja oszczędzania baterii, licznik `?perf=1`, skrypt `scripts/perf-bench.cjs`, testy `plynnosc` (jednostkowe i e2e), dokumentacja; pomiar niżej (0.4) | ✅ 2026-11-22 (8dbc30f, 79eb786, dokumentacja)                                                            |
+| 4    | nowa gra Sowie Trójki jako podgląd (Analiza 5, M1–M6), nowe zdjęcia Galerii                                                                                                                                                                                                                                                                                                                                                                        | ✅ 2026-11-23 (punkt 0.5)                                                                                 |
+| —    | jeden PR na `main` z całością (pełny `npm test` u mnie, testy w GitHubie zielone)                                                                                                                                                                                                                                                                                                                                                                  | ✅ 2026-11-23 ([CuteLittleGoat/SowieGry#14](https://github.com/CuteLittleGoat/SowieGry/pull/14), 0c7292f) |
+| M5   | Sowie Trójki w menu i z zapisem, po akceptacji podglądu i publikacji reguł (punkt 0.6)                                                                                                                                                                                                                                                                                                                                                             | ✅ 2026-11-23                                                                                             |
 
 **Bezpieczeństwo produkcji** (Twoja prośba z 2026-11-22): testy tylko na emulatorze i w pamięci; zapis postępu
 i jego format bez zmian w krokach 1–3; nowa gra niczego nie zapisuje do bazy, dopóki nie potwierdzisz publikacji
@@ -569,14 +596,14 @@ Co zrobione: `ANALIZA_6_Wydajnosc_lagi.md`, rozdział 11; opis techniczny:
 Pomiar w Chromium bez karty graficznej (profil Twojego telefonu: 393 × 873 px, gęstość 2,75; procesor spowolniony
 4 razy — „średni telefon”), `node scripts/perf-bench.cjs`, klatki na sekundę (60 = płynnie):
 
-| Gra — scenariusz | Przed | Po |
-| --- | --- | --- |
-| Sowie Ogrody — stukanie / zdarzenia / wszystko naraz | 33–38 | 56–57 |
-| Sowie Ogrody — przesuwanie półki | 42–43 | 59 |
-| Sowie Ogrody — Zatoka Humbaka | 24–28 | 59 |
-| Łącz i Hoduj — pełna plansza / przeciąganie | 24 / 22 | 43 / 42 |
-| Sowie Tory — bieg | 17–21 | 38–41 (przy ×6: 12 → 17, gra nie gubi już czasu) |
-| Sowia Ucieczka, Sowa w Chmurach | 37–48 | 44–49 (bez zmian w granicach rozrzutu) |
+| Gra — scenariusz                                     | Przed   | Po                                               |
+| ---------------------------------------------------- | ------- | ------------------------------------------------ |
+| Sowie Ogrody — stukanie / zdarzenia / wszystko naraz | 33–38   | 56–57                                            |
+| Sowie Ogrody — przesuwanie półki                     | 42–43   | 59                                               |
+| Sowie Ogrody — Zatoka Humbaka                        | 24–28   | 59                                               |
+| Łącz i Hoduj — pełna plansza / przeciąganie          | 24 / 22 | 43 / 42                                          |
+| Sowie Tory — bieg                                    | 17–21   | 38–41 (przy ×6: 12 → 17, gra nie gubi już czasu) |
+| Sowia Ucieczka, Sowa w Chmurach                      | 37–48   | 44–49 (bez zmian w granicach rozrzutu)           |
 
 Wygląd bez zmian (porównanie zrzutów przed / po). Testy u mnie: składnia, ESLint, Prettier, HTML, 341 testów
 jednostkowych, reguły Firestore, 598 testów przeglądarkowych w Chromium (5 profili telefonów i komputer, emulator)
@@ -669,12 +696,12 @@ w kodzie gier. Plan F0–F10 (ok. 44–50 dni pracy), budowa po Sowiej Dziupli; 
 
 **Testy w GitHubie — co się stało z przebiegiem 265:**
 
-| Przebieg | Commit | Wynik | Co pokazuje log |
-| --- | --- | --- | --- |
-| 263 | 8c178d5 (przeniesienie bazy) | ❌ | testy płynności i Trójek w WebKit (poprawione w 3bb01ca) |
-| 264 | cd42d97 (stan prac M5) | ❌ po 54 min | 1346 przeszło, 12 niestabilnych przeszło w powtórce, **6 nie przeszło**: 5 × „Sowie Trójki: wygrana … po ponownym otwarciu” (wszystkie telefony WebKit) i 1 × pomiar płynności Ogrodów (Pixel 7, WebKit) |
-| 265 | 3bb01ca (poprawki testów WebKit) | anulowany po 55 min | **nie był zawieszony** — doszedł do testu 1351 z 1364 (ok. 1 minuta do końca); pomiar płynności już przechodził, ale „Sowie Trójki: wygrana …” znowu nie przeszedł na 5 telefonach WebKit (także w powtórce) |
-| 266 | 7a1678a (Twój plik z mechanikami) | ❌ po 48 min | 1354 przeszło (44,7 min testów), 5 niestabilnych przeszło w powtórce, **nie przeszedł tylko** „Sowie Trójki: wygrana …” na 5 telefonach WebKit — potwierdzenie przyczyny |
+| Przebieg | Commit                            | Wynik               | Co pokazuje log                                                                                                                                                                                              |
+| -------- | --------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 263      | 8c178d5 (przeniesienie bazy)      | ❌                  | testy płynności i Trójek w WebKit (poprawione w 3bb01ca)                                                                                                                                                     |
+| 264      | cd42d97 (stan prac M5)            | ❌ po 54 min        | 1346 przeszło, 12 niestabilnych przeszło w powtórce, **6 nie przeszło**: 5 × „Sowie Trójki: wygrana … po ponownym otwarciu” (wszystkie telefony WebKit) i 1 × pomiar płynności Ogrodów (Pixel 7, WebKit)     |
+| 265      | 3bb01ca (poprawki testów WebKit)  | anulowany po 55 min | **nie był zawieszony** — doszedł do testu 1351 z 1364 (ok. 1 minuta do końca); pomiar płynności już przechodził, ale „Sowie Trójki: wygrana …” znowu nie przeszedł na 5 telefonach WebKit (także w powtórce) |
+| 266      | 7a1678a (Twój plik z mechanikami) | ❌ po 48 min        | 1354 przeszło (44,7 min testów), 5 niestabilnych przeszło w powtórce, **nie przeszedł tylko** „Sowie Trójki: wygrana …” na 5 telefonach WebKit — potwierdzenie przyczyny                                     |
 
 - **Dlaczego to trwa prawie godzinę:** ok. 1360 testów w Chromium i WebKit na 5 profilach telefonów i komputerze,
   na dwóch procesach — same testy ok. 45–47 minut, instalacja przeglądarek 5–10 minut. Limit to 75 minut, więc
@@ -694,6 +721,7 @@ w kodzie gier. Plan F0–F10 (ok. 44–50 dni pracy), budowa po Sowiej Dziupli; 
 
 **Analiza 7b — Wypluffki (W1):** `ANALIZA_7b_Mikroplatnosci.md` — udawane
 mikropłatności jako parodia „bez natręctwa”:
+
 - wspólny Sowi Butik: piórka za granie, Wypluffki od admina, a za Wypluffki tylko wygląd;
 - „Doładuj Wypluffki” z obrazkiem Sówki robiącej „HU HU!” na kozę (dowód wpłaty do zrzutu ekranu);
 - panel admina https://cutelittlegoat.github.io/SowieGry/Admin/ z hasłem `KoziAdmin` w kodzie;
@@ -706,41 +734,41 @@ Bez zmian w kodzie gier.
 **Twoje decyzje** (dosłownie w [`UWAGI_WLASCICIELA.md`](UWAGI_WLASCICIELA.md), tabela „Prośby, uwagi i decyzje —
 2026-11-24”):
 
-| Analiza | Najważniejsze decyzje | Gdzie |
-| --- | --- | --- |
-| 7 — Sowia Dziupla | Dziupla zastępuje menu (bez „Prostego widoku”); tablica w pionie; półka 3 + 2 miejsca (także za Wypluffki); ozdoby za granie, piórka i Wypluffki; automatyczny widok za oknem; demo tylko z grami; budowa na Twoje polecenie; doniczki stoją na półce (D1a) | rozdz. 16 |
-| 7b — Wypluffki | hasło panelu `KoziAdmin` w kodzie (bez maili); „Banki nie akceptują wypluffków”; „Parodia, ale bez natręctwa”; kolejka hu-hu, pakiety i ceny, jajko-niespodzianka, „Udostępnij obrazek”, VIP — tak; rzeczy do Farmy dopiero po Farmie; prezent powitalny; bez zaawansowanych zabezpieczeń; w przyszłości kopia zapasowa i przywracanie w panelu | rozdz. 19 |
-| 8 — Sowia Farma | waluta „Dziupaki”; pory roku z furtką (rośliny sezonowe, mrozy); pełny plecak — ostrzeżenie i opróżnianie przez gracza; jakość plonów i nawozy jakości (u kozy i za Wypluffki); przyjaźnie w drugim etapie; etapy i testy według mnie; po pierwszej wersji audyt kodu (A1 → etap F11) | rozdz. 20 |
+| Analiza           | Najważniejsze decyzje                                                                                                                                                                                                                                                                                                                           | Gdzie     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 7 — Sowia Dziupla | Dziupla zastępuje menu (bez „Prostego widoku”); tablica w pionie; półka 3 + 2 miejsca (także za Wypluffki); ozdoby za granie, piórka i Wypluffki; automatyczny widok za oknem; demo tylko z grami; budowa na Twoje polecenie; doniczki stoją na półce (D1a)                                                                                     | rozdz. 16 |
+| 7b — Wypluffki    | hasło panelu `KoziAdmin` w kodzie (bez maili); „Banki nie akceptują wypluffków”; „Parodia, ale bez natręctwa”; kolejka hu-hu, pakiety i ceny, jajko-niespodzianka, „Udostępnij obrazek”, VIP — tak; rzeczy do Farmy dopiero po Farmie; prezent powitalny; bez zaawansowanych zabezpieczeń; w przyszłości kopia zapasowa i przywracanie w panelu | rozdz. 19 |
+| 8 — Sowia Farma   | waluta „Dziupaki”; pory roku z furtką (rośliny sezonowe, mrozy); pełny plecak — ostrzeżenie i opróżnianie przez gracza; jakość plonów i nawozy jakości (u kozy i za Wypluffki); przyjaźnie w drugim etapie; etapy i testy według mnie; po pierwszej wersji audyt kodu (A1 → etap F11)                                                           | rozdz. 20 |
 
 **Kolejność prac** (Twoja decyzja: „Proponuję zacząć od wdrożenia mikropłatności i dziupli. Farmę dodamy później.”)
 — start na Twoje polecenie („Pracę nad wdrożeniem sklepu i butiku zaczniemy potem. Czekaj na moje polecenie.”) —
 **polecenie przyszło 2026-11-24: „Ok. Rozpoczynamy pracę nad rozbudową gier.”**; aktualizuję po każdym kroku:
 
-| Krok | Co | Stan |
-| --- | --- | --- |
-| T0 | testy w GitHubie w dwóch równoległych częściach (jakość + Chromium, WebKit), WebKit tylko na profilach iPhone — ok. 25 min zamiast 55 (Analiza 8, rozdz. 17.4) | ✅ 2026-11-24 — `playwright.config.js` (`SOWIE_E2E_SILNIK`, `WEBKIT_PROFILES`), `.github/workflows/js-check.yml` (zadania `quality` i `webkit`), `npm run test:browser`; testów przeglądarkowych 1094 zamiast 1364 (Chromium 689, WebKit 405); przebieg 271 w GitHubie zielony w **26,5 min** (zadanie `quality` 18,5 min, `webkit` 26 min) zamiast ok. 47–55 min — **2026-11-29 zadanie `webkit` usunięte** (decyzja T1: bez osobnych testów pod iOS i Safari), zostaje jedno zadanie `quality` w Chromium |
-| W1 | logika Wypluffków: `shared/meta/wypluffki.js` (katalog 69 rzeczy, pakiety, VIP, oferta dnia, kod HU, jajko), portfel w SowieCloud (`SowieCloud.bank`: odczyt i nasłuch, transakcje zakupu i operacji panelu, prośby, hasło „KoziAdmin”), `firestore.rules` z częścią „Wypluffki” (do publikacji w W2), kopia bazy z portfelem, testy (20 jednostkowych, 4 reguł, kopia na emulatorze), dokumentacja | ✅ 2026-11-24 — gracz niczego jeszcze nie widzi (Butik i Dziupla w kolejnych etapach) |
-| W2 | **panel admina** https://cutelittlegoat.github.io/SowieGry/Admin/ (hasło „KoziAdmin”): założenie portfela z prezentem, „Hu-hu w kolejce” (zatwierdź / inna kwota / odrzuć — każda prośba tylko raz), doładowanie ręczne i korekta, zwroty zakupów, ogłoszenie i promocja, historia; `sw.js` v16 (panel zawsze z sieci), instrukcja `Admin/docs/README.md`, test e2e na telefonach | ✅ 2026-11-24 — **dla Ciebie:** opublikuj reguły z Analizy 7b, Załącznik B (= `firestore.rules`), wejdź do panelu, załóż portfel z prezentem i zrób test SB1 (`TESTY_NA_TELEFONIE.md`) |
-| D1 | Sowia Dziupla — dane i zasady: `shared/dziupla/items.js` (13 miejsc, 53 ozdoby za granie i piórka + 22 za Wypluffki, półka 3–5 miejsc), `state.js` (`profil.dziupla`, odblokowania z liczników Akademii, piórek, Wypluffków i Galerii, 81 roślinek z gier na półkę, co stoi w pokoju), Łącz i Hoduj zapisuje liczbę połączeń w podsumowaniu, 10 testów jednostkowych | ✅ 2026-11-24 — gracz jeszcze nic nie widzi |
-| W3 (makieta) | obrazek „Sówka robi HU HU! na kozę” — dowód wpłaty w trzech wariantach pakietów: `ANALIZA_7b_huhu_makieta.png` (Analiza 7b, rozdz. 7.5) | ✅ zaakceptowana z poprawkami 2026-11-29 (W1f: „Hu Hu” w wariancie cichym, skrzydła, „Kozi Admin”, bez podpowiedzi o zrzucie; warianty według kwoty: do 499, 500–4999, od 5000) |
-| D2 | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4 |
-| W3 | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł) |
-| D3 + W4 | **Szafa** (gatunki, stroje, skórki; ślad, głos i taniec — „Wkrótce”) i **wspólny Sowi Butik** w Dziupli: dwie waluty, zakładki Sówka / Dziupla / Gry / Wypluffki, filtr waluty, oferta dnia z odliczaniem, ogłoszenie i promocja admina, paragon, „Brakuje Ci… Może hu-hu na kozę?”, wyciąg z konta, regulamin, kantor, Sowi Klub (rysunki ryb, Śledź — uwaga V1), „wpłynęło…”, ulotka oferty dnia na tablicy, skórki widoczne we wszystkich grach (`linkSpecies`), zwrot w panelu cofa skórkę; tylko rzeczy z gotowym wyglądem do kupienia (W4a) | ✅ 2026-11-29 — **dla Ciebie:** testy SB5, D2, SB2 |
-| D4 | **Dekorator Dziupli**: lista miejsc, wybór roślinek z gier na półkę (także stuknięciem miejsca), obrazek z Galerii, ozdoby za granie / piórka / „Premium ✨”, „Pusto” i „Przywróć domyślne”; bez rysunku — „Wkrótce” | ✅ 2026-11-29 — **dla Ciebie:** test D3 |
-| D7a | **Sowia Dziupla ekranem głównym** (Twoja decyzja z 2026-11-29): `index.html` = Dziupla, dawne menu → `menu.html` (Galeria i „Więcej”), demo bez Dziupli, PWA v18; poprawka uciętych liści (D1b) | ✅ 2026-11-29 — usunięcie dawnego menu w D7, gdy Akademia, Rekordy, Jak grać, Galeria i Ustawienia będą w Dziupli (D6) |
-| D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane (Analiza 7b, rozdz. 17.2): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
-| W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina (Analiza 7b, rozdz. 8.3) | ⏳ w przyszłości, na Twoje polecenie |
-| F1 | Sowia Farma — logika: katalogi (53 rośliny, narzędzia, urządzenia, nawozy, ulepszenia, miasteczko, listy), czynności, noc `advanceDay`, pogoda, szkodniki, ekonomia, zapis (normalizacja), gracz-symulator i `scripts/farma-symulacja.mjs`, testy jednostkowe; narzędzia za Wypluffki z ograniczoną liczbą użyć (W8a) | ✅ 2026-11-29 — na `main` |
-| F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; test F1 zaliczony 2026-11-30 |
-| AP1–AP3 | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`) |
-| F3 | Sowia Farma — grafiki farmy (rośliny pola i ogrodu z etapami i plonami, podłoże, płoty, dom, szklarnia, obiekty, urządzenia; `ANALIZA_8_farma_grafiki_F3.png`), Sówka ląduje tylko na wolnych kafelkach i okrąża budynki przy przeciąganiu, roślina premium Kalafior (nasiona za Wypluffki, z niespodzianką) | ✅ 2026-11-30 — grafiki zaakceptowane; **dla Ciebie:** test F3 (`TESTY_NA_TELEFONIE.md`) |
-| F4 | Sowia Farma — wnętrza domu (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania) i szklarni (stoły jak grządki, palmiarnia, staw) jako sceny na płótnie | ✅ 2026-12-01 — na `main` |
-| F5 | Sowia Farma — ulica Sowiogrodu na płótnie: drogowskaz z farmy, pięć sklepów z mieszkańcami (zamknięte z kłódką rangi), tablica ogłoszeń, port z pomostem, straganem targu i humbakiem Heniem | ✅ 2026-12-01 — na `main` |
-| F6 | Sowia Farma — ekwipunek: rysowane ikony narzędzi (kolor poziomu, narzędzia za Wypluffki) i rzeczy, plecak w grupach z kreską zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, zasięg zraszaczy i strachów na mapie | ✅ 2026-12-01 — na `main` |
-| F7 | Sowia Farma — gołębie i dziki w stylu F3 (gruchanie, „Zzz”, trucht), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, mgła, liście, upał, tęcza, śnieg), rysowane ikony pogody | ✅ 2026-12-01 — na `main` |
-| F8 | Sowia Farma — pory roku na farmie i ulicy, festyn raz na porę roku, zadania od Cioci Uli, ozdoby farmy z Gniazdka, dźwięk i 3 melodie, płynność (szkodniki z pamięci, ikony-obrazki), strojenie symulatorem — **pełny podgląd** | ✅ 2026-12-01 — na `main`; **dla Ciebie:** test F8 (`TESTY_NA_TELEFONIE.md`) |
-| F9–F10 | Sowia Farma — zapis i karta w Dziupli (F9, po akceptacji podglądu i Twojej publikacji reguł), poprawki po testach (Analiza 8, rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
-| A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
+| Krok         | Co                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Stan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T0           | testy w GitHubie w dwóch równoległych częściach (jakość + Chromium, WebKit), WebKit tylko na profilach iPhone — ok. 25 min zamiast 55 (Analiza 8, rozdz. 17.4)                                                                                                                                                                                                                                                                                                                                                                                    | ✅ 2026-11-24 — `playwright.config.js` (`SOWIE_E2E_SILNIK`, `WEBKIT_PROFILES`), `.github/workflows/js-check.yml` (zadania `quality` i `webkit`), `npm run test:browser`; testów przeglądarkowych 1094 zamiast 1364 (Chromium 689, WebKit 405); przebieg 271 w GitHubie zielony w **26,5 min** (zadanie `quality` 18,5 min, `webkit` 26 min) zamiast ok. 47–55 min — **2026-11-29 zadanie `webkit` usunięte** (decyzja T1: bez osobnych testów pod iOS i Safari), zostaje jedno zadanie `quality` w Chromium |
+| W1           | logika Wypluffków: `shared/meta/wypluffki.js` (katalog 69 rzeczy, pakiety, VIP, oferta dnia, kod HU, jajko), portfel w SowieCloud (`SowieCloud.bank`: odczyt i nasłuch, transakcje zakupu i operacji panelu, prośby, hasło „KoziAdmin”), `firestore.rules` z częścią „Wypluffki” (do publikacji w W2), kopia bazy z portfelem, testy (20 jednostkowych, 4 reguł, kopia na emulatorze), dokumentacja                                                                                                                                               | ✅ 2026-11-24 — gracz niczego jeszcze nie widzi (Butik i Dziupla w kolejnych etapach)                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| W2           | **panel admina** https://cutelittlegoat.github.io/SowieGry/Admin/ (hasło „KoziAdmin”): założenie portfela z prezentem, „Hu-hu w kolejce” (zatwierdź / inna kwota / odrzuć — każda prośba tylko raz), doładowanie ręczne i korekta, zwroty zakupów, ogłoszenie i promocja, historia; `sw.js` v16 (panel zawsze z sieci), instrukcja `Admin/docs/README.md`, test e2e na telefonach                                                                                                                                                                 | ✅ 2026-11-24 — **dla Ciebie:** opublikuj reguły z Analizy 7b, Załącznik B (= `firestore.rules`), wejdź do panelu, załóż portfel z prezentem i zrób test SB1 (`TESTY_NA_TELEFONIE.md`)                                                                                                                                                                                                                                                                                                                      |
+| D1           | Sowia Dziupla — dane i zasady: `shared/dziupla/items.js` (13 miejsc, 53 ozdoby za granie i piórka + 22 za Wypluffki, półka 3–5 miejsc), `state.js` (`profil.dziupla`, odblokowania z liczników Akademii, piórek, Wypluffków i Galerii, 81 roślinek z gier na półkę, co stoi w pokoju), Łącz i Hoduj zapisuje liczbę połączeń w podsumowaniu, 10 testów jednostkowych                                                                                                                                                                              | ✅ 2026-11-24 — gracz jeszcze nic nie widzi                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| W3 (makieta) | obrazek „Sówka robi HU HU! na kozę” — dowód wpłaty w trzech wariantach pakietów: `ANALIZA_7b_huhu_makieta.png` (Analiza 7b, rozdz. 7.5)                                                                                                                                                                                                                                                                                                                                                                                                           | ✅ zaakceptowana z poprawkami 2026-11-29 (W1f: „Hu Hu” w wariancie cichym, skrzydła, „Kozi Admin”, bez podpowiedzi o zrzucie; warianty według kwoty: do 499, 500–4999, od 5000)                                                                                                                                                                                                                                                                                                                             |
+| D2           | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny                                                                                                                                                                                          | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| W3           | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb                                                                                                                                                                                                                                                           | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| D3 + W4      | **Szafa** (gatunki, stroje, skórki; ślad, głos i taniec — „Wkrótce”) i **wspólny Sowi Butik** w Dziupli: dwie waluty, zakładki Sówka / Dziupla / Gry / Wypluffki, filtr waluty, oferta dnia z odliczaniem, ogłoszenie i promocja admina, paragon, „Brakuje Ci… Może hu-hu na kozę?”, wyciąg z konta, regulamin, kantor, Sowi Klub (rysunki ryb, Śledź — uwaga V1), „wpłynęło…”, ulotka oferty dnia na tablicy, skórki widoczne we wszystkich grach (`linkSpecies`), zwrot w panelu cofa skórkę; tylko rzeczy z gotowym wyglądem do kupienia (W4a) | ✅ 2026-11-29 — **dla Ciebie:** testy SB5, D2, SB2                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D4           | **Dekorator Dziupli**: lista miejsc, wybór roślinek z gier na półkę (także stuknięciem miejsca), obrazek z Galerii, ozdoby za granie / piórka / „Premium ✨”, „Pusto” i „Przywróć domyślne”; bez rysunku — „Wkrótce”                                                                                                                                                                                                                                                                                                                              | ✅ 2026-11-29 — **dla Ciebie:** test D3                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D7a          | **Sowia Dziupla ekranem głównym** (Twoja decyzja z 2026-11-29): `index.html` = Dziupla, dawne menu → `menu.html` (Galeria i „Więcej”), demo bez Dziupli, PWA v18; poprawka uciętych liści (D1b)                                                                                                                                                                                                                                                                                                                                                   | ✅ 2026-11-29 — usunięcie dawnego menu w D7, gdy Akademia, Rekordy, Jak grać, Galeria i Ustawienia będą w Dziupli (D6)                                                                                                                                                                                                                                                                                                                                                                                      |
+| D + W        | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane (Analiza 7b, rozdz. 17.2): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach                                                                                                                                                                                                                                                   | ⏳                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| W10          | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina (Analiza 7b, rozdz. 8.3)                                                                                                                                                                                                                                                                                                                                                                                                                                        | ⏳ w przyszłości, na Twoje polecenie                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| F1           | Sowia Farma — logika: katalogi (53 rośliny, narzędzia, urządzenia, nawozy, ulepszenia, miasteczko, listy), czynności, noc `advanceDay`, pogoda, szkodniki, ekonomia, zapis (normalizacja), gracz-symulator i `scripts/farma-symulacja.mjs`, testy jednostkowe; narzędzia za Wypluffki z ograniczoną liczbą użyć (W8a)                                                                                                                                                                                                                             | ✅ 2026-11-29 — na `main`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| F2           | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów)                                                                                                                                                                                                                                                                                                                                    | ✅ 2026-11-30 — na `main`; test F1 zaliczony 2026-11-30                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| AP1–AP3      | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji                                                                                                                                                                                                                                                                                                                                                                                                | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| F3           | Sowia Farma — grafiki farmy (rośliny pola i ogrodu z etapami i plonami, podłoże, płoty, dom, szklarnia, obiekty, urządzenia; `ANALIZA_8_farma_grafiki_F3.png`), Sówka ląduje tylko na wolnych kafelkach i okrąża budynki przy przeciąganiu, roślina premium Kalafior (nasiona za Wypluffki, z niespodzianką)                                                                                                                                                                                                                                      | ✅ 2026-11-30 — grafiki zaakceptowane; **dla Ciebie:** test F3 (`TESTY_NA_TELEFONIE.md`)                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| F4           | Sowia Farma — wnętrza domu (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania) i szklarni (stoły jak grządki, palmiarnia, staw) jako sceny na płótnie                                                                                                                                                                                                                                                                                                                                      | ✅ 2026-12-01 — na `main`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| F5           | Sowia Farma — ulica Sowiogrodu na płótnie: drogowskaz z farmy, pięć sklepów z mieszkańcami (zamknięte z kłódką rangi), tablica ogłoszeń, port z pomostem, straganem targu i humbakiem Heniem                                                                                                                                                                                                                                                                                                                                                      | ✅ 2026-12-01 — na `main`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| F6           | Sowia Farma — ekwipunek: rysowane ikony narzędzi (kolor poziomu, narzędzia za Wypluffki) i rzeczy, plecak w grupach z kreską zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, zasięg zraszaczy i strachów na mapie                                                                                                                                                                                                                                                                                             | ✅ 2026-12-01 — na `main`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| F7           | Sowia Farma — gołębie i dziki w stylu F3 (gruchanie, „Zzz”, trucht), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, mgła, liście, upał, tęcza, śnieg), rysowane ikony pogody                                                                                                                                                                                                                                                                                                                                               | ✅ 2026-12-01 — na `main`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| F8           | Sowia Farma — pory roku na farmie i ulicy, festyn raz na porę roku, zadania od Cioci Uli, ozdoby farmy z Gniazdka, dźwięk i 3 melodie, płynność (szkodniki z pamięci, ikony-obrazki), strojenie symulatorem — **pełny podgląd**                                                                                                                                                                                                                                                                                                                   | ✅ 2026-12-01 — na `main`; **dla Ciebie:** test F8 (`TESTY_NA_TELEFONIE.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| F9–F10       | Sowia Farma — zapis i karta w Dziupli (F9, po akceptacji podglądu i Twojej publikacji reguł), poprawki po testach (Analiza 8, rozdz. 19), z rzeczami za Wypluffki (W8)                                                                                                                                                                                                                                                                                                                                                                            | ⏳                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| A1           | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ⏳ po pierwszej wersji Farmy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w
 `TESTY_NA_TELEFONIE.md`.
@@ -752,20 +780,20 @@ Wszystkie etapy planu E0–E10 są na gałęzi `main`, więc są też na stronie
 31 października w kodzie gier nic się nie zmieniało (tylko porządki w dokumentacji, 18b09d7) — trwały Twoje
 testy; poprawki po nich są w rozdziale 0.
 
-| Etap | Co | Commit na `main` |
-| --- | --- | --- |
-| E5f | Sowie Tory zastępują Sowa3 (stary adres przekierowuje) | a3c6b09 |
-| E6f | Sowa w Chmurach zastępuje SowaJumper | e2d8d68 |
-| E7e | nowa odsłona Sowich Ogrodów zastępuje dawną grę (`nowa.html` przekierowuje) | 5c30411 |
-| E8e | Łącz i Hoduj zastępuje Sowią Szklarnię | f66fb24 |
-| E9a | usunięcie dawnego interfejsu gier (SowieCore i moduły pomocnicze) | 2437199 |
-| E9b | Sowia Akademia na zdarzeniach gier: zadania dnia (także „z dowolnej gry”), zadanie tygodnia, 13 osiągnięć | 821cb70 |
-| E9c | Sowi Butik: 6 gatunków sów, 4 nowe stroje, dłuższe działanie kózek | 7015597 |
-| E9d | nowe wymagania 5 zdjęć Galerii (osiągnięcia zamiast salda piórek) | 37e9b36 |
-| E9e | przegląd wydajności, dokumentacja, decyzja o 9.5 | 50e17ae |
-| E10 | wersja demo `demo.html` (własne menu z muzyką, bez hasła, bez zapisu, bez Galerii) | 6e58876 |
-| — | poprawki testów: Sowa w Chmurach (ratunek kózki), rekordy (WebKit), Sowi Butik (WebKit, dwa kroki), pauza w Sowie w Chmurach (WebKit) | 40decd2, 61c4c50, 25dd4cd, e7ab64a, b4fae30 |
-| — | porządki w dokumentacji i usunięcie `tests/smoke.html` (punkt 1.1) | commit „Dokumentacja: porządki po E9–E10 …” z 2026-10-06 |
+| Etap | Co                                                                                                                                    | Commit na `main`                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| E5f  | Sowie Tory zastępują Sowa3 (stary adres przekierowuje)                                                                                | a3c6b09                                                  |
+| E6f  | Sowa w Chmurach zastępuje SowaJumper                                                                                                  | e2d8d68                                                  |
+| E7e  | nowa odsłona Sowich Ogrodów zastępuje dawną grę (`nowa.html` przekierowuje)                                                           | 5c30411                                                  |
+| E8e  | Łącz i Hoduj zastępuje Sowią Szklarnię                                                                                                | f66fb24                                                  |
+| E9a  | usunięcie dawnego interfejsu gier (SowieCore i moduły pomocnicze)                                                                     | 2437199                                                  |
+| E9b  | Sowia Akademia na zdarzeniach gier: zadania dnia (także „z dowolnej gry”), zadanie tygodnia, 13 osiągnięć                             | 821cb70                                                  |
+| E9c  | Sowi Butik: 6 gatunków sów, 4 nowe stroje, dłuższe działanie kózek                                                                    | 7015597                                                  |
+| E9d  | nowe wymagania 5 zdjęć Galerii (osiągnięcia zamiast salda piórek)                                                                     | 37e9b36                                                  |
+| E9e  | przegląd wydajności, dokumentacja, decyzja o 9.5                                                                                      | 50e17ae                                                  |
+| E10  | wersja demo `demo.html` (własne menu z muzyką, bez hasła, bez zapisu, bez Galerii)                                                    | 6e58876                                                  |
+| —    | poprawki testów: Sowa w Chmurach (ratunek kózki), rekordy (WebKit), Sowi Butik (WebKit, dwa kroki), pauza w Sowie w Chmurach (WebKit) | 40decd2, 61c4c50, 25dd4cd, e7ab64a, b4fae30              |
+| —    | porządki w dokumentacji i usunięcie `tests/smoke.html` (punkt 1.1)                                                                    | commit „Dokumentacja: porządki po E9–E10 …” z 2026-10-06 |
 
 Każdy z tych commitów przed wypchnięciem przeszedł u mnie pełny `npm test` (składnia, ESLint, Prettier, HTML,
 testy jednostkowe, reguły Firestore i ok. 500 testów przeglądarkowych w Chromium na emulatorze). Nic nie było
@@ -805,23 +833,23 @@ W repozytorium nie ma innych plików tymczasowych. Na GitHubie została stara ga
 
 ## 3. Co zostało do zrobienia i decyzje
 
-| # | Sprawa | Stan |
-| --- | --- | --- |
-| 1 | **Twoje testy na telefonie** po poprawkach P1–P7 i uwagach O8–O12 — krok po kroku w `TESTY_NA_TELEFONIE.md` (B1–B4, G1–G2, O1–O6, L1–L2, U1, C1) | do zrobienia; uwagi w nowym oknie |
-| 2 | **Wymagania zdjęć Galerii** — zmienione w E9d zdjęcia nr 8, 10, 25, 27, 30 (opis w `UWAGI_WLASCICIELA.md`, tabela „Decyzje”, 2026-10-05) i nowe zdjęcia nr 31–40 (test G2 w `TESTY_NA_TELEFONIE.md`) | do przejrzenia — inne progi wystarczy napisać |
-| 3 | **Zadanie 9.5** — usunięcie kodu kasującego stare klucze `localStorage` i stron-przekierowań (`SowaRunner/`, `Sowa3/`, `SowaJumper/`, `SowiaSzklarnia/`, `SowieOgrody/nowa.html`) | ✅ 2026-11-02: b — usunięte (1711584), a — stare adresy usunięte (4bb58ca) (punkt 3.1) |
-| 4 | **Ceny w Sowim Butiku i progi osiągnięć** — ustawione tak, żeby za zadania (ok. 15 piórek dziennie + 15 tygodniowo + osiągnięcia) pierwszy gatunek był po 2–3 dniach gry, a Puchacz po kilku tygodniach | do oceny przy testach |
-| 5 | **Testy automatyczne WebKit w GitHubie** — punkt 4 niżej | ✅ zielone od b4fae30 do f22ac7a (przebieg 248); przebiegi 249–251 nie wystartowały przez zmianę po stronie GitHuba — poprawione w f7dbb86 (4.5); przebieg 252 (d58f7ed, wszystkie etapy P1–P8) ✅; przebieg 258 (6844d4f, uwagi O9–O12) ✅ — 1179 testów, 4 znane niestabilne testy WebKit przeszły w powtórce; obserwuję testy, które przechodzą dopiero w powtórce (4.3 d) |
-| 6 | **Do sprawdzenia przy testach (spostrzeżenie z przeglądu):** na ekranie tytułowym Sowich Torów w pionie górna część ekranu jest jasnym, pustym tłem (tak samo przed zmianami E9) | do oceny — jeśli przeszkadza, dodam niebo/sufit sklepu |
-| 7 | **Wydajność:** w kontenerze bez karty graficznej przy spowolnionym procesorze (×4) Sowie Tory mają ok. 23 kl./s, pozostałe gry 45–56 kl./s; na telefonie płótno jest przyspieszane sprzętowo, a Tory same obniżają rozdzielczość, gdy klatek jest za mało | bez zmian; jeśli na którymś telefonie Tory się „tną”, napisz który |
-| 8 | **Stara gałąź `claude/loving-fermat-76mtxr`** na GitHubie (włączona do `main`) | do decyzji — mogę usunąć, jeśli chcesz |
-| 9 | **Wydajność (G6, 2026-11-22)** — Analiza 6: plan W0–W8, pytania w rozdz. 9 (m.in. model telefonu, w której grze zawiesza się przesuwanie roślin, zgoda na automatyczne obniżanie ostrości) | ✅ odpowiedzi 2026-11-22 (Redmi Note 10 Pro, MIUI Global 14.0.7, Chrome; automat + przełącznik „Płynność”; pomiar `?perf=1` — zgoda); wdrożenie w kroku 3 (punkt 0.3); punkt 7 wyżej zastąpiony przez tę analizę |
-| 10 | **Nowa gra „match 3” (N1, 2026-11-22)** — Analiza 5 „Sowie Trójki”: pytania w rozdz. 18 (nazwa, miejsce Sówki, kafelki, liczba poziomów, reguły Firestore) | ✅ decyzje 2026-11-22 (wszystko według rekomendacji); budowa podglądu w kroku 4; **reguły Firestore do skopiowania: Analiza 5, Załącznik B** |
-| 11 | **Sowia Dziupla zamiast menu głównego (D1, 2026-11-22)** — `ANALIZA_7_Sowia_Dziupla.md`, 8 pytań w rozdz. 16 | ✅ analiza; budowa — osobne zadanie po Sowich Trójkach |
-| 12 | **Galeria: zdjęcia sów, kóz, wielorybów i roślin ozdobnych (G7, 2026-11-22)** | ✅ 2026-11-23 — zdjęcia 41–55 i filtr rodzaju (punkt 0.5); wymagania do przejrzenia przy teście G3 |
-| 13 | **Sowie Trójki — akceptacja podglądu (2026-11-23)** — testy T1–T6; po akceptacji i publikacji reguł: karta w menu, zapis postępu, „Jak grać?”, Akademia, Rekordy, zdjęcia za Sowie Trójki (etap M5) | ✅ testy T1–T6 zaliczone, reguły opublikowane, podgląd zaakceptowany (2026-11-23); M5 zrobiony (punkt 0.6) — testy T7–T9 |
-| 14 | **Sowia Farma — nowa duża gra farmerska (N2, 2026-11-23)** — `ANALIZA_8_Nowa_gra_Sowia_Farma.md` z makietą, 16 pytań w rozdz. 20 | ✅ analiza (punkt 0.7); budowa po Sowiej Dziupli, po Twoich odpowiedziach |
-| 15 | **Testy w GitHubie „zacięte” (2026-11-23)** — przebiegi 264–266 | ✅ nie zawieszone (ok. 55 min); jedyny stały błąd — test Trójek w WebKit (przeładowanie) poprawiony w teście (punkt 0.7); propozycja szybszych testów — Analiza 8, pytanie 16 |
+| #   | Sprawa                                                                                                                                                                                                                                                    | Stan                                                                                                                                                                                                                                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Twoje testy na telefonie** po poprawkach P1–P7 i uwagach O8–O12 — krok po kroku w `TESTY_NA_TELEFONIE.md` (B1–B4, G1–G2, O1–O6, L1–L2, U1, C1)                                                                                                          | do zrobienia; uwagi w nowym oknie                                                                                                                                                                                                                                                                                                                                             |
+| 2   | **Wymagania zdjęć Galerii** — zmienione w E9d zdjęcia nr 8, 10, 25, 27, 30 (opis w `UWAGI_WLASCICIELA.md`, tabela „Decyzje”, 2026-10-05) i nowe zdjęcia nr 31–40 (test G2 w `TESTY_NA_TELEFONIE.md`)                                                      | do przejrzenia — inne progi wystarczy napisać                                                                                                                                                                                                                                                                                                                                 |
+| 3   | **Zadanie 9.5** — usunięcie kodu kasującego stare klucze `localStorage` i stron-przekierowań (`SowaRunner/`, `Sowa3/`, `SowaJumper/`, `SowiaSzklarnia/`, `SowieOgrody/nowa.html`)                                                                         | ✅ 2026-11-02: b — usunięte (1711584), a — stare adresy usunięte (4bb58ca) (punkt 3.1)                                                                                                                                                                                                                                                                                        |
+| 4   | **Ceny w Sowim Butiku i progi osiągnięć** — ustawione tak, żeby za zadania (ok. 15 piórek dziennie + 15 tygodniowo + osiągnięcia) pierwszy gatunek był po 2–3 dniach gry, a Puchacz po kilku tygodniach                                                   | do oceny przy testach                                                                                                                                                                                                                                                                                                                                                         |
+| 5   | **Testy automatyczne WebKit w GitHubie** — punkt 4 niżej                                                                                                                                                                                                  | ✅ zielone od b4fae30 do f22ac7a (przebieg 248); przebiegi 249–251 nie wystartowały przez zmianę po stronie GitHuba — poprawione w f7dbb86 (4.5); przebieg 252 (d58f7ed, wszystkie etapy P1–P8) ✅; przebieg 258 (6844d4f, uwagi O9–O12) ✅ — 1179 testów, 4 znane niestabilne testy WebKit przeszły w powtórce; obserwuję testy, które przechodzą dopiero w powtórce (4.3 d) |
+| 6   | **Do sprawdzenia przy testach (spostrzeżenie z przeglądu):** na ekranie tytułowym Sowich Torów w pionie górna część ekranu jest jasnym, pustym tłem (tak samo przed zmianami E9)                                                                          | do oceny — jeśli przeszkadza, dodam niebo/sufit sklepu                                                                                                                                                                                                                                                                                                                        |
+| 7   | **Wydajność:** w kontenerze bez karty graficznej przy spowolnionym procesorze (×4) Sowie Tory mają ok. 23 kl./s, pozostałe gry 45–56 kl./s; na telefonie płótno jest przyspieszane sprzętowo, a Tory same obniżają rozdzielczość, gdy klatek jest za mało | bez zmian; jeśli na którymś telefonie Tory się „tną”, napisz który                                                                                                                                                                                                                                                                                                            |
+| 8   | **Stara gałąź `claude/loving-fermat-76mtxr`** na GitHubie (włączona do `main`)                                                                                                                                                                            | do decyzji — mogę usunąć, jeśli chcesz                                                                                                                                                                                                                                                                                                                                        |
+| 9   | **Wydajność (G6, 2026-11-22)** — Analiza 6: plan W0–W8, pytania w rozdz. 9 (m.in. model telefonu, w której grze zawiesza się przesuwanie roślin, zgoda na automatyczne obniżanie ostrości)                                                                | ✅ odpowiedzi 2026-11-22 (Redmi Note 10 Pro, MIUI Global 14.0.7, Chrome; automat + przełącznik „Płynność”; pomiar `?perf=1` — zgoda); wdrożenie w kroku 3 (punkt 0.3); punkt 7 wyżej zastąpiony przez tę analizę                                                                                                                                                              |
+| 10  | **Nowa gra „match 3” (N1, 2026-11-22)** — Analiza 5 „Sowie Trójki”: pytania w rozdz. 18 (nazwa, miejsce Sówki, kafelki, liczba poziomów, reguły Firestore)                                                                                                | ✅ decyzje 2026-11-22 (wszystko według rekomendacji); budowa podglądu w kroku 4; **reguły Firestore do skopiowania: Analiza 5, Załącznik B**                                                                                                                                                                                                                                  |
+| 11  | **Sowia Dziupla zamiast menu głównego (D1, 2026-11-22)** — `ANALIZA_7_Sowia_Dziupla.md`, 8 pytań w rozdz. 16                                                                                                                                              | ✅ analiza; budowa — osobne zadanie po Sowich Trójkach                                                                                                                                                                                                                                                                                                                        |
+| 12  | **Galeria: zdjęcia sów, kóz, wielorybów i roślin ozdobnych (G7, 2026-11-22)**                                                                                                                                                                             | ✅ 2026-11-23 — zdjęcia 41–55 i filtr rodzaju (punkt 0.5); wymagania do przejrzenia przy teście G3                                                                                                                                                                                                                                                                            |
+| 13  | **Sowie Trójki — akceptacja podglądu (2026-11-23)** — testy T1–T6; po akceptacji i publikacji reguł: karta w menu, zapis postępu, „Jak grać?”, Akademia, Rekordy, zdjęcia za Sowie Trójki (etap M5)                                                       | ✅ testy T1–T6 zaliczone, reguły opublikowane, podgląd zaakceptowany (2026-11-23); M5 zrobiony (punkt 0.6) — testy T7–T9                                                                                                                                                                                                                                                      |
+| 14  | **Sowia Farma — nowa duża gra farmerska (N2, 2026-11-23)** — `ANALIZA_8_Nowa_gra_Sowia_Farma.md` z makietą, 16 pytań w rozdz. 20                                                                                                                          | ✅ analiza (punkt 0.7); budowa po Sowiej Dziupli, po Twoich odpowiedziach                                                                                                                                                                                                                                                                                                     |
+| 15  | **Testy w GitHubie „zacięte” (2026-11-23)** — przebiegi 264–266                                                                                                                                                                                           | ✅ nie zawieszone (ok. 55 min); jedyny stały błąd — test Trójek w WebKit (przeładowanie) poprawiony w teście (punkt 0.7); propozycja szybszych testów — Analiza 8, pytanie 16                                                                                                                                                                                                 |
 
 ### 3.1. Zadanie 9.5 — stare adresy gier i sprzątanie starej pamięci (decyzja z 2026-11-02)
 
@@ -864,17 +892,17 @@ o testy, które w WebKit zachowują się inaczej niż w Chromium.
 
 ### 4.2. Stan CI dla commitów z 5 października
 
-| Commit | Wynik CI | Przyczyna |
-| --- | --- | --- |
-| 40decd2 (poprawka testu ratunku kózki, rano) | ❌ | test pauzy w Sowie w Chmurach na 1 telefonie WebKit (4.3 c) |
-| a3c6b09 (E5f) | ✅ | — |
-| e2d8d68 (E6f), 5c30411 (E7e), f66fb24 (E8e), 2437199 (E9a), 821cb70 (E9b) | ❌ | tylko test rekordów Sowy w Chmurach na 5 telefonach WebKit (4.3 a) |
-| 61c4c50 (poprawka testu rekordów) | ✅ | — |
-| 7015597 (E9c), 37e9b36 (E9d) | ❌ | tylko nowy test Sowiego Butiku na 4–5 telefonach WebKit (4.3 b) |
-| 50e17ae (E9e), 6e58876 (E10) | ❌ | ten sam test Butiku (poprawka weszła później) |
-| 25dd4cd (pierwsza poprawka testu Butiku) | ❌ | test Butiku na ostatnim kroku (powrót do Sówki) |
-| e7ab64a (pierwsza wersja tego pliku, test pauzy) | ❌ | tylko test Butiku na 5 telefonach WebKit; poprawiony test pauzy już przeszedł |
-| **b4fae30 (druga poprawka testu Butiku)** | **✅** | 1099 testów przeszło (43,9 min); 4 przeszły dopiero w powtórce (4.3 d) |
+| Commit                                                                    | Wynik CI | Przyczyna                                                                     |
+| ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| 40decd2 (poprawka testu ratunku kózki, rano)                              | ❌       | test pauzy w Sowie w Chmurach na 1 telefonie WebKit (4.3 c)                   |
+| a3c6b09 (E5f)                                                             | ✅       | —                                                                             |
+| e2d8d68 (E6f), 5c30411 (E7e), f66fb24 (E8e), 2437199 (E9a), 821cb70 (E9b) | ❌       | tylko test rekordów Sowy w Chmurach na 5 telefonach WebKit (4.3 a)            |
+| 61c4c50 (poprawka testu rekordów)                                         | ✅       | —                                                                             |
+| 7015597 (E9c), 37e9b36 (E9d)                                              | ❌       | tylko nowy test Sowiego Butiku na 4–5 telefonach WebKit (4.3 b)               |
+| 50e17ae (E9e), 6e58876 (E10)                                              | ❌       | ten sam test Butiku (poprawka weszła później)                                 |
+| 25dd4cd (pierwsza poprawka testu Butiku)                                  | ❌       | test Butiku na ostatnim kroku (powrót do Sówki)                               |
+| e7ab64a (pierwsza wersja tego pliku, test pauzy)                          | ❌       | tylko test Butiku na 5 telefonach WebKit; poprawiony test pauzy już przeszedł |
+| **b4fae30 (druga poprawka testu Butiku)**                                 | **✅**   | 1099 testów przeszło (43,9 min); 4 przeszły dopiero w powtórce (4.3 d)        |
 
 Żaden z tych czerwonych przebiegów nie wynikał z błędu w grach — za każdym razem nie przechodził test, który
 w WebKit sprawdzał coś zbyt dosłownie albo za szybko. Commity z 6 października zmieniają tylko dokumentację
@@ -980,6 +1008,7 @@ przybyło (P3–P7) i przebieg zbliżył się do limitu 60 minut, limit czasu CI
 
 **2026-12-01 (Sowia Farma — etap F9a: Farma w SowieGry; Twoje polecenia: „Załóżmy, że nie ma więcej błędów… Kontynuuj
 pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”):**
+
 - **Sowia Farma jest siódmą grą SowieGry**: karta „Farma” na tablicy w Sowiej Dziupli i w menu (ruchomy obrazek —
   Sówka, grządki z rosnącymi rzodkiewkami, stodoła, gołąb; karteczka „Dzień 34 · 🪙 12 500”), „Jak grać?” w menu,
   **Rekordy** (dzień, plony, sprzedaż, Dziupaki, gatunki, zamówienia, szkodniki, Ranga), **Sowia Akademia** (zadania
@@ -1002,6 +1031,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   końcu Farma w demie.
 
 **2026-12-02 (Sowia Farma — etap W8 przygotowany: rzeczy Farmy za Wypluffki; Twoje polecenie: „Kontynuuj pracę.”):**
+
 - Użyłem gotowego mechanizmu „zapasów” z Sowich Trójek (Analiza 8, rozdz. 15.3): **narzędzia Farmy** (Konewka-czajniczek,
   Konewka-humbak, Złota motyka-łopatka, Sierp-księżyc — paczka 50 użyć), **nasiona Kalafiora** (10) i nowy
   **Wypluffkowy nawóz jakości** (10 porcji, 199 Wypluffków) można kupować wiele razy; kupione czekają w Sowim Banku
@@ -1012,6 +1042,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
 - Testy: 514 jednostkowych (nowy: paczki zgodne z Farmą, sprzedaż dopiero z zapisem Farmy, odbiór zapasu).
 
 **2026-12-02 (Sowia Farma — etap F9b: zapis farmy w chmurze; Twoja publikacja reguł):**
+
 - Wklejone reguły sprawdziłem — są słowo w słowo takie jak plik `firestore.rules`. `"farma"` jest teraz na liście gier
   z zapisem: **farma zapisuje się w chmurze** (po każdym śnie, przy wyjściu, co ok. 30 s) i wczytuje przy wejściu,
   także na drugim telefonie (pytanie „Wczytać?” z numerem dnia). Notka „Podgląd” zniknęła.
@@ -1023,6 +1054,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   sama farma po ponownym otwarciu, odbiór rzeczy z Butiku w Farmie, zakup nasion Kalafiora dwa razy w Butiku.
 
 **2026-12-02 (Sowia Farma — dokumentacja etapu walk: Kopalnia; Twoje prośby — tylko dokumentacja, bez zmian w kodzie):**
+
 - Nowa analiza [`ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md)
   z makietą (`ANALIZA_9_kopalnia_makieta.png`): **Kopalnia** — poziom 0 z wyborem klasy i ekwipunku (Skrzynia górnicza
   — tam czeka to, co kupisz w Kuźni i w Butiku), losowane poziomy bez dna z drabiną, strefy co 10 poziomów, powrót
@@ -1039,6 +1071,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
   `SowiaFarma/docs/Documentation.md` (rozdz. 13), `UWAGI_WLASCICIELA.md` (N4a–N4f).
 
 **2026-12-02 (Sowia Farma — poprawki po uwagach użytkownika, F10 — pierwsza runda):**
+
 - **Pory roku 2× dłuższe:** 28 dni (rok — 112 dni). Pocztówki wujka przychodzą pierwszego dnia każdej pory roku
   (29, 57, 85), festyn dalej 10. dnia. Cele zależne od dnia przeliczone (zdjęcie „Pole słoneczników” — dzień 113,
   ozdoby Dziupli — 29 i 57). Uwaga: istniejąca farma liczy dalej ten sam dzień, więc po zmianie pora roku może być
@@ -1058,6 +1091,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
 - Testy: 515 jednostkowych, Farma w przeglądarce — nowe: blokada zakupu przy pełnym plecaku, kalendarz w domu.
 
 **2026-12-02 (Analiza 9 — kopalnia jako rogue-lite i drzewko rozwoju Sówki; tylko dokumentacja):**
+
 - **Rozdz. 3.6 — założenie: tryb w stylu gier rogue-lite.** Wyprawy zawsze od poziomu 0, losowe poziomy i wydarzenia,
   wybór klasy na starcie, coraz trudniej z głębokością, a między wyprawami zostaje stały postęp (łupy, Skrzynia
   górnicza, Kuźnia, rekord). Propozycja typowa dla gatunku: **„Iskierki wyprawy”** — po bossie, w kryształowej komnacie
@@ -1072,6 +1106,7 @@ pracę.” i „Sowiej Farmy nie musi być w demie… na samym końcu dodamy.”
 
 **2026-12-02 / 2026-12-03 (Sowia Farma — Kopalnia: Twoja decyzja „Zgadzam się ze wszystkimi Twoimi rekomendacjami.
 Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
+
 - **Decyzje** zapisane w Analizie 9 (rozdz. 17 — wszystkie pytania rozstrzygnięte zgodnie z moimi radami).
 - **K1 — logika kopalni (gotowe):** katalog (`SowiaFarma/data/mine.js`: strefy, kamienie i kilof, ćmy, pająki, boss,
   wydarzenia, klasy, ekwipunek Kuźni i za Wypluffki, mikstury, Iskierki), wyprawy (`SowiaFarma/sim/mine.js`: poziom 0
@@ -1088,6 +1123,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Testy: 531 jednostkowych (nowe: logika kopalni i jej grafiki).
 
 **2026-12-03 (Twoja akceptacja grafik kopalni i poprawka domu zimą):**
+
 - **Grafiki kopalni (K2) zaakceptowane** („Akceptuję.”) — dalej etap K3: wejście do kopalni, poziom 0 z wyborem klasy
   i ekwipunku, ekran poziomu.
 - **Dom zimą** („…na dachu jest krzywa linia/pół okrąg biały. Dziwnie to wygląda. Zrób tak, żeby śnieg przykrywał też
@@ -1097,6 +1133,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   `TESTY_NA_TELEFONIE.md`, F10 pkt 5.
 
 **2026-12-03 (Sowia Farma — Kopalnia, etap K3: kopalnia w grze):**
+
 - **Twoje zasady (stałe):** „Nie rób testowych linków. Wrzucaj od razu do normalnej gry na Main. Będę testować na
   żywo.” i „Nie aktualizuj też bez wyraźnego polecenia "testy na telefonie md". Wyczyść zawartość tego pliku.” —
   kopalnia jest w normalnej grze (bez `?kopalnia=1`), `TESTY_NA_TELEFONIE.md` wyczyszczony; dopisuję do niego tylko
@@ -1114,6 +1151,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Testy: 532 jednostkowe, w przeglądarce testy kopalni na 5 telefonach.
 
 **2026-12-03 (Sowia Farma — Kopalnia, etap K4: walka — w grze):**
+
 - Twoja zasada: „Jeżeli użytkownik może normalnie grać w trakcie Twoich prac i testów to nie zatrzymuj się.” — kopalnia
   została otwarta (zapis kopalni jest normalizowany, kolejne etapy tylko dopisują pola — nic się nie psuje).
 - **Walka:** ćmy krążą przy swoich miejscach, a gdy zauważą Sówkę (ok. 4,5 kafelka), lecą zygzakiem; przed atakiem
@@ -1126,6 +1164,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: K5 — boss Ćma Księżycowa, obrona kózki przed pająkami, Kret Wiesław, skrzynia-zagadka.
 
 **2026-12-03 (Sowia Farma — ozdoby F12 i Twoje nowe uwagi):**
+
 - **Walka (K4) jest w grze** (na `main` po zielonych testach).
 - **Ozdoby (F12):** w Przytulnym Gniazdku 28 nowych ozdób w grupach „W domu”, „Na farmie”, „W szklarni”, „W Sowiogrodzie”
   i przycisk „Zdejmij”: płotki w kolorach, skrzynka-sówka, ławka, karmnik, fontanna albo posąg sowy, huśtawka, girlanda
@@ -1136,6 +1175,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   (rozdz. 4.8); wędrowni NPC co kilka dni w etapie przyjaźni (rozdz. 10.7).
 
 **2026-12-03 (Sowia Farma — balans ozdób F13):**
+
 - **Ozdoby mają trzy źródła** (Twoja uwaga): w Przytulnym Gniazdku widać wszystkie; **za Dziupaki** kupisz większość,
   **nagrody z wypraw** zdobywa się w kopalni (Latarenki-ćmy, Księżycowy dywan i Posąg sowy za kolejne zwycięstwa nad
   Ćmą Księżycową; Kryształowa lampa, Tapeta w kryształki i Złota rama za skrzynie-zagadki; Wagonik z kryształami za
@@ -1147,6 +1187,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   klasa postaci premium za Wypluffki na jedną wyprawę (Analiza 9, rozdz. 6.5).
 
 **2026-12-03 (Sowia Farma — wydarzenia w kopalni K5):**
+
 - **Ćma Księżycowa naprawdę walczy:** pasek sił u góry ekranu; z daleka sypie liliowym pyłkiem (pół serduszka, da się
   odlecieć), przy ⅔ sił woła 3–5 ćm-pyłków, przy ⅓ szarżuje — najpierw świeci i pokazuje świecącą strzałkę. Pokonana
   zostawia skrzynię bossa, ozdobę z wypraw, drabinę i Iskierkę. Siły bossa zmniejszone (40 zamiast 60 na poziomie 5) —
@@ -1162,6 +1203,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: K5b — wyprawy w nowe miejsca (Ciemny Las, Górska Grota, Lochy) i szkodniki „cute”, potem K6 — Kuźnia.
 
 **2026-12-03 (Sowia Farma — miejsca wypraw i Ciemny Las, K5b):**
+
 - **Drogowskaz w Przedsionku:** pod Skrzynią górniczą stoi drogowskaz; w arkuszu Przedsionka „Dokąd dziś?” — karty
   Starej kopalni, Ciemnego Lasu, Górskiej Groty i Lochów z rekordem każdego miejsca. Ciemny Las otwiera rekord −10
   w kopalni; Grota i Lochy mają kłódkę i napis „wkrótce”. Jedna wyprawa dziennie — do wybranego miejsca.
@@ -1177,6 +1219,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: Górska Grota i Lochy (reszta K5b), potem K6 — Kuźnia.
 
 **2026-12-03 (Sowia Farma — klasy premium, Kapeć i rzeczy kopalni za Wypluffki, część K8):**
+
 - **Klasy premium** (Analiza 9, rozdz. 6.5 — wszystkie trzy): Sowa-Astronautka (Orbita), Sowa-Piratka (Abordaż)
   i Sowa-Ogrodniczka-Ninja (Deszczyk usypia szkodniki). W Przedsionku rząd złotych kart „Klasy premium · na jedną
   wyprawę”; wyprawy kupuje się w Sowim Butiku, zejście w dół zużywa jedną. Własne stroje, bronie z dystansu
@@ -1190,6 +1233,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: Górska Grota i Lochy (reszta K5b), potem K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
 
 **2026-12-03 (Sowia Farma — Górska Grota, K5b):**
+
 - **Górska Grota** na drogowskazie otwiera się przy rekordzie −20 w kopalni. Strefy: Skalne półki (mech), Grota
   wodospadów (kałuże, strużki wody), Sala stalaktytów (sople, kryształki). Kamienie, rudy i kryształy jak w kopalni
   oraz skałki z górskimi ziołami (szarotka, arnika, macierzanka) i zioła na podłodze — kupuje je Flora.
@@ -1201,6 +1245,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: Lochy pod starym zamkiem (reszta K5b), potem K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
 
 **2026-12-03 (Sowia Farma — Lochy pod starym zamkiem, K5b):**
+
 - **Lochy pod starym zamkiem** na drogowskazie otwierają się przy rekordzie −30 w kopalni. Strefy: Zamkowe piwnice
   (pochodnie, kraty, słoma), Zbrojownia (chorągwie), Skarbiec (tarcze herbowe, monety na posadzce). Zamiast kamieni —
   gruz, beczki (dawne monety), stare kufry (srebrne kielichy) i stare zbroje (tarcze z herbem); dawne monety leżą też
@@ -1213,6 +1258,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: K6 — Kuźnia, K7 — muzyka, reszta K8 (wygląd), K9.
 
 **2026-12-03 (Sowia Farma — szkic nowego etapu: Sowia Pralnia i Kuchnia):**
+
 - Twoje prośby: Sówka prowadzi też **pralnię dla mieszkańców Sowiogrodu** — kupuje pralki i suszarki, pierze, suszy,
   prasuje, a później może zatrudniać pomocników; w tym samym etapie **kuchnia** — przepisy kupowane u mieszkańców,
   gotowanie z plonów, dania na sprzedaż albo na czasowe bonusy w kopalni. Na razie **szkic** (bez zmian w grze):
@@ -1221,6 +1267,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   po etapie 3, bo kosze z praniem, przepisy i ulubione dania są związane z przyjaźnią z mieszkańcami.
 
 **2026-12-03 (Sowia Farma — Kuźnia Kozy Bogny i gablota, K6):**
+
 - **Kuźnia Kozy Bogny** stoi na ulicy Sowiogrodu tuż przed portem (port przesunął się w prawo). Otwiera się razem
   z kopalnią (list Wujka Romana w 29. dniu albo Ranga 2) — wcześniej deski na drzwiach i kłódka.
 - Bogna kuje **od razu** za Dziupaki i rudę (bierze z plecaka, potem ze skrzyni w domu): broń, drugą rękę, stroje
@@ -1234,6 +1281,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: K7 — muzyka, reszta K8 (wygląd), K9.
 
 **2026-12-03 (Sowia Farma — szkic: Zagroda z roślinami-zwierzątkami):**
+
 - Twoja prośba (po wypchnięciu Kuźni): **Zagroda** na farmie jako ulepszenie, a w niej zamiast krów, owiec i świń
   **rośliny z główkami zwierząt** — roślina-krówka daje mleko, roślina-świnka boczek, roślina-kurka jajka,
   roślina-owieczka serek (i wełnę do pralni); składniki do gotowania. Rośliny-zwierzątka **nie mają kozich odmian**.
@@ -1241,6 +1289,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Propozycja kolejności: w etapie 4 najpierw Kuchnia + Zagroda, potem Pralnia; pełna analiza razem z Analizą 10.
 
 **2026-12-06 (Sowia Farma — poprawki: „Fruuu” w skrzyni i okno skrzynki sprzedaży):**
+
 - **Skrzynia w domu:** przy każdej rzeczy w skrzyni jest przycisk **„Fruuu”**. Najpierw pytanie (tekst dokładnie
   z Twojej uwagi): „Czy na pewno kcesz zrupić Fruuu [nazwa]?” — „Nie, zostaw” albo „Fruuu!” (cały stos odlatuje
   i zwalnia miejsce). Działa dla każdej rzeczy, także tych, które dojdą do gry później.
@@ -1251,6 +1300,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: K7 — muzyka kopalni, reszta K8 (wygląd), K9.
 
 **2026-12-06 (Sowia Farma — K7: muzyka i dźwięki kopalni):**
+
 - **Muzyka kopalni** (wygenerowana kodem, tak jak melodie Farmy — bez cudzych nagrań): w Przedsionku ciepła melodia przy ognisku
   (słychać trzaskanie), na poziomach spokojna i tajemnicza (dzwoneczki z echem, ksylofon, kapiąca woda). Gdy szkodnik
   zauważy Sówkę, świeci przed ciosem, szarżuje albo celuje — i przy obronie kózki — muzyka płynnie przechodzi
@@ -1266,6 +1316,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: reszta K8 (wygląd: Lampa-humbak, hełmy, Wagonik-rakieta), K9.
 
 **2026-12-06 (Sowia Farma — reszta K8: wygląd z Sowiego Butiku w kopalni):**
+
 - Na półce Sowiego Butiku „Sowia Farma · Kopalnia” jest pięć rzeczy „tylko wygląd” (kupowanych raz): **Lampa-humbak**
   (499 — mały niebieski humbak-lampion przy Sówce, każda klasa), **Hełm-czajniczek** (299 — Wojowniczka),
   **Kapelusz poszukiwaczki z piórem humbaka** (399 — Poszukiwaczka), **Kapelusz-galaktyka** (599 — Czarodziejka)
@@ -1278,6 +1329,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Dalej: K9 (Akademia, Rekordy, Galeria, Dziupla, strojenie, testy, „Jak grać?”).
 
 **2026-12-06 (Sowia Farma — K9: kopalnia w całym Sowim Świecie; koniec etapu 2 — kopalni z walką):**
+
 - **Sowia Akademia:** dwa nowe zadania dnia („Zejdź na 10. poziom wyprawy w Sowiej Farmie”, „Przepędź 15 ciem albo
   szkodników na wyprawach”) i cztery osiągnięcia: **Górniczka** (25. poziom kopalni), **Pogromczyni Ciem** (5 bossów
   wypraw), **Pasterka kózek** (5 obronionych kózek), **Kolekcjonerka** (wszystkie 8 skamieniałości w gablocie).
@@ -1301,6 +1353,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   przyjaźnie i mieszkańcy Sowiogrodu.
 
 **2026-12-06 (Sowi Butik — wszystkie ikonki rysowane, uwaga właściciela):**
+
 - „Popraw wszystkie ikony w butiku, żeby to nie były zwykłe emoji tylko ikony SVG w stylu Sowiego Świata.” — każda
   rzecz w Butiku ma własny rysunek w stylu Sowiego Świata (ciemny kontur, pastelowe kolory, biały błysk): 13 strojów
   za piórka, dłuższe kózki, 9 kostiumów, 6 śladów, 5 głosów, 4 tańce, 24 ozdoby premium Dziupli, 5 rzeczy z Sowich
@@ -1312,6 +1365,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Gra działała normalnie przez cały czas prac (zmienia się tylko wygląd ikonek).
 
 **2026-12-07 (Sowia Farma — etap 3: plan przyjaźni i prezentów):**
+
 - Twoje polecenie: etap 3 — przyjaźnie i prezenty dla mieszkańców Sowiogrodu. **Rozdział 10 Analizy 9 przepisany**:
   12 przyjaciół (7 mieszkańców i 5 kózek z tablicy — kózki przychodzą na ulicę, po dwie dziennie), **kwiatki
   z płatkami** (5 płatków = 1 kwiatek; rozmowa +1, prezent ulubiony +3, lubiany +2, zwykły +1, nielubiany 0, urodziny
@@ -1326,6 +1380,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   **10 decyzji do potwierdzenia** — Analiza 9, rozdz. 10.10; zaczynam według rekomendacji, każdą można zmienić.
 
 **2026-12-07 (Sowia Farma — etap 3, P1: logika przyjaźni):**
+
 - W grze przybyła „pamięć przyjaźni” — bez nowych ekranów. Gra wie już, kto jest przyjacielem (12 osób: Klementyna,
   Henio, Pola, Bartek, Flora, Ola, Bogna i 5 kózek z tablicy), kiedy ma urodziny, co lubi, czego nie lubi i jakie
   nagrody da przy 2 / 4 / 6 / 8 / 10 kwiatkach.
@@ -1342,6 +1397,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   samo).
 
 **2026-12-07 (Sowia Farma — etap 3, P2: mieszkańcy na ulicy i rozmowa):**
+
 - Mieszkańcy wyszli ze sklepów: stoją na bruku tuż obok drzwi (na drzwiach — tabliczka „Otwarte”), a co dzień na ulicę
   przychodzą **dwie kózki z tablicy ogłoszeń** (każdego dnia inne). Henio dalej pływa w porcie.
 - **Stuknięcie mieszkańca = rozmowa:** portret, 10 kwiatków przyjaźni, dymek dnia (pogoda, pora roku, podpowiedź, co
@@ -1356,6 +1412,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   rozmowy w polu `friends` z P1).
 
 **2026-12-07 (Sowia Farma — etap 3, P3: prezenty i urodziny):**
+
 - W rozmowie przybył przycisk **„Daj prezent”** (raz dziennie każdej osobie). Wybór prezentu pokazuje rzeczy
   z plecaka, które można podarować (plony, kwiaty, sadzonki, łupy z wypraw, trufla, piórko), w grupach jak w plecaku.
   „Daj” oddaje jedną sztukę: dymek reakcji, **+3 / +2 / +1 / 0 płatków** (ulubione / lubiane / zwykłe / nielubiane),
@@ -1370,6 +1427,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Następny etap: P4a — listy z nagrodami za 2 / 4 / 6 kwiatków (prezenty, zniżki, prośby przyjaciół).
 
 **2026-12-07 (Sowia Farma — etap 3, P4a: nagrody za 2 / 4 / 6 kwiatków):**
+
 - **Listy od przyjaciół:** za 2, 4 i 6 kwiatków przyjaciel przysyła rano list (karta „Poranek”: „Poczta: list od
   Klementyny!”, pod nią list z podpisem; dzisiejsze listy — też w skrzynce na listy). Za 2 kwiatki — prezent (np.
   Klementyna 3 × Nawóz jakości, Pola — Zraszacz, Bogna — 2 herbatki do Skrzyni górniczej). Po nowym kwiatku rozmowa
@@ -1386,11 +1444,11 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 
 ## 6. Zadania na przyszłość i otwarte decyzje (przeniesione 2026-12-07 z usuniętych analiz)
 
-| # | Co | Skąd | Kiedy |
-| --- | --- | --- | --- |
-| 6.1 | **Stare dane SowieGry w starym projekcie Firebase** (`rpg-dataslate-relay`, archiwum po przeniesieniu bazy 2026-11-23): czy i kiedy je usunąć. Do Twojej decyzji **nic nie kasujemy**. | `PRZENIESIENIE_FIRESTORE.md`, krok 7 | Twoja decyzja |
-| 6.2 | **W10 — kopia zapasowa i przywracanie z pliku w panelu admina** (Sowi Bank): „Pobierz kopię zapasową” — wszystkie dane SowieGry (`sowiegry/meta`, profil, dokumenty gier z historią, portfel Wypluffków z prośbami i historią) w jednym pliku JSON 1:1 ze znacznikami czasu, przed pobraniem podsumowanie (data, liczba dokumentów, saldo, poziom Akademii); „Przywróć z pliku” — wybór pliku, sprawdzenie, że to cała kopia SowieGry, podgląd zmian, okno „Przywrócić? Obecne dane zostaną zastąpione”, **najpierw automatyczna kopia obecnego stanu**, potem zapis (dokumenty spoza kopii usuwane); znacznik w `sowiegry/meta`, po którym otwarta gra wczytuje dane od nowa. Bez nowych uprawnień (obecne reguły na to pozwalają). Testy: kopia → przywrócenie na emulatorze 1:1, plik uszkodzony albo obcy odrzucany. | Analiza 7b, rozdz. 8.3 | na Twoje polecenie (ok. 1–2 dni) |
-| 6.3 | **Sowia Farma — mrozy i rośliny sezonowe** („być może wprowadzimy sezonowe rośliny i w przyszłości niektóre rośliny nie przetrwają zimy”): katalog ma już pole `zimuje`, a noc — wyłączoną regułę `features.frost`. Gdyby weszło: ostrzeżenie kilka dni przed zimą (prognoza, list Wujka), okrycie albo przeniesienie rośliny do szklarni lub domu. | Analiza 8, rozdz. 5.5 | do decyzji |
-| 6.4 | **Sowia Farma — Las za farmą** (dziś zamknięty bramą: „Wujek Roman prosił, żeby na razie tam nie chodzić”): w przyszłości obszar przygód, np. przeganianie chochlików Pracu Pracu, zbieranie grzybów. | Analiza 8, rozdz. 10.5 | do decyzji |
-| 6.5 | **Sowia Farma w wersji demo** — na samym końcu (decyzja F9c). | Analiza 8 | na końcu |
-| 6.6 | **Nowsza wersja Playwrighta** i powrót testów w GitHubie na najnowszy system (dziś `ubuntu-24.04`). | punkt 4.5 | kiedyś |
+| #   | Co                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Skąd                                 | Kiedy                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | -------------------------------- |
+| 6.1 | **Stare dane SowieGry w starym projekcie Firebase** (`rpg-dataslate-relay`, archiwum po przeniesieniu bazy 2026-11-23): czy i kiedy je usunąć. Do Twojej decyzji **nic nie kasujemy**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `PRZENIESIENIE_FIRESTORE.md`, krok 7 | Twoja decyzja                    |
+| 6.2 | **W10 — kopia zapasowa i przywracanie z pliku w panelu admina** (Sowi Bank): „Pobierz kopię zapasową” — wszystkie dane SowieGry (`sowiegry/meta`, profil, dokumenty gier z historią, portfel Wypluffków z prośbami i historią) w jednym pliku JSON 1:1 ze znacznikami czasu, przed pobraniem podsumowanie (data, liczba dokumentów, saldo, poziom Akademii); „Przywróć z pliku” — wybór pliku, sprawdzenie, że to cała kopia SowieGry, podgląd zmian, okno „Przywrócić? Obecne dane zostaną zastąpione”, **najpierw automatyczna kopia obecnego stanu**, potem zapis (dokumenty spoza kopii usuwane); znacznik w `sowiegry/meta`, po którym otwarta gra wczytuje dane od nowa. Bez nowych uprawnień (obecne reguły na to pozwalają). Testy: kopia → przywrócenie na emulatorze 1:1, plik uszkodzony albo obcy odrzucany. | Analiza 7b, rozdz. 8.3               | na Twoje polecenie (ok. 1–2 dni) |
+| 6.3 | **Sowia Farma — mrozy i rośliny sezonowe** („być może wprowadzimy sezonowe rośliny i w przyszłości niektóre rośliny nie przetrwają zimy”): katalog ma już pole `zimuje`, a noc — wyłączoną regułę `features.frost`. Gdyby weszło: ostrzeżenie kilka dni przed zimą (prognoza, list Wujka), okrycie albo przeniesienie rośliny do szklarni lub domu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Analiza 8, rozdz. 5.5                | do decyzji                       |
+| 6.4 | **Sowia Farma — Las za farmą** (dziś zamknięty bramą: „Wujek Roman prosił, żeby na razie tam nie chodzić”): w przyszłości obszar przygód, np. przeganianie chochlików Pracu Pracu, zbieranie grzybów.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Analiza 8, rozdz. 10.5               | do decyzji                       |
+| 6.5 | **Sowia Farma w wersji demo** — na samym końcu (decyzja F9c).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Analiza 8                            | na końcu                         |
+| 6.6 | **Nowsza wersja Playwrighta** i powrót testów w GitHubie na najnowszy system (dziś `ubuntu-24.04`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | punkt 4.5                            | kiedyś                           |

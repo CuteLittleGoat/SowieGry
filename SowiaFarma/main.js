@@ -85,7 +85,7 @@ import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
-import { visitorOn, visitsBetween } from "./sim/visitors.js";
+import { visitorOn, visitsFor } from "./sim/visitors.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -2552,7 +2552,7 @@ window.SowiaFarma = Object.freeze({
   farmVisitors: () => farmVisitors(state),
   /** Wędrowni goście (etap P5a): kto jest dziś na Placu wędrowców (null — nikt), wizyty w dniach od–do, kram gościa. */
   wanderer: () => visitorOn(state),
-  visits: (fromDay, toDay) => visitsBetween(state.seed, fromDay, toDay).map((visit) => ({ ...visit })),
+  visits: (fromDay, toDay) => visitsFor(state, fromDay, toDay).map((visit) => ({ ...visit })),
   kram: () => {
     const guest = visitorOn(state);
     return Boolean(guest && friendSheets.kram(guest));

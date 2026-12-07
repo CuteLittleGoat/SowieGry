@@ -538,31 +538,90 @@ const TEN_LETTERS = Object.freeze({
     "zielony",
   ),
 });
-// Listy od wędrownych gości (etap P5a): za 2 kwiatki — list z prezentem (pozostałe progi gości — w kolejnych etapach).
+// Listy od wędrownych gości (etap P5a): za 2 kwiatki — list z prezentem; od P5c-1 za 4 (zniżka na kramie, `gain`),
+// 6 (odłożona ozdoba z kramu — co i gdzie stoi, dopisuje karta listu) i 8 kwiatków (wizyty „na dodatek”).
+const kramGain = (genitive, what) => `Od dziś: 10% taniej na kramie ${genitive} (${what}).`;
+const oftenGain = (name) =>
+  `Od dziś: ${name} czasem wpada na Plac wędrowców na dodatkowy dzień — wypatruj w Poranku i w kalendarzu.`;
 const VISITOR_LETTERS = Object.freeze({
   wieslaw: Object.freeze({
     2: Object.freeze({
       text: "Kochana Sówko! Piszę spod ziemi, przy świetle latarki. W kopercie trochę miedzianej rudy z mojego wózka — przyda się w Kuźni. Do zobaczenia na Placu wędrowców!",
+    }),
+    4: Object.freeze({
+      text: "Sówko! Dla przyjaciół mam specjalne ceny — od dziś na moim wózku wszystko taniej. Tylko nie mów nikomu w kopalni!",
+      gain: kramGain("Kreta Wiesława", "ruda, kryształy i ozdoby"),
+    }),
+    6: Object.freeze({
+      text: "Kochana Sówko! Odłożyłem dla Ciebie coś z mojego wózka — nikomu innemu tego nie sprzedam. Przyjaciołom się nie odmawia!",
+    }),
+    8: Object.freeze({
+      text: "Sówko! Będę zaglądał do Sowiogrodu częściej — czasem tylko na jeden dzień, żeby się z Tobą zobaczyć. Wypatruj wózka!",
+      gain: oftenGain("Kret Wiesław"),
     }),
   }),
   bazyli: Object.freeze({
     2: Object.freeze({
       text: "Droga Sówko! Pszczoły przesyłają Ci brzęczące pozdrowienia. W kopercie nasiona lawendy — posiej je latem, a moje pszczoły na pewno przylecą w odwiedziny. Bzzz!",
     }),
+    4: Object.freeze({
+      text: "Droga Sówko! Pszczoły zdecydowały: dla Ciebie miód i nasiona taniej. Z pszczołami się nie dyskutuje! Bzzz!",
+      gain: kramGain("Borsuka Bazylego", "miód, nasiona i ozdoby"),
+    }),
+    6: Object.freeze({
+      text: "Sówko! Odłożyłem dla Ciebie coś wyjątkowego z mojego kramu. Pszczoły pilnowały, żeby nikt tego nie kupił. Bzzz!",
+    }),
+    8: Object.freeze({
+      text: "Droga Sówko! Pszczoły tak tęsknią za Twoimi kwiatami, że będę przyjeżdżał częściej — czasem choć na jeden dzień. Bzzz!",
+      gain: oftenGain("Borsuk Bazyli"),
+    }),
   }),
   aurora: Object.freeze({
     2: Object.freeze({
       text: "Sówko! Pozdrowienia z dalekiej podróży! W kopercie nasiona pitai — smoczego owocu z gorących krajów. Rośnie w szklarni. Ściskam skrzydłem!",
+    }),
+    4: Object.freeze({
+      text: "Sówko! W każdym porcie opowiadam o mojej przyjaciółce z Sowiogrodu. A dla przyjaciół — nasiona i ozdoby taniej!",
+      gain: kramGain("Sowy-podróżniczki Aurory", "nasiona i ozdoby"),
+    }),
+    6: Object.freeze({
+      text: "Sówko! Z ostatniej podróży przywiozłam coś specjalnie dla Ciebie — nikomu innemu tego nie sprzedam. Ściskam skrzydłem!",
+    }),
+    8: Object.freeze({
+      text: "Sówko! Zmieniłam trasę podróży — teraz częściej przelatuję nad Sowiogrodem i czasem wpadnę choć na jeden dzień!",
+      gain: oftenGain("Sowa-podróżniczka Aurora"),
     }),
   }),
   fryderyk: Object.freeze({
     2: Object.freeze({
       text: "Droga Sówko! Ułożyłem o Tobie piosenkę i gram ją w każdym miasteczku. W kopercie złoty nawóz — niech Twoje grządki rosną do taktu! Cyk-cyk!",
     }),
+    4: Object.freeze({
+      text: "Droga Sówko! Dla Ciebie zagram taniej — od przyjaciół nie bierze się pełnej stawki za koncert. Cyk-cyk!",
+      gain: kramGain("Świerszcza Fryderyka", "koncert na polu i ozdoby"),
+    }),
+    6: Object.freeze({
+      text: "Sówko! Odłożyłem dla Ciebie coś z mojego kramu — niech gra Ci w duszy, kiedy mnie nie ma. Cyk-cyk!",
+    }),
+    8: Object.freeze({
+      text: "Droga Sówko! Twoje rośliny tak pięknie słuchają, że będę grał w Sowiogrodzie częściej — czasem choć jeden dzień!",
+      gain: oftenGain("Świerszcz Fryderyk"),
+    }),
   }),
   gabrysia: Object.freeze({
     2: Object.freeze({
       text: "Sówko! Znalazłam dwa różowe kryształy — błyszczą jak Twój uśmiech, więc są dla Ciebie. Tylko nie oddawaj ich nikomu innemu!",
+    }),
+    4: Object.freeze({
+      text: "Sówko! Dla przyjaciółki płacę więcej za błyskotki, a moje ozdoby sprzedaję taniej. Tylko nikomu nie mów!",
+      gain: "Od dziś u Sroki Gabrysi: kryształy i zamkowe skarby skupuje o 10% drożej, a ozdoby sprzedaje 10% taniej.",
+    }),
+    6: Object.freeze({
+      text: "Sówko! Schowałam dla Ciebie coś błyszczącego z mojego kramu. Nikt inny tego nie dostanie!",
+    }),
+    8: Object.freeze({
+      text: "Sówko! Będę wpadać częściej — czasem choć na jeden dzień. Muszę sprawdzać, co nowego błyszczy w Sowiogrodzie!",
+      gain: oftenGain("Sroka Gabrysia"),
     }),
   }),
 });

@@ -320,7 +320,7 @@ test("P5a przyjaźń z gościem: poznanie przy pierwszej wizycie, rozmowa i prez
   assert.ok(friendMet(other, "aurora"));
 });
 
-test("P5a nagrody gości: list za 2 kwiatki (do plecaka), pozostałe czekają; listki i podsumowanie liczą gości", () => {
+test("P5a nagrody gości: list za 2 kwiatki (do plecaka), od P5c-1 także 4 / 6 / 8, 10 czeka; listki i podsumowanie liczą gości", () => {
   const state = farm(20);
   const two = befriend(state, "bazyli", 2 * PETALS_PER_FLOWER, "test");
   assert.deepEqual(two.thresholds, [2]);
@@ -335,17 +335,17 @@ test("P5a nagrody gości: list za 2 kwiatki (do plecaka), pozostałe czekają; l
   assert.equal(card.title, "List od Bazylego");
   assert.equal(card.sign, "— Bazyli");
   assert.match(card.text, /lawend/);
-  // Pełna przyjaźń: 4 / 6 / 8 / 10 czekają (nie przychodzą listem), zapowiedź „poczeka”.
+  // Pełna przyjaźń: od P5c-1 listy za 4 / 6 / 8 przychodzą rano (farma-wedrowcy-nagrody), 10 czeka „z zaległością”.
   const rest = befriend(state, "bazyli", FULL, "test");
   assert.deepEqual(rest.thresholds, [4, 6, 8, 10]);
-  assert.match(
-    thresholdNote("bazyli", rest),
-    /Bazyli ma dla Ciebie nagrodę za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!/,
+  assert.equal(thresholdNote("bazyli", rest), "Jutro rano list od Bazylego — nagroda za przyjaźń!");
+  assert.deepEqual(
+    friendLetters(state).map((event) => event.threshold),
+    [4, 6, 8],
   );
-  assert.deepEqual(friendLetters(state), []);
   assert.deepEqual(
     rewardsDue(state).map((due) => due.id),
-    ["bazyli:4", "bazyli:6", "bazyli:8", "bazyli:10"],
+    ["bazyli:10"],
   );
   for (const due of rewardsDue(state)) assert.equal(byLetter(due.reward), false);
   // Listki do drzewka i podsumowanie do profilu liczą też gości.

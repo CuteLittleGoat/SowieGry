@@ -19,6 +19,9 @@ export const VISITOR_STAY = 2;
 export const VISITOR_GAP = Object.freeze({ min: 3, max: 5 });
 // Pierwszy gość przyjeżdża w dniu VISITORS_FROM + 0…2 (Sówka zdąży poznać Sowiogród).
 export const VISITORS_FROM = 3;
+// Częstsze wizyty (P5c-1, nagroda za 8 kwiatków): gość „na dodatek” wpada na 1 dzień w przerwę, która ma co najmniej
+// `gap` wolnych dni (sim/visitors.js, `extraVisits`).
+export const VISITOR_EXTRA = Object.freeze({ gap: 3 });
 
 /** Nagrody gościa za progi 2 / 4 / 6 / 8 / 10 kwiatków (`items` — prezent w liście, `unique` — ozdoba za 10). */
 const visitorRewards = (items, unique) =>

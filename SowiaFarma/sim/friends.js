@@ -422,8 +422,19 @@ export const hasReward = (state, who, threshold) =>
 
 // ---------- Nagrody 2 / 4 / 6 (etap P4a): listy, zniżki, prośby ----------
 
-/** Nagrody, które przychodzą listem od P4a (od P4b także odwiedziny za 8 kwiatków). */
-export const LETTER_KINDS = Object.freeze(["list", "znizka", "prosby", "odwiedziny"]);
+/**
+ * Nagrody, które przychodzą listem od P4a (od P4b także odwiedziny za 8 kwiatków; od P5c-1 nagrody gości: zniżka na
+ * kramie, odłożona ozdoba i częstsze wizyty).
+ */
+export const LETTER_KINDS = Object.freeze([
+  "list",
+  "znizka",
+  "prosby",
+  "odwiedziny",
+  "znizka-kram",
+  "odklada",
+  "czesciej",
+]);
 
 /**
  * Czy nagroda przychodzi listem: rodzaje z `LETTER_KINDS` i wyjątkowe nagrody za 10 kwiatków już dopisane do gry
@@ -458,6 +469,22 @@ export function friendLetters(state) {
     if (due.reward.kind === "list") {
       event.items = { ...due.reward.items };
       event.where = letterItems(state, due.reward);
+    }
+    // P5c-1: gość odkłada dla Sówki ozdobę ze swojego kramu (pierwszą, której nie ma); gdy ma już wszystkie —
+    // w kopercie prezent jak za 2 kwiatki.
+    if (due.reward.kind === "odklada") {
+      const decor = Object.keys(DECOR).find(
+        (key) =>
+          DECOR[key].source === "wedrowiec" && DECOR[key].visitor === due.who && !state.decor.owned.includes(key),
+      );
+      if (decor) {
+        giveUniqueDecor(state, decor);
+        event.decor = decor;
+      } else {
+        const items = FRIENDS[due.who].rewards?.[2]?.items || {};
+        event.items = { ...items };
+        event.where = letterItems(state, { items });
+      }
     }
     if (due.reward.kind === "wyjatkowa") {
       event.unique = due.reward.unique;
@@ -823,13 +850,14 @@ export function helperGoat(state) {
 export const wagonActive = (state) => uniqueActive(state, "wozek");
 
 /**
- * Ozdoba z wyjątkowej nagrody (P4b-2b): dopisuje `key` do posiadanych ozdób; ozdobę farmy (złota konewka) od razu
- * stawia, gdy jej miejsce jest puste. Miejsca do spania (Hamak-chmurka) nie zmienia — Sówka wybiera je przy łóżku.
+ * Ozdoba z nagrody za przyjaźń (P4b-2b; od P5c-1 też odłożona przez gościa): dopisuje `key` do posiadanych ozdób
+ * i od razu ją stawia, gdy jej miejsce jest puste. Miejsca do spania (Hamak-chmurka) nie zmienia — Sówka wybiera je
+ * przy łóżku.
  */
 function giveUniqueDecor(state, key) {
   if (!state.decor.owned.includes(key)) state.decor.owned.push(key);
   const item = DECOR[key];
-  if (item?.place === "farma" && !state.decor[item.slot]) state.decor[item.slot] = key;
+  if (item && item.slot !== "spanie" && !state.decor[item.slot]) state.decor[item.slot] = key;
 }
 
 /**

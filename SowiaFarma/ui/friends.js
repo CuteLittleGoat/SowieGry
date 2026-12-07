@@ -26,8 +26,8 @@ import { DECOR_PLACES, itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { portraitCanvas } from "../render/portraits.js";
 import { canAdd, groupItems } from "../sim/bag.js";
-import { concert, concertTiles, kramBuy, kramBuyDecor, kramOffers, kramSell } from "../sim/kram.js";
-import { nextVisitOf } from "../sim/visitors.js";
+import { concert, concertTiles, kramBuy, kramBuyDecor, kramOffers, kramPerk, kramSell } from "../sim/kram.js";
+import { nextVisitFor } from "../sim/visitors.js";
 import {
   baseKey,
   daysToBirthday,
@@ -195,12 +195,15 @@ export function missText(state, id) {
  */
 export function wandererText(state, id) {
   if (!FRIENDS[id]?.visitor) return "";
-  const visit = nextVisitOf(state.seed, id, state.day);
+  const visit = nextVisitFor(state, id, state.day);
   if (!visit) return "";
-  if (visit.from <= state.day)
+  if (visit.from <= state.day) {
+    if (visit.extra) return "Na Placu wędrowców: tylko dziś — specjalnie dla Ciebie.";
     return visit.to > state.day ? "Na Placu wędrowców: dziś i jutro." : "Na Placu wędrowców: dziś — jutro wyjeżdża.";
+  }
   const left = visit.from - state.day;
-  return `Przyjedzie na Plac wędrowców ${left === 1 ? "jutro" : `za ${left} dni`} (dzień ${visit.from}–${visit.to}).`;
+  const days = visit.to > visit.from ? `dzień ${visit.from}–${visit.to}` : `dzień ${visit.from}, na jeden dzień`;
+  return `Przyjedzie na Plac wędrowców ${left === 1 ? "jutro" : `za ${left} dni`} (${days}).`;
 }
 
 /** Kiedy Sówka pozna osobę, której sklep jest jeszcze zamknięty (gościa — kiedy przyjedzie, P5a). */
@@ -600,6 +603,19 @@ export function createFriendSheets(ctx) {
     );
     if (here) {
       content.append(el("p", "farma-note farma-kram-money", `Masz: ${dziupaki(state.money)}`));
+      // Zniżka dla przyjaciół (P5c-1, list za 4 kwiatki).
+      const percent = kramPerk(state, id);
+      if (percent) {
+        const perk = el(
+          "p",
+          "farma-note farma-kram-perk",
+          stall.kind === "skup"
+            ? `Dla przyjaciół: skupuje o ${percent}% drożej, a ozdoby sprzedaje ${percent}% taniej.`
+            : `Dla przyjaciół: wszystko ${percent}% taniej.`,
+        );
+        perk.prepend(svgNode(flowerIcon()));
+        content.append(perk);
+      }
       content.append(kramList(state, id));
     }
     return ctx.sheets.show({
@@ -612,6 +628,10 @@ export function createFriendSheets(ctx) {
       ],
     });
   }
+
+  /** Cena na kramie: „63 Dziupaki (zamiast 70)” przy zniżce dla przyjaciół (P5c-1), inaczej „70 Dziupaków”. */
+  const kramPrice = (offer) =>
+    offer.full ? `${dziupaki(offer.price)} (zamiast ${offer.full})` : dziupaki(offer.price);
 
   /** Po zakupie, sprzedaży albo koncercie: komunikat, dźwięk i odświeżone okno kramu. */
   function kramDone(id, result, okText, sound = "zakup") {
@@ -657,7 +677,7 @@ export function createFriendSheets(ctx) {
           el(
             "span",
             "farma-price",
-            offer.owned ? `Masz · ${where.toLowerCase()}` : `${dziupaki(offer.price)} · ${where.toLowerCase()}`,
+            offer.owned ? `Masz · ${where.toLowerCase()}` : `${kramPrice(offer)} · ${where.toLowerCase()}`,
           ),
           button(
             offer.owned ? "Masz" : "Kup",
@@ -683,7 +703,7 @@ export function createFriendSheets(ctx) {
             "farma-price",
             offer.done
               ? "Już było — rośliny dziękują za muzykę!"
-              : `${dziupaki(offer.price)} · raz na wizytę · ${
+              : `${kramPrice(offer)} · raz na wizytę · ${
                   tiles
                     ? `zagra ${tiles} ${plural(tiles, ["rosnącej roślinie", "rosnącym roślinom", "rosnącym roślinom"])} na polu i w ogrodzie`
                     : "na polu i w ogrodzie nic dziś nie rośnie"
@@ -705,7 +725,11 @@ export function createFriendSheets(ctx) {
         item.append(
           itemPic(offer.key, ITEM_PX.gift),
           el("span", "farma-item-name", offer.name),
-          el("span", "farma-price", `${dziupaki(offer.price)} za sztukę · masz: ${offer.have}`),
+          el(
+            "span",
+            "farma-price",
+            `${dziupaki(offer.price)} za sztukę${offer.full ? " (więcej dla przyjaciół)" : ""} · masz: ${offer.have}`,
+          ),
           button(
             "Sprzedaj",
             () => {
@@ -737,7 +761,7 @@ export function createFriendSheets(ctx) {
             "span",
             "farma-price",
             offer.left
-              ? `${dziupaki(offer.price)} · zostało: ${offer.left}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`
+              ? `${kramPrice(offer)} · zostało: ${offer.left}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`
               : "Wyprzedane — wróci przy następnej wizycie",
           ),
           button(

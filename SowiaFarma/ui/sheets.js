@@ -48,7 +48,7 @@ import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
 import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
 import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon, wagonIcon } from "./friend-icons.js";
-import { visitsBetween } from "../sim/visitors.js";
+import { visitsFor } from "../sim/visitors.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
@@ -505,7 +505,7 @@ export function createSheets(ctx) {
     const grid = el("ol", "farma-calendar-grid");
     grid.setAttribute("aria-label", `${SEASON_NAMES[season]}: dni 1–${SEASON_DAYS}`);
     const seasonStart = state.day - seasonDay + 1;
-    const visits = visitsBetween(state.seed, seasonStart, seasonStart + SEASON_DAYS - 1);
+    const visits = visitsFor(state, seasonStart, seasonStart + SEASON_DAYS - 1);
     for (let day = 1; day <= SEASON_DAYS; day += 1) {
       const cell = el("li", "farma-calendar-day", String(day));
       if (day < seasonDay) cell.classList.add("is-past");

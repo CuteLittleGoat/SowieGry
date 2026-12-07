@@ -12,17 +12,19 @@
 // Do tego (P5b-2) każdy gość sprzedaje swoje ozdoby (data/items.js, `source: "wedrowiec"`, `visitor`, cena `kram`),
 // a Gabrysia co wizytę także `decorPick` ozdób innych gości (los z ziarnem `farma:<seed>:<od>:ozdoby:gabrysia`).
 // Kupiona ozdoba od razu stoi na swoim miejscu (jak po zakupie w Przytulnym Gniazdku); zmienia się ją w Gniazdku.
+// Zniżka dla przyjaciół (P5c-1, list za 4 kwiatki — `znizka-kram`): wszystko na kramie gościa o `percent` taniej
+// (pełne Dziupaki, co najmniej 1; w ofercie `full` — cena bez zniżki), a Gabrysia skupuje o `percent` drożej.
 //
 // Zapis: `state.kram = { from, who, bought: { <klucz>: liczba }, concert }` — co Sówka kupiła w bieżącej wizycie
 // (`from` — pierwszy dzień wizyty). Nowa wizyta zaczyna kram od nowa (`kramState`).
-import { STALLS } from "../data/visitors.js";
+import { STALLS, VISITORS } from "../data/visitors.js";
 import { DECOR, MINE_ITEMS, itemInfo } from "../data/items.js";
 import { inSeason, plantById, seedKey } from "../data/plants.js";
 import { createRng } from "../../shared/engine/rng.js";
 import { seasonOf } from "../config.js";
 import { canAdd, countOf, addTo, takeFrom } from "./bag.js";
 import { tilesOf } from "./areas.js";
-import { visitOn } from "./visitors.js";
+import { visitFor } from "./visitors.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -44,7 +46,7 @@ export function normalizeKram(input) {
  * się nowy. → { from, who, bought, concert } albo null (nikogo nie ma).
  */
 export function kramState(state) {
-  const visit = visitOn(state.seed, state.day);
+  const visit = visitFor(state);
   if (!visit) return null;
   if (!state.kram || state.kram.from !== visit.from || state.kram.who !== visit.who) state.kram = fresh(visit);
   return state.kram;
@@ -56,6 +58,22 @@ function boughtNow(state, visit, key) {
   if (!kram || kram.from !== visit.from || kram.who !== visit.who) return 0;
   return count(kram.bought?.[key]);
 }
+
+/**
+ * Zniżka na kramie gościa `who` w procentach (list za 4 kwiatki już przyszedł; goście nie tracą przyjaźni) albo 0.
+ */
+export function kramPerk(state, who) {
+  const reward = VISITORS[who]?.rewards?.[4];
+  if (reward?.kind !== "znizka-kram") return 0;
+  return (state.friends?.[who]?.got || []).includes(`${who}:4`) ? reward.percent : 0;
+}
+
+/** Cena po zniżce `percent` (pełne Dziupaki, co najmniej 1). */
+const cheaper = (price, percent) => (percent ? Math.max(1, Math.round((price * (100 - percent)) / 100)) : price);
+
+/** Oferta z ceną po zniżce i `full` (cena bez zniżki), gdy zniżka działa. */
+const withPerk = (offer, percent) =>
+  percent && offer.price > 0 ? { ...offer, price: cheaper(offer.price, percent), full: offer.price } : offer;
 
 /** Losowanie z ziarnem wizyty. */
 const visitRng = (state, visit) => createRng(`farma:${state.seed}:${visit.from}:kram:${visit.who}`);
@@ -93,8 +111,9 @@ export function kramDecor(state, visit) {
  * lista, gdy nikogo nie ma.
  */
 export function kramOffers(state) {
-  const visit = visitOn(state.seed, state.day);
+  const visit = visitFor(state);
   if (!visit) return [];
+  const percent = kramPerk(state, visit.who);
   const decor = kramDecor(state, visit).map((key) => ({
     key,
     name: DECOR[key].name,
@@ -103,7 +122,15 @@ export function kramOffers(state) {
     owned: Boolean(state.decor?.owned?.includes(key)),
     place: DECOR[key].place || "dom",
   }));
-  return [...goodsOf(state, visit), ...decor];
+  // Skup u Gabrysi: zniżka działa odwrotnie — płaci więcej.
+  const goods = goodsOf(state, visit).map((offer) =>
+    offer.kind === "sell"
+      ? percent
+        ? { ...offer, price: Math.ceil((offer.price * (100 + percent)) / 100), full: offer.price }
+        : offer
+      : withPerk(offer, percent),
+  );
+  return [...goods, ...decor.map((offer) => withPerk(offer, percent))];
 }
 
 /** Towar kramu bez ozdób (rzeczy, koncert albo skup). */

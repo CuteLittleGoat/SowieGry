@@ -5,7 +5,7 @@ import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf 
 import { FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
-import { itemInfo } from "../data/items.js";
+import { DECOR, DECOR_PLACES, itemInfo } from "../data/items.js";
 import { letterById } from "../data/letters.js";
 import { GEAR, POTIONS } from "../data/mine.js";
 import { plantById, stageOf } from "../data/plants.js";
@@ -14,7 +14,7 @@ import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
-import { upcomingVisits, visitOn } from "../sim/visitors.js";
+import { upcomingFor, visitFor } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
@@ -68,6 +68,13 @@ const LETTER_PLACE = Object.freeze({
   gornicza: " — czeka w Skrzyni górniczej",
 });
 
+/** „Stara latarnia górnicza — w domu! Zmienisz to w Przytulnym Gniazdku.” (ozdoba z listu bez własnego `gain`). */
+function decorGain(key) {
+  const decor = DECOR[key];
+  if (!decor) return "";
+  return `${decor.name} — ${(DECOR_PLACES[decor.place || "dom"] || "").toLowerCase()}! Zmienisz to w Przytulnym Gniazdku.`;
+}
+
 /**
  * Listy od przyjaciół w karcie „Poranek” (etap 3, P4a) ze zdarzeń `friendLetter`: tytuł „List od Klementyny”, treść
  * (data/dialogues.js, `FRIEND_LETTERS`), podpis, „W kopercie: …” (gdzie leży) i co od dziś działa (`gain`).
@@ -88,7 +95,8 @@ export function friendLetterCards(events) {
       text: letter?.text || "Dziękuję za naszą przyjaźń!",
       sign: `— ${FRIENDS[event.who].short}`,
       gift: gift ? `W kopercie: ${gift}${LETTER_PLACE[event.where] || ""}` : "",
-      gain: letter?.gain || "",
+      // Ozdoba odłożona przez gościa (P5c-1) — co i gdzie stoi.
+      gain: letter?.gain || decorGain(event.decor),
     });
   }
   return cards;
@@ -176,45 +184,56 @@ export function nextBirthdaysText(state) {
 
 /**
  * Wędrowni goście w karcie „Poranek” (etap P5a): dziś przyjechał gość, dziś jego ostatni dzień albo jutro ktoś
- * przyjeżdża. → [{ id, when: "przyjazd" | "ostatni" | "jutro", text }].
+ * przyjeżdża; od P5c-1 gość „na dodatek” (8 kwiatków — `extra`, jeden dzień). → [{ id, when: "przyjazd" | "ostatni" |
+ * "jutro" | "dodatek", text }].
  */
 export function wandererLines(state) {
   const lines = [];
-  const today = visitOn(state.seed, state.day);
+  const today = visitFor(state, state.day);
   if (today) {
     const name = FRIENDS[today.who]?.name || "";
     lines.push(
-      today.from === state.day
+      today.extra
         ? {
             id: today.who,
-            when: "przyjazd",
-            text: `Na Placu wędrowców jest ${name} — zostaje do jutra. Porozmawiaj i daj prezent!`,
+            when: "dodatek",
+            text: `Na Placu wędrowców jest ${name} — tylko dziś, specjalnie dla Ciebie! Porozmawiaj i zajrzyj na kram.`,
           }
-        : {
-            id: today.who,
-            when: "ostatni",
-            text: `${name} jest dziś na Placu wędrowców ostatni dzień — jutro wyjeżdża.`,
-          },
+        : today.from === state.day
+          ? {
+              id: today.who,
+              when: "przyjazd",
+              text: `Na Placu wędrowców jest ${name} — zostaje do jutra. Porozmawiaj i daj prezent!`,
+            }
+          : {
+              id: today.who,
+              when: "ostatni",
+              text: `${name} jest dziś na Placu wędrowców ostatni dzień — jutro wyjeżdża.`,
+            },
     );
   }
-  const tomorrow = visitOn(state.seed, state.day + 1);
+  const tomorrow = visitFor(state, state.day + 1);
   if (tomorrow && tomorrow.from === state.day + 1)
     lines.push({
       id: tomorrow.who,
       when: "jutro",
-      text: `Jutro na Plac wędrowców przyjeżdża ${FRIENDS[tomorrow.who]?.name || ""}.`,
+      text: `Jutro na Plac wędrowców przyjeżdża ${FRIENDS[tomorrow.who]?.name || ""}${
+        tomorrow.extra ? " — na jeden dzień, specjalnie dla Ciebie" : ""
+      }.`,
     });
   return lines;
 }
 
 /** Najbliżsi wędrowni goście do kalendarza (P5a): „Wędrowni goście: Kret Wiesław — dziś i jutro; … — za 5 dni (dzień 33).” */
 export function nextVisitorsText(state) {
-  const next = upcomingVisits(state.seed, state.day, 2);
+  const next = upcomingFor(state, state.day, 2);
   if (!next.length) return "";
   const when = (visit) => {
-    if (visit.from <= state.day) return visit.to > state.day ? "dziś i jutro" : "dziś, jutro wyjeżdża";
+    if (visit.from <= state.day)
+      return visit.extra ? "tylko dziś" : visit.to > state.day ? "dziś i jutro" : "dziś, jutro wyjeżdża";
     const left = visit.from - state.day;
-    return `${left === 1 ? "jutro" : `za ${left} dni`} (dzień ${visit.from}–${visit.to})`;
+    const days = visit.to > visit.from ? `dzień ${visit.from}–${visit.to}` : `dzień ${visit.from}`;
+    return `${left === 1 ? "jutro" : `za ${left} dni`} (${days})`;
   };
   return `Wędrowni goście: ${next.map((visit) => `${FRIENDS[visit.who]?.name} — ${when(visit)}`).join("; ")}.`;
 }

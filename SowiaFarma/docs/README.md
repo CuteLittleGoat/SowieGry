@@ -542,8 +542,18 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   - **Świerszcz Fryderyk** — **Wiatrowskaz-skrzypce na dachu** (600) i **Chorągiewki z nutkami nad ścieżką** (700);
   - **Sroka Gabrysia** — **Papierowe lampiony przy ścieżce** (700) i **Dywan w orientalne wzory** (600), a do tego
     **co wizytę 2 ozdoby innych gości** — jeśli coś Ci umknęło, szukaj u niej.
-- **Nagrody** — przy **2 kwiatkach** gość przysyła rano **list z prezentem** (do plecaka; gdy pełny — do skrzyni
-  w domu). Kolejne nagrody (4, 6, 8 i 10 kwiatków) gość przygotowuje — **poczekają na Ciebie**, nic nie przepadnie.
+- **Nagrody** — gość przysyła rano **list** (karta „Poranek”):
+  - **2 kwiatki** — list z prezentem (do plecaka; gdy pełny — do skrzyni w domu);
+  - **4 kwiatki** — **zniżka dla przyjaciół**: na jego kramie wszystko **10% taniej** (towar, koncert i ozdoby — przy
+    cenie widać „(zamiast …)”). Sroka Gabrysia zamiast tego **płaci o 10% więcej** za kryształy i zamkowe skarby, a jej
+    ozdoby są 10% tańsze;
+  - **6 kwiatków** — gość **odkłada dla Ciebie ozdobę** ze swojego kramu (taką, której jeszcze nie masz) — od razu
+    stoi na swoim miejscu, a w Przytulnym Gniazdku możesz ją schować. Gdy masz już wszystkie jego ozdoby, w kopercie
+    jest prezent;
+  - **8 kwiatków** — gość **przyjeżdża częściej**: gdy między wizytami jest dłuższa przerwa, czasem wpada na Plac
+    wędrowców **na jeden dzień**, specjalnie dla Ciebie („tylko dziś” w Poranku, wóz w kalendarzu na ścianie). Można
+    wtedy rozmawiać, dawać prezenty i robić zakupy jak zwykle;
+  - **10 kwiatków** — wyjątkową nagrodę gość jeszcze przygotowuje — **poczeka na Ciebie**, nic nie przepadnie.
 - **Księga „Przyjaciele”** ma osobną część **„Wędrowni goście”**: przy każdym widać, kiedy jest albo kiedy przyjedzie
   na plac (ikonka wozu), kwiatki, odkryte gusta i nagrodę przy następnym progu. Gościa, którego jeszcze nie spotkałaś,
   widać jako ciemny zarys z napisem „Wędrowny gość. Przyjedzie na Plac wędrowców za … dni”.
