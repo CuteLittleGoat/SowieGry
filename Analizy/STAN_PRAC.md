@@ -32,8 +32,8 @@ swoje kolory. Przy okazji sprawdziłem cały atlas obrazek po obrazku i usunął
 (nasionko, kiełek) wyglądają w grze tak samo — teraz to jedna karta „wspólny rysunek” z listą roślin; karta „Chmura
 Pracu — daleko” była tym samym obrazkiem co kraina Łąka; w lesie były znaleziska, których gra nie kładzie na podłodze
 (szyszka, żołądź, piórko, opieńki); zwykła Sówka była dwa razy (to ID 1000). Atlas ma teraz **1462 grafiki**, a test
-pilnuje, żeby dwie karty nie pokazywały tego samego. **Do decyzji:** Złota różdżka (ID 14023) wygląda w grze dokładnie
-jak Różdżka z gałązki (ID 14012) — mogę jej dać złoty kolor i gwiazdkę na czubku; wystarczy polecenie.
+pilnuje, żeby dwie karty nie pokazywały tego samego. Złota różdżka (ID 14023) wyglądała w grze dokładnie
+jak Różdżka z gałązki (ID 14012) — poprawione (wpis niżej).
 
 **2026-12-07 — Sowia Farma, przyjaźnie P4c: spadek przyjaźni** (Twoja decyzja: przyjaźń maleje bez prezentów). Przez
 **tydzień** po prezencie nic się nie dzieje, potem bez prezentu **co rano 1 płatek mniej** — karta „Poranek”: „Dawno
@@ -52,6 +52,12 @@ pod polem (w Sowiogrodzie go wtedy nie ma, sklep działa). Można z nim porozmaw
 przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn nikt nie przychodzi (dni gości tak ustawione,
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
+
+**2026-12-07 — Złota różdżka (ID 14023) ma złoty trzonek** (Twoja decyzja: „Popraw”). Wyglądała jak Różdżka
+z gałązki (ID 14012), bo obie miały brązowy patyczek i złotą gwiazdkę. Teraz kute różdżki z Kuźni mają trzonek
+z metalu swojego poziomu z białym błyskiem: miedziana — miedziany, srebrna — srebrny, złota — złoty, tęczowa —
+tęczowy (gwiazdki bez zmian). Różdżka z gałązki i Różdżka z kometą zostały brązowe. Atlas nie ma już żadnych dwóch
+jednakowych obrazków, a test tego pilnuje bez wyjątków.
 
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według

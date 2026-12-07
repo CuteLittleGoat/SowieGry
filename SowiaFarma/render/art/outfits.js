@@ -576,6 +576,8 @@ function weaponArt(context, id) {
     );
     oval(context, 6, -18, 5, 3, "#7cc96a", 2, -0.6);
   } else if (gear.kind === "rozdzka") {
+    // Różdżka z gałązki ma drewniany trzonek; kute różdżki (poziom 1–4) — trzonek z metalu poziomu z białym błyskiem,
+    // dzięki czemu złota różdżka nie wygląda jak różdżka z gałązki (obie mają złotą gwiazdkę).
     context.rotate(-0.45);
     path(
       context,
@@ -585,9 +587,19 @@ function weaponArt(context, id) {
         [2.5, -30],
         [2.5, 12],
       ],
-      "#8a5a3b",
+      tier ? tierFill(context, tier, -3, -30, 3, 12) : "#8a5a3b",
       3,
     );
+    if (tier)
+      line(
+        context,
+        [
+          [-0.8, 8],
+          [-0.8, -26],
+        ],
+        "rgba(255,255,255,0.8)",
+        1.5,
+      );
     const tip =
       gear.id === "bron:rozdzka-kometa" ? "#ffb6e1" : tier ? tierFill(context, tier, -10, -50, 10, -30) : "#f4c542";
     starShape(context, 0, -38, 10, tip, 3);

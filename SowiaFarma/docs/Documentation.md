@@ -1678,8 +1678,12 @@ ramienia, torba przy lewym boku), nakrycie głowy, druga ręka (Wojowniczka bez 
   (w stylu Indiany Jonesa): szerokie wygięte rondo `#8a5a3b` (16 → 112), główka `#a8743f` z wgnieceniem na środku,
   ciemna opaska `#3b2a22`.
 - Broń (zaczepiona w (106, 92)): miecz — ostrze w kolorze poziomu (`LEVEL_COLORS`, tęczowy — gradient), jelec
-  i rękojeść, Miecz Świetlika — jasne ostrze z poświatą; patyk — gałązka z listkiem; różdżka — patyczek z gwiazdką
-  w kolorze poziomu (z kometą — różowa ze smugą); bicz — rękojeść i rzemień zwinięty w pętle z końcówką (kolor
+  i rękojeść, Miecz Świetlika — jasne ostrze z poświatą; patyk — gałązka z listkiem; różdżka — patyczek
+  (obrót −0,45 rad, prostokąt 5 × 42) z gwiazdką `starShape(0, −38, r 10)`: różdżka z gałązki — brązowy trzonek
+  `#8a5a3b` i złota gwiazdka `#f4c542`; kute różdżki (poziom 1–4) — trzonek i gwiazdka w kolorze poziomu
+  (`tierFill`, tęczowa — gradient) i biały błysk na trzonku (linia `rgba(255,255,255,0.8)` grubości 1,5 od (−0,8, 8)
+  do (−0,8, −26)), więc złota różdżka różni się od różdżki z gałązki; z kometą — brązowy trzonek, różowa gwiazdka
+  `#ffb6e1` ze smugą; bicz — rękojeść i rzemień zwinięty w pętle z końcówką (kolor
   poziomu, z kometą — złoty z gwiazdką); Packa — czerwona rączka i żółta siatka.
 - Druga ręka (w (22, 92)): tarcza z liścia (zielony liść z nerwem), z kory (słoje), z kryształu (sześciokąt
   `#7fd8ff` z odblaskiem), księga (fioletowa ze złotą gwiazdką), latarka, kompas. Strój: pancerz z kory / kolczuga

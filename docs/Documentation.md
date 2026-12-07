@@ -2257,8 +2257,8 @@ opis grupy mówi, że zmiana jednej zmienia obie). Dwie karty nie pokazują też
   wycofane). Nota działu mówi, że zmiana takiego rysunku zmienia wszystkie rośliny z listy.
 - **Chmura Pracu** w Sowiej Ucieczce — sceny na 600 m (karta „daleko” na 300 m byłaby obrazkiem krainy Łąka).
 - **Gatunki sów** — bez karty zwykłej Sówki (to ID 1000 „Sówka stoi”; opis tej pozy o tym mówi).
-- Jedyny dozwolony wyjątek: Złota różdżka (14023) i Różdżka z gałązki (14012) — w samej grze rysują się jednakowo
-  (`SAME_IN_GAME` w teście e2e).
+- **Złota różdżka** (14023) — w grze kute różdżki mają trzonek z metalu poziomu, więc nie wygląda już jak Różdżka
+  z gałązki (14012). Wyjątków nie ma: test e2e wymaga, żeby żadne dwie karty nie miały tych samych pikseli.
 
 ### `kit.js` — przybory wspólne
 
@@ -2363,7 +2363,7 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
   „Niespodzianka”.
 - `tests/e2e/atlas-grafik.spec.js` — strona bez błędów w konsoli; ponad 1400 kart z unikatowymi kluczami;
   `drawAll()` bez błędów, bez pustych podglądów i bez kart bez numeru; **żadne dwie karty nie mają tych samych
-  pikseli** (`canvas.toDataURL()` po narysowaniu) poza parami `SAME_IN_GAME`; każdy dział ma link w spisie (ok. 16 s).
+  pikseli** (`canvas.toDataURL()` po narysowaniu; lista powtórek musi być pusta); każdy dział ma link w spisie (ok. 16 s).
 
 ## Stałe zasady pracy i decyzje (przeniesione 2026-12-07 z usuniętych Analiz 3, 4 i 7b)
 

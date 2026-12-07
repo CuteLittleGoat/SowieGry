@@ -2,10 +2,8 @@ const { test, expect } = require("./fixtures");
 
 // Atlas grafik (Uzyte_Grafiki/Atlas_Grafik.html): strona otwiera się bez błędów, każda grafika rysuje się prawdziwym
 // kodem gry (bez wyjątku i bez pustego okienka) i ma numer ID, a spis działów prowadzi do każdego działu. Dwie karty
-// nie pokazują tego samego obrazka (wspólne rysunki roślin mają jedną kartę) — poza parami z `SAME_IN_GAME`.
+// nie pokazują tego samego obrazka (wspólne rysunki roślin mają jedną kartę).
 
-// Pary kluczy, które w samej grze wyglądają jednakowo (atlas pokazuje to, co gra) — tu świadomie dozwolone.
-const SAME_IN_GAME = [["farma:wyprawa:rzecz:bron:rozdzka-galazka", "farma:wyprawa:rzecz:bron:rozdzka-zloty"]];
 test("Atlas grafik rysuje wszystkie grafiki z numerami ID", async ({ page }) => {
   test.setTimeout(180_000);
   const errors = [];
@@ -37,7 +35,7 @@ test("Atlas grafik rysuje wszystkie grafiki z numerami ID", async ({ page }) => 
     }
     return [...seen.values()].filter((list) => list.length > 1).map((list) => list.sort());
   });
-  expect(copies).toEqual(SAME_IN_GAME.map((pair) => [...pair].sort()));
+  expect(copies).toEqual([]);
 
   // Każdy dział ma kotwicę w spisie treści.
   const sections = page.locator("section[id^='dzial-']");

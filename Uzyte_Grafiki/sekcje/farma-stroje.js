@@ -78,7 +78,7 @@ const classNames = (gear) =>
 
 const WEAPON_TEXT = {
   "bron:patyk": "Prosty patyk z gałęzi z listkiem.",
-  "bron:rozdzka-galazka": "Różdżka z gałązki ze złotą gwiazdką na końcu.",
+  "bron:rozdzka-galazka": "Różdżka z brązowej drewnianej gałązki ze złotą gwiazdką na końcu.",
   "bron:bicz-skorzany": "Zwinięty brązowy bicz z rączką.",
   "bron:gwiezdny-pyl": "Biało-granatowy kosmiczny pistolet z różową gwiazdką.",
   "bron:armatka-konfetti": "Granatowa lufa armatki, z której wylatuje kolorowe konfetti.",
@@ -91,7 +91,12 @@ const WEAPON_TEXT = {
 };
 const METAL_TEXT = {
   miecz: ["miedzianym", "srebrnym", "złotym", "tęczowym"].map((metal) => `Miecz z ${metal} ostrzem.`),
-  rozdzka: ["miedzianą", "srebrną", "złotą", "tęczową"].map((metal) => `Różdżka z ${metal} gwiazdką na końcu.`),
+  rozdzka: [
+    ["miedzianym", "miedzianą"],
+    ["srebrnym", "srebrną"],
+    ["złotym", "złotą"],
+    ["tęczowym", "tęczową"],
+  ].map(([stick, star]) => `Różdżka z ${stick} trzonkiem (z białym błyskiem) i ${star} gwiazdką na końcu.`),
   bicz: ["miedzi", "srebra", "złota", "tęczy"].map((metal) => `Zwinięty bicz w kolorze ${metal}.`),
 };
 
