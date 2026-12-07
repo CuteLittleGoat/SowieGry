@@ -1190,3 +1190,17 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   nigdzie w sklepie nie ma już emoji.
 - Nowy moduł `shared/dziupla/butik-icons.js` (service worker v21 — telefony pobiorą go same).
 - Gra działała normalnie przez cały czas prac (zmienia się tylko wygląd ikonek).
+
+**2026-12-07 (Sowia Farma — etap 3: plan przyjaźni i prezentów):**
+- Twoje polecenie: etap 3 — przyjaźnie i prezenty dla mieszkańców Sowiogrodu. **Rozdział 10 Analizy 9 przepisany**:
+  12 przyjaciół (7 mieszkańców i 5 kózek z tablicy — kózki przychodzą na ulicę, po dwie dziennie), **kwiatki
+  z płatkami** (5 płatków = 1 kwiatek; rozmowa +1, prezent ulubiony +3, lubiany +2, zwykły +1, nielubiany 0, urodziny
+  ×2), co kto lubi, nagrody przy 2 / 4 / 6 / 8 / 10 kwiatkach, mieszkańcy na bruku przed sklepami (stuknięcie budynku —
+  sklep jak dziś, stuknięcie postaci — rozmowa i prezent), księga „Przyjaciele”, wędrowni goście, Sowie Drzewko,
+  furtki na pralnię, kuchnię i Zagrodę.
+- **Nowa nagroda Bartka (propozycja):** **Wózek dostawczy** — zamówienia z tablicy oddaje się prosto z farmy, a w etapie
+  4 wózek zawiezie kosze z praniem i dania (inne możliwości: półka na kryształy, podświetlana gablota). Zapisane też
+  w `UWAGI_WLASCICIELA.md` (N5c).
+- **Plan P1–P9** (ok. 22–28 dni): P1 logika, P2 rozmowa i księga, P3 prezenty i urodziny, P4a nagrody 2 / 4 / 6, P4b
+  nagrody 8 / 10, P5 wędrowni goście, P6 Akademia i Rekordy, P7–P8 Sowie Drzewko, P9 ikonki Farmy bez emoji.
+  **10 decyzji do potwierdzenia** — Analiza 9, rozdz. 10.10; zaczynam według rekomendacji, każdą można zmienić.

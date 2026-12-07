@@ -5,7 +5,8 @@
 > (przeciwnicy to ćmy, poziom „Obroń kózkę przed pająkami”, „Packa na muchy” i mikstury HP za Wypluffki, pauza zatrzymuje
 > świat) · Kod na `main` po etapach F1–F9 i W8 (Sowia Farma w SowieGry, zapis w chmurze, zapasy Sowiego Banku) ·
 > **Kolejność (decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”): etap 2 — kopalnia
-> i walka (rozdz. 3–9), etap 3 — przyjaźnie i prezenty (rozdz. 10, projekt zapisany na później)** · **Założenie
+> i walka (rozdz. 3–9, gotowe 2026-12-06), etap 3 — przyjaźnie i prezenty (rozdz. 10; od 2026-12-07 — dokładny plan
+P1–P9 w rozdz. 10.9, decyzje do potwierdzenia w rozdz. 10.10, wdrażanie od P1)** · **Założenie
 > kopalni: tryb w stylu gier rogue-lite; w przyszłości drzewko rozwoju Sówki z punktami z przyjaźni (decyzja
 > z 2026-12-02, rozdz. 3.6 i 10.6)** ·
 > Status: **zaakceptowany 2026-12-02** („Zgadzam się ze wszystkimi Twoimi rekomendacjami. Zacznij pracę nad wdrożeniem
@@ -52,10 +53,13 @@ akceptacji w etapie K2).
   ćma odlatuje w chmurce iskierek. Pauza zatrzymuje wszystko (tak już działa Farma).
 - **Muzyka:** kopalnia dostaje **własne melodie** — spokojną do zwiedzania, szybszą do walki i osobną na bossa (zrobię je
   tym samym generatorem co melodie Farmy).
-- **Etap 3 (później — decyzja z 2026-12-02) — przyjaźnie i prezenty:** każdy mieszkaniec Sowiogrodu (i kózki) ma **kwiatki przyjaźni 0–10**. Prezent raz dziennie
-  (ulubiony — 3 kwiatki, lubiany — 2, zwykły — 1, nielubiany — 0, nigdy na minus), urodziny podwajają. Za kolejne
-  kwiatki: listy z podziękowaniem i prezentami, zniżki, specjalne zamówienia, odwiedziny na farmie, a przy 10 —
-  wyjątkowa nagroda (np. kózka-pomocnica na farmie). Księga **„Przyjaciele”** pokazuje odkryte ulubione rzeczy i urodziny.
+- **Etap 3 (od 2026-12-07 — rozdz. 10) — przyjaźnie i prezenty:** każdy mieszkaniec Sowiogrodu (i kózki) ma
+  **kwiatki przyjaźni 0–10**, a kwiatek rośnie **płatek po płatku (5 płatków = 1 kwiatek)**. Rozmowa raz dziennie
+  (+1 płatek), prezent raz dziennie (ulubiony — 3 płatki, lubiany — 2, zwykły — 1, nielubiany — 0, nigdy na minus),
+  urodziny podwajają. Za kolejne kwiatki: listy z podziękowaniem i prezentami, zniżki, prośby przyjaciół, odwiedziny na
+  farmie, a przy 10 — wyjątkowa nagroda (np. kózka-pomocnica na farmie, **Wózek dostawczy Bartka** zamiast gabloty).
+  Księga **„Przyjaciele”** pokazuje odkryte ulubione rzeczy i urodziny. Do tego wędrowni goście i Sowie Drzewko —
+  plan P1–P9 w rozdz. 10.9, decyzje do potwierdzenia w rozdz. 10.10.
 - **Drzewko rozwoju Sówki (w przyszłości — decyzja z 2026-12-02, rozdz. 10.6):** punkty do drzewka pochodzą
   z **przyjaźni z mieszkańcami Sowiogrodu** (propozycja: 1 „listek” za każdy próg 2 / 4 / 6 / 8 / 10 kwiatków); pąki
   drzewka dają stałe, umiarkowane premie w kopalni (serduszka, obrażenia, łupy, pąki klas). Przesadzenie drzewka — za
@@ -63,8 +67,8 @@ akceptacji w etapie K2).
 - **Wypluffki** (zgodnie z wcześniejszymi decyzjami): mikstury HP, „Packa na muchy” (bardzo mocna, kilka uderzeń),
   bronie klasowe na kilka wypraw i rzeczy „tylko wygląd”. Wszystko kupione czeka w Skrzyni górniczej. Zwykły
   ekwipunek — w **Kuźni** w Sowiogrodzie za Dziupaki i rudę.
-- **Rozmiar:** etap 2 — kopalnia z walką ok. **25–30 dni pracy** (K1–K9); etap 3 — przyjaźnie ok. **8–10 dni**
-  (P1–P3) i drzewko rozwoju ok. **4–5 dni** (P4–P5), później. Pytania w [rozdziale 17](#17-pytania-do-właściciela-prostym-językiem).
+- **Rozmiar:** etap 2 — kopalnia z walką ok. **25–30 dni pracy** (K1–K9, gotowe 2026-12-06); etap 3 — przyjaźnie,
+  wędrowni goście i drzewko rozwoju ok. **22–28 dni** (P1–P9, rozdz. 10.9). Pytania w [rozdziale 17](#17-pytania-do-właściciela-prostym-językiem).
 
 ---
 
@@ -687,93 +691,204 @@ Odgłosy: machnięcie skrzydłem, „pyk” gwiazdki, uderzenie kilofem w kamie�
 
 ---
 
-## 10. Etap 3 (później): przyjaźnie i prezenty dla mieszkańców
+## 10. Etap 3: przyjaźnie i prezenty dla mieszkańców
 
-> **Decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”** Ten rozdział to projekt zapisany
-> na później — budowa po etapie 2 (kopalni). Do tego czasu kopalnia nie zależy od przyjaźni (rozdz. 5.3 i 7.4).
-> **Decyzja z 2026-12-02:** przyjaźń z mieszkańcami da w przyszłości **punkty do drzewka rozwoju Sówki**
+> **Decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”** Etap 2 (kopalnia z walką, K1–K9)
+> jest gotowy na `main` od 2026-12-06. **2026-12-07 — polecenie właściciela: „Teraz etap 3 — przyjaźnie i prezenty dla
+> mieszkańców Sowiogrodu (NPC)”** (dosłownie w rozdz. 10.0). Ten rozdział to dopracowany projekt etapu 3 (rozdz.
+> 10.1–10.7), furtki na etap 4 i Zagrodę (rozdz. 10.8), dokładny plan prac P1–P9 (rozdz. 10.9) i decyzje do potwierdzenia
+> (rozdz. 10.10). **Decyzja z 2026-12-02:** przyjaźń z mieszkańcami daje **punkty do drzewka rozwoju Sówki**
 > (rozdz. 10.6).
 
-### 10.1. Kto
+### 10.0. Polecenie (dosłownie, 2026-12-07)
 
-Właściciele sklepów — **Klementyna** (Kozi Sklepik), **Henio** (Targ w porcie), **Pola** (Warsztat), **Bartek**
-(Stolarnia), **Flora** (Kwiaciarnia), **Ola** (Przytulne Gniazdko), od drugiego etapu **Bogna** (Kuźnia) — i kózki
-z tablicy zamówień: **Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka**. Razem 12 przyjaciół (lista tylko rośnie).
+> Kontynuujemy Sowią Farmę w repozytorium SowieGry. Etap 2 (kopalnia z walką, K1–K9 z Analizy 9) jest skończony i działa
+> na main. Teraz **etap 3 — przyjaźnie i prezenty dla mieszkańców Sowiogrodu (NPC)**.
+>
+> […] projektując przyjaźnie, nie zamykaj drogi do pralni, kuchni i Zagrody (np. prezenty, które później ugotujemy albo
+> wypierzemy).
+>
+> Nagroda za przyjaźń z Bartkiem (Stolarnia) MUSI się zmienić: w Analizie 9 (rozdz. 10.4) była to „gablota na
+> skamieniałości”, a gablota jest już ulepszeniem w Stolarni od etapu K6. Zaproponuj nową nagrodę dla Bartka (np.
+> podświetlana gablota z wieczkiem albo półka na kryształy — albo coś lepszego), zapisz decyzję w Analizie 9 i w
+> UWAGI_WLASCICIELA.md.
+>
+> Najpierw: uzupełnij rozdz. 10 Analizy 9 o dokładny plan etapu 3 (etapy P1, P2, … z zakresem, plikami, testami
+> i kolejnością — tak jak plan K1–K9), z decyzjami do potwierdzenia przeze mnie. Potem realizuj etap po etapie.
 
-### 10.2. Kwiatki przyjaźni
+Stałe zasady bez zmian: bez linków testowych (każdy etap od razu w normalnej grze na `main`), „wkrótce otwarcie”, gdy
+gracz mógłby zapisać błędny stan, `TESTY_NA_TELEFONIE.md` pusty, dokumentacja po każdej zmianie, testy tylko na
+emulatorze, ikonki rysowane (SVG w stylu Sowiego Świata, bez emoji), kozie odmiany tylko w dokumentacji technicznej,
+Farma poza wersją demo.
 
-- Każdy mieszkaniec ma **przyjaźń 0–10**, pokazaną jako **kwiatki** 🌸 (nie serduszka — serduszka to Ranga Miasteczka,
-  żeby się nie myliło). Kwiatki rosną, **nigdy nie maleją** (zasada „nic nie ginie”; bez „zaniedbania”).
-- **Rozmowa** (stuknięcie mieszkańca na ulicy) raz dziennie: dymek zależny od pory roku, pogody i przyjaźni + ¼ kwiatka.
-- **Prezent** raz dziennie dla każdego mieszkańca:
+### 10.1. Kto — 12 przyjaciół (lista tylko rośnie)
 
-| Reakcja | Kwiatki | Dymek (przykład) |
+| Id | Kto | Gdzie stoi | Urodziny | Od kiedy |
+| --- | --- | --- | --- | --- |
+| `klementyna` | **Koza Klementyna** | przed Kozim Sklepikiem | 7. dzień lata | od początku |
+| `henio` | **Humbak Henio** | w wodzie przy pomoście (port) | 21. dzień lata | od początku |
+| `pola` | **Pójdźka Pola** | przed Warsztatem | 15. dzień wiosny | od początku |
+| `bartek` | **Puchacz Bartek** | przed Stolarnią | 4. dzień zimy | od początku |
+| `flora` | **Płomykówka Flora** | przed Kwiaciarnią | 22. dzień wiosny | gdy otworzy się Kwiaciarnia (Ranga 2) |
+| `ola` | **Uszatka Ola** | przed Przytulnym Gniazdkiem | 13. dzień jesieni | gdy otworzy się Gniazdko (Ranga 1) |
+| `bogna` | **Koza Bogna** | przed Kuźnią | 18. dzień zimy | gdy otworzy się Kuźnia (razem z kopalnią) |
+| `sprezynka` | **Kózka Sprężynka** | na ulicy (2 kózki dziennie) | 5. dzień wiosny | od początku |
+| `tarcza` | **Kózka Tarcza** | na ulicy | 3. dzień jesieni | od początku |
+| `magnes` | **Kózka Magnes** | na ulicy | 25. dzień zimy | od początku |
+| `turbo` | **Kózka Turbo** | na ulicy | 14. dzień lata | od początku |
+| `podwajaczka` | **Kózka Podwajaczka** | na ulicy | 24. dzień jesieni | od początku |
+
+- **Mieszkańcy wychodzą przed sklep.** Dziś stoją w drzwiach (rysunek tła ulicy). Od etapu P2 każdy stoi **na bruku obok
+  drzwi swojego sklepu** — osobny cel do stuknięcia: **stuknięcie budynku = sklep** (jak dziś, nic się nie zmienia dla
+  zakupów), **stuknięcie postaci = rozmowa** (i prezent). Mieszkańcy zamkniętych sklepów jeszcze nie stoją na ulicy
+  — w księdze „Przyjaciele” widać ich zarys i kiedy się otworzą.
+- **Henio** zostaje w wodzie: stuknięcie Henia = rozmowa (z przyciskiem „Targ”), stuknięcie straganu = targ (jak dziś).
+- **Kózki z tablicy zamówień** (dziś są tylko imionami na karteczkach) **przychodzą na ulicę**: codziennie dwie z pięciu
+  (los z ziarnem dnia — tak samo na dwóch telefonach), w dniu urodzin solenizantka zawsze. Rysunki — kózki z atlasu
+  Sowiego Świata (`kozka-<id>`, te same co w grach zręcznościowych). Księga mówi, które są dziś w Sowiogrodzie.
+- **Wędrowni goście** (rozdz. 10.7) dochodzą w etapie P5 — razem ok. 17 przyjaciół.
+- Urodziny nie wypadają w dzień festynu (10. dzień pory roku); każda pora roku ma 3 urodziny.
+
+### 10.2. Kwiatki i płatki przyjaźni (propozycja — decyzja 1)
+
+- Każdy przyjaciel ma **0–10 kwiatków** przyjaźni — rysowane **kwiatki o pięciu płatkach** (nie serduszka — serduszka
+  to Ranga Miasteczka, żeby się nie myliło). **Kwiatek rośnie płatek po płatku: 5 płatków = 1 kwiatek**, pełna
+  przyjaźń = 50 płatków. Niepełny kwiatek ma pokolorowane tyle płatków, ile już jest — dziecko od razu widzi postęp.
+- **Kwiatki nigdy nie maleją** (zasada „nic nie ginie”; bez „zaniedbania”, bez kar).
+- **Ile płatków za co:**
+
+| Za co | Płatki | Ile razy |
 | --- | --- | --- |
-| **ulubiony** | +3 | „Och! Skąd wiedziałaś? Uwielbiam truskawki!” |
-| **lubiany** | +2 | „Jaki ładny! Dziękuję, Sówko.” |
-| **zwykły** | +1 | „Dziękuję!” |
-| **nielubiany** | 0 (bez kary) | „Hmm… dziękuję. Może dam go kózkom.” |
+| **rozmowa** (pierwsze stuknięcie mieszkańca danego dnia) | +1 | raz dziennie |
+| prezent **ulubiony** | +3 | raz dziennie (jeden prezent na osobę) |
+| prezent **lubiany** | +2 | |
+| prezent **zwykły** | +1 | |
+| prezent **nielubiany** | 0 (bez kary, zabawny dymek) | |
+| prezent srebrnej ★★ albo złotej ★★★ jakości | +1 (do każdej reakcji poza nielubianą) | |
+| **urodziny** | prezent ×2 | raz w roku |
+| **zamówienie z tablicy** od tej osoby (kózki i mieszkańcy) | +1 | przy każdym zamówieniu |
+| **festyn** — oddane plony gospodarzowi (Flora, Henio, Klementyna, Bartek) | +3 | raz na festyn |
 
-- **Urodziny** (każdy ma jeden dzień w kalendarzu Farmy — widać je w kalendarzu w Sowim Domu, np. Klementyna — 7. dzień
-  lata): prezent ×2 i baloniki przed
-  sklepem; poranek przypomina „Dziś urodziny Klementyny!”.
-- **Zamówienia z tablicy** od tej osoby: +1 kwiatek (obok serduszka Rangi).
-- **Jakość** prezentu (srebrny / złoty plon): +1 kwiatek do reakcji.
+- **Tempo:** ulubiony prezent i rozmowa codziennie → 4 płatki dziennie → pełna przyjaźń po ok. **13 dniach gry**;
+  lubiany — ok. 17 dni; zwykły — ok. 25 dni; same rozmowy — 50 dni. Z 12 przyjaciółmi to cel na cały pierwszy rok,
+  a pierwsze nagrody (list przy 2 kwiatkach) przychodzą już po 3 dniach. (W pierwszym projekcie było „+3 / +2 / +1
+  kwiatki” — pełna przyjaźń po 4 dniach i wszystkie nagrody w pierwszym tygodniu; te same liczby w płatkach dają
+  spokojniejsze tempo — **decyzja 1**.)
 
-### 10.3. Co kto lubi (propozycja — do dopracowania przy pisaniu dymków)
+### 10.3. Co można podarować i co kto lubi (decyzje 3–4)
 
-| Kto | Ulubione | Nielubiane |
+**Na prezent** nadaje się każdy przedmiot z plecaka poza nasionami, nawozami, urządzeniami i narzędziami: **plony**
+(warzywa, owoce, kwiaty z ogrodu i kwiaty roślin domowych), **sadzonki** roślin domowych, **łupy z wypraw** (ruda,
+kryształy, grzyby, szyszki, żołędzie, piórka z lasu, górskie zioła, zamkowe skarby, złoty pyłek), **trufla** i **gołębie
+piórko**. W etapie 4 dojdą **dania z kuchni**, a z Zagrody **składniki** (mleko, jajka, boczek, serek, wełna) — rozdz. 10.8.
+
+Reakcja zależy od listy osoby (najpierw ulubione, potem nielubiane, potem lubiane, a reszta — zwykłe). Listy mogą
+wskazywać przedmiot (`plon:salata`), grupę łupów (`ruda:*`) albo kategorię roślin (`kategoria:warzywo`, `kategoria:kwiat`).
+**Dla wszystkich:** trufla — lubiana; gołębie piórko — nielubiane („Hmm… piórko? Gołębia? Dziękuję…”).
+
+| Kto | Ulubione (+3) | Lubiane (+2) | Nielubiane (0) |
+| --- | --- | --- | --- |
+| Klementyna | sadzonka Koziego liścia, sałata, jarmuż | wszystkie warzywa, truskawka | sadzonka kaktusa, chili |
+| Henio | arbuz, ogórek, Błękitny kryształ, liść Humbakowca | owoce (truskawka, żurawina, ananas, pitaja, cytryna, banan), zamkowe skarby | chili |
+| Pola | Ruda miedzi, Ruda srebra, słonecznik, kawa | każda ruda, kukurydza, groszek, szyszka | grzyby |
+| Bartek | dynia, kukurydza, sadzonka Bonsai | ziemniak, burak, marchew, kapusta, szyszka, żołądź | kwiaty cięte (kwiaty z ogrodu) |
+| Flora | tulipan, lawenda, róża, kwiat storczyka, kwiat Sowiego storczyka | wszystkie kwiaty (ogród i dom), górskie zioła | ruda |
+| Ola | wrzos, sadzonka Monstery, Kurka-lampka, Różowy kryształ, kakao | wanilia, kwiat fiołka, kwiaty z ogrodu, piórko z lasu | czosnek |
+| Bogna | Ruda złota, Kozi kryształ, pomidor | każda ruda i kryształ, papryka, chili | sałata („Sałata? To dla kóz z miasta…”) |
+| Sprężynka | truskawka, rzodkiewka | warzywa, sadzonka Koziego liścia | dynia („za ciężka do skakania!”) |
+| Tarcza | marchew, kapusta | warzywa, sadzonka Koziego liścia | chili |
+| Magnes | burak, żurawina („czerwone przyciągam!”) | warzywa, sadzonka Koziego liścia | czosnek |
+| Turbo | groszek, ogórek (chrupią w biegu) | warzywa, sadzonka Koziego liścia | ziemniak |
+| Podwajaczka | brokuł, kukurydza („dwie kolby — jedna dla siostry!”) | warzywa, sadzonka Koziego liścia | papryka |
+
+- **Niespodzianka tylko w dokumentacji technicznej** (jak Kozi kalafior): Klementyna i Bogna **uwielbiają Koziego
+  kalafiora** (osobny dymek — „Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!”). W README, „Jak grać?”,
+  dymkach-podpowiedziach i w tej tabeli dla gracza — ani słowa; w księdze pojawia się dopiero, gdy gracz sam podaruje.
+- **Odkrywanie ulubionych:** pierwszy prezent danej rzeczy zapisuje reakcję w księdze „Przyjaciele” (ikonka rzeczy
+  z oznaczeniem); nieodkryte — „?”. Do tego **podpowiedzi w dymkach** (np. Henio: „Marzy mi się coś zielonego,
+  chrupiącego, co rośnie latem…”) — każda osoba ma 2–3 podpowiedzi, jedna na dzień.
+
+### 10.4. Nagrody za przyjaźń (progi 2 / 4 / 6 / 8 / 10 kwiatków)
+
+Nagroda przychodzi **listem rano** (karta „Poranek”, nadawca to przyjaciel, nie Wujek Roman). Każdy próg daje też
+**listek do Sowiego Drzewka** (rozdz. 10.6; listki zbierają się od P1, wydaje się je od P8). Nagrody mają
+identyfikatory, a zapis pamięta odebrane — nagrody dopisane później (np. przepisy w etapie 4) dojdą też graczom, którzy
+próg już mają (rozdz. 10.8).
+
+| Kwiatki | Co | Szczegóły |
 | --- | --- | --- |
-| Klementyna (koza) | Kozi liść, sałata, jarmuż | kaktus |
-| Henio (humbak) | arbuz, ogórek, kryształ błękitny | papryka chili |
-| Pola (Pójdźka, Warsztat) | ruda miedzi i srebra, słonecznik | grzyby |
-| Bartek (Puchacz, Stolarnia) | dynia, kukurydza, skamieniałości | kwiaty cięte |
-| Flora (Płomykówka, Kwiaciarnia) | tulipan, lawenda, storczyk, Kryształowy kwiat | ruda |
-| Ola (Uszatka, Gniazdko) | wrzos, Monstera, Grzyb-lampka | czosnek |
-| Bogna (koza, Kuźnia) | złota ruda, kryształ kozi, pomidor | sałata |
-| Kózki (Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka) | każda co innego: truskawka, marchew, rzodkiewka, groszek, kozi przysmak | — |
+| **2** | **list z podziękowaniem i małym prezentem** | Klementyna — 3 × Nawóz jakości; Henio — 2 × Złoty nawóz; Pola — Zraszacz; Bartek — 5 × Ziemia, która trzyma wodę; Flora — sadzonka Pilei; Ola — 2 × Tęczowy nawóz; Bogna — 2 herbatki z rumianku (do Skrzyni górniczej); kózki — 2 × Nawóz jakości |
+| **4** | **zniżka 10%** u tej osoby | Klementyna — nasiona i nawozy; Pola — wszystko w Warsztacie (Dziupaki); Bartek — rozbudowy w Stolarni (Dziupaki; plony bez zmian); Flora — sadzonki; Ola — ozdoby; Bogna — Dziupaki w Kuźni (ruda bez zmian); **Henio — płaci 5% więcej za plony w porcie**; kózki — list z większym prezentem (Tęczowy nawóz) |
+| **6** | **prośby przyjaciół** | raz w tygodniu na tablicy ogłoszeń pojawia się wyróżniona karteczka „Prośba od przyjaciela” od jednej z osób z co najmniej 6 kwiatkami — o jedną z jej ulubionych albo lubianych rzeczy (także rudę albo kryształ), 1–3 sztuki; nagroda: ok. 2,5 × wartość, serduszko Rangi i +3 płatki; najwyżej jedna naraz |
+| **8** | **odwiedziny na farmie raz w tygodniu** | stały dzień tygodnia; rano przyjaciel stoi na farmie przy ścieżce (można z nim porozmawiać i dać prezent — tak samo jak w mieście) i pomaga: Klementyna — 5 nasion na tę porę roku; Pola — przegania gołębie z pola; Bartek — naprawia płot (dziki odchodzą); Flora — podlewa ogród kwiatowy; Ola — podlewa doniczki w domu; Bogna — 2 herbatki z rumianku; Henio (nie wyjdzie z wody) — przysyła mewę: tego dnia płaci w porcie 10% więcej; kózki — skubią trawę: 4 zarośnięte kafelki pola stają się grządkami |
+| **10** | **wyjątkowa nagroda** | patrz tabela niżej |
 
-Ulubione **odkrywa się**: pierwszy prezent danej rzeczy zapisuje reakcję w księdze; do tego podpowiedzi w dymkach
-(„Marzy mi się coś słodkiego i czerwonego…”) i w listach Wujka Romana.
+**Wyjątkowe nagrody (10 kwiatków):**
 
-### 10.4. Nagrody za przyjaźń
+| Kto | Nagroda | Co robi |
+| --- | --- | --- |
+| Klementyna | **Kózka-pomocnica na farmie** | biała kózka w zielonej chustce mieszka przy skrzynce sprzedaży; co rano zbiera dojrzałe plony z najwyżej 6 grządek pola i odkłada je **do skrzyni w domu** (nie sprzedaje — gracz decyduje). Inna niż kózka-górniczka z kopalni. W etapie 4 może pomagać w pralni (Analiza 10, rozdz. 5). |
+| Henio | **Rejs po zatoce** | list-pocztówka z Wysepki Humbaków i 3 nasiona nowej rośliny **Kokosowa palemka** (palmiarnia; tylko od Henia) |
+| Pola | **Złota konewka-ozdoba** | ozdoba farmy przy studni (z kwiatkiem w środku); tyle Przytulności co podobne ozdoby |
+| **Bartek** | **Wózek dostawczy Bartka** (nowa nagroda — **decyzja 5**, zamiast gabloty) | drewniany wózek z rzeźbioną sową staje przy skrzynce sprzedaży; stuknięcie pokazuje zamówienia z tablicy i **pozwala je oddać prosto z farmy** („Bartek zawiezie!”) — nagroda (Dziupaki, serduszka Rangi, płatki) od razu, jak przy tablicy. W etapie 4 wózek zawiezie też **kosze z praniem i dania na zamówienie** |
+| Flora | **Kryształowy kwiat w doniczce** | nowa roślina domowa (tylko od Flory): przezroczyste płatki mienią się kolorami; co 6 dni daje kwiat, który Flora kupuje drożej, a raz na jakiś czas — Różowy kryształ |
+| Ola | **Hamak-chmurka** | nowe miejsce do spania w chatce (puchata chmurka na sznurkach, własna animacja zasypiania) |
+| Bogna | **Amulet „Kowadełko”** | +1 do obrażeń, dla każdej klasy; czeka w Skrzyni górniczej |
+| Kózki | **Dzwoneczek kózki** | każda kózka daje swój dzwoneczek w swoim kolorze: wiszą na ganku chatki (girlanda rośnie z każdym dzwoneczkiem) i jako zawieszka w Sowiej Dziupli |
 
-| Kwiatki | Nagroda (przykłady) |
-| --- | --- |
-| 2 | list z podziękowaniem i małym prezentem (nasiona, nawóz, ruda) |
-| 4 | **zniżka 10%** w sklepie tej osoby (kózki — nagroda w liście) |
-| 6 | **specjalne zamówienia** tylko od tej osoby (wyżej płatne, z ulubionych rzeczy) |
-| 8 | **odwiedziny na farmie** raz w tygodniu (np. Flora podlewa ogród, Pola dokręca zraszacze, Bogna ostrzy kilof) |
-| 10 | wyjątkowa nagroda: Klementyna — **kózka-pomocnica na farmie** (niesie plony do skrzynki sprzedaży — „drugi etap” z Analizy 8; inna niż kózka-górniczka z kopalni), Henio — rejs po zatoce (pocztówka z wysepki z nową rośliną), Flora — Kryształowy kwiat w doniczce, Ola — hamak-chmurka, Bartek — gablota na skamieniałości (od etapu K6 gablota jest już ulepszeniem w Stolarni — w etapie 3 nagroda Bartka zmieni się, np. na podświetlaną gablotę z wieczkiem albo półkę na kryształy), Pola — złota konewka-ozdoba, Bogna — amulet „Kowadełko” (+1 obrażenia), kózka — jej dzwoneczek do Dziupli |
+**Nagroda Bartka — dlaczego wózek (decyzja 5).** Gablota na skamieniałości jest od K6 ulepszeniem w Stolarni, więc
+nagroda musi być inna. Rozważone:
 
-### 10.5. Interfejs przyjaźni
+| | Propozycja | Za | Przeciw |
+| --- | --- | --- | --- |
+| **A (polecam)** | **Wózek dostawczy Bartka** — zamówienia z tablicy oddaje się prosto z farmy | przydaje się codziennie (mniej latania do miasta), pasuje do stolarza, w etapie 4 wozi kosze z praniem i dania — przyjaźń otwiera drogę do pralni i kuchni | nie jest ozdobą (ale Bartek i tak buduje rzeczy użyteczne) |
+| B | **Półka na kryształy** w chatce — po jednym krysztale każdego rodzaju i zamkowe skarby (nowa kolekcja jak gablota) | druga kolekcja dla wypraw | blisko gabloty — „to samo drugi raz”; tylko ozdoba |
+| C | **Podświetlana gablota z wieczkiem** — gablota świeci nocą, skamieniałości się obracają | ładna | tylko ulepszenie istniejącego mebla, mała radość za największą przyjaźń |
 
-- **Stuknięcie mieszkańca** (w drzwiach sklepu na ulicy): dymek z rozmową + dwa przyciski: **„Daj prezent”**
-  i **„Sklep”** (dziś stuknięcie otwiera od razu sklep — zostaje szybki dostęp: stuknięcie budynku = sklep, stuknięcie
-  postaci = rozmowa).
-- **„Daj prezent”** → plecak w trybie prezentu: rzeczy pogrupowane jak w plecaku, **znane ulubione** z serduszkiem
-  🩷, nielubiane z szarą ikonką; stuknięcie rzeczy → reakcja z animacją kwiatków.
-- **Księga „Przyjaciele”** (mapa → „Przyjaciele”): kafelki mieszkańców z kwiatkami 0–10, odkryte ulubione rzeczy
-  (ikony; nieodkryte „?”), urodziny, następna nagroda („Przy 6 kwiatkach: specjalne zamówienia”).
-- **Na ulicy:** nad mieszkańcem, który dziś nie dostał prezentu, mała ikonka prezentu; w dniu urodzin — balonik.
+### 10.5. Interfejs przyjaźni (telefon najpierw)
 
-### 10.6. Drzewko rozwoju Sówki — punkty z przyjaźni (w przyszłości; decyzja z 2026-12-02)
+- **Na ulicy:** mieszkańcy na bruku przed sklepami, dwie kózki, Henio w wodzie. Nad tym, kto **dziś nie dostał
+  prezentu**, mała ikonka **prezentu** (rysunek SVG, delikatnie podskakuje; przy ograniczonym ruchu — stoi); w dniu
+  urodzin — **balonik**. Po prezencie nad postacią wylatują kolorowe **płatki**.
+- **Stuknięcie postaci** → Sówka podlatuje → **arkusz „Rozmowa”**: portret (ten sam rysunek co na ulicy), imię
+  i miejsce („Koza Klementyna · Kozi Sklepik”), rząd 10 kwiatków z płatkami, **dymek** (zależny od przyjaźni, pory
+  roku, pogody, urodzin; czasem podpowiedź o ulubionych), przy pierwszej rozmowie danego dnia „+1 płatek”. Przyciski:
+  **„Daj prezent”** (wyszarzony z napisem „Dziś już był prezent”, gdy dostał), **„Sklep”** (sklepikarze; Henio — „Targ”)
+  i **„Zamknij”**.
+- **„Daj prezent”** → arkusz **„Prezent dla …”**: rzeczy z plecaka, które można dać, w grupach jak w plecaku;
+  odkryte ulubione oznaczone **różowym serduszkiem**, odkryte lubiane — **uśmiechem**, nielubiane — **szarą chmurką**;
+  stuknięcie rzeczy → oddaje **jedną sztukę** → reakcja: dymek, „+3 płatki”, animacja płatków, przy nowym kwiatku
+  „Nowy kwiatek! 4 z 10” i zapowiedź nagrody („Jutro rano list od Klementyny”).
+- **Księga „Przyjaciele”** (przycisk w arkuszu „Mapa” i w arkuszu „Rozmowa”): kafelki przyjaciół — portret, kwiatki,
+  urodziny („Urodziny: 7. dzień lata · za 12 dni”), dziś: rozmowa ✓ / prezent ✓ (rysowane znaczki), odkryte ulubione,
+  lubiane i nielubiane (ikony rzeczy; nieodkryte „?”), następna nagroda („Przy 6 kwiatkach: prośby przyjaciół”),
+  gdzie dziś („Dziś w Sowiogrodzie” — kózki). Zamknięty sklep — zarys i „Poznasz ją, gdy otworzy się Kwiaciarnia
+  (Ranga 2)”.
+- **Poranek:** „Dziś urodziny Klementyny!” (z balonikiem), listy od przyjaciół z nagrodami, odwiedziny na farmie.
+- **Kalendarz w chatce:** urodziny na siatce dni (mały balonik), pod siatką „Najbliższe urodziny: …”; od P5 — wizyty
+  wędrownych gości.
+- **Ikonki — rysowane SVG** w stylu Sowiego Świata (kontur `#3b2f4a`, pastelowe kolory, biały błysk): kwiatek
+  z płatkami (pełny / częściowy / pusty), prezent, balonik, list, serduszko „ulubione”, uśmiech „lubi”, szara chmurka
+  „nie lubi”, znaczek „zrobione”, „?”. Nowy moduł `SowiaFarma/ui/friend-icons.js` (jak `shared/dziupla/butik-icons.js`).
+  Portrety — te same rysunki postaci co na ulicy (płótno z pamięci).
+
+### 10.6. Drzewko rozwoju Sówki — punkty z przyjaźni (decyzja z 2026-12-02)
 
 Właściciel: „W przyszłości dodamy jakieś drzewko rozwoju sowy. Punkty do drzewka rozwoju będą powiązane z przyjaźnią
 z NPC z miasteczka.”
 
 Drzewko to **stały postęp między wyprawami** z rozdz. 3.6 — dzięki niemu każda kolejna wyprawa jest trochę łatwiejsza,
-nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5, rozdz. 15):
+nawet po nieudanej. Projekt (budowa w etapach P7–P8, rozdz. 10.9):
 
 - **Nazwa i miejsce:** **„Sowie Drzewko”** — drzewko w doniczce w Sowim Domu (stuknięcie otwiera arkusz drzewka)
-  i przycisk 🌳 w Przedsionku kopalni (poziom 0), żeby przed wyprawą sprawdzić ustawienie. Węzły drzewka to **pąki** —
-  wydany punkt rozwija pąk w liść albo kwiat (drzewko na rysunku rośnie razem z Sówką).
-- **Punkty — „listki przyjaźni”:** propozycja — **1 listek za każdy próg przyjaźni 2 / 4 / 6 / 8 / 10 kwiatków**
-  u każdego mieszkańca (te same progi co nagrody z rozdz. 10.4), czyli 5 listków od jednej osoby i **60 listków** od
-  12 przyjaciół (nowi mieszkańcy — nowe listki). Kwiatki nigdy nie maleją, więc listki nigdy nie przepadają. Listek
-  przychodzi z listem od tej osoby („Za naszą przyjaźń — listek do Twojego drzewka!”). (Pytanie 11 — przyjęte 2026-12-02.)
-- **Gałęzie (propozycja)** — każda ma **opiekuna** z Sowiogrodu (podpowiada w dymkach, a jego przyjaźń otwiera
-  specjalne pąki):
+  i przycisk z rysunkiem drzewka w Przedsionku kopalni (poziom 0), żeby przed wyprawą sprawdzić ustawienie. Węzły
+  drzewka to **pąki** — wydany listek rozwija pąk w liść albo kwiat (drzewko na rysunku rośnie razem z Sówką).
+- **Punkty — „listki przyjaźni”:** **1 listek za każdy próg przyjaźni 2 / 4 / 6 / 8 / 10 kwiatków** u każdego
+  przyjaciela (te same progi co nagrody z rozdz. 10.4), czyli 5 listków od jednej osoby, **60 listków** od 12 przyjaciół
+  i ok. 25 od wędrownych gości (P5). Kwiatki nigdy nie maleją, więc listki nigdy nie przepadają. Listek przychodzi
+  z listem od tej osoby („Za naszą przyjaźń — listek do Twojego drzewka!”). Listki liczą się od P1 (z kwiatków), więc
+  gracz nic nie traci, zanim drzewko stanie w domu. (Pytanie 11 — przyjęte 2026-12-02.)
+- **Gałęzie** — każda ma **opiekuna** z Sowiogrodu (podpowiada w dymkach, a jego przyjaźń otwiera specjalne pąki):
 
 | Gałąź | Opiekun | Przykładowe pąki |
 | --- | --- | --- |
@@ -781,37 +896,107 @@ nawet po nieudanej. Wstępny projekt (szczegóły przy budowie — etapy P4–P5
 | **Pień — Walka** | Bogna (Kuźnia) | +10% obrażeń (3 stopnie), krótsze odnowienie umiejętności, dłuższy unik |
 | **Konary klas** | — | po 3–4 pąki tylko dla jednej klasy: tarcza Wojowniczki zatrzymuje pierwszy cios na poziomie; gwiazdka Czarodziejki odbija się raz od ściany; bicz Poszukiwaczki przyciąga z 4 kafelków, „Nosek do skarbów” dwa razy na poziom |
 | **Korona — Skarby** | Henio | więcej rudy z kamieni, częściej skrzynie, Kret Wiesław taniej, **czwarta Iskierka wyprawy do wyboru** |
-| **Gałązka Farmy** (przyjęte 2026-12-02) | Flora | drobne ułatwienia na farmie |
+| **Gałązka Farmy** (przyjęte 2026-12-02) | Flora | drobne ułatwienia na farmie (np. konewka o 5 dłużej, skrzynka sprzedaży +3%, 1 dzikie nasiono więcej przy wietrze) |
 
 - **Pąki od przyjaciół:** część pąków otwiera się dopiero przy przyjaźni z konkretną osobą (np. „Lekcja Bogny” —
   6 kwiatków u Bogny; „Kozi spryt” — 10 kwiatków u kózki Tarczy: kózka w wydarzeniu z pająkami ma +1 serduszko).
-- **Przesadzenie drzewka** (zwrot wszystkich listków) — **za darmo**, w każdej chwili poza wyprawą: można próbować
-  różnych ustawień pod różne klasy.
+- **Przesadzenie drzewka** (zwrot wszystkich listków) — **za darmo**, w każdej chwili poza wyprawą.
 - **Umiarkowanie:** całe drzewko daje mniej więcej tyle, co jeden–dwa poziomy ekwipunku z Kuźni (strojenie
   symulatorem); kopalnia musi dać się przechodzić także bez drzewka.
-- **Furtka już w etapie 2:** obliczenia walki i łupów (K1, K4) przyjmują listę **modyfikatorów** — dziś pustą — więc
-  drzewko i Iskierki wyprawy tylko ją wypełnią, bez przerabiania walki.
+- **Furtka z etapu 2:** obliczenia walki i łupów (`heroStats` w `sim/mine.js`) przyjmują listę wzmocnień (dziś Iskierki
+  wyprawy) — drzewko dopisze do niej swoje pąki, bez przerabiania walki.
 
----
-
-### 10.7. Wędrowni NPC (w przyszłości, etap 3 — uwaga z 2026-12-03)
+### 10.7. Wędrowni goście (uwaga z 2026-12-03; etap P5)
 
 Właściciel: „W przyszłości (na etapie przyjaźni z NPC) będę chciał też, żebyś dodał wędrownych NPC, którzy będą
 pojawiać się co kilka dni.”
 
-Projekt (do rozwinięcia w etapie 3): co 3–5 dni na 1–2 dni w Sowiogrodzie (albo na farmie) pojawia się wędrowny gość —
-np. **Kret Wiesław** z wózkiem (ten z kopalni), **Pszczelarz** z miodem i rojem w kapeluszu, **Sowa-podróżniczka**
-z nasionami z dalekich krajów, **Grajek-świerszcz**, **Handlarka ozdób**. Każdy ma przyjaźń (kwiatki, prezenty, ulubione
-rzeczy) i coś wyjątkowego: rzadkie nasiona, ozdoby, zadania, plotki o skarbach w kopalni. Kalendarz w domu pokazuje,
-kiedy ktoś przyjdzie. Listki drzewka rozwoju (rozdz. 10.6) — także od wędrownych gości.
+- **Kiedy:** co 3–5 dni jeden gość na 2 dni (los z ziarnem zapisu — ten sam kalendarz na dwóch telefonach), nigdy
+  w festyn. **Kalendarz w chatce** pokazuje, kto i kiedy przyjedzie (na bieżącą porę roku), Poranek — „Dziś
+  w Sowiogrodzie: …”.
+- **Gdzie:** ulica wydłuża się o 4 kolumny — **Plac wędrowców** między Kuźnią a portem (wóz, parasol, latarenki);
+  port przesuwa się w prawo (jak przy Kuźni w K6).
+- **Kto (imiona — propozycja, decyzja 7):**
 
-**Unikatowe ozdoby od wędrowców** (uwaga z 2026-12-03: „Wędrowni NPC (którzy mają być dodani później) też mogą
-sprzedawać unikatowe przedmioty kosmetyczne.”). Każdy wędrowiec ma 2–3 ozdoby, których nie ma nigdzie indziej
-(czwarte źródło ozdób — rozdz. 18.1; w kodzie już jest miejsce: `source: "wedrowiec"` w katalogu ozdób). Propozycje:
-Pszczelarz — ul-domek przy płocie i słoiki miodu na parapecie; Sowa-podróżniczka — globus w chatce, mapa świata na
-ścianie, parasol z dalekiego portu nad ławką; Grajek-świerszcz — pozytywka i wiatrowskaz-skrzypce; Handlarka ozdób —
-lampiony z papieru, dywan w orientalne wzory; Kret Wiesław — kryształowa ławka i stara latarnia górnicza. Płaci się
-Dziupakami albo rzadkimi łupami (ruda, kryształy); wybór zmienia się z każdą wizytą, więc warto zaglądać.
+| Gość | Kim jest | Co ma (za Dziupaki albo rzadkie łupy) | Unikatowe ozdoby (`source: "wedrowiec"`) |
+| --- | --- | --- | --- |
+| **Kret Wiesław** | znany z kopalni, wózek z lampą | ruda i kryształy na sztuki, plotki o skarbach w kopalni | kryształowa ławka, stara latarnia górnicza |
+| **Borsuk Bazyli, pszczelarz** | rój w kapeluszu z siatką | **miód** (nowy przedmiot: prezent, a w etapie 4 składnik w kuchni), nasiona kwiatów miododajnych | ul-domek przy płocie, słoiki miodu na parapecie |
+| **Sowa-podróżniczka Aurora** (śnieżna) | plecak pełen naklejek z podróży | rzadkie nasiona z dalekich krajów (rośliny szklarni przed odblokowaniem) | globus w chatce, mapa świata na ścianie, parasol z dalekiego portu nad ławką |
+| **Świerszcz Fryderyk, grajek** | skrzypki | koncert (raz na wizytę: rośliny na polu „rosną z muzyką” — +1 dzień wzrostu kilku grządkom tej nocy) | pozytywka, wiatrowskaz-skrzypce |
+| **Sroka Gabrysia, handlarka ozdób** | kocha błyskotki — kupi też kryształy i zamkowe skarby | ozdoby na zmianę (co wizyta inne) | lampiony z papieru, dywan w orientalne wzory |
+
+- **Przyjaźń z gośćmi:** kwiatki 0–10 i płatki jak u mieszkańców (rozmowa, prezent — gdy gość jest w mieście),
+  ulubione rzeczy, urodziny bez (goście nie mieszkają w Sowiogrodzie). Nagrody: 2 — list z prezentem, 4 — zniżka
+  u gościa, 6 — gość odkłada dla Sówki unikatową ozdobę, 8 — przyjeżdża częściej, 10 — wyjątkowa ozdoba tylko dla
+  przyjaciół. Każdy próg — listek do drzewka.
+- **Balans ozdób** (rozdz. 18.1): czwarte źródło ozdób — ok. 10–12 unikatów od gości; tyle Przytulności co podobne za
+  Dziupaki. Ceny: Dziupaki albo rzadkie łupy (ruda, kryształy) — **nie Wypluffki**.
+
+### 10.8. Furtki: pralnia, kuchnia i Zagroda (polecenie z 2026-12-07)
+
+Projektując przyjaźnie, nie zamykamy drogi do etapu 4 ([szkic Analizy 10](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md))
+i Zagrody ([szkic Analizy 11](ANALIZA_11_szkic_Farma_Zagroda.md)):
+
+| Furtka (w kodzie od P1) | Po co później |
+| --- | --- |
+| **Prezentem może być każdy przedmiot z plecaka, którego rodzaj jest na liście `GIFT_KINDS`** (dziś: plony, sadzonki, łupy, trufla, piórko) | dania z kuchni (`danie:…`) i składniki z Zagrody (`zagroda:mleko`, `zagroda:jajka`, `zagroda:boczek`, `zagroda:serek`, `zagroda:welna`) oraz miód od Pszczelarza — wystarczy dopisać rodzaj; nic w logice prezentów się nie zmienia |
+| **Listy ulubionych przyjmują dowolne klucze** — także rzeczy, których jeszcze nie ma (nigdy nie pasują) | ulubione dania z Analizy 11 (Henio — naleśniki, Bartek — jajecznica z boczkiem) dopiszemy w etapie 4; księga pokazuje tylko rzeczy, które istnieją |
+| **Jedna funkcja na płatki** `befriend(state, id, petals, why)` | kosze z praniem oddane na czas (pralnia) i dania na zamówienie dadzą płatki tą samą drogą |
+| **Nagrody za progi mają identyfikatory** (`got: [...]`) i dochodzą „z zaległością” | przepisy jako nagrody za przyjaźń (Analiza 10, rozdz. 8.1) i sadzonki roślin-zwierzątek (Analiza 11, rozdz. 6) dopiszemy do progów 4 / 6 — gracze, którzy już mają te progi, dostaną je następnego ranka |
+| **Odwiedziny na farmie** (8 kwiatków) i **kózka-pomocnica** (10 kwiatków u Klementyny) | pomocnicy pralni (Analiza 10, rozdz. 5): przyjaciele z wysoką przyjaźnią i kózka-pomocnica |
+| **Wózek dostawczy Bartka** | zawiezie kosze z praniem i dania na zamówienie |
+| **Zniżka u Bartka** liczy się dla wszystkich jego rozbudów | Zagroda i odnowienie pralni (Stolarnia) — taniej dla przyjaciół Bartka |
+| **Wędrowni goście z towarem na zmianę** | rzadkie przepisy (Kret Wiesław — grzybowa zapiekanka), miód do ciast Oli |
+
+Nic z etapu 4 ani z Zagrody nie wchodzi do gry w etapie 3; pełne Analizy 10 i 11 — dopiero po etapie 3.
+
+### 10.9. Plan prac etapu 3 (P1–P9)
+
+Zasady jak w K1–K9: każdy etap **od razu w normalnej grze na `main`** (i na gałęzi roboczej) po zielonym pełnym
+`npm test` (testy tylko na emulatorze Firestore); po każdym etapie dokumentacja Farmy (`SowiaFarma/docs/Documentation.md`,
+`SowiaFarma/docs/README.md`), wpis w `STAN_PRAC.md`, a gdy zmiana dotyczy wspólnych części — główne `docs/`. Nowe pola
+zapisu tylko dopisujemy (normalizacja w `loadState`, nieznane pola zostają); gdyby gracz mógł zapisać błędny stan —
+napis „wkrótce otwarcie” zamiast nowej części.
+
+| Etap | Co | Pliki | Testy | Rozmiar |
+| --- | --- | --- | --- | --- |
+| **P1** | **logika przyjaźni:** katalog 12 przyjaciół (kto, gdzie, urodziny, ulubione / lubiane / nielubiane, podpowiedzi, nagrody z identyfikatorami), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, jakość, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, pole zapisu `friends` z normalizacją, podsumowanie do profilu (przyjaciele z 10 kwiatkami, listki). W grze widać tylko tyle, że zamówienia i festyn już liczą płatki (nic nie ginie, gdy przyjdzie interfejs) | `data/friends.js` (nowy), `sim/friends.js` (nowy), `state.js`, `sim/economy.js` (zamówienia, festyn), `sim/day.js` (poranek: urodziny, listy) | `tests/unit/farma-przyjaznie.test.mjs`: katalog (12 osób, urodziny nie w festyn, 3 na porę roku, ulubione istnieją w grze), płatki i kwiatki, raz dziennie, bez kar, urodziny ×2, jakość +1, zamówienie +1, festyn +3, progi i listki raz, nagrody „z zaległością”, normalizacja (zły zapis, nieznane osoby i pola zostają), determinizm; gracz-symulator — tempo | S–M (2–3 dni) |
+| **P2** | **mieszkańcy na ulicy i rozmowa:** postacie przed sklepami (osobny cel stuknięcia), dwie kózki dziennie (atlas), Henio-rozmowa; arkusz „Rozmowa” (portret, kwiatki z płatkami, dymek, +1 płatek), księga „Przyjaciele” (z mapy i z rozmowy), ikonki SVG przyjaźni, dymki (ok. 12–15 na osobę: przyjaźń × pora roku × pogoda + podpowiedzi) | `data/town.js`, `render/town.js`, `render/world.js` (klucz tła), `world/tilemap.js`, `ui/friends.js` (nowy), `ui/friend-icons.js` (nowy), `ui/sheets.js` (mapa), `main.js`, `style.css` | jednostkowe: ulica (postacie na wolnym bruku, nie przed drzwiami), kózki dnia z ziarnem, dymki dla każdej osoby i progu, ikonki SVG (kontur, bez emoji); e2e (5 telefonów): stuknięcie budynku → sklep, postaci → rozmowa (+1 płatek raz), księga; płynność ulicy | M (3 dni) |
+| **P3** | **prezenty i urodziny:** „Daj prezent” → wybór z plecaka (odkryte ulubione / lubiane / nielubiane), reakcja z płatkami, ikonka prezentu i balonik nad postaciami, urodziny w Poranku i w kalendarzu, płatki za prezent w księdze | `ui/friends.js`, `ui/sheets.js` (kalendarz, Poranek), `ui/texts.js`, `render/town.js`, `main.js` | jednostkowe: Poranek (urodziny), kalendarz; e2e: prezent ulubiony / nielubiany, drugi prezent tego dnia zablokowany, urodziny ×2, odkrycie w księdze, pełny plecak / brak rzeczy do dania | M (2–3 dni) |
+| **P4a** | **nagrody 2 / 4 / 6:** listy z prezentami (Poranek), zniżki 10% w sklepach (i +5% u Henia), prośby przyjaciół na tablicy (także o rudę i kryształy) | `sim/friends.js`, `sim/economy.js` (ceny, zamówienia), `ui/sheets.js` (sklepy, tablica, Poranek), `ui/texts.js` | jednostkowe: zniżki tylko u tej osoby i tylko w Dziupakach, prośby (raz w tygodniu, najwyżej jedna, o rzecz osiągalną), list raz; e2e: list w Poranku, cena ze zniżką, prośba z tablicy | M (2–3 dni) |
+| **P4b** | **nagrody 8 / 10:** odwiedziny na farmie (postać przy ścieżce, pomoc rano), kózka-pomocnica, Wózek dostawczy Bartka, Kokosowa palemka (rejs Henia), Kryształowy kwiat, Złota konewka-ozdoba, Hamak-chmurka, Kowadełko, dzwoneczki kózek (ganek i Dziupla) — rysunki od razu w grze | `sim/friends.js`, `sim/day.js`, `data/plants.js`, `data/items.js`, `data/mine.js`, `data/maps.js`, `render/ground.js`, `render/art/plants.js`, `render/art/decor.js`, `render/interior.js`, `shared/dziupla/…`, `ui/friends.js`, `main.js` | jednostkowe: odwiedziny (dzień tygodnia, pomoc, nie w festyn), pomocnica (najwyżej 6 grządek, do skrzyni), wózek (te same zamówienia co tablica), nowe rośliny w katalogu (`validatePlants`), rysunki bez błędów; e2e: wózek oddaje zamówienie, kózka-pomocnica rano | L (3–4 dni) |
+| **P5** | **wędrowni goście:** kalendarz wizyt z ziarnem, Plac wędrowców (ulica dłuższa), 5 gości z rysunkami, oferty na zmianę, miód, unikatowe ozdoby (`source: "wedrowiec"`), przyjaźń z gośćmi, wizyty w kalendarzu i Poranku | `data/visitors.js` (nowy), `sim/visitors.js` (nowy), `data/town.js`, `render/town.js`, `render/art/visitors.js` (nowy), `data/items.js`, `ui/friends.js`, `ui/sheets.js` | jednostkowe: co 3–5 dni na 2 dni, nigdy w festyn, ten sam kalendarz na dwóch „telefonach”, oferty, ozdoby wędrowców tylko u gości; e2e: gość na placu, zakup ozdoby, prezent dla gościa | L (4–5 dni) |
+| **P6** | **Sowia Akademia, Rekordy, Galeria, „Jak grać?”:** metryki `farmaFriends` (przyjaciele z 10 kwiatkami), `farmaPetals` / `farmaGifts`, zadanie dnia „Daj prezent dwóm mieszkańcom Sowiogrodu”, osiągnięcia **Dusza towarzystwa** (3 przyjaciół z 10 kwiatkami) i **Przyjaciółka całego miasteczka** (wszyscy mieszkańcy z 6 kwiatkami), Rekordy „Przyjaciele”, karta „Przyjaciele i prezenty” w „Jak grać?”, README; Galeria — 1–2 zdjęcia (np. sowy siedzące razem) | `state.js` (`summaryOf`), `shared/meta/academy.js`, `shared/menu/owl-tab.js`, `shared/owl-gallery.js`, `shared/meta/guides-data.js`, główne `docs/` | `farma-akademia` (nowe metryki, zadanie, osiągnięcia), test Galerii, e2e „Jak grać?” | S–M (1–2 dni) |
+| **P7** | **Sowie Drzewko — logika:** gałęzie i pąki, listki z progów przyjaźni (także gości), wydawanie i przesadzenie, pąki od przyjaciół, wzmocnienia w walce i łupach (lista wzmocnień w `heroStats`, jak Iskierki), strojenie symulatorem (puste i pełne drzewko) | `data/tree.js` (nowy), `sim/tree.js` (nowy), `sim/mine.js`, `sim/combat.js`, `state.js`, `sim/mine-bot.js` | jednostkowe: listki = progi, przesadzenie zwraca wszystko, pąki klas tylko w swojej klasie, sufity premii, normalizacja; symulator: kopalnia przechodnia bez drzewka, z pełnym — łatwiej o 1–2 poziomy Kuźni | M (2–3 dni) |
+| **P8** | **Sowie Drzewko w grze:** drzewko w doniczce w Sowim Domu (rośnie z listkami), arkusz drzewka (gałęzie, pąki, „Przesadź”), przycisk w Przedsionku, listy z listkami, osiągnięcie **Rozłożyste drzewko** (20 listków w drzewku) | `render/interior.js`, `data/scenes.js`, `ui/tree.js` (nowy), `ui/mine-sheets.js`, `main.js`, `shared/meta/academy.js` | e2e: wydanie listka, premia w Przedsionku, przesadzenie; rysunek drzewka bez błędów | S–M (2 dni) |
+| **P9** | **ikonki Farmy bez emoji** (propozycja — decyzja 9): Poranek, mapa, kalendarz, tablica ogłoszeń, sen, prognoza — rysowane SVG zamiast emoji (jak Sowi Butik od 2026-12-06) | `ui/friend-icons.js` → `ui/svg-icons.js`, `ui/texts.js`, `ui/sheets.js`, `ui/mine-sheets.js` | test: w tekstach arkuszy Farmy nie ma emoji | S–M (1–2 dni) |
+
+**Razem ok. 22–28 dni pracy.** Kolejność: P1 → P2 → P3 → P4a → P4b → P5 → P6 → P7 → P8 → P9 (P9 można zrobić
+wcześniej — np. razem z P3, bo wtedy i tak zmieniam Poranek i kalendarz). Po P3 przyjaźnie są już pełną zabawą
+(rozmowa, prezenty, księga, urodziny); P4–P8 dokładają nagrody, gości i drzewko. **Testy na telefonie** — jak przy
+kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany roślin** (rozdz. 19) — poza etapem 3,
+osobny mały etap, kiedy zechcesz.
+
+### 10.10. Decyzje do potwierdzenia (2026-12-07)
+
+Wszystkie mają moją rekomendację; **pracę zaczynam według rekomendacji** (zasada „jeżeli można normalnie grać — nie
+zatrzymuj się”). Każdą liczbę i nazwę da się zmienić jednym wpisem w katalogu — wystarczy napisać.
+
+| # | Pytanie | Rekomendacja | Decyzja |
+| --- | --- | --- | --- |
+| 1 | Tempo przyjaźni | **płatki: 5 płatków = 1 kwiatek**; ulubiony +3, lubiany +2, zwykły +1, nielubiany 0, rozmowa +1, jakość +1, urodziny ×2, zamówienie +1, festyn +3 (pełna przyjaźń ok. 13 dni z ulubionymi prezentami) | ⏳ |
+| 2 | Jak rozmawiać z mieszkańcami | **mieszkańcy stoją na bruku obok drzwi**: stuknięcie budynku = sklep (jak dziś), stuknięcie postaci = rozmowa i prezent; Henio w wodzie — rozmowa, stragan — targ | ⏳ |
+| 3 | Co można podarować | plony, kwiaty, sadzonki domowe, łupy z wypraw, trufla, gołębie piórko; **nie** nasiona, nawozy, urządzenia, narzędzia; później dania i składniki z Zagrody | ⏳ |
+| 4 | Kózki z tablicy jako przyjaciółki | **tak — 5 kózek, codziennie dwie na ulicy** (12 przyjaciół) | ⏳ |
+| 5 | **Nowa nagroda Bartka** | **A — Wózek dostawczy Bartka** (zamówienia z tablicy prosto z farmy; w etapie 4 kosze z praniem i dania); B — Półka na kryształy; C — Podświetlana gablota | ⏳ |
+| 6 | Wyjątkowe nagrody pozostałych | jak w tabeli rozdz. 10.4 (kózka-pomocnica odkłada plony do skrzyni, nie sprzedaje; Henio — nowa roślina Kokosowa palemka; Flora — Kryształowy kwiat jako roślina domowa) | ⏳ |
+| 7 | Wędrowni goście — imiona i co ile | Kret Wiesław, **Borsuk Bazyli** (pszczelarz), **Sowa-podróżniczka Aurora**, **Świerszcz Fryderyk** (grajek), **Sroka Gabrysia** (ozdoby); co 3–5 dni na 2 dni, na nowym Placu wędrowców | ⏳ |
+| 8 | Grafiki etapu 3 | **od razu w grze** (bez obrazka do akceptacji — jak przy F4–F8, decyzja z 2026-11-30); poprawki przy testach | ⏳ |
+| 9 | Emoji w istniejących arkuszach Farmy (Poranek, mapa, kalendarz, tablica) | **tak — zamienić na rysowane SVG** (etap P9, albo razem z P3) | ⏳ |
+| 10 | Kolejność | P1 → … → P9 jak w rozdz. 10.9; testy na telefonie po P9 | ⏳ |
+
+---
 
 ## 11. Zapis (stan Farmy, `SAVE_VERSION` 2)
 
@@ -831,9 +1016,10 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
                     sparks: ["serduszko", "ruda+"] },   // Iskierki wyprawy (rozdz. 3.6) — znikają z końcem wyprawy
     },
   },
-  friends: {                        // dopiero w etapie 3 (przyjaźnie)
-    klementyna: { points: 6.25, lastGift: 41, lastTalk: 41, known: ["kozi-lisc", "kaktus"], rewards: [2, 4, 6] },
-    …
+  friends: {                        // etap 3 (przyjaźnie, od P1 — rozdz. 10)
+    klementyna: { petals: 23, talk: 41, gift: 41, known: ["plon:salata", "sadzonka:kaktus"],
+                  got: ["klementyna:2", "klementyna:4"] },   // płatki (5 = kwiatek), dni rozmowy i prezentu,
+    …                                                         // odkryte reakcje, odebrane nagrody (z identyfikatorami)
   },
   tree: {                           // w przyszłości (drzewko rozwoju, rozdz. 10.6)
     spent: { "korzenie:serduszko": 2, "konar-poszukiwaczka:bicz": 1, … },   // wydane listki na pąki
@@ -940,15 +1126,11 @@ Nowe pola w stanie Farmy (zasada „nic nie ginie”: tylko dopisujemy; normaliz
 potem K1–K9. Jak przy Farmie: grafiki najpierw na obrazku do akceptacji (K2), testy na telefonie w jednej rundzie po
 K9.
 
-**Etap 3 — przyjaźnie, prezenty i drzewko rozwoju Sówki (później):**
-
-| Etap | Co | Rozmiar |
-| --- | --- | --- |
-| **P1** | logika (kwiatki, prezenty raz dziennie, urodziny, progi), dane ulubionych, testy | S–M (2–3 dni) |
-| **P2** | rozmowa i „Daj prezent” na ulicy, tryb prezentu w plecaku, księga „Przyjaciele”, dymki | M (3 dni) |
-| **P3** | nagrody za przyjaźń (listy, zniżki, specjalne zamówienia, odwiedziny na farmie), Akademia, dokumentacja | M (2–3 dni) |
-| **P4** | drzewko rozwoju — logika: listki z progów przyjaźni, pąki i gałęzie, przesadzenie, modyfikatory w walce i łupach, testy, strojenie symulatorem | M (2–3 dni) |
-| **P5** | drzewko w Sowim Domu i w Przedsionku: rysunek rosnącego drzewka, arkusz z gałęziami, listy z listkami, dokumentacja | S–M (2 dni) |
+**Etap 3 — przyjaźnie, prezenty, wędrowni goście i drzewko rozwoju Sówki (od 2026-12-07):** dokładny plan P1–P9
+(zakres, pliki, testy, kolejność) — **rozdz. 10.9**, decyzje do potwierdzenia — rozdz. 10.10. Skrót: P1 — logika
+przyjaźni; P2 — mieszkańcy na ulicy, rozmowa, księga „Przyjaciele”; P3 — prezenty i urodziny; P4a — nagrody 2 / 4 / 6;
+P4b — nagrody 8 / 10 (w tym Wózek dostawczy Bartka); P5 — wędrowni goście; P6 — Akademia, Rekordy, Galeria; P7–P8 —
+Sowie Drzewko; P9 — ikonki Farmy bez emoji. Razem ok. 22–28 dni.
 
 **Etap 4 — Sowia Pralnia i Kuchnia (prośby z 2026-12-03; na razie szkic, pełna analiza po etapie 3):**
 Sówka prowadzi pralnię dla mieszkańców — kupuje pralki i suszarki, pierze, suszy i prasuje kosze z praniem za Dziupaki,

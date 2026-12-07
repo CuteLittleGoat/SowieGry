@@ -3,7 +3,7 @@
 > Data: 2026-12-03 · Status: **szkic** — prośba właściciela: „Nie pisz jeszcze pełnej Analizy tylko szkic. Pełna
 > analiza będzie po realizacji etapu z przyjaźnią npc.” · Kolejność etapów Sowiej Farmy: etap 2 — kopalnia i walka
 > (w toku, [Analiza 9](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md), K6–K9), etap 3 — przyjaźnie i prezenty
-> ([Analiza 9, rozdz. 10](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md#10-etap-3-później-przyjaźnie-i-prezenty-dla-mieszkańców)),
+> ([Analiza 9, rozdz. 10](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md#10-etap-3-przyjaźnie-i-prezenty-dla-mieszkańców)),
 > **etap 4 — Sowia Pralnia i Kuchnia (ten szkic; pełna Analiza 10 dopiero po etapie 3)** · Bez zmian w kodzie gry.
 
 ---
