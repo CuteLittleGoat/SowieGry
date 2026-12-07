@@ -11,7 +11,7 @@ import { FOSSILS, FOSSIL_IDS, GEAR, PICK_TEXTS, onlyFor } from "../data/mine.js"
 import { SHOPS } from "../data/npcs.js";
 import { FORGE_GROUPS, TEA, buyTea, forgeGear, forgeOffers, forgePick, oreCount } from "../sim/forge.js";
 import { iconRatio } from "./icons.js";
-import { button, el, finishRow, picture } from "./sheets.js";
+import { button, el, finishRow, perkNote, picture, strikeFull } from "./sheets.js";
 
 const PIC_PX = 40;
 
@@ -86,11 +86,15 @@ export function createForgeSheets(ctx) {
     return result.ok;
   }
 
-  /** Wiersz oferty: ikona, nazwa, opis, koszt (brakuje — na czerwono), przyciski. */
-  function row(list, { id, pic, name, effect, cost, short, buttons }) {
+  /**
+   * Wiersz oferty: ikona, nazwa, opis, koszt (brakuje — na czerwono; `full` — Dziupaki bez zniżki Bogny, przekreślone
+   * przed kosztem; `prefix` — tekst przed nimi, np. „Teraz: Stary kilof.”), przyciski.
+   */
+  function row(list, { id, pic, name, effect, cost, short, buttons, full = 0, prefix = "" }) {
     const item = el("li", "farma-item");
     item.dataset.forgeItem = id;
-    const costNode = el("span", `farma-price farma-forge-cost${short ? " is-short" : ""}`, cost);
+    const costNode = strikeFull(el("span", `farma-price farma-forge-cost${short ? " is-short" : ""}`, cost), full);
+    if (prefix) costNode.prepend(prefix);
     item.append(
       pic,
       el("span", "farma-item-name", name),
@@ -118,6 +122,9 @@ export function createForgeSheets(ctx) {
       el("p", "farma-npc", `${shop.npc}: „${shop.greetings[state.day % shop.greetings.length] || shop.text}”`),
       el("p", "farma-note", `Masz: ${dziupaki(state.money)}`),
     );
+    // Etap 3 (P4a): zniżka Bogny po liście za 4 kwiatki przyjaźni (10% mniej Dziupaków, ruda bez zmian).
+    const perk = perkNote(state, "kuznia");
+    if (perk) content.append(perk);
     const owned = FORGE_ORES.filter((key) => oreCount(state, key) > 0);
     const ores = el(
       "p",
@@ -146,7 +153,9 @@ export function createForgeSheets(ctx) {
       pic: pickPic(next ? next.level : pick.level),
       name: next ? next.name : pick.name,
       effect: next ? PICK_TEXTS[next.level] : `Masz najlepszy kilof. ${PICK_TEXTS[pick.level]}`,
-      cost: next ? `Teraz: ${pick.name}. ${forgeCostText(state, next.cost)}` : "Najwyższy poziom",
+      prefix: next ? `Teraz: ${pick.name}. ` : "",
+      cost: next ? forgeCostText(state, next.cost) : "Najwyższy poziom",
+      full: next?.cost.full || 0,
       short: Boolean(next && !next.check.ok),
       buttons: [
         button(
@@ -176,6 +185,7 @@ export function createForgeSheets(ctx) {
       name: "Herbatka z rumianku",
       effect: "leczy 1 serduszko · na pas mikstur",
       cost: `${dziupaki(offers.tea.price)}${offers.tea.have ? ` · w Skrzyni górniczej: ${offers.tea.have}` : ""}`,
+      full: offers.tea.full || 0,
       short: state.money < offers.tea.price,
       buttons: [
         button("Kup", () => tea(1), { data: { forgeTea: "1" } }),
@@ -194,6 +204,7 @@ export function createForgeSheets(ctx) {
           name: GEAR[offer.id].name,
           effect: `${gearEffect(offer.id)}${shared}`,
           cost: offer.owned ? "Masz — w Skrzyni górniczej" : forgeCostText(state, offer.cost),
+          full: offer.owned ? 0 : offer.cost.full || 0,
           short: Boolean(offer.check && !offer.check.ok),
           buttons: [
             button(

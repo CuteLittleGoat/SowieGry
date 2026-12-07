@@ -16,6 +16,15 @@ import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+// Prośba przyjaciela z zapisu (etap 3, P4a): osoba, rzecz, liczba, nagroda, termin — inaczej bez prośby.
+const validRequest = (request) =>
+  isObject(request) &&
+  typeof request.id === "string" &&
+  typeof request.who === "string" &&
+  typeof request.item === "string" &&
+  [request.count, request.reward, request.hearts, request.petals, request.day, request.until].every(
+    (value) => Number.isFinite(value) && value >= 0,
+  );
 const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 
 /** Losowe ziarno nowego zapisu („f-” + 5 znaków) — pogoda i ceny tej farmy. */
@@ -33,6 +42,7 @@ const emptyStats = () => ({
   rainDays: 0,
   soldTotal: 0,
   ordersDone: 0,
+  requests: 0,
   sown: 0,
   watered: 0,
   cleared: 0,
@@ -63,7 +73,7 @@ export function defaultState(seed = newSeed()) {
     },
     pests: { pigeons: [], boars: null, boarIn: PESTS.firstBoarsIn, shooed: { pigeons: 0, boars: 0 } },
     market: { hit: null },
-    town: { hearts: 0, orders: [], nextOrder: 1, unlocked: [], sold: {}, festivals: {} },
+    town: { hearts: 0, orders: [], nextOrder: 1, unlocked: [], sold: {}, festivals: {}, request: null, requestDay: 0 },
     stats: emptyStats(),
     compost: { scraps: 0, batches: [], ready: 0 },
     forage: [],
@@ -208,6 +218,9 @@ export function loadState(input) {
       nextOrder: Math.max(1, count(town.nextOrder)),
       unlocked: strings([...(Array.isArray(town.unlocked) ? town.unlocked : []), ...base.town.unlocked]),
       sold: normalizeItems(town.sold),
+      // Prośba przyjaciela na tablicy (etap 3, P4a): najwyżej jedna; zły zapis — bez prośby.
+      request: validRequest(town.request) ? { ...town.request } : null,
+      requestDay: count(town.requestDay),
       // Festyny z odebraną nagrodą: { "rok:pora": true } — tylko wpisy true (etap F8).
       festivals: Object.fromEntries(
         Object.entries(isObject(town.festivals) ? town.festivals : {}).filter(([, value]) => value === true),

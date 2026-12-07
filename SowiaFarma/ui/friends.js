@@ -10,7 +10,7 @@
 // następna nagroda, a u kózek — czy są dziś w mieście; osoby, których Sówka jeszcze nie zna (zamknięty sklep), mają
 // zarys i „Poznasz ją, gdy…”. Ikonki — rysowane SVG (ui/friend-icons.js), bez emoji. Okna jak reszta Farmy.
 import { plural } from "../config.js";
-import { FRIENDS, FRIEND_IDS, MAX_FLOWERS, REWARD_TEXT, UNIQUE_REWARDS } from "../data/friends.js";
+import { FRIENDS, FRIEND_GENITIVE, FRIEND_IDS, MAX_FLOWERS, REWARD_TEXT, UNIQUE_REWARDS } from "../data/friends.js";
 import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { portraitCanvas } from "../render/portraits.js";
@@ -25,7 +25,9 @@ import {
   giftable,
   giftedToday,
   giveGift,
+  hasReward,
   isBirthday,
+  LETTER_KINDS,
   nextThreshold,
   petalsOf,
   reactionOf,
@@ -49,21 +51,8 @@ import { el } from "./sheets.js";
 import { SEASON_GENITIVE, birthdayDate } from "./texts.js";
 
 export { SEASON_GENITIVE };
-// Imiona w dopełniaczu („Prezent dla Klementyny”, „Urodziny Poli”); Magnes i Turbo się nie odmieniają.
-export const GENITIVE = Object.freeze({
-  klementyna: "Klementyny",
-  henio: "Henia",
-  pola: "Poli",
-  bartek: "Bartka",
-  flora: "Flory",
-  ola: "Oli",
-  bogna: "Bogny",
-  sprezynka: "Sprężynki",
-  tarcza: "Tarczy",
-  magnes: "Magnes",
-  turbo: "Turbo",
-  podwajaczka: "Podwajaczki",
-});
+// Imiona w dopełniaczu — z katalogu (data/friends.js, `FRIEND_GENITIVE`).
+export const GENITIVE = FRIEND_GENITIVE;
 const PORTRAIT_PX = Object.freeze({ talk: 72, book: 52 });
 const ITEM_PX = Object.freeze({ gift: 40, taste: 24 });
 // Gusta w arkuszu prezentu i w księdze: ikonka, słowo i dźwięk reakcji.
@@ -107,6 +96,23 @@ export function rewardText(id, threshold) {
     return `Zniżka ${reward.percent}% — ${SHOPS[reward.shop]?.name || ""}`;
   }
   return REWARD_TEXT[reward.kind] || "";
+}
+
+/**
+ * Zapowiedź nagrody po nowym progu (wynik `befriend`): progi 2 / 4 / 6 — „Jutro rano list od Klementyny!” (etap P4a);
+ * 8 i 10 kwiatków — nagroda czeka, przyjdzie, gdy otworzą się odwiedziny i wyjątkowe nagrody (P4b).
+ */
+export function thresholdNote(id, result) {
+  const letter = (result?.thresholds || []).some((need) => LETTER_KINDS.includes(FRIENDS[id]?.rewards?.[need]?.kind));
+  return letter
+    ? `Jutro rano list od ${GENITIVE[id]} — nagroda za przyjaźń!`
+    : `${FRIENDS[id]?.short || ""} ma dla Ciebie nagrodę za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!`;
+}
+
+/** Nagrody już odebrane listem (do księgi): „List z prezentem · Zniżka 10% — Kozi Sklepik”. */
+export function perksText(state, id) {
+  const got = [2, 4, 6].filter((need) => hasReward(state, id, need)).map((need) => rewardText(id, need));
+  return got.length ? `Masz: ${got.join(" · ")}` : "";
 }
 
 /** Kiedy Sówka pozna osobę, której sklep jest jeszcze zamknięty. */
@@ -204,10 +210,7 @@ export function createFriendSheets(ctx) {
         ),
       );
       content.append(gain);
-      if (result.thresholds.length)
-        content.append(
-          el("p", "farma-note", `${friend.short} ma dla Ciebie nagrodę za przyjaźń — listy od przyjaciół już wkrótce!`),
-        );
+      if (result.thresholds.length) content.append(el("p", "farma-note farma-threshold", thresholdNote(id, result)));
     }
     const gifted = giftedToday(state, id);
     const actions = [
@@ -361,10 +364,7 @@ export function createFriendSheets(ctx) {
       content.append(
         el("p", "farma-note farma-gift-found", `Zapisane w księdze: ${friend.short} ${taste.word} — ${name}.`),
       );
-    if (result.thresholds.length)
-      content.append(
-        el("p", "farma-note", `${friend.short} ma dla Ciebie nagrodę za przyjaźń — listy od przyjaciół już wkrótce!`),
-      );
+    if (result.thresholds.length) content.append(el("p", "farma-note farma-threshold", thresholdNote(id, result)));
     return ctx.sheets.show({
       title: friend.name,
       content,
@@ -432,6 +432,8 @@ export function createFriendSheets(ctx) {
     const box = el("div", "farma-friend-tastes");
     box.append(tasteRow("loved", tastes.loved), tasteRow("liked", tastes.liked), tasteRow("disliked", tastes.disliked));
     text.append(box);
+    const perks = perksText(state, id);
+    if (perks) text.append(el("span", "farma-note farma-friend-perks", perks));
     const next = nextThreshold(state, id);
     text.append(
       el(

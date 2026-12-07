@@ -244,3 +244,83 @@ export const DIALOGUES = Object.freeze({
     }),
   }),
 });
+
+// Listy od przyjaciół z nagrodami za kwiatki (etap P4a; Analiza 9, rozdz. 10.4): przychodzą rano (karta „Poranek”)
+// po progu 2 / 4 / 6 kwiatków. `text` — treść listu (bez liczby rzeczy — „W kopercie: …” pisze karta), `gain` — co od
+// dziś działa (zniżka, lepsza cena, prośby). Podpis — krótkie imię osoby. Bez emoji, bez niespodzianek.
+const REQUESTS_GAIN = "Od dziś: prośby przyjaciół na tablicy ogłoszeń w Sowiogrodzie (najwyżej jedna na tydzień).";
+const letters = (two, four, six, fourGain = null) =>
+  Object.freeze({
+    2: Object.freeze({ text: two }),
+    4: Object.freeze(fourGain ? { text: four, gain: fourGain } : { text: four }),
+    6: Object.freeze({ text: six, gain: REQUESTS_GAIN }),
+  });
+export const FRIEND_LETTERS = Object.freeze({
+  klementyna: letters(
+    "Droga Sówko! Dziękuję za wszystkie rozmowy i prezenty. W kopercie trochę nawozu — niech Twoje grządki rosną dorodne. Mee!",
+    "Sówko, jesteś moją ulubioną klientką! Od dziś nasiona i nawozy masz u mnie taniej. Tylko nie mów reszcie kóz!",
+    "Sówko, czasem czegoś mi brakuje w sklepiku… Raz na jakiś czas przypnę karteczkę na tablicy ogłoszeń. Zajrzysz?",
+    "Zniżka 10% w Kozim Sklepiku — nasiona i nawozy.",
+  ),
+  henio: letters(
+    "Ahoj, Sówko! Mewy mówią, że jesteś najmilszą farmerką na wybrzeżu. Przesyłam coś prosto z mojej ładowni!",
+    "Ahoj! Dla przyjaciół zawsze lepsza cena — od dziś za plony płacę Ci w porcie więcej. Plusk!",
+    "Ahoj! Czasem czegoś mi brakuje na wodzie… Zostawię prośbę na tablicy ogłoszeń — mewa ją przypnie.",
+    "Henio płaci Ci w porcie 5% więcej za plony.",
+  ),
+  pola: letters(
+    "Cześć, Sówko! Dziękuję, że zaglądasz do warsztatu. Zrobiłam coś dla Ciebie — sam podlewa grządki dookoła. Stuk-puk!",
+    "Stuk-puk! Przyjaciółka to przyjaciółka — od dziś wszystko w Warsztacie masz taniej.",
+    "Stuk-puk! Czasem zabraknie mi czegoś do majsterkowania. Zostawię prośbę na tablicy ogłoszeń.",
+    "Zniżka 10% w Warsztacie Poli — narzędzia, zraszacze, strachy i urządzenia.",
+  ),
+  bartek: letters(
+    "Hu-hu, Sówko! Dziękuję za dobre słowo. Przesyłam ziemię, która trzyma wodę — grządki dłużej będą wilgotne.",
+    "Hu-hu! Od dziś rozbudowy w Stolarni robię Ci taniej. Plony dalej potrzebne — drewno samo nie urośnie!",
+    "Hu-hu! Czasem poproszę Cię o coś do jedzenia. Szukaj mojej karteczki na tablicy ogłoszeń.",
+    "Zniżka 10% w Stolarni — Dziupaki za rozbudowy (plony bez zmian).",
+  ),
+  flora: letters(
+    "Kochana Sówko! Dziękuję za kwiaty i rozmowy. Przesyłam sadzonkę — postaw ją w domu, ładnie się rozrasta.",
+    "Sówko! Od dziś sadzonki w Kwiaciarni masz taniej. Niech w Twoim domu kwitnie jak w ogrodzie!",
+    "Sówko, czasem brakuje mi czegoś do bukietów… Zostawię prośbę na tablicy ogłoszeń.",
+    "Zniżka 10% w Kwiaciarni — sadzonki do domu.",
+  ),
+  ola: letters(
+    "Kuzynko! Dziękuję za odwiedziny w Gniazdku. W kopercie coś kolorowego na grządki!",
+    "Kuzynko! Od dziś w Przytulnym Gniazdku masz taniej — ozdoby i meble. Urządzaj się przytulnie!",
+    "Kuzynko, czasem przyda mi się coś do sklepu… Zostawię prośbę na tablicy ogłoszeń.",
+    "Zniżka 10% w Przytulnym Gniazdku — ozdoby i meble.",
+  ),
+  bogna: letters(
+    "Sówko! Dziękuję, że zaglądasz do kuźni. Zostawiłam Ci herbatki na trudne wyprawy.",
+    "BRZDĘK! Od dziś w Kuźni płacisz mniej Dziupaków. Ruda bez zmian — sama jej nie wykopię!",
+    "Sówko! Czasem zabraknie mi rudy albo kryształu. Zostawię prośbę na tablicy ogłoszeń.",
+    "Zniżka 10% w Kuźni — Dziupaki za kucie, kilof i herbatkę (ruda bez zmian).",
+  ),
+  sprezynka: letters(
+    "Hop-hop, Sówko! Dziękuję za smakołyki! Niech Twoje grządki rosną wysoko — jak ja skaczę!",
+    "Hop! Znowu ja! Tym razem coś na najpiękniejszą grządkę.",
+    "Hop-hop! Czasem o coś poproszę — szukaj mojej karteczki na tablicy ogłoszeń!",
+  ),
+  tarcza: letters(
+    "Sówko, dziękuję! Nie mogę osłonić Twoich grządek tarczą, więc przesyłam nawóz.",
+    "Sówko! Jeszcze raz dziękuję — tym razem coś kolorowego.",
+    "Sówko, czasem o coś poproszę. Moja karteczka będzie na tablicy ogłoszeń!",
+  ),
+  magnes: letters(
+    "Sówko! Twoje prezenty przyciągają mnie jak magnes! W kopercie nawóz dla Ciebie.",
+    "Znowu ja! Przyciągnęłam dla Ciebie coś kolorowego.",
+    "Sówko, czasem o coś poproszę — moja karteczka przyczepi się do tablicy ogłoszeń!",
+  ),
+  turbo: letters(
+    "Sówko! Piszę w biegu: dziękuję za wszystko! Nawóz w kopercie!",
+    "Turbo-szybko: jeszcze jeden prezent dla Ciebie!",
+    "Sówko, czasem o coś poproszę — w biegu przypnę karteczkę na tablicy ogłoszeń!",
+  ),
+  podwajaczka: letters(
+    "Sówko! Dziękujemy podwójnie — ode mnie i od siostry! W kopercie nawóz.",
+    "Podwójne dzięki — i podwójnie kolorowy prezent!",
+    "Sówko, czasem poprosimy z siostrą o coś pysznego — szukaj karteczki na tablicy ogłoszeń!",
+  ),
+});

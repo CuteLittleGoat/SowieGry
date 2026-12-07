@@ -7,6 +7,7 @@
 import { BASIC_CLASS_IDS, CLASSES, GEAR, GEAR_IDS, PICK_COSTS, PICK_NAMES, POTIONS } from "../data/mine.js";
 import { countAnyQuality, takeAnyQuality } from "./bag.js";
 import { shopOpen } from "./economy.js";
+import { discounted, shopDiscount } from "./friends.js";
 import { mineOf } from "./mine.js";
 
 export const TEA = "mikstura:herbatka";
@@ -67,18 +68,34 @@ function payForge(state, cost) {
   }
 }
 
-/** Koszt rzeczy z Kuźni `id` → { money, ore } albo null (nie z Kuźni). */
-export function gearCost(id) {
+/**
+ * Koszt w Kuźni po zniżce Bogny (etap 3, P4a — po liście za 4 kwiatki: 10% mniej Dziupaków, ruda bez zmian);
+ * `full` — Dziupaki bez zniżki (tylko gdy zniżka jest). Bez `state` — bez zniżki.
+ */
+function withDiscount(state, cost) {
+  const discount = state ? shopDiscount(state, "kuznia") : null;
+  if (!discount || !(cost.money > 0)) return cost;
+  return { ...cost, money: discounted(cost.money, discount), full: cost.money };
+}
+
+/** Koszt rzeczy z Kuźni `id` (ze zniżką Bogny, gdy podany `state`) → { money, ore, full? } albo null (nie z Kuźni). */
+export function gearCost(id, state = null) {
   const gear = GEAR[id];
   if (!gear?.price || gear.premium) return null;
-  return { money: gear.price, ore: gear.ore || {} };
+  return withDiscount(state, { money: gear.price, ore: gear.ore || {} });
+}
+
+/** Cena herbatki z rumianku w Kuźni (ze zniżką Bogny). → { price, full? }. */
+export function teaPrice(state) {
+  const cost = withDiscount(state, { money: POTIONS[TEA].price });
+  return cost.full ? { price: cost.money, full: cost.full } : { price: cost.money };
 }
 
 /** Następny kilof: { level, name, cost } albo null (Sówka ma już tęczowy). */
 export function nextPick(state) {
   const level = mineOf(state).pick + 1;
   if (level >= PICK_NAMES.length) return null;
-  return { level, name: PICK_NAMES[level], cost: PICK_COSTS[level] };
+  return { level, name: PICK_NAMES[level], cost: withDiscount(state, PICK_COSTS[level]) };
 }
 
 /** Wynik nieudanej płatności: brak Dziupaków (najpierw) albo brak rudy (z listą braków). */
@@ -94,7 +111,7 @@ function refused(check) {
  */
 export function forgeGear(state, id) {
   if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
-  const cost = gearCost(id);
+  const cost = gearCost(id, state);
   if (!cost) return { ok: false, reason: "zablokowane" };
   const mine = mineOf(state);
   if ((mine.stash[id] || 0) > 0) return { ok: false, reason: "juz-jest" };
@@ -123,7 +140,7 @@ export function buyTea(state, count = 1) {
   const amount = Math.max(1, Math.floor(Number(count) || 1));
   const mine = mineOf(state);
   if ((mine.stash[TEA] || 0) + amount > TEA_MAX) return { ok: false, reason: "skrzynia-pelna" };
-  const money = POTIONS[TEA].price * amount;
+  const money = teaPrice(state).price * amount;
   if (state.money < money) return { ok: false, reason: "za-malo-dziupakow" };
   payForge(state, { money });
   mine.stash[TEA] = (mine.stash[TEA] || 0) + amount;
@@ -132,7 +149,8 @@ export function buyTea(state, count = 1) {
 
 /**
  * Oferta Kuźni do arkusza: kilof (obecny i następny), herbatka i rzeczy z Kuźni z informacją, czy Sówka je ma i czy ją
- * stać. → { pick: { level, name, next }, tea: { price, have }, gear: [{ id, group, cost, owned, check }] }.
+ * stać; ceny ze zniżką Bogny (`full` — bez zniżki). → { pick: { level, name, next }, tea: { price, full?, have },
+ * gear: [{ id, group, cost, owned, check }] }.
  */
 export function forgeOffers(state) {
   const mine = mineOf(state);
@@ -143,9 +161,9 @@ export function forgeOffers(state) {
       name: PICK_NAMES[mine.pick],
       next: next ? { ...next, check: forgeCheck(state, next.cost) } : null,
     },
-    tea: { price: POTIONS[TEA].price, have: mine.stash[TEA] || 0 },
+    tea: { ...teaPrice(state), have: mine.stash[TEA] || 0 },
     gear: FORGE_GEAR.map((id) => {
-      const cost = gearCost(id);
+      const cost = gearCost(id, state);
       const owned = (mine.stash[id] || 0) > 0;
       return { id, group: forgeGroup(id), cost, owned, check: owned ? null : forgeCheck(state, cost) };
     }),

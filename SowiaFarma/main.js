@@ -84,7 +84,7 @@ import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
-import { streetMarks, streetPeople } from "./sim/friends.js";
+import { befriend, streetMarks, streetPeople } from "./sim/friends.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -758,9 +758,10 @@ function useObject(object) {
     // Etap 3 (P2): stuknięcie Henia w wodzie — rozmowa (z przyciskiem „Targ”); stragan — targ jak dotąd.
     friendSheets.talkTo("henio");
   } else if (object.kind === "mailbox") {
-    const letters = (state.report?.events || []).filter((event) => event.type === "letter");
+    // Listy od Wujka Romana i od przyjaciół (etap 3, P4a) z dzisiejszego Poranka.
+    const letters = (state.report?.events || []).filter((event) => ["letter", "friendLetter"].includes(event.type));
     if (letters.length) sheets.morning(state.report.events);
-    else toast("Skrzynka na listy jest pusta. Listy od Wujka Romana przychodzą rano.");
+    else toast("Skrzynka na listy jest pusta. Listy od Wujka Romana i od przyjaciół przychodzą rano.");
   } else if (object.kind === "shipbox") {
     // Okno z potwierdzeniem (uwaga użytkownika z 2026-12-06: przy przeciąganiu palcem plony sprzedawały się
     // przypadkiem) — nic nie trafia do skrzynki bez stuknięcia przycisku w oknie.
@@ -2512,6 +2513,18 @@ window.SowiaFarma = Object.freeze({
   gift: (id, key) => Boolean(friendSheets.gift(id, key)),
   streetMarks: () => streetMarks(state),
   friends: () => JSON.parse(JSON.stringify(state.friends || {})),
+  /** Nagrody za przyjaźń (etap 3, P4a): płatki dla osoby (jak z rozmów i prezentów), tablica ogłoszeń, sklep. */
+  befriend: (id, petals) => {
+    const result = befriend(state, id, petals, "test");
+    refresh();
+    return result;
+  },
+  board: () => Boolean(sheets.board()),
+  shop: (id) => {
+    if (id === "targ") openMarket();
+    else openShop(id);
+    return sheets.isOpen();
+  },
   /** Kopalnia (etap K3): stan, scena, wejście, wyprawa, powrót. */
   mine: () => JSON.parse(JSON.stringify(state.adventure?.mine ?? null)),
   mineScene: () =>

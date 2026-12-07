@@ -13,9 +13,10 @@ import {
   SEASON_NAMES,
   calendarOf,
   dziupaki,
+  plural,
   reasonText,
 } from "../config.js";
-import { FRIENDS } from "../data/friends.js";
+import { FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, itemInfo, rewardHint } from "../data/items.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
@@ -45,15 +46,18 @@ import {
 } from "../sim/economy.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
-import { birthdayFriends } from "../sim/friends.js";
-import { balloonIcon, flowerIcon, giftIcon } from "./friend-icons.js";
+import { birthdayFriends, deliverRequest, sellBonus, shopDiscount } from "../sim/friends.js";
+import { balloonIcon, flowerIcon, giftIcon, heartIcon, letterIcon } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
   dayLabel,
   forecastDays,
+  friendLetterCards,
   morningLines,
   nextBirthdaysText,
+  requestMorningText,
+  requestText,
   sleepSummary,
   tileInfo,
 } from "./texts.js";
@@ -63,6 +67,38 @@ export function el(tag, className = "", text = "") {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+/** Ikonka SVG (tekst SVG z ui/friend-icons.js) w znaczniku `span` z klasą `className`. */
+export function svgSpan(svg, className = "farma-svg") {
+  const node = el("span", className);
+  node.innerHTML = svg;
+  return node;
+}
+
+/**
+ * Cena ze zniżką przyjaciela (etap 3, P4a): przed tekstem ceny — przekreślona pełna cena (`s.farma-price-full`),
+ * „50 45 Dziupaków”. Bez `full` — bez zmian. → ten sam węzeł.
+ */
+export function strikeFull(node, full) {
+  if (!(full > 0)) return node;
+  const old = el("s", "farma-price-full", String(full));
+  old.setAttribute("aria-label", `bez zniżki ${full}`);
+  node.prepend(old, " ");
+  return node;
+}
+
+/** Notka nad listą sklepu: zniżka albo lepsza cena od przyjaciela (serduszko SVG). → węzeł albo null. */
+export function perkNote(state, shopId, { sells = false } = {}) {
+  const perk = sells ? sellBonus(state, shopId) : shopDiscount(state, shopId);
+  if (!perk) return null;
+  const note = el("p", "farma-note farma-perk");
+  note.dataset[sells ? "bonus" : "discount"] = perk.who;
+  const text = sells
+    ? `${FRIENDS[perk.who].short} płaci Ci ${perk.percent}% więcej za plony — nagroda za przyjaźń.`
+    : `Zniżka od ${FRIEND_GENITIVE[perk.who]}: ${perk.percent}% mniej Dziupaków — nagroda za przyjaźń.`;
+  note.append(svgSpan(heartIcon()), el("span", "", text));
+  return note;
 }
 
 export function button(label, onClick, { primary = false, disabled = false, data = null } = {}) {
@@ -181,6 +217,31 @@ export function createSheets(ctx) {
       item.append(icon, el("span", "", line.text));
       list.append(item);
     }
+    // Listy od przyjaciół (jedna linijka na osobę: „Poczta: 2 listy od Klementyny!”) i nowa prośba na tablicy
+    // (etap 3, P4a) — rysowane ikonki SVG.
+    const senders = new Map();
+    for (const event of events)
+      if (event.type === "friendLetter" && FRIENDS[event.who])
+        senders.set(event.who, (senders.get(event.who) || 0) + 1);
+    for (const [who, count] of senders) {
+      const item = el("li", "farma-friend-letter-line");
+      item.dataset.who = who;
+      const what = count > 1 ? `${count} ${plural(count, ["list", "listy", "listów"])}` : "list";
+      item.append(
+        svgSpan(letterIcon({ big: true }), "farma-line-icon farma-svg"),
+        el("span", "", `Poczta: ${what} od ${FRIEND_GENITIVE[who]}!`),
+      );
+      list.append(item);
+    }
+    for (const event of events) {
+      if (event.type !== "request") continue;
+      const text = requestMorningText(state, event);
+      if (!text) continue;
+      const item = el("li", "farma-request-line");
+      item.dataset.request = event.id;
+      item.append(svgSpan(heartIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", text));
+      list.append(item);
+    }
     // Bieżące zadanie od Wujka Romana (samouczek — sim/tutorial.js).
     const goal = currentGoal(state);
     if (goal) {
@@ -202,6 +263,16 @@ export function createSheets(ctx) {
             `W kopercie: ${gift.map(([key, count]) => `${count} × ${itemInfo(key).name}`).join(", ")}`,
           ),
         );
+      content.append(card);
+    }
+    for (const letter of friendLetterCards(events)) {
+      const card = el("article", "farma-letter is-friend");
+      card.dataset.friendLetter = letter.id;
+      const title = el("h3", "farma-letter-title");
+      title.append(svgSpan(letterIcon()), el("span", "", letter.title));
+      card.append(title, el("p", "", letter.text), el("p", "farma-letter-sign", letter.sign));
+      if (letter.gift) card.append(el("p", "farma-gift", letter.gift));
+      if (letter.gain) card.append(el("p", "farma-gift farma-letter-gain", letter.gain));
       content.append(card);
     }
     return show({
@@ -848,6 +919,8 @@ export function createSheets(ctx) {
       el("p", "farma-npc", `${shop.npc}: „${shop.greetings[state.day % shop.greetings.length] || shop.text}”`),
     );
     content.append(el("p", "farma-note", `Masz: ${dziupaki(state.money)}`));
+    const perk = perkNote(state, shopId);
+    if (perk) content.append(perk);
     if (shopId === "gniazdko")
       content.append(
         el(
@@ -877,23 +950,21 @@ export function createSheets(ctx) {
       // Ozdoba spoza Dziupaków (F13): zamiast ceny — skąd ją wziąć („Nagroda z wypraw: pokonaj Ćmę Księżycową”).
       const elsewhere = offer.kind === "decor" && offer.source !== "dziupaki";
       if (offer.kind === "decor") item.dataset.decorSource = offer.source;
-      item.append(
-        offerPic(offer),
-        el("span", "farma-item-name", offer.name),
-        el(
-          "span",
-          "farma-price",
-          offer.kind === "upgrade"
-            ? costText(offer)
-            : offer.owned
-              ? elsewhere
-                ? `Masz · ${DECOR_SOURCES[offer.source]?.label.toLowerCase() || ""}`
-                : "Masz"
-              : elsewhere
-                ? [DECOR_SOURCES[offer.source]?.label, rewardHint(offer.key)].filter(Boolean).join(": ")
-                : `${dziupaki(offer.price)}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`,
-        ),
+      const price = el(
+        "span",
+        "farma-price",
+        offer.kind === "upgrade"
+          ? costText(offer)
+          : offer.owned
+            ? elsewhere
+              ? `Masz · ${DECOR_SOURCES[offer.source]?.label.toLowerCase() || ""}`
+              : "Masz"
+            : elsewhere
+              ? [DECOR_SOURCES[offer.source]?.label, rewardHint(offer.key)].filter(Boolean).join(": ")
+              : `${dziupaki(offer.price)}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`,
       );
+      if (!offer.owned && !offer.pending && !offer.max) strikeFull(price, offer.full);
+      item.append(offerPic(offer), el("span", "farma-item-name", offer.name), price);
       if (offer.kind === "upgrade") {
         item.append(
           button(
@@ -964,7 +1035,10 @@ export function createSheets(ctx) {
     content.append(
       el("p", "farma-npc", `Henio: „${hit ? `Hit dnia: ${hit.name} — o połowę drożej!` : SHOPS.targ.greetings[0]}”`),
     );
-    content.append(el("p", "farma-note", `Masz: ${dziupaki(state.money)}`), sellList("targ"));
+    content.append(el("p", "farma-note", `Masz: ${dziupaki(state.money)}`));
+    const bonus = perkNote(state, "targ", { sells: true });
+    if (bonus) content.append(bonus);
+    content.append(sellList("targ"));
     return show({
       title: SHOPS.targ.name,
       content,
@@ -992,6 +1066,8 @@ export function createSheets(ctx) {
     content.append(el("p", "farma-npc", `Flora: „${SHOPS.kwiaciarnia.greetings[state.day % 2]}”`));
     content.append(el("h3", "", "Kupię od Ciebie"), sellList("kwiaciarnia"));
     content.append(el("h3", "", "Sadzonki do domu"));
+    const perk = perkNote(state, "kwiaciarnia");
+    if (perk) content.append(perk);
     const offers = shopOffers(state, "kwiaciarnia");
     const full = fullBagNote(offers);
     if (full) content.append(full);
@@ -1001,7 +1077,7 @@ export function createSheets(ctx) {
       item.append(
         itemPic(offer.key),
         el("span", "farma-item-name", offer.name),
-        el("span", "farma-price", dziupaki(offer.price)),
+        strikeFull(el("span", "farma-price", dziupaki(offer.price)), offer.full),
       );
       item.append(...buyButtons("kwiaciarnia", offer, () => florist()));
       list.append(finishRow(item));
@@ -1070,6 +1146,46 @@ export function createSheets(ctx) {
         `Ranga Miasteczka: ${rank(state)} · serduszka: ${state.town.hearts}${heartsToNext(state) !== null ? ` (do następnej: ${heartsToNext(state)})` : ""}. ${weatherQuip(state.weather.today)}`,
       ),
     );
+    // Prośba od przyjaciela (etap 3, P4a): wyróżniona karteczka nad zamówieniami — najwyżej jedna naraz.
+    const request = state.town.request;
+    if (request && FRIENDS[request.who]) {
+      const box = el("div", "farma-request");
+      box.dataset.request = request.id;
+      box.dataset.who = request.who;
+      const title = el("p", "farma-request-title");
+      title.append(svgSpan(heartIcon()), el("span", "", `Prośba od przyjaciela — ${FRIENDS[request.who].name}`));
+      const row = el("li", "farma-item");
+      row.append(
+        itemPic(request.item),
+        el("span", "farma-item-name", requestText(state, request)),
+        el(
+          "span",
+          "farma-price",
+          `${dziupaki(request.reward)} + ${request.hearts} serduszko Rangi + ${request.petals} płatki przyjaźni`,
+        ),
+        button(
+          "Oddaj",
+          () => {
+            const result = deliverRequest(ctx.state());
+            if (result.ok) {
+              ctx.toast(
+                result.rankUp !== null
+                  ? `Ranga Miasteczka ${result.rankUp}! Nowe sklepy i nasiona.`
+                  : `${FRIENDS[request.who].short}: „Dziękuję, Sówko!” +${dziupaki(result.reward)} · +${result.friend?.added ?? 0} płatki przyjaźni`,
+              );
+              ctx.play("dzwonek");
+            } else ctx.toast(reasonText(result.reason));
+            ctx.refresh();
+            board();
+          },
+          { primary: true, data: { requestGive: request.id } },
+        ),
+      );
+      const rows = el("ul", "farma-items");
+      rows.append(finishRow(row));
+      box.append(title, rows);
+      content.append(box);
+    }
     const list = el("ul", "farma-items");
     if (!state.town.orders.length)
       list.append(el("li", "farma-empty", "Na razie brak zamówień — nowe pojawiają się rano."));

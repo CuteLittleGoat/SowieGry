@@ -206,6 +206,9 @@ export const REASONS = Object.freeze({
   "brak-skrzynki": "Najpierw postaw skrzynkę sprzedaży (Warsztat).",
   "nie-na-sprzedaz": "Tego tu nie kupią.",
   "nieznane-zamowienie": "Nie ma takiego zamówienia.",
+  // Prośby przyjaciół (etap 3, P4a).
+  "brak-rzeczy": "Jeszcze masz za mało — zbierz resztę i wróć do tablicy.",
+  "brak-prosby": "Tej prośby już nie ma na tablicy.",
   "nie-dzis": "Dziś nie ma festynu — jest raz na porę roku, 10. dnia.",
   // Kopalnia (Analiza 9, etap K1).
   "kopalnia-zamknieta": "Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można.",

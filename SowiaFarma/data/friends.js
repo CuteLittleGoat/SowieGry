@@ -52,6 +52,48 @@ export const GIFT_KINDS = Object.freeze([
 // Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla — lubiana, gołębie piórko — nielubiane.
 export const UNIVERSAL = Object.freeze({ liked: Object.freeze(["trufla"]), disliked: Object.freeze(["piorko"]) });
 
+// Prośby przyjaciół (nagroda za 6 kwiatków, rozdz. 10.4; etap P4a): najwyżej jedna wyróżniona karteczka na tablicy
+// ogłoszeń; nowa najwcześniej `every` dni po poprzedniej, wisi `days` dni. Prosi o 1–3 sztuki rzeczy z listy ulubionych
+// albo lubianych osoby, którą da się teraz zdobyć (plon tej pory roku albo ze szklarni, ruda albo kryształ ze stref
+// kopalni, do których Sówka już doszła). Nagroda: `multiplier` × wartość (co najmniej `minReward`, pełne piątki),
+// serduszka Rangi i płatki przyjaźni.
+export const REQUEST = Object.freeze({
+  every: 7,
+  days: 7,
+  min: 1,
+  max: 3,
+  multiplier: 2.5,
+  minReward: 30,
+  hearts: 1,
+  petals: 3,
+});
+// Wartość rud i kryształów do nagrody za prośbę (rud nie kupuje nikt, kryształy Flora kupuje tanio).
+export const REQUEST_VALUE = Object.freeze({
+  "ruda:miedz": 20,
+  "ruda:srebro": 35,
+  "ruda:zloto": 60,
+  "ruda:teczowa": 120,
+  "krysztal:rozowy": 15,
+  "krysztal:blekitny": 20,
+  "krysztal:kozi": 35,
+  "krysztal:ksiezycowy": 55,
+});
+// Imiona w dopełniaczu („List od Klementyny”, „Prezent dla Poli”); Magnes i Turbo się nie odmieniają.
+export const FRIEND_GENITIVE = Object.freeze({
+  klementyna: "Klementyny",
+  henio: "Henia",
+  pola: "Poli",
+  bartek: "Bartka",
+  flora: "Flory",
+  ola: "Oli",
+  bogna: "Bogny",
+  sprezynka: "Sprężynki",
+  tarcza: "Tarczy",
+  magnes: "Magnes",
+  turbo: "Turbo",
+  podwajaczka: "Podwajaczki",
+});
+
 // Wspólne dla pięciu kózek z tablicy zamówień.
 const GOAT_LIKED = Object.freeze(["kategoria:warzywo", "sadzonka:koziLisc"]);
 const GOAT_REWARDS = (bell) =>

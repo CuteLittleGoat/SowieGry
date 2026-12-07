@@ -26,6 +26,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | P1   | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
 | P2   | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
 | P3   | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                   | ✅ 2026-12-07                           |
+| P4a  | przyjaźnie — nagrody za 2 / 4 / 6 kwiatków: listy od przyjaciół w Poranku (prezent, zniżka, prośby), zniżki 10% w sklepach i +5% u Henia, prośby przyjaciół na tablicy, „Masz:” w księdze — rozdz. 9v                                                                                                                                                        | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -78,8 +79,8 @@ SowiaFarma/
   sim/combat.js         walka w kopalni (K4): ruch i ataki ciem, ostrzeżenie, rany, ataki klas, gwiazdki, umiejętności
   sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
   data/friends.js       przyjaciele (etap 3, P1): 12 osób, urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
-  data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda
-  sim/friends.js        przyjaźnie (P1–P2): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody, kto stoi na ulicy, dymek dnia
+  data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a)
+  sim/friends.js        przyjaźnie (P1–P4a): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby), kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
@@ -119,7 +120,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
 ```
 
@@ -1146,7 +1147,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   z „Szerokim paskiem” 4) z ikoną przedmiotu (`picture(key)`) i liczbą, plecak (`bagIcon(status)`) z `data-status`
   (`bagStatus`: `ok` / `prawie` / `pelny`) i znaczkiem `.farma-bag-badge` — liczba wolnych miejsc przy „prawie”, „!” przy
   pełnym; `aria-label` „Plecak (wolne miejsca: N)” / „Plecak (pełny)”.
-- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow`; od P3 — urodziny przyjaciół, rozdz. 9u.5 — + karty listów
+- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow`; od P3 — urodziny przyjaciół, rozdz. 9u.5; od P4a — listy od przyjaciół i prośba, rozdz. 9v.5 — + karty listów
   z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
   więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (F6: pasek zapełnienia
   `capacity("Plecak", zajęte, pojemność, status)` — napis „Plecak: 7 / 12 miejsc · prawie pełny / · pełny!” i kreska
@@ -3962,6 +3963,166 @@ lewo −2 px; ikonka 16 × 16 px), `.farma-calendar-day.is-birthday` (wewnętrzn
 - Kalendarz i Poranek pokazują urodziny tylko osób, które Sówka już zna (zamknięty sklep — jeszcze nie).
 - Płatki po prezencie to cząsteczki (kółka w trzech kolorach) z istniejącego systemu cząsteczek, nie rysowane płatki.
 
+## 9v. Nagrody za 2 / 4 / 6 kwiatków: listy, zniżki, prośby (etap P4a etapu 3, 2026-12-07)
+
+Czwarty etap przyjaźni (Analiza 9, rozdz. 10.4; plan — rozdz. 10.9): za progi **2, 4 i 6 kwiatków** przyjaciel przysyła
+rano **list** (karta „Poranek”, skrzynka na listy) — 2: podziękowanie z prezentem, 4: zniżka 10% w jego sklepie (Henio
+— +5% za plony w porcie; kózki — drugi list z prezentem), 6: **prośby przyjaciół** na tablicy ogłoszeń. Nagrody za 8
+i 10 kwiatków (P4b) czekają w `rewardsDue` „z zaległością” — list za nie przyjdzie, gdy się otworzą. Zapis: nowe pola
+`town.request`, `town.requestDay` i licznik `stats.requests`; odebrane listy — w `friends.<id>.got` z P1.
+
+### 9v.1. Dane (`data/friends.js`, `data/dialogues.js`)
+
+- `REQUEST` = `{ every: 7, days: 7, min: 1, max: 3, multiplier: 2.5, minReward: 30, hearts: 1, petals: 3 }` — nowa
+  prośba najwcześniej 7 dni po poprzedniej, wisi 7 dni (`until = day + days − 1`), 1–3 sztuki, nagroda 2,5 × wartość
+  (co najmniej 30, w pełnych piątkach), 1 serduszko Rangi, 3 płatki przyjaźni.
+- `REQUEST_VALUE` — wartość sztuki rud i kryształów do nagrody (rud nikt nie kupuje): miedź 20, srebro 35, złoto 60,
+  tęczowa 120; różowy 15, błękitny 20, kozi 35, księżycowy 55. Plony — `entry.sell` z katalogu roślin.
+- `FRIEND_GENITIVE` — imiona w dopełniaczu (Klementyny, Henia, Poli, Bartka, Flory, Oli, Bogny, Sprężynki, Tarczy,
+  Magnes, Turbo, Podwajaczki); `ui/friends.js` eksportuje je dalej jako `GENITIVE` (P3).
+- `data/dialogues.js` → `FRIEND_LETTERS[id][próg]` = `{ text, gain? }` dla progów 2, 4, 6 każdej z 12 osób (pomocnik
+  `letters(two, four, six, fourGain)`): `text` — treść listu bez liczby rzeczy (np. Klementyna 2: „Droga Sówko!
+  Dziękuję za wszystkie rozmowy i prezenty. W kopercie trochę nawozu — niech Twoje grządki rosną dorodne. Mee!”),
+  `gain` — co od dziś działa: próg 6 wszystkich — `REQUESTS_GAIN` „Od dziś: prośby przyjaciół na tablicy ogłoszeń
+  w Sowiogrodzie (najwyżej jedna na tydzień).”; próg 4 sklepikarzy — „Zniżka 10% w Kozim Sklepiku — nasiona i nawozy.”,
+  „Henio płaci Ci w porcie 5% więcej za plony.”, „Zniżka 10% w Warsztacie Poli — narzędzia, zraszacze, strachy
+  i urządzenia.”, „Zniżka 10% w Stolarni — Dziupaki za rozbudowy (plony bez zmian).”, „Zniżka 10% w Kwiaciarni —
+  sadzonki do domu.”, „Zniżka 10% w Przytulnym Gniazdku — ozdoby i meble.”, „Zniżka 10% w Kuźni — Dziupaki za kucie,
+  kilof i herbatkę (ruda bez zmian).”. Kózki za 4 kwiatki — `text` bez `gain` (list z Tęczowym nawozem). Bez emoji
+  i bez niespodzianek (test).
+
+### 9v.2. Logika (`sim/friends.js`)
+
+- `hasReward(state, who, threshold)` — czy `friends.<who>.got` ma `"<who>:<próg>"` (list przyszedł).
+- `LETTER_KINDS = ["list", "znizka", "prosby"]` — rodzaje nagród, które od P4a przychodzą listem.
+- `friendLetters(state)` — rano (po listach Wujka): dla każdej pozycji `rewardsDue` z rodzajem z `LETTER_KINDS`
+  `claimReward` i zdarzenie `{ type: "friendLetter", id, who, threshold, kind }`; przy `kind: "list"` także `items`
+  (kopia) i `where` z `letterItems`: `chest: "gornicza"` (Bogna) — do `mineOf(state).stash` (do `TEA_MAX` = 99),
+  „gornicza”; inaczej `deliver` (plecak; pełny — skrzynia: „skrzynia”). Kolejność — katalog i progi rosnąco.
+- `perk(state, test)` — pierwsza osoba (kolejność katalogu), której nagroda za 4 kwiatki to `znizka` spełniająca
+  `test` i już odebrana → `{ who, percent }` albo null. `shopDiscount(state, shopId)` — `!reward.sells && reward.shop
+=== shopId` (Klementyna `kozy`, Pola `warsztat`, Bartek `stolarnia`, Flora `kwiaciarnia`, Ola `gniazdko`, Bogna
+  `kuznia`); `sellBonus(state, place)` — `reward.sells && reward.shop === place` (Henio `targ`, 5%).
+- `discounted(price, discount)` — `max(1, round(price × (100 − percent) / 100))`; bez zniżki albo cena ≤ 0 — bez zmian.
+- `mineReach(state)` — rudy i kryształy w zasięgu: kopalnia otwarta (`mineOpen`) i rekord `adventure.mine.best > 0`;
+  strefy `ZONES[0 … min(ZONES.length, floor(best / ZONE_LEVELS) + 1) − 1]`, z każdej kamienie (`zone.rocks`), których
+  `ROCKS[r].drop` ma wartość w `REQUEST_VALUE` i `ROCKS[r].pick ≤ mine.pick` → klucze posortowane (rekord 5, stary
+  kilof: `krysztal:rozowy`, `ruda:miedz`, `ruda:srebro`).
+- `requestOptions(state, who)` — pula: `orderablePlants(state)` (plony z tablicy zamówień — teraz eksport z
+  `sim/economy.js`, dawniej prywatne `orderable`) jako `plon:<id>` + `mineReach`; zostają rzeczy z reakcją `loved`
+  albo `liked` (`reactionOf` — niespodzianka i nielubiane nigdy) → posortowane.
+- `requestValue(key)` — `REQUEST_VALUE[key]` albo `plantById(id).sell` albo 0.
+- `requestFriends(state)` — osoby z `hasReward(…, 6)` i niepustym `requestOptions` (kolejność katalogu).
+- `makeRequest(state, rng)` — osoba `rng.pick(requestFriends)`, rzecz `rng.pick(requestOptions)`, liczba
+  `rng.int(1, 3)`, nagroda `max(30, round(wartość × liczba × 2,5 / 5) × 5)` → `{ id: "p<dzień>", who, item, count,
+reward, hearts: 1, petals: 3, day, until: day + 6 }` albo null.
+- `refreshRequest(state)` — rano po listach: prośba z `until < day` znika (`expired`); gdy tablica jest wolna i (`!town.
+requestDay` albo `day ≥ requestDay + 7`) — `makeRequest` z ziarnem `farma:<seed>:<dzień>:prosba`, zapis w
+  `town.request`, `town.requestDay = day` → `{ added, expired }`. Pierwsza prośba przychodzi więc tego samego ranka co
+  list za 6 kwiatków; niezrobiona — po tygodniu zastępuje ją nowa.
+- `requestHave(state, request)` — plony: `countAnyQuality(bag)`; ruda i kryształy (klucz nie `plon:`): plecak +
+  skrzynia.
+- `deliverRequest(state)` — brak prośby `brak-prosby`, za mało `brak-rzeczy`; inaczej zabiera najpierw z plecaka
+  (`takeAnyQuality`), resztę ze skrzyni, `money` i `stats.earned` + nagroda, `stats.requests` + 1, `town.hearts` + 1,
+  `town.request = null`, `befriend(…, 3, "prosba")` → `{ ok, reward, hearts, friend, rankUp, unlocked }` (jak
+  `deliverOrder`).
+- Importy: `sim/friends.js` ↔ `sim/economy.js` ↔ `sim/forge.js` / `sim/mine.js` tworzą cykl modułów ES — działa, bo
+  nic z nich nie jest wołane przy wczytywaniu modułu (tylko w funkcjach).
+
+### 9v.3. Ceny (`sim/economy.js`, `sim/forge.js`)
+
+- `sellPrice` — po hicie dnia, tęczy i Kwiaciarni: `sellBonus(state, place)` mnoży cenę przez `1 + percent / 100`
+  (tylko rośliny — rzeczy specjalne i łupy wychodzą z funkcji wcześniej; skrzynka sprzedaży — bez premii).
+- `upgradeCost(state, id, level)` — `costOf` z `money` po `discounted` przy zniżce w sklepie ulepszenia
+  (`UPGRADES[id].shop`); plony (`items`, `anyCategory`) bez zmian. Używa go `nextUpgrade` (więc `orderUpgrade` płaci
+  po zniżce) i `shopOffers`.
+- `shopOffers` — `discount = shopDiscount(state, shopId)`; oferty przedmiotów i ozdób z ceną > 0: `price` po zniżce,
+  `full` — cena bez zniżki; ulepszenia: `cost`/`price` z `upgradeCost`, `full` = `costOf(…).money` (gdy jest zniżka, a kwota jest dodatnia). `buy` liczy z `offer.price` — bez zmian w kodzie zakupu.
+- `sim/forge.js`: `withDiscount(state, cost)` (zniżka `kuznia`: `money` po zniżce, `full` — przed); `gearCost(id,
+state = null)`, `teaPrice(state)` → `{ price, full? }`, `nextPick` (koszt kilofa), `forgeGear`, `buyTea`,
+  `forgeOffers` (`tea: { price, full?, have }`, koszty rzeczy z `full`). Ruda w koszcie bez zmian.
+
+### 9v.4. Poranek (`sim/day.js`)
+
+W `morning` po pętli `LETTERS`: `events.push(...friendLetters(state))`, potem `refreshRequest(state)` — przy nowej
+prośbie zdarzenie `{ type: "request", id, who }`. Przed „utknięciem” (prezent Klementyny na koszt firmy).
+
+### 9v.5. Interfejs (`ui/texts.js`, `ui/sheets.js`, `ui/forge-sheets.js`, `ui/friends.js`, `main.js`)
+
+- `ui/texts.js`: `countsText(items)` („3 × Nawóz jakości, 2 × Herbatka z rumianku” — nazwy mikstur z `POTIONS`);
+  `friendLetterCards(events)` → lista kart `{ id, who, title, text, sign, gift, gain }` (tytuł „List od <dopełniacz>”, podpis „— <imię>”, `gift` — „W kopercie: … <miejsce>”) (miejsce: plecak — nic, skrzynia — „ — w skrzyni w domu (plecak był pełny)”, Skrzynia
+  górnicza — „ — czeka w Skrzyni górniczej”; osoby spoza katalogu pominięte); `requestText(state, request)` —
+  „Klementyna prosi o 3 × Cukinia (masz 1) — jeszcze 5 dni.” („jeszcze jutro.”, ostatni dzień — „ostatni dzień!”);
+  `requestMorningText(state, event)` — „Na tablicy ogłoszeń w Sowiogrodzie prośba od Klementyny: 3 × Cukinia.” (tylko
+  gdy prośba z zdarzenia wciąż wisi).
+- `ui/sheets.js`: eksporty `svgSpan(svg, className = "farma-svg")`, `strikeFull(node, full)` (przed tekstem ceny
+  `s.farma-price-full` z pełną ceną, `aria-label` „bez zniżki N”, i spacja), `perkNote(state, shopId, { sells })` —
+  `p.farma-note.farma-perk` z serduszkiem SVG i tekstem „Zniżka od Klementyny: 10% mniej Dziupaków — nagroda za
+  przyjaźń.” (`data-discount=<id>`) albo „Henio płaci Ci 5% więcej za plony — nagroda za przyjaźń.” (`data-bonus`).
+  - `morning`: po urodzinach — jedna linijka na nadawcę `li.farma-friend-letter-line[data-who]` (ikonka listu 28 px,
+    „Poczta: list od Klementyny!” albo „Poczta: 3 listy od Klementyny!” — `plural`), potem `li.farma-request-line[data-request]` (serduszko, `requestMorningText`); pod kartami listów Wujka — `article.farma-letter.is-friend` z `data-friend-letter=<id>`: `h3.farma-letter-title` (ikonka listu + tytuł), treść, `p.farma-letter-sign`,
+    `p.farma-gift` („W kopercie: …”) i `p.farma-gift.farma-letter-gain`.
+  - `store` (pod „Masz: …”) i `florist` (nad sadzonkami) — `perkNote`; cena — `strikeFull(price, offer.full)` (nie przy
+    rzeczach posiadanych, zamówionych ani na najwyższym poziomie); `market` — `perkNote(state, "targ", { sells: true })`.
+  - `board`: nad zamówieniami `div.farma-request[data-request][data-who]` — `p.farma-request-title` (serduszko +
+    „Prośba od przyjaciela — Koza Klementyna”) i wiersz `li.farma-item`: obrazek rzeczy, `requestText`, `145 Dziupaków + 1 serduszko Rangi + 3 płatki przyjaźni`, przycisk główny „Oddaj” `[data-request-give]` → `deliverRequest`;
+    sukces — komunikat „Klementyna: „Dziękuję, Sówko!” +145 Dziupaków · +3 płatki przyjaźni” (awans — jak przy
+    zamówieniu), dźwięk „dzwonek”; błąd — `reasonText` („brak-rzeczy”: „Jeszcze masz za mało — zbierz resztę i wróć do
+    tablicy.”, „brak-prosby”: „Tej prośby już nie ma na tablicy.” — `config.js`).
+- `ui/forge-sheets.js`: `perkNote(state, "kuznia")` pod „Masz: …”; `row` przyjmuje `full` (przekreślone Dziupaki
+  przed kosztem) i `prefix` (kilof: „Teraz: Stary kilof Wujka Romana. ” przed przekreśleniem).
+- `ui/friends.js`: `thresholdNote(id, result)` (`p.farma-note.farma-threshold` w rozmowie i po prezencie, zamiast
+  dawnego „listy od przyjaciół już wkrótce!”): próg z listem — „Jutro rano list od Poli — nagroda za przyjaźń!”, inaczej
+  „Pola ma dla Ciebie nagrodę za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!”; `perksText(state, id)` — „Masz:
+  List z podziękowaniem i prezentem · Zniżka 10% — Kozi Sklepik · Prośby przyjaciół na tablicy ogłoszeń”
+  (`span.farma-note.farma-friend-perks` w kafelku księgi, nad „Przy N kwiatkach: …”).
+- `main.js`: skrzynka na listy otwiera Poranek także przy `friendLetter` („…Listy od Wujka Romana i od przyjaciół
+  przychodzą rano.”); haki testów `befriend(id, petals)` (płatki jak z rozmów, `refresh`), `board()`, `shop(id)` (`targ`
+  — `openMarket`, inne — `openShop`; → czy arkusz otwarty).
+
+### 9v.6. Zapis (`state.js`)
+
+`defaultState().town` ma `request: null` i `requestDay: 0`; `emptyStats` — `requests: 0`. `loadState`: `town.request`
+zostaje, gdy `validRequest` (obiekt, `id`/`who`/`item` — napisy, `count`, `reward`, `hearts`, `petals`, `day`, `until`
+— liczby ≥ 0), inaczej null; `requestDay` — `count`. Stare zapisy — bez prośby, `requestDay` 0.
+
+### 9v.7. Style (`style.css`)
+
+`.farma-letter.is-friend` (tło `#fff6fa`, wewnętrzna ramka 2 px `#ff9fb2`), `.farma-letter-title` (flex, odstęp 6 px,
+środek), `.farma-letter-sign` (margines 4 px u góry, do prawej, kursywa, 0,85), `.farma-letter-gain` (`#b23a64`),
+`.farma-perk` (flex, odstęp 6 px, wypełnienie 6 × 10 px, zaokrąglenie 12 px, tło `#fff0f5`, pełna widoczność,
+pogrubiony), `.farma-price-full` (0,6, zwykła grubość), `.farma-request` (margines 10 px pod spodem, wypełnienie
+8 / 10 / 2 px, zaokrąglenie 16 px, tło `#fff6fa`, ramka 2 px `#ff9fb2`), `.farma-request-title` (flex, odstęp 6 px,
+pogrubiony, margines 4 px pod spodem), `.farma-request .farma-items` (bez marginesu).
+
+### 9v.8. Testy
+
+- `tests/unit/farma-przyjaznie-nagrody.test.mjs` (8 testów): listy 2 / 4 / 6 raz, prezent do plecaka / skrzyni /
+  Skrzyni górniczej, 8 i 10 czekają, Poranek z nocy (Flora — Pilea, drugi raz nic); zniżka tylko od listu, tylko w tym
+  sklepie, zakup po zniżce, minimum 1; ulepszenia w Stolarni (plony bez zmian), Warsztat 250 → 225, Kuźnia (kucie,
+  kilof, herbatka; ruda bez zmian), Henio +5% tylko w porcie i tylko za plony; prośby (po liście 6, ulubione / lubiane,
+  nigdy nielubiane, najwyżej jedna, oddanie dowolnej jakości: Dziupaki, serce, +3 płatki, licznik, tydzień przerwy,
+  wygasanie i nowa tego ranka); zasięg kopalni (rekord 0 — nic, strefy, kilof), ruda z plecaka i skrzyni, determinizm;
+  kolejność w Poranku; teksty (karty, listy każdego progu bez emoji i niespodzianek, `thresholdNote`, `perksText`,
+  `requestText`, `requestMorningText`); zapis (`validRequest`, stare zapisy).
+- E2E `farma-przyjaznie.spec.js` (+1 test, 5 telefonów): Ranga 3, dzień 40, 30 płatków u Klementyny → Kozi Sklepik
+  bez zniżki; sen → „Poczta: 3 listy od Klementyny!”, 3 karty („W kopercie: 3 × Nawóz jakości”, zniżka, prośby),
+  linijka prośby, 3 nawozy w plecaku; sklep — notka, „40” przekreślone, „36 Dziupaków”, zakup −36; tablica — karteczka
+  Klementyny, za mało — komunikat, po zebraniu — „Dziękuję, Sówko!”, Dziupaki, serce, +3 płatki; zapis
+  (`requestDay` 41 w bazie, `got`, `stats.requests` po ponownym otwarciu).
+
+### 9v.9. Odstępstwa od Analizy 9
+
+- Zniżka Oli obejmuje wszystko za Dziupaki w Przytulnym Gniazdku (ozdoby i meble: plecak, pasek, skrzynia), nie tylko
+  ozdoby — jedna prosta zasada: „10% mniej Dziupaków u tej osoby”.
+- Zniżka działa od listu (rano po progu), nie od samego progu — tak jak „nagroda przychodzi listem”.
+- „Raz w tygodniu” to przerwa 7 dni od poprzedniej prośby (gra nie ma dni tygodnia); pierwsza prośba przychodzi tego
+  samego ranka co list za 6 kwiatków, a niezrobiona znika po tygodniu.
+- „Osiągalne” rudy i kryształy liczone są ze stref kopalni do rekordu głębokości i siły kilofa; łupy z Ciemnego Lasu,
+  Górskiej Groty i Lochów — jeszcze nie (prośby o rudę i kryształy, jak w analizie).
+- Kilka listów od jednej osoby tego samego ranka (np. po festynie) — jedna linijka „Poczta: 2 listy od …!”, a pod nią
+  wszystkie karty.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -4248,7 +4409,7 @@ zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `fe
 gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
 **Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
 (2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t; P3 — prezenty i urodziny
-(2026-12-07), rozdz. 9u**; dalej P4a/P4b — nagrody,
+(2026-12-07), rozdz. 9u; P4a — nagrody za 2 / 4 / 6 kwiatków (2026-12-07), rozdz. 9v**; dalej P4b — nagrody za 8 i 10,
 P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).

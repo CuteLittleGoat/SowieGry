@@ -2,16 +2,18 @@
 // „Kończysz dzień?”, opis kafelka po przytrzymaniu i jednolinijkowa podpowiedź nad paskiem. Wszystko po polsku, prostym
 // językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
-import { FRIENDS } from "../data/friends.js";
+import { FRIEND_LETTERS } from "../data/dialogues.js";
+import { FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { itemInfo } from "../data/items.js";
 import { letterById } from "../data/letters.js";
+import { POTIONS } from "../data/mine.js";
 import { plantById, stageOf } from "../data/plants.js";
 import { UPGRADES } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
-import { birthdayFriends, giftedToday, upcomingBirthdays } from "../sim/friends.js";
+import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
@@ -48,6 +50,60 @@ export function birthdayLines(state) {
     text: `Jutro urodziny ma ${FRIENDS[id].name} — przygotuj prezent!`,
   }));
   return [...today, ...tomorrow];
+}
+
+/** Nazwa rzeczy: z plecaka (data/items.js) albo mikstura ze Skrzyni górniczej (Herbatka z rumianku). */
+const thingName = (key) => POTIONS[key]?.name || itemInfo(key).name;
+
+/** „5 × Sałata, 2 × Herbatka z rumianku”. */
+export const countsText = (items) =>
+  Object.entries(items || {})
+    .map(([key, amount]) => `${amount} × ${thingName(key)}`)
+    .join(", ");
+
+const LETTER_PLACE = Object.freeze({
+  plecak: "",
+  skrzynia: " — w skrzyni w domu (plecak był pełny)",
+  gornicza: " — czeka w Skrzyni górniczej",
+});
+
+/**
+ * Listy od przyjaciół w karcie „Poranek” (etap 3, P4a) ze zdarzeń `friendLetter`: tytuł „List od Klementyny”, treść
+ * (data/dialogues.js, `FRIEND_LETTERS`), podpis, „W kopercie: …” (gdzie leży) i co od dziś działa (`gain`).
+ * → [{ id, who, title, text, sign, gift, gain }].
+ */
+export function friendLetterCards(events) {
+  const cards = [];
+  for (const event of events || []) {
+    if (event.type !== "friendLetter" || !FRIENDS[event.who]) continue;
+    const letter = FRIEND_LETTERS[event.who]?.[event.threshold];
+    const gift = countsText(event.items);
+    cards.push({
+      id: event.id,
+      who: event.who,
+      title: `List od ${FRIEND_GENITIVE[event.who] || FRIENDS[event.who].short}`,
+      text: letter?.text || "Dziękuję za naszą przyjaźń!",
+      sign: `— ${FRIENDS[event.who].short}`,
+      gift: gift ? `W kopercie: ${gift}${LETTER_PLACE[event.where] || ""}` : "",
+      gain: letter?.gain || "",
+    });
+  }
+  return cards;
+}
+
+/** Prośba z tablicy jednym zdaniem: „Klementyna prosi o 3 × Cukinia (masz 1) — do 47. dnia (jeszcze 5 dni).” */
+export function requestText(state, request = state.town.request) {
+  if (!request || !FRIENDS[request.who]) return "";
+  const left = request.until - state.day;
+  const when = left <= 0 ? "ostatni dzień!" : left === 1 ? "jeszcze jutro." : `jeszcze ${left} dni.`;
+  return `${FRIENDS[request.who].short} prosi o ${request.count} × ${itemInfo(request.item).name} (masz ${requestHave(state, request)}) — ${when}`;
+}
+
+/** Linijka Poranka o nowej prośbie (zdarzenie `request`): „Na tablicy ogłoszeń prośba od Klementyny: 3 × Cukinia.” */
+export function requestMorningText(state, event) {
+  const request = state.town.request;
+  if (!request || request.id !== event.id || !FRIENDS[request.who]) return "";
+  return `Na tablicy ogłoszeń w Sowiogrodzie prośba od ${FRIEND_GENITIVE[request.who]}: ${request.count} × ${itemInfo(request.item).name}.`;
 }
 
 /** „Najbliższe urodziny: …” pod kalendarzem w chatce (etap P3) — dwie najbliższe; pusty, gdy Sówka nikogo nie zna. */

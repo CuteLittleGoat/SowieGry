@@ -37,7 +37,7 @@ import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
 import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
-import { festivalPetals, orderPetals } from "./friends.js";
+import { discounted, festivalPetals, orderPetals, sellBonus, shopDiscount } from "./friends.js";
 
 // ---------- Ranga Miasteczka ----------
 
@@ -127,6 +127,9 @@ export function sellPrice(state, key, place = "targ") {
   if (place === "targ" && state.market?.hit === entry.id) price *= PRICES.hit;
   if (place === "targ" && state.weather.today === "tecza") price *= PRICES.rainbow;
   if (place === "kwiaciarnia") price *= PRICES.florist;
+  // Etap 3 (P4a): przyjaciel płaci więcej za plony (Henio w porcie — +5% po liście za 4 kwiatki).
+  const bonus = sellBonus(state, place);
+  if (bonus) price *= 1 + bonus.percent / 100;
   return Math.max(1, Math.round(price));
 }
 
@@ -309,7 +312,17 @@ export function upgradeAvailable(state, id) {
 export function nextUpgrade(state, id) {
   const level = levelOf(state, id);
   if (level >= maxLevel(id) || pendingLevel(state, id) !== null) return null;
-  return { id, level: level + 1, cost: costOf(id, level + 1) };
+  return { id, level: level + 1, cost: upgradeCost(state, id, level + 1) };
+}
+
+/**
+ * Koszt poziomu ulepszenia ze zniżką przyjaciela w jego sklepie (etap 3, P4a: Pola — Warsztat, Bartek — Stolarnia,
+ * Ola — Przytulne Gniazdko): 10% mniej Dziupaków, plony bez zmian. → { money, items?, anyCategory? }.
+ */
+export function upgradeCost(state, id, level) {
+  const cost = costOf(id, level);
+  const discount = shopDiscount(state, UPGRADES[id]?.shop);
+  return discount ? { ...cost, money: discounted(cost.money || 0, discount) } : cost;
 }
 
 /**
@@ -371,6 +384,10 @@ function seedOffers(state) {
 export function shopOffers(state, shopId) {
   if (!shopOpen(state, shopId)) return [];
   const offers = [];
+  // Etap 3 (P4a): zniżka przyjaciela w jego sklepie — `price` po zniżce, `full` — cena bez zniżki (do przekreślenia).
+  const discount = shopDiscount(state, shopId);
+  const priced = (offer) =>
+    discount && offer.price > 0 ? { ...offer, price: discounted(offer.price, discount), full: offer.price } : offer;
   if (shopId === "kozy") {
     offers.push(...seedOffers(state));
     for (const [id, info] of Object.entries(FERTILIZERS)) {
@@ -421,19 +438,21 @@ export function shopOffers(state, shopId) {
     const level = levelOf(state, id);
     const pending = pendingLevel(state, id);
     const target = pending ?? Math.min(maxLevel(id), level + 1);
+    const open = target > level && pending === null;
     offers.push({
       key: `ulepszenie:${id}`,
       id,
       name: upgradeName(id, target),
       kind: "upgrade",
       level: target,
-      cost: target > level && pending === null ? costOf(id, target) : null,
-      price: target > level && pending === null ? costOf(id, target).money : null,
+      cost: open ? upgradeCost(state, id, target) : null,
+      price: open ? upgradeCost(state, id, target).money : null,
+      ...(open && discount && costOf(id, target).money > 0 ? { full: costOf(id, target).money } : {}),
       pending: pending !== null,
       max: level >= maxLevel(id),
     });
   }
-  return offers;
+  return offers.map((offer) => (offer.kind === "upgrade" ? offer : priced(offer)));
 }
 
 /** Nazwa ulepszenia na poziomie `level` („Miedziana konewka”, „Pole 6 × 4”, „Duży pokój”…). */
@@ -526,8 +545,11 @@ export function setDecor(state, key) {
 
 // ---------- Zamówienia z tablicy ----------
 
-/** Rośliny, które da się teraz wyhodować (do zamówień): pole i ogród tej pory roku albo szklarnia. */
-function orderable(state) {
+/**
+ * Rośliny, które da się teraz wyhodować (do zamówień z tablicy i do próśb przyjaciół): pole i ogród tej pory roku
+ * albo szklarnia (po naprawie).
+ */
+export function orderablePlants(state) {
   const season = seasonOf(state.day);
   return state.town.unlocked
     .map(plantById)
@@ -541,7 +563,7 @@ function orderable(state) {
 
 /** Nowe zamówienie z ziarnem: klient, plon, liczba (3 + ranga + 0–2), nagroda 1,6 × wartość i 1–2 serduszka. */
 export function makeOrder(state, rng) {
-  const options = orderable(state);
+  const options = orderablePlants(state);
   if (!options.length) return null;
   const entry = rng.pick(options.sort((a, b) => a.id.localeCompare(b.id)));
   const customer = rng.pick(CUSTOMERS);

@@ -71,17 +71,17 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 
 ## Sterowanie
 
-| Gest                                                                                                                                              | Co robi                                                                                                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Stuknij kafelek**                                                                                                                               | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.                                                   |
-| **Przeciągnij palcem po grządkach**                                                                                                               | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje.                                           |
-| **Stuknij gołębia albo dziki**                                                                                                                    | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                                                                       |
-| **Stuknij mieszkańca** na ulicy Sowiogrodu (albo Henia w wodzie)                                                                                  | rozmowa — 1 płatek przyjaźni za pierwszą rozmowę dnia; z rozmowy „Daj prezent”                                                                                                                                                                       |
-| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy wujka), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                                                            |
-| **Przytrzymaj kafelek**                                                                                                                           | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach). **Wykopać roślinę** można też tak: wybierz **motykę** na pasku i stuknij roślinę |
-| **Stuknij narzędzie na pasku**                                                                                                                    | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                                                                     |
-| **Stuknij nasiona na pasku**                                                                                                                      | te nasiona będą siane                                                                                                                                                                                                                                |
-| **Plecak**                                                                                                                                        | rzeczy w grupach (nasiona, plony, kwiaty, nawozy, urządzenia, specjalne); „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                                                                |
+| Gest                                                                                                                                                           | Co robi                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stuknij kafelek**                                                                                                                                            | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.                                                   |
+| **Przeciągnij palcem po grządkach**                                                                                                                            | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje.                                           |
+| **Stuknij gołębia albo dziki**                                                                                                                                 | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                                                                       |
+| **Stuknij mieszkańca** na ulicy Sowiogrodu (albo Henia w wodzie)                                                                                               | rozmowa — 1 płatek przyjaźni za pierwszą rozmowę dnia; z rozmowy „Daj prezent”                                                                                                                                                                       |
+| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy wujka i przyjaciół), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                                                            |
+| **Przytrzymaj kafelek**                                                                                                                                        | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach). **Wykopać roślinę** można też tak: wybierz **motykę** na pasku i stuknij roślinę |
+| **Stuknij narzędzie na pasku**                                                                                                                                 | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                                                                     |
+| **Stuknij nasiona na pasku**                                                                                                                                   | te nasiona będą siane                                                                                                                                                                                                                                |
+| **Plecak**                                                                                                                                                     | rzeczy w grupach (nasiona, plony, kwiaty, nawozy, urządzenia, specjalne); „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                                                                |
 
 **Gdzie Sówka ląduje:** tylko na grządkach, trawie i ścieżkach. Na dachu domu czy szklarni, na studni, skrzynkach,
 drzewach, w lesie i na płocie — nie. Stuknięcie w ścianę domu albo drzewo: Sówka siada na najbliższym wolnym kafelku
@@ -332,7 +332,7 @@ po farmie. Przed otwartymi sklepami, tuż obok drzwi, stoją na bruku mieszkańc
 zamyka). **Stuknij mieszkańca** — Sówka podleci obok i zacznie się rozmowa (rozdział „Przyjaźnie z mieszkańcami”
 niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Na końcu ulicy
 **port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
-„Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń**.
+„Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń** (tam też prośby przyjaciół).
 
 - **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy. Po zakupie („Kup” albo „×5”) gra pisze
   „Kupione: 5 × … — w plecaku”, przy towarze widać, ile już masz w plecaku, a kupione nasiona od razu są wybrane na pasku.
@@ -425,9 +425,31 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
   poznasz (np. „Poznasz ją, gdy otworzy się Kwiaciarnia Płomykówki (Ranga Miasteczka 2)”).
 - **Płatki zbiera się też za:** każde zrealizowane zamówienie z tablicy ogłoszeń (+1 płatek u osoby, która prosiła)
   i udział w festynie (+3 płatki u gospodarza festynu).
-- **Wkrótce:** listy z nagrodami za kolejne progi przyjaźni (prezenty, zniżki w sklepach, prośby przyjaciół, odwiedziny
-  na farmie i wyjątkowe nagrody). Płatki zebrane już teraz nie przepadną — nagrody za osiągnięte progi przyjdą, gdy
-  listy się otworzą.
+- **Nagrody za przyjaźń** (od 7 grudnia 2026) — przy **2, 4 i 6 kwiatkach** przyjaciel przysyła **rano list** (karta
+  **„Poranek”**: „Poczta: list od Klementyny!”, a pod nią sam list z podpisem; dzisiejsze listy można przeczytać jeszcze
+  raz w **skrzynce na listy** przy domu). Gdy zdobędziesz nowy kwiatek, okienko rozmowy albo prezentu zapowiada: „Jutro
+  rano list od …!”.
+  - **2 kwiatki — list z podziękowaniem i prezentem:** Klementyna — 3 × Nawóz jakości, Henio — 2 × Złoty nawóz, Pola —
+    Zraszacz, Bartek — 5 × Ziemia, która trzyma wodę, Flora — sadzonka Pilei, Ola — 2 × Tęczowy nawóz, Bogna —
+    2 herbatki z rumianku (czekają w **Skrzyni górniczej**), kózki — 2 × Nawóz jakości. Prezent trafia do plecaka, a gdy
+    plecak jest pełny — do skrzyni w domu.
+  - **4 kwiatki — zniżka 10%** w sklepie tej osoby (płacisz mniej Dziupaków; plony i ruda w cenie się nie zmieniają):
+    Klementyna — nasiona i nawozy, Pola — wszystko w Warsztacie, Bartek — rozbudowy w Stolarni, Flora — sadzonki
+    w Kwiaciarni, Ola — ozdoby i meble w Przytulnym Gniazdku, Bogna — kucie, kilof i herbatka w Kuźni. W sklepie stoi
+    różowa notka z serduszkiem („Zniżka od Klementyny: 10% mniej Dziupaków”), a przy towarach — przekreślona stara cena
+    i nowa. **Henio** zamiast zniżki **płaci Ci w porcie 5% więcej za plony**. Kózki przysyłają drugi list z Tęczowym
+    nawozem.
+  - **6 kwiatków — prośby przyjaciół:** na **tablicy ogłoszeń** nad zamówieniami pojawia się różowa karteczka **„Prośba
+    od przyjaciela”** — ktoś, z kim masz co najmniej 6 kwiatków, prosi o 1–3 sztuki czegoś, co lubi: plonu, który
+    teraz da się wyhodować, a Bogna, Pola, Henio czy Ola — czasem rudy albo kryształu z kopalni (tylko takiego, do
+    którego już docierasz). Karteczka pokazuje, ile już masz i ile dni jeszcze wisi (tydzień). Stuknij **„Oddaj”**, gdy
+    masz wszystko — dostaniesz sporo Dziupaków, **serduszko Rangi** i **+3 płatki przyjaźni**. Rudę i kryształy można
+    oddać także ze skrzyni w domu. Na tablicy jest zawsze najwyżej jedna prośba, a nowa przychodzi najwcześniej tydzień
+    po poprzedniej (Poranek o niej przypomina).
+  - W księdze „Przyjaciele” przy każdej osobie widać, co już masz („Masz: List z podziękowaniem i prezentem · Zniżka
+    10% — Kozi Sklepik · …”) i co czeka przy następnym progu.
+- **Wkrótce:** nagrody za 8 i 10 kwiatków (odwiedziny na farmie i wyjątkowe nagrody). Płatki zebrane już teraz nie
+  przepadną — nagrody za osiągnięte progi przyjdą, gdy się otworzą.
 
 ## Plecak i skrzynia
 

@@ -1248,3 +1248,18 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - **Urodziny:** karta „Poranek” mówi „Jutro urodziny ma … — przygotuj prezent!” i „Dziś urodziny ma …”, podpowiedź
   na ulicy przypomina o prezencie, a **kalendarz w chatce** ma baloniki na dniach urodzin i „Najbliższe urodziny: …”.
 - Następny etap: P4a — listy z nagrodami za 2 / 4 / 6 kwiatków (prezenty, zniżki, prośby przyjaciół).
+
+**2026-12-07 (Sowia Farma — etap 3, P4a: nagrody za 2 / 4 / 6 kwiatków):**
+- **Listy od przyjaciół:** za 2, 4 i 6 kwiatków przyjaciel przysyła rano list (karta „Poranek”: „Poczta: list od
+  Klementyny!”, pod nią list z podpisem; dzisiejsze listy — też w skrzynce na listy). Za 2 kwiatki — prezent (np.
+  Klementyna 3 × Nawóz jakości, Pola — Zraszacz, Bogna — 2 herbatki do Skrzyni górniczej). Po nowym kwiatku rozmowa
+  i prezent zapowiadają: „Jutro rano list od …!”.
+- **Zniżki (4 kwiatki):** 10% mniej Dziupaków w sklepie tej osoby (Kozi Sklepik, Warsztat, Stolarnia, Kwiaciarnia,
+  Przytulne Gniazdko, Kuźnia; plony i ruda w cenie bez zmian) — w sklepie różowa notka z serduszkiem i przekreślona
+  stara cena. **Henio płaci 5% więcej za plony w porcie.** Kózki przysyłają drugi list z Tęczowym nawozem.
+- **Prośby przyjaciół (6 kwiatków):** na tablicy ogłoszeń różowa karteczka „Prośba od przyjaciela” — 1–3 sztuki
+  czegoś, co ta osoba lubi i co da się teraz zdobyć (plon tej pory roku, ruda albo kryształ z odwiedzonych stref
+  kopalni); wisi tydzień, najwyżej jedna naraz, nowa najwcześniej po tygodniu. Nagroda: Dziupaki, serduszko Rangi
+  i +3 płatki.
+- Księga „Przyjaciele” pokazuje, co już masz („Masz: …”). Nagrody za 8 i 10 kwiatków czekają (P4b) — nic nie ginie.
+- Następny etap: P4b — odwiedziny na farmie i wyjątkowe nagrody (w tym Wózek dostawczy Bartka).

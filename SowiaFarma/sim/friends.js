@@ -23,14 +23,19 @@ import {
   MAX_PETALS,
   PETALS,
   PETALS_PER_FLOWER,
+  REQUEST,
+  REQUEST_VALUE,
   THRESHOLDS,
   UNIVERSAL,
 } from "../data/friends.js";
 import { MINE_ITEMS, SPECIALS } from "../data/items.js";
+import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
 import { plantById } from "../data/plants.js";
 import { GOAT_SPOTS, NPC_SPOTS, TOWN } from "../data/town.js";
-import { countOf, takeFrom } from "./bag.js";
-import { shopOpen } from "./economy.js";
+import { countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
+import { mineOpen, orderablePlants, rank, refreshUnlocks, shopOpen } from "./economy.js";
+import { TEA_MAX } from "./forge.js";
+import { mineOf } from "./mine.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -312,6 +317,183 @@ export function claimReward(state, id) {
   if (entry.got.includes(id)) return false;
   entry.got = [...entry.got, id];
   return true;
+}
+
+/** Czy nagroda za próg jest już odebrana (list przyszedł rano). */
+export const hasReward = (state, who, threshold) =>
+  (state.friends?.[who]?.got || []).includes(rewardId(who, threshold));
+
+// ---------- Nagrody 2 / 4 / 6 (etap P4a): listy, zniżki, prośby ----------
+
+/** Nagrody, które przychodzą listem od P4a; 8 i 10 kwiatków (P4b) czekają w `rewardsDue` „z zaległością”. */
+export const LETTER_KINDS = Object.freeze(["list", "znizka", "prosby"]);
+
+/** Rzeczy z listu: do Skrzyni górniczej (`chest: "gornicza"`) albo do plecaka (pełny — do skrzyni w domu). → gdzie. */
+function letterItems(state, reward) {
+  let where = "plecak";
+  for (const [key, amount] of Object.entries(reward.items || {})) {
+    if (reward.chest === "gornicza") {
+      const stash = mineOf(state).stash;
+      stash[key] = Math.min(TEA_MAX, (stash[key] || 0) + amount);
+      where = "gornicza";
+    } else if (deliver(state, key, amount) === "skrzynia") where = "skrzynia";
+  }
+  return where;
+}
+
+/**
+ * Rano (sim/day.js): listy od przyjaciół za osiągnięte progi 2 / 4 / 6 kwiatków — każdy raz w całej grze (`got`),
+ * w kolejności katalogu. → zdarzenia { type: "friendLetter", id, who, threshold, kind, items?, where? } do Poranka.
+ */
+export function friendLetters(state) {
+  const events = [];
+  for (const due of rewardsDue(state)) {
+    if (!LETTER_KINDS.includes(due.reward.kind) || !claimReward(state, due.id)) continue;
+    const event = { type: "friendLetter", id: due.id, who: due.who, threshold: due.threshold, kind: due.reward.kind };
+    if (due.reward.kind === "list") {
+      event.items = { ...due.reward.items };
+      event.where = letterItems(state, due.reward);
+    }
+    events.push(event);
+  }
+  return events;
+}
+
+/** Nagroda za 4 kwiatki (zniżka) spełniająca warunek, już odebrana listem. → { who, percent } albo null. */
+function perk(state, test) {
+  for (const who of FRIEND_IDS) {
+    const reward = FRIENDS[who].rewards?.[4];
+    if (reward?.kind === "znizka" && test(reward) && hasReward(state, who, 4)) return { who, percent: reward.percent };
+  }
+  return null;
+}
+
+/** Zniżka w sklepie przyjaciela (10% za Dziupaki — plony i ruda w koszcie bez zmian). → { who, percent } albo null. */
+export const shopDiscount = (state, shopId) => perk(state, (reward) => !reward.sells && reward.shop === shopId);
+
+/** Lepsza cena za plony u przyjaciela (Henio w porcie: +5%). → { who, percent } albo null. */
+export const sellBonus = (state, place) => perk(state, (reward) => Boolean(reward.sells) && reward.shop === place);
+
+/** Cena po zniżce: pełne Dziupaki (zaokrąglenie), co najmniej 1; bez zniżki — bez zmian. */
+export const discounted = (price, discount) =>
+  discount && price > 0 ? Math.max(1, Math.round((price * (100 - discount.percent)) / 100)) : price;
+
+/**
+ * Rudy i kryształy w zasięgu Sówki: ze stref kopalni do rekordu głębokości (strefa co 10 poziomów), które rozbije jej
+ * kilof. Przed pierwszą wyprawą (rekord 0) albo przed otwarciem kopalni — nic. → klucze (posortowane).
+ */
+export function mineReach(state) {
+  const mine = state.adventure?.mine;
+  if (!mineOpen(state) || !(mine?.best > 0)) return [];
+  const zones = ZONES.slice(0, Math.min(ZONES.length, Math.floor(mine.best / ZONE_LEVELS) + 1));
+  const keys = new Set();
+  for (const zone of zones) {
+    for (const rock of Object.keys(zone.rocks)) {
+      const info = ROCKS[rock];
+      if (info?.drop && REQUEST_VALUE[info.drop] && (info.pick || 0) <= (mine.pick || 0)) keys.add(info.drop);
+    }
+  }
+  return [...keys].sort();
+}
+
+/**
+ * O co osoba może teraz poprosić: rzeczy z jej ulubionych i lubianych (nigdy niespodzianka ani nielubiane), które
+ * da się zdobyć — plony z tablicy zamówień (pole i ogród tej pory roku, szklarnia po naprawie) i rudy / kryształy
+ * w zasięgu. → klucze (posortowane).
+ */
+export function requestOptions(state, who) {
+  if (!FRIENDS[who]) return [];
+  const pool = [...orderablePlants(state).map((entry) => `plon:${entry.id}`), ...mineReach(state)];
+  return pool.filter((key) => ["loved", "liked"].includes(reactionOf(who, key))).sort();
+}
+
+/** Wartość jednej sztuki do nagrody za prośbę: plon — cena bazowa, ruda i kryształ — `REQUEST_VALUE`. */
+export const requestValue = (key) => REQUEST_VALUE[key] ?? plantById(String(key).split(":")[1])?.sell ?? 0;
+
+/** Kto może poprosić: osoby po liście za 6 kwiatków, które mają dziś o co (kolejność katalogu). */
+export const requestFriends = (state) =>
+  FRIEND_IDS.filter((who) => hasReward(state, who, 6) && requestOptions(state, who).length > 0);
+
+/** Nowa prośba z ziarnem: osoba, rzecz, 1–3 sztuki, nagroda 2,5 × wartość (co najmniej 30, pełne piątki). */
+export function makeRequest(state, rng) {
+  const people = requestFriends(state);
+  if (!people.length) return null;
+  const who = rng.pick(people);
+  const item = rng.pick(requestOptions(state, who));
+  const amount = rng.int(REQUEST.min, REQUEST.max);
+  const reward = Math.max(REQUEST.minReward, Math.round((requestValue(item) * amount * REQUEST.multiplier) / 5) * 5);
+  return {
+    id: `p${state.day}`,
+    who,
+    item,
+    count: amount,
+    reward,
+    hearts: REQUEST.hearts,
+    petals: REQUEST.petals,
+    day: state.day,
+    until: state.day + REQUEST.days - 1,
+  };
+}
+
+/**
+ * Rano (sim/day.js, po listach): prośba po terminie znika, nowa przychodzi najwcześniej `REQUEST.every` dni po
+ * poprzedniej (pierwsza — od razu), najwyżej jedna naraz (`state.town.request`, dzień ostatniej — `requestDay`).
+ * → { added, expired } (prośby albo null).
+ */
+export function refreshRequest(state) {
+  const town = state.town;
+  let expired = null;
+  if (town.request && !(town.request.until >= state.day)) {
+    expired = town.request;
+    town.request = null;
+  }
+  let added = null;
+  if (!town.request && (!town.requestDay || state.day >= town.requestDay + REQUEST.every)) {
+    added = makeRequest(state, createRng(`farma:${state.seed}:${state.day}:prosba`));
+    if (added) {
+      town.request = added;
+      town.requestDay = state.day;
+    }
+  }
+  return { added, expired };
+}
+
+const fromMine = (key) => !String(key).startsWith("plon:");
+
+/** Ile sztuk z prośby Sówka ma: plony — w plecaku (dowolna jakość), ruda i kryształy — w plecaku i w skrzyni w domu. */
+export function requestHave(state, request = state.town.request) {
+  if (!request) return 0;
+  const bag = countAnyQuality(state.bag, request.item);
+  return fromMine(request.item) ? bag + countAnyQuality(state.chest || {}, request.item) : bag;
+}
+
+/**
+ * Oddanie rzeczy z prośby (tablica ogłoszeń): Dziupaki, serduszko Rangi, płatki przyjaźni; ruda i kryształy najpierw
+ * z plecaka, resztę ze skrzyni w domu. → { ok, reward, hearts, friend, rankUp, unlocked } albo { ok: false, reason }.
+ */
+export function deliverRequest(state) {
+  const request = state.town.request;
+  if (!request) return { ok: false, reason: "brak-prosby" };
+  if (requestHave(state, request) < request.count) return { ok: false, reason: "brak-rzeczy" };
+  const before = rank(state);
+  const fromBag = Math.min(request.count, countAnyQuality(state.bag, request.item));
+  if (fromBag > 0) takeAnyQuality(state.bag, request.item, fromBag);
+  if (request.count > fromBag) takeAnyQuality(state.chest, request.item, request.count - fromBag);
+  state.money += request.reward;
+  state.stats.earned += request.reward;
+  state.stats.requests = count(state.stats.requests) + 1;
+  state.town.hearts += request.hearts;
+  state.town.request = null;
+  const friend = befriend(state, request.who, request.petals, "prosba");
+  const after = rank(state);
+  return {
+    ok: true,
+    reward: request.reward,
+    hearts: request.hearts,
+    friend,
+    rankUp: after > before ? after : null,
+    unlocked: refreshUnlocks(state),
+  };
 }
 
 /** Listki do Sowiego Drzewka: 1 za każdy osiągnięty próg (2 / 4 / 6 / 8 / 10 kwiatków) u każdego przyjaciela. */

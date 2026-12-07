@@ -322,3 +322,95 @@ test("urodziny P3: Poranek, balonik nad solenizantką, prezent podwójnie, kalen
   );
   expect(errors).toEqual([]);
 });
+
+test("nagrody P4a: listy od przyjaciół w Poranku, zniżka w Kozim Sklepiku, prośba przyjaciela z tablicy, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(15);
+    F.setDay(40);
+    F.setMoney(5000);
+    // 6 kwiatków przyjaźni z Klementyną (30 płatków) — listy przyjdą jutro rano.
+    F.befriend("klementyna", 30);
+  });
+  const sheet = page.locator(".farma-sheet");
+  // Przed listem — bez zniżki.
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  await expect(sheet.getByRole("heading", { name: "Kozi Sklepik" })).toBeVisible();
+  await expect(sheet.locator(".farma-perk")).toHaveCount(0);
+  await expect(sheet.locator(".farma-price-full")).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Poranek: jedna linijka „Poczta: 3 listy od Klementyny!”, trzy listy (prezent, zniżka, prośby) i prośba na tablicy.
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('.farma-friend-letter-line[data-who="klementyna"]')).toHaveText(
+    "Poczta: 3 listy od Klementyny!",
+  );
+  await expect(sheet.locator(".farma-letter.is-friend")).toHaveCount(3);
+  const gift = sheet.locator('.farma-letter.is-friend[data-friend-letter="klementyna:2"]');
+  await expect(gift.locator("h3")).toHaveText("List od Klementyny");
+  await expect(gift.locator(".farma-gift")).toHaveText("W kopercie: 3 × Nawóz jakości");
+  await expect(sheet.locator('[data-friend-letter="klementyna:4"] .farma-letter-gain')).toContainText(
+    "Zniżka 10% w Kozim Sklepiku",
+  );
+  await expect(sheet.locator('[data-friend-letter="klementyna:6"] .farma-letter-gain')).toContainText(
+    "prośby przyjaciół",
+  );
+  await expect(sheet.locator(".farma-request-line")).toContainText("prośba od Klementyny");
+  expect(await farm(page, () => window.SowiaFarma.state().bag["nawoz:jakosc"])).toBe(3);
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+
+  // Kozi Sklepik: notka o zniżce, przekreślona cena, zakup za cenę po zniżce.
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  await expect(sheet.locator('.farma-perk[data-discount="klementyna"]')).toContainText("Zniżka od Klementyny: 10%");
+  const row = sheet.locator(".farma-item", { has: page.locator('[data-buy="nawoz:jakosc"]') });
+  await expect(row.locator(".farma-price-full")).toHaveText("40");
+  await expect(row.locator(".farma-price")).toContainText("36 Dziupaków");
+  const money = await farm(page, () => window.SowiaFarma.state().money);
+  await row.locator('[data-buy="nawoz:jakosc"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().money)).toBe(money - 36);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Tablica ogłoszeń: wyróżniona prośba Klementyny; za mało — komunikat, po zebraniu — nagroda i +3 płatki.
+  const request = await farm(page, () => window.SowiaFarma.state().town.request);
+  expect(request).toMatchObject({ who: "klementyna", day: 41, until: 47, hearts: 1, petals: 3 });
+  await farm(page, () => {
+    window.SowiaFarma.enter("miasto");
+    window.SowiaFarma.board();
+  });
+  const card = sheet.locator('.farma-request[data-who="klementyna"]');
+  await expect(card.locator(".farma-request-title")).toContainText("Prośba od przyjaciela — Koza Klementyna");
+  await expect(card).toContainText(`prosi o ${request.count} ×`);
+  await card.locator("[data-request-give]").click();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "za mało" })).toBeVisible();
+  await farm(page, ([key, count]) => window.SowiaFarma.give(key, count), [request.item, request.count]);
+  const before = await farm(page, () => window.SowiaFarma.state());
+  await farm(page, () => window.SowiaFarma.board());
+  await sheet.locator("[data-request-give]").click();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Klementyna: „Dziękuję, Sówko!”" })).toBeVisible();
+  await expect(sheet.locator(".farma-request")).toHaveCount(0);
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.money).toBe(before.money + request.reward);
+  expect(after.town.hearts).toBe(before.town.hearts + 1);
+  expect(after.friends.klementyna.petals).toBe(before.friends.klementyna.petals + 3);
+
+  // Zapis: odebrane listy i dzień ostatniej prośby wracają z bazy.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).town?.requestDay : null;
+    })
+    .toBe(41);
+  await openFarm(page, project);
+  const saved = await farm(page, () => window.SowiaFarma.state());
+  expect(saved.friends.klementyna.got).toEqual(["klementyna:2", "klementyna:4", "klementyna:6"]);
+  expect(saved.town.request).toBeNull();
+  expect(saved.stats.requests).toBe(1);
+  expect(errors).toEqual([]);
+});
