@@ -80,7 +80,7 @@ odmianami), roślina-pszczółka (**miód** — ale miód już mogą dawać trzm
   „100 jajek”).
 - **Wypluffki:** tylko wygląd (np. kokardki i dzwoneczki dla roślinek, malowany płotek Zagrody, wiata-stodółka);
   ewentualnie jedna roślinka premium (np. „Złota kurka” — złote jajka do wyjątkowego ciasta) — **do decyzji**
-  (pytanie 6), zasady z [Analizy 7b](ANALIZA_7b_Mikroplatnosci.md).
+  (pytanie 6), zasady Wypluffków (`docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”).
 
 ## 7. Grafika
 

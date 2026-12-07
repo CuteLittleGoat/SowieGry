@@ -1,6 +1,6 @@
 # Sowie Trójki — dokumentacja techniczna
 
-Nowa gra „match-3” z Sówką (Analiza 5: `Analizy/ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md`). Identyfikator gry:
+Nowa gra „match-3” z Sówką (dawna Analiza 5 — usunięta 2026-12-07 po wdrożeniu, treść w historii repozytorium). Identyfikator gry:
 **`trojki`**, folder `SowieTrojki/`. Zbudowana na Sowim Silniku (`shared/engine/`), Sowim Świecie (`shared/world/`)
 i wspólnym interfejsie (`shared/ui/`), bez zewnętrznych bibliotek — moduły ES w przeglądarce.
 
@@ -13,7 +13,7 @@ i wspólnym interfejsie (`shared/ui/`), bez zewnętrznych bibliotek — moduły 
   kluczem `trojki`,
 - identyfikator na liście `GAME_IDS` w `shared/sowie-cloud.js` (bramka zapisu przepuszcza dokument
   `sowiegry/profil/sowiegry_gry/trojki`) i w regułach Firestore (`firestore.rules` — projekt `sowiegry-1e1f9`,
-  `Analizy/PRZENIESIENIE_FIRESTORE.md`, rozdz. 3),
+  opublikowane przez właściciela),
 - `SAVE_ENABLED = true`, `PREVIEW = false`: na starcie otwarty poziom 1, kolejne po wygranej; postęp w chmurze
   (zapis, wczytanie, łączenie zapisów z dwóch telefonów — `main.js`, „Zapis”), Sowia Akademia (zdarzenia `VISIT`
   i `IDLE`: zadania dnia, osiągnięcia), Galeria (zdjęcia 56–58) i „Rekordy” w zakładce „Sowa”.

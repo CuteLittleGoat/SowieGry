@@ -4,7 +4,7 @@
 // Od 2026-11-23 SowieGry mają własny projekt sowiegry-1e1f9 (konto właściciela, aplikacja internetowa „SowieGry”,
 // darmowy plan Spark): kolekcja "sowiegry" i jej podkolekcje "sowiegry_gry" oraz "sowiegry_historia".
 // Do 2026-11-23 był to projekt rpg-dataslate-relay, współdzielony z innym projektem właściciela — dane SowieGry
-// zostały tam jako archiwum, nic nie zostało skasowane (Analizy/PRZENIESIENIE_FIRESTORE.md).
+// zostały tam jako archiwum, nic nie zostało skasowane (docs/Documentation.md, rozdz. „Firebase / Firestore”).
 // apiKey nie jest tajny — o dostępie decydują reguły Firestore (kopia w firestore.rules).
 window.firebaseConfig = {
 apiKey: "AIzaSyD4e0qJ8AMbBJ1aLZUteOpLdTPPuG5PuAo",

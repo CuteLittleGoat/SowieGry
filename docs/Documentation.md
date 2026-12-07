@@ -17,7 +17,7 @@ Szósta gra to **Sowie Trójki** (folder `SowieTrojki/`, identyfikator `trojki`,
 Siódma gra — **Sowia Farma** (folder `SowiaFarma/`, identyfikator `farma`, przytulna gra farmerska — Analiza 8;
 `SowiaFarma/docs/Documentation.md`) — od 2026-11-29 jest w budowie jako **podgląd bez zapisu** pod adresem
 `SowiaFarma/` (etapy F1 — logika, F2 — świat i sterowanie, F3 — docelowe grafiki farmy w `SowiaFarma/render/ground.js`
-i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku `Analizy/ANALIZA_8_farma_grafiki_F3.png`; F4 — wnętrza
+i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku ze skryptu `scripts/farma-grafiki.cjs`; F4 — wnętrza
 domu i szklarni jako sceny na płótnie, `SowiaFarma/data/scenes.js` i `SowiaFarma/render/interior.js`; F5 — ulica
 miasteczka Sowiogród jako scena, `SowiaFarma/data/town.js` i `SowiaFarma/render/town.js`; F6 — ekwipunek:
 rysowane ikony (`SowiaFarma/render/art/items.js`, `SowiaFarma/render/items.js`), plecak w grupach, ostrzeżenie
@@ -141,17 +141,18 @@ scripts/make-thumbs.cjs   (miniatury WebP Galerii Sów 400 i 600 px → assets/g
 scripts/perf-bench.cjs    (pomiar płynności gier na profilu telefonu właściciela — ręcznie, nie w CI; Analiza 6, W7; także Sowie Trójki i od 2026-11-30 Sowia Farma: spokój, przeloty, przeciąganie)
 scripts/trojki-strojenie.mjs (strojenie ruchów i progów gwiazdek Sowich Trójek symulatorem — ręcznie, nie w CI)
 scripts/farma-symulacja.mjs (kamienie milowe ekonomii Sowiej Farmy graczem-symulatorem — ręcznie, nie w CI)
-scripts/farma-grafiki.cjs (obrazek z grafikami F3 Sowiej Farmy → Analizy/ANALIZA_8_farma_grafiki_F3.png — Chromium z Playwrighta, pliki gry z dysku przez page.route, bez serwera i bazy; ręcznie, nie w CI)
+scripts/farma-grafiki.cjs (obrazek z grafikami F3 Sowiej Farmy → Uzyte_Grafiki/farma_grafiki_F3.png — Chromium z Playwrighta, pliki gry z dysku przez page.route, bez serwera i bazy; ręcznie, nie w CI)
 tests/
   e2e/            (testy Playwright; telefon/ — testy na profilach telefonów)
   unit/           (testy node --test)
   rules/          (testy reguł Firestore na emulatorze)
 firebase.json     (tylko emulator Firestore)
-firestore.rules   (reguły Firestore — od W1 z częścią „Wypluffki” z Analizy 7b, Załącznik B; publikacja w W2)
+firestore.rules   (reguły Firestore — kopia reguł opublikowanych przez właściciela 2026-12-02; nie zmieniać)
 playwright.config.js
 SowieOgrody/      (Sowie Ogrody — nowa odsłona (E7): index.html, ogrod/ — moduły ES; docs/)
 Obrazki/          (69 zdjęć Galerii Sów: sowy, kozy, humbaki, rośliny ozdobne, od F9 warchlak i gołąb, od K9 ćmy i geoda)
-Analizy/          (analizy, plan prac, uwagi właściciela i STAN_PRAC.md — stan prac)
+Analizy/          (STAN_PRAC.md — stan prac, UWAGI_WLASCICIELA.md, TESTY_NA_TELEFONIE.md, analizy etapów Sowiej Farmy w budowie i materiały na przyszłość — rozdz. „Dokumentacja planu”)
+Uzyte_Grafiki/    (Atlas_Grafik.html — wszystkie grafiki gier z numerami ID i opisami; pliki pomocnicze atlasu)
 docs/
 .github/workflows/js-check.yml
 ```
@@ -1734,7 +1735,7 @@ nie ma 🪶 🔒 📣 ⏳ 🦉 🥚 📺 🎁 🐐 📸 📶 🎉 ✨, a funkcja
 
 ### Testy jednostkowe konfiguracji (`tests/unit/firestore-rules.test.mjs`)
 
-- `firestore.rules` musi być znak w znak identyczny z blokiem reguł z `Analizy/ANALIZA_7b_Mikroplatnosci.md`, Załącznik B (od W1; część SowieGry bez zmian — opublikowane 2026-11-29; wcześniej z `Analizy/ANALIZA_1_Firestore_zapis_postepu.md`, rozdział 9.2 — reguły opublikowane 2026-09-27);
+- `firestore.rules` musi mieć odcisk SHA-256 reguł opublikowanych przez właściciela 2026-12-02 (`PUBLISHED_SHA256`; od 2026-12-07 — wcześniej test porównywał plik z blokami reguł w Analizach 1, 7b i 8 oraz w `PRZENIESIENIE_FIRESTORE.md`, usuniętych przy porządkach), nie może mieć reguły ogólnej starego projektu (`sciezka=**`), ma `"farma"` na końcu listy gier i portfel `sowiegry_wypluffki/portfel`; zmiana reguł wymaga nowej publikacji przez właściciela i nowego odcisku;
 - `firebase.json` ma tylko klucze `firestore` i `emulators`, emulator na `127.0.0.1:8080`;
 - `test:e2e` uruchamia testy reguł i Playwright w emulatorze projektu `demo-sowiegry`.
 
@@ -1770,7 +1771,12 @@ wyświetla dane diagnostyczne konkretnej gry.
 ### Od 2026-11-23: własny projekt `sowiegry-1e1f9`
 
 SowieGry przeniesiono do własnego projektu Firebase **`sowiegry-1e1f9`** (konto właściciela, aplikacja internetowa
-„SowieGry”, darmowy plan Spark). Plan, kroki i plan powrotu: `Analizy/PRZENIESIENIE_FIRESTORE.md`.
+„SowieGry”, darmowy plan Spark). Kroki (2026-11-23): nowy projekt i reguły (właściciel), kopia zapasowa starego
+projektu (tylko odczyt, 49 dokumentów), kopia 49 / 49 dokumentów z porównaniem pól 1:1, przełączenie
+`config/firebase-config.js` i nowa wersja `sw.js`, test na telefonie. **Plan powrotu:** przywrócić poprzednią wersję
+`config/firebase-config.js` (jeden commit) i podnieść wersję `sw.js` — stary projekt jest nietknięty. **Otwarte
+(decyzja właściciela):** czy i kiedy usunąć stare dane SowieGry ze starego projektu — do tego czasu nic nie kasujemy
+(`Analizy/STAN_PRAC.md`, punkt 6).
 
 - `config/firebase-config.js` — konfiguracja nowego projektu (komentarz w pliku opisuje przeniesienie).
 - **Reguły** (`firestore.rules`, opublikowane przez właściciela w nowym projekcie): reguły SowieGry jak niżej (meta,
@@ -1785,7 +1791,7 @@ SowieGry przeniesiono do własnego projektu Firebase **`sowiegry-1e1f9`** (konto
   kontrolną SHA-256) i wgrywa ją do dowolnego projektu z regułami SowieGry (`import`, `--proba` bez zapisu).
 - Stary projekt `rpg-dataslate-relay` jest nietknięty (dane SowieGry jako archiwum, druga aplikacja działa dalej);
   o usunięciu starych danych decyduje właściciel po potwierdzeniu, że wszystko działa.
-- **Od etapu W1 (2026-11-24) `firestore.rules` = reguły z Analizy 7b, Załącznik B** (część „SowieGry” słowo w słowo jak wyżej + część „Wypluffki”: portfel `sowiegry_wypluffki/portfel` — odczyt dla każdego, zapis, gdy `schemaVersion` i `saldo` to liczby całkowite, saldo ≥ 0, bez kasowania; `wypluffki_prosby/{kod}` — odczyt i kasowanie, zapis z całkowitą `kwota`; `wypluffki_historia/{wpis}` — odczyt i kasowanie, zapis z całkowitą `zmiana`). **Właściciel publikuje je w etapie W2** (razem z panelem admina); do tego czasu produkcja nie ma części „Wypluffki” — portfel w produkcji jest niedostępny (odmowa dostępu), a gry działają bez zmian. Test `tests/unit/firestore-rules.test.mjs` pilnuje, że plik = blok z Załącznika B i że część SowieGry zaczyna się dokładnie jak reguły z `Analizy/PRZENIESIENIE_FIRESTORE.md`.
+- **Od etapu W1 (2026-11-24) `firestore.rules` = reguły z Analizy 7b, Załącznik B** (część „SowieGry” słowo w słowo jak wyżej + część „Wypluffki”: portfel `sowiegry_wypluffki/portfel` — odczyt dla każdego, zapis, gdy `schemaVersion` i `saldo` to liczby całkowite, saldo ≥ 0, bez kasowania; `wypluffki_prosby/{kod}` — odczyt i kasowanie, zapis z całkowitą `kwota`; `wypluffki_historia/{wpis}` — odczyt i kasowanie, zapis z całkowitą `zmiana`). **Właściciel publikuje je w etapie W2** (razem z panelem admina); do tego czasu produkcja nie ma części „Wypluffki” — portfel w produkcji jest niedostępny (odmowa dostępu), a gry działają bez zmian. Opublikowane 2026-11-29 (W2), a 2026-12-02 (F9b) z `"farma"` na liście gier. Test `tests/unit/firestore-rules.test.mjs` pilnuje odcisku SHA-256 opublikowanych reguł.
 - `scripts/kopia-firestore.mjs` od W1 kopiuje też portfel i obie jego podkolekcje (`allowedPath`, `readAll`, `summarize` → `portfel`, `wypluffki: { prosby, historia }`); bez dostępu do portfela (403 — przed publikacją reguł) kopia powstaje bez Wypluffków.
 - Pamięć Firestore w przeglądarce (IndexedDB) jest osobna dla każdego projektu — telefony po przełączeniu nie mieszają
   danych; `sw.js` dostał nową wersję, żeby od razu pobrać nową konfigurację.
@@ -1859,7 +1865,7 @@ Reguły sprawdzono na emulatorze Firestore (26 scenariuszy zgodnych z oczekiwani
 
 ## SowieCloud — zapis postępu w Firestore (`shared/sowie-cloud.js`)
 
-Jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przeglądarki (`localStorage`, `sessionStorage`). Specyfikacja: `Analizy/ANALIZA_1_Firestore_zapis_postepu.md`. Plik jest zwykłym skryptem (nie modułem ES) opakowanym w IIFE z `"use strict"`. Na końcu:
+Jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przeglądarki (`localStorage`, `sessionStorage`). Specyfikacja: dawna Analiza 1 (w historii repozytorium — rozdz. „Dokumentacja planu”). Plik jest zwykłym skryptem (nie modułem ES) opakowanym w IIFE z `"use strict"`. Na końcu:
 
 - w Node (`typeof module === "object"`) eksportuje obiekt z funkcjami i stałymi (`module.exports`) — z tego korzystają testy jednostkowe;
 - w przeglądarce uruchamia silnik i ustawia `window.SowieCloud`.
@@ -2134,21 +2140,152 @@ Pokazowa wersja gier pod osobnym adresem (`…/SowieGry/demo.html`): **własne m
 
 Service worker (v12) ma w `SHELL` także `demo.html`, `shared/menu/demo.js` i `shared/menu/demo.css`. Testy: `tests/unit/architecture.test.mjs` (demo.html bez konfiguracji Firestore, hasła i Galerii; tryb pamięci, `demoStorage`, Akademia i Galeria wyłączone, pliki w SW) i `tests/e2e/telefon/demo.spec.js` (urządzenie bez hasła: menu demo z 6 kartami (od M5), plakietką, notką i odnośnikami `?demo=1`, bez rekordów, „Nowe!” i zakładek; instrukcja Sowich Torów; wyciszenie muzyki; Sowia Ucieczka bez ekranu hasła, bez wyboru poziomu i wyzwania dnia, `SowieCloud.demo`, tryb `memory`, brak Akademii i Galerii; „Menu” → `demo.html`; localStorage pusty, znacznik w sessionStorage; `/?demo=0` → pełna wersja z ekranem „Hasło sowy”; Sowie Tory, Sowa w Chmurach, Sowie Ogrody, Łącz i Hoduj i od M5 Sowie Trójki z `?demo=1&cloud=emulator` — bez hasła, tryb `memory`, bez Akademii, bez wyboru trudności / trybu, pusty localStorage).
 
-## Dokumentacja planu
+## Dokumentacja planu (folder `Analizy/`) i atlas grafik (`Uzyte_Grafiki/`)
 
-- `Analizy/ANALIZA_1_Firestore_zapis_postepu.md` — przeniesienie zapisu postępu do Firestore (model danych, hasło, reguły).
-- `Analizy/ANALIZA_2_Przebudowa_gier.md` — przebudowa gier, menu główne, telefon jako główne urządzenie.
-- `Analizy/ANALIZA_3_Plan_prac.md` — kolejność prac (etapy E0–E10) i tabela stanu.
-- `Analizy/ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md` — uwagi z testów z 2026-11-01, poprawki i rozbudowa (etapy P1–P8).
-- `Analizy/ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md` — projekt Sowich Trójek (gra „match 3”, M0–M7), bramka zapisu nowej gry (rozdz. 13.1a).
-- `Analizy/ANALIZA_6_Wydajnosc_lagi.md` — płynność gier (W0–W8).
-- `Analizy/ANALIZA_7_Sowia_Dziupla.md` — Sowia Dziupla zamiast menu głównego (D0–D7; makieta `ANALIZA_7_dziupla_makieta.png`).
-- `Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md` — projekt dużej gry farmerskiej **Sowia Farma** (bez zegara i staminy, pole, szklarnia i dom, pogoda z prognozą, miasteczko, ekwipunek, ulepszenia, gołębie i dziki bez walki; F0–F10; makieta `ANALIZA_8_farma_makieta.png`; od 2026-11-30 obrazek grafik etapu F3 do akceptacji
-`ANALIZA_8_farma_grafiki_F3.png` — zaakceptowany tego samego dnia, robiony skryptem `scripts/farma-grafiki.cjs`) — budowa
-po Sowiej Dziupli. Podstawa: atlas mechanik `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md`.
-- `Analizy/UWAGI_WLASCICIELA.md` — uwagi właściciela z testów i decyzje (np. zgoda na podmiany, propozycja wymagań Galerii E9d).
-- `Analizy/STAN_PRAC.md` — stan prac dla właściciela: co zrobione (commity), jak testować, co zostało, wyniki CI (i dawne problemy z testami WebKit — do 2026-11-29).
-- Nieaktualne dokumenty starego układu (`docs/AUDYT_MERGE_CUTE_POLISH.md`, `docs/PLAN_ROZWOJU_CUTE_POLISH.md`, `docs/WDROZENIE_CUTE_POLISH.md`) usunięto po akceptacji właściciela (E0.4, porządki po E2).
+**Porządek z 2026-12-07 (polecenie właściciela):** analizy wdrożonych funkcji usunięto — `ANALIZA_1` (zapis
+w Firestore), `ANALIZA_2` (przebudowa gier i menu), `ANALIZA_3` (plan E0–E10), `ANALIZA_4` (poprawki P1–P8),
+`ANALIZA_5` (Sowie Trójki), `ANALIZA_6` (płynność W0–W8), `ANALIZA_7` (Sowia Dziupla), `ANALIZA_7b` (Wypluffki),
+`ANALIZA_8` (Sowia Farma, pierwsza wersja), `PRZENIESIENIE_FIRESTORE.md` (przeniesienie bazy) oraz wszystkie makiety
+PNG. Ich treść jest w historii repozytorium (ostatni commit z nimi: `3b0b010`, np.
+`git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`). Wzmianki „Analiza 7b, rozdz. 10” itp. w dokumentacji
+i komentarzach kodu odsyłają właśnie tam. Zasady, które obowiązują dalej, są w rozdziale „Stałe zasady pracy
+i decyzje” niżej, a zadania na przyszłość z usuniętych analiz — w `Analizy/STAN_PRAC.md`, punkt 6.
+
+Zostają:
+
+- `Analizy/STAN_PRAC.md` — stan prac dla właściciela: co zrobione, jak testować, co zostało, zadania na przyszłość.
+- `Analizy/UWAGI_WLASCICIELA.md` — uwagi właściciela z testów i decyzje.
+- `Analizy/TESTY_NA_TELEFONIE.md` — testy na telefonie krok po kroku (pusty; uzupełniany tylko na polecenie
+  „testy na telefonie md”).
+- `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` — Kopalnia (etap 2, wdrożony) i przyjaźnie (etap 3,
+  w budowie: plan P1–P9 w rozdz. 10.9, decyzje w 10.10).
+- `Analizy/ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md` i `Analizy/ANALIZA_11_szkic_Farma_Zagroda.md` — szkice
+  kolejnych etapów Sowiej Farmy.
+- `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
+- `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
+  farmerskich, podstawa rozwoju Sowiej Farmy.
+- `Uzyte_Grafiki/` (od 2026-12-07, poza `Analizy/`) — `Atlas_Grafik.html`: wszystkie grafiki gier (bez zdjęć Galerii
+  i ich miniatur) z numerami ID i prostym opisem, do zlecania zmian („zmień grafikę o ID 123 tak, żeby…”), oraz pliki
+  pomocnicze (obrazki ze skryptów `scripts/farma-grafiki.cjs` i `scripts/farma-kopalnia-grafiki.cjs`).
+- Nieaktualne dokumenty starego układu (`docs/AUDYT_MERGE_CUTE_POLISH.md`, `docs/PLAN_ROZWOJU_CUTE_POLISH.md`,
+  `docs/WDROZENIE_CUTE_POLISH.md`) usunięto po akceptacji właściciela (E0.4, porządki po E2).
+
+## Stałe zasady pracy i decyzje (przeniesione 2026-12-07 z usuniętych Analiz 3, 4 i 7b)
+
+### Zasady przy każdej zmianie (wymagania właściciela; dawna Analiza 3, rozdz. 8.1 — stan z 2026-12-07)
+
+1. **Baza:** własny projekt Firebase `sowiegry-1e1f9` (od 2026-11-23). Kod SowieGry czyta i pisze **wyłącznie**
+   w kolekcji `sowiegry` (podkolekcje `sowiegry_gry`, `sowiegry_historia`) i w portfelu
+   `sowiegry_wypluffki/portfel` (podkolekcje `wypluffki_prosby`, `wypluffki_historia`) — pilnuje tego
+   `tests/unit/architecture.test.mjs`.
+2. **Nic nie zapisujemy do produkcyjnej bazy** — ani ręcznie, ani uruchamiając aplikację podłączoną do produkcji.
+   Testy tylko na emulatorze Firestore (projekt `demo-sowiegry`, adres `?cloud=emulator&projekt=…`) albo
+   w pamięci (`?cloud=memory`). Fikstura e2e przerywa każde żądanie do `*.googleapis.com` i oblewa test.
+3. **Reguły Firestore są opublikowane** (ostatnio 2026-12-02, etap F9b). `firestore.rules` w repo to ich dokładna
+   kopia — **nie zmieniać i nie publikować**. Gdyby zmiana była konieczna (np. nowa gra na liście gier
+   `sowiegry_gry/{gra}`): zatrzymać się i zapytać właściciela; publikuje on ręcznie w konsoli Firebase, potem nowy
+   odcisk w `tests/unit/firestore-rules.test.mjs`. Do publikacji nowa gra zapisuje się tylko w pamięci strony
+   (bramka zapisu `GAME_IDS` w `shared/sowie-cloud.js`).
+4. Jeden profil, hasło **`huhu`** (bez rozróżniania wielkości liter i spacji).
+5. **Nigdy `localStorage.clear()`** — domena jest współdzielona z innymi stronami właściciela. `localStorage`
+   i `sessionStorage` tylko w `shared/sowie-cloud.js`.
+6. Identyfikatory gier `runner`, `jumper`, `sowa3`, `ogrody`, `szklarnia`, `trojki`, `farma` są stałe.
+7. **Telefon najpierw:** e2e na profilach telefonów (Playwright, tylko Chromium — decyzja z 2026-11-29). Nie
+   uruchamiać `playwright install` tam, gdzie przeglądarki są już zainstalowane.
+8. `AGENTS.md`: po każdej zmianie kodu gry — jej `docs/Documentation.md` (dokładny opis kodu, ma wystarczyć do
+   odtworzenia 1:1) i `docs/README.md` (instrukcja dla gracza po polsku); zmiana części wspólnych — także `docs/`
+   w katalogu głównym.
+9. **Przed każdym wypchnięciem na `main`: pełny `npm test` na zielono** (składnia, lint, formatowanie, HTML, testy
+   jednostkowe, reguły, e2e). Nie wyłączać ani nie pomijać testów. Małe kroki; **komunikaty commitów po polsku**
+   ze stopką autorstwa.
+10. Każdy skończony etap od razu na `main` (i na gałąź roboczą) — właściciel testuje na żywo, bez testowych
+    linków. Po wypchnięciu sprawdzamy CI i nie zostawiamy czerwonego `main`.
+11. Jeżeli w trakcie prac da się normalnie grać — praca idzie dalej. Część, w której gracz mógłby coś zepsuć (np.
+    zapisać błędny stan), jest zamknięta napisem „wkrótce otwarcie”. Większa przebudowa gry — najpierw jako podgląd
+    (`preview` w rejestrze), podmiana po akceptacji właściciela.
+12. **Ikonki rysowane jako SVG** w stylu Sowiego Świata (kontur `#3b2f4a`, pastelowe kolory, biały błysk) — bez emoji
+    (od 2026-12-06).
+13. **Atlas grafik:** każda nowa albo zmieniona grafika trafia do `Uzyte_Grafiki/Atlas_Grafik.html` (nowe ID,
+    opis: co przedstawia, kiedy się wyświetla, w której grze).
+14. Kozie odmiany roślin w Sowiej Farmie (np. Kozi kalafior) to niespodzianka — tylko w Documentation i Analizach,
+    nigdy w README ani w tekstach w grze. Sowia Farma nie wchodzi do wersji demo.
+
+### Praktyczne wskazówki techniczne (dawna Analiza 3, rozdz. 8.3)
+
+- **Testy lokalnie:** `npm test` (ok. 30 min). Pojedynczy plik: `node --test tests/unit/<plik>.test.mjs`; e2e:
+  `npx firebase emulators:exec --only firestore --project demo-sowiegry "npx playwright test tests/e2e/telefon/<plik>.spec.js"`.
+- **Ręczne zrzuty:** `npx http-server . -p 4191 -c-1 -s` i skrypt Playwright (Chromium) z `?cloud=memory&seed=…`
+  oraz odblokowanym urządzeniem (`localStorage["sowiegry:urzadzenie"] = {"unlocked":true,"deviceId":"d-test01","cleaned":true}`
+  w skrypcie startowym kontekstu testu, nigdy w kodzie gry). Skrypt spoza repozytorium uruchamiać z
+  `NODE_PATH=$PWD/node_modules`. Zatrzymanie serwera: `pkill -x http-server` (**nie** `pkill -f …` — dopasowuje
+  własną powłokę).
+- **Nowy folder gry** wymaga dopisania go do: `eslint.config.js` (moduły ES), `package.json` (`format`,
+  `format:check`, `html`), `tests/unit/architecture.test.mjs` (`gamePages`, `projectScripts`),
+  `tests/unit/pwa.test.mjs`, `tests/unit/owl-gallery.test.mjs`; folder ma `package.json` z `{"type":"module"}`.
+- **Rejestr gier** (`shared/sowie-platform.js`): podgląd = `preview: { path, name }`; po podmianie: `name`, `path`,
+  `rebuilt: true`, bez `preview`. `SowieCloud.currentGame()` rozpoznaje stronę po `path` albo `preview.path`.
+- **Service worker** (`sw.js`): podnieś `VERSION`, gdy zmienia się lista `SHELL` albo strategia.
+- **Dźwięk:** efekty i muzyka z `scripts/make-audio.mjs` (deterministycznie); budżet gry < 800 KB (gzip) — lista
+  `GAME_SOUNDS` w `config.js` gry ogranicza wczytywane efekty.
+- **Komunikaty w grze:** najwyżej 1 naraz (`shared/ui/toasts.js`, `maxQueue: 3`, `priority`); wskazówki sterowania
+  dostają `priority: 2`.
+- **Przesunięcia palcem w e2e:** tylko przez `swipe(page, from, to)` z `tests/e2e/fixtures.js` (zdarzenia wskaźnika
+  w jednym kroku strony) — `page.mouse.move(…, { steps })` pod obciążeniem trwa ponad 200 ms i gra uznaje gest
+  za przeciąganie.
+- **Losowość poboczna:** nowa losowość w biegu, biorąca liczby z głównego `rng`, zmienia dalszy przebieg (np. trasy
+  plansz). Dla elementów pobocznych osobny generator z ziarna (`` createRng(`${seed}|nazwa|${plansza}`) ``).
+- **E2e czeka na stan gry** (`expect.poll`), a nie na `waitForTimeout`; długie fragmenty przewijają haki gier
+  (np. `SowieTory.advance(s)`).
+
+### Zasada „nic nie ginie” — jak zmieniamy gry na produkcji (dawna Analiza 4, rozdz. 2)
+
+Gry działają na prawdziwych zapisach (Firestore). Każda zmiana spełnia:
+
+1. **Identyfikatory zostają na zawsze.** Rozdziały, rośliny, ulepszenia, łańcuchy roślin, poziomy, pomieszczenia,
+   strefy, gatunki sów, zdjęcia, przedmioty i postacie — nowe tylko dopisujemy **na końcu** list; żadnego nie
+   usuwamy, nie przenumerowujemy i nie zmieniamy mu identyfikatora (nazwę widoczną dla gracza można poprawić).
+   Przykład: postęp odnowy w Łącz i Hoduj to liczba wykonanych etapów liczona po kolei (`renovation()`), więc
+   pomieszczenie wstawione w środek listy przesunęłoby postęp.
+2. **Wersje zapisów bez zmian, nowe pola z wartościami domyślnymi.** Wczytywanie (`loadState` i podobne) zachowuje
+   nieznane pola i uzupełnia brakujące.
+3. **Zbiory „tylko przybywa”** (kupione gatunki, stroje, odblokowane zdjęcia, rzeczy) nie mogą się zmniejszyć przez
+   zapis z innej strony, starszej wersji aplikacji albo drugiego urządzenia; zmiana postaci zapisu — przez **sumę**
+   starej i nowej postaci, przez okres przejściowy zapisujemy obie.
+4. **Wycofanie zmiany nie może kasować postępu:** nieznane przedmioty, rośliny i pola są przechowywane, a nie
+   usuwane.
+5. **Testy tylko na emulatorze i w pamięci**, nic ręcznie w produkcyjnej bazie. Naprawa zapisów — kodem gry, który
+   zadziała, gdy gracz otworzy stronę.
+6. **Service worker:** nowa wersja (`VERSION` w `sw.js`) przy każdej zmianie listy plików. Zdjęcia, czcionki
+   i dźwięki są brane najpierw z pamięci telefonu, więc podmieniony plik musi mieć **nową nazwę**.
+
+### Wypluffki — czego nie sprzedajemy i „Parodia, ale bez natręctwa” (dawna Analiza 7b, rozdz. 10–11)
+
+Wypluffki kupują **wygląd**. Nie do kupienia za Wypluffki (żadnych ułatwień):
+
+| Nie do kupienia | Dlaczego |
+| --- | --- |
+| piórka, XP, poziomy Sowiej Akademii | to „punkty z gier” |
+| zdjęcia Galerii, ozdoby Dziupli za cele, roślinki z gier na półkę | to nagrody za granie |
+| dodatkowe życia, serduszka, dłuższe kózki, tarcze, magnesy | ułatwienia w grach zręcznościowych |
+| ulepszenia, nasiona, nawozy, przyspieszenia w Sowich Ogrodach i Łącz i Hoduj | ułatwienia w grach idle |
+| ruchy, moce, „Sowia pomoc”, omijanie poziomów w Sowich Trójkach (poziomy z gwiazdkami) | ułatwienia |
+| Dziupaki, nasiona, plony, pogoda, szybszy wzrost, ochrona przed szkodnikami, większy plecak, kózka-pomocnica w Sowiej Farmie | ułatwienia |
+| poziomy kopalni, „wskrzeszenie” po omdleniu, skróty w dół, ruda, łupy, odsłanianie drabiny | ułatwienia w Kopalni |
+| zadania i osiągnięcia Akademii za wydawanie Wypluffków; wymiana Wypluffków na piórka i odwrotnie | pośrednia wymiana na piórka („Kantor: nieczynne”) |
+
+Wyjątki (decyzje właściciela): miejsca 4 i 5 na półce Dziupli (za granie albo za Wypluffki); Wypluffkowy nawóz
+jakości (działa dokładnie jak Złoty nawóz, paczka po 10); narzędzia Farmy z ograniczoną liczbą użyć (50 użyć, potem
+własne narzędzie — `PREMIUM_TOOLS` w `SowiaFarma/data/items.js`); w Kopalni mikstury (zapasy), Packa na muchy
+(10 uderzeń), bronie klasowe na 5 wypraw i stroje klas „tylko wygląd”; w Sowich Trójkach ruchy **tylko w trybie bez
+końca** (`trojki:ruchy-5`, `trojki:ruchy-15`, `wyjatek: "ruchy"`) — poziomy z gwiazdkami muszą dać się przejść na
+3 gwiazdki bez dokupionych ruchów. Test katalogu (`tests/unit/wypluffki.test.mjs`) dopuszcza tylko wygląd i listę
+wyjątków.
+
+**„Parodia, ale bez natręctwa”** (zasada potwierdzona 2026-11-24): żadnych okienek w trakcie gry, przy jej starcie
+ani przy wyjściu — w grach Wypluffków nie widać (wyjątek: okno „Ojej, koniec ruchów” trybu bez końca w Trójkach),
+widać tylko to, co gracz założył; w Dziupli licznik, Wypluffkomat i jedna ulotka; Sówka wspomina o ofercie najwyżej
+raz dziennie (do wyłączenia: „Komentarze sowy”); pulsowanie i animacje znikają przy ograniczeniu ruchu i wyłączonych
+„Efektach”; język krótki, ciepły i z humorem, bez straszenia.
 
 ## Wydajność — przegląd końcowy (E9e, Analiza 3 zadanie 9.6)
 
@@ -2169,7 +2306,7 @@ Płynność w trakcie gry (4 s, klatki `requestAnimationFrame`): CPU ×1 — Sow
 
 ## Płynność — Analiza 6 (W0–W8, 2026-11-22)
 
-Zgłoszenie: „jak się za dużo dzieje na ekranie to gra laguje” (zwłaszcza Sowie Ogrody; telefon właściciela Redmi Note 10 Pro, MIUI 14, Chrome). Przyczyny i plan — `Analizy/ANALIZA_6_Wydajnosc_lagi.md`. Zrobione:
+Zgłoszenie: „jak się za dużo dzieje na ekranie to gra laguje” (zwłaszcza Sowie Ogrody; telefon właściciela Redmi Note 10 Pro, MIUI 14, Chrome). Przyczyny i plan — dawna Analiza 6 (w historii repozytorium). Zrobione:
 
 - **automat płynności** (`shared/engine/quality.js`) we wszystkich grach: ostrość płótna 2 → 1,5 → 1 i mniej cząsteczek, gdy telefon nie nadąża, powrót po 20 s płynnej gry; ustawienie „Płynność” (Automatyczna / Zawsze ostro / Oszczędzanie baterii) w menu i w menu pauzy, zapamiętane **na urządzeniu**; propozycja „Oszczędzania baterii” dopiero, gdy automat zszedł najniżej;
 - **limit 60 klatek/s** na ekranach 90/120 Hz (Redmi Note 10 Pro ma 120 Hz) i 30 w oszczędzaniu; pętla gier zręcznościowych nadrabia do 0,25 s czasu gry (30 kroków zamiast 12);

@@ -1,4 +1,4 @@
-// Sowia Farma — grafiki etapu F3 (Analiza 8, rozdz. 16.3; zaakceptowane 2026-11-30 — Analizy/ANALIZA_8_farma_grafiki_F3.png):
+// Sowia Farma — grafiki etapu F3 (Analiza 8, rozdz. 16.3; zaakceptowane 2026-11-30 — obrazek ze skryptu scripts/farma-grafiki.cjs):
 // każda roślina pola i ogrodu ma własny rysunek i obrazek plonu, wszystkie etapy rysują się bez błędów (bez wartości
 // nieskończonych), rośliny bez rysunku F3 (szklarnia, dom…) zostają przy rysunkach Ogrodów / rodzin, a podłoże
 // (render/ground.js) rysuje całą mapę, płoty, budynki na każdym poziomie, kafelki grządek, obiekty i urządzenia.

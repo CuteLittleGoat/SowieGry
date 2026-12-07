@@ -4,14 +4,14 @@
 // z atlasu Sowiego Świata), ćmy, pająk, boss w czterech kolorach, kamienie i kryształy, rzeczy na poziomie, ikony
 // łupów i ekwipunku oraz Kuźnia Kozy Bogny (render/art/mine.js). Pliki gry podaje przeglądarce `page.route` prosto
 // z dysku (bez serwera i bez bazy). Uruchomienie:
-//   node scripts/farma-kopalnia-grafiki.cjs   → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png
+//   node scripts/farma-kopalnia-grafiki.cjs   → Uzyte_Grafiki/kopalnia_grafiki_K2.png
 // SOWIE_CHROMIUM=<ścieżka> — Chromium spoza Playwrighta (jak w playwright.config.js, tylko lokalnie).
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("@playwright/test");
 
 const ROOT = path.join(__dirname, "..");
-const OUT = path.join(ROOT, "Analizy", "ANALIZA_9_kopalnia_grafiki_K2.png");
+const OUT = path.join(ROOT, "Uzyte_Grafiki", "kopalnia_grafiki_K2.png");
 const HOST = "http://kopalnia.grafiki";
 const TYPES = {
   ".js": "text/javascript",

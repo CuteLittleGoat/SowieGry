@@ -1,5 +1,5 @@
 // Sowia Farma — grafiki roślin pola i ogrodu, etap F3 (Analiza 8, rozdz. 8.3–8.4, 16.3; zaakceptowane przez właściciela
-// 2026-11-30 na obrazku Analizy/ANALIZA_8_farma_grafiki_F3.png). Każda z 31 roślin ma własny rysunek na etapach 2–4 (młoda, prawie
+// 2026-11-30 na obrazku ze skryptu scripts/farma-grafiki.cjs). Każda z 31 roślin ma własny rysunek na etapach 2–4 (młoda, prawie
 // gotowa — pąki albo zielone owoce, gotowa — z plonem), wspólne etapy 0 (kopczyk z nasionkami w kolorze rośliny)
 // i 1 (kiełek: dwa listki albo źdźbła) oraz obrazek plonu (`paintProduce` — plecak, targ, zamówienia).
 // Rysujemy w jednostkach kafelka: (0, 0) — środek linii ziemi, oś y w dół (roślina rośnie w stronę y < 0).

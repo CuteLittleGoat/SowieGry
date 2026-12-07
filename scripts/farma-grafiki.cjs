@@ -3,7 +3,7 @@
 // całą mapę farmy (na start i po rozbudowie), wszystkie rośliny pola i ogrodu na etapach 0–4 z obrazkiem plonu,
 // podłoże i grządki, płoty, dom, szklarnię, obiekty i urządzenia. Pliki gry podaje przeglądarce `page.route` prosto
 // z dysku (bez serwera i bez bazy). Uruchomienie:
-//   node scripts/farma-grafiki.cjs [zrzut-telefonu.png …]   → Analizy/ANALIZA_8_farma_grafiki_F3.png
+//   node scripts/farma-grafiki.cjs [zrzut-telefonu.png …]   → Uzyte_Grafiki/farma_grafiki_F3.png
 // Zrzuty z telefonu (opcjonalne) trafiają do części „W grze”. Grafiki zaakceptowane przez właściciela 2026-11-30.
 // SOWIE_CHROMIUM=<ścieżka> — Chromium spoza Playwrighta (jak w playwright.config.js, tylko lokalnie).
 const fs = require("fs");
@@ -11,7 +11,7 @@ const path = require("path");
 const { chromium } = require("@playwright/test");
 
 const ROOT = path.join(__dirname, "..");
-const OUT = path.join(ROOT, "Analizy", "ANALIZA_8_farma_grafiki_F3.png");
+const OUT = path.join(ROOT, "Uzyte_Grafiki", "farma_grafiki_F3.png");
 const HOST = "http://farma.grafiki";
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png" };
 

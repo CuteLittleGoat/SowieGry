@@ -1,20 +1,19 @@
 # Analiza 9 — Sowia Farma: etap 2 — Kopalnia (walka, klasy, ekwipunek); etap 3 — przyjaźnie i prezenty
 
 > Data: 2026-12-02 · Podstawa: prośby właściciela z 2026-12-02 (dosłownie w [rozdziale 1](#1-prośby-dosłownie)) i wcześniejsze
-> decyzje o walce zapisane w [Analizie 8, rozdz. 10.5](ANALIZA_8_Nowa_gra_Sowia_Farma.md#105-furtka-na-przyszłą-walkę-bez-walki-w-pierwszej-wersji)
+> decyzje o walce zapisane w Analizie 8, rozdz. 10.5 (usuniętej 2026-12-07 po wdrożeniu — w historii repozytorium)
 > (przeciwnicy to ćmy, poziom „Obroń kózkę przed pająkami”, „Packa na muchy” i mikstury HP za Wypluffki, pauza zatrzymuje
 > świat) · Kod na `main` po etapach F1–F9 i W8 (Sowia Farma w SowieGry, zapis w chmurze, zapasy Sowiego Banku) ·
 > **Kolejność (decyzja z 2026-12-02: „mechanikę przyjaźni zrobimy potem (etap 3). Teraz walka.”): etap 2 — kopalnia
 > i walka (rozdz. 3–9, gotowe 2026-12-06), etap 3 — przyjaźnie i prezenty (rozdz. 10; od 2026-12-07 — dokładny plan
-P1–P9 w rozdz. 10.9, decyzje do potwierdzenia w rozdz. 10.10, wdrażanie od P1)** · **Założenie
+P1–P9 w rozdz. 10.9, decyzje potwierdzone 2026-12-07 w rozdz. 10.10, wdrażanie od P1)** · **Założenie
 > kopalni: tryb w stylu gier rogue-lite; w przyszłości drzewko rozwoju Sówki z punktami z przyjaźni (decyzja
 > z 2026-12-02, rozdz. 3.6 i 10.6)** ·
 > Status: **zaakceptowany 2026-12-02** („Zgadzam się ze wszystkimi Twoimi rekomendacjami. Zacznij pracę nad wdrożeniem
 > etapu z walkami w kopalni.”) — **wdrażanie etapu 2 rozpoczęte (K1)**; wcześniej projekt bez zmian w kodzie
-> (polecenie z 2026-12-02: „Przygotuj tylko dokumentacje - nie zmieniaj nic w kodzie gry.”) · Zasady pracy bez zmian: [`ANALIZA_3`, rozdz. 8.1](ANALIZA_3_Plan_prac.md);
-> „nic nie ginie”: [`ANALIZA_4`, rozdz. 2](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md); płynność:
-> [`ANALIZA_6`](ANALIZA_6_Wydajnosc_lagi.md); Wypluffki — „Parodia, ale bez natręctwa” i lista „czego nie sprzedajemy”:
-> [`ANALIZA_7b`, rozdz. 10–11](ANALIZA_7b_Mikroplatnosci.md).
+> (polecenie z 2026-12-02: „Przygotuj tylko dokumentacje - nie zmieniaj nic w kodzie gry.”) · Zasady pracy, „nic nie ginie”, Wypluffki — „Parodia, ale bez natręctwa”
+> i lista „czego nie sprzedajemy” (dawniej Analizy 3, 4 i 7b): `docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”; płynność:
+> `docs/Documentation.md`, rozdz. „Płynność — Analiza 6”.
 
 Makieta to **rysunek poglądowy**: Sówka i kózka z atlasu Sowiego Świata (te same co w grach), a ćmy, pająki, boss,
 kamienie, kryształy, drabina i stroje klas narysowane na nowo — tylko na potrzeby makiety (docelowe grafiki — obrazek do
@@ -754,7 +753,9 @@ Farma poza wersją demo.
 - Każdy przyjaciel ma **0–10 kwiatków** przyjaźni — rysowane **kwiatki o pięciu płatkach** (nie serduszka — serduszka
   to Ranga Miasteczka, żeby się nie myliło). **Kwiatek rośnie płatek po płatku: 5 płatków = 1 kwiatek**, pełna
   przyjaźń = 50 płatków. Niepełny kwiatek ma pokolorowane tyle płatków, ile już jest — dziecko od razu widzi postęp.
-- **Kwiatki nigdy nie maleją** (zasada „nic nie ginie”; bez „zaniedbania”, bez kar).
+- ~~Kwiatki nigdy nie maleją~~ — **zmiana z 2026-12-07** (decyzja właściciela: „Przyjaźń będzie z czasem nieco
+  spadać, co ma wymusić na graczu dawanie prezentów przynajmniej raz na jakiś czas.”) — **spadek przyjaźni**,
+  zasady w rozdz. 10.2a (etap **P4c**).
 - **Ile płatków za co:**
 
 | Za co | Płatki | Ile razy |
@@ -774,6 +775,32 @@ Farma poza wersją demo.
   a pierwsze nagrody (list przy 2 kwiatkach) przychodzą już po 3 dniach. (W pierwszym projekcie było „+3 / +2 / +1
   kwiatki” — pełna przyjaźń po 4 dniach i wszystkie nagrody w pierwszym tygodniu; te same liczby w płatkach dają
   spokojniejsze tempo — **decyzja 1**.)
+
+### 10.2a. Spadek przyjaźni (decyzja właściciela z 2026-12-07, etap P4c)
+
+Cel: gracz ma **co jakiś czas dawać prezenty**; spadek jest łagodny i przewidywalny — bez kar za jeden zapomniany dzień
+i bez utraty tego, co już przyszło.
+
+- **Tydzień spokoju:** każdy przyjaciel pamięta dzień ostatniego prezentu (`lastGift`). Każdy prezent (także
+  nielubiany — liczy się pamięć) zaczyna liczenie od nowa. Przez **7 dni** po prezencie nic nie maleje.
+- **Potem −1 płatek każdego ranka** (od 8. dnia bez prezentu), aż do prezentu. Rozmowa dalej daje +1 płatek dziennie,
+  więc same rozmowy po tygodniu tylko „trzymają” przyjaźń w miejscu — rośnie dopiero z prezentami.
+- **Najniżej 0 płatków**; nic poza płatkami nie ginie: listy, przedmioty i ozdoby z nagród zostają na zawsze, a list
+  za próg przychodzi tylko raz (`got`).
+- **Nagrody „na co dzień” działają, póki przyjaźń trwa:** zniżka 10% (4 kwiatki), prośby na tablicy (6), odwiedziny
+  i pomoc (8–10) działają, gdy **obecna** liczba kwiatków jest co najmniej taka jak próg; po spadku czekają, aż
+  przyjaźń znów urośnie (w sklepie i w księdze: „Zniżka Klementyny wróci przy 4 kwiatkach”). Prośba już wisząca na
+  tablicy zostaje do końca swojego tygodnia.
+- **Najlepsza przyjaźń jest pamiętana** (`best` — najwięcej płatków kiedykolwiek): z niej liczą się listki Sowiego
+  Drzewka (P7) i osiągnięcia Akademii (P6), więc spadek nie zabiera listków ani osiągnięć.
+- **Ostrzeżenie zawczasu:** po 5 dniach bez prezentu księga „Przyjaciele” i rozmowa mówią „Klementyna tęskni za
+  prezentem”, a nad postacią na ulicy podskakuje paczuszka jak zwykle. Rano karta „Poranek” zbiera spadki w jednej
+  linijce („Dawno bez prezentu: Klementyna, Bartek — po 1 płatku mniej”).
+- **Kto:** 12 przyjaciół z rozdz. 10.1. **Wędrowni goście (P5) — bez spadku** (bywają rzadko).
+- **Wejście w życie bez niespodzianek:** po aktualizacji liczenie zaczyna się od dnia pierwszego wczytania nowej wersji
+  (stare zapisy dostają `lastGift` = dzisiejszy dzień), więc nikt nie traci płatków od razu.
+- Liczby (7 dni, −1 płatek, ostrzeżenie po 5 dniach) są w katalogu (`DECAY` w `data/friends.js`) — zmiana jednym
+  wpisem.
 
 ### 10.3. Co można podarować i co kto lubi (decyzje 3–4)
 
@@ -965,6 +992,7 @@ napis „wkrótce otwarcie” zamiast nowej części.
 | **P2** | **mieszkańcy na ulicy i rozmowa:** postacie przed sklepami (osobny cel stuknięcia), dwie kózki dziennie (atlas), Henio-rozmowa; arkusz „Rozmowa” (portret, kwiatki z płatkami, dymek, +1 płatek), księga „Przyjaciele” (z mapy i z rozmowy), ikonki SVG przyjaźni, dymki (ok. 12–15 na osobę: przyjaźń × pora roku × pogoda + podpowiedzi) | `data/town.js`, `render/town.js`, `render/world.js` (klucz tła), `world/tilemap.js`, `ui/friends.js` (nowy), `ui/friend-icons.js` (nowy), `ui/sheets.js` (mapa), `main.js`, `style.css` | jednostkowe: ulica (postacie na wolnym bruku, nie przed drzwiami), kózki dnia z ziarnem, dymki dla każdej osoby i progu, ikonki SVG (kontur, bez emoji); e2e (5 telefonów): stuknięcie budynku → sklep, postaci → rozmowa (+1 płatek raz), księga; płynność ulicy | M (3 dni) |
 | **P3** | **prezenty i urodziny:** „Daj prezent” → wybór z plecaka (odkryte ulubione / lubiane / nielubiane), reakcja z płatkami, ikonka prezentu i balonik nad postaciami, urodziny w Poranku i w kalendarzu, płatki za prezent w księdze | `ui/friends.js`, `ui/sheets.js` (kalendarz, Poranek), `ui/texts.js`, `render/town.js`, `main.js` | jednostkowe: Poranek (urodziny), kalendarz; e2e: prezent ulubiony / nielubiany, drugi prezent tego dnia zablokowany, urodziny ×2, odkrycie w księdze, pełny plecak / brak rzeczy do dania | M (2–3 dni) |
 | **P4a** | **nagrody 2 / 4 / 6:** listy z prezentami (Poranek), zniżki 10% w sklepach (i +5% u Henia), prośby przyjaciół na tablicy (także o rudę i kryształy) | `sim/friends.js`, `sim/economy.js` (ceny, zamówienia), `ui/sheets.js` (sklepy, tablica, Poranek), `ui/texts.js` | jednostkowe: zniżki tylko u tej osoby i tylko w Dziupakach, prośby (raz w tygodniu, najwyżej jedna, o rzecz osiągalną), list raz; e2e: list w Poranku, cena ze zniżką, prośba z tablicy | M (2–3 dni) |
+| **P4c** | **spadek przyjaźni** (decyzja z 2026-12-07, rozdz. 10.2a): `lastGift` i `best` w zapisie przyjaciela, nocny spadek po 7 dniach bez prezentu, nagrody na co dzień przy obecnych kwiatkach, ostrzeżenie „tęskni za prezentem”, linijka w Poranku | `data/friends.js` (`DECAY`), `sim/friends.js`, `sim/day.js`, `state.js`, `ui/friends.js`, `ui/sheets.js` | jednostkowe (spadek, granice, zniżki i prośby przy spadku, stare zapisy), e2e (Poranek i księga po 10 dniach bez prezentu) | S (1 dzień) |
 | **P4b** | **nagrody 8 / 10:** odwiedziny na farmie (postać przy ścieżce, pomoc rano), kózka-pomocnica, Wózek dostawczy Bartka, Kokosowa palemka (rejs Henia), Kryształowy kwiat, Złota konewka-ozdoba, Hamak-chmurka, Kowadełko, dzwoneczki kózek (ganek i Dziupla) — rysunki od razu w grze | `sim/friends.js`, `sim/day.js`, `data/plants.js`, `data/items.js`, `data/mine.js`, `data/maps.js`, `render/ground.js`, `render/art/plants.js`, `render/art/decor.js`, `render/interior.js`, `shared/dziupla/…`, `ui/friends.js`, `main.js` | jednostkowe: odwiedziny (dzień tygodnia, pomoc, nie w festyn), pomocnica (najwyżej 6 grządek, do skrzyni), wózek (te same zamówienia co tablica), nowe rośliny w katalogu (`validatePlants`), rysunki bez błędów; e2e: wózek oddaje zamówienie, kózka-pomocnica rano | L (3–4 dni) |
 | **P5** | **wędrowni goście:** kalendarz wizyt z ziarnem, Plac wędrowców (ulica dłuższa), 5 gości z rysunkami, oferty na zmianę, miód, unikatowe ozdoby (`source: "wedrowiec"`), przyjaźń z gośćmi, wizyty w kalendarzu i Poranku | `data/visitors.js` (nowy), `sim/visitors.js` (nowy), `data/town.js`, `render/town.js`, `render/art/visitors.js` (nowy), `data/items.js`, `ui/friends.js`, `ui/sheets.js` | jednostkowe: co 3–5 dni na 2 dni, nigdy w festyn, ten sam kalendarz na dwóch „telefonach”, oferty, ozdoby wędrowców tylko u gości; e2e: gość na placu, zakup ozdoby, prezent dla gościa | L (4–5 dni) |
 | **P6** | **Sowia Akademia, Rekordy, Galeria, „Jak grać?”:** metryki `farmaFriends` (przyjaciele z 10 kwiatkami), `farmaPetals` / `farmaGifts`, zadanie dnia „Daj prezent dwóm mieszkańcom Sowiogrodu”, osiągnięcia **Dusza towarzystwa** (3 przyjaciół z 10 kwiatkami) i **Przyjaciółka całego miasteczka** (wszyscy mieszkańcy z 6 kwiatkami), Rekordy „Przyjaciele”, karta „Przyjaciele i prezenty” w „Jak grać?”, README; Galeria — 1–2 zdjęcia (np. sowy siedzące razem) | `state.js` (`summaryOf`), `shared/meta/academy.js`, `shared/menu/owl-tab.js`, `shared/owl-gallery.js`, `shared/meta/guides-data.js`, główne `docs/` | `farma-akademia` (nowe metryki, zadanie, osiągnięcia), test Galerii, e2e „Jak grać?” | S–M (1–2 dni) |
@@ -972,29 +1000,31 @@ napis „wkrótce otwarcie” zamiast nowej części.
 | **P8** | **Sowie Drzewko w grze:** drzewko w doniczce w Sowim Domu (rośnie z listkami), arkusz drzewka (gałęzie, pąki, „Przesadź”), przycisk w Przedsionku, listy z listkami, osiągnięcie **Rozłożyste drzewko** (20 listków w drzewku) | `render/interior.js`, `data/scenes.js`, `ui/tree.js` (nowy), `ui/mine-sheets.js`, `main.js`, `shared/meta/academy.js` | e2e: wydanie listka, premia w Przedsionku, przesadzenie; rysunek drzewka bez błędów | S–M (2 dni) |
 | **P9** | **ikonki Farmy bez emoji** (propozycja — decyzja 9): Poranek, mapa, kalendarz, tablica ogłoszeń, sen, prognoza — rysowane SVG zamiast emoji (jak Sowi Butik od 2026-12-06) | `ui/friend-icons.js` → `ui/svg-icons.js`, `ui/texts.js`, `ui/sheets.js`, `ui/mine-sheets.js` | test: w tekstach arkuszy Farmy nie ma emoji | S–M (1–2 dni) |
 
-**Razem ok. 22–28 dni pracy.** Kolejność: P1 → P2 → P3 → P4a → P4b → P5 → P6 → P7 → P8 → P9 (P9 można zrobić
+**Razem ok. 22–28 dni pracy.** Kolejność: P1 → P2 → P3 → P4a → P4c → P4b → P5 → P6 → P7 → P8 → P9 (P9 można zrobić
 wcześniej — np. razem z P3, bo wtedy i tak zmieniam Poranek i kalendarz). Po P3 przyjaźnie są już pełną zabawą
 (rozmowa, prezenty, księga, urodziny); P4–P8 dokładają nagrody, gości i drzewko. **Testy na telefonie** — jak przy
 kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany roślin** (rozdz. 19) — poza etapem 3,
 osobny mały etap, kiedy zechcesz.
 
-### 10.10. Decyzje do potwierdzenia (2026-12-07)
+### 10.10. Decyzje (potwierdzone 2026-12-07)
 
-Wszystkie mają moją rekomendację; **pracę zaczynam według rekomendacji** (zasada „jeżeli można normalnie grać — nie
-zatrzymuj się”). Każdą liczbę i nazwę da się zmienić jednym wpisem w katalogu — wystarczy napisać.
+Wszystkie mają moją rekomendację; **potwierdzone przez właściciela 2026-12-07**: „Jeżeli chodzi o pytania np.
+"Nagroda Bartka — dlaczego wózek" to zgadzam się na wszystkie Twoje rekomendacje.” Każdą liczbę i nazwę da się
+zmienić jednym wpisem w katalogu — wystarczy napisać.
 
 | # | Pytanie | Rekomendacja | Decyzja |
 | --- | --- | --- | --- |
-| 1 | Tempo przyjaźni | **płatki: 5 płatków = 1 kwiatek**; ulubiony +3, lubiany +2, zwykły +1, nielubiany 0, rozmowa +1, jakość +1, urodziny ×2, zamówienie +1, festyn +3 (pełna przyjaźń ok. 13 dni z ulubionymi prezentami) | ⏳ |
-| 2 | Jak rozmawiać z mieszkańcami | **mieszkańcy stoją na bruku obok drzwi**: stuknięcie budynku = sklep (jak dziś), stuknięcie postaci = rozmowa i prezent; Henio w wodzie — rozmowa, stragan — targ | ⏳ |
-| 3 | Co można podarować | plony, kwiaty, sadzonki domowe, łupy z wypraw, trufla, gołębie piórko; **nie** nasiona, nawozy, urządzenia, narzędzia; później dania i składniki z Zagrody | ⏳ |
-| 4 | Kózki z tablicy jako przyjaciółki | **tak — 5 kózek, codziennie dwie na ulicy** (12 przyjaciół) | ⏳ |
-| 5 | **Nowa nagroda Bartka** | **A — Wózek dostawczy Bartka** (zamówienia z tablicy prosto z farmy; w etapie 4 kosze z praniem i dania); B — Półka na kryształy; C — Podświetlana gablota | ⏳ |
-| 6 | Wyjątkowe nagrody pozostałych | jak w tabeli rozdz. 10.4 (kózka-pomocnica odkłada plony do skrzyni, nie sprzedaje; Henio — nowa roślina Kokosowa palemka; Flora — Kryształowy kwiat jako roślina domowa) | ⏳ |
-| 7 | Wędrowni goście — imiona i co ile | Kret Wiesław, **Borsuk Bazyli** (pszczelarz), **Sowa-podróżniczka Aurora**, **Świerszcz Fryderyk** (grajek), **Sroka Gabrysia** (ozdoby); co 3–5 dni na 2 dni, na nowym Placu wędrowców | ⏳ |
-| 8 | Grafiki etapu 3 | **od razu w grze** (bez obrazka do akceptacji — jak przy F4–F8, decyzja z 2026-11-30); poprawki przy testach | ⏳ |
-| 9 | Emoji w istniejących arkuszach Farmy (Poranek, mapa, kalendarz, tablica) | **tak — zamienić na rysowane SVG** (etap P9, albo razem z P3) | ⏳ |
-| 10 | Kolejność | P1 → … → P9 jak w rozdz. 10.9; testy na telefonie po P9 | ⏳ |
+| 1 | Tempo przyjaźni | **płatki: 5 płatków = 1 kwiatek**; ulubiony +3, lubiany +2, zwykły +1, nielubiany 0, rozmowa +1, jakość +1, urodziny ×2, zamówienie +1, festyn +3 (pełna przyjaźń ok. 13 dni z ulubionymi prezentami) | ✅ 2026-12-07 |
+| 2 | Jak rozmawiać z mieszkańcami | **mieszkańcy stoją na bruku obok drzwi**: stuknięcie budynku = sklep (jak dziś), stuknięcie postaci = rozmowa i prezent; Henio w wodzie — rozmowa, stragan — targ | ✅ 2026-12-07 |
+| 3 | Co można podarować | plony, kwiaty, sadzonki domowe, łupy z wypraw, trufla, gołębie piórko; **nie** nasiona, nawozy, urządzenia, narzędzia; później dania i składniki z Zagrody | ✅ 2026-12-07 |
+| 4 | Kózki z tablicy jako przyjaciółki | **tak — 5 kózek, codziennie dwie na ulicy** (12 przyjaciół) | ✅ 2026-12-07 |
+| 5 | **Nowa nagroda Bartka** | **A — Wózek dostawczy Bartka** (zamówienia z tablicy prosto z farmy; w etapie 4 kosze z praniem i dania); B — Półka na kryształy; C — Podświetlana gablota | ✅ 2026-12-07 |
+| 6 | Wyjątkowe nagrody pozostałych | jak w tabeli rozdz. 10.4 (kózka-pomocnica odkłada plony do skrzyni, nie sprzedaje; Henio — nowa roślina Kokosowa palemka; Flora — Kryształowy kwiat jako roślina domowa) | ✅ 2026-12-07 |
+| 7 | Wędrowni goście — imiona i co ile | Kret Wiesław, **Borsuk Bazyli** (pszczelarz), **Sowa-podróżniczka Aurora**, **Świerszcz Fryderyk** (grajek), **Sroka Gabrysia** (ozdoby); co 3–5 dni na 2 dni, na nowym Placu wędrowców | ✅ 2026-12-07 |
+| 8 | Grafiki etapu 3 | **od razu w grze** (bez obrazka do akceptacji — jak przy F4–F8, decyzja z 2026-11-30); poprawki przy testach | ✅ 2026-12-07 |
+| 9 | Emoji w istniejących arkuszach Farmy (Poranek, mapa, kalendarz, tablica) | **tak — zamienić na rysowane SVG** (etap P9, albo razem z P3) | ✅ 2026-12-07 |
+| 10 | Kolejność | P1 → … → P9 jak w rozdz. 10.9; testy na telefonie po P9 | ✅ 2026-12-07 |
+| 11 | **Spadek przyjaźni** (decyzja właściciela z 2026-12-07) | tydzień bez prezentu → −1 płatek każdego ranka; nagrody na co dzień tylko przy obecnych kwiatkach, listy i rzeczy zostają, listki i osiągnięcia z najlepszej przyjaźni — rozdz. 10.2a, etap P4c | ✅ 2026-12-07 |
 
 ---
 

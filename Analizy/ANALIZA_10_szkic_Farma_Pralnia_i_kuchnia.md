@@ -31,7 +31,7 @@ z roślinami-zwierzątkami** (mleko, boczek, jajka, serek — osobny szkic:
 - Za pranie oddane na czas Sówka dostaje **Dziupaki, serduszka Rangi Miasteczka i kwiatki przyjaźni** — dlatego
   pralnia jest po etapie przyjaźni (klienci to przyjaciele Sówki).
 - Pralnia to druga „mała firma” obok farmy: spokojna, bez walki, w stylu gry — sortowanie kolorów, wieszanie skarpetek
-  na sznurku, bańki mydlane, a później pomocnicy.
+  na sznurku, bańki mydlane, a później pomocnicy — małe mechaniczne sowy-roboty.
 
 ## 3. Dzień w pralni (propozycja)
 
@@ -65,12 +65,18 @@ ulepszenia).
 
 ## 5. Pomocnicy (później — „może”)
 
-- Po kilku ulepszeniach Sówka może **zatrudnić pomocników** — na początek kózki z innych gier (Sprężynka, Turbo,
-  Magnes…), później mieszkańcy, z którymi Sówka bardzo się przyjaźni.
-- Pomocnik robi **jedną czynność sam** (wiesza pranie, prasuje, wydaje kosze), dostaje dzienną pensję w Dziupakach
-  i ma swój humor (lubi przerwę i przekąskę z farmy).
-- Najpierw 1, potem do 3 pomocników; pralnia nigdy nie „gra sama” — Sówka dalej ma co robić.
-- Przyjaźń (etap 3) daje lepszych albo tańszych pomocników.
+- **Decyzja właściciela z 2026-12-07:** „Chcę, żeby ci pomocnicy to były małe mechaniczne sowy-roboty.” —
+  pomocnicy to **małe mechaniczne sowy-roboty** (nie kózki ani mieszkańcy). Propozycja wyglądu: mała okrągła sówka
+  z blachy w pastelowych kolorach Sowiego Świata (kontur `#3b2f4a`, biały błysk), nity, kluczyk do nakręcania na
+  plecach, oczy-lampki, śmigiełko albo sprężynka zamiast czubka; każda ma imię i kolor (np. Trybik, Zębatka, Śrubka),
+  przy pracy cicho tyka i puszcza parę.
+- Po kilku ulepszeniach Sówka może **uruchomić sowy-roboty** — zamiast pensji: nakręcanie kluczykiem rano (stuknięcie)
+  albo „smarowanie” (np. olej z kopalni lub z warsztatu), drobne naprawy w Warsztacie Pójdźki.
+- Sowa-robot robi **jedną czynność sama** (wiesza pranie, prasuje, wydaje kosze) i ma swój „humor” (np. czasem się
+  zacina i trzeba ją postukać).
+- Najpierw 1, potem do 3 sów-robotów; pralnia nigdy nie „gra sama” — Sówka dalej ma co robić.
+- Przyjaźń (etap 3) daje lepsze albo tańsze sowy-roboty (np. Pola z Warsztatu ulepsza mechanizm, Bogna daje części
+  z kopalni).
 
 ## 6. Powiązania z resztą gry (pralnia)
 
@@ -80,8 +86,8 @@ ulepszenia).
 - **Pogoda:** suszenie na sznurku.
 - **Festyny:** wielkie pranie obrusów po festynie.
 - **Ranga Miasteczka, tablica zamówień, Akademia, Galeria, Rekordy** (np. „najwięcej koszy w jeden dzień”).
-- **Wypluffki** — tylko wygląd (np. pralka-humbak, kosz-sówka, tęczowe klamerki), zasady z
-  [Analizy 7b](ANALIZA_7b_Mikroplatnosci.md); bez sprzedawania pomocników i przyspieszania prania (do potwierdzenia).
+- **Wypluffki** — tylko wygląd (np. pralka-humbak, kosz-sówka, tęczowe klamerki), zasady Wypluffków
+  (`docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”); bez sprzedawania pomocników i przyspieszania prania (do potwierdzenia).
 
 ## 7. Gdzie w grze (propozycja)
 
@@ -140,7 +146,8 @@ animacja garnka) — bez czekania do rana (do decyzji razem z czasem prania — 
 1. Pranie i gotowanie trwają chwilę na miejscu (krótkie cykle) czy są „gotowe rano”, jak rośliny?
 2. Pralnia w Sowiogrodzie czy na farmie?
 3. Sortowanie i prasowanie — małe zadania zręcznościowe czy tylko stuknięcia?
-4. Pomocnicy: kózki, mieszkańcy, wędrowcy? Ilu naraz i za ile? Czy pomocnik może też gotować?
+4. Pomocnicy — **małe mechaniczne sowy-roboty** (decyzja z 2026-12-07). Ilu naraz i za ile (nakręcanie, części)?
+   Czy sowa-robot może też pomagać w kuchni?
 5. Ile pralnia i sprzedaż dań mają zarabiać w porównaniu z farmą (żeby farma dalej była najważniejsza)?
 6. Co za Wypluffki — tylko wygląd?
 7. Nazwa pralni (i ewentualnego „Bistro”).
@@ -151,7 +158,7 @@ animacja garnka) — bez czekania do rana (do decyzji razem z czasem prania — 
 
 ## 10. Wstępny rozmiar
 
-Pralnia ok. **12–16 dni pracy** (logika, scena pralni, urządzenia i ulepszenia, klienci i przyjaźń, pomocnicy),
+Pralnia ok. **12–16 dni pracy** (logika, scena pralni, urządzenia i ulepszenia, klienci i przyjaźń, sowy-roboty),
 Kuchnia ok. **8–10 dni** (przepisy, gotowanie, jakość dań, sprzedaż, „Koszyk na drogę” i bonusy w kopalni, ulepszenia
 kuchni) — razem z obrazkiem z grafikami do akceptacji, muzyką, testami i dokumentacją; dokładny plan w pełnej
 Analizie 10.

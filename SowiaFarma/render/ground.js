@@ -1,5 +1,5 @@
 // Sowia Farma — podłoże, budynki, obiekty i urządzenia farmy (Analiza 8, rozdz. 7, 13, 16.3; grafiki etapu F3
-// zaakceptowane przez właściciela 2026-11-30 na obrazku Analizy/ANALIZA_8_farma_grafiki_F3.png). Styl makiety A:
+// zaakceptowane przez właściciela 2026-11-30 na obrazku ze skryptu scripts/farma-grafiki.cjs). Styl makiety A:
 // zaokrąglone pastelowe kształty z ciemnym konturem #3b2f4a i połyskiem (zestaw do rysowania — render/art/kit.js).
 // Jednostki świata: 1 = kafelek, kontekst ma już przekształcenie widoku.
 // Podłoże (trawa z kępkami i kwiatkami, ścieżki z kamyczkami, las, płot, budynki, obiekty, drzewa) rysuje się RAZ do

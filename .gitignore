@@ -6,3 +6,6 @@ firebase-debug.log
 firebase-debug.*.log
 firestore-debug.log
 ui-debug.log
+# Obrazki przeglądowe ze skryptów scripts/farma-grafiki.cjs i scripts/farma-kopalnia-grafiki.cjs (na żądanie)
+Uzyte_Grafiki/farma_grafiki_F3.png
+Uzyte_Grafiki/kopalnia_grafiki_K2.png

@@ -1,7 +1,8 @@
 # Sowia Farma — dokumentacja techniczna
 
-Projekt gry: [`Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`](../../Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md) (rozdziały
-i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
+Projekt gry: dawna Analiza 8 (rozdziały i etapy F0–F11; usunięta 2026-12-07 po wdrożeniu — treść w historii
+repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kopalnia i przyjaźnie:
+[`Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`](../../Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
@@ -9,7 +10,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
 | F1   | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                        | ✅ 2026-11-29                           |
 | F2   | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                               | ✅ 2026-11-30                           |
-| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek `Analizy/ANALIZA_8_farma_grafiki_F3.png`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                         | ✅ 2026-11-30 (akceptacja właściciela)  |
+| F3   | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek ze skryptu `scripts/farma-grafiki.cjs`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                           | ✅ 2026-11-30 (akceptacja właściciela)  |
 | F4   | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                          | ✅ 2026-12-01                           |
 | F5   | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                            | ✅ 2026-12-01                           |
 | F6   | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                                | ✅ 2026-12-01                           |
@@ -117,9 +118,9 @@ SowiaFarma/
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
 scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1)
-scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
+scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
-scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
+scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
 tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
 ```
@@ -777,11 +778,13 @@ scared 0–1, reducedMotion, coo true})`: cień, nóżki z paluszkami (`stalk` +
 
 Etap F3 (Analiza 8, rozdz. 19): docelowe rysunki farmy w stylu makiety A — zaokrąglone pastelowe kształty z ciemnym
 konturem `#3b2f4a` (jak naklejki) i białym połyskiem. Najpierw obrazek do akceptacji
-(`Analizy/ANALIZA_8_farma_grafiki_F3.png`, robi go `scripts/farma-grafiki.cjs` tymi samymi funkcjami) — **zaakceptowany
+(wtedy `Analizy/ANALIZA_8_farma_grafiki_F3.png`, od 2026-12-07 `Uzyte_Grafiki/farma_grafiki_F3.png` — robi go
+`scripts/farma-grafiki.cjs` tymi samymi funkcjami, na żądanie; plik nie jest w repozytorium) — **zaakceptowany
 przez właściciela 2026-11-30** („Akceptuję grafiki z Analizy/ANALIZA_8_farma_grafiki_F3.png”). Od tej chwili grafiki są
 jedynymi rysunkami farmy: przełącznik `?grafiki=f3` i rysunki zastępcze podłoża z F2 usunięte (stary `render/ground.js`
 zastąpił moduł grafik F3). Po akceptacji dopisane rośliny premium (Kalafior i niespodzianka Kozi kalafior — obrazek
-odświeżony; obrazek jest w `Analizy/`, nie w instrukcjach dla gracza).
+odświeżony; obrazek nie trafia do instrukcji dla gracza). Wszystkie grafiki gier z numerami ID:
+`Uzyte_Grafiki/Atlas_Grafik.html`.
 
 **Podłączenie.** `render/world.js` importuje funkcje z `render/ground.js` (`drawAreaTile` dostaje piąty argument
 `ppu` — grządki z pamięci); klucz przebudowy podłoża z pamięci ma też poziom anteny (`levels.antena`).
@@ -1611,7 +1614,7 @@ rozdz. 9r.8.
 
 ## 9d. Grafiki kopalni (etap K2, do akceptacji właściciela)
 
-Obrazek `Analizy/ANALIZA_9_kopalnia_grafiki_K2.png` (skrypt `node scripts/farma-kopalnia-grafiki.cjs` — Chromium
+Obrazek `Uzyte_Grafiki/kopalnia_grafiki_K2.png` (do 2026-12-07 w `Analizy/`; na żądanie, poza repozytorium; skrypt `node scripts/farma-kopalnia-grafiki.cjs` — Chromium
 z Playwrighta rysuje te same funkcje co gra; pliki podaje `page.route` z dysku, atlas Sowiego Świata z
 `assets/svg/`). Grafiki jeszcze nie są w grze (ekran kopalni — K3). Styl naklejek F3 (`render/art/kit.js`).
 

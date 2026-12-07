@@ -1,5 +1,5 @@
 // SowieCloud — jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przeglądarki.
-// Specyfikacja: Analizy/ANALIZA_1_Firestore_zapis_postepu.md (rozdziały 3–7 i 12).
+// Specyfikacja: dawna Analiza 1 (rozdz. 3–7 i 12; w historii repozytorium) i docs/Documentation.md.
 // Dane: kolekcja "sowiegry" (dokumenty "meta" i "profil") oraz podkolekcje "sowiegry_gry" i "sowiegry_historia".
 (() => {
   "use strict";

@@ -1,9 +1,18 @@
-# Stan prac — 2026-11-30
+# Stan prac — 2026-12-07
 
 Podsumowanie dla właściciela: co jest zrobione, co zostało, jakie są decyzje do podjęcia i na czym polegają problemy
-z testami automatycznymi. Szczegóły techniczne: `docs/Documentation.md`; plany: `ANALIZA_3_Plan_prac.md` (etapy
-E0–E10) i `ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md` (etapy P1–P8); uwagi z testów: `UWAGI_WLASCICIELA.md`;
-testy na telefonie krok po kroku: `TESTY_NA_TELEFONIE.md`.
+z testami automatycznymi. Szczegóły techniczne: `docs/Documentation.md`; uwagi z testów: `UWAGI_WLASCICIELA.md`;
+testy na telefonie krok po kroku: `TESTY_NA_TELEFONIE.md`; zadania na przyszłość i otwarte decyzje: punkt 6 na końcu.
+
+**2026-12-07 — porządek w folderze `Analizy`** (Twoje polecenie): usunąłem analizy wdrożonych funkcji (Analizy 1–8,
+w tym 7b, i `PRZENIESIENIE_FIRESTORE.md`) oraz wszystkie makiety PNG. Zostały: ten plik, `UWAGI_WLASCICIELA.md`,
+`TESTY_NA_TELEFONIE.md`, Analiza 9 (etap 3 Farmy w budowie), szkice Analiz 10 i 11,
+`CRACK_Dokumentacja_minigier.md` i `Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md`.
+Nic nie przepadło: treść usuniętych plików jest w historii repozytorium (commit `3b0b010`), stałe zasady pracy
+(„nic nie ginie”, czego nie sprzedajemy za Wypluffki, „Parodia, ale bez natręctwa”) są w `docs/Documentation.md`
+(rozdz. „Stałe zasady pracy i decyzje”), a niezrobione zadania z tych analiz — w punkcie 6. Nazwy usuniętych plików
+w starszych wpisach niżej zostały jako ślad historii. Nowy folder **`Uzyte_Grafiki/`** — `Atlas_Grafik.html` ze
+wszystkimi grafikami gier (numery ID i opisy).
 
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według
@@ -23,8 +32,8 @@ czarownicy po Drzewo świata — z 16 roślinami (m.in. belladonna i mandragora)
 dwie nowe gałęzie ulepszeń za nasiona: „Magia” i „Przyjaciele”. Jest na `main` i na stronie (po aktualizacji odśwież
 ją dwa razy). Do sprawdzenia na telefonie: test O6 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
 
-**2026-11-22:** dwie nowe analizy — [`ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md`](ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md)
-(nowa gra „match 3” Sowie Trójki z Sówką kibicującą z boku planszy) i [`ANALIZA_6_Wydajnosc_lagi.md`](ANALIZA_6_Wydajnosc_lagi.md)
+**2026-11-22:** dwie nowe analizy — `ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md`
+(nowa gra „match 3” Sowie Trójki z Sówką kibicującą z boku planszy) i `ANALIZA_6_Wydajnosc_lagi.md`
 (dlaczego gry „lagują”, gdy dużo się dzieje). **Tego samego dnia przyszły Twoje decyzje** (wszystko według
 rekomendacji; telefon użytkownika: Redmi Note 10 Pro, MIUI Global 14.0.7, Chrome) i kolejność prac:
 1) dokumentacja, 2) analiza Sowiej Dziupli, 3) poprawki wydajności, 4) nowa gra jako podgląd — w jednym zadaniu
@@ -46,7 +55,7 @@ Sowich Trójek zaakceptowany. **Przeniesienie do nowego projektu Firebase `sowie
 plan): skrypt kopii `scripts/kopia-firestore.mjs` (kopia zapasowa i przeniesienie przez REST API — w starej bazie tylko
 odczyt, w nowej tylko tworzenie brakujących dokumentów), reguły nowego projektu (tylko SowieGry), kopia 49 / 49
 dokumentów zgodna 1:1, aplikacja przełączona na nowy projekt (`main`). **Stara baza nietknięta** do Twojej decyzji.
-Plan i kroki: [`PRZENIESIENIE_FIRESTORE.md`](PRZENIESIENIE_FIRESTORE.md). **Dla Ciebie:** test M1
+Plan i kroki: `PRZENIESIENIE_FIRESTORE.md`. **Dla Ciebie:** test M1
 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md). Następnie: Sowie Trójki w menu i z zapisem (etap M5 — w toku).
 Test M1 zaliczony tego samego dnia (nowe urządzenie z hasłem, stary postęp widoczny, bieg i zmiana stroju zapisane
 w nowej bazie; stara baza bez zmian).
@@ -57,8 +66,8 @@ dnia i osiągnięcia Sowiej Akademii, „Rekordy”, zdjęcia Galerii 56–58. J
 razy). **Dla Ciebie:** testy T7–T9 w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md).
 
 **2026-11-23 (Sowia Farma i testy w GitHubie):** nowa analiza
-[`ANALIZA_8_Nowa_gra_Sowia_Farma.md`](ANALIZA_8_Nowa_gra_Sowia_Farma.md) z makietą
-([`ANALIZA_8_farma_makieta.png`](ANALIZA_8_farma_makieta.png)) — duża, przytulna gra farmerska po Sowiej Dziupli:
+`ANALIZA_8_Nowa_gra_Sowia_Farma.md` z makietą
+(`ANALIZA_8_farma_makieta.png`) — duża, przytulna gra farmerska po Sowiej Dziupli:
 pole, ogród, szklarnia i rośliny ozdobne w domu, dzień bez zegara i bez staminy (kończy go sen — także na gałęzi),
 pogoda z prognozą w telewizorze, miasteczko z kozami, humbakiem i sowami, ekwipunek, ulepszenia, gołębie i dziki
 do przepędzania bez walki; plan F0–F10 (ok. 44–50 dni pracy) i **16 pytań** w rozdz. 20. **Testy w GitHubie** nie
@@ -66,7 +75,7 @@ były zawieszone (punkt 0.7): przebieg 265 doszedł do testu 1351 z 1364, gdy zo
 55 minut; czerwony wynik dawał **jeden test Sowich Trójek w WebKit** (przeładowanie strony) — poprawiony w teście,
 gry bez zmian. **Dla Ciebie:** odpowiedzi na pytania Analizy 8 (w wolnej chwili — budowa i tak po Dziupli).
 
-**2026-11-24 (Wypluffki i decyzje):** nowa analiza [`ANALIZA_7b_Mikroplatnosci.md`](ANALIZA_7b_Mikroplatnosci.md) —
+**2026-11-24 (Wypluffki i decyzje):** nowa analiza `ANALIZA_7b_Mikroplatnosci.md` —
 **Wypluffki**, czyli udawane mikropłatności jako parodia: wspólny Sowi Butik (piórka za granie, Wypluffki od admina —
 tylko wygląd), „Doładuj Wypluffki” z obrazkiem Sówki robiącej „HU HU!” na kozę i panel admina z hasłem `KoziAdmin`.
 Twoje odpowiedzi do Analiz 7, 7b i 8 są wpisane w ich rozdziały z pytaniami. **Kolejność:** testy w GitHubie w dwóch
@@ -86,7 +95,7 @@ w panelu admina: kopia zapasowa z Firestore i przywracanie z pliku (W10).
 1. Opublikuj reguły Firestore z Analizy 7b, Załącznik B (= plik `firestore.rules`).
 2. Zrób test **SB1** w [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md) — założenie portfela z prezentem.
 3. Obejrzyj makietę obrazka „Sówka robi HU HU! na kozę”
-   ([`ANALIZA_7b_huhu_makieta.png`](ANALIZA_7b_huhu_makieta.png)) — napisz, czy może tak być.
+   (`ANALIZA_7b_huhu_makieta.png`) — napisz, czy może tak być.
 
 **2026-11-29 (podgląd Sowiej Dziupli i „Doładuj Wypluffki” — punkt 0.8):**
 - Twoje uwagi do makiety (W1f) są wprowadzone: „Hu Hu” w najtańszym wariancie, w grze „Kozi Admin”, bez podpowiedzi
@@ -171,7 +180,7 @@ czy sterowanie kciukiem jest wygodne (stuknięcie, przeciąganie po grządkach),
 
 **2026-11-30 (Sowia Farma — etap F3: grafiki, ruch Sówki, rośliny premium):**
 - **Grafiki F3 zaakceptowane** („Akceptuję grafiki…”) i **włączone na stałe** — bez dopisku w adresie. Obrazek:
-  [`ANALIZA_8_farma_grafiki_F3.png`](ANALIZA_8_farma_grafiki_F3.png) (farma na start i po rozbudowie, rośliny pola
+  `ANALIZA_8_farma_grafiki_F3.png` (farma na start i po rozbudowie, rośliny pola
   i ogrodu na każdym etapie z plonem, podłoże, płoty, dom, szklarnia, obiekty, zraszacze, strachy-sowy) — po akceptacji
   dopisana roślina premium.
 - **Sówka nie ląduje na ścianie** (Twoja prośba F3b): ląduje tylko na grządkach, trawie i ścieżkach. Nie na domu
@@ -341,7 +350,7 @@ endless oraz dodaniem do zakupu Ruchu za Wypluffki.”):**
 
 ## 0. Poprawki po testach z 2026-11-01 (etapy P1–P8)
 
-Diagnoza i plan: [`ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`](ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md);
+Diagnoza i plan: `ANALIZA_4_Uwagi_z_testow_poprawki_i_rozbudowa.md`;
 uwagi w tabeli „Uwagi z testów — 2026-11-01” w `UWAGI_WLASCICIELA.md` — wszystkie 15 mają stan ✅ z numerem commita.
 Kolejność według Twojej odpowiedzi: P1 → P2 → P3 → P4 → P6 → P5 → P7 → P8.
 
@@ -442,7 +451,7 @@ reguł (bramka zapisu — Analiza 5, rozdz. 13.1a).
 
 ### 0.4. Krok 3 — poprawki wydajności (W0–W8) — wynik
 
-Co zrobione: [`ANALIZA_6_Wydajnosc_lagi.md`](ANALIZA_6_Wydajnosc_lagi.md), rozdział 11; opis techniczny:
+Co zrobione: `ANALIZA_6_Wydajnosc_lagi.md`, rozdział 11; opis techniczny:
 `docs/Documentation.md` („Płynność — Analiza 6”) i dokumentacje gier. **Zapis postępu bez zmian** — nowe ustawienie
 „Płynność” leży tylko w pamięci telefonu (wpis urządzenia), nie w bazie.
 
@@ -466,7 +475,7 @@ WebKit (Safari) sprawdzą testy w GitHubie. **Dla Ciebie:** testy P1–P3 w [`TE
 
 ### 0.5. Krok 4 — Sowie Trójki (podgląd) i Galeria (G7) — wynik
 
-**Sowie Trójki** — według [`ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md`](ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md)
+**Sowie Trójki** — według `ANALIZA_5_Nowa_gra_Sowie_Trojki_match3.md`
 (etapy M1–M6 jako podgląd); instrukcja dla gracza: [`SowieTrojki/docs/README.md`](../SowieTrojki/docs/README.md),
 opis kodu: `SowieTrojki/docs/Documentation.md`.
 
@@ -541,7 +550,7 @@ pojawi się w 3 s. Opis: `docs/Documentation.md` (`plynnosc.spec.js`), dokumenta
 
 ### 0.7. 2026-11-23: Analiza 8 (Sowia Farma) i „zacięte” testy w GitHubie
 
-**Analiza 8 — Sowia Farma (N2):** [`ANALIZA_8_Nowa_gra_Sowia_Farma.md`](ANALIZA_8_Nowa_gra_Sowia_Farma.md) — projekt
+**Analiza 8 — Sowia Farma (N2):** `ANALIZA_8_Nowa_gra_Sowia_Farma.md` — projekt
 gry na podstawie Twojej prośby, atlasu mechanik czterech gier i krótkiego przeglądu w internecie (sterowanie na
 telefonie, gry „cozy” bez staminy, sowy-straszaki na gołębie). Makieta (telefon w pionie): farma z podlewaniem
 przeciągnięciem palca, dom z gałęzią do spania i telewizorem, miasteczko ze sklepem kóz i targiem humbaka. Bez zmian
@@ -572,7 +581,7 @@ w kodzie gier. Plan F0–F10 (ok. 44–50 dni pracy), budowa po Sowiej Dziupli; 
 
 ### 0.8. 2026-11-24: Wypluffki (Analiza 7b), decyzje do Analiz 7, 7b i 8 i kolejność prac
 
-**Analiza 7b — Wypluffki (W1):** [`ANALIZA_7b_Mikroplatnosci.md`](ANALIZA_7b_Mikroplatnosci.md) — udawane
+**Analiza 7b — Wypluffki (W1):** `ANALIZA_7b_Mikroplatnosci.md` — udawane
 mikropłatności jako parodia „bez natręctwa”:
 - wspólny Sowi Butik: piórka za granie, Wypluffki od admina, a za Wypluffki tylko wygląd;
 - „Doładuj Wypluffki” z obrazkiem Sówki robiącej „HU HU!” na kozę (dowód wpłaty do zrzutu ekranu);
@@ -602,14 +611,14 @@ Bez zmian w kodzie gier.
 | W1 | logika Wypluffków: `shared/meta/wypluffki.js` (katalog 69 rzeczy, pakiety, VIP, oferta dnia, kod HU, jajko), portfel w SowieCloud (`SowieCloud.bank`: odczyt i nasłuch, transakcje zakupu i operacji panelu, prośby, hasło „KoziAdmin”), `firestore.rules` z częścią „Wypluffki” (do publikacji w W2), kopia bazy z portfelem, testy (20 jednostkowych, 4 reguł, kopia na emulatorze), dokumentacja | ✅ 2026-11-24 — gracz niczego jeszcze nie widzi (Butik i Dziupla w kolejnych etapach) |
 | W2 | **panel admina** https://cutelittlegoat.github.io/SowieGry/Admin/ (hasło „KoziAdmin”): założenie portfela z prezentem, „Hu-hu w kolejce” (zatwierdź / inna kwota / odrzuć — każda prośba tylko raz), doładowanie ręczne i korekta, zwroty zakupów, ogłoszenie i promocja, historia; `sw.js` v16 (panel zawsze z sieci), instrukcja `Admin/docs/README.md`, test e2e na telefonach | ✅ 2026-11-24 — **dla Ciebie:** opublikuj reguły z Analizy 7b, Załącznik B (= `firestore.rules`), wejdź do panelu, załóż portfel z prezentem i zrób test SB1 (`TESTY_NA_TELEFONIE.md`) |
 | D1 | Sowia Dziupla — dane i zasady: `shared/dziupla/items.js` (13 miejsc, 53 ozdoby za granie i piórka + 22 za Wypluffki, półka 3–5 miejsc), `state.js` (`profil.dziupla`, odblokowania z liczników Akademii, piórek, Wypluffków i Galerii, 81 roślinek z gier na półkę, co stoi w pokoju), Łącz i Hoduj zapisuje liczbę połączeń w podsumowaniu, 10 testów jednostkowych | ✅ 2026-11-24 — gracz jeszcze nic nie widzi |
-| W3 (makieta) | obrazek „Sówka robi HU HU! na kozę” — dowód wpłaty w trzech wariantach pakietów: [`ANALIZA_7b_huhu_makieta.png`](ANALIZA_7b_huhu_makieta.png) (Analiza 7b, rozdz. 7.5) | ✅ zaakceptowana z poprawkami 2026-11-29 (W1f: „Hu Hu” w wariancie cichym, skrzydła, „Kozi Admin”, bez podpowiedzi o zrzucie; warianty według kwoty: do 499, 500–4999, od 5000) |
+| W3 (makieta) | obrazek „Sówka robi HU HU! na kozę” — dowód wpłaty w trzech wariantach pakietów: `ANALIZA_7b_huhu_makieta.png` (Analiza 7b, rozdz. 7.5) | ✅ zaakceptowana z poprawkami 2026-11-29 (W1f: „Hu Hu” w wariancie cichym, skrzydła, „Kozi Admin”, bez podpowiedzi o zrzucie; warianty według kwoty: do 499, 500–4999, od 5000) |
 | D2 | **podgląd Sowiej Dziupli** `dziupla.html` (Ustawienia → „Wypróbuj Sowią Dziuplę”): górny pasek z piórkami i Wypluffkami, ściana z lampą, obrazkiem z Galerii, półką (doniczki stoją na desce — D1a) i oknem, tablica korkowa z kartami gier, podłoga z szafą, Wypluffkomatem, Sówką i rośliną, dolny pasek; mieści się od 320 px, poziomo — dwie kolumny | ✅ 2026-11-29 — Szafa i Więcej prowadzą na razie do zwykłego menu, Dekorator — etap D4 |
 | W3 | **„Doładuj Wypluffki”**: pakiety, metoda płatności (karta i BLIK — „Banki nie akceptują wypluffków”), „Przetwarzanie płatności…”, dowód wpłaty z obrazkiem hu-hu na kozę w trzech wariantach według kwoty, „wyślij go Koziemu Adminowi”, „Udostępnij obrazek”, kolejka najwyżej 3 próśb | ✅ 2026-11-29 — **dla Ciebie:** test SB3 (po publikacji reguł) |
 | D3 + W4 | **Szafa** (gatunki, stroje, skórki; ślad, głos i taniec — „Wkrótce”) i **wspólny Sowi Butik** w Dziupli: dwie waluty, zakładki Sówka / Dziupla / Gry / Wypluffki, filtr waluty, oferta dnia z odliczaniem, ogłoszenie i promocja admina, paragon, „Brakuje Ci… Może hu-hu na kozę?”, wyciąg z konta, regulamin, kantor, Sowi Klub (rysunki ryb, Śledź — uwaga V1), „wpłynęło…”, ulotka oferty dnia na tablicy, skórki widoczne we wszystkich grach (`linkSpecies`), zwrot w panelu cofa skórkę; tylko rzeczy z gotowym wyglądem do kupienia (W4a) | ✅ 2026-11-29 — **dla Ciebie:** testy SB5, D2, SB2 |
 | D4 | **Dekorator Dziupli**: lista miejsc, wybór roślinek z gier na półkę (także stuknięciem miejsca), obrazek z Galerii, ozdoby za granie / piórka / „Premium ✨”, „Pusto” i „Przywróć domyślne”; bez rysunku — „Wkrótce” | ✅ 2026-11-29 — **dla Ciebie:** test D3 |
 | D7a | **Sowia Dziupla ekranem głównym** (Twoja decyzja z 2026-11-29): `index.html` = Dziupla, dawne menu → `menu.html` (Galeria i „Więcej”), demo bez Dziupli, PWA v18; poprawka uciętych liści (D1b) | ✅ 2026-11-29 — usunięcie dawnego menu w D7, gdy Akademia, Rekordy, Jak grać, Galeria i Ustawienia będą w Dziupli (D6) |
-| D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane ([Analiza 7b, rozdz. 17.2](ANALIZA_7b_Mikroplatnosci.md#172-kolejność-razem-z-sowią-dziuplą-analiza-7-rozdz-15)): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
-| W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina ([Analiza 7b, rozdz. 8.3](ANALIZA_7b_Mikroplatnosci.md)) | ⏳ w przyszłości, na Twoje polecenie |
+| D + W | Sowia Dziupla z Wypluffkami — etapy D1–D7 i W1–W9 przeplatane (Analiza 7b, rozdz. 17.2): logika i reguły → panel admina (Ty publikujesz reguły) → scena Dziupli → „Doładuj Wypluffki” → Szafa, Dekorator i Butik → grafiki do akceptacji → wygląd w grach → przełączenie menu po Twoich testach | ⏳ |
+| W10 | kopia zapasowa danych z Firestore do pliku i przywracanie z pliku w panelu admina (Analiza 7b, rozdz. 8.3) | ⏳ w przyszłości, na Twoje polecenie |
 | F1 | Sowia Farma — logika: katalogi (53 rośliny, narzędzia, urządzenia, nawozy, ulepszenia, miasteczko, listy), czynności, noc `advanceDay`, pogoda, szkodniki, ekonomia, zapis (normalizacja), gracz-symulator i `scripts/farma-symulacja.mjs`, testy jednostkowe; narzędzia za Wypluffki z ograniczoną liczbą użyć (W8a) | ✅ 2026-11-29 — na `main` |
 | F2 | Sowia Farma — podgląd `SowiaFarma/`: mapa farmy, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i Poranek, arkusze domu, szklarni i miasteczka, rysunki zastępcze, testy e2e (5 telefonów) | ✅ 2026-11-30 — na `main`; test F1 zaliczony 2026-11-30 |
 | AP1–AP3 | panel admina: kolejka, „Załatwione”, zakupy i historia — ostatnie 30 dni; zwijane „Ostatnie zakupy gracza”; przycisk „Reset” ogłoszenia i promocji | ✅ 2026-11-30 — na `main`; **dla Ciebie:** test AP (`TESTY_NA_TELEFONIE.md`) |
@@ -619,7 +628,7 @@ Bez zmian w kodzie gier.
 | F6 | Sowia Farma — ekwipunek: rysowane ikony narzędzi (kolor poziomu, narzędzia za Wypluffki) i rzeczy, plecak w grupach z kreską zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, zasięg zraszaczy i strachów na mapie | ✅ 2026-12-01 — na `main` |
 | F7 | Sowia Farma — gołębie i dziki w stylu F3 (gruchanie, „Zzz”, trucht), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, mgła, liście, upał, tęcza, śnieg), rysowane ikony pogody | ✅ 2026-12-01 — na `main` |
 | F8 | Sowia Farma — pory roku na farmie i ulicy, festyn raz na porę roku, zadania od Cioci Uli, ozdoby farmy z Gniazdka, dźwięk i 3 melodie, płynność (szkodniki z pamięci, ikony-obrazki), strojenie symulatorem — **pełny podgląd** | ✅ 2026-12-01 — na `main`; **dla Ciebie:** test F8 (`TESTY_NA_TELEFONIE.md`) |
-| F9–F10 | Sowia Farma — zapis i karta w Dziupli (F9, po akceptacji podglądu i Twojej publikacji reguł), poprawki po testach ([Analiza 8](ANALIZA_8_Nowa_gra_Sowia_Farma.md), rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
+| F9–F10 | Sowia Farma — zapis i karta w Dziupli (F9, po akceptacji podglądu i Twojej publikacji reguł), poprawki po testach (Analiza 8, rozdz. 19), z rzeczami za Wypluffki (W8) | ⏳ |
 | A1 | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11) | ⏳ po pierwszej wersji Farmy |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w
@@ -700,7 +709,7 @@ W repozytorium nie ma innych plików tymczasowych. Na GitHubie została stara ga
 | 11 | **Sowia Dziupla zamiast menu głównego (D1, 2026-11-22)** — `ANALIZA_7_Sowia_Dziupla.md`, 8 pytań w rozdz. 16 | ✅ analiza; budowa — osobne zadanie po Sowich Trójkach |
 | 12 | **Galeria: zdjęcia sów, kóz, wielorybów i roślin ozdobnych (G7, 2026-11-22)** | ✅ 2026-11-23 — zdjęcia 41–55 i filtr rodzaju (punkt 0.5); wymagania do przejrzenia przy teście G3 |
 | 13 | **Sowie Trójki — akceptacja podglądu (2026-11-23)** — testy T1–T6; po akceptacji i publikacji reguł: karta w menu, zapis postępu, „Jak grać?”, Akademia, Rekordy, zdjęcia za Sowie Trójki (etap M5) | ✅ testy T1–T6 zaliczone, reguły opublikowane, podgląd zaakceptowany (2026-11-23); M5 zrobiony (punkt 0.6) — testy T7–T9 |
-| 14 | **Sowia Farma — nowa duża gra farmerska (N2, 2026-11-23)** — [`ANALIZA_8_Nowa_gra_Sowia_Farma.md`](ANALIZA_8_Nowa_gra_Sowia_Farma.md) z makietą, 16 pytań w rozdz. 20 | ✅ analiza (punkt 0.7); budowa po Sowiej Dziupli, po Twoich odpowiedziach |
+| 14 | **Sowia Farma — nowa duża gra farmerska (N2, 2026-11-23)** — `ANALIZA_8_Nowa_gra_Sowia_Farma.md` z makietą, 16 pytań w rozdz. 20 | ✅ analiza (punkt 0.7); budowa po Sowiej Dziupli, po Twoich odpowiedziach |
 | 15 | **Testy w GitHubie „zacięte” (2026-11-23)** — przebiegi 264–266 | ✅ nie zawieszone (ok. 55 min); jedyny stały błąd — test Trójek w WebKit (przeładowanie) poprawiony w teście (punkt 0.7); propozycja szybszych testów — Analiza 8, pytanie 16 |
 
 ### 3.1. Zadanie 9.5 — stare adresy gier i sprzątanie starej pamięci (decyzja z 2026-11-02)
@@ -1263,3 +1272,14 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   i +3 płatki.
 - Księga „Przyjaciele” pokazuje, co już masz („Masz: …”). Nagrody za 8 i 10 kwiatków czekają (P4b) — nic nie ginie.
 - Następny etap: P4b — odwiedziny na farmie i wyjątkowe nagrody (w tym Wózek dostawczy Bartka).
+
+## 6. Zadania na przyszłość i otwarte decyzje (przeniesione 2026-12-07 z usuniętych analiz)
+
+| # | Co | Skąd | Kiedy |
+| --- | --- | --- | --- |
+| 6.1 | **Stare dane SowieGry w starym projekcie Firebase** (`rpg-dataslate-relay`, archiwum po przeniesieniu bazy 2026-11-23): czy i kiedy je usunąć. Do Twojej decyzji **nic nie kasujemy**. | `PRZENIESIENIE_FIRESTORE.md`, krok 7 | Twoja decyzja |
+| 6.2 | **W10 — kopia zapasowa i przywracanie z pliku w panelu admina** (Sowi Bank): „Pobierz kopię zapasową” — wszystkie dane SowieGry (`sowiegry/meta`, profil, dokumenty gier z historią, portfel Wypluffków z prośbami i historią) w jednym pliku JSON 1:1 ze znacznikami czasu, przed pobraniem podsumowanie (data, liczba dokumentów, saldo, poziom Akademii); „Przywróć z pliku” — wybór pliku, sprawdzenie, że to cała kopia SowieGry, podgląd zmian, okno „Przywrócić? Obecne dane zostaną zastąpione”, **najpierw automatyczna kopia obecnego stanu**, potem zapis (dokumenty spoza kopii usuwane); znacznik w `sowiegry/meta`, po którym otwarta gra wczytuje dane od nowa. Bez nowych uprawnień (obecne reguły na to pozwalają). Testy: kopia → przywrócenie na emulatorze 1:1, plik uszkodzony albo obcy odrzucany. | Analiza 7b, rozdz. 8.3 | na Twoje polecenie (ok. 1–2 dni) |
+| 6.3 | **Sowia Farma — mrozy i rośliny sezonowe** („być może wprowadzimy sezonowe rośliny i w przyszłości niektóre rośliny nie przetrwają zimy”): katalog ma już pole `zimuje`, a noc — wyłączoną regułę `features.frost`. Gdyby weszło: ostrzeżenie kilka dni przed zimą (prognoza, list Wujka), okrycie albo przeniesienie rośliny do szklarni lub domu. | Analiza 8, rozdz. 5.5 | do decyzji |
+| 6.4 | **Sowia Farma — Las za farmą** (dziś zamknięty bramą: „Wujek Roman prosił, żeby na razie tam nie chodzić”): w przyszłości obszar przygód, np. przeganianie chochlików Pracu Pracu, zbieranie grzybów. | Analiza 8, rozdz. 10.5 | do decyzji |
+| 6.5 | **Sowia Farma w wersji demo** — na samym końcu (decyzja F9c). | Analiza 8 | na końcu |
+| 6.6 | **Nowsza wersja Playwrighta** i powrót testów w GitHubie na najnowszy system (dziś `ubuntu-24.04`). | punkt 4.5 | kiedyś |

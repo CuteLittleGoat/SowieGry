@@ -1,33 +1,20 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const read = (path) => readFile(path, "utf8");
 
-// Kopia reguł w repo = reguły do publikacji z Analizy 8 (Załącznik B, Sowia Farma — F9, 2026-12-01): reguły z Analizy 7b
-// (Załącznik B, Wypluffki — 2026-11-24) z dopisanym „farma” na liście gier. Część „SowieGry” jest słowo w słowo taka
-// jak reguły nowego projektu z Analizy PRZENIESIENIE_FIRESTORE.md (rozdz. 3).
-const appendixBlock = async (file) => {
-  const analysis = await read(file);
-  const appendix = analysis.slice(analysis.indexOf("## Załącznik B."), analysis.indexOf("## Załącznik C."));
-  const block = appendix.match(/```\n([\s\S]*?)```/);
-  assert.ok(block, `Brak bloku reguł w Załączniku B (${file})`);
-  return block[1];
-};
+// Kopia reguł w repo = reguły opublikowane przez właściciela w projekcie `sowiegry-1e1f9` (2026-12-02, etap F9b:
+// część SowieGry z przeniesienia bazy 2026-11-23, portfel Wypluffków z etapu W2 i „farma” na liście gier).
+// Dawniej test porównywał plik z blokami reguł w Analizach 7b i 8 i w PRZENIESIENIE_FIRESTORE.md — te analizy
+// usunięto 2026-12-07 (wszystko wdrożone), więc wzorcem jest odcisk SHA-256 opublikowanych reguł. Każda zmiana
+// `firestore.rules` oblewa ten test: najpierw nowa publikacja przez właściciela, potem nowy odcisk w tym miejscu.
+const PUBLISHED_SHA256 = "aca8e3a7f1d22f3021b1cbb7aa4677b6ac23167d04e8f113571cc97fb5ac0027";
 
-test("firestore.rules jest dokładną kopią reguł z Analizy 8 (Załącznik B) = Analiza 7b + „farma”", async () => {
+test("firestore.rules jest dokładną kopią reguł opublikowanych 2026-12-02 (odcisk SHA-256)", async () => {
   const rules = await read("firestore.rules");
-  assert.equal(rules, await appendixBlock("Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md"));
-  // Jedyna zmiana względem Analizy 7b: „farma” dopisana na końcu listy gier.
-  const before = rules.replace(', "trojki", "farma"]', ', "trojki"]');
-  assert.equal(before, await appendixBlock("Analizy/ANALIZA_7b_Mikroplatnosci.md"));
-
-  const plan = await read("Analizy/PRZENIESIENIE_FIRESTORE.md");
-  const section = plan.slice(plan.indexOf("## 3."), plan.indexOf("## 4."));
-  const original = section.match(/```\n([\s\S]*?)```/)[1];
-  // Reguły nowego projektu bez dwóch ostatnich nawiasów (koniec bloku dokumentów i usługi) — początek nowych reguł.
-  const sowiegry = original.slice(0, original.lastIndexOf("  }\n}"));
-  assert.ok(before.startsWith(sowiegry), "część SowieGry bez zmian (poza „farma” na liście gier)");
+  assert.equal(createHash("sha256").update(rules, "utf8").digest("hex"), PUBLISHED_SHA256);
   assert.doesNotMatch(rules, /sciezka=\*\*/, "bez reguły ogólnej starego projektu");
   assert.match(rules, /"szklarnia", "trojki", "farma"\]/);
   assert.match(rules, /match \/sowiegry_wypluffki\/portfel/);
