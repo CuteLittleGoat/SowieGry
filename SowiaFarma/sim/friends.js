@@ -28,7 +28,7 @@ import {
 } from "../data/friends.js";
 import { MINE_ITEMS, SPECIALS } from "../data/items.js";
 import { plantById } from "../data/plants.js";
-import { GOAT_SPOTS, NPC_SPOTS } from "../data/town.js";
+import { GOAT_SPOTS, NPC_SPOTS, TOWN } from "../data/town.js";
 import { countOf, takeFrom } from "./bag.js";
 import { shopOpen } from "./economy.js";
 
@@ -130,6 +130,24 @@ export function streetPeople(state) {
     people.push({ id, x, y, goat: true });
   });
   return people;
+}
+
+/**
+ * Znaczki nad przyjaciółmi na ulicy (etap P3): w urodziny — balonik (cały dzień), inaczej — prezent, dopóki osoba nie
+ * dostała dziś prezentu. Sklepikarze i kózki ze `streetPeople`, Henio — w wodzie (obiekt `whale`, `whale: true`).
+ * → [{ id, x, y, mark: "balloon" | "gift", whale }] (x, y — kafelek postaci; przesunięcie nad głowę — render/town.js).
+ */
+export function streetMarks(state) {
+  const people = streetPeople(state).map((person) => ({ ...person, whale: false }));
+  const whale = TOWN.objects.find((object) => object.kind === "whale");
+  if (whale && friendHere(state, "henio"))
+    people.push({ id: "henio", x: whale.x, y: whale.y, goat: false, whale: true });
+  const marks = [];
+  for (const person of people) {
+    const mark = isBirthday(person.id, state.day) ? "balloon" : giftedToday(state, person.id) ? null : "gift";
+    if (mark) marks.push({ id: person.id, x: person.x, y: person.y, mark, whale: person.whale });
+  }
+  return marks;
 }
 
 /** Przyjaciel na kafelku ulicy (x, y) albo null. */
@@ -310,6 +328,36 @@ export function daysToBirthday(id, day) {
   const target = SEASONS.indexOf(birthday.season) * SEASON_DAYS + birthday.day;
   const today = ((Math.max(1, Math.floor(day)) - 1) % YEAR_DAYS) + 1;
   return (target - today + YEAR_DAYS) % YEAR_DAYS;
+}
+
+/** Znane Sówce osoby z urodzinami w dniu `day` (Poranek, podpowiedź na ulicy — etap P3). */
+export const birthdayFriends = (state, day = state.day) => birthdaysOn(day).filter((id) => friendMet(state, id));
+
+/**
+ * Najbliższe urodziny znanych osób, licząc od dnia `day` (0 — dziś): [{ id, days }] od najbliższych (przy remisie —
+ * kolejność katalogu), najwyżej `limit` (kalendarz w chatce — etap P3).
+ */
+export function upcomingBirthdays(state, day = state.day, limit = 2) {
+  return FRIEND_IDS.filter((id) => friendMet(state, id))
+    .map((id, at) => ({ id, days: daysToBirthday(id, day), at }))
+    .sort((a, b) => a.days - b.days || a.at - b.at)
+    .slice(0, limit)
+    .map(({ id, days }) => ({ id, days }));
+}
+
+/**
+ * Odkryte gusta osoby do księgi „Przyjaciele” (etap P3) — tylko z rzeczy, które Sówka już jej podarowała (`known`):
+ * `loved` — po jednym miejscu na każdą pozycję listy ulubionych (klucz odkrytej rzeczy albo null — „?”), a na końcu
+ * odkryte niespodzianki; `liked` i `disliked` — odkryte rzeczy w kolejności odkrycia. → { loved, liked, disliked }.
+ */
+export function tastesOf(state, id) {
+  const friend = FRIENDS[id];
+  if (!friend) return { loved: [], liked: [], disliked: [] };
+  const known = state.friends?.[id]?.known || [];
+  const by = (reaction) => known.filter((key) => reactionOf(id, key) === reaction);
+  const lovedKnown = by("loved");
+  const loved = friend.loved.map((selector) => lovedKnown.find((key) => matches(selector, key)) ?? null);
+  return { loved: [...loved, ...by("secret")], liked: by("liked"), disliked: by("disliked") };
 }
 
 /** Poziom przyjaźni do dymków: 0 (0–1 kwiatek), 1 (2–4), 2 (5–9), 3 (10 kwiatków). */

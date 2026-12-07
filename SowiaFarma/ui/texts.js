@@ -2,6 +2,7 @@
 // „Kończysz dzień?”, opis kafelka po przytrzymaniu i jednolinijkowa podpowiedź nad paskiem. Wszystko po polsku, prostym
 // językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
+import { FRIENDS } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { itemInfo } from "../data/items.js";
 import { letterById } from "../data/letters.js";
@@ -10,6 +11,7 @@ import { UPGRADES } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
+import { birthdayFriends, giftedToday, upcomingBirthdays } from "../sim/friends.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
@@ -21,6 +23,41 @@ export function dayLabel(day) {
   const calendar = calendarOf(day);
   const year = calendar.year > 1 ? ` · rok ${calendar.year}` : "";
   return `Dzień ${day} · ${SEASON_NAMES[calendar.season]}${year}`;
+}
+
+/** Pory roku w dopełniaczu („7. dzień lata”). */
+export const SEASON_GENITIVE = Object.freeze({ wiosna: "wiosny", lato: "lata", jesien: "jesieni", zima: "zimy" });
+
+/** Dzień urodzin osoby: „7. dzień lata”. */
+export const birthdayDate = (id) =>
+  FRIENDS[id] ? `${FRIENDS[id].birthday.day}. dzień ${SEASON_GENITIVE[FRIENDS[id].birthday.season]}` : "";
+
+/**
+ * Urodziny w karcie „Poranek” (etap 3, P3): dziś — z balonikiem (prezent liczy się podwójnie), jutro — z prezentem
+ * („przygotuj prezent”); tylko osoby, które Sówka już zna. → [{ id, icon: "balloon" | "gift", text }].
+ */
+export function birthdayLines(state) {
+  const today = birthdayFriends(state, state.day).map((id) => ({
+    id,
+    icon: "balloon",
+    text: `Dziś urodziny ma ${FRIENDS[id].name} (${FRIENDS[id].place}) — prezent liczy się podwójnie!`,
+  }));
+  const tomorrow = birthdayFriends(state, state.day + 1).map((id) => ({
+    id,
+    icon: "gift",
+    text: `Jutro urodziny ma ${FRIENDS[id].name} — przygotuj prezent!`,
+  }));
+  return [...today, ...tomorrow];
+}
+
+/** „Najbliższe urodziny: …” pod kalendarzem w chatce (etap P3) — dwie najbliższe; pusty, gdy Sówka nikogo nie zna. */
+export function nextBirthdaysText(state) {
+  const next = upcomingBirthdays(state, state.day, 2);
+  if (!next.length) return "";
+  const when = (days) => (days === 0 ? "dziś!" : days === 1 ? "jutro" : `za ${days} dni`);
+  return `Najbliższe urodziny: ${next
+    .map(({ id, days }) => `${FRIENDS[id].name} — ${when(days)} (${birthdayDate(id)})`)
+    .join("; ")}.`;
 }
 
 /** Linijki karty „Poranek” ze zdarzeń nocy. → [{ icon, text, letter? }]. */
@@ -191,6 +228,9 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     const festival = festivalToday(state);
     if (festival && !festival.done)
       return `Dziś ${festival.name}! Stuknij stragan w porcie — ${festival.host} na Ciebie czeka.`;
+    // Etap 3 (P3): urodziny znanej osoby, która nie dostała jeszcze prezentu.
+    const birthday = birthdayFriends(state).find((id) => !giftedToday(state, id));
+    if (birthday) return `Dziś urodziny ma ${FRIENDS[birthday].name}! Daj prezent — w urodziny liczy się podwójnie.`;
     // Etap 3 (P2): mieszkańcy stoją przed sklepami — stuknięcie postaci to rozmowa (+1 płatek przyjaźni dziennie).
     return "Stuknij sklep — zakupy, stuknij mieszkańca — rozmowa. Na końcu ulicy port i targ, z lewej drogowskaz na farmę.";
   }

@@ -25,6 +25,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | K9   | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
 | P1   | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
 | P2   | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
+| P3   | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                   | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -118,7 +119,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
 ```
 
@@ -1145,7 +1146,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   z „Szerokim paskiem” 4) z ikoną przedmiotu (`picture(key)`) i liczbą, plecak (`bagIcon(status)`) z `data-status`
   (`bagStatus`: `ok` / `prawie` / `pelny`) i znaczkiem `.farma-bag-badge` — liczba wolnych miejsc przy „prawie”, „!” przy
   pełnym; `aria-label` „Plecak (wolne miejsca: N)” / „Plecak (pełny)”.
-- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow` — + karty listów
+- `ui/sheets.js` (`createSheets(ctx)` na `openModal`, klasa `farma-sheet`): `morning(events)` (zdarzenia — wiersze `li` siatki ikona 28 px | tekst, bez `finishRow`; od P3 — urodziny przyjaciół, rozdz. 9u.5 — + karty listów
   z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
   więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (F6: pasek zapełnienia
   `capacity("Plecak", zajęte, pojemność, status)` — napis „Plecak: 7 / 12 miejsc · prawie pełny / · pełny!” i kreska
@@ -1347,7 +1348,8 @@ day)` (`render/interior.js`): kartka 1,3 × 1,55 kafelka z paskiem w kolorze por
    Pora — K. dzień pory roku”, zmiana pory roku (`data-calendar-change` = dni do zmiany): „Lato za 28 dni — od dnia 29.”
    albo „Jutro zaczyna się lato (dzień 29)!”, najbliższy festyn („Święto Kwiatów: za 9 dni (10. dzień pory roku).”,
    „dziś!” albo festyn następnej pory roku), siatka 28 dni (`ol.farma-calendar-grid`, 7 kolumn; dziś — złota ramka,
-   `data-calendar-today`, `aria-current="date"`; minione — przygaszone; festyn — 🎪; ostatni dzień — „→”) i notka
+   `data-calendar-today`, `aria-current="date"`; minione — przygaszone; festyn — 🎪; ostatni dzień — „→”; od P3 —
+   urodziny znanych przyjaciół: balonik w rogu i różowa ramka, rozdz. 9u.5), od P3 „Najbliższe urodziny: …” i notka
    o długości roku.
 3. **Blokada zakupu przy pełnym plecaku** („jak ma pełen plecak i zakupuje ziarna to pobiera Dziupaki ale nasion nie
    ma w plecaku ani skrzyni — napraw to. Wprowadź jakąś blokadę.”): `buy` już wcześniej sprawdzał miejsce
@@ -3807,7 +3809,158 @@ zaokrąglenie 12 px, tło `#ffe8ef`, pogrubiony), `.farma-friend-list` (grid, od
 - Henio zostaje w wodzie przy pomoście (stuknięcie — rozmowa, z niej „Targ”); targ bez rozmowy — stragan na nabrzeżu.
 - Kózki stoją w dolnym rzędzie bruku (rząd 7), sklepikarze — obok drzwi (rząd 5): środkowy rząd zostaje wolny,
   a kafelek przed drzwiami — dla Sówki przy otwieraniu sklepu.
-- Przycisk „Daj prezent” w rozmowie — dopiero w P3 (razem z wyborem prezentu z plecaka i reakcjami).
+- Przycisk „Daj prezent” w rozmowie — dopiero w P3 (razem z wyborem prezentu z plecaka i reakcjami) — rozdz. 9u.
+
+## 9u. Prezenty i urodziny (etap P3 etapu 3, 2026-12-07)
+
+Trzeci etap przyjaźni (Analiza 9, rozdz. 10.3 i 10.5; plan — rozdz. 10.9): przycisk „Daj prezent” w rozmowie, arkusz
+„Prezent dla …” z rzeczami z plecaka i odkrytymi gustami, reakcja z płatkami, znaczki nad postaciami na ulicy (paczuszka
+— dziś bez prezentu, balonik — urodziny), kolorowe płatki po prezencie, urodziny w karcie „Poranek”, w kalendarzu
+w chatce i w podpowiedzi na ulicy, odkryte gusta w księdze „Przyjaciele”. Logika prezentu (`giveGift`, reakcje,
+płatki, ×2 w urodziny) jest z P1 (rozdz. 9s.2) — P3 dodaje interfejs. Zapis bez nowych pól (`gift`, `gifts`, `known`
+z P1).
+
+### 9u.1. Logika (`sim/friends.js`)
+
+- **`streetMarks(state)`** → `[{ id, x, y, mark, whale }]`: każdy ze `streetPeople` (`whale: false`) i Henio, gdy
+  `friendHere(state, "henio")` (kafelek obiektu `whale` z `TOWN.objects`, `whale: true`); `mark` — `"balloon"`, gdy
+  `isBirthday(id, state.day)` (cały dzień, także po prezencie), inaczej `"gift"`, gdy `!giftedToday`; osoby po
+  prezencie (nie w urodziny) — bez wpisu. Sama rozmowa nie zdejmuje znaczka.
+- `birthdayFriends(state, day = state.day)` — `birthdaysOn(day)` tylko znanych osób (`friendMet`).
+- `upcomingBirthdays(state, day, limit = 2)` → `[{ id, days }]` — znane osoby posortowane po `daysToBirthday`
+  (0 — dziś), przy remisie w kolejności katalogu.
+- **`tastesOf(state, id)`** → `{ loved, liked, disliked }` z `known` (rzeczy już podarowane, klucze bez jakości):
+  `loved` — po jednym miejscu na każdy wybieracz z listy `loved` osoby (pierwsza odkryta rzecz pasująca do wybieracza
+  albo `null` — „?”), a na końcu odkryte rzeczy z reakcją `secret` (niespodzianka — pokazuje się dopiero, gdy Sówka sama
+  ją podaruje); `liked` / `disliked` — odkryte rzeczy z tą reakcją w kolejności odkrycia (zwykłe — nigdzie). Osoba
+  spoza katalogu — puste listy.
+
+### 9u.2. Arkusze (`ui/friends.js`)
+
+Nowe stałe i pomocnicy: `GENITIVE` (imiona w dopełniaczu: Klementyny, Henia, Poli, Bartka, Flory, Oli, Bogny,
+Sprężynki, Tarczy, Magnes, Turbo, Podwajaczki), `ITEM_PX = { gift: 40, taste: 24 }`, **`TASTE`** — `loved`:
+`heartIcon`, „uwielbia”, „Uwielbia”, dźwięk `lisc-zloty`; `liked`: `smileIcon`, „lubi”, „Lubi”, `zbior`; `neutral`:
+`flowerIcon`, bez słowa, `klik`; `disliked`: `cloudIcon`, „nie lubi”, „Nie lubi”, `puf` (`secret` liczy się jak
+`loved`). `REASONS` — komunikaty: `juz-dzis` „Dziś już był prezent — jutro znowu!”, `brak` „Nie masz już tego
+w plecaku.”, `nie-na-prezent` „Tego nie da się podarować.”, `nie-ma` „Tej osoby nie ma dziś w Sowiogrodzie.”,
+`nieznany` „Nie ma takiej osoby.”. `giftItems(bag)` — wpisy z liczbą > 0 i `giftable`. **`giftGainText(result)`** —
+`petals` 0: „Tym razem bez płatka — następnym razem coś innego!”; `added` 0 (sufit 50): „Pełna przyjaźń — 10 z 10
+kwiatków!”; inaczej „+N płatek / płatki / płatków przyjaźni” (`plural`), w urodziny z „ — podwójnie, bo urodziny!”.
+`SEASON_GENITIVE` i `birthdayDate` przeszły do `ui/texts.js` (`SEASON_GENITIVE` dalej eksportowany z `ui/friends.js`).
+ctx ma nowe pola `items` (ikony rzeczy — `render/items.js`, `canvasFor(key, px)`) i `onGift(id, result)`. Wynik
+`createFriendSheets` → `{ talkTo, giftPicker, gift, book }`.
+
+- `itemPic(key, size, className = "farma-pic")` — `span` z `<img>` (`iconElement`), `title` i `aria-label` = nazwa
+  rzeczy (`itemInfo`), `role="img"`. `head(state, id)` — głowa arkusza (portret 72 px, miejsce, kwiatki, „N z 10
+  kwiatków przyjaźni”) wspólna dla rozmowy i reakcji.
+- **`talkTo(id)`** — przyciski: pierwszy **„Daj prezent”** (główny, `data-give-gift="<id>"`, → `giftPicker(id)`), a gdy
+  `giftedToday` — nieaktywny „Dziś już był prezent” (wtedy główny jest „Zamknij”); dalej „Targ” / „Sklep”,
+  „Przyjaciele”, „Zamknij”.
+- **`giftPicker(id)`** — po prezencie tego dnia tylko komunikat `juz-dzis` (→ null). Arkusz „Prezent dla
+  <GENITIVE>” (`className: "is-gift"`), treść `div.farma-gift` (`data-friend`): w urodziny `p.farma-talk-gain
+.farma-gift-birthday` z balonikiem „Dziś urodziny! Prezent liczy się podwójnie.”; bez rzeczy na prezent —
+  `p.farma-empty.farma-gift-empty` „Nie masz w plecaku nic, co nadaje się na prezent. Prezentem może być plon, kwiat,
+  sadzonka, łup z wyprawy, trufla albo piórko.”; inaczej legenda `p.farma-gift-legend` („Znaczki przy rzeczach, które
+  już dałaś:” serduszko „uwielbia ·” uśmiech „lubi ·” chmurka „nie lubi”) i grupy jak w plecaku (`groupItems`,
+  `section.farma-group[data-group]`, `h3`): `li.farma-item.farma-gift-item` (`data-gift=<klucz>`) — ikonka 40 px,
+  `.farma-item-text` (nazwa, a przy odkrytej reakcji innej niż zwykła — znaczek `span.farma-gift-taste[data-taste]`
+  z `title` „Klementyna uwielbia”; „× N”) i przycisk główny „Daj” (`data-give=<klucz>`). Przyciski arkusza: „Wróć”
+  (→ `talkTo(id)` — bez nowego płatka) i „Zamknij”.
+- **`gift(id, key)`** — `giveGift`; błąd → komunikat z `REASONS` (inny — „Nie udało się dać prezentu.”) i null.
+  Udany: dźwięk gatunku i dźwięk reakcji (`TASTE`, głośność 0,45), `ctx.onGift(id, result)`, `ctx.refresh()` (zapis),
+  arkusz reakcji (tytuł — pełne imię, `className: "is-talk"`): `div.farma-talk.farma-gift-reaction`
+  (`data-reaction` — `loved` / `liked` / `neutral` / `disliked`), głowa, dymek `giftLine` (`data-kind="gift"`),
+  `p.farma-talk-gain` z ikonką reakcji i `giftGainText`, przy nowym kwiatku `p.farma-talk-gain.is-flower` („Nowy
+  kwiatek! N z 10”), przy pierwszym prezencie tej rzeczy (reakcja inna niż zwykła) `p.farma-gift-found` „Zapisane
+  w księdze: <Imię> <słowo> — <rzecz>.”, a przy przekroczonym progu — notka o nagrodzie (listy — P4a). Przyciski:
+  „Przyjaciele”, „Zamknij” (główny).
+- **Księga** — wiersz dnia: „Dziś: rozmowa”, „Dziś: prezent” albo „Dziś: rozmowa i prezent” ze znaczkiem; po samej
+  rozmowie dodatkowo paczuszka i „prezent czeka”. Pod nim `div.farma-friend-tastes` z trzema wierszami
+  `tasteRow(reakcja, klucze)` — `div.farma-taste[data-taste]`: ikonka, `span.farma-taste-label` („Uwielbia:”,
+  „Lubi:”, „Nie lubi:”), `span.farma-taste-items` — ikonki 24 px (`span.farma-taste-pic`, nazwa w `title`
+  i `aria-label`) albo `span.farma-taste-ask` z `askIcon` (`aria-label` „jeszcze nie wiesz”) za każde `null`; pusta
+  lista lubianych / nielubianych — jeden „?”; najwyżej 8 ikonek i „+N”.
+
+### 9u.3. Ulica (`render/town.js`, `render/world.js`)
+
+- **`giftMark(context, cx, cy)`** — plakietka `ell(cx, cy, 0,27, 0,27, "#fffaf2", LINE × 0,8)`, pudełko
+  `roundRect(cx − 0,15, cy − 0,03, 0,3 × 0,2, r 0,03, "#9b6ddb", LINE × 0,7)`, wieczko `roundRect(cx − 0,18, cy − 0,1,
+0,36 × 0,09, r 0,03, "#b48ce0", LINE × 0,7)`, wstążka `roundRect(cx − 0,03, cy − 0,1, 0,06 × 0,27, r 0,01,
+"#ff6f91", LINE × 0,5)`, dwie pętelki kokardy `ell(cx ± 0,07, cy − 0,14, 0,07, 0,04, "#ff6f91", LINE × 0,6, ±0,5)`,
+  błysk `shine(cx − 0,09, cy + 0,03, 0,03, 0,015, −0,4, 0,8)`.
+- **`balloonMark(context, cx, cy)`** — sznurek (`quadraticCurveTo` (cx; cy + 0,24) → (cx − 0,06; cy + 0,32) → (cx +
+  0,01; cy + 0,38) → (cx + 0,07; cy + 0,44) → (cx; cy + 0,5), `INK`, LINE × 0,6), węzełek (trójkąt (cx ∓ 0,04;
+  cy + 0,2), (cx; cy + 0,26), `#e8465a`), balonik `ell(cx, cy, 0,17, 0,21, "#e8465a", LINE × 0,8)`, błysk
+  `shine(cx − 0,06, cy − 0,09, 0,04, 0,025, −0,5, 0,85)`.
+- `drawTownPeople(scene, state, time)` — kózki z atlasu tylko przy gotowym atlasie, a potem (zawsze na ulicy) znaczki
+  `streetMarks`: podskok `sin(time × 2,6 + x × 0,7) × 0,06` (przy ograniczonym ruchu — 0); środek nad postacią
+  (x + 0,5; y − 0,45), nad Heniem (x + 1,15; y − 0,05); balonik o 0,1 wyżej (`balloonMark(cx, cy − 0,1)`).
+- **Płatki po prezencie** — `renderer.burst("petals", x, y)`: trzy wyrzuty po 6 cząsteczek (`#ff9fb2`, `#f4c542`,
+  `#b48ce0`; prędkość 2,6, opadanie 2,2, promień 0,08, życie 1,4 s) z (x + 0,5; y + 0,5).
+
+### 9u.4. Gra (`main.js`)
+
+- `createFriendSheets` dostaje `items` i `onGift: (id) => petalsOver(id)`. **`petalsOver(id)`** — tylko na ulicy:
+  osoba ze `streetPeople` → `burst("petals", x, y − 0,9)`, Henio → `burst("petals", whale.x + 0,65, whale.y − 0,4)`;
+  `markDirty()`.
+- Haki testowe: `giftPicker(id)`, `gift(id, key)` (→ czy otwarto arkusz reakcji), `streetMarks()`, `friends()` (kopia
+  `state.friends`).
+
+### 9u.5. Urodziny: Poranek, kalendarz, podpowiedź (`ui/texts.js`, `ui/sheets.js`)
+
+- `ui/texts.js`: `SEASON_GENITIVE`, `birthdayDate(id)` („7. dzień lata”), **`birthdayLines(state)`** → najpierw dziś
+  (`{ id, icon: "balloon", text: "Dziś urodziny ma <pełne imię> (<miejsce>) — prezent liczy się podwójnie!" }`), potem
+  jutro (`icon: "gift"`, „Jutro urodziny ma <pełne imię> — przygotuj prezent!”) — tylko znane osoby
+  (`birthdayFriends`). **`nextBirthdaysText(state)`** — „Najbliższe urodziny: <imię> — dziś! / jutro / za N dni
+  (<data>); <imię> — …” (dwie najbliższe; pusty tekst, gdy Sówka nikogo nie zna). **`hintFor`** na ulicy (po festynie):
+  urodziny znanej osoby, która nie dostała jeszcze prezentu → „Dziś urodziny ma <pełne imię>! Daj prezent — w urodziny
+  liczy się podwójnie.”.
+- `sheets.morning()` — po wierszach zdarzeń, przed zadaniem od Wujka Romana: `li.farma-birthday` (`data-birthday=<id>`,
+  `data-when` `dzis` / `jutro`) z ikonką SVG 28 px (`balloonIcon` / `giftIcon` z `big: true`) w `.farma-line-icon`.
+- `sheets.calendar()` — dzień siatki z urodzinami znanych osób (`birthdayFriends(state, state.day − dzień pory + dzień)`):
+  klasa `is-birthday`, `data-birthday` (identyfikatory po spacji), `title` „Urodziny: <imiona>” (dopisany do tytułu
+  ostatniego dnia), `span.farma-calendar-balloon` z `balloonIcon`; pod siatką
+  `p.farma-note.farma-calendar-birthdays` (balonik + `nextBirthdaysText`).
+
+### 9u.6. Ikonki (`ui/friend-icons.js`)
+
+`iconSvg` usuwa z treści złamania wierszy z wcięciami (`body.replace(/\s*\n\s*/g, "")`) — bez pustych węzłów tekstu
+w SVG (tekst arkuszy bez zbędnych spacji). Używane od P3: prezent, serduszko, uśmiech, chmurka, „?”.
+
+### 9u.7. Style (`style.css`)
+
+`.farma-gift-legend` (flex z zawijaniem, odstęp 4 px, środek), `.farma-gift-taste .farma-icon-svg` (20 × 20 px),
+`.farma-talk-gain.is-flower` (tło `#fff3c4`), `.farma-friend-tastes` (grid, odstęp 2 px, margines 2 px u góry),
+`.farma-taste` (flex z zawijaniem, odstęp 4 px, 14 px), `.farma-taste-label` (pogrubiony), `.farma-taste-items`
+(inline-flex z zawijaniem, odstęp 2 px), `.farma-taste-pic` (inline-grid, 26 × 26 px, zaokrąglenie 8 px, tło
+`#fffaf2`), `.farma-taste-ask .farma-icon-svg` (22 × 22 px), `.farma-calendar-balloon` (absolutnie: góra −6 px,
+lewo −2 px; ikonka 16 × 16 px), `.farma-calendar-day.is-birthday` (wewnętrzna ramka 2 px `#ff9fb2`; dziś — złota
+3 px i różowa 5 px), `.farma-calendar-birthdays` (flex, odstęp 6 px, środek).
+
+### 9u.8. Testy
+
+- `tests/unit/farma-przyjaznie-prezenty.test.mjs` (5 testów): znaczki na ulicy (wszyscy i Henio, balonik
+  solenizantki zostaje po prezencie, paczuszka znika do następnego dnia, rozmowa jej nie zdejmuje); gusta (miejsca
+  ulubionych z „?”, jakość bez znaczenia, zwykłe pominięte, niespodzianka dopiero po podarowaniu); urodziny tylko
+  znanych osób (Flora przed Rangą 2 — nie), Poranek dziś / jutro bez emoji, najbliższe urodziny (kolejność, „jutro”,
+  „dziś!”), podpowiedź na ulicy przed i po prezencie; `giftItems`, `giftGainText` (odmiana, urodziny, nielubiany,
+  sufit), `GENITIVE` dla każdej osoby; rysunki znaczków bez NaN, ikonki SVG w jednej linii.
+- E2E `farma-przyjaznie.spec.js` (+2 testy, 5 telefonów): pełny plecak (12 miejsc) — prezent i tak przechodzi; nad
+  Klementyną paczuszka; palcem rozmowa → „Daj prezent” → „Prezent dla Klementyny” (plony i trufla tak, nawóz i nasiona
+  nie, jeszcze bez znaczków) → sałata: „uwielbia”, „+3 płatki przyjaźni”, „Zapisane w księdze…”, 4 płatki, jedna
+  sałata mniej, znaczek znika; drugi prezent — nieaktywny „Dziś już był prezent” i komunikat; księga („Dziś: rozmowa
+  i prezent”, sałata w ulubionych, dwa „?”); następny dzień — serduszko przy sałacie, chili: „nie lubi”, bez płatka,
+  w księdze; pusty plecak — „Nie masz w plecaku nic…”, „Wróć” do rozmowy; zapis `known` i `summary.gifts`. Urodziny:
+  noc 34 → 35 — Poranek „Dziś urodziny ma Koza Klementyna…”, podpowiedź na ulicy, balonik, dymek urodzinowy, notka
+  w wyborze, tulipan +2 („podwójnie, bo urodziny!”), balonik zostaje; kalendarz w dniu 30 — balonik na 7. dniu,
+  3 dni urodzin w lecie, „Najbliższe urodziny: Koza Klementyna — za 5 dni (7. dzień lata)”.
+
+### 9u.9. Odstępstwa od Analizy 9
+
+- Poranek przypomina też o **jutrzejszych** urodzinach („przygotuj prezent!”) — dziecko ma dzień na zdobycie
+  prezentu.
+- Kalendarz i Poranek pokazują urodziny tylko osób, które Sówka już zna (zamknięty sklep — jeszcze nie).
+- Płatki po prezencie to cząsteczki (kółka w trzech kolorach) z istniejącego systemu cząsteczek, nie rysowane płatki.
 
 ## 10. Style (`style.css`)
 
@@ -4094,8 +4247,8 @@ Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…
 zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `features.combat`). Założenie kopalni: tryb w stylu
 gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
 **Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
-(2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t**; dalej
-P3 — prezenty i urodziny, P4a/P4b — nagrody,
+(2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t; P3 — prezenty i urodziny
+(2026-12-07), rozdz. 9u**; dalej P4a/P4b — nagrody,
 P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).

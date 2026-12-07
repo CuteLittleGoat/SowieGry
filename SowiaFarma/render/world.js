@@ -13,12 +13,12 @@ import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
-import { drawTown } from "./town.js";
+import { balloonMark, drawTown, giftMark } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
-import { streetPeople } from "../sim/friends.js";
+import { streetMarks, streetPeople } from "../sim/friends.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { seasonOf } from "../config.js";
 import {
@@ -340,17 +340,28 @@ export function createWorldRenderer({
    * `streetPeople`) — rysunki z atlasu Sowiego Świata (`kozka-<id>`, te same co w grach zręcznościowych), co klatkę
    * (jedno drawImage na kózkę; mieszkańcy sklepów są w tle z pamięci). Druga kózka patrzy w lewo.
    */
-  function drawTownPeople(scene, state) {
-    if (scene.kind !== "miasto" || !atlas.ready()) return;
-    let goats = 0;
-    for (const person of streetPeople(state)) {
-      if (!person.goat) continue;
-      drawShadow(context, person.x + 0.5, person.y + 0.9, 0.7);
-      atlas.draw(context, `kozka-${person.id}`, person.x + 0.5, person.y + 0.92, {
-        width: 0.95,
-        flipX: goats % 2 === 1,
-      });
-      goats += 1;
+  function drawTownPeople(scene, state, time) {
+    if (scene.kind !== "miasto") return;
+    if (atlas.ready()) {
+      let goats = 0;
+      for (const person of streetPeople(state)) {
+        if (!person.goat) continue;
+        drawShadow(context, person.x + 0.5, person.y + 0.9, 0.7);
+        atlas.draw(context, `kozka-${person.id}`, person.x + 0.5, person.y + 0.92, {
+          width: 0.95,
+          flipX: goats % 2 === 1,
+        });
+        goats += 1;
+      }
+    }
+    // Znaczki (etap P3): prezent nad tymi, którzy nie dostali dziś prezentu, balonik w urodziny — delikatnie
+    // podskakują (przy ograniczonym ruchu stoją). Henio — nad fontanną.
+    for (const mark of streetMarks(state)) {
+      const bob = reducedMotion() ? 0 : Math.sin(time * 2.6 + mark.x * 0.7) * 0.06;
+      const cx = mark.whale ? mark.x + 1.15 : mark.x + 0.5;
+      const cy = (mark.whale ? mark.y - 0.05 : mark.y - 0.45) + bob;
+      if (mark.mark === "balloon") balloonMark(context, cx, cy - 0.1);
+      else giftMark(context, cx, cy);
     }
   }
 
@@ -408,7 +419,7 @@ export function createWorldRenderer({
     particles,
     visibleRect,
     follow,
-    /** Cząsteczki czynności: krople (podlanie), grudki (przekop), iskierki (zbiór), piórka (Hu-hu!). */
+    /** Cząsteczki czynności: krople (podlanie), grudki (przekop), iskierki (zbiór), piórka (Hu-hu!), płatki (prezent). */
     burst(kind, x, y) {
       particles.setDensity(particleScale() * (reducedMotion() ? 0.3 : 1));
       const presets = {
@@ -418,6 +429,12 @@ export function createWorldRenderer({
         sow: { count: 5, tint: "#fff6e3", speed: 1.4, fall: 6, radius: 0.04 },
         shoo: { count: 10, tint: "#c9d3e0", speed: 3, fall: 1.5, radius: 0.07 },
       };
+      // Płatki po prezencie (etap 3, P3): różowe, żółte i fioletowe, wolniej opadają.
+      if (kind === "petals") {
+        for (const tint of ["#ff9fb2", "#f4c542", "#b48ce0"])
+          particles.emit(x + 0.5, y + 0.5, { count: 6, tint, speed: 2.6, fall: 2.2, radius: 0.08, lifetime: 1.4 });
+        return;
+      }
       particles.emit(x + 0.5, y + 0.5, presets[kind] || presets.sow);
     },
     update(dt) {
@@ -484,7 +501,7 @@ export function createWorldRenderer({
               helper: mine?.helper ?? null,
               atlas,
             })
-          : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state)),
+          : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
       );
       drawTarget(target);
       drawPath(path);

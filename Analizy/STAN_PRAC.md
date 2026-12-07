@@ -1234,3 +1234,17 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Poprawka przy okazji: kózka-górniczka w kopalni (pomocniczka z K5) nie rysowała się — teraz ją widać.
 - Prezenty, urodziny w Poranku i listy z nagrodami — następne etapy (P3, P4a). Zapis bez nowych pól (płatki i dzień
   rozmowy w polu `friends` z P1).
+
+**2026-12-07 (Sowia Farma — etap 3, P3: prezenty i urodziny):**
+- W rozmowie przybył przycisk **„Daj prezent”** (raz dziennie każdej osobie). Wybór prezentu pokazuje rzeczy
+  z plecaka, które można podarować (plony, kwiaty, sadzonki, łupy z wypraw, trufla, piórko), w grupach jak w plecaku.
+  „Daj” oddaje jedną sztukę: dymek reakcji, **+3 / +2 / +1 / 0 płatków** (ulubione / lubiane / zwykłe / nielubiane),
+  +1 za lepszą jakość, **×2 w urodziny**, a nad postacią wylatują kolorowe płatki.
+- **Gusta odkrywa się prezentami:** każda podarowana rzecz zapisuje się w księdze „Przyjaciele” (serduszko —
+  uwielbia, uśmiech — lubi, szara chmurka — nie lubi; „?” — jeszcze nieodkryte), a w wyborze prezentu stoją te same
+  znaczki.
+- **Na ulicy:** nad tymi, którzy dziś nie dostali prezentu, podskakuje paczuszka; w urodziny — czerwony balonik
+  (cały dzień).
+- **Urodziny:** karta „Poranek” mówi „Jutro urodziny ma … — przygotuj prezent!” i „Dziś urodziny ma …”, podpowiedź
+  na ulicy przypomina o prezencie, a **kalendarz w chatce** ma baloniki na dniach urodzin i „Najbliższe urodziny: …”.
+- Następny etap: P4a — listy z nagrodami za 2 / 4 / 6 kwiatków (prezenty, zniżki, prośby przyjaciół).

@@ -84,7 +84,7 @@ import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
-import { streetPeople } from "./sim/friends.js";
+import { streetMarks, streetPeople } from "./sim/friends.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -1048,12 +1048,26 @@ const friendSheets = createFriendSheets({
   sheets,
   state: () => state,
   atlas,
+  items,
   toast,
   play,
   refresh,
   onShop: (shopId) => openShop(shopId),
   onMarket: () => openMarket(),
+  onGift: (id) => petalsOver(id),
 });
+
+/** Kolorowe płatki nad przyjacielem po prezencie (etap P3): nad postacią na ulicy albo nad Heniem w wodzie. */
+function petalsOver(id) {
+  if (scene.kind !== "miasto") return;
+  const person = streetPeople(state).find((item) => item.id === id);
+  if (person) renderer.burst("petals", person.x, person.y - 0.9);
+  else if (id === "henio") {
+    const whale = scene.objects.find((object) => object.kind === "whale");
+    if (whale) renderer.burst("petals", whale.x + 0.65, whale.y - 0.4);
+  }
+  markDirty();
+}
 
 /** Targ w porcie (stragan albo przycisk „Targ” u Henia): w dzień festynu — stoisko festynu z przejściem do targu. */
 function openMarket() {
@@ -2493,6 +2507,11 @@ window.SowiaFarma = Object.freeze({
   streetPeople: () => streetPeople(state),
   talkTo: (id) => Boolean(friendSheets.talkTo(id)),
   friendsBook: () => Boolean(friendSheets.book()),
+  /** Prezenty (etap 3, P3): wybór prezentu, prezent (jak „Daj” w arkuszu), znaczki nad postaciami, stan przyjaźni. */
+  giftPicker: (id) => Boolean(friendSheets.giftPicker(id)),
+  gift: (id, key) => Boolean(friendSheets.gift(id, key)),
+  streetMarks: () => streetMarks(state),
+  friends: () => JSON.parse(JSON.stringify(state.friends || {})),
   /** Kopalnia (etap K3): stan, scena, wejście, wyprawa, powrót. */
   mine: () => JSON.parse(JSON.stringify(state.adventure?.mine ?? null)),
   mineScene: () =>

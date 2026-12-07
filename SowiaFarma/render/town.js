@@ -411,6 +411,45 @@ function streetResidents(context, state) {
   }
 }
 
+/**
+ * Znaczek „prezent” nad przyjacielem (etap 3, P3 — ten sam rysunek co ikonka SVG `giftIcon` z ui/friend-icons.js):
+ * biała plakietka z konturem, fioletowe pudełko z wieczkiem, różowa wstążka i kokarda, biały błysk. (cx, cy) — środek.
+ */
+export function giftMark(context, cx, cy) {
+  ell(context, cx, cy, 0.27, 0.27, "#fffaf2", LINE * 0.8);
+  roundRect(context, cx - 0.15, cy - 0.03, 0.3, 0.2, 0.03, "#9b6ddb", LINE * 0.7);
+  roundRect(context, cx - 0.18, cy - 0.1, 0.36, 0.09, 0.03, "#b48ce0", LINE * 0.7);
+  roundRect(context, cx - 0.03, cy - 0.1, 0.06, 0.27, 0.01, "#ff6f91", LINE * 0.5);
+  for (const side of [-1, 1]) ell(context, cx + side * 0.07, cy - 0.14, 0.07, 0.04, "#ff6f91", LINE * 0.6, side * 0.5);
+  shine(context, cx - 0.09, cy + 0.03, 0.03, 0.015, -0.4, 0.8);
+}
+
+/**
+ * Balonik urodzinowy nad przyjacielem (etap 3, P3 — jak ikonka SVG `balloonIcon`): czerwony balonik z węzełkiem
+ * na falistym sznurku, biały błysk. (cx, cy) — środek balonika.
+ */
+export function balloonMark(context, cx, cy) {
+  context.beginPath();
+  context.moveTo(cx, cy + 0.24);
+  context.quadraticCurveTo(cx - 0.06, cy + 0.32, cx + 0.01, cy + 0.38);
+  context.quadraticCurveTo(cx + 0.07, cy + 0.44, cx, cy + 0.5);
+  context.strokeStyle = INK;
+  context.lineWidth = LINE * 0.6;
+  context.stroke();
+  poly(
+    context,
+    [
+      [cx - 0.04, cy + 0.2],
+      [cx + 0.04, cy + 0.2],
+      [cx, cy + 0.26],
+    ],
+    "#e8465a",
+    LINE * 0.6,
+  );
+  ell(context, cx, cy, 0.17, 0.21, "#e8465a", LINE * 0.8);
+  shine(context, cx - 0.06, cy - 0.09, 0.04, 0.025, -0.5, 0.85);
+}
+
 /** Zamknięte do wyższej Rangi Miasteczka: deski na krzyż i kłódka z numerem rangi; `cx` — środek drzwi. */
 function closedDoor(context, cx, need) {
   for (const turn of [0.5, -0.5]) {

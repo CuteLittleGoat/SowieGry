@@ -163,3 +163,162 @@ test("przyjaźnie P2: przy Randze 2 (8 serc) i otwartej kopalni sześcioro sklep
   await expect(sheet.getByRole("button", { name: "Sklep" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("prezenty P3: ulubiony i nielubiany prezent, raz dziennie, odkrycie w księdze, pełny plecak, nic do dania", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    // Pełny plecak (12 miejsc): prezent i tak można dać (oddaje miejsce, nie zabiera).
+    for (const key of [
+      "salata",
+      "chili",
+      "marchew",
+      "ziemniak",
+      "rzodkiewka",
+      "groszek",
+      "tulipan",
+      "burak",
+      "kapusta",
+    ])
+      F.give(`plon:${key}`, 2);
+    F.give("trufla", 1);
+    F.give("nawoz:jakosc", 1);
+    F.enter("miasto");
+  });
+  const slots = () =>
+    farm(page, () => Object.values(window.SowiaFarma.state().bag).filter((count) => count > 0).length);
+  expect(await slots()).toBe(12);
+  // Nad Klementyną znaczek prezentu (dziś jeszcze nic nie dostała).
+  expect(await farm(page, () => window.SowiaFarma.streetMarks().find((mark) => mark.id === "klementyna")?.mark)).toBe(
+    "gift",
+  );
+  await tapPerson(page, "klementyna");
+  const sheet = page.locator(".farma-sheet");
+  await sheet.locator('[data-give-gift="klementyna"]').click();
+  await expect(sheet.getByRole("heading", { name: "Prezent dla Klementyny" })).toBeVisible();
+  // Na prezent: plony i trufla; nasiona i nawóz — nie.
+  await expect(sheet.locator('[data-gift="plon:salata"]')).toBeVisible();
+  await expect(sheet.locator('[data-gift="trufla"]')).toBeVisible();
+  await expect(sheet.locator('[data-gift="nawoz:jakosc"]')).toHaveCount(0);
+  await expect(sheet.locator('[data-gift^="nasiona:"]')).toHaveCount(0);
+  await expect(sheet.locator(".farma-gift-taste")).toHaveCount(0);
+  await sheet.locator('[data-give="plon:salata"]').click();
+  await expect(sheet.locator(".farma-gift-reaction")).toHaveAttribute("data-reaction", "loved");
+  await expect(sheet.locator(".farma-talk-bubble")).toContainText("Mee! To moje ulubione!");
+  await expect(sheet.locator(".farma-talk-gain").first()).toContainText("+3 płatki przyjaźni");
+  await expect(sheet.locator(".farma-gift-found")).toContainText("Klementyna uwielbia — Sałata");
+  // Rozmowa (+1) i ulubiony prezent (+3); jedna sałata mniej, znaczek nad Klementyną znika.
+  expect(await petals(page, "klementyna")).toBe(4);
+  expect(await farm(page, () => window.SowiaFarma.state().bag["plon:salata"])).toBe(1);
+  expect(await farm(page, () => window.SowiaFarma.streetMarks().some((mark) => mark.id === "klementyna"))).toBe(false);
+  // Drugi prezent tego dnia — przycisk nieaktywny.
+  await sheet.getByText("Zamknij", { exact: true }).click();
+  await tapPerson(page, "klementyna");
+  await expect(sheet.locator('[data-give-gift="klementyna"]')).toBeDisabled();
+  await expect(sheet.locator('[data-give-gift="klementyna"]')).toHaveText("Dziś już był prezent");
+  expect(await farm(page, () => window.SowiaFarma.gift("klementyna", "plon:chili"))).toBe(false);
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Dziś już był prezent" })).toBeVisible();
+  // Księga: „Dziś: rozmowa i prezent”, sałata w ulubionych, reszta ulubionych — „?”.
+  await sheet.getByRole("button", { name: "Przyjaciele" }).click();
+  const card = sheet.locator('[data-friend="klementyna"]');
+  await expect(card).toContainText("Dziś: rozmowa i prezent");
+  await expect(card.locator('[data-taste="loved"] [aria-label="Sałata"]')).toBeVisible();
+  await expect(card.locator('[data-taste="loved"] .farma-taste-ask')).toHaveCount(2);
+  await sheet.getByText("Zamknij", { exact: true }).click();
+
+  // Następny dzień: przy sałacie serduszko; chili — nielubiane, bez płatka, zapisane w księdze.
+  await farm(page, () => window.SowiaFarma.setDay(2));
+  await tapPerson(page, "klementyna");
+  await sheet.locator('[data-give-gift="klementyna"]').click();
+  await expect(sheet.locator('[data-gift="plon:salata"] [data-taste="loved"]')).toBeVisible();
+  await sheet.locator('[data-give="plon:chili"]').click();
+  await expect(sheet.locator(".farma-gift-reaction")).toHaveAttribute("data-reaction", "disliked");
+  await expect(sheet.locator(".farma-talk-gain").first()).toContainText("Tym razem bez płatka");
+  expect(await petals(page, "klementyna")).toBe(5);
+  await sheet.getByRole("button", { name: "Przyjaciele" }).click();
+  await expect(sheet.locator('[data-friend="klementyna"] [data-taste="disliked"] [aria-label="Chili"]')).toBeVisible();
+  await sheet.getByText("Zamknij", { exact: true }).click();
+
+  // Nic do dania: plecak bez plonów, łupów i trufli — wybór prezentu mówi, co można podarować.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    for (const [key, count] of Object.entries(F.state().bag)) if (!key.startsWith("nasiona:")) F.give(key, -count);
+  });
+  expect(await farm(page, () => window.SowiaFarma.giftPicker("pola"))).toBe(true);
+  await expect(sheet.locator(".farma-gift-empty")).toContainText("Nie masz w plecaku nic, co nadaje się na prezent");
+  await sheet.getByRole("button", { name: "Wróć" }).click();
+  await expect(sheet.getByRole("heading", { name: "Pójdźka Pola" })).toBeVisible();
+
+  // Zapis: prezenty i odkrycia w dokumencie `farma`.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).friends?.klementyna?.known : null;
+    })
+    .toEqual(["plon:salata", "plon:chili"]);
+  const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+  expect(doc.summary).toMatchObject({ gifts: 2 });
+  expect(errors).toEqual([]);
+});
+
+test("urodziny P3: Poranek, balonik nad solenizantką, prezent podwójnie, kalendarz w chatce", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  // Dzień 34 → noc → 35 (7. dzień lata — urodziny Klementyny).
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setDay(34);
+    F.give("plon:tulipan", 1);
+    F.sleep();
+  });
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.locator('.farma-birthday[data-birthday="klementyna"]')).toContainText(
+    "Dziś urodziny ma Koza Klementyna (Kozi Sklepik) — prezent liczy się podwójnie!",
+  );
+  await page.getByRole("button", { name: "Do pracy!" }).click();
+  await farm(page, () => window.SowiaFarma.enter("miasto"));
+  await expect(page.locator("[data-hint]")).toContainText("Dziś urodziny ma Koza Klementyna!");
+  expect(await farm(page, () => window.SowiaFarma.streetMarks().find((mark) => mark.id === "klementyna")?.mark)).toBe(
+    "balloon",
+  );
+  await tapPerson(page, "klementyna");
+  await expect(sheet.locator('.farma-talk-bubble[data-kind="birthday"]')).toContainText("Dziś moje urodziny!");
+  await sheet.locator('[data-give-gift="klementyna"]').click();
+  await expect(sheet.locator(".farma-gift-birthday")).toContainText("Prezent liczy się podwójnie");
+  // Tulipan dla Klementyny — zwykły (+1), w urodziny ×2.
+  await sheet.locator('[data-give="plon:tulipan"]').click();
+  await expect(sheet.locator(".farma-talk-gain").first()).toContainText(
+    "+2 płatki przyjaźni — podwójnie, bo urodziny!",
+  );
+  expect(await petals(page, "klementyna")).toBe(3);
+  await sheet.getByText("Zamknij", { exact: true }).click();
+  // Balonik zostaje do końca urodzin.
+  expect(await farm(page, () => window.SowiaFarma.streetMarks().find((mark) => mark.id === "klementyna")?.mark)).toBe(
+    "balloon",
+  );
+  // Kalendarz w chatce: baloniki na dniach urodzin i „Najbliższe urodziny”.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setDay(30);
+    F.enter("dom");
+    const calendar = F.scene().objects.find((object) => object.kind === "calendar");
+    F.focus(calendar.x, calendar.y + 2);
+    F.tap(calendar.x, calendar.y);
+    F.settle();
+  });
+  await expect(sheet.getByRole("heading", { name: "Kalendarz · Lato" })).toBeVisible();
+  await expect(sheet.locator('.farma-calendar-day.is-birthday[data-birthday="klementyna"]')).toHaveText("7");
+  await expect(sheet.locator(".farma-calendar-day.is-birthday")).toHaveCount(3);
+  await expect(sheet.locator(".farma-calendar-birthdays")).toContainText(
+    "Najbliższe urodziny: Koza Klementyna — za 5 dni (7. dzień lata)",
+  );
+  expect(errors).toEqual([]);
+});

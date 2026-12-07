@@ -22,11 +22,14 @@ export const FRIEND_COLORS = Object.freeze({
 const C = FRIEND_COLORS;
 const r2 = (value) => Math.round(value * 100) / 100;
 
-/** Opakowanie ikonki: `<svg class="farma-icon-svg" viewBox="0 0 40 40">`. `big` — klasa `is-big` (28 px). */
+/**
+ * Opakowanie ikonki: `<svg class="farma-icon-svg" viewBox="0 0 40 40">`. `big` — klasa `is-big` (28 px). Złamania
+ * wierszy z wcięciami w treści są usuwane (bez pustych węzłów tekstu w SVG).
+ */
 export const iconSvg = (body, { big = false, label = "" } = {}) =>
   `<svg class="farma-icon-svg${big ? " is-big" : ""}" viewBox="0 0 40 40" ${
     label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'
-  } focusable="false" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+  } focusable="false" stroke-linejoin="round" stroke-linecap="round">${body.replace(/\s*\n\s*/g, "")}</svg>`;
 
 const shine = (x, y, rx = 2.6, ry = 1.3, angle = -25) =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${x} ${y})" fill="#fff" opacity=".8"/>`;

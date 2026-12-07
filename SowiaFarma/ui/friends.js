@@ -1,32 +1,86 @@
-// Sowia Farma — arkusze przyjaźni (etap 3, P2; Analiza 9, rozdz. 10.5): „Rozmowa” (stuknięcie mieszkańca na ulicy
-// Sowiogrodu albo Henia w wodzie) i księga „Przyjaciele” (z mapy i z rozmowy). Rozmowa: portret (ten sam rysunek co
-// na ulicy), imię i miejsce, rząd 10 kwiatków z płatkami, dymek dnia (sim/friends.js, `dialogueOf`), przy pierwszej
-// rozmowie danego dnia „+1 płatek”. Przyciski: „Sklep” (sklepikarze; Henio — „Targ”), „Przyjaciele”, „Zamknij”.
-// Księga: kafelek każdej osoby — portret, kwiatki, urodziny, dzisiejsza rozmowa, następna nagroda, a u kózek — czy są
-// dziś w mieście; osoby, których Sówka jeszcze nie zna (zamknięty sklep), mają zarys i „Poznasz ją, gdy…”. Ikonki —
-// rysowane SVG (ui/friend-icons.js), bez emoji. Okna jak reszta Farmy (`sheets.show`).
+// Sowia Farma — arkusze przyjaźni (etap 3, P2–P3; Analiza 9, rozdz. 10.5): „Rozmowa” (stuknięcie mieszkańca na ulicy
+// Sowiogrodu albo Henia w wodzie), „Prezent dla …” (wybór z plecaka) z reakcją i księga „Przyjaciele” (z mapy
+// i z rozmowy). Rozmowa: portret (ten sam rysunek co na ulicy), imię i miejsce, rząd 10 kwiatków z płatkami, dymek dnia
+// (sim/friends.js, `dialogueOf`), przy pierwszej rozmowie danego dnia „+1 płatek”. Przyciski: „Daj prezent” (raz
+// dziennie — potem nieaktywny „Dziś już był prezent”), „Sklep” (sklepikarze; Henio — „Targ”), „Przyjaciele”,
+// „Zamknij”. Prezent: rzeczy z plecaka, które można podarować, w grupach jak w plecaku; odkryte gusta oznaczone
+// (serduszko — uwielbia, uśmiech — lubi, szara chmurka — nie lubi); stuknięcie „Daj” oddaje jedną sztukę → reakcja:
+// dymek, „+3 płatki”, płatki nad postacią (main.js — `onGift`), nowy kwiatek, odkrycie zapisane w księdze. Księga:
+// kafelek każdej osoby — portret, kwiatki, urodziny, dzisiejsza rozmowa i prezent, odkryte gusta („?” — jeszcze nie),
+// następna nagroda, a u kózek — czy są dziś w mieście; osoby, których Sówka jeszcze nie zna (zamknięty sklep), mają
+// zarys i „Poznasz ją, gdy…”. Ikonki — rysowane SVG (ui/friend-icons.js), bez emoji. Okna jak reszta Farmy.
 import { plural } from "../config.js";
 import { FRIENDS, FRIEND_IDS, MAX_FLOWERS, REWARD_TEXT, UNIQUE_REWARDS } from "../data/friends.js";
+import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { portraitCanvas } from "../render/portraits.js";
+import { groupItems } from "../sim/bag.js";
 import {
+  baseKey,
   daysToBirthday,
   dialogueOf,
   flowersOf,
   friendHere,
   friendMet,
+  giftable,
+  giftedToday,
+  giveGift,
   isBirthday,
   nextThreshold,
   petalsOf,
+  reactionOf,
   talk,
   talkedToday,
+  tastesOf,
 } from "../sim/friends.js";
-import { balloonIcon, checkIcon, flowerIcon, flowerRow } from "./friend-icons.js";
+import {
+  askIcon,
+  balloonIcon,
+  checkIcon,
+  cloudIcon,
+  flowerIcon,
+  flowerRow,
+  giftIcon,
+  heartIcon,
+  smileIcon,
+} from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import { el } from "./sheets.js";
+import { SEASON_GENITIVE, birthdayDate } from "./texts.js";
 
-export const SEASON_GENITIVE = Object.freeze({ wiosna: "wiosny", lato: "lata", jesien: "jesieni", zima: "zimy" });
+export { SEASON_GENITIVE };
+// Imiona w dopełniaczu („Prezent dla Klementyny”, „Urodziny Poli”); Magnes i Turbo się nie odmieniają.
+export const GENITIVE = Object.freeze({
+  klementyna: "Klementyny",
+  henio: "Henia",
+  pola: "Poli",
+  bartek: "Bartka",
+  flora: "Flory",
+  ola: "Oli",
+  bogna: "Bogny",
+  sprezynka: "Sprężynki",
+  tarcza: "Tarczy",
+  magnes: "Magnes",
+  turbo: "Turbo",
+  podwajaczka: "Podwajaczki",
+});
 const PORTRAIT_PX = Object.freeze({ talk: 72, book: 52 });
+const ITEM_PX = Object.freeze({ gift: 40, taste: 24 });
+// Gusta w arkuszu prezentu i w księdze: ikonka, słowo i dźwięk reakcji.
+export const TASTE = Object.freeze({
+  loved: { icon: heartIcon, word: "uwielbia", label: "Uwielbia", sound: "lisc-zloty" },
+  liked: { icon: smileIcon, word: "lubi", label: "Lubi", sound: "zbior" },
+  neutral: { icon: flowerIcon, word: "", label: "", sound: "klik" },
+  disliked: { icon: cloudIcon, word: "nie lubi", label: "Nie lubi", sound: "puf" },
+});
+const tasteOf = (reaction) => TASTE[reaction === "secret" ? "loved" : reaction] || TASTE.neutral;
+const REASONS = Object.freeze({
+  "juz-dzis": "Dziś już był prezent — jutro znowu!",
+  brak: "Nie masz już tego w plecaku.",
+  "nie-na-prezent": "Tego nie da się podarować.",
+  "nie-ma": "Tej osoby nie ma dziś w Sowiogrodzie.",
+  nieznany: "Nie ma takiej osoby.",
+});
 
 /** Węzeł HTML z tekstu SVG (ikonki z ui/friend-icons.js). */
 function svgNode(markup, className = "farma-svg") {
@@ -37,11 +91,10 @@ function svgNode(markup, className = "farma-svg") {
 
 /** Urodziny do księgi: „Urodziny: 7. dzień lata · za 12 dni” albo „· dziś!”. */
 export function birthdayText(id, day) {
-  const birthday = FRIENDS[id]?.birthday;
-  if (!birthday) return "";
+  if (!FRIENDS[id]?.birthday) return "";
   const left = daysToBirthday(id, day);
   const when = left === 0 ? "dziś!" : `za ${left} ${plural(left, ["dzień", "dni", "dni"])}`;
-  return `Urodziny: ${birthday.day}. dzień ${SEASON_GENITIVE[birthday.season]} · ${when}`;
+  return `Urodziny: ${birthdayDate(id)} · ${when}`;
 }
 
 /** Co daje nagroda za próg `threshold` u osoby `id` (do księgi). */
@@ -64,9 +117,21 @@ export function lockedText(id) {
   return `Poznasz ją, gdy otworzy się ${shop.name} (Ranga Miasteczka ${shop.rank}).`;
 }
 
+/** Rzeczy z plecaka, które można podarować (`giftable`), z liczbą sztuk. */
+export const giftItems = (bag) =>
+  Object.fromEntries(Object.entries(bag || {}).filter(([key, count]) => count > 0 && giftable(key)));
+
+/** Tekst płatków za prezent: „+3 płatki przyjaźni” (w urodziny „— podwójnie, urodziny!”), nielubiany — bez płatka. */
+export function giftGainText(result) {
+  if (!result.petals) return "Tym razem bez płatka — następnym razem coś innego!";
+  if (!result.added) return `Pełna przyjaźń — ${MAX_FLOWERS} z ${MAX_FLOWERS} kwiatków!`;
+  const words = `+${result.added} ${plural(result.added, ["płatek", "płatki", "płatków"])} przyjaźni`;
+  return result.birthday ? `${words} — podwójnie, bo urodziny!` : words;
+}
+
 /**
- * Arkusze przyjaźni. ctx: { sheets (`show`), state(), atlas (kózki z atlasu), toast(text), play(name, options),
- * refresh(), onShop(shopId), onMarket() }.
+ * Arkusze przyjaźni. ctx: { sheets (`show`), state(), atlas (kózki z atlasu), items (ikony rzeczy — render/items.js),
+ * toast(text), play(name, options), refresh(), onShop(shopId), onMarket(), onGift(id, result) }.
  */
 export function createFriendSheets(ctx) {
   const portrait = (id, size, className = "farma-portrait") => {
@@ -74,6 +139,30 @@ export function createFriendSheets(ctx) {
     const canvas = portraitCanvas(id, size * iconRatio(), { atlas: ctx.atlas });
     holder.append(iconElement(canvas, size, "farma-portrait-img"));
     return holder;
+  };
+  /** Ikonka rzeczy (płótno z pamięci render/items.js) z nazwą w `title` i opisem dla czytnika ekranu. */
+  const itemPic = (key, size, className = "farma-pic") => {
+    const holder = el("span", className);
+    const canvas = ctx.items?.canvasFor?.(key, size * iconRatio());
+    if (canvas) holder.append(iconElement(canvas, size));
+    const name = itemInfo(key).name;
+    holder.title = name;
+    holder.setAttribute("role", "img");
+    holder.setAttribute("aria-label", name);
+    return holder;
+  };
+  /** Głowa arkusza: portret, miejsce, rząd kwiatków i „N z 10 kwiatków przyjaźni”. */
+  const head = (state, id) => {
+    const friend = FRIENDS[id];
+    const box = el("div", "farma-talk-head");
+    const info = el("div", "farma-talk-info");
+    info.append(
+      el("span", "farma-talk-place", friend.place),
+      svgNode(flowerRow(petalsOf(state, id)), "farma-talk-flowers"),
+      el("span", "farma-note", `${flowersOf(state, id)} z ${MAX_FLOWERS} kwiatków przyjaźni`),
+    );
+    box.append(portrait(id, PORTRAIT_PX.talk), info);
+    return box;
   };
 
   const sound = (id) => {
@@ -97,19 +186,11 @@ export function createFriendSheets(ctx) {
     if (result.first) ctx.refresh();
     const content = el("div", "farma-talk");
     content.dataset.friend = id;
-    const head = el("div", "farma-talk-head");
-    const info = el("div", "farma-talk-info");
-    info.append(
-      el("span", "farma-talk-place", friend.place),
-      svgNode(flowerRow(petalsOf(state, id)), "farma-talk-flowers"),
-      el("span", "farma-note", `${flowersOf(state, id)} z ${MAX_FLOWERS} kwiatków przyjaźni`),
-    );
-    head.append(portrait(id, PORTRAIT_PX.talk), info);
     const line = dialogueOf(state, id);
     const bubble = el("p", "farma-talk-bubble", line.text);
     bubble.dataset.kind = line.kind;
     if (line.kind === "birthday") bubble.prepend(svgNode(balloonIcon()));
-    content.append(head, bubble);
+    content.append(head(state, id), bubble);
     if (result.first) {
       const gain = el("p", "farma-talk-gain");
       gain.append(
@@ -128,7 +209,16 @@ export function createFriendSheets(ctx) {
           el("p", "farma-note", `${friend.short} ma dla Ciebie nagrodę za przyjaźń — listy od przyjaciół już wkrótce!`),
         );
     }
-    const actions = [];
+    const gifted = giftedToday(state, id);
+    const actions = [
+      {
+        label: gifted ? "Dziś już był prezent" : "Daj prezent",
+        primary: !gifted,
+        disabled: gifted,
+        data: { giveGift: id },
+        onClick: () => giftPicker(id),
+      },
+    ];
     if (friend.shop === "targ")
       actions.push({
         label: "Targ",
@@ -146,8 +236,166 @@ export function createFriendSheets(ctx) {
         },
       });
     actions.push({ label: "Przyjaciele", onClick: () => book() });
-    actions.push({ label: "Zamknij", primary: true, onClick: (done) => done() });
+    actions.push({ label: "Zamknij", primary: gifted, onClick: (done) => done() });
     return ctx.sheets.show({ title: friend.name, content, className: "is-talk", actions });
+  }
+
+  /** Znaczek odkrytego gustu przy rzeczy (serduszko / uśmiech / chmurka) albo null (jeszcze nie dawała / zwykła). */
+  function tasteBadge(state, id, key) {
+    const known = state.friends?.[id]?.known || [];
+    if (!known.includes(baseKey(key))) return null;
+    const reaction = reactionOf(id, key);
+    if (reaction === "neutral") return null;
+    const taste = tasteOf(reaction);
+    const badge = svgNode(taste.icon(), "farma-svg farma-gift-taste");
+    badge.dataset.taste = reaction === "secret" ? "loved" : reaction;
+    badge.title = `${FRIENDS[id].short} ${taste.word}`;
+    return badge;
+  }
+
+  /** Arkusz „Prezent dla …”: rzeczy z plecaka, które można podarować (w grupach jak w plecaku), z odkrytymi gustami. */
+  function giftPicker(id) {
+    const state = ctx.state();
+    const friend = FRIENDS[id];
+    if (!friend) return null;
+    if (giftedToday(state, id)) {
+      ctx.toast(REASONS["juz-dzis"]);
+      return null;
+    }
+    const content = el("div", "farma-gift");
+    content.dataset.friend = id;
+    if (isBirthday(id, state.day)) {
+      const note = el("p", "farma-talk-gain farma-gift-birthday");
+      note.append(svgNode(balloonIcon()), el("span", "", "Dziś urodziny! Prezent liczy się podwójnie."));
+      content.append(note);
+    }
+    const groups = groupItems(giftItems(state.bag));
+    if (!groups.length) {
+      content.append(
+        el(
+          "p",
+          "farma-empty farma-gift-empty",
+          "Nie masz w plecaku nic, co nadaje się na prezent. Prezentem może być plon, kwiat, sadzonka, łup z wyprawy, trufla albo piórko.",
+        ),
+      );
+    } else {
+      const legend = el("p", "farma-note farma-gift-legend");
+      legend.append(
+        el("span", "", "Znaczki przy rzeczach, które już dałaś:"),
+        svgNode(heartIcon()),
+        el("span", "", "uwielbia ·"),
+        svgNode(smileIcon()),
+        el("span", "", "lubi ·"),
+        svgNode(cloudIcon()),
+        el("span", "", "nie lubi"),
+      );
+      content.append(legend);
+    }
+    for (const { group, keys } of groups) {
+      const section = el("section", "farma-group");
+      section.dataset.group = group.id;
+      section.append(el("h3", "", group.name));
+      const list = el("ul", "farma-items");
+      for (const key of keys) {
+        const item = el("li", "farma-item farma-gift-item");
+        item.dataset.gift = key;
+        const text = el("div", "farma-item-text");
+        const name = el("span", "farma-item-name", itemInfo(key).name);
+        const badge = tasteBadge(state, id, key);
+        if (badge) name.append(" ", badge);
+        text.append(name, el("strong", "", `× ${state.bag[key]}`));
+        const give = el("button", "sowie-ui-button is-primary", "Daj");
+        give.type = "button";
+        give.dataset.give = key;
+        give.addEventListener("click", () => gift(id, key));
+        const actions = el("div", "farma-item-actions");
+        actions.append(give);
+        item.append(itemPic(key, ITEM_PX.gift), text, actions);
+        list.append(item);
+      }
+      section.append(list);
+      content.append(section);
+    }
+    return ctx.sheets.show({
+      title: `Prezent dla ${GENITIVE[id] || friend.short}`,
+      content,
+      className: "is-gift",
+      actions: [
+        { label: "Wróć", onClick: () => talkTo(id) },
+        { label: "Zamknij", onClick: (done) => done() },
+      ],
+    });
+  }
+
+  /** Oddanie jednej sztuki `key` osobie `id` i arkusz reakcji. → okno reakcji albo null (nie udało się). */
+  function gift(id, key) {
+    const state = ctx.state();
+    const friend = FRIENDS[id];
+    const wasKnown = (state.friends?.[id]?.known || []).includes(baseKey(key));
+    const name = itemInfo(baseKey(key)).name;
+    const result = giveGift(state, id, key);
+    if (!result.ok) {
+      ctx.toast(REASONS[result.reason] || "Nie udało się dać prezentu.");
+      return null;
+    }
+    const taste = tasteOf(result.reaction);
+    sound(id);
+    ctx.play(taste.sound, { volume: 0.45 });
+    ctx.onGift?.(id, result);
+    ctx.refresh();
+    const content = el("div", "farma-talk farma-gift-reaction");
+    content.dataset.friend = id;
+    content.dataset.reaction = result.reaction === "secret" ? "loved" : result.reaction;
+    const bubble = el("p", "farma-talk-bubble", result.line);
+    bubble.dataset.kind = "gift";
+    content.append(head(state, id), bubble);
+    const gain = el("p", "farma-talk-gain");
+    gain.append(svgNode(taste.icon()), el("span", "", giftGainText(result)));
+    content.append(gain);
+    if (result.newFlowers > 0) {
+      const flower = el("p", "farma-talk-gain is-flower");
+      flower.append(svgNode(flowerIcon(5)), el("span", "", `Nowy kwiatek! ${result.flowers} z ${MAX_FLOWERS}`));
+      content.append(flower);
+    }
+    if (!wasKnown && result.reaction !== "neutral")
+      content.append(
+        el("p", "farma-note farma-gift-found", `Zapisane w księdze: ${friend.short} ${taste.word} — ${name}.`),
+      );
+    if (result.thresholds.length)
+      content.append(
+        el("p", "farma-note", `${friend.short} ma dla Ciebie nagrodę za przyjaźń — listy od przyjaciół już wkrótce!`),
+      );
+    return ctx.sheets.show({
+      title: friend.name,
+      content,
+      className: "is-talk",
+      actions: [
+        { label: "Przyjaciele", onClick: () => book() },
+        { label: "Zamknij", primary: true, onClick: (done) => done() },
+      ],
+    });
+  }
+
+  /** Wiersz gustów w księdze: ikonka, słowo i odkryte rzeczy (null — „?”, jeszcze nieodkryta). */
+  function tasteRow(reaction, keys) {
+    const taste = TASTE[reaction];
+    const row = el("div", "farma-taste");
+    row.dataset.taste = reaction;
+    row.append(svgNode(taste.icon()), el("span", "farma-taste-label", `${taste.label}:`));
+    const list = el("span", "farma-taste-items");
+    const shown = keys.length ? keys : [null];
+    for (const key of shown.slice(0, 8)) {
+      if (key) list.append(itemPic(key, ITEM_PX.taste, "farma-taste-pic"));
+      else {
+        const ask = svgNode(askIcon(), "farma-svg farma-taste-ask");
+        ask.setAttribute("role", "img");
+        ask.setAttribute("aria-label", "jeszcze nie wiesz");
+        list.append(ask);
+      }
+    }
+    if (shown.length > 8) list.append(el("span", "farma-note", `+${shown.length - 8}`));
+    row.append(list);
+    return row;
   }
 
   /** Kafelek osoby w księdze. */
@@ -168,14 +416,22 @@ export function createFriendSheets(ctx) {
     const birthday = el("span", "farma-note", birthdayText(id, state.day));
     if (isBirthday(id, state.day)) birthday.prepend(svgNode(balloonIcon()));
     text.append(birthday);
-    // Dziś: rozmowa (✓ — rysowany znaczek) i u kózek — czy są dziś na ulicy.
+    // Dziś: rozmowa i prezent (✓ — rysowany znaczek) i u kózek — czy są dziś na ulicy.
     const today = el("span", "farma-note farma-friend-today");
+    const done = [talkedToday(state, id) && "rozmowa", giftedToday(state, id) && "prezent"].filter(Boolean);
     if (friend.species === "kozka" && !friendHere(state, id)) today.textContent = "Dziś poza Sowiogrodem.";
-    else if (talkedToday(state, id)) today.append(svgNode(checkIcon()), el("span", "", "Dziś: rozmowa"));
-    else
+    else if (done.length) {
+      today.append(svgNode(checkIcon()), el("span", "", `Dziś: ${done.join(" i ")}`));
+      if (!giftedToday(state, id)) today.append(svgNode(giftIcon()), el("span", "", "prezent czeka"));
+    } else
       today.textContent =
         friend.species === "kozka" ? "Dziś w Sowiogrodzie — porozmawiaj!" : `Dziś: ${friend.place} — porozmawiaj!`;
     text.append(today);
+    // Odkryte gusta (P3): ulubione — miejsce na każdą („?” — nieodkryta), lubiane i nielubiane — odkryte albo „?”.
+    const tastes = tastesOf(state, id);
+    const box = el("div", "farma-friend-tastes");
+    box.append(tasteRow("loved", tastes.loved), tasteRow("liked", tastes.liked), tasteRow("disliked", tastes.disliked));
+    text.append(box);
     const next = nextThreshold(state, id);
     text.append(
       el(
@@ -212,5 +468,5 @@ export function createFriendSheets(ctx) {
     });
   }
 
-  return { talkTo, book };
+  return { talkTo, giftPicker, gift, book };
 }

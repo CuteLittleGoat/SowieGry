@@ -1383,3 +1383,88 @@ button.farma-chip {
   gap: 8px;
   min-height: 48px;
 }
+
+/* Prezenty i urodziny (etap 3, P3): wybór prezentu, znaczki gustów, gusta w księdze, urodziny w kalendarzu. */
+.farma-gift-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.farma-gift-taste .farma-icon-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.farma-talk-gain.is-flower {
+  background: #fff3c4;
+}
+
+.farma-friend-tastes {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.farma-taste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.farma-taste-label {
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-taste-items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.farma-taste-pic {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #fffaf2;
+}
+
+.farma-taste-ask .farma-icon-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.farma-calendar-balloon {
+  position: absolute;
+  top: -6px;
+  left: -2px;
+  line-height: 0;
+}
+
+.farma-calendar-balloon .farma-icon-svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: 0;
+}
+
+.farma-calendar-day.is-birthday {
+  box-shadow: inset 0 0 0 2px #ff9fb2;
+}
+
+.farma-calendar-day.is-today.is-birthday {
+  box-shadow:
+    inset 0 0 0 3px var(--zloto),
+    inset 0 0 0 5px #ff9fb2;
+}
+
+.farma-calendar-birthdays {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}

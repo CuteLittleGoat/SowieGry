@@ -15,6 +15,7 @@ import {
   dziupaki,
   reasonText,
 } from "../config.js";
+import { FRIENDS } from "../data/friends.js";
 import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, itemInfo, rewardHint } from "../data/items.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
@@ -44,9 +45,18 @@ import {
 } from "../sim/economy.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
-import { flowerIcon } from "./friend-icons.js";
+import { birthdayFriends } from "../sim/friends.js";
+import { balloonIcon, flowerIcon, giftIcon } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
-import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
+import {
+  birthdayLines,
+  dayLabel,
+  forecastDays,
+  morningLines,
+  nextBirthdaysText,
+  sleepSummary,
+  tileInfo,
+} from "./texts.js";
 
 export function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -160,6 +170,16 @@ export function createSheets(ctx) {
       item.append(el("span", "farma-line-icon", line.icon), el("span", "", line.text));
       list.append(item);
       if (line.letter) letters.push(line.letter);
+    }
+    // Urodziny przyjaciół (etap 3, P3): dziś — balonik, jutro — prezent (rysowane ikonki SVG).
+    for (const line of birthdayLines(state)) {
+      const item = el("li", "farma-birthday");
+      item.dataset.birthday = line.id;
+      item.dataset.when = line.icon === "balloon" ? "dzis" : "jutro";
+      const icon = el("span", "farma-line-icon farma-svg");
+      icon.innerHTML = line.icon === "balloon" ? balloonIcon({ big: true }) : giftIcon({ big: true });
+      item.append(icon, el("span", "", line.text));
+      list.append(item);
     }
     // Bieżące zadanie od Wujka Romana (samouczek — sim/tutorial.js).
     const goal = currentGoal(state);
@@ -366,10 +386,29 @@ export function createSheets(ctx) {
         cell.title = FESTIVALS[season];
       }
       if (day === SEASON_DAYS) cell.title = `Jutro: ${SEASON_NAMES[next]}`;
+      // Urodziny znanych przyjaciół (etap 3, P3): mały balonik w rogu dnia.
+      const birthdays = birthdayFriends(state, state.day - seasonDay + day);
+      if (birthdays.length) {
+        cell.classList.add("is-birthday");
+        cell.dataset.birthday = birthdays.join(" ");
+        const names = birthdays.map((id) => FRIENDS[id].name).join(", ");
+        cell.title = cell.title ? `${cell.title} · Urodziny: ${names}` : `Urodziny: ${names}`;
+        const balloon = el("span", "farma-calendar-balloon");
+        balloon.innerHTML = balloonIcon();
+        cell.append(balloon);
+      }
       grid.append(cell);
     }
+    content.append(grid);
+    // Najbliższe urodziny znanych przyjaciół (etap 3, P3).
+    const upcoming = nextBirthdaysText(state);
+    if (upcoming) {
+      const line = el("p", "farma-note farma-calendar-birthdays");
+      line.innerHTML = balloonIcon();
+      line.append(el("span", "", upcoming));
+      content.append(line);
+    }
     content.append(
-      grid,
       el(
         "p",
         "farma-note",
