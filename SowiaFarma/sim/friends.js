@@ -14,7 +14,7 @@
 // Wszystkie płatki przechodzą przez jedną funkcję `befriend` — w etapie 4 tą samą drogą przyjdą płatki za kosze
 // z praniem i dania (furtka, rozdz. 10.8).
 import { createRng } from "../../shared/engine/rng.js";
-import { SEASONS, SEASON_DAYS, YEAR_DAYS, calendarOf } from "../config.js";
+import { FESTIVAL_DAY, SEASONS, SEASON_DAYS, YEAR_DAYS, calendarOf, seasonOf } from "../config.js";
 import { DIALOGUES, FRIEND_LEVELS, WEATHER_LINES } from "../data/dialogues.js";
 import {
   BIRTHDAY_MULTIPLIER,
@@ -31,11 +31,16 @@ import {
   REQUEST_VALUE,
   THRESHOLDS,
   UNIVERSAL,
+  VISIT,
+  VISIT_WEEKDAY,
 } from "../data/friends.js";
 import { MINE_ITEMS, SPECIALS } from "../data/items.js";
 import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
-import { plantById } from "../data/plants.js";
+import { FARM } from "../data/maps.js";
+import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { GOAT_SPOTS, NPC_SPOTS, TOWN } from "../data/town.js";
+import { wetNights } from "./actions.js";
+import { coords, tilesOf } from "./areas.js";
 import { countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
 import { mineOpen, orderablePlants, rank, refreshUnlocks, shopOpen } from "./economy.js";
 import { TEA_MAX } from "./forge.js";
@@ -126,11 +131,13 @@ let goatsMemo = { key: "", goats: [] };
 
 /** Kózki na ulicy w dniu `day`: dwie z pięciu (los z ziarnem dnia — ten sam na dwóch telefonach), solenizantka zawsze. */
 export function streetGoats(state, day = state.day) {
-  const key = `${state.seed}:${day}`;
+  // Kózki z odwiedzinami na farmie (P4b) są tego dnia na farmie, nie na ulicy.
+  const away = day === state.day ? visitorIds(state) : [];
+  const key = `${state.seed}:${day}:${away.join(",")}`;
   if (goatsMemo.key === key) return [...goatsMemo.goats];
   const rng = createRng(`farma:${state.seed}:${day}:kozki`);
-  const order = rng.shuffle([...GOAT_IDS]);
-  const birthday = GOAT_IDS.filter((id) => isBirthday(id, day));
+  const order = rng.shuffle([...GOAT_IDS]).filter((id) => !away.includes(id));
+  const birthday = GOAT_IDS.filter((id) => isBirthday(id, day) && !away.includes(id));
   const goats = [...new Set([...birthday, ...order])].slice(0, Math.max(GOATS_ON_STREET, birthday.length));
   goatsMemo = { key, goats };
   return [...goats];
@@ -143,8 +150,9 @@ export function streetGoats(state, day = state.day) {
  */
 export function streetPeople(state) {
   const people = [];
+  const away = visitorIds(state);
   for (const [id, [x, y]] of Object.entries(NPC_SPOTS))
-    if (friendMet(state, id)) people.push({ id, x, y, goat: false });
+    if (friendMet(state, id) && !away.includes(id)) people.push({ id, x, y, goat: false });
   streetGoats(state).forEach((id, at) => {
     const [x, y] = GOAT_SPOTS[at % GOAT_SPOTS.length];
     people.push({ id, x, y, goat: true });
@@ -162,10 +170,17 @@ export function streetMarks(state) {
   const whale = TOWN.objects.find((object) => object.kind === "whale");
   if (whale && friendHere(state, "henio"))
     people.push({ id: "henio", x: whale.x, y: whale.y, goat: false, whale: true });
+  return marksOf(state, people);
+}
+
+/** Znaczki nad gośćmi na farmie (P4b) — jak na ulicy: balonik w urodziny, prezent, dopóki dziś go nie było. */
+export const farmMarks = (state) => marksOf(state, farmVisitors(state));
+
+function marksOf(state, people) {
   const marks = [];
   for (const person of people) {
     const mark = isBirthday(person.id, state.day) ? "balloon" : giftedToday(state, person.id) ? null : "gift";
-    if (mark) marks.push({ id: person.id, x: person.x, y: person.y, mark, whale: person.whale });
+    if (mark) marks.push({ id: person.id, x: person.x, y: person.y, mark, whale: Boolean(person.whale) });
   }
   return marks;
 }
@@ -173,9 +188,13 @@ export function streetMarks(state) {
 /** Przyjaciel na kafelku ulicy (x, y) albo null. */
 export const personAt = (state, x, y) => streetPeople(state).find((person) => person.x === x && person.y === y) || null;
 
-/** Czy osoba jest dziś w Sowiogrodzie (można z nią porozmawiać i dać prezent). */
+/**
+ * Czy z osobą można dziś porozmawiać i dać jej prezent: jest w Sowiogrodzie (sklepikarze otwartych sklepów, Henio,
+ * kózki dnia) albo odwiedza dziś farmę (P4b).
+ */
 export function friendHere(state, id) {
   if (!friendMet(state, id)) return false;
+  if (visitorIds(state).includes(id)) return true;
   return FRIENDS[id].species === "kozka" ? streetGoats(state).includes(id) : true;
 }
 
@@ -381,7 +400,7 @@ export const hasReward = (state, who, threshold) =>
 // ---------- Nagrody 2 / 4 / 6 (etap P4a): listy, zniżki, prośby ----------
 
 /** Nagrody, które przychodzą listem od P4a; 8 i 10 kwiatków (P4b) czekają w `rewardsDue` „z zaległością”. */
-export const LETTER_KINDS = Object.freeze(["list", "znizka", "prosby"]);
+export const LETTER_KINDS = Object.freeze(["list", "znizka", "prosby", "odwiedziny"]);
 
 /** Rzeczy z listu: do Skrzyni górniczej (`chest: "gornicza"`) albo do plecaka (pełny — do skrzyni w domu). → gdzie. */
 function letterItems(state, reward) {
@@ -444,8 +463,16 @@ const activeOnly = (found) => (found?.active ? { who: found.who, percent: found.
 /** Zniżka w sklepie przyjaciela (10% za Dziupaki — plony i ruda w koszcie bez zmian). → { who, percent } albo null. */
 export const shopDiscount = (state, shopId) => activeOnly(perkOf(state, shopTest(shopId)));
 
-/** Lepsza cena za plony u przyjaciela (Henio w porcie: +5%). → { who, percent } albo null. */
-export const sellBonus = (state, place) => activeOnly(perkOf(state, sellTest(place)));
+/**
+ * Lepsza cena za plony u przyjaciela (Henio w porcie: +5%; w dzień mewy od Henia — P4b — `VISIT.gull`%, także bez
+ * nagrody za 4 kwiatki). → { who, percent, gull? } albo null.
+ */
+export function sellBonus(state, place) {
+  const bonus = activeOnly(perkOf(state, sellTest(place)));
+  if (place === "targ" && visitsOn(state).includes("henio"))
+    return { who: "henio", percent: Math.max(bonus?.percent || 0, VISIT.gull), gull: true };
+  return bonus;
+}
 
 /** Zniżka albo lepsza cena, która czeka po spadku przyjaźni (notka w sklepie). → { who, percent, need: 4 } albo null. */
 export function perkWaiting(state, shopId, { sells = false } = {}) {
@@ -577,6 +604,122 @@ export function deliverRequest(state) {
     unlocked: refreshUnlocks(state),
   };
 }
+
+// ---------- Odwiedziny na farmie (etap P4b, nagroda za 8 kwiatków) ----------
+
+/** Czy dzień `day` jest dniem odwiedzin osoby `id` (jej „dzień tygodnia”, nie festyn). */
+export function visitDay(id, day) {
+  if (VISIT_WEEKDAY[id] === undefined || calendarOf(day).seasonDay === FESTIVAL_DAY) return false;
+  return ((Math.floor(day) % 7) + 7) % 7 === VISIT_WEEKDAY[id];
+}
+
+/**
+ * Kto odwiedza dziś farmę: nagroda za 8 kwiatków to `odwiedziny`, list już przyszedł i przyjaźń ma teraz co najmniej
+ * 8 kwiatków (`perkActive` — po spadku odwiedziny czekają, P4c), a dziś jest dzień tej osoby (kolejność katalogu;
+ * z Heniem — który tylko przysyła mewę).
+ */
+export const visitsOn = (state, day = state.day) =>
+  FRIEND_IDS.filter(
+    (id) => FRIENDS[id].rewards?.[8]?.kind === "odwiedziny" && visitDay(id, day) && perkActive(state, id, 8),
+  );
+
+/** Goście stojący dziś na farmie (bez Henia-mewy). → identyfikatory. */
+export const visitorIds = (state) => visitsOn(state).filter((id) => FRIENDS[id].rewards[8].help !== "mewa");
+
+/** Goście na farmie z kafelkami (`FARM.visitSpots`, kolejno). → [{ id, x, y, goat }] (jak `streetPeople`). */
+export function farmVisitors(state) {
+  return visitorIds(state)
+    .slice(0, FARM.visitSpots.length)
+    .map((id, at) => {
+      const [x, y] = FARM.visitSpots[at];
+      return { id, x, y, goat: FRIENDS[id].species === "kozka" };
+    });
+}
+
+/** Gość na kafelku farmy (x, y) albo null. */
+export const visitorAt = (state, x, y) =>
+  farmVisitors(state).find((person) => person.x === x && person.y === y) || null;
+
+/** Za ile dni najbliższe odwiedziny osoby (0 — dziś), licząc od `day` (pomija festyny; null — brak dnia odwiedzin). */
+export function daysToVisit(id, day) {
+  if (VISIT_WEEKDAY[id] === undefined) return null;
+  for (let ahead = 0; ahead < 14; ahead += 1) if (visitDay(id, day + ahead)) return ahead;
+  return null;
+}
+
+/** Podlewa rośliny miejsca `areaId` (grządki z roślinami albo doniczki z roślinami) jak konewka. → liczba kafelków. */
+function waterArea(state, areaId) {
+  let watered = 0;
+  for (const tile of tilesOf(state.areas[areaId])) {
+    if (!tile.plant || tile.obj || !["grzadka", "stol", "slot"].includes(tile.t)) continue;
+    const nights = wetNights(state, areaId, tile);
+    if ((tile.wet || 0) >= nights) continue;
+    tile.wet = nights;
+    watered += 1;
+  }
+  return watered;
+}
+
+/** Nasiona od Klementyny: losowa (ziarno dnia) odblokowana roślina pola tej pory roku (bez premium i niespodzianek). */
+function visitSeeds(state) {
+  const season = seasonOf(state.day);
+  const options = PLANTS.filter(
+    (entry) =>
+      entry.place === "pole" &&
+      !entry.from &&
+      !entry.unlock?.premium &&
+      inSeason(entry, season) &&
+      (state.town?.unlocked || []).includes(entry.id),
+  );
+  if (!options.length) return null;
+  return createRng(`farma:${state.seed}:${state.day}:odwiedziny:nasiona`).pick(options);
+}
+
+/** Kózka skubie trawę: do `VISIT.grass` kafelków trawy pola staje się grządkami (od dołu, od lewej). → liczba. */
+function nibbleGrass(state) {
+  const area = state.areas.pole;
+  const grass = tilesOf(area)
+    .map((tile, index) => ({ tile, ...coords(area, index) }))
+    .filter(({ tile }) => tile.t === "trawa" && !tile.obj)
+    .sort((a, b) => b.y - a.y || a.x - b.x)
+    .slice(0, VISIT.grass);
+  for (const { tile } of grass) tile.t = "grzadka";
+  return grass.length;
+}
+
+/** Pomoc jednej osoby (`help` z nagrody za 8). → zdarzenie { type: "visit", who, help, … }. */
+function visitHelp(state, who) {
+  const help = FRIENDS[who].rewards[8].help;
+  const event = { type: "visit", who, help };
+  if (help === "nasiona") {
+    const entry = visitSeeds(state);
+    if (entry) {
+      event.items = { [seedKey(entry)]: VISIT.seeds };
+      event.where = deliver(state, seedKey(entry), VISIT.seeds);
+    }
+  } else if (help === "herbatka") {
+    event.items = { "mikstura:herbatka": VISIT.tea };
+    event.where = letterItems(state, { items: event.items, chest: "gornicza" });
+  } else if (help === "golebie") {
+    event.count = state.pests.pigeons.length;
+    state.pests.pigeons = [];
+  } else if (help === "plot") {
+    event.boars = Boolean(state.pests.boars);
+    if (event.boars) state.pests.boars = null;
+    else if (Number.isInteger(state.pests.boarIn)) state.pests.boarIn += VISIT.fence;
+  } else if (help === "ogrod") event.count = waterArea(state, "ogrod");
+  else if (help === "doniczki") event.count = waterArea(state, "dom");
+  else if (help === "trawa") event.count = nibbleGrass(state);
+  else if (help === "mewa") event.percent = VISIT.gull;
+  return event;
+}
+
+/**
+ * Rano (sim/day.js, po listach od przyjaciół — list za 8 kwiatków może przyjść tego samego ranka i gość, gdy to jego
+ * dzień, przychodzi od razu): pomoc każdego dzisiejszego gościa. Po szkodnikach (Pola przegania gołębie, Bartek —
+ * dziki). → zdarzenia { type: "visit", who, help, … }.
+ */
+export const farmVisits = (state) => visitsOn(state).map((who) => visitHelp(state, who));
 
 /**
  * Listki do Sowiego Drzewka: 1 za każdy osiągnięty próg (2 / 4 / 6 / 8 / 10 kwiatków) u każdego przyjaciela — z najlepszej

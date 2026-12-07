@@ -53,6 +53,7 @@ import {
   birthdayLines,
   dayLabel,
   decayMorningText,
+  visitMorningText,
   forecastDays,
   friendLetterCards,
   morningLines,
@@ -108,9 +109,13 @@ export function perkNote(state, shopId, { sells = false } = {}) {
   }
   const note = el("p", "farma-note farma-perk");
   note.dataset[sells ? "bonus" : "discount"] = perk.who;
-  const text = sells
-    ? `${FRIENDS[perk.who].short} płaci Ci ${perk.percent}% więcej za plony — nagroda za przyjaźń.`
-    : `Zniżka od ${FRIEND_GENITIVE[perk.who]}: ${perk.percent}% mniej Dziupaków — nagroda za przyjaźń.`;
+  // Dzień mewy od Henia (odwiedziny za 8 kwiatków, P4b): wyższa premia tylko dziś.
+  if (perk.gull) note.dataset.gull = "";
+  const text = perk.gull
+    ? `Mewa od Henia: dziś płaci Ci ${perk.percent}% więcej za plony — odwiedziny przyjaciela.`
+    : sells
+      ? `${FRIENDS[perk.who].short} płaci Ci ${perk.percent}% więcej za plony — nagroda za przyjaźń.`
+      : `Zniżka od ${FRIEND_GENITIVE[perk.who]}: ${perk.percent}% mniej Dziupaków — nagroda za przyjaźń.`;
   note.append(svgSpan(heartIcon()), el("span", "", text));
   return note;
 }
@@ -255,6 +260,16 @@ export function createSheets(ctx) {
       const item = el("li", "farma-decay-line");
       item.dataset.decay = event.who.join(" ");
       item.append(svgSpan(giftIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", text));
+      list.append(item);
+    }
+    // Odwiedziny przyjaciół na farmie (etap P4b): po linijce na gościa (kwiatek przyjaźni SVG).
+    for (const event of events) {
+      if (event.type !== "visit") continue;
+      const text = visitMorningText(event);
+      if (!text) continue;
+      const item = el("li", "farma-visit-line");
+      item.dataset.visit = event.who;
+      item.append(svgSpan(flowerIcon(undefined, { big: true }), "farma-line-icon farma-svg"), el("span", "", text));
       list.append(item);
     }
     for (const event of events) {

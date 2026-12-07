@@ -84,7 +84,7 @@ import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
-import { befriend, streetMarks, streetPeople } from "./sim/friends.js";
+import { befriend, farmVisitors, streetMarks, streetPeople } from "./sim/friends.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -733,7 +733,7 @@ function actAt(x, y) {
     if (spot.building.shop) openShop(spot.building.shop);
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
-  // Przyjaciel na ulicy Sowiogrodu (etap 3, P2) — rozmowa.
+  // Przyjaciel na ulicy Sowiogrodu (etap 3, P2) albo gość na farmie (P4b) — rozmowa.
   else if (spot.kind === "npc") friendSheets.talkTo(spot.id);
   // Brama do Lasu prowadzi do kopalni (Analiza 9, etap K3; od 2026-12-03 w normalnej grze — decyzja właściciela).
   else if (spot.kind === "gate") enterMine();
@@ -1060,6 +1060,13 @@ const friendSheets = createFriendSheets({
 
 /** Kolorowe płatki nad przyjacielem po prezencie (etap P3): nad postacią na ulicy albo nad Heniem w wodzie. */
 function petalsOver(id) {
+  // Gość na farmie (etap P4b).
+  if (scene.kind === "farma") {
+    const visitor = farmVisitors(state).find((item) => item.id === id);
+    if (visitor) renderer.burst("petals", visitor.x, visitor.y - 0.9);
+    markDirty();
+    return;
+  }
   if (scene.kind !== "miasto") return;
   const person = streetPeople(state).find((item) => item.id === id);
   if (person) renderer.burst("petals", person.x, person.y - 0.9);
@@ -2512,6 +2519,8 @@ window.SowiaFarma = Object.freeze({
   giftPicker: (id) => Boolean(friendSheets.giftPicker(id)),
   gift: (id, key) => Boolean(friendSheets.gift(id, key)),
   streetMarks: () => streetMarks(state),
+  /** Odwiedziny na farmie (etap P4b): goście dziś na farmie (z kafelkami). */
+  farmVisitors: () => farmVisitors(state),
   friends: () => JSON.parse(JSON.stringify(state.friends || {})),
   /** Nagrody za przyjaźń (etap 3, P4a): płatki dla osoby (jak z rozmów i prezentów), tablica ogłoszeń, sklep. */
   befriend: (id, petals) => {

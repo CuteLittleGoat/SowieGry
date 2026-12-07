@@ -121,6 +121,35 @@ export function decayMorningText(event) {
   return `Dawno bez prezentu: ${names.join(", ")} — ${less}. Prezent zatrzyma spadek.`;
 }
 
+/**
+ * Linijka Poranka o odwiedzinach przyjaciela na farmie (etap P4b, zdarzenie `visit`): co gość zrobił. Gość (poza
+ * Heniem-mewą) stoi przy ścieżce — „porozmawiaj!”. Pusty dla osoby spoza katalogu.
+ */
+export function visitMorningText(event) {
+  const friend = FRIENDS[event?.who];
+  if (!friend) return "";
+  const name = friend.short;
+  const n = event.count || 0;
+  const items = countsText(event.items);
+  const place = LETTER_PLACE[event.where] || "";
+  const did = {
+    nasiona: items ? `przyniosła ${items}${place}` : "zajrzała na pole",
+    golebie: n ? `przegoniła gołębie z pola (${n})` : "pilnuje pola — gołębie dziś nie przylecą",
+    plot: event.boars ? "naprawił płot — dziki poszły do lasu" : "naprawił płot — dziki przyjdą później",
+    ogrod: n
+      ? `podlała ogród kwiatowy (${n} ${plural(n, ["grządka", "grządki", "grządek"])})`
+      : "zajrzała do ogrodu — wszystko podlane",
+    doniczki: n ? `podlała doniczki w domu (${n})` : "zajrzała do domu — doniczki podlane",
+    herbatka: `przyniosła ${items}${place}`,
+    trawa: n
+      ? `wyskubała trawę — ${n} ${plural(n, ["nowa grządka", "nowe grządki", "nowych grządek"])} na polu`
+      : "skubie trawę przy ścieżce — na polu już same grządki",
+  }[event.help];
+  if (event.help === "mewa") return `Mewa od Henia: dziś w porcie ${event.percent || 10}% więcej za plony!`;
+  if (!did) return "";
+  return `Odwiedziny: ${name} ${did}. Czeka przy ścieżce — porozmawiaj!`;
+}
+
 /** „Najbliższe urodziny: …” pod kalendarzem w chatce (etap P3) — dwie najbliższe; pusty, gdy Sówka nikogo nie zna. */
 export function nextBirthdaysText(state) {
   const next = upcomingBirthdays(state, state.day, 2);

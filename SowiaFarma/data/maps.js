@@ -65,6 +65,9 @@ export const FARM = Object.freeze({
   ]),
   // Sówka rano wychodzi z domu na ścieżkę między domem a polem (widać stąd pole, ogród i drzwi domu).
   start: Object.freeze({ x: 5, y: 15 }),
+  // Goście (etap 3, P4b — odwiedziny za 8 kwiatków): stoją na górnym rzędzie ścieżki, pod polem, kolejno na tych
+  // kafelkach (dolny rząd ścieżki zostaje wolny dla Sówki).
+  visitSpots: Object.freeze([Object.freeze([7, 14]), Object.freeze([11, 14]), Object.freeze([15, 14])]),
 });
 
 /** Budynek na kafelku (x, y) albo null. */

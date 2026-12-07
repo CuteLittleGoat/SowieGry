@@ -9,6 +9,7 @@ import { FRIENDS } from "../data/friends.js";
 import { SHOPS } from "../data/npcs.js";
 import { NPC_SPOTS, PORT_X } from "../data/town.js";
 import { festivalToday, shopOpen } from "../sim/economy.js";
+import { visitorIds } from "../sim/friends.js";
 import {
   INK,
   LINE,
@@ -398,17 +399,29 @@ function openSign(context, cx, y) {
  * stuknięcie otwiera rozmowę. Stopy na (x + 0,5, y + 0,88).
  */
 function streetResidents(context, state) {
+  // Kto dziś odwiedza farmę (etap P4b), tego nie ma na bruku (sklep działa dalej).
+  const away = visitorIds(state);
   for (const [id, [x, y]] of Object.entries(NPC_SPOTS)) {
     const friend = FRIENDS[id];
-    if (!friend?.shop || !shopOpen(state, friend.shop)) continue;
-    const fx = x + 0.5;
-    const fy = y + 0.88;
-    if (id === "bogna") {
-      npcGoat(context, fx, fy, { apron: null, scarf: "#e8465a" });
-      forgeApron(context, fx, fy);
-    } else if (friend.species === "koza") npcGoat(context, fx, fy);
-    else npcOwl(context, fx, fy, friend.species);
+    if (!friend?.shop || !shopOpen(state, friend.shop) || away.includes(id)) continue;
+    drawResident(context, id, x, y);
   }
+}
+
+/**
+ * Mieszkaniec `id` (nie kózka dnia — te z atlasu) stojący na kafelku (x, y): stopy na (x + 0,5, y + 0,88). Na ulicy
+ * i jako gość na farmie (P4b — render/world.js).
+ */
+export function drawResident(context, id, x, y) {
+  const friend = FRIENDS[id];
+  if (!friend) return;
+  const fx = x + 0.5;
+  const fy = y + 0.88;
+  if (id === "bogna") {
+    npcGoat(context, fx, fy, { apron: null, scarf: "#e8465a" });
+    forgeApron(context, fx, fy);
+  } else if (friend.species === "koza") npcGoat(context, fx, fy);
+  else npcOwl(context, fx, fy, friend.species);
 }
 
 /**

@@ -13,12 +13,12 @@ import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
-import { balloonMark, drawTown, giftMark } from "./town.js";
+import { balloonMark, drawResident, drawTown, giftMark } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
-import { streetMarks, streetPeople } from "../sim/friends.js";
+import { farmMarks, farmVisitors, streetMarks, streetPeople, visitorIds } from "../sim/friends.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { seasonOf } from "../config.js";
 import {
@@ -195,8 +195,12 @@ export function createWorldRenderer({
             state.market?.hit || "",
             state.weather?.today,
             festivalToday(state) ? 1 : 0,
+            // Odwiedziny (P4b): kto jest dziś na farmie, tego nie ma na bruku.
+            visitorIds(state).join(" "),
           ].join(",")
         : "",
+      // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu).
+      scene.kind === "farma" ? visitorIds(state).join(" ") : "",
     ].join("|");
     if (terrain?.key === key) return terrain;
     const image = createCanvas(Math.ceil(scene.w * unit), Math.ceil(scene.h * unit));
@@ -212,6 +216,9 @@ export function createWorldRenderer({
         drawObject(paint, object, { mail: object.kind === "mailbox" && letters, decor: state.decor });
       for (const [x, y] of scene.trees) drawTree(paint, x, y);
       drawFarmDecor(paint, scene, state);
+      if (scene.kind === "farma")
+        for (const visitor of farmVisitors(state))
+          if (!visitor.goat) drawResident(paint, visitor.id, visitor.x, visitor.y);
     }
     terrain = { image, unit, key };
     stats.terrainBuilds = (stats.terrainBuilds || 0) + 1;
@@ -341,10 +348,12 @@ export function createWorldRenderer({
    * (jedno drawImage na kózkę; mieszkańcy sklepów są w tle z pamięci). Druga kózka patrzy w lewo.
    */
   function drawTownPeople(scene, state, time) {
-    if (scene.kind !== "miasto") return;
+    const farm = scene.kind === "farma";
+    if (scene.kind !== "miasto" && !farm) return;
     if (atlas.ready()) {
       let goats = 0;
-      for (const person of streetPeople(state)) {
+      // Na farmie (P4b) — kózki z odwiedzinami (mieszkańcy są w tle z pamięci).
+      for (const person of farm ? farmVisitors(state) : streetPeople(state)) {
         if (!person.goat) continue;
         drawShadow(context, person.x + 0.5, person.y + 0.9, 0.7);
         atlas.draw(context, `kozka-${person.id}`, person.x + 0.5, person.y + 0.92, {
@@ -356,7 +365,7 @@ export function createWorldRenderer({
     }
     // Znaczki (etap P3): prezent nad tymi, którzy nie dostali dziś prezentu, balonik w urodziny — delikatnie
     // podskakują (przy ograniczonym ruchu stoją). Henio — nad fontanną.
-    for (const mark of streetMarks(state)) {
+    for (const mark of farm ? farmMarks(state) : streetMarks(state)) {
       const bob = reducedMotion() ? 0 : Math.sin(time * 2.6 + mark.x * 0.7) * 0.06;
       const cx = mark.whale ? mark.x + 1.15 : mark.x + 0.5;
       const cy = (mark.whale ? mark.y - 0.05 : mark.y - 0.45) + bob;

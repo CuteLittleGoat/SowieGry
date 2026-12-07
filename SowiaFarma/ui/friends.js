@@ -18,6 +18,7 @@ import { groupItems } from "../sim/bag.js";
 import {
   baseKey,
   daysToBirthday,
+  daysToVisit,
   dialogueOf,
   fading,
   flowersOf,
@@ -31,12 +32,14 @@ import {
   LETTER_KINDS,
   missesGift,
   nextThreshold,
+  perkActive,
   perkPaused,
   petalsOf,
   reactionOf,
   talk,
   talkedToday,
   tastesOf,
+  visitorIds,
 } from "../sim/friends.js";
 import {
   askIcon,
@@ -102,8 +105,8 @@ export function rewardText(id, threshold) {
 }
 
 /**
- * Zapowiedź nagrody po nowym progu (wynik `befriend`): progi 2 / 4 / 6 — „Jutro rano list od Klementyny!” (etap P4a);
- * 8 i 10 kwiatków — nagroda czeka, przyjdzie, gdy otworzą się odwiedziny i wyjątkowe nagrody (P4b).
+ * Zapowiedź nagrody po nowym progu (wynik `befriend`): progi 2 / 4 / 6 (P4a) i 8 (odwiedziny, P4b) — „Jutro rano list
+ * od Klementyny!”; 10 kwiatków — nagroda czeka, przyjdzie, gdy otworzą się wyjątkowe nagrody (P4b-2).
  */
 export function thresholdNote(id, result) {
   const letter = (result?.thresholds || []).some((need) => LETTER_KINDS.includes(FRIENDS[id]?.rewards?.[need]?.kind));
@@ -112,8 +115,9 @@ export function thresholdNote(id, result) {
     : `${FRIENDS[id]?.short || ""} ma dla Ciebie nagrodę za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!`;
 }
 
-// Nagrody „na co dzień” (P4c): działają, póki osoba ma tyle kwiatków co próg — po spadku czekają.
-const ONGOING = Object.freeze(["znizka", "prosby"]);
+// Nagrody „na co dzień” (P4c): działają, póki osoba ma tyle kwiatków co próg — po spadku czekają (od P4b także
+// odwiedziny za 8 kwiatków).
+const ONGOING = Object.freeze(["znizka", "prosby", "odwiedziny"]);
 const ongoing = (id, need) => ONGOING.includes(FRIENDS[id]?.rewards?.[need]?.kind);
 
 /**
@@ -121,7 +125,7 @@ const ongoing = (id, need) => ONGOING.includes(FRIENDS[id]?.rewards?.[need]?.kin
  * i prośby po spadku przyjaźni są w `waitingText`.
  */
 export function perksText(state, id) {
-  const got = [2, 4, 6]
+  const got = [2, 4, 6, 8]
     .filter((need) => hasReward(state, id, need) && !(ongoing(id, need) && perkPaused(state, id, need)))
     .map((need) => rewardText(id, need));
   return got.length ? `Masz: ${got.join(" · ")}` : "";
@@ -129,10 +133,28 @@ export function perksText(state, id) {
 
 /** Nagrody „na co dzień”, które czekają po spadku przyjaźni (P4c): „Zniżka 10% — Kozi Sklepik wróci przy 4 kwiatkach”. */
 export function waitingText(state, id) {
-  const waiting = [4, 6]
+  const waiting = [4, 6, 8]
     .filter((need) => ongoing(id, need) && perkPaused(state, id, need))
     .map((need) => `${rewardText(id, need)} wróci przy ${need} ${plural(need, ["kwiatku", "kwiatkach", "kwiatkach"])}`);
   return waiting.join(" · ");
+}
+
+/**
+ * Odwiedziny (P4b) do księgi: „Odwiedza Twoją farmę co tydzień — następne za 3 dni.” (dziś — „dziś jest u Ciebie
+ * na farmie!”); Henio — mewa. Pusty, gdy odwiedziny jeszcze nie działają (bez listu za 8 albo po spadku).
+ */
+export function visitText(state, id) {
+  if (FRIENDS[id]?.rewards?.[8]?.kind !== "odwiedziny" || !perkActive(state, id, 8)) return "";
+  const left = daysToVisit(id, state.day);
+  if (left === null) return "";
+  const gull = FRIENDS[id].rewards[8].help === "mewa";
+  const when =
+    left === 0
+      ? gull
+        ? "dziś przyleciała!"
+        : "dziś jest u Ciebie na farmie!"
+      : `następne za ${left} ${plural(left, ["dzień", "dni", "dni"])}.`;
+  return gull ? `Mewa od Henia co tydzień — ${when}` : `Odwiedza Twoją farmę co tydzień — ${when}`;
 }
 
 /**
@@ -261,6 +283,9 @@ export function createFriendSheets(ctx) {
         onClick: () => giftPicker(id),
       },
     ];
+    // Gość na farmie (P4b) jest dziś poza sklepem — bez przycisku „Sklep” (sklep w Sowiogrodzie działa dalej).
+    const away = visitorIds(state).includes(id);
+    if (away) content.append(el("p", "farma-note farma-talk-visit", `${friend.short} odwiedza dziś Twoją farmę.`));
     if (friend.shop === "targ")
       actions.push({
         label: "Targ",
@@ -269,7 +294,7 @@ export function createFriendSheets(ctx) {
           ctx.onMarket();
         },
       });
-    else if (friend.shop)
+    else if (friend.shop && !away)
       actions.push({
         label: "Sklep",
         onClick: (done) => {
@@ -458,14 +483,21 @@ export function createFriendSheets(ctx) {
     // Dziś: rozmowa i prezent (✓ — rysowany znaczek) i u kózek — czy są dziś na ulicy.
     const today = el("span", "farma-note farma-friend-today");
     const done = [talkedToday(state, id) && "rozmowa", giftedToday(state, id) && "prezent"].filter(Boolean);
+    const visiting = visitorIds(state).includes(id);
     if (friend.species === "kozka" && !friendHere(state, id)) today.textContent = "Dziś poza Sowiogrodem.";
     else if (done.length) {
       today.append(svgNode(checkIcon()), el("span", "", `Dziś: ${done.join(" i ")}`));
       if (!giftedToday(state, id)) today.append(svgNode(giftIcon()), el("span", "", "prezent czeka"));
     } else
-      today.textContent =
-        friend.species === "kozka" ? "Dziś w Sowiogrodzie — porozmawiaj!" : `Dziś: ${friend.place} — porozmawiaj!`;
+      today.textContent = visiting
+        ? "Dziś u Ciebie na farmie — porozmawiaj!"
+        : friend.species === "kozka"
+          ? "Dziś w Sowiogrodzie — porozmawiaj!"
+          : `Dziś: ${friend.place} — porozmawiaj!`;
     text.append(today);
+    // Odwiedziny na farmie (P4b): kiedy następne.
+    const visit = visitText(state, id);
+    if (visit) text.append(el("span", "farma-note farma-friend-visit", visit));
     // Spadek przyjaźni (P4c): „tęskni za prezentem” (paczuszka SVG).
     const miss = giftedToday(state, id) ? "" : missText(state, id);
     if (miss) {

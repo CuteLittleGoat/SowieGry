@@ -37,6 +37,29 @@ export const BIRTHDAY_MULTIPLIER = 2;
 // Spadek przyjaźni (etap P4c, Analiza 9, rozdz. 10.2a): przez `calm` dni po prezencie nic nie maleje, potem
 // −`petals` płatek każdego ranka (do 0 i do prezentu); po `warn` dniach bez prezentu — „tęskni za prezentem”.
 export const DECAY = Object.freeze({ calm: 7, petals: 1, warn: 5 });
+// Odwiedziny na farmie (etap P4b, nagroda za 8 kwiatków, Analiza 9 rozdz. 10.4): każdy ma stały „dzień tygodnia”
+// (dzień gry % 7 — gra nie nazywa dni tygodnia), najwyżej dwie osoby jednego dnia. Rano gość stoi przy ścieżce farmy
+// (można porozmawiać i dać prezent) i pomaga (`help` z nagrody za 8). Henio nie wychodzi z wody — przysyła mewę.
+// Dzień 3 jest wolny: festyn (10. dzień pory roku po 28 dni) wypada zawsze w ten „dzień tygodnia”, a w festyn nikt nie
+// przychodzi (wszyscy są w Sowiogrodzie) — tak nikt nie traci odwiedzin.
+export const VISIT_WEEKDAY = Object.freeze({
+  klementyna: 1,
+  henio: 2,
+  pola: 4,
+  bartek: 5,
+  flora: 6,
+  ola: 0,
+  bogna: 2,
+  sprezynka: 0,
+  tarcza: 1,
+  magnes: 2,
+  turbo: 4,
+  podwajaczka: 5,
+});
+// Pomoc gości: `seeds` — nasiona od Klementyny, `tea` — herbatki od Bogny (Skrzynia górnicza), `grass` — kafelki trawy
+// na polu, które kózka wyskubie na grządki, `fence` — o ile dni później przyjdą dziki po naprawie płotu przez Bartka
+// (gdy dziś ich nie ma), `gull` — o ile procent więcej płaci Henio w porcie w dzień mewy.
+export const VISIT = Object.freeze({ seeds: 5, tea: 2, grass: 4, fence: 2, gull: 10 });
 // Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
 // narzędzia. W etapie 4 dojdą "danie" i "zagroda", w P5 — "miod" (rozdz. 10.8).
 export const GIFT_KINDS = Object.freeze([

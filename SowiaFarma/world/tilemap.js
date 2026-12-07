@@ -8,7 +8,7 @@
 // ze skrótami). Kroki klawiaturą mają te same kolizje. Czyste funkcje (testy jednostkowe).
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt, tilesOf } from "../sim/areas.js";
-import { personAt } from "../sim/friends.js";
+import { personAt, visitorAt } from "../sim/friends.js";
 import { mineSpotAt, mineWalkable } from "./mine-scene.js";
 
 /** Górny rząd siatki `areaId` na mapie (dolny rząd stoi w miejscu — siatka rośnie w górę). */
@@ -32,7 +32,8 @@ export function areaTileWorld(scene, state, areaId, index) {
 
 /**
  * Co jest na kafelku świata (x, y): { kind: "area", areaId, index, slot? } | { kind: "door", building } |
- * { kind: "building", building } | { kind: "object", object } | { kind: "npc", id, person } (przyjaciel na ulicy) |
+ * { kind: "building", building } | { kind: "object", object } | { kind: "npc", id, person } (przyjaciel na ulicy
+ * albo gość na farmie) |
  * { kind: "wall" } (ściana wnętrza) | { kind: "tree" } |
  * { kind: "forest" } | { kind: "fence" } | { kind: "gate" } | { kind: "ground" } | null (poza mapą). `slot` — miejsce
  * nazwane wnętrza (doniczka na parapecie, donica, staw): roślina jak na grządce, ale Sówka staje przed nim.
@@ -62,6 +63,11 @@ export function spotAt(scene, state, x, y) {
   if (scene.kind === "miasto") {
     const person = personAt(state, x, y);
     if (person) return { kind: "npc", id: person.id, person };
+  }
+  // Farma (etap 3, P4b): gość z odwiedzinami stoi na ścieżce — tak samo zajęty kafelek i rozmowa.
+  if (scene.kind === "farma") {
+    const visitor = visitorAt(state, x, y);
+    if (visitor) return { kind: "npc", id: visitor.id, person: visitor };
   }
   // Wnętrza: tylna ściana (rzędy 0 … walls − 1) i przednia ściana (ostatni rząd).
   if (scene.walls !== undefined && (y < scene.walls || y === scene.h - 1)) return { kind: "wall" };

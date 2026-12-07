@@ -490,3 +490,59 @@ test("spadek P4c: tydzień bez prezentu — płatek mniej rano, zniżka czeka, k
     .toEqual({ petals: 23, lastGift: 48, best: 23 });
   expect(errors).toEqual([]);
 });
+
+test("odwiedziny P4b: list za 8 kwiatków, Pola na ścieżce farmy (rozmowa bez sklepu, prezent), Poranek, księga, ulica", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  // Dzień 46 to „dzień tygodnia” Poli (46 % 7 = 4); 8 kwiatków — list przyjdzie rano i Pola od razu odwiedzi farmę.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(15);
+    F.setDay(45);
+    F.befriend("pola", 40);
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('[data-friend-letter="pola:8"] .farma-letter-gain')).toHaveText(
+    "Od dziś: Pola co tydzień odwiedza Twoją farmę i przegania gołębie z pola.",
+  );
+  await expect(sheet.locator('.farma-visit-line[data-visit="pola"]')).toContainText("Odwiedziny: Pola ");
+  await expect(sheet.locator('.farma-visit-line[data-visit="pola"]')).toContainText("Czeka przy ścieżce");
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  if ((await farm(page, () => window.SowiaFarma.scene().kind)) !== "farma")
+    await farm(page, () => window.SowiaFarma.leave());
+
+  // Pola stoi na ścieżce farmy (nie na ulicy); stuknięcie — rozmowa bez „Sklep”, z notką o odwiedzinach.
+  const [visitor] = await farm(page, () => window.SowiaFarma.farmVisitors());
+  expect(visitor).toMatchObject({ id: "pola", goat: false });
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), [visitor.x, visitor.y]);
+  await clickTile(page, visitor.x, visitor.y);
+  await expect(sheet.locator('.farma-talk[data-friend="pola"]')).toBeVisible();
+  await expect(sheet.locator(".farma-talk-visit")).toHaveText("Pola odwiedza dziś Twoją farmę.");
+  await expect(sheet.getByRole("button", { name: "Sklep" })).toHaveCount(0);
+  const before = await petals(page, "pola");
+  await farm(page, () => window.SowiaFarma.give("plon:salata", 1));
+  expect(await farm(page, () => window.SowiaFarma.gift("pola", "plon:salata"))).toBe(true);
+  expect(await petals(page, "pola")).toBeGreaterThan(before);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Księga: „Dziś: rozmowa i prezent” i kiedy odwiedziny.
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  const card = sheet.locator('[data-friend="pola"]');
+  await expect(card.locator(".farma-friend-today")).toContainText("Dziś: rozmowa i prezent");
+  await expect(card.locator(".farma-friend-visit")).toHaveText(
+    "Odwiedza Twoją farmę co tydzień — dziś jest u Ciebie na farmie!",
+  );
+  await expect(card.locator(".farma-friend-perks")).toContainText("Odwiedziny na farmie raz w tygodniu");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Ulica Sowiogrodu: Poli dziś nie ma przy Warsztacie.
+  await farm(page, () => window.SowiaFarma.enter("miasto"));
+  const street = await farm(page, () => window.SowiaFarma.streetPeople().map((person) => person.id));
+  expect(street).not.toContain("pola");
+  expect(street).toContain("klementyna");
+  expect(errors).toEqual([]);
+});

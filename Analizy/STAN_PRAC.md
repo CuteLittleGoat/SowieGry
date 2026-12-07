@@ -42,7 +42,16 @@ i księga mówią „Klementyna tęskni za prezentem”. Każdy prezent (nawet n
 go wyrównuje. Nic zdobytego nie ginie: listy i nagrody nie przychodzą drugi raz, listki i przyszłe osiągnięcia liczą
 się z najlepszej przyjaźni. Zniżki (i +5% u Henia) oraz prośby działają przy obecnych 4 / 6 kwiatkach — po spadku
 czekają (fioletowa notka w sklepie i w księdze „…wróci przy 4 kwiatkach”). Po aktualizacji tydzień spokoju liczy się od
-dnia pierwszego wczytania, więc nikt nie traci płatków od razu. Następny etap: P4b (nagrody za 8 i 10 kwiatków).
+dnia pierwszego wczytania, więc nikt nie traci płatków od razu. Następny etap: P4b (nagrody za 8 i 10 kwiatków) — P4b-1 niżej.
+
+**2026-12-07 — Sowia Farma, przyjaźnie P4b-1: odwiedziny na farmie** (nagroda za 8 kwiatków). Przy 8 kwiatkach
+przychodzi list, a potem przyjaciel co tydzień, zawsze tego samego dnia, rano przychodzi na farmę i stoi na ścieżce
+pod polem (w Sowiogrodzie go wtedy nie ma, sklep działa). Można z nim porozmawiać i dać prezent. Pomaga: Klementyna —
+5 nasion, Pola — przegania gołębie, Bartek — naprawia płot, Flora — podlewa ogród, Ola — doniczki w domu, Bogna —
+2 herbatki, kózki — 4 nowe grządki z trawy; Henio przysyła mewę (tego dnia +10% w porcie). Karta „Poranek” mówi, kto
+przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn nikt nie przychodzi (dni gości tak ustawione,
+że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
+na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według

@@ -255,7 +255,7 @@ const letters = (two, four, six, fourGain = null) =>
     4: Object.freeze(fourGain ? { text: four, gain: fourGain } : { text: four }),
     6: Object.freeze({ text: six, gain: REQUESTS_GAIN }),
   });
-export const FRIEND_LETTERS = Object.freeze({
+const BASE_LETTERS = Object.freeze({
   klementyna: letters(
     "Droga Sówko! Dziękuję za wszystkie rozmowy i prezenty. W kopercie trochę nawozu — niech Twoje grządki rosną dorodne. Mee!",
     "Sówko, jesteś moją ulubioną klientką! Od dziś nasiona i nawozy masz u mnie taniej. Tylko nie mów reszcie kóz!",
@@ -324,3 +324,48 @@ export const FRIEND_LETTERS = Object.freeze({
     "Sówko, czasem poprosimy z siostrą o coś pysznego — szukaj karteczki na tablicy ogłoszeń!",
   ),
 });
+
+// Listy za 8 kwiatków (etap P4b): odwiedziny na farmie raz w tygodniu — co gość robi (`gain` — „Od dziś: …”).
+const visitGain = (name, what) => `Od dziś: ${name} co tydzień odwiedza Twoją farmę i ${what}.`;
+const GOAT_VISIT = (text, name) =>
+  Object.freeze({ text, gain: visitGain(name, "wyskubuje trawę na polu — 4 nowe grządki") });
+const EIGHT_LETTERS = Object.freeze({
+  klementyna: Object.freeze({
+    text: "Sówko! Raz w tygodniu wpadnę na Twoją farmę z garścią nasion — kozy też lubią spacery. Mee!",
+    gain: visitGain("Klementyna", "przynosi 5 nasion na tę porę roku"),
+  }),
+  henio: Object.freeze({
+    text: "Ahoj! Ja z wody nie wyjdę, ale raz w tygodniu przyślę Ci mewę — tego dnia płacę w porcie więcej. Plusk!",
+    gain: "Od dziś: raz w tygodniu mewa od Henia — tego dnia płaci Ci w porcie 10% więcej za plony.",
+  }),
+  pola: Object.freeze({
+    text: "Stuk-puk! Co tydzień zajrzę na Twoją farmę i pogonię gołębie z pola. Niech wiedzą, kto tu pilnuje!",
+    gain: visitGain("Pola", "przegania gołębie z pola"),
+  }),
+  bartek: Object.freeze({
+    text: "Hu-hu! Raz w tygodniu przyjdę obejrzeć Twój płot — dziki nie będą miały łatwo.",
+    gain: visitGain("Bartek", "naprawia płot (dziki odchodzą albo przyjdą później)"),
+  }),
+  flora: Object.freeze({
+    text: "Kochana Sówko! Co tydzień przyjdę podlać Twój ogród kwiatowy — kwiaty lubią, jak ktoś do nich mówi.",
+    gain: visitGain("Flora", "podlewa ogród kwiatowy"),
+  }),
+  ola: Object.freeze({
+    text: "Kuzynko! Raz w tygodniu wpadnę do Ciebie i podleję doniczki w domu. A potem herbatka?",
+    gain: visitGain("Ola", "podlewa doniczki w domu"),
+  }),
+  bogna: Object.freeze({
+    text: "Sówko! Co tydzień przyniosę Ci herbatki na wyprawy. BRZDĘK — to znaczy: do zobaczenia!",
+    gain: visitGain("Bogna", "przynosi 2 herbatki z rumianku (do Skrzyni górniczej)"),
+  }),
+  sprezynka: GOAT_VISIT("Hop-hop! Raz w tygodniu wskoczę na Twoją farmę i wyskubię trawę na polu!", "Sprężynka"),
+  tarcza: GOAT_VISIT("Sówko! Co tydzień przyjdę popilnować Twojego pola — i trochę je wyskubię.", "Tarcza"),
+  magnes: GOAT_VISIT("Sówko! Twoja trawa przyciąga mnie jak magnes. Wpadnę co tydzień!", "Magnes"),
+  turbo: GOAT_VISIT("Turbo-szybko: co tydzień wbiegnę na farmę i wyskubię trawę, zanim się obejrzysz!", "Turbo"),
+  podwajaczka: GOAT_VISIT("Sówko! Co tydzień przyjdziemy z siostrą — we dwie skubie się szybciej!", "Podwajaczka"),
+});
+export const FRIEND_LETTERS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(BASE_LETTERS).map(([id, base]) => [id, Object.freeze({ ...base, 8: EIGHT_LETTERS[id] })]),
+  ),
+);

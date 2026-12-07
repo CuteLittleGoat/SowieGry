@@ -79,15 +79,15 @@ test("P4a listy: próg 2 / 4 / 6 → list rano raz; prezent do plecaka, przy pe�
   const [letter] = letters(full);
   assert.equal(letter.where, "skrzynia");
   assert.equal(full.chest["zraszacz:1"], 1);
-  // 8 i 10 kwiatków — nagrody czekają (P4b), list nie przychodzi i nic nie ginie.
+  // 8 kwiatków — list o odwiedzinach (od P4b); 10 — wyjątkowa nagroda czeka (P4b-2), list nie przychodzi i nic nie ginie.
   const best = farm({ flowers: { henio: 10 } });
   assert.deepEqual(
     letters(best).map((event) => event.threshold),
-    [2, 4, 6],
+    [2, 4, 6, 8],
   );
   assert.deepEqual(
     rewardsDue(best).map((due) => due.id),
-    ["henio:8", "henio:10"],
+    ["henio:10"],
   );
   // Poranek (sim/day.js): listy w zdarzeniach nocy, raz.
   const night = farm({ day: 12, flowers: { flora: 2 } });
@@ -295,7 +295,7 @@ test("P4a teksty: listy (tytuł w dopełniaczu, podpis, koperta, co działa), pr
   assert.deepEqual(friendLetterCards([{ type: "friendLetter", who: "nikt", threshold: 2 }]), []);
   // Każdy przyjaciel ma list za każdy próg z listem; zniżki mają opis „co działa”.
   for (const id of FRIEND_IDS) {
-    for (const need of [2, 4, 6]) {
+    for (const need of [2, 4, 6, 8]) {
       const letter = FRIEND_LETTERS[id][need];
       assert.ok(letter?.text, `${id}:${need}`);
       for (const text of [letter.text, letter.gain || ""]) {
@@ -305,9 +305,10 @@ test("P4a teksty: listy (tytuł w dopełniaczu, podpis, koperta, co działa), pr
       if (FRIENDS[id].rewards[need].kind === "znizka") assert.ok(letter.gain, `${id}:${need} — opis zniżki`);
     }
   }
-  // Zapowiedź: progi z listem — „Jutro rano list od …”; 8 i 10 — nagroda czeka.
+  // Zapowiedź: progi z listem (2–8) — „Jutro rano list od …”; 10 — nagroda czeka.
   assert.equal(thresholdNote("pola", { thresholds: [2] }), "Jutro rano list od Poli — nagroda za przyjaźń!");
-  assert.match(thresholdNote("pola", { thresholds: [8] }), /poczeka na Ciebie/);
+  assert.equal(thresholdNote("pola", { thresholds: [8] }), "Jutro rano list od Poli — nagroda za przyjaźń!");
+  assert.match(thresholdNote("pola", { thresholds: [10] }), /poczeka na Ciebie/);
   assert.equal(perksText(state, "bogna"), "Masz: List z podziękowaniem i prezentem · Zniżka 10% — Kuźnia Kozy Bogny");
   assert.equal(perksText(state, "pola"), "");
   // Prośba jednym zdaniem i w Poranku.

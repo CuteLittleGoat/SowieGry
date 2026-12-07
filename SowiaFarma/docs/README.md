@@ -425,7 +425,7 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
   poznasz (np. „Poznasz ją, gdy otworzy się Kwiaciarnia Płomykówki (Ranga Miasteczka 2)”).
 - **Płatki zbiera się też za:** każde zrealizowane zamówienie z tablicy ogłoszeń (+1 płatek u osoby, która prosiła)
   i udział w festynie (+3 płatki u gospodarza festynu).
-- **Nagrody za przyjaźń** (od 7 grudnia 2026) — przy **2, 4 i 6 kwiatkach** przyjaciel przysyła **rano list** (karta
+- **Nagrody za przyjaźń** (od 7 grudnia 2026) — przy **2, 4, 6 i 8 kwiatkach** przyjaciel przysyła **rano list** (karta
   **„Poranek”**: „Poczta: list od Klementyny!”, a pod nią sam list z podpisem; dzisiejsze listy można przeczytać jeszcze
   raz w **skrzynce na listy** przy domu). Gdy zdobędziesz nowy kwiatek, okienko rozmowy albo prezentu zapowiada: „Jutro
   rano list od …!”.
@@ -446,6 +446,14 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     masz wszystko — dostaniesz sporo Dziupaków, **serduszko Rangi** i **+3 płatki przyjaźni**. Rudę i kryształy można
     oddać także ze skrzyni w domu. Na tablicy jest zawsze najwyżej jedna prośba, a nowa przychodzi najwcześniej tydzień
     po poprzedniej (Poranek o niej przypomina).
+  - **8 kwiatków — odwiedziny na farmie raz w tygodniu:** przyjaciel przysyła list, a potem co tydzień, zawsze tego
+    samego dnia, rano przychodzi na Twoją farmę i stoi na ścieżce pod polem (w Sowiogrodzie go wtedy nie ma, ale
+    sklep działa). Stuknij go — możesz porozmawiać i dać prezent jak w mieście. Karta „Poranek” mówi, jak pomógł:
+    Klementyna przynosi 5 nasion na tę porę roku, Pola przegania gołębie z pola, Bartek naprawia płot (dziki odchodzą
+    albo przyjdą później), Flora podlewa ogród kwiatowy, Ola — doniczki w domu, Bogna przynosi 2 herbatki z rumianku
+    (do Skrzyni górniczej), a kózki wyskubują trawę na polu — 4 nowe grządki. **Henio** nie wyjdzie z wody — przysyła
+    **mewę**: tego dnia płaci Ci w porcie **10% więcej** za plony. W dzień festynu nikt nie przychodzi — wszyscy są
+    w Sowiogrodzie. W księdze widać, za ile dni następne odwiedziny.
   - W księdze „Przyjaciele” przy każdej osobie widać, co już masz („Masz: List z podziękowaniem i prezentem · Zniżka
     10% — Kozi Sklepik · …”) i co czeka przy następnym progu.
 - **Pamiętaj o prezentach** (od 7 grudnia 2026) — przyjaźń trzeba podlewać jak roślinkę. Przez **tydzień** od
@@ -455,11 +463,10 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
   nielubiany — zatrzymuje spadek i znów daje tydzień spokoju, a codzienna rozmowa (+1 płatek) wyrównuje stratę.
   - To, co już zdobyłaś, zostaje: listy, prezenty z listów i nagrody za progi nie przychodzą drugi raz, ale też nie
     znikają.
-  - **Zniżka** (i lepsza cena u Henia) oraz **prośby przyjaciół** działają, póki macie co najmniej 4 (zniżka) albo
-    6 kwiatków (prośby). Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
+  - **Zniżka** (i lepsza cena u Henia), **prośby przyjaciół** i **odwiedziny** działają, póki macie co najmniej
+    4 (zniżka), 6 (prośby) albo 8 kwiatków (odwiedziny). Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
-- **Wkrótce:** nagrody za 8 i 10 kwiatków (odwiedziny na farmie i wyjątkowe nagrody). Progi, które już osiągnęłaś, nie
-  przepadną — nagrody za nie przyjdą, gdy się otworzą.
+- **Wkrótce:** wyjątkowe nagrody za 10 kwiatków. Jeśli już je osiągnęłaś, nie przepadną — przyjdą, gdy się otworzą.
 
 ## Plecak i skrzynia
 
