@@ -974,6 +974,15 @@ export const GEAR = Object.freeze(
         ore: { "krysztal:kozi": 2 },
         boss: true,
       },
+      // Nagroda Kozy Bogny za 10 kwiatków przyjaźni (etap 3, P4b-2): +1 do obrażeń, dla każdej klasy. Bez ceny —
+      // nie ma go w Kuźni ani w skrzyniach bossów; przychodzi listem do Skrzyni górniczej.
+      "amulet:kowadelko": {
+        slot: "amulet",
+        name: "Kowadełko",
+        classes: ALL,
+        damage: 1,
+        friend: "bogna",
+      },
     }).map(([id, entry]) => [id, Object.freeze({ id, ...entry })]),
   ),
 );

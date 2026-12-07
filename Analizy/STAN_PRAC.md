@@ -59,6 +59,18 @@ z metalu swojego poziomu z białym błyskiem: miedziana — miedziany, srebrna �
 tęczowy (gwiazdki bez zmian). Różdżka z gałązki i Różdżka z kometą zostały brązowe. Atlas nie ma już żadnych dwóch
 jednakowych obrazków, a test tego pilnuje bez wyjątków.
 
+**2026-12-07 — Sowia Farma, przyjaźnie P4b-2a: pierwsze wyjątkowe nagrody za 10 kwiatków.** Przy 10 kwiatkach rano
+przychodzi list. Gotowe trzy nagrody: **Klementyna — kózka-pomocnica** (mała biała kózka w zielonej chustce przy
+skrzynce sprzedaży; co rano zbiera dojrzałe plony z najwyżej 6 grządek pola do skrzyni w domu — nie sprzedaje;
+Poranek mówi, ile zebrała), **Bartek — Wózek dostawczy** (drewniany wózek z wyrzeźbioną sową obok skrzynki
+sprzedaży; stuknięcie otwiera zamówienia i prośbę z tablicy — „Bartek zawiezie!” oddaje je prosto z farmy),
+**Bogna — amulet „Kowadełko”** (+1 do obrażeń dla każdej klasy, czeka w Skrzyni górniczej; nie ma go w Kuźni). Po
+spadku przyjaźni poniżej 10 kwiatków kózka i wózek stoją, ale czekają; Kowadełko zostaje. Pozostałe nagrody za
+10 kwiatków czekają (nie przepadną): następne etapy — P4b-2b (złota konewka Poli, Hamak-chmurka Oli, dzwoneczki kózek)
+i P4b-2c (Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory). Nowe grafiki w atlasie: Wózek dostawczy Bartka
+(ID 11092), Kózka-pomocnica (ID 11093), Kowadełko (ID 14059). Przy okazji: w księdze „Dzwoneczek Magnes” (było
+„Magnesu” — Magnes to kózka).
+
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według
 [`TESTY_NA_TELEFONIE.md`](TESTY_NA_TELEFONIE.md). Zadanie 9.5 zamknięte według Twoich decyzji (punkt 3.1): sprzątanie

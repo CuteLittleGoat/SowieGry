@@ -47,7 +47,7 @@ import {
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
 import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
-import { balloonIcon, flowerIcon, giftIcon, heartIcon, letterIcon } from "./friend-icons.js";
+import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
@@ -56,6 +56,7 @@ import {
   visitMorningText,
   forecastDays,
   friendLetterCards,
+  helperGoatMorningText,
   morningLines,
   nextBirthdaysText,
   requestMorningText,
@@ -270,6 +271,15 @@ export function createSheets(ctx) {
       const item = el("li", "farma-visit-line");
       item.dataset.visit = event.who;
       item.append(svgSpan(flowerIcon(undefined, { big: true }), "farma-line-icon farma-svg"), el("span", "", text));
+      list.append(item);
+    }
+    // Kózka-pomocnica (etap P4b-2): co zebrała z pola do skrzyni w domu.
+    for (const event of events) {
+      if (event.type !== "helperGoat") continue;
+      const text = helperGoatMorningText(event);
+      if (!text) continue;
+      const item = el("li", "farma-helper-line");
+      item.append(svgSpan(checkIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", text));
       list.append(item);
     }
     for (const event of events) {
@@ -1174,9 +1184,21 @@ export function createSheets(ctx) {
     });
   }
 
-  function board() {
+  /**
+   * Tablica ogłoszeń. `wagon: true` — Wózek dostawczy Bartka na farmie (etap 3, P4b-2): te same zamówienia i prośba,
+   * oddawane prosto z farmy przyciskiem „Bartek zawiezie!”; powrót zamyka okno.
+   */
+  function board({ wagon = false } = {}) {
     const state = ctx.state();
     const content = el("div", "farma-board");
+    if (wagon) {
+      content.dataset.wagon = "1";
+      content.append(
+        el("p", "farma-note farma-wagon-note", "Bartek: „Hu-hu! Daj, co trzeba — zawiozę prosto do Sowiogrodu.”"),
+      );
+    }
+    const giveLabel = wagon ? "Bartek zawiezie!" : "Oddaj";
+    const again = () => board({ wagon });
     // Ranga Miasteczka (serduszka za zamówienia) i dymek pogody — dawniej w arkuszu miasteczka.
     content.append(
       el(
@@ -1203,7 +1225,7 @@ export function createSheets(ctx) {
           `${dziupaki(request.reward)} + ${request.hearts} serduszko Rangi + ${request.petals} płatki przyjaźni`,
         ),
         button(
-          "Oddaj",
+          giveLabel,
           () => {
             const result = deliverRequest(ctx.state());
             if (result.ok) {
@@ -1215,7 +1237,7 @@ export function createSheets(ctx) {
               ctx.play("dzwonek");
             } else ctx.toast(reasonText(result.reason));
             ctx.refresh();
-            board();
+            again();
           },
           { primary: true, data: { requestGive: request.id } },
         ),
@@ -1240,7 +1262,7 @@ export function createSheets(ctx) {
         ),
         el("span", "farma-price", `${dziupaki(order.reward)} + ${"❤️".repeat(order.hearts)}`),
         button(
-          "Oddaj",
+          giveLabel,
           () => {
             const result = deliverOrder(state, order.id);
             if (result.ok)
@@ -1251,7 +1273,8 @@ export function createSheets(ctx) {
               );
             else ctx.toast(reasonText(result.reason));
             if (result.ok) ctx.play("dzwonek");
-            board();
+            if (wagon) ctx.refresh();
+            again();
           },
           { data: { order: order.id } },
         ),
@@ -1259,6 +1282,13 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
+    if (wagon)
+      return show({
+        title: "Wózek dostawczy Bartka",
+        content,
+        className: "is-shop",
+        actions: [{ label: "Wróć na farmę", onClick: (done) => done() }],
+      });
     return show({ title: SHOPS.tablica.name, content, className: "is-shop", actions: [back] });
   }
 

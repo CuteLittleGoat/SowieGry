@@ -60,6 +60,14 @@ export const VISIT_WEEKDAY = Object.freeze({
 // na polu, które kózka wyskubie na grządki, `fence` — o ile dni później przyjdą dziki po naprawie płotu przez Bartka
 // (gdy dziś ich nie ma), `gull` — o ile procent więcej płaci Henio w porcie w dzień mewy.
 export const VISIT = Object.freeze({ seeds: 5, tea: 2, grass: 4, fence: 2, gull: 10 });
+// Wyjątkowe nagrody za 10 kwiatków (etap P4b-2, Analiza 9 rozdz. 10.4): te z `UNIQUE_READY` przychodzą listem rano,
+// pozostałe czekają „z zaległością” w `rewardsDue`, aż zostaną dopisane do gry (nic nie ginie). Pomoc (kózka-pomocnica,
+// wózek) działa, póki przyjaciel ma 10 kwiatków (spadek — P4c); rzeczy (Kowadełko) zostają na zawsze.
+export const UNIQUE_READY = Object.freeze(["kozka-pomocnica", "wozek", "kowadelko"]);
+// Kózka-pomocnica (nagroda Klementyny): co rano zbiera dojrzałe plony z najwyżej `beds` grządek pola do skrzyni w domu.
+export const HELPER_GOAT = Object.freeze({ beds: 6 });
+// Rzeczy z wyjątkowych nagród — do Skrzyni górniczej (Kowadełko: amulet +1 do obrażeń, data/mine.js).
+export const UNIQUE_ITEMS = Object.freeze({ kowadelko: Object.freeze({ "amulet:kowadelko": 1 }) });
 // Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
 // narzędzia. W etapie 4 dojdą "danie" i "zagroda", w P5 — "miod" (rozdz. 10.8).
 export const GIFT_KINDS = Object.freeze([
@@ -485,7 +493,7 @@ export const UNIQUE_REWARDS = Object.freeze({
   kowadelko: "Amulet „Kowadełko”",
   "dzwoneczek-sprezynka": "Dzwoneczek Sprężynki",
   "dzwoneczek-tarcza": "Dzwoneczek Tarczy",
-  "dzwoneczek-magnes": "Dzwoneczek Magnesu",
+  "dzwoneczek-magnes": "Dzwoneczek Magnes",
   "dzwoneczek-turbo": "Dzwoneczek Turbo",
   "dzwoneczek-podwajaczka": "Dzwoneczek Podwajaczki",
 });

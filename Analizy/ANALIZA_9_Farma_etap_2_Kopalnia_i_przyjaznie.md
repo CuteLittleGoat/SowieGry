@@ -1006,9 +1006,10 @@ wcześniej — np. razem z P3, bo wtedy i tak zmieniam Poranek i kalendarz). Po 
 kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany roślin** (rozdz. 19) — poza etapem 3,
 osobny mały etap, kiedy zechcesz.
 
-**Postęp (2026-12-07):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)** i **P4b-1 (odwiedziny na farmie
-za 8 kwiatków)**; następny — P4b-2 (wyjątkowe nagrody za 10 kwiatków). Szczegóły wdrożenia:
-`SowiaFarma/docs/Documentation.md`, rozdz. 9s–9x.
+**Postęp (2026-12-07):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)**, **P4b-1 (odwiedziny na farmie
+za 8 kwiatków)** i **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, Kowadełko)**; następne — P4b-2b
+(ozdoby: złota konewka, Hamak-chmurka, dzwoneczki kózek) i P4b-2c (rośliny: Kokosowa palemka z rejsu Henia,
+Kryształowy kwiat Flory). Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9y.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

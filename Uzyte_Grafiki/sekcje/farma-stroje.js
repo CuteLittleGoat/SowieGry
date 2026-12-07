@@ -122,6 +122,7 @@ const AMULET_TEXT = {
   "amulet:kawowe-ziarenko": "Brązowe kawowe ziarenko na sznurku.",
   "amulet:piorko": "Białe piórko na sznurku.",
   "amulet:kozi-dzwoneczek": "Żółty kozi dzwoneczek na sznurku.",
+  "amulet:kowadelko": "Stalowe kowadełko z rogiem na sznurku, z białym błyskiem i małą złotą gwiazdką.",
 };
 const POTION_TEXT = {
   "mikstura:herbatka": [
@@ -157,6 +158,8 @@ function gearWhen(gear) {
   if (gear.premium === "hits") return `Z Sowiego Butiku (Wypluffki) — na ${gear.hits} uderzeń. ${who} ${where}`;
   if (gear.premium === "runs") return `Z Sowiego Butiku (Wypluffki) — na ${gear.runs} wypraw. ${who} ${where}`;
   if (gear.boss) return `Nagroda od bossa albo do wykucia w Kuźni Kozy Bogny. ${who} ${where}`;
+  if (gear.friend)
+    return `Nagroda od Kozy Bogny za 10 kwiatków przyjaźni (list rano) — +1 do obrażeń. ${who} Ikona w Skrzyni górniczej; ten sam rysunek Sówka nosi na wyprawie.`;
   return `Do wykucia w Kuźni Kozy Bogny (monety i ruda). ${who} ${where}`;
 }
 

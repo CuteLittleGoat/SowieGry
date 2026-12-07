@@ -2215,7 +2215,9 @@ części `eslint.config.js` (`Uzyte_Grafiki/**/*.js`, `sourceType: "module"`) i 
   i nie są usuwane (właściciel zleca zmiany po numerze); klucz wpisu więc się nie zmienia. Gdy karta znika z atlasu
   (np. była kopią innej), jej klucz zostaje w `atlas-id.js` jako **numer wycofany** — skrypt nie daje go nikomu innemu.
 
-Działy (kolejność `SECTIONS` = kolejność na stronie; 1462 grafiki w wersji z 2026-12-07 po scaleniu kopii):
+Działy (kolejność `SECTIONS` = kolejność na stronie; 1462 grafiki w wersji z 2026-12-07 po scaleniu kopii, 1465 —
+po nagrodach za 10 kwiatków w Sowiej Farmie: Wózek dostawczy Bartka 11092, Kózka-pomocnica 11093, amulet Kowadełko
+14059):
 
 | `id` | Tytuł | Zakres ID | Plik | Grupy |
 | --- | --- | --- | --- | --- |

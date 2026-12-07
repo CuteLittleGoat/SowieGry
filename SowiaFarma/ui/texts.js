@@ -7,7 +7,7 @@ import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { itemInfo } from "../data/items.js";
 import { letterById } from "../data/letters.js";
-import { POTIONS } from "../data/mine.js";
+import { GEAR, POTIONS } from "../data/mine.js";
 import { plantById, stageOf } from "../data/plants.js";
 import { UPGRADES } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
@@ -53,7 +53,7 @@ export function birthdayLines(state) {
 }
 
 /** Nazwa rzeczy: z plecaka (data/items.js) albo mikstura ze Skrzyni górniczej (Herbatka z rumianku). */
-const thingName = (key) => POTIONS[key]?.name || itemInfo(key).name;
+const thingName = (key) => POTIONS[key]?.name || GEAR[key]?.name || itemInfo(key).name;
 
 /** „5 × Sałata, 2 × Herbatka z rumianku”. */
 export const countsText = (items) =>
@@ -148,6 +148,17 @@ export function visitMorningText(event) {
   if (event.help === "mewa") return `Mewa od Henia: dziś w porcie ${event.percent || 10}% więcej za plony!`;
   if (!did) return "";
   return `Odwiedziny: ${name} ${did}. Czeka przy ścieżce — porozmawiaj!`;
+}
+
+/**
+ * Linijka Poranka o kózce-pomocnicy (zdarzenie `helperGoat`, etap P4b-2): „Kózka-pomocnica zebrała plony z 3 grządek:
+ * 4 × Sałata, 2 × Marchew — leżą w skrzyni w domu.” Pusty bez zebranych plonów.
+ */
+export function helperGoatMorningText(event) {
+  const items = countsText(event?.items);
+  if (!event?.beds || !items) return "";
+  const beds = `${event.beds} ${plural(event.beds, ["grządki", "grządek", "grządek"])}`;
+  return `Kózka-pomocnica zebrała plony z ${beds}: ${items} — leżą w skrzyni w domu.`;
 }
 
 /** „Najbliższe urodziny: …” pod kalendarzem w chatce (etap P3) — dwie najbliższe; pusty, gdy Sówka nikogo nie zna. */

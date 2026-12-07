@@ -29,7 +29,7 @@ import {
   giveGift,
   hasReward,
   isBirthday,
-  LETTER_KINDS,
+  byLetter,
   missesGift,
   nextThreshold,
   perkActive,
@@ -105,27 +105,31 @@ export function rewardText(id, threshold) {
 }
 
 /**
- * Zapowiedź nagrody po nowym progu (wynik `befriend`): progi 2 / 4 / 6 (P4a) i 8 (odwiedziny, P4b) — „Jutro rano list
- * od Klementyny!”; 10 kwiatków — nagroda czeka, przyjdzie, gdy otworzą się wyjątkowe nagrody (P4b-2).
+ * Zapowiedź nagrody po nowym progu (wynik `befriend`): progi 2 / 4 / 6 (P4a), 8 (odwiedziny, P4b) i wyjątkowe nagrody
+ * za 10 kwiatków już w grze (P4b-2) — „Jutro rano list od Klementyny!”; pozostałe wyjątkowe — nagroda czeka.
  */
 export function thresholdNote(id, result) {
-  const letter = (result?.thresholds || []).some((need) => LETTER_KINDS.includes(FRIENDS[id]?.rewards?.[need]?.kind));
+  const letter = (result?.thresholds || []).some((need) => byLetter(FRIENDS[id]?.rewards?.[need]));
   return letter
     ? `Jutro rano list od ${GENITIVE[id]} — nagroda za przyjaźń!`
     : `${FRIENDS[id]?.short || ""} ma dla Ciebie nagrodę za przyjaźń — poczeka na Ciebie, wkrótce otwarcie!`;
 }
 
 // Nagrody „na co dzień” (P4c): działają, póki osoba ma tyle kwiatków co próg — po spadku czekają (od P4b także
-// odwiedziny za 8 kwiatków).
+// odwiedziny za 8 kwiatków, od P4b-2 pomoc za 10: kózka-pomocnica i wózek Bartka; rzeczy, np. Kowadełko, zostają).
 const ONGOING = Object.freeze(["znizka", "prosby", "odwiedziny"]);
-const ongoing = (id, need) => ONGOING.includes(FRIENDS[id]?.rewards?.[need]?.kind);
+const ONGOING_UNIQUE = Object.freeze(["kozka-pomocnica", "wozek"]);
+const ongoing = (id, need) => {
+  const reward = FRIENDS[id]?.rewards?.[need];
+  return ONGOING.includes(reward?.kind) || ONGOING_UNIQUE.includes(reward?.unique);
+};
 
 /**
  * Nagrody już odebrane listem i działające (do księgi): „Masz: List z prezentem · Zniżka 10% — Kozi Sklepik”. Zniżka
  * i prośby po spadku przyjaźni są w `waitingText`.
  */
 export function perksText(state, id) {
-  const got = [2, 4, 6, 8]
+  const got = [2, 4, 6, 8, 10]
     .filter((need) => hasReward(state, id, need) && !(ongoing(id, need) && perkPaused(state, id, need)))
     .map((need) => rewardText(id, need));
   return got.length ? `Masz: ${got.join(" · ")}` : "";
@@ -133,7 +137,7 @@ export function perksText(state, id) {
 
 /** Nagrody „na co dzień”, które czekają po spadku przyjaźni (P4c): „Zniżka 10% — Kozi Sklepik wróci przy 4 kwiatkach”. */
 export function waitingText(state, id) {
-  const waiting = [4, 6, 8]
+  const waiting = [4, 6, 8, 10]
     .filter((need) => ongoing(id, need) && perkPaused(state, id, need))
     .map((need) => `${rewardText(id, need)} wróci przy ${need} ${plural(need, ["kwiatku", "kwiatkach", "kwiatkach"])}`);
   return waiting.join(" · ");

@@ -40,6 +40,17 @@ export const FARM = Object.freeze({
     Object.freeze({ id: "kompost", kind: "composter", name: "Kompostownik", x: 16, y: 21, requires: "kompostownik" }),
     Object.freeze({ id: "beczka", kind: "barrel", name: "Beczka na deszczówkę", x: 21, y: 6, requires: "beczka" }),
     Object.freeze({ id: "drogowskaz", kind: "townSign", name: "Do Sowiogrodu", x: 10, y: 24 }),
+    // Wyjątkowe nagrody za 10 kwiatków (etap 3, P4b-2) przy skrzynce sprzedaży: `reward` — widoczne po liście
+    // z nagrodą (sim/friends.js, `ownedUniques`).
+    Object.freeze({
+      id: "kozka-pomocnica",
+      kind: "helperGoat",
+      name: "Kózka-pomocnica",
+      x: 10,
+      y: 21,
+      reward: "kozka-pomocnica",
+    }),
+    Object.freeze({ id: "wozek", kind: "wagon", name: "Wózek dostawczy Bartka", x: 12, y: 21, reward: "wozek" }),
   ]),
   // Drzewa i krzaki (ozdoba, nie do przejścia) poza lasem.
   trees: Object.freeze([
@@ -77,8 +88,15 @@ export function buildingAt(scene, x, y) {
   );
 }
 
+/**
+ * Czy obiekt widać: `requires` — po ulepszeniu (poziom w `levels`), `reward` — po wyjątkowej nagrodzie za przyjaźń
+ * (lista `owned`, etap 3 P4b-2).
+ */
+export const objectShown = (item, levels = {}, owned = []) =>
+  (!item.requires || Boolean(levels[item.requires])) && (!item.reward || owned.includes(item.reward));
+
 /** Obiekt na kafelku (x, y) widoczny przy poziomach `levels` albo null (meble wnętrz mogą mieć `w` × `h` kafelków). */
-export function objectAt(scene, x, y, levels = {}) {
+export function objectAt(scene, x, y, levels = {}, owned = []) {
   return (
     scene.objects.find(
       (item) =>
@@ -86,7 +104,7 @@ export function objectAt(scene, x, y, levels = {}) {
         x < item.x + (item.w || 1) &&
         y >= item.y &&
         y < item.y + (item.h || 1) &&
-        (!item.requires || levels[item.requires]),
+        objectShown(item, levels, owned),
     ) || null
   );
 }

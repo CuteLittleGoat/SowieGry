@@ -318,8 +318,11 @@ test("lądowanie: Sówka nie kończy lotu na ścianie domu i szklarni, obiektach
     for (let y = building.y; y < building.y + building.h; y += 1)
       for (let x = building.x; x < building.x + building.w; x += 1)
         assert.equal(walkable(FARM, state, x, y), false, `${building.id} (${x}, ${y}) — także drzwi`);
-  for (const object of FARM.objects.filter((item) => !item.requires))
+  for (const object of FARM.objects.filter((item) => !item.requires && !item.reward))
     assert.equal(walkable(FARM, state, object.x, object.y), false, object.id);
+  // Obiekty z wyjątkowych nagród za przyjaźń (P4b-2) — dopiero po liście z nagrodą (bez niej kafelek wolny).
+  for (const object of FARM.objects.filter((item) => item.reward))
+    assert.equal(walkable(FARM, state, object.x, object.y), true, object.id);
   for (const [x, y] of FARM.trees) assert.equal(walkable(FARM, state, x, y), false, `drzewo (${x}, ${y})`);
   assert.equal(walkable(FARM, state, 5, 1), false, "las");
   assert.equal(walkable(FARM, state, 4, FARM.fenceY), false, "płot");

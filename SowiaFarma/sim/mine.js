@@ -423,7 +423,8 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = []) 
     cls,
     weapon: weapon.id,
     maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2,
-    damage: power * klass.damage * (has("sila") ? 1.2 : 1),
+    // Kowadełko (nagroda Bogny, P4b-2): +1 do obrażeń po wszystkich mnożnikach.
+    damage: power * klass.damage * (has("sila") ? 1.2 : 1) + (amulet.damage || 0),
     range: (weapon.range || 1) + (has("armata") && weapon.kind === "armatka" ? 1 : 0),
     // Broń z dystansu: pocisk w locie (`shot` — jak wygląda: gwiazdka, pył, konfetti, kropla, kapeć).
     ranged: Boolean(weapon.ranged),

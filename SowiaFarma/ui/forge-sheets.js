@@ -47,6 +47,7 @@ export function gearEffect(id) {
   if (gear.noSleep) parts.push("Sówka nie zasypia");
   if (gear.speed) parts.push(`lot szybszy o ${percent(gear.speed)}`);
   if (gear.goat) parts.push("kózka ma +1 serduszko");
+  if (gear.damage) parts.push(`+${gear.damage} do obrażeń`);
   return parts.join(" · ");
 }
 

@@ -364,8 +364,27 @@ const EIGHT_LETTERS = Object.freeze({
   turbo: GOAT_VISIT("Turbo-szybko: co tydzień wbiegnę na farmę i wyskubię trawę, zanim się obejrzysz!", "Turbo"),
   podwajaczka: GOAT_VISIT("Sówko! Co tydzień przyjdziemy z siostrą — we dwie skubie się szybciej!", "Podwajaczka"),
 });
+// Listy za 10 kwiatków (etap P4b-2): wyjątkowe nagrody już dopisane do gry (`UNIQUE_READY` w data/friends.js); pozostałe
+// osoby dostaną swoje listy razem z nagrodą.
+const TEN_LETTERS = Object.freeze({
+  klementyna: Object.freeze({
+    text: "Sówko! Przysyłam Ci kózkę-pomocnicę. Zamieszka przy skrzynce sprzedaży i co rano pozbiera dojrzałe plony z pola. Sprzedawać nie będzie — to Ty decydujesz. Mee!",
+    gain: "Od dziś: kózka-pomocnica co rano zbiera dojrzałe plony z najwyżej 6 grządek pola i odkłada je do skrzyni w domu.",
+  }),
+  bartek: Object.freeze({
+    text: "Hu-hu, Sówko! Zbudowałem Ci wózek — z sową wyrzeźbioną z przodu. Stoi przy skrzynce sprzedaży. Zamówienia z tablicy oddasz prosto z farmy, a ja je rozwiozę!",
+    gain: "Od dziś: Wózek dostawczy Bartka przy skrzynce sprzedaży — zamówienia i prośby z tablicy ogłoszeń oddajesz prosto z farmy.",
+  }),
+  bogna: Object.freeze({
+    text: "Sówko! Wykułam Ci amulet — małe kowadełko na szczęście. Z nim każde uderzenie jest mocniejsze. BRZDĘK!",
+    gain: "Amulet „Kowadełko”: +1 do obrażeń na wyprawach, dla każdej klasy — załóż go w Skrzyni górniczej.",
+  }),
+});
 export const FRIEND_LETTERS = Object.freeze(
   Object.fromEntries(
-    Object.entries(BASE_LETTERS).map(([id, base]) => [id, Object.freeze({ ...base, 8: EIGHT_LETTERS[id] })]),
+    Object.entries(BASE_LETTERS).map(([id, base]) => [
+      id,
+      Object.freeze({ ...base, 8: EIGHT_LETTERS[id], ...(TEN_LETTERS[id] ? { 10: TEN_LETTERS[id] } : {}) }),
+    ]),
   ),
 );

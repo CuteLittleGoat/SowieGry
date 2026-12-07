@@ -26,7 +26,7 @@ import {
   shine,
   stroke,
 } from "./art/kit.js";
-import { cloud } from "./art/plants.js";
+import { cloud, goatHead } from "./art/plants.js";
 import * as decorArt from "./art/decor.js";
 
 export const COLORS = Object.freeze({
@@ -1659,6 +1659,117 @@ export function drawObject(context, object, { mail = false, decor = {} } = {}) {
     ell(context, cx, y + 0.64, 0.13, 0.13, "#c98d5a");
     ell(context, cx, y + 0.64, 0.05, 0.06, "#6b4229", 0);
     shine(context, cx - 0.05, y + 0.58, 0.03, 0.02);
+    return;
+  }
+  if (object.kind === "wagon") {
+    // Wózek dostawczy Bartka (nagroda za 10 kwiatków, etap 3 P4b-2): drewniana skrzynia na dwóch kołach z dyszlem,
+    // z przodu wyrzeźbiona sowia buzia, na pace kapusta i dynia.
+    shadow(context, cx, y + 0.93, 0.46, 0.07);
+    stroke(
+      context,
+      [
+        [x + 0.88, y + 0.56],
+        [x + 0.99, y + 0.36],
+      ],
+      COLORS.trunk,
+      0.06,
+    );
+    ell(context, x + 0.32, y + 0.3, 0.13, 0.1, "#7cc96a", LINE * 0.8);
+    ell(context, x + 0.6, y + 0.3, 0.14, 0.11, "#f08a24", LINE * 0.8);
+    stroke(
+      context,
+      [
+        [x + 0.6, y + 0.2],
+        [x + 0.62, y + 0.15],
+      ],
+      "#5c8f3a",
+      0.04,
+    );
+    roundRect(context, x + 0.06, y + 0.36, 0.84, 0.36, 0.05, COLORS.wood);
+    for (const yy of [0.48, 0.6])
+      stroke(
+        context,
+        [
+          [x + 0.1, y + yy],
+          [x + 0.86, y + yy],
+        ],
+        COLORS.woodDark,
+        0.022,
+      );
+    // Sowia buzia wyrzeźbiona w desce: krążek, oczka i dziobek.
+    ell(context, cx - 0.02, y + 0.54, 0.13, 0.12, COLORS.woodDark, LINE * 0.8);
+    for (const side of [-1, 1]) ell(context, cx - 0.02 + side * 0.055, y + 0.52, 0.04, 0.04, "#f6dca8", LINE * 0.5);
+    poly(
+      context,
+      [
+        [cx - 0.05, y + 0.58],
+        [cx + 0.01, y + 0.58],
+        [cx - 0.02, y + 0.63],
+      ],
+      "#f59e3b",
+      LINE * 0.5,
+    );
+    for (const wx of [0.24, 0.72]) {
+      ell(context, x + wx, y + 0.78, 0.13, 0.13, COLORS.trunk);
+      ell(context, x + wx, y + 0.78, 0.04, 0.04, COLORS.woodDark, LINE * 0.5);
+    }
+    shine(context, x + 0.2, y + 0.42, 0.06, 0.02);
+    return;
+  }
+  if (object.kind === "helperGoat") {
+    // Kózka-pomocnica od Klementyny (nagroda za 10 kwiatków, P4b-2): mała biała kózka w zielonej chustce, bez
+    // fartucha (inna niż Klementyna i kózka-górniczka z kopalni), obok wiklinowy koszyk z plonami.
+    const gx = x + 0.38;
+    const ground = y + 0.92;
+    const s = 0.42;
+    shadow(context, gx, ground, s * 0.6, s * 0.12);
+    for (const side of [-1, 1])
+      roundRect(
+        context,
+        gx + side * s * 0.25 - s * 0.07,
+        ground - s * 0.4,
+        s * 0.14,
+        s * 0.4,
+        s * 0.05,
+        "#eadcc6",
+        LINE * 0.7,
+      );
+    ell(context, gx, ground - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
+    goatHead(context, gx, ground - s * 1.42, s * 0.48, false, { hair: "tuft" });
+    poly(
+      context,
+      [
+        [gx - s * 0.32, ground - s * 1.0],
+        [gx + s * 0.32, ground - s * 1.0],
+        [gx, ground - s * 0.74],
+      ],
+      "#4fbf72",
+      LINE * 0.7,
+    );
+    ell(context, gx + s * 0.3, ground - s * 1.0, s * 0.08, s * 0.06, "#4fbf72", LINE * 0.6);
+    // Koszyk: kapusta, marchewka i pomidor.
+    ell(context, x + 0.72, y + 0.62, 0.07, 0.06, "#7cc96a", LINE * 0.6);
+    ell(context, x + 0.86, y + 0.63, 0.06, 0.055, "#e8465a", LINE * 0.6);
+    poly(
+      context,
+      [
+        [x + 0.77, y + 0.5],
+        [x + 0.81, y + 0.5],
+        [x + 0.79, y + 0.66],
+      ],
+      "#f08a24",
+      LINE * 0.6,
+    );
+    roundRect(context, x + 0.64, y + 0.64, 0.3, 0.24, 0.06, COLORS.wood, LINE * 0.8);
+    stroke(
+      context,
+      [
+        [x + 0.67, y + 0.76],
+        [x + 0.91, y + 0.76],
+      ],
+      COLORS.woodDark,
+      0.02,
+    );
     return;
   }
   if (object.kind === "composter") {

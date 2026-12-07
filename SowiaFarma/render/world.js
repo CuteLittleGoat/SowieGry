@@ -18,8 +18,9 @@ import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } fro
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
-import { farmMarks, farmVisitors, streetMarks, streetPeople, visitorIds } from "../sim/friends.js";
+import { farmMarks, farmVisitors, ownedUniques, streetMarks, streetPeople, visitorIds } from "../sim/friends.js";
 import { DECOR_SLOTS } from "../data/items.js";
+import { objectShown } from "../data/maps.js";
 import { seasonOf } from "../config.js";
 import {
   drawAreaTile,
@@ -165,7 +166,8 @@ export function createWorldRenderer({
 
   function ensureTerrain(scene, state, letters, ppu) {
     const unit = terrainUnit(scene, ppu);
-    const objects = scene.objects.filter((object) => !object.requires || state.levels[object.requires]);
+    const owned = ownedUniques(state);
+    const objects = scene.objects.filter((object) => objectShown(object, state.levels, owned));
     const indoor = scene.kind === "dom" || scene.kind === "szklarnia";
     const key = [
       scene.id,

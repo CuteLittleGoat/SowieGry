@@ -454,6 +454,15 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     (do Skrzyni górniczej), a kózki wyskubują trawę na polu — 4 nowe grządki. **Henio** nie wyjdzie z wody — przysyła
     **mewę**: tego dnia płaci Ci w porcie **10% więcej** za plony. W dzień festynu nikt nie przychodzi — wszyscy są
     w Sowiogrodzie. W księdze widać, za ile dni następne odwiedziny.
+  - **10 kwiatków — wyjątkowa nagroda** (od 7 grudnia 2026 — od trzech osób, reszta wkrótce). Rano przychodzi list:
+    - **Klementyna — kózka-pomocnica:** mała biała kózka w zielonej chustce zamieszka przy **skrzynce sprzedaży**.
+      Co rano zbiera dojrzałe plony z **najwyżej 6 grządek pola** i odkłada je do **skrzyni w domu** — nie sprzedaje
+      ich, to Ty decydujesz, co z nimi zrobić. Karta „Poranek” mówi, ile zebrała; stuknij kózkę, żeby zapytać.
+    - **Bartek — Wózek dostawczy:** drewniany wózek z wyrzeźbioną sową staje przy skrzynce sprzedaży. Stuknij go —
+      otworzą się zamówienia i prośba z tablicy ogłoszeń, a przyciskiem **„Bartek zawiezie!”** oddasz je **prosto
+      z farmy** (Dziupaki, serduszka Rangi i płatki przyjaźni — tak samo jak przy tablicy w Sowiogrodzie).
+    - **Bogna — amulet „Kowadełko”:** **+1 do obrażeń** na wyprawach, dla każdej klasy. Czeka w **Skrzyni górniczej**
+      — załóż go w miejscu na amulet.
   - W księdze „Przyjaciele” przy każdej osobie widać, co już masz („Masz: List z podziękowaniem i prezentem · Zniżka
     10% — Kozi Sklepik · …”) i co czeka przy następnym progu.
 - **Pamiętaj o prezentach** (od 7 grudnia 2026) — przyjaźń trzeba podlewać jak roślinkę. Przez **tydzień** od
@@ -463,10 +472,12 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
   nielubiany — zatrzymuje spadek i znów daje tydzień spokoju, a codzienna rozmowa (+1 płatek) wyrównuje stratę.
   - To, co już zdobyłaś, zostaje: listy, prezenty z listów i nagrody za progi nie przychodzą drugi raz, ale też nie
     znikają.
-  - **Zniżka** (i lepsza cena u Henia), **prośby przyjaciół** i **odwiedziny** działają, póki macie co najmniej
-    4 (zniżka), 6 (prośby) albo 8 kwiatków (odwiedziny). Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
+  - **Zniżka** (i lepsza cena u Henia), **prośby przyjaciół**, **odwiedziny** oraz pomoc **kózki-pomocnicy**
+    i **wózka Bartka** działają, póki macie co najmniej 4 (zniżka), 6 (prośby), 8 (odwiedziny) albo 10 kwiatków
+    (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko” zostaje na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
-- **Wkrótce:** wyjątkowe nagrody za 10 kwiatków. Jeśli już je osiągnęłaś, nie przepadną — przyjdą, gdy się otworzą.
+- **Wkrótce:** wyjątkowe nagrody za 10 kwiatków od pozostałych przyjaciół (Henio, Pola, Flora, Ola i kózki). Jeśli już
+  je osiągnęłaś, nie przepadną — przyjdą, gdy się otworzą.
 
 ## Plecak i skrzynia
 

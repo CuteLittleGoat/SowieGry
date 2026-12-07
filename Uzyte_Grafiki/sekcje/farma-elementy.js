@@ -479,6 +479,20 @@ export const SECTION = {
           { kind: "shipbox" },
         ],
         [
+          "wozek",
+          "Wózek dostawczy Bartka",
+          "Drewniany wózek na dwóch kołach z dyszlem, z przodu wyrzeźbiona sowia buzia, na pace kapusta i dynia.",
+          "Przy skrzynce sprzedaży na farmie — nagroda od Puchacza Bartka za 10 kwiatków przyjaźni. Stuknięcie: zamówienia z tablicy ogłoszeń prosto z farmy.",
+          { kind: "wagon" },
+        ],
+        [
+          "kozka-pomocnica",
+          "Kózka-pomocnica",
+          "Mała biała kózka w zielonej chustce, bez fartucha, obok wiklinowy koszyk z kapustą, marchewką i pomidorem.",
+          "Przy skrzynce sprzedaży na farmie — nagroda od Kozy Klementyny za 10 kwiatków przyjaźni. Co rano zbiera dojrzałe plony z pola do skrzyni w domu.",
+          { kind: "helperGoat" },
+        ],
+        [
           "kompost",
           "Kompostownik",
           "Drewniany kompostownik z liśćmi.",

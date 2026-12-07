@@ -84,7 +84,7 @@ import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
-import { befriend, farmVisitors, streetMarks, streetPeople } from "./sim/friends.js";
+import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -785,6 +785,24 @@ function useObject(object) {
     toast("Kuchnia czeka na przepisy od mieszkańców Sowiogrodu — gotowanie przyjdzie w jednym z kolejnych etapów gry.");
   } else if (object.kind === "armchair") {
     toast("Ulubiony fotel Wujka Romana — trochę za mały na humbaka, ale wujek go uwielbiał. Pachnie morską bryzą.");
+  } else if (object.kind === "wagon") {
+    // Wózek dostawczy Bartka (etap 3, P4b-2): tablica zamówień prosto z farmy — póki Bartek ma 10 kwiatków.
+    if (wagonActive(state)) {
+      play("dzwonek", { volume: 0.4, pitch: 0.9 });
+      sheets.board({ wagon: true });
+    } else
+      toast("Wózek Bartka czeka — Bartek znów będzie rozwozić zamówienia, gdy wasza przyjaźń urośnie do 10 kwiatków.");
+  } else if (object.kind === "helperGoat") {
+    // Kózka-pomocnica od Klementyny (P4b-2): co zebrała dziś rano (karta „Poranek”).
+    const picked = (state.report?.events || []).find((event) => event.type === "helperGoat");
+    play("koza-meee", { volume: 0.4, pitch: 1.3 });
+    if (!uniqueActive(state, "kozka-pomocnica"))
+      toast("Kózka-pomocnica tęskni za Klementyną — wróci do pracy, gdy przyjaźń z Klementyną urośnie do 10 kwiatków.");
+    else if (picked && state.report?.day === state.day)
+      toast(
+        `Mee! Dziś rano zebrałam plony z ${picked.beds} ${picked.beds === 1 ? "grządki" : "grządek"} — leżą w skrzyni w domu.`,
+      );
+    else toast("Mee! Jutro rano zbiorę dojrzałe plony z pola i zaniosę je do skrzyni w domu.");
   } else if (object.kind === "composter") {
     const result = collectCompost(state);
     toast(

@@ -546,3 +546,81 @@ test("odwiedziny P4b: list za 8 kwiatków, Pola na ścieżce farmy (rozmowa bez 
   expect(street).toContain("klementyna");
   expect(errors).toEqual([]);
 });
+
+test("nagrody za 10 kwiatków P4b-2: listy, kózka-pomocnica zbiera do skrzyni, wózek Bartka oddaje zamówienie z farmy, Kowadełko", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  // Dzień 42 (dzień tygodnia 0 — Klementyna, Bartek i Bogna nie mają odwiedzin); dwa dojrzałe pomidory na dole pola.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(15);
+    F.setDay(41);
+    for (const id of ["klementyna", "bartek", "bogna"]) F.befriend(id, 50);
+    F.setPests({ pigeons: [], boars: null });
+    for (const index of [12, 13]) F.setTile("pole", index, { t: "grzadka", plant: "pomidor", age: 8, wet: 2 });
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('[data-friend-letter="bartek:10"] .farma-letter-gain')).toContainText(
+    "Wózek dostawczy Bartka przy skrzynce sprzedaży",
+  );
+  await expect(sheet.locator('[data-friend-letter="bogna:10"]')).toContainText(
+    "W kopercie: 1 × Kowadełko — czeka w Skrzyni górniczej",
+  );
+  await expect(sheet.locator('[data-friend-letter="klementyna:10"] .farma-letter-gain')).toContainText(
+    "kózka-pomocnica co rano zbiera dojrzałe plony",
+  );
+  await expect(sheet.locator(".farma-helper-line")).toContainText("Kózka-pomocnica zebrała plony z 2 grządek");
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  if ((await farm(page, () => window.SowiaFarma.scene().kind)) !== "farma")
+    await farm(page, () => window.SowiaFarma.leave());
+  const after = await farm(page, () => window.SowiaFarma.state());
+  const tomatoes = Object.entries(after.chest)
+    .filter(([key]) => key.startsWith("plon:pomidor"))
+    .reduce((sum, [, count]) => sum + count, 0);
+  expect(tomatoes).toBeGreaterThanOrEqual(2);
+  expect((await farm(page, () => window.SowiaFarma.mine())).stash["amulet:kowadelko"]).toBe(1);
+
+  // Kózka-pomocnica przy skrzynce sprzedaży: stuknięcie — co dziś zebrała.
+  await farm(page, () => window.SowiaFarma.focus(10, 22));
+  await clickTile(page, 10, 21);
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Dziś rano zebrałam plony z 2 grządek" })).toBeVisible();
+
+  // Wózek Bartka: zamówienie z tablicy oddane prosto z farmy.
+  const order = after.town.orders[0];
+  expect(order).toBeTruthy();
+  await farm(page, ([key, count]) => window.SowiaFarma.give(key, count), [order.item, order.count]);
+  await clickTile(page, 12, 21);
+  const board = sheet.locator('.farma-board[data-wagon="1"]');
+  await expect(board).toBeVisible();
+  await expect(sheet).toContainText("Wózek dostawczy Bartka");
+  await expect(board.locator(".farma-wagon-note")).toContainText("zawiozę prosto do Sowiogrodu");
+  const money = after.money;
+  await board.locator(`[data-order="${order.id}"]`).click();
+  await expect(board.locator(`[data-order="${order.id}"]`)).toHaveCount(0);
+  const done = await farm(page, () => window.SowiaFarma.state());
+  expect(done.money).toBe(money + order.reward);
+  await sheet.getByRole("button", { name: "Wróć na farmę" }).click();
+
+  // Księga: nagrody za 10 kwiatków w „Masz”.
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  await expect(sheet.locator('[data-friend="bartek"] .farma-friend-perks')).toContainText("Wózek dostawczy Bartka");
+  await expect(sheet.locator('[data-friend="bogna"] .farma-friend-perks')).toContainText("Kowadełko");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Zapis w bazie: nagrody odebrane, Kowadełko w Skrzyni górniczej.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).friends?.bartek?.got?.includes("bartek:10") : null;
+    })
+    .toBe(true);
+  const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
+  expect(saved.adventure.mine.stash["amulet:kowadelko"]).toBe(1);
+  expect(errors).toEqual([]);
+});

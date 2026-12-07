@@ -29,7 +29,10 @@ import {
   PETALS_PER_FLOWER,
   REQUEST,
   REQUEST_VALUE,
+  HELPER_GOAT,
   THRESHOLDS,
+  UNIQUE_ITEMS,
+  UNIQUE_READY,
   UNIVERSAL,
   VISIT,
   VISIT_WEEKDAY,
@@ -39,7 +42,7 @@ import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
 import { FARM } from "../data/maps.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { GOAT_SPOTS, NPC_SPOTS, TOWN } from "../data/town.js";
-import { wetNights } from "./actions.js";
+import { harvest, isReady, wetNights } from "./actions.js";
 import { coords, tilesOf } from "./areas.js";
 import { countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
 import { mineOpen, orderablePlants, rank, refreshUnlocks, shopOpen } from "./economy.js";
@@ -399,8 +402,15 @@ export const hasReward = (state, who, threshold) =>
 
 // ---------- Nagrody 2 / 4 / 6 (etap P4a): listy, zniżki, prośby ----------
 
-/** Nagrody, które przychodzą listem od P4a; 8 i 10 kwiatków (P4b) czekają w `rewardsDue` „z zaległością”. */
+/** Nagrody, które przychodzą listem od P4a (od P4b także odwiedziny za 8 kwiatków). */
 export const LETTER_KINDS = Object.freeze(["list", "znizka", "prosby", "odwiedziny"]);
+
+/**
+ * Czy nagroda przychodzi listem: rodzaje z `LETTER_KINDS` i wyjątkowe nagrody za 10 kwiatków już dopisane do gry
+ * (`UNIQUE_READY`, P4b-2) — pozostałe wyjątkowe czekają w `rewardsDue` „z zaległością”.
+ */
+export const byLetter = (reward) =>
+  LETTER_KINDS.includes(reward?.kind) || (reward?.kind === "wyjatkowa" && UNIQUE_READY.includes(reward.unique));
 
 /** Rzeczy z listu: do Skrzyni górniczej (`chest: "gornicza"`) albo do plecaka (pełny — do skrzyni w domu). → gdzie. */
 function letterItems(state, reward) {
@@ -416,17 +426,29 @@ function letterItems(state, reward) {
 }
 
 /**
- * Rano (sim/day.js): listy od przyjaciół za osiągnięte progi 2 / 4 / 6 kwiatków — każdy raz w całej grze (`got`),
- * w kolejności katalogu. → zdarzenia { type: "friendLetter", id, who, threshold, kind, items?, where? } do Poranka.
+ * Rano (sim/day.js): listy od przyjaciół za osiągnięte progi 2 / 4 / 6 / 8 kwiatków i za 10 kwiatków (wyjątkowe
+ * nagrody z `UNIQUE_READY`, P4b-2) — każdy raz w całej grze (`got`), w kolejności katalogu. → zdarzenia
+ * { type: "friendLetter", id, who, threshold, kind, unique?, items?, where? } do Poranka.
  */
 export function friendLetters(state) {
   const events = [];
   for (const due of rewardsDue(state)) {
-    if (!LETTER_KINDS.includes(due.reward.kind) || !claimReward(state, due.id)) continue;
+    if (!byLetter(due.reward) || !claimReward(state, due.id)) continue;
     const event = { type: "friendLetter", id: due.id, who: due.who, threshold: due.threshold, kind: due.reward.kind };
     if (due.reward.kind === "list") {
       event.items = { ...due.reward.items };
       event.where = letterItems(state, due.reward);
+    }
+    if (due.reward.kind === "wyjatkowa") {
+      event.unique = due.reward.unique;
+      // Rzecz z nagrody (Kowadełko) — do Skrzyni górniczej, jak herbatki Bogny.
+      const items = UNIQUE_ITEMS[due.reward.unique];
+      if (items) {
+        const stash = mineOf(state).stash;
+        for (const [key, amount] of Object.entries(items)) stash[key] = (stash[key] || 0) + amount;
+        event.items = { ...items };
+        event.where = "gornicza";
+      }
     }
     events.push(event);
   }
@@ -720,6 +742,53 @@ function visitHelp(state, who) {
  * dziki). → zdarzenia { type: "visit", who, help, … }.
  */
 export const farmVisits = (state) => visitsOn(state).map((who) => visitHelp(state, who));
+
+// ---------- Wyjątkowe nagrody za 10 kwiatków (etap P4b-2) ----------
+
+/** Kto daje wyjątkową nagrodę `unique` (np. "wozek" → "bartek") albo null. */
+export const uniqueOwner = (unique) => FRIEND_IDS.find((id) => FRIENDS[id].rewards?.[10]?.unique === unique) || null;
+
+/** Czy wyjątkowa nagroda przyszła już listem (rzeczy i ozdoby zostają na zawsze — także po spadku przyjaźni). */
+export const hasUnique = (state, unique) => {
+  const who = uniqueOwner(unique);
+  return Boolean(who) && hasReward(state, who, 10);
+};
+
+/** Czy pomoc z wyjątkowej nagrody działa: list przyszedł i przyjaciel ma teraz 10 kwiatków (po spadku — czeka, P4c). */
+export const uniqueActive = (state, unique) => {
+  const who = uniqueOwner(unique);
+  return Boolean(who) && perkActive(state, who, 10);
+};
+
+/** Wyjątkowe nagrody, które już przyszły (do obiektów farmy z polem `reward` — wózek, kózka-pomocnica). */
+export const ownedUniques = (state) => UNIQUE_READY.filter((unique) => hasUnique(state, unique));
+
+/**
+ * Kózka-pomocnica (nagroda Klementyny): rano zbiera dojrzałe plony z najwyżej `HELPER_GOAT.beds` grządek pola
+ * (od dołu, od lewej — jak Sówka idąc od ścieżki) i odkłada je do skrzyni w domu (nie sprzedaje). Działa, póki
+ * Klementyna ma 10 kwiatków. → zdarzenie { type: "helperGoat", beds, items } albo null (nic nie dojrzało albo czeka).
+ */
+export function helperGoat(state) {
+  if (!uniqueActive(state, "kozka-pomocnica")) return null;
+  const area = state.areas.pole;
+  const ready = tilesOf(area)
+    .map((tile, index) => ({ tile, index, ...coords(area, index) }))
+    .filter(({ tile }) => isReady(tile))
+    .sort((a, b) => b.y - a.y || a.x - b.x)
+    .slice(0, HELPER_GOAT.beds);
+  const items = {};
+  let beds = 0;
+  for (const { index } of ready) {
+    const result = harvest(state, "pole", index, { into: "skrzynia" });
+    if (!result.ok) continue;
+    items[result.key] = (items[result.key] || 0) + result.count;
+    beds += 1;
+  }
+  return beds ? { type: "helperGoat", beds, items } : null;
+}
+
+/** Czy wózek Bartka dziś rozwozi zamówienia (list przyszedł i Bartek ma 10 kwiatków). */
+export const wagonActive = (state) => uniqueActive(state, "wozek");
 
 /**
  * Listki do Sowiego Drzewka: 1 za każdy osiągnięty próg (2 / 4 / 6 / 8 / 10 kwiatków) u każdego przyjaciela — z najlepszej

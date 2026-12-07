@@ -17,7 +17,7 @@ import { SUNNY_BONUS } from "../data/upgrades.js";
 import { coords, indexAt, syncAreas, tilesOf } from "./areas.js";
 import { countOf, deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
-import { farmVisits, friendLetters, friendsDecay, refreshRequest } from "./friends.js";
+import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
 import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
@@ -169,6 +169,9 @@ export function morning(state, { cozy = false, first = false } = {}) {
   events.push(...friendLetters(state));
   // Etap 3 (P4b): odwiedziny przyjaciół z 8 kwiatkami (ich dzień tygodnia) — pomoc rano, gość stoi przy ścieżce.
   if (!first) events.push(...farmVisits(state));
+  // Etap 3 (P4b-2): kózka-pomocnica od Klementyny zbiera dojrzałe plony z pola do skrzyni w domu.
+  const helper = first ? null : helperGoat(state);
+  if (helper) events.push(helper);
   const request = refreshRequest(state);
   if (request.added) events.push({ type: "request", id: request.added.id, who: request.added.who });
   if (isStuck(state)) {

@@ -1122,6 +1122,36 @@ function amuletArt(context, id) {
       "rgba(255,255,255,0.8)",
       3,
     );
+  } else if (id === "amulet:kowadelko") {
+    // Kowadełko od Kozy Bogny (nagroda za 10 kwiatków, P4b-2): stalowe kowadełko z rogiem, biały błysk na blacie
+    // i mała złota gwiazdka.
+    path(
+      context,
+      [
+        [34, 62],
+        [92, 62],
+        [92, 72],
+        [78, 74],
+        [74, 86],
+        [86, 96],
+        [42, 96],
+        [54, 86],
+        [50, 74],
+        [42, 72],
+      ],
+      "#a7b1c4",
+      W,
+    );
+    line(
+      context,
+      [
+        [44, 66],
+        [84, 66],
+      ],
+      "rgba(255,255,255,0.85)",
+      3,
+    );
+    starShape(context, 64, 82, 6, "#f4c542", 2);
   }
 }
 

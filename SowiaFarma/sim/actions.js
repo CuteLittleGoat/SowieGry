@@ -152,8 +152,9 @@ export const isReady = (tile) => {
 /**
  * Zbiór gotowej rośliny do plecaka. Pełny plecak → nic się nie zmienia (roślina czeka na grządce bez końca — nic nie
  * ginie). Jednorazowa znika (grządka zostaje przekopana, nawóz się zużywa), wielokrotna odlicza do kolejnego plonu.
+ * `into: "skrzynia"` — plon do skrzyni w domu (bez limitu miejsca; kózka-pomocnica, etap 3 P4b-2).
  */
-export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp || 0 } = {}) {
+export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp || 0, into = "plecak" } = {}) {
   const tile = tileAt(state, areaId, index);
   const entry = plantById(tile?.plant);
   if (!entry) return fail("nic-do-zbioru");
@@ -163,8 +164,9 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
   const double = rng.next() < SICKLE_DOUBLE[Math.min(SICKLE_DOUBLE.length - 1, sickleLevel)];
   const count = entry.yield * (double ? 2 : 1);
   const key = cropKey(entry, quality);
-  if (!canAdd(state, key, count)) return fail("pelny");
-  addTo(state.bag, key, count);
+  const toChest = into === "skrzynia";
+  if (!toChest && !canAdd(state, key, count)) return fail("pelny");
+  addTo(toChest ? state.chest : state.bag, key, count);
   state.stats.harvested += count;
   if (!state.stats.species.includes(entry.id)) state.stats.species.push(entry.id);
   if (entry.regrow) {

@@ -6,30 +6,31 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 
 ## 1. Stan i zasady
 
-| Etap  | Co                                                                                                                                                                                                                                                                                                                                                           | Stan                                    |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| F1    | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                        | ✅ 2026-11-29                           |
-| F2    | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                               | ✅ 2026-11-30                           |
-| F3    | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek ze skryptu `scripts/farma-grafiki.cjs`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                           | ✅ 2026-11-30 (akceptacja właściciela)  |
-| F4    | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                          | ✅ 2026-12-01                           |
-| F5    | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                            | ✅ 2026-12-01                           |
-| F6    | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                                | ✅ 2026-12-01                           |
-| F7    | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                                    | ✅ 2026-12-01                           |
-| F8    | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                       | ✅ 2026-12-01 — pełny podgląd do testów |
-| F9    | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8)      | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
-| F10   | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                                 | ✅ 2026-12-02 (pierwsza runda)          |
-| F12   | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                                 | ✅ 2026-12-03                           |
-| F13   | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                                 | ✅ 2026-12-03                           |
-| K7    | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p                  | ✅ 2026-12-06                           |
-| F14   | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o                   | ✅ 2026-12-06                           |
-| K8    | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                    | ✅ 2026-12-06                           |
-| K9    | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
-| P1    | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
-| P2    | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
-| P3    | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                   | ✅ 2026-12-07                           |
-| P4a   | przyjaźnie — nagrody za 2 / 4 / 6 kwiatków: listy od przyjaciół w Poranku (prezent, zniżka, prośby), zniżki 10% w sklepach i +5% u Henia, prośby przyjaciół na tablicy, „Masz:” w księdze — rozdz. 9v                                                                                                                                                        | ✅ 2026-12-07                           |
-| P4c   | przyjaźnie — spadek bez prezentów: tydzień spokoju po prezencie, potem rano −1 płatek (linijka w Poranku), „tęskni za prezentem” od 5. dnia w rozmowie i księdze, zniżki i prośby czekają do odrobienia kwiatków, listki i nagrody z najlepszej przyjaźni — rozdz. 9w                                                                                        | ✅ 2026-12-07                           |
-| P4b-1 | przyjaźnie — odwiedziny na farmie za 8 kwiatków: list, stały „dzień tygodnia” (dzień % 7), gość na ścieżce farmy zamiast na ulicy (rozmowa bez sklepu, prezent, znaczki), pomoc rano (nasiona, gołębie, płot, ogród, doniczki, herbatki, mewa Henia +10%, trawa → grządki), linijki w Poranku, księga — rozdz. 9x                                            | ✅ 2026-12-07                           |
+| Etap   | Co                                                                                                                                                                                                                                                                                                                                                           | Stan                                    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| F1     | logika: katalogi, czynności, noc (`advanceDay`), pogoda, szkodniki, ekonomia, stan i normalizacja, gracz-symulator, testy jednostkowe                                                                                                                                                                                                                        | ✅ 2026-11-29                           |
+| F2     | świat i sterowanie: mapa farmy z kafelków, Sówka (przelot, przeciąganie, klawiatura), kamera, pasek, HUD, sen i „Poranek”, arkusze (dom, szklarnia, miasteczko — zastępczo), rysunki zastępcze                                                                                                                                                               | ✅ 2026-11-30                           |
+| F3     | grafika farmy: rośliny pola i ogrodu (etapy i plony), podłoże, płoty, dom, szklarnia, obiekty, urządzenia (obrazek ze skryptu `scripts/farma-grafiki.cjs`); Sówka ląduje tylko na wolnych kafelkach i okrąża przeszkody; rośliny premium (Kalafior, Kozi kalafior)                                                                                           | ✅ 2026-11-30 (akceptacja właściciela)  |
+| F4     | wnętrza domu i szklarni jako sceny na płótnie (pokoje według rozbudowy, doniczki na parapetach i półkach, meble, telewizor, skrzynia, miejsce do spania; stoły w szklarni jak grządki, palmiarnia, staw), wejście drzwiami i z mapy                                                                                                                          | ✅ 2026-12-01                           |
+| F5     | ulica Sowiogrodu jako scena na płótnie: sklepy z szyldami i mieszkańcami w drzwiach, kłódki rangi, tablica ogłoszeń, port z pomostem, straganem i humbakiem Heniem; wejście drogowskazem i z mapy                                                                                                                                                            | ✅ 2026-12-01                           |
+| F6     | ekwipunek: rysowane ikony przedmiotów i narzędzi (kolor poziomu, narzędzia za Wypluffki), plecak w grupach z paskiem zapełnienia, „Plecak pełny!” z przyciskiem „Otwórz plecak”, skrzynia w obie strony, podgląd zasięgu zraszaczy i strachów                                                                                                                | ✅ 2026-12-01                           |
+| F7     | gołębie i dziki w stylu F3 (gruchanie „Gru!”, „Zzz”, trucht, przestraszony gołąb), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, pasma mgły, liście, drgające powietrze, iskierki tęczy), rysowane ikony pogody w HUD i prognozie                                                                                                    | ✅ 2026-12-01                           |
+| F8     | pory roku na farmie i ulicy, festyn raz na porę roku (stragan → arkusz festynu, girlandy), zadania od Wujka Romana (samouczek z nagrodami), personalizacja farmy z Gniazdka (dach, ścieżka, latarenki, wiatraczki, budka), dźwięki i 3 motywy muzyczne, gołębie i dziki z pamięci, ikony-obrazki (płynność), strojenie                                       | ✅ 2026-12-01 — pełny podgląd do testów |
+| F9     | F9a: Farma w SowieGry — rejestr gier, karta w Sowiej Dziupli (ilustracja, karteczka „Dzień N · 🪙”), roślinki Farmy na półce i ozdoby Dziupli, Sowia Akademia (zadania, osiągnięcia), Galeria (6 zdjęć), Rekordy, „Jak grać?” w menu, PWA, reguły z `farma`; bez dema. F9b: zapis stanu farmy w bazie (reguły opublikowane), rzeczy Farmy w Butiku (W8)      | ✅ F9a 2026-12-01 · ✅ F9b 2026-12-02   |
+| F10    | poprawki po uwagach użytkownika (2026-12-02): pory roku 2× dłuższe (28 dni), kalendarz w Sowim Domu, blokada zakupu przy pełnym plecaku, większe pole (do 14 × 10) i szklarnia (do 80 miejsc) — mapa 22 × 26                                                                                                                                                 | ✅ 2026-12-02 (pierwsza runda)          |
+| F12    | personalizacja: 28 nowych ozdób w Przytulnym Gniazdku — farma (płotki, skrzynki, ławka, karmnik, plac, huśtawka, girlanda, rabatka, wycieraczka, chorągiewki), szklarnia (rama, lampki, podłoga, tabliczka, zegar), Sowiogród (donice, chorągiewki, ławka w porcie, latarnie); grupy i „Zdejmij” (rozdz. 9g)                                                 | ✅ 2026-12-03                           |
+| F13    | balans ozdób: część za Dziupaki, część to nagrody z wypraw (boss, skrzynia-zagadka, kózka, rekord głębokości), część z Sowiego Butiku (Wypluffki); 17 nowych rysunków ozdób; miejsce na ozdoby wędrownych kupców (rozdz. 9h)                                                                                                                                 | ✅ 2026-12-03                           |
+| K7     | muzyka i dźwięki kopalni: 4 motywy (Przedsionek przy ognisku, zwiedzanie, walka, boss — przenikanie według nastroju walki) i 19 nowych odgłosów (kilof, kamień, kryształ, drewno, machnięcie, gwiazdka, „puf”, szelest, tupot, „ojej”, łyk, ostrzeżenie, faza bossa, umiejętność, drabina, skrzynka, fanfara, omdlenie, powrót) — rozdz. 9p                  | ✅ 2026-12-06                           |
+| F14    | poprawki po uwagach użytkownika (2026-12-06): „Fruuu” w skrzyni w domu — każdy przedmiot da się wyrzucić po pytaniu „Czy na pewno kcesz zrupić Fruuu [nazwa]?”; skrzynka sprzedaży na podwórku nie sprzedaje już od stuknięcia — otwiera okno z potwierdzeniem („Do skrzynki”, „Wyjmij”, „Sprzedaj wszystkie plony”, „Zostaw”) — rozdz. 9o                   | ✅ 2026-12-06                           |
+| K8     | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                    | ✅ 2026-12-06                           |
+| K9     | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
+| P1     | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
+| P2     | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
+| P3     | przyjaźnie — prezenty i urodziny: „Daj prezent” w rozmowie (raz dziennie), wybór z plecaka z odkrytymi gustami, reakcja z płatkami, paczuszka i balonik nad postaciami, płatki po prezencie, urodziny w Poranku, w kalendarzu i w podpowiedzi, gusta w księdze — rozdz. 9u                                                                                   | ✅ 2026-12-07                           |
+| P4a    | przyjaźnie — nagrody za 2 / 4 / 6 kwiatków: listy od przyjaciół w Poranku (prezent, zniżka, prośby), zniżki 10% w sklepach i +5% u Henia, prośby przyjaciół na tablicy, „Masz:” w księdze — rozdz. 9v                                                                                                                                                        | ✅ 2026-12-07                           |
+| P4c    | przyjaźnie — spadek bez prezentów: tydzień spokoju po prezencie, potem rano −1 płatek (linijka w Poranku), „tęskni za prezentem” od 5. dnia w rozmowie i księdze, zniżki i prośby czekają do odrobienia kwiatków, listki i nagrody z najlepszej przyjaźni — rozdz. 9w                                                                                        | ✅ 2026-12-07                           |
+| P4b-1  | przyjaźnie — odwiedziny na farmie za 8 kwiatków: list, stały „dzień tygodnia” (dzień % 7), gość na ścieżce farmy zamiast na ulicy (rozmowa bez sklepu, prezent, znaczki), pomoc rano (nasiona, gołębie, płot, ogród, doniczki, herbatki, mewa Henia +10%, trawa → grządki), linijki w Poranku, księga — rozdz. 9x                                            | ✅ 2026-12-07                           |
+| P4b-2a | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 1: list za 10 kwiatków (gotowe nagrody `UNIQUE_READY`), kózka-pomocnica Klementyny (rano plony z najwyżej 6 grządek pola do skrzyni w domu), Wózek dostawczy Bartka (zamówienia i prośba z tablicy prosto z farmy), amulet „Kowadełko” Bogny (+1 do obrażeń); pomoc czeka po spadku — rozdz. 9y         | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -83,7 +84,7 @@ SowiaFarma/
   sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
   data/friends.js       przyjaciele (etap 3, P1): 12 osób, urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
   data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a, za 8 kwiatków — P4b)
-  sim/friends.js        przyjaźnie (P1–P4c, P4b-1): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie), spadek bez prezentów, kto stoi na ulicy, dymek dnia
+  sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
@@ -3506,7 +3507,7 @@ nasiona, nawozy, zraszacze, strachy, narzędzia; furtka: w etapie 4 dojdą `dani
 raz w tygodniu”), `UNIQUE_REWARDS` (`kozka-pomocnica` „Kózka-pomocnica na farmie”, `rejs` „Rejs po zatoce i Kokosowa
 palemka”, `zlota-konewka` „Złota konewka-ozdoba”, `wozek` „Wózek dostawczy Bartka”, `krysztalowy-kwiat` „Kryształowy
 kwiat w doniczce”, `hamak-chmurka` „Hamak-chmurka”, `kowadelko` „Amulet „Kowadełko””, `dzwoneczek-<kózka>`
-„Dzwoneczek Sprężynki / Tarczy / Magnesu / Turbo / Podwajaczki”). `FRIEND_IDS` — klucze `FRIENDS` w kolejności katalogu,
+„Dzwoneczek Sprężynki / Tarczy / Magnes / Turbo / Podwajaczki”). `FRIEND_IDS` — klucze `FRIENDS` w kolejności katalogu,
 `GOAT_IDS` — osoby z `species: "kozka"`.
 
 **Wybieracze rzeczy** (listy `loved`, `liked`, `disliked`, `secret`): klucz bez jakości (`plon:salata`,
@@ -4319,7 +4320,7 @@ dzień, przychodzi od razu.
   Księga: `span.farma-note.farma-friend-visit` po „Dziś: …”; gość bez rozmowy — „Dziś u Ciebie na farmie —
   porozmawiaj!”. Rozmowa z gościem: `p.farma-note.farma-talk-visit` „Pola odwiedza dziś Twoją farmę.” i **bez
   przycisku „Sklep”** (sklep w Sowiogrodzie działa dalej — fasada). `thresholdNote` — próg 8 też „Jutro rano list
-  od …”; 10 — „poczeka na Ciebie, wkrótce otwarcie!”.
+  od …”; 10 — „poczeka na Ciebie, wkrótce otwarcie!” (od P4b-2a — list dla gotowych nagród, rozdz. 9y).
 
 ### 9x.6. Testy
 
@@ -4341,6 +4342,140 @@ dzień, przychodzi od razu.
 - Gość jest na farmie przez cały dzień (nie tylko rano), a na ulicy w tym czasie go nie ma; jego sklep działa (fasada).
 - Bartek bez dzików na farmie — dziki przyjdą 2 dni później (płot naprawiony zawczasu).
 - Ola „podlewa doniczki w domu” — rośliny domowe w doniczkach (`dom`), jak konewka.
+
+## 9y. Wyjątkowe nagrody za 10 kwiatków, część 1 — kózka-pomocnica, wózek Bartka, Kowadełko (etap P4b-2a etapu 3, 2026-12-07)
+
+Analiza 9, rozdz. 10.4 („Wyjątkowe nagrody”): przy 10 kwiatkach przyjaciel przysyła rano list z wyjątkową nagrodą.
+W tej części gotowe są trzy: **Klementyna — kózka-pomocnica**, **Bartek — Wózek dostawczy**, **Bogna — amulet
+„Kowadełko”**. Pozostałe (rejs i Kokosowa palemka Henia, złota konewka Poli, Kryształowy kwiat Flory, Hamak-chmurka
+Oli, dzwoneczki kózek) czekają „z zaległością” w `rewardsDue` — przyjdą listem, gdy zostaną dopisane (P4b-2b, P4b-2c),
+także graczom, którzy próg już mają. Pomoc (kózka, wózek) to nagroda „na co dzień” (P4c): działa przy obecnych
+10 kwiatkach, po spadku czeka (kózka i wózek stoją dalej na farmie); rzecz (Kowadełko) zostaje na zawsze.
+
+### 9y.1. Dane
+
+- `data/friends.js`: **`UNIQUE_READY = ["kozka-pomocnica", "wozek", "kowadelko"]`** — wyjątkowe nagrody już w grze;
+  **`HELPER_GOAT = { beds: 6 }`**; **`UNIQUE_ITEMS = { kowadelko: { "amulet:kowadelko": 1 } }`** — rzeczy z nagród (do
+  Skrzyni górniczej). Nagrody za 10 w katalogu (od P1): `{ kind: "wyjatkowa", unique }`. `UNIQUE_REWARDS` —
+  „Dzwoneczek Magnes” (Magnes to kózka — imię nieodmienne jak w `FRIEND_GENITIVE`; wcześniej było „Magnesu”).
+- `data/mine.js` (`GEAR`): **`amulet:kowadelko`** `{ slot: "amulet", name: "Kowadełko", classes: ALL, damage: 1,
+friend: "bogna" }` — bez `price` (nie ma go w Kuźni: `FORGE_GEAR` bierze tylko `price > 0`) i bez `boss` (nie wypada
+  ze skrzyni bossa).
+- `data/maps.js` (`FARM.objects`): **`{ id: "kozka-pomocnica", kind: "helperGoat", name: "Kózka-pomocnica", x: 10,
+y: 21, reward: "kozka-pomocnica" }`** (na lewo od skrzynki sprzedaży (11, 21)) i **`{ id: "wozek", kind: "wagon",
+name: "Wózek dostawczy Bartka", x: 12, y: 21, reward: "wozek" }`** (na prawo). Nowe pole **`reward`** — obiekt widać
+  dopiero po liście z nagrodą. **`objectShown(item, levels = {}, owned = [])`** — `requires` (poziom ulepszenia
+  w `levels`) i `reward` (w `owned`); `objectAt(scene, x, y, levels = {}, owned = [])` używa `objectShown`.
+- `data/dialogues.js`: `TEN_LETTERS` (Klementyna, Bartek, Bogna) — `FRIEND_LETTERS[id][10] = { text, gain }`:
+  - Klementyna: „Sówko! Przysyłam Ci kózkę-pomocnicę. Zamieszka przy skrzynce sprzedaży i co rano pozbiera dojrzałe
+    plony z pola. Sprzedawać nie będzie — to Ty decydujesz. Mee!” — „Od dziś: kózka-pomocnica co rano zbiera dojrzałe
+    plony z najwyżej 6 grządek pola i odkłada je do skrzyni w domu.”
+  - Bartek: „Hu-hu, Sówko! Zbudowałem Ci wózek — z sową wyrzeźbioną z przodu. Stoi przy skrzynce sprzedaży. Zamówienia
+    z tablicy oddasz prosto z farmy, a ja je rozwiozę!” — „Od dziś: Wózek dostawczy Bartka przy skrzynce sprzedaży —
+    zamówienia i prośby z tablicy ogłoszeń oddajesz prosto z farmy.”
+  - Bogna: „Sówko! Wykułam Ci amulet — małe kowadełko na szczęście. Z nim każde uderzenie jest mocniejsze. BRZDĘK!” —
+    „Amulet „Kowadełko”: +1 do obrażeń na wyprawach, dla każdej klasy — załóż go w Skrzyni górniczej.”
+
+### 9y.2. Logika
+
+- `sim/friends.js`:
+  - **`byLetter(reward)`** — `LETTER_KINDS` albo `kind === "wyjatkowa"` z `unique` w `UNIQUE_READY`. `friendLetters`
+    wysyła list za każdą taką nagrodę (raz — `got`); dla wyjątkowej dopisuje `unique`, a gdy jest w `UNIQUE_ITEMS` —
+    dodaje rzeczy do `mineOf(state).stash` (bez limitu herbatek) i ustawia `items`, `where: "gornicza"`.
+  - **`uniqueOwner(unique)`** (np. `"wozek"` → `"bartek"`), **`hasUnique(state, unique)`** — list za 10 odebrany
+    (`hasReward(who, 10)`), **`uniqueActive(state, unique)`** — `perkActive(state, who, 10)` (odebrany i teraz
+    10 kwiatków), **`ownedUniques(state)`** — `UNIQUE_READY` z `hasUnique` (do `objectShown`), **`wagonActive(state)`**
+    = `uniqueActive(state, "wozek")`.
+  - **`helperGoat(state)`** — gdy `uniqueActive("kozka-pomocnica")`: kafelki pola z `isReady` (wszystkie gotowe, także
+    poza porą roku — jak Sówka sierpem), posortowane od dolnego rzędu (`y` malejąco), potem od lewej, pierwsze
+    `HELPER_GOAT.beds`; każdy — `harvest(state, "pole", index, { into: "skrzynia" })`. → `{ type: "helperGoat", beds,
+items }` (`items` — klucz plonu z jakością → sztuki) albo null (nic nie dojrzało / kózka czeka / brak nagrody).
+- `sim/actions.js`: `harvest(state, areaId, index, { sickleLevel, into = "plecak" })` — `into: "skrzynia"`: plon do
+  `state.chest` bez sprawdzania miejsca (skrzynia przyjmuje ponad rozmiar); reszta bez zmian (jakość, sierp ×2,
+  `stats.harvested`, gatunki, wielokrotne zbiory, kompost).
+- `sim/day.js` (`morning`): po `farmVisits`, przed `refreshRequest`: `const helper = first ? null :
+helperGoat(state); if (helper) events.push(helper);` — list za 10 może przyjść tego samego ranka i kózka pracuje
+  od razu.
+- `sim/mine.js` (`heroStats`): `damage: power * klass.damage * (Siła ? 1,2 : 1) + (amulet.damage || 0)` — Kowadełko
+  dodaje 1 po wszystkich mnożnikach (każda klasa).
+
+### 9y.3. Świat i rysunki
+
+- `world/tilemap.js` (`spotAt`): `objectAt(scene, x, y, state.levels, ownedUniques(state))` — wózek i kózka zajmują
+  kafelek dopiero po liście (wcześniej trawa, można tam stanąć). `render/world.js`: obiekty tła —
+  `objectShown(object, state.levels, owned)`; klucz pamięci tła ma listę obiektów, więc po liście tło rysuje się od nowa.
+- `render/ground.js` (`drawObject`, kafelek (x, y), `cx = x + 0,5`; kolory `COLORS.wood #d9a86c`, `woodDark
+#b07a47`, `trunk #8a5a3b`):
+  - **`wagon`** — cień (cx, y + 0,93, 0,46 × 0,07); dyszel — linia `trunk` grubości 0,06 z (x + 0,88, y + 0,56) do
+    (x + 0,99, y + 0,36); na pace kapusta `ell(x + 0,32, y + 0,3, 0,13 × 0,1, #7cc96a)` i dynia `ell(x + 0,6, y + 0,3,
+0,14 × 0,11, #f08a24)` z ogonkiem `#5c8f3a`; skrzynia `roundRect(x + 0,06, y + 0,36, 0,84 × 0,36, r 0,05, wood)`
+    z deskami (`woodDark`, y + 0,48 i 0,6); **sowia buzia** wyrzeźbiona z przodu: krążek `woodDark` (cx − 0,02,
+    y + 0,54, 0,13 × 0,12), oczka `#f6dca8` (± 0,055, r 0,04), dziobek `#f59e3b`; dwa koła `trunk` (x + 0,24 i 0,72,
+    y + 0,78, r 0,13) z piastą `woodDark`; błysk `shine`.
+  - **`helperGoat`** — mała biała kózka (skala `s = 0,42`, stoi w (x + 0,38, y + 0,92)): cień, nóżki `#eadcc6`,
+    tułów `#fffaf2`, głowa `goatHead(…, s × 0,48, hair: "tuft")` (z `render/art/plants.js` — jak kozy z Sowiogrodu),
+    **zielona chustka** `#4fbf72` (trójkąt pod brodą i węzełek z boku), **bez fartucha** (inna niż Klementyna
+    i kózka-górniczka); obok wiklinowy koszyk `wood` (x + 0,64, y + 0,64, 0,3 × 0,24) z kapustą `#7cc96a`, pomidorem
+    `#e8465a` i marchewką `#f08a24`.
+- `render/art/outfits.js` (`amuletArt`, płótno 128 × 128, sznurek jak inne amulety): **`amulet:kowadelko`** — stalowe
+  kowadełko z rogiem (wielokąt (34, 62) → (92, 62) → (92, 72) → (78, 74) → (74, 86) → (86, 96) → (42, 96) → (54, 86)
+  → (50, 74) → (42, 72), `#a7b1c4`, kontur `W`), biały błysk na blacie (44 → 84, y 66, `rgba(255,255,255,0.85)`, 3)
+  i złota gwiazdka `starShape(64, 82, r 6, #f4c542)`.
+- Atlas grafik (`Uzyte_Grafiki`): `farma:obiekt:wozek` **11092**, `farma:obiekt:kozka-pomocnica` **11093** (dział
+  „elementy farmy”, grupa „Obiekty na farmie”), `farma:wyprawa:rzecz:amulet:kowadelko` **14059** (dział „stroje
+  i rzeczy wypraw”, amulety; „Kiedy” — „Nagroda od Kozy Bogny za 10 kwiatków przyjaźni (list rano) — +1 do obrażeń.”).
+
+### 9y.4. Interfejs
+
+- `main.js` (`useObject`): **`wagon`** — gdy `wagonActive`: dźwięk `dzwonek` (0,4, ton 0,9) i
+  `sheets.board({ wagon: true })`; inaczej komunikat „Wózek Bartka czeka — Bartek znów będzie rozwozić zamówienia, gdy
+  wasza przyjaźń urośnie do 10 kwiatków.”. **`helperGoat`** — dźwięk `koza-meee` (0,4, ton 1,3) i komunikat: po spadku
+  „Kózka-pomocnica tęskni za Klementyną — wróci do pracy, gdy przyjaźń z Klementyną urośnie do 10 kwiatków.”; gdy dziś
+  rano coś zebrała (zdarzenie `helperGoat` w `state.report` z dzisiejszego dnia) — „Mee! Dziś rano zebrałam plony
+  z 2 grządek — leżą w skrzyni w domu.” (1 — „grządki”); inaczej „Mee! Jutro rano zbiorę dojrzałe plony z pola
+  i zaniosę je do skrzyni w domu.”.
+- `ui/sheets.js`: **`board({ wagon = false } = {})`** — z `wagon`: `div.farma-board[data-wagon="1"]`, na górze
+  `p.farma-note.farma-wagon-note` „Bartek: „Hu-hu! Daj, co trzeba — zawiozę prosto do Sowiogrodu.””, przyciski
+  prośby i zamówień **„Bartek zawiezie!”** (zamiast „Oddaj”; te same `data-request-give` / `data-order`, te same
+  `deliverRequest` / `deliverOrder` i komunikaty), po oddaniu `ctx.refresh()` i to samo okno; tytuł „Wózek dostawczy
+  Bartka”, przycisk „Wróć na farmę” (zamyka). Bez `wagon` — jak dotąd (tytuł tablicy, „Wróć na ulicę”). Poranek: po
+  linijkach odwiedzin **`li.farma-helper-line`** z ikonką `checkIcon({ big: true })` i tekstem
+  `helperGoatMorningText`.
+- `ui/texts.js`: **`helperGoatMorningText(event)`** — „Kózka-pomocnica zebrała plony z 3 grządek: 2 × Pomidor,
+  1 × Sałata ★★ — leżą w skrzyni w domu.” (`plural`: grządki / grządek / grządek); pusty bez `beds` albo `items`.
+  `thingName` zna też nazwy rzeczy kopalni (`GEAR`) — „W kopercie: 1 × Kowadełko — czeka w Skrzyni górniczej”.
+- `ui/friends.js`: `thresholdNote` — `byLetter`: 10. kwiatek u Klementyny, Bartka i Bogny — „Jutro rano list od …”,
+  u pozostałych — „… poczeka na Ciebie, wkrótce otwarcie!”. `ONGOING_UNIQUE = ["kozka-pomocnica", "wozek"]` — pomoc
+  za 10 jak nagrody „na co dzień”; `perksText` — progi 2 / 4 / 6 / 8 / 10 („Masz: … · Wózek dostawczy Bartka”),
+  `waitingText` — 4 / 6 / 8 / 10 („Wózek dostawczy Bartka wróci przy 10 kwiatkach”). Kowadełko po spadku zostaje
+  w „Masz”.
+- `ui/forge-sheets.js` (`gearEffect`): `damage` → „+1 do obrażeń”.
+
+### 9y.5. Testy
+
+- `tests/unit/farma-nagrody-10.test.mjs` (7 testów): dane (gotowe nagrody — właściciel, list za 10 bez emoji
+  i niespodzianek, `byLetter`; reszta bez listu; „Dzwoneczek Magnes”; Kowadełko — amulet, `damage: 1`, każda klasa,
+  bez ceny i bossa, nie w Kuźni; obiekty przy skrzynce sprzedaży na własnych kafelkach); listy (trzy listy za 10, raz,
+  Kowadełko w Skrzyni górniczej, Henio czeka w `rewardsDue`, karty listów, `ownedUniques`); Kowadełko +1 do obrażeń
+  dla każdej klasy (bez nagrody — bez zmian); kózka-pomocnica (6 z 8 dojrzałych grządek od dołu, do skrzyni, plecak bez
+  zmian, pomidor zostaje — wielokrotny, tekst Poranka; nic dojrzałego — null); Poranek (zdarzenie, nie pierwszego
+  dnia, bez nagrody — nic, po spadku czeka i `waitingText`); obiekty (bez nagrody — wolne kafelki, po liście `spotAt`
+  → obiekt, `walkable` — nie; wózek — zamówienie; po spadku czeka, „Masz” bez wózka, Kowadełko zostaje);
+  `thresholdNote` dla 10. `farma-swiat.test.mjs` — obiekty z `reward` bez nagrody nie blokują kafelka.
+- E2E `farma-przyjaznie.spec.js` (+1 test, 5 telefonów): dzień 41, 50 płatków u Klementyny, Bartka i Bogny, dwa
+  dojrzałe pomidory na dole pola → sen: listy `bartek:10`, `bogna:10` („W kopercie: 1 × Kowadełko — czeka w Skrzyni
+  górniczej”), `klementyna:10`, linijka kózki „…zebrała plony z 2 grządek”; pomidory w skrzyni, Kowadełko w Skrzyni
+  górniczej; stuknięcie kózki — komunikat; stuknięcie wózka — okno „Wózek dostawczy Bartka”, „Bartek zawiezie!” oddaje
+  zamówienie (Dziupaki); księga („Masz: … Wózek…”, „Kowadełko”); zapis w bazie (`bartek:10` w `got`, Kowadełko
+  w `adventure.mine.stash`).
+
+### 9y.6. Odstępstwa od Analizy 9
+
+- Kózka-pomocnica zbiera dojrzałe plony z dowolnych grządek pola (także „śpiących” poza porą roku, jeśli już
+  dojrzały), od dolnego rzędu — jak Sówka idąca od ścieżki.
+- Wózek oddaje także **prośbę przyjaciela** (jest na tej samej tablicy).
+- Wyjątkowe nagrody wchodzą do gry w trzech częściach (P4b-2a: pomoc i amulet; P4b-2b: ozdoby; P4b-2c: rośliny) —
+  osiągnięty próg nie przepada.
 
 ## 10. Style (`style.css`)
 
@@ -4629,8 +4764,9 @@ gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyp
 **Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
 (2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t; P3 — prezenty i urodziny
 (2026-12-07), rozdz. 9u; P4a — nagrody za 2 / 4 / 6 kwiatków (2026-12-07), rozdz. 9v; P4c — spadek przyjaźni bez
-prezentów (2026-12-07), rozdz. 9w; P4b-1 — odwiedziny na farmie za 8 kwiatków (2026-12-07), rozdz. 9x**; dalej
-P4b-2 — nagrody za 10,
+prezentów (2026-12-07), rozdz. 9w; P4b-1 — odwiedziny na farmie za 8 kwiatków (2026-12-07), rozdz. 9x; P4b-2a —
+kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz. 9y**; dalej P4b-2b i P4b-2c — reszta
+nagród za 10,
 P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
