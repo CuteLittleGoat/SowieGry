@@ -141,6 +141,8 @@ const DECOR_TEXT = {
   "spanie:gniazdo": "Okrągłe gniazdo z mchu.",
   "spanie:chmurka": "Puszysta poduszka w kształcie chmurki.",
   "spanie:galaz-zlota": "Gałąź do spania ze złotymi liśćmi i iskierkami.",
+  "spanie:hamak-chmurka":
+    "Puchata liliowobiała chmurka zawieszona na sznurkach między dwoma słupkami, z różową poduszką i gwiazdkami.",
   "tapeta:kwiatki": "Ściany w kwiatki.",
   "tapeta:paski": "Ściany w paski.",
   "tapeta:gwiazdki": "Ściany w gwiazdki.",
@@ -238,7 +240,9 @@ export const SECTION = {
           DECOR_TEXT[key] || info.name,
           key === "spanie:lozko"
             ? "Na start gry (miejsce do spania w chatce)."
-            : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
+            : info.source === "przyjazn"
+              ? `Po liście z nagrodą za ${info.hint} — gdy Sówka wybierze ją przy łóżku albo w Przytulnym Gniazdku.`
+              : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
           FARMA,
           inside(look, size, (state) => (state.decor[info.slot] = key)),
           { size: cardOf(size) },

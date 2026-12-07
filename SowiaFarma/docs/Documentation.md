@@ -31,6 +31,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P4c    | przyjaźnie — spadek bez prezentów: tydzień spokoju po prezencie, potem rano −1 płatek (linijka w Poranku), „tęskni za prezentem” od 5. dnia w rozmowie i księdze, zniżki i prośby czekają do odrobienia kwiatków, listki i nagrody z najlepszej przyjaźni — rozdz. 9w                                                                                        | ✅ 2026-12-07                           |
 | P4b-1  | przyjaźnie — odwiedziny na farmie za 8 kwiatków: list, stały „dzień tygodnia” (dzień % 7), gość na ścieżce farmy zamiast na ulicy (rozmowa bez sklepu, prezent, znaczki), pomoc rano (nasiona, gołębie, płot, ogród, doniczki, herbatki, mewa Henia +10%, trawa → grządki), linijki w Poranku, księga — rozdz. 9x                                            | ✅ 2026-12-07                           |
 | P4b-2a | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 1: list za 10 kwiatków (gotowe nagrody `UNIQUE_READY`), kózka-pomocnica Klementyny (rano plony z najwyżej 6 grządek pola do skrzyni w domu), Wózek dostawczy Bartka (zamówienia i prośba z tablicy prosto z farmy), amulet „Kowadełko” Bogny (+1 do obrażeń); pomoc czeka po spadku — rozdz. 9y         | ✅ 2026-12-07                           |
+| P4b-2b | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 2 (ozdoby): złota konewka z kwiatkiem od Poli (ozdoba farmy przy studni, od razu stoi), Hamak-chmurka od Oli (miejsce do spania, wybór przy łóżku), dzwoneczki pięciu kózek (girlanda pod okapem domu rośnie z każdym dzwoneczkiem); ozdoby zostają na zawsze — rozdz. 9z                               | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -84,7 +85,7 @@ SowiaFarma/
   sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
   data/friends.js       przyjaciele (etap 3, P1): 12 osób, urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
   data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a, za 8 kwiatków — P4b)
-  sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko), spadek bez prezentów, kto stoi na ulicy, dymek dnia
+  sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a, P4b-2b): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko, ozdoby i dzwoneczki), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
@@ -1928,6 +1929,7 @@ przedmioty kosmetyczne.”
 | `walka`     | `latarenki:cmy`, `dywan:ksiezycowy`, `plac:posag`, `lampa:krysztal`, `tapeta:krysztalki`, `rama:zlota`, `plac:wagonik`, `plot:krysztalowy`, `donice:krysztaly` |      9 |
 | `wypluffki` | `spanie:galaz-zlota`, `tapeta:galaktyka`, `dywan:teczowy`, `dach:grzybek`, `plot:teczowy`, `skrzynka:sowa`, `plac:fontanna`, `girlanda:swiatla`                |      8 |
 | `wedrowiec` | jeszcze żadnej — wędrowni kupcy z etapu 3 (Analiza 9, rozdz. 10.7) będą mieć własne, unikatowe ozdoby                                                          |      0 |
+| `przyjazn`  | `spanie:hamak-chmurka` (od Oli), `konewka:zlota` (od Poli) — wyjątkowe nagrody za 10 kwiatków przyjaźni, przychodzą listem (P4b-2b, rozdz. 9z)                 |      2 |
 
 - Ozdoby spoza Dziupaków mają `price: null`. Ozdoba z wypraw ma `reward` (`{ from: "boss" | "zagadka" | "kozka" }`
   albo `{ from: "rekord", depth }`), ozdoba z Butiku — `butik` (identyfikator rzeczy w `shared/meta/wypluffki.js`).
@@ -1940,7 +1942,7 @@ przedmioty kosmetyczne.”
 - **Przytulność bez przewagi:** ozdoba z Butiku ma najwyżej tyle punktów Przytulności, co najlepsza ozdoba za Dziupaki
   w tym samym slocie; nagroda z wypraw — najwyżej o 1 więcej (test `farma-ozdoby`).
 - `DECOR_SOURCES` — podpisy: „Za Dziupaki”, „Nagroda z wypraw”, „Z Sowiego Butiku (Wypluffki)”, „Od wędrownych
-  kupców”. `decorSource(key)` — źródło ozdoby. `DECOR_REWARDS` — kolejność nagród: `boss` — `latarenki:cmy`,
+  kupców”, od P4b-2b „Nagroda za przyjaźń”. `decorSource(key)` — źródło ozdoby. `DECOR_REWARDS` — kolejność nagród: `boss` — `latarenki:cmy`,
   `dywan:ksiezycowy`, `plac:posag` (1., 2. i 3. zwycięstwo nad bossem); `zagadka` — `lampa:krysztal`,
   `tapeta:krysztalki`, `rama:zlota`; `kozka` — `plac:wagonik`; `rekord` — `plot:krysztalowy` (10. poziom),
   `donice:krysztaly` (20.). `rewardHint(key)` — „pokonaj Ćmę Księżycową”, „otwórz skrzynię-zagadkę”, „uratuj kózkę
@@ -4477,6 +4479,130 @@ helperGoat(state); if (helper) events.push(helper);` — list za 10 może przyj�
 - Wyjątkowe nagrody wchodzą do gry w trzech częściach (P4b-2a: pomoc i amulet; P4b-2b: ozdoby; P4b-2c: rośliny) —
   osiągnięty próg nie przepada.
 
+## 9z. Wyjątkowe nagrody za 10 kwiatków, część 2 — złota konewka, Hamak-chmurka, dzwoneczki kózek (etap P4b-2b etapu 3, 2026-12-07)
+
+Analiza 9, rozdz. 10.4: **Pola — Złota konewka-ozdoba** (ozdoba farmy przy studni, z kwiatkiem w środku, tyle
+Przytulności co podobne ozdoby farmy — 0), **Ola — Hamak-chmurka** (nowe miejsce do spania w chatce), **kózki —
+Dzwoneczek kózki** (każda kózka swój dzwoneczek w swoim kolorze; wiszą na ganku chatki, girlanda rośnie z każdym
+dzwoneczkiem). Ozdoby to rzeczy — przychodzą listem rano i **zostają na zawsze** (także po spadku przyjaźni, P4c;
+nie są w `ONGOING_UNIQUE`). Gracze, którzy próg 10 mieli już wcześniej, dostają list następnego ranka (zaległość
+w `rewardsDue`). Zostają: rejs i Kokosowa palemka Henia, Kryształowy kwiat Flory (P4b-2c).
+
+### 9z.1. Dane
+
+- `data/friends.js`:
+  - **`UNIQUE_READY`** — dopisane `"zlota-konewka"`, `"hamak-chmurka"` i pięć dzwoneczków (`"dzwoneczek-sprezynka"`,
+    `"dzwoneczek-tarcza"`, `"dzwoneczek-magnes"`, `"dzwoneczek-turbo"`, `"dzwoneczek-podwajaczka"`) — 10 nagród.
+  - **`UNIQUE_DECOR = { "zlota-konewka": "konewka:zlota", "hamak-chmurka": "spanie:hamak-chmurka" }`** — nagroda →
+    klucz ozdoby `DECOR`.
+  - **`GOAT_BELLS`** — kolor dzwoneczka = kolor dodatku kózki z Sowiego Butiku: Sprężynka `#f4c542` (żółty), Tarcza
+    `#4d9de0` (niebieski), Magnes `#9b6ddb` (fioletowy), Turbo `#ff9d4d` (pomarańczowy), Podwajaczka `#3fae6a`
+    (zielony).
+  - `UNIQUE_REWARDS["zlota-konewka"]` = „Złota konewka z kwiatkiem” (ta sama nazwa co w Gniazdku).
+- `data/items.js` (`DECOR`, źródło **`"przyjazn"`** — `price: null`, `friend` — kto daje, `hint` — podpowiedź
+  w Gniazdku):
+  - **`"spanie:hamak-chmurka"`** `{ slot: "spanie", name: "Hamak-chmurka", price: null, cozy: 5, source: "przyjazn",
+friend: "ola", hint: "10 kwiatków przyjaźni z Uszatką Olą" }` — Przytulność między Hamakiem (4) a Poduszką-chmurką
+    (6).
+  - **`"konewka:zlota"`** `{ slot: "konewka", name: "Złota konewka z kwiatkiem", price: null, cozy: 0, place: "farma",
+source: "przyjazn", friend: "pola", hint: "10 kwiatków przyjaźni z Pójdźką Polą" }`.
+  - `DECOR_SLOTS` — nowy slot **`"konewka"`** (po `"choragiewki"`); `DECOR_SOURCES.przyjazn = { label: "Nagroda za
+przyjaźń" }`; `rewardHint(key)` — dla `przyjazn` zwraca `hint`.
+- `data/dialogues.js` (`TEN_LETTERS`, `FRIEND_LETTERS[id][10] = { text, gain }`):
+  - Pola: „Stuk-puk, Sówko! Wypolerowałam dla Ciebie złotą konewkę i posadziłam w niej kwiatek. Postawiłam ją przy
+    studni — niech wszyscy widzą, czyja to farma!” — „Złota konewka z kwiatkiem stoi przy studni na farmie (ozdobę
+    zmienisz w Przytulnym Gniazdku).”
+  - Ola: „Kuzynko! Uplotłam Ci hamak z puszystej chmurki — śpi się w nim jak w niebie. Zawiesiłam go w Twojej
+    chatce!” — „Hamak-chmurka w chatce — wybierz go przy łóżku jako miejsce do spania (+5 Przytulności).”
+  - Kózki — `GOAT_BELL(text, dopełniacz, kolor)` → `gain` „Dzwoneczek {dopełniacz} ({kolor}) wisi w girlandzie pod
+    okapem Twojego domu na farmie.”; teksty: Sprężynka „Hop-hop! Mam dla Ciebie mój żółty dzwoneczek — dzyń przy
+    każdym podskoku!”, Tarcza „Sówko! Oto mój niebieski dzwoneczek. Będzie pilnował Twojego domu jak ja!”, Magnes
+    „Sówko! Mój fioletowy dzwoneczek sam do Ciebie przyciągnął. Powieś go!”, Turbo „Turbo-prezent: pomarańczowy
+    dzwoneczek! Dzwoni szybciej niż inne!”, Podwajaczka „Sówko! Zielony dzwoneczek — jeden od nas obu, bo we dwie
+    dzwoni się głośniej!”.
+
+### 9z.2. Logika
+
+- `sim/friends.js`:
+  - `friendLetters` — dla wyjątkowej nagrody z `UNIQUE_DECOR`: `giveUniqueDecor(state, key)` i `event.decor = key`.
+  - **`giveUniqueDecor(state, key)`** (wewnętrzna) — dopisuje `key` do `state.decor.owned`; gdy ozdoba ma
+    `place: "farma"` i jej slot jest pusty — od razu ją ustawia (złota konewka stoi przy studni). Miejsca do spania
+    nie zmienia (Hamak-chmurkę wybiera się przy łóżku albo w Gniazdku).
+  - **`restoreUniqueDecor(state)`** — ozdoby z odebranych nagród (`hasUnique`), których nie ma w `owned`, wracają do
+    `owned` (bez ustawiania slotu). Woła ją `loadState` (`state.js`) na końcu, po `syncAreas`.
+  - **`goatBells(state)`** → `[{ id, who, color }]` — dzwoneczki kózek z odebranych nagród (`hasUnique`), w kolejności
+    `GOAT_IDS` (Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka); po spadku przyjaźni zostają.
+- Gniazdko (`shopOffers(state, "gniazdko")`) bez zmian w kodzie: ozdoby `przyjazn` widać zawsze (jak z wypraw), bez
+  ceny i bez „Kup” — podpis „Nagroda za przyjaźń: 10 kwiatków przyjaźni z …”, po liście „Masz · nagroda za przyjaźń”
+  i „Ustaw” / „Zdejmij” (konewka; miejsca do spania nie da się zdjąć). `setDecor` przed listem — „brak-przedmiotu”.
+- `ui/friends.js` — bez zmian: `byLetter` obejmuje nowe nagrody, więc `thresholdNote` przy 10. kwiatku u Poli, Oli
+  i kózek mówi „Jutro rano list od …”; „… poczeka na Ciebie, wkrótce otwarcie!” — już tylko Henio i Flora.
+  `perksText` — „Masz: … · Złota konewka z kwiatkiem” / „Hamak-chmurka” / „Dzwoneczek Sprężynki” (także po spadku).
+
+### 9z.3. Rysunki
+
+Wszystko w `render/art/decor.js` (styl naklejek: kontur `INK`, `LINE = 0,034`, pastelowe kolory, biały błysk
+`shine`), jednostki kafelka:
+
+- **`goldenCan(context, x, y)`** — (x, y) środek dna. Cień `shadow(x, y, 0,28 × 0,06)`; pałąk — łuk (x − 0,04,
+  y − 0,3, r 0,14, od 1,05π do 1,95π): kontur `INK` szer. 0,05 + 2·LINE, potem `shade(#f4c542, −0,12)` szer. 0,05;
+  kwiatek: łodyżka `#4f9a4a` 0,035 z (x − 0,08, y − 0,26) do (x − 0,1, y − 0,5), listek `leaf(x − 0,03, y − 0,4, 0,12,
+0,05, −0,5, #7cc96a)`, 5 płatków `#ff9fb2` (r 0,045, co 72°, 0,055 od środka (x − 0,1, y − 0,53)), środek `#ffd43b`
+  r 0,035; dziobek — wielokąt (x + 0,1, y − 0,14) → (x + 0,3, y − 0,38) → (x + 0,35, y − 0,34) → (x + 0,14, y − 0,04)
+  `#f4c542`, sitko `ell(x + 0,33, y − 0,38, 0,045 × 0,06, shade(+0,15), kąt −0,65)`; brzuszek `roundRect(x − 0,22,
+y − 0,3, 0,36 × 0,3, r 0,07, #f4c542)` z ciemniejszym paskiem `shade(−0,15)` (y − 0,2, wys. 0,05); błysk
+  `shine(x − 0,15, y − 0,12, 0,025 × 0,07, 0, 0,75)`; iskierka `star(x + 0,2, y − 0,5, 0,05, 4 ramiona, 0,4,
+#fff3a8)`.
+- **`goatBell(context, x, y, color, r = 0,13)`** — (x, y) punkt zawieszenia: nitka `INK` 0,02 do y + 0,5r, uszko
+  (kółko r 0,28r, sam kontur), czasza (od `top = y + 0,75r`: zaokrąglona góra, rozszerzone boki do ±1,05r na
+  wysokości top + 1,4r) w kolorze `color`, złote serce dzwonka `ell(x, top + 1,5r, 0,28r × 0,24r, #f4c542)`, błysk.
+- **`bellGarland(context, cx, y, colors, gap = 0,75)`** — nic bez kolorów; połowa długości `half = (n − 1)·gap/2 +
+gap/2`, zwis `sag = 0,06 + 0,012·n`; sznurek — krzywa (cx − half, y) → (cx, y + 2·sag) → (cx + half, y): kontur
+  `INK` 0,05, potem czerwony `#e8465a` 0,025; dzwoneczki co `gap` od cx − half + gap/2, na wysokości paraboli
+  `y + sag·(1 − ((px − cx)/half)²)`. Girlanda rośnie z każdym dzwoneczkiem (dłuższy sznurek, większy zwis).
+- **`cloudHammock(context, x, y, w = 2, h = 2)`** — prostokąt miejsca do spania: dwa słupki `#a8774f` (x + 0,12
+  i x + w − 0,12, od y + 0,3, wys. h − 0,45), sznurki `#fff6e3` 0,04 od słupków do chmurki, chmurka `cloud`
+  (`render/art/plants.js`) z sześciu kółek (x + 0,48 / 0,82 / 1,18 / 1,52 w dole, 0,72 / 1,12 u góry; r 0,24–0,32)
+  w kolorze `#f3efff` (liliowobiały), różowa poduszka `ell(x + 0,6, y + 0,92, 0,2 × 0,11, #ffc2d2, kąt −0,2)`,
+  błysk, dwie gwiazdki `#fff3a8` (5 ramion, r 0,06) na sznurkach.
+- `render/ground.js`:
+  - `drawFarmDecor` — na końcu: `decor.konewka === "konewka:zlota"` → `goldenCan(6,5, 17,92)` (trawa między domem
+    (x 1–5) a studnią (7, 17)).
+  - `drawHouse` — na końcu (po latarence przy drzwiach): `bellGarland(x + w/2, y + 1,8,
+goatBells(state).map(color))` — pod pasem okapu (y + 1,62 … 1,78), nad oknami.
+- `render/interior.js` (`sleepSpot`) — `decor === "spanie:hamak-chmurka"` → `cloudHammock(x, y, w, h)` (przed
+  gniazdem). Bez osobnej animacji zasypiania (noc jak przy innych miejscach do spania).
+- `render/world.js` — klucz pamięci tła farmy: `${visitorIds}:${goatBells(state).length}` (nowy dzwoneczek → tło od
+  nowa); konewka jest w kluczu przez `DECOR_SLOTS`.
+- Atlas grafik: `farma:budynek:dom-dzwoneczek` **11094** (dom z jednym żółtym dzwoneczkiem),
+  `farma:budynek:dom-dzwoneczki` **11095** (girlanda pięciu dzwoneczków; oba — dział „elementy farmy”, grupa
+  „Budynki”), `farma:ozdoba:konewka:zlota` **11096** („Ozdoby farmy”; „Kiedy” dla źródła `przyjazn` — „Na farmie po
+  liście z nagrodą za …”), `farma:ozdoba:spanie:hamak-chmurka` **12536** (dział „wnętrza”, „Ozdoby domu”).
+
+### 9z.4. Testy
+
+- `tests/unit/farma-nagrody-10-ozdoby.test.mjs` (7 testów): dane (`UNIQUE_DECOR`, źródło `przyjazn`, `friend`
+  = właściciel nagrody, bez ceny, `rewardHint`, ta sama nazwa w księdze i Gniazdku, Przytulność 0 / 5, kolory
+  dzwoneczków, listy bez emoji i niespodzianek); Gniazdko (widać przed listem, bez ceny, `setDecor` odmawia); list od
+  Poli (konewka w posiadanych i ustawiona, karta listu, „Masz”, schowana zostaje schowana po wczytaniu, drugi list nie
+  przychodzi); list od Oli (hamak w posiadanych, łóżko zostaje, wybór zapisany); dzwoneczki (kolejność z katalogu,
+  kolory, zostają po spadku przyjaźni, „Masz” bez „czeka”); zapis (zgubiona ozdoba wraca, bez nagrody — nic);
+  rysunki (farma i dom bez NaN, kolory dzwoneczków i chmurki w rysunku, pojedyncze funkcje). Zmienione:
+  `farma-nagrody-10.test.mjs` (lista `UNIQUE_READY`, zapowiedź listu), `farma-przyjaznie-nagrody.test.mjs` („poczeka”
+  — Flora).
+- E2E `farma-przyjaznie.spec.js` (+1 test, 5 telefonów): dzień 41, 50 płatków u Poli, Oli i Sprężynki → sen: listy
+  `pola:10`, `ola:10`, `sprezynka:10` (teksty „Kiedy”); konewka ustawiona, hamak posiadany, łóżko zostaje; dom →
+  łóżko → „Kończysz dzień?” → chip `spanie:hamak-chmurka` (`aria-pressed`); Gniazdko — „Masz · nagroda za przyjaźń”
+  i „Zdejmij” przy konewce; księga („Masz”); zapis w bazie (`decor.spanie`, `decor.konewka`, `sprezynka:10`).
+
+### 9z.5. Odstępstwa od Analizy 9
+
+- Dzwoneczki wiszą **pod okapem domu** (dom nie ma ganku) — czerwony sznurek nad oknami.
+- **Zawieszka w Sowiej Dziupli** — w etapie P6 (ozdoby Dziupli odblokowują cele Akademii — potrzebna nowa miara
+  „dzwoneczki z Farmy”); dzwoneczki są już w zapisie (`got`), więc zawieszki dostaną wszyscy, którzy je mają.
+- Hamak-chmurka **nie ma własnej animacji zasypiania** — noc jest wspólna dla wszystkich miejsc do spania (żadne nie
+  ma osobnej).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -4765,8 +4891,9 @@ gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyp
 (2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t; P3 — prezenty i urodziny
 (2026-12-07), rozdz. 9u; P4a — nagrody za 2 / 4 / 6 kwiatków (2026-12-07), rozdz. 9v; P4c — spadek przyjaźni bez
 prezentów (2026-12-07), rozdz. 9w; P4b-1 — odwiedziny na farmie za 8 kwiatków (2026-12-07), rozdz. 9x; P4b-2a —
-kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz. 9y**; dalej P4b-2b i P4b-2c — reszta
-nagród za 10,
+kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz. 9y; P4b-2b — ozdoby za 10 kwiatków:
+złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z**; dalej P4b-2c — rośliny za 10 kwiatków
+(Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory),
 P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).

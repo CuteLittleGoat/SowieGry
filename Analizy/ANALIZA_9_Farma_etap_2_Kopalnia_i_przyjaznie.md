@@ -1007,9 +1007,10 @@ kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany ro
 osobny mały etap, kiedy zechcesz.
 
 **Postęp (2026-12-07):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)**, **P4b-1 (odwiedziny na farmie
-za 8 kwiatków)** i **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, Kowadełko)**; następne — P4b-2b
-(ozdoby: złota konewka, Hamak-chmurka, dzwoneczki kózek) i P4b-2c (rośliny: Kokosowa palemka z rejsu Henia,
-Kryształowy kwiat Flory). Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9y.
+za 8 kwiatków)**, **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, Kowadełko)** i **P4b-2b (ozdoby za
+10 kwiatków: złota konewka, Hamak-chmurka, dzwoneczki kózek pod okapem domu; zawieszka w Dziupli — w P6)**;
+następne — P4b-2c (rośliny: Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory). Szczegóły wdrożenia:
+`SowiaFarma/docs/Documentation.md`, rozdz. 9s–9z.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

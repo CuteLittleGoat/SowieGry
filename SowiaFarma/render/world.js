@@ -18,7 +18,15 @@ import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } fro
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
-import { farmMarks, farmVisitors, ownedUniques, streetMarks, streetPeople, visitorIds } from "../sim/friends.js";
+import {
+  farmMarks,
+  farmVisitors,
+  goatBells,
+  ownedUniques,
+  streetMarks,
+  streetPeople,
+  visitorIds,
+} from "../sim/friends.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { objectShown } from "../data/maps.js";
 import { seasonOf } from "../config.js";
@@ -201,8 +209,9 @@ export function createWorldRenderer({
             visitorIds(state).join(" "),
           ].join(",")
         : "",
-      // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu).
-      scene.kind === "farma" ? visitorIds(state).join(" ") : "",
+      // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu); P4b-2b — dzwoneczki kózek
+      // pod okapem domu.
+      scene.kind === "farma" ? `${visitorIds(state).join(" ")}:${goatBells(state).length}` : "",
     ].join("|");
     if (terrain?.key === key) return terrain;
     const image = createCanvas(Math.ceil(scene.w * unit), Math.ceil(scene.h * unit));

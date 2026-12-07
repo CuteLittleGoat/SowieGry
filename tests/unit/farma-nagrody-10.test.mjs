@@ -69,7 +69,18 @@ const wagon = FARM.objects.find((object) => object.kind === "wagon");
 const goat = FARM.objects.find((object) => object.kind === "helperGoat");
 
 test("P4b-2 dane: gotowe wyjątkowe nagrody mają właściciela, list za 10 kwiatków i opis; Kowadełko poza Kuźnią", () => {
-  assert.deepEqual([...UNIQUE_READY].sort(), ["kowadelko", "kozka-pomocnica", "wozek"]);
+  assert.deepEqual([...UNIQUE_READY].sort(), [
+    "dzwoneczek-magnes",
+    "dzwoneczek-podwajaczka",
+    "dzwoneczek-sprezynka",
+    "dzwoneczek-tarcza",
+    "dzwoneczek-turbo",
+    "hamak-chmurka",
+    "kowadelko",
+    "kozka-pomocnica",
+    "wozek",
+    "zlota-konewka",
+  ]);
   for (const unique of UNIQUE_READY) {
     const who = uniqueOwner(unique);
     assert.ok(who, unique);
@@ -252,9 +263,9 @@ test("P4b-2 wózek i kózka na farmie: widoczne i zajmują kafelek dopiero po li
   assert.match(perksText(forge, "bogna"), /Kowadełko/);
 });
 
-test("P4b-2 zapowiedź po 10. kwiatku: list jutro (Klementyna, Bartek, Bogna), pozostali — nagroda poczeka", () => {
-  for (const id of ["klementyna", "bartek", "bogna"])
+test("P4b-2 zapowiedź po 10. kwiatku: list jutro (gotowe nagrody), Henio i Flora — nagroda poczeka", () => {
+  for (const id of ["klementyna", "bartek", "bogna", "pola", "ola", "sprezynka", "podwajaczka"])
     assert.match(thresholdNote(id, { thresholds: [10] }), /^Jutro rano list od .+ — nagroda za przyjaźń!$/, id);
-  for (const id of ["henio", "pola", "flora", "ola", "sprezynka"])
+  for (const id of ["henio", "flora"])
     assert.match(thresholdNote(id, { thresholds: [10] }), /poczeka na Ciebie, wkrótce otwarcie!$/, id);
 });

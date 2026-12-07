@@ -63,11 +63,38 @@ export const VISIT = Object.freeze({ seeds: 5, tea: 2, grass: 4, fence: 2, gull:
 // Wyjątkowe nagrody za 10 kwiatków (etap P4b-2, Analiza 9 rozdz. 10.4): te z `UNIQUE_READY` przychodzą listem rano,
 // pozostałe czekają „z zaległością” w `rewardsDue`, aż zostaną dopisane do gry (nic nie ginie). Pomoc (kózka-pomocnica,
 // wózek) działa, póki przyjaciel ma 10 kwiatków (spadek — P4c); rzeczy (Kowadełko) zostają na zawsze.
-export const UNIQUE_READY = Object.freeze(["kozka-pomocnica", "wozek", "kowadelko"]);
+export const UNIQUE_READY = Object.freeze([
+  "kozka-pomocnica",
+  "wozek",
+  "kowadelko",
+  // P4b-2b — ozdoby:
+  "zlota-konewka",
+  "hamak-chmurka",
+  "dzwoneczek-sprezynka",
+  "dzwoneczek-tarcza",
+  "dzwoneczek-magnes",
+  "dzwoneczek-turbo",
+  "dzwoneczek-podwajaczka",
+]);
 // Kózka-pomocnica (nagroda Klementyny): co rano zbiera dojrzałe plony z najwyżej `beds` grządek pola do skrzyni w domu.
 export const HELPER_GOAT = Object.freeze({ beds: 6 });
 // Rzeczy z wyjątkowych nagród — do Skrzyni górniczej (Kowadełko: amulet +1 do obrażeń, data/mine.js).
 export const UNIQUE_ITEMS = Object.freeze({ kowadelko: Object.freeze({ "amulet:kowadelko": 1 }) });
+// Ozdoby z wyjątkowych nagród (P4b-2b) — klucze DECOR (data/items.js). Z listem trafiają do posiadanych ozdób;
+// złota konewka od razu stoi przy studni (gdy miejsce jest puste), Hamak-chmurkę wybiera się przy spaniu.
+export const UNIQUE_DECOR = Object.freeze({
+  "zlota-konewka": "konewka:zlota",
+  "hamak-chmurka": "spanie:hamak-chmurka",
+});
+// Dzwoneczki kózek (P4b-2b): kolor jak dodatek kózki (Sowi Butik — sprężynka, tarcza, magnes, turbo, podwajaczka).
+// Wiszą girlandą pod okapem domu na farmie, w kolejności kózek z katalogu (GOAT_IDS); zostają na zawsze.
+export const GOAT_BELLS = Object.freeze({
+  "dzwoneczek-sprezynka": "#f4c542",
+  "dzwoneczek-tarcza": "#4d9de0",
+  "dzwoneczek-magnes": "#9b6ddb",
+  "dzwoneczek-turbo": "#ff9d4d",
+  "dzwoneczek-podwajaczka": "#3fae6a",
+});
 // Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
 // narzędzia. W etapie 4 dojdą "danie" i "zagroda", w P5 — "miod" (rozdz. 10.8).
 export const GIFT_KINDS = Object.freeze([
@@ -486,7 +513,7 @@ export const REWARD_TEXT = Object.freeze({
 export const UNIQUE_REWARDS = Object.freeze({
   "kozka-pomocnica": "Kózka-pomocnica na farmie",
   rejs: "Rejs po zatoce i Kokosowa palemka",
-  "zlota-konewka": "Złota konewka-ozdoba",
+  "zlota-konewka": "Złota konewka z kwiatkiem",
   wozek: "Wózek dostawczy Bartka",
   "krysztalowy-kwiat": "Kryształowy kwiat w doniczce",
   "hamak-chmurka": "Hamak-chmurka",

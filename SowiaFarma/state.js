@@ -9,7 +9,7 @@ import { PLANTS, plantById } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
-import { friendsSummary, normalizeFriends } from "./sim/friends.js";
+import { friendsSummary, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { normalizeAdventure } from "./sim/mine.js";
 import { rank } from "./sim/economy.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
@@ -266,6 +266,8 @@ export function loadState(input) {
   // W pierwszej wersji walka zawsze wyłączona — nawet gdyby zapis z przyszłości miał ją włączoną (rozdz. 10.5).
   state.features.combat = FEATURES.combat && Boolean(state.features.combat);
   syncAreas(state);
+  // Ozdoby z wyjątkowych nagród przyjaźni (P4b-2b), które zginęły z posiadanych, wracają.
+  restoreUniqueDecor(state);
   return state;
 }
 

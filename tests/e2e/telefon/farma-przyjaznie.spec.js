@@ -624,3 +624,72 @@ test("nagrody za 10 kwiatków P4b-2: listy, kózka-pomocnica zbiera do skrzyni, 
   expect(saved.adventure.mine.stash["amulet:kowadelko"]).toBe(1);
   expect(errors).toEqual([]);
 });
+
+test("nagrody za 10 kwiatków P4b-2b: złota konewka przy studni, Hamak-chmurka do wyboru przy łóżku, dzwoneczek kózki", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(15);
+    F.setDay(41);
+    for (const id of ["pola", "ola", "sprezynka"]) F.befriend(id, 50);
+    F.setPests({ pigeons: [], boars: null });
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('[data-friend-letter="pola:10"] .farma-letter-gain')).toContainText(
+    "Złota konewka z kwiatkiem stoi przy studni",
+  );
+  await expect(sheet.locator('[data-friend-letter="ola:10"] .farma-letter-gain')).toContainText(
+    "Hamak-chmurka w chatce",
+  );
+  await expect(sheet.locator('[data-friend-letter="sprezynka:10"] .farma-letter-gain')).toContainText(
+    "Dzwoneczek Sprężynki (żółty) wisi w girlandzie pod okapem",
+  );
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  if ((await farm(page, () => window.SowiaFarma.scene().kind)) !== "farma")
+    await farm(page, () => window.SowiaFarma.leave());
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.decor.konewka).toBe("konewka:zlota");
+  expect(after.decor.owned).toContain("spanie:hamak-chmurka");
+  expect(after.decor.spanie).toBe("spanie:lozko");
+
+  // Dom: przy łóżku wybór miejsca do spania — Hamak-chmurka.
+  await page.locator("[data-map]").click();
+  await page.locator('[data-place="dom"]').click();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("dom");
+  await clickTile(page, 1, 4);
+  await expect(page.getByRole("heading", { name: "Kończysz dzień?" })).toBeVisible();
+  await page.locator('[data-decor="spanie:hamak-chmurka"]').click();
+  await expect(page.locator('[data-decor="spanie:hamak-chmurka"]')).toHaveAttribute("aria-pressed", "true");
+  expect(await farm(page, () => window.SowiaFarma.state().decor.spanie)).toBe("spanie:hamak-chmurka");
+  await page.getByRole("button", { name: "Jeszcze nie" }).click();
+
+  // Gniazdko: ozdoby za przyjaźń — „Masz · nagroda za przyjaźń”.
+  expect(await farm(page, () => window.SowiaFarma.shop("gniazdko"))).toBe(true);
+  const can = sheet.locator('.farma-item:has([data-buy="konewka:zlota"])');
+  await expect(can).toContainText("Masz · nagroda za przyjaźń");
+  await expect(can.locator('[data-buy="konewka:zlota"]')).toHaveText("Zdejmij");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Księga: „Masz” z ozdobami; zapis w bazie.
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  await expect(sheet.locator('[data-friend="pola"] .farma-friend-perks')).toContainText("Złota konewka z kwiatkiem");
+  await expect(sheet.locator('[data-friend="sprezynka"] .farma-friend-perks')).toContainText("Dzwoneczek Sprężynki");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).decor?.spanie : null;
+    })
+    .toBe("spanie:hamak-chmurka");
+  const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
+  expect(saved.decor.konewka).toBe("konewka:zlota");
+  expect(saved.friends.sprezynka.got).toContain("sprezynka:10");
+  expect(errors).toEqual([]);
+});

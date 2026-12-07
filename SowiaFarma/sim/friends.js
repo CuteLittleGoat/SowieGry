@@ -23,6 +23,7 @@ import {
   FRIEND_IDS,
   GIFT_KINDS,
   GOATS_ON_STREET,
+  GOAT_BELLS,
   GOAT_IDS,
   MAX_PETALS,
   PETALS,
@@ -31,13 +32,14 @@ import {
   REQUEST_VALUE,
   HELPER_GOAT,
   THRESHOLDS,
+  UNIQUE_DECOR,
   UNIQUE_ITEMS,
   UNIQUE_READY,
   UNIVERSAL,
   VISIT,
   VISIT_WEEKDAY,
 } from "../data/friends.js";
-import { MINE_ITEMS, SPECIALS } from "../data/items.js";
+import { DECOR, MINE_ITEMS, SPECIALS } from "../data/items.js";
 import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
 import { FARM } from "../data/maps.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
@@ -449,6 +451,12 @@ export function friendLetters(state) {
         event.items = { ...items };
         event.where = "gornicza";
       }
+      // Ozdoba z nagrody (P4b-2b) — do posiadanych; złota konewka od razu stoi przy studni, gdy miejsce jest puste.
+      const decor = UNIQUE_DECOR[due.reward.unique];
+      if (decor) {
+        giveUniqueDecor(state, decor);
+        event.decor = decor;
+      }
     }
     events.push(event);
   }
@@ -789,6 +797,34 @@ export function helperGoat(state) {
 
 /** Czy wózek Bartka dziś rozwozi zamówienia (list przyszedł i Bartek ma 10 kwiatków). */
 export const wagonActive = (state) => uniqueActive(state, "wozek");
+
+/**
+ * Ozdoba z wyjątkowej nagrody (P4b-2b): dopisuje `key` do posiadanych ozdób; ozdobę farmy (złota konewka) od razu
+ * stawia, gdy jej miejsce jest puste. Miejsca do spania (Hamak-chmurka) nie zmienia — Sówka wybiera je przy łóżku.
+ */
+function giveUniqueDecor(state, key) {
+  if (!state.decor.owned.includes(key)) state.decor.owned.push(key);
+  const item = DECOR[key];
+  if (item?.place === "farma" && !state.decor[item.slot]) state.decor[item.slot] = key;
+}
+
+/**
+ * Ozdoby z wyjątkowych nagród, które już przyszły, a zginęły z posiadanych (np. zapis sprzed P4b-2b albo z innego
+ * urządzenia) — przy wejściu do gry wracają (`state.js`). Bez skutków ubocznych poza dopisaniem do `owned`.
+ */
+export function restoreUniqueDecor(state) {
+  for (const [unique, key] of Object.entries(UNIQUE_DECOR))
+    if (hasUnique(state, unique) && !state.decor.owned.includes(key)) state.decor.owned.push(key);
+}
+
+/**
+ * Dzwoneczki kózek, które już przyszły (P4b-2b) — w kolejności kózek z katalogu. → [{ id, who, color }]. Wiszą
+ * w girlandzie pod okapem domu na farmie (render/ground.js) i zostają na zawsze (także po spadku przyjaźni).
+ */
+export const goatBells = (state) =>
+  GOAT_IDS.map((who) => FRIENDS[who].rewards?.[10]?.unique)
+    .filter((id) => GOAT_BELLS[id] && hasUnique(state, id))
+    .map((id) => ({ id, who: uniqueOwner(id), color: GOAT_BELLS[id] }));
 
 /**
  * Listki do Sowiego Drzewka: 1 za każdy osiągnięty próg (2 / 4 / 6 / 8 / 10 kwiatków) u każdego przyjaciela — z najlepszej

@@ -221,7 +221,9 @@ export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]
 //   rekord głębokości. Kolejność nagród jednego rodzaju = kolejność w tym katalogu (DECOR_REWARDS);
 // - "wypluffki" — z Sowiego Butiku (`price: null`, `butik` — identyfikator rzeczy w shared/meta/wypluffki.js);
 //   Farma dopisuje ją przy wejściu, gdy rzecz jest w dzienniku zakupów portfela (`kupione`);
-// - "wedrowiec" — od wędrownych kupców (etap 3, Analiza 9, rozdz. 10.7) — jeszcze żadnej.
+// - "wedrowiec" — od wędrownych kupców (etap 3, Analiza 9, rozdz. 10.7) — jeszcze żadnej;
+// - "przyjazn" — wyjątkowa nagroda za 10 kwiatków przyjaźni (etap 3, P4b-2b; `price: null`, `friend` — kto daje,
+//   `hint` — podpowiedź w Gniazdku); trafia do posiadanych z listem od przyjaciela.
 // Ozdoby za Wypluffki i z wypraw mają tyle Przytulności, co podobne za Dziupaki (bez przewagi za Wypluffki).
 export const DECOR = Object.freeze({
   "spanie:lozko": { slot: "spanie", name: "Łóżko", price: 0, cozy: 1 },
@@ -235,6 +237,16 @@ export const DECOR = Object.freeze({
   "dywan:marchewki": { slot: "dywan", name: "Dywan w marchewki", price: 300, cozy: 2 },
   "dywan:okragly": { slot: "dywan", name: "Okrągły dywan", price: 300, cozy: 2 },
   "lampa:dynia": { slot: "lampa", name: "Lampa-dynia", price: 500, cozy: 3 },
+  // Etap 3 (P4b-2b): nagroda od Uszatki Oli za 10 kwiatków — Przytulność między hamakiem a poduszką-chmurką.
+  "spanie:hamak-chmurka": {
+    slot: "spanie",
+    name: "Hamak-chmurka",
+    price: null,
+    cozy: 5,
+    source: "przyjazn",
+    friend: "ola",
+    hint: "10 kwiatków przyjaźni z Uszatką Olą",
+  },
   // F13 — dom: nagrody z wypraw i rzeczy z Sowiego Butiku.
   "spanie:galaz-zlota": {
     slot: "spanie",
@@ -389,6 +401,18 @@ export const DECOR = Object.freeze({
   "rabatka:kwiaty": { slot: "rabatka", name: "Rabatka kwiatów przy drodze", price: 400, cozy: 0, place: "farma" },
   "wycieraczka:sowa": { slot: "wycieraczka", name: "Wycieraczka z sówką", price: 150, cozy: 0, place: "farma" },
   "choragiewki:farma": { slot: "choragiewki", name: "Chorągiewki nad ścieżką", price: 500, cozy: 0, place: "farma" },
+  // Etap 3 (P4b-2b): nagroda od Pójdźki Poli za 10 kwiatków — ozdoba przy studni (jak inne ozdoby farmy — bez
+  // Przytulności domu).
+  "konewka:zlota": {
+    slot: "konewka",
+    name: "Złota konewka z kwiatkiem",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "przyjazn",
+    friend: "pola",
+    hint: "10 kwiatków przyjaźni z Pójdźką Polą",
+  },
   // Szklarnia (rama — na farmie, reszta — w środku):
   "rama:mietowa": { slot: "rama", name: "Miętowa rama szklarni", price: 600, cozy: 0, place: "szklarnia" },
   "rama:rozowa": { slot: "rama", name: "Różowa rama szklarni", price: 600, cozy: 0, place: "szklarnia" },
@@ -455,9 +479,10 @@ export const DECOR_SOURCES = Object.freeze({
   walka: Object.freeze({ label: "Nagroda z wypraw" }),
   wypluffki: Object.freeze({ label: "Z Sowiego Butiku (Wypluffki)" }),
   wedrowiec: Object.freeze({ label: "Od wędrownych kupców" }),
+  przyjazn: Object.freeze({ label: "Nagroda za przyjaźń" }),
 });
 
-/** Skąd jest ozdoba `key`: "dziupaki" (domyślnie), "walka", "wypluffki" albo "wedrowiec". */
+/** Skąd jest ozdoba `key`: "dziupaki" (domyślnie), "walka", "wypluffki", "wedrowiec" albo "przyjazn". */
 export const decorSource = (key) => DECOR[key]?.source || "dziupaki";
 
 // Nagrody z wypraw (F13): rodzaj nagrody → ozdoby w kolejności zdobywania (pierwsza — ta, którą widać od razu na
@@ -471,6 +496,7 @@ export const DECOR_REWARDS = Object.freeze({
 
 /** Podpowiedź w Gniazdku, jak zdobyć ozdobę z wypraw („Nagroda: pokonaj Ćmę Księżycową”). */
 export function rewardHint(key) {
+  if (DECOR[key]?.source === "przyjazn") return DECOR[key].hint || "";
   const reward = DECOR[key]?.reward;
   if (!reward) return "";
   if (reward.from === "boss") return "pokonaj Ćmę Księżycową";
@@ -509,6 +535,8 @@ export const DECOR_SLOTS = Object.freeze([
   "rabatka",
   "wycieraczka",
   "choragiewki",
+  // P4b-2b — złota konewka od Poli (przy studni):
+  "konewka",
   "rama",
   "lampki",
   "podloga",

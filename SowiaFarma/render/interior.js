@@ -30,7 +30,15 @@ import {
 import { cloud } from "./art/plants.js";
 import { GROUND_LINE, paintPot } from "./crops.js";
 import { COLORS, drop } from "./ground.js";
-import { crystalLamp, floorPattern, lightString, rugPattern, wallClock, wallpaperPattern } from "./art/decor.js";
+import {
+  cloudHammock,
+  crystalLamp,
+  floorPattern,
+  lightString,
+  rugPattern,
+  wallClock,
+  wallpaperPattern,
+} from "./art/decor.js";
 import { paintMineLoot } from "./art/items.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
@@ -431,6 +439,11 @@ function sleepSpot(context, object, decor) {
       "#ff9d4d",
       0.05,
     );
+    return;
+  }
+  if (decor === "spanie:hamak-chmurka") {
+    // Etap 3 (P4b-2b): nagroda od Uszatki Oli za 10 kwiatków przyjaźni.
+    cloudHammock(context, x, y, w, h);
     return;
   }
   if (decor === "spanie:gniazdo") {

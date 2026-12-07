@@ -2217,7 +2217,8 @@ części `eslint.config.js` (`Uzyte_Grafiki/**/*.js`, `sourceType: "module"`) i 
 
 Działy (kolejność `SECTIONS` = kolejność na stronie; 1462 grafiki w wersji z 2026-12-07 po scaleniu kopii, 1465 —
 po nagrodach za 10 kwiatków w Sowiej Farmie: Wózek dostawczy Bartka 11092, Kózka-pomocnica 11093, amulet Kowadełko
-14059):
+14059; 1469 — po ozdobach za 10 kwiatków: Dom z dzwoneczkiem kózki 11094, Dom z girlandą dzwoneczków 11095, Złota
+konewka z kwiatkiem 11096, Hamak-chmurka 12536):
 
 | `id` | Tytuł | Zakres ID | Plik | Grupy |
 | --- | --- | --- | --- | --- |

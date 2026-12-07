@@ -372,6 +372,8 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
   - **z Sowiego Butiku (Wypluffki)** — Gałąź ze złotymi liśćmi, Tapeta-galaktyka, Tęczowy dywan, Dach-grzybek,
     Tęczowy płotek, Skrzynka na listy — sówka, Fontanna z sówką i Girlanda świateł (opis w rozdziale „Rzeczy za
     Wypluffki”);
+  - **nagrody za przyjaźń** (od 7 grudnia 2026) — Złota konewka z kwiatkiem (od Poli) i Hamak-chmurka (od Oli); wiersz
+    mówi, za co je dostać (np. „Nagroda za przyjaźń: 10 kwiatków przyjaźni z Pójdźką Polą”), a po liście — „Masz”;
   - w przyszłości także **od wędrownych kupców**, którzy będą odwiedzać Sowiogród co kilka dni.
 
   Gdy ozdobę zdobędziesz, przy jej wierszu pojawi się „Masz” i przycisk **„Ustaw”**. Ozdoby z wypraw i z Butiku dają
@@ -454,7 +456,8 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     (do Skrzyni górniczej), a kózki wyskubują trawę na polu — 4 nowe grządki. **Henio** nie wyjdzie z wody — przysyła
     **mewę**: tego dnia płaci Ci w porcie **10% więcej** za plony. W dzień festynu nikt nie przychodzi — wszyscy są
     w Sowiogrodzie. W księdze widać, za ile dni następne odwiedziny.
-  - **10 kwiatków — wyjątkowa nagroda** (od 7 grudnia 2026 — od trzech osób, reszta wkrótce). Rano przychodzi list:
+  - **10 kwiatków — wyjątkowa nagroda** (od 7 grudnia 2026 — od wszystkich poza Heniem i Florą, ich nagrody wkrótce).
+    Rano przychodzi list:
     - **Klementyna — kózka-pomocnica:** mała biała kózka w zielonej chustce zamieszka przy **skrzynce sprzedaży**.
       Co rano zbiera dojrzałe plony z **najwyżej 6 grządek pola** i odkłada je do **skrzyni w domu** — nie sprzedaje
       ich, to Ty decydujesz, co z nimi zrobić. Karta „Poranek” mówi, ile zebrała; stuknij kózkę, żeby zapytać.
@@ -463,6 +466,13 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
       z farmy** (Dziupaki, serduszka Rangi i płatki przyjaźni — tak samo jak przy tablicy w Sowiogrodzie).
     - **Bogna — amulet „Kowadełko”:** **+1 do obrażeń** na wyprawach, dla każdej klasy. Czeka w **Skrzyni górniczej**
       — załóż go w miejscu na amulet.
+    - **Pola — Złota konewka z kwiatkiem:** złota konewka z różowym kwiatkiem w środku od razu staje na trawie
+      **przy studni**. Jeśli chcesz, schowasz ją (i znów postawisz) w **Przytulnym Gniazdku**.
+    - **Ola — Hamak-chmurka:** puchata chmurka na sznurkach w Twojej chatce (+5 Przytulności). Stuknij łóżko —
+      w okienku „Kończysz dzień?” wybierz **„Hamak-chmurka”** jako miejsce do spania (możesz też wrócić do łóżka).
+    - **Kózki — dzwoneczki:** każda kózka z tablicy zamówień daje swój dzwoneczek w swoim kolorze — Sprężynka żółty,
+      Tarcza niebieski, Magnes fioletowy, Turbo pomarańczowy, Podwajaczka zielony. Dzwoneczki wiszą na czerwonym
+      sznurku **pod okapem Twojego domu**, a girlanda rośnie z każdym nowym dzwoneczkiem.
   - W księdze „Przyjaciele” przy każdej osobie widać, co już masz („Masz: List z podziękowaniem i prezentem · Zniżka
     10% — Kozi Sklepik · …”) i co czeka przy następnym progu.
 - **Pamiętaj o prezentach** (od 7 grudnia 2026) — przyjaźń trzeba podlewać jak roślinkę. Przez **tydzień** od
@@ -474,10 +484,11 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     znikają.
   - **Zniżka** (i lepsza cena u Henia), **prośby przyjaciół**, **odwiedziny** oraz pomoc **kózki-pomocnicy**
     i **wózka Bartka** działają, póki macie co najmniej 4 (zniżka), 6 (prośby), 8 (odwiedziny) albo 10 kwiatków
-    (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko” zostaje na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
+    (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko”, złota konewka, Hamak-chmurka i dzwoneczki
+    zostają na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
-- **Wkrótce:** wyjątkowe nagrody za 10 kwiatków od pozostałych przyjaciół (Henio, Pola, Flora, Ola i kózki). Jeśli już
-  je osiągnęłaś, nie przepadną — przyjdą, gdy się otworzą.
+- **Wkrótce:** wyjątkowe nagrody za 10 kwiatków od Henia i Flory. Jeśli już je osiągnęłaś, nie przepadną — przyjdą,
+  gdy się otworzą.
 
 ## Plecak i skrzynia
 

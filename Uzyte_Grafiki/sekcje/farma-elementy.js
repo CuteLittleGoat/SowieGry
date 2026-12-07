@@ -2,6 +2,7 @@
 // funkcjami gry (render/ground.js), szkodniki (render/creatures.js), a budynki, płot, drzewa i ozdoby z Przytulnego
 // Gniazdka — wycinkiem prawdziwej sceny (render/world.js) ustawionym na tej jednej rzeczy.
 import { DECOR, SCARECROWS, SPRINKLERS } from "../../SowiaFarma/data/items.js";
+import { GOAT_IDS } from "../../SowiaFarma/data/friends.js";
 import { FARM } from "../../SowiaFarma/data/maps.js";
 import { greenhouseScene } from "../../SowiaFarma/data/scenes.js";
 import { TOWN } from "../../SowiaFarma/data/town.js";
@@ -263,6 +264,11 @@ const DECOR_VIEW = {
     { x: house.door[0] + 0.5, y: house.door[1] + 0.6 },
     [3.6, 3],
   ],
+  "konewka:zlota": [
+    "Złota konewka z różowym kwiatkiem w środku i złotą iskierką — na trawie między domem a studnią.",
+    { x: 6.8, y: 17.4 },
+    [3.4, 2.8],
+  ],
   "choragiewki:farma": [
     "Kolorowe chorągiewki nad ścieżką przez całą farmę.",
     { x: 4.5, y: FARM.pathRows[0] },
@@ -325,6 +331,11 @@ const SOURCE_TEXT = {
   wypluffki: "z Sowiego Butiku (Wypluffki)",
   wedrowiec: "od wędrownych kupców",
 };
+// Ozdoby za przyjaźń (P4b-2b) — przychodzą listem i od razu stoją na farmie.
+const whenOf = (info) =>
+  info.source === "przyjazn"
+    ? `Na farmie po liście z nagrodą za ${info.hint} (można ją schować w Przytulnym Gniazdku).`
+    : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`;
 
 function decorItem(key) {
   const info = DECOR[key];
@@ -335,7 +346,7 @@ function decorItem(key) {
     `farma:ozdoba:${key}`,
     info.name,
     what,
-    `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
+    whenOf(info),
     FARMA,
     (context, w, h) =>
       farmaScene(context, w, h, {
@@ -550,6 +561,35 @@ export const SECTION = {
           FARMA,
           crop(HOUSE_LOOK, HOUSE_SIZE, { dom: 1, antena: 1 }),
           { size: cardOf(HOUSE_SIZE) },
+        ),
+        // Etap 3 (P4b-2b): dzwoneczki kózek pod okapem — girlanda rośnie z każdym dzwoneczkiem.
+        ...[
+          [
+            "dzwoneczek",
+            "Dom z dzwoneczkiem kózki",
+            "Chatka z czerwonym sznureczkiem pod okapem, na nim jeden żółty dzwoneczek ze złotym serduszkiem i białym błyskiem.",
+            "Na farmie po liście od pierwszej kózki z 10 kwiatkami przyjaźni (tu: Sprężynka — żółty).",
+            ["sprezynka"],
+          ],
+          [
+            "dzwoneczki",
+            "Dom z girlandą dzwoneczków",
+            "Chatka z dłuższą girlandą pod okapem i pięcioma dzwoneczkami: żółtym (Sprężynka), niebieskim (Tarcza), fioletowym (Magnes), pomarańczowym (Turbo) i zielonym (Podwajaczka).",
+            "Na farmie, gdy wszystkie pięć kózek z tablicy zamówień ma 10 kwiatków przyjaźni (dzwoneczki zostają na zawsze).",
+            GOAT_IDS,
+          ],
+        ].map(([key, name, what, when, goats]) =>
+          item(
+            `farma:budynek:dom-${key}`,
+            name,
+            what,
+            when,
+            FARMA,
+            crop(HOUSE_LOOK, HOUSE_SIZE, {}, (state) => {
+              for (const who of goats) state.friends[who] = { ...state.friends[who], got: [`${who}:10`] };
+            }),
+            { size: cardOf(HOUSE_SIZE) },
+          ),
         ),
         ...[
           [

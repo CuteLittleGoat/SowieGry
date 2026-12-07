@@ -59,6 +59,17 @@ z metalu swojego poziomu z białym błyskiem: miedziana — miedziany, srebrna �
 tęczowy (gwiazdki bez zmian). Różdżka z gałązki i Różdżka z kometą zostały brązowe. Atlas nie ma już żadnych dwóch
 jednakowych obrazków, a test tego pilnuje bez wyjątków.
 
+**2026-12-07 — Sowia Farma, przyjaźnie P4b-2b: ozdoby za 10 kwiatków.** Kolejne listy przy 10 kwiatkach:
+**Pola — Złota konewka z kwiatkiem** (od razu stoi na trawie przy studni; w Przytulnym Gniazdku można ją schować
+i znów postawić), **Ola — Hamak-chmurka** (puchata liliowa chmurka na sznurkach w chatce, +5 Przytulności; wybiera
+się ją przy łóżku w okienku „Kończysz dzień?”), **kózki — dzwoneczki** w kolorach kózek (Sprężynka żółty, Tarcza
+niebieski, Magnes fioletowy, Turbo pomarańczowy, Podwajaczka zielony), wiszące na czerwonym sznurku pod okapem domu —
+girlanda rośnie z każdym dzwoneczkiem. Ozdoby zostają na zawsze, także po spadku przyjaźni. Zawieszka z dzwoneczkami
+w Sowiej Dziupli przyjdzie z etapem P6 (Akademia). Hamak-chmurka nie ma osobnej animacji zasypiania — noc jest
+wspólna dla wszystkich miejsc do spania. Czekają jeszcze nagrody Henia i Flory (P4b-2c). Nowe grafiki w atlasie:
+Dom z dzwoneczkiem kózki (ID 11094), Dom z girlandą dzwoneczków (ID 11095), Złota konewka z kwiatkiem (ID 11096),
+Hamak-chmurka (ID 12536).
+
 **2026-12-07 — Sowia Farma, przyjaźnie P4b-2a: pierwsze wyjątkowe nagrody za 10 kwiatków.** Przy 10 kwiatkach rano
 przychodzi list. Gotowe trzy nagrody: **Klementyna — kózka-pomocnica** (mała biała kózka w zielonej chustce przy
 skrzynce sprzedaży; co rano zbiera dojrzałe plony z najwyżej 6 grządek pola do skrzyni w domu — nie sprzedaje;

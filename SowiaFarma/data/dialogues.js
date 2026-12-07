@@ -364,6 +364,12 @@ const EIGHT_LETTERS = Object.freeze({
   turbo: GOAT_VISIT("Turbo-szybko: co tydzień wbiegnę na farmę i wyskubię trawę, zanim się obejrzysz!", "Turbo"),
   podwajaczka: GOAT_VISIT("Sówko! Co tydzień przyjdziemy z siostrą — we dwie skubie się szybciej!", "Podwajaczka"),
 });
+// Dzwoneczek kózki za 10 kwiatków (P4b-2b): wisi w girlandzie pod okapem domu (kolory — GOAT_BELLS w data/friends.js).
+const GOAT_BELL = (text, genitive, color) =>
+  Object.freeze({
+    text,
+    gain: `Dzwoneczek ${genitive} (${color}) wisi w girlandzie pod okapem Twojego domu na farmie.`,
+  });
 // Listy za 10 kwiatków (etap P4b-2): wyjątkowe nagrody już dopisane do gry (`UNIQUE_READY` w data/friends.js); pozostałe
 // osoby dostaną swoje listy razem z nagrodą.
 const TEN_LETTERS = Object.freeze({
@@ -379,6 +385,28 @@ const TEN_LETTERS = Object.freeze({
     text: "Sówko! Wykułam Ci amulet — małe kowadełko na szczęście. Z nim każde uderzenie jest mocniejsze. BRZDĘK!",
     gain: "Amulet „Kowadełko”: +1 do obrażeń na wyprawach, dla każdej klasy — załóż go w Skrzyni górniczej.",
   }),
+  // P4b-2b — ozdoby:
+  pola: Object.freeze({
+    text: "Stuk-puk, Sówko! Wypolerowałam dla Ciebie złotą konewkę i posadziłam w niej kwiatek. Postawiłam ją przy studni — niech wszyscy widzą, czyja to farma!",
+    gain: "Złota konewka z kwiatkiem stoi przy studni na farmie (ozdobę zmienisz w Przytulnym Gniazdku).",
+  }),
+  ola: Object.freeze({
+    text: "Kuzynko! Uplotłam Ci hamak z puszystej chmurki — śpi się w nim jak w niebie. Zawiesiłam go w Twojej chatce!",
+    gain: "Hamak-chmurka w chatce — wybierz go przy łóżku jako miejsce do spania (+5 Przytulności).",
+  }),
+  sprezynka: GOAT_BELL(
+    "Hop-hop! Mam dla Ciebie mój żółty dzwoneczek — dzyń przy każdym podskoku!",
+    "Sprężynki",
+    "żółty",
+  ),
+  tarcza: GOAT_BELL("Sówko! Oto mój niebieski dzwoneczek. Będzie pilnował Twojego domu jak ja!", "Tarczy", "niebieski"),
+  magnes: GOAT_BELL("Sówko! Mój fioletowy dzwoneczek sam do Ciebie przyciągnął. Powieś go!", "Magnes", "fioletowy"),
+  turbo: GOAT_BELL("Turbo-prezent: pomarańczowy dzwoneczek! Dzwoni szybciej niż inne!", "Turbo", "pomarańczowy"),
+  podwajaczka: GOAT_BELL(
+    "Sówko! Zielony dzwoneczek — jeden od nas obu, bo we dwie dzwoni się głośniej!",
+    "Podwajaczki",
+    "zielony",
+  ),
 });
 export const FRIEND_LETTERS = Object.freeze(
   Object.fromEntries(

@@ -308,7 +308,7 @@ test("P4a teksty: listy (tytuł w dopełniaczu, podpis, koperta, co działa), pr
   // Zapowiedź: progi z listem (2–8) — „Jutro rano list od …”; 10 — nagroda czeka.
   assert.equal(thresholdNote("pola", { thresholds: [2] }), "Jutro rano list od Poli — nagroda za przyjaźń!");
   assert.equal(thresholdNote("pola", { thresholds: [8] }), "Jutro rano list od Poli — nagroda za przyjaźń!");
-  assert.match(thresholdNote("pola", { thresholds: [10] }), /poczeka na Ciebie/);
+  assert.match(thresholdNote("flora", { thresholds: [10] }), /poczeka na Ciebie/);
   assert.equal(perksText(state, "bogna"), "Masz: List z podziękowaniem i prezentem · Zniżka 10% — Kuźnia Kozy Bogny");
   assert.equal(perksText(state, "pola"), "");
   // Prośba jednym zdaniem i w Poranku.

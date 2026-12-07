@@ -2,6 +2,7 @@
 // elementów customizacyjnych na farmie, szklarni i w mieście.”). Styl naklejek F3 (render/art/kit.js): ciemny kontur,
 // pastelowe kolory, białe połyski. Jednostki kafelka; (x, y) — punkt opisany przy każdej funkcji.
 import { INK, LINE, TAU, ell, fillStroke, leaf, poly, roundRect, shade, shadow, shine, star, stroke } from "./kit.js";
+import { cloud } from "./plants.js";
 
 const WOOD = "#c98d5e";
 const BUNTING = Object.freeze(["#e8465a", "#f4c542", "#4d9de0", "#7cc96a", "#b48ce0", "#ff9d4d"]);
@@ -602,4 +603,161 @@ export function rugPattern(context, kind, x, y, w, h) {
     return true;
   }
   return false;
+}
+
+// ---------- Etap 3 (P4b-2b): ozdoby z wyjątkowych nagród za 10 kwiatków przyjaźni ----------
+
+/**
+ * Złota konewka z kwiatkiem (nagroda od Pójdźki Poli) — stoi przy studni na farmie. (x, y) — środek dna konewki.
+ * Złoty brzuszek z ciemniejszym paskiem, dziobek z sitkiem, pałąk, z otworu wygląda różowy kwiatek; biały błysk
+ * i złota iskierka.
+ */
+export function goldenCan(context, x, y) {
+  const gold = "#f4c542";
+  shadow(context, x, y, 0.28, 0.06);
+  // Pałąk (kontur, potem złoto).
+  context.lineCap = "round";
+  for (const [style, width] of [
+    [INK, 0.05 + LINE * 2],
+    [shade(gold, -0.12), 0.05],
+  ]) {
+    context.beginPath();
+    context.arc(x - 0.04, y - 0.3, 0.14, Math.PI * 1.05, Math.PI * 1.95);
+    context.strokeStyle = style;
+    context.lineWidth = width;
+    context.stroke();
+  }
+  // Kwiatek w środku: łodyżka, listek, płatki, środek.
+  stroke(
+    context,
+    [
+      [x - 0.08, y - 0.26],
+      [x - 0.1, y - 0.5],
+    ],
+    "#4f9a4a",
+    0.035,
+  );
+  leaf(context, x - 0.03, y - 0.4, 0.12, 0.05, -0.5, "#7cc96a");
+  for (let index = 0; index < 5; index += 1) {
+    const angle = (index / 5) * TAU - Math.PI / 2;
+    ell(
+      context,
+      x - 0.1 + Math.cos(angle) * 0.055,
+      y - 0.53 + Math.sin(angle) * 0.055,
+      0.045,
+      0.045,
+      "#ff9fb2",
+      LINE * 0.6,
+    );
+  }
+  ell(context, x - 0.1, y - 0.53, 0.035, 0.035, "#ffd43b", LINE * 0.6);
+  // Dziobek z sitkiem.
+  poly(
+    context,
+    [
+      [x + 0.1, y - 0.14],
+      [x + 0.3, y - 0.38],
+      [x + 0.35, y - 0.34],
+      [x + 0.14, y - 0.04],
+    ],
+    gold,
+    LINE * 0.8,
+  );
+  ell(context, x + 0.33, y - 0.38, 0.045, 0.06, shade(gold, 0.15), LINE * 0.8, -0.65);
+  // Brzuszek.
+  roundRect(context, x - 0.22, y - 0.3, 0.36, 0.3, 0.07, gold, LINE * 0.9);
+  roundRect(context, x - 0.22, y - 0.2, 0.36, 0.05, 0, shade(gold, -0.15), 0);
+  shine(context, x - 0.15, y - 0.12, 0.025, 0.07, 0, 0.75);
+  star(context, x + 0.2, y - 0.5, 0.05, 4, 0.4, "#fff3a8", LINE * 0.5);
+}
+
+/**
+ * Dzwoneczek kózki (nagroda kózki za 10 kwiatków) — wisi w girlandzie pod okapem domu. (x, y) — punkt zawieszenia na
+ * sznurku; `color` — kolor kózki (GOAT_BELLS), `r` — promień czaszy. Uszko, czasza rozszerzona u dołu, złote serce
+ * dzwonka, biały błysk.
+ */
+export function goatBell(context, x, y, color, r = 0.13) {
+  stroke(
+    context,
+    [
+      [x, y],
+      [x, y + r * 0.5],
+    ],
+    INK,
+    0.02,
+  );
+  ell(context, x, y + r * 0.55, r * 0.28, r * 0.28, null, LINE * 0.6);
+  const top = y + r * 0.75;
+  context.beginPath();
+  context.moveTo(x - r * 0.55, top + r * 0.5);
+  context.quadraticCurveTo(x - r * 0.6, top - r * 0.1, x, top - r * 0.05);
+  context.quadraticCurveTo(x + r * 0.6, top - r * 0.1, x + r * 0.55, top + r * 0.5);
+  context.quadraticCurveTo(x + r * 0.75, top + r * 1.25, x + r * 1.05, top + r * 1.4);
+  context.lineTo(x - r * 1.05, top + r * 1.4);
+  context.quadraticCurveTo(x - r * 0.75, top + r * 1.25, x - r * 0.55, top + r * 0.5);
+  context.closePath();
+  fillStroke(context, color, LINE * 0.7);
+  ell(context, x, top + r * 1.5, r * 0.28, r * 0.24, "#f4c542", LINE * 0.6);
+  shine(context, x - r * 0.3, top + r * 0.5, r * 0.12, r * 0.32, 0.3, 0.8);
+}
+
+/**
+ * Girlanda dzwoneczków kózek pod okapem domu (P4b-2b): sznurek z lekkim zwisem i po dzwoneczku na każdą kózkę, która
+ * już go dała — girlanda rośnie z każdym dzwoneczkiem. `cx` — środek, `y` — wysokość zawieszenia, `colors` — kolory
+ * dzwoneczków po kolei, `gap` — odstęp.
+ */
+export function bellGarland(context, cx, y, colors, gap = 0.75) {
+  if (!colors.length) return;
+  const half = ((colors.length - 1) * gap) / 2 + gap / 2;
+  const sag = 0.06 + colors.length * 0.012;
+  const at = (px) => y + sag * (1 - ((px - cx) / half) ** 2);
+  context.beginPath();
+  context.moveTo(cx - half, y);
+  context.quadraticCurveTo(cx, y + sag * 2, cx + half, y);
+  context.lineCap = "round";
+  context.strokeStyle = INK;
+  context.lineWidth = 0.05;
+  context.stroke();
+  context.strokeStyle = "#e8465a";
+  context.lineWidth = 0.025;
+  context.stroke();
+  colors.forEach((color, index) => {
+    const px = cx - half + gap / 2 + index * gap;
+    goatBell(context, px, at(px), color);
+  });
+}
+
+/**
+ * Hamak-chmurka (nagroda od Uszatki Oli) — miejsce do spania w chatce. (x, y, w, h) — prostokąt miejsca do spania.
+ * Dwa słupki, sznurki z gwiazdkami i puchata liliowobiała chmurka z różową poduszką; biały błysk.
+ */
+export function cloudHammock(context, x, y, w = 2, h = 2) {
+  for (const px of [x + 0.12, x + w - 0.12]) roundRect(context, px - 0.06, y + 0.3, 0.12, h - 0.45, 0.04, "#a8774f");
+  for (const [from, to] of [
+    [
+      [x + 0.14, y + 0.45],
+      [x + 0.42, y + 0.92],
+    ],
+    [
+      [x + w - 0.14, y + 0.45],
+      [x + w - 0.42, y + 0.92],
+    ],
+  ])
+    stroke(context, [from, to], "#fff6e3", 0.04);
+  cloud(
+    context,
+    [
+      [x + 0.48, y + 1.0, 0.26],
+      [x + 0.82, y + 1.12, 0.32],
+      [x + 1.18, y + 1.12, 0.32],
+      [x + 1.52, y + 1.0, 0.26],
+      [x + 0.72, y + 0.86, 0.24],
+      [x + 1.12, y + 0.84, 0.27],
+    ],
+    "#f3efff",
+  );
+  ell(context, x + 0.6, y + 0.92, 0.2, 0.11, "#ffc2d2", LINE * 0.8, -0.2);
+  shine(context, x + 0.95, y + 0.78, 0.14, 0.05, -0.2, 0.8);
+  star(context, x + 0.3, y + 0.7, 0.06, 5, 0.45, "#fff3a8", LINE * 0.5);
+  star(context, x + w - 0.3, y + 0.7, 0.06, 5, 0.45, "#fff3a8", LINE * 0.5);
 }

@@ -8,6 +8,7 @@
 import { seasonOf } from "../config.js";
 import { FENCE_VISITS } from "../data/upgrades.js";
 import { isSleeping } from "../sim/actions.js";
+import { goatBells } from "../sim/friends.js";
 import {
   INK,
   LINE,
@@ -353,6 +354,8 @@ export function drawFarmDecor(context, scene, state) {
     decorArt.signBoard(context, greenhouse.x + 0.9, greenhouse.y + greenhouse.h + 0.85, "Szklarnia Sówki");
   if (decor.rama === "rama:zlota" && greenhouse)
     decorArt.goldStar(context, greenhouse.x + greenhouse.w / 2, greenhouse.y + 0.25, 0.14);
+  // Etap 3 (P4b-2b): złota konewka z kwiatkiem od Poli — na trawie między domem a studnią.
+  if (decor.konewka === "konewka:zlota") decorArt.goldenCan(context, 6.5, 17.92);
 }
 
 // ---------- Znaczki stanu (kropelka, iskierka, „z”) ----------
@@ -1309,6 +1312,13 @@ function drawHouse(context, building, state) {
   // Latarenka przy drzwiach.
   roundRect(context, doorX + 0.88, doorY + 0.05, 0.16, 0.22, 0.05, "#fff3a8", LINE * 0.8);
   roundRect(context, doorX + 0.86, doorY + 0.0, 0.2, 0.06, 0.03, INK, 0);
+  // Etap 3 (P4b-2b): girlanda dzwoneczków kózek pod okapem (rośnie z każdym dzwoneczkiem).
+  decorArt.bellGarland(
+    context,
+    x + w / 2,
+    y + 1.8,
+    goatBells(state).map((bell) => bell.color),
+  );
 }
 
 function drawGreenhouse(context, building, state) {
