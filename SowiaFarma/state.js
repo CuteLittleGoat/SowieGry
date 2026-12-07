@@ -10,6 +10,7 @@ import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
 import { friendsSummary, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
+import { normalizeKram } from "./sim/kram.js";
 import { normalizeAdventure } from "./sim/mine.js";
 import { rank } from "./sim/economy.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
@@ -90,6 +91,8 @@ export function defaultState(seed = newSeed()) {
     // Przyjaźnie (etap 3, Analiza 9, rozdz. 10): { <id>: { petals, talk, gift, gifts, known, got, lastGift, best } }
     // — sim/friends.js.
     friends: {},
+    // Kram wędrownego gościa (etap P5b-1): co Sówka kupiła w bieżącej wizycie — sim/kram.js; null — jeszcze nic.
+    kram: null,
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -253,6 +256,7 @@ export function loadState(input) {
     adventure: normalizeAdventure(raw.adventure),
     fossils: strings(raw.fossils),
     friends: normalizeFriends(raw.friends, day),
+    kram: normalizeKram(raw.kram),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,

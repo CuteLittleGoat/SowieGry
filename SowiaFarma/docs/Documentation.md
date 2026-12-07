@@ -34,6 +34,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P4b-2b | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 2 (ozdoby): złota konewka z kwiatkiem od Poli (ozdoba farmy przy studni, od razu stoi), Hamak-chmurka od Oli (miejsce do spania, wybór przy łóżku), dzwoneczki pięciu kózek (girlanda pod okapem domu rośnie z każdym dzwoneczkiem); ozdoby zostają na zawsze — rozdz. 9z                                                 | ✅ 2026-12-07                           |
 | P4b-2c | przyjaźnie — wyjątkowe nagrody za 10 kwiatków, część 3 (rośliny): pocztówka Henia z rejsu po zatoce i 3 nasiona Kokosowej palemki (palmiarnia, 3 kokosy co 6 dni), sadzonka Kryształowego kwiatu od Flory (doniczka w domu, kwiat co 6 dni, czasem Różowy kryształ); rośliny tylko z listów; wszystkie wyjątkowe nagrody w grze — rozdz. 9za                                   | ✅ 2026-12-07                           |
 | P5a    | przyjaźnie — wędrowni goście, część 1: Plac wędrowców między Kuźnią a portem (ulica dłuższa o 4 kolumny), kalendarz wizyt z ziarnem (co 3–5 dni jeden z 5 gości na 2 dni, nigdy w festyn), gość i jego wóz na placu, rozmowa i prezenty tylko w dniach wizyty (bez urodzin i bez spadku), list za 2 kwiatki, kram „Wkrótce otwarcie!”, Poranek, kalendarz, księga — rozdz. 9zb | ✅ 2026-12-07                           |
+| P5b-1  | przyjaźnie — wędrowni goście, część 2: kramy z towarem (ziarno wizyty, limit sztuk) — rudy i kryształy u Wiesława, miód (nowy przedmiot, prezent lubiany przez wszystkich) i nasiona kwiatów u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka (rośliny rosną szybciej), skup kryształów i skarbów u Gabrysi; zapis `kram` — rozdz. 9zc                         | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -89,6 +90,7 @@ SowiaFarma/
   data/visitors.js      wędrowni goście (P5a): 5 gości z kramami, gustami i nagrodami, stałe kalendarza wizyt
   data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda; listy od przyjaciół (P4a, za 8 kwiatków — P4b, od gości — P5a)
   sim/visitors.js       kalendarz wędrownych gości (P5a): wizyty z ziarnem zapisu, kto jest dziś na Placu wędrowców
+  sim/kram.js           kramy gości (P5b-1): towar z ziarnem wizyty, zakupy, koncert Fryderyka, skup u Gabrysi, pole zapisu `kram`
   sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a–c): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko, ozdoby i dzwoneczki, rośliny od Henia i Flory), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
@@ -337,7 +339,7 @@ Od P4b-2c (rozdz. 9za): warunek odblokowania `{ friend: "<id>" }` (roślina od p
   Puchacz-strażnik (r6, 5000).
 - `FERTILIZERS`: kompost (`boost 1`, bez ceny — z kompostownika), ziemia (`retain 2`, 30), jakosc (+0.25 / +0.05, 40),
   zloty (+0.35 / +0.15, 90, od Rangi 2), wypluffkowy (jak złoty, bez ceny — za Wypluffki), teczowy (`boost 2`, z listów).
-- `SPECIALS`: piorko (sprzedaż 5), trufla (250). `DECOR` (Przytulne Gniazdko): `spanie:lozko|galaz|hamak|gniazdo|chmurka`
+- `SPECIALS`: piorko (sprzedaż 5), trufla (250), miod (40 — od P5b-1, z kramu Bazylego). `DECOR` (Przytulne Gniazdko): `spanie:lozko|galaz|hamak|gniazdo|chmurka`
   (0 / 300 / 900 / 1500 / 3000), `tapeta:kwiatki|paski|gwiazdki`, `dywan:marchewki|okragly`, `lampa:dynia` — każdy
   z `slot`, `price`, `cozy` (punkty Przytulności); `DECOR_SLOTS = ["spanie","tapeta","dywan","lampa"]`.
 - `qualityMultiplier(q)`.
@@ -513,7 +515,8 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
   `pending` tylko znanych ulepszeń, gołębie z poprawnym `areaId` i `index`, `decor` tylko posiadane meble, `unlocked`
   łączone z roślinami startowymi, nieznane pola z nowszej wersji zostają, `features.combat` zawsze `false`, `syncAreas`;
   `adventure` przez `normalizeAdventure` (`sim/mine.js` — nie-obiekt → `null`), `fossils` — tylko napisy, bez powtórek,
-  `friends` przez `normalizeFriends` (`sim/friends.js`, rozdz. 9s).
+  `friends` przez `normalizeFriends` (`sim/friends.js`, rozdz. 9s), od P5b-1 `kram` przez `normalizeKram` (`sim/kram.js`,
+  rozdz. 9zc).
 - `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
 homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy), od K9 także
   pola kopalni (rozdz. 9r.1), od P1 — przyjaźni: `friends`, `leaves`, `petals`, `gifts` (rozdz. 9s.4).
@@ -3514,7 +3517,7 @@ w kwiatkach; każdy próg = 1 listek do drzewka), `PETALS = { talk: 1, loved: 3,
 quality: 1, order: 1, festival: 3 }`, `BIRTHDAY_MULTIPLIER = 2`, `GIFT_KINDS = ["plon", "sadzonka", "ruda",
 "krysztal", "grzyb", "pylek", "las", "ziele", "zamek", "trufla", "piorko"]` (pierwsza część klucza przedmiotu; **nie**
 nasiona, nawozy, zraszacze, strachy, narzędzia; furtka: w etapie 4 dojdą `danie` i `zagroda`, w P5 — `miod`),
-`UNIVERSAL = { liked: ["trufla"], disliked: ["piorko"] }` (gołębie piórko), `GOATS_ON_STREET = 2`,
+`UNIVERSAL = { liked: ["trufla"], disliked: ["piorko"] }` (gołębie piórko; od P5b-1 `liked` + `"miod"`), `GOATS_ON_STREET = 2`,
 `BIRTHDAY_LINE = "Pamiętałaś o moich urodzinach!"`, `REWARD_TEXT` (`list` „List z podziękowaniem i prezentem”,
 `znizka` „Zniżka 10% w sklepie”, `prosby` „Prośby przyjaciół na tablicy ogłoszeń”, `odwiedziny` „Odwiedziny na farmie
 raz w tygodniu”), `UNIQUE_REWARDS` (`kozka-pomocnica` „Kózka-pomocnica na farmie”, `rejs` „Rejs po zatoce i Kokosowa
@@ -3884,7 +3887,7 @@ ctx ma nowe pola `items` (ikony rzeczy — `render/items.js`, `canvasFor(key, px
   <GENITIVE>” (`className: "is-gift"`), treść `div.farma-gift` (`data-friend`): w urodziny `p.farma-talk-gain
 .farma-gift-birthday` z balonikiem „Dziś urodziny! Prezent liczy się podwójnie.”; bez rzeczy na prezent —
   `p.farma-empty.farma-gift-empty` „Nie masz w plecaku nic, co nadaje się na prezent. Prezentem może być plon, kwiat,
-  sadzonka, łup z wyprawy, trufla albo piórko.”; inaczej legenda `p.farma-gift-legend` („Znaczki przy rzeczach, które
+  sadzonka, łup z wyprawy, trufla, miód albo piórko.” (miód — od P5b-1); inaczej legenda `p.farma-gift-legend` („Znaczki przy rzeczach, które
   już dałaś:” serduszko „uwielbia ·” uśmiech „lubi ·” chmurka „nie lubi”) i grupy jak w plecaku (`groupItems`,
   `section.farma-group[data-group]`, `h3`): `li.farma-item.farma-gift-item` (`data-gift=<klucz>`) — ikonka 40 px,
   `.farma-item-text` (nazwa, a przy odkrytej reakcji innej niż zwykła — znaczek `span.farma-gift-taste[data-taste]`
@@ -4908,6 +4911,103 @@ font-size: 16px; }`.
   gości czekają do P5c.
 - Gość jest „znany” od pierwszego dnia pierwszej wizyty (wcześniej karta w księdze ma zarys i datę przyjazdu).
 
+## 9zc. Wędrowni goście, część 2 — kramy z towarem, miód, koncert i skup (etap P5b-1 etapu 3, 2026-12-07)
+
+Analiza 9, rozdz. 10.7 (kolumna „Co ma”): od P5b-1 kram gościa na Placu wędrowców ma towar zamiast „Wkrótce
+otwarcie!” — Kret Wiesław sprzedaje rudy i kryształy, Borsuk Bazyli **miód** (nowy przedmiot) i nasiona kwiatów
+miododajnych, Sowa-podróżniczka Aurora rzadkie nasiona roślin szklarni, Świerszcz Fryderyk gra **koncert** roślinom na
+polu, a Sroka Gabrysia **skupuje** kryształy i zamkowe skarby drożej niż Flora i targ. Ceny — tylko Dziupaki (nie
+Wypluffki). Towar losuje się z ziarnem wizyty: ten sam na dwóch telefonach, w każdej wizycie trochę inny. Ozdoby
+wędrowców (`source: "wedrowiec"`) — w P5b-2, nagrody za 4–10 kwiatków gości (w tym zniżka na kramie) — w P5c.
+
+### 9zc.1. Dane (`data/visitors.js`, `data/items.js`, `data/friends.js`)
+
+- `data/visitors.js` — **`STALLS`** (kolejność jak `VISITOR_IDS`; każdy ma `kind` i `greeting` — dymek w oknie kramu):
+
+  | Gość       | `kind`    | Pola                                                                                                                                                                                                                       | `greeting`                                                                                      |
+  | ---------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+  | `wieslaw`  | `rudy`    | `pick: 4`, `goods` (`{ key, price, stock }`): `ruda:miedz` 40 / 5, `ruda:srebro` 70 / 4, `ruda:zloto` 120 / 3, `krysztal:rozowy` 30 / 4, `krysztal:blekitny` 40 / 4, `krysztal:kozi` 70 / 3, `krysztal:ksiezycowy` 110 / 2 | „Ruda prosto spod ziemi i kryształy, które same mrugają! Bierz, póki są — dużo nie mam.”        |
+  | `bazyli`   | `miod`    | `honey: { key: "miod", price: 70, stock: 5 }`, `pick: 2`, `stock: 10`, `seeds`: tulipan, zonkil, mak, chaber, lawenda, slonecznik, dalia, wrzos, ciemiernik                                                                | „Świeży miód od moich pszczół i nasiona kwiatów, które pszczoły kochają najbardziej. Bzzz!”     |
+  | `aurora`   | `nasiona` | `pick: 2`, `stock: 3`, `markup: 1.5`, `plants`: ananas, kawa, kakao, wanilia, pitaja, chili, bazylia                                                                                                                       | „Nasiona z dalekich krajów! W Sowiogrodzie jeszcze ich nie sprzedają — rosną w szklarni.”       |
+  | `fryderyk` | `koncert` | `name: "Koncert na polu"`, `price: 120`, `tiles: 8`                                                                                                                                                                        | „Zagram Twoim roślinom koncert! Przy muzyce rosną szybciej — sprawdzone, cyk-cyk!”              |
+  | `gabrysia` | `skup`    | `kinds: ["krysztal", "zamek"]`, `markup: 1.5`                                                                                                                                                                              | „Masz coś błyszczącego? Kryształy i zamkowe skarby kupię drożej niż ktokolwiek w Sowiogrodzie!” |
+
+- `data/items.js` — `SPECIALS.miod = { name: "Słoik miodu", sell: 40 }` (klucz `miod`; plecak — grupa „Specjalne”;
+  sprzedaż na targu za 40 — `sellPrice` zna `SPECIALS`).
+- `data/friends.js` — `GIFT_KINDS` + `"miod"`; `UNIVERSAL.liked = ["trufla", "miod"]` (miód lubią wszyscy, chyba że
+  ktoś ma go na swojej liście).
+
+### 9zc.2. Logika (`sim/kram.js` — nowy plik, `state.js`)
+
+- Zapis **`state.kram = { from, who, bought: { <klucz>: liczba }, concert }`** (`null` w nowej farmie) — co Sówka
+  kupiła w bieżącej wizycie (`from` — jej pierwszy dzień). `normalizeKram(input)` (w `loadState`): zły zapis → null,
+  `from` liczba, `who` napis, `bought` tylko dodatnie liczby całkowite, `concert === true`, nieznane pola zostają.
+- `kramState(state)` — kram dzisiejszej wizyty (gdy w zapisie jest inna wizyta — `state.kram` zaczyna się od nowa);
+  null, gdy nikogo nie ma. Losowanie `createRng("farma:<seed>:<from>:kram:<who>")`; `pickSome(rng, lista, n)` —
+  `n` różnych pozycji (tasowanie indeksów), w kolejności listy.
+- **`kramOffers(state)`** (pusta lista bez gościa):
+  - `rudy` / `miod` / `nasiona` → `[{ key, name, price, stock, left, kind: "item" }]` (`left = stock − kupione w tej
+wizycie`). Bazyli: miód zawsze pierwszy, potem `pick` nasion kwiatów z `seeds`, które są w porze roku pierwszego dnia
+    wizyty (`inSeason`), cena = `plant.seed` (jak w Kozim Sklepiku — także kwiatów, których sklep jeszcze nie ma).
+    Aurora: z `plants` najpierw te spoza `state.town.unlocked` (gdy jest ich mniej niż `pick` — wszystkie), cena
+    `round(seed × 1,5 / 5) × 5`.
+  - `koncert` → `[{ key: "koncert", name, price, kind: "concert", done }]`.
+  - `skup` → rzeczy z plecaka rodzajów `kinds` z ceną w `MINE_ITEMS` (`sell > 0`), posortowane:
+    `[{ key, name, price: ceil(sell × 1,5), have, kind: "sell" }]`.
+- **`kramBuy(state, key, n = 1)`** → `{ ok, key, count, price }`; powody: `zablokowane` (nie ma na kramie),
+  `wyprzedane`, `za-malo-dziupakow`, `pelny` (plecak — `canAdd`). Odejmuje Dziupaki (`stats.spent`), dokłada do plecaka,
+  zapisuje `kram.bought`.
+- **`kramSell(state, key, n = 1)`** → `{ ok, key, count, money }` (najwyżej tyle, ile w plecaku; `stats.earned`).
+- **`concertTiles(state, tiles = 8)`** — rosnące (niedojrzałe) rośliny pola, potem ogrodu, po kolei, najwyżej `tiles`.
+  **`concert(state)`** → `{ ok, tiles, price }`; powody: `juz-dzis` (już był w tej wizycie), `nic-nie-rosnie`,
+  `za-malo-dziupakow`. Każdej grządce `tile.boost += 1` (jak kompost — `growNight` w sim/day.js: podlana noc z `boost`
+  daje +1 dzień wzrostu i zmniejsza `boost`), `kram.concert = true`.
+
+### 9zc.3. Interfejs (`ui/friends.js`, `ui/friend-icons.js`, `render/art/items.js`)
+
+- `kram(id)` — okno „{kram.name}”: głowa (portret, kwiatki), dymek `greeting` (gdy gościa nie ma — „Kram jest
+  zamknięty — {short} jest w podróży.” i bez listy), linijka `.farma-kram-stay` (wóz + `wandererText`),
+  `p.farma-kram-money` „Masz: N Dziupaków” i `ul.farma-items.farma-kram-list` (`kramList`); przyciski „Porozmawiaj”,
+  „Zamknij”. Wiersze `li.farma-item[data-kram-offer]` (`finishRow` z ui/sheets.js):
+  - rzecz: ikona 40 px, nazwa, „70 Dziupaków · zostało: 4 · w plecaku: 1” albo „Wyprzedane — wróci przy następnej
+    wizycie”; przycisk „Kup” (`data-kram-buy`; „Brak miejsca”, gdy plecak pełny; nieaktywny bez towaru / Dziupaków);
+  - koncert: ikonka nutek (`noteIcon`, duża), „Koncert na polu”, „120 Dziupaków · raz na wizytę · zagra N rosnącym
+    roślinom na polu i w ogrodzie” (albo „… nic dziś nie rośnie”; po koncercie „Już było — rośliny dziękują za
+    muzykę!”); przycisk „Posłuchaj” (`data-concert`) — komunikat „Cyk-cyk! Rośliny rosną z muzyką — najbliższej
+    podlanej nocy urosną szybciej.”, dźwięk `lisc-zloty`;
+  - skup: ikona, nazwa, „8 Dziupaków za sztukę · masz: 3”, przyciski „Sprzedaj” (`data-kram-sell`) i „Wszystkie”
+    (`data-kram-sell-all`, od 2 sztuk); pusto — „Nie masz w plecaku kryształów ani zamkowych skarbów.”
+  - Po każdej czynności `kramDone`: komunikat („Kupione: Słoik miodu — w plecaku.”, „Sprzedane: 3 × Różowy kryształ —
+    +24 Dziupaki.”) albo powód (`reasonText`), dźwięk `zakup`, `refresh()` i okno od nowa.
+- `ui/friend-icons.js` — **`noteIcon`**: dwie fioletowe ósemki `#9b6ddb` z belką (kontur `#3b2f4a` 5 px pod kreską
+  2,4 px, główki — elipsy 5,5 × 4,2 obrócone o −20°, białe błyski); w `FRIEND_ICONS` jako `note`.
+- `render/art/items.js` — **`paintHoney`** (ikona `miod`, jednostki ikony 0–1): słoik `#f4a52a` (0,27; 0,34;
+  0,46 × 0,54) z jaśniejszym pasem `#ffc95c`, biała pokrywka w czerwoną kratkę `#e8465a`, sznurek `#c98d5e`, etykietka
+  `#fff6e3` z pszczółką (żółta elipsa, czarny pasek, białe skrzydełka), kropla miodu na brzegu, biały błysk.
+- Okno prezentu bez rzeczy: „… trufla, miód albo piórko.”
+- Atlas grafik: `farma:ikona:miod` (11572 — dział ikon, „Rzeczy specjalne”), `farma:przyjazn:nuty` (14513).
+
+### 9zc.4. Testy
+
+- `tests/unit/farma-kramy.test.mjs` (8 testów): katalog kramów (towar istnieje, dymki bez emoji, miód — nazwa, prezent,
+  `UNIVERSAL`, cena na targu niższa niż u Bazylego); towar z ziarnem wizyty (ten sam przy ponownym pytaniu i w drugim
+  dniu wizyty, różny w różnych wizytach); zakupy (Dziupaki, plecak, limit, `wyprzedane`, `za-malo-dziupakow`, zapis
+  i wczytanie, nowa wizyta — kram od nowa); pełny plecak i `normalizeKram`; Aurora (nasiona spoza sklepu, cena × 1,5);
+  koncert (nic nie rośnie, `boost`, raz na wizytę, noc — +2 dni, limit grządek); skup u Gabrysi (tylko kryształy
+  i skarby, drożej niż Flora i targ, „Wszystkie”); miód w prezencie i rysunki (słoik, nutki — bez NaN).
+- E2E `farma-przyjaznie.spec.js` (+1 test, 5 telefonów): Bazyli — stuknięcie wozu, dymek, „Masz: 1000 Dziupaków”,
+  „70 Dziupaków · zostało: 5”, zakup (930 Dziupaków, „zostało: 4 · w plecaku: 1”), miód w prezencie z rozmowy
+  (1 + 2 płatki); Fryderyk — 2 rzodkiewki, „zagra 2 rosnącym roślinom”, „Posłuchaj” → „Już było”, `boost` 1; Gabrysia —
+  3 różowe kryształy po 8, „Wszystkie” → 124 Dziupaki, pusta lista; zapis `kram` w bazie. Test P5a: zamiast „Wkrótce
+  otwarcie!” — lista towaru.
+
+### 9zc.5. Odstępstwa od Analizy 9
+
+- Wiesław nie sprzedaje „plotek o skarbach” — w jego dymkach w rozmowie są już podpowiedzi o kopalni.
+- Koncert Fryderyka kosztuje 120 Dziupaków (Analiza: „raz na wizytę”, bez ceny) i działa jak kompost (`boost`) —
+  rośliny dostają dzień najbliższej **podlanej** nocy, nie koniecznie tej samej.
+- Gabrysia w P5b-1 tylko skupuje; „ozdoby na zmianę” — w P5b-2 razem z ozdobami pozostałych gości.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -5199,8 +5299,8 @@ prezentów (2026-12-07), rozdz. 9w; P4b-1 — odwiedziny na farmie za 8 kwiatkó
 kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz. 9y; P4b-2b — ozdoby za 10 kwiatków:
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
-rozmowa i prezenty (2026-12-07), rozdz. 9zb**; dalej P5b — kramy gości (oferty, miód, ozdoby wędrowców), P5c — nagrody
-za przyjaźń z gośćmi, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
+rozdz. 9zc**; dalej P5b-2 — ozdoby wędrowców, P5c — nagrody za przyjaźń z gośćmi, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

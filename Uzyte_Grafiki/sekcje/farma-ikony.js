@@ -158,6 +158,13 @@ export const SECTION = {
           "Zostaje po przepędzeniu dzików; drogo się sprzedaje.",
           () => items.canvasFor("trufla", PX),
         ),
+        icon(
+          "miod",
+          "Słoik miodu",
+          "Słoik bursztynowego miodu z białą pokrywką w czerwoną kratkę, etykietką z pszczółką i kroplą miodu na brzegu.",
+          "Kupowany na kramie Borsuka Bazylego na Placu wędrowców; dobry prezent (lubią go wszyscy), sprzedaje się na targu.",
+          () => items.canvasFor("miod", PX),
+        ),
       ],
     },
     {

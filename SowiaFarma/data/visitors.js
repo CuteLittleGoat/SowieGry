@@ -186,3 +186,70 @@ export const VISITOR_UNIQUE_REWARDS = Object.freeze({
   "fryderyk-pozytywka": "Pozytywka z tańczącą sówką",
   "gabrysia-gniazdo": "Błyszczące gniazdo sroki",
 });
+
+// Kramy gości (etap P5b-1; sim/kram.js). Towar losuje się z ziarnem wizyty — w każdej wizycie trochę inny. `greeting`
+// — dymek gościa w oknie kramu.
+// - `rudy` (Wiesław): `pick` pozycji z `goods` ({ key, price, stock }) — rudy do Kuźni i kryształy, po `stock` sztuk
+//   na wizytę; ceny ok. 2× wartość z próśb przyjaciół (data/friends.js, REQUEST_VALUE), drożej niż u Flory.
+// - `miod` (Bazyli): miód (`honey`, zawsze) i `pick` torebek nasion kwiatów miododajnych tej pory roku (`seeds`) po
+//   cenie z Koziego Sklepiku, `stock` torebek każdej — także kwiatów, których Kozi Sklepik jeszcze nie sprzedaje.
+// - `nasiona` (Aurora): `pick` nasion roślin szklarni (`plants`) — najpierw tych, których Kozi Sklepik jeszcze nie ma;
+//   cena × `markup` (w pełnych piątkach), `stock` torebek każdej.
+// - `koncert` (Fryderyk): raz na wizytę za `price` Dziupaków najwyżej `tiles` rosnących roślin pola i ogrodu dostaje
+//   „muzykę” (+1 dzień wzrostu najbliższej podlanej nocy).
+// - `skup` (Gabrysia): kupuje rzeczy rodzajów `kinds` z plecaka za cenę Flory / targu × `markup` (w górę).
+export const STALLS = Object.freeze({
+  wieslaw: Object.freeze({
+    kind: "rudy",
+    greeting: "Ruda prosto spod ziemi i kryształy, które same mrugają! Bierz, póki są — dużo nie mam.",
+    pick: 4,
+    goods: Object.freeze([
+      Object.freeze({ key: "ruda:miedz", price: 40, stock: 5 }),
+      Object.freeze({ key: "ruda:srebro", price: 70, stock: 4 }),
+      Object.freeze({ key: "ruda:zloto", price: 120, stock: 3 }),
+      Object.freeze({ key: "krysztal:rozowy", price: 30, stock: 4 }),
+      Object.freeze({ key: "krysztal:blekitny", price: 40, stock: 4 }),
+      Object.freeze({ key: "krysztal:kozi", price: 70, stock: 3 }),
+      Object.freeze({ key: "krysztal:ksiezycowy", price: 110, stock: 2 }),
+    ]),
+  }),
+  bazyli: Object.freeze({
+    kind: "miod",
+    greeting: "Świeży miód od moich pszczół i nasiona kwiatów, które pszczoły kochają najbardziej. Bzzz!",
+    honey: Object.freeze({ key: "miod", price: 70, stock: 5 }),
+    pick: 2,
+    stock: 10,
+    seeds: Object.freeze([
+      "tulipan",
+      "zonkil",
+      "mak",
+      "chaber",
+      "lawenda",
+      "slonecznik",
+      "dalia",
+      "wrzos",
+      "ciemiernik",
+    ]),
+  }),
+  aurora: Object.freeze({
+    kind: "nasiona",
+    greeting: "Nasiona z dalekich krajów! W Sowiogrodzie jeszcze ich nie sprzedają — rosną w szklarni.",
+    pick: 2,
+    stock: 3,
+    markup: 1.5,
+    plants: Object.freeze(["ananas", "kawa", "kakao", "wanilia", "pitaja", "chili", "bazylia"]),
+  }),
+  fryderyk: Object.freeze({
+    kind: "koncert",
+    greeting: "Zagram Twoim roślinom koncert! Przy muzyce rosną szybciej — sprawdzone, cyk-cyk!",
+    name: "Koncert na polu",
+    price: 120,
+    tiles: 8,
+  }),
+  gabrysia: Object.freeze({
+    kind: "skup",
+    greeting: "Masz coś błyszczącego? Kryształy i zamkowe skarby kupię drożej niż ktokolwiek w Sowiogrodzie!",
+    kinds: Object.freeze(["krysztal", "zamek"]),
+    markup: 1.5,
+  }),
+});

@@ -399,7 +399,7 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
   **„Przyjaciele”** — do księgi przyjaciół.
 - **Prezenty** (od 7 grudnia 2026) — **raz dziennie każdej osobie** („Daj prezent” w rozmowie). Pokazują się rzeczy
   z plecaka, które nadają się na prezent: plony i kwiaty, sadzonki roślin domowych, łupy z wypraw (ruda, kryształy,
-  grzyby, szyszki, piórka, zioła, zamkowe skarby), trufla i gołębie piórko (nasion, nawozów i narzędzi się nie daje).
+  grzyby, szyszki, piórka, zioła, zamkowe skarby), trufla, miód z kramu Bazylego i gołębie piórko (nasion, nawozów i narzędzi się nie daje).
   Stuknij **„Daj”** — oddajesz jedną sztukę, a mieszkaniec od razu mówi, co o tym myśli:
   - rzecz **ulubiona** — **+3 płatki**, **lubiana** — +2, **zwykła** — +1, **nielubiana** — bez płatka (ale bez kary,
     tylko zabawny dymek);
@@ -518,8 +518,17 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   rozmawiać i dawać mu prezenty **tylko wtedy, gdy jest w Sowiogrodzie**. Słuchaj, co mówi — zdradza, co lubi.
 - **Przyjaźń z gościem nie maleje** — goście bywają rzadko, więc nie tęsknią za prezentami i nie tracą płatków. Nie
   mają też urodzin w Sowiogrodzie.
-- **Wóz gościa (kram)** — stuknij wóz albo przycisk **„Kram”** w rozmowie. Goście dopiero rozkładają towar —
-  **wkrótce otwarcie** kramów z ich własnymi rzeczami.
+- **Wóz gościa (kram)** — stuknij wóz albo przycisk **„Kram”** w rozmowie. Każdy gość ma coś innego, a w każdej
+  wizycie towar trochę się zmienia (rzeczy jest tylko kilka sztuk — gdy się skończą, wrócą przy następnej wizycie):
+  - **Kret Wiesław** — ruda (miedź, srebro, złoto) do Kuźni i kryształy;
+  - **Borsuk Bazyli** — **słoik miodu** (świetny prezent — lubią go wszyscy; można go też sprzedać na targu) i nasiona
+    kwiatów na tę porę roku, także takich, których Kozi Sklepik jeszcze nie sprzedaje;
+  - **Sowa-podróżniczka Aurora** — rzadkie nasiona z dalekich krajów do **szklarni** (najpierw te, których jeszcze nie
+    kupisz w Sowiogrodzie);
+  - **Świerszcz Fryderyk** — **koncert na polu** (raz na wizytę): zagra rosnącym roślinom na polu i w ogrodzie, a one
+    najbliższej podlanej nocy urosną o dzień szybciej;
+  - **Sroka Gabrysia** — **kupuje** od Ciebie kryształy i zamkowe skarby drożej niż Flora i targ („Sprzedaj” albo
+    „Wszystkie”). Ozdoby wędrowców — wkrótce.
 - **Nagrody** — przy **2 kwiatkach** gość przysyła rano **list z prezentem** (do plecaka; gdy pełny — do skrzyni
   w domu). Kolejne nagrody (4, 6, 8 i 10 kwiatków) gość przygotowuje — **poczekają na Ciebie**, nic nie przepadnie.
 - **Księga „Przyjaciele”** ma osobną część **„Wędrowni goście”**: przy każdym widać, kiedy jest albo kiedy przyjedzie

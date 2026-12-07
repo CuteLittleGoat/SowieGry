@@ -53,6 +53,15 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-07 — Sowia Farma, przyjaźnie P5b-1: kramy wędrownych gości.** Wóz gościa na Placu wędrowców ma towar
+(stuknij wóz albo „Kram” w rozmowie): **Kret Wiesław** sprzedaje rudę do Kuźni i kryształy, **Borsuk Bazyli** — nowy
+przedmiot **Słoik miodu** (prezent, który lubią wszyscy; na targu też się sprzedaje) i nasiona kwiatów tej pory roku,
+**Aurora** — rzadkie nasiona do szklarni (najpierw te, których Kozi Sklepik jeszcze nie ma), **Świerszcz Fryderyk** gra
+raz na wizytę **koncert na polu** (do 8 rosnących roślin pola i ogrodu urośnie najbliższej podlanej nocy o dzień
+szybciej), a **Sroka Gabrysia** skupuje kryształy i zamkowe skarby półtora raza drożej niż Flora i targ. Towaru jest
+po kilka sztuk na wizytę; w każdej wizycie trochę inny, a na dwóch telefonach ten sam. Ceny tylko w Dziupakach. Nowe
+grafiki w atlasie: Słoik miodu (ID 11572), nutki przy koncercie (ID 14513). Następny etap: P5b-2 — ozdoby wędrowców.
+
 **2026-12-07 — Sowia Farma, przyjaźnie P5a: wędrowni goście — Plac wędrowców.** Ulica Sowiogrodu wydłużyła się:
 za Kuźnią jest **Plac wędrowców** (tabliczka, latarenki na sznurku, parasol ze stolikiem), a port przesunął się w prawo.
 Co 3–5 dni na plac przyjeżdża na **2 dni** jeden z pięciorga gości — **Kret Wiesław** (ten z kopalni), **Borsuk Bazyli**

@@ -814,13 +814,13 @@ test("wędrowni goście P5a: Plac wędrowców — gość i wóz w dniach wizyty,
   await sheet.locator(`[data-give="${LOVED[visit.who]}"]`).click();
   await expect.poll(() => petals(page, visit.who)).toBe(4);
   await farm(page, () => window.SowiaFarma.closeSheet());
-  // Wóz na placu: stuknięcie — kram gościa „Wkrótce otwarcie!” i powrót do rozmowy.
+  // Wóz na placu: stuknięcie — kram gościa (towar — P5b-1) i powrót do rozmowy.
   const kram = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "kram"));
   await farm(page, ([x]) => window.SowiaFarma.focus(x, 6), [kram.x + 1]);
   await clickTile(page, kram.x + 1, kram.y + 1);
   const stall = sheet.locator(`.farma-kram[data-kram="${visit.who}"]`);
   await expect(stall).toBeVisible();
-  await expect(stall.locator(".farma-talk-bubble")).toContainText("Wkrótce otwarcie!");
+  await expect(stall.locator(".farma-kram-list")).toBeVisible();
   await expect(stall.locator(".farma-kram-stay")).toHaveText("Na Placu wędrowców: dziś i jutro.");
   await sheet.getByRole("button", { name: "Porozmawiaj" }).click();
   await expect(talk).toBeVisible();
@@ -871,5 +871,101 @@ test("wędrowni goście P5a: Plac wędrowców — gość i wóz w dniach wizyty,
       return doc?.state ? JSON.parse(doc.state).friends?.[visit.who]?.petals : null;
     })
     .toBe(4);
+  expect(errors).toEqual([]);
+});
+
+test("kramy P5b-1: miód u Bazylego (zakup, limit, prezent), koncert Fryderyka, skup kryształów u Gabrysi, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  const visits = await farm(page, () => window.SowiaFarma.visits(3, 80));
+  const at = (who) => visits.find((visit) => visit.who === who).from;
+
+  // Bazyli: stuknięcie wozu — kram z miodem i nasionami kwiatów; „Kup” — słoik do plecaka, „zostało” mniej.
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setDay(day);
+      F.setMoney(1000);
+      F.enter("miasto");
+    },
+    at("bazyli"),
+  );
+  const kram = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "kram"));
+  await farm(page, ([x]) => window.SowiaFarma.focus(x, 6), [kram.x + 1]);
+  await clickTile(page, kram.x + 1, kram.y + 1);
+  const stall = sheet.locator('.farma-kram[data-kram="bazyli"]');
+  await expect(stall.locator(".farma-talk-bubble")).toContainText("Świeży miód od moich pszczół");
+  await expect(stall.locator(".farma-kram-money")).toHaveText("Masz: 1000 Dziupaków");
+  await expect(stall.locator('[data-kram-offer="miod"]')).toContainText("70 Dziupaków · zostało: 5");
+  await expect(stall.locator('[data-kram-offer^="nasiona:"]').first()).toBeVisible();
+  await stall.locator('[data-kram-buy="miod"]').click();
+  await expect(sheet.locator('.farma-kram [data-kram-offer="miod"]')).toContainText("zostało: 4 · w plecaku: 1");
+  expect(await farm(page, () => window.SowiaFarma.state().money)).toBe(930);
+  // Miód w prezencie (z rozmowy): lubiany — płatki.
+  await sheet.getByRole("button", { name: "Porozmawiaj" }).click();
+  await expect(sheet.locator('.farma-talk[data-friend="bazyli"]')).toBeVisible();
+  await sheet.locator('[data-give-gift="bazyli"]').click();
+  await sheet.locator('[data-give="miod"]').click();
+  await expect.poll(() => petals(page, "bazyli")).toBe(3);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Fryderyk: koncert dla dwóch rosnących rzodkiewek — raz na wizytę, rośliny dostają „muzykę” (boost).
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setDay(day);
+      for (const index of [0, 1]) F.setTile("pole", index, { t: "grzadka", plant: "rzodkiewka", age: 1, boost: 0 });
+    },
+    at("fryderyk"),
+  );
+  expect(await farm(page, () => window.SowiaFarma.kram())).toBe(true);
+  const concert = sheet.locator('[data-kram-offer="koncert"]');
+  await expect(concert).toContainText("120 Dziupaków · raz na wizytę · zagra 2 rosnącym roślinom");
+  await sheet.locator('[data-concert="fryderyk"]').click();
+  await expect(sheet.locator('[data-kram-offer="koncert"]')).toContainText("Już było");
+  await expect(sheet.locator('[data-concert="fryderyk"]')).toBeDisabled();
+  expect(
+    await farm(page, () =>
+      window.SowiaFarma.state()
+        .areas.pole.tiles.slice(0, 2)
+        .map((tile) => tile.boost),
+    ),
+  ).toEqual([1, 1]);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Gabrysia: skupuje kryształy drożej niż Flora — „Wszystkie”.
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setDay(day);
+      F.setMoney(100);
+      F.give("krysztal:rozowy", 3);
+    },
+    at("gabrysia"),
+  );
+  expect(await farm(page, () => window.SowiaFarma.kram())).toBe(true);
+  await expect(sheet.locator('[data-kram-offer="krysztal:rozowy"]')).toContainText("8 Dziupaków za sztukę · masz: 3");
+  await sheet.locator('[data-kram-sell-all="krysztal:rozowy"]').click();
+  await expect(sheet.locator(".farma-kram-list .farma-empty")).toHaveText(
+    "Nie masz w plecaku kryształów ani zamkowych skarbów.",
+  );
+  expect(await farm(page, () => window.SowiaFarma.state().money)).toBe(124);
+
+  // Zapis: kram bieżącej wizyty i miód w bazie.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).kram?.who : null;
+    })
+    .toBe("gabrysia");
   expect(errors).toEqual([]);
 });

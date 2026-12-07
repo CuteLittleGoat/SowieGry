@@ -457,6 +457,37 @@ export function paintTruffle(context) {
   shine(context, 0.38, 0.52, 0.05, 0.03, -0.4, 0.35);
 }
 
+/**
+ * Słoik miodu z kramu Borsuka Bazylego (etap P5b-1): szklany słoik z bursztynowym miodem, biała pokrywka w czerwoną
+ * kratkę przewiązana sznurkiem, etykietka z pszczółką i kropla miodu na brzegu.
+ */
+export function paintHoney(context) {
+  shadow(context, 0.5, 0.9, 0.28, 0.05);
+  roundRect(context, 0.27, 0.34, 0.46, 0.54, 0.12, "#f4a52a");
+  roundRect(context, 0.31, 0.4, 0.13, 0.4, 0.06, "#ffc95c", 0);
+  // Pokrywka w kratkę i sznurek.
+  roundRect(context, 0.23, 0.22, 0.54, 0.16, 0.06, "#ffffff");
+  context.strokeStyle = "#e8465a";
+  context.lineWidth = 0.025;
+  context.beginPath();
+  for (const x of [0.33, 0.43, 0.53, 0.63]) {
+    context.moveTo(x, 0.235);
+    context.lineTo(x, 0.365);
+  }
+  context.moveTo(0.24, 0.3);
+  context.lineTo(0.76, 0.3);
+  context.stroke();
+  roundRect(context, 0.25, 0.36, 0.5, 0.04, 0.02, "#c98d5e", LINE * 0.6);
+  // Etykietka z pszczółką.
+  roundRect(context, 0.36, 0.54, 0.28, 0.2, 0.05, "#fff6e3", LINE * 0.7);
+  ell(context, 0.5, 0.64, 0.06, 0.045, "#f4c542", LINE * 0.6);
+  ell(context, 0.5, 0.64, 0.014, 0.045, INK, 0);
+  for (const side of [-1, 1]) ell(context, 0.5 + side * 0.035, 0.6, 0.03, 0.02, "#ffffff", LINE * 0.4);
+  // Kropla miodu.
+  ell(context, 0.72, 0.44, 0.035, 0.05, "#f4a52a", LINE * 0.6);
+  shine(context, 0.35, 0.46, 0.03, 0.07, 0, 0.75);
+}
+
 /** Urządzenie z plecaka (zraszacz / strach) — ten sam rysunek co na mapie, zmniejszony do kwadratu ikony. */
 export function paintDeviceIcon(context, key) {
   context.save();
@@ -599,6 +630,7 @@ export function paintItemIcon(context, info) {
   else if (info.kind === "zraszacz" || info.kind === "strach") paintDeviceIcon(context, info.key);
   else if (info.kind === "piorko") paintFeather(context);
   else if (info.kind === "trufla") paintTruffle(context);
+  else if (info.kind === "miod") paintHoney(context);
   else return false;
   return true;
 }

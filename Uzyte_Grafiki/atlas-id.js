@@ -1286,6 +1286,7 @@ export const ATLAS_IDS = Object.freeze({
   "farma:ikona:pogoda:upal": 11569,
   "farma:ikona:pogoda:tecza": 11570,
   "farma:ikona:pogoda:snieg": 11571,
+  "farma:ikona:miod": 11572,
   "farma:mieszkaniec:klementyna": 12000,
   "farma:mieszkaniec:henio": 12001,
   "farma:mieszkaniec:pola": 12002,
@@ -1562,4 +1563,5 @@ export const ATLAS_IDS = Object.freeze({
   "farma:przyjazn:ptaszek": 14510,
   "farma:przyjazn:pytajnik": 14511,
   "farma:przyjazn:woz": 14512,
+  "farma:przyjazn:nuty": 14513,
 });

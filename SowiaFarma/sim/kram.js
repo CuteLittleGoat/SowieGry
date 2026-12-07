@@ -1,0 +1,180 @@
+// Sowia Farma — kramy wędrownych gości (etap 3, P5b-1; Analiza 9, rozdz. 10.7). Czyste funkcje na stanie.
+//
+// Co gość ma na kramie (`STALLS` w data/visitors.js), liczy się z ziarnem wizyty (`farma:<seed>:<od>:kram:<gość>`) —
+// na dwóch telefonach ten sam towar, a w każdej wizycie trochę inny:
+// - Kret Wiesław — `pick` rzeczy z listy rud i kryształów, po `stock` sztuk na wizytę;
+// - Borsuk Bazyli — miód (zawsze) i nasiona kwiatów miododajnych tej pory roku (`pick` z listy);
+// - Sowa-podróżniczka Aurora — nasiona roślin szklarni, najpierw tych, których Sówka jeszcze nie może kupić w Kozim
+//   Sklepiku (cena × `markup`);
+// - Świerszcz Fryderyk — koncert raz na wizytę: rośliny na polu i w ogrodzie „rosną z muzyką” (`boost` +1 — najbliższej
+//   podlanej nocy rosną o dzień szybciej, jak po kompoście);
+// - Sroka Gabrysia — skupuje kryształy i zamkowe skarby drożej niż Flora i targ (× `markup`).
+//
+// Zapis: `state.kram = { from, who, bought: { <klucz>: liczba }, concert }` — co Sówka kupiła w bieżącej wizycie
+// (`from` — pierwszy dzień wizyty). Nowa wizyta zaczyna kram od nowa (`kramState`).
+import { STALLS } from "../data/visitors.js";
+import { MINE_ITEMS, itemInfo } from "../data/items.js";
+import { inSeason, plantById, seedKey } from "../data/plants.js";
+import { createRng } from "../../shared/engine/rng.js";
+import { seasonOf } from "../config.js";
+import { canAdd, countOf, addTo, takeFrom } from "./bag.js";
+import { tilesOf } from "./areas.js";
+import { visitOn } from "./visitors.js";
+
+const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
+const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/** Pusty kram wizyty `visit`. */
+const fresh = (visit) => ({ from: visit.from, who: visit.who, bought: {}, concert: false });
+
+/** Normalizacja pola zapisu `kram` (state.js): zły zapis → null; nieznane pola zostają. */
+export function normalizeKram(input) {
+  if (!isObject(input) || !Number.isFinite(Number(input.from)) || typeof input.who !== "string") return null;
+  const bought = {};
+  if (isObject(input.bought))
+    for (const [key, value] of Object.entries(input.bought)) if (count(value) > 0) bought[key] = count(value);
+  return { ...input, from: count(input.from), bought, concert: input.concert === true };
+}
+
+/**
+ * Kram gościa, który jest dziś w Sowiogrodzie (w zapisie — do zakupów). Gdy w zapisie jest kram innej wizyty, zaczyna
+ * się nowy. → { from, who, bought, concert } albo null (nikogo nie ma).
+ */
+export function kramState(state) {
+  const visit = visitOn(state.seed, state.day);
+  if (!visit) return null;
+  if (!state.kram || state.kram.from !== visit.from || state.kram.who !== visit.who) state.kram = fresh(visit);
+  return state.kram;
+}
+
+/** Ile Sówka kupiła już rzeczy `key` na kramie bieżącej wizyty (bez zmiany zapisu). */
+function boughtNow(state, visit, key) {
+  const kram = state.kram;
+  if (!kram || kram.from !== visit.from || kram.who !== visit.who) return 0;
+  return count(kram.bought?.[key]);
+}
+
+/** Losowanie z ziarnem wizyty. */
+const visitRng = (state, visit) => createRng(`farma:${state.seed}:${visit.from}:kram:${visit.who}`);
+
+/** `n` różnych pozycji z listy (los z ziarnem wizyty), w kolejności listy. */
+function pickSome(rng, list, n) {
+  if (list.length <= n) return [...list];
+  const chosen = new Set(rng.shuffle(list.map((_, index) => index)).slice(0, n));
+  return list.filter((_, index) => chosen.has(index));
+}
+
+/**
+ * Towar na kramie gościa dzisiejszej wizyty. → [{ key, name, price, stock, left, kind: "item" }] (Wiesław, Bazyli,
+ * Aurora), [{ kind: "concert", price, done }] (Fryderyk) albo [{ key, name, price, have, kind: "sell" }] (Gabrysia —
+ * rzeczy z plecaka, które skupuje). Pusta lista, gdy nikogo nie ma.
+ */
+export function kramOffers(state) {
+  const visit = visitOn(state.seed, state.day);
+  if (!visit) return [];
+  const stall = STALLS[visit.who];
+  const rng = visitRng(state, visit);
+  const item = (key, price, stock) => ({
+    key,
+    name: itemInfo(key).name,
+    price,
+    stock,
+    left: Math.max(0, stock - boughtNow(state, visit, key)),
+    kind: "item",
+  });
+  if (stall.kind === "rudy")
+    return pickSome(rng, stall.goods, stall.pick).map((good) => item(good.key, good.price, good.stock));
+  if (stall.kind === "miod") {
+    const season = seasonOf(visit.from);
+    const flowers = stall.seeds.map(plantById).filter((entry) => entry && inSeason(entry, season));
+    return [
+      item(stall.honey.key, stall.honey.price, stall.honey.stock),
+      ...pickSome(rng, flowers, stall.pick).map((entry) => item(seedKey(entry), entry.seed, stall.stock)),
+    ];
+  }
+  if (stall.kind === "nasiona") {
+    const plants = stall.plants.map(plantById).filter(Boolean);
+    const locked = plants.filter((entry) => !state.town?.unlocked?.includes(entry.id));
+    const pool = locked.length >= stall.pick ? locked : plants;
+    return pickSome(rng, pool, stall.pick).map((entry) =>
+      item(seedKey(entry), Math.round((entry.seed * stall.markup) / 5) * 5, stall.stock),
+    );
+  }
+  if (stall.kind === "koncert") {
+    const kram = state.kram;
+    const done = Boolean(kram && kram.from === visit.from && kram.who === visit.who && kram.concert);
+    return [{ key: "koncert", name: stall.name, price: stall.price, kind: "concert", done }];
+  }
+  if (stall.kind === "skup")
+    return Object.keys(state.bag || {})
+      .filter((key) => countOf(state.bag, key) > 0 && stall.kinds.includes(key.split(":")[0]))
+      .filter((key) => MINE_ITEMS[key]?.sell > 0)
+      .sort()
+      .map((key) => ({
+        key,
+        name: itemInfo(key).name,
+        price: Math.ceil(MINE_ITEMS[key].sell * stall.markup),
+        have: countOf(state.bag, key),
+        kind: "sell",
+      }));
+  return [];
+}
+
+/** Zakup `n` sztuk rzeczy `key` z kramu. → { ok, key, count, price } albo { ok: false, reason }. */
+export function kramBuy(state, key, n = 1) {
+  const offer = kramOffers(state).find((entry) => entry.kind === "item" && entry.key === key);
+  if (!offer) return { ok: false, reason: "zablokowane" };
+  const amount = Math.max(1, Math.floor(n));
+  if (offer.left < amount) return { ok: false, reason: "wyprzedane" };
+  const price = offer.price * amount;
+  if (state.money < price) return { ok: false, reason: "za-malo-dziupakow" };
+  if (!canAdd(state, key, amount)) return { ok: false, reason: "pelny" };
+  const kram = kramState(state);
+  state.money -= price;
+  state.stats.spent += price;
+  addTo(state.bag, key, amount);
+  kram.bought[key] = count(kram.bought[key]) + amount;
+  return { ok: true, key, count: amount, price };
+}
+
+/** Sprzedaż `n` sztuk rzeczy `key` Gabrysi. → { ok, key, count, money } albo { ok: false, reason }. */
+export function kramSell(state, key, n = 1) {
+  const offer = kramOffers(state).find((entry) => entry.kind === "sell" && entry.key === key);
+  if (!offer) return { ok: false, reason: "zablokowane" };
+  const amount = Math.min(offer.have, Math.max(1, Math.floor(n)));
+  takeFrom(state.bag, key, amount);
+  const money = offer.price * amount;
+  state.money += money;
+  state.stats.earned += money;
+  kramState(state);
+  return { ok: true, key, count: amount, money };
+}
+
+/** Grządki, którym zagra Fryderyk: rosnące (niedojrzałe) rośliny pola i ogrodu, najwyżej `tiles`, po kolei. */
+export function concertTiles(state, tiles = STALLS.fryderyk.tiles) {
+  const found = [];
+  for (const areaId of ["pole", "ogrod"])
+    for (const tile of tilesOf(state.areas?.[areaId])) {
+      const entry = plantById(tile.plant);
+      if (entry && (tile.age || 0) < entry.days && found.length < tiles) found.push(tile);
+    }
+  return found;
+}
+
+/**
+ * Koncert Fryderyka (raz na wizytę): płaci się Dziupakami, a do `tiles` rosnących roślin pola i ogrodu dochodzi
+ * `boost` +1 (najbliższej podlanej nocy rosną o dzień szybciej). → { ok, tiles, price } albo { ok: false, reason }.
+ */
+export function concert(state) {
+  const offer = kramOffers(state).find((entry) => entry.kind === "concert");
+  if (!offer) return { ok: false, reason: "zablokowane" };
+  if (offer.done) return { ok: false, reason: "juz-dzis" };
+  const tiles = concertTiles(state);
+  if (!tiles.length) return { ok: false, reason: "nic-nie-rosnie" };
+  if (state.money < offer.price) return { ok: false, reason: "za-malo-dziupakow" };
+  state.money -= offer.price;
+  state.stats.spent += offer.price;
+  for (const tile of tiles) tile.boost = count(tile.boost) + 1;
+  kramState(state).concert = true;
+  return { ok: true, tiles: tiles.length, price: offer.price };
+}

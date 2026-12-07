@@ -1,6 +1,6 @@
 // Atlas grafik — dział 17: Sowia Farma — ikonki przyjaźni. Rysowane ikonki SVG 40 × 40 (SowiaFarma/ui/friend-icons.js)
 // z rozmów, księgi Przyjaciele, okna prezentu i podsumowania dnia: kwiatki przyjaźni, prezent, balonik, list, serduszko,
-// uśmiech, chmurka, ptaszek i znak zapytania.
+// uśmiech, chmurka, ptaszek, znak zapytania, wóz wędrowca i nutki.
 import { MAX_FLOWERS, PETALS_PER_FLOWER } from "../../SowiaFarma/data/friends.js";
 import {
   askIcon,
@@ -12,6 +12,7 @@ import {
   giftIcon,
   heartIcon,
   letterIcon,
+  noteIcon,
   smileIcon,
   wagonIcon,
 } from "../../SowiaFarma/ui/friend-icons.js";
@@ -103,6 +104,13 @@ const ICONS = [
     "Wóz z daszkiem w pomarańczowo-białe paski, drewnianą skrzynią i dwoma kołami.",
     "W podsumowaniu dnia (wędrowny gość na Placu wędrowców), w kalendarzu (dni wizyt gości), w księdze Przyjaciele i w oknie kramu.",
     wagonIcon(),
+  ],
+  [
+    "nuty",
+    "Nutki",
+    "Dwie fioletowe ósemki połączone belką, z białym błyskiem.",
+    "W oknie kramu Świerszcza Fryderyka — przy koncercie na polu.",
+    noteIcon(),
   ],
 ];
 

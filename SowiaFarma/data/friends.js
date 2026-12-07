@@ -111,7 +111,7 @@ export const GOAT_BELLS = Object.freeze({
   "dzwoneczek-podwajaczka": "#3fae6a",
 });
 // Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
-// narzędzia. W etapie 4 dojdą "danie" i "zagroda", w P5 — "miod" (rozdz. 10.8).
+// narzędzia. W etapie 4 dojdą "danie" i "zagroda" (rozdz. 10.8); od P5b-1 — "miod".
 export const GIFT_KINDS = Object.freeze([
   "plon",
   "sadzonka",
@@ -124,9 +124,14 @@ export const GIFT_KINDS = Object.freeze([
   "zamek",
   "trufla",
   "piorko",
+  // P5b-1: miód z kramu Borsuka Bazylego.
+  "miod",
 ]);
-// Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla — lubiana, gołębie piórko — nielubiane.
-export const UNIVERSAL = Object.freeze({ liked: Object.freeze(["trufla"]), disliked: Object.freeze(["piorko"]) });
+// Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla i miód (P5b-1) — lubiane, gołębie piórko — nielubiane.
+export const UNIVERSAL = Object.freeze({
+  liked: Object.freeze(["trufla", "miod"]),
+  disliked: Object.freeze(["piorko"]),
+});
 
 // Prośby przyjaciół (nagroda za 6 kwiatków, rozdz. 10.4; etap P4a): najwyżej jedna wyróżniona karteczka na tablicy
 // ogłoszeń; nowa najwcześniej `every` dni po poprzedniej, wisi `days` dni. Prosi o 1–3 sztuki rzeczy z listy ulubionych

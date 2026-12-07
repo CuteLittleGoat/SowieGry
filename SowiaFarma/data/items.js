@@ -169,6 +169,8 @@ export const FERTILIZERS = Object.freeze({
 export const SPECIALS = Object.freeze({
   piorko: { name: "Gołębie piórko", sell: 5 },
   trufla: { name: "Trufla", sell: 250 },
+  // Etap 3 (P5b-1): miód z kramu Borsuka Bazylego (prezent — lubią go wszyscy; w etapie 4 — składnik w kuchni).
+  miod: { name: "Słoik miodu", sell: 40 },
 });
 
 // Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K1): rudy (do Kuźni — nie na sprzedaż), kryształy (Kuźnia albo

@@ -9,9 +9,9 @@
 // kafelek każdej osoby — portret, kwiatki, urodziny, dzisiejsza rozmowa i prezent, odkryte gusta („?” — jeszcze nie),
 // następna nagroda, a u kózek — czy są dziś w mieście; osoby, których Sówka jeszcze nie zna (zamknięty sklep), mają
 // zarys i „Poznasz ją, gdy…”. Ikonki — rysowane SVG (ui/friend-icons.js), bez emoji. Okna jak reszta Farmy.
-// Od P5a — wędrowni goście: w rozmowie przycisk „Kram” (okno kramu — na razie „wkrótce otwarcie”), w księdze osobna
-// część „Wędrowni goście” (kiedy gość przyjedzie albo do kiedy zostanie).
-import { plural } from "../config.js";
+// Od P5a — wędrowni goście: w rozmowie przycisk „Kram” (okno kramu — od P5b-1 z towarem gościa: sim/kram.js), w księdze
+// osobna część „Wędrowni goście” (kiedy gość przyjedzie albo do kiedy zostanie).
+import { dziupaki, plural, reasonText } from "../config.js";
 import {
   FRIENDS,
   FRIEND_GENITIVE,
@@ -21,10 +21,12 @@ import {
   UNIQUE_REWARDS,
   VISITOR_IDS,
 } from "../data/friends.js";
+import { STALLS } from "../data/visitors.js";
 import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { portraitCanvas } from "../render/portraits.js";
-import { groupItems } from "../sim/bag.js";
+import { canAdd, groupItems } from "../sim/bag.js";
+import { concert, concertTiles, kramBuy, kramOffers, kramSell } from "../sim/kram.js";
 import { nextVisitOf } from "../sim/visitors.js";
 import {
   baseKey,
@@ -61,11 +63,12 @@ import {
   flowerRow,
   giftIcon,
   heartIcon,
+  noteIcon,
   smileIcon,
   wagonIcon,
 } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
-import { el } from "./sheets.js";
+import { button, el, finishRow } from "./sheets.js";
 import { SEASON_GENITIVE, birthdayDate } from "./texts.js";
 
 export { SEASON_GENITIVE };
@@ -381,7 +384,7 @@ export function createFriendSheets(ctx) {
         el(
           "p",
           "farma-empty farma-gift-empty",
-          "Nie masz w plecaku nic, co nadaje się na prezent. Prezentem może być plon, kwiat, sadzonka, łup z wyprawy, trufla albo piórko.",
+          "Nie masz w plecaku nic, co nadaje się na prezent. Prezentem może być plon, kwiat, sadzonka, łup z wyprawy, trufla, miód albo piórko.",
         ),
       );
     } else {
@@ -573,26 +576,31 @@ export function createFriendSheets(ctx) {
   }
 
   /**
-   * Kram wędrownego gościa (P5a — stuknięcie wozu na Placu wędrowców albo „Kram” w rozmowie): portret, nazwa kramu,
-   * do kiedy gość zostaje i „Wkrótce otwarcie!” (towar gości — w następnym etapie). Przyciski: „Porozmawiaj”, „Zamknij”.
+   * Kram wędrownego gościa (P5a — stuknięcie wozu na Placu wędrowców albo „Kram” w rozmowie; towar od P5b-1): portret
+   * i kwiatki, do kiedy gość zostaje, dymek gościa (`STALLS[id].greeting`), „Masz: … Dziupaków” i lista
+   * (sim/kram.js, `kramOffers`): rzeczy na sprzedaż („Kup”, „zostało N”), koncert Fryderyka („Posłuchaj”, raz na
+   * wizytę) albo skup u Gabrysi („Sprzedaj”, „Wszystkie”). Gdy gościa nie ma w mieście — „Kram jest zamknięty”.
+   * Przyciski: „Porozmawiaj”, „Zamknij”.
    */
   function kram(id) {
     const state = ctx.state();
     const friend = FRIENDS[id];
     if (!friend?.visitor) return null;
+    const stall = STALLS[id];
     const content = el("div", "farma-talk farma-kram");
     content.dataset.kram = id;
     content.append(head(state, id));
     const stay = el("p", "farma-note farma-kram-stay");
     stay.append(svgNode(wagonIcon()), el("span", "", wandererText(state, id)));
+    const here = friendHere(state, id);
     content.append(
-      el(
-        "p",
-        "farma-talk-bubble",
-        `Wkrótce otwarcie! ${friend.short} dopiero rozkłada towar. Na razie możesz porozmawiać i dać prezent.`,
-      ),
+      el("p", "farma-talk-bubble", here ? stall.greeting : `Kram jest zamknięty — ${friend.short} jest w podróży.`),
       stay,
     );
+    if (here) {
+      content.append(el("p", "farma-note farma-kram-money", `Masz: ${dziupaki(state.money)}`));
+      content.append(kramList(state, id));
+    }
     return ctx.sheets.show({
       title: friend.kram.name,
       content,
@@ -602,6 +610,110 @@ export function createFriendSheets(ctx) {
         { label: "Zamknij", onClick: (done) => done() },
       ],
     });
+  }
+
+  /** Po zakupie, sprzedaży albo koncercie: komunikat, dźwięk i odświeżone okno kramu. */
+  function kramDone(id, result, okText, sound = "zakup") {
+    if (result.ok) {
+      ctx.toast(okText);
+      ctx.play(sound);
+    } else ctx.toast(reasonText(result.reason));
+    ctx.refresh();
+    kram(id);
+  }
+
+  /** Lista towaru kramu (P5b-1). */
+  function kramList(state, id) {
+    const list = el("ul", "farma-items farma-kram-list");
+    const offers = kramOffers(state);
+    if (!offers.length)
+      list.append(
+        el(
+          "li",
+          "farma-empty",
+          id === "gabrysia" ? "Nie masz w plecaku kryształów ani zamkowych skarbów." : "Na razie nic tu nie ma.",
+        ),
+      );
+    for (const offer of offers) {
+      const item = el("li", "farma-item");
+      item.dataset.kramOffer = offer.key;
+      if (offer.kind === "concert") {
+        const tiles = concertTiles(state).length;
+        item.append(
+          svgNode(noteIcon({ big: true }), "farma-pic farma-svg"),
+          el("span", "farma-item-name", offer.name),
+          el(
+            "span",
+            "farma-price",
+            offer.done
+              ? "Już było — rośliny dziękują za muzykę!"
+              : `${dziupaki(offer.price)} · raz na wizytę · ${
+                  tiles
+                    ? `zagra ${tiles} ${plural(tiles, ["rosnącej roślinie", "rosnącym roślinom", "rosnącym roślinom"])} na polu i w ogrodzie`
+                    : "na polu i w ogrodzie nic dziś nie rośnie"
+                }`,
+          ),
+          button(
+            "Posłuchaj",
+            () =>
+              kramDone(
+                id,
+                concert(ctx.state()),
+                "Cyk-cyk! Rośliny rosną z muzyką — najbliższej podlanej nocy urosną szybciej.",
+                "lisc-zloty",
+              ),
+            { disabled: offer.done || !tiles || state.money < offer.price, data: { concert: id } },
+          ),
+        );
+      } else if (offer.kind === "sell") {
+        item.append(
+          itemPic(offer.key, ITEM_PX.gift),
+          el("span", "farma-item-name", offer.name),
+          el("span", "farma-price", `${dziupaki(offer.price)} za sztukę · masz: ${offer.have}`),
+          button(
+            "Sprzedaj",
+            () => {
+              const result = kramSell(ctx.state(), offer.key, 1);
+              kramDone(id, result, `Sprzedane: ${offer.name} — +${dziupaki(result.money || 0)}.`, "zakup");
+            },
+            { data: { kramSell: offer.key } },
+          ),
+          button(
+            "Wszystkie",
+            () => {
+              const result = kramSell(ctx.state(), offer.key, offer.have);
+              kramDone(
+                id,
+                result,
+                `Sprzedane: ${result.count || 0} × ${offer.name} — +${dziupaki(result.money || 0)}.`,
+                "zakup",
+              );
+            },
+            { disabled: offer.have < 2, data: { kramSellAll: offer.key } },
+          ),
+        );
+      } else {
+        const room = canAdd(state, offer.key, 1);
+        item.append(
+          itemPic(offer.key, ITEM_PX.gift),
+          el("span", "farma-item-name", offer.name),
+          el(
+            "span",
+            "farma-price",
+            offer.left
+              ? `${dziupaki(offer.price)} · zostało: ${offer.left}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`
+              : "Wyprzedane — wróci przy następnej wizycie",
+          ),
+          button(
+            room || !offer.left ? "Kup" : "Brak miejsca",
+            () => kramDone(id, kramBuy(ctx.state(), offer.key, 1), `Kupione: ${offer.name} — w plecaku.`),
+            { disabled: !offer.left || !room || state.money < offer.price, data: { kramBuy: offer.key } },
+          ),
+        );
+      }
+      list.append(finishRow(item));
+    }
+    return list;
   }
 
   /** Księga „Przyjaciele”: mieszkańcy w kolejności katalogu, potem wędrowni goście (P5a). */

@@ -166,6 +166,18 @@ export const wagonIcon = (options) =>
     options,
   );
 
+/** Nuty (etap P5b-1 — koncert Świerszcza Fryderyka na kramie): dwie fioletowe ósemki połączone belką. */
+export const noteIcon = (options) =>
+  iconSvg(
+    `<path d="M15 27 L15 9 L32 5 L32 23" fill="none" stroke="${K}" stroke-width="5"/>
+     <path d="M15 27 L15 9 L32 5 L32 23" fill="none" stroke="#9b6ddb" stroke-width="2.4"/>
+     <path d="M15 9 L32 5 L32 10 L15 14 Z" fill="#9b6ddb" stroke="${K}" stroke-width="2"/>
+     <ellipse cx="11" cy="28" rx="5.5" ry="4.2" transform="rotate(-20 11 28)" fill="#9b6ddb" stroke="${K}" stroke-width="2"/>
+     <ellipse cx="28" cy="24" rx="5.5" ry="4.2" transform="rotate(-20 28 24)" fill="#9b6ddb" stroke="${K}" stroke-width="2"/>
+     ${shine(9.5, 26.5, 2, 1)}${shine(26.5, 22.5, 2, 1)}`,
+    options,
+  );
+
 /** Wszystkie ikonki (testy: kontur, bez emoji). */
 export const FRIEND_ICONS = Object.freeze({
   flower: flowerIcon,
@@ -178,4 +190,5 @@ export const FRIEND_ICONS = Object.freeze({
   check: checkIcon,
   ask: askIcon,
   wagon: wagonIcon,
+  note: noteIcon,
 });
