@@ -2221,7 +2221,8 @@ po nagrodach za 10 kwiatków w Sowiej Farmie: Wózek dostawczy Bartka 11092, Kó
 konewka z kwiatkiem 11096, Hamak-chmurka 12536; 1481 — po roślinach za 10 kwiatków: Kokosowa palemka 10574–10579,
 Kryształowy kwiat 10580–10585; 1493 — po wędrownych gościach: portrety gości 12022–12026, wozy na Placu wędrowców
 12027–12031, pusty plac 12032, ikonka wozu 14512; 1495 — po kramach gości: Słoik miodu
-11572, ikonka nutek 14513):
+11572, ikonka nutek 14513; 1507 — po ozdobach wędrowców: ozdoby farmy i Sowiogrodu 11097–11102, ozdoby domu
+12537–12541, ikonka obrazka w ramce 14514):
 
 | `id` | Tytuł | Zakres ID | Plik | Grupy |
 | --- | --- | --- | --- | --- |

@@ -27,6 +27,9 @@ import { FRIEND_ICONS, noteIcon } from "../../SowiaFarma/ui/friend-icons.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 
+/** Towar kramu bez ozdób (ozdoby wędrowców — P5b-2, osobne testy w farma-ozdoby-wedrowcow). */
+const goodsOn = (state) => kramOffers(state).filter((offer) => offer.kind !== "decor");
+
 /** Farma w pierwszym dniu wizyty gościa `who` (od dnia `from`), z Dziupakami. */
 function atVisit(who, seed = "f-kramy", from = 1) {
   const state = loadState(defaultState(seed));
@@ -61,11 +64,11 @@ test("P5b-1 katalog kramów: każdy gość ma kram, towar istnieje w grze, dymki
 
 test("P5b-1 towar z ziarnem wizyty: ten sam przy ponownym pytaniu, w różnych wizytach — różny; nikogo — pusto", () => {
   const { state, visit } = atVisit("wieslaw");
-  const first = kramOffers(state);
+  const first = goodsOn(state);
   assert.equal(first.length, STALLS.wieslaw.pick);
-  assert.deepEqual(kramOffers(structuredClone(state)), first);
+  assert.deepEqual(goodsOn(structuredClone(state)), first);
   state.day = visit.to;
-  assert.deepEqual(kramOffers(state), first, "drugi dzień wizyty — ten sam towar");
+  assert.deepEqual(goodsOn(state), first, "drugi dzień wizyty — ten sam towar");
   // W 10 wizytach Wiesława towar się zmienia.
   const sets = new Set(
     visitsBetween("f-kramy", 1, 300)
@@ -73,19 +76,19 @@ test("P5b-1 towar z ziarnem wizyty: ten sam przy ponownym pytaniu, w różnych w
       .slice(0, 10)
       .map((item) => {
         state.day = item.from;
-        return kramOffers(state)
+        return goodsOn(state)
           .map((offer) => offer.key)
           .join(",");
       }),
   );
   assert.ok(sets.size > 1, "różny towar w różnych wizytach");
   state.day = visit.to + 1;
-  if (!visitsBetween("f-kramy", state.day, state.day).length) assert.deepEqual(kramOffers(state), []);
+  if (!visitsBetween("f-kramy", state.day, state.day).length) assert.deepEqual(goodsOn(state), []);
 });
 
 test("P5b-1 zakupy: Dziupaki, plecak, limit na wizytę, nowa wizyta — nowy towar; zapis `kram`", () => {
   const { state, visit } = atVisit("bazyli");
-  const [honey, ...seeds] = kramOffers(state);
+  const [honey, ...seeds] = goodsOn(state);
   assert.equal(honey.key, "miod");
   assert.ok(seeds.length >= 1 && seeds.every((offer) => offer.key.startsWith("nasiona:")));
   for (const offer of seeds) assert.equal(offer.price, plantById(offer.key.split(":")[1]).seed);
@@ -94,11 +97,11 @@ test("P5b-1 zakupy: Dziupaki, plecak, limit na wizytę, nowa wizyta — nowy tow
   assert.deepEqual([bought.ok, bought.count, bought.price], [true, 2, 2 * honey.price]);
   assert.equal(state.money, money - 2 * honey.price);
   assert.equal(state.bag.miod, 2);
-  assert.equal(kramOffers(state)[0].left, honey.stock - 2);
+  assert.equal(goodsOn(state)[0].left, honey.stock - 2);
   assert.deepEqual(state.kram, { from: visit.from, who: "bazyli", bought: { miod: 2 }, concert: false });
   assert.equal(kramBuy(state, "miod", honey.stock).reason, "wyprzedane");
   kramBuy(state, "miod", honey.stock - 2);
-  assert.equal(kramOffers(state)[0].left, 0);
+  assert.equal(goodsOn(state)[0].left, 0);
   assert.equal(kramBuy(state, "miod").reason, "wyprzedane");
   // Za mało Dziupaków, rzecz spoza kramu.
   state.money = 0;
@@ -111,7 +114,7 @@ test("P5b-1 zakupy: Dziupaki, plecak, limit na wizytę, nowa wizyta — nowy tow
   const next = nextVisitOf(state.seed, "bazyli", visit.to + 1);
   state.day = next.from;
   state.money = 10000;
-  assert.equal(kramOffers(state)[0].left, honey.stock);
+  assert.equal(goodsOn(state)[0].left, honey.stock);
   kramBuy(state, "miod");
   assert.equal(state.kram.from, next.from);
   assert.deepEqual(state.kram.bought, { miod: 1 });
@@ -119,7 +122,7 @@ test("P5b-1 zakupy: Dziupaki, plecak, limit na wizytę, nowa wizyta — nowy tow
 
 test("P5b-1 pełny plecak i normalizacja zapisu `kram`", () => {
   const { state } = atVisit("wieslaw");
-  const [offer] = kramOffers(state);
+  const [offer] = goodsOn(state);
   for (let at = 0; at < 60; at += 1) state.bag[`plon:test${at}`] = 99;
   assert.equal(kramBuy(state, offer.key).reason, "pelny");
   assert.equal(normalizeKram(null), null);
@@ -137,7 +140,7 @@ test("P5b-1 pełny plecak i normalizacja zapisu `kram`", () => {
 
 test("P5b-1 Aurora: nasiona szklarni, najpierw tych, których Kozi Sklepik jeszcze nie ma (cena × 1,5)", () => {
   const { state } = atVisit("aurora");
-  const offers = kramOffers(state);
+  const offers = goodsOn(state);
   assert.equal(offers.length, STALLS.aurora.pick);
   for (const offer of offers) {
     const plant = plantById(offer.key.split(":")[1]);
@@ -148,12 +151,12 @@ test("P5b-1 Aurora: nasiona szklarni, najpierw tych, których Kozi Sklepik jeszc
   }
   // Gdy wszystko odblokowane — dowolne nasiona szklarni.
   state.town.unlocked.push(...STALLS.aurora.plants);
-  assert.equal(kramOffers(state).length, STALLS.aurora.pick);
+  assert.equal(goodsOn(state).length, STALLS.aurora.pick);
 });
 
 test("P5b-1 koncert Fryderyka: raz na wizytę, rosnące rośliny pola i ogrodu dostają +1 dzień wzrostu", () => {
   const { state } = atVisit("fryderyk");
-  const [offer] = kramOffers(state);
+  const [offer] = goodsOn(state);
   assert.deepEqual([offer.kind, offer.done], ["concert", false]);
   // Nic nie rośnie — koncert nic nie da.
   assert.equal(concert(state).reason, "nic-nie-rosnie");
@@ -166,7 +169,7 @@ test("P5b-1 koncert Fryderyka: raz na wizytę, rosnące rośliny pola i ogrodu d
   assert.deepEqual([result.ok, result.tiles], [true, 3]);
   assert.equal(state.money, money - STALLS.fryderyk.price);
   assert.ok(tiles.slice(0, 3).every((tile) => tile.boost === 1));
-  assert.equal(kramOffers(state)[0].done, true);
+  assert.equal(goodsOn(state)[0].done, true);
   assert.equal(concert(state).reason, "juz-dzis");
   // Noc: rośliny z muzyką rosną o 2 dni.
   const { state: night } = advanceDay(state);
@@ -178,12 +181,12 @@ test("P5b-1 koncert Fryderyka: raz na wizytę, rosnące rośliny pola i ogrodu d
 
 test("P5b-1 skup u Gabrysi: kryształy i zamkowe skarby z plecaka drożej niż u Flory i na targu", () => {
   const { state } = atVisit("gabrysia");
-  assert.deepEqual(kramOffers(state), []);
+  assert.deepEqual(goodsOn(state), []);
   state.bag["krysztal:rozowy"] = 3;
   state.bag["zamek:herb"] = 1;
   state.bag["ruda:miedz"] = 5;
   state.bag["plon:salata"] = 2;
-  const offers = kramOffers(state);
+  const offers = goodsOn(state);
   assert.deepEqual(
     offers.map((offer) => offer.key),
     ["krysztal:rozowy", "zamek:herb"],

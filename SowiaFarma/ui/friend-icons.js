@@ -179,6 +179,21 @@ export const noteIcon = (options) =>
   );
 
 /** Wszystkie ikonki (testy: kontur, bez emoji). */
+/**
+ * Obrazek w drewnianej ramce (etap P5b-2 — ozdoba na kramie wędrownego kupca): niebo, zielone wzgórza i słońce,
+ * zawieszka na górze.
+ */
+export const frameIcon = (options) =>
+  iconSvg(
+    `<path d="M15 9 L20 3.5 L25 9" fill="none" stroke="${K}" stroke-width="2"/>
+     <rect x="5" y="8" width="30" height="26" rx="3" fill="#c98d5e" stroke="${K}" stroke-width="2"/>
+     <rect x="10" y="13" width="20" height="16" rx="1.5" fill="#bfe9ff" stroke="${K}" stroke-width="2"/>
+     <path d="M10 25 Q15 18 20 23 Q25 19 30 23 L30 29 L10 29 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.6"/>
+     <circle cx="24.5" cy="17.5" r="2.6" fill="#f4c542" stroke="${K}" stroke-width="1.4"/>
+     ${shine(8.5, 11.5, 2, 1)}`,
+    options,
+  );
+
 export const FRIEND_ICONS = Object.freeze({
   flower: flowerIcon,
   gift: giftIcon,
@@ -191,4 +206,5 @@ export const FRIEND_ICONS = Object.freeze({
   ask: askIcon,
   wagon: wagonIcon,
   note: noteIcon,
+  frame: frameIcon,
 });

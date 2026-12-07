@@ -317,6 +317,39 @@ const DECOR_VIEW = {
     TOWN,
   ],
   "latarnie:kwiaty": ["Kosze kwiatów zawieszone na latarniach Sowiogrodu.", { x: 13.5, y: 3.4 }, [5, 4], {}, TOWN],
+  // Etap 3 (P5b-2): ozdoby wędrownych kupców.
+  "lawka:krysztalowa": [
+    "Ławka z kryształowymi nóżkami, lawendowym oparciem, błękitnym siedziskiem i kępkami kryształów na końcach.",
+    { x: 2.6, y: 20.3 },
+    [3.6, 2.6],
+  ],
+  "rabatka:lawenda": [
+    "Rabatka fioletowej lawendy z pszczółką przy ścieżce do szklarni.",
+    { x: 10.5, y: 18.6 },
+    [3.6, 4],
+  ],
+  "wiatrowskaz:skrzypce": [
+    "Wiatrowskaz na szczycie dachu: pręt z krzyżykiem, na górze skrzypce ze smyczkiem-strzałką i fioletowa nutka.",
+    { x: house.x + house.w / 2, y: house.y + 0.6 },
+    [3.6, 3],
+  ],
+  "choragiewki:nutki": [
+    "Zielono-żółte chorągiewki z białymi nutkami nad ścieżką przez całą farmę.",
+    { x: 4.5, y: FARM.pathRows[0] },
+    [6, 3.6],
+  ],
+  "latarenki:lampiony": [
+    "Okrągłe papierowe lampiony (różowe, pomarańczowe, fioletowe) na bambusowych słupkach wzdłuż ścieżki.",
+    PATH_LOOK,
+    [6, 3.6],
+  ],
+  "lawka-port:parasol": [
+    "Ławka Sówki na pomoście pod parasolem w niebiesko-białe pasy z frędzlami.",
+    { x: TOWN.pier.x + 1.5, y: TOWN.pier.y + 0.2 },
+    [5, 3.8],
+    {},
+    TOWN,
+  ],
 };
 
 const PLACE_GROUPS = [
@@ -331,11 +364,22 @@ const SOURCE_TEXT = {
   wypluffki: "z Sowiego Butiku (Wypluffki)",
   wedrowiec: "od wędrownych kupców",
 };
+// Ozdoby wędrowców (P5b-2): czyj kram (dopełniacz).
+const KRAM_OF = {
+  wieslaw: "Kreta Wiesława",
+  bazyli: "Borsuka Bazylego",
+  aurora: "Sowy-podróżniczki Aurory",
+  fryderyk: "Świerszcza Fryderyka",
+  gabrysia: "Sroki Gabrysi",
+};
 // Ozdoby za przyjaźń (P4b-2b) — przychodzą listem i od razu stoją na farmie.
+// Ozdoby wędrowców (P5b-2) — od razu po zakupie na kramie gościa.
 const whenOf = (info) =>
   info.source === "przyjazn"
     ? `Na farmie po liście z nagrodą za ${info.hint} (można ją schować w Przytulnym Gniazdku).`
-    : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`;
+    : info.source === "wedrowiec"
+      ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
+      : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`;
 
 function decorItem(key) {
   const info = DECOR[key];

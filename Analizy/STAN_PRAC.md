@@ -53,6 +53,16 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-07 — Sowia Farma, przyjaźnie P5b-2: ozdoby wędrowców.** Pod towarem na kramie każdy wędrowny gość ma
+swoje **unikatowe ozdoby** (11 sztuk, tylko za Dziupaki): Kret Wiesław — Kryształowa ławka i Stara latarnia górnicza,
+Borsuk Bazyli — Rabatka lawendy z pszczołami i Słoiki miodu na parapecie, Aurora — Tapeta z mapą świata, Globus na
+skrzyni i Ławka z parasolem z dalekiego portu, Świerszcz Fryderyk — Wiatrowskaz-skrzypce na dachu i Chorągiewki
+z nutkami, Sroka Gabrysia — Papierowe lampiony i Dywan w orientalne wzory, a do tego co wizytę 2 ozdoby innych gości
+(„ozdoby na zmianę”). Kupiona ozdoba od razu stoi na swoim miejscu; w Przytulnym Gniazdku widać wszystkie ozdoby
+wędrowców z podpowiedzią, u kogo ich szukać, a kupione można schować i postawić z powrotem. Nowe grafiki w atlasie:
+11097–11102 (farma i port), 12537–12541 (dom), ikonka obrazka w ramce 14514. Następny etap: P5c — nagrody za 4 / 6 /
+8 / 10 kwiatków przyjaźni z gośćmi.
+
 **2026-12-07 — Sowia Farma, przyjaźnie P5b-1: kramy wędrownych gości.** Wóz gościa na Placu wędrowców ma towar
 (stuknij wóz albo „Kram” w rozmowie): **Kret Wiesław** sprzedaje rudę do Kuźni i kryształy, **Borsuk Bazyli** — nowy
 przedmiot **Słoik miodu** (prezent, który lubią wszyscy; na targu też się sprzedaje) i nasiona kwiatów tej pory roku,

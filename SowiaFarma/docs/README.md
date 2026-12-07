@@ -375,7 +375,9 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
     Wypluffki”);
   - **nagrody za przyjaźń** (od 7 grudnia 2026) — Złota konewka z kwiatkiem (od Poli) i Hamak-chmurka (od Oli); wiersz
     mówi, za co je dostać (np. „Nagroda za przyjaźń: 10 kwiatków przyjaźni z Pójdźką Polą”), a po liście — „Masz”;
-  - w przyszłości także **od wędrownych kupców**, którzy będą odwiedzać Sowiogród co kilka dni.
+  - **od wędrownych kupców** (od 7 grudnia 2026) — 11 ozdób, które kupisz za Dziupaki tylko na kramach gości na
+    Placu wędrowców; wiersz mówi, u kogo ich szukać (np. „Od wędrownych kupców: na kramie Kreta Wiesława, czasem też
+    u Sroki Gabrysi”). Więcej w rozdziale „Wędrowni goście”.
 
   Gdy ozdobę zdobędziesz, przy jej wierszu pojawi się „Masz” i przycisk **„Ustaw”**. Ozdoby z wypraw i z Butiku dają
   tyle samo Przytulności co podobne za Dziupaki.
@@ -528,7 +530,18 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   - **Świerszcz Fryderyk** — **koncert na polu** (raz na wizytę): zagra rosnącym roślinom na polu i w ogrodzie, a one
     najbliższej podlanej nocy urosną o dzień szybciej;
   - **Sroka Gabrysia** — **kupuje** od Ciebie kryształy i zamkowe skarby drożej niż Flora i targ („Sprzedaj” albo
-    „Wszystkie”). Ozdoby wędrowców — wkrótce.
+    „Wszystkie”).
+- **Ozdoby wędrowców** — pod towarem na kramie każdy gość ma swoje **unikatowe ozdoby** (tylko za Dziupaki, nie ma ich
+  w zwykłych sklepach). Kupiona ozdoba **od razu stoi na swoim miejscu**, a w **Przytulnym Gniazdku** możesz ją potem
+  schować i postawić z powrotem:
+  - **Kret Wiesław** — **Kryształowa ławka** (przy domu, 900) i **Stara latarnia górnicza** (w chatce, 700);
+  - **Borsuk Bazyli** — **Rabatka lawendy z pszczołami** (przy ścieżce do szklarni, 600) i **Słoiki miodu na
+    parapecie** (w chatce, 400);
+  - **Sowa-podróżniczka Aurora** — **Tapeta z mapą świata** (600), **Globus na skrzyni** (700) i **Ławka z parasolem
+    z dalekiego portu** (na pomoście w Sowiogrodzie, 1000);
+  - **Świerszcz Fryderyk** — **Wiatrowskaz-skrzypce na dachu** (600) i **Chorągiewki z nutkami nad ścieżką** (700);
+  - **Sroka Gabrysia** — **Papierowe lampiony przy ścieżce** (700) i **Dywan w orientalne wzory** (600), a do tego
+    **co wizytę 2 ozdoby innych gości** — jeśli coś Ci umknęło, szukaj u niej.
 - **Nagrody** — przy **2 kwiatkach** gość przysyła rano **list z prezentem** (do plecaka; gdy pełny — do skrzyni
   w domu). Kolejne nagrody (4, 6, 8 i 10 kwiatków) gość przygotowuje — **poczekają na Ciebie**, nic nie przepadnie.
 - **Księga „Przyjaciele”** ma osobną część **„Wędrowni goście”**: przy każdym widać, kiedy jest albo kiedy przyjedzie

@@ -209,6 +209,7 @@ test("F13 — balans ozdób: część za Dziupaki, część z wypraw, część z
   assert.ok(count.dziupaki >= 30, `za Dziupaki: ${count.dziupaki}`);
   assert.ok(count.walka >= 8, `z wypraw: ${count.walka}`);
   assert.ok(count.wypluffki >= 8, `z Butiku: ${count.wypluffki}`);
+  assert.ok(count.wedrowiec >= 10, `od wędrowców: ${count.wedrowiec}`);
   // Każda nagroda z wypraw jest dokładnie raz na liście nagród i ma podpowiedź; ozdoby spoza Dziupaków nie mają ceny.
   const rewards = Object.values(DECOR_REWARDS).flat();
   assert.equal(new Set(rewards).size, rewards.length);
@@ -221,14 +222,14 @@ test("F13 — balans ozdób: część za Dziupaki, część z wypraw, część z
       assert.ok(rewardHint(key).length > 5, key);
     }
     if (info.source === "wypluffki") assert.equal(DECOR_BUTIK[info.butik], key);
-    // Przytulność: nie więcej niż najlepsza ozdoba za Dziupaki w tym miejscu (+1 dla nagród z wypraw).
-    const best = Math.max(
-      0,
-      ...Object.entries(DECOR)
-        .filter(([other, entry]) => entry.slot === info.slot && decorSource(other) === "dziupaki")
-        .map(([, entry]) => entry.cozy),
+    // Przytulność: nie więcej niż najlepsza ozdoba za Dziupaki w tym miejscu (+1 dla nagród z wypraw); ozdoby
+    // wędrowców w nowych miejscach chatki (słoiki, globus — bez ozdób za Dziupaki) — najwyżej 2.
+    const cheap = Object.entries(DECOR).filter(
+      ([other, entry]) => entry.slot === info.slot && decorSource(other) === "dziupaki",
     );
-    assert.ok(info.cozy <= best + (info.source === "walka" ? 1 : 0), key);
+    const best = Math.max(0, ...cheap.map(([, entry]) => entry.cozy));
+    const limit = !cheap.length && info.source === "wedrowiec" && !info.place ? 2 : best;
+    assert.ok(info.cozy <= limit + (info.source === "walka" ? 1 : 0), key);
   }
   for (const key of rewards) assert.equal(DECOR[key].source, "walka", key);
 });

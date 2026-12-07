@@ -969,3 +969,65 @@ test("kramy P5b-1: miód u Bazylego (zakup, limit, prezent), koncert Fryderyka, 
     .toBe("gabrysia");
   expect(errors).toEqual([]);
 });
+
+test("ozdoby wędrowców P5b-2: kryształowa ławka z kramu Wiesława stoi od razu, „Masz”, Gniazdko z podpowiedzią, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  const visits = await farm(page, () => window.SowiaFarma.visits(3, 80));
+  const wieslaw = visits.find((visit) => visit.who === "wieslaw").from;
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setHearts(15);
+      F.setDay(day);
+      F.setMoney(1000);
+    },
+    wieslaw,
+  );
+  expect(await farm(page, () => window.SowiaFarma.kram())).toBe(true);
+  const stall = sheet.locator('.farma-kram[data-kram="wieslaw"]');
+  await expect(stall.locator('[data-kram-decor="wieslaw"]')).toHaveText("Ozdoby — od razu stoją na swoim miejscu");
+  const bench = stall.locator('[data-kram-offer="lawka:krysztalowa"]');
+  await expect(bench).toContainText("Kryształowa ławka");
+  await expect(bench).toContainText("900 Dziupaków · na farmie");
+  await expect(stall.locator('[data-kram-offer="lampa:gornicza"]')).toContainText("700 Dziupaków · w domu");
+  await bench.locator('[data-kram-decor="lawka:krysztalowa"]').click();
+  await expect(page.locator("[data-live]")).toContainText("Kryształowa ławka — na farmie!");
+  const bought = sheet.locator('.farma-kram [data-kram-offer="lawka:krysztalowa"]');
+  await expect(bought).toContainText("Masz · na farmie");
+  await expect(bought.locator("button")).toHaveText("Masz");
+  await expect(bought.locator("button")).toBeDisabled();
+  // Na latarnię górniczą (700) już nie starcza — 100 Dziupaków.
+  await expect(sheet.locator('.farma-kram [data-kram-decor="lampa:gornicza"]')).toBeDisabled();
+  const state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.money).toBe(100);
+  expect(state.decor.lawka).toBe("lawka:krysztalowa");
+  expect(state.decor.owned).toContain("lawka:krysztalowa");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Gniazdko: kupiona — „Masz · od wędrownych kupców” i „Zdejmij”; inne ozdoby wędrowców — podpowiedź, bez „Kup”.
+  expect(await farm(page, () => window.SowiaFarma.shop("gniazdko"))).toBe(true);
+  const owned = sheet.locator('.farma-item:has([data-buy="lawka:krysztalowa"])');
+  await expect(owned).toContainText("Masz · od wędrownych kupców");
+  await expect(owned.locator('[data-buy="lawka:krysztalowa"]')).toHaveText("Zdejmij");
+  const globe = sheet.locator('.farma-item[data-decor-source="wedrowiec"]', { hasText: "Globus na skrzyni" });
+  await expect(globe).toContainText("Od wędrownych kupców: na kramie Sowy-podróżniczki Aurory");
+  await expect(globe.locator("button")).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Zapis w bazie.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).decor?.lawka : null;
+    })
+    .toBe("lawka:krysztalowa");
+  expect(errors).toEqual([]);
+});

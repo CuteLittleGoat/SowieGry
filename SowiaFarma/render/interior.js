@@ -34,7 +34,10 @@ import {
   cloudHammock,
   crystalLamp,
   floorPattern,
+  globe,
+  honeyJars,
   lightString,
+  minerLamp,
   rugPattern,
   wallClock,
   wallpaperPattern,
@@ -53,6 +56,8 @@ export const WALLPAPERS = Object.freeze({
   // F13: z wypraw (skrzynia-zagadka) i z Sowiego Butiku.
   "tapeta:krysztalki": "#e8f4fb",
   "tapeta:galaktyka": "#2e3366",
+  // P5b-2: od Sowy-podróżniczki Aurory — morze na mapie świata.
+  "tapeta:mapa": "#cfe9f7",
 });
 const WOOD = "#d9a86c";
 const WOOD_DARK = "#b07a47";
@@ -914,6 +919,10 @@ function drawHouse(context, scene, state) {
   if (decor.dywan) rug(context, decor.dywan, 2.3, 5.2, 3.4, 1.5);
   if (decor.lampa === "lampa:dynia") pumpkinLamp(context, 2.6, 4.05);
   else if (decor.lampa === "lampa:krysztal") crystalLamp(context, 2.6, 4.05);
+  // Etap 3 (P5b-2): ozdoby wędrownych kupców — latarnia górnicza (Wiesław) i słoiki miodu na lewym końcu parapetu
+  // chatki, przed doniczkami (Bazyli).
+  else if (decor.lampa === "lampa:gornicza") minerLamp(context, 2.5, 4.05);
+  if (decor.sloiki === "sloiki:miod") honeyJars(context, 1.45, 2 + SILL_TOP);
   for (const object of scene.objects) {
     // Meble po ulepszeniu (gablota — etap K6) stoją dopiero, gdy ulepszenie jest gotowe.
     if (object.requires && !state.levels?.[object.requires]) continue;
@@ -927,6 +936,9 @@ function drawHouse(context, scene, state) {
     else if (object.kind === "showcase") fossilShowcase(context, object.x, object.y, state.fossils || []);
     else if (object.kind === "exit") exitDoor(context, object.x, object.y);
   }
+  // P5b-2: globus od Aurory stoi na wieku skrzyni.
+  const chestSpot = scene.objects.find((object) => object.kind === "chest");
+  if (decor.globus === "globus:swiat" && chestSpot) globe(context, chestSpot.x + 0.5, chestSpot.y + 0.2);
 }
 
 function drawGreenhouse(context, scene, state) {

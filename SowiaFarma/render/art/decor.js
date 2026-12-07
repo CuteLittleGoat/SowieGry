@@ -538,8 +538,15 @@ export function crystalLamp(context, x, y) {
   crystalCluster(context, x, y - 0.42, 0.34);
 }
 
-/** Tapeta F13 (x — lewy brzeg, w × h): kryształki (jasny błękit) albo galaktyka (granat, gwiazdki i planety). */
+/**
+ * Tapeta F13 (x — lewy brzeg, w × h): kryształki (jasny błękit) albo galaktyka (granat, gwiazdki i planety); P5b-2 —
+ * mapa świata (`mapWallpaper`).
+ */
 export function wallpaperPattern(context, kind, x, w, h) {
+  if (kind === "tapeta:mapa") {
+    mapWallpaper(context, x, w, h);
+    return true;
+  }
   if (kind === "tapeta:krysztalki") {
     for (let row = 0; row < h * 2; row += 1)
       for (let column = 0; column < w * 2; column += 1) {
@@ -571,8 +578,12 @@ export function wallpaperPattern(context, kind, x, w, h) {
   return false;
 }
 
-/** Dywan F13 (x, y — lewy górny róg, w × h): księżycowy z ćmą albo tęczowy (koła). → czy narysowany. */
+/**
+ * Dywan F13 (x, y — lewy górny róg, w × h): księżycowy z ćmą albo tęczowy (koła); P5b-2 — orientalny (`orientalRug`).
+ * → czy narysowany.
+ */
 export function rugPattern(context, kind, x, y, w, h) {
+  if (kind === "dywan:orientalny") return orientalRug(context, x, y, w, h);
   const cx = x + w / 2;
   const cy = y + h / 2;
   if (kind === "dywan:teczowy") {
@@ -760,4 +771,428 @@ export function cloudHammock(context, x, y, w = 2, h = 2) {
   shine(context, x + 0.95, y + 0.78, 0.14, 0.05, -0.2, 0.8);
   star(context, x + 0.3, y + 0.7, 0.06, 5, 0.45, "#fff3a8", LINE * 0.5);
   star(context, x + w - 0.3, y + 0.7, 0.06, 5, 0.45, "#fff3a8", LINE * 0.5);
+}
+
+// ---------- Etap 3 (P5b-2): ozdoby wędrownych kupców ----------
+
+/**
+ * Kryształowa ławka (od Kreta Wiesława; x, y — środek, dół nóżek; `w` — szerokość): nóżki z kryształów, lawendowe
+ * oparcie i błękitne siedzisko, kępki kryształów na końcach oparcia i biała iskierka.
+ */
+export function crystalBench(context, x, y, w = 1.4) {
+  shadow(context, x, y, w / 2, 0.08);
+  crystalShard(context, x - w / 2 + 0.16, y, 0.32, CRYSTALS[1], 0);
+  crystalShard(context, x + w / 2 - 0.16, y, 0.32, CRYSTALS[0], 0);
+  roundRect(context, x - w / 2, y - 0.64, w, 0.16, 0.06, "#c6a6ff", LINE * 0.8);
+  roundRect(context, x - w / 2, y - 0.44, w, 0.14, 0.06, "#e3d4ff", LINE * 0.8);
+  roundRect(context, x - w / 2 - 0.04, y - 0.34, w + 0.08, 0.1, 0.04, "#8fd3ff", LINE * 0.8);
+  crystalCluster(context, x - w / 2 + 0.06, y - 0.6, 0.22);
+  crystalCluster(context, x + w / 2 - 0.06, y - 0.6, 0.22, [CRYSTALS[3], CRYSTALS[0], CRYSTALS[2]]);
+  shine(context, x - w / 4, y - 0.6, 0.12, 0.025, 0, 0.7);
+  star(context, x + w / 5, y - 0.78, 0.06, 4, 0.35, "#ffffff", LINE * 0.4);
+}
+
+/**
+ * Stara latarnia górnicza (od Kreta Wiesława; x, y — podstawa stojaka): drewniany stojak z hakiem, na haku latarnia
+ * z mosiężnym daszkiem i dnem, w szybce płomyk; ciepła poświata.
+ */
+export function minerLamp(context, x, y) {
+  shadow(context, x, y + 0.02, 0.18, 0.05);
+  roundRect(context, x - 0.16, y - 0.06, 0.32, 0.07, 0.03, "#8a5a3b", LINE * 0.6);
+  roundRect(context, x - 0.03, y - 0.82, 0.06, 0.78, 0.02, "#a8743f", LINE * 0.6);
+  stroke(
+    context,
+    [
+      [x, y - 0.8],
+      [x + 0.2, y - 0.8],
+      [x + 0.2, y - 0.72],
+    ],
+    INK,
+    0.03,
+  );
+  const lx = x + 0.2;
+  const ly = y - 0.5;
+  context.fillStyle = "rgba(255, 200, 100, 0.22)";
+  context.beginPath();
+  context.arc(lx, ly, 0.42, 0, TAU);
+  context.fill();
+  ell(context, lx, ly - 0.22, 0.06, 0.04, null, LINE * 0.6);
+  roundRect(context, lx - 0.1, ly - 0.17, 0.2, 0.28, 0.04, "#fff3a8", LINE * 0.7);
+  for (const dx of [-0.1, 0.1])
+    stroke(
+      context,
+      [
+        [lx + dx, ly - 0.15],
+        [lx + dx, ly + 0.1],
+      ],
+      "#5f5870",
+      0.03,
+    );
+  ell(context, lx, ly, 0.035, 0.06, "#ff9d4d", 0);
+  ell(context, lx, ly + 0.02, 0.018, 0.03, "#fff3a8", 0);
+  roundRect(context, lx - 0.13, ly - 0.21, 0.26, 0.06, 0.03, "#c9a14a", LINE * 0.6);
+  roundRect(context, lx - 0.12, ly + 0.1, 0.24, 0.06, 0.03, "#c9a14a", LINE * 0.6);
+  shine(context, lx - 0.05, ly - 0.08, 0.02, 0.05, 0, 0.8);
+}
+
+/** Pszczółka (x, y — środek, `r` — promień tułowia): żółty tułów w paski, skrzydełka i żądełko. */
+export function bee(context, x, y, r = 0.06) {
+  for (const side of [-1, 1])
+    ell(context, x + side * r * 0.4, y - r * 1.05, r * 0.6, r * 0.4, "#e6f6ff", LINE * 0.4, side * 0.5);
+  ell(context, x, y, r * 1.3, r, "#f4c542", LINE * 0.5);
+  for (const dx of [-0.3, 0.25])
+    stroke(
+      context,
+      [
+        [x + dx * r * 2, y - r * 0.8],
+        [x + dx * r * 2, y + r * 0.8],
+      ],
+      INK,
+      r * 0.35,
+    );
+  ell(context, x + r * 1.35, y, r * 0.18, r * 0.18, INK, 0);
+}
+
+/** Rabatka lawendy z pszczołami (od Borsuka Bazylego; pas od x0 do x1 na wysokości y — dół). */
+export function lavenderBed(context, x0, x1, y) {
+  roundRect(context, x0, y - 0.32, x1 - x0, 0.3, 0.12, "#8a5a3b", LINE * 0.7);
+  for (let fx = x0 + 0.15, index = 0; fx < x1 - 0.1; fx += 0.2, index += 1) {
+    const top = y - 0.62 - (index % 2) * 0.06;
+    stroke(
+      context,
+      [
+        [fx, y - 0.26],
+        [fx, top + 0.1],
+      ],
+      "#5cb85f",
+      0.03,
+    );
+    for (let k = 0; k < 4; k += 1)
+      ell(context, fx, top + k * 0.06, 0.035, 0.03, k % 2 ? "#9b6ddb" : "#b48ce0", LINE * 0.35);
+  }
+  bee(context, (x0 + x1) / 2 + 0.12, y - 0.82, 0.05);
+}
+
+/**
+ * Słoiki miodu na parapecie (od Borsuka Bazylego; x — lewy brzeg, y — deska parapetu): dwa słoiki — bursztynowy miód,
+ * wieczko w czerwoną kratkę, biała etykietka z kropką-pszczółką.
+ */
+export function honeyJars(context, x, y) {
+  for (const [dx, h] of [
+    [0, 0.34],
+    [0.3, 0.26],
+  ]) {
+    const jx = x + dx;
+    roundRect(context, jx, y - h, 0.24, h, 0.06, "#f4a52a", LINE * 0.6);
+    roundRect(context, jx - 0.02, y - h - 0.07, 0.28, 0.08, 0.03, "#e8465a", LINE * 0.6);
+    for (const cx of [0.05, 0.15]) ell(context, jx + cx, y - h - 0.03, 0.025, 0.02, "#ffffff", 0);
+    roundRect(context, jx + 0.04, y - h * 0.62, 0.16, 0.1, 0.02, "#fffaf2", LINE * 0.4);
+    ell(context, jx + 0.12, y - h * 0.57, 0.025, 0.02, "#f4c542", 0);
+    shine(context, jx + 0.05, y - h + 0.08, 0.02, 0.05, 0, 0.7);
+  }
+}
+
+/**
+ * Globus na skrzyni (od Sowy-podróżniczki Aurory; x — środek, y — wieko skrzyni): drewniana podstawka, mosiężny
+ * półokrąg osi, niebieska kula z zielonymi lądami i biały błysk.
+ */
+export function globe(context, x, y) {
+  roundRect(context, x - 0.16, y - 0.06, 0.32, 0.07, 0.03, "#8a5a3b", LINE * 0.6);
+  roundRect(context, x - 0.03, y - 0.16, 0.06, 0.12, 0.02, "#a8743f", LINE * 0.5);
+  const gy = y - 0.42;
+  ell(context, x, gy, 0.24, 0.24, "#6ec3f4", LINE * 0.7);
+  context.save();
+  context.beginPath();
+  context.arc(x, gy, 0.23, 0, TAU);
+  context.clip();
+  ell(context, x - 0.08, gy - 0.07, 0.09, 0.07, "#7cc96a", LINE * 0.4, 0.4);
+  ell(context, x + 0.1, gy + 0.07, 0.07, 0.1, "#7cc96a", LINE * 0.4, -0.3);
+  ell(context, x - 0.12, gy + 0.13, 0.05, 0.03, "#f6e7c8", LINE * 0.4);
+  context.restore();
+  context.beginPath();
+  context.arc(x, gy, 0.3, Math.PI * 0.6, Math.PI * 1.9);
+  context.lineWidth = 0.04;
+  context.strokeStyle = "#c9a14a";
+  context.stroke();
+  shine(context, x - 0.09, gy - 0.1, 0.04, 0.07, -0.5, 0.8);
+}
+
+/** Tapeta z mapą świata (od Aurory; x — lewy brzeg, w × h): błękitne morze, lądy, przerywane trasy i róża wiatrów. */
+export function mapWallpaper(context, x, w, h) {
+  const lands = [
+    [0.9, 0.7, 0.55, 0.35, 0.3],
+    [2.3, 1.6, 0.5, 0.4, -0.4],
+    [3.3, 0.6, 0.35, 0.25, 0.2],
+  ];
+  for (let tile = 0; tile * 4 < w; tile += 1) {
+    const ox = x + tile * 4;
+    for (const [lx, ly, rx, ry, angle] of lands) {
+      if (ly > h) continue;
+      ell(context, ox + lx, ly, rx, ry, "#cfe8a9", LINE * 0.5, angle);
+      ell(context, ox + lx + rx * 0.3, ly - ry * 0.2, rx * 0.35, ry * 0.3, "#a6d38a", 0, angle);
+    }
+    context.save();
+    context.setLineDash([0.08, 0.08]);
+    context.beginPath();
+    context.moveTo(ox + 1.4, 0.9);
+    context.quadraticCurveTo(ox + 2, 0.4, ox + 2.95, 0.7);
+    context.moveTo(ox + 2.7, 1.8);
+    context.quadraticCurveTo(ox + 3.4, 2.2, ox + 4.2, 1.6);
+    context.lineWidth = 0.03;
+    context.strokeStyle = "#e8465a";
+    context.stroke();
+    context.restore();
+    if (h > 2) star(context, ox + 1.3, 2.35, 0.16, 4, 0.3, "#fffaf2", LINE * 0.5);
+  }
+}
+
+/**
+ * Parasol z dalekiego portu nad ławką (od Aurory; x — środek, y — dół drążka): kopuła w niebiesko-białe pasy
+ * z falbanką, frędzle i złota kulka na czubku.
+ */
+export function parasol(context, x, y, size = 1) {
+  const top = y - 1.25 * size;
+  stroke(
+    context,
+    [
+      [x, y],
+      [x, top],
+    ],
+    "#8a5a3b",
+    0.05 * size,
+  );
+  const r = 0.75 * size;
+  const segments = 6;
+  for (let index = 0; index < segments; index += 1) {
+    const a0 = Math.PI + (index / segments) * Math.PI;
+    const a1 = Math.PI + ((index + 1) / segments) * Math.PI;
+    poly(
+      context,
+      [
+        [x, top],
+        [x + Math.cos(a0) * r, top + 0.42 * size],
+        [x + Math.cos(a1) * r, top + 0.42 * size],
+      ],
+      index % 2 ? "#fffaf2" : "#4d9de0",
+      LINE * 0.6,
+    );
+    ell(
+      context,
+      x + Math.cos((a0 + a1) / 2) * r,
+      top + 0.44 * size,
+      (r / segments) * 0.95,
+      0.07 * size,
+      index % 2 ? "#4d9de0" : "#fffaf2",
+      LINE * 0.5,
+    );
+  }
+  for (const dx of [-0.6, 0, 0.6]) ell(context, x + dx * r, top + 0.56 * size, 0.03, 0.05, "#f4c542", LINE * 0.4);
+  ell(context, x, top - 0.04, 0.06, 0.06, "#f4c542", LINE * 0.5);
+  shine(context, x - r * 0.45, top + 0.2 * size, 0.1, 0.03, -0.4, 0.6);
+}
+
+/**
+ * Wiatrowskaz-skrzypce na kalenicy dachu (od Świerszcza Fryderyka; x, y — szczyt dachu): pręt z krzyżykiem stron
+ * świata, na górze skrzypce (pudło, gryf ze ślimakiem) i smyczek-strzałka; nutka obok.
+ */
+export function violinVane(context, x, y) {
+  stroke(
+    context,
+    [
+      [x, y],
+      [x, y - 0.8],
+    ],
+    INK,
+    0.04,
+  );
+  stroke(
+    context,
+    [
+      [x - 0.2, y - 0.32],
+      [x + 0.2, y - 0.32],
+    ],
+    INK,
+    0.03,
+  );
+  for (const dx of [-0.2, 0.2]) ell(context, x + dx, y - 0.32, 0.03, 0.03, "#f4c542", LINE * 0.4);
+  const vy = y - 0.68;
+  stroke(
+    context,
+    [
+      [x - 0.5, vy + 0.12],
+      [x + 0.45, vy + 0.12],
+    ],
+    "#8a5a3b",
+    0.025,
+  );
+  poly(
+    context,
+    [
+      [x + 0.45, vy + 0.07],
+      [x + 0.55, vy + 0.12],
+      [x + 0.45, vy + 0.17],
+    ],
+    "#f4c542",
+    LINE * 0.4,
+  );
+  ell(context, x - 0.18, vy, 0.13, 0.1, "#c98d5e", LINE * 0.6);
+  ell(context, x + 0.04, vy, 0.11, 0.085, "#c98d5e", LINE * 0.6);
+  ell(context, x - 0.07, vy, 0.04, 0.03, "#8a5a3b", 0);
+  roundRect(context, x + 0.12, vy - 0.025, 0.26, 0.05, 0.02, "#3b2f4a", 0);
+  ell(context, x + 0.41, vy, 0.04, 0.04, "#8a5a3b", LINE * 0.5);
+  shine(context, x - 0.22, vy - 0.04, 0.04, 0.02, 0, 0.7);
+  // Nutka.
+  ell(context, x + 0.28, vy - 0.24, 0.045, 0.035, "#9b6ddb", LINE * 0.4, -0.3);
+  stroke(
+    context,
+    [
+      [x + 0.32, vy - 0.24],
+      [x + 0.32, vy - 0.42],
+    ],
+    INK,
+    0.02,
+  );
+}
+
+/** Chorągiewki z nutkami (od Fryderyka; od x0 do x1 na wysokości y): zielono-żółte flagi z białą nutką na każdej. */
+export function noteBunting(context, x0, x1, y, sag = 0.3) {
+  context.beginPath();
+  context.moveTo(x0, y);
+  context.quadraticCurveTo((x0 + x1) / 2, y + sag * 2, x1, y);
+  context.lineWidth = 0.03;
+  context.strokeStyle = INK;
+  context.stroke();
+  const flags = Math.max(3, Math.round((x1 - x0) * 2));
+  for (let flag = 1; flag < flags; flag += 1) {
+    const t = flag / flags;
+    const fx = x0 + (x1 - x0) * t;
+    const fy = y + sag * 2 * 2 * t * (1 - t);
+    poly(
+      context,
+      [
+        [fx - 0.12, fy],
+        [fx + 0.12, fy],
+        [fx + 0.12, fy + 0.22],
+        [fx, fy + 0.17],
+        [fx - 0.12, fy + 0.22],
+      ],
+      flag % 2 ? "#3fae6a" : "#f4c542",
+      LINE * 0.5,
+    );
+    ell(context, fx - 0.02, fy + 0.13, 0.03, 0.022, "#ffffff", 0, -0.3);
+    stroke(
+      context,
+      [
+        [fx + 0.005, fy + 0.13],
+        [fx + 0.005, fy + 0.04],
+      ],
+      "#ffffff",
+      0.014,
+    );
+  }
+}
+
+// Kolory papierowych lampionów (różowy, pomarańczowy, fioletowy) — na zmianę wzdłuż ścieżki.
+export const PAPER_LANTERNS = Object.freeze(["#ff7a9a", "#ff9d4d", "#b48ce0"]);
+
+/**
+ * Papierowy lampion na bambusowym słupku (od Sroki Gabrysi; x, y — podstawa słupka): okrągły lampion z żeberkami,
+ * złote denka, frędzel i ciepła poświata. Kolor według kolumny (`PAPER_LANTERNS`).
+ */
+export function paperLantern(context, x, y) {
+  const color = PAPER_LANTERNS[Math.abs(Math.floor(x)) % PAPER_LANTERNS.length];
+  roundRect(context, x - 0.025, y - 0.62, 0.05, 0.62, 0.02, "#c9b26a", LINE * 0.6);
+  stroke(
+    context,
+    [
+      [x, y - 0.62],
+      [x + 0.16, y - 0.66],
+      [x + 0.16, y - 0.6],
+    ],
+    INK,
+    0.02,
+  );
+  const lx = x + 0.16;
+  const ly = y - 0.46;
+  context.fillStyle = "rgba(255, 214, 140, 0.2)";
+  context.beginPath();
+  context.arc(lx, ly, 0.3, 0, TAU);
+  context.fill();
+  ell(context, lx, ly, 0.13, 0.12, color, LINE * 0.6);
+  for (const dx of [-0.06, 0.06]) ell(context, lx + dx, ly, 0.035, 0.115, null, LINE * 0.35);
+  roundRect(context, lx - 0.06, ly - 0.15, 0.12, 0.04, 0.02, "#f4c542", LINE * 0.4);
+  roundRect(context, lx - 0.06, ly + 0.11, 0.12, 0.04, 0.02, "#f4c542", LINE * 0.4);
+  stroke(
+    context,
+    [
+      [lx, ly + 0.15],
+      [lx, ly + 0.24],
+    ],
+    color,
+    0.025,
+  );
+  shine(context, lx - 0.06, ly - 0.05, 0.02, 0.04, 0, 0.7);
+}
+
+/**
+ * Dywan w orientalne wzory (od Gabrysi; x, y — lewy górny róg, w × h): bordowy z złotą bordiurą, granatowy medalion
+ * w kształcie rombu, kwiatki w rogach i frędzle na krótszych bokach. → zawsze true.
+ */
+export function orientalRug(context, x, y, w, h) {
+  for (let fy = y + 0.12; fy < y + h - 0.05; fy += 0.12)
+    for (const [fx, dx] of [
+      [x, -0.1],
+      [x + w, 0.1],
+    ])
+      stroke(
+        context,
+        [
+          [fx, fy],
+          [fx + dx, fy],
+        ],
+        "#f6e7c8",
+        0.025,
+      );
+  roundRect(context, x, y, w, h, 0.06, "#b8434f", LINE);
+  roundRect(context, x + 0.1, y + 0.1, w - 0.2, h - 0.2, 0.04, null, LINE * 0.5);
+  context.save();
+  context.setLineDash([0.06, 0.06]);
+  roundRect(context, x + 0.17, y + 0.17, w - 0.34, h - 0.34, 0.03, null, 0);
+  context.strokeStyle = "#f4c542";
+  context.lineWidth = 0.035;
+  context.stroke();
+  context.restore();
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  poly(
+    context,
+    [
+      [cx - w * 0.28, cy],
+      [cx, cy - h * 0.3],
+      [cx + w * 0.28, cy],
+      [cx, cy + h * 0.3],
+    ],
+    "#3d4a8a",
+    LINE * 0.6,
+  );
+  poly(
+    context,
+    [
+      [cx - w * 0.14, cy],
+      [cx, cy - h * 0.15],
+      [cx + w * 0.14, cy],
+      [cx, cy + h * 0.15],
+    ],
+    "#f4c542",
+    LINE * 0.5,
+  );
+  ell(context, cx, cy, 0.05, 0.05, "#b8434f", 0);
+  for (const [dx, dy] of [
+    [0.35, 0.33],
+    [w - 0.35, 0.33],
+    [0.35, h - 0.33],
+    [w - 0.35, h - 0.33],
+  ])
+    star(context, x + dx, y + dy, 0.08, 4, 0.4, "#f6e7c8", 0);
+  return true;
 }

@@ -9,6 +9,7 @@ import {
   cloudIcon,
   flowerBody,
   flowerIcon,
+  frameIcon,
   giftIcon,
   heartIcon,
   letterIcon,
@@ -111,6 +112,13 @@ const ICONS = [
     "Dwie fioletowe ósemki połączone belką, z białym błyskiem.",
     "W oknie kramu Świerszcza Fryderyka — przy koncercie na polu.",
     noteIcon(),
+  ],
+  [
+    "obrazek",
+    "Obrazek w ramce",
+    "Drewniana ramka z zawieszką, w środku niebo, zielone wzgórza i żółte słońce.",
+    "W oknie kramu wędrownego gościa — przy każdej ozdobie na sprzedaż.",
+    frameIcon(),
   ],
 ];
 

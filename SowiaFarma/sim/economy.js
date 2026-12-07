@@ -414,7 +414,7 @@ export function shopOffers(state, shopId) {
   if (shopId === "gniazdko") {
     // Wszystkie ozdoby w grupach miejsc (dom, farma, szklarnia, Sowiogród). Za Dziupaki — z ceną („Kup”); z wypraw
     // i z Sowiego Butiku — bez ceny (F13: kupić się ich tu nie da, a gdy Sówka je ma — „Ustaw” / „Zdejmij”).
-    // Ozdoby wędrownych kupców pojawiają się dopiero, gdy Sówka je ma.
+    // Ozdoby wędrownych kupców (P5b-2) też bez ceny — z podpowiedzią, na czyim kramie są.
     const places = Object.keys(DECOR_PLACES);
     const entries = Object.entries(DECOR).sort(
       ([, a], [, b]) => places.indexOf(a.place || "dom") - places.indexOf(b.place || "dom"),
@@ -422,7 +422,7 @@ export function shopOffers(state, shopId) {
     for (const [key, info] of entries) {
       const source = decorSource(key);
       const owned = state.decor.owned.includes(key);
-      if (source === "dziupaki" ? !(info.price > 0) : source === "wedrowiec" && !owned) continue;
+      if (source === "dziupaki" && !(info.price > 0)) continue;
       offers.push({
         key,
         name: info.name,

@@ -1012,9 +1012,10 @@ za 8 kwiatków)**, **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, K
 **P4b-2c (rośliny za 10 kwiatków: Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory)** — wszystkie wyjątkowe
 nagrody za 10 kwiatków są w grze; **P5a (wędrowni goście, część 1: Plac wędrowców za Kuźnią, kalendarz wizyt z ziarnem,
 rozmowa i prezenty, list za 2 kwiatki)** i **P5b-1 (kramy gości: rudy i kryształy u Wiesława, miód i nasiona kwiatów
-u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka, skup kryształów i skarbów u Gabrysi)**. P5 podzieliłem
-na części: P5a i P5b-1 (gotowe), P5b-2 — ozdoby wędrowców (`source: "wedrowiec"`), P5c — nagrody za 4 / 6 / 8 / 10
-kwiatków od gości; następne — P5b-2. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9zb.
+u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka, skup kryształów i skarbów u Gabrysi)** i **P5b-2
+(11 ozdób wędrowców na kramach, Gabrysia co wizytę z 2 ozdobami innych gości)**. P5 podzieliłem na części: P5a, P5b-1
+i P5b-2 (gotowe), P5c — nagrody za 4 / 6 / 8 / 10 kwiatków od gości; następne — P5c. Szczegóły wdrożenia:
+`SowiaFarma/docs/Documentation.md`, rozdz. 9s–9zd.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

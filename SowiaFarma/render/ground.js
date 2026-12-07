@@ -314,7 +314,13 @@ export function drawFarmDecor(context, scene, state) {
   if (decor.latarenki) {
     const rows = [...scene.pathRows].sort((a, b) => a - b);
     // Latarenki-ćmy (F13, nagroda za pierwszą wygraną z bossem) albo zwykłe latarenki.
-    const draw = decor.latarenki === "latarenki:cmy" ? decorArt.mothLantern : lantern;
+    // P5b-2 — papierowe lampiony od Sroki Gabrysi.
+    const draw =
+      decor.latarenki === "latarenki:cmy"
+        ? decorArt.mothLantern
+        : decor.latarenki === "latarenki:lampiony"
+          ? decorArt.paperLantern
+          : lantern;
     for (let x = 1; x < scene.w; x += 3) {
       if (x >= scene.roadColumns[0] && x <= scene.roadColumns[1]) continue;
       draw(context, x + 0.5, rows[0] + 0.12);
@@ -332,21 +338,39 @@ export function drawFarmDecor(context, scene, state) {
   // Etap F12 — ozdoby farmy z Gniazdka (miejsca na wolnej trawie, z dala od pól, budynków i obiektów).
   const house = scene.buildings?.find((building) => building.id === "dom");
   const greenhouse = scene.buildings?.find((building) => building.id === "szklarnia");
-  if (decor.choragiewki) decorArt.bunting(context, 0.3, scene.w - 0.3, (scene.pathRows?.[0] ?? 14) + 0.05, 0.12);
+  // P5b-2 — chorągiewki z nutkami od Świerszcza Fryderyka.
+  if (decor.choragiewki)
+    (decor.choragiewki === "choragiewki:nutki" ? decorArt.noteBunting : decorArt.bunting)(
+      context,
+      0.3,
+      scene.w - 0.3,
+      (scene.pathRows?.[0] ?? 14) + 0.05,
+      0.12,
+    );
   if (decor.girlanda) {
     for (let x = 0; x < scene.w - 1; x += 2) {
       if (x === scene.gateX || x + 2 === scene.gateX) continue;
       decorArt.lightString(context, x + 0.1, x + 1.9, scene.fenceY + 0.35, 0.1);
     }
   }
-  if (decor.lawka) decorArt.bench(context, 2.1, 20.85);
+  // P5b-2 — kryształowa ławka od Kreta Wiesława.
+  if (decor.lawka === "lawka:krysztalowa") decorArt.crystalBench(context, 2.1, 20.85);
+  else if (decor.lawka) decorArt.bench(context, 2.1, 20.85);
   if (decor.wycieraczka && house) decorArt.doorMat(context, house.door[0] + 0.5, house.door[1] + 1.12);
   if (decor.karmnik) {
     const tree = scene.trees?.find(([tx, ty]) => tx === 0 && ty === 23) || scene.trees?.[1];
     if (tree) decorArt.birdFeeder(context, tree[0] + 0.62, tree[1] + 0.42);
   }
   if (decor.hustawka) decorArt.swing(context, 17.5, 16.75);
-  if (decor.rabatka) for (let row = 17; row <= 19; row += 1) decorArt.flowerBed(context, 10.05, 10.95, row + 0.95);
+  // P5b-2 — rabatka lawendy z pszczołami od Borsuka Bazylego.
+  if (decor.rabatka)
+    for (let row = 17; row <= 19; row += 1)
+      (decor.rabatka === "rabatka:lawenda" ? decorArt.lavenderBed : decorArt.flowerBed)(
+        context,
+        10.05,
+        10.95,
+        row + 0.95,
+      );
   if (decor.plac === "plac:fontanna") decorArt.fountain(context, 19.5, 19.95);
   else if (decor.plac === "plac:posag") decorArt.owlStatue(context, 19.5, 19.95);
   else if (decor.plac === "plac:wagonik") decorArt.mineCart(context, 19.5, 19.95);
@@ -356,6 +380,9 @@ export function drawFarmDecor(context, scene, state) {
     decorArt.goldStar(context, greenhouse.x + greenhouse.w / 2, greenhouse.y + 0.25, 0.14);
   // Etap 3 (P4b-2b): złota konewka z kwiatkiem od Poli — na trawie między domem a studnią.
   if (decor.konewka === "konewka:zlota") decorArt.goldenCan(context, 6.5, 17.92);
+  // Etap 3 (P5b-2): wiatrowskaz-skrzypce od Świerszcza Fryderyka — na szczycie dachu domu.
+  if (decor.wiatrowskaz === "wiatrowskaz:skrzypce" && house)
+    decorArt.violinVane(context, house.x + house.w / 2, house.y + 0.14);
 }
 
 // ---------- Znaczki stanu (kropelka, iskierka, „z”) ----------

@@ -22,11 +22,11 @@ import {
   VISITOR_IDS,
 } from "../data/friends.js";
 import { STALLS } from "../data/visitors.js";
-import { itemInfo } from "../data/items.js";
+import { DECOR_PLACES, itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { portraitCanvas } from "../render/portraits.js";
 import { canAdd, groupItems } from "../sim/bag.js";
-import { concert, concertTiles, kramBuy, kramOffers, kramSell } from "../sim/kram.js";
+import { concert, concertTiles, kramBuy, kramBuyDecor, kramOffers, kramSell } from "../sim/kram.js";
 import { nextVisitOf } from "../sim/visitors.js";
 import {
   baseKey,
@@ -61,6 +61,7 @@ import {
   cloudIcon,
   flowerIcon,
   flowerRow,
+  frameIcon,
   giftIcon,
   heartIcon,
   noteIcon,
@@ -579,7 +580,7 @@ export function createFriendSheets(ctx) {
    * Kram wędrownego gościa (P5a — stuknięcie wozu na Placu wędrowców albo „Kram” w rozmowie; towar od P5b-1): portret
    * i kwiatki, do kiedy gość zostaje, dymek gościa (`STALLS[id].greeting`), „Masz: … Dziupaków” i lista
    * (sim/kram.js, `kramOffers`): rzeczy na sprzedaż („Kup”, „zostało N”), koncert Fryderyka („Posłuchaj”, raz na
-   * wizytę) albo skup u Gabrysi („Sprzedaj”, „Wszystkie”). Gdy gościa nie ma w mieście — „Kram jest zamknięty”.
+   * wizytę) albo skup u Gabrysi („Sprzedaj”, „Wszystkie”), a pod nimi ozdoby gościa (P5b-2). Gdy gościa nie ma w mieście — „Kram jest zamknięty”.
    * Przyciski: „Porozmawiaj”, „Zamknij”.
    */
   function kram(id) {
@@ -622,11 +623,14 @@ export function createFriendSheets(ctx) {
     kram(id);
   }
 
-  /** Lista towaru kramu (P5b-1). */
+  /**
+   * Lista towaru kramu (P5b-1), a pod nią — ozdoby gościa (P5b-2; nagłówek „Ozdoby”, „Kup” → ozdoba od razu stoi na
+   * swoim miejscu; kupiona — „Masz”).
+   */
   function kramList(state, id) {
     const list = el("ul", "farma-items farma-kram-list");
     const offers = kramOffers(state);
-    if (!offers.length)
+    if (!offers.some((offer) => offer.kind !== "decor"))
       list.append(
         el(
           "li",
@@ -634,9 +638,41 @@ export function createFriendSheets(ctx) {
           id === "gabrysia" ? "Nie masz w plecaku kryształów ani zamkowych skarbów." : "Na razie nic tu nie ma.",
         ),
       );
+    let decorHeading = false;
     for (const offer of offers) {
       const item = el("li", "farma-item");
       item.dataset.kramOffer = offer.key;
+      if (offer.kind === "decor") {
+        if (!decorHeading) {
+          decorHeading = true;
+          const heading = el("li", "farma-shop-group", "Ozdoby — od razu stoją na swoim miejscu");
+          heading.dataset.kramDecor = id;
+          list.append(heading);
+        }
+        const where = DECOR_PLACES[offer.place] || "";
+        item.dataset.decorSource = "wedrowiec";
+        item.append(
+          svgNode(frameIcon({ big: true }), "farma-pic farma-svg"),
+          el("span", "farma-item-name", offer.name),
+          el(
+            "span",
+            "farma-price",
+            offer.owned ? `Masz · ${where.toLowerCase()}` : `${dziupaki(offer.price)} · ${where.toLowerCase()}`,
+          ),
+          button(
+            offer.owned ? "Masz" : "Kup",
+            () =>
+              kramDone(
+                id,
+                kramBuyDecor(ctx.state(), offer.key),
+                `${offer.name} — ${where.toLowerCase()}! Zmienisz to w Przytulnym Gniazdku.`,
+              ),
+            { disabled: offer.owned || state.money < offer.price, data: { kramDecor: offer.key } },
+          ),
+        );
+        list.append(finishRow(item));
+        continue;
+      }
       if (offer.kind === "concert") {
         const tiles = concertTiles(state).length;
         item.append(

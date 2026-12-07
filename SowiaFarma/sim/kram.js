@@ -9,11 +9,14 @@
 // - Świerszcz Fryderyk — koncert raz na wizytę: rośliny na polu i w ogrodzie „rosną z muzyką” (`boost` +1 — najbliższej
 //   podlanej nocy rosną o dzień szybciej, jak po kompoście);
 // - Sroka Gabrysia — skupuje kryształy i zamkowe skarby drożej niż Flora i targ (× `markup`).
+// Do tego (P5b-2) każdy gość sprzedaje swoje ozdoby (data/items.js, `source: "wedrowiec"`, `visitor`, cena `kram`),
+// a Gabrysia co wizytę także `decorPick` ozdób innych gości (los z ziarnem `farma:<seed>:<od>:ozdoby:gabrysia`).
+// Kupiona ozdoba od razu stoi na swoim miejscu (jak po zakupie w Przytulnym Gniazdku); zmienia się ją w Gniazdku.
 //
 // Zapis: `state.kram = { from, who, bought: { <klucz>: liczba }, concert }` — co Sówka kupiła w bieżącej wizycie
 // (`from` — pierwszy dzień wizyty). Nowa wizyta zaczyna kram od nowa (`kramState`).
 import { STALLS } from "../data/visitors.js";
-import { MINE_ITEMS, itemInfo } from "../data/items.js";
+import { DECOR, MINE_ITEMS, itemInfo } from "../data/items.js";
 import { inSeason, plantById, seedKey } from "../data/plants.js";
 import { createRng } from "../../shared/engine/rng.js";
 import { seasonOf } from "../config.js";
@@ -64,14 +67,47 @@ function pickSome(rng, list, n) {
   return list.filter((_, index) => chosen.has(index));
 }
 
+/** Ozdoby wędrownych kupców (P5b-2) gościa `who` — w kolejności katalogu. */
+export const visitorDecor = (who) =>
+  Object.keys(DECOR).filter((key) => DECOR[key].source === "wedrowiec" && DECOR[key].visitor === who);
+
+/**
+ * Ozdoby na kramie wizyty: własne gościa, a u Gabrysi także `decorPick` ozdób innych gości (co wizytę inne).
+ * → lista kluczy.
+ */
+export function kramDecor(state, visit) {
+  const own = visitorDecor(visit.who);
+  const pick = STALLS[visit.who]?.decorPick || 0;
+  if (!pick) return own;
+  const others = Object.keys(DECOR).filter(
+    (key) => DECOR[key].source === "wedrowiec" && DECOR[key].visitor !== visit.who,
+  );
+  const rng = createRng(`farma:${state.seed}:${visit.from}:ozdoby:${visit.who}`);
+  return [...own, ...pickSome(rng, others, pick)];
+}
+
 /**
  * Towar na kramie gościa dzisiejszej wizyty. → [{ key, name, price, stock, left, kind: "item" }] (Wiesław, Bazyli,
  * Aurora), [{ kind: "concert", price, done }] (Fryderyk) albo [{ key, name, price, have, kind: "sell" }] (Gabrysia —
- * rzeczy z plecaka, które skupuje). Pusta lista, gdy nikogo nie ma.
+ * rzeczy z plecaka, które skupuje), a na końcu ozdoby: [{ key, name, price, kind: "decor", owned, place }]. Pusta
+ * lista, gdy nikogo nie ma.
  */
 export function kramOffers(state) {
   const visit = visitOn(state.seed, state.day);
   if (!visit) return [];
+  const decor = kramDecor(state, visit).map((key) => ({
+    key,
+    name: DECOR[key].name,
+    price: DECOR[key].kram,
+    kind: "decor",
+    owned: Boolean(state.decor?.owned?.includes(key)),
+    place: DECOR[key].place || "dom",
+  }));
+  return [...goodsOf(state, visit), ...decor];
+}
+
+/** Towar kramu bez ozdób (rzeczy, koncert albo skup). */
+function goodsOf(state, visit) {
   const stall = STALLS[visit.who];
   const rng = visitRng(state, visit);
   const item = (key, price, stock) => ({
@@ -135,6 +171,23 @@ export function kramBuy(state, key, n = 1) {
   addTo(state.bag, key, amount);
   kram.bought[key] = count(kram.bought[key]) + amount;
   return { ok: true, key, count: amount, price };
+}
+
+/**
+ * Zakup ozdoby wędrownego kupca (P5b-2): Dziupaki, ozdoba trafia do posiadanych i od razu stoi na swoim miejscu.
+ * → { ok, key, price, place } albo { ok: false, reason } (`juz-jest`, `za-malo-dziupakow`, `zablokowane`).
+ */
+export function kramBuyDecor(state, key) {
+  const offer = kramOffers(state).find((entry) => entry.kind === "decor" && entry.key === key);
+  if (!offer) return { ok: false, reason: "zablokowane" };
+  if (offer.owned) return { ok: false, reason: "juz-jest" };
+  if (state.money < offer.price) return { ok: false, reason: "za-malo-dziupakow" };
+  state.money -= offer.price;
+  state.stats.spent += offer.price;
+  state.decor.owned.push(key);
+  state.decor[DECOR[key].slot] = key;
+  kramState(state);
+  return { ok: true, key, price: offer.price, place: offer.place };
 }
 
 /** Sprzedaż `n` sztuk rzeczy `key` Gabrysi. → { ok, key, count, money } albo { ok: false, reason }. */

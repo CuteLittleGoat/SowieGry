@@ -223,7 +223,9 @@ export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]
 //   rekord głębokości. Kolejność nagród jednego rodzaju = kolejność w tym katalogu (DECOR_REWARDS);
 // - "wypluffki" — z Sowiego Butiku (`price: null`, `butik` — identyfikator rzeczy w shared/meta/wypluffki.js);
 //   Farma dopisuje ją przy wejściu, gdy rzecz jest w dzienniku zakupów portfela (`kupione`);
-// - "wedrowiec" — od wędrownych kupców (etap 3, Analiza 9, rozdz. 10.7) — jeszcze żadnej;
+// - "wedrowiec" — od wędrownych kupców (etap 3, P5b-2; Analiza 9, rozdz. 10.7): kupuje się ją na kramie gościa na Placu
+//   wędrowców (`price: null` — nie w Gniazdku; `visitor` — czyj kram, `kram` — cena w Dziupakach, `hint` — podpowiedź
+//   w Gniazdku); Sroka Gabrysia ma co wizytę także 2 ozdoby innych gości (sim/kram.js);
 // - "przyjazn" — wyjątkowa nagroda za 10 kwiatków przyjaźni (etap 3, P4b-2b; `price: null`, `friend` — kto daje,
 //   `hint` — podpowiedź w Gniazdku); trafia do posiadanych z listem od przyjaciela.
 // Ozdoby za Wypluffki i z wypraw mają tyle Przytulności, co podobne za Dziupaki (bez przewagi za Wypluffki).
@@ -473,6 +475,125 @@ export const DECOR = Object.freeze({
     source: "walka",
     reward: { from: "rekord", depth: 20 },
   },
+
+  // Etap 3 (P5b-2): ozdoby wędrownych kupców — kupuje się je na kramach gości na Placu wędrowców (sim/kram.js), po
+  // dwie u każdego gościa (u Aurory trzy); Przytulność jak podobne za Dziupaki (słoiki i globus — nowe miejsca w chatce).
+  "lawka:krysztalowa": {
+    slot: "lawka",
+    name: "Kryształowa ławka",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wedrowiec",
+    visitor: "wieslaw",
+    kram: 900,
+    hint: "na kramie Kreta Wiesława, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "lampa:gornicza": {
+    slot: "lampa",
+    name: "Stara latarnia górnicza",
+    price: null,
+    cozy: 3,
+    source: "wedrowiec",
+    visitor: "wieslaw",
+    kram: 700,
+    hint: "na kramie Kreta Wiesława, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "rabatka:lawenda": {
+    slot: "rabatka",
+    name: "Rabatka lawendy z pszczołami",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wedrowiec",
+    visitor: "bazyli",
+    kram: 600,
+    hint: "na kramie Borsuka Bazylego, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "sloiki:miod": {
+    slot: "sloiki",
+    name: "Słoiki miodu na parapecie",
+    price: null,
+    cozy: 2,
+    source: "wedrowiec",
+    visitor: "bazyli",
+    kram: 400,
+    hint: "na kramie Borsuka Bazylego, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "tapeta:mapa": {
+    slot: "tapeta",
+    name: "Tapeta z mapą świata",
+    price: null,
+    cozy: 3,
+    source: "wedrowiec",
+    visitor: "aurora",
+    kram: 600,
+    hint: "na kramie Sowy-podróżniczki Aurory, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "globus:swiat": {
+    slot: "globus",
+    name: "Globus na skrzyni",
+    price: null,
+    cozy: 2,
+    source: "wedrowiec",
+    visitor: "aurora",
+    kram: 700,
+    hint: "na kramie Sowy-podróżniczki Aurory, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "lawka-port:parasol": {
+    slot: "lawka-port",
+    name: "Ławka z parasolem z dalekiego portu",
+    price: null,
+    cozy: 0,
+    place: "miasto",
+    source: "wedrowiec",
+    visitor: "aurora",
+    kram: 1000,
+    hint: "na kramie Sowy-podróżniczki Aurory, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "wiatrowskaz:skrzypce": {
+    slot: "wiatrowskaz",
+    name: "Wiatrowskaz-skrzypce na dachu",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wedrowiec",
+    visitor: "fryderyk",
+    kram: 600,
+    hint: "na kramie Świerszcza Fryderyka, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "choragiewki:nutki": {
+    slot: "choragiewki",
+    name: "Chorągiewki z nutkami nad ścieżką",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wedrowiec",
+    visitor: "fryderyk",
+    kram: 700,
+    hint: "na kramie Świerszcza Fryderyka, czasem też u Sroki Gabrysi (Plac wędrowców)",
+  },
+  "latarenki:lampiony": {
+    slot: "latarenki",
+    name: "Papierowe lampiony przy ścieżce",
+    price: null,
+    cozy: 0,
+    place: "farma",
+    source: "wedrowiec",
+    visitor: "gabrysia",
+    kram: 700,
+    hint: "na kramie Sroki Gabrysi (Plac wędrowców)",
+  },
+  "dywan:orientalny": {
+    slot: "dywan",
+    name: "Dywan w orientalne wzory",
+    price: null,
+    cozy: 2,
+    source: "wedrowiec",
+    visitor: "gabrysia",
+    kram: 600,
+    hint: "na kramie Sroki Gabrysi (Plac wędrowców)",
+  },
 });
 
 // Źródła ozdób (F13) — podpis w Przytulnym Gniazdku.
@@ -498,7 +619,7 @@ export const DECOR_REWARDS = Object.freeze({
 
 /** Podpowiedź w Gniazdku, jak zdobyć ozdobę z wypraw („Nagroda: pokonaj Ćmę Księżycową”). */
 export function rewardHint(key) {
-  if (DECOR[key]?.source === "przyjazn") return DECOR[key].hint || "";
+  if (DECOR[key]?.source === "przyjazn" || DECOR[key]?.source === "wedrowiec") return DECOR[key].hint || "";
   const reward = DECOR[key]?.reward;
   if (!reward) return "";
   if (reward.from === "boss") return "pokonaj Ćmę Księżycową";
@@ -539,6 +660,11 @@ export const DECOR_SLOTS = Object.freeze([
   "choragiewki",
   // P4b-2b — złota konewka od Poli (przy studni):
   "konewka",
+  // P5b-2 — ozdoby wędrownych kupców w nowych miejscach: wiatrowskaz na dachu domu (farma), słoiki miodu na parapecie
+  // i globus na skrzyni (chatka):
+  "wiatrowskaz",
+  "sloiki",
+  "globus",
   "rama",
   "lampki",
   "podloga",

@@ -34,7 +34,7 @@ import { cloud, goatHead } from "./art/plants.js";
 import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
-import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket } from "./art/decor.js";
+import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket, parasol } from "./art/decor.js";
 import { drawForge, forgeApron } from "./art/mine.js";
 import { drawKram, drawPlaza, drawVisitor } from "./art/visitors.js";
 
@@ -686,6 +686,9 @@ export function drawTown(context, scene, state) {
   for (const x of LAMPS) lamp(context, x + 0.5);
   // Ozdoby Sowiogrodu z Gniazdka (F12): kosze kwiatów na latarniach i ławka Sówki na pomoście.
   if (state.decor?.latarnie) for (const x of LAMPS) lampBasket(context, x + 0.5, 3.3);
+  // P5b-2: ławka z parasolem z dalekiego portu (od Sowy-podróżniczki Aurory) — parasol stoi za ławką.
+  if (state.decor?.["lawka-port"] === "lawka-port:parasol" && scene.pier)
+    parasol(context, scene.pier.x + 1.5, scene.pier.y + 0.75, 0.85);
   if (state.decor?.["lawka-port"] && scene.pier) bench(context, scene.pier.x + 1.5, scene.pier.y + 0.85, 1.3);
   for (const building of scene.buildings) {
     const need = SHOPS[building.shop]?.rank ?? 0;

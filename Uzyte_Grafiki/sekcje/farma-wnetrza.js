@@ -133,6 +133,9 @@ const DECOR_VIEW = {
   tapeta: [{ x: 4, y: 2.4 }, [8.4, 4.8]],
   dywan: [{ x: 4, y: 5.9 }, [5, 2.6]],
   lampa: [{ x: 2.6, y: 3.7 }, [2.8, 2.6]],
+  // P5b-2: słoiki miodu na parapecie i globus na skrzyni.
+  sloiki: [{ x: 2, y: 2.4 }, [3, 2.4]],
+  globus: [{ x: 7.3, y: 3.2 }, [2.6, 2.4]],
 };
 const DECOR_TEXT = {
   "spanie:lozko": "Łóżko z kołdrą i poduszką.",
@@ -154,12 +157,27 @@ const DECOR_TEXT = {
   "dywan:teczowy": "Dywan w tęczowe pasy.",
   "lampa:dynia": "Lampa w kształcie dyni.",
   "lampa:krysztal": "Lampa z kryształem.",
+  // P5b-2: ozdoby wędrownych kupców.
+  "lampa:gornicza":
+    "Drewniany stojak z hakiem, na nim stara latarnia górnicza z mosiężnym daszkiem i płomykiem w szybce.",
+  "sloiki:miod": "Dwa słoiki bursztynowego miodu z wieczkami w czerwoną kratkę na lewym końcu parapetu.",
+  "tapeta:mapa": "Błękitne ściany z mapą świata: zielone lądy, czerwone przerywane trasy i róża wiatrów.",
+  "globus:swiat": "Niebieski globus z zielonymi lądami na drewnianej podstawce — stoi na wieku skrzyni.",
+  "dywan:orientalny": "Bordowy dywan ze złotą bordiurą, granatowym rombem w środku i frędzlami.",
 };
 const SOURCE_TEXT = {
   dziupaki: "kupiona w Przytulnym Gniazdku za Dziupaki",
   walka: "nagroda z wypraw",
   wypluffki: "z Sowiego Butiku (Wypluffki)",
   wedrowiec: "od wędrownych kupców",
+};
+// Ozdoby wędrowców (P5b-2): czyj kram (dopełniacz).
+const KRAM_OF = {
+  wieslaw: "Kreta Wiesława",
+  bazyli: "Borsuka Bazylego",
+  aurora: "Sowy-podróżniczki Aurory",
+  fryderyk: "Świerszcza Fryderyka",
+  gabrysia: "Sroki Gabrysi",
 };
 
 const houseDecor = Object.keys(DECOR).filter((key) => !DECOR[key].place && DECOR_VIEW[DECOR[key].slot]);
@@ -242,7 +260,9 @@ export const SECTION = {
             ? "Na start gry (miejsce do spania w chatce)."
             : info.source === "przyjazn"
               ? `Po liście z nagrodą za ${info.hint} — gdy Sówka wybierze ją przy łóżku albo w Przytulnym Gniazdku.`
-              : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
+              : info.source === "wedrowiec"
+                ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
+                : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
           FARMA,
           inside(look, size, (state) => (state.decor[info.slot] = key)),
           { size: cardOf(size) },

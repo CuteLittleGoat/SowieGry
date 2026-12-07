@@ -197,7 +197,10 @@ export const VISITOR_UNIQUE_REWARDS = Object.freeze({
 //   cena × `markup` (w pełnych piątkach), `stock` torebek każdej.
 // - `koncert` (Fryderyk): raz na wizytę za `price` Dziupaków najwyżej `tiles` rosnących roślin pola i ogrodu dostaje
 //   „muzykę” (+1 dzień wzrostu najbliższej podlanej nocy).
-// - `skup` (Gabrysia): kupuje rzeczy rodzajów `kinds` z plecaka za cenę Flory / targu × `markup` (w górę).
+// - `skup` (Gabrysia): kupuje rzeczy rodzajów `kinds` z plecaka za cenę Flory / targu × `markup` (w górę); od P5b-2
+//   ma też co wizytę `decorPick` ozdób innych gości („ozdoby na zmianę”).
+// Ozdoby wędrownych kupców (P5b-2) są w katalogu ozdób (data/items.js, `source: "wedrowiec"`, `visitor`, `kram`) —
+// każdy gość sprzedaje swoje na kramie, obok towaru.
 export const STALLS = Object.freeze({
   wieslaw: Object.freeze({
     kind: "rudy",
@@ -248,8 +251,10 @@ export const STALLS = Object.freeze({
   }),
   gabrysia: Object.freeze({
     kind: "skup",
-    greeting: "Masz coś błyszczącego? Kryształy i zamkowe skarby kupię drożej niż ktokolwiek w Sowiogrodzie!",
+    greeting:
+      "Masz coś błyszczącego? Kryształy i zamkowe skarby kupię drożej niż ktokolwiek w Sowiogrodzie! A ozdoby mam co wizytę inne.",
     kinds: Object.freeze(["krysztal", "zamek"]),
     markup: 1.5,
+    decorPick: 2,
   }),
 });
