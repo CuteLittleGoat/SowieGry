@@ -473,6 +473,13 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     - **Kózki — dzwoneczki:** każda kózka z tablicy zamówień daje swój dzwoneczek w swoim kolorze — Sprężynka żółty,
       Tarcza niebieski, Magnes fioletowy, Turbo pomarańczowy, Podwajaczka zielony. Dzwoneczki wiszą na czerwonym
       sznurku **pod okapem Twojego domu**, a girlanda rośnie z każdym nowym dzwoneczkiem.
+    - **Henio — Rejs po zatoce:** zamiast listu przychodzi **błękitna pocztówka z Wysepki Humbaków**, a w niej
+      **3 nasiona Kokosowej palemki**. Palemka rośnie tylko w **palmiarni** (rozbudowa szklarni w Stolarni), dojrzewa
+      22 dni, a potem **co 6 dni daje 3 kokosy**. Tej rośliny nie kupisz w żadnym sklepie — dbaj o swoje nasiona
+      („Wykop” oddaje nasionko).
+    - **Flora — Kryształowy kwiat:** sadzonka kwiatu o przezroczystych, tęczowych płatkach. Posadź go w **doniczce
+      w domu** — po 14 dniach, a potem **co 6 dni** daje kwiat (Flora płaci za niego najwięcej ze wszystkich kwiatów
+      domowych), a **czasem przy zbiorze dorzuca Różowy kryształ**.
   - W księdze „Przyjaciele” przy każdej osobie widać, co już masz („Masz: List z podziękowaniem i prezentem · Zniżka
     10% — Kozi Sklepik · …”) i co czeka przy następnym progu.
 - **Pamiętaj o prezentach** (od 7 grudnia 2026) — przyjaźń trzeba podlewać jak roślinkę. Przez **tydzień** od
@@ -484,11 +491,9 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     znikają.
   - **Zniżka** (i lepsza cena u Henia), **prośby przyjaciół**, **odwiedziny** oraz pomoc **kózki-pomocnicy**
     i **wózka Bartka** działają, póki macie co najmniej 4 (zniżka), 6 (prośby), 8 (odwiedziny) albo 10 kwiatków
-    (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko”, złota konewka, Hamak-chmurka i dzwoneczki
-    zostają na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
+    (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko”, złota konewka, Hamak-chmurka, dzwoneczki,
+    Kokosowa palemka i Kryształowy kwiat zostają na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
-- **Wkrótce:** wyjątkowe nagrody za 10 kwiatków od Henia i Flory. Jeśli już je osiągnęłaś, nie przepadną — przyjdą,
-  gdy się otworzą.
 
 ## Plecak i skrzynia
 

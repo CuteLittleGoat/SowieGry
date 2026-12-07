@@ -14,7 +14,10 @@
 // - `unlock` — odblokowanie: start, sprzedaż N plonów (`sold`), Ranga Miasteczka (`rank`), poziom szklarni
 //   (`greenhouse`), palmiarnia (`palm`), akwarium (`pond`), `premium` — roślina premium: nigdy w Kozim Sklepiku,
 //   w zamówieniach ani w hicie dnia; nasiona tylko za Wypluffki (data/items.js, PREMIUM_SEEDS; prośba właściciela
-//   z 2026-11-30: „Dodaj też do sklepu jako nasiona rośliny premium "Kalafior"”);
+//   z 2026-11-30: „Dodaj też do sklepu jako nasiona rośliny premium "Kalafior"”), `friend` — roślina od przyjaciela
+//   (etap 3, P4b-2c: nasiona albo sadzonka tylko w liście za 10 kwiatków — jak premium: nigdy w sklepie, zamówieniach,
+//   prośbach ani w hicie dnia);
+// - `bonus` — dodatek przy zbiorze: `{ item, chance }` (Kryształowy kwiat — czasem Różowy kryształ, sim/actions.js);
 // - `from` — z jakich nasion roślina wyrasta, gdy nie ma własnych (Kozi kalafior — z nasion Kalafiora; „Wykop” oddaje
 //   nasiono tej rośliny);
 // - `forms` — formy do zdań „prosi o 1 marchewkę / 2 marchewki / 5 marchewek”;
@@ -41,6 +44,7 @@ function plant(id, name, place, options) {
     product: options.product ?? null,
     unlock: Object.freeze(options.unlock || { start: true }),
     from: options.from ?? null,
+    bonus: options.bonus ? Object.freeze({ ...options.bonus }) : null,
     forms: Object.freeze(options.forms),
     look: Object.freeze(options.look),
   });
@@ -571,6 +575,33 @@ export const PLANTS = Object.freeze([
     forms: ["Koziego kalafiora", "Kozie kalafiory", "Kozich kalafiorów"],
     look: { family: "koziLisc", color: "#fff6e3", accent: "#fffaf2", owl: true },
   }),
+
+  // ---------- Rośliny od przyjaciół (etap 3, P4b-2c — wyjątkowe nagrody za 10 kwiatków) ----------
+  // Kokosowa palemka: 3 nasiona w liście-pocztówce od Henia (rejs po zatoce). Rośnie w palmiarni, 3 kokosy co 6 dni
+  // (trochę lepiej niż bananowiec — nagroda). `seed` — cena umowna (do „opłacalności”), nasion nie ma w sklepie.
+  exotic("kokosowaPalemka", "Kokosowa palemka", "palma", {
+    days: 22,
+    regrow: 6,
+    seed: 400,
+    sell: 90,
+    yield: 3,
+    unlock: { friend: "henio" },
+    forms: ["kokos", "kokosy", "kokosów"],
+    look: { family: "palemka", color: "#8a5a3b", accent: "#5cb85f" },
+  }),
+  // Kryształowy kwiat: sadzonka od Flory; w doniczce w domu co 6 dni daje kwiat (najdroższy kwiat domowy — Flora
+  // płaci za kwiaty więcej), a przy co czwartym zbiorze średnio — Różowy kryształ (`bonus`).
+  house("krysztalowyKwiat", "Kryształowy kwiat", {
+    days: 14,
+    regrow: 6,
+    seed: 450,
+    sell: 240,
+    product: "kwiat",
+    unlock: { friend: "flora" },
+    bonus: { item: "krysztal:rozowy", chance: 0.25 },
+    forms: ["Kryształowy kwiat", "Kryształowe kwiaty", "Kryształowych kwiatów"],
+    look: { family: "krysztalowyKwiat", color: "#d6efff", accent: "#ffc2e2" },
+  }),
 ]);
 
 const BY_ID = new Map(PLANTS.map((entry) => [entry.id, entry]));
@@ -637,8 +668,10 @@ export function validatePlants(list = PLANTS) {
     if (!entry.look || (!entry.look.shape && !entry.look.family)) errors.push(`${entry.id}: brak rysunku`);
     if (!Array.isArray(entry.forms) || entry.forms.length !== 3) errors.push(`${entry.id}: trzy formy nazwy`);
     if (entry.from && !list.some((other) => other.id === entry.from)) errors.push(`${entry.id}: nieznane „from”`);
+    if (entry.bonus && !(entry.bonus.chance > 0 && entry.bonus.chance < 1 && entry.bonus.item))
+      errors.push(`${entry.id}: zły dodatek przy zbiorze`);
     const unlock = entry.unlock;
-    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium"];
+    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium", "friend"];
     if (!unlock || Object.keys(unlock).length !== 1 || !known.includes(Object.keys(unlock)[0])) {
       errors.push(`${entry.id}: nieznany warunek odblokowania`);
     }

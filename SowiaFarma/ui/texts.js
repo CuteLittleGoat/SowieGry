@@ -81,7 +81,9 @@ export function friendLetterCards(events) {
     cards.push({
       id: event.id,
       who: event.who,
-      title: `List od ${FRIEND_GENITIVE[event.who] || FRIENDS[event.who].short}`,
+      // Pocztówka Henia z rejsu (P4b-2c) ma własny tytuł i wygląd.
+      title: letter?.title || `List od ${FRIEND_GENITIVE[event.who] || FRIENDS[event.who].short}`,
+      postcard: Boolean(letter?.postcard),
       text: letter?.text || "Dziękuję za naszą przyjaźń!",
       sign: `— ${FRIENDS[event.who].short}`,
       gift: gift ? `W kopercie: ${gift}${LETTER_PLACE[event.where] || ""}` : "",

@@ -78,6 +78,8 @@ test("P4b-2 dane: gotowe wyjątkowe nagrody mają właściciela, list za 10 kwia
     "hamak-chmurka",
     "kowadelko",
     "kozka-pomocnica",
+    "krysztalowy-kwiat",
+    "rejs",
     "wozek",
     "zlota-konewka",
   ]);
@@ -119,8 +121,8 @@ test("P4b-2 dane: gotowe wyjątkowe nagrody mają właściciela, list za 10 kwia
   }
 });
 
-test("P4b-2 listy: 10 kwiatków — list od Klementyny, Bartka i Bogny raz; Kowadełko w Skrzyni górniczej; Henio czeka", () => {
-  const { state, events } = farm(["klementyna", "bartek", "bogna", "henio"]);
+test("P4b-2 listy: 10 kwiatków — list od Klementyny, Bartka i Bogny raz; Kowadełko w Skrzyni górniczej", () => {
+  const { state, events } = farm(["klementyna", "bartek", "bogna"]);
   const ten = events.filter((event) => event.threshold === 10);
   assert.deepEqual(
     ten.map((event) => [event.who, event.unique]),
@@ -134,11 +136,8 @@ test("P4b-2 listy: 10 kwiatków — list od Klementyny, Bartka i Bogny raz; Kowa
   assert.deepEqual(anvil.items, { "amulet:kowadelko": 1 });
   assert.equal(anvil.where, "gornicza");
   assert.equal(mineOf(state).stash["amulet:kowadelko"], 1);
-  // Rejs Henia jeszcze nie w grze — czeka „z zaległością”.
-  assert.deepEqual(
-    rewardsDue(state).map((due) => due.id),
-    ["henio:10"],
-  );
+  // Od P4b-2c wszystkie wyjątkowe nagrody są w grze — nic nie czeka.
+  assert.deepEqual(rewardsDue(state), []);
   assert.equal(friendLetters(state).length, 0, "każdy list tylko raz");
   assert.equal(mineOf(state).stash["amulet:kowadelko"], 1);
   // Karta listu: treść, „W kopercie” i co od dziś działa.
@@ -263,9 +262,7 @@ test("P4b-2 wózek i kózka na farmie: widoczne i zajmują kafelek dopiero po li
   assert.match(perksText(forge, "bogna"), /Kowadełko/);
 });
 
-test("P4b-2 zapowiedź po 10. kwiatku: list jutro (gotowe nagrody), Henio i Flora — nagroda poczeka", () => {
-  for (const id of ["klementyna", "bartek", "bogna", "pola", "ola", "sprezynka", "podwajaczka"])
+test("P4b-2 zapowiedź po 10. kwiatku: od P4b-2c u każdego — list jutro rano", () => {
+  for (const id of FRIEND_IDS)
     assert.match(thresholdNote(id, { thresholds: [10] }), /^Jutro rano list od .+ — nagroda za przyjaźń!$/, id);
-  for (const id of ["henio", "flora"])
-    assert.match(thresholdNote(id, { thresholds: [10] }), /poczeka na Ciebie, wkrótce otwarcie!$/, id);
 });

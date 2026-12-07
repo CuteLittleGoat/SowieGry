@@ -1,4 +1,5 @@
-// Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny + 2 rośliny premium (Kalafior, Kozi kalafior) z poprawnymi danymi i rysunkiem,
+// Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny + 2 rośliny premium (Kalafior, Kozi kalafior)
+// + 2 rośliny od przyjaciół (etap 3, P4b-2c: Kokosowa palemka, Kryształowy kwiat) z poprawnymi danymi i rysunkiem,
 // unikalne identyfikatory, rośliny wielokrotne z czasem odrastania, ulepszenia w kolejności (każdy poziom droższy),
 // każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy wujka z prawdziwymi prezentami.
 import assert from "node:assert/strict";
@@ -33,12 +34,24 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół, katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 55);
+  assert.equal(PLANTS.length, 57);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 23, ogrod: 10, szklarnia: 7, palma: 2, dom: 12, staw: 1 });
+  assert.deepEqual(byPlace, { pole: 23, ogrod: 10, szklarnia: 7, palma: 3, dom: 13, staw: 1 });
+  // Rośliny od przyjaciół (P4b-2c) — dopisane na samym końcu: tylko z listu za 10 kwiatków (nigdy w sklepie).
+  const friends = PLANTS.filter((entry) => entry.unlock.friend);
+  assert.deepEqual(
+    friends.map((entry) => [entry.id, entry.place, entry.unlock.friend]),
+    [
+      ["kokosowaPalemka", "palma", "henio"],
+      ["krysztalowyKwiat", "dom", "flora"],
+    ],
+  );
+  assert.deepEqual(PLANTS.slice(-2), friends);
+  assert.deepEqual(plantById("krysztalowyKwiat").bonus, { item: "krysztal:rozowy", chance: 0.25 });
+  assert.ok(validatePlants([{ ...plantById("krysztalowyKwiat"), bonus: { item: "", chance: 2 } }]).length >= 1);
   // Rośliny premium dopisane na końcu listy (identyfikatory są na zawsze): Kalafior o każdej porze roku i Kozi kalafior,
   // który nie ma własnych nasion — wyrasta z nasion Kalafiora (`from`, SURPRISES: 20% siewów), z tym samym czasem wzrostu.
   const premium = PLANTS.filter((entry) => entry.unlock.premium);
@@ -46,7 +59,7 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium, katalog bez błędów
     premium.map((entry) => entry.id),
     ["kalafior", "koziKalafior"],
   );
-  assert.deepEqual(PLANTS.slice(-2), premium);
+  assert.deepEqual(PLANTS.slice(-4, -2), premium);
   for (const entry of premium) assert.deepEqual([...entry.seasons], SEASONS, entry.id);
   assert.equal(plantById("koziKalafior").from, "kalafior");
   assert.equal(plantById("kalafior").from, null);

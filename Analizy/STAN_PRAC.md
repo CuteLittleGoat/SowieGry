@@ -53,6 +53,17 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-07 — Sowia Farma, przyjaźnie P4b-2c: rośliny za 10 kwiatków — komplet wyjątkowych nagród.**
+**Henio — Rejs po zatoce:** zamiast listu przychodzi błękitna pocztówka z Wysepki Humbaków, a w niej 3 nasiona nowej
+rośliny **Kokosowa palemka** (rośnie tylko w palmiarni, dojrzewa 22 dni, potem co 6 dni daje 3 kokosy).
+**Flora — Kryształowy kwiat:** sadzonka nowego kwiatu domowego o przezroczystych, tęczowych płatkach-kryształkach
+(doniczka w domu, 14 dni, potem co 6 dni kwiat — najdroższy z kwiatów domowych; przy co czwartym zbiorze średnio
+dorzuca Różowy kryształ). Obie rośliny są tylko z listów — nie ma ich w sklepach, zamówieniach, prośbach ani w hicie
+dnia; „Wykop” oddaje nasionko / sadzonkę. Nie ma osobnej sceny rejsu — jest pocztówka w Poranku. Od teraz każdy
+przyjaciel ma swoją nagrodę za 10 kwiatków w grze, więc przy 10. kwiatku zawsze pojawia się „Jutro rano list od …”.
+Nowe grafiki w atlasie (dział roślin): Kokosowa palemka — etapy 1–4, nasiona, kokos (ID 10574–10579), Kryształowy
+kwiat — etapy 1–4, sadzonka, kwiat (ID 10580–10585). Następny etap: P5 — wędrowni goście.
+
 **2026-12-07 — Złota różdżka (ID 14023) ma złoty trzonek** (Twoja decyzja: „Popraw”). Wyglądała jak Różdżka
 z gałązki (ID 14012), bo obie miały brązowy patyczek i złotą gwiazdkę. Teraz kute różdżki z Kuźni mają trzonek
 z metalu swojego poziomu z białym błyskiem: miedziana — miedziany, srebrna — srebrny, złota — złoty, tęczowa —

@@ -315,7 +315,7 @@ export function createSheets(ctx) {
       content.append(card);
     }
     for (const letter of friendLetterCards(events)) {
-      const card = el("article", "farma-letter is-friend");
+      const card = el("article", `farma-letter is-friend${letter.postcard ? " is-postcard" : ""}`);
       card.dataset.friendLetter = letter.id;
       const title = el("h3", "farma-letter-title");
       title.append(svgSpan(letterIcon()), el("span", "", letter.title));

@@ -75,11 +75,20 @@ export const UNIQUE_READY = Object.freeze([
   "dzwoneczek-magnes",
   "dzwoneczek-turbo",
   "dzwoneczek-podwajaczka",
+  // P4b-2c — rośliny:
+  "rejs",
+  "krysztalowy-kwiat",
 ]);
 // Kózka-pomocnica (nagroda Klementyny): co rano zbiera dojrzałe plony z najwyżej `beds` grządek pola do skrzyni w domu.
 export const HELPER_GOAT = Object.freeze({ beds: 6 });
 // Rzeczy z wyjątkowych nagród — do Skrzyni górniczej (Kowadełko: amulet +1 do obrażeń, data/mine.js).
 export const UNIQUE_ITEMS = Object.freeze({ kowadelko: Object.freeze({ "amulet:kowadelko": 1 }) });
+// Rośliny z wyjątkowych nagród (P4b-2c) — do plecaka (pełny — do skrzyni w domu): 3 nasiona Kokosowej palemki
+// z rejsu Henia (palmiarnia) i sadzonka Kryształowego kwiatu od Flory (doniczka w domu). Tylko w tych listach.
+export const UNIQUE_PLANTS = Object.freeze({
+  rejs: Object.freeze({ "nasiona:kokosowaPalemka": 3 }),
+  "krysztalowy-kwiat": Object.freeze({ "sadzonka:krysztalowyKwiat": 1 }),
+});
 // Ozdoby z wyjątkowych nagród (P4b-2b) — klucze DECOR (data/items.js). Z listem trafiają do posiadanych ozdób;
 // złota konewka od razu stoi przy studni (gdy miejsce jest puste), Hamak-chmurkę wybiera się przy spaniu.
 export const UNIQUE_DECOR = Object.freeze({

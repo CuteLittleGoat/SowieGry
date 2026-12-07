@@ -385,6 +385,17 @@ const TEN_LETTERS = Object.freeze({
     text: "Sówko! Wykułam Ci amulet — małe kowadełko na szczęście. Z nim każde uderzenie jest mocniejsze. BRZDĘK!",
     gain: "Amulet „Kowadełko”: +1 do obrażeń na wyprawach, dla każdej klasy — załóż go w Skrzyni górniczej.",
   }),
+  // P4b-2c — rośliny (list Henia to pocztówka z rejsu: `postcard`, własny tytuł):
+  henio: Object.freeze({
+    postcard: true,
+    title: "Pocztówka od Henia — Wysepka Humbaków",
+    text: "Ahoj, Sówko! Pozdrowienia z rejsu po zatoce — opłynąłem całą Wysepkę Humbaków! Na plaży rosną tam Kokosowe palemki. Przywiozłem Ci 3 nasiona — posadź je w palmiarni. Plusk!",
+    gain: "Od dziś: Kokosowa palemka — rośnie w palmiarni (rozbudowa szklarni w Stolarni) i co 6 dni daje 3 kokosy.",
+  }),
+  flora: Object.freeze({
+    text: "Kochana Sówko! Wyhodowałam dla Ciebie coś wyjątkowego — Kryształowy kwiat. Jego przezroczyste płatki mienią się wszystkimi kolorami tęczy. Posadź go w doniczce w domu!",
+    gain: "Od dziś: Kryształowy kwiat — w doniczce w domu co 6 dni daje kwiat (najdroższy z kwiatów domowych), a czasem przy zbiorze także Różowy kryształ.",
+  }),
   // P4b-2b — ozdoby:
   pola: Object.freeze({
     text: "Stuk-puk, Sówko! Wypolerowałam dla Ciebie złotą konewkę i posadziłam w niej kwiatek. Postawiłam ją przy studni — niech wszyscy widzą, czyja to farma!",

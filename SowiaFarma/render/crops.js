@@ -32,7 +32,12 @@ export const FAMILIES = Object.freeze([
   "koziLisc",
   "humbakowiec",
   "pisklecePaki",
+  // Etap 3 (P4b-2c) — rośliny od przyjaciół:
+  "palemka",
+  "krysztalowyKwiat",
 ]);
+// Kryształowy kwiat: płatki w pięciu pastelowych odcieniach (przezroczyste — „mienią się kolorami”).
+const CRYSTAL_PETALS = Object.freeze(["#d6efff", "#ffd6ec", "#e6dcff", "#d8fff0", "#fff3c4"]);
 // Rośliny w stylu ulubionym przez gracza mrugają (co ok. 4,2 s przez 0,15 s — jak Sowi storczyk w Ogrodach).
 export const blinking = (time, offset = 0) => (((time + offset) % 4.2) + 4.2) % 4.2 < 0.15;
 
@@ -312,6 +317,112 @@ const FAMILY_DRAW = {
       context.quadraticCurveTo(x - u * 0.1, base - u * 0.55, x - u * 0.18, base - u * 0.45);
       context.moveTo(x, base - u * 0.2);
       context.quadraticCurveTo(x + u * 0.1, base - u * 0.55, x + u * 0.18, base - u * 0.45);
+      context.stroke();
+    }
+  },
+  // Kokosowa palemka (P4b-2c, od Henia): wygięty pień w słoje, pióropusz liści, od etapu 3 — kokosy pod liśćmi.
+  palemka(context, x, base, u, g, stage, look) {
+    const height = u * (0.3 + 0.62 * g);
+    const lean = u * 0.12 * g;
+    const top = { x: x + lean, y: base - height };
+    const trunk = () => {
+      context.beginPath();
+      context.moveTo(x, base);
+      context.quadraticCurveTo(x - lean * 0.4, base - height * 0.55, top.x, top.y);
+    };
+    line(context, u * 0.11);
+    trunk();
+    context.stroke();
+    line(context, u * 0.075, "#c98d5e");
+    trunk();
+    context.stroke();
+    // Słoje pnia.
+    line(context, u * 0.018, "#8a5a3b");
+    context.beginPath();
+    for (let step = 1; step < 5; step += 1) {
+      const t = step / 5;
+      const px = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * (x - lean * 0.4) + t * t * top.x;
+      const py = (1 - t) * (1 - t) * base + 2 * (1 - t) * t * (base - height * 0.55) + t * t * top.y;
+      context.moveTo(px - u * 0.035, py);
+      context.lineTo(px + u * 0.035, py - u * 0.01);
+    }
+    context.stroke();
+    const fronds = Math.min(6, 2 + stage);
+    const length = u * (0.16 + 0.36 * g);
+    // Liście rozchylone na boki i lekko w dół (pióropusz) — żaden nie sterczy prosto w górę.
+    for (let index = 0; index < fronds; index += 1) {
+      const side = index % 2 ? 1 : -1;
+      const angle = side * (0.55 + Math.floor(index / 2) * 0.55);
+      leaf(context, top.x, top.y, length, u * 0.08, angle, look.accent, u * 0.02);
+    }
+    if (stage < 3) return;
+    const nuts = stage === 4 ? 3 : 2;
+    for (let index = 0; index < nuts; index += 1) {
+      const dx = (index - (nuts - 1) / 2) * u * 0.1;
+      blob(context, top.x + dx, top.y + u * 0.07, u * 0.065, u * 0.06, look.color, u * 0.02);
+      blob(context, top.x + dx - u * 0.02, top.y + u * 0.05, u * 0.015, u * 0.012, "rgba(255, 255, 255, 0.8)", 0);
+    }
+  },
+  // Kryształowy kwiat (P4b-2c, od Flory): łodyżka z dwoma listkami, pąk-kryształek, kwiat z pięciu przezroczystych
+  // płatków-kryształków w różnych kolorach, różowy klejnot w środku; gotowy — iskierka.
+  krysztalowyKwiat(context, x, base, u, g, stage, look) {
+    const height = u * (0.2 + 0.55 * g);
+    line(context, u * 0.04, "#3fae6a");
+    context.beginPath();
+    context.moveTo(x, base);
+    context.lineTo(x, base - height);
+    context.stroke();
+    for (const side of [-1, 1])
+      leaf(context, x, base - height * 0.3, u * 0.2, u * 0.06, side * 1.1, "#a6e8c9", u * 0.02);
+    const gem = (gx, gy, r, angle, fill) => {
+      context.save();
+      context.translate(gx, gy);
+      context.rotate(angle);
+      context.beginPath();
+      context.moveTo(0, -r);
+      context.lineTo(r * 0.55, 0);
+      context.lineTo(0, r * 0.7);
+      context.lineTo(-r * 0.55, 0);
+      context.closePath();
+      context.globalAlpha = 0.85;
+      context.fillStyle = fill;
+      context.fill();
+      context.globalAlpha = 1;
+      line(context, u * 0.018);
+      context.stroke();
+      // Szlif — biała kreska.
+      line(context, u * 0.012, "rgba(255, 255, 255, 0.9)");
+      context.beginPath();
+      context.moveTo(-r * 0.2, -r * 0.55);
+      context.lineTo(r * 0.15, -r * 0.1);
+      context.stroke();
+      context.restore();
+    };
+    if (stage < 2) return;
+    const cy = base - height;
+    if (stage === 2) {
+      gem(x, cy - u * 0.04, u * 0.09, 0, look.color);
+      return;
+    }
+    const r = u * (stage === 4 ? 0.15 : 0.11);
+    for (let index = 0; index < 5; index += 1) {
+      const angle = (index / 5) * TAU;
+      gem(x + Math.sin(angle) * r * 0.75, cy - Math.cos(angle) * r * 0.75, r, angle, CRYSTAL_PETALS[index]);
+    }
+    blob(context, x, cy, r * 0.3, r * 0.3, look.accent, u * 0.018);
+    blob(context, x - r * 0.1, cy - r * 0.1, r * 0.08, r * 0.08, "#ffffff", 0);
+    if (stage === 4) {
+      // Iskierka obok kwiatu.
+      context.beginPath();
+      for (let index = 0; index < 8; index += 1) {
+        const a = (index / 8) * TAU;
+        const rr = index % 2 ? u * 0.018 : u * 0.05;
+        context.lineTo(x + r * 1.5 + Math.cos(a) * rr, cy - r * 1.2 + Math.sin(a) * rr);
+      }
+      context.closePath();
+      context.fillStyle = "#fff3a8";
+      context.fill();
+      line(context, u * 0.012);
       context.stroke();
     }
   },

@@ -1497,6 +1497,15 @@ button.farma-chip {
   box-shadow: inset 0 0 0 2px #ff9fb2;
 }
 
+/* Etap 3, P4b-2c — pocztówka od Henia z rejsu po zatoce: błękitna, z przerywaną ramką jak znaczek. */
+.farma-letter.is-friend.is-postcard {
+  background: #eef8ff;
+  box-shadow:
+    inset 0 0 0 2px #4d9de0,
+    inset 0 0 0 5px #eef8ff,
+    inset 0 0 0 6px #9fd0f0;
+}
+
 .farma-letter-title {
   display: flex;
   gap: 6px;

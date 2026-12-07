@@ -693,3 +693,73 @@ test("nagrody za 10 kwiatków P4b-2b: złota konewka przy studni, Hamak-chmurka 
   expect(saved.friends.sprezynka.got).toContain("sprezynka:10");
   expect(errors).toEqual([]);
 });
+
+test("nagrody za 10 kwiatków P4b-2c: pocztówka Henia z nasionami palemki, Kryształowy kwiat od Flory rośnie w doniczce", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(40);
+    F.setDay(41);
+    for (const id of ["henio", "flora"]) F.befriend(id, 50);
+    F.setPests({ pigeons: [], boars: null });
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  const postcard = sheet.locator('.farma-letter.is-postcard[data-friend-letter="henio:10"]');
+  await expect(postcard.locator(".farma-letter-title")).toHaveText("Pocztówka od Henia — Wysepka Humbaków");
+  await expect(postcard).toContainText("W kopercie: 3 ×");
+  await expect(postcard.locator(".farma-letter-gain")).toContainText("Kokosowa palemka — rośnie w palmiarni");
+  await expect(sheet.locator('[data-friend-letter="flora:10"] .farma-letter-gain')).toContainText(
+    "Kryształowy kwiat — w doniczce w domu co 6 dni daje kwiat",
+  );
+  await expect(sheet.locator('.farma-letter.is-postcard[data-friend-letter="flora:10"]')).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.bag["nasiona:kokosowaPalemka"]).toBe(3);
+  expect(after.bag["sadzonka:krysztalowyKwiat"]).toBe(1);
+
+  // Dom: sadzonka na pasku, stuknięcie wolnej doniczki — Kryształowy kwiat rośnie; dojrzały — zbiór kwiatu.
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  const pot = await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.pick("sadzonka:krysztalowyKwiat");
+    const tile = F.areaTile("dom", 1);
+    F.focus(tile.x, tile.y + 1);
+    return tile;
+  });
+  await clickTile(page, pot.x, pot.y);
+  await expect
+    .poll(() => farm(page, () => window.SowiaFarma.state().areas.dom.slots[1].plant))
+    .toBe("krysztalowyKwiat");
+  await farm(page, () => window.SowiaFarma.setTile("dom", 1, { age: 14 }));
+  await clickTile(page, pot.x, pot.y);
+  await expect
+    .poll(() => farm(page, () => window.SowiaFarma.state().bag["plon:krysztalowyKwiat"] || 0))
+    .toBeGreaterThan(0);
+
+  // Księga i zapis w bazie.
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  await expect(sheet.locator('[data-friend="henio"] .farma-friend-perks')).toContainText(
+    "Rejs po zatoce i Kokosowa palemka",
+  );
+  await expect(sheet.locator('[data-friend="flora"] .farma-friend-perks')).toContainText(
+    "Kryształowy kwiat w doniczce",
+  );
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).areas?.dom?.slots?.[1]?.plant : null;
+    })
+    .toBe("krysztalowyKwiat");
+  const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
+  expect(saved.bag["nasiona:kokosowaPalemka"]).toBe(3);
+  expect(saved.friends.henio.got).toContain("henio:10");
+  expect(errors).toEqual([]);
+});

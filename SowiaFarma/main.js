@@ -634,6 +634,12 @@ function feedback(result, tile) {
     joy();
     const best = Math.max(...(result.results || [result]).map((entry) => entry.quality || 1));
     if (best >= 2) toast(best === 3 ? "Złoty plon ★★★!" : "Srebrny plon ★★!");
+    // Etap 3 (P4b-2c): dodatek przy zbiorze — Kryształowy kwiat czasem daje Różowy kryształ.
+    const bonus = (result.results || [result]).find((entry) => entry.bonus)?.bonus;
+    if (bonus) {
+      toast(`Przy zbiorze: +1 ${itemInfo(bonus).name}!`);
+      play("krysztal", { volume: 0.5 });
+    }
   } else if (kind === "sow") play("siew", { volume: 0.5 });
   if (result.premium?.warn) toast(`${PREMIUM_TOOLS[result.premium.id].name}: zostało ${result.premium.left} użyć.`);
   if (result.premium?.usedUp) toast("Narzędzie za Wypluffki się zużyło — wraca Twoje własne.");

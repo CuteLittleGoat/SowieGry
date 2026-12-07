@@ -169,6 +169,13 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
   addTo(toChest ? state.chest : state.bag, key, count);
   state.stats.harvested += count;
   if (!state.stats.species.includes(entry.id)) state.stats.species.push(entry.id);
+  // Dodatek przy zbiorze (etap 3, P4b-2c — Kryształowy kwiat czasem daje Różowy kryształ): do plecaka, a gdy się nie
+  // mieści (albo zbiór idzie do skrzyni) — do skrzyni w domu. Trzecie losowanie tego samego ziarna zbioru.
+  let bonus = null;
+  if (entry.bonus && rng.next() < entry.bonus.chance) {
+    bonus = entry.bonus.item;
+    addTo(!toChest && canAdd(state, bonus, 1) ? state.bag : state.chest, bonus, 1);
+  }
   if (entry.regrow) {
     tile.age = entry.days - entry.regrow;
     tile.harvests = (tile.harvests || 0) + 1;
@@ -177,7 +184,7 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
     clearPlant(tile);
     if (state.levels.kompostownik) state.compost.scraps += 1;
   }
-  return { ok: true, type: "harvest", areaId, index, plant: entry.id, key, count, quality, double };
+  return { ok: true, type: "harvest", areaId, index, plant: entry.id, key, count, quality, double, bonus };
 }
 
 // ---------- Wykopanie (przesadzenie) ----------

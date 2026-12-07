@@ -86,6 +86,27 @@ function sharedItem(plants, index) {
   );
 }
 
+// Rośliny od przyjaciół (etap 3, P4b-2c): wygląd dojrzałej rośliny i skąd się biorą.
+const FRIEND_FROM = { henio: "z pocztówki od Henia (rejs po zatoce)", flora: "z listu od Flory" };
+const LOOK_TEXT = {
+  kokosowaPalemka:
+    "Wygięty pień w słoje i pióropusz zielonych liści; od etapu 3 pod liśćmi wiszą brązowe kokosy (2, gotowa — 3).",
+  krysztalowyKwiat:
+    "Łodyżka z dwoma miętowymi listkami; na etapie 2 pąk-kryształek, potem kwiat z pięciu przezroczystych płatków-kryształków (błękitny, różowy, liliowy, miętowy, żółty) z różowym klejnotem w środku; gotowy — z iskierką.",
+};
+const seedWhen = (plant) =>
+  plant.unlock.friend
+    ? `W plecaku i skrzyni — tylko ${FRIEND_FROM[plant.unlock.friend]} za 10 kwiatków przyjaźni (nie ma ich w sklepach).`
+    : plant.unlock.premium
+      ? "W plecaku i skrzyni — nasiona za Wypluffki z Sowiego Butiku."
+      : plant.place === "dom"
+        ? "W plecaku, skrzyni i w Kwiaciarni Flory (sadzonki roślin domowych)."
+        : "W plecaku, skrzyni i w Kozim Sklepiku (sklep z nasionami).";
+const cropWhen = (plant) =>
+  plant.unlock.friend || plant.unlock.premium
+    ? "W plecaku, skrzyni i przy sprzedaży (nie ma go w zamówieniach z tablicy)."
+    : "W plecaku, skrzyni, na targu i w zamówieniach.";
+
 function plantItems(plant, where) {
   const stages = shownStages(plant)
     .map((index) => [STAGES[index], index])
@@ -97,7 +118,7 @@ function plantItems(plant, where) {
       : item(
           `farma:roslina:${plant.id}:${index}`,
           `${plant.name} — ${stage}`,
-          `${plant.name}, etap ${index} z 4: ${stage}.${surprise(plant)}`,
+          `${plant.name}, etap ${index} z 4: ${stage}.${LOOK_TEXT[plant.id] ? ` ${LOOK_TEXT[plant.id]}` : ""}${surprise(plant)}`,
           `${where[0].toUpperCase()}${where.slice(1)}, ${index === 0 ? "zaraz po posadzeniu" : index === 4 ? "gdy można zbierać" : "w czasie wzrostu"}.${
             plant.from ? ` Wcześniejsze etapy wyglądają jak ${plantById(plant.from).name.toLowerCase()}.` : ""
           }${ON_SHELF.has(plant.id) && index === 4 ? " Dojrzała roślinka stoi też w doniczce na półce w Dziupli." : ""}`,
@@ -129,7 +150,7 @@ function plantItems(plant, where) {
         seed.startsWith("sadzonka")
           ? `Ikona sadzonki: ${plant.name} (mała roślinka).`
           : `Ikona torebki nasion: ${plant.name} (torebka w kolorze rośliny z jej owocem).`,
-        "W plecaku, skrzyni i w Kozim Sklepiku (sklep z nasionami).",
+        seedWhen(plant),
       ),
     );
   if (crop !== seed)
@@ -137,7 +158,7 @@ function plantItems(plant, where) {
       icon(
         crop,
         `Ikona plonu: ${plant.name}${plant.place === "dom" ? " (kwiat)" : ""}.${surprise(plant)}`,
-        "W plecaku, skrzyni, na targu i w zamówieniach.",
+        cropWhen(plant),
       ),
     );
   return list;

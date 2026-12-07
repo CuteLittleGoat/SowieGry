@@ -34,6 +34,7 @@ import {
   THRESHOLDS,
   UNIQUE_DECOR,
   UNIQUE_ITEMS,
+  UNIQUE_PLANTS,
   UNIQUE_READY,
   UNIVERSAL,
   VISIT,
@@ -450,6 +451,12 @@ export function friendLetters(state) {
         for (const [key, amount] of Object.entries(items)) stash[key] = (stash[key] || 0) + amount;
         event.items = { ...items };
         event.where = "gornicza";
+      }
+      // Rośliny z nagrody (P4b-2c) — nasiona albo sadzonka do plecaka (pełny — do skrzyni w domu).
+      const plants = UNIQUE_PLANTS[due.reward.unique];
+      if (plants) {
+        event.items = { ...plants };
+        event.where = letterItems(state, { items: plants });
       }
       // Ozdoba z nagrody (P4b-2b) — do posiadanych; złota konewka od razu stoi przy studni, gdy miejsce jest puste.
       const decor = UNIQUE_DECOR[due.reward.unique];
