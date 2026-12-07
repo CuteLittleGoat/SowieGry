@@ -2212,13 +2212,14 @@ części `eslint.config.js` (`Uzyte_Grafiki/**/*.js`, `sourceType: "module"`) i 
 - **Numer ID** — `ATLAS_IDS[key]` z `atlas-id.js` (`Object.freeze` z parami `"klucz": numer`, posortowanymi po
   numerze). `node scripts/atlas-id.mjs` czyta `SECTIONS`, a każdemu wpisowi bez numeru daje **pierwszy wolny numer
   w zakresie jego działu** (błąd, gdy zakres się skończy) i zapisuje plik od nowa. Numery już nadane się nie zmieniają
-  i nie są usuwane (właściciel zleca zmiany po numerze); klucz wpisu więc się nie zmienia.
+  i nie są usuwane (właściciel zleca zmiany po numerze); klucz wpisu więc się nie zmienia. Gdy karta znika z atlasu
+  (np. była kopią innej), jej klucz zostaje w `atlas-id.js` jako **numer wycofany** — skrypt nie daje go nikomu innemu.
 
-Działy (kolejność `SECTIONS` = kolejność na stronie; 1530 grafik w wersji z 2026-12-07):
+Działy (kolejność `SECTIONS` = kolejność na stronie; 1462 grafiki w wersji z 2026-12-07 po scaleniu kopii):
 
 | `id` | Tytuł | Zakres ID | Plik | Grupy |
 | --- | --- | --- | --- | --- |
-| `postacie` | Sówka i postacie | 1000–1999 | `wspolne.js` | pozy Sówki, gatunki sów, garderoba, kózki, humbak, Pracu, Amic, liście i serduszka |
+| `postacie` | Sówka i postacie | 1000–1999 | `wspolne.js` | pozy Sówki, gatunki sów (bez zwykłej Sówki — to ID 1000 „Sówka stoi”), garderoba, kózki, humbak, Pracu, Amic, liście i serduszka |
 | `dziupla` | Dziupla, menu i Butik | 2000–2999 | `dziupla.js` | ikona aplikacji, pokój Dziupli, półka, karty gier, Wypluffki, Sowi Butik (rzeczy, ikonki), skórki, ikonki interfejsu gier (`shared/ui/icons.js`) |
 | `ucieczka` | Sowia Ucieczka | 3000–3999 | `ucieczka.js` | krainy (tła biegu), chmura Pracu |
 | `tory` | Sowie Tory | 4000–4999 | `tory.js` | plansze i finał, przeszkody, nad drogą, ozdoby, dziki, ogród finału |
@@ -2227,12 +2228,12 @@ Działy (kolejność `SECTIONS` = kolejność na stronie; 1530 grafik w wersji z
 | `lacz` | Łącz i Hoduj | 7000–7999 | `lacz.js` | szklarnia, przeszkody, kózki, karty zamówień, łańcuchy roślin, hybrydy |
 | `trojki` | Sowie Trójki | 8000–8999 | `trojki.js` | plansze, kafelki, moce, przeszkody, jajka/gniazda/taśma/dymki, miny Sówki |
 | `farma-miejsca` | Sowia Farma — miejsca | 10000–10199 | `farma-swiat.js` | farma (start, rozbudowa, pory roku), pogoda, Sowiogród, dom, szklarnia |
-| `farma-rosliny` | Sowia Farma — rośliny | 10200–10699 | `farma-rosliny.js` | rośliny pola, ogrodu, szklarni, palmiarni, domowe i stawu — 5 etapów, ikony nasion/sadzonki i plonu |
+| `farma-rosliny` | Sowia Farma — rośliny | 10200–10699 | `farma-rosliny.js` | rośliny pola, ogrodu, szklarni, palmiarni, domowe i stawu — 5 etapów (wspólne rysunki wczesnych etapów raz), ikony nasion/sadzonki i plonu |
 | `farma-elementy` | Sowia Farma — elementy farmy | 11000–11499 | `farma-elementy.js` | kafelki uprawy, urządzenia, obiekty, budynki, płot, drzewa, szkodniki, ozdoby z Przytulnego Gniazdka |
 | `farma-ikony` | Sowia Farma — ikony przedmiotów | 11500–11999 | `farma-ikony.js` | narzędzia (5 poziomów), narzędzia z Butiku, plecak, nawozy, rzeczy specjalne, łupy, skamieniałości, jakość, pogoda |
 | `farma-miasto` | Sowia Farma — Sowiogród i mieszkańcy | 12000–12499 | `farma-miasto.js` | mieszkańcy (portrety), znaczki prezentu i urodzin, sklepy (otwarte i zamknięte), ulica i port, festyn |
 | `farma-wnetrza` | Sowia Farma — wnętrza | 12500–12999 | `farma-wnetrza.js` | meble, kalendarz (4 pory roku), gablota, miejsca na rośliny, ozdoby domu |
-| `farma-wyprawy` | Sowia Farma — wyprawy | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska, przeciwnicy, bossowie, strzały, efekty walki |
+| `farma-wyprawy` | Sowia Farma — wyprawy | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska (w lesie tylko `FOREST_MUSHROOMS` — to, co gra kładzie na podłodze), przeciwnicy, bossowie, strzały, efekty walki |
 | `farma-stroje` | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js` | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu |
 | `farma-przyjazn` | Sowia Farma — ikonki przyjaźni | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik) |
 
@@ -2243,13 +2244,29 @@ Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna si
 graczom (README, teksty w grze).” — także ikona plonu; niespodzianka pokazuje tylko etapy 3–4 (wcześniej wygląda jak
 roślina-matka) i nie ma ikony nasion. Te same rysunki nie dostają dwóch numerów (np. zraszacz na polu i w plecaku —
 jeden wpis z opisem obu miejsc); wyjątek: czapki z Butiku na Sówce i jako ikona (różne kadry tej samej funkcji —
-opis grupy mówi, że zmiana jednej zmienia obie).
+opis grupy mówi, że zmiana jednej zmienia obie). Dwie karty nie pokazują też tego samego obrazka:
+
+- **Wspólne rysunki roślin** — na wczesnych etapach wiele roślin ma w grze ten sam rysunek (np. jeden kiełek dla
+  ok. 25 roślin pola i ogrodu). `farma-rosliny.js` liczy dla każdego pokazywanego etapu (`shownStages` — niespodzianki
+  tylko 3–4) klucz `<tło>#<cropSignature(id, etap)>`, gdzie tło to `grzadka` dla pola, ogrodu i szklarni (`ON_BED`),
+  a dla innych miejsc nazwa miejsca (inny kolor tła karty). Rośliny z tym samym kluczem (mapa `SHARED`, kolejność
+  `PLANTS`) dostają **jedną kartę** przy pierwszej z nich (jej klucz i numer ID): nazwa „<Etap> — wspólny rysunek”
+  (`capital(STAGES[etap])`), „Co to”: „Etap N z 4: <etap>. Ten sam rysunek mają: A, B, C.” (gdy lista obejmuje kilka
+  miejsc — z dopiskiem „(pole)”, „(ogród)”… z `PLACE_WORD`), „Kiedy”: miejsca z `PLACES` złączone „ i ”, „zaraz po
+  posadzeniu” (etap 0) albo „w czasie wzrostu”. U pozostałych roślin ten etap nie ma karty (ich dawne klucze — numery
+  wycofane). Nota działu mówi, że zmiana takiego rysunku zmienia wszystkie rośliny z listy.
+- **Chmura Pracu** w Sowiej Ucieczce — sceny na 600 m (karta „daleko” na 300 m byłaby obrazkiem krainy Łąka).
+- **Gatunki sów** — bez karty zwykłej Sówki (to ID 1000 „Sówka stoi”; opis tej pozy o tym mówi).
+- Jedyny dozwolony wyjątek: Złota różdżka (14023) i Różdżka z gałązki (14012) — w samej grze rysują się jednakowo
+  (`SAME_IN_GAME` w teście e2e).
 
 ### `kit.js` — przybory wspólne
 
 - `atlasOf(name, catalog = SPRITES, transform = null)` — atlas `createAtlas({ catalog, baseUrl: SVG_BASE, transform })`
   zbudowany raz w gęstości 220 px na jednostkę (pamięć po `name`); `worldAtlas()` — wspólny atlas Sowiego Świata,
-  `speciesAtlas(id)` — Sówka w kolorach gatunku (`speciesTransform(speciesById(id))`).
+  `speciesAtlas(id)` — Sówka w kolorach gatunku: `atlasOf(\`gatunek:${id}\`, SPRITES, speciesTransform(id))`
+  (`speciesTransform` z `shared/world/species.js` przyjmuje **identyfikator** gatunku — podany obiekt dawał wszędzie
+  zwykłą Sówkę; poprawione 2026-12-07).
 - `svgImage(text)` — `Image` z `data:image/svg+xml` (pamiętany, po `decode()`); `drawSvg(context, text, w, h, { pad = 10,
   color })` — SVG z kodu gry (pisany do wstawienia w stronę: bez `xmlns` i wymiarów, z klasą) dopasowany do okienka
   z marginesem: dopisuje przestrzeń nazw, `width`/`height` z `viewBox` i `color` (kolor dla `currentColor`), usuwa
@@ -2277,6 +2294,14 @@ opis grupy mówi, że zmiana jednej zmienia obie).
   jednej rzeczy — Sówka wtedy w (-40, -40), poza kadrem, chyba że podano `at`); `mine` — `{ light, outfit }` dla
   wypraw (ciemność liczona od Sówki, więc poziomy mają Sówkę w `level.start` i światło 7). Pora roku wynika
   z `state.day` jak w grze.
+- `recordingCanvas(width, height)` — udawane płótno do odcisków (`{ width, height, log, getContext }`):
+  `getContext()` zwraca `Proxy`, który każde wywołanie metody zapisuje w `log` jako `nazwa(arg,…)` (liczby zaokrąglone
+  do 0,001, inne płótno z `log` jako `obraz`, pozostałe obiekty jako `obiekt`), a każde ustawienie właściwości jako
+  `nazwa=(wartość)` (wartość zostaje do odczytu); `create…Gradient/Pattern` zapisuje wywołanie i zwraca obiekt, którego
+  `addColorStop` zapisuje `stop(…)`; `measureText(text)` → `{ width: długość × 10 }`, `isPointInPath/Stroke` → `false`,
+  `canvas` — samo płótno. `cropSignature(id,
+  stage)` — malarz `createCropPainter({ createCanvas: recordingCanvas, limit: 100000 })` rysuje etap w 168 px na takim
+  płótnie i zwraca `log.join("|")`: ten sam tekst = ten sam obrazek (bez rysowania pikseli).
 - `inTiles(context, x, y, unit, draw)` i `drawIcon(context, w, h, source, size)` — rysowanie w kafelkach i ikona
   z malarza na środku okienka. Karty rysowane wprost (bez sceny) wołają najpierw `setSeasonLook("lato")`, bo wygląd
   pory roku jest globalny i zostaje po poprzedniej scenie.
@@ -2337,7 +2362,8 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
   bez powtórzeń, każdy wpis ma numer z zakresu swojego działu; każda kozia odmiana (`from`) ma w opisie
   „Niespodzianka”.
 - `tests/e2e/atlas-grafik.spec.js` — strona bez błędów w konsoli; ponad 1400 kart z unikatowymi kluczami;
-  `drawAll()` bez błędów, bez pustych podglądów i bez kart bez numeru; każdy dział ma link w spisie (ok. 15 s).
+  `drawAll()` bez błędów, bez pustych podglądów i bez kart bez numeru; **żadne dwie karty nie mają tych samych
+  pikseli** (`canvas.toDataURL()` po narysowaniu) poza parami `SAME_IN_GAME`; każdy dział ma link w spisie (ok. 16 s).
 
 ## Stałe zasady pracy i decyzje (przeniesione 2026-12-07 z usuniętych Analiz 3, 4 i 7b)
 

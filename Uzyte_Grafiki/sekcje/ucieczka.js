@@ -77,7 +77,8 @@ export const SECTION = {
             "Na początku biegu i po odzyskaniu sił (chmura prawie schowana z lewej).",
           ][cloud],
           GAME,
-          (context, w, h) => runScene(context, w, h, 300, { cloud }),
+          // 600 m, nie 300 m: inaczej karta „daleko” byłaby tym samym obrazkiem co kraina Łąka.
+          (context, w, h) => runScene(context, w, h, 600, { cloud }),
           { size: SIZE },
         ),
       ),

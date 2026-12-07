@@ -3,7 +3,7 @@
 // kopii grafik, więc po zmianie rysunku w grze od razu pokazuje nowy wygląd.
 import { createAtlas } from "../shared/engine/sprites.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
-import { speciesById, speciesTransform } from "../shared/world/species.js";
+import { speciesTransform } from "../shared/world/species.js";
 
 const PIXELS_PER_UNIT = 220;
 const atlases = new Map();
@@ -25,7 +25,7 @@ export async function atlasOf(name, catalog = SPRITES, transform = null) {
 export const worldAtlas = () => atlasOf("swiat");
 
 /** Atlas Sówki w kolorach gatunku z Sowiego Butiku. */
-export const speciesAtlas = (id) => atlasOf(`gatunek:${id}`, SPRITES, speciesTransform(speciesById(id)));
+export const speciesAtlas = (id) => atlasOf(`gatunek:${id}`, SPRITES, speciesTransform(id));
 
 /** Obrazek z tekstu SVG (pamiętany). */
 export function svgImage(text) {

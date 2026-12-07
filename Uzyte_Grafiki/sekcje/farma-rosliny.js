@@ -7,7 +7,7 @@ import { CROP_BOX, GROUND_LINE } from "../../SowiaFarma/render/crops.js";
 import { COLORS, drawAreaTile } from "../../SowiaFarma/render/ground.js";
 import { FARMA_PLANTS } from "../../shared/dziupla/state.js";
 import { fill, item } from "../kit.js";
-import { FARMA, crops, drawIcon, inTiles, items } from "./farma-kit.js";
+import { FARMA, cropSignature, crops, drawIcon, inTiles, items } from "./farma-kit.js";
 
 const CARD = [130, 150];
 const UNIT = 84;
@@ -41,24 +41,70 @@ function drawStage(context, w, h, plant, stage) {
 }
 
 const surprise = (plant) => (plant.from ? " Niespodzianka — nie opisujemy jej graczom (README, teksty w grze)." : "");
+
+// Etapy pokazywane w atlasie: niespodzianka (`from`) do etapu 2 wygląda jak roślina, z której nasion wyrasta — tylko 3 i 4.
+const shownStages = (plant) => STAGES.map((_, index) => index).filter((index) => !plant.from || index >= 3);
+// Wspólne rysunki: na wczesnych etapach wiele roślin ma w grze ten sam obrazek (np. jeden kiełek). Odcisk poleceń
+// rysowania (`cropSignature`) i tło karty (grządka albo kolor miejsca) — te same = ta sama karta. Pierwsza roślina
+// (kolejność katalogu) daje karcie klucz i numer ID, pozostałe są wypisane w opisie.
+const backOf = (plant) => (ON_BED.has(plant.place) ? "grzadka" : plant.place);
+const SHARED = new Map();
+for (const plant of PLANTS)
+  for (const index of shownStages(plant)) {
+    const look = `${backOf(plant)}#${cropSignature(plant.id, index)}`;
+    if (!SHARED.has(look)) SHARED.set(look, []);
+    SHARED.get(look).push(plant);
+  }
+const sharedWith = (plant, index) => SHARED.get(`${backOf(plant)}#${cropSignature(plant.id, index)}`) || [plant];
+const PLACE_WORD = {
+  pole: "pole",
+  ogrod: "ogród",
+  szklarnia: "szklarnia",
+  palma: "palmiarnia",
+  dom: "dom",
+  staw: "staw",
+};
+const WHERE = Object.fromEntries(PLACES.map(([place, , where]) => [place, where]));
+const capital = (text) => `${text[0].toUpperCase()}${text.slice(1)}`;
 // Roślinki Farmy na półce w Dziupli (dojrzałe, w doniczce) — shared/dziupla/state.js.
 const ON_SHELF = new Set(FARMA_PLANTS.map((plant) => plant.id.split(":")[1]));
 
+/** Karta wspólnego rysunku etapu `index` (pierwsza roślina z listy `plants` daje klucz). */
+function sharedItem(plants, index) {
+  const [plant] = plants;
+  const places = [...new Set(plants.map((entry) => entry.place))];
+  const names = plants.map((entry) => (places.length > 1 ? `${entry.name} (${PLACE_WORD[entry.place]})` : entry.name));
+  const where = places.map((place) => WHERE[place]).join(" i ");
+  return item(
+    `farma:roslina:${plant.id}:${index}`,
+    `${capital(STAGES[index])} — wspólny rysunek`,
+    `Etap ${index} z 4: ${STAGES[index]}. Ten sam rysunek mają: ${names.join(", ")}.`,
+    `${capital(where)}, ${index === 0 ? "zaraz po posadzeniu" : "w czasie wzrostu"}.`,
+    FARMA,
+    (context, w, h) => drawStage(context, w, h, plant, index),
+    { size: CARD },
+  );
+}
+
 function plantItems(plant, where) {
-  // Niespodzianka (`from`) do etapu 2 wygląda jak roślina, z której nasion wyrasta — tylko etapy 3 i 4.
-  const stages = STAGES.map((stage, index) => [stage, index]).filter(([, index]) => !plant.from || index >= 3);
+  const stages = shownStages(plant)
+    .map((index) => [STAGES[index], index])
+    // Wspólny rysunek — jedna karta przy pierwszej roślinie, u pozostałych bez karty.
+    .filter(([, index]) => sharedWith(plant, index)[0] === plant);
   const list = stages.map(([stage, index]) =>
-    item(
-      `farma:roslina:${plant.id}:${index}`,
-      `${plant.name} — ${stage}`,
-      `${plant.name}, etap ${index} z 4: ${stage}.${surprise(plant)}`,
-      `${where[0].toUpperCase()}${where.slice(1)}, ${index === 0 ? "zaraz po posadzeniu" : index === 4 ? "gdy można zbierać" : "w czasie wzrostu"}.${
-        plant.from ? ` Wcześniejsze etapy wyglądają jak ${plantById(plant.from).name.toLowerCase()}.` : ""
-      }${ON_SHELF.has(plant.id) && index === 4 ? " Dojrzała roślinka stoi też w doniczce na półce w Dziupli." : ""}`,
-      ON_SHELF.has(plant.id) && index === 4 ? [...FARMA, "Dziupla"] : FARMA,
-      (context, w, h) => drawStage(context, w, h, plant, index),
-      { size: CARD },
-    ),
+    sharedWith(plant, index).length > 1
+      ? sharedItem(sharedWith(plant, index), index)
+      : item(
+          `farma:roslina:${plant.id}:${index}`,
+          `${plant.name} — ${stage}`,
+          `${plant.name}, etap ${index} z 4: ${stage}.${surprise(plant)}`,
+          `${where[0].toUpperCase()}${where.slice(1)}, ${index === 0 ? "zaraz po posadzeniu" : index === 4 ? "gdy można zbierać" : "w czasie wzrostu"}.${
+            plant.from ? ` Wcześniejsze etapy wyglądają jak ${plantById(plant.from).name.toLowerCase()}.` : ""
+          }${ON_SHELF.has(plant.id) && index === 4 ? " Dojrzała roślinka stoi też w doniczce na półce w Dziupli." : ""}`,
+          ON_SHELF.has(plant.id) && index === 4 ? [...FARMA, "Dziupla"] : FARMA,
+          (context, w, h) => drawStage(context, w, h, plant, index),
+          { size: CARD },
+        ),
   );
   const seed = seedKey(plant);
   const crop = cropKey(plant);
@@ -101,7 +147,7 @@ export const SECTION = {
   id: "farma-rosliny",
   title: "Sowia Farma — rośliny",
   range: [10200, 10699],
-  note: "Każda roślina: 5 etapów wzrostu (0 — nasionko … 4 — gotowa), ikona nasion albo sadzonki i ikona plonu. Kilka dojrzałych roślin stoi też w doniczkach na półce w Dziupli.",
+  note: "Każda roślina: 5 etapów wzrostu (0 — nasionko … 4 — gotowa), ikona nasion albo sadzonki i ikona plonu. Na wczesnych etapach wiele roślin ma w grze ten sam rysunek — wtedy jest jedna karta „wspólny rysunek” z listą roślin (zmiana tej grafiki zmienia wszystkie te rośliny). Kilka dojrzałych roślin stoi też w doniczkach na półce w Dziupli.",
   groups: PLACES.map(([place, title, where]) => ({
     title,
     items: PLANTS.filter((plant) => plant.place === place).flatMap((plant) => plantItems(plant, where)),

@@ -34,6 +34,48 @@ export const farmaAtlas = () => atlasOf("farma", FARMA_SPRITES);
 export const crops = createCropPainter();
 export const items = createItemPainter({ crops });
 
+/**
+ * Płótno-atrapa, które zamiast pikseli zapisuje polecenia rysowania (`canvas.log`): te same polecenia = ten sam
+ * obrazek. Do rozpoznania roślin, które na danym etapie mają w grze wspólny rysunek (dział „rośliny”).
+ */
+function recordingCanvas(width, height) {
+  const log = [];
+  const short = (value) => {
+    if (typeof value === "number") return Math.round(value * 1000) / 1000;
+    if (value && typeof value === "object") return value.log ? "obraz" : "obiekt";
+    return value;
+  };
+  const record = (name, args) => log.push(`${name}(${args.map(short).join(",")})`);
+  const gradient = () => ({ addColorStop: (...args) => record("stop", args) });
+  const canvas = { width, height, log };
+  const values = {};
+  canvas.getContext = () =>
+    new Proxy(values, {
+      get(target, name) {
+        if (name === "canvas") return canvas;
+        if (name in target) return target[name];
+        if (typeof name !== "string") return undefined;
+        if (/^create.*(Gradient|Pattern)$/.test(name))
+          return (...args) => {
+            record(name, args);
+            return gradient();
+          };
+        if (name === "measureText") return (text) => ({ width: String(text).length * 10 });
+        if (name === "isPointInPath" || name === "isPointInStroke") return () => false;
+        return (...args) => record(name, args);
+      },
+      set(target, name, value) {
+        target[name] = value;
+        record(`${String(name)}=`, [value]);
+        return true;
+      },
+    });
+  return canvas;
+}
+const signatures = createCropPainter({ createCanvas: recordingCanvas, limit: 100000 });
+/** Odcisk rysunku rośliny `id` na etapie `stage` (takie same odciski — taki sam obrazek w grze). */
+export const cropSignature = (id, stage) => signatures.canvasFor(id, stage, 168).log.join("|");
+
 // Dni gry do scen: czternasty dzień każdej pory roku (dziesiąty to festyn — wtedy miasteczko ma festynowe ozdoby).
 export const DAY = Object.freeze({ wiosna: 14, lato: 42, jesien: 70, zima: 98 });
 

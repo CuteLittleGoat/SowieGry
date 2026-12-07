@@ -14,7 +14,7 @@ Nic nie przepadło: treść usuniętych plików jest w historii repozytorium (co
 w starszych wpisach niżej zostały jako ślad historii.
 
 **2026-12-07 — Atlas grafik gotowy** (Twoje polecenie, uwaga N7): strona
-**https://cutelittlegoat.github.io/SowieGry/Uzyte_Grafiki/Atlas_Grafik.html** pokazuje **1530 grafik** wszystkich gier
+**https://cutelittlegoat.github.io/SowieGry/Uzyte_Grafiki/Atlas_Grafik.html** pokazuje (w pierwszej wersji) **1530 grafik** wszystkich gier
 (bez zdjęć z Galerii) w 17 działach: Sówka i postacie, Dziupla i Butik, po jednym dziale na każdą grę, a Sowia Farma
 — w dziewięciu (miejsca, rośliny na każdym etapie wzrostu, elementy farmy, ikony przedmiotów, Sowiogród
 i mieszkańcy, wnętrza, wyprawy, stroje i rzeczy wypraw, ikonki przyjaźni). Każda grafika ma stały **numer ID**
@@ -25,6 +25,15 @@ w atlasie oznaczone jako niespodzianka (tylko dla Ciebie). **Uwaga na później:
 jeszcze emoji (najwięcej w Sowiej Farmie — np. kilof, kłódka, pogoda w tekstach, nazwy miejsc wypraw — w Łącz
 i Hoduj, menu i Akademii, Sowich Trójkach i panelu admina) — to nie są rysowane grafiki, więc nie ma ich w atlasie.
 Mogę je kiedyś zamienić na rysowane ikonki SVG (jak w Sowim Butiku) i dopisać do atlasu — wystarczy polecenie.
+
+**2026-12-07 — Atlas: poprawione powtórzone podglądy** (Twoja uwaga: „Gatunki sów wyświetlają tę samą grafikę”).
+Gatunki sów pokazywały wszędzie zwykłą Sówkę (błąd w samym atlasie, w grze kolory działały) — teraz każdy gatunek ma
+swoje kolory. Przy okazji sprawdziłem cały atlas obrazek po obrazku i usunąłem inne kopie: wczesne etapy wielu roślin
+(nasionko, kiełek) wyglądają w grze tak samo — teraz to jedna karta „wspólny rysunek” z listą roślin; karta „Chmura
+Pracu — daleko” była tym samym obrazkiem co kraina Łąka; w lesie były znaleziska, których gra nie kładzie na podłodze
+(szyszka, żołądź, piórko, opieńki); zwykła Sówka była dwa razy (to ID 1000). Atlas ma teraz **1462 grafiki**, a test
+pilnuje, żeby dwie karty nie pokazywały tego samego. **Do decyzji:** Złota różdżka (ID 14023) wygląda w grze dokładnie
+jak Różdżka z gałązki (ID 14012) — mogę jej dać złoty kolor i gwiazdkę na czubku; wystarczy polecenie.
 
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według

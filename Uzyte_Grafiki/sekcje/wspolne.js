@@ -27,7 +27,7 @@ const POSES = [
   [
     "sowa-stoi",
     "Sówka stoi",
-    "Sówka stoi spokojnie i patrzy przed siebie.",
+    "Sówka stoi spokojnie i patrzy przed siebie. To też wygląd zwykłej Sówki — gatunku, który gracz ma od początku (Sowi Butik).",
     "Gdy Sówka czeka albo nic nie robi (np. przed startem, w Dziupli, na farmie).",
     OWL_GAMES,
   ],
@@ -139,15 +139,14 @@ export const SECTION = {
     },
     {
       title: "Gatunki sów (Sowi Butik)",
-      note: "Ta sama Sówka w kolorach gatunku — gracz wybiera gatunek w Sowim Butiku.",
-      items: SPECIES.map((species) =>
+      note: "Ta sama Sówka w kolorach gatunku — gracz wybiera gatunek w Sowim Butiku. Zwykła Sówka (bez gatunku) to grafika 1000 „Sówka stoi” wyżej.",
+      // Zwykła Sówka = „postacie:sowa-stoi” (ID 1000) — bez osobnej karty-kopii.
+      items: SPECIES.filter((species) => species.id !== "sowka").map((species) =>
         item(
           `postacie:gatunek:${species.id}`,
           species.label,
           `${species.text}`,
-          species.id === "sowka"
-            ? "Zawsze, gdy gracz nie wybrał innego gatunku."
-            : "Gdy gracz kupi i wybierze ten gatunek w Sowim Butiku.",
+          "Gdy gracz kupi i wybierze ten gatunek w Sowim Butiku.",
           OWL_GAMES,
           async (context, w, h) => drawSprite(context, await speciesAtlas(species.id), "sowa-stoi", w, h),
           { size: [180, 180] },

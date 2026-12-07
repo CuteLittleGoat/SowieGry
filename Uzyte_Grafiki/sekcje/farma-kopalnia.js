@@ -6,6 +6,7 @@ import {
   BOSS,
   DUNGEON_ZONES,
   FOES,
+  FOREST_MUSHROOMS,
   FOREST_ZONES,
   GROTTO_ZONES,
   MUSHROOMS,
@@ -326,15 +327,8 @@ const PICKUPS = [
     (c, x, y) => art.drawMushroomPickup(c, x, y, key),
     "W Grzybowej strefie kopalni i w czasie Grzybowego deszczu.",
   ]),
-  ...[
-    "las:szyszka",
-    "las:zoladz",
-    "las:piorko",
-    "grzyb:prawdziwek",
-    "grzyb:maslak",
-    "grzyb:kurka",
-    "grzyb:opienka",
-  ].map((key) => [
+  // Na podłodze lasu leżą tylko te grzyby (sim/mine.js); opieńki wypadają z pniaka, szyszki itp. — z przeszkód.
+  ...FOREST_MUSHROOMS.map((key) => [
     key,
     "las",
     "paprocie",

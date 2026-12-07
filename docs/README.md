@@ -145,6 +145,8 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
   opisu (np. „kalafior”, „kuźnia”). Adres z `#id-1012` na końcu przewija od razu do tej grafiki.
 - Podglądy rysuje ten sam kod co gry, więc atlas zawsze pokazuje aktualny wygląd. Numery ID się nie zmieniają; nowe
   grafiki dostają kolejne wolne numery w swoim dziale.
+- Gdy kilka roślin Sowiej Farmy ma na wczesnym etapie (nasionko, kiełek) **ten sam rysunek**, atlas pokazuje go raz
+  jako „wspólny rysunek” z listą tych roślin — zmiana tej grafiki zmieni wszystkie rośliny z listy.
 
 ## Gry
 
