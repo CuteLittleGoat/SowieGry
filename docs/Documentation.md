@@ -1447,6 +1447,7 @@ Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przegląd
 - `guides-and-expansion.spec.js` — menu: 5 przycisków „Jak grać?”, brak starych przycisków `#academyButton` / `#galleryButton`, okno „Jak grać — Sowia Ucieczka” z kartą „Szybowanie”, Escape zamyka i oddaje fokus, okno „Jak grać — Sowie Tory” z kartą „Zmiana toru”; (do E8e także dok z instrukcją, Akademią i panelem rozszerzeń w dawnych grach — dziś przebudowane gry mają własne instrukcje, zadania i kontrakty: `ucieczka.spec.js`, `tory.spec.js`, `chmury.spec.js`, `ogrody-nowe.spec.js`, `lacz.spec.js`); idempotentne nagrody Akademii (`SowieAcademy.record` — moduł `shared/meta/academy.js` od E9b) i ich widok w zakładce „Sowa” (4 zadania, w tym tygodniowe, piórka w profilu);
 - `owl-gallery.spec.js` — zakładka „Galeria”: licznik „1 / 69” (od K9; od F9 — 64, od M5 — 58, wcześniej 55 (G7), 40, a przed G4 30), 68 zablokowane z paskiem postępu i wymaganiem, miniatura `-400.webp`, „Nowe!”, filtry (68 / 1 / 69), filtr rodzaju (Kozy 7, Rośliny 7, Farma 5 — z wymaganiem „…w Sowiej Farmie”, Sowy 46, Wszystkie rodzaje 69; od K9, wcześniej 6 / 2 / 45 / 64), przeglądarka „1 / 1” z linkiem Pexels, „Ulubione” i „Tło menu” (`body.has-photo`, `profil.gallery.favorite/background/viewed`), Escape oddaje fokus kafelkowi bez „Nowe!” i z serduszkiem; profil z osiągnięciami zapisany wcześniej w emulatorze odblokowuje komplet 69 zdjęć (do M5 — 58) (metryki także `jumperHeight` 5200, `ogrodyChapters` 22, `szklarniaRooms` 16, `szklarniaBest` 7, `szklarniaHybrids` 8, `goatsCaught` 80, `whaleRides` 50, od M5 `trojkiOwlets` 10, `trojkiStars` 135, `trojkiLevels` 45, `trojkiVisits` 1, od F9 `farmaHarvest` 15, `farmaShooed` 30, `farmaOrders` 10, `farmaSpecies` 15, `farmaDays` 113, `farmaVisits` 1, od K9 `farmaMineDepth` 20, `farmaBosses` 1, `farmaMoths` 100, `farmaGoatsSaved` 3; licznik „69 / 69”, przeglądarka: → „2 / 69”, dwa razy „Poprzednie” → „69 / 69”, z filtrem „Humbaki” — „1 / 4”) i zapisuje je w bazie; (do E8e także okno Galerii z doku dawnych gier — dziś Galeria jest tylko w zakładce menu głównego);
 - `platform.spec.js` — pierwsze uruchomienie niczego nie kasuje z `localStorage` (od zadania 9.5, 2026-11-02 — wcześniej kasowało dawne klucze SowieGry): dawne klucze SowieGry i dane innych stron zostają, dochodzi tylko `sowiegry:urzadzenie` (`unlocked: false`, bez pola `cleaned`), ustawienia w menu głównym (zakładka „Sowa”, emulator: stan zapisu „…zapisany w chmurze” / „Zapisuję postęp…”, bez eksportu i importu, „Komentarze sowy” → `settings.quips: false` w bazie, „Wyloguj to urządzenie” → „Wyloguj” → ekran hasła, `unlocked: false`), ograniczenie ruchu (chmury menu bez animacji, `SowieMenu.animating() === false` po zbudowaniu atlasu). Do E8e także zapis stanu dawnej Szklarni przy zejściu do tła, stabilny panel Szklarni i modal z fokusem w dawnej grze (dziś zapis gier idle — `ogrody-nowe.spec.js`, `lacz.spec.js`, `chmura.spec.js`).
+- `atlas-grafik.spec.js` — Atlas grafik (`/Uzyte_Grafiki/Atlas_Grafik.html`): każda grafika rysuje się bez błędu, nie jest pusta i ma numer ID; spis działów (opis w rozdziale „Atlas grafik”; test jednostkowy `tests/unit/atlas-grafik.test.mjs`).
 
 ### Testy na telefonach (`tests/e2e/telefon/`)
 
@@ -2170,6 +2171,174 @@ Zostają:
 - Nieaktualne dokumenty starego układu (`docs/AUDYT_MERGE_CUTE_POLISH.md`, `docs/PLAN_ROZWOJU_CUTE_POLISH.md`,
   `docs/WDROZENIE_CUTE_POLISH.md`) usunięto po akceptacji właściciela (E0.4, porządki po E2).
 
+## Atlas grafik (`Uzyte_Grafiki/`) — od 2026-12-07
+
+Strona dla właściciela z **każdą grafiką gier** (poza zdjęciami Galerii Sów i ich miniaturami): podgląd, stały numer
+**ID**, nazwa i prosty opis — „Co to”, „Kiedy” (gdzie i kiedy się pokazuje) i „Gra/Gry”. Służy do zlecania zmian
+(„zmień grafikę o ID 123 tak, żeby…”). Atlas **nie ma własnych kopii grafik**: każdy podgląd rysuje kod gier (atlas
+SVG Sowiego Świata, malarze roślin i ikon, prawdziwe renderery scen), więc po zmianie rysunku w grze atlas od razu
+pokazuje nowy wygląd. Strona nie łączy się z Firebase i nic nie zapisuje.
+
+### Pliki
+
+```text
+Uzyte_Grafiki/
+  Atlas_Grafik.html   (strona: nagłówek, wyszukiwarka, spis działów, <main data-atlas>, stopka)
+  atlas.css           (wygląd strony)
+  atlas.js            (budowa kart, rysowanie podglądów, wyszukiwarka, hak testów window.atlasGrafik)
+  atlas-id.js         (rejestr numerów ID: klucz wpisu → numer; dopisuje go scripts/atlas-id.mjs)
+  kit.js              (przybory wspólne: atlasy, SVG z tekstu, wpis item(), płótna poza stroną)
+  package.json        ({"type": "module"} — moduły ES także w Node: testy i skrypt ID)
+  sekcje/index.js     (SECTIONS — lista działów w kolejności na stronie)
+  sekcje/*.js         (po jednym module na dział; Sowia Farma — 9 działów i przybory farma-kit.js)
+  *.png               (obrazki pomocnicze — tworzą je na żądanie scripts/farma-grafiki.cjs i farma-kopalnia-grafiki.cjs)
+scripts/atlas-id.mjs  (nadaje numery ID nowym wpisom)
+tests/unit/atlas-grafik.test.mjs, tests/e2e/atlas-grafik.spec.js
+```
+
+Folder jest na listach `npm run format` / `format:check` (Prettier; także `scripts/atlas-id.mjs`), w modułowej
+części `eslint.config.js` (`Uzyte_Grafiki/**/*.js`, `sourceType: "module"`) i w `npm run html` (html-validate
+`Uzyte_Grafiki/Atlas_Grafik.html`). `npm run syntax` sprawdza go razem z resztą plików `.js`.
+
+### Wpis, dział i numer ID
+
+- **Wpis** (`item(key, name, what, when, games, draw, extra)` z `kit.js`) — obiekt `{ key, name, what, when, games,
+  draw, size? }`: `key` — unikatowy klucz tekstowy (np. `farma:roslina:kalafior:4`), `name` — nazwa na karcie,
+  `what` — „Co to”, `when` — „Kiedy”, `games` — tablica nazw gier, `draw(context, w, h)` — rysuje podgląd
+  (może być `async`), `size` — `[w, h]` okienka w pikselach CSS (domyślnie `[220, 160]`); opcjonalnie `bg` — kolor
+  tła malowany przed `draw`.
+- **Dział** — `export const SECTION = { id, title, range: [od, do], note?, groups: [{ title, note?, items }] }`.
+  `id` — kotwica `#dzial-<id>`, `range` — zakres numerów ID działu, grupy — nagłówki `h3` z siatką kart.
+- **Numer ID** — `ATLAS_IDS[key]` z `atlas-id.js` (`Object.freeze` z parami `"klucz": numer`, posortowanymi po
+  numerze). `node scripts/atlas-id.mjs` czyta `SECTIONS`, a każdemu wpisowi bez numeru daje **pierwszy wolny numer
+  w zakresie jego działu** (błąd, gdy zakres się skończy) i zapisuje plik od nowa. Numery już nadane się nie zmieniają
+  i nie są usuwane (właściciel zleca zmiany po numerze); klucz wpisu więc się nie zmienia.
+
+Działy (kolejność `SECTIONS` = kolejność na stronie; 1530 grafik w wersji z 2026-12-07):
+
+| `id` | Tytuł | Zakres ID | Plik | Grupy |
+| --- | --- | --- | --- | --- |
+| `postacie` | Sówka i postacie | 1000–1999 | `wspolne.js` | pozy Sówki, gatunki sów, garderoba, kózki, humbak, Pracu, Amic, liście i serduszka |
+| `dziupla` | Dziupla, menu i Butik | 2000–2999 | `dziupla.js` | ikona aplikacji, pokój Dziupli, półka, karty gier, Wypluffki, Sowi Butik (rzeczy, ikonki), skórki, ikonki interfejsu gier (`shared/ui/icons.js`) |
+| `ucieczka` | Sowia Ucieczka | 3000–3999 | `ucieczka.js` | krainy (tła biegu), chmura Pracu |
+| `tory` | Sowie Tory | 4000–4999 | `tory.js` | plansze i finał, przeszkody, nad drogą, ozdoby, dziki, ogród finału |
+| `chmury` | Sowa w Chmurach | 5000–5999 | `chmury.js` | krainy, bonusy, platformy, przeszkody i znaki |
+| `ogrody` | Sowie Ogrody | 6000–6999 | `ogrody.js` | tła rozdziałów, zdarzenia, rośliny każdego rozdziału (5 etapów) |
+| `lacz` | Łącz i Hoduj | 7000–7999 | `lacz.js` | szklarnia, przeszkody, kózki, karty zamówień, łańcuchy roślin, hybrydy |
+| `trojki` | Sowie Trójki | 8000–8999 | `trojki.js` | plansze, kafelki, moce, przeszkody, jajka/gniazda/taśma/dymki, miny Sówki |
+| `farma-miejsca` | Sowia Farma — miejsca | 10000–10199 | `farma-swiat.js` | farma (start, rozbudowa, pory roku), pogoda, Sowiogród, dom, szklarnia |
+| `farma-rosliny` | Sowia Farma — rośliny | 10200–10699 | `farma-rosliny.js` | rośliny pola, ogrodu, szklarni, palmiarni, domowe i stawu — 5 etapów, ikony nasion/sadzonki i plonu |
+| `farma-elementy` | Sowia Farma — elementy farmy | 11000–11499 | `farma-elementy.js` | kafelki uprawy, urządzenia, obiekty, budynki, płot, drzewa, szkodniki, ozdoby z Przytulnego Gniazdka |
+| `farma-ikony` | Sowia Farma — ikony przedmiotów | 11500–11999 | `farma-ikony.js` | narzędzia (5 poziomów), narzędzia z Butiku, plecak, nawozy, rzeczy specjalne, łupy, skamieniałości, jakość, pogoda |
+| `farma-miasto` | Sowia Farma — Sowiogród i mieszkańcy | 12000–12499 | `farma-miasto.js` | mieszkańcy (portrety), znaczki prezentu i urodzin, sklepy (otwarte i zamknięte), ulica i port, festyn |
+| `farma-wnetrza` | Sowia Farma — wnętrza | 12500–12999 | `farma-wnetrza.js` | meble, kalendarz (4 pory roku), gablota, miejsca na rośliny, ozdoby domu |
+| `farma-wyprawy` | Sowia Farma — wyprawy | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska, przeciwnicy, bossowie, strzały, efekty walki |
+| `farma-stroje` | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js` | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu |
+| `farma-przyjazn` | Sowia Farma — ikonki przyjaźni | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik) |
+
+Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 15000.
+
+**Zasady treści:** opisy krótkie i proste, po polsku, dla właściciela (nie dla programisty). Kozie odmiany roślin
+(`from` w `SowiaFarma/data/plants.js`, np. Kozi kalafior) są w atlasie z dopiskiem „Niespodzianka — nie opisujemy jej
+graczom (README, teksty w grze).” — także ikona plonu; niespodzianka pokazuje tylko etapy 3–4 (wcześniej wygląda jak
+roślina-matka) i nie ma ikony nasion. Te same rysunki nie dostają dwóch numerów (np. zraszacz na polu i w plecaku —
+jeden wpis z opisem obu miejsc); wyjątek: czapki z Butiku na Sówce i jako ikona (różne kadry tej samej funkcji —
+opis grupy mówi, że zmiana jednej zmienia obie).
+
+### `kit.js` — przybory wspólne
+
+- `atlasOf(name, catalog = SPRITES, transform = null)` — atlas `createAtlas({ catalog, baseUrl: SVG_BASE, transform })`
+  zbudowany raz w gęstości 220 px na jednostkę (pamięć po `name`); `worldAtlas()` — wspólny atlas Sowiego Świata,
+  `speciesAtlas(id)` — Sówka w kolorach gatunku (`speciesTransform(speciesById(id))`).
+- `svgImage(text)` — `Image` z `data:image/svg+xml` (pamiętany, po `decode()`); `drawSvg(context, text, w, h, { pad = 10,
+  color })` — SVG z kodu gry (pisany do wstawienia w stronę: bez `xmlns` i wymiarów, z klasą) dopasowany do okienka
+  z marginesem: dopisuje przestrzeń nazw, `width`/`height` z `viewBox` i `color` (kolor dla `currentColor`), usuwa
+  pierwszy atrybut `class`.
+- `drawSprite(context, atlas, name, w, h, { pad = 10, catalog, ...options })` — grafika z atlasu jak największa na
+  środku okienka (z kotwicą z katalogu); `inUnits(context, x, y, unit, draw)` — rysowanie w jednostkach;
+  `fill(context, w, h, color)` — tło.
+- `offscreenView(w, h, minWorld)` — płótno poza stroną z widokiem Sowiego Silnika (`createView`, gęstość 2) dla
+  prawdziwych rendererów scen; `copy(context, canvas, w, h)` i `copyRegion(context, canvas, [x, y, w, h], w, h,
+  ratio)` — przeniesienie całości albo wycinka; `pageCanvas(w, h)` — płótno chwilowo wstawione do strony (poza
+  ekranem) dla rendererów mierzących układ strony (Sowie Ogrody, Łącz i Hoduj), zwraca `{ canvas, remove }`.
+
+### `sekcje/farma-kit.js` — przybory działów Sowiej Farmy
+
+- `FARMA = ["Sowia Farma"]`, `TILE = 96`; `FARMA_SPRITES` — wycinek katalogu jak w `SowiaFarma/main.js` (Sówka,
+  garderoba, humbak, stojące kózki), `farmaAtlas()`; `crops = createCropPainter()`, `items = createItemPainter({ crops })`
+  — ci sami malarze z pamięci co w grze.
+- `DAY = { wiosna: 14, lato: 42, jesien: 70, zima: 98 }` — dni do scen: 14. dzień pory roku, bo 10. to festyn
+  (`FESTIVAL_DAY`) i miasteczko miałoby wtedy ozdoby festynu.
+- `farmState(levels = {}, fill = null)` — `defaultState("atlas-grafik")`, dzień `DAY.lato`, `town.hearts = 40`
+  (najwyższa Ranga Miasteczka — wszystkie sklepy otwarte), poziomy rozbudowy z `levels`, `syncAreas`, potem `fill(state)`.
+- `farmaScene(context, w, h, { scene = FARM, state, at, look, minWorld = { width: 9, height: 7 }, mine, evening })` —
+  scena prawdziwym `createWorldRenderer` (pogoda z `random: () => 0.5`, czas 1, animator sowy z `random: () => 0.5`):
+  Sówka w `at` (kafelek; domyślnie start sceny), kamera za nią; `look` — środek kadru w jednostkach świata (wycinek
+  jednej rzeczy — Sówka wtedy w (-40, -40), poza kadrem, chyba że podano `at`); `mine` — `{ light, outfit }` dla
+  wypraw (ciemność liczona od Sówki, więc poziomy mają Sówkę w `level.start` i światło 7). Pora roku wynika
+  z `state.day` jak w grze.
+- `inTiles(context, x, y, unit, draw)` i `drawIcon(context, w, h, source, size)` — rysowanie w kafelkach i ikona
+  z malarza na środku okienka. Karty rysowane wprost (bez sceny) wołają najpierw `setSeasonLook("lato")`, bo wygląd
+  pory roku jest globalny i zostaje po poprzedniej scenie.
+
+Wzorce działów Farmy: wycinek sceny (`look` + `minWorld` = `size`, karta `cardOf(size, scale)` → px), ikona
+(`items.canvasFor/toolCanvas/gearCanvas/bagCanvas/weatherCanvas(…, 200)` na tle `#fff6e3`, 104 px w okienku 130 × 130),
+rysunek wprost funkcją gry na tle (np. `onGrass`, `onFloor` z podłogą strefy wyprawy), Sówka w stroju
+(`drawOutfit(…, layer: "behind")` → `drawOwl` → `drawOutfit(…, layer: "front")`, tło `#efe3cf`), SVG z tekstu
+(`drawSvg`, tło `#fff6e3`).
+
+### `atlas.js` — strona
+
+- `render()` — dla każdego działu link w spisie (`<a href="#dzial-<id>">tytuł <span>(liczba)</span></a>`), sekcja
+  `section.atlas-section#dzial-<id>` z `h2`, notą `p.atlas-section-note`, grupami `div.atlas-group` (`h3`, nota,
+  `div.atlas-grid`). Licznik: „Grafik w atlasie: N.”
+- `buildCard(entry, section)` — `article.atlas-card#id-<ID>` (bez numeru — `id` z klucza i ostrzeżenie w konsoli):
+  płótno `canvas.atlas-preview` (`width/height` = rozmiar × `RATIO` = min(2, max(1, devicePixelRatio)),
+  `aspect-ratio` i `max-width` z rozmiaru, `role="img"`, `aria-label` = nazwa), `p.atlas-id` „ID 1234”, `h4` nazwa,
+  `dl` z „Co to”, „Kiedy”, „Gra”/„Gry” (gdy kilka gier). `data-search` — ID, nazwa, opisy, gry i tytuł działu małymi
+  literami.
+- `drawCard(card)` — rysuje raz (obietnica pamiętana): `setTransform(RATIO…)`, `lineJoin/lineCap = "round"`, `bg`,
+  `draw` w `save/restore`; potem sprawdza co siódmy piksel, czy coś różni się od pierwszego (inaczej „pusty”).
+  Wyjątek → `console.error`, klasa `is-error` i `p.atlas-error` „Błąd rysowania: …”. Wynik `{ ok, blank, error }`.
+- `watch()` — `IntersectionObserver` z `rootMargin: "800px 0px"`: podgląd rysuje się, gdy karta zbliża się do ekranu.
+- `filter()` — na każde `input` wyszukiwarki: sama liczba → numery ID zaczynające się od niej, inaczej szukanie
+  fragmentu w `data-search`; puste grupy i działy znikają; licznik „Pasuje: X z N.”
+- Po starcie `location.hash` (np. `#id-1012`, `#dzial-tory`) przewija do celu; `:target` karty ma złotą obwódkę.
+- Hak testów `window.atlasGrafik = { count(), keys(), drawAll() }` — `drawAll` rysuje wszystkie karty po kolei
+  i zwraca `{ drawn, errors, blank, missingIds }`.
+
+### `atlas.css` — wygląd
+
+Czcionka Fredoka (z `shared/world/tokens.css`, waga 500, nagłówki 700), kolor tekstu `var(--kontur)`; tło strony —
+gradient `var(--niebo-gora)` → `var(--niebo-dol)` na 420 px. Nagłówek i treść max 1280 px, `h1` 30 px, wstęp 17 px
+(max 760 px). Wyszukiwarka: pole min. 44 px wysokości, ramka 3 px `var(--kontur)`, zaokrąglenie 999 px, białe tło.
+Spis: pigułki (min. 36 px, ramka 2 px, 15 px, liczba `#8a7f99`). Działy: `h2` 26 px (odstęp 28 px), `h3` 20 px, noty
+`#6b5f7a`. Siatka `repeat(auto-fill, minmax(230px, 1fr))`, odstęp 12 px. Karta: biała, zaokrąglenie 18 px,
+padding 10 px, cień `0 6px 18px rgba(59, 47, 74, 0.12)`, `scroll-margin-top: 16px`, `:target` — obwódka 4 px
+`var(--zloto)`. Podgląd: pełna szerokość, zaokrąglenie 12 px, szachownica `#fbf7f0`/`#f1eadf` (20 px — widać
+przezroczystość). Plakietka ID: `var(--zloto)`, 15 px, 700, zaokrąglenie 999 px. `h4` 17 px; opis 14 px, `dt` pogrubione
+z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--pracu)` i tekst 13 px w tym kolorze.
+
+### Dodawanie grafiki (zasada 6 w `AGENTS.md`)
+
+1. Dopisz wpis `item(...)` w odpowiedniej grupie działu w `Uzyte_Grafiki/sekcje/` (nowy dział: nowy moduł z własnym
+   zakresem ID i jedna linijka importu oraz pozycji w `SECTIONS` w `sekcje/index.js`). Rysuj kodem gry — bez kopii
+   grafiki.
+2. `node scripts/atlas-id.mjs` — numer ID dla nowego wpisu (`atlas-id.js` idzie do commita).
+3. Sprawdź podgląd na stronie (`npx http-server -p 4183` w katalogu głównym → `/Uzyte_Grafiki/Atlas_Grafik.html`)
+   i opis z tym, co naprawdę widać.
+4. Testy: `node --test tests/unit/atlas-grafik.test.mjs` i e2e `tests/e2e/atlas-grafik.spec.js`.
+
+### Testy
+
+- `tests/unit/atlas-grafik.test.mjs` — działy: `id` z małych liter i myślników, bez powtórzeń, tytuł, rosnące
+  i rozłączne zakresy, niepuste grupy; wpisy (ponad 1400): unikatowe klucze, niepuste `name`/`what`/`when`, `games`
+  jako niepusta tablica, `draw` — funkcja, rozsądny `size`, bez „undefined”/„NaN”/„[object” w tekstach; numery ID:
+  bez powtórzeń, każdy wpis ma numer z zakresu swojego działu; każda kozia odmiana (`from`) ma w opisie
+  „Niespodzianka”.
+- `tests/e2e/atlas-grafik.spec.js` — strona bez błędów w konsoli; ponad 1400 kart z unikatowymi kluczami;
+  `drawAll()` bez błędów, bez pustych podglądów i bez kart bez numeru; każdy dział ma link w spisie (ok. 15 s).
+
 ## Stałe zasady pracy i decyzje (przeniesione 2026-12-07 z usuniętych Analiz 3, 4 i 7b)
 
 ### Zasady przy każdej zmianie (wymagania właściciela; dawna Analiza 3, rozdz. 8.1 — stan z 2026-12-07)
@@ -2206,7 +2375,7 @@ Zostają:
 12. **Ikonki rysowane jako SVG** w stylu Sowiego Świata (kontur `#3b2f4a`, pastelowe kolory, biały błysk) — bez emoji
     (od 2026-12-06).
 13. **Atlas grafik:** każda nowa albo zmieniona grafika trafia do `Uzyte_Grafiki/Atlas_Grafik.html` (nowe ID,
-    opis: co przedstawia, kiedy się wyświetla, w której grze).
+    opis: co przedstawia, kiedy się wyświetla, w której grze) — rozdział „Atlas grafik” wyżej.
 14. Kozie odmiany roślin w Sowiej Farmie (np. Kozi kalafior) to niespodzianka — tylko w Documentation i Analizach,
     nigdy w README ani w tekstach w grze. Sowia Farma nie wchodzi do wersji demo.
 

@@ -41,6 +41,7 @@ module.exports = [
       "SowieTrojki/**/*.js",
       "SowiaFarma/**/*.js",
       "Admin/**/*.js",
+      "Uzyte_Grafiki/**/*.js",
     ],
     languageOptions: {
       sourceType: "module",

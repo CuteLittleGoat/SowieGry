@@ -11,8 +11,20 @@ w tym 7b, i `PRZENIESIENIE_FIRESTORE.md`) oraz wszystkie makiety PNG. Zostały: 
 Nic nie przepadło: treść usuniętych plików jest w historii repozytorium (commit `3b0b010`), stałe zasady pracy
 („nic nie ginie”, czego nie sprzedajemy za Wypluffki, „Parodia, ale bez natręctwa”) są w `docs/Documentation.md`
 (rozdz. „Stałe zasady pracy i decyzje”), a niezrobione zadania z tych analiz — w punkcie 6. Nazwy usuniętych plików
-w starszych wpisach niżej zostały jako ślad historii. Nowy folder **`Uzyte_Grafiki/`** — `Atlas_Grafik.html` ze
-wszystkimi grafikami gier (numery ID i opisy).
+w starszych wpisach niżej zostały jako ślad historii.
+
+**2026-12-07 — Atlas grafik gotowy** (Twoje polecenie, uwaga N7): strona
+**https://cutelittlegoat.github.io/SowieGry/Uzyte_Grafiki/Atlas_Grafik.html** pokazuje **1530 grafik** wszystkich gier
+(bez zdjęć z Galerii) w 17 działach: Sówka i postacie, Dziupla i Butik, po jednym dziale na każdą grę, a Sowia Farma
+— w dziewięciu (miejsca, rośliny na każdym etapie wzrostu, elementy farmy, ikony przedmiotów, Sowiogród
+i mieszkańcy, wnętrza, wyprawy, stroje i rzeczy wypraw, ikonki przyjaźni). Każda grafika ma stały **numer ID**
+i opis: co to jest, kiedy się pokazuje i w jakiej grze. U góry spis działów i wyszukiwarka (numer ID albo słowo).
+Zmiany zlecasz po numerze, np. „zmień grafikę o ID 11043 tak, żeby…”. Podglądy rysuje kod gier, więc atlas zawsze
+pokazuje aktualny wygląd; każda nowa grafika trafia do atlasu (zasada 6 w `AGENTS.md`). Kozie odmiany roślin są
+w atlasie oznaczone jako niespodzianka (tylko dla Ciebie). **Uwaga na później:** w wielu miejscach ikonkami są
+jeszcze emoji (najwięcej w Sowiej Farmie — np. kilof, kłódka, pogoda w tekstach, nazwy miejsc wypraw — w Łącz
+i Hoduj, menu i Akademii, Sowich Trójkach i panelu admina) — to nie są rysowane grafiki, więc nie ma ich w atlasie.
+Mogę je kiedyś zamienić na rysowane ikonki SVG (jak w Sowim Butiku) i dopisać do atlasu — wystarczy polecenie.
 
 **W skrócie (2026-11-02):** wszystkie 15 uwag z testów z 1 listopada są zrobione (etapy P1–P7) i są na stronie
 (https://cutelittlegoat.github.io/SowieGry/). Teraz: Twoje testy na telefonie według

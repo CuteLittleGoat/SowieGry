@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#bfe9ff" />
+    <meta name="robots" content="noindex" />
+    <title>Atlas grafik — SowieGry</title>
+    <!-- Atlas wszystkich grafik gier SowieGry (bez zdjęć Galerii i ich miniatur). Każdy podgląd rysuje kod gier,
+       więc atlas zawsze pokazuje aktualny wygląd. Numery ID są stałe (Uzyte_Grafiki/atlas-id.js). Opis:
+       docs/Documentation.md, rozdz. „Atlas grafik”. -->
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../shared/world/tokens.css" />
+    <link rel="stylesheet" href="atlas.css" />
+    <script type="module" src="atlas.js"></script>
+  </head>
+  <body>
+    <header class="atlas-top">
+      <h1>Atlas grafik SowieGry</h1>
+      <p class="atlas-lead">
+        Wszystkie grafiki gier w jednym miejscu (bez zdjęć z Galerii). Każda ma swój numer <strong>ID</strong> — żeby
+        coś zmienić, napisz np.: „zmień grafikę o ID 1012 tak, żeby sowa miała większe oczy”.
+      </p>
+      <label class="atlas-search">
+        <span>Szukaj (numer ID albo nazwa)</span>
+        <input type="search" data-atlas-search autocomplete="off" />
+      </label>
+      <p class="atlas-count" data-atlas-count>Wczytywanie…</p>
+      <nav class="atlas-toc" aria-label="Działy atlasu" data-atlas-toc></nav>
+    </header>
+    <main class="atlas-main" data-atlas></main>
+    <footer class="atlas-foot">
+      <p>
+        Podglądy rysuje ten sam kod co gry — po zmianie grafiki w grze atlas od razu pokazuje nowy wygląd. Nowe grafiki
+        dostają kolejne wolne numery w swoim dziale; numery się nie zmieniają.
+      </p>
+    </footer>
+  </body>
+</html>

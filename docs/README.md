@@ -133,6 +133,19 @@ Strona testowa `lab/` (adres strony + `/lab/`) służy do sprawdzania na telefon
 - **Test pauzy i odliczania** — tak zachowa się gra po przejściu do innej aplikacji: pauza, „Graj dalej”, potem 3-2-1;
 - **Oszczędzanie baterii** — 30 klatek na sekundę i mniej efektów; gra sama zaproponuje ten tryb, gdy będzie zwalniać.
 
+## Atlas grafik
+
+Strona **`Uzyte_Grafiki/Atlas_Grafik.html`** (adres strony + `/Uzyte_Grafiki/Atlas_Grafik.html`) pokazuje wszystkie
+grafiki gier w jednym miejscu — Sówkę i postacie, Dziuplę i Butik, sceny i przeszkody każdej gry, rośliny na każdym
+etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farmy (bez zdjęć z Galerii).
+
+- Każda grafika ma **numer ID** (żółta plakietka) i krótki opis: **co to jest**, **kiedy się pokazuje** i **w jakiej
+  grze**. Żeby coś zmienić, wystarczy napisać np.: „zmień grafikę o ID 1012 tak, żeby sowa miała większe oczy”.
+- U góry jest **spis działów** (w nawiasie liczba grafik) i **wyszukiwarka** — wpisz numer ID albo słowo z nazwy lub
+  opisu (np. „kalafior”, „kuźnia”). Adres z `#id-1012` na końcu przewija od razu do tej grafiki.
+- Podglądy rysuje ten sam kod co gry, więc atlas zawsze pokazuje aktualny wygląd. Numery ID się nie zmieniają; nowe
+  grafiki dostają kolejne wolne numery w swoim dziale.
+
 ## Gry
 
 - `Sowia Ucieczka` (folder `SowiaUcieczka/`, dawny SowaRunner) — ucieczka przed Chmurą Pracu: skoki, szybowanie, ślizg, kózki, rejs na humbaku, zadania biegu i wyzwanie dnia.

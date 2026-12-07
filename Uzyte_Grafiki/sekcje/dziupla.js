@@ -1,0 +1,374 @@
+// Atlas grafik — dział 2: Sowia Dziupla, menu, Sowi Butik i ikonki interfejsu (shared/dziupla/, shared/menu/,
+// shared/ui/, assets/icons/).
+import { CHAINS } from "../../LaczIHoduj/config.js";
+import {
+  cushionSvg,
+  NAV_ICONS,
+  rugSvg,
+  VIP_ICONS,
+  vendingSvg,
+  wardrobeSvg,
+  ceilingSvg,
+  windowSvg,
+  WYPLUFFKA_SVG,
+} from "../../shared/dziupla/art.js";
+import { SHOP_ICON_IDS, shopIcon, UI_ICON_IDS, uiIcon } from "../../shared/dziupla/butik-icons.js";
+import { drawPotPlant, plantShapesFor } from "../../shared/dziupla/plants.js";
+import { createArtState, drawCardArt } from "../../shared/menu/games.js";
+import { CATALOG, itemById, KINDS, skinColors } from "../../shared/meta/wypluffki.js";
+import { ICONS } from "../../shared/ui/icons.js";
+import { paletteTransform } from "../../shared/world/species.js";
+import { SPRITES } from "../../shared/world/catalog.js";
+import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
+
+const DZIUPLA = ["Sowia Dziupla"];
+const svg = (text, options) => (context, w, h) => drawSvg(context, text, w, h, options);
+
+const OUTFITS = {
+  none: "Bez dodatku",
+  bow: "Kokardka",
+  glasses: "Okulary",
+  flowerCrown: "Wianek",
+  gardenerHat: "Kapelusz ogrodnika",
+  cap: "Czapka z daszkiem",
+  scarf: "Szalik",
+  backpack: "Plecak",
+  bubbleTrail: "Ślad bąbelków",
+  crown: "Korona",
+  bowTie: "Muszka",
+  headphones: "Słuchawki",
+  beanie: "Czapka z pomponem",
+};
+
+const UI_NAMES = {
+  piorko: ["Piórko", "Piórko — waluta Sowiej Akademii (ceny za piórka)."],
+  klodka: ["Kłódka", "Rzecz zamknięta — jeszcze nie do kupienia albo nie do zdobycia."],
+  ogloszenie: ["Ogłoszenie", "Ogłoszenie Sowiego Banku (megafon)."],
+  klepsydra: ["Klepsydra", "Oferta dnia — kończy się o północy."],
+  jajko: ["Jajko-niespodzianka", "Sowie jajko-niespodzianka w Butiku."],
+  reklama: ["Reklama", "Żartobliwa „reklama” za 0 Wypluffków."],
+  prezent: ["Prezent", "Ikonka zastępcza dla rzeczy bez własnego rysunku."],
+  sowa: ["Sowa", "Zakładka „Sówka” w Butiku."],
+  aparat: ["Aparat", "Zdjęcia i obrazki (np. obrazek w Dziupli)."],
+  wieloryb: ["Wieloryb", "Sowi Klub — poziom Humbak („dla wielorybów”)."],
+  blysk: ["Błysk premium", "Oznaczenie rzeczy premium w Dekoratorze Dziupli."],
+};
+
+const ICON_NAMES = {
+  pause: "Pauza",
+  play: "Graj",
+  restart: "Zagraj jeszcze raz",
+  help: "Pomoc",
+  settings: "Ustawienia",
+  wardrobe: "Garderoba",
+  home: "Do menu",
+  close: "Zamknij",
+  back: "Wstecz",
+  star: "Gwiazdka",
+  games: "Gry",
+  guide: "Jak grać",
+  gallery: "Galeria",
+  owl: "Sowa",
+  cloud: "Zapis w chmurze",
+  cloudOk: "Zapisano w chmurze",
+  cloudOff: "Bez połączenia",
+  heart: "Serduszko",
+  lock: "Zamknięte",
+  next: "Dalej",
+  image: "Obrazek",
+  download: "Pobierz",
+  share: "Udostępnij",
+};
+
+const CARD_GAMES = [
+  ["runner", "Sowia Ucieczka"],
+  ["jumper", "Sowa w Chmurach"],
+  ["sowa3", "Sowie Tory"],
+  ["ogrody", "Sowie Ogrody"],
+  ["szklarnia", "Łącz i Hoduj"],
+  ["trojki", "Sowie Trójki"],
+  ["farma", "Sowia Farma"],
+];
+
+function shopLabel(id) {
+  if (id.startsWith("outfit:"))
+    return [OUTFITS[id.slice(7)] || id, "Dodatek Sówki za piórka (Sowi Butik, zakładka „Sówka”)."];
+  if (id === "kozki")
+    return ["Dłuższe kózki", "Ulepszenie za piórka: kózki-moce działają dłużej w grach zręcznościowych."];
+  const entry = itemById(id);
+  if (!entry) return [id, "Rzecz z Sowiego Butiku."];
+  return [entry.label, `${KINDS[entry.kind]?.label || "Rzecz"} za Wypluffki: ${entry.text}`];
+}
+
+const iconFile = async () => (await fetch(new URL("../../assets/icons/icon.svg", import.meta.url))).text();
+
+export const SECTION = {
+  id: "dziupla",
+  title: "Dziupla, menu i Butik",
+  range: [2000, 2999],
+  note: "Ekran startowy (Sowia Dziupla), menu, Sowi Butik, Sowi Bank i ikonki wspólne dla wszystkich gier.",
+  groups: [
+    {
+      title: "Ikona aplikacji",
+      items: [
+        item(
+          "dziupla:ikona-aplikacji",
+          "Ikona SowieGry",
+          "Sówka na błękitnym tle — znaczek aplikacji.",
+          "Na ekranie telefonu po instalacji, na karcie przeglądarki i przy instalacji.",
+          ["SowieGry (wszystkie strony)"],
+          async (context, w, h) => drawSvg(context, await iconFile(), w, h),
+          { size: [160, 160] },
+        ),
+      ],
+    },
+    {
+      title: "Pokój Sowiej Dziupli",
+      note: "Rysunki pokoju na ekranie startowym (tablica korkowa, ramka obrazka i pinezki są rysowane stylami CSS — shared/dziupla/dziupla.css).",
+      items: [
+        item(
+          "dziupla:okno-laka",
+          "Okno — Łąka",
+          "Okrągłe okno z widokiem na łąkę i chmurki.",
+          "Zawsze w Dziupli (ozdoba domyślna okna).",
+          DZIUPLA,
+          svg(windowSvg("okno:laka")),
+          { size: [160, 160] },
+        ),
+        item(
+          "dziupla:sufit-zarowka",
+          "Lampa — Żarówka",
+          "Lampa wisząca pod sufitem.",
+          "Zawsze w Dziupli (ozdoba domyślna sufitu).",
+          DZIUPLA,
+          svg(ceilingSvg()),
+          { size: [120, 160] },
+        ),
+        item(
+          "dziupla:szafa",
+          "Szafa",
+          "Drewniana szafa — wejście do Szafy (garderoba Sówki).",
+          "Zawsze w Dziupli; stuknięcie otwiera Szafę.",
+          DZIUPLA,
+          svg(wardrobeSvg()),
+          { size: [150, 180] },
+        ),
+        item(
+          "dziupla:wypluffkomat",
+          "Wypluffkomat",
+          "Automat z Wypluffkami — wejście do Sowiego Butiku.",
+          "Zawsze w Dziupli; stuknięcie otwiera Butik.",
+          DZIUPLA,
+          svg(vendingSvg()),
+          { size: [150, 180] },
+        ),
+        item(
+          "dziupla:poduszka",
+          "Poduszka Sówki",
+          "Poduszka, na której siedzi Sówka.",
+          "Zawsze w Dziupli (miejsce Sówki).",
+          DZIUPLA,
+          svg(cushionSvg()),
+          { size: [180, 120] },
+        ),
+        item(
+          "dziupla:dywan",
+          "Dywan — różowy",
+          "Owalny różowy dywan.",
+          "Zawsze w Dziupli (ozdoba domyślna dywanu).",
+          DZIUPLA,
+          svg(rugSvg()),
+          { size: [200, 120] },
+        ),
+      ],
+    },
+    {
+      title: "Półka z roślinkami — doniczki",
+      note: "Roślinki z Sowich Ogrodów i Sowiej Farmy stoją na półce w tych doniczkach, narysowane tak jak w swoich grach (patrz działy tych gier).",
+      items: [
+        ...[
+          ["doniczki:gliniane", "Doniczka gliniana", "Ozdoba domyślna doniczek."],
+          ["dziupla:doniczki-zlote", "Złota doniczka", "Gdy gracz kupi „Złote doniczki” (Wypluffki)."],
+        ].map(([pot, name, when]) =>
+          item(
+            `dziupla:${pot}`,
+            name,
+            `${name} z Monsterą z Sowich Ogrodów.`,
+            when,
+            DZIUPLA,
+            (context, w, h) => {
+              drawPotPlant(context, plantShapesFor(context), "ogrody:monstera", {
+                x: w / 2,
+                bottom: h - 8,
+                scale: 1.3,
+                pot,
+              });
+            },
+            { size: [160, 160] },
+          ),
+        ),
+        ...Object.entries(CHAINS)
+          .filter(([, chain]) => (chain.levels?.length || 0) > 1)
+          .map(([id, chain]) =>
+            item(
+              `dziupla:polka-lacz-${id}`,
+              `Roślinka z Łącz i Hoduj: ${chain.name}`,
+              `Prosta roślinka z liści w kolorze rośliny „${chain.name}” (najwyższe poziomy: złoty, błękitny albo tęczowy kwiatek).`,
+              "Gdy gracz postawi roślinkę z Łącz i Hoduj na półce w Dziupli.",
+              DZIUPLA,
+              (context, w, h) => {
+                drawPotPlant(context, plantShapesFor(context), `lacz:${id}:4`, { x: w / 2, bottom: h - 8, scale: 1.3 });
+              },
+              { size: [160, 160] },
+            ),
+          ),
+        ...[
+          ["trojki:truskawka", "Truskawka"],
+          ["trojki:storczyk", "Sowi storczyk"],
+        ].map(([id, name]) =>
+          item(
+            `dziupla:polka-${id.replace(":", "-")}`,
+            `Roślinka z Sowich Trójek: ${name}`,
+            "Prosta roślinka z liści z kwiatkiem.",
+            "Gdy gracz postawi roślinkę z Sowich Trójek na półce w Dziupli.",
+            DZIUPLA,
+            (context, w, h) => {
+              drawPotPlant(context, plantShapesFor(context), id, { x: w / 2, bottom: h - 8, scale: 1.3 });
+            },
+            { size: [160, 160] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Karty gier (tablica w Dziupli i menu)",
+      note: "Ruchome obrazki na kartach gier — podgląd w jednej chwili animacji.",
+      items: CARD_GAMES.map(([id, name]) =>
+        item(
+          `dziupla:karta-${id}`,
+          `Karta: ${name}`,
+          `Mała scenka gry „${name}” z Sówką.`,
+          "Na tablicy z grami w Sowiej Dziupli i w menu (karta gry, animacja w pętli).",
+          ["Sowia Dziupla i menu"],
+          async (context, w, h) => {
+            const atlas = await worldAtlas();
+            drawCardArt(
+              context,
+              atlas,
+              id,
+              1.0,
+              w,
+              h,
+              createArtState(() => 0.5),
+            );
+          },
+          { size: [300, 160] },
+        ),
+      ),
+    },
+    {
+      title: "Wypluffki i Sowi Bank",
+      items: [
+        item(
+          "dziupla:wypluffka",
+          "Wypluffka",
+          "Puchata kulka w kolorze kakao z mlekiem, z błyskiem i złotą gwiazdką.",
+          "Przy każdej cenie i saldzie Wypluffków (Dziupla, Butik, Doładuj, panel Sowiego Banku).",
+          ["Sowia Dziupla", "Sowi Butik", "Sowi Bank (panel)"],
+          svg(WYPLUFFKA_SVG),
+          { size: [120, 120] },
+        ),
+        ...Object.entries(VIP_ICONS).map(([id, text]) =>
+          item(
+            `dziupla:vip-${id}`,
+            `Sowi Klub: ${{ plotka: "Płotka", sledz: "Śledź", delfin: "Delfin", humbak: "Humbak" }[id]}`,
+            "Znaczek poziomu Sowiego Klubu (im więcej wydanych Wypluffków, tym większa ryba).",
+            "W Sowim Butiku przy poziomie klubu gracza.",
+            ["Sowi Butik"],
+            svg(text),
+            { size: [120, 120] },
+          ),
+        ),
+        ...Object.entries(NAV_ICONS).map(([id, text]) =>
+          item(
+            `dziupla:nav-${id}`,
+            id === "brush" ? "Pędzel (Dekorator)" : "Więcej",
+            id === "brush" ? "Pędzel — wejście do Dekoratora Dziupli." : "Trzy kropki — więcej opcji.",
+            "Przyciski na dolnym pasku Sowiej Dziupli.",
+            DZIUPLA,
+            svg(text, { color: "#3b2f4a" }),
+            { size: [110, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Sowi Butik — rzeczy",
+      note: "Ikonki rzeczy w Sowim Butiku, Szafie i Dekoratorze.",
+      items: SHOP_ICON_IDS.map((id) => {
+        const [name, what] = shopLabel(id);
+        return item(
+          `dziupla:butik:${id}`,
+          name,
+          what,
+          "Na kafelku rzeczy w Sowim Butiku (i w Szafie albo Dekoratorze, gdy dotyczy).",
+          ["Sowi Butik"],
+          svg(shopIcon(id)),
+          { size: [130, 130] },
+        );
+      }),
+    },
+    {
+      title: "Sowi Butik — ikonki interfejsu",
+      items: UI_ICON_IDS.map((id) => {
+        const [name, what] = UI_NAMES[id] || [id, "Ikonka Butiku."];
+        return item(
+          `dziupla:butik-ui:${id}`,
+          name,
+          what,
+          "W Sowim Butiku, Dekoratorze i na ekranie „Doładuj Wypluffki”.",
+          ["Sowi Butik", "Sowia Dziupla"],
+          svg(uiIcon(id)),
+          { size: [120, 120] },
+        );
+      }),
+    },
+    {
+      title: "Skórki Sówki (za Wypluffki)",
+      note: "Sówka przekolorowana skórką z Sowiego Butiku (Mityczny Puch codziennie ma inne kolory).",
+      items: CATALOG.filter((entry) => entry.kind === "skorka").map((entry) =>
+        item(
+          `dziupla:skorka:${entry.id.split(":")[1]}`,
+          `Skórka: ${entry.label}`,
+          entry.text,
+          "Gdy gracz kupi i założy tę skórkę — Sówka ma te kolory we wszystkich grach.",
+          ["Sowi Butik", "wszystkie gry z Sówką"],
+          async (context, w, h) => {
+            const atlas = await atlasOf(
+              `skorka:${entry.id}`,
+              SPRITES,
+              paletteTransform(skinColors(entry, "2026-12-07")),
+            );
+            drawSprite(context, atlas, "sowa-stoi", w, h);
+          },
+          { size: [160, 160] },
+        ),
+      ),
+    },
+    {
+      title: "Ikonki interfejsu gier",
+      note: "Proste ikonki w kolorze tekstu (przyciski w grach i w menu).",
+      items: Object.entries(ICONS).map(([id, text]) =>
+        item(
+          `dziupla:ikonka:${id}`,
+          `Ikonka: ${ICON_NAMES[id] || id}`,
+          `Ikonka przycisku „${ICON_NAMES[id] || id}”.`,
+          "Na przyciskach w grach (pasek, pauza, wyniki) i w menu.",
+          ["wszystkie gry", "menu"],
+          svg(text, { color: "#3b2f4a", pad: 22 }),
+          { size: [110, 110] },
+        ),
+      ),
+    },
+  ],
+};
