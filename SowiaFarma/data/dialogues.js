@@ -1,0 +1,246 @@
+// Sowia Farma — dymki przyjaciół w rozmowie (etap 3, P2; Analiza 9, rozdz. 10.5). Dymek dnia losuje się z ziarnem
+// dnia (sim/friends.js, `dialogueOf`): w urodziny — `birthday`, inaczej podpowiedź o ulubionych (data/friends.js,
+// `hints`), dymek pory roku, dymek pogody (wspólne `WEATHER_LINES`) albo dymek zależny od przyjaźni (`levels`:
+// 0 — 0–1 kwiatek, 1 — 2–4, 2 — 5–9, 3 — 10 kwiatków; po dwa na poziom). Krótkie zdania (1–2), bez emoji.
+// NIESPODZIANKA (Kozi kalafior) — nigdy w dymkach.
+
+export const FRIEND_LEVELS = Object.freeze([0, 2, 5, 10]);
+
+// Pogoda, o której się rozmawia (zwykły słoneczny i pochmurny dzień — bez dymka pogody).
+export const WEATHER_LINES = Object.freeze({
+  deszcz: "Ale leje! Dobrze, że Twoje grządki się napiją.",
+  burza: "Grzmi! Lepiej posiedzieć dziś pod daszkiem.",
+  mgla: "Mgła jak mleko — ledwo widzę drugi koniec ulicy!",
+  wiatr: "Wieje! Trzymaj mocno piórka, Sówko.",
+  upal: "Upał! Pamiętaj, żeby podlać grządki.",
+  tecza: "Widziałaś tęczę? Podobno w porcie dziś lepsze ceny!",
+  snieg: "Śnieg! Cała ulica wygląda jak polukrowana.",
+});
+
+export const DIALOGUES = Object.freeze({
+  klementyna: Object.freeze({
+    birthday: "Dziś moje urodziny! Cały sklepik pachnie ciastem z marchewki.",
+    levels: Object.freeze([
+      Object.freeze(["Dzień dobry, Sówko! Nowe nasiona już czekają.", "Wujek Roman dużo o Tobie opowiadał!"]),
+      Object.freeze([
+        "O, moja ulubiona klientka! Jak tam grządki?",
+        "Twoje rzodkiewki są najładniejsze w Sowiogrodzie.",
+      ]),
+      Object.freeze([
+        "Odłożyłam dla Ciebie najlepsze nasiona — tylko nikomu nie mów!",
+        "Lubię, kiedy wpadasz. Robi się weselej.",
+      ]),
+      Object.freeze([
+        "Jesteś moją najlepszą przyjaciółką, Sówko. Mee!",
+        "Cały Sowiogród wie, że farma Sówki to najpiękniejsza farma.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosna! Wszystkie nasiona chcą do ziemi naraz.",
+      lato: "Latem kozy najchętniej drzemią w cieniu.",
+      jesien: "Jesień to czas dyń. I kozich kocyków!",
+      zima: "Zimą sprzedaję jarmuż i czosnek — reszta śpi.",
+    }),
+  }),
+  henio: Object.freeze({
+    birthday: "Plusk! Dziś moje urodziny! Mewy upiekły mi tort z wodorostów.",
+    levels: Object.freeze([
+      Object.freeze(["Plusk! Witaj w porcie, Sówko!", "Mam dziś dobre ceny — mewy nie kłamią."]),
+      Object.freeze(["O, Sówka! Fontanna sama mi podskoczyła z radości.", "Twoje plony pachną świeżością aż tutaj."]),
+      Object.freeze([
+        "Opowiem Ci kiedyś o rejsie dookoła Wysepki Humbaków.",
+        "Mewy pytały, kim jest ta miła sówka z farmy.",
+      ]),
+      Object.freeze([
+        "Z takim przyjacielem morze wydaje się mniejsze. Plusk!",
+        "Gdy pływam nocą, śpiewam piosenki o Tobie.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną do portu wracają statki z ciepłych krajów.",
+      lato: "Latem woda jest cieplutka — idealna na kąpiel!",
+      jesien: "Jesienią mewy kłócą się o żurawiny.",
+      zima: "Zimą przy brzegu robi się lód. Brr, na szczęście mam tłuszczyk!",
+    }),
+  }),
+  pola: Object.freeze({
+    birthday: "Dziś moje urodziny! Zrobiłam sobie tort ze śrubek… ale z kremem!",
+    levels: Object.freeze([
+      Object.freeze(["Stuk-puk! Coś naprawiamy?", "Mam nowe pomysły na zraszacze!"]),
+      Object.freeze(["Twoja konewka jeszcze się trzyma? To moja robota!", "Lubię klientów, którzy dbają o narzędzia."]),
+      Object.freeze([
+        "Pokażę Ci kiedyś mój tajny projekt. Ma śmigło!",
+        "Z Tobą nawet zardzewiała śruba wygląda ładnie.",
+      ]),
+      Object.freeze([
+        "Przyjaciółka od śrubek i od serca — to Ty!",
+        "Gdyby nie Ty, mój warsztat byłby dużo smutniejszy.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną wszyscy przynoszą mi konewki do naprawy.",
+      lato: "Latem w warsztacie gorąco jak w piecyku!",
+      jesien: "Jesienią smaruję zawiasy — skrzypią od wilgoci.",
+      zima: "Zimą robię sanki. Chcesz przetestować?",
+    }),
+  }),
+  bartek: Object.freeze({
+    birthday: "Hu-hu! Dziś moje urodziny! Wystrugałem sobie nowe krzesło.",
+    levels: Object.freeze([
+      Object.freeze(["Hu! Trzeba coś dobudować?", "Dobre deski to podstawa każdej farmy."]),
+      Object.freeze([
+        "Twoja szklarnia stoi prosto jak struna. Moja szkoła!",
+        "Pachnie tu trocinami, prawda? Uwielbiam to.",
+      ]),
+      Object.freeze([
+        "Wystrugałem małą sówkę. Wygląda trochę jak Ty!",
+        "Kiedy przychodzisz, nawet heblowanie idzie szybciej.",
+      ]),
+      Object.freeze([
+        "Dla takiej przyjaciółki zbudowałbym nawet zamek.",
+        "Hu-hu! Jesteś najlepszą sąsiadką na świecie.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną wszyscy chcą większe pola. Ręce mam pełne roboty!",
+      lato: "Latem drewno schnie najszybciej.",
+      jesien: "Jesienią zbieram szyszki i żołędzie na ozdoby.",
+      zima: "Zimą gotuję zupę na Zimowy Jarmark. Wpadniesz?",
+    }),
+  }),
+  flora: Object.freeze({
+    birthday: "Dziś moje urodziny! Ułożyłam sobie bukiet ze wszystkich kolorów.",
+    levels: Object.freeze([
+      Object.freeze([
+        "Witaj w kwiaciarni! Pachnie tu jak w lesie po deszczu.",
+        "Każda roślina potrzebuje odrobiny czułości.",
+      ]),
+      Object.freeze(["Twoje kwiaty mają piękne kolory!", "Monstera Wujka Romana dobrze się u Ciebie czuje?"]),
+      Object.freeze(["Nauczę Cię kiedyś układać bukiety.", "Przy Tobie kwiaty rosną szybciej — naprawdę!"]),
+      Object.freeze(["Jesteś jak najrzadszy kwiat — jedyna taka.", "Mam dla Ciebie zawsze najpiękniejszy płatek."]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną kwiaciarnia pęka w szwach od tulipanów!",
+      lato: "Latem lawenda pachnie aż na drugim końcu ulicy.",
+      jesien: "Jesienią wrzosy i dalie robią się najpiękniejsze.",
+      zima: "Zimą kwitnie tylko ciemiernik. Dzielny kwiatek!",
+    }),
+  }),
+  ola: Object.freeze({
+    birthday: "Kuzynko! Dziś moje urodziny! Upiekłam ciasto z kakao.",
+    levels: Object.freeze([
+      Object.freeze(["Witaj, kuzynko! Mam coś miękkiego.", "Przytulność to najważniejsza rzecz w domu."]),
+      Object.freeze(["Jak się śpi na nowej gałęzi?", "Twoja chatka robi się coraz przytulniejsza!"]),
+      Object.freeze([
+        "Robię dla Ciebie kocyk w kratkę. Niespodzianka!",
+        "Z Tobą nawet zwykła herbatka smakuje lepiej.",
+      ]),
+      Object.freeze([
+        "Kuzynko, jesteś moją ulubioną sową na świecie!",
+        "Gdy jesteś obok, każde miejsce jest przytulne.",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną wietrzę wszystkie poduszki!",
+      lato: "Latem najlepiej śpi się w hamaku.",
+      jesien: "Jesień to pora koców, kakao i świeczek.",
+      zima: "Zimą robię na drutach szaliki dla całego miasteczka.",
+    }),
+  }),
+  bogna: Object.freeze({
+    birthday: "Brzdęk! Dziś moje urodziny! Wykułam sobie podkówkę na szczęście.",
+    levels: Object.freeze([
+      Object.freeze(["Brzdęk! Przyniosłaś rudę?", "Ogień w palenisku gorący — co dziś kujemy?"]),
+      Object.freeze(["Twój kilof jeszcze lśni? Dbaj o niego!", "W kopalni uważaj na ćmy. Zawsze lecą do światła."]),
+      Object.freeze(["Wykuję Ci kiedyś coś wyjątkowego. Obiecuję!", "Lubię słuchać o Twoich wyprawach."]),
+      Object.freeze(["Jesteś najdzielniejszą sową, jaką znam!", "Dla przyjaciółki ogień w kuźni zawsze się pali."]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną kuję motyki dla całej okolicy.",
+      lato: "Latem przy palenisku można się roztopić!",
+      jesien: "Jesienią ruda w kopalni świeci najpiękniej. Tak mówią.",
+      zima: "Zimą moja kuźnia to najcieplejsze miejsce w Sowiogrodzie.",
+    }),
+  }),
+  sprezynka: Object.freeze({
+    birthday: "Hop-hop! Dziś moje urodziny! Skaczę od samego rana!",
+    levels: Object.freeze([
+      Object.freeze(["Hop! Cześć, Sówko!", "Umiesz skakać tak wysoko jak ja?"]),
+      Object.freeze(["Przeskoczyłam dziś trzy płotki naraz!", "Twoja farma ma świetne miejsca do skakania."]),
+      Object.freeze(["Hop-hop! Z Tobą skacze się najlepiej!", "Nauczę Cię skoku przez kałużę."]),
+      Object.freeze([
+        "Najlepsza przyjaciółka — aż mi sprężynki dzwonią!",
+        "Hop! Skoczyłabym dla Ciebie aż na księżyc!",
+      ]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną trawa jest taka sprężysta!",
+      lato: "Latem skaczę przez zraszacze. Plusk!",
+      jesien: "Jesienią skaczę w kupki liści.",
+      zima: "Zimą skaczę w zaspy. Puf!",
+    }),
+  }),
+  tarcza: Object.freeze({
+    birthday: "Hurra! Dziś moje urodziny! Dostałam nową naklejkę na tarczę!",
+    levels: Object.freeze([
+      Object.freeze(["Cześć! Ja pilnuję ulicy!", "Z tarczą nic mi niestraszne."]),
+      Object.freeze(["Widziałam, jak przeganiasz gołębie. Brawo!", "Obronię Cię przed każdym pająkiem!"]),
+      Object.freeze(["Z Tobą czuję się jeszcze odważniejsza!", "Ty i ja — drużyna nie do pokonania."]),
+      Object.freeze(["Moja tarcza i moje serce — dla Ciebie!", "Najdzielniejsza drużyna w Sowiogrodzie: Ty i ja!"]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną chronię młode listki przed gołębiami.",
+      lato: "Latem tarcza robi mi cień. Sprytne, co?",
+      jesien: "Jesienią tarcza łapie spadające żołędzie. Bęc!",
+      zima: "Zimą jeżdżę na tarczy z górki jak na sankach!",
+    }),
+  }),
+  magnes: Object.freeze({
+    birthday: "Dziś moje urodziny! Przyciągnęłam same dobre życzenia!",
+    levels: Object.freeze([
+      Object.freeze([
+        "Cześć! Przyciągam wszystko, co czerwone!",
+        "Uwaga, nie trzymaj przy mnie łyżek — przylepią się.",
+      ]),
+      Object.freeze(["Przyciągnęłam dziś trzy spinacze i jedną pszczołę!", "Ty też jakoś mnie przyciągasz, Sówko."]),
+      Object.freeze(["Z Tobą jest jak z magnesem — nie da się odejść!", "Lubię nasze pogaduszki."]),
+      Object.freeze(["Jesteśmy jak dwa magnesy — razem na zawsze!", "Najlepsza przyjaciółka przyciąga najlepsze dni."]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną przyciągam pierwsze truskawki.",
+      lato: "Latem przyciągam same słoneczne dni!",
+      jesien: "Jesienią wszystko jest czerwone — mam pełne ręce roboty!",
+      zima: "Zimą przyciągam płatki śniegu. A może to one mnie?",
+    }),
+  }),
+  turbo: Object.freeze({
+    birthday: "Dziś moje urodziny! Przebiegłam dookoła miasteczka dziesięć razy!",
+    levels: Object.freeze([
+      Object.freeze(["Szybko, szybko! Cześć, Sówko!", "Ścigamy się do portu?"]),
+      Object.freeze(["Pobiłam dziś swój rekord biegu!", "Latasz prawie tak szybko, jak ja biegam!"]),
+      Object.freeze(["Z Tobą nawet stanie w miejscu jest fajne.", "Zwolnię dla Ciebie. Odrobinkę!"]),
+      Object.freeze(["Najszybsza przyjaźń na świecie!", "Turbo-przyjaciółki na zawsze!"]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną biega się najlżej!",
+      lato: "Latem biegam rano, zanim zrobi się gorąco.",
+      jesien: "Jesienią szuram w liściach jak rakieta.",
+      zima: "Zimą ślizgam się po kałużach. Ziuuu!",
+    }),
+  }),
+  podwajaczka: Object.freeze({
+    birthday: "Dziś moje urodziny! I mojej siostry też — podwójne święto!",
+    levels: Object.freeze([
+      Object.freeze(["Cześć! Cześć! (Mówię dwa razy — tak już mam.)", "Moja siostra też Cię pozdrawia!"]),
+      Object.freeze(["Dwa razy dziękuję za zamówienia!", "Twoje plony smakują podwójnie dobrze."]),
+      Object.freeze(["Z Tobą nawet radość jest podwójna!", "Siostra mówi, że jesteś super. Ja też!"]),
+      Object.freeze(["Podwójna przyjaźń — od mnie i od siostry!", "Jesteś dla mnie jak druga siostra."]),
+    ]),
+    seasons: Object.freeze({
+      wiosna: "Wiosną wszystkiego jest dwa razy więcej!",
+      lato: "Latem dwa razy dziennie chodzimy nad morze.",
+      jesien: "Jesienią zbieramy z siostrą podwójne kosze jabłek.",
+      zima: "Zimą lepimy dwa bałwany — jeden dla siostry.",
+    }),
+  }),
+});

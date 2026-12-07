@@ -132,6 +132,7 @@ const SCENARIOS = {
       { name: "Sowia Farma — przeloty po polu", action: "farmFill,flights" },
       { name: "Sowia Farma — przeciąganie palcem po grządkach", action: "farmFill,farmDrag" },
       { name: "Sowia Farma — kopalnia: boss i ok. 10 ciem", action: "mineBoss" },
+      { name: "Sowia Farma — ulica Sowiogrodu: mieszkańcy, kózki, przeloty", action: "townFlights" },
     ],
   },
   menu: { url: "/?cloud=memory", runs: [{ name: "Menu (zakładka Gry)" }] },
@@ -257,6 +258,22 @@ function startActions({ actions, hook }) {
           calls += 1;
           game.mineCallHelp();
         }
+      }, 700),
+    );
+  }
+  if (actions.includes("townFlights")) {
+    // Ulica Sowiogrodu (etap 3, P2): wszystkie sklepy otwarte (Ranga 2, dzień 31) — sześcioro mieszkańców na bruku
+    // i dwie kózki z atlasu; Sówka lata wzdłuż ulicy w tę i z powrotem (szukanie drogi omija postacie).
+    const game = window[hook];
+    game.setHearts(8);
+    game.setDay(31);
+    game.enter("miasto");
+    const stops = [3, 12, 21, 30, 24, 16, 7];
+    let at = 0;
+    timers.push(
+      setInterval(() => {
+        game.tap(stops[at % stops.length], 6);
+        at += 1;
       }, 700),
     );
   }

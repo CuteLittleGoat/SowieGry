@@ -1218,3 +1218,168 @@ button.farma-chip {
   color: #c2334a;
   opacity: 1;
 }
+
+/* Przyjaźnie (etap 3, P2): rysowane ikonki SVG (ui/friend-icons.js) — wysokość wiersza tekstu, `is-big` — 28 px. */
+.farma-icon-svg {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.28em;
+}
+
+.farma-icon-svg.is-big {
+  width: 28px;
+  height: 28px;
+}
+
+.farma-svg {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Rząd 10 kwiatków przyjaźni (pełne, częściowy — tyle płatków, ile jest — i puste). */
+.farma-flowers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  max-width: 100%;
+}
+
+.farma-flowers .farma-icon-svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Portret przyjaciela (ten sam rysunek co na ulicy) w pastelowym kółku; zarys — osoba jeszcze nieznana. */
+.farma-portrait {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid var(--kontur);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff6e3 0 55%, #ffe0ea 100%);
+}
+
+.farma-portrait.is-humbak {
+  background: radial-gradient(circle at 50% 30%, #dff5fb 0 50%, #9fd9ef 100%);
+}
+
+.farma-portrait-img {
+  display: block;
+}
+
+/* Arkusz „Rozmowa”: portret i kwiatki, dymek mieszkańca, „+1 płatek”. */
+.farma-talk-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+
+.farma-talk-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.farma-talk-place {
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-talk-info .farma-note {
+  margin: 0;
+}
+
+.farma-talk-bubble {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border: 2px solid var(--kontur);
+  border-radius: 16px;
+  background: #fffaf2;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-talk-bubble::before {
+  position: absolute;
+  top: -9px;
+  left: 28px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--kontur);
+  border-left: 2px solid var(--kontur);
+  background: #fffaf2;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.farma-talk-gain {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #ffe8ef;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+/* Księga „Przyjaciele”: kafelki osób — portret, kwiatki, urodziny, dziś, następna nagroda. */
+.farma-friend-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.farma-friend {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.farma-friend-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.farma-friend-text .farma-note {
+  margin: 0;
+}
+
+.farma-friend-today {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.farma-friend.is-locked .farma-portrait-img {
+  filter: brightness(0) opacity(0.35);
+}
+
+.farma-friend.is-locked {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.farma-map-friends {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 10px;
+}
+
+.farma-map-friends .sowie-ui-button {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 48px;
+}

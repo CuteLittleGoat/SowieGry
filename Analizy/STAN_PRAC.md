@@ -1220,3 +1220,17 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
   możliwości dania prezentu.
 - Gra działała normalnie przez cały czas prac (stary zapis wczytuje się bez zmian, nowe pole `friends` dopisuje się
   samo).
+
+**2026-12-07 (Sowia Farma — etap 3, P2: mieszkańcy na ulicy i rozmowa):**
+- Mieszkańcy wyszli ze sklepów: stoją na bruku tuż obok drzwi (na drzwiach — tabliczka „Otwarte”), a co dzień na ulicę
+  przychodzą **dwie kózki z tablicy ogłoszeń** (każdego dnia inne). Henio dalej pływa w porcie.
+- **Stuknięcie mieszkańca = rozmowa:** portret, 10 kwiatków przyjaźni, dymek dnia (pogoda, pora roku, podpowiedź, co
+  lubi, a im większa przyjaźń — tym milsze słowa; w urodziny — dymek urodzinowy). Pierwsza rozmowa dnia daje
+  **+1 płatek**. Z rozmowy: „Sklep” (u Henia „Targ”) i „Przyjaciele”. Stuknięcie budynku dalej otwiera sklep.
+- **Księga „Przyjaciele”** (mapa → „Przyjaciele”): kafelek każdej osoby — kwiatki, urodziny („za 12 dni” / „dziś!”),
+  dzisiejsza rozmowa, następna nagroda; osoby jeszcze nieznane (zamknięty sklep) — ciemny zarys i kiedy je poznasz.
+- Ikonki przyjaźni (kwiatek z płatkami, balonik, znaczek, a na zapas prezent, list, serce, buźka, chmurka) rysowane
+  jako SVG w stylu Sowiego Świata — bez emoji.
+- Poprawka przy okazji: kózka-górniczka w kopalni (pomocniczka z K5) nie rysowała się — teraz ją widać.
+- Prezenty, urodziny w Poranku i listy z nagrodami — następne etapy (P3, P4a). Zapis bez nowych pól (płatki i dzień
+  rozmowy w polu `friends` z P1).

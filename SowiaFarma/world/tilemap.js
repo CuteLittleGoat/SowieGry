@@ -8,6 +8,7 @@
 // ze skrótami). Kroki klawiaturą mają te same kolizje. Czyste funkcje (testy jednostkowe).
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt, tilesOf } from "../sim/areas.js";
+import { personAt } from "../sim/friends.js";
 import { mineSpotAt, mineWalkable } from "./mine-scene.js";
 
 /** Górny rząd siatki `areaId` na mapie (dolny rząd stoi w miejscu — siatka rośnie w górę). */
@@ -31,7 +32,8 @@ export function areaTileWorld(scene, state, areaId, index) {
 
 /**
  * Co jest na kafelku świata (x, y): { kind: "area", areaId, index, slot? } | { kind: "door", building } |
- * { kind: "building", building } | { kind: "object", object } | { kind: "wall" } (ściana wnętrza) | { kind: "tree" } |
+ * { kind: "building", building } | { kind: "object", object } | { kind: "npc", id, person } (przyjaciel na ulicy) |
+ * { kind: "wall" } (ściana wnętrza) | { kind: "tree" } |
  * { kind: "forest" } | { kind: "fence" } | { kind: "gate" } | { kind: "ground" } | null (poza mapą). `slot` — miejsce
  * nazwane wnętrza (doniczka na parapecie, donica, staw): roślina jak na grządce, ale Sówka staje przed nim.
  */
@@ -55,6 +57,12 @@ export function spotAt(scene, state, x, y) {
   }
   const object = objectAt(scene, x, y, state.levels);
   if (object) return { kind: "object", object };
+  // Ulica Sowiogrodu (etap 3, P2): przyjaciel na bruku (sklepikarz obok drzwi albo kózka dnia) — kafelek zajęty,
+  // stuknięcie otwiera rozmowę (Sówka staje obok).
+  if (scene.kind === "miasto") {
+    const person = personAt(state, x, y);
+    if (person) return { kind: "npc", id: person.id, person };
+  }
   // Wnętrza: tylna ściana (rzędy 0 … walls − 1) i przednia ściana (ostatni rząd).
   if (scene.walls !== undefined && (y < scene.walls || y === scene.h - 1)) return { kind: "wall" };
   for (const pool of scene.water || [])

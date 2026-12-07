@@ -1,11 +1,13 @@
 // Sowia Farma — rysunki ulicy Sowiogrodu (Analiza 8, rozdz. 11, makieta C; etap F5; styl grafik F3 — render/art/kit.js).
 // `drawTown` rysuje raz do płótna z pamięci (render/world.js) całą ulicę: niebo z morzem w oddali, fasady sklepów
-// z szyldami i mieszkańcami w drzwiach (koza Klementyna, sowy w kolorach swoich gatunków: Pójdźka Pola, Puchacz Bartek,
-// Płomykówka Flora, Uszatka Ola), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami zamówień,
+// z szyldami (otwarte — tabliczka „Otwarte”), mieszkańców na bruku obok drzwi (od etapu 3, P2: koza Klementyna, sowy
+// w kolorach swoich gatunków: Pójdźka Pola, Puchacz Bartek, Płomykówka Flora, Uszatka Ola, Koza Bogna przed Kuźnią;
+// kózki dnia rysuje co klatkę render/world.js — z atlasu), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami zamówień,
 // drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
 // Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Jednostki świata: 1 = kafelek. Scena: data/town.js.
+import { FRIENDS } from "../data/friends.js";
 import { SHOPS } from "../data/npcs.js";
-import { PORT_X } from "../data/town.js";
+import { NPC_SPOTS, PORT_X } from "../data/town.js";
 import { festivalToday, shopOpen } from "../sim/economy.js";
 import {
   INK,
@@ -44,19 +46,18 @@ const SKY = Object.freeze({
 });
 const SEA = "#5cc8e8";
 
-// Wygląd sklepów: ściany, dach, kolor szyldu i mieszkaniec w drzwiach.
+// Wygląd sklepów: ściany, dach, markiza i napis szyldu (mieszkańcy stoją na bruku — `streetResidents`, etap P2).
 export const SHOP_LOOKS = Object.freeze({
-  kozy: { wall: "#fff6e3", roof: "#3fae6a", awning: ["#3fae6a", "#ffffff"], sign: "Kozi Sklepik", resident: "goat" },
-  warsztat: { wall: "#e8a48a", roof: "#8f88a3", sign: "Warsztat", resident: "pojdzka" },
-  stolarnia: { wall: "#d9a86c", roof: "#8a5a3b", sign: "Stolarnia", resident: "puchacz" },
+  kozy: { wall: "#fff6e3", roof: "#3fae6a", awning: ["#3fae6a", "#ffffff"], sign: "Kozi Sklepik" },
+  warsztat: { wall: "#e8a48a", roof: "#8f88a3", sign: "Warsztat" },
+  stolarnia: { wall: "#d9a86c", roof: "#8a5a3b", sign: "Stolarnia" },
   kwiaciarnia: {
     wall: "#ffd6e0",
     roof: "#ff6f91",
     awning: ["#ff9fb2", "#ffffff"],
     sign: "Kwiaciarnia",
-    resident: "plomykowka",
   },
-  gniazdko: { wall: "#f3e6ff", roof: "#9b6ddb", sign: "Gniazdko", resident: "uszatka" },
+  gniazdko: { wall: "#f3e6ff", roof: "#9b6ddb", sign: "Gniazdko" },
 });
 
 // Sowy-mieszkanki w kolorach gatunków (jak gatunki z Sowiego Butiku).
@@ -368,12 +369,46 @@ function facade(context, building, open, need) {
   shine(context, windowX + 0.3, 3.3, 0.06, 0.2, 0.5, 0.6);
   roundRect(context, windowX - 0.08, 3.95, 1.36, 0.14, 0.05, COLORS.woodDark, LINE * 0.8);
   roundRect(context, doorX + 0.12, 3.05, 0.76, 1.85, 0.3, open ? COLORS.woodDark : "#8a5a3b", LINE);
+  // Otwarty sklep: klamka i tabliczka „Otwarte” (mieszkaniec stoi na bruku obok drzwi — `streetResidents`, etap P2).
   if (open) {
     ell(context, doorX + 0.72, 4.0, 0.05, 0.05, COLORS.gold, LINE * 0.5);
-    // Mieszkaniec w drzwiach.
-    if (look.resident === "goat") npcGoat(context, doorX + 0.5, 4.9);
-    else npcOwl(context, doorX + 0.5, 4.9, look.resident);
+    openSign(context, doorX + 0.5, 3.45);
   } else closedDoor(context, doorX + 0.5, need);
+}
+
+/** Tabliczka „Otwarte” na drzwiach (zawieszona na sznurku); `cx` — środek drzwi. */
+function openSign(context, cx, y) {
+  stroke(
+    context,
+    [
+      [cx - 0.16, y - 0.05],
+      [cx, y - 0.22],
+      [cx + 0.16, y - 0.05],
+    ],
+    INK,
+    0.025,
+  );
+  roundRect(context, cx - 0.3, y - 0.06, 0.6, 0.24, 0.06, "#fff6e3", LINE * 0.6);
+  text(context, "Otwarte", cx, y + 0.06, 0.12, "#3fae6a");
+}
+
+/**
+ * Mieszkańcy otwartych sklepów na bruku obok drzwi (etap 3, P2 — data/town.js, NPC_SPOTS): koza Klementyna, sowy
+ * w kolorach gatunków (Pola, Bartek, Flora, Ola) i Koza Bogna w skórzanym fartuchu. Kafelek postaci jest zajęty;
+ * stuknięcie otwiera rozmowę. Stopy na (x + 0,5, y + 0,88).
+ */
+function streetResidents(context, state) {
+  for (const [id, [x, y]] of Object.entries(NPC_SPOTS)) {
+    const friend = FRIENDS[id];
+    if (!friend?.shop || !shopOpen(state, friend.shop)) continue;
+    const fx = x + 0.5;
+    const fy = y + 0.88;
+    if (id === "bogna") {
+      npcGoat(context, fx, fy, { apron: null, scarf: "#e8465a" });
+      forgeApron(context, fx, fy);
+    } else if (friend.species === "koza") npcGoat(context, fx, fy);
+    else npcOwl(context, fx, fy, friend.species);
+  }
 }
 
 /** Zamknięte do wyższej Rangi Miasteczka: deski na krzyż i kłódka z numerem rangi; `cx` — środek drzwi. */
@@ -417,12 +452,10 @@ function forgeFacade(context, building, open, need) {
   ];
   roofSnowCap(context, roof);
   icicles(context, x, x + w, eave, Math.max(3, Math.round(w * 1.5)));
-  // Środek drzwi z rysunku Kuźni (drzwi 0,9 kafelka, 0,4 od prawej krawędzi).
+  // Środek drzwi z rysunku Kuźni (drzwi 0,9 kafelka, 0,4 od prawej krawędzi). Bogna stoi na bruku (P2).
   const cx = x + w - 0.85;
-  if (open) {
-    npcGoat(context, cx, 4.9, { apron: null, scarf: "#e8465a" });
-    forgeApron(context, cx, 4.9);
-  } else closedDoor(context, cx, need);
+  if (open) openSign(context, cx, 3.45);
+  else closedDoor(context, cx, need);
 }
 
 function noticeBoard(context, object, orders) {
@@ -602,6 +635,7 @@ export function drawTown(context, scene, state) {
     if (building.shop === "kuznia") forgeFacade(context, building, open, need);
     else facade(context, building, open, need);
   }
+  streetResidents(context, state);
   for (const object of scene.objects) {
     if (object.kind === "board") noticeBoard(context, object, state.town?.orders?.length || 0);
     else if (object.kind === "farmSign") farmSign(context, object);

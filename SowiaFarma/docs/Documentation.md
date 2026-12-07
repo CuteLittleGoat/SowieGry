@@ -24,6 +24,7 @@ i etapy F0–F11). Instrukcja dla gracza: [`README.md`](README.md).
 | K8   | reszta K8 — wygląd z Sowiego Butiku (tylko wygląd, kupowany raz): Lampa-humbak przy Sówce, hełm-czajniczek (Wojowniczka), kapelusz-galaktyka (Czarodziejka), kapelusz poszukiwaczki z piórem humbaka (Poszukiwaczka), Wagonik-rakieta — zjazd na 1. poziom; „Zdejmij” / „Załóż” w Przedsionku — rozdz. 9q                                                    | ✅ 2026-12-06                           |
 | K9   | kopalnia w Sowim Świecie: metryki, 2 zadania dnia i 4 osiągnięcia Sowiej Akademii, 5 wierszy Rekordów, 5 zdjęć w Galerii (65–69), 3 ozdoby Dziupli (okno „Kopalnia”, Lampa-kryształ, Hełm-garnek), karta „Kopalnia i wyprawy” w „Jak grać?”, strojenie symulatorem (klasy premium), pomiar płynności „boss i ok. 10 ciem”, ikonka Packi w Butiku — rozdz. 9r | ✅ 2026-12-06                           |
 | P1   | przyjaźnie — logika (etap 3): katalog 12 przyjaciół (`data/friends.js`), płatki i kwiatki, rozmowa i prezent raz dziennie, reakcje, urodziny ×2, płatki za zamówienia z tablicy i festyn, nagrody i listki „z zaległością”, kózki na ulicy, pole zapisu `friends`, podsumowanie do profilu; bez interfejsu — rozdz. 9s                                       | ✅ 2026-12-07                           |
+| P2   | przyjaźnie — mieszkańcy na ulicy i rozmowa: sklepikarze na bruku obok drzwi, dwie kózki dnia, rozmowa (portret, kwiatki, dymek dnia, +1 płatek raz dziennie, „Sklep” / „Targ”), księga „Przyjaciele” z mapy, rysowane ikonki SVG przyjaźni, kózka-górniczka znowu widoczna w kopalni — rozdz. 9t                                                             | ✅ 2026-12-07                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -75,10 +76,16 @@ SowiaFarma/
   sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
   sim/combat.js         walka w kopalni (K4): ruch i ataki ciem, ostrzeżenie, rany, ataki klas, gwiazdki, umiejętności
   sim/forge.js          Kuźnia Kozy Bogny (K6): kucie rzeczy kopalni, ulepszenia kilofa, herbatka (Dziupaki + ruda)
+  data/friends.js       przyjaciele (etap 3, P1): 12 osób, urodziny, ulubione rzeczy, dymki do prezentów, nagrody za progi
+  data/dialogues.js     dymki w rozmowie (P2): urodziny, 4 poziomy przyjaźni, pory roku, pogoda
+  sim/friends.js        przyjaźnie (P1–P2): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
   ui/forge-sheets.js    arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (K6)
+  ui/friends.js         arkusze przyjaźni (P2): „Rozmowa” i księga „Przyjaciele”
+  ui/friend-icons.js    rysowane ikonki SVG przyjaźni (P2): kwiatek z płatkami, prezent, balonik, list, serce, buźka, chmurka
+  render/portraits.js   portrety przyjaciół do arkuszy (P2) — te same rysunki co na ulicy, z pamięci
   world/tilemap.js      co jest na kafelku mapy, kolizje
   world/owl-controller.js ruch Sówki
   world/gestures.js     gesty (stuknięcie, przytrzymanie, przeciąganie)
@@ -89,7 +96,7 @@ SowiaFarma/
   render/creatures.js   gołębie i dziki z warchlakami (grafiki F7)
   render/weather.js     pogoda (wszystkie rodzaje, F7) i pora dnia na ekranie
   render/interior.js    wnętrza: ściany, okna z pogodą, parapety, półki, podłogi, meble, miejsca na rośliny
-  render/town.js        ulica: fasady i szyldy, mieszkańcy (koza, sowy, humbak), tablica, port, kwiaty
+  render/town.js        ulica: fasady i szyldy, mieszkańcy na bruku (koza, sowy, humbak — P2), tablica, port, kwiaty
   render/world.js       składanie klatki świata (farma albo wnętrze), podgląd zasięgu urządzeń
   render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla,
                         łupy z kopalni (K2)
@@ -111,8 +118,8 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Analizy/ANALIZA_9_kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Analizy/ANALIZA_8_farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia.test.mjs
-tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica.test.mjs
+tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
 ```
 
 ## 3. Strona (`index.html`)
@@ -958,7 +965,9 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
   pas trawy za sklepami (do `PORT_X`); **latarnie** w przerwach między sklepami (`LAMPS`: kolumny 5, 8, 13, 18, 23, 28, 33).
 - **Sklepy** (`facade` według `SHOP_LOOKS`): ściana, dach (trójkąt), markiza w paski (Kozi Sklepik — zielono-biała,
   Kwiaciarnia — różowo-biała), szyld z nazwą (Fredoka 0,3 kafelka: „Kozi Sklepik”, „Warsztat”, „Stolarnia”,
-  „Kwiaciarnia”, „Gniazdko”), okno wystawowe z parapetem, drzwi; w otwartym sklepie w drzwiach stoi mieszkaniec:
+  „Kwiaciarnia”, „Gniazdko”), okno wystawowe z parapetem, drzwi; otwarty sklep — klamka i tabliczka „Otwarte”
+  (`openSign`, od P2 — rozdz. 9t.3), a mieszkaniec stoi na bruku obok drzwi (`streetResidents`, od P2; do P2 stał
+  w drzwiach, stopami w (środek drzwi; 4,9)). Rysunki mieszkańców:
   `npcGoat(context, x, y, { apron = "#7cc96a", scarf = "#3fae6a" })` (koza Klementyna — tułów z fartuszkiem
   w kolorze `apron` (null — bez fartuszka), główka `goatHead` z białym kosmykiem, chustka w kolorze `scarf`),
   `npcOwl(kind)` w kolorach gatunków (`OWLS`: Pójdźka Pola — mała, z białymi kropkami; Puchacz Bartek — duży,
@@ -970,8 +979,9 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
   rysunek `drawForge(context, x, 4.95, w, 4, { open })` z `render/art/mine.js` (rozdz. 9d.1; zamknięta — wygaszone
   palenisko) postawiony na krawężniku jak fasady innych sklepów; zimą `roofSnowCap` na trójkącie dachu ((x − 0,2;
   okap), (x + w/2; 4,95 − 4 − 0,2), (x + w + 0,2; okap), okap = 4,95 − 4 × 0,62) i `icicles` (max(3, round(w × 1,5))).
-  Środek drzwi `cx = x + w − 0,85`: otwarta — `npcGoat(cx, 4.9, { apron: null, scarf: "#e8465a" })` (Koza Bogna
-  w czerwonej chustce) i `forgeApron(cx, 4.9)` (skórzany fartuch); zamknięta — `closedDoor(cx, 2)`. W `drawTown`
+  Środek drzwi `cx = x + w − 0,85`: otwarta — tabliczka `openSign(cx, 3.45)` (od P2; Koza Bogna w czerwonej chustce
+  `npcGoat(…, { apron: null, scarf: "#e8465a" })` i skórzanym fartuchu `forgeApron` stoi na bruku obok — rozdz. 9t.3;
+  do P2 stała w drzwiach); zamknięta — `closedDoor(cx, 2)`. W `drawTown`
   budynek ze sklepem `kuznia` rysuje `forgeFacade`, reszta — `facade`; `open = shopOpen(state, building.shop)`.
 - **Tablica ogłoszeń** (`noticeBoard`): drewniana, z korkiem, karteczki (najwyżej 4) według liczby zamówień, napis
   „Ogłoszenia”. **Drogowskaz** „Farma” ze strzałką w lewo.
@@ -1161,7 +1171,9 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   `offerPic(offer)` — przedmiot w sklepie, ulepszenie konewki / motyki / sierpa — narzędzie na nowym poziomie,
   większy plecak — plecak, reszta — puste pole (`picture(null)`, równe wcięcia).
 - `main.js`:
-  - **Atlas** `FARMA_SPRITES` — z `SPRITES` (`shared/world/catalog.js`): pozy Sówki, Garderoba, humbak (instrukcja);
+  - **Atlas** `FARMA_SPRITES` — z `SPRITES` (`shared/world/catalog.js`): pozy Sówki (`sowa-*`), Garderoba
+    (`garderoba-*`), humbak (instrukcja) i od P2 wszystkie stojące kózki (`kozka-*` bez `-skok`: kózka w kopalni,
+    kózka-górniczka `kozka-magnes`, kózki dnia na ulicy — rozdz. 9t.3);
     `linkSpecies` (gatunek i skórka sowy we wszystkich grach).
   - **Stan strony**: `state` (`?ziarno=` — stałe ziarno, testy), `ui = {tool: "auto"|konewka|motyka|sierp, seedKey,
 item, recent}`.
@@ -3467,7 +3479,7 @@ i kwiatki, rozmowa i prezent raz dziennie, reakcje na prezenty, urodziny, płatk
 progi nagród z identyfikatorami (nagrody „z zaległością”), listki do Sowiego Drzewka, kózki na ulicy i pole zapisu
 `friends`. **W P1 nie ma jeszcze interfejsu** — w grze działa tylko tyle, że zamówienia z tablicy i festyn liczą płatki
 (nic nie ginie, gdy w P2–P3 przyjdzie rozmowa, prezent i księga „Przyjaciele”). Poranek (urodziny, listy z nagrodami)
-— od P3 / P4a: `sim/day.js` w P1 bez zmian.
+— od P3 / P4a: `sim/day.js` w P1 bez zmian. Interfejs (rozmowa i księga) — od P2, rozdz. 9t.
 
 ### 9s.1. Katalog (`data/friends.js` — nowy plik)
 
@@ -3615,8 +3627,8 @@ bez kar, sufit 50); rozmowa (raz dziennie, sklep zamknięty → „nie-ma”, k�
 sam wybór po wczytaniu zapisu, solenizantka zawsze, każda bywa w mieście, inna farma — inne kózki); prezent (+3 / +2 / +1
 / 0, jakość, raz dziennie, zabiera 1 sztukę, `known`); urodziny × 2; zamówienie +1 i festyn +3 dla gospodarza w każdej
 porze roku; nagrody i listki „z zaległością”; normalizacja i zapis → wczytanie; tempo (gracz-symulator: ulubiony
-
-- rozmowa — 13 dni, lubiany — 17, zwykły — 25, same rozmowy — 50, pierwszy list po 3 dniach).
+prezent i rozmowa codziennie — 13 dni do 10 kwiatków, lubiany — 17, zwykły — 25, same rozmowy — 50, pierwszy list po
+3 dniach).
 
 ### 9s.6. Odstępstwa od Analizy 9
 
@@ -3624,6 +3636,178 @@ porze roku; nagrody i listki „z zaległością”; normalizacja i zapis → wc
   P4a — listy): bez rozmowy i prezentu zapowiedź urodzin nic by graczowi nie dała.
 - Wybieracz „kwiaty cięte” (Bartek nie lubi, Ola lubi) to `miejsce:ogrod` — słonecznik rośnie na polu, więc dla Bartka
   jest zwykły (a Pola go uwielbia).
+
+## 9t. Mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (etap P2 etapu 3, 2026-12-07)
+
+Drugi etap przyjaźni (Analiza 9, rozdz. 10.1 i 10.5; plan — rozdz. 10.9): sklepikarze wychodzą z drzwi na bruk,
+na ulicę przychodzą co dzień dwie kózki z tablicy zamówień, stuknięcie postaci (albo Henia w wodzie) otwiera arkusz
+„Rozmowa” (+1 płatek przy pierwszej rozmowie dnia), a mapa ma przycisk księgi „Przyjaciele”. Prezenty, urodziny
+w karcie „Poranek” i listy z nagrodami — P3 / P4a (w księdze widać już urodziny i następną nagrodę). Wszystko, co
+zapisuje się w bazie, to płatki i dzień rozmowy w polu `friends` z P1 (`talk`) — bez nowych pól zapisu.
+
+### 9t.1. Miejsca na ulicy (`data/town.js`)
+
+- **`NPC_SPOTS`** — kafelek sklepikarza: zawsze rząd 5 (pierwszy rząd bruku pod fasadami), kolumna tuż na lewo od
+  drzwi (drzwi zwykłego sklepu w kolumnie `x + 2`, Kuźni — 32): `klementyna [2, 5]`, `pola [10, 5]`,
+  `bartek [15, 5]`, `flora [20, 5]`, `ola [25, 5]`, `bogna [31, 5]`. Kafelek przed drzwiami (kolumna drzwi, rząd 5)
+  zostaje wolny — tam Sówka staje przy otwieraniu sklepu (jak dotąd).
+- **`GOAT_SPOTS`** — `[[9, 7], [22, 7], [28, 7]]`: dolny rząd bruku (7), z dala od drzwi i od tablicy ogłoszeń.
+  Środkowy rząd (6) zostaje wolną drogą przez całą ulicę (od drogowskazu do portu).
+- Henio zostaje w wodzie (obiekt `whale`, `x: PORT_X + 5, y: 5`, 2 × 2) — nie ma go w `NPC_SPOTS`.
+
+### 9t.2. Logika (`sim/friends.js`) i dymki (`data/dialogues.js` — nowy plik)
+
+- `streetGoats(state, day)` — wynik zapamiętany dla ostatniej pary `"<seed>:<day>"` (`goatsMemo`; funkcja zwraca
+  kopię tablicy), bo `spotAt` pyta o kózki wiele razy przy szukaniu drogi Sówki po ulicy.
+- **`streetPeople(state)`** → `[{ id, x, y, goat }]`: najpierw sklepikarze z `NPC_SPOTS` w kolejności klucza, gdy
+  `friendMet` (sklep otwarty), potem kózki dnia (`streetGoats`) — `at`-ta kózka na `GOAT_SPOTS[at % 3]`, `goat: true`.
+- `personAt(state, x, y)` — osoba z `streetPeople` na kafelku albo `null`.
+- `daysToBirthday(id, day)` — `(cel − dziś + 112) % 112`, gdzie `cel = indeks pory roku × 28 + dzień urodzin`,
+  `dziś = ((max(1, floor(day)) − 1) % 112) + 1` (rok = `YEAR_DAYS` = 112); 0 — dziś; osoba spoza katalogu — `null`.
+- `friendLevel(state, id)` — poziom dymków według `FRIEND_LEVELS = [0, 2, 5, 10]` (kwiatki): 0 (0–1), 1 (2–4),
+  2 (5–9), 3 (10).
+- **`dialogueOf(state, id, day = state.day)`** → `{ text, kind }`: w urodziny — `{ DIALOGUES[id].birthday, "birthday" }`;
+  inaczej `rng = createRng("farma:<seed>:<day>:<id>:dymek")`, `roll = rng.next()`: `< 0,3` — podpowiedź
+  (`hintOf`, `"hint"`), `< 0,5` — pora roku (`seasons[calendarOf(day).season]`, `"season"`), `< 0,65` i pogoda ma dymek
+  (`WEATHER_LINES[state.weather.today]`) — `"weather"`, reszta — `rng.pick(levels[friendLevel])` (`"level"`). Ten sam
+  dymek przez cały dzień i na dwóch telefonach; osoba bez dymków → `{ text: "", kind: "level" }`.
+- `data/dialogues.js`: `FRIEND_LEVELS`, `WEATHER_LINES` (deszcz „Ale leje! Dobrze, że Twoje grządki się napiją.”,
+  burza „Grzmi! Lepiej posiedzieć dziś pod daszkiem.”, mgła „Mgła jak mleko — ledwo widzę drugi koniec ulicy!”, wiatr
+  „Wieje! Trzymaj mocno piórka, Sówko.”, upał „Upał! Pamiętaj, żeby podlać grządki.”, tęcza „Widziałaś tęczę? Podobno
+  w porcie dziś lepsze ceny!”, śnieg „Śnieg! Cała ulica wygląda jak polukrowana.”; słońce i pochmurno — bez dymka)
+  i `DIALOGUES` — dla każdej z 12 osób: `birthday` (1 zdanie), `levels` (4 poziomy × 2 zdania) i `seasons` (wiosna,
+  lato, jesień, zima). Pełne teksty — w pliku (krótkie zdania w charakterze osoby: Klementyna — nasiona i „Mee!”,
+  Henio — „Plusk!” i mewy, Pola — śrubki i zraszacze, Bartek — „Hu-hu!” i deski, Flora — kwiaty, Ola — „kuzynko”
+  i przytulność, Bogna — „Brzdęk!” i kuźnia, kózki — swoje moce z gier: Sprężynka skacze, Tarcza broni, Magnes
+  przyciąga, Turbo biega, Podwajaczka mówi wszystko podwójnie). Bez emoji, bez niespodzianki (Kozi kalafior), każdy
+  dymek ≤ 90 znaków (test).
+
+### 9t.3. Ulica (`world/tilemap.js`, `render/town.js`, `render/world.js`)
+
+- **`spotAt`** — po obiektach, tylko w scenie `kind: "miasto"`: `personAt` → `{ kind: "npc", id, person }`. Kafelek
+  `npc` nie jest „do lądowania” (`walkable` — `false`): Sówka staje obok (`standTile`, jak przy obiektach).
+- **`drawTown`** (tło z pamięci): w otwartym sklepie zamiast mieszkańca w drzwiach — klamka i **`openSign(context, cx,
+3.45)`**: sznurek (łamana (cx − 0,16; y − 0,05) → (cx; y − 0,22) → (cx + 0,16; y − 0,05), `INK`, 0,025), tabliczka
+  `roundRect(cx − 0,3, y − 0,06, 0,6 × 0,24, r 0,06, "#fff6e3", LINE × 0,6)` i napis „Otwarte” (0,12 kafelka,
+  `#3fae6a`, środek (cx; y + 0,06)); Kuźnia — tak samo (`forgeFacade`). Po fasadach **`streetResidents(context,
+state)`**: dla każdego `NPC_SPOTS` z otwartym sklepem stopy w (x + 0,5; y + 0,88) — Bogna: `npcGoat(…, { apron:
+null, scarf: "#e8465a" })` + `forgeApron`, koza (Klementyna): `npcGoat`, reszta: `npcOwl(…, species)`. Pole
+  `resident` zniknęło z `SHOP_LOOKS`. Klucz tła ulicy (`ensureTerrain`) już zawiera rangę i otwarcie Kuźni —
+  mieszkańcy zmieniają się tylko z nimi.
+- **`drawTownPeople(scene, state)`** (`render/world.js`, co klatkę, w kroku „szkodniki” po `drawPests`; tylko ulica
+  i gotowy atlas): dla każdej kózki z `streetPeople` — `drawShadow(x + 0,5; y + 0,9; 0,7)` i
+  `atlas.draw("kozka-<id>", x + 0,5, y + 0,92, { width: 0,95, flipX: druga kózka })` (druga patrzy w lewo).
+- `main.js` — `FARMA_SPRITES` ma teraz wszystkie stojące kózki (`kozka-*` bez `-skok`). **Poprawka przy okazji:**
+  wcześniej atlas miał tylko `kozka-tarcza`, więc kózka-górniczka w kopalni (`kozka-magnes`, `render/mine.js` —
+  pomocniczka z K5) nie rysowała się wcale.
+
+### 9t.4. Portrety (`render/portraits.js` — nowy plik)
+
+- `paintPortrait(context, id, atlas)` — rysuje w jednostkach pudełka (kontekst już przeskalowany): pudełko
+  `BOX = 1,45`, stopy w (0,725; `FEET = 1,32`); humbak — `npcWhale(context, WHALE_BOX / 2 + 0,05, WHALE_Y)` (`WHALE_BOX
+= 2,3`, `WHALE_Y = 1,5`); kózka — `atlas.draw("kozka-<id>", 0,725, 1,34, { width: 1,25 })`, a bez gotowego atlasu
+  zastępczo `npcGoat(…, { apron: null, scarf: "#f4c542" })` i wynik `false`; Bogna — koza w czerwonej chustce
+  i fartuchu kuźni; koza — `npcGoat`; sowy — `npcOwl(…, species)`. → `true`, gdy to ostateczny rysunek.
+- `portraitCanvas(id, px, { atlas, createCanvas })` — płótno `size × size` (`size = max(16, round(px))`),
+  `setTransform(size / box)` (box — 2,3 dla humbaka, inaczej 1,45); w pamięci (`Map`, klucz `"<id>|<size>"`, czyszczona
+  powyżej 64 wpisów) tylko rysunek ostateczny (kózki — dopiero z gotowym atlasem).
+
+### 9t.5. Ikonki (`ui/friend-icons.js` — nowy plik)
+
+Tekst SVG `viewBox="0 0 40 40"` (`iconSvg(body, { big, label })`: klasa `farma-icon-svg` (+ `is-big`), z `label` —
+`role="img" aria-label`, bez — `aria-hidden="true"`; `focusable="false"`, `stroke-linejoin` / `stroke-linecap`
+`round`). Kontur `K = "#3b2f4a"`, biały błysk `shine(x, y, rx, ry, kąt)` (elipsa `#fff`, przezroczystość 0,8). Kolory
+`FRIEND_COLORS`: płatek `#ff9fb2`, pusty płatek `#f6eef8`, środek `#f4c542`, prezent `#9b6ddb` (wieczko `#b48ce0`),
+wstążka `#ff6f91`, balonik `#e8465a`, list `#fff6e3`, serce `#ff6f91`, buźka `#f4c542`, chmurka `#d5dde6`, znaczek
+`#3fae6a`, pytajnik `#bfe9ff`.
+
+- **`flowerBody(petals)`** — 5 elips-płatków (rx 7,2, ry 5,6, kontur 1,8) na okręgu r 9,5 wokół (20; 20), od górnego
+  (−90°) co 72°; pierwsze `petals` — różowe, reszta blade z przerywanym konturem (`2.4 2.2`, przezroczystość 0,8);
+  środek r 5,4 `#f4c542`; błysk tylko, gdy jest choć jeden płatek. `flowerIcon(petals, options)`.
+- **`flowerRow(petals)`** — płatki ucięte do 0–50; 10 kwiatków: pełne, jeden częściowy (`petals % 5`), puste;
+  `<span class="farma-flowers" role="img" aria-label="N z 10 kwiatków">` (N — pełne kwiatki).
+- `giftIcon` (pudełko z wieczkiem, wstążką i kokardą), `balloonIcon` (balonik na sznurku), `letterIcon` (koperta
+  z serduszkiem), `heartIcon`, `smileIcon` (buźka z rumieńcami), `cloudIcon` (chmurka z kropelką), `checkIcon` (zielone
+  kółko z białym ptaszkiem obrysowanym konturem), `askIcon` (znak zapytania) — w P2 używane: kwiatek, balonik, znaczek;
+  reszta czeka na prezenty (P3) i listy (P4a). `FRIEND_ICONS` — wszystkie (testy).
+
+### 9t.6. Arkusze (`ui/friends.js` — nowy plik)
+
+`createFriendSheets(ctx)` (ctx: `sheets`, `state()`, `atlas`, `toast`, `play`, `refresh`, `onShop(shopId)`,
+`onMarket()`) → `{ talkTo, book }`. Pomocnicy: `SEASON_GENITIVE` (wiosny, lata, jesieni, zimy), `birthdayText(id, day)`
+(„Urodziny: 7. dzień lata · za 12 dni” / „· za 1 dzień” / „· dziś!”), `rewardText(id, próg)` (wyjątkowa —
+`UNIQUE_REWARDS`; zniżka — „Zniżka 10% — <sklep>”, u Henia „Henio płaci 5% więcej za plony”; reszta — `REWARD_TEXT`),
+`lockedText(id)` („Poznasz ją, gdy otworzy się <sklep> (Ranga Miasteczka N).”, Kuźnia — „… — razem z kopalnią.”,
+kózki — pusty). Portret: `span.farma-portrait.is-<gatunek>` z `<img class="farma-portrait-img">` (`iconElement`,
+płótno `portraitCanvas(id, rozmiar × iconRatio())`); rozmiary: rozmowa 72 px, księga 52 px.
+
+- **`talkTo(id)`** — `talk(state, id)`; nie ma osoby → komunikat „<Imię> nie ma dziś w Sowiogrodzie.” (inny powód —
+  „Nie ma takiej osoby.”) i `null`. Dźwięk: koza / kózka — `koza-meee` (głośność 0,35), humbak — `humbak-plusk` (0,4),
+  sowy — `hu-hu` (0,25, wysokość 1,25). Pierwsza rozmowa dnia → `refresh()` (zapis). Treść `div.farma-talk`
+  (`data-friend`): `.farma-talk-head` — portret i `.farma-talk-info` (miejsce `.farma-talk-place`, rząd kwiatków,
+  „N z 10 kwiatków przyjaźni”); dymek `p.farma-talk-bubble` (`data-kind`; w urodziny z balonikiem); przy pierwszej
+  rozmowie `p.farma-talk-gain` z kwiatkiem (1 płatek) i „+1 płatek przyjaźni za rozmowę” albo „+1 płatek — nowy
+  kwiatek! N z 10”, a gdy przekroczony próg — notka „<Imię> ma dla Ciebie nagrodę za przyjaźń — listy od przyjaciół już
+  wkrótce!”. Przyciski: „Targ” (Henio — `onMarket`) albo „Sklep” (sklepikarze — `onShop`), „Przyjaciele” (księga),
+  „Zamknij” (główny). `className: "is-talk"`, tytuł — pełne imię.
+- **`book()`** — tytuł „Przyjaciele”, `className: "is-friends"`, notka o płatkach, `ul.farma-friend-list` z kafelkami
+  `li.farma-friend` (`data-friend`) w kolejności `FRIEND_IDS`. Nieznana osoba (`!friendMet`) — `is-locked`: portret
+  (czarny zarys w CSS), imię i `lockedText`. Znana: imię, rząd kwiatków, `birthdayText` (w urodziny z balonikiem),
+  wiersz dnia `.farma-friend-today` (kózka poza ulicą — „Dziś poza Sowiogrodem.”; po rozmowie — znaczek i „Dziś:
+  rozmowa”; inaczej kózka — „Dziś w Sowiogrodzie — porozmawiaj!”, sklepikarz — „Dziś: <miejsce> — porozmawiaj!”)
+  i następna nagroda („Przy N kwiatkach: …”, przy 10 kwiatkach — „Pełna przyjaźń — 10 kwiatków!”). Przycisk
+  „Zamknij”.
+
+### 9t.7. Gra (`main.js`, `ui/sheets.js`, `ui/texts.js`)
+
+- `friendSheets = createFriendSheets({ sheets, state: () => state, atlas, toast, play, refresh, onShop: openShop,
+onMarket: openMarket })`; nowa funkcja `openMarket()` — w dzień festynu `sheets.festival()`, inaczej
+  `sheets.market()` (stragan i przycisk „Targ” u Henia).
+- `actAt`: `spot.kind === "npc"` → `friendSheets.talkTo(spot.id)`; `useObject`: stragan → `openMarket()`, humbak →
+  `friendSheets.talkTo("henio")` (wcześniej humbak otwierał targ). `tapTile`: dla `npc` Sówka leci na `standTile`.
+- Mapa (`sheets.map()`): po liście miejsc wiersz `p.farma-map-friends` — przycisk „Przyjaciele” (`data-friends="1"`,
+  z kwiatkiem `flowerIcon(5)`) zamyka mapę i woła `ctx.friends()` (→ `friendSheets.book()`) oraz notka „Kwiatki
+  przyjaźni, urodziny i nagrody.”.
+- Podpowiedź na ulicy (`hintFor`, poza festynem): „Stuknij sklep — zakupy, stuknij mieszkańca — rozmowa. Na końcu
+  ulicy port i targ, z lewej drogowskaz na farmę.”.
+- Haki testowe: `streetPeople()`, `talkTo(id)` i `friendsBook()` (→ czy otwarto arkusz).
+
+### 9t.8. Style (`style.css`)
+
+`.farma-icon-svg` (inline-block, 1,25em × 1,25em, `vertical-align: -0.28em`; `.is-big` — 28 × 28 px), `.farma-svg`
+(inline-flex, środek), `.farma-flowers` (inline-flex z zawijaniem, odstęp 1 px; ikonki 20 × 20 px), `.farma-portrait`
+(grid, środek, obramowanie 3 px `var(--kontur)`, koło, tło `radial-gradient(circle at 50% 35%, #fff6e3 0 55%, #ffe0ea
+100%)`; `.is-humbak` — `radial-gradient(circle at 50% 30%, #dff5fb 0 50%, #9fd9ef 100%)`), `.farma-portrait-img`
+(block), `.farma-talk-head` (flex, odstęp 12 px, margines 10 px pod spodem), `.farma-talk-info` (grid, odstęp 4 px),
+`.farma-talk-place` (pogrubiony), `.farma-talk-bubble` (flex, odstęp 6 px, padding 10 / 14 px, obramowanie 2 px
+`var(--kontur)`, zaokrąglenie 16 px, tło `#fffaf2`, pogrubiony; `::before` — dzióbek: kwadrat 14 px z górną i lewą
+krawędzią konturu, obrócony o 45°, 9 px nad dymkiem, 28 px od lewej), `.farma-talk-gain` (flex, padding 6 / 10 px,
+zaokrąglenie 12 px, tło `#ffe8ef`, pogrubiony), `.farma-friend-list` (grid, odstęp 8 px, bez kropek), `.farma-friend`
+(grid `auto minmax(0, 1fr)`, odstęp 10 px, padding 8 / 10 px, zaokrąglenie 16 px, tło białe 0,8; `.is-locked` — tło
+0,5, portret `filter: brightness(0) opacity(0.35)`), `.farma-friend-text` (grid, odstęp 2 px), `.farma-friend-today`
+(flex, odstęp 4 px), `.farma-map-friends` (grid, odstęp 2 px; przycisk — do lewej, odstęp 8 px, min. 48 px wysokości).
+
+### 9t.9. Testy
+
+- `tests/unit/farma-przyjaznie-ulica.test.mjs` (7 testów): sklepikarze tylko przy otwartym sklepie, w rzędzie 5 tuż
+  obok drzwi, kózki dnia na `GOAT_SPOTS`, Henio nie na bruku; kafelek postaci — `npc`, zajęty, Sówka staje tuż obok,
+  przed drzwiami wolno, rząd 6 wolny na całej ulicy; dymki dla każdej osoby (wszystkie poziomy i pory roku, ≤ 90 znaków,
+  bez emoji i niespodzianki), dymek każdego dnia roku (ten sam przez dzień, urodzinowy tylko w urodziny, pojawia się
+  każdy rodzaj); poziomy przyjaźni i „za ile dni” urodziny; teksty nagród i „Poznasz ją, gdy…”; ikonki SVG (kontur
+  `#3b2f4a`, `aria-hidden`, bez emoji; płatki w rzędzie kwiatków); ulica i portrety rysują się bez NaN, kózka
+  z atlasu; podpowiedź na ulicy.
+- E2E `tests/e2e/telefon/farma-przyjaznie.spec.js` (5 telefonów): rozmowa z Klementyną palcem (portret, dymek, „0 z 10
+  kwiatków”, „+1 płatek…”), druga rozmowa bez płatka, „Sklep” → Kozi Sklepik, fasada dalej otwiera sklep, Henio —
+  rozmowa i „Targ”, mapa → „Przyjaciele” (12 kafelków, „Dziś: rozmowa”, urodziny, następna nagroda, Flora zamknięta),
+  płatki w dokumencie `farma` (`summary` — `petals: 2`) i po ponownym otwarciu; przy Randze 2 i dniu 31 — sześcioro
+  sklepikarzy i dwie kózki, rozmowa z kózką (bez „Sklepu”), księga z rozmowy, Bogna ze „Sklepem”.
+
+### 9t.10. Odstępstwa od Analizy 9
+
+- Henio zostaje w wodzie przy pomoście (stuknięcie — rozmowa, z niej „Targ”); targ bez rozmowy — stragan na nabrzeżu.
+- Kózki stoją w dolnym rzędzie bruku (rząd 7), sklepikarze — obok drzwi (rząd 5): środkowy rząd zostaje wolny,
+  a kafelek przed drzwiami — dla Sówki przy otwieraniu sklepu.
+- Przycisk „Daj prezent” w rozmowie — dopiero w P3 (razem z wyborem prezentu z plecaka i reakcjami).
 
 ## 10. Style (`style.css`)
 
@@ -3910,7 +4094,8 @@ Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…
 zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `features.combat`). Założenie kopalni: tryb w stylu
 gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
 **Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
-(2026-12-07), rozdz. 9s**; dalej P2 — mieszkańcy na ulicy i rozmowa, P3 — prezenty i urodziny, P4a/P4b — nagrody,
+(2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t**; dalej
+P3 — prezenty i urodziny, P4a/P4b — nagrody,
 P5 — wędrowni goście, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).

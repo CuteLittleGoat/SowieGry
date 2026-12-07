@@ -83,6 +83,8 @@ import {
 import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
+import { createFriendSheets } from "./ui/friends.js";
+import { streetPeople } from "./sim/friends.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
@@ -137,12 +139,16 @@ import {
 } from "./world/tilemap.js";
 
 const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
-// Atlas: Sówka (pozy), dodatki z Garderoby i humbak (instrukcja). Gołębie, dziki i rośliny rysuje kod (render/).
+// Atlas: Sówka (pozy), dodatki z Garderoby, humbak (instrukcja) i kózki stojące (kózka w kopalni, kózka-górniczka,
+// od etapu 3 — kózki z tablicy zamówień na ulicy Sowiogrodu). Gołębie, dziki i rośliny rysuje kod (render/).
 export const FARMA_SPRITES = Object.freeze(
   Object.fromEntries(
     Object.entries(SPRITES).filter(
       ([name]) =>
-        name.startsWith("sowa-") || name.startsWith("garderoba-") || name === "humbak" || name === "kozka-tarcza",
+        name.startsWith("sowa-") ||
+        name.startsWith("garderoba-") ||
+        name === "humbak" ||
+        (name.startsWith("kozka-") && !name.endsWith("-skok")),
     ),
   ),
 );
@@ -727,6 +733,8 @@ function actAt(x, y) {
     if (spot.building.shop) openShop(spot.building.shop);
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
+  // Przyjaciel na ulicy Sowiogrodu (etap 3, P2) — rozmowa.
+  else if (spot.kind === "npc") friendSheets.talkTo(spot.id);
   // Brama do Lasu prowadzi do kopalni (Analiza 9, etap K3; od 2026-12-03 w normalnej grze — decyzja właściciela).
   else if (spot.kind === "gate") enterMine();
 }
@@ -743,10 +751,12 @@ function useObject(object) {
     leaveScene();
   } else if (object.kind === "board") {
     sheets.board();
-  } else if (object.kind === "stall" || object.kind === "whale") {
+  } else if (object.kind === "stall") {
     // W dzień festynu (raz na porę roku) stragan zamienia się w stoisko festynu — z przejściem do targu.
-    if (festivalToday(state)) sheets.festival();
-    else sheets.market();
+    openMarket();
+  } else if (object.kind === "whale") {
+    // Etap 3 (P2): stuknięcie Henia w wodzie — rozmowa (z przyciskiem „Targ”); stragan — targ jak dotąd.
+    friendSheets.talkTo("henio");
   } else if (object.kind === "mailbox") {
     const letters = (state.report?.events || []).filter((event) => event.type === "letter");
     if (letters.length) sheets.morning(state.report.events);
@@ -803,7 +813,7 @@ function tapTile(x, y) {
   const stand =
     pest || walkable(scene, state, x, y)
       ? { x, y }
-      : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.slot
+      : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.kind === "npc" || spot.slot
         ? standTile(scene, state, x, y)
         : nearestLandable(scene, state, x, y, here) || here;
   // Sklep na ulicy: Sówka podlatuje przed drzwi i otwiera sklep (stuknięcie w dowolne miejsce fasady).
@@ -993,6 +1003,7 @@ const sheets = createSheets({
   pick: (key) => pickItem(key),
   act: (areaId, index) => actOnArea(areaId, index),
   onSleep: () => goToSleep(),
+  friends: () => friendSheets.book(),
   go(place) {
     if (place === "dom" || place === "szklarnia") enterScene(place);
     else if (place === "miasteczko") enterScene("miasto");
@@ -1031,6 +1042,24 @@ const mineSheets = createMineSheets({
 
 // Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6) — ui/forge-sheets.js.
 const forgeSheets = createForgeSheets({ sheets, state: () => state, items, toast, play, refresh });
+
+// Przyjaźnie (etap 3, P2) — rozmowa z mieszkańcami i księga „Przyjaciele” (ui/friends.js).
+const friendSheets = createFriendSheets({
+  sheets,
+  state: () => state,
+  atlas,
+  toast,
+  play,
+  refresh,
+  onShop: (shopId) => openShop(shopId),
+  onMarket: () => openMarket(),
+});
+
+/** Targ w porcie (stragan albo przycisk „Targ” u Henia): w dzień festynu — stoisko festynu z przejściem do targu. */
+function openMarket() {
+  if (festivalToday(state)) sheets.festival();
+  else sheets.market();
+}
 
 /** Zakup u Kreta Wiesława (K5): Dziupaki od razu; herbatka na pas, latarka w łapce — HUD i światło od razu. */
 function merchantBuy(key) {
@@ -2460,6 +2489,10 @@ window.SowiaFarma = Object.freeze({
     markDirty();
   },
   tap: (x, y) => tapTile(x, y),
+  /** Przyjaźnie (etap 3, P2): kto stoi dziś na ulicy, rozmowa, księga „Przyjaciele”. */
+  streetPeople: () => streetPeople(state),
+  talkTo: (id) => Boolean(friendSheets.talkTo(id)),
+  friendsBook: () => Boolean(friendSheets.book()),
   /** Kopalnia (etap K3): stan, scena, wejście, wyprawa, powrót. */
   mine: () => JSON.parse(JSON.stringify(state.adventure?.mine ?? null)),
   mineScene: () =>

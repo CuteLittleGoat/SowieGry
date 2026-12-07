@@ -18,6 +18,7 @@ import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } fro
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
+import { streetPeople } from "../sim/friends.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { seasonOf } from "../config.js";
 import {
@@ -334,6 +335,25 @@ export function createWorldRenderer({
     }
   }
 
+  /**
+   * Kózki dnia na ulicy Sowiogrodu (etap 3, P2): dwie z pięciu kózek z tablicy zamówień (sim/friends.js,
+   * `streetPeople`) — rysunki z atlasu Sowiego Świata (`kozka-<id>`, te same co w grach zręcznościowych), co klatkę
+   * (jedno drawImage na kózkę; mieszkańcy sklepów są w tle z pamięci). Druga kózka patrzy w lewo.
+   */
+  function drawTownPeople(scene, state) {
+    if (scene.kind !== "miasto" || !atlas.ready()) return;
+    let goats = 0;
+    for (const person of streetPeople(state)) {
+      if (!person.goat) continue;
+      drawShadow(context, person.x + 0.5, person.y + 0.9, 0.7);
+      atlas.draw(context, `kozka-${person.id}`, person.x + 0.5, person.y + 0.92, {
+        width: 0.95,
+        flipX: goats % 2 === 1,
+      });
+      goats += 1;
+    }
+  }
+
   function drawPath(path) {
     if (!path.length) return;
     context.fillStyle = "rgba(255, 255, 255, 0.9)";
@@ -464,7 +484,7 @@ export function createWorldRenderer({
               helper: mine?.helper ?? null,
               atlas,
             })
-          : drawPests(scene, state, time, scared, ppu),
+          : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state)),
       );
       drawTarget(target);
       drawPath(path);

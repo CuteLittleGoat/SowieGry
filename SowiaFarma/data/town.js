@@ -58,5 +58,20 @@ export const TOWN = Object.freeze({
   door: Object.freeze([10, 24]),
 });
 
+// Przyjaciele na ulicy (etap 3, P2; Analiza 9, rozdz. 10.1): sklepikarze stoją na bruku tuż obok drzwi swojego sklepu
+// (kolumna na lewo od drzwi, rząd 5) — stuknięcie budynku otwiera sklep (jak dotąd), stuknięcie postaci — rozmowę.
+// Kafelek przed drzwiami (rząd 5 pod drzwiami) zostaje wolny. Kózki z tablicy zamówień (dwie dziennie) stoją w dolnym
+// rzędzie bruku (rząd 7) — środkowy rząd (6) zostaje wolną drogą przez całą ulicę. Henio zostaje w wodzie (obiekt
+// `whale`). Kafelki przyjaciół są zajęte (Sówka staje obok — world/tilemap.js).
+export const NPC_SPOTS = Object.freeze({
+  klementyna: Object.freeze([2, 5]),
+  pola: Object.freeze([10, 5]),
+  bartek: Object.freeze([15, 5]),
+  flora: Object.freeze([20, 5]),
+  ola: Object.freeze([25, 5]),
+  bogna: Object.freeze([31, 5]),
+});
+export const GOAT_SPOTS = Object.freeze([Object.freeze([9, 7]), Object.freeze([22, 7]), Object.freeze([28, 7])]);
+
 /** Sklep (budynek ulicy) o identyfikatorze `shopId` albo null. */
 export const shopBuilding = (shopId) => TOWN.buildings.find((building) => building.shop === shopId) || null;

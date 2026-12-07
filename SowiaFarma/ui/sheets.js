@@ -44,6 +44,7 @@ import {
 } from "../sim/economy.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
+import { flowerIcon } from "./friend-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import { dayLabel, forecastDays, morningLines, sleepSummary, tileInfo } from "./texts.js";
 
@@ -89,7 +90,7 @@ export function picture(source) {
 
 /**
  * Wspólny kontekst arkuszy: { state(), crops, items (ikony ekwipunku — render/items.js), refresh(), toast(text),
- * play(name), onSleep(), go(place) }.
+ * play(name), onSleep(), go(place), friends() — księga „Przyjaciele” (etap 3, P2) }.
  */
 export function createSheets(ctx) {
   let open = null;
@@ -446,6 +447,21 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
+    // Księga „Przyjaciele” (etap 3, P2): kwiatki przyjaźni, urodziny i nagrody mieszkańców Sowiogrodu.
+    const friendsButton = button(
+      "Przyjaciele",
+      () => {
+        close();
+        ctx.friends?.();
+      },
+      { data: { friends: "1" } },
+    );
+    const flower = el("span", "farma-svg");
+    flower.innerHTML = flowerIcon(5);
+    friendsButton.prepend(flower);
+    const friendsRow = el("p", "farma-map-friends");
+    friendsRow.append(friendsButton, el("span", "farma-note", "Kwiatki przyjaźni, urodziny i nagrody."));
+    content.append(friendsRow);
     // Zadania od Wujka Romana (samouczek): zrobione z ✓, bieżące wyróżnione, następne — jeszcze ukryte.
     const done = state.tutorial.goals || [];
     const goal = currentGoal(state);

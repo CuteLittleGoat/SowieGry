@@ -11,7 +11,8 @@
 // Wszystkie płatki przechodzą przez jedną funkcję `befriend` — w etapie 4 tą samą drogą przyjdą płatki za kosze
 // z praniem i dania (furtka, rozdz. 10.8).
 import { createRng } from "../../shared/engine/rng.js";
-import { calendarOf } from "../config.js";
+import { SEASONS, SEASON_DAYS, YEAR_DAYS, calendarOf } from "../config.js";
+import { DIALOGUES, FRIEND_LEVELS, WEATHER_LINES } from "../data/dialogues.js";
 import {
   BIRTHDAY_MULTIPLIER,
   FRIENDS,
@@ -27,6 +28,7 @@ import {
 } from "../data/friends.js";
 import { MINE_ITEMS, SPECIALS } from "../data/items.js";
 import { plantById } from "../data/plants.js";
+import { GOAT_SPOTS, NPC_SPOTS } from "../data/town.js";
 import { countOf, takeFrom } from "./bag.js";
 import { shopOpen } from "./economy.js";
 
@@ -99,13 +101,39 @@ export function friendMet(state, id) {
   return friend.shop ? shopOpen(state, friend.shop) : true;
 }
 
+// Ostatnio policzone kózki dnia (spotAt pyta o nie wiele razy przy szukaniu drogi Sówki po ulicy).
+let goatsMemo = { key: "", goats: [] };
+
 /** Kózki na ulicy w dniu `day`: dwie z pięciu (los z ziarnem dnia — ten sam na dwóch telefonach), solenizantka zawsze. */
 export function streetGoats(state, day = state.day) {
+  const key = `${state.seed}:${day}`;
+  if (goatsMemo.key === key) return [...goatsMemo.goats];
   const rng = createRng(`farma:${state.seed}:${day}:kozki`);
   const order = rng.shuffle([...GOAT_IDS]);
   const birthday = GOAT_IDS.filter((id) => isBirthday(id, day));
-  return [...new Set([...birthday, ...order])].slice(0, Math.max(GOATS_ON_STREET, birthday.length));
+  const goats = [...new Set([...birthday, ...order])].slice(0, Math.max(GOATS_ON_STREET, birthday.length));
+  goatsMemo = { key, goats };
+  return [...goats];
 }
+
+/**
+ * Przyjaciele stojący dziś na ulicy (etap P2): sklepikarze otwartych sklepów na swoich miejscach obok drzwi
+ * (data/town.js, NPC_SPOTS) i kózki dnia na miejscach GOAT_SPOTS. → [{ id, x, y, goat }] (Henio jest w wodzie — obiekt
+ * `whale`, nie ma go na tej liście).
+ */
+export function streetPeople(state) {
+  const people = [];
+  for (const [id, [x, y]] of Object.entries(NPC_SPOTS))
+    if (friendMet(state, id)) people.push({ id, x, y, goat: false });
+  streetGoats(state).forEach((id, at) => {
+    const [x, y] = GOAT_SPOTS[at % GOAT_SPOTS.length];
+    people.push({ id, x, y, goat: true });
+  });
+  return people;
+}
+
+/** Przyjaciel na kafelku ulicy (x, y) albo null. */
+export const personAt = (state, x, y) => streetPeople(state).find((person) => person.x === x && person.y === y) || null;
 
 /** Czy osoba jest dziś w Sowiogrodzie (można z nią porozmawiać i dać prezent). */
 export function friendHere(state, id) {
@@ -274,6 +302,37 @@ export const leavesOf = (state) =>
 
 /** Następny próg nagrody osoby (albo null przy pełnej przyjaźni). */
 export const nextThreshold = (state, id) => THRESHOLDS.find((need) => flowersOf(state, id) < need) ?? null;
+
+/** Za ile dni urodziny osoby (0 — dziś), licząc od dnia `day`. */
+export function daysToBirthday(id, day) {
+  const birthday = FRIENDS[id]?.birthday;
+  if (!birthday) return null;
+  const target = SEASONS.indexOf(birthday.season) * SEASON_DAYS + birthday.day;
+  const today = ((Math.max(1, Math.floor(day)) - 1) % YEAR_DAYS) + 1;
+  return (target - today + YEAR_DAYS) % YEAR_DAYS;
+}
+
+/** Poziom przyjaźni do dymków: 0 (0–1 kwiatek), 1 (2–4), 2 (5–9), 3 (10 kwiatków). */
+export const friendLevel = (state, id) =>
+  FRIEND_LEVELS.reduce((level, need, at) => (flowersOf(state, id) >= need ? at : level), 0);
+
+/**
+ * Dymek dnia w rozmowie (etap P2): w urodziny — dymek urodzinowy; inaczej los z ziarnem dnia (ten sam przez cały dzień
+ * i na dwóch telefonach): 30% — podpowiedź o ulubionych, 20% — pora roku, 15% — pogoda (gdy jest o czym mówić),
+ * reszta — dymek zależny od przyjaźni. → { text, kind: "birthday" | "hint" | "season" | "weather" | "level" }.
+ */
+export function dialogueOf(state, id, day = state.day) {
+  const lines = DIALOGUES[id];
+  if (!lines) return { text: "", kind: "level" };
+  if (isBirthday(id, day)) return { text: lines.birthday, kind: "birthday" };
+  const rng = createRng(`farma:${state.seed}:${day}:${id}:dymek`);
+  const roll = rng.next();
+  const weather = WEATHER_LINES[state.weather?.today];
+  if (roll < 0.3) return { text: hintOf(state, id, day), kind: "hint" };
+  if (roll < 0.5) return { text: lines.seasons[calendarOf(day).season], kind: "season" };
+  if (roll < 0.65 && weather) return { text: weather, kind: "weather" };
+  return { text: rng.pick(lines.levels[friendLevel(state, id)]), kind: "level" };
+}
 
 /** Podpowiedź dnia (jedna z 2–3 osoby, los z ziarnem dnia — na dwóch telefonach ta sama). */
 export function hintOf(state, id, day = state.day) {

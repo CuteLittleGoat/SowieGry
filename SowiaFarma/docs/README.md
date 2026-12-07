@@ -76,6 +76,7 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
 | **Stuknij kafelek**                                                                                                                               | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.                                                   |
 | **Przeciągnij palcem po grządkach**                                                                                                               | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje.                                           |
 | **Stuknij gołębia albo dziki**                                                                                                                    | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                                                                       |
+| **Stuknij mieszkańca** na ulicy Sowiogrodu (albo Henia w wodzie)                                                                                  | rozmowa — 1 płatek przyjaźni za pierwszą rozmowę dnia                                                                                                                                                                                                |
 | **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy wujka), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                                                            |
 | **Przytrzymaj kafelek**                                                                                                                           | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przyciski **„Wykop”** (roślina wraca do plecaka jako nasiono) i **„Zabierz”** (zraszacz, strach). **Wykopać roślinę** można też tak: wybierz **motykę** na pasku i stuknij roślinę |
 | **Stuknij narzędzie na pasku**                                                                                                                    | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                                                                     |
@@ -326,10 +327,12 @@ gablota tylko je pokazuje.
 ## Sowiogród (miasteczko)
 
 Drogowskaz na dole farmy albo **mapa → Sowiogród** prowadzi na **ulicę** — przewija się w bok, Sówka lata po niej jak
-po farmie. W drzwiach sklepów stoją mieszkańcy. **Stuknij sklep** — Sówka podleci do drzwi i otworzy się lista
-towarów („Wróć na ulicę” ją zamyka). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest
-numer rangi). Na końcu ulicy **port**: stragan targu i humbak Henio w wodzie (stuknij — targ). Z lewej drogowskaz
-„Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń**.
+po farmie. Przed otwartymi sklepami, tuż obok drzwi, stoją na bruku mieszkańcy, a na drzwiach wisi tabliczka
+„Otwarte”. **Stuknij sklep** (budynek) — Sówka podleci do drzwi i otworzy się lista towarów („Wróć na ulicę” ją
+zamyka). **Stuknij mieszkańca** — Sówka podleci obok i zacznie się rozmowa (rozdział „Przyjaźnie z mieszkańcami”
+niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Na końcu ulicy
+**port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
+„Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń**.
 
 - **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy. Po zakupie („Kup” albo „×5”) gra pisze
   „Kupione: 5 × … — w plecaku”, przy towarze widać, ile już masz w plecaku, a kupione nasiona od razu są wybrane na pasku.
@@ -380,10 +383,30 @@ się w stoisko festynu — gospodarz prosi o kilka plonów (np. 3 dowolne kwiaty
 serduszka Rangi i rzadki nawóz. Nagrodę można odebrać raz na festyn. W dzień festynu zawsze świeci słońce, a karta
 „Poranek” o nim przypomina.
 
-**Przyjaźnie z mieszkańcami (wkrótce).** Niedługo z mieszkańcami Sowiogrodu i z kózkami z tablicy ogłoszeń będzie
-można rozmawiać, dawać im prezenty i zbierać **kwiatki przyjaźni** (za przyjaźń przyjdą listy z nagrodami). Już teraz
-każde zrealizowane zamówienie z tablicy i każdy festyn liczą się do przyjaźni z osobą, która prosiła — nic nie przepadnie,
-gdy przyjaźnie się otworzą.
+## Przyjaźnie z mieszkańcami
+
+Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). Przyjaźń to **kwiatki**: każdy kwiatek ma
+5 płatków, a u każdej osoby można zebrać **10 kwiatków**.
+
+- **Rozmowa** — stuknij mieszkańca na ulicy (albo humbaka Henia w wodzie). W okienku widać portret, ile macie już
+  kwiatków i co mieszkaniec dziś mówi: czasem opowie o pogodzie albo porze roku, czasem zdradzi, co lubi dostawać
+  (warto zapamiętać!), a im większa przyjaźń, tym milsze słowa. **Pierwsza rozmowa danego dnia daje 1 płatek** („+1
+  płatek przyjaźni za rozmowę”); kolejne rozmowy tego dnia są już tylko dla przyjemności. Z rozmowy przycisk **„Sklep”**
+  prowadzi do sklepu tej osoby (u Henia — **„Targ”**), a **„Przyjaciele”** — do księgi przyjaciół.
+- **Kto stoi na ulicy:** Klementyna (Kozi Sklepik), Pola (Warsztat) i Bartek (Stolarnia) — od początku; Ola (Przytulne
+  Gniazdko) — od Rangi Miasteczka 1; Flora (Kwiaciarnia) — od Rangi 2; Bogna (Kuźnia) — razem z kopalnią. Henio
+  pływa w porcie. Do tego **co dzień dwie kózki z tablicy ogłoszeń** (Sprężynka, Tarcza, Magnes, Turbo
+  i Podwajaczka) przychodzą na ulicę — każdego dnia inne, więc z każdą warto pogadać, gdy jest w mieście.
+- **Księga „Przyjaciele”** — **mapa → „Przyjaciele”** albo przycisk w rozmowie. Każda osoba ma swój kafelek: portret,
+  10 kwiatków (różowe płatki — zebrane), **urodziny** („za 12 dni” albo „dziś!” z balonikiem), czy już dziś
+  rozmawiałyście (zielony znaczek „Dziś: rozmowa”), u kózek — czy są dziś w Sowiogrodzie, i **jaka nagroda czeka przy
+  następnym progu** (2, 4, 6, 8 i 10 kwiatków). Osoby, których jeszcze nie znasz, mają ciemny zarys i napis, kiedy je
+  poznasz (np. „Poznasz ją, gdy otworzy się Kwiaciarnia Płomykówki (Ranga Miasteczka 2)”).
+- **Płatki zbiera się też za:** każde zrealizowane zamówienie z tablicy ogłoszeń (+1 płatek u osoby, która prosiła)
+  i udział w festynie (+3 płatki u gospodarza festynu).
+- **Wkrótce:** prezenty dla mieszkańców (każdy ma ulubione rzeczy — podpowiedzi są w rozmowach), urodziny z większą
+  liczbą płatków za prezent i listy z nagrodami za kolejne progi przyjaźni. Płatki zebrane już teraz nie przepadną —
+  nagrody za osiągnięte progi przyjdą, gdy listy się otworzą.
 
 ## Plecak i skrzynia
 

@@ -191,7 +191,8 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     const festival = festivalToday(state);
     if (festival && !festival.done)
       return `Dziś ${festival.name}! Stuknij stragan w porcie — ${festival.host} na Ciebie czeka.`;
-    return "Stuknij sklep — Sówka podleci do drzwi. Na końcu ulicy port i targ u Henia, z lewej drogowskaz na farmę.";
+    // Etap 3 (P2): mieszkańcy stoją przed sklepami — stuknięcie postaci to rozmowa (+1 płatek przyjaźni dziennie).
+    return "Stuknij sklep — zakupy, stuknij mieszkańca — rozmowa. Na końcu ulicy port i targ, z lewej drogowskaz na farmę.";
   }
   if (place === "szklarnia") {
     const tables = tilesOf(state.areas.szklarnia);
