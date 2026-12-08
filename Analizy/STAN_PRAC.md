@@ -53,6 +53,16 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-08 — Sowia Farma, przyjaźnie P6: przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”.** Nowe
+zadanie dnia „Daj prezent dwóm przyjaciołom w Sowiej Farmie”, osiągnięcia **Dusza towarzystwa** (3 przyjaciół
+z 10 kwiatkami) i **Przyjaciółka całego miasteczka** (co najmniej 6 kwiatków u każdego z 12 mieszkańców) — pierwsze
+osiągnięcia z rysowanymi ikonkami zamiast emoji (trzy kwiatki przyjaźni; domek z serduszkiem). W Rekordach Farmy —
+„Przyjaciele (10 kwiatków)” i „Podarowane prezenty”; w Galerii dwa zdjęcia sów razem (Przytulone sóweczki — pierwszy
+przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej Dziupli „Zawieszka z dzwoneczkami kózek”
+(sufit, za pierwszy dzwoneczek — rysunek w etapie D5, do tego czasu „Wkrótce”); w „Jak grać?” Farmy 10. karta
+„Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
+(ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
+
 **2026-12-08 — Sowia Farma, przyjaźnie P5c-2: wyjątkowe ozdoby gości za 10 kwiatków.** Za pełną przyjaźń każdy
 wędrowny gość przysyła list z ozdobą, której nie da się kupić — od razu stoi w nowym miejscu, a w Przytulnym Gniazdku
 można ją schować: Kret Wiesław — Wózek Kreta z kryształami (dół farmy, między drzewami), Borsuk Bazyli — Złoty

@@ -2,10 +2,11 @@
 // Wersjonowana pamięć podręczna — przy każdej zmianie listy SHELL albo strategii podnieś VERSION.
 // Od v18 (2026-11-29) ekranem startowym jest Sowia Dziupla (index.html): w SHELL są jej moduły (shared/dziupla/) i to,
 // co importują (rysunki roślinek z SowieOgrody/ogrod/ i LaczIHoduj/config.js, od v20 — F9 — także rośliny Sowiej
-// Farmy z SowiaFarma/; od v21 — 2026-12-06 — rysowane ikonki Sowiego Butiku shared/dziupla/butik-icons.js), a dawne
-// menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu do gry.
+// Farmy z SowiaFarma/; od v21 — 2026-12-06 — rysowane ikonki Sowiego Butiku shared/dziupla/butik-icons.js; od v22 —
+// 2026-12-08 — rysowane ikonki osiągnięć shared/meta/achievement-icons.js), a dawne menu — jako menu.html. Pliki gier
+// trafiają do pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v21";
+const VERSION = "sowiegry-v22";
 const SHELL = [
   "./",
   "index.html",
@@ -69,6 +70,7 @@ const SHELL = [
   "shared/engine/sprites.js",
   "shared/meta/guides-data.js",
   "shared/meta/academy.js",
+  "shared/meta/achievement-icons.js",
   "shared/meta/progress.js",
   "shared/meta/progress-events.js",
   "shared/meta/missions.js",

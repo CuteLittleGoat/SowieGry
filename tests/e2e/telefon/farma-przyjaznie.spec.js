@@ -1166,3 +1166,49 @@ test("wyjątkowe ozdoby gości P5c-2: listy za 10 kwiatków — pozytywka w chat
   expect(saved.friends.bazyli.got).toContain("bazyli:10");
   expect(errors).toEqual([]);
 });
+
+test("Akademia i Rekordy P6: przyjaciele z 10 kwiatkami, prezenty i dzwoneczek → metryki, osiągnięcie, Rekordy, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setDay(10);
+    F.setPests({ pigeons: [], boars: null });
+    for (const id of ["klementyna", "pola", "bartek"]) F.befriend(id, 50);
+    F.befriend("sprezynka", 50);
+    F.give("plon:salata", 3);
+  });
+  // Dwa prezenty (zadanie dnia „Daj prezent dwóm przyjaciołom”).
+  expect(await farm(page, () => window.SowiaFarma.gift("pola", "plon:salata"))).toBe(true);
+  expect(await farm(page, () => window.SowiaFarma.gift("bartek", "plon:salata"))).toBe(true);
+  // Rano list od Sprężynki z dzwoneczkiem (zawieszka w Dziupli liczy dzwoneczki).
+  await farm(page, () => window.SowiaFarma.sleep());
+  const sheet = page.locator(".farma-sheet");
+  await expect(sheet.locator('[data-friend-letter="sprezynka:10"]')).toBeVisible();
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  // Profil: podsumowanie Farmy (Rekordy) i metryki Akademii z P6; Dusza towarzystwa (3 przyjaciół) zdobyta.
+  await expect
+    .poll(async () => {
+      const profile = await readDoc(project, "sowiegry/profil");
+      const record = profile?.records?.farma || {};
+      const metrics = profile?.academy?.metrics || {};
+      return [
+        record.friends,
+        record.gifts,
+        record.town,
+        record.bells,
+        metrics.farmaFriends,
+        metrics.farmaGifts,
+        metrics.farmaTown,
+        metrics.farmaBells,
+        Boolean(profile?.academy?.achievements?.["dusza-towarzystwa"]),
+      ];
+    })
+    .toEqual([4, 2, 4, 1, 4, 2, 4, 1, true]);
+  expect(errors).toEqual([]);
+});

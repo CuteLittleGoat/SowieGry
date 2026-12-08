@@ -60,6 +60,9 @@ const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 
+// P6: tyle kwiatków (najlepsza przyjaźń) u każdego mieszkańca Sowiogrodu daje osiągnięcie „Przyjaciółka całego miasteczka”.
+export const TOWN_FRIEND_FLOWERS = 6;
+
 const blank = () => ({ petals: 0, talk: 0, gift: 0, gifts: 0, known: [], got: [], lastGift: 0, best: 0 });
 
 /** Wpis przyjaźni osoby (tworzy pusty, gdy go nie ma). Tylko dla osób z katalogu. */
@@ -958,7 +961,8 @@ export function hintOf(state, id, day = state.day) {
 
 /**
  * Podsumowanie przyjaźni do profilu (karta w Dziupli, Rekordy, Akademia — etap P6): pełne przyjaźnie i poznani —
- * z najlepszej przyjaźni (`best`), więc spadek nie zabiera osiągnięć; płatki — obecne.
+ * z najlepszej przyjaźni (`best`), więc spadek nie zabiera osiągnięć; płatki — obecne; `town` — mieszkańcy (bez gości)
+ * z co najmniej {@link TOWN_FRIEND_FLOWERS} kwiatkami; `bells` — dzwoneczki kózek, które już przyszły.
  */
 export function friendsSummary(state) {
   const ids = PEOPLE_IDS.filter((id) => bestPetalsOf(state, id) > 0);
@@ -968,6 +972,11 @@ export function friendsSummary(state) {
     leaves: leavesOf(state),
     petals: PEOPLE_IDS.reduce((sum, id) => sum + petalsOf(state, id), 0),
     gifts: PEOPLE_IDS.reduce((sum, id) => sum + count(state.friends?.[id]?.gifts), 0),
+    // P6: mieszkańcy Sowiogrodu (bez gości) z co najmniej 6 kwiatkami (najlepsza przyjaźń) — osiągnięcie
+    // „Przyjaciółka całego miasteczka”.
+    town: FRIEND_IDS.filter((id) => bestFlowersOf(state, id) >= TOWN_FRIEND_FLOWERS).length,
+    // Dzwoneczki kózek (P4b-2b) — zawieszka w Sowiej Dziupli (P6).
+    bells: goatBells(state).length,
   };
 }
 

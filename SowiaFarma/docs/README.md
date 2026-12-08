@@ -55,7 +55,19 @@ Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie 
   „Wkrótce”).
 - Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia) **tylko rosną** — także po „Zacznij od nowa”.
 - **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
-  górnicza, drogowskaz, ćmy, kamienie i drabina).
+  górnicza, drogowskaz, ćmy, kamienie i drabina), a od 8 grudnia 2026 dziesiątą — **„Przyjaciele i prezenty”**
+  (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście).
+- **Przyjaźnie w Sowim Świecie** (od 8 grudnia 2026):
+  - **Rekordy** Farmy mają dwa nowe wiersze: **„Przyjaciele (10 kwiatków)”** i **„Podarowane prezenty”**.
+  - **Zadanie dnia:** „Daj prezent dwóm przyjaciołom w Sowiej Farmie”.
+  - **Osiągnięcia:** **Dusza towarzystwa** (zaprzyjaźnij się na 10 kwiatków z 3 osobami — liczą się też wędrowni
+    goście) i **Przyjaciółka całego miasteczka** (co najmniej 6 kwiatków u każdego z 12 mieszkańców Sowiogrodu: sześciorga
+    sklepikarzy, Henia i pięciu kózek). Mają rysowane ikonki: trzy kwiatki przyjaźni i domek z serduszkiem.
+  - **Galeria Sów:** dwa nowe zdjęcia — **„Przytulone sóweczki”** (pierwszy przyjaciel z 10 kwiatkami) i **„Sąsiadki
+    z dziupli”** (30 podarowanych prezentów).
+  - **Sowia Dziupla:** ozdoba sufitu **„Zawieszka z dzwoneczkami kózek”** — za pierwszy dzwoneczek od kózki (10
+    kwiatków przyjaźni); rysunek pojawi się razem z innymi ozdobami (do tego czasu naklejka „Wkrótce”).
+  - Przyjaźnie i prezenty sprzed tej aktualizacji też się liczą, a spadek przyjaźni nie zabiera osiągnięć.
 
 ## Ekran
 

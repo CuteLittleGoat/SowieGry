@@ -15,6 +15,8 @@ import {
 import { SHOP_ICON_IDS, shopIcon, UI_ICON_IDS, uiIcon } from "../../shared/dziupla/butik-icons.js";
 import { drawPotPlant, plantShapesFor } from "../../shared/dziupla/plants.js";
 import { createArtState, drawCardArt } from "../../shared/menu/games.js";
+import { ACHIEVEMENTS } from "../../shared/meta/academy.js";
+import { ACHIEVEMENT_ICON_IDS, ACHIEVEMENT_ICONS } from "../../shared/meta/achievement-icons.js";
 import { CATALOG, itemById, KINDS, skinColors } from "../../shared/meta/wypluffki.js";
 import { ICONS } from "../../shared/ui/icons.js";
 import { paletteTransform } from "../../shared/world/species.js";
@@ -101,6 +103,13 @@ function shopLabel(id) {
 }
 
 const iconFile = async () => (await fetch(new URL("../../assets/icons/icon.svg", import.meta.url))).text();
+
+// Opisy rysowanych ikonek osiągnięć (shared/meta/achievement-icons.js).
+const ACHIEVEMENT_WHAT = Object.freeze({
+  "dusza-towarzystwa": "Trzy kwiatki przyjaźni — lawendowy, błękitny i różowy — na zielonych łodyżkach z listkiem.",
+  "przyjaciolka-miasteczka":
+    "Domek z czerwonym dachem, okienkiem i różowym serduszkiem na drzwiach, obok różowy kwiatek.",
+});
 
 export const SECTION = {
   id: "dziupla",
@@ -369,6 +378,22 @@ export const SECTION = {
           { size: [110, 110] },
         ),
       ),
+    },
+    {
+      title: "Osiągnięcia Sowiej Akademii — ikonki",
+      note: "Rysowane ikonki osiągnięć (od przyjaźni w Sowiej Farmie, 2026-12-08); starsze osiągnięcia mają jeszcze emoji.",
+      items: ACHIEVEMENT_ICON_IDS.map((id) => {
+        const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
+        return item(
+          `dziupla:osiagniecie:${id}`,
+          `Osiągnięcie: ${achievement.label}`,
+          ACHIEVEMENT_WHAT[id],
+          `Przy nazwie osiągnięcia na liście „Osiągnięcia” (menu → zakładka „Sowa”). Cel: ${achievement.text}`,
+          ["Sowia Akademia", "Sowia Farma"],
+          svg(ACHIEVEMENT_ICONS[id], { pad: 12 }),
+          { size: [110, 110] },
+        );
+      }),
     },
   ],
 };

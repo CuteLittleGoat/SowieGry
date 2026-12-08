@@ -38,6 +38,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P5b-2  | przyjaźnie — wędrowni goście, część 3: 11 ozdób wędrowców (`source: "wedrowiec"`) na kramach gości — kryształowa ławka i latarnia górnicza (Wiesław), rabatka lawendy i słoiki miodu (Bazyli), tapeta-mapa, globus i parasol w porcie (Aurora), wiatrowskaz-skrzypce i chorągiewki z nutkami (Fryderyk), lampiony i dywan orientalny (Gabrysia, co wizytę też 2 ozdoby innych gości) — rozdz. 9zd | ✅ 2026-12-07                           |
 | P5c-1  | przyjaźnie — nagrody gości za 4 / 6 / 8 kwiatków: zniżka 10% na kramie (u Gabrysi skup o 10% drożej), gość odkłada ozdobę ze swojego kramu (stoi od razu), wizyty „na dodatek” — jeden dzień w dłuższej przerwie; listy, Poranek, kalendarz, księga — rozdz. 9ze                                                                                                                                  | ✅ 2026-12-07                           |
 | P5c-2  | przyjaźnie — wyjątkowe ozdoby gości za 10 kwiatków (tylko z listu, w nowych miejscach): Wózek Kreta z kryształami, Złoty ul-domek z pszczołami, Balon podróżniczki nad farmą, Pozytywka z tańczącą sówką (chatka, +3), Błyszczące gniazdo sroki — rozdz. 9zf                                                                                                                                      | ✅ 2026-12-08                           |
+| P6     | przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”: metryki `farmaFriends` / `farmaTown` / `farmaPetals` / `farmaGifts` / `farmaBells`, zadanie dnia „Daj prezent dwóm przyjaciołom”, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka (ikonki SVG), Rekordy, 2 zdjęcia Galerii, zawieszka z dzwoneczkami w Dziupli, 10. karta „Przyjaciele i prezenty” — rozdz. 9zg    | ✅ 2026-12-08                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -523,7 +524,8 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
   rozdz. 9zc).
 - `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
 homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy), od K9 także
-  pola kopalni (rozdz. 9r.1), od P1 — przyjaźni: `friends`, `leaves`, `petals`, `gifts` (rozdz. 9s.4).
+  pola kopalni (rozdz. 9r.1), od P1 — przyjaźni: `friends`, `leaves`, `petals`, `gifts` (rozdz. 9s.4), od P6 — `town`
+  i `bells` (rozdz. 9zg.1).
   `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
 
 ### 6.2. Plecak (`sim/bag.js`)
@@ -1303,7 +1305,7 @@ gry — tylko z `"farma"` w `GAME_IDS`), potem `reportProgress({ immediate })`. 
 
 **Postęp do Akademii** `reportProgress({ immediate })`: najwyżej raz na 10 s (`performance.now()`, od razu przy
 `immediate`) `progress.emit(EVENTS.IDLE, { gameId: "farma", days, harvested, sold, species, shooed, orders, rank,
-gains })`. `gains` — przyrosty liczników od poprzedniego zgłoszenia: `counters(state)` → `{ harvested, sold, shooed,
+gains })` (od K9 także pola kopalni — rozdz. 9r, od P6 — `friends`, `town`, `petals`, `gifts`, `bells`, rozdz. 9zg.2). `gains` — przyrosty liczników od poprzedniego zgłoszenia: `counters(state)` → `{ harvested, sold, shooed,
 orders }` z `summaryOf`, `gains[k] = max(0, teraz − counted[k])`, potem `counted = teraz`. `counted` ustawia też
 `adoptState` (nowa farma, wczytanie, „Wczytaj” z innego telefonu) — wczytane plony nie liczą się drugi raz, a po
 „Zacznij od nowa” liczniki Akademii dalej rosną. Na starcie (po wczytaniu) `progress.emit(EVENTS.VISIT, { gameId })`
@@ -3632,7 +3634,8 @@ ostatniej rozmowy / ostatniego prezentu, `gifts` — liczba prezentów, `known` 
 - `leavesOf(state)` — liczba osiągniętych progów u wszystkich osób z katalogu (listki; od 12 osób najwyżej 60).
 - `nextThreshold(state, id)` — następny próg albo `null`.
 - `hintOf(state, id, day)` — `createRng("farma:<seed>:<day>:<id>:podpowiedz").pick(hints)`.
-- `friendsSummary(state)` → `{ friends (osoby z 10 kwiatkami), known (osoby z płatkami), leaves, petals, gifts }`.
+- `friendsSummary(state)` → `{ friends (osoby z 10 kwiatkami), known (osoby z płatkami), leaves, petals, gifts }`
+  (od P6 także `town` i `bells` — rozdz. 9zg.1).
 - **`normalizeFriends(raw)`** — nie-obiekt → `{}`; osoba z katalogu: nie-obiekt — usunięta, inaczej `...value`
   (nieznane pola zostają), `petals` 0–50, `talk` / `gift` / `gifts` — `max(0, floor)`, `known` — napisy bez
   powtórek, `got` — napisy zaczynające się od `"<id>:"`; **osoba spoza katalogu zostaje bez zmian** (wędrowcy
@@ -4619,6 +4622,7 @@ goatBells(state).map(color))` — pod pasem okapu (y + 1,62 … 1,78), nad oknam
 - Dzwoneczki wiszą **pod okapem domu** (dom nie ma ganku) — czerwony sznurek nad oknami.
 - **Zawieszka w Sowiej Dziupli** — w etapie P6 (ozdoby Dziupli odblokowują cele Akademii — potrzebna nowa miara
   „dzwoneczki z Farmy”); dzwoneczki są już w zapisie (`got`), więc zawieszki dostaną wszyscy, którzy je mają.
+  **Od P6 (2026-12-08)** — `sufit:dzwoneczki` za metrykę `farmaBells` (rozdz. 9zg.3).
 - Hamak-chmurka **nie ma własnej animacji zasypiania** — noc jest wspólna dla wszystkich miejsc do spania (żadne nie
   ma osobnej).
 
@@ -5323,6 +5327,72 @@ fenceY + 1,92)` (pod płotem w prawym rogu, nad beczką).
 - E2E `farma-przyjaznie.spec.js` (+1 test): 50 płatków z Fryderykiem i Bazylim → rano listy za 10, pozytywka
   i złoty ul w zapisie, księga, Gniazdko „Masz”.
 
+## 9zg. Przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?” (etap P6 etapu 3, 2026-12-08)
+
+Analiza 9, rozdz. 10.9 (P6). Przyjaźnie trafiają do wspólnych części Sowiego Świata — tak jak kopalnia w K9: stan farmy
+idzie w podsumowaniu (`summaryOf` → `profil.records.farma`) i w zdarzeniu postępu (`EVENTS.IDLE`) do Sowiej Akademii.
+
+### 9zg.1. Podsumowanie (`sim/friends.js`, `state.js`)
+
+- **`TOWN_FRIEND_FLOWERS = 6`** (eksport `sim/friends.js`) — tyle kwiatków u każdego mieszkańca daje osiągnięcie
+  „Przyjaciółka całego miasteczka”.
+- **`friendsSummary(state)`** ma dwa nowe pola: **`town`** — liczba mieszkańców Sowiogrodu (`FRIEND_IDS`, 12 osób —
+  bez wędrownych gości) z `bestFlowersOf ≥ TOWN_FRIEND_FLOWERS` (najlepsza przyjaźń — spadek nie zabiera), oraz
+  **`bells`** — `goatBells(state).length` (dzwoneczki kózek, które już przyszły listem za 10 kwiatków; P4b-2b).
+  Pozostałe pola bez zmian: `friends` (osoby z 10 kwiatkami — także goście), `known`, `leaves`, `petals` (obecne),
+  `gifts` (suma `friends[id].gifts` u wszystkich osób).
+- **`summaryOf(state)`** (podsumowanie do profilu) dopisuje `town` i `bells` (obok `friends`, `leaves`, `petals`,
+  `gifts` z P1).
+
+### 9zg.2. Postęp do Akademii (`main.js` → `shared/meta/academy.js`)
+
+- `reportProgress` dokłada do zdarzenia `EVENTS.IDLE` pola **`friends`, `town`, `petals`, `gifts`, `bells`**
+  z `summaryOf` (stan farmy). Liczniki przyrostów (`counters` — plony, sprzedaż, szkodniki, zamówienia) bez zmian.
+- `academyCalls` dla `farma` (tryb domyślny „max” — najwyższy stan, więc przyjaźnie i prezenty sprzed P6 liczą się od
+  razu): `farmaFriends` ← `friends`, `farmaTown` ← `town`, `farmaPetals` ← `petals`, `farmaGifts` ← `gifts`,
+  `farmaBells` ← `bells`. Starsze zdarzenie bez tych pól nie daje wpisów (`push` pomija wartości nieliczbowe).
+- **Zadanie dnia** `farma-gifts`: `metric: "farmaGifts"`, `type: "delta"` (przyrost od rana — `baseline` z metryki
+  przy losowaniu zadań), `target: 2`, „Daj prezent dwóm przyjaciołom w Sowiej Farmie” (każdej osobie można dać prezent
+  raz dziennie, więc 2 prezenty = 2 osoby).
+- **Osiągnięcia** (po „Kolekcjonerce”): **Dusza towarzystwa** (`dusza-towarzystwa`, `[["farmaFriends", 3]]`, 120 XP,
+  12 piórek — „Zaprzyjaźnij się na 10 kwiatków z 3 osobami w Sowiej Farmie.”) i **Przyjaciółka całego miasteczka**
+  (`przyjaciolka-miasteczka`, `[["farmaTown", 12]]` — 12 = `FRIEND_IDS.length`, pilnuje test; 150 XP, 15 piórek —
+  „Zbierz co najmniej 6 kwiatków przyjaźni u każdego z 12 mieszkańców Sowiogrodu (Sowia Farma).”).
+- **Ikonki osiągnięć bez emoji:** nowy moduł `shared/meta/achievement-icons.js` — `ACHIEVEMENT_ICONS` (tekst SVG,
+  `viewBox="0 0 32 32"`, klasa `menu-achievement-icon`, kontur `#3b2f4a`) i `ACHIEVEMENT_ICON_IDS`; pole `icon`
+  osiągnięcia to ten tekst (wstawiany do wiersza listy osiągnięć w zakładce „Sowa”). Szczegóły rysunków — główne
+  `docs/Documentation.md` (Sowia Akademia).
+
+### 9zg.3. Rekordy, Galeria, Dziupla, „Jak grać?” (wspólne części)
+
+- **Rekordy** (`shared/menu/owl-tab.js`, `RECORDS.farma`): na końcu `["friends", "Przyjaciele (10 kwiatków)"]`
+  i `["gifts", "Podarowane prezenty"]`.
+- **Galeria Sów** (`shared/owl-gallery.js`): `owl-70` „Przytulone sóweczki” (`sowa-70-przytulone-soweczki.jpg`, Pexels
+  5880971, `[["farmaFriends", 1]]` — „Zaprzyjaźnij się z kimś na 10 kwiatków w Sowiej Farmie.”) i `owl-71` „Sąsiadki
+  z dziupli” (`sowa-71-sasiadki-z-dziupli.jpg`, Pexels 19405034, `[["farmaGifts", 30]]` — „Daj 30 prezentów
+  przyjaciołom w Sowiej Farmie.”); oba `kind: "sowa"`, miniatury WebP 400 i 600 px (`scripts/make-thumbs.cjs`).
+- **Sowia Dziupla** (`shared/dziupla/items.js`): ozdoba sufitu **`sufit:dzwoneczki`** „Zawieszka z dzwoneczkami kózek”
+  — `goals: [["farmaBells", 1]]` („Zaprzyjaźnij się z kózką na 10 kwiatków w Sowiej Farmie”); jak inne ozdoby z gier —
+  bez rysunku do etapu D5 (naklejka „Wkrótce” w Dekoratorze). To „zawieszka w Dziupli” odłożona w P4b-2b (rozdz. 9z.5).
+- **„Jak grać?”** (`shared/meta/guides-data.js`): 10. karta Farmy `przyjaciele` „Przyjaciele i prezenty” (rozmowa —
+  płatek raz dziennie, 5 płatków = kwiatek, 10 kwiatków, prezent raz dziennie, ulubione i urodziny, listy przy 2–10
+  kwiatkach, Plac wędrowców; wskazówka: mapa → „Przyjaciele”, spadek po tygodniu bez prezentu), `sprite:
+"sowa-radosc"`, `gesture: "tap"`.
+
+### 9zg.4. Testy
+
+- `tests/unit/farma-akademia.test.mjs` (+3 testy): podsumowanie (`friends`, `town` tylko mieszkańcy i najlepsza
+  przyjaźń, `gifts`, `bells`); metryki (tryb „max”, stare zdarzenie bez wpisów), zadanie `farma-gifts`, osiągnięcia
+  (progi, 12 = `FRIEND_IDS`, ikonki SVG z konturem i błyskiem, bez emoji, zdobycie w `createAcademyState`); Dziupla
+  (`sufit:dzwoneczki`, „Wkrótce”, odblokowanie od 1 dzwoneczka), Rekordy, Galeria i 10. karta „Jak grać?”.
+- Zmienione: `academy.test.mjs` (pola P6 w zdarzeniu; test zadania dnia szuka w tygodniu dnia z zadaniem „max” — od P6
+  pula poniedziałku testu ma same zadania „delta”), `owl-gallery.test.mjs` (71 zdjęć, 48 sów, cele owl-70/71,
+  142 miniatury, limit siatki wciąż 1,3 MB), `meta.test.mjs` (Farma do 10 kart).
+- E2E: `farma-przyjaznie.spec.js` (+1 test — 3 przyjaciół i Sprężynka po 50 płatków, 2 prezenty, sen z listem
+  dzwoneczka → profil: Rekordy `friends` 4, `gifts` 2, `town` 4, `bells` 1, metryki Akademii i „Dusza towarzystwa”);
+  `menu.spec.js` (24 osiągnięcia, ikonki SVG nowych osiągnięć 12–32 px, 20 demonstracji gestów — 7 w Farmie, karta
+  „Przyjaciele i prezenty”).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -5615,7 +5685,7 @@ kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
-rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf**; dalej P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg**; dalej P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

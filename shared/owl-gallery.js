@@ -276,8 +276,13 @@
       // odblokowane (profil.gallery.unlocked).
       requirement: "Odwiedź każdą z siedmiu gier przynajmniej raz.",
       goals: [
-        ["runnerVisits", 1], ["jumperVisits", 1], ["sowa3Visits", 1],
-        ["ogrodyVisits", 1], ["szklarniaVisits", 1], ["trojkiVisits", 1], ["farmaVisits", 1],
+        ["runnerVisits", 1],
+        ["jumperVisits", 1],
+        ["sowa3Visits", 1],
+        ["ogrodyVisits", 1],
+        ["szklarniaVisits", 1],
+        ["trojkiVisits", 1],
+        ["farmaVisits", 1],
       ],
     },
     {
@@ -288,7 +293,10 @@
       photographer: "Twórca w serwisie Pexels",
       sourceUrl: "https://www.pexels.com/photo/28699294/",
       requirement: "Zrób 20 uników „O włos!” i 3 razy wybierz się na przygodę z humbakiem.",
-      goals: [["nearMisses", 20], ["whaleRides", 3]],
+      goals: [
+        ["nearMisses", 20],
+        ["whaleRides", 3],
+      ],
     },
     {
       id: "owl-28",
@@ -298,7 +306,10 @@
       photographer: "Twórca w serwisie Pexels",
       sourceUrl: "https://www.pexels.com/photo/24012038/",
       requirement: "Przebiegnij 2500 m w Sowiej Ucieczce i wznieś się na 400 m w Sowie w Chmurach.",
-      goals: [["runnerDistance", 2500], ["jumperHeight", 400]],
+      goals: [
+        ["runnerDistance", 2500],
+        ["jumperHeight", 400],
+      ],
     },
     {
       id: "owl-29",
@@ -308,7 +319,10 @@
       photographer: "Twórca w serwisie Pexels",
       sourceUrl: "https://www.pexels.com/photo/5651223/",
       requirement: "Osiągnij combo 12 w Sowich Torach i wykonaj pierwsze przesadzanie Ogrodów.",
-      goals: [["sowa3Combo", 12], ["ogrodyPrestiges", 1]],
+      goals: [
+        ["sowa3Combo", 12],
+        ["ogrodyPrestiges", 1],
+      ],
     },
     {
       id: "owl-30",
@@ -318,7 +332,10 @@
       photographer: "Twórca w serwisie Pexels",
       sourceUrl: "https://www.pexels.com/photo/31922777/",
       requirement: "Zdobądź 8 osiągnięć i osiągnij 8. poziom Sowiej Akademii.",
-      goals: [["achievements", 8], ["level", 8]],
+      goals: [
+        ["achievements", 8],
+        ["level", 8],
+      ],
     },
     // Fotografie 31–40 (uwaga G4, 2026-11-02) — wymagania z nowych treści: krainy ponad Kosmosem w Sowie w Chmurach,
     // nowe rozdziały Sowich Ogrodów, diamentowe i tęczowe rośliny oraz nowe pomieszczenia w Łącz i Hoduj.
@@ -420,7 +437,10 @@
       photographer: "Stefan Messing",
       sourceUrl: "https://www.pexels.com/photo/3622695/",
       requirement: "Odnów wszystkie 16 pomieszczeń w Łącz i Hoduj i osiągnij 10. poziom Sowiej Akademii.",
-      goals: [["szklarniaRooms", 16], ["level", 10]],
+      goals: [
+        ["szklarniaRooms", 16],
+        ["level", 10],
+      ],
     },
     // Fotografie 41–55 (uwaga G7, 2026-11-23): nowe sowy (gatunki, których w Galerii nie było), kozy, humbaki
     // i rośliny ozdobne (Monstery i storczyki) — pole `kind` (filtr rodzaju w zakładce „Galeria”). Wymagania
@@ -588,7 +608,10 @@
       photographer: "Miguel Marmolejos Fernández",
       sourceUrl: "https://www.pexels.com/photo/4607177/",
       requirement: "Ukończ wszystkie 22 rozdziały Sowich Ogrodów i odnów wszystkie 16 pomieszczeń w Łącz i Hoduj.",
-      goals: [["ogrodyChapters", 22], ["szklarniaRooms", 16]],
+      goals: [
+        ["ogrodyChapters", 22],
+        ["szklarniaRooms", 16],
+      ],
     },
     // Fotografie 56–58 (M5 Sowich Trójek, 2026-11-23): pisklęta, gwiazdki i wszystkie poziomy Sowich Trójek.
     {
@@ -748,6 +771,29 @@
       sourceUrl: "https://www.pexels.com/photo/20171503/",
       requirement: "Obroń 3 kózki przed pająkami w kopalni Sowiej Farmy.",
       goals: [["farmaGoatsSaved", 3]],
+    },
+    // Przyjaźnie Sowiej Farmy (etap 3, P6): sowy razem — pierwszy przyjaciel z 10 kwiatkami i 30 prezentów.
+    {
+      id: "owl-70",
+      kind: "sowa",
+      file: "sowa-70-przytulone-soweczki.jpg",
+      title: "Przytulone sóweczki",
+      alt: "Dwie małe nakrapiane sóweczki przytulone do siebie na gałęzi, na rozmytym zielonym tle.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/5880971/",
+      requirement: "Zaprzyjaźnij się z kimś na 10 kwiatków w Sowiej Farmie.",
+      goals: [["farmaFriends", 1]],
+    },
+    {
+      id: "owl-71",
+      kind: "sowa",
+      file: "sowa-71-sasiadki-z-dziupli.jpg",
+      title: "Sąsiadki z dziupli",
+      alt: "Dwie nakrapiane sóweczki wyglądające razem z dziupli w pniu drzewa.",
+      photographer: "Twórca w serwisie Pexels",
+      sourceUrl: "https://www.pexels.com/photo/19405034/",
+      requirement: "Daj 30 prezentów przyjaciołom w Sowiej Farmie.",
+      goals: [["farmaGifts", 30]],
     },
   ]);
 

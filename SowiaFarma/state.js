@@ -306,11 +306,14 @@ export function summaryOf(state) {
     goatsSaved: mine?.goatsSaved || 0,
     moths: mine?.mothsShooed || 0,
     fossils: (state.fossils || []).length,
-    // Przyjaźnie (etap 3, P1): przyjaciele z 10 kwiatkami, listki do Sowiego Drzewka, płatki i prezenty razem.
+    // Przyjaźnie (etap 3, P1): przyjaciele z 10 kwiatkami, listki do Sowiego Drzewka, płatki i prezenty razem;
+    // od P6 — mieszkańcy z co najmniej 6 kwiatkami i dzwoneczki kózek (Sowia Akademia, Dziupla).
     friends: friends.friends,
     leaves: friends.leaves,
     petals: friends.petals,
     gifts: friends.gifts,
+    town: friends.town,
+    bells: friends.bells,
   };
 }
 

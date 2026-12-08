@@ -97,6 +97,14 @@ export const FREE_DECOR = Object.freeze([
   goal("sufit:girlanda", "Girlanda z liści", [["leaves", 300]], "Zbierz 300 liści w grach zręcznościowych"),
   goal("sufit:dynia", "Lampa-dynia", [["farmaDays", 57]], "Dotrwaj do jesieni w Sowiej Farmie (dzień 57)"),
   goal("sufit:krysztal", "Lampa-kryształ", [["farmaBosses", 3]], "Pokonaj 3 bossów wypraw w Sowiej Farmie"),
+  // Przyjaźnie Sowiej Farmy (etap 3, P6): zawieszka z dzwoneczkami kózek — od pierwszego dzwoneczka (10 kwiatków
+  // przyjaźni z kózką; Analiza 9, rozdz. 10.6).
+  goal(
+    "sufit:dzwoneczki",
+    "Zawieszka z dzwoneczkami kózek",
+    [["farmaBells", 1]],
+    "Zaprzyjaźnij się z kózką na 10 kwiatków w Sowiej Farmie",
+  ),
 
   start("ramka:drewniana", "Drewniana"),
   goal("ramka:zlota", "Złota", [["achievements", 8]], "Zdobądź 8 osiągnięć"),

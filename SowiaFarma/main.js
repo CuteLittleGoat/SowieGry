@@ -2110,8 +2110,9 @@ function save({ immediate = false, force = false } = {}) {
 
 /**
  * Postęp do Sowiej Akademii (zadania dnia, osiągnięcia, zdjęcia Galerii): dzień, zebrane i sprzedane plony, gatunki,
- * przepędzone szkodniki, zamówienia, Ranga, a od K9 kopalnia (rekord, skamieniałości, poziom wyprawy, wyprawy,
- * bossowie, kózki, ćmy) — najwyżej raz na 10 s (od razu przy `immediate`).
+ * przepędzone szkodniki, zamówienia, Ranga, od K9 kopalnia (rekord, skamieniałości, poziom wyprawy, wyprawy,
+ * bossowie, kózki, ćmy), a od P6 przyjaźnie (przyjaciele z 10 kwiatkami, mieszkańcy z 6 kwiatkami, płatki, prezenty,
+ * dzwoneczki kózek) — najwyżej raz na 10 s (od razu przy `immediate`).
  */
 function reportProgress({ immediate = false } = {}) {
   if (!REGISTERED) return;
@@ -2142,6 +2143,13 @@ function reportProgress({ immediate = false } = {}) {
     moths: summary.moths,
     fossils: summary.fossils,
     runDepth: state.adventure?.mine?.run?.deepest || 0,
+    // Przyjaźnie (P6): stan farmy — przyjaciele z 10 kwiatkami, mieszkańcy Sowiogrodu z co najmniej 6 kwiatkami,
+    // płatki (obecne), podarowane prezenty i dzwoneczki kózek.
+    friends: summary.friends,
+    town: summary.town,
+    petals: summary.petals,
+    gifts: summary.gifts,
+    bells: summary.bells,
     gains,
   });
 }

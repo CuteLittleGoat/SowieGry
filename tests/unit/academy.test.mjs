@@ -90,6 +90,11 @@ test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCal
         moths: 1,
         fossils: 1,
         runDepth: 1,
+        friends: 1,
+        town: 1,
+        petals: 1,
+        gifts: 1,
+        bells: 1,
         gains: { harvested: 1, sold: 1, shooed: 1, orders: 1 },
       },
     ],
@@ -110,7 +115,11 @@ test("zadanie dnia daje 50 XP i 5 piórek raz; zadanie tygodnia — 3 różne gr
   let clock = MONDAY;
   const toasts = [];
   const academy = createAcademyState({ now: () => clock, notify: (...args) => toasts.push(args) });
-  const mission = academy.snapshot().daily.missions.find((item) => item.type === "max");
+  // Pierwszy dzień tego tygodnia, którego pula ma zadanie typu max (pula losuje się z daty, więc zależy od liczby zadań
+  // w TASK_POOL — od P6 Sowiej Farmy poniedziałek ma same zadania „delta”).
+  const maxMission = () => academy.snapshot().daily.missions.find((item) => item.type === "max");
+  while (!maxMission() && clock < MONDAY + 6 * DAY) clock += DAY;
+  const mission = maxMission();
   assert.ok(mission, "w puli dnia jest zadanie typu max");
   assert.equal(academy.record(mission.game, mission.metric, mission.target - 1), true);
   assert.equal(academy.state().xp, 0);
@@ -126,7 +135,7 @@ test("zadanie dnia daje 50 XP i 5 piórek raz; zadanie tygodnia — 3 różne gr
   academy.record(games[1], "test", 1);
   const weekly = academy.snapshot().weekly;
   assert.equal(weekly.complete, true);
-  assert.equal(academy.state().awards[`weekly:${weekKey(MONDAY)}`], MONDAY);
+  assert.equal(academy.state().awards[`weekly:${weekKey(MONDAY)}`], clock);
   assert.equal(academy.state().xp, 50 + 140);
   assert.equal(academy.state().feathers, 5 + 15);
 

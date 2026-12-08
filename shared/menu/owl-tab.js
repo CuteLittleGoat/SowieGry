@@ -64,6 +64,9 @@ const IDLE_SUMMARY = {
     ["bosses", "Pokonani bossowie wypraw"],
     ["goatsSaved", "Obronione kózki"],
     ["fossils", "Skamieniałości w gablocie"],
+    // Przyjaźnie (od P6): przyjaciele z 10 kwiatkami i podarowane prezenty.
+    ["friends", "Przyjaciele (10 kwiatków)"],
+    ["gifts", "Podarowane prezenty"],
   ],
 };
 

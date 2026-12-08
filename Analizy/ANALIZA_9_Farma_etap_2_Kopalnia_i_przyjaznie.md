@@ -1006,9 +1006,9 @@ wcześniej — np. razem z P3, bo wtedy i tak zmieniam Poranek i kalendarz). Po 
 kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany roślin** (rozdz. 19) — poza etapem 3,
 osobny mały etap, kiedy zechcesz.
 
-**Postęp (2026-12-07):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)**, **P4b-1 (odwiedziny na farmie
+**Postęp (2026-12-08):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)**, **P4b-1 (odwiedziny na farmie
 za 8 kwiatków)**, **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, Kowadełko)** i **P4b-2b (ozdoby za
-10 kwiatków: złota konewka, Hamak-chmurka, dzwoneczki kózek pod okapem domu; zawieszka w Dziupli — w P6)** oraz
+10 kwiatków: złota konewka, Hamak-chmurka, dzwoneczki kózek pod okapem domu; zawieszka w Dziupli — w P6, gotowa)** oraz
 **P4b-2c (rośliny za 10 kwiatków: Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory)** — wszystkie wyjątkowe
 nagrody za 10 kwiatków są w grze; **P5a (wędrowni goście, część 1: Plac wędrowców za Kuźnią, kalendarz wizyt z ziarnem,
 rozmowa i prezenty, list za 2 kwiatki)** i **P5b-1 (kramy gości: rudy i kryształy u Wiesława, miód i nasiona kwiatów
@@ -1016,7 +1016,10 @@ u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka, skup kryształ
 (11 ozdób wędrowców na kramach, Gabrysia co wizytę z 2 ozdobami innych gości)** i **P5c-1 (nagrody gości za 4 / 6 /
 8 kwiatków: zniżka 10% na kramie, odłożona ozdoba, wizyty „na dodatek”)** i **P5c-2 (wyjątkowe ozdoby gości za
 10 kwiatków: wózek Kreta, złoty ul, balon, pozytywka, gniazdo sroki)** — P5 (wędrowni goście) gotowe w częściach P5a,
-P5b-1, P5b-2, P5c-1 i P5c-2; następne — P6. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9zf.
+P5b-1, P5b-2, P5c-1 i P5c-2 — oraz **P6 (przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”: zadanie dnia
+z prezentami, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka z rysowanymi ikonkami, dwa zdjęcia,
+zawieszka z dzwoneczkami w Dziupli)**; następne — P7. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`,
+rozdz. 9s–9zg.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

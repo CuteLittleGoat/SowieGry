@@ -4,6 +4,7 @@
 // Zastępuje klasyczny shared/sowie-academy.js (wersja 2 zapisu — dane przechodzą bez strat) i „most” z okresu
 // przejściowego E4–E8. W przeglądarce instaluje `window.SowieAcademy` (Galeria i zakładka „Sowa” czytają migawkę).
 import { EVENTS } from "./progress-events.js";
+import { ACHIEVEMENT_ICONS } from "./achievement-icons.js";
 
 export const VERSION = 3;
 
@@ -173,6 +174,16 @@ export const TASK_POOL = Object.freeze([
     type: "delta",
     target: 15,
     label: "Przepędź 15 ciem albo szkodników na wyprawach w Sowiej Farmie",
+  },
+  // Przyjaźnie Sowiej Farmy (etap 3, P6, Analiza 9 rozdz. 10.9): prezenty — przyrost od rana (każdej osobie raz
+  // dziennie, więc 2 prezenty = 2 osoby).
+  {
+    id: "farma-gifts",
+    game: "farma",
+    metric: "farmaGifts",
+    type: "delta",
+    target: 2,
+    label: "Daj prezent dwóm przyjaciołom w Sowiej Farmie",
   },
   {
     id: "any-leaves",
@@ -401,6 +412,27 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 120,
     feathers: 12,
   },
+  // Przyjaźnie Sowiej Farmy (etap 3, P6): 3 przyjaciół z 10 kwiatkami i wszyscy mieszkańcy Sowiogrodu (12 — bez
+  // wędrownych gości; SowiaFarma/data/friends.js, FRIEND_IDS — test farma-akademia pilnuje tej liczby) z co najmniej
+  // 6 kwiatkami. Ikonki rysowane (SVG — shared/meta/achievement-icons.js), bez emoji.
+  {
+    id: "dusza-towarzystwa",
+    icon: ACHIEVEMENT_ICONS["dusza-towarzystwa"],
+    label: "Dusza towarzystwa",
+    text: "Zaprzyjaźnij się na 10 kwiatków z 3 osobami w Sowiej Farmie.",
+    goals: [["farmaFriends", 3]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "przyjaciolka-miasteczka",
+    icon: ACHIEVEMENT_ICONS["przyjaciolka-miasteczka"],
+    label: "Przyjaciółka całego miasteczka",
+    text: "Zbierz co najmniej 6 kwiatków przyjaźni u każdego z 12 mieszkańców Sowiogrodu (Sowia Farma).",
+    goals: [["farmaTown", 12]],
+    xp: 150,
+    feathers: 15,
+  },
   {
     id: "prymuska",
     icon: "🎓",
@@ -612,6 +644,14 @@ export function academyCalls(type, detail = {}) {
       push(game, "farmaMoths", detail.moths);
       push(game, "farmaFossils", detail.fossils);
       if (Number(detail.runDepth) > 0) push(game, "farmaRunDepth", detail.runDepth);
+      // Przyjaźnie (etap 3, P6): stan farmy (najwyższy — przyjaźnie i prezenty sprzed P6 też się liczą): przyjaciele
+      // z 10 kwiatkami, mieszkańcy Sowiogrodu z co najmniej 6 kwiatkami, płatki, podarowane prezenty (zadanie dnia
+      // „delta” liczy przyrost od rana) i dzwoneczki kózek (zawieszka w Dziupli).
+      push(game, "farmaFriends", detail.friends);
+      push(game, "farmaTown", detail.town);
+      push(game, "farmaPetals", detail.petals);
+      push(game, "farmaGifts", detail.gifts);
+      push(game, "farmaBells", detail.bells);
     }
   } else if (type === EVENTS.VISIT && game) {
     push(game, `${game}Visits`, 1, "add");

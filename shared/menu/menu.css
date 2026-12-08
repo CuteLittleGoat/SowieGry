@@ -984,6 +984,15 @@ body.menu.has-photo {
   font-weight: 500;
 }
 
+/* Rysowana ikonka osiągnięcia (SVG — shared/meta/achievement-icons.js, od P6 Sowiej Farmy): wielkości emoji obok
+   nazwy, wyrównana do linii tekstu. */
+.menu-achievement-icon {
+  display: inline-block;
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: -0.3em;
+}
+
 .menu-records-row .menu-button {
   min-height: 48px;
   font-size: 15px;
