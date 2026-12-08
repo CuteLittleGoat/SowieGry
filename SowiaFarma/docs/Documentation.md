@@ -37,6 +37,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P5b-1  | przyjaźnie — wędrowni goście, część 2: kramy z towarem (ziarno wizyty, limit sztuk) — rudy i kryształy u Wiesława, miód (nowy przedmiot, prezent lubiany przez wszystkich) i nasiona kwiatów u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka (rośliny rosną szybciej), skup kryształów i skarbów u Gabrysi; zapis `kram` — rozdz. 9zc                                            | ✅ 2026-12-07                           |
 | P5b-2  | przyjaźnie — wędrowni goście, część 3: 11 ozdób wędrowców (`source: "wedrowiec"`) na kramach gości — kryształowa ławka i latarnia górnicza (Wiesław), rabatka lawendy i słoiki miodu (Bazyli), tapeta-mapa, globus i parasol w porcie (Aurora), wiatrowskaz-skrzypce i chorągiewki z nutkami (Fryderyk), lampiony i dywan orientalny (Gabrysia, co wizytę też 2 ozdoby innych gości) — rozdz. 9zd | ✅ 2026-12-07                           |
 | P5c-1  | przyjaźnie — nagrody gości za 4 / 6 / 8 kwiatków: zniżka 10% na kramie (u Gabrysi skup o 10% drożej), gość odkłada ozdobę ze swojego kramu (stoi od razu), wizyty „na dodatek” — jeden dzień w dłuższej przerwie; listy, Poranek, kalendarz, księga — rozdz. 9ze                                                                                                                                  | ✅ 2026-12-07                           |
+| P5c-2  | przyjaźnie — wyjątkowe ozdoby gości za 10 kwiatków (tylko z listu, w nowych miejscach): Wózek Kreta z kryształami, Złoty ul-domek z pszczołami, Balon podróżniczki nad farmą, Pozytywka z tańczącą sówką (chatka, +3), Błyszczące gniazdo sroki — rozdz. 9zf                                                                                                                                      | ✅ 2026-12-08                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -1946,7 +1947,7 @@ przedmioty kosmetyczne.”
 | `walka`     | `latarenki:cmy`, `dywan:ksiezycowy`, `plac:posag`, `lampa:krysztal`, `tapeta:krysztalki`, `rama:zlota`, `plac:wagonik`, `plot:krysztalowy`, `donice:krysztaly` |      9 |
 | `wypluffki` | `spanie:galaz-zlota`, `tapeta:galaktyka`, `dywan:teczowy`, `dach:grzybek`, `plot:teczowy`, `skrzynka:sowa`, `plac:fontanna`, `girlanda:swiatla`                |      8 |
 | `wedrowiec` | 11 ozdób wędrownych kupców z kramów na Placu wędrowców (P5b-2, rozdz. 9zd)                                                                                     |     11 |
-| `przyjazn`  | `spanie:hamak-chmurka` (od Oli), `konewka:zlota` (od Poli) — wyjątkowe nagrody za 10 kwiatków przyjaźni, przychodzą listem (P4b-2b, rozdz. 9z)                 |      2 |
+| `przyjazn`  | `spanie:hamak-chmurka` (od Oli), `konewka:zlota` (od Poli), od P5c-2 — 5 ozdób wędrownych gości (rozdz. 9zf); listem za 10 kwiatków                            |      7 |
 
 - Ozdoby spoza Dziupaków mają `price: null`. Ozdoba z wypraw ma `reward` (`{ from: "boss" | "zagadka" | "kozka" }`
   albo `{ from: "rekord", depth }`), ozdoba z Butiku — `butik` (identyfikator rzeczy w `shared/meta/wypluffki.js`).
@@ -5154,7 +5155,7 @@ skrzynia.y + 0,2)`.
 Analiza 9, rozdz. 10.7 („Nagrody: 2 — list z prezentem, 4 — zniżka u gościa, 6 — gość odkłada dla Sówki unikatową
 ozdobę, 8 — przyjeżdża częściej, 10 — wyjątkowa ozdoba tylko dla przyjaciół”). Nagrody gości (`VISITORS[who].rewards`
 z P5a: `4: { kind: "znizka-kram", percent: 10 }`, `6: { kind: "odklada" }`, `8: { kind: "czesciej" }`) przychodzą
-od P5c-1 listem rano, jak nagrody mieszkańców (P4a); za 10 kwiatków (`unique`) — czeka do P5c-2. Przyjaźń gości nie
+od P5c-1 listem rano, jak nagrody mieszkańców (P4a); za 10 kwiatków (`unique`) — od P5c-2 (rozdz. 9zf). Przyjaźń gości nie
 maleje (P5a), więc raz dostana nagroda działa na zawsze.
 
 ### 9ze.1. Listy (`sim/friends.js`, `data/dialogues.js`, `ui/texts.js`)
@@ -5238,6 +5239,89 @@ extra: true }]`. Zwykły plan (`visitOn`, `visitsBetween`, `nextVisitOf`, `first
   także wyższe ceny skupu.
 - „Przyjeżdża częściej” — zwykły kalendarz zostaje (nikt nie traci wizyt innych gości), a gość z nagrodą wpada
   dodatkowo na jeden dzień w dłuższe przerwy.
+
+## 9zf. Wyjątkowe ozdoby gości za 10 kwiatków (etap P5c-2 etapu 3, 2026-12-08)
+
+Analiza 9, rozdz. 10.7 („10 — wyjątkowa ozdoba tylko dla przyjaciół”). Każdy wędrowny gość za 10 kwiatków przysyła
+list z ozdobą, której nie da się kupić. Działa jak ozdoby z P4b-2b (złota konewka): `kind: "wyjatkowa"`, nagroda
+w `UNIQUE_READY`, ozdoba w `UNIQUE_DECOR`, po liście — w `state.decor.owned` i od razu na swoim (nowym, pustym)
+miejscu; zostaje na zawsze (przyjaźń gości i tak nie maleje).
+
+### 9zf.1. Dane (`data/items.js`, `data/friends.js`, `data/visitors.js`, `data/dialogues.js`)
+
+- `DECOR` — 5 ozdób na końcu katalogu, każda `price: null`, `source: "przyjazn"`, `friend` (gość), `hint`
+  „10 kwiatków przyjaźni z {narzędnik}” („ze Świerszczem Fryderykiem”, „ze Sroką Gabrysią”):
+
+  | Klucz                   | `name`                       | `slot`        | `place` | `cozy` | `friend`   | `unique` (nagroda)   |
+  | ----------------------- | ---------------------------- | ------------- | ------- | -----: | ---------- | -------------------- |
+  | `wozek-kreta:krysztaly` | Wózek Kreta z kryształami    | `wozek-kreta` | `farma` |      0 | `wieslaw`  | `wieslaw-wozek`      |
+  | `ul:zloty`              | Złoty ul-domek z pszczołami  | `ul`          | `farma` |      0 | `bazyli`   | `bazyli-ul`          |
+  | `balon:aurora`          | Balon podróżniczki nad farmą | `balon`       | `farma` |      0 | `aurora`   | `aurora-balon`       |
+  | `pozytywka:sowka`       | Pozytywka z tańczącą sówką   | `pozytywka`   | (dom)   |      3 | `fryderyk` | `fryderyk-pozytywka` |
+  | `gniazdo:sroki`         | Błyszczące gniazdo sroki     | `gniazdo`     | `farma` |      0 | `gabrysia` | `gabrysia-gniazdo`   |
+
+- `DECOR_SLOTS` — 5 nowych miejsc po `"globus"`: `"wozek-kreta"`, `"ul"`, `"balon"`, `"pozytywka"`, `"gniazdo"`
+  (nowa farma — `null`; zapis i klucz tła z pamięci obejmują je same).
+- `UNIQUE_READY` — dopisane `wieslaw-wozek`, `bazyli-ul`, `aurora-balon`, `fryderyk-pozytywka`, `gabrysia-gniazdo`;
+  `UNIQUE_DECOR` — nagroda → klucz ozdoby (tabela). `VISITOR_UNIQUE_REWARDS["wieslaw-wozek"]` = „Wózek Kreta
+  z kryształami” (ta sama nazwa w księdze i w Gniazdku).
+- `VISITOR_LETTERS[who][10]` — `text` w głosie gościa i `gain` zaczynający się nazwą ozdoby, np. „Wózek Kreta
+  z kryształami stoi na dole farmy, między drzewami (ozdobę zmienisz w Przytulnym Gniazdku).”, „Pozytywka z tańczącą
+  sówką stoi na parapecie w chatce (+3 Przytulności; zmienisz ją w Przytulnym Gniazdku).”
+
+### 9zf.2. Logika
+
+Bez nowych funkcji: `friendLetters` (rodzaj `wyjatkowa` z `UNIQUE_DECOR`) woła `giveUniqueDecor` (od P5c-1 stawia
+ozdobę na każdym pustym miejscu poza `spanie`), `restoreUniqueDecor` przy wczytaniu zapisu oddaje ozdobę, gdyby
+zginęła z `owned`, Gniazdko (`shopOffers`) pokazuje ją od początku bez ceny z podpowiedzią (`rewardHint` → `hint`),
+a `setDecor` bez listu odmawia. Księga — `perksText` z `UNIQUE_REWARDS`.
+
+### 9zf.3. Rysunki (`render/art/decor.js`, `render/ground.js`, `render/interior.js`)
+
+Sekcja „Etap 3 (P5c-2)” w `render/art/decor.js` (jednostki kafelka, kontur `#3b2f4a`, `LINE` 0,034, białe połyski;
+`decor.js` importuje teraz także `stalk` z `kit.js`):
+
+- **`moleCart(context, x, y)`** (x, y — środek, dół kół): cień (0,62 × 0,09); dyszel `stalk` `#a8743f` (x − 0,42;
+  y − 0,3 → x − 0,8; y − 0,18) z podpórką `#8a5a3b`; z tyłu słupek `#8a5a3b` (x + 0,36, wys. 0,62) z hakiem,
+  poświata `rgba(255, 200, 100, 0.25)` (r 0,22) i latarenka (szybka `#fff3a8` 0,14 × 0,18, płomyk `#ff9d4d`, daszek
+  i dno `#c9a14a`); kryształy: `crystalCluster(x − 0,16; y − 0,5; 0,36)`, `crystalShard` `CRYSTALS[3]` i `CRYSTALS[2]`;
+  skrzynia `#c98d5e` (0,96 × 0,34) z listwą i okuciami `#8a93a6`; koła `#8a5a3b` (r 0,14) z piastą `#c9a14a`; kilof
+  (trzonek `#a8743f`, ostrze `#c9c3d3`) oparty o prawe koło; biała iskierka.
+  Na farmie: `"wozek-kreta:krysztaly"` → `moleCart(18,5; 23,88)` (dół farmy między drzewami 16,24 i 20,22).
+- **`goldenHive(context, x, y)`** (x, y — środek, dół nóżek): nóżki `#8a5a3b`, podstawka `#a8743f`, korpus `#f4c542`
+  (0,52 × 0,4) z dwoma paskami, daszek `#e0a92e` (trójkąt do y − 0,86) z kulką, wylot `#3b2f4a` z deseczką `#c98d5e`,
+  sześciokątny plaster `#fff3a8` (r 0,07), trzy pszczółki `bee`. Na farmie: `"ul:zloty"` → `goldenHive(20,55;
+fenceY + 1,92)` (pod płotem w prawym rogu, nad beczką).
+- **`travelBalloon(context, x, y)`** (x, y — dół kosza): powłoka z dwóch krzywych Béziera (szer. ok. 1,0, wierzch
+  y − 1,55), przycięta i wypełniona 5 pionowymi pasami `#b48ce0` / `#fffaf2` / `#8fd3ff` / `#fffaf2` / `#b48ce0`,
+  obrys; złota obręcz `#c9a14a`, połysk; linki; kosz `#c98d5e` (0,4 × 0,28) z wiklinowymi kreskami, dwa worki
+  `#e8d2a8`, czerwona chorągiewka `#e8465a`. Na farmie: `"balon:aurora"` → `travelBalloon(16,2; 2,35)` (nad lasem,
+  rysowany po drzewach lasu).
+- **`musicBox(context, x, y)`** (x — środek, y — deska parapetu): skrzyneczka `#c98d5e` (0,48 × 0,24), wieczko
+  `#a8743f`, złote okucia `#f4c542`, fioletowa nutka `#9b6ddb` z przodu, korbka z prawej, złota obrotowa podstawka,
+  sówka-baletnica (spódniczka `#ffc2d2`, tułów `#b07a52`, brzuszek `#f6e7c8`, oczka, dziobek `#f59e3b`, skrzydełka
+  w górę), dwie nutki w powietrzu. W domu: `"pozytywka:sowka"` → `musicBox(6,2; 2 + SILL_TOP)` (prawy koniec
+  parapetu chatki, za doniczkami).
+- **`magpieNest(context, x, y)`** (x, y — środek, dół gniazda): skarby (kryształek `CRYSTALS[0]`, złota moneta
+  `#f4c542`, pierścionek — obręcz `#c6a6ff`, czerwony koralik `#e8465a`), miseczka z gałązek `#a8743f` (dwie krzywe)
+  z ciemniejszymi gałązkami i dwiema wystającymi, dwie białe iskierki. Na farmie: `"gniazdo:sroki"` →
+  `magpieNest(drzewo.x + 0,62; drzewo.y + 0,42)` dla drzewa (17, 15) przy szklarni (rysowane po drzewach).
+
+### 9zf.4. Atlas grafik i testy
+
+- Atlas: dział „elementy farmy” — `farma:ozdoba:wozek-kreta:krysztaly` 11103, `ul:zloty` 11104, `balon:aurora` 11105,
+  `gniazdo:sroki` 11106 (opis „kiedy”: „Na farmie po liście z nagrodą za 10 kwiatków przyjaźni z …”); dział
+  „wnętrza” — `pozytywka:sowka` 12542 (nowy kadr `pozytywka`, opis „W chatce po liście z nagrodą za …”).
+- `tests/unit/farma-wedrowcy-ozdoby-10.test.mjs` (nowy, 4 testy): dane (nagroda, `UNIQUE_READY`, `UNIQUE_DECOR`,
+  `friend`, bez ceny, miejsce, nazwa jak w księdze, podpowiedź, własny nowy slot, list bez emoji zaczynający się
+  nazwą); Gniazdko (widać od początku, bez listu nie da się ustawić); list za 10 (ozdoba w posiadanych i od razu
+  stoi, księga, karta, raz na grę, schowanie i zapis, powrót do `owned` przy wczytaniu); rysunki bez NaN, zmieniają
+  farmę albo chatkę, każdy z konturem.
+- Zmienione: `farma-nagrody-10` (lista `UNIQUE_READY`), `farma-nagrody-10-ozdoby` (`UNIQUE_DECOR`, podpowiedź
+  „z”/„ze”, 7 ozdób za przyjaźń w Gniazdku), `farma-ozdoby` (Przytulność wyjątkowej nagrody w nowym miejscu chatki —
+  najwyżej 3), `farma-wedrowcy` i `farma-wedrowcy-nagrody` (listy za 2–10, nic nie czeka).
+- E2E `farma-przyjaznie.spec.js` (+1 test): 50 płatków z Fryderykiem i Bazylim → rano listy za 10, pozytywka
+  i złoty ul w zapisie, księga, Gniazdko „Masz”.
 
 ## 10. Style (`style.css`)
 
@@ -5531,7 +5615,7 @@ kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
-rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze**; dalej P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków, P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf**; dalej P6 — Akademia, P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

@@ -1014,9 +1014,9 @@ nagrody za 10 kwiatków są w grze; **P5a (wędrowni goście, część 1: Plac w
 rozmowa i prezenty, list za 2 kwiatki)** i **P5b-1 (kramy gości: rudy i kryształy u Wiesława, miód i nasiona kwiatów
 u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka, skup kryształów i skarbów u Gabrysi)** i **P5b-2
 (11 ozdób wędrowców na kramach, Gabrysia co wizytę z 2 ozdobami innych gości)** i **P5c-1 (nagrody gości za 4 / 6 /
-8 kwiatków: zniżka 10% na kramie, odłożona ozdoba, wizyty „na dodatek”)**. P5 podzieliłem na części: P5a, P5b-1,
-P5b-2 i P5c-1 (gotowe), P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków; następne — P5c-2. Szczegóły wdrożenia:
-`SowiaFarma/docs/Documentation.md`, rozdz. 9s–9ze.
+8 kwiatków: zniżka 10% na kramie, odłożona ozdoba, wizyty „na dodatek”)** i **P5c-2 (wyjątkowe ozdoby gości za
+10 kwiatków: wózek Kreta, złoty ul, balon, pozytywka, gniazdo sroki)** — P5 (wędrowni goście) gotowe w częściach P5a,
+P5b-1, P5b-2, P5c-1 i P5c-2; następne — P6. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9zf.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

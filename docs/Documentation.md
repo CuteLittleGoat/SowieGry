@@ -769,14 +769,14 @@ etapy. Do przełączenia (D7) obecne menu zostaje ekranem startowym.
 ### `state.js` — zapis, odblokowania, półka
 
 - **Zapis** w profilu: `profil.dziupla = { version: 1, placed: { miejsce → id | null, "polka-1…5" → roślinka },
-  seen: { "miejsce:ozdoba" → czas } }` — jedno nowe pole najwyższego poziomu (profil ma ich ≤ 30 — test), reguły
+seen: { "miejsce:ozdoba" → czas } }` — jedno nowe pole najwyższego poziomu (profil ma ich ≤ 30 — test), reguły
   Firestore bez zmian. `defaultDziupla()`; `normalizeDziupla(raw)` — brak albo uszkodzone → domyślne, `placed` tylko
   tekst albo `null`, `seen` tylko liczby, nieznane miejsca, ozdoby i pola zostają (nic nie ginie).
 - **`unlockContext({ profile, wallet })`** → `{ academy: normalizeAcademy(profil.academy), feathers: Set ozdób
-  kupionych za piórka (klucze „decor:<id>” z `profil.shop.purchases` — `decorPurchaseKey(id)`), premium:
-  ownedIds(portfel), photos: Set odblokowanych zdjęć Galerii, records: profil.records }`.
+kupionych za piórka (klucze „decor:<id>” z `profil.shop.purchases`—`decorPurchaseKey(id)`), premium:
+ownedIds(portfel), photos: Set odblokowanych zdjęć Galerii, records: profil.records }`.
 - `goalProgress(goals, kontekst)` — `achievementProgress` z Akademii (`{ done, share, goals }`); `isUnlocked(ozdoba,
-  kontekst)` — od początku, premium tylko z portfela, warunek spełniony albo kupiona za piórka.
+kontekst)` — od początku, premium tylko z portfela, warunek spełniony albo kupiona za piórka.
 - `shelfSlots(kontekst)` — 3 + dodatkowe miejsca (warunek albo Wypluffki), najwyżej 5.
 - **`shelfPlants(kontekst)`** — wszystkie roślinki na półkę `{ id, game, label, available, text }`: 43 gatunki Sowich
   Ogrodów (`ogrody:<id>`, z `SowieOgrody/ogrod/config.js` — dostępny, gdy indeks rozdziału ≤ `ogrodyChapters`),
@@ -812,7 +812,7 @@ ma (decyzja właściciela). Nagłówek rozdziału i opis niżej zachowują nazwy
   `shared/dziupla/dziupla.css`; skrypty jak w menu (`config/firebase-config.js`, `sowie-platform.js`, `sowie-cloud.js`,
   `password-gate.js`, `owl-gallery.js` z `defer`) i moduł `shared/dziupla/main.js`. Układ `div.dz-app` (siatka 5
   wierszy): `header.dz-top` (logo, pigułka piórek `[data-dz-feathers]`, pigułka Wypluffków `span.dz-pill-wypluffki
-  [data-dz-wallet][data-vip]` — od W4 dwa przyciski: `button.dz-pill-main[data-dz-wypluffki]` z ikonką i saldem
+[data-dz-wallet][data-vip]` — od W4 dwa przyciski: `button.dz-pill-main[data-dz-wypluffki]` z ikonką i saldem
   `[data-dz-saldo]` (→ Sowi Butik) i zielony „+” `button.dz-plus[data-dz-topup]` (→ Doładuj; w D2–W3 cała pigułka była
   jednym przyciskiem „Doładuj”), ustawienia `[data-dz-more]`), `section.dz-wall`
   (lampa `[data-dz-ceiling]`, obrazek `[data-dz-picture]` → Galeria, półka `[data-dz-shelf]` z miejscami
@@ -826,7 +826,7 @@ ma (decyzja właściciela). Nagłówek rozdziału i opis niżej zachowują nazwy
   Galeria → `menu.html#galeria` (do 2026-11-29 `index.html#galeria`), Więcej); obrazek na ścianie → `menu.html#galeria`.
 - **`main.js`** — ikony (`ICONS` i `NAV_ICONS`), komunikaty `window.SowieNotifications`, dźwięk (`klik`, `hu-hu`,
   `zakup`, `rekord` jak w menu), atlas postaci (`linkSpecies` — gatunek z Butiku). `renderRoom()` — `resolvePlaced(
-  profil.dziupla, unlockContext({ profile, wallet }))`: lampa, okno, szafa, Wypluffkomat, poduszka, dywan (rysunki
+profil.dziupla, unlockContext({ profile, wallet }))`: lampa, okno, szafa, Wypluffkomat, poduszka, dywan (rysunki
   z `art.js`), obrazek (miniatura `SowieOwlGallery.thumbUrl(zdjęcie, 400)`), półka — tyle miejsc, ile `shelfSlots`,
   każde `div.dz-slot` (`data-slot`, `data-plant`, puste `is-empty` z „+”) z płótnem. Roślinki na półce i duża roślina
   (`BIG_PLANTS`: Monstera, Sowi storczyk) — `drawPotPlant` z `plants.js` na płótnie, którego **dół = górna krawędź
@@ -852,7 +852,7 @@ ma (decyzja właściciela). Nagłówek rozdziału i opis niżej zachowują nazwy
   przeniesiona do `butik-icons.js` (`ITEMS["farma:packa"]`) razem ze wszystkimi ikonkami Butiku — rozdz. „Ikonki Sowiego
   Butiku”.
 - **`plants.js`** — `POT` (26 × 20 jednostek, jak w Sowich Ogrodach), od 2026-11-29 `PLANT_EXTENT = { side: 48, top:
-  106 }` (zasięg roślinki z doniczką w jednostkach skali — zmierzony dla wszystkich 81 roślinek półki w etapie 5
+106 }` (zasięg roślinki z doniczką w jednostkach skali — zmierzony dla wszystkich 81 roślinek półki w etapie 5
   z kołysaniem: najszersza Strelicja 45/44 od środka doniczki, najwyższa Palma 101 nad dnem; z zapasem) i
   `fitPlantScale(szerokość, wysokość)` = `min(szer / (2 × side), wys / top)` — skala, przy której każda roślinka mieści
   się w płótnie w całości (uwaga właściciela z 2026-11-29: liście były ucięte krawędzią płótna — wcześniej skala
@@ -915,7 +915,7 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   - `offerCountdown(nowMs)` → „GG:MM:SS” do północy UTC (dzień jak w zadaniach dnia Akademii);
   - **`shopTiles({ profile, academy, wallet, cosmetics, dayKey, nowMs, games })`** (czysta funkcja) → kafelki
     `{ id, section, currency ("piorka" | "wypluffki"), label, text, price, base, rabat, rarity, owned, selected,
-    wearable, ready, locked, level, affordable, missing, colors, icon, slot, key, kind }`: gatunki z `shopOffer`
+wearable, ready, locked, level, affordable, missing, colors, icon, slot, key, kind }`: gatunki z `shopOffer`
     (paleta do główki), wszystkie stroje z `COSMETICS` (cena z `OUTFIT_PRICES`; bez ceny i nieposiadany — kłódka „Za
     misję”), następny poziom kózek („Dłuższe kózki ×1,4”), rzeczy z `CATALOG` w sprzedaży (`isForSale`) albo
     posiadane (rzeczy z pakietu i VIP tylko posiadane): cena z `priceFor` (oferta dnia, promocja), `ready` z
@@ -924,7 +924,7 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
     nigdy nie jest `owned` (nawet z wpisem w `kupione`) i ma dodatkowo `repeatable: true`, `pack` (sztuki na zakup),
     `stockKey`, `stock` (sztuki w zapasie z `stockOf`); ikonki ruchów: `trojki:ruchy-5` — sakiewka, `trojki:ruchy-15` — worek (rysunki; do 2026-12-06 ✋ i 🎒);
   - `tileArt(kafelek)` — główka sowy `owlSwatch(colors, "dz-tile-swatch")` albo ikonka; **`tileButton(kafelek,
-    { bankOnline })`** — „Założone” (`[data-wear]`, `aria-pressed="true"`, klasa `is-on`) / „Załóż” / „Masz ✓” /
+{ bankOnline })`** — „Założone” (`[data-wear]`, `aria-pressed="true"`, klasa `is-on`) / „Załóż” / „Masz ✓” /
     „Wkrótce” (wyłączony) / „Poziom N” albo „Za misję” z rysowaną kłódką `uiIcon("klodka", { inline: true })` / cena z ikonką waluty `[data-buy]` (`aria-label` „Kup:
     <nazwa> za <cena> piórek|Wypluffków”; za piórka bez pokrycia — wyłączony z „Brakuje N”; za Wypluffki wyłączony
     tylko przy banku offline — przy braku salda stuknięcie otwiera „Brakuje Ci…”); `tileHtml` — `article.dz-tile`
@@ -936,7 +936,7 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
     `[data-receipt-saldo]`, przy rzeczy wielokrotnej wiersz „<stockLabel> — w zapasie” `[data-receipt-stock]`,
     „Dziękujemy! Hu-hu!”, dopisek „To tylko wygląd…” (rzecz wielokrotna — jej opis z katalogu);
   - **`createStore({ cloud, academy, platform, sound, topUp, now, games, onChange })`** → `{ tiles(), tile(id),
-    wallet(), bankOnline(), offerId(), purchase(id, trigger, { onDone }), wear(id), today(), message(), onChange }`:
+wallet(), bankOnline(), offerId(), purchase(id, trigger, { onDone }), wear(id), today(), message(), onChange }`:
     `purchase` — za piórka: okno „Kupić w Sowim Butiku?” → `buy()` z `shop.js` → dźwięk „zakup” → okno „Kupione
     w Sowim Butiku!”; za Wypluffki: bank offline → komunikat, brak portfela → komunikat, saldo < cena → „Za mało
     Wypluffków”: „Brakuje Ci N Wypluffków. Może hu-hu na kozę?” [Nie teraz] [Doładuj → `topUp`], inaczej „Kupić za
@@ -977,7 +977,7 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   `shop.bank.widziane = max(dotychczasowe, at)` po `SAVE_DELAY_MS` (reszta `profil.shop` bez zmian); `noticeTitle` →
   „Sowi Bank: wpłynęło 550 Wypluffków! 🎉”; `flyerFor(id)` → `{ id, label, text: "OFERTA DNIA −20%" }` albo `null`.
 - **`art.js`** — od 2026-11-29 także `VIP_ICONS` i `vipIcon(id)`: rysunki poziomów VIP 44 × 26 (`svg.dz-vip-icon
-  [data-vip-icon]`, `role="img"`, `aria-label` z nazwą, kontur `#3b2f4a`, ryby i ssaki patrzą w lewo) zamiast emoji —
+[data-vip-icon]`, `role="img"`, `aria-label` z nazwą, kontur `#3b2f4a`, ryby i ssaki patrzą w lewo) zamiast emoji —
   uwaga właściciela: „🐠” przypominało ozdobną rybę tropikalną, nie śledzia (właściciel wybrał rysunek śledzia
   i nazwę „Śledź”). **Płotka** — krępa (elipsa 13,5 × 7,8), srebrzysta `#d9e2d6` z zielonkawym grzbietem `#6f8f6a`,
   czerwone płetwy i ogon `#e8553f`, czerwone oko; **Śledź** — smukły i długi, srebrny bok `#e3eaf1`, granatowy grzbiet
@@ -986,7 +986,7 @@ Parodia bez natręctwa — żadnych okienek w grach, Butik otwiera tylko gracz.
   bruzdy i długa płetwa `#c9d9ea`, guzki na głowie `#2c4568`.
 - **`main.js`** (od W4): `createStore({ cloud, platform, sound, topUp, onChange })` (`onChange` — przerysowanie kart,
   pokoju, ulotki i podglądu Szafy); stuknięcie salda `[data-dz-wypluffki]` i Wypluffkomatu → `openShop({ tab:
-  "sowka" })`, „+” `[data-dz-topup]` → Doładuj, szafa w pokoju, „Szafa” na dolnym pasku i „Więcej → Szafa” →
+"sowka" })`, „+” `[data-dz-topup]` → Doładuj, szafa w pokoju, „Szafa” na dolnym pasku i „Więcej → Szafa” →
   `openWardrobe`, „Więcej → Sowi Butik” → Butik; ulotka `[data-dz-flyer]` („OFERTA DNIA −20%”, nazwa rzeczy, „Sowi
   Butik — stuknij”) → Butik z ofertą (zakładka Dziupla dla ozdób i półki, inaczej Sówka). `renderWallet` (przy każdej
   zmianie portfela): saldo, `data-vip` pigułki (`vipLevel(wydano).id`), `reconcileLooks` (zwrot w panelu cofa
@@ -1062,24 +1062,24 @@ potem kolor węższy.
   w odległości r × 0,95 pod kątami −90°, −30°, 30°, 150°, 210° (kontur 1,2), na nich kulka r (kontur 1,6) i biały błysk
   (elipsa w (cx − 0,35 r, cy − 0,35 r), 0,3 r × 0,18 r, 0,85);
 - `feather(fill, prążki)` — piórko: chorągiewka `M9 33 Q7 21 16 13 Q24 6 35 4 Q34 13 28 20 Q24 25 19 26 L21 28 Q15 32
-  9 33 Z` (kontur 2), trzy prążki w kolorze `prążki` (grubość 2): `M15 17 Q19 19 21 23`, `M20 12 Q24 15 25 19`,
+9 33 Z` (kontur 2), trzy prążki w kolorze `prążki` (grubość 2): `M15 17 Q19 19 21 23`, `M20 12 Q24 15 25 19`,
   `M26 8 Q29 10 30 14`, stosina `M5 37 Q14 24 33 6` (kontur 1,8) i błysk (20; 10,5, 3 × 1,2, −35°);
 - **`owlHead(cx, cy, rozmiar, kolory = OWL_PALETTE)`** (eksport) — główka sowy jak `owlSwatch` (rysunek 44 × 44
   przesunięty do kwadratu `rozmiar` o środku (cx, cy), skala `rozmiar / 44` zaokrąglona do 0,001): uszka `M9 15 L6 4
-  Q12 6 16 11 Z` i lustrzane (kolor `dark`, kontur 2,4), głowa — koło (22, 24) r 17 `body` (kontur 2,8), brzuszek —
+Q12 6 16 11 Z` i lustrzane (kolor `dark`, kontur 2,4), głowa — koło (22, 24) r 17 `body` (kontur 2,8), brzuszek —
   elipsa (22, 35) 9 × 5,5 `belly`, tarcza twarzy `M22 17 C17 12 9 13 9 21 C9 28 17 30 22 26 C27 30 35 28 35 21 C35 13
-  27 12 22 17 Z` w kolorze `face`, oczy — białe koła (16, 21) i (28, 21) r 3,6 (kontur 1,6) ze źrenicami (16,6; 21,4)
+27 12 22 17 Z` w kolorze `face`, oczy — białe koła (16, 21) i (28, 21) r 3,6 (kontur 1,6) ze źrenicami (16,6; 21,4)
   i (28,6; 21,4) r 1,7, dziobek `M20 26 L24 26 L22 30 Z` `beak` (kontur 1,3), policzki — koła (12,5; 27) i (31,5; 27)
   r 2,2 `#ff9fb2` (0,7);
 - `goatHead({ fill = "#fffaf2", horn = "#d9c7a0", ear = "#f3e3c8", inner = pinkL, muzzle = pinkL })` — główka kózki
   z przodu: rogi (`M14.5 11 Q10 3.5 15 1.6 Q14.6 6 17.6 9.6 Z` i lustrzany), uszy — elipsy (8,6; 16) i (31,4; 16)
   5,6 × 2,8 obrócone ±18°, bródka `M18.4 32 L20 38 L21.6 32 Z`, głowa `M12 13.5 Q12 8.6 20 8.6 Q28 8.6 28 13.5 L27.2 26
-  Q26.4 33.4 20 33.4 Q13.6 33.4 12.8 26 Z`, pyszczek — elipsa (20; 28,2) 5 × 3,6 (kontur 1,5) — wszystko z konturem 2;
+Q26.4 33.4 20 33.4 Q13.6 33.4 12.8 26 Z`, pyszczek — elipsa (20; 28,2) 5 × 3,6 (kontur 1,5) — wszystko z konturem 2;
   wnętrza uszu 3 × 1,1 w kolorze `inner`, oczka (16,2; 18,6) i (23,8; 18,6) r 1,8 z białymi blikami r 0,6, nozdrza
   (18,4; 28) i (21,6; 28) r 0,8, błysk (15,5; 12, 2,2 × 1);
 - `whale(x, y, skala = 0,86, { body = whale, belly = whaleL })` — humbak z boku (jak poziom VIP „Humbak”, patrzy
   w lewo; rysunek 44 × 26 w `translate(x y) scale(skala)`): ciało z ogonem `M2.6 13 Q3.6 5.8 16 5.4 Q30 5 36 11 L42.4
-  6.4 Q42.8 12 40.2 14 Q42.8 16 42.4 21.4 L36 16.6 Q31 21 18 21 Q4.6 20.6 2.6 13 Z` (kontur 2,2), dwie bruzdy na
+6.4 Q42.8 12 40.2 14 Q42.8 16 42.4 21.4 L36 16.6 Q31 21 18 21 Q4.6 20.6 2.6 13 Z` (kontur 2,2), dwie bruzdy na
   brzuchu (kolor `belly`, 1,3), długa płetwa `M17 16.8 Q16 23.4 9 24.6 Q12.2 21.2 13 16.8 Z` (`belly`, kontur 1,8),
   oko — białe r 1,6 ze źrenicą r 0,9, odblask na grzbiecie (16; 8,4, 3,6 × 1,2, biały 0,55);
 - `pirateHat` — trójgraniasty kapelusz pirata w kwadracie 40 × 40: korona `M9.5 21 Q11 7 20 7 Q29 7 30.5 21 Z` i rondo
@@ -1126,7 +1126,7 @@ dla strojów z `SowiePlatform.COSMETICS` albo `kozki`):
   serduszka (`pink` 8,4, `rose` 5,6, `red` 3,6) z białym połyskiem; `slad:nutki` — fioletowa ósemka podwójna
   z belką, niebieska nutka i błysk; `slad:konfetti` — paski, trójkąty i kółka w pięciu kolorach oraz zielone
   serpentyny; `slad:zlote-piorka` — `feather(gold, goldD)`; `slad:tecza` — tęcza: najpierw łuk konturu `M10.2 30
-  A9.8 9.8 0 0 1 29.8 30` grubości 13,8, na nim cztery łuki grubości 3 (r 14 `red`, 11 `gold`, 8 `green`, 5 `blue`),
+A9.8 9.8 0 0 1 29.8 30` grubości 13,8, na nim cztery łuki grubości 3 (r 14 `red`, 11 `gold`, 8 `green`, 5 `blue`),
   środek `sky` i dwie chmurki `cloud` (7,4; 34) i (32,6; 34).
 - **Głosy**: `glos:echo` — główka sowy (13, 21) 24 i trzy niebieskie fale (2,8 / 2,6 / 2,4; przezroczystość 1 / 0,6 /
   0,3); `glos:bas` — drewniany głośnik z dwiema granatowymi membranami i fioletowymi falami; `glos:opera` — srebrny
@@ -1221,7 +1221,7 @@ ITEMS[SLOT_FALLBACK[slot]] : UI.prezent))` (nieznana rzecz — prezent); `uiIcon
 **Gdzie są ikonki** (wszystkie wcześniejsze emoji zastąpione):
 
 - `butik.js`: filtr „Za piórka” — `SHOP_FILTERS` ma pole `icon: "piorko"`, a chip rysuje `uiIcon(icon, { inline:
-  true })` przed nazwą (było „🪶 Za piórka”); kafelki strojów `shopIcon("outfit:<klucz>")` (było `entry.icon` z
+true })` przed nazwą (było „🪶 Za piórka”); kafelki strojów `shopIcon("outfit:<klucz>")` (było `entry.icon` z
   `COSMETICS`), kózek `shopIcon("kozki")` (było 🐐), rzeczy z katalogu `shopIcon(entry.id, entry.slot)` (było `ICONS`
   i `SLOT_ICONS` z emoji — oba usunięte); waluta piórek przy cenie `uiIcon("piorko", { inline: true })`; zastępczy
   obrazek kafelka `uiIcon("prezent")`; przycisk „Poziom N” / „Za misję” z kłódką `uiIcon("klodka", { inline: true })`;
@@ -1235,7 +1235,7 @@ ITEMS[SLOT_FALLBACK[slot]] : UI.prezent))` (nieznana rzecz — prezent); `uiIcon
 - `dekorator.js`: kłódki przy zablokowanych miejscach półki, przy roślinkach do zdobycia, przy zakrytych zdjęciach
   (duża `uiIcon("klodka")` zamiast 🔒) i przy ozdobach „za granie” — `uiIcon("klodka", { inline: true })`; przycisk
   „Kup” za piórka `[data-buy-decor]` z piórkiem (było 🪶); nagłówek działu „Premium” z błyskiem `uiIcon("blysk", {
-  inline: true })` (było „Premium ✨”);
+inline: true })` (było „Premium ✨”);
 - `shared/meta/wypluffki.js`: `PACKAGES` — `humbak.naklejka = "DLA WIELORYBÓW"`, `naklejkaIkona: "wieloryb"`;
 - `shared/menu/owl-tab.js` (karta „Sowi Butik” w zakładce Sowa): saldo „N piórek” i przyciski zakupu z piórkiem
   `uiIcon("piorko", { inline: true })` (było 🪶), stroje `shopIcon("outfit:<klucz>")`, kózki `shopIcon("kozki")`.
@@ -1282,7 +1282,7 @@ roślinkę / zmień roślinkę” — od razu wybór dla tego miejsca) i adres `
 - **`art.js`**: `DRAWN_DECOR` — ozdoby z gotowym rysunkiem (ozdoby domyślne wszystkich miejsc, Sowi storczyk jako duża
   roślina, złote doniczki), `isDrawn(id)`. Reszta — „Wkrótce” do D5.
 - **`state.js`**: `buyDecor(id, { cloud, academy, now })` → `{ ok }` albo `{ ok: false, reason: "unknown" | "owned" |
-  "feathers" | "offline" }` — tylko ozdoby za piórka (`feathers`, bez `premium`), `academy.spend(cena)`, dziennik
+"feathers" | "offline" }` — tylko ozdoby za piórka (`feathers`, bez `premium`), `academy.spend(cena)`, dziennik
   `shop.purchases["decor:<id>"]` (przez `shopState` — reszta `profil.shop` bez zmian), ozdoba od razu na swoim
   miejscu (`placeDecor`), zdarzenie `sowie:shop-changed`; zapis po `SAVE_DELAY_MS`.
 - **`butik.js`** — `createStore` ma też `confirm({ title, text, trigger, confirmLabel = "Kup", onConfirm })`.
@@ -1396,9 +1396,9 @@ Pełny zestaw uruchamiany przed każdym wypchnięciem na `main` i w CI (`.github
 | składnia                | `npm run syntax` (`scripts/check-syntax.sh`) | `node --check` dla każdego pliku `.js` poza `node_modules/`, `.git/`, `playwright-report/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | lint                    | `npm run lint`                               | ESLint 9 (`eslint.config.js`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | formatowanie            | `npm run format:check`                       | Prettier 3 (`.prettierrc.json`: szerokość 120, 2 spacje, średniki, cudzysłowy podwójne, przecinki końcowe) dla plików konfiguracyjnych, `firebase.json`, `manifest.webmanifest`, `sw.js`, `shared/engine/`, `shared/world/`, `shared/ui/`, `shared/meta/`, `shared/menu/`, `SowiaUcieczka/`, `SowieTory/`, `SowaWChmurach/`, `SowieOgrody/ogrod/` i `LaczIHoduj/` (także HTML, CSS i dokumentacja gier), `lab/main.js`, `lab/characters.js`, `lab/sound.js`, `lab/interface.js`, `lab/lab.css`, `scripts/make-icons.cjs`, `scripts/make-audio.mjs`, `assets/audio/audio.json`, workflow i katalogów `tests/e2e`, `tests/unit`, `tests/rules` |
-| HTML                    | `npm run html`                               | `html-validate` (`.htmlvalidate.json`) dla `index.html`, `demo.html`, od D2 `dziupla.html`, od W2 `Admin/index.html`, stron sześciu gier (`SowiaUcieczka/`, `SowieTory/`, `SowaWChmurach/`, `SowieOgrody/`, `LaczIHoduj/`, `SowieTrojki/`), od 2026-11-29 podglądu `SowiaFarma/`, `lab/index.html` (do 2026-11-02 także stron przekierowań — usuniętych w zadaniu 9.5)                                                                                                                                                                                                                                                                                                                                                                                           |
+| HTML                    | `npm run html`                               | `html-validate` (`.htmlvalidate.json`) dla `index.html`, `demo.html`, od D2 `dziupla.html`, od W2 `Admin/index.html`, stron sześciu gier (`SowiaUcieczka/`, `SowieTory/`, `SowaWChmurach/`, `SowieOgrody/`, `LaczIHoduj/`, `SowieTrojki/`), od 2026-11-29 podglądu `SowiaFarma/`, `lab/index.html` (do 2026-11-02 także stron przekierowań — usuniętych w zadaniu 9.5)                                                                                                                                                                                                                                                                       |
 | jednostkowe             | `npm run test:unit`                          | `node --test tests/unit/*.test.mjs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| reguły i przeglądarkowe | `npm run test:e2e`                           | emulator Firestore: `firebase emulators:exec --only firestore --project demo-sowiegry "npm run test:rules && playwright test"` — najpierw testy reguł (`test:rules` = `node --test tests/rules/*.test.mjs`, wymaga działającego emulatora), potem Playwright (od 2026-11-29 tylko Chromium; skrypt `test:browser` dla dawnego zadania `webkit` usunięty)                                                                                                                                                                                                                                                                                                                                                                                 |
+| reguły i przeglądarkowe | `npm run test:e2e`                           | emulator Firestore: `firebase emulators:exec --only firestore --project demo-sowiegry "npm run test:rules && playwright test"` — najpierw testy reguł (`test:rules` = `node --test tests/rules/*.test.mjs`, wymaga działającego emulatora), potem Playwright (od 2026-11-29 tylko Chromium; skrypt `test:browser` dla dawnego zadania `webkit` usunięty)                                                                                                                                                                                                                                                                                     |
 
 Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przeglądarki, emulator i SDK: `@playwright/test` **1.56.1** (Chromium 141, rewizja 1194), `firebase-tools` **15.31.0**, `firebase` **12.19.0** (ta sama wersja SDK co w `shared/sowie-cloud.js`; pliki `firebase-app.js` i `firebase-firestore.js` z pakietu npm są bajt w bajt identyczne z plikami na gstatic) , `@firebase/rules-unit-testing` **5.0.2** i `@breezystack/lamejs` **1.2.7** (kodowanie MP3 w `scripts/make-audio.mjs`). Pozostałe (`eslint`, `globals`, `html-validate`, `http-server`, `prettier`) mają zakresy `^`. `package-lock.json` nie jest wersjonowany (`.gitignore`).
 
@@ -1873,29 +1873,29 @@ Jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przegląda
 
 ### Stałe
 
-| Stała                                             | Wartość                                                                                             | Znaczenie                                                                                           |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `SDK_VERSION`                                     | `"12.19.0"`                                                                                         | przypięta wersja Firebase JS SDK (zmiana = świadoma zmiana jednej stałej)                           |
-| `SDK_URL`                                         | `https://www.gstatic.com/firebasejs/12.19.0`                                                        | CDN, z którego dynamicznie importowane są `firebase-app.js` i `firebase-firestore.js`               |
-| `APP_NAME`                                        | `"sowiegry"`                                                                                        | nazwana aplikacja Firebase — nie koliduje z domyślną aplikacją innego projektu na tej samej domenie |
-| `HASLO_GRACZA`                                    | `"huhu"`                                                                                            | hasło jawne w kodzie (bramka, a nie zabezpieczenie)                                                 |
-| `SCHEMA_VERSION`                                  | `1`                                                                                                 | pole `schemaVersion` w `meta` i `profil` (wymagane przez reguły jako liczba całkowita)              |
-| `DEVICE_KEY`                                      | `"sowiegry:urzadzenie"`                                                                             | jedyny klucz `localStorage` SowieGry: `{ unlocked, deviceId }` (dawne `cleaned` bez znaczenia)                     |
-| `MODE_KEY`                                        | `"sowiegry:tryb-chmury"`                                                                            | klucz `sessionStorage` z wybranym trybem (`{ mode, project }`)                                      |
-| `GAME_IDS`                                        | `runner`, `jumper`, `sowa3`, `ogrody`, `szklarnia`, `trojki` (od M5), `farma` (od F9b, 2026-12-02)  | stałe identyfikatory gier (są w regułach Firestore; ta sama lista w `scripts/kopia-firestore.mjs`)  |
-| `EMULATOR`                                        | `127.0.0.1:8080`, projekt `demo-sowiegry`                                                           | adres emulatora                                                                                     |
-| `PATHS`                                           | `sowiegry/meta`, `sowiegry/profil`, `sowiegry/profil/sowiegry_gry/{id}`, `…/{id}/sowiegry_historia` | ścieżki dokumentów                                                                                  |
-| `DELAYS`                                          | profil 30 s, ustawienia 1 s, dokument gry 1 s, gra idle 30 s, ważna akcja w grze idle 2 s           | opóźnienia zapisów                                                                                  |
-| `TOP_LIMIT` / `HISTORY_LIMIT` / `HISTORY_TRIM_AT` | 10 / 50 / 60                                                                                        | top 10; historia przycinana do 50, gdy licznik przekroczy 60                                        |
-| `DAILY_DAYS` / `AWARD_DAYS`                       | 30 / 30                                                                                             | ile dni trzymamy rekordy dnia i nagrody dzienne Akademii                                            |
-| `PROFILE_COUNTERS`                                | `stats.leaves`, `stats.nearMisses`, `stats.extraLives`, `stats.finishes`, `records.{id}.runs`       | liczniki zapisywane wyłącznie przez `increment()`                                                   |
-| `GAME_COUNTERS`                                   | `historyCount`                                                                                      | licznik wpisów historii w dokumencie gry                                                            |
-| `PATHS.wallet`, `walletRequests`, `walletRequest(kod)`, `walletHistory` | `sowiegry_wypluffki/portfel`, `…/portfel/wypluffki_prosby`, `…/wypluffki_prosby/{kod}`, `…/portfel/wypluffki_historia` | od Analizy 7b (W1, 2026-11-24): portfel Wypluffków, prośby o doładowanie, wyciąg z konta |
-| `HASLO_ADMINA` | `"koziadmin"` | hasło panelu admina `Admin/` jawne w kodzie (decyzja właściciela 2026-11-24 — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń); porównanie jak `HASLO_GRACZA` (trim, małe litery) |
-| `WALLET_VERSION` | `1` | `schemaVersion` portfela |
-| `BANK_LIMITS` | `maxSaldo` 10 000 000, `maxKwota` 100 000, `maxNotka` 120 znaków, `maxPromo` 90% | granice operacji Sowiego Banku |
-| `WALLET_CODE` | `/^HU-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/` | kod prośby o doładowanie (bez 0/O i 1/I) — ten sam wzór co w `shared/meta/wypluffki.js` |
-| `WALLET_ITEM` | `/^[a-z0-9]+:[a-z0-9-]+$/` | identyfikator rzeczy w dzienniku zakupów (`skorka:zlota`) |
+| Stała                                                                   | Wartość                                                                                                                | Znaczenie                                                                                                                                                                                    |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SDK_VERSION`                                                           | `"12.19.0"`                                                                                                            | przypięta wersja Firebase JS SDK (zmiana = świadoma zmiana jednej stałej)                                                                                                                    |
+| `SDK_URL`                                                               | `https://www.gstatic.com/firebasejs/12.19.0`                                                                           | CDN, z którego dynamicznie importowane są `firebase-app.js` i `firebase-firestore.js`                                                                                                        |
+| `APP_NAME`                                                              | `"sowiegry"`                                                                                                           | nazwana aplikacja Firebase — nie koliduje z domyślną aplikacją innego projektu na tej samej domenie                                                                                          |
+| `HASLO_GRACZA`                                                          | `"huhu"`                                                                                                               | hasło jawne w kodzie (bramka, a nie zabezpieczenie)                                                                                                                                          |
+| `SCHEMA_VERSION`                                                        | `1`                                                                                                                    | pole `schemaVersion` w `meta` i `profil` (wymagane przez reguły jako liczba całkowita)                                                                                                       |
+| `DEVICE_KEY`                                                            | `"sowiegry:urzadzenie"`                                                                                                | jedyny klucz `localStorage` SowieGry: `{ unlocked, deviceId }` (dawne `cleaned` bez znaczenia)                                                                                               |
+| `MODE_KEY`                                                              | `"sowiegry:tryb-chmury"`                                                                                               | klucz `sessionStorage` z wybranym trybem (`{ mode, project }`)                                                                                                                               |
+| `GAME_IDS`                                                              | `runner`, `jumper`, `sowa3`, `ogrody`, `szklarnia`, `trojki` (od M5), `farma` (od F9b, 2026-12-02)                     | stałe identyfikatory gier (są w regułach Firestore; ta sama lista w `scripts/kopia-firestore.mjs`)                                                                                           |
+| `EMULATOR`                                                              | `127.0.0.1:8080`, projekt `demo-sowiegry`                                                                              | adres emulatora                                                                                                                                                                              |
+| `PATHS`                                                                 | `sowiegry/meta`, `sowiegry/profil`, `sowiegry/profil/sowiegry_gry/{id}`, `…/{id}/sowiegry_historia`                    | ścieżki dokumentów                                                                                                                                                                           |
+| `DELAYS`                                                                | profil 30 s, ustawienia 1 s, dokument gry 1 s, gra idle 30 s, ważna akcja w grze idle 2 s                              | opóźnienia zapisów                                                                                                                                                                           |
+| `TOP_LIMIT` / `HISTORY_LIMIT` / `HISTORY_TRIM_AT`                       | 10 / 50 / 60                                                                                                           | top 10; historia przycinana do 50, gdy licznik przekroczy 60                                                                                                                                 |
+| `DAILY_DAYS` / `AWARD_DAYS`                                             | 30 / 30                                                                                                                | ile dni trzymamy rekordy dnia i nagrody dzienne Akademii                                                                                                                                     |
+| `PROFILE_COUNTERS`                                                      | `stats.leaves`, `stats.nearMisses`, `stats.extraLives`, `stats.finishes`, `records.{id}.runs`                          | liczniki zapisywane wyłącznie przez `increment()`                                                                                                                                            |
+| `GAME_COUNTERS`                                                         | `historyCount`                                                                                                         | licznik wpisów historii w dokumencie gry                                                                                                                                                     |
+| `PATHS.wallet`, `walletRequests`, `walletRequest(kod)`, `walletHistory` | `sowiegry_wypluffki/portfel`, `…/portfel/wypluffki_prosby`, `…/wypluffki_prosby/{kod}`, `…/portfel/wypluffki_historia` | od Analizy 7b (W1, 2026-11-24): portfel Wypluffków, prośby o doładowanie, wyciąg z konta                                                                                                     |
+| `HASLO_ADMINA`                                                          | `"koziadmin"`                                                                                                          | hasło panelu admina `Admin/` jawne w kodzie (decyzja właściciela 2026-11-24 — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń); porównanie jak `HASLO_GRACZA` (trim, małe litery) |
+| `WALLET_VERSION`                                                        | `1`                                                                                                                    | `schemaVersion` portfela                                                                                                                                                                     |
+| `BANK_LIMITS`                                                           | `maxSaldo` 10 000 000, `maxKwota` 100 000, `maxNotka` 120 znaków, `maxPromo` 90%                                       | granice operacji Sowiego Banku                                                                                                                                                               |
+| `WALLET_CODE`                                                           | `/^HU-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/`                                                                           | kod prośby o doładowanie (bez 0/O i 1/I) — ten sam wzór co w `shared/meta/wypluffki.js`                                                                                                      |
+| `WALLET_ITEM`                                                           | `/^[a-z0-9]+:[a-z0-9-]+$/`                                                                                             | identyfikator rzeczy w dzienniku zakupów (`skorka:zlota`)                                                                                                                                    |
 
 ### Znaczniki operacji
 
@@ -1930,13 +1930,13 @@ Stan w pamięci to zwykły JSON. Operacje specjalne są zapisywane jako obiekty 
 
 Wspólny interfejs:
 
-| Metoda                                             | Działanie                                                                                                                                                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getDoc(path, source)`                             | `source`: `"cache"` (tylko pamięć podręczna IndexedDB), `"server"` (tylko serwer), `"default"`; zwraca obiekt albo `null` (brak dokumentu); błąd = brak danych (np. offline bez cache)          |
-| `commit(ops)`                                      | jeden zapis zbiorczy (`writeBatch`); `ops`: `{ type: "set", path, data }` (zawsze `merge: true`), `{ type: "add", collection, data }` (dokument z automatycznym id), `{ type: "delete", path }` |
-| `query(collection, { orderBy, direction, limit })` | lista `{ id, path, data }`                                                                                                                                                                      |
-| `subscribe(path, listener)`                        | nasłuch dokumentu; `listener(data, { fromCache, pendingWrites })`; zwraca funkcję odpinającą                                                                                                    |
-| `transact(paths, compute)` (od W1) | transakcja Sowiego Banku: odczyt dokumentów `paths` (lista ścieżek), `compute(dokumenty)` (czysta funkcja, `null` = brak dokumentu) zwraca `{ ops, result }`, `ops` w formacie `commit` zapisuje się razem albo wcale; zwraca `result`. Firestore: `runTransaction(db, …)` (tylko z siecią; przy konflikcie SDK powtarza `compute`), `set` z `merge: true`, `add` jako `doc(collection(…))`. `MemoryBackend`: transakcje po kolei w łańcuchu obietnic (`txChain`), odczyt `getDoc`, zapis `commit` |
+| Metoda                                             | Działanie                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getDoc(path, source)`                             | `source`: `"cache"` (tylko pamięć podręczna IndexedDB), `"server"` (tylko serwer), `"default"`; zwraca obiekt albo `null` (brak dokumentu); błąd = brak danych (np. offline bez cache)                                                                                                                                                                                                                                                                                                             |
+| `commit(ops)`                                      | jeden zapis zbiorczy (`writeBatch`); `ops`: `{ type: "set", path, data }` (zawsze `merge: true`), `{ type: "add", collection, data }` (dokument z automatycznym id), `{ type: "delete", path }`                                                                                                                                                                                                                                                                                                    |
+| `query(collection, { orderBy, direction, limit })` | lista `{ id, path, data }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `subscribe(path, listener)`                        | nasłuch dokumentu; `listener(data, { fromCache, pendingWrites })`; zwraca funkcję odpinającą                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `transact(paths, compute)` (od W1)                 | transakcja Sowiego Banku: odczyt dokumentów `paths` (lista ścieżek), `compute(dokumenty)` (czysta funkcja, `null` = brak dokumentu) zwraca `{ ops, result }`, `ops` w formacie `commit` zapisuje się razem albo wcale; zwraca `result`. Firestore: `runTransaction(db, …)` (tylko z siecią; przy konflikcie SDK powtarza `compute`), `set` z `merge: true`, `add` jako `doc(collection(…))`. `MemoryBackend`: transakcje po kolei w łańcuchu obietnic (`txChain`), odczyt `getDoc`, zapis `commit` |
 
 **`MemoryBackend`** (klasa): dokumenty w `Map` ścieżka → obiekt, `commits` (lista wszystkich zapisów — do testów), `writesTo(path)` (liczba zapisów zbiorczych dotykających dokumentu). `add` nadaje id `m-000001`, `m-000002`… Po `commit` powiadamia nasłuchujących dotkniętych dokumentów (`fromCache: false`, `pendingWrites: false`). Używany w testach (`?cloud=memory`), przy awarii CDN i w testach jednostkowych. Dane giną po przeładowaniu strony.
 
@@ -1971,35 +1971,35 @@ Po zbudowaniu stan bazowy = kopia stanu w pamięci. Podczas zapisu status `"zapi
 
 ### Publiczne API `window.SowieCloud`
 
-| Funkcja                                                              | Opis                                                                                                                                                                                                   |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ready`                                                              | Promise: hasło podane, profil (i dokument bieżącej gry) wczytany                                                                                                                                       |
-| `isReady()`                                                          | czy `ready` już się rozwiązał (gry sprawdzają to przed startem rozgrywki)                                                                                                                              |
-| `status()`, `onStatus(fn)`                                           | stan połączenia (jw.)                                                                                                                                                                                  |
-| `isUnlocked()`                                                       | czy urządzenie ma zapamiętane odblokowanie                                                                                                                                                             |
-| `unlock(haslo)`                                                      | `true`/`false`; przy `true` zapisuje `unlocked: true` i łączy z bazą                                                                                                                                   |
-| `lock()`                                                             | „Wyloguj to urządzenie”: `flush()` (max 1,5 s), `unlocked: false`, przeładowanie strony                                                                                                                |
-| `profile()`                                                          | profil w pamięci (tylko do odczytu — zmiany przez `updateProfile`)                                                                                                                                     |
-| `updateProfile(mutator, { delayMs = 30 000 })`                       | `mutator(profil)` zmienia pola; zapis odroczony (ustawienia i kosmetyki: 1000 ms)                                                                                                                      |
-| `increment(ścieżka, n)`                                              | licznik profilu (np. `"stats.leaves"`) — pamięć + `increment(n)` w Firestore                                                                                                                           |
-| `records(gameId, poziom, tryb?)`                                     | rekordy z pamięci, np. `{ bestScore, bestDistance }` (klucz `recordKey(poziom, tryb)`); bez poziomu — cały `profil.records[gameId]`                                                                    |
-| `submitRun(gameId, wynik)`                                           | koniec rozgrywki (niżej); zwraca `{ newRecord, place, best }` albo `null` przed startem                                                                                                                |
-| `topRuns(gameId, poziom, tryb?)`                                     | Promise: top 10 z dokumentu gry (`top10[recordKey(poziom, tryb)]`)                                                                                                                                     |
-| `history(gameId, limit = 10)`                                        | Promise: ostatnie rozgrywki (`orderBy("at", "desc")`)                                                                                                                                                  |
-| `game(gameId)`                                                       | dokument gry w pamięci (np. `difficulty`, `finishSeen`, `dailyBest`, `daily`, `traitAlbum`)                                                                                                            |
-| `loadGame(gameId)`                                                   | Promise: dokument gry (wczytuje, jeśli to nie gra bieżącej strony)                                                                                                                                     |
-| `updateGame(gameId, mutator \| obiekt, { delayMs = 1000 })`          | zmiana pól dokumentu gry (poziom trudności, `finishSeen`, kontrakty dnia)                                                                                                                              |
-| `loadGameState(gameId)`                                              | Promise: stan gry idle (`JSON.parse(state)`) albo `null`                                                                                                                                               |
-| `saveGameState(gameId, stan, { immediate, summary, saveVersion })`   | zapis stanu gry idle: `state` = JSON, `saveVersion`, `clientSavedAt`, `deviceId`, `rev + 1`; `summary` trafia do dokumentu gry i do `profil.records[gameId]`; opóźnienie 30 s, `immediate: true` — 2 s |
-| `flush()`                                                            | natychmiastowe wysłanie kolejki; Promise rozwiązany po potwierdzeniu wszystkich zapisów w drodze                                                                                                       |
-| `onConflict(fn)`, `onProfileReload(fn)`                              | pytanie o nowszy stan gry idle; ponowne wczytanie profilu z serwera                                                                                                                                    |
-| `savesGame(gameId)`                                                  | od F9a: czy stan gry trafia do bazy (`GAME_IDS.includes(gameId)` — ta sama lista co w regułach); Sowia Farma — od F9b (2026-12-02) prawda; Dziupla podaje Butikowi tylko takie gry (`requires` w katalogu Wypluffków) |
-| `setMergeHandler(gameId, fn)`                                        | od M5: gra łączy nowszy zapis z innego urządzenia sama (`fn(dokument)`) zamiast `onConflict`; `fn = null` wyłącza                                                                                      |
-| `offlineReason()`                                                    | `null`, `"sdk"` albo `"profil"`                                                                                                                                                                        |
-| `backendKind()`, `mode()`, `gameId()`, `deviceId()`                  | informacje diagnostyczne (tryb: `memory` / `emulator` / `firestore`)                                                                                                                                   |
-| `devicePrefs()`, `setDevicePrefs(zmiany)`                            | ustawienia **tego urządzenia** (od Analizy 6: `quality` — tryb i poziom automatu płynności) we wpisie urządzenia `sowiegry:urzadzenie` w `localStorage` (pole `prefs`, kopia; `setDevicePrefs` scala zmiany); nigdy nie trafiają do Firestore |
-| `bank` (od W1) | Sowi Bank — portfel Wypluffków i operacje panelu admina (rozdział niżej) |
-| `helpers`                                                            | `{ trimAwards, trimDaily, dayKey, recordKey }` — przycinanie nagród i rekordów dnia (używa Sowia Akademia), klucz rekordów                                                                             |
+| Funkcja                                                            | Opis                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ready`                                                            | Promise: hasło podane, profil (i dokument bieżącej gry) wczytany                                                                                                                                                                              |
+| `isReady()`                                                        | czy `ready` już się rozwiązał (gry sprawdzają to przed startem rozgrywki)                                                                                                                                                                     |
+| `status()`, `onStatus(fn)`                                         | stan połączenia (jw.)                                                                                                                                                                                                                         |
+| `isUnlocked()`                                                     | czy urządzenie ma zapamiętane odblokowanie                                                                                                                                                                                                    |
+| `unlock(haslo)`                                                    | `true`/`false`; przy `true` zapisuje `unlocked: true` i łączy z bazą                                                                                                                                                                          |
+| `lock()`                                                           | „Wyloguj to urządzenie”: `flush()` (max 1,5 s), `unlocked: false`, przeładowanie strony                                                                                                                                                       |
+| `profile()`                                                        | profil w pamięci (tylko do odczytu — zmiany przez `updateProfile`)                                                                                                                                                                            |
+| `updateProfile(mutator, { delayMs = 30 000 })`                     | `mutator(profil)` zmienia pola; zapis odroczony (ustawienia i kosmetyki: 1000 ms)                                                                                                                                                             |
+| `increment(ścieżka, n)`                                            | licznik profilu (np. `"stats.leaves"`) — pamięć + `increment(n)` w Firestore                                                                                                                                                                  |
+| `records(gameId, poziom, tryb?)`                                   | rekordy z pamięci, np. `{ bestScore, bestDistance }` (klucz `recordKey(poziom, tryb)`); bez poziomu — cały `profil.records[gameId]`                                                                                                           |
+| `submitRun(gameId, wynik)`                                         | koniec rozgrywki (niżej); zwraca `{ newRecord, place, best }` albo `null` przed startem                                                                                                                                                       |
+| `topRuns(gameId, poziom, tryb?)`                                   | Promise: top 10 z dokumentu gry (`top10[recordKey(poziom, tryb)]`)                                                                                                                                                                            |
+| `history(gameId, limit = 10)`                                      | Promise: ostatnie rozgrywki (`orderBy("at", "desc")`)                                                                                                                                                                                         |
+| `game(gameId)`                                                     | dokument gry w pamięci (np. `difficulty`, `finishSeen`, `dailyBest`, `daily`, `traitAlbum`)                                                                                                                                                   |
+| `loadGame(gameId)`                                                 | Promise: dokument gry (wczytuje, jeśli to nie gra bieżącej strony)                                                                                                                                                                            |
+| `updateGame(gameId, mutator \| obiekt, { delayMs = 1000 })`        | zmiana pól dokumentu gry (poziom trudności, `finishSeen`, kontrakty dnia)                                                                                                                                                                     |
+| `loadGameState(gameId)`                                            | Promise: stan gry idle (`JSON.parse(state)`) albo `null`                                                                                                                                                                                      |
+| `saveGameState(gameId, stan, { immediate, summary, saveVersion })` | zapis stanu gry idle: `state` = JSON, `saveVersion`, `clientSavedAt`, `deviceId`, `rev + 1`; `summary` trafia do dokumentu gry i do `profil.records[gameId]`; opóźnienie 30 s, `immediate: true` — 2 s                                        |
+| `flush()`                                                          | natychmiastowe wysłanie kolejki; Promise rozwiązany po potwierdzeniu wszystkich zapisów w drodze                                                                                                                                              |
+| `onConflict(fn)`, `onProfileReload(fn)`                            | pytanie o nowszy stan gry idle; ponowne wczytanie profilu z serwera                                                                                                                                                                           |
+| `savesGame(gameId)`                                                | od F9a: czy stan gry trafia do bazy (`GAME_IDS.includes(gameId)` — ta sama lista co w regułach); Sowia Farma — od F9b (2026-12-02) prawda; Dziupla podaje Butikowi tylko takie gry (`requires` w katalogu Wypluffków)                         |
+| `setMergeHandler(gameId, fn)`                                      | od M5: gra łączy nowszy zapis z innego urządzenia sama (`fn(dokument)`) zamiast `onConflict`; `fn = null` wyłącza                                                                                                                             |
+| `offlineReason()`                                                  | `null`, `"sdk"` albo `"profil"`                                                                                                                                                                                                               |
+| `backendKind()`, `mode()`, `gameId()`, `deviceId()`                | informacje diagnostyczne (tryb: `memory` / `emulator` / `firestore`)                                                                                                                                                                          |
+| `devicePrefs()`, `setDevicePrefs(zmiany)`                          | ustawienia **tego urządzenia** (od Analizy 6: `quality` — tryb i poziom automatu płynności) we wpisie urządzenia `sowiegry:urzadzenie` w `localStorage` (pole `prefs`, kopia; `setDevicePrefs` scala zmiany); nigdy nie trafiają do Firestore |
+| `bank` (od W1)                                                     | Sowi Bank — portfel Wypluffków i operacje panelu admina (rozdział niżej)                                                                                                                                                                      |
+| `helpers`                                                          | `{ trimAwards, trimDaily, dayKey, recordKey }` — przycinanie nagród i rekordów dnia (używa Sowia Akademia), klucz rekordów                                                                                                                    |
 
 **`submitRun(gameId, { score, distance?, height?, leaves?, durationMs?, difficulty = "arcade", mode?, daily?, seed? })`** — jeden zapis zbiorczy na rozgrywkę. Klucz rekordów `recordKey(poziom, tryb)`: bez trybu albo `"kampania"` — sam poziom (np. `arcade`, jak dotąd), inny tryb — `"<tryb>-<poziom>"` (np. `nieskonczony-arcade`, Sowie Tory od E5d2); wpis z trybem ma pole `mode`:
 
@@ -2015,25 +2015,25 @@ w panelu `Admin/` (hasło „KoziAdmin”). Operacje na saldzie są **transakcja
 prośba o doładowanie to zwykły zapis (`commitNow`, bez sieci czeka w kolejce SDK). Wyniki operacji: `{ ok: true, … }`
 albo `{ ok: false, reason }`.
 
-| Funkcja | Opis |
-| --- | --- |
-| `wallet()`, `known()` | ostatni znany portfel (`normalizeWallet`, kopia) albo `null` (brak portfela); `known()` — czy portfel już odczytano (przed publikacją reguł z portfelem — `false`) |
-| `load({ fresh })` | Promise: jednorazowy odczyt (`readDoc` — najpierw pamięć telefonu, potem serwer). `fresh: true` (od 2026-12-01) — najpierw serwer (`backend.getDoc(…, "server")`), bez sieci jak zwykle: strona bez nasłuchu portfela (gra po transakcji zapasu) nie dostaje z pamięci telefonu stanu sprzed transakcji (transakcja nie odświeża pamięci telefonu — robi to dopiero nasłuch) |
-| `onWallet(fn)` | nasłuch: `fn(portfel \| null)` od razu (gdy znany) i przy każdej zmianie (`backend.subscribe`, uruchamiany przy pierwszym odbiorcy po `ready`, z jednorazowym `load()`); migawka z pamięci telefonu bez danych jest pomijana; zwraca funkcję odpinającą |
-| `available()` | `"laczenie"` (przed `ready`), `"offline"` (bez sieci, awaria SDK — `offlineReason() === "sdk"` — albo backend bez `transact`), `"online"` |
-| `buy({ id, price })` | zakup gracza: `id` zgodne z `WALLET_ITEM`, cena 1–100 000 (cenę liczy `shared/meta/wypluffki.js`); transakcja: brak portfela → `"brak-portfela"`, rzecz w `kupione` → `"owned"`, za mało → `"saldo"`; zapis `saldo − cena`, `wydano + cena`, `kupione[id] = { at: serverTimestamp, cena }`, `zmieniono`, wpis historii `{ zmiana: −cena, saldoPo, rodzaj: "zakup", kod: id, at }`; wynik `{ ok, saldo, id, cena }`. Bez sieci → `"offline"`, złe dane → `"unknown"` |
-| `buyStock({ id, price, key, amount, use = 0 })` | **zakup wielokrotny** (od 2026-12-01, Analiza 7b, rozdz. 12.5): `id` i `key` (klucz zapasu) zgodne z `WALLET_ITEM`, cena 1–100 000, `amount` 1–`BANK_LIMITS.maxZapas` (100 000), `use` 0–`amount`; transakcja: brak portfela → `"brak-portfela"`, za mało → `"saldo"`; **bez sprawdzania `kupione`** i bez wpisu do `kupione`; zapis `saldo − cena`, `wydano + cena`, `zapasy[key] = min(maxZapas, dotychczas + amount − use)`, `zmieniono`, wpis historii `{ zmiana: −cena, saldoPo, rodzaj: "zakup", kod: id, ilosc: amount, at }`; wynik `{ ok, saldo, id, cena, key, zapas, uzyto }`. Bez sieci → `"offline"`, złe dane → `"unknown"` |
-| `useStock({ key, amount })` | zużycie sztuk z zapasu (od 2026-12-01): transakcja — brak portfela → `"brak-portfela"`, mniej niż `amount` → `"zapas"`; zapis `zapasy[key] − amount` i `zmieniono` (saldo bez zmian, bez wpisu historii); wynik `{ ok, key, zapas, uzyto }` |
-| `stock(key)` | liczba sztuk zapasu w ostatnio znanym portfelu (0 bez portfela) |
-| `requestTopUp({ kod, pakiet, kwota })` | prośba gracza („Hu-hu w kolejce”): kod `WALLET_CODE`, `pakiet` (tekst ≤ 40 znaków), kwota 1–100 000 → dokument `wypluffki_prosby/{kod}` `{ kod, pakiet, kwota, status: "czeka", at: serverTimestamp }`; wynik od razu `{ ok, kod, pakiet, kwota, at }` |
-| `requests(limit = 20)`, `history(limit = 30)` | Promise: prośby / wpisy historii od najnowszych (`orderBy("at", "desc")`), każdy z `id`; błąd odczytu → `[]` |
-| `isAdmin()`, `unlockAdmin(haslo)`, `lockAdmin()` | panel admina: `unlockAdmin` sprawdza `checkAdminPassword`, zapisuje we wpisie urządzenia `admin: true` **i** `unlocked: true` (panel nie pyta o hasło gracza — połączenie z bazą rusza od razu); `lockAdmin` — `admin: false` |
-| `create({ prezent = 0, notka })` | admin: założenie portfela (istnieje → `"istnieje"`): `schemaVersion`, `saldo = doladowano = prezent`, `wydano: 0`, `kupione: {}`, `ogloszenie: ""`, `promocja: null`, `ostatnieDoladowanie` (przy prezencie), `utworzono`, `zmieniono`; przy prezencie wpis historii `doladowanie` |
-| `topUp({ kwota, notka, kod, bonus })` | admin: doładowanie ręczne albo z prośby — prośba musi istnieć (`"brak-prosby"`) i czekać (`"zalatwione"` — **zatwierdzenie tylko raz**, także przy podwójnym stuknięciu); `saldo` i `doladowano` + kwota (saldo ≤ 10 mln), `ostatnieDoladowanie: { kwota, notka, kod, at }` (powiadomienie u gracza), `bonus` — rzeczy z pakietu dopisane do `kupione` z ceną 0 (np. Czapeczka Nowicjusza z Pakietu Startowego), wpis historii `doladowanie`, prośba `{ status: "zatwierdzone", kwotaPrzyznana, notka, zalatwiono }` |
-| `reject({ kod, notka })` | admin: prośba `odrzucone` (`kwotaPrzyznana: 0`) — tylko czekająca |
-| `correct({ kwota, notka })` | admin: korekta — `saldo` i `doladowano` − kwota (za mało → `"saldo"`), wpis `korekta` |
-| `refund({ id, notka })` | admin: zwrot — rzecz znika z `kupione` (`deleteField`), `saldo + cena`, `wydano − cena`, wpis `zwrot` (brak rzeczy → `"brak"`) |
-| `announce({ ogloszenie, promocja })` | admin: tekst na górze Butiku (≤ 120 znaków) i promocja `{ procent 1–90, do (ms) }` albo `null` (zła → `"promocja"`) |
+| Funkcja                                          | Opis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wallet()`, `known()`                            | ostatni znany portfel (`normalizeWallet`, kopia) albo `null` (brak portfela); `known()` — czy portfel już odczytano (przed publikacją reguł z portfelem — `false`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `load({ fresh })`                                | Promise: jednorazowy odczyt (`readDoc` — najpierw pamięć telefonu, potem serwer). `fresh: true` (od 2026-12-01) — najpierw serwer (`backend.getDoc(…, "server")`), bez sieci jak zwykle: strona bez nasłuchu portfela (gra po transakcji zapasu) nie dostaje z pamięci telefonu stanu sprzed transakcji (transakcja nie odświeża pamięci telefonu — robi to dopiero nasłuch)                                                                                                                                                                                                                                                              |
+| `onWallet(fn)`                                   | nasłuch: `fn(portfel \| null)` od razu (gdy znany) i przy każdej zmianie (`backend.subscribe`, uruchamiany przy pierwszym odbiorcy po `ready`, z jednorazowym `load()`); migawka z pamięci telefonu bez danych jest pomijana; zwraca funkcję odpinającą                                                                                                                                                                                                                                                                                                                                                                                   |
+| `available()`                                    | `"laczenie"` (przed `ready`), `"offline"` (bez sieci, awaria SDK — `offlineReason() === "sdk"` — albo backend bez `transact`), `"online"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `buy({ id, price })`                             | zakup gracza: `id` zgodne z `WALLET_ITEM`, cena 1–100 000 (cenę liczy `shared/meta/wypluffki.js`); transakcja: brak portfela → `"brak-portfela"`, rzecz w `kupione` → `"owned"`, za mało → `"saldo"`; zapis `saldo − cena`, `wydano + cena`, `kupione[id] = { at: serverTimestamp, cena }`, `zmieniono`, wpis historii `{ zmiana: −cena, saldoPo, rodzaj: "zakup", kod: id, at }`; wynik `{ ok, saldo, id, cena }`. Bez sieci → `"offline"`, złe dane → `"unknown"`                                                                                                                                                                       |
+| `buyStock({ id, price, key, amount, use = 0 })`  | **zakup wielokrotny** (od 2026-12-01, Analiza 7b, rozdz. 12.5): `id` i `key` (klucz zapasu) zgodne z `WALLET_ITEM`, cena 1–100 000, `amount` 1–`BANK_LIMITS.maxZapas` (100 000), `use` 0–`amount`; transakcja: brak portfela → `"brak-portfela"`, za mało → `"saldo"`; **bez sprawdzania `kupione`** i bez wpisu do `kupione`; zapis `saldo − cena`, `wydano + cena`, `zapasy[key] = min(maxZapas, dotychczas + amount − use)`, `zmieniono`, wpis historii `{ zmiana: −cena, saldoPo, rodzaj: "zakup", kod: id, ilosc: amount, at }`; wynik `{ ok, saldo, id, cena, key, zapas, uzyto }`. Bez sieci → `"offline"`, złe dane → `"unknown"` |
+| `useStock({ key, amount })`                      | zużycie sztuk z zapasu (od 2026-12-01): transakcja — brak portfela → `"brak-portfela"`, mniej niż `amount` → `"zapas"`; zapis `zapasy[key] − amount` i `zmieniono` (saldo bez zmian, bez wpisu historii); wynik `{ ok, key, zapas, uzyto }`                                                                                                                                                                                                                                                                                                                                                                                               |
+| `stock(key)`                                     | liczba sztuk zapasu w ostatnio znanym portfelu (0 bez portfela)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `requestTopUp({ kod, pakiet, kwota })`           | prośba gracza („Hu-hu w kolejce”): kod `WALLET_CODE`, `pakiet` (tekst ≤ 40 znaków), kwota 1–100 000 → dokument `wypluffki_prosby/{kod}` `{ kod, pakiet, kwota, status: "czeka", at: serverTimestamp }`; wynik od razu `{ ok, kod, pakiet, kwota, at }`                                                                                                                                                                                                                                                                                                                                                                                    |
+| `requests(limit = 20)`, `history(limit = 30)`    | Promise: prośby / wpisy historii od najnowszych (`orderBy("at", "desc")`), każdy z `id`; błąd odczytu → `[]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `isAdmin()`, `unlockAdmin(haslo)`, `lockAdmin()` | panel admina: `unlockAdmin` sprawdza `checkAdminPassword`, zapisuje we wpisie urządzenia `admin: true` **i** `unlocked: true` (panel nie pyta o hasło gracza — połączenie z bazą rusza od razu); `lockAdmin` — `admin: false`                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `create({ prezent = 0, notka })`                 | admin: założenie portfela (istnieje → `"istnieje"`): `schemaVersion`, `saldo = doladowano = prezent`, `wydano: 0`, `kupione: {}`, `ogloszenie: ""`, `promocja: null`, `ostatnieDoladowanie` (przy prezencie), `utworzono`, `zmieniono`; przy prezencie wpis historii `doladowanie`                                                                                                                                                                                                                                                                                                                                                        |
+| `topUp({ kwota, notka, kod, bonus })`            | admin: doładowanie ręczne albo z prośby — prośba musi istnieć (`"brak-prosby"`) i czekać (`"zalatwione"` — **zatwierdzenie tylko raz**, także przy podwójnym stuknięciu); `saldo` i `doladowano` + kwota (saldo ≤ 10 mln), `ostatnieDoladowanie: { kwota, notka, kod, at }` (powiadomienie u gracza), `bonus` — rzeczy z pakietu dopisane do `kupione` z ceną 0 (np. Czapeczka Nowicjusza z Pakietu Startowego), wpis historii `doladowanie`, prośba `{ status: "zatwierdzone", kwotaPrzyznana, notka, zalatwiono }`                                                                                                                      |
+| `reject({ kod, notka })`                         | admin: prośba `odrzucone` (`kwotaPrzyznana: 0`) — tylko czekająca                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `correct({ kwota, notka })`                      | admin: korekta — `saldo` i `doladowano` − kwota (za mało → `"saldo"`), wpis `korekta`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `refund({ id, notka })`                          | admin: zwrot — rzecz znika z `kupione` (`deleteField`), `saldo + cena`, `wydano − cena`, wpis `zwrot` (brak rzeczy → `"brak"`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `announce({ ogloszenie, promocja })`             | admin: tekst na górze Butiku (≤ 120 znaków) i promocja `{ procent 1–90, do (ms) }` albo `null` (zła → `"promocja"`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 Bez hasła admina operacje panelu zwracają `"admin"`. Saldo zawsze równa się `doladowano − wydano` (pilnuje
 aplikacja — reguły sprawdzają tylko poprawność danych). Notki są przycinane do 120 znaków. Portfel ma od 2026-12-01
@@ -2203,7 +2203,7 @@ części `eslint.config.js` (`Uzyte_Grafiki/**/*.js`, `sourceType: "module"`) i 
 ### Wpis, dział i numer ID
 
 - **Wpis** (`item(key, name, what, when, games, draw, extra)` z `kit.js`) — obiekt `{ key, name, what, when, games,
-  draw, size? }`: `key` — unikatowy klucz tekstowy (np. `farma:roslina:kalafior:4`), `name` — nazwa na karcie,
+draw, size? }`: `key` — unikatowy klucz tekstowy (np. `farma:roslina:kalafior:4`), `name` — nazwa na karcie,
   `what` — „Co to”, `when` — „Kiedy”, `games` — tablica nazw gier, `draw(context, w, h)` — rysuje podgląd
   (może być `async`), `size` — `[w, h]` okienka w pikselach CSS (domyślnie `[220, 160]`); opcjonalnie `bg` — kolor
   tła malowany przed `draw`.
@@ -2222,27 +2222,28 @@ konewka z kwiatkiem 11096, Hamak-chmurka 12536; 1481 — po roślinach za 10 kwi
 Kryształowy kwiat 10580–10585; 1493 — po wędrownych gościach: portrety gości 12022–12026, wozy na Placu wędrowców
 12027–12031, pusty plac 12032, ikonka wozu 14512; 1495 — po kramach gości: Słoik miodu
 11572, ikonka nutek 14513; 1507 — po ozdobach wędrowców: ozdoby farmy i Sowiogrodu 11097–11102, ozdoby domu
-12537–12541, ikonka obrazka w ramce 14514):
+12537–12541, ikonka obrazka w ramce 14514; 1512 — po wyjątkowych ozdobach gości za 10 kwiatków: Wózek Kreta 11103,
+Złoty ul-domek 11104, Balon podróżniczki 11105, Błyszczące gniazdo sroki 11106, Pozytywka z tańczącą sówką 12542):
 
-| `id` | Tytuł | Zakres ID | Plik | Grupy |
-| --- | --- | --- | --- | --- |
-| `postacie` | Sówka i postacie | 1000–1999 | `wspolne.js` | pozy Sówki, gatunki sów (bez zwykłej Sówki — to ID 1000 „Sówka stoi”), garderoba, kózki, humbak, Pracu, Amic, liście i serduszka |
-| `dziupla` | Dziupla, menu i Butik | 2000–2999 | `dziupla.js` | ikona aplikacji, pokój Dziupli, półka, karty gier, Wypluffki, Sowi Butik (rzeczy, ikonki), skórki, ikonki interfejsu gier (`shared/ui/icons.js`) |
-| `ucieczka` | Sowia Ucieczka | 3000–3999 | `ucieczka.js` | krainy (tła biegu), chmura Pracu |
-| `tory` | Sowie Tory | 4000–4999 | `tory.js` | plansze i finał, przeszkody, nad drogą, ozdoby, dziki, ogród finału |
-| `chmury` | Sowa w Chmurach | 5000–5999 | `chmury.js` | krainy, bonusy, platformy, przeszkody i znaki |
-| `ogrody` | Sowie Ogrody | 6000–6999 | `ogrody.js` | tła rozdziałów, zdarzenia, rośliny każdego rozdziału (5 etapów) |
-| `lacz` | Łącz i Hoduj | 7000–7999 | `lacz.js` | szklarnia, przeszkody, kózki, karty zamówień, łańcuchy roślin, hybrydy |
-| `trojki` | Sowie Trójki | 8000–8999 | `trojki.js` | plansze, kafelki, moce, przeszkody, jajka/gniazda/taśma/dymki, miny Sówki |
-| `farma-miejsca` | Sowia Farma — miejsca | 10000–10199 | `farma-swiat.js` | farma (start, rozbudowa, pory roku), pogoda, Sowiogród, dom, szklarnia |
-| `farma-rosliny` | Sowia Farma — rośliny | 10200–10699 | `farma-rosliny.js` | rośliny pola, ogrodu, szklarni, palmiarni, domowe i stawu — 5 etapów (wspólne rysunki wczesnych etapów raz), ikony nasion/sadzonki i plonu |
-| `farma-elementy` | Sowia Farma — elementy farmy | 11000–11499 | `farma-elementy.js` | kafelki uprawy, urządzenia, obiekty, budynki, płot, drzewa, szkodniki, ozdoby z Przytulnego Gniazdka |
-| `farma-ikony` | Sowia Farma — ikony przedmiotów | 11500–11999 | `farma-ikony.js` | narzędzia (5 poziomów), narzędzia z Butiku, plecak, nawozy, rzeczy specjalne, łupy, skamieniałości, jakość, pogoda |
-| `farma-miasto` | Sowia Farma — Sowiogród i mieszkańcy | 12000–12499 | `farma-miasto.js` | mieszkańcy (portrety), wędrowni goście (portrety, wozy na Placu wędrowców, pusty plac), znaczki prezentu i urodzin, sklepy (otwarte i zamknięte), ulica i port, festyn |
-| `farma-wnetrza` | Sowia Farma — wnętrza | 12500–12999 | `farma-wnetrza.js` | meble, kalendarz (4 pory roku), gablota, miejsca na rośliny, ozdoby domu |
-| `farma-wyprawy` | Sowia Farma — wyprawy | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska (w lesie tylko `FOREST_MUSHROOMS` — to, co gra kładzie na podłodze), przeciwnicy, bossowie, strzały, efekty walki |
-| `farma-stroje` | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js` | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu |
-| `farma-przyjazn` | Sowia Farma — ikonki przyjaźni | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik, wóz wędrowca) |
+| `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------ | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `postacie`       | Sówka i postacie                     | 1000–1999   | `wspolne.js`        | pozy Sówki, gatunki sów (bez zwykłej Sówki — to ID 1000 „Sówka stoi”), garderoba, kózki, humbak, Pracu, Amic, liście i serduszka                                                                             |
+| `dziupla`        | Dziupla, menu i Butik                | 2000–2999   | `dziupla.js`        | ikona aplikacji, pokój Dziupli, półka, karty gier, Wypluffki, Sowi Butik (rzeczy, ikonki), skórki, ikonki interfejsu gier (`shared/ui/icons.js`)                                                             |
+| `ucieczka`       | Sowia Ucieczka                       | 3000–3999   | `ucieczka.js`       | krainy (tła biegu), chmura Pracu                                                                                                                                                                             |
+| `tory`           | Sowie Tory                           | 4000–4999   | `tory.js`           | plansze i finał, przeszkody, nad drogą, ozdoby, dziki, ogród finału                                                                                                                                          |
+| `chmury`         | Sowa w Chmurach                      | 5000–5999   | `chmury.js`         | krainy, bonusy, platformy, przeszkody i znaki                                                                                                                                                                |
+| `ogrody`         | Sowie Ogrody                         | 6000–6999   | `ogrody.js`         | tła rozdziałów, zdarzenia, rośliny każdego rozdziału (5 etapów)                                                                                                                                              |
+| `lacz`           | Łącz i Hoduj                         | 7000–7999   | `lacz.js`           | szklarnia, przeszkody, kózki, karty zamówień, łańcuchy roślin, hybrydy                                                                                                                                       |
+| `trojki`         | Sowie Trójki                         | 8000–8999   | `trojki.js`         | plansze, kafelki, moce, przeszkody, jajka/gniazda/taśma/dymki, miny Sówki                                                                                                                                    |
+| `farma-miejsca`  | Sowia Farma — miejsca                | 10000–10199 | `farma-swiat.js`    | farma (start, rozbudowa, pory roku), pogoda, Sowiogród, dom, szklarnia                                                                                                                                       |
+| `farma-rosliny`  | Sowia Farma — rośliny                | 10200–10699 | `farma-rosliny.js`  | rośliny pola, ogrodu, szklarni, palmiarni, domowe i stawu — 5 etapów (wspólne rysunki wczesnych etapów raz), ikony nasion/sadzonki i plonu                                                                   |
+| `farma-elementy` | Sowia Farma — elementy farmy         | 11000–11499 | `farma-elementy.js` | kafelki uprawy, urządzenia, obiekty, budynki, płot, drzewa, szkodniki, ozdoby z Przytulnego Gniazdka                                                                                                         |
+| `farma-ikony`    | Sowia Farma — ikony przedmiotów      | 11500–11999 | `farma-ikony.js`    | narzędzia (5 poziomów), narzędzia z Butiku, plecak, nawozy, rzeczy specjalne, łupy, skamieniałości, jakość, pogoda                                                                                           |
+| `farma-miasto`   | Sowia Farma — Sowiogród i mieszkańcy | 12000–12499 | `farma-miasto.js`   | mieszkańcy (portrety), wędrowni goście (portrety, wozy na Placu wędrowców, pusty plac), znaczki prezentu i urodzin, sklepy (otwarte i zamknięte), ulica i port, festyn                                       |
+| `farma-wnetrza`  | Sowia Farma — wnętrza                | 12500–12999 | `farma-wnetrza.js`  | meble, kalendarz (4 pory roku), gablota, miejsca na rośliny, ozdoby domu                                                                                                                                     |
+| `farma-wyprawy`  | Sowia Farma — wyprawy                | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska (w lesie tylko `FOREST_MUSHROOMS` — to, co gra kładzie na podłodze), przeciwnicy, bossowie, strzały, efekty walki |
+| `farma-stroje`   | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js`   | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu                                                                                            |
+| `farma-przyjazn` | Sowia Farma — ikonki przyjaźni       | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik, wóz wędrowca)                                            |
 
 Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 15000.
 
@@ -2272,10 +2273,10 @@ opis grupy mówi, że zmiana jednej zmienia obie). Dwie karty nie pokazują też
 - `atlasOf(name, catalog = SPRITES, transform = null)` — atlas `createAtlas({ catalog, baseUrl: SVG_BASE, transform })`
   zbudowany raz w gęstości 220 px na jednostkę (pamięć po `name`); `worldAtlas()` — wspólny atlas Sowiego Świata,
   `speciesAtlas(id)` — Sówka w kolorach gatunku: `atlasOf(\`gatunek:${id}\`, SPRITES, speciesTransform(id))`
-  (`speciesTransform` z `shared/world/species.js` przyjmuje **identyfikator** gatunku — podany obiekt dawał wszędzie
+(`speciesTransform`z`shared/world/species.js` przyjmuje **identyfikator** gatunku — podany obiekt dawał wszędzie
   zwykłą Sówkę; poprawione 2026-12-07).
 - `svgImage(text)` — `Image` z `data:image/svg+xml` (pamiętany, po `decode()`); `drawSvg(context, text, w, h, { pad = 10,
-  color })` — SVG z kodu gry (pisany do wstawienia w stronę: bez `xmlns` i wymiarów, z klasą) dopasowany do okienka
+color })` — SVG z kodu gry (pisany do wstawienia w stronę: bez `xmlns` i wymiarów, z klasą) dopasowany do okienka
   z marginesem: dopisuje przestrzeń nazw, `width`/`height` z `viewBox` i `color` (kolor dla `currentColor`), usuwa
   pierwszy atrybut `class`.
 - `drawSprite(context, atlas, name, w, h, { pad = 10, catalog, ...options })` — grafika z atlasu jak największa na
@@ -2283,7 +2284,7 @@ opis grupy mówi, że zmiana jednej zmienia obie). Dwie karty nie pokazują też
   `fill(context, w, h, color)` — tło.
 - `offscreenView(w, h, minWorld)` — płótno poza stroną z widokiem Sowiego Silnika (`createView`, gęstość 2) dla
   prawdziwych rendererów scen; `copy(context, canvas, w, h)` i `copyRegion(context, canvas, [x, y, w, h], w, h,
-  ratio)` — przeniesienie całości albo wycinka; `pageCanvas(w, h)` — płótno chwilowo wstawione do strony (poza
+ratio)` — przeniesienie całości albo wycinka; `pageCanvas(w, h)` — płótno chwilowo wstawione do strony (poza
   ekranem) dla rendererów mierzących układ strony (Sowie Ogrody, Łącz i Hoduj), zwraca `{ canvas, remove }`.
 
 ### `sekcje/farma-kit.js` — przybory działów Sowiej Farmy
@@ -2307,7 +2308,7 @@ opis grupy mówi, że zmiana jednej zmienia obie). Dwie karty nie pokazują też
   `nazwa=(wartość)` (wartość zostaje do odczytu); `create…Gradient/Pattern` zapisuje wywołanie i zwraca obiekt, którego
   `addColorStop` zapisuje `stop(…)`; `measureText(text)` → `{ width: długość × 10 }`, `isPointInPath/Stroke` → `false`,
   `canvas` — samo płótno. `cropSignature(id,
-  stage)` — malarz `createCropPainter({ createCanvas: recordingCanvas, limit: 100000 })` rysuje etap w 168 px na takim
+stage)` — malarz `createCropPainter({ createCanvas: recordingCanvas, limit: 100000 })` rysuje etap w 168 px na takim
   płótnie i zwraca `log.join("|")`: ten sam tekst = ten sam obrazek (bez rysowania pikseli).
 - `inTiles(context, x, y, unit, draw)` i `drawIcon(context, w, h, source, size)` — rysowanie w kafelkach i ikona
   z malarza na środku okienka. Karty rysowane wprost (bez sceny) wołają najpierw `setSeasonLook("lato")`, bo wygląd
@@ -2435,7 +2436,7 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
   w jednym kroku strony) — `page.mouse.move(…, { steps })` pod obciążeniem trwa ponad 200 ms i gra uznaje gest
   za przeciąganie.
 - **Losowość poboczna:** nowa losowość w biegu, biorąca liczby z głównego `rng`, zmienia dalszy przebieg (np. trasy
-  plansz). Dla elementów pobocznych osobny generator z ziarna (`` createRng(`${seed}|nazwa|${plansza}`) ``).
+  plansz). Dla elementów pobocznych osobny generator z ziarna (``createRng(`${seed}|nazwa|${plansza}`)``).
 - **E2e czeka na stan gry** (`expect.poll`), a nie na `waitForTimeout`; długie fragmenty przewijają haki gier
   (np. `SowieTory.advance(s)`).
 
@@ -2464,16 +2465,16 @@ Gry działają na prawdziwych zapisach (Firestore). Każda zmiana spełnia:
 
 Wypluffki kupują **wygląd**. Nie do kupienia za Wypluffki (żadnych ułatwień):
 
-| Nie do kupienia | Dlaczego |
-| --- | --- |
-| piórka, XP, poziomy Sowiej Akademii | to „punkty z gier” |
-| zdjęcia Galerii, ozdoby Dziupli za cele, roślinki z gier na półkę | to nagrody za granie |
-| dodatkowe życia, serduszka, dłuższe kózki, tarcze, magnesy | ułatwienia w grach zręcznościowych |
-| ulepszenia, nasiona, nawozy, przyspieszenia w Sowich Ogrodach i Łącz i Hoduj | ułatwienia w grach idle |
-| ruchy, moce, „Sowia pomoc”, omijanie poziomów w Sowich Trójkach (poziomy z gwiazdkami) | ułatwienia |
-| Dziupaki, nasiona, plony, pogoda, szybszy wzrost, ochrona przed szkodnikami, większy plecak, kózka-pomocnica w Sowiej Farmie | ułatwienia |
-| poziomy kopalni, „wskrzeszenie” po omdleniu, skróty w dół, ruda, łupy, odsłanianie drabiny | ułatwienia w Kopalni |
-| zadania i osiągnięcia Akademii za wydawanie Wypluffków; wymiana Wypluffków na piórka i odwrotnie | pośrednia wymiana na piórka („Kantor: nieczynne”) |
+| Nie do kupienia                                                                                                              | Dlaczego                                          |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| piórka, XP, poziomy Sowiej Akademii                                                                                          | to „punkty z gier”                                |
+| zdjęcia Galerii, ozdoby Dziupli za cele, roślinki z gier na półkę                                                            | to nagrody za granie                              |
+| dodatkowe życia, serduszka, dłuższe kózki, tarcze, magnesy                                                                   | ułatwienia w grach zręcznościowych                |
+| ulepszenia, nasiona, nawozy, przyspieszenia w Sowich Ogrodach i Łącz i Hoduj                                                 | ułatwienia w grach idle                           |
+| ruchy, moce, „Sowia pomoc”, omijanie poziomów w Sowich Trójkach (poziomy z gwiazdkami)                                       | ułatwienia                                        |
+| Dziupaki, nasiona, plony, pogoda, szybszy wzrost, ochrona przed szkodnikami, większy plecak, kózka-pomocnica w Sowiej Farmie | ułatwienia                                        |
+| poziomy kopalni, „wskrzeszenie” po omdleniu, skróty w dół, ruda, łupy, odsłanianie drabiny                                   | ułatwienia w Kopalni                              |
+| zadania i osiągnięcia Akademii za wydawanie Wypluffków; wymiana Wypluffków na piórka i odwrotnie                             | pośrednia wymiana na piórka („Kantor: nieczynne”) |
 
 Wyjątki (decyzje właściciela): miejsca 4 i 5 na półce Dziupli (za granie albo za Wypluffki); Wypluffkowy nawóz
 jakości (działa dokładnie jak Złoty nawóz, paczka po 10); narzędzia Farmy z ograniczoną liczbą użyć (50 użyć, potem
@@ -2518,18 +2519,18 @@ Zgłoszenie: „jak się za dużo dzieje na ekranie to gra laguje” (zwłaszcza
 
 Pomiar po zmianach (Chromium bez GPU w kontenerze, profil Redmi Note 10 Pro: 393 × 873 px, gęstość 2,75, CPU ×4, `node scripts/perf-bench.cjs`). „Przed” — Analiza 6, rozdz. 3 (profil 412 × 915, gęstość 2,625); w nawiasie ten sam pomiar wersji sprzed zmian na profilu Redmi. Kontener nie ma karty graficznej, więc liczby pokazują proporcje — ocenę da pomiar `?perf=1` na telefonie (`Analizy/TESTY_NA_TELEFONIE.md`, test P1):
 
-| Gra — scenariusz | Przed (×4) | Po (×4) | Uwagi |
-| --- | --- | --- | --- |
-| Sowie Ogrody — spokój | 43 | 58 (gra rysuje 30) | w spokoju gra celowo rysuje 30 klatek/s; wątek zajęty w 65% |
-| Sowie Ogrody — szybkie stukanie | 38 | 56 | ostrość 2 (automat nie musiał schodzić) |
-| Sowie Ogrody — zdarzenia i konewka | 35 | 56 | |
-| Sowie Ogrody — przesuwanie półki | 42–43 | 59 | |
-| Sowie Ogrody — wszystko naraz | 33–36 | 56 | |
-| Sowie Ogrody — Zatoka Humbaka (+ stukanie) | 24–28 | 59 | |
-| Łącz i Hoduj — pełna plansza / przeciąganie | 24 / 22 | 43 / 42 | automat: ostrość 1,5 |
-| Sowie Tory — bieg | 17 (21,5) | 38–41 | ostrość 1,5 (przed: 1); przy „Zawsze ostro” (ostrość 2) 32,6; przy ×6: 12 → 16,7, dystans w 6 s 78 → 83 m — gra nie gubi już czasu |
-| Sowia Ucieczka — bieg | 37 (44–48) | 44–49 | bez zmian w granicach rozrzutu pomiaru (miała już automat ostrości) |
-| Sowa w Chmurach — lot | 39 (46) | 47 | jw. |
+| Gra — scenariusz                            | Przed (×4) | Po (×4)            | Uwagi                                                                                                                              |
+| ------------------------------------------- | ---------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Sowie Ogrody — spokój                       | 43         | 58 (gra rysuje 30) | w spokoju gra celowo rysuje 30 klatek/s; wątek zajęty w 65%                                                                        |
+| Sowie Ogrody — szybkie stukanie             | 38         | 56                 | ostrość 2 (automat nie musiał schodzić)                                                                                            |
+| Sowie Ogrody — zdarzenia i konewka          | 35         | 56                 |                                                                                                                                    |
+| Sowie Ogrody — przesuwanie półki            | 42–43      | 59                 |                                                                                                                                    |
+| Sowie Ogrody — wszystko naraz               | 33–36      | 56                 |                                                                                                                                    |
+| Sowie Ogrody — Zatoka Humbaka (+ stukanie)  | 24–28      | 59                 |                                                                                                                                    |
+| Łącz i Hoduj — pełna plansza / przeciąganie | 24 / 22    | 43 / 42            | automat: ostrość 1,5                                                                                                               |
+| Sowie Tory — bieg                           | 17 (21,5)  | 38–41              | ostrość 1,5 (przed: 1); przy „Zawsze ostro” (ostrość 2) 32,6; przy ×6: 12 → 16,7, dystans w 6 s 78 → 83 m — gra nie gubi już czasu |
+| Sowia Ucieczka — bieg                       | 37 (44–48) | 44–49              | bez zmian w granicach rozrzutu pomiaru (miała już automat ostrości)                                                                |
+| Sowa w Chmurach — lot                       | 39 (46)    | 47                 | jw.                                                                                                                                |
 
 Wygląd bez zmian: zrzuty przed / po (Sowie Ogrody — ogród i Zatoka, Sowie Tory — 4 plansze w tej samej chwili biegu) różnią się tylko wygładzaniem krawędzi (średnio < 1 na 255) i fazą machania skrzydeł sowy.
 

@@ -223,12 +223,14 @@ test("F13 — balans ozdób: część za Dziupaki, część z wypraw, część z
     }
     if (info.source === "wypluffki") assert.equal(DECOR_BUTIK[info.butik], key);
     // Przytulność: nie więcej niż najlepsza ozdoba za Dziupaki w tym miejscu (+1 dla nagród z wypraw); ozdoby
-    // wędrowców w nowych miejscach chatki (słoiki, globus — bez ozdób za Dziupaki) — najwyżej 2.
+    // wędrowców w nowych miejscach chatki (słoiki, globus — bez ozdób za Dziupaki) — najwyżej 2, a wyjątkowa nagroda
+    // za przyjaźń w nowym miejscu chatki (pozytywka, P5c-2) — najwyżej 3.
     const cheap = Object.entries(DECOR).filter(
       ([other, entry]) => entry.slot === info.slot && decorSource(other) === "dziupaki",
     );
     const best = Math.max(0, ...cheap.map(([, entry]) => entry.cozy));
-    const limit = !cheap.length && info.source === "wedrowiec" && !info.place ? 2 : best;
+    const fresh = !cheap.length && !info.place;
+    const limit = fresh && info.source === "wedrowiec" ? 2 : fresh && info.source === "przyjazn" ? 3 : best;
     assert.ok(info.cozy <= limit + (info.source === "walka" ? 1 : 0), key);
   }
   for (const key of rewards) assert.equal(DECOR[key].source, "walka", key);

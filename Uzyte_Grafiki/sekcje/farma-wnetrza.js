@@ -136,6 +136,8 @@ const DECOR_VIEW = {
   // P5b-2: słoiki miodu na parapecie i globus na skrzyni.
   sloiki: [{ x: 2, y: 2.4 }, [3, 2.4]],
   globus: [{ x: 7.3, y: 3.2 }, [2.6, 2.4]],
+  // P5c-2: pozytywka od Świerszcza Fryderyka na prawym końcu parapetu.
+  pozytywka: [{ x: 6, y: 2.4 }, [3, 2.4]],
 };
 const DECOR_TEXT = {
   "spanie:lozko": "Łóżko z kołdrą i poduszką.",
@@ -164,6 +166,9 @@ const DECOR_TEXT = {
   "tapeta:mapa": "Błękitne ściany z mapą świata: zielone lądy, czerwone przerywane trasy i róża wiatrów.",
   "globus:swiat": "Niebieski globus z zielonymi lądami na drewnianej podstawce — stoi na wieku skrzyni.",
   "dywan:orientalny": "Bordowy dywan ze złotą bordiurą, granatowym rombem w środku i frędzlami.",
+  // P5c-2: wyjątkowa ozdoba za 10 kwiatków przyjaźni z gościem.
+  "pozytywka:sowka":
+    "Drewniana pozytywka ze złotymi okuciami, fioletową nutką i korbką; na wieczku tańczy mała sówka w różowej spódniczce.",
 };
 const SOURCE_TEXT = {
   dziupaki: "kupiona w Przytulnym Gniazdku za Dziupaki",
@@ -258,11 +263,13 @@ export const SECTION = {
           DECOR_TEXT[key] || info.name,
           key === "spanie:lozko"
             ? "Na start gry (miejsce do spania w chatce)."
-            : info.source === "przyjazn"
+            : info.source === "przyjazn" && info.slot === "spanie"
               ? `Po liście z nagrodą za ${info.hint} — gdy Sówka wybierze ją przy łóżku albo w Przytulnym Gniazdku.`
-              : info.source === "wedrowiec"
-                ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
-                : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
+              : info.source === "przyjazn"
+                ? `W chatce po liście z nagrodą za ${info.hint} (można ją schować w Przytulnym Gniazdku).`
+                : info.source === "wedrowiec"
+                  ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
+                  : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
           FARMA,
           inside(look, size, (state) => (state.decor[info.slot] = key)),
           { size: cardOf(size) },

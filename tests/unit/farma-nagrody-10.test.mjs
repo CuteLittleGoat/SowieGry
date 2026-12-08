@@ -70,16 +70,21 @@ const goat = FARM.objects.find((object) => object.kind === "helperGoat");
 
 test("P4b-2 dane: gotowe wyjątkowe nagrody mają właściciela, list za 10 kwiatków i opis; Kowadełko poza Kuźnią", () => {
   assert.deepEqual([...UNIQUE_READY].sort(), [
+    "aurora-balon",
+    "bazyli-ul",
     "dzwoneczek-magnes",
     "dzwoneczek-podwajaczka",
     "dzwoneczek-sprezynka",
     "dzwoneczek-tarcza",
     "dzwoneczek-turbo",
+    "fryderyk-pozytywka",
+    "gabrysia-gniazdo",
     "hamak-chmurka",
     "kowadelko",
     "kozka-pomocnica",
     "krysztalowy-kwiat",
     "rejs",
+    "wieslaw-wozek",
     "wozek",
     "zlota-konewka",
   ]);

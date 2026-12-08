@@ -109,7 +109,16 @@ function paint(state) {
 }
 
 test("P4b-2b dane: ozdoby z nagród mają właściciela, źródło „przyjazn”, podpowiedź i list; dzwoneczki — kolory kózek", () => {
-  assert.deepEqual(UNIQUE_DECOR, { "zlota-konewka": "konewka:zlota", "hamak-chmurka": "spanie:hamak-chmurka" });
+  assert.deepEqual(UNIQUE_DECOR, {
+    "zlota-konewka": "konewka:zlota",
+    "hamak-chmurka": "spanie:hamak-chmurka",
+    // P5c-2 — wędrowni goście (farma-wedrowcy-ozdoby-10):
+    "wieslaw-wozek": "wozek-kreta:krysztaly",
+    "bazyli-ul": "ul:zloty",
+    "aurora-balon": "balon:aurora",
+    "fryderyk-pozytywka": "pozytywka:sowka",
+    "gabrysia-gniazdo": "gniazdo:sroki",
+  });
   for (const [unique, key] of Object.entries(UNIQUE_DECOR)) {
     const info = DECOR[key];
     const who = Object.keys(FRIENDS).find((id) => FRIENDS[id].rewards[10].unique === unique);
@@ -118,7 +127,7 @@ test("P4b-2b dane: ozdoby z nagród mają właściciela, źródło „przyjazn�
     assert.equal(info.price, null, `${key}: nie do kupienia`);
     assert.ok(DECOR_SLOTS.includes(info.slot), key);
     assert.equal(rewardHint(key), info.hint);
-    assert.match(info.hint, /^10 kwiatków przyjaźni z /, key);
+    assert.match(info.hint, /^10 kwiatków przyjaźni ze? /, key);
     assert.equal(UNIQUE_REWARDS[unique], info.name, `${key}: ta sama nazwa w księdze i w Gniazdku`);
   }
   assert.equal(DECOR["konewka:zlota"].place, "farma");
@@ -141,7 +150,15 @@ test("P4b-2b dane: ozdoby z nagród mają właściciela, źródło „przyjazn�
 test("P4b-2b Gniazdko: ozdoby za przyjaźń widać od początku — bez ceny, z podpowiedzią, bez „Kup”", () => {
   const { state } = farm();
   const offers = shopOffers(state, "gniazdko").filter((offer) => DECOR[offer.key]?.source === "przyjazn");
-  assert.deepEqual(offers.map((offer) => offer.key).sort(), ["konewka:zlota", "spanie:hamak-chmurka"]);
+  assert.deepEqual(offers.map((offer) => offer.key).sort(), [
+    "balon:aurora",
+    "gniazdo:sroki",
+    "konewka:zlota",
+    "pozytywka:sowka",
+    "spanie:hamak-chmurka",
+    "ul:zloty",
+    "wozek-kreta:krysztaly",
+  ]);
   for (const offer of offers) {
     assert.equal(offer.price, null, offer.key);
     assert.equal(offer.owned, false, offer.key);

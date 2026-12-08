@@ -383,6 +383,15 @@ export function drawFarmDecor(context, scene, state) {
   // Etap 3 (P5b-2): wiatrowskaz-skrzypce od Świerszcza Fryderyka — na szczycie dachu domu.
   if (decor.wiatrowskaz === "wiatrowskaz:skrzypce" && house)
     decorArt.violinVane(context, house.x + house.w / 2, house.y + 0.14);
+  // Etap 3 (P5c-2): wyjątkowe ozdoby od wędrownych gości za 10 kwiatków — złoty ul pod płotem w prawym rogu (nad
+  // beczką), balon nad lasem, gniazdo sroki w koronie drzewa przy szklarni, wózek Kreta na dole farmy między drzewami.
+  if (decor.ul === "ul:zloty") decorArt.goldenHive(context, 20.55, scene.fenceY + 1.92);
+  if (decor.balon === "balon:aurora") decorArt.travelBalloon(context, 16.2, 2.35);
+  if (decor.gniazdo === "gniazdo:sroki") {
+    const tree = scene.trees?.find(([tx, ty]) => tx === 17 && ty === 15);
+    if (tree) decorArt.magpieNest(context, tree[0] + 0.62, tree[1] + 0.42);
+  }
+  if (decor["wozek-kreta"] === "wozek-kreta:krysztaly") decorArt.moleCart(context, 18.5, 23.88);
 }
 
 // ---------- Znaczki stanu (kropelka, iskierka, „z”) ----------

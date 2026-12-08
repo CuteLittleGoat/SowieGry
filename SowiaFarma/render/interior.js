@@ -38,6 +38,7 @@ import {
   honeyJars,
   lightString,
   minerLamp,
+  musicBox,
   rugPattern,
   wallClock,
   wallpaperPattern,
@@ -923,6 +924,8 @@ function drawHouse(context, scene, state) {
   // chatki, przed doniczkami (Bazyli).
   else if (decor.lampa === "lampa:gornicza") minerLamp(context, 2.5, 4.05);
   if (decor.sloiki === "sloiki:miod") honeyJars(context, 1.45, 2 + SILL_TOP);
+  // P5c-2: pozytywka z tańczącą sówką od Świerszcza Fryderyka — prawy koniec parapetu chatki (za doniczkami).
+  if (decor.pozytywka === "pozytywka:sowka") musicBox(context, 6.2, 2 + SILL_TOP);
   for (const object of scene.objects) {
     // Meble po ulepszeniu (gablota — etap K6) stoją dopiero, gdy ulepszenie jest gotowe.
     if (object.requires && !state.levels?.[object.requires]) continue;

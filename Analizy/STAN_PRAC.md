@@ -53,6 +53,14 @@ przyszedł i co zrobił, księga — za ile dni następne odwiedziny. W festyn n
 że nikt przez to nie traci). Po spadku przyjaźni poniżej 8 kwiatków odwiedziny czekają. Goście to te same rysunki co
 na ulicy. Następny etap: P4b-2 — wyjątkowe nagrody za 10 kwiatków (kózka-pomocnica, wózek Bartka i reszta).
 
+**2026-12-08 — Sowia Farma, przyjaźnie P5c-2: wyjątkowe ozdoby gości za 10 kwiatków.** Za pełną przyjaźń każdy
+wędrowny gość przysyła list z ozdobą, której nie da się kupić — od razu stoi w nowym miejscu, a w Przytulnym Gniazdku
+można ją schować: Kret Wiesław — Wózek Kreta z kryształami (dół farmy, między drzewami), Borsuk Bazyli — Złoty
+ul-domek z pszczołami (pod płotem w prawym rogu), Aurora — Balon podróżniczki nad farmą (nad lasem), Świerszcz
+Fryderyk — Pozytywka z tańczącą sówką (parapet w chatce, +3 Przytulności), Sroka Gabrysia — Błyszczące gniazdo sroki
+(na drzewie przy szklarni). Nowe grafiki w atlasie: 11103–11106 (farma), 12542 (chatka). Wędrowni goście (P5) są
+gotowi. Następny etap: P6 — przyjaźnie w Sowiej Akademii.
+
 **2026-12-07 — Sowia Farma, przyjaźnie P5c-1: nagrody gości za 4 / 6 / 8 kwiatków.** Wędrowni goście przysyłają
 rano listy jak mieszkańcy: za **4 kwiatki** — zniżka 10% na ich kramie (towar, koncert i ozdoby; przy cenie
 „(zamiast …)”), a Sroka Gabrysia płaci za kryształy i zamkowe skarby 10% więcej; za **6 kwiatków** gość odkłada dla

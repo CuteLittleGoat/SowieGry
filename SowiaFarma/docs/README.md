@@ -373,7 +373,8 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
   - **z Sowiego Butiku (Wypluffki)** — Gałąź ze złotymi liśćmi, Tapeta-galaktyka, Tęczowy dywan, Dach-grzybek,
     Tęczowy płotek, Skrzynka na listy — sówka, Fontanna z sówką i Girlanda świateł (opis w rozdziale „Rzeczy za
     Wypluffki”);
-  - **nagrody za przyjaźń** (od 7 grudnia 2026) — Złota konewka z kwiatkiem (od Poli) i Hamak-chmurka (od Oli); wiersz
+  - **nagrody za przyjaźń** (od 7 grudnia 2026) — Złota konewka z kwiatkiem (od Poli) i Hamak-chmurka (od Oli), a od
+    8 grudnia także wyjątkowe ozdoby od wędrownych gości (wózek Kreta, złoty ul, balon, pozytywka, gniazdo sroki); wiersz
     mówi, za co je dostać (np. „Nagroda za przyjaźń: 10 kwiatków przyjaźni z Pójdźką Polą”), a po liście — „Masz”;
   - **od wędrownych kupców** (od 7 grudnia 2026) — 11 ozdób, które kupisz za Dziupaki tylko na kramach gości na
     Placu wędrowców; wiersz mówi, u kogo ich szukać (np. „Od wędrownych kupców: na kramie Kreta Wiesława, czasem też
@@ -553,7 +554,14 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   - **8 kwiatków** — gość **przyjeżdża częściej**: gdy między wizytami jest dłuższa przerwa, czasem wpada na Plac
     wędrowców **na jeden dzień**, specjalnie dla Ciebie („tylko dziś” w Poranku, wóz w kalendarzu na ścianie). Można
     wtedy rozmawiać, dawać prezenty i robić zakupy jak zwykle;
-  - **10 kwiatków** — wyjątkową nagrodę gość jeszcze przygotowuje — **poczeka na Ciebie**, nic nie przepadnie.
+  - **10 kwiatków** — **wyjątkowa ozdoba tylko dla przyjaciół** (nie kupisz jej nigdzie). Przychodzi z listem i od
+    razu stoi na swoim miejscu; w Przytulnym Gniazdku możesz ją schować i postawić z powrotem:
+    - **Kret Wiesław — Wózek Kreta z kryształami:** drewniany wózek pełen kryształów, z latarenką i kilofem — na dole
+      farmy, między drzewami;
+    - **Borsuk Bazyli — Złoty ul-domek z pszczołami:** pod płotem w prawym rogu farmy;
+    - **Sowa-podróżniczka Aurora — Balon podróżniczki nad farmą:** balon w pastelowe pasy unosi się nad lasem za płotem;
+    - **Świerszcz Fryderyk — Pozytywka z tańczącą sówką:** na parapecie w chatce (+3 Przytulności);
+    - **Sroka Gabrysia — Błyszczące gniazdo sroki:** pełne błyskotek, w koronie drzewa przy szklarni.
 - **Księga „Przyjaciele”** ma osobną część **„Wędrowni goście”**: przy każdym widać, kiedy jest albo kiedy przyjedzie
   na plac (ikonka wozu), kwiatki, odkryte gusta i nagrodę przy następnym progu. Gościa, którego jeszcze nie spotkałaś,
   widać jako ciemny zarys z napisem „Wędrowny gość. Przyjedzie na Plac wędrowców za … dni”.

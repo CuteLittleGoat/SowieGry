@@ -539,7 +539,8 @@ const TEN_LETTERS = Object.freeze({
   ),
 });
 // Listy od wędrownych gości (etap P5a): za 2 kwiatki — list z prezentem; od P5c-1 za 4 (zniżka na kramie, `gain`),
-// 6 (odłożona ozdoba z kramu — co i gdzie stoi, dopisuje karta listu) i 8 kwiatków (wizyty „na dodatek”).
+// 6 (odłożona ozdoba z kramu — co i gdzie stoi, dopisuje karta listu) i 8 kwiatków (wizyty „na dodatek”); od P5c-2
+// za 10 kwiatków — wyjątkowa ozdoba (`UNIQUE_DECOR` w data/friends.js).
 const kramGain = (genitive, what) => `Od dziś: 10% taniej na kramie ${genitive} (${what}).`;
 const oftenGain = (name) =>
   `Od dziś: ${name} czasem wpada na Plac wędrowców na dodatkowy dzień — wypatruj w Poranku i w kalendarzu.`;
@@ -559,6 +560,10 @@ const VISITOR_LETTERS = Object.freeze({
       text: "Sówko! Będę zaglądał do Sowiogrodu częściej — czasem tylko na jeden dzień, żeby się z Tobą zobaczyć. Wypatruj wózka!",
       gain: oftenGain("Kret Wiesław"),
     }),
+    10: Object.freeze({
+      text: "Sówko! Mój stary wózek z kryształami zostawiam u Ciebie na farmie — niech świeci, kiedy jestem pod ziemią. Najlepszej przyjaciółce oddaje się to, co najcenniejsze!",
+      gain: "Wózek Kreta z kryształami stoi na dole farmy, między drzewami (ozdobę zmienisz w Przytulnym Gniazdku).",
+    }),
   }),
   bazyli: Object.freeze({
     2: Object.freeze({
@@ -574,6 +579,10 @@ const VISITOR_LETTERS = Object.freeze({
     8: Object.freeze({
       text: "Droga Sówko! Pszczoły tak tęsknią za Twoimi kwiatami, że będę przyjeżdżał częściej — czasem choć na jeden dzień. Bzzz!",
       gain: oftenGain("Borsuk Bazyli"),
+    }),
+    10: Object.freeze({
+      text: "Droga Sówko! Pszczoły same wybrały dla Ciebie złoty ul-domek. Postawiłem go przy płocie — będą zapylać Twoje kwiaty i brzęczeć Ci dzień dobry. Bzzz!",
+      gain: "Złoty ul-domek z pszczołami stoi przy płocie na farmie (ozdobę zmienisz w Przytulnym Gniazdku).",
     }),
   }),
   aurora: Object.freeze({
@@ -591,6 +600,10 @@ const VISITOR_LETTERS = Object.freeze({
       text: "Sówko! Zmieniłam trasę podróży — teraz częściej przelatuję nad Sowiogrodem i czasem wpadnę choć na jeden dzień!",
       gain: oftenGain("Sowa-podróżniczka Aurora"),
     }),
+    10: Object.freeze({
+      text: "Sówko! Mój stary balon podróżny zakotwiczyłam nad Twoją farmą. Kiedy na niego spojrzysz — pomyśl o dalekich krajach i o mnie. Ściskam skrzydłem!",
+      gain: "Balon podróżniczki nad farmą — unosi się nad lasem za płotem (ozdobę zmienisz w Przytulnym Gniazdku).",
+    }),
   }),
   fryderyk: Object.freeze({
     2: Object.freeze({
@@ -607,6 +620,10 @@ const VISITOR_LETTERS = Object.freeze({
       text: "Droga Sówko! Twoje rośliny tak pięknie słuchają, że będę grał w Sowiogrodzie częściej — czasem choć jeden dzień!",
       gain: oftenGain("Świerszcz Fryderyk"),
     }),
+    10: Object.freeze({
+      text: "Najdroższa Sówko! Zbudowałem dla Ciebie pozytywkę — kiedy gra, mała sówka tańczy na wieczku. Melodia jest o Tobie. Cyk-cyk!",
+      gain: "Pozytywka z tańczącą sówką stoi na parapecie w chatce (+3 Przytulności; zmienisz ją w Przytulnym Gniazdku).",
+    }),
   }),
   gabrysia: Object.freeze({
     2: Object.freeze({
@@ -622,6 +639,10 @@ const VISITOR_LETTERS = Object.freeze({
     8: Object.freeze({
       text: "Sówko! Będę wpadać częściej — czasem choć na jeden dzień. Muszę sprawdzać, co nowego błyszczy w Sowiogrodzie!",
       gain: oftenGain("Sroka Gabrysia"),
+    }),
+    10: Object.freeze({
+      text: "Sówko! Uwiłam dla Ciebie gniazdo z najbardziej błyszczących skarbów, jakie znalazłam. Wisi na drzewie przy szklarni — takie gniazdo dostają tylko przyjaciele!",
+      gain: "Błyszczące gniazdo sroki wisi na drzewie przy szklarni (ozdobę zmienisz w Przytulnym Gniazdku).",
     }),
   }),
 });

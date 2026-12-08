@@ -1,7 +1,7 @@
 // Sowia Farma — nagrody za przyjaźń z wędrownymi gośćmi, etap P5c-1 (Analiza 9, rozdz. 10.7): listy za 4 kwiatki
 // (zniżka 10% na kramie gościa; u Gabrysi skup o 10% drożej), za 6 (gość odkłada ozdobę ze swojego kramu — stoi od
 // razu, gdy miejsce puste; gdy Sówka ma wszystkie — prezent jak za 2) i za 8 (wizyty „na dodatek”: jeden dzień
-// w dłuższej przerwie między wizytami, nigdy w festyn, ten sam kalendarz na dwóch telefonach). Za 10 — czeka (P5c-2).
+// w dłuższej przerwie między wizytami, nigdy w festyn, ten sam kalendarz na dwóch telefonach). Za 10 — wyjątkowa ozdoba (P5c-2, farma-wedrowcy-ozdoby-10).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FESTIVAL_DAY, calendarOf } from "../../SowiaFarma/config.js";
@@ -44,7 +44,7 @@ function friendsTo(state, who, flowers) {
   return friendLetters(state);
 }
 
-test("P5c-1 listy gości za 4 / 6 / 8 kwiatków: treść bez emoji, „Od dziś” przy 4 i 8; za 10 — czeka", () => {
+test("P5c-1 listy gości za 4 / 6 / 8 kwiatków: treść bez emoji, „Od dziś” przy 4 i 8; od P5c-2 także za 10", () => {
   for (const who of VISITOR_IDS) {
     for (const need of [4, 6, 8]) {
       const letter = FRIEND_LETTERS[who][need];
@@ -61,15 +61,13 @@ test("P5c-1 listy gości za 4 / 6 / 8 kwiatków: treść bez emoji, „Od dziś�
         [4, "znizka-kram"],
         [6, "odklada"],
         [8, "czesciej"],
+        [10, "wyjatkowa"],
       ],
       who,
     );
-    assert.deepEqual(
-      rewardsDue(state).map((due) => due.id),
-      [`${who}:10`],
-    );
+    assert.deepEqual(rewardsDue(state), []);
     const cards = friendLetterCards(events);
-    assert.equal(cards.length, 4);
+    assert.equal(cards.length, 5);
     assert.match(cards[1].gain, /10%/);
     assert.match(cards[3].gain, /dodatkowy dzień/);
   }

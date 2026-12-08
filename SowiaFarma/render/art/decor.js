@@ -1,7 +1,22 @@
 // Sowia Farma — rysunki ozdób z Przytulnego Gniazdka (etap F12; uwaga właściciela z 2026-12-03: „Dodaj więcej
 // elementów customizacyjnych na farmie, szklarni i w mieście.”). Styl naklejek F3 (render/art/kit.js): ciemny kontur,
 // pastelowe kolory, białe połyski. Jednostki kafelka; (x, y) — punkt opisany przy każdej funkcji.
-import { INK, LINE, TAU, ell, fillStroke, leaf, poly, roundRect, shade, shadow, shine, star, stroke } from "./kit.js";
+import {
+  INK,
+  LINE,
+  TAU,
+  ell,
+  fillStroke,
+  leaf,
+  poly,
+  roundRect,
+  shade,
+  shadow,
+  shine,
+  stalk,
+  star,
+  stroke,
+} from "./kit.js";
 import { cloud } from "./plants.js";
 
 const WOOD = "#c98d5e";
@@ -1195,4 +1210,352 @@ export function orientalRug(context, x, y, w, h) {
   ])
     star(context, x + dx, y + dy, 0.08, 4, 0.4, "#f6e7c8", 0);
   return true;
+}
+
+// ---------- Etap 3 (P5c-2): wyjątkowe ozdoby od wędrownych gości za 10 kwiatków ----------
+
+/**
+ * Wózek Kreta z kryształami (od Kreta Wiesława; x, y — środek, dół kół): drewniana skrzynia na dwóch kołach
+ * z dyszlem, pełna kryształów, z tyłu słupek z latarenką górniczą; o koło oparty kilof.
+ */
+export function moleCart(context, x, y) {
+  shadow(context, x, y, 0.62, 0.09);
+  // Dyszel z lewej i podpórka.
+  stalk(
+    context,
+    [
+      [x - 0.42, y - 0.3],
+      [x - 0.8, y - 0.18],
+    ],
+    "#a8743f",
+    0.05,
+    LINE * 0.6,
+  );
+  roundRect(context, x - 0.82, y - 0.2, 0.06, 0.2, 0.02, "#8a5a3b", LINE * 0.5);
+  // Słupek z latarenką (z tyłu skrzyni).
+  roundRect(context, x + 0.36, y - 1.02, 0.05, 0.62, 0.02, "#8a5a3b", LINE * 0.5);
+  stroke(
+    context,
+    [
+      [x + 0.385, y - 1.0],
+      [x + 0.52, y - 1.0],
+      [x + 0.52, y - 0.94],
+    ],
+    INK,
+    0.025,
+  );
+  context.fillStyle = "rgba(255, 200, 100, 0.25)";
+  context.beginPath();
+  context.arc(x + 0.52, y - 0.82, 0.22, 0, TAU);
+  context.fill();
+  roundRect(context, x + 0.45, y - 0.94, 0.14, 0.18, 0.03, "#fff3a8", LINE * 0.6);
+  ell(context, x + 0.52, y - 0.84, 0.025, 0.04, "#ff9d4d", 0);
+  roundRect(context, x + 0.43, y - 0.97, 0.18, 0.04, 0.02, "#c9a14a", LINE * 0.5);
+  roundRect(context, x + 0.44, y - 0.77, 0.16, 0.03, 0.015, "#c9a14a", LINE * 0.5);
+  // Kryształy wystające ze skrzyni.
+  crystalCluster(context, x - 0.16, y - 0.5, 0.36);
+  crystalShard(context, x + 0.18, y - 0.5, 0.26, CRYSTALS[3], 0.35);
+  crystalShard(context, x - 0.38, y - 0.5, 0.2, CRYSTALS[2], -0.4);
+  // Skrzynia z deską i okuciami.
+  roundRect(context, x - 0.48, y - 0.56, 0.96, 0.34, 0.05, "#c98d5e", LINE * 0.8);
+  stroke(
+    context,
+    [
+      [x - 0.46, y - 0.4],
+      [x + 0.46, y - 0.4],
+    ],
+    shade("#c98d5e", -0.25),
+    0.02,
+  );
+  for (const dx of [-0.4, 0.4]) roundRect(context, x + dx - 0.03, y - 0.56, 0.06, 0.34, 0.02, "#8a93a6", LINE * 0.4);
+  shine(context, x - 0.2, y - 0.5, 0.12, 0.025, 0, 0.5);
+  // Koła.
+  for (const dx of [-0.28, 0.28]) {
+    ell(context, x + dx, y - 0.14, 0.14, 0.14, "#8a5a3b", LINE * 0.7);
+    ell(context, x + dx, y - 0.14, 0.04, 0.04, "#c9a14a", LINE * 0.4);
+  }
+  // Kilof oparty o prawe koło.
+  stalk(
+    context,
+    [
+      [x + 0.5, y - 0.02],
+      [x + 0.66, y - 0.42],
+    ],
+    "#a8743f",
+    0.035,
+    LINE * 0.5,
+  );
+  poly(
+    context,
+    [
+      [x + 0.54, y - 0.44],
+      [x + 0.66, y - 0.48],
+      [x + 0.8, y - 0.4],
+      [x + 0.66, y - 0.42],
+    ],
+    "#c9c3d3",
+    LINE * 0.5,
+  );
+  star(context, x - 0.05, y - 0.98, 0.06, 4, 0.35, "#ffffff", LINE * 0.4);
+}
+
+/**
+ * Złoty ul-domek z pszczołami (od Borsuka Bazylego; x, y — środek, dół nóżek): złoty domek na drewnianych nóżkach,
+ * miodowy daszek, okrągły wylot z deseczką, plaster miodu na ścianie, trzy pszczółki dookoła.
+ */
+export function goldenHive(context, x, y) {
+  const gold = "#f4c542";
+  shadow(context, x, y, 0.36, 0.07);
+  for (const dx of [-0.2, 0.2]) roundRect(context, x + dx - 0.035, y - 0.2, 0.07, 0.2, 0.02, "#8a5a3b", LINE * 0.5);
+  roundRect(context, x - 0.3, y - 0.24, 0.6, 0.06, 0.02, "#a8743f", LINE * 0.6);
+  // Korpus z paskami.
+  roundRect(context, x - 0.26, y - 0.62, 0.52, 0.4, 0.05, gold, LINE * 0.8);
+  for (const dy of [-0.5, -0.38])
+    stroke(
+      context,
+      [
+        [x - 0.24, y + dy],
+        [x + 0.24, y + dy],
+      ],
+      shade(gold, -0.2),
+      0.02,
+    );
+  // Daszek.
+  poly(
+    context,
+    [
+      [x - 0.36, y - 0.6],
+      [x, y - 0.86],
+      [x + 0.36, y - 0.6],
+    ],
+    "#e0a92e",
+    LINE * 0.8,
+  );
+  ell(context, x, y - 0.88, 0.04, 0.04, gold, LINE * 0.5);
+  // Wylot z deseczką.
+  ell(context, x, y - 0.32, 0.06, 0.045, INK, 0);
+  roundRect(context, x - 0.11, y - 0.28, 0.22, 0.04, 0.02, "#c98d5e", LINE * 0.5);
+  // Plaster miodu (sześciokąt) nad wylotem.
+  context.beginPath();
+  for (let index = 0; index < 6; index += 1) {
+    const angle = (index / 6) * TAU;
+    context.lineTo(x + Math.cos(angle) * 0.07, y - 0.5 + Math.sin(angle) * 0.07);
+  }
+  context.closePath();
+  fillStroke(context, "#fff3a8", LINE * 0.5);
+  shine(context, x - 0.16, y - 0.56, 0.05, 0.1, 0, 0.6);
+  bee(context, x - 0.38, y - 0.82, 0.05);
+  bee(context, x + 0.4, y - 0.66, 0.05);
+  bee(context, x + 0.18, y - 1.0, 0.045);
+}
+
+/**
+ * Balon podróżniczki (od Sowy-podróżniczki Aurory; x, y — dół kosza): powłoka w pastelowe pasy (lila, krem, błękit),
+ * linki, wiklinowy kosz z workami z piaskiem i chorągiewką; unosi się nad lasem.
+ */
+export function travelBalloon(context, x, y) {
+  const top = y - 1.5;
+  const envelope = () => {
+    context.beginPath();
+    context.moveTo(x - 0.16, y - 0.6);
+    context.bezierCurveTo(x - 0.62, top + 0.55, x - 0.6, top - 0.05, x, top - 0.05);
+    context.bezierCurveTo(x + 0.6, top - 0.05, x + 0.62, top + 0.55, x + 0.16, y - 0.6);
+    context.closePath();
+  };
+  // Linki.
+  for (const [from, to] of [
+    [-0.16, -0.16],
+    [0.16, 0.16],
+  ])
+    stroke(
+      context,
+      [
+        [x + from, y - 0.6],
+        [x + to * 1.1, y - 0.26],
+      ],
+      INK,
+      0.02,
+    );
+  // Pasy powłoki (przycięte do jej kształtu).
+  envelope();
+  context.save();
+  context.clip();
+  const stripes = ["#b48ce0", "#fffaf2", "#8fd3ff", "#fffaf2", "#b48ce0"];
+  stripes.forEach((color, index) => {
+    context.fillStyle = color;
+    context.fillRect(x - 0.62 + index * 0.248, top - 0.1, 0.25, 1.2);
+  });
+  context.restore();
+  envelope();
+  fillStroke(context, null, LINE * 0.9);
+  roundRect(context, x - 0.17, y - 0.64, 0.34, 0.06, 0.02, "#c9a14a", LINE * 0.5);
+  shine(context, x - 0.3, top + 0.35, 0.07, 0.2, 0.2, 0.6);
+  // Kosz z workami.
+  roundRect(context, x - 0.2, y - 0.28, 0.4, 0.28, 0.05, "#c98d5e", LINE * 0.8);
+  for (const dy of [-0.19, -0.1])
+    stroke(
+      context,
+      [
+        [x - 0.18, y + dy],
+        [x + 0.18, y + dy],
+      ],
+      shade("#c98d5e", -0.25),
+      0.018,
+    );
+  for (const dx of [-0.22, 0.22]) ell(context, x + dx, y - 0.12, 0.05, 0.065, "#e8d2a8", LINE * 0.5);
+  // Chorągiewka.
+  stroke(
+    context,
+    [
+      [x + 0.14, y - 0.28],
+      [x + 0.14, y - 0.48],
+    ],
+    INK,
+    0.02,
+  );
+  poly(
+    context,
+    [
+      [x + 0.14, y - 0.48],
+      [x + 0.3, y - 0.43],
+      [x + 0.14, y - 0.38],
+    ],
+    "#e8465a",
+    LINE * 0.4,
+  );
+}
+
+/**
+ * Pozytywka z tańczącą sówką (od Świerszcza Fryderyka; x — środek, y — deska, na której stoi): drewniana skrzyneczka
+ * ze złotymi okuciami i nutką z przodu, korbka z boku, na wieczku obrotowa podstawka i mała sówka w różowej spódniczce.
+ */
+export function musicBox(context, x, y) {
+  shadow(context, x, y, 0.26, 0.04);
+  roundRect(context, x - 0.24, y - 0.24, 0.48, 0.24, 0.04, "#c98d5e", LINE * 0.7);
+  roundRect(context, x - 0.26, y - 0.28, 0.52, 0.06, 0.03, "#a8743f", LINE * 0.6);
+  for (const dx of [-0.2, 0.2]) roundRect(context, x + dx - 0.025, y - 0.24, 0.05, 0.24, 0.015, "#f4c542", LINE * 0.3);
+  // Nutka z przodu.
+  ell(context, x - 0.02, y - 0.08, 0.035, 0.028, "#9b6ddb", LINE * 0.3, -0.3);
+  stroke(
+    context,
+    [
+      [x + 0.01, y - 0.09],
+      [x + 0.01, y - 0.19],
+      [x + 0.06, y - 0.16],
+    ],
+    "#9b6ddb",
+    0.018,
+  );
+  // Korbka z prawej.
+  stroke(
+    context,
+    [
+      [x + 0.24, y - 0.12],
+      [x + 0.32, y - 0.12],
+      [x + 0.32, y - 0.04],
+    ],
+    INK,
+    0.025,
+  );
+  ell(context, x + 0.32, y - 0.03, 0.025, 0.025, "#f4c542", LINE * 0.3);
+  // Podstawka i sówka-baletnica.
+  ell(context, x, y - 0.3, 0.09, 0.025, "#f4c542", LINE * 0.4);
+  stroke(
+    context,
+    [
+      [x, y - 0.3],
+      [x, y - 0.36],
+    ],
+    INK,
+    0.02,
+  );
+  ell(context, x, y - 0.37, 0.1, 0.03, "#ffc2d2", LINE * 0.4);
+  ell(context, x, y - 0.45, 0.065, 0.08, "#b07a52", LINE * 0.5);
+  ell(context, x, y - 0.43, 0.035, 0.045, "#f6e7c8", 0);
+  for (const dx of [-0.025, 0.025]) {
+    ell(context, x + dx, y - 0.49, 0.018, 0.018, "#fffaf2", LINE * 0.3);
+    ell(context, x + dx, y - 0.49, 0.007, 0.007, INK, 0);
+  }
+  poly(
+    context,
+    [
+      [x - 0.01, y - 0.465],
+      [x + 0.01, y - 0.465],
+      [x, y - 0.45],
+    ],
+    "#f59e3b",
+    0,
+  );
+  // Skrzydełka w górę (taniec) i nutki w powietrzu.
+  for (const side of [-1, 1]) ell(context, x + side * 0.08, y - 0.5, 0.03, 0.05, "#b07a52", LINE * 0.4, side * 0.6);
+  for (const [dx, dy] of [
+    [-0.2, -0.46],
+    [0.2, -0.56],
+  ]) {
+    ell(context, x + dx, y + dy, 0.025, 0.02, "#9b6ddb", 0, -0.3);
+    stroke(
+      context,
+      [
+        [x + dx + 0.02, y + dy],
+        [x + dx + 0.02, y + dy - 0.07],
+      ],
+      "#9b6ddb",
+      0.012,
+    );
+  }
+  shine(context, x - 0.14, y - 0.2, 0.06, 0.02, 0, 0.5);
+}
+
+/**
+ * Błyszczące gniazdo sroki (od Sroki Gabrysi; x, y — środek, dół gniazda): gniazdo z gałązek w koronie drzewa,
+ * w środku skarby — kryształek, złota moneta, fioletowy pierścionek, czerwony koralik — i białe iskierki.
+ */
+export function magpieNest(context, x, y) {
+  // Skarby (za przednią ścianką).
+  crystalShard(context, x - 0.08, y - 0.14, 0.16, CRYSTALS[0], -0.3);
+  ell(context, x + 0.07, y - 0.15, 0.05, 0.05, "#f4c542", LINE * 0.5);
+  ell(context, x + 0.07, y - 0.15, 0.02, 0.02, shade("#f4c542", -0.2), 0);
+  ell(context, x + 0.16, y - 0.13, 0.04, 0.04, null, LINE * 0.4);
+  ell(context, x + 0.16, y - 0.13, 0.04, 0.04, null, 0);
+  context.lineWidth = 0.02;
+  context.strokeStyle = "#c6a6ff";
+  context.stroke();
+  ell(context, x - 0.17, y - 0.12, 0.03, 0.03, "#e8465a", LINE * 0.4);
+  // Miseczka z gałązek.
+  context.beginPath();
+  context.moveTo(x - 0.27, y - 0.13);
+  context.quadraticCurveTo(x - 0.26, y + 0.02, x, y);
+  context.quadraticCurveTo(x + 0.26, y + 0.02, x + 0.27, y - 0.13);
+  context.closePath();
+  fillStroke(context, "#a8743f", LINE * 0.7);
+  for (const [x0, y0, x1, y1] of [
+    [-0.24, -0.1, 0.1, -0.04],
+    [-0.12, -0.03, 0.24, -0.09],
+    [-0.2, -0.06, 0.18, -0.02],
+  ])
+    stroke(
+      context,
+      [
+        [x + x0, y + y0],
+        [x + x1, y + y1],
+      ],
+      shade("#a8743f", -0.3),
+      0.015,
+    );
+  // Wystające gałązki.
+  for (const [dx, dy, ex, ey] of [
+    [-0.26, -0.12, -0.34, -0.18],
+    [0.26, -0.12, 0.34, -0.2],
+  ])
+    stroke(
+      context,
+      [
+        [x + dx, y + dy],
+        [x + ex, y + ey],
+      ],
+      "#8a5a3b",
+      0.02,
+    );
+  star(context, x - 0.02, y - 0.3, 0.05, 4, 0.35, "#ffffff", LINE * 0.4);
+  star(context, x + 0.22, y - 0.25, 0.035, 4, 0.35, "#ffffff", LINE * 0.3);
 }

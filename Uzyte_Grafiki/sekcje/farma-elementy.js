@@ -350,6 +350,27 @@ const DECOR_VIEW = {
     {},
     TOWN,
   ],
+  // Etap 3 (P5c-2): wyjątkowe ozdoby od wędrownych gości za 10 kwiatków.
+  "wozek-kreta:krysztaly": [
+    "Drewniany wózek na dwóch kołach pełen kryształów, z latarenką górniczą na słupku i kilofem — na dole farmy między drzewami.",
+    { x: 18.5, y: 23.3 },
+    [3.6, 3],
+  ],
+  "ul:zloty": [
+    "Złoty ul-domek na drewnianych nóżkach z miodowym daszkiem, plastrem miodu i pszczółkami — pod płotem w prawym rogu farmy.",
+    { x: 20.3, y: 4.4 },
+    [3.6, 3],
+  ],
+  "balon:aurora": [
+    "Balon w pastelowe pasy (lila, krem, błękit) z wiklinowym koszem, workami z piaskiem i czerwoną chorągiewką — nad lasem za płotem.",
+    { x: 16.2, y: 1.6 },
+    [4, 3.6],
+  ],
+  "gniazdo:sroki": [
+    "Gniazdo z gałązek w koronie drzewa przy szklarni, a w nim kryształek, złota moneta, pierścionek, czerwony koralik i iskierki.",
+    { x: 17.6, y: 15.3 },
+    [3, 2.6],
+  ],
 };
 
 const PLACE_GROUPS = [

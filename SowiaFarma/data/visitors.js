@@ -183,7 +183,7 @@ export const VISITOR_REWARD_TEXT = Object.freeze({
   czesciej: "Przyjeżdża do Sowiogrodu częściej",
 });
 export const VISITOR_UNIQUE_REWARDS = Object.freeze({
-  "wieslaw-wozek": "Wózek z kryształami na farmie",
+  "wieslaw-wozek": "Wózek Kreta z kryształami",
   "bazyli-ul": "Złoty ul-domek z pszczołami",
   "aurora-balon": "Balon podróżniczki nad farmą",
   "fryderyk-pozytywka": "Pozytywka z tańczącą sówką",

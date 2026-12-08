@@ -84,6 +84,12 @@ export const UNIQUE_READY = Object.freeze([
   // P4b-2c — rośliny:
   "rejs",
   "krysztalowy-kwiat",
+  // P5c-2 — ozdoby wędrownych gości:
+  "wieslaw-wozek",
+  "bazyli-ul",
+  "aurora-balon",
+  "fryderyk-pozytywka",
+  "gabrysia-gniazdo",
 ]);
 // Kózka-pomocnica (nagroda Klementyny): co rano zbiera dojrzałe plony z najwyżej `beds` grządek pola do skrzyni w domu.
 export const HELPER_GOAT = Object.freeze({ beds: 6 });
@@ -100,6 +106,12 @@ export const UNIQUE_PLANTS = Object.freeze({
 export const UNIQUE_DECOR = Object.freeze({
   "zlota-konewka": "konewka:zlota",
   "hamak-chmurka": "spanie:hamak-chmurka",
+  // P5c-2 — wędrowni goście (stoją od razu, gdy miejsce puste):
+  "wieslaw-wozek": "wozek-kreta:krysztaly",
+  "bazyli-ul": "ul:zloty",
+  "aurora-balon": "balon:aurora",
+  "fryderyk-pozytywka": "pozytywka:sowka",
+  "gabrysia-gniazdo": "gniazdo:sroki",
 });
 // Dzwoneczki kózek (P4b-2b): kolor jak dodatek kózki (Sowi Butik — sprężynka, tarcza, magnes, turbo, podwajaczka).
 // Wiszą girlandą pod okapem domu na farmie, w kolejności kózek z katalogu (GOAT_IDS); zostają na zawsze.

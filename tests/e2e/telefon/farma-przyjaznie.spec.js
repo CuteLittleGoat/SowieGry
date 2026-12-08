@@ -1109,3 +1109,60 @@ test("nagrody gości P5c-1: listy za 4 / 6 / 8 kwiatków, odłożona ozdoba, zni
   expect(saved.decor.lawka).toBe("lawka:krysztalowa");
   expect(errors).toEqual([]);
 });
+
+test("wyjątkowe ozdoby gości P5c-2: listy za 10 kwiatków — pozytywka w chatce i złoty ul na farmie, Gniazdko, księga, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(40);
+    F.setDay(10);
+    for (const id of ["fryderyk", "bazyli"]) F.befriend(id, 50);
+    F.setPests({ pigeons: [], boars: null });
+  });
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator('[data-friend-letter="fryderyk:10"] .farma-letter-gain')).toHaveText(
+    "Pozytywka z tańczącą sówką stoi na parapecie w chatce (+3 Przytulności; zmienisz ją w Przytulnym Gniazdku).",
+  );
+  await expect(sheet.locator('[data-friend-letter="bazyli:10"] .farma-letter-gain')).toContainText(
+    "Złoty ul-domek z pszczołami stoi przy płocie na farmie",
+  );
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.decor.pozytywka).toBe("pozytywka:sowka");
+  expect(after.decor.ul).toBe("ul:zloty");
+  expect(after.decor.owned).toEqual(expect.arrayContaining(["pozytywka:sowka", "ul:zloty"]));
+
+  // Gniazdko: „Masz · nagroda za przyjaźń” i „Zdejmij”; ozdoba Aurory — podpowiedź, bez przycisku.
+  expect(await farm(page, () => window.SowiaFarma.shop("gniazdko"))).toBe(true);
+  const box = sheet.locator('.farma-item:has([data-buy="pozytywka:sowka"])');
+  await expect(box).toContainText("Masz · nagroda za przyjaźń");
+  await expect(box.locator('[data-buy="pozytywka:sowka"]')).toHaveText("Zdejmij");
+  const balloon = sheet.locator(".farma-item", { hasText: "Balon podróżniczki nad farmą" });
+  await expect(balloon).toContainText("10 kwiatków przyjaźni z Sową-podróżniczką Aurorą");
+  await expect(balloon.locator("button")).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Księga i zapis w bazie.
+  expect(await farm(page, () => window.SowiaFarma.friendsBook())).toBe(true);
+  await expect(sheet.locator('[data-friend="fryderyk"] .farma-friend-perks')).toContainText(
+    "Pozytywka z tańczącą sówką",
+  );
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).decor?.pozytywka : null;
+    })
+    .toBe("pozytywka:sowka");
+  const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
+  expect(saved.decor.ul).toBe("ul:zloty");
+  expect(saved.friends.bazyli.got).toContain("bazyli:10");
+  expect(errors).toEqual([]);
+});
