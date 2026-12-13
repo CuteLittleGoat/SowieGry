@@ -2240,7 +2240,11 @@ Kryształowy kwiat 10580–10585; 1493 — po wędrownych gościach: portrety go
 12537–12541, ikonka obrazka w ramce 14514; 1512 — po wyjątkowych ozdobach gości za 10 kwiatków: Wózek Kreta 11103,
 Złoty ul-domek 11104, Balon podróżniczki 11105, Błyszczące gniazdo sroki 11106, Pozytywka z tańczącą sówką 12542;
 1514 — po przyjaźniach w Sowiej Akademii: ikonki osiągnięć Dusza towarzystwa 2176 i Przyjaciółka całego miasteczka 2177;
-1515 — po skórce „Duszek” w prześcieradle (2026-12-13): nowy rysunek pod tym samym ID 2149 i kafelek duszka 2178):
+1515 — po skórce „Duszek” w prześcieradle (2026-12-13): nowy rysunek pod tym samym ID 2149 i kafelek duszka 2178
+(miniaturka przerysowana tego samego dnia jako Sówka w prześcieradle — to samo ID); 1538 — po Sowim Drzewku (P8,
+2026-12-13): ikonka osiągnięcia Rozłożyste drzewko 2179, drzewko w chatce w 5 etapach wzrostu i ze złotym listkiem
+12543–12548, ikonki okna drzewka (listek, drzewko, 5 gałęzi, pąk gotowy i zamknięty, 7 rozwiniętych pąków)
+14515–14530):
 
 | `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                                                                                                                           |
 | ---------------- | ------------------------------------ | ----------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -3,6 +3,10 @@
 import { DECOR } from "../../SowiaFarma/data/items.js";
 import { FOSSIL_IDS } from "../../SowiaFarma/data/mine.js";
 import { greenhouseScene, houseScene } from "../../SowiaFarma/data/scenes.js";
+import { PEOPLE_IDS, PETALS_PER_FLOWER } from "../../SowiaFarma/data/friends.js";
+import { BUD_IDS } from "../../SowiaFarma/data/tree.js";
+import { befriend } from "../../SowiaFarma/sim/friends.js";
+import { openBud } from "../../SowiaFarma/sim/tree.js";
 import { item } from "../kit.js";
 import { DAY, FARMA, farmState, farmaScene } from "./farma-kit.js";
 
@@ -25,6 +29,59 @@ const cardOf = (size, scale = 60) => [Math.round(size[0] * scale), Math.round(si
 
 const object = (id) => HOUSE.objects.find((entry) => entry.id === id);
 const centerOf = (entry, dy = 0.3) => ({ x: entry.x + (entry.w || 1) / 2, y: entry.y + (entry.h || 1) / 2 + dy - 0.5 });
+
+/**
+ * Sowie Drzewko (P8): `friends` osób z 10 kwiatkami (po 5 listków), potem pąki rozwijane po kolei, póki się da
+ * (`open: false` — bez pąków, ze złotym listkiem „pąk czeka”).
+ */
+const growTree =
+  (friends, open = true) =>
+  (state) => {
+    for (const id of PEOPLE_IDS.slice(0, friends)) befriend(state, id, 10 * PETALS_PER_FLOWER, "atlas");
+    if (!open) return;
+    let opened = true;
+    while (opened) {
+      opened = false;
+      for (const id of BUD_IDS) if (openBud(state, id).ok) opened = true;
+    }
+  };
+const TREE_STAGES_VIEW = [
+  [
+    "sadzonka",
+    "Sowie Drzewko — sadzonka",
+    "Mała sadzonka z dwoma listkami w terakotowej doniczce.",
+    "W chatce, zanim Sówka dostanie pierwszy listek przyjaźni.",
+    0,
+  ],
+  [
+    "male",
+    "Sowie Drzewko — małe",
+    "Małe drzewko z okrągłą koroną i kilkoma kwiatkami rozwiniętych pąków.",
+    "W chatce od 1 do 9 listków (tu: 5 listków, wszystkie w pąkach).",
+    1,
+  ],
+  [
+    "srednie",
+    "Sowie Drzewko — średnie",
+    "Drzewko z większą koroną, bocznymi gałązkami i kwiatkami w kolorach gałęzi.",
+    "W chatce od 10 do 24 listków (tu: 15).",
+    3,
+  ],
+  [
+    "duze",
+    "Sowie Drzewko — duże",
+    "Duże drzewko z bujną koroną pełną kolorowych kwiatków.",
+    "W chatce od 25 do 44 listków (tu: 30).",
+    6,
+  ],
+  [
+    "rozlozyste",
+    "Sowie Drzewko — rozłożyste",
+    "Rozłożyste drzewo z szeroką koroną i kwiatkami wszystkich 28 pąków.",
+    "W chatce od 45 listków (tu: 85 — wszystkie przyjaźnie, całe drzewko rozwinięte).",
+    17,
+  ],
+];
 
 const THINGS = [
   [
@@ -198,6 +255,34 @@ export const SECTION = {
       items: THINGS.map(([key, name, what, when, look, size]) =>
         item(`farma:dom:${key}`, name, what, when, FARMA, inside(look, size), { size: cardOf(size) }),
       ),
+    },
+    {
+      title: "Sowie Drzewko",
+      note: "Drzewko w doniczce w prawym kącie chatki rośnie z listkami przyjaźni; kwiatek na koronie to rozwinięty pąk w kolorze gałęzi (korzenie — różowy, pień — pomarańczowy, konary klas — błękitny, lawendowy i miętowy, korona — złoty, farma — biały).",
+      items: [
+        ...TREE_STAGES_VIEW.map(([key, name, what, when, friends]) =>
+          item(
+            `farma:dom:drzewko-${key}`,
+            name,
+            what,
+            when,
+            FARMA,
+            inside({ x: 7.5, y: 5.75 }, [2.4, 2.8], growTree(friends)),
+            {
+              size: cardOf([2.4, 2.8]),
+            },
+          ),
+        ),
+        item(
+          "farma:dom:drzewko-zloty-listek",
+          "Sowie Drzewko ze złotym listkiem",
+          "Drzewko ze złotym listkiem i iskierką nad koroną.",
+          "W chatce, gdy są wolne listki i jakiś pąk można rozwinąć (tu: 15 listków, żaden pąk jeszcze nie rozwinięty).",
+          FARMA,
+          inside({ x: 7.5, y: 5.75 }, [2.4, 2.8], growTree(3, false)),
+          { size: cardOf([2.4, 2.8]) },
+        ),
+      ],
     },
     {
       title: "Kalendarz",

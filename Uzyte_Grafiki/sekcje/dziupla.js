@@ -110,6 +110,8 @@ const ACHIEVEMENT_WHAT = Object.freeze({
   "dusza-towarzystwa": "Trzy kwiatki przyjaźni — lawendowy, błękitny i różowy — na zielonych łodyżkach z listkiem.",
   "przyjaciolka-miasteczka":
     "Domek z czerwonym dachem, okienkiem i różowym serduszkiem na drzwiach, obok różowy kwiatek.",
+  "rozlozyste-drzewko":
+    "Sowie Drzewko z szeroką koroną z trzech kul liści i trzema kwiatkami pąków (różowym, złotym i błękitnym), w terakotowej doniczce.",
 });
 
 export const SECTION = {
@@ -368,7 +370,7 @@ export const SECTION = {
         item(
           "dziupla:skorka:duszek:kafelek",
           "Kafelek skórki „Duszek”",
-          "Mały duszek: Sówka w prześcieradle z czubkami uszek, dziurami na oczy, skrzydełkami z boków i paluszkami spod falistego brzegu.",
+          "Mały duszek: Sówka w prześcieradle z fałdami i falistym brzegiem, ciemnymi dziurami na oczy, skrzydłami wystającymi przez rozcięcia po bokach i paluszkami spod brzegu.",
           "Na kafelku skórki „Duszek” w Sowim Butiku i w Szafie (inne skórki mają tam główkę sowy w swoich kolorach).",
           ["Sowi Butik", "Sowia Dziupla"],
           svg(ghostSwatch("atlas")),

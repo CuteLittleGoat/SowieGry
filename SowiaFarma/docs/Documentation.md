@@ -5701,8 +5701,12 @@ obrazek + tekst, pełna szerokość, ramka 3 px `#cfe9c1`, zaokrąglenie 16 px, 
 - Pąki działają od razu po rozwinięciu (na najbliższej wyprawie) — rysunek drzewka to kwiatki na koronie, nie
   osobne liście i kwiaty dla każdego pąka.
 - Listek w liście to dopisek pod listem z nagrodą (nie osobny list), bo każdy list przychodzi za próg przyjaźni.
-- Atlas grafik (drzewko, ikonki arkusza, ikonka osiągnięcia) — osobnym commitem po wypchnięciu P8 (zasada 13);
-  do tego czasu grupa ikonek osiągnięć w atlasie pokazuje tylko ikonki z opisem (`ACHIEVEMENT_WHAT`).
+- Atlas grafik (drzewko, ikonki arkusza, ikonka osiągnięcia) — osobnym commitem po wypchnięciu P8 (zasada 13):
+  dział „Sowia Farma — wnętrza”, grupa „Sowie Drzewko” (12543–12548: sadzonka, małe, średnie, duże i rozłożyste
+  drzewko — wycinki prawdziwej sceny chatki z przyjaźniami 0 / 1 / 3 / 6 / 17 osób na 10 kwiatków i pąkami rozwijanymi
+  po kolei, póki się da — oraz drzewko ze złotym listkiem: 3 przyjaźnie bez pąków), dział „Sowia Farma — ikonki
+  przyjaźni”, grupa „Sowie Drzewko — ikonki” (14515–14530) i ikonka osiągnięcia 2179 w dziale „Dziupla, menu
+  i Butik”. Grupa ikonek osiągnięć w atlasie pokazuje tylko ikonki z opisem (`ACHIEVEMENT_WHAT`).
 
 ## 10. Style (`style.css`)
 

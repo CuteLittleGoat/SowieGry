@@ -17,6 +17,8 @@ import {
   smileIcon,
   wagonIcon,
 } from "../../SowiaFarma/ui/friend-icons.js";
+import { BRANCHES, BRANCH_IDS } from "../../SowiaFarma/data/tree.js";
+import { BRANCH_ICON_IDS, branchIcon, budIcon, leafIcon, treeIcon } from "../../SowiaFarma/ui/tree-icons.js";
 import { drawSvg, fill, item } from "../kit.js";
 import { FARMA } from "./farma-kit.js";
 
@@ -122,6 +124,22 @@ const ICONS = [
   ],
 ];
 
+// Sowie Drzewko (P8): nazwy zakładek gałęzi i opisy ich ikonek.
+const BRANCH_TAB_NAMES = Object.freeze({
+  korzenie: "Korzenie",
+  pien: "Pień",
+  konary: "Konary",
+  korona: "Korona",
+  farma: "Farma",
+});
+const BRANCH_ICON_WHAT = Object.freeze({
+  korzenie: "Kawałek ziemi z jasnymi korzonkami, nad nim kępka trawy.",
+  pien: "Kawałek pnia ze słojami na przekroju i zielonym listkiem.",
+  konary: "Rozwidlona gałąź z trzema listkami w kolorach klas (błękitny, lawendowy, miętowy).",
+  korona: "Okrągła zielona korona drzewa ze złotą gwiazdką-skarbem na pniu.",
+  farma: "Błękitna konewka z zielonym kiełkiem.",
+});
+
 export const SECTION = {
   id: "farma-przyjazn",
   title: "Sowia Farma — ikonki przyjaźni",
@@ -175,6 +193,70 @@ export const SECTION = {
       items: ICONS.map(([key, name, what, when, text]) =>
         item(`farma:przyjazn:${key}`, name, what, when, FARMA, svg(text), { size: CARD }),
       ),
+    },
+    {
+      title: "Sowie Drzewko — ikonki",
+      note: "Ikonki okna Sowiego Drzewka (stuknięcie drzewka w chatce albo przycisk w Przedsionku kopalni), listów i Przedsionka.",
+      items: [
+        item(
+          "farma:drzewko:listek",
+          "Listek przyjaźni",
+          "Zielony listek z nerwem i ogonkiem.",
+          "W liście przyjaciela za próg przyjaźni („Za naszą przyjaźń — listek do Twojego Sowiego Drzewka!”) i przy koszcie pąka w oknie drzewka.",
+          FARMA,
+          svg(leafIcon()),
+          { size: CARD },
+        ),
+        item(
+          "farma:drzewko:drzewko",
+          "Sowie Drzewko (ikonka)",
+          "Drzewko z koroną z trzech kul, kwiatkami różowym, złotym i błękitnym, w terakotowej doniczce.",
+          "Na górze okna Sowiego Drzewka i na przycisku „Sowie Drzewko” w Przedsionku kopalni.",
+          FARMA,
+          svg(treeIcon()),
+          { size: CARD },
+        ),
+        ...BRANCH_ICON_IDS.map((id) =>
+          item(
+            `farma:drzewko:galaz-${id}`,
+            `Gałąź: ${BRANCH_TAB_NAMES[id]}`,
+            BRANCH_ICON_WHAT[id],
+            `Na zakładce „${BRANCH_TAB_NAMES[id]}” w oknie Sowiego Drzewka.`,
+            FARMA,
+            svg(branchIcon(id)),
+            { size: CARD },
+          ),
+        ),
+        item(
+          "farma:drzewko:pak-gotowy",
+          "Pąk do rozwinięcia",
+          "Zielony pąk na łodyżce ze złotą iskierką.",
+          "Przy pąku, który można teraz rozwinąć (przycisk „Rozwiń”).",
+          FARMA,
+          svg(budIcon("ready")),
+          { size: CARD },
+        ),
+        item(
+          "farma:drzewko:pak-zamkniety",
+          "Pąk zamknięty",
+          "Blady pąk z przerywanym konturem i małą kłódką.",
+          "Przy pąku, którego jeszcze nie da się rozwinąć (najpierw inny pąk, przyjaźń albo za mało listków).",
+          FARMA,
+          svg(budIcon("locked")),
+          { size: CARD },
+        ),
+        ...BRANCH_IDS.map((id) =>
+          item(
+            `farma:drzewko:pak-${id}`,
+            `Rozwinięty pąk: ${BRANCHES[id].name}`,
+            "Kwiatek z pięciu płatków w kolorze gałęzi i żółtym środkiem, na łodyżce.",
+            `Przy rozwiniętym pąku gałęzi „${BRANCHES[id].name}” w oknie Sowiego Drzewka.`,
+            FARMA,
+            svg(budIcon("open", id)),
+            { size: CARD },
+          ),
+        ),
+      ],
     },
   ],
 };

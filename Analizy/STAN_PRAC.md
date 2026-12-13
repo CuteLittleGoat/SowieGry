@@ -70,9 +70,9 @@ zakładki gałęzi (Korzenie, Pień, Konary, Korona, Farma) z dymkami opiekunów
 gdy pąk jest zamknięty („Najpierw: …”, „Otworzy go przyjaźń: …”), oraz „Przesadź” (za darmo, poza wyprawą).
 W Przedsionku kopalni jest przycisk „Sowie Drzewko” (ile pąków działa wybraną klasą, wolne listki), a w opisie
 zestawu klasy widać premię, np. pół serduszka. Listy przyjaciół za progi przyjaźni mają dopisek z listkiem.
-W Sowiej Akademii nowe osiągnięcie „Rozłożyste drzewko” (pąki za 20 listków, rysowana ikonka). Atlas grafik
-(drzewko, ikonki okna, ikonka osiągnięcia) uzupełnię osobno po wypchnięciu. Następny etap: P9 — ikonki Farmy bez
-emoji.
+W Sowiej Akademii nowe osiągnięcie „Rozłożyste drzewko” (pąki za 20 listków, rysowana ikonka). Nowe grafiki
+w atlasie (dopisane osobno, po wypchnięciu): 2179 (ikonka osiągnięcia), 12543–12548 (drzewko w chatce: 5 etapów
+i złoty listek), 14515–14530 (ikonki okna drzewka). Następny etap: P9 — ikonki Farmy bez emoji.
 
 **2026-12-08 — Sowia Farma, przyjaźnie P7: Sowie Drzewko — logika** (bez widocznej zmiany w grze — drzewko stanie
 w Sowim Domu w P8). Gotowe „pod spodem”: 7 gałęzi i 28 pąków (Korzenie — Klementyna, Pień — Bogna, konary trzech
