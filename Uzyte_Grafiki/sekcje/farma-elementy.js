@@ -583,6 +583,13 @@ export const SECTION = {
           { kind: "barrel" },
         ],
         [
+          "powieksz",
+          "Tabliczka „Powiększ”",
+          "Drewniana tabliczka na paliku: zielone kółko z białym plusem i ciemne strzałki w prawo i w górę (tak rośnie pole).",
+          "Na farmie między ogrodem a polem, tuż nad ścieżką (od 13 grudnia 2026) — stuknięcie otwiera okno rozbudowy pola i ogrodu z zadaniami Bartka. Ta sama tabliczka stoi w szklarni przy drzwiach (rozbudowa szklarni).",
+          { kind: "expandSign" },
+        ],
+        [
           "drogowskaz",
           "Drogowskaz do Sowiogrodu",
           "Drewniany drogowskaz ze strzałką.",

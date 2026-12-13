@@ -112,6 +112,12 @@ const ACHIEVEMENT_WHAT = Object.freeze({
     "Domek z czerwonym dachem, okienkiem i różowym serduszkiem na drzwiach, obok różowy kwiatek.",
   "rozlozyste-drzewko":
     "Sowie Drzewko z szeroką koroną z trzech kul liści i trzema kwiatkami pąków (różowym, złotym i błękitnym), w terakotowej doniczce.",
+  // Zielnik (Analiza 12, R7): otwarta księga z zasuszonym listkiem i kwiatkiem, 1–3 złote gwiazdki.
+  "zielnik-30":
+    "Otwarta księga-zielnik w zielonej okładce: na lewej stronie zasuszony listek, na prawej różowy kwiatek na łodyżce, różowa zakładka, nad księgą jedna złota gwiazdka.",
+  "zielnik-60": "Ten sam zielnik w lawendowej okładce, z błękitnym kwiatkiem i dwiema złotymi gwiazdkami.",
+  "zielnik-90":
+    "Zielnik w złotej okładce, z żółtym kwiatkiem w jasnej poświacie i dwiema kropkami-świetlikami (roślina niezwykła), nad księgą trzy złote gwiazdki.",
 });
 
 export const SECTION = {

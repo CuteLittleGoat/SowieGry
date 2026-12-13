@@ -1,10 +1,13 @@
 // Atlas grafik — dział 10: Sowia Farma — rośliny. Każda roślina na 5 etapach wzrostu (render/crops.js: grafiki pola
 // i ogrodu z render/art/plants.js, pozostałe — rysunki Ogrodów i rodziny Farmy) oraz ikony nasion / sadzonki i plonu
-// (render/items.js) — te same obrazki z pamięci co w grze.
+// (render/items.js) — te same obrazki z pamięci co w grze. Od paczki roślin (Analiza 12) — grupa „Rośliny niezwykłe —
+// świecenie, iskierki i nasionka-sówki”: gotowe rośliny z efektem warstwy render/magic.js.
 import { PLANTS, cropKey, plantById, seedKey } from "../../SowiaFarma/data/plants.js";
 import { itemInfo } from "../../SowiaFarma/data/items.js";
+import { STALLS } from "../../SowiaFarma/data/visitors.js";
 import { CROP_BOX, GROUND_LINE } from "../../SowiaFarma/render/crops.js";
 import { COLORS, drawAreaTile } from "../../SowiaFarma/render/ground.js";
+import { createMagicLayer } from "../../SowiaFarma/render/magic.js";
 import { FARMA_PLANTS } from "../../shared/dziupla/state.js";
 import { fill, item } from "../kit.js";
 import { FARMA, cropSignature, crops, drawIcon, inTiles, items } from "./farma-kit.js";
@@ -25,10 +28,11 @@ const PLACES = [
 const ON_BED = new Set(["pole", "ogrod", "szklarnia"]);
 const BACK = { dom: "#fbeedd", staw: "#bfe6f2", palma: "#e9dcc3" };
 
+/** Kafelek karty: lewy górny róg i bok (w pikselach) — ten sam dla etapu rośliny i jej efektu. */
+const tileBox = (w, h) => ({ u: UNIT, left: (w - UNIT) / 2, top: h - UNIT - 6 });
+
 function drawStage(context, w, h, plant, stage) {
-  const u = UNIT;
-  const left = (w - u) / 2;
-  const top = h - u - 6;
+  const { u, left, top } = tileBox(w, h);
   if (ON_BED.has(plant.place)) {
     fill(context, w, h, COLORS.grass);
     inTiles(context, left, top, u, () => drawAreaTile(context, 0, 0, { t: "grzadka", wet: 0 }));
@@ -94,14 +98,18 @@ const LOOK_TEXT = {
   krysztalowyKwiat:
     "Łodyżka z dwoma miętowymi listkami; na etapie 2 pąk-kryształek, potem kwiat z pięciu przezroczystych płatków-kryształków (błękitny, różowy, liliowy, miętowy, żółty) z różowym klejnotem w środku; gotowy — z iskierką.",
 };
+// Nasiona niezwykłe na kramach wędrowców (Sowa-podróżniczka Aurora — `magic` w data/visitors.js, etap R6).
+const ON_KRAM = new Set(Object.values(STALLS).flatMap((stall) => stall.magic || []));
 const seedWhen = (plant) =>
-  plant.unlock.friend
-    ? `W plecaku i skrzyni — tylko ${FRIEND_FROM[plant.unlock.friend]} za 10 kwiatków przyjaźni (nie ma ich w sklepach).`
-    : plant.unlock.premium
-      ? "W plecaku i skrzyni — nasiona za Wypluffki z Sowiego Butiku."
-      : plant.place === "dom"
-        ? "W plecaku, skrzyni i w Kwiaciarni Flory (sadzonki roślin domowych)."
-        : "W plecaku, skrzyni i w Kozim Sklepiku (sklep z nasionami).";
+  ON_KRAM.has(plant.id)
+    ? "W plecaku, skrzyni, w Kozim Sklepiku (po odblokowaniu) i na kramie Sowy-podróżniczki Aurory (zawsze jedna torebka nasion niezwykłych)."
+    : plant.unlock.friend
+      ? `W plecaku i skrzyni — tylko ${FRIEND_FROM[plant.unlock.friend]} za 10 kwiatków przyjaźni (nie ma ich w sklepach).`
+      : plant.unlock.premium
+        ? "W plecaku i skrzyni — nasiona za Wypluffki z Sowiego Butiku."
+        : plant.place === "dom"
+          ? "W plecaku, skrzyni i w Kwiaciarni Flory (sadzonki roślin domowych)."
+          : "W plecaku, skrzyni i w Kozim Sklepiku (sklep z nasionami).";
 const cropWhen = (plant) =>
   plant.unlock.friend || plant.unlock.premium
     ? "W plecaku, skrzyni i przy sprzedaży (nie ma go w zamówieniach z tablicy)."
@@ -120,6 +128,10 @@ function plantItems(plant, where) {
           `${plant.name} — ${stage}`,
           `${plant.name}, etap ${index} z 4: ${stage}.${LOOK_TEXT[plant.id] ? ` ${LOOK_TEXT[plant.id]}` : ""}${surprise(plant)}`,
           `${where[0].toUpperCase()}${where.slice(1)}, ${index === 0 ? "zaraz po posadzeniu" : index === 4 ? "gdy można zbierać" : "w czasie wzrostu"}.${
+            index === 4 && MAGIC_NAME[plant.magic?.kind]
+              ? ` Efekt gotowej rośliny — karta „${plant.name} — ${MAGIC_NAME[plant.magic.kind]}”.`
+              : ""
+          }${
             plant.from ? ` Wcześniejsze etapy wyglądają jak ${plantById(plant.from).name.toLowerCase()}.` : ""
           }${ON_SHELF.has(plant.id) && index === 4 ? " Dojrzała roślinka stoi też w doniczce na półce w Dziupli." : ""}`,
           ON_SHELF.has(plant.id) && index === 4 ? [...FARMA, "Dziupla"] : FARMA,
@@ -164,13 +176,93 @@ function plantItems(plant, where) {
   return list;
 }
 
+// ---------- Rośliny niezwykłe (Analiza 12, R6): efekt warstwy render/magic.js na gotowej roślinie ----------
+
+const MAGIC_NAME = { glow: "świeci", sparkle: "migocze", puch: "nasionka-sówki" };
+// Powtarzalne „losowanie” nasionek (ta sama karta przy każdym otwarciu atlasu).
+function seeded(seed) {
+  let value = seed;
+  return () => {
+    value = (value * 16807) % 2147483647;
+    return (value - 1) / 2147483646;
+  };
+}
+const INDOOR = new Set(["szklarnia", "staw"]);
+// Kolory efektów słowami (opisy atlasu).
+const COLOR_WORD = {
+  "#ffe58a": "żółtym",
+  "#fff3a8": "jasnożółtym",
+  "#bfe3ff": "srebrzystobłękitnym",
+  "#ffb347": "pomarańczowym",
+  "#ffe066": "złotym",
+  "#9fd8ff": "błękitnym",
+};
+const SPARKLE_WORDS = { teczowaMarchew: "w sześciu kolorach tęczy", szronowaRoza: "białe i lodowobłękitne" };
+
+/** Gotowa roślina z efektem: świecenie (wieczorne przyciemnienie, poświata, iskierki), iskierki albo nasionka-sówki. */
+function drawMagic(context, w, h, plant) {
+  drawStage(context, w, h, plant, 4);
+  const { u, left, top } = tileBox(w, h);
+  const layer = createMagicLayer({ random: seeded(7) });
+  const kind = plant.magic.kind;
+  if (kind === "glow") {
+    // Jak wieczór na farmie: granatowa mgiełka pod warstwą efektów.
+    context.fillStyle = "rgba(38, 30, 84, 0.42)";
+    context.fillRect(0, 0, w, h);
+  }
+  inTiles(context, left, top, u, () => {
+    if (kind === "puch") {
+      layer.puff(0, 0, false);
+      // Pół sekundy lotu — nasionka nad rośliną, jeszcze w okienku karty.
+      layer.update(0.5);
+      layer.drawFluffs(context);
+    } else layer.draw(context, [{ x: 0, y: 0, entry: plant }], { strength: 1, time: 0, reduced: true });
+  });
+}
+
+const MAGIC_WHAT = {
+  glow: (plant) =>
+    `${plant.name} — gotowa do zbioru, wieczorem: miękka poświata (koło światła w ${COLOR_WORD[plant.magic.colors[0]] || "jasnym"} kolorze, gaśnie ku brzegom) za rośliną i trzy mrugające iskierki nad liśćmi.`,
+  sparkle: (plant) =>
+    `${plant.name} — gotowa do zbioru: trzy mrugające iskierki-gwiazdki ${SPARKLE_WORDS[plant.id] || "w kolorach rośliny"} nad liśćmi (bez poświaty).`,
+  puch: (plant) =>
+    `${plant.name} — chwilę po zbiorze: pięć nasionek-sówek (kremowa główka sówki z oczkami i dziobkiem pod białą parasolką puchu) odlatuje w górę, kołysząc się (w atlasie — nad dojrzałą rośliną, żeby było widać, skąd się biorą).`,
+};
+const MAGIC_WHEN = {
+  glow: (plant) =>
+    INDOOR.has(plant.place)
+      ? `Gdy roślina jest gotowa do zbioru — ${plant.place === "staw" ? "w stawie-akwarium szklarni" : "w szklarni"} przez cały dzień (słabiej w dzień, mocniej wieczorem). Przy „Mniej ruchu” iskierki nie mrugają.`
+      : "Gdy roślina jest gotowa do zbioru — wieczorem (coraz mocniej, im bliżej nocy), w deszcz i w burzę. Przy „Mniej ruchu” iskierki nie mrugają.",
+  sparkle: () => "Gdy roślina jest gotowa do zbioru — przez cały dzień. Przy „Mniej ruchu” iskierki nie mrugają.",
+  puch: () =>
+    "Zaraz po zbiorze Sowiego puchowca — nasionka lecą ok. 2,5 s i znikają (przy „Mniej ruchu” — tylko dwa i krócej).",
+};
+const MAGIC_ITEMS = PLANTS.filter((plant) => MAGIC_WHAT[plant.magic?.kind]).map((plant) =>
+  item(
+    `farma:niezwykla:${plant.id}`,
+    `${plant.name} — ${MAGIC_NAME[plant.magic.kind]}`,
+    MAGIC_WHAT[plant.magic.kind](plant),
+    MAGIC_WHEN[plant.magic.kind](plant),
+    FARMA,
+    (context, w, h) => drawMagic(context, w, h, plant),
+    { size: CARD },
+  ),
+);
+
 export const SECTION = {
   id: "farma-rosliny",
   title: "Sowia Farma — rośliny",
   range: [10200, 10999],
   note: "Każda roślina: 5 etapów wzrostu (0 — nasionko … 4 — gotowa), ikona nasion albo sadzonki i ikona plonu. Na wczesnych etapach wiele roślin ma w grze ten sam rysunek — wtedy jest jedna karta „wspólny rysunek” z listą roślin (zmiana tej grafiki zmienia wszystkie te rośliny). Kilka dojrzałych roślin stoi też w doniczkach na półce w Dziupli.",
-  groups: PLACES.map(([place, title, where]) => ({
-    title,
-    items: PLANTS.filter((plant) => plant.place === place).flatMap((plant) => plantItems(plant, where)),
-  })),
+  groups: [
+    ...PLACES.map(([place, title, where]) => ({
+      title,
+      items: PLANTS.filter((plant) => plant.place === place).flatMap((plant) => plantItems(plant, where)),
+    })),
+    {
+      title: "Rośliny niezwykłe — świecenie, iskierki i nasionka-sówki",
+      note: "Efekty gotowych roślin niezwykłych (etap R6): poświata i iskierki rysuje warstwa nad przyciemnieniem wieczoru, nasionka-sówki — po zbiorze. Same rośliny (etapy i plony) — w działach wyżej.",
+      items: MAGIC_ITEMS,
+    },
+  ],
 };

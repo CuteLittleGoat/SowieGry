@@ -1873,7 +1873,7 @@ export function drawObject(context, object, { mail = false, decor = {} } = {}) {
   }
   if (object.kind === "expandSign") {
     // Tabliczka „Powiększ” (Analiza 12, R1): deska na paliku z zielonym plusem i strzałkami w prawo i w górę (tak
-    // rośnie pole); gdy Bartek czeka na rzeczy z zadania — złota gwiazdka w rogu (rysuje ją `expandStar`).
+    // rośnie pole).
     shadow(context, cx, y + 0.94, 0.22, 0.05);
     roundRect(context, cx - 0.05, y + 0.4, 0.1, 0.54, 0.03, COLORS.trunk);
     roundRect(context, x + 0.08, y + 0.1, 0.84, 0.44, 0.08, COLORS.wood);

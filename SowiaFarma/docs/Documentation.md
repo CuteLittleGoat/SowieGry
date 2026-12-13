@@ -6455,6 +6455,14 @@ przy ~11 reszty pola i 28,3 płatnego Kalafiora; teraz 23,3), Świetlikowy dzwon
   Farmy; `farma-niezwykle` — nowe ceny; e2e `farma-przyjaznie.spec.js` — 3 miejsca „?” u Klementyny,
   `menu.spec.js` — „0 / 28”, ikonki „Zielnika” 30 i 90, 21 demonstracji gestów (Farma — 8), karta „Większa farma
   i rośliny niezwykłe”.
+- **Atlas grafik** (osobny, ostatni commit paczki — zasada 13 w `docs/Documentation.md`): w dziale „rośliny” nowa
+  grupa „Rośliny niezwykłe — świecenie, iskierki i nasionka-sówki” (`farma:niezwykla:<id>`, 10816–10824 — gotowa
+  roślina; przy `glow` granatowa mgiełka `rgba(38, 30, 84, 0.42)` jak wieczór, potem `createMagicLayer().draw` z siłą 1
+  i bez mrugania; przy `sparkle` same iskierki; przy `puch` — `puff` z powtarzalnym losowaniem i krok `update(0.5)` przed
+  `drawFluffs`), a karta etapu 4 rośliny niezwykłej odsyła do karty efektu; nasiona roślin z kramu Aurory mają
+  w „Kiedy” kram Sowy-podróżniczki. W „elementach” — tabliczka „Powiększ” 11107, w „miejscach” — farma z polem
+  18 × 10 10035 (`bigFarm(lato, { pole: 10 })`), a opisy szklarni wspominają tabliczkę przy drzwiach i zadania Bartka
+  (poziomy 8 i 9). Ikonki „Zielnika” 2180–2182 (opisy w `ACHIEVEMENT_WHAT`). Razem 1827 kart.
 
 ## 10. Style (`style.css`)
 

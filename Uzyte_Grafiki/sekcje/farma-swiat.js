@@ -4,7 +4,7 @@ import { FARM } from "../../SowiaFarma/data/maps.js";
 import { PLANTS } from "../../SowiaFarma/data/plants.js";
 import { greenhouseScene, houseScene } from "../../SowiaFarma/data/scenes.js";
 import { TOWN } from "../../SowiaFarma/data/town.js";
-import { DOM_NAMES, SZKLARNIA_SIZES } from "../../SowiaFarma/data/upgrades.js";
+import { DOM_NAMES, EXPANSION_QUESTS, POLE_SIZES, SZKLARNIA_SIZES } from "../../SowiaFarma/data/upgrades.js";
 import { tilesOf } from "../../SowiaFarma/sim/areas.js";
 import { WEATHERS, WEATHER_IDS } from "../../SowiaFarma/sim/weather.js";
 import { item } from "../kit.js";
@@ -24,10 +24,11 @@ const startFarm = (day) =>
     });
   });
 
-// Farma po rozbudowie: duże pole z różnymi roślinami, ogród z kwiatami, zraszacze i strachy.
-const bigFarm = (day) =>
+// Farma po rozbudowie: duże pole z różnymi roślinami, ogród z kwiatami, zraszacze i strachy (`more` — inne poziomy,
+// np. największe pole za zadaniem Bartka).
+const bigFarm = (day, more = {}) =>
   farmState(
-    { pole: 3, ogrod: 2, szklarnia: 3, dom: 4, antena: 1, plot: 3, skrzynka: 1, kompostownik: 1, beczka: 1 },
+    { pole: 3, ogrod: 2, szklarnia: 3, dom: 4, antena: 1, plot: 3, skrzynka: 1, kompostownik: 1, beczka: 1, ...more },
     (state) => {
       state.day = day;
       tilesOf(state.areas.pole).forEach((tile, index) => {
@@ -100,6 +101,20 @@ export const SECTION = {
             (context, w, h) => farmaScene(context, w, h, { state: bigFarm(day), minWorld: WHOLE, at: { x: 9, y: 13 } }),
             { size: [240, 340] },
           ),
+        ),
+        item(
+          "farma:mapa-pole-max",
+          `Farma z największym polem ${POLE_SIZES.at(-1).join(" × ")}`,
+          `Cała farma z polem ${POLE_SIZES.at(-1).join(" × ")} grządek (${POLE_SIZES.at(-1)[0] * POLE_SIZES.at(-1)[1]}) — pole sięga aż do prawego płotu; między ogrodem a polem, nad ścieżką, tabliczka „Powiększ”.`,
+          "Po dwóch ostatnich rozbudowach pola — za zadaniami Bartka (szyszki, żołędzie, rudy i Kozie kryształy), od 13 grudnia 2026.",
+          FARMA,
+          (context, w, h) =>
+            farmaScene(context, w, h, {
+              state: bigFarm(DAY.lato, { pole: POLE_SIZES.length - 1 }),
+              minWorld: WHOLE,
+              at: { x: 9, y: 13 },
+            }),
+          { size: [240, 340] },
         ),
         item(
           "farma:widok-gry",
@@ -198,7 +213,7 @@ export const SECTION = {
           `poziom-${level}`,
           { szklarnia: level },
           `poziom ${level}`,
-          `Szklarnia ${size[0]} × ${size[1]} grządek.`,
+          `Szklarnia ${size[0]} × ${size[1]} grządek (stoły z doniczkami); od 13 grudnia 2026 na przedniej ścianie, dwa kafelki w prawo od drzwi, tabliczka „Powiększ”.`,
         ]).slice(1),
         [
           "palmiarnia",
@@ -212,7 +227,11 @@ export const SECTION = {
           `farma:szklarnia:${key}`,
           `Szklarnia ${label}`,
           `Wnętrze szklarni: ${what}`,
-          index === 0 ? "Po naprawie szklarni." : "Po rozbudowie szklarni.",
+          index === 0
+            ? "Po naprawie szklarni."
+            : EXPANSION_QUESTS[`szklarnia:${levels.szklarnia}`] && !levels.palmiarnia && !levels.akwarium
+              ? "Po rozbudowie szklarni za zadaniem Bartka (kryształy i rudy z kopalni), od 13 grudnia 2026."
+              : "Po rozbudowie szklarni.",
           FARMA,
           (context, w, h) => {
             const scene = greenhouseScene(levels);

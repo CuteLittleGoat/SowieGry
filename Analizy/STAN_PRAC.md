@@ -63,6 +63,11 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Atlas grafik: koniec paczki roślin.** W atlasie są wszystkie nowe rysunki paczki: 39 roślin (etapy,
+nasiona, plony — numery nadane razem z etapami R3–R6), szklarnie 10 × 10 i 12 × 10, a teraz także efekty roślin
+niezwykłych (świecenie wieczorem, iskierki, nasionka-sówki) 10816–10824, farma z polem 18 × 10 (10035), tabliczka
+„Powiększ” (11107) i ikonki osiągnięć Zielnik, Pełny zielnik i Wielki zielnik (2180–2182). Razem 1827 grafik.
+
 **2026-12-13 — Sowia Farma, R7: nowe rośliny w całym Sowim Świecie.** Mieszkańcy polubili nowe rośliny: Henio —
 Humbaczą tykwę, Lilię humbaczkę i Melona (oraz wszystkie owoce i egzotyczne), Ola — Sowie oczka, Flora — Szronową różę
 i Świetlikowy dzwonek, Bogna — Księżycową dynię (i aloes na oparzenia w kuźni), Klementyna — Kozirożka, Pola —
