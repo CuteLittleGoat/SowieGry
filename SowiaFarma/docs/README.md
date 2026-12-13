@@ -161,8 +161,14 @@ kwiaty w skrzynkach.
   - **zimą na pole** — Roszponka i Rzodkiew zimowa od początku, Por (jesień i zima, po 60 sprzedanych plonach)
     i Brukselka (od Rangi 2; co 3 dni daje 3 główki);
   - **do ogrodu** — Krokus (wiosna) i Przebiśnieg (zima) od początku, Hiacynt (wiosna, po 40 sprzedanych plonach).
-    Zima nie jest już pusta: od pierwszego dnia zimy w Kozim Sklepiku są Roszponka, Rzodkiew zimowa, Jarmuż, Czosnek,
+  - zima nie jest już pusta: od pierwszego dnia zimy w Kozim Sklepiku są Roszponka, Rzodkiew zimowa, Jarmuż, Czosnek,
     Przebiśnieg i Ciemiernik. Rośliny, które odblokujesz, Poranek pokazuje w wierszu „Nowe rośliny: …”.
+- **Nowe rośliny lata i jesieni** (od 13 grudnia 2026):
+  - **latem na pole** — Fasolka szparagowa od początku (po zbiorze odrasta co 2 dni), Bakłażan (po 40 sprzedanych
+    plonach; odrasta), Melon (od Rangi 2), Borówki (od Rangi 3; co 3 dni 3 garście);
+  - **jesienią na pole** — Pasternak i Kalarepa od początku, Seler (po 60 sprzedanych plonach);
+  - **latem i jesienią** — Winogrona na palikach (od Rangi 3; co 3 dni 3 kiście);
+  - **do ogrodu** — Malwa (lato, po 60 sprzedanych plonach) i Aster (jesień, od początku).
 - **Pory roku** (po 28 dni — od 2 grudnia 2026 dwa razy dłuższe): wiosna, lato, jesień, zima. Który jest dzień i kiedy
   zmieni się pora roku, pokazuje **kalendarz na ścianie w domu** (stuknij go). Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
   porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop” albo motyka na pasku → stuknij roślinę) i posadzić w szklarni.

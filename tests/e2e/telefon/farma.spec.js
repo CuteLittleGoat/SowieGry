@@ -943,6 +943,54 @@ test("Sowia Farma: nowe rośliny wiosny i zimy (Analiza 12, R3) — rysunki na p
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: nowe rośliny lata i jesieni (Analiza 12, R4) — rysunki na polu i w ogrodzie, ikonki plonów, nowe nasiona latem i jesienią", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  // 10 nowych roślin na polu i w ogrodzie, na różnych etapach wzrostu.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    const field = ["fasolka", "baklazan", "melon", "borowki", "pasternak", "kalarepa", "seler", "winogrona"];
+    F.state().areas.pole.tiles.forEach((_, index) =>
+      F.setTile("pole", index, { t: "grzadka", plant: field[index % field.length], age: index, wet: 1 }),
+    );
+    F.state().areas.ogrod.tiles.forEach((_, index) =>
+      F.setTile("ogrod", index, { t: "grzadka", plant: ["malwa", "aster"][index % 2], age: index * 2 }),
+    );
+    const tile = F.areaTile("pole", 0);
+    F.focus(tile.x, tile.y + 1);
+    F.settle();
+  });
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().plants)).toBeGreaterThan(0);
+  const crops = ["melon", "winogrona", "kalarepa", "aster"];
+  await farm(page, (ids) => ids.forEach((id) => window.SowiaFarma.give(`plon:${id}`, 2)), crops);
+  await page.locator("[data-bag]").click();
+  for (const id of crops) await expect(sheet.locator(`[data-item="plon:${id}"] .farma-pic img`)).toBeVisible();
+  await expect(sheet.locator('[data-item="plon:winogrona"]')).toContainText("Winogrona");
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  // Latem od startu Fasolka szparagowa (na polu za Cukinią), jesienią Pasternak, Kalarepa i Aster.
+  await farm(page, () => {
+    window.SowiaFarma.setDay(29);
+    window.SowiaFarma.focus(10, 23);
+  });
+  await clickTile(page, 10, 24);
+  await tapShop(page, "kozy");
+  const summer = await sheet
+    .locator("[data-buy]")
+    .evaluateAll((buttons) => buttons.map((button) => button.dataset.buy).filter((key) => key.startsWith("nasiona:")));
+  expect(summer).toEqual(["nasiona:pomidor", "nasiona:ogorek", "nasiona:cukinia", "nasiona:fasolka", "nasiona:mak"]);
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  await farm(page, () => window.SowiaFarma.setDay(57));
+  await tapShop(page, "kozy");
+  for (const id of ["pasternak", "kalarepa", "aster"])
+    await expect(sheet.locator(`[data-buy="nasiona:${id}"]`)).toBeVisible();
+  await expect(sheet.locator('[data-buy="nasiona:seler"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {

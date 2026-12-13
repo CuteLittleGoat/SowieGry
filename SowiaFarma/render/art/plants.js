@@ -5,7 +5,8 @@
 // Rysujemy w jednostkach kafelka: (0, 0) — środek linii ziemi, oś y w dół (roślina rośnie w stronę y < 0).
 // Roślina mieści się w CROP_BOX (render/crops.js): szerokość ±0,7, wysokość do 1,45 nad ziemią.
 // Rośliny „sowie” (Sowi słonecznik, Pisklęce pąki) mrugają — `blink` zamyka oczka.
-// Analiza 12, etap R3 (2026-12-13): 11 nowych roślin wiosny i zimy (pole i ogród) — na końcu PLANT_ART.
+// Analiza 12, etap R3 (2026-12-13): 11 nowych roślin wiosny i zimy (pole i ogród) — na końcu PLANT_ART; etap R4 —
+// 10 roślin lata i jesieni (za nimi).
 // Szklarnia, palmiarnia, staw i dom zostają przy rysunkach z Sowich Ogrodów (wnętrza — etap F4).
 import {
   INK,
@@ -1989,6 +1990,462 @@ export const PLANT_ART = {
       roundRect(context, -0.07, 0.24, 0.14, 0.07, 0.03, "#ff9fb2", LINE * 0.8);
     },
   },
+
+  // ---------- Analiza 12, etap R4 — pole latem i jesienią ----------
+
+  // Fasolka szparagowa: pnącze na paliku z trójlistkami; 3 — różowe kwiatki; 4 — żółte strąki (odrasta).
+  fasolka: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.55, 0.92, 1.05][stage];
+      stake(context, -0.14, h + 0.04);
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.14, -h * 0.5],
+          [-0.08, -h * 0.98],
+        ],
+        GREENS.leaf,
+        0.025,
+      );
+      const rows = stage === 2 ? 2 : 4;
+      for (let index = 0; index < rows; index += 1) {
+        const y = -h * (0.2 + index * 0.2);
+        const x = 0.04 + Math.sin(index * 1.9) * 0.08;
+        const side = index % 2 ? -1 : 1;
+        for (const turn of [-0.7, 0, 0.7])
+          leaf(context, x, y, 0.21, 0.15, side * 1.1 + turn, index % 2 ? GREENS.leaf : GREENS.light);
+      }
+      tendril(context, -0.2, -h * 0.82, 0.045);
+      if (stage === 3)
+        for (const [x, y] of [
+          [0.2, -h * 0.45],
+          [-0.12, -h * 0.62],
+        ])
+          flower(context, x, y, 0.05, 5, "#ffc2d6", "#fffaf2");
+      if (stage === 4)
+        for (const [x, y, angle] of [
+          [0.2, -h * 0.5, -0.2],
+          [-0.18, -h * 0.4, 0.25],
+          [0.12, -h * 0.82, -0.1],
+          [0.0, -h * 0.28, 0.12],
+        ])
+          beanPod(context, x, y, 0.3, angle, "#f4c542");
+    },
+    item(context) {
+      for (const [x, angle, color] of [
+        [-0.14, 0.45, "#f4c542"],
+        [0.0, 0.1, "#f7d55e"],
+        [0.14, -0.3, "#f4c542"],
+      ])
+        beanPod(context, x, -0.36, 0.72, angle, color);
+    },
+  },
+
+  // Bakłażan: krzak z dużymi szarozielonymi liśćmi; 3 — fioletowe kwiaty; 4 — błyszczące fioletowe owoce (odrasta).
+  baklazan: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.9, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.2 * s, -0.3 * s, 0.17 * s],
+          [0.2 * s, -0.32 * s, 0.17 * s],
+          [0, -0.5 * s, 0.19 * s],
+          [0, -0.22 * s, 0.17 * s],
+        ],
+        "#5f9a6a",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.13 * s, -0.36 * s, 0.1 * s],
+          [0.12 * s, -0.52 * s, 0.1 * s],
+        ],
+        "#8fc29a",
+      );
+      if (stage === 3) {
+        flower(context, -0.18, -0.48, 0.065, 5, "#b48fe0", "#f4c542");
+        flower(context, 0.2, -0.38, 0.06, 5, "#c3a8f0", "#f4c542");
+      }
+      if (stage === 4) {
+        eggplant(context, -0.21, -0.2, 0.13, 0.35);
+        eggplant(context, 0.21, -0.24, 0.12, -0.3);
+      }
+    },
+    item(context) {
+      eggplant(context, -0.06, -0.02, 0.24, 0.55);
+      eggplant(context, 0.22, 0.12, 0.15, -0.2);
+    },
+  },
+
+  // Melon: liście przy ziemi i wąs; 3 — mały zielony melon; 4 — żółty melon w siateczkę.
+  melon: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.9, 1][stage];
+      for (const [angle, length] of [
+        [-1.3, 0.42],
+        [1.3, 0.42],
+        [-0.5, 0.36],
+        [0.55, 0.38],
+      ])
+        leaf(context, 0, -0.03, length * s, 0.16 * s, angle, GREENS.dark);
+      tendril(context, -0.3 * s, -0.26 * s, 0.05);
+      if (stage === 3) netMelon(context, 0.08, -0.09, 0.12, 0.1, "#bfe08a");
+      if (stage === 4) netMelon(context, 0.02, -0.14, 0.25, 0.21, "#f2d16b");
+    },
+    item(context) {
+      leaf(context, 0.12, -0.2, 0.3, 0.16, 0.7, GREENS.dark);
+      netMelon(context, -0.02, 0.04, 0.34, 0.3, "#f2d16b");
+      stroke(
+        context,
+        [
+          [0.02, -0.25],
+          [0.06, -0.33],
+        ],
+        "#7a5a3a",
+        0.035,
+      );
+    },
+  },
+
+  // Borówki: krzaczek z niebieskawą zielenią; 3 — białe dzwoneczki; 4 — granatowe kuleczki z koronką (3 garście).
+  borowki: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.65, 0.9, 1][stage];
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0, -0.2 * s],
+        ],
+        "#8a6a52",
+        0.035,
+      );
+      cloud(
+        context,
+        [
+          [-0.24 * s, -0.24 * s, 0.15 * s],
+          [0.24 * s, -0.26 * s, 0.15 * s],
+          [0, -0.42 * s, 0.18 * s],
+          [-0.08 * s, -0.22 * s, 0.14 * s],
+          [0.1 * s, -0.22 * s, 0.14 * s],
+        ],
+        "#4f8a6c",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.16 * s, -0.3 * s, 0.09 * s],
+          [0.12 * s, -0.44 * s, 0.09 * s],
+        ],
+        "#7fb59a",
+      );
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.26, -0.24],
+          [-0.12, -0.34],
+          [0.06, -0.46],
+          [0.16, -0.32],
+          [0.3, -0.24],
+        ])
+          bellFlower(context, x, y, 0.035);
+      if (stage === 4)
+        for (const [x, y] of [
+          [-0.28, -0.24],
+          [-0.2, -0.32],
+          [-0.12, -0.2],
+          [0.1, -0.44],
+          [0.18, -0.38],
+          [0.26, -0.22],
+          [0.32, -0.3],
+          [0.0, -0.3],
+        ])
+          blueberry(context, x, y, 0.048);
+    },
+    item(context) {
+      for (const [x, y, r] of [
+        [-0.2, 0.14, 0.13],
+        [0.04, 0.18, 0.14],
+        [0.26, 0.1, 0.12],
+        [-0.1, -0.08, 0.13],
+        [0.16, -0.1, 0.13],
+        [0.02, -0.28, 0.11],
+      ])
+        blueberry(context, x, y, r);
+    },
+  },
+
+  // Pasternak: pierzaste liście i kremowy wierzchołek korzenia w ziemi; plon — kremowy korzeń w paski.
+  pasternak: {
+    sprout: "blade",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      for (const angle of [-0.65, -0.22, 0.22, 0.65])
+        frond(context, 0, -0.03, 0.48 * s, angle, GREENS.leaf, 0.07 * s + 0.012);
+      if (stage >= 3) {
+        const w = stage === 4 ? 0.15 : 0.09;
+        context.beginPath();
+        context.moveTo(-w, 0.05);
+        context.quadraticCurveTo(-w * 1.05, -0.11, 0, -0.11);
+        context.quadraticCurveTo(w * 1.05, -0.11, w, 0.05);
+        context.closePath();
+        fillStroke(context, "#f1e3c0");
+        stroke(
+          context,
+          [
+            [-w * 0.5, -0.01],
+            [-w * 0.05, -0.01],
+          ],
+          "#d6c294",
+          0.015,
+        );
+      }
+    },
+    item(context) {
+      for (const angle of [-0.4, 0.05, 0.5]) frond(context, 0.13, -0.2, 0.26, angle + 0.6, GREENS.leaf, 0.05);
+      context.save();
+      context.translate(0.05, -0.05);
+      context.rotate(0.75);
+      context.beginPath();
+      context.moveTo(-0.16, -0.18);
+      context.quadraticCurveTo(0, -0.26, 0.16, -0.18);
+      context.quadraticCurveTo(0.08, 0.12, 0.0, 0.4);
+      context.quadraticCurveTo(-0.08, 0.12, -0.16, -0.18);
+      context.closePath();
+      fillStroke(context, "#f1e3c0");
+      for (const y of [-0.06, 0.06, 0.18])
+        stroke(
+          context,
+          [
+            [-0.09 + y * 0.25, y],
+            [-0.01, y + 0.01],
+          ],
+          "#d6c294",
+          0.02,
+        );
+      shine(context, -0.07, -0.1, 0.03, 0.08, 0);
+      context.restore();
+    },
+  },
+
+  // Kalarepa: jasnozielona kulka tuż nad ziemią, z której na łodyżkach wyrastają liście.
+  kalarepa: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      const r = [0, 0, 0.06, 0.12, 0.17][stage];
+      for (const angle of [-1.0, -0.4, 0.4, 1.0, 0]) {
+        const tipX = Math.sin(angle) * 0.24 * s;
+        const tipY = -r * 1.2 - Math.cos(angle) * 0.24 * s;
+        stalk(
+          context,
+          [
+            [Math.sin(angle) * r * 0.6, -r * 1.1],
+            [tipX, tipY],
+          ],
+          "#9fd6a3",
+          0.022,
+          LINE * 0.7,
+        );
+        leaf(context, tipX, tipY, 0.22 * s, 0.13 * s, angle, GREENS.blue, { vein: true });
+      }
+      kohlrabi(context, 0, -r * 0.95, r);
+    },
+    item(context) {
+      for (const angle of [-0.55, 0, 0.55]) {
+        const tipX = Math.sin(angle) * 0.22;
+        const tipY = -0.16 - Math.cos(angle) * 0.22;
+        stalk(
+          context,
+          [
+            [Math.sin(angle) * 0.1, -0.12],
+            [tipX, tipY],
+          ],
+          "#9fd6a3",
+          0.03,
+        );
+        leaf(context, tipX, tipY, 0.2, 0.12, angle, GREENS.blue);
+      }
+      kohlrabi(context, 0, 0.12, 0.27);
+    },
+  },
+
+  // Seler: pióropusz ciemnych liści na ogonkach i guzowata bulwa z korzonkami.
+  seler: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.88, 1][stage];
+      for (const angle of [-0.7, -0.25, 0.2, 0.65])
+        frond(context, 0, -0.06, 0.52 * s, angle, "#3f8b5b", 0.075 * s + 0.01);
+      if (stage >= 3) celeriac(context, 0, -0.06, stage === 4 ? 0.16 : 0.1);
+    },
+    item(context) {
+      for (const angle of [-0.45, 0, 0.45]) frond(context, 0, -0.08, 0.32, angle, "#3f8b5b", 0.05);
+      celeriac(context, 0, 0.12, 0.27);
+    },
+  },
+
+  // Winogrona: winorośl na dwóch palikach z poprzeczką; 3 — zielone grona; 4 — fioletowe grona (3 kiście).
+  winogrona: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.6, 0.95, 1.05][stage];
+      stake(context, -0.3, h);
+      stake(context, 0.3, h);
+      roundRect(context, -0.34, -h * 0.86, 0.68, 0.045, 0.02, GREENS.stake, LINE * 0.8);
+      stalk(
+        context,
+        [
+          [0, 0],
+          [-0.08, -h * 0.5],
+          [0.02, -h * 0.84],
+        ],
+        "#8a6a52",
+        0.04,
+      );
+      if (stage >= 3)
+        stalk(
+          context,
+          [
+            [-0.3, -h * 0.84],
+            [0, -h * 0.94],
+            [0.3, -h * 0.84],
+          ],
+          "#8a6a52",
+          0.03,
+        );
+      const leaves =
+        stage === 2
+          ? [
+              [-0.1, -h * 0.55, -0.6],
+              [0.08, -h * 0.8, 0.5],
+            ]
+          : [
+              [-0.24, -h * 0.9, -0.4],
+              [0.24, -h * 0.92, 0.4],
+              [0, -h * 1.0, 0],
+              [-0.12, -h * 0.55, -0.7],
+              [0.14, -h * 0.66, 0.7],
+            ];
+      for (const [x, y, angle] of leaves) vineLeaf(context, x, y, 0.15, angle);
+      tendril(context, 0.36, -h * 0.72, 0.045);
+      if (stage >= 3)
+        for (const [x, y, r] of [
+          [-0.19, -h * 0.7, 0.14],
+          [0.19, -h * 0.72, 0.13],
+          [0.0, -h * 0.62, 0.12],
+        ])
+          grapeBunch(context, x, y, stage === 4 ? r : r * 0.7, stage === 4 ? "#8a4fb8" : "#b9de8a");
+    },
+    item(context) {
+      stroke(
+        context,
+        [
+          [0.02, -0.42],
+          [0.0, -0.3],
+        ],
+        "#8a6a52",
+        0.04,
+      );
+      vineLeaf(context, 0.16, -0.32, 0.17, 0.7);
+      grapeBunch(context, 0, -0.06, 0.3, "#8a4fb8");
+    },
+  },
+
+  // ---------- Analiza 12, etap R4 — ogród latem i jesienią ----------
+
+  // Malwa: rozeta okrągłych liści i wysoka łodyga z różowymi kwiatami jeden nad drugim (u góry pąki).
+  malwa: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.3, 0.95, 1.15][stage];
+      for (const angle of [-1.1, 1.1, -0.5, 0.5])
+        leaf(context, 0, -0.03, 0.26, 0.2, angle, GREENS.leaf, { vein: true });
+      if (stage === 2) return;
+      stalk(
+        context,
+        [
+          [0, -0.02],
+          [0.03, -h * 0.5],
+          [0, -h],
+        ],
+        GREENS.dark,
+        0.035,
+      );
+      for (const [t, side] of [
+        [0.35, -1],
+        [0.6, 1],
+      ])
+        leaf(context, 0.01, -h * t, 0.2, 0.15, side * 1.0, GREENS.leaf);
+      const spots = [
+        [0.07, 0.4, 0.15],
+        [-0.07, 0.56, 0.14],
+        [0.06, 0.72, 0.12],
+      ];
+      for (const [dx, t, r] of spots) {
+        if (stage === 3) ell(context, dx, -h * t, 0.04, 0.05, "#9bd36a", LINE * 0.7);
+        else flower(context, dx, -h * t, r, 5, t > 0.6 ? "#ffa8c8" : "#ff8fb8", "#fff2b3", { inner: 0.32 });
+      }
+      for (const t of [0.86, 0.95])
+        ell(context, 0, -h * t, 0.035, 0.045, stage === 4 ? "#ffc2d6" : "#9bd36a", LINE * 0.7);
+    },
+    item(context) {
+      stalk(
+        context,
+        [
+          [0, 0.42],
+          [0.04, 0],
+          [0, -0.42],
+        ],
+        GREENS.dark,
+        0.045,
+      );
+      leaf(context, 0.02, 0.24, 0.24, 0.18, -1.0, GREENS.leaf);
+      for (const [x, y, r] of [
+        [0.04, 0.08, 0.17],
+        [-0.04, -0.16, 0.15],
+      ])
+        flower(context, x, y, r, 5, "#ff8fb8", "#fff2b3", { inner: 0.32 });
+      for (const y of [-0.33, -0.42]) ell(context, 0, y, 0.04, 0.05, "#ffc2d6", LINE * 0.8);
+    },
+  },
+
+  // Aster: gęsta kępka z wieloma fioletowymi gwiazdkami o żółtych środkach.
+  aster: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.2 * s, -0.16 * s, 0.14 * s],
+          [0.2 * s, -0.16 * s, 0.14 * s],
+          [0, -0.3 * s, 0.17 * s],
+        ],
+        "#4f8a4c",
+      );
+      if (stage === 2) return;
+      const heads = [
+        [-0.3, -0.18, 0.1],
+        [0.3, -0.2, 0.1],
+        [-0.18, -0.38, 0.12],
+        [0.18, -0.36, 0.12],
+        [0, -0.52, 0.13],
+      ];
+      for (const [x, y, r] of heads) {
+        if (stage === 3) ell(context, x, y, 0.035, 0.04, "#c9b8f0", LINE * 0.7);
+        else asterHead(context, x, y, r, x ? "#9b7be0" : "#b39af0");
+      }
+    },
+    item(context) {
+      bouquet(context, (x, y) => asterHead(context, x, y, 0.15, "#9b7be0"), "#4f8a4c", 3);
+    },
+  },
 };
 
 // ---------- Kształty owoców (używane wyżej) ----------
@@ -2240,6 +2697,225 @@ function hyacinthSpike(context, x, y, length, color) {
     }
   }
   if (color) shine(context, x - 0.04, y - length * 0.55, 0.018, 0.05, 0.1);
+}
+
+// ---------- Kształty roślin z etapu R4 (Analiza 12) ----------
+
+/** Strąk fasolki: długi, cienki, lekko wygięty, z zaostrzonym końcem; (x, y) — szypułka u góry, obrót `angle`. */
+function beanPod(context, x, y, length, angle, color) {
+  const w = length * 0.11;
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.beginPath();
+  context.moveTo(-w * 0.6, 0);
+  context.quadraticCurveTo(-w * 1.2, length * 0.5, w * 0.3, length);
+  context.quadraticCurveTo(w * 1.4, length * 0.5, w * 0.6, 0);
+  context.closePath();
+  fillStroke(context, color, LINE * 0.75);
+  stroke(
+    context,
+    [
+      [w * 0.1, length * 0.12],
+      [w * 0.45, length * 0.5],
+      [w * 0.25, length * 0.86],
+    ],
+    shade(color, 0.4),
+    LINE * 0.45,
+  );
+  star(context, 0, 0, w * 1.1, 4, 0.45, GREENS.leaf, LINE * 0.55, 0);
+  context.restore();
+}
+
+/** Bakłażan: fioletowa kropla z zieloną czapeczką i ogonkiem, duży połysk; obrót `angle` wokół (x, y). */
+function eggplant(context, x, y, r, angle) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.beginPath();
+  context.moveTo(0, -r * 0.75);
+  context.bezierCurveTo(r * 0.75, -r * 0.75, r * 0.95, r * 0.6, r * 0.45, r * 1.25);
+  context.quadraticCurveTo(0, r * 1.55, -r * 0.45, r * 1.25);
+  context.bezierCurveTo(-r * 0.95, r * 0.6, -r * 0.75, -r * 0.75, 0, -r * 0.75);
+  context.closePath();
+  fillStroke(context, "#6b3fa0");
+  ell(context, r * 0.25, r * 0.7, r * 0.3, r * 0.45, shade("#6b3fa0", -0.15), 0);
+  star(context, 0, -r * 0.62, r * 0.55, 5, 0.45, GREENS.leaf, LINE * 0.7, Math.PI / 2);
+  stroke(
+    context,
+    [
+      [0, -r * 0.8],
+      [r * 0.06, -r * 1.12],
+    ],
+    GREENS.dark,
+    r * 0.16,
+  );
+  shine(context, -r * 0.35, r * 0.25, r * 0.12, r * 0.4, 0.15);
+  context.restore();
+}
+
+/** Melon w siateczkę: owalny owoc w kolorze `color` z jaśniejszą kratką (przyciętą do owalu) i połyskiem. */
+function netMelon(context, x, y, rx, ry, color) {
+  ell(context, x, y, rx, ry, color);
+  context.save();
+  context.beginPath();
+  context.ellipse(x, y, rx, ry, 0, 0, TAU);
+  context.clip();
+  context.strokeStyle = shade(color, 0.45);
+  context.lineWidth = Math.max(0.008, rx * 0.06);
+  for (let index = -3; index <= 3; index += 1) {
+    context.beginPath();
+    context.moveTo(x + index * rx * 0.36 - rx, y - ry);
+    context.lineTo(x + index * rx * 0.36 + rx, y + ry);
+    context.moveTo(x + index * rx * 0.36 + rx, y - ry);
+    context.lineTo(x + index * rx * 0.36 - rx, y + ry);
+    context.stroke();
+  }
+  context.restore();
+  ell(context, x, y, rx, ry, null);
+  shine(context, x - rx * 0.4, y - ry * 0.45, rx * 0.22, ry * 0.14);
+}
+
+/** Borówka: granatowa kulka z białawym nalotem, koronką na czubku i połyskiem. */
+function blueberry(context, x, y, r) {
+  ell(context, x, y, r, r, "#4a5fb5", LINE * (r > 0.08 ? 0.9 : 0.7));
+  ell(context, x + r * 0.2, y + r * 0.2, r * 0.55, r * 0.5, "#6f80c9", 0);
+  star(context, x, y - r * 0.55, r * 0.32, 5, 0.5, "#2f3f80", 0);
+  shine(context, x - r * 0.38, y - r * 0.15, r * 0.18, r * 0.24, 0.2, 0.75);
+}
+
+/** Kwiatek borówki: mały biały dzwoneczek z różowym brzegiem (wisi w dół). */
+function bellFlower(context, x, y, r) {
+  context.beginPath();
+  context.moveTo(x - r * 0.75, y - r * 0.6);
+  context.quadraticCurveTo(x - r * 0.95, y + r * 0.7, x - r * 0.6, y + r);
+  context.lineTo(x + r * 0.6, y + r);
+  context.quadraticCurveTo(x + r * 0.95, y + r * 0.7, x + r * 0.75, y - r * 0.6);
+  context.quadraticCurveTo(x, y - r * 1.1, x - r * 0.75, y - r * 0.6);
+  context.closePath();
+  fillStroke(context, "#fff6f8", LINE * 0.6);
+  ell(context, x, y + r, r * 0.6, r * 0.22, "#ffc2d6", 0);
+}
+
+/** Kalarepa: jasnozielona kulka z kilkoma „bliznami” po liściach i połyskiem. */
+function kohlrabi(context, x, y, r) {
+  if (r <= 0) return;
+  ell(context, x, y, r, r * 0.92, "#b9e68a");
+  context.fillStyle = "#8fc46a";
+  for (const [dx, dy] of [
+    [-0.45, -0.1],
+    [0.4, 0.05],
+    [-0.1, 0.45],
+  ]) {
+    context.beginPath();
+    context.ellipse(x + dx * r, y + dy * r, r * 0.12, r * 0.07, 0, 0, TAU);
+    context.fill();
+  }
+  shine(context, x - r * 0.38, y - r * 0.42, r * 0.24, r * 0.14);
+}
+
+/** Bulwa selera: kremowa, guzowata (chmurka z kółek), z korzonkami u dołu i jaśniejszymi kreskami. */
+function celeriac(context, x, y, r) {
+  for (const dx of [-0.5, -0.15, 0.2, 0.5])
+    stroke(
+      context,
+      [
+        [x + dx * r, y + r * 0.7],
+        [x + dx * r * 1.4, y + r * 1.15],
+      ],
+      "#c9a47e",
+      LINE * 0.6,
+    );
+  cloud(
+    context,
+    [
+      [x - r * 0.4, y + r * 0.1, r * 0.6],
+      [x + r * 0.4, y + r * 0.12, r * 0.6],
+      [x, y - r * 0.2, r * 0.7],
+      [x, y + r * 0.3, r * 0.6],
+    ],
+    "#e8dcb8",
+    LINE * 0.9,
+  );
+  for (const [dx, dy] of [
+    [-0.3, 0.2],
+    [0.35, 0.35],
+    [0.1, -0.3],
+  ])
+    stroke(
+      context,
+      [
+        [x + (dx - 0.12) * r, y + dy * r],
+        [x + (dx + 0.12) * r, y + dy * r + r * 0.04],
+      ],
+      "#c9b68a",
+      LINE * 0.5,
+    );
+  shine(context, x - r * 0.35, y - r * 0.4, r * 0.2, r * 0.12);
+}
+
+/** Liść winorośli: trzy klapy (chmurka z 3 kółek) skierowane w stronę `angle`, z nerwami. */
+function vineLeaf(context, x, y, size, angle) {
+  const dx = Math.sin(angle);
+  const dy = -Math.cos(angle);
+  const at = (t, side) => [x + dx * size * t - dy * size * side, y + dy * size * t + dx * size * side];
+  cloud(
+    context,
+    [
+      [...at(0.75, 0), size * 0.42],
+      [...at(0.4, -0.42), size * 0.36],
+      [...at(0.4, 0.42), size * 0.36],
+    ],
+    GREENS.leaf,
+    LINE * 0.85,
+  );
+  const vein = shade(GREENS.leaf, 0.4);
+  for (const side of [-0.5, 0, 0.5]) stroke(context, [at(0.05, 0), at(side ? 0.5 : 1.0, side)], vein, 0.014);
+}
+
+/** Kiść winogron: trójkąt kuleczek (4–3–2–1 od góry) z ogonkiem; `r` — połowa szerokości kiści. */
+function grapeBunch(context, x, y, r, color) {
+  stroke(
+    context,
+    [
+      [x, y - r * 0.55],
+      [x + r * 0.1, y - r * 0.85],
+    ],
+    "#8a6a52",
+    Math.max(0.012, r * 0.12),
+  );
+  const g = r * 0.27;
+  for (const [row, count] of [
+    [0, 4],
+    [1, 3],
+    [2, 2],
+    [3, 1],
+  ])
+    for (let index = 0; index < count; index += 1) {
+      const gx = x + (index - (count - 1) / 2) * g * 1.75;
+      const gy = y - r * 0.32 + row * g * 1.6;
+      ell(context, gx, gy, g, g, index % 2 ? shade(color, 0.12) : color, LINE * (r > 0.15 ? 0.8 : 0.6));
+      shine(context, gx - g * 0.35, gy - g * 0.35, g * 0.22, g * 0.15);
+    }
+}
+
+/** Kwiat astra: 14 wąskich płatków w dwóch odcieniach i żółty środek. */
+function asterHead(context, x, y, r, color) {
+  for (let index = 0; index < 14; index += 1) {
+    const a = (index / 14) * TAU;
+    ell(
+      context,
+      x + Math.cos(a) * r * 0.58,
+      y + Math.sin(a) * r * 0.58,
+      r * 0.42,
+      r * 0.12,
+      index % 2 ? shade(color, -0.12) : color,
+      LINE * 0.5,
+      a,
+    );
+  }
+  ell(context, x, y, r * 0.3, r * 0.3, "#f4c542", LINE * 0.6);
+  shine(context, x - r * 0.1, y - r * 0.12, r * 0.08, r * 0.05);
 }
 
 /** Dzwonek przebiśniegu wiszący pod końcem łodyżki (x, y): trzy białe płatki, zielony znaczek i zalążek. */

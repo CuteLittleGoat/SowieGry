@@ -63,6 +63,14 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R4: 10 nowych roślin lata i jesieni.** Latem na pole: **Fasolka szparagowa** od
+początku (żółte strąki, odrasta co 2 dni), **Bakłażan** (po 40 sprzedanych plonach, odrasta), **Melon** w siateczkę
+(od Rangi 2) i **Borówki** (od Rangi 3, co 3 dni 3 garście). Jesienią: **Pasternak** i **Kalarepa** od początku,
+**Seler** po 60 plonach. Latem i jesienią **Winogrona** na palikach (od Rangi 3, co 3 dni 3 kiście). Do ogrodu:
+**Malwa** (lato, po 60 plonach — wysoka łodyga z różowymi kwiatami) i **Aster** (jesień, od początku). Każda roślina ma
+własny rysunek na każdym etapie i obrazek plonu. Następny etap: R5 — rośliny do szklarni, palmiarni i domu. Nowe
+rysunki trafią do atlasu na końcu całej paczki.
+
 **2026-12-13 — Sowia Farma, R3: 11 nowych roślin wiosny i zimy.** Na pole: **Szpinak** (najszybszy — 3 dni)
 i **Cebula** od początku wiosny, **Rabarbar** (wiosna i lato, po 50 sprzedanych plonach, odrasta) i **Szparagi** (od
 Rangi 2, odrastają); zimą od początku **Roszponka** i **Rzodkiew zimowa**, **Por** (jesień i zima, po 60 plonach)

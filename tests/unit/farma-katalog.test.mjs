@@ -1,6 +1,6 @@
 // Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny + 2 rośliny premium (Kalafior, Kozi kalafior)
 // + 2 rośliny od przyjaciół (etap 3, P4b-2c: Kokosowa palemka, Kryształowy kwiat) + nowe rośliny z Analizy 12 (etap R3:
-// 11 roślin wiosny i zimy) z poprawnymi danymi i rysunkiem,
+// 11 roślin wiosny i zimy, etap R4: 10 roślin lata i jesieni) z poprawnymi danymi i rysunkiem,
 // unikalne identyfikatory, rośliny wielokrotne z czasem odrastania, ulepszenia w kolejności (każdy poziom droższy),
 // każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy wujka z prawdziwymi prezentami.
 import assert from "node:assert/strict";
@@ -35,12 +35,12 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4, katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 68);
+  assert.equal(PLANTS.length, 78);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 31, ogrod: 13, szklarnia: 7, palma: 3, dom: 13, staw: 1 });
+  assert.deepEqual(byPlace, { pole: 39, ogrod: 15, szklarnia: 7, palma: 3, dom: 13, staw: 1 });
   // Analiza 12, etap R3 — 11 roślin wiosny i zimy dopisanych na końcu listy (identyfikatory są na zawsze).
   const r3 = [
     "szpinak",
@@ -56,10 +56,52 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 
     "przebisnieg",
   ];
   assert.deepEqual(
-    PLANTS.slice(57).map((entry) => entry.id),
+    PLANTS.slice(57, 68).map((entry) => entry.id),
     r3,
   );
-  for (const id of r3) {
+  // Etap R4 — 10 roślin lata i jesieni, za roślinami z R3.
+  const r4 = [
+    "fasolka",
+    "baklazan",
+    "melon",
+    "borowki",
+    "pasternak",
+    "kalarepa",
+    "seler",
+    "winogrona",
+    "malwa",
+    "aster",
+  ];
+  assert.deepEqual(
+    PLANTS.slice(68).map((entry) => entry.id),
+    r4,
+  );
+  assert.deepEqual(
+    r4.map((id) => [id, plantById(id).seed, plantById(id).sell, plantById(id).days, plantById(id).regrow]),
+    [
+      ["fasolka", 45, 22, 6, 2],
+      ["baklazan", 60, 40, 8, 3],
+      ["melon", 90, 400, 11, null],
+      ["borowki", 80, 22, 9, 3],
+      ["pasternak", 30, 120, 6, null],
+      ["kalarepa", 25, 90, 5, null],
+      ["seler", 45, 185, 8, null],
+      ["winogrona", 100, 26, 10, 3],
+      ["malwa", 40, 150, 7, null],
+      ["aster", 35, 128, 6, null],
+    ],
+  );
+  assert.deepEqual(
+    ["melon", "borowki", "winogrona"].map((id) => [plantById(id).category, plantById(id).yield]),
+    [
+      ["owoc", 1],
+      ["owoc", 3],
+      ["owoc", 3],
+    ],
+  );
+  assert.deepEqual([...plantById("winogrona").seasons], ["lato", "jesien"]);
+  assert.ok(plantById("pasternak").root && plantById("seler").root, "korzeniowe — dziki ryją");
+  for (const id of [...r3, ...r4]) {
     const entry = plantById(id);
     assert.ok(["pole", "ogrod"].includes(entry.place), id);
     assert.ok(!entry.unlock.premium && !entry.unlock.friend && !entry.from && !entry.look.owl, id);
@@ -166,6 +208,13 @@ test("rośliny: czasy, ceny, odrastanie, pory roku, kształty z Sowich Ogrodów 
     (entry) => entry.id,
   );
   assert.deepEqual(winter.sort(), ["ciemiernik", "czosnek", "jarmuz", "przebisnieg", "roszponka", "rzodkiewZimowa"]);
+  // Lato i jesień od startu — od etapu R4 także Fasolka szparagowa, Pasternak, Kalarepa i Aster.
+  const startIn = (season) =>
+    PLANTS.filter((entry) => entry.unlock.start && entry.seasons.includes(season))
+      .map((entry) => entry.id)
+      .sort();
+  assert.deepEqual(startIn("lato"), ["cukinia", "fasolka", "mak", "ogorek", "pomidor"]);
+  assert.deepEqual(startIn("jesien"), ["aster", "burak", "dalia", "dynia", "kalarepa", "kapusta", "pasternak"]);
   // Klucze przedmiotów: nasiona, sadzonki (dom), plony z jakością.
   assert.equal(seedKey(carrot), "nasiona:marchew");
   assert.equal(seedKey(plantById("monstera")), "sadzonka:monstera");

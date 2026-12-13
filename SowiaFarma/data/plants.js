@@ -1,6 +1,7 @@
 // Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy,
 // rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
-// Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (etap R3 — 11 roślin wiosny i zimy).
+// Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (R3 — 11 roślin wiosny i zimy, R4 — 10 roślin lata
+// i jesieni).
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
@@ -701,6 +702,105 @@ export const PLANTS = Object.freeze([
     zimuje: true,
     forms: ["przebiśnieg", "przebiśniegi", "przebiśniegów"],
     look: { family: "kwiat", color: "#fffaf2", accent: "#6fb89a" },
+  }),
+
+  // ---------- Analiza 12, etap R4 — lato i jesień ----------
+  // Pole — lato: Fasolka szparagowa od startu (odrasta co 2 dni), Bakłażan, Melon, Borówki (3 garście co 3 dni)
+  // i Winogrona (lato i jesień, 3 kiście co 3 dni).
+  veg("fasolka", "Fasolka szparagowa", ["lato"], {
+    days: 6,
+    regrow: 2,
+    seed: 45,
+    sell: 22,
+    forms: ["strączek fasolki", "strączki fasolki", "strączków fasolki"],
+    look: { family: "pnacze", color: "#f4d35e", accent: "#3fae6a" },
+  }),
+  veg("baklazan", "Bakłażan", ["lato"], {
+    days: 8,
+    regrow: 3,
+    seed: 60,
+    sell: 40,
+    unlock: { sold: 40 },
+    forms: ["bakłażana", "bakłażany", "bakłażanów"],
+    look: { family: "krzak", color: "#6b3fa0", accent: "#3fae6a" },
+  }),
+  plant("melon", "Melon", "pole", {
+    category: "owoc",
+    seasons: ["lato"],
+    days: 11,
+    seed: 90,
+    sell: 400,
+    unlock: { rank: 2 },
+    forms: ["melona", "melony", "melonów"],
+    look: { family: "dynia", color: "#f2d16b", accent: "#3fae6a" },
+  }),
+  plant("borowki", "Borówki", "pole", {
+    category: "owoc",
+    seasons: ["lato"],
+    days: 9,
+    regrow: 3,
+    seed: 80,
+    sell: 22,
+    yield: 3,
+    zimuje: true,
+    unlock: { rank: 3 },
+    forms: ["garść borówek", "garście borówek", "garści borówek"],
+    look: { family: "krzak", color: "#4a5fb5", accent: "#4f8a3c" },
+  }),
+  // Pole — jesień: Pasternak i Kalarepa od startu, Seler po 60 sprzedanych plonach.
+  veg("pasternak", "Pasternak", ["jesien"], {
+    days: 6,
+    seed: 30,
+    sell: 120,
+    root: true,
+    zimuje: true,
+    forms: ["pasternak", "pasternaki", "pasternaków"],
+    look: { family: "korzen", color: "#f1e3c0", accent: "#72bd68" },
+  }),
+  veg("kalarepa", "Kalarepa", ["jesien"], {
+    days: 5,
+    seed: 25,
+    sell: 90,
+    forms: ["kalarepę", "kalarepy", "kalarep"],
+    look: { family: "glowka", color: "#b9e68a", accent: "#6fb89a" },
+  }),
+  veg("seler", "Seler", ["jesien"], {
+    days: 8,
+    seed: 45,
+    sell: 185,
+    root: true,
+    unlock: { sold: 60 },
+    forms: ["seler", "selery", "selerów"],
+    look: { family: "korzen", color: "#e8dcb8", accent: "#3f8b5b" },
+  }),
+  plant("winogrona", "Winogrona", "pole", {
+    category: "owoc",
+    seasons: ["lato", "jesien"],
+    days: 10,
+    regrow: 3,
+    seed: 100,
+    sell: 26,
+    yield: 3,
+    zimuje: true,
+    unlock: { rank: 3 },
+    forms: ["kiść winogron", "kiście winogron", "kiści winogron"],
+    look: { family: "pnacze", color: "#8a4fb8", accent: "#4f8a3c" },
+  }),
+  // Ogród: Malwa (lato) po 60 sprzedanych plonach, Aster (jesień) od startu.
+  flower("malwa", "Malwa", ["lato"], {
+    days: 7,
+    seed: 40,
+    sell: 150,
+    unlock: { sold: 60 },
+    forms: ["malwę", "malwy", "malw"],
+    look: { family: "kwiat", color: "#ff8fb8", accent: "#3fae6a" },
+  }),
+  flower("aster", "Aster", ["jesien"], {
+    days: 6,
+    seed: 35,
+    sell: 128,
+    forms: ["aster", "astry", "astrów"],
+    look: { family: "kwiat", color: "#9b7be0", accent: "#f4c542" },
   }),
 ]);
 
