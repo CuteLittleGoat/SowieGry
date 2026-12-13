@@ -17,9 +17,10 @@ import { drawPotPlant, plantShapesFor } from "../../shared/dziupla/plants.js";
 import { createArtState, drawCardArt } from "../../shared/menu/games.js";
 import { ACHIEVEMENTS } from "../../shared/meta/academy.js";
 import { ACHIEVEMENT_ICON_IDS, ACHIEVEMENT_ICONS } from "../../shared/meta/achievement-icons.js";
-import { CATALOG, itemById, KINDS, skinColors } from "../../shared/meta/wypluffki.js";
+import { skinTransform } from "../../shared/meta/shop.js";
+import { CATALOG, itemById, KINDS } from "../../shared/meta/wypluffki.js";
 import { ICONS } from "../../shared/ui/icons.js";
-import { paletteTransform } from "../../shared/world/species.js";
+import { ghostSwatch } from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
 
@@ -344,25 +345,36 @@ export const SECTION = {
     },
     {
       title: "Skórki Sówki (za Wypluffki)",
-      note: "Sówka przekolorowana skórką z Sowiego Butiku (Mityczny Puch codziennie ma inne kolory).",
-      items: CATALOG.filter((entry) => entry.kind === "skorka").map((entry) =>
-        item(
-          `dziupla:skorka:${entry.id.split(":")[1]}`,
-          `Skórka: ${entry.label}`,
-          entry.text,
-          "Gdy gracz kupi i założy tę skórkę — Sówka ma te kolory we wszystkich grach.",
-          ["Sowi Butik", "wszystkie gry z Sówką"],
-          async (context, w, h) => {
-            const atlas = await atlasOf(
-              `skorka:${entry.id}`,
-              SPRITES,
-              paletteTransform(skinColors(entry, "2026-12-07")),
-            );
-            drawSprite(context, atlas, "sowa-stoi", w, h);
-          },
-          { size: [160, 160] },
+      note:
+        "Sówka przekolorowana skórką z Sowiego Butiku (Mityczny Puch codziennie ma inne kolory); Duszek (od 2026-12-13) — " +
+        "Sówka w prześcieradle z dziurami na oczy i skrzydła.",
+      items: [
+        ...CATALOG.filter((entry) => entry.kind === "skorka").map((entry) =>
+          item(
+            `dziupla:skorka:${entry.id.split(":")[1]}`,
+            `Skórka: ${entry.label}`,
+            entry.text,
+            entry.pattern === "duszek"
+              ? "Gdy gracz kupi i założy tę skórkę — Sówka nosi prześcieradło we wszystkich grach (oczy patrzą przez dziury, skrzydła wychodzą przez szczeliny, spod brzegu widać paluszki)."
+              : "Gdy gracz kupi i założy tę skórkę — Sówka ma te kolory we wszystkich grach.",
+            ["Sowi Butik", "wszystkie gry z Sówką"],
+            async (context, w, h) => {
+              const atlas = await atlasOf(`skorka:${entry.id}`, SPRITES, skinTransform(entry, "2026-12-07"));
+              drawSprite(context, atlas, "sowa-stoi", w, h);
+            },
+            { size: [160, 160] },
+          ),
         ),
-      ),
+        item(
+          "dziupla:skorka:duszek:kafelek",
+          "Kafelek skórki „Duszek”",
+          "Mały duszek: Sówka w prześcieradle z czubkami uszek, dziurami na oczy, skrzydełkami z boków i paluszkami spod falistego brzegu.",
+          "Na kafelku skórki „Duszek” w Sowim Butiku i w Szafie (inne skórki mają tam główkę sowy w swoich kolorach).",
+          ["Sowi Butik", "Sowia Dziupla"],
+          svg(ghostSwatch("atlas")),
+          { size: [120, 120] },
+        ),
+      ],
     },
     {
       title: "Ikonki interfejsu gier",

@@ -243,6 +243,7 @@ export const ATLAS_IDS = Object.freeze({
   "dziupla:ikonka:share": 2175,
   "dziupla:osiagniecie:dusza-towarzystwa": 2176,
   "dziupla:osiagniecie:przyjaciolka-miasteczka": 2177,
+  "dziupla:skorka:duszek:kafelek": 2178,
   "ucieczka:kraina:laka": 3000,
   "ucieczka:kraina:miasto": 3001,
   "ucieczka:kraina:prl": 3002,
