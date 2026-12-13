@@ -85,6 +85,7 @@ import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
+import { createExpansionSheets } from "./ui/expansion.js";
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
@@ -834,6 +835,9 @@ function useObject(object) {
   } else if (object.kind === "townSign") {
     play("dzwonek", { volume: 0.3 });
     enterScene("miasto");
+  } else if (object.kind === "expandSign") {
+    play("dzwonek", { volume: 0.3, pitch: 1.2 });
+    expansionSheets.open();
   } else if (object.kind === "farmSign") {
     leaveScene();
   } else if (object.kind === "board") {
@@ -1117,6 +1121,8 @@ const sheets = createSheets({
   pick: (key) => pickItem(key),
   act: (areaId, index) => actOnArea(areaId, index),
   move: (areaId, index) => startMove(areaId, index),
+  // Analiza 12, R1: przycisk „Zadanie” w Stolarni — okno „Powiększ” (ui/expansion.js).
+  expansion: (options) => expansionSheets.open(options),
   onSleep: () => goToSleep(),
   friends: () => friendSheets.book(),
   go(place) {
@@ -1169,6 +1175,9 @@ const treeSheets = createTreeSheets({
 
 // Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6) — ui/forge-sheets.js.
 const forgeSheets = createForgeSheets({ sheets, state: () => state, items, toast, play, refresh });
+
+// Tabliczka „Powiększ” przy polu (Analiza 12, etap R1): rozbudowa pola i ogrodu, zadania od Puchacza Bartka.
+const expansionSheets = createExpansionSheets({ sheets, state: () => state, items, toast, play, refresh });
 
 // Przyjaźnie (etap 3, P2) — rozmowa z mieszkańcami i księga „Przyjaciele” (ui/friends.js).
 const friendSheets = createFriendSheets({

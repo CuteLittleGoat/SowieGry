@@ -1,21 +1,23 @@
-// Sowia Farma — układ farmy (Analiza 8, rozdz. 7, makieta A). Jednostka świata = 1 kafelek. Farma ma 22 × 26
+// Sowia Farma — układ farmy (Analiza 8, rozdz. 7, makieta A). Jednostka świata = 1 kafelek. Farma ma 26 × 26
 // kafelków (2–3 ekrany telefonu w pionie): u góry skraj lasu (stąd przychodzą dziki) i płot, niżej ogród kwiatowy
-// (z lewej) i pole (z prawej; rośnie w prawo i w górę do 14 × 10), ścieżka, dom i szklarnia, studnia, skrzynka na
+// (z lewej) i pole (z prawej; rośnie w prawo i w górę do 18 × 10), ścieżka, dom i szklarnia, studnia, skrzynka na
 // listy, a na dole droga do miasteczka Sowiogród. Kafelek (x, y): x w prawo, y w dół; (0, 0) — lewy górny róg.
 // Uwaga użytkownika z 2026-12-02 („Użytkownik chce więcej rozwinąć wielkości pola…”): mapa szersza o 4 kolumny
 // z prawej (było 18), a pole sięga aż pod płot — beczka i dzikie nasiona przesunięte w prawo, drzemiące dziki — nad
-// ogród.
+// ogród. Analiza 12, etap R1 (2026-12-13): znów o 4 kolumny szersza (było 22) na pole 16 × 10 i 18 × 10 — beczka
+// i dzikie nasiona spod płotu przesunięte o 4 w prawo, trzy nowe drzewa w nowym pasie trawy, tabliczka „Powiększ”
+// między ogrodem a polem.
 // Wnętrza domu i szklarni oraz ulica miasteczka — etapy F4 i F5 (na razie arkusze z listą).
 
 export const FARM = Object.freeze({
   id: "farma",
   kind: "farma",
   name: "Farma",
-  w: 22,
+  w: 26,
   h: 26,
   // Miejsca uprawy na mapie: lewa kolumna `x` i DOLNY rząd `bottom` (pole i ogród rosną w górę od ścieżki, więc
-  // startowe grządki są tuż nad nią — widać je razem z domem na ekranie telefonu). Pole: kolumny 6–19, rzędy 4–13 przy
-  // największym rozmiarze (14 × 10); ogród: kolumny 1–4, rzędy 8–13.
+  // startowe grządki są tuż nad nią — widać je razem z domem na ekranie telefonu). Pole: kolumny 6–23, rzędy 4–13 przy
+  // największym rozmiarze (18 × 10); ogród: kolumny 1–4, rzędy 8–13.
   areas: Object.freeze({
     ogrod: Object.freeze({ x: 1, bottom: 13 }),
     pole: Object.freeze({ x: 6, bottom: 13 }),
@@ -38,7 +40,10 @@ export const FARM = Object.freeze({
     Object.freeze({ id: "poczta", kind: "mailbox", name: "Skrzynka na listy", x: 6, y: 20 }),
     Object.freeze({ id: "sprzedaz", kind: "shipbox", name: "Skrzynka sprzedaży", x: 11, y: 21, requires: "skrzynka" }),
     Object.freeze({ id: "kompost", kind: "composter", name: "Kompostownik", x: 16, y: 21, requires: "kompostownik" }),
-    Object.freeze({ id: "beczka", kind: "barrel", name: "Beczka na deszczówkę", x: 21, y: 6, requires: "beczka" }),
+    Object.freeze({ id: "beczka", kind: "barrel", name: "Beczka na deszczówkę", x: 25, y: 6, requires: "beczka" }),
+    // Tabliczka „Powiększ” (Analiza 12, R1) między ogrodem a polem, tuż nad ścieżką: rozbudowa pola i ogrodu oraz
+    // zadania od Puchacza Bartka (ui/expansion.js).
+    Object.freeze({ id: "powieksz", kind: "expandSign", name: "Powiększ", x: 5, y: 13 }),
     Object.freeze({ id: "drogowskaz", kind: "townSign", name: "Do Sowiogrodu", x: 10, y: 24 }),
     // Wyjątkowe nagrody za 10 kwiatków (etap 3, P4b-2) przy skrzynce sprzedaży: `reward` — widoczne po liście
     // z nagrodą (sim/friends.js, `ownedUniques`).
@@ -63,13 +68,17 @@ export const FARM = Object.freeze({
     [21, 17],
     [20, 22],
     [21, 25],
+    // R1: nowy pas trawy z prawej (kolumny 22–25, pod ścieżką).
+    [24, 17],
+    [25, 21],
+    [23, 24],
   ]),
   // Rodzinka dzików drzemie pod płotem (rozdz. 10.3): mama i 2–3 warchlaki w rządku (do 4 kafelków) — od 2026-12-02
   // nad ogrodem (kolumny 1–4, rząd 4), bo największe pole sięga już pod płot.
   boarsAt: Object.freeze({ x: 1, y: 4 }),
   // Dzikie nasiona przywiane przez wiatr leżą na skraju farmy (rozdz. 9.1).
   forageAt: Object.freeze([
-    [21, 10],
+    [25, 10],
     [0, 15],
     [15, 22],
     [2, 22],

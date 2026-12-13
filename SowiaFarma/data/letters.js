@@ -1,6 +1,8 @@
 // Sowia Farma — listy i pocztówki Wujka Romana (humbaka — decyzja z 2026-12-01; Analiza 8, rozdz. 4 i 13.7): samouczek
 // w listach (pierwsze dni) i pocztówki z podróży dookoła świata z prezentem (rzadkie nasiono). List przychodzi rano dnia `day` (karta „Poranek”), każdy tylko
 // raz (`state.tutorial.letters`). `gift` — przedmioty do plecaka (gdy plecak pełny — do skrzyni w domu, nic nie ginie).
+// `when(state)` (opcjonalnie) — list przychodzi dopiero rano, gdy warunek jest spełniony (Analiza 12, R1: list od
+// Puchacza Bartka, gdy pole doszło do 14 × 10).
 // Pełny samouczek z podpowiedziami na ekranie — etap F8.
 
 export const LETTERS = Object.freeze([
@@ -66,6 +68,15 @@ export const LETTERS = Object.freeze([
     title: "Pocztówka z lodowców",
     text: "Pingwiny pozdrawiają, a ja chlapię między krami! Zimą pole odpoczywa, ale szklarnia i dom działają. Śpij ciepło, Sówko.",
     gift: Object.freeze({ "nasiona:jarmuz": 5 }),
+  },
+  // Analiza 12, R1: pole 14 × 10 (poziom 8) — Bartek zaprasza do zadania przy tabliczce „Powiększ”.
+  {
+    id: "list-bartek-pole",
+    day: 1,
+    when: (state) => (state.levels?.pole || 0) >= 8,
+    title: "Pole sięga płotu — ale znam sposób!",
+    text: "Huhu, Sówko! Twoje pole doszło do samego płotu. Mogę postawić nowy płot dalej, ale potrzebuję materiałów — szyszek i żołędzi z Ciemnego Lasu i rudy miedzi z kopalni. Lista wisi na tabliczce „Powiększ” przy polu. — Puchacz Bartek",
+    gift: Object.freeze({}),
   },
 ]);
 

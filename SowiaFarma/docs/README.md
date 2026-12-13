@@ -86,17 +86,17 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
 
 ## Sterowanie
 
-| Gest                                                                                                                                                           | Co robi                                                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Stuknij kafelek**                                                                                                                                            | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.                                                                                     |
-| **Przeciągnij palcem po grządkach**                                                                                                                            | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje.                                                                             |
-| **Stuknij gołębia albo dziki**                                                                                                                                 | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                                                                                                         |
-| **Stuknij mieszkańca** na ulicy Sowiogrodu (albo Henia w wodzie)                                                                                               | rozmowa — 1 płatek przyjaźni za pierwszą rozmowę dnia; z rozmowy „Daj prezent”                                                                                                                                                                                                         |
-| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy wujka i przyjaciół), **drogowskaz** na dole farmy (miasteczko) | wejście do środka, napełnienie konewki, poczta, Sowiogród                                                                                                                                                                                                                              |
-| **Przytrzymaj kafelek**                                                                                                                                        | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przycisk **„Wykop”** (roślina wraca do plecaka jako nasiono); przy zraszaczu i strachu — **„Przestaw”** i **„Zabierz do plecaka”**. **Wykopać roślinę** można też tak: wybierz **motykę** na pasku i stuknij roślinę |
-| **Stuknij narzędzie na pasku**                                                                                                                                 | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                                                                                                       |
-| **Stuknij nasiona na pasku**                                                                                                                                   | te nasiona będą siane                                                                                                                                                                                                                                                                  |
-| **Plecak**                                                                                                                                                     | rzeczy w grupach (nasiona, plony, kwiaty, nawozy, urządzenia, specjalne); „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                                                                                                  |
+| Gest                                                                                                                                                                                                            | Co robi                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stuknij kafelek**                                                                                                                                                                                             | Sówka podlatuje i sama wybiera narzędzie: trawa → **motyka** (przekopie), pusta grządka → **siew** wybranych nasion, sucha → **konewka**, dojrzała → **sierp**. Kamień i pieniek też usuwa motyka.                                                                                     |
+| **Przeciągnij palcem po grządkach**                                                                                                                                                                             | Sówka leci za palcem i robi **to samo** na każdej grządce po drodze (np. podlewa cały rząd). Białe kropki pokazują drogę. Na grządkach, gdzie tej czynności nie da się zrobić, Sówka po prostu przelatuje.                                                                             |
+| **Stuknij gołębia albo dziki**                                                                                                                                                                                  | „Hu-hu!” — zwierzaki uciekają.                                                                                                                                                                                                                                                         |
+| **Stuknij mieszkańca** na ulicy Sowiogrodu (albo Henia w wodzie)                                                                                                                                                | rozmowa — 1 płatek przyjaźni za pierwszą rozmowę dnia; z rozmowy „Daj prezent”                                                                                                                                                                                                         |
+| **Stuknij drzwi** domu albo szklarni, **studnię** (pełna konewka), **skrzynkę na listy** (listy wujka i przyjaciół), **drogowskaz** na dole farmy (miasteczko), **tabliczkę „Powiększ”** między ogrodem a polem | wejście do środka, napełnienie konewki, poczta, Sowiogród, rozbudowa pola i ogrodu (z zadaniami Bartka)                                                                                                                                                                                |
+| **Przytrzymaj kafelek**                                                                                                                                                                                         | opis: co rośnie, za ile dni będzie gotowe, czy ziemia jest mokra; przycisk **„Wykop”** (roślina wraca do plecaka jako nasiono); przy zraszaczu i strachu — **„Przestaw”** i **„Zabierz do plecaka”**. **Wykopać roślinę** można też tak: wybierz **motykę** na pasku i stuknij roślinę |
+| **Stuknij narzędzie na pasku**                                                                                                                                                                                  | od teraz używasz tylko tego narzędzia; stuknij je jeszcze raz — znowu **automatyczne narzędzie**                                                                                                                                                                                       |
+| **Stuknij nasiona na pasku**                                                                                                                                                                                    | te nasiona będą siane                                                                                                                                                                                                                                                                  |
+| **Plecak**                                                                                                                                                                                                      | rzeczy w grupach (nasiona, plony, kwiaty, nawozy, urządzenia, specjalne); „Weź” wybiera nasiona, nawóz albo zraszacz / strach (potem stuknij grządkę)                                                                                                                                  |
 
 **Gdzie Sówka ląduje:** tylko na grządkach, trawie i ścieżkach. Na dachu domu czy szklarni, na studni, skrzynkach,
 drzewach, w lesie i na płocie — nie. Stuknięcie w ścianę domu albo drzewo: Sówka siada na najbliższym wolnym kafelku
@@ -121,7 +121,8 @@ szkodnika, **P** albo **Esc** — pauza.
 4. Niebo robi się wieczorne, gdy zrobisz dużo rzeczy — to tylko podpowiedź, możesz grać dalej.
 
 **Zadania od Wujka Romana.** Na początku wujek prowadzi Cię krok po kroku: przekop 4 grządki, posiej, podlej, połóż się
-spać, zbierz plony, sprzedaj je u Henia, oddaj zamówienie z tablicy i zamów pierwsze ulepszenie. Za każde zadanie jest
+spać, zbierz plony, sprzedaj je u Henia, oddaj zamówienie z tablicy, zamów pierwsze ulepszenie i powiększ pole
+(tabliczka „Powiększ” przy polu). Za każde zadanie jest
 mała nagroda (Dziupaki, nasiona albo nawóz), a gra od razu mówi, co dalej. Bieżące zadanie widać na karcie
 „Poranek”, a listę zrobionych — w **mapie**. Zadania tylko podpowiadają — niczego nie blokują.
 
@@ -161,6 +162,25 @@ kwiaty w skrzynkach.
   codziennie, i z nawozem jakości.
 - **Nawozy:** kompost (szybciej), ziemia, która trzyma wodę (mokro przez 2 noce), nawóz jakości i Złoty nawóz (lepsze
   plony). Nawóz daje się przed siewem albo zaraz po nim — jeden na grządce.
+
+## Większe pole i zadania od Bartka
+
+- Między ogrodem a polem, tuż nad ścieżką, stoi **tabliczka „Powiększ”** (deska z zielonym plusem i strzałkami).
+  Stuknij ją: okno pokazuje, jak duże są teraz pole i ogród, jak duże będą po rozbudowie i ile to kosztuje, a przycisk
+  **„Zamów u Bartka”** zamawia rozbudowę (tak samo jak w Stolarni Puchacza — gotowe następnego ranka).
+- Pole rośnie od 4 × 4 do 14 × 10 za Dziupaki i dowolne warzywa. **Dwa ostatnie poziomy — 16 × 10 (160 grządek)
+  i 18 × 10 (180 grządek)** — Bartek zbuduje dopiero po **zadaniu**: trzeba mu przynieść materiały na nowy płot.
+  - **16 × 10:** 30 szyszek i 20 żołędzi (z Ciemnego Lasu) oraz 15 rud miedzi (z kopalni); potem przy zamówieniu
+    85 000 Dziupaków i 100 dowolnych warzyw.
+  - **18 × 10:** 40 szyszek, 15 rud srebra i 5 Kozich kryształów; potem 120 000 Dziupaków i 120 dowolnych warzyw.
+- Rzeczy oddajesz przyciskiem **„Oddaj”** — po trochu, kiedy chcesz. Bartek pamięta, ile już dostał. Bierze je
+  z plecaka, a czego tam brak — ze skrzyni w domu. Gdy dostanie wszystko, karta zadania robi się zielona i można zamówić
+  rozbudowę.
+- W **Stolarni** przy takim poziomie pola zamiast „Zamów” jest napis „Najpierw zadanie od Bartka” i przycisk
+  **„Zadanie”** — otwiera to samo okno („Wróć” prowadzi z powrotem do Stolarni).
+- Gdy pole dojdzie do 14 × 10, rano przyjdzie **list od Bartka** z zaproszeniem do zadania. Gdy całe pole jest zajęte,
+  a w ręku masz nasiona na pole, podpowiedź na dole ekranu przypomni o tabliczce.
+- Ogród kwiatowy rośnie do 4 × 6 — bez zadań, tylko za Dziupaki i kwiaty (też z tabliczki albo ze Stolarni).
 
 ## Pogoda
 
@@ -361,7 +381,8 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
   strachy, płot, skrzynka sprzedaży, kompostownik. **Gotowe następnego ranka.**
 - **Stolarnia Puchacza** (Bartek) — większe pole i ogród, naprawa i rozbudowa szklarni, rozbudowa domu (telewizor!),
   a po otwarciu kopalni — **gablota na skamieniałości**.
-  Pole rośnie od 4 × 4 aż do **14 × 10 (140 grządek)** — sięga wtedy pod płot, a szklarnia od 8 aż do **80 miejsc**.
+  Pole rośnie od 4 × 4 aż do **18 × 10 (180 grządek)** — dwa ostatnie poziomy po zadaniu Bartka (rozdział „Większe pole
+  i zadania od Bartka”), a szklarnia od 8 aż do **80 miejsc**.
 - **Kuźnia Kozy Bogny** (koza Bogna, tuż przed portem) — lepszy kilof, broń, stroje, amulety i herbatka za Dziupaki
   i rudę z kopalni; gotowe od razu. Otwiera się razem z kopalnią (opis w rozdziale „Kopalnia”).
 - **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”) za Dziupaki

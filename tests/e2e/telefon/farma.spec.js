@@ -746,6 +746,90 @@ test("Sowia Farma: urządzenia na polu — stuknięcie otwiera okno, „Przestaw
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: tabliczka „Powiększ” — zadanie Bartka (Oddaj po trochu), zamówienie pola 16 × 10, „Zadanie” w Stolarni (Analiza 12, R1)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  const sign = await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setLevel("pole", 8);
+    F.setMoney(300000);
+    F.give("plon:ziemniak", 99);
+    F.give("plon:marchew", 20);
+    F.give("las:szyszka", 30);
+    F.give("las:zoladz", 10);
+    F.give("ruda:miedz", 15);
+    const object = F.scene().objects.find((item) => item.kind === "expandSign");
+    F.focus(object.x, object.y + 1);
+    F.settle();
+    return object;
+  });
+  expect([sign.x, sign.y]).toEqual([5, 13]);
+  await clickTile(page, sign.x, sign.y);
+  await expect(sheet.getByRole("heading", { name: "Powiększ" })).toBeVisible();
+  const pole = sheet.locator('[data-expand="pole"]');
+  await expect(pole).toContainText("Pole: 14 × 10 — 140 grządek");
+  await expect(pole).toContainText("Po rozbudowie: 16 × 10 — 160 grządek");
+  await expect(pole).toContainText("Zadanie: Nowy płot dalej");
+  await expect(sheet.locator('[data-expand="ogrod"]')).toContainText("Ogród kwiatowy: 2 × 4");
+  await expect(sheet.locator('[data-expand-order="pole"]')).toBeDisabled();
+  // Oddawanie po trochu: szyszki (całe), żołędzie (10 z 20), miedź (całe).
+  await sheet.locator('[data-quest-give="las:szyszka"]').click();
+  await expect(sheet.locator('[data-quest-need="las:szyszka"]')).toContainText("Oddane 30 / 30");
+  await sheet.locator('[data-quest-give="las:zoladz"]').click();
+  await expect(sheet.locator('[data-quest-need="las:zoladz"]')).toContainText("Oddane 10 / 20 · masz 0");
+  await expect(sheet.locator('[data-quest-give="las:zoladz"]')).toBeDisabled();
+  await sheet.locator('[data-quest-give="ruda:miedz"]').click();
+  await expect(sheet.locator('[data-quest="pole:9"]')).toHaveAttribute("data-done", "0");
+  expect(await farm(page, () => window.SowiaFarma.state().quests.expansion["pole:9"])).toEqual({
+    "las:szyszka": 30,
+    "las:zoladz": 10,
+    "ruda:miedz": 15,
+  });
+  // Reszta żołędzi — zadanie zrobione, „Zamów u Bartka” działa.
+  await farm(page, () => window.SowiaFarma.give("las:zoladz", 12));
+  // Dwa „Zamknij”: krzyżyk w nagłówku i przycisk na dole okna.
+  await sheet.getByRole("button", { name: "Zamknij" }).last().click();
+  await expect(sheet).toHaveCount(0);
+  await clickTile(page, sign.x, sign.y);
+  await sheet.locator('[data-quest-give="las:zoladz"]').click();
+  await expect(sheet.locator('[data-quest="pole:9"]')).toHaveAttribute("data-done", "1");
+  await expect(sheet).toContainText("Zadanie zrobione");
+  await sheet.locator('[data-expand-order="pole"]').click();
+  await expect(pole).toContainText("Bartek już buduje: Pole 16 × 10 (160) — gotowe jutro rano.");
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.pending).toEqual([{ id: "pole", level: 9 }]);
+  expect(after.bag["las:zoladz"]).toBe(2);
+  // Po „Zamów” okno rysuje się od nowa (stare jeszcze znika) — zamykamy hakiem.
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await expect(sheet).toHaveCount(0);
+  // Rano pole 16 × 10 i list od Bartka; w Stolarni przed 18 × 10 — „Zadanie” zamiast „Zamów”.
+  await farm(page, () => window.SowiaFarma.sleep());
+  // Dzień 2: list Wujka Romana i list od Bartka.
+  await expect(sheet.locator(".farma-letter h3", { hasText: "Pole sięga płotu" })).toBeVisible();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  const morning = await farm(page, () => window.SowiaFarma.state());
+  expect([morning.levels.pole, morning.areas.pole.w, morning.areas.pole.h]).toEqual([9, 16, 10]);
+  await farm(page, () => window.SowiaFarma.shop("stolarnia"));
+  await expect(sheet.locator('[data-quest-note="pole:10"]')).toHaveText("Najpierw zadanie od Bartka");
+  await sheet.locator('[data-quest="pole:10"]').click();
+  await expect(sheet.getByRole("heading", { name: "Powiększ" })).toBeVisible();
+  await expect(sheet.locator('[data-expand="ogrod"]')).toHaveCount(0);
+  await expect(sheet).toContainText("Zadanie: Pole aż po horyzont");
+  await sheet.getByRole("button", { name: "Wróć" }).click();
+  await expect(sheet.getByRole("heading", { name: "Stolarnia Puchacza" })).toBeVisible();
+  // Nic nie wychodzi poza okno w poziomie.
+  await sheet.locator('[data-quest="pole:10"]').click();
+  const overflow = await sheet.evaluate((node) => {
+    const body = node.querySelector("[data-modal-body]");
+    return body.scrollWidth - body.clientWidth;
+  });
+  expect(overflow).toBeLessThanOrEqual(1);
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {

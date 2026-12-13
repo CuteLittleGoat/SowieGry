@@ -33,10 +33,11 @@ import {
 
 const fresh = () => defaultState("f-swiat1");
 
-test("mapa farmy: 22 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzwiami, studnia, drogowskaz, las i płot", () => {
+test("mapa farmy: 26 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzwiami, studnia, drogowskaz, las i płot", () => {
   const state = fresh();
-  // Od 2026-12-02 szersza o 4 kolumny (było 18) — pole rośnie do 14 × 10.
-  assert.equal(FARM.w, 22);
+  // Od 2026-12-02 szersza o 4 kolumny (było 18) — pole rośnie do 14 × 10; od 2026-12-13 (Analiza 12, R1) jeszcze
+  // o 4 (było 22) — pole do 18 × 10, a między ogrodem i polem stoi tabliczka „Powiększ”.
+  assert.equal(FARM.w, 26);
   assert.equal(FARM.h, 26);
   // Pole 4 × 4: kolumny 6–9, rzędy 10–13 (dolny rząd 13 — tuż nad ścieżką).
   assert.deepEqual(areaTileWorld(FARM, state, "pole", 0), { x: 6, y: 10 });
@@ -50,6 +51,7 @@ test("mapa farmy: 22 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzw
   assert.equal(spotAt(FARM, state, 13, 19).building.id, "szklarnia");
   assert.equal(spotAt(FARM, state, 7, 17).object.kind, "well");
   assert.equal(spotAt(FARM, state, 10, 24).object.kind, "townSign");
+  assert.equal(spotAt(FARM, state, 5, 13).object.kind, "expandSign");
   assert.equal(spotAt(FARM, state, 5, 1).kind, "forest");
   assert.equal(spotAt(FARM, state, 4, 3).kind, "fence");
   assert.equal(spotAt(FARM, state, FARM.gateX, 3).kind, "gate");
@@ -64,7 +66,7 @@ test("mapa farmy: 22 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzw
     taken.set(`${x},${y}`, what);
   };
   const [poleW, poleH] = POLE_SIZES[POLE_SIZES.length - 1];
-  assert.deepEqual([poleW, poleH], [14, 10]);
+  assert.deepEqual([poleW, poleH], [18, 10]);
   for (let x = 6; x < 6 + poleW; x += 1) for (let y = 14 - poleH; y <= 13; y += 1) mark(x, y, "pole");
   assert.ok(14 - poleH > FARM.fenceY, "pole pod płotem");
   assert.ok(6 + poleW <= FARM.w, "pole na mapie");

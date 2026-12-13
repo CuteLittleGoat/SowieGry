@@ -60,6 +60,13 @@ export const GOALS = Object.freeze([
     done: (state) => state.pending.length > 0 || Object.values(state.levels).some((level) => level > 0),
     reward: Object.freeze({ items: Object.freeze({ "nawoz:teczowy": 1 }) }),
   }),
+  // Analiza 12, R1: większe pole — tabliczka „Powiększ” między ogrodem a polem (albo Stolarnia Puchacza).
+  Object.freeze({
+    id: "powieksz",
+    text: "Powiększ pole — tabliczka „Powiększ” przy polu",
+    done: (state) => (state.levels.pole || 0) > 0 || state.pending.some((entry) => entry.id === "pole"),
+    reward: Object.freeze({ money: 100 }),
+  }),
 ]);
 
 export const goalById = (id) => GOALS.find((goal) => goal.id === id) || null;

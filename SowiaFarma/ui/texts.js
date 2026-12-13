@@ -9,7 +9,7 @@ import { DECOR, DECOR_PLACES, SCARECROWS, itemInfo, sprinklerCells } from "../da
 import { letterById } from "../data/letters.js";
 import { GEAR, POTIONS } from "../data/mine.js";
 import { plantById, stageOf } from "../data/plants.js";
-import { UPGRADES } from "../data/upgrades.js";
+import { UPGRADES, maxLevel } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
@@ -459,6 +459,11 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     return `Przeciągnij palcem po grządkach, żeby posiać (${plantById(seed).name}).`;
   if (thirstyCount(state)) return "Przeciągnij palcem po suchych grządkach, żeby je podlać.";
   if (state.forage.length) return "Na skraju farmy leżą dzikie nasiona — stuknij, żeby zebrać.";
+  // Analiza 12, R1: całe pole zajęte, a w ręku nasiona na pole — tabliczka „Powiększ” (dopóki jest dokąd rosnąć).
+  const roomless = pole.every((tile) => tile.plant || tile.obj);
+  const growing = (state.levels.pole || 0) < maxLevel("pole") && !state.pending.some((entry) => entry.id === "pole");
+  if (seeds && roomless && growing && AREAS.pole.accepts.includes(plantById(seed)?.place))
+    return "Brak miejsca? Tabliczka „Powiększ” przy polu — Bartek powiększy pole.";
   if (!Object.keys(state.bag).some((key) => key.startsWith("nasiona:")) && pole.every((tile) => !tile.plant)) {
     return "Brak nasion? Drogowskaz na dole prowadzi do Sowiogrodu — Kozi Sklepik ma nasiona.";
   }

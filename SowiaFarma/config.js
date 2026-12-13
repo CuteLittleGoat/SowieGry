@@ -230,6 +230,10 @@ export const REASONS = Object.freeze({
   // Kuźnia Kozy Bogny (etap K6).
   "kuznia-zamknieta": "Kuźnia otworzy się razem z kopalnią.",
   "brak-rudy": "Za mało rudy albo kryształów — wykopiesz je w kopalni.",
+  // Rozbudowa za zadaniem (Analiza 12, etap R1).
+  zadanie: "Najpierw zadanie od Puchacza Bartka — zajrzyj na tabliczkę „Powiększ” przy polu.",
+  "juz-oddane": "Tego Bartek ma już dość.",
+  "bez-zadania": "Do tego zadania to się nie przyda.",
 });
 
 export const reasonText = (code) => REASONS[code] || "Nie da się.";

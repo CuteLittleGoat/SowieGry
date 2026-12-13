@@ -385,7 +385,8 @@ export function drawFarmDecor(context, scene, state) {
     decorArt.violinVane(context, house.x + house.w / 2, house.y + 0.14);
   // Etap 3 (P5c-2): wyjątkowe ozdoby od wędrownych gości za 10 kwiatków — złoty ul pod płotem w prawym rogu (nad
   // beczką), balon nad lasem, gniazdo sroki w koronie drzewa przy szklarni, wózek Kreta na dole farmy między drzewami.
-  if (decor.ul === "ul:zloty") decorArt.goldenHive(context, 20.55, scene.fenceY + 1.92);
+  // R1 (mapa 26 kafelków): ul w prawym rogu nad beczką — za największym polem (kolumny 6–23).
+  if (decor.ul === "ul:zloty") decorArt.goldenHive(context, 24.55, scene.fenceY + 1.92);
   if (decor.balon === "balon:aurora") decorArt.travelBalloon(context, 16.2, 2.35);
   if (decor.gniazdo === "gniazdo:sroki") {
     const tree = scene.trees?.find(([tx, ty]) => tx === 17 && ty === 15);
@@ -1868,6 +1869,66 @@ export function drawObject(context, object, { mail = false, decor = {} } = {}) {
     ell(context, cx, y + 0.25, 0.26, 0.08, COLORS.wood);
     ell(context, cx, y + 0.26, 0.2, 0.05, COLORS.water, 0);
     shine(context, cx - 0.06, y + 0.25, 0.06, 0.015, 0, 0.8);
+    return;
+  }
+  if (object.kind === "expandSign") {
+    // Tabliczka „Powiększ” (Analiza 12, R1): deska na paliku z zielonym plusem i strzałkami w prawo i w górę (tak
+    // rośnie pole); gdy Bartek czeka na rzeczy z zadania — złota gwiazdka w rogu (rysuje ją `expandStar`).
+    shadow(context, cx, y + 0.94, 0.22, 0.05);
+    roundRect(context, cx - 0.05, y + 0.4, 0.1, 0.54, 0.03, COLORS.trunk);
+    roundRect(context, x + 0.08, y + 0.1, 0.84, 0.44, 0.08, COLORS.wood);
+    stroke(
+      context,
+      [
+        [x + 0.14, y + 0.47],
+        [x + 0.86, y + 0.47],
+      ],
+      shade(COLORS.wood, -0.12),
+      0.025,
+    );
+    ell(context, x + 0.3, y + 0.31, 0.13, 0.13, "#7cc96a", LINE * 0.8);
+    roundRect(context, x + 0.24, y + 0.29, 0.12, 0.04, 0.015, COLORS.white, 0);
+    roundRect(context, x + 0.28, y + 0.25, 0.04, 0.12, 0.015, COLORS.white, 0);
+    // Strzałka w prawo i strzałka w górę.
+    stroke(
+      context,
+      [
+        [x + 0.5, y + 0.36],
+        [x + 0.76, y + 0.36],
+      ],
+      COLORS.woodDark,
+      0.045,
+    );
+    poly(
+      context,
+      [
+        [x + 0.74, y + 0.29],
+        [x + 0.84, y + 0.36],
+        [x + 0.74, y + 0.43],
+      ],
+      COLORS.woodDark,
+      0,
+    );
+    stroke(
+      context,
+      [
+        [x + 0.56, y + 0.36],
+        [x + 0.56, y + 0.21],
+      ],
+      COLORS.woodDark,
+      0.045,
+    );
+    poly(
+      context,
+      [
+        [x + 0.49, y + 0.23],
+        [x + 0.56, y + 0.14],
+        [x + 0.63, y + 0.23],
+      ],
+      COLORS.woodDark,
+      0,
+    );
+    shine(context, x + 0.24, y + 0.24, 0.04, 0.02, -0.5, 0.8);
     return;
   }
   if (object.kind === "townSign") {

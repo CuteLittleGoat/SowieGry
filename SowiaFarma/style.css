@@ -1225,6 +1225,52 @@ button.farma-chip {
   opacity: 1;
 }
 
+/* Okno „Powiększ” (Analiza 12, R1): sekcje pola i ogrodu, karta zadania Bartka (przerywana ramka; zrobione — zielona),
+   koszt i „Zamów u Bartka” w jednym rzędzie. W Stolarni: napis „Najpierw zadanie od Bartka” pod ceną. */
+.farma-expand-place {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fffaf2;
+}
+
+.farma-expand-place > h3,
+.farma-quest > h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.farma-quest {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 2px dashed #e0a57d;
+  border-radius: 14px;
+  background: #fff3df;
+}
+
+.farma-quest[data-done="1"] {
+  border-style: solid;
+  border-color: #7cc96a;
+  background: #f0fbe9;
+}
+
+.farma-quest .farma-npc {
+  background: #ffffff;
+}
+
+.farma-expand-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.farma-quest-note {
+  color: #b0562f;
+  opacity: 1;
+}
+
 /* Przyjaźnie (etap 3, P2): rysowane ikonki SVG (ui/friend-icons.js) — wysokość wiersza tekstu, `is-big` — 28 px. */
 .farma-icon-svg {
   display: inline-block;

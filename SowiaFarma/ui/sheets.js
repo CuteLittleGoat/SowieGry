@@ -1079,7 +1079,19 @@ export function createSheets(ctx) {
       );
       if (!offer.owned && !offer.pending && !offer.max) strikeFull(price, offer.full);
       item.append(offerPic(offer), el("span", "farma-item-name", offer.name), price);
-      if (offer.kind === "upgrade") {
+      if (offer.kind === "upgrade" && offer.quest && !offer.questDone) {
+        // Analiza 12, R1: poziom z zadaniem (pole 16 × 10 i 18 × 10) — zamiast „Zamów” przycisk „Zadanie” (okno
+        // „Powiększ” z kartą zadania Bartka; „Wróć” prowadzi z powrotem do Stolarni).
+        const note = el("span", "farma-price farma-quest-note", "Najpierw zadanie od Bartka");
+        note.dataset.questNote = offer.quest;
+        item.append(
+          note,
+          button("Zadanie", () => ctx.expansion?.({ only: offer.id, onBack: () => store(shopId) }), {
+            primary: true,
+            data: { quest: offer.quest },
+          }),
+        );
+      } else if (offer.kind === "upgrade") {
         item.append(
           button(
             "Zamów",

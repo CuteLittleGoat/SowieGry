@@ -63,6 +63,17 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R1: większe pole za zadaniem Bartka.** Między ogrodem a polem, tuż nad ścieżką, stoi
+**tabliczka „Powiększ”** (deska z zielonym plusem i strzałkami). Stuknij ją: okno pokazuje pole i ogród — teraz i po
+rozbudowie, koszt i przycisk **„Zamów u Bartka”**. Pole rośnie teraz do **18 × 10 (180 grządek)**, ale dwa nowe
+poziomy (16 × 10 i 18 × 10) Bartek zbuduje dopiero po **zadaniu**: 16 × 10 — 30 szyszek, 20 żołędzi i 15 rud miedzi;
+18 × 10 — 40 szyszek, 15 rud srebra i 5 Kozich kryształów (potem jeszcze Dziupaki i warzywa jak zwykle). Rzeczy oddaje
+się po trochu przyciskiem „Oddaj” (z plecaka, a czego brak — ze skrzyni w domu), postęp się zapisuje. W Stolarni przy
+takim poziomie jest „Najpierw zadanie od Bartka” i przycisk „Zadanie”. Przy polu 14 × 10 rano przychodzi list od
+Bartka, Wujek Roman ma nowe zadanie „Powiększ pole”, a gdy całe pole jest zajęte — podpowiedź na dole wskazuje
+tabliczkę. Mapa farmy jest szersza o 4 kolumny (beczka i dzikie nasiona przesunięte w prawo, trzy nowe drzewa).
+Następny etap: R2 — szklarnia za zadaniem. Nowe grafiki (tabliczka) trafią do atlasu na końcu całej paczki.
+
 **2026-12-13 — Sowia Farma: plan nowych roślin i dalszej rozbudowy (Analiza 12).** Na Twoją prośbę: pole urośnie do
 18 × 10 (180 grządek), a szklarnia do 120 miejsc — każdy nowy poziom odblokowuje zadanie „Wielka rozbudowa” od Bartka
 (i Poli przy szklarni): materiały z Ciemnego Lasu i z kopalni. Przy polu, ogrodzie i w szklarni staną tabliczki

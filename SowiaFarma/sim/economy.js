@@ -38,6 +38,7 @@ import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
 import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
+import { questProgress, questReady } from "./expansion.js";
 import { discounted, festivalPetals, orderPetals, sellBonus, shopDiscount } from "./friends.js";
 
 // ---------- Ranga Miasteczka ----------
@@ -330,7 +331,8 @@ export function upgradeCost(state, id, level) {
 
 /**
  * Zamówienie ulepszenia (Warsztat, Stolarnia, Przytulne Gniazdko) — płatność od razu, gotowe NASTĘPNEGO RANKA
- * (`state.pending`). → { ok, id, level } albo { ok: false, reason, missing }.
+ * (`state.pending`). Poziom z zadaniem (Analiza 12, R1 — sim/expansion.js) najpierw wymaga zrobionego zadania
+ * („zadanie”). → { ok, id, level } albo { ok: false, reason, missing }.
  */
 export function orderUpgrade(state, id) {
   if (!UPGRADES[id]) return { ok: false, reason: "zablokowane" };
@@ -338,6 +340,7 @@ export function orderUpgrade(state, id) {
   if (!upgradeAvailable(state, id)) return { ok: false, reason: "zablokowane" };
   const next = nextUpgrade(state, id);
   if (!next) return { ok: false, reason: "juz-jest" };
+  if (!questReady(state, id, next.level)) return { ok: false, reason: "zadanie" };
   const check = canPay(state, next.cost);
   if (!check.ok) {
     return {
@@ -442,6 +445,8 @@ export function shopOffers(state, shopId) {
     const pending = pendingLevel(state, id);
     const target = pending ?? Math.min(maxLevel(id), level + 1);
     const open = target > level && pending === null;
+    // Etap R1: poziom z zadaniem — `quest` (klucz, np. "pole:9") i `questDone`; bez zrobionego zadania „Zamów” nie działa.
+    const quest = open ? questProgress(state, id, target) : null;
     offers.push({
       key: `ulepszenie:${id}`,
       id,
@@ -453,6 +458,7 @@ export function shopOffers(state, shopId) {
       ...(open && discount && costOf(id, target).money > 0 ? { full: costOf(id, target).money } : {}),
       pending: pending !== null,
       max: level >= maxLevel(id),
+      ...(quest ? { quest: quest.key, questDone: quest.done } : {}),
     });
   }
   return offers.map((offer) => (offer.kind === "upgrade" ? offer : priced(offer)));

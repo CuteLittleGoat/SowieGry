@@ -156,7 +156,11 @@ export function morning(state, { cozy = false, first = false } = {}) {
   state.forage = state.weather.today === "wiatr" ? windSeeds(state, rng) : [];
   if (state.forage.length) events.push({ type: "forage", count: state.forage.length });
   for (const letter of LETTERS) {
-    if (letter.day <= state.day && !state.tutorial.letters.includes(letter.id)) {
+    if (
+      letter.day <= state.day &&
+      !state.tutorial.letters.includes(letter.id) &&
+      (!letter.when || letter.when(state))
+    ) {
       state.tutorial.letters.push(letter.id);
       for (const [key, count] of Object.entries(letter.gift)) deliver(state, key, count);
       events.push({ type: "letter", id: letter.id });

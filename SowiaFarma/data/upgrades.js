@@ -14,6 +14,8 @@ const cost = (money, items = {}, anyCategory = {}) =>
 // Rozmiary pola, ogrodu i szklarni [szerokość, wysokość] według poziomu (rozdz. 13.3–13.4).
 // Od 2026-12-02 (uwaga użytkownika: „więcej rozwinąć wielkości pola i stanowisk szklarni”) pole ma 3 kolejne poziomy:
 // 10 × 10 (100 grządek), 12 × 10 (120) i 14 × 10 (140), a szklarnia — 8 × 8 (64) i 10 × 8 (80 miejsc).
+// Od 2026-12-13 (Analiza 12, etap R1 — gracz doszedł do końca rozbudowy) pole ma jeszcze 16 × 10 (160) i 18 × 10 (180)
+// — każdy z tych poziomów Puchacz Bartek zbuduje dopiero po zadaniu (EXPANSION_QUESTS niżej).
 export const POLE_SIZES = Object.freeze([
   [4, 4],
   [6, 4],
@@ -24,6 +26,8 @@ export const POLE_SIZES = Object.freeze([
   [10, 10],
   [12, 10],
   [14, 10],
+  [16, 10],
+  [18, 10],
 ]);
 export const OGROD_SIZES = Object.freeze([
   [2, 4],
@@ -147,6 +151,9 @@ export const UPGRADES = Object.freeze({
       cost(26000, {}, { warzywo: 50 }),
       cost(40000, {}, { warzywo: 65 }),
       cost(60000, {}, { warzywo: 80 }),
+      // Etap R1: za zadaniem Bartka (EXPANSION_QUESTS — "pole:9", "pole:10").
+      cost(85000, {}, { warzywo: 100 }),
+      cost(120000, {}, { warzywo: 120 }),
     ]),
   },
   ogrod: {
@@ -238,6 +245,36 @@ export const UPGRADES = Object.freeze({
   skrzynia: { shop: "gniazdko", kind: "flag", name: "Większa skrzynia (72)", levels: Object.freeze([cost(2500)]) },
 });
 export const UPGRADE_IDS = Object.freeze(Object.keys(UPGRADES));
+
+// Rozbudowa za zadaniem (Analiza 12, etap R1; uwaga właściciela z 2026-12-13: „dalsza rozbudowa wymaga questa”).
+// Klucz "<ulepszenie>:<poziom>": zanim Sówka zamówi ten poziom (Stolarnia albo tabliczka „Powiększ” przy polu), musi
+// przynieść zleceniodawcy rzeczy z `needs` — oddaje je po trochu (z plecaka i ze skrzyni w domu), postęp zostaje
+// w zapisie (`state.quests.expansion[klucz]` — sim/expansion.js). Dziupaki i plony z `levels` płaci się dopiero przy
+// zamówieniu, jak zawsze. `giver` — id przyjaciela z data/friends.js (podpis i portret w oknie).
+const quest = (upgrade, level, giver, title, text, needs) =>
+  Object.freeze({ upgrade, level, giver, title, text, needs: Object.freeze(needs) });
+
+export const EXPANSION_QUESTS = Object.freeze({
+  "pole:9": quest(
+    "pole",
+    9,
+    "bartek",
+    "Nowy płot dalej",
+    "Pole sięga płotu, ale postawię nowy dalej! Na deski i paliki przynieś mi szyszki i żołędzie z Ciemnego Lasu, a na gwoździe — rudę miedzi z kopalni.",
+    { "las:szyszka": 30, "las:zoladz": 20, "ruda:miedz": 15 },
+  ),
+  "pole:10": quest(
+    "pole",
+    10,
+    "bartek",
+    "Pole aż po horyzont",
+    "Ostatni kawałek łąki! Mocny płot potrzebuje srebrnych okuć i dużo szyszek na deski, a Kozie kryształy wprawię w nową bramkę — będzie się pięknie świecić.",
+    { "las:szyszka": 40, "ruda:srebro": 15, "krysztal:kozi": 5 },
+  ),
+});
+
+/** Zadanie przed poziomem `level` ulepszenia `id` albo null. */
+export const questFor = (id, level) => EXPANSION_QUESTS[`${id}:${level}`] || null;
 
 /** Najwyższy poziom ulepszenia. */
 export const maxLevel = (id) => UPGRADES[id]?.levels.length ?? 0;
