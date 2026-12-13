@@ -446,6 +446,13 @@ test("Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez e
     assert.doesNotMatch(tileButton({ ...tile, locked: true, level: 3 }), emoji, tile.id);
     assert.doesNotMatch(tileButton(tile), emoji, tile.id);
   }
+  // Skórka „Duszek” — kafelek z duszkiem w prześcieradle (nie głowa sowy w białych kolorach jak Śnieżna).
+  const ghost = tiles.find((tile) => tile.id === "skorka:duszek");
+  assert.equal(ghost.pattern, "duszek");
+  assert.match(tileArt(ghost), /^<svg class="dz-tile-swatch" viewBox="0 0 44 44"/);
+  assert.match(tileArt(ghost), /#f8f9fd/);
+  assert.doesNotMatch(tileArt(ghost), /<circle cx="22" cy="24" r="17"/, "nie okrągła głowa sowy");
+  assert.match(tileArt(tiles.find((tile) => tile.id === "skorka:lodowa")), /<circle cx="22" cy="24" r="17"/);
   // Packa — siateczka (żółta) i rączka (czerwona) jak w grze, nie mucha 🪰.
   const packa = tiles.find((tile) => tile.id === "farma:packa");
   assert.match(packa.icon, /#f4c542/);

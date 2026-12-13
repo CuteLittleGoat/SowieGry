@@ -63,6 +63,12 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — skórka „Duszek” w prześcieradle** (zgłoszenie użytkownika: „Sowa Duch zbyt przypomina Sowę Śnieżną”).
+Skórka nie jest już białą Sówką: Sówka ma na sobie białe prześcieradło z dwoma czubkami uszek, falistym brzegiem,
+dziurami na oczy i szczelinami, przez które wystają jej brązowe skrzydła (dalej machają); spod brzegu widać paluszki.
+Tak wygląda we wszystkich grach z Sówką, w Szafie i na kafelku w Sowim Butiku. Od teraz atlas grafik uzupełniam
+na końcu — po wypchnięciu zmiany na main osobnym commitem (Twoja prośba).
+
 **2026-12-08 — Sowia Farma, przyjaźnie P5c-2: wyjątkowe ozdoby gości za 10 kwiatków.** Za pełną przyjaźń każdy
 wędrowny gość przysyła list z ozdobą, której nie da się kupić — od razu stoi w nowym miejscu, a w Przytulnym Gniazdku
 można ją schować: Kret Wiesław — Wózek Kreta z kryształami (dół farmy, między drzewami), Borsuk Bazyli — Złoty

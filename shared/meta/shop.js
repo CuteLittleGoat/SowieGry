@@ -2,7 +2,14 @@
 // (dawne 8 z misji garderoby i 4 nowe), gatunki sów (tylko wygląd) i dłuższe działanie kózek w grach
 // zręcznościowych. Zakupy są w profilu: stroje w `cosmetics.unlocked` (jak nagrody misji), a gatunki, poziom kózek
 // i lista zakupów w `profil.shop`. Piórka odejmuje Akademia (`SowieAcademy.spend`).
-import { DEFAULT_SPECIES, SPECIES, paletteTransform, speciesById, speciesTransform } from "../world/species.js";
+import {
+  DEFAULT_SPECIES,
+  SPECIES,
+  ghostTransform,
+  paletteTransform,
+  speciesById,
+  speciesTransform,
+} from "../world/species.js";
 import { LOOK_KINDS, itemById, ownedIds, skinColors } from "./wypluffki.js";
 
 export const SHOP_VERSION = 1;
@@ -125,6 +132,15 @@ export function reconcileLooks({ cloud, wallet } = {}) {
 }
 
 /**
+ * Zmiana wyglądu atlasu dla skórki za Wypluffki (`dayKey` — dzień Mitycznego Puchu): „Duszek” (`pattern: "duszek"`) —
+ * prześcieradło zamiast tułowia (`ghostTransform`), inne — przekolorowanie części Sówki paletą skórki.
+ */
+export function skinTransform(skin, dayKey = "") {
+  if (skin?.pattern === "duszek") return ghostTransform();
+  return paletteTransform(skinColors(skin, dayKey));
+}
+
+/**
  * Wygląd Sówki dla atlasu: { key, transform } — skórka za Wypluffki (Mityczny Puch: paleta dnia) albo gatunek.
  * `key` zmienia się tylko, gdy trzeba przebudować grafiki.
  */
@@ -133,7 +149,7 @@ export function owlLook(profile = {}, now = Date.now()) {
   if (skin) {
     // Dzień jak w zadaniach dnia Sowiej Akademii (UTC — ten sam na każdym telefonie).
     const day = skin.pattern === "mityczny" ? new Date(now).toISOString().slice(0, 10) : "";
-    return { key: `skorka:${skin.id}:${day}`, transform: paletteTransform(skinColors(skin, day)) };
+    return { key: `skorka:${skin.id}:${day}`, transform: skinTransform(skin, day) };
   }
   const species = selectedSpecies(profile);
   return { key: `species:${species}`, transform: speciesTransform(species) };

@@ -91,7 +91,7 @@ export const CATALOG = Object.freeze([
     "Duszek",
     799,
     "epicki",
-    "Biała i półprzezroczysta — lekko się unosi. Bu-hu!",
+    "Sówka w prześcieradle z dziurkami na oczy i skrzydła. Bu-hu!",
     { dark: "#c9cfdc", body: "#eef1f7", face: "#ffffff", belly: "#f7f9fc", beak: "#b9b4c8" },
     "duszek",
   ),

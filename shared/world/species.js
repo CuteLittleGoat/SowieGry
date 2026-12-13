@@ -84,3 +84,33 @@ export function paletteTransform(colors) {
   if (!colors || colors === OWL_PALETTE) return null;
   return (file, text) => (file.startsWith("sowa/") ? recolorWith(text, colors) : text);
 }
+
+// Skórka „Duszek” (Sowi Butik; od 2026-12-13 — uwaga: dawny biały „Duszek” był za podobny do Śnieżnej): zamiast
+// tułowia (`sowa/cialo.svg`) Sówka ma na sobie prześcieradło — kopułka z dwoma czubkami uszek, falisty brzeg, fałdy,
+// cień z prawej, błysk, dziury na oczy (oczy i źrenice to dalsze warstwy — patrzą przez dziury), szczeliny na skrzydła
+// (skrzydła Sówki wychodzą przez nie i dalej machają), zarys dziobka pod materiałem i różowe policzki; spod brzegu
+// wystają pomarańczowe paluszki. Skrzydła, stopy i oczy zostają w kolorach Sówki (to ona jest pod prześcieradłem).
+export const GHOST_SHEET_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <path d="M20 112 C16 96 16 78 20 64 C22 50 23 36 27 22 Q29 13 36 18 C45 25 53 27 64 27 C75 27 83 25 92 18 Q99 13 101 22 C105 36 106 50 108 64 C112 78 112 96 108 112 Q100.7 120 93.3 112 Q86 120 78.7 112 Q71.3 120 64 112 Q56.7 120 49.3 112 Q42 120 34.7 112 Q27.3 120 20 112 Z" fill="#f8f9fd" stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M108 64 C112 78 112 96 108 112 Q100.7 120 93.3 112 C98 96 98 80 98 68 Z" fill="#e4e8f3"/>
+  <g fill="none" stroke="#d6dbe9" stroke-width="2.6" stroke-linecap="round">
+    <path d="M33 88 Q30 99 32 108"/>
+    <path d="M64 90 Q62 101 64 110"/>
+    <path d="M93 88 Q96 99 94 108"/>
+  </g>
+  <ellipse cx="40" cy="34" rx="6" ry="3.2" transform="rotate(-55 40 34)" fill="#ffffff"/>
+  <g fill="#7a4f34" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M30 57 C30 46 37 40 46 40 C55 40 62 46 62 57 C62 67 55 74 46 74 C37 74 30 67 30 57 Z"/>
+    <path d="M66 57 C66 46 73 40 82 40 C91 40 98 46 98 57 C98 67 91 74 82 74 C73 74 66 67 66 57 Z"/>
+    <ellipse cx="33" cy="73" rx="5.5" ry="9" transform="rotate(14 33 73)"/>
+    <ellipse cx="95" cy="73" rx="5.5" ry="9" transform="rotate(-14 95 73)"/>
+  </g>
+  <path d="M57 72 Q64 68 71 72 Q68 78 64 82 Q60 78 57 72 Z" fill="#eef1f8" stroke="#c9cfdc" stroke-width="2.2" stroke-linejoin="round"/>
+  <ellipse cx="40" cy="83" rx="6.5" ry="4" fill="#ff9fb2" opacity=".85"/>
+  <ellipse cx="88" cy="83" rx="6.5" ry="4" fill="#ff9fb2" opacity=".85"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Duszek”: tułów Sówki zastąpiony prześcieradłem, reszta części bez zmian. */
+export function ghostTransform() {
+  return (file, text) => (file === "sowa/cialo.svg" ? GHOST_SHEET_SVG : text);
+}

@@ -14,6 +14,7 @@ import {
   OUTFIT_PRICES,
   owlLook,
   reconcileLooks,
+  skinTransform,
   selectLook,
   SAVE_DELAY_MS,
   selectSpecies,
@@ -24,7 +25,9 @@ import {
 } from "../../shared/meta/shop.js";
 import {
   DEFAULT_SPECIES,
+  GHOST_SHEET_SVG,
   OWL_PALETTE,
+  ghostTransform,
   paletteTransform,
   recolorOwl,
   recolorWith,
@@ -32,6 +35,7 @@ import {
   speciesTransform,
 } from "../../shared/world/species.js";
 import { COSMETIC_SPRITES } from "../../shared/world/owl.js";
+import { itemById } from "../../shared/meta/wypluffki.js";
 
 // Zdarzenia okna (sowie:shop-changed) — w Node globalThis nie jest celem zdarzeń.
 const events = new EventTarget();
@@ -318,6 +322,34 @@ test("W4: skórka przykrywa gatunek we wszystkich grach (owlLook); Mityczny Puch
   // recolorWith: brakujący klucz zostawia kolor oryginalny; paleta Sówki — bez zmian.
   assert.equal(recolorWith("#b07a52 #f59e3b", { body: "#000000" }), "#000000 #f59e3b");
   assert.equal(paletteTransform(OWL_PALETTE), null);
+});
+
+test("skórka „Duszek” (2026-12-13): Sówka w prześcieradle — inny kształt niż Śnieżna, oczy i skrzydła przez dziury", () => {
+  const ghost = itemById("skorka:duszek");
+  assert.equal(ghost.pattern, "duszek");
+  assert.match(ghost.text, /prześcieradl/);
+  const body = svg("sowa/cialo.svg");
+  const look = owlLook({
+    shop: { species: { owned: ["sniezna"], selected: "sniezna" }, wyglad: { skorka: ghost.id } },
+  });
+  assert.equal(look.key, "skorka:skorka:duszek:");
+  // Tułów → prześcieradło (nie przekolorowana Sówka); skrzydła, stopy, oczy i źrenice — Sówki, bez zmian.
+  assert.equal(look.transform("sowa/cialo.svg", body), GHOST_SHEET_SVG);
+  for (const file of ["sowa/skrzydlo-lewe.svg", "sowa/stopa-prawa.svg", "sowa/oczy.svg", "sowa/zrenice.svg"])
+    assert.equal(look.transform(file, svg(file)), svg(file), file);
+  assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52");
+  assert.equal(skinTransform(ghost)("sowa/cialo.svg", body), ghostTransform()("sowa/cialo.svg", body));
+  // Prześcieradło: ten sam kwadrat 128 × 128, kontur Sowiego Świata, dwie dziury na oczy w miejscu oczu Sówki
+  // (46, 57) i (82, 57), szczeliny na skrzydła przy barkach (34, 68) i (94, 68), brzeg nad paluszkami (stopy do y 124).
+  assert.match(GHOST_SHEET_SVG, /viewBox="0 0 128 128"/);
+  assert.match(GHOST_SHEET_SVG, /stroke="#3b2f4a"/);
+  assert.match(GHOST_SHEET_SVG, /M30 57 C30 46 37 40 46 40 C55 40 62 46 62 57/);
+  assert.match(GHOST_SHEET_SVG, /M66 57 C66 46 73 40 82 40 C91 40 98 46 98 57/);
+  assert.match(GHOST_SHEET_SVG, /cx="33" cy="73"/);
+  assert.match(GHOST_SHEET_SVG, /cx="95" cy="73"/);
+  assert.ok(!/#b07a52|#e2b98f|#f3e3c8/i.test(GHOST_SHEET_SVG), "bez brązowego tułowia i brzuszka Sówki");
+  // Inne skórki — dalej przekolorowanie paletą.
+  assert.match(skinTransform(itemById("skorka:lodowa"))("sowa/cialo.svg", body), /#a8d8f0/i);
 });
 
 test("W4: linkSpecies przebudowuje atlas po założeniu i zdjęciu skórki", async () => {

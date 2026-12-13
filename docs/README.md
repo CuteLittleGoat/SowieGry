@@ -41,7 +41,8 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
    w Dekoratorze Dziupli i w Sowim Butiku w zakładce **Sowa** dawnego menu.
 7. **Szafa** — szafa na podłodze albo **Szafa** na dolnym pasku: duża Sówka i zakładki Gatunki, Stroje, Skórki, Ślad,
    Głos, Taniec. Stuknij **Załóż**, żeby zmienić wygląd, albo cenę, żeby kupić (ten sam zakup co w Butiku). Skórka
-   zmienia kolory Sówki we wszystkich grach; **Bez skórki** przywraca wybrany gatunek.
+   zmienia kolory Sówki we wszystkich grach (skórka **Duszek** zakłada Sówce białe prześcieradło z dziurkami na
+   oczy i skrzydła — spod spodu wystają paluszki); **Bez skórki** przywraca wybrany gatunek.
 8. **Dekoruj** (dolny pasek) — Dekorator Dziupli: lista miejsc w pokoju. **Półka:** stuknij miejsce (albo samo
    miejsce na półce w dziupli) i wybierz roślinkę wyhodowaną w grach — z Sowich Ogrodów, Łącz i Hoduj i Sowich Trójek
    (zablokowane mają kłódkę i opis, skąd je wziąć); 4. i 5. miejsce odblokujesz graniem albo kupisz w Sowim Butiku.

@@ -38,7 +38,7 @@ import {
   vipLevel,
 } from "../meta/wypluffki.js";
 import { openModal } from "../ui/modal.js";
-import { owlSwatch } from "../ui/swatch.js";
+import { ghostSwatch, owlSwatch } from "../ui/swatch.js";
 import { SPECIES } from "../world/species.js";
 import { WYPLUFFKA_SVG, vipIcon } from "./art.js";
 import { shopIcon, uiIcon } from "./butik-icons.js";
@@ -258,6 +258,7 @@ export function shopTiles({
       affordable: !isOwned && saldo >= price.cena,
       missing: isOwned ? 0 : Math.max(0, price.cena - saldo),
       colors: entry.kind === "skorka" ? skinColors(entry, dayKey) : null,
+      pattern: entry.kind === "skorka" ? entry.pattern || null : null,
       icon: shopIcon(entry.id, entry.slot),
       repeatable,
       pack: repeatable ? packSize(entry) : 0,
@@ -276,6 +277,8 @@ const currencyName = (currency, price) => {
 
 /** Obrazek kafelka: głowa sowy w kolorach (gatunek, skórka) albo ikonka. */
 export function tileArt(tile) {
+  // Skórka „Duszek” — Sówka w prześcieradle (nie samo przekolorowanie).
+  if (tile.pattern === "duszek") return ghostSwatch("dz-tile-swatch");
   if (tile.colors) return owlSwatch(tile.colors, "dz-tile-swatch");
   return `<span class="dz-tile-icon" aria-hidden="true">${tile.icon || uiIcon("prezent")}</span>`;
 }
