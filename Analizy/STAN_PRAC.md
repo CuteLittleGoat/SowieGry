@@ -63,6 +63,13 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma: plan nowych roślin i dalszej rozbudowy (Analiza 12).** Na Twoją prośbę: pole urośnie do
+18 × 10 (180 grządek), a szklarnia do 120 miejsc — każdy nowy poziom odblokowuje zadanie „Wielka rozbudowa” od Bartka
+(i Poli przy szklarni): materiały z Ciemnego Lasu i z kopalni. Przy polu, ogrodzie i w szklarni staną tabliczki
+„Powiększ” z kosztem następnej rozbudowy i przyciskiem „Zamów u Bartka”. Do tego 35 nowych roślin — najwięcej na
+zimę, a 8 z nich to rośliny niezwykłe (świecące wieczorem, szronowa róża, tęczowa marchew, sowi puchowiec…). Etapy
+R1–R7, atlas grafik na samym końcu paczki. Teraz: R1 (pole).
+
 **2026-12-13 — Sowia Farma: przestawianie zraszaczy i strachów (Twoja uwaga).** Stuknij zraszacz albo stracha,
 który stoi na polu — otworzy się okno z opisem (ile pól podlewa / jak daleko pilnuje) i przyciskami **„Przestaw”**
 (potem stuknij nowe miejsce; nad paskiem widać „Przestawiasz: …”) oraz **„Zabierz do plecaka”**. Działa z każdym
