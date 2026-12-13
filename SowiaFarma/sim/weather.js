@@ -5,16 +5,17 @@
 import { createRng } from "../../shared/engine/rng.js";
 import { FESTIVAL_DAY, calendarOf, seasonOf } from "../config.js";
 
+// Bez emoji (etap P9): ikonę pogody rysuje płótno (render/interior.js `weatherIcon`, render/items.js `weatherCanvas`).
 export const WEATHERS = Object.freeze({
-  slonce: { name: "Słońce", icon: "☀️", text: "Słonecznie — podlewasz sam." },
-  pochmurno: { name: "Pochmurno", icon: "☁️", text: "Pochmurno, dzień na spokojnie." },
-  deszcz: { name: "Deszcz", icon: "🌧️", text: "Deszcz podlał pole i ogród. Gołębie siedzą pod dachem." },
-  burza: { name: "Burza", icon: "⛈️", text: "Burza podlała pole i ogród. Ani gołębie, ani dziki nie przyjdą." },
-  mgla: { name: "Mgła", icon: "🌫️", text: "Mgła — dziki są dziś śmielsze." },
-  wiatr: { name: "Wiatr", icon: "🍃", text: "Wiatr przywiał na skraj farmy dzikie nasiona kwiatów." },
-  upal: { name: "Upał", icon: "🥵", text: "Upał — podlane rośliny lata rosną szybciej." },
-  tecza: { name: "Tęcza", icon: "🌈", text: "Tęcza! W porcie dziś lepsze ceny." },
-  snieg: { name: "Śnieg", icon: "❄️", text: "Śnieg — pole odpoczywa, szklarnia i dom działają." },
+  slonce: { name: "Słońce", text: "Słonecznie — podlewasz sam." },
+  pochmurno: { name: "Pochmurno", text: "Pochmurno, dzień na spokojnie." },
+  deszcz: { name: "Deszcz", text: "Deszcz podlał pole i ogród. Gołębie siedzą pod dachem." },
+  burza: { name: "Burza", text: "Burza podlała pole i ogród. Ani gołębie, ani dziki nie przyjdą." },
+  mgla: { name: "Mgła", text: "Mgła — dziki są dziś śmielsze." },
+  wiatr: { name: "Wiatr", text: "Wiatr przywiał na skraj farmy dzikie nasiona kwiatów." },
+  upal: { name: "Upał", text: "Upał — podlane rośliny lata rosną szybciej." },
+  tecza: { name: "Tęcza", text: "Tęcza! W porcie dziś lepsze ceny." },
+  snieg: { name: "Śnieg", text: "Śnieg — pole odpoczywa, szklarnia i dom działają." },
 });
 export const WEATHER_IDS = Object.freeze(Object.keys(WEATHERS));
 

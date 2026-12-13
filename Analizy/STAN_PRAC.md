@@ -63,6 +63,20 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, P9: ikonki bez emoji.** Wszystkie ikonki w Farmie są teraz rysowane w stylu Sowiego
+Świata (kontur, pastelowe kolory, biały błysk), więc na każdym telefonie wyglądają tak samo: w Poranku (kiełek,
+księżyc dla śpiących roślin, gołąb, strach-sowa, dzik, skrzynka z monetą, młotek, worek kompostu, iskierka,
+karteczka z pinezką, wiatr z listkami, kózka Klementyna, namiot festynu, pora roku — tulipan, słońce, liść albo
+śnieżynka; pogoda — ten sam rysunek co w nagłówku), przed snem (prognoza Humbaka z obrazkiem pogody), na mapie
+(kłos, domek, szklarnia, domki Sowiogrodu; zadania Wujka Romana z tarczą i ptaszkiem), w kalendarzu (namiot
+w dniu festynu), w festynie i na tablicy zamówień (rysowane serduszka Rangi), w Przedsionku kopalni (klasy: tarcza,
+różdżka, kompas, rakieta, piracka flaga, maska ninja; miejsca wypraw: kilof, choinka, góra z grotą, zamek; kłódki;
+iskierka wyprawy) i w kopalni (serduszka zdrowia — pełne, połówki i puste, błękitny klejnot łupów, przyciski
+umiejętności, serduszka kózki). Przycisk mapy w nagłówku to rysunek złożonej mapy. Etap 3 Farmy (P1–P9) jest gotowy
+— można go testować na telefonie (gdy zechcesz, napisz „testy na telefonie md”). Nowe grafiki dopiszę do atlasu
+osobno, po wypchnięciu. Zostały jeszcze emoji w innych miejscach Sowiego Świata (ikonki osiągnięć w Akademii, menu,
+Łącz i Hoduj, Trójki, panel admina) — mogę je zamienić osobnym etapem.
+
 **2026-12-13 — Sowia Farma, przyjaźnie P8: Sowie Drzewko w grze.** W prawym kącie chatki stoi Sowie Drzewko
 w doniczce — rośnie razem z listkami (od sadzonki do rozłożystego drzewa), rozwinięte pąki to kolorowe kwiatki na
 koronie, a złoty listek nad koroną znaczy, że można rozwinąć nowy pąk. Stuknięcie otwiera okno drzewka: wolne listki,
@@ -72,7 +86,8 @@ W Przedsionku kopalni jest przycisk „Sowie Drzewko” (ile pąków działa wyb
 zestawu klasy widać premię, np. pół serduszka. Listy przyjaciół za progi przyjaźni mają dopisek z listkiem.
 W Sowiej Akademii nowe osiągnięcie „Rozłożyste drzewko” (pąki za 20 listków, rysowana ikonka). Nowe grafiki
 w atlasie (dopisane osobno, po wypchnięciu): 2179 (ikonka osiągnięcia), 12543–12548 (drzewko w chatce: 5 etapów
-i złoty listek), 14515–14530 (ikonki okna drzewka). Następny etap: P9 — ikonki Farmy bez emoji.
+i złoty listek), 14515–14530 (ikonki okna drzewka). Następny etap: P9 — ikonki Farmy bez emoji. Przy okazji: listek w liście
+przyjaciela ma własny styl (zielony, pogrubiony) — nie myli się z linijką „W kopercie: …”.
 
 **2026-12-08 — Sowia Farma, przyjaźnie P7: Sowie Drzewko — logika** (bez widocznej zmiany w grze — drzewko stanie
 w Sowim Domu w P8). Gotowe „pod spodem”: 7 gałęzi i 28 pąków (Korzenie — Klementyna, Pień — Bogna, konary trzech

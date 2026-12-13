@@ -50,6 +50,7 @@ import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount }
 import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon, wagonIcon } from "./friend-icons.js";
 import { visitsFor } from "../sim/visitors.js";
 import { leafIcon } from "./tree-icons.js";
+import { MAP_ICONS, doneIcon, heartsRow, morningIcon, targetIcon, tentIcon } from "./svg-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
@@ -183,6 +184,17 @@ export function createSheets(ctx) {
   const px = () => PIC_PX * iconRatio();
   /** Ikona przedmiotu z plecaka (klucz `nasiona:…`, `plon:…`, `nawoz:…`…). */
   const itemPic = (key) => picture(key ? ctx.items.canvasFor(key, px()) : null);
+  /** Rysunek pogody `id` (płótno z pamięci, jak w nagłówku) jako obrazek `cssPx` px — etap P9 zamiast emoji pogody. */
+  const weatherPic = (id, cssPx) =>
+    iconElement(ctx.items.weatherCanvas(id, cssPx * iconRatio()), cssPx, "farma-icon farma-weather-pic");
+  /** Serduszka Rangi (`count` całych) — rysowane SVG w znaczniku `span.farma-svg`. */
+  const heartsNode = (count) => svgSpan(heartsRow(count * 2));
+  /** Cena „N Dziupaków + serduszka” z rysowanymi serduszkami Rangi: `span.farma-price`. */
+  const priceWithHearts = (text, hearts) => {
+    const node = el("span", "farma-price", `${text} + `);
+    node.append(heartsNode(hearts));
+    return node;
+  };
   /** Ikona oferty sklepu: przedmiot — jego ikona; ulepszenie narzędzia — narzędzie na nowym poziomie; plecak — plecak. */
   function offerPic(offer) {
     if (offer.kind === "item") return itemPic(offer.key);
@@ -226,8 +238,15 @@ export function createSheets(ctx) {
     const letters = [];
     for (const line of morningLines(events)) {
       const item = el("li");
+      item.dataset.icon = line.icon;
       // Ikona | tekst (siatka `.farma-lines li` — 28 px i reszta; bez finishRow, który zbiera spany w jedną kolumnę).
-      item.append(el("span", "farma-line-icon", line.icon), el("span", "", line.text));
+      // Rysowane ikonki SVG (etap P9 — bez emoji); pogoda — rysunek z płótna, jak w nagłówku.
+      const icon =
+        line.icon === "weather"
+          ? el("span", "farma-line-icon farma-svg")
+          : svgSpan(morningIcon(line, { big: true }), "farma-line-icon farma-svg");
+      if (line.icon === "weather") icon.append(weatherPic(line.weather, 28));
+      item.append(icon, el("span", "", line.text));
       list.append(item);
       if (line.letter) letters.push(line.letter);
     }
@@ -308,7 +327,10 @@ export function createSheets(ctx) {
     if (goal) {
       const item = el("li", "farma-goal");
       item.dataset.goal = goal.id;
-      item.append(el("span", "farma-line-icon", "🎯"), el("span", "", `Zadanie od Wujka Romana: ${goal.text}.`));
+      item.append(
+        svgSpan(targetIcon({ big: true }), "farma-line-icon farma-svg"),
+        el("span", "", `Zadanie od Wujka Romana: ${goal.text}.`),
+      );
       list.append(item);
     }
     content.append(list);
@@ -380,9 +402,10 @@ export function createSheets(ctx) {
     const days = forecastDays(state);
     if (days.length > 1) {
       const tomorrow = WEATHERS[days[1].weather];
-      content.append(
-        el("p", "farma-forecast-line", `Humbak w telewizorze: „Jutro ${tomorrow.name.toLowerCase()} ${tomorrow.icon}”`),
-      );
+      const line = el("p", "farma-forecast-line");
+      line.dataset.forecast = days[1].weather;
+      line.append(weatherPic(days[1].weather, 24), ` Humbak w telewizorze: „Jutro ${tomorrow.name.toLowerCase()}”`);
+      content.append(line);
     }
     return show({
       title: "Kończysz dzień?",
@@ -508,7 +531,9 @@ export function createSheets(ctx) {
         : seasonDay === FESTIVAL_DAY
           ? `${FESTIVALS[season]}: dziś! Stragan w porcie zamienił się w stoisko festynu.`
           : `${FESTIVALS[next]}: za ${left + FESTIVAL_DAY - 1} dni (${FESTIVAL_DAY}. dzień następnej pory roku).`;
-    content.append(el("p", "farma-note", `🎪 ${festival}`));
+    const festivalNote = el("p", "farma-note farma-calendar-festival");
+    festivalNote.append(svgSpan(tentIcon()), ` ${festival}`);
+    content.append(festivalNote);
     const grid = el("ol", "farma-calendar-grid");
     grid.setAttribute("aria-label", `${SEASON_NAMES[season]}: dni 1–${SEASON_DAYS}`);
     const seasonStart = state.day - seasonDay + 1;
@@ -524,6 +549,7 @@ export function createSheets(ctx) {
       if (day === FESTIVAL_DAY) {
         cell.classList.add("is-festival");
         cell.title = FESTIVALS[season];
+        cell.append(svgSpan(tentIcon(), "farma-calendar-tent"));
       }
       if (day === SEASON_DAYS) cell.title = `Jutro: ${SEASON_NAMES[next]}`;
       // Urodziny znanych przyjaciół (etap 3, P3): mały balonik w rogu dnia.
@@ -621,29 +647,29 @@ export function createSheets(ctx) {
     const state = ctx.state();
     const content = el("div", "farma-map");
     const places = [
-      ["farma", "🌾 Farma", "Pole, ogród i studnia."],
-      ["dom", "🏠 Dom", "Sen, skrzynia i rośliny w doniczkach."],
+      ["farma", "Farma", "Pole, ogród i studnia."],
+      ["dom", "Dom", "Sen, skrzynia i rośliny w doniczkach."],
       [
         "szklarnia",
-        "🪴 Szklarnia",
+        "Szklarnia",
         state.levels.szklarnia ? "Rośnie tu wszystko przez cały rok." : "W ruinie — naprawi ją Puchacz Bartek.",
       ],
-      ["miasteczko", `🏘️ ${TOWN_NAME}`, "Sklepy, targ w porcie i tablica zamówień."],
+      ["miasteczko", TOWN_NAME, "Sklepy, targ w porcie i tablica zamówień."],
     ];
     const list = el("ul", "farma-places");
     for (const [id, label, text] of places) {
       const item = el("li");
-      item.append(
-        button(
-          label,
-          () => {
-            close();
-            ctx.go(id);
-          },
-          { data: { place: id } },
-        ),
-        el("span", "farma-note", text),
+      const go = button(
+        label,
+        () => {
+          close();
+          ctx.go(id);
+        },
+        { data: { place: id } },
       );
+      // Rysowana ikonka miejsca (etap P9 — bez emoji): kłos, domek, szklarnia, domki miasteczka.
+      go.prepend(svgSpan(MAP_ICONS[id]()));
+      item.append(go, el("span", "farma-note", text));
       list.append(finishRow(item));
     }
     content.append(list);
@@ -668,11 +694,8 @@ export function createSheets(ctx) {
     const goals = el("ol", "farma-goals");
     for (const entry of GOALS) {
       if (!done.includes(entry.id) && entry !== goal) continue;
-      const item = el(
-        "li",
-        done.includes(entry.id) ? "is-done" : "is-current",
-        `${done.includes(entry.id) ? "✓ " : "🎯 "}${entry.text}`,
-      );
+      const item = el("li", done.includes(entry.id) ? "is-done" : "is-current");
+      item.append(svgSpan(done.includes(entry.id) ? doneIcon() : targetIcon()), ` ${entry.text}`);
       item.dataset.goal = entry.id;
       goals.append(item);
     }
@@ -1187,16 +1210,21 @@ export function createSheets(ctx) {
     const content = el("div", "farma-shop farma-festival");
     content.append(el("p", "farma-npc", `${today.host}: „${today.text}”`));
     const wants = itemsText(today.wants).join(" + ");
-    const reward = [dziupaki(today.reward.money), `${"❤️".repeat(today.reward.hearts)}`];
-    for (const [key, count] of Object.entries(today.reward.items || {}))
-      reward.push(`${count} × ${itemInfo(key).name}`);
+    // Nagroda: Dziupaki + serduszka Rangi (rysowane SVG — etap P9) + rzeczy.
+    const reward = el("span", "farma-price");
+    if (today.done) reward.textContent = "Nagroda odebrana — dziękujemy!";
+    else {
+      reward.append(`Nagroda: ${dziupaki(today.reward.money)} + `, heartsNode(today.reward.hearts));
+      for (const [key, count] of Object.entries(today.reward.items || {}))
+        reward.append(` + ${count} × ${itemInfo(key).name}`);
+    }
     const list = el("ul", "farma-items");
     const item = el("li", "farma-item");
     item.dataset.festival = today.id;
     item.append(
       picture(ctx.items.canvasFor(Object.keys(today.reward.items || {})[0] || "nawoz:teczowy", px())),
       el("span", "farma-item-name", `Przynieś: ${wants}`),
-      el("span", "farma-price", today.done ? "Nagroda odebrana — dziękujemy!" : `Nagroda: ${reward.join(" + ")}`),
+      reward,
       button(
         today.done ? "Oddane" : "Oddaj",
         () => {
@@ -1301,7 +1329,7 @@ export function createSheets(ctx) {
           "farma-item-name",
           `${order.name} prosi o ${order.count} × ${entry?.name || order.item} (${order.reason})`,
         ),
-        el("span", "farma-price", `${dziupaki(order.reward)} + ${"❤️".repeat(order.hearts)}`),
+        priceWithHearts(dziupaki(order.reward), order.hearts),
         button(
           giveLabel,
           () => {

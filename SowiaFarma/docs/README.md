@@ -8,6 +8,9 @@ ozdobne w **domu**, sprzedaje plony w miasteczku i rozbudowuje farmę.
 **Nie ma zegara ani zmęczenia (staminy).** Dzień trwa, dopóki nie położysz Sówki spać. Rośliny rosną nocą.
 Niepodlana roślina **nie usycha** — po prostu tej nocy nie urośnie. Nic nie umiera i nic nie ginie.
 
+Wszystkie ikonki w Farmie są rysowane w stylu Sowiego Świata (od 13 grudnia 2026 także w Poranku, na mapie,
+w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak samo.
+
 ## Jak zacząć
 
 - W **Sowiej Dziupli** (ekran startowy) na tablicy jest karta **Sowia Farma** — ruchomy obrazek (Sówka, grządki
@@ -192,7 +195,7 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
   wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
 - **Przedsionek (poziom 0)** to komnata z ogniskiem, Skrzynią górniczą (stuknij ją — wybór klasy i ekwipunku),
   **drogowskazem** (wybór miejsca wyprawy), drabiną w dół (u góry) i drabiną na farmę (na dole). W kopalni nagłówek pokazuje **↑** (powrót na powierzchnię),
-  serduszka, numer poziomu i 💎 z liczbą łupów.
+  serduszka (pełne, połówki i puste), numer poziomu i błękitny klejnot z liczbą łupów.
 - **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
   serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
   poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy. Wygląd
@@ -284,13 +287,13 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
 - **Klasy premium** (od 3 grudnia 2026): w Skrzyni górniczej, pod trzema zwykłymi klasami, jest rząd „Klasy premium · na
   jedną wyprawę” ze złotymi kartami:
   - **Sowa-Astronautka** (hełm-bańka, skafander i plecak odrzutowy) strzela z **pistoletu na gwiezdny pył** z daleka.
-    Umiejętność **Orbita** 🪐 — gwiazdki krążą wokół Sówki, ranią ćmy obok i odpychają je, a Sówka przez chwilę jest
+    Umiejętność **Orbita** (przycisk z planetą) — gwiazdki krążą wokół Sówki, ranią ćmy obok i odpychają je, a Sówka przez chwilę jest
     bezpieczna.
   - **Sowa-Piratka** (kapelusz z piórem, chusta w kropki i lunetka) strzela z **armatki z konfetti** i ma 5 serduszek.
-    Umiejętność **Abordaż** 🏴‍☠️ — raz na poziom wszystkie skrzynki poziomu od razu się otwierają, a łupy trafiają do
+    Umiejętność **Abordaż** (przycisk z piracką flagą) — raz na poziom wszystkie skrzynki poziomu od razu się otwierają, a łupy trafiają do
     Sówki.
   - **Sowa-Ogrodniczka-Ninja** (zielona opaska z liśćmi i pas) strzela z **konewki-wyrzutni**. Umiejętność **Deszczyk**
-    🌧️ — chmurka z deszczem usypia szkodniki i ćmy w pobliżu (nad nimi widać „zzz”): przez chwilę nie latają i nie
+    (przycisk z chmurką) — chmurka z deszczem usypia szkodniki i ćmy w pobliżu (nad nimi widać „zzz”): przez chwilę nie latają i nie
     atakują. Boss śpi krócej, ale przestaje szarżować.
 
   Wyprawy klasą premium kupuje się w Sowim Butiku za Wypluffki (patrz „Rzeczy za Wypluffki”). Na karcie widać, ile
@@ -299,7 +302,7 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
   wyprawy. Bronie klas premium są tak silne jak Twoja najlepsza broń z Kuźni. Klasy premium noszą swoją broń, Kapeć,
   amulety i mikstury (bez drugiej ręki i stroju — mają własny).
 
-- **Kapeć i Packa na muchy** (za Wypluffki): **Kapeć** 🩴 to broń dla każdej klasy — Sówka rzuca nim z 3 kafelków,
+- **Kapeć i Packa na muchy** (za Wypluffki): **Kapeć** to broń dla każdej klasy — Sówka rzuca nim z 3 kafelków,
   a jest bardzo mocny. **Packa** uderza z bliska. Oba się **zużywają**: Kapeć ma 10 rzutów, Packa 10 uderzeń (na liście
   w Skrzyni górniczej widać, ile zostało). Gdy zostaną 3, gra o tym przypomni, a po ostatnim Sówka sama bierze swoją
   najlepszą zwykłą broń.
@@ -537,7 +540,7 @@ koroną błyszczy **złoty listek**, możesz rozwinąć nowy pąk.
   zrobić w każdej chwili poza wyprawą — np. żeby ustawić drzewko pod inną klasę.
 - W **Przedsionku kopalni** pod kartami klas jest przycisk **Sowie Drzewko** — widać na nim, ile pąków działa
   wybraną klasą i ile masz wolnych listków; stuknięcie otwiera drzewko, a „Wróć” wraca do Przedsionka. W opisie
-  zestawu klasy od razu widać premię (np. „❤❤❤❤½” — pół serduszka więcej z korzeni).
+  zestawu klasy od razu widać premię (np. cztery i pół serduszka — pół serduszka więcej z korzeni).
 - Drzewka nie da się zmienić w trakcie wyprawy — działa to, co było rozwinięte przy zejściu.
 - **Osiągnięcie „Rozłożyste drzewko”** w Sowiej Akademii — rozwiń pąki za 20 listków naraz.
 

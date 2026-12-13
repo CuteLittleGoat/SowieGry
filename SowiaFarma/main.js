@@ -124,6 +124,7 @@ import { defaultState, loadState, newSeed, newerOf, summaryOf } from "./state.js
 import { EVENTS, progress } from "../shared/meta/progress.js";
 import { hintFor, dayLabel } from "./ui/texts.js";
 import { iconElement, iconRatio } from "./ui/icons.js";
+import { abilityIcon, gemIcon, heartsRow, mapIcon } from "./ui/svg-icons.js";
 import { createSheets } from "./ui/sheets.js";
 import { renderToolbar } from "./ui/toolbar.js";
 import { bindGestures } from "./world/gestures.js";
@@ -182,6 +183,10 @@ const mineUpButton = root.querySelector("[data-mine-up]");
 const mineHeartsNode = root.querySelector("[data-mine-hearts]");
 const mineLevelNode = root.querySelector("[data-mine-level] span");
 const mineLootNode = root.querySelector("[data-mine-loot]");
+// Rysowane ikonki nagłówka (etap P9 — bez emoji): mapa i klejnot łupów (liczba łupów w `b`).
+mapButton.innerHTML = mapIcon({ big: true });
+mineLootNode.innerHTML = `${gemIcon()}<b data-mine-loot-count>0</b>`;
+const mineLootCount = mineLootNode.querySelector("[data-mine-loot-count]");
 
 const cloud = window.SowieCloud || null;
 const platform = window.SowiePlatform || null;
@@ -1792,7 +1797,11 @@ function refreshMineEvent() {
     mineEventNote.textContent = boss.phase >= 3 ? "szarżuje!" : boss.phase === 2 ? "woła pomoc" : "";
   } else {
     const hearts = Math.max(0, Math.ceil(goat.hp / 2));
-    mineEventName.textContent = `Kózka ${"❤️".repeat(hearts)}`;
+    // Serduszka kózki — rysowane SVG (etap P9); węzeł zmienia się tylko, gdy zmieni się liczba serduszek.
+    if (mineEventName.dataset.hearts !== String(hearts)) {
+      mineEventName.dataset.hearts = String(hearts);
+      mineEventName.innerHTML = `Kózka ${heartsRow(hearts * 2)}`;
+    }
     mineEventFill.style.width = `${Math.max(0, Math.round((goat.hp / goat.max) * 100))}%`;
     mineEventNote.textContent = `${Math.max(0, Math.ceil(goat.left))} s`;
   }
@@ -1887,14 +1896,6 @@ const potionButtons = [...mineBar.querySelectorAll("[data-potion]")];
 const abilityButton = mineBar.querySelector("[data-ability]");
 potionButtons.forEach((node, slot) => node.addEventListener("click", () => minePotion(slot)));
 abilityButton.addEventListener("click", () => mineAbility());
-const ABILITY_ICONS = Object.freeze({
-  huragan: "🌪️",
-  "gwiezdny-deszcz": "🌠",
-  nosek: "🔍",
-  orbita: "🪐",
-  abordaz: "🏴‍☠️",
-  deszczyk: "🌧️",
-});
 
 /** Pasek walki: mikstury z pasa (ikona, liczba) i umiejętność z pierścieniem odnowienia. */
 function refreshMineBar() {
@@ -1925,7 +1926,11 @@ function refreshMineBar() {
   const share =
     left === Infinity ? 1 : ability.cooldown ? Math.min(1, left / (ability.cooldown * (stats.cooldown || 1))) : 0;
   abilityButton.style.setProperty("--cd", share.toFixed(2));
-  abilityButton.textContent = ABILITY_ICONS[stats.ability] || "✨";
+  // Rysowana ikonka umiejętności (etap P9): wir, spadająca gwiazda, lupa, planeta, flaga, chmurka z deszczem.
+  if (abilityButton.dataset.icon !== stats.ability) {
+    abilityButton.dataset.icon = stats.ability;
+    abilityButton.innerHTML = abilityIcon(stats.ability, { big: true });
+  }
   abilityButton.disabled = left > 0;
   abilityButton.setAttribute(
     "aria-label",
@@ -1946,13 +1951,16 @@ function refreshMineHud() {
   mineLevelNode.parentElement.dataset.mineLevel = String(run?.level || 0);
   const full = stats ? stats.maxHp / 2 : 0;
   const now = run ? run.hp / 2 : 0;
-  mineHeartsNode.textContent = run
-    ? `${"❤".repeat(Math.floor(now))}${now % 1 ? "♥" : ""}${"♡".repeat(Math.max(0, full - Math.ceil(now)))}`
-    : "";
+  // Serduszka zdrowia — rysowane SVG (etap P9): pełne, połówka i puste; węzeł zmienia się tylko przy zmianie zdrowia.
+  const heartsKey = run ? `${run.hp}/${stats.maxHp}` : "";
+  if (mineHeartsNode.dataset.hp !== heartsKey) {
+    mineHeartsNode.dataset.hp = heartsKey;
+    mineHeartsNode.innerHTML = run ? heartsRow(run.hp, { max: stats.maxHp, label: `Serduszka: ${now} z ${full}` }) : "";
+  }
   mineHeartsNode.setAttribute("aria-label", run ? `Serduszka: ${now} z ${full}` : "Serduszka");
   const loot = run ? lootTotals(state) : {};
   const count = Object.entries(loot).reduce((sum, [key, value]) => sum + (key === "dziupaki" ? 0 : value), 0);
-  mineLootNode.textContent = `💎 ${count}`;
+  mineLootCount.textContent = String(count);
   mineLootNode.setAttribute("aria-label", `Łupy z wyprawy: ${count}`);
   hintNode.textContent =
     scene.kind === "przedsionek"

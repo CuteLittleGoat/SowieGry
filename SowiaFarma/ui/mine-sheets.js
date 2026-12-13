@@ -42,25 +42,16 @@ import { treeView } from "../sim/tree.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture, svgSpan } from "./sheets.js";
 import { treeIcon } from "./tree-icons.js";
+import { classIcon, heartsRow, lockIcon, placeIcon, sparkleIcon } from "./svg-icons.js";
 
 const SLOT_NAMES = Object.freeze({ bron: "Broń", reka: "Druga ręka", stroj: "Strój", amulet: "Amulet", pas: "Pas" });
-const CLASS_ICONS = Object.freeze({
-  wojowniczka: "🛡️",
-  czarodziejka: "🪄",
-  poszukiwaczka: "🧭",
-  astronautka: "🚀",
-  piratka: "🏴‍☠️",
-  ogrodniczka: "🥷",
-});
-const PLACE_ICONS = Object.freeze({ kopalnia: "⛏️", las: "🌲", grota: "🏔️", lochy: "🏰" });
 const PIC_PX = 40;
 
 const SYMBOL_NAMES = Object.freeze({ ksiezyc: "Księżyc", gwiazda: "Gwiazda", lisc: "Liść", krysztal: "Kryształ" });
 
 const nameOf = (id) => GEAR[id]?.name || POTIONS[id]?.name || itemInfo(id).name;
-const hearts = (count) => "❤".repeat(count);
-// Serduszka z połówką (Sowie Drzewko daje po ½ serduszka — P8): „❤❤❤½”; `halves` — zdrowie w połówkach.
-const heartsHalf = (halves) => `${hearts(Math.floor(halves / 2))}${halves % 2 ? "½" : ""}`;
+// Serduszka (etap P9 — rysowane SVG zamiast emoji): `halves` — zdrowie w połówkach (Sowie Drzewko daje po ½ — P8).
+const heartsSpan = (halves) => svgSpan(heartsRow(halves), "farma-svg farma-mine-hearts");
 const budsText = (count) => `${count} ${plural(count, ["pąk", "pąki", "pąków"])}`;
 const runsText = (count) => `${count} ${plural(count, ["wyprawa", "wyprawy", "wypraw"])}`;
 /** Ile zostało rzeczy za Wypluffki: wyprawy (bronie na wyprawy), rzuty (Kapeć) albo uderzenia (Packa). */
@@ -113,16 +104,16 @@ export function createMineSheets(ctx) {
       card.className = `farma-mine-place${id === current ? " is-chosen" : ""}${open ? "" : " is-locked"}`;
       card.setAttribute("aria-pressed", String(id === current));
       const best = placeBest(mine, id);
-      const note = info.soon
-        ? "🔒 wkrótce"
-        : open
-          ? `rekord: ${best ? `−${best}` : "brak"}`
-          : `🔒 rekord −${info.open} w kopalni`;
+      const note = el("span", "farma-mine-place-note");
+      if (!open || info.soon) note.append(svgSpan(lockIcon()), " ");
+      note.append(
+        info.soon ? "wkrótce" : open ? `rekord: ${best ? `−${best}` : "brak"}` : `rekord −${info.open} w kopalni`,
+      );
       card.append(
-        el("span", "farma-mine-class-icon", PLACE_ICONS[id] || "🧭"),
+        svgSpan(placeIcon(id, { big: true }), "farma-svg farma-mine-class-icon"),
         el("strong", "", info.name),
         el("span", "farma-mine-class-short", info.short),
-        el("span", "farma-mine-place-note", note),
+        note,
       );
       row.append(card);
     }
@@ -161,9 +152,9 @@ export function createMineSheets(ctx) {
       for (const part of word.split(/(?<=-)/)) name.append(el("span", "farma-mine-class-part", part));
     });
     card.append(
-      el("span", "farma-mine-class-icon", CLASS_ICONS[id]),
+      svgSpan(classIcon(id, { big: true }), "farma-svg farma-mine-class-icon"),
       name,
-      el("span", "farma-mine-hearts", hearts(info.hearts)),
+      heartsSpan(info.hearts * 2),
       el("span", "farma-mine-class-short", info.short),
     );
     if (info.premium) {
@@ -230,13 +221,13 @@ export function createMineSheets(ctx) {
       const loadout = mine.loadouts[cls];
       // Z pąkami Sowiego Drzewka (P8) — tak, jak policzy je wyprawa (`startRun` zapamiętuje drzewko).
       const stats = heroStats(mine, cls, undefined, [], state.tree?.buds || []);
-      content.append(
-        el(
-          "p",
-          "farma-note",
-          `${CLASSES[cls].name}: ${heartsHalf(stats.maxHp)} · obrażenia ${Math.round(stats.damage * 10) / 10} · zasięg ${stats.range}${stats.pull ? ` · przyciąga z ${stats.pull}` : ""}${CLASSES[cls].premium ? ` · zostało: ${runsText(classRuns(mine, cls))} (zejście zużywa jedną)` : ""}.`,
-        ),
+      const note = el("p", "farma-note farma-mine-stats");
+      note.append(
+        `${CLASSES[cls].name}: `,
+        svgSpan(heartsRow(stats.maxHp)),
+        ` · obrażenia ${Math.round(stats.damage * 10) / 10} · zasięg ${stats.range}${stats.pull ? ` · przyciąga z ${stats.pull}` : ""}${CLASSES[cls].premium ? ` · zostało: ${runsText(classRuns(mine, cls))} (zejście zużywa jedną)` : ""}.`,
       );
+      content.append(note);
       const list = el("ul", "farma-items farma-mine-slots");
       for (const slot of slotsOf(cls)) {
         const id = loadout[slot];
@@ -481,7 +472,7 @@ export function createMineSheets(ctx) {
       const item = el("li", "farma-item");
       item.dataset.spark = id;
       item.append(
-        el("span", "farma-mine-spark", "✨"),
+        svgSpan(sparkleIcon({ big: true }), "farma-svg farma-mine-spark"),
         el("span", "farma-item-name", SPARKS[id].name),
         el("span", "farma-price", SPARKS[id].text),
       );

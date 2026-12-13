@@ -41,6 +41,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P6     | przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”: metryki `farmaFriends` / `farmaTown` / `farmaPetals` / `farmaGifts` / `farmaBells`, zadanie dnia „Daj prezent dwóm przyjaciołom”, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka (ikonki SVG), Rekordy, 2 zdjęcia Galerii, zawieszka z dzwoneczkami w Dziupli, 10. karta „Przyjaciele i prezenty” — rozdz. 9zg    | ✅ 2026-12-08                           |
 | P7     | Sowie Drzewko — logika: 7 gałęzi i 28 pąków (`data/tree.js`), listki z progów przyjaźni (17 osób × 5), rozwijanie w kolejności gałęzi, pąki specjalne za przyjaźń, przesadzenie za darmo, wzmocnienia wyprawy w `heroStats` (konary tylko swojej klasy) i farmy, zapis `tree`, tryb „drzewko” symulatora; bez interfejsu (P8) — rozdz. 9zh                                                        | ✅ 2026-12-08                           |
 | P8     | Sowie Drzewko w grze: drzewko w doniczce w chatce (rośnie z listkami, kwiatki rozwiniętych pąków, złoty listek), arkusz z zakładkami gałęzi, pąkami i „Przesadź”, przycisk w Przedsionku (premia w zestawie klasy), listek w listach przyjaciół, osiągnięcie Rozłożyste drzewko (ikonka SVG) — rozdz. 9zi                                                                                         | ✅ 2026-12-13                           |
+| P9     | ikonki Farmy bez emoji: rysowane ikonki SVG (`ui/svg-icons.js`) w Poranku, przed snem, na mapie, w kalendarzu, w festynie i na tablicy (serduszka Rangi), w Przedsionku (klasy, miejsca, kłódki, iskierka), w pasku kopalni (serduszka, łupy, umiejętności) i w nagłówku (mapa) — rozdz. 9zj                                                                                                      | ✅ 2026-12-13                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -160,7 +161,7 @@ Elementy (`<main class="farma" data-farma>`):
 | `a.farma-chip.farma-back`                | `data-menu-link`                     | domek (`ICONS.home`) → `../` (Sowia Dziupla)                                                                                                         |
 | `button.farma-chip.farma-day-button`     | `data-weather`                       | dzień i pora roku (`[data-day]`: `<strong>Dzień N</strong><span>Wiosna</span>`) z ikoną pogody (`[data-weather-icon]`); stuknięcie — arkusz prognozy |
 | `p.farma-chip.farma-money`               | `[data-money]`                       | Dziupaki: ikona SVG (krążek `#c9a47e`, dziupla `#5f3d26`, listek `#3fae6a`) i liczba `pl-PL`                                                         |
-| `button.farma-chip.farma-map-button`     | `data-map`                           | 🗺️ — arkusz „Mapa”                                                                                                                                   |
+| `button.farma-chip.farma-map-button`     | `data-map`                           | rysowana mapa SVG (`mapIcon`, od P9 — rozdz. 9zj) — arkusz „Mapa”                                                                                    |
 | `button.farma-pause`                     | `data-pause`                         | `ICONS.pause` — menu pauzy                                                                                                                           |
 | `p.farma-preview`                        | `data-preview`                       | „Podgląd: zapis farmy włączy się wkrótce (po odświeżeniu — nowa farma).” (widoczna tylko, gdy stan farmy nie trafia do bazy — od F9b ukryta)         |
 | `div.farma-stage` > `canvas.farma-world` | `data-stage`, `data-world`           | świat (płótno na całe pole, `touch-action: none`)                                                                                                    |
@@ -605,7 +606,7 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
 
 ### 6.6. Pogoda (`sim/weather.js`)
 
-`WEATHERS` (słońce, pochmurno, deszcz, burza, mgła, wiatr, upał, tęcza, śnieg — nazwa, ikona, opis), `CHANCES` według
+`WEATHERS` (słońce, pochmurno, deszcz, burza, mgła, wiatr, upał, tęcza, śnieg — nazwa i opis; od P9 bez pola `icon` — ikonę pogody rysuje płótno), `CHANCES` według
 pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 40/10/15/10/15/10 — z burzą i upałem; jesień
 25/25/25/15/10 — z mgłą; zima 40/25/25/10 — śnieg/słońce/pochmurno/mgła). `rollWeather(seed, day, history)`:
 
@@ -1107,12 +1108,12 @@ x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) 
   porę roku (przebudowa tylko przy zmianie).
 - **Festyny** (`data/npcs.js` — `FESTIVAL_TASKS`, `sim/economy.js`): raz na porę roku w dniu `FESTIVAL_DAY` (10.) —
   wiosna „Święto Kwiatów” (Flora: 3 dowolne kwiaty → 150 Dziupaków, 2 serduszka, Tęczowy nawóz), lato „Festyn Humbaka”
-  (Henio: 6 warzyw → 200, 2 ❤️, 2 × Złoty nawóz), jesień „Festyn Dyni” (Klementyna: 1 dynia → 250, 3 ❤️, Tęczowy
-  nawóz), zima „Zimowy Jarmark” (Bartek: 4 warzywa → 300, 3 ❤️, 2 × Tęczowy nawóz). `festivalToday(state)` → `{ id
+  (Henio: 6 warzyw → 200, 2 serduszka, 2 × Złoty nawóz), jesień „Festyn Dyni” (Klementyna: 1 dynia → 250, 3 serduszka, Tęczowy
+  nawóz), zima „Zimowy Jarmark” (Bartek: 4 warzywa → 300, 3 serduszka, 2 × Tęczowy nawóz). `festivalToday(state)` → `{ id
 "rok:pora", season, name, host, text, wants, reward, done }` albo null; `joinFestival(state)` — `canPay` / `pay` jak
   przy ulepszeniach, nagroda (`deliver` — plecak, a gdy pełny — skrzynia), `state.town.festivals[id] = true` (raz na
   festyn; powody `nie-dzis`, `juz-jest`, `brak-plonow`), ranga w górę i odblokowania. Noc dodaje zdarzenie `festival`
-  (karta „Poranek”: „🎪 Dziś Święto Kwiatów w Sowiogrodzie! Flora czeka przy straganie w porcie.”), pogoda w dzień
+  (karta „Poranek”: namiot `tentIcon` i „Dziś Święto Kwiatów w Sowiogrodzie! Flora czeka przy straganie w porcie.”), pogoda w dzień
   festynu — zawsze słońce. Na ulicy (`render/town.js` — `festivalDecor`): girlandy z chorągiewek `BUNTING` między
   latarniami `LAMPS` (krzywa kwadratowa, zwis 0,35 kafelka), lampiony na latarniach, baner z nazwą nad portem (x
   `PORT_X + 0,6` = 38,6 (do P5a — 34,6), szer. 4,6; napis w x `PORT_X + 2,9`), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
@@ -1125,8 +1126,8 @@ x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) 
   Tęczowy nawóz). `currentGoal(state)` — pierwsze niezrobione; `checkGoals(state)` — od bieżącego, dopóki warunek
   spełniony: zapis w `state.tutorial.goals`, nagroda → lista zrobionych teraz. `main.js` woła `checkGoals` na początku
   każdego `refresh()` — komunikat „Zadanie od Wujka Romana zrobione: … +10 Dziupaków” (dźwięk `rekord`, ciszej) i
-  „Następne zadanie: …”. Karta „Poranek” pokazuje bieżące zadanie (`li.farma-goal[data-goal]`, 🎯), mapa — listę
-  zrobionych (✓, `.is-done`) i bieżące (`.is-current`, złota obwódka); następne są ukryte. Zapis: `tutorial.goals`.
+  „Następne zadanie: …”. Karta „Poranek” pokazuje bieżące zadanie (`li.farma-goal[data-goal]`, tarcza `targetIcon`), mapa — listę
+  zrobionych (ptaszek `doneIcon`, `.is-done`) i bieżące (tarcza, `.is-current`, złota obwódka); następne są ukryte. Zapis: `tutorial.goals`.
 - **Personalizacja farmy** (`data/items.js` — `DECOR` z `place: "farma"`, nowe miejsca w `DECOR_SLOTS`: `dach`,
   `sciezka`, `latarenki`, `wiatraczki`, `budka`): niebieski / zielony / fioletowy dach domu (400), ścieżka z kamyków
   albo z desek (600), latarenki przy ścieżce (500), wiatraczki na płocie (350), budka dla ptaków (300) — w Przytulnym
@@ -1163,7 +1164,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
 
 ## 9. Interfejs (`ui/`, `main.js`)
 
-- `ui/texts.js`: `dayLabel(day)` („Dzień 12 · Wiosna”, od 2. roku „· rok 2”), `morningLines(events)` (ikona + zdanie;
+- `ui/texts.js`: `dayLabel(day)` („Dzień 12 · Wiosna”, od 2. roku „· rok 2”), `morningLines(events)` (klucz ikonki `icon` + zdanie — rozdz. 9zj;
   formy „Urosła 1 roślina / Urosły 2 rośliny / Urosło 5 roślin”), `sleepSummary`, `forecastDays` (dziś; z dużym pokojem
   — jutro; z anteną — 3 dni), `tileInfo`, `hintFor(state, {seed, place})` (na ulicy — sklepy, port, drogowskaz; we wnętrzach: dom — sucha doniczka / co można stuknąć; szklarnia —
   dojrzałe na stołach, puste stoły, podlewanie; na farmie kolejność: gołąb, dziki, dojrzałe, pusta konewka,
@@ -1378,7 +1379,7 @@ day)` (`render/interior.js`): kartka 1,3 × 1,55 kafelka z paskiem w kolorze por
    Pora — K. dzień pory roku”, zmiana pory roku (`data-calendar-change` = dni do zmiany): „Lato za 28 dni — od dnia 29.”
    albo „Jutro zaczyna się lato (dzień 29)!”, najbliższy festyn („Święto Kwiatów: za 9 dni (10. dzień pory roku).”,
    „dziś!” albo festyn następnej pory roku), siatka 28 dni (`ol.farma-calendar-grid`, 7 kolumn; dziś — złota ramka,
-   `data-calendar-today`, `aria-current="date"`; minione — przygaszone; festyn — 🎪; ostatni dzień — „→”; od P3 —
+   `data-calendar-today`, `aria-current="date"`; minione — przygaszone; festyn — namiot `span.farma-calendar-tent` (od P9); ostatni dzień — „→”; od P3 —
    urodziny znanych przyjaciół: balonik w rogu i różowa ramka, rozdz. 9u.5), od P3 „Najbliższe urodziny: …” i notka
    o długości roku.
 3. **Blokada zakupu przy pełnym plecaku** („jak ma pełen plecak i zakupuje ziarna to pobiera Dziupaki ale nasion nie
@@ -1780,7 +1781,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
 `finishRow`, `picture`). `shared/ui/modal.js` przyjmuje w akcjach `disabled` i `data` (atrybuty `data-*`).
 
 - `lobby()` — „Przedsionek · poziom 0”: notka „Rekord: −N · Wypraw: N…”, trzy karty klas (`data-mine-class`,
-  `aria-pressed`, ikona 🛡️ / 🪄 / 🧭, nazwa, serduszka, opis; wybrana — złota ramka `.is-chosen`; stuknięcie →
+  `aria-pressed`, ikona (od P9 — `classIcon`: tarcza / różdżka / kompas), nazwa, serduszka (`heartsRow`), opis; wybrana — złota ramka `.is-chosen`; stuknięcie →
   `chooseClass`, Sówka zakłada strój), cechy wybranej klasy (serduszka, obrażenia, zasięg, przyciąganie), sloty
   `data-mine-slot` (broń, druga ręka, strój, amulet, pas 0–2) z ikoną, nazwą i „Zmień” (`data-mine-change`); gdy
   nie można zejść — powód (np. „Lampy w kopalni ładują się do rana…”). Akcje: „Na farmę” (`data-mine-leave`),
@@ -1796,7 +1797,7 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
   zdanie o kózce-ratowniczce, wiersze: Dziupaki („do sakiewki”), łupy z ikonami (`data-mine-loot`, „do plecaka” / „do
   skrzyni w domu”), rzeczy („do Skrzyni górniczej”), skamieniałości („do gabloty”); pusto — „Tym razem bez łupów.”;
   notka z ćmami, bossami i kózkami; „Do domu” (`data-mine-home`).
-- `sparks(choices)` — „Iskierka wyprawy”: 3 wiersze (`data-spark`) z ✨, nazwą, opisem i „Biorę” (`data-spark-take`).
+- `sparks(choices)` — „Iskierka wyprawy”: 3 wiersze (`data-spark`) z iskierką (`sparkleIcon`, od P9), nazwą, opisem i „Biorę” (`data-spark-take`).
 
 ### 9e.4. Gra (`main.js`)
 
@@ -1826,8 +1827,8 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
   kryształów — `finishChamber` i Iskierki.
 - Nagłówek kopalni (`refreshMineHud`, w `refresh`): `data-scene="kopalnia"` na `.farma` (CSS chowa dzień, Dziupaki,
   mapę), `[data-mine-hud]` z ↑ (`data-mine-up`: Przedsionek — farma, poziom — `surface()`), serduszkami
-  (`aria-label` „Serduszka: X z Y”, ❤ / ♥ (pół) / ♡), poziomem („Poziom 0” albo „−N”, `data-mine-level`) i łupami
-  („💎 N” — suma łupów po mnożniku, bez Dziupaków); pasek narzędzi ukryty; podpowiedź: Przedsionek — „Stuknij
+  (`aria-label` „Serduszka: X z Y”; od P9 rysowane serduszka `heartsRow` — pełne, połówka, puste), poziomem („Poziom 0” albo „−N”, `data-mine-level`) i łupami
+  (klejnot `gemIcon` i `b[data-mine-loot-count]` z liczbą — suma łupów po mnożniku, bez Dziupaków); pasek narzędzi ukryty; podpowiedź: Przedsionek — „Stuknij
   Skrzynię górniczą — klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę.”, poziom — „Stuknij
   kamień — kilof. Ćmę — przepędzisz ją. Drabina w dół — następny poziom. ↑ — na powierzchnię.”.
 - Klatka: przepędzane ćmy bledną przez ok. 0,7 s (`+1,5 × dt`), w kopalni zawsze animacja otoczenia (ćmy, ognisko),
@@ -1892,7 +1893,7 @@ time, target: −1, attackCd, abilityCd, nosek (od P7 liczba użyć „raz na po
   `nosek` — przez 8 s złote iskierki nad drabiną (także ukrytą) i skrzynkami.
 - Pasek walki `[data-mine-bar]` (zamiast paska narzędzi, tylko na poziomie): 3 przyciski mikstur `[data-potion="0–2"]`
   (ikona z pasa, liczba w Skrzyni, nieaktywny bez mikstury; `drinkPotion` — „Glug! Serduszka wracają.” albo powód),
-  przycisk umiejętności `[data-ability]` (🌪️ / 🌠 / 🔍, pierścień `--cd`, nieaktywny w odnowieniu). Klawisze: 1–3 —
+  przycisk umiejętności `[data-ability]` (od P9 rysunek `abilityIcon`: wir / spadająca gwiazda / lupa; pierścień `--cd`, nieaktywny w odnowieniu). Klawisze: 1–3 —
   mikstury, Q — umiejętność.
 - Rysowanie: `drawMineActors(…, { fight, nose })` — ćmy z położeń walki (`foe.y + 0,35` — ziemia), świecące (`wind`)
   z wykrzyknikiem, przepędzone — odlatują; gwiazdki — `drawStarShot` (złota gwiazdka ze smugą), Nosek — `warnSparkle`;
@@ -2136,7 +2137,7 @@ symbol, 0,3)`, ten sam rysunek co na ścianie.
   `[data-mine-event-name]`, paskiem `[data-mine-event-fill]` i notką `[data-mine-event-note]`. `refreshMineEvent()`
   (w `showLevel`, co 0,25 s walki, po ugryzieniu, wygranej i końcu obrony): boss — `data-kind="boss"`, nazwa koloru
   (`bossVariant`), pasek = siły w %, notka „woła pomoc” (faza 2) / „szarżuje!” (faza 3); kózka — `data-kind="kozka"`,
-  „Kózka ❤️❤️❤️” (serduszka w górę), pasek = serduszka w %, notka „45 s”; inaczej ukryty (też po wyjściu z kopalni).
+  „Kózka” z rysowanymi serduszkami (`heartsRow`, od P9; serduszka w górę), pasek = serduszka w %, notka „45 s”; inaczej ukryty (też po wyjściu z kopalni).
 - `handleFight`: `shooed` wezwanej ćmy albo pająka kózki — tylko chmurka i `szelest` (bez łupów — nie ma ich w układzie
   poziomu); `bossDefeated` → `bossWon()` (`defeatBoss`: skrzynia bossa, ozdoba z wypraw, drabina, Iskierka; komunikaty
   „… odlatuje do księżyca! Skrzynia bossa:”, łupy, ozdoba, „Drabina w dół wysunęła się na środku areny.”, zapis od
@@ -2337,8 +2338,8 @@ foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMo
 
 - `placeCards(mine)` — `.farma-mine-places` z tytułem „Dokąd dziś?” i rzędem `.farma-mine-place-row`: dla każdego
   miejsca przycisk `.farma-mine-place[data-mine-place=<id>]` (`is-chosen` + `aria-pressed="true"` — wybrane i otwarte,
-  inaczej kopalnia; `is-locked` — zamknięte): ikona (`PLACE_ICONS`: ⛏️ 🌲 🏔️ 🏰), nazwa, `short`, notka
-  `.farma-mine-place-note` — „rekord: −N” / „rekord: brak”, „🔒 rekord −10 w kopalni” albo „🔒 wkrótce”. Stuknięcie:
+  inaczej kopalnia; `is-locked` — zamknięte): ikona (od P9 — `placeIcon`: kilof, choinka, góra z grotą, zamek), nazwa, `short`, notka
+  `.farma-mine-place-note` — „rekord: −N” / „rekord: brak”, kłódka `lockIcon` i „rekord −10 w kopalni” albo „wkrótce”. Stuknięcie:
   `choosePlace` — dobrze: dźwięk „klik”, `ctx.onEquip()` (zapis), arkusz od nowa; źle: komunikat „<nazwa> — wkrótce
   otwarcie!” (`soon`) albo „<nazwa> — otworzy się przy rekordzie −10 w kopalni.”.
 - `lobby()` — notka „Rekord w kopalni: … · Wypraw: N. Wybierz miejsce, klasę i ekwipunek ze Skrzyni górniczej, potem
@@ -2468,7 +2469,7 @@ hełmy klas, Wagonik-rakieta) doszedł 2026-12-06 — rozdz. 9q.
 
 - Arkusz Przedsionka: trzy karty klas podstawowych (`BASIC_CLASS_IDS`), potem napis „Klasy premium · na jedną wyprawę”
   i rząd `.farma-mine-classes.is-premium` (`data-mine-premium`). **`classCard(mine, id, chosen)`** — ikona
-  (`CLASS_ICONS`: 🚀, 🏴‍☠️, 🥷), nazwa w częściach po spacjach i łącznikach (`.farma-mine-class-part` — wąski telefon
+  (od P9 `classIcon`: rakieta, piracka flaga, maska ninja), nazwa w częściach po spacjach i łącznikach (`.farma-mine-class-part` — wąski telefon
   łamie „Sowa-” / „Ogrodniczka-” / „Ninja”, nie środek słowa), serduszka, opis; premium — klasa `is-premium` i plakietka
   `.farma-mine-class-runs` (`data-mine-class-runs`) „zostało: 2 wyprawy”, a bez wypraw — `is-locked` i „W Sowim
   Butiku”; stuknięcie zablokowanej — komunikat `klasa-w-butiku`. Klasa premium bez wypraw jest traktowana jak
@@ -2484,7 +2485,7 @@ hełmy klas, Wagonik-rakieta) doszedł 2026-12-06 — rozdz. 9q.
   Zdarzenia: `abordaz` → **`boardChests()`** (każda nieotwarta skrzynka: `openChest`, chmurka w jej miejscu; dźwięk
   `skrzynka`, „Abordaż! Skrzynki poziomu przyleciały do Sówki:” i jeden komunikat z łupami zsumowanymi po kluczu), `orbit`
   → dźwięk `lisc` (0,35, ton 0,7), `rain` → `humbak-plusk` (0,3, ton 1,6) i raz na wyprawę „Deszczyk — szkodniki i ćmy
-  zasnęły na chwilę (zzz).”. `ABILITY_ICONS`: 🪐 (Orbita), 🏴‍☠️ (Abordaż), 🌧️ (Deszczyk). `mineOutfit()` — klasa
+  zasnęły na chwilę (zzz).”. Ikonki umiejętności (od P9 `abilityIcon`): planeta (Orbita), piracka flaga (Abordaż), chmurka z deszczem (Deszczyk). `mineOutfit()` — klasa
   premium bez wypraw poza wyprawą: bez stroju. Hak `mineGive(id, n)` — rzeczy za Wypluffki, `klasa:<id>` i mikstury
   przez `grantMineItem`.
 - `config.js` — powody `klasa-w-butiku` („Ta klasa jest w Sowim Butiku — wyprawy z nią kupisz za Wypluffki.”)
@@ -2631,7 +2632,7 @@ reducedMotion, size, scared })`** — wielki turkuć w kasku górnika ze świec�
   wyskoczył spod ziemi! Gdy jest pod ziemią (kopczyk), nic go nie trafi — poczekaj.”; `dig` — grudki. Spacja / E
   pomija turkucie pod ziemią. Hak `mineFight()` podaje `under`, `mineScene()` — `name`.
 - `ui/mine-sheets.js`: przycisk „Idę do groty! ↓”; karta Groty na drogowskazie — otwarta od rekordu −20 (inaczej
-  kłódka „🔒 rekord −20 w kopalni”).
+  kłódka i „rekord −20 w kopalni”).
 
 ### 9l.6. Testy
 
@@ -2792,8 +2793,8 @@ charge, time, reducedMotion, size, scared })`** — pulchna mszyca (gruszka) z j
   kufer — kilof. Drabina w dół — dalej.”; zdarzenie `aim` — dźwięk `swist` (0,3, ton 1,2; do K7 — `przekop`) i raz na wyprawę
   „Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!”; `slime` z `kind: "web"` — raz
   na wyprawę „Pajęczynka przędziorka — Sówka zwalnia, póki po niej chodzi.” (śluz — jak dotąd).
-- `ui/mine-sheets.js`: przycisk „Schodzę do lochów! ↓”; karta Lochów na drogowskazie (🏰) — otwarta od rekordu −30
-  (inaczej kłódka „🔒 rekord −30 w kopalni”).
+- `ui/mine-sheets.js`: przycisk „Schodzę do lochów! ↓”; karta Lochów na drogowskazie (zamek) — otwarta od rekordu −30
+  (inaczej kłódka i „rekord −30 w kopalni”).
 
 ### 9m.6. Testy
 
@@ -5657,7 +5658,7 @@ konturem (`stroke-dasharray="3 2.4"`) i kłódką `#d8cfe6`.
   `is-ready`, gdy pąk czeka) — `treeIcon`, „Sowie Drzewko” i „N pąków działa tą klasą · wolne listki: M” (bez klasy —
   „N pąków ogólnych …”; przy gotowym pąku dopisek „ — rozwiń pąk!”); stuknięcie — dźwięk `lisc` i `ctx.onTree()`.
   Linijka zestawu klasy liczy `heroStats(mine, cls, undefined, [], state.tree.buds)` (to samo, co zapamięta wyprawa)
-  i pokazuje serduszka z połówką (`heartsHalf`: „❤❤❤❤½”).
+  i pokazuje serduszka z połówką (od P9 rysowane: `heartsRow(stats.maxHp)` w `p.farma-note.farma-mine-stats`).
 - `main.js`: `treeSheets = createTreeSheets({ sheets, state, toast, play, refresh, onChange: markDirty })`; obiekt
   `tree` w chatce → dźwięk `lisc` i `treeSheets.tree()`; `onTree` arkuszy kopalni → `treeSheets.tree({ onBack:
 () => mineSheets.lobby() })`; do postępu Akademii idzie `tree: treeView(state).spent`.
@@ -5692,8 +5693,8 @@ obrazek + tekst, pełna szerokość, ramka 3 px `#cfe9c1`, zaokrąglenie 16 px, 
   `farmaTree` pochodzi ze zdarzenia farmy.
 - `tests/e2e/telefon/farma-przyjaznie.spec.js` — „Sowie Drzewko P8”: listy za 2 i 4 kwiatki z listkiem, stuknięcie
   drzewka w chatce, „2/2”, zakładka Korzenie, „Najpierw: …”, rozwinięcie pąka („1/2”, „Rozwinięty”), pąk Bogny
-  „Otworzy go przyjaźń: 6 kwiatków u Bogny.”, Przedsionek (przycisk „1 pąk działa tą klasą”, „❤❤❤❤½”), przesadzenie
-  z Przedsionka („1 listek wróci do rozdania”, „2/2”), „Wróć”, zapis `tree.buds` w bazie;
+  „Otworzy go przyjaźń: 6 kwiatków u Bogny.”, Przedsionek (przycisk „1 pąk działa tą klasą”, serduszka `data-halves="9"`), przesadzenie
+  z Przedsionka („1 listek wróci do rozdania”, „2/2”, zakładka zapamiętana — Pień, potem Korzenie), „Wróć”, zapis `tree.buds` w bazie;
   `tests/e2e/telefon/menu.spec.js` — „0 / 25” osiągnięć, rysowana ikonka „Rozłożystego drzewka”.
 
 ### 9zi.7. Odstępstwa od Analizy 9
@@ -5707,6 +5708,142 @@ obrazek + tekst, pełna szerokość, ramka 3 px `#cfe9c1`, zaokrąglenie 16 px, 
   po kolei, póki się da — oraz drzewko ze złotym listkiem: 3 przyjaźnie bez pąków), dział „Sowia Farma — ikonki
   przyjaźni”, grupa „Sowie Drzewko — ikonki” (14515–14530) i ikonka osiągnięcia 2179 w dziale „Dziupla, menu
   i Butik”. Grupa ikonek osiągnięć w atlasie pokazuje tylko ikonki z opisem (`ACHIEVEMENT_WHAT`).
+
+## 9zj. Ikonki Farmy bez emoji (etap P9 etapu 3, 2026-12-13)
+
+Analiza 9, rozdz. 10.9 (P9) i decyzja 9: emoji w arkuszach Farmy (Poranek, mapa, kalendarz, tablica, sen, prognoza)
+zamienione na rysowane ikonki SVG w stylu Sowiego Świata — tak jak Sowi Butik od 2026-12-06. Przy okazji bez emoji są
+też nagłówek (mapa, pogoda, łupy), Przedsionek kopalni (klasy, miejsca wypraw, kłódki, iskierki), pasek walki
+(umiejętności, serduszka) i pasek wydarzenia (serduszka kózki). Test `farma-ikonki` pilnuje, że w kodzie Farmy
+(`SowiaFarma/**/*.js|html|css` bez `docs/`, poza wierszami komentarzy) nie ma żadnego znaku `\p{Extended_Pictographic}`.
+Zostają zwykłe znaki tekstu (nie emoji): gwiazdki jakości ★, strzałki ↑ → ↓ i gwiazdki nocy ✦ ✧.
+
+### 9zj.1. Ikonki (`ui/svg-icons.js` — nowy plik)
+
+Tekst SVG 40 × 40 przez `iconSvg` z `ui/friend-icons.js` (klasa `farma-icon-svg`, z `{ big: true }` — `is-big` 28 px,
+`aria-hidden="true"`, `stroke-linejoin`/`stroke-linecap` round); kontur `K = #3b2f4a`, biały błysk
+`shine(x, y, rx = 2.4, ry = 1.2, angle = -30)` — elipsa `#fff`, przezroczystość 0,85. Pomocnicze:
+
+- `rod(d, color, width = 3.4)` — linia z konturem: ścieżka `K` o grubości `width + 2.6`, na niej ta sama w kolorze
+  (trzonki, laski, wiatr, sznurek, promienie śnieżynki).
+- `starPath(cx, cy, outer, inner, points = 5)` — ścieżka gwiazdki (`2 × points` wierzchołków, pierwsze ramię do góry,
+  współrzędne zaokrąglone do 0,01).
+- `HEART` — serce `M20 33 C6 24 7 11 15 11 C18 11 20 14 20 15.5 C20 14 22 11 25 11 C33 11 34 24 20 33 Z` (jak
+  `heartIcon` przyjaźni), `HEART_LEFT` — jego lewa połowa (`M20 15.5 C20 14 18 11 15 11 C7 11 6 24 20 33 Z`).
+
+Poranek (`MORNING_ICONS` — klucz `icon` linijki z `morningLines`):
+
+| klucz       | funkcja         | rysunek                                                                                                                                                        | kiedy (zdarzenie nocy)                      |
+| ----------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `sprout`    | `sproutIcon`    | kiełek: łodyżka `#5cb85f`, listki `#7cc96a` i `#a6e07f` nad kopczykiem ziemi `#c98d5e`                                                                         | `growth` — rośliny urosły                   |
+| `sleep`     | `sleepIcon`     | lawendowy księżyc `#c9a7f0` (dwa łuki r 14 i 11) i dwie literki „z”                                                                                            | `growth.slept` — rośliny śpią               |
+| `tent`      | `tentIcon`      | namiot festynu `#fff6e3` w różowe pasy `#ff9fb2`, drzwi `#9b6ddb`, chorągiewka `#ff6f91`                                                                       | `festival`; dzień festynu w kalendarzu      |
+| `season`    | `seasonIcon(s)` | wiosna — tulipan `#ff9fb2`, lato — słońce `#f4c542` z 8 promieniami, jesień — liść `#ff9d4d` z nerwami `#c2662a`, zima — śnieżynka `#bfe9ff` z białym środkiem | `season` — nowa pora roku                   |
+| `pigeon`    | `pigeonIcon`    | szary gołąb `#c3c9d6`, skrzydło `#9aa4b8`, opalizująca szyja `#7fd8c4`, nóżki `#ff9d4d`                                                                        | `pigeonsAte`, gołębie na nasionach          |
+| `scarecrow` | `scarecrowIcon` | brązowa sówka `#c98d5e` z uszkami na kiju z poprzeczką `#a8724a`, dziób `#f4c542`                                                                              | strach-sowa przegonił gołębie               |
+| `boar`      | `boarIcon`      | głowa dzika `#8a5a3b`, uszy `#6e4630`, ryjek `#e0a57d`, kły `#fffaf2`, grzywka                                                                                 | `boars`, `boarsDug`                         |
+| `crate`     | `crateIcon`     | skrzynka `#c98d5e` z wiekiem `#e0a57d` i złotą monetą `#f4c542` (pierścień `#c99a1e`)                                                                          | `shipped` — skrzynka sprzedaży              |
+| `hammer`    | `hammerIcon`    | młotek (trzonek `#c98d5e`, obuch `#b8c2d6` obrócony o 45°) i złota iskierka (4 ramiona)                                                                        | `upgrade` — ulepszenie gotowe               |
+| `compost`   | `compostIcon`   | worek `#c98d5e` z czubkiem `#a8774f`, złoty sznurek, zielony listek                                                                                            | `compost`                                   |
+| `sparkle`   | `sparkleIcon`   | duża i mała gwiazdka-iskierka (`#f4c542`, `#fff3a8`)                                                                                                           | `unlocked` — nowe rośliny; iskierki wyprawy |
+| `pin`       | `pinIcon`       | karteczka `#fff6e3` (obrót −4°, linijki `#c9b9a6`) i czerwona pinezka `#e8465a`                                                                                | `orders` — nowe zamówienia na tablicy       |
+| `wind`      | `windIcon`      | dwa podmuchy (`rod` `#bfe9ff`) i dwa listki                                                                                                                    | `forage` — wiatr przywiał nasiona           |
+| `goat`      | `goatIcon`      | biała główka kózki `#fffaf2` z różkami `#e0c9a6`, uszkami, bródką i różowym noskiem `#ffc6d9`                                                                  | `gift` — Klementyna „Na koszt firmy”        |
+| `letter`    | `letterIcon`    | koperta z serduszkiem (z `ui/friend-icons.js`)                                                                                                                 | `letter` — poczta                           |
+| `target`    | `targetIcon`    | tarcza (pierścienie białe i `#ff6f91`) z rzutką (lotka `#8fd3ff`)                                                                                              | zadanie od Wujka Romana (Poranek, mapa)     |
+
+`morningIcon(line, options)` — dla `icon: "season"` → `seasonIcon(line.season)`, dla klucza z `MORNING_ICONS` → jego
+rysunek, inaczej pusty tekst. Pogoda (`icon: "weather"`) nie ma rysunku SVG — arkusz bierze obrazek z płótna.
+
+Mapa i nagłówek: `wheatIcon` (kłos — 7 ziaren `#f4c542` po ±35°, listek), `houseIcon` (domek `#fff6e3`, dach
+`#ff8f70`, komin, drzwi, okienko `#bfe9ff`), `greenhouseIcon` (oszklony łuk `#d8f3ee` z ramą i krzaczkiem, białe
+odblaski), `townIcon` (dwa domki — fioletowy dach `#9b6ddb` i `#ff8f70` — z chorągiewką), `MAP_ICONS` = `{ farma:
+wheatIcon, dom: houseIcon, szklarnia: greenhouseIcon, miasteczko: townIcon }`; `mapIcon` (złożona mapa `#fff6e3`
+z środkowym pasem `#ffe9b8`, kropkowana droga i krzyżyk `#e8465a`); `doneIcon` = `checkIcon` (ptaszek przyjaźni).
+
+Serduszka: `hpHeartIcon(kind)` — `full` (czerwone `#e8465a`, błysk), `half` (blade `#f6eef8` + czerwona lewa połowa +
+kontur), `empty` (blade z konturem 1,8, przezroczystość 0,85). `heartsRow(halves, { max = 0, label = "" })` →
+`<span class="farma-hearts" role="img" aria-label="2,5 serduszka" data-halves="5">` z pełnymi, połówką i pustymi
+(dopełnienie do `max / 2`); opis domyślny „N serduszka” (2 połówki — „1 serduszko”, przecinek dziesiętny).
+
+Kopalnia: `gemIcon` (błękitny klejnot `#8fd3ff`/`#bfe9ff` z fasetkami), `lockIcon` (złota kłódka `#f4c542`, pałąk
+`#b8c2d6`, dziurka), `classIcon(id)` — `CLASS_ICON_IDS`: wojowniczka (tarcza `#8fd3ff` ze złotym krzyżem), czarodziejka
+(różdżka `#9b6ddb` z gwiazdką i iskierką), poszukiwaczka (kompas: złota oprawa, igła czerwono-szara), astronautka
+(rakieta z oknem `#8fd3ff`, płetwami i płomieniem), piratka (czarna flaga z czaszką i piszczelami na maszcie), ogrodniczka
+(maska ninja `#4b3d5e` z jasnym pasem na oczy i zieloną opaską). `placeIcon(id)` — `PLACE_ICON_IDS`: kopalnia (kilof),
+las (choinka `#4f9d69`), grota (góra `#a9b4c8` ze śnieżnymi czubkami i ciemnym wejściem), lochy (zamek `#c3c9d6` /
+`#d5dde6` z wieżami, bramą i flagą). `abilityIcon(id)` — `ABILITY_ICON_IDS`: huragan (wir `#d5dde6`), gwiezdny-deszcz
+(gwiazda ze smugami `#c9a7f0`), nosek (lupa), orbita (planeta `#c9a7f0` z pierścieniem `#f4c542` — tylna część
+pierścienia pod planetą, przednia łukiem `A17 5 -20` nad nią), abordaz (ta sama flaga co klasa Piratka), deszczyk
+(chmurka z trzema kroplami). Nieznany identyfikator — rysunek domyślny (poszukiwaczka / kopalnia / gwiezdny deszcz /
+wiosna). `FARM_ICONS` — wszystkie pojedyncze ikonki (z `heart`, `heartHalf`, `heartEmpty`) do testów i atlasu.
+
+### 9zj.2. Teksty i dane (`ui/texts.js`, `sim/weather.js`)
+
+- `morningLines(events)` → `[{ icon, text, letter?, weather?, season? }]`: `icon` to klucz z tabeli wyżej; pogoda —
+  `{ icon: "weather", weather }` (nieznana pogoda → `"slonce"`), nowa pora roku — `{ icon: "season", season }`.
+- `WEATHERS` nie ma już pola `icon` (tylko `name` i `text`).
+
+### 9zj.3. Arkusze (`ui/sheets.js`, `ui/mine-sheets.js`)
+
+- Pomocnicze w `createSheets`: `weatherPic(id, cssPx)` — `iconElement(ctx.items.weatherCanvas(id, cssPx × gęstość),
+cssPx, "farma-icon farma-weather-pic")`; `heartsNode(count)` — `svgSpan(heartsRow(count × 2))`;
+  `priceWithHearts(text, hearts)` — `span.farma-price` „N Dziupaków + ” i serduszka.
+- Poranek: każdy `li` ma `data-icon` (klucz) i `span.farma-line-icon.farma-svg` z `morningIcon(line, { big: true })`,
+  a pogoda — z `weatherPic(pogoda, 28)`; zadanie Wujka Romana — `targetIcon({ big: true })`.
+- „Kończysz dzień?”: `p.farma-forecast-line[data-forecast]` — obrazek pogody jutra 24 px i „ Humbak w telewizorze:
+  „Jutro deszcz””.
+- Kalendarz: dzień festynu dostaje `span.farma-calendar-tent` z `tentIcon()` (zamiast `::after` z emoji), notka
+  festynu — `p.farma-note.farma-calendar-festival` z namiotem i tekstem.
+- Mapa: przyciski miejsc mają same nazwy („Farma”, „Dom”, „Szklarnia”, „Sowiogród”) i na początku `svgSpan(MAP_ICONS
+[id]())`; zadania — `doneIcon()` (zrobione) albo `targetIcon()` (bieżące) i tekst.
+- Festyn: `span.farma-price` „Nagroda: N Dziupaków + ” serduszka Rangi (`heartsNode`) i „ + 2 × Złoty nawóz”;
+  zamówienia na tablicy — `priceWithHearts(dziupaki(order.reward), order.hearts)`.
+- Przedsionek: karta miejsca — `span.farma-svg.farma-mine-class-icon` z `placeIcon(id, { big: true })`, notka
+  `span.farma-mine-place-note` (kłódka `lockIcon()` przy zamkniętym i „wkrótce”); karta klasy — `classIcon(id, { big:
+true })` i `heartsSpan(info.hearts × 2)` (`span.farma-svg.farma-mine-hearts`); zestaw klasy —
+  `p.farma-note.farma-mine-stats`: „Nazwa: ”, serduszka `heartsRow(stats.maxHp)`, „ · obrażenia …”; iskierka wyprawy —
+  `sparkleIcon({ big: true })` w `span.farma-svg.farma-mine-spark`.
+
+### 9zj.4. Nagłówek i kopalnia (`index.html`, `main.js`)
+
+- `index.html`: `[data-weather-icon]` pusty (obrazek wstawia `refresh`), `[data-map]` pusty, `[data-mine-loot]` „0”.
+- `main.js` przy starcie: `mapButton.innerHTML = mapIcon({ big: true })`, `mineLootNode.innerHTML =
+gemIcon() + <b data-mine-loot-count>0</b>`; `refreshMineHud` wpisuje liczbę łupów do `b`.
+- Serduszka zdrowia: `mineHeartsNode` dostaje `heartsRow(run.hp, { max: stats.maxHp, label: "Serduszka: X z Y" })` —
+  tylko przy zmianie klucza `hp/maxHp` (`data-hp`), żeby nie przebudowywać węzła co klatkę.
+- Przycisk umiejętności: `abilityIcon(stats.ability, { big: true })` przy zmianie umiejętności (`data-icon`).
+- Pasek wydarzenia (obrona kózki): „Kózka ” + `heartsRow(serduszka × 2)` przy zmianie liczby (`data-hearts`).
+
+### 9zj.5. Style (`style.css`)
+
+`.farma-calendar-tent` (absolutnie: góra −6 px, prawa −3 px; ikonka 16 px); `.farma-line-icon .farma-weather-pic`
+28 px; `.farma-forecast-line` (flex, 4 px, do środka); w mapie `.farma-places .sowie-ui-button .farma-svg` (odstęp
+6 px) i ikonka 26 px; `.farma-map-button` ikonka 26 px; `.farma-hearts` (inline-flex, odstęp 1 px, wyrównanie −0,2 em;
+serduszko 1,1 em; w nagłówku kopalni wyrównanie 0); `.farma-mine-loot` ikonka 20 px; `.farma-mine-class-icon`
+i `.farma-mine-spark` — ikonka 30 px; `.farma-mine-place-note` — kłódka 14 px; `.farma-mine-ability` (siatka do
+środka, ikonka 38 px); serduszka kózki w pasku wydarzenia 14 px.
+
+### 9zj.6. Testy
+
+- `tests/unit/farma-ikonki.test.mjs` — brak emoji w kodzie Farmy (i `WEATHERS` bez `icon`); każda ikonka: SVG 40 × 40,
+  kontur, bez `NaN`/`undefined`/złamań wiersza, wersja `is-big`, biały błysk (poza listem, pustym serduszkiem
+  i śnieżynką); każda klasa, miejsce, umiejętność i pora roku ma rysunek (różne; Abordaż = flaga Piratki); klucze ikonek
+  linijek Poranka dla wszystkich zdarzeń nocy; `heartsRow` (pełne, połówka, puste, opis, `data-halves`).
+- `tests/e2e/telefon/farma.spec.js` — „Sowia Farma P9”: nagłówek (mapa SVG, obrazek pogody), sen (prognoza
+  z obrazkiem), Poranek (ikonka w każdej linijce, pogoda z płótna, tarcza zadania), mapa (ikonki miejsc, „Dom” bez
+  emoji, tarcza zadania), kalendarz (namiot festynu), Przedsionek (ikonki klas i miejsc, serduszka, kłódka), wyprawa
+  (serduszka, klejnot łupów „0”, ikonka umiejętności) — wszędzie `innerText` bez emoji.
+- `farma-przyjaznie.spec.js` („Sowie Drzewko P8”) — serduszka zestawu klasy przez `data-halves` (9, po przesadzeniu 8).
+
+### 9zj.7. Odstępstwa od Analizy 9
+
+- Analiza mówi „`ui/friend-icons.js` → `ui/svg-icons.js`”: zamiast przenosić ikonki przyjaźni (używane w wielu plikach
+  i w atlasie) powstał nowy plik `ui/svg-icons.js`, który bierze z `ui/friend-icons.js` wspólne `iconSvg`, `K`,
+  `checkIcon` i `letterIcon`.
+- Pogoda nie ma rysunku SVG — w Poranku i przed snem jest ten sam rysunek z płótna co w nagłówku i prognozie (jedna
+  grafika pogody w całej grze).
+- Atlas grafik (ikonki P9) — osobnym commitem po wypchnięciu P9 (zasada 13).
 
 ## 10. Style (`style.css`)
 
@@ -5724,11 +5861,11 @@ obrazek + tekst, pełna szerokość, ramka 3 px `#cfe9c1`, zaokrąglenie 16 px, 
   `#f4c542`; 30 px; nieaktywny — 0,6).
 - Kopalnia (K3): `.farma[data-scene="kopalnia"]` chowa `.farma-day-button`, `.farma-money`, `.farma-map-button`;
   `.farma-mine-hud` (flex, `grid-column: 2 / 5`, odstęp 4 px; `[hidden]` — brak), `.farma-mine-up` (48 × 48 px, 22 px,
-  pogrubione), `.farma-mine-hearts` (`#e8465a`, 15 px, odstęp liter 1 px, bez zawijania; pusty — ukryty),
+  pogrubione), `.farma-mine-hearts` (`#e8465a`, 15 px, odstęp liter 1 px, bez zawijania; pusty — ukryty; od P9 rysowane serduszka 1,1 em),
   `.farma-mine-level` i `.farma-mine-loot` (15 px, pogrubione). Arkusze: `.farma-mine-classes` (siatka 3 kolumn,
   odstęp 6 px), `.farma-mine-class` (min. 96 px wysokości, ramka 3 px przezroczysta, zaokrąglenie 16 px, tło
   `#fffaf2`, 13 px; `.is-chosen` — ramka `#f4c542`, tło `#fff3c4`), ikona 24 px, nazwa 14 px, `.farma-item.is-locked`
-  (przezroczystość 0,55), `.farma-mine-why` (pogrubione), `.farma-mine-spark` (24 px).
+  (przezroczystość 0,55), `.farma-mine-why` (pogrubione), `.farma-mine-spark` (24 px; od P9 ikonka 30 px).
 - Wydarzenia (K5): `.farma-mine-event` (absolutnie: 8 px od góry, na środku — `left: 50%` i `translateX(−50%)`; siatka
   `auto | minmax(60px, 1fr) | auto`, odstęp 8 px; szerokość `min(86%, 340px)`, wypełnienie 6 × 10 px, tekst `#fffaf2`
   14 px pogrubiony, tło `rgba(36, 26, 48, 0.82)`, zaokrąglenie 14 px, `pointer-events: none`; `[hidden]` — brak),
@@ -6000,8 +6137,8 @@ kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
-rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi**; dalej
-P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
+rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi; P9 — ikonki Farmy bez emoji (2026-12-13), rozdz. 9zj** — etap 3
+gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

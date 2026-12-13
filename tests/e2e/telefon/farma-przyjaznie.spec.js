@@ -1274,7 +1274,10 @@ test("Sowie Drzewko P8: list z listkiem, drzewko w chatce, rozwinięcie pąka, p
   await expect(treeButton).toHaveAttribute("data-mine-tree", "1");
   await expect(treeButton).toContainText("1 pąk działa tą klasą · wolne listki: 1");
   await expect(treeButton.locator("svg.farma-icon-svg")).toBeVisible();
-  await expect(sheet.locator(".farma-note", { hasText: "Poszukiwaczka skarbów:" })).toContainText("❤❤❤❤½ ·");
+  // Serduszka — rysowane SVG (P9): 4½ = 9 połówek.
+  await expect(
+    sheet.locator(".farma-mine-stats", { hasText: "Poszukiwaczka skarbów:" }).locator(".farma-hearts"),
+  ).toHaveAttribute("data-halves", "9");
   // Arkusz drzewka z Przedsionka: przesadzenie (za darmo) i „Wróć” do Przedsionka.
   await treeButton.click();
   await expect(sheet.getByRole("heading", { name: "Sowie Drzewko" })).toBeVisible();
@@ -1290,7 +1293,9 @@ test("Sowie Drzewko P8: list z listkiem, drzewko w chatce, rozwinięcie pąka, p
   await expect(sheet.locator('[data-tree-bud="korzenie-1"]')).toHaveAttribute("data-bud-state", "ready");
   await sheet.locator("[data-tree-back]").click();
   await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
-  await expect(sheet.locator(".farma-note", { hasText: "Poszukiwaczka skarbów:" })).toContainText("❤❤❤❤ ·");
+  await expect(
+    sheet.locator(".farma-mine-stats", { hasText: "Poszukiwaczka skarbów:" }).locator(".farma-hearts"),
+  ).toHaveAttribute("data-halves", "8");
   await expect(sheet.locator("[data-mine-tree]")).toHaveAttribute("data-mine-tree", "0");
   await expect(sheet.locator("[data-mine-tree]")).toHaveClass(/is-ready/);
   // Jeszcze raz pąk — i zapis w bazie.

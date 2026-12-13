@@ -948,6 +948,75 @@ test("Sowia Farma: kalendarz w Sowim Domu — dzień, zmiana pory roku i festyn 
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma P9: rysowane ikonki zamiast emoji — nagłówek, Poranek, sen, mapa, kalendarz, Przedsionek, kopalnia", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  const emojiIn = async (locator) => (await locator.innerText()).match(/\p{Extended_Pictographic}/gu) || [];
+  // Nagłówek: mapa — rysunek SVG, pogoda — obrazek z płótna, bez emoji.
+  await expect(page.locator("[data-map] svg.farma-icon-svg")).toBeVisible();
+  await expect(page.locator("[data-weather-icon] img")).toBeVisible();
+  expect(await emojiIn(page.locator(".farma-hud"))).toEqual([]);
+  // Sen w domu: prognoza Humbaka z obrazkiem pogody (prognoza jest od anteny albo Domu 1); Poranek — każda linijka
+  // z rysowaną ikonką.
+  await farm(page, () => window.SowiaFarma.setLevel("antena", 1));
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  await tapObject(page, "sleep");
+  await expect(page.getByRole("heading", { name: "Kończysz dzień?" })).toBeVisible();
+  await expect(sheet.locator(".farma-forecast-line img")).toBeVisible();
+  await expect(sheet.locator(".farma-forecast-line")).toContainText("Humbak w telewizorze: „Jutro");
+  expect(await emojiIn(sheet)).toEqual([]);
+  await sheet.getByRole("button", { name: "Śpij", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Poranek · Dzień 2 · Wiosna" })).toBeVisible({ timeout: 10_000 });
+  const lines = page.locator(".farma-morning .farma-lines > li");
+  expect(await lines.count()).toBeGreaterThan(1);
+  for (const line of await lines.all())
+    await expect(line.locator(".farma-line-icon").locator("svg, img").first()).toBeVisible();
+  await expect(page.locator('.farma-morning li[data-icon="weather"] img')).toBeVisible();
+  await expect(page.locator(".farma-morning .farma-goal svg.farma-icon-svg")).toBeVisible();
+  expect(await emojiIn(sheet)).toEqual([]);
+  await page.getByRole("button", { name: "Do pracy!" }).click();
+  // Mapa: miejsca z rysunkami, zadania Wujka Romana z tarczą (bieżące) i ptaszkiem (zrobione).
+  await page.locator("[data-map]").click();
+  for (const place of ["farma", "dom", "szklarnia", "miasteczko"])
+    await expect(sheet.locator(`[data-place="${place}"] svg.farma-icon-svg`)).toBeVisible();
+  await expect(sheet.locator('[data-place="dom"]')).toHaveText("Dom");
+  await expect(sheet.locator(".farma-goals .is-current svg.farma-icon-svg")).toBeVisible();
+  expect(await emojiIn(sheet)).toEqual([]);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  // Kalendarz: namiot festynu w 10. dniu i przy notce o festynie.
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  await farm(page, () => window.SowiaFarma.focus(0, 4));
+  await clickTile(page, 0, 1);
+  await expect(sheet.getByRole("heading", { name: "Kalendarz · Wiosna" })).toBeVisible();
+  await expect(sheet.locator(".farma-calendar-day.is-festival .farma-calendar-tent svg")).toBeVisible();
+  await expect(sheet.locator(".farma-calendar-festival svg.farma-icon-svg")).toBeVisible();
+  expect(await emojiIn(sheet)).toEqual([]);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  // Przedsionek: klasy i miejsca wypraw z rysunkami, serduszka i kłódki SVG.
+  await farm(page, () => window.SowiaFarma.setDay(30));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
+  await expect(sheet.locator('[data-mine-class="wojowniczka"] .farma-mine-class-icon svg')).toBeVisible();
+  await expect(sheet.locator('[data-mine-class="wojowniczka"] .farma-hearts')).toHaveAttribute("data-halves", /^\d+$/);
+  await expect(sheet.locator('[data-mine-place="kopalnia"] .farma-mine-class-icon svg')).toBeVisible();
+  await expect(sheet.locator('[data-mine-place="grota"] .farma-mine-place-note svg')).toBeVisible();
+  await expect(sheet.locator('[data-mine-place="grota"]')).toContainText("rekord −20 w kopalni");
+  expect(await emojiIn(sheet)).toEqual([]);
+  // Wyprawa: serduszka zdrowia, klejnot łupów i umiejętność — rysunki; nagłówek kopalni bez emoji.
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.mineStart("wojowniczka"));
+  await expect(page.locator("[data-mine-hearts] .farma-hearts svg").first()).toBeVisible();
+  await expect(page.locator("[data-mine-hearts] .farma-hearts")).toHaveAttribute("aria-label", /^Serduszka: \d/);
+  await expect(page.locator("[data-mine-loot] svg.farma-icon-svg")).toBeVisible();
+  await expect(page.locator("[data-mine-loot]")).toHaveText("0");
+  await expect(page.locator("[data-ability] svg.farma-icon-svg")).toBeVisible();
+  expect(await emojiIn(page.locator(".farma-hud"))).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: skrzynka sprzedaży pyta przed sprzedażą, a w skrzyni w domu „Fruuu” wyrzuca stos po pytaniu (uwagi 2026-12-06)", async ({
   page,
 }, testInfo) => {

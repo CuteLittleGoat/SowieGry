@@ -1022,8 +1022,10 @@ zawieszka z dzwoneczkami w Dziupli)** i **P7 (Sowie Drzewko — logika: 7 gałę
 przyjaźni, rozwijanie, pąki od przyjaciół, przesadzenie, wzmocnienia wyprawy i farmy, zapis, tryb „drzewko”
 symulatora; bez interfejsu)** i **P8 (2026-12-13 — Sowie Drzewko w grze: drzewko w doniczce w chatce, arkusz
 z gałęziami, pąkami i „Przesadź”, przycisk w Przedsionku z premią w zestawie klasy, listek w listach przyjaciół,
-osiągnięcie Rozłożyste drzewko)**; następne — P9. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`,
-rozdz. 9s–9zi.
+osiągnięcie Rozłożyste drzewko)** i **P9 (2026-12-13 — ikonki Farmy bez emoji: rysowane SVG w Poranku, przed snem,
+na mapie, w kalendarzu, festynie i na tablicy, w Przedsionku i w kopalni; nowy plik `ui/svg-icons.js` obok
+`ui/friend-icons.js`)** — **etap 3 gotowy** (testy na telefonie — decyzja 10 — na polecenie właściciela). Szczegóły
+wdrożenia: `SowiaFarma/docs/Documentation.md`, rozdz. 9s–9zj.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

@@ -217,7 +217,8 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
   (za pierwszy dzwoneczek od kózki; rysunek pojawi się później), a w „Jak grać?” karta „Przyjaciele i prezenty”.
   Od 13 grudnia 2026 w chatce rośnie **Sowie Drzewko**: każdy próg przyjaźni to listek, a za listki rozwijasz pąki,
   które pomagają na wyprawach i na farmie (opis: `SowiaFarma/docs/README.md`, rozdział „Sowie Drzewko”); w Sowiej
-  Akademii jest za to osiągnięcie „Rozłożyste drzewko” (pąki za 20 listków).
+  Akademii jest za to osiągnięcie „Rozłożyste drzewko” (pąki za 20 listków). Od tego dnia wszystkie ikonki w Farmie
+  (Poranek, mapa, kalendarz, tablica, kopalnia) są rysowane w stylu Sowiego Świata — bez emoji.
 
 Gry zręcznościowe mają:
 

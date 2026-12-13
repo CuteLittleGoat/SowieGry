@@ -243,7 +243,11 @@ export function nextVisitorsText(state) {
   return `Wędrowni goście: ${next.map((visit) => `${FRIENDS[visit.who]?.name} — ${when(visit)}`).join("; ")}.`;
 }
 
-/** Linijki karty „Poranek” ze zdarzeń nocy. → [{ icon, text, letter? }]. */
+/**
+ * Linijki karty „Poranek” ze zdarzeń nocy. → [{ icon, text, letter?, weather?, season? }]. `icon` — klucz rysowanej
+ * ikonki z ui/svg-icons.js (`MORNING_ICONS`; etap P9 — bez emoji); `"weather"` — rysunek pogody `weather` z płótna,
+ * `"season"` — ikonka pory roku `season`.
+ */
 export function morningLines(events) {
   const lines = [];
   for (const event of events) {
@@ -253,79 +257,81 @@ export function morningLines(events) {
         const ready = event.ready
           ? `, ${event.ready} ${plural(event.ready, ["gotowa", "gotowe", "gotowych"])} do zbioru`
           : "";
-        lines.push({ icon: "🌱", text: `${verb} ${event.grew} ${plural(event.grew, PLANTS_FORMS)}${ready}.` });
+        lines.push({ icon: "sprout", text: `${verb} ${event.grew} ${plural(event.grew, PLANTS_FORMS)}${ready}.` });
       }
       if (event.slept) {
         const verb = plural(event.slept, ["śpi", "śpią", "śpi"]);
         lines.push({
-          icon: "💤",
+          icon: "sleep",
           text: `${event.slept} ${plural(event.slept, PLANTS_FORMS)} ${verb} — to nie ich pora roku (można je wykopać albo przenieść do szklarni).`,
         });
       }
     } else if (event.type === "weather") {
       const weather = WEATHERS[event.weather];
       lines.push({
-        icon: weather?.icon || "☀️",
+        icon: "weather",
+        weather: WEATHERS[event.weather] ? event.weather : "slonce",
         text: `Dziś: ${weather?.name.toLowerCase() || event.weather}. ${weather?.text || ""}`.trim(),
       });
     } else if (event.type === "festival") {
       const task = FESTIVAL_TASKS[event.season];
       lines.push({
-        icon: "🎪",
+        icon: "tent",
         text: `Dziś ${FESTIVALS[event.season]} w Sowiogrodzie! ${task?.host || "Mieszkańcy"} czeka przy straganie w porcie.`,
       });
     } else if (event.type === "season") {
       lines.push({
-        icon: "🍂",
+        icon: "season",
+        season: event.season,
         text: `Zaczyna się ${SEASON_NAMES[event.season].toLowerCase()}! W Kozim Sklepiku są nowe nasiona.`,
       });
     } else if (event.type === "pigeonsAte") {
       lines.push({
-        icon: "🐦",
+        icon: "pigeon",
         text: `Gołębie wydziobały nasiona z ${event.count} ${plural(event.count, ["grządki", "grządek", "grządek"])}.`,
       });
     } else if (event.type === "pigeons") {
       const stayed = event.came - event.scared;
       if (event.scared)
         lines.push({
-          icon: "🦉",
+          icon: "scarecrow",
           text: `Strach-sowa przegonił ${event.scared} ${plural(event.scared, PIGEON_FORMS)}.`,
         });
       if (stayed > 0) {
         const who = stayed === 1 ? "siedzi gołąb" : `siedzą ${stayed} ${plural(stayed, PIGEON_FORMS)}`;
-        lines.push({ icon: "🐦", text: `Na świeżych nasionach ${who} — stuknij, żeby przepędzić.` });
+        lines.push({ icon: "pigeon", text: `Na świeżych nasionach ${who} — stuknij, żeby przepędzić.` });
       }
     } else if (event.type === "boars") {
       lines.push({
-        icon: "🐗",
+        icon: "boar",
         text: "Pod płotem drzemie rodzinka dzików z warchlakami — przepędź je, zanim zaryją grządki.",
       });
     } else if (event.type === "boarsDug") {
       lines.push({
-        icon: "🐗",
+        icon: "boar",
         text: `Dziki zaryły ${event.count} ${plural(event.count, TILES_FORMS)} — rośliny trochę się cofnęły, ale rosną dalej.`,
       });
     } else if (event.type === "shipped") {
-      lines.push({ icon: "📦", text: `Skrzynka sprzedaży: +${dziupaki(event.money)}.` });
+      lines.push({ icon: "crate", text: `Skrzynka sprzedaży: +${dziupaki(event.money)}.` });
     } else if (event.type === "upgrade") {
-      lines.push({ icon: "🔧", text: `Gotowe: ${upgradeName(event.id, event.level)}.` });
+      lines.push({ icon: "hammer", text: `Gotowe: ${upgradeName(event.id, event.level)}.` });
     } else if (event.type === "compost") {
-      lines.push({ icon: "🪱", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
+      lines.push({ icon: "compost", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
     } else if (event.type === "unlocked") {
       const names = event.plants.map((id) => plantById(id)?.name).filter(Boolean);
-      lines.push({ icon: "✨", text: `Nowe rośliny: ${names.join(", ")}.` });
+      lines.push({ icon: "sparkle", text: `Nowe rośliny: ${names.join(", ")}.` });
     } else if (event.type === "orders") {
-      lines.push({ icon: "📌", text: `Nowe zamówienia na tablicy w Sowiogrodzie: ${event.count}.` });
+      lines.push({ icon: "pin", text: `Nowe zamówienia na tablicy w Sowiogrodzie: ${event.count}.` });
     } else if (event.type === "forage") {
-      lines.push({ icon: "🍃", text: "Wiatr przywiał na skraj farmy dzikie nasiona kwiatów — zbierz je!" });
+      lines.push({ icon: "wind", text: "Wiatr przywiał na skraj farmy dzikie nasiona kwiatów — zbierz je!" });
     } else if (event.type === "gift") {
       lines.push({
-        icon: "🐐",
+        icon: "goat",
         text: `Klementyna: „Na koszt firmy, Sówko!” — ${event.count} × ${itemInfo(event.key).name}.`,
       });
     } else if (event.type === "letter") {
       const letter = letterById(event.id);
-      if (letter) lines.push({ icon: "💌", text: `Poczta: ${letter.title}`, letter });
+      if (letter) lines.push({ icon: "letter", text: `Poczta: ${letter.title}`, letter });
     }
   }
   return lines;
