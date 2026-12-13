@@ -443,6 +443,35 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 120,
     feathers: 12,
   },
+  // Zielnik (Sowia Farma, etap R7 — Analiza 12): różne gatunki wyhodowanych roślin (`farmaSpecies`, ta sama metryka co
+  // „Zielona łapka”) — 30, 60 i 90 z 96 w katalogu. Ikonki rysowane (otwarta księga, 1–3 gwiazdki).
+  {
+    id: "zielnik-30",
+    icon: ACHIEVEMENT_ICONS["zielnik-30"],
+    label: "Zielnik",
+    text: "Wyhoduj 30 różnych gatunków roślin w Sowiej Farmie.",
+    goals: [["farmaSpecies", 30]],
+    xp: 100,
+    feathers: 10,
+  },
+  {
+    id: "zielnik-60",
+    icon: ACHIEVEMENT_ICONS["zielnik-60"],
+    label: "Pełny zielnik",
+    text: "Wyhoduj 60 różnych gatunków roślin w Sowiej Farmie.",
+    goals: [["farmaSpecies", 60]],
+    xp: 150,
+    feathers: 15,
+  },
+  {
+    id: "zielnik-90",
+    icon: ACHIEVEMENT_ICONS["zielnik-90"],
+    label: "Wielki zielnik",
+    text: "Wyhoduj 90 różnych gatunków roślin w Sowiej Farmie — także tych niezwykłych.",
+    goals: [["farmaSpecies", 90]],
+    xp: 200,
+    feathers: 20,
+  },
   {
     id: "prymuska",
     icon: "🎓",

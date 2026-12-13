@@ -430,7 +430,7 @@ export const GUIDES = Object.freeze({
   // Sowia Farma (SowiaFarma/, Analiza 8) — od F9 w menu (wcześniej SowiaFarma/guide.js w podglądzie; 8 kart): Cel gry,
   // sterowanie (stuknięcie i przeciąganie), Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki,
   // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”; od P6 (etap 3, przyjaźnie) —
-  // 10. karta „Przyjaciele i prezenty”.
+  // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”.
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -506,6 +506,14 @@ export const GUIDES = Object.freeze({
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Mapa → „Przyjaciele”: księga z kwiatkami, urodzinami i tym, co kto lubi. Tydzień bez prezentu — i płatków zaczyna ubywać; prezent zatrzyma spadek.",
+      },
+      {
+        id: "rozbudowa",
+        title: "Większa farma i rośliny niezwykłe",
+        text: "Stuknij tabliczkę „Powiększ” między ogrodem a polem (w szklarni — przy drzwiach): zobaczysz, ile kosztuje większe pole, ogród albo szklarnia, i zamówisz rozbudowę u Bartka. Dwa największe pola i dwie największe szklarnie Bartek zbuduje po zadaniu — przynieś mu szyszki, rudy albo kryształy i stuknij „Oddaj”. Od Rangi 3 w Kozim Sklepiku są też nasiona roślin niezwykłych: gotowe do zbioru świecą wieczorem i w deszcz, migoczą albo wypuszczają nasionka-sówki.",
+        sprite: "sowa-radosc",
+        gesture: "tap",
+        tip: "Sowa-podróżniczka Aurora zawsze ma na kramie jedną torebkę nasion niezwykłych — także tych, których sklep jeszcze nie ma.",
       },
     ],
   },

@@ -59,7 +59,13 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
 - Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia) **tylko rosną** — także po „Zacznij od nowa”.
 - **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
   górnicza, drogowskaz, ćmy, kamienie i drabina), a od 8 grudnia 2026 dziesiątą — **„Przyjaciele i prezenty”**
-  (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście).
+  (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście). Od 13 grudnia 2026 jest jedenasta karta —
+  **„Większa farma i rośliny niezwykłe”** (tabliczka „Powiększ”, zadania Bartka, nasiona roślin niezwykłych i kram
+  Aurory).
+- **Sowia Akademia — Zielnik** (od 13 grudnia 2026): trzy osiągnięcia za różne gatunki wyhodowanych roślin —
+  **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki zielnik** (90 — także tych niezwykłych). Każde ma
+  rysowaną ikonkę: otwartą księgę z zasuszonym listkiem i kwiatkiem, z jedną, dwiema albo trzema złotymi gwiazdkami.
+  Liczą się też gatunki zebrane wcześniej.
 - **Przyjaźnie w Sowim Świecie** (od 8 grudnia 2026):
   - **Rekordy** Farmy mają dwa nowe wiersze: **„Przyjaciele (10 kwiatków)”** i **„Podarowane prezenty”**.
   - **Zadanie dnia:** „Daj prezent dwóm przyjaciołom w Sowiej Farmie”.
@@ -493,6 +499,8 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
   Nad mieszkańcami, którzy dziś nie dostali jeszcze prezentu, podskakuje mała **paczuszka**, a po prezencie wylatują
   kolorowe płatki. Drugi prezent tego samego dnia nie przejdzie — przycisk pokazuje „Dziś już był prezent”. Co kto
   lubi? Słuchaj **podpowiedzi w rozmowach** i próbuj — każda podarowana rzecz zapisuje się w księdze.
+  Od 13 grudnia 2026 mieszkańcy polubili też **nowe rośliny** — na przykład Henio przepada za wszystkim, co wygląda
+  jak humbak, a Ola za tym, co ma sowie oczy. Każda nowa roślina komuś smakuje.
 
 - **Urodziny** — każdy przyjaciel ma urodziny raz w roku (w księdze: „Urodziny: 7. dzień lata · za 12 dni”). Rano
   karta **„Poranek”** przypomina: „Jutro urodziny ma … — przygotuj prezent!” i „Dziś urodziny ma …”. W dniu urodzin

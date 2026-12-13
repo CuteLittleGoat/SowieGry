@@ -229,7 +229,7 @@ test("prezenty P3: ulubiony i nielubiany prezent, raz dziennie, odkrycie w księ
   const card = sheet.locator('[data-friend="klementyna"]');
   await expect(card).toContainText("Dziś: rozmowa i prezent");
   await expect(card.locator('[data-taste="loved"] [aria-label="Sałata"]')).toBeVisible();
-  await expect(card.locator('[data-taste="loved"] .farma-taste-ask')).toHaveCount(2);
+  await expect(card.locator('[data-taste="loved"] .farma-taste-ask')).toHaveCount(3);
   await sheet.getByText("Zamknij", { exact: true }).click();
 
   // Następny dzień: przy sałacie serduszko; chili — nielubiane, bez płatka, zapisane w księdze.

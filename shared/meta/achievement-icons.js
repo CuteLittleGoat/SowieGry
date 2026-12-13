@@ -18,6 +18,41 @@ function flower(x, y, r, color) {
     <ellipse cx="${(x - r * 0.3).toFixed(2)}" cy="${(y - r * 0.3).toFixed(2)}" rx="${(r * 0.32).toFixed(2)}" ry="${(r * 0.22).toFixed(2)}" fill="#fff" opacity=".9"/>`;
 }
 
+/** Złota gwiazdka (5 ramion) w punkcie (x, y): `r` — promień ramion (wcięcia 0,45·r). */
+function star(x, y, r) {
+  const points = Array.from({ length: 10 }, (_, index) => {
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+    const radius = index % 2 ? r * 0.45 : r;
+    return `${(x + Math.cos(angle) * radius).toFixed(2)},${(y + Math.sin(angle) * radius).toFixed(2)}`;
+  }).join(" ");
+  return `<polygon points="${points}" fill="#ffd54a" stroke="${K}" stroke-width=".9" stroke-linejoin="round"/>`;
+}
+
+/**
+ * Zielnik (etap R7 Sowiej Farmy): otwarta księga w okładce `cover`, na lewej stronie zasuszony listek, na prawej
+ * kwiatek `bloom` na łodyżce, nad księgą `stars` złotych gwiazdek (1 — 30 gatunków, 2 — 60, 3 — 90); przy trzech
+ * gwiazdkach kwiatek ma jeszcze świetlikową poświatę (rośliny niezwykłe).
+ */
+function herbarium(cover, bloom, stars) {
+  const row = Array.from({ length: stars }, (_, index) => star(16 + (index - (stars - 1) / 2) * 7.4, 4.4, 3)).join("");
+  const glow =
+    stars >= 3
+      ? `<circle cx="22.4" cy="15.6" r="5.4" fill="#fff3a8"/><circle cx="26" cy="11.2" r="1" fill="#ffe58a" stroke="${K}" stroke-width=".5"/><circle cx="18.6" cy="11.6" r=".8" fill="#ffe58a" stroke="${K}" stroke-width=".5"/>`
+      : "";
+  return svg(`
+    <path d="M1 11.5 V29 Q9 26.8 16 30.8 Q23 26.8 31 29 V11.5 Z" fill="${cover}" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M16 10.5 Q10 7.6 4.4 9.2 V25 Q10 23.4 16 26.2 Z" fill="#fff8e6" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M16 10.5 Q22 7.6 27.6 9.2 V25 Q22 23.4 16 26.2 Z" fill="#fff8e6" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M6.4 22.6 Q5.6 14.6 12.6 12.4 Q13.8 19.8 6.4 22.6 Z" fill="#7cc96a" stroke="${K}" stroke-width="1"/>
+    <path d="M6.8 22 L12.2 13.2 M8.4 19.4 L10.6 19.6 M9.6 17.2 L8.6 15.8" stroke="${K}" stroke-width=".7" stroke-linecap="round" fill="none"/>
+    <path d="M7.6 14.6 Q8.6 13.4 10 13" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".9" fill="none"/>
+    ${glow}
+    <path d="M22.4 18 V24 M22.4 21.6 q2.2 -1.6 3.4 -.4" stroke="#3fae6a" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    ${flower(22.4, 15.6, 1.9, bloom)}
+    <path d="M14.2 25.2 h3.6 v3.6 l-1.8 -1.2 -1.8 1.2 Z" fill="#ff8f8f" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>
+    ${row}`);
+}
+
 const svg = (body) =>
   `<svg class="menu-achievement-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
 
@@ -54,6 +89,12 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     ${flower(19.2, 14.6, 1.25, "#8fd3ff")}
     <path d="M9 23.6 H23 L21.4 30.4 H10.6 Z" fill="#e08a5a" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
     <rect x="7.8" y="22" width="16.4" height="3.4" rx="1.2" fill="#f0a77c" stroke="${K}" stroke-width="1.5"/>`),
+  // Zielnik (R7 — gatunki roślin w Sowiej Farmie): otwarta księga z listkiem i kwiatkiem; 30 — zielona okładka,
+  // różowy kwiatek, 1 gwiazdka; 60 — lawendowa, błękitny kwiatek, 2 gwiazdki; 90 — złota, żółty kwiatek z poświatą,
+  // 3 gwiazdki.
+  "zielnik-30": herbarium("#5cb85f", "#ff9fb2", 1),
+  "zielnik-60": herbarium("#b394e6", "#8fd3ff", 2),
+  "zielnik-90": herbarium("#f4c542", "#ffe066", 3),
 });
 
 /** Identyfikatory osiągnięć z rysowaną ikonką — Atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js). */

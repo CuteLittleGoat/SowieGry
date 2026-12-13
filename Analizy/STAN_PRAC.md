@@ -63,6 +63,16 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R7: nowe rośliny w całym Sowim Świecie.** Mieszkańcy polubili nowe rośliny: Henio —
+Humbaczą tykwę, Lilię humbaczkę i Melona (oraz wszystkie owoce i egzotyczne), Ola — Sowie oczka, Flora — Szronową różę
+i Świetlikowy dzwonek, Bogna — Księżycową dynię (i aloes na oparzenia w kuźni), Klementyna — Kozirożka, Pola —
+Lampionowiec, Bartek — Drzewko szczęścia, kózki Tarcza i Turbo — Tęczową marchew i Gwiezdną fasolę; każda z 39 nowych
+roślin komuś smakuje. Sowia Akademia: osiągnięcia **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki
+zielnik** (90) z rysowanymi ikonkami (księga z listkiem i 1–3 gwiazdkami); razem 28 osiągnięć. „Jak grać?” Farmy — 11. karta „Większa farma i rośliny niezwykłe”. Symulator: tempo gry bez zmian (Dziupaki po 224 dniach jak przed
+paczką, więcej gatunków, pełne pole wcześniej); cztery rośliny R6 trochę tańsze w skupie (Tęczowa marchew 200,
+Świetlikowy dzwonek 260, Sowi puchowiec 190, Sowie oczka 225), żeby nie przebijały roślin o wyższej Randze. Następny
+krok: atlas grafik całej paczki (rośliny, tabliczki, poświata, ikonki „Zielnika”).
+
 **2026-12-13 — Sowia Farma, R6: 12 roślin niezwykłych i fantazyjnych.** Świecą (wieczorem, w deszcz i burzę, a w
 szklarni zawsze): **Świetlikowy dzwonek** (w dzwonkach siedzą świetliki), **Gwiezdna fasola** (strąki-gwiazdki),
 **Księżycowa dynia** (srebrzysta z sierpem księżyca), **Sowie oczka** (spomiędzy liści mrugają sowie oczka),

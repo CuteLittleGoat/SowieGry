@@ -92,7 +92,8 @@ test("P3 znaczki na ulicy: prezent nad każdym, kto dziś nic nie dostał, balon
 test("P3 gusta do księgi: tylko z podarowanych rzeczy — ulubione na swoich miejscach („?”), lubiane, nielubiane, niespodzianka", () => {
   const state = fresh();
   const empty = tastesOf(state, "klementyna");
-  assert.deepEqual(empty, { loved: [null, null, null], liked: [], disliked: [] });
+  const slots = FRIENDS.klementyna.loved.map(() => null);
+  assert.deepEqual(empty, { loved: slots, liked: [], disliked: [] });
   state.bag = { "plon:salata": 2, "plon:marchew:2": 1, "plon:chili": 1, "plon:tulipan": 1 };
   giveGift(state, "klementyna", "plon:salata");
   state.day += 1;
@@ -102,7 +103,7 @@ test("P3 gusta do księgi: tylko z podarowanych rzeczy — ulubione na swoich mi
   state.day += 1;
   giveGift(state, "klementyna", "plon:tulipan");
   const tastes = tastesOf(state, "klementyna");
-  assert.deepEqual(tastes.loved, [null, "plon:salata", null], "sałata — druga na liście ulubionych");
+  assert.deepEqual(tastes.loved, slots.with(1, "plon:salata"), "sałata — druga na liście ulubionych");
   assert.deepEqual(tastes.liked, ["plon:marchew"], "jakość nie ma znaczenia (klucz bez gwiazdek)");
   assert.deepEqual(tastes.disliked, ["plon:chili"]);
   assert.equal(
@@ -115,7 +116,7 @@ test("P3 gusta do księgi: tylko z podarowanych rzeczy — ulubione na swoich mi
   state.day += 1;
   state.bag[secret] = 1;
   assert.equal(giveGift(state, "klementyna", secret).reaction, "secret");
-  assert.deepEqual(tastesOf(state, "klementyna").loved, [null, "plon:salata", null, secret]);
+  assert.deepEqual(tastesOf(state, "klementyna").loved, [...slots.with(1, "plon:salata"), secret]);
   assert.deepEqual(tastesOf(state, "nikt"), { loved: [], liked: [], disliked: [] });
   for (const id of FRIEND_IDS) assert.equal(tastesOf(state, id).loved.length >= FRIENDS[id].loved.length, true);
 });

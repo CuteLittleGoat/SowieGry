@@ -156,10 +156,10 @@ robi niezwykłego:
 
 | id | Nazwa | Miejsce, pory | Dni / odrasta | Nasiona → plon | Odblokowanie | Co niezwykłego |
 |---|---|---|---|---|---|---|
-| `swietlikowyDzwonek` | Świetlikowy dzwonek | ogród, lato i jesień | 8 | 70 → 280 | Ranga 3 | **świeci wieczorem** — w dzwonkach mrugają żółte świetliki |
+| `swietlikowyDzwonek` | Świetlikowy dzwonek | ogród, lato i jesień | 8 | 70 → 260 | Ranga 3 | **świeci wieczorem** — w dzwonkach mrugają żółte świetliki |
 | `gwiezdnaFasola` | Gwiezdna fasola | pole, lato | 8 / 3 | 110 → 80 | Ranga 3 | pnącze ze strąkami-gwiazdkami, **świecą wieczorem** |
-| `sowiPuchowiec` | Sowi puchowiec | ogród, wiosna | 6 | 50 → 200 | Ranga 3 | dmuchawiec; przy zbiorze **odlatują nasionka-sówki** |
-| `teczowaMarchew` | Tęczowa marchew | pole, wiosna i lato | 6 | 60 → 230 | Ranga 4 | korzeń w tęczowe paski; plon mieni się kolorami |
+| `sowiPuchowiec` | Sowi puchowiec | ogród, wiosna | 6 | 50 → 190 | Ranga 3 | dmuchawiec; przy zbiorze **odlatują nasionka-sówki** |
+| `teczowaMarchew` | Tęczowa marchew | pole, wiosna i lato | 6 | 60 → 200 | Ranga 4 | korzeń w tęczowe paski; plon mieni się kolorami |
 | `ksiezycowaDynia` | Księżycowa dynia | pole, jesień | 12 | 120 → 520 | Ranga 4 | srebrzystobłękitna dynia z sierpem księżyca, **świeci nocą** |
 | `szronowaRoza` | Szronowa róża | ogród, zima | 9 | 80 → 330 | Ranga 4 | lodowe płatki **migoczą** (iskierki szronu) |
 | `chmurkowiec` | Chmurkowiec | szklarnia | 10 / 4 | 180 → 105 | szklarnia 5 | krzaczek z puchatymi chmurkami-owocami; w deszczowy dzień plon ★★ częściej |
@@ -171,7 +171,7 @@ niezwykłych dochodzą 4 fantazyjne w stylu mieszkańców Sowiego Świata (razem
 | id | Nazwa | Miejsce, pory | Dni / odrasta | Nasiona → plon | Odblokowanie | Co niezwykłego |
 |---|---|---|---|---|---|---|
 | `kozirozek` | Kozirożek | pole, lato i jesień | 9 / 3 | 100 → 75 | Ranga 3 | **kozi**: strąki zawinięte jak kozie rogi, na czubku kwiatek z mrugającą główką kózki |
-| `sowieOczka` | Sowie oczka | ogród, jesień i zima | 7 | 60 → 240 | Ranga 3 | **sowi**: spomiędzy liści patrzą pary żółtych sowich oczek z dzióbkiem (mrugają), **świecą wieczorem** |
+| `sowieOczka` | Sowie oczka | ogród, jesień i zima | 7 | 60 → 225 | Ranga 3 | **sowi**: spomiędzy liści patrzą pary żółtych sowich oczek z dzióbkiem (mrugają), **świecą wieczorem** |
 | `humbaczaTykwa` | Humbacza tykwa | pole, lato | 11 | 100 → 420 | Ranga 4 | **humbaczy**: tykwa w kształcie humbaka z ogonem, płetwą i fontanną |
 | `liliaHumbaczka` | Lilia humbaczka | staw (akwarium) | 12 / 5 | 260 → 140 | akwarium | **humbaczy**: z różowej lilii wynurza się ogon humbaka, **świeci** błękitnie |
 
@@ -194,6 +194,14 @@ Kozirożek to zwykła roślina ze sklepu (jak Kozi liść), a nie kozia odmiana-
 - **„Jak grać?”** Farmy — karta o tabliczkach rozbudowy i roślinach niezwykłych.
 - **Symulator** (`scripts/farma-symulacja.mjs`) — sprawdzić, czy nowe rośliny nie psują tempa gry (zarobek na dzień
   w każdej porze roku).
+- **Wykonanie R7 (2026-12-13):** ulubione — Henio (Humbacza tykwa, Lilia humbaczka, Melon; lubi owoce i egzotyczne),
+  Ola (Sowie oczka), Flora (Szronowa róża, Świetlikowy dzwonek), Bogna (Księżycowa dynia; lubi aloes), Klementyna
+  (Kozirożek), Pola (Lampionowiec), Bartek (Drzewko szczęścia; lubi Pasternak, Seler, Księżycową dynię), Tarcza
+  (Tęczowa marchew), Turbo (Gwiezdna fasola) — test pilnuje, że każda nowa roślina komuś smakuje. „Zielnik” 30 / 60 / 90
+  (metryka `farmaSpecies`; 92 gatunki do zdobycia bez premium i nagród przyjaźni). 11. karta „Jak grać?”. Symulator
+  (przed / po): pełne pole 94. / 83. dzień, Dziupaki po 224 dniach bez zmian, gatunki 24–30 / 28–41. Balans: Tęczowa
+  marchew 230 → 200 (wiosną przebijała całe pole i dorównywała Kalafiorowi premium), Świetlikowy dzwonek 280 → 260,
+  Sowi puchowiec 200 → 190, Sowie oczka 240 → 225 (poniżej Pisklęcych pąków z Rangi 4).
 - **Atlas grafik** (`Uzyte_Grafiki/Atlas_Grafik.html`) — wszystkie nowe rysunki (rośliny w etapach i plony,
   tabliczki, ikonki) — **osobnym commitem na samym końcu paczki**.
 

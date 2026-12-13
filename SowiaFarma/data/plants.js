@@ -878,7 +878,7 @@ export const PLANTS = Object.freeze([
   flower("swietlikowyDzwonek", "Świetlikowy dzwonek", ["lato", "jesien"], {
     days: 8,
     seed: 70,
-    sell: 280,
+    sell: 260,
     unlock: { rank: 3 },
     magic: { kind: "glow", colors: ["#ffe58a"] },
     forms: ["Świetlikowy dzwonek", "Świetlikowe dzwonki", "Świetlikowych dzwonków"],
@@ -897,7 +897,7 @@ export const PLANTS = Object.freeze([
   flower("sowiPuchowiec", "Sowi puchowiec", ["wiosna"], {
     days: 6,
     seed: 50,
-    sell: 200,
+    sell: 190,
     unlock: { rank: 3 },
     magic: { kind: "puch", colors: ["#ffffff", "#c9b8f0"] },
     forms: ["Sowi puchowiec", "Sowie puchowce", "Sowich puchowców"],
@@ -906,7 +906,7 @@ export const PLANTS = Object.freeze([
   veg("teczowaMarchew", "Tęczowa marchew", ["wiosna", "lato"], {
     days: 6,
     seed: 60,
-    sell: 230,
+    sell: 200,
     root: true,
     unlock: { rank: 4 },
     magic: { kind: "sparkle", colors: ["#ff6b8a", "#ffb347", "#ffe066", "#7fd67a", "#6fb8f0", "#b48ce0"] },
@@ -966,7 +966,7 @@ export const PLANTS = Object.freeze([
   flower("sowieOczka", "Sowie oczka", ["jesien", "zima"], {
     days: 7,
     seed: 60,
-    sell: 240,
+    sell: 225,
     zimuje: true,
     unlock: { rank: 3 },
     magic: { kind: "glow", colors: ["#ffe066"] },

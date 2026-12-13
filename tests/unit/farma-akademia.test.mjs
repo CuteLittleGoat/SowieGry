@@ -204,8 +204,8 @@ test("P6 Dziupla, Rekordy, Galeria i „Jak grać?”: zawieszka z dzwoneczkami,
   assert.match(gallery, /id: "owl-71"[\s\S]*?goals: \[\["farmaGifts", 30\]\]/);
   // „Jak grać?”: 10. karta Farmy — przyjaciele i prezenty (bez emoji i bez niespodzianek).
   const cards = guideFor("farma").cards;
-  assert.equal(cards.length, 10);
-  const card = cards.at(-1);
+  assert.equal(cards.length, 11, "od R7 — 11. karta o rozbudowie i roślinach niezwykłych");
+  const card = cards.find((entry) => entry.id === "przyjaciele");
   assert.equal(card.id, "przyjaciele");
   assert.equal(card.title, "Przyjaciele i prezenty");
   assert.match(card.text, /prezent/);
