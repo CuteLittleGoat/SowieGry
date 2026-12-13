@@ -238,31 +238,59 @@ export function fertilize(state, areaId, index, fertId) {
 
 // ---------- Urządzenia ----------
 
-/** Postawienie zraszacza albo stracha na kafelku bez rośliny (strachy tylko na polu i w ogrodzie). */
-export function place(state, areaId, index, key) {
+/**
+ * Czy urządzenie `key` może stanąć na kafelku: powód odmowy ("brak-miejsca", "nie-tu", "zajete") albo null. Zraszacze
+ * tylko tam, gdzie miejsce uprawy ma `sprinklers`, strachy tylko tam, gdzie są szkodniki (pole i ogród); kafelek bez
+ * rośliny, bez innego urządzenia, bez kamienia i pieńka.
+ */
+function placeProblem(state, areaId, index, key) {
   const tile = tileAt(state, areaId, index);
   const [kind, level] = String(key).split(":");
   const area = AREAS[areaId];
-  if (!tile || !area || area.kind !== "grid") return fail("brak-miejsca");
+  if (!tile || !area || area.kind !== "grid") return "brak-miejsca";
   if (
     kind === "zraszacz"
       ? !SPRINKLERS[level] || !area.sprinklers
       : !(kind === "strach" && SCARECROWS[level] && area.pests.length)
   ) {
-    return fail("nie-tu");
+    return "nie-tu";
   }
-  if (tile.plant || tile.obj || ["kamien", "pien"].includes(tile.t)) return fail("zajete");
+  if (tile.plant || tile.obj || ["kamien", "pien"].includes(tile.t)) return "zajete";
+  return null;
+}
+
+/** Postawienie zraszacza albo stracha na kafelku bez rośliny (strachy tylko na polu i w ogrodzie). */
+export function place(state, areaId, index, key) {
+  const problem = placeProblem(state, areaId, index, key);
+  if (problem) return fail(problem);
   if (!takeFrom(state.bag, key, 1)) return fail("brak-przedmiotu");
-  tile.obj = key;
+  tileAt(state, areaId, index).obj = key;
   return { ok: true, type: "place", areaId, index, key };
+}
+
+/**
+ * Przestawienie urządzenia z kafelka na inny (uwaga użytkownika z 2026-12-13: „stracha i zraszacza nie da się potem
+ * usunąć ani przesunąć”): bez plecaka, więc działa też przy pełnym plecaku. Nowe miejsce — te same zasady co
+ * przy stawianiu (`place`); można przestawić do innego miejsca uprawy, jeśli urządzenie może tam stać.
+ */
+export function moveDevice(state, areaId, index, toAreaId, toIndex) {
+  const from = tileAt(state, areaId, index);
+  if (!from?.obj) return fail("brak-przedmiotu");
+  const key = from.obj;
+  const problem = placeProblem(state, toAreaId, toIndex, key);
+  if (problem) return fail(problem);
+  delete from.obj;
+  tileAt(state, toAreaId, toIndex).obj = key;
+  return { ok: true, type: "moveDevice", areaId, index, toAreaId, toIndex, key };
 }
 
 /**
  * Zasięg urządzeń `kind` ("zraszacz" — kafelki podlewane rano, jak w sim/day.js; "strach" — kafelki, które gołębie
  * omijają, jak w sim/pests.js) w każdym miejscu uprawy: { areaId: Set(indeksów kafelków) } — bez kafelków samych
- * urządzeń. Do podglądu na mapie, gdy w ręku jest zraszacz albo strach (etap F6).
+ * urządzeń. Do podglądu na mapie, gdy w ręku jest zraszacz albo strach (etap F6). `skip` — { areaId, index }
+ * urządzenia, które gracz właśnie przestawia (jego zasięg nie liczy się na starym miejscu).
  */
-export function deviceCoverage(state, kind) {
+export function deviceCoverage(state, kind, { skip = null } = {}) {
   const result = {};
   for (const [areaId, area] of Object.entries(state.areas)) {
     if (!area?.w) continue;
@@ -270,7 +298,7 @@ export function deviceCoverage(state, kind) {
     const covered = new Set();
     tiles.forEach((tile, index) => {
       const [objKind, level] = String(tile.obj || "").split(":");
-      if (objKind !== kind) return;
+      if (objKind !== kind || (skip?.areaId === areaId && skip.index === index)) return;
       const { x, y } = coords(area, index);
       if (kind === "zraszacz") {
         for (const [cx, cy] of sprinklerCells(Number(level), x, y)) {

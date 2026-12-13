@@ -9,10 +9,12 @@ import {
   autoAct,
   autoTool,
   canCapacity,
+  deviceCoverage,
   fertilize,
   grantPremium,
   harvest,
   hoe,
+  moveDevice,
   pickUp,
   place,
   premiumFor,
@@ -29,6 +31,7 @@ import {
 } from "../../SowiaFarma/sim/actions.js";
 import { tileAt } from "../../SowiaFarma/sim/areas.js";
 import { bagStatus, canAdd, countAnyQuality, slotsUsed, takeAnyQuality } from "../../SowiaFarma/sim/bag.js";
+import { deviceText, tileInfo } from "../../SowiaFarma/ui/texts.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
 const fresh = () => defaultState("f-test1");
@@ -324,4 +327,40 @@ test("narzędzia za Wypluffki: mocniejsze, z ograniczoną liczbą użyć; zużyt
   assert.equal(premiumFor(state, "motyka"), null);
   assert.equal(state.premium.tools["motyka-zlota"], 50);
   assert.equal(grantPremium(state, "nieznane").ok, false);
+});
+
+test("Przestawianie urządzeń (uwaga użytkownika z 2026-12-13): bez plecaka, te same zasady co stawianie, opis w oknie", () => {
+  const state = fresh();
+  state.bag["zraszacz:1"] = 1;
+  state.bag["strach:2"] = 1;
+  assert.equal(place(state, "pole", at(1, 1), "zraszacz:1").ok, true);
+  assert.equal(place(state, "pole", at(3, 3), "strach:2").ok, true);
+  assert.match(tileInfo(state, "pole", at(1, 1)), /Zraszacz — stuknij go, żeby przestawić albo zabrać do plecaka\./);
+  // Pełny plecak nie przeszkadza: urządzenie nie wraca do plecaka, tylko zmienia kafelek.
+  for (let n = 0; !bagStatus(state).full && n < 40; n += 1) state.bag[`plon:test-${n}`] = 1;
+  const moved = moveDevice(state, "pole", at(1, 1), "pole", at(2, 2));
+  assert.deepEqual([moved.ok, moved.key], [true, "zraszacz:1"]);
+  assert.equal(tileAt(state, "pole", at(1, 1)).obj, undefined);
+  assert.equal(tileAt(state, "pole", at(2, 2)).obj, "zraszacz:1");
+  assert.equal(state.bag["zraszacz:1"], undefined, "plecak bez zmian");
+  // Nowe miejsce — jak przy stawianiu: nie na roślinie, nie na innym urządzeniu, nie na kamieniu.
+  Object.assign(tileAt(state, "pole", at(0, 0)), { t: "grzadka", plant: "marchew", age: 1 });
+  assert.equal(moveDevice(state, "pole", at(2, 2), "pole", at(0, 0)).reason, "zajete");
+  assert.equal(moveDevice(state, "pole", at(2, 2), "pole", at(3, 3)).reason, "zajete");
+  tileAt(state, "pole", at(0, 1)).t = "kamien";
+  assert.equal(moveDevice(state, "pole", at(2, 2), "pole", at(0, 1)).reason, "zajete");
+  assert.equal(tileAt(state, "pole", at(2, 2)).obj, "zraszacz:1", "po odmowie stoi, gdzie stał");
+  // Do innego miejsca uprawy: zraszacz do ogrodu tak; strach do szklarni nie (brak kafelków / brak szkodników).
+  assert.equal(moveDevice(state, "pole", at(2, 2), "ogrod", 0).ok, true);
+  assert.equal(tileAt(state, "ogrod", 0).obj, "zraszacz:1");
+  assert.equal(moveDevice(state, "pole", at(3, 3), "szklarnia", 0).ok, false);
+  assert.equal(moveDevice(state, "pole", at(0, 2), "pole", at(1, 2)).reason, "brak-przedmiotu");
+  // Podgląd zasięgu przy przestawianiu: przestawiane urządzenie nie liczy się na starym miejscu.
+  assert.ok(deviceCoverage(state, "strach").pole?.size > 0);
+  assert.equal(deviceCoverage(state, "strach", { skip: { areaId: "pole", index: at(3, 3) } }).pole, undefined);
+  // Opis w oknie urządzenia.
+  assert.equal(deviceText("zraszacz:1"), "Co rano podlewa 4 pola dookoła siebie.");
+  assert.equal(deviceText("zraszacz:2"), "Co rano podlewa 8 pól dookoła siebie.");
+  assert.equal(deviceText("strach:1"), "Pilnuje pól do 2 kafelków dookoła — gołębie często je omijają.");
+  assert.equal(deviceText("strach:2"), "Pilnuje pól do 3 kafelków dookoła — gołębie je omijają.");
 });

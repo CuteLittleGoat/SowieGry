@@ -5,7 +5,7 @@ import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf 
 import { FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
-import { DECOR, DECOR_PLACES, itemInfo } from "../data/items.js";
+import { DECOR, DECOR_PLACES, SCARECROWS, itemInfo, sprinklerCells } from "../data/items.js";
 import { letterById } from "../data/letters.js";
 import { GEAR, POTIONS } from "../data/mine.js";
 import { plantById, stageOf } from "../data/plants.js";
@@ -401,8 +401,24 @@ export function tileInfo(state, areaId, index) {
     else parts.push((tile.wet || 0) > 0 ? "Mokra ziemia." : "Sucha ziemia.");
   }
   if (tile.fert) parts.push(`Nawóz: ${itemInfo(`nawoz:${tile.fert}`).name}.`);
-  if (tile.obj) parts.push(`${itemInfo(tile.obj).name} — przytrzymaj i „Zabierz”, żeby przestawić.`);
+  if (tile.obj) parts.push(`${itemInfo(tile.obj).name} — stuknij go, żeby przestawić albo zabrać do plecaka.`);
   return parts.join(" ");
+}
+
+/**
+ * Co robi urządzenie `key` (okno urządzenia po stuknięciu): zraszacz — ile pól podlewa rano, strach — jak daleko
+ * pilnuje przed gołębiami (`avoid` < 1 — gołębie omijają te pola tylko czasem).
+ */
+export function deviceText(key) {
+  const [kind, level] = String(key).split(":");
+  if (kind === "zraszacz") {
+    const cells = sprinklerCells(Number(level), 0, 0).length;
+    return `Co rano podlewa ${cells} ${plural(cells, ["pole", "pola", "pól"])} dookoła siebie.`;
+  }
+  const info = SCARECROWS[level];
+  if (kind === "strach" && info)
+    return `Pilnuje pól do ${info.radius} ${plural(info.radius, ["kafelka", "kafelków", "kafelków"])} dookoła — gołębie ${info.avoid >= 1 ? "je omijają" : "często je omijają"}.`;
+  return itemInfo(key).name;
 }
 
 /** Jednolinijkowa podpowiedź nad paskiem (samouczek „w locie” — pełny samouczek w listach wujka, etap F8). */

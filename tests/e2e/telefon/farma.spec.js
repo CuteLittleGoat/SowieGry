@@ -697,6 +697,55 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: urządzenia na polu — stuknięcie otwiera okno, „Przestaw” na nowy kafelek, „Zabierz do plecaka” (uwaga 2026-12-13)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  // Pole 4 × 4: zraszacz na (1, 1) = indeks 5, wolne grządki obok; strach-sowa na (3, 3) = indeks 15.
+  const [device, target, scarecrow] = await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setTile("pole", 5, { t: "grzadka", plant: null, obj: "zraszacz:1" });
+    F.setTile("pole", 6, { t: "grzadka", plant: null });
+    F.setTile("pole", 15, { t: "grzadka", plant: null, obj: "strach:2" });
+    const tiles = [F.areaTile("pole", 5), F.areaTile("pole", 6), F.areaTile("pole", 15)];
+    F.focus(tiles[0].x, tiles[0].y + 1);
+    F.settle();
+    return tiles;
+  });
+  // Stuknięcie zraszacza (automatyczne narzędzie nic tu nie robi) — okno urządzenia.
+  await clickTile(page, device.x, device.y);
+  await expect(sheet.getByRole("heading", { name: "Zraszacz" })).toBeVisible();
+  await expect(sheet).toContainText("Co rano podlewa 4 pola dookoła siebie.");
+  await sheet.getByRole("button", { name: "Przestaw" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator("[data-hint]")).toContainText("Przestawiasz: Zraszacz");
+  // Nowe miejsce: sąsiednia grządka.
+  await clickTile(page, target.x, target.y);
+  expect((await tileOf(page, "pole", 6)).obj).toBe("zraszacz:1");
+  expect((await tileOf(page, "pole", 5)).obj).toBeUndefined();
+  await expect(page.locator("[data-hint]")).not.toContainText("Przestawiasz");
+  // Z wybraną motyką stuknięcie urządzenia też otwiera okno; „Zabierz do plecaka”.
+  await page.locator('[data-tool="motyka"]').click();
+  await clickTile(page, target.x, target.y);
+  await expect(sheet.getByRole("heading", { name: "Zraszacz" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Zabierz do plecaka" }).click();
+  expect((await tileOf(page, "pole", 6)).obj).toBeUndefined();
+  expect(await farm(page, () => window.SowiaFarma.state().bag["zraszacz:1"])).toBe(1);
+  await page.locator('[data-tool="motyka"]').click();
+  // Strach-sowa: „Przestaw”, ale stuknięcie tego samego miejsca — zostaje, gdzie stoi; na zajęty kafelek — odmowa.
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [scarecrow.x, scarecrow.y - 1]);
+  await clickTile(page, scarecrow.x, scarecrow.y);
+  await expect(sheet.getByRole("heading", { name: "Strach-sowa" })).toBeVisible();
+  await expect(sheet).toContainText("Pilnuje pól do 3 kafelków dookoła");
+  await sheet.getByRole("button", { name: "Przestaw" }).click();
+  await clickTile(page, scarecrow.x, scarecrow.y);
+  await expect(page.locator("[data-hint]")).not.toContainText("Przestawiasz");
+  expect((await tileOf(page, "pole", 15)).obj).toBe("strach:2");
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {

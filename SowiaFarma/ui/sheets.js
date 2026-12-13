@@ -56,6 +56,7 @@ import {
   birthdayLines,
   dayLabel,
   decayMorningText,
+  deviceText,
   visitMorningText,
   forecastDays,
   friendLetterCards,
@@ -1361,6 +1362,56 @@ export function createSheets(ctx) {
     return show({ title: SHOPS.tablica.name, content, className: "is-shop", actions: [back] });
   }
 
+  // ---------- Urządzenie na kafelku (stuknięcie zraszacza albo stracha) ----------
+
+  /**
+   * Przyciski okna urządzenia: „Przestaw” (okno się zamyka, następne stuknięcie kafelka to nowe miejsce — `ctx.move`),
+   * „Zabierz do plecaka” i „Zamknij” (uwaga użytkownika z 2026-12-13: urządzeń nie dało się zdjąć ani przesunąć).
+   */
+  function deviceActions(areaId, index) {
+    return [
+      {
+        label: "Przestaw",
+        primary: true,
+        data: { deviceMove: "1" },
+        onClick: (done) => {
+          done();
+          ctx.move(areaId, index);
+        },
+      },
+      {
+        label: "Zabierz do plecaka",
+        data: { devicePick: "1" },
+        onClick: (done) => {
+          const result = pickUp(ctx.state(), areaId, index);
+          ctx.toast(result.ok ? `${itemInfo(result.key).name} w plecaku.` : reasonText(result.reason));
+          done();
+        },
+      },
+      { label: "Zamknij", onClick: (done) => done() },
+    ];
+  }
+
+  function device(areaId, index) {
+    const key = tilesOf(ctx.state().areas[areaId])[index]?.obj;
+    if (!key) return null;
+    const content = el("div", "farma-info-box");
+    content.append(
+      el("p", "farma-info", deviceText(key)),
+      el(
+        "p",
+        "farma-note",
+        "„Przestaw” — potem stuknij nowe miejsce. „Zabierz do plecaka” — postawisz go znowu z plecaka.",
+      ),
+    );
+    return show({
+      title: itemInfo(key).name,
+      content,
+      className: "is-info is-device",
+      actions: deviceActions(areaId, index),
+    });
+  }
+
   // ---------- Opis kafelka (przytrzymanie) ----------
 
   function info(areaId, index) {
@@ -1379,16 +1430,7 @@ export function createSheets(ctx) {
         },
       });
     }
-    if (tile?.obj) {
-      actions.unshift({
-        label: "Zabierz",
-        onClick: (done) => {
-          const result = pickUp(state, areaId, index);
-          ctx.toast(result.ok ? `${itemInfo(result.key).name} w plecaku.` : reasonText(result.reason));
-          done();
-        },
-      });
-    }
+    if (tile?.obj) actions.unshift(...deviceActions(areaId, index).slice(0, 2));
     const content = el("div", "farma-info-box");
     content.append(el("p", "farma-info", text));
     if (tile?.plant)
@@ -1420,6 +1462,7 @@ export function createSheets(ctx) {
     florist,
     board,
     info,
+    device,
     close,
     /** Okno arkusza (wspólne dla arkuszy kopalni — ui/mine-sheets.js): jedno naraz. */
     show,

@@ -63,6 +63,12 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma: przestawianie zraszaczy i strachów (Twoja uwaga).** Stuknij zraszacz albo stracha,
+który stoi na polu — otworzy się okno z opisem (ile pól podlewa / jak daleko pilnuje) i przyciskami **„Przestaw”**
+(potem stuknij nowe miejsce; nad paskiem widać „Przestawiasz: …”) oraz **„Zabierz do plecaka”**. Działa z każdym
+narzędziem w ręku i przy pełnym plecaku (przestawianie nie zabiera miejsca w plecaku). Dotąd dało się to zrobić tylko
+przytrzymaniem kafelka, o czym gra nie mówiła. Bez nowych grafik.
+
 **2026-12-13 — Sowia Farma, P9: ikonki bez emoji.** Wszystkie ikonki w Farmie są teraz rysowane w stylu Sowiego
 Świata (kontur, pastelowe kolory, biały błysk), więc na każdym telefonie wyglądają tak samo: w Poranku (kiełek,
 księżyc dla śpiących roślin, gołąb, strach-sowa, dzik, skrzynka z monetą, młotek, worek kompostu, iskierka,

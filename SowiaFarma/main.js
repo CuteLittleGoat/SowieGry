@@ -105,6 +105,7 @@ import {
   fertilize,
   grantPremium,
   grantPremiumSeeds,
+  moveDevice,
   pickForage,
   place,
   readyCount,
@@ -262,7 +263,9 @@ let helperPos = null;
 let approachAt = 0;
 let lastTapWorld = null;
 const animator = createOwlAnimator();
-const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, recent: [] };
+// `move` — przestawiane urządzenie { areaId, index, key } (okno urządzenia → „Przestaw”; następne stuknięcie kafelka
+// — nowe miejsce).
+const ui = { tool: "auto", seedKey: "nasiona:rzodkiewka", item: null, move: null, recent: [] };
 let audio = null;
 let ready = false;
 let dirty = true;
@@ -550,15 +553,17 @@ function refresh() {
     { picture: itemPicture, toolIcon, bagIcon },
   );
   watchBag();
-  hintNode.textContent = ui.item
-    ? deviceInHand()
-      ? `${itemInfo(ui.item).name}: stuknij grządkę. ${deviceInHand() === "zraszacz" ? "Niebieskie pola już podlewa zraszacz." : "Fioletowych pól pilnuje strach."}`
-      : `${itemInfo(ui.item).name}: stuknij grządkę, żeby dać nawóz. Stuknij jeszcze raz na pasku, żeby odłożyć.`
-    : ui.tool !== "auto"
-      ? ui.tool === "motyka"
-        ? "Motyka: stuknij trawę — przekop, stuknij roślinę — wykop. Stuknij motykę jeszcze raz — znowu automat."
-        : `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
-      : hintFor(state, { seed: selectedSeed(), place: scene.kind });
+  hintNode.textContent = ui.move
+    ? `Przestawiasz: ${itemInfo(ui.move.key).name} — stuknij nowe miejsce.`
+    : ui.item
+      ? deviceInHand()
+        ? `${itemInfo(ui.item).name}: stuknij grządkę. ${deviceInHand() === "zraszacz" ? "Niebieskie pola już podlewa zraszacz." : "Fioletowych pól pilnuje strach."}`
+        : `${itemInfo(ui.item).name}: stuknij grządkę, żeby dać nawóz. Stuknij jeszcze raz na pasku, żeby odłożyć.`
+      : ui.tool !== "auto"
+        ? ui.tool === "motyka"
+          ? "Motyka: stuknij trawę — przekop, stuknij roślinę — wykop. Stuknij motykę jeszcze raz — znowu automat."
+          : `Wybrane narzędzie: ${barToolName(ui.tool)}. Stuknij je jeszcze raz — znowu automatyczne.`
+        : hintFor(state, { seed: selectedSeed(), place: scene.kind });
   refreshMineHud();
   markDirty();
   maybeYawn();
@@ -570,6 +575,7 @@ const barToolName = (tool) => ({ konewka: "konewka", motyka: "motyka", sierp: "s
 function onTool(tool) {
   play("klik", { volume: 0.35 });
   ui.item = null;
+  ui.move = null;
   ui.tool = ui.tool === tool ? "auto" : tool;
   if (ui.tool === "auto") toast("Automatyczne narzędzie");
   refresh();
@@ -583,6 +589,7 @@ function onItem(key) {
 /** Wybór przedmiotu z paska albo plecaka: nasiona / sadzonka → do siewu, nawóz i urządzenie → stuknij grządkę. */
 function pickItem(key) {
   const kind = key.split(":")[0];
+  ui.move = null;
   if (kind === "nasiona" || kind === "sadzonka") {
     ui.seedKey = key;
     ui.item = null;
@@ -687,15 +694,30 @@ function shooAt(pest, tile) {
 
 function actOnArea(areaId, index, forcedTool = null, { dragging = false } = {}) {
   const tile = areaTileWorld(scene, state, areaId, index);
+  // Przestawianie urządzenia: stuknięty kafelek to nowe miejsce (przeciąganie palcem niczego nie przestawia).
+  if (ui.move && !forcedTool) {
+    if (dragging) return { ok: false, tool: null };
+    return moveDeviceTo(areaId, index, tile);
+  }
   if (ui.item && !forcedTool) {
     const key = ui.item;
     const result = key.startsWith("nawoz:")
       ? fertilize(state, areaId, index, key.slice(6))
       : place(state, areaId, index, key);
-    feedback(result, tile);
+    if (!result.ok && deviceInHand() && result.reason !== "pelny") {
+      toast(deviceProblem(result.reason, key));
+      play("klik", { pitch: 0.7, volume: 0.3 });
+    } else feedback(result, tile);
     if (!state.bag[key]) ui.item = null;
     refresh();
     return { ...result, tool: "item" };
+  }
+  // Zraszacz albo strach na kafelku: stuknięcie otwiera okno urządzenia („Przestaw”, „Zabierz do plecaka”) —
+  // narzędzia nic tu nie robią (uwaga użytkownika z 2026-12-13: „nie można potem usunąć ani przesunąć”). Przy
+  // przeciąganiu palcem po grządkach okno się nie otwiera.
+  if (!forcedTool && tileAt(state, areaId, index)?.obj) {
+    if (!dragging) sheets.device(areaId, index);
+    return { ok: false, tool: null, device: true };
   }
   const seed = selectedSeed();
   let tool = forcedTool;
@@ -718,6 +740,57 @@ function actOnArea(areaId, index, forcedTool = null, { dragging = false } = {}) 
   feedback(result, tile);
   refresh();
   return result;
+}
+
+/** Okno urządzenia → „Przestaw”: urządzenie zostaje na miejscu, aż gracz stuknie nowe (`moveDeviceTo`). */
+function startMove(areaId, index) {
+  const key = tileAt(state, areaId, index)?.obj;
+  if (!key) return;
+  ui.item = null;
+  ui.move = { areaId, index, key };
+  play("klik", { volume: 0.35, pitch: 1.2 });
+  refresh();
+}
+
+/** Komunikat, gdy urządzenie nie może stanąć na kafelku. */
+function deviceProblem(reason, key) {
+  const name = itemInfo(key).name;
+  if (reason === "zajete") return "Tu jest zajęte — wybierz kafelek bez rośliny, kamienia, pieńka i innego urządzenia.";
+  if (reason === "nie-tu")
+    return key.startsWith("strach:")
+      ? `${name} pilnuje przed gołębiami — postaw go na polu albo w ogrodzie kwiatowym.`
+      : `${name} podlewa tylko pole, ogród kwiatowy i szklarnię.`;
+  return reasonText(reason);
+}
+
+/** Drugie stuknięcie przy przestawianiu: nowe miejsce urządzenia (to samo miejsce — urządzenie zostaje). */
+function moveDeviceTo(areaId, index, tile) {
+  const { areaId: fromArea, index: fromIndex, key } = ui.move;
+  const name = itemInfo(key).name;
+  if (tileAt(state, fromArea, fromIndex)?.obj !== key) {
+    ui.move = null;
+    refresh();
+    return { ok: false, tool: null };
+  }
+  if (fromArea === areaId && fromIndex === index) {
+    ui.move = null;
+    toast(`${name} zostaje, gdzie stoi.`);
+    refresh();
+    return { ok: false, tool: null };
+  }
+  const result = moveDevice(state, fromArea, fromIndex, areaId, index);
+  if (result.ok) {
+    ui.move = null;
+    actionsToday += 1;
+    if (tile) renderer.burst("sow", tile.x, tile.y);
+    play("siew", { volume: 0.5 });
+    toast(`${name} stoi w nowym miejscu.`);
+  } else {
+    toast(deviceProblem(result.reason, key));
+    play("klik", { pitch: 0.7, volume: 0.3 });
+  }
+  refresh();
+  return { ...result, tool: "move" };
 }
 
 /** Stuknięcie (albo Spacja) na kafelku świata: grządka, szkodnik, drzwi, obiekt, drogowskaz, brama, dzikie nasiona. */
@@ -1043,6 +1116,7 @@ const sheets = createSheets({
   play,
   pick: (key) => pickItem(key),
   act: (areaId, index) => actOnArea(areaId, index),
+  move: (areaId, index) => startMove(areaId, index),
   onSleep: () => goToSleep(),
   friends: () => friendSheets.book(),
   go(place) {
@@ -1978,6 +2052,7 @@ function refreshMineHud() {
 function goToSleep({ instant = false } = {}) {
   if (sleeping) return Promise.resolve();
   sleeping = true;
+  ui.move = null;
   owl.settle();
   const { state: next } = advanceDay(state, { cozy: Boolean(settings().cozy) });
   state = next;
@@ -2082,6 +2157,7 @@ function adoptState(next, { saved = false } = {}) {
   ui.tool = "auto";
   ui.seedKey = state.bag["nasiona:rzodkiewka"] ? "nasiona:rzodkiewka" : null;
   ui.item = null;
+  ui.move = null;
   actionsToday = 0;
   yawned = false;
   lastBagStatus = null;
@@ -2459,12 +2535,12 @@ function frame(time) {
 /** Zasięg urządzeń do podglądu, gdy w ręku jest zraszacz albo strach (na farmie). */
 function coverage() {
   const kind = deviceInHand();
-  return kind && scene.kind === "farma" ? { kind, areas: deviceCoverage(state, kind) } : null;
+  return kind && scene.kind === "farma" ? { kind, areas: deviceCoverage(state, kind, { skip: ui.move }) } : null;
 }
 
-/** "zraszacz" / "strach", gdy wybrany przedmiot to urządzenie; inaczej null. */
+/** "zraszacz" / "strach", gdy wybrany przedmiot (albo przestawiane urządzenie) to urządzenie; inaczej null. */
 const deviceInHand = () => {
-  const kind = ui.item?.split(":")[0];
+  const kind = (ui.move?.key || ui.item)?.split(":")[0];
   return kind === "zraszacz" || kind === "strach" ? kind : null;
 };
 
