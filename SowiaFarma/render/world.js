@@ -2,7 +2,8 @@
 // rośliny jako gotowe obrazki (render/crops.js), co klatkę tylko to, co się rusza (Sówka, szkodniki, cząsteczki,
 // pogoda). Kolejność: podłoże → budynki i obiekty → grządki, urządzenia i rośliny (rzędami, z góry na dół — niższe
 // rośliny zasłaniają wyższe) → dzikie nasiona → szkodniki → biała kropkowana ścieżka przeciągnięcia → cząsteczki →
-// Sówka (w locie wyżej, z cieniem na ziemi) → pogoda i pora dnia. Rysowanie na żądanie: main.js woła `draw` tylko,
+// Sówka (w locie wyżej, z cieniem na ziemi) → pogoda i pora dnia → świecenie roślin niezwykłych i nasionka-sówki
+// (render/magic.js, Analiza 12 R6). Rysowanie na żądanie: main.js woła `draw` tylko,
 // gdy coś się zmieniło albo rusza (Analiza 6).
 import { createParticles } from "../../shared/engine/particles.js";
 import { drawShadow } from "../../shared/engine/sprites.js";
@@ -13,6 +14,7 @@ import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
+import { createMagicLayer, glowStrength } from "./magic.js";
 import { balloonMark, drawResident, drawTown, giftMark } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawOutfit } from "./art/outfits.js";
@@ -68,7 +70,10 @@ export function createWorldRenderer({
   // mieszać go z tłem strony (Analiza 6).
   const context = canvas.getContext("2d", { alpha: false });
   const particles = createParticles({ max: 220 });
-  let stats = { frames: 0, tiles: 0, plants: 0, parts: {} };
+  // Rośliny niezwykłe (etap R6): poświata, iskierki i nasionka-sówki; `magicItems` — gotowe rośliny z `magic` w klatce.
+  const magic = createMagicLayer({ createCanvas });
+  let magicItems = [];
+  let stats = { frames: 0, tiles: 0, plants: 0, magic: 0, parts: {} };
   // Czas części klatki (ms, średnia krocząca) — do pomiarów wydajności (`renderStats`, Analiza 6).
   const timed = (name, fn) => {
     const start = performance.now();
@@ -158,6 +163,7 @@ export function createWorldRenderer({
         const entry = plantById(tile.plant);
         crops.draw(context, tile.plant, entry ? stageOf(entry, tile.age || 0) : 1, x, y, ppu, time);
         drawPlantBadges(context, state, areaId, tile, x, y, reducedMotion() ? 0 : time, isReady(tile));
+        if (entry?.magic && isReady(tile)) magicItems.push({ x, y, entry });
         stats.plants += 1;
       }
     }
@@ -463,6 +469,11 @@ export function createWorldRenderer({
         sow: { count: 5, tint: "#fff6e3", speed: 1.4, fall: 6, radius: 0.04 },
         shoo: { count: 10, tint: "#c9d3e0", speed: 3, fall: 1.5, radius: 0.07 },
       };
+      // Nasionka-sówki po zbiorze Sowiego puchowca (etap R6) — osobna warstwa (render/magic.js).
+      if (kind === "puch") {
+        magic.puff(x, y, reducedMotion());
+        return;
+      }
       // Płatki po prezencie (etap 3, P3): różowe, żółte i fioletowe, wolniej opadają.
       if (kind === "petals") {
         for (const tint of ["#ff9fb2", "#f4c542", "#b48ce0"])
@@ -473,8 +484,9 @@ export function createWorldRenderer({
     },
     update(dt) {
       particles.update(dt);
+      magic.update(dt);
     },
-    animating: () => particles.count() > 0,
+    animating: () => particles.count() > 0 || magic.active(),
     draw({
       scene,
       state,
@@ -505,6 +517,7 @@ export function createWorldRenderer({
       const rect = visibleRect();
       stats.tiles = 0;
       stats.plants = 0;
+      magicItems = [];
       const frameStart = performance.now();
       timed("teren", () => {
         // Poza mapą (szeroki ekran, a farma ma 18 kafelków): ciemniejszy żywopłot zamiast pustego tła.
@@ -564,10 +577,23 @@ export function createWorldRenderer({
           },
         ),
       );
+      // Świecenie i iskierki roślin niezwykłych nad porą dnia i pogodą; w kopalni i na ulicy roślin nie ma.
+      timed("magia", () => {
+        stats.magic = magic.draw(context, magicItems, {
+          strength: glowStrength({
+            evening,
+            weather: scene.kind === "farma" ? state.weather.today : "",
+            indoor: scene.kind === "szklarnia",
+          }),
+          time,
+          reduced: reducedMotion(),
+        });
+        magic.drawFluffs(context);
+      });
       const spent = performance.now() - frameStart;
       stats.drawMs = (stats.drawMs ?? spent) * 0.9 + spent * 0.1;
       stats.frames += 1;
     },
-    stats: () => ({ ...stats, crops: crops.stats(), particles: particles.count() }),
+    stats: () => ({ ...stats, crops: crops.stats(), particles: particles.count(), fluffs: magic.fluffCount() }),
   };
 }

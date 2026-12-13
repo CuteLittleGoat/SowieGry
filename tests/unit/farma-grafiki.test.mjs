@@ -57,14 +57,17 @@ function fakeContext() {
   };
 }
 
-// Rośliny z rysunkiem F3: całe pole i ogród oraz — od etapu R5 (Analiza 12) — nowe rośliny szklarni, palmiarni i domu.
+// Rośliny z rysunkiem F3: całe pole i ogród oraz — od etapu R5 (Analiza 12) — nowe rośliny szklarni, palmiarni i domu,
+// a od etapu R6 — niezwykłe rośliny szklarni i stawu.
 const R5_INDOOR = ["marakuja", "kiwi", "mango", "awokado", "aloes", "grubosz"];
+const R6_INDOOR = ["chmurkowiec", "lampionowiec", "liliaHumbaczka"];
 const outdoor = PLANTS.filter(
-  (plant) => plant.place === "pole" || plant.place === "ogrod" || R5_INDOOR.includes(plant.id),
+  (plant) =>
+    plant.place === "pole" || plant.place === "ogrod" || R5_INDOOR.includes(plant.id) || R6_INDOOR.includes(plant.id),
 );
 
-test("grafiki F3: każda roślina pola i ogrodu (54 z roślinami premium i etapów R3–R4) i 6 roślin wnętrz z etapu R5 ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
-  assert.equal(outdoor.length, 60);
+test("grafiki F3: każda roślina pola i ogrodu (63 z roślinami premium i etapów R3, R4, R6), 6 roślin wnętrz z etapu R5 i 3 z R6 ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
+  assert.equal(outdoor.length, 72);
   for (const plant of PLANTS) assert.equal(hasArt(plant.id), outdoor.includes(plant), plant.id);
   assert.equal(Object.keys(PLANT_ART).length, outdoor.length, "bez rysunków roślin spoza katalogu");
   for (const id of Object.keys(PLANT_ART)) {

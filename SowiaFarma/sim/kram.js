@@ -156,10 +156,13 @@ function goodsOf(state, visit) {
     ];
   }
   if (stall.kind === "nasiona") {
-    const plants = stall.plants.map(plantById).filter(Boolean);
-    const locked = plants.filter((entry) => !state.town?.unlocked?.includes(entry.id));
-    const pool = locked.length >= stall.pick ? locked : plants;
-    return pickSome(rng, pool, stall.pick).map((entry) =>
+    // Najpierw nasiona roślin, których Kozi Sklepik jeszcze nie ma; potem (etap R6) torebki roślin niezwykłych.
+    const choose = (ids, count) => {
+      const plants = ids.map(plantById).filter(Boolean);
+      const locked = plants.filter((entry) => !state.town?.unlocked?.includes(entry.id));
+      return pickSome(rng, locked.length >= count ? locked : plants, count);
+    };
+    return [...choose(stall.plants, stall.pick), ...choose(stall.magic || [], stall.magicPick || 0)].map((entry) =>
       item(seedKey(entry), Math.round((entry.seed * stall.markup) / 5) * 5, stall.stock),
     );
   }

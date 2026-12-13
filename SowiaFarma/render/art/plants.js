@@ -7,7 +7,8 @@
 // Rośliny „sowie” (Sowi słonecznik, Pisklęce pąki) mrugają — `blink` zamyka oczka.
 // Analiza 12, etap R3 (2026-12-13): 11 nowych roślin wiosny i zimy (pole i ogród) — na końcu PLANT_ART; etap R4 —
 // 10 roślin lata i jesieni (za nimi); etap R5 — pierwsze rośliny wnętrz z rysunkiem F3: Marakuja, Kiwi, Mango
-// (szklarnia), Awokado (palmiarnia), Aloes i Drzewko szczęścia (dom — w doniczce, render/crops.js).
+// (szklarnia), Awokado (palmiarnia), Aloes i Drzewko szczęścia (dom — w doniczce, render/crops.js); etap R6 — 12 roślin
+// niezwykłych i fantazyjnych (świecące, kozie, sowie, humbacze; poświata i iskierki — render/magic.js).
 // Pozostałe rośliny szklarni, palmiarni, stawu i domu zostają przy rysunkach z Sowich Ogrodów (wnętrza — etap F4).
 import {
   INK,
@@ -2794,6 +2795,586 @@ export const PLANT_ART = {
         jadeLeaf(context, x, y, 0.11, angle);
     },
   },
+
+  // ---------- Analiza 12, etap R6 — rośliny niezwykłe i fantazyjne ----------
+  // Poświatę i iskierki gotowych roślin „glow” / „sparkle” rysuje osobna warstwa (render/magic.js) — tu sam rysunek.
+
+  // Świetlikowy dzwonek: łukowate łodyżki z bladoniebieskimi dzwonkami; 4 — w dzwonkach siedzą świetliki.
+  swietlikowyDzwonek: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.4, 0.68, 0.8][stage];
+      for (const angle of [-1.1, -0.5, 0.5, 1.1]) leaf(context, 0, -0.02, 0.26, 0.1, angle, "#5cae6a");
+      if (stage === 2) return;
+      const tips = [
+        [-0.3, -h * 0.82],
+        [0.02, -h],
+        [0.3, -h * 0.76],
+      ];
+      for (const [x, y] of tips)
+        stalk(
+          context,
+          [
+            [x * 0.15, 0],
+            [x * 0.5, y * 0.9],
+            [x + (x >= 0 ? 0.06 : -0.06), y],
+          ],
+          "#4f9a5a",
+          0.026,
+          LINE * 0.7,
+        );
+      tips.forEach(([x, y], index) => {
+        const tip = x + (x >= 0 ? 0.06 : -0.06);
+        if (stage === 3) ell(context, tip, y + 0.06, 0.04, 0.055, "#c9d3f5", LINE * 0.7);
+        else {
+          glowBell(context, tip, y + 0.03, 0.11, true);
+          if (index !== 1) glowBell(context, x * 0.55, y * 0.72 + 0.03, 0.085, index === 0);
+        }
+      });
+      if (stage === 4) {
+        firefly(context, -0.12, -h * 1.08, 0.035);
+        firefly(context, 0.2, -h * 1.12, 0.03);
+      }
+    },
+    item(context) {
+      bouquet(context, (x, y) => glowBell(context, x, y, 0.13, true), "#4f9a5a", 3);
+      firefly(context, 0.26, -0.36, 0.05);
+    },
+  },
+
+  // Gwiezdna fasola: pnącze na paliku z okrągłymi liśćmi; 3 — niebieskie kwiatki; 4 — strąki-gwiazdki (odrasta).
+  gwiezdnaFasola: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.55, 0.92, 1.0][stage];
+      stake(context, 0.14, h + 0.04);
+      stalk(
+        context,
+        [
+          [0, 0],
+          [-0.12, -h * 0.5],
+          [0.1, -h * 0.95],
+        ],
+        "#4f8a5a",
+        0.03,
+      );
+      const leaves =
+        stage === 2
+          ? [
+              [-0.12, -h * 0.5, 0.1],
+              [0.08, -h * 0.85, 0.1],
+            ]
+          : [
+              [-0.22, -h * 0.4, 0.11],
+              [0.24, -h * 0.55, 0.11],
+              [-0.18, -h * 0.78, 0.1],
+              [0.2, -h * 0.95, 0.1],
+            ];
+      for (const [x, y, r] of leaves) roundLeaf(context, x, y, r, "#4f9e8a");
+      tendril(context, -0.28, -h * 0.62, 0.05);
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.05, -h * 0.62],
+          [0.08, -h * 0.34],
+        ])
+          flower(context, x, y, 0.05, 5, "#9fc3f5", "#fff3a8", { lw: LINE * 0.6 });
+      if (stage === 4)
+        for (const [x, y, r] of [
+          [-0.12, -h * 0.58, 0.1],
+          [0.08, -h * 0.3, 0.095],
+          [0.0, -h * 0.84, 0.09],
+        ])
+          starPod(context, x, y, r);
+    },
+    item(context) {
+      stalk(
+        context,
+        [
+          [0, 0.42],
+          [-0.02, 0.1],
+          [0.05, -0.2],
+        ],
+        "#4f8a5a",
+        0.035,
+      );
+      roundLeaf(context, -0.18, 0.18, 0.13, "#4f9e8a");
+      starPod(context, -0.14, -0.12, 0.16);
+      starPod(context, 0.17, -0.02, 0.15);
+      starPod(context, 0.04, -0.33, 0.13);
+    },
+  },
+
+  // Sowi puchowiec: dmuchawiec z ząbkowanymi liśćmi; 3 — żółte koszyczki; 4 — puchowe kule z nasionkami-sówkami.
+  sowiPuchowiec: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.7, 0.9, 1][stage];
+      for (const angle of [-1.25, -0.6, 0.6, 1.25]) dandelionLeaf(context, 0, -0.02, 0.36 * s, angle);
+      if (stage === 2) return;
+      const heads = stage === 3 ? clumpHeads(0.5, 2) : clumpHeads(0.78, 3);
+      clumpStems(context, heads, "#7fb86a");
+      for (const [x, y, k] of heads) {
+        if (stage === 3) flower(context, x, y, 0.08 * k, 14, "#f4c542", "#e0a020", { inner: 0.3, lw: LINE * 0.6 });
+        else owlPuff(context, x, y, 0.15 * k);
+      }
+    },
+    item(context) {
+      stalk(
+        context,
+        [
+          [0, 0.42],
+          [-0.04, 0.1],
+          [-0.06, -0.06],
+        ],
+        "#7fb86a",
+        0.035,
+      );
+      owlPuff(context, -0.06, -0.12, 0.24);
+      owlSeed(context, 0.3, -0.34, 0.1, -0.3);
+    },
+  },
+
+  // Tęczowa marchew: pierzaste liście; od 3 — wierzchołek korzenia w tęczowe paski (iskierki — render/magic.js).
+  teczowaMarchew: {
+    sprout: "blade",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      for (const angle of [-0.6, -0.2, 0.2, 0.6])
+        frond(context, 0, -0.03, 0.5 * s, angle, GREENS.light, 0.06 * s + 0.012);
+      if (stage >= 3) {
+        const w = stage === 4 ? 0.14 : 0.09;
+        context.save();
+        context.beginPath();
+        context.moveTo(-w, 0.04);
+        context.quadraticCurveTo(-w * 1.05, -0.11, 0, -0.11);
+        context.quadraticCurveTo(w * 1.05, -0.11, w, 0.04);
+        context.closePath();
+        context.clip();
+        RAINBOW.forEach((color, index) => {
+          context.fillStyle = color;
+          context.fillRect(-w + (index * 2 * w) / RAINBOW.length, -0.12, (2 * w) / RAINBOW.length + 0.002, 0.17);
+        });
+        context.restore();
+        context.beginPath();
+        context.moveTo(-w, 0.04);
+        context.quadraticCurveTo(-w * 1.05, -0.11, 0, -0.11);
+        context.quadraticCurveTo(w * 1.05, -0.11, w, 0.04);
+        fillStroke(context, null);
+      }
+    },
+    item(context) {
+      for (const angle of [-0.45, 0, 0.45]) frond(context, 0.12, -0.18, 0.28, angle + 0.6, GREENS.light, 0.045);
+      context.save();
+      context.translate(0.05, -0.05);
+      context.rotate(0.75);
+      const outline = () => {
+        context.beginPath();
+        context.moveTo(-0.13, -0.18);
+        context.lineTo(0.13, -0.18);
+        context.lineTo(0.02, 0.36);
+        context.lineTo(-0.02, 0.36);
+        context.closePath();
+      };
+      context.save();
+      outline();
+      context.clip();
+      RAINBOW.forEach((color, index) => {
+        context.fillStyle = color;
+        context.fillRect(-0.15, -0.18 + index * 0.09, 0.3, 0.092);
+      });
+      context.restore();
+      outline();
+      fillStroke(context, null);
+      shine(context, -0.06, -0.08, 0.025, 0.07, 0);
+      context.restore();
+      star(context, -0.26, 0.2, 0.06, 4, 0.4, "#ffffff", LINE * 0.6);
+    },
+  },
+
+  // Księżycowa dynia: liście jak u dyni; 3 — mała blada dynia; 4 — srebrzystobłękitna dynia z sierpem księżyca.
+  ksiezycowaDynia: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.9, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.25 * s, -0.18 * s, 0.15 * s],
+          [0.25 * s, -0.2 * s, 0.15 * s],
+          [0, -0.3 * s, 0.17 * s],
+        ],
+        "#3f7f6a",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.22 * s, -0.2 * s, 0.09 * s],
+          [0.05 * s, -0.32 * s, 0.1 * s],
+        ],
+        "#6fae9a",
+      );
+      tendril(context, -0.38 * s, -0.08, 0.05);
+      if (stage === 3) {
+        pumpkin(context, 0.1, -0.08, 0.11, "#dbe9f5");
+        star(context, -0.14, -0.42 * s, 0.06, 5, 0.5, "#fff3a8", LINE * 0.7);
+      }
+      if (stage === 4) moonPumpkin(context, 0.02, -0.12, 0.25);
+    },
+    item(context) {
+      moonPumpkin(context, 0, 0.04, 0.36);
+      star(context, 0.3, -0.3, 0.06, 5, 0.45, "#fff3a8", LINE * 0.6);
+    },
+  },
+
+  // Szronowa róża (zima): oszroniony krzaczek; 3 — lodowe pąki; 4 — bladoniebieskie róże z iskierkami szronu.
+  szronowaRoza: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.2 * s, -0.25 * s, 0.15 * s],
+          [0.2 * s, -0.28 * s, 0.15 * s],
+          [0, -0.45 * s, 0.17 * s],
+          [0, -0.18 * s, 0.14 * s],
+        ],
+        "#4f8a86",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.14 * s, -0.3 * s, 0.09 * s],
+          [0.12 * s, -0.48 * s, 0.09 * s],
+        ],
+        "#9fd0c8",
+      );
+      frost(context, [
+        [-0.24 * s, -0.22 * s],
+        [0.22 * s, -0.36 * s],
+        [0.04 * s, -0.16 * s],
+      ]);
+      if (stage === 3) {
+        ell(context, -0.15, -0.5, 0.045, 0.06, "#e6f7ff", LINE * 0.8);
+        ell(context, 0.18, -0.42, 0.04, 0.055, "#e6f7ff", LINE * 0.8);
+      }
+      if (stage === 4) {
+        roseHead(context, -0.17, -0.48, 0.1, "#bfe3ff");
+        roseHead(context, 0.18, -0.4, 0.09, "#cfeaff");
+        roseHead(context, 0.0, -0.66, 0.085, "#e6f7ff");
+        frost(context, [
+          [-0.2, -0.52],
+          [0.15, -0.44],
+          [0.02, -0.7],
+        ]);
+      }
+    },
+    item(context) {
+      bouquet(context, (x, y) => roseHead(context, x, y, 0.13, "#bfe3ff"), "#4f8a86", 3);
+      frost(context, [
+        [-0.06, -0.2],
+        [0.08, -0.12],
+        [0.22, -0.34],
+        [-0.24, -0.02],
+      ]);
+    },
+  },
+
+  // Chmurkowiec (szklarnia): krzaczek z puchatymi chmurkami-owocami, z których kapią kropelki (odrasta).
+  chmurkowiec: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.62, 0.88, 1][stage];
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.02, -0.25 * s],
+          [0, -0.4 * s],
+        ],
+        "#8a6a52",
+        0.05,
+      );
+      cloud(
+        context,
+        [
+          [-0.2 * s, -0.4 * s, 0.15 * s],
+          [0.2 * s, -0.42 * s, 0.15 * s],
+          [0, -0.58 * s, 0.17 * s],
+        ],
+        "#5cae6a",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.1 * s, -0.48 * s, 0.08 * s],
+          [0.14 * s, -0.56 * s, 0.08 * s],
+        ],
+        "#8fd27a",
+      );
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.2, -0.36],
+          [0.22, -0.5],
+        ])
+          cloudFruit(context, x, y, 0.06, false);
+      if (stage === 4)
+        for (const [x, y, r] of [
+          [-0.24, -0.34, 0.1],
+          [0.24, -0.4, 0.1],
+          [0.02, -0.72, 0.11],
+        ])
+          cloudFruit(context, x, y, r, true);
+    },
+    item(context) {
+      cloudFruit(context, 0, -0.06, 0.3, true);
+    },
+  },
+
+  // Lampionowiec (szklarnia): drzewko z pomarańczowymi owocami-lampionami (świecą — render/magic.js; odrasta).
+  lampionowiec: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.6, 0.92, 1.0][stage];
+      const s = [0, 0, 0.65, 0.9, 1][stage];
+      roundRect(context, -0.04, -h * 0.55, 0.08, h * 0.55 + 0.02, 0.03, "#8a6a52");
+      cloud(
+        context,
+        [
+          [-0.24 * s, -h * 0.66, 0.16 * s],
+          [0.24 * s, -h * 0.68, 0.16 * s],
+          [0, -h * 0.84, 0.19 * s],
+          [0, -h * 0.6, 0.15 * s],
+        ],
+        "#4f8a3c",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.12 * s, -h * 0.74, 0.1 * s],
+          [0.12 * s, -h * 0.86, 0.1 * s],
+        ],
+        "#7cbf5a",
+      );
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.2, -h * 0.5],
+          [0.2, -h * 0.52],
+        ])
+          lantern(context, x, y, 0.06, "#9bd36a");
+      if (stage === 4)
+        for (const [x, y, r] of [
+          [-0.24, -h * 0.5, 0.085],
+          [0.24, -h * 0.52, 0.085],
+          [0.0, -h * 0.44, 0.095],
+        ])
+          lantern(context, x, y, r, "#ff9d4d");
+    },
+    item(context) {
+      stroke(
+        context,
+        [
+          [-0.18, -0.42],
+          [0, -0.3],
+        ],
+        "#6b4b3a",
+        0.03,
+      );
+      leaf(context, -0.06, -0.34, 0.26, 0.1, -1.2, "#4f8a3c");
+      lantern(context, 0.02, 0.0, 0.3, "#ff9d4d");
+    },
+  },
+
+  // Kozirożek (fantazyjny — kozi): pnącze na paliku; 3 — małe zawinięte strąki; 4 — strąki jak kozie rogi
+  // i kwiatek z główką kózki na czubku (odrasta).
+  kozirozek: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      const h = [0, 0, 0.55, 0.9, 0.98][stage];
+      stake(context, -0.14, h + 0.04);
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.12, -h * 0.5],
+          [-0.04, -h * 0.9],
+        ],
+        "#5f8a3c",
+        0.03,
+      );
+      const leaves =
+        stage === 2
+          ? [
+              [0.1, -h * 0.45, 0.6],
+              [-0.06, -h * 0.82, -0.6],
+            ]
+          : [
+              [0.22, -h * 0.32, 1.0],
+              [-0.24, -h * 0.5, -1.0],
+              [0.24, -h * 0.7, 0.9],
+            ];
+      for (const [x, y, angle] of leaves) leaf(context, x, y, 0.2, 0.09, angle, "#5cae6a");
+      tendril(context, 0.28, -h * 0.55, 0.045);
+      if (stage === 3) {
+        hornPod(context, 0.06, -h * 0.55, 0.12, 1);
+        hornPod(context, -0.04, -h * 0.4, 0.1, -1);
+      }
+      if (stage === 4) {
+        hornPod(context, 0.08, -h * 0.58, 0.2, 1);
+        hornPod(context, -0.04, -h * 0.6, 0.2, -1);
+        hornPod(context, 0.1, -h * 0.3, 0.17, 1);
+        hornPod(context, -0.02, -h * 0.32, 0.17, -1);
+        goatHead(context, -0.04, -h * 0.98, 0.12, blink, { hair: "tuft" });
+      }
+    },
+    item(context) {
+      hornPod(context, 0.04, -0.12, 0.36, 1);
+      hornPod(context, -0.04, -0.12, 0.36, -1);
+      stalk(
+        context,
+        [
+          [0, -0.12],
+          [0, 0.1],
+          [0.04, 0.34],
+        ],
+        "#5f8a3c",
+        0.035,
+      );
+      leaf(context, 0.02, 0.24, 0.24, 0.1, 0.9, "#5cae6a");
+      goatHead(context, 0, -0.16, 0.11, false, { hair: "tuft" });
+    },
+  },
+
+  // Sowie oczka (fantazyjne — sowie): ciemny krzaczek, spomiędzy liści patrzą pary żółtych oczek z dzióbkiem;
+  // 3 — oczka śpią (zamknięte); 4 — otwarte, mrugają i świecą wieczorem (render/magic.js).
+  sowieOczka: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      const s = [0, 0, 0.62, 0.88, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.24 * s, -0.24 * s, 0.16 * s],
+          [0.24 * s, -0.26 * s, 0.16 * s],
+          [0, -0.42 * s, 0.19 * s],
+          [0, -0.18 * s, 0.15 * s],
+        ],
+        "#4f6f5a",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.18 * s, -0.32 * s, 0.09 * s],
+          [0.16 * s, -0.46 * s, 0.09 * s],
+        ],
+        "#7a9a7a",
+      );
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.16, -0.3],
+          [0.16, -0.38],
+        ])
+          owlEyes(context, x, y, 0.045, true, "#c9d66a");
+      if (stage === 4)
+        for (const [x, y, r] of [
+          [-0.2, -0.26, 0.06],
+          [0.2, -0.32, 0.06],
+          [0.0, -0.5, 0.065],
+        ])
+          owlEyes(context, x, y, r, blink, "#ffe066");
+    },
+    item(context, blink) {
+      stalk(
+        context,
+        [
+          [0.1, 0.42],
+          [0.04, 0.1],
+          [-0.02, -0.1],
+        ],
+        "#6b4b3a",
+        0.035,
+      );
+      for (const [x, y, angle] of [
+        [0.04, 0.16, 1.1],
+        [0.0, -0.02, -1.0],
+        [-0.02, -0.18, 0.5],
+      ])
+        leaf(context, x, y, 0.24, 0.1, angle, "#4f6f5a");
+      owlEyes(context, -0.04, -0.2, 0.13, blink, "#ffe066");
+    },
+  },
+
+  // Humbacza tykwa (fantazyjna — humbak): liście jak u dyni; 3 — mała zielona tykwa; 4 — tykwa-humbak z ogonem,
+  // płetwą, oczkiem i fontanną.
+  humbaczaTykwa: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.9, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.25 * s, -0.18 * s, 0.15 * s],
+          [0.25 * s, -0.2 * s, 0.15 * s],
+          [0, -0.3 * s, 0.17 * s],
+        ],
+        GREENS.dark,
+      );
+      leafMarks(
+        context,
+        [
+          [-0.22 * s, -0.2 * s, 0.09 * s],
+          [0.05 * s, -0.32 * s, 0.1 * s],
+        ],
+        GREENS.leaf,
+      );
+      tendril(context, 0.38 * s, -0.1, 0.05);
+      if (stage === 3) whaleGourd(context, 0.02, -0.08, 0.12, "#9bd36a", false);
+      if (stage === 4) whaleGourd(context, 0.0, -0.12, 0.25, "#6f8fb8", true);
+    },
+    item(context) {
+      whaleGourd(context, 0, 0.08, 0.36, "#6f8fb8", true);
+    },
+  },
+
+  // Lilia humbaczka (staw, fantazyjna — humbak): liście na wodzie; 3 — różowy pąk; 4 — otwarta lilia, z której
+  // wynurza się ogon humbaka (świeci — render/magic.js; odrasta).
+  liliaHumbaczka: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.7, 0.9, 1][stage];
+      lilyPad(context, -0.2 * s, -0.02, 0.2 * s, 0.4);
+      lilyPad(context, 0.22 * s, -0.05, 0.17 * s, 2.4);
+      if (stage === 2) return;
+      stalk(
+        context,
+        [
+          [0, -0.04],
+          [0.02, -0.14],
+          [0, -0.22],
+        ],
+        "#4fae7a",
+        0.03,
+        LINE * 0.7,
+      );
+      if (stage === 3) {
+        context.beginPath();
+        context.moveTo(0, -0.42);
+        context.quadraticCurveTo(0.12, -0.3, 0.05, -0.2);
+        context.lineTo(-0.05, -0.2);
+        context.quadraticCurveTo(-0.12, -0.3, 0, -0.42);
+        context.closePath();
+        fillStroke(context, "#ffb3cb");
+        return;
+      }
+      lilyFlower(context, 0, -0.24, 0.18);
+      whaleTail(context, 0, -0.34, 0.17);
+    },
+    item(context) {
+      lilyPad(context, 0, 0.26, 0.3, 0.5);
+      lilyFlower(context, 0, 0.08, 0.28);
+      whaleTail(context, 0, -0.06, 0.26);
+    },
+  },
 };
 
 // ---------- Kształty owoców (używane wyżej) ----------
@@ -3473,6 +4054,360 @@ function jadeLeaf(context, x, y, r, angle) {
   context.strokeStyle = "rgba(201, 106, 90, 0.55)";
   context.stroke();
   shine(context, x - r * 0.25, y - r * 0.35, r * 0.15, r * 0.25, angle);
+}
+
+// ---------- Kształty roślin niezwykłych i fantazyjnych (etap R6, Analiza 12) ----------
+
+/** Kolory tęczy (Tęczowa marchew — paski i iskierki). */
+const RAINBOW = Object.freeze(["#ff6b8a", "#ffb347", "#ffe066", "#7fd67a", "#6fb8f0", "#b48ce0"]);
+
+/** Świetlik: żółty odwłok z białym środkiem i dwa przezroczyste skrzydełka. */
+function firefly(context, x, y, r) {
+  for (const side of [-1, 1])
+    ell(
+      context,
+      x + side * r * 0.7,
+      y - r * 0.5,
+      r * 0.7,
+      r * 0.4,
+      "rgba(255, 255, 255, 0.75)",
+      LINE * 0.4,
+      side * 0.5,
+    );
+  ell(context, x, y, r, r, "#ffe58a", LINE * 0.5);
+  ell(context, x, y, r * 0.45, r * 0.45, "#ffffff", 0);
+}
+
+/** Dzwonek Świetlikowego dzwonka zwieszony z punktu (x, y) w dół; `lit` — w środku siedzi świetlik. */
+function glowBell(context, x, y, r, lit) {
+  context.beginPath();
+  context.moveTo(x - r * 0.45, y);
+  context.quadraticCurveTo(x - r * 0.55, y + r * 0.7, x - r * 0.95, y + r * 1.15);
+  context.quadraticCurveTo(x, y + r * 1.0, x + r * 0.95, y + r * 1.15);
+  context.quadraticCurveTo(x + r * 0.55, y + r * 0.7, x + r * 0.45, y);
+  context.quadraticCurveTo(x, y - r * 0.25, x - r * 0.45, y);
+  context.closePath();
+  fillStroke(context, "#a9b8f0", LINE * (r > 0.1 ? 1 : 0.75));
+  ell(context, x, y + r * 1.08, r * 0.7, r * 0.16, lit ? "#fff3b0" : "#8796d6", 0);
+  if (lit) firefly(context, x, y + r * 1.22, r * 0.32);
+  shine(context, x - r * 0.25, y + r * 0.4, r * 0.1, r * 0.22, 0.3);
+}
+
+/** Strąk-gwiazdka Gwiezdnej fasoli: złota pięcioramienna gwiazdka z ogonkiem i połyskiem. */
+function starPod(context, x, y, r) {
+  stroke(
+    context,
+    [
+      [x, y - r * 0.95],
+      [x + r * 0.15, y - r * 1.35],
+    ],
+    "#4f8a5a",
+    Math.max(0.01, r * 0.14),
+  );
+  star(context, x, y, r, 5, 0.5, "#ffd84d", LINE * (r > 0.1 ? 1 : 0.75));
+  star(context, x, y, r * 0.45, 5, 0.5, "#fff3a8", 0);
+  shine(context, x - r * 0.2, y - r * 0.25, r * 0.12, r * 0.08);
+}
+
+/** Ząbkowany liść dmuchawca od nasady (x, y) w kierunku kąta `angle`. */
+function dandelionLeaf(context, x, y, length, angle) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  const w = length * 0.22;
+  context.beginPath();
+  context.moveTo(0, 0);
+  for (let index = 1; index <= 4; index += 1) {
+    const t = index / 4.6;
+    context.lineTo(w * (1 - t * 0.5), -length * (t - 0.08));
+    context.lineTo(w * 0.35, -length * t);
+  }
+  context.lineTo(0, -length);
+  for (let index = 4; index >= 1; index -= 1) {
+    const t = index / 4.6;
+    context.lineTo(-w * 0.35, -length * t);
+    context.lineTo(-w * (1 - t * 0.5), -length * (t - 0.08));
+  }
+  context.closePath();
+  fillStroke(context, "#6fbf5a", LINE * 0.8);
+  context.restore();
+}
+
+/**
+ * Nasionko-sówka (Sowi puchowiec; też w locie po zbiorze — render/world.js): parasolka z puchu nad kremowym
+ * brzuszkiem z oczkami i dzióbkiem, przechylona o `angle`.
+ */
+export function owlSeed(context, x, y, r, angle = 0) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.strokeStyle = "rgba(255, 255, 255, 0.95)";
+  context.lineWidth = Math.max(0.006, r * 0.08);
+  context.lineCap = "round";
+  context.beginPath();
+  for (let index = 0; index < 7; index += 1) {
+    const a = -Math.PI / 2 + (index - 3) * 0.32;
+    context.moveTo(0, -r * 0.4);
+    context.lineTo(Math.cos(a) * r * 1.3, -r * 0.4 + Math.sin(a) * r * 1.1);
+  }
+  context.stroke();
+  ell(context, 0, r * 0.25, r * 0.42, r * 0.5, "#fff6e3", LINE * (r > 0.08 ? 0.6 : 0.4));
+  context.fillStyle = INK;
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.arc(side * r * 0.17, r * 0.15, r * 0.09, 0, TAU);
+    context.fill();
+  }
+  poly(
+    context,
+    [
+      [-r * 0.08, r * 0.3],
+      [r * 0.08, r * 0.3],
+      [0, r * 0.45],
+    ],
+    "#f59e3b",
+    0,
+  );
+  context.restore();
+}
+
+/** Puchowa kula Sowiego puchowca: biały puch z promykami, w środku buźka sówki, dookoła nasionka-sówki. */
+function owlPuff(context, x, y, r) {
+  ell(context, x, y, r, r, "rgba(255, 255, 255, 0.92)", LINE * 0.5);
+  context.strokeStyle = "#d9cdee";
+  context.lineWidth = Math.max(0.006, r * 0.05);
+  context.beginPath();
+  for (let index = 0; index < 16; index += 1) {
+    const a = (index / 16) * TAU;
+    context.moveTo(x + Math.cos(a) * r * 0.35, y + Math.sin(a) * r * 0.35);
+    context.lineTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9);
+  }
+  context.stroke();
+  ell(context, x, y, r * 0.36, r * 0.34, "#fff6e3", LINE * 0.5);
+  context.fillStyle = INK;
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.arc(x + side * r * 0.13, y - r * 0.04, r * 0.07, 0, TAU);
+    context.fill();
+  }
+  poly(
+    context,
+    [
+      [x - r * 0.06, y + r * 0.06],
+      [x + r * 0.06, y + r * 0.06],
+      [x, y + r * 0.17],
+    ],
+    "#f59e3b",
+    0,
+  );
+  for (const a of [-2.3, -0.8])
+    owlSeed(context, x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95, r * 0.28, a + Math.PI / 2);
+}
+
+/** Księżycowa dynia: srebrzystobłękitna dynia z żółtym sierpem księżyca i gwiazdką. */
+function moonPumpkin(context, x, y, r) {
+  pumpkin(context, x, y, r, "#b8d4f0");
+  context.beginPath();
+  context.arc(x + r * 0.05, y + r * 0.05, r * 0.32, 0.6, TAU - 0.6);
+  context.arc(x + r * 0.2, y - r * 0.02, r * 0.26, TAU - 0.9, 0.9, true);
+  context.closePath();
+  fillStroke(context, "#fff3a8", LINE * (r > 0.15 ? 0.7 : 0.5));
+  star(context, x + r * 0.4, y - r * 0.32, r * 0.1, 5, 0.45, "#ffffff", 0);
+}
+
+/** Owoc Chmurkowca: puchata chmurka z błękitnym cieniem; `drops` — kapią z niej dwie kropelki. */
+function cloudFruit(context, x, y, r, drops) {
+  if (drops)
+    for (const dx of [-0.35, 0.3]) {
+      context.beginPath();
+      context.moveTo(x + dx * r, y + r * 0.55);
+      context.quadraticCurveTo(x + dx * r + r * 0.14, y + r * 0.85, x + dx * r, y + r * 0.92);
+      context.quadraticCurveTo(x + dx * r - r * 0.14, y + r * 0.85, x + dx * r, y + r * 0.55);
+      context.closePath();
+      fillStroke(context, "#5cc8e8", LINE * 0.5);
+    }
+  cloud(
+    context,
+    [
+      [x - r * 0.45, y + r * 0.1, r * 0.42],
+      [x + r * 0.45, y + r * 0.12, r * 0.4],
+      [x, y - r * 0.2, r * 0.5],
+    ],
+    "#f4f8ff",
+    LINE * (r > 0.12 ? 0.9 : 0.6),
+  );
+  ell(context, x, y + r * 0.32, r * 0.7, r * 0.12, "#d6e6f7", 0);
+  shine(context, x - r * 0.15, y - r * 0.4, r * 0.16, r * 0.08, 0);
+}
+
+/** Lampion Lampionowca: papierowa kula w kolorze `color` z żeberkami, zieloną czapeczką i jaśniejszym środkiem. */
+function lantern(context, x, y, r, color) {
+  stroke(
+    context,
+    [
+      [x, y - r * 1.05],
+      [x, y - r * 1.4],
+    ],
+    "#6b4b3a",
+    Math.max(0.01, r * 0.12),
+  );
+  context.beginPath();
+  context.moveTo(x, y - r);
+  context.bezierCurveTo(x + r * 1.15, y - r * 0.9, x + r * 0.95, y + r * 0.8, x, y + r);
+  context.bezierCurveTo(x - r * 0.95, y + r * 0.8, x - r * 1.15, y - r * 0.9, x, y - r);
+  context.closePath();
+  fillStroke(context, color, LINE * (r > 0.12 ? 1 : 0.75));
+  ell(context, x, y + r * 0.1, r * 0.38, r * 0.48, shade(color, 0.45), 0);
+  const rib = shade(color, -0.2);
+  for (const k of [-0.5, 0.5]) {
+    context.beginPath();
+    context.moveTo(x, y - r * 0.95);
+    context.quadraticCurveTo(x + k * r * 1.1, y, x, y + r * 0.95);
+    context.lineWidth = Math.max(0.006, r * 0.06);
+    context.strokeStyle = rib;
+    context.stroke();
+  }
+  star(context, x, y - r * 0.92, r * 0.32, 5, 0.45, "#4f8a3c", LINE * 0.5);
+  shine(context, x - r * 0.4, y - r * 0.3, r * 0.12, r * 0.24, 0.2);
+}
+
+/** Strąk Kozirożka — zawinięty kozi róg: gruby u nasady (x, y), zakręca w stronę `side` (−1 / 1), z prążkami. */
+function hornPod(context, x, y, length, side) {
+  const w = length * 0.24;
+  context.beginPath();
+  context.moveTo(x - side * w * 0.4, y);
+  context.quadraticCurveTo(x + side * length * 0.2, y - length * 0.95, x + side * length * 0.85, y - length * 0.6);
+  context.quadraticCurveTo(x + side * length * 0.95, y - length * 0.32, x + side * length * 0.7, y - length * 0.36);
+  context.quadraticCurveTo(x + side * length * 0.55, y - length * 0.55, x + side * w * 0.6, y);
+  context.closePath();
+  fillStroke(context, "#ecd29a", LINE * (length > 0.2 ? 0.9 : 0.7));
+  for (const t of [0.25, 0.45, 0.65])
+    stroke(
+      context,
+      [
+        [x + side * length * (0.05 + t * 0.55), y - length * (0.35 + t * 0.5)],
+        [x + side * length * (0.18 + t * 0.6), y - length * (0.25 + t * 0.4)],
+      ],
+      "#c29a5a",
+      Math.max(0.008, length * 0.03),
+    );
+}
+
+/** Para sowich oczek (Sowie oczka): dwie żółte kulki `color` ze źrenicami i błyskiem, dzióbek pod spodem. */
+function owlEyes(context, x, y, r, closed, color) {
+  for (const side of [-1, 1]) {
+    const ex = x + side * r * 1.02;
+    ell(context, ex, y, r, r, color, LINE * (r > 0.08 ? 0.9 : 0.65));
+    if (closed) {
+      context.beginPath();
+      context.arc(ex, y - r * 0.2, r * 0.6, 0.35, Math.PI - 0.35);
+      context.lineWidth = Math.max(0.01, r * 0.22);
+      context.strokeStyle = INK;
+      context.lineCap = "round";
+      context.stroke();
+    } else {
+      ell(context, ex, y + r * 0.08, r * 0.5, r * 0.55, INK, 0);
+      ell(context, ex - r * 0.18, y - r * 0.12, r * 0.18, r * 0.18, "#ffffff", 0);
+    }
+  }
+  beak(context, x, y + r * 0.6, r * 0.32);
+}
+
+/** Humbacza tykwa: podłużna tykwa w kształcie humbaka — brzuszek w prążki, ogon, płetwa, oczko; `spout` — fontanna. */
+function whaleGourd(context, x, y, r, color, spout) {
+  // Ogon (z prawej, podniesiony).
+  context.beginPath();
+  context.moveTo(x + r * 0.8, y - r * 0.05);
+  context.quadraticCurveTo(x + r * 1.15, y - r * 0.2, x + r * 1.2, y - r * 0.55);
+  context.quadraticCurveTo(x + r * 1.45, y - r * 0.75, x + r * 1.5, y - r * 0.55);
+  context.quadraticCurveTo(x + r * 1.3, y - r * 0.5, x + r * 1.3, y - r * 0.4);
+  context.quadraticCurveTo(x + r * 1.2, y - r * 0.75, x + r * 0.95, y - r * 0.8);
+  context.quadraticCurveTo(x + r * 1.1, y - r * 0.6, x + r * 1.05, y - r * 0.35);
+  context.quadraticCurveTo(x + r * 0.95, y - r * 0.15, x + r * 0.7, y - r * 0.25);
+  context.closePath();
+  fillStroke(context, shade(color, -0.08), LINE * (r > 0.15 ? 0.9 : 0.7));
+  // Tułów.
+  ell(context, x, y, r * 0.95, r * 0.58, color, LINE * (r > 0.15 ? 1 : 0.75));
+  context.save();
+  context.beginPath();
+  context.ellipse(x, y, r * 0.95, r * 0.58, 0, 0, TAU);
+  context.clip();
+  ell(context, x - r * 0.05, y + r * 0.48, r * 0.85, r * 0.3, "#dff5fb", 0);
+  for (const dx of [-0.45, -0.2, 0.05, 0.3])
+    stroke(
+      context,
+      [
+        [x + dx * r, y + r * 0.26],
+        [x + dx * r + r * 0.05, y + r * 0.5],
+      ],
+      "#a9c8e0",
+      Math.max(0.008, r * 0.04),
+    );
+  context.restore();
+  ell(context, x - r * 0.95 * 0, y, r * 0.95, r * 0.58, null, LINE * (r > 0.15 ? 1 : 0.75));
+  // Płetwa i oczko.
+  ell(context, x - r * 0.05, y + r * 0.28, r * 0.32, r * 0.1, shade(color, -0.12), LINE * 0.6, 0.5);
+  ell(context, x - r * 0.55, y - r * 0.05, r * 0.08, r * 0.09, INK, 0);
+  ell(context, x - r * 0.57, y - r * 0.08, r * 0.03, r * 0.03, "#ffffff", 0);
+  // Ogonek tykwy (szypułka) na grzbiecie.
+  stalk(
+    context,
+    [
+      [x + r * 0.15, y - r * 0.55],
+      [x + r * 0.2, y - r * 0.72],
+    ],
+    "#7a5a2a",
+    Math.max(0.012, r * 0.1),
+    LINE * 0.6,
+  );
+  if (spout)
+    for (const side of [-1, 0, 1])
+      stroke(
+        context,
+        [
+          [x - r * 0.35, y - r * 0.55],
+          [x - r * 0.35 + side * r * 0.22, y - r * (side ? 0.9 : 1.0)],
+        ],
+        "#5cc8e8",
+        Math.max(0.012, r * 0.08),
+      );
+  shine(context, x - r * 0.35, y - r * 0.3, r * 0.2, r * 0.08, -0.2);
+}
+
+/** Liść lilii na wodzie: płaski zielony owal z wcięciem, obrócony o `angle`. */
+function lilyPad(context, x, y, r, angle) {
+  context.beginPath();
+  context.ellipse(x, y, r, r * 0.42, 0, angle, angle + TAU - 0.55);
+  context.lineTo(x, y);
+  context.closePath();
+  fillStroke(context, "#4fae7a", LINE * 0.8);
+  shine(context, x - r * 0.3, y - r * 0.12, r * 0.18, r * 0.05, 0);
+}
+
+/** Otwarta lilia: 8 różowych spiczastych płatków dookoła żółtego środka (widziana lekko z boku). */
+function lilyFlower(context, x, y, r) {
+  for (let index = 0; index < 8; index += 1) {
+    const a = (index / 8) * TAU + 0.2;
+    leaf(context, x, y, r, r * 0.38, a, index % 2 ? "#ffd0e0" : "#ffb3cb", { vein: false, lw: LINE * 0.7 });
+  }
+  ell(context, x, y, r * 0.22, r * 0.18, "#f4c542", LINE * 0.6);
+}
+
+/** Ogon humbaka wynurzony z kwiatu: błękitna płetwa ogonowa na trzonku i kropelka. */
+function whaleTail(context, x, y, r) {
+  context.beginPath();
+  context.moveTo(x - r * 0.12, y + r * 0.6);
+  context.quadraticCurveTo(x - r * 0.1, y - r * 0.1, x - r * 0.15, y - r * 0.2);
+  context.quadraticCurveTo(x - r * 0.75, y - r * 0.2, x - r * 1.0, y - r * 0.7);
+  context.quadraticCurveTo(x - r * 0.5, y - r * 0.55, x, y - r * 0.35);
+  context.quadraticCurveTo(x + r * 0.5, y - r * 0.55, x + r * 1.0, y - r * 0.7);
+  context.quadraticCurveTo(x + r * 0.75, y - r * 0.2, x + r * 0.15, y - r * 0.2);
+  context.quadraticCurveTo(x + r * 0.1, y - r * 0.1, x + r * 0.12, y + r * 0.6);
+  context.closePath();
+  fillStroke(context, "#4d9de0", LINE * (r > 0.15 ? 0.9 : 0.7));
+  ell(context, x - r * 0.5, y - r * 0.42, r * 0.22, r * 0.07, "#dff5fb", 0, 0.4);
+  ell(context, x + r * 0.5, y - r * 0.42, r * 0.22, r * 0.07, "#dff5fb", 0, -0.4);
+  ell(context, x + r * 0.9, y - r * 1.05, r * 0.08, r * 0.11, "#9fd8ff", LINE * 0.4);
 }
 
 /** Dzwonek przebiśniegu wiszący pod końcem łodyżki (x, y): trzy białe płatki, zielony znaczek i zalążek. */

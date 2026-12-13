@@ -35,12 +35,12 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5 + 12 z etapu R6, katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 84);
+  assert.equal(PLANTS.length, 96);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 39, ogrod: 15, szklarnia: 10, palma: 4, dom: 15, staw: 1 });
+  assert.deepEqual(byPlace, { pole: 44, ogrod: 19, szklarnia: 12, palma: 4, dom: 15, staw: 2 });
   // Analiza 12, etap R3 — 11 roślin wiosny i zimy dopisanych na końcu listy (identyfikatory są na zawsze).
   const r3 = [
     "szpinak",
@@ -79,7 +79,7 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 
   // Etap R5 — 6 roślin szklarni, palmiarni i domu, za roślinami z R4.
   const r5 = ["marakuja", "kiwi", "mango", "awokado", "aloes", "grubosz"];
   assert.deepEqual(
-    PLANTS.slice(78).map((entry) => entry.id),
+    PLANTS.slice(78, 84).map((entry) => entry.id),
     r5,
   );
   assert.deepEqual(
@@ -182,10 +182,20 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 
   assert.deepEqual(SURPRISES, { kalafior: { plant: "koziKalafior", chance: 0.2 } });
   assert.ok(validatePlants([{ ...plantById("koziKalafior"), from: "nieznana" }]).length >= 1, "nieznane „from”");
   assert.equal(new Set(PLANTS.map((entry) => entry.id)).size, PLANTS.length);
-  // Styl ulubiony przez gracza: rośliny mrugające (pięć z „mrugającą sówką jako kwiat” i Kozi kalafior).
+  // Styl ulubiony przez gracza: rośliny mrugające (pięć z „mrugającą sówką jako kwiat” i Kozi kalafior; od etapu R6
+  // także Kozirożek z główką kózki i Sowie oczka).
   assert.deepEqual(
     PLANTS.filter((entry) => entry.look.owl).map((entry) => entry.id),
-    ["sowiSlonecznik", "sowiStorczyk", "koziLisc", "humbakowiec", "pisklecePaki", "koziKalafior"],
+    [
+      "sowiSlonecznik",
+      "sowiStorczyk",
+      "koziLisc",
+      "humbakowiec",
+      "pisklecePaki",
+      "koziKalafior",
+      "kozirozek",
+      "sowieOczka",
+    ],
   );
   // Błędne dane są wykrywane.
   const broken = { ...PLANTS[0], days: 0, unlock: { cos: 1 }, forms: ["a"] };

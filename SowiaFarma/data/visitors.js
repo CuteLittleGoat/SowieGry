@@ -197,7 +197,8 @@ export const VISITOR_UNIQUE_REWARDS = Object.freeze({
 // - `miod` (Bazyli): miód (`honey`, zawsze) i `pick` torebek nasion kwiatów miododajnych tej pory roku (`seeds`) po
 //   cenie z Koziego Sklepiku, `stock` torebek każdej — także kwiatów, których Kozi Sklepik jeszcze nie sprzedaje.
 // - `nasiona` (Aurora): `pick` nasion roślin szklarni (`plants`) — najpierw tych, których Kozi Sklepik jeszcze nie ma;
-//   cena × `markup` (w pełnych piątkach), `stock` torebek każdej.
+//   cena × `markup` (w pełnych piątkach), `stock` torebek każdej; od etapu R6 (Analiza 12) do tego `magicPick` torebek
+//   nasion roślin niezwykłych i fantazyjnych (`magic`) — też najpierw tych, których sklepy jeszcze nie mają.
 // - `koncert` (Fryderyk): raz na wizytę za `price` Dziupaków najwyżej `tiles` rosnących roślin pola i ogrodu dostaje
 //   „muzykę” (+1 dzień wzrostu najbliższej podlanej nocy).
 // - `skup` (Gabrysia): kupuje rzeczy rodzajów `kinds` z plecaka za cenę Flory / targu × `markup` (w górę); od P5b-2
@@ -239,11 +240,27 @@ export const STALLS = Object.freeze({
   }),
   aurora: Object.freeze({
     kind: "nasiona",
-    greeting: "Nasiona z dalekich krajów! W Sowiogrodzie jeszcze ich nie sprzedają — rosną w szklarni.",
+    greeting:
+      "Nasiona z dalekich krajów! W Sowiogrodzie jeszcze ich nie sprzedają — rosną w szklarni. A ta jedna torebka… to nasiona niezwykłe!",
     pick: 2,
     stock: 3,
     markup: 1.5,
     plants: Object.freeze(["ananas", "kawa", "kakao", "wanilia", "pitaja", "chili", "bazylia"]),
+    magicPick: 1,
+    magic: Object.freeze([
+      "swietlikowyDzwonek",
+      "gwiezdnaFasola",
+      "sowiPuchowiec",
+      "teczowaMarchew",
+      "ksiezycowaDynia",
+      "szronowaRoza",
+      "chmurkowiec",
+      "lampionowiec",
+      "kozirozek",
+      "sowieOczka",
+      "humbaczaTykwa",
+      "liliaHumbaczka",
+    ]),
   }),
   fryderyk: Object.freeze({
     kind: "koncert",

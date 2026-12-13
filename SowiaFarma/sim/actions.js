@@ -4,7 +4,7 @@
 // (kody powodów — config.js REASONS). Nie ma staminy: każda czynność jest darmowa i można ją powtarzać. Konewka ma
 // pojemność (napełnianie przy studni nic nie kosztuje), tęczowa jest bez dna.
 import { createRng } from "../../shared/engine/rng.js";
-import { AREAS, QUALITY, seasonOf } from "../config.js";
+import { AREAS, QUALITY, WATERING_WEATHER, seasonOf } from "../config.js";
 import {
   CAN_CAPACITY,
   FERTILIZERS,
@@ -131,14 +131,19 @@ export function water(state, areaId, index, { bottomless = false } = {}) {
 
 // ---------- Zbiór ----------
 
-/** Szanse na ★★ i ★★★ dla kafelka (rozdz. 8.5): codzienne podlewanie, nawóz jakości, trzmiele w szklarni. */
+/**
+ * Szanse na ★★ i ★★★ dla kafelka (rozdz. 8.5): codzienne podlewanie, nawóz jakości, trzmiele w szklarni; roślina
+ * niezwykła „deszcz” (Chmurkowiec, Analiza 12 R6) w deszczowy dzień — większa szansa na ★★ (`magic.silver`).
+ */
 export function qualityChances(state, areaId, tile) {
   if (areaId === "dom") return { silver: 0, gold: 0 };
   const perfect = !(tile.dry > 0);
   const fert = FERTILIZERS[tile.fert] || {};
   const bees = areaId === "szklarnia" && state.levels.trzmiele;
+  const magic = plantById(tile.plant)?.magic;
+  const rain = magic?.kind === "deszcz" && WATERING_WEATHER.includes(state.weather?.today) ? magic.silver : 0;
   return {
-    silver: (perfect ? QUALITY.perfect.silver : 0) + (fert.silver || 0) + (bees ? QUALITY.bees.silver : 0),
+    silver: (perfect ? QUALITY.perfect.silver : 0) + (fert.silver || 0) + (bees ? QUALITY.bees.silver : 0) + rain,
     gold: (perfect ? QUALITY.perfect.gold : 0) + (fert.gold || 0) + (bees ? QUALITY.bees.gold : 0),
   };
 }

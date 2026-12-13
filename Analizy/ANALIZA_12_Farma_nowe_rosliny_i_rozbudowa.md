@@ -165,6 +165,18 @@ robi niezwykłego:
 | `chmurkowiec` | Chmurkowiec | szklarnia | 10 / 4 | 180 → 105 | szklarnia 5 | krzaczek z puchatymi chmurkami-owocami; w deszczowy dzień plon ★★ częściej |
 | `lampionowiec` | Lampionowiec | szklarnia | 12 / 4 | 220 → 120 | szklarnia 6 | owoce-lampiony, **świecą** pomarańczowo (szklarnia nocą) |
 
+**Dopisane w trakcie etapu R6 (2026-12-13)** — prośba właściciela, dosłownie: „Pamiętaj, żeby wśród nowych roślin były jakieś fantazyjne. Świecące albo przypominające kozy, sowy i humbaki.” Do 8 roślin
+niezwykłych dochodzą 4 fantazyjne w stylu mieszkańców Sowiego Świata (razem w R6 — 12, w całej paczce — 39):
+
+| id | Nazwa | Miejsce, pory | Dni / odrasta | Nasiona → plon | Odblokowanie | Co niezwykłego |
+|---|---|---|---|---|---|---|
+| `kozirozek` | Kozirożek | pole, lato i jesień | 9 / 3 | 100 → 75 | Ranga 3 | **kozi**: strąki zawinięte jak kozie rogi, na czubku kwiatek z mrugającą główką kózki |
+| `sowieOczka` | Sowie oczka | ogród, jesień i zima | 7 | 60 → 240 | Ranga 3 | **sowi**: spomiędzy liści patrzą pary żółtych sowich oczek z dzióbkiem (mrugają), **świecą wieczorem** |
+| `humbaczaTykwa` | Humbacza tykwa | pole, lato | 11 | 100 → 420 | Ranga 4 | **humbaczy**: tykwa w kształcie humbaka z ogonem, płetwą i fontanną |
+| `liliaHumbaczka` | Lilia humbaczka | staw (akwarium) | 12 / 5 | 260 → 140 | akwarium | **humbaczy**: z różowej lilii wynurza się ogon humbaka, **świeci** błękitnie |
+
+Kozirożek to zwykła roślina ze sklepu (jak Kozi liść), a nie kozia odmiana-niespodzianka — może być w README.
+
 - **Świecenie** (`magic: "glow"`, kolor poświaty): wieczorem (pora dnia z `eveningShare`), w deszcz i burzę oraz
   w szklarni rośliny gotowe do zbioru dostają miękką poświatę i kilka mrugających iskierek nad sobą (warstwa nad
   przyciemnieniem wieczoru — rysowanie z pamięci jak rośliny; przy „Mniej ruchu” iskierki stoją).

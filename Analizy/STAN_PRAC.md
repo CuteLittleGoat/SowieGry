@@ -63,6 +63,16 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R6: 12 roślin niezwykłych i fantazyjnych.** Świecą (wieczorem, w deszcz i burzę, a w
+szklarni zawsze): **Świetlikowy dzwonek** (w dzwonkach siedzą świetliki), **Gwiezdna fasola** (strąki-gwiazdki),
+**Księżycowa dynia** (srebrzysta z sierpem księżyca), **Sowie oczka** (spomiędzy liści mrugają sowie oczka),
+**Lampionowiec** (owoce-lampiony) i **Lilia humbaczka** (z lilii wynurza się ogon humbaka). Migoczą: **Tęczowa
+marchew** i **Szronowa róża**. **Sowi puchowiec** — dmuchawiec z buźką sówki, przy zbiorze odlatują nasionka-sówki.
+**Chmurkowiec** — w deszczowy dzień częściej daje plon ★★. Fantazyjne: **Kozirożek** (strąki jak kozie rogi, na
+czubku mruga kózka) i **Humbacza tykwa** (tykwa-humbak z fontanną). Odblokowanie Rangą 3–4 (szklarniowe — poziomem
+szklarni, Lilia — akwarium), a wcześniej czasem u Sowy-podróżniczki Aurory: na jej kramie zawsze jedna torebka nasion
+niezwykłych. Następny etap: R7 — ulubione prezenty, Akademia „Zielnik”, „Jak grać?”; na końcu atlas.
+
 **2026-12-13 — Sowia Farma, R5: 6 nowych roślin szklarni, palmiarni i domu.** Do szklarni: **Marakuja** (gdy
 szklarnia ma 6 × 4 — pnącze z kwiatem-zegarem i fioletowymi owocami), **Kiwi** (od 6 × 6, co 4 dni 3 owoce) i **Mango**
 (od 8 × 6, drzewko z czerwono-żółtymi owocami). Do palmiarni: **Awokado** (co 5 dni 3 owoce). Do domu: **Aloes** (od

@@ -1,7 +1,7 @@
 // Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy,
 // rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
 // Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (R3 — 11 roślin wiosny i zimy, R4 — 10 roślin lata
-// i jesieni, R5 — 6 roślin szklarni, palmiarni i domu).
+// i jesieni, R5 — 6 roślin szklarni, palmiarni i domu, R6 — 8 roślin niezwykłych).
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
@@ -21,6 +21,10 @@
 // - `bonus` — dodatek przy zbiorze: `{ item, chance }` (Kryształowy kwiat — czasem Różowy kryształ, sim/actions.js);
 // - `from` — z jakich nasion roślina wyrasta, gdy nie ma własnych (Kozi kalafior — z nasion Kalafiora; „Wykop” oddaje
 //   nasiono tej rośliny);
+// - `magic` — roślina niezwykła (Analiza 12, etap R6; null — zwykła): `{ kind, colors, silver }` — `glow` (gotowa do
+//   zbioru świeci wieczorem, w deszcz i w szklarni: poświata i iskierki w kolorze `colors[0]`, render/magic.js),
+//   `sparkle` (gotowa migocze iskierkami w kolorach `colors`), `puch` (przy zbiorze odlatują nasionka-sówki),
+//   `deszcz` (w deszczowy dzień szansa na ★★ większa o `silver`, sim/actions.js);
 // - `forms` — formy do zdań „prosi o 1 marchewkę / 2 marchewki / 5 marchewek”;
 // - `look` — wygląd: `shape` z rysunków Sowich Ogrodów (`createPlantShapes`) albo rodzina rysunku Farmy (`family`),
 //   kolory `color` i `accent`; `owl` — styl ulubiony przez gracza („mrugająca sówka jako kwiat”).
@@ -46,6 +50,9 @@ function plant(id, name, place, options) {
     unlock: Object.freeze(options.unlock || { start: true }),
     from: options.from ?? null,
     bonus: options.bonus ? Object.freeze({ ...options.bonus }) : null,
+    magic: options.magic
+      ? Object.freeze({ ...options.magic, colors: Object.freeze([...(options.magic.colors || [])]) })
+      : null,
     forms: Object.freeze(options.forms),
     look: Object.freeze(options.look),
   });
@@ -865,6 +872,125 @@ export const PLANTS = Object.freeze([
     forms: ["sadzonkę Drzewka szczęścia", "sadzonki Drzewka szczęścia", "sadzonek Drzewka szczęścia"],
     look: { family: "drzewko", color: "#5cae6a", accent: "#8a6a52" },
   }),
+
+  // ---------- Analiza 12, etap R6 — rośliny niezwykłe (wymyślone, w stylu Sowiego Świata) ----------
+  // Kategorie jak u zwykłych roślin (zamówienia, prośby, festyny); `magic` — co robią niezwykłego (rozdz. 4.5).
+  flower("swietlikowyDzwonek", "Świetlikowy dzwonek", ["lato", "jesien"], {
+    days: 8,
+    seed: 70,
+    sell: 280,
+    unlock: { rank: 3 },
+    magic: { kind: "glow", colors: ["#ffe58a"] },
+    forms: ["Świetlikowy dzwonek", "Świetlikowe dzwonki", "Świetlikowych dzwonków"],
+    look: { family: "kwiat", color: "#a9b8f0", accent: "#ffe58a" },
+  }),
+  veg("gwiezdnaFasola", "Gwiezdna fasola", ["lato"], {
+    days: 8,
+    regrow: 3,
+    seed: 110,
+    sell: 80,
+    unlock: { rank: 3 },
+    magic: { kind: "glow", colors: ["#fff3a8"] },
+    forms: ["strąk Gwiezdnej fasoli", "strąki Gwiezdnej fasoli", "strąków Gwiezdnej fasoli"],
+    look: { family: "pnacze", color: "#ffd84d", accent: "#5f8fd0" },
+  }),
+  flower("sowiPuchowiec", "Sowi puchowiec", ["wiosna"], {
+    days: 6,
+    seed: 50,
+    sell: 200,
+    unlock: { rank: 3 },
+    magic: { kind: "puch", colors: ["#ffffff", "#c9b8f0"] },
+    forms: ["Sowi puchowiec", "Sowie puchowce", "Sowich puchowców"],
+    look: { family: "kwiat", color: "#fffaf2", accent: "#f4c542" },
+  }),
+  veg("teczowaMarchew", "Tęczowa marchew", ["wiosna", "lato"], {
+    days: 6,
+    seed: 60,
+    sell: 230,
+    root: true,
+    unlock: { rank: 4 },
+    magic: { kind: "sparkle", colors: ["#ff6b8a", "#ffb347", "#ffe066", "#7fd67a", "#6fb8f0", "#b48ce0"] },
+    forms: ["Tęczową marchew", "Tęczowe marchwie", "Tęczowych marchwi"],
+    look: { family: "korzen", color: "#ff9d4d", accent: "#3fae6a" },
+  }),
+  veg("ksiezycowaDynia", "Księżycowa dynia", ["jesien"], {
+    days: 12,
+    seed: 120,
+    sell: 520,
+    unlock: { rank: 4 },
+    magic: { kind: "glow", colors: ["#bfe3ff"] },
+    forms: ["Księżycową dynię", "Księżycowe dynie", "Księżycowych dyń"],
+    look: { family: "dynia", color: "#b8d4f0", accent: "#3f8b3f" },
+  }),
+  flower("szronowaRoza", "Szronowa róża", ["zima"], {
+    days: 9,
+    seed: 80,
+    sell: 330,
+    zimuje: true,
+    unlock: { rank: 4 },
+    magic: { kind: "sparkle", colors: ["#ffffff", "#bfe3ff", "#e6f7ff"] },
+    forms: ["Szronową różę", "Szronowe róże", "Szronowych róż"],
+    look: { family: "krzak", color: "#cfeaff", accent: "#5f9fb0" },
+  }),
+  exotic("chmurkowiec", "Chmurkowiec", "szklarnia", {
+    days: 10,
+    regrow: 4,
+    seed: 180,
+    sell: 105,
+    unlock: { greenhouse: 5 },
+    magic: { kind: "deszcz", silver: 0.3 },
+    forms: ["chmurkę z Chmurkowca", "chmurki z Chmurkowca", "chmurek z Chmurkowca"],
+    look: { family: "krzak", color: "#f4f8ff", accent: "#5cae6a" },
+  }),
+  exotic("lampionowiec", "Lampionowiec", "szklarnia", {
+    days: 12,
+    regrow: 4,
+    seed: 220,
+    sell: 120,
+    unlock: { greenhouse: 6 },
+    magic: { kind: "glow", colors: ["#ffb347"] },
+    forms: ["lampion z Lampionowca", "lampiony z Lampionowca", "lampionów z Lampionowca"],
+    look: { family: "drzewko", color: "#ff9d4d", accent: "#4f8a3c" },
+  }),
+  // Fantazyjne w stylu mieszkańców Sowiego Świata (prośba właściciela z 2026-12-13: „Świecące albo przypominające kozy,
+  // sowy i humbaki”): kozia, sowia i dwie humbacze.
+  veg("kozirozek", "Kozirożek", ["lato", "jesien"], {
+    days: 9,
+    regrow: 3,
+    seed: 100,
+    sell: 75,
+    unlock: { rank: 3 },
+    forms: ["strąk Kozirożka", "strąki Kozirożka", "strąków Kozirożka"],
+    look: { family: "pnacze", color: "#f1e3c0", accent: "#4f8a3c", owl: true },
+  }),
+  flower("sowieOczka", "Sowie oczka", ["jesien", "zima"], {
+    days: 7,
+    seed: 60,
+    sell: 240,
+    zimuje: true,
+    unlock: { rank: 3 },
+    magic: { kind: "glow", colors: ["#ffe066"] },
+    forms: ["gałązkę Sowich oczek", "gałązki Sowich oczek", "gałązek Sowich oczek"],
+    look: { family: "krzak", color: "#ffe066", accent: "#7a5a8a", owl: true },
+  }),
+  veg("humbaczaTykwa", "Humbacza tykwa", ["lato"], {
+    days: 11,
+    seed: 100,
+    sell: 420,
+    unlock: { rank: 4 },
+    forms: ["Humbaczą tykwę", "Humbacze tykwy", "Humbaczych tykw"],
+    look: { family: "dynia", color: "#6f8fb8", accent: "#3f8b3f" },
+  }),
+  exotic("liliaHumbaczka", "Lilia humbaczka", "staw", {
+    days: 12,
+    regrow: 5,
+    seed: 260,
+    sell: 140,
+    unlock: { pond: true },
+    magic: { kind: "glow", colors: ["#9fd8ff"] },
+    forms: ["kwiat Lilii humbaczki", "kwiaty Lilii humbaczki", "kwiatów Lilii humbaczki"],
+    look: { family: "humbakowiec", color: "#ffd0e0", accent: "#4fae7a" },
+  }),
 ]);
 
 const BY_ID = new Map(PLANTS.map((entry) => [entry.id, entry]));
@@ -908,6 +1034,9 @@ export function profitPerDay(entry) {
 }
 
 /** Sprawdzenie katalogu: zwraca listę błędów (pusta — wszystko w porządku). */
+/** Rodzaje roślin niezwykłych (pole `magic.kind`, etap R6). */
+export const MAGIC_KINDS = Object.freeze(["glow", "sparkle", "puch", "deszcz"]);
+
 export function validatePlants(list = PLANTS) {
   const errors = [];
   const ids = new Set();
@@ -933,6 +1062,12 @@ export function validatePlants(list = PLANTS) {
     if (entry.from && !list.some((other) => other.id === entry.from)) errors.push(`${entry.id}: nieznane „from”`);
     if (entry.bonus && !(entry.bonus.chance > 0 && entry.bonus.chance < 1 && entry.bonus.item))
       errors.push(`${entry.id}: zły dodatek przy zbiorze`);
+    if (entry.magic) {
+      const { kind, colors, silver } = entry.magic;
+      if (!MAGIC_KINDS.includes(kind)) errors.push(`${entry.id}: nieznana niezwykłość ${kind}`);
+      else if (kind === "deszcz" ? !(silver > 0 && silver < 1) : !colors.length)
+        errors.push(`${entry.id}: niezwykłość bez koloru albo szansy`);
+    }
     const unlock = entry.unlock;
     const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium", "friend"];
     if (!unlock || Object.keys(unlock).length !== 1 || !known.includes(Object.keys(unlock)[0])) {

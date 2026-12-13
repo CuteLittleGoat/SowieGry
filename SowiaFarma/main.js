@@ -641,6 +641,9 @@ function feedback(result, tile) {
   for (const entry of result.results || [result]) {
     const at = entry.areaId ? areaTileWorld(scene, state, entry.areaId, entry.index) : tile;
     if (at && kind) renderer.burst(kind, at.x, at.y);
+    // Sowi puchowiec (etap R6): po zbiorze odlatują nasionka-sówki.
+    if (at && first.type === "harvest" && plantById(entry.plant)?.magic?.kind === "puch")
+      renderer.burst("puch", at.x, at.y);
   }
   if (kind === "water") play("humbak-plusk", { volume: 0.35, pitch: 1.5 });
   else if (kind === "hoe") play("przekop", { volume: 0.6 });

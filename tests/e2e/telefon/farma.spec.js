@@ -1054,6 +1054,95 @@ test("Sowia Farma: nowe rośliny szklarni, palmiarni i domu (Analiza 12, R5) —
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: rośliny niezwykłe i fantazyjne (Analiza 12, R6) — iskierki, świecenie w deszcz i w szklarni, nasionka-sówki, kram Aurory", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  // Gotowe do zbioru: 5 roślin pola i 4 ogrodu (Ranga 4, szklarnia 6 i akwarium — odblokowane).
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(40);
+    F.setLevel("szklarnia", 6);
+    F.setLevel("akwarium", 1);
+    F.setWeather("slonce");
+    const field = ["gwiezdnaFasola", "teczowaMarchew", "ksiezycowaDynia", "kozirozek", "humbaczaTykwa"];
+    const garden = ["sowiPuchowiec", "swietlikowyDzwonek", "szronowaRoza", "sowieOczka"];
+    const ready = (id) => ({ t: "grzadka", plant: id, age: 20, harvests: 0, sown: 1, wet: 1 });
+    F.state().areas.pole.tiles.forEach((_, index) => F.setTile("pole", index, ready(field[index % field.length])));
+    F.state().areas.ogrod.tiles.forEach((_, index) => F.setTile("ogrod", index, ready(garden[index % garden.length])));
+    const tile = F.areaTile("ogrod", 0);
+    F.focus(tile.x, tile.y + 1);
+    F.settle();
+  });
+  // W słońcu migoczą tylko rośliny „sparkle” (Tęczowa marchew, Szronowa róża); w deszcz świecą też „glow”.
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().magic)).toBeGreaterThan(0);
+  const sunny = await farm(page, () => window.SowiaFarma.renderStats().magic);
+  await farm(page, () => window.SowiaFarma.setWeather("deszcz"));
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().magic)).toBeGreaterThan(sunny);
+  // Zbiór Sowiego puchowca: plon w plecaku i odlatujące nasionka-sówki.
+  const puff = await farm(page, () => window.SowiaFarma.areaTile("ogrod", 0));
+  await clickTile(page, puff.x, puff.y);
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().fluffs)).toBeGreaterThan(0);
+  expect(await farm(page, () => window.SowiaFarma.state().bag["plon:sowiPuchowiec"])).toBeGreaterThan(0);
+  // Szklarnia z Chmurkowcem i Lampionowcem, w stawie Lilia humbaczka — we wnętrzu świecą zawsze.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.state().areas.szklarnia.tiles.forEach((_, index) =>
+      F.setTile("szklarnia", index, { t: "stol", plant: index % 2 ? "chmurkowiec" : "lampionowiec", age: 20, wet: 1 }),
+    );
+    F.state().areas.staw.slots.forEach((_, index) => F.setTile("staw", index, { plant: "liliaHumbaczka", age: 20 }));
+    F.setWeather("slonce");
+    F.enter("szklarnia");
+    F.settle();
+  });
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().magic)).toBeGreaterThan(0);
+  // Ikonki plonów w plecaku.
+  const crops = ["teczowaMarchew", "ksiezycowaDynia", "kozirozek", "sowieOczka", "humbaczaTykwa", "liliaHumbaczka"];
+  await farm(page, (ids) => ids.forEach((id) => window.SowiaFarma.give(`plon:${id}`, 1)), crops);
+  await page.locator("[data-bag]").click();
+  for (const id of crops) await expect(sheet.locator(`[data-item="plon:${id}"] .farma-pic img`)).toBeVisible();
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  // Kram Aurory: dwie torebki nasion szklarni i jedna torebka nasion niezwykłych.
+  const visits = await farm(page, () => window.SowiaFarma.visits(3, 120));
+  const aurora = visits.find((visit) => visit.who === "aurora");
+  expect(aurora).toBeTruthy();
+  await farm(
+    page,
+    (day) => {
+      const F = window.SowiaFarma;
+      F.setDay(day);
+      F.enter("miasto");
+    },
+    aurora.from,
+  );
+  const kram = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "kram"));
+  await farm(page, ([x]) => window.SowiaFarma.focus(x, 6), [kram.x + 1]);
+  await clickTile(page, kram.x + 1, kram.y + 1);
+  const stall = sheet.locator('.farma-kram[data-kram="aurora"]');
+  await expect(stall.locator(".farma-talk-bubble")).toContainText("to nasiona niezwykłe!");
+  const seeds = await stall
+    .locator('[data-kram-offer^="nasiona:"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.dataset.kramOffer.split(":")[1]));
+  expect(seeds).toHaveLength(3);
+  expect([
+    "swietlikowyDzwonek",
+    "gwiezdnaFasola",
+    "sowiPuchowiec",
+    "teczowaMarchew",
+    "ksiezycowaDynia",
+    "szronowaRoza",
+    "chmurkowiec",
+    "lampionowiec",
+    "kozirozek",
+    "sowieOczka",
+    "humbaczaTykwa",
+    "liliaHumbaczka",
+  ]).toContain(seeds[2]);
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {

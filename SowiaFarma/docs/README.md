@@ -175,6 +175,21 @@ kwiaty w skrzynkach.
   - **do palmiarni** — Awokado (co 5 dni 3 owoce; nasiona w grupie „Do palmiarni”);
   - **do domu** — Aloes (od Rangi 2) i Drzewko szczęścia (od Rangi 3): sadzonki kupisz w Kwiaciarni Płomykówki,
     a dorosła roślina w doniczce daje nowe sadzonki.
+- **Rośliny niezwykłe i fantazyjne** (od 13 grudnia 2026):
+  - **świecące** — Świetlikowy dzwonek (ogród, lato i jesień — w dzwonkach siedzą świetliki), Gwiezdna fasola (pole,
+    lato — strąki-gwiazdki, odrasta), Księżycowa dynia (pole, jesień — srebrzysta, z sierpem księżyca), Sowie oczka
+    (ogród, jesień i zima — spomiędzy liści mrugają sowie oczka), Lampionowiec (szklarnia od 8 × 8 — owoce-lampiony)
+    i Lilia humbaczka (staw w akwarium — z lilii wynurza się ogon humbaka). Gotowe do zbioru świecą **wieczorem, w deszcz
+    i w burzę**, a w szklarni zawsze;
+  - **migoczące** — Tęczowa marchew (pole, wiosna i lato — korzeń w tęczowe paski) i Szronowa róża (ogród, zima —
+    lodowe płatki);
+  - **Sowi puchowiec** (ogród, wiosna) — dmuchawiec z buźką sówki; przy zbiorze odlatują **nasionka-sówki**;
+  - **Chmurkowiec** (szklarnia od 8 × 6) — puchate chmurki-owoce; w deszczowy dzień częściej dają plon ★★;
+  - **Kozirożek** (pole, lato i jesień — strąki jak kozie rogi, na czubku mruga kózka; odrasta) i **Humbacza tykwa**
+    (pole, lato — tykwa w kształcie humbaka z fontanną);
+  - nasiona są w Kozim Sklepiku od Rangi Miasteczka 3 albo 4 (szklarniowe — od większej szklarni, Lilia — gdy masz
+    akwarium), a wcześniej czasem u **Sowy-podróżniczki Aurory** — na jej kramie zawsze jest jedna torebka nasion
+    niezwykłych.
 - **Pory roku** (po 28 dni — od 2 grudnia 2026 dwa razy dłuższe): wiosna, lato, jesień, zima. Który jest dzień i kiedy
   zmieni się pora roku, pokazuje **kalendarz na ścianie w domu** (stuknij go). Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
   porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop” albo motyka na pasku → stuknij roślinę) i posadzić w szklarni.
@@ -623,7 +638,8 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   - **Borsuk Bazyli** — **słoik miodu** (świetny prezent — lubią go wszyscy; można go też sprzedać na targu) i nasiona
     kwiatów na tę porę roku, także takich, których Kozi Sklepik jeszcze nie sprzedaje;
   - **Sowa-podróżniczka Aurora** — rzadkie nasiona z dalekich krajów do **szklarni** (najpierw te, których jeszcze nie
-    kupisz w Sowiogrodzie);
+    kupisz w Sowiogrodzie) i zawsze jedna torebka nasion **roślin niezwykłych** (świecących, migoczących, kozich,
+    sowich albo humbaczych);
   - **Świerszcz Fryderyk** — **koncert na polu** (raz na wizytę): zagra rosnącym roślinom na polu i w ogrodzie, a one
     najbliższej podlanej nocy urosną o dzień szybciej;
   - **Sroka Gabrysia** — **kupuje** od Ciebie kryształy i zamkowe skarby drożej niż Flora i targ („Sprzedaj” albo

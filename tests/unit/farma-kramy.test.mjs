@@ -51,6 +51,9 @@ test("P5b-1 katalog kramów: każdy gość ma kram, towar istnieje w grze, dymki
   }
   for (const id of STALLS.bazyli.seeds) assert.equal(plantById(id).category, "kwiat", id);
   for (const id of STALLS.aurora.plants) assert.equal(plantById(id).place, "szklarnia", id);
+  // Etap R6: nasiona roślin niezwykłych i fantazyjnych (wszystkie z `magic` albo kozie / sowie / humbacze).
+  assert.equal(STALLS.aurora.magic.length, 12);
+  for (const id of STALLS.aurora.magic) assert.ok(plantById(id), id);
   // Miód: specjalny przedmiot (plecak — „Specjalne”), prezent lubiany przez wszystkich, sprzedaż na targu.
   assert.equal(SPECIALS.miod.name, "Słoik miodu");
   assert.equal(itemInfo("miod").name, "Słoik miodu");
@@ -138,20 +141,22 @@ test("P5b-1 pełny plecak i normalizacja zapisu `kram`", () => {
   assert.equal(defaultState("z").kram, null);
 });
 
-test("P5b-1 Aurora: nasiona szklarni, najpierw tych, których Kozi Sklepik jeszcze nie ma (cena × 1,5)", () => {
+test("P5b-1 Aurora: nasiona szklarni, najpierw tych, których Kozi Sklepik jeszcze nie ma (cena × 1,5); od R6 i jedna torebka roślin niezwykłych", () => {
   const { state } = atVisit("aurora");
   const offers = goodsOn(state);
-  assert.equal(offers.length, STALLS.aurora.pick);
+  assert.equal(offers.length, STALLS.aurora.pick + STALLS.aurora.magicPick);
+  const ids = offers.map((offer) => offer.key.split(":")[1]);
+  assert.ok(ids.slice(0, STALLS.aurora.pick).every((id) => STALLS.aurora.plants.includes(id)));
+  assert.ok(STALLS.aurora.magic.includes(ids.at(-1)));
   for (const offer of offers) {
     const plant = plantById(offer.key.split(":")[1]);
-    assert.equal(plant.place, "szklarnia");
     assert.ok(!state.town.unlocked.includes(plant.id), "jeszcze nie w sklepie");
     assert.equal(offer.price, Math.round((plant.seed * STALLS.aurora.markup) / 5) * 5);
     assert.equal(offer.stock, STALLS.aurora.stock);
   }
-  // Gdy wszystko odblokowane — dowolne nasiona szklarni.
-  state.town.unlocked.push(...STALLS.aurora.plants);
-  assert.equal(goodsOn(state).length, STALLS.aurora.pick);
+  // Gdy wszystko odblokowane — dowolne nasiona szklarni i dowolne niezwykłe.
+  state.town.unlocked.push(...STALLS.aurora.plants, ...STALLS.aurora.magic);
+  assert.equal(goodsOn(state).length, STALLS.aurora.pick + STALLS.aurora.magicPick);
 });
 
 test("P5b-1 koncert Fryderyka: raz na wizytę, rosnące rośliny pola i ogrodu dostają +1 dzień wzrostu", () => {
