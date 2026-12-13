@@ -167,7 +167,7 @@ function plantItems(plant, where) {
 export const SECTION = {
   id: "farma-rosliny",
   title: "Sowia Farma — rośliny",
-  range: [10200, 10699],
+  range: [10200, 10999],
   note: "Każda roślina: 5 etapów wzrostu (0 — nasionko … 4 — gotowa), ikona nasion albo sadzonki i ikona plonu. Na wczesnych etapach wiele roślin ma w grze ten sam rysunek — wtedy jest jedna karta „wspólny rysunek” z listą roślin (zmiana tej grafiki zmienia wszystkie te rośliny). Kilka dojrzałych roślin stoi też w doniczkach na półce w Dziupli.",
   groups: PLACES.map(([place, title, where]) => ({
     title,
