@@ -510,6 +510,12 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko”, złota konewka, Hamak-chmurka, dzwoneczki,
     Kokosowa palemka i Kryształowy kwiat zostają na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
+- **Listki do Sowiego Drzewka** (wkrótce) — za każdy próg przyjaźni (2, 4, 6, 8 i 10 kwiatków) u każdej osoby — także
+  u kózek i wędrownych gości — Sówka dostaje **listek**. Listki rozwiną **Sowie Drzewko**: drzewko w doniczce
+  w Sowim Domu, którego pąki dają Sówce drobne ułatwienia na wyprawach (np. pół serduszka więcej, mocniejsze ciosy,
+  tańszy Kret Wiesław) i na farmie (np. pojemniejsza konewka). Drzewko stanie w domu w następnej aktualizacji, ale
+  listki liczą się już teraz — także za przyjaźnie sprzed tej zmiany — i nigdy nie przepadają, nawet gdy przyjaźń
+  spadnie. Drzewko będzie można w każdej chwili przesadzić za darmo (wszystkie listki wracają).
 
 ## Wędrowni goście
 

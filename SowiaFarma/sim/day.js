@@ -13,6 +13,7 @@ import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, WATERING_WEATHER, calendarOf, s
 import { sprinklerCells } from "../data/items.js";
 import { LETTERS } from "../data/letters.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
+import { farmBoosts } from "../data/tree.js";
 import { SUNNY_BONUS } from "../data/upgrades.js";
 import { coords, indexAt, syncAreas, tilesOf } from "./areas.js";
 import { countOf, deliver } from "./bag.js";
@@ -184,12 +185,16 @@ export function morning(state, { cozy = false, first = false } = {}) {
   return events;
 }
 
-/** Wiatr: 1–2 dzikie nasiona kwiatów tej pory roku na skraju farmy (do zebrania). */
+/**
+ * Wiatr: 1–2 dzikie nasiona kwiatów tej pory roku na skraju farmy (do zebrania); Sowie Drzewko (P7) — „Wietrzna
+ * gałązka” z Gałązki Farmy: o 1 więcej.
+ */
 function windSeeds(state, rng) {
   const season = seasonOf(state.day);
   const flowers = PLANTS.filter((entry) => entry.place === "ogrod" && entry.unlock.start && inSeason(entry, season));
   if (!flowers.length) return [];
-  return Array.from({ length: rng.int(1, 2) }, () => ({ key: seedKey(rng.pick(flowers)), count: rng.int(1, 3) }));
+  const length = rng.int(1, 2) + farmBoosts(state).wind;
+  return Array.from({ length }, () => ({ key: seedKey(rng.pick(flowers)), count: rng.int(1, 3) }));
 }
 
 /**

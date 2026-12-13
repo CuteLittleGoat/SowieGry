@@ -20,6 +20,7 @@ import {
   toolArea,
 } from "../data/items.js";
 import { SURPRISES, cropKey, inSeason, plantById, seedKey } from "../data/plants.js";
+import { farmBoosts } from "../data/tree.js";
 import { coords, indexAt, isPlantable, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
 import { grantMineItem } from "./mine.js";
@@ -29,8 +30,14 @@ const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
 
 // ---------- Konewka ----------
 
-/** Pojemność konewki według poziomu (Infinity — tęczowa, bez dna). */
-export const canCapacity = (state) => CAN_CAPACITY[Math.min(CAN_CAPACITY.length - 1, state.levels.konewka || 0)];
+/**
+ * Pojemność konewki według poziomu (Infinity — tęczowa, bez dna); Sowie Drzewko (P7) — „Pojemna konewka” z Gałązki
+ * Farmy: +5 porcji.
+ */
+export const canCapacity = (state) => {
+  const base = CAN_CAPACITY[Math.min(CAN_CAPACITY.length - 1, state.levels.konewka || 0)];
+  return base === Infinity ? Infinity : base + farmBoosts(state).can;
+};
 
 /** Ile wody w konewce (Infinity dla tęczowej). */
 export const waterLeft = (state) => (canCapacity(state) === Infinity ? Infinity : state.can);

@@ -9,10 +9,11 @@ import { PLANTS, plantById } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
-import { friendsSummary, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
+import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeAdventure } from "./sim/mine.js";
 import { rank } from "./sim/economy.js";
+import { normalizeTree } from "./sim/tree.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
@@ -93,6 +94,8 @@ export function defaultState(seed = newSeed()) {
     friends: {},
     // Kram wędrownego gościa (etap P5b-1): co Sówka kupiła w bieżącej wizycie — sim/kram.js; null — jeszcze nic.
     kram: null,
+    // Sowie Drzewko (etap P7, Analiza 9, rozdz. 10.6): rozwinięte pąki w kolejności rozwijania — sim/tree.js.
+    tree: { buds: [] },
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -257,6 +260,7 @@ export function loadState(input) {
     fossils: strings(raw.fossils),
     friends: normalizeFriends(raw.friends, day),
     kram: normalizeKram(raw.kram),
+    tree: { buds: [] },
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,
@@ -272,6 +276,8 @@ export function loadState(input) {
   syncAreas(state);
   // Ozdoby z wyjątkowych nagród przyjaźni (P4b-2b), które zginęły z posiadanych, wracają.
   restoreUniqueDecor(state);
+  // Drzewko po przyjaźniach: nie wyda więcej listków, niż przyszło z progów przyjaźni.
+  state.tree = normalizeTree(raw.tree, leavesOf(state));
   return state;
 }
 

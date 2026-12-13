@@ -39,6 +39,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P5c-1  | przyjaźnie — nagrody gości za 4 / 6 / 8 kwiatków: zniżka 10% na kramie (u Gabrysi skup o 10% drożej), gość odkłada ozdobę ze swojego kramu (stoi od razu), wizyty „na dodatek” — jeden dzień w dłuższej przerwie; listy, Poranek, kalendarz, księga — rozdz. 9ze                                                                                                                                  | ✅ 2026-12-07                           |
 | P5c-2  | przyjaźnie — wyjątkowe ozdoby gości za 10 kwiatków (tylko z listu, w nowych miejscach): Wózek Kreta z kryształami, Złoty ul-domek z pszczołami, Balon podróżniczki nad farmą, Pozytywka z tańczącą sówką (chatka, +3), Błyszczące gniazdo sroki — rozdz. 9zf                                                                                                                                      | ✅ 2026-12-08                           |
 | P6     | przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”: metryki `farmaFriends` / `farmaTown` / `farmaPetals` / `farmaGifts` / `farmaBells`, zadanie dnia „Daj prezent dwóm przyjaciołom”, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka (ikonki SVG), Rekordy, 2 zdjęcia Galerii, zawieszka z dzwoneczkami w Dziupli, 10. karta „Przyjaciele i prezenty” — rozdz. 9zg    | ✅ 2026-12-08                           |
+| P7     | Sowie Drzewko — logika: 7 gałęzi i 28 pąków (`data/tree.js`), listki z progów przyjaźni (17 osób × 5), rozwijanie w kolejności gałęzi, pąki specjalne za przyjaźń, przesadzenie za darmo, wzmocnienia wyprawy w `heroStats` (konary tylko swojej klasy) i farmy, zapis `tree`, tryb „drzewko” symulatora; bez interfejsu (P8) — rozdz. 9zh                                                        | ✅ 2026-12-08                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -1524,7 +1525,7 @@ choices } | null, cleared: { rocks: [], foes: [], chests: [], pickups: [] }, loa
   u Czarodziejki), rzecz musi być (`brak-przedmiotu`); `id = null` zdejmuje (broń → startowa).
 - `chooseClass(state, cls)` → `{ ok, outfit }` (strój klasy — K3 rysuje go od razu na Sówce).
 - `packaPower(mine, cls)` = najlepsza moc zwykłej broni tej klasy w Skrzyni (`forgedPower`, min. 1) × 3 (rozdz. 9k).
-- `heroStats(mine, cls, loadout, sparks)` → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
+- `heroStats(mine, cls, loadout, sparks, buds)` (`buds` — pąki Sowiego Drzewka, od P7 — rozdz. 9zh.3) → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
 × mnożnik klasy × (Siła ? 1,2 : 1), range, pull (Długi bicz → 4), pierce, block, stars (6 + Księga), cooldown: (1 −
 strój) × (Świeży oddech ? 0,8 : 1), loot: mnożnik klasy + kamizelka, chest: mnożnik klasy + (Szczęście ? 0,25 : 0),
 light: 3 + broń + druga ręka + (Sowie oczy ? 2 : 0), speed: 1 + Piórko + (Lekkie skrzydła ? 0,2 : 0), noSleep, goat,
@@ -1853,7 +1854,7 @@ sił odlatuje w chmurce pyłku (łupy: `shooFoe`). Boss, obrona kózki, kupiec i
 - `createCombat(level, stats, { cozy })` — ćmy poziomu bez przepędzonych: `{ index, kind, x, y (środek kafelka), homeX,
 homeY, hp = max = foeHp(kind, poziom, cozy), state: "idle" (złota ćma — "flee"), t, cd (0,6–1,6 s), blink, phase,
 facing, gone, life (złota ćma — 20 s), wx, wy }` z `createRng(<klucz poziomu>:walka)`; walka: `{ foes, stars: [],
-time, target: −1, attackCd, abilityCd, nosek, invuln, slow, firstHitFree (Iskierka „Twarda skorupka”), cozy, level }`.
+time, target: −1, attackCd, abilityCd, nosek (od P7 liczba użyć „raz na poziom”, start 0), invuln, slow, firstHitFree (Iskierka „Twarda skorupka”), cozy, level }`.
 - `stepCombat(combat, dt, owl { x, y, facing }, { isFloor })` → zdarzenia. Każda ćma: pająk — wędruje między losowymi
   punktami (±1,5 od domu, 0,6 × szybkość); złota ćma — ucieka od Sówki (zygzak), po 20 s `escaped`; `idle` — krąży
   wokół domu (0,35 × 0,25, pół szybkości), Sówka bliżej niż `aggro` → `chase`; `chase` — ćma cienia co 4 s przeskakuje
@@ -1868,7 +1869,8 @@ time, target: −1, attackCd, abilityCd, nosek, invuln, slow, firstHitFree (Iski
 - `owlAttack(combat, index, owl, stats)` → `brak` / `odnowienie` / `daleko` albo `{ ok, events }`: zasięg ≥ 4 —
   gwiazdka (`ranged: true`, obrażenia `stats.damage`, `pierce`, `bounce`, zasięg + 1); inaczej od razu; `pierce` > 1 —
   druga ćma do 1,5 kafelka za pierwszą. Pancerna od gwiazdek — połowa.
-- `useAbility(combat, owl, stats)` — Huragan skrzydeł: obrażenia ×2 ćmom w promieniu 1,5; Gwiezdny deszcz: `stats.stars`
+- `useAbility(combat, owl, stats)` — Huragan skrzydeł: obrażenia ×2 ćmom w promieniu 1,5 (+ `stats.radius` — pąk
+  „Szeroki huragan”, P7); Gwiezdny deszcz: `stats.stars`
   trafień w ćmy (bez pająków) do 6 kafelków, najbliższe pierwsze (po kolei, w kółko); odnowienie `cooldown × stats.cooldown`;
   Nosek do skarbów — raz na poziom (`nosek`). `abilityLeft` — sekundy (Nosek użyty — Infinity).
 
@@ -2430,7 +2432,7 @@ hełmy klas, Wagonik-rakieta) doszedł 2026-12-06 — rozdz. 9q.
 - `owlAttack`: z dystansu, gdy `stats.ranged` (bez tego pola — jak dawniej `range ≥ 4`); pocisk ma `look`
   (`stats.shot` albo `"rozdzka"`) i `spin` (obrót, +14 rad/s).
 - **`useAbility(combat, owl, stats, { isFloor, chests })`**: `perLevel` (Nosek, Abordaż) — raz na poziom
-  (`combat.nosek`), Abordaż bez skrzynek (`chests ≤ 0`) → `bez-skrzynek` (nie zużywa); zdarzenie `{ type: id }`
+  (`combat.nosek` — od P7 licznik użyć, do `stats.perLevel` razy, rozdz. 9zh.3), Abordaż bez skrzynek (`chests ≤ 0`) → `bez-skrzynek` (nie zużywa); zdarzenie `{ type: id }`
   („nosek” / „abordaz”). **Orbita**: `orbit = 0.9`, `invuln ≥ 1.2`; każdy przeciwnik w promieniu 2,5 (boss + 1,1) dostaje
   `damage × 1.5`; zwykli (nie boss) przerywają świecenie, `cd ≥ 1.1` i odlatują od Sówki o 2 kafelki w 8 krokach
   (zatrzymuje ich ściana — `isFloor`); zdarzenie `orbit`. **Deszczyk**: `rain = 1.4`; w promieniu 3,5 (boss + 1,1)
@@ -5393,6 +5395,178 @@ idzie w podsumowaniu (`summaryOf` → `profil.records.farma`) i w zdarzeniu post
   `menu.spec.js` (24 osiągnięcia, ikonki SVG nowych osiągnięć 12–32 px, 20 demonstracji gestów — 7 w Farmie, karta
   „Przyjaciele i prezenty”).
 
+## 9zh. Sowie Drzewko — logika (etap P7 etapu 3, 2026-12-08)
+
+Analiza 9, rozdz. 10.6 i 10.9 (P7). Drzewko rozwoju Sówki za **listki przyjaźni**: logika, zapis i wzmocnienia
+wyprawy oraz farmy. **Bez interfejsu** — drzewko w Sowim Domu, arkusz, przycisk w Przedsionku i listy z listkami to
+etap P8; do tego czasu `state.tree.buds` jest w grze zawsze puste (pąków nie da się rozwinąć), więc rozgrywka się nie
+zmienia, a puste drzewko można bezpiecznie zapisywać w bazie.
+
+### 9zh.1. Dane (`data/tree.js` — nowy plik, bez importów)
+
+- **`BRANCHES`** (kolejność = `BRANCH_IDS`): `korzenie` „Korzenie — Wytrwałość” (`keeper: "klementyna"`), `pien`
+  „Pień — Walka” (`bogna`), `wojowniczka` „Konar Wojowniczki” (`cls: "wojowniczka"`), `czarodziejka` „Konar
+  Czarodziejki”, `poszukiwaczka` „Konar Poszukiwaczki skarbów”, `korona` „Korona — Skarby” (`henio`), `farma` „Gałązka
+  Farmy” (`flora`). `keeper` — opiekun z Sowiogrodu (podpowiedzi w arkuszu — P8), `cls` — konar działa tylko tą klasą.
+- **`BUDS`** — 28 pąków `bud(id, branch, name, text, cost, effect, extra)` → zamrożony obiekt `{ id, branch, name, text,
+cost, effect, requires: null, friend: null, …extra }`. `cost` — listki (1–4), `requires` — pąk, który musi być już
+  rozwinięty (zawsze z tej samej gałęzi i wcześniej w `BUD_IDS`), `friend` — `[osoba, kwiatki]` (pąk specjalny):
+
+| id                   | gałąź         | nazwa               | listki | efekt            | warunek              | tekst                                                          |
+| -------------------- | ------------- | ------------------- | ------ | ---------------- | -------------------- | -------------------------------------------------------------- |
+| `korzenie-1`         | korzenie      | Mocne korzenie      | 1      | `hp 1`           | —                    | +½ serduszka na wyprawach.                                     |
+| `korzenie-2`         | korzenie      | Głębokie korzenie   | 2      | `hp 1`           | po `korzenie-1`      | Jeszcze +½ serduszka.                                          |
+| `korzenie-3`         | korzenie      | Najgłębsze korzenie | 3      | `hp 1`           | po `korzenie-2`      | Jeszcze +½ serduszka.                                          |
+| `korzenie-mikstura`  | korzenie      | Ziołowa mikstura    | 2      | `potion 1`       | po `korzenie-1`      | Mikstury leczą o ½ serduszka więcej.                           |
+| `korzenie-kieszonki` | korzenie      | Pewne kieszonki     | 3      | `keep 0.15`      | po `korzenie-2`      | Po omdleniu zostaje więcej łupów (65% zamiast połowy).         |
+| `kozi-spryt`         | korzenie      | Kozi spryt          | 2      | `goat 2`         | 10 kwiatków u Tarczy | Kózka w wydarzeniu z pająkami ma +1 serduszko.                 |
+| `pien-1`             | pien          | Silny pień          | 1      | `damage 0.1`     | —                    | Obrażenia +10%.                                                |
+| `pien-2`             | pien          | Gruby pień          | 2      | `damage 0.1`     | po `pien-1`          | Obrażenia jeszcze +10%.                                        |
+| `pien-3`             | pien          | Dębowy pień         | 3      | `damage 0.1`     | po `pien-2`          | Obrażenia jeszcze +10%.                                        |
+| `pien-oddech`        | pien          | Spokojny oddech     | 2      | `cooldown 0.1`   | po `pien-1`          | Umiejętność odnawia się o 10% szybciej.                        |
+| `pien-skrzydla`      | pien          | Zwinne skrzydła     | 2      | `speed 0.1`      | po `pien-1`          | Szybszy lot — łatwiej uciec przed świecącą ćmą.                |
+| `lekcja-bogny`       | pien          | Lekcja Bogny        | 2      | `damage 0.1`     | 6 kwiatków u Bogny   | Obrażenia jeszcze +10% — kozie sztuczki z Kuźni.               |
+| `woj-skorupka`       | wojowniczka   | Twarda skorupka     | 3      | `firstHitFree 1` | —                    | Pierwszy cios na każdym poziomie nie boli.                     |
+| `woj-serce`          | wojowniczka   | Lwie serce          | 2      | `hp 1`           | —                    | +½ serduszka Wojowniczce.                                      |
+| `woj-huragan`        | wojowniczka   | Szeroki huragan     | 2      | `radius 0.5`     | —                    | Huragan skrzydeł sięga o pół kafelka dalej.                    |
+| `czar-odbicie`       | czarodziejka  | Odbita gwiazdka     | 3      | `bounce 1`       | —                    | Gwiazdka odbija się raz od ściany.                             |
+| `czar-gwiazdki`      | czarodziejka  | Gęsty deszcz        | 2      | `stars 1`        | —                    | Gwiezdny deszcz ma o 1 gwiazdkę więcej.                        |
+| `czar-zasieg`        | czarodziejka  | Daleki błysk        | 2      | `range 1`        | —                    | Różdżka sięga o 1 kafelek dalej.                               |
+| `posz-bicz`          | poszukiwaczka | Długi bicz          | 3      | `pull 4`         | —                    | Bicz przyciąga łupy z 4 kafelków.                              |
+| `posz-nosek`         | poszukiwaczka | Czuły nosek         | 3      | `perLevel 1`     | —                    | Nosek do skarbów działa dwa razy na poziom.                    |
+| `posz-kieszen`       | poszukiwaczka | Kieszeń na skarby   | 2      | `loot 0.1`       | —                    | Łupy z wyprawy +10%.                                           |
+| `korona-ruda`        | korona        | Bogate żyły         | 2      | `ore 1`          | —                    | Kamienie z rudą dają +1 rudy.                                  |
+| `korona-skrzynki`    | korona        | Szczęśliwa korona   | 2      | `chest 0.15`     | po `korona-ruda`     | Częściej skrzynki na poziomach.                                |
+| `korona-kret`        | korona        | Znajomy Kreta       | 2      | `merchant 0.2`   | po `korona-ruda`     | Kret Wiesław w kopalni sprzedaje o 20% taniej.                 |
+| `korona-iskierka`    | korona        | Czwarta Iskierka    | 4      | `sparks 1`       | po `korona-skrzynki` | Przy Iskierkach wyprawy wybierasz z czterech zamiast z trzech. |
+| `farma-konewka`      | farma         | Pojemna konewka     | 1      | `can 5`          | —                    | Konewka mieści o 5 porcji wody więcej.                         |
+| `farma-skrzynka`     | farma         | Uczciwa skrzynka    | 2      | `box 0.03`       | po `farma-konewka`   | Skrzynka sprzedaży płaci o 3% więcej.                          |
+| `farma-nasiona`      | farma         | Wietrzna gałązka    | 2      | `wind 1`         | po `farma-konewka`   | Przy wietrze o 1 dzikie nasiono więcej.                        |
+
+- **`TREE_LIMITS`** — sufity wzmocnień (całe drzewko jednej klasy ich nie przekracza, a każdy osiąga któraś klasa —
+  test): `hp 4` (połówki serduszka), `damage 0.4`, `potion 1`, `keep 0.15`, `goat 2`, `cooldown 0.1`, `speed 0.1`,
+  `firstHitFree 1`, `bounce 1`, `radius 0.5`, `stars 1`, `range 1`, `pull 4`, `perLevel 1`, `loot 0.1`, `ore 1`,
+  `chest 0.15`, `merchant 0.2`, `sparks 1`, `can 5`, `box 0.03`, `wind 1`.
+- **`budWorksFor(id, cls)`** — pąk istnieje, a jego gałąź nie ma `cls` albo ma tę klasę (`cls = null` — tylko pąki
+  bez konaru klasy, np. na farmie).
+- **`treeBoosts(buds = [], cls = null)`** → obiekt z wszystkimi kluczami `TREE_LIMITS` (zera), do którego dodaje
+  efekty pąków z listy (bez powtórek, nieznane i niedziałające tą klasą pomijane); `pull` — największy, nie suma.
+- **`farmBoosts(state)`** = `treeBoosts(state?.tree?.buds, null)` — wzmocnienia farmy (z tego modułu korzystają
+  `sim/actions.js`, `sim/economy.js` i `sim/day.js` — bez krążenia importów przez `sim/tree.js`).
+- **`TREE_COST`** = suma kosztów wszystkich pąków = **62** listki (gałęzie: korzenie 13, pień 12, konary 7 / 7 / 8,
+  korona 10, farma 5). Listków jest najwyżej **85** (17 osób — 7 mieszkańców, 5 kózek, 5 gości — × 5 progów), więc
+  starcza na całe drzewko i jeszcze zostaje.
+
+### 9zh.2. Logika (`sim/tree.js` — nowy plik)
+
+Importy: `BUDS`, `treeBoosts` (`data/tree.js`), `bestFlowersOf`, `leavesOf` (`sim/friends.js`), `mineOf`
+(`sim/mine.js`). Stan: **`state.tree = { buds: [id, …] }`** — pąki w kolejności rozwijania.
+
+- `spentOf(buds)` — suma kosztów pąków z listy (nieznane = 0).
+- **`normalizeTree(raw, leaves = Infinity)`** → `{ buds }`: tylko teksty, bez powtórek (`strings`), tylko znane pąki,
+  których `requires` stoi **wcześniej** na liście; gdy `spentOf > leaves` (zapis z innego urządzenia, zmiana cen) —
+  zdejmuje ostatni pąk i wszystkie pąki, które go wymagają, aż koszt się zmieści.
+- `treeOf(state)` — drzewko stanu (tworzy `{ buds: [] }`, gdy brak albo `buds` nie jest tablicą).
+- **`treeLeaves(state)`** → `{ total: leavesOf(state), spent, free: max(0, total − spent) }`. `leavesOf` (P1) liczy
+  progi 2 / 4 / 6 / 8 / 10 z **najlepszej** przyjaźni (`bestFlowersOf`) każdej z 17 osób — spadek przyjaźni (P4c) nie
+  zabiera listków.
+- **`canOpenBud(state, id)`** → `{ ok: true }` albo `{ ok: false, reason }` w kolejności: `nie-ma` (nieznany pąk),
+  `juz` (już rozwinięty), `w-wyprawie` (`mineOf(state).run` — drzewko zmienia się tylko poza wyprawą), `najpierw`
+  (+ `requires`), `przyjazn` (+ `friend` — za mało kwiatków u osoby, `bestFlowersOf`), `malo-listkow` (`free < cost`).
+- **`openBud(state, id)`** → wynik `canOpenBud` albo `{ ok: true, id, free }` (pąk dopisany na koniec listy).
+- **`replantTree(state)`** — przesadzenie za darmo: w wyprawie `{ ok: false, reason: "w-wyprawie" }`, inaczej
+  `buds = []` → `{ ok: true, returned: koszt zdjętych pąków, free }`.
+- `classBoosts(state, cls)` = `treeBoosts(state.tree?.buds, cls)` — podgląd wzmocnień klasy (Przedsionek — P8).
+
+### 9zh.3. Wzmocnienia wyprawy (`sim/mine.js`, `sim/combat.js`)
+
+- `sim/mine.js` importuje `BUDS`, `budWorksFor`, `treeBoosts` z `data/tree.js`; pomocnik **`runBuds(state, cls)`** =
+  pąki drzewka (znane, bez powtórek) działające klasą `cls`.
+- **`heroStats(mine, cls, loadout, sparks = [], buds = [])`** — piąty argument; `tree = treeBoosts(buds, cls)`:
+  `maxHp + tree.hp`; `damage = moc × klasa × (Siła ? 1,2 : 1) × (1 + tree.damage) + Kowadełko`; `range + tree.range`
+  tylko przy broni `rozdzka`; `pull = max(Długi bicz ? 4 : weapon.pull, tree.pull)` (tylko broń z `pull`);
+  `stars + tree.stars`; `cooldown × (1 − tree.cooldown)`; `loot + tree.loot`; `chest + tree.chest`;
+  `speed + tree.speed`; `goat = amulet.goat + tree.goat`; `potionBonus + tree.potion`; `oreBonus + tree.ore`;
+  `firstHitFree` / `bounce` — Iskierka **albo** pąk. Nowe pola: **`radius`** (= `tree.radius`), **`perLevel`**
+  (= 1 + `tree.perLevel`), **`keep`**, **`merchant`**, **`sparkChoices`** (= `SPARK_CHOICES + tree.sparks`).
+- **`startRun`**: `buds = runBuds(state, cls)`, `heroStats(…, [], buds)` (zejście z pełnymi serduszkami razem
+  z pąkami), wyprawa zapisuje **`run.tree = buds`** — ustawienie z chwili zejścia (drzewka i tak nie da się zmienić
+  w wyprawie). `runStats` podaje `run.tree` do `heroStats`; `normalizeRun` — `tree: strings(raw.tree)` tylko znane
+  pąki.
+- **`finishRun`** — omdlenie (bez Trybu Przytulnego): `keep = min(1, (kózka-pomocnica ? GOAT.helperKeep :
+FAINT_KEEP) + runStats.keep)` — z „Pewnymi kieszonkami” 65% łupów zamiast połowy.
+- **`merchantOffers`** — `discount = 1 − runStats.merchant`; `price = max(1, round(offer.price × discount))`;
+  powód `za-malo-dziupakow` liczony najpierw od ceny katalogowej, a gdy Dziupaków starcza na cenę po zniżce — znika.
+  `buyFromMerchant` pobiera `offer.price` (już po zniżce).
+- **`sparkChoices`** — bez Iskierek, które już daje drzewko (`tarcza` przy `firstHitFree`, `odbicie` przy `bounce`,
+  `lasso` przy `pull ≥ 4`), `slice(0, SPARK_CHOICES + tree.sparks)` — z „Czwartą Iskierką” cztery do wyboru.
+- **`sim/combat.js`**: `combat.nosek` to teraz **licznik** użyć umiejętności „raz na poziom” (start `0`; starsze walki
+  z `true` liczą się jak 1 — pomocnik `usedOnLevel(combat)`); `useAbility` → `juz`, gdy `usedOnLevel ≥
+(stats.perLevel || 1)`; `abilityLeft` → `Infinity` w tym samym warunku. Huragan trafia ćmy w promieniu
+  `ability.radius + (stats.radius || 0)` (1,5 → 2 kafelki z „Szerokim huraganem”). Abordaż klasy premium nie
+  korzysta z `perLevel` (konar Poszukiwaczki działa tylko nią).
+- `sim/mine-bot.js` (gracz-symulator) — bez zmian: korzysta z `runStats`, więc pąki działają same.
+
+### 9zh.4. Wzmocnienia farmy (`sim/actions.js`, `sim/economy.js`, `sim/day.js`)
+
+- `canCapacity(state)` = pojemność z ulepszenia konewki + `farmBoosts(state).can` (tęczowa konewka bez dna zostaje
+  bez dna).
+- `sellPrice(state, key, "skrzynka")` — na końcu (po premii przyjaciela) `× (1 + farmBoosts(state).box)`; targ,
+  kwiaciarnia i inne miejsca bez zmian.
+- `windSeeds` (rano przy wietrze) — liczba dzikich nasion `rng.int(1, 2) + farmBoosts(state).wind` (te same losy, więc
+  dokładnie o 1 więcej).
+
+### 9zh.5. Zapis (`state.js`)
+
+- `defaultState` — **`tree: { buds: [] }`** (po `kram`). `loadState` — na końcu (po `restoreUniqueDecor`):
+  `state.tree = normalizeTree(raw.tree, leavesOf(state))` (zapis bez drzewka — puste; więcej pąków niż listków —
+  ostatnie wracają). `SAVE_VERSION` bez zmian.
+
+### 9zh.6. Strojenie (`scripts/farma-kopalnia-symulacja.mjs`)
+
+- Trzeci argument **`drzewko`** (`node scripts/farma-kopalnia-symulacja.mjs 30 6 drzewko`): przed pierwszą wyprawą
+  (dzień 29) `growTree(state)` — `befriend` każdej z 17 osób na 10 kwiatków (85 listków) i `openBud` wszystkich
+  28 pąków w kolejności `requires` (błąd, gdy któryś się nie da). Wiersz podsumowania klasy ma dopisek „(z całym
+  drzewkiem)”. Bez trzeciego argumentu — jak dawniej (puste drzewko).
+- Wyniki (2026-12-08; 30 dni, 6 farm; mediany: najgłębszy poziom / głębokość wyprawy / farmy w strefie Grzybowej /
+  udział kopalni w dochodzie farmy):
+
+| klasa         | bez drzewka           | z całym drzewkiem     |
+| ------------- | --------------------- | --------------------- |
+| Wojowniczka   | 17 / 12 / 1 z 6 / 21% | 20 / 15 / 3 z 6 / 28% |
+| Czarodziejka  | 19 / 13 / 2 z 6 / 21% | 23 / 17 / 6 z 6 / 30% |
+| Poszukiwaczka | 16 / 11 / 0 z 6 / 26% | 19 / 15 / 2 z 6 / 38% |
+| Astronautka   | 20 / 14 / 4 z 6 / 24% | 25 / 17 / 6 z 6 / 31% |
+| Piratka       | 17 / 12 / 1 z 6 / 20% | 21 / 15 / 4 z 6 / 29% |
+| Ogrodniczka   | 17 / 11 / 0 z 6 / 16% | 19 / 15 / 2 z 6 / 26% |
+
+- Wnioski: kopalnia jest przechodnia bez drzewka (każda klasa schodzi na 16–20 poziom w 30 dni, jak przed P7);
+  całe drzewko daje +2–5 poziomów najgłębiej i +3–4 poziomy na wyprawę (cel Analizy — ≈ jeden–dwa poziomy ekwipunku
+  z Kuźni — sprawdzimy w grze po P8; symulator nie mierzy osobno samej Kuźni). Symulacja zakłada całe drzewko od
+  pierwszego dnia kopalni — w grze pełne drzewko wymaga 10 kwiatków u wszystkich 17 osób (wiele pór roku), więc to
+  górna granica. Największy przyrost dochodu ma Poszukiwaczka
+  (łupy +10%, skrzynki, ruda — konar i korona razem); sufity bez zmian — do ewentualnej korekty po testach P8.
+
+### 9zh.7. Testy
+
+- `tests/unit/farma-drzewko.test.mjs` (nowy, 9 testów): dane (gałęzie z opiekunem albo klasą, 28 pąków, koszty 1–4,
+  `requires` z tej samej gałęzi i wcześniej, dwa pąki specjalne, teksty bez emoji i bez kozich niespodzianek, 62 / 85
+  listków); umiarkowanie (sufity `TREE_LIMITS` dla każdej klasy i każdy osiągany, `budWorksFor`, powtórki raz); listki
+  = progi (także goście i kózki, spadek nie zabiera, także po wczytaniu); rozwijanie (`najpierw`, `malo-listkow`,
+  `przyjazn`, `juz`, `nie-ma`, `w-wyprawie`), przesadzenie zwraca wszystko, całe drzewko przy pełnych przyjaźniach;
+  wzmocnienia klas w `heroStats` (konar innej klasy nic nie daje), `run.tree` tylko pąki klasy i zapis wyprawy;
+  Kret −20%, omdlenie 65%, cztery Iskierki bez „Twardej skorupki”; walka (Nosek dwa razy, starsze `nosek: true`,
+  Huragan 2 kafelki); farma (konewka +5, skrzynka +3%, wiatr +1); zapis i `normalizeTree`.
+
+### 9zh.8. Odstępstwa od Analizy 9
+
+- Korzenie: **+½ serduszka** na stopień (w Analizie „+1 serduszko (3 stopnie)”) — razem z „Lwim sercem” Wojowniczki
+  najwyżej +2 serduszka, żeby całe drzewko nie przeważało nad Kuźnią (umiarkowanie, rozdz. 10.6).
+- „Dłuższy unik” → **„Zwinne skrzydła”** (+10% szybkości lotu) — walka nie ma osobnego uniku; ucieczka przed
+  świecącą ćmą to szybszy lot.
+- Konary klas mają po **3 pąki** (Analiza: 3–4); Korona — `ore`, `chest`, `merchant`, `sparks` jak w Analizie.
+- `sim/mine-bot.js` (lista plików P7 w rozdz. 10.9) bez zmian — symulator korzysta z `runStats`.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -5685,7 +5859,7 @@ kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
-rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg**; dalej P7–P8 — Sowie Drzewko (drzewko rozwoju Sówki z listkami z przyjaźni, rozdz. 10.6),
+rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh**; dalej P8 — Sowie Drzewko w grze (drzewko w Sowim Domu, arkusz, przycisk w Przedsionku, listy z listkami, rozdz. 10.6),
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

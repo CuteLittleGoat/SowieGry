@@ -5,16 +5,36 @@
 // dniach z gracza-symulatora Farmy (sim/bot.js). Wynik: najgłębszy poziom, mediana głębokości wypraw, czy klasa
 // doszła do strefy Grzybowej (poziom 20), Dziupaki z kopalni (bryłki, sakiewki, sprzedane kryształy i grzyby) i ich
 // udział w dochodzie farmy (cel: najwyżej ok. 15%).
+// Trzeci argument `drzewko` (etap P7, Analiza 9, rozdz. 10.6): Sówka ma od początku całe Sowie Drzewko (wszystkie
+// przyjaźnie na 10 kwiatków i wszystkie pąki) — porównanie z wynikiem bez drzewka (cel: ≈ jeden–dwa poziomy
+// ekwipunku z Kuźni, nie więcej):
+//   node scripts/farma-kopalnia-symulacja.mjs 30 6 drzewko
 import { MINE_ITEMS } from "../SowiaFarma/data/items.js";
+import { PEOPLE_IDS, PETALS_PER_FLOWER } from "../SowiaFarma/data/friends.js";
 import { CLASSES, CLASS_IDS, GEAR, classKey } from "../SowiaFarma/data/mine.js";
+import { BUDS, BUD_IDS } from "../SowiaFarma/data/tree.js";
+import { befriend } from "../SowiaFarma/sim/friends.js";
 import { botRun } from "../SowiaFarma/sim/mine-bot.js";
 import { equip, mineOf } from "../SowiaFarma/sim/mine.js";
+import { openBud } from "../SowiaFarma/sim/tree.js";
 import { simulate } from "../SowiaFarma/sim/bot.js";
 import { defaultState } from "../SowiaFarma/state.js";
 
 const days = Number(process.argv[2] || 30);
 const farms = Number(process.argv[3] || 6);
+const withTree = process.argv[4] === "drzewko";
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
+
+/** Całe Sowie Drzewko: wszystkie przyjaźnie na 10 kwiatków (85 listków) i wszystkie pąki (62 listki). */
+function growTree(state) {
+  for (const id of PEOPLE_IDS) befriend(state, id, 10 * PETALS_PER_FLOWER, "symulator");
+  const left = [...BUD_IDS];
+  while (left.length) {
+    const index = left.findIndex((id) => !BUDS[id].requires || state.tree.buds.includes(BUDS[id].requires));
+    const [id] = left.splice(index, 1);
+    if (!openBud(state, id).ok) throw new Error(`pąk ${id}`);
+  }
+}
 
 // Zakupy w Kuźni: od najtańszych rzeczy klasy, na które starcza rudy w plecaku.
 function forge(state, cls) {
@@ -52,6 +72,7 @@ for (const cls of CLASS_IDS) {
     const state = defaultState(seed);
     state.day = 29;
     state.levels.plecak = 3;
+    if (withTree) growTree(state);
     let forgeMoney = 0;
     let crystals = 0;
     for (let day = 0; day < days; day += 1) {
@@ -87,7 +108,7 @@ for (const cls of CLASS_IDS) {
     );
   }
   console.log(
-    `== ${cls}: najgłębiej (mediana) ${median(deepest)}, wyprawa (mediana) ${median(depths)}, ` +
+    `== ${cls}${withTree ? " (z całym drzewkiem)" : ""}: najgłębiej (mediana) ${median(deepest)}, wyprawa (mediana) ${median(depths)}, ` +
       `strefa Grzybowa: ${reachedGrzybowa}/${farms}, udział kopalni w dochodzie (mediana) ${Math.round(median(shares) * 100)}% ` +
       `(same Dziupaki z kopalni ${Math.round(median(coinShares) * 100)}%)`,
   );

@@ -57,6 +57,7 @@ import {
   zoneOf,
 } from "../data/mine.js";
 import { plantById } from "../data/plants.js";
+import { BUDS, budWorksFor, treeBoosts } from "../data/tree.js";
 import { deliver } from "./bag.js";
 import { awardDecor, awardDepthDecor, mineOpen, rank } from "./economy.js";
 
@@ -64,6 +65,8 @@ const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 const ints = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => Number.isInteger(item)))];
+/** Pąki Sowiego Drzewka działające klasą `cls` (zapisywane w wyprawie przy zejściu — etap P7). */
+const runBuds = (state, cls) => strings(state.tree?.buds).filter((id) => BUDS[id] && budWorksFor(id, cls));
 
 // ---------- Stan kopalni ----------
 
@@ -156,6 +159,8 @@ function normalizeRun(raw) {
     lastEvent: EVENTS[raw.lastEvent] ? raw.lastEvent : null,
     event,
     sparks: strings(raw.sparks).filter((id) => SPARKS[id]),
+    // Pąki Sowiego Drzewka z chwili zejścia (P7).
+    tree: strings(raw.tree).filter((id) => BUDS[id]),
     offer: offer?.choices.length ? offer : null,
     cleared: {
       rocks: ints(cleared.rocks),
@@ -400,9 +405,10 @@ export function choosePlace(state, id) {
 
 /**
  * Cechy Sówki w wyprawie: klasa + założone rzeczy (tylko te, które Sówka ma i których klasa może używać — inaczej
- * broń startowa) + Iskierki. Zdrowie w połówkach serduszka.
+ * broń startowa) + Iskierki + pąki Sowiego Drzewka (`buds` — od P7; działają tylko te ogólne i z konaru tej klasy).
+ * Zdrowie w połówkach serduszka.
  */
-export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = []) {
+export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], buds = []) {
   const klass = CLASSES[cls];
   const pick = (slot) => {
     const id = loadout?.[slot];
@@ -413,6 +419,7 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = []) 
   const outfit = pick("stroj") || {};
   const amulet = pick("amulet") || {};
   const has = (id) => sparks.includes(id);
+  const tree = treeBoosts(buds, cls);
   // Packa i Kapeć — wielokrotność najlepszej broni z Kuźni (`strength`), bronie klas premium — jak ona (`forged`).
   const power = weapon.strength
     ? forgedPower(mine, cls) * weapon.strength
@@ -422,30 +429,40 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = []) 
   return {
     cls,
     weapon: weapon.id,
-    maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2,
+    maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2 + tree.hp,
     // Kowadełko (nagroda Bogny, P4b-2): +1 do obrażeń po wszystkich mnożnikach.
-    damage: power * klass.damage * (has("sila") ? 1.2 : 1) + (amulet.damage || 0),
-    range: (weapon.range || 1) + (has("armata") && weapon.kind === "armatka" ? 1 : 0),
+    damage: power * klass.damage * (has("sila") ? 1.2 : 1) * (1 + tree.damage) + (amulet.damage || 0),
+    range:
+      (weapon.range || 1) +
+      (has("armata") && weapon.kind === "armatka" ? 1 : 0) +
+      (weapon.kind === "rozdzka" ? tree.range : 0),
     // Broń z dystansu: pocisk w locie (`shot` — jak wygląda: gwiazdka, pył, konfetti, kropla, kapeć).
     ranged: Boolean(weapon.ranged),
     shot: weapon.ranged ? weapon.kind : null,
-    pull: weapon.pull ? (has("lasso") ? 4 : weapon.pull) : 0,
+    pull: weapon.pull ? Math.max(has("lasso") ? 4 : weapon.pull, tree.pull) : 0,
     pierce: Math.max(weapon.pierce || 1, has("pyl") && weapon.kind === "pyl" ? 2 : 1),
     block: hand.block || 0,
-    stars: (ABILITIES["gwiezdny-deszcz"].stars || 6) + (hand.stars || 0),
-    cooldown: (1 - (outfit.cooldown || 0)) * (has("odnowienie") ? 0.8 : 1),
-    loot: klass.loot + (outfit.loot || 0),
-    chest: klass.chest + (has("skrzynki") ? 0.25 : 0),
+    stars: (ABILITIES["gwiezdny-deszcz"].stars || 6) + (hand.stars || 0) + tree.stars,
+    cooldown: (1 - (outfit.cooldown || 0)) * (has("odnowienie") ? 0.8 : 1) * (1 - tree.cooldown),
+    loot: klass.loot + (outfit.loot || 0) + tree.loot,
+    chest: klass.chest + (has("skrzynki") ? 0.25 : 0) + tree.chest,
     light: 3 + (weapon.light || 0) + (hand.light || 0) + (has("oczy") ? 2 : 0),
-    speed: 1 + (amulet.speed || 0) + (has("skrzydla") ? 0.2 : 0),
+    speed: 1 + (amulet.speed || 0) + (has("skrzydla") ? 0.2 : 0) + tree.speed,
     noSleep: Boolean(amulet.noSleep),
-    goat: amulet.goat || 0,
+    goat: (amulet.goat || 0) + tree.goat,
     compass: Boolean(hand.compass),
-    potionBonus: has("mikstura") ? 1 : 0,
-    oreBonus: has("ruda") ? 1 : 0,
-    firstHitFree: has("tarcza"),
-    bounce: has("odbicie"),
+    potionBonus: (has("mikstura") ? 1 : 0) + tree.potion,
+    oreBonus: (has("ruda") ? 1 : 0) + tree.ore,
+    firstHitFree: has("tarcza") || tree.firstHitFree > 0,
+    bounce: has("odbicie") || tree.bounce > 0,
     ability: klass.ability,
+    // Sowie Drzewko (P7): zasięg Huraganu (+kafelki), użycia umiejętności „raz na poziom”, część łupów zostająca po
+    // omdleniu ponad połowę, zniżka u Kreta Wiesława, Iskierki do wyboru.
+    radius: tree.radius,
+    perLevel: 1 + tree.perLevel,
+    keep: tree.keep,
+    merchant: tree.merchant,
+    sparkChoices: SPARK_CHOICES + tree.sparks,
     // Deszczyk (Sowa-Ogrodniczka-Ninja): sekundy snu przeciwników (+2 z Iskierką „Ulewa”).
     sleep: (ABILITIES.deszczyk.sleep || 4) + (has("ulewa") ? 2 : 0),
     premium: Boolean(klass.premium),
@@ -487,7 +504,9 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
     if (loadout[slot] && !owns(mine, loadout[slot])) loadout[slot] = slot === "bron" ? startWeapon(cls) : null;
   loadout.pas = loadout.pas.map((id) => (id && owns(mine, id) ? id : null));
   mine.loadouts[cls] = loadout;
-  const stats = heroStats(mine, cls, loadout);
+  // Sowie Drzewko (P7): pąki działają do końca wyprawy w takim ustawieniu, w jakim były przy zejściu.
+  const buds = runBuds(state, cls);
+  const stats = heroStats(mine, cls, loadout, [], buds);
   const weapon = GEAR[loadout.bron];
   if (weapon?.premium === "runs") {
     mine.premium[weapon.id] -= 1;
@@ -522,6 +541,7 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
     premiumClass,
     helper,
     day: state.day,
+    tree: buds,
   });
   const level = descend(state).level;
   return { ok: true, run: mine.run, level };
@@ -536,7 +556,7 @@ export function runStats(state) {
   const view = premium
     ? { ...mine, premium: { ...mine.premium, [premium]: Math.max(1, mine.premium[premium] || 0) } }
     : mine;
-  return heroStats(view, run.cls, run.loadout, run.sparks);
+  return heroStats(view, run.cls, run.loadout, run.sparks, run.tree);
 }
 
 // Przy tylu uderzeniach / rzutach Packą albo Kapciem gra raz mówi „zostały …” (bez okienek).
@@ -1302,6 +1322,8 @@ export function merchantOffers(state) {
   const mine = mineOf(state);
   const bought = isObject(run.event.bought) ? run.event.bought : {};
   const offers = [];
+  // Sowie Drzewko (P7): „Znajomy Kreta” — o 20% taniej.
+  const discount = 1 - (runStats(state)?.merchant || 0);
   const seeds = MINE_SEEDS.filter((id) => plantById(id));
   for (const [key, offer] of Object.entries(MERCHANT)) {
     let id = offer.id;
@@ -1314,7 +1336,9 @@ export function merchantOffers(state) {
     if (GEAR[id] && owns(mine, id)) reason = "juz-jest";
     else if (!left) reason = "wyprzedane";
     else if (state.money < offer.price) reason = "za-malo-dziupakow";
-    offers.push({ key, id, price: offer.price, left, reason });
+    const price = Math.max(1, Math.round(offer.price * discount));
+    if (reason === "za-malo-dziupakow" && state.money >= price) reason = null;
+    offers.push({ key, id, price, left, reason });
   }
   return offers;
 }
@@ -1377,13 +1401,23 @@ export function solvePuzzle(state, order) {
 
 // ---------- Iskierki wyprawy ----------
 
-/** Trzy Iskierki do wyboru (bez tych, które Sówka już ma; tylko dla jej klasy) — z ziarna poziomu. */
+/**
+ * Trzy Iskierki do wyboru (bez tych, które Sówka już ma; tylko dla jej klasy; bez tych, które już daje Sowie Drzewko —
+ * skorupka, odbita gwiazdka, długi bicz) — z ziarna poziomu; z pąkiem „Czwarta Iskierka” — cztery.
+ */
 export function sparkChoices(state) {
   const run = activeRun(state);
   if (!run) return [];
   const rng = createRng(`${levelKey(state, run)}:iskierki`);
-  const left = Object.keys(SPARKS).filter((id) => !run.sparks.includes(id) && SPARKS[id].classes.includes(run.cls));
-  return rng.shuffle(left).slice(0, SPARK_CHOICES);
+  const tree = treeBoosts(run.tree, run.cls);
+  const covered = (id) =>
+    (id === "tarcza" && tree.firstHitFree > 0) ||
+    (id === "odbicie" && tree.bounce > 0) ||
+    (id === "lasso" && tree.pull >= 4);
+  const left = Object.keys(SPARKS).filter(
+    (id) => !run.sparks.includes(id) && SPARKS[id].classes.includes(run.cls) && !covered(id),
+  );
+  return rng.shuffle(left).slice(0, SPARK_CHOICES + tree.sparks);
 }
 
 /** Propozycja Iskierek po bossie, w kryształowej komnacie i przy źródełku. */
@@ -1460,7 +1494,11 @@ export function finishRun(state, { reason = "surface", cozy = false } = {}) {
   const mine = mineOf(state);
   const run = mine.run;
   if (!run) return { ok: false, reason: "brak-wyprawy" };
-  const keep = reason === "faint" && !cozy ? (run.helper ? GOAT.helperKeep : FAINT_KEEP) : 1;
+  // Sowie Drzewko (P7): „Pewne kieszonki” — po omdleniu zostaje więcej (najwyżej wszystko).
+  const keep =
+    reason === "faint" && !cozy
+      ? Math.min(1, (run.helper ? GOAT.helperKeep : FAINT_KEEP) + (runStats(state)?.keep || 0))
+      : 1;
   const loot = lootTotals(state, { keep });
   const places = {};
   let money = 0;

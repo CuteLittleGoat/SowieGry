@@ -63,6 +63,17 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-08 — Sowia Farma, przyjaźnie P7: Sowie Drzewko — logika** (bez widocznej zmiany w grze — drzewko stanie
+w Sowim Domu w P8). Gotowe „pod spodem”: 7 gałęzi i 28 pąków (Korzenie — Klementyna, Pień — Bogna, konary trzech
+klas, Korona — Henio, Gałązka Farmy — Flora), listki za każdy próg przyjaźni 2 / 4 / 6 / 8 / 10 kwiatków u każdej
+z 17 osób (najwyżej 85 listków, całe drzewko kosztuje 62), rozwijanie pąków po kolei, pąki specjalne za przyjaźń
+(„Lekcja Bogny” — 6 kwiatków u Bogny, „Kozi spryt” — 10 kwiatków u Tarczy), przesadzenie za darmo poza wyprawą
+i wzmocnienia: na wyprawie (pół serduszka, +10% obrażeń, mikstury, łupy po omdleniu 65%, Kret Wiesław −20%, czwarta
+Iskierka, Nosek dwa razy na poziom, szerszy Huragan…) i na farmie (konewka +5, skrzynka +3%, nasiono więcej przy
+wietrze). Konary klas działają tylko swoją klasą. Symulator: bez drzewka kopalnia przechodzi się jak dotąd,
+z całym drzewkiem — o 2–5 poziomów głębiej. Listki zbierają się od początku przyjaźni, więc nic nie przepada.
+Następny etap: P8 — Sowie Drzewko w grze (doniczka w domu, arkusz, przycisk w Przedsionku).
+
 **2026-12-13 — skórka „Duszek” w prześcieradle** (zgłoszenie użytkownika: „Sowa Duch zbyt przypomina Sowę Śnieżną”).
 Skórka nie jest już białą Sówką: Sówka ma na sobie białe prześcieradło z dwoma czubkami uszek, falistym brzegiem,
 dziurami na oczy i szczelinami, przez które wystają jej brązowe skrzydła (dalej machają); spod brzegu widać paluszki.

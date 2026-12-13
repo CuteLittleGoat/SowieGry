@@ -180,7 +180,7 @@ export function createCombat(level, stats, { cozy = false } = {}) {
     target: -1,
     attackCd: 0,
     abilityCd: 0,
-    nosek: false,
+    nosek: 0,
     invuln: 0,
     slow: 0,
     // Widok umiejętności klas premium: Orbita (pierścień gwiazdek) i Deszczyk (chmurka) — sekundy do końca.
@@ -858,10 +858,11 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
   const ability = ABILITIES[id];
   if (!ability) return { ok: false, reason: "brak" };
   if (ability.perLevel) {
-    // Raz na poziom (`combat.nosek` — umiejętność tego poziomu już użyta; nowy poziom to nowa walka).
-    if (combat.nosek) return { ok: false, reason: "juz" };
+    // Raz na poziom (`combat.nosek` — ile razy użyta na tym poziomie; nowy poziom to nowa walka); `stats.perLevel` —
+    // ile razy wolno (pąk „Czuły nosek” Sowiego Drzewka: 2).
+    if (usedOnLevel(combat) >= (stats.perLevel || 1)) return { ok: false, reason: "juz" };
     if (id === "abordaz" && !(chests > 0)) return { ok: false, reason: "bez-skrzynek" };
-    combat.nosek = true;
+    combat.nosek = usedOnLevel(combat) + 1;
     return { ok: true, ability: id, events: [{ type: id }] };
   }
   if (combat.abilityCd > 0) return { ok: false, reason: "odnowienie" };
@@ -869,7 +870,7 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
   const events = [];
   if (id === "huragan") {
     for (const foe of combat.foes)
-      if (!foe.gone && dist(foe.x, foe.y, owl.x, owl.y) <= ability.radius)
+      if (!foe.gone && dist(foe.x, foe.y, owl.x, owl.y) <= ability.radius + (stats.radius || 0))
         hurtFoe(combat, foe, stats.damage * 2, events);
   } else if (id === "orbita") {
     // Sówka okrąża pole walki: trafia wszystko w promieniu, odpycha ćmy (boss stoi), przez chwilę nic jej nie zrani.
@@ -921,8 +922,11 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
   return { ok: true, ability: id, events };
 }
 
+/** Ile razy umiejętność „raz na poziom” użyto na tym poziomie (starsze walki: `true` = 1). */
+const usedOnLevel = (combat) => (combat.nosek === true ? 1 : Math.max(0, Number(combat.nosek) || 0));
+
 /** Ile sekund do końca odnowienia umiejętności (0 — gotowa; Nosek — Infinity, gdy już użyty na tym poziomie). */
 export function abilityLeft(combat, stats) {
-  if (ABILITIES[stats.ability]?.perLevel) return combat.nosek ? Infinity : 0;
+  if (ABILITIES[stats.ability]?.perLevel) return usedOnLevel(combat) >= (stats.perLevel || 1) ? Infinity : 0;
   return combat.abilityCd;
 }

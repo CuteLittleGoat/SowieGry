@@ -1018,8 +1018,10 @@ u Bazylego, rzadkie nasiona szklarni u Aurory, koncert Fryderyka, skup kryształ
 10 kwiatków: wózek Kreta, złoty ul, balon, pozytywka, gniazdo sroki)** — P5 (wędrowni goście) gotowe w częściach P5a,
 P5b-1, P5b-2, P5c-1 i P5c-2 — oraz **P6 (przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”: zadanie dnia
 z prezentami, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka z rysowanymi ikonkami, dwa zdjęcia,
-zawieszka z dzwoneczkami w Dziupli)**; następne — P7. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`,
-rozdz. 9s–9zg.
+zawieszka z dzwoneczkami w Dziupli)** i **P7 (Sowie Drzewko — logika: 7 gałęzi i 28 pąków, listki z progów
+przyjaźni, rozwijanie, pąki od przyjaciół, przesadzenie, wzmocnienia wyprawy i farmy, zapis, tryb „drzewko”
+symulatora; bez interfejsu)**; następne — P8. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`,
+rozdz. 9s–9zh.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

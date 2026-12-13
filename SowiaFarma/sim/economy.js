@@ -33,6 +33,7 @@ import {
   qualityMultiplier,
 } from "../data/items.js";
 import { MINE_OPEN } from "../data/mine.js";
+import { farmBoosts } from "../data/tree.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
@@ -130,6 +131,8 @@ export function sellPrice(state, key, place = "targ") {
   // Etap 3 (P4a): przyjaciel płaci więcej za plony (Henio w porcie — +5% po liście za 4 kwiatki).
   const bonus = sellBonus(state, place);
   if (bonus) price *= 1 + bonus.percent / 100;
+  // Sowie Drzewko (P7): „Uczciwa skrzynka” z Gałązki Farmy — skrzynka sprzedaży płaci o 3% więcej.
+  if (place === "skrzynka") price *= 1 + farmBoosts(state).box;
   return Math.max(1, Math.round(price));
 }
 
