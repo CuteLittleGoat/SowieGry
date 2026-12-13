@@ -35,12 +35,12 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5, katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 78);
+  assert.equal(PLANTS.length, 84);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 39, ogrod: 15, szklarnia: 7, palma: 3, dom: 13, staw: 1 });
+  assert.deepEqual(byPlace, { pole: 39, ogrod: 15, szklarnia: 10, palma: 4, dom: 15, staw: 1 });
   // Analiza 12, etap R3 — 11 roślin wiosny i zimy dopisanych na końcu listy (identyfikatory są na zawsze).
   const r3 = [
     "szpinak",
@@ -73,9 +73,38 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 
     "aster",
   ];
   assert.deepEqual(
-    PLANTS.slice(68).map((entry) => entry.id),
+    PLANTS.slice(68, 78).map((entry) => entry.id),
     r4,
   );
+  // Etap R5 — 6 roślin szklarni, palmiarni i domu, za roślinami z R4.
+  const r5 = ["marakuja", "kiwi", "mango", "awokado", "aloes", "grubosz"];
+  assert.deepEqual(
+    PLANTS.slice(78).map((entry) => entry.id),
+    r5,
+  );
+  assert.deepEqual(
+    r5.map((id) => {
+      const entry = plantById(id);
+      return [id, entry.place, entry.seed, entry.sell, entry.days, entry.regrow, entry.yield, entry.unlock];
+    }),
+    [
+      ["marakuja", "szklarnia", 120, 90, 9, 4, 1, { greenhouse: 3 }],
+      ["kiwi", "szklarnia", 140, 34, 10, 4, 3, { greenhouse: 4 }],
+      ["mango", "szklarnia", 200, 130, 14, 5, 1, { greenhouse: 5 }],
+      ["awokado", "palma", 320, 62, 20, 5, 3, { palm: true }],
+      ["aloes", "dom", 110, 55, 9, 5, 1, { rank: 2 }],
+      ["grubosz", "dom", 160, 95, 12, 6, 1, { rank: 3 }],
+    ],
+  );
+  assert.equal(plantById("grubosz").name, "Drzewko szczęścia");
+  assert.deepEqual(
+    ["aloes", "grubosz"].map((id) => plantById(id).product),
+    ["sadzonka", "sadzonka"],
+  );
+  for (const id of r5) {
+    const entry = plantById(id);
+    assert.ok(!entry.unlock.premium && !entry.unlock.friend && !entry.from && !entry.look.owl, id);
+  }
   assert.deepEqual(
     r4.map((id) => [id, plantById(id).seed, plantById(id).sell, plantById(id).days, plantById(id).regrow]),
     [

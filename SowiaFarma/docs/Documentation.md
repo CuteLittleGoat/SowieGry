@@ -46,6 +46,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | R2     | szklarnia za zadaniem (Analiza 12): 10 × 10 i 12 × 10 dopiero po zadaniu Bartka (Błękitne i Księżycowe kryształy, ruda srebra i złota), tabliczka „Powiększ” w szklarni przy drzwiach (okno tylko ze szklarnią), list od Bartka przy 10 × 8, podpowiedź w szklarni przy zajętych stołach — rozdz. 9zm                                                                                                                                                   | ✅ 2026-12-13                           |
 | R3     | 11 nowych roślin wiosny i zimy (Analiza 12): pole — Szpinak, Cebula, Rabarbar, Szparagi, Roszponka, Rzodkiew zimowa, Por, Brukselka; ogród — Krokus, Hiacynt, Przebiśnieg; rysunki F3 wszystkich etapów i plonów; nasiona w Kozim Sklepiku w grupach miejsc uprawy — rozdz. 9zn                                                                                                                                                                         | ✅ 2026-12-13                           |
 | R4     | 10 nowych roślin lata i jesieni (Analiza 12): pole — Fasolka szparagowa, Bakłażan, Melon, Borówki, Pasternak, Kalarepa, Seler, Winogrona; ogród — Malwa, Aster; rysunki F3 wszystkich etapów i plonów — rozdz. 9zo                                                                                                                                                                                                                                      | ✅ 2026-12-13                           |
+| R5     | 6 nowych roślin szklarni, palmiarni i domu (Analiza 12): szklarnia — Marakuja, Kiwi, Mango; palmiarnia — Awokado; dom — Aloes, Drzewko szczęścia (rysunek F3 w doniczce); rysunki F3 wszystkich etapów i plonów — rozdz. 9zp                                                                                                                                                                                                                            | ✅ 2026-12-13                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -339,6 +340,12 @@ Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w 
 | `winogrona`        | Winogrona          | pole      | LJ   |  10 |       3 |     100 |   26 |    3 | owoc, zimuje            | Ranga 3           | rodzina `pnacze`            |       26.0 |
 | `malwa`            | Malwa              | ogrod     | L    |   7 |       — |      40 |  150 |    1 | kwiat                   | 60 sprzedanych    | rodzina `kwiat`             |       15.7 |
 | `aster`            | Aster              | ogrod     | J    |   6 |       — |      35 |  128 |    1 | kwiat                   | start             | rodzina `kwiat`             |       15.5 |
+| `marakuja`         | Marakuja           | szklarnia | —    |   9 |       4 |     120 |   90 |    1 | egzotyczna              | szklarnia 3       | rodzina `pnacze`            |       22.5 |
+| `kiwi`             | Kiwi               | szklarnia | —    |  10 |       4 |     140 |   34 |    3 | egzotyczna              | szklarnia 4       | rodzina `pnacze`            |       25.5 |
+| `mango`            | Mango              | szklarnia | —    |  14 |       5 |     200 |  130 |    1 | egzotyczna              | szklarnia 5       | rodzina `drzewko`           |       26.0 |
+| `awokado`          | Awokado            | palma     | —    |  20 |       5 |     320 |   62 |    3 | egzotyczna              | palmiarnia        | rodzina `drzewko`           |       37.2 |
+| `aloes`            | Aloes              | dom       | —    |   9 |       5 |     110 |   55 |    1 | ozdobna, sadzonka       | Ranga 2           | rodzina `rozeta`            |       11.0 |
+| `grubosz`          | Drzewko szczęścia  | dom       | —    |  12 |       6 |     160 |   95 |    1 | ozdobna, sadzonka       | Ranga 3           | rodzina `drzewko`           |       15.8 |
 
 **Nowe rośliny z Analizy 12, etap R3 (2026-12-13)** — prośba właściciela, dosłownie: „Użytkownik chce też więcej
 rodzajów roślin do upraw”; „Zrób dużą paczkę (25+ w kilku etapach. Atlas na końcu)”. Ostatnie 11 wierszy tabeli
@@ -350,6 +357,11 @@ Klementyny „na koszt firmy” (`giftSeed`, rozdz. 6) zimą to najtańsza Roszp
 (`windSeeds`) zimą to Ciemiernik albo Przebiśnieg. Żadna nowa roślina nie jest premium, od przyjaciela, „sowia”
 (`owl`) ani kozią niespodzianką (`from`) — kozie odmiany nowych roślin nie wchodzą do tej paczki (Analiza 12, rozdz. 7,
 decyzja 4). Rysunki — rozdz. 8a.
+
+**Etap R4** dopisał 10 roślin lata i jesieni (indeksy 68–77, rozdz. 9zo), a **etap R5** — 6 roślin wnętrz (indeksy
+78–83, rozdz. 9zp): Marakuja, Kiwi i Mango do szklarni (odblokowanie na poziomach szklarni 3, 4 i 5 — 6 × 4, 6 × 6,
+8 × 6), Awokado do palmiarni i dwie rośliny domowe dające sadzonki — Aloes (Ranga 2) i Drzewko szczęścia (`grubosz`,
+Ranga 3). Rodzina w kolumnie „Wygląd” to tylko zapas — wszystkie 6 mają własny rysunek F3 (rozdz. 8a).
 
 Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<id>`), `cropKey(entry, quality)` →
 `plon:<id>` / `plon:<id>:2|3` (dom-sadzonka: `sadzonka:<id>`, dom-kwiat: `plon:<id>`), `inSeason(entry, season)`,
@@ -789,8 +801,10 @@ lift, mode: idle|fly|walk, queued}`.
 - `crops.js` — `GROWTH = [0,15; 0,4; 0,62; 0,82; 1]`, etap rysunku Ogrodów dla etapu Farmy `[1, 1, 2, 3, 5]` (skala
   `u/82 × (0,55 + 0,45 × GROWTH)`), `CROP_BOX = {width 1,4; height 1,7; base 0,2}` (kafelka; linia ziemi 0,8 wysokości
   kafelka), `FAMILIES` (15 rodzin; od P4b-2c także `palemka` i `krysztalowyKwiat` — rozdz. 9za), `blinking(time, offset)` (co 4,2 s przez 0,15 s). `paintPot` — gliniana doniczka
-  `#e57a5c` (szer. 0,46, wys. 0,32 kafelka) **dnem dokładnie na linii ziemi** (uwaga D1a), `paintPlant` (rośliny pola
-  i ogrodu — `paintFarmPlant` z rozdz. 8a; pozostałe: etap 0 — kopczyk z ziarenkami; rośliny domowe w doniczce; kształt
+  `#e57a5c` (szer. 0,46, wys. 0,32 kafelka) **dnem dokładnie na linii ziemi** (uwaga D1a), `paintPlant` (roślina
+  domowa z rysunkiem F3 — od etapu R5 Aloes i Drzewko szczęścia — najpierw `paintPot`, potem `paintFarmPlant` od górnej
+  krawędzi doniczki + 0,02 kafelka, w skali `POTTED = 0,72` kafelka; rośliny pola i ogrodu oraz rośliny wnętrz z rysunkiem
+  F3 — `paintFarmPlant` z rozdz. 8a; pozostałe: etap 0 — kopczyk z ziarenkami; rośliny domowe w doniczce; kształt
   z Ogrodów albo rodzina — rodziny roślin pola zostają jako zapas dla nowych roślin bez rysunku F3), `isAnimated`,
   `createCropPainter({createCanvas, limit 400})` — obrazki z pamięci (klucz `roślina|etap|px|mrugnięcie`), `draw(ctx,
 plant, stage, x, y, ppu, time)`, `canvasFor` (arkusze), `stats`.
@@ -864,7 +878,9 @@ odświeżony; obrazek nie trafia do instrukcji dla gracza). Wszystkie grafiki gi
 **Podłączenie.** `render/world.js` importuje funkcje z `render/ground.js` (`drawAreaTile` dostaje piąty argument
 `ppu` — grządki z pamięci); klucz przebudowy podłoża z pamięci ma też poziom anteny (`levels.antena`).
 `render/crops.js`: `paintPlant` najpierw woła `paintFarmPlant` (mrugnięcie, gdy `look.owl` i `time === 0`), a dla roślin
-bez rysunku F3 rysuje jak dotąd.
+bez rysunku F3 rysuje jak dotąd. Od etapu R5 roślina domowa z rysunkiem F3 (`place === "dom"` i `hasArt(id)`) stoi
+w doniczce: `paintPot` zwraca górną krawędź, rysunek F3 zaczyna się 0,02 kafelka niżej i jest zmniejszony do
+`POTTED = 0,72` kafelka (żeby razem z doniczką zmieścił się w `CROP_BOX`).
 
 **`kit.js` — zestaw do rysowania** (wszystko w jednostkach kafelka; kontekst jest wcześniej przesunięty i przeskalowany):
 `INK = #3b2f4a`, `LINE = 0,034` (grubość konturu w kafelkach), `TAU`; `shade(hex, amount)` (odcień w stronę bieli dla
@@ -916,9 +932,18 @@ dorysowany na końcu), `blueberry` (borówka `#4a5fb5` z nalotem `#6f80c9`, koro
 `#b9e68a` z 3 bliznami po liściach `#8fc46a`), `celeriac` (bulwa selera `#e8dcb8` — chmurka z 4 kółek, 4 korzonki,
 kreski `#c9b68a`), `vineLeaf` (liść winorośli: 3 klapy-chmurka z 3 nerwami), `grapeBunch` (kiść: 4–3–2–1 kuleczek
 na przemian w dwóch odcieniach, ogonek `#8a6a52`, połysk na każdej), `asterHead` (14 wąskich płatków w dwóch
-odcieniach i żółty środek).
+odcieniach i żółty środek). Kształty z etapu R5: `passionFlower` (kwiat marakui „zegar”: 10 płatków `#f6f0ff`, fioletowy
+wianek `#7b5fc4` z 16 promykami na przemian białymi i `#c9b8f0`, zielony środek `#9bd36a` z 3 fioletowymi znamionami),
+`passionFruit` (fioletowa kula `#6b3f7a` z 5 kropkami `#9a6fae`, zieloną gwiazdką szypułki i połyskiem), `roundLeaf`
+(okrągły liść kiwi z wcięciem u nasady i 3 nerwami), `kiwiFruit` (brązowy owal `#9a7048` z 8 kreskami-włoskami
+`#c9a47e`), `mangoFruit` (owoc w kształcie nerki `#ffb347` z czerwonym rumieńcem `#ef6a5a` przyciętym do owocu,
+ogonek `#6b4b3a`; `green` — niedojrzały `#9bd36a` bez rumieńca), `avocadoPath` / `avocado` (gruszka szersza u dołu,
+`#3f6b3a`, ogonek i połysk), `aloeLeaf` (gruby spiczasty liść `#7fb88a` z 3 białymi kropkami i 3 parami ząbków
+`#c9e6b8`), `tubeFlower` (rurkowaty kwiatek aloesu `#f08a24` z żółtym końcem `#f4c542`), `jadeLeaf` (gruby owalny
+listek `#5cae6a` z czerwonawym brzegiem `rgba(201, 106, 90, 0,55)` i połyskiem). `vineLeaf` dostał opcjonalny kolor
+(domyślnie `GREENS.leaf`).
 
-`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 54 roślin (31 + 2 premium + 11 z etapu R3 + 10 z etapu R4); środek linii ziemi
+`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 60 roślin (31 + 2 premium + 11 z etapu R3 + 10 z etapu R4 + 6 roślin wnętrz z etapu R5); środek linii ziemi
 w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szerokość ± 0,7, do 1,45 nad ziemią). Etap 2 — młoda
 (mniejsza, zwykle bez kwiatów), 3 — prawie gotowa (pąki, kwiaty, zielone owoce), 4 — gotowa z plonem:
 
@@ -978,14 +1003,20 @@ w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szeroko�
 | winogrona                              | 2 paliki z poprzeczką, pień `#8a6a52`, od 3 — łuk pnącza nad poprzeczką; liście `vineLeaf` (2 / 5), wąs; 3 — zielone grona `#b9de8a`; 4 — 3 fioletowe grona `#8a4fb8` (`grapeBunch`); plon — kiść z liściem                                                                                                                                                                                                                                            |
 | malwa                                  | rozeta 4 okrągłych liści; od 3 — wysoka łodyga (0,95 / 1,15) z 2 liśćmi; 3 — zielone pąki; 4 — 3 różowe kwiaty jeden nad drugim i 2 pąki u góry; plon — łodyga z 2 kwiatami i pąkami                                                                                                                                                                                                                                                                   |
 | aster                                  | kępka-chmurka `#4f8a4c`; 3 — 5 jasnych pąków; 4 — 5 astrów (`asterHead`, środkowy jaśniejszy `#b39af0`); plon — bukiecik z 3 astrami                                                                                                                                                                                                                                                                                                                   |
+| marakuja (szklarnia)                   | palik, wijąca się łodyga `#5f8a3c`, liście `vineLeaf` `#3f8b4f` (2 / 4), wąs; 3 — kwiat-zegar (`passionFlower`); 4 — 3 fioletowe owoce (`passionFruit`); plon — owoc i połówka z żółtym miąższem `#ffd84d` i 7 czarnymi pestkami                                                                                                                                                                                                                       |
+| kiwi (szklarnia)                       | 2 paliki z poprzeczką (pergola), pień `#8a6a52`, okrągłe liście `roundLeaf` `#5cae5f` (2 / 5); 3 — 2 kremowe kwiaty `#fff6e3`; 4 — 3 włochate owoce (`kiwiFruit`); plon — owoc i połówka: zielony miąższ `#8fd27a`, jasny środek, wianuszek 10 czarnych pestek                                                                                                                                                                                         |
+| mango (szklarnia)                      | pień `#8a6a52`, korona-chmurka `#2e8b57` z 4 długimi liśćmi `#3f9a4f` po bokach i u góry; 3 — 2 zielone owoce; 4 — 3 mango z rumieńcem (`mangoFruit`); plon — mango z liściem                                                                                                                                                                                                                                                                          |
+| awokado (palmiarnia)                   | pień `#8a6a52` (grubość 0,09 × skala), ciemna korona `#2f6e4f` z 5 kółek i znaczkami `#4f9a6a`; 3 — 3 kwiatki `#f4f8d0`; 4 — 3 gruszki awokado (`avocado`, r 0,1) pod koroną; plon — owoc i połówka: miąższ `#d8eb9a`, pestka `#8a5a3b`                                                                                                                                                                                                                |
+| aloes (dom, w doniczce)                | rozeta 4 (etap 2) albo 6 + 1 środkowy (od 3) liści `aloeLeaf`; 4 — łodyżka `#7fb88a` z 7 pomarańczowymi kwiatkami `tubeFlower`; plon (sadzonka) — mała rozeta 5 liści                                                                                                                                                                                                                                                                                  |
+| grubosz (dom, w doniczce)              | gruby pień `#8a6a52` z 2 gałęziami; na końcach kępki po 3 listki `jadeLeaf` (3 kępki na etapie 2, 5 od 3); 4 — 3 różowe gwiazdki-kwiatki `#ffd0e0`; plon (sadzonka) — gałązka z 5 listkami                                                                                                                                                                                                                                                             |
 
 Etap 0 (`paintSeedMound`): kopczyk ziemi `#9a6a45` (0,22 × 0,1) z dwoma nasionkami w kolorze rośliny (`look.color`).
 Etap 1 (`paintSprout`): `"round"` — łodyżka i dwa okrągłe listki `#8fd27a`, `"blade"` — trzy źdźbła `#6fb89a`
 (marchew, kukurydza, czosnek, tulipan, żonkil, chaber, lawenda, a z etapu R3: cebula, szparagi, por, krokus, hiacynt,
-przebiśnieg; z etapu R4: pasternak). `paintFarmPlant(ctx, roślina, etap, x, base, u,
+przebiśnieg; z etapu R4: pasternak; z etapu R5: aloes). `paintFarmPlant(ctx, roślina, etap, x, base, u,
 mrugnięcie)` — przesuwa do (x, base), skaluje × `u` (od etapu 2 jeszcze × `GROW = 1,15`, żeby na kafelku telefonu
 ok. 48 px roślina wypełniała grządkę) i rysuje; zwraca `false`, gdy roślina nie ma rysunku F3 (szklarnia, palmiarnia,
-staw i dom zostają przy rysunkach Ogrodów — wnętrza to etap F4). `paintProduce(ctx, id, x, y, size, mrugnięcie)` —
+staw i dom zostają przy rysunkach Ogrodów — wnętrza to etap F4; wyjątek: 6 roślin wnętrz z etapu R5). `paintProduce(ctx, id, x, y, size, mrugnięcie)` —
 obrazek plonu w kwadracie `size` (np. rzodkiewka z liśćmi, marchewka, dwa strąki, bukiecik kwiatów); `hasArt(id)`.
 
 **`render/ground.js` — podłoże, budynki, obiekty, urządzenia i znaczki.** Znaczki stanu: `drop(ctx, x, y, r, kolor)`
@@ -6239,6 +6270,33 @@ Ciąg dalszy rozdz. 9zn — 10 roślin z Analizy 12, rozdz. 4.3, bez nowych mech
   rośliny startowe lata i jesieni; `farma-grafiki` — 54 rośliny z rysunkiem F3; e2e `farma.spec.js` — „nowe rośliny
   lata i jesieni…”: 10 roślin na polu i w ogrodzie, ikonki plonów, latem (dzień 29) nasiona `pomidor, ogorek,
 cukinia, fasolka, mak`, jesienią (dzień 57) Pasternak, Kalarepa i Aster, Seler jeszcze nie.
+
+## 9zp. Nowe rośliny szklarni, palmiarni i domu (etap R5, Analiza 12, 2026-12-13)
+
+Ciąg dalszy rozdz. 9zo — 6 roślin z Analizy 12, rozdz. 4.4; pierwsze rośliny wnętrz z rysunkiem F3.
+
+- `data/plants.js` — 6 wpisów za roślinami z R4 (indeksy 78–83): `exotic(...)` — Marakuja, Kiwi, Mango (szklarnia),
+  Awokado (palma); `house(...)` z `product: "sadzonka"` — Aloes, Drzewko szczęścia (`grubosz`); dane w tabeli rozdz. 5.1.
+  Formy nazw: „marakuję / marakuje / marakui”, „kiwi” (×3), „mango” (×3), „awokado” (×3), „sadzonkę Aloesu / sadzonki
+  Aloesu / sadzonek Aloesu”, „sadzonkę Drzewka szczęścia / sadzonki Drzewka szczęścia / sadzonek Drzewka szczęścia”.
+  `look`: marakuja `pnacze` `#6b3f7a` / `#4f8a3c`, kiwi `pnacze` `#9a7048` / `#4f8a3c`, mango `drzewko` `#ffb347` /
+  `#2e8b57`, awokado `drzewko` `#3f6b3a` / `#2e8b57`, aloes `rozeta` `#7fb88a` / `#f08a24`, grubosz `drzewko` `#5cae6a`
+  / `#8a6a52`. `yield: 3` — kiwi i awokado. Odblokowanie: `{ greenhouse: 3 | 4 | 5 }`, `{ palm: true }`, `{ rank: 2 | 3 }`
+  (zapis — jak w rozdz. 9zn: Poranek dopisuje rośliny do `town.unlocked`). Nasiona szklarni i palmiarni są w Kozim
+  Sklepiku w grupach „Do szklarni” / „Do palmiarni” (rozdz. 9zn), sadzonki domowe — w Kwiaciarni (`shopOffers`).
+- `render/art/plants.js` — 6 wpisów `PLANT_ART` (`sprout` „blade” — aloes; reszta „round”) i kształty z rozdz. 8a:
+  `passionFlower`, `passionFruit`, `roundLeaf`, `kiwiFruit`, `mangoFruit`, `avocadoPath`, `avocado`, `aloeLeaf`,
+  `tubeFlower`, `jadeLeaf`; `vineLeaf(context, x, y, size, angle, color = GREENS.leaf)`.
+- `render/crops.js` — `POTTED = 0,72`; w `paintPlant` roślina domowa z rysunkiem F3 dostaje doniczkę i mniejszy
+  rysunek F3 (rozdz. 8). Ikonka sadzonki w plecaku (`render/items.js`, etap 2 z paintera roślin) pokazuje więc roślinę
+  w doniczce, jak u innych roślin domowych. Szklarnia, palmiarnia i parapet używają tego samego paintera
+  (`crops.canvasFor`), więc nic więcej się nie zmienia.
+- Testy: `farma-katalog` — 84 rośliny (szklarnia 10, palmiarnia 4, dom 15), 6 nowych na końcu z cenami, czasami,
+  `yield` i odblokowaniem; `farma-grafiki` — 60 roślin z rysunkiem F3, Aloes przez `paintPlant` rysuje więcej niż sam
+  rysunek F3 (doniczka), Marakuja przez `paintPlant` = `paintFarmPlant`; e2e `farma.spec.js` — „nowe rośliny szklarni,
+  palmiarni i domu…”: szklarnia na poziomie 5 z palmiarnią, stoły z Marakują, Kiwi i Mango, Awokado w palmiarni,
+  doniczki z Aloesem i Drzewkiem szczęścia, ikonki w plecaku, rano wszystkie 6 odblokowane, w Kwiaciarni sadzonki
+  Aloesu i Drzewka szczęścia, w Kozim Sklepiku nasiona 4 roślin i grupy „szklarnia” / „palma”.
 
 ## 10. Style (`style.css`)
 

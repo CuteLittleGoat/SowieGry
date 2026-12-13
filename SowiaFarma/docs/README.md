@@ -169,6 +169,12 @@ kwiaty w skrzynkach.
   - **jesienią na pole** — Pasternak i Kalarepa od początku, Seler (po 60 sprzedanych plonach);
   - **latem i jesienią** — Winogrona na palikach (od Rangi 3; co 3 dni 3 kiście);
   - **do ogrodu** — Malwa (lato, po 60 sprzedanych plonach) i Aster (jesień, od początku).
+- **Nowe rośliny szklarni, palmiarni i domu** (od 13 grudnia 2026):
+  - **do szklarni** — Marakuja (gdy szklarnia ma 6 × 4; pnącze z kwiatem-zegarem, owoce co 4 dni), Kiwi (od 6 × 6;
+    co 4 dni 3 owoce) i Mango (od 8 × 6; drzewko, owoce co 5 dni) — nasiona w Kozim Sklepiku, w grupie „Do szklarni”;
+  - **do palmiarni** — Awokado (co 5 dni 3 owoce; nasiona w grupie „Do palmiarni”);
+  - **do domu** — Aloes (od Rangi 2) i Drzewko szczęścia (od Rangi 3): sadzonki kupisz w Kwiaciarni Płomykówki,
+    a dorosła roślina w doniczce daje nowe sadzonki.
 - **Pory roku** (po 28 dni — od 2 grudnia 2026 dwa razy dłuższe): wiosna, lato, jesień, zima. Który jest dzień i kiedy
   zmieni się pora roku, pokazuje **kalendarz na ścianie w domu** (stuknij go). Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
   porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop” albo motyka na pasku → stuknij roślinę) i posadzić w szklarni.

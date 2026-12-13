@@ -1,7 +1,7 @@
 // Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy,
 // rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
 // Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (R3 — 11 roślin wiosny i zimy, R4 — 10 roślin lata
-// i jesieni).
+// i jesieni, R5 — 6 roślin szklarni, palmiarni i domu).
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
@@ -801,6 +801,69 @@ export const PLANTS = Object.freeze([
     sell: 128,
     forms: ["aster", "astry", "astrów"],
     look: { family: "kwiat", color: "#9b7be0", accent: "#f4c542" },
+  }),
+
+  // ---------- Analiza 12, etap R5 — szklarnia, palmiarnia i dom ----------
+  // Szklarnia: Marakuja (pnącze z kwiatem-zegarem), Kiwi (3 owoce co 4 dni), Mango (drzewko) — kolejne poziomy szklarni.
+  exotic("marakuja", "Marakuja", "szklarnia", {
+    days: 9,
+    regrow: 4,
+    seed: 120,
+    sell: 90,
+    unlock: { greenhouse: 3 },
+    forms: ["marakuję", "marakuje", "marakui"],
+    look: { family: "pnacze", color: "#6b3f7a", accent: "#4f8a3c" },
+  }),
+  exotic("kiwi", "Kiwi", "szklarnia", {
+    days: 10,
+    regrow: 4,
+    seed: 140,
+    sell: 34,
+    yield: 3,
+    unlock: { greenhouse: 4 },
+    forms: ["kiwi", "kiwi", "kiwi"],
+    look: { family: "pnacze", color: "#9a7048", accent: "#4f8a3c" },
+  }),
+  exotic("mango", "Mango", "szklarnia", {
+    days: 14,
+    regrow: 5,
+    seed: 200,
+    sell: 130,
+    unlock: { greenhouse: 5 },
+    forms: ["mango", "mango", "mango"],
+    look: { family: "drzewko", color: "#ffb347", accent: "#2e8b57" },
+  }),
+  // Palmiarnia: Awokado — 3 owoce co 5 dni.
+  exotic("awokado", "Awokado", "palma", {
+    days: 20,
+    regrow: 5,
+    seed: 320,
+    sell: 62,
+    yield: 3,
+    unlock: { palm: true },
+    forms: ["awokado", "awokado", "awokado"],
+    look: { family: "drzewko", color: "#3f6b3a", accent: "#2e8b57" },
+  }),
+  // Dom (doniczki): Aloes i Drzewko szczęścia dają sadzonki.
+  house("aloes", "Aloes", {
+    days: 9,
+    regrow: 5,
+    seed: 110,
+    sell: 55,
+    product: "sadzonka",
+    unlock: { rank: 2 },
+    forms: ["sadzonkę Aloesu", "sadzonki Aloesu", "sadzonek Aloesu"],
+    look: { family: "rozeta", color: "#7fb88a", accent: "#f08a24" },
+  }),
+  house("grubosz", "Drzewko szczęścia", {
+    days: 12,
+    regrow: 6,
+    seed: 160,
+    sell: 95,
+    product: "sadzonka",
+    unlock: { rank: 3 },
+    forms: ["sadzonkę Drzewka szczęścia", "sadzonki Drzewka szczęścia", "sadzonek Drzewka szczęścia"],
+    look: { family: "drzewko", color: "#5cae6a", accent: "#8a6a52" },
   }),
 ]);
 

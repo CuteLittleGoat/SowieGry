@@ -57,10 +57,14 @@ function fakeContext() {
   };
 }
 
-const outdoor = PLANTS.filter((plant) => plant.place === "pole" || plant.place === "ogrod");
+// Rośliny z rysunkiem F3: całe pole i ogród oraz — od etapu R5 (Analiza 12) — nowe rośliny szklarni, palmiarni i domu.
+const R5_INDOOR = ["marakuja", "kiwi", "mango", "awokado", "aloes", "grubosz"];
+const outdoor = PLANTS.filter(
+  (plant) => plant.place === "pole" || plant.place === "ogrod" || R5_INDOOR.includes(plant.id),
+);
 
-test("grafiki F3: każda roślina pola i ogrodu (54 z roślinami premium i etapów R3–R4) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
-  assert.equal(outdoor.length, 54);
+test("grafiki F3: każda roślina pola i ogrodu (54 z roślinami premium i etapów R3–R4) i 6 roślin wnętrz z etapu R5 ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
+  assert.equal(outdoor.length, 60);
   for (const plant of PLANTS) assert.equal(hasArt(plant.id), outdoor.includes(plant), plant.id);
   assert.equal(Object.keys(PLANT_ART).length, outdoor.length, "bez rysunków roślin spoza katalogu");
   for (const id of Object.keys(PLANT_ART)) {
@@ -91,7 +95,7 @@ test("grafiki F3: rośliny na etapach 0–4 (z mrugnięciem i bez) i plony rysuj
   assert.equal(paintProduce(fakeContext(), "monstera", 40, 40, 80), false);
 });
 
-test("grafiki F3: paintPlant rysuje rośliny pola grafikami F3, a rośliny domowe — w doniczce jak dotąd", () => {
+test("grafiki F3: paintPlant rysuje rośliny pola grafikami F3, a rośliny domowe — w doniczce (z rysunkiem F3 od etapu R5)", () => {
   const radish = plantById("rzodkiewka");
   const viaCrops = fakeContext();
   paintPlant(viaCrops, {}, radish, 4, 50, 100, 64, 1);
@@ -103,6 +107,19 @@ test("grafiki F3: paintPlant rysuje rośliny pola grafikami F3, a rośliny domow
   paintPlant(potted, { monstera: () => (shaped += 1) }, plantById("monstera"), 4, 50, 100, 64, 1);
   assert.ok(potted.calls.fill >= 1, "doniczka");
   assert.equal(shaped, 1, "Monstera — rysunek z Sowich Ogrodów");
+  // Etap R5: Aloes (dom) z rysunkiem F3 — doniczka i rysunek F3, a Marakuja (szklarnia) — sam rysunek F3 jak na polu.
+  const aloes = plantById("aloes");
+  const pot = fakeContext();
+  paintPlant(pot, {}, aloes, 4, 50, 100, 64, 1);
+  const bare = fakeContext();
+  paintFarmPlant(bare, aloes, 4, 50, 100, 64, false);
+  assert.ok(pot.calls.fill > bare.calls.fill, "Aloes — doniczka pod rysunkiem");
+  assert.equal(pot.calls.bad, 0);
+  const vine = fakeContext();
+  paintPlant(vine, {}, plantById("marakuja"), 4, 50, 100, 64, 1);
+  const vineDirect = fakeContext();
+  paintFarmPlant(vineDirect, plantById("marakuja"), 4, 50, 100, 64, false);
+  assert.deepEqual(vine.calls, vineDirect.calls, "Marakuja — ten sam rysunek F3");
 });
 
 test("grafiki F3: podłoże rysuje mapę, płoty, budynki, kafelki, obiekty i urządzenia bez błędów", () => {

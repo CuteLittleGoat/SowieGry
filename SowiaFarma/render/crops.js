@@ -7,7 +7,7 @@
 // tylko `drawImage` (Analiza 6). Etapy: 0 — nasionko, 1–3 — rośnie, 4 — gotowa.
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { plantById } from "../data/plants.js";
-import { paintFarmPlant } from "./art/plants.js";
+import { hasArt, paintFarmPlant } from "./art/plants.js";
 
 const TAU = Math.PI * 2;
 const OUTLINE = "#3b2f4a";
@@ -18,6 +18,8 @@ const OGRODY_STAGE = Object.freeze([1, 1, 2, 3, 5]);
 export const CROP_BOX = Object.freeze({ width: 1.4, height: 1.7, base: 0.2 });
 // Linia ziemi rośliny w kafelku (od góry): tu stoi dno doniczki — na grządce i na desce parapetu (render/interior.js).
 export const GROUND_LINE = 0.8;
+// Rośliny domowe z rysunkiem F3 (od etapu R5) — w doniczce, rysunek w tej części kafelka.
+export const POTTED = 0.72;
 export const FAMILIES = Object.freeze([
   "korzen",
   "glowka",
@@ -490,8 +492,15 @@ export function paintPot(context, x, bottom, u) {
  */
 export function paintPlant(context, shapes, entry, stage, x, base, u, time = 0) {
   // Rośliny pola i ogrodu — grafiki F3 (render/art/plants.js); pozostałe (szklarnia, palmiarnia, staw, dom) — rysunki
-  // Ogrodów albo rodziny Farmy (wnętrza — etap F4).
-  if (paintFarmPlant(context, entry, stage, x, base, u, Boolean(entry?.look.owl) && time === 0)) return;
+  // Ogrodów albo rodziny Farmy (wnętrza — etap F4). Od etapu R5 (Analiza 12) nowe rośliny wnętrz też mają rysunek F3,
+  // a domowe stoją w doniczce: rysunek F3 rośnie z jej górnej krawędzi, zmniejszony do POTTED kafelka.
+  const farmBlink = Boolean(entry?.look.owl) && time === 0;
+  if (entry?.place === "dom" && hasArt(entry.id)) {
+    const top = paintPot(context, x, base, u);
+    paintFarmPlant(context, entry, stage, x, top + u * 0.02, u * POTTED, farmBlink);
+    return;
+  }
+  if (paintFarmPlant(context, entry, stage, x, base, u, farmBlink)) return;
   if (entry?.place === "dom") base = paintPot(context, x, base, u);
   if (!entry || stage <= 0) {
     if (entry) seedling(context, x, base, u);

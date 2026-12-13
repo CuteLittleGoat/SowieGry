@@ -63,6 +63,13 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R5: 6 nowych roślin szklarni, palmiarni i domu.** Do szklarni: **Marakuja** (gdy
+szklarnia ma 6 × 4 — pnącze z kwiatem-zegarem i fioletowymi owocami), **Kiwi** (od 6 × 6, co 4 dni 3 owoce) i **Mango**
+(od 8 × 6, drzewko z czerwono-żółtymi owocami). Do palmiarni: **Awokado** (co 5 dni 3 owoce). Do domu: **Aloes** (od
+Rangi 2) i **Drzewko szczęścia** (od Rangi 3) — sadzonki w Kwiaciarni, w doniczce dają nowe sadzonki. To pierwsze
+rośliny wnętrz z rysunkami w nowym stylu Farmy (rośliny domowe — w doniczce). Następny etap: R6 — rośliny niezwykłe
+(świecące). Nowe rysunki trafią do atlasu na końcu całej paczki.
+
 **2026-12-13 — Sowia Farma, R4: 10 nowych roślin lata i jesieni.** Latem na pole: **Fasolka szparagowa** od
 początku (żółte strąki, odrasta co 2 dni), **Bakłażan** (po 40 sprzedanych plonach, odrasta), **Melon** w siateczkę
 (od Rangi 2) i **Borówki** (od Rangi 3, co 3 dni 3 garście). Jesienią: **Pasternak** i **Kalarepa** od początku,

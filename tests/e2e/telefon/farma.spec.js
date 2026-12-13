@@ -991,6 +991,69 @@ test("Sowia Farma: nowe rośliny lata i jesieni (Analiza 12, R4) — rysunki na 
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: nowe rośliny szklarni, palmiarni i domu (Analiza 12, R5) — rysunki we wnętrzach, doniczki, Kwiaciarnia i Kozi Sklepik", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  // Szklarnia na poziomie 5 (Marakuja, Kiwi, Mango) z palmiarnią (Awokado); Ranga 3 (15 serduszek) — Aloes i Drzewko szczęścia.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setLevel("szklarnia", 5);
+    F.setLevel("palmiarnia", 1);
+    F.setHearts(15);
+    F.setMoney(5000);
+    const glass = ["marakuja", "kiwi", "mango"];
+    F.state().areas.szklarnia.tiles.forEach((_, index) =>
+      F.setTile("szklarnia", index, { t: "stol", plant: glass[index % 3], age: index, wet: 1 }),
+    );
+    F.state().areas.palmiarnia.slots.forEach((_, index) =>
+      F.setTile("palmiarnia", index, { plant: "awokado", age: index * 8, wet: 1 }),
+    );
+    F.state().areas.dom.slots.forEach((_, index) =>
+      F.setTile("dom", index, { plant: ["aloes", "grubosz"][index % 2], age: index * 4, wet: 1 }),
+    );
+    F.enter("szklarnia");
+    F.settle();
+  });
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("szklarnia");
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().plants)).toBeGreaterThan(0);
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().plants)).toBeGreaterThan(0);
+  expect(await farm(page, () => window.SowiaFarma.plantName("grubosz"))).toBe("Drzewko szczęścia");
+  // Ikonki w plecaku: plony szklarni i palmiarni, sadzonki z doniczek.
+  const items = ["plon:marakuja", "plon:kiwi", "plon:mango", "plon:awokado", "sadzonka:aloes", "sadzonka:grubosz"];
+  await farm(page, (keys) => keys.forEach((key) => window.SowiaFarma.give(key, 2)), items);
+  await page.locator("[data-bag]").click();
+  for (const key of items) await expect(sheet.locator(`[data-item="${key}"] .farma-pic img`)).toBeVisible();
+  await expect(sheet.locator('[data-item="plon:marakuja"]')).toContainText("Marakuja");
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  // Rano wszystkie sześć roślin jest odblokowanych.
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect
+    .poll(() => farm(page, () => window.SowiaFarma.state().town.unlocked))
+    .toEqual(expect.arrayContaining(["marakuja", "kiwi", "mango", "awokado", "aloes", "grubosz"]));
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  // Kwiaciarnia: sadzonki Aloesu i Drzewka szczęścia; Kozi Sklepik: nasiona do szklarni i palmiarni w swoich grupach.
+  await page.locator("[data-map]").click();
+  await page.locator('[data-place="miasteczko"]').click();
+  await tapShop(page, "kwiaciarnia");
+  await expect(sheet.locator('[data-buy="sadzonka:aloes"]')).toBeVisible();
+  await expect(sheet.locator('[data-buy="sadzonka:grubosz"]')).toBeVisible();
+  await expect(sheet).toContainText("Drzewko szczęścia");
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  await tapShop(page, "kozy");
+  for (const id of ["marakuja", "kiwi", "mango", "awokado"])
+    await expect(sheet.locator(`[data-buy="nasiona:${id}"]`)).toBeVisible();
+  const groups = await sheet
+    .locator("[data-seed-group]")
+    .evaluateAll((nodes) => nodes.map((node) => node.dataset.seedGroup));
+  expect(groups).toEqual(expect.arrayContaining(["szklarnia", "palma"]));
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {

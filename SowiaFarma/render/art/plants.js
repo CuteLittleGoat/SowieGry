@@ -6,8 +6,9 @@
 // Roślina mieści się w CROP_BOX (render/crops.js): szerokość ±0,7, wysokość do 1,45 nad ziemią.
 // Rośliny „sowie” (Sowi słonecznik, Pisklęce pąki) mrugają — `blink` zamyka oczka.
 // Analiza 12, etap R3 (2026-12-13): 11 nowych roślin wiosny i zimy (pole i ogród) — na końcu PLANT_ART; etap R4 —
-// 10 roślin lata i jesieni (za nimi).
-// Szklarnia, palmiarnia, staw i dom zostają przy rysunkach z Sowich Ogrodów (wnętrza — etap F4).
+// 10 roślin lata i jesieni (za nimi); etap R5 — pierwsze rośliny wnętrz z rysunkiem F3: Marakuja, Kiwi, Mango
+// (szklarnia), Awokado (palmiarnia), Aloes i Drzewko szczęścia (dom — w doniczce, render/crops.js).
+// Pozostałe rośliny szklarni, palmiarni, stawu i domu zostają przy rysunkach z Sowich Ogrodów (wnętrza — etap F4).
 import {
   INK,
   LINE,
@@ -2446,6 +2447,353 @@ export const PLANT_ART = {
       bouquet(context, (x, y) => asterHead(context, x, y, 0.15, "#9b7be0"), "#4f8a4c", 3);
     },
   },
+
+  // ---------- Analiza 12, etap R5 — szklarnia, palmiarnia i dom ----------
+
+  // Marakuja: pnącze na paliku z liśćmi o trzech klapach; 3 — kwiat-zegar; 4 — fioletowe owoce (odrasta).
+  marakuja: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.55, 0.92, 1.0][stage];
+      stake(context, 0.16, h + 0.04);
+      stalk(
+        context,
+        [
+          [0, 0],
+          [-0.14, -h * 0.55],
+          [0.12, -h * 0.98],
+        ],
+        "#5f8a3c",
+        0.03,
+      );
+      const leaves =
+        stage === 2
+          ? [
+              [-0.1, -h * 0.45, -0.8],
+              [0.06, -h * 0.85, 0.6],
+            ]
+          : [
+              [-0.2, -h * 0.35, -0.9],
+              [-0.06, -h * 0.62, 0.7],
+              [-0.16, -h * 0.82, -0.6],
+              [0.2, -h * 0.9, 0.8],
+            ];
+      for (const [x, y, angle] of leaves) vineLeaf(context, x, y, 0.15, angle, "#3f8b4f");
+      tendril(context, 0.26, -h * 0.6, 0.05);
+      if (stage === 3) passionFlower(context, 0.06, -h * 0.5, 0.12);
+      if (stage === 4) {
+        passionFruit(context, -0.2, -h * 0.5, 0.1);
+        passionFruit(context, 0.22, -h * 0.4, 0.095);
+        passionFruit(context, 0.02, -h * 0.75, 0.09);
+      }
+    },
+    item(context) {
+      passionFruit(context, -0.12, -0.02, 0.27);
+      // Połówka: żółty miąższ z czarnymi pestkami w fioletowej skórce.
+      ell(context, 0.22, 0.2, 0.2, 0.18, "#6b3f7a");
+      ell(context, 0.22, 0.2, 0.15, 0.13, "#ffd84d", 0);
+      context.fillStyle = INK;
+      for (let index = 0; index < 7; index += 1) {
+        const a = index * 2.4;
+        const d = Math.sqrt((index + 0.5) / 7) * 0.1;
+        context.beginPath();
+        context.arc(0.22 + Math.cos(a) * d, 0.2 + Math.sin(a) * d * 0.85, 0.014, 0, TAU);
+        context.fill();
+      }
+    },
+  },
+
+  // Kiwi: pnącze na pergoli z okrągłymi liśćmi; 3 — kremowe kwiaty; 4 — włochate brązowe owoce (3 co 4 dni).
+  kiwi: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.6, 0.95, 1.02][stage];
+      stake(context, -0.28, h);
+      stake(context, 0.28, h);
+      roundRect(context, -0.32, -h * 0.88, 0.64, 0.045, 0.02, GREENS.stake, LINE * 0.8);
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.08, -h * 0.5],
+          [-0.02, -h * 0.86],
+        ],
+        "#8a6a52",
+        0.04,
+      );
+      const leaves =
+        stage === 2
+          ? [
+              [-0.12, -h * 0.6, 0.12],
+              [0.12, -h * 0.82, 0.12],
+            ]
+          : [
+              [-0.24, -h * 0.94, 0.14],
+              [0.24, -h * 0.94, 0.14],
+              [0, -h * 1.0, 0.15],
+              [-0.14, -h * 0.6, 0.12],
+              [0.16, -h * 0.66, 0.12],
+            ];
+      for (const [x, y, r] of leaves) roundLeaf(context, x, y, r, "#5cae5f");
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.18, -h * 0.74],
+          [0.2, -h * 0.76],
+        ])
+          flower(context, x, y, 0.07, 5, "#fff6e3", "#f4c542");
+      if (stage === 4)
+        for (const [x, y, angle] of [
+          [-0.2, -h * 0.7, 0.2],
+          [0.04, -h * 0.66, -0.1],
+          [0.22, -h * 0.72, 0.15],
+        ])
+          kiwiFruit(context, x, y, 0.085, angle);
+    },
+    item(context) {
+      kiwiFruit(context, -0.12, -0.04, 0.24, 0.5);
+      // Połówka: zielony miąższ, jasny środek i wianuszek czarnych pestek.
+      ell(context, 0.2, 0.18, 0.2, 0.17, "#9a7048");
+      ell(context, 0.2, 0.18, 0.16, 0.135, "#8fd27a", 0);
+      ell(context, 0.2, 0.18, 0.06, 0.05, "#f4f8ea", 0);
+      context.fillStyle = INK;
+      for (let index = 0; index < 10; index += 1) {
+        const a = (index / 10) * TAU;
+        context.beginPath();
+        context.arc(0.2 + Math.cos(a) * 0.09, 0.18 + Math.sin(a) * 0.075, 0.011, 0, TAU);
+        context.fill();
+      }
+    },
+  },
+
+  // Mango: drzewko z długimi liśćmi; 3 — zielone owoce; 4 — czerwono-żółte mango (odrasta).
+  mango: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.6, 0.9, 1.0][stage];
+      const s = [0, 0, 0.65, 0.9, 1][stage];
+      roundRect(context, -0.04, -h * 0.5, 0.08, h * 0.5 + 0.02, 0.03, "#8a6a52");
+      cloud(
+        context,
+        [
+          [-0.22 * s, -h * 0.62, 0.17 * s],
+          [0.22 * s, -h * 0.64, 0.17 * s],
+          [0, -h * 0.8, 0.2 * s],
+          [0, -h * 0.55, 0.16 * s],
+        ],
+        "#2e8b57",
+      );
+      for (const [x, y, angle] of [
+        [-0.3, -h * 0.66, -1.4],
+        [0.3, -h * 0.68, 1.4],
+        [-0.18, -h * 0.88, -0.6],
+        [0.18, -h * 0.9, 0.6],
+      ])
+        leaf(context, x * s, y, 0.2 * s, 0.07 * s, angle, "#3f9a4f", { vein: false, lw: LINE * 0.8 });
+      leafMarks(
+        context,
+        [
+          [-0.12 * s, -h * 0.7, 0.1 * s],
+          [0.12 * s, -h * 0.82, 0.1 * s],
+        ],
+        "#5cb85f",
+      );
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.16, -h * 0.5],
+          [0.18, -h * 0.52],
+        ])
+          mangoFruit(context, x, y, 0.06, 0.2, true);
+      if (stage === 4)
+        for (const [x, y, angle] of [
+          [-0.2, -h * 0.48, 0.3],
+          [0.2, -h * 0.5, -0.25],
+          [0.02, -h * 0.42, 0.05],
+        ])
+          mangoFruit(context, x, y, 0.09, angle);
+    },
+    item(context) {
+      leaf(context, 0.12, -0.18, 0.34, 0.12, 0.9, "#2e8b57");
+      mangoFruit(context, -0.04, 0.06, 0.28, 0.35);
+    },
+  },
+
+  // Awokado (palmiarnia): drzewo z ciemną koroną; 3 — kwiatki; 4 — ciemnozielone gruszki (3 co 5 dni).
+  awokado: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.75, 1.1, 1.2][stage];
+      const s = [0, 0, 0.65, 0.92, 1][stage];
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.03, -h * 0.35],
+          [0, -h * 0.6],
+        ],
+        "#8a6a52",
+        0.09 * s,
+      );
+      cloud(
+        context,
+        [
+          [-0.28 * s, -h * 0.62, 0.2 * s],
+          [0.28 * s, -h * 0.64, 0.2 * s],
+          [0, -h * 0.82, 0.24 * s],
+          [-0.12 * s, -h * 0.55, 0.18 * s],
+          [0.14 * s, -h * 0.56, 0.18 * s],
+        ],
+        "#2f6e4f",
+      );
+      leafMarks(
+        context,
+        [
+          [-0.16 * s, -h * 0.7, 0.12 * s],
+          [0.14 * s, -h * 0.84, 0.12 * s],
+          [0.22 * s, -h * 0.6, 0.1 * s],
+        ],
+        "#4f9a6a",
+      );
+      if (stage === 3)
+        for (const [x, y] of [
+          [-0.2, -h * 0.66],
+          [0.06, -h * 0.84],
+          [0.24, -h * 0.6],
+        ])
+          flower(context, x, y, 0.065, 5, "#f4f8d0", "#c9d66a", { lw: LINE * 0.6 });
+      if (stage === 4)
+        for (const [x, y, angle] of [
+          [-0.24, -h * 0.48, 0.2],
+          [0.04, -h * 0.44, -0.05],
+          [0.28, -h * 0.5, -0.2],
+        ])
+          avocado(context, x, y, 0.1, angle);
+    },
+    item(context) {
+      avocado(context, -0.14, -0.02, 0.24, 0.3);
+      // Połówka: jasnozielony miąższ i brązowa pestka.
+      avocadoPath(context, 0.2, 0.16, 0.19, -0.25);
+      fillStroke(context, "#3f6b3a");
+      avocadoPath(context, 0.2, 0.17, 0.15, -0.25);
+      fillStroke(context, "#d8eb9a", 0);
+      ell(context, 0.22, 0.22, 0.065, 0.07, "#8a5a3b", LINE * 0.8);
+      shine(context, 0.2, 0.2, 0.02, 0.014);
+    },
+  },
+
+  // Aloes (dom): rozeta grubych, szarozielonych liści z białymi kropkami i ząbkami; 4 — pomarańczowe kwiaty na łodyżce.
+  aloes: {
+    sprout: "blade",
+    draw(context, stage) {
+      const s = [0, 0, 0.65, 0.88, 1][stage];
+      if (stage === 4) {
+        stalk(
+          context,
+          [
+            [0.04, -0.1],
+            [0.1, -0.5],
+            [0.08, -0.82],
+          ],
+          "#7fb88a",
+          0.025,
+          LINE * 0.7,
+        );
+        for (const [t, side] of [
+          [0.0, -1],
+          [0.0, 1],
+          [0.1, -1],
+          [0.1, 1],
+          [0.2, -1],
+          [0.2, 1],
+          [-0.06, 0],
+        ])
+          tubeFlower(context, 0.08 + side * 0.03, -0.8 + t * 0.6, 0.11, side * 0.7);
+      }
+      const angles = stage === 2 ? [-0.9, -0.3, 0.3, 0.9] : [-1.15, -0.65, -0.2, 0.2, 0.65, 1.15];
+      for (const angle of angles) aloeLeaf(context, 0, -0.02, 0.42 * s, angle);
+      if (stage >= 3) aloeLeaf(context, 0, -0.02, 0.36 * s, 0.02);
+    },
+    item(context) {
+      for (const angle of [-0.7, 0.7, -0.25, 0.25]) aloeLeaf(context, 0, 0.32, 0.5, angle);
+      aloeLeaf(context, 0, 0.32, 0.42, 0);
+    },
+  },
+
+  // Drzewko szczęścia (dom): grube rozgałęzione pnie i okrągłe, błyszczące listki z czerwonym brzegiem; 4 — gwiazdki.
+  grubosz: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.4, 0.62, 0.72][stage];
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.02, -h * 0.5],
+          [0, -h * 0.62],
+        ],
+        "#8a6a52",
+        0.07,
+      );
+      for (const side of [-1, 1])
+        stalk(
+          context,
+          [
+            [0, -h * 0.5],
+            [side * 0.14, -h * 0.65],
+            [side * 0.2, -h * 0.82],
+          ],
+          "#8a6a52",
+          0.045,
+        );
+      const tips =
+        stage === 2
+          ? [
+              [-0.2, -h * 0.82],
+              [0.2, -h * 0.82],
+              [0, -h * 0.66],
+            ]
+          : [
+              [-0.2, -h * 0.82],
+              [0.2, -h * 0.82],
+              [0, -h * 0.66],
+              [-0.12, -h * 0.98],
+              [0.12, -h * 1.0],
+            ];
+      for (const [x, y] of tips)
+        for (const [dx, dy, angle] of [
+          [-0.07, 0.0, -0.6],
+          [0.07, 0.0, 0.6],
+          [0, -0.06, 0],
+        ])
+          jadeLeaf(context, x + dx, y + dy, 0.06, angle);
+      if (stage === 4)
+        for (const [x, y] of [
+          [-0.2, -h * 0.98],
+          [0.12, -h * 1.12],
+          [0.24, -h * 0.94],
+        ])
+          star(context, x, y, 0.055, 5, 0.45, "#ffd0e0", LINE * 0.6);
+    },
+    item(context) {
+      stalk(
+        context,
+        [
+          [0, 0.4],
+          [0.02, 0.1],
+          [0, -0.05],
+        ],
+        "#8a6a52",
+        0.06,
+      );
+      for (const [x, y, angle] of [
+        [-0.13, 0.02, -0.7],
+        [0.13, 0.0, 0.7],
+        [-0.1, -0.16, -0.3],
+        [0.1, -0.18, 0.3],
+        [0, -0.28, 0],
+      ])
+        jadeLeaf(context, x, y, 0.11, angle);
+    },
+  },
 };
 
 // ---------- Kształty owoców (używane wyżej) ----------
@@ -2855,7 +3203,7 @@ function celeriac(context, x, y, r) {
 }
 
 /** Liść winorośli: trzy klapy (chmurka z 3 kółek) skierowane w stronę `angle`, z nerwami. */
-function vineLeaf(context, x, y, size, angle) {
+function vineLeaf(context, x, y, size, angle, color = GREENS.leaf) {
   const dx = Math.sin(angle);
   const dy = -Math.cos(angle);
   const at = (t, side) => [x + dx * size * t - dy * size * side, y + dy * size * t + dx * size * side];
@@ -2866,10 +3214,10 @@ function vineLeaf(context, x, y, size, angle) {
       [...at(0.4, -0.42), size * 0.36],
       [...at(0.4, 0.42), size * 0.36],
     ],
-    GREENS.leaf,
+    color,
     LINE * 0.85,
   );
-  const vein = shade(GREENS.leaf, 0.4);
+  const vein = shade(color, 0.4);
   for (const side of [-0.5, 0, 0.5]) stroke(context, [at(0.05, 0), at(side ? 0.5 : 1.0, side)], vein, 0.014);
 }
 
@@ -2916,6 +3264,215 @@ function asterHead(context, x, y, r, color) {
   }
   ell(context, x, y, r * 0.3, r * 0.3, "#f4c542", LINE * 0.6);
   shine(context, x - r * 0.1, y - r * 0.12, r * 0.08, r * 0.05);
+}
+
+// ---------- Kształty roślin z etapu R5 (Analiza 12) ----------
+
+/** Kwiat marakui („kwiat-zegar”): 10 jasnych płatków, fioletowy wianek z białymi promykami i zielony środek. */
+function passionFlower(context, x, y, r) {
+  for (let index = 0; index < 10; index += 1) {
+    const a = (index / 10) * TAU;
+    ell(context, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.42, r * 0.17, "#f6f0ff", LINE * 0.5, a);
+  }
+  ell(context, x, y, r * 0.62, r * 0.62, "#7b5fc4", LINE * 0.6);
+  for (let index = 0; index < 16; index += 1) {
+    const a = (index / 16) * TAU;
+    stroke(
+      context,
+      [
+        [x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3],
+        [x + Math.cos(a) * r * 0.58, y + Math.sin(a) * r * 0.58],
+      ],
+      index % 2 ? "#ffffff" : "#c9b8f0",
+      r * 0.05,
+    );
+  }
+  ell(context, x, y, r * 0.24, r * 0.24, "#9bd36a", LINE * 0.5);
+  for (const a of [-1.57, 0.52, 2.62])
+    ell(context, x + Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12, r * 0.06, r * 0.06, "#6b3f7a", 0);
+}
+
+/** Owoc marakui: fioletowa kula z jaśniejszymi kropkami, zieloną szypułką i połyskiem. */
+function passionFruit(context, x, y, r) {
+  ell(context, x, y, r, r * 0.95, "#6b3f7a");
+  context.fillStyle = "#9a6fae";
+  for (const [dx, dy] of [
+    [-0.4, 0.1],
+    [0.3, -0.3],
+    [0.2, 0.45],
+    [-0.1, -0.45],
+    [0.5, 0.15],
+  ]) {
+    context.beginPath();
+    context.arc(x + dx * r, y + dy * r, r * 0.06, 0, TAU);
+    context.fill();
+  }
+  star(context, x, y - r * 0.85, r * 0.35, 5, 0.4, GREENS.dark, LINE * 0.6);
+  shine(context, x - r * 0.38, y - r * 0.3, r * 0.22, r * 0.14);
+}
+
+/** Okrągły liść (kiwi): kółko z wcięciem u nasady i nerwami. */
+function roundLeaf(context, x, y, r, color) {
+  context.beginPath();
+  context.moveTo(x, y + r * 0.85);
+  context.bezierCurveTo(x - r * 1.3, y + r * 0.6, x - r * 1.1, y - r * 1.05, x, y - r * 0.95);
+  context.bezierCurveTo(x + r * 1.1, y - r * 1.05, x + r * 1.3, y + r * 0.6, x, y + r * 0.85);
+  context.closePath();
+  fillStroke(context, color, LINE * 0.85);
+  const vein = shade(color, 0.4);
+  for (const [dx, dy] of [
+    [0, -0.7],
+    [-0.55, -0.2],
+    [0.55, -0.2],
+  ])
+    stroke(
+      context,
+      [
+        [x, y + r * 0.6],
+        [x + dx * r, y + dy * r],
+      ],
+      vein,
+      Math.max(0.01, r * 0.08),
+    );
+}
+
+/** Owoc kiwi: brązowy owal z jaśniejszymi włoskami i połyskiem; obrót `angle`. */
+function kiwiFruit(context, x, y, r, angle) {
+  ell(context, x, y, r * 0.8, r, "#9a7048", LINE * (r > 0.12 ? 1 : 0.8), angle);
+  for (let index = 0; index < 8; index += 1) {
+    const a = index * 2.4;
+    const d = Math.sqrt((index + 0.5) / 8) * r * 0.65;
+    const px = x + Math.cos(a) * d * 0.8;
+    const py = y + Math.sin(a) * d;
+    stroke(
+      context,
+      [
+        [px, py],
+        [px + r * 0.08, py - r * 0.06],
+      ],
+      "#c9a47e",
+      Math.max(0.006, r * 0.05),
+    );
+  }
+  shine(context, x - r * 0.3, y - r * 0.4, r * 0.16, r * 0.24, angle);
+}
+
+/** Mango: owalny owoc (żółty z czerwonym rumieńcem; `green` — niedojrzały) z ogonkiem i połyskiem. */
+function mangoFruit(context, x, y, r, angle, green = false) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  stroke(
+    context,
+    [
+      [0, -r * 0.85],
+      [0, -r * 1.25],
+    ],
+    "#6b4b3a",
+    Math.max(0.01, r * 0.12),
+  );
+  context.beginPath();
+  context.moveTo(0, -r * 0.9);
+  context.bezierCurveTo(r * 0.95, -r * 0.95, r * 1.0, r * 0.85, r * 0.1, r * 1.0);
+  context.bezierCurveTo(-r * 0.8, r * 1.1, -r * 0.95, -r * 0.8, 0, -r * 0.9);
+  context.closePath();
+  fillStroke(context, green ? "#9bd36a" : "#ffb347", LINE * (r > 0.12 ? 1 : 0.8));
+  if (!green) {
+    context.save();
+    context.clip();
+    ell(context, -r * 0.45, -r * 0.45, r * 0.75, r * 0.6, "#ef6a5a", 0);
+    context.restore();
+  }
+  shine(context, -r * 0.35, -r * 0.2, r * 0.14, r * 0.26, 0.2);
+  context.restore();
+}
+
+/** Ścieżka gruszki awokado (szerszy dół, węższa góra) o wysokości ok. 2,2 r, obróconej o `angle` wokół (x, y). */
+function avocadoPath(context, x, y, r, angle) {
+  const c = Math.cos(angle);
+  const sn = Math.sin(angle);
+  const p = (px, py) => [x + px * c - py * sn, y + px * sn + py * c];
+  const points = [
+    [0, -r * 1.05],
+    [r * 0.55, -r * 0.95],
+    [r * 1.0, r * 0.5],
+    [0, r * 1.05],
+    [-r * 1.0, r * 0.5],
+    [-r * 0.55, -r * 0.95],
+  ].map(([px, py]) => p(px, py));
+  context.beginPath();
+  context.moveTo(...points[0]);
+  context.bezierCurveTo(...points[1], ...points[2], ...points[3]);
+  context.bezierCurveTo(...points[4], ...points[5], ...points[0]);
+  context.closePath();
+}
+
+/** Awokado: ciemnozielona gruszka z ogonkiem i połyskiem. */
+function avocado(context, x, y, r, angle) {
+  stroke(
+    context,
+    [
+      [x + Math.sin(angle) * r * 0.95, y - Math.cos(angle) * r * 0.95],
+      [x + Math.sin(angle) * r * 1.35, y - Math.cos(angle) * r * 1.35],
+    ],
+    "#6b4b3a",
+    Math.max(0.01, r * 0.12),
+  );
+  avocadoPath(context, x, y, r, angle);
+  fillStroke(context, "#3f6b3a", LINE * (r > 0.12 ? 1 : 0.8));
+  shine(context, x - r * 0.35, y + r * 0.05, r * 0.12, r * 0.24, angle + 0.2);
+}
+
+/** Liść aloesu: gruby, szarozielony, spiczasty, z białymi kropkami i ząbkami na brzegach. */
+function aloeLeaf(context, x, y, length, angle) {
+  leaf(context, x, y, length, length * 0.32, angle, "#7fb88a", { vein: false, lw: LINE * 0.85 });
+  const dx = Math.sin(angle);
+  const dy = -Math.cos(angle);
+  const nx = -dy;
+  const ny = dx;
+  context.fillStyle = "rgba(255, 255, 255, 0.85)";
+  for (const t of [0.3, 0.5, 0.68]) {
+    context.beginPath();
+    context.arc(x + dx * length * t, y + dy * length * t, length * 0.022, 0, TAU);
+    context.fill();
+  }
+  for (const t of [0.25, 0.45, 0.62])
+    for (const side of [-1, 1]) {
+      const half = length * 0.32 * 0.45 * (1 - t * 0.6);
+      stroke(
+        context,
+        [
+          [x + dx * length * t + nx * side * half, y + dy * length * t + ny * side * half],
+          [
+            x + dx * length * t + nx * side * (half + length * 0.04),
+            y + dy * length * t + ny * side * (half + length * 0.04),
+          ],
+        ],
+        "#c9e6b8",
+        Math.max(0.008, length * 0.025),
+      );
+    }
+}
+
+/** Rurkowaty kwiatek aloesu: pomarańczowa rurka z żółtym końcem, zwieszona pod kątem `angle`. */
+function tubeFlower(context, x, y, length, angle) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  roundRect(context, -length * 0.18, 0, length * 0.36, length, length * 0.16, "#f08a24", LINE * 0.6);
+  ell(context, 0, length * 0.92, length * 0.16, length * 0.1, "#f4c542", 0);
+  context.restore();
+}
+
+/** Listek Drzewka szczęścia: gruby, owalny, zielony z czerwonawym brzegiem i połyskiem. */
+function jadeLeaf(context, x, y, r, angle) {
+  ell(context, x, y, r * 0.75, r, "#5cae6a", LINE * (r > 0.08 ? 0.9 : 0.7), angle);
+  context.beginPath();
+  context.ellipse(x, y, r * 0.62, r * 0.88, angle, 0, TAU);
+  context.lineWidth = Math.max(0.008, r * 0.12);
+  context.strokeStyle = "rgba(201, 106, 90, 0.55)";
+  context.stroke();
+  shine(context, x - r * 0.25, y - r * 0.35, r * 0.15, r * 0.25, angle);
 }
 
 /** Dzwonek przebiśniegu wiszący pod końcem łodyżki (x, y): trzy białe płatki, zielony znaczek i zalążek. */
