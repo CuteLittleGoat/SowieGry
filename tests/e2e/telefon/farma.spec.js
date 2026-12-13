@@ -1085,7 +1085,13 @@ test("Sowia Farma: rośliny niezwykłe i fantazyjne (Analiza 12, R6) — iskierk
   const puff = await farm(page, () => window.SowiaFarma.areaTile("ogrod", 0));
   await clickTile(page, puff.x, puff.y);
   await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().fluffs)).toBeGreaterThan(0);
-  expect(await farm(page, () => window.SowiaFarma.state().bag["plon:sowiPuchowiec"])).toBeGreaterThan(0);
+  // Plon może mieć gwiazdki (klucz „plon:sowiPuchowiec:2”) — liczy się każda jakość.
+  const picked = await farm(page, () =>
+    Object.entries(window.SowiaFarma.state().bag)
+      .filter(([key]) => key.startsWith("plon:sowiPuchowiec"))
+      .reduce((sum, [, count]) => sum + count, 0),
+  );
+  expect(picked).toBeGreaterThan(0);
   // Szklarnia z Chmurkowcem i Lampionowcem, w stawie Lilia humbaczka — we wnętrzu świecą zawsze.
   await farm(page, () => {
     const F = window.SowiaFarma;
