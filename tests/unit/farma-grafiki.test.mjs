@@ -59,8 +59,8 @@ function fakeContext() {
 
 const outdoor = PLANTS.filter((plant) => plant.place === "pole" || plant.place === "ogrod");
 
-test("grafiki F3: każda roślina pola i ogrodu (33 z roślinami premium) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
-  assert.equal(outdoor.length, 33);
+test("grafiki F3: każda roślina pola i ogrodu (44 z roślinami premium i etapu R3) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
+  assert.equal(outdoor.length, 44);
   for (const plant of PLANTS) assert.equal(hasArt(plant.id), outdoor.includes(plant), plant.id);
   assert.equal(Object.keys(PLANT_ART).length, outdoor.length, "bez rysunków roślin spoza katalogu");
   for (const id of Object.keys(PLANT_ART)) {

@@ -369,6 +369,18 @@ export const shopOpen = (state, shopId) =>
   SHOPS[shopId]?.mine ? mineOpen(state) : rank(state) >= (SHOPS[shopId]?.rank ?? Infinity);
 
 /** Nasiona w Kozim Sklepiku: odblokowane rośliny pola i ogrodu tej pory roku + szklarniowe (po naprawie szklarni). */
+// Analiza 12, etap R3: nasiona w Kozim Sklepiku w grupach miejsc uprawy (pole, ogród, szklarnia, palmiarnia, staw),
+// w każdej grupie w kolejności katalogu — nowe rośliny stają obok dawnych, a nie na końcu długiej listy.
+export const SEED_GROUPS = Object.freeze({
+  pole: "Na pole",
+  ogrod: "Do ogrodu",
+  szklarnia: "Do szklarni",
+  palma: "Do palmiarni",
+  staw: "Do stawu",
+});
+const GROUP_ORDER = Object.keys(SEED_GROUPS);
+const CATALOG_ORDER = new Map(PLANTS.map((entry, index) => [entry.id, index]));
+
 function seedOffers(state) {
   const season = seasonOf(state.day);
   return state.town.unlocked
@@ -379,7 +391,19 @@ function seedOffers(state) {
       if (entry.place === "pole" || entry.place === "ogrod") return inSeason(entry, season);
       return true;
     })
-    .map((entry) => ({ key: seedKey(entry), name: entry.name, price: entry.seed, kind: "item", plant: entry.id }));
+    .sort(
+      (a, b) =>
+        GROUP_ORDER.indexOf(a.place) - GROUP_ORDER.indexOf(b.place) ||
+        CATALOG_ORDER.get(a.id) - CATALOG_ORDER.get(b.id),
+    )
+    .map((entry) => ({
+      key: seedKey(entry),
+      name: entry.name,
+      price: entry.seed,
+      kind: "item",
+      plant: entry.id,
+      group: entry.place,
+    }));
 }
 
 /**
@@ -398,7 +422,7 @@ export function shopOffers(state, shopId) {
     offers.push(...seedOffers(state));
     for (const [id, info] of Object.entries(FERTILIZERS)) {
       if (info.price && rank(state) >= (info.rank || 0)) {
-        offers.push({ key: `nawoz:${id}`, name: info.name, price: info.price, kind: "item" });
+        offers.push({ key: `nawoz:${id}`, name: info.name, price: info.price, kind: "item", group: "nawozy" });
       }
     }
   }

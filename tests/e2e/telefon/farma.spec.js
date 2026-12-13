@@ -876,6 +876,73 @@ test("Sowia Farma: tabliczka „Powiększ” w szklarni — zadanie Bartka i zam
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: nowe rośliny wiosny i zimy (Analiza 12, R3) — rysunki na polu i w ogrodzie, ikonki plonów, Kozi Sklepik w grupach", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  // Wszystkie 11 nowych roślin na polu i w ogrodzie, na różnych etapach wzrostu (od nasionka do gotowej).
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    const field = ["szpinak", "cebula", "rabarbar", "szparagi", "roszponka", "rzodkiewZimowa", "por", "brukselka"];
+    F.state().areas.pole.tiles.forEach((_, index) =>
+      F.setTile("pole", index, { t: "grzadka", plant: field[index % field.length], age: index, wet: 1 }),
+    );
+    F.state().areas.ogrod.tiles.forEach((_, index) =>
+      F.setTile("ogrod", index, {
+        t: "grzadka",
+        plant: ["krokus", "hiacynt", "przebisnieg"][index % 3],
+        age: index * 2,
+      }),
+    );
+    const tile = F.areaTile("pole", 0);
+    F.focus(tile.x, tile.y + 1);
+    F.settle();
+  });
+  await expect.poll(() => farm(page, () => window.SowiaFarma.renderStats().plants)).toBeGreaterThan(0);
+  expect(await farm(page, () => window.SowiaFarma.plantName("rzodkiewZimowa"))).toBe("Rzodkiew zimowa");
+  // Plony nowych roślin w plecaku — rysowane ikonki (obrazki plonu z rysunków roślin).
+  const crops = ["szpinak", "cebula", "brukselka", "przebisnieg"];
+  await farm(page, (ids) => ids.forEach((id) => window.SowiaFarma.give(`plon:${id}`, 2)), crops);
+  await page.locator("[data-bag]").click();
+  for (const id of crops) await expect(sheet.locator(`[data-item="plon:${id}"] .farma-pic img`)).toBeVisible();
+  await expect(sheet.locator('[data-item="plon:brukselka"]')).toContainText("Brukselka");
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  // Kozi Sklepik wiosną: nasiona w grupach „Na pole” i „Do ogrodu”, potem nawozy; nowe rośliny obok dawnych.
+  await farm(page, () => {
+    window.SowiaFarma.setMoney(500);
+    window.SowiaFarma.focus(10, 23);
+  });
+  await clickTile(page, 10, 24);
+  await tapShop(page, "kozy");
+  await expect(sheet.locator("[data-seed-group]")).toHaveText(["Na pole", "Do ogrodu", "Nawozy"]);
+  const order = await sheet
+    .locator("[data-buy]")
+    .evaluateAll((buttons) => buttons.map((button) => button.dataset.buy).filter((key) => key.startsWith("nasiona:")));
+  expect(order).toEqual([
+    "nasiona:rzodkiewka",
+    "nasiona:salata",
+    "nasiona:marchew",
+    "nasiona:ziemniak",
+    "nasiona:szpinak",
+    "nasiona:cebula",
+    "nasiona:tulipan",
+    "nasiona:krokus",
+  ]);
+  await page.locator('[data-buy5="nasiona:szpinak"]').click();
+  expect(await farm(page, () => window.SowiaFarma.state().bag["nasiona:szpinak"])).toBe(5);
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  // Zimą od startu: Roszponka, Rzodkiew zimowa i Przebiśnieg (obok Jarmużu, Czosnku i Ciemiernika).
+  await farm(page, () => window.SowiaFarma.setDay(85));
+  await tapShop(page, "kozy");
+  for (const id of ["roszponka", "rzodkiewZimowa", "jarmuz", "czosnek", "przebisnieg", "ciemiernik"])
+    await expect(sheet.locator(`[data-buy="nasiona:${id}"]`)).toBeVisible();
+  await expect(sheet.locator('[data-buy="nasiona:szpinak"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Wróć na ulicę" }).click();
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {

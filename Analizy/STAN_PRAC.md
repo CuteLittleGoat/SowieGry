@@ -63,6 +63,16 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R3: 11 nowych roślin wiosny i zimy.** Na pole: **Szpinak** (najszybszy — 3 dni)
+i **Cebula** od początku wiosny, **Rabarbar** (wiosna i lato, po 50 sprzedanych plonach, odrasta) i **Szparagi** (od
+Rangi 2, odrastają); zimą od początku **Roszponka** i **Rzodkiew zimowa**, **Por** (jesień i zima, po 60 plonach)
+i **Brukselka** (od Rangi 2, co 3 dni 3 główki). Do ogrodu: **Krokus** i **Przebiśnieg** od początku, **Hiacynt** po 40
+plonach. Każda roślina ma własny rysunek na każdym etapie wzrostu i obrazek plonu (styl Farmy: kontur, pastelowe
+kolory, połysk; roszponka zimą z iskierkami szronu). Zima ma teraz od pierwszego dnia 6 roślin zamiast 3. W Kozim
+Sklepiku nasiona są w grupach „Na pole”, „Do ogrodu”, „Do szklarni”… i „Nawozy” — nowe rośliny stoją obok dawnych.
+W istniejących farmach nowe rośliny pojawią się następnego ranka („Nowe rośliny: …” w Poranku). Następny etap: R4 —
+rośliny lata i jesieni. Nowe rysunki trafią do atlasu na końcu całej paczki.
+
 **2026-12-13 — Sowia Farma, R2: większa szklarnia za zadaniem Bartka.** W szklarni, na przedniej ścianie obok
 drzwi, stoi druga **tabliczka „Powiększ”** (to samo okno, ale tylko ze szklarnią). Szklarnia rośnie teraz do
 **12 × 10 (120 miejsc)**: 10 × 10 — 20 Błękitnych kryształów i 10 rud srebra; 12 × 10 — 15 Księżycowych kryształów

@@ -1,6 +1,6 @@
-// Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy
-// i rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
-// Kozi kalafior).
+// Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy,
+// rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
+// Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (etap R3 — 11 roślin wiosny i zimy).
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
@@ -601,6 +601,106 @@ export const PLANTS = Object.freeze([
     bonus: { item: "krysztal:rozowy", chance: 0.25 },
     forms: ["Kryształowy kwiat", "Kryształowe kwiaty", "Kryształowych kwiatów"],
     look: { family: "krysztalowyKwiat", color: "#d6efff", accent: "#ffc2e2" },
+  }),
+
+  // ---------- Analiza 12, etap R3 — wiosna i zima (prośba z 2026-12-13: „więcej rodzajów roślin do upraw”) ----------
+  // Pole — wiosna: szybki Szpinak i Cebula od startu, wieloletni Rabarbar (wiosna i lato) i Szparagi (odrastają).
+  veg("szpinak", "Szpinak", ["wiosna"], {
+    days: 3,
+    seed: 12,
+    sell: 36,
+    forms: ["pęczek szpinaku", "pęczki szpinaku", "pęczków szpinaku"],
+    look: { family: "glowka", color: "#3f8b5b", accent: "#2e6b4a" },
+  }),
+  veg("cebula", "Cebula", ["wiosna"], {
+    days: 5,
+    seed: 20,
+    sell: 75,
+    root: true,
+    forms: ["cebulę", "cebule", "cebul"],
+    look: { family: "korzen", color: "#e0a14a", accent: "#72bd68" },
+  }),
+  veg("rabarbar", "Rabarbar", ["wiosna", "lato"], {
+    days: 8,
+    regrow: 4,
+    seed: 70,
+    sell: 46,
+    zimuje: true,
+    unlock: { sold: 50 },
+    forms: ["łodygę rabarbaru", "łodygi rabarbaru", "łodyg rabarbaru"],
+    look: { family: "krzak", color: "#e0607e", accent: "#4f9a5a" },
+  }),
+  veg("szparagi", "Szparagi", ["wiosna"], {
+    days: 9,
+    regrow: 3,
+    seed: 90,
+    sell: 52,
+    zimuje: true,
+    unlock: { rank: 2 },
+    forms: ["pęczek szparagów", "pęczki szparagów", "pęczków szparagów"],
+    look: { family: "kolba", color: "#7cc96a", accent: "#9b6ddb" },
+  }),
+  // Pole — zima: Roszponka i Rzodkiew zimowa od startu, Por (jesień i zima), Brukselka (3 główki co 3 dni).
+  veg("roszponka", "Roszponka", ["zima"], {
+    days: 4,
+    seed: 15,
+    sell: 52,
+    zimuje: true,
+    forms: ["garść roszponki", "garście roszponki", "garści roszponki"],
+    look: { family: "glowka", color: "#5cb85f", accent: "#dff5fb" },
+  }),
+  veg("rzodkiewZimowa", "Rzodkiew zimowa", ["zima"], {
+    days: 5,
+    seed: 25,
+    sell: 95,
+    root: true,
+    zimuje: true,
+    forms: ["rzodkiew zimową", "rzodkwie zimowe", "rzodkwi zimowych"],
+    look: { family: "korzen", color: "#5a4a6e", accent: "#3fae6a" },
+  }),
+  veg("por", "Por", ["jesien", "zima"], {
+    days: 8,
+    seed: 45,
+    sell: 190,
+    zimuje: true,
+    unlock: { sold: 60 },
+    forms: ["pora", "pory", "porów"],
+    look: { family: "kolba", color: "#e8f5d8", accent: "#3f8b5b" },
+  }),
+  veg("brukselka", "Brukselka", ["zima"], {
+    days: 9,
+    regrow: 3,
+    seed: 80,
+    sell: 20,
+    yield: 3,
+    zimuje: true,
+    unlock: { rank: 2 },
+    forms: ["garść brukselki", "garście brukselki", "garści brukselki"],
+    look: { family: "glowka", color: "#8fd27a", accent: "#3f8b5b" },
+  }),
+  // Ogród — wiosna i zima: Krokus i Przebiśnieg od startu, Hiacynt po 40 sprzedanych plonach.
+  flower("krokus", "Krokus", ["wiosna"], {
+    days: 3,
+    seed: 15,
+    sell: 48,
+    forms: ["krokusa", "krokusy", "krokusów"],
+    look: { family: "kwiat", color: "#a98ae6", accent: "#f08a24" },
+  }),
+  flower("hiacynt", "Hiacynt", ["wiosna"], {
+    days: 6,
+    seed: 35,
+    sell: 125,
+    unlock: { sold: 40 },
+    forms: ["hiacynta", "hiacynty", "hiacyntów"],
+    look: { family: "kwiat", color: "#6f8fe6", accent: "#3fae6a" },
+  }),
+  flower("przebisnieg", "Przebiśnieg", ["zima"], {
+    days: 5,
+    seed: 25,
+    sell: 90,
+    zimuje: true,
+    forms: ["przebiśnieg", "przebiśniegi", "przebiśniegów"],
+    look: { family: "kwiat", color: "#fffaf2", accent: "#6fb89a" },
   }),
 ]);
 

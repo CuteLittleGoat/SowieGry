@@ -155,6 +155,14 @@ kwiaty w skrzynkach.
   wujka już stoi na parapecie).
 - Roślina rośnie przez noc, jeśli była podlana. **Rośliny wielokrotne** (groszek, pomidor, truskawka…) po zbiorze
   zostają i owocują znowu.
+- **Nowe rośliny wiosny i zimy** (od 13 grudnia 2026):
+  - **wiosną na pole** — Szpinak (najszybszy: 3 dni) i Cebula od początku, Rabarbar (wiosna i lato, po 50 sprzedanych
+    plonach; po zbiorze odrasta) i Szparagi (od Rangi 2; odrastają co 3 dni);
+  - **zimą na pole** — Roszponka i Rzodkiew zimowa od początku, Por (jesień i zima, po 60 sprzedanych plonach)
+    i Brukselka (od Rangi 2; co 3 dni daje 3 główki);
+  - **do ogrodu** — Krokus (wiosna) i Przebiśnieg (zima) od początku, Hiacynt (wiosna, po 40 sprzedanych plonach).
+    Zima nie jest już pusta: od pierwszego dnia zimy w Kozim Sklepiku są Roszponka, Rzodkiew zimowa, Jarmuż, Czosnek,
+    Przebiśnieg i Ciemiernik. Rośliny, które odblokujesz, Poranek pokazuje w wierszu „Nowe rośliny: …”.
 - **Pory roku** (po 28 dni — od 2 grudnia 2026 dwa razy dłuższe): wiosna, lato, jesień, zima. Który jest dzień i kiedy
   zmieni się pora roku, pokazuje **kalendarz na ścianie w domu** (stuknij go). Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
   porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop” albo motyka na pasku → stuknij roślinę) i posadzić w szklarni.
@@ -379,7 +387,8 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
 „Wędrowni goście” niżej). Na końcu ulicy **port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
 „Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń** (tam też prośby przyjaciół).
 
-- **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy. Po zakupie („Kup” albo „×5”) gra pisze
+- **Kozi Sklepik** (koza Klementyna) — nasiona na tę porę roku, nawozy. Nasiona są w grupach: **„Na pole”**, **„Do
+  ogrodu”**, „Do szklarni”, „Do palmiarni”, „Do stawu”, a na końcu **„Nawozy”**. Po zakupie („Kup” albo „×5”) gra pisze
   „Kupione: 5 × … — w plecaku”, przy towarze widać, ile już masz w plecaku, a kupione nasiona od razu są wybrane na pasku.
   **Gdy plecak jest pełny**, sklep od razu to pokazuje („Plecak pełny…”), a przy rzeczach, które się nie zmieszczą, zamiast
   „Kup” jest nieaktywny przycisk **„Brak miejsca”** — Dziupaki nie znikają. Zrób miejsce (odłóż plony do skrzyni w domu

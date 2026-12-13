@@ -34,6 +34,7 @@ import {
   joinFestival,
   heartsToNext,
   rank,
+  SEED_GROUPS,
   sell,
   sellAll,
   sellPrice,
@@ -1059,6 +1060,13 @@ export function createSheets(ctx) {
           heading.dataset.decorGroup = place;
           list.append(heading);
         }
+      }
+      // Kozi Sklepik (Analiza 12, R3): nasiona w grupach miejsc uprawy, potem nawozy.
+      if (offer.group && offer.group !== group) {
+        group = offer.group;
+        const heading = el("li", "farma-shop-group", SEED_GROUPS[group] || "Nawozy");
+        heading.dataset.seedGroup = group;
+        list.append(heading);
       }
       const item = el("li", "farma-item");
       // Ozdoba spoza Dziupaków (F13): zamiast ceny — skąd ją wziąć („Nagroda z wypraw: pokonaj Ćmę Księżycową”).

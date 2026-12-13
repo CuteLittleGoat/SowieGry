@@ -44,6 +44,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P9     | ikonki Farmy bez emoji: rysowane ikonki SVG (`ui/svg-icons.js`) w Poranku, przed snem, na mapie, w kalendarzu, w festynie i na tablicy (serduszka Rangi), w Przedsionku (klasy, miejsca, kłódki, iskierka), w pasku kopalni (serduszka, łupy, umiejętności) i w nagłówku (mapa) — rozdz. 9zj                                                                                                                                                            | ✅ 2026-12-13                           |
 | R1     | rozbudowa za zadaniem (Analiza 12): pole 16 × 10 i 18 × 10 dopiero po zadaniu Puchacza Bartka (szyszki, żołędzie, ruda, kryształy — „Oddaj” po trochu z plecaka i skrzyni, postęp w zapisie `quests`), mapa 26 × 26, tabliczka „Powiększ” między ogrodem a polem (okno z polem i ogrodem, kartą zadania i „Zamów u Bartka”), „Zadanie” w Stolarni, list od Bartka przy 14 × 10, zadanie Wujka „Powiększ pole”, podpowiedź przy pełnym polu — rozdz. 9zl | ✅ 2026-12-13                           |
 | R2     | szklarnia za zadaniem (Analiza 12): 10 × 10 i 12 × 10 dopiero po zadaniu Bartka (Błękitne i Księżycowe kryształy, ruda srebra i złota), tabliczka „Powiększ” w szklarni przy drzwiach (okno tylko ze szklarnią), list od Bartka przy 10 × 8, podpowiedź w szklarni przy zajętych stołach — rozdz. 9zm                                                                                                                                                   | ✅ 2026-12-13                           |
+| R3     | 11 nowych roślin wiosny i zimy (Analiza 12): pole — Szpinak, Cebula, Rabarbar, Szparagi, Roszponka, Rzodkiew zimowa, Por, Brukselka; ogród — Krokus, Hiacynt, Przebiśnieg; rysunki F3 wszystkich etapów i plonów; nasiona w Kozim Sklepiku w grupach miejsc uprawy — rozdz. 9zn                                                                                                                                                                         | ✅ 2026-12-13                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -257,65 +258,87 @@ gracza z poziomu gry.”). Obie rośliny są dopisane na końcu listy i rosną o
 
 Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w Kozim Sklepiku nasion nie ma.
 
-| Id                 | Nazwa             | Miejsce   | Pory | Dni | Odrasta | Nasiona | Plon | Szt. | Kategoria         | Odblokowanie      | Wygląd                      | Zysk/dzień |
-| ------------------ | ----------------- | --------- | ---- | --: | ------: | ------: | ---: | ---: | ----------------- | ----------------- | --------------------------- | ---------: |
-| `rzodkiewka`       | Rzodkiewka        | pole      | W    |   3 |       — |      10 |   29 |    1 | warzywo, korzeń   | start             | rodzina `korzen`            |        6.3 |
-| `salata`           | Sałata            | pole      | W    |   4 |       — |      15 |   48 |    1 | warzywo           | start             | rodzina `glowka`            |        8.3 |
-| `marchew`          | Marchew           | pole      | W    |   4 |       — |      20 |   56 |    1 | warzywo, korzeń   | start             | rodzina `korzen`            |        9.0 |
-| `groszek`          | Groszek           | pole      | W    |   6 |       3 |      40 |   24 |    1 | warzywo           | 20 sprzedanych    | rodzina `pnacze`            |        8.0 |
-| `ziemniak`         | Ziemniak          | pole      | W    |   6 |       — |      30 |   96 |    1 | warzywo, korzeń   | start             | rodzina `korzen`            |       11.0 |
-| `truskawka`        | Truskawka         | pole      | WL   |   8 |       4 |      60 |   35 |    1 | owoc, zimuje      | 60 sprzedanych    | rodzina `krzak`             |        8.8 |
-| `pomidor`          | Pomidor           | pole      | L    |   8 |       3 |      50 |   29 |    1 | warzywo           | start             | rodzina `krzak`             |        9.7 |
-| `ogorek`           | Ogórek            | pole      | L    |   6 |       3 |      40 |   22 |    1 | warzywo           | start             | rodzina `pnacze`            |        7.3 |
-| `papryka`          | Papryka           | pole      | L    |   7 |       3 |      60 |   35 |    1 | warzywo           | 30 sprzedanych    | rodzina `krzak`             |       11.7 |
-| `cukinia`          | Cukinia           | pole      | L    |   5 |       2 |      45 |   19 |    1 | warzywo           | start             | rodzina `pnacze`            |        9.5 |
-| `kukurydza`        | Kukurydza         | pole      | LJ   |  10 |       — |      70 |  270 |    1 | warzywo           | 80 sprzedanych    | rodzina `kolba`             |       20.0 |
-| `arbuz`            | Arbuz             | pole      | L    |  12 |       — |     100 |  480 |    1 | owoc              | Ranga 2           | rodzina `dynia`             |       31.7 |
-| `slonecznik`       | Słonecznik        | pole      | L    |   7 |       — |      45 |  175 |    1 | kwiat             | 40 sprzedanych    | Ogrody: `sunflower`         |       18.6 |
-| `dynia`            | Dynia             | pole      | J    |  10 |       — |      80 |  350 |    1 | warzywo           | start             | Ogrody: `pumpkin`           |       27.0 |
-| `kapusta`          | Kapusta           | pole      | J    |   8 |       — |      50 |  210 |    1 | warzywo, zimuje   | start             | rodzina `glowka`            |       20.0 |
-| `burak`            | Burak             | pole      | J    |   5 |       — |      25 |   88 |    1 | warzywo, korzeń   | start             | rodzina `korzen`            |       12.6 |
-| `brokul`           | Brokuł            | pole      | J    |   7 |       — |      45 |  185 |    1 | warzywo, zimuje   | 120 sprzedanych   | rodzina `glowka`            |       20.0 |
-| `zurawina`         | Żurawina          | pole      | J    |   9 |       4 |      90 |   48 |    2 | owoc, zimuje      | Ranga 3           | rodzina `krzak`             |       24.0 |
-| `jarmuz`           | Jarmuż            | pole      | Z    |   6 |       — |      40 |  150 |    1 | warzywo, zimuje   | start             | rodzina `glowka`            |       18.3 |
-| `czosnek`          | Czosnek           | pole      | Z    |   8 |       — |      50 |  210 |    1 | warzywo, zimuje   | start             | rodzina `korzen`            |       20.0 |
-| `tulipan`          | Tulipan           | ogrod     | W    |   4 |       — |      20 |   64 |    1 | kwiat             | start             | rodzina `kwiat`             |       11.0 |
-| `zonkil`           | Żonkil            | ogrod     | W    |   5 |       — |      25 |   80 |    1 | kwiat             | 20 sprzedanych    | rodzina `kwiat`             |       11.0 |
-| `mak`              | Mak               | ogrod     | L    |   4 |       — |      20 |   67 |    1 | kwiat             | start             | rodzina `kwiat`             |       11.8 |
-| `chaber`           | Chaber            | ogrod     | L    |   5 |       — |      25 |   83 |    1 | kwiat             | 50 sprzedanych    | rodzina `kwiat`             |       11.6 |
-| `lawenda`          | Lawenda           | ogrod     | L    |   7 |       — |      40 |  150 |    1 | kwiat             | Ranga 2           | Ogrody: `lavender`          |       15.7 |
-| `dalia`            | Dalia             | ogrod     | J    |   6 |       — |      35 |  130 |    1 | kwiat             | start             | rodzina `kwiat`             |       15.8 |
-| `wrzos`            | Wrzos             | ogrod     | J    |   5 |       — |      30 |  105 |    1 | kwiat, zimuje     | 100 sprzedanych   | rodzina `krzak`             |       15.0 |
-| `ciemiernik`       | Ciemiernik        | ogrod     | Z    |   7 |       — |      45 |  170 |    1 | kwiat, zimuje     | start             | Ogrody: `flower`            |       17.9 |
-| `roza`             | Róża              | ogrod     | WLJ  |   9 |       3 |      80 |   51 |    1 | kwiat, zimuje     | Ranga 3           | rodzina `krzak`             |       17.0 |
-| `ananas`           | Ananas            | szklarnia | —    |  12 |       — |     150 |  400 |    1 | egzotyczna        | szklarnia 1       | rodzina `rozeta`            |       20.8 |
-| `kawa`             | Kawa              | szklarnia | —    |  10 |       4 |     120 |   75 |    1 | egzotyczna        | szklarnia 2       | rodzina `krzak`             |       18.8 |
-| `kakao`            | Kakao             | szklarnia | —    |  11 |       5 |     130 |  110 |    1 | egzotyczna        | szklarnia 3       | rodzina `krzak`             |       22.0 |
-| `wanilia`          | Wanilia           | szklarnia | —    |  12 |       6 |     160 |  160 |    1 | egzotyczna        | szklarnia 4       | Ogrody: `orchid`            |       26.7 |
-| `pitaja`           | Pitaja            | szklarnia | —    |   9 |       4 |     110 |   80 |    1 | egzotyczna        | szklarnia 2       | Ogrody: `cactus`            |       20.0 |
-| `chili`            | Chili             | szklarnia | —    |   7 |       3 |      60 |   40 |    1 | egzotyczna        | szklarnia 1       | rodzina `krzak`             |       13.3 |
-| `bazylia`          | Bazylia           | szklarnia | —    |   4 |       2 |      30 |   20 |    1 | egzotyczna        | szklarnia 1       | rodzina `glowka`            |       10.0 |
-| `cytryna`          | Drzewko cytrynowe | palma     | —    |  20 |       5 |     300 |   60 |    3 | egzotyczna        | palmiarnia        | rodzina `drzewko`           |       36.0 |
-| `bananowiec`       | Bananowiec        | palma     | —    |  24 |       6 |     350 |   80 |    3 | egzotyczna        | palmiarnia        | Ogrody: `palm`              |       40.0 |
-| `monstera`         | Monstera          | dom       | —    |  10 |       5 |     120 |   60 |    1 | ozdobna, sadzonka | Ranga 2           | Ogrody: `monstera`          |       12.0 |
-| `pilea`            | Pilea             | dom       | —    |   8 |       4 |      90 |   40 |    1 | ozdobna, sadzonka | Ranga 2           | Ogrody: `coins`             |       10.0 |
-| `paproc`           | Paproć            | dom       | —    |   9 |       5 |     100 |   50 |    1 | ozdobna, sadzonka | Ranga 2           | Ogrody: `fern`              |       10.0 |
-| `kaktus`           | Kaktus            | dom       | —    |  12 |       6 |     110 |   55 |    1 | ozdobna, sadzonka | Ranga 2           | Ogrody: `cactus`            |        9.2 |
-| `storczyk`         | Storczyk          | dom       | —    |  14 |       6 |     200 |  110 |    1 | ozdobna, kwiat    | Ranga 3           | Ogrody: `orchid`            |       18.3 |
-| `skrzydlokwiat`    | Skrzydłokwiat     | dom       | —    |  11 |       5 |     150 |   70 |    1 | ozdobna, kwiat    | Ranga 3           | Ogrody: `arrow`             |       14.0 |
-| `sansewieria`      | Sansewieria       | dom       | —    |  10 |       6 |     130 |   60 |    1 | ozdobna, sadzonka | Ranga 3           | Ogrody: `rosette`           |       10.0 |
-| `bonsai`           | Bonsai            | dom       | —    |  18 |       8 |     300 |  160 |    1 | ozdobna, sadzonka | Ranga 4           | Ogrody: `bonsai`            |       20.0 |
-| `fiolek`           | Fiołek afrykański | dom       | —    |   8 |       4 |     100 |   45 |    1 | ozdobna, kwiat    | Ranga 4           | Ogrody: `flower`            |       11.3 |
-| `lotos`            | Lotos             | dom       | —    |  12 |       5 |     220 |  110 |    1 | ozdobna, kwiat    | Ranga 4           | Ogrody: `lotus`             |       22.0 |
-| `sowiSlonecznik`   | Sowi słonecznik   | pole      | L    |   9 |       — |      90 |  370 |    1 | kwiat             | Ranga 3           | rodzina `sowiSlonecznik` 🦉 |       31.1 |
-| `sowiStorczyk`     | Sowi storczyk     | dom       | —    |  16 |       6 |     400 |  200 |    1 | ozdobna, kwiat    | Ranga 5           | Ogrody: `owlOrchid` 🦉      |       33.3 |
-| `koziLisc`         | Kozi liść         | dom       | —    |  12 |       5 |     250 |  120 |    1 | ozdobna, sadzonka | Ranga 4           | rodzina `koziLisc` 🦉       |       24.0 |
-| `humbakowiec`      | Humbakowiec       | staw      | —    |  14 |       5 |     280 |  160 |    1 | egzotyczna        | akwarium          | rodzina `humbakowiec` 🦉    |       32.0 |
-| `pisklecePaki`     | Pisklęce pąki     | ogrod     | WL   |   8 |       — |      70 |  265 |    1 | kwiat             | Ranga 4           | rodzina `pisklecePaki` 🦉   |       24.4 |
-| `kalafior`         | Kalafior          | pole      | WLJZ |   6 |       — |    (60) |  230 |    1 | warzywo           | premium           | rodzina `glowka`            |       28.3 |
-| `koziKalafior`     | Kozi kalafior     | pole      | WLJZ |   6 |       — |    (60) |  260 |    1 | warzywo           | premium           | rodzina `koziLisc` 🦉       |       33.3 |
-| `kokosowaPalemka`  | Kokosowa palemka  | palma     | —    |  22 |       6 |   (400) |   90 |    3 | egzotyczna        | od Henia (P4b-2c) | rodzina `palemka`           |       45.0 |
-| `krysztalowyKwiat` | Kryształowy kwiat | dom       | —    |  14 |       6 |   (450) |  240 |    1 | ozdobna, kwiat    | od Flory (P4b-2c) | rodzina `krysztalowyKwiat`  |       40.0 |
+| Id                 | Nazwa             | Miejsce   | Pory | Dni | Odrasta | Nasiona | Plon | Szt. | Kategoria               | Odblokowanie      | Wygląd                      | Zysk/dzień |
+| ------------------ | ----------------- | --------- | ---- | --: | ------: | ------: | ---: | ---: | ----------------------- | ----------------- | --------------------------- | ---------: |
+| `rzodkiewka`       | Rzodkiewka        | pole      | W    |   3 |       — |      10 |   29 |    1 | warzywo, korzeń         | start             | rodzina `korzen`            |        6.3 |
+| `salata`           | Sałata            | pole      | W    |   4 |       — |      15 |   48 |    1 | warzywo                 | start             | rodzina `glowka`            |        8.3 |
+| `marchew`          | Marchew           | pole      | W    |   4 |       — |      20 |   56 |    1 | warzywo, korzeń         | start             | rodzina `korzen`            |        9.0 |
+| `groszek`          | Groszek           | pole      | W    |   6 |       3 |      40 |   24 |    1 | warzywo                 | 20 sprzedanych    | rodzina `pnacze`            |        8.0 |
+| `ziemniak`         | Ziemniak          | pole      | W    |   6 |       — |      30 |   96 |    1 | warzywo, korzeń         | start             | rodzina `korzen`            |       11.0 |
+| `truskawka`        | Truskawka         | pole      | WL   |   8 |       4 |      60 |   35 |    1 | owoc, zimuje            | 60 sprzedanych    | rodzina `krzak`             |        8.8 |
+| `pomidor`          | Pomidor           | pole      | L    |   8 |       3 |      50 |   29 |    1 | warzywo                 | start             | rodzina `krzak`             |        9.7 |
+| `ogorek`           | Ogórek            | pole      | L    |   6 |       3 |      40 |   22 |    1 | warzywo                 | start             | rodzina `pnacze`            |        7.3 |
+| `papryka`          | Papryka           | pole      | L    |   7 |       3 |      60 |   35 |    1 | warzywo                 | 30 sprzedanych    | rodzina `krzak`             |       11.7 |
+| `cukinia`          | Cukinia           | pole      | L    |   5 |       2 |      45 |   19 |    1 | warzywo                 | start             | rodzina `pnacze`            |        9.5 |
+| `kukurydza`        | Kukurydza         | pole      | LJ   |  10 |       — |      70 |  270 |    1 | warzywo                 | 80 sprzedanych    | rodzina `kolba`             |       20.0 |
+| `arbuz`            | Arbuz             | pole      | L    |  12 |       — |     100 |  480 |    1 | owoc                    | Ranga 2           | rodzina `dynia`             |       31.7 |
+| `slonecznik`       | Słonecznik        | pole      | L    |   7 |       — |      45 |  175 |    1 | kwiat                   | 40 sprzedanych    | Ogrody: `sunflower`         |       18.6 |
+| `dynia`            | Dynia             | pole      | J    |  10 |       — |      80 |  350 |    1 | warzywo                 | start             | Ogrody: `pumpkin`           |       27.0 |
+| `kapusta`          | Kapusta           | pole      | J    |   8 |       — |      50 |  210 |    1 | warzywo, zimuje         | start             | rodzina `glowka`            |       20.0 |
+| `burak`            | Burak             | pole      | J    |   5 |       — |      25 |   88 |    1 | warzywo, korzeń         | start             | rodzina `korzen`            |       12.6 |
+| `brokul`           | Brokuł            | pole      | J    |   7 |       — |      45 |  185 |    1 | warzywo, zimuje         | 120 sprzedanych   | rodzina `glowka`            |       20.0 |
+| `zurawina`         | Żurawina          | pole      | J    |   9 |       4 |      90 |   48 |    2 | owoc, zimuje            | Ranga 3           | rodzina `krzak`             |       24.0 |
+| `jarmuz`           | Jarmuż            | pole      | Z    |   6 |       — |      40 |  150 |    1 | warzywo, zimuje         | start             | rodzina `glowka`            |       18.3 |
+| `czosnek`          | Czosnek           | pole      | Z    |   8 |       — |      50 |  210 |    1 | warzywo, zimuje         | start             | rodzina `korzen`            |       20.0 |
+| `tulipan`          | Tulipan           | ogrod     | W    |   4 |       — |      20 |   64 |    1 | kwiat                   | start             | rodzina `kwiat`             |       11.0 |
+| `zonkil`           | Żonkil            | ogrod     | W    |   5 |       — |      25 |   80 |    1 | kwiat                   | 20 sprzedanych    | rodzina `kwiat`             |       11.0 |
+| `mak`              | Mak               | ogrod     | L    |   4 |       — |      20 |   67 |    1 | kwiat                   | start             | rodzina `kwiat`             |       11.8 |
+| `chaber`           | Chaber            | ogrod     | L    |   5 |       — |      25 |   83 |    1 | kwiat                   | 50 sprzedanych    | rodzina `kwiat`             |       11.6 |
+| `lawenda`          | Lawenda           | ogrod     | L    |   7 |       — |      40 |  150 |    1 | kwiat                   | Ranga 2           | Ogrody: `lavender`          |       15.7 |
+| `dalia`            | Dalia             | ogrod     | J    |   6 |       — |      35 |  130 |    1 | kwiat                   | start             | rodzina `kwiat`             |       15.8 |
+| `wrzos`            | Wrzos             | ogrod     | J    |   5 |       — |      30 |  105 |    1 | kwiat, zimuje           | 100 sprzedanych   | rodzina `krzak`             |       15.0 |
+| `ciemiernik`       | Ciemiernik        | ogrod     | Z    |   7 |       — |      45 |  170 |    1 | kwiat, zimuje           | start             | Ogrody: `flower`            |       17.9 |
+| `roza`             | Róża              | ogrod     | WLJ  |   9 |       3 |      80 |   51 |    1 | kwiat, zimuje           | Ranga 3           | rodzina `krzak`             |       17.0 |
+| `ananas`           | Ananas            | szklarnia | —    |  12 |       — |     150 |  400 |    1 | egzotyczna              | szklarnia 1       | rodzina `rozeta`            |       20.8 |
+| `kawa`             | Kawa              | szklarnia | —    |  10 |       4 |     120 |   75 |    1 | egzotyczna              | szklarnia 2       | rodzina `krzak`             |       18.8 |
+| `kakao`            | Kakao             | szklarnia | —    |  11 |       5 |     130 |  110 |    1 | egzotyczna              | szklarnia 3       | rodzina `krzak`             |       22.0 |
+| `wanilia`          | Wanilia           | szklarnia | —    |  12 |       6 |     160 |  160 |    1 | egzotyczna              | szklarnia 4       | Ogrody: `orchid`            |       26.7 |
+| `pitaja`           | Pitaja            | szklarnia | —    |   9 |       4 |     110 |   80 |    1 | egzotyczna              | szklarnia 2       | Ogrody: `cactus`            |       20.0 |
+| `chili`            | Chili             | szklarnia | —    |   7 |       3 |      60 |   40 |    1 | egzotyczna              | szklarnia 1       | rodzina `krzak`             |       13.3 |
+| `bazylia`          | Bazylia           | szklarnia | —    |   4 |       2 |      30 |   20 |    1 | egzotyczna              | szklarnia 1       | rodzina `glowka`            |       10.0 |
+| `cytryna`          | Drzewko cytrynowe | palma     | —    |  20 |       5 |     300 |   60 |    3 | egzotyczna              | palmiarnia        | rodzina `drzewko`           |       36.0 |
+| `bananowiec`       | Bananowiec        | palma     | —    |  24 |       6 |     350 |   80 |    3 | egzotyczna              | palmiarnia        | Ogrody: `palm`              |       40.0 |
+| `monstera`         | Monstera          | dom       | —    |  10 |       5 |     120 |   60 |    1 | ozdobna, sadzonka       | Ranga 2           | Ogrody: `monstera`          |       12.0 |
+| `pilea`            | Pilea             | dom       | —    |   8 |       4 |      90 |   40 |    1 | ozdobna, sadzonka       | Ranga 2           | Ogrody: `coins`             |       10.0 |
+| `paproc`           | Paproć            | dom       | —    |   9 |       5 |     100 |   50 |    1 | ozdobna, sadzonka       | Ranga 2           | Ogrody: `fern`              |       10.0 |
+| `kaktus`           | Kaktus            | dom       | —    |  12 |       6 |     110 |   55 |    1 | ozdobna, sadzonka       | Ranga 2           | Ogrody: `cactus`            |        9.2 |
+| `storczyk`         | Storczyk          | dom       | —    |  14 |       6 |     200 |  110 |    1 | ozdobna, kwiat          | Ranga 3           | Ogrody: `orchid`            |       18.3 |
+| `skrzydlokwiat`    | Skrzydłokwiat     | dom       | —    |  11 |       5 |     150 |   70 |    1 | ozdobna, kwiat          | Ranga 3           | Ogrody: `arrow`             |       14.0 |
+| `sansewieria`      | Sansewieria       | dom       | —    |  10 |       6 |     130 |   60 |    1 | ozdobna, sadzonka       | Ranga 3           | Ogrody: `rosette`           |       10.0 |
+| `bonsai`           | Bonsai            | dom       | —    |  18 |       8 |     300 |  160 |    1 | ozdobna, sadzonka       | Ranga 4           | Ogrody: `bonsai`            |       20.0 |
+| `fiolek`           | Fiołek afrykański | dom       | —    |   8 |       4 |     100 |   45 |    1 | ozdobna, kwiat          | Ranga 4           | Ogrody: `flower`            |       11.3 |
+| `lotos`            | Lotos             | dom       | —    |  12 |       5 |     220 |  110 |    1 | ozdobna, kwiat          | Ranga 4           | Ogrody: `lotus`             |       22.0 |
+| `sowiSlonecznik`   | Sowi słonecznik   | pole      | L    |   9 |       — |      90 |  370 |    1 | kwiat                   | Ranga 3           | rodzina `sowiSlonecznik` 🦉 |       31.1 |
+| `sowiStorczyk`     | Sowi storczyk     | dom       | —    |  16 |       6 |     400 |  200 |    1 | ozdobna, kwiat          | Ranga 5           | Ogrody: `owlOrchid` 🦉      |       33.3 |
+| `koziLisc`         | Kozi liść         | dom       | —    |  12 |       5 |     250 |  120 |    1 | ozdobna, sadzonka       | Ranga 4           | rodzina `koziLisc` 🦉       |       24.0 |
+| `humbakowiec`      | Humbakowiec       | staw      | —    |  14 |       5 |     280 |  160 |    1 | egzotyczna              | akwarium          | rodzina `humbakowiec` 🦉    |       32.0 |
+| `pisklecePaki`     | Pisklęce pąki     | ogrod     | WL   |   8 |       — |      70 |  265 |    1 | kwiat                   | Ranga 4           | rodzina `pisklecePaki` 🦉   |       24.4 |
+| `kalafior`         | Kalafior          | pole      | WLJZ |   6 |       — |    (60) |  230 |    1 | warzywo                 | premium           | rodzina `glowka`            |       28.3 |
+| `koziKalafior`     | Kozi kalafior     | pole      | WLJZ |   6 |       — |    (60) |  260 |    1 | warzywo                 | premium           | rodzina `koziLisc` 🦉       |       33.3 |
+| `kokosowaPalemka`  | Kokosowa palemka  | palma     | —    |  22 |       6 |   (400) |   90 |    3 | egzotyczna              | od Henia (P4b-2c) | rodzina `palemka`           |       45.0 |
+| `krysztalowyKwiat` | Kryształowy kwiat | dom       | —    |  14 |       6 |   (450) |  240 |    1 | ozdobna, kwiat          | od Flory (P4b-2c) | rodzina `krysztalowyKwiat`  |       40.0 |
+| `szpinak`          | Szpinak           | pole      | W    |   3 |       — |      12 |   36 |    1 | warzywo                 | start             | rodzina `glowka`            |        8.0 |
+| `cebula`           | Cebula            | pole      | W    |   5 |       — |      20 |   75 |    1 | warzywo, korzeń         | start             | rodzina `korzen`            |       11.0 |
+| `rabarbar`         | Rabarbar          | pole      | WL   |   8 |       4 |      70 |   46 |    1 | warzywo, zimuje         | 50 sprzedanych    | rodzina `krzak`             |       11.5 |
+| `szparagi`         | Szparagi          | pole      | W    |   9 |       3 |      90 |   52 |    1 | warzywo, zimuje         | Ranga 2           | rodzina `kolba`             |       17.3 |
+| `roszponka`        | Roszponka         | pole      | Z    |   4 |       — |      15 |   52 |    1 | warzywo, zimuje         | start             | rodzina `glowka`            |        9.3 |
+| `rzodkiewZimowa`   | Rzodkiew zimowa   | pole      | Z    |   5 |       — |      25 |   95 |    1 | warzywo, korzeń, zimuje | start             | rodzina `korzen`            |       14.0 |
+| `por`              | Por               | pole      | JZ   |   8 |       — |      45 |  190 |    1 | warzywo, zimuje         | 60 sprzedanych    | rodzina `kolba`             |       18.1 |
+| `brukselka`        | Brukselka         | pole      | Z    |   9 |       3 |      80 |   20 |    3 | warzywo, zimuje         | Ranga 2           | rodzina `glowka`            |       20.0 |
+| `krokus`           | Krokus            | ogrod     | W    |   3 |       — |      15 |   48 |    1 | kwiat                   | start             | rodzina `kwiat`             |       11.0 |
+| `hiacynt`          | Hiacynt           | ogrod     | W    |   6 |       — |      35 |  125 |    1 | kwiat                   | 40 sprzedanych    | rodzina `kwiat`             |       15.0 |
+| `przebisnieg`      | Przebiśnieg       | ogrod     | Z    |   5 |       — |      25 |   90 |    1 | kwiat, zimuje           | start             | rodzina `kwiat`             |       13.0 |
+
+**Nowe rośliny z Analizy 12, etap R3 (2026-12-13)** — prośba właściciela, dosłownie: „Użytkownik chce też więcej
+rodzajów roślin do upraw”; „Zrób dużą paczkę (25+ w kilku etapach. Atlas na końcu)”. Ostatnie 11 wierszy tabeli
+(indeksy 57–67, dopisane za roślinami od przyjaciół — identyfikatory są na zawsze): 8 warzyw pola (wiosna: Szpinak,
+Cebula, Rabarbar, Szparagi; zima: Roszponka, Rzodkiew zimowa, Brukselka; jesień i zima: Por) i 3 kwiaty ogrodu
+(Krokus, Hiacynt, Przebiśnieg). Ceny według progów z Analizy 12, rozdz. 4: rośliny na start 8–14 Dziupaków na dzień
+z grządki, odblokowane sprzedażą 11–18, od Rangi 2 — 17–20. Zima ma od startu 6 roślin (dawniej 3), więc prezent
+Klementyny „na koszt firmy” (`giftSeed`, rozdz. 6) zimą to najtańsza Roszponka, a dzikie nasiona przy wietrze
+(`windSeeds`) zimą to Ciemiernik albo Przebiśnieg. Żadna nowa roślina nie jest premium, od przyjaciela, „sowia”
+(`owl`) ani kozią niespodzianką (`from`) — kozie odmiany nowych roślin nie wchodzą do tej paczki (Analiza 12, rozdz. 7,
+decyzja 4). Rysunki — rozdz. 8a.
 
 Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<id>`), `cropKey(entry, quality)` →
 `plon:<id>` / `plon:<id>:2|3` (dom-sadzonka: `sadzonka:<id>`, dom-kwiat: `plon:<id>`), `inSeason(entry, season)`,
@@ -653,7 +676,8 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
   `day ≥ MINE_OPEN.day` (29) albo ranga ≥ `MINE_OPEN.rank` (2).
 - Sklepy: `shopOpen(state, shopId)` — sklep z `mine` (Kuźnia) → `mineOpen(state)`, inne → `rank(state) ≥ SHOPS[shop].rank`
   (nieznany sklep — zamknięty); `shopOffers(state, shop)` (Kuźnia — pusta lista; jej oferta jest w `sim/forge.js`) → oferty `{key, name, price, kind: item|upgrade|decor, …}` (Kozi Sklepik —
-  nasiona odblokowanych roślin tej pory roku + szklarniowe, nawozy z ceną i rangą; Kwiaciarnia — sadzonki; Warsztat —
+  nasiona odblokowanych roślin tej pory roku + szklarniowe — od R3 w grupach miejsc uprawy (`group`, rozdz. 9zn) —,
+  nawozy z ceną i rangą (`group: "nawozy"`); Kwiaciarnia — sadzonki; Warsztat —
   zraszacze, strachy; Gniazdko — meble; każdy sklep — swoje ulepszenia z następnym poziomem i kosztem), `upgradeName`
   („Miedziana konewka”, „Pole 6 × 4 (24)”, „Naprawa szklarni (8 miejsc)”, „Duży pokój”), `buy` (przedmiot / mebel /
   ulepszenie), `setDecor`.
@@ -859,9 +883,23 @@ z zygzakiem i pisklę `#ffd84d` z oczkami i dzióbkiem); kępki kwiatów `clumpH
 na 0,74 i 0,66 wysokości) i `clumpStems` (łodyżki z cieńszym konturem 0,7). Owoce: `bellPepper`, `zucchini`, `cob`
 (kolba z ziarnami i liśćmi okrywy), `melon` (arbuz w paski — zygzaki przycięte do elipsy), `pumpkin` (3 elipsy
 i ogonek), `floret` (brokuł), `curlyLeaf` (jarmuż — liść z kółek wzdłuż nerwu), `garlicBulb`, `bouquet` (bukiecik
-do obrazka plonu kwiatów — 1–3 kwiaty na łodyżkach i różowa wstążka `#ff9fb2`).
+do obrazka plonu kwiatów — 1–3 kwiaty na łodyżkach i różowa wstążka `#ff9fb2`). Kształty roślin z etapu R3
+(Analiza 12): `spinachLeaf` (ogonek o 32% długości w kolorze liścia rozjaśnionym o 0,08 i szeroka „łyżeczka” — liść
+0,7 × 0,38 długości z nerwem), `chive` (szczypior: łodyga-rurka 0,042 przez 3 punkty, kontur 0,8), `onionBulb`
+(kropla z czubkiem — dwie krzywe Béziera i dwie kwadratowe, 3 korzonki `#c9a47e`, 2 paski łusek o 0,22 ciemniejsze,
+połysk), `rhubarbLeaf` (falowany liść: chmurka z 4 kółek wzdłuż kierunku ogonka — 0,36 / 2 × 0,3 / 0,3 rozmiaru —
+i 3 jaśniejsze żyłki), `spear` (pęd szparaga: zielony `#7cc96a` zwężony ku górze, czubek w kolorze `tip` z konturem
+0,6, 2 łuski `#4f9a5a`, pionowy połysk), `frost` (iskierki szronu — biała kropka 0,02 i krzyżyk 0,09), `blackRadish`
+(czarna rzodkiew `#5a4a6e` w kształcie kropli z ogonkiem, 3 kreski `#8a7aa0`, połysk), `leek` (por: 4 płaskie liście
+`#3f8b5b` / `#4f9e6a` z połowy wysokości i łodyga 0,56 wysokości — biała `#f4f8ea`, u góry jasnozielona `#b9dfa0`
+z przejściem `#dcefcb`, kontur dorysowany na końcu), `brusselSprout` (zielona kulka `#8fd27a` z 2 łukami liści
+`#5fae5a` i połyskiem), `crocusHead` (2 tylne płatki o 0,15 ciemniejsze, 3 pomarańczowe znamiona `#f08a24`, przedni
+płatek z nerwem i połyskiem), `hyacinthSpike` (kłos: 6 rzędów po 3 gwiazdki o 6 ramionach, coraz mniejsze ku górze,
+boczne o 0,12 ciemniejsze, jasny środek każdej; bez koloru — zielone pąki `#c9e6a0`), `snowdropHead` (dzwonek
+zwieszony pod końcem łodyżki: 2 boczne płatki `#f4f1ea` i środkowy biały, zielony znaczek „v” `#6fbf5a`, zalążek
+`#7cc96a` na górze).
 
-`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 33 roślin (31 + 2 premium); środek linii ziemi
+`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 44 roślin (31 + 2 premium + 11 z etapu R3); środek linii ziemi
 w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szerokość ± 0,7, do 1,45 nad ziemią). Etap 2 — młoda
 (mniejsza, zwykle bez kwiatów), 3 — prawie gotowa (pąki, kwiaty, zielone owoce), 4 — gotowa z plonem:
 
@@ -900,10 +938,22 @@ w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szeroko�
 | Pisklęce pąki                          | 3 łodyżki ze skorupkami; od 3 — pisklęta; 4 — z oczkami i dzióbkami (mrugają)                                                                                                                                                                                                                                                                                                                                                                          |
 | Kalafior (premium)                     | 4 niebieskawe liście `#6fb89a`; od 3 — kremowa różyczka `#fff6e3` z guzkami `#eadcb8` (`cauliflower`: chmurka z 5 kółek, 10 guzków w spirali, połysk) między dwoma liśćmi (na 3 mniejsza); plon — różyczka na 4 liściach                                                                                                                                                                                                                               |
 | Kozi kalafior (premium, niespodzianka) | do etapu 2 — dokładnie rysunek Kalafiora (`PLANT_ART.kalafior.draw`); od 3 — główka kózki (`goatHead`) wyrastająca z liści: beżowe rogi `#d9b27a`, uszka na boki (różowe w środku), podłużna kremowa głowa zwężająca się ku dołowi z małym ciemnym noskiem i uśmiechem „ω” (nie różowy owal — uwaga właściciela: „świński ryjek”), bródka, oczka i różowe policzki, a zamiast czupryny — różyczka kalafiora; 3 — mniejsza, śpi; 4 — mruga (`look.owl`) |
+| szpinak                                | rozeta liści-łyżeczek `#3f8b5b` (2 — 4, od 3 — 6) i od 3 — 3 jaśniejsze `#4f9e6a` w środku; 4 — połysk; plon — 4 liście w wachlarzu z różową wstążką                                                                                                                                                                                                                                                                                                   |
+| cebula                                 | 4 rurki szczypioru `#72bd68` (na 4 — żółknące `#a9c96a`); od 3 — złota cebulka `#e0a14a` (`onionBulb`, na 4 większa); plon — cebulka z dwoma rurkami                                                                                                                                                                                                                                                                                                   |
+| rabarbar                               | różowe łodygi `#e88aa0` (na 4 — `#e0607e`) z falowanymi liśćmi `#4f9a5a` (`rhubarbLeaf`; 2 — trzy, od 3 — pięć); plon — 3 łodygi w wachlarzu z jasnym końcem `#f4b3c2` i wstążką                                                                                                                                                                                                                                                                       |
+| szparagi                               | kopczyk ziemi; 2 — dwa krótkie pędy, od 3 — pięć (`spear`), czubki 3 — `#b9a0e8`, 4 — fioletowe `#9b6ddb`; plon — pęczek 4 pędów ze wstążką                                                                                                                                                                                                                                                                                                            |
+| roszponka                              | 2 — jedna kępka 5 listków, od 3 — trzy kępki `#5cb85f` / `#6fc46a`; 4 — iskierki szronu (`frost`); plon — trzy kępki ze szronem                                                                                                                                                                                                                                                                                                                        |
+| rzodkiew zimowa                        | rozeta 5 ciemnych liści; od 3 — czarna rzodkiew (`blackRadish`, na 4 większa); plon — rzodkiew z liśćmi i plasterek z białym środkiem `#fffaf2`                                                                                                                                                                                                                                                                                                        |
+| por                                    | wachlarz liści i dwukolorowa łodyga (`leek`) — rośnie z etapem (0,55 / 0,85 / 1), na 4 grubsza; plon — por ukośnie z korzonkami                                                                                                                                                                                                                                                                                                                        |
+| brukselka                              | łodyga `#9fd6a3` z rozetą 5 niebieskawych liści na czubku; 3 — 4 małe główki, 4 — 8 główek (`brusselSprout`) na zmianę po bokach; plon — trzy główki                                                                                                                                                                                                                                                                                                   |
+| krokus                                 | 4 wąskie liście z jasnym nerwem; od 3 — trzy łodyżki `#d8ecc4`; 3 — jasne pąki `#d6c8f2`; 4 — trzy kielichy (`crocusHead`, środkowy `#a98ae6`, boczne `#c3a8f0`); plon — bukiecik z 3 krokusami                                                                                                                                                                                                                                                        |
+| hiacynt                                | 4 szerokie liście; od 3 — łodyga i kłos (`hyacinthSpike`): 3 — zielone pąki, 4 — niebieskie gwiazdki `#6f8fe6`; plon — kłos z liśćmi i wstążką                                                                                                                                                                                                                                                                                                         |
+| przebiśnieg                            | 4 wąskie liście `#6fb89a`; od 3 — trzy wygięte łodyżki; 3 — białe pąki; 4 — trzy zwieszone dzwonki (`snowdropHead`); plon — 3 dzwonki na łukach ze wstążką                                                                                                                                                                                                                                                                                             |
 
 Etap 0 (`paintSeedMound`): kopczyk ziemi `#9a6a45` (0,22 × 0,1) z dwoma nasionkami w kolorze rośliny (`look.color`).
 Etap 1 (`paintSprout`): `"round"` — łodyżka i dwa okrągłe listki `#8fd27a`, `"blade"` — trzy źdźbła `#6fb89a`
-(marchew, kukurydza, czosnek, tulipan, żonkil, chaber, lawenda). `paintFarmPlant(ctx, roślina, etap, x, base, u,
+(marchew, kukurydza, czosnek, tulipan, żonkil, chaber, lawenda, a z etapu R3: cebula, szparagi, por, krokus, hiacynt,
+przebiśnieg). `paintFarmPlant(ctx, roślina, etap, x, base, u,
 mrugnięcie)` — przesuwa do (x, base), skaluje × `u` (od etapu 2 jeszcze × `GROW = 1,15`, żeby na kafelku telefonu
 ok. 48 px roślina wypełniała grządkę) i rysuje; zwraca `false`, gdy roślina nie ma rysunku F3 (szklarnia, palmiarnia,
 staw i dom zostają przy rysunkach Ogrodów — wnętrza to etap F4). `paintProduce(ctx, id, x, y, size, mrugnięcie)` —
@@ -6093,6 +6143,48 @@ name: "Powiększ", x: exitX + 2, y: h − 1, w: 1, h: 1, only: "szklarnia" }` �
   błędów, zrujnowana szklarnia bez tabliczki, list przy 10 × 8, podpowiedź (najpierw podlewanie);
   `farma-katalog` — `maxLevel("szklarnia") = 9`; e2e `farma.spec.js` — „tabliczka „Powiększ” w szklarni…”: okno tylko
   ze szklarnią, „Oddaj”, „Zamów u Bartka”, rano 10 × 10 i list.
+
+## 9zn. Nowe rośliny wiosny i zimy (etap R3, Analiza 12, 2026-12-13)
+
+Prośba właściciela z 2026-12-13: „Użytkownik chce też więcej rodzajów roślin do upraw”, „Zrób dużą paczkę (25+
+w kilku etapach. Atlas na końcu)”. Etap R3 — 11 roślin z Analizy 12, rozdz. 4.1–4.2.
+
+- `data/plants.js` — 11 wpisów dopisanych na końcu `PLANTS` (za roślinami od przyjaciół; indeksy 57–67): `veg(...)`
+  dla 8 warzyw pola i `flower(...)` dla 3 kwiatów ogrodu, dane w tabeli rozdz. 5.1 (wiersze od `szpinak`). Formy nazw:
+  „pęczek szpinaku / pęczki szpinaku / pęczków szpinaku”, „cebulę / cebule / cebul”, „łodygę rabarbaru / łodygi
+  rabarbaru / łodyg rabarbaru”, „pęczek szparagów / pęczki szparagów / pęczków szparagów”, „garść roszponki / garście
+  roszponki / garści roszponki”, „rzodkiew zimową / rzodkwie zimowe / rzodkwi zimowych”, „pora / pory / porów”, „garść
+  brukselki / garście brukselki / garści brukselki”, „krokusa / krokusy / krokusów”, „hiacynta / hiacynty / hiacyntów”,
+  „przebiśnieg / przebiśniegi / przebiśniegów”. `look` (rodzina rysunku zastępczego, kolor kopczyka na etapie 0,
+  akcent): szpinak `glowka` `#3f8b5b` / `#2e6b4a`, cebula `korzen` `#e0a14a` / `#72bd68`, rabarbar `krzak` `#e0607e`
+  / `#4f9a5a`, szparagi `kolba` `#7cc96a` / `#9b6ddb`, roszponka `glowka` `#5cb85f` / `#dff5fb`, rzodkiew zimowa
+  `korzen` `#5a4a6e` / `#3fae6a`, por `kolba` `#e8f5d8` / `#3f8b5b`, brukselka `glowka` `#8fd27a` / `#3f8b5b`, krokus
+  `kwiat` `#a98ae6` / `#f08a24`, hiacynt `kwiat` `#6f8fe6` / `#3fae6a`, przebiśnieg `kwiat` `#fffaf2` / `#6fb89a`.
+  `root: true` — cebula i rzodkiew zimowa (dziki ryją); `zimuje: true` — rabarbar, szparagi, roszponka, rzodkiew
+  zimowa, por, brukselka, przebiśnieg.
+- **Zapis bez zmian:** identyfikatory są nowe, `town.unlocked` tylko rośnie — w istniejących zapisach następny
+  Poranek (`refreshUnlocks`) dopisuje rośliny startowe (Szpinak, Cebula, Roszponka, Rzodkiew zimowa, Krokus,
+  Przebiśnieg) i te, których warunek jest już spełniony; Poranek pokazuje wtedy wiersz „Nowe rośliny: …”.
+- **Losowania zależne od listy roślin** zmieniają wynik przy tym samym ziarnie (nowe rośliny są w puli): hit dnia
+  (`pickHit`), zamówienia (`makeOrder`), dzikie nasiona przy wietrze (`windSeeds` — zimą Ciemiernik albo Przebiśnieg)
+  i prezent Klementyny „na koszt firmy” (`giftSeed` — najtańsze nasiona pola tej pory roku: wiosną nadal Rzodkiewka
+  10, zimą Roszponka 15 zamiast Jarmużu 40). Żadne z nich nie jest zapisane jako „na zawsze” — liczy się rano.
+- `render/art/plants.js` — `PLANT_ART` ma 11 nowych wpisów (`sprout` „blade” — cebula, szparagi, por, krokus,
+  hiacynt, przebiśnieg; „round” — reszta) i 12 nowych kształtów (opis w rozdz. 8a), import `roundRectPath` z `kit.js`
+  (kontur łodygi pora dorysowany po jasnych pasach).
+- `sim/economy.js` — `SEED_GROUPS` (eksport): `{ pole: "Na pole", ogrod: "Do ogrodu", szklarnia: "Do szklarni",
+palma: "Do palmiarni", staw: "Do stawu" }`; `seedOffers` sortuje nasiona po kolejności grup, a w grupie po
+  kolejności w katalogu (`CATALOG_ORDER` — indeks w `PLANTS`), więc nowe rośliny stoją obok dawnych, i dodaje do oferty
+  `group: entry.place`; nawozy Koziego Sklepiku mają `group: "nawozy"`.
+- `ui/sheets.js`, `store` — gdy `offer.group` zmienia się względem poprzedniej oferty, przed nią nagłówek
+  `li.farma-shop-group` (`data-seed-group` = grupa; tekst z `SEED_GROUPS`, dla nawozów „Nawozy”) — ten sam styl co
+  grupy ozdób w Gniazdku (rozdz. 10: `margin: 8px 0 0`, `padding: 0 4px`, pogrubienie, bez kropki listy).
+- Testy: `farma-katalog` — 68 roślin (pole 31, ogród 13), kolejność 11 nowych na końcu, ceny i czasy z Analizy 12,
+  rośliny startowe wiosny i zimy; `farma-grafiki` — 44 rośliny z rysunkiem F3 (każdy etap 0–4 z mrugnięciem i bez,
+  plon); `farma-ekonomia` — Kozi Sklepik wiosną w kolejności `rzodkiewka, salata, marchew, ziemniak, szpinak, cebula,
+tulipan, krokus` i grupy `pole, ogrod, nawozy`; e2e `farma.spec.js` — „nowe rośliny wiosny i zimy…”: 11 roślin na
+  polu i w ogrodzie na różnych etapach, ikonki plonów w plecaku, nagłówki „Na pole” / „Do ogrodu” / „Nawozy”,
+  kolejność nasion, zakup „×5” Szpinaku, zimą (dzień 85) Roszponka, Rzodkiew zimowa i Przebiśnieg w sklepie.
 
 ## 10. Style (`style.css`)
 

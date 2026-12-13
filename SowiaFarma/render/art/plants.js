@@ -5,6 +5,7 @@
 // Rysujemy w jednostkach kafelka: (0, 0) — środek linii ziemi, oś y w dół (roślina rośnie w stronę y < 0).
 // Roślina mieści się w CROP_BOX (render/crops.js): szerokość ±0,7, wysokość do 1,45 nad ziemią.
 // Rośliny „sowie” (Sowi słonecznik, Pisklęce pąki) mrugają — `blink` zamyka oczka.
+// Analiza 12, etap R3 (2026-12-13): 11 nowych roślin wiosny i zimy (pole i ogród) — na końcu PLANT_ART.
 // Szklarnia, palmiarnia, staw i dom zostają przy rysunkach z Sowich Ogrodów (wnętrza — etap F4).
 import {
   INK,
@@ -17,6 +18,7 @@ import {
   leaf,
   poly,
   roundRect,
+  roundRectPath,
   shade,
   shine,
   stalk,
@@ -1627,9 +1629,640 @@ export const PLANT_ART = {
       chickBud(context, 0.2, 0.0, 0.2, "#fff6e3", "#ffe27a", blink, 4);
     },
   },
+
+  // ---------- Analiza 12, etap R3 — pole wiosną i zimą ----------
+
+  // Szpinak: rozeta ciemnozielonych liści-łyżeczek na krótkich ogonkach.
+  szpinak: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      const outer = stage === 2 ? [-1.1, -0.4, 0.4, 1.1] : [-1.3, -0.8, -0.3, 0.3, 0.8, 1.3];
+      for (const angle of outer) spinachLeaf(context, 0, -0.02, 0.42 * s, angle, "#3f8b5b");
+      if (stage >= 3)
+        for (const angle of [-0.5, 0.05, 0.55]) spinachLeaf(context, 0, -0.02, 0.34 * s, angle, "#4f9e6a");
+      if (stage === 4) shine(context, -0.1, -0.33, 0.05, 0.022, -0.6);
+    },
+    item(context) {
+      for (const angle of [-0.75, 0.75, -0.25, 0.25])
+        spinachLeaf(context, 0, 0.4, 0.66, angle, Math.abs(angle) > 0.5 ? "#3f8b5b" : "#4f9e6a");
+      roundRect(context, -0.09, 0.27, 0.18, 0.08, 0.035, "#ff9fb2", LINE * 0.8);
+    },
+  },
+
+  // Cebula: szczypior (rurki) i złota cebulka wystająca z ziemi.
+  cebula: {
+    sprout: "blade",
+    draw(context, stage) {
+      const h = [0, 0, 0.45, 0.68, 0.74][stage];
+      const green = stage === 4 ? "#a9c96a" : "#72bd68";
+      for (const angle of [-0.38, -0.12, 0.14, 0.4]) chive(context, 0, -0.06, h, angle, green);
+      if (stage >= 3) onionBulb(context, 0, -0.05, stage === 4 ? 0.15 : 0.09, "#e0a14a");
+    },
+    item(context) {
+      for (const angle of [-0.2, 0.15]) chive(context, -0.02, -0.2, 0.26, angle, "#a9c96a");
+      onionBulb(context, -0.02, 0.1, 0.28, "#e0a14a");
+    },
+  },
+
+  // Rabarbar: wielkie falowane liście na grubych różowych łodygach (odrasta — zbiera się łodygi).
+  rabarbar: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      const stems = stage === 2 ? [-0.55, 0.05, 0.6] : [-0.8, -0.35, 0.05, 0.45, 0.85];
+      const length = (stage === 4 ? 0.42 : 0.36) * s;
+      for (const angle of stems) {
+        const tipX = Math.sin(angle) * length;
+        const tipY = -0.03 - Math.cos(angle) * length;
+        stalk(
+          context,
+          [
+            [0, -0.02],
+            [tipX * 0.45, tipY * 0.6],
+            [tipX, tipY],
+          ],
+          stage === 4 ? "#e0607e" : "#e88aa0",
+          0.035 + 0.02 * s,
+        );
+        rhubarbLeaf(context, tipX, tipY, 0.3 * s, angle, "#4f9a5a");
+      }
+    },
+    item(context) {
+      for (const [x, angle, tone] of [
+        [-0.12, -0.32, -0.05],
+        [0.02, -0.04, 0.1],
+        [0.14, 0.26, 0],
+      ]) {
+        context.save();
+        context.translate(x, 0.4);
+        context.rotate(angle);
+        roundRect(context, -0.05, -0.74, 0.1, 0.74, 0.05, shade("#e0607e", tone));
+        stroke(
+          context,
+          [
+            [0.012, -0.66],
+            [0.012, -0.08],
+          ],
+          shade("#e0607e", 0.4),
+          0.016,
+        );
+        ell(context, 0, -0.74, 0.05, 0.022, "#f4b3c2", LINE * 0.7);
+        shine(context, -0.022, -0.45, 0.012, 0.14, 0);
+        context.restore();
+      }
+      roundRect(context, -0.15, 0.16, 0.3, 0.07, 0.03, "#ff9fb2", LINE * 0.8);
+    },
+  },
+
+  // Szparagi: zielone pędy z fioletowymi czubkami, za nimi pierzaste gałązki (odrastają — zbiera się pędy).
+  szparagi: {
+    sprout: "blade",
+    draw(context, stage) {
+      const h = [0, 0, 0.34, 0.56, 0.66][stage];
+      ell(context, 0, -0.01, 0.28, 0.06, shade(GREENS.soil, 0.12), LINE * 0.8);
+      const spears =
+        stage === 2
+          ? [
+              [-0.06, 0.8],
+              [0.07, 0.62],
+            ]
+          : [
+              [-0.21, 0.6],
+              [-0.1, 0.86],
+              [0.01, 1],
+              [0.12, 0.78],
+              [0.22, 0.56],
+            ];
+      for (const [x, k] of spears) spear(context, x, 0, h * k, x * 0.5, stage === 4 ? "#9b6ddb" : "#b9a0e8");
+    },
+    item(context) {
+      for (const [x, k] of [
+        [-0.15, 0.86],
+        [-0.05, 1],
+        [0.05, 0.94],
+        [0.15, 0.82],
+      ])
+        spear(context, x, 0.42, 0.8 * k, x * 0.45, "#9b6ddb");
+      roundRect(context, -0.2, 0.18, 0.4, 0.08, 0.04, "#ff9fb2", LINE * 0.8);
+    },
+  },
+
+  // Roszponka: kępki małych łyżeczkowych listków, zimą z iskierkami szronu na brzegach.
+  roszponka: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      const tufts =
+        stage === 2
+          ? [[0, -0.02, 1]]
+          : [
+              [-0.21, -0.01, 0.8],
+              [0.21, -0.01, 0.8],
+              [0, -0.03, 1],
+            ];
+      for (const [x, y, k] of tufts)
+        for (const angle of [-1.15, 1.15, -0.55, 0.55, 0])
+          leaf(context, x, y, 0.27 * s * k, 0.15 * s * k, angle, angle ? "#5cb85f" : "#6fc46a");
+      if (stage === 4)
+        frost(context, [
+          [-0.38, -0.16],
+          [0.36, -0.2],
+          [-0.05, -0.3],
+          [0.14, -0.28],
+        ]);
+    },
+    item(context) {
+      for (const [x, y, k] of [
+        [-0.16, 0.14, 0.85],
+        [0.16, 0.12, 0.85],
+        [0, -0.04, 1],
+      ])
+        for (const angle of [-1.3, 1.3, -0.65, 0.65, 0])
+          leaf(context, x, y, 0.3 * k, 0.17 * k, angle, angle ? "#5cb85f" : "#6fc46a");
+      frost(context, [
+        [-0.34, 0.0],
+        [0.3, -0.16],
+        [0.02, -0.33],
+      ]);
+    },
+  },
+
+  // Rzodkiew zimowa: czarna rzodkiew w rozecie liści; na obrazku plonu — z plasterkiem o białym środku.
+  rzodkiewZimowa: {
+    sprout: "round",
+    draw(context, stage) {
+      const s = [0, 0, 0.65, 0.9, 1][stage];
+      rosette(context, [-1.05, -0.5, 0, 0.5, 1.05], 0.46 * s, 0.17 * s, GREENS.dark);
+      if (stage >= 3) {
+        const r = stage === 4 ? 0.17 : 0.1;
+        blackRadish(context, 0, -r * 0.45, r);
+      }
+    },
+    item(context) {
+      for (const angle of [-0.8, -0.3, 0.2]) leaf(context, -0.08, -0.12, 0.26, 0.1, angle, GREENS.dark);
+      blackRadish(context, -0.08, 0.06, 0.23);
+      ell(context, 0.24, 0.22, 0.15, 0.14, "#5a4a6e");
+      ell(context, 0.24, 0.22, 0.11, 0.1, "#fffaf2", 0);
+      context.fillStyle = "#e6dcf0";
+      for (const [dx, dy] of [
+        [-0.04, -0.02],
+        [0.04, 0.03],
+        [0.01, -0.05],
+      ]) {
+        context.beginPath();
+        context.arc(0.24 + dx, 0.22 + dy, 0.012, 0, TAU);
+        context.fill();
+      }
+    },
+  },
+
+  // Por: wysoka łodyga — biała przy ziemi, jasnozielona wyżej — i wachlarz płaskich ciemnozielonych liści.
+  por: {
+    sprout: "blade",
+    draw(context, stage) {
+      const h = [0, 0, 0.55, 0.85, 1][stage];
+      leek(context, h, stage === 4 ? 0.065 : 0.048);
+    },
+    item(context) {
+      context.save();
+      context.translate(-0.2, 0.32);
+      context.rotate(0.62);
+      for (const dx of [-0.03, 0, 0.03])
+        stroke(
+          context,
+          [
+            [dx, 0.02],
+            [dx * 2.2, 0.1],
+          ],
+          "#c9a47e",
+          LINE * 0.6,
+        );
+      leek(context, 0.86, 0.07);
+      context.restore();
+    },
+  },
+
+  // Brukselka: gruba łodyga obsypana małymi główkami, na czubku rozeta dużych liści (odrasta — 3 główki).
+  brukselka: {
+    sprout: "round",
+    draw(context, stage) {
+      const h = [0, 0, 0.32, 0.56, 0.72][stage];
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0, -h],
+        ],
+        "#9fd6a3",
+        0.07,
+      );
+      if (stage >= 3) {
+        const count = stage === 4 ? 8 : 4;
+        for (let index = 0; index < count; index += 1) {
+          const t = 0.18 + (index / count) * 0.66;
+          const side = index % 2 ? 1 : -1;
+          brusselSprout(context, side * 0.07, -h * t, stage === 4 ? 0.068 : 0.048);
+        }
+      }
+      for (const angle of [-1.2, 1.2, -0.6, 0.6, 0])
+        leaf(context, 0, -h, 0.32, 0.18, angle, angle ? GREENS.blue : shade(GREENS.blue, 0.12), { vein: true });
+    },
+    item(context) {
+      brusselSprout(context, -0.17, 0.12, 0.17);
+      brusselSprout(context, 0.17, 0.14, 0.16);
+      brusselSprout(context, 0.0, -0.1, 0.18);
+    },
+  },
+
+  // ---------- Analiza 12, etap R3 — ogród wiosną i zimą ----------
+
+  // Krokus: niskie fioletowe kielichy z pomarańczowym słupkiem, wąskie liście z jasnym paskiem.
+  krokus: {
+    sprout: "blade",
+    draw(context, stage) {
+      const h = [0, 0, 0.3, 0.4, 0.45][stage];
+      for (const angle of [-0.45, -0.18, 0.15, 0.42])
+        leaf(context, 0, -0.02, h * 1.1, 0.055, angle, GREENS.leaf, { vein: true, lw: LINE * 0.8 });
+      if (stage === 2) return;
+      const heads = clumpHeads(h, 3);
+      clumpStems(context, heads, "#d8ecc4");
+      for (const [x, y, r] of heads) {
+        if (stage === 3) ell(context, x, y - 0.02, 0.045 * r, 0.085 * r, "#d6c8f2", LINE * 0.8);
+        if (stage === 4) crocusHead(context, x, y, 0.13 * r, x ? "#c3a8f0" : "#a98ae6");
+      }
+    },
+    item(context) {
+      bouquet(context, (x, y) => crocusHead(context, x, y, 0.15, "#a98ae6"), GREENS.leaf, 3);
+    },
+  },
+
+  // Hiacynt: szerokie liście i gęsty niebieski kłos gwiazdkowych kwiatków.
+  hiacynt: {
+    sprout: "blade",
+    draw(context, stage) {
+      const h = [0, 0, 0.36, 0.56, 0.64][stage];
+      for (const angle of [-0.62, -0.25, 0.25, 0.62])
+        leaf(context, 0, -0.02, 0.3 + h * 0.25, 0.11, angle, GREENS.leaf, { vein: true });
+      if (stage === 2) return;
+      stalk(
+        context,
+        [
+          [0, -0.02],
+          [0, -h * 0.5],
+        ],
+        GREENS.leaf,
+        0.04,
+      );
+      hyacinthSpike(context, 0, -h * 0.42, h * 0.62, stage === 4 ? "#6f8fe6" : null);
+    },
+    item(context) {
+      for (const side of [-1, 1]) leaf(context, 0, 0.42, 0.42, 0.12, side * 0.5, GREENS.leaf);
+      stalk(
+        context,
+        [
+          [0, 0.42],
+          [0, 0.12],
+        ],
+        GREENS.leaf,
+        0.045,
+      );
+      hyacinthSpike(context, 0, 0.16, 0.56, "#6f8fe6");
+      roundRect(context, -0.08, 0.26, 0.16, 0.07, 0.03, "#ff9fb2", LINE * 0.8);
+    },
+  },
+
+  // Przebiśnieg: zwieszone białe dzwoneczki z zielonym znaczkiem na wygiętych łodyżkach.
+  przebisnieg: {
+    sprout: "blade",
+    draw(context, stage) {
+      const h = [0, 0, 0.34, 0.52, 0.6][stage];
+      for (const angle of [-0.32, -0.1, 0.12, 0.34])
+        leaf(context, 0, -0.02, h * 0.95, 0.06, angle, GREENS.blue, { vein: false, lw: LINE * 0.8 });
+      if (stage === 2) return;
+      for (const [x, k, dir] of [
+        [-0.18, 0.8, -1],
+        [0.18, 0.72, 1],
+        [0, 1, 1],
+      ]) {
+        const top = -h * k;
+        const tipX = x + dir * 0.11;
+        stalk(
+          context,
+          [
+            [x * 0.3, 0],
+            [x, top - 0.1],
+            [tipX, top],
+          ],
+          GREENS.blue,
+          0.024,
+          LINE * 0.7,
+        );
+        if (stage === 3) ell(context, tipX, top + 0.06, 0.04, 0.075, "#fffaf2", LINE * 0.7);
+        else snowdropHead(context, tipX, top, 0.13);
+      }
+    },
+    item(context) {
+      for (const [tipX, tipY, dir] of [
+        [-0.22, -0.26, -1],
+        [0.24, -0.2, 1],
+        [0.04, -0.36, 1],
+      ]) {
+        stalk(
+          context,
+          [
+            [0, 0.42],
+            [tipX - dir * 0.08, tipY - 0.12],
+            [tipX, tipY],
+          ],
+          GREENS.blue,
+          0.03,
+        );
+      }
+      for (const side of [-1, 1]) leaf(context, 0, 0.4, 0.36, 0.09, side * 0.6, GREENS.blue, { vein: false });
+      for (const [tipX, tipY] of [
+        [-0.22, -0.26],
+        [0.24, -0.2],
+        [0.04, -0.36],
+      ])
+        snowdropHead(context, tipX, tipY, 0.13);
+      roundRect(context, -0.07, 0.24, 0.14, 0.07, 0.03, "#ff9fb2", LINE * 0.8);
+    },
+  },
 };
 
 // ---------- Kształty owoców (używane wyżej) ----------
+
+// ---------- Kształty roślin z etapu R3 (Analiza 12) ----------
+
+/** Liść szpinaku: krótki ogonek i szeroka „łyżeczka”. */
+function spinachLeaf(context, x, y, length, angle, color) {
+  const px = x + Math.sin(angle) * length * 0.32;
+  const py = y - Math.cos(angle) * length * 0.32;
+  stalk(
+    context,
+    [
+      [x, y],
+      [px, py],
+    ],
+    shade(color, 0.08),
+    0.022,
+    LINE * 0.7,
+  );
+  leaf(context, px, py, length * 0.7, length * 0.38, angle, color, { vein: true, lw: LINE * 0.9 });
+}
+
+/** Szczypior cebuli — zielona rurka (łodyga z zaokrąglonym końcem). */
+function chive(context, x, y, h, angle, color) {
+  stalk(
+    context,
+    [
+      [x, y],
+      [x + Math.sin(angle) * h * 0.35, y - h * 0.55],
+      [x + Math.sin(angle) * h * 0.85, y - h * Math.cos(angle * 0.6)],
+    ],
+    color,
+    0.042,
+    LINE * 0.8,
+  );
+}
+
+/** Cebulka: złota kropla z paskami łusek, korzonkami i połyskiem. */
+function onionBulb(context, x, y, r, color) {
+  for (const dx of [-0.3, 0, 0.3])
+    stroke(
+      context,
+      [
+        [x + dx * r, y + r * 0.72],
+        [x + dx * r * 1.5, y + r * 1.05],
+      ],
+      "#c9a47e",
+      LINE * 0.6,
+    );
+  context.beginPath();
+  context.moveTo(x, y - r * 1.25);
+  context.bezierCurveTo(x + r * 0.25, y - r * 0.75, x + r * 1.1, y - r * 0.55, x + r * 1.0, y + r * 0.2);
+  context.quadraticCurveTo(x + r * 0.8, y + r * 0.8, x, y + r * 0.8);
+  context.quadraticCurveTo(x - r * 0.8, y + r * 0.8, x - r * 1.0, y + r * 0.2);
+  context.bezierCurveTo(x - r * 1.1, y - r * 0.55, x - r * 0.25, y - r * 0.75, x, y - r * 1.25);
+  context.closePath();
+  fillStroke(context, color);
+  for (const dx of [-0.5, 0.5])
+    stroke(
+      context,
+      [
+        [x + dx * r * 0.3, y - r * 0.85],
+        [x + dx * r * 1.15, y - r * 0.05],
+        [x + dx * r * 0.55, y + r * 0.68],
+      ],
+      shade(color, -0.22),
+      LINE * 0.55,
+    );
+  shine(context, x - r * 0.45, y - r * 0.2, r * 0.13, r * 0.26, 0.3);
+}
+
+/** Liść rabarbaru: duży, falowany (chmurka z kółek) z jasnymi żyłkami. */
+function rhubarbLeaf(context, x, y, size, angle, color) {
+  const dx = Math.sin(angle);
+  const dy = -Math.cos(angle);
+  const at = (t, side) => [x + dx * size * t - dy * size * side, y + dy * size * t + dx * size * side];
+  cloud(
+    context,
+    [
+      [...at(0.4, 0), size * 0.36],
+      [...at(0.66, -0.27), size * 0.3],
+      [...at(0.66, 0.27), size * 0.3],
+      [...at(0.88, 0), size * 0.3],
+    ],
+    color,
+    LINE * 0.9,
+  );
+  const vein = shade(color, 0.35);
+  for (const [t, side] of [
+    [1.02, 0],
+    [0.72, -0.4],
+    [0.72, 0.4],
+  ])
+    stroke(context, [at(0.12, 0), at(t, side)], vein, 0.016);
+}
+
+/** Pęd szparaga: zielony, z fioletowym łuskowatym czubkiem; (x, y) — podstawa, obrót `angle`. */
+function spear(context, x, y, length, angle, tip) {
+  const w = 0.044;
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.beginPath();
+  context.moveTo(-w, 0);
+  context.lineTo(-w * 0.85, -length * 0.8);
+  context.quadraticCurveTo(0, -length * 1.1, w * 0.85, -length * 0.8);
+  context.lineTo(w, 0);
+  context.closePath();
+  fillStroke(context, "#7cc96a", LINE * 0.8);
+  context.beginPath();
+  context.moveTo(-w * 0.85, -length * 0.8);
+  context.quadraticCurveTo(0, -length * 1.1, w * 0.85, -length * 0.8);
+  context.quadraticCurveTo(0, -length * 0.72, -w * 0.85, -length * 0.8);
+  context.closePath();
+  fillStroke(context, tip, LINE * 0.6);
+  for (const t of [0.34, 0.56])
+    stroke(
+      context,
+      [
+        [-w * 0.7, -length * t + 0.02],
+        [0, -length * t],
+        [w * 0.7, -length * t + 0.02],
+      ],
+      "#4f9a5a",
+      0.012,
+    );
+  shine(context, -w * 0.4, -length * 0.45, w * 0.18, length * 0.14, 0);
+  context.restore();
+}
+
+/** Iskierki szronu (zima): białe kropki z krzyżykiem w punktach `spots`. */
+function frost(context, spots) {
+  for (const [x, y] of spots) {
+    context.beginPath();
+    context.arc(x, y, 0.02, 0, TAU);
+    context.fillStyle = "rgba(255, 255, 255, 0.92)";
+    context.fill();
+    for (const [ax, ay] of [
+      [0.045, 0],
+      [0, 0.045],
+    ])
+      stroke(
+        context,
+        [
+          [x - ax, y - ay],
+          [x + ax, y + ay],
+        ],
+        "rgba(255, 255, 255, 0.85)",
+        0.01,
+      );
+  }
+}
+
+/** Czarna rzodkiew: ciemnofioletowa kulka z ogonkiem, jaśniejszymi kreskami i połyskiem. */
+function blackRadish(context, x, y, r) {
+  stroke(
+    context,
+    [
+      [x, y + r * 0.8],
+      [x + r * 0.12, y + r * 1.35],
+    ],
+    INK,
+    LINE * 0.9,
+  );
+  context.beginPath();
+  context.moveTo(x, y + r * 1.0);
+  context.bezierCurveTo(x - r * 1.25, y + r * 0.45, x - r * 1.0, y - r * 0.95, x, y - r * 0.9);
+  context.bezierCurveTo(x + r * 1.0, y - r * 0.95, x + r * 1.25, y + r * 0.45, x, y + r * 1.0);
+  context.closePath();
+  fillStroke(context, "#5a4a6e");
+  for (const [dx, dy] of [
+    [-0.35, -0.1],
+    [0.3, 0.25],
+    [-0.1, 0.5],
+  ])
+    stroke(
+      context,
+      [
+        [x + (dx - 0.14) * r, y + dy * r],
+        [x + (dx + 0.14) * r, y + dy * r],
+      ],
+      "#8a7aa0",
+      LINE * 0.5,
+    );
+  shine(context, x - r * 0.4, y - r * 0.45, r * 0.24, r * 0.14);
+}
+
+/** Por (podstawa w (0, 0), wysokość `h`, połowa szerokości łodygi `w`): wachlarz liści i dwukolorowa łodyga. */
+function leek(context, h, w) {
+  for (const angle of [-0.5, -0.18, 0.16, 0.48]) {
+    leaf(context, 0, -h * 0.5, h * 0.55, 0.1, angle, angle < 0 ? "#3f8b5b" : "#4f9e6a", {
+      vein: true,
+      lw: LINE * 0.85,
+    });
+  }
+  roundRect(context, -w, -h * 0.56, w * 2, h * 0.56 + 0.02, w * 0.9, "#f4f8ea");
+  roundRect(context, -w + 0.012, -h * 0.55, w * 2 - 0.024, h * 0.22, w * 0.7, "#b9dfa0", 0);
+  roundRect(context, -w + 0.012, -h * 0.35, w * 2 - 0.024, h * 0.08, w * 0.4, "#dcefcb", 0);
+  roundRectPath(context, -w, -h * 0.56, w * 2, h * 0.56 + 0.02, w * 0.9);
+  context.lineWidth = LINE;
+  context.strokeStyle = INK;
+  context.stroke();
+  shine(context, -w * 0.4, -h * 0.18, w * 0.25, h * 0.1, 0);
+}
+
+/** Główka brukselki: zielona kulka z łukami liści i połyskiem. */
+function brusselSprout(context, x, y, r) {
+  ell(context, x, y, r, r * 0.95, "#8fd27a", r > 0.1 ? LINE : LINE * 0.75);
+  context.beginPath();
+  context.arc(x - r * 0.25, y + r * 0.05, r * 0.72, -1.1, 1.2);
+  context.moveTo(x + r * 0.55, y - r * 0.55);
+  context.arc(x + r * 0.2, y + r * 0.05, r * 0.68, -1.0, 0.9);
+  context.lineWidth = Math.max(0.01, r * 0.11);
+  context.strokeStyle = "#5fae5a";
+  context.lineCap = "round";
+  context.stroke();
+  shine(context, x - r * 0.45, y - r * 0.4, r * 0.22, r * 0.14);
+}
+
+/** Kielich krokusa: dwa tylne płatki, pomarańczowy słupek i przedni płatek z połyskiem. */
+function crocusHead(context, x, y, r, color) {
+  for (const side of [-1, 1])
+    leaf(context, x, y + r * 0.6, r * 1.5, r * 0.8, side * 0.45, shade(color, -0.15), {
+      vein: false,
+      lw: LINE * 0.8,
+    });
+  for (const dx of [-0.13, 0.13, 0])
+    ell(context, x + dx * r, y - r * 0.72 - (dx ? 0 : r * 0.08), r * 0.09, r * 0.17, "#f08a24", LINE * 0.5);
+  leaf(context, x, y + r * 0.6, r * 1.25, r * 0.85, 0, color, { vein: true, lw: LINE * 0.8 });
+  shine(context, x - r * 0.18, y - r * 0.15, r * 0.08, r * 0.2, 0.1);
+}
+
+/** Kłos hiacynta: gwiazdkowe kwiatki od `y` w górę na długości `length`; bez koloru — zielone pąki. */
+function hyacinthSpike(context, x, y, length, color) {
+  const rows = 6;
+  for (let row = 0; row < rows; row += 1) {
+    const t = row / (rows - 1);
+    const py = y - length * t;
+    const size = 0.07 * (1.08 - t * 0.38);
+    const spread = size * (1.05 - t * 0.3);
+    for (const side of [-1, 1, 0]) {
+      const px = x + side * spread + (row % 2 ? 0.012 : -0.012);
+      if (!color) ell(context, px, py, size * 0.55, size * 0.6, "#c9e6a0", LINE * 0.5);
+      else {
+        star(context, px, py, size, 6, 0.55, side ? shade(color, -0.12) : color, LINE * 0.5, row * 0.3);
+        ell(context, px, py, size * 0.22, size * 0.22, shade(color, 0.55), 0);
+      }
+    }
+  }
+  if (color) shine(context, x - 0.04, y - length * 0.55, 0.018, 0.05, 0.1);
+}
+
+/** Dzwonek przebiśniegu wiszący pod końcem łodyżki (x, y): trzy białe płatki, zielony znaczek i zalążek. */
+function snowdropHead(context, x, y, r) {
+  for (const side of [-1, 1])
+    leaf(context, x, y + r * 0.2, r * 1.35, r * 0.62, Math.PI - side * 0.5, "#f4f1ea", {
+      vein: false,
+      lw: LINE * 0.75,
+    });
+  leaf(context, x, y + r * 0.2, r * 1.45, r * 0.72, Math.PI, "#ffffff", { vein: false, lw: LINE * 0.75 });
+  stroke(
+    context,
+    [
+      [x - r * 0.12, y + r * 1.32],
+      [x, y + r * 1.42],
+      [x + r * 0.12, y + r * 1.32],
+    ],
+    "#6fbf5a",
+    LINE * 0.6,
+  );
+  ell(context, x, y + r * 0.12, r * 0.2, r * 0.22, "#7cc96a", LINE * 0.7);
+  shine(context, x - r * 0.2, y + r * 0.75, r * 0.07, r * 0.22, 0);
+}
 
 function bellPepper(context, x, y, r, color) {
   context.beginPath();

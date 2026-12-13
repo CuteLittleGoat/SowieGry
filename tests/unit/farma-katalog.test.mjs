@@ -1,5 +1,6 @@
 // Sowia Farma — katalogi (Analiza 8, rozdz. 8.3–8.7, 11, 13 i 17.1): 53 rośliny + 2 rośliny premium (Kalafior, Kozi kalafior)
-// + 2 rośliny od przyjaciół (etap 3, P4b-2c: Kokosowa palemka, Kryształowy kwiat) z poprawnymi danymi i rysunkiem,
+// + 2 rośliny od przyjaciół (etap 3, P4b-2c: Kokosowa palemka, Kryształowy kwiat) + nowe rośliny z Analizy 12 (etap R3:
+// 11 roślin wiosny i zimy) z poprawnymi danymi i rysunkiem,
 // unikalne identyfikatory, rośliny wielokrotne z czasem odrastania, ulepszenia w kolejności (każdy poziom droższy),
 // każdy koszt wskazuje istniejący przedmiot albo kategorię, sklepy i mieszkańcy, listy wujka z prawdziwymi prezentami.
 import assert from "node:assert/strict";
@@ -34,12 +35,55 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3, katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 57);
+  assert.equal(PLANTS.length, 68);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 23, ogrod: 10, szklarnia: 7, palma: 3, dom: 13, staw: 1 });
+  assert.deepEqual(byPlace, { pole: 31, ogrod: 13, szklarnia: 7, palma: 3, dom: 13, staw: 1 });
+  // Analiza 12, etap R3 — 11 roślin wiosny i zimy dopisanych na końcu listy (identyfikatory są na zawsze).
+  const r3 = [
+    "szpinak",
+    "cebula",
+    "rabarbar",
+    "szparagi",
+    "roszponka",
+    "rzodkiewZimowa",
+    "por",
+    "brukselka",
+    "krokus",
+    "hiacynt",
+    "przebisnieg",
+  ];
+  assert.deepEqual(
+    PLANTS.slice(57).map((entry) => entry.id),
+    r3,
+  );
+  for (const id of r3) {
+    const entry = plantById(id);
+    assert.ok(["pole", "ogrod"].includes(entry.place), id);
+    assert.ok(!entry.unlock.premium && !entry.unlock.friend && !entry.from && !entry.look.owl, id);
+  }
+  assert.deepEqual(
+    r3.map((id) => [id, plantById(id).seed, plantById(id).sell, plantById(id).days, plantById(id).regrow]),
+    [
+      ["szpinak", 12, 36, 3, null],
+      ["cebula", 20, 75, 5, null],
+      ["rabarbar", 70, 46, 8, 4],
+      ["szparagi", 90, 52, 9, 3],
+      ["roszponka", 15, 52, 4, null],
+      ["rzodkiewZimowa", 25, 95, 5, null],
+      ["por", 45, 190, 8, null],
+      ["brukselka", 80, 20, 9, 3],
+      ["krokus", 15, 48, 3, null],
+      ["hiacynt", 35, 125, 6, null],
+      ["przebisnieg", 25, 90, 5, null],
+    ],
+  );
+  assert.equal(plantById("brukselka").yield, 3);
+  assert.deepEqual([...plantById("rabarbar").seasons], ["wiosna", "lato"]);
+  assert.deepEqual([...plantById("por").seasons], ["jesien", "zima"]);
+  assert.ok(plantById("cebula").root && plantById("rzodkiewZimowa").root, "korzeniowe — dziki ryją");
   // Rośliny od przyjaciół (P4b-2c) — dopisane na samym końcu: tylko z listu za 10 kwiatków (nigdy w sklepie).
   const friends = PLANTS.filter((entry) => entry.unlock.friend);
   assert.deepEqual(
@@ -49,7 +93,7 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół, k
       ["krysztalowyKwiat", "dom", "flora"],
     ],
   );
-  assert.deepEqual(PLANTS.slice(-2), friends);
+  assert.deepEqual(PLANTS.slice(55, 57), friends);
   assert.deepEqual(plantById("krysztalowyKwiat").bonus, { item: "krysztal:rozowy", chance: 0.25 });
   assert.ok(validatePlants([{ ...plantById("krysztalowyKwiat"), bonus: { item: "", chance: 2 } }]).length >= 1);
   // Rośliny premium dopisane na końcu listy (identyfikatory są na zawsze): Kalafior o każdej porze roku i Kozi kalafior,
@@ -59,7 +103,7 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół, k
     premium.map((entry) => entry.id),
     ["kalafior", "koziKalafior"],
   );
-  assert.deepEqual(PLANTS.slice(-4, -2), premium);
+  assert.deepEqual(PLANTS.slice(53, 55), premium);
   for (const entry of premium) assert.deepEqual([...entry.seasons], SEASONS, entry.id);
   assert.equal(plantById("koziKalafior").from, "kalafior");
   assert.equal(plantById("kalafior").from, null);
@@ -106,7 +150,22 @@ test("rośliny: czasy, ceny, odrastanie, pory roku, kształty z Sowich Ogrodów 
   const spring = PLANTS.filter((entry) => entry.unlock.start && entry.seasons.includes("wiosna")).map(
     (entry) => entry.id,
   );
-  assert.deepEqual(spring.sort(), ["marchew", "rzodkiewka", "salata", "tulipan", "ziemniak"]);
+  assert.deepEqual(spring.sort(), [
+    "cebula",
+    "krokus",
+    "marchew",
+    "rzodkiewka",
+    "salata",
+    "szpinak",
+    "tulipan",
+    "ziemniak",
+  ]);
+  // Zima od startu: dawniej tylko Jarmuż, Czosnek i Ciemiernik — od etapu R3 także Roszponka, Rzodkiew zimowa
+  // i Przebiśnieg (prośba z 2026-12-13: „więcej rodzajów roślin do upraw”).
+  const winter = PLANTS.filter((entry) => entry.unlock.start && entry.seasons.includes("zima")).map(
+    (entry) => entry.id,
+  );
+  assert.deepEqual(winter.sort(), ["ciemiernik", "czosnek", "jarmuz", "przebisnieg", "roszponka", "rzodkiewZimowa"]);
   // Klucze przedmiotów: nasiona, sadzonki (dom), plony z jakością.
   assert.equal(seedKey(carrot), "nasiona:marchew");
   assert.equal(seedKey(plantById("monstera")), "sadzonka:monstera");
