@@ -231,7 +231,7 @@ export const REASONS = Object.freeze({
   "kuznia-zamknieta": "Kuźnia otworzy się razem z kopalnią.",
   "brak-rudy": "Za mało rudy albo kryształów — wykopiesz je w kopalni.",
   // Rozbudowa za zadaniem (Analiza 12, etap R1).
-  zadanie: "Najpierw zadanie od Puchacza Bartka — zajrzyj na tabliczkę „Powiększ” przy polu.",
+  zadanie: "Najpierw zadanie od Puchacza Bartka — zajrzyj na tabliczkę „Powiększ” (przy polu albo w szklarni).",
   "juz-oddane": "Tego Bartek ma już dość.",
   "bez-zadania": "Do tego zadania to się nie przyda.",
 });

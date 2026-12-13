@@ -34,7 +34,8 @@ export const OGROD_SIZES = Object.freeze([
   [4, 4],
   [4, 6],
 ]);
-// Szklarnia: poziom 0 — ruina (0 miejsc), 1 — po naprawie (8), dalej 16 → 24 → 36 → 48 → 64 → 80.
+// Szklarnia: poziom 0 — ruina (0 miejsc), 1 — po naprawie (8), dalej 16 → 24 → 36 → 48 → 64 → 80; od 2026-12-13
+// (Analiza 12, etap R2) jeszcze 10 × 10 (100) i 12 × 10 (120) — za zadaniem Bartka (EXPANSION_QUESTS niżej).
 export const SZKLARNIA_SIZES = Object.freeze([
   [0, 0],
   [4, 2],
@@ -44,6 +45,8 @@ export const SZKLARNIA_SIZES = Object.freeze([
   [8, 6],
   [8, 8],
   [10, 8],
+  [10, 10],
+  [12, 10],
 ]);
 
 // Miejsca na rośliny w domu według poziomu domu (rozdz. 13.5): chatka — parapet 3; duży pokój — 4. miejsce na parapecie,
@@ -175,6 +178,9 @@ export const UPGRADES = Object.freeze({
       cost(25000, {}, { egzotyczna: 25 }),
       cost(40000, {}, { egzotyczna: 35 }),
       cost(60000, {}, { egzotyczna: 50 }),
+      // Etap R2: za zadaniem Bartka (EXPANSION_QUESTS — "szklarnia:8", "szklarnia:9").
+      cost(85000, {}, { egzotyczna: 60 }),
+      cost(120000, {}, { egzotyczna: 80 }),
     ]),
   },
   palmiarnia: {
@@ -270,6 +276,23 @@ export const EXPANSION_QUESTS = Object.freeze({
     "Pole aż po horyzont",
     "Ostatni kawałek łąki! Mocny płot potrzebuje srebrnych okuć i dużo szyszek na deski, a Kozie kryształy wprawię w nową bramkę — będzie się pięknie świecić.",
     { "las:szyszka": 40, "ruda:srebro": 15, "krysztal:kozi": 5 },
+  ),
+  // Etap R2 (2026-12-13): szklarnia 10 × 10 i 12 × 10.
+  "szklarnia:8": quest(
+    "szklarnia",
+    8,
+    "bartek",
+    "Dwa rzędy stołów więcej",
+    "Szklarnię przedłużę o dwa rzędy stołów! Pola wytopi srebrne ramy na nowe szyby — przynieś rudę srebra — a w szkło wtopimy Błękitne kryształy, żeby rośliny miały więcej światła.",
+    { "krysztal:blekitny": 20, "ruda:srebro": 10 },
+  ),
+  "szklarnia:9": quest(
+    "szklarnia",
+    9,
+    "bartek",
+    "Księżycowa szklarnia",
+    "Największa szklarnia w Sowiogrodzie! Na złote zawiasy do nowych drzwi potrzebuję rudy złota, a Księżycowe kryształy wprawię w dach — nocą będą świecić jak lampki.",
+    { "krysztal:ksiezycowy": 15, "ruda:zloto": 10 },
   ),
 });
 

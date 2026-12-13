@@ -189,7 +189,8 @@ test("ulepszenia: poziomy w kolejności (każdy droższy), koszty wskazują istn
   // Od 2026-12-02 („więcej rozwinąć wielkości pola i stanowisk szklarni”): pole do 14 × 10, szklarnia do 80 miejsc.
   // Analiza 12, R1 (2026-12-13): pole do 18 × 10 — dwa poziomy za zadaniem Bartka.
   assert.equal(maxLevel("pole"), 10);
-  assert.equal(maxLevel("szklarnia"), 7);
+  // Analiza 12, R2: szklarnia do 12 × 10 (120 miejsc) — dwa poziomy za zadaniem Bartka.
+  assert.equal(maxLevel("szklarnia"), 9);
   assert.equal(maxLevel("dom"), 4);
   assert.equal(maxLevel("plot"), 3);
 });

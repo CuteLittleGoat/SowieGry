@@ -1,15 +1,18 @@
 // Sowia Farma — rozbudowa za zadaniem (Analiza 12, etap R1; uwaga właściciela z 2026-12-13: „dalsza rozbudowa wymaga
 // questa”): pole 16 × 10 i 18 × 10 dopiero po zadaniu Puchacza Bartka (oddawanie rzeczy po trochu — plecak, potem
 // skrzynia), blokada zamówienia, oferta Stolarni z zadaniem, zapis postępu, list od Bartka przy 14 × 10, zadanie od
-// Wujka Romana, podpowiedź przy pełnym polu, tabliczka „Powiększ” na mapie (rysunek bez błędów).
+// Wujka Romana, podpowiedź przy pełnym polu, tabliczka „Powiększ” na mapie (rysunek bez błędów). Etap R2: szklarnia
+// 10 × 10 i 12 × 10 za zadaniem, tabliczka przy drzwiach szklarni, list i podpowiedź w szklarni.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FARM } from "../../SowiaFarma/data/maps.js";
 import { FRIENDS } from "../../SowiaFarma/data/friends.js";
 import { itemInfo } from "../../SowiaFarma/data/items.js";
 import { letterById } from "../../SowiaFarma/data/letters.js";
-import { EXPANSION_QUESTS, POLE_SIZES, maxLevel, questFor } from "../../SowiaFarma/data/upgrades.js";
+import { sceneFor } from "../../SowiaFarma/data/scenes.js";
+import { EXPANSION_QUESTS, POLE_SIZES, SZKLARNIA_SIZES, maxLevel, questFor } from "../../SowiaFarma/data/upgrades.js";
 import * as ground from "../../SowiaFarma/render/ground.js";
+import { drawInterior } from "../../SowiaFarma/render/interior.js";
 import { tilesOf } from "../../SowiaFarma/sim/areas.js";
 import { advanceDay } from "../../SowiaFarma/sim/day.js";
 import { orderUpgrade, shopOffers } from "../../SowiaFarma/sim/economy.js";
@@ -75,7 +78,7 @@ test("R1 katalog: pole do 18 × 10, zadania przed poziomami 9 i 10 — prawdziwe
     [16, 10],
     [18, 10],
   ]);
-  assert.deepEqual(Object.keys(EXPANSION_QUESTS).sort(), ["pole:10", "pole:9"]);
+  assert.deepEqual(Object.keys(EXPANSION_QUESTS).sort(), ["pole:10", "pole:9", "szklarnia:8", "szklarnia:9"]);
   for (const [key, quest] of Object.entries(EXPANSION_QUESTS)) {
     assert.equal(`${quest.upgrade}:${quest.level}`, key);
     assert.ok(quest.level <= maxLevel(quest.upgrade), key);
@@ -87,6 +90,7 @@ test("R1 katalog: pole do 18 × 10, zadania przed poziomami 9 i 10 — prawdziwe
     }
   }
   assert.equal(questFor("pole", 8), null, "pole 14 × 10 jak dotąd — bez zadania");
+  assert.equal(questFor("szklarnia", 7), null, "szklarnia 10 × 8 jak dotąd — bez zadania");
   assert.equal(questFor("ogrod", 1), null);
   assert.ok(questFor("pole", 9));
 });
@@ -269,4 +273,92 @@ test("R1 tabliczka „Powiększ”: między ogrodem i polem nad ścieżką, nie 
   ground.drawObject(context, spot.object);
   assert.equal(context.calls.bad, 0);
   assert.ok(context.calls.fill > 5);
+});
+
+test("R2 szklarnia: 10 × 10 i 12 × 10 za zadaniem Bartka, stoły rosną w górę, scena większa, tabliczka przy drzwiach", () => {
+  assert.equal(maxLevel("szklarnia"), 9);
+  assert.deepEqual(SZKLARNIA_SIZES.slice(-3), [
+    [10, 8],
+    [10, 10],
+    [12, 10],
+  ]);
+  let state = defaultState("f-szklarnia");
+  state.levels.szklarnia = 7;
+  state.levels.palmiarnia = 1;
+  state.levels.akwarium = 1;
+  state.money = 500000;
+  state.bag["plon:ananas"] = 99;
+  state.bag["plon:kawa"] = 99;
+  state = loadState(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(orderUpgrade(state, "szklarnia"), { ok: false, reason: "zadanie" });
+  const offer = shopOffers(state, "stolarnia").find((entry) => entry.id === "szklarnia");
+  assert.equal(offer.quest, "szklarnia:8");
+  assert.equal(offer.name, "Szklarnia 10 × 10 (100)");
+  // Tabliczka w szklarni: przednia ściana, dwa kafelki w prawo od drzwi; okno tylko ze szklarnią.
+  const before = sceneFor("szklarnia", state);
+  const exit = before.objects.find((object) => object.kind === "exit");
+  const sign = before.objects.find((object) => object.kind === "expandSign");
+  assert.deepEqual([sign.x, sign.y, sign.only], [exit.x + 2, before.h - 1, "szklarnia"]);
+  assert.equal(spotAt(before, state, sign.x, sign.y).object.kind, "expandSign");
+  // Stara roślina na lewym stole w dolnym rzędzie zostaje na swoim kafelku sceny.
+  const corner = spotAt(before, state, 1, before.areas.szklarnia.bottom);
+  Object.assign(tilesOf(state.areas.szklarnia)[corner.index], { plant: "ananas", age: 2 });
+  state.bag["krysztal:blekitny"] = 20;
+  state.bag["ruda:srebro"] = 10;
+  giveToQuest(state, "szklarnia", 8, "krysztal:blekitny");
+  assert.equal(giveToQuest(state, "szklarnia", 8, "ruda:srebro").done, true);
+  assert.equal(orderUpgrade(state, "szklarnia").ok, true);
+  state = advanceDay(state).state;
+  assert.deepEqual([state.areas.szklarnia.w, state.areas.szklarnia.h], [10, 10]);
+  const after = sceneFor("szklarnia", state);
+  assert.ok(after.h > before.h, "scena wyższa o 2 rzędy");
+  // Stoły szklarni rosną w dół (górny rząd pod tylną ścianą stoi w miejscu) — ten sam kafelek sceny.
+  const moved = spotAt(after, state, 1, before.areas.szklarnia.bottom);
+  assert.equal(tilesOf(state.areas.szklarnia)[moved.index].plant, "ananas");
+  // Palmiarnia i staw dalej mieszczą się w scenie, nie na stołach.
+  for (const slot of after.slots) {
+    assert.ok(slot.x < after.w && slot.y < after.h - 1, slot.id);
+    assert.notEqual(spotAt(after, state, slot.x, slot.y).areaId, "szklarnia", slot.id);
+  }
+  // Zadanie przed 12 × 10 i największa szklarnia.
+  assert.equal(nextQuest(state, "szklarnia").key, "szklarnia:9");
+  state.bag["krysztal:ksiezycowy"] = 15;
+  state.bag["ruda:zloto"] = 10;
+  state.bag["plon:ananas"] = 99;
+  giveToQuest(state, "szklarnia", 9, "krysztal:ksiezycowy");
+  giveToQuest(state, "szklarnia", 9, "ruda:zloto");
+  assert.equal(orderUpgrade(state, "szklarnia").ok, true);
+  state = advanceDay(state).state;
+  assert.deepEqual([state.areas.szklarnia.w, state.areas.szklarnia.h], [12, 10]);
+  const biggest = sceneFor("szklarnia", state);
+  assert.ok(biggest.w >= 12 + 2, "stoły i przejście");
+  const context = fakeContext();
+  drawInterior(context, biggest, state);
+  assert.equal(context.calls.bad, 0);
+  // Zrujnowana szklarnia — bez tabliczki.
+  const ruin = sceneFor("szklarnia", defaultState("f-ruina"));
+  assert.equal(
+    ruin.objects.find((object) => object.kind === "expandSign"),
+    undefined,
+  );
+});
+
+test("R2 list od Bartka przy szklarni 10 × 8 i podpowiedź w szklarni przy zajętych stołach", () => {
+  let state = defaultState("f-list-szklarnia");
+  state.levels.szklarnia = 6;
+  state = advanceDay(state).state;
+  assert.ok(!state.tutorial.letters.includes("list-bartek-szklarnia"));
+  state.levels.szklarnia = 7;
+  state = advanceDay(state).state;
+  assert.ok(state.tutorial.letters.includes("list-bartek-szklarnia"));
+  assert.match(letterById("list-bartek-szklarnia").text, /tabliczce „Powiększ” w szklarni/);
+  // Podpowiedź: stoły zajęte i podlane, w ręku nasiona.
+  const full = defaultState("f-pelna-szklarnia");
+  full.levels.szklarnia = 1;
+  const synced = loadState(JSON.parse(JSON.stringify(full)));
+  synced.bag["nasiona:ananas"] = 3;
+  for (const tile of tilesOf(synced.areas.szklarnia)) Object.assign(tile, { plant: "ananas", age: 1, wet: 2 });
+  assert.match(hintFor(synced, { seed: "ananas", place: "szklarnia" }), /Tabliczka „Powiększ” przy drzwiach/);
+  tilesOf(synced.areas.szklarnia)[0].wet = 0;
+  assert.doesNotMatch(hintFor(synced, { seed: "ananas", place: "szklarnia" }), /Powiększ/, "najpierw podlewanie");
 });

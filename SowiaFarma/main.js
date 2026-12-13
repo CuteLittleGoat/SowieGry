@@ -836,8 +836,9 @@ function useObject(object) {
     play("dzwonek", { volume: 0.3 });
     enterScene("miasto");
   } else if (object.kind === "expandSign") {
+    // Przy polu — pole i ogród; w szklarni (R2) — tylko szklarnia.
     play("dzwonek", { volume: 0.3, pitch: 1.2 });
-    expansionSheets.open();
+    expansionSheets.open({ only: object.only || null });
   } else if (object.kind === "farmSign") {
     leaveScene();
   } else if (object.kind === "board") {

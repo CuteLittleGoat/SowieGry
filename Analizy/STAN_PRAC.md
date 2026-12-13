@@ -63,6 +63,13 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, R2: większa szklarnia za zadaniem Bartka.** W szklarni, na przedniej ścianie obok
+drzwi, stoi druga **tabliczka „Powiększ”** (to samo okno, ale tylko ze szklarnią). Szklarnia rośnie teraz do
+**12 × 10 (120 miejsc)**: 10 × 10 — 20 Błękitnych kryształów i 10 rud srebra; 12 × 10 — 15 Księżycowych kryształów
+i 10 rud złota (potem Dziupaki i rośliny szklarniowe jak zwykle). Nowe stoły dochodzą na dole, stare rośliny zostają na
+miejscu. Przy szklarni 10 × 8 przychodzi list od Bartka, a gdy wszystkie stoły są zajęte i podlane — podpowiedź
+wskazuje tabliczkę. Następny etap: R3 — pierwsze nowe rośliny.
+
 **2026-12-13 — Sowia Farma, R1: większe pole za zadaniem Bartka.** Między ogrodem a polem, tuż nad ścieżką, stoi
 **tabliczka „Powiększ”** (deska z zielonym plusem i strzałkami). Stuknij ją: okno pokazuje pole i ogród — teraz i po
 rozbudowie, koszt i przycisk **„Zamów u Bartka”**. Pole rośnie teraz do **18 × 10 (180 grządek)**, ale dwa nowe

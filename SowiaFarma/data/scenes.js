@@ -158,8 +158,24 @@ export function greenhouseScene(levels = {}) {
     areas: Object.freeze(gw ? { szklarnia: Object.freeze({ x: 1, bottom: GREENHOUSE_WALLS + gh - 1 }) } : {}),
     slots: Object.freeze(slots),
     pond: levels.akwarium ? Object.freeze({ x: right, y: h - 4, w: 2, h: 2 }) : null,
+    // Tabliczka „Powiększ” (Analiza 12, R2) — na przedniej ścianie, dwa kafelki w prawo od drzwi (po naprawie szklarni):
+    // okno „Powiększ” tylko ze szklarnią (`only`).
     objects: Object.freeze([
       Object.freeze({ id: "wyjscie", kind: "exit", name: "Drzwi na farmę", x: exitX, y: h - 1, w: 1, h: 1 }),
+      ...(gw
+        ? [
+            Object.freeze({
+              id: "powieksz",
+              kind: "expandSign",
+              name: "Powiększ",
+              x: exitX + 2,
+              y: h - 1,
+              w: 1,
+              h: 1,
+              only: "szklarnia",
+            }),
+          ]
+        : []),
     ]),
     buildings: Object.freeze([]),
     trees: Object.freeze([]),

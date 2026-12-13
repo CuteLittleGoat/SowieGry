@@ -145,7 +145,8 @@ kwiaty w skrzynkach.
   z Przytulnego Gniazdka (tapeta, dywan, lampa, miejsce do spania) widać w domu.
 - **Szklarnia** (po naprawie): **stoły** działają jak grządki — sieje się na nich wszystko z plecaka, przez cały rok,
   bez deszczu (podlewasz sam) i bez szkodników; przeciąganie palcem po stołach też działa. Z rozbudową: więcej stołów,
-  **palmiarnia** (drzewka w donicach) i **akwarium-staw**.
+  **palmiarnia** (drzewka w donicach) i **akwarium-staw**. Przy drzwiach stoi **tabliczka „Powiększ”** — rozbudowa
+  szklarni i zadania Bartka (rozdział „Większe pole i szklarnia — zadania od Bartka”).
 
 ## Uprawy
 
@@ -163,7 +164,7 @@ kwiaty w skrzynkach.
 - **Nawozy:** kompost (szybciej), ziemia, która trzyma wodę (mokro przez 2 noce), nawóz jakości i Złoty nawóz (lepsze
   plony). Nawóz daje się przed siewem albo zaraz po nim — jeden na grządce.
 
-## Większe pole i zadania od Bartka
+## Większe pole i szklarnia — zadania od Bartka
 
 - Między ogrodem a polem, tuż nad ścieżką, stoi **tabliczka „Powiększ”** (deska z zielonym plusem i strzałkami).
   Stuknij ją: okno pokazuje, jak duże są teraz pole i ogród, jak duże będą po rozbudowie i ile to kosztuje, a przycisk
@@ -181,6 +182,14 @@ kwiaty w skrzynkach.
 - Gdy pole dojdzie do 14 × 10, rano przyjdzie **list od Bartka** z zaproszeniem do zadania. Gdy całe pole jest zajęte,
   a w ręku masz nasiona na pole, podpowiedź na dole ekranu przypomni o tabliczce.
 - Ogród kwiatowy rośnie do 4 × 6 — bez zadań, tylko za Dziupaki i kwiaty (też z tabliczki albo ze Stolarni).
+- **Szklarnia** ma swoją tabliczkę „Powiększ” — w środku, na przedniej ścianie, dwa kafelki w prawo od drzwi (po
+  naprawie szklarni). Szklarnia rośnie do 10 × 8 (80 miejsc) jak dotąd, a **dwa ostatnie poziomy — 10 × 10 (100 miejsc)
+  i 12 × 10 (120 miejsc)** — też po zadaniu Bartka (nowe stoły pojawiają się na dole, stare rośliny stoją w miejscu):
+  - **10 × 10:** 20 Błękitnych kryształów i 10 rud srebra; potem 85 000 Dziupaków i 60 dowolnych roślin szklarniowych.
+  - **12 × 10:** 15 Księżycowych kryształów i 10 rud złota; potem 120 000 Dziupaków i 80 dowolnych roślin
+    szklarniowych.
+- Gdy szklarnia dojdzie do 10 × 8, rano przyjdzie list od Bartka „Szklarnia pełna? Mam pomysł!”. Gdy wszystkie stoły
+  są zajęte i podlane, a w ręku masz nasiona, podpowiedź wskaże tabliczkę przy drzwiach szklarni.
 
 ## Pogoda
 
@@ -382,7 +391,7 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
 - **Stolarnia Puchacza** (Bartek) — większe pole i ogród, naprawa i rozbudowa szklarni, rozbudowa domu (telewizor!),
   a po otwarciu kopalni — **gablota na skamieniałości**.
   Pole rośnie od 4 × 4 aż do **18 × 10 (180 grządek)** — dwa ostatnie poziomy po zadaniu Bartka (rozdział „Większe pole
-  i zadania od Bartka”), a szklarnia od 8 aż do **80 miejsc**.
+  i szklarnia — zadania od Bartka”), a szklarnia od 8 aż do **120 miejsc** (dwa ostatnie poziomy też po zadaniu).
 - **Kuźnia Kozy Bogny** (koza Bogna, tuż przed portem) — lepszy kilof, broń, stroje, amulety i herbatka za Dziupaki
   i rudę z kopalni; gotowe od razu. Otwiera się razem z kopalnią (opis w rozdziale „Kopalnia”).
 - **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”) za Dziupaki

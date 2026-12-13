@@ -43,6 +43,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P8     | Sowie Drzewko w grze: drzewko w doniczce w chatce (rośnie z listkami, kwiatki rozwiniętych pąków, złoty listek), arkusz z zakładkami gałęzi, pąkami i „Przesadź”, przycisk w Przedsionku (premia w zestawie klasy), listek w listach przyjaciół, osiągnięcie Rozłożyste drzewko (ikonka SVG) — rozdz. 9zi                                                                                                                                               | ✅ 2026-12-13                           |
 | P9     | ikonki Farmy bez emoji: rysowane ikonki SVG (`ui/svg-icons.js`) w Poranku, przed snem, na mapie, w kalendarzu, w festynie i na tablicy (serduszka Rangi), w Przedsionku (klasy, miejsca, kłódki, iskierka), w pasku kopalni (serduszka, łupy, umiejętności) i w nagłówku (mapa) — rozdz. 9zj                                                                                                                                                            | ✅ 2026-12-13                           |
 | R1     | rozbudowa za zadaniem (Analiza 12): pole 16 × 10 i 18 × 10 dopiero po zadaniu Puchacza Bartka (szyszki, żołędzie, ruda, kryształy — „Oddaj” po trochu z plecaka i skrzyni, postęp w zapisie `quests`), mapa 26 × 26, tabliczka „Powiększ” między ogrodem a polem (okno z polem i ogrodem, kartą zadania i „Zamów u Bartka”), „Zadanie” w Stolarni, list od Bartka przy 14 × 10, zadanie Wujka „Powiększ pole”, podpowiedź przy pełnym polu — rozdz. 9zl | ✅ 2026-12-13                           |
+| R2     | szklarnia za zadaniem (Analiza 12): 10 × 10 i 12 × 10 dopiero po zadaniu Bartka (Błękitne i Księżycowe kryształy, ruda srebra i złota), tabliczka „Powiększ” w szklarni przy drzwiach (okno tylko ze szklarnią), list od Bartka przy 10 × 8, podpowiedź w szklarni przy zajętych stołach — rozdz. 9zm                                                                                                                                                   | ✅ 2026-12-13                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -398,9 +399,9 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 
 - Rozmiary: `POLE_SIZES` 4×4, 6×4, 6×6, 8×6, 8×8, 10×8, 10×10, 12×10, 14×10, 16×10, 18×10 (dwa ostatnie od R1 —
   za zadaniem Bartka, rozdz. 9zl); `OGROD_SIZES` 2×4, 4×4, 4×6; `SZKLARNIA_SIZES` 0×0 (ruina), 4×2, 4×4, 6×4, 6×6,
-  8×6, 8×8, 10×8.
-- `EXPANSION_QUESTS` (R1) — zadania przed poziomami pola 9 i 10 (`"pole:9"`, `"pole:10"`), `questFor(id, level)`;
-  opis w rozdz. 9zl.
+  8×6, 8×8, 10×8, 10×10, 12×10 (dwa ostatnie od R2 — za zadaniem, rozdz. 9zm).
+- `EXPANSION_QUESTS` (R1–R2) — zadania przed poziomami pola 9 i 10 (`"pole:9"`, `"pole:10"`) i szklarni 8 i 9
+  (`"szklarnia:8"`, `"szklarnia:9"`), `questFor(id, level)`; opis w rozdz. 9zl i 9zm.
 - `DOM_SLOTS` (narastająco): chatka `parapet-1..3`; duży pokój `parapet-4`, `polka-1..4` (+ telewizor); kuchnia
   `kuchnia-1..3`; strych `strych-1..6` (okno w dachu: `SUNNY_BONUS = 0.5` — szansa na dodatkowy dzień wzrostu na noc);
   oranżeria `donica-1..8`. `DOM_NAMES`. `PALM_SLOTS` `palma-1..6`, `POND_SLOTS` `staw-1..4`.
@@ -421,7 +422,8 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
   pocztówki `pocztowka-lato` (29; 3 nasiona Sowiego słonecznika), `pocztowka-jesien` (57; 3 Tęczowe nawozy),
   `pocztowka-zima` (85; 5 nasion jarmużu) — pierwszy dzień każdej pory roku (od 2026-12-02, gdy pora roku ma 28 dni;
   wcześniej 15, 29, 43); `list-bartek-pole` (R1: `day: 1`, `when: state.levels.pole >= 8` — list od Puchacza Bartka
-  „Pole sięga płotu — ale znam sposób!”, rozdz. 9zl); `letterById`. Pole `when(state)` (opcjonalne) — list przychodzi
+  „Pole sięga płotu — ale znam sposób!”, rozdz. 9zl), `list-bartek-szklarnia` (R2: `when: state.levels.szklarnia >= 7`
+  — „Szklarnia pełna? Mam pomysł!”, rozdz. 9zm); `letterById`. Pole `when(state)` (opcjonalne) — list przychodzi
   dopiero rano, gdy warunek jest spełniony.
 
 ### 5.5. Mapa farmy (`data/maps.js`)
@@ -473,7 +475,9 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
   z prawej od kolumny `w_stołów + 2`: palmiarnia (`palma-1…6`, 3 × 2 w rzędach 3 i 5, `surface: donica`) i staw
   (`staw-1…4`, 2 × 2 w rzędach `h − 4`, `h − 3`, `surface: staw`; `pond` — kafelki wody, zajęte). Szerokość
   `max(8, stoły + 3)`, z palmiarnią albo stawem `stoły + 6`; wysokość `max(8, stoły + 4)`, ze stawem ≥ 10. Drzwi
-  wyjściowe na środku przedniej ściany (`floor(w / 2) − 1`), `entry` nad nimi, `door` (13, 19).
+  wyjściowe na środku przedniej ściany (`floor(w / 2) − 1`), `entry` nad nimi, `door` (13, 19). Po naprawie (gdy są
+  stoły) na przedniej ścianie, dwa kafelki w prawo od drzwi, stoi tabliczka „Powiększ” (`kind: "expandSign"`,
+  `only: "szklarnia"` — R2, rozdz. 9zm).
 - `sceneFor(kind, state)` — scena z pamięci według poziomów (`dom`, `szklarnia`, `palmiarnia`, `akwarium`).
 
 ### 5.7. Ulica Sowiogrodu (`data/town.js`, etap F5)
@@ -6042,6 +6046,53 @@ odstęp 8 px, wyrównanie do środka, `space-between`); `.farma-quest-note` (kol
 - `tests/e2e/telefon/farma.spec.js` — „tabliczka „Powiększ” — zadanie Bartka…”: stuknięcie tabliczki, okno z polem
   i ogrodem, „Oddaj” po trochu, zadanie zrobione, „Zamów u Bartka”, rano 16 × 10 i list od Bartka, w Stolarni
   „Najpierw zadanie od Bartka” i „Zadanie” → okno tylko z polem → „Wróć” do Stolarni, nic nie wychodzi poza okno.
+
+## 9zm. Szklarnia za zadaniem — 10 × 10 i 12 × 10 (etap R2, Analiza 12, 2026-12-13)
+
+Ciąg dalszy rozdz. 9zl — te same funkcje (`sim/expansion.js`, `ui/expansion.js`), nowe dane i tabliczka w szklarni.
+
+- `data/upgrades.js`: `SZKLARNIA_SIZES` — dopisane `[10, 10]` i `[12, 10]` (poziomy 8 i 9); `UPGRADES.szklarnia.levels`
+  — dopisane `cost(85000, {}, { egzotyczna: 60 })` i `cost(120000, {}, { egzotyczna: 80 })`; `maxLevel("szklarnia") = 9`.
+  `EXPANSION_QUESTS`:
+
+| Klucz           | `giver`  | `title`                   | `needs`                                   |
+| --------------- | -------- | ------------------------- | ----------------------------------------- |
+| `"szklarnia:8"` | `bartek` | „Dwa rzędy stołów więcej” | `krysztal:blekitny` 20, `ruda:srebro` 10  |
+| `"szklarnia:9"` | `bartek` | „Księżycowa szklarnia”    | `krysztal:ksiezycowy` 15, `ruda:zloto` 10 |
+
+Teksty: „Szklarnię przedłużę o dwa rzędy stołów! Pola wytopi srebrne ramy na nowe szyby — przynieś rudę srebra —
+a w szkło wtopimy Błękitne kryształy, żeby rośliny miały więcej światła.” oraz „Największa szklarnia w Sowiogrodzie!
+Na złote zawiasy do nowych drzwi potrzebuję rudy złota, a Księżycowe kryształy wprawię w dach — nocą będą świecić
+jak lampki.”
+
+- Stoły szklarni rosną w dół (`AREAS.szklarnia` bez `grow: "up"` — górny rząd pod tylną ścianą stoi w miejscu, nowe
+  rzędy dochodzą na dole); `greenhouseScene` liczy szerokość i wysokość sceny z rozmiaru, więc 12 × 10 to scena
+  18 × 14 z palmiarnią i stawem (bez nich 15 × 14).
+- `data/scenes.js`, `greenhouseScene`: gdy stołów jest > 0, `objects` ma też `{ id: "powieksz", kind: "expandSign",
+name: "Powiększ", x: exitX + 2, y: h − 1, w: 1, h: 1, only: "szklarnia" }` — na przedniej ścianie (obiekt jest
+  sprawdzany przed ścianą w `spotAt`, Sówka staje przed nim). `render/interior.js`, `drawGreenhouse` — po drzwiach
+  rysuje tabliczkę funkcją `drawObject` z `render/ground.js` (ten sam rysunek co przy polu).
+- `main.js`, `useObject` → `expansionSheets.open({ only: object.only || null })` — przy polu (bez `only`) pole
+  i ogród, w szklarni tylko szklarnia.
+- `ui/expansion.js`: `EXPAND_PLACES` ma trzecie miejsce `szklarnia` („Szklarnia”, „miejsce / miejsca / miejsc”,
+  „Największa szklarnia w Sowiogrodzie!”), ikonki nagłówków `PLACE_ICONS` (`wheatIcon`, `sproutIcon`,
+  `greenhouseIcon`); bez `only` — `FARM_PLACES = ["pole", "ogrod"]`. Notka na górze: „Puchacz Bartek ze Stolarni
+  powiększa <WHAT>. …” (`WHAT`: pole / ogród / szklarnię; bez `only` — „pole i ogród”). `sizeText` dla rozmiaru 0 ×
+  0 — „w ruinie”. Przycisk „Zadanie” w Stolarni działa tak samo dla szklarni (`only: "szklarnia"`).
+- `config.js`, `REASONS.zadanie` — „Najpierw zadanie od Puchacza Bartka — zajrzyj na tabliczkę „Powiększ” (przy polu
+  albo w szklarni).”
+- `data/letters.js`: `list-bartek-szklarnia` — `day: 1`, `when: (state) => (state.levels?.szklarnia || 0) >= 7`,
+  tytuł „Szklarnia pełna? Mam pomysł!”, tekst „Huhu, Sówko! Twoja szklarnia jest już cała zastawiona stołami. Mogę ją
+  przedłużyć — z Polą zrobimy nowe ramy i szyby, ale potrzebujemy Błękitnych kryształów i rudy srebra z kopalni. Lista
+  wisi na tabliczce „Powiększ” w szklarni, przy drzwiach. — Puchacz Bartek”.
+- `ui/texts.js`, `hintFor` (szklarnia, po „Stoły jak grządki…”): gdy w ręku są nasiona, szklarnia nie jest największa
+  ani zamówiona i żaden stół nie jest suchy (albo jest kroplówka) — „Brak miejsca? Tabliczka „Powiększ” przy drzwiach
+  — Bartek powiększy szklarnię.”
+- Testy: `farma-rozbudowa-zadania.test.mjs` — R2: blokada i oferta Stolarni, tabliczka przy drzwiach (`only`),
+  roślina na tym samym kafelku sceny po rozbudowie, palmiarnia i staw poza stołami, scena 12 × 10 rysuje się bez
+  błędów, zrujnowana szklarnia bez tabliczki, list przy 10 × 8, podpowiedź (najpierw podlewanie);
+  `farma-katalog` — `maxLevel("szklarnia") = 9`; e2e `farma.spec.js` — „tabliczka „Powiększ” w szklarni…”: okno tylko
+  ze szklarnią, „Oddaj”, „Zamów u Bartka”, rano 10 × 10 i list.
 
 ## 10. Style (`style.css`)
 

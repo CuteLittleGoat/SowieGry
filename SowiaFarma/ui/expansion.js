@@ -1,6 +1,7 @@
-// Sowia Farma — okno „Powiększ” (Analiza 12, etap R1): tabliczka między ogrodem a polem i przycisk „Zadanie”
-// w Stolarni Puchacza. Dla pola i ogrodu: rozmiar teraz i po rozbudowie, koszt, „Zamów u Bartka”, a przed poziomem
-// z zadaniem (pole 16 × 10 i 18 × 10 — data/upgrades.js, EXPANSION_QUESTS) — karta zadania Bartka z listą rzeczy:
+// Sowia Farma — okno „Powiększ” (Analiza 12, etapy R1–R2): tabliczka między ogrodem a polem (pole i ogród), tabliczka
+// w szklarni przy drzwiach (tylko szklarnia) i przycisk „Zadanie” w Stolarni Puchacza. Dla każdego miejsca: rozmiar
+// teraz i po rozbudowie, koszt, „Zamów u Bartka”, a przed poziomem z zadaniem (pole 16 × 10 i 18 × 10, szklarnia
+// 10 × 10 i 12 × 10 — data/upgrades.js, EXPANSION_QUESTS) — karta zadania Bartka z listą rzeczy:
 // oddane / potrzebne, ile Sówka ma (plecak i skrzynia) i „Oddaj”. Czynności — czyste funkcje z sim/expansion.js
 // i sim/economy.js; okno — `sheets.show` (jedno naraz, jak reszta Farmy).
 import { dziupaki, plural, reasonText } from "../config.js";
@@ -12,11 +13,11 @@ import { giveToQuest, questProgress } from "../sim/expansion.js";
 import { checkIcon } from "./friend-icons.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture, svgSpan } from "./sheets.js";
-import { hammerIcon, sproutIcon, wheatIcon } from "./svg-icons.js";
+import { greenhouseIcon, hammerIcon, sproutIcon, wheatIcon } from "./svg-icons.js";
 
 const PIC_PX = 40;
 
-// Miejsca na tabliczce (kolejno): pole i ogród kwiatowy.
+// Miejsca w oknie (kolejno): pole i ogród kwiatowy (tabliczka przy polu) oraz szklarnia (tabliczka w szklarni).
 export const EXPAND_PLACES = Object.freeze([
   Object.freeze({
     id: "pole",
@@ -30,12 +31,25 @@ export const EXPAND_PLACES = Object.freeze([
     unit: ["miejsce", "miejsca", "miejsc"],
     top: "Największy ogród w Sowiogrodzie!",
   }),
+  Object.freeze({
+    id: "szklarnia",
+    label: "Szklarnia",
+    unit: ["miejsce", "miejsca", "miejsc"],
+    top: "Największa szklarnia w Sowiogrodzie!",
+  }),
 ]);
 
-/** „14 × 10 — 140 grządek” dla poziomu `level` miejsca `place`. */
+// Tabliczka przy polu (bez `only`) — pole i ogród.
+const FARM_PLACES = Object.freeze(["pole", "ogrod"]);
+const PLACE_ICONS = Object.freeze({ pole: wheatIcon, ogrod: sproutIcon, szklarnia: greenhouseIcon });
+// „Puchacz Bartek ze Stolarni powiększa …” (biernik).
+const WHAT = Object.freeze({ pole: "pole", ogrod: "ogród", szklarnia: "szklarnię" });
+
+/** „14 × 10 — 140 grządek” dla poziomu `level` miejsca `place` (szklarnia na poziomie 0 — „w ruinie”). */
 export function sizeText(place, level) {
   const sizes = UPGRADES[place.id].sizes;
   const [w, h] = sizes[Math.min(level, sizes.length - 1)];
+  if (!w) return "w ruinie";
   return `${w} × ${h} — ${w * h} ${plural(w * h, place.unit)}`;
 }
 
@@ -121,10 +135,7 @@ export function createExpansionSheets(ctx) {
     section.dataset.expand = place.id;
     const level = state.levels[place.id] || 0;
     const heading = el("h3", "farma-letter-title");
-    heading.append(
-      svgSpan(place.id === "pole" ? wheatIcon() : sproutIcon()),
-      el("span", "", `${place.label}: ${sizeText(place, level)}`),
-    );
+    heading.append(svgSpan(PLACE_ICONS[place.id]()), el("span", "", `${place.label}: ${sizeText(place, level)}`));
     section.append(heading);
     const pending = state.pending.find((entry) => entry.id === place.id);
     if (pending) {
@@ -178,14 +189,12 @@ export function createExpansionSheets(ctx) {
       el(
         "p",
         "farma-note",
-        "Puchacz Bartek ze Stolarni powiększa pole i ogród. Zamówiona rozbudowa jest gotowa następnego ranka.",
+        `Puchacz Bartek ze Stolarni powiększa ${only ? WHAT[only] : "pole i ogród"}. Zamówiona rozbudowa jest gotowa następnego ranka.`,
       ),
     );
     const again = () => open({ only, onBack, keep: true });
-    for (const place of EXPAND_PLACES) {
-      if (only && place.id !== only) continue;
-      content.append(placeSection(state, place, again));
-    }
+    const ids = only ? [only] : FARM_PLACES;
+    for (const place of EXPAND_PLACES) if (ids.includes(place.id)) content.append(placeSection(state, place, again));
     shown = ctx.sheets.show({
       title: "Powiększ",
       content,

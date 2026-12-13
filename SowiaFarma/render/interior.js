@@ -29,7 +29,7 @@ import {
 } from "./art/kit.js";
 import { cloud } from "./art/plants.js";
 import { GROUND_LINE, paintPot } from "./crops.js";
-import { COLORS, drop } from "./ground.js";
+import { COLORS, drawObject, drop } from "./ground.js";
 import {
   cloudHammock,
   crystalLamp,
@@ -1025,6 +1025,8 @@ function drawGreenhouse(context, scene, state) {
   }
   context.stroke();
   for (const object of scene.objects) if (object.kind === "exit") exitDoor(context, object.x, object.y);
+  // Analiza 12, R2: tabliczka „Powiększ” przy drzwiach — ten sam rysunek co przy polu (render/ground.js).
+  for (const object of scene.objects) if (object.kind === "expandSign") drawObject(context, object);
 }
 
 /** Wnętrze sceny `scene` (dom albo szklarnia) — wszystko, co stoi w miejscu; rysowane raz do płótna z pamięci. */

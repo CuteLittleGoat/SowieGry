@@ -78,6 +78,15 @@ export const LETTERS = Object.freeze([
     text: "Huhu, Sówko! Twoje pole doszło do samego płotu. Mogę postawić nowy płot dalej, ale potrzebuję materiałów — szyszek i żołędzi z Ciemnego Lasu i rudy miedzi z kopalni. Lista wisi na tabliczce „Powiększ” przy polu. — Puchacz Bartek",
     gift: Object.freeze({}),
   },
+  // Analiza 12, R2: szklarnia 10 × 8 (poziom 7) — Bartek zaprasza do zadania przy tabliczce w szklarni.
+  {
+    id: "list-bartek-szklarnia",
+    day: 1,
+    when: (state) => (state.levels?.szklarnia || 0) >= 7,
+    title: "Szklarnia pełna? Mam pomysł!",
+    text: "Huhu, Sówko! Twoja szklarnia jest już cała zastawiona stołami. Mogę ją przedłużyć — z Polą zrobimy nowe ramy i szyby, ale potrzebujemy Błękitnych kryształów i rudy srebra z kopalni. Lista wisi na tabliczce „Powiększ” w szklarni, przy drzwiach. — Puchacz Bartek",
+    gift: Object.freeze({}),
+  },
 ]);
 
 export const letterById = (id) => LETTERS.find((letter) => letter.id === id) || null;

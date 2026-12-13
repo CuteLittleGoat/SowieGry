@@ -445,6 +445,12 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
       return "Coś dojrzało! Przeciągnij palcem po stołach, żeby zebrać.";
     if (tables.some((tile) => !tile.plant && !tile.obj))
       return "Stoły jak grządki: posiej tu dowolne nasiona — bez pór roku i bez deszczu.";
+    // Analiza 12, R2: wszystkie stoły zajęte (i podlane), a w ręku nasiona — tabliczka „Powiększ” przy drzwiach.
+    const bigger =
+      (state.levels.szklarnia || 0) < maxLevel("szklarnia") && !state.pending.some((entry) => entry.id === "szklarnia");
+    const dry = !state.levels.kroplowka && tables.some((tile) => tile.plant && !(tile.wet > 0));
+    if (seed && state.bag[`nasiona:${seed}`] > 0 && bigger && !dry)
+      return "Brak miejsca? Tabliczka „Powiększ” przy drzwiach — Bartek powiększy szklarnię.";
     return "Przeciągnij palcem po stołach, żeby podlać. Drzwi na dole prowadzą na farmę.";
   }
   const pole = tilesOf(state.areas.pole);

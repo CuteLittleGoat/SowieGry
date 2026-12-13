@@ -830,6 +830,52 @@ test("Sowia Farma: tabliczka „Powiększ” — zadanie Bartka (Oddaj po trochu
   expect(errors).toEqual([]);
 });
 
+test("Sowia Farma: tabliczka „Powiększ” w szklarni — zadanie Bartka i zamówienie szklarni 10 × 10 (Analiza 12, R2)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, testInfo, "&poranek=0");
+  const sheet = page.locator(".farma-sheet");
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setLevel("szklarnia", 7);
+    F.setMoney(300000);
+    F.give("plon:ananas", 70);
+    F.give("krysztal:blekitny", 20);
+    F.give("ruda:srebro", 10);
+    F.enter("szklarnia");
+  });
+  const sign = await farm(page, () => {
+    const F = window.SowiaFarma;
+    const object = F.scene().objects.find((item) => item.kind === "expandSign");
+    F.focus(object.x, object.y - 1);
+    F.settle();
+    return object;
+  });
+  expect(sign.only).toBe("szklarnia");
+  await clickTile(page, sign.x, sign.y);
+  await expect(sheet.getByRole("heading", { name: "Powiększ" })).toBeVisible();
+  await expect(sheet).toContainText("Puchacz Bartek ze Stolarni powiększa szklarnię.");
+  await expect(sheet.locator('[data-expand="pole"]')).toHaveCount(0);
+  const glass = sheet.locator('[data-expand="szklarnia"]');
+  await expect(glass).toContainText("Szklarnia: 10 × 8 — 80 miejsc");
+  await expect(glass).toContainText("Po rozbudowie: 10 × 10 — 100 miejsc");
+  await expect(glass).toContainText("Zadanie: Dwa rzędy stołów więcej");
+  await sheet.locator('[data-quest-give="krysztal:blekitny"]').click();
+  await sheet.locator('[data-quest-give="ruda:srebro"]').click();
+  await expect(sheet.locator('[data-quest="szklarnia:8"]')).toHaveAttribute("data-done", "1");
+  await sheet.locator('[data-expand-order="szklarnia"]').click();
+  await expect(glass).toContainText("Bartek już buduje: Szklarnia 10 × 10 (100) — gotowe jutro rano.");
+  expect(await farm(page, () => window.SowiaFarma.state().pending)).toEqual([{ id: "szklarnia", level: 8 }]);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet.locator(".farma-letter h3", { hasText: "Szklarnia pełna?" })).toBeVisible();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  const morning = await farm(page, () => window.SowiaFarma.state().areas.szklarnia);
+  expect([morning.w, morning.h]).toEqual([10, 10]);
+  expect(errors).toEqual([]);
+});
+
 test("Sowia Farma: pogoda i szkodniki (F7) — każda pogoda rysuje się na farmie i na ulicy, ikona pogody w HUD i prognozie", async ({
   page,
 }, testInfo) => {
