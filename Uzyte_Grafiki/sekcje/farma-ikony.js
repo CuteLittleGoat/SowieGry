@@ -1,11 +1,40 @@
 // Atlas grafik — dział 12: Sowia Farma — ikony przedmiotów. Narzędzia paska i kilof na każdym poziomie, narzędzia
 // za Wypluffki, plecak, nawozy, rzeczy specjalne, łupy z kopalni, skamieniałości, gwiazdki jakości
-// i ikony pogody — malarz ikon gry (render/items.js, render/art/items.js), te same obrazki z pamięci co w grze.
+// i ikony pogody — malarz ikon gry (render/items.js, render/art/items.js), te same obrazki z pamięci co w grze;
+// od P9 także rysowane ikonki SVG Farmy zamiast emoji (SowiaFarma/ui/svg-icons.js): Poranek, mapa, serduszka, kopalnia.
 // Ikony nasion, sadzonek i plonów — w dziale „Sowia Farma — rośliny”.
 import { FERTILIZERS, MINE_ITEMS, PREMIUM_TOOLS, TOOLS } from "../../SowiaFarma/data/items.js";
 import { FOSSILS, PICK_NAMES } from "../../SowiaFarma/data/mine.js";
 import { WEATHERS, WEATHER_IDS } from "../../SowiaFarma/sim/weather.js";
-import { fill, item } from "../kit.js";
+import {
+  abilityIcon,
+  boarIcon,
+  classIcon,
+  compostIcon,
+  crateIcon,
+  gemIcon,
+  goatIcon,
+  greenhouseIcon,
+  hammerIcon,
+  houseIcon,
+  hpHeartIcon,
+  lockIcon,
+  mapIcon,
+  pigeonIcon,
+  pinIcon,
+  placeIcon,
+  scarecrowIcon,
+  seasonIcon,
+  sleepIcon,
+  sparkleIcon,
+  sproutIcon,
+  targetIcon,
+  tentIcon,
+  townIcon,
+  wheatIcon,
+  windIcon,
+} from "../../SowiaFarma/ui/svg-icons.js";
+import { drawSvg, fill, item } from "../kit.js";
 import { FARMA, drawIcon, items } from "./farma-kit.js";
 
 const CARD = [130, 130];
@@ -25,6 +54,245 @@ const icon = (key, name, what, when, source) =>
     },
     { size: CARD },
   );
+
+/** Rysowana ikonka SVG Farmy (etap P9 — zamiast emoji, `SowiaFarma/ui/svg-icons.js`): `[klucz, nazwa, co, kiedy, svg]`. */
+const svgIcon = ([key, name, what, when, text]) =>
+  item(
+    `farma:ikonka:${key}`,
+    name,
+    what,
+    when,
+    FARMA,
+    async (context, w, h) => {
+      fill(context, w, h, BACK);
+      await drawSvg(context, text, w, h, { pad: 22 });
+    },
+    { size: CARD },
+  );
+
+const MORNING = "W podsumowaniu dnia (karta „Poranek”)";
+const MORNING_SVG = [
+  [
+    "kielek",
+    "Kiełek",
+    "Zielony kiełek z dwoma listkami nad kopczykiem ziemi.",
+    `${MORNING}: rośliny urosły.`,
+    sproutIcon(),
+  ],
+  [
+    "ksiezyc",
+    "Księżyc z „zzz”",
+    "Lawendowy księżyc i dwie literki „z”.",
+    `${MORNING}: rośliny śpią, bo to nie ich pora roku.`,
+    sleepIcon(),
+  ],
+  [
+    "namiot",
+    "Namiot festynu",
+    "Namiot w różowe pasy z fioletowymi drzwiami i chorągiewką.",
+    `${MORNING} w dzień festynu; w kalendarzu w chatce (dzień festynu i notka o festynie).`,
+    tentIcon(),
+  ],
+  ...[
+    ["wiosna", "tulipan", "Różowy tulipan z listkiem."],
+    ["lato", "słońce", "Złote słońce z ośmioma promieniami."],
+    ["jesien", "liść", "Pomarańczowy liść z nerwami."],
+    ["zima", "śnieżynka", "Błękitna śnieżynka z białym środkiem."],
+  ].map(([id, word, what]) => [
+    `pora-${id}`,
+    `Nowa pora roku: ${word}`,
+    what,
+    `${MORNING}, gdy zaczyna się ${{ wiosna: "wiosna", lato: "lato", jesien: "jesień", zima: "zima" }[id]}.`,
+    seasonIcon(id),
+  ]),
+  [
+    "golab",
+    "Gołąb",
+    "Szary gołąb z opalizującą szyją i pomarańczowymi nóżkami.",
+    `${MORNING}: gołębie wydziobały nasiona albo siedzą na polu.`,
+    pigeonIcon(),
+  ],
+  [
+    "strach-sowa",
+    "Strach-sowa",
+    "Brązowa sówka z uszkami na kiju z poprzeczką.",
+    `${MORNING}: strach-sowa przegonił gołębie.`,
+    scarecrowIcon(),
+  ],
+  [
+    "dzik",
+    "Dzik",
+    "Głowa dzika z ryjkiem, kłami i grzywką.",
+    `${MORNING}: dziki pod płotem albo zaryte grządki.`,
+    boarIcon(),
+  ],
+  [
+    "skrzynka",
+    "Skrzynka sprzedaży",
+    "Drewniana skrzynka ze złotą monetą.",
+    `${MORNING}: zarobek ze skrzynki sprzedaży.`,
+    crateIcon(),
+  ],
+  ["mlotek", "Młotek", "Młotek ze złotą iskierką.", `${MORNING}: ulepszenie gotowe.`, hammerIcon()],
+  [
+    "kompost",
+    "Worek kompostu",
+    "Brązowy worek ze złotym sznurkiem i zielonym listkiem.",
+    `${MORNING}: kompost do odebrania.`,
+    compostIcon(),
+  ],
+  [
+    "iskierka",
+    "Iskierka",
+    "Duża i mała złota gwiazdka-iskierka.",
+    `${MORNING}: nowe rośliny w sklepie; w kopalni — wybór Iskierki wyprawy.`,
+    sparkleIcon(),
+  ],
+  [
+    "pinezka",
+    "Karteczka z pinezką",
+    "Karteczka przypięta czerwoną pinezką.",
+    `${MORNING}: nowe zamówienia na tablicy w Sowiogrodzie.`,
+    pinIcon(),
+  ],
+  [
+    "wiatr",
+    "Wiatr z listkami",
+    "Dwa błękitne podmuchy wiatru i dwa zielone listki.",
+    `${MORNING}: wiatr przywiał dzikie nasiona kwiatów.`,
+    windIcon(),
+  ],
+  [
+    "kozka",
+    "Kózka Klementyna",
+    "Biała główka kózki z różkami, uszkami, bródką i różowym noskiem.",
+    `${MORNING}: Klementyna daje coś „na koszt firmy”.`,
+    goatIcon(),
+  ],
+  [
+    "tarcza",
+    "Tarcza z rzutką",
+    "Biało-różowa tarcza z rzutką.",
+    "Zadanie od Wujka Romana — w „Poranku” i na mapie (bieżące zadanie).",
+    targetIcon(),
+  ],
+];
+
+const MAP_SVG = [
+  ["klos", "Kłos (Farma)", "Złoty kłos pszenicy z listkiem.", "Na mapie — przycisk „Farma”.", wheatIcon()],
+  [
+    "domek",
+    "Domek (Dom)",
+    "Domek z czerwonym dachem, kominem, drzwiami i okienkiem.",
+    "Na mapie — przycisk „Dom”.",
+    houseIcon(),
+  ],
+  [
+    "szklarnia",
+    "Szklarnia",
+    "Oszklony łuk z ramą i zielonym krzaczkiem w środku.",
+    "Na mapie — przycisk „Szklarnia”.",
+    greenhouseIcon(),
+  ],
+  [
+    "miasteczko",
+    "Domki Sowiogrodu",
+    "Dwa domki z fioletowym i czerwonym dachem, z chorągiewką.",
+    "Na mapie — przycisk „Sowiogród”.",
+    townIcon(),
+  ],
+  [
+    "mapa",
+    "Mapa",
+    "Złożona mapa z kropkowaną drogą i czerwonym krzyżykiem.",
+    "Przycisk mapy w górnym pasku Farmy.",
+    mapIcon(),
+  ],
+];
+
+const HEART_SVG = [
+  [
+    "serduszko",
+    "Serduszko",
+    "Czerwone serduszko z białym błyskiem.",
+    "Zdrowie Sówki w kopalni (górny pasek), serduszka klasy w Przedsionku, serduszka kózki i serduszka Rangi (festyn, tablica zamówień).",
+    hpHeartIcon("full"),
+  ],
+  [
+    "serduszko-polowa",
+    "Pół serduszka",
+    "Serduszko z czerwoną lewą połową i bladą prawą.",
+    "Zdrowie w kopalni i zestaw klasy w Przedsionku, gdy zostaje pół serduszka (np. premia z Sowiego Drzewka).",
+    hpHeartIcon("half"),
+  ],
+  [
+    "serduszko-puste",
+    "Puste serduszko",
+    "Blade serduszko z konturem.",
+    "Zdrowie w kopalni — serduszka zgubione na wyprawie.",
+    hpHeartIcon("empty"),
+  ],
+];
+
+const CLASS_SVG = [
+  ["wojowniczka", "Wojowniczka", "Błękitna tarcza ze złotym krzyżem."],
+  ["czarodziejka", "Czarodziejka", "Fioletowa różdżka ze złotą gwiazdką i iskierką."],
+  ["poszukiwaczka", "Poszukiwaczka skarbów", "Złoty kompas z czerwono-szarą igłą."],
+  ["astronautka", "Sowa-Astronautka", "Biało-czerwona rakieta z okienkiem i płomieniem."],
+  ["piratka", "Sowa-Piratka", "Czarna piracka flaga z czaszką na maszcie."],
+  ["ogrodniczka", "Sowa-Ogrodniczka-Ninja", "Ciemna maska ninja z jasnym pasem na oczy i zieloną opaską."],
+];
+const PLACE_SVG = [
+  ["kopalnia", "Kopalnia", "Kilof z szarym obuchem."],
+  ["las", "Ciemny Las", "Zielona choinka."],
+  ["grota", "Górska Grota", "Góra ze śnieżnymi czubkami i ciemnym wejściem."],
+  ["lochy", "Lochy", "Zamek z dwiema wieżami, bramą i flagą."],
+];
+const ABILITY_SVG = [
+  ["huragan", "Huragan", "Szary wir."],
+  ["gwiezdny-deszcz", "Gwiezdny deszcz", "Złota gwiazda ze smugami."],
+  ["nosek", "Nosek", "Lupa."],
+  ["orbita", "Orbita", "Lawendowa planeta ze złotym pierścieniem."],
+  ["deszczyk", "Deszczyk", "Chmurka z trzema kroplami."],
+];
+
+const MINE_SVG = [
+  [
+    "klejnot",
+    "Klejnot łupów",
+    "Błękitny klejnot z fasetkami.",
+    "W górnym pasku kopalni — obok liczby łupów z wyprawy.",
+    gemIcon(),
+  ],
+  [
+    "klodka",
+    "Kłódka",
+    "Złota kłódka z szarym pałąkiem.",
+    "Na drogowskazie w Przedsionku — przy miejscu wyprawy, które jeszcze jest zamknięte.",
+    lockIcon(),
+  ],
+  ...CLASS_SVG.map(([id, name, what]) => [
+    `klasa-${id}`,
+    `Klasa: ${name}`,
+    what,
+    `Na karcie klasy w Przedsionku kopalni${id === "piratka" ? "; ta sama flaga — przycisk umiejętności Abordaż" : ""}.`,
+    classIcon(id),
+  ]),
+  ...PLACE_SVG.map(([id, name, what]) => [
+    `miejsce-${id}`,
+    `Miejsce wyprawy: ${name}`,
+    what,
+    "Na karcie miejsca na drogowskazie w Przedsionku kopalni.",
+    placeIcon(id),
+  ]),
+  ...ABILITY_SVG.map(([id, name, what]) => [
+    `umiejetnosc-${id}`,
+    `Umiejętność: ${name}`,
+    what,
+    "Na okrągłym przycisku umiejętności w pasku walki (kopalnia, las, grota, lochy).",
+    abilityIcon(id),
+  ]),
+];
 
 const LEVEL_WORDS = ["zwykły", "miedziany", "srebrny", "złoty", "tęczowy"];
 const TOOL_TEXT = {
@@ -212,10 +480,18 @@ export const SECTION = {
           `pogoda:${id}`,
           `Ikona pogody: ${WEATHERS[id].name}`,
           `Rysunek pogody „${WEATHERS[id].name}” na kółku nieba.`,
-          "W górnym pasku (pogoda dnia) i w prognozie z anteny.",
+          "W górnym pasku (pogoda dnia), w prognozie z anteny, w „Poranku” (pogoda dnia) i przed snem (prognoza Humbaka).",
           () => items.weatherCanvas(id, PX),
         ),
       ),
     },
+    {
+      title: "Ikonki „Poranka” (rysowane, bez emoji)",
+      note: "Od 13 grudnia 2026 (etap P9) wszystkie ikonki w tekstach Farmy są rysowane — kontur, pastelowe kolory, biały błysk. List — dział „Sowia Farma — ikonki przyjaźni”.",
+      items: MORNING_SVG.map(svgIcon),
+    },
+    { title: "Mapa i górny pasek", items: MAP_SVG.map(svgIcon) },
+    { title: "Serduszka", items: HEART_SVG.map(svgIcon) },
+    { title: "Kopalnia — klasy, miejsca wypraw i umiejętności", items: MINE_SVG.map(svgIcon) },
   ],
 };

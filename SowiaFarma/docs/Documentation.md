@@ -5843,7 +5843,14 @@ i `.farma-mine-spark` — ikonka 30 px; `.farma-mine-place-note` — kłódka 14
   `checkIcon` i `letterIcon`.
 - Pogoda nie ma rysunku SVG — w Poranku i przed snem jest ten sam rysunek z płótna co w nagłówku i prognozie (jedna
   grafika pogody w całej grze).
-- Atlas grafik (ikonki P9) — osobnym commitem po wypchnięciu P9 (zasada 13).
+- Atlas grafik (ikonki P9) — osobnym commitem po wypchnięciu P9 (zasada 13): dział „Sowia Farma — ikony
+  przedmiotów” (`Uzyte_Grafiki/sekcje/farma-ikony.js`), karty `farma:ikonka:<nazwa>` rysowane `drawSvg` z tych samych
+  funkcji co gra — grupa „Ikonki „Poranka” (rysowane, bez emoji)” 11573–11590 (kiełek, księżyc, namiot, 4 pory roku,
+  gołąb, strach-sowa, dzik, skrzynka, młotek, kompost, iskierka, pinezka, wiatr, kózka, tarcza), „Mapa i górny pasek”
+  11591–11595 (kłos, domek, szklarnia, domki Sowiogrodu, mapa), „Serduszka” 11596–11598 (pełne, połówka, puste),
+  „Kopalnia — klasy, miejsca wypraw i umiejętności” 11599–11615 (klejnot, kłódka, 6 klas, 4 miejsca, 5 umiejętności;
+  Abordaż ma rysunek klasy Piratki — bez osobnej karty). Ptaszek „zrobione” i list są już w dziale ikonek przyjaźni;
+  pogoda — w grupie „Pogoda” (płótno, ten sam rysunek co w grze).
 
 ## 10. Style (`style.css`)
 

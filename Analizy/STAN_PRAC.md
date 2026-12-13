@@ -73,8 +73,9 @@ w dniu festynu), w festynie i na tablicy zamówień (rysowane serduszka Rangi), 
 różdżka, kompas, rakieta, piracka flaga, maska ninja; miejsca wypraw: kilof, choinka, góra z grotą, zamek; kłódki;
 iskierka wyprawy) i w kopalni (serduszka zdrowia — pełne, połówki i puste, błękitny klejnot łupów, przyciski
 umiejętności, serduszka kózki). Przycisk mapy w nagłówku to rysunek złożonej mapy. Etap 3 Farmy (P1–P9) jest gotowy
-— można go testować na telefonie (gdy zechcesz, napisz „testy na telefonie md”). Nowe grafiki dopiszę do atlasu
-osobno, po wypchnięciu. Zostały jeszcze emoji w innych miejscach Sowiego Świata (ikonki osiągnięć w Akademii, menu,
+— można go testować na telefonie (gdy zechcesz, napisz „testy na telefonie md”). Nowe ikonki są w atlasie grafik
+(dopisane osobno, po wypchnięciu): 11573–11590 (Poranek i pory roku), 11591–11595 (mapa), 11596–11598 (serduszka),
+11599–11615 (kopalnia: klejnot, kłódka, klasy, miejsca, umiejętności). Zostały jeszcze emoji w innych miejscach Sowiego Świata (ikonki osiągnięć w Akademii, menu,
 Łącz i Hoduj, Trójki, panel admina) — mogę je zamienić osobnym etapem.
 
 **2026-12-13 — Sowia Farma, przyjaźnie P8: Sowie Drzewko w grze.** W prawym kącie chatki stoi Sowie Drzewko
