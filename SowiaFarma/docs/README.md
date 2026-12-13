@@ -510,12 +510,36 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     (kózka i wózek stoją dalej na farmie, ale czekają). Amulet „Kowadełko”, złota konewka, Hamak-chmurka, dzwoneczki,
     Kokosowa palemka i Kryształowy kwiat zostają na zawsze. Gdy przyjaźń spadnie niżej, w sklepie stoi fioletowa notka „Zniżka od Klementyny (10%) wróci
     przy 4 kwiatkach przyjaźni.”, a w księdze — co czeka; wystarczy odrobić kwiatki prezentami i rozmowami.
-- **Listki do Sowiego Drzewka** (wkrótce) — za każdy próg przyjaźni (2, 4, 6, 8 i 10 kwiatków) u każdej osoby — także
-  u kózek i wędrownych gości — Sówka dostaje **listek**. Listki rozwiną **Sowie Drzewko**: drzewko w doniczce
-  w Sowim Domu, którego pąki dają Sówce drobne ułatwienia na wyprawach (np. pół serduszka więcej, mocniejsze ciosy,
-  tańszy Kret Wiesław) i na farmie (np. pojemniejsza konewka). Drzewko stanie w domu w następnej aktualizacji, ale
-  listki liczą się już teraz — także za przyjaźnie sprzed tej zmiany — i nigdy nie przepadają, nawet gdy przyjaźń
-  spadnie. Drzewko będzie można w każdej chwili przesadzić za darmo (wszystkie listki wracają).
+- **Listki do Sowiego Drzewka** — za każdy próg przyjaźni (2, 4, 6, 8 i 10 kwiatków) u każdej osoby — także
+  u kózek i wędrownych gości — Sówka dostaje **listek**. W porannym liście przyjaciela pod nagrodą stoi wtedy zielony
+  listek: „Za naszą przyjaźń — listek do Twojego Sowiego Drzewka!”. Listki liczą się także za przyjaźnie sprzed
+  pojawienia się drzewka i nigdy nie przepadają, nawet gdy przyjaźń spadnie.
+
+## Sowie Drzewko
+
+Od 13 grudnia 2026 w prawym kącie chatki w Sowim Domu stoi **Sowie Drzewko** w doniczce. Rośnie razem z Twoimi
+listkami (od małej sadzonki do rozłożystego drzewa), a każdy rozwinięty pąk to kolorowy kwiatek na koronie. Gdy nad
+koroną błyszczy **złoty listek**, możesz rozwinąć nowy pąk.
+
+- **Stuknij drzewko**, żeby otworzyć jego okno. U góry widzisz, ile masz **wolnych listków**, ile wszystkich i ile
+  jest już w drzewku.
+- Drzewko ma **gałęzie** (zakładki u góry okna). Każdą opiekuje się ktoś z Sowiogrodu i podpowiada w dymku:
+  - **Korzenie** (Klementyna) — więcej serduszek na wyprawach, mocniejsze mikstury, więcej łupów po omdleniu, Kozi
+    spryt (kózka w wydarzeniu z pająkami ma więcej serduszek);
+  - **Pień** (Bogna) — mocniejsze ciosy, szybsza umiejętność, szybszy lot, Lekcja Bogny;
+  - **Konary** — po trzy pąki dla Wojowniczki, Czarodziejki i Poszukiwaczki skarbów; działają **tylko tą klasą**;
+  - **Korona** (Henio) — więcej rudy, częściej skrzynki, tańszy Kret Wiesław, czwarta Iskierka wyprawy do wyboru;
+  - **Farma** (Flora) — pojemniejsza konewka, lepsza cena w skrzynce sprzedaży, więcej dzikich nasion przy wietrze.
+- **Pąk rozwijasz przyciskiem „Rozwiń”** — kosztuje 1–4 listki. Pąki na gałęzi rozwijają się po kolei (przy
+  zamkniętym pąku stoi, który trzeba najpierw rozwinąć). Dwa pąki specjalne otwiera przyjaźń: **Lekcja Bogny**
+  (6 kwiatków u Bogny) i **Kozi spryt** (10 kwiatków u kózki Tarczy).
+- **„Przesadź”** — wszystkie pąki znów się zamykają, a listki wracają do rozdania. Jest **za darmo** i możesz to
+  zrobić w każdej chwili poza wyprawą — np. żeby ustawić drzewko pod inną klasę.
+- W **Przedsionku kopalni** pod kartami klas jest przycisk **Sowie Drzewko** — widać na nim, ile pąków działa
+  wybraną klasą i ile masz wolnych listków; stuknięcie otwiera drzewko, a „Wróć” wraca do Przedsionka. W opisie
+  zestawu klasy od razu widać premię (np. „❤❤❤❤½” — pół serduszka więcej z korzeni).
+- Drzewka nie da się zmienić w trakcie wyprawy — działa to, co było rozwinięte przy zejściu.
+- **Osiągnięcie „Rozłożyste drzewko”** w Sowiej Akademii — rozwiń pąki za 20 listków naraz.
 
 ## Wędrowni goście
 

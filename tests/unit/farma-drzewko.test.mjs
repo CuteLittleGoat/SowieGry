@@ -407,3 +407,171 @@ test("P7 zapis: puste drzewko na start, po wczytaniu tylko znane pąki w dobrej 
   delete older.tree;
   assert.deepEqual(loadState(older).tree, { buds: [] });
 });
+
+// ---------- P8: Sowie Drzewko w grze ----------
+
+/** Płótno-atrapa: liczy wypełnienia i liczby spoza zakresu (NaN, nieskończoność). */
+function fakeContext() {
+  const calls = { fill: 0, bad: 0 };
+  const check = (...values) => {
+    if (values.some((value) => typeof value === "number" && !Number.isFinite(value))) calls.bad += 1;
+  };
+  const target = { calls, globalAlpha: 1 };
+  return new Proxy(target, {
+    get(object, key) {
+      if (key in object) return object[key];
+      if (key === "fill") return () => (calls.fill += 1);
+      return (...values) => check(...values);
+    },
+    set(object, key, value) {
+      object[key] = value;
+      return true;
+    },
+  });
+}
+
+test("P8 chatka: Sowie Drzewko w doniczce w prawym kącie chatki (2 kafelki), skrzynia dostępna z góry", async () => {
+  const { houseScene } = await import("../../SowiaFarma/data/scenes.js");
+  const { spotAt, walkable } = await import("../../SowiaFarma/world/tilemap.js");
+  const state = farm("f-drzewko-dom");
+  for (let level = 0; level <= 4; level += 1) {
+    const scene = houseScene(level);
+    const tree = scene.objects.find((object) => object.kind === "tree");
+    assert.deepEqual(
+      [tree.id, tree.name, tree.x, tree.y, tree.w, tree.h],
+      ["drzewko", "Sowie Drzewko", 7, 5, 1, 2],
+      `poziom ${level}`,
+    );
+    assert.equal(tree.requires, undefined);
+    for (const y of [5, 6]) assert.equal(spotAt(scene, state, 7, y)?.object?.kind, "tree", `(7, ${y})`);
+    // Kafelek nad drzewkiem i pod nim — wolne (Sówka dojdzie do skrzyni nawet przy gablocie).
+    assert.ok(walkable(scene, state, 7, 4) && walkable(scene, state, 7, 7));
+  }
+});
+
+test("P8 podgląd drzewka: listki wszystkie / wydane / wolne, „pąk czeka” — bez zmiany stanu", async () => {
+  const { treeView } = await import("../../SowiaFarma/sim/tree.js");
+  const state = farm("f-drzewko-podglad");
+  delete state.tree;
+  assert.deepEqual(treeView(state), { total: 0, spent: 0, free: 0, buds: [], ready: false });
+  assert.equal(state.tree, undefined, "podgląd nie tworzy drzewka");
+  friends(state, "klementyna", 2);
+  assert.deepEqual(treeView(state), { total: 1, spent: 0, free: 1, buds: [], ready: true });
+  state.tree = { buds: ["korzenie-1", "nieznany"] };
+  // Wolnych listków brak — nic nie czeka.
+  assert.deepEqual(treeView(state), { total: 1, spent: 1, free: 0, buds: ["korzenie-1"], ready: false });
+  friends(state, "klementyna", 4);
+  assert.equal(treeView(state).ready, true);
+  // W trakcie wyprawy drzewko się nie zmienia — nic nie czeka.
+  mineOf(state).run = { level: 1 };
+  assert.equal(treeView(state).ready, false);
+  delete mineOf(state).run;
+  // Tylko pąki specjalne zostały, a przyjaźni brak — nic nie czeka mimo listków.
+  const rich = fullFriends("f-drzewko-podglad-2");
+  const order = budOrder().filter((id) => !BUDS[id].friend);
+  openAll(rich, order);
+  for (const id of BUD_IDS.filter((id) => BUDS[id].friend)) {
+    const [who] = BUDS[id].friend;
+    rich.friends[who].best = 0;
+    rich.friends[who].petals = 0;
+  }
+  assert.equal(treeView(rich).ready, false);
+});
+
+test("P8 arkusz: zakładki obejmują każdy pąk raz, stany pąków, napisy przy zamkniętych, opiekunowie z dymkiem", async () => {
+  const { KEEPER_TIPS, TREE_TABS, branchBuds, budState, leavesText, lockText } =
+    await import("../../SowiaFarma/ui/tree.js");
+  assert.deepEqual(
+    TREE_TABS.map((entry) => entry.id),
+    ["korzenie", "pien", "konary", "korona", "farma"],
+  );
+  const covered = TREE_TABS.flatMap((entry) => entry.branches.flatMap((branch) => branchBuds(branch)));
+  assert.deepEqual([...covered].sort(), [...BUD_IDS].sort());
+  assert.equal(new Set(covered).size, BUD_IDS.length);
+  for (const [branch, info] of Object.entries(BRANCHES)) {
+    if (info.keeper) assert.ok(KEEPER_TIPS[branch]?.length > 10, branch);
+  }
+  for (const text of Object.values(KEEPER_TIPS)) assert.ok(!EMOJI.test(text) && !SECRET.test(text));
+  assert.deepEqual([1, 2, 5].map(leavesText), ["1 listek", "2 listki", "5 listków"]);
+  const state = farm("f-drzewko-arkusz");
+  friends(state, "bogna", 4);
+  assert.deepEqual(budState(state, "korzenie-1"), { stan: "ready" });
+  assert.equal(budState(state, "korzenie-2").stan, "locked");
+  assert.equal(lockText(budState(state, "korzenie-2"), 2), "Najpierw: Mocne korzenie.");
+  assert.equal(lockText(budState(state, "lekcja-bogny"), 2), "Otworzy go przyjaźń: 6 kwiatków u Bogny.");
+  assert.equal(lockText(budState(state, "kozi-spryt"), 2), "Otworzy go przyjaźń: 10 kwiatków u Tarczy.");
+  assert.equal(lockText({ reason: "malo-listkow" }, 1), "Za mało listków (wolne: 1).");
+  assert.equal(lockText({ reason: "w-wyprawie" }, 1), "Drzewko zmienisz po powrocie z wyprawy.");
+  openAll(state, ["korzenie-1"]);
+  assert.deepEqual(budState(state, "korzenie-1"), { stan: "open" });
+});
+
+test("P8 ikonki: listek, drzewko, gałęzie i pąk w trzech stanach — SVG w stylu Sowiego Świata, bez emoji", async () => {
+  const { BRANCH_ICON_IDS, branchIcon, budIcon, leafIcon, treeIcon } =
+    await import("../../SowiaFarma/ui/tree-icons.js");
+  assert.deepEqual(BRANCH_ICON_IDS, ["korzenie", "pien", "konary", "korona", "farma"]);
+  const icons = [
+    leafIcon(),
+    treeIcon({ big: true }),
+    ...BRANCH_ICON_IDS.map((id) => branchIcon(id)),
+    ...["open", "ready", "locked"].flatMap((stan) => BRANCH_IDS.map((branch) => budIcon(stan, branch))),
+  ];
+  for (const icon of icons) {
+    assert.match(icon, /^<svg class="farma-icon-svg( is-big)?" viewBox="0 0 40 40"/);
+    assert.ok(icon.includes("#3b2f4a") && icon.includes('fill="#fff"'), "kontur i błysk");
+    assert.ok(!EMOJI.test(icon) && !/NaN|undefined/.test(icon));
+  }
+  // Rozwinięty pąk ma kolor gałęzi, zamknięty — przerywany kontur i kłódkę, gotowy — iskierkę.
+  assert.ok(budIcon("open", "korona").includes("#f4c542"));
+  assert.ok(budIcon("locked").includes("stroke-dasharray"));
+  assert.ok(budIcon("ready").includes("#7cc96a") && !budIcon("ready").includes("stroke-dasharray"));
+});
+
+test("P8 rysunek: drzewko rośnie z listkami (5 etapów), kwiatki pąków, złoty listek — bez błędnych liczb", async () => {
+  const { BRANCH_COLORS, TREE_STAGES, sowieDrzewko, treeStage } = await import("../../SowiaFarma/render/art/tree.js");
+  assert.deepEqual(TREE_STAGES, [0, 1, 10, 25, 45]);
+  assert.deepEqual([0, 1, 9, 10, 24, 25, 44, 45, 85].map(treeStage), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  for (const branch of BRANCH_IDS) assert.match(BRANCH_COLORS[branch], /^#[0-9a-f]{6}$/);
+  const fills = [];
+  for (const leaves of [0, 3, 12, 30, 85]) {
+    for (const buds of [[], BUD_IDS.slice(0, Math.min(leaves, BUD_IDS.length))]) {
+      for (const ready of [false, true]) {
+        const context = fakeContext();
+        sowieDrzewko(context, 7, 5, { leaves, buds, ready });
+        assert.equal(context.calls.bad, 0, `${leaves}/${buds.length}/${ready}`);
+        fills.push(context.calls.fill);
+      }
+    }
+  }
+  // Większe drzewko i kwiatki — więcej kształtów; złoty listek dorysowuje się.
+  assert.ok(fills[fills.length - 1] > fills[0]);
+  const plain = fakeContext();
+  const shiny = fakeContext();
+  sowieDrzewko(plain, 0, 0, { leaves: 12 });
+  sowieDrzewko(shiny, 0, 0, { leaves: 12, ready: true });
+  assert.ok(shiny.calls.fill > plain.calls.fill);
+});
+
+test("P8 osiągnięcie „Rozłożyste drzewko”: 20 listków w drzewku, rysowana ikonka, metryka z farmy", async () => {
+  const { ACHIEVEMENTS, academyCalls, createAcademyState } = await import("../../shared/meta/academy.js");
+  const { EVENTS } = await import("../../shared/meta/progress-events.js");
+  const entry = ACHIEVEMENTS.find((item) => item.id === "rozlozyste-drzewko");
+  assert.equal(entry.label, "Rozłożyste drzewko");
+  assert.deepEqual(entry.goals, [["farmaTree", 20]]);
+  assert.match(entry.icon, /^<svg class="menu-achievement-icon" viewBox="0 0 32 32"/);
+  assert.ok(entry.icon.includes("#3b2f4a") && entry.icon.includes('fill="#fff"'));
+  assert.ok(!EMOJI.test(entry.icon + entry.text) && !/NaN|undefined/.test(entry.icon));
+  const calls = academyCalls(EVENTS.IDLE, { gameId: "farma", days: 1, tree: 21, gains: {} });
+  assert.deepEqual(
+    calls.find((call) => call[1] === "farmaTree"),
+    ["farma", "farmaTree", 21, "max"],
+  );
+  const academy = createAcademyState({ now: () => Date.UTC(2026, 11, 13, 12), notify: () => {} });
+  academy.record("farma", "farmaTree", 19);
+  assert.equal(academy.state().achievements["rozlozyste-drzewko"], undefined);
+  academy.record("farma", "farmaTree", 20);
+  assert.ok(academy.state().achievements["rozlozyste-drzewko"]);
+  // Całe drzewko jednej klasy daje więcej niż 20 listków (osiągnięcie jest do zdobycia).
+  const general = BUD_IDS.filter((id) => !BRANCHES[BUDS[id].branch].cls);
+  assert.ok(spentOf(general) >= 20);
+});

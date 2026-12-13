@@ -32,7 +32,7 @@ import {
 import { mineOf } from "../../SowiaFarma/sim/mine.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
 import { perksText, thresholdNote } from "../../SowiaFarma/ui/friends.js";
-import { friendLetterCards, requestMorningText, requestText } from "../../SowiaFarma/ui/texts.js";
+import { LETTER_LEAF, friendLetterCards, requestMorningText, requestText } from "../../SowiaFarma/ui/texts.js";
 import { createRng } from "../../shared/engine/rng.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -286,7 +286,10 @@ test("P4a teksty: listy (tytuł w dopełniaczu, podpis, koperta, co działa), pr
     gift: "W kopercie: 2 × Herbatka z rumianku — czeka w Skrzyni górniczej",
     gain: "",
     postcard: false,
+    // P8: każdy list za próg przyjaźni niesie listek do Sowiego Drzewka.
+    leaf: "Za naszą przyjaźń — listek do Twojego Sowiego Drzewka! (Drzewko stoi w chatce.)",
   });
+  assert.ok(cards.every((card) => card.leaf === LETTER_LEAF));
   assert.equal(cards[1].gift, "");
   assert.match(cards[1].gain, /^Zniżka 10% w Kuźni/);
   assert.equal(cards[2].title, "List od Sprężynki");

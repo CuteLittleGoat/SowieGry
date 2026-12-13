@@ -28,6 +28,7 @@ import {
   visitorIds,
 } from "../sim/friends.js";
 import { visitorOn } from "../sim/visitors.js";
+import { treeView } from "../sim/tree.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { objectShown } from "../data/maps.js";
 import { seasonOf } from "../config.js";
@@ -45,6 +46,12 @@ import {
 
 // Wysokość Sówki na farmie (w kafelkach) — trochę mniejsza niż w grach zręcznościowych, żeby stała na jednej grządce.
 export const OWL_HEIGHT = 1.05;
+
+/** Klucz Sowiego Drzewka do pamięci tła chatki (P8): listki, rozwinięte pąki i „pąk czeka”. */
+const treeKey = (state) => {
+  const view = treeView(state);
+  return `${view.total}:${view.buds.join(" ")}:${view.ready ? 1 : 0}`;
+};
 
 export function createWorldRenderer({
   createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height }),
@@ -195,7 +202,10 @@ export function createWorldRenderer({
       // Kopalnia (etap K3): poziom i to, co na nim zrobiono (rozbite kamienie, otwarte skrzynki, drabina).
       scene.mine ? scene.version : "",
       // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02), gablota — skamieniałości (K6).
-      scene.kind === "dom" ? `${state.day || 1}:${state.levels.gablota || 0}:${(state.fossils || []).length}` : "",
+      // Sowie Drzewko (P8): listki, rozwinięte pąki i złoty listek „pąk czeka”.
+      scene.kind === "dom"
+        ? `${state.day || 1}:${state.levels.gablota || 0}:${(state.fossils || []).length}:${treeKey(state)}`
+        : "",
       // Ulica Sowiogrodu: zamknięte sklepy (Ranga), karteczki na tablicy, hit dnia na straganie, niebo.
       scene.kind === "miasto"
         ? [

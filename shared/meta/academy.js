@@ -433,6 +433,16 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 150,
     feathers: 15,
   },
+  // Sowie Drzewko (etap 3, P8): pąki za 20 listków w drzewku naraz (najwięcej kiedykolwiek — przesadzenie nie zabiera).
+  {
+    id: "rozlozyste-drzewko",
+    icon: ACHIEVEMENT_ICONS["rozlozyste-drzewko"],
+    label: "Rozłożyste drzewko",
+    text: "Rozwiń pąki za 20 listków w Sowim Drzewku (Sowia Farma).",
+    goals: [["farmaTree", 20]],
+    xp: 120,
+    feathers: 12,
+  },
   {
     id: "prymuska",
     icon: "🎓",
@@ -652,6 +662,8 @@ export function academyCalls(type, detail = {}) {
       push(game, "farmaPetals", detail.petals);
       push(game, "farmaGifts", detail.gifts);
       push(game, "farmaBells", detail.bells);
+      // Sowie Drzewko (P8): listki w drzewku (wydane na pąki; najwyższy stan — przesadzenie go nie zmniejsza).
+      push(game, "farmaTree", detail.tree);
     }
   } else if (type === EVENTS.VISIT && game) {
     push(game, `${game}Visits`, 1, "add");

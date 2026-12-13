@@ -84,6 +84,8 @@ import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createFriendSheets } from "./ui/friends.js";
+import { createTreeSheets } from "./ui/tree.js";
+import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
@@ -786,6 +788,10 @@ function useObject(object) {
     sheets.forecast();
   } else if (object.kind === "calendar") {
     sheets.calendar();
+  } else if (object.kind === "tree") {
+    // Sowie Drzewko w doniczce (P8): arkusz drzewka — listki z przyjaźni, pąki, „Przesadź”.
+    play("lisc", { volume: 0.4, pitch: 1.1 });
+    treeSheets.tree();
   } else if (object.kind === "showcase") {
     // Gablota na skamieniałości (K6) — arkusz kolekcji.
     forgeSheets.showcase();
@@ -1068,6 +1074,18 @@ const mineSheets = createMineSheets({
   onEquip: () => markDirty(),
   onBuy: (key) => merchantBuy(key),
   onPuzzle: (order) => puzzleTry(order),
+  // Sowie Drzewko (P8): przycisk w Przedsionku — arkusz drzewka z „Wróć” do Przedsionka.
+  onTree: () => treeSheets.tree({ onBack: () => mineSheets.lobby() }),
+});
+
+// Sowie Drzewko (etap 3, P8) — arkusz drzewka (ui/tree.js): z chatki i z Przedsionka.
+const treeSheets = createTreeSheets({
+  sheets,
+  state: () => state,
+  toast,
+  play,
+  refresh,
+  onChange: () => markDirty(),
 });
 
 // Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6) — ui/forge-sheets.js.
@@ -2150,6 +2168,8 @@ function reportProgress({ immediate = false } = {}) {
     petals: summary.petals,
     gifts: summary.gifts,
     bells: summary.bells,
+    // Sowie Drzewko (P8): listki w drzewku — osiągnięcie „Rozłożyste drzewko”.
+    tree: treeView(state).spent,
     gains,
   });
 }

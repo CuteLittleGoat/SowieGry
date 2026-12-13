@@ -1548,6 +1548,153 @@ button.farma-chip {
   color: #b23a64;
 }
 
+/* Listek do Sowiego Drzewka w liście przyjaciela (P8). */
+.farma-letter-leaf {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px !important;
+  color: #2f7d4a;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+/* ---------- Sowie Drzewko (etap 3, P8): arkusz drzewka i przycisk w Przedsionku ---------- */
+.farma-tree-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 6px;
+}
+
+.farma-tree-icon .farma-icon-svg.is-big {
+  width: 44px;
+  height: 44px;
+}
+
+.farma-tree-count {
+  margin: 0;
+  font-size: 15px;
+}
+
+.farma-tree-count strong {
+  color: #2f7d4a;
+}
+
+.farma-tree-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0 10px;
+}
+
+.farma-tree-tab {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 64px;
+  padding: 6px 2px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  color: var(--kontur);
+  background: #f2f9ec;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.farma-tree-tab.is-on {
+  border-color: #7cc96a;
+  background: #e1f4d6;
+}
+
+.farma-tree-tab-name {
+  font-weight: var(--czcionka-pogrubiona);
+  overflow-wrap: anywhere;
+}
+
+.farma-tree-tab small {
+  opacity: 0.8;
+}
+
+.farma-tree-branch-title {
+  margin: 4px 0 2px;
+  font-size: 17px;
+}
+
+.farma-tree-keeper {
+  margin: 0 0 6px;
+}
+
+.farma-tree-pic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.farma-tree-pic .farma-icon-svg.is-big {
+  width: 36px;
+  height: 36px;
+}
+
+.farma-tree-text {
+  font-size: 14px;
+}
+
+.farma-tree-cost {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.farma-tree-open {
+  color: #2f7d4a;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-tree-bud.is-open {
+  background: #f2f9ec;
+}
+
+.farma-tree-bud.is-locked .farma-tree-pic {
+  opacity: 0.75;
+}
+
+.farma-tree-lock {
+  margin: 0;
+  font-size: 13px;
+}
+
+.farma-mine-tree {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 3px solid #cfe9c1;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: #f2f9ec;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.farma-mine-tree > .farma-svg {
+  grid-row: span 2;
+}
+
+.farma-mine-tree small {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.farma-mine-tree.is-ready {
+  border-color: #f4c542;
+  background: #fff8d9;
+}
+
 .farma-perk {
   display: flex;
   gap: 6px;

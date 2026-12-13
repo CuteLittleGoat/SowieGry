@@ -95,6 +95,7 @@ test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCal
         petals: 1,
         gifts: 1,
         bells: 1,
+        tree: 1,
         gains: { harvested: 1, sold: 1, shooed: 1, orders: 1 },
       },
     ],

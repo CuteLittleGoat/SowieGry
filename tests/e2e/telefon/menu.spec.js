@@ -307,9 +307,9 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await openMenu(page);
   await page.getByRole("tab", { name: "Sowa" }).click();
   const card = page.locator('[data-owl-card="osiagniecia"]');
-  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 24");
-  // Od P6 Sowiej Farmy nowe osiągnięcia mają rysowaną ikonkę (SVG), nie emoji.
-  for (const id of ["dusza-towarzystwa", "przyjaciolka-miasteczka"]) {
+  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 25");
+  // Od P6 Sowiej Farmy nowe osiągnięcia mają rysowaną ikonkę (SVG), nie emoji (od P8 także „Rozłożyste drzewko”).
+  for (const id of ["dusza-towarzystwa", "przyjaciolka-miasteczka", "rozlozyste-drzewko"]) {
     const icon = card.locator(`[data-achievement="${id}"] svg.menu-achievement-icon`);
     await expect(icon).toBeVisible();
     const size = await icon.boundingBox();
@@ -319,7 +319,7 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await expect(card.locator('[data-achievement="zbieraczka"]')).toContainText("0 / 1000");
 
   await page.evaluate(() => window.SowieAcademy.record("runner", "leaves", 1000, "add"));
-  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 24");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 25");
   const collector = card.locator("li").first();
   await expect(collector).toHaveAttribute("data-achievement", "zbieraczka");
   await expect(collector).toHaveClass(/is-done/);

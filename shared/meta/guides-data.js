@@ -502,7 +502,7 @@ export const GUIDES = Object.freeze({
       {
         id: "przyjaciele",
         title: "Przyjaciele i prezenty",
-        text: "Stuknij mieszkańca na ulicy Sowiogrodu — pierwsza rozmowa danego dnia daje płatek przyjaźni (5 płatków to kwiatek, u każdego można zebrać 10 kwiatków). Raz dziennie każdemu możesz dać prezent z plecaka: ulubiona rzecz daje najwięcej płatków, a w urodziny prezent liczy się podwójnie. Przy 2, 4, 6, 8 i 10 kwiatkach przyjaciel przysyła rano list z nagrodą. Na Placu wędrowców za Kuźnią czasem stoją wędrowni goście — z nimi też można się zaprzyjaźnić.",
+        text: "Stuknij mieszkańca na ulicy Sowiogrodu — pierwsza rozmowa danego dnia daje płatek przyjaźni (5 płatków to kwiatek, u każdego można zebrać 10 kwiatków). Raz dziennie każdemu możesz dać prezent z plecaka: ulubiona rzecz daje najwięcej płatków, a w urodziny prezent liczy się podwójnie. Przy 2, 4, 6, 8 i 10 kwiatkach przyjaciel przysyła rano list z nagrodą i listkiem do Sowiego Drzewka w chatce — za listki rozwijasz pąki, które pomagają w kopalni i na farmie. Na Placu wędrowców za Kuźnią czasem stoją wędrowni goście — z nimi też można się zaprzyjaźnić.",
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Mapa → „Przyjaciele”: księga z kwiatkami, urodzinami i tym, co kto lubi. Tydzień bez prezentu — i płatków zaczyna ubywać; prezent zatrzyma spadek.",

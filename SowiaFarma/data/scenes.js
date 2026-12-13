@@ -11,7 +11,8 @@
 //   tv (telewizor), exit (drzwi na farmę), stove, table, armchair (ozdoby — na razie tylko krótki dymek), calendar
 //   (kalendarz na ścianie chatki — uwaga użytkownika z 2026-12-02: „W Sowim Domu ma być kalendarz w którym będzie
 //   widoczne jaki jest dzień i kiedy będzie zmiana pory roku.”), showcase (gablota na skamieniałości z kopalni — etap K6;
-//   `requires: "gablota"` — stoi w chatce dopiero po ulepszeniu w Stolarni);
+//   `requires: "gablota"` — stoi w chatce dopiero po ulepszeniu w Stolarni), tree (Sowie Drzewko w doniczce — etap 3,
+//   P8: stuknięcie otwiera arkusz drzewka);
 // - `entry` — kafelek, na którym Sówka staje po wejściu; `door` — drzwi budynku na farmie (powrót staje przed nimi);
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
@@ -82,6 +83,9 @@ export function houseScene(level = 0) {
     { id: "wyjscie", kind: "exit", name: "Drzwi na farmę", x: 3, y: HOUSE_H - 1 },
     // Gablota na skamieniałości (etap K6): niska witryna pod oknem, obok skrzyni — po ulepszeniu „gablota” w Stolarni.
     { id: "gablota", kind: "showcase", name: "Gablota", x: 5, y: 3, w: 2, requires: "gablota" },
+    // Sowie Drzewko (etap 3, P8): drzewko w doniczce w prawym kącie chatki — 2 kafelki wysokości (korona nad
+    // doniczką), kafelek nad nim zostaje wolny, żeby Sówka dochodziła do skrzyni także przy gablocie.
+    { id: "drzewko", kind: "tree", name: "Sowie Drzewko", x: 7, y: 5, h: 2 },
   ];
   if (rooms.length > 1) {
     objects.push({ id: "telewizor", kind: "tv", name: "Telewizor", x: 13, y: 3, w: 2 });

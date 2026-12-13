@@ -40,6 +40,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | P5c-2  | przyjaźnie — wyjątkowe ozdoby gości za 10 kwiatków (tylko z listu, w nowych miejscach): Wózek Kreta z kryształami, Złoty ul-domek z pszczołami, Balon podróżniczki nad farmą, Pozytywka z tańczącą sówką (chatka, +3), Błyszczące gniazdo sroki — rozdz. 9zf                                                                                                                                      | ✅ 2026-12-08                           |
 | P6     | przyjaźnie w Sowiej Akademii, Rekordach, Galerii i „Jak grać?”: metryki `farmaFriends` / `farmaTown` / `farmaPetals` / `farmaGifts` / `farmaBells`, zadanie dnia „Daj prezent dwóm przyjaciołom”, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka (ikonki SVG), Rekordy, 2 zdjęcia Galerii, zawieszka z dzwoneczkami w Dziupli, 10. karta „Przyjaciele i prezenty” — rozdz. 9zg    | ✅ 2026-12-08                           |
 | P7     | Sowie Drzewko — logika: 7 gałęzi i 28 pąków (`data/tree.js`), listki z progów przyjaźni (17 osób × 5), rozwijanie w kolejności gałęzi, pąki specjalne za przyjaźń, przesadzenie za darmo, wzmocnienia wyprawy w `heroStats` (konary tylko swojej klasy) i farmy, zapis `tree`, tryb „drzewko” symulatora; bez interfejsu (P8) — rozdz. 9zh                                                        | ✅ 2026-12-08                           |
+| P8     | Sowie Drzewko w grze: drzewko w doniczce w chatce (rośnie z listkami, kwiatki rozwiniętych pąków, złoty listek), arkusz z zakładkami gałęzi, pąkami i „Przesadź”, przycisk w Przedsionku (premia w zestawie klasy), listek w listach przyjaciół, osiągnięcie Rozłożyste drzewko (ikonka SVG) — rozdz. 9zi                                                                                         | ✅ 2026-12-13                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -5567,6 +5568,142 @@ FAINT_KEEP) + runStats.keep)` — z „Pewnymi kieszonkami” 65% łupów zamias
 - Konary klas mają po **3 pąki** (Analiza: 3–4); Korona — `ore`, `chest`, `merchant`, `sparks` jak w Analizie.
 - `sim/mine-bot.js` (lista plików P7 w rozdz. 10.9) bez zmian — symulator korzysta z `runStats`.
 
+## 9zi. Sowie Drzewko w grze (etap P8 etapu 3, 2026-12-13)
+
+Analiza 9, rozdz. 10.6 i 10.9 (P8): drzewko z P7 (rozdz. 9zh) dostaje miejsce w grze — rośnie w doniczce w chatce,
+ma arkusz z gałęziami i pąkami, przycisk w Przedsionku kopalni, listy przyjaciół niosą listki, a w Sowiej Akademii
+jest osiągnięcie „Rozłożyste drzewko”. Logika (`data/tree.js`, `sim/tree.js`, `heroStats`) — bez zmian poza
+`treeView`.
+
+### 9zi.1. Drzewko w chatce (`data/scenes.js`, `render/art/tree.js` — nowy plik, `render/interior.js`, `render/world.js`)
+
+- Obiekt sceny domu (każdy poziom domu, bez `requires`): `{ id: "drzewko", kind: "tree", name: "Sowie Drzewko", x: 7,
+y: 5, h: 2 }` — prawy kąt chatki, dwa kafelki wysokości (7, 5) i (7, 6); kafelki (7, 4) i (7, 7) zostają wolne
+  (do skrzyni (7, 3) da się podejść z góry także przy gablocie (5–6, 3)).
+- `render/art/tree.js`: `BRANCH_COLORS` (kolor kwiatka gałęzi: korzenie `#ff9fb2`, pień `#ff9d4d`, wojowniczka
+  `#8fd3ff`, czarodziejka `#c9a7f0`, poszukiwaczka `#7fd8c4`, korona `#f4c542`, farma `#ffffff`), `TREE_STAGES = [0, 1,
+10, 25, 45]` i `treeStage(listki)` → 0–4 (sadzonka, małe, średnie, duże, rozłożyste — z **wszystkich** listków, więc
+  przesadzenie nie zmniejsza drzewka), `budFlower(ctx, x, y, r, kolor)` (5 płatków-elips r × 0,78 wokół środka
+  w odległości r, żółty środek `#ffe27a` r × 0,55, kontur `LINE × 0,45`) i `sowieDrzewko(ctx, x, y, { leaves, buds,
+ready })` — (x, y) to lewy górny róg obiektu 1 × 2:
+  - cień (0,5; 1,9) 0,36 × 0,08;
+  - etap 0 — łodyżka `#5cb85f` (grubość 0,05) od (0,5; 1,4) przez (0,53; 1,2) do (0,5; 1,02) i dwa listki `#7cc96a`
+    (długość 0,2 / 0,22, kąty −0,9 i 0,85);
+  - etapy 1–4 — korona `CROWNS`: środek y 0,98 / 0,84 / 0,72 / 0,62 (od góry obiektu), promień 0,26 / 0,33 / 0,39 /
+    0,44, 3 / 4 / 5 / 6 kulek; pień `#a8724a` (trapez od podstawy ±(0,07 + etap × 0,012) na y 1,42 do ±55% pod koroną,
+    jaśniejszy pasek `shade(+0,25)`), od etapu 2 dwie boczne gałązki (`stalk`, 0,035); kulki z tyłu `#5cb85f` (na
+    okręgu 0,62 r × 0,5 r, promień 0,55 r), środek `#7cc96a` (0,86 r × 0,74 r), co druga kulka z przodu w jaśniejszym
+    kolorze bez konturu, połysk w lewym górnym rogu;
+  - kwiatki rozwiniętych pąków (znane pąki w kolejności rozwijania) na spirali złotego kąta (kąt i × 2,39996 + 0,5,
+    odległość √((i + 0,6) / max(8, n + 0,6)) × 0,72 r / 0,56 r), promień 0,038 + etap × 0,004, kolor gałęzi;
+  - doniczka `#e08a5a` (trapez 0,22–0,78 u góry na y 1,44, 0,3–0,7 na dnie y 1,9), ziemia `#7a5236`, rant
+    `shade(+0,2)` (0,17; 1,36; 0,66 × 0,14), listek `#7cc96a` na boku, połysk;
+  - `ready` — złoty listek `#f4c542` z iskierką `#fff6c2` nad prawym brzegiem korony („pąk czeka”).
+- `render/interior.js`: w `drawHouse` obiekt `tree` → `sowieDrzewko(context, x, y, { leaves: total, buds, ready })`
+  z `treeView(state)`; `render/world.js` — klucz tła domu z pamięci dostaje `treeKey(state)` = „listki:pąki:gotowy”,
+  więc rysunek zmienia się od razu po rozwinięciu pąka, przesadzeniu i nowym listku.
+- `sim/tree.js` — `treeView(state)` → `{ total, spent, free, buds, ready }` **bez zmiany stanu** (bez `treeOf`
+  i `mineOf`): `buds` — znane pąki z zapisu, `ready` — poza wyprawą, z wolnymi listkami i z co najmniej jednym pąkiem,
+  który można rozwinąć (koszt ≤ wolne, wymagany pąk rozwinięty, przyjaźń pąka specjalnego).
+
+### 9zi.2. Arkusz drzewka (`ui/tree.js` — nowy plik)
+
+- `TREE_TABS` — 5 zakładek: Korzenie (`korzenie`), Pień (`pien`), Konary (`wojowniczka`, `czarodziejka`,
+  `poszukiwaczka`), Korona (`korona`), Farma (`farma`) — razem każdy pąk dokładnie raz; `KEEPER_TIPS` — dymki
+  opiekunów: Klementyna „Mocne korzenie to podstawa — z nimi wytrzymasz w kopalni dłużej!”, Bogna „Mee! Silny pień to
+  mocniejsze ciosy. Moje kowadło to potwierdza.”, Henio „Skarby lubią tych, co patrzą w górę — i w głąb kopalni!”,
+  Flora „Drzewko pomaga też na grządkach: konewka, skrzynka i nasiona z wiatrem.”; `leavesText(n)` („1 listek”,
+  „2 listki”, „5 listków”), `branchBuds(gałąź)`, `budState(state, id)` → `{ stan: "open" | "ready" | "locked", …powód
+z canOpenBud }`, `lockText(powód, wolne)`: „Najpierw: <pąk>.”, „Otworzy go przyjaźń: N kwiatków u <osoby w
+  dopełniaczu>.”, „Drzewko zmienisz po powrocie z wyprawy.”, „Za mało listków (wolne: N).”.
+- `createTreeSheets(ctx)` (`ctx`: `sheets`, `state()`, `toast`, `play`, `refresh`, `onChange()` — zapis) → `{ tree({
+onBack }) }`. Okno „Sowie Drzewko” (`className: "is-tree"`):
+  - nagłówek `.farma-tree-head`: `treeIcon` 44 px i `p.farma-tree-count[data-tree-leaves="wolne/wszystkie"]` —
+    pogrubione „Wolne listki: N” i „ · wszystkie: T · w drzewku: S”;
+  - notka: „Listek dostajesz za każdy próg przyjaźni — 2, 4, 6, 8 i 10 kwiatków — u mieszkańców Sowiogrodu
+    i wędrownych gości. Pąki działają na wyprawach (konary — tylko swoją klasą), a Gałązka Farmy — na farmie.”;
+    w trakcie wyprawy także „Drzewko zmienisz po powrocie z wyprawy.” (`.farma-mine-why`);
+  - zakładki `.farma-tree-tabs` (grupa „Gałęzie drzewka”, 5 kolumn): przycisk `.farma-tree-tab[data-tree-tab]`
+    z `aria-pressed`, ikonką gałęzi, nazwą i „rozwinięte / wszystkie”; na start — pierwsza zakładka z pąkiem
+    gotowym do rozwinięcia (inaczej Korzenie), potem zapamiętana;
+  - sekcje gałęzi `section.farma-tree-branch[data-tree-branch]`: `h3` z nazwą gałęzi, dymek opiekuna („<Imię>: „…””)
+    albo przy konarze „Działa tylko klasą <klasa>.” (z dopiskiem „ — Twoja klasa w Przedsionku.” przy wybranej) i lista
+    `li.farma-tree-bud.is-<stan>[data-tree-bud][data-bud-state]`: `budIcon` 36 px, nazwa, opis, przy rozwiniętym
+    „Rozwinięty” (`.farma-tree-open`), przy pozostałych koszt z listkiem (`.farma-tree-cost`), przy zamkniętym (poza
+    „za mało listków”) powód (`.farma-tree-lock`) i przycisk „Rozwiń” (`[data-tree-open]`, główny i aktywny tylko
+    przy stanie `ready`);
+  - przyciski okna: „Przesadź” (`[data-tree-replant]`, nieaktywny w wyprawie i bez rozwiniętych pąków) i „Zamknij”
+    (`[data-tree-close]`) albo z Przedsionka „Wróć” (`[data-tree-back]` → `onBack`).
+- „Rozwiń” → `openBud`: dźwięk `lisc`, komunikat „Rozwinięty pąk: <nazwa>! <opis>”, `onChange`, ten sam arkusz od nowa;
+  błąd — `lockText`. „Przesadź” → okno „Przesadzić drzewko?” („Wszystkie pąki znów będą zamknięte, a N listków wróci
+  do rozdania. Przesadzenie jest za darmo — potem rozwiń pąki od nowa, jak chcesz.”; „Anuluj” wraca do drzewka,
+  „Przesadź” `[data-tree-replant-yes]` → `replantTree`, komunikat „Drzewko przesadzone — N listków do rozdania od
+  nowa.” i drzewko).
+
+### 9zi.3. Ikonki (`ui/tree-icons.js` — nowy plik)
+
+SVG 40 × 40 przez `iconSvg` z `ui/friend-icons.js` (kontur `#3b2f4a`, biały błysk, bez emoji): `leafIcon()` — zielony
+liść `#7cc96a` z nerwem `#3fae6a` i ogonkiem; `treeIcon()` — korona z trzech kul (`#5cb85f`, środek `#7cc96a`)
+z kwiatkami różowym, złotym i błękitnym, pień `#a8724a`, doniczka `#e08a5a` z rantem `#f0a77c`; `branchIcon(gałąź)`
+(`BRANCH_ICON_IDS`): korzenie — ziemia `#c99a6b` z jasnymi korzonkami i trawką, pień — pień ze słojami i listkiem,
+konary — rozwidlona gałąź z trzema listkami w kolorach klas, korona — korona ze złotą gwiazdką, farma — konewka
+`#8fd3ff` z kiełkiem; `budIcon(stan, gałąź)` — `open`: kwiatek 5 płatków w kolorze gałęzi (`BRANCH_COLORS`) na
+łodyżce, `ready`: zielony pąk `#7cc96a` z nerwem i złotą iskierką, `locked`: blady pąk `#dfe6dc` z przerywanym
+konturem (`stroke-dasharray="3 2.4"`) i kłódką `#d8cfe6`.
+
+### 9zi.4. Przedsionek, listy, osiągnięcie (`ui/mine-sheets.js`, `ui/texts.js`, `ui/sheets.js`, `main.js`)
+
+- Przedsionek: pod kartami klas przycisk `button.farma-mine-tree[data-mine-tree="<ile pąków działa>"]` (klasa
+  `is-ready`, gdy pąk czeka) — `treeIcon`, „Sowie Drzewko” i „N pąków działa tą klasą · wolne listki: M” (bez klasy —
+  „N pąków ogólnych …”; przy gotowym pąku dopisek „ — rozwiń pąk!”); stuknięcie — dźwięk `lisc` i `ctx.onTree()`.
+  Linijka zestawu klasy liczy `heroStats(mine, cls, undefined, [], state.tree.buds)` (to samo, co zapamięta wyprawa)
+  i pokazuje serduszka z połówką (`heartsHalf`: „❤❤❤❤½”).
+- `main.js`: `treeSheets = createTreeSheets({ sheets, state, toast, play, refresh, onChange: markDirty })`; obiekt
+  `tree` w chatce → dźwięk `lisc` i `treeSheets.tree()`; `onTree` arkuszy kopalni → `treeSheets.tree({ onBack:
+() => mineSheets.lobby() })`; do postępu Akademii idzie `tree: treeView(state).spent`.
+- Listy: `LETTER_LEAF` („Za naszą przyjaźń — listek do Twojego Sowiego Drzewka! (Drzewko stoi w chatce.)”) — pole
+  `leaf` każdej karty `friendLetterCards` (każdy list przychodzi za próg przyjaźni, a każdy próg to listek); w Poranku
+  `p.farma-letter-leaf` (bez klasy `.farma-gift` — ta zostaje tylko dla „W kopercie: …”) z `leafIcon` pod listem.
+- Osiągnięcie **„Rozłożyste drzewko”** (`shared/meta/academy.js`, `id: "rozlozyste-drzewko"`): „Rozwiń pąki za 20
+  listków w Sowim Drzewku (Sowia Farma).”, cel `farmaTree` 20 (tryb „max” — przesadzenie nie odbiera), 120 XP,
+  12 piórek; ikonka SVG `ACHIEVEMENT_ICONS["rozlozyste-drzewko"]` (szeroka korona z trzech kul, trzy kwiatki, pień,
+  doniczka). Karta „Przyjaciele i prezenty” w „Jak grać?” wspomina listek do Sowiego Drzewka.
+
+### 9zi.5. Style (`style.css`)
+
+`.farma-letter-leaf` (flex, odstęp 6 px, margines górny 6 px, kolor `#2f7d4a`, pogrubiony); `.farma-tree-head` (flex, 10 px), `.farma-tree-icon` 44 px,
+`.farma-tree-count` 15 px (pogrubienie `#2f7d4a`); `.farma-tree-tabs` (siatka 5 kolumn, odstęp 4 px), `.farma-tree-tab`
+(siatka do środka, min. 64 px wysokości, ramka 3 px przezroczysta, zaokrąglenie 14 px, tło `#f2f9ec`, 12 px;
+`.is-on` — ramka `#7cc96a`, tło `#e1f4d6`), `.farma-tree-branch-title` 17 px, `.farma-tree-pic` 36 px, `.farma-tree-text`
+14 px, `.farma-tree-cost` (inline-flex z listkiem), `.farma-tree-open` (`#2f7d4a`, pogrubione), `.farma-tree-bud.is-open`
+(tło `#f2f9ec`), zamknięty — obrazek z przezroczystością 0,75, `.farma-tree-lock` 13 px; `.farma-mine-tree` (siatka
+obrazek + tekst, pełna szerokość, ramka 3 px `#cfe9c1`, zaokrąglenie 16 px, tło `#f2f9ec`; `.is-ready` — ramka
+`#f4c542`, tło `#fff8d9`).
+
+### 9zi.6. Testy
+
+- `tests/unit/farma-drzewko.test.mjs` (od P8 15 testów): obiekt drzewka w chatce na każdym poziomie domu (kafelki
+  (7, 5)–(7, 6), wolne (7, 4) i (7, 7)); `treeView` (bez tworzenia drzewka, wolne listki, nieznane pąki, wyprawa,
+  tylko pąki specjalne bez przyjaźni); arkusz (zakładki obejmują każdy pąk raz, dymki opiekunów, `leavesText`,
+  `budState`, `lockText`); ikonki (SVG, kontur, błysk, bez emoji, kolory stanów); rysunek (`treeStage`, 5 etapów
+  × pąki × złoty listek bez NaN, więcej kształtów przy większym drzewku i złotym listku); osiągnięcie (cel, ikonka,
+  `academyCalls` → `farmaTree`, zdobycie przy 20).
+- `tests/unit/farma-przyjaznie-nagrody.test.mjs` — karty listów mają `leaf`; `tests/unit/academy.test.mjs` — metryka
+  `farmaTree` pochodzi ze zdarzenia farmy.
+- `tests/e2e/telefon/farma-przyjaznie.spec.js` — „Sowie Drzewko P8”: listy za 2 i 4 kwiatki z listkiem, stuknięcie
+  drzewka w chatce, „2/2”, zakładka Korzenie, „Najpierw: …”, rozwinięcie pąka („1/2”, „Rozwinięty”), pąk Bogny
+  „Otworzy go przyjaźń: 6 kwiatków u Bogny.”, Przedsionek (przycisk „1 pąk działa tą klasą”, „❤❤❤❤½”), przesadzenie
+  z Przedsionka („1 listek wróci do rozdania”, „2/2”), „Wróć”, zapis `tree.buds` w bazie;
+  `tests/e2e/telefon/menu.spec.js` — „0 / 25” osiągnięć, rysowana ikonka „Rozłożystego drzewka”.
+
+### 9zi.7. Odstępstwa od Analizy 9
+
+- Pąki działają od razu po rozwinięciu (na najbliższej wyprawie) — rysunek drzewka to kwiatki na koronie, nie
+  osobne liście i kwiaty dla każdego pąka.
+- Listek w liście to dopisek pod listem z nagrodą (nie osobny list), bo każdy list przychodzi za próg przyjaźni.
+- Atlas grafik (drzewko, ikonki arkusza, ikonka osiągnięcia) — osobnym commitem po wypchnięciu P8 (zasada 13);
+  do tego czasu grupa ikonek osiągnięć w atlasie pokazuje tylko ikonki z opisem (`ACHIEVEMENT_WHAT`).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -5859,7 +5996,7 @@ kózka-pomocnica, wózek Bartka i Kowadełko za 10 kwiatków (2026-12-07), rozdz
 złota konewka, Hamak-chmurka, dzwoneczki kózek (2026-12-07), rozdz. 9z; P4b-2c — rośliny za 10 kwiatków: Kokosowa
 palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a — Plac wędrowców, kalendarz gości,
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
-rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh**; dalej P8 — Sowie Drzewko w grze (drzewko w Sowim Domu, arkusz, przycisk w Przedsionku, listy z listkami, rozdz. 10.6),
+rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi**; dalej
 P9 — ikonki Farmy bez emoji. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 

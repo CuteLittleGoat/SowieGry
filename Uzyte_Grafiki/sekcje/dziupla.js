@@ -382,7 +382,9 @@ export const SECTION = {
     {
       title: "Osiągnięcia Sowiej Akademii — ikonki",
       note: "Rysowane ikonki osiągnięć (od przyjaźni w Sowiej Farmie, 2026-12-08); starsze osiągnięcia mają jeszcze emoji.",
-      items: ACHIEVEMENT_ICON_IDS.map((id) => {
+      // Tylko ikonki z opisem w atlasie — nowa ikonka trafia tu razem z numerem ID w osobnym, ostatnim commicie
+      // (zasada 13 z docs/Documentation.md: atlas uzupełniany po wypchnięciu zmiany).
+      items: ACHIEVEMENT_ICON_IDS.filter((id) => ACHIEVEMENT_WHAT[id]).map((id) => {
         const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
         return item(
           `dziupla:osiagniecie:${id}`,

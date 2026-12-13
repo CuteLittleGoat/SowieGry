@@ -44,6 +44,8 @@ import {
   wallpaperPattern,
 } from "./art/decor.js";
 import { paintMineLoot } from "./art/items.js";
+import { sowieDrzewko } from "./art/tree.js";
+import { treeView } from "../sim/tree.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
 // w render/crops.js (`draw`: 0,8 wysokości kafelka). Dzięki temu doniczka stoi dnem dokładnie na desce (uwaga D1a).
@@ -938,6 +940,11 @@ function drawHouse(context, scene, state) {
     else if (object.kind === "calendar") wallCalendar(context, object.x, object.y, state.day || 1);
     else if (object.kind === "showcase") fossilShowcase(context, object.x, object.y, state.fossils || []);
     else if (object.kind === "exit") exitDoor(context, object.x, object.y);
+    else if (object.kind === "tree") {
+      // Sowie Drzewko (P8): wielkość z wszystkich listków, kwiatki z rozwiniętych pąków, złoty listek — pąk czeka.
+      const view = treeView(state);
+      sowieDrzewko(context, object.x, object.y, { leaves: view.total, buds: view.buds, ready: view.ready });
+    }
   }
   // P5b-2: globus od Aurory stoi na wieku skrzyni.
   const chestSpot = scene.objects.find((object) => object.kind === "chest");

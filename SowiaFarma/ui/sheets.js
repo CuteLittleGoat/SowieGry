@@ -49,6 +49,7 @@ import { WEATHERS } from "../sim/weather.js";
 import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
 import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon, wagonIcon } from "./friend-icons.js";
 import { visitsFor } from "../sim/visitors.js";
+import { leafIcon } from "./tree-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
@@ -333,6 +334,12 @@ export function createSheets(ctx) {
       card.append(title, el("p", "", letter.text), el("p", "farma-letter-sign", letter.sign));
       if (letter.gift) card.append(el("p", "farma-gift", letter.gift));
       if (letter.gain) card.append(el("p", "farma-gift farma-letter-gain", letter.gain));
+      // Listek do Sowiego Drzewka (P8): rysowany listek i dopisek.
+      if (letter.leaf) {
+        const leafLine = el("p", "farma-letter-leaf");
+        leafLine.append(svgSpan(leafIcon()), el("span", "", letter.leaf));
+        card.append(leafLine);
+      }
       content.append(card);
     }
     return show({

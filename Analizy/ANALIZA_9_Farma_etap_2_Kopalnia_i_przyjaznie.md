@@ -1006,7 +1006,7 @@ wcześniej — np. razem z P3, bo wtedy i tak zmieniam Poranek i kalendarz). Po 
 kopalni: jedna runda po P9 (albo wcześniej, kiedy zechcesz). **Kozie odmiany roślin** (rozdz. 19) — poza etapem 3,
 osobny mały etap, kiedy zechcesz.
 
-**Postęp (2026-12-08):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)**, **P4b-1 (odwiedziny na farmie
+**Postęp (2026-12-13):** gotowe i w grze — P1, P2, P3, P4a, **P4c (spadek przyjaźni)**, **P4b-1 (odwiedziny na farmie
 za 8 kwiatków)**, **P4b-2a (za 10 kwiatków: kózka-pomocnica, wózek Bartka, Kowadełko)** i **P4b-2b (ozdoby za
 10 kwiatków: złota konewka, Hamak-chmurka, dzwoneczki kózek pod okapem domu; zawieszka w Dziupli — w P6, gotowa)** oraz
 **P4b-2c (rośliny za 10 kwiatków: Kokosowa palemka z rejsu Henia, Kryształowy kwiat Flory)** — wszystkie wyjątkowe
@@ -1020,8 +1020,10 @@ P5b-1, P5b-2, P5c-1 i P5c-2 — oraz **P6 (przyjaźnie w Sowiej Akademii, Rekord
 z prezentami, osiągnięcia Dusza towarzystwa i Przyjaciółka całego miasteczka z rysowanymi ikonkami, dwa zdjęcia,
 zawieszka z dzwoneczkami w Dziupli)** i **P7 (Sowie Drzewko — logika: 7 gałęzi i 28 pąków, listki z progów
 przyjaźni, rozwijanie, pąki od przyjaciół, przesadzenie, wzmocnienia wyprawy i farmy, zapis, tryb „drzewko”
-symulatora; bez interfejsu)**; następne — P8. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`,
-rozdz. 9s–9zh.
+symulatora; bez interfejsu)** i **P8 (2026-12-13 — Sowie Drzewko w grze: drzewko w doniczce w chatce, arkusz
+z gałęziami, pąkami i „Przesadź”, przycisk w Przedsionku z premią w zestawie klasy, listek w listach przyjaciół,
+osiągnięcie Rozłożyste drzewko)**; następne — P9. Szczegóły wdrożenia: `SowiaFarma/docs/Documentation.md`,
+rozdz. 9s–9zi.
 
 ### 10.10. Decyzje (potwierdzone 2026-12-07)
 

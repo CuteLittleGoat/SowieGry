@@ -1212,3 +1212,98 @@ test("Akademia i Rekordy P6: przyjaciele z 10 kwiatkami, prezenty i dzwoneczek �
     .toEqual([4, 2, 4, 1, 4, 2, 4, 1, true]);
   expect(errors).toEqual([]);
 });
+
+test("Sowie Drzewko P8: list z listkiem, drzewko w chatce, rozwinięcie pąka, premia w Przedsionku, przesadzenie, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setDay(29);
+    F.setPests({ pigeons: [], boars: null });
+    // Klementyna na 4 kwiatki — dwa progi, dwa listki.
+    F.befriend("klementyna", 20);
+  });
+  const sheet = page.locator(".farma-sheet");
+  // Rano listy za 2 i 4 kwiatki — każdy z listkiem do drzewka.
+  await farm(page, () => window.SowiaFarma.sleep());
+  for (const id of ["klementyna:2", "klementyna:4"])
+    await expect(sheet.locator(`[data-friend-letter="${id}"] .farma-letter-leaf`)).toHaveText(
+      "Za naszą przyjaźń — listek do Twojego Sowiego Drzewka! (Drzewko stoi w chatce.)",
+    );
+  await expect(sheet.locator(".farma-letter-leaf svg.farma-icon-svg").first()).toBeVisible();
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+
+  // Drzewko w doniczce w chatce: stuknięcie otwiera arkusz.
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  await farm(page, () => window.SowiaFarma.focus(7, 7));
+  await clickTile(page, 7, 6);
+  await expect(sheet.getByRole("heading", { name: "Sowie Drzewko" })).toBeVisible();
+  await expect(sheet.locator("[data-tree-leaves]")).toHaveAttribute("data-tree-leaves", "2/2");
+  await expect(sheet.locator("[data-tree-leaves]")).toContainText("Wolne listki: 2");
+  await expect(sheet.locator('[data-tree-tab="korzenie"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.locator(".farma-tree-keeper")).toContainText("Klementyna:");
+  const first = sheet.locator('[data-tree-bud="korzenie-1"]');
+  await expect(first).toHaveAttribute("data-bud-state", "ready");
+  await expect(sheet.locator('[data-tree-bud="korzenie-2"] .farma-tree-lock')).toHaveText("Najpierw: Mocne korzenie.");
+  await expect(sheet.locator('[data-tree-open="korzenie-2"]')).toBeDisabled();
+  // „Przesadź” — nieaktywne, póki nic nie rozwinięte.
+  await expect(sheet.locator("[data-tree-replant]")).toBeDisabled();
+  await sheet.locator('[data-tree-open="korzenie-1"]').click();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Rozwinięty pąk: Mocne korzenie!" })).toBeVisible();
+  await expect(sheet.locator("[data-tree-leaves]")).toHaveAttribute("data-tree-leaves", "1/2");
+  await expect(sheet.locator('[data-tree-bud="korzenie-1"]')).toHaveAttribute("data-bud-state", "open");
+  await expect(sheet.locator('[data-tree-bud="korzenie-1"] .farma-tree-open')).toHaveText("Rozwinięty");
+  // Pąk specjalny Bogny — otwiera go przyjaźń.
+  await sheet.locator('[data-tree-tab="pien"]').click();
+  await expect(sheet.locator('[data-tree-bud="lekcja-bogny"] .farma-tree-lock')).toHaveText(
+    "Otworzy go przyjaźń: 6 kwiatków u Bogny.",
+  );
+  await expect(sheet.locator('[data-tree-branch="pien"] .farma-tree-keeper')).toContainText("Bogna:");
+  await sheet.locator("[data-tree-close]").click();
+  expect(await farm(page, () => window.SowiaFarma.state().tree.buds)).toEqual(["korzenie-1"]);
+
+  // Przedsionek: przycisk drzewka i premia (+½ serduszka) w zestawie klasy.
+  await farm(page, () => window.SowiaFarma.leave());
+  await farm(page, () => window.SowiaFarma.enterMine());
+  await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
+  await sheet.locator('[data-mine-class="poszukiwaczka"]').click();
+  const treeButton = sheet.locator("[data-mine-tree]");
+  await expect(treeButton).toHaveAttribute("data-mine-tree", "1");
+  await expect(treeButton).toContainText("1 pąk działa tą klasą · wolne listki: 1");
+  await expect(treeButton.locator("svg.farma-icon-svg")).toBeVisible();
+  await expect(sheet.locator(".farma-note", { hasText: "Poszukiwaczka skarbów:" })).toContainText("❤❤❤❤½ ·");
+  // Arkusz drzewka z Przedsionka: przesadzenie (za darmo) i „Wróć” do Przedsionka.
+  await treeButton.click();
+  await expect(sheet.getByRole("heading", { name: "Sowie Drzewko" })).toBeVisible();
+  await sheet.locator("[data-tree-replant]").click();
+  await expect(sheet.getByRole("heading", { name: "Przesadzić drzewko?" })).toBeVisible();
+  await expect(sheet).toContainText("1 listek wróci do rozdania");
+  await sheet.locator("[data-tree-replant-yes]").click();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Drzewko przesadzone" })).toBeVisible();
+  await expect(sheet.locator("[data-tree-leaves]")).toHaveAttribute("data-tree-leaves", "2/2");
+  // Arkusz pamięta ostatnią zakładkę (Pień) — Korzenie trzeba wybrać.
+  await expect(sheet.locator('[data-tree-tab="pien"]')).toHaveAttribute("aria-pressed", "true");
+  await sheet.locator('[data-tree-tab="korzenie"]').click();
+  await expect(sheet.locator('[data-tree-bud="korzenie-1"]')).toHaveAttribute("data-bud-state", "ready");
+  await sheet.locator("[data-tree-back]").click();
+  await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
+  await expect(sheet.locator(".farma-note", { hasText: "Poszukiwaczka skarbów:" })).toContainText("❤❤❤❤ ·");
+  await expect(sheet.locator("[data-mine-tree]")).toHaveAttribute("data-mine-tree", "0");
+  await expect(sheet.locator("[data-mine-tree]")).toHaveClass(/is-ready/);
+  // Jeszcze raz pąk — i zapis w bazie.
+  await sheet.locator("[data-mine-tree]").click();
+  await sheet.locator('[data-tree-open="korzenie-1"]').click();
+  await sheet.locator("[data-tree-back]").click();
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).tree?.buds : null;
+    })
+    .toEqual(["korzenie-1"]);
+  expect(errors).toEqual([]);
+});

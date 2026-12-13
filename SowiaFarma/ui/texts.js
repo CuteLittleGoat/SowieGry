@@ -75,10 +75,14 @@ function decorGain(key) {
   return `${decor.name} — ${(DECOR_PLACES[decor.place || "dom"] || "").toLowerCase()}! Zmienisz to w Przytulnym Gniazdku.`;
 }
 
+// Dopisek listu przyjaciela o listku (Analiza 9, rozdz. 10.6).
+export const LETTER_LEAF = "Za naszą przyjaźń — listek do Twojego Sowiego Drzewka! (Drzewko stoi w chatce.)";
+
 /**
  * Listy od przyjaciół w karcie „Poranek” (etap 3, P4a) ze zdarzeń `friendLetter`: tytuł „List od Klementyny”, treść
- * (data/dialogues.js, `FRIEND_LETTERS`), podpis, „W kopercie: …” (gdzie leży) i co od dziś działa (`gain`).
- * → [{ id, who, title, text, sign, gift, gain }].
+ * (data/dialogues.js, `FRIEND_LETTERS`), podpis, „W kopercie: …” (gdzie leży), co od dziś działa (`gain`) i listek
+ * do Sowiego Drzewka (`leaf` — każdy list przychodzi za próg przyjaźni, a każdy próg to listek; etap P8).
+ * → [{ id, who, title, text, sign, gift, gain, leaf }].
  */
 export function friendLetterCards(events) {
   const cards = [];
@@ -97,6 +101,7 @@ export function friendLetterCards(events) {
       gift: gift ? `W kopercie: ${gift}${LETTER_PLACE[event.where] || ""}` : "",
       // Ozdoba odłożona przez gościa (P5c-1) — co i gdzie stoi.
       gain: letter?.gain || decorGain(event.decor),
+      leaf: LETTER_LEAF,
     });
   }
   return cards;

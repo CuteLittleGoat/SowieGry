@@ -63,6 +63,17 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-13 — Sowia Farma, przyjaźnie P8: Sowie Drzewko w grze.** W prawym kącie chatki stoi Sowie Drzewko
+w doniczce — rośnie razem z listkami (od sadzonki do rozłożystego drzewa), rozwinięte pąki to kolorowe kwiatki na
+koronie, a złoty listek nad koroną znaczy, że można rozwinąć nowy pąk. Stuknięcie otwiera okno drzewka: wolne listki,
+zakładki gałęzi (Korzenie, Pień, Konary, Korona, Farma) z dymkami opiekunów, pąki z przyciskiem „Rozwiń” i powodem,
+gdy pąk jest zamknięty („Najpierw: …”, „Otworzy go przyjaźń: …”), oraz „Przesadź” (za darmo, poza wyprawą).
+W Przedsionku kopalni jest przycisk „Sowie Drzewko” (ile pąków działa wybraną klasą, wolne listki), a w opisie
+zestawu klasy widać premię, np. pół serduszka. Listy przyjaciół za progi przyjaźni mają dopisek z listkiem.
+W Sowiej Akademii nowe osiągnięcie „Rozłożyste drzewko” (pąki za 20 listków, rysowana ikonka). Atlas grafik
+(drzewko, ikonki okna, ikonka osiągnięcia) uzupełnię osobno po wypchnięciu. Następny etap: P9 — ikonki Farmy bez
+emoji.
+
 **2026-12-08 — Sowia Farma, przyjaźnie P7: Sowie Drzewko — logika** (bez widocznej zmiany w grze — drzewko stanie
 w Sowim Domu w P8). Gotowe „pod spodem”: 7 gałęzi i 28 pąków (Korzenie — Klementyna, Pień — Bogna, konary trzech
 klas, Korona — Henio, Gałązka Farmy — Flora), listki za każdy próg przyjaźni 2 / 4 / 6 / 8 / 10 kwiatków u każdej

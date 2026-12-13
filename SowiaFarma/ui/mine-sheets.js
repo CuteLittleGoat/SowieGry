@@ -37,8 +37,11 @@ import {
   placeOpen,
   toggleLook,
 } from "../sim/mine.js";
+import { budWorksFor } from "../data/tree.js";
+import { treeView } from "../sim/tree.js";
 import { iconRatio } from "./icons.js";
-import { button, el, finishRow, picture } from "./sheets.js";
+import { button, el, finishRow, picture, svgSpan } from "./sheets.js";
+import { treeIcon } from "./tree-icons.js";
 
 const SLOT_NAMES = Object.freeze({ bron: "Broń", reka: "Druga ręka", stroj: "Strój", amulet: "Amulet", pas: "Pas" });
 const CLASS_ICONS = Object.freeze({
@@ -56,6 +59,9 @@ const SYMBOL_NAMES = Object.freeze({ ksiezyc: "Księżyc", gwiazda: "Gwiazda", l
 
 const nameOf = (id) => GEAR[id]?.name || POTIONS[id]?.name || itemInfo(id).name;
 const hearts = (count) => "❤".repeat(count);
+// Serduszka z połówką (Sowie Drzewko daje po ½ serduszka — P8): „❤❤❤½”; `halves` — zdrowie w połówkach.
+const heartsHalf = (halves) => `${hearts(Math.floor(halves / 2))}${halves % 2 ? "½" : ""}`;
+const budsText = (count) => `${count} ${plural(count, ["pąk", "pąki", "pąków"])}`;
 const runsText = (count) => `${count} ${plural(count, ["wyprawa", "wyprawy", "wypraw"])}`;
 /** Ile zostało rzeczy za Wypluffki: wyprawy (bronie na wyprawy), rzuty (Kapeć) albo uderzenia (Packa). */
 const premiumLeft = (id, count) =>
@@ -67,7 +73,8 @@ const slotsOf = (cls) => (CLASSES[cls]?.premium ? SLOTS.filter((slot) => slot ==
 
 /**
  * `ctx`: { sheets, state(), items, refresh(), toast(), play(), onStart(cls), onLeave(), onSurface(), onSpark(id),
- * onEquip(), onBuy(key) (zakup u Kreta Wiesława), onPuzzle(order) → wynik `solvePuzzle` }.
+ * onEquip(), onBuy(key) (zakup u Kreta Wiesława), onPuzzle(order) → wynik `solvePuzzle`, onTree() — arkusz Sowiego
+ * Drzewka (P8) }.
  */
 export function createMineSheets(ctx) {
   const pic = (id) => picture(id ? ctx.items.gearCanvas(id, PIC_PX * iconRatio()) : null);
@@ -171,6 +178,29 @@ export function createMineSheets(ctx) {
     return card;
   }
 
+  /**
+   * Przycisk Sowiego Drzewka w Przedsionku (P8): rysunek drzewka, ile pąków działa wybraną klasą (bez klasy — pąki
+   * ogólne) i ile jest wolnych listków; stuknięcie — arkusz drzewka z „Wróć” do Przedsionka.
+   */
+  function treeButton(state, cls) {
+    const view = treeView(state);
+    const working = view.buds.filter((id) => budWorksFor(id, cls)).length;
+    const node = button("", () => (ctx.play("lisc", { volume: 0.4, pitch: 1.1 }), ctx.onTree()), {
+      data: { mineTree: String(working) },
+    });
+    node.className = `farma-mine-tree${view.ready ? " is-ready" : ""}`;
+    node.append(
+      svgSpan(treeIcon({ big: true }), "farma-svg"),
+      el("strong", "", "Sowie Drzewko"),
+      el(
+        "small",
+        "",
+        `${budsText(working)} ${cls ? "działa tą klasą" : "ogólnych"} · wolne listki: ${view.free}${view.ready ? " — rozwiń pąk!" : ""}`,
+      ),
+    );
+    return node;
+  }
+
   /** Przedsionek: drogowskaz (miejsce wyprawy), karty klas, zestaw wybranej klasy i „Schodzę!”. */
   function lobby() {
     const state = ctx.state();
@@ -195,14 +225,16 @@ export function createMineSheets(ctx) {
     premium.dataset.minePremium = "1";
     for (const id of PREMIUM_CLASS_IDS) premium.append(classCard(mine, id, cls));
     content.append(el("p", "farma-mine-places-title", "Klasy premium · na jedną wyprawę"), premium);
+    content.append(treeButton(state, cls));
     if (cls) {
       const loadout = mine.loadouts[cls];
-      const stats = heroStats(mine, cls);
+      // Z pąkami Sowiego Drzewka (P8) — tak, jak policzy je wyprawa (`startRun` zapamiętuje drzewko).
+      const stats = heroStats(mine, cls, undefined, [], state.tree?.buds || []);
       content.append(
         el(
           "p",
           "farma-note",
-          `${CLASSES[cls].name}: ${hearts(stats.maxHp / 2)} · obrażenia ${Math.round(stats.damage * 10) / 10} · zasięg ${stats.range}${stats.pull ? ` · przyciąga z ${stats.pull}` : ""}${CLASSES[cls].premium ? ` · zostało: ${runsText(classRuns(mine, cls))} (zejście zużywa jedną)` : ""}.`,
+          `${CLASSES[cls].name}: ${heartsHalf(stats.maxHp)} · obrażenia ${Math.round(stats.damage * 10) / 10} · zasięg ${stats.range}${stats.pull ? ` · przyciąga z ${stats.pull}` : ""}${CLASSES[cls].premium ? ` · zostało: ${runsText(classRuns(mine, cls))} (zejście zużywa jedną)` : ""}.`,
         ),
       );
       const list = el("ul", "farma-items farma-mine-slots");

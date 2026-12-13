@@ -3,7 +3,7 @@
 // (kolejność rozwijania). Listki liczy `leavesOf` (sim/friends.js) — z najlepszej przyjaźni, więc nigdy nie maleją;
 // wolne listki = listki − koszt rozwiniętych pąków. Wzmocnienia farmy (`farmBoosts`) są w data/tree.js — korzystają
 // z nich sim/actions.js, sim/economy.js i sim/day.js bez krążenia importów.
-import { BUDS, treeBoosts } from "../data/tree.js";
+import { BUDS, BUD_IDS, treeBoosts } from "../data/tree.js";
 import { bestFlowersOf, leavesOf } from "./friends.js";
 import { mineOf } from "./mine.js";
 
@@ -83,3 +83,25 @@ export function replantTree(state) {
 
 /** Wzmocnienia wyprawy klasą `cls` z obecnego drzewka (podgląd w Przedsionku — zestaw przed zejściem). */
 export const classBoosts = (state, cls) => treeBoosts(state.tree?.buds, cls);
+
+/**
+ * Podgląd drzewka bez zmiany stanu (rysunek w chatce, przycisk w Przedsionku — etap P8): wszystkie listki, wydane,
+ * wolne, rozwinięte pąki (znane, w kolejności rozwijania) i `ready` — czy któryś pąk można teraz rozwinąć.
+ */
+export function treeView(state) {
+  const buds = (Array.isArray(state?.tree?.buds) ? state.tree.buds : []).filter((id) => BUDS[id]);
+  const total = leavesOf(state);
+  const spent = spentOf(buds);
+  const free = Math.max(0, total - spent);
+  const running = Boolean(state?.adventure?.mine?.run);
+  const ready =
+    !running &&
+    free > 0 &&
+    BUD_IDS.some((id) => {
+      const info = BUDS[id];
+      if (buds.includes(id) || info.cost > free) return false;
+      if (info.requires && !buds.includes(info.requires)) return false;
+      return !info.friend || bestFlowersOf(state, info.friend[0]) >= info.friend[1];
+    });
+  return { total, spent, free, buds, ready };
+}
