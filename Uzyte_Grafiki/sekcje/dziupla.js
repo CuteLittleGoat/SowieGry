@@ -123,6 +123,11 @@ const ACHIEVEMENT_WHAT = Object.freeze({
     "Miedziany garnek z dwiema rączkami, pełen pomarańczowej zupy z kawałkami marchewki i zieleniny; nad nim trzy smużki pary, z boku drewniana chochla.",
   "szefowa-kuchni":
     "Biała czapka kucharska z trzema bufkami i lawendową opaską ze złotą gwiazdką; obok listek pietruszki.",
+  // Zagroda Sowiej Farmy (Analiza 11, Z4): płotek z serduszkiem i pięcioma główkami, koszyk pełen jajek.
+  "zagroda-w-komplecie":
+    "Biały płotek ze sztachet na zielonej trawce, nad nim różowe serduszko, a przed płotkiem pięć okrągłych główek w kolorach roślinek-zwierzątek (biała krówka z łatką, czerwona kurka, różowy Boczkowiec, lawendowa owieczka i żółty Kaczeńczyk z dzióbkiem).",
+  "sto-jajek":
+    "Wiklinowy koszyk ze złotym pałąkiem, pełen jajek (dwa kremowe i jedno bladozielone kacze) z białymi błyskami; na koszyku złota gwiazdka.",
 });
 
 export const SECTION = {

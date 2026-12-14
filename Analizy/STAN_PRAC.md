@@ -63,6 +63,21 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-14 — Sowia Farma, etap 4: Zagroda gotowa (Z1–Z4).** Gdy w domu jest Kuchnia, Puchacz Bartek buduje
+w Stolarni **Zagrodę** w prawym dolnym rogu farmy (wcześniej stoją tam paliki i tabliczka „Tu będzie zagroda”). Trzy
+poziomy: płotek (4 miejsca), **korytko** — samo podlewa (8), **ciepła wiata** — roślinki rosną także zimą (12).
+Sadzonki **roślinek-zwierzątek** są u Klementyny: Mlecz-krówka (mleko), Kurkowy krzaczek (jajka), Boczkowiec
+(boczek), Wełnianka-owieczka (serek owczy i czasem kłębek wełny), a w akwarium-stawie Kaczeńczyk (kacze jajo).
+Sadzi się je raz, składnik odrasta co kilka dni; roślinkę można raz dziennie **pogłaskać** (serduszko, częściej lepsza
+jakość), a tabliczka „Zagroda” ma „Pogłaszcz wszystkie”. Roślinki-zwierzątka nie mają kozich odmian. W sklepach jest
+13 przepisów na **dania z Zagrody** z dwoma bonusami w Koszyku na drogę, a kózki z tablicy przy 4 kwiatkach przyjaźni
+przysyłają swoje **rodzinne przepisy**. Składniki z Zagrody to ulubione prezenty kilku mieszkańców. W Sowiej Akademii
+— zadanie dnia „Pogłaszcz 3 roślinki” i osiągnięcia **Zagroda w komplecie** i **Sto jajek**; w Rekordach — składniki
+z Zagrody i pogłaskane roślinki; w „Jak grać?” — 13. karta. Balans (symulator): pełna Zagroda daje 4–8% przychodu
+farmy i zwraca się po ok. 200 dniach — to dodatek do kuchni, nie sposób na Dziupaki (ceny bez zmian). Atlas: nowy dział
+„Sowia Farma — Zagroda” (15500–15543), dania z Zagrody 15032–15044, ikonki osiągnięć 2185–2186; razem 1919 grafik.
+Następna część etapu 4: **Pralnia pod Bąbelkiem** (PR1–PR7).
+
 **2026-12-14 — Sowia Farma, etap 4: Kuchnia gotowa (KU1–KU5).** Z trzecią rozbudową domu w Stolarni dostajesz
 **Kuchnię**, a rano list od Wujka Romana z Zeszytem z przepisami (Zupa jarzynowa, Sałatka wiosenna). Stuknięcie
 kuchenki (albo stołu, albo piekarnika) otwiera okno „Kuchnia”: karty przepisów ze znaczkami składników, „Gotuj”, „×5”,

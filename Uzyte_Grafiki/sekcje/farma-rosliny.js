@@ -61,6 +61,10 @@ for (const plant of CATALOG)
     if (!SHARED.has(look)) SHARED.set(look, []);
     SHARED.get(look).push(plant);
   }
+// Roślinka-zwierzątko z takim samym rysunkiem jak roślina z katalogu (kiełek Kaczeńczyka w stawie) — tylko na liście
+// wspólnej karty; jej własne karty są w dziale „Sowia Farma — Zagroda”.
+for (const plant of PLANTS.filter((entry) => entry.category === "zagroda"))
+  for (const index of shownStages(plant)) SHARED.get(`${backOf(plant)}#${cropSignature(plant.id, index)}`)?.push(plant);
 const sharedWith = (plant, index) => SHARED.get(`${backOf(plant)}#${cropSignature(plant.id, index)}`) || [plant];
 const PLACE_WORD = {
   pole: "pole",

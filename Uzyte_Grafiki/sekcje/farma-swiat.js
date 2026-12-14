@@ -85,7 +85,7 @@ export const SECTION = {
         item(
           "farma:mapa-start",
           "Farma na start",
-          `Cała farma ${FARM.w} × ${FARM.h} kafelków na początku gry: chatka, zarośnięta szklarnia, stary płotek, kilka grządek z rzodkiewką.`,
+          `Cała farma ${FARM.w} × ${FARM.h} kafelków na początku gry: chatka, zarośnięta szklarnia, stary płotek, kilka grządek z rzodkiewką; w prawym dolnym rogu paliki ze sznurkiem i tabliczka „Tu będzie zagroda” (od 14 grudnia 2026).`,
           "Pierwsze dni gry (wiosna).",
           FARMA,
           (context, w, h) => farmaScene(context, w, h, { state: startFarm(3), minWorld: WHOLE, at: { x: 9, y: 13 } }),
@@ -95,7 +95,7 @@ export const SECTION = {
           item(
             `farma:mapa-${season}`,
             `Farma po rozbudowie ${when}`,
-            `Cała rozbudowana farma ${when}: duże pole z roślinami, ogród z kwiatami, dom z oranżerią, szklarnia, murek, zraszacze i strachy.`,
+            `Cała rozbudowana farma ${when}: duże pole z roślinami, ogród z kwiatami, dom z oranżerią, szklarnia, murek, zraszacze i strachy; w prawym dolnym rogu miejsce na Zagrodę (paliki i tabliczka — sama Zagroda w dziale „Sowia Farma — Zagroda”).`,
             `W grze ${when} (trawa, drzewa, las i śnieg zmieniają się z porą roku).`,
             FARMA,
             (context, w, h) => farmaScene(context, w, h, { state: bigFarm(day), minWorld: WHOLE, at: { x: 9, y: 13 } }),

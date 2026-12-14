@@ -2273,7 +2273,11 @@ uzupełnieniu atlasu na końcu paczki (R7): farma z największym polem 18 × 10 
 (świecenie, iskierki, nasionka-sówki) 10816–10824, tabliczka „Powiększ” 11107, ikonki osiągnięć Zielnik, Pełny
 zielnik i Wielki zielnik 2180–2182; 1861 — po Kuchni Sowiej Farmy (etap 4, KU2–KU5, 2026-12-14): nowy dział
 `farma-kuchnia` 15000–15031 (28 dań, mąka i cukier, piekarnik, miedziane garnki), ikonki osiągnięć Kucharka i Szefowa
-kuchni 2183–2184; po przepisach z Zagrody (etap 4, Z3, 2026-12-14): 13 dań z Zagrody 15032–15044):
+kuchni 2183–2184; 1874 — po przepisach z Zagrody (etap 4, Z3, 2026-12-14): 13 dań z Zagrody 15032–15044; 1919 — po
+Zagrodzie Sowiej Farmy (etap 4, Z1–Z4, 2026-12-14): nowy dział `farma-zagroda` 15500–15543 (5 roślinek-zwierzątek —
+etapy, sadzonki i składniki, kłębek wełny, Zagroda na farmie przed budową i na trzech poziomach, farma z Zagrodą,
+legowisko suche i podlane, tabliczki, korytko, serduszko pogłaskanej roślinki), ikonki
+osiągnięć Zagroda w komplecie i Sto jajek 2185–2186):
 
 | `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------------- | ------------------------------------ | ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2295,8 +2299,9 @@ kuchni 2183–2184; po przepisach z Zagrody (etap 4, Z3, 2026-12-14): 13 dań z 
 | `farma-stroje`   | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js`   | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu                                                                                                                                                                                                                                                                                                                            |
 | `farma-przyjazn` | Sowia Farma — ikonki przyjaźni       | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik, wóz wędrowca)                                                                                                                                                                                                                                                                            |
 | `farma-kuchnia`  | Sowia Farma — kuchnia                | 15000–15499 | `farma-kuchnia.js`  | dania (41 — ikony z plecaka, okna „Kuchnia” i Koszyka na drogę; od Z3 także 13 dań z Zagrody), do kuchni (mąka, cukier), sprzęt kuchni (piekarnik, miedziane garnki)                                                                                                                                                                                                                                                                         |
+| `farma-zagroda`  | Sowia Farma — Zagroda                | 15500–15999 | `farma-zagroda.js`  | roślinki-zwierzątka (5 etapów — wspólny kiełek czterech roślinek z Zagrody raz, kiełek Kaczeńczyka na wspólnej karcie roślin stawu w `farma-rosliny`; ikony sadzonek i składników), składnik dodatkowy (kłębek wełny), Zagroda na farmie (prawdziwy renderer: miejsce przed budową, poziomy 1–3, cała farma z Zagrodą; legowisko suche i podlane, tabliczki „Tu będzie zagroda” i „Zagroda”, korytko, serduszko pogłaskanej roślinki)        |
 
-Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 15500.
+Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 16000.
 
 **Zasady treści:** opisy krótkie i proste, po polsku, dla właściciela (nie dla programisty). Kozie odmiany roślin
 (`from` w `SowiaFarma/data/plants.js`, np. Kozi kalafior) są w atlasie z dopiskiem „Niespodzianka — nie opisujemy jej

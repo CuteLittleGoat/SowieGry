@@ -7303,7 +7303,8 @@ blink), item(context) }`) — doklejone na końcu `PLANT_ART` (`...ANIMAL_ART`),
   roślinkę (etap 2) jak sadzonkę — bez torebki nasion.
 - `sw.js`: `SowiaFarma/render/art/zagroda.js` w `SHELL` (Dziupla importuje rysunki roślin Farmy), `VERSION` —
   `sowiegry-v23`.
-- Atlas: dział `farma-rosliny` pomija roślinki-zwierzątka (`CATALOG`) — dostaną własny dział po części Zagroda.
+- Atlas: dział `farma-rosliny` pomija roślinki-zwierzątka (`CATALOG`) — od Z4 mają własny dział `farma-zagroda`
+  (rozdz. 9zza.6).
 
 ### 9zx.9. Testy
 
@@ -7695,7 +7696,29 @@ ok. 55 000 Dziupaków i zwracają się po ok. 200 dniach (nie po 1,5 sezonu, jak
 opóźnia rozbudowę pola: po dwóch latach farma z Zagrodą ma o 5–19% mniej Dziupaków niż z samą kuchnią. Zagroda jest
 przede wszystkim po składniki do dań z dwoma bonusami na wyprawę; ceny i koszty bez zmian.
 
-### 9zza.6. Testy
+### 9zza.6. Atlas grafik (osobny commit — `Uzyte_Grafiki/`)
+
+- Nowy dział **`farma-zagroda`** „Sowia Farma — Zagroda” (`Uzyte_Grafiki/sekcje/farma-zagroda.js`, zakres
+  15500–15999, po dziale kuchni w `SECTIONS`), numery 15500–15543:
+  - „Roślinki-zwierzątka” — każda roślinka na 5 etapach (`drawStage`: legowisko `drawAreaTile(…, { t: "stol" }, 0,
+"pen")` na słomianym tle `#f2e2a6`, Kaczeńczyk na wodzie `#bfe6f2`; obrazek z `crops.canvasFor`), opisy `LOOK`
+    i `STAGE_TEXT` (etap 3 — śpiąca roślinka, także po zbiorze); wspólne rysunki jak w dziale roślin (`cropSignature`
+    i miejsce): kiełek krówki, kurki, świnki i owieczki — jedna karta; etap identyczny z rośliną z działu roślin
+    (kiełek Kaczeńczyka = kiełek roślin stawu) nie ma karty (`inPlants`), a Kaczeńczyk jest wypisany na wspólnej karcie
+    w `farma-rosliny` (tam do `SHARED` dochodzą roślinki-zwierzątka o tym samym wyglądzie). Do tego ikony sadzonki
+    (`nasiona:<id>` — młoda roślinka) i składnika (`plon:<id>`, opisy `GOODS_WHAT`).
+  - „Składnik dodatkowy” — Kłębek wełny (`welna`).
+  - „Zagroda na farmie” — sceny prawdziwym rendererem (`farmaScene`, środek 22 × 18,9, 8 × 5,6 kafelka, lato,
+    `penFarm(level)`: Kuchnia, roślinki z Zagrody na zmianę dojrzałe i śpiące, pierwsza pogłaskana): miejsce przed
+    budową i poziomy 1–3 (`LEVEL_TEXT`), cała farma z pełną Zagrodą, legowisko suche i podlane, tabliczka „Tu będzie
+    zagroda” i „Zagroda” (`drawObject` z obiektem `penSign` z mapy i `levels`), korytko (`trough`), serduszko
+    pogłaskanej roślinki (`drawPlantBadges` z `tile.pet = state.day`).
+- `Uzyte_Grafiki/sekcje/dziupla.js`, `ACHIEVEMENT_WHAT` — opisy ikonek „Zagroda w komplecie” i „Sto jajek” (2185–2186).
+- `Uzyte_Grafiki/sekcje/farma-swiat.js` — opisy farmy na start i po rozbudowie wspominają paliki i tabliczkę „Tu
+  będzie zagroda” w prawym dolnym rogu.
+- Razem w atlasie 1919 grafik.
+
+### 9zza.7. Testy
 
 - `tests/unit/farma-zagroda.test.mjs` — cztery testy Z4: liczniki (`EGG_LAYERS`, jajka z kurki i kaczuszki, mleko się
   nie liczy, `summaryOf` — `pen`, `petted`, `eggs`, `penSpecies` bez warzyw, stary zapis bez `eggs`), Akademia
