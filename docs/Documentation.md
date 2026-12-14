@@ -2467,7 +2467,9 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
 13. **Atlas grafik:** każda nowa albo zmieniona grafika trafia do `Uzyte_Grafiki/Atlas_Grafik.html` (nowe ID,
     opis: co przedstawia, kiedy się wyświetla, w której grze) — rozdział „Atlas grafik” wyżej. **Kolejność (od
     2026-12-13, prośba właściciela):** atlas uzupełniamy **na końcu** — najpierw zmiana w grze, dokumentacja
-    i wypchnięcie na `main`, dopiero potem osobny commit z atlasem (też na `main`).
+    i wypchnięcie na `main`, dopiero potem osobny commit z atlasem (też na `main`). **Bez grafik tymczasowych
+    (2026-12-14, prośba właściciela):** tymczasowych grafik typu „Wkrótce otwarcie” (np. zamknięta Pralnia pod
+    Bąbelkiem z zabitymi oknami i kartką — przed odnowieniem) nie dodajemy do atlasu.
 14. Kozie odmiany roślin w Sowiej Farmie (np. Kozi kalafior) to niespodzianka — tylko w Documentation i Analizach,
     nigdy w README ani w tekstach w grze. Sowia Farma nie wchodzi do wersji demo.
 
