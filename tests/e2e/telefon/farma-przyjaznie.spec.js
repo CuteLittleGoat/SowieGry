@@ -224,12 +224,13 @@ test("prezenty P3: ulubiony i nielubiany prezent, raz dziennie, odkrycie w księ
   await expect(sheet.locator('[data-give-gift="klementyna"]')).toHaveText("Dziś już był prezent");
   expect(await farm(page, () => window.SowiaFarma.gift("klementyna", "plon:chili"))).toBe(false);
   await expect(page.locator(".sowie-toast-chip", { hasText: "Dziś już był prezent" })).toBeVisible();
-  // Księga: „Dziś: rozmowa i prezent”, sałata w ulubionych, reszta ulubionych — „?”.
+  // Księga: „Dziś: rozmowa i prezent”, sałata w ulubionych, reszta ulubionych — „?” (od etapu 4, KU1, także ulubione
+  // danie — Zupa dyniowa).
   await sheet.getByRole("button", { name: "Przyjaciele" }).click();
   const card = sheet.locator('[data-friend="klementyna"]');
   await expect(card).toContainText("Dziś: rozmowa i prezent");
   await expect(card.locator('[data-taste="loved"] [aria-label="Sałata"]')).toBeVisible();
-  await expect(card.locator('[data-taste="loved"] .farma-taste-ask')).toHaveCount(3);
+  await expect(card.locator('[data-taste="loved"] .farma-taste-ask')).toHaveCount(4);
   await sheet.getByText("Zamknij", { exact: true }).click();
 
   // Następny dzień: przy sałacie serduszko; chili — nielubiane, bez płatka, zapisane w księdze.
