@@ -83,6 +83,7 @@ import {
 import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
+import { createKitchenSheets } from "./ui/kitchen.js";
 import { createFriendSheets } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
@@ -885,7 +886,9 @@ function useObject(object) {
     play("dzwonek", { volume: 0.3, pitch: 0.8 });
     leaveScene();
   } else if (object.kind === "stove" || object.kind === "table") {
-    toast("Kuchnia czeka na przepisy od mieszkańców Sowiogrodu — gotowanie przyjdzie w jednym z kolejnych etapów gry.");
+    // Kuchnia (etap 4, KU2): kuchenka i stół otwierają arkusz „Kuchnia” (przepisy, gotowanie).
+    play("klik", { volume: 0.4, pitch: 0.9 });
+    kitchenSheets.kitchen();
   } else if (object.kind === "armchair") {
     toast("Ulubiony fotel Wujka Romana — trochę za mały na humbaka, ale wujek go uwielbiał. Pachnie morską bryzą.");
   } else if (object.kind === "wagon") {
@@ -1179,6 +1182,9 @@ const treeSheets = createTreeSheets({
 
 // Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6) — ui/forge-sheets.js.
 const forgeSheets = createForgeSheets({ sheets, state: () => state, items, toast, play, refresh });
+
+// Kuchnia (etap 4, KU2) — ui/kitchen.js: arkusz „Kuchnia” i Książka kucharska (kuchenka i stół w pokoju Kuchnia).
+const kitchenSheets = createKitchenSheets({ sheets, state: () => state, items, toast, play, refresh });
 
 // Tabliczka „Powiększ” przy polu (Analiza 12, etap R1): rozbudowa pola i ogrodu, zadania od Puchacza Bartka.
 const expansionSheets = createExpansionSheets({ sheets, state: () => state, items, toast, play, refresh });
@@ -2868,6 +2874,14 @@ window.SowiaFarma = Object.freeze({
     state.bag[key] = (state.bag[key] || 0) + count;
     refresh();
   },
+  /** Rzecz prosto do skrzyni w domu (etap 4, KU2 — składniki dla kuchni ze skrzyni). */
+  giveChest(key, count = 1) {
+    state.chest[key] = (state.chest[key] || 0) + count;
+    refresh();
+  },
+  /** Kuchnia (etap 4, KU2): zapis kuchni i arkusz „Kuchnia” (jak stuknięcie kuchenki). */
+  kitchen: () => JSON.parse(JSON.stringify(state.kitchen ?? null)),
+  openKitchen: () => Boolean(kitchenSheets.kitchen()),
   setMoney(value) {
     state.money = value;
     refresh();

@@ -147,7 +147,7 @@ kwiaty w skrzynkach.
   Po zakupie w Stolarni pod oknem, obok skrzyni, staje **gablota na skamieniałości** (opis w rozdziale „Kopalnia”).
   Rozbudowa domu w Stolarni dokłada
   pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go), **Kuchnia** (parapet na
-  3 doniczki; gotowanie z przepisów od mieszkańców — wkrótce), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
+  3 doniczki, kuchenka i stół — gotowanie, opis w rozdziale „Kuchnia”), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
   z Przytulnego Gniazdka (tapeta, dywan, lampa, miejsce do spania) widać w domu.
 - **Szklarnia** (po naprawie): **stoły** działają jak grządki — sieje się na nich wszystko z plecaka, przez cały rok,
   bez deszczu (podlewasz sam) i bez szkodników; przeciąganie palcem po stołach też działa. Z rozbudową: więcej stołów,
@@ -686,12 +686,33 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   na plac (ikonka wozu), kwiatki, odkryte gusta i nagrodę przy następnym progu. Gościa, którego jeszcze nie spotkałaś,
   widać jako ciemny zarys z napisem „Wędrowny gość. Przyjedzie na Plac wędrowców za … dni”.
 
+## Kuchnia
+
+- Kuchnię dostajesz z trzecią rozbudową domu w Stolarni. Tego samego ranka przychodzi **list od Wujka Romana
+  z Zeszytem z przepisami** — dwa przepisy na start: **Zupa jarzynowa** (3 dowolne warzywa) i **Sałatka wiosenna**
+  (sałata i 2 rzodkiewki).
+- **Stuknij kuchenkę albo stół** w Kuchni — otworzy się okno **„Kuchnia”** z kartami znanych przepisów. Na karcie:
+  obrazek dania, składniki (zielony znaczek — masz dość, szary — brakuje, „2/3” — ile masz z ilu potrzeba), co danie
+  da na wyprawie, ile zapłaci za nie Henio i przyciski **„Gotuj”**, **„×5”** i **„Ile się da”**.
+- Sówka bierze składniki **z plecaka, a czego brakuje — ze skrzyni w domu**. Gotuje od razu; danie trafia do plecaka
+  (gdy plecak jest pełny — do skrzyni, nic nie ginie).
+- **Jakość dania** to średnia jakości plonów, z których je ugotujesz (z plonów ★★★ wyjdzie danie ★★★). Przełącznik
+  **„Najlepsze składniki”**: włączony — Sówka bierze najpierw najlepsze plony; wyłączony — najpierw zwykłe (złote
+  zostaną na zamówienia).
+- **Mąkę i cukier** kupisz w **Kozim Sklepiku** (grupa „Do kuchni”, po 8 Dziupaków).
+- **Książka kucharska** (przycisk w oknie „Kuchnia”) pokazuje wszystkie przepisy — także te, których jeszcze nie
+  znasz, z podpowiedzią, u kogo je kupić. Niektóre wypieki potrzebują piekarnika.
+- Dania sprzedasz **Heniowi na targu** („Sprzedaj 1”) — „Sprzedaj wszystkie plony” ich nie rusza. Są też dobrym
+  prezentem dla przyjaciół. Każde danie ma swój bonus na wyprawę (np. „+½ serduszka”) — zabieranie dań na wyprawy
+  przyjdzie w kolejnej części.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
   widać, ile miejsc jest zajętych (kreska: zielona, pomarańczowa — prawie pełny, czerwona — pełny), a rzeczy są
   **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy), łupy z kopalni (gdy
-  kopalnia się pojawi) i rzeczy specjalne (gołębie piórka, trufle).
+  kopalnia się pojawi), rzeczy specjalne (gołębie piórka, trufle), a z Kuchnią — **dania** i rzeczy **do kuchni**
+  (mąka, cukier).
 - Gdy zostaną 2 wolne miejsca, gra raz ostrzega („Plecak prawie pełny”). Przy pełnym plecaku Sówka **nie zbiera**
   nowych rodzajów plonów — roślina poczeka na grządce, a nad paskiem pojawia się **„Plecak pełny!”** z przyciskiem
   **„Otwórz plecak”**. Sprzedaj plony na targu („Sprzedaj wszystkie plony”) albo odłóż je do **skrzyni w domu**.

@@ -34,6 +34,7 @@ import {
 } from "../data/items.js";
 import { MINE_OPEN } from "../data/mine.js";
 import { farmBoosts } from "../data/tree.js";
+import { KITCHEN_DOM_LEVEL, STAPLES } from "../data/recipes.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
@@ -436,6 +437,10 @@ export function shopOffers(state, shopId) {
         offers.push({ key: `nawoz:${id}`, name: info.name, price: info.price, kind: "item", group: "nawozy" });
       }
     }
+    // Etap 4 (KU2): mąka i cukier do kuchni — od kiedy w domu stoi Kuchnia.
+    if ((state.levels?.dom || 0) >= KITCHEN_DOM_LEVEL)
+      for (const [key, info] of Object.entries(STAPLES))
+        offers.push({ key, name: info.name, price: info.price, kind: "item", group: "kuchnia" });
   }
   if (shopId === "kwiaciarnia") {
     for (const id of state.town.unlocked) {

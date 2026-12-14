@@ -18,6 +18,7 @@ import {
 } from "../config.js";
 import { FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, itemInfo, rewardHint } from "../data/items.js";
+import { START_RECIPES, recipeById } from "../data/recipes.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
 import { autoAct, discardFromChest, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
@@ -153,6 +154,9 @@ export function finishRow(item) {
 
 // Ikony w listach arkuszy (etap F6): 40 px CSS, z pamięci render/items.js (ctx.items).
 const PIC_PX = 40;
+
+// Nagłówki grup w Kozim Sklepiku poza grupami nasion (SEED_GROUPS).
+const SHOP_GROUP_NAMES = Object.freeze({ nawozy: "Nawozy", kuchnia: "Do kuchni" });
 
 /** Pole z ikoną (płótno z pamięci) albo puste pole tej samej wielkości — wiersze list mają równe wcięcia. */
 export function picture(source) {
@@ -338,7 +342,17 @@ export function createSheets(ctx) {
     content.append(list);
     for (const letter of letters) {
       const card = el("article", "farma-letter");
+      card.dataset.letter = letter.id;
       card.append(el("h3", "", letter.title), el("p", "", letter.text));
+      // Etap 4 (KU2): list z Zeszytem — przepisy na start.
+      if (letter.notebook)
+        card.append(
+          el(
+            "p",
+            "farma-gift",
+            `W kopercie: Zeszyt z przepisami — ${START_RECIPES.map((id) => recipeById(id).name).join(" i ")}`,
+          ),
+        );
       const gift = Object.entries(letter.gift);
       if (gift.length)
         card.append(
@@ -1061,10 +1075,10 @@ export function createSheets(ctx) {
           list.append(heading);
         }
       }
-      // Kozi Sklepik (Analiza 12, R3): nasiona w grupach miejsc uprawy, potem nawozy.
+      // Kozi Sklepik (Analiza 12, R3): nasiona w grupach miejsc uprawy, potem nawozy i (etap 4, KU2) „Do kuchni”.
       if (offer.group && offer.group !== group) {
         group = offer.group;
-        const heading = el("li", "farma-shop-group", SEED_GROUPS[group] || "Nawozy");
+        const heading = el("li", "farma-shop-group", SEED_GROUPS[group] || SHOP_GROUP_NAMES[group] || "Nawozy");
         heading.dataset.seedGroup = group;
         list.append(heading);
       }

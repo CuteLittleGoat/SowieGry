@@ -19,6 +19,7 @@ import { coords, indexAt, syncAreas, tilesOf } from "./areas.js";
 import { countOf, deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
+import { grantNotebook } from "./kitchen.js";
 import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
@@ -163,6 +164,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
     ) {
       state.tutorial.letters.push(letter.id);
       for (const [key, count] of Object.entries(letter.gift)) deliver(state, key, count);
+      // Etap 4 (KU2): Zeszyt z przepisami od Wujka — przepisy na start.
+      if (letter.notebook) grantNotebook(state);
       events.push({ type: "letter", id: letter.id });
     }
   }

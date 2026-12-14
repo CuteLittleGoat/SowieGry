@@ -6,7 +6,7 @@
 // z nowszej wersji zostają), `state.prefs.bestFirst` (przełącznik „Najlepsze składniki”, domyślnie włączony),
 // `state.stats.cooked`; dania w plecaku i skrzyni jako `danie:<przepis>[:2|:3]`.
 import { itemInfo, hasQuality } from "../data/items.js";
-import { RECIPES, START_RECIPES, dishKey, recipeById } from "../data/recipes.js";
+import { KITCHEN_DOM_LEVEL, RECIPES, START_RECIPES, dishKey, recipeById } from "../data/recipes.js";
 import { countOf, deliver, takeFrom } from "./bag.js";
 import { shopOpen } from "./economy.js";
 import { discounted, shopDiscount } from "./friends.js";
@@ -16,8 +16,8 @@ const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 
-// Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2).
-export const KITCHEN_DOM_LEVEL = 2;
+// Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — stała w data/recipes.js.
+export { KITCHEN_DOM_LEVEL };
 // Najwięcej dań jednym „Ile się da” (jeden pełny stos).
 export const COOK_MAX = 99;
 

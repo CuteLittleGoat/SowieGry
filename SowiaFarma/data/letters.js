@@ -4,6 +4,9 @@
 // `when(state)` (opcjonalnie) — list przychodzi dopiero rano, gdy warunek jest spełniony (Analiza 12, R1: list od
 // Puchacza Bartka, gdy pole doszło do 14 × 10).
 // Pełny samouczek z podpowiedziami na ekranie — etap F8.
+// `notebook: true` (etap 4, KU2) — list z Zeszytem z przepisami: sim/day.js dopisuje Sówce przepisy na start
+// (`grantNotebook` z sim/kitchen.js).
+import { KITCHEN_DOM_LEVEL } from "./recipes.js";
 
 export const LETTERS = Object.freeze([
   {
@@ -85,6 +88,17 @@ export const LETTERS = Object.freeze([
     when: (state) => (state.levels?.szklarnia || 0) >= 7,
     title: "Szklarnia pełna? Mam pomysł!",
     text: "Huhu, Sówko! Twoja szklarnia jest już cała zastawiona stołami. Mogę ją przedłużyć — z Polą zrobimy nowe ramy i szyby, ale potrzebujemy Błękitnych kryształów i rudy srebra z kopalni. Lista wisi na tabliczce „Powiększ” w szklarni, przy drzwiach. — Puchacz Bartek",
+    gift: Object.freeze({}),
+  },
+  // Etap 4 (KU2, Analiza 10, rozdz. 4.1): Zeszyt z przepisami — rano po zbudowaniu Kuchni (gracze, którzy już ją mają,
+  // dostają go pierwszego ranka po aktualizacji).
+  {
+    id: "list-zeszyt",
+    day: 1,
+    when: (state) => (state.levels?.dom || 0) >= KITCHEN_DOM_LEVEL,
+    notebook: true,
+    title: "Zeszyt z przepisami",
+    text: "Kochana Sówko! Słyszałem, że w domu stoi już kuchnia. Przesyłam mój stary zeszyt z przepisami: zupa jarzynowa i sałatka wiosenna wychodzą nawet humbakowi. Gotuje się przy kuchence — składniki bierzesz z plecaka, a czego brak, ze skrzyni. Więcej przepisów sprzedają mieszkańcy Sowiogrodu, a dania zabierzesz na wyprawę albo sprzedasz Heniowi. Smacznego! — Wujek Roman",
     gift: Object.freeze({}),
   },
 ]);

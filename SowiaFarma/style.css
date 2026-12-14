@@ -1225,6 +1225,98 @@ button.farma-chip {
   opacity: 1;
 }
 
+/* Kuchnia (etap 4, KU2): przełącznik „Najlepsze składniki” i „Książka kucharska” w rzędzie; karta przepisu — ikona
+   dania 56 px i opis obok, przyciski „Gotuj”, „×5”, „Ile się da” w rzędzie pod spodem (≥ 44 px); znaczki składników
+   (zielone — jest dość, szare — brakuje); po gotowaniu ikona podskakuje (bez ruchu przy „Mniej ruchu”). */
+.farma-kitchen-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.farma-kitchen-tools .sowie-ui-button {
+  min-height: 44px;
+}
+
+.farma-kitchen-tools [aria-pressed="true"] {
+  background: #e9f8df;
+}
+
+.farma-recipe {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: start;
+  margin: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.75);
+  list-style: none;
+}
+
+.farma-recipe-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.farma-recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+
+.farma-recipe-actions .sowie-ui-button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+.farma-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.farma-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  background: #e9f8df;
+  font-size: 13px;
+}
+
+.farma-chip.is-missing {
+  background: #eeeaf2;
+  color: #7d7590;
+}
+
+.farma-recipe-oven {
+  color: #c2334a;
+  opacity: 1;
+}
+
+.farma-recipe.is-cooked .farma-recipe-pic {
+  animation: farma-cooked 0.6s ease-out;
+}
+
+@keyframes farma-cooked {
+  30% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+
+  60% {
+    transform: scale(0.95) rotate(4deg);
+  }
+}
+
+.sowie-reduced-effects .farma-recipe.is-cooked .farma-recipe-pic {
+  animation: none;
+}
+
 /* Okno „Powiększ” (Analiza 12, R1): sekcje pola i ogrodu, karta zadania Bartka (przerywana ramka; zrobione — zielona),
    koszt i „Zamów u Bartka” w jednym rzędzie. W Stolarni: napis „Najpierw zadanie od Bartka” pod ceną. */
 .farma-expand-place {

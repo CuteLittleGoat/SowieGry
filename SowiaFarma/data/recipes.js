@@ -17,6 +17,10 @@
 // `effects` — bonusy na wyprawie (MEAL_EFFECTS), dania z Zagrody (Analiza 11) mają dwa.
 
 // Składniki ze sklepu (Kozi Sklepik, od Kuchni): grupa „Do kuchni” w plecaku; nie na sprzedaż i nie na prezent.
+// Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — tu, a nie w sim/kitchen.js, bo
+// sprawdza to też sklep (sim/economy.js: mąka i cukier w Kozim Sklepiku), a kuchnia sama korzysta ze sklepu.
+export const KITCHEN_DOM_LEVEL = 2;
+
 export const STAPLES = Object.freeze({
   "kuchnia:maka": Object.freeze({ name: "Mąka", price: 8 }),
   "kuchnia:cukier": Object.freeze({ name: "Cukier", price: 8 }),
