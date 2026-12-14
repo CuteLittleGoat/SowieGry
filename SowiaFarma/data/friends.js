@@ -123,7 +123,8 @@ export const GOAT_BELLS = Object.freeze({
   "dzwoneczek-podwajaczka": "#3fae6a",
 });
 // Rodzaje rzeczy, które można dać w prezencie (pierwsza część klucza). Nie: nasiona, nawozy, zraszacze, strachy,
-// narzędzia. W etapie 4 dojdą "danie" i "zagroda" (rozdz. 10.8); od P5b-1 — "miod".
+// narzędzia, składniki ze sklepu (mąka, cukier). Od P5b-1 — "miod", od etapu 4 (KU1) — "danie" (dania z kuchni,
+// z jakością jak plony).
 export const GIFT_KINDS = Object.freeze([
   "plon",
   "sadzonka",
@@ -138,10 +139,13 @@ export const GIFT_KINDS = Object.freeze([
   "piorko",
   // P5b-1: miód z kramu Borsuka Bazylego.
   "miod",
+  // Etap 4 (KU1): dania z kuchni.
+  "danie",
 ]);
-// Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla i miód (P5b-1) — lubiane, gołębie piórko — nielubiane.
+// Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla, miód (P5b-1) i każde danie z kuchni (etap 4, KU1) —
+// lubiane, gołębie piórko — nielubiane. Ulubione danie każdej osoby jest na jej liście `loved`.
 export const UNIVERSAL = Object.freeze({
-  liked: Object.freeze(["trufla", "miod"]),
+  liked: Object.freeze(["trufla", "miod", "danie:*"]),
   disliked: Object.freeze(["piorko"]),
 });
 
@@ -215,7 +219,7 @@ const RESIDENTS = Object.freeze({
     shop: "kozy",
     place: "Kozi Sklepik",
     birthday: Object.freeze({ season: "lato", day: 7 }),
-    loved: Object.freeze(["sadzonka:koziLisc", "plon:salata", "plon:jarmuz", "plon:kozirozek"]),
+    loved: Object.freeze(["sadzonka:koziLisc", "plon:salata", "plon:jarmuz", "plon:kozirozek", "danie:zupaDyniowa"]),
     liked: Object.freeze(["kategoria:warzywo", "plon:truskawka"]),
     disliked: Object.freeze(["sadzonka:kaktus", "plon:chili"]),
     secret: Object.freeze(["plon:koziKalafior"]),
@@ -254,6 +258,7 @@ const RESIDENTS = Object.freeze({
       "plon:melon",
       "plon:humbaczaTykwa",
       "plon:liliaHumbaczka",
+      "danie:salatkaOwocowa",
     ]),
     liked: Object.freeze([
       "plon:truskawka",
@@ -293,7 +298,14 @@ const RESIDENTS = Object.freeze({
     shop: "warsztat",
     place: "Warsztat Pójdźki",
     birthday: Object.freeze({ season: "wiosna", day: 15 }),
-    loved: Object.freeze(["ruda:miedz", "ruda:srebro", "plon:slonecznik", "plon:kawa", "plon:lampionowiec"]),
+    loved: Object.freeze([
+      "ruda:miedz",
+      "ruda:srebro",
+      "plon:slonecznik",
+      "plon:kawa",
+      "plon:lampionowiec",
+      "danie:chlebKukurydziany",
+    ]),
     liked: Object.freeze(["ruda:*", "plon:kukurydza", "plon:groszek", "las:szyszka"]),
     disliked: Object.freeze(["grzyb:*"]),
     hints: Object.freeze([
@@ -322,7 +334,13 @@ const RESIDENTS = Object.freeze({
     shop: "stolarnia",
     place: "Stolarnia Puchacza",
     birthday: Object.freeze({ season: "zima", day: 4 }),
-    loved: Object.freeze(["plon:dynia", "plon:kukurydza", "sadzonka:bonsai", "sadzonka:grubosz"]),
+    loved: Object.freeze([
+      "plon:dynia",
+      "plon:kukurydza",
+      "sadzonka:bonsai",
+      "sadzonka:grubosz",
+      "danie:plackiZiemniaczane",
+    ]),
     liked: Object.freeze([
       "plon:ziemniak",
       "plon:burak",
@@ -369,6 +387,7 @@ const RESIDENTS = Object.freeze({
       "plon:sowiStorczyk",
       "plon:szronowaRoza",
       "plon:swietlikowyDzwonek",
+      "danie:herbatkaLawendowa",
     ]),
     liked: Object.freeze(["kategoria:kwiat", "miejsce:dom", "ziele:*"]),
     disliked: Object.freeze(["ruda:*"]),
@@ -405,6 +424,7 @@ const RESIDENTS = Object.freeze({
       "krysztal:rozowy",
       "plon:kakao",
       "plon:sowieOczka",
+      "danie:ciasteczkaWaniliowe",
     ]),
     liked: Object.freeze(["plon:wanilia", "plon:fiolek", "miejsce:ogrod", "las:piorko"]),
     disliked: Object.freeze(["plon:czosnek"]),
@@ -434,7 +454,13 @@ const RESIDENTS = Object.freeze({
     shop: "kuznia",
     place: "Kuźnia Kozy Bogny",
     birthday: Object.freeze({ season: "zima", day: 18 }),
-    loved: Object.freeze(["ruda:zloto", "krysztal:kozi", "plon:pomidor", "plon:ksiezycowaDynia"]),
+    loved: Object.freeze([
+      "ruda:zloto",
+      "krysztal:kozi",
+      "plon:pomidor",
+      "plon:ksiezycowaDynia",
+      "danie:gulaszGornika",
+    ]),
     liked: Object.freeze(["ruda:*", "krysztal:*", "plon:papryka", "plon:chili", "sadzonka:aloes"]),
     disliked: Object.freeze(["plon:salata"]),
     secret: Object.freeze(["plon:koziKalafior"]),

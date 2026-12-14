@@ -43,10 +43,11 @@ import {
   VISIT,
   VISIT_WEEKDAY,
 } from "../data/friends.js";
-import { DECOR, MINE_ITEMS, SPECIALS } from "../data/items.js";
+import { DECOR, MINE_ITEMS, SPECIALS, hasQuality } from "../data/items.js";
 import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
 import { FARM } from "../data/maps.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
+import { recipeById } from "../data/recipes.js";
 import { GOAT_SPOTS, NPC_SPOTS, TOWN, VISITOR_SPOT } from "../data/town.js";
 import { harvest, isReady, wetNights } from "./actions.js";
 import { coords, tilesOf } from "./areas.js";
@@ -224,15 +225,15 @@ export function friendHere(state, id) {
 
 // ---------- Prezenty ----------
 
-/** Klucz przedmiotu bez jakości („plon:salata:3” → „plon:salata”). */
+/** Klucz przedmiotu bez jakości („plon:salata:3” → „plon:salata”, „danie:barszcz:2” → „danie:barszcz”). */
 export function baseKey(key) {
   const [kind, id] = String(key).split(":");
-  return kind === "plon" ? `plon:${id}` : String(key);
+  return hasQuality(key) ? `${kind}:${id}` : String(key);
 }
 
 const qualityOf = (key) => {
-  const [kind, , level] = String(key).split(":");
-  return kind === "plon" ? Math.max(1, Math.min(3, Number(level) || 1)) : 1;
+  const [, , level] = String(key).split(":");
+  return hasQuality(key) ? Math.max(1, Math.min(3, Number(level) || 1)) : 1;
 };
 
 /** Czy rzecz można dać w prezencie: rodzaj z GIFT_KINDS i rzecz istnieje w grze. */
@@ -240,6 +241,8 @@ export function giftable(key) {
   const [kind, id] = String(key).split(":");
   if (!GIFT_KINDS.includes(kind)) return false;
   if (kind === "plon" || kind === "sadzonka") return Boolean(plantById(id));
+  // Etap 4 (KU1): danie z kuchni — przepis z katalogu (data/recipes.js).
+  if (kind === "danie") return Boolean(recipeById(id));
   if (SPECIALS[kind]) return !id;
   return Boolean(MINE_ITEMS[String(key)]);
 }

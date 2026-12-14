@@ -147,7 +147,7 @@ kwiaty w skrzynkach.
   Po zakupie w Stolarni pod oknem, obok skrzyni, staje **gablota na skamieniałości** (opis w rozdziale „Kopalnia”).
   Rozbudowa domu w Stolarni dokłada
   pokoje obok: **Duży pokój** (półka na 4 doniczki, telewizor z prognozą — stuknij go), **Kuchnia** (parapet na
-  3 doniczki), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
+  3 doniczki; gotowanie z przepisów od mieszkańców — wkrótce), **Strych** (półka na 6 doniczek pod oknem w dachu), **Oranżeria** (8 donic na podłodze). Meble
   z Przytulnego Gniazdka (tapeta, dywan, lampa, miejsce do spania) widać w domu.
 - **Szklarnia** (po naprawie): **stoły** działają jak grządki — sieje się na nich wszystko z plecaka, przez cały rok,
   bez deszczu (podlewasz sam) i bez szkodników; przeciąganie palcem po stołach też działa. Z rozbudową: więcej stołów,

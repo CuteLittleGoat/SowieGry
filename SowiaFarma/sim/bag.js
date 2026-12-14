@@ -2,7 +2,7 @@
 // miejsce. Plecak 12 → 18 → 24 → 36 miejsc, skrzynia w domu 36 → 72. Pełny plecak NIE wyrzuca niczego: czynność się
 // nie udaje (plon czeka na grządce), a gra ostrzega. Czyste funkcje na obiektach { klucz: liczba }.
 import { BAG_SIZES, BAG_WARN_FREE, CHEST_SIZES, STACK } from "../config.js";
-import { itemInfo } from "../data/items.js";
+import { hasQuality, itemInfo } from "../data/items.js";
 
 /** Liczba zajętych miejsc w zbiorze przedmiotów. */
 export function slotsUsed(items) {
@@ -45,9 +45,11 @@ export function takeFrom(items, key, count = 1) {
 
 export const countOf = (items, key) => items?.[key] || 0;
 
-/** Plon dowolnej jakości: `plon:marchew` liczy też `plon:marchew:2` i `plon:marchew:3`. */
+/**
+ * Plon (albo danie — etap 4) dowolnej jakości: `plon:marchew` liczy też `plon:marchew:2` i `plon:marchew:3`.
+ */
 export function countAnyQuality(items, key) {
-  if (!key.startsWith("plon:")) return countOf(items, key);
+  if (!hasQuality(key)) return countOf(items, key);
   return countOf(items, key) + countOf(items, `${key}:2`) + countOf(items, `${key}:3`);
 }
 
@@ -55,7 +57,7 @@ export function countAnyQuality(items, key) {
 export function takeAnyQuality(items, key, count) {
   if (countAnyQuality(items, key) < count) return false;
   let left = count;
-  const keys = key.startsWith("plon:") ? [key, `${key}:2`, `${key}:3`] : [key];
+  const keys = hasQuality(key) ? [key, `${key}:2`, `${key}:3`] : [key];
   for (const variant of keys) {
     const take = Math.min(left, countOf(items, variant));
     if (take > 0) takeFrom(items, variant, take);
@@ -95,17 +97,25 @@ export const BAG_GROUPS = Object.freeze([
   Object.freeze({ id: "nasiona", name: "Nasiona i sadzonki" }),
   Object.freeze({ id: "plony", name: "Plony" }),
   Object.freeze({ id: "kwiaty", name: "Kwiaty" }),
+  // Kuchnia (etap 4, KU1): dania i składniki ze sklepu (mąka, cukier; od Zagrody — mleko, jajka…).
+  Object.freeze({ id: "dania", name: "Dania" }),
+  Object.freeze({ id: "kuchnia", name: "Do kuchni" }),
   Object.freeze({ id: "nawozy", name: "Nawozy" }),
   Object.freeze({ id: "urzadzenia", name: "Urządzenia" }),
   Object.freeze({ id: "kopalnia", name: "Z kopalni" }),
   Object.freeze({ id: "specjalne", name: "Specjalne" }),
 ]);
 
-/** Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), nawozy, urządzenia, łupy z kopalni, specjalne. */
+/**
+ * Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), dania, do kuchni, nawozy, urządzenia,
+ * łupy z kopalni, specjalne.
+ */
 export function bagGroup(key) {
   const info = itemInfo(key);
   if (info.kind === "nasiona" || info.kind === "sadzonka") return "nasiona";
   if (info.kind === "plon") return info.plant?.category === "kwiat" || info.plant?.place === "dom" ? "kwiaty" : "plony";
+  if (info.kind === "danie") return "dania";
+  if (info.kind === "kuchnia") return "kuchnia";
   if (info.kind === "nawoz") return "nawozy";
   if (info.kind === "zraszacz" || info.kind === "strach") return "urzadzenia";
   if (info.mine) return "kopalnia";

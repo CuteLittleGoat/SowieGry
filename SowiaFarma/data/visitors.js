@@ -48,7 +48,7 @@ export const VISITORS = Object.freeze({
     place: "Plac wędrowców",
     birthday: null,
     kram: Object.freeze({ name: "Wózek Kreta Wiesława", color: "#8f88a3", sign: "Wiesław" }),
-    loved: Object.freeze(["plon:ziemniak", "plon:marchew", "grzyb:prawdziwek"]),
+    loved: Object.freeze(["plon:ziemniak", "plon:marchew", "grzyb:prawdziwek", "danie:grzybowaZapiekanka"]),
     liked: Object.freeze(["kategoria:warzywo", "grzyb:*", "ruda:*"]),
     disliked: Object.freeze(["kategoria:kwiat"]),
     hints: Object.freeze([
@@ -73,7 +73,7 @@ export const VISITORS = Object.freeze({
     place: "Plac wędrowców",
     birthday: null,
     kram: Object.freeze({ name: "Kram Pszczelarza Bazylego", color: "#f4c542", sign: "Bazyli" }),
-    loved: Object.freeze(["plon:lawenda", "plon:wrzos", "plon:slonecznik", "pylek:zloty"]),
+    loved: Object.freeze(["plon:lawenda", "plon:wrzos", "plon:slonecznik", "pylek:zloty", "danie:miodownik"]),
     liked: Object.freeze(["kategoria:kwiat", "kategoria:owoc"]),
     disliked: Object.freeze(["plon:czosnek"]),
     hints: Object.freeze([
@@ -98,7 +98,13 @@ export const VISITORS = Object.freeze({
     place: "Plac wędrowców",
     birthday: null,
     kram: Object.freeze({ name: "Kram Sowy-podróżniczki Aurory", color: "#4d9de0", sign: "Aurora" }),
-    loved: Object.freeze(["plon:ananas", "plon:pitaja", "krysztal:ksiezycowy", "plon:ciemiernik"]),
+    loved: Object.freeze([
+      "plon:ananas",
+      "plon:pitaja",
+      "krysztal:ksiezycowy",
+      "plon:ciemiernik",
+      "danie:curryZDalekichStron",
+    ]),
     liked: Object.freeze(["kategoria:egzotyczna", "krysztal:*", "ziele:szarotka"]),
     disliked: Object.freeze(["plon:chili"]),
     hints: Object.freeze([
@@ -124,7 +130,7 @@ export const VISITORS = Object.freeze({
     place: "Plac wędrowców",
     birthday: null,
     kram: Object.freeze({ name: "Scenka Świerszcza Fryderyka", color: "#3fae6a", sign: "Fryderyk" }),
-    loved: Object.freeze(["plon:groszek", "plon:mak", "plon:cukinia"]),
+    loved: Object.freeze(["plon:groszek", "plon:mak", "plon:cukinia", "danie:pralinkiKakaowe"]),
     liked: Object.freeze(["kategoria:warzywo", "miejsce:ogrod", "las:*"]),
     disliked: Object.freeze(["ruda:*"]),
     hints: Object.freeze([
@@ -149,7 +155,13 @@ export const VISITORS = Object.freeze({
     place: "Plac wędrowców",
     birthday: null,
     kram: Object.freeze({ name: "Kram Sroki Gabrysi", color: "#9b6ddb", sign: "Gabrysia" }),
-    loved: Object.freeze(["krysztal:rozowy", "krysztal:blekitny", "zamek:moneta", "ruda:zloto"]),
+    loved: Object.freeze([
+      "krysztal:rozowy",
+      "krysztal:blekitny",
+      "zamek:moneta",
+      "ruda:zloto",
+      "danie:kandyzowanaZurawina",
+    ]),
     liked: Object.freeze(["krysztal:*", "ruda:*", "zamek:*"]),
     disliked: Object.freeze(["grzyb:*"]),
     hints: Object.freeze([

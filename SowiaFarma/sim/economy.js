@@ -119,6 +119,17 @@ export function sellPrice(state, key, place = "targ") {
   if (SPECIALS[info.kind]) return place === "targ" ? SPECIALS[info.kind].sell : 0;
   // Łupy z kopalni: kryształy i grzyby kupuje Flora w Kwiaciarni (bez wahań cen), rud nie kupuje nikt (Kuźnia).
   if (info.mine) return MINE_ITEMS[key].sell && place === MINE_ITEMS[key].place ? MINE_ITEMS[key].sell : 0;
+  // Kuchnia (etap 4, KU1): dania kupuje Henio na targu i skrzynka sprzedaży — stała cena z katalogu × jakość (bez hitu
+  // dnia, wahań i tęczy), premia przyjaciela i „Uczciwa skrzynka” działają; mąki i cukru nie kupuje nikt.
+  if (info.kind === "danie") {
+    if (!info.recipe || (place !== "targ" && place !== "skrzynka")) return 0;
+    let price = info.recipe.price * qualityMultiplier(info.quality);
+    const bonus = sellBonus(state, place);
+    if (bonus) price *= 1 + bonus.percent / 100;
+    if (place === "skrzynka") price *= 1 + farmBoosts(state).box;
+    return Math.max(1, Math.round(price));
+  }
+  if (info.kind === "kuchnia") return 0;
   const entry = info.plant;
   if (!entry) return 0;
   if (info.kind === "nasiona") return 0;

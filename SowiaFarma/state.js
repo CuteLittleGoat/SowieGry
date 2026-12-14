@@ -10,6 +10,7 @@ import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
+import { emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -50,6 +51,8 @@ const emptyStats = () => ({
   watered: 0,
   cleared: 0,
   sleeps: 0,
+  // Kuchnia (etap 4, KU1): ugotowane dania.
+  cooked: 0,
 });
 const STAT_COUNTERS = Object.keys(emptyStats()).filter((key) => key !== "species");
 
@@ -80,7 +83,8 @@ export function defaultState(seed = newSeed()) {
     stats: emptyStats(),
     compost: { scraps: 0, batches: [], ready: 0 },
     forage: [],
-    prefs: { autoTool: true, outfit: true },
+    // `bestFirst` — „Najlepsze składniki” w kuchni (etap 4, KU1): najpierw plony ★★★.
+    prefs: { autoTool: true, outfit: true, bestFirst: true },
     // Narzędzia za Wypluffki: zostałe użycia ({ id: liczba }) i wyłączone przez gracza (data/items.js, PREMIUM_TOOLS).
     premium: { tools: {}, off: [] },
     owl: { scene: "farma", x: null, y: null },
@@ -99,6 +103,8 @@ export function defaultState(seed = newSeed()) {
     tree: { buds: [] },
     // Rozbudowa za zadaniem (Analiza 12, etap R1): oddane rzeczy { "pole:9": { "las:szyszka": 12 } } — sim/expansion.js.
     quests: { expansion: {} },
+    // Kuchnia (etap 4, KU1 — Analiza 10, rozdz. 6): znane przepisy, ugotowane dania, Zeszyt od Wujka — sim/kitchen.js.
+    kitchen: emptyKitchen(),
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -265,6 +271,7 @@ export function loadState(input) {
     kram: normalizeKram(raw.kram),
     tree: { buds: [] },
     quests: normalizeQuests(raw.quests),
+    kitchen: normalizeKitchen(raw.kitchen),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,

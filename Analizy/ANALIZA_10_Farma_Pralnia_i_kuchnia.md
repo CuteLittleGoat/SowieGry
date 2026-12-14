@@ -119,7 +119,7 @@ najtańszej możliwej — są tanie, za to wygodne na wyprawy). Efekty — rozdz
 
 | id | Danie | Składniki | Skąd (cena przepisu) | Efekt na wyprawie | Cena dania |
 |---|---|---|---|---|---|
-| `zupaJarzynowa` | Zupa jarzynowa | 3 dowolne warzywa | Zeszyt Wujka (start) | serduszko | 115 |
+| `zupaJarzynowa` | Zupa jarzynowa | 3 dowolne warzywa | Zeszyt Wujka (start) | serduszko | 75 |
 | `salatkaWiosenna` | Sałatka wiosenna | 1 sałata, 2 rzodkiewki | Zeszyt Wujka (start) | szybkość | 140 |
 | `zupaDyniowa` | Zupa dyniowa | 1 dynia, 1 marchew, 1 cebula | Klementyna (300) | serduszko | 625 |
 | `kapusniak` | Kapuśniak | 1 kapusta, 1 ziemniak, 1 marchew | Klementyna (350) | odpoczynek | 470 |
@@ -127,7 +127,7 @@ najtańszej możliwej — są tanie, za to wygodne na wyprawy). Efekty — rozdz
 | `salatkaZimowa` | Sałatka zimowa | 1 roszponka, 1 rzodkiew zimowa, 1 jarmuż | Klementyna (450) | szybkość | 385 |
 | `kremPorowy` | Krem z pora | 1 por, 1 ziemniak, 1 seler | Klementyna (500) | łupy | 610 |
 | `herbatkaLawendowa` | Herbatka lawendowa | 2 lawendy, 1 słoik miodu | Flora (400) | odnowienie | 440 |
-| `herbatkaGorska` | Herbatka górska | 1 arnika, 1 macierzanka, 1 szarotka | Flora (500) | odpoczynek | 40 |
+| `herbatkaGorska` | Herbatka górska | 1 arnika, 1 macierzanka, 1 szarotka | Flora (500) | odpoczynek | 30 |
 | `konfituraTruskawkowa` | Konfitura truskawkowa | 4 truskawki, 1 cukier | Flora (450) | szybkość | 190 |
 | `konfituraRozana` | Konfitura różana | 3 róże, 1 cukier | Flora (600) | skrzynki | 210 |
 | `plackiZiemniaczane` | Placki ziemniaczane | 3 ziemniaki, 1 cebula | Bartek (400) | siła | 470 |

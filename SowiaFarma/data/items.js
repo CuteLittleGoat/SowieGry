@@ -1,10 +1,12 @@
 // Sowia Farma — przedmioty (Analiza 8, rozdz. 8.7, 10, 12, 13): narzędzia i ich poziomy, urządzenia (zraszacze,
 // strachy-sowy), nawozy, rzeczy specjalne (gołębie piórka, trufle) i meble Przytulnego Gniazdka. Klucze przedmiotów
 // w plecaku: `nasiona:<roślina>`, `sadzonka:<roślina>`, `plon:<roślina>[:<jakość 2–3>]`, `nawoz:<nawóz>`,
-// `zraszacz:<1–4>`, `strach:<1–4>`, `piorko`, `trufla`. Identyfikatory są na zawsze (zapis gry).
+// `zraszacz:<1–4>`, `strach:<1–4>`, `piorko`, `trufla`, od etapu 4 — `danie:<przepis>[:<jakość 2–3>]` i `kuchnia:<id>`
+// (data/recipes.js). Identyfikatory są na zawsze (zapis gry).
 import { QUALITY } from "../config.js";
 import { FOSSILS } from "./mine.js";
 import { plantById } from "./plants.js";
+import { STAPLES, recipeById } from "./recipes.js";
 
 // Poziomy narzędzi (rozdz. 13.1): zwykłe → miedziane → srebrne → złote → tęczowe. Kolor paska poziomu na ikonie.
 export const TOOL_LEVELS = 5;
@@ -756,6 +758,14 @@ export function itemInfo(key) {
     else if (entry.place === "dom") name = `Kwiat: ${entry.name}`;
     return { key, kind, id, quality, name: `${name}${QUALITY_STARS[quality]}`, plant: entry };
   }
+  // Kuchnia (etap 4, KU1): dania z jakością jak plony (`danie:<przepis>[:2|:3]`) i składniki ze sklepu (`kuchnia:<id>`).
+  if (kind === "danie") {
+    const entry = recipeById(id);
+    if (!entry) return { key, kind, id, quality: 1, name: key };
+    const quality = Math.max(1, Math.min(3, Number(level) || 1));
+    return { key, kind, id, quality, name: `${entry.name}${QUALITY_STARS[quality]}`, recipe: entry };
+  }
+  if (kind === "kuchnia") return { key, kind, id, quality: 1, name: STAPLES[key]?.name || key, staple: true };
   if (kind === "nawoz") return { key, kind, id, quality: 1, name: FERTILIZERS[id]?.name || key };
   if (kind === "zraszacz") return { key, kind, id, quality: 1, level: Number(id), name: SPRINKLERS[id]?.name || key };
   if (kind === "strach") return { key, kind, id, quality: 1, level: Number(id), name: SCARECROWS[id]?.name || key };
@@ -770,3 +780,12 @@ export const qualityMultiplier = (quality) => QUALITY.multiplier[Math.max(1, Mat
 
 /** Czy przedmiot to plon (do „Sprzedaj wszystkie plony”, „Odłóż wszystkie plony”) — bez sadzonek. */
 export const isCrop = (key) => String(key).startsWith("plon:");
+
+// Rodzaje przedmiotów z jakością w kluczu (`<rodzaj>:<id>:<jakość 2–3>`): plony i dania z kuchni (etap 4, KU1).
+export const QUALITY_KINDS = Object.freeze(["plon", "danie"]);
+
+/** Czy klucz przedmiotu może mieć jakość („plon:…”, „danie:…”). */
+export const hasQuality = (key) => QUALITY_KINDS.includes(String(key).split(":")[0]);
+
+/** Czy przedmiot to danie z kuchni. */
+export const isDish = (key) => String(key).startsWith("danie:");
