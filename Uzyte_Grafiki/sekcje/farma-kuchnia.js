@@ -1,7 +1,9 @@
-// Atlas grafik — dział 18: Sowia Farma — kuchnia (etap 4, Analiza 10: KU2–KU5). Ikony 28 dań, mąki i cukru oraz
+// Atlas grafik — dział 18: Sowia Farma — kuchnia (etap 4, Analiza 10: KU2–KU5; od Z3 — 13 dań z Zagrody, Analiza 11).
+// Ikony 41 dań, mąki i cukru oraz
 // sprzętu kuchennego (piekarnik, miedziane garnki) — malarz ikon gry (render/items.js, render/art/dishes.js), te same
 // obrazki z pamięci co w grze. Ikonki osiągnięć Kucharka i Szefowa kuchni — w dziale „Dziupla, menu i Butik”;
 // kuchenka i stół w Kuchni — w dziale „Sowia Farma — wnętrza”.
+import { FRIEND_GENITIVE } from "../../SowiaFarma/data/friends.js";
 import { RECIPES, STAPLES } from "../../SowiaFarma/data/recipes.js";
 import { fill, item } from "../kit.js";
 import { FARMA, drawIcon, items } from "./farma-kit.js";
@@ -56,10 +58,31 @@ const DISH_WHAT = Object.freeze({
   curryZDalekichStron: "Talerz złotego curry z czerwonymi kropkami chili i zielonym listkiem.",
   pralinkiKakaowe: "Czekoladowe pralinki w papierowych foremkach, polane jasnym lukrem.",
   kandyzowanaZurawina: "Jasnoróżowy słoik z czerwonymi kandyzowanymi żurawinami i białymi iskierkami cukru.",
+  // Dania z Zagrody (etap 4, Z3).
+  nalesniki: "Dwa zwinięte naleśniki z różowym dżemem na błękitnym talerzu, polane różowym sosem i posypane cukrem.",
+  pierogiZSerem: "Trzy pierogi z falbanką na miętowym talerzu, ze złotą przysmażoną cebulką i koperkiem; para.",
+  jajecznicaZBoczkiem: "Ciemna patelnia z żółtą jajecznicą, różowymi paskami boczku i zielonym szczypiorkiem; para.",
+  zapiekankaZSerem:
+    "Błękitne naczynie z zapiekanką pod złotym serem, z różowymi kostkami boczku i plasterkami ziemniaków; para.",
+  budynWaniliowy: "Pucharek żółtego budyniu z kleksem bitej śmietany, ziarenkami wanilii i gwiazdką.",
+  biszkoptKaczy: "Kawałek żółtego biszkoptu z kremem, posypany pomarańczowymi kropkami, z żółtym piórkiem.",
+  kakaoNaDobranoc: "Granatowy kubek w kropki z gorącym kakao, z białymi piankami i gwiazdką na dobranoc; para.",
+  kanapkiGornika: "Dwie kromki chleba na desce z plastrami białego serka i różowym boczkiem.",
+  skocznePlacuszki: "Stos złotych placuszków na różowym talerzu, polanych miodem, z kleksem śmietany.",
+  tarczowaTarta: "Zielona tarta szpinakowa z plasterkami serka i listkiem, z wyciętym kawałkiem; para.",
+  magnesoweMuffinki: "Dwie fioletowe babeczki z borówkami w czerwonych papilotkach w paski, z białymi iskierkami.",
+  turboKoktajl: "Szklanka różowego koktajlu truskawkowego z zieloną słomką, truskawkami i żółtą iskierką.",
+  podwojnyOmlet: "Szara patelnia z żółtym złożonym omletem, spod którego wystaje czerwona papryka, z listkiem.",
 });
 
 const DISH_WHEN =
   "Po ugotowaniu w Kuchni: w plecaku i skrzyni, na karcie przepisu w oknie „Kuchnia” i w Książce kucharskiej, u Henia na targu, w Koszyku na drogę (Przedsionek kopalni, pasek walki) i w zamówieniach na tablicy ogłoszeń.";
+
+/** Kiedy widać danie z Zagrody (Z3): skąd przepis. */
+const penWhen = (entry) =>
+  entry.from.friend
+    ? ` Danie z Zagrody: rodzinny przepis Kózki ${FRIEND_GENITIVE[entry.from.friend]} (list za ${entry.from.flowers} kwiatki przyjaźni, gdy stoi Zagroda) — jej ulubione danie.`
+    : " Danie z Zagrody: przepis w sklepie, gdy na farmie stoi Zagroda.";
 
 const STAPLE_WHAT = Object.freeze({
   "kuchnia:maka": "Płócienny worek mąki z kłoskiem na boku.",
@@ -74,13 +97,13 @@ export const SECTION = {
   groups: [
     {
       title: "Dania",
-      note: "28 dań z przepisów — zupy i sałatki, herbatki i konfitury, placki i zapiekanki, ciasta, przysmaki z portu i dania górnicze. Wypieki (chleb, zapiekanki, ciasta, ciasteczka) — tylko z piekarnikiem.",
+      note: "41 dań z przepisów — zupy i sałatki, herbatki i konfitury, placki i zapiekanki, ciasta, przysmaki z portu, dania górnicze i (od Z3) 13 dań z Zagrody z dwoma bonusami. Wypieki (chleb, zapiekanki, ciasta, ciasteczka) — tylko z piekarnikiem.",
       items: RECIPES.map((entry) =>
         icon(
           `danie:${entry.id}`,
           entry.name,
           DISH_WHAT[entry.id],
-          entry.oven ? `${DISH_WHEN} Wypiek — potrzebny piekarnik.` : DISH_WHEN,
+          `${DISH_WHEN}${entry.oven ? " Wypiek — potrzebny piekarnik." : ""}${entry.zagroda ? penWhen(entry) : ""}`,
           () => items.canvasFor(`danie:${entry.id}`, PX),
         ),
       ),
