@@ -28,7 +28,7 @@ import { paintForestLoot } from "./forest.js";
 import { paintGrottoLoot } from "./grotto.js";
 import { paintDungeonLoot } from "./dungeon.js";
 import { paintProduce } from "./plants.js";
-import { paintDish, paintStaple } from "./dishes.js";
+import { paintDish, paintKitchenGear, paintStaple } from "./dishes.js";
 
 const WOOD = "#c98d5e";
 const RAINBOW = Object.freeze(["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#9775fa"]);
@@ -633,6 +633,7 @@ export function paintItemIcon(context, info) {
     return true;
   }
   if (info.kind === "kuchnia") return paintStaple(context, info.id);
+  if (info.kind === "sprzet") return paintKitchenGear(context, info.id);
   if (info.kind === "nawoz") paintFertilizer(context, info.id);
   else if (info.kind === "zraszacz" || info.kind === "strach") paintDeviceIcon(context, info.key);
   else if (info.kind === "piorko") paintFeather(context);

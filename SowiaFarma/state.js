@@ -157,6 +157,8 @@ export function loadState(input) {
   const base = defaultState(raw.seed);
   const levels = { ...base.levels, ...(isObject(raw.levels) ? raw.levels : {}) };
   for (const id of UPGRADE_IDS) levels[id] = Math.min(maxLevel(id), count(levels[id]));
+  // Etap 4 (KU3): miedziane garnki z Kuźni (poza UPGRADES — kupuje się je od razu, sim/forge.js) — 0 albo 1.
+  levels.garnki = Math.min(1, count(levels.garnki));
   const day = Math.max(1, count(raw.day) || 1);
   const weatherIn = isObject(raw.weather) ? raw.weather : {};
   const valid = (id) => WEATHER_IDS.includes(id);

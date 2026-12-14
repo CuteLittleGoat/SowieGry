@@ -53,6 +53,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | R7     | Nowe rośliny w reszcie gry (Analiza 12): nowe ulubione i lubiane prezenty mieszkańców, Akademia „Zielnik” 30 / 60 / 90 (ikonki SVG), 11. karta „Jak grać?”, balans 4 cen R6 po symulacji — rozdz. 9zr                                                                                                                                                                                                                                                                          | ✅ 2026-12-13                           |
 | KU1    | Kuchnia — logika (etap 4, Analiza 10): katalog 28 przepisów i 9 bonusów na wyprawę (`data/recipes.js`), mąka i cukier, dania z jakością (`danie:<id>`, `danie:<id>:2`, `danie:<id>:3`), gotowanie (`sim/kitchen.js` — plecak, potem skrzynia, „Najlepsze składniki”, piekarnik, miedziane garnki), sprzedaż dań u Henia i w skrzynce, prezent „danie” i ulubione dania, przepisy w sklepach i na kramach, Zeszyt od Wujka, zapis `kitchen` — bez zmian na ekranie (rozdz. 9zs) | ✅ 2026-12-14                           |
 | KU2    | Kuchnia w grze (etap 4, Analiza 10): list od Wujka Romana z Zeszytem z przepisami (rano po zbudowaniu Kuchni), stuknięcie kuchenki albo stołu — arkusz „Kuchnia” (`ui/kitchen.js`: karty przepisów, znaczki składników, „Gotuj” / „×5” / „Ile się da”, „Najlepsze składniki”, Książka kucharska), 28 ikon dań oraz mąki i cukru (`render/art/dishes.js`), mąka i cukier w Kozim Sklepiku (grupa „Do kuchni”), dania u Henia na targu (rozdz. 9zt)                              | ✅ 2026-12-14                           |
+| KU3    | Kuchnia — sklepy i sprzęt (etap 4, Analiza 10): lista „Przepisy do kuchni” w sklepach mieszkańców, u Henia, Flory, w Kuźni i na kramach gości (`recipeShop`), piekarnik z Warsztatu Pójdźki (rano w Kuchni obok kuchenki, wypieki), miedziane garnki z Kuźni Bogny (od razu, jakość dania w górę), rysunki sprzętu (rozdz. 9zu)                                                                                                                                                | ✅ 2026-12-14                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -118,7 +119,7 @@ SowiaFarma/
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
   ui/forge-sheets.js    arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (K6)
-  ui/kitchen.js         arkusze Kuchni (KU2): „Kuchnia” (karty przepisów, gotowanie), Książka kucharska
+  ui/kitchen.js         arkusze Kuchni (KU2): „Kuchnia” (karty przepisów, gotowanie), Książka kucharska; przepisy w sklepach (KU3)
   ui/expansion.js       okno „Powiększ” (R1): pole i ogród, karta zadania Bartka z „Oddaj”, „Zamów u Bartka”
   ui/friends.js         arkusze przyjaźni (P2): „Rozmowa”, księga „Przyjaciele” (z wędrownymi gośćmi — P5a), kram gościa
   ui/friend-icons.js    rysowane ikonki SVG przyjaźni (P2): kwiatek z płatkami, prezent, balonik, list, serce, buźka, chmurka, wóz wędrowca (P5a)
@@ -137,7 +138,7 @@ SowiaFarma/
   render/world.js       składanie klatki świata (farma albo wnętrze), podgląd zasięgu urządzeń
   render/art/items.js   ikony ekwipunku: narzędzia (poziomy, za Wypluffki), plecak, nasiona, nawozy, urządzenia, piórko, trufla,
                         łupy z kopalni (K2)
-  render/art/dishes.js  ikony dań z kuchni (KU2): naczynia, dodatki, para; mąka i cukier
+  render/art/dishes.js  ikony dań z kuchni (KU2): naczynia, dodatki, para; mąka i cukier; piekarnik i garnki (KU3)
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
@@ -540,7 +541,7 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
   Chatka (x 0–7: okno z parapetem, `spanie` (0, 3) 2 × 2, `skrzynia` (7, 3), `wyjscie` (3, 8), `gablota` (5, 3) 2 × 1
   — `kind: "showcase"`, `requires: "gablota"`: stoi dopiero po ulepszeniu w Stolarni, K6), Duży pokój (x 8–15: półka,
   obrazek z sówką, `telewizor` (13, 3) 2 × 1, `fotel` (9, 5) 2 × 1), Kuchnia (x 16–23: okno z parapetem, półeczka ze
-  słoikami, `kuchenka` (22, 3), `stol` (18, 5) 2 × 1), Strych (x 24–31: skosy dachu, okno w dachu, półka), Oranżeria
+  słoikami, `kuchenka` (22, 3), `stol` (18, 5) 2 × 1, od KU3 `piekarnik` (23, 3) po zamówieniu w Warsztacie), Strych (x 24–31: skosy dachu, okno w dachu, półka), Oranżeria
   (x 32–39: szklana ściana, kamienna podłoga). `HOUSE_SLOT_TILES` — kafelki miejsc z `DOM_SLOTS`: `parapet-1…4` (2–5, 2),
   `polka-1…4` (9–12, 1), `kuchnia-1…3` (17–19, 2), `strych-1…6` (25–30, 2), `donica-1…8` (33, 34, 36, 37 × rzędy 4 i 6).
   `slotSurface(id)` → `polka` (półki i strych), `podloga` (donice), `parapet`. `entry` (3, 7), `door` (3, 19).
@@ -6756,6 +6757,86 @@ flex z zawijaniem, przyciski rosną, ≥ 44 px); `.farma-chips` (flex, odstęp 4
   kuchenki palcem, karty i znaczki, gotowanie z plecaka i skrzyni, „×5”, „Ile się da”, przełącznik, Książka kucharska,
   sprzedaż zupy u Henia (+75), mąka w Kozim Sklepiku, zapis w bazie (emulator).
 
+## 9zu. Kuchnia — przepisy w sklepach, piekarnik i miedziane garnki (etap KU3 etapu 4, Analiza 10, 2026-12-14)
+
+### 9zu.1. Przepisy w sklepach i na kramach (`ui/kitchen.js` → `recipeShop`)
+
+- `kitchenSheets.recipeShop(place, { reopen })` — lista `ul.farma-items.farma-recipe-shop[data-recipe-shop=<place>]`
+  z nagłówkiem `li.farma-shop-group[data-recipe-group="sklep"]` „Przepisy do kuchni”; `place` — id sklepu
+  (`recipeOffers(state, place)` z sim/kitchen.js — tylko gdy w domu jest Kuchnia i sklep jest otwarty) albo `"kram"`
+  (`kramRecipeOffer` — przepis gościa, który jest dziś w mieście). Brak ofert → `null` (nic się nie dokleja).
+- Wiersz `li.farma-item[data-recipe-offer=<id>]` (przez `finishRow`): ikona dania 40 px (★), „Przepis: Zupa dyniowa”,
+  składniki „1 × Dynia, 1 × Marchew, 1 × Cebula” (+ „ · piekarnik”), „Na wyprawę: Serduszko · Henio płaci 625
+  Dziupaków”, cena (`strikeFull` — przy zniżce przyjaciela przekreślona pełna cena; kupiony — „Znasz ten przepis”)
+  i przycisk „Kup” (`data-buy-recipe`; kupiony — „Znasz”, wyłączony). Kupno: `buyRecipe(state, place, id)` →
+  komunikat „Nowy przepis: Zupa dyniowa! Ugotujesz go przy kuchence w domu.”, `play("zakup")`, `refresh()`,
+  `reopen()` (sklep rysuje się od nowa); błąd — `reasonText`.
+- Gdzie się dokleja (pod towarem, przed przyciskami okna): `ui/sheets.js` `store(shopId)` (Kozi Sklepik, Stolarnia,
+  Przytulne Gniazdko; Warsztat nie ma przepisów), `market()` (Henio — przysmaki z portu), `florist()` (Flora —
+  herbatki i konfitury), `ui/forge-sheets.js` `forge()` (Bogna — dania górnicze), `ui/friends.js` `kram(id)` (kram
+  gościa, tylko gdy gość jest w mieście). Wszystkie przez `ctx.recipeShop?.(…)` — w `main.js` przekazane do
+  `createSheets`, `createForgeSheets` i `createFriendSheets` jako `(place, options) => kitchenSheets.recipeShop(place,
+options)` (wywołanie dopiero przy rysowaniu, więc kolejność tworzenia arkuszy nie ma znaczenia).
+
+### 9zu.2. Piekarnik (`data/upgrades.js`, `data/scenes.js`, `render/interior.js`)
+
+- `UPGRADES.piekarnik = { shop: "warsztat", kind: "flag", name: "Piekarnik do Kuchni", requires: { dom: 2 }, levels:
+[cost(3000, {}, { warzywo: 10 })] }` — w Warsztacie Pójdźki po Kuchni; zamówienie jak każde ulepszenie (płatność od
+  razu, gotowe rano przez `applyPending`). Ikona w sklepie: `offerPic` → `itemPic("sprzet:piekarnik")`.
+- `houseScene` (od Kuchni): obiekt `{ id: "piekarnik", kind: "oven", name: "Piekarnik", x: 23, y: 3, requires:
+"piekarnik" }` — po prawej od kuchenki; bez piekarnika kafelek jest wolną podłogą (`objectAt` z `levels`).
+  Stuknięcie (`main.js`: `stove`, `table`, `oven`) — arkusz „Kuchnia”.
+- `render/interior.js` `kitchenOven(context, x, y)` — rysunek ikony `paintKitchenGear("piekarnik")` przesunięty
+  o (−0,05; −0,2) i powiększony 1,1 ×.
+- Przepisy z `oven: true` (chleb kukurydziany, zapiekanki, ciasta, ciasteczka, grzybowa zapiekanka, miodownik) do
+  tego czasu mają w karcie „Potrzebny piekarnik — zamówisz go u Pójdźki Poli.” i wyłączone „Gotuj” (KU2).
+
+### 9zu.3. Miedziane garnki (`sim/forge.js`, `ui/forge-sheets.js`, `state.js`)
+
+- `POTS = { money: 2500, ore: { "ruda:miedz": 8 } }`, `potsCost(state)` (ze zniżką Bogny), `potsOffered(state)` (w domu
+  jest Kuchnia — `levels.dom ≥ KITCHEN_DOM_LEVEL`), `forgePots(state)`: Kuźnia zamknięta → `kuznia-zamknieta`, bez
+  Kuchni → `zablokowane`, już są → `juz-jest`, brak Dziupaków / rudy → jak przy kuciu (`za-malo-dziupakow`,
+  `brak-rudy` z `missing`); udane — płatność (ruda z plecaka, potem ze skrzyni) i `state.levels.garnki = 1` (od razu).
+- `forgeOffers(state).pots` — `{ cost, owned, check }` albo `null` (bez Kuchni).
+- Arkusz Kuźni: po „Na wyprawę” grupa `[data-forge-group="kuchnia"]` „Do kuchni” z wierszem „Miedziane garnki”
+  (ikona `sprzet:garnki`, „jakość dania zaokrąglana w górę · wiszą nad kuchenką”, koszt z rudą albo „Masz — wiszą
+  w Kuchni”, „Wykuj” / „Masz” — `data-forge-buy="garnki"`, komunikat „Miedziane garnki wiszą już nad kuchenką!”).
+  Pod listą Kuźni — przepisy Bogny (`recipeShop("kuznia")`).
+- `loadState`: `levels.garnki` — 0 albo 1 (garnki są poza `UPGRADES`, więc normalizowane osobno).
+- Arkusz „Kuchnia”: z garnkami notka `p.farma-kitchen-pots` „Miedziane garnki wiszą nad kuchenką — jakość dania
+  w górę.”; jakość z `planCook` liczy się z zaokrągleniem w górę (`dishQuality(…, hasPots)`, KU1).
+- `render/interior.js` `copperPotsOnWall(context, x, y)` — `paintKitchenGear("garnki")` w skali 2,2 × 1,8 na ścianie
+  nad kuchenką (x kuchenki − 0,6; y 1,5), gdy `state.levels.garnki`.
+
+### 9zu.4. Rysunki sprzętu (`render/art/dishes.js` → `paintKitchenGear(context, id)`)
+
+- `piekarnik`: kremowy korpus `#fff6e3` (0,72 × 0,78, zaokrąglenie 0,1), różowy pas z pokrętłami (2 czerwone
+  `#e8465a`, 1 zielone `#7cc96a`), uchwyt `#c9c3d3`, drzwiczki `#5b4a6b` z okienkiem `#ffb347` (poświata), bochenek
+  `#d9963a` z trzema nacięciami, błysk.
+- `garnki`: drążek `#a0683f` z dwoma szarymi uchwytami `#8f88a3`, trzy garnki `copperPot` (miedź `#e08a4f`, brzeg
+  i rączka ciemniejsze — `shade`, błysk) o szerokości 0,26 / 0,32 / 0,2 na hakach.
+- `paintItemIcon`: `sprzet:<id>` → `paintKitchenGear` (klucze `sprzet:` służą tylko ikonom — nie trafiają do plecaka).
+
+### 9zu.5. Ulubione dania przyjaciół
+
+Od KU1 (rozdz. 9zs.4): każdy lubi dania (`danie:*` w `UNIVERSAL.liked`), a 12 osób ma ulubione danie — Klementyna
+(Zupa dyniowa), Henio (Sałatka owocowa), Pola (Chleb kukurydziany), Bartek (Placki ziemniaczane), Flora (Herbatka
+lawendowa), Ola (Ciasteczka waniliowe), Bogna (Gulasz górnika), Kret Wiesław (Grzybowa zapiekanka), Borsuk Bazyli
+(Miodownik), Aurora (Curry z dalekich stron), Fryderyk (Pralinki kakaowe), Gabrysia (Kandyzowana żurawina). W księdze
+„Przyjaciele” te dania są wśród ulubionych do odkrycia („?”).
+
+### 9zu.6. Testy
+
+- `tests/unit/farma-kuchnia-sprzet.test.mjs` (nowy, 4 testy): piekarnik (oferta po Kuchni, koszt, brak plonów,
+  zamówienie, gotowy rano, chleb się piecze, obiekt w Kuchni tylko z piekarnikiem), garnki (bez Kuchni, Kuźnia
+  zamknięta, brak rudy, ruda z plecaka i skrzyni, „juz-jest”, jakość w górę, zapis 0/1), przepisy w 6 sklepach dopiero
+  po Kuchni, ikony sprzętu.
+- `tests/unit/farma-wnetrza.test.mjs`: dom z piekarnikiem — każdy mebel osiągalny.
+- `tests/e2e/telefon/farma-kuchnia.spec.js`, drugi test (telefony): bez Kuchni — brak przepisów w sklepie; Zupa
+  dyniowa u Klementyny („Znasz”), chleb u Bartka („Potrzebny piekarnik”), piekarnik w Warsztacie → rano w Kuchni
+  (23, 3) → stuknięcie piekarnika → chleb upieczony; garnki w Kuźni (od razu), przepisy Bogny; przepis na kramie
+  gościa.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -6833,6 +6914,7 @@ flex z zawijaniem, przyciski rosną, ≥ 44 px); `.farma-chips` (flex, odstęp 4
 
 - `farma-kuchnia` (KU1, etap 4) — katalog przepisów i bonusów, gotowanie, jakość dań, sprzedaż, prezenty, przepisy
   w sklepach i na kramach, Zeszyt, zapis `kitchen` (rozdz. 9zs.6).
+- `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -7055,7 +7137,7 @@ rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód
 rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi; P9 — ikonki Farmy bez emoji (2026-12-13), rozdz. 9zj** — etap 3
 gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **Etap 4** — Kuchnia, Zagroda i Pralnia
 (`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
-PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**. Dawny opis „na później” (drugi etap):
+PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

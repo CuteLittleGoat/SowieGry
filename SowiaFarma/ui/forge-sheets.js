@@ -9,7 +9,7 @@ import { dziupaki, plural, reasonText } from "../config.js";
 import { itemInfo } from "../data/items.js";
 import { FOSSILS, FOSSIL_IDS, GEAR, PICK_TEXTS, onlyFor } from "../data/mine.js";
 import { SHOPS } from "../data/npcs.js";
-import { FORGE_GROUPS, TEA, buyTea, forgeGear, forgeOffers, forgePick, oreCount } from "../sim/forge.js";
+import { FORGE_GROUPS, TEA, buyTea, forgeGear, forgeOffers, forgePick, forgePots, oreCount } from "../sim/forge.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, perkNote, picture, strikeFull } from "./sheets.js";
 
@@ -65,7 +65,7 @@ const missingText = (missing = []) =>
 
 /**
  * `ctx`: { sheets (okno — `sheets.show`), state(), items (ikony — render/items.js), toast(text), play(name),
- * refresh() (HUD i zapis) }.
+ * refresh() (HUD i zapis), recipeShop(place, { reopen }) — lista przepisów do kuchni (etap 4, KU3) }.
  */
 export function createForgeSheets(ctx) {
   const px = () => PIC_PX * iconRatio();
@@ -194,6 +194,30 @@ export function createForgeSheets(ctx) {
       ],
     });
 
+    // Etap 4 (KU3): miedziane garnki do Kuchni — jakość dania zaokrąglana w górę.
+    if (offers.pots) {
+      heading(list, "kuchnia", "Do kuchni");
+      const pots = offers.pots;
+      row(list, {
+        id: "garnki",
+        pic: itemPic("sprzet:garnki"),
+        name: "Miedziane garnki",
+        effect: "jakość dania zaokrąglana w górę · wiszą nad kuchenką",
+        cost: pots.owned ? "Masz — wiszą w Kuchni" : forgeCostText(state, pots.cost),
+        full: pots.owned ? 0 : pots.cost.full || 0,
+        short: Boolean(pots.check && !pots.check.ok),
+        buttons: [
+          button(
+            pots.owned ? "Masz" : "Wykuj",
+            () => {
+              if (settle(forgePots(ctx.state()), "Miedziane garnki wiszą już nad kuchenką!")) forge(true);
+            },
+            { disabled: pots.owned, data: { forgeBuy: "garnki" } },
+          ),
+        ],
+      });
+    }
+
     // Rzeczy klas i amulety.
     for (const group of FORGE_GROUPS) {
       heading(list, group.id, group.name);
@@ -221,6 +245,9 @@ export function createForgeSheets(ctx) {
       }
     }
     content.append(list);
+    // Etap 4 (KU3): dania górnicze — przepisy u Bogny (ui/kitchen.js).
+    const recipes = ctx.recipeShop?.("kuznia", { reopen: () => forge(true) });
+    if (recipes) content.append(recipes);
     shown = ctx.sheets.show({
       title: shop.name,
       content,

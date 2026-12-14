@@ -12,7 +12,8 @@
 //   (kalendarz na ścianie chatki — uwaga użytkownika z 2026-12-02: „W Sowim Domu ma być kalendarz w którym będzie
 //   widoczne jaki jest dzień i kiedy będzie zmiana pory roku.”), showcase (gablota na skamieniałości z kopalni — etap K6;
 //   `requires: "gablota"` — stoi w chatce dopiero po ulepszeniu w Stolarni), tree (Sowie Drzewko w doniczce — etap 3,
-//   P8: stuknięcie otwiera arkusz drzewka);
+//   P8: stuknięcie otwiera arkusz drzewka), oven (piekarnik w Kuchni — etap 4, KU3; `requires: "piekarnik"`; stuknięcie
+//   kuchenki, stołu albo piekarnika otwiera arkusz „Kuchnia”);
 // - `entry` — kafelek, na którym Sówka staje po wejściu; `door` — drzwi budynku na farmie (powrót staje przed nimi);
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
@@ -93,6 +94,8 @@ export function houseScene(level = 0) {
   }
   if (rooms.length > 2) {
     objects.push({ id: "kuchenka", kind: "stove", name: "Kuchenka", x: 22, y: 3 });
+    // Etap 4 (KU3): piekarnik z Warsztatu Pójdźki — obok kuchenki, po prawej (dopiero po zamówieniu).
+    objects.push({ id: "piekarnik", kind: "oven", name: "Piekarnik", x: 23, y: 3, requires: "piekarnik" });
     objects.push({ id: "stol", kind: "table", name: "Stół", x: 18, y: 5, w: 2 });
   }
   return Object.freeze({

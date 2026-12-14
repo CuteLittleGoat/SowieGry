@@ -12,17 +12,21 @@ import { VISITORS } from "../data/visitors.js";
 import { sellPrice } from "../sim/economy.js";
 import {
   bestFirst,
+  buyRecipe,
   cook,
   cookBlock,
   cookable,
+  hasPots,
   haveCount,
   kitchenOf,
   knowsRecipe,
+  kramRecipeOffer,
   needsOven,
   planCook,
+  recipeOffers,
 } from "../sim/kitchen.js";
 import { iconRatio } from "./icons.js";
-import { button, el, picture } from "./sheets.js";
+import { button, el, finishRow, picture, strikeFull } from "./sheets.js";
 
 const PIC_PX = 56;
 const CHIP_PX = 22;
@@ -159,6 +163,11 @@ export function createKitchenSheets(ctx) {
         "Składniki Sówka bierze z plecaka, a czego brak — ze skrzyni w domu. Danie trafia do plecaka (gdy pełny — do skrzyni). Jakość dania to średnia jakości plonów.",
       ),
     );
+    // Etap 4 (KU3): sprzęt w Kuchni — miedziane garnki z Kuźni.
+    if (hasPots(state))
+      content.append(
+        el("p", "farma-note farma-kitchen-pots", "Miedziane garnki wiszą nad kuchenką — jakość dania w górę."),
+      );
     const best = bestFirst(state);
     const tools = el("div", "farma-kitchen-tools");
     const toggle = button(
@@ -259,5 +268,55 @@ export function createKitchenSheets(ctx) {
     });
   }
 
-  return { kitchen, cookbook };
+  /**
+   * Lista „Przepisy” pod towarem sklepu (`place` — id sklepu z data/npcs.js) albo kramu gościa (`"kram"`), gdy w domu
+   * jest Kuchnia: ikona dania, nazwa, składniki, bonus na wyprawę, cena (ze zniżką przyjaciela — przekreślona pełna)
+   * i „Kup” (kupiony — „Znasz”). `reopen()` — narysuj sklep od nowa po zakupie. → węzeł albo null (nic do pokazania).
+   */
+  function recipeShop(place, { reopen = () => {} } = {}) {
+    const state = ctx.state();
+    const offers = place === "kram" ? [kramRecipeOffer(state)].filter(Boolean) : recipeOffers(state, place);
+    if (!offers.length) return null;
+    const list = el("ul", "farma-items farma-recipe-shop");
+    list.dataset.recipeShop = place;
+    const heading = el("li", "farma-shop-group", "Przepisy do kuchni");
+    heading.dataset.recipeGroup = "sklep";
+    list.append(heading);
+    for (const offer of offers) {
+      const entry = RECIPES.find((item) => item.id === offer.id);
+      const item = el("li", "farma-item");
+      item.dataset.recipeOffer = offer.id;
+      const parts = Object.entries(entry.items).map(([selector, need]) => `${need} × ${ingredientName(selector)}`);
+      const price = el("span", "farma-price", offer.known ? "Znasz ten przepis" : dziupaki(offer.price));
+      if (!offer.known) strikeFull(price, offer.full);
+      item.append(
+        picture(ctx.items.canvasFor(dishKey(entry.id), 40 * ratio())),
+        el("span", "farma-item-name", `Przepis: ${entry.name}`),
+        el("span", "farma-price", `${parts.join(", ")}${entry.oven ? " · piekarnik" : ""}`),
+        el(
+          "span",
+          "farma-price",
+          `Na wyprawę: ${entry.effects.map((effect) => MEAL_EFFECTS[effect].name).join(", ")} · Henio płaci ${dziupaki(entry.price)}`,
+        ),
+        price,
+        button(
+          offer.known ? "Znasz" : "Kup",
+          () => {
+            const result = buyRecipe(ctx.state(), place, offer.id);
+            if (result.ok) {
+              ctx.toast(`Nowy przepis: ${entry.name}! Ugotujesz go przy kuchence w domu.`);
+              ctx.play("zakup");
+            } else ctx.toast(reasonText(result.reason));
+            ctx.refresh();
+            reopen();
+          },
+          { disabled: offer.known, data: { buyRecipe: offer.id } },
+        ),
+      );
+      list.append(finishRow(item));
+    }
+    return list;
+  }
+
+  return { kitchen, cookbook, recipeShop };
 }

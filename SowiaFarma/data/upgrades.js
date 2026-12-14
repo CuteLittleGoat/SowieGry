@@ -139,6 +139,15 @@ export const UPGRADES = Object.freeze({
     requires: Object.freeze({ szklarnia: 1 }),
     levels: Object.freeze([cost(3000)]),
   },
+  // Etap 4 (KU3, Analiza 10, rozdz. 5.4): piekarnik do Kuchni (dom poziom 2) — wypieki (chleb, zapiekanki, ciasta,
+  // ciasteczka); staje w Kuchni obok kuchenki, gotowy rano jak inne zamówienia.
+  piekarnik: {
+    shop: "warsztat",
+    kind: "flag",
+    name: "Piekarnik do Kuchni",
+    requires: Object.freeze({ dom: 2 }),
+    levels: Object.freeze([cost(3000, {}, { warzywo: 10 })]),
+  },
 
   // ---------- Stolarnia Puchacza (rozbudowy) ----------
   pole: {

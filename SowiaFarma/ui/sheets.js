@@ -209,6 +209,8 @@ export function createSheets(ctx) {
       if (upgrade?.kind === "tool" && ["konewka", "motyka", "sierp"].includes(offer.id))
         return picture(ctx.items.toolCanvas(offer.id, offer.level, null, px()));
       if (offer.id === "plecak") return picture(ctx.items.bagCanvas("ok", px()));
+      // Etap 4 (KU3): piekarnik do Kuchni w Warsztacie Pójdźki.
+      if (offer.id === "piekarnik") return itemPic("sprzet:piekarnik");
     }
     return picture(null);
   }
@@ -1149,6 +1151,9 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
+    // Etap 4 (KU3): przepisy do kuchni w sklepie mieszkańca (gdy w domu jest Kuchnia) — ui/kitchen.js.
+    const recipes = ctx.recipeShop?.(shopId, { reopen: () => store(shopId) });
+    if (recipes) content.append(recipes);
     return show({ title: shop.name, content, className: "is-shop", actions: [back] });
   }
 
@@ -1187,6 +1192,9 @@ export function createSheets(ctx) {
     const bonus = perkNote(state, "targ", { sells: true });
     if (bonus) content.append(bonus);
     content.append(sellList("targ"));
+    // Etap 4 (KU3): przysmaki z portu — przepisy u Henia.
+    const recipes = ctx.recipeShop?.("targ", { reopen: () => market() });
+    if (recipes) content.append(recipes);
     return show({
       title: SHOPS.targ.name,
       content,
@@ -1231,6 +1239,9 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
+    // Etap 4 (KU3): herbatki i konfitury — przepisy u Flory.
+    const recipes = ctx.recipeShop?.("kwiaciarnia", { reopen: () => florist() });
+    if (recipes) content.append(recipes);
     return show({ title: SHOPS.kwiaciarnia.name, content, className: "is-shop", actions: [back] });
   }
 

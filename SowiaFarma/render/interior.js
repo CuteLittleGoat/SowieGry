@@ -45,6 +45,7 @@ import {
 } from "./art/decor.js";
 import { paintMineLoot } from "./art/items.js";
 import { sowieDrzewko } from "./art/tree.js";
+import { paintKitchenGear } from "./art/dishes.js";
 import { treeView } from "../sim/tree.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
@@ -590,6 +591,24 @@ function stove(context, x, y) {
     );
 }
 
+/** Piekarnik w Kuchni (etap 4, KU3) — rysunek ikony `sprzet:piekarnik` na kafelku, trochę wyższy niż kuchenka. */
+function kitchenOven(context, x, y) {
+  context.save();
+  context.translate(x - 0.05, y - 0.2);
+  context.scale(1.1, 1.1);
+  paintKitchenGear(context, "piekarnik");
+  context.restore();
+}
+
+/** Miedziane garnki (KU3) na drążku na ścianie: (x, y) — lewy górny róg, 2,2 kafelka szerokości. */
+function copperPotsOnWall(context, x, y) {
+  context.save();
+  context.translate(x, y);
+  context.scale(2.2, 1.8);
+  paintKitchenGear(context, "garnki");
+  context.restore();
+}
+
 function kitchenTable(context, object) {
   const { x, y } = object;
   const w = object.w || 2;
@@ -936,6 +955,7 @@ function drawHouse(context, scene, state) {
     else if (object.kind === "tv") tv(context, object, state);
     else if (object.kind === "armchair") armchair(context, object);
     else if (object.kind === "stove") stove(context, object.x, object.y);
+    else if (object.kind === "oven") kitchenOven(context, object.x, object.y);
     else if (object.kind === "table") kitchenTable(context, object);
     else if (object.kind === "calendar") wallCalendar(context, object.x, object.y, state.day || 1);
     else if (object.kind === "showcase") fossilShowcase(context, object.x, object.y, state.fossils || []);
@@ -946,6 +966,9 @@ function drawHouse(context, scene, state) {
       sowieDrzewko(context, object.x, object.y, { leaves: view.total, buds: view.buds, ready: view.ready });
     }
   }
+  // Etap 4 (KU3): miedziane garnki z Kuźni wiszą na ścianie nad kuchenką.
+  const stoveSpot = scene.objects.find((object) => object.kind === "stove");
+  if (stoveSpot && state.levels?.garnki) copperPotsOnWall(context, stoveSpot.x - 0.6, 1.5);
   // P5b-2: globus od Aurory stoi na wieku skrzyni.
   const chestSpot = scene.objects.find((object) => object.kind === "chest");
   if (decor.globus === "globus:swiat" && chestSpot) globe(context, chestSpot.x + 0.5, chestSpot.y + 0.2);

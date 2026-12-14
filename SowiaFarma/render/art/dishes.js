@@ -1055,3 +1055,64 @@ export function paintStaple(context, id) {
   }
   return false;
 }
+
+const COPPER = "#e08a4f";
+
+/** Jeden miedziany garnek z rączką (środek u góry w (x, y), szerokość w). */
+function copperPot(context, x, y, w) {
+  const h = w * 0.72;
+  stroke(
+    context,
+    [
+      [x, y],
+      [x, y + 0.08],
+    ],
+    INK,
+    0.02,
+  );
+  roundRect(context, x - w / 2, y + 0.08, w, h, w * 0.22, COPPER);
+  roundRect(context, x - w / 2 - 0.03, y + 0.08, w + 0.06, 0.05, 0.025, shade(COPPER, -0.15), LINE * 0.7);
+  roundRect(context, x + w / 2, y + 0.12, w * 0.45, 0.04, 0.02, shade(COPPER, -0.25), LINE * 0.6);
+  shine(context, x - w * 0.25, y + 0.08 + h * 0.5, w * 0.08, h * 0.25, 0, 0.6);
+}
+
+/**
+ * Sprzęt kuchenny (etap 4, KU3) jako ikona w kwadracie jednostkowym: `piekarnik` — kremowy piekarnik z okienkiem,
+ * w którym piecze się bochenek (pomarańczowa poświata), dwa pokrętła i uchwyt; `garnki` — trzy miedziane garnki
+ * na drążku z hakami.
+ */
+export function paintKitchenGear(context, id) {
+  if (id === "piekarnik") {
+    shadow(context, 0.5, 0.92, 0.38, 0.05);
+    roundRect(context, 0.14, 0.12, 0.72, 0.78, 0.1, "#fff6e3");
+    roundRect(context, 0.14, 0.12, 0.72, 0.16, 0.08, "#ffd6e0", LINE * 0.8);
+    for (const x of [0.3, 0.44]) ell(context, x, 0.2, 0.035, 0.035, "#e8465a", LINE * 0.5);
+    ell(context, 0.72, 0.2, 0.03, 0.03, "#7cc96a", LINE * 0.5);
+    roundRect(context, 0.3, 0.33, 0.4, 0.045, 0.02, "#c9c3d3", LINE * 0.6);
+    roundRect(context, 0.22, 0.42, 0.56, 0.38, 0.07, "#5b4a6b");
+    roundRect(context, 0.26, 0.46, 0.48, 0.3, 0.05, "#ffb347", 0);
+    // Bochenek w środku.
+    ell(context, 0.5, 0.64, 0.15, 0.08, "#d9963a", LINE * 0.6);
+    for (const x of [0.44, 0.5, 0.56])
+      stroke(
+        context,
+        [
+          [x - 0.015, 0.6],
+          [x + 0.015, 0.64],
+        ],
+        "#fff6e3",
+        0.015,
+      );
+    shine(context, 0.33, 0.52, 0.04, 0.02, -0.3, 0.7);
+    return true;
+  }
+  if (id === "garnki") {
+    roundRect(context, 0.08, 0.16, 0.84, 0.06, 0.03, "#a0683f");
+    for (const x of [0.08, 0.92]) ell(context, x, 0.19, 0.035, 0.035, "#8f88a3", LINE * 0.6);
+    copperPot(context, 0.24, 0.22, 0.26);
+    copperPot(context, 0.53, 0.22, 0.32);
+    copperPot(context, 0.8, 0.22, 0.2);
+    return true;
+  }
+  return false;
+}

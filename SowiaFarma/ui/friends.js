@@ -617,6 +617,9 @@ export function createFriendSheets(ctx) {
         content.append(perk);
       }
       content.append(kramList(state, id));
+      // Etap 4 (KU3): rzadki przepis gościa (gdy w domu jest Kuchnia) — ui/kitchen.js.
+      const recipes = ctx.recipeShop?.("kram", { reopen: () => kram(id) });
+      if (recipes) content.append(recipes);
     }
     return ctx.sheets.show({
       title: friend.kram.name,

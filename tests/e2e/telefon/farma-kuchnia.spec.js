@@ -142,3 +142,106 @@ test("Kuchnia KU2: list z Zeszytem, kuchenka w domu, gotowanie z plecaka i skrzy
   expect(saved.bag["danie:zupaJarzynowa"]).toBe(7);
   expect(errors).toEqual([]);
 });
+
+test("Kuchnia KU3: przepis u Klementyny, piekarnik z Warsztatu (rano w Kuchni, wypieki), miedziane garnki w Kuźni, przepis na kramie gościa", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setLevel("dom", 2);
+    F.setDay(30);
+    F.setMoney(20000);
+  });
+  // Przed Kuchnią w sklepach nie ma przepisów.
+  await farm(page, () => window.SowiaFarma.setLevel("dom", 1));
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  await expect(sheet.getByRole("heading", { name: "Kozi Sklepik" })).toBeVisible();
+  await expect(sheet.locator("[data-recipe-shop]")).toHaveCount(0);
+  await farm(page, () => {
+    window.SowiaFarma.closeSheet();
+    window.SowiaFarma.setLevel("dom", 2);
+  });
+
+  // Kozi Sklepik: „Przepisy do kuchni” — Zupa dyniowa za 300 Dziupaków; po zakupie „Znasz”.
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  const offer = sheet.locator('[data-recipe-offer="zupaDyniowa"]');
+  await expect(offer).toContainText("Przepis: Zupa dyniowa");
+  await expect(offer).toContainText("300 Dziupaków");
+  await offer.locator('[data-buy-recipe="zupaDyniowa"]').click();
+  await expect(toastChip("Nowy przepis: Zupa dyniowa")).toBeVisible({ timeout: 12000 });
+  await expect(sheet.locator('[data-buy-recipe="zupaDyniowa"]')).toBeDisabled();
+  await expect(sheet.locator('[data-recipe-offer="zupaDyniowa"]')).toContainText("Znasz ten przepis");
+  let state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.money).toBe(19700);
+  expect(state.kitchen.recipes).toContain("zupaDyniowa");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Stolarnia Bartka: chleb kukurydziany (wypiek — potrzebny piekarnik).
+  await farm(page, () => window.SowiaFarma.shop("stolarnia"));
+  await sheet.locator('[data-buy-recipe="chlebKukurydziany"]').click();
+  await expect(sheet.locator('[data-buy-recipe="chlebKukurydziany"]')).toBeDisabled();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.give("kuchnia:maka", 2);
+    F.give("plon:marchew", 10);
+  });
+  expect(await farm(page, () => window.SowiaFarma.openKitchen())).toBe(true);
+  const bread = sheet.locator('[data-recipe="chlebKukurydziany"]');
+  await expect(bread.locator(".farma-recipe-oven")).toContainText("Potrzebny piekarnik");
+  await expect(bread.locator("[data-cook]")).toBeDisabled();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Warsztat Pójdźki: piekarnik (3000 Dziupaków + 10 warzyw) — gotowy rano, stoi w Kuchni obok kuchenki.
+  await farm(page, () => window.SowiaFarma.shop("warsztat"));
+  await sheet.locator('[data-buy="ulepszenie:piekarnik"]').click();
+  await expect(toastChip("Zamówione")).toBeVisible({ timeout: 12000 });
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  expect((await farm(page, () => window.SowiaFarma.state())).levels.piekarnik).toBe(0);
+  // Noc: piekarnik gotowy (rano przychodzi też list z Zeszytem — dwa przepisy na start).
+  await farm(page, () => window.SowiaFarma.sleep());
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  expect((await farm(page, () => window.SowiaFarma.state())).levels.piekarnik).toBe(1);
+  await farm(page, () => window.SowiaFarma.give("plon:kukurydza", 1));
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  const oven = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "oven"));
+  expect([oven.x, oven.y]).toEqual([23, 3]);
+  // Stuknięcie piekarnika — arkusz „Kuchnia”, chleb da się upiec.
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), [oven.x, oven.y]);
+  await clickTile(page, oven.x, oven.y);
+  await expect(sheet.getByRole("heading", { name: "Kuchnia", exact: true })).toBeVisible();
+  await expect(sheet.locator('[data-recipe="chlebKukurydziany"] .farma-recipe-oven')).toHaveCount(0);
+  await sheet.locator('[data-cook="chlebKukurydziany"]').click();
+  await expect(toastChip("Ugotowane: Chleb kukurydziany")).toBeVisible({ timeout: 12000 });
+  expect((await farm(page, () => window.SowiaFarma.state())).bag["danie:chlebKukurydziany"]).toBe(1);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Kuźnia Bogny: miedziane garnki (2500 Dziupaków + 8 rudy miedzi) — od razu.
+  await farm(page, () => window.SowiaFarma.give("ruda:miedz", 8));
+  await farm(page, () => window.SowiaFarma.shop("kuznia"));
+  await expect(sheet.locator('[data-forge-group="kuchnia"]')).toHaveText("Do kuchni");
+  await sheet.locator('[data-forge-buy="garnki"]').click();
+  await expect(toastChip("Miedziane garnki wiszą już nad kuchenką")).toBeVisible({ timeout: 12000 });
+  await expect(sheet.locator('[data-forge-buy="garnki"]')).toBeDisabled();
+  // Przepisy Bogny pod towarem Kuźni.
+  await expect(sheet.locator('[data-recipe-offer="gulaszGornika"]')).toBeVisible();
+  state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.levels.garnki).toBe(1);
+  expect(state.bag["ruda:miedz"]).toBeUndefined();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Kram wędrownego gościa: jego rzadki przepis.
+  const visit = await farm(page, () => window.SowiaFarma.visits(32, 90).find((item) => item.from > 31));
+  await farm(page, (day) => window.SowiaFarma.setDay(day), visit.from);
+  expect(await farm(page, () => window.SowiaFarma.kram())).toBe(true);
+  await expect(sheet.locator('[data-recipe-shop="kram"] [data-buy-recipe]')).toHaveCount(1);
+  await sheet.locator('[data-recipe-shop="kram"] [data-buy-recipe]').click();
+  await expect(toastChip("Nowy przepis")).toBeVisible({ timeout: 12000 });
+  // Zupa dyniowa, chleb, dwa przepisy z Zeszytu i przepis z kramu.
+  expect((await farm(page, () => window.SowiaFarma.kitchen())).recipes.length).toBe(5);
+  expect(errors).toEqual([]);
+});

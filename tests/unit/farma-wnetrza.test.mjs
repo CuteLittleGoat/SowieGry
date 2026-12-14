@@ -48,8 +48,9 @@ function reachable(scene, state, x, y) {
 
 test("dom: pokoje obok siebie (Chatka → Oranżeria), każda doniczka z zapisu ma kafelek, do wszystkiego dojdziesz od drzwi", () => {
   for (let level = 0; level <= 4; level += 1) {
-    // Z gablotą na skamieniałości (K6) — mebel po ulepszeniu w Stolarni też musi być osiągalny.
-    const state = stateWith({ dom: level, gablota: 1 });
+    // Z gablotą na skamieniałości (K6) i piekarnikiem w Kuchni (etap 4, KU3) — meble po ulepszeniu też muszą być
+    // osiągalne.
+    const state = stateWith({ dom: level, gablota: 1, piekarnik: 1 });
     const scene = houseScene(level);
     assert.equal(scene.kind, "dom");
     assert.equal(scene.w, ROOM_W * (level + 1));

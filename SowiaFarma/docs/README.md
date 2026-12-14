@@ -700,10 +700,19 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   **„Najlepsze składniki”**: włączony — Sówka bierze najpierw najlepsze plony; wyłączony — najpierw zwykłe (złote
   zostaną na zamówienia).
 - **Mąkę i cukier** kupisz w **Kozim Sklepiku** (grupa „Do kuchni”, po 8 Dziupaków).
+- **Nowe przepisy** kupisz w sklepach — na dole każdego sklepu jest lista **„Przepisy do kuchni”**: u Klementyny
+  zupy i sałatki, u Flory herbatki i konfitury, u Bartka placki, chleb i zapiekanki, u Oli ciasta i ciasteczka,
+  u Henia przysmaki z portu, u Bogny w Kuźni dania górnicze. Każdy wędrowny gość ma na kramie jeden rzadki przepis.
+  Zniżka od przyjaciela działa też na przepisy.
 - **Książka kucharska** (przycisk w oknie „Kuchnia”) pokazuje wszystkie przepisy — także te, których jeszcze nie
-  znasz, z podpowiedzią, u kogo je kupić. Niektóre wypieki potrzebują piekarnika.
+  znasz, z podpowiedzią, u kogo je kupić.
+- **Piekarnik** zamówisz w **Warsztacie Pójdźki** (3000 Dziupaków i 10 dowolnych warzyw) — rano stoi w Kuchni obok
+  kuchenki. Bez niego nie upieczesz chleba, zapiekanek, ciast ani ciasteczek (karta mówi „Potrzebny piekarnik”).
+  Stuknięcie piekarnika też otwiera okno „Kuchnia”.
+- **Miedziane garnki** wykuje Bogna w **Kuźni** (2500 Dziupaków i 8 rud miedzi) — od razu wiszą nad kuchenką,
+  a dania wychodzą lepsze (jakość zaokrąglana w górę, np. z plonów ★ i ★★ wyjdzie ★★).
 - Dania sprzedasz **Heniowi na targu** („Sprzedaj 1”) — „Sprzedaj wszystkie plony” ich nie rusza. Są też dobrym
-  prezentem dla przyjaciół. Każde danie ma swój bonus na wyprawę (np. „+½ serduszka”) — zabieranie dań na wyprawy
+  prezentem dla przyjaciół — każdy lubi dania, a niektórzy mają ulubione. Każde danie ma swój bonus na wyprawę (np. „+½ serduszka”) — zabieranie dań na wyprawy
   przyjdzie w kolejnej części.
 
 ## Plecak i skrzynia

@@ -5,6 +5,7 @@
 // w Skrzyni górniczej”), kilof — od następnej wyprawy (i od razu, gdy wyprawa trwa). Rudę i kryształy Bogna bierze
 // najpierw z plecaka, potem ze skrzyni w domu. Czyste funkcje na stanie (zmieniają przekazany `state`).
 import { BASIC_CLASS_IDS, CLASSES, GEAR, GEAR_IDS, PICK_COSTS, PICK_NAMES, POTIONS } from "../data/mine.js";
+import { KITCHEN_DOM_LEVEL } from "../data/recipes.js";
 import { countAnyQuality, takeAnyQuality } from "./bag.js";
 import { shopOpen } from "./economy.js";
 import { discounted, shopDiscount } from "./friends.js";
@@ -98,6 +99,16 @@ export function nextPick(state) {
   return { level, name: PICK_NAMES[level], cost: withDiscount(state, PICK_COSTS[level]) };
 }
 
+// Miedziane garnki do Kuchni (etap 4, KU3; Analiza 10, rozdz. 5.4): jakość dania zaokrąglana w górę; wiszą nad
+// kuchenką. W Kuźni od kiedy w domu jest Kuchnia; gotowe od razu (`state.levels.garnki` = 1).
+export const POTS = Object.freeze({ money: 2500, ore: Object.freeze({ "ruda:miedz": 8 }) });
+
+/** Koszt miedzianych garnków (ze zniżką Bogny). */
+export const potsCost = (state) => withDiscount(state, { money: POTS.money, ore: POTS.ore });
+
+/** Czy w Kuźni są garnki do kupienia (w domu stoi Kuchnia). */
+export const potsOffered = (state) => (state.levels?.dom || 0) >= KITCHEN_DOM_LEVEL;
+
 /** Wynik nieudanej płatności: brak Dziupaków (najpierw) albo brak rudy (z listą braków). */
 function refused(check) {
   return check.money
@@ -134,6 +145,19 @@ export function forgePick(state) {
   return { ok: true, level: next.level, name: next.name };
 }
 
+/** Miedziane garnki do Kuchni — od razu. → { ok } albo { ok: false, reason, missing? }. */
+export function forgePots(state) {
+  if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
+  if (!potsOffered(state)) return { ok: false, reason: "zablokowane" };
+  if ((state.levels?.garnki || 0) > 0) return { ok: false, reason: "juz-jest" };
+  const cost = potsCost(state);
+  const check = forgeCheck(state, cost);
+  if (!check.ok) return refused(check);
+  payForge(state, cost);
+  state.levels.garnki = 1;
+  return { ok: true };
+}
+
 /** Herbatka z rumianku (`count` sztuk po 60 Dziupaków) — do Skrzyni górniczej. → { ok, count, left } albo błąd. */
 export function buyTea(state, count = 1) {
   if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
@@ -150,7 +174,7 @@ export function buyTea(state, count = 1) {
 /**
  * Oferta Kuźni do arkusza: kilof (obecny i następny), herbatka i rzeczy z Kuźni z informacją, czy Sówka je ma i czy ją
  * stać; ceny ze zniżką Bogny (`full` — bez zniżki). → { pick: { level, name, next }, tea: { price, full?, have },
- * gear: [{ id, group, cost, owned, check }] }.
+ * pots: { cost, owned, check } | null (miedziane garnki do Kuchni), gear: [{ id, group, cost, owned, check }] }.
  */
 export function forgeOffers(state) {
   const mine = mineOf(state);
@@ -162,6 +186,14 @@ export function forgeOffers(state) {
       next: next ? { ...next, check: forgeCheck(state, next.cost) } : null,
     },
     tea: { ...teaPrice(state), have: mine.stash[TEA] || 0 },
+    // Etap 4 (KU3): miedziane garnki (null — w domu nie ma jeszcze Kuchni).
+    pots: potsOffered(state)
+      ? (() => {
+          const cost = potsCost(state);
+          const owned = (state.levels?.garnki || 0) > 0;
+          return { cost, owned, check: owned ? null : forgeCheck(state, cost) };
+        })()
+      : null,
     gear: FORGE_GEAR.map((id) => {
       const cost = gearCost(id, state);
       const owned = (mine.stash[id] || 0) > 0;

@@ -885,8 +885,8 @@ function useObject(object) {
   } else if (object.kind === "exit") {
     play("dzwonek", { volume: 0.3, pitch: 0.8 });
     leaveScene();
-  } else if (object.kind === "stove" || object.kind === "table") {
-    // Kuchnia (etap 4, KU2): kuchenka i stół otwierają arkusz „Kuchnia” (przepisy, gotowanie).
+  } else if (object.kind === "stove" || object.kind === "table" || object.kind === "oven") {
+    // Kuchnia (etap 4, KU2): kuchenka, stół i piekarnik (KU3) otwierają arkusz „Kuchnia” (przepisy, gotowanie).
     play("klik", { volume: 0.4, pitch: 0.9 });
     kitchenSheets.kitchen();
   } else if (object.kind === "armchair") {
@@ -1130,6 +1130,8 @@ const sheets = createSheets({
   move: (areaId, index) => startMove(areaId, index),
   // Analiza 12, R1: przycisk „Zadanie” w Stolarni — okno „Powiększ” (ui/expansion.js).
   expansion: (options) => expansionSheets.open(options),
+  // Etap 4 (KU3): lista „Przepisy do kuchni” w sklepach (ui/kitchen.js).
+  recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
   onSleep: () => goToSleep(),
   friends: () => friendSheets.book(),
   go(place) {
@@ -1181,7 +1183,15 @@ const treeSheets = createTreeSheets({
 });
 
 // Kuźnia Kozy Bogny i gablota na skamieniałości (etap K6) — ui/forge-sheets.js.
-const forgeSheets = createForgeSheets({ sheets, state: () => state, items, toast, play, refresh });
+const forgeSheets = createForgeSheets({
+  sheets,
+  state: () => state,
+  items,
+  toast,
+  play,
+  refresh,
+  recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
+});
 
 // Kuchnia (etap 4, KU2) — ui/kitchen.js: arkusz „Kuchnia” i Książka kucharska (kuchenka i stół w pokoju Kuchnia).
 const kitchenSheets = createKitchenSheets({ sheets, state: () => state, items, toast, play, refresh });
@@ -1201,6 +1211,7 @@ const friendSheets = createFriendSheets({
   onShop: (shopId) => openShop(shopId),
   onMarket: () => openMarket(),
   onGift: (id) => petalsOver(id),
+  recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
 });
 
 /** Kolorowe płatki nad przyjacielem po prezencie (etap P3): nad postacią na ulicy albo nad Heniem w wodzie. */
