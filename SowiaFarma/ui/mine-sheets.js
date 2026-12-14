@@ -22,7 +22,9 @@ import {
   onlyFor,
 } from "../data/mine.js";
 import {
+  bagMeals,
   canStartRun,
+  chooseMeal,
   choosePlace,
   chooseClass,
   classReady,
@@ -33,11 +35,14 @@ import {
   merchantOffers,
   mineOf,
   owns,
+  packedMeal,
   placeBest,
   placeOpen,
   toggleLook,
 } from "../sim/mine.js";
+import { mealEffectsText } from "../data/recipes.js";
 import { budWorksFor } from "../data/tree.js";
+import { kitchenOpen } from "../sim/kitchen.js";
 import { treeView } from "../sim/tree.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture, svgSpan } from "./sheets.js";
@@ -220,7 +225,8 @@ export function createMineSheets(ctx) {
     if (cls) {
       const loadout = mine.loadouts[cls];
       // Z pąkami Sowiego Drzewka (P8) — tak, jak policzy je wyprawa (`startRun` zapamiętuje drzewko).
-      const stats = heroStats(mine, cls, undefined, [], state.tree?.buds || []);
+      // …i z daniem z Koszyka na drogę (KU4), jeśli jest jeszcze w plecaku.
+      const stats = heroStats(mine, cls, undefined, [], state.tree?.buds || [], packedMeal(state));
       const note = el("p", "farma-note farma-mine-stats");
       note.append(
         `${CLASSES[cls].name}: `,
@@ -254,6 +260,8 @@ export function createMineSheets(ctx) {
         list.append(finishRow(item));
       });
       content.append(list);
+      const basket = mealRow(state);
+      if (basket) content.append(basket);
     }
     content.append(...looks(mine));
     const check = canStartRun(state);
@@ -377,6 +385,102 @@ export function createMineSheets(ctx) {
     });
   }
 
+  /** Bonusy dania na wyprawę dla jego jakości: „Serduszko: +½ serduszka · Szybkość: +6% szybkości”. */
+  const mealBonus = (key) => mealEffectsText(itemInfo(key).recipe.effects, itemInfo(key).quality);
+
+  /**
+   * Koszyk na drogę (etap 4, KU4; Analiza 10, rozdz. 4.6): rząd `[data-mine-meal]` w Przedsionku — ikona dania, nazwa
+   * z bonusami albo podpowiedź, „Wybierz” (`data-mine-change="meal"`). Bez Kuchni i bez dań w plecaku rzędu nie ma.
+   */
+  function mealRow(state) {
+    const meals = bagMeals(state);
+    if (!kitchenOpen(state) && !meals.length) return null;
+    const meal = packedMeal(state);
+    const list = el("ul", "farma-items farma-mine-meal");
+    const item = el("li", "farma-item");
+    item.dataset.mineMeal = meal || "";
+    item.append(
+      meal ? lootPic(meal) : picture(null),
+      el("span", "farma-item-name", meal ? `Koszyk na drogę: ${itemInfo(meal).name}` : "Koszyk na drogę: pusty"),
+      el(
+        "span",
+        "farma-price",
+        meal
+          ? `Sówka zje je przy zejściu — ${mealBonus(meal)}`
+          : meals.length
+            ? "Wybierz danie z plecaka — Sówka zje je przy zejściu i będzie silniejsza do końca wyprawy."
+            : "Ugotuj danie w Kuchni i weź je w plecaku — doda sił na wyprawę.",
+      ),
+    );
+    item.append(button(meal ? "Zmień" : "Wybierz", () => mealPicker(), { data: { mineChange: "meal" } }));
+    list.append(finishRow(item));
+    return list;
+  }
+
+  /** Wybór dania do Koszyka na drogę: dania z plecaka (ikona, nazwa × ile, bonusy), „Weź” / „Wybrane”. */
+  function mealPicker() {
+    const state = ctx.state();
+    const chosen = packedMeal(state);
+    const content = el("div");
+    content.append(
+      el(
+        "p",
+        "farma-note",
+        "Jedno danie na wyprawę: Sówka zje je przy „Schodzę!”, a bonus działa do końca wyprawy (łączy się z Iskierkami i Sowim Drzewkiem).",
+      ),
+    );
+    const list = el("ul", "farma-items");
+    for (const { key, count } of bagMeals(state)) {
+      const item = el("li", `farma-item${key === chosen ? " is-chosen" : ""}`);
+      item.dataset.mealOption = key;
+      item.append(
+        lootPic(key),
+        el("span", "farma-item-name", `${itemInfo(key).name} × ${count}`),
+        el("span", "farma-price", mealBonus(key)),
+      );
+      item.append(
+        button(
+          key === chosen ? "Wybrane" : "Weź",
+          () => {
+            const result = chooseMeal(ctx.state(), key);
+            if (!result.ok) ctx.toast(reasonText(result.reason));
+            ctx.onEquip();
+            lobby();
+          },
+          { disabled: key === chosen, data: { mealPick: key } },
+        ),
+      );
+      list.append(finishRow(item));
+    }
+    if (!list.children.length)
+      list.append(
+        el(
+          "li",
+          "farma-empty",
+          "W plecaku nie ma dań. Ugotuj coś w Kuchni w domu (albo przełóż danie ze skrzyni do plecaka).",
+        ),
+      );
+    content.append(list);
+    return ctx.sheets.show({
+      title: "Koszyk na drogę",
+      content,
+      className: "is-mine-pick",
+      actions: [
+        {
+          label: "Bez dania",
+          data: { mealNone: "1" },
+          onClick: (done) => {
+            chooseMeal(ctx.state(), null);
+            ctx.onEquip();
+            done();
+            lobby();
+          },
+        },
+        { label: "Wróć", primary: true, onClick: (done) => (done(), lobby()) },
+      ],
+    });
+  }
+
   /** Pytanie o powrót na powierzchnię (rozdz. 3.4). */
   function surface() {
     return ctx.sheets.show({
@@ -455,6 +559,12 @@ export function createMineSheets(ctx) {
       list,
       el("p", "farma-note", `Przepędzone ćmy: ${last.moths} · bossy: ${last.bosses} · uratowane kózki: ${last.goats}.`),
     );
+    // Koszyk na drogę (KU4): danie zjedzone na tej wyprawie.
+    if (last.meal && itemInfo(last.meal).recipe) {
+      const meal = el("p", "farma-note", `Danie: ${itemInfo(last.meal).name} — ${mealBonus(last.meal)}.`);
+      meal.dataset.mineResultMeal = last.meal;
+      content.append(meal);
+    }
     return ctx.sheets.show({
       title: "Wynik wyprawy",
       content,
@@ -608,5 +718,5 @@ export function createMineSheets(ctx) {
     });
   }
 
-  return { lobby, pickFor, surface, result, sparks, merchant, puzzle };
+  return { lobby, pickFor, mealPicker, surface, result, sparks, merchant, puzzle };
 }

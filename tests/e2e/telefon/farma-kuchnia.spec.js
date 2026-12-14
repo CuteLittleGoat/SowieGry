@@ -2,7 +2,8 @@
 // zbudowaniu Kuchni rano przychodzi list od Wujka Romana z Zeszytem z przepisami, stuknięcie kuchenki w domu otwiera
 // arkusz „Kuchnia” (karty przepisów, znaczki składników, „Gotuj”, „×5”, „Ile się da”, przełącznik „Najlepsze
 // składniki”, Książka kucharska), składniki idą z plecaka, a czego brak — ze skrzyni, dania lądują w plecaku, Henio
-// je kupuje, a mąka i cukier są w Kozim Sklepiku. Kuchnia zapisuje się w bazie (emulator).
+// je kupuje, a mąka i cukier są w Kozim Sklepiku. Kuchnia zapisuje się w bazie (emulator). KU3 — przepisy w sklepach,
+// piekarnik i garnki; KU4 — Koszyk na drogę (danie z plecaka zjedzone przy zejściu do kopalni).
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
@@ -243,5 +244,80 @@ test("Kuchnia KU3: przepis u Klementyny, piekarnik z Warsztatu (rano w Kuchni, w
   await expect(toastChip("Nowy przepis")).toBeVisible({ timeout: 12000 });
   // Zupa dyniowa, chleb, dwa przepisy z Zeszytu i przepis z kramu.
   expect((await farm(page, () => window.SowiaFarma.kitchen())).recipes.length).toBe(5);
+  expect(errors).toEqual([]);
+});
+
+test("Kuchnia KU4: Koszyk na drogę — danie z plecaka w Przedsionku, zjedzone przy zejściu, więcej serduszek, ikonka na pasku walki, danie w wyniku wyprawy", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    window.SowiaFarma.setDay(31);
+    window.SowiaFarma.setLevel("dom", 2);
+  });
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  // Kuchnia stoi, ale w plecaku nie ma dań — pusty Koszyk z podpowiedzią.
+  const row = sheet.locator("[data-mine-meal]");
+  await expect(row).toContainText("Koszyk na drogę: pusty");
+  await expect(row).toContainText("Ugotuj danie w Kuchni");
+  await farm(page, () => {
+    window.SowiaFarma.give("danie:zupaDyniowa:3", 2);
+    window.SowiaFarma.give("danie:salatkaWiosenna", 1);
+  });
+  await sheet.locator('[data-mine-change="meal"]').click();
+  await expect(sheet.getByRole("heading", { name: "Koszyk na drogę" })).toBeVisible();
+  await expect(sheet.locator("[data-meal-option]")).toHaveCount(2);
+  const soup = sheet.locator('[data-meal-option="danie:zupaDyniowa:3"]');
+  await expect(soup).toContainText("× 2");
+  await expect(soup).toContainText("Serduszko: +1 serduszko");
+  await expect(sheet.locator('[data-meal-option="danie:salatkaWiosenna"]')).toContainText("Szybkość: +6% szybkości");
+  await sheet.locator('[data-meal-pick="danie:zupaDyniowa:3"]').click();
+  await expect(sheet.getByRole("heading", { name: "Przedsionek · poziom 0" })).toBeVisible();
+  await expect(row).toHaveAttribute("data-mine-meal", "danie:zupaDyniowa:3");
+  await expect(row).toContainText("Koszyk na drogę: Zupa dyniowa");
+  await expect(row).toContainText("Sówka zje je przy zejściu");
+  expect((await farm(page, () => window.SowiaFarma.mine())).meal).toBe("danie:zupaDyniowa:3");
+  // Ikonka dania w pasku kopalni dopiero w wyprawie.
+  await expect(page.locator("[data-mine-food]")).toBeHidden();
+
+  // „Schodzę!” — Sówka zjada jedno danie: 6 serduszek Wojowniczki + 1 z dania ★★★.
+  await sheet.locator("[data-mine-go]").click();
+  await farm(page, () => window.SowiaFarma.hold(true));
+  await expect(toastChip("Sówka zjada: Zupa dyniowa")).toBeVisible();
+  const food = page.locator("[data-mine-food]");
+  await expect(food).toBeVisible();
+  await expect(food).toHaveAttribute("data-food", "danie:zupaDyniowa:3");
+  await expect(food.locator("canvas")).toHaveCount(1);
+  await expect(page.locator("[data-mine-hearts]")).toHaveAttribute("aria-label", "Serduszka: 7 z 7");
+  // Ikonka dania na pasku walki (obok mikstur) mieści się na ekranie i ma co najmniej 44 px do stuknięcia.
+  const box = await food.boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  expect(box.width).toBeGreaterThanOrEqual(43.5);
+  await food.click();
+  await expect(toastChip("Danie na wyprawę: Zupa dyniowa")).toBeVisible();
+  expect((await farm(page, () => window.SowiaFarma.state().bag))["danie:zupaDyniowa:3"]).toBe(1);
+
+  // Powrót — w wyniku wyprawy linijka „Danie: …”.
+  await page.locator("[data-mine-up]").click();
+  await sheet.locator("[data-mine-surface]").click();
+  await expect(sheet.getByRole("heading", { name: "Wynik wyprawy" })).toBeVisible();
+  await expect(sheet.locator("[data-mine-result-meal]")).toContainText("Danie: Zupa dyniowa");
+  await expect(sheet.locator("[data-mine-result-meal]")).toContainText("Serduszko: +1 serduszko");
+  await sheet.locator("[data-mine-home]").click();
+  await expect(page.locator("[data-mine-food]")).toBeHidden();
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).adventure?.mine?.last?.meal : null;
+    })
+    .toBe("danie:zupaDyniowa:3");
+  const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
+  expect(saved.bag["danie:zupaDyniowa:3"]).toBe(1);
+  expect(saved.adventure.mine.meal).toBe("danie:zupaDyniowa:3");
   expect(errors).toEqual([]);
 });

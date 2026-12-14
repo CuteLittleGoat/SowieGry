@@ -38,7 +38,7 @@ export const MEAL_EFFECTS = Object.freeze({
   loot: Object.freeze({ name: "Łupy", unit: "percent", values: Object.freeze([0.06, 0.1, 0.15]) }),
   light: Object.freeze({ name: "Sowie oczy", unit: "tiles", values: Object.freeze([1, 1, 2]) }),
   ore: Object.freeze({ name: "Bogata żyła", unit: "chance", values: Object.freeze([0.25, 0.4, 0.6]) }),
-  regen: Object.freeze({ name: "Odpoczynek", unit: "levels", values: Object.freeze([4, 3, 2]) }),
+  regen: Object.freeze({ name: "Odpoczynek", unit: "levels", values: Object.freeze([8, 6, 5]) }),
 });
 export const MEAL_EFFECT_IDS = Object.freeze(Object.keys(MEAL_EFFECTS));
 
@@ -46,7 +46,7 @@ export const MEAL_EFFECT_IDS = Object.freeze(Object.keys(MEAL_EFFECTS));
 export const effectValue = (effect, quality = 1) =>
   MEAL_EFFECTS[effect]?.values[Math.max(1, Math.min(3, quality || 1)) - 1] ?? 0;
 
-/** Opis bonusu dla gracza: „+½ serduszka”, „+10% szybkości”, „½ serduszka co 3 poziomy”… */
+/** Opis bonusu dla gracza: „+½ serduszka”, „+10% szybkości”, „½ serduszka co 6 poziomów”… */
 export function effectText(effect, quality = 1) {
   const value = effectValue(effect, quality);
   switch (effect) {
@@ -67,11 +67,15 @@ export function effectText(effect, quality = 1) {
     case "ore":
       return `${Math.round(value * 100)}% szans na +1 rudy z kamienia`;
     case "regen":
-      return `½ serduszka co ${value} poziomy`;
+      return `½ serduszka co ${value} ${value >= 2 && value <= 4 ? "poziomy" : "poziomów"}`;
     default:
       return "";
   }
 }
+
+/** Opis wszystkich bonusów dania na wyprawę: „Serduszko: +½ serduszka · Szybkość: +6% szybkości”. */
+export const mealEffectsText = (effects, quality = 1) =>
+  effects.map((effect) => `${MEAL_EFFECTS[effect].name}: ${effectText(effect, quality)}`).join(" · ");
 
 // Grupy przepisów w arkuszu kuchni i w Książce kucharskiej (kolejność grup).
 export const RECIPE_GROUPS = Object.freeze({

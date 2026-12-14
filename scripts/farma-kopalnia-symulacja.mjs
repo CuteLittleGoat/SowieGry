@@ -9,13 +9,18 @@
 // przyjaźnie na 10 kwiatków i wszystkie pąki) — porównanie z wynikiem bez drzewka (cel: ≈ jeden–dwa poziomy
 // ekwipunku z Kuźni, nie więcej):
 //   node scripts/farma-kopalnia-symulacja.mjs 30 6 drzewko
+// Trzeci argument `danie` (etap 4, KU4, Analiza 10, rozdz. 9): przed każdą wyprawą Sówka bierze w Koszyku na drogę
+// danie ★★★ (domyślnie Zupę dyniową — +1 serduszko; inne: `danie:<przepis>`, np. `danie:gulaszGornika`) — porównanie
+// z wynikiem bez dania (cel: mniej niż jeden poziom broni z Kuźni, ok. 0,5–1 poziomu kopalni głębiej):
+//   node scripts/farma-kopalnia-symulacja.mjs 30 6 danie:plackiZiemniaczane
 import { MINE_ITEMS } from "../SowiaFarma/data/items.js";
+import { dishKey, recipeById } from "../SowiaFarma/data/recipes.js";
 import { PEOPLE_IDS, PETALS_PER_FLOWER } from "../SowiaFarma/data/friends.js";
 import { CLASSES, CLASS_IDS, GEAR, classKey } from "../SowiaFarma/data/mine.js";
 import { BUDS, BUD_IDS } from "../SowiaFarma/data/tree.js";
 import { befriend } from "../SowiaFarma/sim/friends.js";
 import { botRun } from "../SowiaFarma/sim/mine-bot.js";
-import { equip, mineOf } from "../SowiaFarma/sim/mine.js";
+import { chooseMeal, equip, mineOf } from "../SowiaFarma/sim/mine.js";
 import { openBud } from "../SowiaFarma/sim/tree.js";
 import { simulate } from "../SowiaFarma/sim/bot.js";
 import { defaultState } from "../SowiaFarma/state.js";
@@ -23,6 +28,9 @@ import { defaultState } from "../SowiaFarma/state.js";
 const days = Number(process.argv[2] || 30);
 const farms = Number(process.argv[3] || 6);
 const withTree = process.argv[4] === "drzewko";
+const mealArg = /^danie(?::(\w+))?$/.exec(process.argv[4] || "");
+const meal = mealArg ? dishKey(mealArg[1] || "zupaDyniowa", 3) : null;
+if (mealArg && !recipeById(mealArg[1] || "zupaDyniowa")) throw new Error(`nie ma przepisu ${mealArg[1]}`);
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 
 /** Całe Sowie Drzewko: wszystkie przyjaźnie na 10 kwiatków (85 listków) i wszystkie pąki (62 listki). */
@@ -83,6 +91,11 @@ for (const cls of CLASS_IDS) {
       mine.stash["mikstura:herbatka"] = 3;
       equip(state, cls, "pas", "mikstura:herbatka", 0);
       forgeMoney += 180;
+      // Koszyk na drogę (KU4): jedno danie ★★★ na każdą wyprawę.
+      if (meal) {
+        state.bag[meal] = (state.bag[meal] || 0) + 1;
+        chooseMeal(state, meal);
+      }
       const result = botRun(state, cls);
       if (result) depths.push(result.deepest);
       for (const [key, amount] of Object.entries(state.bag)) {
@@ -108,7 +121,7 @@ for (const cls of CLASS_IDS) {
     );
   }
   console.log(
-    `== ${cls}${withTree ? " (z całym drzewkiem)" : ""}: najgłębiej (mediana) ${median(deepest)}, wyprawa (mediana) ${median(depths)}, ` +
+    `== ${cls}${withTree ? " (z całym drzewkiem)" : ""}${meal ? ` (z daniem ${meal})` : ""}: najgłębiej (mediana) ${median(deepest)}, wyprawa (mediana) ${median(depths)}, ` +
       `strefa Grzybowa: ${reachedGrzybowa}/${farms}, udział kopalni w dochodzie (mediana) ${Math.round(median(shares) * 100)}% ` +
       `(same Dziupaki z kopalni ${Math.round(median(coinShares) * 100)}%)`,
   );

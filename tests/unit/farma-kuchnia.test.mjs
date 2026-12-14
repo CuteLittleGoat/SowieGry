@@ -128,7 +128,8 @@ test("KU1 bonusy: 9 rodzajów, rosną z jakością, przy ★★★ nie mocniejsz
   assert.equal(effectText("hp", 1), "+½ serduszka");
   assert.equal(effectText("hp", 3), "+1 serduszko");
   assert.equal(effectText("speed", 2), "+10% szybkości");
-  assert.equal(effectText("regen", 1), "½ serduszka co 4 poziomy");
+  assert.equal(effectText("regen", 1), "½ serduszka co 8 poziomów");
+  assert.equal(effectText("regen", 3), "½ serduszka co 5 poziomów");
 });
 
 test("KU1 przedmioty: dania z jakością w kluczu, mąka i cukier, grupy plecaka „Dania” i „Do kuchni”", () => {

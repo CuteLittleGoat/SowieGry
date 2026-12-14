@@ -1195,7 +1195,23 @@ button.farma-chip {
   font-size: 13px;
 }
 
+/* Koszyk na drogę (KU4): ikonka zjedzonego dania na pasku walki — w kolumnie umiejętności, z lewej strony (wygląd
+   jak mikstura, 56 × 56 px). W nagłówku zasłaniałaby serduszka na małych telefonach. */
+.farma-mine-food {
+  grid-row: 1;
+  grid-column: 4;
+  justify-self: start;
+  width: 56px;
+  padding: 0;
+}
+
+.farma-mine-food[hidden] {
+  display: none;
+}
+
 .farma-mine-ability {
+  grid-row: 1;
+  grid-column: 4;
   justify-self: end;
   width: 64px;
   height: 64px;

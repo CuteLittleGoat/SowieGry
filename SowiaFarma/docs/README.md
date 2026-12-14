@@ -279,7 +279,8 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
   przycisk **umiejętności** — Huragan skrzydeł (Wojowniczka: cios dookoła), Gwiezdny deszcz (Czarodziejka: gwiazdki we
   wszystkie ćmy w pobliżu), Nosek do skarbów (Poszukiwaczka: raz na poziom pokazuje drabinę i skrzynki). Pierścień
   wokół przycisku pokazuje, kiedy umiejętność znowu będzie gotowa. Na komputerze: 1–3 — mikstury, Q — umiejętność,
-  Spacja — atak na najbliższą ćmę.
+  Spacja — atak na najbliższą ćmę. Gdy Sówka zjadła danie z Koszyka na drogę, obok mikstur jest jego obrazek
+  (rozdział „Kuchnia”).
 - **Kamień** stuknij kilka razy — Sówka rozbija go kilofem (widać pęknięcia), a komunikat mówi, co wypadło.
   **Skrzynkę** stuknij raz — otwiera się. Grzyb zbierzesz, gdy Sówka na nim wyląduje.
 - Potem **drabina w dół** — każdy poziom jest inny, a kopalnia nie ma dna. Co 10 poziomów zmienia się okolica
@@ -712,8 +713,31 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 - **Miedziane garnki** wykuje Bogna w **Kuźni** (2500 Dziupaków i 8 rud miedzi) — od razu wiszą nad kuchenką,
   a dania wychodzą lepsze (jakość zaokrąglana w górę, np. z plonów ★ i ★★ wyjdzie ★★).
 - Dania sprzedasz **Heniowi na targu** („Sprzedaj 1”) — „Sprzedaj wszystkie plony” ich nie rusza. Są też dobrym
-  prezentem dla przyjaciół — każdy lubi dania, a niektórzy mają ulubione. Każde danie ma swój bonus na wyprawę (np. „+½ serduszka”) — zabieranie dań na wyprawy
-  przyjdzie w kolejnej części.
+  prezentem dla przyjaciół — każdy lubi dania, a niektórzy mają ulubione.
+- Każde danie ma swój **bonus na wyprawę** (np. „+½ serduszka”) — weź je do kopalni w **Koszyku na drogę**.
+
+### Koszyk na drogę
+
+- W **Przedsionku kopalni** (Skrzynia górnicza), pod ekwipunkiem, jest rząd **„Koszyk na drogę”**. Stuknij
+  **„Wybierz”** — zobaczysz dania z plecaka i bonus każdego z nich. Stuknij **„Weź”** przy daniu (albo „Bez dania”).
+- Sówka **zjada danie przy „Schodzę!”** (jedno z plecaka) i jest silniejsza **do końca tej wyprawy** — także gdy
+  zemdleje, aż do powrotu. Jedno danie na wyprawę. Jeśli masz więcej takich dań, Koszyk pamięta wybór na następny raz.
+- W kopalni na dolnym pasku walki, obok mikstur, widać **obrazek zjedzonego dania** — stuknij go, a gra przypomni,
+  co daje. W wyniku wyprawy jest linijka „Danie: …”.
+- Bonusy są małe (mniejsze niż Iskierki) i łączą się z Iskierkami i Sowim Drzewkiem. Lepsza jakość dania — większy
+  bonus:
+
+| Bonus                                      | ★             | ★★            | ★★★           |
+| ------------------------------------------ | ------------- | ------------- | ------------- |
+| Serduszko — więcej zdrowia                 | +½ serduszka  | +½ serduszka  | +1 serduszko  |
+| Szybkość — szybszy lot                     | +6%           | +10%          | +15%          |
+| Siła — mocniejsze ciosy                    | +6%           | +10%          | +15%          |
+| Odnowienie — umiejętność szybciej gotowa   | 6%            | 10%           | 15%           |
+| Skrzynki — częściej skrzynki               | +6%           | +10%          | +15%          |
+| Łupy — więcej łupów                        | +6%           | +10%          | +15%          |
+| Sowie oczy — widać dalej                   | +1 kafelek    | +1 kafelek    | +2 kafelki    |
+| Bogata żyła — szansa na +1 rudy z kamienia | 25%           | 40%           | 60%           |
+| Odpoczynek — ½ serduszka przy zejściu      | co 8 poziomów | co 6 poziomów | co 5 poziomów |
 
 ## Plecak i skrzynia
 

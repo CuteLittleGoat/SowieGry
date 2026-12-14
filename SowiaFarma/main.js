@@ -91,6 +91,7 @@ import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
+import { mealEffectsText } from "./data/recipes.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN } from "./data/town.js";
@@ -184,6 +185,7 @@ const previewNote = root.querySelector("[data-preview]");
 const mineHud = root.querySelector("[data-mine-hud]");
 const mineUpButton = root.querySelector("[data-mine-up]");
 const mineHeartsNode = root.querySelector("[data-mine-hearts]");
+const mineFoodButton = root.querySelector("[data-mine-food]");
 const mineLevelNode = root.querySelector("[data-mine-level] span");
 const mineLootNode = root.querySelector("[data-mine-loot]");
 // Rysowane ikonki nagłówka (etap P9 — bez emoji): mapa i klejnot łupów (liczba łupów w `b`).
@@ -1451,6 +1453,8 @@ function mineStart(cls) {
   // Wagonik-rakieta (K8, tylko wygląd): Sówka zjeżdża z góry na miejsce startu.
   if (rocket) ride = { t: 0, landed: false };
   if (result.run.helper) toast("Kózka-górniczka idzie z Tobą! Gdy Sówka zemdleje, wyniesie więcej łupów.");
+  // Koszyk na drogę (KU4): Sówka zjadła danie przy zejściu.
+  if (result.run.meal) toast(`Sówka zjada: ${mealLine(result.run.meal)}.`);
 }
 
 /** Koniec wyprawy: łupy do plecaka (pełny — do skrzyni), zapis, farma i arkusz wyniku. */
@@ -1542,6 +1546,8 @@ function mineAct(spot, foe, boss) {
     else {
       const result = descend(state);
       for (const key of result.decor || []) decorToast(key, "Rekord głębokości! ");
+      // Koszyk na drogę (KU4) — „odpoczynek”: ½ serduszka co kilka poziomów.
+      if (result.rest) toast("Odpoczynek po daniu: +½ serduszka.");
       play("drabina", { volume: 0.45 });
       save({ immediate: true });
       showLevel();
@@ -1629,6 +1635,11 @@ function eventAct(kind) {
     else mineSheets.puzzle();
   }
 }
+
+mineFoodButton.addEventListener("click", () => {
+  const meal = mineOf(state).run?.meal;
+  if (meal) toast(`Danie na wyprawę: ${mealLine(meal)} — do końca wyprawy.`);
+});
 
 mineUpButton.addEventListener("click", () => {
   if (sheets.isOpen() || paused()) return;
@@ -2042,7 +2053,16 @@ function refreshMineBar() {
   );
 }
 
-/** Pasek kopalni w nagłówku: poziom, serduszka i łupy wyprawy. */
+// Ikonka dania na pasku walki (KU4) — jak ikony paska narzędzi.
+const FOOD_PX = ICON_PX;
+
+/** Opis dania na wyprawę: „Zupa dyniowa ★★ — Serduszko: +½ serduszka”. */
+function mealLine(key) {
+  const info = itemInfo(key);
+  return `${info.name} — ${mealEffectsText(info.recipe?.effects || [], info.quality)}`;
+}
+
+/** Pasek kopalni w nagłówku: poziom, serduszka i łupy wyprawy; na pasku walki — danie z Koszyka na drogę (KU4). */
 function refreshMineHud() {
   root.dataset.scene = inMine() ? "kopalnia" : "";
   mineHud.hidden = !inMine();
@@ -2062,6 +2082,19 @@ function refreshMineHud() {
     mineHeartsNode.innerHTML = run ? heartsRow(run.hp, { max: stats.maxHp, label: `Serduszka: ${now} z ${full}` }) : "";
   }
   mineHeartsNode.setAttribute("aria-label", run ? `Serduszka: ${now} z ${full}` : "Serduszka");
+  // Koszyk na drogę (KU4): ikonka dania zjedzonego przy zejściu na pasku walki (stuknięcie — opis bonusów).
+  const meal = run?.meal || "";
+  if (mineFoodButton.dataset.food !== meal) {
+    mineFoodButton.dataset.food = meal;
+    mineFoodButton.replaceChildren(
+      ...(meal ? [iconElement(items.canvasFor(meal, FOOD_PX * iconRatio()), FOOD_PX)] : []),
+    );
+    mineFoodButton.setAttribute(
+      "aria-label",
+      meal ? `Danie na wyprawę: ${itemInfo(meal).name}` : "Danie z Koszyka na drogę",
+    );
+  }
+  mineFoodButton.hidden = !meal;
   const loot = run ? lootTotals(state) : {};
   const count = Object.entries(loot).reduce((sum, [key, value]) => sum + (key === "dziupaki" ? 0 : value), 0);
   mineLootCount.textContent = String(count);

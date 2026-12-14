@@ -57,8 +57,10 @@ import {
   zoneOf,
 } from "../data/mine.js";
 import { plantById } from "../data/plants.js";
+import { itemInfo } from "../data/items.js";
+import { MEAL_EFFECT_IDS, RECIPE_IDS, effectValue } from "../data/recipes.js";
 import { BUDS, budWorksFor, treeBoosts } from "../data/tree.js";
-import { deliver } from "./bag.js";
+import { countOf, deliver, takeFrom } from "./bag.js";
 import { awardDecor, awardDepthDecor, mineOpen, rank } from "./economy.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
@@ -106,6 +108,8 @@ export function defaultMine() {
     // Wygląd z Sowiego Butiku (K8): kupione (`looks`) i zdjęte w Przedsionku (`looksOff`).
     looks: [],
     looksOff: [],
+    // Koszyk na drogę (etap 4, KU4): danie z plecaka wybrane na następną wyprawę (klucz `danie:…`) albo null.
+    meal: null,
     run: null,
     last: null,
   };
@@ -173,6 +177,8 @@ function normalizeRun(raw) {
     helper: Boolean(raw.helper),
     place: playable(raw.place) ? raw.place : "kopalnia",
     day: count(raw.day),
+    // Koszyk na drogę (KU4): danie zjedzone przy zejściu — działa do końca wyprawy.
+    meal: isMealKey(raw.meal) ? raw.meal : null,
   };
 }
 
@@ -217,6 +223,7 @@ export function normalizeMine(raw) {
     places: normalizePlaces(raw.places),
     looks: strings(raw.looks).filter((id) => LOOKS[id]),
     looksOff: strings(raw.looksOff).filter((id) => LOOKS[id]),
+    meal: isMealKey(raw.meal) ? raw.meal : null,
     run: normalizeRun(raw.run),
     last: isObject(raw.last) ? raw.last : null,
   };
@@ -403,13 +410,70 @@ export function choosePlace(state, id) {
   return { ok: true };
 }
 
+// ---------- Koszyk na drogę (etap 4, KU4; Analiza 10, rozdz. 4.6) ----------
+
+/** Czy klucz to danie z kuchni (znany przepis w katalogu). */
+export const isMealKey = (key) => typeof key === "string" && key.startsWith("danie:") && Boolean(itemInfo(key).recipe);
+
+/**
+ * Bonusy dania `key` na wyprawie (wartości z data/recipes.js dla jego jakości): { hp (połówki serduszka), speed, damage,
+ * cooldown, chest, loot (ułamki), light (kafelki), ore (szansa na +1 rudy), regen (½ serduszka co tyle poziomów; 0 —
+ * brak) }. Bez dania — same zera.
+ */
+export function mealBoosts(key) {
+  const result = Object.fromEntries(MEAL_EFFECT_IDS.map((id) => [id, 0]));
+  if (!isMealKey(key)) return result;
+  const info = itemInfo(key);
+  for (const effect of info.recipe.effects) result[effect] += effectValue(effect, info.quality);
+  return result;
+}
+
+/**
+ * Wybór dania do Koszyka na drogę w Przedsionku (`key` — danie z plecaka; null — bez dania). Danie zostaje
+ * w plecaku do „Schodzę!”. → { ok, meal } albo { ok: false, reason }.
+ */
+export function chooseMeal(state, key) {
+  const mine = mineOf(state);
+  if (key === null) {
+    mine.meal = null;
+    return { ok: true, meal: null };
+  }
+  if (!isMealKey(key)) return { ok: false, reason: "zablokowane" };
+  if (countOf(state.bag, key) < 1) return { ok: false, reason: "brak-przedmiotu" };
+  mine.meal = key;
+  return { ok: true, meal: key };
+}
+
+/**
+ * Dania w plecaku do Koszyka na drogę: [{ key, count }] w kolejności przepisów z katalogu, przy tym samym przepisie
+ * najpierw lepsza jakość.
+ */
+export function bagMeals(state) {
+  const order = (key) => {
+    const info = itemInfo(key);
+    return RECIPE_IDS.indexOf(info.recipe.id) * 10 - info.quality;
+  };
+  return Object.entries(state.bag || {})
+    .filter(([key, count]) => isMealKey(key) && count > 0)
+    .sort((a, b) => order(a[0]) - order(b[0]))
+    .map(([key, count]) => ({ key, count }));
+}
+
+/** Danie w Koszyku na drogę, jeśli jest jeszcze w plecaku (inaczej null). */
+export const packedMeal = (state) => {
+  const meal = mineOf(state).meal;
+  return meal && countOf(state.bag, meal) > 0 ? meal : null;
+};
+
 /**
  * Cechy Sówki w wyprawie: klasa + założone rzeczy (tylko te, które Sówka ma i których klasa może używać — inaczej
  * broń startowa) + Iskierki + pąki Sowiego Drzewka (`buds` — od P7; działają tylko te ogólne i z konaru tej klasy).
  * Zdrowie w połówkach serduszka.
  */
-export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], buds = []) {
+export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], buds = [], meal = null) {
   const klass = CLASSES[cls];
+  // Koszyk na drogę (KU4): danie zjedzone przy zejściu — małe bonusy, łączą się z Iskierkami i drzewkiem.
+  const food = mealBoosts(meal);
   const pick = (slot) => {
     const id = loadout?.[slot];
     return id && GEAR[id]?.slot === slot && canUse(cls, id) && owns(mine, id) ? GEAR[id] : null;
@@ -429,9 +493,10 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
   return {
     cls,
     weapon: weapon.id,
-    maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2 + tree.hp,
+    maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2 + tree.hp + food.hp,
     // Kowadełko (nagroda Bogny, P4b-2): +1 do obrażeń po wszystkich mnożnikach.
-    damage: power * klass.damage * (has("sila") ? 1.2 : 1) * (1 + tree.damage) + (amulet.damage || 0),
+    damage:
+      power * klass.damage * (has("sila") ? 1.2 : 1) * (1 + tree.damage) * (1 + food.damage) + (amulet.damage || 0),
     range:
       (weapon.range || 1) +
       (has("armata") && weapon.kind === "armatka" ? 1 : 0) +
@@ -443,11 +508,11 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
     pierce: Math.max(weapon.pierce || 1, has("pyl") && weapon.kind === "pyl" ? 2 : 1),
     block: hand.block || 0,
     stars: (ABILITIES["gwiezdny-deszcz"].stars || 6) + (hand.stars || 0) + tree.stars,
-    cooldown: (1 - (outfit.cooldown || 0)) * (has("odnowienie") ? 0.8 : 1) * (1 - tree.cooldown),
-    loot: klass.loot + (outfit.loot || 0) + tree.loot,
-    chest: klass.chest + (has("skrzynki") ? 0.25 : 0) + tree.chest,
-    light: 3 + (weapon.light || 0) + (hand.light || 0) + (has("oczy") ? 2 : 0),
-    speed: 1 + (amulet.speed || 0) + (has("skrzydla") ? 0.2 : 0) + tree.speed,
+    cooldown: (1 - (outfit.cooldown || 0)) * (has("odnowienie") ? 0.8 : 1) * (1 - tree.cooldown) * (1 - food.cooldown),
+    loot: klass.loot + (outfit.loot || 0) + tree.loot + food.loot,
+    chest: klass.chest + (has("skrzynki") ? 0.25 : 0) + tree.chest + food.chest,
+    light: 3 + (weapon.light || 0) + (hand.light || 0) + (has("oczy") ? 2 : 0) + food.light,
+    speed: 1 + (amulet.speed || 0) + (has("skrzydla") ? 0.2 : 0) + tree.speed + food.speed,
     noSleep: Boolean(amulet.noSleep),
     goat: (amulet.goat || 0) + tree.goat,
     compass: Boolean(hand.compass),
@@ -466,6 +531,10 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
     // Deszczyk (Sowa-Ogrodniczka-Ninja): sekundy snu przeciwników (+2 z Iskierką „Ulewa”).
     sleep: (ABILITIES.deszczyk.sleep || 4) + (has("ulewa") ? 2 : 0),
     premium: Boolean(klass.premium),
+    // Koszyk na drogę (KU4): danie, szansa na +1 rudy z kamienia, ½ serduszka co `regen` poziomów (0 — brak).
+    meal: isMealKey(meal) ? meal : null,
+    oreChance: food.ore,
+    regen: food.regen,
   };
 }
 
@@ -506,7 +575,12 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
   mine.loadouts[cls] = loadout;
   // Sowie Drzewko (P7): pąki działają do końca wyprawy w takim ustawieniu, w jakim były przy zejściu.
   const buds = runBuds(state, cls);
-  const stats = heroStats(mine, cls, loadout, [], buds);
+  // Koszyk na drogę (KU4): Sówka zjada wybrane danie przy zejściu (jedno z plecaka) — działa do końca wyprawy. Gdy
+  // w plecaku nie ma już takiego dania, wybór znika.
+  const meal = packedMeal(state);
+  if (meal) takeFrom(state.bag, meal, 1);
+  if (!packedMeal(state)) mine.meal = null;
+  const stats = heroStats(mine, cls, loadout, [], buds, meal);
   const weapon = GEAR[loadout.bron];
   if (weapon?.premium === "runs") {
     mine.premium[weapon.id] -= 1;
@@ -542,6 +616,7 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
     helper,
     day: state.day,
     tree: buds,
+    meal,
   });
   const level = descend(state).level;
   return { ok: true, run: mine.run, level };
@@ -556,7 +631,7 @@ export function runStats(state) {
   const view = premium
     ? { ...mine, premium: { ...mine.premium, [premium]: Math.max(1, mine.premium[premium] || 0) } }
     : mine;
-  return heroStats(view, run.cls, run.loadout, run.sparks, run.tree);
+  return heroStats(view, run.cls, run.loadout, run.sparks, run.tree, run.meal);
 }
 
 // Przy tylu uderzeniach / rzutach Packą albo Kapciem gra raz mówi „zostały …” (bez okienek).
@@ -643,7 +718,16 @@ export function descend(state) {
   const run = mine.run;
   if (!run) return { ok: false, reason: "brak-wyprawy" };
   const skip = run.event?.kind === "tunel" ? EVENTS.tunel.skip : 1;
+  const before = run.level;
   run.level += run.level === 0 ? 1 : skip;
+  // Koszyk na drogę (KU4) — „odpoczynek”: ½ serduszka przy zejściu na co N-ty poziom (bez pierwszego zejścia).
+  const every = before > 0 ? runStats(state).regen : 0;
+  let rest = 0;
+  if (every && Math.floor(run.level / every) > Math.floor(before / every)) {
+    const max = runStats(state).maxHp;
+    rest = Math.min(1, Math.max(0, max - run.hp));
+    run.hp += rest;
+  }
   run.deepest = Math.max(run.deepest, run.level);
   let decor = [];
   if (run.place && run.place !== "kopalnia") {
@@ -661,7 +745,7 @@ export function descend(state) {
   run.offer = null;
   // Szansa na skrzynkę ustalona przy wejściu (Iskierka wybrana na tym poziomie nie zmienia już jego układu).
   run.chest = runStats(state).chest;
-  return { ok: true, level: run.level, event: run.event, decor };
+  return { ok: true, level: run.level, event: run.event, decor, rest };
 }
 
 // ---------- Generator poziomu ----------
@@ -1148,8 +1232,16 @@ export function breakRock(state, index) {
     PICK_LUCK[pick] > 0 &&
     /^(ruda|krysztal):/.test(info.drop || "") &&
     createRng(`${level.key}:kilof:${index}`).chance(PICK_LUCK[pick]);
+  // Koszyk na drogę (KU4) — „bogata żyła”: szansa na +1 rudy (osobne ziarno — reszta łupów bez zmian).
+  const rich =
+    stats.oreChance > 0 &&
+    (info.drop || "").startsWith("ruda:") &&
+    createRng(`${level.key}:danie:${index}`).chance(stats.oreChance);
   if (info.drop)
-    drops.push([info.drop, 1 + deep + (info.drop.startsWith("ruda:") ? stats.oreBonus : 0) + (lucky ? 1 : 0)]);
+    drops.push([
+      info.drop,
+      1 + deep + (info.drop.startsWith("ruda:") ? stats.oreBonus : 0) + (lucky ? 1 : 0) + (rich ? 1 : 0),
+    ]);
   else drops.push(...plainDrops(rng, state, run, level));
   if (level.dark) for (const drop of drops) if (!drop[0].startsWith("skamienialosc:")) drop[1] *= 2;
   grant(state, run, drops);
@@ -1541,6 +1633,7 @@ export function finishRun(state, { reason = "surface", cozy = false } = {}) {
     money,
     gear: [...run.gear],
     fossils: [...run.fossils],
+    meal: run.meal || null,
     day: state.day,
     seen: false,
   };

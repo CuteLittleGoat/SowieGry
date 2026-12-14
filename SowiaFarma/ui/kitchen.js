@@ -7,7 +7,7 @@
 import { dziupaki, plural, reasonText } from "../config.js";
 import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
-import { MEAL_EFFECTS, RECIPES, RECIPE_GROUPS, dishKey, effectText } from "../data/recipes.js";
+import { MEAL_EFFECTS, RECIPES, RECIPE_GROUPS, dishKey, mealEffectsText } from "../data/recipes.js";
 import { VISITORS } from "../data/visitors.js";
 import { sellPrice } from "../sim/economy.js";
 import {
@@ -127,9 +127,7 @@ export function createKitchenSheets(ctx) {
     const name = el("span", "farma-item-name", `${entry.name}${plan.ok ? ` ${stars(quality)}` : ""}`);
     const chips = el("div", "farma-ingredients");
     for (const [selector, need] of Object.entries(entry.items)) chips.append(chip(state, selector, need));
-    const effects = entry.effects
-      .map((effect) => `${MEAL_EFFECTS[effect].name}: ${effectText(effect, quality)}`)
-      .join(" · ");
+    const effects = mealEffectsText(entry.effects, quality);
     const price = sellPrice(state, dishKey(entry.id, quality), "targ");
     text.append(
       name,

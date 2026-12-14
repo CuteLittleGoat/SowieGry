@@ -54,6 +54,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | KU1    | Kuchnia — logika (etap 4, Analiza 10): katalog 28 przepisów i 9 bonusów na wyprawę (`data/recipes.js`), mąka i cukier, dania z jakością (`danie:<id>`, `danie:<id>:2`, `danie:<id>:3`), gotowanie (`sim/kitchen.js` — plecak, potem skrzynia, „Najlepsze składniki”, piekarnik, miedziane garnki), sprzedaż dań u Henia i w skrzynce, prezent „danie” i ulubione dania, przepisy w sklepach i na kramach, Zeszyt od Wujka, zapis `kitchen` — bez zmian na ekranie (rozdz. 9zs) | ✅ 2026-12-14                           |
 | KU2    | Kuchnia w grze (etap 4, Analiza 10): list od Wujka Romana z Zeszytem z przepisami (rano po zbudowaniu Kuchni), stuknięcie kuchenki albo stołu — arkusz „Kuchnia” (`ui/kitchen.js`: karty przepisów, znaczki składników, „Gotuj” / „×5” / „Ile się da”, „Najlepsze składniki”, Książka kucharska), 28 ikon dań oraz mąki i cukru (`render/art/dishes.js`), mąka i cukier w Kozim Sklepiku (grupa „Do kuchni”), dania u Henia na targu (rozdz. 9zt)                              | ✅ 2026-12-14                           |
 | KU3    | Kuchnia — sklepy i sprzęt (etap 4, Analiza 10): lista „Przepisy do kuchni” w sklepach mieszkańców, u Henia, Flory, w Kuźni i na kramach gości (`recipeShop`), piekarnik z Warsztatu Pójdźki (rano w Kuchni obok kuchenki, wypieki), miedziane garnki z Kuźni Bogny (od razu, jakość dania w górę), rysunki sprzętu (rozdz. 9zu)                                                                                                                                                | ✅ 2026-12-14                           |
+| KU4    | Kuchnia — Koszyk na drogę (etap 4, Analiza 10): w Przedsionku kopalni rząd „Koszyk na drogę” i wybór dania z plecaka (`ui/mine-sheets.js`), Sówka zjada danie przy „Schodzę!”, 9 bonusów w `heroStats` (z odpoczynkiem i bogatą żyłą), ikonka dania na pasku walki, „Danie: …” w wyniku wyprawy, tryb `danie` symulatora kopalni (rozdz. 9zv)                                                                                                                                  | ✅ 2026-12-14                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -117,7 +118,7 @@ SowiaFarma/
   sim/friends.js        przyjaźnie (P1–P4c, P4b-1, P4b-2a–c): płatki i kwiatki, rozmowa, prezent, urodziny, nagrody (listy, zniżki, prośby, odwiedziny na farmie, kózka-pomocnica, wózek, Kowadełko, ozdoby i dzwoneczki, rośliny od Henia i Flory), spadek bez prezentów, kto stoi na ulicy, dymek dnia
   world/mine-scene.js   sceny kopalni (K3): Przedsionek i poziom wyprawy na mapie kafelków, co jest na kafelku, ćmy przy palcu
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
-  ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
+  ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, Koszyk na drogę — KU4, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
   ui/forge-sheets.js    arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (K6)
   ui/kitchen.js         arkusze Kuchni (KU2): „Kuchnia” (karty przepisów, gotowanie), Książka kucharska; przepisy w sklepach (KU3)
   ui/expansion.js       okno „Powiększ” (R1): pole i ogród, karta zadania Bartka z „Oddaj”, „Zamów u Bartka”
@@ -154,7 +155,7 @@ SowiaFarma/
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
-scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1)
+scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1; tryby `drzewko` — P7, `danie` — KU4)
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
@@ -1711,7 +1712,8 @@ choices } | null, cleared: { rocks: [], foes: [], chests: [], pickups: [] }, loa
   u Czarodziejki), rzecz musi być (`brak-przedmiotu`); `id = null` zdejmuje (broń → startowa).
 - `chooseClass(state, cls)` → `{ ok, outfit }` (strój klasy — K3 rysuje go od razu na Sówce).
 - `packaPower(mine, cls)` = najlepsza moc zwykłej broni tej klasy w Skrzyni (`forgedPower`, min. 1) × 3 (rozdz. 9k).
-- `heroStats(mine, cls, loadout, sparks, buds)` (`buds` — pąki Sowiego Drzewka, od P7 — rozdz. 9zh.3) → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
+- `heroStats(mine, cls, loadout, sparks, buds, meal)` (`buds` — pąki Sowiego Drzewka, od P7 — rozdz. 9zh.3; `meal`
+  — danie z Koszyka na drogę, od KU4 — rozdz. 9zv.1) → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
 × mnożnik klasy × (Siła ? 1,2 : 1), range, pull (Długi bicz → 4), pierce, block, stars (6 + Księga), cooldown: (1 −
 strój) × (Świeży oddech ? 0,8 : 1), loot: mnożnik klasy + kamizelka, chest: mnożnik klasy + (Szczęście ? 0,25 : 0),
 light: 3 + broń + druga ręka + (Sowie oczy ? 2 : 0), speed: 1 + Piórko + (Lekkie skrzydła ? 0,2 : 0), noSleep, goat,
@@ -6488,12 +6490,15 @@ sprzedaż u Henia, na prezenty i (od KU4) do „Koszyka na drogę” w kopalni.
   "half" — połówki serduszka) [1, 1, 2]; `speed` „Szybkość”, `damage` „Siła”, `cooldown` „Odnowienie”, `chest`
   „Skrzynki”, `loot` „Łupy” ("percent") [0,06, 0,1, 0,15]; `light` „Sowie oczy” ("tiles") [1, 1, 2]; `ore` „Bogata
   żyła” ("chance" — szansa na +1 rudy z kamienia) [0,25, 0,4, 0,6]; `regen` „Odpoczynek” ("levels" — ½ serduszka co
-  tyle poziomów) [4, 3, 2]. `MEAL_EFFECT_IDS` — klucze w tej kolejności. Przy ★★★ żaden bonus nie jest mocniejszy niż
+  tyle poziomów) [8, 6, 5] (od KU4 — po strojeniu symulatorem, rozdz. 9zv.5; pierwotnie [4, 3, 2]). `MEAL_EFFECT_IDS` — klucze w tej kolejności. Przy ★★★ żaden bonus nie jest mocniejszy niż
   jedna Iskierka wyprawy (`SPARKS` w `data/mine.js`; test).
 - **`effectValue(effect, quality)`** — wartość dla jakości 1–3 (poza zakresem — przycięta; nieznany bonus — 0).
   **`effectText(effect, quality)`** — opis bez emoji: „+½ serduszka” / „+1 serduszko”, „+10% szybkości”, „+10% siły”,
   „umiejętność 10% szybciej”, „+10% szans na skrzynki”, „+10% łupów”, „widać o 1 kafelek dalej” / „o 2 kafelki”,
-  „40% szans na +1 rudy z kamienia”, „½ serduszka co 3 poziomy”.
+  „40% szans na +1 rudy z kamienia”, „½ serduszka co 6 poziomów” (2–4 — „poziomy”, inaczej „poziomów”).
+  **`mealEffectsText(effects, quality)`** (KU4) — wszystkie bonusy dania: „Serduszko: +½ serduszka · Szybkość: +6%
+  szybkości” (nazwa z `MEAL_EFFECTS`, dwukropek, `effectText`, łączone „ · ”); używa jej Kuchnia, Przedsionek
+  i pasek kopalni.
 - **`RECIPE_GROUPS`** (kolejność grup w arkuszu): `zupy` „Zupy i sałatki”, `placki` „Placki, chleb i zapiekanki”,
   `ciasta` „Ciasta i słodkości”, `herbatki` „Herbatki i konfitury”, `port` „Przysmaki z portu i z daleka”,
   `gornicze` „Dania górnicze”.
@@ -6838,6 +6843,124 @@ lawendowa), Ola (Ciasteczka waniliowe), Bogna (Gulasz górnika), Kret Wiesław (
   (23, 3) → stuknięcie piekarnika → chleb upieczony; garnki w Kuźni (od razu), przepisy Bogny; przepis na kramie
   gościa.
 
+## 9zv. Kuchnia — Koszyk na drogę (etap KU4 etapu 4, Analiza 10 rozdz. 4.6, 2026-12-14)
+
+Danie z Kuchni pomaga w kopalni: w Przedsionku Sówka wkłada jedno danie z plecaka do „Koszyka na drogę”, zjada je przy
+„Schodzę!” i ma mały bonus do końca tej wyprawy (także po omdleniu — do powrotu). Bonusy dodają się do `heroStats`
+i łączą się z Iskierkami wyprawy i Sowim Drzewkiem; przy ★★★ żaden nie jest mocniejszy niż jedna Iskierka.
+
+### 9zv.1. Logika (`sim/mine.js`)
+
+- Importy: `itemInfo` (data/items.js), `MEAL_EFFECT_IDS`, `RECIPE_IDS`, `effectValue` (data/recipes.js), `countOf`,
+  `takeFrom` (sim/bag.js).
+- Zapis: `defaultMine().meal = null` — klucz dania wybranego na następną wyprawę; `normalizeMine` i `normalizeRun`
+  zostawiają `meal` tylko, gdy `isMealKey` (nieznane danie, plon, liczba → `null`; stary zapis bez pola — `null`).
+  Wyprawa ma własne `run.meal` (danie zjedzone przy zejściu), wynik wyprawy — `last.meal` (`finishRun`).
+- **`isMealKey(key)`** — napis `danie:…` z przepisem w katalogu (`itemInfo(key).recipe`).
+- **`mealBoosts(key)`** → obiekt z 9 kluczami `MEAL_EFFECT_IDS` (zera), do których dodaje się `effectValue(effect,
+quality)` każdego bonusu dania (`itemInfo(key).recipe.effects`, jakość z klucza). Bez dania / nieznane — same zera.
+- **`chooseMeal(state, key)`** — `key === null` → `mine.meal = null` (`{ ok: true, meal: null }`); nie-danie →
+  `{ ok: false, reason: "zablokowane" }`; brak w plecaku (`countOf(state.bag, key) < 1`) → `brak-przedmiotu`; inaczej
+  `mine.meal = key`. Danie zostaje w plecaku do zejścia.
+- **`bagMeals(state)`** → `[{ key, count }]` dań z plecaka (`isMealKey`, liczba > 0) w kolejności `RECIPE_IDS`,
+  przy tym samym przepisie najpierw lepsza jakość (`indeks × 10 − jakość`).
+- **`packedMeal(state)`** — `mine.meal`, jeśli jest jeszcze w plecaku; inaczej `null`.
+- **`heroStats(mine, cls, loadout, sparks, buds, meal = null)`** — szósty argument; `food = mealBoosts(meal)`:
+  `maxHp + food.hp`; `damage = moc × klasa × (Siła ? 1,2 : 1) × (1 + tree.damage) × (1 + food.damage) + Kowadełko`;
+  `cooldown × (1 − food.cooldown)`; `loot + food.loot`; `chest + food.chest`; `light + food.light`;
+  `speed + food.speed`. Nowe pola: `meal` (klucz albo `null`), `oreChance` (= `food.ore`), `regen` (= `food.regen`,
+  0 — brak).
+- **`startRun`** — po pąkach drzewka: `meal = packedMeal(state)`; jest → `takeFrom(state.bag, meal, 1)` (Sówka zjada
+  jedno); gdy w plecaku nie ma już takiego dania (`!packedMeal`) — `mine.meal = null` (zostało jeszcze — wybór
+  zostaje na następną wyprawę). `heroStats(…, buds, meal)` (pełne zdrowie z bonusem) i `run.meal = meal`.
+- **`runStats(state)`** przekazuje `run.meal` — bonus działa do końca wyprawy także po zapisie i odczycie.
+- **`descend(state)`** — „odpoczynek”: `before = run.level`; po zejściu, gdy `before > 0` (nie przy pierwszym zejściu
+  z Przedsionka) i `regen` > 0, a `floor(level / regen) > floor(before / regen)` (zejście minęło wielokrotność
+  `regen`, także tunelem), Sówka dostaje `rest = min(1, maxHp − hp)` połówek serduszka. Wynik ma nowe pole `rest`
+  (0 albo 1).
+- **`breakRock(state, index)`** — „bogata żyła”: `rich = oreChance > 0 && drop zaczyna się od "ruda:" &&
+createRng(`${level.key}:danie:${index}`).chance(oreChance)` → +1 do liczby rudy (osobne ziarno — reszta łupów
+  i drabina bez zmian; kryształy i zwykłe kamienie bez dodatku).
+
+### 9zv.2. Przedsionek (`ui/mine-sheets.js`)
+
+- Importy: `bagMeals`, `chooseMeal`, `packedMeal` (sim/mine.js), `mealEffectsText` (data/recipes.js), `kitchenOpen`
+  (sim/kitchen.js). Pomocnik `mealBonus(key)` = `mealEffectsText(recipe.effects, quality)` dania.
+- `lobby()` — linijka zestawu klasy liczy `heroStats(mine, cls, undefined, [], state.tree?.buds || [],
+packedMeal(state))` (serduszka z daniem); pod listą slotów (gdy wybrana klasa) **`mealRow(state)`**: bez Kuchni
+  (`kitchenOpen`) i bez dań w plecaku — nic; inaczej `ul.farma-items.farma-mine-meal` z wierszem
+  `li.farma-item[data-mine-meal=<klucz albo "">]` (przez `finishRow`): ikona dania 40 px (`lootPic`) albo pusta
+  ramka, „Koszyk na drogę: Zupa dyniowa★★★” / „Koszyk na drogę: pusty”, opis: „Sówka zje je przy zejściu — <bonusy>”
+  / „Wybierz danie z plecaka — Sówka zje je przy zejściu i będzie silniejsza do końca wyprawy.” / (bez dań) „Ugotuj
+  danie w Kuchni i weź je w plecaku — doda sił na wyprawę.”, przycisk „Zmień” / „Wybierz”
+  (`data-mine-change="meal"`) → `mealPicker()`.
+- **`mealPicker()`** — arkusz „Koszyk na drogę” (`className: "is-mine-pick"`): notka „Jedno danie na wyprawę: Sówka
+  zje je przy „Schodzę!”, a bonus działa do końca wyprawy (łączy się z Iskierkami i Sowim Drzewkiem).”; lista
+  `bagMeals` — `li.farma-item[data-meal-option=<klucz>]` (wybrane — `.is-chosen`): ikona, „<nazwa> × N”, bonusy,
+  przycisk „Weź” / „Wybrane” (wyłączony; `data-meal-pick`) → `chooseMeal`, błąd — `reasonText`, `ctx.onEquip()`
+  (zapis), `lobby()`. Bez dań — `li.farma-empty` „W plecaku nie ma dań. Ugotuj coś w Kuchni w domu (albo przełóż
+  danie ze skrzyni do plecaka).”. Przyciski: „Bez dania” (`data-meal-none`; `chooseMeal(null)`, zapis, `lobby()`)
+  i „Wróć” (główny). Zwracany z `createMineSheets` jako `mealPicker`.
+- `result(last)` — po linijce „Przepędzone ćmy…”, gdy `last.meal` to znane danie: `p.farma-note[data-mine-result-meal]`
+  „Danie: Zupa dyniowa★★★ — Serduszko: +1 serduszko.”.
+
+### 9zv.3. Ikonka dania na pasku walki (`index.html`, `main.js`, `style.css`)
+
+- `index.html`: w `nav.farma-mine-bar` (pasek walki) przed przyciskiem umiejętności
+  `button.farma-mine-potion.farma-mine-food[data-mine-food]` (`aria-label` „Danie z Koszyka na drogę”, `hidden`).
+  Analiza 10 mówiła „obok serduszek”, ale w nagłówku iPhone'a SE ikonka zasłaniała połowę serduszek (6 serduszek
+  Wojowniczki mieści się tam na styk), więc stoi na pasku walki — w wolnym miejscu między miksturami a umiejętnością.
+- `main.js`: import `mealEffectsText`; stała `FOOD_PX = ICON_PX` (34 px); `mealLine(key)` = „<nazwa> — <bonusy>”.
+  `refreshMineHud()` — gdy zmienia się `run.meal` (`dataset.food`), w przycisku ikona dania (`iconElement(
+items.canvasFor(meal, 34 × iconRatio()), 34)`) i `aria-label` „Danie na wyprawę: <nazwa>”; bez dania — ukryty
+  (cały pasek walki i tak jest ukryty w Przedsionku). Stuknięcie — komunikat „Danie na wyprawę: <nazwa> — <bonusy> —
+  do końca wyprawy.”.
+- `mineStart(cls)` — po „Schodzę!” z daniem: komunikat „Sówka zjada: <nazwa> — <bonusy>.”; zejście drabiną
+  z `result.rest` — „Odpoczynek po daniu: +½ serduszka.”.
+- `style.css`: `.farma-mine-food` — wygląd mikstury (`.farma-mine-potion`: 56 px wysokości, zaokrąglenie 16 px, białe
+  tło), szerokość 56 px, bez odstępów, w siatce paska `grid-row: 1; grid-column: 4; justify-self: start` (w jednej
+  komórce z umiejętnością, która ma teraz jawnie `grid-row: 1; grid-column: 4; justify-self: end`); `[hidden]` —
+  brak.
+
+### 9zv.4. Bonusy (tabela z `MEAL_EFFECTS`, ★ / ★★ / ★★★)
+
+| Bonus                   | ★             | ★★   | ★★★          | W `heroStats`             |
+| ----------------------- | ------------- | ---- | ------------ | ------------------------- |
+| Serduszko (`hp`)        | +½            | +½   | +1 serduszko | `maxHp` + połówki         |
+| Szybkość (`speed`)      | +6%           | +10% | +15%         | `speed` +                 |
+| Siła (`damage`)         | +6%           | +10% | +15%         | `damage` × (1 + …)        |
+| Odnowienie (`cooldown`) | 6%            | 10%  | 15%          | `cooldown` × (1 − …)      |
+| Skrzynki (`chest`)      | +6%           | +10% | +15%         | `chest` +                 |
+| Łupy (`loot`)           | +6%           | +10% | +15%         | `loot` +                  |
+| Sowie oczy (`light`)    | +1            | +1   | +2 kafelki   | `light` +                 |
+| Bogata żyła (`ore`)     | 25%           | 40%  | 60%          | `oreChance` (`breakRock`) |
+| Odpoczynek (`regen`)    | co 8 poziomów | co 6 | co 5         | `regen` (`descend`)       |
+
+### 9zv.5. Strojenie (`scripts/farma-kopalnia-symulacja.mjs`, tryb `danie`)
+
+- Trzeci argument `danie` albo `danie:<przepis>` (`/^danie(?::(\w+))?$/`; nieznany przepis — błąd): przed każdą
+  wyprawą `state.bag[<danie ★★★>] += 1` i `chooseMeal` (domyślnie `danie:zupaDyniowa:3`). Podsumowanie klasy ma
+  dopisek „(z daniem danie:…:3)”. Przykład: `node scripts/farma-kopalnia-symulacja.mjs 30 6 danie:kapusniak`.
+- Wynik (30 dni × 6 farm, mediana wyprawy / najgłębiej): bez dania 11–14 / 16–20; Zupa dyniowa ★★★ (+1 serduszko)
+  +0–1 / +0–2; Placki ziemniaczane (siła), Sałatka wiosenna (szybkość) — bez zmian (gracz-symulator nie korzysta
+  z szybkości, a siła nie zmienia, kiedy wraca). Odpoczynek z Analizy (co 4 / 3 / 2 poziomy) dawał przy ★★★ +2–3
+  poziomy wyprawy i do +5 „najgłębiej” — za dużo względem celu (mniej niż poziom broni z Kuźni, ok. 0,5–1 poziomu);
+  próby co 6 / 5 / 4 (+1–2) i co 8 / 6 / 5 (+0–1) — zostało **co 8 / 6 / 5** (tyle co serduszko ★★★).
+
+### 9zv.6. Testy
+
+- `tests/unit/farma-kuchnia-koszyk.test.mjs` (nowy, 8 testów): 9 bonusów × jakość ★–★★★ z tabeli, `heroStats`
+  z daniem (każdy bonus, łączenie z Iskierką „Siła”), wybór dania (tylko danie z plecaka, kolejność `bagMeals`,
+  „Bez dania”, wybór znika bez dania), zejście (jedno danie zjedzone, pełne zdrowie z bonusem, zapis i odczyt
+  w trakcie wyprawy, omdlenie — `last.meal`, ostatnie danie czyści wybór, bez dania — bez bonusu), danie sprzedane
+  przed zejściem, odpoczynek (★ co 8, ★★★ co 5, nie ponad pełne zdrowie), bogata żyła (+0 albo +1 rudy, ten sam
+  rodzaj, nie zawsze), normalizacja zapisu.
+- `tests/unit/farma-kuchnia.test.mjs`: `effectText("regen", 1)` „½ serduszka co 8 poziomów”, ★★★ — „co 5 poziomów”.
+- `tests/e2e/telefon/farma-kuchnia.spec.js`, trzeci test (telefony): Kuchnia bez dań — „Koszyk na drogę: pusty”
+  z podpowiedzią; dwa dania w plecaku → „Wybierz” → lista z bonusami → „Weź”; „Schodzę!” → „Sówka zjada…”, ikonka
+  na pasku walki (mieści się na ekranie, ≥ 44 px), serduszka „7 z 7” u Wojowniczki, stuknięcie ikonki — opis, w plecaku
+  o jedno danie mniej; powrót — „Danie: …” w wyniku; zapis w emulatorze (`adventure.mine.last.meal`, `meal`, plecak).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -6916,6 +7039,8 @@ lawendowa), Ola (Ciasteczka waniliowe), Bogna (Gulasz górnika), Kret Wiesław (
 - `farma-kuchnia` (KU1, etap 4) — katalog przepisów i bonusów, gotowanie, jakość dań, sprzedaż, prezenty, przepisy
   w sklepach i na kramach, Zeszyt, zapis `kitchen` (rozdz. 9zs.6).
 - `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).
+- `farma-kuchnia-koszyk` (KU4) — Koszyk na drogę: bonusy dań w kopalni, wybór i zjedzenie dania, odpoczynek, bogata
+  żyła, zapis (rozdz. 9zv.6).
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -7138,7 +7263,7 @@ rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód
 rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi; P9 — ikonki Farmy bez emoji (2026-12-13), rozdz. 9zj** — etap 3
 gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **Etap 4** — Kuchnia, Zagroda i Pralnia
 (`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
-PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**. Dawny opis „na później” (drugi etap):
+PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

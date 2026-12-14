@@ -172,6 +172,8 @@ Przepisy z Zagrody (13 — z mlekiem, jajkami, boczkiem, serkiem i kaczym jajem;
   przy każdym ikonka i opis bonusu dla jego jakości). Wybrane danie Sówka **zjada przy „Schodzę!”** (znika z plecaka)
   — działa **do końca tej wyprawy** (decyzja 4), także po omdleniu do powrotu. Jedno danie na wyprawę.
 - W pasku kopalni obok serduszek mała ikonka dania (stuknięcie — opis), w wyniku wyprawy linijka „Danie: …”.
+  **KU4 (2026-12-14):** ikonka stoi na dolnym pasku walki, obok mikstur — w nagłówku iPhone'a SE zasłaniała połowę
+  serduszek.
 - Bonusy są **mniejsze niż Iskierki** (przy ★★★ najwyżej tyle co jedna Iskierka) i **łączą się z Iskierkami
   i Sowim Drzewkiem** (dodają się do `heroStats`):
 
@@ -185,7 +187,7 @@ Przepisy z Zagrody (13 — z mlekiem, jajkami, boczkiem, serkiem i kaczym jajem;
 | **łupy** — więcej łupów | +6% | +10% | +15% | — |
 | **sowie oczy** — widać dalej | +1 kafelek | +1 kafelek | +2 kafelki | +2 kafelki |
 | **bogata żyła** — szansa na +1 rudy z kamienia | 25% | 40% | 60% | +1 zawsze |
-| **odpoczynek** — ½ serduszka przy zejściu na nowy poziom | co 4 poziomy | co 3 | co 2 | — |
+| **odpoczynek** — ½ serduszka przy zejściu na nowy poziom | co 8 poziomów | co 6 | co 5 | — |
 
 - Dania z Zagrody (Analiza 11) mają **dwa efekty** z tej tabeli (np. Naleśniki — serduszko i szybkość) — „mocniejsze,
   ale wciąż małe”.
@@ -426,6 +428,10 @@ Sprawdzone 2026-12-14 graczem-symulatorem Farmy (`sim/bot.js`, 4 farmy, 224 dni)
 - **Kuchnia** sprzedawana daje ok. +5–7% — dania są przede wszystkim na wyprawy i prezenty.
 - **Koszyk na drogę:** w KU4 symulator kopalni (`scripts/farma-kopalnia-symulacja.mjs`) dostaje tryb `danie` — cel:
   danie ★★★ pomaga mniej niż jeden poziom broni z Kuźni (ok. 0,5–1 poziomu kopalni głębiej).
+  **Wynik (2026-12-14, 30 dni × 6 farm, mediana wyprawy):** bez dania 11–14 poziomów; Zupa dyniowa ★★★ (+1 serduszko)
+  — +0–1; siła, szybkość i bogata żyła — bez zmian głębokości. Pierwsze wartości odpoczynku (co 4 / 3 / 2 poziomy)
+  dawały +2–3 poziomy wyprawy (★★★ — „najgłębiej” nawet +5), więc odpoczynek jest teraz **co 8 / 6 / 5 poziomów**
+  (★★★: +0–1 — tyle co serduszko ★★★).
 
 ## 10. Plan etapów
 
