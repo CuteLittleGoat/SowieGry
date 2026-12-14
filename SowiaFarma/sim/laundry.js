@@ -1,0 +1,500 @@
+// Sowia Farma — Pralnia pod Bąbelkiem (etap 4, PR1 — Analiza 10, rozdz. 5–6): kosze z praniem rano (z ziarnem),
+// kroki kosza (sortowanie → pralka → sznurek albo suszarka → prasowanie, cerowanie → wydanie), maszyny z licznikiem
+// sekund gry, noc kończy wszystko, gwiazdki, zapłata, płatki przyjaźni i serduszko Rangi. Czyste funkcje na stanie
+// (zmieniają przekazany `state`); losowanie tylko z ziarnem `farma:<ziarno>:<dzień>:pralnia`.
+//
+// Zapis: `state.pralnia = { baskets: [kosz…], machines: { pralka: [slot|null…], sznurek: [slot|null ×3],
+// suszarka: [slot|null…] }, next, gold, best, earned, today: { day, count, heart } }`, gdzie kosz to
+// `{ id: "k12", who, day, due, items: [rzecz…], wants: { iron, scent, mend }, sorted: null|błędy, stage,
+// done: { iron, scent, mend }, big, rainbow }`, a slot maszyny `{ basket: "k12", left: sekundy | null }` (null — sznurek
+// w deszcz: schnie dopiero w nocy). Poziomy urządzeń w `state.levels` (data/laundry.js, LAUNDRY_LEVELS),
+// `state.stats.washed` — wydane kosze. Nieznane pola, osoby i rzeczy z nowszej wersji zostają.
+import { createRng } from "../../shared/engine/rng.js";
+import { FRIEND_IDS } from "../data/friends.js";
+import {
+  BASKET,
+  BASKET_STAGES,
+  CLIENTS,
+  COUNTER_SPOTS,
+  DRYERS,
+  IRONS,
+  LAUNDRY_HEARTS,
+  LAUNDRY_LEVELS,
+  LAUNDRY_PETALS,
+  LINE_SECONDS,
+  LINE_SPOTS,
+  MEND_ITEMS,
+  MORNING_BASKETS,
+  PAY,
+  SCENTS,
+  WASHERS,
+  WISHES,
+} from "../data/laundry.js";
+import { countAnyQuality, takeAnyQuality } from "./bag.js";
+import { isUnlocked, rank } from "./economy.js";
+import { befriend } from "./friends.js";
+import { visitorOn } from "./visitors.js";
+
+const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
+const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+// Maszyny pralni w zapisie (`machines`; nieznane z nowszej wersji zostają nietknięte).
+const MACHINES = Object.freeze(["pralka", "sznurek", "suszarka"]);
+const levelOf = (state, id) => Math.min(LAUNDRY_LEVELS[id], count(state.levels?.[id]));
+
+// ---------- Urządzenia ----------
+
+/** Czy pralnia jest otwarta (odnowiona w Stolarni — od PR3). */
+export const laundryOpen = (state) => levelOf(state, "pralnia") > 0;
+/** Pralka według poziomu (balia z tarką → tęczowa pralka). */
+export const washerOf = (state) => WASHERS[levelOf(state, "pralka")];
+/** Ile koszy pierze się naraz (1 + Druga i Trzecia pralka). */
+export const washerCount = (state) => 1 + levelOf(state, "pralki");
+/** Suszarka według poziomu albo null (jeszcze jej nie ma). */
+export const dryerOf = (state) => DRYERS[levelOf(state, "suszarka")];
+/** Ile koszy schnie naraz w suszarce (0 — brak suszarki). */
+export const dryerSpots = (state) => dryerOf(state)?.spots || 0;
+/** Żelazko według poziomu (żelazko z duszą → magiel). */
+export const ironOf = (state) => IRONS[levelOf(state, "zelazko")];
+/** Czy stoi maszyna do szycia (cerowanie). */
+export const hasSewing = (state) => levelOf(state, "maszyna") > 0;
+/** Ile koszy mieści lada (wszystkie kosze w pralni zajmują ladę). */
+export const counterSpots = (state) => COUNTER_SPOTS[levelOf(state, "lada")];
+/** Sekundy schnięcia na sznurku przy pogodzie `weather` (null — nie schnie, dopiero w nocy). */
+export const lineSeconds = (weather) => (weather in LINE_SECONDS ? LINE_SECONDS[weather] : LINE_SECONDS.slonce);
+
+// ---------- Stan pralni ----------
+
+/** Pusty stan pralni (balia, sznurek z 3 miejscami, bez suszarki). */
+export const emptyLaundry = () => ({
+  baskets: [],
+  machines: { pralka: [null], sznurek: Array(LINE_SPOTS).fill(null), suszarka: [] },
+  next: 1,
+  gold: 0,
+  best: 0,
+  earned: 0,
+  today: { day: 0, count: 0, heart: false },
+});
+
+/** Stan pralni w zapisie (stary zapis bez pralni dostaje pusty; liczba miejsc maszyn według poziomów). */
+export function laundryOf(state) {
+  if (!isObject(state.pralnia)) state.pralnia = emptyLaundry();
+  syncLaundry(state);
+  return state.pralnia;
+}
+
+/** Kosz o identyfikatorze `id` albo null. */
+export const basketById = (state, id) => state.pralnia?.baskets?.find((basket) => basket.id === id) || null;
+
+/** Gdzie leży kosz: { machine: "pralka" | "sznurek" | "suszarka", index } albo null (na ladzie). */
+export function basketPlace(state, id) {
+  for (const machine of MACHINES) {
+    const slots = state.pralnia?.machines?.[machine];
+    const index = (Array.isArray(slots) ? slots : []).findIndex((slot) => slot?.basket === id);
+    if (index >= 0) return { machine, index };
+  }
+  return null;
+}
+
+/**
+ * Dopasowanie miejsc maszyn do poziomów (po wczytaniu i po ulepszeniu): pralki `washerCount`, sznurek 3, suszarka
+ * `dryerSpots`. Kosz z miejsca, którego już nie ma (albo z maszyny bez kosza na liście), wraca: z pralki — na ladę
+ * przed praniem (mokry zostaje mokry), z suszenia — mokry na ladę. Nic nie ginie.
+ */
+export function syncLaundry(state) {
+  const laundry = state.pralnia;
+  if (!Array.isArray(laundry.baskets)) laundry.baskets = [];
+  if (!isObject(laundry.machines)) laundry.machines = {};
+  const sizes = { pralka: washerCount(state), sznurek: LINE_SPOTS, suszarka: dryerSpots(state) };
+  const ids = new Set(laundry.baskets.map((basket) => basket.id));
+  const placed = new Set();
+  for (const [machine, size] of Object.entries(sizes)) {
+    const slots = Array.isArray(laundry.machines[machine]) ? laundry.machines[machine] : [];
+    laundry.machines[machine] = Array.from({ length: size }, (_, index) => {
+      const slot = slots[index];
+      if (!slot || !ids.has(slot.basket) || placed.has(slot.basket)) return null;
+      const basket = laundry.baskets.find((entry) => entry.id === slot.basket);
+      const fits = machine === "pralka" ? ["pranie", "mokre"].includes(basket.stage) : basket.stage === "suszenie";
+      if (!fits) return null;
+      placed.add(slot.basket);
+      return slot;
+    });
+  }
+  for (const basket of laundry.baskets) {
+    if (placed.has(basket.id)) continue;
+    if (basket.stage === "pranie") basket.stage = "lada";
+    else if (basket.stage === "suszenie") basket.stage = "mokre";
+  }
+  return laundry;
+}
+
+// ---------- Kosze rano ----------
+
+/** Ile nowych koszy przychodzi rano (2, +1 przy Randze 3 i 5, +1 z szyldem; najwyżej 5 i tylko na wolną ladę). */
+export function morningCount(state) {
+  const laundry = laundryOf(state);
+  const wanted =
+    MORNING_BASKETS.base +
+    MORNING_BASKETS.ranks.filter((need) => rank(state) >= need).length +
+    (levelOf(state, "szyld") > 0 ? MORNING_BASKETS.sign : 0);
+  return Math.max(0, Math.min(MORNING_BASKETS.max, wanted, counterSpots(state) - laundry.baskets.length));
+}
+
+/** Klienci, którzy mogą dziś przynieść kosz: mieszkańcy i gość w Sowiogrodzie, bez tych, których kosz już czeka. */
+export function clientsToday(state) {
+  const waiting = new Set(laundryOf(state).baskets.map((basket) => basket.who));
+  const visitor = visitorOn(state);
+  return [...FRIEND_IDS, ...(visitor && CLIENTS[visitor] ? [visitor] : [])].filter((id) => !waiting.has(id));
+}
+
+/** Nowy kosz klienta `who` (losowanie z `rng`): 4–8 rzeczy z jego szafy, termin za 1–3 dni, życzenia. */
+export function newBasket(state, rng, who, { big = false } = {}) {
+  const laundry = laundryOf(state);
+  const wardrobe = CLIENTS[who]?.wardrobe || ["skarpetki"];
+  const items = Array.from({ length: rng.int(BASKET.items[0], BASKET.items[1]) }, () => rng.pick(wardrobe));
+  const scents = SCENTS.filter((id) => isUnlocked(state, id));
+  const iron = rng.chance(WISHES.iron);
+  const scentRoll = rng.chance(WISHES.scent);
+  const mendRoll = rng.chance(WISHES.mend);
+  // Zapach — tylko kwiat, który Sówka już może uprawiać (odblokowany); losowanie zawsze tyle samo razy.
+  const scentPick = rng.next();
+  const scent = scentRoll && scents.length ? scents[Math.floor(scentPick * scents.length)] : null;
+  const basket = {
+    id: `k${laundry.next}`,
+    who,
+    day: state.day,
+    due: state.day + rng.int(BASKET.due[0], BASKET.due[1]),
+    items,
+    wants: { iron, scent, mend: mendRoll && hasSewing(state) },
+    sorted: null,
+    stage: "lada",
+    done: { iron: false, scent: false, mend: false },
+    big,
+    rainbow: false,
+  };
+  laundry.next += 1;
+  return basket;
+}
+
+/** Rano: nowe kosze na ladzie (tylko w otwartej pralni). → zdarzenia do karty „Poranek”. */
+export function laundryMorning(state) {
+  if (!laundryOpen(state)) return [];
+  const laundry = laundryOf(state);
+  const rng = createRng(`farma:${state.seed}:${state.day}:pralnia`);
+  const who = rng.shuffle(clientsToday(state)).slice(0, morningCount(state));
+  for (const id of who) laundry.baskets.push(newBasket(state, rng, id));
+  return who.length ? [{ type: "laundry", count: who.length, who }] : [];
+}
+
+// ---------- Kroki kosza ----------
+
+/** Życzenia kosza: lista "iron" | "scent" | "mend" (w tej kolejności). */
+export const wishesOf = (basket) =>
+  [basket.wants?.iron && "iron", basket.wants?.scent && "scent", basket.wants?.mend && "mend"].filter(Boolean);
+
+/** Życzenia, które da się jeszcze spełnić po suszeniu: prasowanie i (z maszyną do szycia) cerowanie. */
+export function pendingWishes(state, basket) {
+  const pending = [];
+  if (basket.wants?.iron && !basket.done?.iron) pending.push("iron");
+  if (basket.wants?.mend && !basket.done?.mend && hasSewing(state)) pending.push("mend");
+  return pending;
+}
+
+/** Suchy kosz: „gotowe”, gdy nie ma już życzeń do spełnienia, inaczej „suche”. */
+function refreshDry(state, basket) {
+  if (["suche", "gotowe"].includes(basket.stage))
+    basket.stage = pendingWishes(state, basket).length ? "suche" : "gotowe";
+}
+
+/**
+ * Następny krok kosza (przycisk „Dalej”): "sort" | "wash" | "hang" | "wait" | "iron" | "mend" | "deliver".
+ * "wait" — kosz w pralce, na sznurku albo w suszarce.
+ */
+export function nextStep(state, basket) {
+  if (!basket) return null;
+  if (basket.stage === "lada") return basket.sorted === null ? "sort" : "wash";
+  if (basket.stage === "mokre") return "hang";
+  if (["pranie", "suszenie"].includes(basket.stage)) return "wait";
+  return pendingWishes(state, basket)[0] || "deliver";
+}
+
+/** Sortowanie (wynik minigry — liczba błędów). → { ok, errors } albo { ok: false, reason }. */
+export function sortBasket(state, id, errors = 0) {
+  const basket = basketById(state, id);
+  if (!basket) return { ok: false, reason: "nieznany-kosz" };
+  if (basket.stage !== "lada" || basket.sorted !== null) return { ok: false, reason: "juz-posortowany" };
+  basket.sorted = Math.min(basket.items.length, count(errors));
+  return { ok: true, errors: basket.sorted };
+}
+
+/** Bierze 1 sztukę (dowolnej jakości) z plecaka, a gdy jej tam nie ma — ze skrzyni. → czy się udało. */
+function takeOne(state, key) {
+  if (countAnyQuality(state.bag, key) > 0) return takeAnyQuality(state.bag, key, 1);
+  if (countAnyQuality(state.chest, key) > 0) return takeAnyQuality(state.chest, key, 1);
+  return false;
+}
+
+/** Czy Sówka ma kwiat na zapach dla kosza (plecak albo skrzynia, dowolna jakość). */
+export const hasScent = (state, basket) =>
+  Boolean(basket?.wants?.scent) &&
+  countAnyQuality(state.bag, `plon:${basket.wants.scent}`) +
+    countAnyQuality(state.chest, `plon:${basket.wants.scent}`) >
+    0;
+
+/**
+ * Posortowany kosz do wolnej pralki. Gdy klient prosi o zapach, a Sówka ma ten kwiat — 1 kwiat idzie do pralki
+ * (`scent: false` — pierze bez zapachu). → { ok, slot, seconds, scent } albo { ok: false, reason }.
+ */
+export function washBasket(state, id, { scent = true } = {}) {
+  const laundry = laundryOf(state);
+  const basket = basketById(state, id);
+  if (!basket) return { ok: false, reason: "nieznany-kosz" };
+  if (basket.stage !== "lada") return { ok: false, reason: "nie-na-ladzie" };
+  if (basket.sorted === null) return { ok: false, reason: "nieposortowany" };
+  const slot = laundry.machines.pralka.findIndex((entry) => !entry);
+  if (slot < 0) return { ok: false, reason: "pralki-zajete" };
+  let scented = false;
+  if (scent && basket.wants.scent && !basket.done.scent) scented = takeOne(state, `plon:${basket.wants.scent}`);
+  if (scented) basket.done.scent = true;
+  const washer = washerOf(state);
+  basket.rainbow = Boolean(washer.rainbow);
+  basket.stage = "pranie";
+  laundry.machines.pralka[slot] = { basket: id, left: washer.seconds };
+  return { ok: true, slot, seconds: washer.seconds, scent: scented };
+}
+
+/**
+ * Mokre pranie na sznurek (`where` "sznurek") albo do suszarki ("suszarka"); zwalnia pralkę. Sznurek w deszcz, burzę
+ * i śnieg — pranie wisi do nocy. → { ok, slot, seconds } albo { ok: false, reason }.
+ */
+export function hangBasket(state, id, where = "sznurek") {
+  const laundry = laundryOf(state);
+  const basket = basketById(state, id);
+  if (!basket) return { ok: false, reason: "nieznany-kosz" };
+  if (basket.stage !== "mokre") return { ok: false, reason: "nie-mokre" };
+  if (!["sznurek", "suszarka"].includes(where)) return { ok: false, reason: "nieznane-miejsce" };
+  if (where === "suszarka" && !dryerSpots(state)) return { ok: false, reason: "brak-suszarki" };
+  const slot = laundry.machines[where].findIndex((entry) => !entry);
+  if (slot < 0) return { ok: false, reason: where === "sznurek" ? "sznurek-pelny" : "suszarka-zajeta" };
+  const place = basketPlace(state, id);
+  if (place) laundry.machines[place.machine][place.index] = null;
+  const seconds = where === "suszarka" ? dryerOf(state).seconds : lineSeconds(state.weather?.today);
+  basket.stage = "suszenie";
+  laundry.machines[where][slot] = { basket: id, left: seconds };
+  return { ok: true, slot, seconds };
+}
+
+/** Prasowanie (wynik minigry albo magiel): życzenie spełnione. → { ok } albo { ok: false, reason }. */
+export function ironBasket(state, id) {
+  const basket = basketById(state, id);
+  if (!basket) return { ok: false, reason: "nieznany-kosz" };
+  if (!["suche", "gotowe"].includes(basket.stage)) return { ok: false, reason: "nie-suche" };
+  if (!basket.wants.iron || basket.done.iron) return { ok: false, reason: "bez-prasowania" };
+  basket.done.iron = true;
+  refreshDry(state, basket);
+  return { ok: true };
+}
+
+/** Cerowanie maszyną do szycia: 1 szpulka nici albo kłębek wełny. → { ok, used } albo { ok: false, reason }. */
+export function mendBasket(state, id) {
+  const basket = basketById(state, id);
+  if (!basket) return { ok: false, reason: "nieznany-kosz" };
+  if (!["suche", "gotowe"].includes(basket.stage)) return { ok: false, reason: "nie-suche" };
+  if (!basket.wants.mend || basket.done.mend) return { ok: false, reason: "bez-cerowania" };
+  if (!hasSewing(state)) return { ok: false, reason: "brak-maszyny" };
+  const used = MEND_ITEMS.find((key) => takeOne(state, key));
+  if (!used) return { ok: false, reason: "brak-nici" };
+  basket.done.mend = true;
+  refreshDry(state, basket);
+  return { ok: true, used };
+}
+
+// ---------- Czas ----------
+
+/**
+ * Upływ `seconds` sekund gry (licznik idzie także poza pralnią; po zamknięciu gry stoi). Skończone pranie zostaje
+ * w pralce jako mokre; wysuszone wraca na ladę (suche albo gotowe). → zdarzenia [{ type: "washed" | "dried", id }].
+ */
+export function laundryTick(state, seconds) {
+  if (!isObject(state.pralnia)) return [];
+  const laundry = laundryOf(state);
+  const step = Math.max(0, Number(seconds) || 0);
+  const events = [];
+  for (const slot of laundry.machines.pralka) {
+    if (!slot) continue;
+    slot.left = Math.max(0, (Number(slot.left) || 0) - step);
+    const basket = basketById(state, slot.basket);
+    if (slot.left <= 0 && basket?.stage === "pranie") {
+      basket.stage = "mokre";
+      events.push({ type: "washed", id: basket.id });
+    }
+  }
+  for (const machine of ["sznurek", "suszarka"]) {
+    laundry.machines[machine].forEach((slot, index) => {
+      if (!slot || slot.left === null) return;
+      slot.left = Math.max(0, (Number(slot.left) || 0) - step);
+      if (slot.left > 0) return;
+      const basket = basketById(state, slot.basket);
+      laundry.machines[machine][index] = null;
+      if (!basket) return;
+      basket.stage = "suche";
+      refreshDry(state, basket);
+      events.push({ type: "dried", id: basket.id, machine });
+    });
+  }
+  return events;
+}
+
+/** Noc: wszystko, co w toku (w pralce, mokre, na sznurku, w suszarce), jest rano suche na ladzie. → ile koszy. */
+export function laundryNight(state) {
+  if (!isObject(state.pralnia)) return 0;
+  const laundry = laundryOf(state);
+  let finished = 0;
+  for (const basket of laundry.baskets) {
+    if (!["pranie", "mokre", "suszenie"].includes(basket.stage)) continue;
+    basket.stage = "suche";
+    refreshDry(state, basket);
+    finished += 1;
+  }
+  for (const machine of MACHINES) laundry.machines[machine] = laundry.machines[machine].map(() => null);
+  return finished;
+}
+
+// ---------- Wydanie i zapłata ----------
+
+/** Gwiazdki kosza (1–3): ★ zawsze, ★ za sortowanie bez błędu (tęczowa pralka — zawsze), ★ za wszystkie życzenia. */
+export function basketStars(basket) {
+  const sortStar = basket.sorted === 0 || (basket.sorted !== null && basket.rainbow === true);
+  const wishStar = wishesOf(basket).every((wish) => basket.done?.[wish]);
+  return 1 + (sortStar ? 1 : 0) + (wishStar ? 1 : 0);
+}
+
+/** Czy kosz wydany dziś zdąży na termin. */
+export const onTime = (state, basket) => state.day <= basket.due;
+
+/**
+ * Zapłata za kosz wydany dziś: (25 + 10 × rzeczy) × (1 + 0,05 × Ranga) × gwiazdki × (1 + 0,25 × spełnione życzenia),
+ * napiwek +20% za ★★★ na czas, po terminie × 0,8, Wielkie pranie × 2; pełne piątki. → { pay, stars, onTime, tip, met }.
+ */
+export function basketPay(state, basket) {
+  const stars = basketStars(basket);
+  const met = wishesOf(basket).filter((wish) => basket.done?.[wish]).length;
+  const inTime = onTime(state, basket);
+  const tip = stars === 3 && inTime;
+  let pay =
+    (PAY.base + PAY.perItem * basket.items.length) *
+    (1 + PAY.perRank * rank(state)) *
+    PAY.stars[stars] *
+    (1 + PAY.perWish * met);
+  if (tip) pay *= PAY.tip;
+  if (!inTime) pay *= PAY.late;
+  if (basket.big) pay *= PAY.big;
+  return { pay: Math.max(PAY.round, Math.round(pay / PAY.round) * PAY.round), stars, onTime: inTime, tip, met };
+}
+
+/**
+ * Wydanie suchego kosza klientowi: Dziupaki od razu, płatki przyjaźni (na czas +1, ★★★ +2), pierwszy kosz ★★★ na czas
+ * dnia — serduszko Rangi. → { ok, pay, stars, onTime, tip, met, friend, heart, rankUp } albo { ok: false, reason }.
+ */
+export function deliverBasket(state, id) {
+  const laundry = laundryOf(state);
+  const basket = basketById(state, id);
+  if (!basket) return { ok: false, reason: "nieznany-kosz" };
+  if (!["suche", "gotowe"].includes(basket.stage)) return { ok: false, reason: "nie-suche" };
+  const result = basketPay(state, basket);
+  state.money += result.pay;
+  state.stats.earned += result.pay;
+  state.stats.washed = count(state.stats.washed) + 1;
+  laundry.earned += result.pay;
+  if (result.stars === 3) laundry.gold += 1;
+  if (laundry.today.day !== state.day) laundry.today = { day: state.day, count: 0, heart: false };
+  laundry.today.count += 1;
+  laundry.best = Math.max(laundry.best, laundry.today.count);
+  const petals = result.onTime ? (result.stars === 3 ? LAUNDRY_PETALS.gold : LAUNDRY_PETALS.onTime) : 0;
+  const friend = petals ? befriend(state, basket.who, petals, "pranie") : null;
+  const before = rank(state);
+  const heart = result.stars === 3 && result.onTime && !laundry.today.heart;
+  if (heart) {
+    laundry.today.heart = true;
+    state.town.hearts += LAUNDRY_HEARTS;
+  }
+  const after = rank(state);
+  laundry.baskets = laundry.baskets.filter((entry) => entry.id !== id);
+  return { ok: true, ...result, friend, heart, rankUp: after > before ? after : null };
+}
+
+// ---------- Zapis ----------
+
+const bool = (value) => value === true;
+const slotOf = (value) =>
+  isObject(value) && typeof value.basket === "string"
+    ? { ...value, left: value.left === null ? null : Math.max(0, Number(value.left) || 0) }
+    : null;
+
+/**
+ * Normalizacja zapisu pralni: zły kosz znika tylko bez osoby albo bez rzeczy (reszta — poprawka granic), identyfikatory
+ * bez powtórzeń, maszyny z koszem, którego nie ma — puste (miejsca maszyn dopasowuje `syncLaundry` po poziomach).
+ * Nieznane pola, osoby i rzeczy z nowszej wersji zostają.
+ */
+export function normalizeLaundry(input) {
+  const raw = isObject(input) ? input : {};
+  const base = emptyLaundry();
+  const used = new Set();
+  const idNumber = (id) => (/^k\d+$/.test(id) ? Number(id.slice(1)) : 0);
+  const baskets = [];
+  for (const entry of Array.isArray(raw.baskets) ? raw.baskets : []) {
+    if (!isObject(entry) || typeof entry.who !== "string" || !entry.who) continue;
+    const items = (Array.isArray(entry.items) ? entry.items : []).filter((item) => typeof item === "string" && item);
+    if (!items.length) continue;
+    const wants = isObject(entry.wants) ? entry.wants : {};
+    const done = isObject(entry.done) ? entry.done : {};
+    const day = Math.max(1, count(entry.day) || 1);
+    const stage = BASKET_STAGES.includes(entry.stage) ? entry.stage : "lada";
+    const basket = {
+      ...entry,
+      id: typeof entry.id === "string" && entry.id && !used.has(entry.id) ? entry.id : null,
+      who: entry.who,
+      day,
+      due: Math.max(day, count(entry.due)),
+      items,
+      wants: {
+        ...wants,
+        iron: bool(wants.iron),
+        scent: typeof wants.scent === "string" && wants.scent ? wants.scent : null,
+        mend: bool(wants.mend),
+      },
+      // Wynik sortowania — liczba błędów; bez niego kosz na ladzie czeka na sortowanie, a dalej liczy się bez błędów.
+      sorted:
+        Number.isFinite(entry.sorted) && entry.sorted >= 0 ? Math.floor(entry.sorted) : stage === "lada" ? null : 0,
+      stage,
+      done: { ...done, iron: bool(done.iron), scent: bool(done.scent), mend: bool(done.mend) },
+      big: bool(entry.big),
+      rainbow: bool(entry.rainbow),
+    };
+    if (basket.id) used.add(basket.id);
+    baskets.push(basket);
+  }
+  let next = Math.max(1, count(raw.next), ...baskets.map((basket) => idNumber(basket.id || "") + 1));
+  for (const basket of baskets) {
+    if (basket.id) continue;
+    while (used.has(`k${next}`)) next += 1;
+    basket.id = `k${next}`;
+    used.add(basket.id);
+    next += 1;
+  }
+  const machinesIn = isObject(raw.machines) ? raw.machines : {};
+  const machines = { ...machinesIn };
+  for (const machine of MACHINES) {
+    machines[machine] = (Array.isArray(machinesIn[machine]) ? machinesIn[machine] : base.machines[machine]).map(slotOf);
+  }
+  const today = isObject(raw.today) ? raw.today : {};
+  return {
+    ...raw,
+    baskets,
+    machines,
+    next,
+    gold: count(raw.gold),
+    best: count(raw.best),
+    earned: count(raw.earned),
+    today: { ...today, day: count(today.day), count: count(today.count), heart: bool(today.heart) },
+  };
+}

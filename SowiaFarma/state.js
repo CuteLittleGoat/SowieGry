@@ -5,6 +5,7 @@
 // w pamięci strony; zapis w chmurze — etap F9, po publikacji reguł przez właściciela.
 import { AREA_IDS, FEATURES, PESTS, SAVE_VERSION, START, calendarOf } from "./config.js";
 import { DECOR, DECOR_SLOTS } from "./data/items.js";
+import { LAUNDRY_LEVELS } from "./data/laundry.js";
 import { PLANTS, isAnimal, plantById, seedKey } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
@@ -12,6 +13,7 @@ import { deliver } from "./sim/bag.js";
 import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
+import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -60,6 +62,8 @@ const emptyStats = () => ({
   petted: 0,
   // Zagroda (etap 4, Z4): zebrane jajka — kurze i kacze (osiągnięcie „Sto jajek”).
   eggs: 0,
+  // Pralnia pod Bąbelkiem (etap 4, PR1): wydane kosze z praniem.
+  washed: 0,
 });
 const STAT_COUNTERS = Object.keys(emptyStats()).filter((key) => key !== "species");
 
@@ -112,6 +116,8 @@ export function defaultState(seed = newSeed()) {
     quests: { expansion: {} },
     // Kuchnia (etap 4, KU1 — Analiza 10, rozdz. 6): znane przepisy, ugotowane dania, Zeszyt od Wujka — sim/kitchen.js.
     kitchen: emptyKitchen(),
+    // Pralnia pod Bąbelkiem (etap 4, PR1 — Analiza 10, rozdz. 5–6): kosze, maszyny, liczniki — sim/laundry.js.
+    pralnia: emptyLaundry(),
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -168,6 +174,9 @@ export function loadState(input) {
   for (const id of UPGRADE_IDS) levels[id] = Math.min(maxLevel(id), count(levels[id]));
   // Etap 4 (KU3): miedziane garnki z Kuźni (poza UPGRADES — kupuje się je od razu, sim/forge.js) — 0 albo 1.
   levels.garnki = Math.min(1, count(levels.garnki));
+  // Etap 4 (PR1): urządzenia pralni (data/laundry.js) — w granicach, tylko gdy są w zapisie.
+  for (const [id, max] of Object.entries(LAUNDRY_LEVELS))
+    if (id in levels) levels[id] = Math.min(max, count(levels[id]));
   const day = Math.max(1, count(raw.day) || 1);
   const weatherIn = isObject(raw.weather) ? raw.weather : {};
   const valid = (id) => WEATHER_IDS.includes(id);
@@ -283,6 +292,7 @@ export function loadState(input) {
     tree: { buds: [] },
     quests: normalizeQuests(raw.quests),
     kitchen: normalizeKitchen(raw.kitchen),
+    pralnia: normalizeLaundry(raw.pralnia),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,
@@ -296,6 +306,8 @@ export function loadState(input) {
   // W pierwszej wersji walka zawsze wyłączona — nawet gdyby zapis z przyszłości miał ją włączoną (rozdz. 10.5).
   state.features.combat = FEATURES.combat && Boolean(state.features.combat);
   syncAreas(state);
+  // Pralnia (etap 4, PR1): miejsca maszyn według poziomów; kosz bez maszyny wraca na ladę.
+  syncLaundry(state);
   // Zagroda (etap 4, Z1): roślina spoza Zagrody w Zagrodzie (zły zapis) wraca do plecaka jako nasiono albo sadzonka
   // (pełny plecak — do skrzyni); nic nie ginie. Nieznane rośliny z nowszej wersji zostają.
   for (const tile of tilesOf(state.areas.zagroda)) {

@@ -6,10 +6,11 @@
 //      szybciej); niepodlana stoi (NIE usycha); poza swoją porą roku zasypia; dojrzała czeka bez końca; roślinki
 //      w Zagrodzie zimą śpią bez ciepłej wiaty, a noce opieki i pogłaskania liczą się do jakości składnika (etap 4, Z1);
 //   2. szkodniki, które zostały na noc: gołębie wydziobują świeże nasiona, dziki cofają warzywa korzeniowe o etap;
-//   3. skrzynka sprzedaży → Dziupaki; zamówione ulepszenia gotowe; kompost dojrzewa;
+//   3. skrzynka sprzedaży → Dziupaki; zamówione ulepszenia gotowe; kompost dojrzewa; w pralni wszystko, co w toku,
+//      jest suche na ladzie (etap 4, PR1);
 //   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole, ogród i Zagrodę; zraszacze, kroplówka i korytko — swoje),
-//      hit dnia, nowe zamówienia na tablicy, gołębie i dziki na rano, listy wujka, dzikie nasiona przy wietrze,
-//      „bez pułapki”.
+//      hit dnia, nowe zamówienia na tablicy, kosze z praniem w otwartej pralni (etap 4, PR1), gołębie i dziki na rano,
+//      listy wujka, dzikie nasiona przy wietrze, „bez pułapki”.
 import { createRng } from "../../shared/engine/rng.js";
 import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, PEN, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
 import { sprinklerCells } from "../data/items.js";
@@ -22,6 +23,7 @@ import { countOf, deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
 import { familyRecipes, grantNotebook } from "./kitchen.js";
+import { laundryMorning, laundryNight } from "./laundry.js";
 import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
@@ -163,6 +165,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
   if (unlocked.length && !first) events.push({ type: "unlocked", plants: unlocked });
   const orders = refillOrders(state);
   if (orders) events.push({ type: "orders", count: orders });
+  // Pralnia pod Bąbelkiem (etap 4, PR1): nowe kosze z praniem na ladzie (tylko w otwartej pralni; osobne ziarno).
+  events.push(...laundryMorning(state));
   const pigeons = spawnPigeons(state, rng, { cozy });
   if (pigeons.came) events.push({ type: "pigeons", came: pigeons.came, scared: pigeons.scared });
   if (boarsArrive(state, rng, { cozy })) events.push({ type: "boars", count: state.pests.boars.count });
@@ -241,6 +245,9 @@ export function advanceDay(input, { cozy = false, features = input.features || F
   }
   const compost = compostNight(state);
   if (compost) events.push({ type: "compost", count: compost });
+  // Pralnia (etap 4, PR1): wszystko, co w toku, jest rano suche na ladzie.
+  const laundry = laundryNight(state);
+  if (laundry) events.push({ type: "laundryNight", count: laundry });
   state.day += 1;
   state.stats.sleeps += 1;
   state.weather = nextWeather(state.seed, state.day, state.weather);

@@ -841,6 +841,13 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   dopiero po kilku porach roku. Jest po to, żeby gotować dania z dwoma bonusami na wyprawę, robić prezenty i mieć
   wesołe roślinki do głaskania.
 
+## Pralnia pod Bąbelkiem (wkrótce)
+
+- W Sowiogrodzie, między Kuźnią a Placem wędrowców, stanie **Pralnia pod Bąbelkiem**. Mieszkańcy i wędrowni goście
+  będą przynosić rano **kosze z praniem**: Sówka je posortuje, wypierze, wysuszy na sznurku albo w suszarce, czasem
+  wyprasuje, i odda — za Dziupaki, płatki przyjaźni i serduszka Rangi. Pralnia otworzy się w jednej z najbliższych
+  aktualizacji; wtedy ten rozdział opisze ją dokładnie.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

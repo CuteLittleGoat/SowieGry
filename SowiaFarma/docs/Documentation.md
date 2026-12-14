@@ -60,6 +60,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | Z2     | Zagroda na farmie (etap 4, Analiza 11): miejsca w prawym dolnym rogu (kolumny 19–24, rzędy 18–19), paliki ze sznurkiem przed budową, płotek z furtką, słomiane podwórko i legowiska z siana, korytko (poziom 2), ciepła wiata w paski (poziom 3), tabliczka „Tu będzie zagroda” / „Zagroda” z arkuszem (`ui/pen.js`: stan roślinek, „Pogłaszcz wszystkie”), Zagroda w Stolarni, głaskanie i zbiór stuknięciem (serduszko nad pogłaskaną), grupa „Z Zagrody” na targu, głosy roślinek i dźwięk pogłaskania, przesunięte drzewka i placyk — rozdz. 9zy | ✅ 2026-12-14                           |
 | Z3     | Przepisy z Zagrody (etap 4, Analiza 11): 13 dań z dwoma bonusami (grupa „Dania z Zagrody”), 8 przepisów w sklepach dopiero przy stojącej Zagrodzie, 5 rodzinnych przepisów kózek listem za 4 kwiatki (`familyRecipes`, z zaległością, bez listka), ulubione składniki z Zagrody (Ola — mleko, Bartek — jajka, Bogna — boczek, Klementyna — serek, Henio — kacze jajo) i dania kózek, kłębek wełny w prezencie, 4 nowe naczynia ikon (patelnia, naleśniki, pierogi, babeczki) — rozdz. 9zz                                                            | ✅ 2026-12-14                           |
 | Z4     | Zagroda w Sowim Świecie (etap 4, Analiza 11): licznik jajek (`stats.eggs`, `EGG_LAYERS`), `summaryOf` (`pen`, `petted`, `eggs`, `penSpecies`), Sowia Akademia — zadanie „Pogłaszcz 3 roślinki”, osiągnięcia Zagroda w komplecie i Sto jajek (ikonki SVG), Rekordy, 13. karta „Jak grać?”, gracz-symulator z Zagrodą (tryb `zagroda`: udział 4–8% przy pełnej Zagrodzie) — rozdz. 9zza                                                                                                                                                                | ✅ 2026-12-14                           |
+| PR1    | Pralnia pod Bąbelkiem — logika (etap 4, Analiza 10): katalog 14 rzeczy z kolorem prania, klienci (12 mieszkańców i 5 gości) z szafami, życzenia, urządzenia i czasy (`data/laundry.js`), kosze rano z ziarnem, kroki kosza, maszyny z licznikiem sekund, noc kończy wszystko, gwiazdki, zapłata, płatki, serduszko (`sim/laundry.js`), zapis `pralnia` i `stats.washed` — bez zmian na ekranie (rozdz. 9zzb)                                                                                                                                         | ✅ 2026-12-14                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -168,7 +169,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
 ```
 
@@ -7733,6 +7734,171 @@ przede wszystkim po składniki do dań z dwoma bonusami na wyprawę; ceny i kosz
   „Zagroda” w „Jak grać — Sowia Farma” (23 karty z gestami w menu, 10 w Farmie z „tap”);
   `tests/e2e/telefon/farma-kuchnia.spec.js` — „Jak grać?” Farmy ma 13 kart, karta kuchni to 12.
 
+## 9zzb. Pralnia pod Bąbelkiem — logika (etap PR1 etapu 4, Analiza 10 rozdz. 5–6, 2026-12-14)
+
+Pierwszy etap Pralni ([Analiza 10, rozdz. 5, 6 i 10.2](../../Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md)) — same
+dane, czyste funkcje i zapis; na ekranie nic się nie zmienia. Pralnia jest zamknięta (`levels.pralnia` = 0 — nie da
+się jej jeszcze kupić), więc poranek nie przynosi koszy, a noc nie ma czego kończyć. Budynek na ulicy — PR2, list Wujka,
+odnowienie i wnętrze — PR3, minigry — PR4, ulepszenia — PR5, sowy-roboty — PR6, Sowi Świat — PR7.
+
+### 9zzb.1. Katalog (`data/laundry.js` — nowy plik, bez importów)
+
+Wszystkie stałe są zamrożone (`Object.freeze`, także wewnętrzne obiekty i tablice).
+
+- **`WASH_COLORS`** — kolory prania (trzy koszyki sortowania): `biale` „Białe”, `kolorowe` „Kolorowe”, `delikatne`
+  „Delikatne”; `WASH_COLOR_IDS` — klucze w tej kolejności.
+- **`CLOTHES`** — 14 rzeczy `{ name, wash }`: białe — `koszula` „Koszula”, `podkoszulek` „Podkoszulek”, `recznik`
+  „Ręcznik”, `obrus` „Obrus”, `poszewka` „Poszewka”; kolorowe — `skarpetki` „Skarpetki”, `obrusKwiaty` „Obrus w kwiaty”,
+  `fartuch` „Fartuch”, `czapka` „Czapka”, `kombinezon` „Kombinezon”; delikatne — `sweterek` „Sweterek”, `szalik`
+  „Szalik”, `chusta` „Chusta”, `sukienka` „Sukienka”. `CLOTHES_IDS` — klucze w tej kolejności.
+- **`CLIENTS`** — klient → `{ wardrobe, names }` (pomocnik `client(wardrobe, names = {})`). `wardrobe` — lista, z której
+  losuje się rzeczy kosza (powtórzenie = częściej), `names` — nazwa „ich” rzeczy w arkuszu kosza (kolor prania zostaje
+  z `CLOTHES`). Klienci to wszyscy z `PEOPLE_IDS` (12 mieszkańców i 5 gości):
+
+| Klient                                                            | `wardrobe`                                                   | `names`                                                        |
+| ----------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| `klementyna`                                                      | fartuch, fartuch, obrus, koszula, sukienka, chusta           | fartuch — „Fartuszek ze sklepiku”                              |
+| `henio`                                                           | czapka, recznik, recznik, podkoszulek, skarpetki             | czapka — „Czapka marynarska”, recznik — „Ręcznik kąpielowy”    |
+| `pola`                                                            | kombinezon, kombinezon, koszula, skarpetki, czapka           | kombinezon — „Kombinezon roboczy”                              |
+| `bartek`                                                          | sweterek, sweterek, fartuch, koszula, podkoszulek, skarpetki | sweterek — „Flanelowy sweterek”, fartuch — „Fartuch stolarski” |
+| `flora`                                                           | obrusKwiaty, obrusKwiaty, sukienka, chusta, szalik           | obrusKwiaty — „Obrus w kwiaty”                                 |
+| `ola`                                                             | poszewka, poszewka, sweterek, szalik, sukienka, recznik      | poszewka — „Poszewka z gwiazdkami”                             |
+| `bogna`                                                           | fartuch, fartuch, kombinezon, koszula, skarpetki, recznik    | fartuch — „Fartuch kowalski”                                   |
+| 5 kózek (`sprezynka`, `tarcza`, `magnes`, `turbo`, `podwajaczka`) | `GOAT_WARDROBE`: skarpetki ×3, chusta ×2, czapka, szalik     | —                                                              |
+| `wieslaw`                                                         | kombinezon, kombinezon, koszula, skarpetki, czapka           | kombinezon — „Kurtka Kreta”                                    |
+| `bazyli`                                                          | czapka, czapka, koszula, skarpetki, recznik                  | czapka — „Kapelusz pszczelarza”                                |
+| `aurora`                                                          | szalik, szalik, sweterek, chusta, skarpetki                  | szalik — „Szal podróżny”                                       |
+| `fryderyk`                                                        | sweterek, sweterek, koszula, szalik, skarpetki               | sweterek — „Frak koncertowy”                                   |
+| `gabrysia`                                                        | chusta, chusta, sukienka, szalik, skarpetki                  | chusta — „Błyszcząca peleryna”                                 |
+
+`CLIENT_IDS` — klucze w tej kolejności. Odstępstwo od Analizy 10 (rozdz. 5.3): flanelowe rzeczy Bartka to sweterek
+(delikatne), nie koszula — koszula jest w katalogu biała, a kolor prania należy do rodzaju rzeczy.
+
+- **`BASKET`** = `{ items: [4, 8], due: [1, 3] }` — liczba rzeczy i termin (dni od dziś).
+- **`WISHES`** = `{ iron: 0.4, scent: 0.25, mend: 0.2 }` — szanse życzeń.
+- **`SCENTS`** = `["lawenda", "roza", "wrzos", "hiacynt"]` (kwiaty z ogrodu).
+- **`MEND_ITEMS`** = `["nici", "welna"]` — czym ceruje maszyna (najpierw szpulka nici, potem kłębek wełny).
+- **`MORNING_BASKETS`** = `{ base: 2, ranks: [3, 5], sign: 1, max: 5 }`.
+- **`BASKET_STAGES`** = `["lada", "pranie", "mokre", "suszenie", "suche", "gotowe"]`.
+- **`WASHERS`** (poziom `levels.pralka` 0–4): Balia z tarką 20 s, Pralka 12 s, Szybka pralka 8 s, Bąbelkowa pralka 6 s,
+  Tęczowa pralka 4 s z `rainbow: true`. **`EXTRA_WASHERS`** = 2 (Druga i Trzecia pralka, `levels.pralki`).
+- **`LINE_SPOTS`** = 3; **`LINE_SECONDS`** — sekundy schnięcia na sznurku: `slonce`, `upal`, `wiatr` — 10;
+  `pochmurno`, `tecza` — 16; `mgla` — 25; `deszcz`, `burza`, `snieg` — `null` (nie schnie, dopiero w nocy).
+- **`DRYERS`** (poziom `levels.suszarka`): `null` (brak), `{ name: "Suszarka bębnowa", seconds: 8, spots: 1 }`,
+  `{ name: "Szafa suszarnicza", seconds: 5, spots: 2 }`.
+- **`IRONS`** (poziom `levels.zelazko`): Żelazko z duszą `swipes: 2`, Żelazko parowe `swipes: 1`, Magiel `swipes: 0`
+  (przejścia na zagniecenie w minigrze PR4; magiel — bez minigry).
+- **`COUNTER_SPOTS`** = `[4, 6, 8]` (poziom `levels.lada`).
+- **`LAUNDRY_LEVELS`** — najwyższe poziomy w `state.levels`: `pralnia` 1, `pralka` 4, `pralki` 2, `suszarka` 2,
+  `zelazko` 2, `maszyna` 1, `lada` 2, `szyld` 1.
+- **`PAY`** = `{ base: 25, perItem: 10, perRank: 0.05, stars: [0, 1, 1.25, 1.5], perWish: 0.25, tip: 1.2 }` oraz
+  `late: 0.8`, `big: 2`, `round: 5`.
+- **`LAUNDRY_PETALS`** = `{ onTime: 1, gold: 2 }`, **`LAUNDRY_HEARTS`** = 1.
+- **`LAUNDRY_LETTER`** = `{ rank: 2, day: 40 }` — kiedy przyjdzie list od Wujka Romana (użyje go PR3).
+
+### 9zzb.2. Logika (`sim/laundry.js` — nowy plik, czyste funkcje)
+
+Importy: `createRng` (`shared/engine/rng.js`), `FRIEND_IDS` (`data/friends.js`), stałe z `data/laundry.js`,
+`countAnyQuality` i `takeAnyQuality` (`sim/bag.js`), `isUnlocked` i `rank` (`sim/economy.js`), `befriend`
+(`sim/friends.js`), `visitorOn` (`sim/visitors.js`). Pomocnicze: `count` (liczba całkowita ≥ 0), `isObject`,
+`MACHINES = ["pralka", "sznurek", "suszarka"]`, `levelOf(state, id)` = `min(LAUNDRY_LEVELS[id], count(levels[id]))`.
+
+**Urządzenia:** `laundryOpen(state)` (`levelOf("pralnia") > 0`), `washerOf(state)` (`WASHERS[poziom pralka]`),
+`washerCount(state)` (1 + `pralki`), `dryerOf(state)` (`DRYERS[poziom]` albo `null`), `dryerSpots(state)` (0 bez
+suszarki), `ironOf(state)`, `hasSewing(state)` (`maszyna` > 0), `counterSpots(state)` (`COUNTER_SPOTS[lada]`),
+`lineSeconds(weather)` (wartość z `LINE_SECONDS`, nieznana pogoda — jak słońce).
+
+**Stan:** `emptyLaundry()` → `{ baskets: [], machines: { pralka: [null], sznurek: [null, null, null], suszarka: [] },
+next: 1, gold: 0, best: 0, earned: 0, today: { day: 0, count: 0, heart: false } }`. `laundryOf(state)` — tworzy pusty,
+gdy go nie ma, i woła `syncLaundry`. `basketById(state, id)`, `basketPlace(state, id)` → `{ machine, index }` albo
+`null` (kosz na ladzie). **`syncLaundry(state)`** — dopasowuje miejsca maszyn do poziomów (pralka `washerCount`,
+sznurek 3, suszarka `dryerSpots`): zostaje slot z koszem, który jest na liście, nie powtarza się i pasuje do etapu
+(w pralce `pranie` albo `mokre`, na sznurku i w suszarce `suszenie`); inne sloty → `null`. Kosz `pranie` bez pralki
+wraca na ladę (`lada`), kosz `suszenie` bez miejsca — `mokre`. Brak tablicy `baskets` albo obiektu `machines` —
+pusty.
+
+**Kosze rano:** `morningCount(state)` = min(5, 2 + liczba progów Rangi 3 i 5 osiągniętych + 1 z szyldem, wolne miejsca
+lady = `counterSpots` − liczba koszy; ≥ 0). `clientsToday(state)` — `FRIEND_IDS` i gość z `visitorOn` (gdy jest
+w `CLIENTS`), bez osób, których kosz już czeka (każdy klient ma najwyżej jeden kosz naraz — ostrzej niż „raz na
+poranek” z analizy). `newBasket(state, rng, who, { big = false })` — kolejność losowań stała: liczba rzeczy
+`rng.int(4, 8)`, każda rzecz `rng.pick(wardrobe)` (nieznany klient — skarpetki), `rng.chance(0.4)` prasowanie,
+`rng.chance(0.25)` zapach, `rng.chance(0.2)` cerowanie, `rng.next()` wybór kwiatu, `rng.int(1, 3)` termin. Zapach tylko
+z kwiatów odblokowanych (`isUnlocked`) — `odblokowane[floor(los × liczba)]`, bez żadnego — bez zapachu; cerowanie
+tylko z maszyną do szycia. Kosz: `{ id: "k<next>", who, day, due, items, wants: { iron, scent, mend }, sorted: null,
+stage: "lada", done: { iron: false, scent: false, mend: false }, big, rainbow: false }`, `next` + 1.
+**`laundryMorning(state)`** — tylko w otwartej pralni: ziarno `farma:<ziarno>:<dzień>:pralnia`, `rng.shuffle(clientsToday)`
+→ pierwsi `morningCount`, każdy dostaje kosz; → `[{ type: "laundry", count, who }]` albo `[]`.
+
+**Kroki:** `wishesOf(basket)` → `["iron", "scent", "mend"]` (tylko zamówione), `pendingWishes(state, basket)` —
+prasowanie niezrobione i cerowanie niezrobione (z maszyną). Suchy kosz bez czekających życzeń ma etap `gotowe`,
+z nimi — `suche`. `nextStep(state, basket)` (przycisk „Dalej”, PR3): `lada` → `sort` (bez wyniku) albo `wash`; `mokre`
+→ `hang`; `pranie`, `suszenie` → `wait`; suchy → pierwsze czekające życzenie (`iron`, `mend`) albo `deliver`.
+
+| Funkcja                                    | Warunki (`reason` przy błędzie)                                                                                                                                | Skutek                                                                                                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sortBasket(state, id, errors = 0)`        | kosz (`nieznany-kosz`), na ladzie bez wyniku (`juz-posortowany`)                                                                                               | `sorted` = min(liczba rzeczy, błędy)                                                                                                                |
+| `washBasket(state, id, { scent = true })`  | `lada` (`nie-na-ladzie`), posortowany (`nieposortowany`), wolna pralka (`pralki-zajete`)                                                                       | zapach: 1 kwiat (dowolna jakość, plecak, potem skrzynia) → `done.scent`; `rainbow` z pralki; etap `pranie`; slot `{ basket, left: sekundy pralki }` |
+| `hangBasket(state, id, where = "sznurek")` | `mokre` (`nie-mokre`), `where` sznurek albo suszarka (`nieznane-miejsce`), suszarka jest (`brak-suszarki`), wolne miejsce (`sznurek-pelny`, `suszarka-zajeta`) | zwalnia pralkę; etap `suszenie`; slot z sekundami suszarki albo `lineSeconds(pogoda dnia)` (deszcz — `null`)                                        |
+| `ironBasket(state, id)`                    | suchy (`nie-suche`), prasowanie zamówione i niezrobione (`bez-prasowania`)                                                                                     | `done.iron`, etap od nowa (`suche` / `gotowe`)                                                                                                      |
+| `mendBasket(state, id)`                    | suchy, cerowanie zamówione (`bez-cerowania`), maszyna (`brak-maszyny`), nici albo wełna (`brak-nici`)                                                          | 1 nici, a bez nich 1 wełna (plecak, potem skrzynia); `done.mend`; → `{ ok, used }`                                                                  |
+
+`hasScent(state, basket)` — czy jest kwiat na zapach (plecak + skrzynia). Wynik: `{ ok: true, … }` albo `{ ok: false,
+reason }` — przy błędzie nic się nie zmienia.
+
+**Czas:** **`laundryTick(state, seconds)`** — sekundy gry (licznik ma liczyć `main.js` od PR3, także poza pralnią; po
+zamknięciu gry stoi): w pralkach `left` maleje do 0, a kosz `pranie` z `left` 0 staje się `mokre` i **zostaje
+w pralce** (zdarzenie `{ type: "washed", id }`); na sznurku i w suszarce (`left` ≠ `null`) `left` maleje, a przy 0 slot
+się zwalnia, kosz jest suchy (`suche` / `gotowe`) — `{ type: "dried", id, machine }`. **`laundryNight(state)`** —
+każdy kosz `pranie`, `mokre` i `suszenie` jest suchy, wszystkie sloty maszyn puste; → liczba koszy. Zapis bez pralni
+— nic.
+
+**Wydanie:** `basketStars(basket)` = 1 + (sortowanie bez błędu albo `rainbow` przy posortowanym koszu) + (wszystkie
+zamówione życzenia zrobione; kosz bez życzeń — tak). `onTime(state, basket)` — `day ≤ due`. **`basketPay(state,
+basket)`** → `{ pay, stars, onTime, tip, met }`: (25 + 10 × rzeczy) × (1 + 0,05 × Ranga) × `PAY.stars[stars]` × (1 +
+0,25 × spełnione życzenia) × 1,2 (napiwek: ★★★ na czas) × 0,8 (po terminie) × 2 (`big`), potem pełne piątki
+(`Math.round(x / 5) × 5`, co najmniej 5). **`deliverBasket(state, id)`** — tylko suchy kosz (`nie-suche`): Dziupaki
+(`money`, `stats.earned`, `pralnia.earned`), `stats.washed` + 1, `pralnia.gold` + 1 za ★★★, licznik dnia
+`today` (nowy dzień — `{ day, count: 0, heart: false }`), `best` = max(best, today.count); na czas: `befriend(state,
+who, 2 za ★★★ / 1, "pranie")`; pierwszy kosz ★★★ na czas dnia: `town.hearts` + 1 i `today.heart`; kosz znika z listy.
+→ `{ ok, pay, stars, onTime, tip, met, friend, heart, rankUp }` (`rankUp` — nowa Ranga albo `null`). Zapłata liczy się
+z Rangi sprzed serduszka.
+
+### 9zzb.3. Noc i poranek (`sim/day.js`)
+
+- `advanceDay`: po kompostowniku `laundryNight(state)` → zdarzenie `{ type: "laundryNight", count }` (tylko gdy
+  `count` > 0).
+- `morning`: po `refillOrders` — `events.push(...laundryMorning(state))` (osobne ziarno — inne losowania dnia bez
+  zmian).
+
+### 9zzb.4. Zapis (`state.js`)
+
+- `emptyStats()` — `washed: 0` (w `STAT_COUNTERS`, stary zapis dostaje 0).
+- `defaultState` — `pralnia: emptyLaundry()`.
+- `loadState` — poziomy z `LAUNDRY_LEVELS` w granicach **tylko gdy są w zapisie** (nowa farma ich nie ma — kod czyta
+  brak jako 0); `pralnia: normalizeLaundry(raw.pralnia)`; po `syncAreas` — `syncLaundry(state)`.
+- **`normalizeLaundry(input)`** (`sim/laundry.js`): nie obiekt — pusta pralnia. Kosz znika tylko bez osoby (`who` —
+  niepusty tekst) albo bez rzeczy (`items` — niepuste teksty; inne wpisy odpadają, nieznane rzeczy zostają). Reszta to
+  poprawka granic: `day` ≥ 1, `due` ≥ `day`, nieznany etap → `lada`, `sorted` — liczba całkowita ≥ 0, a bez niej
+  `null` na ladzie i 0 dalej, `wants` (`iron`, `mend` — `true` albo `false`, `scent` — tekst albo `null`), `done`
+  (trzy `true`/`false`), `big`, `rainbow`; nieznane pola kosza i `wants`/`done` zostają. Identyfikator: zły albo
+  powtórzony — nowy `k<n>` od `next` = max(zapisany `next`, 1, największy numer `k<n>` + 1). Sloty maszyn: obiekt
+  z tekstowym `basket` → `{ …slot, left }` (`left` — liczba ≥ 0 albo `null`), inne → `null`; tablice maszyn spoza
+  `MACHINES` i inne pola zostają. `gold`, `best`, `earned` — liczby ≥ 0; `today` — `day`, `count` (liczby),
+  `heart` (`true`/`false`). Miejsca maszyn (i kosze bez maszyny) poprawia potem `syncLaundry`.
+- Reguły Firestore bez zmian (to dalej pole `state` dokumentu gry `farma`).
+
+### 9zzb.5. Testy
+
+`tests/unit/farma-pralnia.test.mjs` (nowy, 12 testów): katalog (14 rzeczy, każdy kolor ≥ 4 rzeczy, klienci = osoby
+z `PEOPLE_IDS`, szafy i nazwy z katalogu, zapachy to kwiaty z ogrodu, czasy pralek, lada, pogody sznurka), nowa farma
+(pralnia zamknięta, 60 nocy bez zdarzeń pralni), liczba koszy rano (Ranga, szyld, lada, pełna lada), kosze z ziarnem
+(klient raz, szafa, termin, bez cerowania bez maszyny, ten sam poranek drugi raz — te same kosze), szanse życzeń
+(2000 koszy, zapach tylko z odblokowanych kwiatów), kroki kosza i „Dalej”, czasy (5 pralek, pogoda, deszcz do nocy,
+suszarki, trzy pralki, pełny sznurek), noc przez `advanceDay`, gwiazdki i zapłata (wzór, napiwek, tęczowa pralka, po
+terminie, Wielkie pranie), wydanie (Dziupaki, płatki, serduszko raz dziennie i znowu następnego dnia, Ranga w górę,
+liczniki), zapach i cerowanie (skrzynia, bez kwiatu, nici przed wełną), zapis (złe kosze i maszyny, identyfikatory,
+nieznane pola, stary zapis, kosz w pralce po wczytaniu).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -7819,6 +7985,8 @@ przede wszystkim po składniki do dań z dwoma bonusami na wyprawę; ceny i kosz
   zimą, korytko i deszcz, pogłaskanie i jakość, kłębek wełny, sprzedaż, zapis (rozdz. 9zx.9); Z2 — Zagroda na mapie,
   oferta Stolarni, teksty arkusza, opisu kafelka i Poranka, dźwięki (rozdz. 9zy.7); e2e `farma-zagroda.spec.js` —
   Zagroda na telefonach (budowa, sadzenie, pogłaskanie, zbiór, targ, Kaczeńczyk, zapis).
+- `farma-pralnia` (PR1, etap 4) — katalog Pralni, kosze rano, kroki kosza, czasy urządzeń i pogoda, noc, gwiazdki
+  i zapłata, wydanie (płatki, serduszko), zapach i cerowanie, zapis (rozdz. 9zzb.5).
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -8043,7 +8211,8 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 (`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
-9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; dalej Pralnia (PR1–PR7). Dawny opis „na później” (drugi etap):
+9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
+(2026-12-14), rozdz. 9zzb**; dalej PR2–PR7. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy
