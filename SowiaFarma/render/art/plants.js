@@ -8,7 +8,8 @@
 // Analiza 12, etap R3 (2026-12-13): 11 nowych roślin wiosny i zimy (pole i ogród) — na końcu PLANT_ART; etap R4 —
 // 10 roślin lata i jesieni (za nimi); etap R5 — pierwsze rośliny wnętrz z rysunkiem F3: Marakuja, Kiwi, Mango
 // (szklarnia), Awokado (palmiarnia), Aloes i Drzewko szczęścia (dom — w doniczce, render/crops.js); etap R6 — 12 roślin
-// niezwykłych i fantazyjnych (świecące, kozie, sowie, humbacze; poświata i iskierki — render/magic.js).
+// niezwykłych i fantazyjnych (świecące, kozie, sowie, humbacze; poświata i iskierki — render/magic.js); etap 4 (Z1) —
+// 5 roślin-zwierzątek z Zagrody (render/art/zagroda.js, doklejone na końcu PLANT_ART).
 // Pozostałe rośliny szklarni, palmiarni, stawu i domu zostają przy rysunkach z Sowich Ogrodów (wnętrza — etap F4).
 import {
   INK,
@@ -28,6 +29,7 @@ import {
   star,
   stroke,
 } from "./kit.js";
+import { ANIMAL_ART } from "./zagroda.js";
 
 // Zielenie liści (wspólne, żeby pole wyglądało spójnie).
 export const GREENS = Object.freeze({
@@ -3375,6 +3377,9 @@ export const PLANT_ART = {
       whaleTail(context, 0, -0.06, 0.26);
     },
   },
+
+  // Etap 4 (Z1, Analiza 11): rośliny-zwierzątka z Zagrody — render/art/zagroda.js.
+  ...ANIMAL_ART,
 };
 
 // ---------- Kształty owoców (używane wyżej) ----------

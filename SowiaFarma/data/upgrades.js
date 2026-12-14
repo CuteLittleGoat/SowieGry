@@ -49,6 +49,21 @@ export const SZKLARNIA_SIZES = Object.freeze([
   [12, 10],
 ]);
 
+// Zagroda (etap 4, Z1 — Analiza 11, rozdz. 4.1): poziom 0 — brak, 1 — płotek (2 × 2), 2 — korytko (4 × 2), 3 — ciepła
+// wiata (6 × 2). Dwa rzędy miejsc na roślinki-zwierzątka; nowe miejsca dochodzą z prawej.
+export const ZAGRODA_SIZES = Object.freeze([
+  [0, 0],
+  [2, 2],
+  [4, 2],
+  [6, 2],
+]);
+export const ZAGRODA_NAMES = Object.freeze([
+  "Zagroda",
+  "Zagroda z płotkiem (4 miejsca)",
+  "Korytko w Zagrodzie (8 miejsc)",
+  "Ciepła wiata w Zagrodzie (12 miejsc)",
+]);
+
 // Miejsca na rośliny w domu według poziomu domu (rozdz. 13.5): chatka — parapet 3; duży pokój — 4. miejsce na parapecie,
 // półka 4 i telewizor; kuchnia — parapet kuchenny 3; strych — 6 (okno w dachu: rośliny rosną czasem szybciej);
 // oranżeria — 8 dużych donic.
@@ -238,6 +253,20 @@ export const UPGRADES = Object.freeze({
     name: "Podstawki z wodą",
     requires: Object.freeze({ dom: 1 }),
     levels: Object.freeze([cost(1200)]),
+  },
+  // Zagroda z roślinami-zwierzątkami (etap 4, Z1 — Analiza 11, rozdz. 4.1): trzy poziomy, warunek — pokój Kuchnia
+  // w domu (dom poziom 2). `hidden` — jeszcze nie w ofercie Stolarni (etap Z1 to sama logika; widoczna od etapu Z2).
+  zagroda: {
+    shop: "stolarnia",
+    kind: "level",
+    names: ZAGRODA_NAMES,
+    requires: Object.freeze({ dom: 2 }),
+    hidden: true,
+    levels: Object.freeze([
+      cost(5000, {}, { warzywo: 20 }),
+      cost(14000, {}, { kwiat: 20 }),
+      cost(30000, {}, { egzotyczna: 20 }),
+    ]),
   },
   // Gablota na skamieniałości z kopalni (Analiza 9, rozdz. 7.4; etap K6): staje w chatce obok skrzyni, stuknięcie —
   // arkusz „Gablota”. `mine` — w ofercie Stolarni dopiero, gdy kopalnia jest otwarta.

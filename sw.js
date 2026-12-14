@@ -3,10 +3,11 @@
 // Od v18 (2026-11-29) ekranem startowym jest Sowia Dziupla (index.html): w SHELL są jej moduły (shared/dziupla/) i to,
 // co importują (rysunki roślinek z SowieOgrody/ogrod/ i LaczIHoduj/config.js, od v20 — F9 — także rośliny Sowiej
 // Farmy z SowiaFarma/; od v21 — 2026-12-06 — rysowane ikonki Sowiego Butiku shared/dziupla/butik-icons.js; od v22 —
-// 2026-12-08 — rysowane ikonki osiągnięć shared/meta/achievement-icons.js), a dawne menu — jako menu.html. Pliki gier
-// trafiają do pamięci przy pierwszym wejściu do gry.
+// 2026-12-08 — rysowane ikonki osiągnięć shared/meta/achievement-icons.js; od v23 — 2026-12-14 — rysunki roślin-zwierzątek
+// z Zagrody Farmy SowiaFarma/render/art/zagroda.js), a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy
+// pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v22";
+const VERSION = "sowiegry-v23";
 const SHELL = [
   "./",
   "index.html",
@@ -61,6 +62,7 @@ const SHELL = [
   "SowiaFarma/render/crops.js",
   "SowiaFarma/render/art/kit.js",
   "SowiaFarma/render/art/plants.js",
+  "SowiaFarma/render/art/zagroda.js",
   "shared/engine/assets.js",
   "shared/engine/audio.js",
   "shared/engine/loop.js",

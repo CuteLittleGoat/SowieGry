@@ -96,6 +96,10 @@ export function clearPlant(tile) {
   delete tile.dry;
   delete tile.fert;
   delete tile.boost;
+  // Roślinki-zwierzątka (etap 4, Z1): pogłaskania.
+  delete tile.pet;
+  delete tile.petDays;
+  delete tile.careDays;
   return tile;
 }
 

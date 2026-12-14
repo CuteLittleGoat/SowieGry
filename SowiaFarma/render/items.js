@@ -86,8 +86,10 @@ export function createItemPainter({
           context.fill();
           return;
         }
-        if (info.kind === "nasiona") plantInto(context, size, info.id, 4, 0.5, 0.74, 0.3);
-        else if (info.kind === "sadzonka") plantInto(context, size, info.id, 2, 0.5, 0.94, 0.95);
+        // Sadzonka roślinki-zwierzątka (etap 4, Z1; klucz `nasiona:`) — jak sadzonka: młoda roślina (etap 2).
+        const seedling = info.kind === "sadzonka" || (info.kind === "nasiona" && info.plant.category === "zagroda");
+        if (seedling) plantInto(context, size, info.id, 2, 0.5, 0.94, 0.95);
+        else if (info.kind === "nasiona") plantInto(context, size, info.id, 4, 0.5, 0.74, 0.3);
         else {
           plantInto(context, size, info.id, 4, 0.5, 0.92, 0.62);
           paintQualityBadge(context, info.quality);

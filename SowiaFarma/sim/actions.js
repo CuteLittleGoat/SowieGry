@@ -4,7 +4,7 @@
 // (kody powodów — config.js REASONS). Nie ma staminy: każda czynność jest darmowa i można ją powtarzać. Konewka ma
 // pojemność (napełnianie przy studni nic nie kosztuje), tęczowa jest bez dna.
 import { createRng } from "../../shared/engine/rng.js";
-import { AREAS, QUALITY, WATERING_WEATHER, seasonOf } from "../config.js";
+import { AREAS, PEN, QUALITY, WATERING_WEATHER, seasonOf } from "../config.js";
 import {
   CAN_CAPACITY,
   FERTILIZERS,
@@ -19,9 +19,9 @@ import {
   sprinklerCells,
   toolArea,
 } from "../data/items.js";
-import { SURPRISES, cropKey, inSeason, plantById, seedKey } from "../data/plants.js";
+import { SURPRISES, cropKey, inSeason, isAnimal, plantById, seedKey } from "../data/plants.js";
 import { farmBoosts } from "../data/tree.js";
-import { coords, indexAt, isPlantable, tileAt, tilesOf } from "./areas.js";
+import { coords, indexAt, isPlantable, penAsleep, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
 import { grantMineItem } from "./mine.js";
 import { clearPlant, shoo } from "./pests.js";
@@ -91,7 +91,8 @@ export function sow(state, areaId, index, plantId) {
   const key = seedKey(entry);
   if (!takeFrom(state.bag, key, 1)) return fail("brak-nasion");
   // Niespodzianka (SURPRISES): z nasion Kalafiora czasem wyrasta Kozi kalafior — los z ziarnem miejsca i siewu.
-  const surprise = SURPRISES[entry.id];
+  // Roślinki-zwierzątka (`noSurprise`, etap 4 — Z1) nigdy nie mają kozich odmian.
+  const surprise = !entry.noSurprise && SURPRISES[entry.id];
   const roll =
     surprise && createRng(`farma:${state.seed}:${state.day}:niespodzianka:${areaId}:${index}:${state.stats.sown}`);
   tile.plant = roll && roll.next() < surprise.chance ? surprise.plant : entry.id;
@@ -136,8 +137,17 @@ export function water(state, areaId, index, { bottomless = false } = {}) {
  * niezwykła „deszcz” (Chmurkowiec, Analiza 12 R6) w deszczowy dzień — większa szansa na ★★ (`magic.silver`).
  */
 export function qualityChances(state, areaId, tile) {
-  if (areaId === "dom") return { silver: 0, gold: 0 };
   const perfect = !(tile.dry > 0);
+  // Roślinki-zwierzątka (etap 4, Z1 — Analiza 11, rozdz. 4.2): bez nawozu i trzmieli; codzienne podlewanie daje
+  // PEN.base, a pogłaskanie — dodatek PEN.pet proporcjonalny do pogłaskanych nocy wzrostu od ostatniego zbioru.
+  if (isAnimal(plantById(tile.plant))) {
+    const share = tile.careDays > 0 ? Math.min(1, (tile.petDays || 0) / tile.careDays) : 0;
+    return {
+      silver: (perfect ? PEN.base.silver : 0) + PEN.pet.silver * share,
+      gold: (perfect ? PEN.base.gold : 0) + PEN.pet.gold * share,
+    };
+  }
+  if (areaId === "dom") return { silver: 0, gold: 0 };
   const fert = FERTILIZERS[tile.fert] || {};
   const bees = areaId === "szklarnia" && state.levels.trzmiele;
   const magic = plantById(tile.plant)?.magic;
@@ -180,6 +190,8 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
   if (!toChest && !canAdd(state, key, count)) return fail("pelny");
   addTo(toChest ? state.chest : state.bag, key, count);
   state.stats.harvested += count;
+  // Zagroda (etap 4, Z1): zebrane składniki osobno (Rekordy, Sowia Akademia — etap Z4).
+  if (isAnimal(entry)) state.stats.zagroda += count;
   if (!state.stats.species.includes(entry.id)) state.stats.species.push(entry.id);
   // Dodatek przy zbiorze (etap 3, P4b-2c — Kryształowy kwiat czasem daje Różowy kryształ): do plecaka, a gdy się nie
   // mieści (albo zbiór idzie do skrzyni) — do skrzyni w domu. Trzecie losowanie tego samego ziarna zbioru.
@@ -192,6 +204,11 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
     tile.age = entry.days - entry.regrow;
     tile.harvests = (tile.harvests || 0) + 1;
     tile.dry = 0;
+    // Roślinka-zwierzątko po zbiorze zasypia i liczy opiekę od nowa (pogłaskanie dziś zostaje — tylko raz dziennie).
+    if (isAnimal(entry)) {
+      delete tile.petDays;
+      delete tile.careDays;
+    }
   } else {
     clearPlant(tile);
     if (state.levels.kompostownik) state.compost.scraps += 1;
@@ -219,10 +236,48 @@ export function uproot(state, areaId, index) {
   return { ok: true, type: "uproot", areaId, index, plant: entry.id, key };
 }
 
-/** Czy roślina na kafelku śpi (poza swoją porą roku na polu albo w ogrodzie). */
+/** Czy roślina na kafelku śpi (poza swoją porą roku na polu albo w ogrodzie; w Zagrodzie zimą bez ciepłej wiaty). */
 export function isSleeping(state, areaId, tile) {
   const entry = plantById(tile?.plant);
-  return Boolean(entry) && Boolean(AREAS[areaId]?.seasonal) && !inSeason(entry, seasonOf(state.day));
+  if (!entry) return false;
+  if (penAsleep(state, areaId)) return true;
+  return Boolean(AREAS[areaId]?.seasonal) && !inSeason(entry, seasonOf(state.day));
+}
+
+// ---------- Pogłaskanie (Zagroda) ----------
+
+/**
+ * Pogłaskanie roślinki-zwierzątka (etap 4, Z1 — Analiza 11, rozdz. 4.2): raz dziennie, nieobowiązkowe. Każda noc
+ * wzrostu, przed którą roślinka była pogłaskana, podnosi szansę na lepszy składnik (`qualityChances`). Działa w Zagrodzie
+ * i w akwarium-stawie (Kaczeńczyk). → { ok, type: "pet", areaId, index, plant } albo powód.
+ */
+export function pet(state, areaId, index) {
+  const tile = tileAt(state, areaId, index);
+  const entry = plantById(tile?.plant);
+  if (!entry) return fail("nic-tu-nie-ma");
+  if (!isAnimal(entry)) return fail("nie-do-glaskania");
+  if (tile.pet === state.day) return fail("juz-poglaskana");
+  tile.pet = state.day;
+  state.stats.petted += 1;
+  return { ok: true, type: "pet", areaId, index, plant: entry.id };
+}
+
+/** Roślinki-zwierzątka (Zagroda i akwarium-staw) jeszcze dziś niepogłaskane: [{ areaId, index }]. */
+export function unpetted(state) {
+  const result = [];
+  for (const areaId of ["zagroda", "staw"])
+    tilesOf(state.areas[areaId]).forEach((tile, index) => {
+      if (isAnimal(plantById(tile.plant)) && tile.pet !== state.day) result.push({ areaId, index });
+    });
+  return result;
+}
+
+/** „Pogłaszcz wszystkie” przy tabliczce Zagrody: każda dziś niepogłaskana roślinka. → { ok, count }. */
+export function petAll(state, areas = ["zagroda", "staw"]) {
+  let count = 0;
+  for (const { areaId, index } of unpetted(state))
+    if (areas.includes(areaId) && pet(state, areaId, index).ok) count += 1;
+  return { ok: count > 0, count, reason: count ? undefined : "nic-tu-nie-ma" };
 }
 
 // ---------- Nawóz ----------
@@ -232,6 +287,7 @@ export function fertilize(state, areaId, index, fertId) {
   const tile = tileAt(state, areaId, index);
   const info = FERTILIZERS[fertId];
   if (!tile || !info || AREAS[areaId]?.kind !== "grid") return fail("brak-miejsca");
+  if (AREAS[areaId].pen) return fail("bez-nawozu");
   if (!["grzadka", "stol"].includes(tile.t) || tile.obj) return fail("nie-przekopane");
   if (tile.fert) return fail("jest-nawoz");
   if (tile.plant && (tile.age > 0 || tile.harvests)) return fail("za-pozno-na-nawoz");
@@ -355,6 +411,8 @@ export function autoTool(state, areaId, index, { seed = null } = {}) {
   if (tile.plant) {
     if (isReady(tile)) return "sierp";
     if (!area.alwaysWet && (tile.wet || 0) <= 0) return "konewka";
+    // Roślinka-zwierzątko (etap 4, Z1): stuknięcie bez narzędzia głaszcze („dłoń”), raz dziennie.
+    if (isAnimal(plantById(tile.plant)) && tile.pet !== state.day) return "dlon";
     return null;
   }
   if (area.hoe && ["trawa", "kamien", "pien"].includes(tile.t)) return "motyka";
@@ -368,6 +426,7 @@ const TOOL_ACTIONS = {
   konewka: (state, areaId, index, options) => water(state, areaId, index, { bottomless: options.bottomless }),
   sierp: (state, areaId, index, options) => harvest(state, areaId, index, { sickleLevel: options.level }),
   worek: (state, areaId, index, options) => sow(state, areaId, index, options.seed),
+  dlon: (state, areaId, index) => pet(state, areaId, index),
 };
 
 // ---------- Narzędzia za Wypluffki (ograniczona liczba użyć) ----------
@@ -585,6 +644,7 @@ export function thirstyCount(state) {
       if (!entry || isReady(tile) || (tile.wet || 0) > 0) continue;
       if (AREAS[areaId].seasonal && !inSeason(entry, season)) continue;
       if (areaId === "szklarnia" && state.levels.kroplowka) continue;
+      if (penAsleep(state, areaId)) continue;
       thirsty += 1;
     }
   }

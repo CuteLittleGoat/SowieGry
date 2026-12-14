@@ -86,7 +86,14 @@ test("sklepy: Kozi Sklepik ma nasiona tej pory roku, Kwiaciarnia od Rangi 2, Gni
   // Analiza 12, R3: nasiona w grupach — najpierw pole, potem ogród — w kolejności katalogu (nowe obok dawnych).
   assert.deepEqual(seeds, ["rzodkiewka", "salata", "marchew", "ziemniak", "szpinak", "cebula", "tulipan", "krokus"]);
   assert.deepEqual([...new Set(shopOffers(state, "kozy").map((offer) => offer.group))], ["pole", "ogrod", "nawozy"]);
-  assert.deepEqual(Object.values(SEED_GROUPS), ["Na pole", "Do ogrodu", "Do szklarni", "Do palmiarni", "Do stawu"]);
+  assert.deepEqual(Object.values(SEED_GROUPS), [
+    "Na pole",
+    "Do ogrodu",
+    "Do szklarni",
+    "Do palmiarni",
+    "Do stawu",
+    "Do Zagrody",
+  ]);
   assert.equal(shopOpen(state, "kwiaciarnia"), false);
   assert.deepEqual(shopOffers(state, "kwiaciarnia"), []);
   assert.equal(shopOpen(state, "gniazdko"), false);

@@ -755,6 +755,13 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 | Bogata żyła — szansa na +1 rudy z kamienia | 25%           | 40%           | 60%           |
 | Odpoczynek — ½ serduszka przy zejściu      | co 8 poziomów | co 6 poziomów | co 5 poziomów |
 
+## Zagroda (wkrótce)
+
+- Na farmie powstaje **Zagroda** — miejsce na wesołe **roślinki-zwierzątka**: rosną jak inne rośliny, a zamiast
+  zwykłych plonów dają **składniki do kuchni**. Roślinkę-zwierzątko można raz dziennie **pogłaskać** — zadowolona daje
+  lepsze składniki. Zagroda pojawi się na mapie farmy w jednej z najbliższych aktualizacji; wtedy ten rozdział opisze
+  ją dokładnie.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

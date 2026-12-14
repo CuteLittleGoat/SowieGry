@@ -3,19 +3,21 @@
 // tylko z ziarnem `farma:<ziarno zapisu>:<dzień>:…` — ta sama noc na dwóch telefonach i w testach; symulator gra setki
 // dni w sekundy. Kolejność nocy:
 //   1. wzrost: podlana roślina rośnie o 1 dzień (nawóz — szybciej, upał — rośliny lata szybciej, strych — czasem
-//      szybciej); niepodlana stoi (NIE usycha); poza swoją porą roku zasypia; dojrzała czeka bez końca;
+//      szybciej); niepodlana stoi (NIE usycha); poza swoją porą roku zasypia; dojrzała czeka bez końca; roślinki
+//      w Zagrodzie zimą śpią bez ciepłej wiaty, a noce opieki i pogłaskania liczą się do jakości składnika (etap 4, Z1);
 //   2. szkodniki, które zostały na noc: gołębie wydziobują świeże nasiona, dziki cofają warzywa korzeniowe o etap;
 //   3. skrzynka sprzedaży → Dziupaki; zamówione ulepszenia gotowe; kompost dojrzewa;
-//   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole i ogród, zraszacze i kroplówka — swoje), hit dnia, nowe
-//      zamówienia na tablicy, gołębie i dziki na rano, listy wujka, dzikie nasiona przy wietrze, „bez pułapki”.
+//   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole, ogród i Zagrodę; zraszacze, kroplówka i korytko — swoje),
+//      hit dnia, nowe zamówienia na tablicy, gołębie i dziki na rano, listy wujka, dzikie nasiona przy wietrze,
+//      „bez pułapki”.
 import { createRng } from "../../shared/engine/rng.js";
-import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
+import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, PEN, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
 import { sprinklerCells } from "../data/items.js";
 import { LETTERS } from "../data/letters.js";
-import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
+import { PLANTS, inSeason, isAnimal, plantById, seedKey } from "../data/plants.js";
 import { farmBoosts } from "../data/tree.js";
 import { SUNNY_BONUS } from "../data/upgrades.js";
-import { coords, indexAt, syncAreas, tilesOf } from "./areas.js";
+import { coords, indexAt, penAsleep, syncAreas, tilesOf } from "./areas.js";
 import { countOf, deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
@@ -39,12 +41,20 @@ export function growNight(state, rng, { features = FEATURES } = {}) {
   for (const [areaId, area] of Object.entries(state.areas)) {
     const rules = AREAS[areaId];
     if (!rules) continue;
+    // Zagroda (etap 4, Z1): zimą bez ciepłej wiaty roślinki śpią — nie rosną, nie dają plonu, ale nie więdną.
+    const asleep = penAsleep(state, areaId);
     tilesOf(area).forEach((tile) => {
       const entry = plantById(tile.plant);
       const wet = watered(state, areaId, tile);
       if (entry) {
         const ripe = (tile.age || 0) >= entry.days;
-        if (rules.seasonal && !inSeason(entry, season)) {
+        // Roślinka-zwierzątko: noc opieki (rosnąca, nie śpi) — i czy była przed nią pogłaskana (jakość składnika).
+        if (isAnimal(entry) && !ripe && !asleep) {
+          tile.careDays = (tile.careDays || 0) + 1;
+          if (tile.pet === state.day) tile.petDays = (tile.petDays || 0) + 1;
+        }
+        if (asleep) result.slept += 1;
+        else if (rules.seasonal && !inSeason(entry, season)) {
           // Furtka „mróz” (rozdz. 5.5): wyłączona flagą — dziś roślina poza swoją porą tylko zasypia.
           if (features.frost && season === "zima" && !entry.zimuje) {
             clearPlant(tile);
@@ -87,6 +97,8 @@ export function morningWater(state) {
       }
     };
     if (raining && rules.rain) tiles.forEach(wetTile);
+    // Korytko w Zagrodzie (etap 4, Z1 — poziom PEN.trough): co rano podlewa wszystkie roślinki.
+    if (rules.pen && (state.levels.zagroda || 0) >= PEN.trough) tiles.forEach(wetTile);
     tiles.forEach((tile, index) => {
       const [kind, level] = String(tile.obj || "").split(":");
       if (kind !== "zraszacz") return;

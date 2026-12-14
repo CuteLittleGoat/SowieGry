@@ -52,8 +52,10 @@ const shownStages = (plant) => STAGES.map((_, index) => index).filter((index) =>
 // rysowania (`cropSignature`) i tło karty (grządka albo kolor miejsca) — te same = ta sama karta. Pierwsza roślina
 // (kolejność katalogu) daje karcie klucz i numer ID, pozostałe są wypisane w opisie.
 const backOf = (plant) => (ON_BED.has(plant.place) ? "grzadka" : plant.place);
+// Rośliny-zwierzątka z Zagrody (etap 4, Z1) mają własny dział atlasu (po części Zagroda) — tu ich nie ma.
+const CATALOG = PLANTS.filter((plant) => plant.category !== "zagroda");
 const SHARED = new Map();
-for (const plant of PLANTS)
+for (const plant of CATALOG)
   for (const index of shownStages(plant)) {
     const look = `${backOf(plant)}#${cropSignature(plant.id, index)}`;
     if (!SHARED.has(look)) SHARED.set(look, []);
@@ -257,7 +259,7 @@ export const SECTION = {
   groups: [
     ...PLACES.map(([place, title, where]) => ({
       title,
-      items: PLANTS.filter((plant) => plant.place === place).flatMap((plant) => plantItems(plant, where)),
+      items: CATALOG.filter((plant) => plant.place === place).flatMap((plant) => plantItems(plant, where)),
     })),
     {
       title: "Rośliny niezwykłe — świecenie, iskierki i nasionka-sówki",

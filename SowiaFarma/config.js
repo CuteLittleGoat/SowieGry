@@ -114,6 +114,21 @@ export const AREAS = Object.freeze({
     hoe: false,
     waterDays: 3,
   },
+  // Etap 4 (Z1, Analiza 11): Zagroda z roślinami-zwierzątkami — ogrodzona siatka w prawym dolnym rogu farmy (2 rzędy
+  // miejsc: 2 × 2 → 4 × 2 → 6 × 2). Pod gołym niebem (deszcz podlewa), bez motyki, zraszaczy, strachów i szkodników.
+  // `pen` — zasady Zagrody (PEN niżej): pogłaskanie zamiast nawozu, korytko od poziomu 2, zimą sen bez ciepłej wiaty.
+  zagroda: {
+    name: "Zagroda",
+    kind: "grid",
+    accepts: Object.freeze(["zagroda"]),
+    seasonal: false,
+    rain: true,
+    sprinklers: false,
+    pests: Object.freeze([]),
+    hoe: false,
+    waterDays: 1,
+    pen: true,
+  },
 });
 export const AREA_IDS = Object.freeze(Object.keys(AREAS));
 
@@ -127,6 +142,17 @@ export const QUALITY = Object.freeze({
   multiplier: Object.freeze([1, 1, 1.25, 1.5]),
   perfect: Object.freeze({ silver: 0.15, gold: 0.03 }),
   bees: Object.freeze({ silver: 0.05, gold: 0.02 }),
+});
+
+// Zagroda (etap 4, Z1 — Analiza 11, rozdz. 4.2): korytko z poziomu `trough` podlewa roślinki co rano, ciepła wiata
+// z poziomu `winter` — rosną także zimą (wcześniej zimą śpią: nie rosną, ale nie więdną). Jakość składnika (bez nawozu
+// i trzmieli): `base` — podlewana każdego dnia od ostatniego zbioru, `pet` — dodatek, gdy pogłaskana każdego dnia
+// (pomiędzy — proporcjonalnie do pogłaskanych dni): 10% / 2% bez głaskania, 30% / 10% z głaskaniem codziennie.
+export const PEN = Object.freeze({
+  trough: 2,
+  winter: 3,
+  base: Object.freeze({ silver: 0.1, gold: 0.02 }),
+  pet: Object.freeze({ silver: 0.2, gold: 0.08 }),
 });
 
 // Pogoda podlewa pole i ogród (deszcz, burza, a zimą śnieg — rozdz. 9.1).
@@ -199,6 +225,10 @@ export const REASONS = Object.freeze({
   "za-malo-dziupakow": "Za mało Dziupaków.",
   "brak-plonow": "Brakuje plonów do zapłaty.",
   "brak-dania": "Brakuje dania w plecaku — ugotuj je w Kuchni w domu.",
+  // Zagroda (etap 4, Z1).
+  "juz-poglaskana": "Już dziś pogłaskana — jutro znowu!",
+  "nie-do-glaskania": "Głaskanie lubią roślinki-zwierzątka z Zagrody.",
+  "bez-nawozu": "W Zagrodzie nawóz nie jest potrzebny — roślinki wolą pogłaskanie.",
   "juz-jest": "To już masz.",
   "w-drodze": "To już się robi — będzie gotowe rano.",
   zablokowane: "Jeszcze niedostępne.",

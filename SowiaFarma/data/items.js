@@ -173,6 +173,8 @@ export const SPECIALS = Object.freeze({
   trufla: { name: "Trufla", sell: 250 },
   // Etap 3 (P5b-1): miód z kramu Borsuka Bazylego (prezent — lubią go wszyscy; w etapie 4 — składnik w kuchni).
   miod: { name: "Słoik miodu", sell: 40 },
+  // Etap 4 (Z1, Analiza 11): kłębek wełny — czasem z Wełnianki-owieczki przy zbiorze (prezent; w Pralni — do cerowania).
+  welna: { name: "Kłębek wełny", sell: 35 },
 });
 
 // Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K1): rudy (do Kuźni — nie na sprzedaż), kryształy (Kuźnia albo
@@ -753,9 +755,12 @@ export function itemInfo(key) {
     if (!entry) return { key, kind, id, quality: 1, name: key };
     const quality = kind === "plon" ? Math.max(1, Math.min(3, Number(level) || 1)) : 1;
     let name = entry.name;
-    if (kind === "nasiona") name = `Nasiona: ${entry.name}`;
+    // Roślinki-zwierzątka (etap 4, Z1): klucz `nasiona:<id>` (siew jak nasion), ale w grze to sadzonka; plon — składnik
+    // pod własną nazwą („Mleko”, „Jajko”…).
+    if (kind === "nasiona") name = `${entry.category === "zagroda" ? "Sadzonka" : "Nasiona"}: ${entry.name}`;
     else if (kind === "sadzonka") name = `Sadzonka: ${entry.name}`;
     else if (entry.place === "dom") name = `Kwiat: ${entry.name}`;
+    else if (entry.category === "zagroda") name = entry.product;
     return { key, kind, id, quality, name: `${name}${QUALITY_STARS[quality]}`, plant: entry };
   }
   // Kuchnia (etap 4, KU1): dania z jakością jak plony (`danie:<przepis>[:2|:3]`) i składniki ze sklepu (`kuchnia:<id>`).
@@ -780,6 +785,15 @@ export const qualityMultiplier = (quality) => QUALITY.multiplier[Math.max(1, Mat
 
 /** Czy przedmiot to plon (do „Sprzedaj wszystkie plony”, „Odłóż wszystkie plony”) — bez sadzonek. */
 export const isCrop = (key) => String(key).startsWith("plon:");
+
+/**
+ * Czy przedmiot to składnik z Zagrody (etap 4, Z1): plon roślinki-zwierzątka (`plon:krowka`, `plon:kurka:2`…).
+ * „Sprzedaj wszystkie plony” go pomija (zostaje na gotowanie).
+ */
+export const isAnimalGoods = (key) => {
+  const info = itemInfo(key);
+  return info.kind === "plon" && info.plant?.category === "zagroda";
+};
 
 // Rodzaje przedmiotów z jakością w kluczu (`<rodzaj>:<id>:<jakość 2–3>`): plony i dania z kuchni (etap 4, KU1).
 export const QUALITY_KINDS = Object.freeze(["plon", "danie"]);

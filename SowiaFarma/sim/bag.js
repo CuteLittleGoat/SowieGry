@@ -107,12 +107,14 @@ export const BAG_GROUPS = Object.freeze([
 ]);
 
 /**
- * Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), dania, do kuchni, nawozy, urządzenia,
- * łupy z kopalni, specjalne.
+ * Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), dania, do kuchni (mąka, cukier
+ * i składniki z Zagrody), nawozy, urządzenia, łupy z kopalni, specjalne.
  */
 export function bagGroup(key) {
   const info = itemInfo(key);
   if (info.kind === "nasiona" || info.kind === "sadzonka") return "nasiona";
+  // Składniki z Zagrody (etap 4, Z1 — mleko, jajka, boczek…) leżą „Do kuchni”, razem z mąką i cukrem.
+  if (info.kind === "plon" && info.plant?.category === "zagroda") return "kuchnia";
   if (info.kind === "plon") return info.plant?.category === "kwiat" || info.plant?.place === "dom" ? "kwiaty" : "plony";
   if (info.kind === "danie") return "dania";
   if (info.kind === "kuchnia") return "kuchnia";

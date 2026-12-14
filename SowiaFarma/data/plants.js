@@ -2,22 +2,30 @@
 // rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
 // Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (R3 — 11 roślin wiosny i zimy, R4 — 10 roślin lata
 // i jesieni, R5 — 6 roślin szklarni, palmiarni i domu, R6 — 8 roślin niezwykłych).
+// Etap 4 (Z1, Analiza 11): 5 roślin-zwierzątek z Zagrody (4 w Zagrodzie, Kaczeńczyk w akwarium-stawie) na końcu listy.
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
-// - `place` — gdzie rośnie: pole, ogrod, szklarnia, palma (palmiarnia), staw (akwarium-staw), dom (doniczki);
+// - `place` — gdzie rośnie: pole, ogrod, szklarnia, palma (palmiarnia), staw (akwarium-staw), dom (doniczki),
+//   zagroda (Zagroda — etap 4, Z1);
 // - `seasons` — pory roku (tylko pole i ogród; w szklarni i w domu pory roku nie obowiązują);
 // - `days` — dni do pierwszego plonu, `regrow` — co ile dni kolejny plon (null — roślina jednorazowa);
 // - `seed` — cena nasion (w domu: sadzonki) w Dziupakach, `sell` — cena plonu ★, `yield` — sztuk z jednego zbioru;
-// - `category` — warzywo, owoc, kwiat, egzotyczna, ozdobna; `root` — warzywo korzeniowe (dziki ryją);
+// - `category` — warzywo, owoc, kwiat, egzotyczna, ozdobna, zagroda (roślinka-zwierzątko: składnik do kuchni —
+//   nie łapią jej wybory „dowolne warzywo / kwiat”, „Sprzedaj wszystkie plony”, zamówienia ani hit dnia);
+//   `root` — warzywo korzeniowe (dziki ryją);
 // - `zimuje` — przetrwałaby zimę na polu (furtka „mróz”, `features.frost` — dziś nic nie umiera, rozdz. 5.5);
-// - `product` — co daje roślina domowa: sadzonka albo kwiat (rozdz. 8.6);
+// - `product` — co daje roślina domowa: sadzonka albo kwiat (rozdz. 8.6); roślinka-zwierzątko — nazwa składnika
+//   („Mleko”, „Jajko”…), pod którą jej plon jest w plecaku;
+// - `noSurprise` — przy siewie nigdy nie losuje się kozia odmiana (`SURPRISES`) — roślinki-zwierzątka (prośba
+//   właściciela z 2026-12-03: „Te rośliny nie podlegają zasadzie zmiany w kozie odmiany”);
 // - `unlock` — odblokowanie: start, sprzedaż N plonów (`sold`), Ranga Miasteczka (`rank`), poziom szklarni
 //   (`greenhouse`), palmiarnia (`palm`), akwarium (`pond`), `premium` — roślina premium: nigdy w Kozim Sklepiku,
 //   w zamówieniach ani w hicie dnia; nasiona tylko za Wypluffki (data/items.js, PREMIUM_SEEDS; prośba właściciela
 //   z 2026-11-30: „Dodaj też do sklepu jako nasiona rośliny premium "Kalafior"”), `friend` — roślina od przyjaciela
 //   (etap 3, P4b-2c: nasiona albo sadzonka tylko w liście za 10 kwiatków — jak premium: nigdy w sklepie, zamówieniach,
-//   prośbach ani w hicie dnia);
+//   prośbach ani w hicie dnia), `pen` — roślinka-zwierzątko: sadzonka u Klementyny, gdy stoi Zagroda (Kaczeńczyk —
+//   gdy stoi też akwarium-staw);
 // - `bonus` — dodatek przy zbiorze: `{ item, chance }` (Kryształowy kwiat — czasem Różowy kryształ, sim/actions.js);
 // - `from` — z jakich nasion roślina wyrasta, gdy nie ma własnych (Kozi kalafior — z nasion Kalafiora; „Wykop” oddaje
 //   nasiono tej rośliny);
@@ -47,6 +55,7 @@ function plant(id, name, place, options) {
     root: Boolean(options.root),
     zimuje: Boolean(options.zimuje),
     product: options.product ?? null,
+    noSurprise: Boolean(options.noSurprise),
     unlock: Object.freeze(options.unlock || { start: true }),
     from: options.from ?? null,
     bonus: options.bonus ? Object.freeze({ ...options.bonus }) : null,
@@ -64,6 +73,9 @@ const flower = (id, name, seasons, options) =>
   plant(id, name, "ogrod", { category: "kwiat", ...options, seasons: Object.freeze(seasons) });
 const exotic = (id, name, place, options) => plant(id, name, place, { category: "egzotyczna", ...options });
 const house = (id, name, options) => plant(id, name, "dom", { category: "ozdobna", ...options });
+// Roślinka-zwierzątko (etap 4, Z1): kategoria „zagroda”, bez kozich odmian, sadzonka po zbudowaniu Zagrody.
+const animal = (id, name, place, options) =>
+  plant(id, name, place, { category: "zagroda", noSurprise: true, unlock: { pen: true }, ...options });
 
 export const PLANTS = Object.freeze([
   // ---------- Pole — wiosna ----------
@@ -991,6 +1003,57 @@ export const PLANTS = Object.freeze([
     forms: ["kwiat Lilii humbaczki", "kwiaty Lilii humbaczki", "kwiatów Lilii humbaczki"],
     look: { family: "humbakowiec", color: "#ffd0e0", accent: "#4fae7a" },
   }),
+
+  // ---------- Zagroda — rośliny-zwierzątka (etap 4, Z1, Analiza 11, rozdz. 3) ----------
+  // Sadzi się je raz, plon wraca co kilka dni (`regrow`); `sell` — niska cena składnika u Henia (bez hitu dnia i wahań —
+  // Zagroda ma się opłacać przez kuchnię). Wełnianka czasem daje też kłębek wełny (`bonus`).
+  animal("krowka", "Mlecz-krówka", "zagroda", {
+    days: 7,
+    regrow: 2,
+    seed: 400,
+    sell: 45,
+    product: "Mleko",
+    forms: ["butelkę mleka", "butelki mleka", "butelek mleka"],
+    look: { family: "zwierzatko", color: "#fffaf2", accent: "#5cb85f" },
+  }),
+  animal("kurka", "Kurkowy krzaczek", "zagroda", {
+    days: 5,
+    regrow: 2,
+    seed: 350,
+    sell: 20,
+    yield: 2,
+    product: "Jajko",
+    forms: ["jajko", "jajka", "jajek"],
+    look: { family: "zwierzatko", color: "#fff6e3", accent: "#e8465a" },
+  }),
+  animal("swinka", "Boczkowiec", "zagroda", {
+    days: 9,
+    regrow: 4,
+    seed: 600,
+    sell: 90,
+    product: "Boczek",
+    forms: ["plaster boczku", "plastry boczku", "plastrów boczku"],
+    look: { family: "zwierzatko", color: "#ffb3c7", accent: "#5cb85f" },
+  }),
+  animal("owieczka", "Wełnianka-owieczka", "zagroda", {
+    days: 8,
+    regrow: 3,
+    seed: 500,
+    sell: 60,
+    product: "Serek owczy",
+    bonus: { item: "welna", chance: 0.35 },
+    forms: ["serek owczy", "serki owcze", "serków owczych"],
+    look: { family: "zwierzatko", color: "#f7f3ff", accent: "#7a6a8a" },
+  }),
+  animal("kaczuszka", "Kaczeńczyk", "staw", {
+    days: 6,
+    regrow: 2,
+    seed: 450,
+    sell: 35,
+    product: "Kacze jajo",
+    forms: ["kacze jajo", "kacze jaja", "kaczych jaj"],
+    look: { family: "zwierzatko", color: "#ffe066", accent: "#ff9d4d" },
+  }),
 ]);
 
 const BY_ID = new Map(PLANTS.map((entry) => [entry.id, entry]));
@@ -1003,6 +1066,9 @@ export const SURPRISES = Object.freeze({
 
 /** Roślina o identyfikatorze `id` albo null. */
 export const plantById = (id) => BY_ID.get(id) || null;
+
+/** Czy roślina to roślinka-zwierzątko z Zagrody (etap 4, Z1) — także Kaczeńczyk w akwarium-stawie. */
+export const isAnimal = (entry) => entry?.category === "zagroda";
 
 /** Klucz przedmiotu do posadzenia: nasiona (pole, ogród, szklarnia…) albo sadzonka (dom). */
 export const seedKey = (entry) => `${entry.place === "dom" ? "sadzonka" : "nasiona"}:${entry.id}`;
@@ -1043,7 +1109,7 @@ export function validatePlants(list = PLANTS) {
   for (const entry of list) {
     if (ids.has(entry.id)) errors.push(`${entry.id}: powtórzony identyfikator`);
     ids.add(entry.id);
-    if (!["pole", "ogrod", "szklarnia", "palma", "staw", "dom"].includes(entry.place)) {
+    if (!["pole", "ogrod", "szklarnia", "palma", "staw", "dom", "zagroda"].includes(entry.place)) {
       errors.push(`${entry.id}: nieznane miejsce ${entry.place}`);
     }
     if (!(entry.days > 0)) errors.push(`${entry.id}: dni muszą być > 0`);
@@ -1057,6 +1123,15 @@ export function validatePlants(list = PLANTS) {
       errors.push(`${entry.id}: roślina domowa musi dawać sadzonkę albo kwiat`);
     }
     if (entry.place === "dom" && !entry.regrow) errors.push(`${entry.id}: roślina domowa odrasta`);
+    // Roślinki-zwierzątka (etap 4, Z1): odrastają, mają nazwę składnika, nigdy nie mają kozich odmian; w Zagrodzie
+    // rosną tylko one.
+    if (entry.category === "zagroda") {
+      if (!entry.regrow || typeof entry.product !== "string" || !entry.product)
+        errors.push(`${entry.id}: roślinka-zwierzątko odrasta i ma nazwę składnika`);
+      if (!entry.noSurprise || SURPRISES[entry.id] || entry.from)
+        errors.push(`${entry.id}: roślinka-zwierzątko bez kozich odmian`);
+      if (!entry.unlock.pen) errors.push(`${entry.id}: roślinka-zwierzątko — sadzonka po zbudowaniu Zagrody`);
+    } else if (entry.place === "zagroda") errors.push(`${entry.id}: w Zagrodzie rosną tylko roślinki-zwierzątka`);
     if (!entry.look || (!entry.look.shape && !entry.look.family)) errors.push(`${entry.id}: brak rysunku`);
     if (!Array.isArray(entry.forms) || entry.forms.length !== 3) errors.push(`${entry.id}: trzy formy nazwy`);
     if (entry.from && !list.some((other) => other.id === entry.from)) errors.push(`${entry.id}: nieznane „from”`);
@@ -1069,7 +1144,7 @@ export function validatePlants(list = PLANTS) {
         errors.push(`${entry.id}: niezwykłość bez koloru albo szansy`);
     }
     const unlock = entry.unlock;
-    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium", "friend"];
+    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium", "friend", "pen"];
     if (!unlock || Object.keys(unlock).length !== 1 || !known.includes(Object.keys(unlock)[0])) {
       errors.push(`${entry.id}: nieznany warunek odblokowania`);
     }

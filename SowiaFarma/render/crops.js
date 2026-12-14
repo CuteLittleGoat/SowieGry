@@ -37,6 +37,8 @@ export const FAMILIES = Object.freeze([
   // Etap 3 (P4b-2c) — rośliny od przyjaciół:
   "palemka",
   "krysztalowyKwiat",
+  // Etap 4 (Z1) — rośliny-zwierzątka z Zagrody: zawsze rysunek z render/art/zagroda.js (bez rysunku rodziny).
+  "zwierzatko",
 ]);
 // Kryształowy kwiat: płatki w pięciu pastelowych odcieniach (przezroczyste — „mienią się kolorami”).
 const CRYSTAL_PETALS = Object.freeze(["#d6efff", "#ffd6ec", "#e6dcff", "#d8fff0", "#fff3c4"]);
@@ -494,7 +496,7 @@ export function paintPlant(context, shapes, entry, stage, x, base, u, time = 0) 
   // Rośliny pola i ogrodu — grafiki F3 (render/art/plants.js); pozostałe (szklarnia, palmiarnia, staw, dom) — rysunki
   // Ogrodów albo rodziny Farmy (wnętrza — etap F4). Od etapu R5 (Analiza 12) nowe rośliny wnętrz też mają rysunek F3,
   // a domowe stoją w doniczce: rysunek F3 rośnie z jej górnej krawędzi, zmniejszony do POTTED kafelka.
-  const farmBlink = Boolean(entry?.look.owl) && time === 0;
+  const farmBlink = isAnimated(entry) && time === 0;
   if (entry?.place === "dom" && hasArt(entry.id)) {
     const top = paintPot(context, x, base, u);
     paintFarmPlant(context, entry, stage, x, top + u * 0.02, u * POTTED, farmBlink);
@@ -523,8 +525,11 @@ export function paintPlant(context, shapes, entry, stage, x, base, u, time = 0) 
   context.restore();
 }
 
-/** Czy wygląd rośliny zmienia się w czasie (mruganie, kołysanie) — wtedy jej obrazek rysuje się częściej. */
-export const isAnimated = (entry) => Boolean(entry?.look.owl);
+/**
+ * Czy wygląd rośliny zmienia się w czasie (mruganie, kołysanie) — wtedy jej obrazek rysuje się częściej. Mrugają
+ * rośliny „sowie” i roślinki-zwierzątka z Zagrody (etap 4, Z1).
+ */
+export const isAnimated = (entry) => Boolean(entry?.look.owl) || entry?.category === "zagroda";
 
 /**
  * Rysowanie roślin z pamięci: `draw(kontekst świata, roślina, etap, x, y, px na kafelek, czas)` — (x, y) to lewy

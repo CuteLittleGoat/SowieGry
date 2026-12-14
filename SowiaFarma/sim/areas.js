@@ -5,14 +5,30 @@
 //   plant, age — roślina i jej wiek w dniach wzrostu; harvests — ile razy zebrana (rośliny wielokrotne);
 //   wet — ile nocy jeszcze mokro (podlanie: 1, „ziemia, która trzyma wodę”: 2, doniczka w domu: 3–4);
 //   fert, boost — nawóz i ile nocy jeszcze rośnie szybciej; dry — ile nocy wzrostu bez wody (jakość plonu);
-//   sown — dzień siewu (gołębie lubią świeże nasiona); obj — urządzenie na kafelku (zraszacz:N, strach:N).
+//   sown — dzień siewu (gołębie lubią świeże nasiona); obj — urządzenie na kafelku (zraszacz:N, strach:N);
+//   pet, petDays, careDays — roślinki-zwierzątka (etap 4, Z1): dzień ostatniego pogłaskania, ile nocy wzrostu od
+//   ostatniego zbioru roślinka była pogłaskana i ile było wszystkich takich nocy (jakość składnika — sim/actions.js).
 import { createRng } from "../../shared/engine/rng.js";
-import { AREAS } from "../config.js";
-import { DOM_SLOTS, OGROD_SIZES, PALM_SLOTS, POLE_SIZES, POND_SLOTS, SZKLARNIA_SIZES } from "../data/upgrades.js";
+import { AREAS, PEN, seasonOf } from "../config.js";
+import {
+  DOM_SLOTS,
+  OGROD_SIZES,
+  PALM_SLOTS,
+  POLE_SIZES,
+  POND_SLOTS,
+  SZKLARNIA_SIZES,
+  ZAGRODA_SIZES,
+} from "../data/upgrades.js";
 
-export const GRID_SIZES = Object.freeze({ pole: POLE_SIZES, ogrod: OGROD_SIZES, szklarnia: SZKLARNIA_SIZES });
+// Siatki według poziomu (etap 4, Z1 — także Zagroda: miejsca na roślinki-zwierzątka, kafelki „stol” jak w szklarni).
+export const GRID_SIZES = Object.freeze({
+  pole: POLE_SIZES,
+  ogrod: OGROD_SIZES,
+  szklarnia: SZKLARNIA_SIZES,
+  zagroda: ZAGRODA_SIZES,
+});
 
-/** Pusty kafelek siatki: trawa na polu i w ogrodzie, stół w szklarni. */
+/** Pusty kafelek siatki: trawa na polu i w ogrodzie, stół w szklarni (i miejsce na roślinkę w Zagrodzie). */
 export const emptyTile = (areaId, kind) => ({ t: kind || (AREAS[areaId]?.hoe ? "trawa" : "stol") });
 export const emptySlot = (id) => ({ id, t: "slot" });
 
@@ -64,7 +80,7 @@ export function slotsFor(ids, old = []) {
 export function syncAreas(state) {
   const levels = state.levels;
   const areas = state.areas;
-  for (const id of ["pole", "ogrod", "szklarnia"]) {
+  for (const id of Object.keys(GRID_SIZES)) {
     const sizes = GRID_SIZES[id];
     const [w, h] = sizes[Math.min(sizes.length - 1, levels[id] || 0)];
     const current = areas[id];
@@ -87,6 +103,13 @@ export function syncAreas(state) {
   areas.staw = { ...(areas.staw || {}), slots: slotsFor(levels.akwarium ? POND_SLOTS : [], areas.staw?.slots) };
   return state;
 }
+
+/**
+ * Czy roślinki w miejscu `areaId` śpią (etap 4, Z1): w Zagrodzie zimą, dopóki nie stoi ciepła wiata (poziom
+ * `PEN.winter`) — nie rosną i nie dają nowego plonu, ale nie więdną.
+ */
+export const penAsleep = (state, areaId) =>
+  Boolean(AREAS[areaId]?.pen) && seasonOf(state.day) === "zima" && (state.levels?.zagroda || 0) < PEN.winter;
 
 /** Kafelki miejsca (siatka albo miejsca nazwane). */
 export const tilesOf = (area) => area?.tiles || area?.slots || [];

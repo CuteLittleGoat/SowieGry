@@ -35,12 +35,17 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5 + 12 z etapu R6, katalog bez błędów, identyfikatory unikalne", () => {
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5 + 12 z etapu R6 + 5 roślin-zwierzątek (etap 4, Z1), katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 96);
+  assert.equal(PLANTS.length, 101);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 44, ogrod: 19, szklarnia: 12, palma: 4, dom: 15, staw: 2 });
+  assert.deepEqual(byPlace, { pole: 44, ogrod: 19, szklarnia: 12, palma: 4, dom: 15, staw: 3, zagroda: 4 });
+  // Etap 4 (Z1): rośliny-zwierzątka na samym końcu katalogu.
+  assert.deepEqual(
+    PLANTS.slice(96).map((entry) => entry.id),
+    ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"],
+  );
   // Analiza 12, etap R3 — 11 roślin wiosny i zimy dopisanych na końcu listy (identyfikatory są na zawsze).
   const r3 = [
     "szpinak",
@@ -285,7 +290,7 @@ test("kalendarz: 4 pory roku po 28 dni (od 2026-12-02 — „2x dłużej”), li
   assert.match(dziupaki(12500), /^12\s500 Dziupaków$/);
   assert.equal(plural(22, ["a", "b", "c"]), "b");
   assert.equal(START.money, 50);
-  assert.deepEqual(Object.keys(AREAS), ["pole", "ogrod", "szklarnia", "palmiarnia", "staw", "dom"]);
+  assert.deepEqual(Object.keys(AREAS), ["pole", "ogrod", "szklarnia", "palmiarnia", "staw", "dom", "zagroda"]);
   assert.equal(AREAS.dom.waterDays, 3);
   assert.equal(AREAS.szklarnia.rain, false);
 });

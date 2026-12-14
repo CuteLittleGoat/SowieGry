@@ -5,15 +5,17 @@
 // w pamięci strony; zapis w chmurze — etap F9, po publikacji reguł przez właściciela.
 import { AREA_IDS, FEATURES, PESTS, SAVE_VERSION, START, calendarOf } from "./config.js";
 import { DECOR, DECOR_SLOTS } from "./data/items.js";
-import { PLANTS, plantById } from "./data/plants.js";
+import { PLANTS, plantById, seedKey } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
+import { deliver } from "./sim/bag.js";
 import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
+import { clearPlant } from "./sim/pests.js";
 import { rank } from "./sim/economy.js";
 import { normalizeTree } from "./sim/tree.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
@@ -53,6 +55,9 @@ const emptyStats = () => ({
   sleeps: 0,
   // Kuchnia (etap 4, KU1): ugotowane dania.
   cooked: 0,
+  // Zagroda (etap 4, Z1): zebrane składniki z roślin-zwierzątek i pogłaskania.
+  zagroda: 0,
+  petted: 0,
 });
 const STAT_COUNTERS = Object.keys(emptyStats()).filter((key) => key !== "species");
 
@@ -121,9 +126,11 @@ export function defaultState(seed = newSeed()) {
 function normalizeTile(tile, kinds) {
   const value = isObject(tile) ? { ...tile } : {};
   if (!kinds.includes(value.t)) value.t = kinds[0];
-  for (const key of ["age", "harvests", "wet", "boost", "dry", "sown"]) {
+  // Roślinki-zwierzątka (etap 4, Z1): `pet` — dzień pogłaskania, `petDays` ≤ `careDays` — noce opieki.
+  for (const key of ["age", "harvests", "wet", "boost", "dry", "sown", "pet", "petDays", "careDays"]) {
     if (key in value) value[key] = count(value[key]);
   }
+  if ("petDays" in value) value.petDays = Math.min(value.petDays, value.careDays || 0);
   if (value.plant !== undefined && typeof value.plant !== "string") delete value.plant;
   if (value.plant && value.age === undefined) value.age = 0;
   if (value.obj !== undefined && typeof value.obj !== "string") delete value.obj;
@@ -287,6 +294,14 @@ export function loadState(input) {
   // W pierwszej wersji walka zawsze wyłączona — nawet gdyby zapis z przyszłości miał ją włączoną (rozdz. 10.5).
   state.features.combat = FEATURES.combat && Boolean(state.features.combat);
   syncAreas(state);
+  // Zagroda (etap 4, Z1): roślina spoza Zagrody w Zagrodzie (zły zapis) wraca do plecaka jako nasiono albo sadzonka
+  // (pełny plecak — do skrzyni); nic nie ginie. Nieznane rośliny z nowszej wersji zostają.
+  for (const tile of tilesOf(state.areas.zagroda)) {
+    const entry = plantById(tile.plant);
+    if (!entry || entry.place === "zagroda") continue;
+    deliver(state, seedKey(plantById(entry.from) || entry), 1);
+    clearPlant(tile);
+  }
   // Ozdoby z wyjątkowych nagród przyjaźni (P4b-2b), które zginęły z posiadanych, wracają.
   restoreUniqueDecor(state);
   // Drzewko po przyjaźniach: nie wyda więcej listków, niż przyszło z progów przyjaźni.

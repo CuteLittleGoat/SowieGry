@@ -1,0 +1,489 @@
+// Sowia Farma — Zagroda, etap Z1 (Analiza 11, rozdz. 3–4 i 7): logika Zagrody bez widoku na farmie — miejsce
+// `zagroda` (siatka 2 × 2 → 4 × 2 → 6 × 2), 5 roślin-zwierzątek w katalogu (bez kozich odmian), wzrost i plon co kilka
+// dni, sen zimą bez ciepłej wiaty, korytko, pogłaskanie i jakość składnika, kłębek wełny, ulepszenie w Stolarni
+// (ukryte do etapu Z2), sadzonki u Klementyny, składniki w plecaku i na targu (nie w „Sprzedaj wszystkie plony”),
+// zapis z normalizacją.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { AREAS, PEN, REASONS, SEASON_DAYS } from "../../SowiaFarma/config.js";
+import { SPECIALS, isAnimalGoods, isCrop, itemInfo } from "../../SowiaFarma/data/items.js";
+import { PLANTS, SURPRISES, isAnimal, plantById, validatePlants } from "../../SowiaFarma/data/plants.js";
+import { UPGRADES, ZAGRODA_SIZES, costOf, maxLevel } from "../../SowiaFarma/data/upgrades.js";
+import {
+  autoTool,
+  fertilize,
+  harvest,
+  isReady,
+  isSleeping,
+  pet,
+  petAll,
+  qualityChances,
+  sow,
+  thirstyCount,
+  unpetted,
+  uproot,
+  useTool,
+  water,
+} from "../../SowiaFarma/sim/actions.js";
+import { GRID_SIZES, penAsleep, syncAreas, tileAt, tilesOf } from "../../SowiaFarma/sim/areas.js";
+import { bagGroup } from "../../SowiaFarma/sim/bag.js";
+import { growNight, morningWater } from "../../SowiaFarma/sim/day.js";
+import {
+  SEED_GROUPS,
+  boxCrops,
+  orderablePlants,
+  pickHit,
+  refreshUnlocks,
+  sellAll,
+  sellPrice,
+  shipAllToBox,
+  shopOffers,
+  unlockMet,
+  upgradeAvailable,
+} from "../../SowiaFarma/sim/economy.js";
+import { defaultState, loadState } from "../../SowiaFarma/state.js";
+import { createRng } from "../../shared/engine/rng.js";
+
+const ANIMALS = ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"];
+const WINTER = SEASON_DAYS * 3 + 1;
+
+/** Farma z Zagrodą na poziomie `level` (i akwarium-stawem), z sadzonkami w plecaku. */
+function withPen(level = 1, { pond = true } = {}) {
+  const state = defaultState("f-zagroda");
+  state.levels.dom = 2;
+  state.levels.zagroda = level;
+  if (pond) {
+    state.levels.szklarnia = 2;
+    state.levels.akwarium = 1;
+  }
+  syncAreas(state);
+  refreshUnlocks(state);
+  state.levels.plecak = 3;
+  for (const id of ANIMALS) state.bag[`nasiona:${id}`] = 5;
+  return state;
+}
+
+/** Jedna noc wzrostu bez zmiany dnia w kalendarzu (podlanie zostaje, jak w grze po poranku). */
+function night(state) {
+  growNight(state, createRng("noc"));
+  state.day += 1;
+}
+
+/** Roślinka posadzona na kafelku 0 Zagrody, podlewana co dzień, aż dojrzeje (z pogłaskaniem lub bez). */
+function grow(state, id, { petEvery = 0, areaId = "zagroda" } = {}) {
+  assert.equal(sow(state, areaId, 0, id).ok, true);
+  const tile = tileAt(state, areaId, 0);
+  let day = 0;
+  while (!isReady(tile) && day < 40) {
+    if (!AREAS[areaId].alwaysWet) tile.wet = 1;
+    if (petEvery && day % petEvery === 0) pet(state, areaId, 0);
+    night(state);
+    day += 1;
+  }
+  return tile;
+}
+
+test("Z1 katalog: 5 roślin-zwierzątek na końcu, kategoria „zagroda”, nazwy składników, bez kozich odmian", () => {
+  assert.deepEqual(validatePlants(), []);
+  assert.deepEqual(
+    PLANTS.slice(-5).map((entry) => entry.id),
+    ANIMALS,
+  );
+  const rows = ANIMALS.map((id) => {
+    const entry = plantById(id);
+    return [id, entry.name, entry.place, entry.days, entry.regrow, entry.yield, entry.seed, entry.sell, entry.product];
+  });
+  assert.deepEqual(rows, [
+    ["krowka", "Mlecz-krówka", "zagroda", 7, 2, 1, 400, 45, "Mleko"],
+    ["kurka", "Kurkowy krzaczek", "zagroda", 5, 2, 2, 350, 20, "Jajko"],
+    ["swinka", "Boczkowiec", "zagroda", 9, 4, 1, 600, 90, "Boczek"],
+    ["owieczka", "Wełnianka-owieczka", "zagroda", 8, 3, 1, 500, 60, "Serek owczy"],
+    ["kaczuszka", "Kaczeńczyk", "staw", 6, 2, 1, 450, 35, "Kacze jajo"],
+  ]);
+  for (const id of ANIMALS) {
+    const entry = plantById(id);
+    assert.ok(isAnimal(entry), id);
+    assert.equal(entry.category, "zagroda");
+    assert.equal(entry.noSurprise, true, `${id}: bez kozich odmian`);
+    assert.equal(SURPRISES[id], undefined);
+    assert.equal(entry.from, null);
+    assert.deepEqual(entry.unlock, { pen: true });
+  }
+  // W Zagrodzie rosną tylko roślinki-zwierzątka, a żadna zwykła roślina nie jest „zagrodowa”.
+  assert.deepEqual(
+    PLANTS.filter((entry) => entry.place === "zagroda").map((entry) => entry.id),
+    ["krowka", "kurka", "swinka", "owieczka"],
+  );
+  assert.deepEqual(
+    PLANTS.filter(isAnimal).map((entry) => entry.id),
+    ANIMALS,
+  );
+  // Walidator pilnuje zasad roślinek.
+  const broken = { ...plantById("krowka"), noSurprise: false, regrow: null };
+  assert.ok(validatePlants([broken]).length >= 2);
+  assert.ok(validatePlants([{ ...plantById("marchew"), place: "zagroda" }]).some((error) => /Zagrodzie/.test(error)));
+  // Przedmioty: sadzonka (klucz `nasiona:`), składnik pod własną nazwą, grupa „Do kuchni”; kłębek wełny.
+  assert.equal(itemInfo("nasiona:krowka").name, "Sadzonka: Mlecz-krówka");
+  assert.equal(itemInfo("plon:krowka").name, "Mleko");
+  assert.equal(itemInfo("plon:kurka:3").name, "Jajko ★★★");
+  assert.equal(itemInfo("plon:kaczuszka:2").name, "Kacze jajo ★★");
+  assert.equal(bagGroup("plon:swinka"), "kuchnia");
+  assert.equal(bagGroup("nasiona:owieczka"), "nasiona");
+  assert.equal(bagGroup("plon:marchew"), "plony");
+  assert.ok(isAnimalGoods("plon:owieczka:2") && isCrop("plon:owieczka:2"));
+  assert.ok(!isAnimalGoods("plon:marchew") && !isAnimalGoods("nasiona:krowka"));
+  assert.deepEqual(SPECIALS.welna, { name: "Kłębek wełny", sell: 35 });
+  assert.equal(itemInfo("welna").name, "Kłębek wełny");
+});
+
+test("Z1 miejsce i ulepszenie: Zagroda pod gołym niebem bez motyki i szkodników; 3 poziomy w Stolarni (ukryte do Z2)", () => {
+  assert.deepEqual(AREAS.zagroda, {
+    name: "Zagroda",
+    kind: "grid",
+    accepts: ["zagroda"],
+    seasonal: false,
+    rain: true,
+    sprinklers: false,
+    pests: [],
+    hoe: false,
+    waterDays: 1,
+    pen: true,
+  });
+  assert.deepEqual(PEN, { trough: 2, winter: 3, base: { silver: 0.1, gold: 0.02 }, pet: { silver: 0.2, gold: 0.08 } });
+  assert.deepEqual(ZAGRODA_SIZES, [
+    [0, 0],
+    [2, 2],
+    [4, 2],
+    [6, 2],
+  ]);
+  assert.equal(GRID_SIZES.zagroda, ZAGRODA_SIZES);
+  const upgrade = UPGRADES.zagroda;
+  assert.equal(upgrade.shop, "stolarnia");
+  assert.deepEqual(upgrade.requires, { dom: 2 });
+  assert.equal(maxLevel("zagroda"), 3);
+  assert.deepEqual(
+    [1, 2, 3].map((level) => [costOf("zagroda", level).money, costOf("zagroda", level).anyCategory]),
+    [
+      [5000, { warzywo: 20 }],
+      [14000, { kwiat: 20 }],
+      [30000, { egzotyczna: 20 }],
+    ],
+  );
+  // Etap Z1: ulepszenie jest w danych, ale Stolarnia go jeszcze nie pokazuje (Zagroda na farmie — etap Z2).
+  const state = withPen(0);
+  state.town.hearts = 100;
+  assert.equal(upgrade.hidden, true);
+  assert.equal(upgradeAvailable(state, "zagroda"), false);
+  assert.ok(!shopOffers(state, "stolarnia").some((offer) => offer.id === "zagroda"));
+  // Siatka rośnie z poziomem, kafelki zostają na swoich miejscach (nic nie ginie).
+  assert.deepEqual(state.areas.zagroda, { w: 0, h: 0, tiles: [] });
+  state.levels.zagroda = 1;
+  syncAreas(state);
+  assert.deepEqual([state.areas.zagroda.w, state.areas.zagroda.h], [2, 2]);
+  assert.ok(tilesOf(state.areas.zagroda).every((tile) => tile.t === "stol"));
+  assert.equal(sow(state, "zagroda", 3, "krowka").ok, true);
+  state.levels.zagroda = 3;
+  syncAreas(state);
+  assert.deepEqual([state.areas.zagroda.w, state.areas.zagroda.h], [6, 2]);
+  assert.equal(tileAt(state, "zagroda", 6 + 1).plant, "krowka", "kafelek (1, 1) dalej z krówką");
+  assert.equal(tilesOf(state.areas.zagroda).length, 12);
+});
+
+test("Z1 sadzonki u Klementyny „Do Zagrody” po zbudowaniu Zagrody (Kaczeńczyk — gdy stoi też akwarium)", () => {
+  const none = defaultState("f-zagroda");
+  for (const id of ANIMALS) assert.equal(unlockMet(none, plantById(id)), false, id);
+  const noPond = withPen(1, { pond: false });
+  assert.deepEqual(
+    ANIMALS.map((id) => unlockMet(noPond, plantById(id))),
+    [true, true, true, true, false],
+  );
+  const state = withPen(1);
+  assert.equal(SEED_GROUPS.zagroda, "Do Zagrody");
+  const pen = shopOffers(state, "kozy").filter((offer) => offer.group === "zagroda");
+  assert.deepEqual(
+    pen.map((offer) => [offer.key, offer.price]),
+    [
+      ["nasiona:krowka", 400],
+      ["nasiona:kurka", 350],
+      ["nasiona:swinka", 600],
+      ["nasiona:owieczka", 500],
+      ["nasiona:kaczuszka", 450],
+    ],
+  );
+  // Grupa „Do Zagrody” na końcu nasion (za stawem), przed nawozami.
+  const groups = [...new Set(shopOffers(state, "kozy").map((offer) => offer.group))];
+  assert.ok(groups.indexOf("zagroda") > groups.indexOf("staw"));
+  assert.ok(groups.indexOf("zagroda") < groups.indexOf("nawozy"));
+  // Zamówienia z tablicy i hit dnia nie biorą roślin-zwierzątek (dzień po dniu przez cały rok).
+  for (let day = 1; day <= 112; day += 1) {
+    state.day = day;
+    assert.ok(!isAnimal(plantById(pickHit(state))), `hit dnia ${day}`);
+    assert.ok(!orderablePlants(state).some(isAnimal), `zamówienia ${day}`);
+  }
+});
+
+test("Z1 siew: roślinki tylko w Zagrodzie (Kaczeńczyk w stawie), bez motyki, nigdy kozia odmiana", () => {
+  const state = withPen(3);
+  state.areas.pole.tiles[0].t = "grzadka";
+  assert.equal(sow(state, "pole", 0, "krowka").reason, "nie-tu");
+  assert.equal(sow(state, "szklarnia", 0, "kurka").reason, "nie-tu");
+  assert.equal(sow(state, "zagroda", 0, "kaczuszka").reason, "nie-tu");
+  assert.equal(sow(state, "zagroda", 0, "marchew").reason, "nie-tu");
+  assert.equal(sow(state, "staw", 0, "kaczuszka").ok, true);
+  // Bez przekopania, o każdej porze roku (w Zagrodzie pory roku nie obowiązują — zimą śpi, ale da się posadzić).
+  state.day = WINTER;
+  for (let index = 0; index < 4; index += 1) assert.equal(sow(state, "zagroda", index, ANIMALS[index]).ok, true);
+  assert.deepEqual(
+    tilesOf(state.areas.zagroda)
+      .slice(0, 4)
+      .map((tile) => tile.plant),
+    ["krowka", "kurka", "swinka", "owieczka"],
+  );
+  // „Wykop”: sadzonka wraca do plecaka (klucz nasion), miejsce wolne.
+  const before = state.bag["nasiona:krowka"];
+  assert.equal(uproot(state, "zagroda", 0).ok, true);
+  assert.equal(state.bag["nasiona:krowka"], before + 1);
+  assert.equal(tileAt(state, "zagroda", 0).plant, undefined);
+  // Nawóz nie jest potrzebny (roślinki wolą pogłaskanie).
+  state.bag["nawoz:jakosc"] = 1;
+  assert.equal(fertilize(state, "zagroda", 0, "jakosc").reason, "bez-nawozu");
+  assert.ok(REASONS["bez-nawozu"]);
+  // Nawet gdyby kozia odmiana była w SURPRISES, roślinka z `noSurprise` zawsze wyrasta sobą (200 siewów).
+  const many = withPen(3);
+  many.bag["nasiona:kurka"] = 300;
+  for (let round = 0; round < 200; round += 1) {
+    assert.equal(sow(many, "zagroda", 5, "kurka").ok, true);
+    assert.equal(tileAt(many, "zagroda", 5).plant, "kurka");
+    uproot(many, "zagroda", 5);
+  }
+});
+
+test("Z1 wzrost i plon: składnik co kilka dni (regrow), roślinka zasypia po zbiorze, licznik Zagrody", () => {
+  for (const id of ["krowka", "kurka", "swinka", "owieczka"]) {
+    const state = withPen(1);
+    const entry = plantById(id);
+    const tile = grow(state, id);
+    assert.equal(tile.age, entry.days, id);
+    const result = harvest(state, "zagroda", 0);
+    assert.equal(result.ok, true, id);
+    assert.equal(result.plant, id);
+    assert.ok(result.key.startsWith(`plon:${id}`));
+    assert.ok(result.count >= entry.yield);
+    assert.equal(state.stats.zagroda, result.count, `${id}: stats.zagroda`);
+    assert.ok(state.stats.species.includes(id), "Zielnik");
+    // Plon wraca po `regrow` dniach podlewania.
+    assert.equal(tile.plant, id);
+    assert.equal(tile.age, entry.days - entry.regrow);
+    assert.equal(isReady(tile), false);
+    for (let day = 0; day < entry.regrow; day += 1) {
+      tile.wet = 1;
+      night(state);
+    }
+    assert.equal(isReady(tile), true, `${id}: znów gotowa po ${entry.regrow} dniach`);
+  }
+  // Kaczeńczyk w akwarium-stawie — zawsze mokro, rośnie sam.
+  const pond = withPen(1);
+  const duck = grow(pond, "kaczuszka", { areaId: "staw" });
+  assert.equal(duck.age, 6);
+  assert.equal(harvest(pond, "staw", 0).key.split(":")[1], "kaczuszka");
+  assert.equal(pond.stats.zagroda, 1);
+});
+
+test("Z1 zima: bez ciepłej wiaty roślinki śpią (nie rosną, nie więdną), z wiatą rosną; deszcz i korytko podlewają", () => {
+  const state = withPen(2);
+  state.day = WINTER;
+  assert.equal(penAsleep(state, "zagroda"), true);
+  assert.equal(penAsleep(state, "staw"), false, "Kaczeńczyk w domu nie śpi");
+  sow(state, "zagroda", 0, "krowka");
+  const tile = tileAt(state, "zagroda", 0);
+  tile.wet = 1;
+  const growth = growNight(state, createRng("zima"));
+  assert.equal(tile.age, 0, "śpi");
+  assert.equal(growth.slept, 1);
+  assert.equal(tile.dry || 0, 0, "nie usycha");
+  assert.equal(isSleeping(state, "zagroda", tile), true);
+  const thirsty = thirstyCount(state);
+  state.levels.zagroda = 3;
+  assert.equal(thirstyCount(state), thirsty + 1, "obudzona prosi o wodę, śpiąca — nie");
+  assert.equal(penAsleep(state, "zagroda"), false);
+  assert.equal(isSleeping(state, "zagroda", tile), false);
+  tile.wet = 1;
+  growNight(state, createRng("wiata"));
+  assert.equal(tile.age, 1, "z ciepłą wiatą rośnie zimą");
+  // Korytko (od poziomu 2) podlewa co rano wszystkie roślinki; bez korytka — tylko deszcz.
+  const trough = withPen(PEN.trough);
+  sow(trough, "zagroda", 0, "kurka");
+  trough.weather.today = "slonce";
+  assert.ok(morningWater(trough) >= 1);
+  assert.equal(tileAt(trough, "zagroda", 0).wet, 1);
+  const fence = withPen(1);
+  sow(fence, "zagroda", 0, "kurka");
+  fence.weather.today = "slonce";
+  morningWater(fence);
+  assert.equal(tileAt(fence, "zagroda", 0).wet, undefined, "bez korytka trzeba podlać");
+  assert.equal(water(fence, "zagroda", 0).ok, true);
+  const rain = withPen(1);
+  sow(rain, "zagroda", 0, "kurka");
+  rain.weather.today = "deszcz";
+  morningWater(rain);
+  assert.equal(tileAt(rain, "zagroda", 0).wet, 1, "deszcz podlewa Zagrodę");
+});
+
+test("Z1 pogłaskanie: raz dziennie, „dłoń” w automatycznym narzędziu, jakość 10/2% → 30/10%, „Pogłaszcz wszystkie”", () => {
+  const state = withPen(1);
+  sow(state, "zagroda", 0, "krowka");
+  sow(state, "pole", 0, "rzodkiewka");
+  assert.equal(pet(state, "pole", 0).reason, "nic-tu-nie-ma", "pusta grządka");
+  state.areas.pole.tiles[0].t = "grzadka";
+  sow(state, "pole", 0, "rzodkiewka");
+  assert.equal(pet(state, "pole", 0).reason, "nie-do-glaskania");
+  // Automatyczne narzędzie: sucha → konewka, mokra niepogłaskana → dłoń, pogłaskana → nic.
+  assert.equal(autoTool(state, "zagroda", 0), "konewka");
+  water(state, "zagroda", 0);
+  assert.equal(autoTool(state, "zagroda", 0), "dlon");
+  const used = useTool(state, "dlon", "zagroda", 0);
+  assert.equal(used.ok, true);
+  assert.equal(used.results[0].type, "pet");
+  assert.equal(tileAt(state, "zagroda", 0).pet, state.day);
+  assert.equal(state.stats.petted, 1);
+  assert.equal(pet(state, "zagroda", 0).reason, "juz-poglaskana");
+  assert.equal(autoTool(state, "zagroda", 0), null);
+  assert.ok(REASONS["juz-poglaskana"] && REASONS["nie-do-glaskania"]);
+  // Jakość: bez głaskania (podlewana codziennie) 10% / 2%; głaskana codziennie — 30% / 10%; co drugi dzień — pomiędzy.
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≈ ${expected}`);
+  const plain = grow(withPen(1), "krowka");
+  close(qualityChances(withPen(1), "zagroda", plain).silver, 0.1);
+  close(qualityChances(withPen(1), "zagroda", plain).gold, 0.02);
+  const loved = grow(withPen(1), "krowka", { petEvery: 1 });
+  assert.equal(loved.petDays, 7);
+  assert.equal(loved.careDays, 7);
+  close(qualityChances(withPen(1), "zagroda", loved).silver, 0.3);
+  close(qualityChances(withPen(1), "zagroda", loved).gold, 0.1);
+  const half = grow(withPen(1), "krowka", { petEvery: 2 });
+  assert.equal(half.petDays, 4);
+  close(qualityChances(withPen(1), "zagroda", half).silver, 0.1 + 0.2 * (4 / 7));
+  // Bez podlewania co dzień (sucha noc) — tylko dodatek za głaskanie.
+  close(qualityChances(withPen(1), "zagroda", { ...loved, dry: 1 }).silver, 0.2);
+  // Zbiór liczy opiekę od nowa.
+  const again = withPen(1);
+  const tile = grow(again, "krowka", { petEvery: 1 });
+  harvest(again, "zagroda", 0);
+  assert.equal(tile.petDays, undefined);
+  assert.equal(tile.careDays, undefined);
+  // Śpiąca zimą roślinka nie liczy nocy opieki.
+  const winter = withPen(1);
+  winter.day = WINTER;
+  sow(winter, "zagroda", 0, "kurka");
+  pet(winter, "zagroda", 0);
+  growNight(winter, createRng("z"));
+  assert.equal(tileAt(winter, "zagroda", 0).careDays, undefined);
+  // „Pogłaszcz wszystkie”: każda niepogłaskana roślinka w Zagrodzie (i Kaczeńczyk w stawie).
+  const all = withPen(2);
+  for (let index = 0; index < 4; index += 1) sow(all, "zagroda", index, ANIMALS[index]);
+  sow(all, "staw", 0, "kaczuszka");
+  assert.equal(unpetted(all).length, 5);
+  assert.deepEqual(petAll(all, ["zagroda"]), { ok: true, count: 4, reason: undefined });
+  assert.deepEqual(unpetted(all), [{ areaId: "staw", index: 0 }]);
+  assert.equal(petAll(all).count, 1);
+  assert.equal(petAll(all).ok, false);
+  assert.equal(all.stats.petted, 5);
+});
+
+test("Z1 jakość w praktyce: pogłaskana krówka częściej daje mleko ★★ i ★★★; owieczka czasem kłębek wełny", () => {
+  const harvestMany = (petEvery) => {
+    const counts = [0, 0, 0, 0];
+    for (let round = 0; round < 150; round += 1) {
+      const state = withPen(1);
+      state.seed = `f-jakosc-${round}`;
+      grow(state, "krowka", { petEvery });
+      counts[harvest(state, "zagroda", 0).quality] += 1;
+    }
+    return counts;
+  };
+  const plain = harvestMany(0);
+  const loved = harvestMany(1);
+  assert.ok(loved[2] + loved[3] > plain[2] + plain[3], `${loved} > ${plain}`);
+  assert.ok(plain[1] > 100, "bez głaskania zwykle zwykłe mleko");
+  let wool = 0;
+  for (let round = 0; round < 200; round += 1) {
+    const state = withPen(1);
+    state.seed = `f-welna-${round}`;
+    grow(state, "owieczka");
+    const result = harvest(state, "zagroda", 0);
+    if (result.bonus) {
+      assert.equal(result.bonus, "welna");
+      assert.equal(state.bag.welna, 1);
+      wool += 1;
+    }
+  }
+  assert.ok(wool > 40 && wool < 100, `kłębków: ${wool} na 200 (ok. 35%)`);
+});
+
+test("Z1 sprzedaż: tanio u Henia i w skrzynce (cena × jakość, bez hitu i wahań), nie w kwiaciarni ani w „Sprzedaj wszystkie”", () => {
+  const state = withPen(1);
+  state.levels.skrzynka = 1;
+  for (let day = 1; day <= 6; day += 1) {
+    state.day = day;
+    assert.equal(sellPrice(state, "plon:krowka", "targ"), 45);
+    assert.equal(sellPrice(state, "plon:krowka:2", "targ"), 56);
+    assert.equal(sellPrice(state, "plon:krowka:3", "skrzynka"), 68);
+    assert.equal(sellPrice(state, "plon:kurka", "targ"), 20);
+  }
+  state.market.hit = "krowka";
+  state.weather.today = "tecza";
+  assert.equal(sellPrice(state, "plon:krowka", "targ"), 45, "bez hitu dnia i tęczy");
+  assert.equal(sellPrice(state, "plon:krowka", "kwiaciarnia"), 0);
+  assert.equal(sellPrice(state, "nasiona:krowka", "targ"), 0);
+  assert.equal(sellPrice(state, "welna", "targ"), 35);
+  // „Sprzedaj wszystkie plony” (targ i skrzynka) zostawia składniki z Zagrody na gotowanie.
+  state.weather.today = "slonce";
+  state.market.hit = null;
+  Object.assign(state.bag, { "plon:krowka": 3, "plon:kurka:2": 4, "plon:marchew": 2 });
+  const sold = sellAll(state, "targ");
+  assert.equal(sold.count, 2);
+  assert.equal(state.bag["plon:krowka"], 3);
+  assert.equal(state.bag["plon:kurka:2"], 4);
+  assert.equal(state.bag["plon:marchew"], undefined);
+  state.bag["plon:marchew"] = 2;
+  assert.ok(boxCrops(state).includes("plon:krowka"), "pojedynczo do skrzynki można");
+  const shipped = shipAllToBox(state);
+  assert.equal(shipped.pieces, 2);
+  assert.deepEqual(state.box, { "plon:marchew": 2 });
+  assert.equal(state.bag["plon:krowka"], 3);
+});
+
+test("Z1 zapis: brak Zagrody → pusta siatka według poziomu, liczby pogłaskań w granicach, obca roślina wraca do plecaka", () => {
+  const state = withPen(2);
+  sow(state, "zagroda", 0, "krowka");
+  pet(state, "zagroda", 0);
+  const raw = JSON.parse(JSON.stringify(state));
+  delete raw.areas.zagroda;
+  const loaded = loadState(raw);
+  assert.deepEqual([loaded.areas.zagroda.w, loaded.areas.zagroda.h], [4, 2]);
+  assert.ok(tilesOf(loaded.areas.zagroda).every((tile) => tile.t === "stol" && !tile.plant));
+  assert.equal(loaded.stats.zagroda, 0);
+  assert.equal(loaded.stats.petted, 1);
+  // Stary zapis bez liczników Zagrody.
+  const old = JSON.parse(JSON.stringify(state));
+  delete old.stats.zagroda;
+  delete old.stats.petted;
+  delete old.levels.zagroda;
+  const fromOld = loadState(old);
+  assert.equal(fromOld.levels.zagroda, 0);
+  assert.equal(fromOld.stats.zagroda, 0);
+  // Złe liczby w kafelku — w granicach (petDays ≤ careDays).
+  const messy = JSON.parse(JSON.stringify(state));
+  Object.assign(messy.areas.zagroda.tiles[0], { pet: -3, petDays: 9, careDays: 4.7 });
+  const fixed = loadState(messy).areas.zagroda.tiles[0];
+  assert.deepEqual([fixed.pet, fixed.petDays, fixed.careDays], [0, 4, 4]);
+  // Zwykła roślina w Zagrodzie (zły zapis) wraca do plecaka jako nasiono; nieznana roślina z nowszej wersji zostaje.
+  const wrong = JSON.parse(JSON.stringify(state));
+  Object.assign(wrong.areas.zagroda.tiles[1], { plant: "marchew", age: 2 });
+  Object.assign(wrong.areas.zagroda.tiles[2], { plant: "zlotaKurka", age: 1 });
+  const seeds = wrong.bag["nasiona:marchew"] || 0;
+  const back = loadState(wrong);
+  assert.equal(back.areas.zagroda.tiles[1].plant, undefined);
+  assert.equal(back.bag["nasiona:marchew"], seeds + 1);
+  assert.equal(back.areas.zagroda.tiles[2].plant, "zlotaKurka");
+  assert.equal(back.areas.zagroda.tiles[0].plant, "krowka");
+});

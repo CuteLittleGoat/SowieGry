@@ -52,7 +52,7 @@ function fakeContext() {
 test("R6: 12 roślin niezwykłych i fantazyjnych na końcu katalogu — ceny, miejsca, odblokowanie i `magic`", () => {
   assert.deepEqual(validatePlants(), []);
   assert.deepEqual(
-    PLANTS.slice(84).map((entry) => entry.id),
+    PLANTS.slice(84, 96).map((entry) => entry.id),
     R6,
   );
   assert.deepEqual(

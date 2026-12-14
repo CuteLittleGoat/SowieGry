@@ -14,8 +14,11 @@ import { reactionOf, requestOptions } from "../../SowiaFarma/sim/friends.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
-// Rośliny paczki (R3–R6) — od Szpinaku (pierwszej rośliny R3) do końca katalogu.
-const NEW_PLANTS = PLANTS.slice(PLANTS.findIndex((entry) => entry.id === "szpinak"));
+// Rośliny paczki (R3–R6) — od Szpinaku (pierwszej rośliny R3) do Lilii humbaczki (za nią — rośliny-zwierzątka z etapu 4).
+const NEW_PLANTS = PLANTS.slice(
+  PLANTS.findIndex((entry) => entry.id === "szpinak"),
+  PLANTS.findIndex((entry) => entry.id === "liliaHumbaczka") + 1,
+);
 const MAGIC = PLANTS.filter((entry) => entry.magic);
 
 /** Farma z odblokowanym wszystkim, co da się kupić za Rangę, szklarnię i akwarium — dzień `day`. */

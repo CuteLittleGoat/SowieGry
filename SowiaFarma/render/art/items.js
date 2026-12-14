@@ -29,6 +29,7 @@ import { paintGrottoLoot } from "./grotto.js";
 import { paintDungeonLoot } from "./dungeon.js";
 import { paintProduce } from "./plants.js";
 import { paintDish, paintKitchenGear, paintStaple } from "./dishes.js";
+import { paintWool } from "./zagroda.js";
 
 const WOOD = "#c98d5e";
 const RAINBOW = Object.freeze(["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#9775fa"]);
@@ -624,6 +625,8 @@ export function paintItemIcon(context, info) {
     return true;
   }
   if (info.kind === "nasiona") {
+    // Roślinka-zwierzątko (etap 4, Z1): sadzonka — młoda roślinka z painter-a roślin (render/items.js), bez torebki.
+    if (info.plant?.category === "zagroda") return false;
     paintSeedPacket(context, info.plant?.look?.color);
     return paintProduce(context, info.id, 0.5, 0.56, 0.5);
   }
@@ -639,6 +642,7 @@ export function paintItemIcon(context, info) {
   else if (info.kind === "piorko") paintFeather(context);
   else if (info.kind === "trufla") paintTruffle(context);
   else if (info.kind === "miod") paintHoney(context);
+  else if (info.kind === "welna") paintWool(context);
   else return false;
   return true;
 }

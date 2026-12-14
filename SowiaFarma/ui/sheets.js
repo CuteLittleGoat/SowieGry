@@ -17,7 +17,16 @@ import {
   reasonText,
 } from "../config.js";
 import { FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
-import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, isDish, itemInfo, rewardHint } from "../data/items.js";
+import {
+  DECOR,
+  DECOR_PLACES,
+  DECOR_SOURCES,
+  PREMIUM_TOOLS,
+  isAnimalGoods,
+  isDish,
+  itemInfo,
+  rewardHint,
+} from "../data/items.js";
 import { START_RECIPES, recipeById } from "../data/recipes.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
@@ -947,7 +956,8 @@ export function createSheets(ctx) {
         {
           label: "Sprzedaj wszystkie plony",
           primary: true,
-          disabled: !crops.length,
+          // Składniki z Zagrody (etap 4, Z1) tylko pojedynczo — zostają na gotowanie.
+          disabled: !crops.some((key) => !isAnimalGoods(key)),
           data: { shipAll: "1" },
           onClick: () => {
             const result = shipAllToBox(ctx.state());

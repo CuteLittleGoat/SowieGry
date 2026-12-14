@@ -61,13 +61,19 @@ function fakeContext() {
 // a od etapu R6 — niezwykłe rośliny szklarni i stawu.
 const R5_INDOOR = ["marakuja", "kiwi", "mango", "awokado", "aloes", "grubosz"];
 const R6_INDOOR = ["chmurkowiec", "lampionowiec", "liliaHumbaczka"];
+// Etap 4 (Z1): rośliny-zwierzątka z Zagrody (render/art/zagroda.js) — 4 w Zagrodzie i Kaczeńczyk w stawie.
+const ANIMALS = ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"];
 const outdoor = PLANTS.filter(
   (plant) =>
-    plant.place === "pole" || plant.place === "ogrod" || R5_INDOOR.includes(plant.id) || R6_INDOOR.includes(plant.id),
+    plant.place === "pole" ||
+    plant.place === "ogrod" ||
+    R5_INDOOR.includes(plant.id) ||
+    R6_INDOOR.includes(plant.id) ||
+    ANIMALS.includes(plant.id),
 );
 
-test("grafiki F3: każda roślina pola i ogrodu (63 z roślinami premium i etapów R3, R4, R6), 6 roślin wnętrz z etapu R5 i 3 z R6 ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
-  assert.equal(outdoor.length, 72);
+test("grafiki F3: każda roślina pola i ogrodu (63 z roślinami premium i etapów R3, R4, R6), 6 roślin wnętrz z etapu R5, 3 z R6 i 5 roślin-zwierzątek z Zagrody (etap 4) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
+  assert.equal(outdoor.length, 77);
   for (const plant of PLANTS) assert.equal(hasArt(plant.id), outdoor.includes(plant), plant.id);
   assert.equal(Object.keys(PLANT_ART).length, outdoor.length, "bez rysunków roślin spoza katalogu");
   for (const id of Object.keys(PLANT_ART)) {

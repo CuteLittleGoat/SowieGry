@@ -26,6 +26,7 @@ import {
   SPECIALS,
   SPRINKLERS,
   TOOLS,
+  isAnimalGoods,
   isCrop,
   decorSource,
   isDish,
@@ -36,7 +37,7 @@ import {
 import { MINE_OPEN } from "../data/mine.js";
 import { farmBoosts } from "../data/tree.js";
 import { DISH_ORDER, KITCHEN_DOM_LEVEL, RECIPES, STAPLES, dishKey } from "../data/recipes.js";
-import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
+import { PLANTS, inSeason, isAnimal, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
 import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
@@ -72,6 +73,8 @@ export function unlockMet(state, entry) {
   if (unlock.greenhouse) return (state.levels.szklarnia || 0) >= unlock.greenhouse;
   if (unlock.palm) return Boolean(state.levels.palmiarnia);
   if (unlock.pond) return Boolean(state.levels.akwarium);
+  // Roślinki-zwierzątka (etap 4, Z1): gdy stoi Zagroda; Kaczeńczyk (akwarium-staw) — gdy stoi też akwarium.
+  if (unlock.pen) return (state.levels.zagroda || 0) >= 1 && (entry.place !== "staw" || Boolean(state.levels.akwarium));
   return false;
 }
 
@@ -99,11 +102,11 @@ export function dailyFactor(seed, day, plantId) {
   return 1 - PRICES.swing + rng.next() * PRICES.swing * 2;
 }
 
-/** Hit dnia w porcie: losowy odblokowany plon pola, ogrodu albo szklarni (+50%). */
+/** Hit dnia w porcie: losowy odblokowany plon pola, ogrodu albo szklarni (+50%; bez składników z Zagrody). */
 export function pickHit(state) {
   const options = state.town.unlocked.filter((id) => {
     const entry = plantById(id);
-    if (!entry || entry.place === "dom") return false;
+    if (!entry || entry.place === "dom" || isAnimal(entry)) return false;
     if (entry.place === "pole" || entry.place === "ogrod") return inSeason(entry, seasonOf(state.day));
     return true;
   });
@@ -135,6 +138,16 @@ export function sellPrice(state, key, place = "targ") {
   const entry = info.plant;
   if (!entry) return 0;
   if (info.kind === "nasiona") return 0;
+  // Zagroda (etap 4, Z1 — Analiza 11, rozdz. 4.4): składniki kupuje tanio Henio na targu i skrzynka sprzedaży — stała
+  // cena z katalogu × jakość (bez hitu dnia, wahań i tęczy), premia przyjaciela i „Uczciwa skrzynka” działają.
+  if (isAnimal(entry)) {
+    if (place !== "targ" && place !== "skrzynka") return 0;
+    let price = entry.sell * qualityMultiplier(info.quality);
+    const bonus = sellBonus(state, place);
+    if (bonus) price *= 1 + bonus.percent / 100;
+    if (place === "skrzynka") price *= 1 + farmBoosts(state).box;
+    return Math.max(1, Math.round(price));
+  }
   const flower = entry.category === "kwiat" || (entry.place === "dom" && entry.product === "kwiat");
   if (info.kind === "sadzonka" && place !== "kwiaciarnia") return 0;
   if (place === "kwiaciarnia" && !flower && info.kind !== "sadzonka") return 0;
@@ -179,8 +192,11 @@ export function sellAll(state, place = "targ") {
   let count = 0;
   for (const key of Object.keys(state.bag).sort()) {
     // Na targu — tylko plony (piórka i trufle zostają: płaci się nimi za ulepszenia); w kwiaciarni — kwiaty i sadzonki.
-    // Łupy z kopalni tylko pojedynczo (kryształy przydają się w Kuźni).
-    const sellable = place === "kwiaciarnia" ? sellPrice(state, key, place) > 0 && !isMineItem(key) : isCrop(key);
+    // Łupy z kopalni tylko pojedynczo (kryształy przydają się w Kuźni), składniki z Zagrody też (zostają na gotowanie).
+    const sellable =
+      place === "kwiaciarnia"
+        ? sellPrice(state, key, place) > 0 && !isMineItem(key)
+        : isCrop(key) && !isAnimalGoods(key);
     if (!sellable) continue;
     const result = sell(state, key, state.bag[key], place);
     if (result.ok) {
@@ -215,11 +231,15 @@ export function boxCrops(state) {
     .sort();
 }
 
-/** „Sprzedaj wszystkie plony” w oknie skrzynki sprzedaży — wszystkie plony z `boxCrops`. → { ok, count, pieces }. */
+/**
+ * „Sprzedaj wszystkie plony” w oknie skrzynki sprzedaży — wszystkie plony z `boxCrops` poza składnikami z Zagrody
+ * (te tylko pojedynczo — zostają na gotowanie). → { ok, count, pieces }.
+ */
 export function shipAllToBox(state) {
   let count = 0;
   let pieces = 0;
   for (const key of boxCrops(state)) {
+    if (isAnimalGoods(key)) continue;
     const result = shipToBox(state, key, state.bag[key]);
     if (!result.ok) continue;
     count += 1;
@@ -316,10 +336,13 @@ export function mineOpen(state) {
   return Boolean(state.adventure?.mine?.unlocked) || state.day >= MINE_OPEN.day || rank(state) >= MINE_OPEN.rank;
 }
 
-/** Czy ulepszenie spełnia warunki (sklep otwarty, wymagane poziomy; `mine` — kopalnia otwarta). */
+/**
+ * Czy ulepszenie spełnia warunki (sklep otwarty, wymagane poziomy; `mine` — kopalnia otwarta; `hidden` — jeszcze nie
+ * w grze, np. Zagroda w etapie Z1).
+ */
 export function upgradeAvailable(state, id) {
   const upgrade = UPGRADES[id];
-  if (!upgrade) return false;
+  if (!upgrade || upgrade.hidden) return false;
   if (rank(state) < (SHOPS[upgrade.shop]?.rank || 0)) return false;
   if (upgrade.mine && !mineOpen(state)) return false;
   return Object.entries(upgrade.requires || {}).every(([need, level]) => levelOf(state, need) >= level);
@@ -390,9 +413,14 @@ export const SEED_GROUPS = Object.freeze({
   szklarnia: "Do szklarni",
   palma: "Do palmiarni",
   staw: "Do stawu",
+  // Etap 4 (Z1): sadzonki roślin-zwierzątek (także Kaczeńczyka do akwarium-stawu) — gdy stoi Zagroda.
+  zagroda: "Do Zagrody",
 });
 const GROUP_ORDER = Object.keys(SEED_GROUPS);
 const CATALOG_ORDER = new Map(PLANTS.map((entry, index) => [entry.id, index]));
+
+// Grupa nasion w Kozim Sklepiku: miejsce uprawy, a roślinki-zwierzątka (etap 4, Z1) — wszystkie „Do Zagrody”.
+const seedGroup = (entry) => (isAnimal(entry) ? "zagroda" : entry.place);
 
 function seedOffers(state) {
   const season = seasonOf(state.day);
@@ -406,7 +434,7 @@ function seedOffers(state) {
     })
     .sort(
       (a, b) =>
-        GROUP_ORDER.indexOf(a.place) - GROUP_ORDER.indexOf(b.place) ||
+        GROUP_ORDER.indexOf(seedGroup(a)) - GROUP_ORDER.indexOf(seedGroup(b)) ||
         CATALOG_ORDER.get(a.id) - CATALOG_ORDER.get(b.id),
     )
     .map((entry) => ({
@@ -415,7 +443,7 @@ function seedOffers(state) {
       price: entry.seed,
       kind: "item",
       plant: entry.id,
-      group: entry.place,
+      group: seedGroup(entry),
     }));
 }
 
