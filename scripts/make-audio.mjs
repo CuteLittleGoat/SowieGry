@@ -796,6 +796,120 @@ const EFFECTS = {
       return add(bandpass(raw, 450, 2), raw, 0, 0.3);
     },
   },
+  // Zagroda Sowiej Farmy (etap 4, Z2 — Analiza 11, rozdz. 9): pogłaskanie roślinki i krótkie głosy roślinek-zwierzątek
+  // przy zbiorze (chrumknięcie Boczkowca to `chrumkanie`).
+  glaskanie: {
+    label: "Pogłaskanie roślinki (cichy dzwoneczek z mruczeniem)",
+    volume: 0.4,
+    render() {
+      // Miękkie „mrrr” (niski trójkąt z drżeniem) i dwa ciche dzwoneczki w górę.
+      const out = buffer(0.7);
+      voice(out, 0, 0.3, {
+        wave: "triangle",
+        frequency: glide(140, 165, 0.3),
+        env: { a: 0.04, d: 0.2, s: 0.5, r: 0.1 },
+        gain: 0.25,
+        lowpass: 600,
+        vibrato: { rate: 26, depth: 0.08 },
+      });
+      for (const [start, name] of [
+        [0.05, "E6"],
+        [0.17, "B6"],
+      ])
+        voice(out, start, 0.16, {
+          frequency: note(name),
+          env: { a: 0.004, d: 0.14, s: 0.2, r: 0.18 },
+          gain: 0.22,
+          harmonics: [
+            [1, 1],
+            [2.76, 0.18],
+          ],
+        });
+      return reverb(out, { size: 0.5, mix: 0.15 });
+    },
+  },
+  muu: {
+    label: "Mlecz-krówka („muu” i dzwoneczek)",
+    volume: 0.5,
+    render() {
+      // Krótkie, miękkie „muu”: piła z formantem „u” (ok. 350 Hz), potem dzwoneczek krówki.
+      const raw = buffer(1.0);
+      voice(raw, 0, 0.42, {
+        wave: "saw",
+        frequency: glide(210, 175, 0.42),
+        env: { a: 0.06, d: 0.3, s: 0.7, r: 0.1 },
+        gain: 0.5,
+        lowpass: 900,
+        vibrato: { rate: 6, depth: 0.02, delay: 0.1 },
+      });
+      const out = add(bandpass(raw, 350, 2), raw, 0, 0.25);
+      voice(out, 0.48, 0.2, {
+        frequency: note("G6"),
+        env: { a: 0.002, d: 0.2, s: 0.15, r: 0.25 },
+        gain: 0.25,
+        harmonics: [
+          [1, 1],
+          [2.4, 0.3],
+          [5.4, 0.08],
+        ],
+      });
+      return out;
+    },
+  },
+  koko: {
+    label: "Kurkowy krzaczek („ko-ko”)",
+    volume: 0.45,
+    render() {
+      // Dwa krótkie gdaknięcia: kwadrat z szybkim zjazdem i formantem „o”.
+      const raw = buffer(0.45);
+      for (const [start, frequency] of [
+        [0, 520],
+        [0.16, 600],
+      ]) {
+        voice(raw, start, 0.07, {
+          wave: "square",
+          frequency: glide(frequency, frequency * 0.75, 0.07),
+          env: { a: 0.003, d: 0.05, s: 0.3, r: 0.03 },
+          gain: 0.4,
+          lowpass: 2200,
+        });
+      }
+      return add(bandpass(raw, 800, 2.5), raw, 0, 0.3);
+    },
+  },
+  bee: {
+    label: "Wełnianka-owieczka („bee”)",
+    volume: 0.45,
+    render() {
+      // Łagodniejsze i wyższe niż kózka: piła z drżeniem 11 Hz i formantem „e”.
+      const raw = buffer(0.7);
+      voice(raw, 0, 0.4, {
+        wave: "saw",
+        frequency: glide(560, 520, 0.4),
+        env: { a: 0.04, d: 0.3, s: 0.6, r: 0.1 },
+        gain: 0.45,
+        vibrato: { rate: 11, depth: 0.04 },
+        lowpass: 3000,
+      });
+      const tremolo = raw.map((value, index) => value * (0.75 + 0.25 * Math.sin((TAU * 11 * index) / SR)));
+      return add(bandpass(tremolo, 700, 3), bandpass(tremolo, 2500, 5), 0, 0.6);
+    },
+  },
+  kwa: {
+    label: "Kaczeńczyk („kwa”)",
+    volume: 0.45,
+    render() {
+      // Nosowe „kwa”: piła z szybkim zjazdem i wąskim formantem ok. 1200 Hz.
+      const raw = buffer(0.4);
+      voice(raw, 0, 0.13, {
+        wave: "saw",
+        frequency: glide(640, 470, 0.13),
+        env: { a: 0.006, d: 0.1, s: 0.5, r: 0.05 },
+        gain: 0.45,
+      });
+      return add(bandpass(raw, 1200, 4), bandpass(raw, 2600, 6), 0, 0.5);
+    },
+  },
   deszcz: {
     label: "Deszcz (pętla)",
     volume: 0.3,

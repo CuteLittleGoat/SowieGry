@@ -87,6 +87,7 @@ import { createKitchenSheets } from "./ui/kitchen.js";
 import { createFriendSheets } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
+import { createPenSheets } from "./ui/pen.js";
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
@@ -625,6 +626,15 @@ function joy() {
   joyUntil = gameClock() + 0.6;
 }
 
+// Głosy roślinek-zwierzątek przy zbiorze (etap 4, Z2 — dźwięki z scripts/make-audio.mjs).
+const ANIMAL_VOICES = Object.freeze({
+  krowka: "muu",
+  kurka: "koko",
+  swinka: "chrumkanie",
+  owieczka: "bee",
+  kaczuszka: "kwa",
+});
+
 function feedback(result, tile) {
   if (!result.ok) {
     if (result.reason === "pelny") {
@@ -638,9 +648,15 @@ function feedback(result, tile) {
   }
   actionsToday += 1;
   const first = result.results?.[0] || result;
-  const kind = { water: "water", hoe: "hoe", harvest: "harvest", sow: "sow", fertilize: "sow", place: "sow" }[
-    first.type
-  ];
+  const kind = {
+    water: "water",
+    hoe: "hoe",
+    harvest: "harvest",
+    sow: "sow",
+    fertilize: "sow",
+    place: "sow",
+    pet: "pet",
+  }[first.type];
   for (const entry of result.results || [result]) {
     const at = entry.areaId ? areaTileWorld(scene, state, entry.areaId, entry.index) : tile;
     if (at && kind) renderer.burst(kind, at.x, at.y);
@@ -650,9 +666,13 @@ function feedback(result, tile) {
   }
   if (kind === "water") play("humbak-plusk", { volume: 0.35, pitch: 1.5 });
   else if (kind === "hoe") play("przekop", { volume: 0.6 });
+  else if (kind === "pet") play("glaskanie", { volume: 0.5 });
   else if (kind === "harvest") {
     play("zbior", { volume: 0.6 });
     play("lisc-zloty", { volume: 0.35 });
+    // Zagroda (etap 4, Z2): roślinka-zwierzątko odzywa się przy zbiorze („muu”, „ko-ko”, chrumknięcie, „bee”, „kwa”).
+    const voice = ANIMAL_VOICES[first.plant];
+    if (voice) setTimeout(() => play(voice, { volume: 0.45 }), 120);
     joy();
     const best = Math.max(...(result.results || [result]).map((entry) => entry.quality || 1));
     if (best >= 2) toast(best === 3 ? "Złoty plon ★★★!" : "Srebrny plon ★★!");
@@ -660,7 +680,9 @@ function feedback(result, tile) {
     const bonus = (result.results || [result]).find((entry) => entry.bonus)?.bonus;
     if (bonus) {
       toast(`Przy zbiorze: +1 ${itemInfo(bonus).name}!`);
-      play("krysztal", { volume: 0.5 });
+      // Kłębek wełny z Wełnianki (Z2) — miękki szelest; kryształ — „dzyń”.
+      if (bonus === "welna") play("lisc", { volume: 0.5, pitch: 1.2 });
+      else play("krysztal", { volume: 0.5 });
     }
   } else if (kind === "sow") play("siew", { volume: 0.5 });
   if (result.premium?.warn) toast(`${PREMIUM_TOOLS[result.premium.id].name}: zostało ${result.premium.left} użyć.`);
@@ -845,6 +867,10 @@ function useObject(object) {
     // Przy polu — pole i ogród; w szklarni (R2) — tylko szklarnia.
     play("dzwonek", { volume: 0.3, pitch: 1.2 });
     expansionSheets.open({ only: object.only || null });
+  } else if (object.kind === "penSign") {
+    // Tabliczka Zagrody (etap 4, Z2): przed budową — co trzeba; potem roślinki i „Pogłaszcz wszystkie”.
+    play("dzwonek", { volume: 0.3, pitch: 1.3 });
+    penSheets.open();
   } else if (object.kind === "farmSign") {
     leaveScene();
   } else if (object.kind === "board") {
@@ -1200,6 +1226,26 @@ const kitchenSheets = createKitchenSheets({ sheets, state: () => state, items, t
 
 // Tabliczka „Powiększ” przy polu (Analiza 12, etap R1): rozbudowa pola i ogrodu, zadania od Puchacza Bartka.
 const expansionSheets = createExpansionSheets({ sheets, state: () => state, items, toast, play, refresh });
+
+// Tabliczka Zagrody (etap 4, Z2) — ui/pen.js: „Tu będzie zagroda” przed budową, potem roślinki i „Pogłaszcz wszystkie”.
+const penSheets = createPenSheets({
+  sheets,
+  state: () => state,
+  items,
+  toast,
+  play,
+  refresh,
+  money: dziupaki,
+  onPetAll: (spots) => {
+    actionsToday += spots.length ? 1 : 0;
+    for (const spot of spots) {
+      const at = areaTileWorld(scene, state, spot.areaId, spot.index);
+      if (at) renderer.burst("pet", at.x, at.y);
+    }
+    play("glaskanie", { volume: 0.5 });
+    joy();
+  },
+});
 
 // Przyjaźnie (etap 3, P2) — rozmowa z mieszkańcami i księga „Przyjaciele” (ui/friends.js).
 const friendSheets = createFriendSheets({

@@ -347,4 +347,10 @@ export const GAME_SOUNDS = Object.freeze([
   "ziewniecie",
   "kolysanka",
   "deszcz",
+  // Zagroda (etap 4, Z2): pogłaskanie i głosy roślinek-zwierzątek przy zbiorze.
+  "glaskanie",
+  "muu",
+  "koko",
+  "bee",
+  "kwa",
 ]);

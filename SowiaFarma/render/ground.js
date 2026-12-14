@@ -18,6 +18,7 @@ import {
   eye,
   fillStroke,
   hash,
+  heart,
   leaf,
   poly,
   roundRect,
@@ -371,9 +372,11 @@ export function drawFarmDecor(context, scene, state) {
         10.95,
         row + 0.95,
       );
-  if (decor.plac === "plac:fontanna") decorArt.fountain(context, 19.5, 19.95);
-  else if (decor.plac === "plac:posag") decorArt.owlStatue(context, 19.5, 19.95);
-  else if (decor.plac === "plac:wagonik") decorArt.mineCart(context, 19.5, 19.95);
+  // Placyk przy szklarni: od etapu 4 (Z2) w prawym dolnym rogu szklarni, przed Zagrodą (było 19,5 × 19,95 — tam
+  // stoi teraz Zagroda).
+  if (decor.plac === "plac:fontanna") decorArt.fountain(context, 17.9, 20.95);
+  else if (decor.plac === "plac:posag") decorArt.owlStatue(context, 17.9, 20.95);
+  else if (decor.plac === "plac:wagonik") decorArt.mineCart(context, 17.9, 20.95);
   if (decor.tabliczka && greenhouse)
     decorArt.signBoard(context, greenhouse.x + 0.9, greenhouse.y + greenhouse.h + 0.85, "Szklarnia Sówki");
   if (decor.rama === "rama:zlota" && greenhouse)
@@ -419,8 +422,13 @@ export function sparkle(context, x, y, r, color = COLORS.gold) {
   context.fill();
 }
 
-/** Znaczki stanu rośliny: iskierka (gotowa — migocze i podskakuje) albo „z” (śpi poza swoją porą roku). */
+/**
+ * Znaczki stanu rośliny: iskierka (gotowa — migocze i podskakuje) albo „z” (śpi poza swoją porą roku albo zimą
+ * w Zagrodzie bez ciepłej wiaty); roślinka-zwierzątko pogłaskana dziś (etap 4, Z2) — różowe serduszko w lewym górnym
+ * rogu, lekko się kołysze.
+ */
 export function drawPlantBadges(context, state, areaId, tile, x, y, time, ready) {
+  if (tile.pet && tile.pet === state.day) heart(context, x + 0.2, y + 0.2 + Math.sin(time * 3 + x) * 0.03, 0.09);
   if (ready) {
     const phase = (time * 2 + x * 0.3) % 1;
     sparkle(context, x + 0.82, y + 0.18 - phase * 0.1, 0.09 + 0.03 * Math.sin(time * 6));
@@ -797,6 +805,150 @@ function drawGate(context, scene, y, level) {
   roundRect(context, x + 0.47, y + 0.53, 0.06, 0.07, 0.02, INK, 0);
 }
 
+// ---------- Zagroda (etap 4, Z2) ----------
+
+// Kolory Zagrody: sztachety (białe z liliowym cieniem), siano, daszek wiaty w różowe paski.
+const PEN_LOOK = Object.freeze({
+  post: "#fff6e3",
+  rail: "#e8d8c4",
+  hay: "#f2e2a6",
+  hayLine: "#dcbf72",
+  awning: "#ff9fb2",
+  awningLight: "#fff3f5",
+});
+
+/** Sztacheta płotka Zagrody: podstawa (x, y), wysokość `h`. */
+function penPicket(context, x, y, h, fill = PEN_LOOK.post) {
+  context.beginPath();
+  context.moveTo(x - 0.05, y);
+  context.lineTo(x - 0.05, y - h + 0.05);
+  context.quadraticCurveTo(x, y - h - 0.02, x + 0.05, y - h + 0.05);
+  context.lineTo(x + 0.05, y);
+  context.closePath();
+  fillStroke(context, fill, LINE * 0.7);
+}
+
+/**
+ * Zagroda na mapie farmy (etap 4, Z2 — Analiza 11, rozdz. 4.3 i 9), w podłożu z pamięci: przed budową (poziom 0)
+ * cztery paliki ze sznurkiem w miejscu przyszłej Zagrody (2 × 2); od poziomu 1 słomiane podwórko pod miejscami na
+ * roślinki, biały płotek dookoła (tylny wyższy, boczne i przedni niski, z furtką w prawym końcu przedniego);
+ * od poziomu 3 ciepła wiata — daszek w różowe paski na słupkach za tylnym płotkiem. Korytko (poziom 2) i tabliczka to
+ * obiekty mapy (`drawObject`). Płotek obejmuje tyle kolumn, ile ma siatka (`state.areas.zagroda.w`).
+ */
+export function drawPen(context, scene, state) {
+  const origin = scene.areas?.zagroda;
+  if (!origin) return;
+  const level = Number(state.levels?.zagroda) || 0;
+  const rows = 2;
+  const top = origin.bottom - rows + 1;
+  const left = origin.x;
+  if (level < 1) {
+    // Paliki ze sznurkiem: „tu będzie zagroda”.
+    const corners = [
+      [left + 0.1, top + 0.15],
+      [left + 1.9, top + 0.15],
+      [left + 1.9, top + 1.85],
+      [left + 0.1, top + 1.85],
+    ];
+    context.setLineDash([0.08, 0.06]);
+    context.strokeStyle = "rgba(255, 246, 227, 0.9)";
+    context.lineWidth = 0.03;
+    context.beginPath();
+    corners.forEach(([cx, cy], at) => (at ? context.lineTo(cx, cy - 0.12) : context.moveTo(cx, cy - 0.12)));
+    context.closePath();
+    context.stroke();
+    context.setLineDash([]);
+    for (const [cx, cy] of corners) {
+      shadow(context, cx, cy + 0.02, 0.08, 0.03);
+      roundRect(context, cx - 0.035, cy - 0.24, 0.07, 0.26, 0.02, COLORS.wood, LINE * 0.6);
+    }
+    return;
+  }
+  const width = Number(state.areas?.zagroda?.w) || 2;
+  const right = left + width;
+  const bottom = top + rows;
+  // Słomiane podwórko.
+  roundRect(context, left - 0.04, top - 0.02, width + 0.08, rows + 0.26, 0.2, PEN_LOOK.hay, 0);
+  context.strokeStyle = PEN_LOOK.hayLine;
+  context.lineWidth = 0.022;
+  context.lineCap = "round";
+  context.beginPath();
+  for (let y = top; y < bottom; y += 1) {
+    for (let x = left; x < right; x += 1) {
+      for (let at = 0; at < 4; at += 1) {
+        const sx = x + 0.12 + hash(x, y, 60 + at) * 0.76;
+        const sy = y + 0.1 + hash(x, y, 70 + at) * 0.8;
+        const angle = hash(x, y, 80 + at) * Math.PI;
+        context.moveTo(sx, sy);
+        context.lineTo(sx + Math.cos(angle) * 0.09, sy + Math.sin(angle) * 0.04);
+      }
+    }
+  }
+  context.stroke();
+  if (level >= 3) {
+    // Ciepła wiata: słupki i daszek w paski z falbanką nad tylnym płotkiem.
+    const roofTop = top - 1.42;
+    const roofBottom = top - 0.72;
+    for (const px of [left - 0.02, right + 0.02])
+      roundRect(context, px - 0.05, roofTop + 0.1, 0.1, top - roofTop - 0.08, 0.03, COLORS.woodDark, LINE * 0.7);
+    const stripes = Math.max(2, width * 2);
+    const stripeW = (width + 0.4) / stripes;
+    for (let at = 0; at < stripes; at += 1) {
+      const x0 = left - 0.2 + at * stripeW;
+      poly(
+        context,
+        [
+          [x0 + 0.06, roofTop],
+          [x0 + stripeW + 0.06, roofTop],
+          [x0 + stripeW, roofBottom],
+          [x0, roofBottom],
+        ],
+        at % 2 ? PEN_LOOK.awningLight : PEN_LOOK.awning,
+        LINE * 0.7,
+      );
+      // Falbanka: półkółko pod każdym paskiem.
+      context.beginPath();
+      context.arc(x0 + stripeW / 2, roofBottom, stripeW / 2, 0, Math.PI);
+      fillStroke(context, at % 2 ? PEN_LOOK.awningLight : PEN_LOOK.awning, LINE * 0.7);
+    }
+    shine(context, left + 0.2, roofTop + 0.18, 0.3, 0.05, -0.05, 0.6);
+  }
+  // Tylny płotek: wyższe sztachety na żerdzi.
+  roundRect(context, left - 0.12, top - 0.34, width + 0.24, 0.07, 0.03, PEN_LOOK.rail, LINE * 0.6);
+  for (let x = left - 0.06; x <= right + 0.07; x += 0.5) penPicket(context, x, top - 0.04, 0.44);
+  // Boczne płotki: sztachety w dół, po bokach siatki.
+  for (const side of [left - 0.08, right + 0.08]) {
+    stroke(
+      context,
+      [
+        [side, top - 0.2],
+        [side, bottom + 0.18],
+      ],
+      PEN_LOOK.rail,
+      0.05,
+    );
+    for (let y = top + 0.45; y <= bottom + 0.35; y += 0.5) penPicket(context, side, y, 0.32);
+  }
+  // Przedni niski płotek z furtką w ostatniej kolumnie (furtka — sztachety z serduszkiem).
+  roundRect(context, left - 0.12, bottom + 0.12, width + 0.24, 0.06, 0.03, PEN_LOOK.rail, LINE * 0.6);
+  for (let x = left - 0.06; x <= right + 0.07; x += 0.5) {
+    if (x > right - 0.95 && x < right - 0.05) continue;
+    penPicket(context, x, bottom + 0.32, 0.3);
+  }
+  roundRect(context, right - 0.9, bottom + 0.04, 0.8, 0.28, 0.06, COLORS.wood, LINE * 0.7);
+  for (const dx of [0.25, 0.5, 0.75])
+    stroke(
+      context,
+      [
+        [right - 1 + dx + 0.05, bottom + 0.08],
+        [right - 1 + dx + 0.05, bottom + 0.28],
+      ],
+      COLORS.woodDark,
+      0.02,
+    );
+  heart(context, right - 0.5, bottom + 0.17, 0.07, "#ff9fb2", LINE * 0.6);
+}
+
 // ---------- Kafelki miejsc uprawy ----------
 
 // Kafelki grządek rysują się w KAŻDEJ klatce (kilkadziesiąt na ekranie), a rysunek F3 ma kilka kształtów z konturem —
@@ -806,19 +958,20 @@ function drawGate(context, scene, y, level) {
 const TILE_PAD = 0.06;
 const TILE_CACHE_LIMIT = 64;
 const tileCache = new Map();
-const tileKey = (tile) =>
+const tileKey = (tile, variant = "") =>
   tile.t === "grzadka" || tile.t === "stol"
-    ? `${tile.t}|${(tile.wet || 0) > 0 ? 1 : 0}|${tile.fert || ""}`
+    ? `${tile.t}|${(tile.wet || 0) > 0 ? 1 : 0}|${tile.fert || ""}|${variant}`
     : tile.t || "trawa";
 
 /**
  * Kafelek miejsca uprawy (bez rośliny). Z `ppu` (piksele na kafelek) — gotowy obrazek z pamięci; bez `ppu` (obrazek
- * do akceptacji, testy) — rysowanie wprost.
+ * do akceptacji, testy) — rysowanie wprost. `variant` "pen" — miejsce w Zagrodzie (etap 4, Z2): legowisko z siana
+ * zamiast stołu szklarni (w zapisie to ten sam rodzaj kafelka „stol”).
  */
-export function drawAreaTile(context, x, y, tile, ppu = 0) {
+export function drawAreaTile(context, x, y, tile, ppu = 0, variant = "") {
   if (ppu >= 8 && typeof document !== "undefined") {
     const px = Math.round(ppu);
-    const key = `${tileKey(tile)}|${px}`;
+    const key = `${tileKey(tile, variant)}|${px}`;
     let image = tileCache.get(key);
     if (!image) {
       if (tileCache.size >= TILE_CACHE_LIMIT) tileCache.clear();
@@ -826,17 +979,49 @@ export function drawAreaTile(context, x, y, tile, ppu = 0) {
       image.width = image.height = Math.ceil(px * (1 + TILE_PAD * 2));
       const paint = image.getContext("2d");
       paint.setTransform(px, 0, 0, px, px * TILE_PAD, px * TILE_PAD);
-      paintAreaTile(paint, 0, 0, tile);
+      paintAreaTile(paint, 0, 0, tile, variant);
       tileCache.set(key, image);
     }
     context.drawImage(image, x - TILE_PAD, y - TILE_PAD, image.width / px, image.height / px);
     return;
   }
-  paintAreaTile(context, x, y, tile);
+  paintAreaTile(context, x, y, tile, variant);
+}
+
+/**
+ * Legowisko roślinki w Zagrodzie (etap 4, Z2): okrągła kępka ziemi w wieńcu z siana; mokre — ciemniejsza ziemia
+ * i kropelka.
+ */
+function paintPenTile(context, x, y, wet) {
+  shadow(context, x + 0.5, y + 0.74, 0.42, 0.12, 0.12);
+  ell(context, x + 0.5, y + 0.6, 0.42, 0.3, "#f1d98a", LINE * 0.8);
+  ell(context, x + 0.5, y + 0.58, 0.3, 0.2, wet ? COLORS.soilWet : COLORS.soil, LINE * 0.7);
+  ell(context, x + 0.46, y + 0.53, 0.18, 0.07, wet ? COLORS.soilWetLight : COLORS.soilLight, 0);
+  // Źdźbła siana dookoła legowiska.
+  context.strokeStyle = "#d9b45e";
+  context.lineWidth = 0.025;
+  context.lineCap = "round";
+  context.beginPath();
+  for (let at = 0; at < 9; at += 1) {
+    const angle = (at / 9) * TAU + 0.3;
+    const cx = x + 0.5 + Math.cos(angle) * 0.36;
+    const cy = y + 0.6 + Math.sin(angle) * 0.25;
+    context.moveTo(cx - Math.sin(angle) * 0.07, cy + Math.cos(angle) * 0.04);
+    context.lineTo(cx + Math.sin(angle) * 0.07, cy - Math.cos(angle) * 0.04);
+  }
+  context.stroke();
+  if (wet) {
+    shine(context, x + 0.38, y + 0.55, 0.1, 0.03, -0.1, 0.25);
+    drop(context, x + 0.84, y + 0.28, 0.07);
+  }
 }
 
 /** Rysunek kafelka: trawa do przekopania, kamień, pieniek albo grządka (sucha / mokra, z nawozem). */
-function paintAreaTile(context, x, y, tile) {
+function paintAreaTile(context, x, y, tile, variant = "") {
+  if (variant === "pen" && tile.t === "stol") {
+    paintPenTile(context, x, y, (tile.wet || 0) > 0);
+    return;
+  }
   if (tile.t === "kamien") {
     shadow(context, x + 0.5, y + 0.78, 0.34, 0.08);
     ell(context, x + 0.58, y + 0.62, 0.2, 0.16, COLORS.stoneDark);
@@ -1580,7 +1765,7 @@ export function drawBuilding(context, building, state) {
 
 /** Obiekt: studnia, skrzynka na listy (chorągiewka w górę — nowy list), skrzynka sprzedaży, kompostownik, beczka,
  * drogowskaz do miasteczka. */
-export function drawObject(context, object, { mail = false, decor = {} } = {}) {
+export function drawObject(context, object, { mail = false, decor = {}, levels = {} } = {}) {
   const { x, y } = object;
   const cx = x + 0.5;
   // Skrzynka na listy z Gniazdka (F12): sówka albo inny kolor.
@@ -1929,6 +2114,58 @@ export function drawObject(context, object, { mail = false, decor = {} } = {}) {
       0,
     );
     shine(context, x + 0.24, y + 0.24, 0.04, 0.02, -0.5, 0.8);
+    return;
+  }
+  if (object.kind === "penSign") {
+    // Tabliczka Zagrody (etap 4, Z2): deska z płotkiem; przed budową — z zielonym plusem („Tu będzie zagroda”),
+    // potem z różowym serduszkiem.
+    const built = (Number(levels?.zagroda) || 0) >= 1;
+    shadow(context, cx, y + 0.94, 0.22, 0.05);
+    roundRect(context, cx - 0.05, y + 0.4, 0.1, 0.54, 0.03, COLORS.trunk);
+    roundRect(context, x + 0.08, y + 0.1, 0.84, 0.44, 0.08, COLORS.wood);
+    for (const dx of [0.2, 0.32, 0.44]) penPicket(context, x + dx, y + 0.46, 0.26);
+    stroke(
+      context,
+      [
+        [x + 0.14, y + 0.37],
+        [x + 0.5, y + 0.37],
+      ],
+      PEN_LOOK.rail,
+      0.03,
+    );
+    if (built) heart(context, x + 0.7, y + 0.31, 0.11, "#ff8fab", LINE * 0.8);
+    else {
+      ell(context, x + 0.7, y + 0.31, 0.13, 0.13, "#7cc96a", LINE * 0.8);
+      roundRect(context, x + 0.64, y + 0.29, 0.12, 0.04, 0.015, COLORS.white, 0);
+      roundRect(context, x + 0.68, y + 0.25, 0.04, 0.12, 0.015, COLORS.white, 0);
+    }
+    shine(context, x + 0.18, y + 0.18, 0.05, 0.02, -0.5, 0.8);
+    return;
+  }
+  if (object.kind === "trough") {
+    // Korytko Zagrody (poziom 2): drewniane, z wodą i błyskiem; długość — `w` kafelków.
+    const w = object.w || 1;
+    shadow(context, x + w / 2, y + 0.9, w * 0.48, 0.07);
+    for (const lx of [0.18, w - 0.26])
+      roundRect(context, x + lx, y + 0.6, 0.08, 0.3, 0.03, COLORS.woodDark, LINE * 0.7);
+    context.beginPath();
+    context.moveTo(x + 0.08, y + 0.4);
+    context.lineTo(x + w - 0.08, y + 0.4);
+    context.lineTo(x + w - 0.2, y + 0.78);
+    context.lineTo(x + 0.2, y + 0.78);
+    context.closePath();
+    fillStroke(context, COLORS.wood);
+    stroke(
+      context,
+      [
+        [x + 0.16, y + 0.6],
+        [x + w - 0.16, y + 0.6],
+      ],
+      shade(COLORS.wood, -0.15),
+      0.025,
+    );
+    ell(context, x + w / 2, y + 0.42, w / 2 - 0.12, 0.08, COLORS.water, LINE * 0.7);
+    shine(context, x + w * 0.3, y + 0.41, 0.16, 0.025, 0, 0.8);
     return;
   }
   if (object.kind === "townSign") {

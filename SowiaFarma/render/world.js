@@ -33,13 +33,14 @@ import { visitorOn } from "../sim/visitors.js";
 import { treeView } from "../sim/tree.js";
 import { DECOR_SLOTS } from "../data/items.js";
 import { objectShown } from "../data/maps.js";
-import { seasonOf } from "../config.js";
+import { AREAS, seasonOf } from "../config.js";
 import {
   drawAreaTile,
   drawBuilding,
   drawFarmDecor,
   drawDevice,
   drawObject,
+  drawPen,
   drawPlantBadges,
   drawTerrain,
   drawTree,
@@ -152,7 +153,7 @@ export function createWorldRenderer({
     for (const item of rows) {
       if (item.slot) drawSlot(context, item.slot, item.tile);
       else {
-        drawAreaTile(context, item.x, item.y, item.tile, ppu);
+        drawAreaTile(context, item.x, item.y, item.tile, ppu, AREAS[item.areaId]?.pen ? "pen" : "");
         drawCoverage(item, coverage);
       }
     }
@@ -198,6 +199,8 @@ export function createWorldRenderer({
       state.levels.szklarnia || 0,
       state.levels.dom || 0,
       state.levels.antena || 0,
+      // Zagroda (etap 4, Z2): płotek, podwórko i wiata według poziomu; tabliczka przed budową i po niej.
+      state.levels.zagroda || 0,
       objects.map((object) => object.id).join(","),
       letters ? 1 : 0,
       // Pora roku (F8): trawa, drzewa, las, śnieg na dachach farmy i ulicy.
@@ -242,9 +245,14 @@ export function createWorldRenderer({
     else if (scene.mine) paintMineScene(paint, scene);
     else {
       drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
+      drawPen(paint, scene, state);
       for (const building of scene.buildings) drawBuilding(paint, building, state);
       for (const object of objects)
-        drawObject(paint, object, { mail: object.kind === "mailbox" && letters, decor: state.decor });
+        drawObject(paint, object, {
+          mail: object.kind === "mailbox" && letters,
+          decor: state.decor,
+          levels: state.levels,
+        });
       for (const [x, y] of scene.trees) drawTree(paint, x, y);
       drawFarmDecor(paint, scene, state);
       if (scene.kind === "farma")
@@ -468,6 +476,8 @@ export function createWorldRenderer({
         harvest: { count: 12, tint: "#f4c542", speed: 3, fall: 3, radius: 0.07 },
         sow: { count: 5, tint: "#fff6e3", speed: 1.4, fall: 6, radius: 0.04 },
         shoo: { count: 10, tint: "#c9d3e0", speed: 3, fall: 1.5, radius: 0.07 },
+        // Pogłaskanie roślinki w Zagrodzie (etap 4, Z2): różowe kuleczki unoszą się nad główką.
+        pet: { count: 7, tint: "#ff9fb2", speed: 1.4, fall: -1.2, radius: 0.06 },
       };
       // Nasionka-sówki po zbiorze Sowiego puchowca (etap R6) — osobna warstwa (render/magic.js).
       if (kind === "puch") {

@@ -755,12 +755,46 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 | Bogata żyła — szansa na +1 rudy z kamienia | 25%           | 40%           | 60%           |
 | Odpoczynek — ½ serduszka przy zejściu      | co 8 poziomów | co 6 poziomów | co 5 poziomów |
 
-## Zagroda (wkrótce)
+## Zagroda
 
-- Na farmie powstaje **Zagroda** — miejsce na wesołe **roślinki-zwierzątka**: rosną jak inne rośliny, a zamiast
-  zwykłych plonów dają **składniki do kuchni**. Roślinkę-zwierzątko można raz dziennie **pogłaskać** — zadowolona daje
-  lepsze składniki. Zagroda pojawi się na mapie farmy w jednej z najbliższych aktualizacji; wtedy ten rozdział opisze
-  ją dokładnie.
+- **Zagroda** to ogrodzony kawałek farmy w **prawym dolnym rogu**, obok szklarni. Rosną w niej wesołe
+  **roślinki-zwierzątka** — rośliny z główkami zwierząt. Zamiast zwykłych plonów dają **składniki do kuchni**.
+- Przed budową w tym miejscu stoją paliki ze sznurkiem i tabliczka **„Tu będzie zagroda”** — stuknij ją, a dowiesz
+  się, co trzeba. Zagrodę buduje **Puchacz Bartek w Stolarni**, gdy w domu jest już **Kuchnia**. Jest gotowa
+  następnego ranka.
+- Trzy poziomy:
+
+| Poziom                   | Co daje                                    | Miejsca | Koszt                                      |
+| ------------------------ | ------------------------------------------ | ------- | ------------------------------------------ |
+| Zagroda z płotkiem       | płotek z furtką i tabliczką                | 4       | 5000 Dziupaków + 20 dowolnych warzyw       |
+| Korytko w Zagrodzie      | korytko — roślinki są podlane same co rano | 8       | 14 000 Dziupaków + 20 dowolnych kwiatów    |
+| Ciepła wiata w Zagrodzie | daszek w paski — roślinki rosną także zimą | 12      | 30 000 Dziupaków + 20 roślin szklarniowych |
+
+- **Sadzonki** kupisz u **Klementyny w Kozim Sklepiku** (grupa „Do Zagrody”):
+
+| Roślinka           | Gdzie rośnie             | Pierwszy składnik | Potem co | Składnik                                |
+| ------------------ | ------------------------ | ----------------- | -------- | --------------------------------------- |
+| Mlecz-krówka       | Zagroda                  | po 7 dniach       | co 2 dni | Mleko                                   |
+| Kurkowy krzaczek   | Zagroda                  | po 5 dniach       | co 2 dni | 2 Jajka                                 |
+| Boczkowiec         | Zagroda                  | po 9 dniach       | co 4 dni | Boczek                                  |
+| Wełnianka-owieczka | Zagroda                  | po 8 dniach       | co 3 dni | Serek owczy (czasem także Kłębek wełny) |
+| Kaczeńczyk         | akwarium-staw w szklarni | po 6 dniach       | co 2 dni | Kacze jajo                              |
+
+- Roślinkę sadzi się **raz** — po zbiorze zasypia („Zzz”) i znów daje składnik za kilka dni. Motyka nie jest
+  potrzebna. Gdy zechcesz ją przesadzić, wybierz motykę i stuknij roślinkę → „Wykop” (sadzonka wraca do plecaka).
+- **Opieka:** stuknięcie roślinki (bez narzędzia w ręku) robi to, czego trzeba: sucha — podlewa, gotowa — zbiera,
+  a podlana — **głaszcze** (raz dziennie; nad pogłaskaną pojawia się różowe serduszko). Głaskanie nie jest
+  obowiązkowe, ale pogłaskana roślinka częściej daje lepszy składnik: podlewana codziennie bez głaskania — 10% szans
+  na ★★ i 2% na ★★★, głaskana każdego dnia — 30% i 10%. Nawóz w Zagrodzie nie działa.
+- Deszcz podlewa Zagrodę jak pole. Gołębie i dziki do niej nie wchodzą. **Zimą** roślinki śpią (nie rosną, ale nic im
+  się nie dzieje), dopóki nie postawisz ciepłej wiaty.
+- **Tabliczka „Zagroda”** przy płotku pokazuje każdą roślinkę (za ile dni składnik, czy pogłaskana dziś, jakie są
+  szanse na lepszy składnik), wolne miejsca i przycisk **„Pogłaszcz wszystkie”**.
+- Składniki trafiają do plecaka do grupy **„Do kuchni”**. Przepisy z mlekiem, jajkami, boczkiem i serkiem pojawią się
+  w kuchni w najbliższej aktualizacji. Już teraz możesz je sprzedać **Heniowi na targu** (grupa „Z Zagrody”, tanio —
+  bez hitu dnia) albo w skrzynce sprzedaży. „Sprzedaj wszystkie plony” ich nie sprzedaje, żeby zostały na gotowanie.
+- Przy zbiorze roślinki się odzywają: krówka „muu” z dzwoneczkiem, kurka „ko-ko”, Boczkowiec chrumka, owieczka
+  „bee”, a Kaczeńczyk „kwa”.
 
 ## Plecak i skrzynia
 

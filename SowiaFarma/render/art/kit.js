@@ -183,6 +183,17 @@ export function shine(context, x, y, rx, ry, angle = -0.5, alpha = 0.7) {
   context.fill();
 }
 
+/** Serduszko (środek (x, y), promień `r`) z konturem i błyskiem — po pogłaskaniu roślinki w Zagrodzie (etap 4, Z2). */
+export function heart(context, x, y, r, fill = "#ff8fab", lw = LINE) {
+  context.beginPath();
+  context.moveTo(x, y + r * 0.95);
+  context.bezierCurveTo(x - r * 1.55, y - r * 0.05, x - r * 0.8, y - r * 1.3, x, y - r * 0.42);
+  context.bezierCurveTo(x + r * 0.8, y - r * 1.3, x + r * 1.55, y - r * 0.05, x, y + r * 0.95);
+  context.closePath();
+  fillStroke(context, fill, lw);
+  shine(context, x - r * 0.48, y - r * 0.42, r * 0.22, r * 0.13, -0.6, 0.8);
+}
+
 /** Miękki cień pod przedmiotem (elipsa bez konturu). */
 export function shadow(context, x, y, rx, ry, alpha = 0.18) {
   context.beginPath();

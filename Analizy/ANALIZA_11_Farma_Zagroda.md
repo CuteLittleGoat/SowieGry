@@ -14,7 +14,7 @@
   główkami zwierząt. Nikomu nic się nie dzieje: mleko zbiera się w kwiatowym kubeczku krówki, jajka leżą w gniazdku
   z liści kurki, boczek rośnie jak strąk pod główką świnki.
 - **Pięć roślinek:** Mlecz-krówka (mleko), Kurkowy krzaczek (jajka), Boczkowiec (boczek), Wełnianka-owieczka (serek
-  owczy, czasem kłębek wełny) i Kaczeńczyk (kacze jajo — w akwarium-stawie w domu). Sadzi się je **raz**, plon wraca
+  owczy, czasem kłębek wełny) i Kaczeńczyk (kacze jajo — w akwarium-stawie w szklarni). Sadzi się je **raz**, plon wraca
   co kilka dni. **Nie mają kozich odmian** (prośba właściciela).
 - **Opieka:** podlewanie (korytko robi to samo) i **pogłaskanie** raz dziennie (nieobowiązkowe — daje lepszą
   jakość, jak dobre podlewanie na polu).
@@ -39,7 +39,7 @@
 | Co jest w grze | Jak się przyda |
 |---|---|
 | **Miejsca uprawy** (`AREAS`: pole, ogród, szklarnia, palmiarnia, akwarium-staw, dom) — siatka kafelków, flagi (pory roku, deszcz, motyka, podlewanie), rośliny wielokrotne (`regrow`), jakość plonów | Zagroda to nowe miejsce `zagroda` na tej samej zasadzie — sadzenie, podlewanie, zbiór, jakość działają jak dziś |
-| **Akwarium-staw** w domu (4 miejsca, zawsze mokro; humbakowiec, lilia humbaczka) | tu rośnie Kaczeńczyk |
+| **Akwarium-staw** w szklarni (4 miejsca, zawsze mokro; humbakowiec, lilia humbaczka) | tu rośnie Kaczeńczyk |
 | **Kozie odmiany** (`SURPRISES` przy sadzeniu) | rośliny-zwierzątka są z nich wyłączone (test pilnuje) |
 | **Stolarnia Bartka** — rozbudowy z kosztem w Dziupakach i plonach, gotowe rano | trzy poziomy Zagrody |
 | **Koza Klementyna** — nasiona i sadzonki w Kozim Sklepiku | sadzonki roślin-zwierzątek |
@@ -57,7 +57,7 @@
 | `kurka` | **Kurkowy krzaczek** | krzaczek z czerwonym grzebykiem i dzióbkiem, gniazdko z liści | Zagroda | 5 dni | 2 dni | 2 **Jajka** | 350 | 20 |
 | `swinka` | **Boczkowiec** | różowa główka z ryjkiem, kręcony wąs-ogonek, liście w paski, strąk-plasterek | Zagroda | 9 dni | 4 dni | 1 **Boczek** | 600 | 90 |
 | `owieczka` | **Wełnianka-owieczka** | puchata biała kula-kwiat z główką owieczki | Zagroda | 8 dni | 3 dni | 1 **Serek owczy** (+35% szans na **Kłębek wełny**) | 500 | 60 (wełna 35) |
-| `kaczuszka` | **Kaczeńczyk** | żółta główka kaczuszki na liściu lilii | akwarium-staw w domu | 6 dni | 2 dni | 1 **Kacze jajo** | 450 | 35 |
+| `kaczuszka` | **Kaczeńczyk** | żółta główka kaczuszki na liściu lilii | akwarium-staw w szklarni | 6 dni | 2 dni | 1 **Kacze jajo** | 450 | 35 |
 
 - Sadzonki u **Klementyny** (Kozi Sklepik, nowa grupa „Do Zagrody”) — gdy Zagroda stoi (Kaczeńczyk — gdy stoi też
   akwarium-staw). Zniżka przyjaciela działa.
@@ -107,7 +107,7 @@ Gotowe następnego ranka (jak inne rozbudowy). Przed budową w tym miejscu stoi 
   roślinki w dwóch rzędach (poziom 1 — 2 kolumny, poziom 2 — 4, poziom 3 — 6), korytko pod nimi, wiata nad nimi. Trzy
   drzewka w tym miejscu przesuną się obok (dekoracja, nic nie ginie). Zagroda jest widoczna po wyjściu z domu, a dom,
   pole i droga do Sowiogrodu zostają, gdzie są.
-- Kaczeńczyk — w akwarium-stawie w domu (4 miejsca, razem z humbakowcem i lilią humbaczką).
+- Kaczeńczyk — w akwarium-stawie w szklarni (4 miejsca, razem z humbakowcem i lilią humbaczką).
 
 ### 4.4. Sprzedaż i zamówienia
 

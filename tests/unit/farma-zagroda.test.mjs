@@ -2,10 +2,11 @@
 // `zagroda` (siatka 2 × 2 → 4 × 2 → 6 × 2), 5 roślin-zwierzątek w katalogu (bez kozich odmian), wzrost i plon co kilka
 // dni, sen zimą bez ciepłej wiaty, korytko, pogłaskanie i jakość składnika, kłębek wełny, ulepszenie w Stolarni
 // (ukryte do etapu Z2), sadzonki u Klementyny, składniki w plecaku i na targu (nie w „Sprzedaj wszystkie plony”),
-// zapis z normalizacją.
+// zapis z normalizacją. Etap Z2: Zagroda na mapie farmy (miejsca, tabliczka, korytko, drzewka obok), oferta Stolarni,
+// teksty (arkusz Zagrody, opis kafelka, Poranek).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AREAS, PEN, REASONS, SEASON_DAYS } from "../../SowiaFarma/config.js";
+import { AREAS, GAME_SOUNDS, PEN, REASONS, SEASON_DAYS } from "../../SowiaFarma/config.js";
 import { SPECIALS, isAnimalGoods, isCrop, itemInfo } from "../../SowiaFarma/data/items.js";
 import { PLANTS, SURPRISES, isAnimal, plantById, validatePlants } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, ZAGRODA_SIZES, costOf, maxLevel } from "../../SowiaFarma/data/upgrades.js";
@@ -42,6 +43,10 @@ import {
   upgradeAvailable,
 } from "../../SowiaFarma/sim/economy.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
+import { FARM, objectAt, objectShown } from "../../SowiaFarma/data/maps.js";
+import { morningLines, tileInfo } from "../../SowiaFarma/ui/texts.js";
+import { penCostText, penTileText } from "../../SowiaFarma/ui/pen.js";
+import { areaTileWorld, spotAt, standTile, walkable } from "../../SowiaFarma/world/tilemap.js";
 import { createRng } from "../../shared/engine/rng.js";
 
 const ANIMALS = ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"];
@@ -169,12 +174,16 @@ test("Z1 miejsce i ulepszenie: Zagroda pod gołym niebem bez motyki i szkodnikó
       [30000, { egzotyczna: 20 }],
     ],
   );
-  // Etap Z1: ulepszenie jest w danych, ale Stolarnia go jeszcze nie pokazuje (Zagroda na farmie — etap Z2).
+  // Etap Z2: Stolarnia pokazuje Zagrodę, gdy w domu jest Kuchnia (w Z1 ulepszenie było ukryte — `hidden`).
   const state = withPen(0);
   state.town.hearts = 100;
-  assert.equal(upgrade.hidden, true);
-  assert.equal(upgradeAvailable(state, "zagroda"), false);
-  assert.ok(!shopOffers(state, "stolarnia").some((offer) => offer.id === "zagroda"));
+  assert.equal(upgrade.hidden, undefined);
+  assert.equal(upgradeAvailable(state, "zagroda"), true);
+  const offer = shopOffers(state, "stolarnia").find((item) => item.id === "zagroda");
+  assert.deepEqual([offer.name, offer.level, offer.price], ["Zagroda z płotkiem (4 miejsca)", 1, 5000]);
+  state.levels.dom = 1;
+  assert.equal(upgradeAvailable(state, "zagroda"), false, "bez Kuchni — bez Zagrody");
+  state.levels.dom = 2;
   // Siatka rośnie z poziomem, kafelki zostają na swoich miejscach (nic nie ginie).
   assert.deepEqual(state.areas.zagroda, { w: 0, h: 0, tiles: [] });
   state.levels.zagroda = 1;
@@ -293,7 +302,7 @@ test("Z1 zima: bez ciepłej wiaty roślinki śpią (nie rosną, nie więdną), z
   const state = withPen(2);
   state.day = WINTER;
   assert.equal(penAsleep(state, "zagroda"), true);
-  assert.equal(penAsleep(state, "staw"), false, "Kaczeńczyk w domu nie śpi");
+  assert.equal(penAsleep(state, "staw"), false, "Kaczeńczyk w szklarni nie śpi");
   sow(state, "zagroda", 0, "krowka");
   const tile = tileAt(state, "zagroda", 0);
   tile.wet = 1;
@@ -486,4 +495,85 @@ test("Z1 zapis: brak Zagrody → pusta siatka według poziomu, liczby pogłaska�
   assert.equal(back.bag["nasiona:marchew"], seeds + 1);
   assert.equal(back.areas.zagroda.tiles[2].plant, "zlotaKurka");
   assert.equal(back.areas.zagroda.tiles[0].plant, "krowka");
+});
+
+test("Z2 Zagroda na mapie: miejsca w kolumnach 19–24 i rzędach 18–19, tabliczka zawsze, korytko od poziomu 2, drzewka obok", () => {
+  assert.deepEqual(FARM.areas.zagroda, { x: 19, bottom: 19 });
+  const sign = FARM.objects.find((object) => object.kind === "penSign");
+  const trough = FARM.objects.find((object) => object.kind === "trough");
+  assert.deepEqual([sign.x, sign.y, sign.requires], [18, 17, undefined]);
+  assert.deepEqual([trough.x, trough.y, trough.w, trough.requires, trough.level], [19, 20, 2, "zagroda", 2]);
+  for (const level of [0, 1, 2, 3]) {
+    const state = withPen(level);
+    const width = [0, 2, 4, 6][level];
+    assert.equal(objectShown(sign, state.levels), true);
+    assert.equal(objectShown(trough, state.levels), level >= 2, `korytko na poziomie ${level}`);
+    // Każde miejsce Zagrody leży na mapie tam, gdzie siatka, i Sówka może na nim stanąć (jak na grządce).
+    tilesOf(state.areas.zagroda).forEach((tile, index) => {
+      const at = areaTileWorld(FARM, state, "zagroda", index);
+      assert.deepEqual(at, { x: 19 + (index % width), y: 18 + Math.floor(index / width) });
+      assert.deepEqual(spotAt(FARM, state, at.x, at.y), { kind: "area", areaId: "zagroda", index });
+      assert.ok(walkable(FARM, state, at.x, at.y));
+    });
+    assert.equal(spotAt(FARM, state, 19 + width, 18).kind, "ground", "za siatką — trawa");
+    // Korytko (poziom 2) — obiekt, na którym Sówka nie staje; tabliczka — stuknięcie z kafelka obok.
+    assert.equal(spotAt(FARM, state, 20, 20).kind, level >= 2 ? "object" : "ground");
+    assert.equal(objectAt(FARM, 18, 17, state.levels)?.kind, "penSign");
+    const stand = standTile(FARM, state, 18, 17);
+    assert.ok(walkable(FARM, state, stand.x, stand.y));
+  }
+  // Drzewka i inne obiekty z dala od Zagrody (płotek, wiata nad nią i korytko: kolumny 18–25, rzędy 16–20).
+  const inPen = ([x, y]) => x >= 18 && x <= 25 && y >= 16 && y <= 21;
+  assert.deepEqual(FARM.trees.filter(inPen), []);
+  assert.equal(FARM.trees.length, 12, "trzy drzewka przesunięte, żadne nie zniknęło");
+  for (const object of FARM.objects)
+    if (!["penSign", "trough"].includes(object.kind)) assert.ok(!inPen([object.x, object.y]), object.id);
+  assert.ok(!FARM.forageAt.some(inPen));
+});
+
+test("Z2 Stolarnia i teksty: oferta Zagrody, arkusz („Tu będzie zagroda”, stan roślinki), opis kafelka, Poranek, dźwięki", () => {
+  const state = withPen(0);
+  state.town.hearts = 100;
+  const offer = shopOffers(state, "stolarnia").find((item) => item.id === "zagroda");
+  assert.equal(offer.name, "Zagroda z płotkiem (4 miejsca)");
+  const money = (value) => `${value} Dziupaków`;
+  assert.equal(penCostText(offer.cost, money), "5000 Dziupaków + 20 dowolnych warzyw");
+  // Arkusz Zagrody: stan roślinki (dni do składnika, pogłaskanie, szanse).
+  const pen = withPen(1);
+  sow(pen, "zagroda", 0, "krowka");
+  let text = penTileText(pen, "zagroda", tileAt(pen, "zagroda", 0));
+  assert.equal(text.status, "Mleko za 7 dni — podlej!");
+  assert.equal(text.pet, "Czeka na pogłaskanie.");
+  assert.equal(text.chances, "Szansa na ★★: 10% · ★★★: 2%");
+  water(pen, "zagroda", 0);
+  pet(pen, "zagroda", 0);
+  text = penTileText(pen, "zagroda", tileAt(pen, "zagroda", 0));
+  assert.equal(text.status, "Mleko za 7 dni.");
+  assert.equal(text.pet, "Pogłaskana dziś.");
+  Object.assign(tileAt(pen, "zagroda", 0), { age: 7, petDays: 7, careDays: 7 });
+  text = penTileText(pen, "zagroda", tileAt(pen, "zagroda", 0));
+  assert.equal(text.status, "Mleko gotowe do zbioru!");
+  assert.equal(text.chances, "Szansa na ★★: 30% · ★★★: 10%");
+  // Opis kafelka (motyka + stuknięcie): pogłaskanie i „daje składnik co N dni”.
+  assert.match(tileInfo(pen, "zagroda", 0), /Pogłaskana dziś\./);
+  tileAt(pen, "zagroda", 0).harvests = 2;
+  assert.match(tileInfo(pen, "zagroda", 0), /daje składnik co 2 dni/);
+  // Zima bez ciepłej wiaty — śpi.
+  pen.day = WINTER;
+  tileAt(pen, "zagroda", 0).age = 2;
+  assert.equal(
+    penTileText(pen, "zagroda", tileAt(pen, "zagroda", 0)).status,
+    "Śpi — zimą rośnie tylko pod ciepłą wiatą.",
+  );
+  assert.match(tileInfo(pen, "zagroda", 0), /zimą rośnie tylko pod ciepłą wiatą/);
+  // Poranek po zbudowaniu: „Gotowe: …” i gdzie kupić sadzonki.
+  const lines = morningLines([{ type: "upgrade", id: "zagroda", level: 1 }]).map((line) => line.text);
+  assert.ok(lines.includes("Gotowe: Zagroda z płotkiem (4 miejsca)."));
+  assert.ok(lines.some((line) => line.includes("Do Zagrody")));
+  assert.ok(
+    !morningLines([{ type: "upgrade", id: "zagroda", level: 2 }]).some((line) => line.text.includes("Do Zagrody")),
+  );
+  // Głosy roślinek i pogłaskanie w dźwiękach Farmy (wczytywane od startu).
+  for (const name of ["glaskanie", "muu", "koko", "chrumkanie", "bee", "kwa"])
+    assert.ok(GAME_SOUNDS.includes(name), name);
 });

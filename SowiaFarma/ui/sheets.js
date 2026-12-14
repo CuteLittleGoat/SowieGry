@@ -674,7 +674,7 @@ export function createSheets(ctx) {
     const state = ctx.state();
     const content = el("div", "farma-map");
     const places = [
-      ["farma", "Farma", "Pole, ogród i studnia."],
+      ["farma", "Farma", state.levels.zagroda ? "Pole, ogród, studnia i Zagroda." : "Pole, ogród i studnia."],
       ["dom", "Dom", "Sen, skrzynia i rośliny w doniczkach."],
       [
         "szklarnia",
@@ -1170,11 +1170,21 @@ export function createSheets(ctx) {
   function sellList(place) {
     const state = ctx.state();
     const list = el("ul", "farma-items");
-    const keys = Object.keys(state.bag)
+    // Etap 4 (Z2): na targu składniki z Zagrody i kłębki wełny w osobnej grupie „Z Zagrody” na końcu listy.
+    const fromPen = (key) => place === "targ" && (isAnimalGoods(key) || key === "welna");
+    const sorted = Object.keys(state.bag)
       .filter((key) => sellPrice(state, key, place) > 0)
       .sort();
+    const keys = [...sorted.filter((key) => !fromPen(key)), ...sorted.filter(fromPen)];
     if (!keys.length) list.append(el("li", "farma-empty", "Nie masz nic, co tu kupią."));
+    let penHeading = false;
     for (const key of keys) {
+      if (fromPen(key) && !penHeading) {
+        penHeading = true;
+        const heading = el("li", "farma-shop-group", "Z Zagrody");
+        heading.dataset.sellGroup = "zagroda";
+        list.append(heading);
+      }
       const info = itemInfo(key);
       const item = el("li", "farma-item");
       const hit = place === "targ" && state.market.hit === info.id;
@@ -1489,7 +1499,13 @@ export function createSheets(ctx) {
     content.append(el("p", "farma-info", text));
     if (tile?.plant)
       content.append(
-        el("p", "farma-note", "„Wykop” — roślina wraca do plecaka jako nasiono (to, co już urosło, przepada)."),
+        el(
+          "p",
+          "farma-note",
+          plantById(tile.plant)?.category === "zagroda"
+            ? "„Wykop” — roślinka wraca do plecaka jako sadzonka (to, co już urosło, przepada)."
+            : "„Wykop” — roślina wraca do plecaka jako nasiono (to, co już urosło, przepada).",
+        ),
       );
     return show({
       title: AREAS[areaId]?.name || "Kafelek",

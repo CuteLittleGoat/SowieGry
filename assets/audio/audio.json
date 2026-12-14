@@ -340,6 +340,66 @@
       "maxVoices": 3,
       "minGap": 0.06
     },
+    "glaskanie": {
+      "file": "sfx/glaskanie.mp3",
+      "bytes": 8359,
+      "duration": 1.0023,
+      "samples": 44202,
+      "onset": 0.00333,
+      "label": "Pogłaskanie roślinki (cichy dzwoneczek z mruczeniem)",
+      "volume": 0.4,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "muu": {
+      "file": "sfx/muu.mp3",
+      "bytes": 8359,
+      "duration": 1,
+      "samples": 44100,
+      "onset": 0.00435,
+      "label": "Mlecz-krówka („muu” i dzwoneczek)",
+      "volume": 0.5,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "koko": {
+      "file": "sfx/koko.mp3",
+      "bytes": 3552,
+      "duration": 0.3922,
+      "samples": 17297,
+      "onset": 0.00018,
+      "label": "Kurkowy krzaczek („ko-ko”)",
+      "volume": 0.45,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "bee": {
+      "file": "sfx/bee.mp3",
+      "bytes": 5851,
+      "duration": 0.7,
+      "samples": 30870,
+      "onset": 0.00154,
+      "label": "Wełnianka-owieczka („bee”)",
+      "volume": 0.45,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "kwa": {
+      "file": "sfx/kwa.mp3",
+      "bytes": 3343,
+      "duration": 0.3916,
+      "samples": 17268,
+      "onset": 0.00075,
+      "label": "Kaczeńczyk („kwa”)",
+      "volume": 0.45,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
     "deszcz": {
       "file": "sfx/deszcz.mp3",
       "bytes": 24241,

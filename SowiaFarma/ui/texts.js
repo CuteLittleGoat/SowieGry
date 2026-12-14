@@ -315,6 +315,12 @@ export function morningLines(events) {
       lines.push({ icon: "crate", text: `Skrzynka sprzedaży: +${dziupaki(event.money)}.` });
     } else if (event.type === "upgrade") {
       lines.push({ icon: "hammer", text: `Gotowe: ${upgradeName(event.id, event.level)}.` });
+      // Etap 4 (Z2): po zbudowaniu Zagrody — gdzie kupić sadzonki roślinek-zwierzątek.
+      if (event.id === "zagroda" && event.level === 1)
+        lines.push({
+          icon: "hammer",
+          text: "Sadzonki roślinek-zwierzątek kupisz u Klementyny w Kozim Sklepiku (grupa „Do Zagrody”).",
+        });
     } else if (event.type === "compost") {
       lines.push({ icon: "compost", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
     } else if (event.type === "unlocked") {
@@ -386,12 +392,16 @@ export function tileInfo(state, areaId, index) {
         : left === 1
           ? "jutro gotowa (jeśli podlana)"
           : `jeszcze ${left} ${plural(left, ["dzień", "dni", "dni"])} wzrostu`;
-    if (isSleeping(state, areaId, tile)) status = "śpi — to nie jej pora roku";
+    if (isSleeping(state, areaId, tile))
+      status = AREAS[areaId]?.pen ? "śpi — zimą rośnie tylko pod ciepłą wiatą" : "śpi — to nie jej pora roku";
     parts.push(`${shownPlant(entry, tile.age).name} — ${status}.`);
     if (entry.regrow && tile.harvests)
       parts.push(
-        `Zebrana już ${tile.harvests} ${plural(tile.harvests, ["raz", "razy", "razy"])}; owocuje co ${entry.regrow} dni.`,
+        `Zebrana już ${tile.harvests} ${plural(tile.harvests, ["raz", "razy", "razy"])}; ${entry.category === "zagroda" ? "daje składnik" : "owocuje"} co ${entry.regrow} dni.`,
       );
+    // Roślinka-zwierzątko (etap 4, Z2): pogłaskanie raz dziennie.
+    if (entry.category === "zagroda")
+      parts.push(tile.pet === state.day ? "Pogłaskana dziś." : "Stuknij ją, żeby pogłaskać — lepszy składnik.");
   } else if (tile.t === "trawa") parts.push(AREAS[areaId]?.hoe ? "Trawa — stuknij, żeby przekopać." : "Trawa.");
   else if (tile.t === "kamien") parts.push("Kamień — motyka go usunie.");
   else if (tile.t === "pien") parts.push("Pieniek — motyka go usunie.");

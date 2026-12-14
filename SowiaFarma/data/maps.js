@@ -6,7 +6,9 @@
 // z prawej (było 18), a pole sięga aż pod płot — beczka i dzikie nasiona przesunięte w prawo, drzemiące dziki — nad
 // ogród. Analiza 12, etap R1 (2026-12-13): znów o 4 kolumny szersza (było 22) na pole 16 × 10 i 18 × 10 — beczka
 // i dzikie nasiona spod płotu przesunięte o 4 w prawo, trzy nowe drzewa w nowym pasie trawy, tabliczka „Powiększ”
-// między ogrodem a polem.
+// między ogrodem a polem. Etap 4, Z2 (2026-12-14, Analiza 11): w prawym dolnym rogu, obok szklarni, Zagroda
+// z roślinkami-zwierzątkami (miejsca w dwóch rzędach, kolumny 19–24, rzędy 18–19), tabliczka „Zagroda” i korytko;
+// trzy drzewka z tego miejsca stoją teraz obok.
 // Wnętrza domu i szklarni oraz ulica miasteczka — etapy F4 i F5 (na razie arkusze z listą).
 
 export const FARM = Object.freeze({
@@ -17,10 +19,12 @@ export const FARM = Object.freeze({
   h: 26,
   // Miejsca uprawy na mapie: lewa kolumna `x` i DOLNY rząd `bottom` (pole i ogród rosną w górę od ścieżki, więc
   // startowe grządki są tuż nad nią — widać je razem z domem na ekranie telefonu). Pole: kolumny 6–23, rzędy 4–13 przy
-  // największym rozmiarze (18 × 10); ogród: kolumny 1–4, rzędy 8–13.
+  // największym rozmiarze (18 × 10); ogród: kolumny 1–4, rzędy 8–13. Zagroda (etap 4, Z2): dwa rzędy (18–19), od
+  // kolumny 19 w prawo — 2, 4 albo 6 kolumn według poziomu (siatka nie rośnie w górę, bo ma zawsze 2 rzędy).
   areas: Object.freeze({
     ogrod: Object.freeze({ x: 1, bottom: 13 }),
     pole: Object.freeze({ x: 6, bottom: 13 }),
+    zagroda: Object.freeze({ x: 19, bottom: 19 }),
   }),
   // Rzędy lasu (0–2) i płot (rząd 3) z zamkniętą bramą do Lasu (furtka na przyszłe przygody — rozdz. 10.5).
   forestRows: 3,
@@ -45,6 +49,20 @@ export const FARM = Object.freeze({
     // zadania od Puchacza Bartka (ui/expansion.js).
     Object.freeze({ id: "powieksz", kind: "expandSign", name: "Powiększ", x: 5, y: 13 }),
     Object.freeze({ id: "drogowskaz", kind: "townSign", name: "Do Sowiogrodu", x: 10, y: 24 }),
+    // Zagroda (etap 4, Z2): tabliczka przy lewym górnym rogu płotka — przed budową „Tu będzie zagroda” (co trzeba),
+    // potem arkusz Zagrody z „Pogłaszcz wszystkie” (ui/pen.js). Korytko (poziom 2) pod płotkiem — `level` to
+    // najniższy poziom ulepszenia `requires`, od którego obiekt stoi (bez `level` — od 1).
+    Object.freeze({ id: "zagroda", kind: "penSign", name: "Zagroda", x: 18, y: 17 }),
+    Object.freeze({
+      id: "korytko",
+      kind: "trough",
+      name: "Korytko",
+      x: 19,
+      y: 20,
+      w: 2,
+      requires: "zagroda",
+      level: 2,
+    }),
     // Wyjątkowe nagrody za 10 kwiatków (etap 3, P4b-2) przy skrzynce sprzedaży: `reward` — widoczne po liście
     // z nagrodą (sim/friends.js, `ownedUniques`).
     Object.freeze({
@@ -65,12 +83,14 @@ export const FARM = Object.freeze({
     [16, 24],
     [4, 24],
     [13, 23],
-    [21, 17],
+    // Z2: drzewko spod Zagrody (było 21, 17) — teraz pod nią.
+    [19, 24],
     [20, 22],
     [21, 25],
-    // R1: nowy pas trawy z prawej (kolumny 22–25, pod ścieżką).
-    [24, 17],
-    [25, 21],
+    // R1: nowy pas trawy z prawej (kolumny 22–25, pod ścieżką); Z2 — dwa drzewka spod Zagrody (były 24, 17 i 25, 21)
+    // przesunięte niżej.
+    [25, 24],
+    [24, 22],
     [23, 24],
   ]),
   // Rodzinka dzików drzemie pod płotem (rozdz. 10.3): mama i 2–3 warchlaki w rządku (do 4 kafelków) — od 2026-12-02
@@ -98,11 +118,12 @@ export function buildingAt(scene, x, y) {
 }
 
 /**
- * Czy obiekt widać: `requires` — po ulepszeniu (poziom w `levels`), `reward` — po wyjątkowej nagrodzie za przyjaźń
- * (lista `owned`, etap 3 P4b-2).
+ * Czy obiekt widać: `requires` — po ulepszeniu (poziom w `levels`, co najmniej `level`, domyślnie 1 — etap 4, Z2),
+ * `reward` — po wyjątkowej nagrodzie za przyjaźń (lista `owned`, etap 3 P4b-2).
  */
 export const objectShown = (item, levels = {}, owned = []) =>
-  (!item.requires || Boolean(levels[item.requires])) && (!item.reward || owned.includes(item.reward));
+  (!item.requires || (Number(levels[item.requires]) || 0) >= (item.level || 1)) &&
+  (!item.reward || owned.includes(item.reward));
 
 /** Obiekt na kafelku (x, y) widoczny przy poziomach `levels` albo null (meble wnętrz mogą mieć `w` × `h` kafelków). */
 export function objectAt(scene, x, y, levels = {}, owned = []) {

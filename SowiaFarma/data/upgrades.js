@@ -255,13 +255,12 @@ export const UPGRADES = Object.freeze({
     levels: Object.freeze([cost(1200)]),
   },
   // Zagroda z roślinami-zwierzątkami (etap 4, Z1 — Analiza 11, rozdz. 4.1): trzy poziomy, warunek — pokój Kuchnia
-  // w domu (dom poziom 2). `hidden` — jeszcze nie w ofercie Stolarni (etap Z1 to sama logika; widoczna od etapu Z2).
+  // w domu (dom poziom 2). W ofercie Stolarni od etapu Z2 (w Z1 było `hidden` — ulepszenie z `hidden` sklep pomija).
   zagroda: {
     shop: "stolarnia",
     kind: "level",
     names: ZAGRODA_NAMES,
     requires: Object.freeze({ dom: 2 }),
-    hidden: true,
     levels: Object.freeze([
       cost(5000, {}, { warzywo: 20 }),
       cost(14000, {}, { kwiat: 20 }),
