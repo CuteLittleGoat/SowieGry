@@ -228,7 +228,7 @@ test("instrukcje obecnych gier: każda gra z rejestru ma przewodnik (treść z d
     // Analiza 2, rozdz. 4.1: 4–6 kart; przebudowane gry mają więcej mechanik — do 8 kart (zaakceptowane podglądy).
     // Sowia Farma od K9 ma 9. kartę — kopalnię (drugi etap gry, Analiza 9 rozdz. 12), od P6 10. — przyjaciół, a od R7
     // 11. — rozbudowę i rośliny niezwykłe (Analiza 12), a od KU5 12. — kuchnię i Koszyk na drogę (etap 4, Analiza 10).
-    assert.ok(guide.cards.length >= 4 && guide.cards.length <= (id === "farma" ? 12 : 8), id);
+    assert.ok(guide.cards.length >= 4 && guide.cards.length <= (id === "farma" ? 13 : 8), id);
     // Łącz i Hoduj (gra logiczna) zaczyna od karty „Łączenie” — samej zasady gry; pozostałe od „Cel gry”.
     assert.equal(guide.cards[0].title, id === "szklarnia" ? "Łączenie" : "Cel gry");
     assert.ok(

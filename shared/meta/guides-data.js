@@ -431,7 +431,7 @@ export const GUIDES = Object.freeze({
   // sterowanie (stuknięcie i przeciąganie), Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki,
   // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”; od P6 (etap 3, przyjaźnie) —
   // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”; od KU5
-  // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”.
+  // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”; od Z4 (etap 4, Analiza 11) — 13. karta „Zagroda”.
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -523,6 +523,14 @@ export const GUIDES = Object.freeze({
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Od Rangi 3 na tablicy ogłoszeń bywa zamówienie na danie, a przyjaciele czasem proszą o swoje ulubione.",
+      },
+      {
+        id: "zagroda",
+        title: "Zagroda",
+        text: "Gdy w domu jest Kuchnia, Puchacz Bartek zbuduje Ci w Stolarni Zagrodę w prawym dolnym rogu farmy. Sadzonki roślinek-zwierzątek kupisz u Klementyny: Mlecz-krówka daje mleko, Kurkowy krzaczek — jajka, Boczkowiec — boczek, a Wełnianka-owieczka — serek owczy i czasem kłębek wełny. Sadzi się je raz, a składnik wraca co kilka dni. Stuknij roślinkę: sucha — podlejesz, gotowa — zbierzesz, a podlaną pogłaszczesz. Głaskane częściej dają lepsze składniki. Korytko (drugi poziom) samo je podlewa, a ciepła wiata (trzeci) pozwala im rosnąć zimą. Z mleka, jajek, boczku i serka ugotujesz dania z dwoma bonusami na wyprawę, a nadmiar sprzedasz Heniowi.",
+        sprite: "sowa-radosc",
+        gesture: "tap",
+        tip: "Kózki z tablicy ogłoszeń przy 4 kwiatkach przyjaźni przysyłają swoje rodzinne przepisy — gdy stoi Zagroda.",
       },
     ],
   },

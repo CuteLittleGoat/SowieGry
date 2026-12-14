@@ -63,6 +63,16 @@ import { befriend, giftPetals, giftable, reactionOf, rewardsDue } from "../../So
 import { buyRecipe, cook, familyRecipes, knowsRecipe, recipeOffers } from "../../SowiaFarma/sim/kitchen.js";
 import { mealBoosts } from "../../SowiaFarma/sim/mine.js";
 import { friendLetterCards } from "../../SowiaFarma/ui/texts.js";
+import { readFileSync } from "node:fs";
+import { EVENTS } from "../../shared/meta/progress-events.js";
+import { ACHIEVEMENTS, TASK_POOL, academyCalls, createAcademyState } from "../../shared/meta/academy.js";
+import { ACHIEVEMENT_ICONS, ACHIEVEMENT_ICON_IDS } from "../../shared/meta/achievement-icons.js";
+import { guideFor } from "../../shared/meta/guides-data.js";
+import { EGG_LAYERS } from "../../SowiaFarma/data/plants.js";
+import { PEN_ORDER, PEN_PRIORITY, PRIORITY, simulate } from "../../SowiaFarma/sim/bot.js";
+import { summaryOf } from "../../SowiaFarma/state.js";
+
+const EMOJI = /\p{Extended_Pictographic}/u;
 
 const ANIMALS = ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"];
 const WINTER = SEASON_DAYS * 3 + 1;
@@ -738,4 +748,132 @@ test("Z3 ulubione: składniki z Zagrody u mieszkańców, dania kózek, kłębek 
   assert.equal(reactionOf("ola", "welna"), "liked");
   assert.equal(giftPetals("ola", "welna"), 2);
   assert.equal(giftPetals("ola", "plon:krowka:3"), 4, "ulubione ★★★ — +3 i +1 za jakość");
+});
+
+test("Z4 liczniki: jajka (kurka i kaczuszka), podsumowanie farmy — składniki, pogłaskania, różne roślinki", () => {
+  assert.deepEqual([...EGG_LAYERS], ["kurka", "kaczuszka"]);
+  const state = withPen(1);
+  const fresh = summaryOf(state);
+  assert.deepEqual([fresh.pen, fresh.petted, fresh.eggs, fresh.penSpecies], [0, 0, 0, 0]);
+  grow(state, "kurka", { petEvery: 1 });
+  const eggs = harvest(state, "zagroda", 0);
+  assert.equal(state.stats.eggs, eggs.count, "jajka z kurki");
+  assert.ok(state.stats.petted > 0);
+  assert.ok(uproot(state, "zagroda", 0).ok);
+  grow(state, "krowka");
+  const milk = harvest(state, "zagroda", 0);
+  assert.equal(state.stats.eggs, eggs.count, "mleko to nie jajka");
+  grow(state, "kaczuszka", { areaId: "staw" });
+  const duck = harvest(state, "staw", 0);
+  assert.equal(state.stats.eggs, eggs.count + duck.count, "kacze jajo też");
+  const summary = summaryOf(state);
+  assert.equal(summary.pen, eggs.count + milk.count + duck.count);
+  assert.equal(summary.petted, state.stats.petted);
+  assert.equal(summary.eggs, state.stats.eggs);
+  assert.equal(summary.penSpecies, 3, "kurka, krówka, kaczuszka — warzywa się nie liczą");
+  state.stats.species.push("marchew");
+  assert.equal(summaryOf(state).penSpecies, 3);
+  // Stary zapis bez licznika jajek — zero (nic nie ginie, pozostałe liczniki zostają).
+  const old = JSON.parse(JSON.stringify(state));
+  delete old.stats.eggs;
+  const loaded = loadState(old);
+  assert.equal(loaded.stats.eggs, 0);
+  assert.equal(loaded.stats.zagroda, state.stats.zagroda);
+  assert.equal(loadState({ ...old, stats: { ...old.stats, eggs: -3 } }).stats.eggs, 0);
+});
+
+test("Z4 Sowia Akademia: zadanie „Pogłaszcz 3 roślinki”, Zagroda w komplecie i Sto jajek (ikonki SVG)", () => {
+  const task = TASK_POOL.find((entry) => entry.id === "farma-pet");
+  assert.deepEqual(
+    [task.game, task.metric, task.type, task.target, task.label],
+    ["farma", "farmaPetted", "delta", 3, "Pogłaszcz 3 roślinki w Zagrodzie Sowiej Farmy"],
+  );
+  const calls = academyCalls(EVENTS.IDLE, { gameId: "farma", days: 90, penSpecies: 4, eggs: 37, gains: { petted: 2 } });
+  const by = Object.fromEntries(calls.map(([, metric, value, mode]) => [metric, [value, mode]]));
+  assert.deepEqual(by.farmaPetted, [2, "add"]);
+  assert.deepEqual(by.farmaPenSpecies, [4, "max"]);
+  assert.deepEqual(by.farmaEggs, [37, "max"]);
+  const old = academyCalls(EVENTS.IDLE, { gameId: "farma", days: 1, gains: {} });
+  assert.ok(
+    !old.some(([, metric]) => ["farmaPetted", "farmaPenSpecies", "farmaEggs"].includes(metric)),
+    "stary zapis — bez Zagrody",
+  );
+  const byId = Object.fromEntries(ACHIEVEMENTS.map((entry) => [entry.id, entry]));
+  assert.deepEqual(byId["zagroda-w-komplecie"].goals, [["farmaPenSpecies", 5]]);
+  assert.deepEqual(byId["sto-jajek"].goals, [["farmaEggs", 100]]);
+  assert.equal(ANIMALS.length, 5, "pięć roślinek — osiągnięcie da się zdobyć");
+  assert.deepEqual([byId["zagroda-w-komplecie"].label, byId["sto-jajek"].label], ["Zagroda w komplecie", "Sto jajek"]);
+  for (const id of ["zagroda-w-komplecie", "sto-jajek"]) {
+    const { icon, text } = byId[id];
+    assert.equal(icon, ACHIEVEMENT_ICONS[id]);
+    assert.ok(ACHIEVEMENT_ICON_IDS.includes(id));
+    assert.match(icon, /^<svg class="menu-achievement-icon" viewBox="0 0 32 32"/, id);
+    assert.ok(icon.includes("#3b2f4a") && icon.includes('fill="#fff"'), `${id}: kontur i błysk`);
+    assert.ok(!EMOJI.test(icon + text) && !/NaN|undefined/.test(icon), id);
+    assert.ok(!/kalafior|kozi[ae]? odmian/i.test(text), `${id}: bez kozich odmian`);
+  }
+  assert.notEqual(byId["zagroda-w-komplecie"].icon, byId["sto-jajek"].icon);
+  const academy = createAcademyState({ now: () => Date.UTC(2026, 11, 14, 12), notify: () => {} });
+  academy.record("farma", "farmaPenSpecies", 4);
+  academy.record("farma", "farmaEggs", 99);
+  assert.equal(academy.state().achievements["zagroda-w-komplecie"], undefined);
+  assert.equal(academy.state().achievements["sto-jajek"], undefined);
+  academy.record("farma", "farmaPenSpecies", 5);
+  academy.record("farma", "farmaEggs", 100);
+  assert.ok(academy.state().achievements["zagroda-w-komplecie"]);
+  assert.ok(academy.state().achievements["sto-jajek"]);
+});
+
+test("Z4 Rekordy i „Jak grać?”: wiersze Zagrody, 13. karta Farmy „Zagroda” (bez emoji i kozich odmian)", () => {
+  const owlTab = readFileSync(new URL("../../shared/menu/owl-tab.js", import.meta.url), "utf8");
+  assert.match(owlTab, /\["pen", "Składniki z Zagrody"\]/);
+  assert.match(owlTab, /\["petted", "Pogłaskane roślinki"\]/);
+  const card = guideFor("farma").cards.at(-1);
+  assert.deepEqual([card.id, card.title, card.gesture], ["zagroda", "Zagroda", "tap"]);
+  for (const word of ["Stolarni", "Klementyny", "pogłaszcz", "korytko", "wiata", "Heniowi"]) {
+    assert.ok(card.text.toLowerCase().includes(word.toLowerCase()), word);
+  }
+  assert.match(card.tip, /4 kwiatkach przyjaźni/);
+  assert.ok(!EMOJI.test(card.text + card.tip));
+  assert.ok(!/kalafior|kozie odmiany|kozia/i.test(card.text + card.tip));
+});
+
+test("symulator z Zagrodą (Z4): buduje ją po Kuchni, sadzi, głaszcze i gotuje z niej; bez długów i bez „pułapki”", () => {
+  // Kolejka: pierwszy poziom zaraz po Kuchni (drugi „dom”), dwa kolejne na końcu.
+  const kitchenAt = PRIORITY.indexOf("dom", PRIORITY.indexOf("dom") + 1);
+  assert.equal(PEN_PRIORITY[kitchenAt + 1], "zagroda");
+  assert.deepEqual(PEN_PRIORITY.slice(-2), ["zagroda", "zagroda"]);
+  assert.deepEqual(
+    PEN_PRIORITY.filter((id) => id !== "zagroda"),
+    [...PRIORITY],
+  );
+  assert.deepEqual([...PEN_ORDER], ["kurka", "krowka", "owieczka", "swinka"]);
+  const kitchen = simulate(defaultState("f-sym01"), 200, { kitchen: true });
+  const result = simulate(defaultState("f-sym01"), 200, { pen: true });
+  assert.equal(result.days.length, 200);
+  assert.ok(result.minMoney >= 0);
+  assert.equal(result.stuckDays, 0);
+  // Do Kuchni gra tak samo jak symulator z samą kuchnią.
+  for (let index = 0; index < 30; index += 1) assert.equal(result.days[index].earned, kitchen.days[index].earned);
+  const built = result.milestones.zagroda;
+  assert.ok(built > 30 && built < 120, `Zagroda w dniu ${built}`);
+  // `milestones` — dzień, którego rano Zagroda już stoi; `days[]` — poziom po nocy kolejnych dni.
+  assert.equal(result.days[built - 3].level, 0);
+  assert.equal(result.days[built - 2].level, 1);
+  assert.ok(result.state.levels.zagroda >= 2, "drugi poziom w 200 dni");
+  assert.ok(result.state.stats.zagroda > 50, "składniki z Zagrody");
+  assert.ok(result.state.stats.petted > 100, "głaskanie co dzień");
+  assert.ok(result.state.stats.eggs > 20, "jajka");
+  const penCooked = result.days.reduce((sum, entry) => sum + entry.kitchen.penCooked, 0);
+  assert.ok(penCooked > 0, "dania z Zagrody");
+  assert.ok(result.days.some((entry) => entry.kitchen.penDishes > 0));
+  const spent = result.days.reduce((sum, entry) => sum + entry.kitchen.penSpent, 0);
+  assert.ok(spent >= 5000, "Zagroda i sadzonki kosztują");
+  assert.ok(
+    tilesOf(result.state.areas.zagroda).every((tile) => tile.plant),
+    "każde miejsce obsadzone",
+  );
+  // Pole nie stoi puste przez zapchany plecak (składniki i wełna idą do skrzyni) — zarobek do końca.
+  assert.ok(result.days.slice(-20).reduce((sum, entry) => sum + entry.earned, 0) > 20 * 1500);
+  assert.equal(result.state.journal, undefined);
 });

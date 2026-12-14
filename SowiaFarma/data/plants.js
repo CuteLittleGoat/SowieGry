@@ -1069,6 +1069,8 @@ export const plantById = (id) => BY_ID.get(id) || null;
 
 /** Czy roślina to roślinka-zwierzątko z Zagrody (etap 4, Z1) — także Kaczeńczyk w akwarium-stawie. */
 export const isAnimal = (entry) => entry?.category === "zagroda";
+/** Roślinki-zwierzątka, które dają jajka (etap 4, Z4 — licznik `stats.eggs`, osiągnięcie „Sto jajek”). */
+export const EGG_LAYERS = Object.freeze(["kurka", "kaczuszka"]);
 
 /** Klucz przedmiotu do posadzenia: nasiona (pole, ogród, szklarnia…) albo sadzonka (dom). */
 export const seedKey = (entry) => `${entry.place === "dom" ? "sadzonka" : "nasiona"}:${entry.id}`;

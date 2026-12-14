@@ -201,6 +201,15 @@ turbo-koktajl, Podwajaczka — podwójny omlet.
   poziomy zwraca się po ok. 1,5 sezonu).
 - W Z4 symulator Farmy (`scripts/farma-symulacja.mjs`, `sim/bot.js`) buduje Zagrodę, sadzi roślinki i gotuje z nich
   (sprawdzenie: brak zablokowanych dni, udział Zagrody 5–12%).
+- **Wynik symulatora (Z4, 2026-12-14, 8 farm, 336 dni — `node scripts/farma-symulacja.mjs 336 8 zagroda`):** Zagroda
+  w 65.–83. dniu (zaraz po Kuchni), trzeci poziom ok. 150. dnia; brak zablokowanych dni i długów. Przychód z Zagrody
+  (składniki na surowo i dania z Zagrody): przy 1. poziomie 0–1%, przy 2.–3. poziomie 1–3%, a przy pełnej Zagrodzie
+  **4–8%** zarobku farmy (118–335 Dziupaków dziennie przy 3 600–4 450) — dolna połowa celu 5–12%. Szacunek „zwrot po
+  ok. 1,5 sezonu” był za optymistyczny: trzy poziomy i sadzonki (ok. 55 000) zwracają się po ok. 200 dniach, a wczesna
+  budowa opóźnia rozbudowę pola (po dwóch latach o 5–19% mniej Dziupaków niż z samą kuchnią). Zgodnie z zasadą
+  „Zagroda ma się opłacać przez kuchnię, nie zamiast pola” ceny i koszty zostają bez zmian — Zagroda daje składniki do
+  dań z dwoma bonusami, prezenty i osiągnięcia. (Błąd znaleziony przy strojeniu: zapas składników z Zagrody zapychał
+  plecak symulatora — teraz, jak gracz, odkłada je do skrzyni.)
 
 ## 11. Plan etapów (Z1–Z4)
 

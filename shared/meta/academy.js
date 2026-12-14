@@ -194,6 +194,15 @@ export const TASK_POOL = Object.freeze([
     target: 3,
     label: "Ugotuj 3 dania w Sowiej Farmie",
   },
+  // Zagroda Sowiej Farmy (etap 4, Z4, Analiza 11 rozdz. 11): pogłaskane roślinki-zwierzątka — przyrost od rana.
+  {
+    id: "farma-pet",
+    game: "farma",
+    metric: "farmaPetted",
+    type: "delta",
+    target: 3,
+    label: "Pogłaszcz 3 roślinki w Zagrodzie Sowiej Farmy",
+  },
   {
     id: "any-leaves",
     game: "any",
@@ -481,7 +490,7 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 200,
     feathers: 20,
   },
-  // Kuchnia Sowiej Farmy (etap 4, KU5): różne ugotowane dania (`farmaDishes`) — 10 i 25 z 28 przepisów. Ikonki rysowane
+  // Kuchnia Sowiej Farmy (etap 4, KU5): różne ugotowane dania (`farmaDishes`) — 10 i 25 z 28 przepisów (od Z3 — z 41). Ikonki rysowane
   // (miedziany garnek z zupą, czapka kucharska z gwiazdką).
   {
     id: "kucharka",
@@ -500,6 +509,27 @@ export const ACHIEVEMENTS = Object.freeze([
     goals: [["farmaDishes", 25]],
     xp: 150,
     feathers: 15,
+  },
+  // Zagroda Sowiej Farmy (etap 4, Z4): składnik od każdej z 5 roślinek-zwierzątek (`farmaPenSpecies` — Mlecz-krówka,
+  // Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka, Kaczeńczyk) i 100 zebranych jajek (kurze i kacze, `farmaEggs`).
+  // Ikonki rysowane (płotek z serduszkiem i pięcioma kwiatkami, koszyk pełen jajek).
+  {
+    id: "zagroda-w-komplecie",
+    icon: ACHIEVEMENT_ICONS["zagroda-w-komplecie"],
+    label: "Zagroda w komplecie",
+    text: "Zbierz składnik od każdej z 5 roślinek-zwierzątek w Zagrodzie Sowiej Farmy.",
+    goals: [["farmaPenSpecies", 5]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "sto-jajek",
+    icon: ACHIEVEMENT_ICONS["sto-jajek"],
+    label: "Sto jajek",
+    text: "Zbierz 100 jajek w Zagrodzie Sowiej Farmy (kurze i kacze).",
+    goals: [["farmaEggs", 100]],
+    xp: 120,
+    feathers: 12,
   },
   {
     id: "prymuska",
@@ -705,6 +735,10 @@ export function academyCalls(type, detail = {}) {
       // Kuchnia (etap 4, KU5): ugotowane dania — przyrost (zadanie dnia), różne dania — stan farmy (osiągnięcia).
       if (Number(gains.cooked) > 0) push(game, "farmaCooked", gains.cooked, "add");
       push(game, "farmaDishes", detail.dishes);
+      // Zagroda (etap 4, Z4): pogłaskania — przyrost (zadanie dnia); roślinki ze zbiorem i jajka — stan farmy.
+      if (Number(gains.petted) > 0) push(game, "farmaPetted", gains.petted, "add");
+      push(game, "farmaPenSpecies", detail.penSpecies);
+      push(game, "farmaEggs", detail.eggs);
       // Kopalnia (K9): stan farmy (najwyższy — wyprawy sprzed K9 też się liczą): rekord kopalni, wyprawy, bossowie
       // wypraw, obronione kózki, przepędzone ćmy i szkodniki, skamieniałości; najgłębszy poziom trwającej wyprawy
       // (dowolne miejsce) — do zadania dnia „max”.

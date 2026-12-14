@@ -70,6 +70,9 @@ const IDLE_SUMMARY = {
     // Kuchnia (od KU5, etap 4): ugotowane dania razem i różne dania.
     ["cooked", "Ugotowane dania"],
     ["dishes", "Różne dania"],
+    // Zagroda (od Z4, etap 4): składniki zebrane w Zagrodzie i pogłaskane roślinki-zwierzątka.
+    ["pen", "Składniki z Zagrody"],
+    ["petted", "Pogłaskane roślinki"],
   ],
 };
 

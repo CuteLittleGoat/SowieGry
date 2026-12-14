@@ -121,6 +121,38 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     ${star(16, 25.7, 2.6)}
     <ellipse cx="13.2" cy="5.6" rx="2.2" ry="1.1" transform="rotate(-25 13.2 5.6)" fill="#fff" opacity=".95"/>
     <path d="M26.4 29.4 q2.6 -2.4 2.4 -5.4 q-2.8 .8 -2.4 5.4 Z" fill="#7cc96a" stroke="${K}" stroke-width="1"/>`),
+  // Zagroda w komplecie (etap 4 Sowiej Farmy, Z4 — składnik od każdej z 5 roślinek-zwierzątek): kremowy płotek
+  // z czterema sztachetami i dwiema poprzeczkami na zielonej trawie, nad nim różowe serduszko, a przed płotkiem pięć
+  // główek w kolorach roślinek (krówka, kurka, Boczkowiec, owieczka, Kaczeńczyk).
+  "zagroda-w-komplecie": svg(`
+    <path d="M10.6 9.6 C8.4 6.6 4.6 8.4 6.4 11.4 L10.6 15.4 L14.8 11.4 C16.6 8.4 12.8 6.6 10.6 9.6 Z" transform="translate(5.4 -6.6)" fill="#ff8fab" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <ellipse cx="13.6" cy="4.2" rx="1.2" ry=".7" transform="rotate(-30 13.6 4.2)" fill="#fff" opacity=".9"/>
+    <rect x="2" y="25.4" width="28" height="4.6" rx="2.2" fill="#9ad66f" stroke="${K}" stroke-width="1.3"/>
+    <rect x="3.4" y="13.8" width="25.2" height="2.6" rx="1" fill="#e8d8c4" stroke="${K}" stroke-width="1.1"/>
+    <rect x="3.4" y="19.6" width="25.2" height="2.6" rx="1" fill="#e8d8c4" stroke="${K}" stroke-width="1.1"/>
+    <path d="M5 26 V12.4 L7 10.2 L9 12.4 V26 Z M11.6 26 V11.6 L13.6 9.4 L15.6 11.6 V26 Z M18.2 26 V11.6 L20.2 9.4 L22.2 11.6 V26 Z M24.8 26 V12.4 L26.8 10.2 L28.8 12.4 V26 Z" fill="#fff6e3" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="5.6" cy="26.4" r="2.3" fill="#fffaf2" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="5.1" cy="26" r=".7" fill="${K}"/>
+    <circle cx="10.8" cy="27" r="2.3" fill="#ff6b6b" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="16" cy="26.4" r="2.3" fill="#ffb3c7" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="21.2" cy="27" r="2.3" fill="#ece6f7" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="26.4" cy="26.4" r="2.3" fill="#ffe066" stroke="${K}" stroke-width="1.1"/>
+    <path d="M27.6 26.6 l1.6 .4 -1.6 .5" fill="#ff9d4d" stroke="${K}" stroke-width=".6" stroke-linejoin="round"/>
+    <path d="M6.6 23 V15 M13 23 V14" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".9"/>`),
+  // Sto jajek (Z4 — 100 jajek kurzych i kaczych): wiklinowy koszyk z pałąkiem, pełen kremowych jajek i jednego
+  // bladozielonego kaczego, z błyskiem na jajkach; na koszyku złota gwiazdka.
+  "sto-jajek": svg(`
+    <path d="M5.6 15.2 Q16 -6 26.4 15.2" fill="none" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M5.6 15.2 Q16 -6 26.4 15.2" fill="none" stroke="#d9a441" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="10.8" cy="10.8" rx="3.4" ry="4.2" transform="rotate(-14 10.8 10.8)" fill="#fff6e3" stroke="${K}" stroke-width="1.2"/>
+    <ellipse cx="21.2" cy="10.8" rx="3.4" ry="4.2" transform="rotate(14 21.2 10.8)" fill="#d6f0ea" stroke="${K}" stroke-width="1.2"/>
+    <ellipse cx="16" cy="9" rx="3.6" ry="4.5" fill="#fffaf2" stroke="${K}" stroke-width="1.2"/>
+    <ellipse cx="14.8" cy="7.2" rx="1" ry="1.6" fill="#fff" opacity=".95"/>
+    <ellipse cx="9.8" cy="9.2" rx=".7" ry="1.2" transform="rotate(-14 9.8 9.2)" fill="#fff" opacity=".9"/>
+    <path d="M4.2 15 H27.8 L25.4 27.2 Q25 29.4 22.6 29.4 H9.4 Q7 29.4 6.6 27.2 Z" fill="#e0a24a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M5.4 19.4 H26.6 M6.2 23.6 H25.8 M10.6 15.4 L11.6 29 M16 15.4 V29.2 M21.4 15.4 L20.4 29" stroke="#b9773f" stroke-width="1.1" stroke-linecap="round"/>
+    <rect x="3.4" y="13.8" width="25.2" height="3" rx="1.5" fill="#f2c46a" stroke="${K}" stroke-width="1.2"/>
+    ${star(16, 22.8, 3.2)}`),
 });
 
 /** Identyfikatory osiągnięć z rysowaną ikonką — Atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js). */

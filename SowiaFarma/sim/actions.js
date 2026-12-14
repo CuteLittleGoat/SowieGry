@@ -19,7 +19,7 @@ import {
   sprinklerCells,
   toolArea,
 } from "../data/items.js";
-import { SURPRISES, cropKey, inSeason, isAnimal, plantById, seedKey } from "../data/plants.js";
+import { EGG_LAYERS, SURPRISES, cropKey, inSeason, isAnimal, plantById, seedKey } from "../data/plants.js";
 import { farmBoosts } from "../data/tree.js";
 import { coords, indexAt, isPlantable, penAsleep, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
@@ -192,6 +192,8 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
   state.stats.harvested += count;
   // Zagroda (etap 4, Z1): zebrane składniki osobno (Rekordy, Sowia Akademia — etap Z4).
   if (isAnimal(entry)) state.stats.zagroda += count;
+  // Z4: jajka kurze i kacze (osiągnięcie „Sto jajek”).
+  if (EGG_LAYERS.includes(entry.id)) state.stats.eggs = (state.stats.eggs || 0) + count;
   if (!state.stats.species.includes(entry.id)) state.stats.species.push(entry.id);
   // Dodatek przy zbiorze (etap 3, P4b-2c — Kryształowy kwiat czasem daje Różowy kryształ): do plecaka, a gdy się nie
   // mieści (albo zbiór idzie do skrzyni) — do skrzyni w domu. Trzecie losowanie tego samego ziarna zbioru.

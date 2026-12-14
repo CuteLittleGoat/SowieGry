@@ -2308,6 +2308,8 @@ const counters = (value) => {
     orders: summary.orders,
     // Kuchnia (KU5): ugotowane dania — zadanie dnia „Ugotuj 3 dania”.
     cooked: summary.cooked,
+    // Zagroda (Z4): pogłaskane roślinki — zadanie dnia „Pogłaszcz 3 roślinki”.
+    petted: summary.petted,
   };
 };
 let counted = counters(state);
@@ -2374,6 +2376,9 @@ function reportProgress({ immediate = false } = {}) {
     tree: treeView(state).spent,
     // Kuchnia (KU5): różne ugotowane dania — osiągnięcia Kucharka i Szefowa kuchni.
     dishes: summary.dishes,
+    // Zagroda (Z4): różne roślinki-zwierzątka ze zbiorem i zebrane jajka — Zagroda w komplecie, Sto jajek.
+    penSpecies: summary.penSpecies,
+    eggs: summary.eggs,
     gains,
   });
 }

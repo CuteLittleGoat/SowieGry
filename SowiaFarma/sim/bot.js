@@ -4,14 +4,16 @@
 // po mapie — robi czynności od razu (w grze Sówka podlatuje), a do miasteczka „teleportuje się”.
 // Z opcją `kitchen` (etap 4, KU5 — Analiza 10 rozdz. 9) gotuje: najpierw dania z zamówień na tablicy, potem do 25%
 // plonów dnia w daniach z największym zyskiem ponad cenę składników; dania sprzedaje Heniowi, kupuje przepisy.
+// Z opcją `pen` (etap 4, Z4 — Analiza 11 rozdz. 10; zawsze z kuchnią) buduje Zagrodę zaraz po Kuchni (dwa kolejne
+// poziomy na końcu kolejki), sadzi roślinki-zwierzątka, głaszcze je co dzień i gotuje dania z Zagrody.
 import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
-import { hasQuality, isDish, itemInfo } from "../data/items.js";
+import { hasQuality, isAnimalGoods, isDish, itemInfo } from "../data/items.js";
 import { PLANTS, inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
 import { RECIPES, STAPLES, dishKey, recipeById } from "../data/recipes.js";
 import { costOf } from "../data/upgrades.js";
-import { harvest, hoe, isReady, isSleeping, refill, sow, uproot, water } from "./actions.js";
+import { harvest, hoe, isReady, isSleeping, petAll, refill, sow, uproot, water } from "./actions.js";
 import { tilesOf } from "./areas.js";
-import { addTo, bagFree, countAnyQuality } from "./bag.js";
+import { addTo, bagFree, chestCapacity, countAnyQuality, fits } from "./bag.js";
 import { advanceDay } from "./day.js";
 import {
   buy,
@@ -49,6 +51,8 @@ export const KITCHEN_CREDIT_MAX = 60;
 
 // Dziennik kuchni bieżącej symulacji (`simulate(..., { kitchen: true })`) — tylko do wyniku, nie do zapisu gry.
 let journal = null;
+// Zagroda w bieżącym dniu symulatora (`playDay(..., { pen: true })`, Z4) — kolejka ulepszeń z Zagrodą.
+let penMode = false;
 // Ile plonów symulator może jeszcze ugotować (25% zebranych, także z poprzednich dni; nowa symulacja — od zera).
 let credit = 0;
 
@@ -79,11 +83,23 @@ export const PRIORITY = Object.freeze([
   "dom",
 ]);
 
+// Kolejka z Zagrodą (Z4): pierwszy poziom zaraz po Kuchni (drugi „dom”), korytko i wiata na końcu.
+export const PEN_PRIORITY = Object.freeze([
+  ...PRIORITY.slice(0, 15),
+  "zagroda",
+  ...PRIORITY.slice(15),
+  "zagroda",
+  "zagroda",
+]);
+// Kolejność sadzenia w Zagrodzie (Z4): miejsce `index` dostaje `PEN_ORDER[index % 4]` — najpierw jajka i mleko
+// (naleśniki), potem serek i boczek. Kaczeńczyk (akwarium-staw) — nie, symulator nie kupuje akwarium.
+export const PEN_ORDER = Object.freeze(["kurka", "krowka", "owieczka", "swinka"]);
+
 /** Zaplanowane ulepszenia (z poziomem), których jeszcze nie ma, w kolejności priorytetów. */
 export function planned(state) {
   const seen = {};
   const result = [];
-  for (const id of PRIORITY) {
+  for (const id of penMode ? PEN_PRIORITY : PRIORITY) {
     seen[id] = (seen[id] || 0) + 1;
     if ((state.levels[id] || 0) >= seen[id]) continue;
     if (result.some((entry) => entry.id === id)) continue;
@@ -156,6 +172,21 @@ function storeSeeds(state) {
 }
 
 /**
+ * Zagroda (Z4): składniki z Zagrody i kłębki wełny idą do skrzyni w domu, jak u gracza (kuchnia bierze składniki także
+ * ze skrzyni). Bez tego zapas na dania z Zagrody (każda jakość to osobne miejsce) zapychał plecak i symulator nie miał
+ * gdzie kupić nasion — pole stało puste. → czy coś odłożył.
+ */
+function storePen(state) {
+  const keys = Object.keys(state.bag).filter((key) => isAnimalGoods(key) || key === "welna");
+  for (const key of keys) {
+    if (!fits(state.chest, chestCapacity(state), key, state.bag[key])) continue;
+    addTo(state.chest, key, state.bag[key]);
+    delete state.bag[key];
+  }
+  return keys.length > 0;
+}
+
+/**
  * Sprzedaż wszystkiego poza zapasem na ulepszenia i zamówienia; z kuchnią (KU5) — także poza plonami do przepisów,
  * pod które symulator sieje (do dwóch dań zapasu).
  */
@@ -165,6 +196,11 @@ function sellExtra(state, kitchen = false) {
     for (const areaId of ["pole", "ogrod", "szklarnia"])
       for (const [entry, count] of kitchenRecipe(state, areaId) || [])
         keep[`plon:${entry.id}`] = Math.max(keep[`plon:${entry.id}`] || 0, count * 2);
+  // Zagroda (Z4): składniki z Zagrody do znanych przepisów zostają (do dwóch dań), reszta idzie do Henia.
+  if (penMode)
+    for (const entry of knownRecipes(state).filter((recipe) => recipe.zagroda))
+      for (const [key, count] of Object.entries(entry.items))
+        if (isAnimalGoods(key)) keep[key] = Math.max(keep[key] || 0, count * 2);
   // Rezerwa „dowolnych warzyw” (naprawa szklarni): najtańsze warzywa zostają w plecaku.
   const categoryKeep = {};
   for (const [name, count] of Object.entries(keep)) {
@@ -193,6 +229,8 @@ function sellExtra(state, kitchen = false) {
     const done = sell(state, key, extra, place);
     if (!done.ok && place === "kwiaciarnia") sell(state, key, extra, "targ");
     if (done.ok && journal && isDish(key)) journal.sales += done.money;
+    if (done.ok && journal && isAnimalGoods(key)) journal.penSales += done.money;
+    if (done.ok && journal && isDish(key) && itemInfo(key).recipe?.zagroda) journal.penDishes += done.money;
   }
 }
 
@@ -242,6 +280,7 @@ function cookLogged(state, id, times = 1) {
   if (done.ok && journal) {
     journal.ingredients += value;
     journal.cooked += done.count;
+    if (recipeById(id)?.zagroda) journal.penCooked += done.count;
   }
   return done;
 }
@@ -286,12 +325,7 @@ function cookDishes(state, budget) {
     }
     // Przepisy z mąką albo cukrem — gdy brak tylko ich, symulator dokupuje i próbuje jeszcze raz.
     if (!best) {
-      const staple = knownRecipes(state).find(
-        (entry) =>
-          !cookBlock(state, entry.id) &&
-          Object.keys(entry.items).some((key) => STAPLES[key] && haveCount(state, key) < entry.items[key]) &&
-          Object.entries(entry.items).every(([key, need]) => STAPLES[key] || haveCount(state, key) >= need),
-      );
+      const staple = stapleShort(state);
       if (!staple || buyStaples(state, staple) === null) return left;
       continue;
     }
@@ -299,6 +333,54 @@ function cookDishes(state, budget) {
     left -= Math.max(1, best.crops);
   }
   return left;
+}
+
+/** Przepis (z `filter`), któremu brakuje tylko mąki albo cukru — symulator je dokupi. → przepis albo undefined. */
+const stapleShort = (state, filter = () => true) =>
+  knownRecipes(state).find(
+    (entry) =>
+      filter(entry) &&
+      !cookBlock(state, entry.id) &&
+      Object.keys(entry.items).some((key) => STAPLES[key] && haveCount(state, key) < entry.items[key]) &&
+      Object.entries(entry.items).every(([key, need]) => STAPLES[key] || haveCount(state, key) >= need),
+  );
+
+/**
+ * Dania z Zagrody (Z4): ze składników z Zagrody symulator gotuje, ile się da — za każdym razem danie z największym
+ * zyskiem ponad wartość składników (bez plonów odłożonych na ulepszenia i zamówienia; brakującą mąkę i cukier
+ * dokupuje). Bez limitu 25% — Zagroda jest po to, żeby gotować.
+ */
+function cookPen(state) {
+  if (!kitchenOpen(state)) return;
+  const keep = wanted(state);
+  for (let guard = 0; guard < 60; guard += 1) {
+    let best = null;
+    for (const entry of knownRecipes(state)) {
+      if (!entry.zagroda || cookBlock(state, entry.id)) continue;
+      const plan = planCook(state, entry.id);
+      if (!plan.ok || !keepsReserve(state, plan, keep)) continue;
+      const gain = sellPrice(state, dishKey(entry.id, plan.quality), "targ") - planValue(state, plan);
+      if (gain > 0 && (!best || gain > best.gain)) best = { entry, gain };
+    }
+    if (!best) {
+      const staple = stapleShort(state, (entry) => entry.zagroda);
+      if (!staple || buyStaples(state, staple) === null) return;
+      continue;
+    }
+    if (!cookLogged(state, best.entry.id).ok) return;
+  }
+}
+
+/** Zagroda (Z4): wolne miejsca dostają roślinki według `PEN_ORDER` (sadzonka z Koziego Sklepiku, zapas 200). */
+function plantPen(state) {
+  tilesOf(state.areas.zagroda).forEach((tile, index) => {
+    if (tile.plant) return;
+    const entry = plantById(PEN_ORDER[index % PEN_ORDER.length]);
+    const before = state.money;
+    if (state.money - entry.seed < 200 || !buy(state, "kozy", seedKey(entry), 1).ok) return;
+    if (journal) journal.penSpent += before - state.money;
+    sow(state, "zagroda", index, entry.id);
+  });
 }
 
 /** Jeden przepis dziennie: najtańszy nieznany w otwartych sklepach, gdy zostaje zapas `RECIPE_RESERVE`. */
@@ -326,7 +408,8 @@ function buyUpgrades(state) {
     if (!check.ok) continue;
     // Zapas na nasiona: po zakupie zostaje co najmniej 60 Dziupaków.
     if (state.money - nextUpgrade(state, id).cost.money < 60) return;
-    orderUpgrade(state, id);
+    const before = state.money;
+    if (orderUpgrade(state, id).ok && journal && id === "zagroda") journal.penSpent += before - state.money;
   }
 }
 
@@ -461,21 +544,34 @@ function waterAll(state) {
   refill(state);
 }
 
-/** Jeden dzień symulatora (`kitchen` — z kuchnią, KU5). → { state, events } po nocy. */
-export function playDay(input, { cozy = false, kitchen = false } = {}) {
+/**
+ * Jeden dzień symulatora (`kitchen` — z kuchnią, KU5; `pen` — z Zagrodą i kuchnią, Z4). → { state, events } po nocy.
+ */
+export function playDay(input, { cozy = false, kitchen = false, pen = false } = {}) {
   const state = structuredClone(input);
+  penMode = pen;
+  const cooking = kitchen || pen;
   shooAll(state);
   const harvested = state.stats.harvested || 0;
-  harvestAll(state, kitchen);
-  if (kitchen) {
-    credit = Math.min(KITCHEN_CREDIT_MAX, credit + ((state.stats.harvested || 0) - harvested) * KITCHEN_SHARE);
+  const penHarvested = state.stats.zagroda || 0;
+  harvestAll(state, cooking);
+  if (pen) cookPen(state);
+  if (cooking) {
+    // Do limitu 25% liczą się tylko plony z pola, ogrodu i szklarni (składniki z Zagrody gotuje `cookPen`).
+    const crops = (state.stats.harvested || 0) - harvested - ((state.stats.zagroda || 0) - penHarvested);
+    credit = Math.min(KITCHEN_CREDIT_MAX, credit + crops * KITCHEN_SHARE);
     credit = cookDishes(state, credit);
   }
   deliverOrders(state);
-  sellExtra(state, kitchen);
+  sellExtra(state, cooking);
   buyUpgrades(state);
-  if (kitchen) learnRecipes(state);
-  plantAll(state, { kitchen });
+  if (cooking) learnRecipes(state);
+  if (pen) {
+    storePen(state);
+    plantPen(state);
+    petAll(state);
+  }
+  plantAll(state, { kitchen: cooking });
   waterAll(state);
   if (bagFree(state) <= 0) sellAll(state);
   if (bagFree(state) <= 0) storeSeeds(state);
@@ -484,10 +580,12 @@ export function playDay(input, { cozy = false, kitchen = false } = {}) {
 
 /**
  * Symulacja `days` dni od stanu `state`. → { state, milestones: { konewka, tv, szklarnia, poleMax, … — dzień },
- * minMoney, stuckDays, days: [{ day, earned, kitchen: { sales, orders, ingredients, recipes, cooked } }] }.
- * `kitchen` (KU5) — symulator gotuje; `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni).
+ * minMoney, stuckDays, days: [{ day, earned, level, kitchen: { sales, orders, ingredients, recipes, cooked,
+ * penSales, penDishes, penCooked, penSpent } }] } (`level` — poziom Zagrody po dniu). `kitchen` (KU5) — symulator gotuje; `pen` (Z4) — buduje Zagrodę i gotuje
+ * z niej; `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni; z Zagrody: sprzedane składniki na surowo,
+ * sprzedane dania z Zagrody, ugotowane dania z Zagrody, Dziupaki wydane na Zagrodę i sadzonki).
  */
-export function simulate(state, days, { cozy = false, kitchen = false } = {}) {
+export function simulate(state, days, { cozy = false, kitchen = false, pen = false } = {}) {
   let current = state;
   const log = [];
   credit = 0;
@@ -499,19 +597,35 @@ export function simulate(state, days, { cozy = false, kitchen = false } = {}) {
     pole24: (value) => value.levels.pole >= 1,
     poleMax: (value) => value.levels.pole >= 5,
     plot: (value) => value.levels.plot >= 1,
+    zagroda: (value) => value.levels.zagroda >= 1,
   };
   let stuckDays = 0;
   let minMoney = Infinity;
   for (let index = 0; index < days; index += 1) {
     const earned = current.stats.earned || 0;
-    journal = { sales: 0, orders: 0, ingredients: 0, recipes: 0, cooked: 0 };
+    journal = {
+      sales: 0,
+      orders: 0,
+      ingredients: 0,
+      recipes: 0,
+      cooked: 0,
+      penSales: 0,
+      penDishes: 0,
+      penCooked: 0,
+      penSpent: 0,
+    };
     const day = journal;
     try {
-      current = playDay(current, { cozy, kitchen }).state;
+      current = playDay(current, { cozy, kitchen, pen }).state;
     } finally {
       journal = null;
     }
-    log.push({ day: current.day - 1, earned: (current.stats.earned || 0) - earned, kitchen: day });
+    log.push({
+      day: current.day - 1,
+      earned: (current.stats.earned || 0) - earned,
+      kitchen: day,
+      level: current.levels.zagroda || 0,
+    });
     minMoney = Math.min(minMoney, current.money);
     if (current.report.events.some((event) => event.type === "gift")) stuckDays += 1;
     for (const [name, test] of Object.entries(marks))

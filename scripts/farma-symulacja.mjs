@@ -8,16 +8,22 @@
 // dnia w daniach, przepisy ze sklepów) i każda farma gra drugi raz bez kuchni. Na końcu tabela okresów po 56 dni:
 // zarobek farmy na dzień (bez kuchni), zysk kuchni na dzień (sprzedaż dań i zamówienia na dania minus wartość
 // składników na targu i zakup przepisów) i jego udział — cel z Analizy 10: ok. +5–7%.
+// Tryb `zagroda` (etap 4, Z4 — Analiza 11 rozdz. 10): symulator gotuje i buduje Zagrodę zaraz po Kuchni (sadzi,
+// głaszcze, gotuje dania z Zagrody). Tabela okresów: zarobek farmy na dzień, przychód z Zagrody na dzień (składniki
+// sprzedane na surowo i sprzedane dania z Zagrody), jego udział (cel z Analizy 11: 5–12% przy pełnej Zagrodzie)
+// i poziom Zagrody na koniec okresu. Każda farma gra też drugi raz z samą kuchnią — dla porównania Dziupaków na koniec
+// (Zagroda kupiona wcześnie opóźnia rozbudowę pola, więc na krótką metę daje mniej).
 import { simulate } from "../SowiaFarma/sim/bot.js";
 import { defaultState } from "../SowiaFarma/state.js";
 
 const days = Number(process.argv[2] || 120);
 const farms = Number(process.argv[3] || 8);
-const withKitchen = process.argv[4] === "kuchnia";
-if (process.argv[4] && !withKitchen) throw new Error(`Nieznany tryb: ${process.argv[4]} (jest: kuchnia)`);
+const withPen = process.argv[4] === "zagroda";
+const withKitchen = process.argv[4] === "kuchnia" || withPen;
+if (process.argv[4] && !withKitchen) throw new Error(`Nieznany tryb: ${process.argv[4]} (są: kuchnia, zagroda)`);
 const PERIOD = 56;
 const periods = [];
-const names = ["szklarnia", "konewka", "tv", "plot", "pole24", "poleMax"];
+const names = ["szklarnia", "konewka", "tv", "plot", "pole24", "poleMax", ...(withPen ? ["zagroda"] : [])];
 const found = Object.fromEntries(names.map((name) => [name, []]));
 const sum = (list) => list.reduce((total, value) => total + value, 0);
 const median = (list) => {
@@ -29,7 +35,7 @@ const median = (list) => {
 for (let farm = 1; farm <= farms; farm += 1) {
   const seed = `f-sym${String(farm).padStart(2, "0")}`;
   const started = Date.now();
-  const result = simulate(defaultState(seed), days, { kitchen: withKitchen });
+  const result = simulate(defaultState(seed), days, { kitchen: withKitchen, pen: withPen });
   for (const name of names) if (result.milestones[name] !== undefined) found[name].push(result.milestones[name]);
   console.log(
     `${seed}: ${names.map((name) => `${name} ${result.milestones[name] ?? "—"}`).join(", ")} · ` +
@@ -37,6 +43,29 @@ for (let farm = 1; farm <= farms; farm += 1) {
       `prezenty „bez pułapki” ${result.stuckDays} · ${Date.now() - started} ms`,
   );
   if (!withKitchen) continue;
+  if (withPen) {
+    // Ta sama farma z samą kuchnią — dla porównania Dziupaków i zarobku.
+    const base = simulate(defaultState(seed), days, { kitchen: true });
+    const sold = sum(result.days.map((entry) => entry.kitchen.penSales));
+    const cooked = sum(result.days.map((entry) => entry.kitchen.penCooked));
+    console.log(
+      `  zagroda: poziom ${result.state.levels.zagroda || 0}, ${result.state.stats.zagroda || 0} składników, ` +
+        `${cooked} dań z Zagrody, składniki na surowo ${sold}, wydane ` +
+        `${sum(result.days.map((entry) => entry.kitchen.penSpent))}, pogłaskane ${result.state.stats.petted}, jajka ` +
+        `${result.state.stats.eggs}; Dziupaki ${result.state.money} (zarobek ${result.state.stats.earned}), z samą ` +
+        `kuchnią ${base.state.money} (zarobek ${base.state.stats.earned})`,
+    );
+    for (let start = 0; start < days; start += PERIOD) {
+      const index = start / PERIOD;
+      periods[index] ||= { farm: [], kitchen: [], level: [] };
+      const span = Math.min(PERIOD, days - start);
+      const slice = result.days.slice(start, start + PERIOD);
+      periods[index].farm.push(sum(slice.map((entry) => entry.earned)) / span);
+      periods[index].kitchen.push(sum(slice.map((entry) => entry.kitchen.penSales + entry.kitchen.penDishes)) / span);
+      periods[index].level.push(slice.at(-1).level);
+    }
+    continue;
+  }
   // Ta sama farma bez kuchni — zarobek samej farmy w tych samych okresach.
   const plain = simulate(defaultState(seed), days);
   const kitchen = result.days.map(
@@ -62,12 +91,16 @@ console.log(
 );
 if (withKitchen) {
   const range = (list) => `${Math.round(Math.min(...list))}–${Math.round(Math.max(...list))}`;
-  console.log("Okres | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni");
+  console.log(
+    withPen
+      ? "Okres | Farma (zarobek na dzień) | Zagroda (przychód na dzień) | Udział Zagrody | Poziom Zagrody"
+      : "Okres | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni",
+  );
   periods.forEach((entry, index) => {
     const share = entry.kitchen.map((value, farm) => (100 * value) / Math.max(1, entry.farm[farm]));
     console.log(
       `dni ${index * PERIOD + 1}–${Math.min(days, (index + 1) * PERIOD)} | ${range(entry.farm)} | ` +
-        `${range(entry.kitchen)} | ${range(share)}%`,
+        `${range(entry.kitchen)} | ${range(share)}%${withPen ? ` | ${range(entry.level)}` : ""}`,
     );
   });
 }

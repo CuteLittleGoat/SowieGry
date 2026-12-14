@@ -56,16 +56,21 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   i Pluszowy warchlak, a za kopalnię — widok za oknem „Kopalnia” (10. poziom kopalni), Lampa-kryształ (3 bossowie
   wypraw) i Hełm-garnek (10 wypraw) (ich rysunki pojawią się razem z innymi ozdobami — do tego czasu mają naklejkę
   „Wkrótce”).
-- Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia, ugotowane dania) **tylko rosną** — także po „Zacznij
+- Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia, ugotowane dania, pogłaskane roślinki, jajka) **tylko rosną** — także po „Zacznij
   od nowa”.
 - **Kuchnia w Sowiej Akademii** (od 14 grudnia 2026): zadanie dnia „Ugotuj 3 dania w Sowiej Farmie”, osiągnięcia
   **Kucharka** (10 różnych dań) i **Szefowa kuchni** (25), a w Rekordach — „Ugotowane dania” i „Różne dania” (opis
   w rozdziale „Kuchnia”). Dania ugotowane wcześniej też się liczą.
+- **Zagroda w Sowiej Akademii** (od 14 grudnia 2026): zadanie dnia „Pogłaszcz 3 roślinki w Zagrodzie Sowiej Farmy”,
+  osiągnięcia **Zagroda w komplecie** (zbierz składnik od każdej z 5 roślinek-zwierzątek — Kaczeńczyk rośnie
+  w akwarium-stawie w szklarni) i **Sto jajek** (100 jajek — kurzych i kaczych razem), a w Rekordach — „Składniki
+  z Zagrody” i „Pogłaskane roślinki” (opis w rozdziale „Zagroda”). Składniki zebrane wcześniej liczą się do „Zagrody
+  w komplecie”; jajka liczą się od 14 grudnia 2026.
 - **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
   górnicza, drogowskaz, ćmy, kamienie i drabina), a od 8 grudnia 2026 dziesiątą — **„Przyjaciele i prezenty”**
   (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście). Od 13 grudnia 2026 jest jedenasta karta —
   **„Większa farma i rośliny niezwykłe”** (tabliczka „Powiększ”, zadania Bartka, nasiona roślin niezwykłych i kram
-  Aurory), a od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”**.
+  Aurory), a od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”** i trzynasta — **„Zagroda”**.
 - **Sowia Akademia — Zielnik** (od 13 grudnia 2026): trzy osiągnięcia za różne gatunki wyhodowanych roślin —
   **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki zielnik** (90 — także tych niezwykłych). Każde ma
   rysowaną ikonkę: otwartą księgę z zasuszonym listkiem i kwiatkiem, z jedną, dwiema albo trzema złotymi gwiazdkami.
@@ -824,6 +829,17 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   Zagroda, kózka rano przysyła **list ze swoim rodzinnym przepisem** (przepis od razu jest w Książce kucharskiej). Jeśli
   masz już 4 kwiatki, list przyjdzie pierwszego ranka po zbudowaniu Zagrody. To ulubione danie tej kózki — świetny
   prezent.
+
+### Zagroda w Sowim Świecie
+
+- **Sowia Akademia:** zadanie dnia „Pogłaszcz 3 roślinki w Zagrodzie Sowiej Farmy” oraz osiągnięcia **Zagroda
+  w komplecie** (składnik od każdej z 5 roślinek: Mlecz-krówki, Kurkowego krzaczka, Boczkowca, Wełnianki-owieczki
+  i Kaczeńczyka) i **Sto jajek** (jajka z Kurkowego krzaczka i kacze jaja z Kaczeńczyka razem).
+- **Rekordy** Farmy: „Składniki z Zagrody” i „Pogłaskane roślinki”.
+- **„Jak grać?”** — karta „Zagroda”: budowa, sadzonki, głaskanie, korytko, wiata i dania z dwoma bonusami.
+- Zagroda nie jest sposobem na szybkie Dziupaki: pełna (trzy poziomy) daje kilka procent tego, co pole, a zwraca się
+  dopiero po kilku porach roku. Jest po to, żeby gotować dania z dwoma bonusami na wyprawę, robić prezenty i mieć
+  wesołe roślinki do głaskania.
 
 ## Plecak i skrzynia
 

@@ -59,6 +59,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | Z1     | Zagroda — logika (etap 4, Analiza 11): miejsce `zagroda` (siatka 2 × 2 → 4 × 2 → 6 × 2, deszcz, bez motyki i szkodników), 5 roślin-zwierzątek (Mlecz-krówka, Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka, Kaczeńczyk w stawie) bez kozich odmian, pogłaskanie i jakość składnika, korytko, sen zimą bez ciepłej wiaty, kłębek wełny, ulepszenie `zagroda` w Stolarni (ukryte do Z2), sadzonki „Do Zagrody”, tania sprzedaż składników, zapis; rysunki roślinek (`render/art/zagroda.js`) — rozdz. 9zx                                           | ✅ 2026-12-14                           |
 | Z2     | Zagroda na farmie (etap 4, Analiza 11): miejsca w prawym dolnym rogu (kolumny 19–24, rzędy 18–19), paliki ze sznurkiem przed budową, płotek z furtką, słomiane podwórko i legowiska z siana, korytko (poziom 2), ciepła wiata w paski (poziom 3), tabliczka „Tu będzie zagroda” / „Zagroda” z arkuszem (`ui/pen.js`: stan roślinek, „Pogłaszcz wszystkie”), Zagroda w Stolarni, głaskanie i zbiór stuknięciem (serduszko nad pogłaskaną), grupa „Z Zagrody” na targu, głosy roślinek i dźwięk pogłaskania, przesunięte drzewka i placyk — rozdz. 9zy | ✅ 2026-12-14                           |
 | Z3     | Przepisy z Zagrody (etap 4, Analiza 11): 13 dań z dwoma bonusami (grupa „Dania z Zagrody”), 8 przepisów w sklepach dopiero przy stojącej Zagrodzie, 5 rodzinnych przepisów kózek listem za 4 kwiatki (`familyRecipes`, z zaległością, bez listka), ulubione składniki z Zagrody (Ola — mleko, Bartek — jajka, Bogna — boczek, Klementyna — serek, Henio — kacze jajo) i dania kózek, kłębek wełny w prezencie, 4 nowe naczynia ikon (patelnia, naleśniki, pierogi, babeczki) — rozdz. 9zz                                                            | ✅ 2026-12-14                           |
+| Z4     | Zagroda w Sowim Świecie (etap 4, Analiza 11): licznik jajek (`stats.eggs`, `EGG_LAYERS`), `summaryOf` (`pen`, `petted`, `eggs`, `penSpecies`), Sowia Akademia — zadanie „Pogłaszcz 3 roślinki”, osiągnięcia Zagroda w komplecie i Sto jajek (ikonki SVG), Rekordy, 13. karta „Jak grać?”, gracz-symulator z Zagrodą (tryb `zagroda`: udział 4–8% przy pełnej Zagrodzie) — rozdz. 9zza                                                                                                                                                                | ✅ 2026-12-14                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -793,7 +794,9 @@ nasiona z plecaka do skrzyni w domu (`storeSeeds` — wykopane rośliny poza por
 zapychał się po ok. 170 dniach i symulator przestawał zbierać, a wynik pierwszych 120 dni się nie zmienia), a opcja
 `kitchen` (`playDay(state, { kitchen })`, `simulate(state, days, { kitchen })`) włącza gotowanie — rozdz. 9zw.6.
 `simulate` zwraca też `days` — dziennik dzień po dniu `{ day, earned, kitchen: { sales, orders, ingredients, recipes,
-cooked } }`.
+cooked } }`. Od Z4 opcja `pen` (`playDay(state, { pen })`, `simulate(state, days, { pen })`, zawsze z kuchnią) buduje
+Zagrodę, sadzi i głaszcze roślinki-zwierzątka i gotuje dania z Zagrody; dziennik dostaje `level` i pola Zagrody —
+rozdz. 9zza.5.
 
 ## 7. Świat i sterowanie (`world/`)
 
@@ -7578,6 +7581,135 @@ Dział `farma-kuchnia` sam bierze wszystkie dania z `RECIPES` — 13 nowych dost
   podpowiedź do przepisu Turbo), Koszyk na drogę z Naleśnikami (oba bonusy), zapis w bazie (emulator).
   `tests/e2e/telefon/farma-kuchnia.spec.js` — Książka kucharska liczy 41 przepisów.
 
+## 9zza. Zagroda w Sowim Świecie (etap Z4 etapu 4, Analiza 11 rozdz. 10 i 11, 2026-12-14)
+
+Zagroda w Akademii, Rekordach i „Jak grać?” oraz gracz-symulator z Zagrodą. Zapis Farmy dostaje tylko nowy licznik
+`stats.eggs` (nic nie ginie).
+
+### 9zza.1. Licznik jajek (`data/plants.js`, `sim/actions.js`, `state.js`)
+
+- `data/plants.js`: `export const EGG_LAYERS = Object.freeze(["kurka", "kaczuszka"])` — roślinki, których składnik to
+  jajka (Kurkowy krzaczek — Jajka, Kaczeńczyk — Kacze jajo).
+- `sim/actions.js` (import `EGG_LAYERS`), `harvest`: po zbiorze roślinki z `EGG_LAYERS` — `state.stats.eggs =
+(state.stats.eggs || 0) + count` (liczą się sztuki, każda jakość).
+- `state.js`, `emptyStats()` — nowy licznik `eggs: 0` (komentarz: zebrane jajka — kurze i kacze, osiągnięcie „Sto
+  jajek”). Należy do `STAT_COUNTERS`, więc `loadState` uzupełnia go zerem w starym zapisie i poprawia wartości ujemne
+  i nieliczbowe jak inne liczniki.
+
+### 9zza.2. Podsumowanie i postęp (`state.js`, `main.js`)
+
+- `state.js` (import `isAnimal` z `data/plants.js`), `summaryOf` — cztery nowe pola:
+  - `pen: count(stats.zagroda)` — składniki zebrane w Zagrodzie i w akwarium-stawie;
+  - `petted: count(stats.petted)` — pogłaskania;
+  - `eggs: count(stats.eggs)`;
+  - `penSpecies` — ile roślinek-zwierzątek jest w `stats.species` (gatunki ze zbiorem; `isAnimal(plantById(id))`).
+- `main.js`: `counters(state)` ma też `petted: summary.petted` (przyrost → `gains.petted`), `reportProgress` dokłada
+  `penSpecies` i `eggs` do zdarzenia `EVENTS.IDLE`.
+
+### 9zza.3. Sowia Akademia (`shared/meta/academy.js`, `shared/meta/achievement-icons.js`)
+
+- `TASK_POOL` — zadanie dnia `{ id: "farma-pet", game: "farma", metric: "farmaPetted", type: "delta", target: 3, label:
+"Pogłaszcz 3 roślinki w Zagrodzie Sowiej Farmy" }` (po `farma-cook`).
+- `ACHIEVEMENTS` (po „Szefowej kuchni”):
+  - **Zagroda w komplecie** (`zagroda-w-komplecie`, „Zbierz składnik od każdej z 5 roślinek-zwierzątek w Zagrodzie
+    Sowiej Farmy.”, `goals: [["farmaPenSpecies", 5]]`, 120 PD, 12 piórek);
+  - **Sto jajek** (`sto-jajek`, „Zbierz 100 jajek w Zagrodzie Sowiej Farmy (kurze i kacze).”, `goals: [["farmaEggs",
+100]]`, 120 PD, 12 piórek).
+- `academyCalls(EVENTS.IDLE)` dla `farma`: `gains.petted > 0` → `push(game, "farmaPetted", gains.petted, "add")`;
+  zawsze `push(game, "farmaPenSpecies", detail.penSpecies)` i `push(game, "farmaEggs", detail.eggs)` (tryb „max”;
+  starsze zdarzenie bez pól — `push` je pomija).
+- Dwie nowe ikonki SVG 32 × 32 (`svg()`, kontur `K` = #3b2f4a, biały błysk), obie w `ACHIEVEMENT_ICON_IDS`:
+  - `zagroda-w-komplecie` — kremowy płotek (4 sztachety #fff6e3 ze spiczastym czubkiem, dwie poprzeczki #e8d8c4) na
+    pasku trawy #9ad66f, nad płotkiem różowe serduszko #ff8fab z błyskiem, przed płotkiem pięć główek-kółek w kolorach
+    roślinek: krówka #fffaf2 z łatką, kurka #ff6b6b, Boczkowiec #ffb3c7, owieczka #ece6f7, Kaczeńczyk #ffe066
+    z pomarańczowym dzióbkiem #ff9d4d; białe błyski na sztachetach.
+  - `sto-jajek` — wiklinowy koszyk #e0a24a z plecionką #b9773f i brzegiem #f2c46a, złoty pałąk #d9a441 z konturem,
+    nad brzegiem trzy jajka (dwa kremowe #fff6e3 / #fffaf2 i jedno bladozielone kacze #d6f0ea) z białymi błyskami,
+    na koszyku złota gwiazdka `star(16, 22.8, 3.2)`.
+- Komentarz przy „Kucharce” i „Szefowej kuchni”: od Z3 przepisów jest 41.
+
+### 9zza.4. Rekordy i „Jak grać?” (`shared/menu/owl-tab.js`, `shared/meta/guides-data.js`)
+
+- `IDLE_SUMMARY.farma` — dwa wiersze Rekordów po kuchni: `["pen", "Składniki z Zagrody"]`, `["petted", "Pogłaskane
+roślinki"]`.
+- 13. karta Sowiej Farmy (po „Kuchni i Koszyku na drogę”): `{ id: "zagroda", title: "Zagroda", text: "Gdy w domu jest
+Kuchnia, Puchacz Bartek zbuduje Ci w Stolarni Zagrodę w prawym dolnym rogu farmy. Sadzonki roślinek-zwierzątek kupisz
+u Klementyny: Mlecz-krówka daje mleko, Kurkowy krzaczek — jajka, Boczkowiec — boczek, a Wełnianka-owieczka — serek
+owczy i czasem kłębek wełny. Sadzi się je raz, a składnik wraca co kilka dni. Stuknij roślinkę: sucha — podlejesz,
+gotowa — zbierzesz, a podlaną pogłaszczesz. Głaskane częściej dają lepsze składniki. Korytko (drugi poziom) samo je
+podlewa, a ciepła wiata (trzeci) pozwala im rosnąć zimą. Z mleka, jajek, boczku i serka ugotujesz dania z dwoma
+bonusami na wyprawę, a nadmiar sprzedasz Heniowi.", sprite: "sowa-radosc", gesture: "tap", tip: "Kózki z tablicy
+ogłoszeń przy 4 kwiatkach przyjaźni przysyłają swoje rodzinne przepisy — gdy stoi Zagroda." }` (bez kozich odmian).
+
+### 9zza.5. Symulator ekonomii z Zagrodą (`sim/bot.js`, `scripts/farma-symulacja.mjs`)
+
+- `sim/bot.js` — nowe stałe:
+  - `PEN_PRIORITY` — kolejka ulepszeń z Zagrodą: `PRIORITY` z jednym `"zagroda"` zaraz po drugim `"dom"` (Kuchnia —
+    piętnasta pozycja) i dwoma `"zagroda"` na końcu (korytko, ciepła wiata);
+  - `PEN_ORDER = ["kurka", "krowka", "owieczka", "swinka"]` — miejsce `index` w Zagrodzie dostaje
+    `PEN_ORDER[index % 4]` (Kaczeńczyka nie — symulator nie kupuje akwarium).
+- Zmienna modułu `penMode` (ustawia ją `playDay`) — `planned(state)` bierze wtedy `PEN_PRIORITY` zamiast `PRIORITY`.
+- `playDay(state, { cozy, kitchen, pen })` — `pen: true` znaczy też kuchnię (`cooking = kitchen || pen`):
+  1. po zbiorze `cookPen(state)`;
+  2. do limitu 25% (`credit`) liczą się tylko plony z pola, ogrodu i szklarni (przyrost `stats.harvested` minus
+     przyrost `stats.zagroda`);
+  3. po ulepszeniach i przepisach: `storePen(state)`, `plantPen(state)`, `petAll(state)` (głaskanie co dzień), potem
+     `plantAll` i `waterAll` jak wcześniej (podlewanie obejmuje Zagrodę).
+- `cookPen(state)` — bez Kuchni nic; w pętli (najwyżej 60 razy) spośród znanych przepisów z `entry.zagroda` (bez
+  blokady `cookBlock`, z planem `planCook`, który nie bierze plonów odłożonych na ulepszenia i zamówienia —
+  `keepsReserve`) gotuje ten z największym zyskiem `sellPrice(danie, "targ") − planValue` (> 0); bez limitu 25%. Gdy
+  nic nie pasuje, a przepisowi z Zagrody brakuje tylko mąki albo cukru — `buyStaples` i jeszcze raz.
+- `stapleShort(state, filter)` — wspólna funkcja `cookDishes` i `cookPen`: znany przepis (z `filter`), bez blokady,
+  któremu brakuje tylko mąki albo cukru.
+- `plantPen(state)` — każde wolne miejsce Zagrody: sadzonka `PEN_ORDER[index % 4]` z Koziego Sklepiku (`buy`, gdy po
+  zakupie zostaje ≥ 200 Dziupaków), `sow(state, "zagroda", index, id)`.
+- `storePen(state)` — składniki z Zagrody (`isAnimalGoods`) i kłębki wełny przechodzą z plecaka do skrzyni (gdy się
+  mieszczą — `fits(chest, chestCapacity)`), jak u gracza; kuchnia bierze składniki także ze skrzyni. Bez tego zapas
+  na dania z Zagrody (każda jakość — osobne miejsce) zapychał plecak i symulator nie miał gdzie kupić nasion (pole
+  stało puste przez kilka sezonów).
+- `sellExtra(state, kitchen)` — w trybie Zagrody zostawia składniki z Zagrody znanych przepisów z Zagrody (do dwóch dań
+  zapasu); reszta idzie do Henia (dziennik: `penSales`, a sprzedane dania z Zagrody — `penDishes`).
+- `cookLogged` — dania z Zagrody liczy też w `penCooked`; `buyUpgrades` i `plantPen` zapisują wydatki na Zagrodę
+  i sadzonki w `penSpent`.
+- `simulate(state, days, { cozy, kitchen, pen })` — kamień milowy `zagroda` (`levels.zagroda ≥ 1`), dziennik `days[]`
+  z polem `level` (poziom Zagrody po nocy) i `kitchen: { sales, orders, ingredients, recipes, cooked, penSales,
+penDishes, penCooked, penSpent }`. Bez `pen` symulator gra dokładnie jak wcześniej (sprawdzone tymi samymi wynikami).
+- `scripts/farma-symulacja.mjs [dni] [farmy] zagroda` — tryb `zagroda` (kuchnia + Zagroda): dla każdej farmy poziom
+  Zagrody, składniki, dania z Zagrody, składniki sprzedane na surowo, wydatki, pogłaskania, jajka, Dziupaki i zarobek —
+  oraz ta sama farma z samą kuchnią; na końcu tabela okresów po 56 dni: zarobek farmy na dzień, przychód z Zagrody
+  na dzień (`penSales + penDishes`), udział i poziom Zagrody. Nieznany tryb — błąd (są: `kuchnia`, `zagroda`).
+- **Wynik (2026-12-14, 8 farm, 336 dni):** Zagroda w 65.–83. dniu (mediana 78.), trzeci poziom w ok. 150. dniu;
+  840–1010 składników i 135–253 dań z Zagrody na farmę, 340–410 jajek; 0 dni „bez pułapki”, bez długów.
+
+| Okres       | Farma (zarobek na dzień) | Zagroda (przychód na dzień) | Udział Zagrody | Poziom Zagrody |
+| ----------- | ------------------------ | --------------------------- | -------------- | -------------- |
+| dni 1–56    | 561–856                  | 0                           | 0%             | 0              |
+| dni 57–112  | 1687–2792                | 0–20                        | 0–1%           | 1              |
+| dni 113–168 | 2716–3105                | 21–85                       | 1–3%           | 2–3            |
+| dni 169–224 | 3729–4380                | 118–263                     | 3–7%           | 3              |
+| dni 225–280 | 3605–4375                | 159–286                     | 4–8%           | 3              |
+| dni 281–336 | 3817–4453                | 169–335                     | 4–8%           | 3              |
+
+Pełna Zagroda daje 4–8% przychodu farmy (Analiza 11: 5–12%) — nie przebija pola. Trzy poziomy i sadzonki kosztują
+ok. 55 000 Dziupaków i zwracają się po ok. 200 dniach (nie po 1,5 sezonu, jak szacowała Analiza), a wczesna budowa
+opóźnia rozbudowę pola: po dwóch latach farma z Zagrodą ma o 5–19% mniej Dziupaków niż z samą kuchnią. Zagroda jest
+przede wszystkim po składniki do dań z dwoma bonusami na wyprawę; ceny i koszty bez zmian.
+
+### 9zza.6. Testy
+
+- `tests/unit/farma-zagroda.test.mjs` — cztery testy Z4: liczniki (`EGG_LAYERS`, jajka z kurki i kaczuszki, mleko się
+  nie liczy, `summaryOf` — `pen`, `petted`, `eggs`, `penSpecies` bez warzyw, stary zapis bez `eggs`), Akademia
+  (`farma-pet`, `academyCalls` z polami i bez, osiągnięcia z ikonkami SVG bez emoji i kozich odmian, odblokowanie przy
+  5 roślinkach i 100 jajkach), Rekordy i 13. karta „Jak grać?”, symulator z Zagrodą (kolejka `PEN_PRIORITY`,
+  `PEN_ORDER`, do Kuchni gra jak z samą kuchnią, Zagroda w 30.–120. dniu, drugi poziom w 200 dni, składniki,
+  pogłaskania, jajka, dania z Zagrody sprzedane, wydatki ≥ 5000, wszystkie miejsca obsadzone, zarobek do końca, bez
+  długów i „pułapki”).
+- Zmienione: `farma-akademia`, `farma-kuchnia-swiat` i `farma-rosliny-swiat` (13 kart, 32 osiągnięcia), `academy.test`
+  (`penSpecies`, `eggs`, `gains.petted`), `meta.test` (farma ≤ 13 kart).
+- `tests/e2e/telefon/menu.spec.js` — 32 osiągnięcia, ikonki `zagroda-w-komplecie` i `sto-jajek` w Dziupli, karta
+  „Zagroda” w „Jak grać — Sowia Farma” (23 karty z gestami w menu, 10 w Farmie z „tap”);
+  `tests/e2e/telefon/farma-kuchnia.spec.js` — „Jak grać?” Farmy ma 13 kart, karta kuchni to 12.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -7888,7 +8020,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 (`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
-9zz**; dalej Z4 (Zagroda w Sowim Świecie), potem Pralnia. Dawny opis „na później” (drugi etap):
+9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; dalej Pralnia (PR1–PR7). Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

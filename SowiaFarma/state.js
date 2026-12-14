@@ -5,7 +5,7 @@
 // w pamięci strony; zapis w chmurze — etap F9, po publikacji reguł przez właściciela.
 import { AREA_IDS, FEATURES, PESTS, SAVE_VERSION, START, calendarOf } from "./config.js";
 import { DECOR, DECOR_SLOTS } from "./data/items.js";
-import { PLANTS, plantById, seedKey } from "./data/plants.js";
+import { PLANTS, isAnimal, plantById, seedKey } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { deliver } from "./sim/bag.js";
@@ -58,6 +58,8 @@ const emptyStats = () => ({
   // Zagroda (etap 4, Z1): zebrane składniki z roślin-zwierzątek i pogłaskania.
   zagroda: 0,
   petted: 0,
+  // Zagroda (etap 4, Z4): zebrane jajka — kurze i kacze (osiągnięcie „Sto jajek”).
+  eggs: 0,
 });
 const STAT_COUNTERS = Object.keys(emptyStats()).filter((key) => key !== "species");
 
@@ -351,6 +353,12 @@ export function summaryOf(state) {
     // Kuchnia (etap 4, KU5): ugotowane dania razem i różne dania (Rekordy, Sowia Akademia — Kucharka, Szefowa kuchni).
     cooked: count(state.stats.cooked),
     dishes: dishesCooked(state),
+    // Zagroda (etap 4, Z4): zebrane składniki, pogłaskania, jajka i różne roślinki-zwierzątka, od których Sówka zebrała
+    // składnik (Rekordy, Sowia Akademia — zadanie „Pogłaszcz 3 roślinki”, Zagroda w komplecie, Sto jajek).
+    pen: count(state.stats.zagroda),
+    petted: count(state.stats.petted),
+    eggs: count(state.stats.eggs),
+    penSpecies: state.stats.species.filter((id) => isAnimal(plantById(id))).length,
   };
 }
 
