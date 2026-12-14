@@ -962,8 +962,8 @@ pojawiać się co kilka dni.”
 
 ### 10.8. Furtki: pralnia, kuchnia i Zagroda (polecenie z 2026-12-07)
 
-Projektując przyjaźnie, nie zamykamy drogi do etapu 4 ([szkic Analizy 10](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md))
-i Zagrody ([szkic Analizy 11](ANALIZA_11_szkic_Farma_Zagroda.md)):
+Projektując przyjaźnie, nie zamykamy drogi do etapu 4 ([Analiza 10](ANALIZA_10_Farma_Pralnia_i_kuchnia.md))
+i Zagrody ([Analiza 11](ANALIZA_11_Farma_Zagroda.md)):
 
 | Furtka (w kodzie od P1)                                                                                                                    | Po co później                                                                                                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1187,14 +1187,14 @@ Sowie Drzewko; P9 — ikonki Farmy bez emoji. Razem ok. 22–28 dni.
 Sówka prowadzi pralnię dla mieszkańców — kupuje pralki i suszarki, pierze, suszy i prasuje kosze z praniem za Dziupaki,
 serduszka Rangi i kwiatki przyjaźni, później zatrudnia pomocników; w kuchni gotuje z plonów według przepisów kupionych
 u mieszkańców — dania sprzedaje albo zjada przed wyprawą (czasowy bonus w kopalni). Szkic:
-[`ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md) (pralnia ok. 12–16 dni,
+[`ANALIZA_10_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_Farma_Pralnia_i_kuchnia.md) (pralnia ok. 12–16 dni,
 kuchnia ok. 8–10 dni).
 
 **Zagroda z roślinami-zwierzątkami (prośba z 2026-12-03; szkic, pełna analiza razem z Analizą 10):** ulepszenie
 farmy w Stolarni — ogrodzona Zagroda, w której zamiast zwierząt rosną rośliny z główkami zwierząt (roślina-krówka —
 mleko, roślina-świnka — boczek, roślina-kurka — jajka, roślina-owieczka — serek i wełna); plon co kilka dni, **bez
 kozich odmian**; składniki do gotowania w kuchni z etapu 4. Szkic:
-[`ANALIZA_11_szkic_Farma_Zagroda.md`](ANALIZA_11_szkic_Farma_Zagroda.md) (ok. 6–8 dni; propozycja: razem z kuchnią).
+[`ANALIZA_11_Farma_Zagroda.md`](ANALIZA_11_Farma_Zagroda.md) (ok. 6–8 dni; propozycja: razem z kuchnią).
 
 Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
 
@@ -1282,7 +1282,7 @@ na zastąpienie zwykłej odmiany (Kalafior zostaje 20%).”
 - **Propozycje** (do wyboru przy wdrożeniu): Kozia dynia (dynia z rogami i bródką), Kozi słonecznik (kozia buzia
   w środku kwiatu), Kozia kapusta (główka w liściach jak w chuście), Kozia truskawka, Kozia rzodkiewka, Kozi tulipan.
 - **Nagroda:** plon ok. 10–15% droższy od zwykłego; każda kozia odmiana — nowa roślina w kolekcji (Galeria, Akademia).
-- **Wyjątek:** rośliny-zwierzątka z Zagrody ([szkic Analizy 11](ANALIZA_11_szkic_Farma_Zagroda.md)) **nie mają kozich
+- **Wyjątek:** rośliny-zwierzątka z Zagrody ([Analiza 11](ANALIZA_11_Farma_Zagroda.md)) **nie mają kozich
   odmian** (prośba z 2026-12-03).
 - **Tajemnica:** jak przy Kozim kalafiorze (decyzja z 2026-11-30) — opis tylko w dokumentacji technicznej i w Analizach;
   **nie** w README ani w „Jak grać?” w grze. Gracz odkrywa kozie odmiany sam na grządce.

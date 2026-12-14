@@ -2182,8 +2182,9 @@ Zostają:
   „testy na telefonie md”).
 - `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` — Kopalnia (etap 2, wdrożony) i przyjaźnie (etap 3,
   w budowie: plan P1–P9 w rozdz. 10.9, decyzje w 10.10).
-- `Analizy/ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md` i `Analizy/ANALIZA_11_szkic_Farma_Zagroda.md` — szkice
-  kolejnych etapów Sowiej Farmy.
+- `Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md` i `Analizy/ANALIZA_11_Farma_Zagroda.md` — etap 4 Sowiej Farmy
+  (pełne analizy z 2026-12-14): Kuchnia (KU1–KU5), Zagroda z roślinami-zwierzątkami (Z1–Z4) i Pralnia pod Bąbelkiem
+  (PR1–PR7), w realizacji.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.

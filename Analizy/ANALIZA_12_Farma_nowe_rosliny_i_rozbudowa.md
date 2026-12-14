@@ -2,8 +2,8 @@
 
 > Data: 2026-12-13 · Status: **plan zatwierdzony odpowiedziami właściciela** (pytania w rozmowie z 2026-12-13 —
 > rozdz. 1) · Gra: Sowia Farma · Wcześniejsze etapy: [Analiza 9](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md)
-> (kopalnia, przyjaźnie — gotowe) · Kolejne szkice: [Analiza 10](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md),
-> [Analiza 11](ANALIZA_11_szkic_Farma_Zagroda.md).
+> (kopalnia, przyjaźnie — gotowe) · Kolejne analizy: [Analiza 10](ANALIZA_10_Farma_Pralnia_i_kuchnia.md),
+> [Analiza 11](ANALIZA_11_Farma_Zagroda.md).
 
 ---
 

@@ -63,6 +63,20 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-14 — Sowia Farma: pełny plan etapu 4 (Analizy 10 i 11).** Szkice zamieniłem w pełne analizy:
+[`ANALIZA_10_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_Farma_Pralnia_i_kuchnia.md) (Kuchnia i Pralnia pod Bąbelkiem)
+i [`ANALIZA_11_Farma_Zagroda.md`](ANALIZA_11_Farma_Zagroda.md) (Zagroda z roślinami-zwierzątkami). Kolejność:
+**Kuchnia (KU1–KU5) → Zagroda (Z1–Z4) → Pralnia (PR1–PR7)**, atlas po każdej części. **Kuchnia** — kuchenka w pokoju
+Kuchnia, przepisy kupowane u mieszkańców i na kramach gości (28, na start 2 od Wujka Romana), gotowanie od razu,
+jakość dania z jakości plonów, mąka i cukier u Klementyny, sprzedaż u Henia, dania jako prezenty, a w Przedsionku
+„Koszyk na drogę” — jedno danie na wyprawę, bonus do jej końca (mniejszy niż Iskierki). **Zagroda** — w prawym dolnym
+rogu farmy, 3 poziomy w Stolarni, Mlecz-krówka, Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka i Kaczeńczyk
+w stawie (bez kozich odmian), pogłaskanie dla lepszej jakości, 13 przepisów z dwoma efektami. **Pralnia** — nowy
+budynek na ulicy między Kuźnią a Placem wędrowców, kosze z praniem od mieszkańców i gości, sortowanie, pralki,
+sznurek zależny od pogody, prasowanie, życzenia i gwiazdki, ulepszenia i trzy sowy-roboty (Trybik, Zębatka,
+Śrubka). Balans sprawdzony symulatorem: pralnia ok. 15–25% zarobku farmy, kuchnia +5–7%. Decyzje (16 + 10) przyjąłem
+według rekomendacji i od razu zaczynam KU1 — zmienisz którąś, poprawię.
+
 **2026-12-13 — Atlas grafik: koniec paczki roślin.** W atlasie są wszystkie nowe rysunki paczki: 39 roślin (etapy,
 nasiona, plony — numery nadane razem z etapami R3–R6), szklarnie 10 × 10 i 12 × 10, a teraz także efekty roślin
 niezwykłych (świecenie wieczorem, iskierki, nasionka-sówki) 10816–10824, farma z polem 18 × 10 (10035), tabliczka
@@ -1406,7 +1420,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Twoje prośby: Sówka prowadzi też **pralnię dla mieszkańców Sowiogrodu** — kupuje pralki i suszarki, pierze, suszy,
   prasuje, a później może zatrudniać pomocników; w tym samym etapie **kuchnia** — przepisy kupowane u mieszkańców,
   gotowanie z plonów, dania na sprzedaż albo na czasowe bonusy w kopalni. Na razie **szkic** (bez zmian w grze):
-  [`ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md).
+  [`ANALIZA_10_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_Farma_Pralnia_i_kuchnia.md).
 - Kolejność: etap 2 (kopalnia, teraz K6–K9) → etap 3 (przyjaźnie) → **etap 4 (pralnia i kuchnia)**; pełna Analiza 10 —
   po etapie 3, bo kosze z praniem, przepisy i ulubione dania są związane z przyjaźnią z mieszkańcami.
 
@@ -1429,7 +1443,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 - Twoja prośba (po wypchnięciu Kuźni): **Zagroda** na farmie jako ulepszenie, a w niej zamiast krów, owiec i świń
   **rośliny z główkami zwierząt** — roślina-krówka daje mleko, roślina-świnka boczek, roślina-kurka jajka,
   roślina-owieczka serek (i wełnę do pralni); składniki do gotowania. Rośliny-zwierzątka **nie mają kozich odmian**.
-  Na razie **szkic** (bez zmian w grze): [`ANALIZA_11_szkic_Farma_Zagroda.md`](ANALIZA_11_szkic_Farma_Zagroda.md).
+  Na razie **szkic** (bez zmian w grze): [`ANALIZA_11_Farma_Zagroda.md`](ANALIZA_11_Farma_Zagroda.md).
 - Propozycja kolejności: w etapie 4 najpierw Kuchnia + Zagroda, potem Pralnia; pełna analiza razem z Analizą 10.
 
 **2026-12-06 (Sowia Farma — poprawki: „Fruuu” w skrzyni i okno skrzynki sprzedaży):**
@@ -1596,3 +1610,4 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 | 6.4 | **Sowia Farma — Las za farmą** (dziś zamknięty bramą: „Wujek Roman prosił, żeby na razie tam nie chodzić”): w przyszłości obszar przygód, np. przeganianie chochlików Pracu Pracu, zbieranie grzybów.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Analiza 8, rozdz. 10.5               | do decyzji                       |
 | 6.5 | **Sowia Farma w wersji demo** — na samym końcu (decyzja F9c).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Analiza 8                            | na końcu                         |
 | 6.6 | **Nowsza wersja Playwrighta** i powrót testów w GitHubie na najnowszy system (dziś `ubuntu-24.04`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | punkt 4.5                            | kiedyś                           |
+| 6.7 | **Sowia Farma — decyzje etapu 4** (Analiza 10, rozdz. 12 — 16 decyzji; Analiza 11, rozdz. 12 — 10 decyzji): przyjęte według moich rekomendacji, prace idą; zmiana którejś — poprawię.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Analizy 10 i 11                      | gdy zechcesz                     |

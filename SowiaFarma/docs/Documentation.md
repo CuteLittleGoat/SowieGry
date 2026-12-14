@@ -1400,7 +1400,7 @@ item, recent}`.
     `actOnArea` (przedmiot z paska: nawóz / urządzenie; ręczne narzędzie; automatyczne), drzwi → `enterScene`,
     studnia i beczka → `refill`, drogowskaz → miasteczko, we wnętrzu: miejsce do spania → „Kończysz
     dzień?”, skrzynia → `sheets.chest()`, telewizor → prognoza, drzwi na dole → `leaveScene()`, kuchenka i stół →
-    „Kuchnia czeka na przepisy od mieszkańców Sowiogrodu…” (gotowanie — etap 4, szkic w `Analizy/ANALIZA_10_szkic_Farma_Pralnia_i_kuchnia.md`), fotel → „Ulubiony fotel Wujka Romana…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
+    „Kuchnia czeka na przepisy od mieszkańców Sowiogrodu…” (gotowanie — etap 4, `Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`), fotel → „Ulubiony fotel Wujka Romana…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
     okno `sheets.shipBox()` (od 2026-12-06; gdy w plecaku nie ma plonów, a skrzynka jest pusta — komunikat „Nie masz
     plonów do odłożenia.”; rozdz. 9o), kompostownik → kompost, brama → „Wujek Roman prosił…”.
   - **Przeciąganie**: start → przelot na pierwszy kafelek, każdy nowy kafelek pod palcem → `enqueue`; czynność ustala
