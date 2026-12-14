@@ -99,10 +99,10 @@ test("Kuchnia KU2: list z Zeszytem, kuchenka w domu, gotowanie z plecaka i skrzy
   await sheet.locator("[data-best-first]").click();
   await expect(sheet.locator("[data-best-first]")).toHaveAttribute("data-best-first", "0");
   expect((await farm(page, () => window.SowiaFarma.state())).prefs.bestFirst).toBe(false);
-  // Książka kucharska: 28 przepisów, 2 znane, nieznane z podpowiedzią „skąd”.
+  // Książka kucharska: 41 przepisów (od Z3 — także dania z Zagrody), 2 znane, nieznane z podpowiedzią „skąd”.
   await sheet.locator("[data-cookbook]").click();
   await expect(sheet.getByRole("heading", { name: "Książka kucharska" })).toBeVisible();
-  await expect(sheet.locator("[data-book]")).toHaveCount(28);
+  await expect(sheet.locator("[data-book]")).toHaveCount(41);
   await expect(sheet.locator('[data-known="1"]')).toHaveCount(2);
   await expect(sheet.locator('[data-book="barszcz"]')).toContainText("Klementyna (Kozi Sklepik) · 400 Dziupaków");
   await sheet.getByRole("button", { name: "Wróć do kuchni" }).click();

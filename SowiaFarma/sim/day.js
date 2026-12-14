@@ -21,7 +21,7 @@ import { coords, indexAt, penAsleep, syncAreas, tilesOf } from "./areas.js";
 import { countOf, deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
-import { grantNotebook } from "./kitchen.js";
+import { familyRecipes, grantNotebook } from "./kitchen.js";
 import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
@@ -187,6 +187,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
   if (decay) events.push(decay);
   // Etap 3 (P4a): listy od przyjaciół za 2 / 4 / 6 kwiatków (prezent, zniżka, prośby), potem prośba na tablicy.
   events.push(...friendLetters(state));
+  // Etap 4 (Z3): rodzinne przepisy kózek za 4 kwiatki, gdy stoi Zagroda (także z zaległością).
+  events.push(...familyRecipes(state));
   // Etap 3 (P4b): odwiedziny przyjaciół z 8 kwiatkami (ich dzień tygodnia) — pomoc rano, gość stoi przy ścieżce.
   if (!first) events.push(...farmVisits(state));
   // Etap 3 (P4b-2): kózka-pomocnica od Klementyny zbiera dojrzałe plony z pola do skrzyni w domu.

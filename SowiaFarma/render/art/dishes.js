@@ -1,6 +1,6 @@
 // Sowia Farma — ikony dań z kuchni i składników ze sklepu (etap 4, KU2; Analiza 10, rozdz. 8). Jeden „przepis
 // rysunku”: naczynie (miska, talerz, kubek, słoik, naczynie do zapiekania, szklanka, pucharek, kawałek ciasta, tarta,
-// ciasteczka, garnek, deska, papilotki, stos placków) + kolor zawartości + dodatki (kropki, listki, plasterki, kostki,
+// ciasteczka, garnek, deska, papilotki, stos placków; od Z3 — patelnia, naleśniki, pierogi, babeczki) + kolor zawartości + dodatki (kropki, listki, plasterki, kostki,
 // paski, kleks śmietany, gwiazdki, poświata) + para nad gorącym. Każde danie ma inny zestaw (test i atlas pilnują, żeby
 // dwa dania nie wyglądały tak samo). Styl naklejek Farmy: kontur #3b2f4a, pastelowe kolory, biały błysk.
 //
@@ -435,6 +435,137 @@ function stack(context, look) {
   return { ...s, y: 0.52, ry: 0.06 };
 }
 
+// ---------- Naczynia dań z Zagrody (etap 4, Z3) ----------
+
+/** Patelnia z rączką (jajecznica, omlet): `fold` — złożony omlet (półksiężyc), inaczej grudki jajecznicy. */
+function pan(context, look) {
+  shadow(context, 0.46, 0.86, 0.36, 0.05);
+  const color = look.pan || "#5b4a6b";
+  roundRect(context, 0.74, 0.55, 0.22, 0.07, 0.035, shade(color, 0.15));
+  ell(context, 0.46, 0.64, 0.36, 0.2, color);
+  ell(context, 0.46, 0.62, 0.3, 0.15, shade(color, 0.25), LINE * 0.6);
+  if (look.fold) {
+    // Złożony omlet: półksiężyc, spod brzegu wystaje nadzienie, linia złożenia.
+    ell(context, 0.46, 0.66, 0.27, 0.05, look.filling || "#7cc96a", LINE * 0.6);
+    context.beginPath();
+    context.ellipse(0.46, 0.66, 0.28, 0.17, 0, Math.PI, 0);
+    context.closePath();
+    context.fillStyle = look.fill;
+    context.fill();
+    context.lineWidth = LINE;
+    context.strokeStyle = INK;
+    context.stroke();
+    ell(context, 0.4, 0.58, 0.07, 0.03, shade(look.fill, -0.1), 0);
+    shine(context, 0.32, 0.57, 0.045, 0.02, -0.3, 0.75);
+    return { x: 0.48, y: 0.58, rx: 0.16, ry: 0.06 };
+  }
+  for (const [x, y, rx] of [
+    [0.36, 0.6, 0.1],
+    [0.54, 0.58, 0.11],
+    [0.46, 0.68, 0.12],
+    [0.62, 0.67, 0.08],
+  ]) {
+    ell(context, x, y, rx, rx * 0.6, look.fill, LINE * 0.6);
+    ell(context, x - rx * 0.25, y - rx * 0.15, rx * 0.35, rx * 0.2, shade(look.fill, 0.4), 0);
+  }
+  return { x: 0.48, y: 0.62, rx: 0.2, ry: 0.07 };
+}
+
+/** Dwa zwinięte naleśniki na talerzu: rulony z nadzieniem (`filling`) widocznym z boku. */
+function rolls(context, look) {
+  const s = plate(context, look);
+  for (const y of [0.56, 0.66]) {
+    roundRect(context, 0.2, y - 0.06, 0.56, 0.12, 0.06, look.fill);
+    stroke(
+      context,
+      [
+        [0.3, y - 0.05],
+        [0.33, y + 0.05],
+      ],
+      shade(look.fill, -0.15),
+      0.012,
+    );
+    ell(context, 0.74, y, 0.045, 0.06, shade(look.fill, -0.08), LINE * 0.7);
+    ell(context, 0.74, y, 0.026, 0.037, look.filling || "#ff6b8a", 0);
+  }
+  shine(context, 0.3, 0.52, 0.06, 0.015, 0, 0.6);
+  return { ...s, y: 0.55, ry: 0.06 };
+}
+
+/** Trzy pierogi (półksiężyce z falbanką i przypieczonym brzuszkiem) na talerzu. */
+function dumplings(context, look) {
+  const s = plate(context, look);
+  for (const [x, y] of [
+    [0.32, 0.74],
+    [0.66, 0.74],
+    [0.49, 0.62],
+  ]) {
+    context.beginPath();
+    context.ellipse(x, y, 0.17, 0.14, 0, Math.PI, 0);
+    context.closePath();
+    context.fillStyle = look.fill;
+    context.fill();
+    context.lineWidth = LINE;
+    context.strokeStyle = INK;
+    context.stroke();
+    // Przypieczony brzuszek i falbanka — zaciśnięty brzeg.
+    ell(context, x + 0.02, y - 0.05, 0.08, 0.035, shade(look.fill, -0.12), 0);
+    for (let index = 1; index < 8; index += 1) {
+      const angle = Math.PI + (index * Math.PI) / 8;
+      ell(
+        context,
+        x + Math.cos(angle) * 0.17,
+        y + Math.sin(angle) * 0.14,
+        0.02,
+        0.016,
+        shade(look.fill, 0.25),
+        LINE * 0.5,
+      );
+    }
+    shine(context, x - 0.07, y - 0.06, 0.03, 0.014, -0.3, 0.75);
+  }
+  return { x: 0.49, y: 0.6, rx: 0.2, ry: 0.06 };
+}
+
+/** Dwie babeczki w papilotkach w paski (`paper`) z kopułką ciasta. */
+function muffins(context, look) {
+  shadow(context, 0.5, 0.88, 0.38, 0.05);
+  const paper = look.paper || "#ff8f8f";
+  for (const x of [0.32, 0.68]) {
+    poly(
+      context,
+      [
+        [x - 0.16, 0.56],
+        [x + 0.16, 0.56],
+        [x + 0.12, 0.86],
+        [x - 0.12, 0.86],
+      ],
+      paper,
+      LINE * 0.8,
+    );
+    for (const dx of [-0.08, 0, 0.08])
+      stroke(
+        context,
+        [
+          [x + dx * 1.1, 0.58],
+          [x + dx * 0.85, 0.84],
+        ],
+        shade(paper, 0.45),
+        0.018,
+      );
+    context.beginPath();
+    context.ellipse(x, 0.56, 0.18, 0.15, 0, Math.PI, 0);
+    context.closePath();
+    context.fillStyle = look.fill;
+    context.fill();
+    context.lineWidth = LINE * 0.8;
+    context.strokeStyle = INK;
+    context.stroke();
+    shine(context, x - 0.07, 0.48, 0.035, 0.02, -0.4, 0.7);
+  }
+  return { x: 0.5, y: 0.5, rx: 0.3, ry: 0.06 };
+}
+
 const VESSELS = Object.freeze({
   bowl,
   plate,
@@ -450,6 +581,11 @@ const VESSELS = Object.freeze({
   board,
   cups,
   stack,
+  // Z3:
+  pan,
+  rolls,
+  dumplings,
+  muffins,
 });
 
 // ---------- Wygląd każdego dania ----------
@@ -945,6 +1081,295 @@ export const DISH_LOOKS = Object.freeze({
         r: 0.03,
       },
       { kind: "stars", color: "#ffffff", at: [[0.6, -0.6]], r: 0.018 },
+    ],
+  },
+  // ---------- Dania z Zagrody (etap 4, Z3) ----------
+  nalesniki: {
+    vessel: "rolls",
+    fill: "#f8dfa0",
+    filling: "#ff6b8a",
+    plate: "#e9f6ff",
+    food: [
+      { kind: "drizzle", color: "#ff8fab", at: [[0, -0.9]], r: 0.035 },
+      {
+        kind: "dots",
+        color: "#ffffff",
+        at: [
+          [-0.6, -0.6],
+          [0.5, -0.3],
+          [-0.1, 0.9],
+        ],
+        r: 0.012,
+      },
+    ],
+  },
+  pierogiZSerem: {
+    vessel: "dumplings",
+    fill: "#fbe0a8",
+    plate: "#d9f2e6",
+    hot: true,
+    food: [
+      {
+        kind: "cubes",
+        color: "#f4c542",
+        at: [
+          [-0.5, 0.4],
+          [0.4, 0.5],
+          [0, 1.4],
+        ],
+        r: 0.02,
+      },
+      {
+        kind: "leaf",
+        color: "#7cc96a",
+        at: [
+          [0.6, -0.4],
+          [-0.7, -0.3],
+        ],
+        r: 0.018,
+      },
+    ],
+  },
+  jajecznicaZBoczkiem: {
+    vessel: "pan",
+    fill: "#ffe066",
+    hot: true,
+    food: [
+      {
+        kind: "shreds",
+        color: "#ff8fa3",
+        at: [
+          [-0.5, -0.2],
+          [0.45, 0.3],
+        ],
+        r: 0.05,
+      },
+      {
+        kind: "dots",
+        color: "#3fae6a",
+        at: [
+          [0, -0.4],
+          [0.2, 0.6],
+          [-0.3, 0.7],
+        ],
+        r: 0.014,
+      },
+    ],
+  },
+  zapiekankaZSerem: {
+    vessel: "tray",
+    fill: "#ffd166",
+    dish: "#7fb8e6",
+    hot: true,
+    food: [
+      {
+        kind: "cubes",
+        color: "#ff9fb2",
+        at: [
+          [-0.6, -0.2],
+          [0.1, 0.4],
+          [0.6, -0.3],
+        ],
+        r: 0.025,
+      },
+      {
+        kind: "slices",
+        color: "#e8b25a",
+        at: [
+          [-0.2, -0.5],
+          [0.4, 0.6],
+        ],
+        r: 0.035,
+      },
+    ],
+  },
+  budynWaniliowy: {
+    vessel: "goblet",
+    fill: "#ffe9a8",
+    food: [
+      { kind: "dollop", at: [[0, -0.3]], r: 0.045 },
+      {
+        kind: "dots",
+        color: "#6b4a3a",
+        at: [
+          [-0.5, 0.2],
+          [0.45, 0.3],
+          [-0.2, 0.6],
+          [0.6, -0.2],
+        ],
+        r: 0.009,
+      },
+      { kind: "stars", color: "#fff3a8", at: [[0.2, -2.6]], r: 0.03 },
+    ],
+  },
+  biszkoptKaczy: {
+    vessel: "slice",
+    fill: "#ffe27a",
+    layers: ["#ffe27a", "#fff6e3", "#ffd84d"],
+    top: "#ffffff",
+    food: [
+      {
+        kind: "dots",
+        color: "#ffb347",
+        at: [
+          [-0.6, 0],
+          [0.2, -0.2],
+          [0.8, 0.3],
+        ],
+        r: 0.018,
+      },
+      { kind: "leaf", color: "#ffe066", at: [[0, -1.2]], r: 0.02, angle: 0.4 },
+    ],
+  },
+  kakaoNaDobranoc: {
+    vessel: "mug",
+    mug: "#6f8fb8",
+    fill: "#8a5a3c",
+    dots: [
+      [0.32, 0.52],
+      [0.52, 0.66],
+      [0.6, 0.48],
+    ],
+    hot: true,
+    food: [
+      {
+        kind: "dollop",
+        color: "#ffffff",
+        at: [
+          [-0.4, 0],
+          [0.35, 0.1],
+        ],
+        r: 0.025,
+      },
+      { kind: "stars", color: "#fff3a8", at: [[-1.5, -3.4]], r: 0.035 },
+    ],
+  },
+  kanapkiGornika: {
+    vessel: "board",
+    fill: "#f3d9a4",
+    crust: "#b9773f",
+    food: [
+      {
+        kind: "slices",
+        color: "#fff1cf",
+        inner: "#ffffff",
+        at: [
+          [-0.7, -0.6],
+          [0.6, -0.6],
+        ],
+        r: 0.045,
+      },
+      {
+        kind: "shreds",
+        color: "#ff8fa3",
+        at: [
+          [-0.6, 0.4],
+          [0.65, 0.4],
+        ],
+        r: 0.045,
+      },
+    ],
+  },
+  skocznePlacuszki: {
+    vessel: "stack",
+    fill: "#f5c46a",
+    plate: "#fff0f5",
+    food: [
+      {
+        kind: "drizzle",
+        color: "#ffb000",
+        at: [
+          [0, -0.2],
+          [0, 1.2],
+        ],
+        r: 0.03,
+      },
+      { kind: "dollop", color: "#fff6e3", at: [[0, -0.6]], r: 0.03 },
+    ],
+  },
+  tarczowaTarta: {
+    vessel: "pie",
+    fill: "#8fce6a",
+    crust: "#e0a24a",
+    hot: true,
+    food: [
+      {
+        kind: "slices",
+        color: "#fff1cf",
+        inner: "#ffe27a",
+        at: [
+          [-0.5, -0.2],
+          [0.3, 0.3],
+          [-0.2, 0.6],
+        ],
+        r: 0.035,
+      },
+      { kind: "leaf", color: "#3fae6a", at: [[0.4, -0.5]], r: 0.02 },
+    ],
+  },
+  magnesoweMuffinki: {
+    vessel: "muffins",
+    fill: "#b9a7e8",
+    paper: "#e8465a",
+    food: [
+      {
+        kind: "dots",
+        color: "#5b6fd6",
+        at: [
+          [-0.6, 0],
+          [-0.45, 0.6],
+          [0.5, 0.1],
+          [0.65, 0.7],
+        ],
+        r: 0.022,
+      },
+      {
+        kind: "stars",
+        color: "#ffffff",
+        at: [
+          [-0.55, -1.5],
+          [0.55, -1.5],
+        ],
+        r: 0.022,
+      },
+    ],
+  },
+  turboKoktajl: {
+    vessel: "glass",
+    fill: "#ff9fb2",
+    layer: "#ffd6e0",
+    straw: "#7cc96a",
+    food: [
+      {
+        kind: "dots",
+        color: "#e8465a",
+        at: [
+          [-0.5, 0],
+          [0.3, 0.2],
+        ],
+        r: 0.03,
+      },
+      { kind: "stars", color: "#fff3a8", at: [[-0.9, -4]], r: 0.035 },
+    ],
+  },
+  podwojnyOmlet: {
+    vessel: "pan",
+    pan: "#8f88a3",
+    fold: true,
+    fill: "#ffd84d",
+    filling: "#e8465a",
+    food: [
+      {
+        kind: "cubes",
+        color: "#e8465a",
+        at: [
+          [-0.5, 0],
+          [0.1, -0.3],
+          [0.6, 0.1],
+        ],
+        r: 0.02,
+      },
+      { kind: "leaf", color: "#7cc96a", at: [[-0.1, 0.4]], r: 0.02 },
     ],
   },
 });

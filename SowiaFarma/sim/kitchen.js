@@ -6,10 +6,10 @@
 // z nowszej wersji zostają), `state.prefs.bestFirst` (przełącznik „Najlepsze składniki”, domyślnie włączony),
 // `state.stats.cooked`; dania w plecaku i skrzyni jako `danie:<przepis>[:2|:3]`.
 import { itemInfo, hasQuality } from "../data/items.js";
-import { KITCHEN_DOM_LEVEL, RECIPES, START_RECIPES, dishKey, recipeById } from "../data/recipes.js";
+import { FAMILY_RECIPES, KITCHEN_DOM_LEVEL, RECIPES, START_RECIPES, dishKey, recipeById } from "../data/recipes.js";
 import { countOf, deliver, takeFrom } from "./bag.js";
 import { shopOpen } from "./economy.js";
-import { discounted, shopDiscount } from "./friends.js";
+import { bestFlowersOf, discounted, shopDiscount } from "./friends.js";
 import { visitorOn } from "./visitors.js";
 
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
@@ -70,6 +70,27 @@ export function grantNotebook(state) {
   const fresh = START_RECIPES.filter((id) => !kitchen.recipes.includes(id));
   kitchen.recipes.push(...fresh);
   return fresh;
+}
+
+/** Czy na farmie stoi Zagroda (etap 4, Z3) — wtedy w sklepach są przepisy na dania z Zagrody. */
+export const penBuilt = (state) => (state.levels?.zagroda || 0) > 0;
+
+/** Czy przepis jest już w ofercie: dania z Zagrody (`zagroda`) dopiero, gdy Zagroda stoi. */
+export const recipeOffered = (state, entry) => !entry?.zagroda || penBuilt(state);
+
+/**
+ * Rano (sim/day.js, Z3): rodzinne przepisy kózek — list od kózki, gdy w domu jest Kuchnia, na farmie stoi Zagroda,
+ * a najlepsza przyjaźń z kózką ma co najmniej `flowers` kwiatków (także „z zaległością” — kwiatki zebrane wcześniej).
+ * Każdy przepis raz (znany przepis — bez listu). → zdarzenia { type: "familyRecipe", id, who } do Poranka.
+ */
+export function familyRecipes(state) {
+  if (!kitchenOpen(state) || !penBuilt(state)) return [];
+  const events = [];
+  for (const family of FAMILY_RECIPES) {
+    if (bestFlowersOf(state, family.who) < family.flowers || !learnRecipe(state, family.id)) continue;
+    events.push({ type: "familyRecipe", id: family.id, who: family.who });
+  }
+  return events;
 }
 
 /** Nauka przepisu bez płacenia (Zeszyt, nagroda za przyjaźń). → true, gdy nowy. */
@@ -223,13 +244,14 @@ export const dishesCooked = (state) =>
 // ---------- Przepisy w sklepach i na kramach ----------
 
 /**
- * Przepisy w sklepie mieszkańca (gdy sklep otwarty i w domu jest Kuchnia): [{ key: "przepis:<id>", id, name, price,
- * full?, known }]. Zniżka przyjaciela w jego sklepie (P4a) działa także na przepisy.
+ * Przepisy w sklepie mieszkańca (gdy sklep otwarty i w domu jest Kuchnia; dania z Zagrody — gdy Zagroda stoi):
+ * [{ key: "przepis:<id>", id, name, price, full?, known }]. Zniżka przyjaciela w jego sklepie (P4a) działa także
+ * na przepisy.
  */
 export function recipeOffers(state, shopId) {
   if (!kitchenOpen(state) || !shopOpen(state, shopId)) return [];
   const discount = shopDiscount(state, shopId);
-  return RECIPES.filter((entry) => entry.from.shop === shopId).map((entry) => {
+  return RECIPES.filter((entry) => entry.from.shop === shopId && recipeOffered(state, entry)).map((entry) => {
     const price = discounted(entry.from.price, discount);
     return {
       key: `przepis:${entry.id}`,

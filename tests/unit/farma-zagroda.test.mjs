@@ -3,7 +3,8 @@
 // dni, sen zimą bez ciepłej wiaty, korytko, pogłaskanie i jakość składnika, kłębek wełny, ulepszenie w Stolarni
 // (ukryte do etapu Z2), sadzonki u Klementyny, składniki w plecaku i na targu (nie w „Sprzedaj wszystkie plony”),
 // zapis z normalizacją. Etap Z2: Zagroda na mapie farmy (miejsca, tabliczka, korytko, drzewka obok), oferta Stolarni,
-// teksty (arkusz Zagrody, opis kafelka, Poranek).
+// teksty (arkusz Zagrody, opis kafelka, Poranek). Etap Z3: 13 przepisów z Zagrody (dwa bonusy), przepisy w sklepach
+// dopiero przy Zagrodzie, rodzinne przepisy kózek za 4 kwiatki (z zaległością), ulubione składniki i dania, wełna.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AREAS, GAME_SOUNDS, PEN, REASONS, SEASON_DAYS } from "../../SowiaFarma/config.js";
@@ -48,6 +49,20 @@ import { morningLines, tileInfo } from "../../SowiaFarma/ui/texts.js";
 import { penCostText, penTileText } from "../../SowiaFarma/ui/pen.js";
 import { areaTileWorld, spotAt, standTile, walkable } from "../../SowiaFarma/world/tilemap.js";
 import { createRng } from "../../shared/engine/rng.js";
+import { FRIENDS, PETALS_PER_FLOWER } from "../../SowiaFarma/data/friends.js";
+import {
+  FAMILY_FLOWERS,
+  FAMILY_RECIPES,
+  RECIPES,
+  RECIPE_GROUPS,
+  dishKey,
+  recipeById,
+} from "../../SowiaFarma/data/recipes.js";
+import { advanceDay } from "../../SowiaFarma/sim/day.js";
+import { befriend, giftPetals, giftable, reactionOf, rewardsDue } from "../../SowiaFarma/sim/friends.js";
+import { buyRecipe, cook, familyRecipes, knowsRecipe, recipeOffers } from "../../SowiaFarma/sim/kitchen.js";
+import { mealBoosts } from "../../SowiaFarma/sim/mine.js";
+import { friendLetterCards } from "../../SowiaFarma/ui/texts.js";
 
 const ANIMALS = ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"];
 const WINTER = SEASON_DAYS * 3 + 1;
@@ -576,4 +591,151 @@ test("Z2 Stolarnia i teksty: oferta Zagrody, arkusz („Tu będzie zagroda”, s
   // Głosy roślinek i pogłaskanie w dźwiękach Farmy (wczytywane od startu).
   for (const name of ["glaskanie", "muu", "koko", "chrumkanie", "bee", "kwa"])
     assert.ok(GAME_SOUNDS.includes(name), name);
+});
+
+test("Z3 katalog: 13 dań z Zagrody z dwoma bonusami — 8 w sklepach, 5 rodzinnych przepisów kózek, ikony", async () => {
+  const pen = RECIPES.filter((entry) => entry.zagroda);
+  assert.equal(pen.length, 13);
+  assert.equal(RECIPE_GROUPS.zagroda, "Dania z Zagrody");
+  for (const entry of pen) {
+    assert.equal(entry.group, "zagroda", entry.id);
+    assert.equal(entry.effects.length, 2, entry.id);
+    // Każde danie ma choć jeden składnik z Zagrody.
+    assert.ok(
+      Object.keys(entry.items).some((selector) => ANIMALS.includes(selector.slice(5))),
+      entry.id,
+    );
+  }
+  assert.deepEqual(
+    pen.filter((entry) => entry.from.shop).map((entry) => [entry.id, entry.from.shop, entry.from.price]),
+    [
+      ["nalesniki", "kozy", 600],
+      ["pierogiZSerem", "kozy", 800],
+      ["jajecznicaZBoczkiem", "stolarnia", 700],
+      ["zapiekankaZSerem", "stolarnia", 900],
+      ["budynWaniliowy", "gniazdko", 800],
+      ["biszkoptKaczy", "gniazdko", 1000],
+      ["kakaoNaDobranoc", "kwiaciarnia", 700],
+      ["kanapkiGornika", "kuznia", 900],
+    ],
+  );
+  assert.equal(FAMILY_FLOWERS, 4);
+  assert.deepEqual(
+    FAMILY_RECIPES.map((entry) => [entry.who, entry.id, entry.flowers]),
+    [
+      ["sprezynka", "skocznePlacuszki", 4],
+      ["tarcza", "tarczowaTarta", 4],
+      ["magnes", "magnesoweMuffinki", 4],
+      ["turbo", "turboKoktajl", 4],
+      ["podwajaczka", "podwojnyOmlet", 4],
+    ],
+  );
+  assert.deepEqual(recipeById("nalesniki").effects, ["hp", "speed"]);
+  assert.deepEqual(
+    pen.filter((entry) => entry.oven).map((entry) => entry.id),
+    ["zapiekankaZSerem", "biszkoptKaczy", "tarczowaTarta", "magnesoweMuffinki"],
+  );
+  // Książka kucharska: skąd wziąć przepis z Zagrody.
+  const { recipeSource } = await import("../../SowiaFarma/ui/kitchen.js");
+  const farm = withPen(0);
+  assert.equal(
+    recipeSource(recipeById("nalesniki"), farm),
+    "Klementyna (Kozi Sklepik) · 600 Dziupaków · gdy stoi Zagroda",
+  );
+  farm.levels.zagroda = 1;
+  assert.equal(recipeSource(recipeById("nalesniki"), farm), "Klementyna (Kozi Sklepik) · 600 Dziupaków");
+  assert.equal(
+    recipeSource(recipeById("skocznePlacuszki")),
+    "Rodzinny przepis Sprężynki — list za 4 kwiatki przyjaźni, gdy stoi Zagroda",
+  );
+});
+
+test("Z3 przepisy w sklepie dopiero przy Zagrodzie; naleśniki z mlekiem i jajkami — dwa bonusy w Koszyku", () => {
+  const state = withPen(0);
+  state.money = 5000;
+  assert.ok(!recipeOffers(state, "kozy").some((offer) => offer.id === "nalesniki"));
+  assert.equal(buyRecipe(state, "kozy", "nalesniki").reason, "zablokowane");
+  state.levels.zagroda = 1;
+  assert.deepEqual(
+    recipeOffers(state, "kozy")
+      .filter((offer) => recipeById(offer.id).zagroda)
+      .map((offer) => offer.id),
+    ["nalesniki", "pierogiZSerem"],
+  );
+  assert.deepEqual(buyRecipe(state, "kozy", "nalesniki"), { ok: true, id: "nalesniki", price: 600 });
+  // Gotowanie: mleko ★★★, 2 jajka ★★ → (3 + 2 + 2) / 3 = 2,33 → ★★ (mąka się nie liczy).
+  state.bag = { "plon:krowka:3": 1, "plon:kurka:2": 2, "kuchnia:maka": 1 };
+  const result = cook(state, "nalesniki");
+  assert.equal(result.ok, true);
+  assert.equal(state.bag[dishKey("nalesniki", 2)], 1);
+  const boosts = mealBoosts(dishKey("nalesniki", 2));
+  assert.equal(boosts.hp, 1);
+  assert.equal(boosts.speed, 0.1);
+  assert.equal(boosts.damage, 0);
+});
+
+test("Z3 rodzinne przepisy kózek: list za 4 kwiatki, gdy stoi Zagroda — także z zaległością, raz", () => {
+  const state = withPen(0);
+  state.kitchen.recipes = [];
+  befriend(state, "sprezynka", 4 * PETALS_PER_FLOWER);
+  befriend(state, "turbo", 3 * PETALS_PER_FLOWER);
+  // Nagroda za 4 kwiatki (nawóz) przyszła już wcześniej — rodzinny przepis to osobny list.
+  state.friends.sprezynka.got = ["sprezynka:2", "sprezynka:4"];
+  assert.ok(!rewardsDue(state).some((due) => due.who === "sprezynka"));
+  assert.deepEqual(familyRecipes(state), [], "bez Zagrody — czeka");
+  state.levels.dom = 1;
+  state.levels.zagroda = 1;
+  assert.deepEqual(familyRecipes(state), [], "bez Kuchni — czeka");
+  state.levels.dom = 2;
+  assert.deepEqual(familyRecipes(state), [{ type: "familyRecipe", id: "skocznePlacuszki", who: "sprezynka" }]);
+  assert.ok(knowsRecipe(state, "skocznePlacuszki"));
+  assert.ok(!knowsRecipe(state, "turboKoktajl"), "Turbo ma 3 kwiatki");
+  assert.deepEqual(familyRecipes(state), [], "raz");
+  // Spadek przyjaźni nie zabiera przepisu; liczy się najlepszy wynik.
+  befriend(state, "turbo", PETALS_PER_FLOWER);
+  state.friends.turbo.petals -= 2;
+  assert.deepEqual(
+    familyRecipes(state).map((event) => event.id),
+    ["turboKoktajl"],
+  );
+  // Rano po nocy, w której Bartek skończył Zagrodę: list w Poranku (karta bez listka).
+  const fresh = withPen(0);
+  fresh.kitchen.recipes = [];
+  befriend(fresh, "podwajaczka", 5 * PETALS_PER_FLOWER);
+  fresh.friends.podwajaczka.got = ["podwajaczka:2", "podwajaczka:4"];
+  fresh.pending = [{ id: "zagroda", level: 1 }];
+  const { state: next, events } = advanceDay(fresh);
+  assert.equal(next.levels.zagroda, 1);
+  const event = events.find((item) => item.type === "familyRecipe");
+  assert.deepEqual(event, { type: "familyRecipe", id: "podwojnyOmlet", who: "podwajaczka" });
+  assert.ok(knowsRecipe(next, "podwojnyOmlet"));
+  const [card] = friendLetterCards([event]);
+  assert.equal(card.title, "List od Podwajaczki");
+  assert.equal(card.sign, "— Podwajaczka");
+  assert.equal(card.gift, "W kopercie: rodzinny przepis — Podwójny omlet (już w Książce kucharskiej).");
+  assert.match(card.gain, /ulubione danie Podwajaczki/);
+  assert.equal(card.leaf, "");
+  assert.match(card.text, /omlet/i);
+});
+
+test("Z3 ulubione: składniki z Zagrody u mieszkańców, dania kózek, kłębek wełny w prezencie", () => {
+  assert.equal(reactionOf("ola", "plon:krowka:2"), "loved");
+  assert.equal(reactionOf("bartek", "plon:kurka"), "loved");
+  assert.equal(reactionOf("bartek", "grzyb:kurka"), "neutral", "grzyb kurka to nie jajko");
+  assert.equal(reactionOf("bogna", "plon:swinka"), "loved");
+  assert.equal(reactionOf("klementyna", "plon:owieczka:3"), "loved");
+  assert.equal(reactionOf("henio", "plon:kaczuszka"), "loved");
+  for (const family of FAMILY_RECIPES) {
+    assert.equal(reactionOf(family.who, dishKey(family.id, 3)), "loved", family.who);
+    assert.ok(FRIENDS[family.who].loved.includes(`danie:${family.id}`));
+  }
+  // Dania z Zagrody u innych — lubiane (każde danie), składniki z Zagrody — zwykłe.
+  assert.equal(reactionOf("pola", "danie:nalesniki"), "liked");
+  assert.equal(reactionOf("pola", "plon:krowka"), "neutral");
+  assert.equal(reactionOf("sprezynka", "plon:krowka"), "neutral", "składnik z Zagrody to nie warzywo");
+  // Kłębek wełny: można dać w prezencie, Ola lubi.
+  assert.equal(giftable("welna"), true);
+  assert.equal(reactionOf("ola", "welna"), "liked");
+  assert.equal(giftPetals("ola", "welna"), 2);
+  assert.equal(giftPetals("ola", "plon:krowka:3"), 4, "ulubione ★★★ — +3 i +1 za jakość");
 });

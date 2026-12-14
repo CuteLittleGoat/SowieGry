@@ -289,7 +289,7 @@ export function createSheets(ctx) {
     // (etap 3, P4a) — rysowane ikonki SVG.
     const senders = new Map();
     for (const event of events)
-      if (event.type === "friendLetter" && FRIENDS[event.who])
+      if (["friendLetter", "familyRecipe"].includes(event.type) && FRIENDS[event.who])
         senders.set(event.who, (senders.get(event.who) || 0) + 1);
     for (const [who, count] of senders) {
       const item = el("li", "farma-friend-letter-line");

@@ -5,6 +5,7 @@
 // (czyste funkcje z sim/kitchen.js), po nim karta podskakuje z parą nad ikoną. „Książka kucharska”: wszystkie przepisy
 // — znane z „Znasz”, nieznane wyszarzone z podpowiedzią, skąd je wziąć.
 import { dziupaki, plural, reasonText } from "../config.js";
+import { FRIEND_GENITIVE } from "../data/friends.js";
 import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
 import { MEAL_EFFECTS, RECIPES, RECIPE_GROUPS, dishKey, mealEffectsText } from "../data/recipes.js";
@@ -22,6 +23,7 @@ import {
   knowsRecipe,
   kramRecipeOffer,
   needsOven,
+  penBuilt,
   planCook,
   recipeOffers,
 } from "../sim/kitchen.js";
@@ -52,16 +54,22 @@ export function ingredientName(selector) {
   return itemInfo(selector).name;
 }
 
-/** Skąd wziąć przepis — do Książki kucharskiej: „Zeszyt Wujka Romana”, „U Klementyny · 300 Dziupaków”. */
-export function recipeSource(entry) {
+/**
+ * Skąd wziąć przepis — do Książki kucharskiej: „Zeszyt Wujka Romana”, „Klementyna (Kozi Sklepik) · 300 Dziupaków”.
+ * Dania z Zagrody (Z3), gdy Zagrody jeszcze nie ma (`state` podany) — dopisek „· gdy stoi Zagroda”; rodzinne
+ * przepisy kózek — „Rodzinny przepis Sprężynki — list za 4 kwiatki przyjaźni, gdy stoi Zagroda”.
+ */
+export function recipeSource(entry, state = null) {
   const from = entry.from || {};
+  const pen = entry.zagroda && state && !penBuilt(state) ? " · gdy stoi Zagroda" : "";
   if (from.start) return "Zeszyt Wujka Romana";
   if (from.shop) {
     const shop = SHOPS[from.shop];
-    return `${shop ? `${shop.npc} (${shop.name})` : from.shop} · ${dziupaki(from.price)}`;
+    return `${shop ? `${shop.npc} (${shop.name})` : from.shop} · ${dziupaki(from.price)}${pen}`;
   }
   if (from.visitor) return `Na kramie: ${VISITORS[from.visitor]?.name || from.visitor} · ${dziupaki(from.price)}`;
-  if (from.friend) return "Nagroda za przyjaźń";
+  if (from.friend)
+    return `Rodzinny przepis ${FRIEND_GENITIVE[from.friend] || from.friend} — list za ${from.flowers} ${plural(from.flowers, ["kwiatek", "kwiatki", "kwiatków"])} przyjaźni, gdy stoi Zagroda`;
   return "";
 }
 
@@ -226,7 +234,7 @@ export function createKitchenSheets(ctx) {
       el(
         "p",
         "farma-note",
-        `Znasz ${knownCount} ${plural(knownCount, ["przepis", "przepisy", "przepisów"])} z ${RECIPES.length}. Przepisy sprzedają mieszkańcy Sowiogrodu i goście na kramach.`,
+        `Znasz ${knownCount} ${plural(knownCount, ["przepis", "przepisy", "przepisów"])} z ${RECIPES.length}. Przepisy sprzedają mieszkańcy Sowiogrodu i goście na kramach, a kózki przysyłają rodzinne przepisy.`,
       ),
     );
     const list = el("ul", "farma-items");
@@ -249,7 +257,7 @@ export function createKitchenSheets(ctx) {
             "farma-price",
             known
               ? `Znasz · ${entry.effects.map((effect) => MEAL_EFFECTS[effect].name).join(", ")}${needsOven(state, entry) ? " · potrzebny piekarnik" : ""}`
-              : recipeSource(entry),
+              : recipeSource(entry, state),
           ),
         );
         item.append(picture(ctx.items.canvasFor(dishKey(entry.id), 40 * ratio())), text);

@@ -141,6 +141,8 @@ export const GIFT_KINDS = Object.freeze([
   "miod",
   // Etap 4 (KU1): dania z kuchni.
   "danie",
+  // Etap 4 (Z3): kłębek wełny z Wełnianki-owieczki (składniki z Zagrody to plony — rodzaj "plon").
+  "welna",
 ]);
 // Dla wszystkich (gdy rzeczy nie ma na liście osoby): trufla, miód (P5b-1) i każde danie z kuchni (etap 4, KU1) —
 // lubiane, gołębie piórko — nielubiane. Ulubione danie każdej osoby jest na jej liście `loved`.
@@ -219,7 +221,15 @@ const RESIDENTS = Object.freeze({
     shop: "kozy",
     place: "Kozi Sklepik",
     birthday: Object.freeze({ season: "lato", day: 7 }),
-    loved: Object.freeze(["sadzonka:koziLisc", "plon:salata", "plon:jarmuz", "plon:kozirozek", "danie:zupaDyniowa"]),
+    // Z3: serek owczy z Wełnianki-owieczki.
+    loved: Object.freeze([
+      "sadzonka:koziLisc",
+      "plon:salata",
+      "plon:jarmuz",
+      "plon:kozirozek",
+      "danie:zupaDyniowa",
+      "plon:owieczka",
+    ]),
     liked: Object.freeze(["kategoria:warzywo", "plon:truskawka"]),
     disliked: Object.freeze(["sadzonka:kaktus", "plon:chili"]),
     secret: Object.freeze(["plon:koziKalafior"]),
@@ -259,6 +269,8 @@ const RESIDENTS = Object.freeze({
       "plon:humbaczaTykwa",
       "plon:liliaHumbaczka",
       "danie:salatkaOwocowa",
+      // Z3: kacze jajo z Kaczeńczyka.
+      "plon:kaczuszka",
     ]),
     liked: Object.freeze([
       "plon:truskawka",
@@ -340,6 +352,8 @@ const RESIDENTS = Object.freeze({
       "sadzonka:bonsai",
       "sadzonka:grubosz",
       "danie:plackiZiemniaczane",
+      // Z3: jajka z Kurkowego krzaczka.
+      "plon:kurka",
     ]),
     liked: Object.freeze([
       "plon:ziemniak",
@@ -425,8 +439,11 @@ const RESIDENTS = Object.freeze({
       "plon:kakao",
       "plon:sowieOczka",
       "danie:ciasteczkaWaniliowe",
+      // Z3: mleko z Mlecz-krówki.
+      "plon:krowka",
     ]),
-    liked: Object.freeze(["plon:wanilia", "plon:fiolek", "miejsce:ogrod", "las:piorko"]),
+    // Z3: kłębek wełny — do robótek w Gniazdku.
+    liked: Object.freeze(["plon:wanilia", "plon:fiolek", "miejsce:ogrod", "las:piorko", "welna"]),
     disliked: Object.freeze(["plon:czosnek"]),
     hints: Object.freeze([
       "Coś, co świeci w ciemności, byłoby idealną lampką do Gniazdka…",
@@ -460,6 +477,8 @@ const RESIDENTS = Object.freeze({
       "plon:pomidor",
       "plon:ksiezycowaDynia",
       "danie:gulaszGornika",
+      // Z3: boczek z Boczkowca.
+      "plon:swinka",
     ]),
     liked: Object.freeze(["ruda:*", "krysztal:*", "plon:papryka", "plon:chili", "sadzonka:aloes"]),
     disliked: Object.freeze(["plon:salata"]),
@@ -491,7 +510,7 @@ const RESIDENTS = Object.freeze({
     shop: null,
     place: "Ulica Sowiogrodu",
     birthday: Object.freeze({ season: "wiosna", day: 5 }),
-    loved: Object.freeze(["plon:truskawka", "plon:rzodkiewka"]),
+    loved: Object.freeze(["plon:truskawka", "plon:rzodkiewka", "danie:skocznePlacuszki"]),
     liked: GOAT_LIKED,
     disliked: Object.freeze(["plon:dynia"]),
     hints: Object.freeze([
@@ -513,7 +532,7 @@ const RESIDENTS = Object.freeze({
     shop: null,
     place: "Ulica Sowiogrodu",
     birthday: Object.freeze({ season: "jesien", day: 3 }),
-    loved: Object.freeze(["plon:marchew", "plon:kapusta", "plon:teczowaMarchew"]),
+    loved: Object.freeze(["plon:marchew", "plon:kapusta", "plon:teczowaMarchew", "danie:tarczowaTarta"]),
     liked: GOAT_LIKED,
     disliked: Object.freeze(["plon:chili"]),
     hints: Object.freeze([
@@ -536,7 +555,7 @@ const RESIDENTS = Object.freeze({
     shop: null,
     place: "Ulica Sowiogrodu",
     birthday: Object.freeze({ season: "zima", day: 25 }),
-    loved: Object.freeze(["plon:burak", "plon:zurawina"]),
+    loved: Object.freeze(["plon:burak", "plon:zurawina", "danie:magnesoweMuffinki"]),
     liked: GOAT_LIKED,
     disliked: Object.freeze(["plon:czosnek"]),
     hints: Object.freeze(["Czerwone przyciągam! Buraki, żurawiny…", "Jesienią wszystko jest takie czerwone i pyszne."]),
@@ -555,7 +574,7 @@ const RESIDENTS = Object.freeze({
     shop: null,
     place: "Ulica Sowiogrodu",
     birthday: Object.freeze({ season: "lato", day: 14 }),
-    loved: Object.freeze(["plon:groszek", "plon:ogorek", "plon:gwiezdnaFasola"]),
+    loved: Object.freeze(["plon:groszek", "plon:ogorek", "plon:gwiezdnaFasola", "danie:turboKoktajl"]),
     liked: GOAT_LIKED,
     disliked: Object.freeze(["plon:ziemniak"]),
     hints: Object.freeze([
@@ -577,7 +596,7 @@ const RESIDENTS = Object.freeze({
     shop: null,
     place: "Ulica Sowiogrodu",
     birthday: Object.freeze({ season: "jesien", day: 24 }),
-    loved: Object.freeze(["plon:brokul", "plon:kukurydza"]),
+    loved: Object.freeze(["plon:brokul", "plon:kukurydza", "danie:podwojnyOmlet"]),
     liked: GOAT_LIKED,
     disliked: Object.freeze(["plon:papryka"]),
     hints: Object.freeze([

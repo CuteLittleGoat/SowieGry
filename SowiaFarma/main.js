@@ -887,7 +887,9 @@ function useObject(object) {
     friendSheets.talkTo("henio");
   } else if (object.kind === "mailbox") {
     // Listy od Wujka Romana i od przyjaciół (etap 3, P4a) z dzisiejszego Poranka.
-    const letters = (state.report?.events || []).filter((event) => ["letter", "friendLetter"].includes(event.type));
+    const letters = (state.report?.events || []).filter((event) =>
+      ["letter", "friendLetter", "familyRecipe"].includes(event.type),
+    );
     if (letters.length) sheets.morning(state.report.events);
     else toast("Skrzynka na listy jest pusta. Listy od Wujka Romana i od przyjaciół przychodzą rano.");
   } else if (object.kind === "shipbox") {

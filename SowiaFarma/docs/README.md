@@ -712,7 +712,7 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   u Henia przysmaki z portu, u Bogny w Kuźni dania górnicze. Każdy wędrowny gość ma na kramie jeden rzadki przepis.
   Zniżka od przyjaciela działa też na przepisy.
 - **Książka kucharska** (przycisk w oknie „Kuchnia”) pokazuje wszystkie przepisy — także te, których jeszcze nie
-  znasz, z podpowiedzią, u kogo je kupić.
+  znasz, z podpowiedzią, u kogo je kupić. Przepisy na dania z Zagrody — rozdział „Zagroda”, „Dania z Zagrody”.
 - **Piekarnik** zamówisz w **Warsztacie Pójdźki** (3000 Dziupaków i 10 dowolnych warzyw) — rano stoi w Kuchni obok
   kuchenki. Bez niego nie upieczesz chleba, zapiekanek, ciast ani ciasteczek (karta mówi „Potrzebny piekarnik”).
   Stuknięcie piekarnika też otwiera okno „Kuchnia”.
@@ -790,11 +790,40 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   się nie dzieje), dopóki nie postawisz ciepłej wiaty.
 - **Tabliczka „Zagroda”** przy płotku pokazuje każdą roślinkę (za ile dni składnik, czy pogłaskana dziś, jakie są
   szanse na lepszy składnik), wolne miejsca i przycisk **„Pogłaszcz wszystkie”**.
-- Składniki trafiają do plecaka do grupy **„Do kuchni”**. Przepisy z mlekiem, jajkami, boczkiem i serkiem pojawią się
-  w kuchni w najbliższej aktualizacji. Już teraz możesz je sprzedać **Heniowi na targu** (grupa „Z Zagrody”, tanio —
-  bez hitu dnia) albo w skrzynce sprzedaży. „Sprzedaj wszystkie plony” ich nie sprzedaje, żeby zostały na gotowanie.
+- Składniki trafiają do plecaka do grupy **„Do kuchni”** — gotujesz z nich **dania z Zagrody** (niżej). Możesz je też
+  sprzedać **Heniowi na targu** (grupa „Z Zagrody”, tanio — bez hitu dnia) albo w skrzynce sprzedaży. „Sprzedaj
+  wszystkie plony” ich nie sprzedaje, żeby zostały na gotowanie.
 - Przy zbiorze roślinki się odzywają: krówka „muu” z dzwoneczkiem, kurka „ko-ko”, Boczkowiec chrumka, owieczka
   „bee”, a Kaczeńczyk „kwa”.
+- **Prezenty:** składniki z Zagrody to ulubione prezenty kilku mieszkańców — **Ola** kocha mleko, **Bartek** jajka,
+  **Bogna** boczek, **Klementyna** serek owczy, a **Henio** kacze jajo. **Kłębek wełny** też możesz komuś podarować —
+  Ola lubi go do robótek.
+
+### Dania z Zagrody
+
+- Gdy Zagroda stoi, w sklepach Sowiogrodu (lista „Przepisy do kuchni”) pojawiają się **przepisy na dania z Zagrody**.
+  Każde takie danie ma **dwa bonusy** w Koszyku na drogę. W Książce kucharskiej są w grupie **„Dania z Zagrody”**.
+
+| Danie                 | Składniki                                    | Skąd przepis                  | Bonusy na wyprawę      |
+| --------------------- | -------------------------------------------- | ----------------------------- | ---------------------- |
+| Naleśniki             | mleko, 2 jajka, mąka                         | Klementyna (600 Dziupaków)    | Serduszko, Szybkość    |
+| Pierogi z serem       | serek owczy, 2 mąki, cebula                  | Klementyna (800)              | Serduszko, Łupy        |
+| Jajecznica z boczkiem | 3 jajka, boczek                              | Bartek (700)                  | Siła, Serduszko        |
+| Zapiekanka z serem    | serek owczy, 2 ziemniaki, boczek — piekarnik | Bartek (900)                  | Siła, Bogata żyła      |
+| Budyń waniliowy       | 2 mleka, wanilia, cukier                     | Ola (800)                     | Odnowienie, Odpoczynek |
+| Kaczy biszkopt        | 2 kacze jaja, mąka, cukier — piekarnik       | Ola (1000)                    | Skrzynki, Szybkość     |
+| Kakao na dobranoc     | mleko, kakao, cukier                         | Flora (700)                   | Odpoczynek, Odnowienie |
+| Kanapki górnika       | boczek, mąka, serek owczy                    | Bogna w Kuźni (900)           | Bogata żyła, Serduszko |
+| Skoczne placuszki     | 2 jajka, mąka, słoik miodu                   | Kózka Sprężynka (4 kwiatki)   | Szybkość, Odnowienie   |
+| Tarczowa tarta        | 2 jajka, serek owczy, 2 szpinaki — piekarnik | Kózka Tarcza (4 kwiatki)      | Serduszko, Odpoczynek  |
+| Magnesowe muffinki    | jajko, mąka, 3 borówki, cukier — piekarnik   | Kózka Magnes (4 kwiatki)      | Skrzynki, Łupy         |
+| Turbo-koktajl         | mleko, 2 truskawki, słoik miodu              | Kózka Turbo (4 kwiatki)       | Szybkość, Siła         |
+| Podwójny omlet        | 2 jajka, kacze jajo, papryka                 | Kózka Podwajaczka (4 kwiatki) | Bogata żyła, Łupy      |
+
+- **Rodzinne przepisy kózek:** gdy przyjaźń z kózką z tablicy ogłoszeń urośnie do **4 kwiatków** i na farmie stoi
+  Zagroda, kózka rano przysyła **list ze swoim rodzinnym przepisem** (przepis od razu jest w Książce kucharskiej). Jeśli
+  masz już 4 kwiatki, list przyjdzie pierwszego ranka po zbudowaniu Zagrody. To ulubione danie tej kózki — świetny
+  prezent.
 
 ## Plecak i skrzynia
 

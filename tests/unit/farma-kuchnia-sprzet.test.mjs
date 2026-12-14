@@ -107,8 +107,12 @@ test("KU3 przepisy w sklepach: każdy sklep z przepisami ma je w ofercie dopiero
   for (const shop of shops) {
     assert.equal(recipeOffers(before, shop).length, 0, `${shop}: bez Kuchni`);
     const offers = recipeOffers(rich, shop);
-    assert.equal(offers.length, RECIPES.filter((entry) => entry.from.shop === shop).length, shop);
+    // Dania z Zagrody (Z3) — dopiero, gdy stoi Zagroda.
+    assert.equal(offers.length, RECIPES.filter((entry) => entry.from.shop === shop && !entry.zagroda).length, shop);
     for (const offer of offers) assert.equal(offer.known, false);
+    rich.levels.zagroda = 1;
+    assert.equal(recipeOffers(rich, shop).length, RECIPES.filter((entry) => entry.from.shop === shop).length, shop);
+    rich.levels.zagroda = 0;
   }
 });
 

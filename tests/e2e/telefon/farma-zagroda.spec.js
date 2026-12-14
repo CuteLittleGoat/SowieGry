@@ -2,7 +2,8 @@
 // tabliczka „Tu będzie zagroda” przed budową, zamówienie w Stolarni Bartka (warunek — Kuchnia w domu), rano płotek
 // i miejsca na roślinki, sadzonki „Do Zagrody” w Kozim Sklepiku, sadzenie, podlewanie, pogłaskanie i zbiór stuknięciem,
 // arkusz Zagrody z „Pogłaszcz wszystkie”, składniki w grupie „Z Zagrody” u Henia, Kaczeńczyk w akwarium-stawie
-// w szklarni. Zagroda zapisuje się w bazie (emulator).
+// w szklarni. Zagroda zapisuje się w bazie (emulator). Etap Z3: przepisy z Zagrody w sklepie dopiero przy stojącej
+// Zagrodzie, rodzinny przepis kózki listem w Poranku, naleśniki z mlekiem i jajkami — dwa bonusy w Koszyku na drogę.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
@@ -160,5 +161,106 @@ test("Zagroda Z2: tabliczka, budowa w Stolarni, rano płotek, sadzonki, sadzenie
   expect(doc.levels.zagroda).toBe(1);
   expect(doc.areas.zagroda.tiles.map((tile) => tile.plant || null)).toEqual(["krowka", "kurka", null, null]);
   expect([doc.stats.zagroda, doc.stats.petted]).toEqual([1, 3]);
+  expect(errors).toEqual([]);
+});
+
+test("Zagroda Z3: przepis na naleśniki u Klementyny dopiero przy Zagrodzie, list kózki z rodzinnym przepisem, gotowanie, Koszyk na drogę z dwoma bonusami", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  // Kuchnia w domu, 4 kwiatki przyjaźni ze Sprężynką — bez Zagrody przepisów z Zagrody jeszcze nie ma.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setLevel("dom", 2);
+    F.setMoney(50000);
+    F.befriend("sprezynka", 20);
+  });
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  await expect(sheet.locator('[data-recipe-offer="zupaDyniowa"]')).toBeVisible();
+  await expect(sheet.locator('[data-recipe-offer="nalesniki"]')).toHaveCount(0);
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Zagroda stoi — Naleśniki (600) i Pierogi z serem (800) w Kozim Sklepiku.
+  await farm(page, () => window.SowiaFarma.setLevel("zagroda", 1));
+  await farm(page, () => window.SowiaFarma.shop("kozy"));
+  const offer = sheet.locator('[data-recipe-offer="nalesniki"]');
+  await expect(offer).toContainText("Przepis: Naleśniki");
+  await expect(offer).toContainText("Na wyprawę: Serduszko, Szybkość");
+  await expect(offer).toContainText("600 Dziupaków");
+  await expect(sheet.locator('[data-recipe-offer="pierogiZSerem"]')).toContainText("800 Dziupaków");
+  await offer.locator('[data-buy-recipe="nalesniki"]').click();
+  await expect(toastChip("Nowy przepis: Naleśniki")).toBeVisible({ timeout: 12000 });
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Rano: list od Sprężynki z rodzinnym przepisem (obok listów za progi przyjaźni).
+  await farm(page, () => window.SowiaFarma.sleep());
+  const card = sheet.locator('[data-friend-letter="przepis:skocznePlacuszki"]');
+  await expect(card.locator(".farma-letter-title")).toHaveText("List od Sprężynki");
+  await expect(card).toContainText("Skoczne placuszki");
+  await expect(card).toContainText("W kopercie: rodzinny przepis — Skoczne placuszki (już w Książce kucharskiej).");
+  await expect(card.locator(".farma-letter-leaf")).toHaveCount(0);
+  await expect(sheet.locator('.farma-friend-letter-line[data-who="sprezynka"]')).toBeVisible();
+  await sheet.getByRole("button", { name: "Do pracy!" }).click();
+  await expect(sheet).toHaveCount(0);
+  let state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.kitchen.recipes).toEqual(expect.arrayContaining(["nalesniki", "skocznePlacuszki"]));
+
+  // Gotowanie: mleko ★★★ i 2 jajka ★★ → Naleśniki ★★ z dwoma bonusami.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.give("plon:krowka:3", 1);
+    F.give("plon:kurka:2", 2);
+    F.give("kuchnia:maka", 1);
+    F.enter("dom");
+  });
+  const stove = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "stove"));
+  await clickTile(page, stove.x, stove.y);
+  await expect(sheet.getByRole("heading", { name: "Kuchnia", exact: true })).toBeVisible();
+  const recipe = sheet.locator('[data-recipe="nalesniki"]');
+  await expect(recipe).toHaveAttribute("data-can", "1");
+  await expect(recipe).toContainText("Na wyprawę — Serduszko: +½ serduszka · Szybkość: +10% szybkości");
+  await recipe.locator("[data-cook]").click();
+  await expect(toastChip("Ugotowane: Naleśniki")).toBeVisible({ timeout: 12000 });
+  state = await farm(page, () => window.SowiaFarma.state());
+  expect(state.bag["danie:nalesniki:2"]).toBe(1);
+  // Książka kucharska: grupa „Dania z Zagrody”, rodzinny przepis kózki z podpowiedzią.
+  await sheet.locator("[data-cookbook]").click();
+  await expect(sheet.locator('[data-recipe-group="zagroda"]')).toHaveText("Dania z Zagrody");
+  await expect(sheet.locator('[data-book="skocznePlacuszki"]')).toHaveAttribute("data-known", "1");
+  await expect(sheet.locator('[data-book="turboKoktajl"]')).toContainText(
+    "Rodzinny przepis Turbo — list za 4 kwiatki przyjaźni, gdy stoi Zagroda",
+  );
+  await farm(page, () => {
+    window.SowiaFarma.closeSheet();
+    window.SowiaFarma.leave();
+  });
+
+  // Koszyk na drogę w Przedsionku: Naleśniki ★★ — oba bonusy.
+  await farm(page, () => {
+    window.SowiaFarma.setDay(31);
+    window.SowiaFarma.enterMine();
+  });
+  await sheet.locator('[data-mine-class="wojowniczka"]').click();
+  await sheet.locator('[data-mine-change="meal"]').click();
+  await expect(sheet.getByRole("heading", { name: "Koszyk na drogę" })).toBeVisible();
+  const meal = sheet.locator('[data-meal-option="danie:nalesniki:2"]');
+  await expect(meal).toContainText("Serduszko: +½ serduszka · Szybkość: +10% szybkości");
+  await sheet.locator('[data-meal-pick="danie:nalesniki:2"]').click();
+  await expect(sheet.locator("[data-mine-meal]")).toContainText("Koszyk na drogę: Naleśniki");
+  expect((await farm(page, () => window.SowiaFarma.mine())).meal).toBe("danie:nalesniki:2");
+
+  // Zapis w bazie (emulator): oba przepisy i danie.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).kitchen?.recipes?.includes("skocznePlacuszki") : false;
+    })
+    .toBe(true);
   expect(errors).toEqual([]);
 });

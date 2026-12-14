@@ -646,6 +646,20 @@ const VISITOR_LETTERS = Object.freeze({
     }),
   }),
 });
+// Rodzinne przepisy kózek (etap 4, Z3; Analiza 11, rozdz. 6): list za 4 kwiatki, gdy na farmie stoi Zagroda
+// (sim/kitchen.js, `familyRecipes`). Treść listu; przepis i dopisek o ulubionym daniu — ui/texts.js.
+export const FAMILY_LETTERS = Object.freeze({
+  sprezynka:
+    "Hop-hop, Sówko! Skoro masz już Zagrodę, zdradzę Ci przepis mojej babci na Skoczne placuszki. Po nich skacze się najwyżej!",
+  tarcza:
+    "Sówko! Mama piekła mi Tarczową tartę przed każdą wyprawą — chroni lepiej niż tarcza. Teraz upieczesz ją z jajek i serka z Twojej Zagrody.",
+  magnes:
+    "Sówko! Te muffinki przyciągają wszystkich do stołu jak magnes. To nasz rodzinny przepis — tylko dla przyjaciół!",
+  turbo: "Sówko! Piszę w biegu: rodzinny Turbo-koktajl! Mleko od Twojej krówki, truskawki, miód — i zmykam!",
+  podwajaczka:
+    "Sówko! Podwójne pozdrowienia ode mnie i od siostry — i nasz rodzinny Podwójny omlet. My zawsze robimy dwa!",
+});
+
 export const FRIEND_LETTERS = Object.freeze({
   ...Object.fromEntries(
     Object.entries(BASE_LETTERS).map(([id, base]) => [

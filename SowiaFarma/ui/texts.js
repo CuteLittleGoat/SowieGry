@@ -2,13 +2,14 @@
 // „Kończysz dzień?”, opis kafelka po przytrzymaniu i jednolinijkowa podpowiedź nad paskiem. Wszystko po polsku, prostym
 // językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
-import { FRIEND_LETTERS } from "../data/dialogues.js";
+import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { DECOR, DECOR_PLACES, SCARECROWS, itemInfo, sprinklerCells } from "../data/items.js";
 import { letterById } from "../data/letters.js";
 import { GEAR, POTIONS } from "../data/mine.js";
 import { plantById, stageOf } from "../data/plants.js";
+import { recipeById } from "../data/recipes.js";
 import { UPGRADES, maxLevel } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
@@ -79,7 +80,8 @@ function decorGain(key) {
 export const LETTER_LEAF = "Za naszą przyjaźń — listek do Twojego Sowiego Drzewka! (Drzewko stoi w chatce.)";
 
 /**
- * Listy od przyjaciół w karcie „Poranek” (etap 3, P4a) ze zdarzeń `friendLetter`: tytuł „List od Klementyny”, treść
+ * Listy od przyjaciół w karcie „Poranek” (etap 3, P4a) ze zdarzeń `friendLetter` (od Z3 także `familyRecipe` —
+ * rodzinny przepis kózki, bez listka): tytuł „List od Klementyny”, treść
  * (data/dialogues.js, `FRIEND_LETTERS`), podpis, „W kopercie: …” (gdzie leży), co od dziś działa (`gain`) i listek
  * do Sowiego Drzewka (`leaf` — każdy list przychodzi za próg przyjaźni, a każdy próg to listek; etap P8).
  * → [{ id, who, title, text, sign, gift, gain, leaf }].
@@ -87,6 +89,22 @@ export const LETTER_LEAF = "Za naszą przyjaźń — listek do Twojego Sowiego D
 export function friendLetterCards(events) {
   const cards = [];
   for (const event of events || []) {
+    // Etap 4 (Z3): rodzinny przepis kózki — list bez listka (listek przyszedł z nagrodą za 4 kwiatki).
+    if (event.type === "familyRecipe" && FRIENDS[event.who] && recipeById(event.id)) {
+      const name = recipeById(event.id).name;
+      cards.push({
+        id: `przepis:${event.id}`,
+        who: event.who,
+        title: `List od ${FRIEND_GENITIVE[event.who] || FRIENDS[event.who].short}`,
+        postcard: false,
+        text: FAMILY_LETTERS[event.who] || `Sówko! Mam dla Ciebie nasz rodzinny przepis: ${name}.`,
+        sign: `— ${FRIENDS[event.who].short}`,
+        gift: `W kopercie: rodzinny przepis — ${name} (już w Książce kucharskiej).`,
+        gain: `To ulubione danie ${FRIEND_GENITIVE[event.who] || FRIENDS[event.who].short} — ugotujesz je przy kuchence w domu.`,
+        leaf: "",
+      });
+      continue;
+    }
     if (event.type !== "friendLetter" || !FRIENDS[event.who]) continue;
     const letter = FRIEND_LETTERS[event.who]?.[event.threshold];
     const gift = countsText(event.items);

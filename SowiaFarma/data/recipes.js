@@ -11,10 +11,12 @@
 // plonów — ★); z miedzianymi garnkami — zaokrąglona w górę (sim/kitchen.js).
 //
 // `from` — skąd przepis: { start: true } (Zeszyt z przepisami od Wujka Romana), { shop, price } (sklep mieszkańca,
-// zniżka przyjaciela działa), { visitor, price } (kram wędrownego gościa), { friend } (nagroda za przyjaźń, Z3).
+// zniżka przyjaciela działa), { visitor, price } (kram wędrownego gościa), { friend, flowers } (rodzinny przepis
+// kózki — list rano, gdy przyjaźń ma `flowers` kwiatków i stoi Zagroda; Z3, Analiza 11 rozdz. 6).
 // `price` — cena dania u Henia (★; ★★ ×1,25, ★★★ ×1,5) ≈ 1,3 × wartość składników (przepisy z „dowolnym plonem
 // kategorii” liczone od najtańszego plonu tej kategorii), pełne piątki. `oven` — potrzebny piekarnik (Warsztat).
-// `effects` — bonusy na wyprawie (MEAL_EFFECTS), dania z Zagrody (Analiza 11) mają dwa.
+// `effects` — bonusy na wyprawie (MEAL_EFFECTS), dania z Zagrody (Analiza 11) mają dwa. `zagroda` — danie ze
+// składników z Zagrody: przepis jest w sklepie dopiero, gdy Zagroda stoi (`levels.zagroda` ≥ 1).
 
 // Składniki ze sklepu (Kozi Sklepik, od Kuchni): grupa „Do kuchni” w plecaku; nie na sprzedaż i nie na prezent.
 // Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — tu, a nie w sim/kitchen.js, bo
@@ -94,7 +96,13 @@ export const RECIPE_GROUPS = Object.freeze({
   herbatki: "Herbatki i konfitury",
   port: "Przysmaki z portu i z daleka",
   gornicze: "Dania górnicze",
+  // Etap 4 (Z3): dania ze składników z Zagrody — każde ma dwa bonusy na wyprawie.
+  zagroda: "Dania z Zagrody",
 });
+
+// Rodzinne przepisy kózek (Z3): list rano, gdy przyjaźń z kózką ma tyle kwiatków (najlepszy wynik — jak nagrody
+// za progi, także „z zaległością”: kto ma już 4 kwiatki, dostaje list pierwszego ranka ze stojącą Zagrodą).
+export const FAMILY_FLOWERS = 4;
 
 const recipe = (id, name, group, items, from, price, effects, options = {}) =>
   Object.freeze({
@@ -106,6 +114,7 @@ const recipe = (id, name, group, items, from, price, effects, options = {}) =>
     price,
     effects: Object.freeze(effects),
     oven: Boolean(options.oven),
+    zagroda: Boolean(options.zagroda),
   });
 
 const start = { start: true };
@@ -116,7 +125,10 @@ const ola = (price) => ({ shop: "gniazdko", price });
 const henio = (price) => ({ shop: "targ", price });
 const bogna = (price) => ({ shop: "kuznia", price });
 const kram = (visitor, price) => ({ visitor, price });
+const koza = (friend) => ({ friend, flowers: FAMILY_FLOWERS });
 const oven = { oven: true };
+const zagroda = { zagroda: true };
+const zagrodaOven = { zagroda: true, oven: true };
 
 export const RECIPES = Object.freeze([
   // Zeszyt z przepisami od Wujka Romana (na start, gdy stoi Kuchnia).
@@ -340,6 +352,140 @@ export const RECIPES = Object.freeze([
     200,
     ["chest"],
   ),
+  // ---------- Dania z Zagrody (etap 4, Z3; Analiza 11, rozdz. 6) — dwa bonusy ----------
+  // Mleko — plon:krowka, jajko — plon:kurka, boczek — plon:swinka, serek owczy — plon:owieczka, kacze jajo —
+  // plon:kaczuszka. Przepisy w sklepach mieszkańców (gdy stoi Zagroda) i rodzinne przepisy kózek za 4 kwiatki.
+  recipe(
+    "nalesniki",
+    "Naleśniki",
+    "zagroda",
+    { "plon:krowka": 1, "plon:kurka": 2, "kuchnia:maka": 1 },
+    kozy(600),
+    120,
+    ["hp", "speed"],
+    zagroda,
+  ),
+  recipe(
+    "pierogiZSerem",
+    "Pierogi z serem",
+    "zagroda",
+    { "plon:owieczka": 1, "kuchnia:maka": 2, "plon:cebula": 1 },
+    kozy(800),
+    195,
+    ["hp", "loot"],
+    zagroda,
+  ),
+  recipe(
+    "jajecznicaZBoczkiem",
+    "Jajecznica z boczkiem",
+    "zagroda",
+    { "plon:kurka": 3, "plon:swinka": 1 },
+    bartek(700),
+    195,
+    ["damage", "hp"],
+    zagroda,
+  ),
+  recipe(
+    "zapiekankaZSerem",
+    "Zapiekanka z serem",
+    "zagroda",
+    { "plon:owieczka": 1, "plon:ziemniak": 2, "plon:swinka": 1 },
+    bartek(900),
+    445,
+    ["damage", "ore"],
+    zagrodaOven,
+  ),
+  recipe(
+    "budynWaniliowy",
+    "Budyń waniliowy",
+    "zagroda",
+    { "plon:krowka": 2, "plon:wanilia": 1, "kuchnia:cukier": 1 },
+    ola(800),
+    335,
+    ["cooldown", "regen"],
+    zagroda,
+  ),
+  recipe(
+    "biszkoptKaczy",
+    "Kaczy biszkopt",
+    "zagroda",
+    { "plon:kaczuszka": 2, "kuchnia:maka": 1, "kuchnia:cukier": 1 },
+    ola(1000),
+    110,
+    ["chest", "speed"],
+    zagrodaOven,
+  ),
+  recipe(
+    "kakaoNaDobranoc",
+    "Kakao na dobranoc",
+    "zagroda",
+    { "plon:krowka": 1, "plon:kakao": 1, "kuchnia:cukier": 1 },
+    flora(700),
+    210,
+    ["regen", "cooldown"],
+    zagroda,
+  ),
+  recipe(
+    "kanapkiGornika",
+    "Kanapki górnika",
+    "zagroda",
+    { "plon:swinka": 1, "kuchnia:maka": 1, "plon:owieczka": 1 },
+    bogna(900),
+    205,
+    ["ore", "hp"],
+    zagroda,
+  ),
+  // Rodzinne przepisy kózek (list za 4 kwiatki, gdy stoi Zagroda) — ulubione danie każdej kózki.
+  recipe(
+    "skocznePlacuszki",
+    "Skoczne placuszki",
+    "zagroda",
+    { "plon:kurka": 2, "kuchnia:maka": 1, miod: 1 },
+    koza("sprezynka"),
+    115,
+    ["speed", "cooldown"],
+    zagroda,
+  ),
+  recipe(
+    "tarczowaTarta",
+    "Tarczowa tarta",
+    "zagroda",
+    { "plon:kurka": 2, "plon:owieczka": 1, "plon:szpinak": 2 },
+    koza("tarcza"),
+    225,
+    ["hp", "regen"],
+    zagrodaOven,
+  ),
+  recipe(
+    "magnesoweMuffinki",
+    "Magnesowe muffinki",
+    "zagroda",
+    { "plon:kurka": 1, "kuchnia:maka": 1, "plon:borowki": 3, "kuchnia:cukier": 1 },
+    koza("magnes"),
+    135,
+    ["chest", "loot"],
+    zagrodaOven,
+  ),
+  recipe(
+    "turboKoktajl",
+    "Turbo-koktajl",
+    "zagroda",
+    { "plon:krowka": 1, "plon:truskawka": 2, miod: 1 },
+    koza("turbo"),
+    200,
+    ["speed", "damage"],
+    zagroda,
+  ),
+  recipe(
+    "podwojnyOmlet",
+    "Podwójny omlet",
+    "zagroda",
+    { "plon:kurka": 2, "plon:kaczuszka": 1, "plon:papryka": 1 },
+    koza("podwajaczka"),
+    145,
+    ["ore", "loot"],
+    zagroda,
+  ),
 ]);
 
 export const RECIPE_IDS = Object.freeze(RECIPES.map((entry) => entry.id));
@@ -347,6 +493,13 @@ const BY_ID = new Map(RECIPES.map((entry) => [entry.id, entry]));
 
 /** Przepis po identyfikatorze (undefined — nie ma takiego). */
 export const recipeById = (id) => BY_ID.get(id);
+
+/** Rodzinne przepisy kózek (Z3): [{ id, who, flowers }] w kolejności katalogu. */
+export const FAMILY_RECIPES = Object.freeze(
+  RECIPES.filter((entry) => entry.from.friend).map((entry) =>
+    Object.freeze({ id: entry.id, who: entry.from.friend, flowers: entry.from.flowers }),
+  ),
+);
 
 /** Przepisy z Zeszytu Wujka Romana (na start). */
 export const START_RECIPES = Object.freeze(RECIPES.filter((entry) => entry.from.start).map((entry) => entry.id));

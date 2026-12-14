@@ -58,6 +58,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | KU5    | Kuchnia w Sowim Świecie (etap 4, Analiza 10): zamówienia na dania na tablicy ogłoszeń (od Rangi 3, najwyżej jedno), prośby przyjaciół o ulubione danie, zadanie Wujka „Ugotuj pierwsze danie”, Sowia Akademia (zadanie dnia, Kucharka i Szefowa kuchni z ikonkami SVG), Rekordy, 12. karta „Jak grać?”, tryb `kuchnia` symulatora ekonomii (rozdz. 9zw)                                                                                                                                                                                              | ✅ 2026-12-14                           |
 | Z1     | Zagroda — logika (etap 4, Analiza 11): miejsce `zagroda` (siatka 2 × 2 → 4 × 2 → 6 × 2, deszcz, bez motyki i szkodników), 5 roślin-zwierzątek (Mlecz-krówka, Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka, Kaczeńczyk w stawie) bez kozich odmian, pogłaskanie i jakość składnika, korytko, sen zimą bez ciepłej wiaty, kłębek wełny, ulepszenie `zagroda` w Stolarni (ukryte do Z2), sadzonki „Do Zagrody”, tania sprzedaż składników, zapis; rysunki roślinek (`render/art/zagroda.js`) — rozdz. 9zx                                           | ✅ 2026-12-14                           |
 | Z2     | Zagroda na farmie (etap 4, Analiza 11): miejsca w prawym dolnym rogu (kolumny 19–24, rzędy 18–19), paliki ze sznurkiem przed budową, płotek z furtką, słomiane podwórko i legowiska z siana, korytko (poziom 2), ciepła wiata w paski (poziom 3), tabliczka „Tu będzie zagroda” / „Zagroda” z arkuszem (`ui/pen.js`: stan roślinek, „Pogłaszcz wszystkie”), Zagroda w Stolarni, głaskanie i zbiór stuknięciem (serduszko nad pogłaskaną), grupa „Z Zagrody” na targu, głosy roślinek i dźwięk pogłaskania, przesunięte drzewka i placyk — rozdz. 9zy | ✅ 2026-12-14                           |
+| Z3     | Przepisy z Zagrody (etap 4, Analiza 11): 13 dań z dwoma bonusami (grupa „Dania z Zagrody”), 8 przepisów w sklepach dopiero przy stojącej Zagrodzie, 5 rodzinnych przepisów kózek listem za 4 kwiatki (`familyRecipes`, z zaległością, bez listka), ulubione składniki z Zagrody (Ola — mleko, Bartek — jajka, Bogna — boczek, Klementyna — serek, Henio — kacze jajo) i dania kózek, kłębek wełny w prezencie, 4 nowe naczynia ikon (patelnia, naleśniki, pierogi, babeczki) — rozdz. 9zz                                                            | ✅ 2026-12-14                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -6707,7 +6708,7 @@ Rysowanie w kwadracie jednostkowym (0, 0)–(1, 1), jak `render/art/items.js`; p
   `swirl` (zawijas śmietany — spirala 25 punktów), `stars` (gwiazdki), `drizzle` (polewa zygzakiem).
 - **Inne**: `hot` — para (dwa faliste pasemka `#d9d2e6` nad naczyniem, nad kubkiem niżej), `glow` — trzy iskierki
   `#fff3a8` wokół (Zupa z lampek), `curry` — górka białego ryżu i sos na talerzu.
-- `DISH_LOOKS` — wygląd każdego z 28 dań (naczynie, kolory, dodatki). Przykłady: Zupa jarzynowa — miska z zielonym
+- `DISH_LOOKS` — wygląd każdego z 28 dań (od Z3 — 41, rozdz. 9zz.6; naczynie, kolory, dodatki). Przykłady: Zupa jarzynowa — miska z zielonym
   paskiem, złota zupa `#f2c46a`, kostki marchewki i groszek, para; Barszcz — biała miska, czerwony `#c2304a`, kleks
   śmietany i listek; Herbatka lawendowa — niebieski kubek, fioletowa herbata z kwiatuszkami; Konfitura truskawkowa —
   słoik `#e8465a`, biała przykrywka w czerwone kropki, truskawka na etykiecie; Placki ziemniaczane — stos złotych
@@ -6733,7 +6734,8 @@ w domu z Kuchnią — `play("klik", { volume: 0.4, pitch: 0.9 })` i `kitchenShee
 - **Eksporty pomocnicze**: `ingredientName(selector)` — „Dynia”, „Mąka”, dla `kategoria:*` — „dowolne warzywo”,
   „dowolny owoc”, „dowolny kwiat”, „dowolna roślina egzotyczna”; `recipeSource(entry)` — „Zeszyt Wujka Romana”,
   „Klementyna (Kozi Sklepik) · 400 Dziupaków” (`SHOPS[shop].npc` i `name`), „Na kramie: Sowa-podróżniczka Aurora ·
-  1000 Dziupaków”, „Nagroda za przyjaźń” (`from.friend`, Zagroda).
+  1000 Dziupaków”; od Z3 (rozdz. 9zz.5) `recipeSource(entry, state)` — dopisek „ · gdy stoi Zagroda” i rodzinne
+  przepisy kózek „Rodzinny przepis Sprężynki — list za 4 kwiatki przyjaźni, gdy stoi Zagroda”.
 - **„Kuchnia”** (`sheets.show`, tytuł „Kuchnia”, klasa `is-kitchen`, przycisk „Zamknij”): notka „Składniki Sówka
   bierze z plecaka, a czego brak — ze skrzyni w domu. Danie trafia do plecaka (gdy pełny — do skrzyni). Jakość dania
   to średnia jakości plonów.”; rząd `div.farma-kitchen-tools`: przełącznik „Najlepsze składniki: tak / nie”
@@ -6755,7 +6757,7 @@ w domu z Kuchnią — `play("klik", { volume: 0.4, pitch: 0.9 })` i `kitchenShee
   `refresh()` (zapis), arkusz od nowa w tym samym miejscu listy, karta dostaje klasę `is-cooked` (podskok ikony).
   Nieudane — „Brakuje: dowolne warzywo.” albo tekst powodu (`reasonText`).
 - **„Książka kucharska”** (tytuł „Książka kucharska”, przycisk „Wróć do kuchni”): „Znasz 2 przepisy z 28. Przepisy
-  sprzedają mieszkańcy Sowiogrodu i goście na kramach.”, wszystkie przepisy w grupach — `li.farma-item[data-book][data-known]`
+  sprzedają mieszkańcy Sowiogrodu i goście na kramach.” (od Z3 — „z 41” i „…, a kózki przysyłają rodzinne przepisy.”), wszystkie przepisy w grupach — `li.farma-item[data-book][data-known]`
   (nieznane z klasą `is-locked`): ikona 40 px, nazwa, składniki „1 × Dynia, 1 × Marchew…” (+ „ · piekarnik”), trzecia
   linijka: znany — „Znasz · Serduszko” (+ „ · potrzebny piekarnik”), nieznany — `recipeSource`.
 - **Haki testowe** (`window.SowiaFarma`): `giveChest(key, count)` (rzecz do skrzyni w domu), `kitchen()` (kopia
@@ -7436,6 +7438,146 @@ zmieniły.
   i „Sprzedaj wszystkie plony” bez składników, Kaczeńczyk w akwarium-stawie w szklarni (sadzenie i pogłaskanie), zapis
   w bazie (emulator).
 
+## 9zz. Przepisy z Zagrody (etap Z3 etapu 4, Analiza 11 rozdz. 6, 2026-12-14)
+
+Zagroda daje składniki (mleko, jajka, boczek, serek owczy, kacze jajo — plony `plon:krowka`, `plon:kurka`,
+`plon:swinka`, `plon:owieczka`, `plon:kaczuszka`), a Z3 dodaje do nich **13 dań z dwoma bonusami** na wyprawę:
+8 przepisów w sklepach mieszkańców (dopiero gdy Zagroda stoi) i 5 **rodzinnych przepisów kózek**, które przychodzą
+listem za 4 kwiatki przyjaźni. Do tego ulubione składniki z Zagrody u mieszkańców, ulubione dania kózek i kłębek wełny
+jako prezent. Zapis się nie zmienia (przepisy w `state.kitchen.recipes`, dania `danie:<id>[:2|:3]`).
+
+### 9zz.1. Katalog (`data/recipes.js`)
+
+- `RECIPE_GROUPS.zagroda = "Dania z Zagrody"` — nowa grupa (ostatnia) w kuchni i w Książce kucharskiej.
+- `recipe(…, options)` — nowa opcja `zagroda: true` → pole `entry.zagroda` (danie ze składników z Zagrody; przepis
+  w sklepie dopiero przy stojącej Zagrodzie). Skróty: `zagroda = { zagroda: true }`, `zagrodaOven = { zagroda: true,
+oven: true }`, `koza(friend) = { friend, flowers: FAMILY_FLOWERS }` (źródło „rodzinny przepis kózki”).
+- `FAMILY_FLOWERS = 4`; `FAMILY_RECIPES` — `[{ id, who, flowers }]` przepisów z `from.friend` (kolejność katalogu).
+- Ceny dań ≈ 1,3 × wartość składników (jak w KU1; mąka i cukier po 8, miód 40), pełne piątki:
+
+| id                    | Danie                 | Składniki                            | Skąd (cena przepisu)          | Cena dania | Bonusy              | Piekarnik |
+| --------------------- | --------------------- | ------------------------------------ | ----------------------------- | ---------- | ------------------- | --------- |
+| `nalesniki`           | Naleśniki             | 1 mleko, 2 jajka, 1 mąka             | Klementyna, `kozy` (600)      | 120        | `hp`, `speed`       | —         |
+| `pierogiZSerem`       | Pierogi z serem       | 1 serek owczy, 2 mąki, 1 cebula      | Klementyna, `kozy` (800)      | 195        | `hp`, `loot`        | —         |
+| `jajecznicaZBoczkiem` | Jajecznica z boczkiem | 3 jajka, 1 boczek                    | Bartek, `stolarnia` (700)     | 195        | `damage`, `hp`      | —         |
+| `zapiekankaZSerem`    | Zapiekanka z serem    | 1 serek owczy, 2 ziemniaki, 1 boczek | Bartek, `stolarnia` (900)     | 445        | `damage`, `ore`     | tak       |
+| `budynWaniliowy`      | Budyń waniliowy       | 2 mleka, 1 wanilia, 1 cukier         | Ola, `gniazdko` (800)         | 335        | `cooldown`, `regen` | —         |
+| `biszkoptKaczy`       | Kaczy biszkopt        | 2 kacze jaja, 1 mąka, 1 cukier       | Ola, `gniazdko` (1000)        | 110        | `chest`, `speed`    | tak       |
+| `kakaoNaDobranoc`     | Kakao na dobranoc     | 1 mleko, 1 kakao, 1 cukier           | Flora, `kwiaciarnia` (700)    | 210        | `regen`, `cooldown` | —         |
+| `kanapkiGornika`      | Kanapki górnika       | 1 boczek, 1 mąka, 1 serek owczy      | Bogna, `kuznia` (900)         | 205        | `ore`, `hp`         | —         |
+| `skocznePlacuszki`    | Skoczne placuszki     | 2 jajka, 1 mąka, 1 miód              | Kózka Sprężynka (4 kwiatki)   | 115        | `speed`, `cooldown` | —         |
+| `tarczowaTarta`       | Tarczowa tarta        | 2 jajka, 1 serek owczy, 2 szpinaki   | Kózka Tarcza (4 kwiatki)      | 225        | `hp`, `regen`       | tak       |
+| `magnesoweMuffinki`   | Magnesowe muffinki    | 1 jajko, 1 mąka, 3 borówki, 1 cukier | Kózka Magnes (4 kwiatki)      | 135        | `chest`, `loot`     | tak       |
+| `turboKoktajl`        | Turbo-koktajl         | 1 mleko, 2 truskawki, 1 miód         | Kózka Turbo (4 kwiatki)       | 200        | `speed`, `damage`   | —         |
+| `podwojnyOmlet`       | Podwójny omlet        | 2 jajka, 1 kacze jajo, 1 papryka     | Kózka Podwajaczka (4 kwiatki) | 145        | `ore`, `loot`       | —         |
+
+Składniki z Zagrody to plony z jakością, więc liczą się do jakości dania (średnia, z garnkami w górę). Koszyk na drogę
+(`mealBoosts` w `sim/mine.js`) i opisy (`mealEffectsText`) od KU4 sumują wszystkie bonusy dania, więc dwa bonusy
+działają bez zmian w kopalni.
+
+### 9zz.2. Sklepy i listy kózek (`sim/kitchen.js`, `sim/day.js`)
+
+- `penBuilt(state)` — `levels.zagroda > 0`; `recipeOffered(state, entry)` — `!entry.zagroda || penBuilt(state)`.
+  `recipeOffers(state, shopId)` pomija dania z Zagrody, dopóki Zagrody nie ma (więc i `buyRecipe` → „zablokowane”).
+- `familyRecipes(state)` (rano, w `morning` zaraz po `friendLetters`): gdy w domu jest Kuchnia i stoi Zagroda — dla
+  każdego `FAMILY_RECIPES`: `bestFlowersOf(state, who) >= flowers` i `learnRecipe` (nowy) → zdarzenie
+  `{ type: "familyRecipe", id, who }`. Liczy się najlepszy wynik przyjaźni (spadek nie zabiera przepisu), a kwiatki
+  zebrane wcześniej działają „z zaległością”: kto ma już 4 kwiatki, dostaje list pierwszego ranka, gdy Zagroda stoi
+  (także rano po nocy, w której Bartek ją skończył). Znany przepis — bez listu, więc każdy list przychodzi raz. Nagroda
+  za 4 kwiatki z `GOAT_REWARDS` (tęczowy nawóz) zostaje bez zmian — rodzinny przepis to osobny list.
+
+### 9zz.3. Listy w Poranku (`data/dialogues.js`, `ui/texts.js`, `ui/sheets.js`, `main.js`)
+
+- `FAMILY_LETTERS` — treść listu każdej kózki (Sprężynka — przepis babci na Skoczne placuszki, Tarcza — tarta mamy
+  „przed każdą wyprawą”, Magnes — muffinki „przyciągają jak magnes”, Turbo — „piszę w biegu”, Podwajaczka — „my zawsze
+  robimy dwa”).
+- `friendLetterCards(events)` zamienia `familyRecipe` na kartę listu: `id` `przepis:<id>`, tytuł „List od Sprężynki”
+  (`FRIEND_GENITIVE`), treść z `FAMILY_LETTERS`, podpis „— Sprężynka”, „W kopercie: rodzinny przepis — Skoczne
+  placuszki (już w Książce kucharskiej).”, dopisek „To ulubione danie Sprężynki — ugotujesz je przy kuchence w domu.”
+  i **bez listka** (`leaf: ""` — listek do Sowiego Drzewka przyszedł z nagrodą za 4 kwiatki). Karta ma
+  `data-friend-letter="przepis:<id>"`.
+- Linijka „Poczta: list od Sprężynki!” w Poranku liczy także `familyRecipe`; skrzynka na listy (`mailbox`) pokazuje
+  Poranek także, gdy jedynym listem jest rodzinny przepis.
+
+### 9zz.4. Ulubione i prezenty (`data/friends.js`)
+
+- `GIFT_KINDS` + `"welna"` — kłębek wełny można dać w prezencie (`giftable` — `SPECIALS.welna`).
+- Ulubione (`loved`): Ola — `plon:krowka` (mleko), Bartek — `plon:kurka` (jajka; `grzyb:kurka` to inna rzecz), Bogna —
+  `plon:swinka` (boczek), Klementyna — `plon:owieczka` (serek owczy), Henio — `plon:kaczuszka` (kacze jajo); kózki —
+  swoje rodzinne danie (`danie:skocznePlacuszki`, `danie:tarczowaTarta`, `danie:magnesoweMuffinki`,
+  `danie:turboKoktajl`, `danie:podwojnyOmlet`). Ola lubi (`liked`) kłębek wełny. Dla pozostałych dania z Zagrody są
+  lubiane jak każde danie (`UNIVERSAL.liked` — `danie:*`), a składniki z Zagrody są zwykłe (kategoria `zagroda` nie
+  pasuje do „dowolnego warzywa” kózek).
+
+### 9zz.5. Książka kucharska i sklepy (`ui/kitchen.js`)
+
+- `recipeSource(entry, state = null)`: przepis z Zagrody w sklepie, gdy Zagrody jeszcze nie ma — dopisek „ · gdy stoi
+  Zagroda” („Klementyna (Kozi Sklepik) · 600 Dziupaków · gdy stoi Zagroda”); rodzinny — „Rodzinny przepis Sprężynki —
+  list za 4 kwiatki przyjaźni, gdy stoi Zagroda”. Książka kucharska podaje `state`.
+- Notka Książki: „Znasz N przepisów z 41. Przepisy sprzedają mieszkańcy Sowiogrodu i goście na kramach, a kózki
+  przysyłają rodzinne przepisy.”
+- Lista „Przepisy do kuchni” w sklepie pokazuje oba bonusy („Na wyprawę: Serduszko, Szybkość · Henio płaci …”), karta
+  przepisu w kuchni — „Na wyprawę — Serduszko: +½ serduszka · Szybkość: +10% szybkości” (bez zmian w kodzie — lista
+  `effects`).
+
+### 9zz.6. Ikony dań (`render/art/dishes.js`)
+
+Cztery nowe naczynia w `VESSELS` (rysowane w kwadracie jednostkowym, kontur `INK`, biały błysk `shine`):
+
+- `pan` — patelnia: rączka `roundRect(0.74, 0.55, 0.22, 0.07)` w kolorze `shade(pan, 0.15)`, korpus
+  `ell(0.46, 0.64, 0.36, 0.2)` w `look.pan` (domyślnie `#5b4a6b`), dno `ell(0.46, 0.62, 0.3, 0.15)` jaśniejsze o 25%.
+  `fold: true` — złożony omlet: pod spodem pasek nadzienia `look.filling` (`ell(0.46, 0.66, 0.27, 0.05)`), górna
+  połówka elipsy `(0.46, 0.66, 0.28, 0.17)` w `look.fill`, przypieczenie i błysk; powierzchnia `{ x 0.48, y 0.58,
+rx 0.16, ry 0.06 }`. Bez `fold` — jajecznica: 4 grudki `ell` z jaśniejszym środkiem; powierzchnia `{ 0.48, 0.62,
+0.2, 0.07 }`.
+- `rolls` — talerz (`plate`) i dwa zwinięte naleśniki (`roundRect(0.2, y − 0.06, 0.56, 0.12, 0.06)` dla y 0,56 i 0,66)
+  z zakładką i bokiem rulonu z nadzieniem `look.filling` (domyślnie `#ff6b8a`).
+- `dumplings` — talerz i trzy pierogi: górne połówki elips `(x, y, 0.17, 0.14)` w (0,32; 0,74), (0,66; 0,74),
+  (0,49; 0,62), przypieczony brzuszek, falbanka z 7 kółek na łuku (jaśniejsze o 25%) i błysk.
+- `muffins` — dwie babeczki (x 0,32 i 0,68): papilotka-trapez `look.paper` (domyślnie `#ff8f8f`) z trzema jasnymi
+  paskami i kopułka (górna połówka elipsy 0,18 × 0,15) w `look.fill`.
+
+`DISH_LOOKS` — 13 nowych wyglądów (każdy z innym zestawem naczynia, koloru i dodatków — test KU2):
+
+| Danie                 | Naczynie i kolory                                                 | Dodatki                                                        |
+| --------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| Naleśniki             | `rolls`, `#f8dfa0`, nadzienie `#ff6b8a`, talerz `#e9f6ff`         | polewa `#ff8fab`, białe kropki cukru                           |
+| Pierogi z serem       | `dumplings`, `#fbe0a8`, talerz `#d9f2e6`, para                    | kostki cebulki `#f4c542`, listki koperku `#7cc96a`             |
+| Jajecznica z boczkiem | `pan`, `#ffe066`, para                                            | paski boczku `#ff8fa3`, kropki szczypiorku `#3fae6a`           |
+| Zapiekanka z serem    | `tray`, `#ffd166`, naczynie `#7fb8e6`, para                       | kostki boczku `#ff9fb2`, plasterki ziemniaków `#e8b25a`        |
+| Budyń waniliowy       | `goblet`, `#ffe9a8`                                               | kleks śmietany, ziarenka wanilii `#6b4a3a`, gwiazdka `#fff3a8` |
+| Kaczy biszkopt        | `slice`, warstwy `#ffe27a` / `#fff6e3` / `#ffd84d`, wierzch biały | kropki `#ffb347`, żółte piórko (listek `#ffe066`)              |
+| Kakao na dobranoc     | `mug` `#6f8fb8` w białe kropki, `#8a5a3c`, para                   | białe pianki (kleksy), gwiazdka `#fff3a8`                      |
+| Kanapki górnika       | `board`, kromki `#f3d9a4`, skórka `#b9773f`                       | plastry serka `#fff1cf`, paski boczku `#ff8fa3`                |
+| Skoczne placuszki     | `stack`, `#f5c46a`, talerz `#fff0f5`                              | miód `#ffb000` (polewa), kleks śmietany                        |
+| Tarczowa tarta        | `pie`, `#8fce6a`, kruchy brzeg `#e0a24a`, para                    | plasterki serka `#fff1cf` / `#ffe27a`, listek `#3fae6a`        |
+| Magnesowe muffinki    | `muffins`, `#b9a7e8`, papilotki `#e8465a`                         | borówki `#5b6fd6`, białe iskierki                              |
+| Turbo-koktajl         | `glass`, `#ff9fb2`, warstwa `#ffd6e0`, słomka `#7cc96a`           | truskawki `#e8465a`, iskierka `#fff3a8`                        |
+| Podwójny omlet        | `pan` `#8f88a3`, `fold`, `#ffd84d`, nadzienie `#e8465a`           | kostki papryki `#e8465a`, listek `#7cc96a`                     |
+
+### 9zz.7. Atlas grafik
+
+Dział `farma-kuchnia` sam bierze wszystkie dania z `RECIPES` — 13 nowych dostało numery 15032–15044 (opisy w
+`DISH_WHAT`, przy daniach z Zagrody dopisek, skąd przepis).
+
+### 9zz.8. Testy
+
+- `tests/unit/farma-zagroda.test.mjs` — cztery testy Z3: katalog (13 dań w grupie `zagroda`, dwa bonusy, składnik
+  z Zagrody w każdym, sklepy i ceny przepisów, `FAMILY_RECIPES`, wypieki, `recipeSource` z dopiskiem i bez), sklep
+  dopiero przy Zagrodzie i zakup, gotowanie naleśników z mlekiem ★★★ i jajkami ★★ → ★★ i `mealBoosts` (½ serduszka
+  i +10% szybkości), rodzinne przepisy (bez Zagrody i bez Kuchni — czeka, nagroda za 4 kwiatki już odebrana, raz,
+  najlepszy wynik po spadku, list rano po nocy budowy Zagrody i karta Poranka bez listka), ulubione (mieszkańcy,
+  kózki, `grzyb:kurka` to nie jajko, wełna — `giftable` i płatki).
+- `tests/unit/farma-kuchnia.test.mjs` — katalog: 41 przepisów (28 bez Zagrody), dania z Zagrody mają dwa różne
+  bonusy, rodzinne przepisy za 4 kwiatki; `tests/unit/farma-kuchnia-sprzet.test.mjs` — oferta sklepów bez dań
+  z Zagrody, a z Zagrodą — pełna.
+- `tests/e2e/telefon/farma-zagroda.spec.js` — test Z3 (telefony): w Kozim Sklepiku bez Zagrody nie ma Naleśników,
+  z Zagrodą są Naleśniki (600, „Na wyprawę: Serduszko, Szybkość”) i Pierogi (800), zakup, rano list od Sprężynki
+  (`data-friend-letter="przepis:skocznePlacuszki"`, „W kopercie: rodzinny przepis…”, bez listka, linijka „Poczta”),
+  gotowanie Naleśników ★★ przy kuchence (oba bonusy na karcie), Książka kucharska (grupa „Dania z Zagrody”,
+  podpowiedź do przepisu Turbo), Koszyk na drogę z Naleśnikami (oba bonusy), zapis w bazie (emulator).
+  `tests/e2e/telefon/farma-kuchnia.spec.js` — Książka kucharska liczy 41 przepisów.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -7745,8 +7887,8 @@ rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5
 gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **Etap 4** — Kuchnia, Zagroda i Pralnia
 (`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
-rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**; dalej Z3 (przepisy z Zagrody), Z4 (Zagroda w Sowim
-Świecie), potem Pralnia. Dawny opis „na później” (drugi etap):
+rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
+9zz**; dalej Z4 (Zagroda w Sowim Świecie), potem Pralnia. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

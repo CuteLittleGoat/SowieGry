@@ -63,8 +63,9 @@ function kitchenFarm(recipes = RECIPE_IDS, seed = "f-kuchnia") {
   return state;
 }
 
-test("KU1 katalog: 28 przepisów, składniki istnieją, cena dania ≈ 1,3 × składników, źródła i grupy poprawne", () => {
-  assert.equal(RECIPES.length, 28);
+test("KU1 katalog: 28 przepisów (+ 13 z Zagrody od Z3), składniki istnieją, cena dania ≈ 1,3 × składników, źródła i grupy poprawne", () => {
+  assert.equal(RECIPES.length, 41);
+  assert.equal(RECIPES.filter((entry) => !entry.zagroda).length, 28);
   assert.equal(new Set(RECIPE_IDS).size, RECIPES.length);
   assert.deepEqual(START_RECIPES, ["zupaJarzynowa", "salatkaWiosenna"]);
   const shops = new Set();
@@ -87,7 +88,10 @@ test("KU1 katalog: 28 przepisów, składniki istnieją, cena dania ≈ 1,3 × sk
     const ratio = entry.price / value;
     assert.ok(ratio >= 1.1 && ratio <= 1.5, `${entry.id}: ${entry.price} / ${value} = ${ratio.toFixed(2)}`);
     assert.equal(entry.price % 5, 0, entry.id);
-    assert.ok(entry.effects.length === 1 && MEAL_EFFECTS[entry.effects[0]], entry.id);
+    // Dania z Zagrody (Z3) mają dwa różne bonusy, pozostałe — jeden.
+    assert.equal(entry.effects.length, entry.zagroda ? 2 : 1, entry.id);
+    assert.equal(new Set(entry.effects).size, entry.effects.length, entry.id);
+    for (const effect of entry.effects) assert.ok(MEAL_EFFECTS[effect], `${entry.id}: ${effect}`);
     if (entry.from.shop) {
       assert.ok(SHOPS[entry.from.shop], entry.id);
       assert.ok(entry.from.price > 0, entry.id);
@@ -95,6 +99,10 @@ test("KU1 katalog: 28 przepisów, składniki istnieją, cena dania ≈ 1,3 × sk
     } else if (entry.from.visitor) {
       assert.ok(VISITOR_IDS.includes(entry.from.visitor), entry.id);
       visitors.add(entry.from.visitor);
+    } else if (entry.from.friend) {
+      // Z3: rodzinne przepisy kózek (za 4 kwiatki).
+      assert.equal(entry.from.flowers, 4, entry.id);
+      assert.equal(entry.zagroda, true, entry.id);
     } else assert.equal(entry.from.start, true, entry.id);
   }
   assert.deepEqual([...shops].sort(), ["gniazdko", "kozy", "kuznia", "kwiaciarnia", "stolarnia", "targ"]);
