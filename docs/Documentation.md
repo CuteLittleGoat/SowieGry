@@ -2265,7 +2265,9 @@ z porami roku 11573–11590, mapa i górny pasek 11591–11595, serduszka 11596�
 „rośliny” rozszerzony do 10200–10999); 1813 — po roślinach niezwykłych (R6): 12 roślin 10748–10815; 1827 — po
 uzupełnieniu atlasu na końcu paczki (R7): farma z największym polem 18 × 10 10035, efekty roślin niezwykłych
 (świecenie, iskierki, nasionka-sówki) 10816–10824, tabliczka „Powiększ” 11107, ikonki osiągnięć Zielnik, Pełny
-zielnik i Wielki zielnik 2180–2182):
+zielnik i Wielki zielnik 2180–2182; 1861 — po Kuchni Sowiej Farmy (etap 4, KU2–KU5, 2026-12-14): nowy dział
+`farma-kuchnia` 15000–15031 (28 dań, mąka i cukier, piekarnik, miedziane garnki), ikonki osiągnięć Kucharka i Szefowa
+kuchni 2183–2184):
 
 | `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                                                                                                                                                         |
 | ---------------- | ------------------------------------ | ----------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2286,8 +2288,9 @@ zielnik i Wielki zielnik 2180–2182):
 | `farma-wyprawy`  | Sowia Farma — wyprawy                | 13000–13999 | `farma-kopalnia.js` | przedsionek, poziomy każdej strefy, kamienie i przeszkody, rzeczy na poziomach, znaleziska (w lesie tylko `FOREST_MUSHROOMS` — to, co gra kładzie na podłodze), przeciwnicy, bossowie, strzały, efekty walki                                                                                                                                  |
 | `farma-stroje`   | Sowia Farma — stroje i rzeczy wypraw | 14000–14499 | `farma-stroje.js`   | Sówka w stroju każdej klasy, wygląd z Butiku na Sówce, broń, druga ręka, stroje, amulety, mikstury, ikony wyglądu                                                                                                                                                                                                                             |
 | `farma-przyjazn` | Sowia Farma — ikonki przyjaźni       | 14500–14999 | `farma-przyjazn.js` | kwiatki przyjaźni (pełny, w trakcie, pusty, rząd 10), ikonki przy tekstach (prezent, balonik, list, serduszko, uśmiech, chmurka, ptaszek, pytajnik, wóz wędrowca)                                                                                                                                                                             |
+| `farma-kuchnia`  | Sowia Farma — kuchnia                | 15000–15499 | `farma-kuchnia.js`  | dania (28 — ikony z plecaka, okna „Kuchnia” i Koszyka na drogę), do kuchni (mąka, cukier), sprzęt kuchni (piekarnik, miedziane garnki)                                                                                                                                                                                                        |
 
-Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 15000.
+Zakres 9000–9999 jest wolny (na nową grę); następny dział Farmy zaczyna się od 15500.
 
 **Zasady treści:** opisy krótkie i proste, po polsku, dla właściciela (nie dla programisty). Kozie odmiany roślin
 (`from` w `SowiaFarma/data/plants.js`, np. Kozi kalafior) są w atlasie z dopiskiem „Niespodzianka — nie opisujemy jej

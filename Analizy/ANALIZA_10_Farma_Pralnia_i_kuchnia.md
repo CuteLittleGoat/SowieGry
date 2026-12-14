@@ -426,6 +426,14 @@ Sprawdzone 2026-12-14 graczem-symulatorem Farmy (`sim/bot.js`, 4 farmy, 224 dni)
 
 - Pierwsza próba (zapłata 30 + 12 za rzecz, +10% za każdą Rangę) dawała 20–44% — za dużo, stąd dzisiejsze liczby.
 - **Kuchnia** sprzedawana daje ok. +5–7% — dania są przede wszystkim na wyprawy i prezenty.
+  **Wynik KU5 (2026-12-14, `node scripts/farma-symulacja.mjs 224 4 kuchnia` — prawdziwy gracz-symulator, nie model):**
+  symulator buduje Kuchnię 55.–76. dnia, kupuje przepisy (ok. 6150 Dziupaków), co czwarty kafelek sieje pod przepis,
+  gotuje do 25% zebranych plonów i oddaje zamówienia na dania — 78–128 dań na farmę. Zysk kuchni ponad cenę składników
+  na targu: dni 57–112 **−5 do −3%** (spłata przepisów), dni 113–168 **+2–3%**, dni 169–224 **+1–2%**; Dziupaki na
+  koniec o 2–8% niższe niż bez kuchni (tańsze plony pod przepisy). Kuchnia **nie przebija farmy** (ryzyko z rozdz. 11:
+  „+30%”) — daje mniej niż szacowane +5–7%, więc ceny dań zostają bez zmian (dania są na wyprawy, prezenty, zamówienia
+  i prośby). Przy okazji symulator dostał odkładanie nasion do skrzyni, gdy plecak zapchają nasiona wykopanych roślin
+  (wcześniej po ok. 170 dniach przestawał zbierać).
 - **Koszyk na drogę:** w KU4 symulator kopalni (`scripts/farma-kopalnia-symulacja.mjs`) dostaje tryb `danie` — cel:
   danie ★★★ pomaga mniej niż jeden poziom broni z Kuźni (ok. 0,5–1 poziomu kopalni głębiej).
   **Wynik (2026-12-14, 30 dni × 6 farm, mediana wyprawy):** bez dania 11–14 poziomów; Zupa dyniowa ★★★ (+1 serduszko)

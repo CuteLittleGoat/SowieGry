@@ -63,6 +63,24 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-14 — Sowia Farma, etap 4: Kuchnia gotowa (KU1–KU5).** Z trzecią rozbudową domu w Stolarni dostajesz
+**Kuchnię**, a rano list od Wujka Romana z Zeszytem z przepisami (Zupa jarzynowa, Sałatka wiosenna). Stuknięcie
+kuchenki (albo stołu, albo piekarnika) otwiera okno „Kuchnia”: karty przepisów ze znaczkami składników, „Gotuj”, „×5”,
+„Ile się da”, przełącznik „Najlepsze składniki” i Książka kucharska (wszystkie 28 przepisów — też te nieznane,
+z podpowiedzią, u kogo je kupić). Składniki idą z plecaka, a czego brak — ze skrzyni; jakość dania to średnia jakości
+plonów. Mąka i cukier — w Kozim Sklepiku; nowe przepisy — w sklepach mieszkańców i na kramach gości; **piekarnik**
+(Warsztat Pójdźki) pozwala piec, **miedziane garnki** (Kuźnia Bogny) podnoszą jakość. Dania sprzedasz Heniowi, dasz
+w prezencie (niektórzy mają ulubione), a w Przedsionku kopalni weźmiesz jedno w **„Koszyku na drogę”** — Sówka zje je
+przy zejściu i ma mały bonus do końca wyprawy (9 rodzajów: serduszko, szybkość, siła, odnowienie, skrzynki, łupy,
+sowie oczy, bogata żyła, odpoczynek; ikonka dania na dolnym pasku walki). Od 3. Rangi na tablicy ogłoszeń bywa
+**zamówienie na danie**, przyjaciele proszą czasem o swoje **ulubione danie**, ostatnie zadanie Wujka to „Ugotuj
+pierwsze danie”, a w Sowiej Akademii jest zadanie dnia „Ugotuj 3 dania” i osiągnięcia **Kucharka** (10 różnych dań)
+i **Szefowa kuchni** (25) z rysowanymi ikonkami; w Rekordach — ugotowane i różne dania; w „Jak grać?” — 12. karta.
+Balans: symulator kopalni — danie ★★★ pomaga o 0–1 poziom (odpoczynek osłabiony z „co 2 poziomy” na „co 5”);
+symulator ekonomii — kuchnia daje +1–3% zarobku (mniej niż szacowane +5–7%, ceny bez zmian; kuchnia nie przebija
+farmy). Atlas: nowy dział „Sowia Farma — kuchnia” (15000–15031: 28 dań, mąka, cukier, piekarnik, garnki) i ikonki
+osiągnięć 2183–2184; razem 1861 grafik. Następna część etapu 4: **Zagroda** (Z1–Z4).
+
 **2026-12-14 — Sowia Farma: pełny plan etapu 4 (Analizy 10 i 11).** Szkice zamieniłem w pełne analizy:
 [`ANALIZA_10_Farma_Pralnia_i_kuchnia.md`](ANALIZA_10_Farma_Pralnia_i_kuchnia.md) (Kuchnia i Pralnia pod Bąbelkiem)
 i [`ANALIZA_11_Farma_Zagroda.md`](ANALIZA_11_Farma_Zagroda.md) (Zagroda z roślinami-zwierzątkami). Kolejność:

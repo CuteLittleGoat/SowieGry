@@ -118,6 +118,11 @@ const ACHIEVEMENT_WHAT = Object.freeze({
   "zielnik-60": "Ten sam zielnik w lawendowej okładce, z błękitnym kwiatkiem i dwiema złotymi gwiazdkami.",
   "zielnik-90":
     "Zielnik w złotej okładce, z żółtym kwiatkiem w jasnej poświacie i dwiema kropkami-świetlikami (roślina niezwykła), nad księgą trzy złote gwiazdki.",
+  // Kuchnia Sowiej Farmy (Analiza 10, KU5): miedziany garnek z zupą i czapka kucharska z gwiazdką.
+  kucharka:
+    "Miedziany garnek z dwiema rączkami, pełen pomarańczowej zupy z kawałkami marchewki i zieleniny; nad nim trzy smużki pary, z boku drewniana chochla.",
+  "szefowa-kuchni":
+    "Biała czapka kucharska z trzema bufkami i lawendową opaską ze złotą gwiazdką; obok listek pietruszki.",
 });
 
 export const SECTION = {
