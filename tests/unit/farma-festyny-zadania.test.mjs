@@ -182,6 +182,8 @@ test("F8 zadania od Wujka Romana: po kolei, z nagrodą, bez powtórek; zapis pam
   state.pending.push({ id: "konewka", level: 1 });
   // Analiza 12, R1: ostatnie zadanie — powiększenie pola (zamówione w Stolarni albo przy tabliczce „Powiększ”).
   state.pending.push({ id: "pole", level: 1 });
+  // Etap 4, KU5: ostatnie — pierwsze ugotowane danie.
+  state.stats.cooked = 1;
   checkGoals(state);
   assert.equal(currentGoal(state), null, "wszystkie zrobione");
   assert.equal(state.tutorial.goals.length, GOALS.length);

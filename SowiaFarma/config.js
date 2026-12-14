@@ -198,6 +198,7 @@ export const REASONS = Object.freeze({
   "brak-przedmiotu": "Nie masz tego przy sobie.",
   "za-malo-dziupakow": "Za mało Dziupaków.",
   "brak-plonow": "Brakuje plonów do zapłaty.",
+  "brak-dania": "Brakuje dania w plecaku — ugotuj je w Kuchni w domu.",
   "juz-jest": "To już masz.",
   "w-drodze": "To już się robi — będzie gotowe rano.",
   zablokowane: "Jeszcze niedostępne.",

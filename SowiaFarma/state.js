@@ -10,7 +10,7 @@ import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
-import { emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
+import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -333,6 +333,9 @@ export function summaryOf(state) {
     gifts: friends.gifts,
     town: friends.town,
     bells: friends.bells,
+    // Kuchnia (etap 4, KU5): ugotowane dania razem i różne dania (Rekordy, Sowia Akademia — Kucharka, Szefowa kuchni).
+    cooked: count(state.stats.cooked),
+    dishes: dishesCooked(state),
   };
 }
 

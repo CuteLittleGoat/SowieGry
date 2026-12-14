@@ -185,6 +185,15 @@ export const TASK_POOL = Object.freeze([
     target: 2,
     label: "Daj prezent dwóm przyjaciołom w Sowiej Farmie",
   },
+  // Kuchnia Sowiej Farmy (etap 4, KU5, Analiza 10 rozdz. 4.8): ugotowane dania — przyrost od rana.
+  {
+    id: "farma-cook",
+    game: "farma",
+    metric: "farmaCooked",
+    type: "delta",
+    target: 3,
+    label: "Ugotuj 3 dania w Sowiej Farmie",
+  },
   {
     id: "any-leaves",
     game: "any",
@@ -472,6 +481,26 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 200,
     feathers: 20,
   },
+  // Kuchnia Sowiej Farmy (etap 4, KU5): różne ugotowane dania (`farmaDishes`) — 10 i 25 z 28 przepisów. Ikonki rysowane
+  // (miedziany garnek z zupą, czapka kucharska z gwiazdką).
+  {
+    id: "kucharka",
+    icon: ACHIEVEMENT_ICONS.kucharka,
+    label: "Kucharka",
+    text: "Ugotuj 10 różnych dań w Kuchni Sowiej Farmy.",
+    goals: [["farmaDishes", 10]],
+    xp: 100,
+    feathers: 10,
+  },
+  {
+    id: "szefowa-kuchni",
+    icon: ACHIEVEMENT_ICONS["szefowa-kuchni"],
+    label: "Szefowa kuchni",
+    text: "Ugotuj 25 różnych dań w Kuchni Sowiej Farmy.",
+    goals: [["farmaDishes", 25]],
+    xp: 150,
+    feathers: 15,
+  },
   {
     id: "prymuska",
     icon: "🎓",
@@ -673,6 +702,9 @@ export function academyCalls(type, detail = {}) {
       if (Number(gains.sold) > 0) push(game, "farmaSold", gains.sold, "add");
       if (Number(gains.shooed) > 0) push(game, "farmaShooed", gains.shooed, "add");
       if (Number(gains.orders) > 0) push(game, "farmaOrders", gains.orders, "add");
+      // Kuchnia (etap 4, KU5): ugotowane dania — przyrost (zadanie dnia), różne dania — stan farmy (osiągnięcia).
+      if (Number(gains.cooked) > 0) push(game, "farmaCooked", gains.cooked, "add");
+      push(game, "farmaDishes", detail.dishes);
       // Kopalnia (K9): stan farmy (najwyższy — wyprawy sprzed K9 też się liczą): rekord kopalni, wyprawy, bossowie
       // wypraw, obronione kózki, przepędzone ćmy i szkodniki, skamieniałości; najgłębszy poziom trwającej wyprawy
       // (dowolne miejsce) — do zadania dnia „max”.

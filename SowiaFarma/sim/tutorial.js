@@ -67,6 +67,13 @@ export const GOALS = Object.freeze([
     done: (state) => (state.levels.pole || 0) > 0 || state.pending.some((entry) => entry.id === "pole"),
     reward: Object.freeze({ money: 100 }),
   }),
+  // Etap 4, KU5 (Analiza 10, rozdz. 4.8): Kuchnia — trzecia rozbudowa domu w Stolarni, potem kuchenka.
+  Object.freeze({
+    id: "kuchnia",
+    text: "Ugotuj pierwsze danie — Kuchnię dobudujesz w Stolarni",
+    done: (state) => (state.stats.cooked || 0) >= 1,
+    reward: Object.freeze({ money: 100, items: Object.freeze({ "kuchnia:maka": 3, "kuchnia:cukier": 3 }) }),
+  }),
 ]);
 
 export const goalById = (id) => GOALS.find((goal) => goal.id === id) || null;

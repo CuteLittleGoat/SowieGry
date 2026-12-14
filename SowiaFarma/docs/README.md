@@ -56,12 +56,16 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   i Pluszowy warchlak, a za kopalnię — widok za oknem „Kopalnia” (10. poziom kopalni), Lampa-kryształ (3 bossowie
   wypraw) i Hełm-garnek (10 wypraw) (ich rysunki pojawią się razem z innymi ozdobami — do tego czasu mają naklejkę
   „Wkrótce”).
-- Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia) **tylko rosną** — także po „Zacznij od nowa”.
+- Liczniki Akademii (plony, sprzedaż, szkodniki, zamówienia, ugotowane dania) **tylko rosną** — także po „Zacznij
+  od nowa”.
+- **Kuchnia w Sowiej Akademii** (od 14 grudnia 2026): zadanie dnia „Ugotuj 3 dania w Sowiej Farmie”, osiągnięcia
+  **Kucharka** (10 różnych dań) i **Szefowa kuchni** (25), a w Rekordach — „Ugotowane dania” i „Różne dania” (opis
+  w rozdziale „Kuchnia”). Dania ugotowane wcześniej też się liczą.
 - **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
   górnicza, drogowskaz, ćmy, kamienie i drabina), a od 8 grudnia 2026 dziesiątą — **„Przyjaciele i prezenty”**
   (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście). Od 13 grudnia 2026 jest jedenasta karta —
   **„Większa farma i rośliny niezwykłe”** (tabliczka „Powiększ”, zadania Bartka, nasiona roślin niezwykłych i kram
-  Aurory).
+  Aurory), a od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”**.
 - **Sowia Akademia — Zielnik** (od 13 grudnia 2026): trzy osiągnięcia za różne gatunki wyhodowanych roślin —
   **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki zielnik** (90 — także tych niezwykłych). Każde ma
   rysowaną ikonkę: otwartą księgę z zasuszonym listkiem i kwiatkiem, z jedną, dwiema albo trzema złotymi gwiazdkami.
@@ -127,8 +131,9 @@ szkodnika, **P** albo **Esc** — pauza.
 4. Niebo robi się wieczorne, gdy zrobisz dużo rzeczy — to tylko podpowiedź, możesz grać dalej.
 
 **Zadania od Wujka Romana.** Na początku wujek prowadzi Cię krok po kroku: przekop 4 grządki, posiej, podlej, połóż się
-spać, zbierz plony, sprzedaj je u Henia, oddaj zamówienie z tablicy, zamów pierwsze ulepszenie i powiększ pole
-(tabliczka „Powiększ” przy polu). Za każde zadanie jest
+spać, zbierz plony, sprzedaj je u Henia, oddaj zamówienie z tablicy, zamów pierwsze ulepszenie, powiększ pole
+(tabliczka „Powiększ” przy polu), a na koniec — ugotuj pierwsze danie (Kuchnię dobudujesz w Stolarni; nagroda:
+100 Dziupaków, 3 × mąka i 3 × cukier). Za każde zadanie jest
 mała nagroda (Dziupaki, nasiona albo nawóz), a gra od razu mówi, co dalej. Bieżące zadanie widać na karcie
 „Poranek”, a listę zrobionych — w **mapie**. Zadania tylko podpowiadają — niczego nie blokują.
 
@@ -437,8 +442,8 @@ niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na 
   i szklarnia — zadania od Bartka”), a szklarnia od 8 aż do **120 miejsc** (dwa ostatnie poziomy też po zadaniu).
 - **Kuźnia Kozy Bogny** (koza Bogna, tuż przed portem) — lepszy kilof, broń, stroje, amulety i herbatka za Dziupaki
   i rudę z kopalni; gotowe od razu. Otwiera się razem z kopalnią (opis w rozdziale „Kopalnia”).
-- **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”) za Dziupaki
-  i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
+- **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”, a z Kuchnią od 3. Rangi
+  czasem o danie) za Dziupaki i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
   większy plecak) i **Kwiaciarnię Płomykówki** (rośliny do domu), a także nowe nasiona.
 - Koszty ulepszeń to Dziupaki i **dowolne plony** (np. „15 dowolnych warzyw” na naprawę szklarni).
 - **Przytulne Gniazdko** ma też ozdoby **farmy**: niebieski, zielony albo fioletowy dach domu, ścieżkę z kamyków albo
@@ -540,7 +545,8 @@ Z mieszkańcami Sowiogrodu można się **zaprzyjaźnić** (od 7 grudnia 2026). P
     teraz da się wyhodować, a Bogna, Pola, Henio czy Ola — czasem rudy albo kryształu z kopalni (tylko takiego, do
     którego już docierasz). Karteczka pokazuje, ile już masz i ile dni jeszcze wisi (tydzień). Stuknij **„Oddaj”**, gdy
     masz wszystko — dostaniesz sporo Dziupaków, **serduszko Rangi** i **+3 płatki przyjaźni**. Rudę i kryształy można
-    oddać także ze skrzyni w domu. Na tablicy jest zawsze najwyżej jedna prośba, a nowa przychodzi najwcześniej tydzień
+    oddać także ze skrzyni w domu. Gdy znasz przepis na **ulubione danie** przyjaciela (np. Kózka Bazylia kocha Zupę
+    dyniową), może poprosić właśnie o nie — zawsze o jedno; danie też można oddać ze skrzyni. Na tablicy jest zawsze najwyżej jedna prośba, a nowa przychodzi najwcześniej tydzień
     po poprzedniej (Poranek o niej przypomina).
   - **8 kwiatków — odwiedziny na farmie raz w tygodniu:** przyjaciel przysyła list, a potem co tydzień, zawsze tego
     samego dnia, rano przychodzi na Twoją farmę i stoi na ścieżce pod polem (w Sowiogrodzie go wtedy nie ma, ale
@@ -715,6 +721,16 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 - Dania sprzedasz **Heniowi na targu** („Sprzedaj 1”) — „Sprzedaj wszystkie plony” ich nie rusza. Są też dobrym
   prezentem dla przyjaciół — każdy lubi dania, a niektórzy mają ulubione.
 - Każde danie ma swój **bonus na wyprawę** (np. „+½ serduszka”) — weź je do kopalni w **Koszyku na drogę**.
+- **Zamówienia na dania** (od 3. Rangi Miasteczka): na **tablicy ogłoszeń** czasem wisi zamówienie na danie z przepisu,
+  który znasz (np. „Kózka Sprężynka prosi o 1 × Zupa jarzynowa (na obiad)”) — najwyżej jedno naraz, od 5. Rangi
+  czasem na dwa dania. Pasuje danie dowolnej jakości z plecaka; nagroda jest większa niż cena u Henia, do tego
+  serduszko Rangi. Gdy dania brakuje, gra podpowie: „Brakuje dania w plecaku — ugotuj je w Kuchni w domu.”.
+- **Przyjaciele** z co najmniej 6 kwiatkami czasem proszą o swoje **ulubione danie** (rozdział „Przyjaźnie
+  z mieszkańcami”, prośby).
+- **Sowia Akademia i Rekordy:** zadanie dnia „Ugotuj 3 dania w Sowiej Farmie”, osiągnięcia **Kucharka** (10 różnych
+  dań) i **Szefowa kuchni** (25 różnych dań) z rysowanymi ikonkami (miedziany garnek z zupą i czapka kucharska
+  z gwiazdką), a w Rekordach Farmy — **„Ugotowane dania”** i **„Różne dania”**. W „Jak grać?” Farmy jest dwunasta karta
+  **„Kuchnia i Koszyk na drogę”**.
 
 ### Koszyk na drogę
 

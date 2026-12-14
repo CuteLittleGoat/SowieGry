@@ -17,7 +17,7 @@ import {
   reasonText,
 } from "../config.js";
 import { FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
-import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, itemInfo, rewardHint } from "../data/items.js";
+import { DECOR, DECOR_PLACES, DECOR_SOURCES, PREMIUM_TOOLS, isDish, itemInfo, rewardHint } from "../data/items.js";
 import { START_RECIPES, recipeById } from "../data/recipes.js";
 import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
@@ -1366,15 +1366,14 @@ export function createSheets(ctx) {
     if (!state.town.orders.length)
       list.append(el("li", "farma-empty", "Na razie brak zamówień — nowe pojawiają się rano."));
     for (const order of state.town.orders) {
-      const entry = plantById(order.item.split(":")[1]);
+      // Zamówienie na danie (KU5) — nazwa dania z katalogu (dowolna jakość); plon — nazwa rośliny.
+      const dish = isDish(order.item);
+      const name = dish ? itemInfo(order.item).name : plantById(order.item.split(":")[1])?.name;
       const item = el("li", "farma-item");
+      if (dish) item.dataset.dishOrder = order.item;
       item.append(
         itemPic(order.item),
-        el(
-          "span",
-          "farma-item-name",
-          `${order.name} prosi o ${order.count} × ${entry?.name || order.item} (${order.reason})`,
-        ),
+        el("span", "farma-item-name", `${order.name} prosi o ${order.count} × ${name || order.item} (${order.reason})`),
         priceWithHearts(dziupaki(order.reward), order.hearts),
         button(
           giveLabel,

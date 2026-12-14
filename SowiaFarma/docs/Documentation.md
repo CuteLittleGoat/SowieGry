@@ -55,6 +55,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | KU2    | Kuchnia w grze (etap 4, Analiza 10): list od Wujka Romana z Zeszytem z przepisami (rano po zbudowaniu Kuchni), stuknięcie kuchenki albo stołu — arkusz „Kuchnia” (`ui/kitchen.js`: karty przepisów, znaczki składników, „Gotuj” / „×5” / „Ile się da”, „Najlepsze składniki”, Książka kucharska), 28 ikon dań oraz mąki i cukru (`render/art/dishes.js`), mąka i cukier w Kozim Sklepiku (grupa „Do kuchni”), dania u Henia na targu (rozdz. 9zt)                              | ✅ 2026-12-14                           |
 | KU3    | Kuchnia — sklepy i sprzęt (etap 4, Analiza 10): lista „Przepisy do kuchni” w sklepach mieszkańców, u Henia, Flory, w Kuźni i na kramach gości (`recipeShop`), piekarnik z Warsztatu Pójdźki (rano w Kuchni obok kuchenki, wypieki), miedziane garnki z Kuźni Bogny (od razu, jakość dania w górę), rysunki sprzętu (rozdz. 9zu)                                                                                                                                                | ✅ 2026-12-14                           |
 | KU4    | Kuchnia — Koszyk na drogę (etap 4, Analiza 10): w Przedsionku kopalni rząd „Koszyk na drogę” i wybór dania z plecaka (`ui/mine-sheets.js`), Sówka zjada danie przy „Schodzę!”, 9 bonusów w `heroStats` (z odpoczynkiem i bogatą żyłą), ikonka dania na pasku walki, „Danie: …” w wyniku wyprawy, tryb `danie` symulatora kopalni (rozdz. 9zv)                                                                                                                                  | ✅ 2026-12-14                           |
+| KU5    | Kuchnia w Sowim Świecie (etap 4, Analiza 10): zamówienia na dania na tablicy ogłoszeń (od Rangi 3, najwyżej jedno), prośby przyjaciół o ulubione danie, zadanie Wujka „Ugotuj pierwsze danie”, Sowia Akademia (zadanie dnia, Kucharka i Szefowa kuchni z ikonkami SVG), Rekordy, 12. karta „Jak grać?”, tryb `kuchnia` symulatora ekonomii (rozdz. 9zw)                                                                                                                        | ✅ 2026-12-14                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -100,7 +101,7 @@ SowiaFarma/
   sim/weather.js        pogoda z ziarnem i prognoza
   sim/economy.js        ceny, sprzedaż, sklepy, ulepszenia, zamówienia, Ranga Miasteczka, Przytulność
   sim/day.js            noc `advanceDay` i poranek
-  sim/bot.js            gracz-symulator
+  sim/bot.js            gracz-symulator (od KU5 także z kuchnią)
   sim/tutorial.js       zadania od Wujka Romana (samouczek po kolei, z nagrodami)
   sim/mine.js           kopalnia (K1): stan, ekwipunek, wyprawa, generator poziomów, wydarzenia, łupy, Iskierki, koniec
   sim/mine-bot.js       gracz-symulator kopalni (uproszczony model walki — do strojenia)
@@ -154,7 +155,7 @@ SowiaFarma/
   ui/icons.js           ikona z pamięci jako obrazek <img> (pasek, HUD, arkusze)
   ui/sheets.js          arkusze od dołu ekranu
   docs/README.md, docs/Documentation.md
-scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie)
+scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie; tryb `kuchnia` — KU5)
 scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1; tryby `drzewko` — P7, `danie` — KU4)
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
@@ -617,7 +618,7 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
 - `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
 homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy), od K9 także
   pola kopalni (rozdz. 9r.1), od P1 — przyjaźni: `friends`, `leaves`, `petals`, `gifts` (rozdz. 9s.4), od P6 — `town`
-  i `bells` (rozdz. 9zg.1).
+  i `bells` (rozdz. 9zg.1), od KU5 — kuchni: `cooked`, `dishes` (rozdz. 9zw.4).
   `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
 
 ### 6.2. Plecak (`sim/bag.js`)
@@ -736,7 +737,8 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
   ulepszenie), `setDecor`.
 - Zamówienia: `makeOrder(state, rng)` — roślina możliwa do wyhodowania teraz, klient z `CUSTOMERS`, liczba `3 + ranga +
 0–2`, nagroda `round(sell × liczba × 1,6 / 5) × 5` (≥ 10), serduszka 1 (≥ 6 sztuk — 2); `refillOrders` (rano do
-  `ORDERS_ON_BOARD[ranga]`), `deliverOrder` (plony dowolnej jakości → Dziupaki, serduszka, `rankUp`).
+  `ORDERS_ON_BOARD[ranga]`), `deliverOrder` (plony dowolnej jakości → Dziupaki, serduszka, `rankUp`). Od KU5 (etap 4)
+  na tablicy bywa też zamówienie na danie (`orderableDishes`, `makeDishOrder`, powód `brak-dania` — rozdz. 9zw.1).
 - `coziness(state)` (etapy roślin domowych + punkty mebli), `cozyLevel`.
 
 ### 6.8. Noc (`sim/day.js`)
@@ -774,6 +776,13 @@ szklarnia 11., konewka 18., telewizor 16., płot 23., pole 6 × 4 23., pełne po
 ulepszenia po kolei według `PRIORITY` (gracz wybiera sam, więc zwykle wcześniej), nie bierze nagród za zadania od
 Wujka Romana (ok. 120 Dziupaków, nawozy i nasiona w pierwszych dniach) ani za festyny (150–300 Dziupaków na porę roku),
 a test pilnuje, że żaden kamień milowy nie wypada po 40. dniu i nikt nie zostaje bez wyjścia.
+
+Od KU5 (etap 4, 2026-12-14): przy pełnym plecaku, gdy sprzedaż nie zwolniła miejsca, symulator odkłada wszystkie
+nasiona z plecaka do skrzyni w domu (`storeSeeds` — wykopane rośliny poza porą roku oddają nasiona; bez tego plecak
+zapychał się po ok. 170 dniach i symulator przestawał zbierać, a wynik pierwszych 120 dni się nie zmienia), a opcja
+`kitchen` (`playDay(state, { kitchen })`, `simulate(state, days, { kitchen })`) włącza gotowanie — rozdz. 9zw.6.
+`simulate` zwraca też `days` — dziennik dzień po dniu `{ day, earned, kitchen: { sales, orders, ingredients, recipes,
+cooked } }`.
 
 ## 7. Świat i sterowanie (`world/`)
 
@@ -1307,7 +1316,7 @@ x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) 
   → 10 Dziupaków), `siew` (`stats.sown ≥ 4` → 10), `podlewanie` (`stats.watered ≥ 4` → 5 nasion rzodkiewki), `sen`
   (`stats.sleeps ≥ 1` → 20), `zbior` (`stats.harvested ≥ 5` → 20), `sprzedaz` (`stats.soldTotal ≥ 1` → 2 × Nawóz
   jakości), `zamowienie` (`stats.ordersDone ≥ 1` → 50), `ulepszenie` (jakiekolwiek ulepszenie zamówione albo gotowe →
-  Tęczowy nawóz). `currentGoal(state)` — pierwsze niezrobione; `checkGoals(state)` — od bieżącego, dopóki warunek
+  Tęczowy nawóz); potem `powieksz` (R1, rozdz. 9zl) i `kuchnia` (KU5, rozdz. 9zw.3). `currentGoal(state)` — pierwsze niezrobione; `checkGoals(state)` — od bieżącego, dopóki warunek
   spełniony: zapis w `state.tutorial.goals`, nagroda → lista zrobionych teraz. `main.js` woła `checkGoals` na początku
   każdego `refresh()` — komunikat „Zadanie od Wujka Romana zrobione: … +10 Dziupaków” (dźwięk `rekord`, ciszej) i
   „Następne zadanie: …”. Karta „Poranek” pokazuje bieżące zadanie (`li.farma-goal[data-goal]`, tarcza `targetIcon`), mapa — listę
@@ -1469,7 +1478,7 @@ item, recent}`.
   Sówki), `walkable(x, y)` (czy kafelek jest wolny), `scene()` (bieżąca scena: `id`, `kind`, `w`, `h`, `areas`,
   `entry`, `slots`, `buildings`, `objects`), `enter(kind)` (`dom`, `szklarnia`, `miasto`), `leave()`, `pixel(x, y)` (kolor piksela płótna w punkcie świata — test
   D1a), `itemStats()` (ikony z pamięci), `bagAlert()` (czy widać „Plecak pełny!”), `setDay(dzień)` (pora roku, festyn —
-  F8), `music()` (bieżąca muzyka albo null, gdy dźwięk niewczytany). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano. Kuchnia (KU2): `giveChest(key, count)`, `kitchen()`, `openKitchen()` (rozdz. 9zt.4).
+  F8), `music()` (bieżąca muzyka albo null, gdy dźwięk niewczytany). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano. Kuchnia (KU2): `giveChest(key, count)`, `kitchen()`, `openKitchen()` (rozdz. 9zt.4); KU5: `doneGoalsBut(id)`, `freshBoard()` (rozdz. 9zw.5).
 
 ## 9a. Zapis w chmurze i połączenie z SowieGry (etap F9, `main.js`)
 
@@ -1493,8 +1502,8 @@ gry — tylko z `"farma"` w `GAME_IDS`), potem `reportProgress({ immediate })`. 
 
 **Postęp do Akademii** `reportProgress({ immediate })`: najwyżej raz na 10 s (`performance.now()`, od razu przy
 `immediate`) `progress.emit(EVENTS.IDLE, { gameId: "farma", days, harvested, sold, species, shooed, orders, rank,
-gains })` (od K9 także pola kopalni — rozdz. 9r, od P6 — `friends`, `town`, `petals`, `gifts`, `bells`, rozdz. 9zg.2). `gains` — przyrosty liczników od poprzedniego zgłoszenia: `counters(state)` → `{ harvested, sold, shooed,
-orders }` z `summaryOf`, `gains[k] = max(0, teraz − counted[k])`, potem `counted = teraz`. `counted` ustawia też
+gains })` (od K9 także pola kopalni — rozdz. 9r, od P6 — `friends`, `town`, `petals`, `gifts`, `bells`, rozdz. 9zg.2, od KU5 — `dishes`, rozdz. 9zw.4). `gains` — przyrosty liczników od poprzedniego zgłoszenia: `counters(state)` → `{ harvested, sold, shooed,
+orders, cooked }` z `summaryOf` (`cooked` od KU5), `gains[k] = max(0, teraz − counted[k])`, potem `counted = teraz`. `counted` ustawia też
 `adoptState` (nowa farma, wczytanie, „Wczytaj” z innego telefonu) — wczytane plony nie liczą się drugi raz, a po
 „Zacznij od nowa” liczniki Akademii dalej rosną. Na starcie (po wczytaniu) `progress.emit(EVENTS.VISIT, { gameId })`
 i `reportProgress({ immediate: true })`.
@@ -4236,7 +4245,8 @@ i 10 kwiatków (P4b) czekają w `rewardsDue` „z zaległością” — list za 
 - `requestOptions(state, who)` — pula: `orderablePlants(state)` (plony z tablicy zamówień — teraz eksport z
   `sim/economy.js`, dawniej prywatne `orderable`) jako `plon:<id>` + `mineReach`; zostają rzeczy z reakcją `loved`
   albo `liked` (`reactionOf` — niespodzianka i nielubiane nigdy) → posortowane.
-- `requestValue(key)` — `REQUEST_VALUE[key]` albo `plantById(id).sell` albo 0.
+- `requestValue(key)` — `REQUEST_VALUE[key]` albo `plantById(id).sell` albo 0 (od KU5: danie — cena u Henia,
+  rozdz. 9zw.2).
 - `requestFriends(state)` — osoby z `hasReward(…, 6)` i niepustym `requestOptions` (kolejność katalogu).
 - `makeRequest(state, rng)` — osoba `rng.pick(requestFriends)`, rzecz `rng.pick(requestOptions)`, liczba
   `rng.int(1, 3)`, nagroda `max(30, round(wartość × liczba × 2,5 / 5) × 5)` → `{ id: "p<dzień>", who, item, count,
@@ -4246,7 +4256,7 @@ requestDay` albo `day ≥ requestDay + 7`) — `makeRequest` z ziarnem `farma:<s
   `town.request`, `town.requestDay = day` → `{ added, expired }`. Pierwsza prośba przychodzi więc tego samego ranka co
   list za 6 kwiatków; niezrobiona — po tygodniu zastępuje ją nowa.
 - `requestHave(state, request)` — plony: `countAnyQuality(bag)`; ruda i kryształy (klucz nie `plon:`): plecak +
-  skrzynia.
+  skrzynia (od KU5 także dania — rozdz. 9zw.2).
 - `deliverRequest(state)` — brak prośby `brak-prosby`, za mało `brak-rzeczy`; inaczej zabiera najpierw z plecaka
   (`takeAnyQuality`), resztę ze skrzyni, `money` i `stats.earned` + nagroda, `stats.requests` + 1, `town.hearts` + 1,
   `town.request = null`, `befriend(…, 3, "prosba")` → `{ ok, reward, hearts, friend, rankUp, unlocked }` (jak
@@ -6193,7 +6203,8 @@ expansionSheets.open(options)`).
   dalej, ale potrzebuję materiałów — szyszek i żołędzi z Ciemnego Lasu i rudy miedzi z kopalni. Lista wisi na tabliczce
   „Powiększ” przy polu. — Puchacz Bartek”, bez prezentu. `sim/day.js` (`morning`): list przychodzi, gdy
   `day <= state.day`, nie ma go w `tutorial.letters` i `!letter.when || letter.when(state)`.
-- `sim/tutorial.js`: ostatnie zadanie Wujka `powieksz` — „Powiększ pole — tabliczka „Powiększ” przy polu”, zrobione
+- `sim/tutorial.js`: zadanie Wujka `powieksz` (do KU5 ostatnie; potem `kuchnia` — rozdz. 9zw.3) — „Powiększ pole —
+  tabliczka „Powiększ” przy polu”, zrobione
   przy `levels.pole > 0` albo zamówionym polu; nagroda 100 Dziupaków. (Gracze, którzy mieli już wszystkie zadania
   i większe pole, dostają je od razu przy najbliższym `refresh`.)
 - `ui/texts.js`, `hintFor` (farma, po dzikich nasionach): gdy każda grządka pola ma roślinę albo urządzenie, w ręku są
@@ -6961,6 +6972,163 @@ items.canvasFor(meal, 34 × iconRatio()), 34)`) i `aria-label` „Danie na wypra
   na pasku walki (mieści się na ekranie, ≥ 44 px), serduszka „7 z 7” u Wojowniczki, stuknięcie ikonki — opis, w plecaku
   o jedno danie mniej; powrót — „Danie: …” w wyniku; zapis w emulatorze (`adventure.mine.last.meal`, `meal`, plecak).
 
+## 9zw. Kuchnia w Sowim Świecie (etap KU5 etapu 4, Analiza 10 rozdz. 4.5 i 4.8, 2026-12-14)
+
+Kuchnia łączy się z resztą gry: na tablicy ogłoszeń bywa zamówienie na danie, przyjaciele proszą o ulubione danie,
+Wujek Roman ma ostatnie zadanie „Ugotuj pierwsze danie”, a Sowia Akademia, Rekordy i „Jak grać?” liczą i opisują
+kuchnię. Zapis bez nowych pól (dania w zamówieniach i prośbach to zwykłe klucze `danie:<przepis>`; stary zapis
+działa bez zmian).
+
+### 9zw.1. Zamówienia na dania (`data/recipes.js`, `sim/economy.js`, `ui/sheets.js`, `config.js`)
+
+- `data/recipes.js`: **`DISH_ORDER`** (zamrożony) = `{ rank: 3, chance: 0.4, twoFrom: 5, reasons: ["na obiad",
+"na kolację", "na przyjęcie", "na drogę"] }`.
+- `sim/economy.js` (importy `DISH_ORDER`, `RECIPES`, `dishKey` z `data/recipes.js`, `isDish` z `data/items.js`):
+  - **`orderableDishes(state)`** → przepisy (obiekty z `RECIPES`, w kolejności katalogu): ranga `< DISH_ORDER.rank`
+    albo brak znanych przepisów (`state.kitchen.recipes`) — `[]`; inaczej znane przepisy, wypieki (`oven`) tylko przy
+    `levels.piekarnik > 0`, i tylko takie, których każdy składnik `plon:<id>` jest wśród `orderablePlants(state)`
+    (plony, które da się teraz wyhodować — jak przy zamówieniach na plony). Mąka, cukier, ruda, grzyby, zioła i miód
+    nie blokują.
+  - **`makeDishOrder(state, rng)`** → `null` bez przepisów; inaczej `entry = rng.pick(orderableDishes)`, klient
+    `rng.pick(CUSTOMERS)`, liczba `rank ≥ DISH_ORDER.twoFrom ? rng.int(1, 2) : 1`, nagroda `max(10, round(entry.price ×
+liczba × PRICES.order / 5) × 5)` (`PRICES.order` = 1,6 — jak zamówienia na plony; Zupa jarzynowa: 120 Dziupaków),
+    `{ id: "z<town.nextOrder>", who, name, reason: rng.pick(DISH_ORDER.reasons), item: dishKey(entry.id) (bez jakości —
+oddać można danie dowolnej jakości), count, reward, hearts: count ≥ 2 ? 2 : 1, day }`; `town.nextOrder + 1`.
+  - **`refillOrders(state)`** — obok ziarna `farma:<seed>:<dzień>:zamowienia` drugie: `dishRng =
+createRng("farma:<seed>:<dzień>:zamowienie-danie")`. Przy każdym wolnym miejscu: `dishWanted = brak dania wśród
+zamówień na tablicy && orderableDishes(state).length > 0 && dishRng.chance(DISH_ORDER.chance)` → `makeDishOrder(state,
+dishRng)`, inaczej (albo gdy zwróci `null`) `makeOrder(state, rng)`. Najwyżej jedno zamówienie na danie naraz.
+    Bez znanych przepisów (albo przed Rangą 3) `dishRng` nie jest w ogóle użyty, więc zamówienia na plony są dokładnie
+    takie same jak przed etapem 4 (testy z ziarnami się nie zmieniają).
+  - **`deliverOrder`** — za mało (`countAnyQuality(bag, item) < count`): powód `brak-dania` dla dania, `brak-plonow`
+    dla plonu. Danie dowolnej jakości (`danie:x`, `danie:x:2`, `danie:x:3`) — `takeAnyQuality` jak przy plonach;
+    nagroda, serduszka Rangi i `stats.ordersDone` — bez zmian.
+- `config.js`, `REASONS`: `"brak-dania": "Brakuje dania w plecaku — ugotuj je w Kuchni w domu."`.
+- `ui/sheets.js` (tablica ogłoszeń, import `isDish`): nazwa w wierszu — danie: `itemInfo(order.item).name` (np. „Zupa
+  jarzynowa”), plon: `plantById(…).name`; wiersz dania ma `data-dish-order="<klucz>"`. Tekst „<klient> prosi o 1 ×
+  Zupa jarzynowa (na obiad)”, ikona dania ★ (`itemPic`, jak w plecaku), cena z serduszkami i przycisk „Oddaj” jak
+  przy plonach; brak dania — komunikat z `brak-dania`.
+
+### 9zw.2. Prośby przyjaciół o ulubione danie (`sim/friends.js`)
+
+- Importy: `isDish`, `itemInfo` (`data/items.js`), `dishKey` (`data/recipes.js`).
+- **`requestDishes(state, who)`** → klucze `danie:<przepis>` znanych przepisów (`state.kitchen.recipes`, przez
+  `recipeById`; wypiek — tylko z piekarnikiem), dla których `reactionOf(who, klucz) === "loved"`. Dania „lubiane”
+  (`liked: ["danie:*"]` u Henia) — bez próśb.
+- **`requestOptions(state, who)`** = rzeczy z puli (plony z `orderablePlants` i `mineReach`) z reakcją `loved` albo
+  `liked` + `requestDishes(state, who)` → posortowane.
+- **`requestValue(key)`** = `REQUEST_VALUE[key] ?? (isDish(key) ? itemInfo(key).recipe?.price : plantById(…)?.sell) ??
+0` — danie: cena u Henia (nagroda `max(30, round(cena × 1 × 2,5 / 5) × 5)`; Zupa dyniowa: 1565 Dziupaków).
+- **`makeRequest`** — liczba: danie zawsze 1 (`isDish(item) ? 1 : rng.int(1, 3)`).
+- `alsoChest(key)` (dawniej `fromMine`) — klucze inne niż `plon:` (ruda, kryształy i od KU5 dania) liczą się
+  z plecaka i skrzyni w domu: `requestHave` i `deliverRequest` (najpierw plecak, potem skrzynia) bez innych zmian.
+- Przykład: Kózka Bazylia kocha Zupę dyniową — gdy Sówka zna przepis (Kozi Sklepik, 300 Dziupaków), może poprosić
+  o 1 × Zupa dyniowa.
+
+### 9zw.3. Zadanie od Wujka Romana (`sim/tutorial.js`)
+
+- Ostatni wpis `GOALS` (po `powieksz`): `{ id: "kuchnia", text: "Ugotuj pierwsze danie — Kuchnię dobudujesz
+w Stolarni", done: stats.cooked ≥ 1, reward: { money: 100, items: { "kuchnia:maka": 3, "kuchnia:cukier": 3 } } }`.
+  Nagroda przez `deliver` (plecak, gdy pełny — skrzynia); komunikat „Zadanie od Wujka Romana zrobione: Ugotuj pierwsze
+  danie — Kuchnię dobudujesz w Stolarni! +100 Dziupaków, 3 × Mąka, 3 × Cukier”. Gracze, którzy już gotowali przed KU5,
+  dostają je od razu przy najbliższym `refresh` (po zrobieniu wcześniejszych zadań).
+
+### 9zw.4. Podsumowanie, Sowia Akademia, Rekordy, „Jak grać?”
+
+- `state.js` (import `dishesCooked` z `sim/kitchen.js`), **`summaryOf`**: `cooked: count(stats.cooked)` (ugotowane
+  dania razem) i `dishes: dishesCooked(state)` (różne dania — przepisy z licznikiem > 0).
+- `main.js`: `counters(state)` ma też `cooked` (przyrosty → `gains.cooked`), `reportProgress` dokłada `dishes` do
+  zdarzenia `EVENTS.IDLE`.
+- `shared/meta/academy.js`:
+  - `TASK_POOL` — zadanie dnia `{ id: "farma-cook", game: "farma", metric: "farmaCooked", type: "delta", target: 3,
+label: "Ugotuj 3 dania w Sowiej Farmie" }` (po `farma-gifts`).
+  - `ACHIEVEMENTS` (po „Zielnik 90”): **Kucharka** (`kucharka`, „Ugotuj 10 różnych dań w Kuchni Sowiej Farmy.”,
+    `goals: [["farmaDishes", 10]]`, 100 PD, 10 piórek) i **Szefowa kuchni** (`szefowa-kuchni`, „Ugotuj 25 różnych
+    dań…”, `[["farmaDishes", 25]]`, 150 PD, 15 piórek); ikonki `ACHIEVEMENT_ICONS.kucharka` i
+    `ACHIEVEMENT_ICONS["szefowa-kuchni"]`.
+  - `academyCalls(EVENTS.IDLE)` dla `farma`: `gains.cooked > 0` → `push(game, "farmaCooked", gains.cooked, "add")`;
+    zawsze `push(game, "farmaDishes", detail.dishes)` (tryb „max”; starsze zdarzenie bez pola — `push` je pomija).
+- `shared/meta/achievement-icons.js` — dwie nowe ikonki SVG 32 × 32 (`svg()`, kontur `K` = #3b2f4a, biały błysk):
+  - `kucharka` — miedziany garnek (#e08a4f, ciemniejszy pasek #b8643a) z dwiema rączkami, w środku pomarańczowa zupa
+    (#ffb347) z kawałkami marchewki i zieleniny, trzy smużki pary (#c9c3d3), drewniana chochla (#a0683f / #c98a4f),
+    biały połysk na boku i na brzegu.
+  - `szefowa-kuchni` — biała czapka kucharska (#fffaf2) z trzema bufkami, fałdki (#e5dff0), lawendowa opaska (#b394e6)
+    ze złotą gwiazdką (`star(16, 25.7, 2.6)`), biały błysk na bufce, listek pietruszki (#7cc96a).
+  - Obie są w `ACHIEVEMENT_ICON_IDS` (Atlas grafik, sekcja Dziupli).
+- `shared/menu/owl-tab.js`, `IDLE_SUMMARY.farma` — dwa wiersze Rekordów: `["cooked", "Ugotowane dania"]`, `["dishes",
+"Różne dania"]`.
+- `shared/meta/guides-data.js` — 12. karta Sowiej Farmy: `{ id: "kuchnia", title: "Kuchnia i Koszyk na drogę", text:
+"Z trzecią rozbudową domu w Stolarni dostajesz Kuchnię…", sprite: "sowa-radosc", gesture: "tap", tip: "Od Rangi 3
+na tablicy ogłoszeń bywa zamówienie na danie, a przyjaciele czasem proszą o swoje ulubione." }` (bez kozich odmian).
+
+### 9zw.5. Haki testowe (`main.js`)
+
+- Importy: `refillOrders` (`sim/economy.js`), `GOALS` (`sim/tutorial.js`).
+- `doneGoalsBut(id)` — `tutorial.goals` = wszystkie zadania Wujka oprócz `id` (bez nagród), `refresh()`.
+- `freshBoard()` — `town.orders = []`, `refillOrders(state)` (jak rano tego dnia), `refresh()` → kopia zamówień.
+
+### 9zw.6. Symulator ekonomii z kuchnią (`sim/bot.js`, `scripts/farma-symulacja.mjs`)
+
+- `sim/bot.js` — stałe `KITCHEN_SHARE = 0.25` (część zebranych plonów, którą symulator gotuje), `RECIPE_RESERVE =
+1500` (przepis kupuje, gdy po zakupie zostaje tyle Dziupaków), `KITCHEN_CREDIT_MAX = 60`. Zmienne modułu: `journal`
+  (dziennik dnia w `simulate`) i `credit` (plony „do garnka” — 25% zebranych, także z poprzednich dni, najwyżej 60;
+  zerowany na starcie `simulate`). Nic z tego nie trafia do stanu gry.
+- `playDay(state, { cozy, kitchen })` z `kitchen: true`: po zbiorze `credit += przyrost stats.harvested × 0,25`,
+  `credit = cookDishes(state, credit)`; po ulepszeniach `learnRecipes(state)`; `sellExtra` i `plantAll` dostają flagę.
+  - `cookDishes` — bez Kuchni nic; najpierw dania z zamówień na tablicy (brakujące sztuki, z dokupioną mąką
+    i cukrem); potem, dopóki starcza budżetu: spośród znanych przepisów (bez blokady `cookBlock`) z planem `planCook`,
+    który nie bierze plonów odłożonych na ulepszenia i zamówienia (`keepsReserve` z `wanted`), wybiera ten z największym
+    zyskiem `sellPrice(danie, "targ") − wartość składników na targu` (> 0) i plonami ≤ budżet; gotuje jedno
+    (`cookLogged` — wartość składników i liczba dań do dziennika). Gdy nic nie pasuje, a jakiemuś przepisowi brakuje
+    tylko mąki albo cukru — dokupuje je w Kozim Sklepiku (`buyStaples`, gdy zostaje ≥ 200 Dziupaków) i próbuje znów.
+  - `learnRecipes` — raz dziennie najtańszy nieznany przepis z otwartych sklepów (`recipeOffers` dla sklepów z
+    `RECIPES[].from.shop`), bez wypieków bez piekarnika, tylko z plonów, mąki i cukru (symulator nie chodzi do kopalni),
+    gdy po zakupie zostaje `RECIPE_RESERVE`.
+  - `plantAll(state, { kitchen })` — co czwarty sadzony kafelek (bez własnych nasion) to plon pod przepis:
+    `kitchenRecipe(state, areaId)` wybiera znany przepis z samych plonów (i mąki, cukru), bez piekarnika, którego
+    wszystkie plony są w Kozim Sklepiku, pasują do miejsca i dojrzeją przed końcem pory roku, z największym `(cena −
+ceny plonów) / dni rośnięcia`; `kitchenSeed` sieje ten jego plon, którego (w plecaku + rosnącego) jest najmniej
+    względem przepisu.
+  - `sellExtra(state, kitchen)` — sprzedaje też dania (Heniowi; poza tymi z zamówień), a z kuchnią zostawia plony
+    przepisów z `kitchenRecipe` (do dwóch dań zapasu).
+- `simulate(state, days, { cozy, kitchen })` → także `days: [{ day, earned, kitchen: { sales, orders, ingredients,
+recipes, cooked } }]` (zarobek `stats.earned` dnia; kuchnia: sprzedaż dań, nagrody za zamówienia na dania, wartość
+  składników na targu, zakup przepisów, liczba dań).
+- `scripts/farma-symulacja.mjs [dni] [farmy] kuchnia` — każda farma gra z kuchnią i drugi raz bez niej; wypisuje dania,
+  sprzedaż, zamówienia, składniki, przepisy i Dziupaki bez kuchni, a na końcu tabelę okresów po 56 dni: zarobek farmy
+  na dzień (bez kuchni), zysk kuchni na dzień (`sprzedaż + zamówienia − składniki − przepisy`) i udział. Nieznany tryb
+  — błąd.
+- **Wynik (2026-12-14, 4 farmy, 224 dni):** Kuchnia (dom poziom 2) w symulatorze od 55.–76. dnia; 78–128 dań na
+  farmę.
+
+| Okres       | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni |
+| ----------- | ------------------------------------- | ----------------------- | ------------- |
+| dni 1–56    | 644–856                               | −11–0                   | −1–0%         |
+| dni 57–112  | 1879–2702                             | −95–−86 (przepisy)      | −5–−3%        |
+| dni 113–168 | 3327–3803                             | +71–92                  | +2–3%         |
+| dni 169–224 | 3720–3957                             | +27–76                  | +1–2%         |
+
+Kuchnia nie przebija farmy (ryzyko z Analizy 10: „gotowanie wszystkiego = +30%”): po spłacie przepisów daje +1–3%,
+mniej niż szacowane +5–7%, a Dziupaki na koniec są o 2–8% niższe (co czwarty kafelek pod tańsze plony przepisów) —
+dania są przede wszystkim na wyprawy, prezenty, zamówienia i prośby. Ceny dań bez zmian.
+
+### 9zw.7. Testy
+
+- `tests/unit/farma-kuchnia-swiat.test.mjs` (nowy, 7 testów): zamówienia na dania (od Rangi 3, najwyżej jedno, nagroda
+  1,6 × cena, oddanie dania dowolnej jakości, `brak-dania`), piekarnik, pory roku i powtarzalność ziarna (bez przepisów
+  — te same zamówienia co przed KU5), prośby o ulubione danie (danie ze skrzyni, nagroda 2,5 × cena), zadanie Wujka
+  `kuchnia` z nagrodą, `summaryOf`, Akademia (`farmaCooked`, `farmaDishes`, osiągnięcia, ikonki SVG bez emoji),
+  Rekordy i 12. karta „Jak grać?”, symulator z kuchnią (do otwarcia Kuchni gra jak bez niej, dania gotowane
+  i sprzedane, bez długów, bez zapchania plecaka nasionami).
+- Zmienione: `farma-rozbudowa-zadania` (`powieksz` przedostatnie, potem `kuchnia`), `farma-festyny-zadania`
+  (`stats.cooked = 1` przy „wszystkie zadania zrobione”), `farma-akademia` i `farma-rosliny-swiat` (12 kart,
+  30 osiągnięć), `academy.test` (`dishes`, `gains.cooked`), `meta.test` (farma ≤ 12 kart).
+- `tests/e2e/telefon/farma-kuchnia.spec.js`, czwarty test (telefony): Ranga 3 i Kuchnia, tablica od nowa w kolejnych
+  dniach (`freshBoard`) aż do zamówienia na danie (najwyżej jedno), wiersz z ikoną i „prosi o 1 × …”, „Oddaj” bez
+  dania — „Brakuje dania w plecaku”, z daniem ★★ — nagroda; zadanie Wujka po ugotowaniu Zupy jarzynowej (komunikat
+  w polu `[data-live]` — w grze widać jeden komunikat naraz, ten czeka w kolejce), mąka w plecaku, zapis w emulatorze;
+  menu — „Jak grać — Sowia Farma”: 12 kart, ostatnia o kuchni.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -7041,6 +7209,8 @@ items.canvasFor(meal, 34 × iconRatio()), 34)`) i `aria-label` „Danie na wypra
 - `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).
 - `farma-kuchnia-koszyk` (KU4) — Koszyk na drogę: bonusy dań w kopalni, wybór i zjedzenie dania, odpoczynek, bogata
   żyła, zapis (rozdz. 9zv.6).
+- `farma-kuchnia-swiat` (KU5) — zamówienia na dania, prośby o ulubione danie, zadanie Wujka, podsumowanie, Akademia,
+  ikonki osiągnięć, Rekordy, karta „Jak grać?”, symulator z kuchnią (rozdz. 9zw.7).
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -7263,7 +7433,7 @@ rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód
 rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi; P9 — ikonki Farmy bez emoji (2026-12-13), rozdz. 9zj** — etap 3
 gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **Etap 4** — Kuchnia, Zagroda i Pralnia
 (`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
-PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**. Dawny opis „na później” (drugi etap):
+PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; dalej Zagroda (Z1–Z4). Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

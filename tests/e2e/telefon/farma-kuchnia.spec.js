@@ -3,7 +3,8 @@
 // arkusz „Kuchnia” (karty przepisów, znaczki składników, „Gotuj”, „×5”, „Ile się da”, przełącznik „Najlepsze
 // składniki”, Książka kucharska), składniki idą z plecaka, a czego brak — ze skrzyni, dania lądują w plecaku, Henio
 // je kupuje, a mąka i cukier są w Kozim Sklepiku. Kuchnia zapisuje się w bazie (emulator). KU3 — przepisy w sklepach,
-// piekarnik i garnki; KU4 — Koszyk na drogę (danie z plecaka zjedzone przy zejściu do kopalni).
+// piekarnik i garnki; KU4 — Koszyk na drogę (danie z plecaka zjedzone przy zejściu do kopalni); KU5 — zamówienia
+// na dania na tablicy ogłoszeń, zadanie od Wujka Romana i karta „Jak grać?” o kuchni.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
@@ -292,7 +293,7 @@ test("Kuchnia KU4: Koszyk na drogę — danie z plecaka w Przedsionku, zjedzone 
   const food = page.locator("[data-mine-food]");
   await expect(food).toBeVisible();
   await expect(food).toHaveAttribute("data-food", "danie:zupaDyniowa:3");
-  await expect(food.locator("canvas")).toHaveCount(1);
+  await expect(food.locator("img.farma-icon")).toHaveCount(1);
   await expect(page.locator("[data-mine-hearts]")).toHaveAttribute("aria-label", "Serduszka: 7 z 7");
   // Ikonka dania na pasku walki (obok mikstur) mieści się na ekranie i ma co najmniej 44 px do stuknięcia.
   const box = await food.boundingBox();
@@ -319,5 +320,86 @@ test("Kuchnia KU4: Koszyk na drogę — danie z plecaka w Przedsionku, zjedzone 
   const saved = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
   expect(saved.bag["danie:zupaDyniowa:3"]).toBe(1);
   expect(saved.adventure.mine.meal).toBe("danie:zupaDyniowa:3");
+  expect(errors).toEqual([]);
+});
+
+test("Kuchnia KU5: zamówienie na danie na tablicy (od Rangi 3), oddanie dania, zadanie Wujka i karta „Jak grać?” o kuchni", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
+  // Kuchnia i Zeszyt z przepisami (list rano), Ranga 3.
+  await farm(page, () => {
+    window.SowiaFarma.setLevel("dom", 2);
+    window.SowiaFarma.setHearts(15);
+  });
+  await farm(page, () => window.SowiaFarma.sleep());
+  await page.getByRole("button", { name: "Do pracy!" }).click();
+  expect((await farm(page, () => window.SowiaFarma.kitchen())).recipes).toEqual(["zupaJarzynowa", "salatkaWiosenna"]);
+  // Tablica od nowa w kolejnych dniach, aż pojawi się zamówienie na danie (najwyżej jedno).
+  let order = null;
+  for (let day = 2; day <= 40 && !order; day += 1) {
+    const orders = await farm(
+      page,
+      (next) => {
+        window.SowiaFarma.setDay(next);
+        return window.SowiaFarma.freshBoard();
+      },
+      day,
+    );
+    expect(orders.filter((entry) => entry.item.startsWith("danie:")).length).toBeLessThanOrEqual(1);
+    order = orders.find((entry) => entry.item.startsWith("danie:")) || null;
+  }
+  expect(order, "zamówienie na danie").toBeTruthy();
+  expect(order.count).toBe(1);
+  await farm(page, () => window.SowiaFarma.board());
+  const row = sheet.locator(`[data-dish-order="${order.item}"]`);
+  await expect(row).toBeVisible();
+  const name = order.item === "danie:zupaJarzynowa" ? "Zupa jarzynowa" : "Sałatka wiosenna";
+  await expect(row).toContainText(`prosi o 1 × ${name}`);
+  await expect(row.locator("img.farma-icon")).toHaveCount(1);
+  // Bez dania w plecaku — podpowiedź; z daniem (dowolnej jakości) — nagroda.
+  await sheet.locator(`[data-order="${order.id}"]`).click();
+  await expect(toastChip("Brakuje dania w plecaku")).toBeVisible();
+  await farm(page, (key) => window.SowiaFarma.give(`${key}:2`, 1), order.item);
+  const money = (await farm(page, () => window.SowiaFarma.state())).money;
+  await sheet.locator(`[data-order="${order.id}"]`).click();
+  await expect(sheet.locator(`[data-order="${order.id}"]`)).toHaveCount(0);
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.money).toBe(money + order.reward);
+  expect(after.bag[`${order.item}:2`]).toBeUndefined();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Zadanie od Wujka Romana: ostatnie — „Ugotuj pierwsze danie” (pozostałe zrobione); kuchenka → zadanie zrobione.
+  await farm(page, () => {
+    window.SowiaFarma.give("plon:marchew", 3);
+    window.SowiaFarma.doneGoalsBut("kuchnia");
+  });
+  expect(await farm(page, () => window.SowiaFarma.openKitchen())).toBe(true);
+  await sheet.locator('[data-recipe="zupaJarzynowa"] [data-cook]').click();
+  // Komunikat czeka w kolejce za „Ugotowane: …” (w grze widać jeden naraz) — od razu jest w polu na czytnik ekranu.
+  await expect(page.locator("[data-live]")).toContainText("Zadanie od Wujka Romana zrobione: Ugotuj pierwsze danie");
+  const done = await farm(page, () => window.SowiaFarma.state());
+  expect(done.tutorial.goals).toContain("kuchnia");
+  expect(done.bag["kuchnia:maka"]).toBe(3);
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      return doc?.state ? JSON.parse(doc.state).tutorial?.goals?.includes("kuchnia") : false;
+    })
+    .toBe(true);
+
+  // „Jak grać?” w menu: 12. karta Sowiej Farmy — kuchnia i Koszyk na drogę.
+  await page.goto(cloudUrl("/menu.html?seed=menu-ku5", project), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.locator('[data-guide="farma"]').click();
+  const dialog = page.getByRole("dialog", { name: "Jak grać — Sowia Farma" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".sowie-guide-card")).toHaveCount(12);
+  await expect(dialog.locator(".sowie-guide-card").last()).toContainText("Kuchnia i Koszyk na drogę");
+  await expect(dialog.locator(".sowie-guide-card").last()).toContainText("Koszyku na drogę");
   expect(errors).toEqual([]);
 });

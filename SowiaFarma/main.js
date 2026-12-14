@@ -119,10 +119,10 @@ import {
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { bagFree, bagStatus } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
-import { boxCrops, claimButikDecor, festivalToday, shopOpen } from "./sim/economy.js";
+import { boxCrops, claimButikDecor, festivalToday, refillOrders, shopOpen } from "./sim/economy.js";
 import { SHOPS } from "./data/npcs.js";
 import { shoo } from "./sim/pests.js";
-import { checkGoals, currentGoal } from "./sim/tutorial.js";
+import { GOALS, checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, loadState, newSeed, newerOf, summaryOf } from "./state.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
@@ -2253,7 +2253,14 @@ let lastReport = -Infinity;
 // Liczniki farmy zgłoszone już do Akademii (przyrosty od poprzedniego zgłoszenia — tryb "add").
 const counters = (value) => {
   const summary = summaryOf(value);
-  return { harvested: summary.harvested, sold: summary.sold, shooed: summary.shooed, orders: summary.orders };
+  return {
+    harvested: summary.harvested,
+    sold: summary.sold,
+    shooed: summary.shooed,
+    orders: summary.orders,
+    // Kuchnia (KU5): ugotowane dania — zadanie dnia „Ugotuj 3 dania”.
+    cooked: summary.cooked,
+  };
 };
 let counted = counters(state);
 
@@ -2317,6 +2324,8 @@ function reportProgress({ immediate = false } = {}) {
     bells: summary.bells,
     // Sowie Drzewko (P8): listki w drzewku — osiągnięcie „Rozłożyste drzewko”.
     tree: treeView(state).spent,
+    // Kuchnia (KU5): różne ugotowane dania — osiągnięcia Kucharka i Szefowa kuchni.
+    dishes: summary.dishes,
     gains,
   });
 }
@@ -2973,6 +2982,18 @@ window.SowiaFarma = Object.freeze({
   setHearts(hearts) {
     state.town.hearts = hearts;
     refresh();
+  },
+  /** Testy (KU5): zadania od Wujka Romana zrobione — wszystkie oprócz `id` (bez nagród). */
+  doneGoalsBut(id) {
+    state.tutorial.goals = GOALS.map((goal) => goal.id).filter((goalId) => goalId !== id);
+    refresh();
+  },
+  /** Testy (KU5): tablica ogłoszeń od nowa — jak rano dnia gry (`refillOrders`); → zamówienia. */
+  freshBoard() {
+    state.town.orders = [];
+    refillOrders(state);
+    refresh();
+    return JSON.parse(JSON.stringify(state.town.orders));
   },
   pests: () => JSON.parse(JSON.stringify(state.pests)),
   hint: () => hintNode.textContent,

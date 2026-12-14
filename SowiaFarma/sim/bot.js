@@ -2,13 +2,16 @@
 // funkcjami co gra (bez strony i rysowania), żeby ustawić ceny i sprawdzić kamienie milowe (pierwsza lepsza konewka
 // ok. 8.–12. dnia, telewizor ok. 10.–15., pełne pole ok. 60.–80.) i brak „pułapki” bez pieniędzy. Symulator nie chodzi
 // po mapie — robi czynności od razu (w grze Sówka podlatuje), a do miasteczka „teleportuje się”.
+// Z opcją `kitchen` (etap 4, KU5 — Analiza 10 rozdz. 9) gotuje: najpierw dania z zamówień na tablicy, potem do 25%
+// plonów dnia w daniach z największym zyskiem ponad cenę składników; dania sprzedaje Heniowi, kupuje przepisy.
 import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
-import { itemInfo } from "../data/items.js";
+import { hasQuality, isDish, itemInfo } from "../data/items.js";
 import { PLANTS, inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
+import { RECIPES, STAPLES, dishKey, recipeById } from "../data/recipes.js";
 import { costOf } from "../data/upgrades.js";
 import { harvest, hoe, isReady, isSleeping, refill, sow, uproot, water } from "./actions.js";
 import { tilesOf } from "./areas.js";
-import { bagFree, countAnyQuality } from "./bag.js";
+import { addTo, bagFree, countAnyQuality } from "./bag.js";
 import { advanceDay } from "./day.js";
 import {
   buy,
@@ -23,7 +26,31 @@ import {
   shopOffers,
   upgradeAvailable,
 } from "./economy.js";
+import {
+  buyRecipe,
+  cook,
+  cookBlock,
+  haveCount,
+  kitchenOpen,
+  knownRecipes,
+  needsOven,
+  planCook,
+  recipeOffers,
+} from "./kitchen.js";
 import { shoo } from "./pests.js";
+
+/** Kuchnia w symulatorze (KU5): część plonów zebranych danego dnia, którą symulator gotuje (Analiza 10 rozdz. 9). */
+export const KITCHEN_SHARE = 0.25;
+/** Przepis symulator kupuje, gdy po zakupie zostaje mu co najmniej tyle Dziupaków (najpierw ulepszenia farmy). */
+export const RECIPE_RESERVE = 1500;
+
+/** Najwięcej plonów „do garnka” odłożonych na później (gdy składniki przepisu jeszcze rosną). */
+export const KITCHEN_CREDIT_MAX = 60;
+
+// Dziennik kuchni bieżącej symulacji (`simulate(..., { kitchen: true })`) — tylko do wyniku, nie do zapisu gry.
+let journal = null;
+// Ile plonów symulator może jeszcze ugotować (25% zebranych, także z poprzednich dni; nowa symulacja — od zera).
+let credit = 0;
 
 // Kolejność ulepszeń symulatora (tak, jak zrobiłaby to rozsądna osoba: najpierw naprawa szklarni i lepsza konewka,
 // telewizor, płot i większe pole, potem reszta). Ulepszenie, na które brakuje plonów, symulator na razie pomija
@@ -100,22 +127,44 @@ function shooAll(state) {
   if (state.pests.boars) shoo(state, { kind: "boar" });
 }
 
-function harvestAll(state) {
+function harvestAll(state, kitchen = false) {
   for (const [areaId, area] of Object.entries(state.areas)) {
     tilesOf(area).forEach((tile, index) => {
       if (!isReady(tile)) return;
       let result = harvest(state, areaId, index);
       if (!result.ok && result.reason === "pelny") {
-        sellExtra(state);
+        sellExtra(state, kitchen);
         result = harvest(state, areaId, index);
       }
+      if (!result.ok && result.reason === "pelny" && storeSeeds(state)) harvest(state, areaId, index);
     });
   }
 }
 
-/** Sprzedaż wszystkiego poza zapasem na ulepszenia i zamówienia. */
-function sellExtra(state) {
+/**
+ * Plecak pełny samych nasion (wykopane rośliny poza porą roku — nasiona wracają do plecaka): symulator odkłada nasiona
+ * do skrzyni w domu, jak gracz (bez tego plecak zapychał się po ok. 170 dniach i symulator przestawał zbierać).
+ * → czy coś odłożył.
+ */
+function storeSeeds(state) {
+  const seeds = Object.keys(state.bag).filter((key) => key.startsWith("nasiona:"));
+  for (const key of seeds) {
+    addTo(state.chest, key, state.bag[key]);
+    delete state.bag[key];
+  }
+  return seeds.length > 0;
+}
+
+/**
+ * Sprzedaż wszystkiego poza zapasem na ulepszenia i zamówienia; z kuchnią (KU5) — także poza plonami do przepisów,
+ * pod które symulator sieje (do dwóch dań zapasu).
+ */
+function sellExtra(state, kitchen = false) {
   const keep = wanted(state);
+  if (kitchen && kitchenOpen(state))
+    for (const areaId of ["pole", "ogrod", "szklarnia"])
+      for (const [entry, count] of kitchenRecipe(state, areaId) || [])
+        keep[`plon:${entry.id}`] = Math.max(keep[`plon:${entry.id}`] || 0, count * 2);
   // Rezerwa „dowolnych warzyw” (naprawa szklarni): najtańsze warzywa zostają w plecaku.
   const categoryKeep = {};
   for (const [name, count] of Object.entries(keep)) {
@@ -131,7 +180,7 @@ function sellExtra(state) {
     }
   }
   for (const key of Object.keys(state.bag).sort()) {
-    if (!key.startsWith("plon:") && !key.startsWith("sadzonka:")) continue;
+    if (!key.startsWith("plon:") && !key.startsWith("sadzonka:") && !isDish(key)) continue;
     const base = key.split(":").slice(0, 2).join(":");
     const reserve =
       Math.max(0, (keep[base] || 0) - (countAnyQuality(state.bag, base) - state.bag[key])) + (categoryKeep[key] || 0);
@@ -143,11 +192,130 @@ function sellExtra(state) {
         : "targ";
     const done = sell(state, key, extra, place);
     if (!done.ok && place === "kwiaciarnia") sell(state, key, extra, "targ");
+    if (done.ok && journal && isDish(key)) journal.sales += done.money;
   }
 }
 
 function deliverOrders(state) {
-  for (const order of [...state.town.orders]) deliverOrder(state, order.id);
+  for (const order of [...state.town.orders]) {
+    const done = deliverOrder(state, order.id);
+    if (done.ok && journal && isDish(order.item)) journal.orders += order.reward;
+  }
+}
+
+/** Mąka i cukier do przepisu (Kozi Sklepik) — gdy brakuje, a zostaje zapas na nasiona. → koszt zakupu. */
+function buyStaples(state, entry, times = 1) {
+  let cost = 0;
+  for (const [key, need] of Object.entries(entry.items)) {
+    if (!STAPLES[key]) continue;
+    const missing = need * times - haveCount(state, key);
+    if (missing <= 0) continue;
+    if (state.money - STAPLES[key].price * missing < 200) return null;
+    if (!buy(state, "kozy", key, missing).ok) return null;
+    cost += STAPLES[key].price * missing;
+  }
+  return cost;
+}
+
+/** Wartość składników z planu gotowania na targu (to, co symulator dostałby, sprzedając je zamiast gotować). */
+const planValue = (state, plan) =>
+  plan.take.reduce(
+    (sum, part) => sum + (STAPLES[part.key]?.price ?? sellPrice(state, part.key, "targ") ?? 0) * part.count,
+    0,
+  );
+
+/** Czy plan nie bierze plonów odłożonych na ulepszenia i zamówienia (`keep` z `wanted`). */
+function keepsReserve(state, plan, keep) {
+  const used = {};
+  for (const part of plan.take) {
+    if (!hasQuality(part.key) || isDish(part.key)) continue;
+    const base = part.key.split(":").slice(0, 2).join(":");
+    used[base] = (used[base] || 0) + part.count;
+  }
+  return Object.entries(used).every(([base, count]) => countAnyQuality(state.bag, base) - count >= (keep[base] || 0));
+}
+
+/** Jedno gotowanie z dziennikiem (wartość składników, liczba dań). → wynik `cook`. */
+function cookLogged(state, id, times = 1) {
+  const value = journal ? simulatedValue(state, id, times) : 0;
+  const done = cook(state, id, times);
+  if (done.ok && journal) {
+    journal.ingredients += value;
+    journal.cooked += done.count;
+  }
+  return done;
+}
+
+/** Wartość składników `times` dań (plan po kolei na kopiach plecaka i skrzyni). */
+function simulatedValue(state, id, times) {
+  const pools = { bag: { ...state.bag }, chest: { ...state.chest } };
+  let value = 0;
+  for (let index = 0; index < times; index += 1) {
+    const plan = planCook(state, id, { pools });
+    if (!plan.ok) break;
+    value += planValue(state, plan);
+  }
+  return value;
+}
+
+/**
+ * Kuchnia symulatora (KU5): dania z zamówień na tablicy, potem do `budget` plonów w daniach z największym zyskiem
+ * ponad wartość składników (bez plonów odłożonych na ulepszenia i zamówienia). → niewykorzystany budżet.
+ */
+function cookDishes(state, budget) {
+  if (!kitchenOpen(state)) return 0;
+  for (const order of state.town.orders) {
+    if (!isDish(order.item)) continue;
+    const entry = itemInfo(order.item).recipe;
+    if (!entry || cookBlock(state, entry.id)) continue;
+    const missing = order.count - countAnyQuality(state.bag, order.item);
+    if (missing > 0 && buyStaples(state, entry, missing) !== null) cookLogged(state, entry.id, missing);
+  }
+  let left = budget;
+  const keep = wanted(state);
+  while (left > 0) {
+    let best = null;
+    for (const entry of knownRecipes(state)) {
+      if (cookBlock(state, entry.id)) continue;
+      const plan = planCook(state, entry.id);
+      if (!plan.ok || !keepsReserve(state, plan, keep)) continue;
+      const crops = plan.take.filter((part) => part.key.startsWith("plon:")).reduce((sum, part) => sum + part.count, 0);
+      if (crops > left) continue;
+      const gain = sellPrice(state, dishKey(entry.id, plan.quality), "targ") - planValue(state, plan);
+      if (gain > 0 && (!best || gain > best.gain)) best = { entry, gain, crops };
+    }
+    // Przepisy z mąką albo cukrem — gdy brak tylko ich, symulator dokupuje i próbuje jeszcze raz.
+    if (!best) {
+      const staple = knownRecipes(state).find(
+        (entry) =>
+          !cookBlock(state, entry.id) &&
+          Object.keys(entry.items).some((key) => STAPLES[key] && haveCount(state, key) < entry.items[key]) &&
+          Object.entries(entry.items).every(([key, need]) => STAPLES[key] || haveCount(state, key) >= need),
+      );
+      if (!staple || buyStaples(state, staple) === null) return left;
+      continue;
+    }
+    if (!cookLogged(state, best.entry.id).ok) return left;
+    left -= Math.max(1, best.crops);
+  }
+  return left;
+}
+
+/** Jeden przepis dziennie: najtańszy nieznany w otwartych sklepach, gdy zostaje zapas `RECIPE_RESERVE`. */
+function learnRecipes(state) {
+  if (!kitchenOpen(state)) return;
+  const shops = [...new Set(RECIPES.map((entry) => entry.from.shop).filter(Boolean))];
+  const offers = shops
+    .flatMap((shop) => recipeOffers(state, shop).map((offer) => ({ ...offer, shop })))
+    .filter((offer) => !offer.known && !needsOven(state, recipeById(offer.id)))
+    // Tylko przepisy z samych plonów (i mąki, cukru) — symulator nie chodzi do kopalni i nie zbiera ziół.
+    .filter((offer) => Object.keys(recipeById(offer.id).items).every((key) => key.startsWith("plon:") || STAPLES[key]))
+    .sort((a, b) => a.price - b.price);
+  const offer = offers[0];
+  if (offer && state.money - offer.price >= RECIPE_RESERVE) {
+    const done = buyRecipe(state, offer.shop, offer.id);
+    if (done.ok && journal) journal.recipes += done.price;
+  }
 }
 
 function buyUpgrades(state) {
@@ -192,9 +360,61 @@ function uprootSleeping(state) {
   }
 }
 
-function plantAll(state) {
+/** Przepis, który symulator „chce” gotować (KU5): tylko z plonów (i mąki, cukru), bez piekarnika, wszystkie plony do
+ * posiania w tym miejscu dziś; najlepszy zysk ponad cenę plonów na dzień rośnięcia. → [[roślina, liczba]…] albo null. */
+function kitchenRecipe(state, areaId) {
+  const season = seasonOf(state.day);
+  const left = SEASON_DAYS - calendarOf(state.day).seasonDay + 1;
+  const offered = new Set(
+    shopOffers(state, "kozy")
+      .filter((offer) => offer.plant)
+      .map((offer) => offer.plant),
+  );
+  const plantable = (entry) =>
+    entry &&
+    offered.has(entry.id) &&
+    AREAS[areaId].accepts.includes(entry.place) &&
+    // Pod przepis tylko to, co dojrzeje przed końcem pory roku (bez wykopywania i stosu nasion w plecaku).
+    (!AREAS[areaId].seasonal || (inSeason(entry, season) && entry.days <= left));
+  let best = null;
+  for (const recipe of knownRecipes(state)) {
+    if (needsOven(state, recipe)) continue;
+    const crops = Object.entries(recipe.items).filter(([key]) => !STAPLES[key]);
+    if (!crops.length || !crops.every(([key]) => key.startsWith("plon:"))) continue;
+    const plants = crops.map(([key, count]) => [plantById(key.slice(5)), count]);
+    if (!plants.every(([entry]) => plantable(entry))) continue;
+    const cost = plants.reduce((sum, [entry, count]) => sum + entry.sell * count, 0);
+    const growDays = plants.reduce((sum, [entry, count]) => sum + (entry.days * count) / entry.yield, 0);
+    const score = (recipe.price - cost) / Math.max(1, growDays);
+    if (!best || score > best.score) best = { plants, score };
+  }
+  return best?.plants || null;
+}
+
+/** Ile kafelków z rośliną `id` rośnie teraz na farmie. */
+function growing(state, id) {
+  let count = 0;
+  for (const area of Object.values(state.areas)) for (const tile of tilesOf(area)) if (tile.plant === id) count += 1;
+  return count;
+}
+
+/** Nasiona do kuchni (KU5): plon przepisu `kitchenRecipe`, którego jest najmniej względem potrzeby. */
+function kitchenSeed(state, areaId) {
+  const plants = kitchenRecipe(state, areaId);
+  if (!plants) return null;
+  return plants
+    .map(([entry, count]) => ({
+      entry,
+      ratio: (countAnyQuality(state.bag, `plon:${entry.id}`) + growing(state, entry.id) * entry.yield) / count,
+    }))
+    .sort((a, b) => a.ratio - b.ratio)[0].entry;
+}
+
+function plantAll(state, { kitchen = false } = {}) {
   uprootSleeping(state);
   const need = wanted(state);
+  // Z kuchnią (KU5): co czwarty sadzony kafelek — plony do przepisu (gracz, który gotuje, sieje pod przepisy).
+  let sown = 0;
   for (const areaId of ["pole", "ogrod", "szklarnia"]) {
     const area = state.areas[areaId];
     tilesOf(area).forEach((tile, index) => {
@@ -215,10 +435,12 @@ function plantAll(state) {
             (areaId !== "szklarnia" || entry.place === "szklarnia") &&
             (!AREAS[areaId].seasonal || inSeason(entry, seasonOf(state.day))),
         );
-      let entry = own || seedChoice(state, areaId, need);
+      const forKitchen = !own && kitchen && kitchenOpen(state) && sown % 4 === 0 ? kitchenSeed(state, areaId) : null;
+      let entry = own || forKitchen || seedChoice(state, areaId, need);
       if (!entry) return;
       if (!own && !buy(state, "kozy", seedKey(entry), 1).ok) return;
       const result = sow(state, areaId, index, entry.id);
+      if (result.ok) sown += 1;
       if (result.ok) need[`plon:${entry.id}`] = Math.max(0, (need[`plon:${entry.id}`] || 0) - entry.yield);
       entry = null;
     });
@@ -239,26 +461,36 @@ function waterAll(state) {
   refill(state);
 }
 
-/** Jeden dzień symulatora. → { state, events } po nocy. */
-export function playDay(input, { cozy = false } = {}) {
+/** Jeden dzień symulatora (`kitchen` — z kuchnią, KU5). → { state, events } po nocy. */
+export function playDay(input, { cozy = false, kitchen = false } = {}) {
   const state = structuredClone(input);
   shooAll(state);
-  harvestAll(state);
+  const harvested = state.stats.harvested || 0;
+  harvestAll(state, kitchen);
+  if (kitchen) {
+    credit = Math.min(KITCHEN_CREDIT_MAX, credit + ((state.stats.harvested || 0) - harvested) * KITCHEN_SHARE);
+    credit = cookDishes(state, credit);
+  }
   deliverOrders(state);
-  sellExtra(state);
+  sellExtra(state, kitchen);
   buyUpgrades(state);
-  plantAll(state);
+  if (kitchen) learnRecipes(state);
+  plantAll(state, { kitchen });
   waterAll(state);
   if (bagFree(state) <= 0) sellAll(state);
+  if (bagFree(state) <= 0) storeSeeds(state);
   return advanceDay(state, { cozy });
 }
 
 /**
  * Symulacja `days` dni od stanu `state`. → { state, milestones: { konewka, tv, szklarnia, poleMax, … — dzień },
- * minMoney, stuckDays }.
+ * minMoney, stuckDays, days: [{ day, earned, kitchen: { sales, orders, ingredients, recipes, cooked } }] }.
+ * `kitchen` (KU5) — symulator gotuje; `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni).
  */
-export function simulate(state, days, { cozy = false } = {}) {
+export function simulate(state, days, { cozy = false, kitchen = false } = {}) {
   let current = state;
+  const log = [];
+  credit = 0;
   const milestones = {};
   const marks = {
     konewka: (value) => value.levels.konewka >= 1,
@@ -271,13 +503,21 @@ export function simulate(state, days, { cozy = false } = {}) {
   let stuckDays = 0;
   let minMoney = Infinity;
   for (let index = 0; index < days; index += 1) {
-    current = playDay(current, { cozy }).state;
+    const earned = current.stats.earned || 0;
+    journal = { sales: 0, orders: 0, ingredients: 0, recipes: 0, cooked: 0 };
+    const day = journal;
+    try {
+      current = playDay(current, { cozy, kitchen }).state;
+    } finally {
+      journal = null;
+    }
+    log.push({ day: current.day - 1, earned: (current.stats.earned || 0) - earned, kitchen: day });
     minMoney = Math.min(minMoney, current.money);
     if (current.report.events.some((event) => event.type === "gift")) stuckDays += 1;
     for (const [name, test] of Object.entries(marks))
       if (milestones[name] === undefined && test(current)) milestones[name] = current.day;
   }
-  return { state: current, milestones, minMoney, stuckDays };
+  return { state: current, milestones, minMoney, stuckDays, days: log };
 }
 
 /** Rośliny katalogu z najlepszym zyskiem na dzień w danym miejscu (do opisu ekonomii). */

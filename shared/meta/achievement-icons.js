@@ -95,6 +95,32 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
   "zielnik-30": herbarium("#5cb85f", "#ff9fb2", 1),
   "zielnik-60": herbarium("#b394e6", "#8fd3ff", 2),
   "zielnik-90": herbarium("#f4c542", "#ffe066", 3),
+  // Kucharka (etap 4 Sowiej Farmy, KU5 — 10 różnych dań): miedziany garnek z pokrywką i dwiema rączkami, w środku
+  // pomarańczowa zupa, nad nim trzy smużki pary, z boku drewniana chochla.
+  kucharka: svg(`
+    <path d="M10.4 9.4 q-1.6 -2 0 -4 q1.6 -2 0 -4 M16 9.4 q-1.6 -2 0 -4 q1.6 -2 0 -4 M21.6 9.4 q-1.6 -2 0 -4 q1.6 -2 0 -4" fill="none" stroke="#c9c3d3" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M24.2 4.8 L19.6 15.4" stroke="#a0683f" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24.2 4.8 L19.6 15.4" stroke="${K}" stroke-width=".6" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="25" cy="3.6" rx="2" ry="1.4" transform="rotate(-25 25 3.6)" fill="#c98a4f" stroke="${K}" stroke-width="1"/>
+    <path d="M3 15.4 H6 M26 15.4 H29" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M5.4 12.6 H26.6 L25 26.4 Q24.6 29.6 21 29.6 H11 Q7.4 29.6 7 26.4 Z" fill="#e08a4f" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="16" cy="12.8" rx="10.6" ry="2.6" fill="#ffb347" stroke="${K}" stroke-width="1.4"/>
+    <circle cx="12.6" cy="12.6" r=".9" fill="#ff8f4f"/><circle cx="18.6" cy="13.2" r=".8" fill="#7cc96a"/>
+    <path d="M8.8 17 Q9 23.4 11.4 26.6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+    <ellipse cx="10.4" cy="11.9" rx="1.8" ry=".7" fill="#fff" opacity=".9"/>
+    <path d="M7.4 21 H24.6" stroke="#b8643a" stroke-width="1" opacity=".7"/>`),
+  // Szefowa kuchni (25 różnych dań): biała czapka kucharska z trzema bufkami i opaską, na opasce złota gwiazdka,
+  // obok mały listek pietruszki.
+  "szefowa-kuchni": svg(`
+    <circle cx="9.4" cy="12" r="5.6" fill="#fffaf2" stroke="${K}" stroke-width="1.5"/>
+    <circle cx="22.6" cy="12" r="5.6" fill="#fffaf2" stroke="${K}" stroke-width="1.5"/>
+    <circle cx="16" cy="9" r="6.6" fill="#fffaf2" stroke="${K}" stroke-width="1.5"/>
+    <path d="M7.2 15.6 H24.8 L23.6 23.6 H8.4 Z" fill="#fffaf2" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M12.4 16.4 L12.8 23 M19.6 16.4 L19.2 23" stroke="#e5dff0" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="7.6" y="23" width="16.8" height="5.4" rx="1.6" fill="#b394e6" stroke="${K}" stroke-width="1.5"/>
+    ${star(16, 25.7, 2.6)}
+    <ellipse cx="13.2" cy="5.6" rx="2.2" ry="1.1" transform="rotate(-25 13.2 5.6)" fill="#fff" opacity=".95"/>
+    <path d="M26.4 29.4 q2.6 -2.4 2.4 -5.4 q-2.8 .8 -2.4 5.4 Z" fill="#7cc96a" stroke="${K}" stroke-width="1"/>`),
 });
 
 /** Identyfikatory osiągnięć z rysowaną ikonką — Atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js). */

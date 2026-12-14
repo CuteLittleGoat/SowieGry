@@ -430,7 +430,8 @@ export const GUIDES = Object.freeze({
   // Sowia Farma (SowiaFarma/, Analiza 8) — od F9 w menu (wcześniej SowiaFarma/guide.js w podglądzie; 8 kart): Cel gry,
   // sterowanie (stuknięcie i przeciąganie), Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki,
   // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”; od P6 (etap 3, przyjaźnie) —
-  // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”.
+  // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”; od KU5
+  // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”.
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -514,6 +515,14 @@ export const GUIDES = Object.freeze({
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Sowa-podróżniczka Aurora zawsze ma na kramie jedną torebkę nasion niezwykłych — także tych, których sklep jeszcze nie ma.",
+      },
+      {
+        id: "kuchnia",
+        title: "Kuchnia i Koszyk na drogę",
+        text: "Z trzecią rozbudową domu w Stolarni dostajesz Kuchnię, a Wujek Roman przysyła Zeszyt z przepisami. Stuknij kuchenkę: wybierz przepis i „Gotuj” — składniki Sówka bierze z plecaka, a czego brakuje, ze skrzyni. Z lepszych plonów wychodzi lepsze danie. Nowe przepisy kupisz w sklepach Sowiogrodu i na kramach gości, mąkę i cukier — w Kozim Sklepiku. Dania sprzedasz Heniowi, dasz w prezencie albo zabierzesz na wyprawę: w Przedsionku kopalni wybierz danie w „Koszyku na drogę” — Sówka zje je przy zejściu i będzie trochę silniejsza do końca wyprawy.",
+        sprite: "sowa-radosc",
+        gesture: "tap",
+        tip: "Od Rangi 3 na tablicy ogłoszeń bywa zamówienie na danie, a przyjaciele czasem proszą o swoje ulubione.",
       },
     ],
   },

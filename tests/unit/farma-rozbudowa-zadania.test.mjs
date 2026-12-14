@@ -229,11 +229,11 @@ test("R1 list od Bartka: przychodzi rano raz, dopiero przy polu 14 × 10", () =>
   assert.ok(!again.state.report.events.some((event) => event.id === "list-bartek-pole"), "tylko raz");
 });
 
-test("R1 zadanie od Wujka Romana: „Powiększ pole” — ostatnie, zrobione po zamówieniu rozbudowy pola", () => {
-  assert.equal(GOALS.at(-1).id, "powieksz");
-  assert.match(GOALS.at(-1).text, /tabliczka „Powiększ”/);
+test("R1 zadanie od Wujka Romana: „Powiększ pole” — przedostatnie (od KU5), zrobione po zamówieniu rozbudowy pola", () => {
+  assert.equal(GOALS.at(-2).id, "powieksz");
+  assert.match(GOALS.at(-2).text, /tabliczka „Powiększ”/);
   const state = defaultState("f-cel");
-  state.tutorial.goals = GOALS.slice(0, -1).map((goal) => goal.id);
+  state.tutorial.goals = GOALS.slice(0, -2).map((goal) => goal.id);
   assert.equal(currentGoal(state).id, "powieksz");
   assert.deepEqual(checkGoals(state), []);
   state.money = 5000;
@@ -244,7 +244,8 @@ test("R1 zadanie od Wujka Romana: „Powiększ pole” — ostatnie, zrobione po
     ["powieksz"],
   );
   assert.equal(state.money, money + 100);
-  assert.equal(currentGoal(state), null);
+  // Etap 4, KU5: po nim — „Ugotuj pierwsze danie”.
+  assert.equal(currentGoal(state).id, "kuchnia");
 });
 
 test("R1 podpowiedź: całe pole zajęte, w ręku nasiona na pole — tabliczka „Powiększ”; największe pole — bez niej", () => {

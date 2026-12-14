@@ -28,13 +28,14 @@ import {
   TOOLS,
   isCrop,
   decorSource,
+  isDish,
   isMineItem,
   itemInfo,
   qualityMultiplier,
 } from "../data/items.js";
 import { MINE_OPEN } from "../data/mine.js";
 import { farmBoosts } from "../data/tree.js";
-import { KITCHEN_DOM_LEVEL, STAPLES } from "../data/recipes.js";
+import { DISH_ORDER, KITCHEN_DOM_LEVEL, RECIPES, STAPLES, dishKey } from "../data/recipes.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
@@ -633,13 +634,62 @@ export function makeOrder(state, rng) {
   };
 }
 
-/** Rano: tablica uzupełnia się do liczby zamówień dla rangi. → liczba nowych. */
+/**
+ * Zamówienia na dania (etap 4, KU5; Analiza 10, rozdz. 4.5): od Rangi `DISH_ORDER.rank` — przepisy, które Sówka zna,
+ * bez wypieków, póki nie ma piekarnika, a plony ze składników da się teraz wyhodować (jak zamówienia na plony).
+ */
+export function orderableDishes(state) {
+  if (rank(state) < DISH_ORDER.rank) return [];
+  const known = state.kitchen?.recipes || [];
+  if (!known.length) return [];
+  const plants = new Set(orderablePlants(state).map((entry) => `plon:${entry.id}`));
+  return RECIPES.filter((entry) => known.includes(entry.id))
+    .filter((entry) => !entry.oven || (state.levels.piekarnik || 0) > 0)
+    .filter((entry) => Object.keys(entry.items).every((key) => !key.startsWith("plon:") || plants.has(key)));
+}
+
+/**
+ * Zamówienie na danie z ziarnem: klient, danie (jakość dowolna), 1 sztuka (od Rangi 5 — 1–2), nagroda 1,6 × cena
+ * u Henia (jak zamówienia na plony), serduszko Rangi (2 — za dwa dania).
+ */
+export function makeDishOrder(state, rng) {
+  const options = orderableDishes(state);
+  if (!options.length) return null;
+  const entry = rng.pick(options);
+  const customer = rng.pick(CUSTOMERS);
+  const count = rank(state) >= DISH_ORDER.twoFrom ? rng.int(1, 2) : 1;
+  const reward = Math.max(10, Math.round((entry.price * count * PRICES.order) / 5) * 5);
+  const id = `z${state.town.nextOrder}`;
+  state.town.nextOrder += 1;
+  return {
+    id,
+    who: customer.id,
+    name: customer.name,
+    reason: rng.pick(DISH_ORDER.reasons),
+    item: dishKey(entry.id),
+    count,
+    reward,
+    hearts: count >= 2 ? 2 : 1,
+    day: state.day,
+  };
+}
+
+/**
+ * Rano: tablica uzupełnia się do liczby zamówień dla rangi. Od Rangi 3 (KU5) wolne miejsce z szansą
+ * `DISH_ORDER.chance` dostaje zamówienie na danie — najwyżej jedno na tablicy (osobne ziarno, więc bez znanych
+ * przepisów zamówienia na plony są takie same jak przed etapem 4). → liczba nowych.
+ */
 export function refillOrders(state) {
   const max = ORDERS_ON_BOARD[Math.min(ORDERS_ON_BOARD.length - 1, rank(state))];
   const rng = createRng(`farma:${state.seed}:${state.day}:zamowienia`);
+  const dishRng = createRng(`farma:${state.seed}:${state.day}:zamowienie-danie`);
   let added = 0;
   while (state.town.orders.length < max) {
-    const order = makeOrder(state, rng);
+    const dishWanted =
+      !state.town.orders.some((entry) => isDish(entry.item)) &&
+      orderableDishes(state).length > 0 &&
+      dishRng.chance(DISH_ORDER.chance);
+    const order = (dishWanted && makeDishOrder(state, dishRng)) || makeOrder(state, rng);
     if (!order) break;
     state.town.orders.push(order);
     added += 1;
@@ -654,7 +704,8 @@ export function refillOrders(state) {
 export function deliverOrder(state, orderId) {
   const order = state.town.orders.find((entry) => entry.id === orderId);
   if (!order) return { ok: false, reason: "nieznane-zamowienie" };
-  if (countAnyQuality(state.bag, order.item) < order.count) return { ok: false, reason: "brak-plonow" };
+  if (countAnyQuality(state.bag, order.item) < order.count)
+    return { ok: false, reason: isDish(order.item) ? "brak-dania" : "brak-plonow" };
   const before = rank(state);
   takeAnyQuality(state.bag, order.item, order.count);
   state.money += order.reward;

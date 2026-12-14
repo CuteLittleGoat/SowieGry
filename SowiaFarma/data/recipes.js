@@ -73,6 +73,15 @@ export function effectText(effect, quality = 1) {
   }
 }
 
+// Zamówienia na dania na tablicy ogłoszeń (KU5, Analiza 10 rozdz. 4.5): od Rangi `rank`, z szansą `chance` na wolne
+// miejsce rano, najwyżej jedno naraz; od Rangi `twoFrom` — 1–2 dania; powód na karteczce z `reasons`.
+export const DISH_ORDER = Object.freeze({
+  rank: 3,
+  chance: 0.4,
+  twoFrom: 5,
+  reasons: Object.freeze(["na obiad", "na kolację", "na przyjęcie", "na drogę"]),
+});
+
 /** Opis wszystkich bonusów dania na wyprawę: „Serduszko: +½ serduszka · Szybkość: +6% szybkości”. */
 export const mealEffectsText = (effects, quality = 1) =>
   effects.map((effect) => `${MEAL_EFFECTS[effect].name}: ${effectText(effect, quality)}`).join(" · ");

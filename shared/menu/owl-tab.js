@@ -67,6 +67,9 @@ const IDLE_SUMMARY = {
     // Przyjaźnie (od P6): przyjaciele z 10 kwiatkami i podarowane prezenty.
     ["friends", "Przyjaciele (10 kwiatków)"],
     ["gifts", "Podarowane prezenty"],
+    // Kuchnia (od KU5, etap 4): ugotowane dania razem i różne dania.
+    ["cooked", "Ugotowane dania"],
+    ["dishes", "Różne dania"],
   ],
 };
 

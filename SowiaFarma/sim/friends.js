@@ -43,11 +43,11 @@ import {
   VISIT,
   VISIT_WEEKDAY,
 } from "../data/friends.js";
-import { DECOR, MINE_ITEMS, SPECIALS, hasQuality } from "../data/items.js";
+import { DECOR, MINE_ITEMS, SPECIALS, hasQuality, isDish, itemInfo } from "../data/items.js";
 import { ROCKS, ZONES, ZONE_LEVELS } from "../data/mine.js";
 import { FARM } from "../data/maps.js";
 import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
-import { recipeById } from "../data/recipes.js";
+import { dishKey, recipeById } from "../data/recipes.js";
 import { GOAT_SPOTS, NPC_SPOTS, TOWN, VISITOR_SPOT } from "../data/town.js";
 import { harvest, isReady, wetNights } from "./actions.js";
 import { coords, tilesOf } from "./areas.js";
@@ -590,18 +590,37 @@ export function mineReach(state) {
 }
 
 /**
+ * Ulubione dania osoby, które Sówka umie ugotować (KU5): przepis znany, wypiek — tylko z piekarnikiem.
+ * → klucze `danie:<przepis>`.
+ */
+export function requestDishes(state, who) {
+  const known = state.kitchen?.recipes || [];
+  return known
+    .map(recipeById)
+    .filter((entry) => entry && (!entry.oven || (state.levels?.piekarnik || 0) > 0))
+    .map((entry) => dishKey(entry.id))
+    .filter((key) => reactionOf(who, key) === "loved");
+}
+
+/**
  * O co osoba może teraz poprosić: rzeczy z jej ulubionych i lubianych (nigdy niespodzianka ani nielubiane), które
- * da się zdobyć — plony z tablicy zamówień (pole i ogród tej pory roku, szklarnia po naprawie) i rudy / kryształy
- * w zasięgu. → klucze (posortowane).
+ * da się zdobyć — plony z tablicy zamówień (pole i ogród tej pory roku, szklarnia po naprawie), rudy / kryształy
+ * w zasięgu, a od etapu 4 (KU5) — ulubione danie, gdy Sówka zna przepis (inne dania tylko „lubiane” — bez próśb).
+ * → klucze (posortowane).
  */
 export function requestOptions(state, who) {
   if (!FRIENDS[who]) return [];
   const pool = [...orderablePlants(state).map((entry) => `plon:${entry.id}`), ...mineReach(state)];
-  return pool.filter((key) => ["loved", "liked"].includes(reactionOf(who, key))).sort();
+  const items = pool.filter((key) => ["loved", "liked"].includes(reactionOf(who, key)));
+  return [...items, ...requestDishes(state, who)].sort();
 }
 
-/** Wartość jednej sztuki do nagrody za prośbę: plon — cena bazowa, ruda i kryształ — `REQUEST_VALUE`. */
-export const requestValue = (key) => REQUEST_VALUE[key] ?? plantById(String(key).split(":")[1])?.sell ?? 0;
+/**
+ * Wartość jednej sztuki do nagrody za prośbę: plon — cena bazowa, ruda i kryształ — `REQUEST_VALUE`, danie (KU5) —
+ * cena u Henia.
+ */
+export const requestValue = (key) =>
+  REQUEST_VALUE[key] ?? (isDish(key) ? itemInfo(key).recipe?.price : plantById(String(key).split(":")[1])?.sell) ?? 0;
 
 /**
  * Kto może poprosić: osoby po liście za 6 kwiatków, które mają teraz co najmniej 6 kwiatków (P4c) i dziś o co
@@ -610,13 +629,16 @@ export const requestValue = (key) => REQUEST_VALUE[key] ?? plantById(String(key)
 export const requestFriends = (state) =>
   FRIEND_IDS.filter((who) => perkActive(state, who, 6) && requestOptions(state, who).length > 0);
 
-/** Nowa prośba z ziarnem: osoba, rzecz, 1–3 sztuki, nagroda 2,5 × wartość (co najmniej 30, pełne piątki). */
+/**
+ * Nowa prośba z ziarnem: osoba, rzecz, 1–3 sztuki (danie — jedno), nagroda 2,5 × wartość (co najmniej 30, pełne
+ * piątki).
+ */
 export function makeRequest(state, rng) {
   const people = requestFriends(state);
   if (!people.length) return null;
   const who = rng.pick(people);
   const item = rng.pick(requestOptions(state, who));
-  const amount = rng.int(REQUEST.min, REQUEST.max);
+  const amount = isDish(item) ? 1 : rng.int(REQUEST.min, REQUEST.max);
   const reward = Math.max(REQUEST.minReward, Math.round((requestValue(item) * amount * REQUEST.multiplier) / 5) * 5);
   return {
     id: `p${state.day}`,
@@ -654,18 +676,22 @@ export function refreshRequest(state) {
   return { added, expired };
 }
 
-const fromMine = (key) => !String(key).startsWith("plon:");
+// Ruda, kryształy i dania (KU5) liczą się też ze skrzyni w domu; plony — tylko z plecaka.
+const alsoChest = (key) => !String(key).startsWith("plon:");
 
-/** Ile sztuk z prośby Sówka ma: plony — w plecaku (dowolna jakość), ruda i kryształy — w plecaku i w skrzyni w domu. */
+/**
+ * Ile sztuk z prośby Sówka ma: plony — w plecaku (dowolna jakość), ruda, kryształy i dania — w plecaku i w skrzyni
+ * w domu.
+ */
 export function requestHave(state, request = state.town.request) {
   if (!request) return 0;
   const bag = countAnyQuality(state.bag, request.item);
-  return fromMine(request.item) ? bag + countAnyQuality(state.chest || {}, request.item) : bag;
+  return alsoChest(request.item) ? bag + countAnyQuality(state.chest || {}, request.item) : bag;
 }
 
 /**
- * Oddanie rzeczy z prośby (tablica ogłoszeń): Dziupaki, serduszko Rangi, płatki przyjaźni; ruda i kryształy najpierw
- * z plecaka, resztę ze skrzyni w domu. → { ok, reward, hearts, friend, rankUp, unlocked } albo { ok: false, reason }.
+ * Oddanie rzeczy z prośby (tablica ogłoszeń): Dziupaki, serduszko Rangi, płatki przyjaźni; ruda, kryształy i dania
+ * najpierw z plecaka, resztę ze skrzyni w domu. → { ok, reward, hearts, friend, rankUp, unlocked } albo { ok: false, reason }.
  */
 export function deliverRequest(state) {
   const request = state.town.request;
