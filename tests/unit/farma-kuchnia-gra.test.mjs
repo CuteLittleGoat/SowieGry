@@ -2,6 +2,7 @@
 // z przepisami (rano po zbudowaniu Kuchni, raz), mąka i cukier w Kozim Sklepiku (od Kuchni), ikony dań (każde danie
 // ma swój wygląd, rysunki bez błędów), teksty arkusza kuchni (nazwy składników, „skąd przepis”).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { itemInfo } from "../../SowiaFarma/data/items.js";
 import { LETTERS, letterById } from "../../SowiaFarma/data/letters.js";
@@ -153,4 +154,10 @@ test("KU2 arkusz kuchni: nazwy składników i podpowiedź, skąd wziąć przepis
   assert.match(recipeSource(byId("barszcz")), /^Klementyna \(Kozi Sklepik\) · 400 Dziupaków$/);
   assert.match(recipeSource(byId("curryZDalekichStron")), /^Na kramie: Sowa-podróżniczka Aurora · 1\s?000 Dziupaków$/);
   for (const entry of RECIPES) assert.ok(recipeSource(entry).length > 5, entry.id);
+});
+
+test("KU2 style kuchni nie nadpisują znaczków nagłówka gry (.farma-chip zdefiniowany tylko raz)", () => {
+  const css = readFileSync(new URL("../../SowiaFarma/style.css", import.meta.url), "utf8");
+  assert.equal(css.match(/^\.farma-chip \{/gm)?.length, 1);
+  assert.match(css, /^\.farma-ingredient \{/m);
 });

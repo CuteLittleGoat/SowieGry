@@ -6716,7 +6716,7 @@ w domu z Kuchnią — `play("klik", { volume: 0.4, pitch: 0.9 })` i `kitchenShee
   (przed listem) „Wujek Roman przyśle Zeszyt z przepisami — list przyjdzie rano.”.
 - **Karta przepisu** `li.farma-recipe[data-recipe=<id>][data-can=<ile razy da się ugotować>]`: ikona dania 56 px
   (`span.farma-pic.farma-recipe-pic`, jakość z `planCook`, bez składników — ★), `div.farma-recipe-text`: nazwa
-  (z gwiazdkami jakości, gdy da się ugotować), znaczki składników `div.farma-chips` (`span.farma-chip[data-ingredient]`:
+  (z gwiazdkami jakości, gdy da się ugotować), znaczki składników `div.farma-ingredients` (`span.farma-ingredient[data-ingredient]`:
   ikonka 22 px — dla `kategoria:*` przykładowy plon: marchew, truskawka, słonecznik, ananas — i „Nazwa 2/3”; gdy
   brakuje — klasa `is-missing`; liczy plecak i skrzynię razem, `haveCount`), „Na wyprawę — Serduszko: +½ serduszka”
   (`MEAL_EFFECTS[...].name` i `effectText` dla tej jakości), „Henio płaci: 75 Dziupaków · ugotujesz: 8” (`sellPrice`
@@ -6741,7 +6741,8 @@ w domu z Kuchnią — `play("klik", { volume: 0.4, pitch: 0.9 })` i `kitchenShee
 `.farma-kitchen-tools` (flex, zawijanie, odstęp 6 px, przyciski ≥ 44 px; `[aria-pressed="true"]` — tło `#e9f8df`);
 `.farma-recipe` (siatka: ikona | tekst, odstęp 6 × 10 px, wcięcie 8 px, zaokrąglenie 14 px, tło
 `rgba(255, 255, 255, 0.75)`); `.farma-recipe-text` (siatka, odstęp 3 px); `.farma-recipe-actions` (cała szerokość,
-flex z zawijaniem, przyciski rosną, ≥ 44 px); `.farma-chips` (flex, odstęp 4 px); `.farma-chip` (pigułka 999 px, tło
+flex z zawijaniem, przyciski rosną, ≥ 44 px); `.farma-ingredients` (flex, odstęp 4 px); `.farma-ingredient` (nazwa celowo inna niż `.farma-chip` znaczków
+w nagłówku gry — wspólna klasa nadpisywała ich tło i wielkość; pigułka 999 px, tło
 `#e9f8df`, 13 px; `.is-missing` — tło `#eeeaf2`, tekst `#7d7590`); `.farma-recipe-oven` (czerwony `#c2334a`);
 `.farma-recipe.is-cooked .farma-recipe-pic` — animacja `farma-cooked` 0,6 s (powiększenie 1,18 z obrotem −6°, potem
 0,95 i 4°), wyłączona przy `.sowie-reduced-effects` i „Mniej ruchu” systemu.

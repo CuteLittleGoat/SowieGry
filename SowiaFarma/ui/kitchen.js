@@ -84,7 +84,7 @@ export function createKitchenSheets(ctx) {
   /** Znaczek składnika: ikonka, nazwa, „2/3” (brakuje — szary). */
   function chip(state, selector, need) {
     const have = haveCount(state, selector);
-    const node = el("span", `farma-chip${have >= need ? "" : " is-missing"}`);
+    const node = el("span", `farma-ingredient${have >= need ? "" : " is-missing"}`);
     node.dataset.ingredient = selector;
     const key = selector.startsWith("kategoria:") ? CATEGORY_PICS[selector.slice(10)] : selector;
     const canvas = key ? ctx.items.canvasFor(key, CHIP_PX * ratio()) : null;
@@ -125,7 +125,7 @@ export function createKitchenSheets(ctx) {
     item.dataset.can = String(times);
     const text = el("div", "farma-recipe-text");
     const name = el("span", "farma-item-name", `${entry.name}${plan.ok ? ` ${stars(quality)}` : ""}`);
-    const chips = el("div", "farma-chips");
+    const chips = el("div", "farma-ingredients");
     for (const [selector, need] of Object.entries(entry.items)) chips.append(chip(state, selector, need));
     const effects = entry.effects
       .map((effect) => `${MEAL_EFFECTS[effect].name}: ${effectText(effect, quality)}`)

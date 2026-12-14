@@ -71,7 +71,7 @@ test("Kuchnia KU2: list z Zeszytem, kuchenka w domu, gotowanie z plecaka i skrzy
   await expect(soup).toContainText("Henio płaci: 75 Dziupaków");
   // Sałatka wiosenna — brak sałaty i rzodkiewek: szare znaczki, „Gotuj” wyłączone.
   const salad = sheet.locator('[data-recipe="salatkaWiosenna"]');
-  await expect(salad.locator(".farma-chip.is-missing")).toHaveCount(2);
+  await expect(salad.locator(".farma-ingredient.is-missing")).toHaveCount(2);
   await expect(salad.locator("[data-cook]")).toBeDisabled();
 
   // „Gotuj”: 2 marchewki z plecaka i 1 ze skrzyni — zupa w plecaku, karta podskakuje.

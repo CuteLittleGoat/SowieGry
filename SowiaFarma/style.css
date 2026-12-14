@@ -1273,13 +1273,13 @@ button.farma-chip {
   min-height: 44px;
 }
 
-.farma-chips {
+.farma-ingredients {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.farma-chip {
+.farma-ingredient {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -1289,7 +1289,7 @@ button.farma-chip {
   font-size: 13px;
 }
 
-.farma-chip.is-missing {
+.farma-ingredient.is-missing {
   background: #eeeaf2;
   color: #7d7590;
 }
