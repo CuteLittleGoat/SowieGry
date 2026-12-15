@@ -2,6 +2,7 @@
 // i narzędzi paska rysowane raz do małych płócien (render/art/items.js) i zapamiętane po kluczu i rozmiarze — jak
 // rośliny w render/crops.js. Rośliny bez rysunku F3 (szklarnia, dom) biorą obrazek z painter-a roślin: plon i kwiat —
 // cała roślina (etap 4), sadzonka — młoda roślina (etap 2; domowa w doniczce), nasiona — w okienku torebki.
+import { drawClothing } from "./art/laundry.js";
 import { itemInfo } from "../data/items.js";
 import { CROP_BOX } from "./crops.js";
 import { paintBagIcon, paintItemIcon, paintQualityBadge, paintToolIcon } from "./art/items.js";
@@ -112,6 +113,10 @@ export function createItemPainter({
     /** Znak skrzyni-zagadki (arkusz zagadki — etap K5): taki sam jak na rysunku na ścianie w kopalni. */
     symbolCanvas(symbol, px) {
       return remember(`znak:${symbol}`, px, (context) => drawSymbol(context, 0.5, 0.46, symbol, 0.3));
+    },
+    /** Rzecz do prania (Pralnia pod Bąbelkiem, etap 4 — PR3): znaczek w arkuszu kosza. */
+    clothesCanvas(id, px) {
+      return remember(`ubranie:${id}`, px, (context) => drawClothing(context, id, 0.5, 0.5, 0.86));
     },
     /** Ikona pogody (HUD, prognoza) — etap F7. */
     weatherCanvas(weather, px) {

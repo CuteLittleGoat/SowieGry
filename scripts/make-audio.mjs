@@ -2749,6 +2749,106 @@ const homeTheme = () =>
     },
   });
 
+// Sowia Farma — Pralnia pod Bąbelkiem (etap 4, PR3): 104 BPM, C-dur (C–a–F–G ×2), skoczne szarpane nuty (pizzicato),
+// bas ósemkami, lekka perkusja i „bąbelki” — krótkie sinusy z szybkim podjazdem w górę na słabe części taktu.
+const laundryTheme = () =>
+  stageTheme({
+    bpm: 104,
+    chords: [
+      ["C3", "C4", "E4", "G4"],
+      ["A2", "A3", "C4", "E4"],
+      ["F2", "F3", "A3", "C4"],
+      ["G2", "G3", "B3", "D4"],
+      ["C3", "C4", "E4", "G4"],
+      ["A2", "A3", "C4", "E4"],
+      ["F2", "F3", "A3", "C4"],
+      ["G2", "G3", "B3", "D4"],
+    ],
+    bars: [
+      [
+        ["E5", 0.5],
+        ["G5", 0.5],
+        ["C6", 1],
+        ["G5", 0.5],
+        ["E5", 0.5],
+        ["G5", 1],
+      ],
+      [
+        ["A5", 0.5],
+        ["C6", 0.5],
+        ["E6", 1],
+        ["C6", 1],
+        ["A5", 1],
+      ],
+      [
+        ["F5", 0.5],
+        ["A5", 0.5],
+        ["C6", 1],
+        ["A5", 0.5],
+        ["F5", 0.5],
+        ["A5", 1],
+      ],
+      [
+        ["G5", 1],
+        ["B5", 0.5],
+        ["D6", 0.5],
+        ["G5", 2],
+      ],
+      [
+        ["C6", 0.5],
+        ["G5", 0.5],
+        ["E5", 1],
+        ["G5", 0.5],
+        ["C6", 0.5],
+        ["E6", 1],
+      ],
+      [
+        ["E6", 0.5],
+        ["C6", 0.5],
+        ["A5", 1],
+        ["C6", 1],
+        ["E6", 1],
+      ],
+      [
+        ["F6", 0.5],
+        ["E6", 0.5],
+        ["D6", 0.5],
+        ["C6", 0.5],
+        ["A5", 1],
+        ["F5", 1],
+      ],
+      [
+        ["G5", 0.5],
+        ["B5", 0.5],
+        ["D6", 1],
+        ["C6", 2],
+      ],
+    ],
+    lead: "triangle",
+    leadGain: 0.16,
+    lowpass: 2600,
+    pluck: true,
+    bass: "eighths",
+    drums: {
+      pattern: ["k", "", "h", "", "s", "", "h", "", "k", "", "h", "k", "s", "", "h", ""],
+      gains: { kick: 0.16, snare: 0.05, hat: 0.03 },
+    },
+    after: (channels, beat) => {
+      // Bąbelki: 2–3 na takt, na „i” (pół miary), wysokość losowa (z ziarnem nazwy motywu).
+      for (let bar = 0; bar < 8; bar += 1)
+        for (const step of [1.5, 2.5, 3.5]) {
+          if (step === 2.5 && random() < 0.5) continue;
+          const base = 520 + random() * 420;
+          voice(channels, (bar * 4 + step) * beat, 0.07, {
+            frequency: (t) => base * (1 + Math.min(1, t / 0.07) * 1.1),
+            env: { a: 0.003, d: 0.06, s: 0, r: 0.05 },
+            gain: 0.06,
+            pan: random() * 1.2 - 0.6,
+          });
+        }
+    },
+  });
+
 const townTheme = () =>
   stageTheme({
     bpm: 112,
@@ -3281,6 +3381,8 @@ for (const [name, render, meta, kbps] of [
   ["farma", farmTheme, { label: "Sowia Farma — dzień na farmie", bpm: 92, volume: 0.42 }, 48],
   ["farma-dom", homeTheme, { label: "Sowia Farma — dom", bpm: 70, volume: 0.38 }, 48],
   ["farma-miasteczko", townTheme, { label: "Sowia Farma — Sowiogród", bpm: 112, volume: 0.42 }, 48],
+  // Sowia Farma — Pralnia pod Bąbelkiem (etap 4, PR3), 48 kb/s (w budżecie farmy < 800 KB).
+  ["farma-pralnia", laundryTheme, { label: "Sowia Farma — Pralnia pod Bąbelkiem", bpm: 104, volume: 0.4 }, 48],
   // Sowia Farma — kopalnia (K7): Przedsionek, zwiedzanie, walka i boss, 48 kb/s (własny budżet kopalni < 800 KB).
   ["farma-przedsionek", lobbyTheme, { label: "Sowia Farma — Przedsionek kopalni", bpm: 76, volume: 0.38 }, 48],
   ["farma-kopalnia", caveTheme, { label: "Sowia Farma — kopalnia (zwiedzanie)", bpm: 80, volume: 0.4 }, 48],

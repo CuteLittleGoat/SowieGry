@@ -28,6 +28,7 @@ Sowiej Ucieczki i cztery motywy plansz Sowich Torów to własne kompozycje zapis
 | `music/farma.mp3` | Sowia Farma (dzień na farmie) — 92 BPM, C-dur (C–a–F–G), 8 taktów, flet (sinus z vibrato), bas półnutami, cicha perkusja (stereo, 48 kb/s) |
 | `music/farma-dom.mp3` | Sowia Farma (dom i szklarnia) — 70 BPM, F-dur (F–d–B–C), 8 taktów, miękki trójkąt z filtrem, bas półnutami, bez perkusji (stereo, 48 kb/s) |
 | `music/farma-miasteczko.mp3` | Sowia Farma (ulica Sowiogrodu) — 112 BPM, G-dur (G–e–C–D), 8 taktów, kwadratowy syntezator z filtrem, bas ósemkami, perkusja (stereo, 48 kb/s) |
+| `music/farma-pralnia.mp3` | Sowia Farma (Pralnia pod Bąbelkiem) — 104 BPM, C-dur (C–a–F–G), 8 taktów, szarpany trójkąt (pizzicato), bas ósemkami, lekka perkusja, „bąbelki” — krótkie sinusy z podjazdem w górę (stereo, 48 kb/s) |
 | `music/farma-przedsionek.mp3` | Sowia Farma (Przedsionek kopalni, poziom 0) — 76 BPM, F-dur (F–a–B–C, F–d–g–C), 8 taktów, miękki trójkąt z filtrem, bas półnutami, ledwie słyszalny bęben, trzaskanie ogniska (stereo, 48 kb/s) |
 | `music/farma-kopalnia.mp3` | Sowia Farma (kopalnia — zwiedzanie) — 80 BPM, a-moll (a–F–G–e, a–F–d–E), 8 taktów, dzwoneczki z echem, ksylofon, ciche tło akordu, krople wody, bas półnutami (stereo, 48 kb/s) |
 | `music/farma-walka.mp3` | Sowia Farma (kopalnia — walka) — 132 BPM, a-moll (a–F–G–E, a–F–d–E), 8 taktów, pizzicato (krótka piła z filtrem), bas ósemkami, bębenki (stereo, 48 kb/s) |

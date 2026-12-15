@@ -267,6 +267,16 @@ export const UPGRADES = Object.freeze({
       cost(30000, {}, { egzotyczna: 20 }),
     ]),
   },
+  // Pralnia pod Bąbelkiem (etap 4, PR3 — Analiza 10, rozdz. 5.1): odnowienie w Stolarni Bartka — 4 000 Dziupaków
+  // i 20 dowolnych kwiatów („żeby pachniało”), gotowe następnego ranka. `letter` — w ofercie dopiero po liście Wujka
+  // Romana o pralni (data/letters.js, „list-pralnia”: Ranga Miasteczka 2 i co najmniej 40. dzień).
+  pralnia: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Odnowienie Pralni pod Bąbelkiem",
+    letter: "list-pralnia",
+    levels: Object.freeze([cost(4000, {}, { kwiat: 20 })]),
+  },
   // Gablota na skamieniałości z kopalni (Analiza 9, rozdz. 7.4; etap K6): staje w chatce obok skrzyni, stuknięcie —
   // arkusz „Gablota”. `mine` — w ofercie Stolarni dopiero, gdy kopalnia jest otwarta.
   gablota: {

@@ -61,6 +61,8 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | Z3     | Przepisy z Zagrody (etap 4, Analiza 11): 13 dań z dwoma bonusami (grupa „Dania z Zagrody”), 8 przepisów w sklepach dopiero przy stojącej Zagrodzie, 5 rodzinnych przepisów kózek listem za 4 kwiatki (`familyRecipes`, z zaległością, bez listka), ulubione składniki z Zagrody (Ola — mleko, Bartek — jajka, Bogna — boczek, Klementyna — serek, Henio — kacze jajo) i dania kózek, kłębek wełny w prezencie, 4 nowe naczynia ikon (patelnia, naleśniki, pierogi, babeczki) — rozdz. 9zz                                                            | ✅ 2026-12-14                           |
 | Z4     | Zagroda w Sowim Świecie (etap 4, Analiza 11): licznik jajek (`stats.eggs`, `EGG_LAYERS`), `summaryOf` (`pen`, `petted`, `eggs`, `penSpecies`), Sowia Akademia — zadanie „Pogłaszcz 3 roślinki”, osiągnięcia Zagroda w komplecie i Sto jajek (ikonki SVG), Rekordy, 13. karta „Jak grać?”, gracz-symulator z Zagrodą (tryb `zagroda`: udział 4–8% przy pełnej Zagrodzie) — rozdz. 9zza                                                                                                                                                                | ✅ 2026-12-14                           |
 | PR1    | Pralnia pod Bąbelkiem — logika (etap 4, Analiza 10): katalog 14 rzeczy z kolorem prania, klienci (12 mieszkańców i 5 gości) z szafami, życzenia, urządzenia i czasy (`data/laundry.js`), kosze rano z ziarnem, kroki kosza, maszyny z licznikiem sekund, noc kończy wszystko, gwiazdki, zapłata, płatki, serduszko (`sim/laundry.js`), zapis `pralnia` i `stats.washed` — bez zmian na ekranie (rozdz. 9zzb)                                                                                                                                         | ✅ 2026-12-14                           |
+| PR2    | Pralnia pod Bąbelkiem na ulicy (etap 4, Analiza 10): budynek między Kuźnią a Placem wędrowców (`LAUNDRY`, ulica 50 kolumn, Plac i port o 5 kolumn w prawo), fasada `drawLaundry` (`render/art/laundry.js`) — zamknięta z deskami i kartką „Wkrótce otwarcie”, punkt „Pralnia pod Bąbelkiem” na mapie z ikonką SVG — rozdz. 9zzc                                                                                                                                                                                                                      | ✅ 2026-12-14                           |
+| PR3    | Pralnia pod Bąbelkiem działa (etap 4, Analiza 10): list Wujka Romana od Rangi 2 i dnia 40, odnowienie w Stolarni (4000 Dziupaków i 20 kwiatów), wnętrze z ladą, balią, deską i sznurkiem na podwórku (`laundryScene`, `drawLaundryRoom`, `render/laundry.js`), arkusz z przyciskiem „Dalej” (`ui/laundry.js`), licznik prania i suszenia, Poranek, podpowiedzi, muzyka `farma-pralnia` (rozdz. 9zzd)                                                                                                                                                 | ✅ 2026-12-15                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -150,6 +152,11 @@ SowiaFarma/
   ui/pen.js             arkusz Zagrody (Z2): „Tu będzie zagroda” przed budową, stan roślinek, „Pogłaszcz wszystkie”
   render/art/zagroda.js rośliny-zwierzątka z Zagrody (Z1): etapy 2–4 (pąk, śpiąca główka z „Zzz”, gotowa z plonem),
                         składniki (mleko, jajka, boczek, serek owczy, kacze jajo) i kłębek wełny
+  data/laundry.js       Pralnia pod Bąbelkiem (etap 4, PR1): rzeczy z kolorem prania, klienci, życzenia, urządzenia i czasy
+  sim/laundry.js        Pralnia (PR1): kosze rano, kroki kosza, urządzenia z licznikiem sekund, noc, gwiazdki i zapłata
+  render/art/laundry.js fasada pralni na ulicy (PR2); rzeczy do prania, kosz, balia, pralka, deska, sznurek (PR3)
+  render/laundry.js     pralnia w każdej klatce (PR3): kosze na ladzie, pranie w balii, pranie na sznurku, kółka postępu
+  ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
@@ -572,18 +579,22 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
 
 ### 5.7. Ulica Sowiogrodu (`data/town.js`, etap F5)
 
-`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **45 × 9** kafelków (`TOWN_W = 45`, `TOWN_H = 9`; do etapu K6 —
-36, do P5a — 41), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
+`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **50 × 9** kafelków (`TOWN_W = 50`, `TOWN_H = 9`; do etapu K6 —
+36, do P5a — 41, do PR2 — 45), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
 5–7 bruk (wolny), 8 skrzynki z kwiatami (zajęte — ostatni rząd). `buildings` — sklepy z pomocnika `shop(id, x, name,
 doorX = x + 2)` → `{id, shop, name, x, y: 0, w: 4, h: 5, door: [doorX, 4]}`: Kozi Sklepik (x 1), Warsztat Pójdźki (9),
 Stolarnia Puchacza (14), Kwiaciarnia Płomykówki (19), Przytulne Gniazdko (24), **Kuźnia Kozy Bogny (29, drzwi
-w kolumnie 32 — po prawej stronie fasady)**, za nią **Plac wędrowców** (`PLAZA = { x: 33, w: 5 }`, kolumny 33–37;
-gość dnia stoi w `VISITOR_SPOT = [37, 5]` — rozdz. 9zb). **`PORT_X = 38`** (do P5a — 34) — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
+w kolumnie 32 — po prawej stronie fasady)**, za nią **Pralnia pod Bąbelkiem** (od PR2: `LAUNDRY = { x: 33, w: 5 }`,
+budynek `{ id: "pralnia", kind: "laundry", name: "Pralnia pod Bąbelkiem", x: 33, y: 0, w: 5, h: 5, door: [35, 4] }`
+bez `shop` — rozdz. 9zzc), dalej **Plac wędrowców** (`PLAZA = { x: LAUNDRY.x + LAUNDRY.w, w: 5 }`, kolumny 38–42; do
+PR2 — 33–37; gość dnia stoi w `VISITOR_SPOT = [PLAZA.x + PLAZA.w − 1, 5]` = [42, 5] — rozdz. 9zb). **`PORT_X =
+PLAZA.x + PLAZA.w` = 43** (do P5a — 34, do PR2 — 38) — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
 woda); wszystko w porcie liczy się od niej. `objects`: `farmSign` „Na farmę” (0, 5), `board` tablica ogłoszeń (6, 3)
-2 × 2, `kram` wóz wędrownego gościa (34, 3) 3 × 2 z `visitor: true` (obiektem jest tylko w dniach wizyty — P5a), `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
+2 × 2, `kram` wóz wędrownego gościa (`PLAZA.x + 1` = 39, 3) 3 × 2 z `visitor: true` (obiektem jest tylko w dniach wizyty — P5a), `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
 `water` — prostokąty wody w porcie (zajęte; `spotAt` → `wall`): (`PORT_X + 2`, 3) 5 × 2, (`PORT_X + 2`, 7) 5 × 1,
 (`PORT_X + 5`, 5) 2 × 2 — wokół `pier` — pomostu (`PORT_X + 2` … `PORT_X + 4` × 5–6, wolny). `entry` (1, 6) — Sówka po wejściu; `door` (10, 24) — drogowskaz na farmie (po
-powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek sklepu.
+powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek sklepu, `laundryBuilding()` — budynek
+pralni (PR2).
 
 ## 6. Symulacja (`sim/`, `state.js`, `creatures.js`)
 
@@ -1359,7 +1370,8 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   `syncAmbience(teraz)` raz na sekundę w pętli klatek — pętla `deszcz` na farmie i ulicy w deszcz i burzę (głośność
   0,5; we wnętrzach i w nocy — stop z wyciszeniem 0,6 s), co 5–11 s `gruchanie`, gdy gołąb siedzi na grządce;
   przekop → `przekop`, siew → `siew`, zbiór → `zbior` + cichy `lisc-zloty`, przepędzenie dzików → po 0,35 s
-  `chrumkanie`, ziewnięcie Sówki → `ziewniecie`, sen → `kolysanka`. Budżet dźwięku Farmy (efekty + 3 motywy) < 800 KB
+  `chrumkanie`, ziewnięcie Sówki → `ziewniecie`, sen → `kolysanka`. Od PR3 (etap 4) czwarty motyw `farma-pralnia`
+  (104 BPM, C-dur, z bąbelkami — rozdz. 9zzd.7; `SCENE_MUSIC.pralnia`). Budżet dźwięku Farmy (efekty + 4 motywy) < 800 KB
   — test `audio.test.mjs`. Kopalnia ma od K7 własne motywy i odgłosy z osobnym budżetem < 800 KB (rozdz. 9p).
 - **Płynność** (F8): spokojne gołębie i dziki rysują się z pamięci — `pigeonPose` / `boarPose` (`render/creatures.js`)
   zaokrąglają pozę do kilku kroków (kiwanie 5, dziobanie 4, mrugnięcie, dymek „Gru!” 3; oddech 3, trucht 5, „Zzz” 8),
@@ -7899,11 +7911,330 @@ terminie, Wielkie pranie), wydanie (Dziupaki, płatki, serduszko raz dziennie i 
 liczniki), zapach i cerowanie (skrzynia, bez kwiatu, nici przed wełną), zapis (złe kosze i maszyny, identyfikatory,
 nieznane pola, stary zapis, kosz w pralce po wczytaniu).
 
+## 9zzc. Pralnia pod Bąbelkiem na ulicy (etap PR2 etapu 4, Analiza 10 rozdz. 5.1, 2026-12-14)
+
+Budynek pralni na ulicy Sowiogrodu i punkt na mapie; w środku jeszcze nic — stuknięcie pokazuje „Wkrótce otwarcie”
+(list Wujka, odnowienie w Stolarni i wnętrze — PR3). Zasada od 2026-12-14 (prośba właściciela): zamkniętej fasady
+z deskami i kartką „Wkrótce otwarcie” **nie dodajemy do atlasu grafik** — w atlasie Pralni (po PR7) będzie tylko
+fasada otwarta; grupa „Sklepy” w `Uzyte_Grafiki/sekcje/farma-miasto.js` bierze tylko budynki z `shop`, więc pralnia
+nie trafia tam sama.
+
+### 9zzc.1. Ulica (`data/town.js`)
+
+- **`LAUNDRY = { x: 33, w: 5 }`** (zamrożone); `PLAZA = { x: LAUNDRY.x + LAUNDRY.w, w: 5 }` (38–42),
+  `PORT_X = PLAZA.x + PLAZA.w` (43), `TOWN_W = 50`, `VISITOR_SPOT = [PLAZA.x + PLAZA.w − 1, 5]` ([42, 5]), wóz gościa
+  `kram` w `PLAZA.x + 1` (39). Woda, pomost, stragan i Henio liczą się od `PORT_X` — przesunęły się same.
+- Budynek pralni w `TOWN.buildings` (po Kuźni): `{ id: "pralnia", kind: "laundry", name: "Pralnia pod Bąbelkiem",
+x: LAUNDRY.x, y: 0, w: LAUNDRY.w, h: 5, door: [LAUNDRY.x + 2, 4] }` — **bez `shop`** (to nie sklep).
+  `laundryBuilding()` — ten budynek. Komentarz nagłówka pliku opisuje zmianę (etap 4, PR2).
+
+### 9zzc.2. Fasada (`render/art/laundry.js` — nowy plik; `render/town.js`)
+
+- Importy z `render/art/kit.js`: `INK`, `LINE`, `TAU`, `ell`, `poly`, `roundRect`, `shine`, `stroke`.
+- **`LAUNDRY_COLORS`**: `wall #bfeee0`, `tile #a6e3d1`, `roof #b9a7ee`, `foam #ffffff`, `bubble #cdeefe`,
+  `ring #d9dde6`, `glass #bfe9f7`, `water #7fd0f0`, `door #7c6bb5`, `plank #d9a86c`.
+- **`bubble(context, cx, cy, r, alpha = 1)`** — bańka: koło `bubble` z konturem `LINE × 0,7` i błyskiem (`shine`
+  w (cx − 0,35 r, cy − 0,35 r), 0,28 r × 0,16 r, kąt −0,6, 0,9); `alpha` mnoży przezroczystość.
+- `plank(context, cx, cy, length, angle)` — deska `plank` grubości 0,14 (zaokrąglenie 0,04, kontur `LINE × 0,8`)
+  obrócona o `angle`, z dwoma gwoździkami `#8a5a3b` (promień 0,025, 0,1 od końców).
+- `porthole(context, cx, cy, r, open, flip)` — okno jak bęben pralki: obręcz `ring` (r), szybka `glass` (0,74 r,
+  kontur `LINE × 0,8`); otwarta — w szybce (przycięcie do koła) woda `water` od cy + 0,05 r z falką (9 punktów,
+  `sin(krok × 1,6) × 0,06 r`), różowa skarpetka `#ff9fb2` (cholewka 0,24 r × 0,5 r i stopa 0,4 r × 0,18 r, po stronie
+  `flip`) i bańka 0,14 r; błysk szybki; zawias `#b7bccb` (0,2 r × 0,36 r) po lewej (przy `flip` — po prawej);
+  zamknięta — dwie deski na krzyż (długość 2,3 r, kąty ±0,55).
+- **`drawLaundry(context, x, bottom, w = 5, { open = false, time = 0 })`** (`top = bottom − 3,45`, jak ściany
+  sklepów): rurka-komin `#9fb7c9` (x + 0,72 w, top − 1,0, 0,36 × 0,9) z wylotem `#b7cbd9`; otwarta — 4 bańki
+  wznoszące się (`rise = (time × 0,25 + i / 4) mod 1`, przesunięcie w bok `sin((rise + i) × 5) × 0,18`, promień
+  0,09 + 0,025 i, przezroczystość 1 − 0,7 rise); ściany `wall` (x + 0,15 … x + w − 0,15, top … bottom) z kafelkami
+  `tile` (przezroczystość 0,55; rząd r = 0…5 na top + 1,1 + 0,38 r, kolumna c = 0…7 w x + 0,3 + c (w − 0,6) / 8, w nieparzystych rzędach + 0,12; kafelek 0,3 × 0,26, zaokrąglenie 0,06; pomijany, gdy wychodzi za x + w − 0,2 albo poniżej bottom − 0,2); dach — trójkąt
+  (x − 0,05, top + 0,1) → (x + w/2, top − 1,15) → (x + w + 0,05, top + 0,1) w kolorze `roof`; pianka — 9 białych elips pod okapem (x + 0,1 + i (w − 0,2) / 8, top + 0,12, promienie 0,2 + 0,04 (i mod 3) × 0,15); szyld (x + 0,45, top + 0,38, w − 0,9 × 0,62) `#fff6e3` z napisem „Pralnia pod Bąbelkiem”
+  (Fredoka 700, 0,24; zamknięta — szyld `#ece6da`, napis `#7f768c`) i trzy bańki ((x + 0,5, top + 0,4, r 0,13), (x + w − 0,48, top + 0,42, r 0,11), (x + w − 0,3, top + 0,2, r 0,07)); okna-bębny w x + 1,05
+  i x + w − 1,05 na wysokości bottom − 1,5, r 0,52 (prawe z `flip`); drzwi pośrodku (0,8 × 1,88, zaokrąglenie 0,38,
+  otwarte `door`, zamknięte `#5e5288`) z okienkiem `glass` (r 0,2); otwarte — złota klamka `#f4c542`; zamknięte —
+  dwie deski na krzyż (długość 1,0, kąty ±0,5) i kartka na sznurku (0,84 × 0,38, `#fffaf2`) z napisem „Wkrótce” /
+  „otwarcie” (0,12); wiaderko `#ff9fb2` (cx + 0,55, bottom − 0,42, 0,38 × 0,42) z pianką przy drzwiach (otwarta — bańka nad nim). → `{ roof }` (trzy punkty
+  dachu).
+- `render/town.js`: import `drawLaundry` i `laundryOpen` (`sim/laundry.js`); w pętli budynków `kind === "laundry"` →
+  **`laundryFacade(context, building, laundryOpen(state))`**: cień, `drawLaundry` na krawężniku 4,95, zimą
+  `roofSnowCap(roof)` i `icicles` pod okapem (od x + 0,1 do x + w − 0,1, `max(3, round(1,5 w))` sopli).
+
+### 9zzc.3. Stuknięcie i mapa (`main.js`, `ui/sheets.js`, `ui/svg-icons.js`, `ui/texts.js`)
+
+- `main.js`: **`streetDoor(building)`** — `true` dla sklepów (`shop`) i pralni (`kind === "laundry"`): stuknięcie
+  dowolnego miejsca fasady — Sówka podlatuje przed drzwi i „otwiera” budynek (jak sklep). Drzwi pralni →
+  **`openLaundry()`** — na razie komunikat `LAUNDRY_SOON` (dzwonek jak w sklepie). Mapa → `ctx.go("pralnia")`:
+  `enterScene("miasto")`, Sówka w (drzwi x, drzwi y + 1) = (35, 5), `resize()`.
+- `ui/texts.js`: **`LAUNDRY_SOON`** = „Pralnia pod Bąbelkiem — wkrótce otwarcie! Okna i drzwi są jeszcze zabite
+  deskami.”
+- `ui/sheets.js` (`map`): piąte miejsce `["pralnia", "Pralnia pod Bąbelkiem", opis]` — przed otwarciem „Wkrótce
+  otwarcie — stoi w Sowiogrodzie między Kuźnią a Placem wędrowców.”, po otwarciu (`laundryOpen`) „Kosze z praniem od
+  mieszkańców.”
+- `ui/svg-icons.js`: **`laundryIcon`** (40 × 40) — miętowa pralka (26 × 28, zaokrąglenie 4) z panelem (różowe
+  pokrętło, kremowa szufladka), okrągłe okienko (obręcz `#d9dde6` r 7,6, szybka `#bfe9f7` r 5,4, woda `#7fd0f0`), dwie
+  bańki `#cdeefe` w prawym górnym rogu, białe błyski; `MAP_ICONS.pralnia = laundryIcon`.
+
+### 9zzc.4. Testy
+
+- `tests/unit/farma-pralnia.test.mjs` — trzy testy PR2: ulica (budynek 33–37 bez `shop`, za Kuźnią, plac za
+  pralnią, `TOWN_W` 50, `PORT_X` 43, drzwi (35, 4), fasada — `building`, przed drzwiami bruk i droga od wejścia,
+  budynki się nie nakładają, rząd 6 wolny), fasada (zamknięta — napisy „Wkrótce” i „otwarcie”, otwarta — bez nich,
+  bańka, ulica bez złych liczb latem i zimą, otwarta i zamknięta), mapa i teksty (ikonka SVG z konturem i błyskiem,
+  bez emoji, inna niż pozostałe, `LAUNDRY_SOON`).
+- Zmienione: `farma-wedrowcy` (ulica 50, port 43, plac za pralnią, wóz w `PLAZA.x + 1`), `farma-ikonki` (5 miejsc
+  na mapie), e2e `farma-przyjaznie.spec.js` (gość w (42, 5)).
+- `tests/e2e/telefon/farma-pralnia.spec.js` (nowy): mapa → „Pralnia pod Bąbelkiem” (ikonka, opis) → ulica, Sówka
+  przed drzwiami (35, 5); stuknięcie fasady — komunikat „wkrótce otwarcie”, bez arkusza; stragan w porcie (43), wóz
+  gościa (39), ulica 50 — targ otwiera się jak dotąd.
+
+## 9zzd. Pralnia pod Bąbelkiem działa — list Wujka, odnowienie, wnętrze i kosze (etap PR3 etapu 4, Analiza 10 rozdz. 5.2, 7.2 i 8, 2026-12-15)
+
+Pralnia otwiera się w grze: list Wujka Romana od Rangi 2 i dnia 40, odnowienie w Stolarni, wnętrze z ladą, balią,
+deską i sznurkiem na podwórku, arkusz „Pralnia pod Bąbelkiem” z przyciskiem „Dalej” przy każdym koszu, licznik
+sekund prania i suszenia w pętli gry, teksty Poranka, podpowiedzi i własna muzyka. Sortowanie i prasowanie to w PR3
+jedno stuknięcie (zawsze bez błędu — `sortBasket(state, id, 0)`); minigry — PR4, urządzenia i ich rysunki — PR5.
+
+### 9zzd.1. List i odnowienie (`data/letters.js`, `data/upgrades.js`, `sim/economy.js`)
+
+- `data/letters.js`: import `RANK_HEARTS` (`config.js`) i `LAUNDRY_LETTER` (`data/laundry.js` — `{ rank: 2, day: 40 }`);
+  lokalna `townRank(state)` — najwyższy indeks `RANK_HEARTS`, którego próg ≤ `state.town.hearts` (bez importu
+  `sim/economy.js`, żeby nie było cyklu). Ostatni wpis `LETTERS` (13. list): **`list-pralnia`** — `day: 40`,
+  `when: townRank ≥ 2`, tytuł „Pralnia dla Ciebie!”, tekst: „Kochana Sówko! Kupiłem dla Ciebie starą pralnię
+  w Sowiogrodzie — tę z zabitymi oknami, między Kuźnią a Placem wędrowców. Puchacz Bartek ją odnowi: w Stolarni weźmie
+  4000 Dziupaków i 20 kwiatów (żeby pachniało!). Mieszkańcy będą przynosić kosze z praniem — upierzesz je w balii,
+  wysuszysz na sznurku na podwórku i wydasz za Dziupaki. Bąbelkowo pozdrawiam — Wujek Roman”, `gift: {}`. List
+  przychodzi raz, rano (`morning()` w `sim/day.js` — jak inne listy), także w starym zapisie po dniu 40.
+- `data/upgrades.js`: **`pralnia`** (przed `gablota`) — `{ shop: "stolarnia", kind: "flag", name: "Odnowienie Pralni
+pod Bąbelkiem", letter: "list-pralnia", levels: [cost(4000, {}, { kwiat: 20 })] }` — 4000 Dziupaków i 20 dowolnych
+  plonów kategorii `kwiat` (najpierw najsłabszej jakości, jak każda zapłata `anyCategory`).
+- `sim/economy.js` → `upgradeAvailable`: nowy warunek **`letter`** — ulepszenie z `letter` jest w ofercie dopiero, gdy
+  `state.tutorial.letters` zawiera ten list (komentarz funkcji to opisuje). Odnowienie zamówione wieczorem jest
+  gotowe w nocy (`applyPending` przed `morning()`), więc **pierwsze kosze leżą na ladzie już tego samego ranka**
+  (`laundryMorning` widzi `levels.pralnia = 1`), a Poranek pokazuje „Gotowe: Odnowienie Pralni pod Bąbelkiem.”,
+  „Pralnia pod Bąbelkiem otwarta! …” i „Pralnia pod Bąbelkiem: 2 nowe kosze …”.
+
+### 9zzd.2. Scena pralni (`data/scenes.js`)
+
+- Importy: `COUNTER_SPOTS`, `EXTRA_WASHERS`, `LINE_SPOTS` (`data/laundry.js`), `LAUNDRY` (`data/town.js`). Komentarz
+  nagłówka opisuje nowe rodzaje obiektów i `exitTo`.
+- Stałe: **`LAUNDRY_W = 20`**, **`LAUNDRY_YARD = 14`** (od tej kolumny podwórko), **`LAUNDRY_WALLS = 3`**,
+  **`COUNTER = { x: 0, y: 3, w: 4 }`**, **`WASHER_X = [6, 8, 10]`** (balia / pralki 1–3), **`LINE_X = LAUNDRY_YARD +
+1`** (15).
+- **`counterSpot(index)`** → `[COUNTER.x + (index mod 4) + 0,5, index ≥ 4 ? LAUNDRY_WALLS − 0,95 : COUNTER.y + 0,42]` —
+  środek dna kosza: miejsca 0–3 na ladzie, 4–7 na półce nad nią.
+- **`laundryScene(levels = {})`**: `washers = 1 + min(EXTRA_WASHERS, max(0, levels.pralki))`; obiekty (każdy `w: 1,
+h: 1`, o ile nie podano): `wyjscie` (exit, „Drzwi na ulicę”, (2, 8)), `lada` (counter, „Lada”, (0, 3), w 4),
+  `pralka-N` (washer, „Pralka” / „Pralka N”, `index`, x z `WASHER_X`, y 3), `suszarka` (dryer, (12, 3), `requires:
+"suszarka"`), `deska` (ironing, „Deska do prasowania”, (7, 6), w 2), `maszyna` (sewing, „Maszyna do szycia”, (11, 6),
+  `requires: "maszyna"`), `sznurek` (line, „Sznurek na pranie”, (15, 4), w `LINE_SPOTS` = 3). Scena: `id
+pralnia-{washers}-{suszarka}-{maszyna ? 1 : 0}-{lada}`, `kind: "pralnia"`, `name: "Pralnia pod Bąbelkiem"`, `w: 20`,
+  `h: HOUSE_H` (9), `walls: 3`, `yard: 14`, `spots: COUNTER_SPOTS[lada]` (4 / 6 / 8), puste `rooms`, `areas`, `slots`,
+  `buildings`, `trees`, `entry: { x: 2, y: 7 }`, `door: [LAUNDRY.x + 2, 4]` (= (35, 4) — drzwi na ulicy), **`exitTo:
+"miasto"`**. Obiekty z `requires` stoją dopiero po ulepszeniu (`objectAt` z `data/maps.js` — jak piekarnik).
+- `sceneFor("pralnia", state)` — klucz pamięci `pralnia|pralki|suszarka|maszyna|lada` → `laundryScene(levels)`.
+
+### 9zzd.3. Rysunki wnętrza (`render/art/laundry.js` — dopisane; `render/interior.js`)
+
+- Import z `kit.js` rozszerzony o `fillStroke`, `shade`, `shadow`, `star`.
+- **`CLOTHES_LOOK`** — wygląd 14 rzeczy z `CLOTHES` (`{ shape, color, trim }`): koszula (shirt, `#fffaf2`, `#cfe3f4`),
+  podkoszulek (tee, `#ffffff`, `#e6e1ec`), ręcznik (towel, `#ffffff`, `#8fd0f0`), obrus (cloth, `#fffaf2`, `#e6e1ec`),
+  poszewka (pillow, `#f8f7ff`, `#f4c542`), skarpetki (sock, `#ff9fb2`, `#ffffff`), obrusKwiaty (cloth, `#fff1a8`,
+  `#ff6f91`), fartuch (apron, `#7cc576`, `#ffffff`), czapka (cap, `#4d9de0`, `#ffffff`), kombinezon (overalls,
+  `#ff9d4d`, `#ffd166`), sweterek (sweater, `#c9b6f2`, `#a991e6`), szalik (scarf, `#ffb3c7`, `#ffffff`), chusta
+  (kerchief, `#b9e3f7`, `#ffffff`), sukienka (dress, `#ffd1e3`, `#ffffff`).
+- **`drawClothing(context, id, cx, cy, size = 0,6, { angle = 0, wet = false })`** — `translate(cx, cy)`,
+  `rotate(angle)`, `scale(size)`, kontur `LINE / size`; kolor mokrej rzeczy `shade(color, −0,12)`. Kształty
+  (współrzędne w jednostkach rzeczy, środek (0, 0), wysokość 0,9):
+  - shirt / tee / sweater — wielokąt 11 punktów (−0,22, −0,42), (−0,48, −0,3), rękaw (długi: (−0,5, 0,12), (−0,32,
+    0,12); krótki tee: (−0,46, −0,05), (−0,32, −0,02)), (−0,3, 0,45), (0,3, 0,45), lustrzanie, dekolt (0, −0,32);
+    koszula — listwa (0, −0,32)–(0, 0,45) `INK` i 3 guziczki `trim` (0,06, −0,12 / 0,08 / 0,28, r 0,03); sweterek —
+    3 paski `trim` (−0,26…0,26 na −0,1 / 0,12 / 0,34, grubość 1,6 konturu); podkoszulek — lamówka `trim` (−0,12,
+    −0,38, 0,24 × 0,08);
+  - towel — prostokąt (−0,32, −0,45, 0,64 × 0,9, zaokrąglenie 0,06) i dwa paski `trim` (0,08) na ±0,28;
+  - cloth — prostokąt (−0,45, −0,38, 0,9 × 0,76) z wewnętrzną ramką (−0,38, −0,31, 0,76 × 0,62, pół konturu);
+    obrusKwiaty — 4 gwiazdki `trim` (r 0,08, 5 ramion) w (−0,2, −0,12), (0,16, 0,12), (0,22, −0,16), (−0,12, 0,18);
+  - pillow — (−0,42, −0,3, 0,84 × 0,6, zaokrąglenie 0,14) i dwie gwiazdki `trim` (r 0,09 i 0,07);
+  - sock — dwie skarpetki (dx ±0,16): cholewka (dx − 0,12, −0,45, 0,24 × 0,62), stopa (dx − 0,12, 0,12, 0,34 × 0,24),
+    dwa paski `trim` na −0,3 i −0,15;
+  - apron — wielokąt (±0,2, −0,45), (±0,24, −0,1), (±0,38, −0,08), (±0,32, 0,45) z kieszenią `trim` (−0,16, 0,05,
+    0,32 × 0,2);
+  - cap — daszek-elipsa (0, 0,12, 0,46 × 0,12, `shade(color, −0,12)`), półkole r 0,34 nad (0, 0,1), pompon `trim`
+    (0, −0,26, r 0,07);
+  - overalls — wielokąt 11 punktów (nogawki z rozcięciem do (0, 0,08)) i kieszonka `trim` (−0,12, −0,32, 0,24 × 0,16);
+  - scarf — pas (−0,14, −0,45, 0,28 × 0,9) z 3 paskami `trim` (−0,2 / 0,05 / 0,3);
+  - kerchief — trójkąt (−0,45, −0,3), (0,45, −0,3), (0, 0,42) i 3 kropki `trim` r 0,04;
+  - dress (domyślnie) — (±0,14, −0,45), (±0,18, −0,12), (±0,42, 0,45) i pasek `trim` (−0,2, −0,16, 0,4 × 0,08).
+    Na końcu błysk `shine(−0,18, −0,24, 0,1, 0,05, −0,5, 0,5)`; mokra — kropelka `#7fd0f0` (0,3, 0,4, 0,05 × 0,07).
+    Nieznana rzecz — biała szmatka (`cloth`).
+- **`drawBasket(context, cx, bottom, w = 0,8, { items = [], tag = null, ready = false })`** — `h = 0,55 w`; cień;
+  `ready` — trzy złożone warstwy (kremowa, kolor pierwszej rzeczy albo `#c9b6f2`, biała; `0,72 w × 0,11 w` na
+  `bottom − h − w (0,08 + 0,1 i)`) z kokardką `#ff6f91`; inaczej do 3 rzeczy z `items` na wierzchu (x co `0,26 w`,
+  rozmiar `0,5 w`, kąt `(i − 1) × 0,35`); wiklina — trapez `#e2b679` (góra ±0,5 w, dół ±0,4 w), dwa sploty
+  `#b8864e` (grubość 0,035 w), obręcz `#d49a5c` (`1,04 w × 0,1 w`), błysk; `tag` — karteczka (`0,3 w × 0,22 w`
+  z boku, na sznureczku).
+- **`drawTub(context, x, y, { washing, time })`** — balia z tarką (pralka na start): tarka `#d9a86c` z blachą
+  `#d9dde6` i 6 rowkami `#9aa3b5` za balią; drewniana balia `#c98f55` (trapez (cx ± 0,46, y + 0,22) → (cx ± 0,38,
+  y + 0,92)) z dwiema obręczami `#8f9bb0`; woda — elipsa (cx, y + 0,22, 0,46 × 0,12): pusta `#8a5a3b`, w praniu
+  `#9fdcf5` z 4 kłębkami piany (kołysanie `sin(6 t) × 0,03`) i 3 bańkami (`rise = (0,6 t + i/3) mod 1`, wznoszą się
+  o 0,6 i bledną).
+- **`drawWasher(context, x, y, level = 1, { washing, time })`** — pralka (do PR5 tylko rysunek): skrzynka (0,84 × 1,1)
+  w kolorze poziomu `["#ffffff", "#ffffff", "#e3f6ff", "#d8f3e6", "#fff6e3"]`, panel `#e6e1ec`, pokrętło `#ff9fb2`,
+  od poziomu 4 tęczowe kwadraciki; bęben — obręcz `ring` r 0,3 i szybka r 0,22 (`glass`, w praniu `water` z 3 białymi
+  kłębkami krążącymi `5 t`).
+- **`drawIroningBoard(context, x, y, w = 2)`** — nóżki na krzyż `#9aa3b5`, różowy blat `#ffd1e3` w białe kropki,
+  żelazko z duszą (stalowe `#9aa3b5`, rozżarzone okienko `#ff9d4d`, rączka `INK`) przy prawym końcu.
+- **`drawLinePosts(context, x0, x1, y)`** — dwa słupki `#b07a47` (0,14 × 1,55) i sznurek `#fffaf2` (grubość 0,05)
+  wygięty `quadraticCurveTo` o 0,16 w dół.
+- **`progressRing(context, cx, cy, r, share)`** — kremowe kółko i zielony wycinek `#7cc576` (r × 0,78) od góry
+  zgodnie z zegarem; **`readyBadge(context, cx, cy, time)`** — zielone kółko r 0,17 z białym ptaszkiem, podskakuje
+  `|sin(4 t)| × 0,08`.
+- `render/interior.js`: import `LAUNDRY_COLORS`, `bubble`, `drawIroningBoard`, `drawLinePosts`; `drawInterior` —
+  `kind === "pralnia"` → **`drawLaundryRoom(context, scene, state)`** (nieruchome tło, raz do płótna z pamięci):
+  - tylna ściana (0 … yard, 3 rzędy) `LAUNDRY_COLORS.wall` w kafelki 0,5 (spoiny `shade(wall, −0,08)`, grubość 0,025,
+    co drugi rząd przesunięty o 0,25);
+  - dwa okna-bębny w x 4,5 i 12,6 (y 1,25): obręcz `ring` r 0,62, w szybce r 0,48 widok pogody `outsideView` (jak okna
+    domu), kontur, błysk;
+  - szyld (6,2, 0,3, 4,6 × 0,62, `#fff6e3`) z napisem „Pralnia pod Bąbelkiem” (Fredoka 700, 0,3) i trzema bańkami;
+  - rura `#b7cbd9` (5,4 … 11,6 na y 1,95) z kranikami `#9fb7c9` i różowymi pokrętłami nad x 6,5 / 8,5 / 10,5;
+  - półka nad ladą (`board`) tylko przy `spots > 4`;
+  - podłoga `tileFloor` w kratkę `#ffffff` / `#dff5ec`, cokół `shade(wall, −0,15)`;
+  - podwórko (od `yard`): niebo `outsideView`, płotek ze sztachet `#f2e3c6` i żerdzią `#e2cfa7`, trawa `#a6dc86`
+    z 18 kępkami (co trzecia — kwiatek różowy / żółty), framuga przejścia `#e2cfa7` w x = yard;
+  - lada: front `#c98f55` (0,1 … 3,9, wysokość 0,5) z trzema szparami `#a8723f` i blatem `WOOD` (walls + 0,36);
+  - deska do prasowania i słupki sznurka z obiektów sceny (`drawLinePosts(x − 0,25, x + w + 0,25, y + 0,12)`);
+  - kwiatek w doniczce w rogu (yard − 0,7, h − 1,08): 4 liście `leaf` (kąty −1, −0,35, 0,35, 1, długość 0,5)
+    i `paintPot(…, 1,3)`;
+  - przednia ściana: kafelki `shade(wall, −0,05)` w pralni, żywopłot `#6fae5c` z kępkami `#7cc576` na podwórku,
+    drzwi `exitDoor` (z własną wycieraczką).
+
+### 9zzd.4. Kosze, balia i sznurek w klatce (`render/laundry.js` — nowy plik; `render/world.js`, `render/items.js`)
+
+- **`basketTag(basket, day)`** — kolor karteczki: na czas `#c8f0c0`, ostatni dzień `#fff1a8`, po terminie `#ffc2d1`.
+- **`laundryAnimated(state)`** — `true`, gdy w którymś urządzeniu jest kosz albo jakiś kosz jest „gotowe” (wtedy
+  `ambient()` w `main.js` rysuje pralnię kilka razy na sekundę).
+- **`drawLaundryActors(context, scene, state, time = 0)`**: kosze w kolejności zapisu na `counterSpot(index)` (do
+  `scene.spots`; kosz w urządzeniu zostawia puste miejsce) — `drawBasket(…, 0,78, { items, tag: basketTag, ready:
+suche/gotowe })`, przy „gotowe” `readyBadge` nad koszem; balia (`levels.pralka = 0`) albo pralka (`drawWasher`) na
+  `WASHER_X[i]` dla każdego miejsca `machines.pralka`: w praniu — kółko postępu (x + 0,5, `walls − 1,45`, r 0,2,
+  `1 − left / seconds`), mokre — mokra pierwsza rzecz z kosza na brzegu (x + 0,3, walls + 0,05, 0,42, kąt −0,4)
+  i `readyBadge`; sznurek — dla miejsca i: dwie pierwsze rzeczy kosza na (`LINE_X + i + 0,5 ± 0,21`, `rope + 0,24`)
+  (`rope = 4,12 + 0,06 sin((i + 0,5)/3 π)`), kołysanie `sin(2,2 t + i + at) × 0,08` (przy `time = 0` — bez ruchu),
+  klamerki `#d9a86c`, mokre do wyschnięcia; w deszcz (`left === null`) kropelka `#7fd0f0` nad sznurkiem, inaczej
+  kółko postępu (r 0,18, `1 − left / lineSeconds(pogoda)`); suszarka (PR5) — kółka postępu nad nią.
+- `render/world.js`: `indoor` obejmuje `pralnia` (bez pogody i szkodników); klucz tła ulicy dostaje `laundryOpen(state)
+? 1 : 0` (fasada zabita / odnowiona); w pralni zamiast szkodników i mieszkańców — `drawLaundryActors(…,
+reducedMotion() ? 0 : time)`.
+- `render/items.js`: **`clothesCanvas(id, px)`** — znaczek rzeczy do arkusza (pamięć `ubranie:{id}`,
+  `drawClothing(…, 0,5, 0,5, 0,86)`).
+
+### 9zzd.5. Arkusz „Pralnia pod Bąbelkiem” (`ui/laundry.js` — nowy plik)
+
+- Funkcje czyste: **`dueText(basket, day)`** — „po terminie” / „na dziś” / „na jutro” / „za N dni”;
+  **`clientGenitive(id)`** — `FRIEND_GENITIVE[id]` albo „klienta”; **`clothesName(who, id)`** — nazwa z szafy klienta
+  (`CLIENTS[who].names`, np. czapka marynarska Henia) albo z `CLOTHES`; **`wishTexts(basket)`** — „prasowanie”,
+  „zapach: {kwiat}”, „cerowanie”; **`stepLabel(state, step)`** — sort „Sortuj”, wash „Do balii” (z pralką „Do
+  pralki”), hang „Na sznurek” (z suszarką „Do suszarki”), iron „Prasuj”, mend „Ceruj”, deliver „Wydaj”, inaczej
+  „Czekaj”; **`stageText(state, basket)`** — „Na ladzie — do posortowania.”, „Posortowany — czeka na pranie.”, „W balii
+  (W pralce) — jeszcze N s.”, „Uprane, mokre — powieś na sznurku.”, „W suszarce — jeszcze N s.”, „Na sznurku — pada,
+  wyschnie w nocy.”, „Schnie na sznurku — jeszcze N s.”, „Suche — zostało życzenie klienta.”, „Gotowe do wydania!”
+  (sekundy zaokrąglone w górę, co najmniej 1).
+- **`createLaundrySheets(ctx)`** (`ctx`: `sheets`, `state()`, `items`, `atlas`, `toast`, `play`, `refresh`,
+  `onDone(step, basket, result)`) → `{ open(keep), act(id, step), update(changed) }`:
+  - **`open(keep = false)`** — arkusz „Pralnia pod Bąbelkiem” (`className: "is-kitchen is-laundry"`, przycisk
+    „Zamknij”): notka „„Dalej” przy koszu: sortowanie, pranie, sznurek, prasowanie (gdy klient prosi) i wydanie.
+    Kwiat na zapach Sówka bierze z plecaka albo skrzyni. Co się pierze albo schnie, rano będzie suche.”, lista
+    `ul.farma-items.farma-recipes.farma-baskets` — pusta: „Lada jest pusta — mieszkańcy przyniosą kosze z praniem jutro
+    rano.”; `keep` — to samo przewinięcie co przed chwilą.
+  - Karta kosza `li.farma-recipe.farma-basket` (`data-basket`, `data-stage`, `data-step`, `data-spot`): portret
+    klienta (`portraitCanvas`, 52 px), nazwa „Kosz {dopełniacz}” — **gwiazdki `★` dopiero po sortowaniu**, linijka
+    `.farma-basket-due` „N rzeczy · {termin}” (`is-late` po terminie), znaczki rzeczy `.farma-ingredient.farma-clothes`
+    (`data-clothes`, `data-wash`, ikonka 22 px, „{nazwa} · {kolor prania}”, powtórki „× N”), życzenia „Życzenia: …”
+    (spełnione z „ ✓”), `.farma-basket-stage` (`stageText`) i jeden przycisk **„Dalej: {stepLabel}”** (`data-next` =
+    id kosza; „Czekaj” — wyłączony).
+  - **`act(id, step)`** — krok `nextStep`: sort → `sortBasket(…, 0)` i „Posortowane: białe, kolorowe i delikatne
+    osobno. Kosz {kogo} czeka na pranie.”; wash → `washBasket` i „{Balia z tarką}: pranie {kogo} — N s.” (+ „Do wody
+    poszedł kwiat: … — będzie pachnieć!” albo „Nie masz kwiatu „…” na zapach — pranie bez zapachu.”), zajęte — „Balia
+    (Pralka) jest zajęta — poczekaj, aż skończy.”; hang → sznurek (suszarka, gdy jest i ma wolne miejsce): „Pranie
+    {kogo} schnie na sznurku — N s.”, w deszcz „… wisi na sznurku — ale pada, więc wyschnie dopiero w nocy.”, pełny —
+    „Na sznurku nie ma już miejsca — poczekaj, aż coś wyschnie.”; iron → „Wyprasowane — pranie {kogo} gładkie jak
+    kartka.”; mend → „Zacerowane — {nici / wełna} się przydał.” (brak — gdzie kupić); deliver → `deliverBasket` i „{Imię
+    Nazwisko}: „Dziękuję, Sówko!” — +N Dziupaków · ★★★ · napiwek! · po terminie · +1 serduszko Rangi” (części tylko
+    gdy są), awans — „Ranga Miasteczka N!”. Po udanym kroku `onDone`, zawsze `refresh()`.
+  - **`update(changed)`** — otwarty arkusz: `changed` (kosz zmienił etap) — `open(true)`; inaczej tylko odświeża teksty
+    `.farma-basket-stage` (liczniki sekund), przyciski zostają pod palcem.
+
+### 9zzd.6. Gra (`main.js`, `ui/texts.js`, `ui/svg-icons.js`, `config.js`, `style.css`)
+
+- `main.js`: importy `clientGenitive`, `createLaundrySheets`, `laundryAnimated`, `basketById`, `laundryOpen`,
+  `laundryTick`, `laundrySoonText`, `laundryBuilding`. `indoors()` obejmuje pralnię. `enterScene("pralnia")` przy
+  zamkniętej pralni — tylko `toast(laundrySoonText(state))`. **`openLaundry()`** (drzwi na ulicy) — zamknięta: ten sam
+  komunikat; otwarta: dzwonek (0,3, wysokość 1,2) i `enterScene("pralnia")` (Sówka na `entry` (2, 7), muzyka).
+  **`leaveScene()`** — scena z `exitTo: "miasto"`: ulica `TOWN`, Sówka w (drzwi x, drzwi y + 1) = (35, 5), `resize`,
+  `fade`, `refresh`, `syncMusic`. Mapa (`go("pralnia")`): otwarta — prosto do środka, zamknięta — przed drzwi na ulicy
+  (PR2). `useObject`: counter / washer / line / ironing / dryer / sewing → `klik` (0,4, 1,1) i `laundrySheets.open()`.
+- `laundrySheets = createLaundrySheets({ … onDone })`: po kroku `actionsToday += 1`; wydanie — `zakup` (0,45),
+  płatki `renderer.burst("petals", …)` nad Sówką i `joy()`; pranie — `humbak-plusk`, inne — `klik` (0,4, 1,1).
+- **`laundryStep(dt)`** w pętli klatek (w `if (!testHold)`, przed ruchem Sówki; w pauzie i przy zamkniętej grze stoi):
+  przy otwartej pralni `laundryTick(state, dt)` — wydarzenia „washed” / „dried” → dymek „Pranie {kogo} uprane —
+  powieś je na sznurku.” / „Pranie {kogo} wyschło — kosz czeka na ladzie.”, dzwonek (0,25, 1,4), `update(true)`,
+  `markDirty()`, `save()`; bez wydarzeń co 1 s `laundrySheets.update()`. Pranie i suszenie trwają także poza pralnią.
+- `ambient()`: w pralni — `laundryAnimated(state)`.
+- Haki testów (`window.SowiaFarma`): **`laundry()`** (kopia `state.pralnia`), **`openLaundry()`** (arkusz),
+  **`laundryStep(seconds)`** (upływ sekund i `refresh`).
+- `ui/texts.js`: **`laundrySoonText(state)`** — zamówione odnowienie: „Puchacz Bartek odnawia Pralnię pod Bąbelkiem —
+  będzie gotowa jutro rano.”; po liście: „Pralnię pod Bąbelkiem odnowi Puchacz Bartek — zamów odnowienie w Stolarni
+  (4000 Dziupaków i 20 kwiatów).”; inaczej `LAUNDRY_SOON`. `morningLines`: po `upgrade` pralni dodatkowa linijka
+  (ikonka `laundry`) „Pralnia pod Bąbelkiem otwarta! Wejdziesz drzwiami z ulicy Sowiogrodu albo z mapy.”; `laundry` —
+  „Pralnia pod Bąbelkiem: N nowy kosz / nowe kosze / nowych koszy z praniem (nazwiska).”; `laundryNight` — „W nocy
+  wyschło pranie z N kosza / koszy — czeka na ladzie w pralni.”. `hintFor(…, { place: "pralnia" })`: gotowy kosz —
+  „Kosz gotowy! Stuknij ladę i „Dalej: Wydaj” — klient zapłaci od razu.”; mokry — „Pranie uprane — stuknij ladę
+  i powieś je na sznurku na podwórku.”; pusto — „Lada pusta — mieszkańcy przyniosą kosze z praniem jutro rano. Drzwi
+  na dole — ulica.”; inaczej — „Stuknij ladę, balię albo sznurek — przy każdym koszu jest przycisk „Dalej”. Drzwi
+  na dole — ulica.”
+- `ui/svg-icons.js`: `MORNING_ICONS.laundry = (options) => laundryIcon(options)` (leniwie — `laundryIcon` jest
+  zdefiniowana niżej w pliku).
+- `config.js`: `SCENE_MUSIC.pralnia = "farma-pralnia"`.
+- `style.css`: `.farma-clothes` — tło `#e3f4fb`; `.farma-basket-due.is-late` — `#c2334a`, pogrubione, `opacity: 1`.
+
+### 9zzd.7. Muzyka `farma-pralnia` (`scripts/make-audio.mjs`)
+
+- **`laundryTheme`** — `stageTheme` 104 BPM, C-dur, 8 taktów C–a–F–G ×2 (akordy `[C3, C4, E4, G4]`, `[A2, A3, C4,
+E4]`, `[F2, F3, A3, C4]`, `[G2, G3, B3, D4]`), skoczna melodia w oktawie 5–6 (8 taktów ósemek i ćwierćnut, koniec
+  na C6), `lead: "triangle"`, `leadGain 0,16`, `lowpass 2600`, `pluck`, bas ósemkami, perkusja `k.h.s.h.k.hks.h.`
+  (stopa 0,16, werbel 0,05, hi-hat 0,03); `after` — **bąbelki**: w każdym takcie na 1,5 / (2,5 z prawd. ½) / 3,5
+  miary krótki sinus 0,07 s, częstotliwość rośnie od `520 + 420 × los` do 2,1 × (obwiednia a 0,003, d 0,06, r 0,05),
+  głośność 0,06, panorama ±0,6 (los z ziarnem nazwy motywu). Wpis listy: `["farma-pralnia", laundryTheme, { label:
+"Sowia Farma — Pralnia pod Bąbelkiem", bpm: 104, volume: 0.4 }, 48]` → `assets/audio/music/farma-pralnia.mp3`
+  (≈ 18,5 s, 48 kb/s) i wpis w `audio.json`; `assets/audio/LICENSES.md` — nowy wiersz. Budżet Farmy (efekty + 4 motywy)
+  dalej < 800 KB.
+
+### 9zzd.8. Testy
+
+- `tests/unit/farma-pralnia.test.mjs` — siedem testów PR3: list (za wcześnie / za niska Ranga — nie ma, dzień 40
+  z Rangą 2 — jest, raz, stary zapis po dniu 70 — jest; tekst bez emoji), ulepszenie (Stolarnia, flaga, 4000 + 20
+  kwiatów, dopiero po liście); odnowienie (19 kwiatów — „brak-plonow”, zapłata, „wkrótce” z Bartkiem, drugi raz nie,
+  w nocy otwarta, kosze tego samego ranka, linijki Poranka); poranne teksty (odmiana „kosz / kosze / koszy”, noc);
+  scena (rozmiary, obiekty, drogi od wejścia do każdego obiektu, suszarka i maszyna dopiero po ulepszeniu, pamięć
+  scen, klucz poziomów, 8 miejsc z dużą ladą, najwyżej 3 pralki, `counterSpot`); rysunki (wnętrze w 9 pogodach
+  i z pełnym wyposażeniem, kosze we wszystkich krokach, deszcz, „gotowe”, `laundryAnimated`, karteczki, 14 rzeczy
+  suchych i mokrych, kosz, balia, pralki — bez złych liczb); arkusz (termin, dopełniacz, nazwy z szaf klientów,
+  życzenia, napisy „Dalej” z balią i z pralką / suszarką, opis kosza przez wszystkie kroki i w deszcz); podpowiedzi,
+  `SCENE_MUSIC.pralnia`, `LAUNDRY_SOON`.
+- `tests/unit/audio.test.mjs`: muzyka zawiera `farma-pralnia`; test F8 — cztery motywy w `SCENE_MUSIC`.
+- `tests/e2e/telefon/farma-pralnia.spec.js`, drugi test (telefony): Ranga 2, dzień 39 — bez oferty w Stolarni; sen —
+  list; stuknięcie fasady — „zamów odnowienie w Stolarni”; zamówienie (46000 Dziupaków, 5 róż); sen — Poranek
+  z otwarciem i „2 nowe kosze”; mapa → pralnia (scena 20 × 9, Sówka (2, 7), muzyka `farma-pralnia`); lada → arkusz;
+  „Sortuj” → „Do balii” → „Czekaj”; drugi kosz — „Balia jest zajęta”; 25 s → „Na sznurek” → 12 s → „Wydaj” — więcej
+  Dziupaków, `stats.washed` 1, płatki; drugi kosz w deszcz zostaje na sznurku; drzwi → ulica (35, 5); sen — „W nocy
+  wyschło pranie z 1 kosza”.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
   od K6 także grupy Kuźni).
 - Kuźnia (K6): `.farma-forge-cost.is-short` — koszt, na który Sówki nie stać: `#c2334a`, `opacity: 1`.
+- Pralnia (PR3, rozdz. 9zzd.6): `.farma-clothes` (znaczek rzeczy w koszu, tło `#e3f4fb`), `.farma-basket-due.is-late`
+  (termin po czasie: `#c2334a`, pogrubiony, `opacity: 1`); karty koszy korzystają z klas Kuchni (`.farma-recipe`,
+  `.farma-ingredient`, arkusz `is-kitchen`).
 - „Fruuu” w skrzyni (2026-12-06, rozdz. 9o): `.farma-item .farma-discard-button` (`padding-inline: 8px`, tekst
   `#c2334a`), `.farma-discard-row` (siatka `auto minmax(0, 1fr)`, odstęp 10 px, środek w pionie, margines 8 px pod
   spodem), `.farma-discard-question` (18 px, pogrubiony, `overflow-wrap: anywhere`, bez marginesu),
@@ -7986,7 +8317,9 @@ nieznane pola, stary zapis, kosz w pralce po wczytaniu).
   oferta Stolarni, teksty arkusza, opisu kafelka i Poranka, dźwięki (rozdz. 9zy.7); e2e `farma-zagroda.spec.js` —
   Zagroda na telefonach (budowa, sadzenie, pogłaskanie, zbiór, targ, Kaczeńczyk, zapis).
 - `farma-pralnia` (PR1, etap 4) — katalog Pralni, kosze rano, kroki kosza, czasy urządzeń i pogoda, noc, gwiazdki
-  i zapłata, wydanie (płatki, serduszko), zapach i cerowanie, zapis (rozdz. 9zzb.5).
+  i zapłata, wydanie (płatki, serduszko), zapach i cerowanie, zapis (rozdz. 9zzb.5); PR2 — budynek na ulicy, fasada,
+  mapa (rozdz. 9zzc.4); PR3 — list i odnowienie, scena, rysunki wnętrza i koszy, arkusz, teksty, muzyka (rozdz.
+  9zzd.8); e2e `farma-pralnia.spec.js` — pralnia na telefonach.
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -8212,7 +8545,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**; dalej PR2–PR7. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**; dalej PR4–PR7. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

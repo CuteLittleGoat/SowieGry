@@ -1315,6 +1315,17 @@ button.farma-chip {
   opacity: 1;
 }
 
+/* Pralnia pod Bąbelkiem (etap 4, PR3): rzeczy z kosza na błękitnym tle (woda), termin po czasie — malinowy. */
+.farma-clothes {
+  background: #e3f4fb;
+}
+
+.farma-basket-due.is-late {
+  color: #c2334a;
+  font-weight: 700;
+  opacity: 1;
+}
+
 .farma-recipe.is-cooked .farma-recipe-pic {
   animation: farma-cooked 0.6s ease-out;
 }

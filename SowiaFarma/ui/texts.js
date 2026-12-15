@@ -22,6 +22,21 @@ const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
 const TILES_FORMS = ["grządka", "grządki", "grządek"];
 const PIGEON_FORMS = ["gołąb", "gołębie", "gołębi"];
 
+/** Pralnia pod Bąbelkiem przed odnowieniem (etap 4, PR2) — stuknięcie budynku na ulicy. */
+export const LAUNDRY_SOON = "Pralnia pod Bąbelkiem — wkrótce otwarcie! Okna i drzwi są jeszcze zabite deskami.";
+
+/**
+ * Stuknięcie zamkniętej pralni (PR3): przed listem Wujka — „wkrótce otwarcie”; po liście — gdzie ją odnowić; zamówione
+ * odnowienie — „gotowa jutro rano”.
+ */
+export function laundrySoonText(state) {
+  if ((state.pending || []).some((entry) => entry.id === "pralnia"))
+    return "Puchacz Bartek odnawia Pralnię pod Bąbelkiem — będzie gotowa jutro rano.";
+  if ((state.tutorial?.letters || []).includes(UPGRADES.pralnia.letter))
+    return "Pralnię pod Bąbelkiem odnowi Puchacz Bartek — zamów odnowienie w Stolarni (4000 Dziupaków i 20 kwiatów).";
+  return LAUNDRY_SOON;
+}
+
 /** „Dzień 12 · Wiosna” (od drugiego roku z numerem roku). */
 export function dayLabel(day) {
   const calendar = calendarOf(day);
@@ -339,6 +354,12 @@ export function morningLines(events) {
           icon: "hammer",
           text: "Sadzonki roślinek-zwierzątek kupisz u Klementyny w Kozim Sklepiku (grupa „Do Zagrody”).",
         });
+      // Etap 4 (PR3): odnowiona pralnia — jak do niej wejść.
+      if (event.id === "pralnia")
+        lines.push({
+          icon: "laundry",
+          text: "Pralnia pod Bąbelkiem otwarta! Wejdziesz drzwiami z ulicy Sowiogrodu albo z mapy.",
+        });
     } else if (event.type === "compost") {
       lines.push({ icon: "compost", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
     } else if (event.type === "unlocked") {
@@ -352,6 +373,18 @@ export function morningLines(events) {
       lines.push({
         icon: "goat",
         text: `Klementyna: „Na koszt firmy, Sówko!” — ${event.count} × ${itemInfo(event.key).name}.`,
+      });
+    } else if (event.type === "laundry") {
+      // Etap 4 (PR3): nowe kosze na ladzie Pralni pod Bąbelkiem.
+      const names = event.who.map((id) => FRIENDS[id]?.name.split(" ").pop() || id);
+      lines.push({
+        icon: "laundry",
+        text: `Pralnia pod Bąbelkiem: ${event.count} ${plural(event.count, ["nowy kosz", "nowe kosze", "nowych koszy"])} z praniem (${names.join(", ")}).`,
+      });
+    } else if (event.type === "laundryNight") {
+      lines.push({
+        icon: "laundry",
+        text: `W nocy wyschło pranie z ${event.count} ${plural(event.count, ["kosza", "koszy", "koszy"])} — czeka na ladzie w pralni.`,
       });
     } else if (event.type === "letter") {
       const letter = letterById(event.id);
@@ -456,6 +489,16 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     const thirsty = tilesOf(state.areas.dom).some((tile) => tile.plant && !(tile.wet > 0));
     if (thirsty) return "Doniczka sucha — stuknij ją, żeby podlać (starczy na 3 noce).";
     return "Stuknij doniczkę, skrzynię albo miejsce do spania. Drzwi na dole prowadzą na farmę.";
+  }
+  // Pralnia pod Bąbelkiem (etap 4, PR3): co się tu robi — zależnie od koszy na ladzie.
+  if (place === "pralnia") {
+    const baskets = state.pralnia?.baskets || [];
+    if (baskets.some((basket) => basket.stage === "gotowe"))
+      return "Kosz gotowy! Stuknij ladę i „Dalej: Wydaj” — klient zapłaci od razu.";
+    if (baskets.some((basket) => basket.stage === "mokre"))
+      return "Pranie uprane — stuknij ladę i powieś je na sznurku na podwórku.";
+    if (!baskets.length) return "Lada pusta — mieszkańcy przyniosą kosze z praniem jutro rano. Drzwi na dole — ulica.";
+    return "Stuknij ladę, balię albo sznurek — przy każdym koszu jest przycisk „Dalej”. Drzwi na dole — ulica.";
   }
   if (place === "miasto") {
     const festival = festivalToday(state);

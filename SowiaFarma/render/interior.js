@@ -1,5 +1,6 @@
-// Sowia Farma — rysunki wnętrz domu i szklarni (Analiza 8, rozdz. 7, 8.6, 9.2, 13.4–13.6; etap F4, styl grafik F3:
-// zaokrąglone pastelowe kształty z ciemnym konturem #3b2f4a i połyskiem — render/art/kit.js). Sceny: data/scenes.js.
+// Sowia Farma — rysunki wnętrz domu, szklarni i (od etapu 4, PR3) Pralni pod Bąbelkiem (Analiza 8, rozdz. 7, 8.6,
+// 9.2, 13.4–13.6; etap F4, styl grafik F3: zaokrąglone pastelowe kształty z ciemnym konturem #3b2f4a i połyskiem —
+// render/art/kit.js). Sceny: data/scenes.js.
 // `drawInterior` rysuje wszystko, co stoi w miejscu (ściany z tapetą, okna z widokiem na dzisiejszą pogodę, parapety,
 // półki, podłogi, meble, drzwi, staw) — raz do płótna z pamięci (render/world.js, „podłoże z pamięci”); `drawSlot`
 // rysuje w klatce to, co zmienia się z zapisem (pusta doniczka, kropelka „podlana”, donica palmiarni, liść w stawie).
@@ -46,6 +47,7 @@ import {
 import { paintMineLoot } from "./art/items.js";
 import { sowieDrzewko } from "./art/tree.js";
 import { paintKitchenGear } from "./art/dishes.js";
+import { LAUNDRY_COLORS, bubble, drawIroningBoard, drawLinePosts } from "./art/laundry.js";
 import { treeView } from "../sim/tree.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
@@ -1052,9 +1054,132 @@ function drawGreenhouse(context, scene, state) {
   for (const object of scene.objects) if (object.kind === "expandSign") drawObject(context, object);
 }
 
-/** Wnętrze sceny `scene` (dom albo szklarnia) — wszystko, co stoi w miejscu; rysowane raz do płótna z pamięci. */
+/**
+ * Pralnia pod Bąbelkiem od środka (etap 4, PR3 — Analiza 10, rozdz. 7.2): miętowa ściana z kafelkami, dwa okrągłe
+ * okna z dzisiejszą pogodą, szyld z bańkami, rura z kranikami nad pralkami, podłoga w biało-miętową kratkę, lada
+ * z frontem z desek (półka nad nią przy większej ladzie), deska do prasowania i drzwi na ulicę; z prawej podwórko —
+ * niebo z pogodą, płotek, trawa z kwiatkami, słupki ze sznurkiem. Balia, pralki, kosze i pranie na sznurku zmieniają
+ * się w czasie — rysuje je render/laundry.js w każdej klatce.
+ */
+function drawLaundryRoom(context, scene, state) {
+  const weather = state.weather?.today || "slonce";
+  const { walls, yard } = scene;
+  const floorH = scene.h - 1 - walls;
+  // Tylna ściana sklepu: mięta w kafelki.
+  context.fillStyle = LAUNDRY_COLORS.wall;
+  context.fillRect(0, 0, yard, walls);
+  context.strokeStyle = shade(LAUNDRY_COLORS.wall, -0.08);
+  context.lineWidth = 0.025;
+  context.beginPath();
+  for (let row = 0; row <= walls * 2; row += 1) {
+    context.moveTo(0, row * 0.5);
+    context.lineTo(yard, row * 0.5);
+  }
+  for (let row = 0; row < walls * 2; row += 1)
+    for (let column = row % 2 ? 0.25 : 0; column <= yard; column += 0.5) {
+      context.moveTo(column, row * 0.5);
+      context.lineTo(column, row * 0.5 + 0.5);
+    }
+  context.stroke();
+  // Okrągłe okna z pogodą (jak bęben pralki) i szyld z nazwą.
+  for (const wx of [4.5, 12.6]) {
+    ell(context, wx, 1.25, 0.62, 0.62, LAUNDRY_COLORS.ring, LINE);
+    context.save();
+    context.beginPath();
+    context.arc(wx, 1.25, 0.48, 0, TAU);
+    context.clip();
+    outsideView(context, wx - 0.5, 0.75, 1, 1, weather);
+    context.restore();
+    ell(context, wx, 1.25, 0.48, 0.48, null, LINE * 0.8);
+    shine(context, wx - 0.18, 1.05, 0.12, 0.05, -0.6, 0.7);
+  }
+  roundRect(context, 6.2, 0.3, 4.6, 0.62, 0.16, "#fff6e3", LINE);
+  context.fillStyle = INK;
+  context.font = "700 0.3px Fredoka, system-ui, sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText("Pralnia pod Bąbelkiem", 8.5, 0.62);
+  for (const [bx, by, r] of [
+    [6.25, 0.32, 0.14],
+    [10.75, 0.36, 0.12],
+    [10.95, 0.16, 0.07],
+  ])
+    bubble(context, bx, by, r);
+  // Rura z kranikami nad pralkami.
+  roundRect(context, 5.4, 1.95, 6.2, 0.14, 0.06, "#b7cbd9", LINE * 0.8);
+  for (const tx of [6.5, 8.5, 10.5]) {
+    roundRect(context, tx - 0.05, 2.05, 0.1, 0.22, 0.03, "#9fb7c9", LINE * 0.7);
+    ell(context, tx, 2.02, 0.09, 0.05, "#ff9fb2", LINE * 0.6);
+  }
+  // Półka nad ladą (większa lada — miejsca 5–8 na kosze).
+  if (scene.spots > 4) board(context, 0.1, 3.9, walls - 0.95);
+  // Cokół pod ścianą i podłoga w kratkę.
+  tileFloor(context, 0, walls, yard, floorH, "#ffffff", "#dff5ec");
+  context.fillStyle = shade(LAUNDRY_COLORS.wall, -0.15);
+  context.fillRect(0, walls - 0.08, yard, 0.08);
+  // Podwórko: niebo z pogodą, płotek, trawa z kwiatkami.
+  outsideView(context, yard, 0, scene.w - yard, walls, weather);
+  for (let px = yard + 0.2; px < scene.w; px += 0.55)
+    roundRect(context, px, walls - 1.1, 0.34, 1.12, 0.12, "#f2e3c6", LINE * 0.8);
+  roundRect(context, yard, walls - 0.85, scene.w - yard, 0.12, 0.04, "#e2cfa7", LINE * 0.7);
+  context.fillStyle = "#a6dc86";
+  context.fillRect(yard, walls, scene.w - yard, scene.h - walls);
+  for (let index = 0; index < 18; index += 1) {
+    const gx = yard + 0.2 + hash(index, 7, 71) * (scene.w - yard - 0.4);
+    const gy = walls + 0.2 + hash(index, 8, 72) * (floorH - 0.2);
+    if (index % 3 === 0)
+      ell(context, gx, gy, 0.06, 0.06, ["#ff9fb2", "#fff1a8", "#c9b6f2"][index % 9 === 0 ? 0 : 1], LINE * 0.4);
+    else
+      stroke(
+        context,
+        [
+          [gx - 0.05, gy + 0.06],
+          [gx, gy - 0.08],
+          [gx + 0.05, gy + 0.06],
+        ],
+        "#7cc576",
+        0.03,
+      );
+  }
+  // Przejście ze sklepu na podwórko: framuga w ścianie.
+  roundRect(context, yard - 0.12, 0, 0.24, walls + 0.1, 0.05, "#e2cfa7", LINE);
+  // Lada: blat i front z desek.
+  shadow(context, 2, walls + 0.98, 1.95, 0.08);
+  roundRect(context, 0.1, walls + 0.46, 3.8, 0.5, 0.06, "#c98f55", LINE);
+  for (const px of [1.05, 2, 2.95])
+    stroke(
+      context,
+      [
+        [px, walls + 0.5],
+        [px, walls + 0.92],
+      ],
+      "#a8723f",
+      0.035,
+    );
+  roundRect(context, 0.02, walls + 0.36, 3.96, 0.14, 0.05, WOOD, LINE);
+  // Deska do prasowania, słupki ze sznurkiem.
+  for (const object of scene.objects) {
+    if (object.kind === "ironing") drawIroningBoard(context, object.x, object.y, object.w);
+    if (object.kind === "line") drawLinePosts(context, object.x - 0.25, object.x + object.w + 0.25, object.y + 0.12);
+  }
+  // Kwiatek w doniczce w rogu sklepu.
+  shadow(context, yard - 0.7, scene.h - 1.06, 0.34, 0.06);
+  for (const angle of [-1, -0.35, 0.35, 1])
+    leaf(context, yard - 0.7, scene.h - 1.4, 0.5, 0.18, angle, "#5cb85f", { vein: false });
+  paintPot(context, yard - 0.7, scene.h - 1.08, 1.3);
+  // Przednia ściana: kafelki w sklepie, żywopłot na podwórku; drzwi na ulicę.
+  context.fillStyle = shade(LAUNDRY_COLORS.wall, -0.05);
+  context.fillRect(0, scene.h - 1, yard, 1);
+  context.fillStyle = "#6fae5c";
+  context.fillRect(yard, scene.h - 1, scene.w - yard, 1);
+  for (let px = yard + 0.3; px < scene.w; px += 0.6) ell(context, px, scene.h - 0.9, 0.34, 0.22, "#7cc576", LINE * 0.6);
+  for (const object of scene.objects) if (object.kind === "exit") exitDoor(context, object.x, object.y);
+}
+
+/** Wnętrze sceny `scene` (dom, szklarnia albo pralnia) — wszystko, co stoi w miejscu; rysowane raz do płótna z pamięci. */
 export function drawInterior(context, scene, state) {
   if (scene.kind === "dom") drawHouse(context, scene, state);
+  else if (scene.kind === "pralnia") drawLaundryRoom(context, scene, state);
   else drawGreenhouse(context, scene, state);
 }
 

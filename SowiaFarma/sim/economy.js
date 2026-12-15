@@ -338,13 +338,14 @@ export function mineOpen(state) {
 
 /**
  * Czy ulepszenie spełnia warunki (sklep otwarty, wymagane poziomy; `mine` — kopalnia otwarta; `hidden` — jeszcze nie
- * w grze, np. Zagroda w etapie Z1).
+ * w grze, np. Zagroda w etapie Z1; `letter` — dopiero po liście o tym identyfikatorze, np. odnowienie pralni — PR3).
  */
 export function upgradeAvailable(state, id) {
   const upgrade = UPGRADES[id];
   if (!upgrade || upgrade.hidden) return false;
   if (rank(state) < (SHOPS[upgrade.shop]?.rank || 0)) return false;
   if (upgrade.mine && !mineOpen(state)) return false;
+  if (upgrade.letter && !(state.tutorial?.letters || []).includes(upgrade.letter)) return false;
   return Object.entries(upgrade.requires || {}).every(([need, level]) => levelOf(state, need) >= level);
 }
 

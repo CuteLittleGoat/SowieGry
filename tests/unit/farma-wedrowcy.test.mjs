@@ -21,7 +21,15 @@ import {
 } from "../../SowiaFarma/data/friends.js";
 import { itemInfo } from "../../SowiaFarma/data/items.js";
 import { PLANTS } from "../../SowiaFarma/data/plants.js";
-import { PLAZA, PORT_X, TOWN, TOWN_W, VISITOR_SPOT, shopBuilding } from "../../SowiaFarma/data/town.js";
+import {
+  laundryBuilding,
+  PLAZA,
+  PORT_X,
+  shopBuilding,
+  TOWN,
+  TOWN_W,
+  VISITOR_SPOT,
+} from "../../SowiaFarma/data/town.js";
 import { VISITORS, VISITORS_FROM, VISITOR_GAP, VISITOR_STAY } from "../../SowiaFarma/data/visitors.js";
 import { drawKram, drawPlaza, drawVisitor } from "../../SowiaFarma/render/art/visitors.js";
 import { paintPortrait } from "../../SowiaFarma/render/portraits.js";
@@ -237,10 +245,13 @@ test("P5a kalendarz: ten sam na dwóch telefonach (inna kolejność pytań, świ
 });
 
 test("P5a Plac wędrowców: ulica dłuższa o 4 kolumny, port w prawo; wóz i gość tylko w dniach wizyt", () => {
-  assert.equal(TOWN_W, 45);
-  assert.equal(PORT_X, 38);
+  // Od etapu 4 (PR2) między Kuźnią a placem stoi Pralnia pod Bąbelkiem — ulica ma 50 kolumn, port od kolumny 43.
+  assert.equal(TOWN_W, 50);
+  assert.equal(PORT_X, 43);
   const forge = shopBuilding("kuznia");
-  assert.equal(PLAZA.x, forge.x + forge.w, "plac zaraz za Kuźnią");
+  const laundry = laundryBuilding();
+  assert.equal(laundry.x, forge.x + forge.w, "pralnia zaraz za Kuźnią");
+  assert.equal(PLAZA.x, laundry.x + laundry.w, "plac zaraz za pralnią");
   assert.equal(PLAZA.x + PLAZA.w, PORT_X, "plac kończy się przy nabrzeżu");
   const kram = TOWN.objects.find((object) => object.kind === "kram");
   assert.ok(kram.visitor && kram.x >= PLAZA.x && kram.x + kram.w <= PLAZA.x + PLAZA.w && kram.y === 3 && kram.h === 2);
@@ -386,7 +397,7 @@ test("P5a rysunki: goście, wozy, plac i ikonka wozu — bez błędów; portrety
     assert.equal(guest.calls.bad, 0, id);
     assert.ok(guest.calls.fill > 10, `${id}: rysunek`);
     const kram = fakeContext();
-    drawKram(kram, id, 34, 3);
+    drawKram(kram, id, PLAZA.x + 1, 3);
     assert.equal(kram.calls.bad, 0, id);
     assert.ok(kram.calls.text.includes(VISITORS[id].kram.sign), `${id}: szyld`);
     const portrait = fakeContext();

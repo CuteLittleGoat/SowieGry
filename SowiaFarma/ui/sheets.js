@@ -55,6 +55,7 @@ import {
   shopOpen,
   takeFromBox,
 } from "../sim/economy.js";
+import { laundryOpen } from "../sim/laundry.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
 import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
@@ -682,6 +683,14 @@ export function createSheets(ctx) {
         state.levels.szklarnia ? "Rośnie tu wszystko przez cały rok." : "W ruinie — naprawi ją Puchacz Bartek.",
       ],
       ["miasteczko", TOWN_NAME, "Sklepy, targ w porcie i tablica zamówień."],
+      // Etap 4 (PR2): Pralnia pod Bąbelkiem na ulicy Sowiogrodu — Sówka staje przed jej drzwiami.
+      [
+        "pralnia",
+        "Pralnia pod Bąbelkiem",
+        laundryOpen(state)
+          ? "Kosze z praniem od mieszkańców."
+          : "Wkrótce otwarcie — stoi w Sowiogrodzie między Kuźnią a Placem wędrowców.",
+      ],
     ];
     const list = el("ul", "farma-places");
     for (const [id, label, text] of places) {

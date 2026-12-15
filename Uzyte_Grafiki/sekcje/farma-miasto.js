@@ -184,17 +184,20 @@ export const SECTION = {
     {
       title: "Sklepy",
       items: [
-        ...TOWN.buildings.map((building) =>
-          item(
-            `farma:sklep:${building.shop}`,
-            building.name,
-            `${SHOP_TEXT[building.shop]} Otwarte — tabliczka „Otwarte” na drzwiach, przed sklepem stoi właściciel.`,
-            "W Sowiogrodzie, gdy sklep jest otwarty.",
-            FARMA,
-            street(shopLook(building), SHOP_SIZE),
-            { size: cardOf(SHOP_SIZE) },
+        // Tylko sklepy (od PR2 na ulicy stoi też Pralnia pod Bąbelkiem — bez `shop`; jej zamkniętej fasady nie ma w atlasie).
+        ...TOWN.buildings
+          .filter((building) => building.shop)
+          .map((building) =>
+            item(
+              `farma:sklep:${building.shop}`,
+              building.name,
+              `${SHOP_TEXT[building.shop]} Otwarte — tabliczka „Otwarte” na drzwiach, przed sklepem stoi właściciel.`,
+              "W Sowiogrodzie, gdy sklep jest otwarty.",
+              FARMA,
+              street(shopLook(building), SHOP_SIZE),
+              { size: cardOf(SHOP_SIZE) },
+            ),
           ),
-        ),
         ...[
           [
             "kwiaciarnia",

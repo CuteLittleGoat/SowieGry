@@ -237,6 +237,8 @@ export const MORNING_ICONS = Object.freeze({
   goat: goatIcon,
   letter: letterIcon,
   target: targetIcon,
+  // Pralnia pod Bąbelkiem (etap 4, PR3): nowe kosze, pranie wyschło w nocy, odnowiona pralnia (rysunek niżej — z mapy).
+  laundry: (options) => laundryIcon(options),
 });
 export function morningIcon(line, options) {
   if (line?.icon === "season") return seasonIcon(line.season, options);
@@ -305,6 +307,22 @@ export const townIcon = (options) =>
     options,
   );
 
+/** Pralka z okrągłym okienkiem, wodą i bańkami (Pralnia pod Bąbelkiem na mapie — etap 4, PR2). */
+export const laundryIcon = (options) =>
+  iconSvg(
+    `<rect x="7" y="7" width="26" height="28" rx="4" fill="#bfeee0" stroke="${K}" stroke-width="2"/>
+     <path d="M7 14 H33" stroke="${K}" stroke-width="1.6"/>
+     <circle cx="12" cy="10.6" r="1.5" fill="#ff9fb2" stroke="${K}" stroke-width="1.1"/>
+     <rect x="20" y="9.4" width="9" height="2.6" rx="1.2" fill="#fff6e3" stroke="${K}" stroke-width="1.1"/>
+     <circle cx="20" cy="24.5" r="7.6" fill="#d9dde6" stroke="${K}" stroke-width="2"/>
+     <circle cx="20" cy="24.5" r="5.4" fill="#bfe9f7" stroke="${K}" stroke-width="1.4"/>
+     <path d="M14.8 25.5 Q17 23.8 20 25.3 Q23 26.8 25.2 25.3 A5.4 5.4 0 0 1 14.8 25.5 Z" fill="#7fd0f0"/>
+     <circle cx="31.5" cy="5.5" r="3.4" fill="#cdeefe" stroke="${K}" stroke-width="1.4"/>
+     <circle cx="36" cy="11" r="2.2" fill="#cdeefe" stroke="${K}" stroke-width="1.2"/>
+     ${shine(17.6, 21.8, 1.8, 0.9, -40)}${shine(30.4, 4.4, 1.1, 0.6, -40)}`,
+    options,
+  );
+
 /** Złożona mapa z kropkowaną drogą i krzyżykiem (przycisk mapy w nagłówku). */
 export const mapIcon = (options) =>
   iconSvg(
@@ -324,6 +342,7 @@ export const MAP_ICONS = Object.freeze({
   dom: houseIcon,
   szklarnia: greenhouseIcon,
   miasteczko: townIcon,
+  pralnia: laundryIcon,
 });
 
 /** Ptaszek „zrobione” (zadania na mapie) — ten sam rysunek co w księdze Przyjaciele. */

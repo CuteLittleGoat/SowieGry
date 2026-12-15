@@ -6,7 +6,13 @@
 // Pełny samouczek z podpowiedziami na ekranie — etap F8.
 // `notebook: true` (etap 4, KU2) — list z Zeszytem z przepisami: sim/day.js dopisuje Sówce przepisy na start
 // (`grantNotebook` z sim/kitchen.js).
+import { RANK_HEARTS } from "../config.js";
+import { LAUNDRY_LETTER } from "./laundry.js";
 import { KITCHEN_DOM_LEVEL } from "./recipes.js";
+
+/** Ranga Miasteczka z serduszek (jak `rankOf` w sim/economy.js — dane nie sięgają do symulacji). */
+const townRank = (state) =>
+  RANK_HEARTS.reduce((rank, need, index) => ((state.town?.hearts || 0) >= need ? index : rank), 0);
 
 export const LETTERS = Object.freeze([
   {
@@ -99,6 +105,17 @@ export const LETTERS = Object.freeze([
     notebook: true,
     title: "Zeszyt z przepisami",
     text: "Kochana Sówko! Słyszałem, że w domu stoi już kuchnia. Przesyłam mój stary zeszyt z przepisami: zupa jarzynowa i sałatka wiosenna wychodzą nawet humbakowi. Gotuje się przy kuchence — składniki bierzesz z plecaka, a czego brak, ze skrzyni. Więcej przepisów sprzedają mieszkańcy Sowiogrodu, a dania zabierzesz na wyprawę albo sprzedasz Heniowi. Smacznego! — Wujek Roman",
+    gift: Object.freeze({}),
+  },
+  // Etap 4 (PR3, Analiza 10, rozdz. 5.1): Pralnia pod Bąbelkiem — rano, gdy Sówka ma Rangę Miasteczka 2 i co najmniej
+  // 40. dzień (gracze, którzy to już mają — pierwszego ranka po aktualizacji). Od tego listu odnowienie pralni jest
+  // w ofercie Stolarni (`letter` w data/upgrades.js).
+  {
+    id: "list-pralnia",
+    day: LAUNDRY_LETTER.day,
+    when: (state) => townRank(state) >= LAUNDRY_LETTER.rank,
+    title: "Pralnia dla Ciebie!",
+    text: "Kochana Sówko! Kupiłem dla Ciebie starą pralnię w Sowiogrodzie — tę z zabitymi oknami, między Kuźnią a Placem wędrowców. Puchacz Bartek ją odnowi: w Stolarni weźmie 4000 Dziupaków i 20 kwiatów (żeby pachniało!). Mieszkańcy będą przynosić kosze z praniem — upierzesz je w balii, wysuszysz na sznurku na podwórku i wydasz za Dziupaki. Bąbelkowo pozdrawiam — Wujek Roman",
     gift: Object.freeze({}),
   },
 ]);

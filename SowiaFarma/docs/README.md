@@ -426,8 +426,9 @@ Drogowskaz na dole farmy albo **mapa → Sowiogród** prowadzi na **ulicę** —
 po farmie. Przed otwartymi sklepami, tuż obok drzwi, stoją na bruku mieszkańcy, a na drzwiach wisi tabliczka
 „Otwarte”. **Stuknij sklep** (budynek) — Sówka podleci do drzwi i otworzy się lista towarów („Wróć na ulicę” ją
 zamyka). **Stuknij mieszkańca** — Sówka podleci obok i zacznie się rozmowa (rozdział „Przyjaźnie z mieszkańcami”
-niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Za Kuźnią jest
-**Plac wędrowców** z tabliczką i kolorowymi latarenkami — co kilka dni staje tam wóz wędrownego gościa (rozdział
+niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Za Kuźnią stoi
+miętowa **Pralnia pod Bąbelkiem** z okrągłymi oknami jak w pralce — dopóki Puchacz Bartek jej nie odnowi, zabita
+deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem” niżej). Dalej jest **Plac wędrowców** z tabliczką i kolorowymi latarenkami — co kilka dni staje tam wóz wędrownego gościa (rozdział
 „Wędrowni goście” niżej). Na końcu ulicy **port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
 „Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń** (tam też prośby przyjaciół).
 
@@ -841,12 +842,41 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   dopiero po kilku porach roku. Jest po to, żeby gotować dania z dwoma bonusami na wyprawę, robić prezenty i mieć
   wesołe roślinki do głaskania.
 
-## Pralnia pod Bąbelkiem (wkrótce)
+## Pralnia pod Bąbelkiem
 
-- W Sowiogrodzie, między Kuźnią a Placem wędrowców, stanie **Pralnia pod Bąbelkiem**. Mieszkańcy i wędrowni goście
-  będą przynosić rano **kosze z praniem**: Sówka je posortuje, wypierze, wysuszy na sznurku albo w suszarce, czasem
-  wyprasuje, i odda — za Dziupaki, płatki przyjaźni i serduszka Rangi. Pralnia otworzy się w jednej z najbliższych
-  aktualizacji; wtedy ten rozdział opisze ją dokładnie.
+- W Sowiogrodzie, między Kuźnią a Placem wędrowców, stoi stara **Pralnia pod Bąbelkiem**. Na początku okna i drzwi
+  są zabite deskami, a na drzwiach wisi kartka „Wkrótce otwarcie” (stuknij budynek — Sówka podleci do drzwi i powie,
+  na co pralnia czeka). Na **mapie** jest punkt **„Pralnia pod Bąbelkiem”**.
+- **Jak ją otworzyć:** gdy Miasteczko ma **Rangę 2**, od **40. dnia** rano przychodzi list od Wujka Romana „Pralnia dla
+  Ciebie!”. Od tej chwili w **Stolarni** Puchacza Bartka jest **Odnowienie Pralni pod Bąbelkiem** — **4000 Dziupaków
+  i 20 dowolnych kwiatów**. Bartek odnawia pralnię w nocy: rano jest otwarta, a na ladzie czekają już pierwsze kosze.
+- **Wejście:** stuknij pralnię na ulicy (Sówka podleci do drzwi i wejdzie) albo wybierz ją na mapie — wtedy Sówka jest
+  od razu w środku. Drzwi na dole prowadzą z powrotem na ulicę, przed pralnię. W pralni gra własna, wesoła melodia
+  z bąbelkami.
+- **W środku:** po lewej **lada** z koszami, pod ścianą **balia z tarką**, na środku **deska do prasowania**, a za
+  przejściem po prawej — **podwórko ze sznurkiem** na pranie (3 miejsca).
+- **Kosze:** co rano mieszkańcy i wędrowni goście przynoszą **kosze z praniem** — 2 kosze (przy Randze 3 i 5 po
+  jednym więcej), ale tylko na wolne miejsca lady (mieści 4 kosze). W koszu jest 4–8 rzeczy (koszule, ręczniki, skarpetki, obrusy,
+  czapki, sukienki…), każdy ma **termin** (na dziś, na jutro, za 2–3 dni) i czasem **życzenie**: prasowanie albo
+  zapach (kwiat do wody — lawenda, róża, wrzos albo hiacynt; Sówka bierze go z plecaka albo ze skrzyni). Karteczka
+  na koszu: zielona — jest czas, żółta — ostatni dzień, różowa — po terminie.
+- **„Dalej”:** stuknij ladę, balię, deskę albo sznurek — otworzy się lista koszy. Przy każdym koszu jest portret
+  klienta, rzeczy (z kolorem prania: białe, kolorowe, delikatne), termin, życzenia, gdzie jest kosz — i jeden duży
+  przycisk **„Dalej”** z następnym krokiem:
+  1. **Sortuj** — białe, kolorowe i delikatne osobno.
+  2. **Do balii** — pranie trwa **20 sekund**; w balii mieści się jeden kosz naraz (drugi musi poczekać). Jeśli
+     klient chce zapachu, do wody idzie jeden kwiat.
+  3. **Na sznurek** — pranie schnie **10 sekund** w słońce, upał i wiatr, **16 sekund**, gdy jest pochmurno albo
+     po tęczy, **25 sekund** we mgle. W **deszcz, burzę i śnieg** wisi mokre do nocy — rano jest suche.
+  4. **Prasuj** — tylko gdy klient o to prosił.
+  5. **Wydaj** — klient płaci od razu.
+- Pranie i suszenie trwają także wtedy, gdy Sówka wyjdzie z pralni (dymek powie, że pranie jest uprane albo suche);
+  w pauzie czas stoi. Co zostanie na noc w balii albo na sznurku, rano jest suche — Poranek o tym przypomni.
+- **Gwiazdki:** ★ za każdy kosz, ★ za sortowanie bez błędu, ★ za spełnione życzenia (widać je przy koszu po
+  posortowaniu). **Zapłata:** więcej rzeczy i więcej gwiazdek — więcej Dziupaków; każde spełnione życzenie dokłada,
+  za ★★★ na czas jest napiwek, a po terminie klient płaci mniej (ale kosz da się wydać). Kosz oddany na czas to
+  **płatek przyjaźni** u klienta (★★★ — dwa), a pierwszy kosz na ★★★ na czas każdego dnia — **serduszko Rangi**.
+- W kolejnych aktualizacjach: zabawy przy sortowaniu i prasowaniu, pralki, suszarka, maszyna do szycia i większa lada.
 
 ## Plecak i skrzynia
 
@@ -883,7 +913,8 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 
 ## Dźwięk
 
-Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, a w Sowiogrodzie — wesoła. Słychać przekop,
+Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, w Sowiogrodzie — wesoła, a w Pralni pod
+Bąbelkiem — skoczna, z bąbelkami. Słychać przekop,
 szelest nasion, „pop” przy zbiorze, deszcz (gdy pada), gruchanie gołębi, chrumkanie warchlaków, ziewnięcie Sówki i krótką
 kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystkich gier).
 

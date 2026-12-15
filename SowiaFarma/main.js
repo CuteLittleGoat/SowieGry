@@ -88,6 +88,9 @@ import { createFriendSheets } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
 import { createPenSheets } from "./ui/pen.js";
+import { clientGenitive, createLaundrySheets } from "./ui/laundry.js";
+import { laundryAnimated } from "./render/laundry.js";
+import { basketById, laundryOpen, laundryTick } from "./sim/laundry.js";
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
@@ -95,7 +98,7 @@ import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js"
 import { mealEffectsText } from "./data/recipes.js";
 import { FARM } from "./data/maps.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
-import { TOWN } from "./data/town.js";
+import { TOWN, laundryBuilding } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { createCropPainter } from "./render/crops.js";
 import { createItemPainter } from "./render/items.js";
@@ -127,7 +130,7 @@ import { GOALS, checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, loadState, newSeed, newerOf, summaryOf } from "./state.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
-import { hintFor, dayLabel } from "./ui/texts.js";
+import { hintFor, dayLabel, laundrySoonText } from "./ui/texts.js";
 import { iconElement, iconRatio } from "./ui/icons.js";
 import { abilityIcon, gemIcon, heartsRow, mapIcon } from "./ui/svg-icons.js";
 import { createSheets } from "./ui/sheets.js";
@@ -253,8 +256,9 @@ let state = defaultState(params.get("ziarno") || newSeed());
 const owl = createOwlController(FARM.start);
 // Bieżąca scena: farma (data/maps.js) albo wnętrze domu / szklarni (data/scenes.js — etap F4).
 let scene = FARM;
-// Wnętrza (dom, szklarnia) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest „na zewnątrz” (pada deszcz).
-const indoors = () => scene.kind === "dom" || scene.kind === "szklarnia";
+// Wnętrza (dom, szklarnia, od PR3 Pralnia pod Bąbelkiem) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest
+// „na zewnątrz” (pada deszcz).
+const indoors = () => scene.kind === "dom" || scene.kind === "szklarnia" || scene.kind === "pralnia";
 const inMine = () => Boolean(scene.mine);
 // Kopalnia: uderzenia w kamienie bieżącego poziomu (indeks → liczba; nie zapisujemy — po wczytaniu kamień jest cały)
 // i przepędzane właśnie ćmy / boss (indeks albo "boss" → 0–1, chmurka pyłku).
@@ -473,6 +477,11 @@ function enterScene(kind) {
     sheets.greenhouse();
     return;
   }
+  // Pralnia pod Bąbelkiem (etap 4, PR3) — do środka dopiero po odnowieniu w Stolarni.
+  if (kind === "pralnia" && !laundryOpen(state)) {
+    toast(laundrySoonText(state));
+    return;
+  }
   scene = kind === "miasto" ? TOWN : sceneFor(kind, state);
   owl.warp(scene.entry.x, scene.entry.y);
   target = null;
@@ -481,6 +490,22 @@ function enterScene(kind) {
   fade();
   refresh();
   syncMusic();
+}
+
+/** Budynek ulicy, którego cała fasada prowadzi do drzwi: sklepy i Pralnia pod Bąbelkiem (etap 4, PR2). */
+const streetDoor = (building) => Boolean(building.shop) || building.kind === "laundry";
+
+/**
+ * Drzwi Pralni pod Bąbelkiem (etap 4): przed odnowieniem — komunikat (zabite deskami, list Wujka, odnowienie
+ * w Stolarni), po odnowieniu (PR3) — Sówka wchodzi do środka.
+ */
+function openLaundry() {
+  if (!laundryOpen(state)) {
+    toast(laundrySoonText(state));
+    return;
+  }
+  play("dzwonek", { volume: 0.3, pitch: 1.2 });
+  enterScene("pralnia");
 }
 
 /** Sklep na ulicy Sowiogrodu: arkusz sklepu (kwiaciarnia — skup i sadzonki), zamknięty — kiedy się otworzy. */
@@ -499,8 +524,23 @@ function openShop(shopId) {
   else sheets.store(shopId);
 }
 
-/** Wyjście z wnętrza (albo z miasteczka) na farmę — Sówka staje przed drzwiami budynku (albo drogowskazem). */
+/**
+ * Wyjście z wnętrza (albo z miasteczka) na farmę — Sówka staje przed drzwiami budynku (albo drogowskazem). Z pralni
+ * (`exitTo: "miasto"`, PR3) — na ulicę Sowiogrodu, przed drzwi pralni.
+ */
 function leaveScene() {
+  if (scene.exitTo === "miasto") {
+    const [doorX, doorY] = scene.door;
+    scene = TOWN;
+    owl.warp(doorX, doorY + 1);
+    target = null;
+    drag = null;
+    resize();
+    fade();
+    refresh();
+    syncMusic();
+    return;
+  }
   const [doorX, doorY] = scene.door || [FARM.start.x, FARM.start.y - 1];
   scene = FARM;
   const stand = standTile(FARM, state, doorX, doorY);
@@ -844,9 +884,10 @@ function actAt(x, y) {
   const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   if (spot.kind === "area") actOnArea(spot.areaId, spot.index);
-  else if (spot.kind === "door" || (spot.kind === "building" && spot.building.shop)) {
+  else if (spot.kind === "door" || (spot.kind === "building" && streetDoor(spot.building))) {
     play("dzwonek", { volume: 0.4 });
     if (spot.building.shop) openShop(spot.building.shop);
+    else if (spot.building.kind === "laundry") openLaundry();
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
   // Przyjaciel na ulicy Sowiogrodu (etap 3, P2) albo gość na farmie (P4b) — rozmowa.
@@ -919,6 +960,10 @@ function useObject(object) {
     // Kuchnia (etap 4, KU2): kuchenka, stół i piekarnik (KU3) otwierają arkusz „Kuchnia” (przepisy, gotowanie).
     play("klik", { volume: 0.4, pitch: 0.9 });
     kitchenSheets.kitchen();
+  } else if (["counter", "washer", "line", "ironing", "dryer", "sewing"].includes(object.kind)) {
+    // Pralnia pod Bąbelkiem (etap 4, PR3): lada, balia (pralki), sznurek, deska — arkusz z koszami i „Dalej”.
+    play("klik", { volume: 0.4, pitch: 1.1 });
+    laundrySheets.open();
   } else if (object.kind === "armchair") {
     toast("Ulubiony fotel Wujka Romana — trochę za mały na humbaka, ale wujek go uwielbiał. Pachnie morską bryzą.");
   } else if (object.kind === "wagon") {
@@ -971,8 +1016,9 @@ function tapTile(x, y) {
       : spot.kind === "door" || spot.kind === "object" || spot.kind === "gate" || spot.kind === "npc" || spot.slot
         ? standTile(scene, state, x, y)
         : nearestLandable(scene, state, x, y, here) || here;
-  // Sklep na ulicy: Sówka podlatuje przed drzwi i otwiera sklep (stuknięcie w dowolne miejsce fasady).
-  if (spot.kind === "building" && spot.building.shop) {
+  // Sklep (i pralnia — PR2) na ulicy: Sówka podlatuje przed drzwi i otwiera sklep (stuknięcie w dowolne miejsce
+  // fasady).
+  if (spot.kind === "building" && streetDoor(spot.building)) {
     const [doorX, doorY] = spot.building.door;
     const front = standTile(scene, state, doorX, doorY);
     owl.flyTo(front.x, front.y, () => {
@@ -1167,7 +1213,15 @@ const sheets = createSheets({
   go(place) {
     if (place === "dom" || place === "szklarnia") enterScene(place);
     else if (place === "miasteczko") enterScene("miasto");
-    else {
+    // Etap 4: Pralnia pod Bąbelkiem z mapy — po odnowieniu (PR3) do środka, wcześniej Sówka staje na ulicy przed jej
+    // drzwiami (PR2).
+    else if (place === "pralnia" && laundryOpen(state)) enterScene("pralnia");
+    else if (place === "pralnia") {
+      enterScene("miasto");
+      const [doorX, doorY] = laundryBuilding().door;
+      owl.warp(doorX, doorY + 1);
+      resize();
+    } else {
       scene = FARM;
       owl.warp(FARM.start.x, FARM.start.y);
       resize();
@@ -1225,6 +1279,51 @@ const forgeSheets = createForgeSheets({
 
 // Kuchnia (etap 4, KU2) — ui/kitchen.js: arkusz „Kuchnia” i Książka kucharska (kuchenka i stół w pokoju Kuchnia).
 const kitchenSheets = createKitchenSheets({ sheets, state: () => state, items, toast, play, refresh });
+
+// Pralnia pod Bąbelkiem (etap 4, PR3): arkusz z koszami i „Dalej” (ui/laundry.js); po kroku — dźwięk i radość Sówki,
+// po wydaniu kosza — płatki.
+const laundrySheets = createLaundrySheets({
+  sheets,
+  state: () => state,
+  items,
+  atlas,
+  toast,
+  play,
+  refresh,
+  onDone: (step) => {
+    actionsToday += 1;
+    if (step === "deliver") {
+      play("zakup", { volume: 0.45 });
+      renderer.burst("petals", owl.state().x - 0.5, owl.state().y - 0.5);
+      joy();
+    } else play(step === "wash" ? "humbak-plusk" : "klik", { volume: 0.4, pitch: 1.1 });
+  },
+});
+
+// Licznik pralni (PR3): pranie i suszenie trwają sekundy gry — także poza pralnią; w pauzie i po zamknięciu gry stoi.
+let laundrySecond = 0;
+function laundryStep(dt) {
+  if (!state.pralnia || !laundryOpen(state)) return;
+  const events = laundryTick(state, dt);
+  laundrySecond += dt;
+  if (events.length) {
+    for (const event of events) {
+      const who = clientGenitive(basketById(state, event.id)?.who);
+      toast(
+        event.type === "washed"
+          ? `Pranie ${who} uprane — powieś je na sznurku.`
+          : `Pranie ${who} wyschło — kosz czeka na ladzie.`,
+      );
+    }
+    play("dzwonek", { volume: 0.25, pitch: 1.4 });
+    laundrySheets.update(true);
+    markDirty();
+    save();
+  } else if (laundrySecond >= 1) {
+    laundrySecond = 0;
+    laundrySheets.update();
+  }
+}
 
 // Tabliczka „Powiększ” przy polu (Analiza 12, etap R1): rozbudowa pola i ogrodu, zadania od Puchacza Bartka.
 const expansionSheets = createExpansionSheets({ sheets, state: () => state, items, toast, play, refresh });
@@ -2568,6 +2667,8 @@ function ambient() {
   if (reducedMotion()) return false;
   // Kopalnia: ćmy machają skrzydłami, w Przedsionku migocze ognisko.
   if (inMine()) return true;
+  // Pralnia (PR3): piana w balii, kółka postępu, pranie na sznurku, znaczki „gotowe”.
+  if (scene.kind === "pralnia") return laundryAnimated(state);
   if (indoors()) return readyCount(state) > 0;
   if (scene.kind === "miasto") return weatherLayer.animated(state.weather.today, reducedMotion());
   return (
@@ -2603,6 +2704,7 @@ function frame(time) {
   meter.frame();
   syncAmbience(gameClock());
   if (!testHold) {
+    laundryStep(dt);
     owl.update(dt * owlSpeed());
     mineFightStep(dt);
     escapes = escapes.filter((escape) => (escape.t += dt) < escape.duration);
@@ -2983,6 +3085,13 @@ window.SowiaFarma = Object.freeze({
   /** Rzecz prosto do skrzyni w domu (etap 4, KU2 — składniki dla kuchni ze skrzyni). */
   giveChest(key, count = 1) {
     state.chest[key] = (state.chest[key] || 0) + count;
+    refresh();
+  },
+  /** Pralnia (etap 4, PR3): zapis pralni, arkusz „Pralnia”, krok „Dalej” kosza i upływ `seconds` sekund gry. */
+  laundry: () => JSON.parse(JSON.stringify(state.pralnia ?? null)),
+  openLaundry: () => Boolean(laundrySheets.open()),
+  laundryStep(seconds) {
+    laundryStep(seconds);
     refresh();
   },
   /** Kuchnia (etap 4, KU2): zapis kuchni i arkusz „Kuchnia” (jak stuknięcie kuchenki). */

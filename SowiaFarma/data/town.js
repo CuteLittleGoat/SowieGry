@@ -15,15 +15,22 @@
 // PLAZA.x … PLAZA.x + PLAZA.w − 1: parasol, latarenki na sznurku, tabliczka) — ulica wydłużyła się o 4 kolumny, port
 // przesunął się w prawo. Gdy w mieście jest gość (sim/visitors.js), na placu stoi jego wóz (obiekt `kram`, rzędy 3–4
 // — widoczny i do stuknięcia tylko z gościem), a gość stoi na bruku obok (VISITOR_SPOT).
+//
+// Etap 4, PR2 (Pralnia pod Bąbelkiem, Analiza 10 rozdz. 5.1): między Kuźnią a Placem wędrowców stoi budynek pralni
+// (kolumny LAUNDRY.x … LAUNDRY.x + LAUNDRY.w − 1, drzwi pośrodku) — ulica wydłużyła się o 5 kolumn, Plac wędrowców
+// i port przesunęły się w prawo. Budynek nie jest sklepem (`kind: "laundry"`, bez `shop`): przed odnowieniem (PR3)
+// stuknięcie pokazuje „Wkrótce otwarcie”.
 
 export const TOWN_H = 9;
-export const TOWN_W = 45;
+export const TOWN_W = 50;
+// Pralnia pod Bąbelkiem (PR2): kolumny 33–37, zaraz za Kuźnią.
+export const LAUNDRY = Object.freeze({ x: 33, w: 5 });
+// Plac wędrowców (P5): kolumny 38–42 (od lewej: latarnia, parasol, wóz gościa, gość).
+export const PLAZA = Object.freeze({ x: LAUNDRY.x + LAUNDRY.w, w: 5 });
 // Pierwsza kolumna nabrzeża (2 kolumny kamienia), dalej woda z pomostem.
-export const PORT_X = 38;
-// Plac wędrowców (P5): kolumny 33–37 (od lewej: latarnia, parasol, wóz gościa, gość).
-export const PLAZA = Object.freeze({ x: 33, w: 5 });
+export const PORT_X = PLAZA.x + PLAZA.w;
 // Gość stoi na bruku po prawej stronie swojego wozu (kafelek zajęty jak u mieszkańców; rząd 6 zostaje wolną drogą).
-export const VISITOR_SPOT = Object.freeze([37, 5]);
+export const VISITOR_SPOT = Object.freeze([PLAZA.x + PLAZA.w - 1, 5]);
 
 const shop = (id, x, name, doorX = x + 2) =>
   Object.freeze({ id, shop: id, name, x, y: 0, w: 4, h: 5, door: Object.freeze([doorX, 4]) });
@@ -47,12 +54,23 @@ export const TOWN = Object.freeze({
     shop("gniazdko", 24, "Przytulne Gniazdko"),
     // Drzwi Kuźni są po prawej stronie fasady (rysunek `drawForge` — render/art/mine.js), z lewej palenisko w oknie.
     shop("kuznia", 29, "Kuźnia Kozy Bogny", 32),
+    // Pralnia pod Bąbelkiem (PR2) — drzwi pośrodku fasady (rysunek `drawLaundry` — render/art/laundry.js).
+    Object.freeze({
+      id: "pralnia",
+      kind: "laundry",
+      name: "Pralnia pod Bąbelkiem",
+      x: LAUNDRY.x,
+      y: 0,
+      w: LAUNDRY.w,
+      h: 5,
+      door: Object.freeze([LAUNDRY.x + 2, 4]),
+    }),
   ]),
   objects: Object.freeze([
     Object.freeze({ id: "na-farme", kind: "farmSign", name: "Na farmę", x: 0, y: 5, w: 1, h: 1 }),
     Object.freeze({ id: "tablica", kind: "board", name: "Tablica ogłoszeń", x: 6, y: 3, w: 2, h: 2 }),
     // Wóz gościa na Placu wędrowców (P5) — tylko gdy gość jest w mieście (world/tilemap.js, render/town.js).
-    Object.freeze({ id: "kram", kind: "kram", name: "Kram wędrowca", x: 34, y: 3, w: 3, h: 2, visitor: true }),
+    Object.freeze({ id: "kram", kind: "kram", name: "Kram wędrowca", x: PLAZA.x + 1, y: 3, w: 3, h: 2, visitor: true }),
     Object.freeze({ id: "stragan", kind: "stall", name: "Targ w porcie", x: PORT_X, y: 3, w: 2, h: 2 }),
     Object.freeze({ id: "henio", kind: "whale", name: "Humbak Henio", x: PORT_X + 5, y: 5, w: 2, h: 2 }),
   ]),
@@ -83,6 +101,9 @@ export const NPC_SPOTS = Object.freeze({
   bogna: Object.freeze([31, 5]),
 });
 export const GOAT_SPOTS = Object.freeze([Object.freeze([9, 7]), Object.freeze([22, 7]), Object.freeze([28, 7])]);
+
+/** Budynek Pralni pod Bąbelkiem na ulicy (PR2). */
+export const laundryBuilding = () => TOWN.buildings.find((building) => building.kind === "laundry");
 
 /** Sklep (budynek ulicy) o identyfikatorze `shopId` albo null. */
 export const shopBuilding = (shopId) => TOWN.buildings.find((building) => building.shop === shopId) || null;

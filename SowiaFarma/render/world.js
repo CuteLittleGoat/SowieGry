@@ -14,6 +14,8 @@ import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
+import { drawLaundryActors } from "./laundry.js";
+import { laundryOpen } from "../sim/laundry.js";
 import { createMagicLayer, glowStrength } from "./magic.js";
 import { balloonMark, drawResident, drawTown, giftMark } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
@@ -191,7 +193,7 @@ export function createWorldRenderer({
     const unit = terrainUnit(scene, ppu);
     const owned = ownedUniques(state);
     const objects = scene.objects.filter((object) => objectShown(object, state.levels, owned));
-    const indoor = scene.kind === "dom" || scene.kind === "szklarnia";
+    const indoor = scene.kind === "dom" || scene.kind === "szklarnia" || scene.kind === "pralnia";
     const key = [
       scene.id,
       unit,
@@ -230,6 +232,8 @@ export function createWorldRenderer({
             // Wędrowny gość na Placu wędrowców (P5a) i chorągiewki z Gniazdka (bez latarenek placu).
             visitorOn(state) || "",
             state.decor?.["choragiewki-miasto"] ? 1 : 0,
+            // Pralnia pod Bąbelkiem (etap 4): fasada zabita deskami albo odnowiona (PR3).
+            laundryOpen(state) ? 1 : 0,
           ].join(",")
         : "",
       // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu); P4b-2b — dzwoneczki kózek
@@ -558,7 +562,9 @@ export function createWorldRenderer({
               helper: mine?.helper ?? null,
               atlas,
             })
-          : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
+          : scene.kind === "pralnia"
+            ? drawLaundryActors(context, scene, state, reducedMotion() ? 0 : time)
+            : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
       );
       drawTarget(target);
       drawPath(path);

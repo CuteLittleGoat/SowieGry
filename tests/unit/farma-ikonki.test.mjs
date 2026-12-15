@@ -93,7 +93,8 @@ test("P9: każda klasa, miejsce wyprawy, umiejętność, pora roku i miejsce na 
   for (const id of PLACE_IDS) assert.ok(PLACE_ICON_IDS.includes(id), `miejsce ${id}`);
   for (const id of Object.keys(ABILITIES)) assert.ok(ABILITY_ICON_IDS.includes(id), `umiejętność ${id}`);
   for (const id of SEASONS) assert.ok(SEASON_ICON_IDS.includes(id), `pora roku ${id}`);
-  assert.deepEqual(Object.keys(MAP_ICONS), ["farma", "dom", "szklarnia", "miasteczko"]);
+  // Etap 4 (PR2): Pralnia pod Bąbelkiem — piąte miejsce na mapie.
+  assert.deepEqual(Object.keys(MAP_ICONS), ["farma", "dom", "szklarnia", "miasteczko", "pralnia"]);
   const unique = (list) => new Set(list).size === list.length;
   assert.ok(unique(CLASS_ICON_IDS.map((id) => classIcon(id))), "klasy — różne rysunki");
   assert.ok(unique(PLACE_ICON_IDS.map((id) => placeIcon(id))), "miejsca — różne rysunki");

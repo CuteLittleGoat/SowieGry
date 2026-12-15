@@ -5,13 +5,15 @@
 // kózki dnia rysuje co klatkę render/world.js — z atlasu), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami zamówień,
 // drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
 // Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Od P5a między Kuźnią a portem jest Plac wędrowców
-// (render/art/visitors.js): tabliczka i latarenki, a gdy w mieście jest gość — jego wóz i on sam przy wozie. Jednostki
-// świata: 1 = kafelek. Scena: data/town.js.
+// (render/art/visitors.js): tabliczka i latarenki, a gdy w mieście jest gość — jego wóz i on sam przy wozie. Od etapu 4
+// (PR2) między Kuźnią a Placem stoi Pralnia pod Bąbelkiem (render/art/laundry.js). Jednostki świata: 1 = kafelek.
+// Scena: data/town.js.
 import { FRIENDS } from "../data/friends.js";
 import { SHOPS } from "../data/npcs.js";
 import { NPC_SPOTS, PLAZA, PORT_X, VISITOR_SPOT } from "../data/town.js";
 import { festivalToday, shopOpen } from "../sim/economy.js";
 import { visitorIds } from "../sim/friends.js";
+import { laundryOpen } from "../sim/laundry.js";
 import { visitorOn } from "../sim/visitors.js";
 import {
   INK,
@@ -35,6 +37,7 @@ import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
 import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket, parasol } from "./art/decor.js";
+import { drawLaundry } from "./art/laundry.js";
 import { drawForge, forgeApron } from "./art/mine.js";
 import { drawKram, drawPlaza, drawVisitor } from "./art/visitors.js";
 
@@ -516,6 +519,20 @@ function forgeFacade(context, building, open, need) {
   else closedDoor(context, cx, need);
 }
 
+/**
+ * Pralnia pod Bąbelkiem (etap 4, PR2): rysunek `drawLaundry` (render/art/laundry.js) na krawężniku (4,95) jak fasady
+ * sklepów; zimą czapa śniegu na dachu i sople. Przed odnowieniem — zabite deskami okna i drzwi z kartką „Wkrótce
+ * otwarcie”.
+ */
+function laundryFacade(context, building, open) {
+  const { x, w } = building;
+  const bottom = 4.95;
+  shadow(context, x + w / 2, bottom, w / 2 - 0.1, 0.1, 0.2);
+  const { roof } = drawLaundry(context, x, bottom, w, { open });
+  roofSnowCap(context, roof);
+  icicles(context, x + 0.1, x + w - 0.1, roof[0][1], Math.max(3, Math.round(w * 1.5)));
+}
+
 function noticeBoard(context, object, orders) {
   const { x, y } = object;
   for (const px of [x + 0.25, x + 1.75])
@@ -691,6 +708,10 @@ export function drawTown(context, scene, state) {
     parasol(context, scene.pier.x + 1.5, scene.pier.y + 0.75, 0.85);
   if (state.decor?.["lawka-port"] && scene.pier) bench(context, scene.pier.x + 1.5, scene.pier.y + 0.85, 1.3);
   for (const building of scene.buildings) {
+    if (building.kind === "laundry") {
+      laundryFacade(context, building, laundryOpen(state));
+      continue;
+    }
     const need = SHOPS[building.shop]?.rank ?? 0;
     const open = shopOpen(state, building.shop);
     if (building.shop === "kuznia") forgeFacade(context, building, open, need);

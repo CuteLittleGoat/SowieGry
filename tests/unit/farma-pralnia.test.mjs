@@ -47,8 +47,33 @@ import {
   washerCount,
 } from "../../SowiaFarma/sim/laundry.js";
 import { visitorOn } from "../../SowiaFarma/sim/visitors.js";
+import { LAUNDRY, PLAZA, PORT_X, TOWN, TOWN_W, laundryBuilding, shopBuilding } from "../../SowiaFarma/data/town.js";
+import { bubble, drawLaundry } from "../../SowiaFarma/render/art/laundry.js";
+import { drawTown } from "../../SowiaFarma/render/town.js";
+import { MAP_ICONS } from "../../SowiaFarma/ui/svg-icons.js";
+import { findPath, spotAt, standTile, walkable } from "../../SowiaFarma/world/tilemap.js";
 import { createRng } from "../../shared/engine/rng.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
+import { SCENE_MUSIC } from "../../SowiaFarma/config.js";
+import { LETTERS, letterById } from "../../SowiaFarma/data/letters.js";
+import { UPGRADES } from "../../SowiaFarma/data/upgrades.js";
+import {
+  COUNTER,
+  LAUNDRY_W,
+  LAUNDRY_WALLS,
+  LAUNDRY_YARD,
+  LINE_X,
+  WASHER_X,
+  counterSpot,
+  laundryScene,
+  sceneFor,
+} from "../../SowiaFarma/data/scenes.js";
+import { buy, shopOffers, upgradeAvailable } from "../../SowiaFarma/sim/economy.js";
+import { CLOTHES_LOOK, drawBasket, drawClothing, drawTub, drawWasher } from "../../SowiaFarma/render/art/laundry.js";
+import { drawInterior } from "../../SowiaFarma/render/interior.js";
+import { basketTag, drawLaundryActors, laundryAnimated } from "../../SowiaFarma/render/laundry.js";
+import { clientGenitive, clothesName, dueText, stageText, stepLabel, wishTexts } from "../../SowiaFarma/ui/laundry.js";
+import { LAUNDRY_SOON, hintFor, laundrySoonText, morningLines } from "../../SowiaFarma/ui/texts.js";
 
 const WEATHERS = ["slonce", "pochmurno", "deszcz", "burza", "mgla", "wiatr", "upal", "tecza", "snieg"];
 
@@ -501,4 +526,423 @@ test("Pralnia PR1: zapis — normalizacja złych koszy i maszyn, identyfikatory 
   const back = loadState(JSON.parse(JSON.stringify(live)));
   assert.deepEqual(back.pralnia.machines.pralka, [{ basket: basket.id, left: 13 }]);
   assert.equal(basketById(back, basket.id).stage, "pranie");
+});
+
+/** Płótno-atrapa: liczy wypełnienia, napisy i złe liczby (NaN, nieskończoność). */
+function fakeContext() {
+  const calls = { fill: 0, bad: 0, text: [] };
+  const check = (...values) => {
+    if (values.some((value) => typeof value === "number" && !Number.isFinite(value))) calls.bad += 1;
+  };
+  const noop = (...values) => check(...values);
+  const gradient = { addColorStop: noop };
+  const methods = [
+    "stroke",
+    "fillRect",
+    "drawImage",
+    "beginPath",
+    "closePath",
+    "moveTo",
+    "lineTo",
+    "arcTo",
+    "quadraticCurveTo",
+    "bezierCurveTo",
+    "arc",
+    "ellipse",
+    "rect",
+    "roundRect",
+    "save",
+    "restore",
+    "translate",
+    "rotate",
+    "scale",
+    "setTransform",
+    "clip",
+    "setLineDash",
+  ];
+  return {
+    calls,
+    ...Object.fromEntries(methods.map((name) => [name, noop])),
+    fill: () => (calls.fill += 1),
+    fillText: (text, ...values) => {
+      check(...values);
+      calls.text.push(text);
+    },
+    measureText: (text) => ({ width: String(text).length * 0.1 }),
+    createLinearGradient: () => gradient,
+    createRadialGradient: () => gradient,
+  };
+}
+
+const EMOJI = /\p{Extended_Pictographic}/u;
+
+test("Pralnia PR2: budynek na ulicy między Kuźnią a Placem wędrowców — drzwi pośrodku, przed nimi bruk, droga od wejścia", () => {
+  const state = defaultState("f-pral4");
+  const forge = shopBuilding("kuznia");
+  const building = laundryBuilding();
+  assert.deepEqual(
+    [building.id, building.kind, building.shop, building.x, building.w, building.h],
+    ["pralnia", "laundry", undefined, 33, 5, 5],
+  );
+  assert.deepEqual(LAUNDRY, { x: 33, w: 5 });
+  assert.equal(building.x, forge.x + forge.w);
+  assert.equal(PLAZA.x, building.x + building.w);
+  assert.deepEqual([TOWN_W, PORT_X, TOWN.w], [50, 43, 50]);
+  const [doorX, doorY] = building.door;
+  assert.deepEqual([doorX, doorY], [35, 4]);
+  assert.equal(spotAt(TOWN, state, doorX, doorY).kind, "door");
+  assert.equal(spotAt(TOWN, state, building.x, 3).building.id, "pralnia");
+  const stand = standTile(TOWN, state, doorX, doorY);
+  assert.deepEqual(stand, { x: doorX, y: doorY + 1 });
+  assert.ok(walkable(TOWN, state, stand.x, stand.y));
+  assert.ok(findPath(TOWN, state, TOWN.entry, stand), "droga od wejścia");
+  // Budynki się nie nakładają, wszystko przed portem; obiekty i woda w granicach ulicy.
+  const taken = new Set();
+  for (const item of TOWN.buildings)
+    for (let x = item.x; x < item.x + item.w; x += 1) {
+      assert.ok(!taken.has(x), `${item.id}: kolumna ${x}`);
+      taken.add(x);
+      assert.ok(x < PLAZA.x, `${item.id}: przed placem`);
+    }
+  for (const object of TOWN.objects) assert.ok(object.x + object.w <= TOWN_W, object.id);
+  for (const pool of TOWN.water) assert.ok(pool.x + pool.w <= TOWN_W, "woda");
+  for (let x = 0; x < PORT_X + 2; x += 1) assert.ok(walkable(TOWN, state, x, 6), `rząd 6, kolumna ${x}`);
+});
+
+test("Pralnia PR2: fasada — zamknięta z deskami i kartką „Wkrótce otwarcie”, otwarta z praniem; ulica bez błędów", () => {
+  const closed = fakeContext();
+  const result = drawLaundry(closed, 33, 4.95, 5, { open: false });
+  assert.equal(closed.calls.bad, 0);
+  assert.ok(closed.calls.fill > 60);
+  assert.ok(closed.calls.text.includes("Pralnia pod Bąbelkiem"));
+  assert.ok(closed.calls.text.includes("Wkrótce") && closed.calls.text.includes("otwarcie"));
+  assert.equal(result.roof.length, 3);
+  const open = fakeContext();
+  drawLaundry(open, 33, 4.95, 5, { open: true, time: 1.3 });
+  assert.equal(open.calls.bad, 0);
+  assert.ok(!open.calls.text.includes("Wkrótce"));
+  assert.ok(open.calls.fill > closed.calls.fill - 20);
+  const one = fakeContext();
+  bubble(one, 1, 1, 0.2);
+  assert.ok(one.calls.fill >= 2);
+  for (const [day, level] of [
+    [41, 0],
+    [41, 1],
+    [95, 0],
+  ]) {
+    const state = defaultState("f-pral5");
+    state.day = day;
+    state.levels.pralnia = level;
+    const street = fakeContext();
+    drawTown(street, TOWN, state);
+    assert.equal(street.calls.bad, 0, `${day}/${level}`);
+    assert.equal(street.calls.text.includes("Wkrótce"), level === 0);
+  }
+});
+
+test("Pralnia PR2: mapa i teksty — rysowana ikonka pralki bez emoji, „Wkrótce otwarcie” po polsku", () => {
+  const svg = MAP_ICONS.pralnia();
+  assert.match(svg, /^<svg/);
+  assert.match(svg, /#3b2f4a/);
+  assert.match(svg, /fill="#fff" opacity="\.85"/);
+  assert.doesNotMatch(svg, EMOJI);
+  assert.ok(!Object.entries(MAP_ICONS).some(([id, icon]) => id !== "pralnia" && icon() === svg));
+  assert.match(LAUNDRY_SOON, /Pralnia pod Bąbelkiem — wkrótce otwarcie!/);
+  assert.doesNotMatch(LAUNDRY_SOON, EMOJI);
+});
+
+/** Farma tuż przed listem o pralni: listy samouczka przeczytane, Dziupaki i kwiaty na odnowienie. */
+function beforeLetter({ day = 39, hearts = 8 } = {}) {
+  const state = loadState(defaultState("f-pral-list"));
+  state.day = day;
+  state.town.hearts = hearts;
+  state.money = 50000;
+  state.bag["plon:roza"] = 25;
+  state.tutorial.letters = LETTERS.filter((letter) => letter.id !== "list-pralnia").map((letter) => letter.id);
+  return state;
+}
+
+const gotLetter = (night) => night.events.some((event) => event.type === "letter" && event.id === "list-pralnia");
+
+test("Pralnia PR3: list Wujka od Rangi 2 i dnia 40 (raz) — dopiero po nim odnowienie w Stolarni", () => {
+  // Za wcześnie (rano dzień 39) albo za niska Ranga (3 serduszka — Ranga 1) — listu nie ma.
+  assert.equal(gotLetter(advanceDay(beforeLetter({ day: 38 }))), false);
+  assert.equal(gotLetter(advanceDay(beforeLetter({ day: 60, hearts: 3 }))), false);
+  const before = beforeLetter();
+  assert.equal(upgradeAvailable(before, "pralnia"), false);
+  assert.ok(!shopOffers(before, "stolarnia").some((offer) => offer.key === "ulepszenie:pralnia"));
+  assert.equal(buy(before, "stolarnia", "ulepszenie:pralnia").ok, false);
+  const night = advanceDay(before);
+  assert.ok(gotLetter(night), "list o pralni");
+  assert.equal(night.state.day, 40);
+  const letter = letterById("list-pralnia");
+  assert.equal(letter.title, "Pralnia dla Ciebie!");
+  assert.match(letter.text, /4000 Dziupaków i 20 kwiatów/);
+  assert.match(letter.text, /Wujek Roman$/);
+  assert.doesNotMatch(letter.text, EMOJI);
+  assert.deepEqual(letter.gift, {});
+  assert.equal(LETTERS.at(-1).id, "list-pralnia");
+  // Następnego ranka — już nie (list przychodzi raz).
+  assert.equal(gotLetter(advanceDay(night.state)), false);
+  // Stary zapis z wyższą Rangą po dniu 40 — list pierwszego ranka po aktualizacji.
+  assert.ok(gotLetter(advanceDay(beforeLetter({ day: 70, hearts: 30 }))));
+  // Ulepszenie: flaga w Stolarni, jeden poziom, cena 4000 + 20 dowolnych kwiatów, za listem.
+  const upgrade = UPGRADES.pralnia;
+  assert.deepEqual(
+    [upgrade.shop, upgrade.kind, upgrade.letter, upgrade.levels.length],
+    ["stolarnia", "flag", "list-pralnia", 1],
+  );
+  assert.equal(upgrade.levels[0].money, 4000);
+  assert.deepEqual(upgrade.levels[0].anyCategory, { kwiat: 20 });
+  assert.ok(upgradeAvailable(night.state, "pralnia"));
+  const offer = shopOffers(night.state, "stolarnia").find((item) => item.key === "ulepszenie:pralnia");
+  assert.equal(offer.name, "Odnowienie Pralni pod Bąbelkiem");
+});
+
+test("Pralnia PR3: odnowienie — zapłata, „wkrótce” z Bartkiem, otwarcie w nocy i pierwsze kosze tego samego ranka", () => {
+  const state = advanceDay(beforeLetter()).state;
+  assert.match(laundrySoonText(state), /zamów odnowienie w Stolarni \(4000 Dziupaków i 20 kwiatów\)/);
+  // Za mało kwiatów — nie da się.
+  const poor = loadState(JSON.parse(JSON.stringify(state)));
+  poor.bag["plon:roza"] = 19;
+  assert.deepEqual(
+    [buy(poor, "stolarnia", "ulepszenie:pralnia").ok, buy(poor, "stolarnia", "ulepszenie:pralnia").reason],
+    [false, "brak-plonow"],
+  );
+  assert.equal(buy(state, "stolarnia", "ulepszenie:pralnia").ok, true);
+  assert.equal(state.money, 46000);
+  assert.equal(state.bag["plon:roza"], 5);
+  assert.equal(laundryOpen(state), false);
+  assert.match(laundrySoonText(state), /Puchacz Bartek odnawia Pralnię pod Bąbelkiem — będzie gotowa jutro rano/);
+  assert.equal(buy(state, "stolarnia", "ulepszenie:pralnia").ok, false);
+  const night = advanceDay(state);
+  assert.equal(laundryOpen(night.state), true);
+  assert.ok(night.events.some((event) => event.type === "upgrade" && event.id === "pralnia"));
+  const baskets = night.events.find((event) => event.type === "laundry");
+  assert.ok(baskets && baskets.count > 0, "kosze na ladzie pierwszego ranka");
+  assert.equal(night.state.pralnia.baskets.length, baskets.count);
+  const lines = morningLines(night.events).map((line) => line.text);
+  assert.ok(lines.includes("Pralnia pod Bąbelkiem otwarta! Wejdziesz drzwiami z ulicy Sowiogrodu albo z mapy."));
+  assert.ok(lines.some((line) => line.startsWith(`Pralnia pod Bąbelkiem: ${baskets.count} `)));
+  assert.ok(morningLines(night.events).every((line) => line.icon !== "laundry" || line.text.includes("Pralni")));
+  // Bez listu i zamówienia — zwykła kartka „wkrótce otwarcie”.
+  assert.equal(laundrySoonText(defaultState("f-pral-nic")), LAUNDRY_SOON);
+});
+
+test("Pralnia PR3: poranne teksty — liczby koszy po polsku i pranie, które wyschło w nocy", () => {
+  const texts = (events) => morningLines(events).map((line) => line.text);
+  assert.deepEqual(texts([{ type: "laundry", count: 1, who: ["henio"] }]), [
+    `Pralnia pod Bąbelkiem: 1 nowy kosz z praniem (${FRIENDS.henio.name.split(" ").pop()}).`,
+  ]);
+  assert.match(
+    texts([{ type: "laundry", count: 3, who: ["henio", "ola", "henio"] }])[0],
+    /: 3 nowe kosze z praniem \(/,
+  );
+  assert.match(texts([{ type: "laundry", count: 5, who: ["henio"] }])[0], /: 5 nowych koszy z praniem/);
+  assert.deepEqual(texts([{ type: "laundryNight", count: 1 }]), [
+    "W nocy wyschło pranie z 1 kosza — czeka na ladzie w pralni.",
+  ]);
+  assert.deepEqual(texts([{ type: "laundryNight", count: 2 }]), [
+    "W nocy wyschło pranie z 2 koszy — czeka na ladzie w pralni.",
+  ]);
+});
+
+test("Pralnia PR3: wnętrze — lada przy wejściu, balia pod ścianą, deska na środku, sznurek na podwórku; drogi do wszystkiego", () => {
+  const state = openLaundry();
+  const scene = sceneFor("pralnia", state);
+  assert.equal(scene, sceneFor("pralnia", openLaundry()), "scena z pamięci");
+  assert.deepEqual(
+    [scene.kind, scene.w, scene.h, scene.walls, scene.yard, scene.spots, scene.exitTo],
+    ["pralnia", LAUNDRY_W, 9, LAUNDRY_WALLS, LAUNDRY_YARD, 4, "miasto"],
+  );
+  assert.deepEqual([LAUNDRY_W, LAUNDRY_YARD, LAUNDRY_WALLS, LINE_X], [20, 14, 3, 15]);
+  assert.deepEqual(scene.door, laundryBuilding().door);
+  assert.deepEqual(scene.entry, { x: 2, y: 7 });
+  const kinds = Object.fromEntries(scene.objects.map((object) => [object.id, object.kind]));
+  assert.deepEqual(kinds, {
+    wyjscie: "exit",
+    lada: "counter",
+    "pralka-1": "washer",
+    suszarka: "dryer",
+    deska: "ironing",
+    maszyna: "sewing",
+    sznurek: "line",
+  });
+  assert.equal(scene.objects.find((object) => object.id === "lada").w, COUNTER.w);
+  assert.ok(walkable(scene, state, scene.entry.x, scene.entry.y), "wejście");
+  for (const object of scene.objects) {
+    assert.ok(object.x >= 0 && object.x + object.w <= scene.w && object.y < scene.h, object.id);
+    if (object.requires) continue;
+    const stand = standTile(scene, state, object.x, object.y);
+    assert.ok(stand, `${object.id}: gdzie stanąć`);
+    assert.ok(findPath(scene, state, scene.entry, stand), `${object.id}: droga od wejścia`);
+  }
+  // Suszarka i maszyna do szycia stoją dopiero po ulepszeniu (PR5) — wcześniej to zwykła podłoga.
+  assert.notEqual(spotAt(scene, state, 12, LAUNDRY_WALLS)?.object?.id, "suszarka");
+  // Sznurek — na podwórku; lada — przy drzwiach; balie pod tylną ścianą.
+  const line = scene.objects.find((object) => object.id === "sznurek");
+  assert.ok(line.x >= LAUNDRY_YARD && line.x + line.w <= LAUNDRY_W);
+  assert.deepEqual(WASHER_X, [6, 8, 10]);
+  // Więcej pralek, suszarka i większa lada — inna scena (klucz poziomów); miejsca na kosze rosną.
+  const big = openLaundry({ levels: { pralki: 2, suszarka: 1, maszyna: 1, lada: 2 } });
+  const bigScene = sceneFor("pralnia", big);
+  assert.notEqual(bigScene, scene);
+  assert.equal(bigScene.id, "pralnia-3-1-1-2");
+  assert.equal(bigScene.spots, 8);
+  assert.equal(bigScene.objects.filter((object) => object.kind === "washer").length, 3);
+  assert.equal(laundryScene({ pralki: 9 }).objects.filter((object) => object.kind === "washer").length, 3);
+  for (const object of bigScene.objects) {
+    const stand = standTile(bigScene, big, object.x, object.y);
+    assert.ok(stand && findPath(bigScene, big, bigScene.entry, stand), `${object.id}: droga (pełna pralnia)`);
+  }
+  // Miejsca koszy: 4 na ladzie, dalsze na półce nad ladą.
+  assert.deepEqual(counterSpot(0), [0.5, COUNTER.y + 0.42]);
+  assert.deepEqual(counterSpot(5), [1.5, LAUNDRY_WALLS - 0.95]);
+});
+
+test("Pralnia PR3: rysunki — wnętrze w każdą pogodę, kosze, balia, pralki i sznurek w każdym kroku bez złych liczb", () => {
+  for (const weather of WEATHERS)
+    for (const levels of [{}, { pralki: 2, suszarka: 1, maszyna: 1, lada: 2 }]) {
+      const state = openLaundry({ levels });
+      state.weather.today = weather;
+      const context = fakeContext();
+      drawInterior(context, sceneFor("pralnia", state), state);
+      assert.equal(context.calls.bad, 0, `${weather}`);
+      assert.ok(context.calls.text.includes("Pralnia pod Bąbelkiem"));
+    }
+  // Kosze w każdym kroku: na ladzie, w balii, mokre, na sznurku (słońce i deszcz), suche, gotowe.
+  const state = openLaundry();
+  const scene = sceneFor("pralnia", state);
+  const ids = ["k-lada", "k-pranie", "k-mokre", "k-sznurek", "k-gotowe"].map(
+    (id, index) => addBasket(state, { id, items: CLOTHES_IDS.slice(index * 2, index * 2 + 4) }).id,
+  );
+  assert.equal(laundryAnimated(state), false);
+  for (const id of ids.slice(1)) sortBasket(state, id, 0);
+  washBasket(state, "k-sznurek");
+  laundryTick(state, 30);
+  hangBasket(state, "k-sznurek", "sznurek");
+  washBasket(state, "k-mokre");
+  laundryTick(state, 30);
+  washBasket(state, "k-pranie");
+  assert.equal(laundryAnimated(state), true);
+  const stages = (time) => {
+    const context = fakeContext();
+    drawLaundryActors(context, scene, state, time);
+    assert.equal(context.calls.bad, 0, `czas ${time}`);
+    return context.calls.fill;
+  };
+  assert.ok(stages(0) > 50);
+  assert.ok(stages(3.7) > 50);
+  state.weather.today = "deszcz";
+  laundryTick(state, 5);
+  stages(1.2);
+  // Wszystko gotowe — znaczki „gotowe” migają (pralnia dalej się rusza).
+  const dry = openLaundry();
+  const ready = addBasket(dry);
+  washAndDry(dry, ready.id);
+  assert.equal(basketById(dry, ready.id).stage, "gotowe");
+  assert.equal(laundryAnimated(dry), true);
+  const counter = fakeContext();
+  drawLaundryActors(counter, sceneFor("pralnia", dry), dry, 2);
+  assert.equal(counter.calls.bad, 0);
+  // Karteczki koszy: na czas — zielona, ostatni dzień — żółta, po terminie — różowa.
+  const basket = { due: 10 };
+  assert.deepEqual(
+    [basketTag(basket, 8), basketTag(basket, 10), basketTag(basket, 11)],
+    ["#c8f0c0", "#fff1a8", "#ffc2d1"],
+  );
+  // Pojedyncze rysunki: każda z 14 rzeczy (sucha i mokra), kosze, balia, pralki trzech poziomów.
+  assert.deepEqual(Object.keys(CLOTHES_LOOK).sort(), [...CLOTHES_IDS].sort());
+  for (const id of CLOTHES_IDS)
+    for (const wet of [false, true]) {
+      const context = fakeContext();
+      drawClothing(context, id, 0.5, 0.5, 0.86, { angle: 0.2, wet });
+      assert.equal(context.calls.bad, 0, id);
+      assert.ok(context.calls.fill >= 2, `${id}: coś narysowane`);
+    }
+  const pieces = fakeContext();
+  drawBasket(pieces, 1, 2, 0.8, { items: ["czapka", "recznik", "skarpetki"], tag: "#fff1a8" });
+  drawBasket(pieces, 1, 2, 0.8, { ready: true });
+  drawTub(pieces, 6, 3, { washing: true, time: 1.5 });
+  drawTub(pieces, 6, 3);
+  for (const level of [1, 2, 3]) drawWasher(pieces, 6, 3, level, { washing: level === 2, time: 0.4 });
+  assert.equal(pieces.calls.bad, 0);
+});
+
+test("Pralnia PR3: arkusz — termin, nazwy rzeczy klienta, życzenia, przyciski „Dalej” i gdzie jest kosz", () => {
+  assert.deepEqual(
+    [5, 4, 3, 2].map((due) => dueText({ due }, 4)),
+    ["na jutro", "na dziś", "po terminie", "po terminie"],
+  );
+  assert.equal(dueText({ due: 7 }, 4), "za 3 dni");
+  assert.equal(clientGenitive("henio"), "Henia");
+  assert.equal(clientGenitive("nikt"), "klienta");
+  assert.equal(clothesName("nikt", "recznik"), CLOTHES.recznik.name);
+  for (const [who, client] of Object.entries(CLIENTS))
+    for (const [id, name] of Object.entries(client.names || {})) assert.equal(clothesName(who, id), name);
+  assert.deepEqual(wishTexts({ wants: { iron: true, scent: "lawenda", mend: true } }), [
+    "prasowanie",
+    `zapach: ${itemInfo("plon:lawenda").name}`,
+    "cerowanie",
+  ]);
+  assert.deepEqual(wishTexts({ wants: { iron: false, scent: null, mend: false } }), []);
+  const state = openLaundry();
+  assert.deepEqual(
+    ["sort", "wash", "hang", "iron", "mend", "deliver", "wait"].map((step) => stepLabel(state, step)),
+    ["Sortuj", "Do balii", "Na sznurek", "Prasuj", "Ceruj", "Wydaj", "Czekaj"],
+  );
+  const machines = openLaundry({ levels: { pralka: 1, suszarka: 1 } });
+  assert.equal(stepLabel(machines, "wash"), "Do pralki");
+  assert.equal(stepLabel(machines, "hang"), "Do suszarki");
+  // Kosz przez wszystkie kroki — opis zawsze jedną linijką po polsku.
+  const basket = addBasket(state, { wants: { iron: true, scent: null, mend: false } });
+  const seen = [];
+  const note = () => seen.push(stageText(state, basketById(state, basket.id)));
+  note();
+  sortBasket(state, basket.id, 0);
+  note();
+  washBasket(state, basket.id);
+  note();
+  laundryTick(state, 30);
+  note();
+  hangBasket(state, basket.id, "sznurek");
+  note();
+  laundryTick(state, 30);
+  note();
+  ironBasket(state, basket.id);
+  note();
+  assert.equal(seen[0], "Na ladzie — do posortowania.");
+  assert.equal(seen[1], "Posortowany — czeka na pranie.");
+  assert.match(seen[2], /^W balii — jeszcze \d+ s\.$/);
+  assert.equal(seen[3], "Uprane, mokre — powieś na sznurku.");
+  assert.match(seen[4], /^Schnie na sznurku — jeszcze \d+ s\.$/);
+  assert.equal(seen[5], "Suche — zostało życzenie klienta.");
+  assert.equal(seen[6], "Gotowe do wydania!");
+  // W deszcz pranie na sznurku czeka do nocy.
+  const rain = openLaundry();
+  rain.weather.today = "deszcz";
+  const wet = addBasket(rain);
+  sortBasket(rain, wet.id, 0);
+  washBasket(rain, wet.id);
+  laundryTick(rain, 30);
+  hangBasket(rain, wet.id, "sznurek");
+  laundryTick(rain, 300);
+  assert.equal(stageText(rain, basketById(rain, wet.id)), "Na sznurku — pada, wyschnie w nocy.");
+  for (const text of seen) assert.doesNotMatch(text, EMOJI);
+});
+
+test("Pralnia PR3: podpowiedzi w pralni, muzyka „farma-pralnia” i kartka „wkrótce” na zamkniętej pralni", () => {
+  const state = openLaundry();
+  assert.match(hintFor(state, { place: "pralnia" }), /^Lada pusta/);
+  const basket = addBasket(state);
+  assert.match(hintFor(state, { place: "pralnia" }), /^Stuknij ladę, balię albo sznurek/);
+  sortBasket(state, basket.id, 0);
+  washBasket(state, basket.id);
+  laundryTick(state, 30);
+  assert.match(hintFor(state, { place: "pralnia" }), /powieś je na sznurku/);
+  hangBasket(state, basket.id, "sznurek");
+  laundryTick(state, 30);
+  assert.match(hintFor(state, { place: "pralnia" }), /^Kosz gotowy!/);
+  assert.equal(SCENE_MUSIC.pralnia, "farma-pralnia");
+  assert.match(LAUNDRY_SOON, /Pralnia pod Bąbelkiem — wkrótce otwarcie!/);
 });

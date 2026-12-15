@@ -59,6 +59,7 @@ test("manifest dźwięków: ok. 25 efektów, muzyka menu i humbaka, pliki MP3, r
     "farma-dom",
     "farma-kopalnia",
     "farma-miasteczko",
+    "farma-pralnia",
     "farma-przedsionek",
     "farma-walka",
     "humbak",
@@ -164,8 +165,11 @@ test("Łącz i Hoduj: motyw szklarni (8 taktów, pętla, 76 BPM), motyw basenu, 
   assert.ok(total < 800 * 1024, `Łącz i Hoduj: ${total} B`);
 });
 
-test("Sowia Farma (F8): trzy motywy (farma, dom, Sowiogród — 8 taktów, pętla), odgłosy farmy w manifeście i budżet poniżej 800 KB", () => {
-  assert.deepEqual([...new Set(Object.values(FARMA_MUSIC))], ["farma", "farma-dom", "farma-miasteczko"]);
+test("Sowia Farma (F8, PR3): cztery motywy (farma, dom, Sowiogród, Pralnia pod Bąbelkiem — 8 taktów, pętla), odgłosy farmy w manifeście i budżet poniżej 800 KB", () => {
+  assert.deepEqual(
+    [...new Set(Object.values(FARMA_MUSIC))],
+    ["farma", "farma-dom", "farma-miasteczko", "farma-pralnia"],
+  );
   const licenses = readFileSync(join(audioRoot, "LICENSES.md"), "utf8");
   for (const name of new Set(Object.values(FARMA_MUSIC))) {
     const item = manifest.music[name];

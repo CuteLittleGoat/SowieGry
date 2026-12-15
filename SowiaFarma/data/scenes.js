@@ -1,5 +1,5 @@
-// Sowia Farma — wnętrza domu i szklarni jako sceny na tym samym silniku co farma (Analiza 8, rozdz. 7, 8.6, 13.4–13.5;
-// etap F4). Scena wnętrza ma te same pola co FARM z data/maps.js (w, h, areas, objects…), więc Sówka chodzi, lata,
+// Sowia Farma — wnętrza domu, szklarni i pralni jako sceny na tym samym silniku co farma (Analiza 8, rozdz. 7, 8.6,
+// 13.4–13.5; etap F4). Scena wnętrza ma te same pola co FARM z data/maps.js (w, h, areas, objects…), więc Sówka chodzi, lata,
 // ląduje i omija przeszkody tymi samymi funkcjami (world/tilemap.js). Widok „3/4” jak na farmie: u góry tylna ściana
 // (okna, parapety, półki — oglądane z przodu), niżej podłoga (z góry), na dole przednia ściana z drzwiami wyjściowymi.
 //
@@ -13,11 +13,16 @@
 //   widoczne jaki jest dzień i kiedy będzie zmiana pory roku.”), showcase (gablota na skamieniałości z kopalni — etap K6;
 //   `requires: "gablota"` — stoi w chatce dopiero po ulepszeniu w Stolarni), tree (Sowie Drzewko w doniczce — etap 3,
 //   P8: stuknięcie otwiera arkusz drzewka), oven (piekarnik w Kuchni — etap 4, KU3; `requires: "piekarnik"`; stuknięcie
-//   kuchenki, stołu albo piekarnika otwiera arkusz „Kuchnia”);
-// - `entry` — kafelek, na którym Sówka staje po wejściu; `door` — drzwi budynku na farmie (powrót staje przed nimi);
+//   kuchenki, stołu albo piekarnika otwiera arkusz „Kuchnia”); w Pralni pod Bąbelkiem (etap 4, PR3): counter (lada
+//   z koszami), washer (balia albo pralka), dryer (suszarka — `requires: "suszarka"`), ironing (deska do prasowania),
+//   sewing (maszyna do szycia — `requires: "maszyna"`), line (sznurek na podwórku) — każdy otwiera arkusz „Pralnia”;
+// - `entry` — kafelek, na którym Sówka staje po wejściu; `door` — drzwi budynku na farmie (powrót staje przed nimi),
+//   a w pralni — drzwi na ulicy Sowiogrodu (`exitTo: "miasto"` — wyjście prowadzi na ulicę, nie na farmę);
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
 import { AREAS } from "../config.js";
+import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_SPOTS } from "./laundry.js";
+import { LAUNDRY } from "./town.js";
 import { DOM_NAMES, DOM_SLOTS, SZKLARNIA_SIZES } from "./upgrades.js";
 
 // Pokój domu ma 8 kafelków szerokości (ekran telefonu w pionie pokazuje 7,5) i 9 rzędów: 3 rzędy tylnej ściany, 5 rzędów
@@ -187,18 +192,86 @@ export function greenhouseScene(levels = {}) {
   });
 }
 
+// Pralnia pod Bąbelkiem (etap 4, PR3 — Analiza 10, rozdz. 7.2): 20 × 9 kafelków, przewijana w bok. Z lewej sklep
+// (kolumny 0 … LAUNDRY_YARD − 1): 3 rzędy tylnej ściany z kafelkami, podłoga, przednia ściana z drzwiami na ulicę;
+// lada z koszami (lewa część pod tylną ścianą), balia albo pralki pod tylną ścianą, suszarka (PR5), deska do
+// prasowania i maszyna do szycia (PR5) na środku. Z prawej podwórko (od kolumny LAUNDRY_YARD): płotek i niebo
+// z pogodą dnia zamiast ściany, trawa, sznurek na pranie z 3 miejscami.
+export const LAUNDRY_W = 20;
+export const LAUNDRY_YARD = 14;
+export const LAUNDRY_WALLS = 3;
+// Lada: 4 kafelki (kolumny 0–3) pod tylną ścianą; miejsca na kosze — 4 na ladzie, kolejne (większa lada, PR5) na
+// półce nad nią. Pralki pod tylną ścianą co 2 kafelki od kolumny 6 (balia / pralka 1, druga, trzecia).
+export const COUNTER = Object.freeze({ x: 0, y: LAUNDRY_WALLS, w: 4 });
+export const WASHER_X = Object.freeze([6, 8, 10]);
+export const LINE_X = LAUNDRY_YARD + 1;
+
+/** Miejsce kosza `index` na ladzie: środek dna kosza [x, y] (0–3 — na ladzie, 4–7 — na półce nad ladą). */
+export function counterSpot(index) {
+  const shelf = index >= 4;
+  return [COUNTER.x + (index % 4) + 0.5, shelf ? LAUNDRY_WALLS - 0.95 : COUNTER.y + 0.42];
+}
+
+/** Pralnia dla poziomów `levels` (liczba pralek, suszarka, maszyna do szycia, lada). */
+export function laundryScene(levels = {}) {
+  const washers = 1 + Math.max(0, Math.min(EXTRA_WASHERS, levels.pralki || 0));
+  const objects = [
+    { id: "wyjscie", kind: "exit", name: "Drzwi na ulicę", x: 2, y: HOUSE_H - 1 },
+    { id: "lada", kind: "counter", name: "Lada", x: COUNTER.x, y: COUNTER.y, w: COUNTER.w },
+    ...WASHER_X.slice(0, washers).map((x, index) => ({
+      id: `pralka-${index + 1}`,
+      kind: "washer",
+      name: index ? `Pralka ${index + 1}` : "Pralka",
+      index,
+      x,
+      y: LAUNDRY_WALLS,
+    })),
+    { id: "suszarka", kind: "dryer", name: "Suszarka", x: 12, y: LAUNDRY_WALLS, requires: "suszarka" },
+    { id: "deska", kind: "ironing", name: "Deska do prasowania", x: 7, y: 6, w: 2 },
+    { id: "maszyna", kind: "sewing", name: "Maszyna do szycia", x: 11, y: 6, requires: "maszyna" },
+    { id: "sznurek", kind: "line", name: "Sznurek na pranie", x: LINE_X, y: 4, w: LINE_SPOTS },
+  ];
+  return Object.freeze({
+    id: `pralnia-${washers}-${levels.suszarka || 0}-${levels.maszyna ? 1 : 0}-${levels.lada || 0}`,
+    kind: "pralnia",
+    name: "Pralnia pod Bąbelkiem",
+    w: LAUNDRY_W,
+    h: HOUSE_H,
+    walls: LAUNDRY_WALLS,
+    yard: LAUNDRY_YARD,
+    spots: COUNTER_SPOTS[Math.max(0, Math.min(COUNTER_SPOTS.length - 1, levels.lada || 0))],
+    rooms: Object.freeze([]),
+    areas: Object.freeze({}),
+    slots: Object.freeze([]),
+    objects: Object.freeze(objects.map((object) => Object.freeze({ w: 1, h: 1, ...object }))),
+    buildings: Object.freeze([]),
+    trees: Object.freeze([]),
+    entry: Object.freeze({ x: 2, y: HOUSE_H - 2 }),
+    // Drzwi pralni na ulicy Sowiogrodu (data/town.js) — wyjście staje przed nimi, na ulicy.
+    door: Object.freeze([LAUNDRY.x + 2, 4]),
+    exitTo: "miasto",
+  });
+}
+
 const cache = new Map();
 
-/** Scena wnętrza `kind` ("dom" | "szklarnia") dla stanu gry (z pamięcią według poziomów). */
+/** Scena wnętrza `kind` ("dom" | "szklarnia" | "pralnia") dla stanu gry (z pamięcią według poziomów). */
 export function sceneFor(kind, state) {
   const levels = state?.levels || {};
   const key =
     kind === "dom"
       ? `dom|${levels.dom || 0}`
-      : `szklarnia|${levels.szklarnia || 0}|${levels.palmiarnia ? 1 : 0}|${levels.akwarium ? 1 : 0}`;
+      : kind === "pralnia"
+        ? `pralnia|${levels.pralki || 0}|${levels.suszarka || 0}|${levels.maszyna || 0}|${levels.lada || 0}`
+        : `szklarnia|${levels.szklarnia || 0}|${levels.palmiarnia ? 1 : 0}|${levels.akwarium ? 1 : 0}`;
   let scene = cache.get(key);
   if (!scene) {
-    scene = kind === "dom" ? houseScene(levels.dom || 0) : greenhouseScene(levels);
+    scene =
+      kind === "dom"
+        ? houseScene(levels.dom || 0)
+        : kind === "pralnia"
+          ? laundryScene(levels)
+          : greenhouseScene(levels);
     cache.set(key, scene);
   }
   return scene;
