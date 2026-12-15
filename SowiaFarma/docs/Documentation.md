@@ -8354,7 +8354,11 @@ is-laundry-game`, przycisk „Wróć” → `back()`): notka „Stuknij koszyk, 
   `.farma-sort-name` (17 px, pogrubiona), `.farma-sort-oops` (min. 2,6 em, `#c2334a`), `.farma-sort-bins` (3 równe
   kolumny, odstęp 8 px), `.farma-sort-bin` (kolumna, min. 92 px wysokości; ikonka 44 px), `.farma-iron-canvas`
   (blok, szerokość 100% do 420 px, `aspect-ratio: 10 / 7`, zaokrąglenie 16 px, tło `#ffd1e3`, `touch-action: none`),
-  `.farma-iron-left` (pogrubiony, pośrodku).
+  `.farma-iron-left` (pogrubiony, pośrodku). Telefon poziomo (`@media (orientation: landscape) and (max-height:
+600px)`): `.farma-iron` to siatka `auto minmax(0, 1fr)` (odstęp 14 px, `align-items: center`) — płótno po lewej
+  (`grid-row: 1 / span 2`, szerokość `min(420px, max(180px, calc((100dvh - 230px) * 10 / 7)))` — z `100vh` dla
+  starszych przeglądarek, `max-width: none`, bez marginesu), opis (`grid-column: 2`, `align-self: end`) i licznik
+  (`align-self: start`, do lewej) po prawej; całe płótno mieści się w arkuszu, przycisk „Wróć” nie zasłania zagnieceń.
 
 ### 9zze.6. Testy
 
@@ -8368,7 +8372,10 @@ is-laundry-game`, przycisk „Wróć” → `back()`): notka „Stuknij koszyk, 
 - `tests/e2e/telefon/farma-pralnia.spec.js`: pomocnicze `playSort(sheet, mistakes)` i `playIron(page, sheet)` (test PR3
   przechodzi teraz przez minigry); trzeci test (telefony): ikonka życzenia, sortowanie bez błędu (koszyki ≥ 56 px,
   ★★), drugi kosz z dwoma błędami (`sorted` 2), pranie i sznurek, `windSock`, prasowanie (przeciągnięcie i stuknięcia),
-  „Złap skarpetkę” wyłączone, podpowiedź, złapanie na podwórku, wydanie z ★★★.
+  „Złap skarpetkę” wyłączone, podpowiedź, złapanie na podwórku, wydanie z ★★★. Kosze z ziarnem testu
+  (`f-pral-e2e`): dzień 44 → rano 45 — kosz Henia z prasowaniem i skarpetkami oraz drugi kosz. `playIron` bierze
+  pozycję płótna z `steadyBox(page, locator)` (co 50 ms, aż pozycja stoi — arkusz wjeżdża z dołu jeszcze ok. 0,2 s);
+  dymek „Złapana!” — w linijce `[data-live]` (dymki pokazują się po kolei, jeden naraz).
 
 ## 9zzf. Pralnia — ulepszenia: pralki, suszarki, żelazka, maszyna do szycia, lada i szyld (etap PR5 etapu 4, Analiza 10 rozdz. 5.6, 2026-12-15)
 

@@ -95,12 +95,24 @@ async function playSort(sheet, mistakes = 0) {
   }
 }
 
+/** Pozycja elementu, gdy już stoi (arkusz wjeżdża z dołu jeszcze ok. 0,2 s po pokazaniu). */
+async function steadyBox(page, locator) {
+  let box = await locator.boundingBox();
+  for (let tries = 0; tries < 40; tries += 1) {
+    await page.waitForTimeout(50);
+    const next = await locator.boundingBox();
+    if (Math.abs(next.x - box.x) < 0.5 && Math.abs(next.y - box.y) < 0.5) return next;
+    box = next;
+  }
+  return box;
+}
+
 /** Minigra prasowania (PR4): pierwsze zagniecenie — przeciągnięcie tam i z powrotem, reszta — po dwa stuknięcia. */
 async function playIron(page, sheet) {
   const canvas = sheet.locator(".farma-iron-canvas");
   await expect(canvas).toBeVisible();
   const creases = JSON.parse(await canvas.getAttribute("data-creases"));
-  const box = await canvas.boundingBox();
+  const box = await steadyBox(page, canvas);
   const at = (x, y) => [box.x + x * box.width, box.y + y * box.width];
   const [fx, fy] = creases[0];
   await page.mouse.move(...at(fx - 0.12, fy));
@@ -264,11 +276,12 @@ test("Pralnia PR4: sortowanie bez błędu i z błędami, prasowanie przeciągni�
   await openFarm(page, uniqueProject(testInfo));
   const sheet = page.locator(".farma-sheet");
 
-  // Otwarta pralnia (bez listu — od razu), rano kosze na ladzie.
+  // Otwarta pralnia (bez listu — od razu), rano kosze na ladzie (dzień 45 z ziarnem testu: kosz Henia z prasowaniem
+  // i skarpetkami oraz drugi kosz).
   await farm(page, () => {
     const F = window.SowiaFarma;
     F.setHearts(8);
-    F.setDay(43);
+    F.setDay(44);
     F.setLevel("pralnia", 1);
   });
   await farm(page, () => window.SowiaFarma.sleep());
@@ -336,7 +349,8 @@ test("Pralnia PR4: sortowanie bez błędu i z błędami, prasowanie przeciągni�
   await farm(page, () => window.SowiaFarma.closeSheet());
   expect(await farm(page, () => window.SowiaFarma.hint())).toContain("Wiatr porwał skarpetkę!");
   await clickTile(page, sock.x, sock.y);
-  await expect(page.locator(".sowie-toast-chip", { hasText: "Złapana! Skarpetka wraca do kosza" })).toBeVisible();
+  // Dymki pokazują się po kolei (jeden naraz) — tekst ostatniego od razu w linijce [data-live].
+  await expect(page.locator("[data-live]")).toContainText("Złapana! Skarpetka wraca do kosza");
   laundry = await farm(page, () => window.SowiaFarma.laundry());
   expect(laundry.sock).toBeNull();
 

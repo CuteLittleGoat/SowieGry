@@ -1444,6 +1444,36 @@ button.farma-chip {
   text-align: center;
 }
 
+/* Telefon poziomo: płótno prasowania po lewej, opis i licznik po prawej — płótno mieści się w arkuszu w całości (bez
+   przewijania, przycisk „Wróć” na dole nie zasłania zagnieceń); szerokość z wysokości ekranu (nagłówek i przycisk
+   arkusza — ok. 230 px). */
+@media (orientation: landscape) and (max-height: 600px) {
+  .farma-iron {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+  }
+
+  .farma-iron-canvas {
+    grid-row: 1 / span 2;
+    width: min(420px, max(180px, calc((100vh - 230px) * 10 / 7)));
+    width: min(420px, max(180px, calc((100dvh - 230px) * 10 / 7)));
+    max-width: none;
+    margin: 0;
+  }
+
+  .farma-iron > .farma-note {
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .farma-iron > .farma-iron-left {
+    align-self: start;
+    text-align: left;
+  }
+}
+
 .farma-recipe.is-cooked .farma-recipe-pic {
   animation: farma-cooked 0.6s ease-out;
 }
