@@ -19,7 +19,7 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   w zakładce „Jak grać”, i w pauzie gry). Adres gry: **`SowiaFarma/`**.
 - Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry. Ustawienia (głośność, Tryb Przytulny, strój z Garderoby,
   gatunek i skórka sowy) są wspólne dla wszystkich gier.
-- Farmy nie ma w **wersji demo** (`demo.html`) — dojdzie tam na samym końcu prac.
+- Farmy nie ma w **wersji demo** (`demo.html`) i nie będzie — Farma jest tylko w pełnej grze.
 
 ## Zapis
 

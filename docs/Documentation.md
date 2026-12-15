@@ -328,7 +328,7 @@ IIFE bez zapisu danych. Udostępnia (obiekt zamrożony):
   - `ogrody` — „Sowie Ogrody”, `SowieOgrody/`, 🌿, `kind: "idle"`, `saveVersion: 3`, `rebuilt: true` (od E7e — nowa odsłona w tym samym folderze; w E7b–E7d `saveVersion: 2` i `preview: { path: "SowieOgrody/nowa.html", name: "nowe Sowie Ogrody" }`) (nowa odsłona w podglądzie w tym samym folderze — `SowieOgrody/docs/Documentation.md`, rozdział „Nowa odsłona”; zapis w polu `preview` dokumentu `ogrody`);
   - `szklarnia` — „Łącz i Hoduj”, `LaczIHoduj/`, 🏡, `idle`, `saveVersion: 2`, `rebuilt: true` (znaczek „Nowe!”). Od E8e zastępuje Sowią Szklarnię (ten sam identyfikator i dokument gry; stary adres `SowiaSzklarnia/` przekierowywał do 2026-11-02, potem usunięty). W E8a–E8d wpis miał `name: "Sowia Szklarnia"`, `path: "SowiaSzklarnia/"`, `saveVersion: 1` i `preview: { path: "LaczIHoduj/", name: "Łącz i Hoduj" }`. Od E8e żaden wpis nie ma `preview` (obsługa pola zostaje w menu i `SowieCloud.currentGame()` na przyszłe podglądy);
   - `trojki` — „Sowie Trójki”, `SowieTrojki/`, 🍓, `idle`, `saveVersion: 1`, `rebuilt: true` (znaczek „Nowe!”). Od M5 (2026-11-23) — nowa gra (Analiza 5); wcześniej podgląd bez wpisu w rejestrze (strona sama sprawdza wpis: bez niego działa jako podgląd bez zapisu — `SowieTrojki/docs/Documentation.md`);
-  - `farma` — „Sowia Farma”, `SowiaFarma/`, 🌾, `idle`, `saveVersion: 1`, `rebuilt: true`, `demo: false` (bez karty w wersji demo — decyzja właściciela z 2026-12-01: demo na samym końcu). Od F9a (2026-12-01); stan farmy w dokumencie gry od F9b (2026-12-02, `GAME_IDS`) — `SowiaFarma/docs/Documentation.md`, rozdz. 9a;
+  - `farma` — „Sowia Farma”, `SowiaFarma/`, 🌾, `idle`, `saveVersion: 1`, `rebuilt: true`, `demo: false` (bez karty w wersji demo — decyzja właściciela z 2026-12-01, a od 2026-12-15 ostateczna: Farmy nie będzie w demie). Od F9a (2026-12-01); stan farmy w dokumencie gry od F9b (2026-12-02, `GAME_IDS`) — `SowiaFarma/docs/Documentation.md`, rozdz. 9a;
 - `COSMETICS` — 13 dodatków z `label` i `icon`: 9 dawnych (`none` „Bez dodatku”, `bow`, `glasses`, `flowerCrown`, `gardenerHat`, `cap`, `scarf`, `backpack`, `bubbleTrail`) i od E9c 4 z Sowiego Butiku — `crown` „Korona” 👑, `bowTie` „Muszka” 🎀, `headphones` „Słuchawki” 🎧, `beanie` „Czapka z pomponem” 🧶;
 - `DEFAULT_SETTINGS` — `{ music: true, sfx: true, quips: true, reducedEffects: false }`;
 - `DEFAULT_MISSIONS` — 7 misji `{ progress, target, done, reward }`: `leaves20` (20 → `glasses`), `extraLife` (1 → `flowerCrown`), `nearMiss3` (3 → `scarf`), `chaosFinish` (1 → `gardenerHat`), `combo4` (1 → `bubbleTrail`), `runner1000` (1000 → `cap`), `jumper250` (250 → `backpack`);
@@ -1839,7 +1839,8 @@ projektu (tylko odczyt, 49 dokumentów), kopia 49 / 49 dokumentów z porównanie
   porównanie pól po imporcie). Ten sam skrypt robi kopię zapasową w dowolnej chwili (`eksport` → plik JSON z sumą
   kontrolną SHA-256) i wgrywa ją do dowolnego projektu z regułami SowieGry (`import`, `--proba` bez zapisu).
 - Stary projekt `rpg-dataslate-relay` jest nietknięty (dane SowieGry jako archiwum, druga aplikacja działa dalej);
-  o usunięciu starych danych decyduje właściciel po potwierdzeniu, że wszystko działa.
+  starych danych **nie ruszamy** — właściciel usunie je sam (decyzja z 2026-12-15, zasada 15 w rozdz. „Stałe zasady
+  pracy i decyzje”).
 - **Od etapu W1 (2026-11-24) `firestore.rules` = reguły z Analizy 7b, Załącznik B** (część „SowieGry” słowo w słowo jak wyżej + część „Wypluffki”: portfel `sowiegry_wypluffki/portfel` — odczyt dla każdego, zapis, gdy `schemaVersion` i `saldo` to liczby całkowite, saldo ≥ 0, bez kasowania; `wypluffki_prosby/{kod}` — odczyt i kasowanie, zapis z całkowitą `kwota`; `wypluffki_historia/{wpis}` — odczyt i kasowanie, zapis z całkowitą `zmiana`). **Właściciel publikuje je w etapie W2** (razem z panelem admina); do tego czasu produkcja nie ma części „Wypluffki” — portfel w produkcji jest niedostępny (odmowa dostępu), a gry działają bez zmian. Opublikowane 2026-11-29 (W2), a 2026-12-02 (F9b) z `"farma"` na liście gier. Test `tests/unit/firestore-rules.test.mjs` pilnuje odcisku SHA-256 opublikowanych reguł.
 - `scripts/kopia-firestore.mjs` od W1 kopiuje też portfel i obie jego podkolekcje (`allowedPath`, `readAll`, `summarize` → `portfel`, `wypluffki: { prosby, historia }`); bez dostępu do portfela (403 — przed publikacją reguł) kopia powstaje bez Wypluffków.
 - Pamięć Firestore w przeglądarce (IndexedDB) jest osobna dla każdego projektu — telefony po przełączeniu nie mieszają
@@ -2491,7 +2492,11 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
     (2026-12-14, prośba właściciela):** tymczasowych grafik typu „Wkrótce otwarcie” (np. zamknięta Pralnia pod
     Bąbelkiem z zabitymi oknami i kartką — przed odnowieniem) nie dodajemy do atlasu.
 14. Kozie odmiany roślin w Sowiej Farmie (np. Kozi kalafior) to niespodzianka — tylko w Documentation i Analizach,
-    nigdy w README ani w tekstach w grze. Sowia Farma nie wchodzi do wersji demo.
+    nigdy w README ani w tekstach w grze. Sowia Farma nie wchodzi do wersji demo (2026-12-15, ostatecznie: „Farmy nie
+    będzie w demo.”).
+15. **Stare dane w dawnym projekcie Firebase** (`rpg-dataslate-relay` — archiwum po przeniesieniu bazy 2026-11-23):
+    „Tego nigdy nie ruszasz. Sam to usunę.” (2026-12-15) — nie czytamy, nie kopiujemy, nie zmieniamy i nie kasujemy
+    tych danych (także skryptem `scripts/kopia-firestore.mjs`); usuwa je właściciel.
 
 ### Praktyczne wskazówki techniczne (dawna Analiza 3, rozdz. 8.3)
 

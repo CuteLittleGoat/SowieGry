@@ -1196,7 +1196,7 @@ mleko, roślina-świnka — boczek, roślina-kurka — jajka, roślina-owieczka 
 kozich odmian**; składniki do gotowania w kuchni z etapu 4. Szkic:
 [`ANALIZA_11_Farma_Zagroda.md`](ANALIZA_11_Farma_Zagroda.md) (ok. 6–8 dni; propozycja: razem z kuchnią).
 
-Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01).
+Farma w wersji demo — na samym końcu (Twoja decyzja z 2026-12-01); od 2026-12-15: **Farmy nie będzie w demie**.
 
 ---
 
