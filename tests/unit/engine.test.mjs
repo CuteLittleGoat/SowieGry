@@ -146,6 +146,18 @@ test("animacje: osiągają cel, respektują opóźnienie i wywołują onDone", (
   assert.equal(tweens.count(), 0);
 });
 
+// Audyt A1b (2026-12-15): koniec opóźnienia jednej animacji nie może skracać klatki pozostałym animacjom.
+test("animacje: koniec opóźnienia jednej animacji nie zmienia czasu klatki innych", () => {
+  const tweens = createTweens();
+  const steady = { x: 0 };
+  const delayed = { x: 0 };
+  tweens.to(steady, { x: 1 }, 1, { easing: ease.linear });
+  tweens.to(delayed, { x: 1 }, 1, { easing: ease.linear, delay: 0.05 });
+  tweens.update(0.1);
+  assert.ok(Math.abs(steady.x - 0.1) < 1e-9, `bez opóźnienia: ${steady.x}`);
+  assert.ok(Math.abs(delayed.x - 0.05) < 1e-9, `po opóźnieniu tylko reszta klatki: ${delayed.x}`);
+});
+
 test("cząsteczki: limit, gęstość (oszczędzanie baterii) i wygasanie", () => {
   const particles = createParticles({ max: 10, random: () => 0.5 });
   assert.equal(particles.emit(0, 0, { count: 8 }), 8);

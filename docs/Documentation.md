@@ -390,7 +390,7 @@ Moduły ES (`<script type="module">`, bez etapu budowania) dla przebudowanych gi
 
 - `createPool(factory, reset, { size })` — `acquire()`, `release(obj)` (zamiana z ostatnim, indeks w `obj.poolIndex`), `forEachActive(fn)` (od końca — można zwalniać w trakcie), `releaseAll()`, `activeCount()`, `freeCount()`;
 - kolizje: `aabb(a, b)`, `circles(ax, ay, ar, bx, by, br)`, `circleRect(cx, cy, r, rect)`, `hitbox(box, factor = 0.8, out)` — pole kolizji 80% wokół środka (gra wybaczająca), `landsOn(poprzedniSpód, obecnySpód, platforma, lewo, prawo)` — lądowanie tylko z góry;
-- `ease` (linear, quadIn/Out/InOut, cubicOut, sineInOut, backOut, elasticOut) i `createTweens()` — `to(cel, pola, czas, { easing, delay, onDone })`, `cancel`, `cancelFor(cel)`, `update(dt)`;
+- `ease` (linear, quadIn/Out/InOut, cubicOut, sineInOut, backOut, elasticOut) i `createTweens()` — `to(cel, pola, czas, { easing, delay, onDone })`, `cancel`, `cancelFor(cel)`, `update(dt)` (animacja, której opóźnienie kończy się w tej klatce, przesuwa się tylko o resztę klatki; pozostałe — o całe `dt`; od audytu A1b — wcześniej nadpisane `dt` skracało klatkę innym animacjom). Dziś z `createTweens` i `createScenes` korzystają tylko testy silnika — to części silnika na przyszłe gry;
 - `createParticles({ max = 300, random })` — dane w `Float32Array` (bez alokacji), `emit(x, y, { count, speed, spread, angle, lifetime, radius, fall, tint })`, `update(dt)` (grawitacja, usuwanie przez zamianę z ostatnim), `render(ctx)` (koła, przezroczystość = pozostałe życie), `setDensity(0–1)` (ograniczone efekty / oszczędzanie baterii).
 
 ### `view.js` i `camera.js` — świat w jednostkach logicznych

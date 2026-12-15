@@ -38,13 +38,16 @@ export function createTweens() {
     update(dt) {
       for (let index = active.length - 1; index >= 0; index -= 1) {
         const tween = active[index];
+        // Czas tej animacji w klatce: po końcu opóźnienia tylko reszta klatki. Osobna zmienna — dawniej nadpisywane
+        // `dt` skracało klatkę pozostałym animacjom (poprawka z audytu A1b, 2026-12-15).
+        let elapsed = dt;
         if (tween.delay > 0) {
           tween.delay -= dt;
           if (tween.delay > 0) continue;
-          dt = -tween.delay;
+          elapsed = -tween.delay;
           tween.delay = 0;
         }
-        tween.time = Math.min(tween.duration, tween.time + dt);
+        tween.time = Math.min(tween.duration, tween.time + elapsed);
         const progress = tween.easing(tween.time / tween.duration);
         for (const key of Object.keys(tween.props)) {
           tween.target[key] = tween.from[key] + (tween.props[key] - tween.from[key]) * progress;
