@@ -53,6 +53,7 @@ import {
   drawIroningBoard,
   drawLinePosts,
   drawMangle,
+  drawPatioWall,
   drawSewingMachine,
 } from "./art/laundry.js";
 import { treeView } from "../sim/tree.js";
@@ -1148,8 +1149,6 @@ function drawLaundryRoom(context, scene, state) {
         0.03,
       );
   }
-  // Przejście ze sklepu na podwórko: framuga w ścianie.
-  roundRect(context, yard - 0.12, 0, 0.24, walls + 0.1, 0.05, "#e2cfa7", LINE);
   // Lada: blat i front z desek.
   shadow(context, 2, walls + 0.98, 1.95, 0.08);
   roundRect(context, 0.1, walls + 0.46, 3.8, 0.5, 0.06, "#c98f55", LINE);
@@ -1187,6 +1186,9 @@ function drawLaundryRoom(context, scene, state) {
   context.fillRect(yard, scene.h - 1, scene.w - yard, 1);
   for (let px = yard + 0.3; px < scene.w; px += 0.6) ell(context, px, scene.h - 0.9, 0.34, 0.22, "#7cc576", LINE * 0.6);
   for (const object of scene.objects) if (object.kind === "exit") exitDoor(context, object.x, object.y);
+  // Ściana z drzwiami tarasowymi między sklepem a podwórkiem (2026-12-15) — na wierzchu podłogi, płotka i żywopłotu.
+  const [top, bottom] = scene.patio || [walls + 1, walls + 4];
+  drawPatioWall(context, yard, { top, bottom, h: scene.h });
 }
 
 /** Wnętrze sceny `scene` (dom, szklarnia albo pralnia) — wszystko, co stoi w miejscu; rysowane raz do płótna z pamięci. */

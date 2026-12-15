@@ -624,6 +624,92 @@ export function drawLinePosts(context, x0, x1, y) {
   context.stroke();
 }
 
+/**
+ * Ściana między sklepem a podwórkiem z drzwiami tarasowymi (uwaga właściciela z 2026-12-15), rysowana z góry jak
+ * reszta podłogi: na granicy `x` gruby pas muru (mięta w kafelki jak tylna ściana, ciemniejszy brzeg) od góry tylnej
+ * ściany do rzędu `top − 1` włącznie i od rzędu `bottom` do `h`; w rzędach `top − 1` i `bottom` stałe szyby w białej
+ * ramie, a na nie nasunięte dwa otwarte szklane skrzydła (wystają trochę w przejście, błysk, złoty uchwyt); między nimi
+ * przejście z szyną na podłodze. Po stronie podwórka drewniany taras (deski), w sklepie różowa wycieraczka
+ * z bąbelkiem. (x, top, bottom, h — kafelki; przejście to rzędy top … bottom − 1.)
+ */
+export function drawPatioWall(context, x, { top = 4, bottom = 7, h = 9 } = {}) {
+  const half = 0.22;
+  // Taras: deski od drzwi w stronę podwórka.
+  shadow(context, x + 0.55, bottom + 0.12, 0.5, 0.05);
+  roundRect(context, x + 0.06, top - 0.1, 0.94, bottom - top + 0.2, 0.06, "#e6b77e", LINE);
+  for (let py = top + 0.26; py < bottom - 0.05; py += 0.34)
+    stroke(
+      context,
+      [
+        [x + 0.1, py],
+        [x + 0.96, py],
+      ],
+      "#c98f55",
+      0.03,
+    );
+  // Wycieraczka w sklepie przed drzwiami.
+  roundRect(context, x - 0.9, top + 0.4, 0.62, bottom - top - 0.8, 0.1, "#ff9fb2", LINE);
+  roundRect(context, x - 0.82, top + 0.5, 0.46, bottom - top - 1, 0.07, null, LINE * 0.5);
+  ell(context, x - 0.59, (top + bottom) / 2, 0.13, 0.13, LAUNDRY_COLORS.bubble, LINE * 0.6);
+  shine(context, x - 0.63, (top + bottom) / 2 - 0.05, 0.04, 0.025, -0.6, 0.8);
+  // Szyna drzwi przesuwnych w przejściu.
+  roundRect(context, x - 0.08, top, 0.16, bottom - top, 0.04, "#d5dde6", LINE * 0.6);
+  stroke(
+    context,
+    [
+      [x, top + 0.05],
+      [x, bottom - 0.05],
+    ],
+    "#8a97a6",
+    0.025,
+  );
+  // Mur: mięta w kafelki (co pół kafelka), ciemniejszy brzeg.
+  const wall = (y0, y1) => {
+    roundRect(context, x - half, y0, half * 2, y1 - y0, 0.05, LAUNDRY_COLORS.wall, LINE);
+    context.strokeStyle = shade(LAUNDRY_COLORS.wall, -0.12);
+    context.lineWidth = 0.025;
+    context.beginPath();
+    for (let py = Math.ceil(y0 * 2) / 2 + 0.5; py < y1 - 0.05; py += 0.5) {
+      context.moveTo(x - half + 0.04, py);
+      context.lineTo(x + half - 0.04, py);
+    }
+    context.moveTo(x, y0 + 0.05);
+    context.lineTo(x, y1 - 0.05);
+    context.stroke();
+  };
+  wall(-0.05, top - 1);
+  wall(bottom + 1, h + 0.05);
+  // Stałe szyby (rzędy top − 1 i bottom) i nasunięte na nie otwarte skrzydła.
+  const pane = (y0, y1) => {
+    roundRect(context, x - half, y0, half * 2, y1 - y0, 0.05, "#ffffff", LINE);
+    roundRect(context, x - half + 0.06, y0 + 0.06, half * 2 - 0.12, y1 - y0 - 0.12, 0.03, LAUNDRY_COLORS.glass, 0);
+    for (const at of [0.3, 0.55])
+      stroke(
+        context,
+        [
+          [x - half + 0.09, y0 + (y1 - y0) * at],
+          [x + half - 0.09, y0 + (y1 - y0) * at - 0.16],
+        ],
+        "#ffffff",
+        0.03,
+      );
+  };
+  pane(top - 1, top);
+  pane(bottom, bottom + 1);
+  for (const [y0, y1] of [
+    [top - 0.62, top + 0.38],
+    [bottom - 0.38, bottom + 0.62],
+  ]) {
+    context.save();
+    context.globalAlpha = 0.85;
+    pane(y0, y1);
+    context.restore();
+    roundRect(context, x - half, y0, half * 2, y1 - y0, 0.05, null, LINE);
+  }
+  roundRect(context, x + half - 0.03, top + 0.12, 0.07, 0.18, 0.03, "#f4c542", LINE * 0.6);
+  roundRect(context, x + half - 0.03, bottom - 0.3, 0.07, 0.18, 0.03, "#f4c542", LINE * 0.6);
+}
+
 /** Kółko postępu nad urządzeniem: zielony łuk `share` (0–1) na jasnym kółku. */
 export function progressRing(context, cx, cy, r, share) {
   ell(context, cx, cy, r, r, "#fffaf2", LINE * 0.8);
@@ -1017,8 +1103,8 @@ function scaled(context, scale, draw) {
 
 /**
  * Ikona urządzenia pralni w sklepach (klucz `sprzet:<id>`, PR5) w kafelku 0–1: `pralka-1` … `pralka-4`, `pralki`,
- * `suszarka-1`, `suszarka-2`, `maszyna`, `lada-1`, `lada-2`, `szyld`, `zelazko`, `zelazko-parowe`, `magiel` i sowy-roboty
- * (PR6) `trybik`, `zebatka`, `srubka`.
+ * `suszarka-1`, `suszarka-2`, `maszyna`, `lada-1`, `lada-2`, `szyld`, `zelazko`, `zelazko-parowe`, `magiel`, sowy-roboty
+ * (PR6) `trybik`, `zebatka`, `srubka` i Dłuższy sznurek (2026-12-15) `sznurek-1`, `sznurek-2`.
  * → true, gdy to urządzenie pralni.
  */
 export function paintLaundryGear(context, id) {
@@ -1059,6 +1145,36 @@ export function paintLaundryGear(context, id) {
   }
   if (id === "szyld") {
     drawBubbleSign(context, 0.5, 0.54, 0.3);
+    return true;
+  }
+  // Dłuższy sznurek (2026-12-15): słupki ze sznurkiem i 4 albo 5 rzeczami na nim.
+  if (kind === "sznurek" && Number(level) >= 1) {
+    const pieces = ["koszula", "skarpetki", "recznik", "sukienka", "czapka"].slice(0, 3 + Number(level));
+    scaled(context, 0.92, () => {
+      for (const px of [0.06, 0.94]) {
+        shadow(context, px, 0.9, 0.07, 0.025);
+        roundRect(context, px - 0.035, 0.22, 0.07, 0.68, 0.02, "#b07a47", LINE * 0.7);
+      }
+      for (const [color, width] of [
+        [INK, 0.06],
+        ["#fffaf2", 0.03],
+      ]) {
+        context.strokeStyle = color;
+        context.lineWidth = width;
+        context.beginPath();
+        context.moveTo(0.06, 0.3);
+        context.quadraticCurveTo(0.5, 0.42, 0.94, 0.3);
+        context.stroke();
+      }
+      const size = pieces.length > 4 ? 0.24 : 0.28;
+      pieces.forEach((piece, at) => {
+        const t = (at + 0.5) / pieces.length;
+        const cx = 0.06 + t * 0.88;
+        const rope = 0.3 + 0.24 * t * (1 - t);
+        drawClothing(context, piece, cx, rope + size * 0.57, size);
+        ell(context, cx, rope + 0.01, 0.02, 0.03, "#d9a86c", LINE * 0.4);
+      });
+    });
     return true;
   }
   if (id === "zelazko" || id === "zelazko-parowe") {

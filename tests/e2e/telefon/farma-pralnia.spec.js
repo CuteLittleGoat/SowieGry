@@ -2,12 +2,14 @@
 // między Kuźnią a Placem wędrowców (przed odnowieniem — „Wkrótce otwarcie”), punkt „Pralnia pod Bąbelkiem” na mapie
 // (Sówka staje przed drzwiami pralni), a dłuższa ulica dalej działa: Plac wędrowców i targ w porcie. PR3: list Wujka
 // Romana, odnowienie w Stolarni, wnętrze z ladą, balią i sznurkiem, kosz od lady do wydania („Dalej”), zapłata
-// i płatek przyjaźni, sznurek w deszcz (wyschnie w nocy), muzyka pralni i wyjście na ulicę. PR4: minigra sortowania
+// i płatek przyjaźni, sznurek w deszcz (nie schnie — także w nocy), muzyka pralni i wyjście na ulicę. PR4: minigra sortowania
 // (bez błędu i z błędami), prasowanie przeciągnięciem żelazka, ikonki życzeń i porwana przez wiatr skarpetka. PR5:
 // druga pralka i suszarka z Warsztatu, żelazko parowe z Kuźni, szpulka nici. PR6: sowa-robot Trybik z Warsztatu —
-// nakręcenie stuknięciem w pralni, przenoszenie prania na sznurek, zacięcie i naprawa przyciskiem w arkuszu.
+// nakręcenie stuknięciem w pralni, przenoszenie prania na sznurek, zacięcie i naprawa przyciskiem w arkuszu. Uwagi
+// właściciela z 2026-12-15: ściana z drzwiami tarasowymi, Dłuższy sznurek ze Stolarni, Drugi sznurek z Sowiego Butiku
+// (odbiór z portfela przy wejściu) i deszcz — pranie na sznurku nie schnie, „Dalej: Do suszarki”.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
-const { cloudUrl, uniqueProject } = require("../emulator");
+const { cloudUrl, seedDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -242,13 +244,13 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   const who = before.pralnia.baskets.find((basket) => basket.id === first).who;
   expect(after.friends[who]?.petals || 0).toBeGreaterThan(before.friends[who]?.petals || 0);
 
-  // Drugi kosz w deszcz: na sznurku nie schnie — rano suchy na ladzie.
+  // Drugi kosz w deszcz: na sznurku nie schnie (uwaga właściciela z 2026-12-15) — także w nocy.
   await two.next.click();
   await farm(page, () => window.SowiaFarma.laundryStep(25));
   await farm(page, () => window.SowiaFarma.setWeather("deszcz"));
   await expect(two.next).toHaveText("Dalej: Na sznurek");
   await two.next.click();
-  await expect(two.card.locator(".farma-basket-stage")).toContainText("pada, wyschnie w nocy");
+  await expect(two.card.locator(".farma-basket-stage")).toContainText("pada deszcz, pranie nie schnie");
   await farm(page, () => window.SowiaFarma.laundryStep(120));
   laundry = await farm(page, () => window.SowiaFarma.laundry());
   expect(laundry.baskets[0].stage).toBe("suszenie");
@@ -261,10 +263,14 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   const street = await farm(page, () => window.SowiaFarma.owl());
   expect([street.tx, street.ty]).toEqual([35, 5]);
 
-  // Noc: pranie z deszczu suche na ladzie.
+  // Noc po deszczu: pranie wisi dalej na sznurku (Poranek o tym mówi); w słońcu wysycha.
   await farm(page, () => window.SowiaFarma.sleep());
-  await expect(sheet).toContainText("W nocy wyschło pranie z 1 kosza");
+  await expect(sheet).toContainText("pranie na sznurku w pralni (1 kosz)");
   await farm(page, () => window.SowiaFarma.closeSheet());
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.baskets.find((basket) => basket.id === second).stage).toBe("suszenie");
+  await farm(page, () => window.SowiaFarma.setWeather("slonce"));
+  await farm(page, () => window.SowiaFarma.laundryStep(12));
   laundry = await farm(page, () => window.SowiaFarma.laundry());
   expect(["suche", "gotowe"]).toContain(laundry.baskets.find((basket) => basket.id === second).stage);
   expect(errors).toEqual([]);
@@ -553,5 +559,125 @@ test("Pralnia PR6: sowa-robot Trybik z Warsztatu — nakręcony stuknięciem wie
   saved = await farm(page, () => window.SowiaFarma.state());
   expect(saved.pralnia.robots.trybik).toEqual({ wound: 47, jam: 2 });
   expect(saved.pralnia.machines.sznurek.some((slot) => slot?.basket === second.id)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("Pralnia 2026-12-15: ściana z drzwiami tarasowymi, Dłuższy sznurek ze Stolarni, Drugi sznurek z Sowiego Butiku, w deszcz do suszarki", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  // Drugi sznurek kupiony w Sowim Butiku (dziennik „kupione”) — Farma odbiera go przy wejściu, jeszcze przed pralnią.
+  await seedDoc(project, "sowiegry_wypluffki/portfel", {
+    schemaVersion: 1,
+    saldo: 0,
+    doladowano: 599,
+    wydano: 599,
+    kupione: { "farma:drugi-sznurek": { at: 1, cena: 599 } },
+    zapasy: {},
+  });
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  const live = page.locator("[data-live]");
+  await expect
+    .poll(() => farm(page, () => window.SowiaFarma.state().pralnia?.secondLine), { timeout: 15_000 })
+    .toBe(true);
+  await expect(
+    page.getByText("Z Sowiego Butiku: Drugi sznurek — zawiśnie na podwórku Pralni pod Bąbelkiem"),
+  ).toBeVisible({ timeout: 15_000 });
+
+  // Odnowiona pralnia bez suszarki; Stolarnia Bartka: Dłuższy sznurek — gotowy jutro rano.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(8);
+    F.setDay(43);
+    F.setLevel("pralnia", 1);
+    F.setMoney(20000);
+  });
+  await farm(page, () => window.SowiaFarma.shop("stolarnia"));
+  await expect(sheet).toContainText("Dłuższy sznurek (4 kosze)");
+  const order = sheet.locator('[data-buy="ulepszenie:sznurek"]');
+  await expect(order).toBeEnabled();
+  await order.click();
+  await expect(live).toContainText("Zamówione — gotowe jutro rano!");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet).toContainText("Gotowe: Dłuższy sznurek (4 kosze).");
+  await expect(sheet).toContainText("na sznurku zmieści się 4 kosze");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Pralnia: 22 kafelki, dwa sznurki po 4 miejsca na podwórku, ściana z drzwiami tarasowymi (szyby zajęte).
+  await farm(page, () => window.SowiaFarma.enter("pralnia"));
+  await farm(page, () => window.SowiaFarma.setWeather("deszcz"));
+  const scene = await farm(page, () => window.SowiaFarma.scene());
+  expect([scene.w, scene.lineW, scene.lines, scene.patio, scene.blocked]).toEqual([
+    22,
+    4,
+    2,
+    [4, 7],
+    [
+      [14, 3],
+      [14, 7],
+    ],
+  ]);
+  expect(
+    scene.objects.filter((object) => object.kind === "line").map((object) => [object.id, object.x, object.y, object.w]),
+  ).toEqual([
+    ["sznurek", 16, 4, 4],
+    ["sznurek-2", 16, 6, 4],
+  ]);
+  // Sówka przechodzi drzwiami tarasowymi na podwórko, a na szybie nie staje.
+  await clickTile(page, 15, 5);
+  let owl = await farm(page, () => window.SowiaFarma.owl());
+  expect([owl.tx, owl.ty]).toEqual([15, 5]);
+  await clickTile(page, 14, 3);
+  owl = await farm(page, () => window.SowiaFarma.owl());
+  expect([owl.tx, owl.ty]).not.toEqual([14, 3]);
+  expect(await farm(page, () => window.SowiaFarma.hint())).not.toContain("undefined");
+
+  // Deszcz: kosz do balii i na sznurek — nie schnie; podpowiedź mówi, że poczeka.
+  await farm(page, () => window.SowiaFarma.openLaundry());
+  let laundry = await farm(page, () => window.SowiaFarma.laundry());
+  const [first] = laundry.baskets;
+  const one = await basketCard(sheet, first.id);
+  await one.next.click();
+  await playSort(sheet);
+  await one.next.click();
+  await farm(page, () => window.SowiaFarma.laundryStep(25));
+  await expect(one.next).toHaveText("Dalej: Na sznurek");
+  await one.next.click();
+  await expect(live).toContainText("pada deszcz, więc nie schnie");
+  await expect(one.card.locator(".farma-basket-stage")).toContainText(
+    "Na sznurku — pada deszcz, pranie nie schnie. Poczeka, aż przestanie padać.",
+  );
+  await expect(one.next).toHaveText("Dalej: Czekaj");
+  await farm(page, () => window.SowiaFarma.laundryStep(300));
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.baskets.find((basket) => basket.id === first.id).stage).toBe("suszenie");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  expect(await farm(page, () => window.SowiaFarma.hint())).toContain("pranie na sznurku nie schnie, poczeka");
+
+  // Noc w deszcz: pranie zostaje na sznurku (Poranek), a z suszarką — „Dalej: Do suszarki” i schnie mimo deszczu.
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet).toContainText("pranie na sznurku w pralni (1 kosz)");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.baskets.find((basket) => basket.id === first.id).stage).toBe("suszenie");
+  await farm(page, () => {
+    window.SowiaFarma.setWeather("snieg");
+    window.SowiaFarma.setLevel("suszarka", 1);
+  });
+  await farm(page, () => window.SowiaFarma.openLaundry());
+  await expect(one.next).toHaveText("Dalej: Do suszarki");
+  await expect(one.card.locator(".farma-basket-stage")).toContainText(
+    "sypie śnieg, pranie nie schnie. Przełóż je do suszarki",
+  );
+  await one.next.click();
+  await expect(live).toContainText("Ze sznurka do suszarki: pranie");
+  await farm(page, () => window.SowiaFarma.laundryStep(10));
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(["suche", "gotowe"]).toContain(laundry.baskets.find((basket) => basket.id === first.id).stage);
+  expect(laundry.machines.sznurek.filter(Boolean)).toEqual([]);
   expect(errors).toEqual([]);
 });

@@ -9,8 +9,11 @@
 // `{ trybik: { wound: dzień nakręcenia, jam: 0 | 1 | 2 } }`), gdzie kosz to
 // `{ id: "k12", who, day, due, items: [rzecz…], wants: { iron, scent, mend }, sorted: null|błędy, stage,
 // done: { iron, scent, mend }, big, rainbow }`, a slot maszyny `{ basket: "k12", left: sekundy | null, gust? }` (null —
-// sznurek w deszcz: schnie dopiero w nocy; `gust: true` — wiatr już raz próbował porwać skarpetkę z tego miejsca). Poziomy urządzeń w `state.levels` (data/laundry.js, LAUNDRY_LEVELS),
-// `state.stats.washed` — wydane kosze. Nieznane pola, osoby i rzeczy z nowszej wersji zostają.
+// sznurek w deszcz, burzę i śnieg: nie schnie, czeka na dzień bez opadów; `gust: true` — wiatr już raz próbował porwać
+// skarpetkę z tego miejsca), a `secondLine: true` — Drugi sznurek z Sowiego Butiku (uwaga właściciela z 2026-12-15;
+// miejsca sznurka: najpierw pierwszy sznurek, potem drugi). Poziomy urządzeń w `state.levels` (data/laundry.js,
+// LAUNDRY_LEVELS; `sznurek` — Dłuższy sznurek), `state.stats.washed` — wydane kosze. Nieznane pola, osoby i rzeczy
+// z nowszej wersji zostają.
 import { createRng } from "../../shared/engine/rng.js";
 import { FRIEND_IDS } from "../data/friends.js";
 import {
@@ -23,6 +26,7 @@ import {
   LAUNDRY_HEARTS,
   LAUNDRY_LEVELS,
   LAUNDRY_PETALS,
+  LINE_LENGTHS,
   LINE_SECONDS,
   LINE_SPOTS,
   MEND_ITEMS,
@@ -31,6 +35,7 @@ import {
   ROBOT_IDS,
   ROBOT_JAM,
   SCENTS,
+  SECOND_LINE,
   SOCK,
   WASHERS,
   WISHES,
@@ -66,12 +71,20 @@ export const ironSwipes = (state) => ironOf(state).swipes;
 export const hasSewing = (state) => levelOf(state, "maszyna") > 0;
 /** Ile koszy mieści lada (wszystkie kosze w pralni zajmują ladę). */
 export const counterSpots = (state) => COUNTER_SPOTS[levelOf(state, "lada")];
-/** Sekundy schnięcia na sznurku przy pogodzie `weather` (null — nie schnie, dopiero w nocy). */
+/** Sekundy schnięcia na sznurku przy pogodzie `weather` (null — pada deszcz albo śnieg: pranie na sznurku nie schnie). */
 export const lineSeconds = (weather) => (weather in LINE_SECONDS ? LINE_SECONDS[weather] : LINE_SECONDS.slonce);
+/** Czy dziś pranie na sznurku schnie (nie pada deszcz, nie ma burzy ani śniegu). */
+export const lineDries = (state) => lineSeconds(state.weather?.today) !== null;
+/** Ile miejsc ma jeden sznurek (3, po przedłużeniu w Stolarni 4 i 5). */
+export const lineLength = (state) => LINE_LENGTHS[levelOf(state, "sznurek")];
+/** Ile sznurków wisi na podwórku (1, z Drugim sznurkiem z Sowiego Butiku — 2). */
+export const lineCount = (state) => (state.pralnia?.secondLine === true ? 2 : 1);
+/** Wszystkie miejsca na sznurkach (miejsca 0 … długość − 1 — pierwszy sznurek, dalej drugi). */
+export const lineSpots = (state) => lineLength(state) * lineCount(state);
 
 // ---------- Stan pralni ----------
 
-/** Pusty stan pralni (balia, sznurek z 3 miejscami, bez suszarki). */
+/** Pusty stan pralni (balia, jeden sznurek z 3 miejscami, bez suszarki). */
 export const emptyLaundry = () => ({
   baskets: [],
   machines: { pralka: [null], sznurek: Array(LINE_SPOTS).fill(null), suszarka: [] },
@@ -82,6 +95,7 @@ export const emptyLaundry = () => ({
   today: { day: 0, count: 0, heart: false },
   sock: null,
   robots: {},
+  secondLine: false,
 });
 
 /** Stan pralni w zapisie (stary zapis bez pralni dostaje pusty; liczba miejsc maszyn według poziomów). */
@@ -105,15 +119,15 @@ export function basketPlace(state, id) {
 }
 
 /**
- * Dopasowanie miejsc maszyn do poziomów (po wczytaniu i po ulepszeniu): pralki `washerCount`, sznurek 3, suszarka
- * `dryerSpots`. Kosz z miejsca, którego już nie ma (albo z maszyny bez kosza na liście), wraca: z pralki — na ladę
+ * Dopasowanie miejsc maszyn do poziomów (po wczytaniu i po ulepszeniu): pralki `washerCount`, sznurki `lineSpots`,
+ * suszarka `dryerSpots`. Kosz z miejsca, którego już nie ma (albo z maszyny bez kosza na liście), wraca: z pralki — na ladę
  * przed praniem (mokry zostaje mokry), z suszenia — mokry na ladę. Nic nie ginie.
  */
 export function syncLaundry(state) {
   const laundry = state.pralnia;
   if (!Array.isArray(laundry.baskets)) laundry.baskets = [];
   if (!isObject(laundry.machines)) laundry.machines = {};
-  const sizes = { pralka: washerCount(state), sznurek: LINE_SPOTS, suszarka: dryerSpots(state) };
+  const sizes = { pralka: washerCount(state), sznurek: lineSpots(state), suszarka: dryerSpots(state) };
   const ids = new Set(laundry.baskets.map((basket) => basket.id));
   const placed = new Set();
   for (const [machine, size] of Object.entries(sizes)) {
@@ -193,7 +207,28 @@ export function laundryMorning(state) {
   const rng = createRng(`farma:${state.seed}:${state.day}:pralnia`);
   const who = rng.shuffle(clientsToday(state)).slice(0, morningCount(state));
   for (const id of who) laundry.baskets.push(newBasket(state, rng, id));
-  return who.length ? [{ type: "laundry", count: who.length, who }] : [];
+  const events = who.length ? [{ type: "laundry", count: who.length, who }] : [];
+  // Pranie, które w deszcz albo śnieg zostało na noc na sznurku: dziś bez opadów — schnie od rana; dalej pada — wisi.
+  const hanging = laundry.machines.sznurek.filter(Boolean).length;
+  if (hanging)
+    events.push({
+      type: "laundryLine",
+      count: hanging,
+      dries: resumeLine(state),
+      weather: state.weather?.today || null,
+    });
+  return events;
+}
+
+/**
+ * Sznurek w dzień bez opadów: miejsca czekające na pogodę (`left: null`) dostają sekundy schnięcia tej pogody.
+ * → czy dziś pranie na sznurku schnie.
+ */
+export function resumeLine(state) {
+  const seconds = lineSeconds(state.weather?.today);
+  if (seconds === null || !isObject(state.pralnia)) return seconds !== null;
+  for (const slot of state.pralnia.machines?.sznurek || []) if (slot && slot.left === null) slot.left = seconds;
+  return true;
 }
 
 // ---------- Kroki kosza ----------
@@ -217,13 +252,14 @@ function refreshDry(state, basket) {
 }
 
 /**
- * Następny krok kosza (przycisk „Dalej”): "sort" | "wash" | "hang" | "wait" | "iron" | "mend" | "deliver".
- * "wait" — kosz w pralce, na sznurku albo w suszarce.
+ * Następny krok kosza (przycisk „Dalej”): "sort" | "wash" | "hang" | "move" | "wait" | "iron" | "mend" | "deliver".
+ * "wait" — kosz w pralce, na sznurku albo w suszarce; "move" — mokre pranie na sznurku w deszcz, a suszarka wolna.
  */
 export function nextStep(state, basket) {
   if (!basket) return null;
   if (basket.stage === "lada") return basket.sorted === null ? "sort" : "wash";
   if (basket.stage === "mokre") return "hang";
+  if (basket.stage === "suszenie" && lineWaiting(state, basket.id) && dryerFree(state)) return "move";
   if (["pranie", "suszenie"].includes(basket.stage)) return "wait";
   // PR4: porwana skarpetka — kosz czeka z wydaniem, aż Sówka ją złapie na podwórku (życzenia da się spełnić).
   return pendingWishes(state, basket)[0] || (sockOf(state)?.basket === basket.id ? "sock" : "deliver");
@@ -276,13 +312,15 @@ export function washBasket(state, id, { scent = true } = {}) {
 
 /**
  * Mokre pranie na sznurek (`where` "sznurek") albo do suszarki ("suszarka"); zwalnia pralkę. Sznurek w deszcz, burzę
- * i śnieg — pranie wisi do nocy. → { ok, slot, seconds } albo { ok: false, reason }.
+ * i śnieg — pranie wisi mokre (`seconds: null`), aż przestanie padać. Pranie ze sznurka można też przełożyć do wolnej
+ * suszarki (uwaga właściciela z 2026-12-15 — np. gdy pada). → { ok, slot, seconds, from } albo { ok: false, reason }.
  */
 export function hangBasket(state, id, where = "sznurek") {
   const laundry = laundryOf(state);
   const basket = basketById(state, id);
   if (!basket) return { ok: false, reason: "nieznany-kosz" };
-  if (basket.stage !== "mokre") return { ok: false, reason: "nie-mokre" };
+  const fromLine = basket.stage === "suszenie" && where === "suszarka" && basketPlace(state, id)?.machine === "sznurek";
+  if (basket.stage !== "mokre" && !fromLine) return { ok: false, reason: "nie-mokre" };
   if (!["sznurek", "suszarka"].includes(where)) return { ok: false, reason: "nieznane-miejsce" };
   if (where === "suszarka" && !dryerSpots(state)) return { ok: false, reason: "brak-suszarki" };
   const slot = laundry.machines[where].findIndex((entry) => !entry);
@@ -292,8 +330,15 @@ export function hangBasket(state, id, where = "sznurek") {
   const seconds = where === "suszarka" ? dryerOf(state).seconds : lineSeconds(state.weather?.today);
   basket.stage = "suszenie";
   laundry.machines[where][slot] = { basket: id, left: seconds };
-  return { ok: true, slot, seconds };
+  return { ok: true, slot, seconds, from: place?.machine || null };
 }
+
+/** Czy kosz `id` wisi na sznurku, który dziś nie schnie (deszcz, burza, śnieg). */
+export const lineWaiting = (state, id) => !lineDries(state) && basketPlace(state, id)?.machine === "sznurek";
+
+/** Czy w suszarce jest wolne miejsce. */
+export const dryerFree = (state) =>
+  dryerSpots(state) > 0 && (state.pralnia?.machines?.suszarka || []).slice(0, dryerSpots(state)).some((slot) => !slot);
 
 /** Prasowanie (wynik minigry albo magiel): życzenie spełnione. → { ok } albo { ok: false, reason }. */
 export function ironBasket(state, id) {
@@ -341,9 +386,11 @@ export function laundryTick(state, seconds) {
     }
   }
   const weather = state.weather?.today;
+  // Sznurek w deszcz, burzę i śnieg nie schnie (licznik stoi); bez opadów miejsca czekające na pogodę ruszają.
+  const lineDry = resumeLine(state);
   for (const machine of ["sznurek", "suszarka"]) {
     laundry.machines[machine].forEach((slot, index) => {
-      if (!slot || slot.left === null) return;
+      if (!slot || slot.left === null || (machine === "sznurek" && !lineDry)) return;
       slot.left = Math.max(0, (Number(slot.left) || 0) - step);
       // PR4: wiatr porywa skarpetkę z prania na sznurku, gdy przeschnie do połowy (raz na miejsce, z ziarnem).
       if (machine === "sznurek" && weather === "wiatr" && !slot.gust) {
@@ -368,18 +415,25 @@ export function laundryTick(state, seconds) {
   return events;
 }
 
-/** Noc: wszystko, co w toku (w pralce, mokre, na sznurku, w suszarce), jest rano suche na ladzie. → ile koszy. */
+/**
+ * Noc: wszystko, co w toku (w pralce, mokre, na sznurku, w suszarce), jest rano suche na ladzie — oprócz prania na
+ * sznurku w dzień deszczu, burzy albo śniegu: to wisi dalej mokre (uwaga właściciela z 2026-12-15) i schnie dopiero
+ * w dzień bez opadów (albo w suszarce). → ile koszy wyschło.
+ */
 export function laundryNight(state) {
   if (!isObject(state.pralnia)) return 0;
   const laundry = laundryOf(state);
+  const wet = lineDries(state) ? [] : laundry.machines.sznurek.map((slot) => (slot ? { ...slot, left: null } : null));
+  const staying = new Set(wet.filter(Boolean).map((slot) => slot.basket));
   let finished = 0;
   for (const basket of laundry.baskets) {
-    if (!["pranie", "mokre", "suszenie"].includes(basket.stage)) continue;
+    if (!["pranie", "mokre", "suszenie"].includes(basket.stage) || staying.has(basket.id)) continue;
     basket.stage = "suche";
     refreshDry(state, basket);
     finished += 1;
   }
   for (const machine of MACHINES) laundry.machines[machine] = laundry.machines[machine].map(() => null);
+  if (wet.length) laundry.machines.sznurek = wet;
   // PR4: porwana skarpetka wraca w nocy do swojego kosza (nic nie ginie).
   laundry.sock = null;
   return finished;
@@ -497,6 +551,13 @@ export function robotsWork(state) {
       const where = robotDryPlace(state);
       if (!where || !hangBasket(state, basket.id, where).ok) break;
       events.push({ type: "robot", robot: "trybik", id: basket.id, action: where });
+    }
+  // Trybik — w deszcz i śnieg zdejmuje mokre pranie ze sznurka do wolnej suszarki.
+  const rained = lineDries(state) ? [] : (machines.sznurek || []).filter(Boolean).map((slot) => slot.basket);
+  if (rained.length && dryerFree(state) && robotReady(state, "trybik", events))
+    for (const id of rained) {
+      if (!dryerFree(state) || !hangBasket(state, id, "suszarka").ok) break;
+      events.push({ type: "robot", robot: "trybik", id, action: "zdjal" });
     }
   // Zębatka — prasowanie suchych koszy.
   const creased = laundry.baskets.filter(
@@ -669,7 +730,24 @@ export function normalizeLaundry(input) {
     // PR6: sowy-roboty — dzień nakręcenia i zacięcie (0 — jeszcze nie losowane, 1 — zacięty, 2 — pracuje bez
     // zacięcia); nieznane roboty z nowszej wersji zostają.
     robots: normalizeRobots(raw.robots),
+    // Drugi sznurek z Sowiego Butiku (2026-12-15) — raz odebrany zostaje.
+    secondLine: raw.secondLine === true,
   };
+}
+
+// ---------- Drugi sznurek z Sowiego Butiku ----------
+
+/**
+ * Odbiór Drugiego sznurka z dziennika `kupione` portfela (`ids` — kupione rzeczy; dziennik jest „na zawsze”, więc
+ * odbiór można powtarzać): gdy jest na liście, a farma go jeszcze nie ma — zawiśnie na podwórku pralni. → czy dopisany.
+ */
+export function claimButikLine(state, ids) {
+  if (!(ids || []).includes(SECOND_LINE)) return false;
+  const laundry = laundryOf(state);
+  if (laundry.secondLine === true) return false;
+  laundry.secondLine = true;
+  syncLaundry(state);
+  return true;
 }
 
 function normalizeRobots(input) {

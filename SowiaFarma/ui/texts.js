@@ -4,7 +4,7 @@
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
 import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
-import { ROBOTS, ROBOT_IDS } from "../data/laundry.js";
+import { LINE_LENGTHS, ROBOTS, ROBOT_IDS } from "../data/laundry.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { DECOR, DECOR_PLACES, SCARECROWS, itemInfo, sprinklerCells } from "../data/items.js";
 import { letterById } from "../data/letters.js";
@@ -16,7 +16,7 @@ import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
-import { robotState } from "../sim/laundry.js";
+import { dryerFree, lineDries, robotState } from "../sim/laundry.js";
 import { upcomingFor, visitFor } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
 
@@ -381,6 +381,12 @@ export function morningLines(events) {
           icon: "laundry",
           text: "Szyld z bąbelkiem wisi nad drzwiami pralni — rano przyjdzie o 1 kosz więcej.",
         });
+      // 2026-12-15: Dłuższy sznurek — więcej miejsc na podwórku pralni.
+      if (event.id === "sznurek")
+        lines.push({
+          icon: "laundry",
+          text: `Bartek przesunął słupek na podwórku pralni — na sznurku zmieści się ${lineText(LINE_LENGTHS[event.level] || LINE_LENGTHS.at(-1))}.`,
+        });
     } else if (event.type === "compost") {
       lines.push({ icon: "compost", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
     } else if (event.type === "unlocked") {
@@ -406,6 +412,15 @@ export function morningLines(events) {
       lines.push({
         icon: "laundry",
         text: `W nocy wyschło pranie z ${event.count} ${plural(event.count, ["kosza", "koszy", "koszy"])} — czeka na ladzie w pralni.`,
+      });
+    } else if (event.type === "laundryLine") {
+      // 2026-12-15: pranie, które w deszcz albo śnieg zostało na sznurku na noc.
+      const baskets = `${event.count} ${plural(event.count, ["kosz", "kosze", "koszy"])}`;
+      lines.push({
+        icon: "laundry",
+        text: event.dries
+          ? `Przestało padać — mokre pranie na sznurku w pralni (${baskets}) schnie od rana.`
+          : `Mokre pranie na sznurku w pralni (${baskets}) — ${fallText(event.weather)}, więc nie schnie. Suszarka wysuszy je w każdą pogodę.`,
       });
     } else if (event.type === "letter") {
       const letter = letterById(event.id);
@@ -503,6 +518,13 @@ export function deviceText(key) {
   return itemInfo(key).name;
 }
 
+/** „4 kosze”, „5 koszy” — miejsca na sznurku. */
+const lineText = (count) => `${count} ${plural(count, ["kosz", "kosze", "koszy"])}`;
+
+/** Opad dnia dla pralni (2026-12-15): „pada deszcz”, „jest burza”, „sypie śnieg”. */
+export const fallText = (weather) =>
+  weather === "snieg" ? "sypie śnieg" : weather === "burza" ? "jest burza" : "pada deszcz";
+
 /** Jednolinijkowa podpowiedź nad paskiem (samouczek „w locie” — pełny samouczek w listach wujka, etap F8). */
 export function hintFor(state, { seed = null, place = "farma" } = {}) {
   // Wnętrza (etap F4): podpowiedź o tym, co się tu robi.
@@ -529,6 +551,12 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     }
     if (baskets.some((basket) => basket.stage === "gotowe"))
       return "Kosz gotowy! Stuknij ladę i „Dalej: Wydaj” — klient zapłaci od razu.";
+    // 2026-12-15: w deszcz i śnieg pranie na sznurku nie schnie.
+    const onLine = (state.pralnia?.machines?.sznurek || []).some(Boolean);
+    if (onLine && !lineDries(state))
+      return dryerFree(state)
+        ? `Na dworze ${fallText(state.weather?.today)} — pranie na sznurku nie schnie. Stuknij ladę i „Dalej: Do suszarki”.`
+        : `Na dworze ${fallText(state.weather?.today)} — pranie na sznurku nie schnie, poczeka, aż przestanie padać.`;
     if (baskets.some((basket) => basket.stage === "mokre"))
       return "Pranie uprane — stuknij ladę i powieś je na sznurku na podwórku.";
     if (!baskets.length) return "Lada pusta — mieszkańcy przyniosą kosze z praniem jutro rano. Drzwi na dole — ulica.";

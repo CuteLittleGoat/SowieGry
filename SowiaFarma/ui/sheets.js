@@ -175,6 +175,8 @@ const LAUNDRY_GEAR_PICS = Object.freeze({
   maszyna: () => "maszyna",
   lada: (level) => `lada-${level}`,
   szyld: () => "szyld",
+  // Dłuższy sznurek (2026-12-15): 4 albo 5 rzeczy na sznurku.
+  sznurek: (level) => `sznurek-${level}`,
   // Sowy-roboty (PR6) — robot przy pracy.
   trybik: () => "trybik",
   zebatka: () => "zebatka",

@@ -73,6 +73,8 @@ export function spotAt(scene, state, x, y) {
   }
   // Wnętrza: tylna ściana (rzędy 0 … walls − 1) i przednia ściana (ostatni rząd).
   if (scene.walls !== undefined && (y < scene.walls || y === scene.h - 1)) return { kind: "wall" };
+  // Pralnia (2026-12-15): ściana z drzwiami tarasowymi między sklepem a podwórkiem — kafelki pod ścianą.
+  if ((scene.blocked || []).some(([bx, by]) => bx === x && by === y)) return { kind: "wall" };
   for (const pool of scene.water || [])
     if (x >= pool.x && x < pool.x + pool.w && y >= pool.y && y < pool.y + pool.h) return { kind: "wall" };
   if (

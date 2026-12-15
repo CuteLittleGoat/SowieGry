@@ -855,7 +855,8 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   z bąbelkami.
 - **W środku:** po lewej **lada** z koszami, pod ścianą **balia z tarką** (z ulepszeniami — pralki i suszarka), na
   środku **deska do prasowania** (z maglem — magiel) i maszyna do szycia, gdy ją kupisz, a za przejściem po prawej —
-  **podwórko ze sznurkiem** na pranie (3 miejsca).
+  **podwórko ze sznurkiem** na pranie (3 kosze). Budynek od podwórka oddziela **ściana z drzwiami tarasowymi** —
+  szklane skrzydła są rozsunięte, Sówka przechodzi przez nie po wycieraczce na drewniany taras, a dalej na trawę.
 - **Kosze:** co rano mieszkańcy i wędrowni goście przynoszą **kosze z praniem** — 2 kosze (przy Randze 3 i 5 po
   jednym więcej, z szyldem z bąbelkiem — jeszcze jeden), ale tylko na wolne miejsca lady (mieści 4 kosze, większa — 6 albo 8). W koszu jest 4–8 rzeczy (koszule, ręczniki, skarpetki, obrusy,
   czapki, sukienki…), każdy ma **termin** (na dziś, na jutro, za 2–3 dni) i czasem **życzenie**: prasowanie albo
@@ -871,8 +872,11 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
      pralni”); w balii i w każdej pralce mieści się jeden kosz naraz. Jeśli klient chce zapachu, do wody idzie jeden
      kwiat.
   3. **Na sznurek** — pranie schnie **10 sekund** w słońce, upał i wiatr, **16 sekund**, gdy jest pochmurno albo
-     po tęczy, **25 sekund** we mgle. W **deszcz, burzę i śnieg** wisi mokre do nocy — rano jest suche. Z suszarką
-     przycisk mówi **„Do suszarki”** — suszarka suszy w każdą pogodę (gdy jest zajęta, pranie idzie na sznurek).
+     po tęczy, **25 sekund** we mgle. W **deszcz, burzę i śnieg** pranie na sznurku **nie schnie** — ani w dzień, ani
+     w nocy (na podwórku widać padające krople albo płatki śniegu, a nad praniem kropelkę). Poczeka mokre do
+     pierwszego suchego dnia i wtedy wyschnie od rana. Z suszarką przycisk mówi **„Do suszarki”** — suszarka suszy
+     w każdą pogodę (gdy jest zajęta, pranie idzie na sznurek). Gdy zacznie padać, a pranie już wisi, przycisk
+     mówi **„Do suszarki”** — Sówka zdejmie je ze sznurka i włoży do wolnej suszarki.
   4. **Prasuj** — tylko gdy klient o to prosił: na desce leży rzecz z zagnieceniami (falkami). Przeciągnij palcem
      żelazko po każdej falce — znika po **dwóch** przejściach (stuknięcie też się liczy; parowym żelazkiem — po
      jednym, magiel prasuje sam). Nie da się przegrać.
@@ -885,7 +889,9 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 - Przy koszu widać, czego klient sobie życzy: **żelazko** — prasowanie, **kwiatek** — zapach, **igła z nitką** —
   cerowanie (spełnione — z zielonym ptaszkiem).
 - Pranie i suszenie trwają także wtedy, gdy Sówka wyjdzie z pralni (dymek powie, że pranie jest uprane albo suche);
-  w pauzie czas stoi. Co zostanie na noc w balii albo na sznurku, rano jest suche — Poranek o tym przypomni.
+  w pauzie czas stoi. Co zostanie na noc w balii, w pralce, w suszarce albo na sznurku, rano jest gotowe — Poranek o
+  tym przypomni. Wyjątek: gdy tego dnia padał deszcz albo śnieg, pranie na sznurku zostaje mokre — Poranek powie,
+  czy przestało padać (schnie od rana), czy wciąż pada (czeka albo do suszarki).
 - **Gwiazdki:** ★ za każdy kosz, ★ za sortowanie bez błędu, ★ za spełnione życzenia (widać je przy koszu po
   posortowaniu). **Zapłata:** więcej rzeczy i więcej gwiazdek — więcej Dziupaków; każde spełnione życzenie dokłada,
   za ★★★ na czas jest napiwek, a po terminie klient płaci mniej (ale kosz da się wydać). Kosz oddany na czas to
@@ -900,15 +906,20 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
     klienci proszą wtedy czasem o cerowanie). Rudy z kopalni muszą być w plecaku.
   - **Stolarnia Puchacza:** **Większa lada** (3000; 6 koszy — dwa stoją na półce nad ladą) → **Lada z półkami**
     (9000; 8 koszy). **Szyld z bąbelkiem** (7000 + 15 dowolnych kwiatów) — wielki bąbel przy nazwie pralni na ulicy;
-    rano przychodzi o **1 kosz więcej**.
+    rano przychodzi o **1 kosz więcej**. **Dłuższy sznurek** (2500; na sznurku schnie 4 kosze) → **Najdłuższy
+    sznurek** (6000; 5 koszy) — Bartek przesuwa słupek dalej na podwórku.
   - **Kuźnia Kozy Bogny** (grupa „Do pralni”): **Żelazko parowe** (3500 + 10 rud miedzi; każda falka znika po jednym
     przejściu) → **Magiel** (16 000 + 10 rud srebra; prasuje sam, bez przeciągania). Bogna bierze rudę z plecaka i ze
     skrzyni w domu.
   - **Przytulne Gniazdko** (grupa „Do pralni”): **Szpulka nici** — 20 Dziupaków, do cerowania.
+  - **Sowi Butik** (za Wypluffki): **Drugi sznurek na pranie** (599 Wypluffek) — drugi sznurek na podwórku pralni,
+    tak samo długi jak pierwszy (z Dłuższym sznurkiem rośnie razem z nim), więc schnie na nim drugie tyle prania.
+    Kupiony zostaje na zawsze; gdy kupisz go przed odnowieniem pralni, zawiśnie, gdy Bartek ją odnowi.
 - **Sowy-roboty** — małe blaszane sówki z kluczykiem na plecach, które buduje Pójdźka Pola w **Warsztacie** (po
   odnowieniu pralni; gotowe następnego ranka, ruda z kopalni w plecaku):
   - **Trybik** (miętowy; 8000 + 10 rud miedzi) — przenosi uprane pranie z pralki do suszarki, a bez niej na sznurek
-    (w deszcz bez suszarki czeka w pralce).
+    (w deszcz bez suszarki czeka w pralce). Gdy zacznie padać, a w suszarce jest miejsce, zdejmuje mokre pranie ze
+    sznurka i wkłada je do suszarki.
   - **Zębatka** (różowa; 12 000 + 10 rud srebra) — prasuje za Sówkę kosze, których klient chce wyprasowane.
   - **Śrubka** (lawendowa; 18 000 + 10 rud złota) — sortuje kosze z lady bez błędu (★ za sortowanie) i wkłada je do
     wolnych pralek (kwiat na zapach weźmie, gdy jest w plecaku albo skrzyni).
@@ -1004,6 +1015,10 @@ daje przewagi w walce.
 spania ze złotymi liśćmi, Dom z dachem-grzybkiem, Fontanna z sówką, Skrzynka na listy — sówka, Tęczowy płotek,
 Girlanda świateł, Tapeta-galaktyka i Tęczowy dywan. Przy następnym wejściu do Farmy gra pokaże „Z Sowiego Butiku:
 Nowa ozdoba: …”, a ozdobę ustawisz w **Przytulnym Gniazdku** w Sowiogrodzie. To tylko wygląd — nie daje przewagi.
+
+**Drugi sznurek na pranie** (od 15 grudnia 2026). Kupuje się go raz (599 Wypluffek). Przy następnym wejściu do Farmy
+gra pokaże „Z Sowiego Butiku: Drugi sznurek wisi na podwórku Pralni pod Bąbelkiem — zmieści drugie tyle prania.”
+(albo, gdy pralnia nie jest jeszcze odnowiona, że zawiśnie, gdy Bartek ją odnowi). Więcej w rozdziale o pralni.
 
 **Roślina premium.** W Sowim Butiku są też **nasiona Kalafiora** — tylko za Wypluffki (w Kozim Sklepiku ich nie
 ma), po **10 nasion** na zakup, a zakup można powtarzać. **Kalafior** rośnie **o każdej porze roku** (na polu też zimą),

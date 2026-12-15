@@ -1,16 +1,18 @@
 // Sowia Farma — Pralnia pod Bąbelkiem w każdej klatce (etap 4, PR3 — Analiza 10, rozdz. 7.2): to, co zmienia się
 // z zapisem i z czasem — kosze na ladzie (rzeczy na wierzchu, karteczka z terminem, złożone pranie ze znaczkiem
 // „gotowe”), balia albo pralki (piana i bańki w trakcie prania, kółko postępu, mokre pranie ze znaczkiem „gotowe”) i
-// pranie na sznurku (kołysze się; kółko postępu, w deszcz kropelka — wyschnie w nocy), porwana skarpetka (PR4)
-// i suszarka z praniem w środku (PR5), sowy-roboty (PR6). Nieruchome tło pralni rysuje
+// pranie na sznurkach (kołysze się; kółko postępu, w deszcz i śnieg kropelka — nie schnie, aż przestanie padać),
+// porwana skarpetka (PR4), suszarka z praniem w środku (PR5), sowy-roboty (PR6) i deszcz albo śnieg nad podwórkiem
+// (uwaga właściciela z 2026-12-15). Nieruchome tło pralni rysuje
 // render/interior.js (`drawLaundryRoom`) do płótna z pamięci. Jednostki świata: 1 = kafelek.
-import { LINE_X, WASHER_X, counterSpot } from "../data/scenes.js";
+import { WASHER_X, counterSpot } from "../data/scenes.js";
 import { ROBOTS } from "../data/laundry.js";
 import {
   basketPlace,
   dryerOf,
   hasRobot,
   laundryOf,
+  lineDries,
   lineSeconds,
   robotState,
   robotsBusy,
@@ -27,7 +29,7 @@ import {
   progressRing,
   readyBadge,
 } from "./art/laundry.js";
-import { ell, LINE, shadow, star } from "./art/kit.js";
+import { ell, LINE, shadow, star, stroke } from "./art/kit.js";
 
 // Karteczka kosza: na czas — zielona, ostatni dzień — żółta, po terminie — różowa.
 const TAG = Object.freeze({ czas: "#c8f0c0", dzis: "#fff1a8", po: "#ffc2d1" });
@@ -35,13 +37,55 @@ const TAG = Object.freeze({ czas: "#c8f0c0", dzis: "#fff1a8", po: "#ffc2d1" });
 /** Kolor karteczki kosza dnia `day`. */
 export const basketTag = (basket, day) => (day > basket.due ? TAG.po : day === basket.due ? TAG.dzis : TAG.czas);
 
-/** Czy w pralni coś się rusza (pranie, suszenie albo znaczki „gotowe”) — wtedy gra rysuje ją kilka razy na sekundę. */
+// Opady nad podwórkiem pralni (2026-12-15): pogoda dnia → "deszcz" (kreski) albo "snieg" (płatki).
+const FALL = Object.freeze({ deszcz: "deszcz", burza: "deszcz", snieg: "snieg" });
+
+/** Liczba 0–1 z (i, k) — stałe miejsca kropli i płatków (bez losowania w klatce). */
+const spread = (index, salt) => {
+  const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+/**
+ * Deszcz (ukośne kreski) albo śnieg (białe płatki z konturem) nad podwórkiem pralni `scene` w chwili `time` (0 — bez
+ * ruchu, krople w stałych miejscach). Inna pogoda — nic.
+ */
+export function drawYardFall(context, scene, weather, time = 0) {
+  const fall = FALL[weather];
+  if (!fall) return;
+  const x0 = scene.yard + 0.15;
+  const width = scene.w - scene.yard - 0.3;
+  const height = scene.h - 1;
+  const snow = fall === "snieg";
+  const count = snow ? 26 : 34;
+  for (let index = 0; index < count; index += 1) {
+    const speed = snow ? 0.55 + spread(index, 3) * 0.3 : 3.2 + spread(index, 3) * 1.2;
+    const y = (spread(index, 2) * height + time * speed) % height;
+    const sway = snow && time ? Math.sin(time * 1.6 + index) * 0.12 : 0;
+    const x = x0 + ((spread(index, 1) * width - (snow ? 0 : y * 0.12) + width) % width) + sway;
+    if (snow) ell(context, x, y, 0.05, 0.05, "#ffffff", LINE * 0.4);
+    else
+      stroke(
+        context,
+        [
+          [x, y],
+          [x - 0.05, y + 0.3],
+        ],
+        "rgba(127, 208, 240, 0.85)",
+        0.03,
+      );
+  }
+}
+
+/** Czy w pralni coś się rusza (pranie, suszenie, znaczki „gotowe”, opady nad podwórkiem) — wtedy gra rysuje ją kilka
+ * razy na sekundę. */
 export function laundryAnimated(state) {
   const laundry = state.pralnia;
   if (!laundry?.machines) return false;
   const busy = Object.values(laundry.machines).some((slots) => (slots || []).some(Boolean));
   return (
     busy ||
+    Boolean(FALL[state.weather?.today]) ||
     Boolean(sockOf(state)) ||
     robotsBusy(state) ||
     (laundry.baskets || []).some((basket) => basket.stage === "gotowe")
@@ -77,20 +121,26 @@ export function drawLaundryActors(context, scene, state, time = 0) {
       readyBadge(context, x + 0.5, scene.walls - 1.45, time);
     }
   });
-  // Pranie na sznurku (do 3 rzeczy kosza na miejscu, kołysze się na wietrze).
+  // Pranie na sznurkach (2 rzeczy kosza na miejscu, kołysze się na wietrze): miejsca 0 … długość − 1 — pierwszy
+  // sznurek, dalej drugi. W deszcz i śnieg nad praniem kropelka (nie schnie), inaczej kółko postępu.
   const seconds = lineSeconds(state.weather?.today);
+  const dries = lineDries(state);
+  const lines = scene.objects.filter((object) => object.kind === "line");
+  const length = lines[0]?.w || 3;
   laundry.machines.sznurek.forEach((slot, index) => {
     if (!slot) return;
     const basket = laundry.baskets.find((entry) => entry.id === slot.basket);
-    if (!basket) return;
-    const cx = LINE_X + index + 0.5;
-    const rope = 4.12 + 0.06 * Math.sin(((index + 0.5) / 3) * Math.PI);
-    basket.items.slice(0, 2).forEach((id, at) => {
-      const swing = time ? Math.sin(time * 2.2 + index + at) * 0.08 : 0;
-      drawClothing(context, id, cx + (at - 0.5) * 0.42, rope + 0.24, 0.42, { angle: swing, wet: slot.left !== 0 });
-      ell(context, cx + (at - 0.5) * 0.42, rope + 0.02, 0.035, 0.05, "#d9a86c", LINE * 0.5);
+    const line = lines.find((object) => object.line === Math.floor(index / length));
+    if (!basket || !line) return;
+    const at = index % length;
+    const cx = line.x + at + 0.5;
+    const rope = line.y + 0.12 + 0.06 * Math.sin(((at + 0.5) / length) * Math.PI);
+    basket.items.slice(0, 2).forEach((id, piece) => {
+      const swing = time ? Math.sin(time * 2.2 + index + piece) * 0.08 : 0;
+      drawClothing(context, id, cx + (piece - 0.5) * 0.42, rope + 0.24, 0.42, { angle: swing, wet: slot.left !== 0 });
+      ell(context, cx + (piece - 0.5) * 0.42, rope + 0.02, 0.035, 0.05, "#d9a86c", LINE * 0.5);
     });
-    if (slot.left === null) ell(context, cx, rope - 0.42, 0.08, 0.11, "#7fd0f0", LINE * 0.7);
+    if (slot.left === null || !dries) ell(context, cx, rope - 0.42, 0.08, 0.11, "#7fd0f0", LINE * 0.7);
     else if (seconds) progressRing(context, cx, rope - 0.42, 0.18, 1 - slot.left / seconds);
   });
   // Porwana skarpetka (PR4) na trawie podwórka — kołysze się na wietrze, obok migają gwiazdki (stuknij — wraca).
@@ -128,4 +178,6 @@ export function drawLaundryActors(context, scene, state, time = 0) {
         );
     });
   }
+  // Deszcz albo śnieg nad podwórkiem (2026-12-15) — na wierzchu prania i słupków.
+  drawYardFall(context, scene, state.weather?.today, time);
 }

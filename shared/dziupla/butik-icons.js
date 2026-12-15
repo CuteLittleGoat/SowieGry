@@ -590,6 +590,16 @@ const ITEMS = {
     ${owlHead(20, 16, 30)}
     <rect x="13" y="24.4" width="14" height="4" rx="2" fill="${C.ink}" ${line(1.4)}/>
     <path d="M15 24.6 L18.6 20.4 L26 20.8 L25 24.6 Z" fill="#fff" ${line(1.2)}/>${heart(21.6, 22.6, 1.2, C.pink, 0.8)}`,
+  // Drugi sznurek do pralni (2026-12-15): dwa sznurki między słupkami, na każdym pranie, złota „2” na tabliczce.
+  "farma:drugi-sznurek": `<g fill="${C.wood}" ${line(1.8)}><rect x="3" y="7" width="3.6" height="30" rx="1.4"/><rect x="33.4" y="7" width="3.6" height="30" rx="1.4"/></g>
+    <path d="M6.6 11 Q20 15.6 33.4 11 M6.6 23 Q20 27.6 33.4 23" fill="none" ${line(2.6)}/><path d="M6.6 11 Q20 15.6 33.4 11 M6.6 23 Q20 27.6 33.4 23" fill="none" stroke="#fff" stroke-width="1.2"/>
+    <path d="M10 12.6 L13 12 L16.4 13.2 L17.6 16 L15.6 16.6 L15.6 21 L10.6 21 L10.6 16.4 L8.6 15.6 Z" fill="${C.pinkL}" ${line(1.4)}/>
+    <path d="M21.4 13.8 H27 V18.4 Q27 20.4 25 20.4 H23.4 Q21.4 20.4 21.4 18.4 Z" fill="${C.sky}" ${line(1.4)}/>
+    <path d="M11.6 25 H17.4 V31.6 H11.6 Z" fill="${C.cream}" ${line(1.4)}/><path d="M11.6 27.6 H17.4" stroke="${C.rose}" stroke-width="1.2"/>
+    <path d="M22 25.8 L27.6 25.6 L27.2 29.4 L29.4 32 L26.6 33 L24.6 30.6 L22.4 30.6 Z" fill="${C.greenL}" ${line(1.4)}/>
+    <g fill="${C.woodD}"><circle cx="12.4" cy="12.6" r="1"/><circle cx="24.2" cy="14" r="1"/><circle cx="14.4" cy="25.4" r="1"/><circle cx="24.8" cy="26" r="1"/></g>
+    <circle cx="32" cy="34.2" r="4.6" fill="${C.gold}" ${line(1.6)}/><path d="M30.2 32.6 Q30.6 30.8 32.2 30.8 Q34 30.9 33.8 32.6 Q33.6 33.8 30.4 36.6 H34.2" fill="none" ${line(1.4)}/>
+    ${shine(10.2, 8.6, 1.4, 0.7, -20)}`,
   "farma:plot-teczowy": `<rect x="1.6" y="15" width="36.8" height="4.4" rx="1.6" fill="${C.wood}" ${line(1.8)}/>
     <rect x="1.6" y="26.4" width="36.8" height="4.4" rx="1.6" fill="${C.wood}" ${line(1.8)}/>
     ${[C.red, C.orange, C.gold, C.green, C.blue, C.violet]

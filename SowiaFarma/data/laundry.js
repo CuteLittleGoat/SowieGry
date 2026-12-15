@@ -98,8 +98,14 @@ export const WASHERS = Object.freeze([
 ]);
 // Druga i Trzecia pralka (`levels.pralki` 0–2) — tyle koszy pierze się naraz.
 export const EXTRA_WASHERS = 2;
-// Sznurek na podwórku: 3 miejsca, czas zależy od pogody dnia; w deszcz, burzę i śnieg nie schnie (dopiero w nocy).
+// Sznurek na podwórku: 3 miejsca (po przedłużeniu w Stolarni 4 i 5 — LINE_LENGTHS, `levels.sznurek`), czas zależy od
+// pogody dnia. W deszcz, burzę i śnieg pranie na sznurku nie schnie wcale — ani w dzień, ani w nocy (uwaga właściciela
+// z 2026-12-15); wisi mokre do pierwszego dnia bez opadów albo do przełożenia do suszarki.
 export const LINE_SPOTS = 3;
+export const LINE_LENGTHS = Object.freeze([3, 4, 5]);
+// Drugi sznurek (uwaga właściciela z 2026-12-15): rzecz z Sowiego Butiku za Wypluffki (shared/meta/wypluffki.js) —
+// rozwieszony pod pierwszym, z tyloma miejscami co pierwszy. Farma odbiera go z dziennika `kupione` („na zawsze”).
+export const SECOND_LINE = "farma:drugi-sznurek";
 export const LINE_SECONDS = Object.freeze({
   slonce: 10,
   upal: 10,
@@ -120,18 +126,18 @@ export const DRYERS = Object.freeze([
 ]);
 // Porwana skarpetka (rozdz. 5.2 i 5.4; etap PR4): w wietrzny dzień, gdy pranie ze skarpetkami przeschnie do połowy,
 // wiatr może porwać jedną (raz na miejsce na sznurku, szansa z ziarnem farmy; naraz najwyżej jedna skarpetka). Leży na
-// podwórku pralni (`spots` — wolne kafelki trawy), aż Sówka ją stuknie; w nocy wraca sama. Kosz bez skarpetki czeka
-// z wydaniem.
+// podwórku pralni (`spots` — wolne kafelki trawy, także przy dwóch najdłuższych sznurkach), aż Sówka ją stuknie; w nocy
+// wraca sama. Kosz bez skarpetki czeka z wydaniem.
 export const SOCK = Object.freeze({
   chance: 0.5,
   after: 0.5,
   spots: Object.freeze(
     [
-      [18, 6],
+      [21, 6],
       [19, 7],
       [16, 7],
-      [19, 4],
-      [15, 6],
+      [21, 4],
+      [18, 5],
       [18, 3],
     ].map((spot) => Object.freeze(spot)),
   ),
@@ -184,6 +190,7 @@ export const LAUNDRY_LEVELS = Object.freeze({
   maszyna: 1,
   lada: COUNTER_SPOTS.length - 1,
   szyld: 1,
+  sznurek: LINE_LENGTHS.length - 1,
   trybik: 1,
   zebatka: 1,
   srubka: 1,

@@ -231,7 +231,9 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
   (Mlecz-krówka, Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka, a w akwarium-stawie Kaczeńczyk), które dają składniki
   do kuchni (opis: `SowiaFarma/docs/README.md`, rozdział „Zagroda”). W Sowiej Akademii jest zadanie dnia „Pogłaszcz
   3 roślinki w Zagrodzie Sowiej Farmy” i osiągnięcia „Zagroda w komplecie” i „Sto jajek”, w Rekordach Farmy — składniki
-  z Zagrody i pogłaskane roślinki, a w „Jak grać?” karta „Zagroda”.
+  z Zagrody i pogłaskane roślinki, a w „Jak grać?” karta „Zagroda”. Od 15 grudnia 2026 w Sowim Butiku (zakładka „Gry”,
+  półka Sowiej Farmy) jest **Drugi sznurek na pranie** do Pralni pod Bąbelkiem — kupowany raz, schnie na nim drugie
+  tyle prania (opis: `SowiaFarma/docs/README.md`, rozdział „Pralnia pod Bąbelkiem”).
 
 Gry zręcznościowe mają:
 

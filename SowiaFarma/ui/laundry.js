@@ -1,7 +1,8 @@
 // Sowia Farma — arkusze Pralni pod Bąbelkiem (etap 4, PR3 — Analiza 10, rozdz. 5.2 i 7.2). Stuknięcie lady, balii,
 // deski do prasowania albo sznurka otwiera arkusz „Pralnia”: kosze w kolejności na ladzie (portret klienta, rzeczy
 // z kolorem prania, życzenia, termin, gwiazdki, gdzie jest kosz) i przy każdym jeden duży przycisk „Dalej” z następnym
-// krokiem: „Sortuj” → „Do balii” (albo „Do pralki”) → „Na sznurek” → „Prasuj” → „Wydaj”. Od PR4 „Sortuj” i „Prasuj”
+// krokiem: „Sortuj” → „Do balii” (albo „Do pralki”) → „Na sznurek” → „Prasuj” → „Wydaj” (od 2026-12-15 w deszcz
+// i śnieg także „Do suszarki” dla mokrego prania na sznurku). Od PR4 „Sortuj” i „Prasuj”
 // otwierają minigry (ui/laundry-games.js; z maglem prasowanie to jedno stuknięcie), życzenia mają rysowane ikonki,
 // a porwana przez wiatr skarpetka wstrzymuje wydanie, aż Sówka ją złapie. Pranie i suszenie trwają sekundy gry
 // (licznik w linijce kosza). Wydanie: Dziupaki, płatki przyjaźni, czasem serduszko Rangi. Od PR6 na górze arkusza
@@ -17,6 +18,7 @@ import {
   basketPlace,
   basketStars,
   deliverBasket,
+  dryerFree,
   dryerSpots,
   hangBasket,
   hasRobot,
@@ -24,6 +26,7 @@ import {
   ironBasket,
   ironSwipes,
   laundryOf,
+  lineDries,
   lineSeconds,
   mendBasket,
   nextStep,
@@ -37,6 +40,7 @@ import {
 import { iconElement, iconRatio } from "./icons.js";
 import { clientGenitive, clothesName, createLaundryGames } from "./laundry-games.js";
 import { button, el, picture, svgSpan } from "./sheets.js";
+import { fallText } from "./texts.js";
 import { wishIcon } from "./svg-icons.js";
 
 export { clientGenitive, clothesName };
@@ -85,6 +89,8 @@ export function robotEventText(state, event) {
     return `${robot.name} ${robot.she ? "się zacięła" : "się zaciął"}! Stuknij ${robot.she ? "ją" : "go"} w pralni — iskierka nad głową.`;
   const who = clientGenitive(basketById(state, event.id)?.who);
   if (event.action === "suszarka") return `${robot.name} przeniósł pranie ${who} do suszarki.`;
+  if (event.action === "zdjal")
+    return `Pada — ${robot.name} zdjął mokre pranie ${who} ze sznurka i włożył do suszarki.`;
   if (event.action === "sznurek") return `${robot.name} powiesił pranie ${who} na sznurku.`;
   if (event.action === "iron") return `${robot.name} wyprasowała pranie ${who} — gładkie jak kartka.`;
   if (event.action === "sort") return `${robot.name} posortowała kosz ${who} — bez błędu.`;
@@ -103,15 +109,12 @@ export function robotTapText(state, id, result) {
   return `${robot.name} czeka w Warsztacie Pójdźki.`;
 }
 
-/** Czy w suszarce jest wolne miejsce (PR5) — wtedy pranie idzie do suszarki zamiast na sznurek. */
-const dryerFree = (state) =>
-  dryerSpots(state) > 0 && (state.pralnia?.machines?.suszarka || []).slice(0, dryerSpots(state)).some((slot) => !slot);
-
 /** Napis przycisku „Dalej” dla kroku `step` (balia — „Do balii”, pralka — „Do pralki”). */
 export function stepLabel(state, step) {
   if (step === "sort") return "Sortuj";
   if (step === "wash") return (state.levels?.pralka || 0) > 0 ? "Do pralki" : "Do balii";
   if (step === "hang") return dryerFree(state) ? "Do suszarki" : "Na sznurek";
+  if (step === "move") return "Do suszarki";
   if (step === "iron") return "Prasuj";
   if (step === "mend") return "Ceruj";
   if (step === "deliver") return "Wydaj";
@@ -133,9 +136,10 @@ export function stageText(state, basket) {
   if (basket.stage === "mokre") return "Uprane, mokre — powieś na sznurku.";
   if (basket.stage === "suszenie") {
     if (place?.machine === "suszarka") return `W suszarce — jeszcze ${secs(slot?.left || 0)}.`;
-    return slot?.left === null
-      ? "Na sznurku — pada, wyschnie w nocy."
-      : `Schnie na sznurku — jeszcze ${secs(slot?.left || 0)}.${sock}`;
+    // 2026-12-15: w deszcz, burzę i śnieg pranie na sznurku nie schnie — ani w dzień, ani w nocy.
+    if (!lineDries(state))
+      return `Na sznurku — ${fallText(state.weather?.today)}, pranie nie schnie. ${dryerSpots(state) ? "Przełóż je do suszarki albo poczekaj, aż przestanie." : "Poczeka, aż przestanie padać."}`;
+    return `Schnie na sznurku — jeszcze ${secs(slot?.left ?? lineSeconds(state.weather?.today))}.${sock}`;
   }
   if (basket.stage === "suche") return `Suche — zostało życzenie klienta.${sock}`;
   return sock ? "Suche — brakuje tylko skarpetki: wiatr porwał ją na podwórko, stuknij ją!" : "Gotowe do wydania!";
@@ -228,11 +232,16 @@ export function createLaundrySheets(ctx) {
           where === "suszarka"
             ? `Suszarka: pranie ${who} — ${result.seconds} s.`
             : lineSeconds(state.weather?.today) === null
-              ? `Pranie ${who} wisi na sznurku — ale pada, więc wyschnie dopiero w nocy.`
+              ? `Pranie ${who} wisi na sznurku — ale ${fallText(state.weather?.today)}, więc nie schnie. Wyschnie, gdy przestanie padać.`
               : `Pranie ${who} schnie na sznurku — ${result.seconds} s.`,
         );
       else if (result.reason === "sznurek-pelny")
         ctx.toast("Na sznurku nie ma już miejsca — poczekaj, aż coś wyschnie.");
+    } else if (step === "move") {
+      // 2026-12-15: mokre pranie ze sznurka w deszcz do wolnej suszarki.
+      result = hangBasket(state, id, "suszarka");
+      if (result.ok) ctx.toast(`Ze sznurka do suszarki: pranie ${who} — ${result.seconds} s.`);
+      else if (result.reason === "suszarka-zajeta") ctx.toast("Suszarka jest zajęta — poczekaj, aż skończy.");
     } else if (step === "iron") {
       // Żelazko z duszą i parowe — minigra; magiel — od razu.
       if (ironSwipes(state) > 0) return game(() => games.iron(id));
@@ -334,7 +343,8 @@ export function createLaundrySheets(ctx) {
         "p",
         "farma-note",
         "„Dalej” przy koszu: sortowanie, pranie, sznurek, prasowanie (gdy klient prosi) i wydanie. Kwiat na zapach " +
-          "Sówka bierze z plecaka albo skrzyni. Co się pierze albo schnie, rano będzie suche.",
+          "Sówka bierze z plecaka albo skrzyni. Co się pierze albo schnie, rano będzie suche — tylko pranie na sznurku " +
+          "w deszcz i śnieg czeka na pogodę (albo na suszarkę).",
       ),
     );
     // PR6: sowy-roboty — stan i przycisk „Nakręć” / „Napraw” (jak stuknięcie robota w pralni).

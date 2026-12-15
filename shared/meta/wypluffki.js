@@ -315,6 +315,17 @@ export const CATALOG = Object.freeze([
     "Okrągły, w paski tęczy. Ozdoba Farmy (tyle Przytulności, co zwykły dywan).",
     { requires: "farma" },
   ),
+  // Drugi sznurek do Pralni pod Bąbelkiem (uwaga właściciela z 2026-12-15: „za Wypluffki drugi sznurek”): jednorazowy,
+  // Farma odbiera go z dziennika `kupione` przy wejściu (SowiaFarma/sim/laundry.js — claimButikLine). Dłuższy sznurek
+  // jest za Dziupaki w Stolarni; drugi ma tyle miejsc, co pierwszy.
+  item(
+    "farma:drugi-sznurek",
+    "Drugi sznurek na pranie",
+    599,
+    "epicki",
+    "Na podwórku Pralni pod Bąbelkiem Sowiej Farmy — schnie na nim drugie tyle prania.",
+    { requires: "farma" },
+  ),
   // Nasiona rośliny premium (prośby właściciela z 2026-11-30): Kalafior rośnie tylko z tych nasion, o każdej porze roku.
   // Opis celowo milczy o Kozim kalafiorze (20% siewów — niespodzianka; SowiaFarma/data/plants.js, SURPRISES). Zakup
   // można powtarzać — każdy daje 10 nasion (SowiaFarma/data/items.js, PREMIUM_SEEDS; powtórne zakupy — etap W8).
@@ -516,6 +527,8 @@ export const READY_IDS = Object.freeze([
   "farma:girlanda-swiatla",
   "farma:tapeta-galaktyka",
   "farma:dywan-teczowy",
+  // Drugi sznurek do pralni (2026-12-15) — rysunek w grze gotowy (sznurki pralni).
+  "farma:drugi-sznurek",
   // Kopalnia (K8 i klasy premium, 2026-12-03) — działają w kopalni od razu po odbiorze zapasu.
   "farma:mikstura-serduszek",
   "farma:mikstura-wielka",

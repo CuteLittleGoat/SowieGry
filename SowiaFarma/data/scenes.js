@@ -21,7 +21,7 @@
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
 import { AREAS } from "../config.js";
-import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_SPOTS, ROBOTS } from "./laundry.js";
+import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_LENGTHS, ROBOTS } from "./laundry.js";
 import { LAUNDRY } from "./town.js";
 import { DOM_NAMES, DOM_SLOTS, SZKLARNIA_SIZES } from "./upgrades.js";
 
@@ -192,12 +192,15 @@ export function greenhouseScene(levels = {}) {
   });
 }
 
-// Pralnia pod Bąbelkiem (etap 4, PR3 — Analiza 10, rozdz. 7.2): 20 × 9 kafelków, przewijana w bok. Z lewej sklep
+// Pralnia pod Bąbelkiem (etap 4, PR3 — Analiza 10, rozdz. 7.2): 22 × 9 kafelków, przewijana w bok. Z lewej sklep
 // (kolumny 0 … LAUNDRY_YARD − 1): 3 rzędy tylnej ściany z kafelkami, podłoga, przednia ściana z drzwiami na ulicę;
 // lada z koszami (lewa część pod tylną ścianą), balia albo pralki pod tylną ścianą, suszarka (PR5), deska do
 // prasowania i maszyna do szycia (PR5) na środku, sowy-roboty (PR6). Z prawej podwórko (od kolumny LAUNDRY_YARD):
-// płotek i niebo z pogodą dnia zamiast ściany, trawa, sznurek na pranie z 3 miejscami.
-export const LAUNDRY_W = 20;
+// płotek i niebo z pogodą dnia zamiast ściany, trawa, sznurek na pranie z 3–5 miejscami (Dłuższy sznurek ze Stolarni)
+// i Drugi sznurek pod nim (Sowi Butik). Między sklepem a podwórkiem — ściana z drzwiami tarasowymi (uwaga właściciela
+// z 2026-12-15): przejście przez rzędy PATIO_ROWS, w pierwszym i ostatnim rzędzie podłogi ściana (kafelki
+// `blocked` po stronie podwórka — Sówka nie przelatuje przez ścianę).
+export const LAUNDRY_W = 22;
 export const LAUNDRY_YARD = 14;
 export const LAUNDRY_WALLS = 3;
 // Lada: 4 kafelki (kolumny 0–3) pod tylną ścianą; miejsca na kosze — 4 na ladzie, kolejne (większa lada, PR5) na
@@ -212,7 +215,12 @@ export const ROBOT_SPOTS = Object.freeze(
   ].map((spot) => Object.freeze(spot)),
 );
 export const WASHER_X = Object.freeze([6, 8, 10]);
-export const LINE_X = LAUNDRY_YARD + 1;
+// Sznurki zaczynają się kafelek za tarasem przy drzwiach (kolumna LAUNDRY_YARD — taras).
+export const LINE_X = LAUNDRY_YARD + 2;
+// Rzędy sznurków na podwórku: pierwszy i (z Sowiego Butiku) drugi.
+export const LINE_ROWS = Object.freeze([4, 6]);
+// Drzwi tarasowe w ścianie sklepu i podwórka: rzędy przejścia (od, do — bez „do”).
+export const PATIO_ROWS = Object.freeze([LAUNDRY_WALLS + 1, LAUNDRY_WALLS + 4]);
 
 /** Miejsce kosza `index` na ladzie: środek dna kosza [x, y] (0–3 — na ladzie, 4–7 — na półce nad ladą). */
 export function counterSpot(index) {
@@ -220,9 +228,15 @@ export function counterSpot(index) {
   return [COUNTER.x + (index % 4) + 0.5, shelf ? LAUNDRY_WALLS - 0.95 : COUNTER.y + 0.42];
 }
 
-/** Pralnia dla poziomów `levels` (liczba pralek, suszarka, maszyna do szycia, lada). */
-export function laundryScene(levels = {}) {
+/**
+ * Pralnia dla poziomów `levels` (liczba pralek, suszarka, maszyna do szycia, lada, długość sznurka); `lines` — ile
+ * sznurków wisi na podwórku (2 — z Drugim sznurkiem z Sowiego Butiku).
+ */
+export function laundryScene(levels = {}, { lines = 1 } = {}) {
   const washers = 1 + Math.max(0, Math.min(EXTRA_WASHERS, levels.pralki || 0));
+  const lineLevel = Math.max(0, Math.min(LINE_LENGTHS.length - 1, levels.sznurek || 0));
+  const lineW = LINE_LENGTHS[lineLevel];
+  const lineCount = lines === 2 ? 2 : 1;
   const objects = [
     { id: "wyjscie", kind: "exit", name: "Drzwi na ulicę", x: 2, y: HOUSE_H - 1 },
     { id: "lada", kind: "counter", name: "Lada", x: COUNTER.x, y: COUNTER.y, w: COUNTER.w },
@@ -237,7 +251,15 @@ export function laundryScene(levels = {}) {
     { id: "suszarka", kind: "dryer", name: "Suszarka", x: 12, y: LAUNDRY_WALLS, requires: "suszarka" },
     { id: "deska", kind: "ironing", name: "Deska do prasowania", x: 7, y: 6, w: 2 },
     { id: "maszyna", kind: "sewing", name: "Maszyna do szycia", x: 11, y: 6, requires: "maszyna" },
-    { id: "sznurek", kind: "line", name: "Sznurek na pranie", x: LINE_X, y: 4, w: LINE_SPOTS },
+    ...LINE_ROWS.slice(0, lineCount).map((y, line) => ({
+      id: line ? "sznurek-2" : "sznurek",
+      kind: "line",
+      name: line ? "Drugi sznurek" : "Sznurek na pranie",
+      line,
+      x: LINE_X,
+      y,
+      w: lineW,
+    })),
     // Sowy-roboty (PR6): Śrubka przy ladzie, Trybik przy suszarce, Zębatka przy desce do prasowania — każdy dopiero,
     // gdy Sówka go kupi (`requires`; scena się nie zmienia, robot zajmuje kafelek dopiero wtedy).
     ...ROBOT_SPOTS.map(([robot, x, y]) => ({
@@ -250,14 +272,19 @@ export function laundryScene(levels = {}) {
       requires: robot,
     })),
   ];
+  const lineKey = lineLevel || lineCount > 1 ? `-${lineW}x${lineCount}` : "";
   return Object.freeze({
-    id: `pralnia-${washers}-${levels.suszarka || 0}-${levels.maszyna ? 1 : 0}-${levels.lada || 0}`,
+    id: `pralnia-${washers}-${levels.suszarka || 0}-${levels.maszyna ? 1 : 0}-${levels.lada || 0}${lineKey}`,
     kind: "pralnia",
     name: "Pralnia pod Bąbelkiem",
     w: LAUNDRY_W,
     h: HOUSE_H,
     walls: LAUNDRY_WALLS,
     yard: LAUNDRY_YARD,
+    patio: PATIO_ROWS,
+    blocked: Object.freeze([LAUNDRY_WALLS, PATIO_ROWS[1]].map((y) => Object.freeze([LAUNDRY_YARD, y]))),
+    lineW,
+    lines: lineCount,
     spots: COUNTER_SPOTS[Math.max(0, Math.min(COUNTER_SPOTS.length - 1, levels.lada || 0))],
     rooms: Object.freeze([]),
     areas: Object.freeze({}),
@@ -281,7 +308,7 @@ export function sceneFor(kind, state) {
     kind === "dom"
       ? `dom|${levels.dom || 0}`
       : kind === "pralnia"
-        ? `pralnia|${levels.pralki || 0}|${levels.suszarka || 0}|${levels.maszyna || 0}|${levels.lada || 0}`
+        ? `pralnia|${levels.pralki || 0}|${levels.suszarka || 0}|${levels.maszyna || 0}|${levels.lada || 0}|${levels.sznurek || 0}|${state?.pralnia?.secondLine === true ? 2 : 1}`
         : `szklarnia|${levels.szklarnia || 0}|${levels.palmiarnia ? 1 : 0}|${levels.akwarium ? 1 : 0}`;
   let scene = cache.get(key);
   if (!scene) {
@@ -289,7 +316,7 @@ export function sceneFor(kind, state) {
       kind === "dom"
         ? houseScene(levels.dom || 0)
         : kind === "pralnia"
-          ? laundryScene(levels)
+          ? laundryScene(levels, { lines: state?.pralnia?.secondLine === true ? 2 : 1 })
           : greenhouseScene(levels);
     cache.set(key, scene);
   }

@@ -357,6 +357,15 @@ export const UPGRADES = Object.freeze({
     requires: Object.freeze({ pralnia: 1 }),
     levels: Object.freeze([cost(7000, {}, { kwiat: 15 })]),
   },
+  // Dłuższy sznurek na podwórku pralni (uwaga właściciela z 2026-12-15): 3 → 4 → 5 miejsc (LINE_LENGTHS w
+  // data/laundry.js); Bartek przesuwa słupek dalej w podwórko. Drugi sznurek — za Wypluffki w Sowim Butiku.
+  sznurek: {
+    shop: "stolarnia",
+    kind: "level",
+    names: Object.freeze(["Sznurek (3 kosze)", "Dłuższy sznurek (4 kosze)", "Najdłuższy sznurek (5 koszy)"]),
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(2500), cost(6000)]),
+  },
   // Gablota na skamieniałości z kopalni (Analiza 9, rozdz. 7.4; etap K6): staje w chatce obok skrzyni, stuknięcie —
   // arkusz „Gablota”. `mine` — w ofercie Stolarni dopiero, gdy kopalnia jest otwarta.
   gablota: {

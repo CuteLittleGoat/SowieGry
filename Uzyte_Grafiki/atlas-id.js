@@ -252,6 +252,7 @@ export const ATLAS_IDS = Object.freeze({
   "dziupla:osiagniecie:szefowa-kuchni": 2184,
   "dziupla:osiagniecie:zagroda-w-komplecie": 2185,
   "dziupla:osiagniecie:sto-jajek": 2186,
+  "dziupla:butik:farma:drugi-sznurek": 2187,
   "ucieczka:kraina:laka": 3000,
   "ucieczka:kraina:miasto": 3001,
   "ucieczka:kraina:prl": 3002,

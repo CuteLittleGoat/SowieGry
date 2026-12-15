@@ -90,7 +90,7 @@ import { createExpansionSheets } from "./ui/expansion.js";
 import { createPenSheets } from "./ui/pen.js";
 import { clientGenitive, createLaundrySheets, robotEventText } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
-import { basketById, blowSock, catchSock, laundryOpen, laundryTick, sockAt } from "./sim/laundry.js";
+import { basketById, blowSock, catchSock, claimButikLine, laundryOpen, laundryTick, sockAt } from "./sim/laundry.js";
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
@@ -2602,6 +2602,12 @@ function mineStockText(id, count) {
   return `${count} × ${POTIONS[id]?.name || id} (Skrzynia górnicza)`;
 }
 
+/** Dymek po odbiorze Drugiego sznurka z Sowiego Butiku. */
+const lineClaimText = () =>
+  laundryOpen(state)
+    ? "Z Sowiego Butiku: Drugi sznurek wisi na podwórku Pralni pod Bąbelkiem — zmieści drugie tyle prania."
+    : "Z Sowiego Butiku: Drugi sznurek — zawiśnie na podwórku Pralni pod Bąbelkiem, gdy Bartek ją odnowi.";
+
 async function claimStocks() {
   const bank = cloud?.bank;
   const demo = document.documentElement.classList.contains("sowie-demo");
@@ -2626,6 +2632,11 @@ async function claimStocks() {
     for (const key of claimButikLooks(state, [...ownedIds(wallet)])) {
       claimed += 1;
       toast(`Z Sowiego Butiku do kopalni: ${LOOKS[key].name} — założysz albo zdejmiesz w Przedsionku.`);
+    }
+    // Drugi sznurek do pralni (uwaga właściciela z 2026-12-15) — też z dziennika `kupione`, raz na zawsze.
+    if (claimButikLine(state, [...ownedIds(wallet)])) {
+      claimed += 1;
+      toast(lineClaimText());
     }
     for (const key of Object.keys(PREMIUM_STOCKS)) {
       const count = stockOf(wallet, key);
@@ -3020,6 +3031,13 @@ window.SowiaFarma = Object.freeze({
     const mine = mineOf(state);
     const cls = mine.run?.cls || mine.cls;
     return { ...activeLook(mine, cls), owned: [...(mine.looks || [])], ride: rideView() };
+  },
+  /** Odbiór Drugiego sznurka jak z dziennika `kupione` (2026-12-15) → czy dopisany (dymek jak przy wejściu). */
+  claimLine(ids = ["farma:drugi-sznurek"]) {
+    const added = claimButikLine(state, ids);
+    if (added) toast(lineClaimText());
+    refresh();
+    return added;
   },
   /** Odbiór wyglądu jak z dziennika `kupione` (identyfikatory Butiku, np. „farma:lampa-humbak”) → dopisane klucze. */
   mineClaimLooks(ids) {

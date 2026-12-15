@@ -66,6 +66,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR4    | Pralnia — minigry i życzenia (etap 4, Analiza 10): sortowanie rzecz po rzeczy do trzech koszyków z dymkami „Ups!”, prasowanie przeciągnięciem żelazka (2 / 1 przejście, magiel bez minigry), rysowane ikonki koszyków i życzeń, porwana przez wiatr skarpetka na podwórku (`ui/laundry-games.js`, `SOCK`) — rozdz. 9zze                                                                                                                                                                                                                              | ✅ 2026-12-15                           |
 | PR5    | Pralnia — ulepszenia (etap 4, Analiza 10): pralki (Szybka, Bąbelkowa, Tęczowa), druga i trzecia pralka, Suszarka bębnowa i Szafa suszarnicza, maszyna do szycia (od Rangi 3) w Warsztacie; większa lada i szyld z bąbelkiem w Stolarni; żelazko parowe i magiel w Kuźni; szpulka nici w Gniazdku; rysunki urządzeń i ikony w sklepach — rozdz. 9zzf                                                                                                                                                                                                  | ✅ 2026-12-15                           |
 | PR6    | Pralnia — sowy-roboty (etap 4, Analiza 10): Trybik, Zębatka i Śrubka z Warsztatu Pójdźki (Dziupaki i ruda); rano śpią z kluczykiem — stuknięcie nakręca je do wieczora; Trybik wiesza pranie, Zębatka prasuje, Śrubka sortuje bez błędu i pierze; zacięcie z ziarnem dnia i naprawa stuknięciem; rysunki, ikony, arkusz i podpowiedzi — rozdz. 9zzg                                                                                                                                                                                                  | ✅ 2026-12-15                           |
+| PR-U   | Pralnia — uwagi właściciela z 2026-12-15: ściana z drzwiami tarasowymi i taras między sklepem a podwórkiem, Dłuższy sznurek w Stolarni (3 → 4 → 5 miejsc za Dziupaki), Drugi sznurek z Sowiego Butiku za Wypluffki, pranie na sznurku nie schnie w deszcz, burzę i śnieg (także w nocy), „Dalej: Do suszarki”, Trybik zdejmuje pranie ze sznurka, deszcz i śnieg nad podwórkiem (rozdz. 9zzh)                                                                                                                                                        | ✅ 2026-12-15                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -7803,7 +7804,8 @@ Wszystkie stałe są zamrożone (`Object.freeze`, także wewnętrzne obiekty i t
 - **`WASHERS`** (poziom `levels.pralka` 0–4): Balia z tarką 20 s, Pralka 12 s, Szybka pralka 8 s, Bąbelkowa pralka 6 s,
   Tęczowa pralka 4 s z `rainbow: true`. **`EXTRA_WASHERS`** = 2 (Druga i Trzecia pralka, `levels.pralki`).
 - **`LINE_SPOTS`** = 3; **`LINE_SECONDS`** — sekundy schnięcia na sznurku: `slonce`, `upal`, `wiatr` — 10;
-  `pochmurno`, `tecza` — 16; `mgla` — 25; `deszcz`, `burza`, `snieg` — `null` (nie schnie, dopiero w nocy).
+  `pochmurno`, `tecza` — 16; `mgla` — 25; `deszcz`, `burza`, `snieg` — `null` (nie schnie; do 2026-12-15 — „dopiero
+  w nocy”, od uwagi właściciela z 2026-12-15 także nie w nocy — rozdz. 9zzh).
 - **`DRYERS`** (poziom `levels.suszarka`): `null` (brak), `{ name: "Suszarka bębnowa", seconds: 8, spots: 1 }`,
   `{ name: "Szafa suszarnicza", seconds: 5, spots: 2 }`.
 - **`IRONS`** (poziom `levels.zelazko`): Żelazko z duszą `swipes: 2`, Żelazko parowe `swipes: 1`, Magiel `swipes: 0`
@@ -7870,7 +7872,7 @@ zamknięciu gry stoi): w pralkach `left` maleje do 0, a kosz `pranie` z `left` 0
 w pralce** (zdarzenie `{ type: "washed", id }`); na sznurku i w suszarce (`left` ≠ `null`) `left` maleje, a przy 0 slot
 się zwalnia, kosz jest suchy (`suche` / `gotowe`) — `{ type: "dried", id, machine }`. **`laundryNight(state)`** —
 każdy kosz `pranie`, `mokre` i `suszenie` jest suchy, wszystkie sloty maszyn puste; → liczba koszy. Zapis bez pralni
-— nic.
+— nic. (Od 2026-12-15 sznurek w deszcz, burzę i śnieg ma wyjątek — rozdz. 9zzh.)
 
 **Wydanie:** `basketStars(basket)` = 1 + (sortowanie bez błędu albo `rainbow` przy posortowanym koszu) + (wszystkie
 zamówione życzenia zrobione; kosz bez życzeń — tak). `onTime(state, basket)` — `day ≤ due`. **`basketPay(state,
@@ -8024,7 +8026,8 @@ pod Bąbelkiem", letter: "list-pralnia", levels: [cost(4000, {}, { kwiat: 20 })]
 
 - Importy: `COUNTER_SPOTS`, `EXTRA_WASHERS`, `LINE_SPOTS` (`data/laundry.js`), `LAUNDRY` (`data/town.js`). Komentarz
   nagłówka opisuje nowe rodzaje obiektów i `exitTo`.
-- Stałe: **`LAUNDRY_W = 20`**, **`LAUNDRY_YARD = 14`** (od tej kolumny podwórko), **`LAUNDRY_WALLS = 3`**,
+- Stałe (od 2026-12-15 `LAUNDRY_W = 22` i `LINE_X = 16` — rozdz. 9zzh): **`LAUNDRY_W = 20`**, **`LAUNDRY_YARD = 14`**
+  (od tej kolumny podwórko), **`LAUNDRY_WALLS = 3`**,
   **`COUNTER = { x: 0, y: 3, w: 4 }`**, **`WASHER_X = [6, 8, 10]`** (balia / pralki 1–3), **`LINE_X = LAUNDRY_YARD +
 1`** (15).
 - **`counterSpot(index)`** → `[COUNTER.x + (index mod 4) + 0,5, index ≥ 4 ? LAUNDRY_WALLS − 0,95 : COUNTER.y + 0,42]` —
@@ -8106,7 +8109,8 @@ pralnia-{washers}-{suszarka}-{maszyna ? 1 : 0}-{lada}`, `kind: "pralnia"`, `name
   - półka nad ladą (`board`) tylko przy `spots > 4`;
   - podłoga `tileFloor` w kratkę `#ffffff` / `#dff5ec`, cokół `shade(wall, −0,15)`;
   - podwórko (od `yard`): niebo `outsideView`, płotek ze sztachet `#f2e3c6` i żerdzią `#e2cfa7`, trawa `#a6dc86`
-    z 18 kępkami (co trzecia — kwiatek różowy / żółty), framuga przejścia `#e2cfa7` w x = yard;
+    z 18 kępkami (co trzecia — kwiatek różowy / żółty), framuga przejścia `#e2cfa7` w x = yard (od 2026-12-15 zamiast
+    niej ściana z drzwiami tarasowymi — rozdz. 9zzh);
   - lada: front `#c98f55` (0,1 … 3,9, wysokość 0,5) z trzema szparami `#a8723f` i blatem `WOOD` (walls + 0,36);
   - deska do prasowania i słupki sznurka z obiektów sceny (`drawLinePosts(x − 0,25, x + w + 0,25, y + 0,12)`);
   - kwiatek w doniczce w rogu (yard − 0,7, h − 1,08): 4 liście `leaf` (kąty −1, −0,35, 0,35, 1, długość 0,5)
@@ -8143,7 +8147,8 @@ reducedMotion() ? 0 : time)`.
   pralki”), hang „Na sznurek” (z suszarką „Do suszarki”), iron „Prasuj”, mend „Ceruj”, deliver „Wydaj”, inaczej
   „Czekaj”; **`stageText(state, basket)`** — „Na ladzie — do posortowania.”, „Posortowany — czeka na pranie.”, „W balii
   (W pralce) — jeszcze N s.”, „Uprane, mokre — powieś na sznurku.”, „W suszarce — jeszcze N s.”, „Na sznurku — pada,
-  wyschnie w nocy.”, „Schnie na sznurku — jeszcze N s.”, „Suche — zostało życzenie klienta.”, „Gotowe do wydania!”
+  wyschnie w nocy.” (od 2026-12-15 inaczej — rozdz. 9zzh), „Schnie na sznurku — jeszcze N s.”, „Suche — zostało
+  życzenie klienta.”, „Gotowe do wydania!”
   (sekundy zaokrąglone w górę, co najmniej 1).
 - **`createLaundrySheets(ctx)`** (`ctx`: `sheets`, `state()`, `items`, `atlas`, `toast`, `play`, `refresh`,
   `onDone(step, basket, result)`) → `{ open(keep), act(id, step), update(changed) }`:
@@ -8243,7 +8248,8 @@ aż Sówka ją złapie na podwórku. Cerowanie zostaje jednym stuknięciem (masz
 
 ### 9zze.1. Logika (`data/laundry.js`, `sim/laundry.js`)
 
-- **`SOCK = { chance: 0.5, after: 0.5, spots: [[18, 6], [19, 7], [16, 7], [19, 4], [15, 6], [18, 3]] }`** (zamrożone)
+- **`SOCK = { chance: 0.5, after: 0.5, spots: [[18, 6], [19, 7], [16, 7], [19, 4], [15, 6], [18, 3]] }`** (zamrożone;
+  od 2026-12-15 `[[21, 6], [19, 7], [16, 7], [21, 4], [18, 5], [18, 3]]` — rozdz. 9zzh)
   — szansa, że wiatr porwie skarpetkę, część czasu schnięcia, po której próbuje, i wolne kafelki trawy podwórka pralni,
   na które spada.
 - Zapis: nowe pole **`pralnia.sock`** — `null` albo `{ basket, x, y }`; `emptyLaundry()` daje `sock: null`; slot sznurka
@@ -8629,6 +8635,144 @@ robotDryPlace)` → `{ type: "robot", robot: "trybik", id, action: "suszarka" | 
   testu — bez zacięcia), w arkuszu „Pracuje”; kosz do balii — Trybik wiesza go na sznurku; dzień 47 — „Nakręć”
   w arkuszu, zacięcie przy pierwszej pracy („Napraw”), naprawa i od razu sznurek (`jam` 2).
 
+## 9zzh. Pralnia — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (uwagi właściciela z 2026-12-15)
+
+Uwaga właściciela z 2026-12-15 (do zrzutu wnętrza pralni): „Na granicy budynku i podwórza zrób jakaś ścianę i drzwi
+tarasowe. Chcę żeby można było kupić upgrade sznurka na pranie (dłuższy sznurek = więcej prania można suszyć) za
+Dziupaki a za Wypluffki drugi sznurek. Zadbaj też o to żeby pranie nie schło jako pada deszcz lub śnieg.” Trzy zmiany:
+ściana z przeszklonymi drzwiami przesuwnymi (taras i wycieraczka), sznurki 3 → 4 → 5 miejsc i drugi sznurek, pranie
+na sznurku w deszcz, burzę i śnieg nie schnie ani w dzień, ani w nocy (przełożenie do suszarki, Trybik robi to sam).
+
+### 9zzh.1. Dane (`data/laundry.js`, `data/upgrades.js`, `shared/meta/wypluffki.js`)
+
+- `data/laundry.js`: **`LINE_LENGTHS = [3, 4, 5]`** (miejsca jednego sznurka według `levels.sznurek`),
+  **`SECOND_LINE = "farma:drugi-sznurek"`** (id rzeczy w Sowim Butiku), `LAUNDRY_LEVELS.sznurek = 2`; `LINE_SPOTS`
+  (3) zostaje — miejsca pustej pralni. `SOCK.spots` przesunięte z drogi sznurków (najdłuższe dwa: x 16–20, rzędy
+  4 i 6): **`[[21, 6], [19, 7], [16, 7], [21, 4], [18, 5], [18, 3]]`** (ta sama liczba miejsc — losowanie z ziarnem
+  wybiera ten sam numer miejsca).
+- `data/upgrades.js` — **`sznurek`** w Stolarni Bartka: `kind: "level"`, `names: ["Sznurek (3 kosze)", "Dłuższy
+sznurek (4 kosze)", "Najdłuższy sznurek (5 koszy)"]`, `requires: { pralnia: 1 }`, poziomy `cost(2500)` i
+  `cost(6000)` (same Dziupaki); jak inne ulepszenia Stolarni — gotowe następnego ranka. Ikona w sklepie `sprzet:sznurek-1`
+  / `sprzet:sznurek-2` (`LAUNDRY_GEAR_PICS` w `ui/sheets.js`).
+- `shared/meta/wypluffki.js` — nowa rzecz katalogu (po ozdobach Farmy): `item("farma:drugi-sznurek", "Drugi sznurek na
+pranie", 599, "epicki", "Na podwórku Pralni pod Bąbelkiem Sowiej Farmy — schnie na nim drugie tyle prania.", {
+requires: "farma" })` — jednorazowa (bez `powtarzalny`), w `READY_IDS` (od razu w sprzedaży, gdy jest zapis Farmy).
+- `shared/dziupla/butik-icons.js` — ikonka `"farma:drugi-sznurek"` (40 × 40): dwa drewniane słupki `wood`, dwa sznurki
+  (kontur 2,6 + biały środek 1,2) po łuku `Q20 15,6` / `Q20 27,6`, na górnym różowa koszulka `pinkL` i błękitna
+  skarpetka `sky`, na dolnym kremowy ręcznik z paskiem `rose` i zielona skarpetka `greenL`, klamerki `woodD`, złote
+  kółko z cyfrą „2” w prawym dolnym rogu, błysk przy lewym słupku.
+
+### 9zzh.2. Logika (`sim/laundry.js`, `state.js`)
+
+- Zapis: `state.pralnia.secondLine` — `true`, gdy farma odebrała Drugi sznurek (`emptyLaundry` — `false`;
+  `normalizeLaundry` — tylko `=== true`). `levels.sznurek` przycina `loadState` do `LAUNDRY_LEVELS` (jak inne poziomy
+  pralni).
+- Nowe funkcje: **`lineDries(state)`** — `lineSeconds(pogoda) !== null`; **`lineLength(state)`** —
+  `LINE_LENGTHS[poziom sznurka]`; **`lineCount(state)`** — 2 przy `secondLine === true`, inaczej 1; **`lineSpots(state)`**
+  — długość × liczba sznurków. Miejsca sznurka w `machines.sznurek`: 0 … długość − 1 — pierwszy sznurek, dalej drugi.
+  `syncLaundry` dopasowuje `sznurek` do `lineSpots` (było: 3).
+- **`resumeLine(state)`** — gdy dziś nie pada: miejsca sznurka z `left: null` dostają `lineSeconds(pogoda)`; → czy
+  sznurek dziś schnie. Woła ją `laundryTick` (na początku suszenia) i `laundryMorning`.
+- `laundryTick`: miejsca sznurka liczą sekundy tylko przy `lineDries` (deszcz w środku dnia — np. hakiem testów —
+  zatrzymuje licznik, potem schnie dalej od tego samego miejsca); suszarka jak wcześniej.
+- **`laundryNight`**: gdy dzień był z opadem (`!lineDries` — noc liczy się z pogodą minionego dnia), pranie na sznurku
+  zostaje (`stage: "suszenie"`, `left: null`) i nie liczy się do wyniku; reszta jak wcześniej (pralki, mokre, suszarka,
+  sznurek w dzień bez opadów — suche rano).
+- `laundryMorning`: po nowych koszach, gdy coś wisi na sznurku — zdarzenie **`{ type: "laundryLine", count, dries,
+weather }`** (`dries` — wynik `resumeLine`).
+- **`hangBasket`**: także **ze sznurka do suszarki** — kosz `suszenie` na sznurku, `where === "suszarka"` (wolne
+  miejsce suszarki); wynik ma `from` (`"sznurek"`, `"pralka"` albo null). Ze sznurka na sznurek albo z suszarki — `nie-mokre`.
+- **`lineWaiting(state, id)`** — kosz na sznurku w dzień z opadem; **`dryerFree(state)`** — wolne miejsce suszarki
+  (przeniesione z `ui/laundry.js`).
+- **`nextStep`**: nowy krok **`"move"`** — kosz `suszenie` na sznurku, dzień z opadem i wolna suszarka; inaczej
+  `"wait"` jak wcześniej.
+- `robotsWork` — Trybik (po wieszaniu z pralek): w dzień z opadem i przy wolnej suszarce zdejmuje kosze ze sznurka
+  do suszarki → `{ type: "robot", robot: "trybik", id, action: "zdjal" }`.
+- **`claimButikLine(state, ids)`** — `ids` (kupione rzeczy z dziennika `kupione`) mają `SECOND_LINE`, a farma jeszcze
+  go nie ma: `laundryOf(state).secondLine = true`, `syncLaundry`; → czy dopisany. Działa też przed odnowieniem pralni
+  (sznurek zawiśnie, gdy pralnia się otworzy).
+
+### 9zzh.3. Scena (`data/scenes.js`, `world/tilemap.js`)
+
+- **`LAUNDRY_W = 22`** (podwórko kolumny 14–21), **`LINE_X = LAUNDRY_YARD + 2`** (16 — kolumna 14 to taras),
+  **`LINE_ROWS = [4, 6]`**, **`PATIO_ROWS = [LAUNDRY_WALLS + 1, LAUNDRY_WALLS + 4]`** (= [4, 7]: przejście w rzędach
+  4–6).
+- **`laundryScene(levels = {}, { lines = 1 } = {})`**: `lineW = LINE_LENGTHS[min(2, max(0, levels.sznurek))]`, liczba
+  sznurków 2 tylko przy `lines === 2`; obiekty `sznurek` (`line: 0`, „Sznurek na pranie”, (16, 4), `w: lineW`)
+  i z dwoma — `sznurek-2` (`line: 1`, „Drugi sznurek”, (16, 6)). Scena ma nowe pola: **`patio`** (`PATIO_ROWS`),
+  **`blocked: [[14, 3], [14, 7]]`** (kafelki pod szybami po stronie podwórka), `lineW`, `lines`. Identyfikator:
+  dawny `pralnia-{pralki}-{suszarka}-{maszyna}-{lada}` + `-{lineW}x{lines}`, gdy sznurek dłuższy albo są dwa
+  (np. `pralnia-3-2-1-2-5x2`).
+- `sceneFor("pralnia", state)` — klucz pamięci `pralnia|pralki|suszarka|maszyna|lada|sznurek|1 albo 2`, a scena
+  z `lines` według `state.pralnia.secondLine`.
+- `spotAt` (`world/tilemap.js`) — po ścianach wnętrza: kafelek z `scene.blocked` → `{ kind: "wall" }` (nie da się
+  na nim stanąć ani przez niego przelecieć — `lineClear` i `findPath` same go omijają).
+
+### 9zzh.4. Rysunki (`render/art/laundry.js`, `render/interior.js`, `render/laundry.js`)
+
+- **`drawPatioWall(context, x, { top = 4, bottom = 7, h = 9 })`** (rysowane z góry, na wierzchu tła pralni, zamiast
+  dawnej framugi), `half = 0,22`:
+  1. taras: cień (x + 0,55, bottom + 0,12, 0,5 × 0,05), deski `#e6b77e` (x + 0,06 … x + 1, top − 0,1 … bottom + 0,1,
+     promień 0,06) ze szparami `#c98f55` (0,03) co 0,34 od top + 0,26;
+  2. wycieraczka w sklepie: `#ff9fb2` (x − 0,9, top + 0,4, 0,62 × (bottom − top − 0,8)), wewnętrzna ramka (0,5 grubości
+     linii) i bąbelek `LAUNDRY_COLORS.bubble` r 0,13 z błyskiem;
+  3. szyna przejścia `#d5dde6` (x ± 0,08, top … bottom) z rowkiem `#8a97a6` (0,025);
+  4. mur: `LAUNDRY_COLORS.wall` (x ± half) od −0,05 do `top − 1` i od `bottom + 1` do `h + 0,05`, w kafelki —
+     poziome kreski co 0,5 i pionowa w środku (`shade(wall, −0,12)`, 0,025);
+  5. stałe szyby w rzędach `top − 1` i `bottom` — biała rama (x ± half) z szybą `LAUNDRY_COLORS.glass` (wcięcie
+     0,06) i dwiema skośnymi kreskami błysku; na nie nasunięte otwarte skrzydła (ta sama szyba z przezroczystością
+     0,85 i obrysem): górne od `top − 0,62` do `top + 0,38`, dolne od `bottom − 0,38` do `bottom + 0,62` (wystają po
+     0,38 w przejście); złote uchwyty `#f4c542` (0,07 × 0,18) przy brzegu skrzydeł od strony podwórka.
+     `render/interior.js` → `drawLaundryRoom` woła ją na końcu (po drzwiach na ulicę) z `scene.patio`.
+- `paintLaundryGear` — **`sznurek-1`, `sznurek-2`**: w skali 0,92 dwa słupki `#b07a47` (0,07 × 0,68 od y 0,22)
+  z cieniem, sznurek po łuku (0,06 → 0,94, kontrola y 0,42; kontur `INK` 0,06 i środek `#fffaf2` 0,03), na nim 4
+  (wielkość 0,28) albo 5 (0,24) rzeczy: koszula, skarpetki, ręcznik, sukienka, czapka — każda na wysokości sznurka
+  (0,3 + 0,24 t (1 − t)) z klamerką `#d9a86c`.
+- `render/laundry.js`:
+  - pranie na sznurkach: obiekt `line` dla miejsca `index` to ten z `line === floor(index / długość)`; środek x
+    = `line.x + (index mod długość) + 0,5`, sznurek y = `line.y + 0,12 + 0,06 sin(((at + 0,5) / długość) π)`; w dzień
+    z opadem (albo `left: null`) nad praniem kropelka, inaczej kółko postępu;
+  - **`drawYardFall(context, scene, weather, time)`** — na końcu `drawLaundryActors`: `deszcz` i `burza` — 34 ukośne
+    kreski `rgba(127, 208, 240, 0.85)` (0,03; długość 0,3, w lewo o 0,05) spadające 3,2–4,4 kafelka / s, `snieg` — 26
+    białych płatków r 0,05 z konturem (0,55–0,85 kafelka / s, kołysanie ± 0,12); miejsca z `spread(i, k)` (ułamek
+    `sin(i·12,9898 + k·78,233)·43758,5453`), x w pasie podwórka (yard + 0,15 … w − 0,15), y modulo h − 1; inna pogoda —
+    nic; `time = 0` — krople stoją;
+  - `laundryAnimated` — także w dzień z opadem (krople spadają).
+
+### 9zzh.5. Interfejs (`ui/laundry.js`, `ui/texts.js`, `main.js`)
+
+- `ui/laundry.js`: `stepLabel("move")` — „Do suszarki”; `act(id, "move")` → `hangBasket(…, "suszarka")`, dymek „Ze
+  sznurka do suszarki: pranie {kogo} — N s.” (zajęta — „Suszarka jest zajęta — poczekaj, aż skończy.”); powieszenie
+  w deszcz — „Pranie {kogo} wisi na sznurku — ale {opad}, więc nie schnie. Wyschnie, gdy przestanie padać.”;
+  `stageText` na sznurku w dzień z opadem — „Na sznurku — {opad}, pranie nie schnie. Przełóż je do suszarki albo
+  poczekaj, aż przestanie.” (bez suszarki: „… Poczeka, aż przestanie padać.”), inaczej „Schnie na sznurku — jeszcze
+  N s.”; opis arkusza kończy się „… rano będzie suche — tylko pranie na sznurku w deszcz i śnieg czeka na pogodę
+  (albo na suszarkę).”; `robotEventText` — akcja `zdjal`: „Pada — Trybik zdjął mokre pranie {kogo} ze sznurka i włożył
+  do suszarki.”.
+- `ui/texts.js`: **`fallText(weather)`** — „sypie śnieg” / „jest burza” / „pada deszcz”; `morningLines`:
+  `laundryLine` — „Przestało padać — mokre pranie na sznurku w pralni (N kosz / kosze / koszy) schnie od rana.” albo
+  „Mokre pranie na sznurku w pralni (N …) — {opad}, więc nie schnie. Suszarka wysuszy je w każdą pogodę.”; po zakupie
+  `sznurek` — „Bartek przesunął słupek na podwórku pralni — na sznurku zmieści się 4 kosze / 5 koszy.”; `hintFor`
+  w pralni (po gotowych koszach): pranie na sznurku w dzień z opadem — z wolną suszarką „Na dworze {opad} — pranie na
+  sznurku nie schnie. Stuknij ladę i „Dalej: Do suszarki”.”, bez — „… nie schnie, poczeka, aż przestanie padać.”.
+- `main.js`: `claimStocks` (wejście do gry z portfelem online) — po wyglądzie kopalni `claimButikLine(state,
+ownedIds(wallet))` i dymek `lineClaimText()`: „Z Sowiego Butiku: Drugi sznurek wisi na podwórku Pralni pod
+  Bąbelkiem — zmieści drugie tyle prania.” (pralnia otwarta) albo „Z Sowiego Butiku: Drugi sznurek — zawiśnie na
+  podwórku Pralni pod Bąbelkiem, gdy Bartek ją odnowi.”; hak testów **`window.SowiaFarma.claimLine(ids)`**.
+
+### 9zzh.6. Testy
+
+- `tests/unit/farma-pralnia-sznurki.test.mjs` (nowy, 8 testów): Dłuższy sznurek w Stolarni (ceny, nazwy, zakup,
+  gotowy rano, przycięcie poziomu, stary zapis); Drugi sznurek w Butiku (rzecz, ikonka, odbiór raz, zapis, odbiór przed
+  pralnią); scena (stałe, `blocked`, przejście, lot przez ścianę zatrzymany, drogi i skarpetka przy najdłuższych dwóch
+  sznurkach); deszcz, burza i śnieg — nie schnie w dzień ani w nocy, zmiana pogody w dzień, słoneczna noc; kolejne
+  noce do pierwszego dnia bez opadów (karta „Poranek”); „Dalej: Do suszarki”, podpowiedzi, Trybik; rysunki bez złych
+  liczb; teksty bez emoji. W `tests/unit/farma-pralnia.test.mjs` — nowe stałe sceny i teksty deszczu.
+- `tests/e2e/telefon/farma-pralnia.spec.js` — test PR3: noc po deszczu (pranie wisi, Poranek, w słońcu schnie);
+  nowy test (telefony): Drugi sznurek z portfela w emulatorze przy wejściu, Dłuższy sznurek w Stolarni, scena
+  z dwoma sznurkami po 4 miejsca i ścianą, przejście Sówki drzwiami (szyba zajęta), deszcz — nie schnie, noc, śnieg
+  i „Dalej: Do suszarki”.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -8727,6 +8871,8 @@ robotDryPlace)` → `{ type: "robot", robot: "trybik", id, action: "suszarka" | 
   ulepszenia w sklepach, poziomy w działaniu, żelazka w Kuźni, szpulka nici, rysunki urządzeń, arkusz (rozdz. 9zzf.6);
   PR6 — sowy-roboty: Warsztat i zapis, nakręcanie i zacięcie, praca każdego robota, rysunki i teksty (rozdz. 9zzg.5); e2e
   `farma-pralnia.spec.js` — pralnia na telefonach.
+- `farma-pralnia-sznurki` (uwagi właściciela z 2026-12-15) — Dłuższy sznurek, Drugi sznurek z Sowiego Butiku, ściana
+  z drzwiami tarasowymi, pranie w deszcz, burzę i śnieg (rozdz. 9zzh.6).
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -8921,6 +9067,8 @@ robotDryPlace)` → `{ type: "robot", robot: "trybik", id, action: "suszarka" | 
 | festyn — „mały festyn” bez szczegółów                                         | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                                                      |
 | ulepszenia pralni — wszystko gotowe następnego ranka (Analiza 10, rozdz. 5.6) | żelazko parowe i magiel z Kuźni od razu (Warsztat i Stolarnia — rano)             | w Kuźni Bogny wszystko jest od razu (kilof, garnki) — jedna zasada na sklep                 |
 | PR6 — sowy-roboty „rysunki i tykanie” (Analiza 10, rozdz. 10.2)               | rysunki w PR6, tykanie przy pracy w PR7 razem z odgłosami pralni (bąbelki, para)  | nowe dźwięki powstają razem w `scripts/make-audio.mjs`; w PR6 nakręcenie i naprawa — „klik” |
+| sznurek w deszcz „schnie dopiero w nocy” (Analiza 10, rozdz. 5.4)             | w deszcz, burzę i śnieg nie schnie wcale — wisi do dnia bez opadów albo suszarki  | uwaga właściciela z 2026-12-15 („pranie nie schło jak pada deszcz lub śnieg”)               |
+| jeden sznurek z 3 miejscami (Analiza 10, rozdz. 5.6)                          | Dłuższy sznurek (4, 5 miejsc) za Dziupaki i Drugi sznurek za Wypluffki            | uwaga właściciela z 2026-12-15                                                              |
 
 ## 13. Co dalej
 
@@ -8954,7 +9102,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**; dalej PR7. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**; dalej PR7. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

@@ -326,15 +326,15 @@ test("Pralnia PR1: czasy — pralki według poziomu, sznurek według pogody (w d
   assert.equal(lineSeconds("pochmurno"), 16);
   assert.equal(lineSeconds("mgla"), 25);
   for (const weather of ["deszcz", "burza", "snieg"]) assert.equal(lineSeconds(weather), null);
-  // Deszcz: pranie wisi do nocy, rano suche.
+  // Deszcz (uwaga właściciela z 2026-12-15): pranie na sznurku nie schnie — ani w dzień, ani w nocy.
   const rainy = openLaundry();
   rainy.weather.today = "deszcz";
   const wet = addBasket(rainy, { sorted: 0, stage: "mokre" });
   assert.equal(hangBasket(rainy, wet.id).seconds, null);
   laundryTick(rainy, 1000);
   assert.equal(wet.stage, "suszenie");
-  assert.equal(laundryNight(rainy), 1);
-  assert.equal(wet.stage, "gotowe");
+  assert.equal(laundryNight(rainy), 0);
+  assert.equal(wet.stage, "suszenie");
   // Suszarki: bębnowa 8 s (1 kosz), szafa 5 s (2 kosze), pogoda bez znaczenia.
   for (const [level, seconds, spots] of [
     [1, 8, 1],
@@ -812,7 +812,7 @@ test("Pralnia PR3: wnętrze — lada przy wejściu, balia pod ścianą, deska na
     [scene.kind, scene.w, scene.h, scene.walls, scene.yard, scene.spots, scene.exitTo],
     ["pralnia", LAUNDRY_W, 9, LAUNDRY_WALLS, LAUNDRY_YARD, 4, "miasto"],
   );
-  assert.deepEqual([LAUNDRY_W, LAUNDRY_YARD, LAUNDRY_WALLS, LINE_X], [20, 14, 3, 15]);
+  assert.deepEqual([LAUNDRY_W, LAUNDRY_YARD, LAUNDRY_WALLS, LINE_X], [22, 14, 3, 16]);
   assert.deepEqual(scene.door, laundryBuilding().door);
   assert.deepEqual(scene.entry, { x: 2, y: 7 });
   const kinds = Object.fromEntries(scene.objects.map((object) => [object.id, object.kind]));
@@ -978,7 +978,7 @@ test("Pralnia PR3: arkusz — termin, nazwy rzeczy klienta, życzenia, przyciski
   assert.match(seen[4], /^Schnie na sznurku — jeszcze \d+ s\.$/);
   assert.equal(seen[5], "Suche — zostało życzenie klienta.");
   assert.equal(seen[6], "Gotowe do wydania!");
-  // W deszcz pranie na sznurku czeka do nocy.
+  // W deszcz pranie na sznurku nie schnie (uwaga właściciela z 2026-12-15).
   const rain = openLaundry();
   rain.weather.today = "deszcz";
   const wet = addBasket(rain);
@@ -987,7 +987,10 @@ test("Pralnia PR3: arkusz — termin, nazwy rzeczy klienta, życzenia, przyciski
   laundryTick(rain, 30);
   hangBasket(rain, wet.id, "sznurek");
   laundryTick(rain, 300);
-  assert.equal(stageText(rain, basketById(rain, wet.id)), "Na sznurku — pada, wyschnie w nocy.");
+  assert.equal(
+    stageText(rain, basketById(rain, wet.id)),
+    "Na sznurku — pada deszcz, pranie nie schnie. Poczeka, aż przestanie padać.",
+  );
   for (const text of seen) assert.doesNotMatch(text, EMOJI);
 });
 
