@@ -746,9 +746,9 @@ test("Pralnia PR7: Wielkie pranie dzień po festynie, magiel i wydanie na wózku
   await expect(list.locator(`[data-wagon-row="${big.id}"]`)).toContainText("Wielkie pranie Henia");
   const before = await farm(page, () => window.SowiaFarma.state());
   await list.locator(`[data-wagon-basket="${big.id}"]`).click();
-  await expect(
-    page.locator(".sowie-toast-chip", { hasText: "Bartek zawiózł Wielkie pranie Henia" }).first(),
-  ).toBeVisible();
+  // Dymek wydania od razu w [data-live]; chmurka komunikatu czeka w kolejce za wcześniejszymi (test klika szybciej
+  // niż gracz — po jednej chmurce naraz).
+  await expect(live).toContainText("Bartek zawiózł Wielkie pranie Henia");
   await expect(live).toContainText("Wielkie pranie × 2");
   await expect(board.locator(".farma-wagon-laundry [data-wagon-row]")).toHaveCount(0);
   await expect(board.locator(".farma-wagon-laundry")).toContainText("W pralni nie ma gotowych koszy");
