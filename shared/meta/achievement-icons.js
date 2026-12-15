@@ -53,6 +53,7 @@ function herbarium(cover, bloom, stars) {
     ${row}`);
 }
 
+// Otacza rysunek znacznikiem SVG (siatka 32×32, bez wymiarów — rozmiar daje klasa menu-achievement-icon w menu.css).
 const svg = (body) =>
   `<svg class="menu-achievement-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
 

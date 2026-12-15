@@ -50,6 +50,7 @@ export const GOAT_LEVELS = Object.freeze([
 // na zapis mogła przepaść albo zostać cofnięta, zanim doszła do bazy.
 export const SAVE_DELAY_MS = 300;
 
+// Tylko napisy z tablicy (zabezpieczenie przed uszkodzonym profilem).
 const list = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === "string") : []);
 
 /** Klucze z dziennika zakupów (`purchases`) o danym rodzaju, np. „species:puszczyk” → „puszczyk”. */
@@ -165,6 +166,7 @@ export function shopOffer(profile = {}, academy = {}, cosmetics = {}) {
   const feathers = Math.max(0, Number(academy?.feathers) || 0);
   const level = Math.max(1, Number(academy?.level) || 1);
   const unlocked = new Set(list(profile?.cosmetics?.unlocked));
+  // Pozycja oferty z wyliczonymi `locked` (za niski poziom) i `affordable` (stać gracza).
   const item = (id, key, label, price, owned, required = 1) => ({
     id,
     key,
@@ -257,6 +259,7 @@ export function selectSpecies(id, { cloud } = {}) {
   return true;
 }
 
+// Zdarzenie okna `sowie:shop-changed` — menu, Dziupla i atlas odświeżają wygląd sowy.
 function changed() {
   globalThis.dispatchEvent?.(new CustomEvent("sowie:shop-changed"));
 }
@@ -296,6 +299,7 @@ export function grantApology({ cloud, academy } = {}) {
 export function linkSpecies(atlas, { getCloud = () => globalThis.SowieCloud, onChange = () => {} } = {}) {
   let current = `species:${DEFAULT_SPECIES}`;
   let active = true;
+  // Przebudowuje atlas, gdy zmienił się wygląd sowy (gatunek albo skórka).
   const apply = () => {
     if (!active) return;
     const look = owlLook(getCloud()?.profile?.());

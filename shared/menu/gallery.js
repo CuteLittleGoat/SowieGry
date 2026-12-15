@@ -1,15 +1,20 @@
-// Zakładka „Galeria”: 55 zdjęć — sowy, kozy, humbaki i rośliny ozdobne (window.SowieOwlGallery), filtry (stan
-// i rodzaj zdjęcia), zablokowane z wymaganiem i paskiem postępu,
-// „Nowe!” z animacją odwrócenia oraz przeglądarka pełnoekranowa (przesuwanie, powiększanie, ulubione, tło menu).
+// Zakładka „Galeria” menu: zdjęcia z window.SowieOwlGallery (shared/owl-gallery.js — dziś 71: sowy, kozy, humbaki,
+// rośliny ozdobne i zwierzęta z Sowiej Farmy), filtry (stan i rodzaj zdjęcia), zablokowane z wymaganiem i paskiem
+// postępu celu Akademii, „Nowe!” z animacją odwrócenia oraz przeglądarka pełnoekranowa (przesuwanie, powiększanie,
+// ulubione, tło menu). Tworzy ją shared/menu/menu.js.
 import { ICONS } from "../ui/icons.js";
 import { focusableIn } from "../ui/modal.js";
 
+// Zamienia znaki specjalne HTML na encje (podpisy zdjęć i autorów wstawiane do szablonu).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
     (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
 
+// Tworzy zakładkę Galerii w `root`. `gallery` i `academy` to funkcje zwracające SowieOwlGallery i SowieAcademy (mogą
+// wczytać się później), `onSound` — efekt dźwiękowy menu, `onBackground` — zmiana tła menu. Zwraca render, openViewer i
+// viewer().
 export function createGalleryTab({ root, gallery, academy, onSound = () => {}, onBackground = () => {} }) {
   const grid = root.querySelector("[data-gallery-grid]");
   const count = root.querySelector("[data-gallery-count]");
@@ -20,6 +25,7 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
   let announced = false;
   let viewer = null;
 
+  // Stan Galerii (odblokowane, obejrzane, ulubione, tło), lista zdjęć i stan Akademii (do pasków postępu).
   const snapshot = () => gallery().snapshot();
   const photos = () => gallery().PHOTOS;
   const academySnapshot = () => academy()?.snapshot?.() || { level: 1, feathers: 0, metrics: {} };
@@ -27,6 +33,8 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
   // rodzaju to sowa.
   const ofKind = (photo) => kind === "all" || (gallery().kindOf?.(photo) || photo.kind || "sowa") === kind;
 
+  // HTML kafelka zdjęcia: zablokowany (rozmyta miniatura, kłódka, wymaganie, pasek postępu) albo przycisk otwierający
+  // zdjęcie (z „Nowe!” i serduszkiem ulubionego).
   function tile(photo, state, index) {
     const unlocked = state.unlocked.includes(photo.id);
     const thumb = gallery().thumbUrl(photo, 400);
@@ -49,6 +57,7 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
     </button>`;
   }
 
+  // Rysuje siatkę kafelków według filtrów; pierwsze nowe zdjęcie w tej wizycie — „hu-hu”.
   function render() {
     if (!gallery()?.isLoaded?.()) {
       count.textContent = "…";
@@ -95,6 +104,8 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
 
   // ---------- Przeglądarka ----------
 
+  // Przeglądarka pełnoekranowa odblokowanych zdjęć wybranego rodzaju, od zdjęcia `id`. Strzałki, Escape, gesty
+  // (przesunięcie, dwa palce, podwójne stuknięcie); po zamknięciu fokus wraca na kafelek.
   function openViewer(id, trigger) {
     const state = snapshot();
     // Przeglądanie w obrębie wybranego rodzaju (Sowy, Kozy…), tylko odblokowane.
@@ -132,11 +143,14 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
     const stage = node.querySelector("[data-viewer-stage]");
     const transform = { scale: 1, x: 0, y: 0 };
 
+    // Ustawia przesunięcie i powiększenie zdjęcia (z krótką animacją albo bez).
     function apply(animate = false) {
       image.style.transition = animate ? "transform 180ms ease-out" : "none";
       image.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`;
     }
 
+    // Pokazuje zdjęcie nr `index`: najpierw miniatura, potem pełne zdjęcie; licznik, podpis, autor i stan przycisków;
+    // zdjęcie oznaczone jako obejrzane.
     function show() {
       const photo = unlocked[index];
       const current = snapshot();
@@ -166,12 +180,14 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
       gallery().markViewed(photo.id);
     }
 
+    // Następne (+1) albo poprzednie (−1) zdjęcie, w kółko.
     function go(step) {
       if (unlocked.length < 2) return;
       index = (index + step + unlocked.length) % unlocked.length;
       show();
     }
 
+    // Zamyka przeglądarkę, odświeża siatkę (znika „Nowe!”) i oddaje fokus.
     function close() {
       document.removeEventListener("keydown", onKey, true);
       node.remove();
@@ -180,6 +196,7 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
       (grid.querySelector(`[data-open-photo="${unlocked[index]?.id}"]`) || trigger)?.focus?.({ preventScroll: true });
     }
 
+    // Klawiatura w przeglądarce: Tab krąży po jej przyciskach, Escape zamyka, strzałki zmieniają zdjęcie.
     function onKey(event) {
       if (event.key === "Tab") {
         // Fokus zostaje w przeglądarce zdjęć.
@@ -269,6 +286,8 @@ export function createGalleryTab({ root, gallery, academy, onSound = () => {}, o
         apply();
       }
     });
+    // Koniec gestu: podwójne stuknięcie powiększa ×2,5 (albo wraca do całości); przesunięcie w bok o 60 px zmienia
+    // zdjęcie, w dół o 90 px zamyka.
     const end = (event) => {
       if (!pointers.has(event.pointerId)) return;
       pointers.delete(event.pointerId);

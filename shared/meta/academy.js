@@ -574,6 +574,7 @@ export const ACHIEVEMENTS = Object.freeze([
 // Gry zręcznościowe (liczniki całego biegu); inne źródła zdarzeń, np. Laboratorium, nie zmieniają Akademii.
 export const ARCADE_GAMES = Object.freeze(["runner", "jumper", "sowa3"]);
 
+// Liczba albo null (wartości spoza liczb nie trafiają do metryk).
 const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : null);
 
 /** Dzień (UTC) zadań: „2026-10-05”. */
@@ -590,6 +591,7 @@ export function weekKey(ms = Date.now()) {
   return copy.toISOString().slice(0, 10);
 }
 
+// Skrót FNV-1a tekstu (ziarno losowania zadań dnia z daty — ten sam wybór na każdym urządzeniu).
 function hash(value) {
   let result = 2166136261;
   for (const character of String(value)) {
@@ -612,6 +614,7 @@ export function levelInfo(xp = 0) {
   return { level, current: remaining, needed };
 }
 
+// Pusty stan Akademii (bieżąca wersja zapisu, zero XP i piórek).
 export function defaultAcademy(now = Date.now()) {
   return {
     version: VERSION,
@@ -666,6 +669,7 @@ export function createDaily(state, now = Date.now()) {
   return { day, metrics: {}, missions: selected };
 }
 
+// Zadanie tygodnia: zagraj w WEEKLY.target różnych gier w tym tygodniu.
 export function createWeekly(now = Date.now()) {
   return { week: weekKey(now), games: [], target: WEEKLY.target, complete: false, rewarded: false };
 }
@@ -695,6 +699,7 @@ export function achievementProgress(achievement, state) {
  */
 export function academyCalls(type, detail = {}) {
   const calls = [];
+  // Dopisuje wywołanie record, gdy wartość jest liczbą.
   const push = (gameId, metric, value, mode = "max") => {
     const numeric = number(value);
     if (numeric !== null) calls.push([gameId, metric, numeric, mode]);
@@ -838,6 +843,7 @@ export function taskProgress(snapshot) {
 export function createAcademyState({ state = defaultAcademy(), now = () => Date.now(), notify = () => {} } = {}) {
   let academy = normalizeAcademy(state, now());
 
+  // Nowy dzień albo tydzień — nowe zadania (zwraca, czy coś się zmieniło).
   function ensurePeriods() {
     let changed = false;
     if (!academy.daily || academy.daily.day !== dayKey(now())) {
@@ -854,11 +860,13 @@ export function createAcademyState({ state = defaultAcademy(), now = () => Date.
     return changed;
   }
 
+  // Postęp zadania dnia: „max” — najlepsza wartość dziś; „delta” — przyrost metryki od początku dnia.
   function missionProgress(mission) {
     if (mission.type === "max") return Math.max(0, Number(academy.daily?.metrics?.[mission.metric] || 0));
     return Math.max(0, Number(academy.metrics[mission.metric] || 0) - Number(mission.baseline || 0));
   }
 
+  // Nagroda XP i piórek raz na identyfikator (z komunikatem); false, gdy już przyznana.
   function grant(id, xp, feathers, title, detail = "Cel ukończony!") {
     if (academy.awards[id]) return false;
     academy.awards[id] = now();
@@ -868,6 +876,7 @@ export function createAcademyState({ state = defaultAcademy(), now = () => Date.
     return true;
   }
 
+  // Sprawdza zadania dnia, zadanie tygodnia i osiągnięcia; przyznaje nagrody. Zwraca, czy stan się zmienił.
   function evaluate() {
     let changed = ensurePeriods();
     for (const mission of academy.daily.missions) {
@@ -912,6 +921,7 @@ export function createAcademyState({ state = defaultAcademy(), now = () => Date.
     return changed;
   }
 
+  // Zmienia metrykę: add — dodaje, set — ustawia, max — zostawia większą.
   function apply(target, metric, value, mode) {
     const previous = Number(target[metric] || 0);
     const next = mode === "add" ? previous + value : mode === "set" ? value : Math.max(previous, value);
@@ -921,6 +931,7 @@ export function createAcademyState({ state = defaultAcademy(), now = () => Date.
   }
 
   return {
+    // Zapisuje metrykę (całość i dziś), dopisuje grę do zadania tygodnia i ocenia nagrody.
     record(gameId, metric, value = 1, mode = "max") {
       let changed = ensurePeriods();
       const numeric = Number(value) || 0;
@@ -932,6 +943,7 @@ export function createAcademyState({ state = defaultAcademy(), now = () => Date.
       }
       return evaluate() || changed;
     },
+    // Nagroda spoza zadań (np. za ukończenie samouczka), raz na identyfikator.
     award(id, xp = 25, feathers = 3, title = "Nagroda dodatkowa", detail = undefined) {
       const changed = ensurePeriods();
       return grant(id, xp, feathers, title, detail) || changed;
@@ -945,9 +957,11 @@ export function createAcademyState({ state = defaultAcademy(), now = () => Date.
     },
     evaluate,
     state: () => academy,
+    // Podmienia stan (np. po wczytaniu profilu z chmury).
     replace(next) {
       academy = normalizeAcademy(next, now());
     },
+    // Kopia stanu z poziomem, XP w poziomie i XP do następnego poziomu.
     snapshot() {
       ensurePeriods();
       const info = levelInfo(academy.xp);
@@ -970,12 +984,14 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
   const core = createAcademyState({ now, notify: (...args) => toast(...args) });
   let loaded = false;
 
+  // Powiadamia słuchaczy onChange i stronę (zdarzenie `sowie:academy-changed`).
   function publish() {
     const data = core.snapshot();
     for (const listener of listeners) listener(data);
     globalThis.dispatchEvent?.(new CustomEvent("sowie:academy-changed", { detail: data }));
   }
 
+  // Zapisuje Akademię w profilu (stare nagrody dzienne przycięte) i powiadamia.
   function save() {
     const cloud = getCloud();
     if (!loaded || !cloud?.updateProfile) return;
@@ -990,6 +1006,7 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
     publish();
   }
 
+  // Wczytuje stan z profilu chmury (także po ponownym wczytaniu profilu) i od razu ocenia nagrody.
   function load() {
     core.replace(getCloud()?.profile?.()?.academy);
     loaded = true;
@@ -997,6 +1014,7 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
     else publish();
   }
 
+  // Wykonuje `fn` teraz albo po wczytaniu profilu.
   const whenLoaded = (fn) => {
     if (loaded) return fn();
     getCloud()?.ready?.then(() => fn());
@@ -1004,31 +1022,28 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
   };
 
   const api = {
+    // Metryka gry (po wczytaniu profilu); zwraca bieżącą migawkę.
     record(gameId, metric, value = 1, mode = "max") {
       whenLoaded(() => {
         if (core.record(gameId, metric, value, mode)) save();
       });
       return core.snapshot();
     },
+    // Nagroda dodatkowa (po wczytaniu profilu); zwraca, czy już przyznana.
     award(id, xp, feathers, title, detail) {
       whenLoaded(() => {
         if (core.award(id, xp, feathers, title, detail)) save();
       });
       return Boolean(core.state().awards[id]);
     },
+    // Wydaje piórka w Sowim Butiku (tylko po wczytaniu profilu, z zapisem); false, gdy za mało.
     spend(feathers) {
       if (!loaded || !core.spend(feathers)) return false;
       save();
       return true;
     },
-    // Zdarzenie SowieProgress → metryki (academyCalls) i nagroda `award`.
-    handle(type, detail = {}) {
-      for (const call of academyCalls(type, detail)) api.record(...call);
-      if (type === EVENTS.AWARD && detail.id) {
-        api.award(detail.id, detail.xp ?? 25, detail.feathers ?? 3, detail.label || "Nagroda");
-      }
-    },
     snapshot: () => core.snapshot(),
+    // Osiągnięcia z datą zdobycia i postępem (zakładka „Sowa”).
     achievements: () => {
       const state = core.state();
       return ACHIEVEMENTS.map((achievement) => ({
@@ -1038,6 +1053,7 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
       }));
     },
     isLoaded: () => loaded,
+    // Słuchacz zmian Akademii; zwraca funkcję odpinającą.
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

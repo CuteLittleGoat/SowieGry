@@ -1,5 +1,5 @@
 // Menu wersji demo (E10, uwaga właściciela G2 — demo.html): karty sześciu gier z ilustracjami jak w menu głównym
-// (bez Sowiej Farmy — `demo: false` w rejestrze; decyzja właściciela z 2026-12-01: Farma w demie na samym końcu),
+// (bez Sowiej Farmy — `demo: false` w rejestrze; decyzja właściciela z 2026-12-15: „Farmy nie będzie w demo.”),
 // „Jak grać?” i muzyka menu, bez Galerii, zakładki „Sowa”, rekordów i hasła. Postęp gier jest tylko w pamięci strony
 // (SowieCloud w trybie demo — shared/sowie-cloud.js), a odnośniki „Graj” mają `?demo=1`.
 import { createAudio } from "../engine/audio.js";
@@ -21,8 +21,10 @@ const GREETINGS = [
   "Pracu Pracu znowu coś kombinuje…",
   "Kózki uciekły do szklarni!",
 ];
+// Gęstość pikseli płótna (najwyżej 2 — oszczędność pamięci na telefonie).
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+// Czy system prosi o ograniczenie ruchu (wtedy rysunki stoją: jedna klatka zamiast pętli).
 const calm = () => Boolean(motionQuery?.matches);
 
 /** Adres gry w wersji demo (znacznik `demo=1` w adresie — działa także bez pamięci karty przeglądarki). */
@@ -36,6 +38,7 @@ const soundButton = document.querySelector("[data-demo-sound]");
 let audio = null;
 let musicOn = true;
 
+// Ikona i podpis przycisku muzyki menu (wł./wył.).
 function updateSoundButton() {
   soundButton.textContent = musicOn ? "🔊" : "🔇";
   soundButton.setAttribute("aria-pressed", String(musicOn));
@@ -43,6 +46,7 @@ function updateSoundButton() {
 }
 updateSoundButton();
 
+// Krótki efekt dźwiękowy menu — tylko po odblokowaniu dźwięku pierwszym dotknięciem; brak dźwięku nie przeszkadza.
 function sound(name) {
   if (!audio?.state().unlocked) return;
   audio.preload([name]).then(() => {
@@ -93,6 +97,7 @@ heroButton.addEventListener("click", () => {
   if (calm()) drawHero();
 });
 
+// Rysuje sówkę w dymku na jej płótnie (z podskokiem po stuknięciu).
 function drawHero() {
   if (!atlas.ready()) return;
   const size = heroCanvas.clientWidth || 112;
@@ -111,6 +116,7 @@ function drawHero() {
   drawOwl(context, atlas, 0.85, 1.6 - lift, { state: hero.owl.state(), size: 1.1, lift: lift / 0.28 });
 }
 
+// Krok animacji sówki w dymku: skok (0,55 s), potem radość (1,1 s), potem stanie.
 function updateHero(step) {
   if (hero.jump >= 0) {
     hero.jump += step;
@@ -141,6 +147,7 @@ for (const card of cards.cards) {
   card.card.querySelector("[data-play]").href = demoGameUrl(card.game.path);
 }
 
+// Okno „Jak grać” gry z przyciskiem „Graj” (adres z `?demo=1`); po zamknięciu fokus wraca na przycisk karty.
 function openGuide(gameId, trigger) {
   const guide = guideFor(gameId);
   const game = platform.GAME_REGISTRY.find((entry) => entry.id === gameId);
@@ -157,6 +164,7 @@ function openGuide(gameId, trigger) {
   });
 }
 
+// Układa ścieżkę kart i dopasowuje rozmiar płócien ilustracji do ich pudełek na stronie.
 function layout() {
   cards.layoutPath();
   for (const card of cards.cards) {
@@ -183,6 +191,7 @@ const visibility = new IntersectionObserver((entries) => {
 });
 for (const card of cards.cards) visibility.observe(card.canvas);
 
+// Rysuje ilustrację jednej karty gry w chwili `time`.
 function drawCard(card, time) {
   if (!atlas.ready() || !card.canvas.width) return;
   const context = card.canvas.getContext("2d");
@@ -194,6 +203,7 @@ function drawCard(card, time) {
   card.dirty = false;
 }
 
+// Jedna nieruchoma klatka wszystkich ilustracji (tryb ograniczonego ruchu).
 function drawStatic() {
   for (const card of cards.cards) drawCard(card, 0.3);
   drawHero();
@@ -202,11 +212,13 @@ function drawStatic() {
 let time = 0;
 const loop = createLoop({
   step: 1 / 60,
+  // Krok animacji: sówka w dymku i sówki na kartach.
   update(step) {
     time += step;
     updateHero(step);
     for (const card of cards.cards) card.art.owl.update(step);
   },
+  // Rysuje sówkę i widoczne (albo nieaktualne) karty, 30 razy na sekundę.
   render() {
     drawHero();
     for (const card of cards.cards) if (card.visible || card.dirty) drawCard(card, time);
@@ -214,6 +226,7 @@ const loop = createLoop({
 });
 loop.setRenderRate(30);
 
+// Uruchamia pętlę animacji albo — przy ograniczeniu ruchu — rysuje jedną klatkę.
 function startAnimation() {
   if (!atlas.ready()) return;
   if (calm()) {

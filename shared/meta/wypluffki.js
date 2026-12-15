@@ -34,6 +34,7 @@ export const KINDS = Object.freeze({
   farma: { label: "Sowia Farma", group: "gry" },
 });
 
+// Zamrożona pozycja katalogu; rodzaj (`kind`) to część identyfikatora przed dwukropkiem.
 const item = (id, label, cena, rarity, text, extra = {}) =>
   Object.freeze({ id, kind: id.split(":")[0], label, cena, rarity, text, ...extra });
 
@@ -627,6 +628,7 @@ export const PACKAGES = Object.freeze([
   }),
 ]);
 
+// Pakiet doładowania po identyfikatorze (null, gdy nie ma).
 export const packageById = (id) => PACKAGES.find((entry) => entry.id === id) || null;
 
 // Warianty obrazka „Sówka robi hu-hu na kozę” (dowód wpłaty — Analiza 7b, rozdz. 7.5) według kwoty, o którą prosi
@@ -727,6 +729,7 @@ export const stockItems = (key) =>
 export const STOCK_LABELS = Object.freeze({
   "trojki:ruchy": "Ruchy w trybie bez końca (Sowie Trójki)",
 });
+// Nazwa zapasu: z STOCK_LABELS, z pierwszej paczki, z rzeczy albo sam klucz.
 export const stockLabel = (key) => STOCK_LABELS[key] || stockItems(key)[0]?.label || itemById(key)?.label || key;
 
 /**
@@ -778,6 +781,7 @@ export function priceFor(entry, { wallet = null, dayKey = "", nowMs = Date.now()
 export const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const CODE_PATTERN = /^HU-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/;
 
+// Losowy kod prośby HU-XXXX-XX (6 znaków z CODE_ALPHABET).
 export function generateCode(random = Math.random) {
   const chars = Array.from({ length: 6 }, () => CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)]);
   return `HU-${chars.slice(0, 4).join("")}-${chars.slice(4).join("")}`;
@@ -811,6 +815,7 @@ export function drawEgg(owned = new Set(), random = Math.random) {
   return options[Math.min(options.length - 1, Math.floor(random() * options.length))];
 }
 
+// Wynik nieudanej operacji z powodem.
 function failure(reason) {
   return { ok: false, reason };
 }

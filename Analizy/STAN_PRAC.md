@@ -1709,7 +1709,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | A1a   | skrypty klasyczne `shared/` (`sowie-platform.js`, `sowie-cloud.js`, `password-gate.js`, `pwa.js`, `owl-gallery.js`, `cute-ui.css`), strony główne, `sw.js`, `config/`, `manifest.webmanifest`, `eslint.config.js`, `playwright.config.js` | ✅ 2026-12-15 |
 | A1b   | `shared/engine/`, `shared/ui/`, `shared/world/`                                                                                                                                                                                           | ✅ 2026-12-15 |
-| A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                                                                                            | ⏳            |
+| A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                                                                                            | ✅ 2026-12-15 |
 | A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ⏳            |
 | A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ⏳            |
 | A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ⏳            |
@@ -1750,6 +1750,16 @@ Wyniki części:
   kolejnych gier, i stałe eksportowane opisane w dokumentacji jako API (`SCORE_TEXT_MS`, `QUALITY_MODES`,
   `SLOW_BANNER_TEXT`, `TOAST_DEFAULTS` itd.). Znaleziony i poprawiony błąd w `tween.js` (niżej). Dokumentacja:
   `docs/Documentation.md` (`TOAST_DEFAULTS`, opcja `now` komunikatów, poprawka animacji, katalog bez `LEAF_KINDS`).
+- **A1c (2026-12-15):** 18 plików `shared/menu/` i `shared/meta/` — ok. 130 komentarzy przy funkcjach (menu, wersja
+  demo, Galeria, karty gier i ich ilustracje, zakładka „Sowa”, Akademia, SowieProgress, Butik, Wypluffki). Nieaktualne
+  komentarze poprawione: Farma w demie (`shared/menu/demo.js` — teraz „Farmy nie będzie w demo.”), liczba zdjęć
+  Galerii (55 → 71, `gallery.js`), menu jako ekran startowy (`menu.js` — od 2026-11-29 startem jest Dziupla, menu to
+  `menu.html`), opisy ilustracji kart (`games.js` — zgodne z tym, co rysują), „Farma przed publikacją reguł”
+  (`owl-tab.js`). Usunięty martwy kod: `SowieAcademy.handle` (kopia tego, co robi `SowieProgress.emit` — nikt jej nie
+  wołał). Zostawione celowo: `formatNumber` w `games.js` (ten sam wynik co w `shared/ui/hud.js`, ale import z `hud.js`
+  wymagałby dopisania pliku do pamięci startowej PWA i nowej wersji `sw.js` — nie warto dla jednej linijki),
+  `WYPLUFFKI_VERSION` (wersja danych katalogu na przyszłe zmiany). Dokumentacja: `docs/Documentation.md` (Akademia bez
+  `handle`, `SHOP_VERSION`).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1757,6 +1767,12 @@ Wyniki części:
   ikonkę w zadaniu 6.12 (ikonki SVG zamiast emoji). Rekomendacja: przy 6.12.
 - (A1b) Emoji 🦉 jest też w napisie pauzy po powrocie do gry („Witaj z powrotem 🦉” — `shared/ui/pause-menu.js`,
   `shared/engine/shell.js`). Rekomendacja: przy 6.12 — sam napis bez emoji albo rysowana sówka obok.
+- (A1c) Emoji widoczne w menu (`menu.html`) i demie: 22 z 34 ikonek osiągnięć w zakładce „Sowa”
+  (`shared/meta/academy.js`, np. 🗺️ 🍃 🐐 — pozostałe 12 są już rysowane w `achievement-icons.js`), rekordy na kartach gier
+  (⭐ przy Sowich Trójkach, 🪙 przy Farmie — `shared/menu/games.js`) i przycisk muzyki w demie (🔊/🔇 —
+  `shared/menu/demo.js`). Ikonki gier i dodatków w `SowiePlatform` (🏃, 🎀…) nie są dziś nigdzie wyświetlane.
+  Rekomendacja: przy 6.12 — rysowane ikonki dla osiągnięć, rekordów i przycisku muzyki; nieużywane pola `icon`
+  w rejestrze zostawić (nic nie psują) albo usunąć w tym samym zadaniu.
 
 **Poprawione błędy (osobne commity z testem):**
 

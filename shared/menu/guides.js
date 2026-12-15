@@ -4,6 +4,7 @@ import { GUIDE_ORDER, guideFor } from "../meta/guides-data.js";
 import { renderGuide } from "../ui/guide-view.js";
 import { SPRITES } from "../world/catalog.js";
 
+// Wypełnia zakładkę: sekcja z nagłówkiem (kotwica #jak-grac-<gra>) i kartami instrukcji dla każdej pozycji GUIDE_ORDER.
 export function renderGuidesTab({ root, atlas = null }) {
   root.replaceChildren(
     ...GUIDE_ORDER.map((id) => {

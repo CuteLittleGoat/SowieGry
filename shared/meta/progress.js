@@ -11,6 +11,8 @@ export { EVENTS, academyCalls, taskProgress };
 
 const KNOWN = new Set(Object.values(EVENTS));
 
+// Puste liczniki nowego biegu (liście według rodzaju, punkty za liście, kózki, trafienia, uniki, gorączki, humbaki,
+// combo).
 function emptyRun(gameId, options = {}, now) {
   return {
     gameId,
@@ -39,12 +41,14 @@ export function createProgress({ getAcademy = () => globalThis.SowieAcademy, now
   // Misje garderoby i statystyki profilu (shared/meta/missions.js) — włączane przez grę (linkProfile).
   let profileLink = null;
 
+  // Woła słuchaczy zdarzenia `type` i słuchaczy wszystkich zdarzeń („*”).
   function notify(type, detail) {
     for (const key of [type, "*"]) {
       for (const listener of listeners.get(key) || []) listener(detail, type);
     }
   }
 
+  // Dolicza zdarzenie do liczników bieżącego biegu (bez biegu — nic).
   function count(type, detail) {
     if (!run) return;
     if (type === EVENTS.LEAF) {
@@ -70,6 +74,8 @@ export function createProgress({ getAcademy = () => globalThis.SowieAcademy, now
 
   const api = {
     EVENTS,
+    // Zdarzenie gry: liczniki biegu, metryki i nagrody Akademii, misje garderoby (po linkProfile), słuchacze. Nieznany
+    // typ — błąd.
     emit(type, detail = {}) {
       if (!KNOWN.has(type)) throw new Error(`Nieznane zdarzenie postępu: ${type}`);
       const payload = { ...detail };
@@ -91,11 +97,13 @@ export function createProgress({ getAcademy = () => globalThis.SowieAcademy, now
       notify(type, payload);
       return payload;
     },
+    // Słuchacz zdarzenia (albo „*” — wszystkich); zwraca funkcję odpinającą.
     on(type, listener) {
       if (!listeners.has(type)) listeners.set(type, new Set());
       listeners.get(type).add(listener);
       return () => listeners.get(type)?.delete(listener);
     },
+    // Początek biegu: nowe liczniki, zapamiętany postęp zadań (żeby wyniki pokazały, co ruszyło).
     beginRun(gameId, options = {}) {
       run = emptyRun(gameId, options, now());
       tasksBefore = taskProgress(getAcademy()?.snapshot?.());

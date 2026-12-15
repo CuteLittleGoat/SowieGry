@@ -1,5 +1,7 @@
 // Zakładka „Gry”: karty gier z rejestru (SowiePlatform.GAME_REGISTRY) na krętej ścieżce przez „Sowi Świat”.
 // Karta: ilustracja z postaciami (płótno + atlas), nazwa, opis, rekord osobisty z profilu, „Graj” i „Jak grać?”.
+// Używają: shared/menu/menu.js (menu główne), shared/menu/demo.js (wersja demo), shared/dziupla/main.js (karty gier
+// w Dziupli), shared/menu/owl-tab.js (rekordy) i atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js).
 import { drawShadow } from "../engine/sprites.js";
 import { ICONS } from "../ui/icons.js";
 import { createOwlAnimator, drawOwl } from "../world/owl.js";
@@ -45,12 +47,15 @@ export const MENU_GAMES = Object.freeze({
   },
 });
 
+// Liczby po polsku („12 345”), dla kart, zakładki „Sowa” i Dziupli. Celowo bez importu `formatNumber` z
+// shared/ui/hud.js (wynik ten sam): hud.js nie jest w pamięci startowej PWA (lista SHELL w sw.js).
 export const formatNumber = (value) => Math.floor(Number(value) || 0).toLocaleString("pl-PL");
 const DIFFICULTIES = ["chill", "arcade", "chaos"];
 
 // Rekord osobisty na karcie (z profil.records — bez dodatkowego odczytu z bazy); null = jeszcze bez gry.
 export function recordText(gameId, records = {}) {
   const entry = records[gameId] || {};
+  // Najlepsza wartość pola `key` z trzech trybów trudności.
   const best = (key) => Math.max(0, ...DIFFICULTIES.map((difficulty) => Number(entry[difficulty]?.[key]) || 0));
   if (gameId === "runner") return best("bestDistance") ? `Rekord: ${formatNumber(best("bestDistance"))} m` : null;
   if (gameId === "jumper") return best("bestHeight") ? `Rekord: ${formatNumber(best("bestHeight"))} m` : null;
@@ -66,11 +71,13 @@ export function recordText(gameId, records = {}) {
 
 // ---------- Ilustracje kart (płótno, jednostki świata jak w grach) ----------
 
+// Podskok co `period` s: łuk paraboli o wysokości `height` przez 60% okresu, potem odpoczynek.
 const hop = (time, period, height) => {
   const t = (time % period) / period;
   return t < 0.6 ? 4 * height * (t / 0.6) * (1 - t / 0.6) : 0;
 };
 
+// Biała chmurka z trzech elips (środek x, y; szerokość `width`).
 function cloud(context, x, y, width) {
   context.fillStyle = "rgba(255, 255, 255, 0.95)";
   context.beginPath();
@@ -80,6 +87,7 @@ function cloud(context, x, y, width) {
   context.fill();
 }
 
+// Pas ziemi od wysokości `y` w dół.
 function ground(context, width, y, color) {
   context.fillStyle = color;
   context.fillRect(0, y, width, 10);
@@ -123,6 +131,8 @@ const TROJKI_TILES = Object.freeze({
   humbak: { color: COLORS.policzki, sprite: "humbak", width: 0.8 },
 });
 
+// Kafelek Sowich Trójek: kształt tła (kwadrat z zaokrągleniem, koło dla złotego liścia, serce dla humbaka) z konturem i
+// obrazkiem z atlasu.
 function trojkiTile(context, atlas, kind, x, y, size, { scale = 1, alpha = 1 } = {}) {
   const info = TROJKI_TILES[kind];
   const r = (size / 2) * 0.86 * scale;
@@ -153,7 +163,9 @@ function trojkiTile(context, atlas, kind, x, y, size, { scale = 1, alpha = 1 } =
   context.restore();
 }
 
+// Sceny ilustracji kart: identyfikator gry → rysowanie(context, atlas, czas, szerokość w jednostkach, stan animacji).
 const SCENES = {
+  // Sowia Ucieczka: biegnąca sowa, Chmura Pracu z lewej, liście i dymek Pracu.
   runner(context, atlas, time, w, state) {
     ground(context, w, 2.05, COLORS.monstera);
     // Sowia Ucieczka: sowa ucieka przed Chmurą Pracu.
@@ -167,6 +179,7 @@ const SCENES = {
     }
     atlas.draw(context, "pracu-dymek", w - 0.9, 0.95 + Math.sin(time * 2.4) * 0.12, { width: 0.95 });
   },
+  // Sowa w Chmurach: sowa podskakuje na chmurce (z cieniem), złoty liść i sterowiec Amica w tle.
   jumper(context, atlas, time, w, state) {
     atlas.draw(context, "amic-sterowiec", w - 1.3 - Math.sin(time * 0.3) * 0.2, 0.55, { width: 1.8, alpha: 0.75 });
     cloud(context, 1.2, 2.0, 1.6);
@@ -182,6 +195,8 @@ const SCENES = {
     });
     atlas.draw(context, "lisc-zloty", 2.6, 0.7 + Math.sin(time * 2) * 0.08, { width: 0.45 });
   },
+  // Sowie Tory: trzy tory w perspektywie, przeszkody Pracu jadą ku sowie, kózka przeskakuje między torami, humbak
+  // przy horyzoncie.
   sowa3(context, atlas, time, w, state) {
     // Trzy tory w perspektywie.
     context.fillStyle = COLORS.kozaCien;
@@ -241,6 +256,7 @@ const SCENES = {
     state.owl.set("bieg");
     drawOwl(context, atlas, w / 2 - 0.1, 2.25, { state: state.owl.state(), size: 0.95, cosmetic: state.cosmetic });
   },
+  // Sowie Ogrody: sowa, doniczka z serduszkiem, kołyszące się liście i skacząca kózka.
   ogrody(context, atlas, time, w, state) {
     ground(context, w, 2.05, COLORS.monsteraCiemna);
     state.owl.set("stoi");
@@ -258,6 +274,7 @@ const SCENES = {
       flipX: true,
     });
   },
+  // Łącz i Hoduj: łuki szklarni, sowa na zmianę stoi i się cieszy, tęczowy liść i skacząca kózka.
   szklarnia(context, atlas, time, w, state) {
     // Łuk szklarni.
     context.strokeStyle = "rgba(255, 255, 255, 0.95)";
@@ -340,6 +357,7 @@ function farmBed(context, x, y, width) {
   context.stroke();
 }
 
+// Rzodkiewka na grządce w fazie `growth` 0–1 (kiełek → liście → bulwa).
 function radish(context, x, y, growth) {
   const leaf = 0.08 + growth * 0.2;
   context.fillStyle = COLORS.monsteraCiemna;
@@ -361,6 +379,7 @@ function radish(context, x, y, growth) {
   }
 }
 
+// Czerwona stodoła z białymi belkami (prawy dolny róg w x, y).
 function barn(context, x, y) {
   context.fillStyle = COLORS.amicCzerwony;
   context.strokeStyle = COLORS.kontur;
@@ -385,6 +404,7 @@ function barn(context, x, y) {
   context.stroke();
 }
 
+// Szary gołąb z machającymi skrzydłami.
 function pigeon(context, x, y, time) {
   const flap = Math.sin(time * 14) * 0.08;
   context.fillStyle = COLORS.szary;
@@ -428,6 +448,7 @@ SCENES.farma = function farma(context, atlas, time, w, state) {
   });
 };
 
+// Rysuje ilustrację karty gry `gameId`: płótno skalowane tak, by wysokość miała 2,3 jednostki świata.
 export function drawCardArt(context, atlas, gameId, time, cssWidth, cssHeight, state) {
   const unit = cssHeight / 2.3;
   context.save();
@@ -496,6 +517,7 @@ export function renderGameCards({ root, platform, onGuide, include = () => true 
     line.querySelector("path").setAttribute("d", d);
   }
 
+  // Wpisuje rekordy osobiste na karty (do czasu wczytania profilu — szary pasek „ładowania”).
   function updateRecords(records, ready) {
     for (const { game, card } of cards) {
       const node = card.querySelector("[data-record]");

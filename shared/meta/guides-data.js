@@ -575,6 +575,7 @@ export function validateGuide(guide, { sprites = null } = {}) {
   return errors;
 }
 
+// Przewodnik gry po identyfikatorze (null, gdy brak).
 export function guideFor(id) {
   return GUIDES[id] || null;
 }

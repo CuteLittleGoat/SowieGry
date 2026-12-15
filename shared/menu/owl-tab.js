@@ -79,11 +79,13 @@ const IDLE_SUMMARY = {
   ],
 };
 
+// Zamienia znaki specjalne HTML na encje (nazwy i opisy wstawiane do szablonów).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
     (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
+// Data rozgrywki w Top 10 („3 gru”); bez daty — pusty napis.
 const formatDate = (ms) =>
   Number(ms) > 0 ? new Date(Number(ms)).toLocaleDateString("pl-PL", { day: "numeric", month: "short" }) : "";
 
@@ -104,6 +106,9 @@ export const speciesSwatch = (colors) => owlSwatch(colors, "menu-shop-swatch");
 // Łącz i Hoduj (szklarnia) i Sowie Trójki (karty „Nowość”).
 export const TUTORIAL_GAMES = Object.freeze(["runner", "sowa3", "jumper", "ogrody", "szklarnia", "trojki"]);
 
+// Tworzy zakładkę „Sowa” w `root`. `academy`, `audio` i `atlas` to funkcje (obiekty mogą powstać później). `onCosmetic`
+// — zmiana dodatku sowy, `onShop` — wynik zakupu albo wyboru gatunku. Zwraca render, drawProfileOwl, updateAudio,
+// updateStatus, openRecords, recordsOpen.
 export function createOwlTab({
   root,
   cloud,
@@ -114,24 +119,29 @@ export function createOwlTab({
   onCosmetic = () => {},
   onShop = () => {},
 }) {
+  // Profil gracza ({} przed wczytaniem) i jego ustawienia.
   const profile = () => cloud?.profile?.() || {};
   const settings = () => profile().settings || {};
   // Automat płynności tego urządzenia — tylko do odczytu i zmiany trybu „Płynność” (menu go nie używa do rysowania).
   const deviceQuality = () => createQuality({ store: deviceQualityStore(cloud) });
+  // Zapis zmian ustawień w profilu (zbiorczo, po 1 s).
   const save = (changes) =>
     cloud?.updateProfile?.((current) => Object.assign((current.settings ||= {}), changes), { delayMs: 1000 });
   let openRecords = null;
 
+  // HTML przełącznika ustawienia z opcjonalną notką pod spodem.
   function toggle(label, key, on, note = "") {
     return `<button type="button" class="sowie-ui-toggle" data-setting="${key}" aria-pressed="${on}"><span>${label}${note ? `<small>${note}</small>` : ""}</span><span class="sowie-ui-switch" aria-hidden="true"></span></button>`;
   }
 
+  // HTML suwaka głośności szyny `bus` (do czasu wczytania dźwięku wyłączony, z „—”).
   function slider(bus, label) {
     const engine = audio();
     const value = engine ? engine.volume(bus) : "";
     return `<label class="sowie-ui-slider"><span>${label}</span><input type="range" min="0" max="100" step="1" value="${value}" data-volume="${bus}" ${engine ? "" : "disabled"} /><output>${engine ? value : "—"}</output></label>`;
   }
 
+  // Karta profilu: sowa, poziom Akademii, pasek XP i piórka.
   function profileCard() {
     const data = academy()?.snapshot?.() || { level: 1, levelXp: 0, nextLevelXp: 100, feathers: 0 };
     const share = Math.min(1, (Number(data.levelXp) || 0) / Math.max(1, Number(data.nextLevelXp) || 1));
@@ -148,6 +158,7 @@ export function createOwlTab({
     </section>`;
   }
 
+  // Karta Garderoby: dodatki; zablokowany ma kłódkę i podpowiedź (misja z postępem albo cena w Butiku).
   function wardrobeCard() {
     const owned = profile().cosmetics || { unlocked: ["none"], selected: "none" };
     const chips = Object.entries(platform.COSMETICS)
@@ -167,6 +178,7 @@ export function createOwlTab({
     </section>`;
   }
 
+  // Karta zadań dnia i tygodnia z paskami postępu.
   function tasksCard() {
     const tasks = taskProgress(academy()?.snapshot?.());
     const rows = tasks.length
@@ -224,6 +236,7 @@ export function createOwlTab({
     const data = academy()?.snapshot?.();
     if (!data || !cloud?.isReady?.()) return "";
     const offer = shopOffer(profile(), data, platform.COSMETICS);
+    // Przycisk ceny (piórka) albo kłódka z wymaganym poziomem.
     const buyButton = (item) =>
       item.locked
         ? `<button type="button" class="menu-button" disabled>${ICONS.lock}<span>Poziom ${item.level}</span></button>`
@@ -254,6 +267,7 @@ export function createOwlTab({
           .join("")
       : '<li class="menu-shop-row"><span><strong>Masz już wszystkie stroje!</strong></span></li>';
     const goat = offer.goat;
+    // Mnożnik po polsku: „×1,5”.
     const factor = (value) => `×${String(value).replace(".", ",")}`;
     return `<section class="menu-card" data-owl-card="butik" aria-labelledby="sowa-butik">
       <h3 id="sowa-butik">Sowi Butik <small data-shop-feathers>${uiIcon("piorko", { inline: true })} ${formatNumber(offer.feathers)} piórek</small></h3>
@@ -304,6 +318,7 @@ export function createOwlTab({
     });
   }
 
+  // Karta rekordów: wszystkie gry z rejestru, przycisk „Rekordy” otwiera okno z Top 10.
   function recordsCard() {
     const records = profile().records || {};
     const ready = cloud?.isReady?.();
@@ -320,6 +335,8 @@ export function createOwlTab({
     </section>`;
   }
 
+  // Karta ustawień: głośność, efekty, płynność (tego urządzenia), wibracje, Tryb Przytulny, komentarze sowy, stan
+  // zapisu, powrót do Dziupli, samouczki i wylogowanie.
   function settingsCard() {
     const current = settings();
     const engine = audio();
@@ -343,6 +360,7 @@ export function createOwlTab({
     </section>`;
   }
 
+  // Rysuje całą zakładkę od nowa (karty w stałej kolejności, miejsce na kartę instalacji).
   function render() {
     root.innerHTML = [
       profileCard(),
@@ -383,6 +401,7 @@ export function createOwlTab({
     }
   }
 
+  // Nowy stan zapisu w chmurze w karcie ustawień.
   function updateStatus(status) {
     const node = root.querySelector("[data-save-state]");
     if (node) node.textContent = cloudStatusInfo(status, cloud?.mode?.()).long;
@@ -390,6 +409,8 @@ export function createOwlTab({
 
   // ---------- Rekordy (okno) ----------
 
+  // Okno rekordów gry: zręcznościowa — wybór trybu i trudności, najlepszy wynik i Top 10 z bazy; spokojna —
+  // podsumowanie postępu (IDLE_SUMMARY).
   function openRecordsModal(gameId, trigger) {
     const game = platform.GAME_REGISTRY.find((entry) => entry.id === gameId);
     if (!game) return;
@@ -401,6 +422,7 @@ export function createOwlTab({
     let mode = modes[0]?.id || null;
     let request = 0;
 
+    // Widok gry zręcznościowej; Top 10 czyta z bazy (starsze odpowiedzi, gdy gracz zmienił wybór, są pomijane).
     async function renderArcade() {
       const best = cloud.records(gameId, difficulty, mode);
       const all = cloud.records(gameId);
@@ -459,9 +481,11 @@ export function createOwlTab({
       }
     }
 
+    // Widok gry spokojnej: pola podsumowania zapisane przez grę.
     function renderIdle() {
       const summary = cloud.records(gameId);
-      // Gra spoza listy zapisu (Sowia Farma przed publikacją reguł — F9b): w profilu jest tylko podsumowanie.
+      // Gra spoza listy zapisu (nowa gra, zanim właściciel opublikuje dla niej reguły bazy): w profilu jest tylko
+      // podsumowanie. Sowia Farma zapisuje się w bazie od F9b.
       const saved = cloud.savesGame?.(gameId) !== false;
       content.innerHTML = `<p>${
         saved
@@ -534,6 +558,7 @@ export function createOwlTab({
     });
   }
 
+  // Potwierdzenie „Wyloguj to urządzenie” (postęp zostaje w chmurze, urządzenie wraca do hasła).
   function confirmLogout(trigger) {
     openModal({
       title: "Wylogować to urządzenie?",

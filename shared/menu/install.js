@@ -3,13 +3,17 @@
 // początkowego”. Inne przeglądarki: krótka wskazówka, a przycisk pojawia się, gdy przeglądarka pozwoli instalować.
 import { ICONS } from "../ui/icons.js";
 
+// Czy to iPhone albo iPad (także iPad udający Maca w Safari: MacIntel z ekranem dotykowym).
 export function isIos(nav = globalThis.navigator) {
   return /iPad|iPhone|iPod/.test(nav?.userAgent || "") || (nav?.platform === "MacIntel" && nav?.maxTouchPoints > 1);
 }
 
+// Wstawia kartę instalacji do `slot` i odświeża ją przy zmianie możliwości instalacji. Zwraca funkcję odpinającą.
 export function renderInstallCard(slot, { pwa = globalThis.window?.SowiePwa, nav = globalThis.navigator } = {}) {
   if (!slot) return () => {};
 
+  // Karta według przeglądarki: przycisk „Zainstaluj”, instrukcja dla iPhone’a albo krótka wskazówka; po instalacji
+  // znika.
   function render() {
     if (!pwa || pwa.standalone()) {
       slot.replaceChildren();

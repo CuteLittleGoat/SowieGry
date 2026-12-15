@@ -1,4 +1,5 @@
-// Menu główne SowieGry (Analiza 2, rozdz. 4.1) — telefon w pionie najpierw.
+// Menu SowieGry (Analiza 2, rozdz. 4.1) — strona menu.html; od 2026-11-29 ekranem startowym jest Sowia Dziupla
+// (index.html, shared/dziupla/), a to menu otwiera się z jej „Więcej”. Telefon w pionie najpierw.
 // Zakładki: Gry (kręta ścieżka kart), Jak grać (instrukcje), Galeria (zdjęcia sów), Sowa (profil i ustawienia).
 // Klasyczne skrypty strony (SowieCloud, SowieAcademy, SowieOwlGallery, SowiePwa) wykonują się przed tym modułem.
 import { connectAudioSettings, createAudio } from "../engine/audio.js";
@@ -32,10 +33,13 @@ const GREETINGS = [
   "Kózki uciekły do szklarni!",
   "Liście monstery same się nie zbiorą!",
 ];
+// Gęstość pikseli płócien (najwyżej 2).
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+// Bez animacji: ograniczenie ruchu w systemie albo wyłączone „Efekty” w ustawieniach.
 const calm = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
+// Profil gracza z chmury ({} przed wczytaniem) i wybrany dodatek sowy (Garderoba).
 const profile = () => cloud?.profile?.() || {};
 const cosmetic = () => profile().cosmetics?.selected || "none";
 
@@ -48,6 +52,7 @@ settingsButton.innerHTML = ICONS.settings;
 const toasts = createToasts({ root: document.body });
 // Akademia i Galeria wysyłają komunikaty przez window.SowieNotifications (gry ustawiają własne — shared/ui/toasts.js).
 window.SowieNotifications ||= {
+  // Jeden napis „tytuł · szczegół · nagroda”; ważne i zadania jako „nagroda”.
   toast({ title = "", detail = "", reward = "", kind = "info" } = {}) {
     const text = [title, detail, reward].filter(Boolean).join(" · ");
     return toasts.show(text, { kind: kind === "important" || kind === "mission" ? "reward" : "info", duration: 3200 });
@@ -102,6 +107,8 @@ const panels = [...document.querySelectorAll("[data-panel]")];
 let current = "gry";
 const shownOnce = new Set();
 
+// Przełącza zakładkę (nieznana → „Gry”): przyciski, panele, adres (#galeria…), przewinięcie do góry i odświeżenie
+// zawartości.
 function selectTab(id, { focus = false, scroll = true } = {}) {
   if (!TABS.includes(id)) id = "gry";
   const changed = id !== current;
@@ -141,6 +148,8 @@ tablist.addEventListener("keydown", (event) => {
   selectTab(TABS[next], { focus: true });
 });
 
+// Zawartość zakładki przy pokazaniu: instrukcje rysowane przy pierwszym wejściu (albo gdy atlas był niegotowy), Galeria
+// i „Sowa” — zawsze świeże.
 function onShow(id) {
   const first = !shownOnce.has(id);
   shownOnce.add(id);
@@ -153,6 +162,7 @@ function onShow(id) {
 // ---------- Nagłówek: stan zapisu, sówka, zadania ----------
 
 const statusNode = document.querySelector("[data-cloud-status]");
+// Stan zapisu w chmurze w nagłówku (tryb testowy osobno) i w zakładce „Sowa”.
 function showStatus(status) {
   const mode = cloud?.mode?.() || "firestore";
   statusNode.dataset.state = mode === "memory" ? "test" : status;
@@ -175,6 +185,7 @@ heroButton.addEventListener("click", () => {
   if (calm()) drawHero();
 });
 
+// Kropki zadań dnia pod sówką w dymku (bez zadania tygodnia).
 function renderHeroTasks() {
   const tasks = taskProgress(window.SowieAcademy?.snapshot?.()).filter((task) => task.id !== "weekly");
   if (!tasks.length) {
@@ -185,6 +196,7 @@ function renderHeroTasks() {
   heroTasks.innerHTML = `${tasks.map((task) => `<span class="menu-dot${task.done ? " is-done" : ""}" aria-hidden="true"></span>`).join("")}<span class="menu-hero-count">Zadania dnia: ${done} / ${tasks.length}</span>`;
 }
 
+// Rysuje sówkę w dymku (z wybranym dodatkiem i podskokiem po stuknięciu).
 function drawHero() {
   if (!atlas.ready()) return;
   const size = heroCanvas.clientWidth || 112;
@@ -208,6 +220,7 @@ function drawHero() {
   });
 }
 
+// Krok animacji sówki w dymku: skok (0,55 s), radość (1,1 s), stanie.
 function updateHero(step) {
   if (hero.jump >= 0) {
     hero.jump += step;
@@ -234,6 +247,7 @@ const cards = renderGameCards({
 });
 for (const card of cards.cards) card.art = createArtState();
 
+// Okno „Jak grać” gry z przyciskami „Rozumiem” i „Graj”; fokus wraca na przycisk karty.
 function openGuide(gameId, trigger) {
   const guide = guideFor(gameId);
   const game = platform.GAME_REGISTRY.find((entry) => entry.id === gameId);
@@ -250,6 +264,7 @@ function openGuide(gameId, trigger) {
   });
 }
 
+// Rekordy osobiste na kartach (z profilu) i nowe ułożenie ścieżki.
 function updateRecords() {
   cards.updateRecords(profile().records || {}, Boolean(cloud?.isReady?.()));
   requestAnimationFrame(layout);
@@ -284,6 +299,7 @@ const visibility = new IntersectionObserver((entries) => {
 });
 for (const card of cards.cards) visibility.observe(card.canvas);
 
+// Rysuje ilustrację jednej karty (z dodatkiem sowy z Garderoby).
 function drawCard(card, time) {
   if (!atlas.ready() || !card.canvas.width) return;
   const context = card.canvas.getContext("2d");
@@ -306,11 +322,13 @@ let time = 0;
 let frames = 0;
 const loop = createLoop({
   step: 1 / 60,
+  // Krok animacji: sówka w dymku i sówki kart.
   update(step) {
     time += step;
     updateHero(step);
     for (const card of cards.cards) card.art.owl.update(step);
   },
+  // Klatka (30 na sekundę): sówka w dymku, a na zakładce „Gry” — karty widoczne albo nieaktualne.
   render() {
     frames += 1;
     drawHero();
@@ -320,6 +338,7 @@ const loop = createLoop({
 });
 loop.setRenderRate(30);
 
+// Pętla animacji albo — bez ruchu — jedna nieruchoma klatka.
 function startAnimation() {
   if (!atlas.ready()) return;
   if (calm()) {
@@ -334,6 +353,7 @@ motionQuery?.addEventListener?.("change", startAnimation);
 const guidesRoot = document.querySelector("[data-guides]");
 let guidesDirty = false;
 
+// Zakładka „Jak grać”; bez gotowego atlasu narysuje się ponownie po jego wczytaniu.
 function renderGuides() {
   renderGuidesTab({ root: guidesRoot, atlas });
   guidesDirty = !atlas.ready();
@@ -369,6 +389,7 @@ const owlTab = createOwlTab({
   academy: () => window.SowieAcademy,
   audio: () => audio,
   atlas: () => atlas,
+  // Nowy dodatek sowy: przerysowanie kart i podskok sówki w dymku.
   onCosmetic: () => {
     for (const card of cards.cards) card.dirty = true;
     hero.jump = 0;
@@ -386,6 +407,7 @@ const owlTab = createOwlTab({
 });
 let offOwlInstall = () => {};
 
+// Rysuje zakładkę „Sowa” z kartą instalacji (poprzednia karta odpina się od zmian instalacji).
 function renderOwlTab() {
   offOwlInstall();
   owlTab.render();
@@ -403,6 +425,7 @@ renderInstallCard(document.querySelector("#gry [data-install-slot]"));
 
 // ---------- Dane z chmury ----------
 
+// Po wczytaniu albo ponownym wczytaniu profilu: efekty, rekordy, zadania, tło, otwarta zakładka i animacja.
 function refreshAll() {
   const settings = profile().settings || {};
   document.documentElement.classList.toggle("sowie-reduced-effects", Boolean(settings.reducedEffects));
@@ -437,6 +460,7 @@ window.addEventListener("pageshow", (event) => {
 // Gatunek sowy z Sowiego Butiku: po przebudowie atlasu przerysowanie kart, sówki w dymku i profilu.
 linkSpecies(atlas, {
   getCloud: () => cloud,
+  // Atlas przebudowany dla nowego gatunku sowy — przerysowanie kart, sówki i profilu.
   onChange: () => {
     for (const card of cards.cards) card.dirty = true;
     if (current === "sowa") owlTab.drawProfileOwl();

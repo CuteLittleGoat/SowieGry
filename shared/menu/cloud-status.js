@@ -24,6 +24,7 @@ export function cloudStatusInfo(status, mode = "firestore") {
   return info;
 }
 
+// HTML krótkiego stanu zapisu: ikonka i napis (nagłówek menu).
 export function cloudStatusHtml(status, mode) {
   const info = cloudStatusInfo(status, mode);
   return `${ICONS[info.icon]}<span>${info.short}</span>`;
