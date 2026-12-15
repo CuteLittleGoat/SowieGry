@@ -3,7 +3,9 @@
 // (Sówka staje przed drzwiami pralni), a dłuższa ulica dalej działa: Plac wędrowców i targ w porcie. PR3: list Wujka
 // Romana, odnowienie w Stolarni, wnętrze z ladą, balią i sznurkiem, kosz od lady do wydania („Dalej”), zapłata
 // i płatek przyjaźni, sznurek w deszcz (wyschnie w nocy), muzyka pralni i wyjście na ulicę. PR4: minigra sortowania
-// (bez błędu i z błędami), prasowanie przeciągnięciem żelazka, ikonki życzeń i porwana przez wiatr skarpetka.
+// (bez błędu i z błędami), prasowanie przeciągnięciem żelazka, ikonki życzeń i porwana przez wiatr skarpetka. PR5:
+// druga pralka i suszarka z Warsztatu, żelazko parowe z Kuźni, szpulka nici. PR6: sowa-robot Trybik z Warsztatu —
+// nakręcenie stuknięciem w pralni, przenoszenie prania na sznurek, zacięcie i naprawa przyciskiem w arkuszu.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, uniqueProject } = require("../emulator");
 
@@ -457,5 +459,99 @@ test("Pralnia PR5: druga pralka i suszarka z Warsztatu, żelazko parowe z Kuźni
   await expect(one.next).toHaveText("Dalej: Wydaj");
   await one.next.click();
   await expect(live).toContainText("„Dziękuję, Sówko!”");
+  expect(errors).toEqual([]);
+});
+
+test("Pralnia PR6: sowa-robot Trybik z Warsztatu — nakręcony stuknięciem wiesza pranie, zacięty naprawiony w arkuszu", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  const sheet = page.locator(".farma-sheet");
+  const live = page.locator("[data-live]");
+
+  // Odnowiona pralnia; Dziupaki i ruda miedzi na Trybika.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(8);
+    F.setDay(43);
+    F.setLevel("pralnia", 1);
+    F.setMoney(20000);
+    F.give("ruda:miedz", 10);
+  });
+
+  // Warsztat Pójdźki: Sowa-robot Trybik — gotowy jutro rano.
+  await farm(page, () => window.SowiaFarma.shop("warsztat"));
+  const order = sheet.locator('[data-buy="ulepszenie:trybik"]');
+  await expect(order).toBeEnabled();
+  await order.click();
+  await expect(live).toContainText("Zamówione — gotowe jutro rano!");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet).toContainText("Gotowe: Sowa-robot Trybik.");
+  await expect(sheet).toContainText("Trybik czeka w pralni");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Rano w pralni Trybik śpi z kluczykiem — podpowiedź; stuknięcie robota palcem go nakręca (dzień 44 — bez zacięcia).
+  await farm(page, () => window.SowiaFarma.enter("pralnia"));
+  await farm(page, () => window.SowiaFarma.setWeather("slonce"));
+  expect(await farm(page, () => window.SowiaFarma.hint())).toContain("Trybik śpi z kluczykiem");
+  const scene = await farm(page, () => window.SowiaFarma.scene());
+  const robot = scene.objects.find((object) => object.id === "robot-trybik");
+  expect(robot).toBeTruthy();
+  await clickTile(page, robot.x, robot.y);
+  await expect(live).toContainText("Trybik nakręcony! Tik-tak");
+  let saved = await farm(page, () => window.SowiaFarma.state());
+  expect(saved.pralnia.robots.trybik).toEqual({ wound: 44, jam: 0 });
+
+  // Arkusz pralni: Trybik pracuje (przycisk wyłączony); kosz do balii — uprane pranie Trybik wiesza na sznurku.
+  await farm(page, () => window.SowiaFarma.openLaundry());
+  const row = sheet.locator('.farma-robot[data-robot="trybik"]');
+  const tap = row.locator("[data-robot-tap]");
+  await expect(row).toHaveAttribute("data-robot-state", "pracuje");
+  await expect(tap).toHaveText("Pracuje");
+  await expect(tap).toBeDisabled();
+  let laundry = await farm(page, () => window.SowiaFarma.laundry());
+  const [first, second] = laundry.baskets;
+  expect(second).toBeTruthy();
+  const one = await basketCard(sheet, first.id);
+  await one.next.click();
+  await playSort(sheet);
+  await expect(one.next).toHaveText("Dalej: Do balii");
+  await one.next.click();
+  await farm(page, () => window.SowiaFarma.laundryStep(25));
+  await expect(live).toContainText("Trybik powiesił pranie");
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.machines.sznurek.some((slot) => slot?.basket === first.id)).toBe(true);
+  expect(laundry.machines.pralka).toEqual([null]);
+
+  // Dzień 47 (z ziarnem testu Trybik się wtedy zacina): nakręcenie przyciskiem „Nakręć”, przy pierwszej pracy
+  // iskierka — „Napraw” w arkuszu i Trybik od razu wiesza pranie.
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.setDay(47));
+  await farm(page, () => window.SowiaFarma.openLaundry());
+  await expect(row).toHaveAttribute("data-robot-state", "spi");
+  await expect(tap).toHaveText("Nakręć");
+  await tap.click();
+  await expect(live).toContainText("Trybik nakręcony!");
+  await expect(row).toHaveAttribute("data-robot-state", "pracuje");
+  const two = await basketCard(sheet, second.id);
+  await two.next.click();
+  await playSort(sheet);
+  await expect(two.next).toHaveText("Dalej: Do balii");
+  await two.next.click();
+  await farm(page, () => window.SowiaFarma.laundryStep(25));
+  await expect(live).toContainText("Trybik się zaciął!");
+  await expect(row).toHaveAttribute("data-robot-state", "zaciety");
+  await expect(tap).toHaveText("Napraw");
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.baskets.find((basket) => basket.id === second.id).stage).toBe("mokre");
+  await tap.click();
+  await expect(live).toContainText("Trybik powiesił pranie");
+  await expect(row).toHaveAttribute("data-robot-state", "pracuje");
+  saved = await farm(page, () => window.SowiaFarma.state());
+  expect(saved.pralnia.robots.trybik).toEqual({ wound: 47, jam: 2 });
+  expect(saved.pralnia.machines.sznurek.some((slot) => slot?.basket === second.id)).toBe(true);
   expect(errors).toEqual([]);
 });

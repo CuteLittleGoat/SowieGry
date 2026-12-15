@@ -88,7 +88,7 @@ import { createFriendSheets } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
 import { createPenSheets } from "./ui/pen.js";
-import { clientGenitive, createLaundrySheets } from "./ui/laundry.js";
+import { clientGenitive, createLaundrySheets, robotEventText } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
 import { basketById, blowSock, catchSock, laundryOpen, laundryTick, sockAt } from "./sim/laundry.js";
 import { treeView } from "./sim/tree.js";
@@ -974,6 +974,9 @@ function useObject(object) {
     // Kuchnia (etap 4, KU2): kuchenka, stół i piekarnik (KU3) otwierają arkusz „Kuchnia” (przepisy, gotowanie).
     play("klik", { volume: 0.4, pitch: 0.9 });
     kitchenSheets.kitchen();
+  } else if (object.kind === "robot") {
+    // Sowa-robot (PR6): stuknięcie — nakręcenie rano albo naprawa zaciętego.
+    laundrySheets.robot(object.robot);
   } else if (["counter", "washer", "line", "ironing", "dryer", "sewing"].includes(object.kind)) {
     // Pralnia pod Bąbelkiem (etap 4, PR3): lada, balia (pralki), sznurek, deska — arkusz z koszami i „Dalej”.
     play("klik", { volume: 0.4, pitch: 1.1 });
@@ -1313,6 +1316,13 @@ const laundrySheets = createLaundrySheets({
       joy();
     } else play(step === "wash" ? "humbak-plusk" : "klik", { volume: 0.4, pitch: 1.1 });
   },
+  // PR6: sowa-robot nakręcony albo naprawiony — radość Sówki i zapis od razu.
+  onRobot: () => {
+    actionsToday += 1;
+    joy();
+    markDirty();
+    save();
+  },
 });
 
 // Licznik pralni (PR3): pranie i suszenie trwają sekundy gry — także poza pralnią; w pauzie i po zamknięciu gry stoi.
@@ -1323,6 +1333,12 @@ function laundryStep(dt) {
   laundrySecond += dt;
   if (events.length) {
     for (const event of events) {
+      // PR6: praca sów-robotów i zacięcie.
+      if (event.type === "robot" || event.type === "jam") {
+        const text = robotEventText(state, event);
+        if (text) toast(text);
+        continue;
+      }
       const who = clientGenitive(basketById(state, event.id)?.who);
       toast(
         event.type === "washed"
@@ -3117,6 +3133,11 @@ window.SowiaFarma = Object.freeze({
     laundrySheets.update(true);
     refresh();
     return sock ? { ...sock } : null;
+  },
+  /** Pralnia (PR6): stuknięcie sowy-robota `id` (nakręcenie albo naprawa). → wynik `tapRobot` bez zdarzeń. */
+  robot(id) {
+    const { events, ...result } = laundrySheets.robot(id);
+    return { ...result, worked: (events || []).length };
   },
   /** Kuchnia (etap 4, KU2): zapis kuchni i arkusz „Kuchnia” (jak stuknięcie kuchenki). */
   kitchen: () => JSON.parse(JSON.stringify(state.kitchen ?? null)),

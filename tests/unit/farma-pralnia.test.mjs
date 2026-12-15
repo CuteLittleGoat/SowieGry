@@ -15,6 +15,9 @@ import {
   DRYERS,
   LAUNDRY_LEVELS,
   LINE_SECONDS,
+  ROBOTS,
+  ROBOT_IDS,
+  ROBOT_JAM,
   SCENTS,
   SOCK,
   WASHERS,
@@ -45,10 +48,14 @@ import {
   newBasket,
   nextStep,
   normalizeLaundry,
+  robotState,
+  robotsBusy,
+  robotsWork,
   sockAt,
   sockOf,
   ironSwipes,
   sortBasket,
+  tapRobot,
   washBasket,
   washerCount,
   washerOf,
@@ -87,6 +94,7 @@ import {
   drawDryer,
   drawIron,
   drawMangle,
+  drawRobot,
   drawSewingMachine,
   drawTub,
   drawWasher,
@@ -95,7 +103,17 @@ import {
 } from "../../SowiaFarma/render/art/laundry.js";
 import { drawInterior } from "../../SowiaFarma/render/interior.js";
 import { basketTag, drawLaundryActors, laundryAnimated } from "../../SowiaFarma/render/laundry.js";
-import { clientGenitive, clothesName, dueText, stageText, stepLabel, wishTexts } from "../../SowiaFarma/ui/laundry.js";
+import {
+  clientGenitive,
+  clothesName,
+  dueText,
+  robotEventText,
+  robotStatusText,
+  robotTapText,
+  stageText,
+  stepLabel,
+  wishTexts,
+} from "../../SowiaFarma/ui/laundry.js";
 import {
   IRON_H,
   IRON_RADIUS,
@@ -806,6 +824,9 @@ test("Pralnia PR3: wnętrze — lada przy wejściu, balia pod ścianą, deska na
     deska: "ironing",
     maszyna: "sewing",
     sznurek: "line",
+    "robot-srubka": "robot",
+    "robot-trybik": "robot",
+    "robot-zebatka": "robot",
   });
   assert.equal(scene.objects.find((object) => object.id === "lada").w, COUNTER.w);
   assert.ok(walkable(scene, state, scene.entry.x, scene.entry.y), "wejście");
@@ -1424,4 +1445,263 @@ test("Pralnia PR5: arkusz i teksty — „Do suszarki” tylko z wolnym miejscem
   addBasket(hintState);
   assert.match(hintFor(hintState, { place: "pralnia" }), /pralkę/);
   assert.match(hintFor(openLaundry(), { place: "pralnia" }), /Lada pusta/);
+});
+
+// ---------- PR6: sowy-roboty ----------
+
+/** Czy robot `id` zacina się w dniu `day` (rzut z ziarnem dnia — jak w `robotsWork`). */
+const jamsOn = (state, id, day) => createRng(`farma:${state.seed}:${day}:robot:${id}`).chance(ROBOT_JAM);
+
+/** Pierwszy dzień od `from`, w którym żaden robot (albo — `jam` — robot `id`) się nie zacina / zacina. */
+function robotDay(state, { from = 41, id = null, jam = false } = {}) {
+  for (let day = from; day < from + 400; day += 1)
+    if (id ? jamsOn(state, id, day) === jam : ROBOT_IDS.every((robot) => !jamsOn(state, robot, day))) return day;
+  throw new Error("brak dnia");
+}
+
+test("Pralnia PR6: sowy-roboty w Warsztacie — trzy po odnowieniu, Dziupaki i ruda, gotowe rano; zapis robots bez strat", () => {
+  assert.deepEqual(ROBOT_IDS, ["trybik", "zebatka", "srubka"]);
+  assert.deepEqual(
+    ROBOT_IDS.map((id) => [ROBOTS[id].name, ROBOTS[id].she]),
+    [
+      ["Trybik", false],
+      ["Zębatka", true],
+      ["Śrubka", true],
+    ],
+  );
+  for (const id of ROBOT_IDS) assert.match(ROBOTS[id].color, /^#[0-9a-f]{6}$/);
+  assert.ok(ROBOT_JAM > 0 && ROBOT_JAM < 0.5, "zacięcie raz na kilka dni");
+  const closed = defaultState("f-pral6");
+  closed.day = 41;
+  for (const id of ROBOT_IDS) {
+    assert.equal(upgradeAvailable(closed, id), false, id);
+    assert.equal(robotState(closed, id), "brak");
+  }
+  const state = openLaundry();
+  state.money = 100000;
+  const named = (id) => shopOffers(state, "warsztat").find((offer) => offer.id === id);
+  assert.deepEqual(
+    ROBOT_IDS.map((id) => [named(id).name, named(id).price, named(id).cost.items]),
+    [
+      ["Sowa-robot Trybik", 8000, { "ruda:miedz": 10 }],
+      ["Sowa-robot Zębatka", 12000, { "ruda:srebro": 10 }],
+      ["Sowa-robot Śrubka", 18000, { "ruda:zloto": 10 }],
+    ],
+  );
+  // Bez rudy w plecaku — nie; z rudą — zamówienie, robot stoi w pralni następnego ranka.
+  const noOre = buy(state, "warsztat", "ulepszenie:trybik");
+  assert.equal(noOre.ok, false);
+  assert.ok(noOre.missing.includes("ruda:miedz"));
+  state.bag["ruda:miedz"] = 10;
+  assert.equal(buy(state, "warsztat", "ulepszenie:trybik").ok, true);
+  assert.equal(robotState(state, "trybik"), "brak");
+  applyPending(state);
+  assert.equal(state.levels.trybik, 1);
+  assert.equal(robotState(state, "trybik"), "spi");
+  assert.equal(named("trybik").max, true, "jeden Trybik");
+  assert.equal(named("trybik").price, null);
+  const texts = morningLines([{ type: "upgrade", id: "trybik", level: 1 }]).map((line) => line.text);
+  assert.ok(texts.some((text) => text.includes("Trybik czeka w pralni") && text.includes("nakręcić")));
+  // Zapis: stan robotów wraca; złe wartości — bezpieczne; nieznane roboty z nowszej wersji zostają.
+  const saved = openLaundry({ levels: { trybik: 1, zebatka: 1 } });
+  saved.pralnia.robots = {
+    trybik: { wound: 41, jam: 2 },
+    zebatka: { wound: "x", jam: 7, kolor: "nowy" },
+    srubka: 5,
+    nowy: { wound: 3 },
+  };
+  const loaded = loadState(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(loaded.pralnia.robots, {
+    trybik: { wound: 41, jam: 2 },
+    zebatka: { wound: 0, jam: 0, kolor: "nowy" },
+    nowy: { wound: 3 },
+  });
+  assert.equal(robotState(loaded, "trybik"), "pracuje");
+  assert.equal(robotState(loaded, "zebatka"), "spi");
+  assert.deepEqual(normalizeLaundry({}).robots, {});
+  assert.deepEqual(normalizeLaundry({ robots: [1, 2] }).robots, {});
+});
+
+test("Pralnia PR6: nakręcanie raz dziennie, zacięcie z ziarnem dnia, naprawa stuknięciem, rano robot znowu śpi", () => {
+  const probe = openLaundry();
+  const state = openLaundry({ day: robotDay(probe, { id: "trybik", jam: false }), levels: { trybik: 1 } });
+  assert.equal(robotsBusy(state), false);
+  assert.deepEqual(tapRobot(state, "zebatka"), { ok: false, reason: "brak-robota" });
+  const wound = tapRobot(state, "trybik");
+  assert.deepEqual(wound, { ok: true, id: "trybik", action: "wind", events: [] });
+  assert.equal(robotState(state, "trybik"), "pracuje");
+  assert.equal(robotsBusy(state), true);
+  assert.equal(laundryAnimated(state), true);
+  assert.deepEqual(tapRobot(state, "trybik"), { ok: false, reason: "juz-pracuje" });
+  // Bez pracy nie ma rzutu na zacięcie.
+  assert.equal(state.pralnia.robots.trybik.jam, 0);
+  // Następnego ranka — znowu śpi z kluczykiem.
+  state.day += 1;
+  assert.equal(robotState(state, "trybik"), "spi");
+  assert.equal(robotsBusy(state), false);
+  // Dzień zacięcia: pierwsza praca dnia — iskierka; pranie czeka; stuknięcie naprawia i robot od razu pracuje.
+  const jamDay = robotDay(probe, { id: "trybik", jam: true });
+  const jammed = openLaundry({ day: jamDay, levels: { trybik: 1 } });
+  jammed.weather.today = "slonce";
+  const basket = addBasket(jammed, { sorted: 0 });
+  assert.equal(washBasket(jammed, basket.id).ok, true);
+  assert.deepEqual(tapRobot(jammed, "trybik").events, []);
+  const events = laundryTick(jammed, washerOf(jammed).seconds);
+  assert.deepEqual(events, [
+    { type: "washed", id: basket.id },
+    { type: "jam", robot: "trybik" },
+  ]);
+  assert.equal(robotState(jammed, "trybik"), "zaciety");
+  assert.equal(basketById(jammed, basket.id).stage, "mokre");
+  assert.deepEqual(laundryTick(jammed, 5), [], "zacięty stoi");
+  const fixed = tapRobot(jammed, "trybik");
+  assert.equal(fixed.action, "fix");
+  assert.deepEqual(fixed.events, [{ type: "robot", robot: "trybik", id: basket.id, action: "sznurek" }]);
+  assert.equal(robotState(jammed, "trybik"), "pracuje");
+  assert.equal(jammed.pralnia.robots.trybik.jam, 2, "do wieczora bez zacięcia");
+  // Zacięcie — mniej więcej co czwarty dzień (z ziarnem: ten sam dzień, ten sam wynik).
+  const days = Array.from({ length: 400 }, (_, index) => 41 + index);
+  const share = days.filter((day) => jamsOn(probe, "srubka", day)).length / days.length;
+  assert.ok(Math.abs(share - ROBOT_JAM) < 0.07, `zacięcia: ${share}`);
+  assert.equal(jamsOn(probe, "srubka", 50), jamsOn(openLaundry(), "srubka", 50));
+});
+
+test("Pralnia PR6: każdy robot robi swoje — Trybik wiesza, Zębatka prasuje, Śrubka sortuje bez błędu i pierze; reszta dla Sówki", () => {
+  const day = robotDay(openLaundry());
+  // Trybik — dwie pralki: pierwsze pranie do suszarki, drugie na sznurek; w deszcz bez suszarki czeka.
+  const dry = openLaundry({ day, levels: { pralka: 1, pralki: 1, suszarka: 1, trybik: 1 } });
+  dry.weather.today = "slonce";
+  const pair = [addBasket(dry, { sorted: 0 }), addBasket(dry, { sorted: 0 })];
+  for (const basket of pair) assert.equal(washBasket(dry, basket.id).ok, true);
+  tapRobot(dry, "trybik");
+  const moved = laundryTick(dry, washerOf(dry).seconds).filter((event) => event.type === "robot");
+  assert.deepEqual(
+    moved.map((event) => [event.id, event.action]),
+    [
+      [pair[0].id, "suszarka"],
+      [pair[1].id, "sznurek"],
+    ],
+  );
+  assert.deepEqual(dry.pralnia.machines.pralka, [null, null], "pralki wolne");
+  assert.ok(pair.every((basket) => basketById(dry, basket.id).stage === "suszenie"));
+  const rainy = openLaundry({ day, levels: { trybik: 1 } });
+  rainy.weather.today = "deszcz";
+  const wet = addBasket(rainy, { sorted: 0 });
+  washBasket(rainy, wet.id);
+  tapRobot(rainy, "trybik");
+  assert.deepEqual(
+    laundryTick(rainy, washerOf(rainy).seconds).filter((event) => event.type === "robot"),
+    [],
+  );
+  assert.equal(basketById(rainy, wet.id).stage, "mokre");
+  assert.equal(rainy.pralnia.robots.trybik.jam, 0, "bez pracy bez rzutu");
+  // Zębatka — prasuje suche kosze z życzeniem (bez minigry); kosze bez życzenia zostawia.
+  const iron = openLaundry({ day, levels: { zebatka: 1 } });
+  const creased = addBasket(iron, { wants: { iron: true, scent: null, mend: false } });
+  const plain = addBasket(iron);
+  washAndDry(iron, creased.id);
+  washAndDry(iron, plain.id);
+  assert.equal(basketById(iron, creased.id).stage, "suche");
+  const ironed = tapRobot(iron, "zebatka");
+  assert.deepEqual(ironed.events, [{ type: "robot", robot: "zebatka", id: creased.id, action: "iron" }]);
+  assert.equal(basketById(iron, creased.id).done.iron, true);
+  assert.equal(basketById(iron, creased.id).stage, "gotowe");
+  assert.equal(basketById(iron, plain.id).stage, "gotowe", "wydanie zostaje dla Sówki");
+  // Śrubka — sortuje bez błędu i wkłada do wolnej pralki (z kwiatem na zapach, gdy jest w plecaku).
+  const sort = openLaundry({ day, levels: { srubka: 1 } });
+  sort.bag["plon:lawenda"] = 1;
+  const first = addBasket(sort, { wants: { iron: false, scent: "lawenda", mend: false } });
+  const second = addBasket(sort);
+  const sorted = tapRobot(sort, "srubka");
+  assert.deepEqual(
+    sorted.events.map((event) => [event.id, event.action]),
+    [
+      [first.id, "sort"],
+      [first.id, "wash"],
+      [second.id, "sort"],
+    ],
+  );
+  assert.deepEqual([basketById(sort, first.id).sorted, basketById(sort, second.id).sorted], [0, 0]);
+  assert.equal(basketById(sort, first.id).done.scent, true);
+  assert.equal(sort.bag["plon:lawenda"] || 0, 0);
+  assert.equal(basketById(sort, second.id).stage, "lada", "jedna balia — drugi kosz czeka");
+  // Pralka się zwalnia (Sówka wiesza) — Śrubka od razu wkłada następny kosz.
+  laundryTick(sort, washerOf(sort).seconds);
+  hangBasket(sort, first.id, "sznurek");
+  assert.deepEqual(
+    laundryTick(sort, 0.1).map((event) => [event.id, event.action]),
+    [[second.id, "wash"]],
+  );
+  // Nowe kosze rano — Śrubka sortuje je przy następnym kroku licznika; zamknięta pralnia — roboty nic nie robią.
+  const late = addBasket(sort);
+  assert.equal(laundryTick(sort, 0.1)[0].action, "sort");
+  assert.equal(basketById(sort, late.id).sorted, 0);
+  const shut = openLaundry({ day, levels: { srubka: 1 } });
+  tapRobot(shut, "srubka");
+  addBasket(shut);
+  shut.levels.pralnia = 0;
+  assert.deepEqual(robotsWork(shut), []);
+});
+
+test("Pralnia PR6: rysunki i teksty — roboty w każdym stanie, ikony w Warsztacie, wnętrze z robotami, dymki i podpowiedzi", () => {
+  const context = fakeContext();
+  for (const id of ROBOT_IDS)
+    for (const mode of ["spi", "pracuje", "zaciety"])
+      for (const time of [0, 0.4, 2.7]) drawRobot(context, 4, 3, ROBOTS[id], { mode, time });
+  drawRobot(context, 4, 3, null);
+  for (const id of ROBOT_IDS) {
+    assert.equal(paintLaundryGear(context, id), true, id);
+    assert.equal(paintItemIcon(context, itemInfo(`sprzet:${id}`)), true, id);
+  }
+  assert.equal(context.calls.bad, 0);
+  // Wnętrze z robotami w każdym stanie; drogi do każdego robota i urządzenia.
+  const day = robotDay(openLaundry(), { id: "zebatka", jam: true });
+  const state = openLaundry({
+    day,
+    levels: { pralka: 1, pralki: 2, suszarka: 2, maszyna: 1, lada: 2, trybik: 1, zebatka: 1, srubka: 1 },
+  });
+  const scene = sceneFor("pralnia", state);
+  assert.equal(
+    scene,
+    sceneFor("pralnia", openLaundry({ levels: { pralka: 1, pralki: 2, suszarka: 2, maszyna: 1, lada: 2 } })),
+  );
+  for (const object of scene.objects) {
+    const stand = standTile(scene, state, object.x, object.y);
+    assert.ok(stand && findPath(scene, state, scene.entry, stand), `${object.id}: droga`);
+  }
+  assert.equal(spotAt(scene, state, 13, LAUNDRY_WALLS)?.object?.id, "robot-trybik");
+  assert.notEqual(
+    spotAt(scene, openLaundry({ levels: { suszarka: 1 } }), 13, LAUNDRY_WALLS)?.object?.id,
+    "robot-trybik",
+  );
+  assert.match(hintFor(state, { place: "pralnia" }), /Trybik śpi z kluczykiem w plecach — stuknij go/);
+  tapRobot(state, "trybik");
+  assert.match(hintFor(state, { place: "pralnia" }), /Zębatka śpi z kluczykiem w plecach — stuknij ją/);
+  const creased = addBasket(state, { stage: "gotowe", sorted: 0, wants: { iron: true, scent: null, mend: false } });
+  assert.deepEqual(tapRobot(state, "zebatka").events, [{ type: "jam", robot: "zebatka" }]);
+  assert.equal(basketById(state, creased.id).done.iron, false);
+  assert.match(hintFor(state, { place: "pralnia" }), /Zębatka się zacięła — stuknij ją \(iskierka nad głową\)/);
+  for (const time of [0, 1.3]) {
+    const room = fakeContext();
+    drawInterior(room, scene, state);
+    drawLaundryActors(room, scene, state, time);
+    assert.equal(room.calls.bad, 0);
+  }
+  // Teksty: stan w arkuszu, dymki pracy i zacięcia, dymki stuknięcia.
+  assert.match(robotStatusText(state, "trybik"), /^Tik-tak — do wieczora przenosi/);
+  assert.match(robotStatusText(state, "zebatka"), /^Zacięła się — iskierka/);
+  assert.match(robotStatusText(state, "srubka"), /^Śpi z kluczykiem — nakręć ją/);
+  const who = clientGenitive(creased.who);
+  const said = (event) => robotEventText(state, { type: "robot", id: creased.id, ...event });
+  assert.equal(said({ robot: "trybik", action: "suszarka" }), `Trybik przeniósł pranie ${who} do suszarki.`);
+  assert.equal(said({ robot: "trybik", action: "sznurek" }), `Trybik powiesił pranie ${who} na sznurku.`);
+  assert.equal(said({ robot: "zebatka", action: "iron" }), `Zębatka wyprasowała pranie ${who} — gładkie jak kartka.`);
+  assert.equal(said({ robot: "srubka", action: "sort" }), `Śrubka posortowała kosz ${who} — bez błędu.`);
+  assert.equal(said({ robot: "srubka", action: "wash" }), `Śrubka włożyła pranie ${who} do pralki.`);
+  assert.equal(said({ robot: "nieznany", action: "wash" }), null);
+  assert.match(robotEventText(state, { type: "jam", robot: "trybik" }), /^Trybik się zaciął! Stuknij go/);
+  assert.match(robotTapText(state, "srubka", { ok: true, action: "wind" }), /^Śrubka nakręcona! Tik-tak/);
+  assert.match(robotTapText(state, "trybik", { ok: true, action: "wind" }), /^Trybik nakręcony!/);
+  assert.equal(robotTapText(state, "zebatka", { ok: true, action: "fix" }), "Brzdęk! Zębatka znów działa.");
+  assert.match(robotTapText(state, "trybik", { ok: false, reason: "juz-pracuje" }), /^Trybik pracuje do wieczora/);
 });

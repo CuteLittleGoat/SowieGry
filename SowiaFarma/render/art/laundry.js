@@ -8,7 +8,23 @@
 // Otwarta: w oknach woda z praniem, klamka, z rurki lecą bańki (`time` — sekundy, do animacji; na ulicy 0); `sign`
 // (PR5) — szyld z bąbelkiem: wielki bąbel na lewym końcu tabliczki z nazwą (`drawBubbleSign`).
 // → `{ roof }` — trójkąt dachu (dla czapy śniegu i sopli w render/town.js).
-import { INK, LINE, TAU, ell, fillStroke, poly, roundRect, shade, shadow, shine, star, stroke } from "./kit.js";
+import {
+  INK,
+  LINE,
+  TAU,
+  beak,
+  ell,
+  eye,
+  fillStroke,
+  poly,
+  roundRect,
+  shade,
+  shadow,
+  shine,
+  star,
+  stroke,
+} from "./kit.js";
+import { ROBOTS } from "../../data/laundry.js";
 
 export const LAUNDRY_COLORS = Object.freeze({
   wall: "#bfeee0",
@@ -285,12 +301,12 @@ export function drawClothing(context, id, cx, cy, size = 0.6, { angle = 0, wet =
           [0.22, -0.16],
           [-0.12, 0.18],
         ])
-          star(context, fx, fy, 0.08, 5, 0.04, look.trim, lw * 0.5);
+          star(context, fx, fy, 0.08, 5, 0.5, look.trim, lw * 0.5);
       break;
     case "pillow":
       roundRect(context, -0.42, -0.3, 0.84, 0.6, 0.14, color, lw);
-      star(context, -0.15, -0.02, 0.09, 5, 0.04, look.trim, lw * 0.5);
-      star(context, 0.15, 0.08, 0.07, 5, 0.03, look.trim, lw * 0.5);
+      star(context, -0.15, -0.02, 0.09, 5, 0.45, look.trim, lw * 0.5);
+      star(context, 0.15, 0.08, 0.07, 5, 0.45, look.trim, lw * 0.5);
       break;
     case "sock":
       context.save();
@@ -946,7 +962,7 @@ export function drawBubbleSign(context, cx, cy, r = 0.27, { chains = true } = {}
   ell(context, cx, cy, r, r, LAUNDRY_COLORS.bubble, LINE);
   ell(context, cx, cy, r * 0.62, r * 0.62, LAUNDRY_COLORS.ring, LINE * 0.8);
   ell(context, cx, cy, r * 0.45, r * 0.45, LAUNDRY_COLORS.water, LINE * 0.6);
-  star(context, cx, cy, r * 0.24, 5, r * 0.1, "#fff1a8", LINE * 0.5);
+  star(context, cx, cy, r * 0.24, 5, 0.45, "#fff1a8", LINE * 0.5);
   shine(context, cx - r * 0.45, cy - r * 0.45, r * 0.22, r * 0.12, -0.6, 0.9);
   bubble(context, cx + r * 1.2, cy - r * 0.5, r * 0.32);
   bubble(context, cx - r * 1.25, cy + r * 0.2, r * 0.24);
@@ -1001,7 +1017,8 @@ function scaled(context, scale, draw) {
 
 /**
  * Ikona urządzenia pralni w sklepach (klucz `sprzet:<id>`, PR5) w kafelku 0–1: `pralka-1` … `pralka-4`, `pralki`,
- * `suszarka-1`, `suszarka-2`, `maszyna`, `lada-1`, `lada-2`, `szyld`, `zelazko`, `zelazko-parowe`, `magiel`.
+ * `suszarka-1`, `suszarka-2`, `maszyna`, `lada-1`, `lada-2`, `szyld`, `zelazko`, `zelazko-parowe`, `magiel` i sowy-roboty
+ * (PR6) `trybik`, `zebatka`, `srubka`.
  * → true, gdy to urządzenie pralni.
  */
 export function paintLaundryGear(context, id) {
@@ -1049,9 +1066,106 @@ export function paintLaundryGear(context, id) {
     drawIron(context, steamy ? 0.58 : 0.52, 0.78, steamy ? 0.66 : 0.74, { steamy, steam: steamy });
     return true;
   }
+  if (Object.hasOwn(ROBOTS, id)) {
+    scaled(context, 0.9, () => drawRobot(context, 0, 0.02, ROBOTS[id], { mode: "pracuje" }));
+    return true;
+  }
   if (id === "magiel") {
     scaled(context, 0.5, () => drawMangle(context, -0.5, 0.05, 2));
     return true;
   }
   return false;
+}
+
+// ---------- Sowy-roboty (etap 4, PR6 — Analiza 10, rozdz. 5.7) ----------
+
+/**
+ * Sowa-robot (`look` — { color }; (x, y) — kafelek, stoi na dole kafelka): okrągła blaszana sówka w pastelowym
+ * kolorze z jaśniejszym brzuszkiem i nitami, oczy-lampki, pomarańczowy dziobek, sprężynka zamiast czubka, kluczyk do
+ * nakręcania z boku i blaszane łapki. `mode`: "spi" — zgaszone, zamknięte oczy i „Zzz”; "pracuje" — świecące oczy,
+ * kluczyk się kręci, sówka lekko podskakuje i puszcza obłoczki pary; "zaciety" — oczy-krzyżyki i migająca iskierka
+ * nad głową. `time` — sekundy (0 — bez ruchu).
+ */
+export function drawRobot(context, x, y, look, { mode = "spi", time = 0 } = {}) {
+  const cx = x + 0.5;
+  const working = mode === "pracuje";
+  const hop = working && time ? Math.abs(Math.sin(time * 5)) * 0.04 : 0;
+  const cy = y + 0.56 - hop;
+  const color = look?.color || "#d9dde6";
+  shadow(context, cx, y + 0.94, 0.28, 0.06);
+  // Kluczyk do nakręcania z boku (kręci się przy pracy).
+  context.save();
+  context.translate(cx + 0.3, cy + 0.02);
+  context.rotate(working && time ? time * 4 : 0.3);
+  roundRect(context, 0, -0.025, 0.12, 0.05, 0.02, "#f4c542", LINE * 0.6);
+  ell(context, 0.15, -0.05, 0.05, 0.035, "#f4c542", LINE * 0.6);
+  ell(context, 0.15, 0.05, 0.05, 0.035, "#f4c542", LINE * 0.6);
+  context.restore();
+  // Łapki, ciało, brzuszek z nitami, skrzydełka.
+  for (const fx of [-0.1, 0.1]) roundRect(context, cx + fx - 0.05, y + 0.84, 0.1, 0.07, 0.03, "#9aa3b5", LINE * 0.6);
+  ell(context, cx, cy, 0.3, 0.32, color, LINE);
+  ell(context, cx, cy + 0.1, 0.17, 0.16, shade(color, 0.35), LINE * 0.6);
+  for (const [rx, ry] of [
+    [-0.24, -0.02],
+    [0.24, -0.02],
+    [-0.16, 0.22],
+    [0.16, 0.22],
+  ])
+    ell(context, cx + rx, cy + ry, 0.022, 0.022, "#d9dde6", LINE * 0.4);
+  for (const side of [-1, 1])
+    ell(context, cx + side * 0.29, cy + 0.08, 0.06, 0.13, shade(color, -0.12), LINE * 0.7, side * 0.25);
+  // Sprężynka zamiast czubka.
+  stroke(
+    context,
+    [
+      [cx, cy - 0.31],
+      [cx - 0.05, cy - 0.35],
+      [cx + 0.05, cy - 0.39],
+      [cx - 0.05, cy - 0.43],
+      [cx + 0.05, cy - 0.47],
+    ],
+    "#9aa3b5",
+    0.03,
+  );
+  ell(context, cx + 0.05, cy - 0.49, 0.035, 0.035, "#ff9fb2", LINE * 0.5);
+  // Oczy-lampki i dziobek.
+  for (const side of [-1, 1]) {
+    const ex = cx + side * 0.11;
+    const ey = cy - 0.08;
+    ell(context, ex, ey, 0.085, 0.085, "#e6e1ec", LINE * 0.7);
+    if (mode === "spi") eye(context, ex, ey + 0.02, 0.06, true);
+    else if (mode === "zaciety") {
+      for (const turn of [1, -1])
+        stroke(
+          context,
+          [
+            [ex - 0.04, ey - 0.04 * turn],
+            [ex + 0.04, ey + 0.04 * turn],
+          ],
+          INK,
+          0.025,
+        );
+    } else {
+      ell(context, ex, ey, 0.06, 0.06, "#fff1a8", LINE * 0.5);
+      ell(context, ex, ey, 0.03, 0.03, "#ffd166", 0);
+    }
+  }
+  beak(context, cx, cy, 0.04);
+  shine(context, cx - 0.14, cy - 0.2, 0.06, 0.03, -0.6, 0.8);
+  if (mode === "spi") {
+    // „Zzz” nad głową.
+    label(context, "Z", cx + 0.22, cy - 0.42, 0.14);
+    label(context, "z", cx + 0.33, cy - 0.55, 0.11);
+  } else if (mode === "zaciety") {
+    const twinkle = time ? 0.75 + Math.abs(Math.sin(time * 6)) * 0.4 : 1;
+    star(context, cx - 0.2, cy - 0.47, 0.13 * twinkle, 4, 0.42, "#ffe066", LINE * 0.6);
+    star(context, cx - 0.04, cy - 0.6, 0.07 * twinkle, 4, 0.42, "#ff9d4d", LINE * 0.5);
+  } else if (time) {
+    // Obłoczki pary nad sprężynką.
+    const rise = (time * 0.7) % 1;
+    context.save();
+    context.globalAlpha *= 1 - rise;
+    ell(context, cx + 0.12, cy - 0.5 - rise * 0.3, 0.05 + rise * 0.04, 0.04 + rise * 0.03, "#ffffff", LINE * 0.4);
+    context.restore();
+  }
 }

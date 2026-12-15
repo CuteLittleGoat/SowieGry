@@ -21,7 +21,7 @@
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
 import { AREAS } from "../config.js";
-import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_SPOTS } from "./laundry.js";
+import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_SPOTS, ROBOTS } from "./laundry.js";
 import { LAUNDRY } from "./town.js";
 import { DOM_NAMES, DOM_SLOTS, SZKLARNIA_SIZES } from "./upgrades.js";
 
@@ -195,14 +195,22 @@ export function greenhouseScene(levels = {}) {
 // Pralnia pod Bąbelkiem (etap 4, PR3 — Analiza 10, rozdz. 7.2): 20 × 9 kafelków, przewijana w bok. Z lewej sklep
 // (kolumny 0 … LAUNDRY_YARD − 1): 3 rzędy tylnej ściany z kafelkami, podłoga, przednia ściana z drzwiami na ulicę;
 // lada z koszami (lewa część pod tylną ścianą), balia albo pralki pod tylną ścianą, suszarka (PR5), deska do
-// prasowania i maszyna do szycia (PR5) na środku. Z prawej podwórko (od kolumny LAUNDRY_YARD): płotek i niebo
-// z pogodą dnia zamiast ściany, trawa, sznurek na pranie z 3 miejscami.
+// prasowania i maszyna do szycia (PR5) na środku, sowy-roboty (PR6). Z prawej podwórko (od kolumny LAUNDRY_YARD):
+// płotek i niebo z pogodą dnia zamiast ściany, trawa, sznurek na pranie z 3 miejscami.
 export const LAUNDRY_W = 20;
 export const LAUNDRY_YARD = 14;
 export const LAUNDRY_WALLS = 3;
 // Lada: 4 kafelki (kolumny 0–3) pod tylną ścianą; miejsca na kosze — 4 na ladzie, kolejne (większa lada, PR5) na
 // półce nad nią. Pralki pod tylną ścianą co 2 kafelki od kolumny 6 (balia / pralka 1, druga, trzecia).
 export const COUNTER = Object.freeze({ x: 0, y: LAUNDRY_WALLS, w: 4 });
+// Miejsca sów-robotów (PR6): [robot, x, y].
+export const ROBOT_SPOTS = Object.freeze(
+  [
+    ["srubka", 4, LAUNDRY_WALLS],
+    ["trybik", 13, LAUNDRY_WALLS],
+    ["zebatka", 9, 6],
+  ].map((spot) => Object.freeze(spot)),
+);
 export const WASHER_X = Object.freeze([6, 8, 10]);
 export const LINE_X = LAUNDRY_YARD + 1;
 
@@ -230,6 +238,17 @@ export function laundryScene(levels = {}) {
     { id: "deska", kind: "ironing", name: "Deska do prasowania", x: 7, y: 6, w: 2 },
     { id: "maszyna", kind: "sewing", name: "Maszyna do szycia", x: 11, y: 6, requires: "maszyna" },
     { id: "sznurek", kind: "line", name: "Sznurek na pranie", x: LINE_X, y: 4, w: LINE_SPOTS },
+    // Sowy-roboty (PR6): Śrubka przy ladzie, Trybik przy suszarce, Zębatka przy desce do prasowania — każdy dopiero,
+    // gdy Sówka go kupi (`requires`; scena się nie zmienia, robot zajmuje kafelek dopiero wtedy).
+    ...ROBOT_SPOTS.map(([robot, x, y]) => ({
+      id: `robot-${robot}`,
+      kind: "robot",
+      robot,
+      name: ROBOTS[robot].name,
+      x,
+      y,
+      requires: robot,
+    })),
   ];
   return Object.freeze({
     id: `pralnia-${washers}-${levels.suszarka || 0}-${levels.maszyna ? 1 : 0}-${levels.lada || 0}`,

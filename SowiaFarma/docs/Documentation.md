@@ -65,6 +65,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR3    | Pralnia pod Bąbelkiem działa (etap 4, Analiza 10): list Wujka Romana od Rangi 2 i dnia 40, odnowienie w Stolarni (4000 Dziupaków i 20 kwiatów), wnętrze z ladą, balią, deską i sznurkiem na podwórku (`laundryScene`, `drawLaundryRoom`, `render/laundry.js`), arkusz z przyciskiem „Dalej” (`ui/laundry.js`), licznik prania i suszenia, Poranek, podpowiedzi, muzyka `farma-pralnia` (rozdz. 9zzd)                                                                                                                                                 | ✅ 2026-12-15                           |
 | PR4    | Pralnia — minigry i życzenia (etap 4, Analiza 10): sortowanie rzecz po rzeczy do trzech koszyków z dymkami „Ups!”, prasowanie przeciągnięciem żelazka (2 / 1 przejście, magiel bez minigry), rysowane ikonki koszyków i życzeń, porwana przez wiatr skarpetka na podwórku (`ui/laundry-games.js`, `SOCK`) — rozdz. 9zze                                                                                                                                                                                                                              | ✅ 2026-12-15                           |
 | PR5    | Pralnia — ulepszenia (etap 4, Analiza 10): pralki (Szybka, Bąbelkowa, Tęczowa), druga i trzecia pralka, Suszarka bębnowa i Szafa suszarnicza, maszyna do szycia (od Rangi 3) w Warsztacie; większa lada i szyld z bąbelkiem w Stolarni; żelazko parowe i magiel w Kuźni; szpulka nici w Gniazdku; rysunki urządzeń i ikony w sklepach — rozdz. 9zzf                                                                                                                                                                                                  | ✅ 2026-12-15                           |
+| PR6    | Pralnia — sowy-roboty (etap 4, Analiza 10): Trybik, Zębatka i Śrubka z Warsztatu Pójdźki (Dziupaki i ruda); rano śpią z kluczykiem — stuknięcie nakręca je do wieczora; Trybik wiesza pranie, Zębatka prasuje, Śrubka sortuje bez błędu i pierze; zacięcie z ziarnem dnia i naprawa stuknięciem; rysunki, ikony, arkusz i podpowiedzi — rozdz. 9zzg                                                                                                                                                                                                  | ✅ 2026-12-15                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -157,10 +158,12 @@ SowiaFarma/
   data/laundry.js       Pralnia pod Bąbelkiem (etap 4, PR1): rzeczy z kolorem prania, klienci, życzenia, urządzenia i czasy
   sim/laundry.js        Pralnia (PR1): kosze rano, kroki kosza, urządzenia z licznikiem sekund, noc, gwiazdki i zapłata
   render/art/laundry.js fasada pralni na ulicy (PR2); rzeczy do prania, kosz, balia, pralka, deska, sznurek (PR3);
-                        suszarki, maszyna do szycia, magiel, szyld z bąbelkiem, szpulka nici, ikony urządzeń (PR5)
+                        suszarki, maszyna do szycia, magiel, szyld z bąbelkiem, szpulka nici, ikony urządzeń (PR5);
+                        sowy-roboty Trybik, Zębatka i Śrubka (PR6)
   render/laundry.js     pralnia w każdej klatce (PR3): kosze na ladzie, pranie w balii, pranie na sznurku, kółka postępu;
-                        suszarka z praniem (PR5)
-  ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”
+                        suszarka z praniem (PR5); sowy-roboty na swoich kafelkach (PR6)
+  ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”; sowy-roboty — „Nakręć”,
+                        „Napraw” i dymki ich pracy (PR6)
   ui/laundry-games.js   minigry pralni (PR4): sortowanie do trzech koszyków, prasowanie żelazkiem; nazwy rzeczy i klientów
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
@@ -8505,6 +8508,127 @@ scale, draw)` — skalowanie wokół (0,5; 0,5). Nieznane id → false.
   i „Gotowe: Suszarka bębnowa.”, w pralni dwie pralki; dwa kosze piorą się naraz, w deszcz pierwszy idzie do
   suszarki (drugi — już „Na sznurek”), po 8 s suchy, prasowanie parowym żelazkiem (gdy klient chce) i wydanie.
 
+## 9zzg. Pralnia — sowy-roboty Trybik, Zębatka i Śrubka (etap PR6 etapu 4, Analiza 10 rozdz. 5.7, 2026-12-15)
+
+Trzy małe blaszane sówki z Warsztatu Pójdźki pomagają w pralni. Rano śpią z kluczykiem („Zzz”); stuknięcie robota
+(w pralni albo przyciskiem „Nakręć” w arkuszu) — Sówka go nakręca i robot pracuje do wieczora. Raz na kilka dni robot
+przy pierwszej pracy dnia się zacina (iskierka nad głową) — stuknięcie („Napraw”) i pracuje dalej. Pralnia nigdy nie
+gra sama: zapach (Śrubka bierze kwiat tylko, gdy jest), cerowanie, łapanie skarpetki i wydanie zostają dla Sówki.
+
+### 9zzg.1. Dane (`data/laundry.js`, `data/upgrades.js`, `data/scenes.js`)
+
+- **`ROBOTS`** (zamrożone; `name`, `accusative`, `she` — rodzaj żeński do odmiany „nakręcona / nakręcony”, „się
+  zacięła / zaciął”, „ją / go”, `color` — blacha, `task` — co robi do wieczora):
+
+  | Id        | Imię    | `she` | Kolor     | `task`                                                      |
+  | --------- | ------- | ----- | --------- | ----------------------------------------------------------- |
+  | `trybik`  | Trybik  | false | `#a8e6cf` | przenosi uprane pranie z pralki do suszarki albo na sznurek |
+  | `zebatka` | Zębatka | true  | `#ffb3c7` | prasuje pranie za Sówkę                                     |
+  | `srubka`  | Śrubka  | true  | `#c9b6f2` | sortuje kosze bez błędu i wkłada je do wolnych pralek       |
+
+  `ROBOT_IDS` = klucze `ROBOTS`; **`ROBOT_JAM = 0.25`** (szansa zacięcia dziennie); `LAUNDRY_LEVELS` ma `trybik`,
+  `zebatka`, `srubka`: 1.
+
+- `data/upgrades.js` — trzy flagi w Warsztacie Pójdźki (`requires: { pralnia: 1 }`): „Sowa-robot Trybik” 8000 +
+  `ruda:miedz` 10, „Sowa-robot Zębatka” 12000 + `ruda:srebro` 10, „Sowa-robot Śrubka” 18000 + `ruda:zloto` 10 (ruda
+  z plecaka, jak w PR5; zniżka Poli działa). Zamówienie — gotowe następnego ranka; po zakupie oferta zostaje z `max`.
+- `data/scenes.js` — **`ROBOT_SPOTS`** `[robot, x, y]`: Śrubka (4, 3) przy ladzie, Trybik (13, 3) przy suszarce, Zębatka
+  (9, 6) przy desce do prasowania. `laundryScene` dokłada obiekty `{ id: "robot-<id>", kind: "robot", robot, name, x,
+y, w: 1, h: 1, requires: <id> }` — z `requires` (jak suszarka i maszyna) robot zajmuje kafelek dopiero po zakupie,
+  a identyfikator sceny się nie zmienia.
+
+### 9zzg.2. Logika (`sim/laundry.js`)
+
+- Zapis: `state.pralnia.robots` — `{ <id>: { wound: dzień nakręcenia, jam: 0 | 1 | 2 } }` (`emptyLaundry` — `{}`).
+  `normalizeLaundry` → `normalizeRobots`: nie-obiekt → `{}`; znane roboty, które nie są obiektami — usunięte; pozostałe
+  z `wound` = `count(wound)` i `jam` ∈ {0, 1, 2} (inaczej 0), dodatkowe pola zostają; nieznane roboty z nowszej
+  wersji zostają bez zmian.
+- **`hasRobot(state, id)`** — znany robot i `levels[id] > 0`.
+- **`robotState(state, id)`** → `"brak"` (nie kupiony), `"spi"` (brak wpisu albo `wound ≠ state.day` — co rano od
+  nowa), `"pracuje"` (`jam` 0 lub 2), `"zaciety"` (`jam` 1).
+- **`robotsBusy(state)`** — któryś robot pracuje albo stoi zacięty (pralnia rysowana wtedy w każdej klatce).
+- **`tapRobot(state, id)`** — `"brak"` → `{ ok: false, reason: "brak-robota" }`, `"pracuje"` → `"juz-pracuje"`;
+  śpiący → `robots[id] = { ...stare, wound: day, jam: 0 }`, akcja `"wind"`; zacięty → `jam = 2`, akcja `"fix"`;
+  potem od razu `robotsWork` → `{ ok: true, id, action, events }`.
+- `robotReady(state, id, events)` (wewnętrzna) — robot pracuje; przy `jam` 0 (pierwsza praca dnia) rzut
+  `createRng("farma:<ziarno>:<dzień>:robot:<id>").chance(ROBOT_JAM)`: zacięcie → `jam` 1 i wydarzenie
+  `{ type: "jam", robot }` (praca stoi), inaczej `jam` 2 (do wieczora bez zacięcia). Bez pracy nie ma rzutu.
+- `robotDryPlace(state)` — gdzie Trybik powiesi pranie: wolne miejsce suszarki (gdy jest suszarka), inaczej sznurek,
+  gdy `lineSeconds(pogoda)` nie jest null (w deszcz i burzę pranie czeka w pralce) i jest wolne miejsce; inaczej null.
+- **`robotsWork(state)`** (wołane na końcu `laundryTick` i po `tapRobot`; zamknięta pralnia — `[]`), kolejno:
+  1. **Trybik** — kosze `mokre` w pralkach; gdy jest gdzie je powiesić i robot gotowy: każdy `hangBasket(…,
+robotDryPlace)` → `{ type: "robot", robot: "trybik", id, action: "suszarka" | "sznurek" }`.
+  2. **Zębatka** — kosze `suche` / `gotowe` z życzeniem prasowania niespełnionym: `ironBasket` (bez minigry) →
+     `action: "iron"`.
+  3. **Śrubka** — kosze na ladzie: praca, gdy któryś nieposortowany albo czeka posortowany i jest wolna pralka;
+     każdy kosz: `sortBasket(…, 0)` (bez błędu, ★ za sortowanie) → `action: "sort"`, potem `washBasket` (z kwiatem na
+     zapach, gdy jest w plecaku albo skrzyni) przy wolnej pralce → `action: "wash"`.
+
+### 9zzg.3. Rysunek (`render/art/laundry.js`, `render/laundry.js`)
+
+- **`drawRobot(context, x, y, look, { mode = "spi", time = 0 })`** — sówka na kafelku (x, y); `look.color` (bez —
+  `#d9dde6`). Środek cx = x + 0,5, cy = y + 0,56 − podskok (przy pracy |sin 5t| × 0,04). Cień (cx, y + 0,94, 0,28 ×
+  0,06). Kluczyk z boku: w (cx + 0,3, cy + 0,02), obrót `4t` przy pracy (inaczej 0,3) — trzonek 0,12 × 0,05 i dwa
+  uszka (0,15; ±0,05; 0,05 × 0,035) `#f4c542`. Łapki `#9aa3b5` (cx ± 0,1, y + 0,84, 0,1 × 0,07). Ciało — elipsa
+  0,3 × 0,32 w kolorze robota, brzuszek (cy + 0,1; 0,17 × 0,16) rozjaśniony `shade(kolor, 0,35)`, cztery nity
+  `#d9dde6` r 0,022 ((±0,24; −0,02), (±0,16; 0,22)), skrzydełka (cx ± 0,29, cy + 0,08, 0,06 × 0,13, obrót ±0,25)
+  `shade(kolor, −0,12)`. Sprężynka zamiast czubka (zygzak od cy − 0,31 do cy − 0,47, `#9aa3b5`, 0,03) z różową kulką
+  `#ff9fb2` r 0,035. Oczy-lampki (cx ± 0,11, cy − 0,08): obręcz `#e6e1ec` r 0,085; śpi — zamknięte (`eye(…, true)`);
+  zacięty — krzyżyki (dwie kreski ±0,04, `INK`); pracuje — lampka `#fff1a8` r 0,06 ze środkiem `#ffd166` r 0,03.
+  Dziobek `beak` (0,04), błysk. Nad głową: śpi — „Z” (14/100 kafelka) i „z” (11/100) `label`; zacięty — iskierki
+  `star` 4-ramienne (wewnętrzny promień 0,42 promienia): żółta `#ffe066` r 0,13 w (cx − 0,2, cy − 0,47) i pomarańczowa
+  `#ff9d4d` r 0,07 w (cx − 0,04, cy − 0,6), migające (× 0,75 + |sin 6t| × 0,4); pracuje — obłoczek pary nad
+  sprężynką (wznosi się o 0,3 i znika co ok. 1,4 s).
+- `paintLaundryGear(context, id)` — id robota (`trybik`, `zebatka`, `srubka`) → `drawRobot` przy pracy w skali 0,9
+  (ikona `sprzet:<id>` w Warsztacie i w arkuszu pralni).
+- `render/laundry.js` → `drawLaundryActors` rysuje kupione roboty na ich kafelkach (stan z `robotState`, `time`)
+  przed suszarką; `laundryAnimated` — także przy `robotsBusy`.
+- Poprawka przy okazji: `star(…, inner)` przyjmuje ułamek promienia — gwiazdki na poszewce (0,45), kwiatki na obrusie
+  (0,5), gwiazdka szyldu z bąbelkiem (0,45) i iskierki porwanej skarpetki (0,42; r 0,09 i 0,065) miały wcześniej
+  wartość bezwzględną (cienkie krzyżyki).
+
+### 9zzg.4. Interfejs (`ui/laundry.js`, `ui/sheets.js`, `ui/texts.js`, `main.js`)
+
+- Arkusz „Pralnia pod Bąbelkiem”: pod opisem lista `ul.farma-items.farma-robots` kupionych robotów — `li.farma-item
+.farma-robot` z `data-robot` i `data-robot-state`, ikona `sprzet:<id>` (40 px), imię i stan (`robotStatusText`),
+  przycisk „Nakręć” (śpi) / „Napraw” (zacięty) / „Pracuje” (wyłączony) z `data-robot-tap`.
+- **`robotStatusText(state, id)`**: „Śpi z kluczykiem — nakręć go/ją, a do wieczora {task}.”, „Zaciął / Zacięła się —
+  iskierka nad głową! Stuknij, żeby naprawić.”, „Tik-tak — do wieczora {task}.”.
+- **`robotEventText(state, event)`** (dymek): „Trybik przeniósł pranie {kogo} do suszarki.”, „Trybik powiesił pranie
+  {kogo} na sznurku.”, „Zębatka wyprasowała pranie {kogo} — gładkie jak kartka.”, „Śrubka posortowała kosz {kogo} — bez
+  błędu.”, „Śrubka włożyła pranie {kogo} do pralki.”; zacięcie — „{Imię} się zaciął / zacięła! Stuknij go / ją
+  w pralni — iskierka nad głową.”; nieznany robot — null.
+- **`robotTapText(state, id, result)`**: „{Imię} nakręcony / nakręcona! Tik-tak — do wieczora {task}.”, „Brzdęk! {Imię}
+  znów działa.”, „{Imię} pracuje do wieczora — {task}.”, inaczej „{Imię} czeka w Warsztacie Pójdźki.”.
+- `createLaundrySheets` → nowa **`robot(id)`**: `tapRobot`, dymek `robotTapText`, przy sukcesie dźwięk „klik”
+  (głośność 0,45, wysokość 0,7 — nakręcenie, 1,4 — naprawa), dymki pracy, `ctx.onRobot`, `refresh` i arkusz od nowa.
+  Zwraca `{ open, act, update, robot }`.
+- `ui/sheets.js` → `LAUNDRY_GEAR_PICS`: `trybik`, `zebatka`, `srubka` — ikona robota przy ofercie w Warsztacie.
+- `ui/texts.js`: `morningLines` po zakupie robota — „{Imię} czeka w pralni — co rano stuknij go / ją, żeby go / ją
+  nakręcić. Do wieczora {task}.” (ikona `laundry`); `hintFor` w pralni (po skarpetce, przed koszami): zacięty robot —
+  „{Imię} się zaciął / zacięła — stuknij go / ją (iskierka nad głową), a znowu ruszy.”, śpiący — „{Imię} śpi
+  z kluczykiem w plecach — stuknij go / ją, żeby go / ją nakręcić na cały dzień.”.
+- `main.js`: `onRobot` w kontekście arkusza (czynność dnia, `joy()`, zapis); `laundryStep` — wydarzenia `robot`
+  i `jam` jako dymki `robotEventText` (z dzwonkiem i odświeżeniem arkusza, jak inne); `actAt` — obiekt `robot`
+  → `laundrySheets.robot(id)`; hak testów `window.SowiaFarma.robot(id)` → wynik `tapRobot` bez `events`, z `worked`
+  (ile prac robot od razu zrobił).
+- Tykanie robotów przy pracy — razem z odgłosami pralni w PR7 (teraz „klik” przy nakręceniu i naprawie).
+
+### 9zzg.5. Testy
+
+- `tests/unit/farma-pralnia.test.mjs` — cztery testy PR6: Warsztat (trzy roboty po odnowieniu, nazwy, ceny i ruda,
+  zamówienie gotowe rano, `max` po zakupie, Poranek) i zapis `robots` (wartości złe → bezpieczne, nieznane zostają);
+  nakręcanie (raz dziennie, „juz-pracuje”, „brak-robota”, rano znowu śpi), zacięcie z ziarnem dnia (dzień
+  z zacięciem — iskierka, pranie czeka, naprawa i od razu praca, `jam` 2), udział zacięć ≈ `ROBOT_JAM`; praca każdego
+  robota (Trybik — suszarka i sznurek, w deszcz czeka bez rzutu; Zębatka — tylko kosze z prasowaniem; Śrubka —
+  sortowanie bez błędu, pralka, kwiat na zapach, następny kosz po zwolnieniu pralki, nowe kosze; zamknięta pralnia —
+  nic); rysunki i teksty (każdy robot w trzech stanach bez złych liczb, ikony, wnętrze i drogi do robotów, kafelek
+  zajęty tylko po zakupie, podpowiedzi, dymki). Test sceny PR3 zna trzy obiekty robotów.
+- `tests/e2e/telefon/farma-pralnia.spec.js` — piąty test (telefony): Trybik w Warsztacie (ruda miedzi), rano
+  „Gotowe: Sowa-robot Trybik.”, podpowiedź „Trybik śpi z kluczykiem”, stuknięcie robota palcem (dzień 44 z ziarnem
+  testu — bez zacięcia), w arkuszu „Pracuje”; kosz do balii — Trybik wiesza go na sznurku; dzień 47 — „Nakręć”
+  w arkuszu, zacięcie przy pierwszej pracy („Napraw”), naprawa i od razu sznurek (`jam` 2).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -8600,7 +8724,8 @@ scale, draw)` — skalowanie wokół (0,5; 0,5). Nieznane id → false.
   i zapłata, wydanie (płatki, serduszko), zapach i cerowanie, zapis (rozdz. 9zzb.5); PR2 — budynek na ulicy, fasada,
   mapa (rozdz. 9zzc.4); PR3 — list i odnowienie, scena, rysunki wnętrza i koszy, arkusz, teksty, muzyka (rozdz.
   9zzd.8); PR4 — porwana skarpetka, żelazko, minigry sortowania i prasowania, rysunki i ikonki (rozdz. 9zze.6); PR5 —
-  ulepszenia w sklepach, poziomy w działaniu, żelazka w Kuźni, szpulka nici, rysunki urządzeń, arkusz (rozdz. 9zzf.6); e2e
+  ulepszenia w sklepach, poziomy w działaniu, żelazka w Kuźni, szpulka nici, rysunki urządzeń, arkusz (rozdz. 9zzf.6);
+  PR6 — sowy-roboty: Warsztat i zapis, nakręcanie i zacięcie, praca każdego robota, rysunki i teksty (rozdz. 9zzg.5); e2e
   `farma-pralnia.spec.js` — pralnia na telefonach.
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
@@ -8774,27 +8899,28 @@ scale, draw)` — skalowanie wokół (0,5; 0,5). Nieznane id → false.
 
 ## 12. Odstępstwa od analizy i decyzje techniczne (F1–F9)
 
-| Analiza                                                                       | Jest                                                                              | Dlaczego                                                                    |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)                            | plony pola i ogrodu × 1,6 (rzodkiewka 29)                                         | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia           |
-| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)                      | „N dowolnych warzyw / kwiatów / roślin szklarniowych”                             | pora roku nie może blokować rozbudowy na cały rok                           |
-| —                                                                             | czynność „Wykop” (roślina wraca jako nasiono)                                     | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze              |
-| pole rośnie „w bok i w dół” (makieta)                                         | pole i ogród rosną **w górę** od ścieżki                                          | startowe grządki widać na ekranie razem z domem                             |
-| telewizor jako osobne ulepszenie                                              | w „Dużym pokoju” (Stolarnia, poziom domu 1)                                       | jak w tabeli rozdz. 13.5                                                    |
-| narzędzia Farmy za Wypluffki „tylko wygląd”                                   | mocniejsze, z ograniczoną liczbą użyć (50)                                        | decyzja właściciela z 2026-11-29 (W8a)                                      |
-| wnętrza domu i szklarni, ulica miasteczka                                     | sceny na płótnie (F4, F5) na tym samym silniku co farma                           | jedno sterowanie, te same zasady lądowania i omijania                       |
-| zapis w trakcie dnia co 30 s                                                  | kod zapisu od F9a; stan w bazie od F9b (po publikacji reguł)                      | bramka zapisu — reguły publikuje właściciel                                 |
-| demo: Farma w pamięci strony od dnia 1                                        | Farma bez wersji demo (`demo: false` w rejestrze)                                 | decyzja właściciela z 2026-12-01 — demo na samym końcu                      |
-| okno o nowszym postępie — wspólne okno SowieCloud                             | własne okno Farmy z numerem dnia (`mergeRemote`)                                  | pytanie 13: „z numerem dnia w treści”                                       |
-| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów                     | na polu i w ogrodzie własne rysunki F3 z konturem                                 | spójny styl z resztą pola (Ogrody rysują bez konturu)                       |
-| antena na dachu od „Dużego pokoju”                                            | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)            |
-| „sowa lata, więc bez szukania drogi” (rozdz. 6.2)                             | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)                       |
-| rzeczy Farmy za Wypluffki: narzędzia i wygląd                                 | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                             |
-| operacja „Posortuj” w plecaku                                                 | plecak zawsze pogrupowany (kategorie z rozdz. 12, w grupie alfabetycznie)         | bez przycisku — porządek jest od razu                                       |
-| skrzynia: „Odłóż wszystkie plony”                                             | do tego „Do skrzyni” / „Do plecaka” dla każdego stosu                             | odłożenie nasion, nawozów i rzeczy specjalnych                              |
-| samouczek w listach wujka                                                     | listy zostają, a do tego zadania od Wujka Romana po kolei z małymi nagrodami      | listy mówią „co”, zadania prowadzą krok po kroku                            |
-| festyn — „mały festyn” bez szczegółów                                         | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                                      |
-| ulepszenia pralni — wszystko gotowe następnego ranka (Analiza 10, rozdz. 5.6) | żelazko parowe i magiel z Kuźni od razu (Warsztat i Stolarnia — rano)             | w Kuźni Bogny wszystko jest od razu (kilof, garnki) — jedna zasada na sklep |
+| Analiza                                                                       | Jest                                                                              | Dlaczego                                                                                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)                            | plony pola i ogrodu × 1,6 (rzodkiewka 29)                                         | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia                           |
+| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)                      | „N dowolnych warzyw / kwiatów / roślin szklarniowych”                             | pora roku nie może blokować rozbudowy na cały rok                                           |
+| —                                                                             | czynność „Wykop” (roślina wraca jako nasiono)                                     | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze                              |
+| pole rośnie „w bok i w dół” (makieta)                                         | pole i ogród rosną **w górę** od ścieżki                                          | startowe grządki widać na ekranie razem z domem                                             |
+| telewizor jako osobne ulepszenie                                              | w „Dużym pokoju” (Stolarnia, poziom domu 1)                                       | jak w tabeli rozdz. 13.5                                                                    |
+| narzędzia Farmy za Wypluffki „tylko wygląd”                                   | mocniejsze, z ograniczoną liczbą użyć (50)                                        | decyzja właściciela z 2026-11-29 (W8a)                                                      |
+| wnętrza domu i szklarni, ulica miasteczka                                     | sceny na płótnie (F4, F5) na tym samym silniku co farma                           | jedno sterowanie, te same zasady lądowania i omijania                                       |
+| zapis w trakcie dnia co 30 s                                                  | kod zapisu od F9a; stan w bazie od F9b (po publikacji reguł)                      | bramka zapisu — reguły publikuje właściciel                                                 |
+| demo: Farma w pamięci strony od dnia 1                                        | Farma bez wersji demo (`demo: false` w rejestrze)                                 | decyzja właściciela z 2026-12-01 — demo na samym końcu                                      |
+| okno o nowszym postępie — wspólne okno SowieCloud                             | własne okno Farmy z numerem dnia (`mergeRemote`)                                  | pytanie 13: „z numerem dnia w treści”                                                       |
+| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów                     | na polu i w ogrodzie własne rysunki F3 z konturem                                 | spójny styl z resztą pola (Ogrody rysują bez konturu)                                       |
+| antena na dachu od „Dużego pokoju”                                            | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)                            |
+| „sowa lata, więc bez szukania drogi” (rozdz. 6.2)                             | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)                                       |
+| rzeczy Farmy za Wypluffki: narzędzia i wygląd                                 | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                                             |
+| operacja „Posortuj” w plecaku                                                 | plecak zawsze pogrupowany (kategorie z rozdz. 12, w grupie alfabetycznie)         | bez przycisku — porządek jest od razu                                                       |
+| skrzynia: „Odłóż wszystkie plony”                                             | do tego „Do skrzyni” / „Do plecaka” dla każdego stosu                             | odłożenie nasion, nawozów i rzeczy specjalnych                                              |
+| samouczek w listach wujka                                                     | listy zostają, a do tego zadania od Wujka Romana po kolei z małymi nagrodami      | listy mówią „co”, zadania prowadzą krok po kroku                                            |
+| festyn — „mały festyn” bez szczegółów                                         | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                                                      |
+| ulepszenia pralni — wszystko gotowe następnego ranka (Analiza 10, rozdz. 5.6) | żelazko parowe i magiel z Kuźni od razu (Warsztat i Stolarnia — rano)             | w Kuźni Bogny wszystko jest od razu (kilof, garnki) — jedna zasada na sklep                 |
+| PR6 — sowy-roboty „rysunki i tykanie” (Analiza 10, rozdz. 10.2)               | rysunki w PR6, tykanie przy pracy w PR7 razem z odgłosami pralni (bąbelki, para)  | nowe dźwięki powstają razem w `scripts/make-audio.mjs`; w PR6 nakręcenie i naprawa — „klik” |
 
 ## 13. Co dalej
 
@@ -8828,7 +8954,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**; dalej PR6–PR7. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**; dalej PR7. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

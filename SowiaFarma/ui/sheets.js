@@ -175,6 +175,10 @@ const LAUNDRY_GEAR_PICS = Object.freeze({
   maszyna: () => "maszyna",
   lada: (level) => `lada-${level}`,
   szyld: () => "szyld",
+  // Sowy-roboty (PR6) — robot przy pracy.
+  trybik: () => "trybik",
+  zebatka: () => "zebatka",
+  srubka: () => "srubka",
 });
 
 /** Pole z ikoną (płótno z pamięci) albo puste pole tej samej wielkości — wiersze list mają równe wcięcia. */

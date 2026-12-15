@@ -144,6 +144,36 @@ export const IRONS = Object.freeze([
 ]);
 // Lada (`levels.lada`): ile koszy czeka naraz.
 export const COUNTER_SPOTS = Object.freeze([4, 6, 8]);
+// Sowy-roboty (PR6, rozdz. 5.7): blaszane sówki od Poli z Warsztatu (`levels.trybik`, `zebatka`, `srubka` — 0 albo 1;
+// koszty w data/upgrades.js). `name` z odmianą (`she` — rodzaj żeński: „nakręcona”, „się zacięła”), `color` — blacha,
+// `task` — co robi sama, gdy jest nakręcona (od nakręcenia do wieczora). Miejsca w pralni — data/scenes.js.
+export const ROBOTS = Object.freeze({
+  trybik: Object.freeze({
+    name: "Trybik",
+    accusative: "Trybika",
+    she: false,
+    color: "#a8e6cf",
+    task: "przenosi uprane pranie z pralki do suszarki albo na sznurek",
+  }),
+  zebatka: Object.freeze({
+    name: "Zębatka",
+    accusative: "Zębatkę",
+    she: true,
+    color: "#ffb3c7",
+    task: "prasuje pranie za Sówkę",
+  }),
+  srubka: Object.freeze({
+    name: "Śrubka",
+    accusative: "Śrubkę",
+    she: true,
+    color: "#c9b6f2",
+    task: "sortuje kosze bez błędu i wkłada je do wolnych pralek",
+  }),
+});
+export const ROBOT_IDS = Object.freeze(Object.keys(ROBOTS));
+// Zacięcie: raz dziennie, przy pierwszej pracy po nakręceniu, robot może się zaciąć (szansa z ziarnem farmy, dnia
+// i robota) — stoi z iskierką nad głową, aż Sówka go stuknie.
+export const ROBOT_JAM = 0.25;
 // Najwyższe poziomy urządzeń pralni w `state.levels` (normalizacja zapisu; od PR3/PR5 także w data/upgrades.js).
 export const LAUNDRY_LEVELS = Object.freeze({
   pralnia: 1,
@@ -154,6 +184,9 @@ export const LAUNDRY_LEVELS = Object.freeze({
   maszyna: 1,
   lada: COUNTER_SPOTS.length - 1,
   szyld: 1,
+  trybik: 1,
+  zebatka: 1,
+  srubka: 1,
 });
 
 // Zapłata (rozdz. 5.5): (25 + 10 × rzeczy) × (1 + 0,05 × Ranga) × gwiazdki × (1 + 0,25 × spełnione życzenia), pełne

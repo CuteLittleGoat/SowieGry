@@ -5,7 +5,8 @@
 //
 // Zapis: `state.pralnia = { baskets: [kosz…], machines: { pralka: [slot|null…], sznurek: [slot|null ×3],
 // suszarka: [slot|null…] }, next, gold, best, earned, today: { day, count, heart }, sock: null|{ basket, x, y } }`
-// (`sock` — od PR4: skarpetka porwana przez wiatr leży na podwórku pralni na kafelku (x, y)), gdzie kosz to
+// (`sock` — od PR4: skarpetka porwana przez wiatr leży na podwórku pralni na kafelku (x, y); `robots` — od PR6:
+// `{ trybik: { wound: dzień nakręcenia, jam: 0 | 1 | 2 } }`), gdzie kosz to
 // `{ id: "k12", who, day, due, items: [rzecz…], wants: { iron, scent, mend }, sorted: null|błędy, stage,
 // done: { iron, scent, mend }, big, rainbow }`, a slot maszyny `{ basket: "k12", left: sekundy | null, gust? }` (null —
 // sznurek w deszcz: schnie dopiero w nocy; `gust: true` — wiatr już raz próbował porwać skarpetkę z tego miejsca). Poziomy urządzeń w `state.levels` (data/laundry.js, LAUNDRY_LEVELS),
@@ -27,6 +28,8 @@ import {
   MEND_ITEMS,
   MORNING_BASKETS,
   PAY,
+  ROBOT_IDS,
+  ROBOT_JAM,
   SCENTS,
   SOCK,
   WASHERS,
@@ -78,6 +81,7 @@ export const emptyLaundry = () => ({
   earned: 0,
   today: { day: 0, count: 0, heart: false },
   sock: null,
+  robots: {},
 });
 
 /** Stan pralni w zapisie (stary zapis bez pralni dostaje pusty; liczba miejsc maszyn według poziomów). */
@@ -359,6 +363,8 @@ export function laundryTick(state, seconds) {
       events.push({ type: "dried", id: basket.id, machine });
     });
   }
+  // PR6: nakręcone sowy-roboty robą swoje (po pralkach i suszeniu — od razu biorą to, co się skończyło).
+  events.push(...robotsWork(state));
   return events;
 }
 
@@ -411,6 +417,107 @@ export function catchSock(state) {
   if (!sock) return { ok: false, reason: "brak-skarpetki" };
   laundry.sock = null;
   return { ok: true, id: sock.basket };
+}
+
+// ---------- Sowy-roboty (PR6) ----------
+
+/** Czy Sówka ma sowę-robota `id` (kupioną w Warsztacie Pójdźki). */
+export const hasRobot = (state, id) => ROBOT_IDS.includes(id) && levelOf(state, id) > 0;
+
+/**
+ * Stan robota dziś: "brak" (nie kupiony), "spi" (rano, czeka na nakręcenie), "pracuje" (nakręcony dziś) albo "zaciety"
+ * (stoi z iskierką nad głową — stuknięcie i pracuje dalej).
+ */
+export function robotState(state, id) {
+  if (!hasRobot(state, id)) return "brak";
+  const robot = state.pralnia?.robots?.[id];
+  if (!isObject(robot) || robot.wound !== state.day) return "spi";
+  return robot.jam === 1 ? "zaciety" : "pracuje";
+}
+
+/** Czy jakiś robot dziś pracuje albo stoi zacięty (pralnia rysowana wtedy kilka razy na sekundę). */
+export const robotsBusy = (state) => ROBOT_IDS.some((id) => ["pracuje", "zaciety"].includes(robotState(state, id)));
+
+/**
+ * Stuknięcie robota: śpiący — Sówka go nakręca (raz dziennie, pracuje do wieczora), zacięty — naprawia; od razu robi,
+ * co jest do zrobienia. → { ok, id, action: "wind" | "fix", events } albo { ok: false, reason: "brak-robota" |
+ * "juz-pracuje" }.
+ */
+export function tapRobot(state, id) {
+  const laundry = laundryOf(state);
+  const now = robotState(state, id);
+  if (now === "brak") return { ok: false, reason: "brak-robota" };
+  if (now === "pracuje") return { ok: false, reason: "juz-pracuje" };
+  if (!isObject(laundry.robots)) laundry.robots = {};
+  if (now === "spi") laundry.robots[id] = { ...(laundry.robots[id] || {}), wound: state.day, jam: 0 };
+  else laundry.robots[id].jam = 2;
+  return { ok: true, id, action: now === "spi" ? "wind" : "fix", events: robotsWork(state) };
+}
+
+/**
+ * Czy robot `id` może teraz pracować: nakręcony i niezacięty. Przy pierwszej pracy dnia (`jam` 0) rzut z ziarnem
+ * `farma:<ziarno>:<dzień>:robot:<id>` — z szansą ROBOT_JAM robot się zacina (`jam` 1, wydarzenie „jam”), inaczej
+ * pracuje do wieczora bez zacięcia (`jam` 2).
+ */
+function robotReady(state, id, events) {
+  if (robotState(state, id) !== "pracuje") return false;
+  const robot = state.pralnia.robots[id];
+  if (robot.jam === 2) return true;
+  const jammed = createRng(`farma:${state.seed}:${state.day}:robot:${id}`).chance(ROBOT_JAM);
+  robot.jam = jammed ? 1 : 2;
+  if (jammed) events.push({ type: "jam", robot: id });
+  return !jammed;
+}
+
+/** Gdzie Trybik powiesi mokre pranie: wolna suszarka, a bez niej sznurek (w deszcz — nie; czeka na suszarkę). */
+function robotDryPlace(state) {
+  const machines = state.pralnia.machines;
+  if ((machines.suszarka || []).some((slot) => !slot) && dryerSpots(state)) return "suszarka";
+  if (lineSeconds(state.weather?.today) !== null && (machines.sznurek || []).some((slot) => !slot)) return "sznurek";
+  return null;
+}
+
+/**
+ * Praca nakręconych robotów (wołane w `laundryTick` i po stuknięciu robota): Trybik przenosi mokre pranie z pralek do
+ * suszarki albo na sznurek, Zębatka prasuje suche kosze z życzeniem prasowania (bez minigry), Śrubka sortuje kosze na
+ * ladzie (bez błędu) i wkłada posortowane do wolnych pralek (zapach — jak u Sówki, gdy ma kwiat). Zapach, cerowanie,
+ * skarpetka i wydanie zostają dla Sówki. → zdarzenia [{ type: "robot", robot, id, action } | { type: "jam", robot }].
+ */
+export function robotsWork(state) {
+  if (!isObject(state.pralnia) || !laundryOpen(state)) return [];
+  const laundry = state.pralnia;
+  const events = [];
+  const machines = laundry.machines || {};
+  // Trybik — mokre pranie w pralkach.
+  const wet = (machines.pralka || [])
+    .map((slot) => (slot ? basketById(state, slot.basket) : null))
+    .filter((basket) => basket?.stage === "mokre");
+  if (wet.length && robotDryPlace(state) && robotReady(state, "trybik", events))
+    for (const basket of wet) {
+      const where = robotDryPlace(state);
+      if (!where || !hangBasket(state, basket.id, where).ok) break;
+      events.push({ type: "robot", robot: "trybik", id: basket.id, action: where });
+    }
+  // Zębatka — prasowanie suchych koszy.
+  const creased = laundry.baskets.filter(
+    (basket) => ["suche", "gotowe"].includes(basket.stage) && basket.wants?.iron && !basket.done?.iron,
+  );
+  if (creased.length && robotReady(state, "zebatka", events))
+    for (const basket of creased)
+      if (ironBasket(state, basket.id).ok)
+        events.push({ type: "robot", robot: "zebatka", id: basket.id, action: "iron" });
+  // Śrubka — sortowanie i pralki.
+  const freeWasher = () => (laundry.machines.pralka || []).some((slot) => !slot);
+  const waiting = laundry.baskets.filter((basket) => basket.stage === "lada");
+  const work = waiting.some((basket) => basket.sorted === null) || (waiting.length && freeWasher());
+  if (work && robotReady(state, "srubka", events))
+    for (const basket of waiting) {
+      if (basket.sorted === null && sortBasket(state, basket.id, 0).ok)
+        events.push({ type: "robot", robot: "srubka", id: basket.id, action: "sort" });
+      if (freeWasher() && washBasket(state, basket.id).ok)
+        events.push({ type: "robot", robot: "srubka", id: basket.id, action: "wash" });
+    }
+  return events;
 }
 
 // ---------- Wydanie i zapłata ----------
@@ -559,5 +666,18 @@ export function normalizeLaundry(input) {
       Number.isInteger(raw.sock.y)
         ? { ...raw.sock }
         : null,
+    // PR6: sowy-roboty — dzień nakręcenia i zacięcie (0 — jeszcze nie losowane, 1 — zacięty, 2 — pracuje bez
+    // zacięcia); nieznane roboty z nowszej wersji zostają.
+    robots: normalizeRobots(raw.robots),
   };
+}
+
+function normalizeRobots(input) {
+  const robots = isObject(input) ? { ...input } : {};
+  for (const id of ROBOT_IDS) {
+    const robot = robots[id];
+    if (!isObject(robot)) delete robots[id];
+    else robots[id] = { ...robot, wound: count(robot.wound), jam: [0, 1, 2].includes(robot.jam) ? robot.jam : 0 };
+  }
+  return robots;
 }

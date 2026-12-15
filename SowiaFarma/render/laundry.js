@@ -2,11 +2,31 @@
 // z zapisem i z czasem — kosze na ladzie (rzeczy na wierzchu, karteczka z terminem, złożone pranie ze znaczkiem
 // „gotowe”), balia albo pralki (piana i bańki w trakcie prania, kółko postępu, mokre pranie ze znaczkiem „gotowe”) i
 // pranie na sznurku (kołysze się; kółko postępu, w deszcz kropelka — wyschnie w nocy), porwana skarpetka (PR4)
-// i suszarka z praniem w środku (PR5). Nieruchome tło pralni rysuje
+// i suszarka z praniem w środku (PR5), sowy-roboty (PR6). Nieruchome tło pralni rysuje
 // render/interior.js (`drawLaundryRoom`) do płótna z pamięci. Jednostki świata: 1 = kafelek.
 import { LINE_X, WASHER_X, counterSpot } from "../data/scenes.js";
-import { basketPlace, dryerOf, laundryOf, lineSeconds, sockOf, washerOf } from "../sim/laundry.js";
-import { drawBasket, drawClothing, drawDryer, drawTub, drawWasher, progressRing, readyBadge } from "./art/laundry.js";
+import { ROBOTS } from "../data/laundry.js";
+import {
+  basketPlace,
+  dryerOf,
+  hasRobot,
+  laundryOf,
+  lineSeconds,
+  robotState,
+  robotsBusy,
+  sockOf,
+  washerOf,
+} from "../sim/laundry.js";
+import {
+  drawBasket,
+  drawClothing,
+  drawDryer,
+  drawRobot,
+  drawTub,
+  drawWasher,
+  progressRing,
+  readyBadge,
+} from "./art/laundry.js";
 import { ell, LINE, shadow, star } from "./art/kit.js";
 
 // Karteczka kosza: na czas — zielona, ostatni dzień — żółta, po terminie — różowa.
@@ -20,7 +40,12 @@ export function laundryAnimated(state) {
   const laundry = state.pralnia;
   if (!laundry?.machines) return false;
   const busy = Object.values(laundry.machines).some((slots) => (slots || []).some(Boolean));
-  return busy || Boolean(sockOf(state)) || (laundry.baskets || []).some((basket) => basket.stage === "gotowe");
+  return (
+    busy ||
+    Boolean(sockOf(state)) ||
+    robotsBusy(state) ||
+    (laundry.baskets || []).some((basket) => basket.stage === "gotowe")
+  );
 }
 
 /** Kosze, balia (pralki) i sznurek pralni `scene` w chwili `time` (sekundy gry; 0 — bez ruchu). */
@@ -75,9 +100,13 @@ export function drawLaundryActors(context, scene, state, time = 0) {
     shadow(context, sock.x + 0.5, sock.y + 0.88, 0.2, 0.05);
     drawClothing(context, "skarpetki", sock.x + 0.5, sock.y + 0.55, 0.55, { angle: 0.6 + wobble, single: true });
     const twinkle = time ? 0.7 + Math.abs(Math.sin(time * 4)) * 0.4 : 1;
-    star(context, sock.x + 0.84, sock.y + 0.22, 0.08 * twinkle, 4, 0.03 * twinkle, "#fff1a8", LINE * 0.5);
-    star(context, sock.x + 0.16, sock.y + 0.32, 0.06 * twinkle, 4, 0.025 * twinkle, "#fff1a8", LINE * 0.5);
+    star(context, sock.x + 0.84, sock.y + 0.22, 0.09 * twinkle, 4, 0.42, "#fff1a8", LINE * 0.5);
+    star(context, sock.x + 0.16, sock.y + 0.32, 0.065 * twinkle, 4, 0.42, "#fff1a8", LINE * 0.5);
   }
+  // Sowy-roboty (PR6) na swoich kafelkach: śpią, pracują albo stoją zacięte.
+  for (const object of scene.objects)
+    if (object.kind === "robot" && hasRobot(state, object.robot))
+      drawRobot(context, object.x, object.y, ROBOTS[object.robot], { mode: robotState(state, object.robot), time });
   // Suszarka (PR5): rysunek z praniem w środku i kółka postępu nad nią (Szafa suszarnicza — dwa, nad każdą szybką).
   const dryer = dryerOf(state);
   const dryerObject = scene.objects.find((object) => object.kind === "dryer");

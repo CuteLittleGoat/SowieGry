@@ -4,19 +4,22 @@
 // krokiem: „Sortuj” → „Do balii” (albo „Do pralki”) → „Na sznurek” → „Prasuj” → „Wydaj”. Od PR4 „Sortuj” i „Prasuj”
 // otwierają minigry (ui/laundry-games.js; z maglem prasowanie to jedno stuknięcie), życzenia mają rysowane ikonki,
 // a porwana przez wiatr skarpetka wstrzymuje wydanie, aż Sówka ją złapie. Pranie i suszenie trwają sekundy gry
-// (licznik w linijce kosza). Wydanie: Dziupaki, płatki przyjaźni, czasem serduszko Rangi.
+// (licznik w linijce kosza). Wydanie: Dziupaki, płatki przyjaźni, czasem serduszko Rangi. Od PR6 na górze arkusza
+// sowy-roboty z przyciskiem „Nakręć” / „Napraw”.
 import { dziupaki, plural } from "../config.js";
-import { CLOTHES, WASH_COLORS } from "../data/laundry.js";
+import { CLOTHES, ROBOTS, ROBOT_IDS, WASH_COLORS } from "../data/laundry.js";
 import { FRIENDS } from "../data/friends.js";
 import { itemInfo } from "../data/items.js";
 import { portraitCanvas } from "../render/portraits.js";
 import { CLOTHES_LOOK } from "../render/art/laundry.js";
 import {
+  basketById,
   basketPlace,
   basketStars,
   deliverBasket,
   dryerSpots,
   hangBasket,
+  hasRobot,
   hasScent,
   ironBasket,
   ironSwipes,
@@ -24,7 +27,9 @@ import {
   lineSeconds,
   mendBasket,
   nextStep,
+  robotState,
   sockOf,
+  tapRobot,
   washBasket,
   washerOf,
   wishesOf,
@@ -57,6 +62,45 @@ export function wishTexts(basket) {
         ? `zapach: ${itemInfo(`plon:${basket.wants.scent}`).name}`
         : "cerowanie",
   );
+}
+
+// ---------- Sowy-roboty (PR6) ----------
+
+const robotName = (id) => ROBOTS[id]?.name || "Robot";
+
+/** Linijka stanu robota w arkuszu: śpi, pracuje albo zacięty. */
+export function robotStatusText(state, id) {
+  const robot = ROBOTS[id];
+  const now = robotState(state, id);
+  if (now === "spi") return `Śpi z kluczykiem — nakręć ${robot.she ? "ją" : "go"}, a do wieczora ${robot.task}.`;
+  if (now === "zaciety") return `${robot.she ? "Zacięła" : "Zaciął"} się — iskierka nad głową! Stuknij, żeby naprawić.`;
+  return `Tik-tak — do wieczora ${robot.task}.`;
+}
+
+/** Dymek po pracy robota albo jego zacięciu (wydarzenie z `robotsWork`); nieznane — null. */
+export function robotEventText(state, event) {
+  const robot = ROBOTS[event.robot];
+  if (!robot) return null;
+  if (event.type === "jam")
+    return `${robot.name} ${robot.she ? "się zacięła" : "się zaciął"}! Stuknij ${robot.she ? "ją" : "go"} w pralni — iskierka nad głową.`;
+  const who = clientGenitive(basketById(state, event.id)?.who);
+  if (event.action === "suszarka") return `${robot.name} przeniósł pranie ${who} do suszarki.`;
+  if (event.action === "sznurek") return `${robot.name} powiesił pranie ${who} na sznurku.`;
+  if (event.action === "iron") return `${robot.name} wyprasowała pranie ${who} — gładkie jak kartka.`;
+  if (event.action === "sort") return `${robot.name} posortowała kosz ${who} — bez błędu.`;
+  if (event.action === "wash") return `${robot.name} włożyła pranie ${who} do pralki.`;
+  return null;
+}
+
+/** Dymek po stuknięciu robota (`tapRobot`): nakręcony, naprawiony albo już pracuje. */
+export function robotTapText(state, id, result) {
+  const robot = ROBOTS[id];
+  if (!robot) return "";
+  if (result.ok && result.action === "wind")
+    return `${robot.name} ${robot.she ? "nakręcona" : "nakręcony"}! Tik-tak — do wieczora ${robot.task}.`;
+  if (result.ok) return `Brzdęk! ${robot.name} znów działa.`;
+  if (result.reason === "juz-pracuje") return `${robot.name} pracuje do wieczora — ${robot.task}.`;
+  return `${robot.name} czeka w Warsztacie Pójdźki.`;
 }
 
 /** Czy w suszarce jest wolne miejsce (PR5) — wtedy pranie idzie do suszarki zamiast na sznurek. */
@@ -293,6 +337,29 @@ export function createLaundrySheets(ctx) {
           "Sówka bierze z plecaka albo skrzyni. Co się pierze albo schnie, rano będzie suche.",
       ),
     );
+    // PR6: sowy-roboty — stan i przycisk „Nakręć” / „Napraw” (jak stuknięcie robota w pralni).
+    const owned = ROBOT_IDS.filter((id) => hasRobot(state, id));
+    if (owned.length) {
+      const robots = el("ul", "farma-items farma-robots");
+      for (const id of owned) {
+        const now = robotState(state, id);
+        const row = el("li", "farma-item farma-robot");
+        row.dataset.robot = id;
+        row.dataset.robotState = now;
+        const text = el("div", "farma-recipe-text");
+        text.append(el("span", "farma-item-name", robotName(id)), el("span", "farma-note", robotStatusText(state, id)));
+        row.append(
+          picture(ctx.items.canvasFor(`sprzet:${id}`, iconRatio() * 40)),
+          text,
+          button(now === "spi" ? "Nakręć" : now === "zaciety" ? "Napraw" : "Pracuje", () => robot(id), {
+            disabled: now === "pracuje",
+            data: { robotTap: id },
+          }),
+        );
+        robots.append(row);
+      }
+      content.append(robots);
+    }
     const list = el("ul", "farma-items farma-recipes farma-baskets");
     if (!spots)
       list.append(el("li", "farma-empty", "Lada jest pusta — mieszkańcy przyniosą kosze z praniem jutro rano."));
@@ -326,5 +393,26 @@ export function createLaundrySheets(ctx) {
     }
   }
 
-  return { open, act, update };
+  /**
+   * Stuknięcie sowy-robota (w pralni albo przyciskiem w arkuszu): nakręcenie albo naprawa, dymek, „klik”, dymki pracy,
+   * którą robot od razu zrobił; arkusz pralni (gdy otwarty) od nowa. → wynik `tapRobot`.
+   */
+  function robot(id) {
+    const state = ctx.state();
+    const result = tapRobot(state, id);
+    ctx.toast(robotTapText(state, id, result));
+    if (result.ok) {
+      ctx.play("klik", { volume: 0.45, pitch: result.action === "wind" ? 0.7 : 1.4 });
+      for (const event of result.events) {
+        const text = robotEventText(state, event);
+        if (text) ctx.toast(text);
+      }
+      ctx.onRobot?.(id, result);
+    }
+    ctx.refresh();
+    update(true);
+    return result;
+  }
+
+  return { open, act, update, robot };
 }

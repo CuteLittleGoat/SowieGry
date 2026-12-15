@@ -204,6 +204,29 @@ export const UPGRADES = Object.freeze({
     requires: Object.freeze({ pralnia: 1 }),
     levels: Object.freeze([cost(6000)]),
   },
+  // Sowy-roboty do pralni (PR6, Analiza 10, rozdz. 5.7): buduje je Pola z części z kopalni (ruda z plecaka); rano
+  // śpią — Sówka nakręca je stuknięciem i pracują do wieczora (ROBOTS w data/laundry.js, sim/laundry.js).
+  trybik: {
+    shop: "warsztat",
+    kind: "flag",
+    name: "Sowa-robot Trybik",
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(8000, { "ruda:miedz": 10 })]),
+  },
+  zebatka: {
+    shop: "warsztat",
+    kind: "flag",
+    name: "Sowa-robot Zębatka",
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(12000, { "ruda:srebro": 10 })]),
+  },
+  srubka: {
+    shop: "warsztat",
+    kind: "flag",
+    name: "Sowa-robot Śrubka",
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(18000, { "ruda:zloto": 10 })]),
+  },
 
   // ---------- Stolarnia Puchacza (rozbudowy) ----------
   pole: {

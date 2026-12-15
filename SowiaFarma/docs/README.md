@@ -905,7 +905,19 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
     przejściu) → **Magiel** (16 000 + 10 rud srebra; prasuje sam, bez przeciągania). Bogna bierze rudę z plecaka i ze
     skrzyni w domu.
   - **Przytulne Gniazdko** (grupa „Do pralni”): **Szpulka nici** — 20 Dziupaków, do cerowania.
-- W kolejnych aktualizacjach: sowy-roboty do pomocy w pralni i Wielkie pranie na festynie.
+- **Sowy-roboty** — małe blaszane sówki z kluczykiem na plecach, które buduje Pójdźka Pola w **Warsztacie** (po
+  odnowieniu pralni; gotowe następnego ranka, ruda z kopalni w plecaku):
+  - **Trybik** (miętowy; 8000 + 10 rud miedzi) — przenosi uprane pranie z pralki do suszarki, a bez niej na sznurek
+    (w deszcz bez suszarki czeka w pralce).
+  - **Zębatka** (różowa; 12 000 + 10 rud srebra) — prasuje za Sówkę kosze, których klient chce wyprasowane.
+  - **Śrubka** (lawendowa; 18 000 + 10 rud złota) — sortuje kosze z lady bez błędu (★ za sortowanie) i wkłada je do
+    wolnych pralek (kwiat na zapach weźmie, gdy jest w plecaku albo skrzyni).
+  - **Nakręcanie zamiast pensji:** rano roboty śpią z kluczykiem („Zzz”). Stuknij robota w pralni albo przycisk
+    **„Nakręć”** w arkuszu pralni — pracuje do wieczora (oczy-lampki świecą, kluczyk się kręci).
+  - Raz na kilka dni robot **się zacina** — oczy-krzyżyki i iskierka nad głową (dymek o tym powie). Stuknij go albo
+    **„Napraw”** — od razu wraca do pracy.
+  - Roboty nie robią wszystkiego: zapach, cerowanie, łapanie skarpetki i wydawanie koszy zostają dla Sówki.
+- W kolejnych aktualizacjach: Wielkie pranie na festynie, odgłosy pralni i tykanie robotów.
 
 ## Plecak i skrzynia
 

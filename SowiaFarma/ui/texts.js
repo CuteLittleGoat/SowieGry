@@ -4,6 +4,7 @@
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
 import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
+import { ROBOTS, ROBOT_IDS } from "../data/laundry.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { DECOR, DECOR_PLACES, SCARECROWS, itemInfo, sprinklerCells } from "../data/items.js";
 import { letterById } from "../data/letters.js";
@@ -15,6 +16,7 @@ import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
+import { robotState } from "../sim/laundry.js";
 import { upcomingFor, visitFor } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
 
@@ -366,6 +368,14 @@ export function morningLines(events) {
           icon: "laundry",
           text: "Maszyna do szycia stoi w pralni — klienci poproszą czasem o cerowanie. Potrzebna szpulka nici (Przytulne Gniazdko) albo kłębek wełny.",
         });
+      // Etap 4 (PR6): sowa-robot czeka w pralni — rano trzeba ją nakręcić.
+      if (Object.hasOwn(ROBOTS, event.id)) {
+        const robot = ROBOTS[event.id];
+        lines.push({
+          icon: "laundry",
+          text: `${robot.name} czeka w pralni — co rano stuknij ${robot.she ? "ją" : "go"}, żeby ${robot.she ? "ją" : "go"} nakręcić. Do wieczora ${robot.task}.`,
+        });
+      }
       if (event.id === "szyld")
         lines.push({
           icon: "laundry",
@@ -506,6 +516,17 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     const baskets = state.pralnia?.baskets || [];
     // PR4: porwana skarpetka na podwórku — najpierw ją złapać.
     if (state.pralnia?.sock) return "Wiatr porwał skarpetkę! Stuknij ją na podwórku — wróci do kosza.";
+    // PR6: sowy-roboty — zacięty (iskierka) albo jeszcze nienakręcony.
+    const jammed = ROBOT_IDS.find((id) => robotState(state, id) === "zaciety");
+    if (jammed) {
+      const robot = ROBOTS[jammed];
+      return `${robot.name} się ${robot.she ? "zacięła" : "zaciął"} — stuknij ${robot.she ? "ją" : "go"} (iskierka nad głową), a znowu ruszy.`;
+    }
+    const asleep = ROBOT_IDS.find((id) => robotState(state, id) === "spi");
+    if (asleep) {
+      const robot = ROBOTS[asleep];
+      return `${robot.name} śpi z kluczykiem w plecach — stuknij ${robot.she ? "ją" : "go"}, żeby ${robot.she ? "ją" : "go"} nakręcić na cały dzień.`;
+    }
     if (baskets.some((basket) => basket.stage === "gotowe"))
       return "Kosz gotowy! Stuknij ladę i „Dalej: Wydaj” — klient zapłaci od razu.";
     if (baskets.some((basket) => basket.stage === "mokre"))
