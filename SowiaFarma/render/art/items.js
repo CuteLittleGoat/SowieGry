@@ -29,6 +29,7 @@ import { paintGrottoLoot } from "./grotto.js";
 import { paintDungeonLoot } from "./dungeon.js";
 import { paintProduce } from "./plants.js";
 import { paintDish, paintKitchenGear, paintStaple } from "./dishes.js";
+import { paintLaundryGear, paintSpool } from "./laundry.js";
 import { paintWool } from "./zagroda.js";
 
 const WOOD = "#c98d5e";
@@ -636,13 +637,15 @@ export function paintItemIcon(context, info) {
     return true;
   }
   if (info.kind === "kuchnia") return paintStaple(context, info.id);
-  if (info.kind === "sprzet") return paintKitchenGear(context, info.id);
+  // Urządzenia: kuchnia (etap 4, KU3) i pralnia (PR5) — ikony ulepszeń w sklepach i w Kuźni.
+  if (info.kind === "sprzet") return paintKitchenGear(context, info.id) || paintLaundryGear(context, info.id);
   if (info.kind === "nawoz") paintFertilizer(context, info.id);
   else if (info.kind === "zraszacz" || info.kind === "strach") paintDeviceIcon(context, info.key);
   else if (info.kind === "piorko") paintFeather(context);
   else if (info.kind === "trufla") paintTruffle(context);
   else if (info.kind === "miod") paintHoney(context);
   else if (info.kind === "welna") paintWool(context);
+  else if (info.kind === "nici") paintSpool(context);
   else return false;
   return true;
 }

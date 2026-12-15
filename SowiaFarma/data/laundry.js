@@ -75,6 +75,8 @@ export const BASKET = Object.freeze({ items: Object.freeze([4, 8]), due: Object.
 export const WISHES = Object.freeze({ iron: 0.4, scent: 0.25, mend: 0.2 });
 export const SCENTS = Object.freeze(["lawenda", "roza", "wrzos", "hiacynt"]);
 export const MEND_ITEMS = Object.freeze(["nici", "welna"]);
+// Szpulka nici w Przytulnym Gniazdku (PR5): od odnowienia pralni, za 20 Dziupaków (nazwa — SPECIALS w data/items.js).
+export const THREAD = Object.freeze({ key: "nici", price: 20 });
 
 // Kosze rano (rozdz. 5.2): 2 na start, +1 przy Randze 3, +1 przy Randze 5, +1 z Szyldem z bąbelkiem — najwyżej 5;
 // tylko na wolne miejsca lady (wszystkie kosze w pralni zajmują ladę).

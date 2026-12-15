@@ -64,6 +64,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR2    | Pralnia pod Bąbelkiem na ulicy (etap 4, Analiza 10): budynek między Kuźnią a Placem wędrowców (`LAUNDRY`, ulica 50 kolumn, Plac i port o 5 kolumn w prawo), fasada `drawLaundry` (`render/art/laundry.js`) — zamknięta z deskami i kartką „Wkrótce otwarcie”, punkt „Pralnia pod Bąbelkiem” na mapie z ikonką SVG — rozdz. 9zzc                                                                                                                                                                                                                      | ✅ 2026-12-14                           |
 | PR3    | Pralnia pod Bąbelkiem działa (etap 4, Analiza 10): list Wujka Romana od Rangi 2 i dnia 40, odnowienie w Stolarni (4000 Dziupaków i 20 kwiatów), wnętrze z ladą, balią, deską i sznurkiem na podwórku (`laundryScene`, `drawLaundryRoom`, `render/laundry.js`), arkusz z przyciskiem „Dalej” (`ui/laundry.js`), licznik prania i suszenia, Poranek, podpowiedzi, muzyka `farma-pralnia` (rozdz. 9zzd)                                                                                                                                                 | ✅ 2026-12-15                           |
 | PR4    | Pralnia — minigry i życzenia (etap 4, Analiza 10): sortowanie rzecz po rzeczy do trzech koszyków z dymkami „Ups!”, prasowanie przeciągnięciem żelazka (2 / 1 przejście, magiel bez minigry), rysowane ikonki koszyków i życzeń, porwana przez wiatr skarpetka na podwórku (`ui/laundry-games.js`, `SOCK`) — rozdz. 9zze                                                                                                                                                                                                                              | ✅ 2026-12-15                           |
+| PR5    | Pralnia — ulepszenia (etap 4, Analiza 10): pralki (Szybka, Bąbelkowa, Tęczowa), druga i trzecia pralka, Suszarka bębnowa i Szafa suszarnicza, maszyna do szycia (od Rangi 3) w Warsztacie; większa lada i szyld z bąbelkiem w Stolarni; żelazko parowe i magiel w Kuźni; szpulka nici w Gniazdku; rysunki urządzeń i ikony w sklepach — rozdz. 9zzf                                                                                                                                                                                                  | ✅ 2026-12-15                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -155,8 +156,10 @@ SowiaFarma/
                         składniki (mleko, jajka, boczek, serek owczy, kacze jajo) i kłębek wełny
   data/laundry.js       Pralnia pod Bąbelkiem (etap 4, PR1): rzeczy z kolorem prania, klienci, życzenia, urządzenia i czasy
   sim/laundry.js        Pralnia (PR1): kosze rano, kroki kosza, urządzenia z licznikiem sekund, noc, gwiazdki i zapłata
-  render/art/laundry.js fasada pralni na ulicy (PR2); rzeczy do prania, kosz, balia, pralka, deska, sznurek (PR3)
-  render/laundry.js     pralnia w każdej klatce (PR3): kosze na ladzie, pranie w balii, pranie na sznurku, kółka postępu
+  render/art/laundry.js fasada pralni na ulicy (PR2); rzeczy do prania, kosz, balia, pralka, deska, sznurek (PR3);
+                        suszarki, maszyna do szycia, magiel, szyld z bąbelkiem, szpulka nici, ikony urządzeń (PR5)
+  render/laundry.js     pralnia w każdej klatce (PR3): kosze na ladzie, pranie w balii, pranie na sznurku, kółka postępu;
+                        suszarka z praniem (PR5)
   ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”
   ui/laundry-games.js   minigry pralni (PR4): sortowanie do trzech koszyków, prasowanie żelazkiem; nazwy rzeczy i klientów
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
@@ -750,7 +753,7 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
   `shipToBox` (wymaga skrzynki), `payBox` (noc); okno skrzynki (2026-12-06, rozdz. 9o): `boxCrops`, `shipAllToBox`,
   `takeFromBox`, `boxValue`. Liczniki `town.sold`, `stats.soldTotal`, `stats.earned` + odblokowania.
 - Płacenie: `canPay(state, cost)` → `{ok, missing}`, `countCategory`, `pay` (kategorie: najpierw najniższa jakość).
-- Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`; `mine: true` — tylko przy `mineOpen`, K6), `nextUpgrade`, `orderUpgrade` (płatność od razu,
+- Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`; `mine: true` — tylko przy `mineOpen`, K6; `letter` — PR3; `rank` — PR5), `nextUpgrade`, `orderUpgrade` (płatność od razu,
   `pending`; powody `w-drodze`, `zablokowane`, `juz-jest`, `za-malo-dziupakow`, `brak-plonow`), `applyPending` (noc).
 - Kopalnia: `mineOpen(state)` (od K6 tutaj; `sim/mine.js` eksportuje ją dalej) — `adventure.mine.unlocked` albo
   `day ≥ MINE_OPEN.day` (29) albo ranga ≥ `MINE_OPEN.rank` (2).
@@ -8367,6 +8370,134 @@ is-laundry-game`, przycisk „Wróć” → `back()`): notka „Stuknij koszyk, 
   ★★), drugi kosz z dwoma błędami (`sorted` 2), pranie i sznurek, `windSock`, prasowanie (przeciągnięcie i stuknięcia),
   „Złap skarpetkę” wyłączone, podpowiedź, złapanie na podwórku, wydanie z ★★★.
 
+## 9zzf. Pralnia — ulepszenia: pralki, suszarki, żelazka, maszyna do szycia, lada i szyld (etap PR5 etapu 4, Analiza 10 rozdz. 5.6, 2026-12-15)
+
+Urządzenia pralni, które od PR1 działały w logice (`state.levels`: `pralka`, `pralki`, `suszarka`, `zelazko`,
+`maszyna`, `lada`, `szyld`), da się teraz kupić: w Warsztacie Pójdźki i w Stolarni Puchacza (gotowe następnego ranka,
+jak inne ulepszenia), żelazka w Kuźni Bogny (od razu, jak wszystko u Bogny), szpulkę nici w Przytulnym Gniazdku.
+Każde urządzenie ma rysunek w pralni (albo na ulicy) i ikonę w sklepie.
+
+### 9zzf.1. Ulepszenia (`data/upgrades.js`, `sim/economy.js`)
+
+- `data/upgrades.js` importuje `DRYERS` i `WASHERS` z `data/laundry.js`. Nowe wpisy (wszystkie z
+  `requires: { pralnia: 1 }` — dopiero po odnowieniu pralni):
+
+  | Id         | Sklep     | Rodzaj                             | Nazwy (`upgradeName`)                                                                   | Koszty poziomów                                               |
+  | ---------- | --------- | ---------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+  | `pralka`   | warsztat  | level                              | nazwy `WASHERS`: Balia z tarką, Pralka, Szybka pralka, Bąbelkowa pralka, Tęczowa pralka | 3000; 8000; 18000 + `ruda:srebro` 10; 35000 + `ruda:zloto` 10 |
+  | `pralki`   | warsztat  | level (także `requires.pralka: 1`) | Jedna pralka, Druga pralka, Trzecia pralka                                              | 5000; 12000                                                   |
+  | `suszarka` | warsztat  | level                              | Bez suszarki, Suszarka bębnowa, Szafa suszarnicza (z `DRYERS`)                          | 4000; 14000                                                   |
+  | `maszyna`  | warsztat  | flag, `rank: 3`                    | Maszyna do szycia                                                                       | 6000                                                          |
+  | `lada`     | stolarnia | level                              | Lada (4 kosze), Większa lada (6 koszy), Lada z półkami (8 koszy)                        | 3000; 9000                                                    |
+  | `szyld`    | stolarnia | flag                               | Szyld z bąbelkiem (+1 kosz dziennie)                                                    | 7000 + 15 dowolnych kwiatów (`anyCategory.kwiat`)             |
+
+  Rudy w `items` płaci się z plecaka, jak plony (`canPay` / `pay`); komentarz nagłówka pliku mówi o tym wyjątku.
+
+- `upgradeAvailable`: nowe pole **`rank`** ulepszenia — dostępne od `max(SHOPS[sklep].rank, upgrade.rank)` (maszyna do
+  szycia od Rangi 3). Zniżki przyjaciół działają jak dotąd (Pola — Warsztat, Bartek — Stolarnia).
+- `state.js` normalizuje nowe ulepszenia jak wszystkie (`UPGRADE_IDS`, w granicach `maxLevel`) — w zapisie od razu
+  z zerem; `zelazko` (Kuźnia, poza `UPGRADES`) zostaje w zapisie dopiero po zakupie i jest przycinane do
+  `LAUNDRY_LEVELS.zelazko` (2).
+- Kolejność nocy: `applyPending` przed porankiem pralni — nowa pralka, suszarka albo lada działają od rana (kosze rano
+  liczą już większą ladę i szyld, `syncLaundry` dopasowuje miejsca maszyn).
+
+### 9zzf.2. Żelazka w Kuźni (`sim/forge.js`, `ui/forge-sheets.js`)
+
+- **`IRON_COSTS = [null, { money: 3500, ore: { "ruda:miedz": 10 } }, { money: 16000, ore: { "ruda:srebro": 10 } }]`**
+  (zamrożone; indeks — poziom `zelazko`, na który się kupuje; nazwy z `IRONS`).
+- **`ironsOffered(state)`** — `levels.pralnia > 0`. **`nextIron(state)`** → `{ level, name, cost }` (koszt po zniżce
+  Bogny) albo null (jest magiel). **`forgeIron(state)`** — Kuźnia otwarta, pralnia odnowiona, jest następny poziom,
+  starczy Dziupaków i rudy (plecak, potem skrzynia — jak cała Kuźnia) → `state.levels.zelazko = level`,
+  `{ ok: true, level, name }`; błędy: `kuznia-zamknieta`, `zablokowane`, `juz-jest`, `za-malo-dziupakow`, `brak-rudy`.
+- `forgeOffers(state).iron` — `{ level, name, next: { level, name, cost, check } | null }` albo null (pralnia
+  nieodnowiona).
+- Arkusz Kuźni: po „Do kuchni” grupa **„Do pralni”** (`data-forge-group="pralnia"`) z jednym wierszem: ikona
+  `sprzet:zelazko` / `sprzet:zelazko-parowe` / `sprzet:magiel` (`IRON_PICS`), nazwa następnego żelaza, opis
+  (`IRON_TEXTS`: „2 przejścia żelazkiem po każdym zagnieceniu”, „1 przejście po każdym zagnieceniu zamiast 2 · w pralni
+  od razu”, „prasuje sam, bez przeciągania żelazka · w pralni od razu”), „Teraz: {obecne}. ”, koszt; przycisk „Wykuj”
+  (`data-forge-buy="zelazko"`) → „{nazwa} czeka już w Pralni pod Bąbelkiem!”; z maglem — „Masz najlepszy. …”,
+  „Najwyższy poziom”, przycisk „Masz” (wyłączony).
+
+### 9zzf.3. Szpulka nici (`data/items.js`, `data/laundry.js`, `sim/economy.js`, `ui/sheets.js`)
+
+- `SPECIALS.nici = { name: "Szpulka nici", sell: 5 }` (grupa plecaka „Specjalne”, nie na prezent);
+  **`THREAD = { key: "nici", price: 20 }`** w `data/laundry.js`.
+- `shopOffers(state, "gniazdko")`: przed ozdobami, gdy `levels.pralnia > 0` —
+  `{ key: "nici", name: "Szpulka nici", price: 20, kind: "item", group: "pralnia" }` (zniżka Oli jak inne rzeczy).
+  `ui/sheets.js`: `SHOP_GROUP_NAMES.pralnia = "Do pralni"` — nagłówek grupy (`data-seed-group="pralnia"`); kupno
+  „Kup” / „×5” jak nawozy.
+- Cerowanie (`mendBasket`) bierze najpierw szpulkę nici, potem kłębek wełny (`MEND_ITEMS`), z plecaka albo ze skrzyni.
+
+### 9zzf.4. Rysunki (`render/art/laundry.js`, `render/interior.js`, `render/laundry.js`, `render/town.js`, `render/world.js`)
+
+- **`drawWasher`** według poziomu: 1 — biała (`#ffffff`); 2 — błękitna `#e3f6ff` z żółtym piorunkiem `#ffd43b` na
+  panelu (sześciokąt (x + 0,34, y − 0,13) … (x + 0,33, y − 0,07)); 3 — miętowa `#d8f3e6` z trzema bańkami na górze
+  (`bubble` (0,26; −0,27; 0,08), (0,42; −0,3; 0,11), (0,6; −0,26; 0,07)); 4 — kremowa `#fff6e3` z czterema kolorowymi
+  kwadracikami. Dalej jak w PR3 (bęben, woda i pianka w trakcie prania).
+- **`drawDryer(context, x, y, level, { loads, time })`** — `loads`: rzecz na wierzchu suszonego kosza dla każdego
+  miejsca (null — puste). Poziom 1 (Suszarka bębnowa): cień, skrzynka `#e9defc` 0,84 × 1,1 (od y − 0,2), panel
+  `#d6c8f5`, żółte pokrętło z kreską, lampka (czerwona `#ff6b6b` przy suszeniu, inaczej `#e6e1ec`), obręcz drzwiczek
+  r 0,3 i szybka r 0,22 (`#ffe9a8` przy suszeniu, inaczej szkło); przy suszeniu trzy kawałki prania w kolorze rzeczy
+  (`CLOTHES_LOOK[id].color`) krążą po kole r 0,1 (kąt `3 t`) i trzy pomarańczowe falki ciepła `#ff9d4d` (alfa 0,55)
+  unoszą się nad suszarką. Poziom 2 (Szafa suszarnicza): szafa `#ffe3c7` 0,92 × 1,75 (od y − 0,85), kratka
+  wentylacji z czterema szczelinami, lampka, dwie szklane szybki 0,38 × 1,24 (ciepłe `#ffe9a8` z praniem) z drążkiem
+  na wieszak; w każdej rzecz `drawClothing(…, 0,5, { angle: sin(3 t + miejsce) × 0,08 })`, błysk i złota gałka.
+- **`drawSewingMachine(context, x, y)`** — stolik (blat `#c98f55`, dwie nogi), materiał w różowe paski `#fff1a8`,
+  różowa maszyna (podstawa `#ff9fb2`, słupek, ramię i głowica `#ffb3c7`), igła, koło `#d9dde6` z boku, błękitna szpulka
+  nici z drewnianymi brzegami na górze i nitka do igły; błysk.
+- **`drawMangle(context, x, y, w = 2)`** — magiel: dwie nogi i belka `#c98f55`, dwa kremowe wałki `#fffaf2` z błyskiem,
+  koło `#d9dde6` z czterema szprychami i korbą z różową gałką, z lewej stoliczek ze złożonym praniem (różowe
+  i błękitne).
+- **`drawIroningBoard(…, { steamy })`** — żelazko parowe: okienko `LAUNDRY_COLORS.water` i dwa białe obłoczki pary.
+- **`drawBubbleSign(context, cx, cy, r = 0,27, { chains = true })`** — wielka bańka `LAUNDRY_COLORS.bubble`, w środku
+  obręcz bębna, woda i żółta gwiazdka (5 ramion), błysk i dwie małe bańki obok (z prawej r × 0,32, z lewej r × 0,24);
+  `chains` — dwa łańcuszki nad nią (ikona w Stolarni).
+- **`drawLaundry(…, { sign })`** — z otwartą pralnią i szyldem: `drawBubbleSign(x + 0,62, top + 0,62, 0,4,
+{ chains: false })` na lewym końcu tabliczki z nazwą (zamiast małej bańki), napis przesunięty o 0,2 w prawo.
+  `render/town.js` → `laundryFacade(context, building, open, sign)` (`sign` — `laundryOpen && levels.szyld`), a klucz
+  płótna ulicy w `render/world.js` zawiera `levels.szyld`.
+- **`paintSpool(context)`** — ikona szpulki nici (kafelek 0–1): błękitna nitka `#4dabf7` w paski `#a5d8ff`,
+  drewniane brzegi `#d9a86c`, luźna nitka i igła; `render/art/items.js` → `paintItemIcon`: rodzaj `nici`.
+- **`paintLaundryGear(context, id)`** — ikony urządzeń w sklepach (`sprzet:<id>`; `paintItemIcon` próbuje najpierw
+  `paintKitchenGear`, potem tę): `pralka-1` … `pralka-4` (`drawWasher` w skali 0,68 wokół środka, y 0,225), `pralki`
+  (dwie pralki w skali 0,6), `suszarka-1` (skala 0,7), `suszarka-2` (szafa w skali 0,5), `maszyna` (0,8), `lada-1`
+  (lada z dwoma koszami), `lada-2` (lada i półka z czterema koszami), `szyld` (`drawBubbleSign` 0,3), `zelazko`
+  (`drawIron` 0,74), `zelazko-parowe` (0,66, z parą), `magiel` (`drawMangle` w skali 0,5). Pomocnicze `scaled(context,
+scale, draw)` — skalowanie wokół (0,5; 0,5). Nieznane id → false.
+- `render/interior.js` → `drawLaundryRoom`: półka nad ladą — przy 6 miejscach krótka (0,1–1,95, kosze 5–6), przy
+  8 cała (0,1–3,9); deska do prasowania z żelazkiem z duszą (`zelazko` 0) albo parowym (1), z maglem (2) —
+  `drawMangle` zamiast deski; maszyna do szycia na swoim kafelku (11, 6), gdy `levels.maszyna`. Klucz płótna wnętrza
+  w `render/world.js` zawiera `levels.zelazko` (poziom żelazka nie zmienia sceny).
+- `render/laundry.js` → `drawLaundryActors`: suszarka rysowana w każdej klatce (`drawDryer` z rzeczami suszonych
+  koszy), kółka postępu r 0,16: bębnowa — nad środkiem na `walls − 0,75`, szafa — nad każdą szybką
+  (x + 0,29 + 0,42 × miejsce) na `walls − 1,08`.
+
+### 9zzf.5. Sklepy, arkusz i teksty (`ui/sheets.js`, `ui/laundry.js`, `ui/texts.js`)
+
+- `ui/sheets.js` → `offerPic`: ulepszenia pralni z ikoną `sprzet:<id>` na zamawianym poziomie (`LAUNDRY_GEAR_PICS`:
+  `pralka-{poziom}`, `pralki`, `suszarka-{poziom}`, `maszyna`, `lada-{poziom}`, `szyld`).
+- `ui/laundry.js`: **`dryerFree(state)`** — w suszarce jest wolne miejsce; `stepLabel("hang")` — „Do suszarki” tylko
+  wtedy (pełna suszarka — „Na sznurek”), i tam też idzie kosz po „Dalej”.
+- `ui/texts.js` → `morningLines` (wydarzenie `upgrade`): po maszynie do szycia — „Maszyna do szycia stoi w pralni —
+  klienci poproszą czasem o cerowanie. Potrzebna szpulka nici (Przytulne Gniazdko) albo kłębek wełny.”, po szyldzie —
+  „Szyld z bąbelkiem wisi nad drzwiami pralni — rano przyjdzie o 1 kosz więcej.” (ikona `laundry`). `hintFor`
+  w pralni: „Stuknij ladę, pralkę albo sznurek…”, gdy zamiast balii stoi pralka.
+
+### 9zzf.6. Testy
+
+- `tests/unit/farma-pralnia.test.mjs` — sześć testów PR5: ulepszenia w sklepach (dopiero po odnowieniu, druga
+  pralka po pralce, maszyna od Rangi 3, nazwy i koszty, zamówienie gotowe po nocy, ruda srebra z plecaka); poziomy
+  w działaniu (czasy pralek, trzy pralki naraz, suszarka w deszcz, szafa — 2 miejsca, lada 6 / 8, szyld +1 kosz);
+  Kuźnia (żelazko parowe i magiel od razu, ruda z plecaka i skrzyni, 1 / 0 przejść, „juz-jest”, zapis przycięty do
+  2); szpulka nici (oferta po odnowieniu, cena, kupno, cerowanie); rysunki (pralki 1–4, suszarki z praniem,
+  maszyna, magiel, szyld, fasada z szyldem, każda ikona `sprzet:` i `nici`, wnętrze ze wszystkim przy każdym
+  żelazku, suszarka w ruchu — bez złych liczb); arkusz i teksty („Do suszarki” tylko z wolnym miejscem, Poranek
+  maszyny i szyldu, podpowiedź z pralką). Test zapisu PR1: `pralka` jest teraz w zapisie z zerem, `zelazko` — nie.
+- `tests/e2e/telefon/farma-pralnia.spec.js` — czwarty test (telefony): w Warsztacie druga pralka i suszarka
+  bębnowa, w Kuźni żelazko parowe, w Gniazdku szpulka nici (grupa „Do pralni”); rano „Gotowe: Druga pralka.”
+  i „Gotowe: Suszarka bębnowa.”, w pralni dwie pralki; dwa kosze piorą się naraz, w deszcz pierwszy idzie do
+  suszarki (drugi — już „Na sznurek”), po 8 s suchy, prasowanie parowym żelazkiem (gdy klient chce) i wydanie.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -8461,7 +8592,8 @@ is-laundry-game`, przycisk „Wróć” → `back()`): notka „Stuknij koszyk, 
 - `farma-pralnia` (PR1, etap 4) — katalog Pralni, kosze rano, kroki kosza, czasy urządzeń i pogoda, noc, gwiazdki
   i zapłata, wydanie (płatki, serduszko), zapach i cerowanie, zapis (rozdz. 9zzb.5); PR2 — budynek na ulicy, fasada,
   mapa (rozdz. 9zzc.4); PR3 — list i odnowienie, scena, rysunki wnętrza i koszy, arkusz, teksty, muzyka (rozdz.
-  9zzd.8); PR4 — porwana skarpetka, żelazko, minigry sortowania i prasowania, rysunki i ikonki (rozdz. 9zze.6); e2e
+  9zzd.8); PR4 — porwana skarpetka, żelazko, minigry sortowania i prasowania, rysunki i ikonki (rozdz. 9zze.6); PR5 —
+  ulepszenia w sklepach, poziomy w działaniu, żelazka w Kuźni, szpulka nici, rysunki urządzeń, arkusz (rozdz. 9zzf.6); e2e
   `farma-pralnia.spec.js` — pralnia na telefonach.
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
@@ -8635,26 +8767,27 @@ is-laundry-game`, przycisk „Wróć” → `back()`): notka „Stuknij koszyk, 
 
 ## 12. Odstępstwa od analizy i decyzje techniczne (F1–F9)
 
-| Analiza                                                   | Jest                                                                              | Dlaczego                                                          |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)        | plony pola i ogrodu × 1,6 (rzodkiewka 29)                                         | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia |
-| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)  | „N dowolnych warzyw / kwiatów / roślin szklarniowych”                             | pora roku nie może blokować rozbudowy na cały rok                 |
-| —                                                         | czynność „Wykop” (roślina wraca jako nasiono)                                     | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze    |
-| pole rośnie „w bok i w dół” (makieta)                     | pole i ogród rosną **w górę** od ścieżki                                          | startowe grządki widać na ekranie razem z domem                   |
-| telewizor jako osobne ulepszenie                          | w „Dużym pokoju” (Stolarnia, poziom domu 1)                                       | jak w tabeli rozdz. 13.5                                          |
-| narzędzia Farmy za Wypluffki „tylko wygląd”               | mocniejsze, z ograniczoną liczbą użyć (50)                                        | decyzja właściciela z 2026-11-29 (W8a)                            |
-| wnętrza domu i szklarni, ulica miasteczka                 | sceny na płótnie (F4, F5) na tym samym silniku co farma                           | jedno sterowanie, te same zasady lądowania i omijania             |
-| zapis w trakcie dnia co 30 s                              | kod zapisu od F9a; stan w bazie od F9b (po publikacji reguł)                      | bramka zapisu — reguły publikuje właściciel                       |
-| demo: Farma w pamięci strony od dnia 1                    | Farma bez wersji demo (`demo: false` w rejestrze)                                 | decyzja właściciela z 2026-12-01 — demo na samym końcu            |
-| okno o nowszym postępie — wspólne okno SowieCloud         | własne okno Farmy z numerem dnia (`mergeRemote`)                                  | pytanie 13: „z numerem dnia w treści”                             |
-| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów | na polu i w ogrodzie własne rysunki F3 z konturem                                 | spójny styl z resztą pola (Ogrody rysują bez konturu)             |
-| antena na dachu od „Dużego pokoju”                        | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)  |
-| „sowa lata, więc bez szukania drogi” (rozdz. 6.2)         | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)             |
-| rzeczy Farmy za Wypluffki: narzędzia i wygląd             | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                   |
-| operacja „Posortuj” w plecaku                             | plecak zawsze pogrupowany (kategorie z rozdz. 12, w grupie alfabetycznie)         | bez przycisku — porządek jest od razu                             |
-| skrzynia: „Odłóż wszystkie plony”                         | do tego „Do skrzyni” / „Do plecaka” dla każdego stosu                             | odłożenie nasion, nawozów i rzeczy specjalnych                    |
-| samouczek w listach wujka                                 | listy zostają, a do tego zadania od Wujka Romana po kolei z małymi nagrodami      | listy mówią „co”, zadania prowadzą krok po kroku                  |
-| festyn — „mały festyn” bez szczegółów                     | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                            |
+| Analiza                                                                       | Jest                                                                              | Dlaczego                                                                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ceny plonów z tabeli rozdz. 14 (np. rzodkiewka 18)                            | plony pola i ogrodu × 1,6 (rzodkiewka 29)                                         | symulator: inaczej telewizor i szklarnia dopiero ok. 25.–30. dnia           |
+| koszty ulepszeń w konkretnych plonach (np. 10 marchewek)                      | „N dowolnych warzyw / kwiatów / roślin szklarniowych”                             | pora roku nie może blokować rozbudowy na cały rok                           |
+| —                                                                             | czynność „Wykop” (roślina wraca jako nasiono)                                     | wielokrotne rośliny poza porą roku zajmowały grządki na zawsze              |
+| pole rośnie „w bok i w dół” (makieta)                                         | pole i ogród rosną **w górę** od ścieżki                                          | startowe grządki widać na ekranie razem z domem                             |
+| telewizor jako osobne ulepszenie                                              | w „Dużym pokoju” (Stolarnia, poziom domu 1)                                       | jak w tabeli rozdz. 13.5                                                    |
+| narzędzia Farmy za Wypluffki „tylko wygląd”                                   | mocniejsze, z ograniczoną liczbą użyć (50)                                        | decyzja właściciela z 2026-11-29 (W8a)                                      |
+| wnętrza domu i szklarni, ulica miasteczka                                     | sceny na płótnie (F4, F5) na tym samym silniku co farma                           | jedno sterowanie, te same zasady lądowania i omijania                       |
+| zapis w trakcie dnia co 30 s                                                  | kod zapisu od F9a; stan w bazie od F9b (po publikacji reguł)                      | bramka zapisu — reguły publikuje właściciel                                 |
+| demo: Farma w pamięci strony od dnia 1                                        | Farma bez wersji demo (`demo: false` w rejestrze)                                 | decyzja właściciela z 2026-12-01 — demo na samym końcu                      |
+| okno o nowszym postępie — wspólne okno SowieCloud                             | własne okno Farmy z numerem dnia (`mergeRemote`)                                  | pytanie 13: „z numerem dnia w treści”                                       |
+| słonecznik, dynia, lawenda, ciemiernik z rysunków Ogrodów                     | na polu i w ogrodzie własne rysunki F3 z konturem                                 | spójny styl z resztą pola (Ogrody rysują bez konturu)                       |
+| antena na dachu od „Dużego pokoju”                                            | antena po ulepszeniu „Antena” (F3)                                                | telewizor jest w domu, antena to osobne ulepszenie (rozdz. 13.5)            |
+| „sowa lata, więc bez szukania drogi” (rozdz. 6.2)                             | lot prosto, ale lądowanie tylko na wolnym kafelku; przeciąganie okrąża przeszkody | prośba właściciela z 2026-11-30 (nie na ścianie domu)                       |
+| rzeczy Farmy za Wypluffki: narzędzia i wygląd                                 | także nasiona Kalafiora (cały rok; 20% siewów — niespodzianka Kozi kalafior)      | prośby właściciela z 2026-11-30                                             |
+| operacja „Posortuj” w plecaku                                                 | plecak zawsze pogrupowany (kategorie z rozdz. 12, w grupie alfabetycznie)         | bez przycisku — porządek jest od razu                                       |
+| skrzynia: „Odłóż wszystkie plony”                                             | do tego „Do skrzyni” / „Do plecaka” dla każdego stosu                             | odłożenie nasion, nawozów i rzeczy specjalnych                              |
+| samouczek w listach wujka                                                     | listy zostają, a do tego zadania od Wujka Romana po kolei z małymi nagrodami      | listy mówią „co”, zadania prowadzą krok po kroku                            |
+| festyn — „mały festyn” bez szczegółów                                         | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                                      |
+| ulepszenia pralni — wszystko gotowe następnego ranka (Analiza 10, rozdz. 5.6) | żelazko parowe i magiel z Kuźni od razu (Warsztat i Stolarnia — rano)             | w Kuźni Bogny wszystko jest od razu (kilof, garnki) — jedna zasada na sklep |
 
 ## 13. Co dalej
 
@@ -8688,7 +8821,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**; dalej PR5–PR7. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**; dalej PR6–PR7. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

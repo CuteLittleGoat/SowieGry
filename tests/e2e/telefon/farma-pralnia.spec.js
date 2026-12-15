@@ -347,3 +347,101 @@ test("Pralnia PR4: sortowanie bez błędu i z błędami, prasowanie przeciągni�
   await expect(page.locator("[data-live]")).toContainText("★★★");
   expect(errors).toEqual([]);
 });
+
+test("Pralnia PR5: druga pralka i suszarka z Warsztatu, żelazko parowe z Kuźni, szpulka nici — dwa prania naraz i suszarka w deszcz", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  const sheet = page.locator(".farma-sheet");
+  const live = page.locator("[data-live]");
+
+  // Odnowiona pralnia z pierwszą pralką (zamiast balii).
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(8);
+    F.setDay(43);
+    F.setLevel("pralnia", 1);
+    F.setLevel("pralka", 1);
+    F.setMoney(60000);
+    F.give("ruda:miedz", 10);
+  });
+
+  // Warsztat Pójdźki: druga pralka i suszarka bębnowa — gotowe jutro rano.
+  await farm(page, () => window.SowiaFarma.shop("warsztat"));
+  for (const id of ["pralki", "suszarka"]) {
+    const order = sheet.locator(`[data-buy="ulepszenie:${id}"]`);
+    await expect(order).toBeEnabled();
+    await order.click();
+    await expect(live).toContainText("Zamówione — gotowe jutro rano!");
+  }
+  await expect(sheet.locator('[data-buy="ulepszenie:pralka"]')).toBeEnabled();
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Kuźnia Bogny: żelazko parowe od razu (Dziupaki i ruda miedzi).
+  await farm(page, () => window.SowiaFarma.shop("kuznia"));
+  await expect(sheet.locator('[data-forge-buy="zelazko"]')).toBeEnabled();
+  await sheet.locator('[data-forge-buy="zelazko"]').click();
+  await expect(live).toContainText("Żelazko parowe czeka już w Pralni pod Bąbelkiem!");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Przytulne Gniazdko: szpulka nici (grupa „Do pralni”).
+  await farm(page, () => window.SowiaFarma.shop("gniazdko"));
+  await expect(sheet.locator('[data-seed-group="pralnia"]')).toHaveText("Do pralni");
+  await sheet.locator('[data-buy="nici"]').click();
+  await expect(live).toContainText("Kupione: 1 × Szpulka nici");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  let saved = await farm(page, () => window.SowiaFarma.state());
+  expect([saved.levels.zelazko, saved.bag.nici, saved.bag["ruda:miedz"] || 0]).toEqual([1, 1, 0]);
+  expect(saved.pending.map((entry) => entry.id).sort()).toEqual(["pralki", "suszarka"]);
+
+  // Rano: druga pralka i suszarka stoją w pralni.
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet).toContainText("Gotowe: Druga pralka.");
+  await expect(sheet).toContainText("Gotowe: Suszarka bębnowa.");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  await farm(page, () => window.SowiaFarma.enter("pralnia"));
+  const scene = await farm(page, () => window.SowiaFarma.scene());
+  expect(scene.objects.filter((object) => object.kind === "washer")).toHaveLength(2);
+  await farm(page, () => window.SowiaFarma.setWeather("deszcz"));
+  let laundry = await farm(page, () => window.SowiaFarma.laundry());
+  const [first, second] = laundry.baskets;
+  expect(second).toBeTruthy();
+  await farm(page, () => window.SowiaFarma.openLaundry());
+
+  // Dwa kosze w dwóch pralkach naraz.
+  for (const basket of [first, second]) {
+    const card = await basketCard(sheet, basket.id);
+    await card.next.click();
+    await playSort(sheet);
+    await expect(card.next).toHaveText("Dalej: Do pralki");
+    await card.next.click();
+    await expect(live).toContainText("Pralka: pranie");
+  }
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.machines.pralka.map((slot) => slot?.basket)).toEqual([first.id, second.id]);
+  await farm(page, () => window.SowiaFarma.laundryStep(12));
+
+  // Deszcz — pierwszy kosz do suszarki (schnie mimo pogody), drugi już tylko na sznurek.
+  const one = await basketCard(sheet, first.id);
+  const two = await basketCard(sheet, second.id);
+  await expect(one.next).toHaveText("Dalej: Do suszarki");
+  await one.next.click();
+  await expect(live).toContainText("Suszarka: pranie");
+  await expect(two.next).toHaveText("Dalej: Na sznurek");
+  await farm(page, () => window.SowiaFarma.laundryStep(8));
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(["suche", "gotowe"]).toContain(laundry.baskets.find((basket) => basket.id === first.id).stage);
+
+  // Prasowanie parowym żelazkiem (gdy klient chce), potem wydanie.
+  if ((await one.next.textContent()) === "Dalej: Prasuj") {
+    await one.next.click();
+    await playIron(page, sheet);
+    await expect(live).toContainText("gładkie jak kartka");
+  }
+  await expect(one.next).toHaveText("Dalej: Wydaj");
+  await one.next.click();
+  await expect(live).toContainText("„Dziękuję, Sówko!”");
+  expect(errors).toEqual([]);
+});

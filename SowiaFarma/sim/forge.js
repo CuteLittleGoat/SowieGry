@@ -5,6 +5,7 @@
 // w Skrzyni górniczej”), kilof — od następnej wyprawy (i od razu, gdy wyprawa trwa). Rudę i kryształy Bogna bierze
 // najpierw z plecaka, potem ze skrzyni w domu. Czyste funkcje na stanie (zmieniają przekazany `state`).
 import { BASIC_CLASS_IDS, CLASSES, GEAR, GEAR_IDS, PICK_COSTS, PICK_NAMES, POTIONS } from "../data/mine.js";
+import { IRONS } from "../data/laundry.js";
 import { KITCHEN_DOM_LEVEL } from "../data/recipes.js";
 import { countAnyQuality, takeAnyQuality } from "./bag.js";
 import { shopOpen } from "./economy.js";
@@ -109,6 +110,25 @@ export const potsCost = (state) => withDiscount(state, { money: POTS.money, ore:
 /** Czy w Kuźni są garnki do kupienia (w domu stoi Kuchnia). */
 export const potsOffered = (state) => (state.levels?.dom || 0) >= KITCHEN_DOM_LEVEL;
 
+// Żelazko parowe i magiel do Pralni pod Bąbelkiem (etap 4, PR5; Analiza 10, rozdz. 5.6): `state.levels.zelazko`
+// 0 → 1 → 2 (nazwy i przejścia żelazkiem — IRONS w data/laundry.js). W Kuźni od odnowienia pralni; gotowe od razu,
+// jak wszystko u Bogny. Indeks — poziom, na który się kupuje.
+export const IRON_COSTS = Object.freeze([
+  null,
+  Object.freeze({ money: 3500, ore: Object.freeze({ "ruda:miedz": 10 }) }),
+  Object.freeze({ money: 16000, ore: Object.freeze({ "ruda:srebro": 10 }) }),
+]);
+
+/** Czy w Kuźni są żelazka do Pralni (pralnia odnowiona). */
+export const ironsOffered = (state) => (state.levels?.pralnia || 0) > 0;
+
+/** Następne żelazko do Pralni: { level, name, cost } albo null (Sówka ma już magiel). */
+export function nextIron(state) {
+  const level = Math.max(0, Math.floor(Number(state.levels?.zelazko) || 0)) + 1;
+  if (level >= IRONS.length) return null;
+  return { level, name: IRONS[level].name, cost: withDiscount(state, IRON_COSTS[level]) };
+}
+
 /** Wynik nieudanej płatności: brak Dziupaków (najpierw) albo brak rudy (z listą braków). */
 function refused(check) {
   return check.money
@@ -158,6 +178,19 @@ export function forgePots(state) {
   return { ok: true };
 }
 
+/** Żelazko parowe albo magiel do Pralni (następny poziom) — od razu. → { ok, level, name } albo { ok: false, … }. */
+export function forgeIron(state) {
+  if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
+  if (!ironsOffered(state)) return { ok: false, reason: "zablokowane" };
+  const next = nextIron(state);
+  if (!next) return { ok: false, reason: "juz-jest" };
+  const check = forgeCheck(state, next.cost);
+  if (!check.ok) return refused(check);
+  payForge(state, next.cost);
+  state.levels.zelazko = next.level;
+  return { ok: true, level: next.level, name: next.name };
+}
+
 /** Herbatka z rumianku (`count` sztuk po 60 Dziupaków) — do Skrzyni górniczej. → { ok, count, left } albo błąd. */
 export function buyTea(state, count = 1) {
   if (!shopOpen(state, "kuznia")) return { ok: false, reason: "kuznia-zamknieta" };
@@ -174,7 +207,8 @@ export function buyTea(state, count = 1) {
 /**
  * Oferta Kuźni do arkusza: kilof (obecny i następny), herbatka i rzeczy z Kuźni z informacją, czy Sówka je ma i czy ją
  * stać; ceny ze zniżką Bogny (`full` — bez zniżki). → { pick: { level, name, next }, tea: { price, full?, have },
- * pots: { cost, owned, check } | null (miedziane garnki do Kuchni), gear: [{ id, group, cost, owned, check }] }.
+ * pots: { cost, owned, check } | null (miedziane garnki do Kuchni), iron: { level, name, next } | null (żelazka do
+ * Pralni), gear: [{ id, group, cost, owned, check }] }.
  */
 export function forgeOffers(state) {
   const mine = mineOf(state);
@@ -192,6 +226,18 @@ export function forgeOffers(state) {
           const cost = potsCost(state);
           const owned = (state.levels?.garnki || 0) > 0;
           return { cost, owned, check: owned ? null : forgeCheck(state, cost) };
+        })()
+      : null,
+    // Etap 4 (PR5): żelazko parowe, potem magiel (null — pralnia jeszcze nieodnowiona).
+    iron: ironsOffered(state)
+      ? (() => {
+          const level = Math.min(IRONS.length - 1, Math.max(0, Math.floor(Number(state.levels?.zelazko) || 0)));
+          const after = nextIron(state);
+          return {
+            level,
+            name: IRONS[level].name,
+            next: after ? { ...after, check: forgeCheck(state, after.cost) } : null,
+          };
         })()
       : null,
     gear: FORGE_GEAR.map((id) => {

@@ -166,7 +166,16 @@ export function finishRow(item) {
 const PIC_PX = 40;
 
 // Nagłówki grup w Kozim Sklepiku poza grupami nasion (SEED_GROUPS).
-const SHOP_GROUP_NAMES = Object.freeze({ nawozy: "Nawozy", kuchnia: "Do kuchni" });
+const SHOP_GROUP_NAMES = Object.freeze({ nawozy: "Nawozy", kuchnia: "Do kuchni", pralnia: "Do pralni" });
+// Etap 4 (PR5): ikony ulepszeń pralni w Warsztacie i Stolarni — klucz `sprzet:<id>` według poziomu.
+const LAUNDRY_GEAR_PICS = Object.freeze({
+  pralka: (level) => `pralka-${level}`,
+  pralki: () => "pralki",
+  suszarka: (level) => `suszarka-${level}`,
+  maszyna: () => "maszyna",
+  lada: (level) => `lada-${level}`,
+  szyld: () => "szyld",
+});
 
 /** Pole z ikoną (płótno z pamięci) albo puste pole tej samej wielkości — wiersze list mają równe wcięcia. */
 export function picture(source) {
@@ -221,6 +230,9 @@ export function createSheets(ctx) {
       if (offer.id === "plecak") return picture(ctx.items.bagCanvas("ok", px()));
       // Etap 4 (KU3): piekarnik do Kuchni w Warsztacie Pójdźki.
       if (offer.id === "piekarnik") return itemPic("sprzet:piekarnik");
+      // Etap 4 (PR5): urządzenia Pralni pod Bąbelkiem — rysunek na zamawianym poziomie (render/art/laundry.js).
+      const gear = LAUNDRY_GEAR_PICS[offer.id];
+      if (gear) return itemPic(`sprzet:${gear(Math.max(1, offer.level || 1))}`);
     }
     return picture(null);
   }

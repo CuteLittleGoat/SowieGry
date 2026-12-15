@@ -9,7 +9,17 @@ import { dziupaki, plural, reasonText } from "../config.js";
 import { itemInfo } from "../data/items.js";
 import { FOSSILS, FOSSIL_IDS, GEAR, PICK_TEXTS, onlyFor } from "../data/mine.js";
 import { SHOPS } from "../data/npcs.js";
-import { FORGE_GROUPS, TEA, buyTea, forgeGear, forgeOffers, forgePick, forgePots, oreCount } from "../sim/forge.js";
+import {
+  FORGE_GROUPS,
+  TEA,
+  buyTea,
+  forgeGear,
+  forgeIron,
+  forgeOffers,
+  forgePick,
+  forgePots,
+  oreCount,
+} from "../sim/forge.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, perkNote, picture, strikeFull } from "./sheets.js";
 
@@ -25,6 +35,15 @@ export const FORGE_ORES = Object.freeze([
   "krysztal:blekitny",
   "krysztal:kozi",
   "krysztal:ksiezycowy",
+]);
+
+// Etap 4 (PR5): żelazka do Pralni — rysunek (`sprzet:<id>`, render/art/laundry.js) i opis według poziomu
+// `state.levels.zelazko` (IRONS w data/laundry.js).
+const IRON_PICS = Object.freeze(["zelazko", "zelazko-parowe", "magiel"]);
+const IRON_TEXTS = Object.freeze([
+  "2 przejścia żelazkiem po każdym zagnieceniu",
+  "1 przejście po każdym zagnieceniu zamiast 2 · w pralni od razu",
+  "prasuje sam, bez przeciągania żelazka · w pralni od razu",
 ]);
 
 const percent = (value) => `${Math.round(value * 100)}%`;
@@ -213,6 +232,32 @@ export function createForgeSheets(ctx) {
               if (settle(forgePots(ctx.state()), "Miedziane garnki wiszą już nad kuchenką!")) forge(true);
             },
             { disabled: pots.owned, data: { forgeBuy: "garnki" } },
+          ),
+        ],
+      });
+    }
+
+    // Etap 4 (PR5): żelazko parowe, potem magiel do Pralni pod Bąbelkiem.
+    if (offers.iron) {
+      heading(list, "pralnia", "Do pralni");
+      const iron = offers.iron;
+      const after = iron.next;
+      row(list, {
+        id: "zelazko",
+        pic: itemPic(`sprzet:${after ? IRON_PICS[after.level] : IRON_PICS[iron.level]}`),
+        name: after ? after.name : iron.name,
+        effect: after ? IRON_TEXTS[after.level] : `Masz najlepszy. ${IRON_TEXTS[iron.level]}`,
+        prefix: after ? `Teraz: ${iron.name}. ` : "",
+        cost: after ? forgeCostText(state, after.cost) : "Najwyższy poziom",
+        full: after?.cost.full || 0,
+        short: Boolean(after && !after.check.ok),
+        buttons: [
+          button(
+            after ? "Wykuj" : "Masz",
+            () => {
+              if (settle(forgeIron(ctx.state()), `${after.name} czeka już w Pralni pod Bąbelkiem!`)) forge(true);
+            },
+            { disabled: !after, data: { forgeBuy: "zelazko" } },
           ),
         ],
       });

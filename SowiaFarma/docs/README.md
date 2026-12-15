@@ -853,10 +853,11 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 - **Wejście:** stuknij pralnię na ulicy (Sówka podleci do drzwi i wejdzie) albo wybierz ją na mapie — wtedy Sówka jest
   od razu w środku. Drzwi na dole prowadzą z powrotem na ulicę, przed pralnię. W pralni gra własna, wesoła melodia
   z bąbelkami.
-- **W środku:** po lewej **lada** z koszami, pod ścianą **balia z tarką**, na środku **deska do prasowania**, a za
-  przejściem po prawej — **podwórko ze sznurkiem** na pranie (3 miejsca).
+- **W środku:** po lewej **lada** z koszami, pod ścianą **balia z tarką** (z ulepszeniami — pralki i suszarka), na
+  środku **deska do prasowania** (z maglem — magiel) i maszyna do szycia, gdy ją kupisz, a za przejściem po prawej —
+  **podwórko ze sznurkiem** na pranie (3 miejsca).
 - **Kosze:** co rano mieszkańcy i wędrowni goście przynoszą **kosze z praniem** — 2 kosze (przy Randze 3 i 5 po
-  jednym więcej), ale tylko na wolne miejsca lady (mieści 4 kosze). W koszu jest 4–8 rzeczy (koszule, ręczniki, skarpetki, obrusy,
+  jednym więcej, z szyldem z bąbelkiem — jeszcze jeden), ale tylko na wolne miejsca lady (mieści 4 kosze, większa — 6 albo 8). W koszu jest 4–8 rzeczy (koszule, ręczniki, skarpetki, obrusy,
   czapki, sukienki…), każdy ma **termin** (na dziś, na jutro, za 2–3 dni) i czasem **życzenie**: prasowanie albo
   zapach (kwiat do wody — lawenda, róża, wrzos albo hiacynt; Sówka bierze go z plecaka albo ze skrzyni). Karteczka
   na koszu: zielona — jest czas, żółta — ostatni dzień, różowa — po terminie.
@@ -866,13 +867,18 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   1. **Sortuj** — zabawa w sortowanie: rzeczy z kosza pokazują się po kolei, a Ty stukasz jeden z trzech koszyków —
      **białe**, **kolorowe** (w paski) albo **delikatne** (z kokardką). Zły koszyk? Rzecz zostaje, pojawia się
      śmieszny dymek („Ups!…”) i liczy się błąd. Bez błędu kosz dostaje gwiazdkę za sortowanie. Nie ma pośpiechu.
-  2. **Do balii** — pranie trwa **20 sekund**; w balii mieści się jeden kosz naraz (drugi musi poczekać). Jeśli
-     klient chce zapachu, do wody idzie jeden kwiat.
+  2. **Do balii** (albo **Do pralki**) — w balii pranie trwa **20 sekund**, w pralce krócej (niżej, „Ulepszenia
+     pralni”); w balii i w każdej pralce mieści się jeden kosz naraz. Jeśli klient chce zapachu, do wody idzie jeden
+     kwiat.
   3. **Na sznurek** — pranie schnie **10 sekund** w słońce, upał i wiatr, **16 sekund**, gdy jest pochmurno albo
-     po tęczy, **25 sekund** we mgle. W **deszcz, burzę i śnieg** wisi mokre do nocy — rano jest suche.
+     po tęczy, **25 sekund** we mgle. W **deszcz, burzę i śnieg** wisi mokre do nocy — rano jest suche. Z suszarką
+     przycisk mówi **„Do suszarki”** — suszarka suszy w każdą pogodę (gdy jest zajęta, pranie idzie na sznurek).
   4. **Prasuj** — tylko gdy klient o to prosił: na desce leży rzecz z zagnieceniami (falkami). Przeciągnij palcem
-     żelazko po każdej falce — znika po **dwóch** przejściach (stuknięcie też się liczy). Nie da się przegrać.
-  5. **Wydaj** — klient płaci od razu.
+     żelazko po każdej falce — znika po **dwóch** przejściach (stuknięcie też się liczy; parowym żelazkiem — po
+     jednym, magiel prasuje sam). Nie da się przegrać.
+  5. **Ceruj** — gdy w pralni stoi maszyna do szycia, klient czasem prosi o zacerowanie: maszyna bierze szpulkę nici
+     albo kłębek wełny (z plecaka albo ze skrzyni).
+  6. **Wydaj** — klient płaci od razu.
 - **Porwana skarpetka:** w **wietrzny** dzień wiatr czasem porwie skarpetkę z prania na sznurku — spadnie gdzieś na
   trawę podwórka (dymek o tym powie). Kosz bez skarpetki czeka z wydaniem („Złap skarpetkę”): stuknij skarpetkę na
   podwórku, a Sówka ją złapie. Gdyby została do wieczora — w nocy wróci do kosza sama.
@@ -884,7 +890,22 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   posortowaniu). **Zapłata:** więcej rzeczy i więcej gwiazdek — więcej Dziupaków; każde spełnione życzenie dokłada,
   za ★★★ na czas jest napiwek, a po terminie klient płaci mniej (ale kosz da się wydać). Kosz oddany na czas to
   **płatek przyjaźni** u klienta (★★★ — dwa), a pierwszy kosz na ★★★ na czas każdego dnia — **serduszko Rangi**.
-- W kolejnych aktualizacjach: pralki, suszarka, żelazko parowe i magiel, maszyna do szycia i większa lada.
+- **Ulepszenia pralni** (po odnowieniu; zamówione w Warsztacie i w Stolarni są gotowe następnego ranka, w Kuźni —
+  od razu):
+  - **Warsztat Pójdźki:** **Pralka** (3000 Dziupaków; pranie 12 s zamiast 20 s w balii) → **Szybka pralka** (8000;
+    8 s) → **Bąbelkowa pralka** (18 000 + 10 rud srebra; 6 s) → **Tęczowa pralka** (35 000 + 10 rud złota; 4 s, a do
+    tego kolory nigdy nie farbują — błąd sortowania nie zabiera gwiazdki). Gdy stoi już pralka: **Druga pralka**
+    (5000) i **Trzecia pralka** (12 000) — tyle koszy pierze się naraz. **Suszarka bębnowa** (4000; suszy 8 s w każdą
+    pogodę) → **Szafa suszarnicza** (14 000; 5 s i dwa kosze naraz). Od **Rangi 3** — **Maszyna do szycia** (6000;
+    klienci proszą wtedy czasem o cerowanie). Rudy z kopalni muszą być w plecaku.
+  - **Stolarnia Puchacza:** **Większa lada** (3000; 6 koszy — dwa stoją na półce nad ladą) → **Lada z półkami**
+    (9000; 8 koszy). **Szyld z bąbelkiem** (7000 + 15 dowolnych kwiatów) — wielki bąbel przy nazwie pralni na ulicy;
+    rano przychodzi o **1 kosz więcej**.
+  - **Kuźnia Kozy Bogny** (grupa „Do pralni”): **Żelazko parowe** (3500 + 10 rud miedzi; każda falka znika po jednym
+    przejściu) → **Magiel** (16 000 + 10 rud srebra; prasuje sam, bez przeciągania). Bogna bierze rudę z plecaka i ze
+    skrzyni w domu.
+  - **Przytulne Gniazdko** (grupa „Do pralni”): **Szpulka nici** — 20 Dziupaków, do cerowania.
+- W kolejnych aktualizacjach: sowy-roboty do pomocy w pralni i Wielkie pranie na festynie.
 
 ## Plecak i skrzynia
 

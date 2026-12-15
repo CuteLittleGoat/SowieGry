@@ -522,13 +522,13 @@ function forgeFacade(context, building, open, need) {
 /**
  * Pralnia pod Bąbelkiem (etap 4, PR2): rysunek `drawLaundry` (render/art/laundry.js) na krawężniku (4,95) jak fasady
  * sklepów; zimą czapa śniegu na dachu i sople. Przed odnowieniem — zabite deskami okna i drzwi z kartką „Wkrótce
- * otwarcie”.
+ * otwarcie”; po odnowieniu — z szyldem z bąbelkiem przy nazwie, gdy Sówka go kupi (`sign`, PR5).
  */
-function laundryFacade(context, building, open) {
+function laundryFacade(context, building, open, sign = false) {
   const { x, w } = building;
   const bottom = 4.95;
   shadow(context, x + w / 2, bottom, w / 2 - 0.1, 0.1, 0.2);
-  const { roof } = drawLaundry(context, x, bottom, w, { open });
+  const { roof } = drawLaundry(context, x, bottom, w, { open, sign });
   roofSnowCap(context, roof);
   icicles(context, x + 0.1, x + w - 0.1, roof[0][1], Math.max(3, Math.round(w * 1.5)));
 }
@@ -709,7 +709,7 @@ export function drawTown(context, scene, state) {
   if (state.decor?.["lawka-port"] && scene.pier) bench(context, scene.pier.x + 1.5, scene.pier.y + 0.85, 1.3);
   for (const building of scene.buildings) {
     if (building.kind === "laundry") {
-      laundryFacade(context, building, laundryOpen(state));
+      laundryFacade(context, building, laundryOpen(state), laundryOpen(state) && Boolean(state.levels?.szyld));
       continue;
     }
     const need = SHOPS[building.shop]?.rank ?? 0;

@@ -59,11 +59,15 @@ export function wishTexts(basket) {
   );
 }
 
+/** Czy w suszarce jest wolne miejsce (PR5) — wtedy pranie idzie do suszarki zamiast na sznurek. */
+const dryerFree = (state) =>
+  dryerSpots(state) > 0 && (state.pralnia?.machines?.suszarka || []).slice(0, dryerSpots(state)).some((slot) => !slot);
+
 /** Napis przycisku „Dalej” dla kroku `step` (balia — „Do balii”, pralka — „Do pralki”). */
 export function stepLabel(state, step) {
   if (step === "sort") return "Sortuj";
   if (step === "wash") return (state.levels?.pralka || 0) > 0 ? "Do pralki" : "Do balii";
-  if (step === "hang") return dryerSpots(state) ? "Do suszarki" : "Na sznurek";
+  if (step === "hang") return dryerFree(state) ? "Do suszarki" : "Na sznurek";
   if (step === "iron") return "Prasuj";
   if (step === "mend") return "Ceruj";
   if (step === "deliver") return "Wydaj";
@@ -173,7 +177,7 @@ export function createLaundrySheets(ctx) {
             : "Balia jest zajęta — poczekaj, aż skończy.",
         );
     } else if (step === "hang") {
-      const where = dryerSpots(state) && !state.pralnia.machines.suszarka.every(Boolean) ? "suszarka" : "sznurek";
+      const where = dryerFree(state) ? "suszarka" : "sznurek";
       result = hangBasket(state, id, where);
       if (result.ok)
         ctx.toast(

@@ -360,6 +360,17 @@ export function morningLines(events) {
           icon: "laundry",
           text: "Pralnia pod Bąbelkiem otwarta! Wejdziesz drzwiami z ulicy Sowiogrodu albo z mapy.",
         });
+      // Etap 4 (PR5): maszyna do szycia i szyld z bąbelkiem — co dają.
+      if (event.id === "maszyna")
+        lines.push({
+          icon: "laundry",
+          text: "Maszyna do szycia stoi w pralni — klienci poproszą czasem o cerowanie. Potrzebna szpulka nici (Przytulne Gniazdko) albo kłębek wełny.",
+        });
+      if (event.id === "szyld")
+        lines.push({
+          icon: "laundry",
+          text: "Szyld z bąbelkiem wisi nad drzwiami pralni — rano przyjdzie o 1 kosz więcej.",
+        });
     } else if (event.type === "compost") {
       lines.push({ icon: "compost", text: `Kompostownik: ${event.count} worki kompostu do odebrania.` });
     } else if (event.type === "unlocked") {
@@ -500,7 +511,7 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     if (baskets.some((basket) => basket.stage === "mokre"))
       return "Pranie uprane — stuknij ladę i powieś je na sznurku na podwórku.";
     if (!baskets.length) return "Lada pusta — mieszkańcy przyniosą kosze z praniem jutro rano. Drzwi na dole — ulica.";
-    return "Stuknij ladę, balię albo sznurek — przy każdym koszu jest przycisk „Dalej”. Drzwi na dole — ulica.";
+    return `Stuknij ladę, ${state.levels?.pralka ? "pralkę" : "balię"} albo sznurek — przy każdym koszu jest przycisk „Dalej”. Drzwi na dole — ulica.`;
   }
   if (place === "miasto") {
     const festival = festivalToday(state);

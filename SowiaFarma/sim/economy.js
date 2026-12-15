@@ -34,6 +34,7 @@ import {
   itemInfo,
   qualityMultiplier,
 } from "../data/items.js";
+import { THREAD } from "../data/laundry.js";
 import { MINE_OPEN } from "../data/mine.js";
 import { farmBoosts } from "../data/tree.js";
 import { DISH_ORDER, KITCHEN_DOM_LEVEL, RECIPES, STAPLES, dishKey } from "../data/recipes.js";
@@ -338,12 +339,13 @@ export function mineOpen(state) {
 
 /**
  * Czy ulepszenie spełnia warunki (sklep otwarty, wymagane poziomy; `mine` — kopalnia otwarta; `hidden` — jeszcze nie
- * w grze, np. Zagroda w etapie Z1; `letter` — dopiero po liście o tym identyfikatorze, np. odnowienie pralni — PR3).
+ * w grze, np. Zagroda w etapie Z1; `letter` — dopiero po liście o tym identyfikatorze, np. odnowienie pralni — PR3;
+ * `rank` — dopiero od tej Rangi Miasteczka, np. maszyna do szycia — PR5).
  */
 export function upgradeAvailable(state, id) {
   const upgrade = UPGRADES[id];
   if (!upgrade || upgrade.hidden) return false;
-  if (rank(state) < (SHOPS[upgrade.shop]?.rank || 0)) return false;
+  if (rank(state) < Math.max(SHOPS[upgrade.shop]?.rank || 0, upgrade.rank || 0)) return false;
   if (upgrade.mine && !mineOpen(state)) return false;
   if (upgrade.letter && !(state.tutorial?.letters || []).includes(upgrade.letter)) return false;
   return Object.entries(upgrade.requires || {}).every(([need, level]) => levelOf(state, need) >= level);
@@ -488,6 +490,9 @@ export function shopOffers(state, shopId) {
     }
   }
   if (shopId === "gniazdko") {
+    // Etap 4 (PR5): szpulka nici do cerowania w Pralni pod Bąbelkiem — od odnowienia pralni.
+    if ((state.levels?.pralnia || 0) > 0)
+      offers.push({ key: THREAD.key, name: SPECIALS.nici.name, price: THREAD.price, kind: "item", group: "pralnia" });
     // Wszystkie ozdoby w grupach miejsc (dom, farma, szklarnia, Sowiogród). Za Dziupaki — z ceną („Kup”); z wypraw
     // i z Sowiego Butiku — bez ceny (F13: kupić się ich tu nie da, a gdy Sówka je ma — „Ustaw” / „Zdejmij”).
     // Ozdoby wędrownych kupców (P5b-2) też bez ceny — z podpowiedzią, na czyim kramie są.

@@ -329,7 +329,8 @@ test("ulepszenia: poziomy w kolejności (każdy droższy), koszty wskazują istn
       previous = level.money;
       for (const key of Object.keys(level.items)) {
         const info = itemInfo(key);
-        assert.ok(info.plant || ["piorko", "trufla"].includes(info.kind), `${id}: ${key}`);
+        // Etap 4 (PR5): urządzenia pralni kosztują też rudę z kopalni.
+        assert.ok(info.plant || ["piorko", "trufla"].includes(info.kind) || info.mine, `${id}: ${key}`);
       }
       for (const category of Object.keys(level.anyCategory || {}))
         assert.ok(categories.has(category), `${id}: ${category}`);

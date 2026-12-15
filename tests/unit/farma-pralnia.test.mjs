@@ -51,6 +51,7 @@ import {
   sortBasket,
   washBasket,
   washerCount,
+  washerOf,
 } from "../../SowiaFarma/sim/laundry.js";
 import { visitorOn } from "../../SowiaFarma/sim/visitors.js";
 import { LAUNDRY, PLAZA, PORT_X, TOWN, TOWN_W, laundryBuilding, shopBuilding } from "../../SowiaFarma/data/town.js";
@@ -74,15 +75,23 @@ import {
   laundryScene,
   sceneFor,
 } from "../../SowiaFarma/data/scenes.js";
-import { buy, shopOffers, upgradeAvailable } from "../../SowiaFarma/sim/economy.js";
+import { applyPending, buy, shopOffers, upgradeAvailable, upgradeName } from "../../SowiaFarma/sim/economy.js";
+import { IRON_COSTS, forgeIron, forgeOffers, nextIron } from "../../SowiaFarma/sim/forge.js";
+import { paintItemIcon } from "../../SowiaFarma/render/art/items.js";
 import {
   CLOTHES_LOOK,
   drawBasket,
+  drawBubbleSign,
   drawClothing,
   drawCrease,
+  drawDryer,
   drawIron,
+  drawMangle,
+  drawSewingMachine,
   drawTub,
   drawWasher,
+  paintLaundryGear,
+  paintSpool,
 } from "../../SowiaFarma/render/art/laundry.js";
 import { drawInterior } from "../../SowiaFarma/render/interior.js";
 import { basketTag, drawLaundryActors, laundryAnimated } from "../../SowiaFarma/render/laundry.js";
@@ -545,7 +554,9 @@ test("Pralnia PR1: zapis — normalizacja złych koszy i maszyn, identyfikatory 
   const loaded = loadState(JSON.parse(JSON.stringify(old)));
   assert.deepEqual(loaded.pralnia.machines, { pralka: [null], sznurek: [null, null, null], suszarka: [] });
   assert.equal(loaded.stats.washed, 0);
-  assert.equal("pralka" in loaded.levels, false);
+  // PR5: urządzenia z Warsztatu i Stolarni to ulepszenia (0 na start); żelazko z Kuźni — w zapisie dopiero po zakupie.
+  assert.equal(loaded.levels.pralka, 0);
+  assert.equal("zelazko" in loaded.levels, false);
   // Kosz w pralce przetrwa zapis i wczytanie (czas liczy dalej).
   const live = openLaundry();
   const basket = addBasket(live, { sorted: 0 });
@@ -1202,4 +1213,215 @@ test("Pralnia PR4: ikonki SVG — trzy koszyki sortowania i trzy życzenia, kont
     assert.doesNotMatch(svg, /NaN|undefined/);
   }
   assert.equal(new Set(icons).size, icons.length);
+});
+
+// ---------- PR5: ulepszenia pralni (Analiza 10, rozdz. 5.6) ----------
+
+const offerKeys = (state, shop) => shopOffers(state, shop).map((offer) => offer.key);
+
+test("Pralnia PR5: ulepszenia w Warsztacie i Stolarni — dopiero po odnowieniu, druga pralka po pralce, maszyna od Rangi 3", () => {
+  const closed = defaultState("f-pral5");
+  closed.day = 41;
+  closed.town.hearts = 15;
+  for (const id of ["pralka", "pralki", "suszarka", "maszyna", "lada", "szyld"])
+    assert.equal(upgradeAvailable(closed, id), false, id);
+  const state = openLaundry({ hearts: 8 });
+  state.money = 200000;
+  const warsztat = offerKeys(state, "warsztat");
+  for (const key of ["ulepszenie:pralka", "ulepszenie:suszarka"]) assert.ok(warsztat.includes(key), key);
+  // Druga pralka — dopiero gdy zamiast balii stoi pralka; maszyna do szycia — od Rangi 3.
+  assert.equal(warsztat.includes("ulepszenie:pralki"), false);
+  assert.equal(warsztat.includes("ulepszenie:maszyna"), false);
+  const stolarnia = offerKeys(state, "stolarnia");
+  for (const key of ["ulepszenie:lada", "ulepszenie:szyld"]) assert.ok(stolarnia.includes(key), key);
+  const named = (shop, id) => shopOffers(state, shop).find((offer) => offer.id === id);
+  assert.equal(named("warsztat", "pralka").name, "Pralka");
+  assert.equal(named("warsztat", "pralka").price, 3000);
+  assert.equal(named("warsztat", "suszarka").name, "Suszarka bębnowa");
+  assert.equal(named("stolarnia", "lada").name, "Większa lada (6 koszy)");
+  assert.equal(named("stolarnia", "szyld").name, "Szyld z bąbelkiem (+1 kosz dziennie)");
+  assert.deepEqual(named("stolarnia", "szyld").cost.anyCategory, { kwiat: 15 });
+  assert.equal(upgradeName("lada", 2), "Lada z półkami (8 koszy)");
+  assert.equal(upgradeName("pralka", 4), "Tęczowa pralka");
+  assert.equal(upgradeName("pralki", 2), "Trzecia pralka");
+  // Zamówienie — gotowe następnego ranka (jak inne ulepszenia).
+  assert.equal(buy(state, "warsztat", "ulepszenie:pralka").ok, true);
+  assert.equal(washerOf(state).name, "Balia z tarką");
+  applyPending(state);
+  assert.equal(state.levels.pralka, 1);
+  assert.equal(washerOf(state).seconds, WASHERS[1].seconds);
+  assert.equal(named("warsztat", "pralki").name, "Druga pralka");
+  // Bąbelkowa pralka — 10 rud srebra z plecaka.
+  state.levels.pralka = 2;
+  const bubbly = buy(state, "warsztat", "ulepszenie:pralka");
+  assert.equal(bubbly.ok, false);
+  assert.ok(bubbly.missing.includes("ruda:srebro"));
+  state.bag["ruda:srebro"] = 12;
+  assert.equal(buy(state, "warsztat", "ulepszenie:pralka").ok, true);
+  assert.equal(state.bag["ruda:srebro"], 2);
+  // Ranga 3 — maszyna do szycia w Warsztacie.
+  state.town.hearts = 15;
+  assert.ok(offerKeys(state, "warsztat").includes("ulepszenie:maszyna"));
+  assert.equal(named("warsztat", "maszyna").price, 6000);
+});
+
+test("Pralnia PR5: poziomy działają — czasy pralek, druga i trzecia pralka, suszarka w deszcz, lada i szyld", () => {
+  for (let level = 0; level < WASHERS.length; level += 1) {
+    const state = openLaundry({ levels: { pralka: level } });
+    const basket = addBasket(state, { sorted: 0, stage: "lada" });
+    const washed = washBasket(state, basket.id);
+    assert.equal(washed.ok, true);
+    assert.equal(washed.seconds, WASHERS[level].seconds);
+  }
+  // Trzy pralki — trzy kosze pierze się naraz, czwarty czeka.
+  const three = openLaundry({ levels: { pralka: 1, pralki: 2 } });
+  assert.equal(washerCount(three), 3);
+  const baskets = [0, 1, 2, 3].map(() => addBasket(three, { sorted: 0 }));
+  assert.deepEqual(
+    baskets.map((basket) => washBasket(three, basket.id).ok),
+    [true, true, true, false],
+  );
+  assert.equal(sceneFor("pralnia", three).objects.filter((object) => object.kind === "washer").length, 3);
+  // Suszarka bębnowa w deszcz — schnie mimo pogody; szafa suszarnicza — dwa kosze naraz.
+  const rainy = openLaundry({ levels: { suszarka: 1 } });
+  rainy.weather.today = "deszcz";
+  const wet = addBasket(rainy, { sorted: 0, stage: "mokre" });
+  const hung = hangBasket(rainy, wet.id, "suszarka");
+  assert.equal(hung.ok, true);
+  assert.equal(hung.seconds, DRYERS[1].seconds);
+  laundryTick(rainy, DRYERS[1].seconds);
+  assert.equal(basketById(rainy, wet.id).stage, "gotowe");
+  assert.equal(dryerSpots(openLaundry({ levels: { suszarka: 2 } })), 2);
+  // Lada z półkami — 8 miejsc; szyld z bąbelkiem — o 1 kosz więcej rano.
+  assert.equal(counterSpots(openLaundry({ levels: { lada: 1 } })), 6);
+  assert.equal(counterSpots(openLaundry({ levels: { lada: 2 } })), 8);
+  assert.equal(morningCount(openLaundry({ levels: { szyld: 1 } })), morningCount(openLaundry()) + 1);
+});
+
+test("Pralnia PR5: Kuźnia — żelazko parowe i magiel od razu, ruda z plecaka i skrzyni, potem 1 przejście albo bez minigry", () => {
+  const closed = defaultState("f-pral5k");
+  closed.day = 41;
+  assert.equal(forgeOffers(closed).iron, null);
+  assert.equal(forgeIron(closed).reason, "zablokowane");
+  const state = openLaundry();
+  state.money = 50000;
+  const offer = forgeOffers(state).iron;
+  assert.equal(offer.name, "Żelazko z duszą");
+  assert.equal(offer.next.name, "Żelazko parowe");
+  assert.deepEqual(offer.next.cost.ore, IRON_COSTS[1].ore);
+  assert.equal(offer.next.cost.money, 3500);
+  assert.equal(forgeIron(state).reason, "brak-rudy");
+  state.bag["ruda:miedz"] = 4;
+  state.chest["ruda:miedz"] = 10;
+  const steam = forgeIron(state);
+  assert.deepEqual(steam, { ok: true, level: 1, name: "Żelazko parowe" });
+  assert.equal(state.money, 46500);
+  assert.equal(state.bag["ruda:miedz"] || 0, 0);
+  assert.equal(state.chest["ruda:miedz"], 4);
+  assert.equal(ironSwipes(state), 1);
+  assert.equal(nextIron(state).name, "Magiel");
+  state.bag["ruda:srebro"] = 10;
+  assert.equal(forgeIron(state).ok, true);
+  assert.equal(ironSwipes(state), 0);
+  assert.equal(forgeIron(state).reason, "juz-jest");
+  assert.equal(forgeOffers(state).iron.next, null);
+  assert.equal(forgeOffers(state).iron.name, "Magiel");
+  // Poziom żelazka zostaje w zapisie i nie przekracza magla.
+  state.levels.zelazko = 9;
+  assert.equal(loadState(JSON.parse(JSON.stringify(state))).levels.zelazko, 2);
+});
+
+test("Pralnia PR5: szpulka nici w Gniazdku po odnowieniu — 20 Dziupaków, cerowanie maszyną do szycia", () => {
+  const closed = defaultState("f-pral5n");
+  closed.day = 41;
+  closed.town.hearts = 8;
+  assert.equal(offerKeys(closed, "gniazdko").includes("nici"), false);
+  const state = openLaundry({ levels: { maszyna: 1 } });
+  state.money = 100;
+  const thread = shopOffers(state, "gniazdko").find((offer) => offer.key === "nici");
+  assert.equal(thread.name, "Szpulka nici");
+  assert.equal(thread.price, 20);
+  assert.equal(thread.group, "pralnia");
+  assert.equal(itemInfo("nici").name, "Szpulka nici");
+  assert.equal(buy(state, "gniazdko", "nici").ok, true);
+  assert.equal(state.money, 80);
+  assert.equal(state.bag.nici, 1);
+  const basket = addBasket(state, {
+    sorted: 0,
+    stage: "suche",
+    wants: { iron: false, scent: null, mend: true },
+  });
+  assert.deepEqual(mendBasket(state, basket.id), { ok: true, used: "nici" });
+  assert.equal(state.bag.nici || 0, 0);
+});
+
+test("Pralnia PR5: rysunki — pralki 1–4, suszarki z praniem, maszyna, magiel, szyld i ikony w sklepach bez złych liczb", () => {
+  const context = fakeContext();
+  for (let level = 1; level <= 4; level += 1) drawWasher(context, 6, 3, level, { washing: true, time: 1.2 });
+  drawDryer(context, 12, 3, 1, { loads: ["sweterek"], time: 0.7 });
+  drawDryer(context, 12, 3, 2, { loads: ["koszula", null], time: 0.7 });
+  drawDryer(context, 12, 3, 2);
+  drawSewingMachine(context, 11, 6);
+  drawMangle(context, 7, 6, 2);
+  drawBubbleSign(context, 35.5, 2.8);
+  drawLaundry(context, 33, 4.95, 5, { open: true, sign: true });
+  paintSpool(context);
+  const gear = [
+    ...[1, 2, 3, 4].map((level) => `pralka-${level}`),
+    "pralki",
+    "suszarka-1",
+    "suszarka-2",
+    "maszyna",
+    "lada-1",
+    "lada-2",
+    "szyld",
+    "zelazko",
+    "zelazko-parowe",
+    "magiel",
+  ];
+  for (const id of gear) {
+    assert.equal(paintLaundryGear(context, id), true, id);
+    assert.equal(paintItemIcon(context, itemInfo(`sprzet:${id}`)), true, id);
+  }
+  assert.equal(paintLaundryGear(context, "pralka-0"), false);
+  assert.equal(paintLaundryGear(context, "nieznane"), false);
+  assert.equal(paintItemIcon(context, itemInfo("nici")), true);
+  assert.equal(context.calls.bad, 0);
+  // Wnętrze z każdym ulepszeniem (żelazko z duszą, parowe, magiel) i suszarka w ruchu.
+  for (const zelazko of [0, 1, 2]) {
+    const state = openLaundry({
+      levels: { pralka: 3, pralki: 2, suszarka: 2, maszyna: 1, lada: 2, szyld: 1, zelazko },
+    });
+    const scene = sceneFor("pralnia", state);
+    const room = fakeContext();
+    drawInterior(room, scene, state);
+    assert.equal(room.calls.bad, 0);
+    const wet = addBasket(state, { sorted: 0, stage: "mokre" });
+    assert.equal(hangBasket(state, wet.id, "suszarka").ok, true);
+    assert.equal(laundryAnimated(state), true);
+    const actors = fakeContext();
+    drawLaundryActors(actors, scene, state, 2.5);
+    assert.equal(actors.calls.bad, 0);
+  }
+});
+
+test("Pralnia PR5: arkusz i teksty — „Do suszarki” tylko z wolnym miejscem, poranek maszyny i szyldu, podpowiedź z pralką", () => {
+  const state = openLaundry({ levels: { pralka: 1, suszarka: 1 } });
+  assert.equal(stepLabel(state, "hang"), "Do suszarki");
+  assert.equal(stepLabel(state, "wash"), "Do pralki");
+  const first = addBasket(state, { sorted: 0, stage: "mokre" });
+  assert.equal(hangBasket(state, first.id, "suszarka").ok, true);
+  assert.equal(stepLabel(state, "hang"), "Na sznurek");
+  assert.equal(stepLabel(openLaundry(), "hang"), "Na sznurek");
+  const texts = morningLines([
+    { type: "upgrade", id: "maszyna", level: 1 },
+    { type: "upgrade", id: "szyld", level: 1 },
+  ]).map((line) => line.text);
+  assert.ok(texts.includes("Gotowe: Maszyna do szycia."));
+  assert.ok(texts.some((text) => text.includes("szpulka nici")));
+  assert.ok(texts.some((text) => text.includes("o 1 kosz więcej")));
+  const hintState = openLaundry({ levels: { pralka: 1 } });
+  addBasket(hintState);
+  assert.match(hintFor(hintState, { place: "pralnia" }), /pralkę/);
+  assert.match(hintFor(openLaundry(), { place: "pralnia" }), /Lada pusta/);
 });

@@ -1,11 +1,12 @@
 // Sowia Farma — Pralnia pod Bąbelkiem w każdej klatce (etap 4, PR3 — Analiza 10, rozdz. 7.2): to, co zmienia się
 // z zapisem i z czasem — kosze na ladzie (rzeczy na wierzchu, karteczka z terminem, złożone pranie ze znaczkiem
 // „gotowe”), balia albo pralki (piana i bańki w trakcie prania, kółko postępu, mokre pranie ze znaczkiem „gotowe”) i
-// pranie na sznurku (kołysze się; kółko postępu, w deszcz kropelka — wyschnie w nocy). Nieruchome tło pralni rysuje
+// pranie na sznurku (kołysze się; kółko postępu, w deszcz kropelka — wyschnie w nocy), porwana skarpetka (PR4)
+// i suszarka z praniem w środku (PR5). Nieruchome tło pralni rysuje
 // render/interior.js (`drawLaundryRoom`) do płótna z pamięci. Jednostki świata: 1 = kafelek.
 import { LINE_X, WASHER_X, counterSpot } from "../data/scenes.js";
 import { basketPlace, dryerOf, laundryOf, lineSeconds, sockOf, washerOf } from "../sim/laundry.js";
-import { drawBasket, drawClothing, drawTub, drawWasher, progressRing, readyBadge } from "./art/laundry.js";
+import { drawBasket, drawClothing, drawDryer, drawTub, drawWasher, progressRing, readyBadge } from "./art/laundry.js";
 import { ell, LINE, shadow, star } from "./art/kit.js";
 
 // Karteczka kosza: na czas — zielona, ostatni dzień — żółta, po terminie — różowa.
@@ -77,18 +78,25 @@ export function drawLaundryActors(context, scene, state, time = 0) {
     star(context, sock.x + 0.84, sock.y + 0.22, 0.08 * twinkle, 4, 0.03 * twinkle, "#fff1a8", LINE * 0.5);
     star(context, sock.x + 0.16, sock.y + 0.32, 0.06 * twinkle, 4, 0.025 * twinkle, "#fff1a8", LINE * 0.5);
   }
-  // Suszarka (PR5) — kółko postępu nad nią.
+  // Suszarka (PR5): rysunek z praniem w środku i kółka postępu nad nią (Szafa suszarnicza — dwa, nad każdą szybką).
   const dryer = dryerOf(state);
   const dryerObject = scene.objects.find((object) => object.kind === "dryer");
-  if (dryer && dryerObject)
+  if (dryer && dryerObject) {
+    const level = state.levels?.suszarka || 0;
+    const loads = laundry.machines.suszarka.map((slot) => {
+      const basket = slot?.left ? laundry.baskets.find((entry) => entry.id === slot.basket) : null;
+      return basket?.items[0] || null;
+    });
+    drawDryer(context, dryerObject.x, scene.walls, level, { loads, time });
     laundry.machines.suszarka.forEach((slot, index) => {
       if (slot?.left)
         progressRing(
           context,
-          dryerObject.x + 0.5 + index * 0.3,
-          scene.walls - 1.45,
-          0.18,
+          dryerObject.x + (dryer.spots > 1 ? 0.29 + index * 0.42 : 0.5),
+          scene.walls - (level >= 2 ? 1.08 : 0.75),
+          0.16,
           1 - slot.left / dryer.seconds,
         );
     });
+  }
 }

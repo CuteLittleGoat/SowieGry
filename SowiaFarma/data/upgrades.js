@@ -1,10 +1,12 @@
 // Sowia Farma — ulepszenia i rozbudowy (Analiza 8, rozdz. 13): narzędzia i urządzenia w Warsztacie Pójdźki, pole,
 // ogród, szklarnia i dom w Stolarni Puchacza, plecak, pasek i skrzynia w Przytulnym Gniazdku. Każde ulepszenie ma
 // poziomy 1…max; poziom 0 to stan początkowy. Zamówione ulepszenie jest gotowe NASTĘPNEGO RANKA (do tego czasu
-// Sówka używa starego narzędzia). Koszt: Dziupaki + plony (bez kopalni i rud) — `items` to klucze przedmiotów,
-// a `plon:<roślina>` przyjmuje plon dowolnej jakości. Liczby do strojenia symulatorem (rozdz. 14).
+// Sówka używa starego narzędzia). Koszt: Dziupaki + plony (rudy z kopalni — tylko urządzenia pralni, etap 4, PR5) —
+// `items` to klucze przedmiotów, a `plon:<roślina>` przyjmuje plon dowolnej jakości. Liczby do strojenia symulatorem
+// (rozdz. 14).
 //
 // Poziomy w zapisie: `state.levels[id]` (0 — brak). Identyfikatory są na zawsze.
+import { DRYERS, WASHERS } from "./laundry.js";
 
 // `anyCategory` — „N dowolnych plonów” danej kategorii (warzywo, kwiat, owoc, egzotyczna): zamiast konkretnej rośliny,
 // żeby pora roku nigdy nie blokowała ulepszenia (wniosek z symulatora — np. ziemniaki rosną tylko wiosną).
@@ -163,6 +165,45 @@ export const UPGRADES = Object.freeze({
     requires: Object.freeze({ dom: 2 }),
     levels: Object.freeze([cost(3000, {}, { warzywo: 10 })]),
   },
+  // Pralnia pod Bąbelkiem (etap 4, PR5 — Analiza 10, rozdz. 5.6): urządzenia w Warsztacie Pójdźki, dopiero po
+  // odnowieniu pralni. Poziomy `pralka` (balia → Pralka → Szybka → Bąbelkowa → Tęczowa; czasy i tęczowe pranie
+  // w data/laundry.js — WASHERS), `pralki` (druga i trzecia pralka — dopiero, gdy zamiast balii stoi pralka),
+  // `suszarka` (Suszarka bębnowa, Szafa suszarnicza — DRYERS) i `maszyna` (cerowanie; od Rangi 3). Rudy z kopalni
+  // płaci się z plecaka, jak plony.
+  pralka: {
+    shop: "warsztat",
+    kind: "level",
+    names: Object.freeze(WASHERS.map((washer) => washer.name)),
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([
+      cost(3000),
+      cost(8000),
+      cost(18000, { "ruda:srebro": 10 }),
+      cost(35000, { "ruda:zloto": 10 }),
+    ]),
+  },
+  pralki: {
+    shop: "warsztat",
+    kind: "level",
+    names: Object.freeze(["Jedna pralka", "Druga pralka", "Trzecia pralka"]),
+    requires: Object.freeze({ pralnia: 1, pralka: 1 }),
+    levels: Object.freeze([cost(5000), cost(12000)]),
+  },
+  suszarka: {
+    shop: "warsztat",
+    kind: "level",
+    names: Object.freeze(["Bez suszarki", ...DRYERS.slice(1).map((dryer) => dryer.name)]),
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(4000), cost(14000)]),
+  },
+  maszyna: {
+    shop: "warsztat",
+    kind: "flag",
+    name: "Maszyna do szycia",
+    rank: 3,
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(6000)]),
+  },
 
   // ---------- Stolarnia Puchacza (rozbudowy) ----------
   pole: {
@@ -276,6 +317,22 @@ export const UPGRADES = Object.freeze({
     name: "Odnowienie Pralni pod Bąbelkiem",
     letter: "list-pralnia",
     levels: Object.freeze([cost(4000, {}, { kwiat: 20 })]),
+  },
+  // Etap 4 (PR5): lada na kosze (4 → 6 → 8 miejsc — COUNTER_SPOTS; kosze 5–8 stoją na półce nad ladą) i szyld
+  // z bąbelkiem nad drzwiami pralni na ulicy (+1 kosz rano — MORNING_BASKETS.sign).
+  lada: {
+    shop: "stolarnia",
+    kind: "level",
+    names: Object.freeze(["Lada (4 kosze)", "Większa lada (6 koszy)", "Lada z półkami (8 koszy)"]),
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(3000), cost(9000)]),
+  },
+  szyld: {
+    shop: "stolarnia",
+    kind: "flag",
+    name: "Szyld z bąbelkiem (+1 kosz dziennie)",
+    requires: Object.freeze({ pralnia: 1 }),
+    levels: Object.freeze([cost(7000, {}, { kwiat: 15 })]),
   },
   // Gablota na skamieniałości z kopalni (Analiza 9, rozdz. 7.4; etap K6): staje w chatce obok skrzyni, stuknięcie —
   // arkusz „Gablota”. `mine` — w ofercie Stolarni dopiero, gdy kopalnia jest otwarta.

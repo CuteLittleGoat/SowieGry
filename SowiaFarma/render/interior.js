@@ -47,7 +47,14 @@ import {
 import { paintMineLoot } from "./art/items.js";
 import { sowieDrzewko } from "./art/tree.js";
 import { paintKitchenGear } from "./art/dishes.js";
-import { LAUNDRY_COLORS, bubble, drawIroningBoard, drawLinePosts } from "./art/laundry.js";
+import {
+  LAUNDRY_COLORS,
+  bubble,
+  drawIroningBoard,
+  drawLinePosts,
+  drawMangle,
+  drawSewingMachine,
+} from "./art/laundry.js";
 import { treeView } from "../sim/tree.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
@@ -1111,8 +1118,8 @@ function drawLaundryRoom(context, scene, state) {
     roundRect(context, tx - 0.05, 2.05, 0.1, 0.22, 0.03, "#9fb7c9", LINE * 0.7);
     ell(context, tx, 2.02, 0.09, 0.05, "#ff9fb2", LINE * 0.6);
   }
-  // Półka nad ladą (większa lada — miejsca 5–8 na kosze).
-  if (scene.spots > 4) board(context, 0.1, 3.9, walls - 0.95);
+  // Półka nad ladą (PR5): Większa lada — krótka półka na kosze 5–6, Lada z półkami — cała półka na kosze 5–8.
+  if (scene.spots > 4) board(context, 0.1, scene.spots > 6 ? 3.9 : 1.95, walls - 0.95);
   // Cokół pod ścianą i podłoga w kratkę.
   tileFloor(context, 0, walls, yard, floorH, "#ffffff", "#dff5ec");
   context.fillStyle = shade(LAUNDRY_COLORS.wall, -0.15);
@@ -1157,9 +1164,15 @@ function drawLaundryRoom(context, scene, state) {
       0.035,
     );
   roundRect(context, 0.02, walls + 0.36, 3.96, 0.14, 0.05, WOOD, LINE);
-  // Deska do prasowania, słupki ze sznurkiem.
+  // Deska do prasowania (z żelazkiem z duszą albo parowym; z maglem — magiel zamiast deski, PR5), maszyna do szycia
+  // (PR5), słupki ze sznurkiem.
+  const iron = state.levels?.zelazko || 0;
   for (const object of scene.objects) {
-    if (object.kind === "ironing") drawIroningBoard(context, object.x, object.y, object.w);
+    if (object.kind === "ironing") {
+      if (iron >= 2) drawMangle(context, object.x, object.y, object.w);
+      else drawIroningBoard(context, object.x, object.y, object.w, { steamy: iron === 1 });
+    }
+    if (object.kind === "sewing" && state.levels?.maszyna) drawSewingMachine(context, object.x, object.y);
     if (object.kind === "line") drawLinePosts(context, object.x - 0.25, object.x + object.w + 0.25, object.y + 0.12);
   }
   // Kwiatek w doniczce w rogu sklepu.

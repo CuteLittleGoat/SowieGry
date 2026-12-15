@@ -175,6 +175,8 @@ export const SPECIALS = Object.freeze({
   miod: { name: "Słoik miodu", sell: 40 },
   // Etap 4 (Z1, Analiza 11): kłębek wełny — czasem z Wełnianki-owieczki przy zbiorze (prezent; w Pralni — do cerowania).
   welna: { name: "Kłębek wełny", sell: 35 },
+  // Etap 4 (PR5): szpulka nici z Przytulnego Gniazdka (20 Dziupaków) — do cerowania maszyną do szycia w Pralni.
+  nici: { name: "Szpulka nici", sell: 5 },
 });
 
 // Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K1): rudy (do Kuźni — nie na sprzedaż), kryształy (Kuźnia albo

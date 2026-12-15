@@ -210,6 +210,8 @@ export function createWorldRenderer({
       // Ozdoby z Gniazdka — wszystkie sloty (dom, farma, szklarnia, Sowiogród; F8 i F12).
       DECOR_SLOTS.map((slot) => state.decor?.[slot] || "").join(","),
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
+      // Pralnia (PR5): żelazko parowe na desce albo magiel zamiast deski (poziom `zelazko` nie zmienia sceny).
+      scene.kind === "pralnia" ? state.levels.zelazko || 0 : "",
       // Kopalnia (etap K3): poziom i to, co na nim zrobiono (rozbite kamienie, otwarte skrzynki, drabina).
       scene.mine ? scene.version : "",
       // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02), gablota — skamieniałości (K6).
@@ -232,8 +234,9 @@ export function createWorldRenderer({
             // Wędrowny gość na Placu wędrowców (P5a) i chorągiewki z Gniazdka (bez latarenek placu).
             visitorOn(state) || "",
             state.decor?.["choragiewki-miasto"] ? 1 : 0,
-            // Pralnia pod Bąbelkiem (etap 4): fasada zabita deskami albo odnowiona (PR3).
+            // Pralnia pod Bąbelkiem (etap 4): fasada zabita deskami albo odnowiona (PR3), szyld z bąbelkiem (PR5).
             laundryOpen(state) ? 1 : 0,
+            state.levels.szyld ? 1 : 0,
           ].join(",")
         : "",
       // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu); P4b-2b — dzwoneczki kózek

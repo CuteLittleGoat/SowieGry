@@ -5,7 +5,8 @@
 // `bottom`): miętowe ściany z kafelkami, lawendowy dach z pianką bąbelków pod okapem i rurką-kominem, szyld „Pralnia pod
 // Bąbelkiem” z trzema bańkami, dwa okrągłe okna jak bęben pralki i drzwi pośrodku. Zamknięta (przed odnowieniem —
 // PR3): okna i drzwi zabite deskami, na drzwiach kartka „Wkrótce otwarcie”, szyld wyblakły, bez baniek z komina.
-// Otwarta: w oknach woda z praniem, klamka, z rurki lecą bańki (`time` — sekundy, do animacji; na ulicy 0).
+// Otwarta: w oknach woda z praniem, klamka, z rurki lecą bańki (`time` — sekundy, do animacji; na ulicy 0); `sign`
+// (PR5) — szyld z bąbelkiem: wielki bąbel na lewym końcu tabliczki z nazwą (`drawBubbleSign`).
 // → `{ roof }` — trójkąt dachu (dla czapy śniegu i sopli w render/town.js).
 import { INK, LINE, TAU, ell, fillStroke, poly, roundRect, shade, shadow, shine, star, stroke } from "./kit.js";
 
@@ -104,7 +105,7 @@ function porthole(context, cx, cy, r, open, flip = false) {
   }
 }
 
-export function drawLaundry(context, x, bottom, w = 5, { open = false, time = 0 } = {}) {
+export function drawLaundry(context, x, bottom, w = 5, { open = false, time = 0, sign = false } = {}) {
   const top = bottom - 3.45;
   const roof = [
     [x - 0.05, top + 0.1],
@@ -146,8 +147,17 @@ export function drawLaundry(context, x, bottom, w = 5, { open = false, time = 0 
   }
   // Szyld z nazwą i trzema bańkami.
   roundRect(context, x + 0.45, top + 0.38, w - 0.9, 0.62, 0.16, open ? "#fff6e3" : "#ece6da", LINE);
-  label(context, "Pralnia pod Bąbelkiem", x + w / 2, top + 0.69, 0.24, open ? INK : "#7f768c");
-  bubble(context, x + 0.5, top + 0.4, 0.13);
+  label(
+    context,
+    "Pralnia pod Bąbelkiem",
+    x + w / 2 + (open && sign ? 0.2 : 0),
+    top + 0.69,
+    0.24,
+    open ? INK : "#7f768c",
+  );
+  // Szyld z bąbelkiem (PR5): wielki bąbel z bębnem pralki i gwiazdką na lewym końcu tabliczki.
+  if (open && sign) drawBubbleSign(context, x + 0.62, top + 0.62, 0.4, { chains: false });
+  else bubble(context, x + 0.5, top + 0.4, 0.13);
   bubble(context, x + w - 0.48, top + 0.42, 0.11);
   bubble(context, x + w - 0.3, top + 0.2, 0.07);
   // Okna-bębny i drzwi pośrodku.
@@ -157,8 +167,9 @@ export function drawLaundry(context, x, bottom, w = 5, { open = false, time = 0 
   roundRect(context, cx - 0.4, bottom - 1.88, 0.8, 1.88, 0.38, open ? LAUNDRY_COLORS.door : "#5e5288", LINE);
   ell(context, cx, bottom - 1.45, 0.2, 0.2, LAUNDRY_COLORS.glass, LINE * 0.7);
   shine(context, cx - 0.06, bottom - 1.52, 0.06, 0.03, -0.6, 0.8);
-  if (open) ell(context, cx + 0.26, bottom - 0.9, 0.05, 0.05, "#f4c542", LINE * 0.5);
-  else {
+  if (open) {
+    ell(context, cx + 0.26, bottom - 0.9, 0.05, 0.05, "#f4c542", LINE * 0.5);
+  } else {
     plank(context, cx, bottom - 0.95, 1.0, 0.5);
     plank(context, cx, bottom - 0.95, 1.0, -0.5);
     // Kartka „Wkrótce otwarcie” na sznurku.
@@ -483,7 +494,10 @@ export function drawTub(context, x, y, { washing = false, time = 0 } = {}) {
   }
 }
 
-/** Pralka (poziomy 1–4; PR5 — teraz tylko rysunek): biała skrzynka z okrągłym bębnem; tęczowa — kolorowy pasek. */
+/**
+ * Pralka (poziomy 1–4, PR5): biała skrzynka z okrągłym bębnem; szybka — błękitna z żółtym piorunkiem, bąbelkowa —
+ * miętowa z trzema bańkami na górze, tęczowa — kremowa z kolorowym paskiem.
+ */
 export function drawWasher(context, x, y, level = 1, { washing = false, time = 0 } = {}) {
   const cx = x + 0.5;
   const body = ["#ffffff", "#ffffff", "#e3f6ff", "#d8f3e6", "#fff6e3"][Math.min(4, level)];
@@ -494,6 +508,27 @@ export function drawWasher(context, x, y, level = 1, { washing = false, time = 0
   if (level >= 4)
     ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7"].forEach((color, index) =>
       roundRect(context, x + 0.2 + index * 0.1, y - 0.1, 0.08, 0.08, 0.02, color, 0),
+    );
+  else if (level === 3)
+    for (const [bx, by, r] of [
+      [0.26, -0.27, 0.08],
+      [0.42, -0.3, 0.11],
+      [0.6, -0.26, 0.07],
+    ])
+      bubble(context, x + bx, y + by, r);
+  else if (level === 2)
+    poly(
+      context,
+      [
+        [x + 0.34, y - 0.13],
+        [x + 0.26, y - 0.04],
+        [x + 0.33, y - 0.04],
+        [x + 0.28, y + 0.03],
+        [x + 0.4, y - 0.07],
+        [x + 0.33, y - 0.07],
+      ],
+      "#ffd43b",
+      LINE * 0.5,
     );
   ell(context, cx, y + 0.45, 0.3, 0.3, LAUNDRY_COLORS.ring, LINE);
   ell(context, cx, y + 0.45, 0.22, 0.22, washing ? LAUNDRY_COLORS.water : LAUNDRY_COLORS.glass, LINE * 0.8);
@@ -507,8 +542,11 @@ export function drawWasher(context, x, y, level = 1, { washing = false, time = 0
   shine(context, cx - 0.09, y + 0.36, 0.06, 0.03, -0.6, 0.8);
 }
 
-/** Deska do prasowania z żelazkiem z duszą: (x, y) — lewy kafelek, `w` — szerokość w kafelkach. */
-export function drawIroningBoard(context, x, y, w = 2) {
+/**
+ * Deska do prasowania z żelazkiem: (x, y) — lewy kafelek, `w` — szerokość w kafelkach; żelazko z duszą (rozżarzone
+ * okienko) albo parowe (`steamy`, PR5 — błękitny zbiorniczek i obłoczek pary).
+ */
+export function drawIroningBoard(context, x, y, w = 2, { steamy = false } = {}) {
   shadow(context, x + w / 2, y + 0.94, w * 0.42, 0.08);
   for (const [fx, tx] of [
     [0.3, w - 0.4],
@@ -538,7 +576,11 @@ export function drawIroningBoard(context, x, y, w = 2) {
     "#9aa3b5",
     LINE,
   );
-  roundRect(context, ix - 0.02, y - 0.06, 0.16, 0.08, 0.03, "#ff9d4d", LINE * 0.6);
+  roundRect(context, ix - 0.02, y - 0.06, 0.16, 0.08, 0.03, steamy ? LAUNDRY_COLORS.water : "#ff9d4d", LINE * 0.6);
+  if (steamy) {
+    ell(context, ix - 0.32, y + 0.06, 0.07, 0.055, "#ffffff", LINE * 0.5);
+    ell(context, ix - 0.4, y - 0.05, 0.05, 0.04, "#ffffff", LINE * 0.5);
+  }
   stroke(
     context,
     [
@@ -671,4 +713,345 @@ export function drawCrease(context, x, y, length = 0.36, angle = 0, strength = 1
   context.lineWidth = LINE * 0.8;
   wave(0);
   context.restore();
+}
+
+// ---------- Urządzenia z ulepszeń (etap 4, PR5 — Analiza 10, rozdz. 5.6) ----------
+
+/** Kawałek prania w bębnie albo w szafie: kolor rzeczy `id` (plamka materiału). */
+const clothColor = (id) => CLOTHES_LOOK[id]?.color || "#ffffff";
+
+/**
+ * Suszarka (`level` 1 — Suszarka bębnowa: lawendowa skrzynka z okrągłymi drzwiczkami jak pralka, pokrętło i czerwona
+ * lampka; 2 — Szafa suszarnicza: wysoka brzoskwiniowa szafa z dwiema szklanymi szybkami i kratką na górze). (x, y) —
+ * kafelek pod tylną ścianą. `loads` — rzeczy na wierzchu suszonych koszy (po jednej na miejsce; null — puste miejsce);
+ * w trakcie suszenia pranie kręci się w bębnie, a nad suszarką drży ciepłe powietrze (w szafie — pranie kołysze się na
+ * wieszaku za ciepło świecącą szybką).
+ */
+export function drawDryer(context, x, y, level = 1, { loads = [], time = 0 } = {}) {
+  const cx = x + 0.5;
+  const drying = loads.some(Boolean);
+  if (level >= 2) {
+    shadow(context, cx, y + 0.94, 0.48, 0.08);
+    roundRect(context, x + 0.04, y - 0.85, 0.92, 1.75, 0.1, "#ffe3c7", LINE);
+    // Kratka wentylacji i lampka.
+    roundRect(context, x + 0.14, y - 0.78, 0.56, 0.2, 0.05, "#f2c9a0", LINE * 0.7);
+    for (let index = 0; index < 4; index += 1)
+      stroke(
+        context,
+        [
+          [x + 0.2 + index * 0.13, y - 0.73],
+          [x + 0.2 + index * 0.13, y - 0.63],
+        ],
+        "#c98f55",
+        0.025,
+      );
+    ell(context, x + 0.82, y - 0.68, 0.05, 0.05, drying ? "#ff6b6b" : "#e6e1ec", LINE * 0.5);
+    // Dwie szklane szybki — w każdej wieszak z rzeczą z kosza.
+    [0, 1].forEach((spot) => {
+      const left = x + 0.1 + spot * 0.41;
+      const glass = drying && loads[spot] ? "#ffe9a8" : LAUNDRY_COLORS.glass;
+      roundRect(context, left, y - 0.48, 0.38, 1.24, 0.08, glass, LINE * 0.8);
+      stroke(
+        context,
+        [
+          [left + 0.08, y - 0.36],
+          [left + 0.3, y - 0.36],
+        ],
+        "#9aa3b5",
+        0.03,
+      );
+      if (loads[spot]) {
+        const sway = time ? Math.sin(time * 3 + spot) * 0.08 : 0;
+        drawClothing(context, loads[spot], left + 0.19, y - 0.02, 0.5, { angle: sway });
+      }
+      shine(context, left + 0.1, y - 0.3, 0.04, 0.12, 0, 0.6);
+      ell(context, left + (spot ? 0.06 : 0.32), y + 0.16, 0.03, 0.03, "#f4c542", LINE * 0.4);
+    });
+  } else {
+    shadow(context, cx, y + 0.94, 0.44, 0.08);
+    roundRect(context, x + 0.08, y - 0.2, 0.84, 1.1, 0.1, "#e9defc", LINE);
+    roundRect(context, x + 0.14, y - 0.14, 0.72, 0.18, 0.05, "#d6c8f5", LINE * 0.7);
+    ell(context, x + 0.3, y - 0.05, 0.06, 0.06, "#ffd166", LINE * 0.5);
+    stroke(
+      context,
+      [
+        [x + 0.3, y - 0.05],
+        [x + 0.33, y - 0.1],
+      ],
+      INK,
+      0.02,
+    );
+    ell(context, x + 0.74, y - 0.05, 0.05, 0.05, drying ? "#ff6b6b" : "#e6e1ec", LINE * 0.5);
+    ell(context, cx, y + 0.45, 0.3, 0.3, LAUNDRY_COLORS.ring, LINE);
+    ell(context, cx, y + 0.45, 0.22, 0.22, drying ? "#ffe9a8" : LAUNDRY_COLORS.glass, LINE * 0.8);
+    if (drying) {
+      // Pranie przewraca się w bębnie (trzy kawałki w kolorze rzeczy).
+      const turn = time * 3;
+      for (let index = 0; index < 3; index += 1) {
+        const angle = turn + (index * TAU) / 3;
+        ell(
+          context,
+          cx + Math.cos(angle) * 0.1,
+          y + 0.45 + Math.sin(angle) * 0.1,
+          0.07,
+          0.05,
+          clothColor(loads[0]),
+          LINE * 0.5,
+          angle,
+        );
+      }
+    }
+    shine(context, cx - 0.09, y + 0.36, 0.06, 0.03, -0.6, 0.8);
+  }
+  // Ciepłe powietrze nad suszarką bębnową (trzy drżące falki; w szafie świecą ciepło szybki).
+  if (drying && level < 2) {
+    const top = y - 0.25;
+    context.save();
+    context.globalAlpha = 0.55;
+    for (let index = 0; index < 3; index += 1) {
+      const wx = x + 0.25 + index * 0.25;
+      const lift = time ? ((time * 0.8 + index / 3) % 1) * 0.12 : 0;
+      stroke(
+        context,
+        [
+          [wx, top - lift],
+          [wx + 0.05, top - 0.08 - lift],
+          [wx - 0.03, top - 0.16 - lift],
+          [wx + 0.02, top - 0.24 - lift],
+        ],
+        "#ff9d4d",
+        0.03,
+      );
+    }
+    context.restore();
+  }
+}
+
+/**
+ * Maszyna do szycia na stoliku (PR5): (x, y) — kafelek. Różowa maszyna z kołem z boku, szpulką nici na górze i igłą nad
+ * kawałkiem materiału w kratkę.
+ */
+export function drawSewingMachine(context, x, y) {
+  const cx = x + 0.5;
+  shadow(context, cx, y + 0.95, 0.42, 0.07);
+  // Stolik.
+  for (const lx of [x + 0.16, x + 0.78]) roundRect(context, lx, y + 0.5, 0.07, 0.44, 0.03, "#a8723f", LINE * 0.7);
+  roundRect(context, x + 0.06, y + 0.42, 0.88, 0.12, 0.05, "#c98f55", LINE);
+  // Materiał pod igłą.
+  roundRect(context, x + 0.12, y + 0.3, 0.42, 0.14, 0.03, "#fff1a8", LINE * 0.6);
+  for (const px of [0.2, 0.3, 0.4, 0.5])
+    stroke(
+      context,
+      [
+        [x + px, y + 0.31],
+        [x + px, y + 0.43],
+      ],
+      "#ff9fb2",
+      0.02,
+    );
+  // Maszyna: podstawa, słupek z prawej, ramię u góry, głowica z igłą z lewej.
+  roundRect(context, x + 0.14, y + 0.3, 0.72, 0.1, 0.04, "#ff9fb2", LINE * 0.8);
+  roundRect(context, x + 0.58, y - 0.02, 0.22, 0.36, 0.06, "#ffb3c7", LINE);
+  roundRect(context, x + 0.18, y - 0.06, 0.62, 0.16, 0.07, "#ffb3c7", LINE);
+  roundRect(context, x + 0.18, y + 0.04, 0.14, 0.16, 0.04, "#ffb3c7", LINE * 0.8);
+  stroke(
+    context,
+    [
+      [x + 0.25, y + 0.2],
+      [x + 0.25, y + 0.32],
+    ],
+    "#9aa3b5",
+    0.025,
+  );
+  // Koło z boku i szpulka nici na górze.
+  ell(context, x + 0.86, y + 0.08, 0.09, 0.09, "#d9dde6", LINE * 0.8);
+  ell(context, x + 0.86, y + 0.08, 0.03, 0.03, "#9aa3b5", 0);
+  roundRect(context, x + 0.42, y - 0.2, 0.14, 0.15, 0.03, "#7fd0f0", LINE * 0.7);
+  roundRect(context, x + 0.4, y - 0.22, 0.18, 0.04, 0.02, "#c98f55", LINE * 0.5);
+  roundRect(context, x + 0.4, y - 0.06, 0.18, 0.04, 0.02, "#c98f55", LINE * 0.5);
+  stroke(
+    context,
+    [
+      [x + 0.42, y - 0.12],
+      [x + 0.3, y - 0.04],
+      [x + 0.25, y + 0.06],
+    ],
+    "#4dabf7",
+    0.015,
+  );
+  shine(context, x + 0.3, y - 0.01, 0.08, 0.025, 0, 0.7);
+}
+
+/**
+ * Magiel (PR5 — zamiast deski do prasowania): (x, y) — lewy kafelek, `w` — szerokość. Drewniana rama z dwoma wałkami,
+ * korba z kołem i złożone gładkie pranie na stoliczku.
+ */
+export function drawMangle(context, x, y, w = 2) {
+  const cx = x + w / 2;
+  shadow(context, cx, y + 0.95, w * 0.42, 0.08);
+  // Nogi i rama.
+  for (const lx of [x + 0.3, x + w - 0.42]) roundRect(context, lx, y + 0.1, 0.12, 0.84, 0.04, "#a8723f", LINE * 0.8);
+  roundRect(context, x + 0.22, y + 0.02, w - 0.56, 0.16, 0.05, "#c98f55", LINE);
+  // Dwa wałki.
+  for (const ry of [0.24, 0.46]) {
+    roundRect(context, x + 0.4, y + ry, w - 0.9, 0.2, 0.1, "#fffaf2", LINE * 0.9);
+    shine(context, x + 0.7, y + ry + 0.05, 0.18, 0.025, 0, 0.6);
+  }
+  // Korba z kołem po prawej.
+  ell(context, x + w - 0.36, y + 0.4, 0.2, 0.2, "#d9dde6", LINE);
+  for (let index = 0; index < 4; index += 1) {
+    const angle = (index * TAU) / 4 + 0.4;
+    stroke(
+      context,
+      [
+        [x + w - 0.36, y + 0.4],
+        [x + w - 0.36 + Math.cos(angle) * 0.16, y + 0.4 + Math.sin(angle) * 0.16],
+      ],
+      "#9aa3b5",
+      0.03,
+    );
+  }
+  stroke(
+    context,
+    [
+      [x + w - 0.36, y + 0.4],
+      [x + w - 0.16, y + 0.24],
+    ],
+    INK,
+    0.05,
+  );
+  ell(context, x + w - 0.14, y + 0.22, 0.05, 0.05, "#ff9fb2", LINE * 0.6);
+  // Złożone pranie na stoliczku z lewej.
+  roundRect(context, x + 0.02, y + 0.62, 0.36, 0.08, 0.03, "#c98f55", LINE * 0.7);
+  roundRect(context, x + 0.06, y + 0.5, 0.28, 0.12, 0.03, "#ffd1e3", LINE * 0.7);
+  roundRect(context, x + 0.08, y + 0.4, 0.24, 0.1, 0.03, "#b9e3f7", LINE * 0.7);
+}
+
+/**
+ * Szyld z bąbelkiem (PR5) na tabliczce pralni na ulicy: wielka bańka (środek (cx, cy), promień `r`), w środku bęben
+ * pralki z wodą i gwiazdka, obok dwie małe bańki; `chains` — wisi na dwóch łańcuszkach (ikona w Stolarni).
+ */
+export function drawBubbleSign(context, cx, cy, r = 0.27, { chains = true } = {}) {
+  if (chains)
+    for (const dx of [-0.5, 0.5])
+      stroke(
+        context,
+        [
+          [cx + dx * r, cy - r * 1.05],
+          [cx + dx * r * 0.8, cy - r * 0.7],
+        ],
+        "#9aa3b5",
+        0.03,
+      );
+  ell(context, cx, cy, r, r, LAUNDRY_COLORS.bubble, LINE);
+  ell(context, cx, cy, r * 0.62, r * 0.62, LAUNDRY_COLORS.ring, LINE * 0.8);
+  ell(context, cx, cy, r * 0.45, r * 0.45, LAUNDRY_COLORS.water, LINE * 0.6);
+  star(context, cx, cy, r * 0.24, 5, r * 0.1, "#fff1a8", LINE * 0.5);
+  shine(context, cx - r * 0.45, cy - r * 0.45, r * 0.22, r * 0.12, -0.6, 0.9);
+  bubble(context, cx + r * 1.2, cy - r * 0.5, r * 0.32);
+  bubble(context, cx - r * 1.25, cy + r * 0.2, r * 0.24);
+}
+
+/** Szpulka nici (ikona przedmiotu `nici`, PR5) w kafelku 0–1: drewniana szpulka z błękitną nitką i igłą. */
+export function paintSpool(context) {
+  shadow(context, 0.5, 0.88, 0.3, 0.05);
+  roundRect(context, 0.3, 0.22, 0.4, 0.6, 0.06, "#4dabf7", LINE);
+  context.strokeStyle = "#a5d8ff";
+  context.lineWidth = 0.025;
+  context.beginPath();
+  for (let row = 0; row < 7; row += 1) {
+    context.moveTo(0.32, 0.28 + row * 0.08);
+    context.lineTo(0.68, 0.25 + row * 0.08);
+  }
+  context.stroke();
+  roundRect(context, 0.22, 0.14, 0.56, 0.1, 0.04, "#d9a86c", LINE);
+  roundRect(context, 0.22, 0.8, 0.56, 0.1, 0.04, "#d9a86c", LINE);
+  // Luźna nitka i igła.
+  stroke(
+    context,
+    [
+      [0.68, 0.5],
+      [0.86, 0.6],
+      [0.8, 0.8],
+    ],
+    "#4dabf7",
+    0.025,
+  );
+  stroke(
+    context,
+    [
+      [0.7, 0.86],
+      [0.92, 0.66],
+    ],
+    "#9aa3b5",
+    0.035,
+  );
+  shine(context, 0.38, 0.36, 0.04, 0.12, 0, 0.6);
+}
+
+/** Rysunek w środku kafelka 0–1 pomniejszony `scale` razy wokół (0,5; 0,5) — ikony urządzeń w sklepach. */
+function scaled(context, scale, draw) {
+  context.save();
+  context.translate(0.5, 0.5);
+  context.scale(scale, scale);
+  context.translate(-0.5, -0.5);
+  draw();
+  context.restore();
+}
+
+/**
+ * Ikona urządzenia pralni w sklepach (klucz `sprzet:<id>`, PR5) w kafelku 0–1: `pralka-1` … `pralka-4`, `pralki`,
+ * `suszarka-1`, `suszarka-2`, `maszyna`, `lada-1`, `lada-2`, `szyld`, `zelazko`, `zelazko-parowe`, `magiel`.
+ * → true, gdy to urządzenie pralni.
+ */
+export function paintLaundryGear(context, id) {
+  const [kind, level] = String(id).split("-");
+  if (kind === "pralka" && Number(level) >= 1) {
+    scaled(context, 0.68, () => drawWasher(context, 0, 0.225, Number(level)));
+    return true;
+  }
+  if (id === "pralki") {
+    scaled(context, 0.6, () => {
+      drawWasher(context, -0.28, 0.08, 1);
+      drawWasher(context, 0.28, 0.2, 1);
+    });
+    return true;
+  }
+  if (kind === "suszarka" && Number(level) >= 1) {
+    if (Number(level) >= 2) scaled(context, 0.5, () => drawDryer(context, 0, 0.42, 2));
+    else scaled(context, 0.7, () => drawDryer(context, 0, 0.12, 1));
+    return true;
+  }
+  if (id === "maszyna") {
+    scaled(context, 0.8, () => drawSewingMachine(context, 0, 0.14));
+    return true;
+  }
+  if (kind === "lada") {
+    const shelves = Number(level) >= 2;
+    shadow(context, 0.5, 0.9, 0.44, 0.05);
+    if (shelves) {
+      roundRect(context, 0.08, 0.3, 0.84, 0.06, 0.03, "#c98f55", LINE * 0.8);
+      drawBasket(context, 0.3, 0.3, 0.3, { items: ["recznik"] });
+      drawBasket(context, 0.7, 0.3, 0.3, { items: ["sweterek"] });
+    }
+    roundRect(context, 0.06, 0.62, 0.88, 0.26, 0.04, "#c98f55", LINE);
+    roundRect(context, 0.04, 0.58, 0.92, 0.07, 0.03, "#e0b07a", LINE * 0.8);
+    drawBasket(context, 0.3, 0.6, shelves ? 0.3 : 0.36, { items: ["skarpetki"] });
+    drawBasket(context, 0.7, 0.6, shelves ? 0.3 : 0.36, { items: ["koszula"] });
+    return true;
+  }
+  if (id === "szyld") {
+    drawBubbleSign(context, 0.5, 0.54, 0.3);
+    return true;
+  }
+  if (id === "zelazko" || id === "zelazko-parowe") {
+    const steamy = id === "zelazko-parowe";
+    drawIron(context, steamy ? 0.58 : 0.52, 0.78, steamy ? 0.66 : 0.74, { steamy, steam: steamy });
+    return true;
+  }
+  if (id === "magiel") {
+    scaled(context, 0.5, () => drawMangle(context, -0.5, 0.05, 2));
+    return true;
+  }
+  return false;
 }
