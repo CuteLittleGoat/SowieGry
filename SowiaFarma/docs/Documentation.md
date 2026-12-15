@@ -1512,7 +1512,8 @@ item, recent}`.
   `give`, `setMoney`, `setWeather`, `setLevel`, `grantPremium`, `grantPremiumSeeds`, `tile`, `setTile`, `pests`,
   `setPests`, `setHearts`, `hint`, `plantName`, `renderStats`, `quality`, `setQualityLevel`, `trail` (ostatnie lądowania
   Sówki), `walkable(x, y)` (czy kafelek jest wolny), `scene()` (bieżąca scena: `id`, `kind`, `w`, `h`, `areas`,
-  `entry`, `slots`, `buildings`, `objects`), `enter(kind)` (`dom`, `szklarnia`, `miasto`), `leave()`, `pixel(x, y)` (kolor piksela płótna w punkcie świata — test
+  `entry`, `slots`, `buildings`, `objects`, od uwagi z 2026-12-15 także `lineW`, `lines`, `patio`, `blocked` — w pralni długość
+  i liczba sznurków, rzędy drzwi tarasowych i zajęte kafelki szyb, w innych scenach `null`), `enter(kind)` (`dom`, `szklarnia`, `miasto`), `leave()`, `pixel(x, y)` (kolor piksela płótna w punkcie świata — test
   D1a), `itemStats()` (ikony z pamięci), `bagAlert()` (czy widać „Plecak pełny!”), `setDay(dzień)` (pora roku, festyn —
   F8), `music()` (bieżąca muzyka albo null, gdy dźwięk niewczytany). `setLevel` dopasowuje też miejsca uprawy (`syncAreas`), jak rozbudowa rano. Kuchnia (KU2): `giveChest(key, count)`, `kitchen()`, `openKitchen()` (rozdz. 9zt.4); KU5: `doneGoalsBut(id)`, `freshBoard()` (rozdz. 9zw.5).
 

@@ -2904,6 +2904,11 @@ window.SowiaFarma = Object.freeze({
     start: FARM.start,
     boarsAt: scene.boarsAt || null,
     entry: scene.entry || null,
+    // Pralnia (uwaga z 2026-12-15): długość i liczba sznurków, rzędy drzwi tarasowych, zajęte kafelki szyb.
+    lineW: scene.lineW ?? null,
+    lines: scene.lines ?? null,
+    patio: scene.patio || null,
+    blocked: scene.blocked || null,
     slots: (scene.slots || []).map((slot) => ({ ...slot })),
     buildings: scene.buildings.map((building) => ({ ...building })),
     objects: scene.objects.map((object) => ({ ...object })),

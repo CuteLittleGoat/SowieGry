@@ -195,7 +195,8 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   await sheet.locator('[data-place="pralnia"]').click();
   await expect(sheet).toHaveCount(0);
   const scene = await farm(page, () => window.SowiaFarma.scene());
-  expect([scene.kind, scene.w, scene.h]).toEqual(["pralnia", 20, 9]);
+  // Od uwagi z 2026-12-15 scena ma 22 kafelki (ściana z drzwiami tarasowymi, sznurki dalej na podwórku).
+  expect([scene.kind, scene.w, scene.h]).toEqual(["pralnia", 22, 9]);
   const owl = await farm(page, () => window.SowiaFarma.owl());
   expect([owl.tx, owl.ty]).toEqual([2, 7]);
   expect(await farm(page, () => window.SowiaFarma.musicFor())).toBe("farma-pralnia");
@@ -584,7 +585,9 @@ test("Pralnia 2026-12-15: ściana z drzwiami tarasowymi, Dłuższy sznurek ze St
     .poll(() => farm(page, () => window.SowiaFarma.state().pralnia?.secondLine), { timeout: 15_000 })
     .toBe(true);
   await expect(
-    page.getByText("Z Sowiego Butiku: Drugi sznurek — zawiśnie na podwórku Pralni pod Bąbelkiem"),
+    page.locator(".sowie-toast-chip", {
+      hasText: "Z Sowiego Butiku: Drugi sznurek — zawiśnie na podwórku Pralni pod Bąbelkiem",
+    }),
   ).toBeVisible({ timeout: 15_000 });
 
   // Odnowiona pralnia bez suszarki; Stolarnia Bartka: Dłuższy sznurek — gotowy jutro rano.
