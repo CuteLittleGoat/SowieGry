@@ -336,6 +336,89 @@ export const mapIcon = (options) =>
     options,
   );
 
+// ---------- Pralnia pod Bąbelkiem (etap 4, PR4): koszyki sortowania i życzenia klientów ----------
+
+// Krawędź wiklinowego koszyka sortowania na wysokości y (góra 7–33 na y 16, dół 10–30 na y 34).
+const binEdge = (y) => [r2(7 + ((y - 16) * 3) / 18), r2(33 - ((y - 16) * 3) / 18)];
+const binBand = (y0, y1, color) => {
+  const [l0, p0] = binEdge(y0);
+  const [l1, p1] = binEdge(y1);
+  return `<path d="M${l0} ${y0} L${p0} ${y0} L${p1} ${y1} L${l1} ${y1} Z" fill="${color}"/>`;
+};
+const BIN_LOOK = Object.freeze({
+  biale: Object.freeze({ body: "#ffffff", rim: "#f2eff7", weave: "#d9d3e3" }),
+  kolorowe: Object.freeze({ body: "#fff6e3", rim: "#ffd166", weave: "#f0a77c" }),
+  delikatne: Object.freeze({ body: "#e9ddff", rim: "#c9b6f2", weave: "#b39ddf" }),
+});
+
+/**
+ * Koszyk sortowania prania `bin` ("biale" | "kolorowe" | "delikatne"): biały z ręcznikiem, kolorowy w paski
+ * (różowy, żółty, błękitny) z wystającą skarpetką, delikatny lawendowy z różową kokardką.
+ */
+export const sortBinIcon = (bin, options) => {
+  const look = BIN_LOOK[bin] || BIN_LOOK.biale;
+  const body = "M7 16 H33 L30 34 H10 Z";
+  const peek =
+    bin === "kolorowe"
+      ? `<path d="M23 15 L24 6.5 Q24.2 5 25.8 5 H28.6 Q30 5 30 6.6 L29.6 15 Z" fill="#ff9fb2" stroke="${K}" stroke-width="1.6"/>
+         <path d="M24.2 8.4 H29.8" stroke="#fff" stroke-width="1.4"/>`
+      : bin === "biale"
+        ? `<path d="M11 15 Q10.6 7.6 16.6 7.4 Q20.4 7.6 21.4 15 Z" fill="#fffaf2" stroke="${K}" stroke-width="1.6"/>
+           <path d="M12.2 11 Q16 9.6 20.2 11" stroke="#8fd0f0" stroke-width="1.6" fill="none"/>`
+        : `<path d="M14 15 Q15 8 20 7.6 Q25 8 26 15 Z" fill="#ffd1e3" stroke="${K}" stroke-width="1.6"/>`;
+  const stripes =
+    bin === "kolorowe" ? binBand(16, 22, "#ff9fb2") + binBand(22, 28, "#ffe27a") + binBand(28, 34, "#8fd3ff") : "";
+  const weave = [22, 28]
+    .map((y) => {
+      const [left, right] = binEdge(y);
+      return `<path d="M${left} ${y} H${right}" stroke="${look.weave}" stroke-width="1.4"/>`;
+    })
+    .join("");
+  const bow =
+    bin === "delikatne"
+      ? `<ellipse cx="16.6" cy="25" rx="3.6" ry="2.4" transform="rotate(-25 16.6 25)" fill="#ff9fb2" stroke="${K}" stroke-width="1.4"/>
+         <ellipse cx="23.4" cy="25" rx="3.6" ry="2.4" transform="rotate(25 23.4 25)" fill="#ff9fb2" stroke="${K}" stroke-width="1.4"/>
+         <circle cx="20" cy="25.4" r="1.9" fill="#ff6f91" stroke="${K}" stroke-width="1.3"/>`
+      : "";
+  return iconSvg(
+    `${peek}
+     <path d="${body}" fill="${look.body}"/>${stripes}${weave}
+     <path d="${body}" fill="none" stroke="${K}" stroke-width="2"/>
+     <rect x="5" y="13" width="30" height="5" rx="2.5" fill="${look.rim}" stroke="${K}" stroke-width="2"/>${bow}
+     ${shine(11.6, 21.6, 1.6, 0.8, -70)}${shine(9.6, 14.6, 1.4, 0.6, 0)}`,
+    options,
+  );
+};
+
+/** Życzenie klienta przy koszu: `iron` — żelazko z duszą, `scent` — pachnący kwiatek, `mend` — igła z nitką. */
+export const wishIcon = (wish, options) =>
+  iconSvg(
+    wish === "iron"
+      ? `${rod("M12.5 16 Q13.5 8.5 19.5 8.5 H25.5 Q28.8 8.5 28 15.5", "#ff9fb2", 2.6)}
+         <path d="M5.5 30 H33.5 L31.6 22 Q28 15 18.5 15.4 Q9 16.6 5.5 30 Z" fill="#d9dde6" stroke="${K}" stroke-width="2"/>
+         <path d="M5.5 30 H33.5 V32.6 Q33.5 33.6 32.4 33.6 H6.6 Q5.5 33.6 5.5 32.4 Z" fill="#9aa3b5" stroke="${K}" stroke-width="1.8"/>
+         <rect x="15" y="20" width="9" height="4.4" rx="2.2" fill="#ff9d4d" stroke="${K}" stroke-width="1.3"/>
+         ${shine(26.6, 20.6, 2, 0.9, -30)}`
+      : wish === "scent"
+        ? `${rod("M20 23 V35", "#5cb85f", 2.2)}
+           <path d="M20 31 Q13 30 11.5 25.5 Q17.5 25 20 31 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.5"/>
+           ${[0, 72, 144, 216, 288]
+             .map((angle) => {
+               const radians = ((angle - 90) * Math.PI) / 180;
+               return `<circle cx="${r2(20 + Math.cos(radians) * 5.6)}" cy="${r2(16 + Math.sin(radians) * 5.6)}" r="4.4" fill="#c9a7f0" stroke="${K}" stroke-width="1.6"/>`;
+             })
+             .join("")}
+           <circle cx="20" cy="16" r="3.4" fill="#ffe27a" stroke="${K}" stroke-width="1.5"/>
+           <path d="M28.5 6.5 q1.8 -1.8 3.6 0 t3.6 0 M30 11 q1.5 -1.5 3 0 t3 0" fill="none" stroke="#ff9fb2" stroke-width="1.6"/>
+           ${shine(18.8, 9.4, 1.4, 0.7, -30)}`
+        : `<path d="M28.6 9.6 Q37 17 27 22.4 Q15 27.4 11.6 19.6" fill="none" stroke="#ff6f91" stroke-width="2.2"/>
+           ${rod("M8.5 33 L29.5 8", "#d9dde6", 2.6)}
+           <ellipse cx="28.4" cy="9.4" rx="1" ry="2.2" transform="rotate(40 28.4 9.4)" fill="#fff" stroke="${K}" stroke-width="0.8"/>
+           <circle cx="11.6" cy="19.6" r="1.6" fill="#ff6f91" stroke="${K}" stroke-width="1.1"/>
+           ${shine(21, 17.6, 1.4, 0.6, -50)}`,
+    options,
+  );
+
 /** Ikonki miejsc na mapie (`data-place`). */
 export const MAP_ICONS = Object.freeze({
   farma: wheatIcon,

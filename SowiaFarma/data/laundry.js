@@ -116,6 +116,24 @@ export const DRYERS = Object.freeze([
   Object.freeze({ name: "Suszarka bębnowa", seconds: 8, spots: 1 }),
   Object.freeze({ name: "Szafa suszarnicza", seconds: 5, spots: 2 }),
 ]);
+// Porwana skarpetka (rozdz. 5.2 i 5.4; etap PR4): w wietrzny dzień, gdy pranie ze skarpetkami przeschnie do połowy,
+// wiatr może porwać jedną (raz na miejsce na sznurku, szansa z ziarnem farmy; naraz najwyżej jedna skarpetka). Leży na
+// podwórku pralni (`spots` — wolne kafelki trawy), aż Sówka ją stuknie; w nocy wraca sama. Kosz bez skarpetki czeka
+// z wydaniem.
+export const SOCK = Object.freeze({
+  chance: 0.5,
+  after: 0.5,
+  spots: Object.freeze(
+    [
+      [18, 6],
+      [19, 7],
+      [16, 7],
+      [19, 4],
+      [15, 6],
+      [18, 3],
+    ].map((spot) => Object.freeze(spot)),
+  ),
+});
 // Prasowanie (`levels.zelazko`): przejścia żelazkiem na zagniecenie w minigrze (PR4); magiel — bez minigry.
 export const IRONS = Object.freeze([
   Object.freeze({ name: "Żelazko z duszą", swipes: 2 }),

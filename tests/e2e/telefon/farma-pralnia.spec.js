@@ -2,7 +2,8 @@
 // między Kuźnią a Placem wędrowców (przed odnowieniem — „Wkrótce otwarcie”), punkt „Pralnia pod Bąbelkiem” na mapie
 // (Sówka staje przed drzwiami pralni), a dłuższa ulica dalej działa: Plac wędrowców i targ w porcie. PR3: list Wujka
 // Romana, odnowienie w Stolarni, wnętrze z ladą, balią i sznurkiem, kosz od lady do wydania („Dalej”), zapłata
-// i płatek przyjaźni, sznurek w deszcz (wyschnie w nocy), muzyka pralni i wyjście na ulicę.
+// i płatek przyjaźni, sznurek w deszcz (wyschnie w nocy), muzyka pralni i wyjście na ulicę. PR4: minigra sortowania
+// (bez błędu i z błędami), prasowanie przeciągnięciem żelazka, ikonki życzeń i porwana przez wiatr skarpetka.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, uniqueProject } = require("../emulator");
 
@@ -74,6 +75,46 @@ test("Pralnia PR2: punkt na mapie, budynek na ulicy z „Wkrótce otwarcie”, P
 async function basketCard(sheet, id) {
   const card = sheet.locator(`[data-basket="${id}"]`);
   return { card, next: card.locator(`[data-next="${id}"]`) };
+}
+
+/** Minigra sortowania (PR4): każda rzecz do swojego koszyka; `mistakes` razy najpierw zły koszyk (dymek „Ups!”). */
+async function playSort(sheet, mistakes = 0) {
+  const item = sheet.locator(".farma-sort-item");
+  await expect(item).toBeVisible();
+  let wrong = mistakes;
+  while (await sheet.locator(".farma-sort").count()) {
+    const wash = await item.getAttribute("data-wash");
+    if (wrong > 0) {
+      const bad = ["biale", "kolorowe", "delikatne"].find((bin) => bin !== wash);
+      await sheet.locator(`[data-bin="${bad}"]`).click();
+      await expect(sheet.locator(".farma-sort-oops")).not.toBeEmpty();
+      await expect(item).toHaveAttribute("data-wash", wash);
+      wrong -= 1;
+    }
+    await sheet.locator(`[data-bin="${wash}"]`).click();
+  }
+}
+
+/** Minigra prasowania (PR4): pierwsze zagniecenie — przeciągnięcie tam i z powrotem, reszta — po dwa stuknięcia. */
+async function playIron(page, sheet) {
+  const canvas = sheet.locator(".farma-iron-canvas");
+  await expect(canvas).toBeVisible();
+  const creases = JSON.parse(await canvas.getAttribute("data-creases"));
+  const box = await canvas.boundingBox();
+  const at = (x, y) => [box.x + x * box.width, box.y + y * box.width];
+  const [fx, fy] = creases[0];
+  await page.mouse.move(...at(fx - 0.12, fy));
+  await page.mouse.down();
+  await page.mouse.move(...at(fx + 0.12, fy), { steps: 6 });
+  await page.mouse.move(...at(fx - 0.12, fy), { steps: 6 });
+  await page.mouse.up();
+  for (const [x, y] of creases.slice(1))
+    for (let pass = 0; pass < 2; pass += 1) {
+      if (!(await sheet.locator(".farma-iron-canvas").count())) return;
+      const left = Number((await sheet.locator(".farma-iron-left").textContent()).match(/\d+/)?.[0] || 0);
+      if (!left) return;
+      await page.mouse.click(...at(x, y));
+    }
 }
 
 test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, sznurek w deszcz i wyjście na ulicę", async ({
@@ -153,6 +194,7 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   await expect(one.card.locator("[data-clothes]").first()).toBeVisible();
   await expect(one.next).toHaveText("Dalej: Sortuj");
   await one.next.click();
+  await playSort(sheet);
   await expect(one.next).toHaveText("Dalej: Do balii");
   await one.next.click();
   await expect(one.next).toHaveText("Dalej: Czekaj");
@@ -161,6 +203,7 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   // Druga balia nie istnieje — drugi kosz czeka.
   const two = await basketCard(sheet, second);
   await two.next.click();
+  await playSort(sheet);
   await two.next.click();
   await expect(page.locator("[data-live]")).toContainText("Balia jest zajęta — poczekaj, aż skończy.");
   await farm(page, () => window.SowiaFarma.laundryStep(25));
@@ -170,7 +213,10 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   await farm(page, () => window.SowiaFarma.laundryStep(12));
   laundry = await farm(page, () => window.SowiaFarma.laundry());
   expect(["suche", "gotowe"]).toContain(laundry.baskets.find((basket) => basket.id === first).stage);
-  if (await one.next.textContent().then((text) => text === "Dalej: Prasuj")) await one.next.click();
+  if (await one.next.textContent().then((text) => text === "Dalej: Prasuj")) {
+    await one.next.click();
+    await playIron(page, sheet);
+  }
   await expect(one.next).toHaveText("Dalej: Wydaj");
   const before = await farm(page, () => window.SowiaFarma.state());
   await one.next.click();
@@ -207,5 +253,97 @@ test("Pralnia PR3: list Wujka, odnowienie w Stolarni, kosz od lady do wydania, s
   await farm(page, () => window.SowiaFarma.closeSheet());
   laundry = await farm(page, () => window.SowiaFarma.laundry());
   expect(["suche", "gotowe"]).toContain(laundry.baskets.find((basket) => basket.id === second).stage);
+  expect(errors).toEqual([]);
+});
+
+test("Pralnia PR4: sortowanie bez błędu i z błędami, prasowanie przeciągnięciem żelazka i porwana skarpetka", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  const sheet = page.locator(".farma-sheet");
+
+  // Otwarta pralnia (bez listu — od razu), rano kosze na ladzie.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(8);
+    F.setDay(43);
+    F.setLevel("pralnia", 1);
+  });
+  await farm(page, () => window.SowiaFarma.sleep());
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  let laundry = await farm(page, () => window.SowiaFarma.laundry());
+  const ironed = laundry.baskets.find((basket) => basket.wants.iron && basket.items.includes("skarpetki"));
+  const other = laundry.baskets.find((basket) => basket.id !== ironed?.id);
+  expect(ironed).toBeTruthy();
+  expect(other).toBeTruthy();
+  await farm(page, () => window.SowiaFarma.enter("pralnia"));
+  await farm(page, () => window.SowiaFarma.setWeather("slonce"));
+  await farm(page, () => window.SowiaFarma.openLaundry());
+
+  // Kosz z prasowaniem: rysowana ikonka żelazka przy życzeniu.
+  const one = await basketCard(sheet, ironed.id);
+  await expect(one.card.locator('.farma-wish[data-wish="iron"] svg.farma-icon-svg')).toBeVisible();
+
+  // Sortowanie bez błędu: trzy duże koszyki, rzecz po rzeczy.
+  await expect(one.next).toHaveText("Dalej: Sortuj");
+  await one.next.click();
+  await expect(sheet.getByRole("heading", { name: /^Sortowanie — kosz / })).toBeVisible();
+  await expect(sheet.locator(".farma-sort-bin")).toHaveCount(3);
+  for (const bin of ["biale", "kolorowe", "delikatne"]) {
+    const box = await sheet.locator(`[data-bin="${bin}"]`).boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(56);
+  }
+  await playSort(sheet);
+  await expect(page.locator("[data-live]")).toContainText("Posortowane bez błędu — gwiazdka za sortowanie!");
+  await expect(one.next).toHaveText("Dalej: Do balii");
+  await expect(one.card.locator(".farma-item-name")).toHaveText(/★★$/);
+
+  // Drugi kosz — dwa razy zły koszyk: dymki „Ups!”, bez gwiazdki za sortowanie.
+  const two = await basketCard(sheet, other.id);
+  await two.next.click();
+  await playSort(sheet, 2);
+  await expect(page.locator("[data-live]")).toContainText("2 błędy, tym razem bez gwiazdki za sortowanie");
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.baskets.find((basket) => basket.id === ironed.id).sorted).toBe(0);
+  expect(laundry.baskets.find((basket) => basket.id === other.id).sorted).toBe(2);
+
+  // Pranie i sznurek; wiatr porywa skarpetkę (jak w wietrzny dzień), pranie schnie dalej.
+  await one.next.click();
+  await farm(page, () => window.SowiaFarma.laundryStep(25));
+  await expect(one.next).toHaveText("Dalej: Na sznurek");
+  await one.next.click();
+  const sock = await farm(page, (id) => window.SowiaFarma.windSock(id), ironed.id);
+  expect(sock?.basket).toBe(ironed.id);
+  await expect(one.card.locator(".farma-basket-stage")).toContainText("Wiatr porwał skarpetkę");
+  await farm(page, () => window.SowiaFarma.laundryStep(12));
+
+  // Prasowanie: żelazko z duszą — każde zagniecenie po dwóch przejściach.
+  await expect(one.next).toHaveText("Dalej: Prasuj");
+  await one.next.click();
+  await expect(sheet.getByRole("heading", { name: /^Prasowanie — kosz / })).toBeVisible();
+  await expect(sheet.locator(".farma-iron-left")).toContainText("Zostało zagnieceń:");
+  await playIron(page, sheet);
+  await expect(page.locator("[data-live]")).toContainText("gładkie jak kartka");
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.baskets.find((basket) => basket.id === ironed.id).done.iron).toBe(true);
+
+  // Bez skarpetki kosz czeka; Sówka łapie ją na podwórku.
+  await expect(one.next).toHaveText("Dalej: Złap skarpetkę");
+  await expect(one.next).toBeDisabled();
+  await expect(one.card.locator(".farma-basket-stage")).toContainText("brakuje tylko skarpetki");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  expect(await farm(page, () => window.SowiaFarma.hint())).toContain("Wiatr porwał skarpetkę!");
+  await clickTile(page, sock.x, sock.y);
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Złapana! Skarpetka wraca do kosza" })).toBeVisible();
+  laundry = await farm(page, () => window.SowiaFarma.laundry());
+  expect(laundry.sock).toBeNull();
+
+  // Wydanie: trzy gwiazdki (sortowanie bez błędu i prasowanie).
+  await farm(page, () => window.SowiaFarma.openLaundry());
+  await expect(one.next).toHaveText("Dalej: Wydaj");
+  await one.next.click();
+  await expect(page.locator("[data-live]")).toContainText("★★★");
   expect(errors).toEqual([]);
 });

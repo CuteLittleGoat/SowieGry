@@ -493,6 +493,8 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
   // Pralnia pod Bąbelkiem (etap 4, PR3): co się tu robi — zależnie od koszy na ladzie.
   if (place === "pralnia") {
     const baskets = state.pralnia?.baskets || [];
+    // PR4: porwana skarpetka na podwórku — najpierw ją złapać.
+    if (state.pralnia?.sock) return "Wiatr porwał skarpetkę! Stuknij ją na podwórku — wróci do kosza.";
     if (baskets.some((basket) => basket.stage === "gotowe"))
       return "Kosz gotowy! Stuknij ladę i „Dalej: Wydaj” — klient zapłaci od razu.";
     if (baskets.some((basket) => basket.stage === "mokre"))

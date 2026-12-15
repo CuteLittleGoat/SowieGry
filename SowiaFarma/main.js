@@ -90,7 +90,7 @@ import { createExpansionSheets } from "./ui/expansion.js";
 import { createPenSheets } from "./ui/pen.js";
 import { clientGenitive, createLaundrySheets } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
-import { basketById, laundryOpen, laundryTick } from "./sim/laundry.js";
+import { basketById, blowSock, catchSock, laundryOpen, laundryTick, sockAt } from "./sim/laundry.js";
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
@@ -869,6 +869,20 @@ function actAt(x, y) {
     shooAt(pest, { x, y });
     return;
   }
+  // Pralnia (PR4): porwana przez wiatr skarpetka na podwórku — Sówka ją łapie, wraca do kosza.
+  if (scene.kind === "pralnia" && sockAt(state, x, y)) {
+    const caught = catchSock(state);
+    if (caught.ok) {
+      play("zbior", { volume: 0.4, pitch: 1.3 });
+      toast(`Złapana! Skarpetka wraca do kosza ${clientGenitive(basketById(state, caught.id)?.who)}.`);
+      joy();
+      laundrySheets.update(true);
+      markDirty();
+      save();
+      refresh();
+    }
+    return;
+  }
   const forage = state.forage.findIndex((_, at) => {
     const tile = forageTile(scene, at);
     return tile && tile.x === x && tile.y === y;
@@ -1290,6 +1304,7 @@ const laundrySheets = createLaundrySheets({
   toast,
   play,
   refresh,
+  reducedMotion,
   onDone: (step) => {
     actionsToday += 1;
     if (step === "deliver") {
@@ -1312,7 +1327,9 @@ function laundryStep(dt) {
       toast(
         event.type === "washed"
           ? `Pranie ${who} uprane — powieś je na sznurku.`
-          : `Pranie ${who} wyschło — kosz czeka na ladzie.`,
+          : event.type === "sock"
+            ? `Wiatr porwał skarpetkę z prania ${who}! Leży na podwórku pralni — stuknij ją.`
+            : `Pranie ${who} wyschło — kosz czeka na ladzie.`,
       );
     }
     play("dzwonek", { volume: 0.25, pitch: 1.4 });
@@ -3093,6 +3110,13 @@ window.SowiaFarma = Object.freeze({
   laundryStep(seconds) {
     laundryStep(seconds);
     refresh();
+  },
+  /** Pralnia (PR4): wiatr porywa skarpetkę z kosza `id` (jak w wietrzny dzień na sznurku). → skarpetka albo null. */
+  windSock(id) {
+    const sock = blowSock(state, id);
+    laundrySheets.update(true);
+    refresh();
+    return sock ? { ...sock } : null;
   },
   /** Kuchnia (etap 4, KU2): zapis kuchni i arkusz „Kuchnia” (jak stuknięcie kuchenki). */
   kitchen: () => JSON.parse(JSON.stringify(state.kitchen ?? null)),

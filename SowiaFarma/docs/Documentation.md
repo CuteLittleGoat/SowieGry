@@ -63,6 +63,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR1    | Pralnia pod Bąbelkiem — logika (etap 4, Analiza 10): katalog 14 rzeczy z kolorem prania, klienci (12 mieszkańców i 5 gości) z szafami, życzenia, urządzenia i czasy (`data/laundry.js`), kosze rano z ziarnem, kroki kosza, maszyny z licznikiem sekund, noc kończy wszystko, gwiazdki, zapłata, płatki, serduszko (`sim/laundry.js`), zapis `pralnia` i `stats.washed` — bez zmian na ekranie (rozdz. 9zzb)                                                                                                                                         | ✅ 2026-12-14                           |
 | PR2    | Pralnia pod Bąbelkiem na ulicy (etap 4, Analiza 10): budynek między Kuźnią a Placem wędrowców (`LAUNDRY`, ulica 50 kolumn, Plac i port o 5 kolumn w prawo), fasada `drawLaundry` (`render/art/laundry.js`) — zamknięta z deskami i kartką „Wkrótce otwarcie”, punkt „Pralnia pod Bąbelkiem” na mapie z ikonką SVG — rozdz. 9zzc                                                                                                                                                                                                                      | ✅ 2026-12-14                           |
 | PR3    | Pralnia pod Bąbelkiem działa (etap 4, Analiza 10): list Wujka Romana od Rangi 2 i dnia 40, odnowienie w Stolarni (4000 Dziupaków i 20 kwiatów), wnętrze z ladą, balią, deską i sznurkiem na podwórku (`laundryScene`, `drawLaundryRoom`, `render/laundry.js`), arkusz z przyciskiem „Dalej” (`ui/laundry.js`), licznik prania i suszenia, Poranek, podpowiedzi, muzyka `farma-pralnia` (rozdz. 9zzd)                                                                                                                                                 | ✅ 2026-12-15                           |
+| PR4    | Pralnia — minigry i życzenia (etap 4, Analiza 10): sortowanie rzecz po rzeczy do trzech koszyków z dymkami „Ups!”, prasowanie przeciągnięciem żelazka (2 / 1 przejście, magiel bez minigry), rysowane ikonki koszyków i życzeń, porwana przez wiatr skarpetka na podwórku (`ui/laundry-games.js`, `SOCK`) — rozdz. 9zze                                                                                                                                                                                                                              | ✅ 2026-12-15                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -157,6 +158,7 @@ SowiaFarma/
   render/art/laundry.js fasada pralni na ulicy (PR2); rzeczy do prania, kosz, balia, pralka, deska, sznurek (PR3)
   render/laundry.js     pralnia w każdej klatce (PR3): kosze na ladzie, pranie w balii, pranie na sznurku, kółka postępu
   ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”
+  ui/laundry-games.js   minigry pralni (PR4): sortowanie do trzech koszyków, prasowanie żelazkiem; nazwy rzeczy i klientów
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
@@ -8227,11 +8229,151 @@ E4]`, `[F2, F3, A3, C4]`, `[G2, G3, B3, D4]`), skoczna melodia w oktawie 5–6 (
   Dziupaków, `stats.washed` 1, płatki; drugi kosz w deszcz zostaje na sznurku; drzwi → ulica (35, 5); sen — „W nocy
   wyschło pranie z 1 kosza”.
 
+## 9zze. Pralnia — minigry sortowania i prasowania, ikonki życzeń i porwana skarpetka (etap PR4 etapu 4, Analiza 10 rozdz. 5.2–5.4 i 7.3, 2026-12-15)
+
+„Sortuj” i „Prasuj” w arkuszu pralni otwierają minigry (bez limitu czasu, bez porażki), życzenia przy koszu mają
+rysowane ikonki SVG, a w wietrzny dzień wiatr może porwać skarpetkę z prania na sznurku — kosz czeka z wydaniem,
+aż Sówka ją złapie na podwórku. Cerowanie zostaje jednym stuknięciem (maszyna do szycia — PR5).
+
+### 9zze.1. Logika (`data/laundry.js`, `sim/laundry.js`)
+
+- **`SOCK = { chance: 0.5, after: 0.5, spots: [[18, 6], [19, 7], [16, 7], [19, 4], [15, 6], [18, 3]] }`** (zamrożone)
+  — szansa, że wiatr porwie skarpetkę, część czasu schnięcia, po której próbuje, i wolne kafelki trawy podwórka pralni,
+  na które spada.
+- Zapis: nowe pole **`pralnia.sock`** — `null` albo `{ basket, x, y }`; `emptyLaundry()` daje `sock: null`; slot sznurka
+  może mieć `gust: true` (wiatr już próbował). `normalizeLaundry` zostawia skarpetkę tylko z koszem, który jest,
+  i z całkowitymi `x`, `y` (inaczej `null`; stary zapis bez pola — `null`); `syncLaundry` zeruje skarpetkę kosza,
+  którego już nie ma. Komentarz nagłówka pliku opisuje oba pola.
+- **`ironSwipes(state)`** — `ironOf(state).swipes`: 2 (żelazko z duszą), 1 (parowe), 0 (magiel — bez minigry).
+- **`sockOf(state)`**, **`sockAt(state, x, y)`** — porwana skarpetka i czy leży na kafelku.
+- **`blowSock(state, id)`** — kosz musi mieć `skarpetki`, naraz najwyżej jedna skarpetka; kafelek `pick(SOCK.spots)`
+  z ziarnem `farma:{ziarno}:{dzień}:skarpetka:{id}`; bez `laundryOf` (wołane w trakcie `laundryTick` — nie przebudowuje
+  miejsc maszyn w pół pętli). → skarpetka albo null.
+- **`catchSock(state)`** → `{ ok: true, id }` (skarpetka wraca do kosza) albo `{ ok: false, reason: "brak-skarpetki" }`.
+- `laundryTick`: na sznurku przy pogodzie `wiatr`, gdy kosz ma skarpetki, miejsce nie ma `gust`, a zostało
+  `≤ lineSeconds × SOCK.after` sekund — `gust = true` i rzut `createRng("farma:{ziarno}:{dzień}:wiatr:{id}")
+.chance(0,5)`; trafiony i `blowSock` się uda — wydarzenie **`{ type: "sock", id }`** (przed sprawdzeniem końca
+  schnięcia, więc i przy dużym kroku czasu).
+- `nextStep`: po życzeniach — **`"sock"`**, gdy skarpetka tego kosza leży na podwórku (inaczej `"deliver"`);
+  `deliverBasket` → `{ ok: false, reason: "skarpetka" }`; `laundryNight` — skarpetka wraca sama (`sock = null`).
+
+### 9zze.2. Minigry (`ui/laundry-games.js` — nowy plik)
+
+- Tu (a nie w `ui/laundry.js`) są **`clientGenitive`** i **`clothesName`** — `ui/laundry.js` je importuje
+  i eksportuje dalej (bez cyklu modułów).
+- **`sortBin(id)`** — koszyk rzeczy (`CLOTHES[id].wash`, nieznana — `kolorowe`). **`sortOops(name, id, bin)`** — dymek
+  po złym koszyku: delikatna rzecz — „Ups! {nazwa} to delikatne pranie — w zwykłym wszystko by się skurczyło!”, zwykła
+  do delikatnych — „{nazwa}? To nie jest delikatne pranie — śmiało do zwykłego!”, do białych — „Ups! {nazwa} w białym
+  praniu? Wszystkie koszule wyszłyby różowe!”, do kolorowych — „Ups! {nazwa} w kolorowym praniu? Wyszłoby szare jak
+  chmurka!”. **`sortSummary(errors, who, rainbow)`** — „Posortowane bez błędu — gwiazdka za sortowanie! Kosz {kogo}
+  czeka na pranie.”, „Posortowane — N błąd / błędy / błędów, tym razem bez gwiazdki za sortowanie. …”, z Tęczową pralką
+  — „…, ale Tęczowa pralka nie farbuje: gwiazdka zostaje!”.
+- Prasowanie: płótno **`IRON_W = 3`** × **`IRON_H = 2,1`** jednostek (jak kafelki świata — te same grubości konturów),
+  **`IRON_RADIUS = 0,2`** (trafienie żelazkiem), odstęp zagnieceń co najmniej 0,34. **`ironedItem(basket)`** — rzecz
+  z kosza najwyżej w kolejności koszula, obrus, obrusKwiaty, poszewka, sukienka, ręcznik, fartuch, podkoszulek, chusta,
+  kombinezon, sweterek, szalik, czapka, skarpetki (nieznana — na końcu). **`creasesFor(basket, swipes)`** — 4–6
+  zagnieceń z ziarnem `pranie:{id}:{dzień}:zagniecenia` (te same przy każdym otwarciu): `x = 1,5 ± 0,55`,
+  `y = 1,05 ± 0,5`, `angle ±0,6`, `left = max(1, swipes)`, `inside: false` (do 200 prób, żeby zachować odstęp).
+  **`ironStroke(creases, from, to, radius)`** — punkty odcinka co pół promienia; wejście żelazka nad zagniecenie
+  (`inside` z fałszu na prawdę, `left > 0`) to jedno przejście (`left − 1`); → ile zagnieceń właśnie zniknęło.
+  **`ironRelease(creases)`** — palec w górę (`inside = false` — następne dotknięcie to nowe przejście).
+  **`ironDone(creases)`** — wszystkie `left ≤ 0`.
+- **`createLaundryGames(ctx)`** (`ctx`: `sheets`, `state()`, `items`, `toast`, `play`, `reducedMotion()`,
+  `done(step, basket, result)`, `back()`) → `{ sort(id), iron(id) }`:
+  - **`sort(id)`** (kosz na ladzie, nieposortowany) — arkusz „Sortowanie — kosz {kogo}” (`is-kitchen is-laundry
+is-laundry-game`, przycisk „Wróć” → `back()`): notka „Stuknij koszyk, do którego pasuje rzecz: białe, kolorowe albo
+    delikatne.”, `.farma-sort-progress` „Rzecz N z M” (z błędami: „· N błąd / błędy / błędów”), `.farma-sort-item`
+    (`data-clothes`, `data-wash`; ikonka rzeczy 72 px z `items.clothesCanvas`, nazwa `clothesName`), `.farma-sort-oops`
+    (dymek), trzy przyciski **`.farma-sort-bin`** (`data-bin`, ikonka `sortBinIcon` 44 px, nazwa koloru, licznik
+    wrzuconych rzeczy). Dobry koszyk — `klik` (1,3), następna rzecz; zły — `klik` (0,7), błąd, dymek, rzecz zostaje
+    i podskakuje (klasa `is-wrong`). Po ostatniej rzeczy `sortBasket(state, id, błędy)`, dymek `sortSummary`,
+    `done("sort", …)`. Kontener `.farma-sort` ma `data-game-basket` (nie `data-basket` — to atrybut kart koszy).
+  - **`iron(id)`** (suchy kosz z niespełnionym prasowaniem) — arkusz „Prasowanie — kosz {kogo}”: notka („Przeciągnij
+    żelazko po zagnieceniach — każde zniknie po dwóch przejściach (po pierwszym już blednie).” albo dla parowego „…
+    każde zniknie po jednym przejściu.”), płótno `.farma-iron-canvas` (`role="img"`, `aria-label` „Prasowanie:
+    {rzecz}”, `data-creases` — JSON `[[x, y]…]` jako ułamki szerokości płótna, dla testów) i `.farma-iron-left`
+    („Zostało zagnieceń: N z M”, na koniec „Gładkie jak kartka — pranie {kogo} wyprasowane!”). Rysunek (po każdym
+    ruchu; płótno w pikselach ekranu × `iconRatio()`, przekształcenie `szerokość / IRON_W`): różowy pokrowiec
+    `#ffd1e3` w białe kropki (r 0,025 co 0,3, co drugi rząd przesunięty), rzecz `drawClothing(…, 1,5, 1,05, 1,6)`,
+    zagniecenia `drawCrease(x, y, 0,36, angle, left / swipes)`, żelazko `drawIron` 0,55 przy palcu (+0,1, +0,12) albo
+    w prawym dolnym rogu, para tylko przy parowym, z palcem na płótnie i bez „Mniej ruchu”. Wskaźnik:
+    `pointerdown` (z `setPointerCapture`) — przejście w miejscu dotknięcia, `pointermove` z wciśniętym palcem — odcinek
+    od poprzedniego punktu, `pointerup` / `pointercancel` — `ironRelease`. Wszystko wyprasowane — `ironBasket`,
+    `lisc` (0,4, 1,2), „Wyprasowane — pranie {kogo} gładkie jak kartka.”, `done("iron", …)`.
+
+### 9zze.3. Arkusz pralni (`ui/laundry.js`)
+
+- `createLaundryGames` z kontekstem arkusza: `done` — `onDone` przy udanym kroku, `refresh()`, lista koszy
+  `open(true)`; `back` — `open(true)`. Przed minigrą zapamiętuje przewinięcie listy (`lastTop`) — `open(true)` wraca
+  w to samo miejsce, także gdy lista nie była otwarta.
+- `act`: `sort` → minigra (`{ game: true }`); `iron` → minigra przy `ironSwipes > 0`, z maglem — `ironBasket`
+  i „Magiel: wyprasowane w mig — pranie {kogo} gładkie jak kartka.” Przycisk „Dalej” odświeża listę tylko wtedy, gdy
+  krok nie otworzył minigry.
+- `stepLabel("sock")` — „Złap skarpetkę” (przycisk wyłączony, jak „Czekaj”). `stageText` z porwaną skarpetką: przy
+  schnięciu i „Suche — zostało życzenie klienta.” dopisek „ Wiatr porwał skarpetkę — złap ją na podwórku!”, zamiast
+  „Gotowe do wydania!” — „Suche — brakuje tylko skarpetki: wiatr porwał ją na podwórko, stuknij ją!”.
+- Życzenia: „Życzenia: ” i znaczki **`.farma-wish`** (`data-wish`, `is-done`) — ikonka `wishIcon` i tekst (spełnione
+  z „ ✓”).
+
+### 9zze.4. Rysunki (`render/art/laundry.js`, `render/laundry.js`, `ui/svg-icons.js`)
+
+- `drawClothing(…, { single })` — przy `single` skarpetki rysują jedną skarpetkę (dx 0) zamiast pary.
+- **`drawIron(context, cx, cy, size = 0,5, { steamy, steam })`** — cień, korpus `#9aa3b5` (czworokąt (cx − 0,58 s,
+  cy), (cx + 0,5 s, cy), (cx + 0,56 s, cy − 0,42 s), (cx − 0,18 s, cy − 0,5 s)), stopa `#d9dde6` (1,14 s × 0,11 s),
+  okienko (0,36 s × 0,18 s) — z duszą `#ff9d4d`, parowe `LAUNDRY_COLORS.water`; rączka (łamana 4 punktów) konturem
+  0,11 s i różowa `#ff9fb2` 0,06 s; błysk; `steam` — trzy białe obłoczki przy czubku (r 0,13 / 0,1 / 0,07 s).
+- **`drawCrease(context, x, y, length = 0,36, angle = 0, strength = 1)`** — `strength ≤ 0` nic; obrót o `angle`,
+  przezroczystość `0,3 + 0,6 × strength`, falista linia z trzech łuków (±0,06) — jasny brzeg `rgba(255,255,255,.9)`
+  0,6 konturu przesunięty o 0,035 i kreska `INK` 0,8 konturu.
+- `render/laundry.js`: `laundryAnimated` — także przy porwanej skarpetce; skarpetka na trawie: cień, jedna skarpetka
+  `drawClothing(…, x + 0,5, y + 0,55, 0,55, { angle: 0,6 + sin(3 t) × 0,18, single: true })` i dwie migające gwiazdki
+  `#fff1a8` (4 ramiona, skala `0,7 + |sin(4 t)| × 0,4`; przy `time = 0` — bez ruchu).
+- `ui/svg-icons.js`: **`sortBinIcon(bin, options)`** — wiklinowy koszyk 40 × 40 (`M7 16 H33 L30 34 H10 Z`, obręcz
+  `rect` 5;13 30 × 5): biały (`#ffffff`, obręcz `#f2eff7`, wystający kremowy ręcznik z błękitnym paskiem), kolorowy
+  (`#fff6e3` w trzy pasy: różowy `#ff9fb2`, żółty `#ffe27a`, błękitny `#8fd3ff`; obręcz `#ffd166`; różowa skarpetka),
+  delikatny (`#e9ddff`, obręcz `#c9b6f2`, różowa chusteczka i kokardka `#ff9fb2` z węzełkiem `#ff6f91`); dwa sploty,
+  kontur, dwa błyski. **`wishIcon(wish, options)`** — `iron`: żelazko `#d9dde6` z rozżarzonym okienkiem `#ff9d4d`
+  i różową rączką; `scent`: fioletowy kwiatek (5 płatków `#c9a7f0`, środek `#ffe27a`) na łodyżce z listkiem i różowe
+  falki zapachu; `mend`: igła `#d9dde6` z uszkiem i różową nitką `#ff6f91`.
+
+### 9zze.5. Gra (`main.js`, `ui/texts.js`, `style.css`)
+
+- `main.js`: import `blowSock`, `catchSock`, `sockAt`; `createLaundrySheets` dostaje `reducedMotion`. `actAt` w pralni:
+  `sockAt` → `catchSock`, `zbior` (0,4, 1,3), „Złapana! Skarpetka wraca do kosza {kogo}.”, `joy()`, `update(true)`,
+  `markDirty()`, `save()`, `refresh()` (stuknięcie trawy ze skarpetką — Sówka podlatuje i łapie). `laundryStep`:
+  wydarzenie `sock` — „Wiatr porwał skarpetkę z prania {kogo}! Leży na podwórku pralni — stuknij ją.” Hak testów
+  **`windSock(id)`** — `blowSock` (jak w wietrzny dzień) i odświeżenie; → kopia skarpetki albo null.
+- `ui/texts.js` → `hintFor(…, { place: "pralnia" })`: skarpetka na podwórku — najpierw „Wiatr porwał skarpetkę! Stuknij
+  ją na podwórku — wróci do kosza.”
+- `style.css`: `.farma-wish` (inline-flex, odstęp 2 px, margines 6 px; `is-done` — `#3f8f45`), `.farma-sort` (siatka,
+  odstęp 8 px), `.farma-sort-progress`, `.farma-sort-item` (kolumna, tło `#e3f4fb`, zaokrąglenie 16 px; `is-wrong` —
+  animacja `farma-sort-shake` 0,4 s: ±7 px w bok; bez niej przy `prefers-reduced-motion` i `.sowie-reduced-effects`),
+  `.farma-sort-name` (17 px, pogrubiona), `.farma-sort-oops` (min. 2,6 em, `#c2334a`), `.farma-sort-bins` (3 równe
+  kolumny, odstęp 8 px), `.farma-sort-bin` (kolumna, min. 92 px wysokości; ikonka 44 px), `.farma-iron-canvas`
+  (blok, szerokość 100% do 420 px, `aspect-ratio: 10 / 7`, zaokrąglenie 16 px, tło `#ffd1e3`, `touch-action: none`),
+  `.farma-iron-left` (pogrubiony, pośrodku).
+
+### 9zze.6. Testy
+
+- `tests/unit/farma-pralnia.test.mjs` — siedem testów PR4: porwana skarpetka (wydarzenie, kafelek z `SOCK.spots`,
+  raz na miejsce, najwyżej jedna, „Złap skarpetkę”, opis i podpowiedź, wydanie wstrzymane, zapis, złapanie, noc,
+  każdy kafelek lądowania — wolna trawa z drogą od wejścia); bez wiatru i bez skarpetek — nic, normalizacja pola
+  `sock`; żelazko (2 / 1 / 0 przejść), gwiazdki po sortowaniu z błędem; sortowanie (koszyk każdej rzeczy, dymki bez
+  emoji, odmiana „błąd / błędy / błędów”, Tęczowa pralka); prasowanie (4–6 zagnieceń z ziarnem, w granicach i z odstępem,
+  dotknięcia i przeciągnięcia, trzymanie palca nie liczy się drugi raz, `ironedItem`); rysunki (żelazko, zagniecenia,
+  jedna skarpetka, skarpetka na podwórku); ikonki SVG (koszyki i życzenia: kontur, błysk, bez emoji, każda inna).
+- `tests/e2e/telefon/farma-pralnia.spec.js`: pomocnicze `playSort(sheet, mistakes)` i `playIron(page, sheet)` (test PR3
+  przechodzi teraz przez minigry); trzeci test (telefony): ikonka życzenia, sortowanie bez błędu (koszyki ≥ 56 px,
+  ★★), drugi kosz z dwoma błędami (`sorted` 2), pranie i sznurek, `windSock`, prasowanie (przeciągnięcie i stuknięcia),
+  „Złap skarpetkę” wyłączone, podpowiedź, złapanie na podwórku, wydanie z ★★★.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
   od K6 także grupy Kuźni).
 - Kuźnia (K6): `.farma-forge-cost.is-short` — koszt, na który Sówki nie stać: `#c2334a`, `opacity: 1`.
+- Pralnia (PR4, rozdz. 9zze.5): `.farma-wish`, minigra sortowania (`.farma-sort…`, potrząśnięcie `farma-sort-shake`
+  bez ruchu przy „Mniej ruchu”), płótno prasowania `.farma-iron-canvas` (10 : 7, `touch-action: none`).
 - Pralnia (PR3, rozdz. 9zzd.6): `.farma-clothes` (znaczek rzeczy w koszu, tło `#e3f4fb`), `.farma-basket-due.is-late`
   (termin po czasie: `#c2334a`, pogrubiony, `opacity: 1`); karty koszy korzystają z klas Kuchni (`.farma-recipe`,
   `.farma-ingredient`, arkusz `is-kitchen`).
@@ -8319,7 +8461,8 @@ E4]`, `[F2, F3, A3, C4]`, `[G2, G3, B3, D4]`), skoczna melodia w oktawie 5–6 (
 - `farma-pralnia` (PR1, etap 4) — katalog Pralni, kosze rano, kroki kosza, czasy urządzeń i pogoda, noc, gwiazdki
   i zapłata, wydanie (płatki, serduszko), zapach i cerowanie, zapis (rozdz. 9zzb.5); PR2 — budynek na ulicy, fasada,
   mapa (rozdz. 9zzc.4); PR3 — list i odnowienie, scena, rysunki wnętrza i koszy, arkusz, teksty, muzyka (rozdz.
-  9zzd.8); e2e `farma-pralnia.spec.js` — pralnia na telefonach.
+  9zzd.8); PR4 — porwana skarpetka, żelazko, minigry sortowania i prasowania, rysunki i ikonki (rozdz. 9zze.6); e2e
+  `farma-pralnia.spec.js` — pralnia na telefonach.
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -8545,7 +8688,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**; dalej PR4–PR7. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**; dalej PR5–PR7. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

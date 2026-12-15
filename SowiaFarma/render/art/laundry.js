@@ -206,9 +206,9 @@ export const CLOTHES_LOOK = Object.freeze({
 
 /**
  * Rzecz do prania `id` (środek (cx, cy), `size` — wysokość w kafelkach, `angle` — obrót; mokra — ciemniejsza,
- * z kropelką). Nieznana rzecz — biała szmatka.
+ * z kropelką; `single` — jedna skarpetka zamiast pary, PR4). Nieznana rzecz — biała szmatka.
  */
-export function drawClothing(context, id, cx, cy, size = 0.6, { angle = 0, wet = false } = {}) {
+export function drawClothing(context, id, cx, cy, size = 0.6, { angle = 0, wet = false, single = false } = {}) {
   const look = CLOTHES_LOOK[id] || { shape: "cloth", color: "#ffffff", trim: "#e6e1ec" };
   const color = wet ? mix(look.color) : look.color;
   const lw = LINE / size;
@@ -283,7 +283,7 @@ export function drawClothing(context, id, cx, cy, size = 0.6, { angle = 0, wet =
       break;
     case "sock":
       context.save();
-      for (const dx of [-0.16, 0.16]) {
+      for (const dx of single ? [0] : [-0.16, 0.16]) {
         roundRect(context, dx - 0.12, -0.45, 0.24, 0.62, 0.1, color, lw);
         roundRect(context, dx - 0.12, 0.12, 0.34, 0.24, 0.12, color, lw);
         for (const by of [-0.3, -0.15]) roundRect(context, dx - 0.12, by, 0.24, 0.06, 0.02, look.trim, 0);
@@ -591,4 +591,84 @@ export function readyBadge(context, cx, cy, time = 0) {
     "#ffffff",
     0.045,
   );
+}
+
+// ---------- Minigra prasowania (etap 4, PR4 — Analiza 10, rozdz. 7.3) ----------
+
+/**
+ * Żelazko na desce w minigrze (środek stopy (cx, cy), `size` — długość stopy): z duszą — rozżarzone okienko, parowe
+ * (`steamy`) — błękitny zbiorniczek; `steam` — trzy obłoczki pary przy czubku (bez ruchu — tylko gdy Sówka prasuje).
+ */
+export function drawIron(context, cx, cy, size = 0.5, { steamy = false, steam = false } = {}) {
+  const s = size;
+  shadow(context, cx, cy + s * 0.1, s * 0.55, s * 0.08);
+  poly(
+    context,
+    [
+      [cx - s * 0.58, cy],
+      [cx + s * 0.5, cy],
+      [cx + s * 0.56, cy - s * 0.42],
+      [cx - s * 0.18, cy - s * 0.5],
+    ],
+    "#9aa3b5",
+    LINE,
+  );
+  roundRect(context, cx - s * 0.6, cy - s * 0.09, s * 1.14, s * 0.11, s * 0.04, "#d9dde6", LINE * 0.7);
+  roundRect(
+    context,
+    cx - s * 0.04,
+    cy - s * 0.4,
+    s * 0.36,
+    s * 0.18,
+    s * 0.06,
+    steamy ? LAUNDRY_COLORS.water : "#ff9d4d",
+    LINE * 0.6,
+  );
+  const handle = [
+    [cx - s * 0.3, cy - s * 0.46],
+    [cx - s * 0.18, cy - s * 0.84],
+    [cx + s * 0.3, cy - s * 0.84],
+    [cx + s * 0.4, cy - s * 0.46],
+  ];
+  stroke(context, handle, INK, s * 0.11);
+  stroke(context, handle, "#ff9fb2", s * 0.06);
+  shine(context, cx + s * 0.22, cy - s * 0.3, s * 0.08, s * 0.035, -0.5, 0.7);
+  if (steam)
+    for (const [dx, dy, r] of [
+      [-0.66, -0.16, 0.13],
+      [-0.82, -0.36, 0.1],
+      [-0.72, -0.56, 0.07],
+    ])
+      ell(context, cx + dx * s, cy + dy * s, r * s, r * s * 0.8, "#ffffff", LINE * 0.5);
+}
+
+/**
+ * Zagniecenie na prasowanej rzeczy: falista kreska długości `length` obrócona o `angle`, z jasnym brzegiem; `strength`
+ * (0–1) — ile zostało do wyprasowania (po pierwszym przejściu żelazka z duszą — bledsze; 0 — nie rysuje).
+ */
+export function drawCrease(context, x, y, length = 0.36, angle = 0, strength = 1) {
+  if (strength <= 0) return;
+  const wave = (shift) => {
+    const half = length / 2;
+    context.beginPath();
+    context.moveTo(-half, shift);
+    for (let index = 0; index < 3; index += 1) {
+      const x0 = -half + (length * index) / 3;
+      const x1 = x0 + length / 3;
+      context.quadraticCurveTo((x0 + x1) / 2, shift + (index % 2 ? 0.06 : -0.06), x1, shift);
+    }
+    context.stroke();
+  };
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.lineCap = "round";
+  context.globalAlpha = 0.3 + 0.6 * Math.min(1, strength);
+  context.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  context.lineWidth = LINE * 0.6;
+  wave(0.035);
+  context.strokeStyle = INK;
+  context.lineWidth = LINE * 0.8;
+  wave(0);
+  context.restore();
 }

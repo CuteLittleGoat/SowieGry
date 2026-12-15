@@ -4,9 +4,9 @@
 // pranie na sznurku (kołysze się; kółko postępu, w deszcz kropelka — wyschnie w nocy). Nieruchome tło pralni rysuje
 // render/interior.js (`drawLaundryRoom`) do płótna z pamięci. Jednostki świata: 1 = kafelek.
 import { LINE_X, WASHER_X, counterSpot } from "../data/scenes.js";
-import { basketPlace, dryerOf, laundryOf, lineSeconds, washerOf } from "../sim/laundry.js";
+import { basketPlace, dryerOf, laundryOf, lineSeconds, sockOf, washerOf } from "../sim/laundry.js";
 import { drawBasket, drawClothing, drawTub, drawWasher, progressRing, readyBadge } from "./art/laundry.js";
-import { ell, LINE } from "./art/kit.js";
+import { ell, LINE, shadow, star } from "./art/kit.js";
 
 // Karteczka kosza: na czas — zielona, ostatni dzień — żółta, po terminie — różowa.
 const TAG = Object.freeze({ czas: "#c8f0c0", dzis: "#fff1a8", po: "#ffc2d1" });
@@ -19,7 +19,7 @@ export function laundryAnimated(state) {
   const laundry = state.pralnia;
   if (!laundry?.machines) return false;
   const busy = Object.values(laundry.machines).some((slots) => (slots || []).some(Boolean));
-  return busy || (laundry.baskets || []).some((basket) => basket.stage === "gotowe");
+  return busy || Boolean(sockOf(state)) || (laundry.baskets || []).some((basket) => basket.stage === "gotowe");
 }
 
 /** Kosze, balia (pralki) i sznurek pralni `scene` w chwili `time` (sekundy gry; 0 — bez ruchu). */
@@ -67,6 +67,16 @@ export function drawLaundryActors(context, scene, state, time = 0) {
     if (slot.left === null) ell(context, cx, rope - 0.42, 0.08, 0.11, "#7fd0f0", LINE * 0.7);
     else if (seconds) progressRing(context, cx, rope - 0.42, 0.18, 1 - slot.left / seconds);
   });
+  // Porwana skarpetka (PR4) na trawie podwórka — kołysze się na wietrze, obok migają gwiazdki (stuknij — wraca).
+  const sock = sockOf(state);
+  if (sock) {
+    const wobble = time ? Math.sin(time * 3) * 0.18 : 0;
+    shadow(context, sock.x + 0.5, sock.y + 0.88, 0.2, 0.05);
+    drawClothing(context, "skarpetki", sock.x + 0.5, sock.y + 0.55, 0.55, { angle: 0.6 + wobble, single: true });
+    const twinkle = time ? 0.7 + Math.abs(Math.sin(time * 4)) * 0.4 : 1;
+    star(context, sock.x + 0.84, sock.y + 0.22, 0.08 * twinkle, 4, 0.03 * twinkle, "#fff1a8", LINE * 0.5);
+    star(context, sock.x + 0.16, sock.y + 0.32, 0.06 * twinkle, 4, 0.025 * twinkle, "#fff1a8", LINE * 0.5);
+  }
   // Suszarka (PR5) — kółko postępu nad nią.
   const dryer = dryerOf(state);
   const dryerObject = scene.objects.find((object) => object.kind === "dryer");

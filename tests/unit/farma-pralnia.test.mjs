@@ -16,6 +16,7 @@ import {
   LAUNDRY_LEVELS,
   LINE_SECONDS,
   SCENTS,
+  SOCK,
   WASHERS,
   WASH_COLOR_IDS,
 } from "../../SowiaFarma/data/laundry.js";
@@ -26,6 +27,8 @@ import {
   basketById,
   basketPay,
   basketStars,
+  blowSock,
+  catchSock,
   clientsToday,
   counterSpots,
   deliverBasket,
@@ -42,6 +45,9 @@ import {
   newBasket,
   nextStep,
   normalizeLaundry,
+  sockAt,
+  sockOf,
+  ironSwipes,
   sortBasket,
   washBasket,
   washerCount,
@@ -69,10 +75,32 @@ import {
   sceneFor,
 } from "../../SowiaFarma/data/scenes.js";
 import { buy, shopOffers, upgradeAvailable } from "../../SowiaFarma/sim/economy.js";
-import { CLOTHES_LOOK, drawBasket, drawClothing, drawTub, drawWasher } from "../../SowiaFarma/render/art/laundry.js";
+import {
+  CLOTHES_LOOK,
+  drawBasket,
+  drawClothing,
+  drawCrease,
+  drawIron,
+  drawTub,
+  drawWasher,
+} from "../../SowiaFarma/render/art/laundry.js";
 import { drawInterior } from "../../SowiaFarma/render/interior.js";
 import { basketTag, drawLaundryActors, laundryAnimated } from "../../SowiaFarma/render/laundry.js";
 import { clientGenitive, clothesName, dueText, stageText, stepLabel, wishTexts } from "../../SowiaFarma/ui/laundry.js";
+import {
+  IRON_H,
+  IRON_RADIUS,
+  IRON_W,
+  creasesFor,
+  ironDone,
+  ironRelease,
+  ironStroke,
+  ironedItem,
+  sortBin,
+  sortOops,
+  sortSummary,
+} from "../../SowiaFarma/ui/laundry-games.js";
+import { sortBinIcon, wishIcon } from "../../SowiaFarma/ui/svg-icons.js";
 import { LAUNDRY_SOON, hintFor, laundrySoonText, morningLines } from "../../SowiaFarma/ui/texts.js";
 
 const WEATHERS = ["slonce", "pochmurno", "deszcz", "burza", "mgla", "wiatr", "upal", "tecza", "snieg"];
@@ -945,4 +973,233 @@ test("Pralnia PR3: podpowiedzi w pralni, muzyka „farma-pralnia” i kartka „
   assert.match(hintFor(state, { place: "pralnia" }), /^Kosz gotowy!/);
   assert.equal(SCENE_MUSIC.pralnia, "farma-pralnia");
   assert.match(LAUNDRY_SOON, /Pralnia pod Bąbelkiem — wkrótce otwarcie!/);
+});
+
+/** Pranie kosza `id` w wietrzny dzień aż do połowy schnięcia na sznurku. → wydarzenia z sznurka. */
+function windyLine(state, id) {
+  state.weather.today = "wiatr";
+  sortBasket(state, id, 0);
+  washBasket(state, id);
+  laundryTick(state, 30);
+  assert.equal(hangBasket(state, id, "sznurek").ok, true);
+  return laundryTick(state, 6);
+}
+
+/** Farma z otwartą pralnią, na której wiatr porwie skarpetkę z kosza (pierwsze ziarno, które trafia). */
+function sockFarm() {
+  for (let index = 0; index < 40; index += 1) {
+    const state = defaultState(`f-pral-sock${index}`);
+    state.day = 41;
+    state.levels.pralnia = 1;
+    const live = loadState(JSON.parse(JSON.stringify(state)));
+    const basket = addBasket(live, { items: ["skarpetki", "koszula", "recznik", "czapka"] });
+    const events = windyLine(live, basket.id);
+    if (events.some((event) => event.type === "sock")) return { state: live, basket, events };
+  }
+  throw new Error("żadne ziarno nie porwało skarpetki");
+}
+
+test("Pralnia PR4: wiatr porywa skarpetkę z sznurka — leży na podwórku, wstrzymuje wydanie, Sówka ją łapie", () => {
+  const { state, basket, events } = sockFarm();
+  assert.deepEqual(events, [{ type: "sock", id: basket.id }]);
+  const sock = sockOf(state);
+  assert.equal(sock.basket, basket.id);
+  assert.ok(SOCK.spots.some(([x, y]) => x === sock.x && y === sock.y));
+  assert.ok(sockAt(state, sock.x, sock.y));
+  assert.equal(sockAt(state, sock.x + 1, sock.y), false);
+  // Raz na miejsce na sznurku i najwyżej jedna naraz.
+  assert.deepEqual(laundryTick(state, 1), []);
+  assert.equal(blowSock(state, basket.id), null);
+  // Pranie schnie dalej; suche czeka na skarpetkę (bez wydania).
+  laundryTick(state, 30);
+  assert.equal(basketById(state, basket.id).stage, "gotowe");
+  assert.equal(nextStep(state, basketById(state, basket.id)), "sock");
+  assert.equal(stepLabel(state, "sock"), "Złap skarpetkę");
+  assert.match(stageText(state, basketById(state, basket.id)), /brakuje tylko skarpetki/);
+  assert.match(hintFor(state, { place: "pralnia" }), /^Wiatr porwał skarpetkę!/);
+  assert.deepEqual(deliverBasket(state, basket.id), { ok: false, reason: "skarpetka" });
+  // Zapis i wczytanie — skarpetka zostaje na swoim kafelku.
+  const back = loadState(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(sockOf(back), sock);
+  // Złapana — kosz do wydania.
+  assert.deepEqual(catchSock(state), { ok: true, id: basket.id });
+  assert.equal(sockOf(state), null);
+  assert.deepEqual(catchSock(state), { ok: false, reason: "brak-skarpetki" });
+  assert.equal(nextStep(state, basketById(state, basket.id)), "deliver");
+  assert.equal(deliverBasket(state, basket.id).ok, true);
+  // Noc: niezłapana skarpetka wraca sama (nic nie ginie).
+  const night = sockFarm().state;
+  assert.ok(sockOf(night));
+  const { state: morning } = advanceDay(night);
+  assert.equal(sockOf(morning), null);
+  // Każde miejsce lądowania to wolna trawa podwórka pralni (Sówka do niego doleci).
+  const scene = sceneFor("pralnia", morning);
+  for (const [x, y] of SOCK.spots) {
+    assert.ok(x >= LAUNDRY_YARD && x < LAUNDRY_W, `${x},${y}`);
+    assert.ok(walkable(scene, morning, x, y), `${x},${y}`);
+    assert.ok(findPath(scene, morning, scene.entry, { x, y }), `${x},${y}: droga`);
+  }
+});
+
+test("Pralnia PR4: skarpetki nie ma bez wiatru, bez skarpetek w koszu i z koszem, którego nie ma", () => {
+  let windy = 0;
+  for (let index = 0; index < 12; index += 1) {
+    const state = openLaundry();
+    state.seed = `f-pral-calm${index}`;
+    const socks = addBasket(state, { items: ["skarpetki", "recznik", "czapka", "koszula"] });
+    sortBasket(state, socks.id, 0);
+    washBasket(state, socks.id);
+    laundryTick(state, 30);
+    hangBasket(state, socks.id, "sznurek");
+    state.weather.today = "slonce";
+    assert.deepEqual(laundryTick(state, 30), [{ type: "dried", id: socks.id, machine: "sznurek" }]);
+    // Wiatr, ale bez skarpetek — nic nie fruwa.
+    const plain = addBasket(state, { items: ["koszula", "recznik", "czapka", "obrus"] });
+    windy += windyLine(state, plain.id).filter((event) => event.type === "sock").length;
+  }
+  assert.equal(windy, 0);
+  // Zapis: skarpetka z koszem, którego nie ma, albo bez kafelka — znika; stary zapis bez pola — null.
+  const state = openLaundry();
+  const basket = addBasket(state, { items: ["skarpetki", "koszula", "recznik", "czapka"] });
+  for (const [sock, kept] of [
+    [{ basket: basket.id, x: 18, y: 6 }, true],
+    [{ basket: "k999", x: 18, y: 6 }, false],
+    [{ basket: basket.id, x: "18", y: 6 }, false],
+    ["skarpetka", false],
+  ]) {
+    const saved = JSON.parse(JSON.stringify(state));
+    saved.pralnia.sock = sock;
+    assert.equal(Boolean(sockOf(loadState(saved))), kept, JSON.stringify(sock));
+  }
+  const old = JSON.parse(JSON.stringify(state));
+  delete old.pralnia.sock;
+  assert.equal(loadState(old).pralnia.sock, null);
+});
+
+test("Pralnia PR4: żelazko — 2 przejścia z duszą, 1 parowe, magiel bez minigry; gwiazdki za sortowanie z błędem", () => {
+  assert.deepEqual(
+    [0, 1, 2].map((zelazko) => ironSwipes(openLaundry({ levels: { zelazko } }))),
+    [2, 1, 0],
+  );
+  const state = openLaundry();
+  const clean = addBasket(state);
+  const messy = addBasket(state);
+  sortBasket(state, clean.id, 0);
+  sortBasket(state, messy.id, 3);
+  assert.equal(basketStars(basketById(state, clean.id)), 3);
+  assert.equal(basketStars(basketById(state, messy.id)), 2);
+  assert.equal(basketById(state, messy.id).sorted, 3);
+  assert.equal(sortBasket(state, messy.id, 0).ok, false);
+});
+
+test("Pralnia PR4: sortowanie — koszyk każdej rzeczy, śmieszne dymki bez emoji, podsumowanie po polsku", () => {
+  for (const id of CLOTHES_IDS) assert.ok(WASH_COLOR_IDS.includes(sortBin(id)), id);
+  assert.equal(sortBin("nieznane"), "kolorowe");
+  const texts = [
+    sortOops("Sweterek", "sweterek", "kolorowe"),
+    sortOops("Koszula", "koszula", "delikatne"),
+    sortOops("Skarpetki", "skarpetki", "biale"),
+    sortOops("Ręcznik", "recznik", "kolorowe"),
+  ];
+  assert.match(texts[0], /^Ups! Sweterek to delikatne pranie/);
+  assert.match(texts[1], /^Koszula\? To nie jest delikatne pranie/);
+  assert.match(texts[2], /^Ups! Skarpetki w białym praniu\?/);
+  assert.match(texts[3], /^Ups! Ręcznik w kolorowym praniu\?/);
+  for (const text of texts) assert.doesNotMatch(text, EMOJI);
+  assert.match(sortSummary(0, "Henia"), /^Posortowane bez błędu — gwiazdka za sortowanie! Kosz Henia/);
+  assert.match(sortSummary(1, "Henia"), /^Posortowane — 1 błąd, tym razem bez gwiazdki/);
+  assert.match(sortSummary(3, "Henia"), /— 3 błędy,/);
+  assert.match(sortSummary(5, "Henia"), /— 5 błędów,/);
+  assert.match(sortSummary(2, "Henia", true), /Tęczowa pralka nie farbuje: gwiazdka zostaje!/);
+});
+
+test("Pralnia PR4: prasowanie — 4–6 zagnieceń z ziarnem kosza, przejścia żelazkiem, dotknięcie też się liczy", () => {
+  const counts = new Set();
+  for (let index = 1; index <= 30; index += 1) {
+    const basket = { id: `k${index}`, day: 41, items: ["koszula"] };
+    const creases = creasesFor(basket, 2);
+    counts.add(creases.length);
+    assert.ok(creases.length >= 4 && creases.length <= 6);
+    assert.deepEqual(creasesFor(basket, 2), creases, "te same przy każdym otwarciu");
+    for (const crease of creases) {
+      assert.ok(crease.x > 0.5 && crease.x < IRON_W - 0.5 && crease.y > 0.4 && crease.y < IRON_H - 0.4);
+      assert.equal(crease.left, 2);
+    }
+    for (const [at, crease] of creases.entries())
+      for (const other of creases.slice(at + 1)) assert.ok(Math.hypot(crease.x - other.x, crease.y - other.y) >= 0.34);
+  }
+  assert.ok(counts.size >= 2, "różna liczba zagnieceń");
+  // Dotknięcie każdego zagniecenia (palec w górę po każdym): z duszą — dwa razy, parowe — raz.
+  const basket = { id: "k7", day: 41, items: ["koszula"] };
+  const tapAll = (creases) =>
+    creases.reduce((smoothed, crease) => {
+      const done = ironStroke(creases, crease, crease);
+      ironRelease(creases);
+      return smoothed + done;
+    }, 0);
+  const soul = creasesFor(basket, 2);
+  assert.equal(tapAll(soul), 0);
+  assert.equal(ironDone(soul), false);
+  assert.ok(soul.every((crease) => crease.left === 1));
+  assert.equal(tapAll(soul), soul.length);
+  assert.equal(ironDone(soul), true);
+  const steam = creasesFor(basket, 1);
+  assert.equal(tapAll(steam), steam.length);
+  assert.equal(ironDone(steam), true);
+  // Przeciągnięcie tam i z powrotem przez zagniecenie — dwa przejścia (szybki ruch też: punkty co pół promienia).
+  const one = [{ x: 1.5, y: 1, angle: 0, left: 2, inside: false }];
+  assert.equal(ironStroke(one, { x: 0.2, y: 1 }, { x: 2.8, y: 1 }), 0);
+  assert.equal(one[0].left, 1);
+  assert.equal(ironStroke(one, { x: 2.8, y: 1 }, { x: 0.2, y: 1 }), 1);
+  assert.equal(one[0].left, 0);
+  // Ruch obok (dalej niż promień) — nic.
+  const miss = [{ x: 1.5, y: 1, angle: 0, left: 2, inside: false }];
+  ironStroke(miss, { x: 0.2, y: 1 + IRON_RADIUS * 1.2 }, { x: 2.8, y: 1 + IRON_RADIUS * 1.2 });
+  assert.equal(miss[0].left, 2);
+  // Dotknięcie (bez ruchu) to jedno przejście; trzymanie palca w miejscu — nie liczy się drugi raz.
+  const taps = creasesFor(basket, 2);
+  const [first] = taps;
+  ironStroke(taps, first, first);
+  ironStroke(taps, first, first);
+  assert.equal(first.left, 1);
+  ironRelease(taps);
+  ironStroke(taps, first, first);
+  assert.equal(first.left, 0);
+  // Na desce — płaska rzecz z kosza (skarpetki i czapka na końcu).
+  assert.equal(ironedItem({ items: ["skarpetki", "czapka", "recznik", "koszula"] }), "koszula");
+  assert.equal(ironedItem({ items: ["skarpetki", "czapka"] }), "czapka");
+  assert.equal(ironedItem({ items: ["nieznane", "skarpetki"] }), "skarpetki");
+});
+
+test("Pralnia PR4: rysunki — żelazko, zagniecenia, jedna skarpetka i skarpetka na podwórku bez złych liczb", () => {
+  const context = fakeContext();
+  drawIron(context, 1.5, 1, 0.55);
+  drawIron(context, 1.5, 1, 0.55, { steamy: true, steam: true });
+  drawCrease(context, 1, 1, 0.36, 0.4, 1);
+  drawCrease(context, 1, 1, 0.36, -0.4, 0.5);
+  drawCrease(context, 1, 1, 0.36, 0, 0);
+  drawClothing(context, "skarpetki", 0.5, 0.5, 0.6, { single: true });
+  assert.equal(context.calls.bad, 0);
+  const { state } = sockFarm();
+  assert.equal(laundryAnimated(state), true);
+  for (const time of [0, 1.7]) {
+    const actors = fakeContext();
+    drawLaundryActors(actors, sceneFor("pralnia", state), state, time);
+    assert.equal(actors.calls.bad, 0);
+  }
+});
+
+test("Pralnia PR4: ikonki SVG — trzy koszyki sortowania i trzy życzenia, kontur i błysk, bez emoji, każda inna", () => {
+  const icons = [
+    ...WASH_COLOR_IDS.map((bin) => sortBinIcon(bin)),
+    ...["iron", "scent", "mend"].map((wish) => wishIcon(wish)),
+  ];
+  for (const svg of icons) {
+    assert.match(svg, /^<svg/);
+    assert.match(svg, /#3b2f4a/);
+    assert.match(svg, /fill="#fff" opacity="\.85"/);
+    assert.doesNotMatch(svg, EMOJI);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+  }
+  assert.equal(new Set(icons).size, icons.length);
 });

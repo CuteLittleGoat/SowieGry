@@ -863,20 +863,28 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 - **„Dalej”:** stuknij ladę, balię, deskę albo sznurek — otworzy się lista koszy. Przy każdym koszu jest portret
   klienta, rzeczy (z kolorem prania: białe, kolorowe, delikatne), termin, życzenia, gdzie jest kosz — i jeden duży
   przycisk **„Dalej”** z następnym krokiem:
-  1. **Sortuj** — białe, kolorowe i delikatne osobno.
+  1. **Sortuj** — zabawa w sortowanie: rzeczy z kosza pokazują się po kolei, a Ty stukasz jeden z trzech koszyków —
+     **białe**, **kolorowe** (w paski) albo **delikatne** (z kokardką). Zły koszyk? Rzecz zostaje, pojawia się
+     śmieszny dymek („Ups!…”) i liczy się błąd. Bez błędu kosz dostaje gwiazdkę za sortowanie. Nie ma pośpiechu.
   2. **Do balii** — pranie trwa **20 sekund**; w balii mieści się jeden kosz naraz (drugi musi poczekać). Jeśli
      klient chce zapachu, do wody idzie jeden kwiat.
   3. **Na sznurek** — pranie schnie **10 sekund** w słońce, upał i wiatr, **16 sekund**, gdy jest pochmurno albo
      po tęczy, **25 sekund** we mgle. W **deszcz, burzę i śnieg** wisi mokre do nocy — rano jest suche.
-  4. **Prasuj** — tylko gdy klient o to prosił.
+  4. **Prasuj** — tylko gdy klient o to prosił: na desce leży rzecz z zagnieceniami (falkami). Przeciągnij palcem
+     żelazko po każdej falce — znika po **dwóch** przejściach (stuknięcie też się liczy). Nie da się przegrać.
   5. **Wydaj** — klient płaci od razu.
+- **Porwana skarpetka:** w **wietrzny** dzień wiatr czasem porwie skarpetkę z prania na sznurku — spadnie gdzieś na
+  trawę podwórka (dymek o tym powie). Kosz bez skarpetki czeka z wydaniem („Złap skarpetkę”): stuknij skarpetkę na
+  podwórku, a Sówka ją złapie. Gdyby została do wieczora — w nocy wróci do kosza sama.
+- Przy koszu widać, czego klient sobie życzy: **żelazko** — prasowanie, **kwiatek** — zapach, **igła z nitką** —
+  cerowanie (spełnione — z zielonym ptaszkiem).
 - Pranie i suszenie trwają także wtedy, gdy Sówka wyjdzie z pralni (dymek powie, że pranie jest uprane albo suche);
   w pauzie czas stoi. Co zostanie na noc w balii albo na sznurku, rano jest suche — Poranek o tym przypomni.
 - **Gwiazdki:** ★ za każdy kosz, ★ za sortowanie bez błędu, ★ za spełnione życzenia (widać je przy koszu po
   posortowaniu). **Zapłata:** więcej rzeczy i więcej gwiazdek — więcej Dziupaków; każde spełnione życzenie dokłada,
   za ★★★ na czas jest napiwek, a po terminie klient płaci mniej (ale kosz da się wydać). Kosz oddany na czas to
   **płatek przyjaźni** u klienta (★★★ — dwa), a pierwszy kosz na ★★★ na czas każdego dnia — **serduszko Rangi**.
-- W kolejnych aktualizacjach: zabawy przy sortowaniu i prasowaniu, pralki, suszarka, maszyna do szycia i większa lada.
+- W kolejnych aktualizacjach: pralki, suszarka, żelazko parowe i magiel, maszyna do szycia i większa lada.
 
 ## Plecak i skrzynia
 

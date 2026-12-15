@@ -4,10 +4,11 @@
 // (zmieniają przekazany `state`); losowanie tylko z ziarnem `farma:<ziarno>:<dzień>:pralnia`.
 //
 // Zapis: `state.pralnia = { baskets: [kosz…], machines: { pralka: [slot|null…], sznurek: [slot|null ×3],
-// suszarka: [slot|null…] }, next, gold, best, earned, today: { day, count, heart } }`, gdzie kosz to
+// suszarka: [slot|null…] }, next, gold, best, earned, today: { day, count, heart }, sock: null|{ basket, x, y } }`
+// (`sock` — od PR4: skarpetka porwana przez wiatr leży na podwórku pralni na kafelku (x, y)), gdzie kosz to
 // `{ id: "k12", who, day, due, items: [rzecz…], wants: { iron, scent, mend }, sorted: null|błędy, stage,
-// done: { iron, scent, mend }, big, rainbow }`, a slot maszyny `{ basket: "k12", left: sekundy | null }` (null — sznurek
-// w deszcz: schnie dopiero w nocy). Poziomy urządzeń w `state.levels` (data/laundry.js, LAUNDRY_LEVELS),
+// done: { iron, scent, mend }, big, rainbow }`, a slot maszyny `{ basket: "k12", left: sekundy | null, gust? }` (null —
+// sznurek w deszcz: schnie dopiero w nocy; `gust: true` — wiatr już raz próbował porwać skarpetkę z tego miejsca). Poziomy urządzeń w `state.levels` (data/laundry.js, LAUNDRY_LEVELS),
 // `state.stats.washed` — wydane kosze. Nieznane pola, osoby i rzeczy z nowszej wersji zostają.
 import { createRng } from "../../shared/engine/rng.js";
 import { FRIEND_IDS } from "../data/friends.js";
@@ -27,6 +28,7 @@ import {
   MORNING_BASKETS,
   PAY,
   SCENTS,
+  SOCK,
   WASHERS,
   WISHES,
 } from "../data/laundry.js";
@@ -55,6 +57,8 @@ export const dryerOf = (state) => DRYERS[levelOf(state, "suszarka")];
 export const dryerSpots = (state) => dryerOf(state)?.spots || 0;
 /** Żelazko według poziomu (żelazko z duszą → magiel). */
 export const ironOf = (state) => IRONS[levelOf(state, "zelazko")];
+/** Ile przejść żelazkiem na zagniecenie w minigrze (2 — z duszą, 1 — parowe, 0 — magiel bez minigry; PR4). */
+export const ironSwipes = (state) => ironOf(state).swipes;
 /** Czy stoi maszyna do szycia (cerowanie). */
 export const hasSewing = (state) => levelOf(state, "maszyna") > 0;
 /** Ile koszy mieści lada (wszystkie kosze w pralni zajmują ladę). */
@@ -73,6 +77,7 @@ export const emptyLaundry = () => ({
   best: 0,
   earned: 0,
   today: { day: 0, count: 0, heart: false },
+  sock: null,
 });
 
 /** Stan pralni w zapisie (stary zapis bez pralni dostaje pusty; liczba miejsc maszyn według poziomów). */
@@ -124,6 +129,8 @@ export function syncLaundry(state) {
     if (basket.stage === "pranie") basket.stage = "lada";
     else if (basket.stage === "suszenie") basket.stage = "mokre";
   }
+  // Skarpetka kosza, którego już nie ma (albo zepsuty zapis) — znika.
+  if (laundry.sock !== null && !(isObject(laundry.sock) && ids.has(laundry.sock.basket))) laundry.sock = null;
   return laundry;
 }
 
@@ -214,7 +221,8 @@ export function nextStep(state, basket) {
   if (basket.stage === "lada") return basket.sorted === null ? "sort" : "wash";
   if (basket.stage === "mokre") return "hang";
   if (["pranie", "suszenie"].includes(basket.stage)) return "wait";
-  return pendingWishes(state, basket)[0] || "deliver";
+  // PR4: porwana skarpetka — kosz czeka z wydaniem, aż Sówka ją złapie na podwórku (życzenia da się spełnić).
+  return pendingWishes(state, basket)[0] || (sockOf(state)?.basket === basket.id ? "sock" : "deliver");
 }
 
 /** Sortowanie (wynik minigry — liczba błędów). → { ok, errors } albo { ok: false, reason }. */
@@ -328,10 +336,20 @@ export function laundryTick(state, seconds) {
       events.push({ type: "washed", id: basket.id });
     }
   }
+  const weather = state.weather?.today;
   for (const machine of ["sznurek", "suszarka"]) {
     laundry.machines[machine].forEach((slot, index) => {
       if (!slot || slot.left === null) return;
       slot.left = Math.max(0, (Number(slot.left) || 0) - step);
+      // PR4: wiatr porywa skarpetkę z prania na sznurku, gdy przeschnie do połowy (raz na miejsce, z ziarnem).
+      if (machine === "sznurek" && weather === "wiatr" && !slot.gust) {
+        const basket = basketById(state, slot.basket);
+        if (basket?.items.includes("skarpetki") && slot.left <= (lineSeconds(weather) || 0) * SOCK.after) {
+          slot.gust = true;
+          const gust = createRng(`farma:${state.seed}:${state.day}:wiatr:${basket.id}`).chance(SOCK.chance);
+          if (gust && blowSock(state, basket.id)) events.push({ type: "sock", id: basket.id });
+        }
+      }
       if (slot.left > 0) return;
       const basket = basketById(state, slot.basket);
       laundry.machines[machine][index] = null;
@@ -356,7 +374,43 @@ export function laundryNight(state) {
     finished += 1;
   }
   for (const machine of MACHINES) laundry.machines[machine] = laundry.machines[machine].map(() => null);
+  // PR4: porwana skarpetka wraca w nocy do swojego kosza (nic nie ginie).
+  laundry.sock = null;
   return finished;
+}
+
+// ---------- Porwana skarpetka (PR4) ----------
+
+/** Skarpetka porwana przez wiatr: { basket, x, y } (kafelek na podwórku pralni) albo null. */
+export const sockOf = (state) => (isObject(state.pralnia?.sock) ? state.pralnia.sock : null);
+
+/** Czy na kafelku (x, y) podwórka leży porwana skarpetka. */
+export function sockAt(state, x, y) {
+  const sock = sockOf(state);
+  return Boolean(sock) && sock.x === x && sock.y === y;
+}
+
+/**
+ * Wiatr porywa skarpetkę z kosza `id` (musi mieć skarpetki; naraz najwyżej jedna): ląduje na jednym z kafelków
+ * `SOCK.spots` (z ziarnem farmy, dnia i kosza). → skarpetka albo null.
+ */
+export function blowSock(state, id) {
+  // Bez `laundryOf` — wołane w trakcie `laundryTick` (nie przebudowuje miejsc maszyn w pół pętli).
+  const laundry = state.pralnia;
+  const basket = basketById(state, id);
+  if (!isObject(laundry) || !basket || !basket.items.includes("skarpetki") || sockOf(state)) return null;
+  const [x, y] = createRng(`farma:${state.seed}:${state.day}:skarpetka:${id}`).pick(SOCK.spots);
+  laundry.sock = { basket: id, x, y };
+  return laundry.sock;
+}
+
+/** Sówka łapie porwaną skarpetkę — wraca do kosza. → { ok, id } albo { ok: false, reason }. */
+export function catchSock(state) {
+  const laundry = laundryOf(state);
+  const sock = laundry.sock;
+  if (!sock) return { ok: false, reason: "brak-skarpetki" };
+  laundry.sock = null;
+  return { ok: true, id: sock.basket };
 }
 
 // ---------- Wydanie i zapłata ----------
@@ -400,6 +454,7 @@ export function deliverBasket(state, id) {
   const basket = basketById(state, id);
   if (!basket) return { ok: false, reason: "nieznany-kosz" };
   if (!["suche", "gotowe"].includes(basket.stage)) return { ok: false, reason: "nie-suche" };
+  if (laundry.sock?.basket === id) return { ok: false, reason: "skarpetka" };
   const result = basketPay(state, basket);
   state.money += result.pay;
   state.stats.earned += result.pay;
@@ -496,5 +551,13 @@ export function normalizeLaundry(input) {
     best: count(raw.best),
     earned: count(raw.earned),
     today: { ...today, day: count(today.day), count: count(today.count), heart: bool(today.heart) },
+    // PR4: porwana skarpetka — tylko z koszem, który jest, i na całym kafelku.
+    sock:
+      isObject(raw.sock) &&
+      baskets.some((basket) => basket.id === raw.sock.basket) &&
+      Number.isInteger(raw.sock.x) &&
+      Number.isInteger(raw.sock.y)
+        ? { ...raw.sock }
+        : null,
   };
 }

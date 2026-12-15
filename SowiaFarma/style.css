@@ -1326,6 +1326,124 @@ button.farma-chip {
   opacity: 1;
 }
 
+/* Pralnia (PR4): życzenia z rysowanymi ikonkami, spełnione — zielone. */
+.farma-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
+}
+
+.farma-wish.is-done {
+  color: #3f8f45;
+  opacity: 1;
+}
+
+/* Pralnia (PR4): minigra sortowania — rzecz u góry, trzy duże koszyki na dole (≥ 56 px). */
+.farma-sort {
+  display: grid;
+  gap: 8px;
+}
+
+.farma-sort-progress {
+  margin: 0;
+  text-align: center;
+}
+
+.farma-sort-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #e3f4fb;
+}
+
+.farma-sort-item.is-wrong {
+  animation: farma-sort-shake 0.4s ease-in-out;
+}
+
+@keyframes farma-sort-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  75% {
+    transform: translateX(7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farma-sort-item.is-wrong {
+    animation: none;
+  }
+}
+
+.sowie-reduced-effects .farma-sort-item.is-wrong {
+  animation: none;
+}
+
+.farma-sort-name {
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.farma-sort-oops {
+  min-height: 2.6em;
+  margin: 0;
+  color: #c2334a;
+  font-weight: 600;
+  text-align: center;
+}
+
+.farma-sort-bins {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.farma-sort-bin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 6px 4px;
+}
+
+.farma-sort-bin .farma-icon-svg.is-big {
+  width: 44px;
+  height: 44px;
+}
+
+.farma-sort-bin-count {
+  font-size: 13px;
+}
+
+/* Pralnia (PR4): minigra prasowania — płótno 10 : 7 na całą szerokość arkusza, palec nie przewija strony. */
+.farma-iron-canvas {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 10 / 7;
+  margin: 0 auto;
+  border-radius: 16px;
+  background: #ffd1e3;
+  touch-action: none;
+}
+
+.farma-iron-left {
+  margin: 6px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
+
 .farma-recipe.is-cooked .farma-recipe-pic {
   animation: farma-cooked 0.6s ease-out;
 }
