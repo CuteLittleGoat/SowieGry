@@ -8908,6 +8908,43 @@ w jeden dzień"]`.
   wiersz kosza i „Bartek zawiezie!”, dymek „Bartek zawiózł Wielkie pranie Henia … Wielkie pranie × 2”, pusta lista,
   zapłata, `stats.washed` 1, `pralnia.best` 1.
 
+### 9zzi.8. Atlas grafik Pralni (osobny commit — `Uzyte_Grafiki/`)
+
+- Nowy dział **`farma-pralnia`** „Sowia Farma — Pralnia pod Bąbelkiem” (`Uzyte_Grafiki/sekcje/farma-pralnia.js`,
+  zakres 16000–16499, po dziale Zagrody w `SECTIONS`), numery 16000–16073. Fasady zabitej deskami z kartką „Wkrótce
+  otwarcie” nie ma w atlasie (grafika tymczasowa, zasada z rozdz. 9zzc).
+  - „Pralnia na ulicy” — wycinek ulicy (`farmaScene` ze sceną `TOWN`, środek `LAUNDRY.x + 2,5` × 2,7, 5,2 × 5,4
+    kafelka, `farmState({ pralnia: 1 })`): fasada odnowiona i z szyldem z bąbelkiem (`szyld: 1`).
+  - „Wnętrze pralni” — sceny prawdziwym rendererem (`laundryScene(levels, { lines })` ze stanu, `laundryFarm(levels,
+change, { weather, day, second })`: Kuchnia, odnowiona pralnia, pusty stan `emptyLaundry()` dopasowany przez
+    `laundryOf`, potem kosze `basket(id, who, items, extra)` i miejsca maszyn `put(laundry, machine, index, id, left)`
+    zgodne z etapem kosza — pralka: `pranie` / `mokre`, sznurek i suszarka: `suszenie`; `left: null` — sznurek w deszcz
+    i śnieg): cała pralnia na start (22 × 9, Sówka przy drzwiach; balia w trakcie prania, kosze na ladzie, pranie na
+    sznurku), sam sklep (14,6 × 9) w połowie rozbudowy (Szybkie pralki, Suszarka bębnowa, Większa lada, maszyna,
+    żelazko parowe; kosz po terminie, gotowy, mokre pranie) i w pełni rozbudowany (`ALL_LEVELS` — trzy Tęczowe pralki,
+    Szafa suszarnicza, Lada z półkami z Wielkim praniem, magiel, trzy sowy-roboty: Trybik nakręcony, Zębatka zacięta
+    `jam: 1`, Śrubka śpi), ściana z drzwiami tarasowymi (środek 14,4 × 4,9, 5,2 × 5,6 kafelka), podwórko (środek
+    17,9 × 4,7, 8,2 × 6,4 kafelka; `yardFarm(weather, day, extra)`) w słońcu z dwoma najdłuższymi sznurkami, w deszczu
+    i w śniegu (zima — `DAY.zima`) i porwana skarpetka (`pralnia.sock` na kafelku (19, 7), wiatr).
+  - „Rzeczy do prania” — 14 rzeczy z `CLOTHES_IDS` (`drawClothing` w kafelku 100 px na tle podłogi `#eefaf5`, opisy
+    `CLOTHES_WHAT` i kolor prania), mokre pranie (`wet`) i jedna skarpetka (`single`, na trawie `#a6dc86`).
+  - „Kosze” — `drawBasket` z karteczką na czas `#c8f0c0`, termin dziś `#fff1a8` i po terminie `#ffc2d1`, gotowy
+    (`ready` i `readyBadge`) i Wielkie pranie (`big`).
+  - „Urządzenia i znaczki w pralni” — balia (`drawTub`, sucha i w trakcie prania), Bąbelkowa pralka w trakcie prania
+    (`drawWasher` 3), deska z żelazkiem z duszą i parowym (`drawIroningBoard`), „gotowe”, kółko postępu (65%), bańka
+    mydlana, każda sowa-robot śpiąca i zacięta (`drawRobot`, `mode`; nazwa „zacięta” dla `she`).
+  - „Minigra prasowania” — płótno 3 × 2,1 jak w `ui/laundry-games.js` (różowy pokrowiec `#ffd1e3` w białe kropki,
+    koszula, 5 stałych zagnieceń `drawCrease` — część po jednym przejściu, żelazko z duszą i parowe z parą).
+  - „Ikony urządzeń pralni” — 19 ikon `sprzet:<id>` z malarza przedmiotów (`paintLaundryGear`: pralka 1–4, pralki,
+    suszarka 1–2, maszyna, lada 1–2, szyld, sznurek 1–2, żelazko, żelazko parowe, magiel, trzy roboty; nazwy z
+    `WASHERS`, `DRYERS`, `UPGRADES.lada` / `UPGRADES.sznurek`, `IRONS`, `ROBOTS`) i szpulka nici (`nici`).
+  - „Ikonki pralni” — rysowane ikonki SVG (`laundryIcon` z mapy i Poranka, `sortBinIcon` — białe, kolorowe,
+    delikatne, `wishIcon` — prasowanie, zapach, cerowanie).
+- `Uzyte_Grafiki/sekcje/dziupla.js`, `ACHIEVEMENT_WHAT` — opisy ikonek „Pralnia pod Bąbelkiem” i „Bąbelkowa
+  mistrzyni” (2188–2189); ikonka Drugiego sznurka z Sowiego Butiku (`dziupla:butik:farma:drugi-sznurek`) ma numer
+  2187 od uwag z 2026-12-15.
+- Razem w atlasie 1996 grafik.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -9241,7 +9278,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**, **PR7 — Pralnia w Sowim Świecie (2026-12-15), rozdz. 9zzi** — Pralnia gotowa; dalej atlas grafik Pralni. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**, **PR7 — Pralnia w Sowim Świecie (2026-12-15), rozdz. 9zzi** — Pralnia gotowa; **atlas grafik Pralni (2026-12-15), rozdz. 9zzi.8** — etap 4 gotowy. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

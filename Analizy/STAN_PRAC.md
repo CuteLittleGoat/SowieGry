@@ -63,6 +63,31 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-15 — Sowia Farma, etap 4: Pralnia pod Bąbelkiem gotowa (PR1–PR7) — etap 4 skończony.** Od 2. Rangi
+Miasteczka i 40. dnia Wujek Roman pisze list o starej pralni na ulicy Sowiogrodu (między Kuźnią a Placem wędrowców),
+a Puchacz Bartek odnawia ją w Stolarni (4000 Dziupaków i 20 kwiatów). Co rano mieszkańcy i goście zostawiają na
+ladzie **kosze z praniem** (termin 1–3 dni, czasem życzenie: prasowanie, zapach kwiatu, cerowanie). Przycisk „Dalej”
+prowadzi kosz krok po kroku: sortowanie do trzech koszyków (białe, kolorowe, delikatne — z zabawnym dymkiem przy
+pomyłce), pranie w balii albo pralce, suszenie na sznurku na podwórku albo w suszarce, prasowanie (przeciąganie
+żelazka) i wydanie — zapłata w Dziupakach, gwiazdki, płatki przyjaźni i serduszka Rangi. W wietrzny dzień wiatr może
+porwać skarpetkę — trzeba ją złapać na podwórku. Ulepszenia: pralki (Szybka, Bąbelkowa, Tęczowa — nie farbuje), druga
+i trzecia pralka, Suszarka bębnowa i Szafa suszarnicza, maszyna do szycia (Warsztat Pójdźki), większa lada, szyld
+z bąbelkiem (+1 kosz dziennie) i Dłuższy sznurek (Stolarnia), żelazko parowe i magiel (Kuźnia Bogny), a do tego trzy
+**sowy-roboty** od Poli (Trybik, Zębatka, Śrubka) — rano trzeba je nakręcić, czasem się zacinają. Twoje uwagi
+z 15 grudnia: między sklepem a podwórkiem stoi **ściana z drzwiami tarasowymi**, **Dłuższy sznurek** kupisz za
+Dziupaki w Stolarni (3 → 4 → 5 koszy), **Drugi sznurek** za Wypluffki w Sowim Butiku, a w deszcz, burzę i śnieg pranie
+na sznurku **nie schnie** (nad podwórkiem pada — przełóż je do suszarki albo poczekaj na pogodę). Na koniec (PR7):
+dzień po festynie gospodarz festynu przynosi **Wielkie pranie** (8 obrusów, termin 2 dni, zapłata podwójna), gotowe
+kosze może zawieźć klientom **wózek Bartka** (przy 10 kwiatkach przyjaźni), a pralnia ma własne odgłosy (bąbelki,
+bęben, para, tykanie robota, „fiu” porwanej skarpetki). W Sowiej Akademii — zadanie dnia „Wypierz 2 kosze”
+i osiągnięcia **Pralnia pod Bąbelkiem** (50 koszy) i **Bąbelkowa mistrzyni** (25 koszy na trzy gwiazdki); w Rekordach
+— wyprane kosze i najwięcej koszy w jeden dzień; w „Jak grać?” — 14. karta. Balans (symulator): pralnia otwiera się
+ok. 80. dnia i w drugim roku daje ok. 20–25% przychodu farmy. Atlas: nowy dział „Sowia Farma — Pralnia pod Bąbelkiem”
+(16000–16073: fasada, wnętrze na trzech etapach rozbudowy, drzwi tarasowe, podwórko w słońcu, deszczu i śniegu, rzeczy
+do prania, kosze, urządzenia, sowy-roboty, minigra prasowania, ikony urządzeń i ikonki), ikonka Drugiego sznurka 2187,
+ikonki osiągnięć 2188–2189; razem 1996 grafik (bez zamkniętej fasady „Wkrótce otwarcie”). Dalej czekam na Twoje
+polecenie (lista „na później” — punkt 6).
+
 **2026-12-14 — Sowia Farma, etap 4: Zagroda gotowa (Z1–Z4).** Gdy w domu jest Kuchnia, Puchacz Bartek buduje
 w Stolarni **Zagrodę** w prawym dolnym rogu farmy (wcześniej stoją tam paliki i tabliczka „Tu będzie zagroda”). Trzy
 poziomy: płotek (4 miejsca), **korytko** — samo podlewa (8), **ciepła wiata** — roślinki rosną także zimą (12).

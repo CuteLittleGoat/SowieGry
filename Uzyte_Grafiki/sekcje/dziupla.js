@@ -128,6 +128,11 @@ const ACHIEVEMENT_WHAT = Object.freeze({
     "Biały płotek ze sztachet na zielonej trawce, nad nim różowe serduszko, a przed płotkiem pięć okrągłych główek w kolorach roślinek-zwierzątek (biała krówka z łatką, czerwona kurka, różowy Boczkowiec, lawendowa owieczka i żółty Kaczeńczyk z dzióbkiem).",
   "sto-jajek":
     "Wiklinowy koszyk ze złotym pałąkiem, pełen jajek (dwa kremowe i jedno bladozielone kacze) z białymi błyskami; na koszyku złota gwiazdka.",
+  // Pralnia Sowiej Farmy (Analiza 10, PR7): pralka z bańkami i kosz z wyprasowanym praniem pod trzema gwiazdkami.
+  "pralnia-pod-babelkiem":
+    "Miętowa pralka na nóżkach z różowym przyciskiem i okienkiem; w okrągłym bębnie błękitna woda z białą falką i różowa skarpetka, nad pralką trzy bańki mydlane z błyskiem.",
+  "babelkowa-mistrzyni":
+    "Trzy złote gwiazdki nad wiklinowym koszem, a w nim równy stosik złożonego prania (kremowe, lawendowe i miętowe) z różową kokardką na wierzchu; po bokach dwie bańki mydlane.",
 });
 
 export const SECTION = {
