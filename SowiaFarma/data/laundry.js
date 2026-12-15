@@ -209,6 +209,14 @@ export const PAY = Object.freeze({
   big: 2,
   round: 5,
 });
+// Wielkie pranie (PR7, rozdz. 5.3): dzień po festynie gospodarz festynu (FESTIVAL_TASKS w data/npcs.js) przynosi kosz
+// obrusów — 8 sztuk (obrusy i obrusy w kwiaty, z ziarnem dnia), termin za 2 dni, zawsze z prasowaniem; zapłata × PAY.big.
+export const BIG_WASH = Object.freeze({
+  items: 8,
+  due: 2,
+  clothes: Object.freeze(["obrus", "obrusKwiaty"]),
+  hosts: Object.freeze({ wiosna: "flora", lato: "henio", jesien: "klementyna", zima: "bartek" }),
+});
 // Przyjaźń (przez `befriend`): kosz na czas +1 płatek, ★★★ na czas +2. Ranga: pierwszy kosz ★★★ na czas każdego dnia —
 // +1 serduszko.
 export const LAUNDRY_PETALS = Object.freeze({ onTime: 1, gold: 2 });

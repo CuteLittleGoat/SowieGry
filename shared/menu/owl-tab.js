@@ -73,6 +73,9 @@ const IDLE_SUMMARY = {
     // Zagroda (od Z4, etap 4): składniki zebrane w Zagrodzie i pogłaskane roślinki-zwierzątka.
     ["pen", "Składniki z Zagrody"],
     ["petted", "Pogłaskane roślinki"],
+    // Pralnia pod Bąbelkiem (od PR7, etap 4): wydane kosze i najwięcej koszy w jeden dzień.
+    ["washed", "Wyprane kosze"],
+    ["washBest", "Najwięcej koszy w jeden dzień"],
   ],
 };
 

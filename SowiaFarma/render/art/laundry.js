@@ -395,9 +395,10 @@ function mix(hex) {
 
 /**
  * Wiklinowy kosz z praniem (środek dna (cx, bottom), szerokość `w`): na wierzchu do 3 rzeczy z `items`; `tag` —
- * kolor karteczki z boku (null — bez); `ready` — złożone, wyprasowane pranie (równy stosik z kokardką).
+ * kolor karteczki z boku (null — bez); `ready` — złożone, wyprasowane pranie (równy stosik z kokardką); `big` —
+ * Wielkie pranie (PR7): różowa wstążka przez przód kosza z kokardą z lewej.
  */
-export function drawBasket(context, cx, bottom, w = 0.8, { items = [], tag = null, ready = false } = {}) {
+export function drawBasket(context, cx, bottom, w = 0.8, { items = [], tag = null, ready = false, big = false } = {}) {
   const h = w * 0.55;
   shadow(context, cx, bottom, w * 0.5, w * 0.08);
   // Rzeczy wystające z kosza (za przednią ścianką).
@@ -436,6 +437,12 @@ export function drawBasket(context, cx, bottom, w = 0.8, { items = [], tag = nul
   context.stroke();
   roundRect(context, cx - w * 0.52, bottom - h - w * 0.05, w * 1.04, w * 0.1, w * 0.05, "#d49a5c", LINE * 0.8);
   shine(context, cx - w * 0.28, bottom - h * 0.6, w * 0.07, h * 0.12, -0.3, 0.5);
+  if (big) {
+    roundRect(context, cx - w * 0.45, bottom - h * 0.56, w * 0.9, w * 0.09, w * 0.03, "#ff9fb2", LINE * 0.5);
+    ell(context, cx - w * 0.37, bottom - h * 0.5, w * 0.1, w * 0.065, "#ff6f91", LINE * 0.6, -0.5);
+    ell(context, cx - w * 0.19, bottom - h * 0.5, w * 0.1, w * 0.065, "#ff6f91", LINE * 0.6, 0.5);
+    ell(context, cx - w * 0.28, bottom - h * 0.5, w * 0.045, w * 0.045, "#ffb3c7", LINE * 0.5);
+  }
   if (tag) {
     roundRect(context, cx + w * 0.18, bottom - h * 0.78, w * 0.3, w * 0.22, w * 0.04, tag, LINE * 0.6);
     stroke(

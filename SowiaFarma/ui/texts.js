@@ -21,6 +21,8 @@ import { upcomingFor, visitFor } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
+// Gospodynie festynów (Wielkie pranie, PR7) — „przyniosła”; gospodarze — „przyniósł”.
+const FRIEND_SHE = new Set(["flora", "klementyna"]);
 const TILES_FORMS = ["grządka", "grządki", "grządek"];
 const PIGEON_FORMS = ["gołąb", "gołębie", "gołębi"];
 
@@ -407,6 +409,12 @@ export function morningLines(events) {
       lines.push({
         icon: "laundry",
         text: `Pralnia pod Bąbelkiem: ${event.count} ${plural(event.count, ["nowy kosz", "nowe kosze", "nowych koszy"])} z praniem (${names.join(", ")}).`,
+      });
+    } else if (event.type === "laundryBig") {
+      // Etap 4 (PR7): Wielkie pranie dzień po festynie — kosz obrusów od gospodarza festynu.
+      lines.push({
+        icon: "laundry",
+        text: `Wielkie pranie! ${FRIENDS[event.who]?.short || "Gospodarz"} po festynie ${FRIEND_SHE.has(event.who) ? "przyniosła" : "przyniósł"} do pralni 8 obrusów — termin 2 dni, zapłata podwójna.`,
       });
     } else if (event.type === "laundryNight") {
       lines.push({

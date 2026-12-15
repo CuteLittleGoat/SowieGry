@@ -6,6 +6,9 @@
 // plonów dnia w daniach z największym zyskiem ponad cenę składników; dania sprzedaje Heniowi, kupuje przepisy.
 // Z opcją `pen` (etap 4, Z4 — Analiza 11 rozdz. 10; zawsze z kuchnią) buduje Zagrodę zaraz po Kuchni (dwa kolejne
 // poziomy na końcu kolejki), sadzi roślinki-zwierzątka, głaszcze je co dzień i gotuje dania z Zagrody.
+// Z opcją `laundry` (etap 4, PR7 — Analiza 10 rozdz. 9; zawsze z kuchnią) odnawia Pralnię pod Bąbelkiem, gdy przyjdzie
+// list Wujka (kolejka `LAUNDRY_PRIORITY`), i co dzień przez `LAUNDRY_SECONDS` sekund gry obsługuje kosze z lady:
+// sortuje (co trzeci kosz z jednym błędem), pierze, suszy (suszarka, gdy wolna), prasuje, łapie skarpetkę i wydaje.
 import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
 import { hasQuality, isAnimalGoods, isDish, itemInfo } from "../data/items.js";
 import { PLANTS, inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
@@ -39,7 +42,22 @@ import {
   planCook,
   recipeOffers,
 } from "./kitchen.js";
+import {
+  catchSock,
+  deliverBasket,
+  dryerFree,
+  hangBasket,
+  ironBasket,
+  laundryOf,
+  laundryOpen,
+  laundryTick,
+  mendBasket,
+  nextStep,
+  sortBasket,
+  washBasket,
+} from "./laundry.js";
 import { shoo } from "./pests.js";
+import { createRng } from "../../shared/engine/rng.js";
 
 /** Kuchnia w symulatorze (KU5): część plonów zebranych danego dnia, którą symulator gotuje (Analiza 10 rozdz. 9). */
 export const KITCHEN_SHARE = 0.25;
@@ -53,6 +71,8 @@ export const KITCHEN_CREDIT_MAX = 60;
 let journal = null;
 // Zagroda w bieżącym dniu symulatora (`playDay(..., { pen: true })`, Z4) — kolejka ulepszeń z Zagrodą.
 let penMode = false;
+// Pralnia w bieżącym dniu symulatora (`playDay(..., { laundry: true })`, PR7) — kolejka ulepszeń z pralnią.
+let laundryMode = false;
 // Ile plonów symulator może jeszcze ugotować (25% zebranych, także z poprzednich dni; nowa symulacja — od zera).
 let credit = 0;
 
@@ -91,6 +111,27 @@ export const PEN_PRIORITY = Object.freeze([
   "zagroda",
   "zagroda",
 ]);
+// Kolejka z pralnią (PR7): odnowienie zaraz po Kuchni (w Stolarni jest od listu Wujka — Ranga 2, od 40. dnia), potem
+// pralka, suszarka i większa lada; dłuższy sznurek, szyld i reszta pralni na końcu.
+export const LAUNDRY_PRIORITY = Object.freeze([
+  ...PRIORITY.slice(0, 15),
+  "pralnia",
+  "pralka",
+  ...PRIORITY.slice(15, 16),
+  "suszarka",
+  "lada",
+  ...PRIORITY.slice(16),
+  "sznurek",
+  "szyld",
+  "pralka",
+  "pralki",
+  "lada",
+]);
+/** Ile sekund gry dziennie symulator spędza w pralni (PR7; w grze dzień trwa kilka minut). */
+export const LAUNDRY_SECONDS = 150;
+/** Co ile sekund gry symulator zagląda do koszy w pralni. */
+export const LAUNDRY_STEP = 5;
+
 // Kolejność sadzenia w Zagrodzie (Z4): miejsce `index` dostaje `PEN_ORDER[index % 4]` — najpierw jajka i mleko
 // (naleśniki), potem serek i boczek. Kaczeńczyk (akwarium-staw) — nie, symulator nie kupuje akwarium.
 export const PEN_ORDER = Object.freeze(["kurka", "krowka", "owieczka", "swinka"]);
@@ -99,7 +140,7 @@ export const PEN_ORDER = Object.freeze(["kurka", "krowka", "owieczka", "swinka"]
 export function planned(state) {
   const seen = {};
   const result = [];
-  for (const id of penMode ? PEN_PRIORITY : PRIORITY) {
+  for (const id of laundryMode ? LAUNDRY_PRIORITY : penMode ? PEN_PRIORITY : PRIORITY) {
     seen[id] = (seen[id] || 0) + 1;
     if ((state.levels[id] || 0) >= seen[id]) continue;
     if (result.some((entry) => entry.id === id)) continue;
@@ -409,7 +450,44 @@ function buyUpgrades(state) {
     // Zapas na nasiona: po zakupie zostaje co najmniej 60 Dziupaków.
     if (state.money - nextUpgrade(state, id).cost.money < 60) return;
     const before = state.money;
-    if (orderUpgrade(state, id).ok && journal && id === "zagroda") journal.penSpent += before - state.money;
+    if (!orderUpgrade(state, id).ok || !journal) continue;
+    if (id === "zagroda") journal.penSpent += before - state.money;
+    if (LAUNDRY_UPGRADES.has(id)) journal.laundrySpent += before - state.money;
+  }
+}
+
+// Ulepszenia pralni (PR7) — do dziennika symulatora (Dziupaki wydane na pralnię).
+const LAUNDRY_UPGRADES = new Set(["pralnia", "pralka", "pralki", "suszarka", "lada", "szyld", "sznurek"]);
+
+/**
+ * Pralnia w symulatorze (PR7): przez `LAUNDRY_SECONDS` sekund gry co `LAUNDRY_STEP` s robi kolejny krok każdego kosza
+ * (jak przycisk „Dalej”) — sortowanie (co trzeci kosz z jednym błędem, z ziarnem dnia), pranie, suszenie (suszarka,
+ * gdy wolna, inaczej sznurek; w deszcz ze sznurka do suszarki), prasowanie, cerowanie, łapanie skarpetki i wydanie.
+ * Co zostanie w maszynach, kończy noc (`laundryNight`).
+ */
+function doLaundry(state) {
+  if (!laundryOpen(state)) return;
+  const rng = createRng(`bot:${state.seed}:${state.day}:pralnia`);
+  for (let time = 0; time < LAUNDRY_SECONDS; time += LAUNDRY_STEP) {
+    for (const basket of [...laundryOf(state).baskets]) {
+      const step = nextStep(state, basket);
+      if (step === "sort") sortBasket(state, basket.id, rng.chance(1 / 3) ? 1 : 0);
+      else if (step === "wash") washBasket(state, basket.id);
+      else if (step === "hang") hangBasket(state, basket.id, dryerFree(state) ? "suszarka" : "sznurek");
+      else if (step === "move") hangBasket(state, basket.id, "suszarka");
+      else if (step === "iron") ironBasket(state, basket.id);
+      else if (step === "mend") mendBasket(state, basket.id);
+      else if (step === "sock") catchSock(state);
+      else if (step === "deliver") {
+        const result = deliverBasket(state, basket.id);
+        if (result.ok && journal) {
+          journal.laundry += result.pay;
+          journal.baskets += 1;
+          if (result.stars === 3) journal.gold += 1;
+        }
+      }
+    }
+    laundryTick(state, LAUNDRY_STEP);
   }
 }
 
@@ -545,12 +623,14 @@ function waterAll(state) {
 }
 
 /**
- * Jeden dzień symulatora (`kitchen` — z kuchnią, KU5; `pen` — z Zagrodą i kuchnią, Z4). → { state, events } po nocy.
+ * Jeden dzień symulatora (`kitchen` — z kuchnią, KU5; `pen` — z Zagrodą i kuchnią, Z4; `laundry` — z pralnią
+ * i kuchnią, PR7). → { state, events } po nocy.
  */
-export function playDay(input, { cozy = false, kitchen = false, pen = false } = {}) {
+export function playDay(input, { cozy = false, kitchen = false, pen = false, laundry = false } = {}) {
   const state = structuredClone(input);
   penMode = pen;
-  const cooking = kitchen || pen;
+  laundryMode = laundry;
+  const cooking = kitchen || pen || laundry;
   shooAll(state);
   const harvested = state.stats.harvested || 0;
   const penHarvested = state.stats.zagroda || 0;
@@ -563,6 +643,7 @@ export function playDay(input, { cozy = false, kitchen = false, pen = false } = 
     credit = cookDishes(state, credit);
   }
   deliverOrders(state);
+  if (laundry) doLaundry(state);
   sellExtra(state, cooking);
   buyUpgrades(state);
   if (cooking) learnRecipes(state);
@@ -581,11 +662,13 @@ export function playDay(input, { cozy = false, kitchen = false, pen = false } = 
 /**
  * Symulacja `days` dni od stanu `state`. → { state, milestones: { konewka, tv, szklarnia, poleMax, … — dzień },
  * minMoney, stuckDays, days: [{ day, earned, level, kitchen: { sales, orders, ingredients, recipes, cooked,
- * penSales, penDishes, penCooked, penSpent } }] } (`level` — poziom Zagrody po dniu). `kitchen` (KU5) — symulator gotuje; `pen` (Z4) — buduje Zagrodę i gotuje
- * z niej; `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni; z Zagrody: sprzedane składniki na surowo,
- * sprzedane dania z Zagrody, ugotowane dania z Zagrody, Dziupaki wydane na Zagrodę i sadzonki).
+ * penSales, penDishes, penCooked, penSpent, laundry, baskets, gold, laundrySpent } }] } (`level` — poziom Zagrody po
+ * dniu). `kitchen` (KU5) — symulator gotuje; `pen` (Z4) — buduje Zagrodę i gotuje
+ * z niej; `laundry` (PR7) — odnawia pralnię i wydaje kosze; `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni;
+ * z Zagrody: sprzedane składniki na surowo, sprzedane dania z Zagrody, ugotowane dania z Zagrody, Dziupaki wydane na
+ * Zagrodę i sadzonki; z pralni: zapłata za kosze, wydane kosze, kosze na ★★★, Dziupaki wydane na ulepszenia pralni).
  */
-export function simulate(state, days, { cozy = false, kitchen = false, pen = false } = {}) {
+export function simulate(state, days, { cozy = false, kitchen = false, pen = false, laundry = false } = {}) {
   let current = state;
   const log = [];
   credit = 0;
@@ -598,6 +681,7 @@ export function simulate(state, days, { cozy = false, kitchen = false, pen = fal
     poleMax: (value) => value.levels.pole >= 5,
     plot: (value) => value.levels.plot >= 1,
     zagroda: (value) => value.levels.zagroda >= 1,
+    pralnia: (value) => value.levels.pralnia >= 1,
   };
   let stuckDays = 0;
   let minMoney = Infinity;
@@ -613,10 +697,14 @@ export function simulate(state, days, { cozy = false, kitchen = false, pen = fal
       penDishes: 0,
       penCooked: 0,
       penSpent: 0,
+      laundry: 0,
+      baskets: 0,
+      gold: 0,
+      laundrySpent: 0,
     };
     const day = journal;
     try {
-      current = playDay(current, { cozy, kitchen, pen }).state;
+      current = playDay(current, { cozy, kitchen, pen, laundry }).state;
     } finally {
       journal = null;
     }

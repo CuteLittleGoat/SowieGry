@@ -233,9 +233,9 @@ test("KU5 Rekordy i „Jak grać?”: wiersze „Ugotowane dania” i „Różne
   assert.match(owlTab, /\["cooked", "Ugotowane dania"\]/);
   assert.match(owlTab, /\["dishes", "Różne dania"\]/);
   const cards = guideFor("farma").cards;
-  // Od Z4 po niej jest jeszcze 13. karta — „Zagroda”.
-  assert.equal(cards.length, 13);
-  const card = cards.at(-2);
+  // Od Z4 po niej jest jeszcze 13. karta — „Zagroda”, od PR7 — 14. „Pralnia pod Bąbelkiem”.
+  assert.equal(cards.length, 14);
+  const card = cards.at(-3);
   assert.deepEqual([card.id, card.title, card.gesture], ["kuchnia", "Kuchnia i Koszyk na drogę", "tap"]);
   for (const word of ["Stolarni", "Zeszyt", "„Gotuj”", "skrzyni", "Kozim Sklepiku", "Heniowi", "Koszyku na drogę"]) {
     assert.ok(card.text.includes(word), word);

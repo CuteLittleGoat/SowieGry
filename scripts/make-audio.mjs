@@ -910,6 +910,106 @@ const EFFECTS = {
       return add(bandpass(raw, 1200, 4), bandpass(raw, 2600, 6), 0, 0.5);
     },
   },
+  // Pralnia pod Bąbelkiem Sowiej Farmy (etap 4, PR7 — Analiza 10 rozdz. 7): bąbelki prania, szum bębna suszarki,
+  // „psss” żelazka, tykanie sowy-robota i „fiu” wiatru, który porywa skarpetkę (dzyń kasy przy wydaniu to `zakup`).
+  babelki: {
+    label: "Bąbelki prania (balia i pralka)",
+    volume: 0.4,
+    render() {
+      // Dziewięć bąbelków: krótkie sinusy z szybkim podjazdem w górę (pyk), w przypadkowych chwilach i wysokościach.
+      const out = buffer(1.0);
+      for (let bubble = 0; bubble < 9; bubble += 1) {
+        const at = bubble ? 0.04 + random() * 0.7 : 0;
+        const base = 380 + random() * 520;
+        voice(out, at, 0.05, {
+          frequency: glide(base, base * 2.4, 0.05, 0.6),
+          env: { a: 0.002, d: 0.04, s: 0.1, r: 0.03 },
+          gain: 0.3 + random() * 0.15,
+        });
+      }
+      return reverb(out, { size: 0.4, mix: 0.12 });
+    },
+  },
+  beben: {
+    label: "Szum bębna suszarki",
+    volume: 0.35,
+    render() {
+      // Bęben obraca się: przyciemniony szum z wahaniem głośności 2,5 Hz i niskie buczenie silniczka, wycisza się.
+      const length = samples(1.2);
+      const out = new Float32Array(length);
+      let low = 0;
+      for (let index = 0; index < length; index += 1) {
+        const t = index / SR;
+        low += 0.06 * (random() * 2 - 1 - low);
+        const turn = 0.65 + 0.35 * Math.sin(TAU * 2.5 * t);
+        const fade = Math.min(1, t / 0.12) * Math.min(1, (1.2 - t) / 0.35);
+        out[index] = (low * 2.2 * turn + 0.18 * Math.sin(TAU * 95 * t) * (0.8 + 0.2 * turn)) * fade;
+      }
+      voice(out, 0.3, 0.02, {
+        frequency: 1400,
+        env: { a: 0.001, d: 0.02, s: 0, r: 0.02 },
+        gain: 0.12,
+      });
+      return out;
+    },
+  },
+  psss: {
+    label: "„Psss” żelazka parowego",
+    volume: 0.4,
+    render() {
+      // Para: szum z filtrem górnoprzepustowym i pasmem ok. 5 kHz, miękki atak i długie wybrzmienie.
+      const raw = noiseBurst(0.35, { a: 0.03, d: 0.25, s: 0.35, r: 0.15, gain: 0.6 });
+      return bandpass(highpass(raw, 2400), 5200, 0.8);
+    },
+  },
+  tykanie: {
+    label: "Tykanie sowy-robota (nakręcanie)",
+    volume: 0.45,
+    render() {
+      // Sześć tyknięć „tik-tak” (na zmianę wyżej i niżej) z metalicznym kliknięciem, na końcu cichy dzyń sprężynki.
+      const out = buffer(0.95);
+      for (let tick = 0; tick < 6; tick += 1) {
+        const at = tick * 0.12;
+        const pitch = tick % 2 ? 2100 : 2900;
+        voice(out, at, 0.012, {
+          frequency: pitch,
+          env: { a: 0.001, d: 0.012, s: 0, r: 0.012 },
+          gain: 0.4,
+          harmonics: [
+            [1, 1],
+            [2.7, 0.4],
+          ],
+        });
+        add(out, bandpass(noiseBurst(0.01, { d: 0.008, gain: 0.3 }), 4200, 3), at);
+      }
+      voice(out, 0.74, 0.1, {
+        frequency: note("E7"),
+        env: { a: 0.002, d: 0.08, s: 0.15, r: 0.12 },
+        gain: 0.18,
+        harmonics: [
+          [1, 1],
+          [2.76, 0.2],
+        ],
+      });
+      return out;
+    },
+  },
+  fiu: {
+    label: "„Fiu” — wiatr porywa skarpetkę",
+    volume: 0.45,
+    render() {
+      // Gwizdnięcie w górę i w dół (sinus 900 → 2100 → 1300 Hz) na tle podmuchu (szum z pasmem wędrującym w górę).
+      const out = buffer(0.8);
+      voice(out, 0, 0.45, {
+        frequency: (t) => (t < 0.18 ? 900 + (1200 * t) / 0.18 : 2100 - 800 * Math.min(1, (t - 0.18) / 0.27)),
+        env: { a: 0.02, d: 0.25, s: 0.5, r: 0.12 },
+        gain: 0.3,
+      });
+      const gust = noiseBurst(0.4, { a: 0.08, d: 0.2, s: 0.3, r: 0.15, gain: 0.5 });
+      add(out, bandpass(gust, 1600, 1.2), 0, 0.5);
+      return out;
+    },
+  },
   deszcz: {
     label: "Deszcz (pętla)",
     volume: 0.3,

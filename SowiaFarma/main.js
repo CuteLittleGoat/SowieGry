@@ -90,7 +90,16 @@ import { createExpansionSheets } from "./ui/expansion.js";
 import { createPenSheets } from "./ui/pen.js";
 import { clientGenitive, createLaundrySheets, robotEventText } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
-import { basketById, blowSock, catchSock, claimButikLine, laundryOpen, laundryTick, sockAt } from "./sim/laundry.js";
+import {
+  basketById,
+  basketPlace,
+  blowSock,
+  catchSock,
+  claimButikLine,
+  laundryOpen,
+  laundryTick,
+  sockAt,
+} from "./sim/laundry.js";
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
@@ -1225,6 +1234,8 @@ const sheets = createSheets({
   expansion: (options) => expansionSheets.open(options),
   // Etap 4 (KU3): lista „Przepisy do kuchni” w sklepach (ui/kitchen.js).
   recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
+  // Etap 4 (PR7): gotowe kosze z pralni na wózku Bartka (ui/laundry.js).
+  wagonLaundry: (again) => laundrySheets.wagonList(again),
   onSleep: () => goToSleep(),
   friends: () => friendSheets.book(),
   go(place) {
@@ -1308,13 +1319,18 @@ const laundrySheets = createLaundrySheets({
   play,
   refresh,
   reducedMotion,
-  onDone: (step) => {
+  onDone: (step, basket) => {
     actionsToday += 1;
     if (step === "deliver") {
       play("zakup", { volume: 0.45 });
       renderer.burst("petals", owl.state().x - 0.5, owl.state().y - 0.5);
       joy();
-    } else play(step === "wash" ? "humbak-plusk" : "klik", { volume: 0.4, pitch: 1.1 });
+      return;
+    }
+    // PR7: odgłosy pralni — bąbelki prania, szum bębna suszarki, „psss” żelazka (dla sznurka i reszty — klik).
+    const sound = laundrySound(step, basket);
+    if (sound) play(sound, { volume: 0.5 });
+    else play("klik", { volume: 0.4, pitch: 1.1 });
   },
   // PR6: sowa-robot nakręcony albo naprawiony — radość Sówki i zapis od razu.
   onRobot: () => {
@@ -1324,6 +1340,17 @@ const laundrySheets = createLaundrySheets({
     save();
   },
 });
+
+/**
+ * Odgłos kroku kosza w pralni (PR7): "wash" — `babelki`, "move" i "hang" do suszarki — `beben`, "iron" — `psss`;
+ * inaczej null (klik).
+ */
+function laundrySound(step, basket) {
+  if (step === "wash") return "babelki";
+  if (step === "iron") return "psss";
+  if (step === "move" || (step === "hang" && basketPlace(state, basket?.id)?.machine === "suszarka")) return "beben";
+  return null;
+}
 
 // Licznik pralni (PR3): pranie i suszenie trwają sekundy gry — także poza pralnią; w pauzie i po zamknięciu gry stoi.
 let laundrySecond = 0;
@@ -1348,7 +1375,9 @@ function laundryStep(dt) {
             : `Pranie ${who} wyschło — kosz czeka na ladzie.`,
       );
     }
-    play("dzwonek", { volume: 0.25, pitch: 1.4 });
+    // PR7: „fiu” — wiatr porwał skarpetkę; inaczej dzwonek (uprane, wyschło, robot).
+    if (events.some((event) => event.type === "sock")) play("fiu", { volume: 0.5 });
+    else play("dzwonek", { volume: 0.25, pitch: 1.4 });
     laundrySheets.update(true);
     markDirty();
     save();
@@ -2442,6 +2471,8 @@ const counters = (value) => {
     cooked: summary.cooked,
     // Zagroda (Z4): pogłaskane roślinki — zadanie dnia „Pogłaszcz 3 roślinki”.
     petted: summary.petted,
+    // Pralnia (PR7): wydane kosze — zadanie dnia „Wypierz 2 kosze”.
+    washed: summary.washed,
   };
 };
 let counted = counters(state);
@@ -2511,6 +2542,9 @@ function reportProgress({ immediate = false } = {}) {
     // Zagroda (Z4): różne roślinki-zwierzątka ze zbiorem i zebrane jajka — Zagroda w komplecie, Sto jajek.
     penSpecies: summary.penSpecies,
     eggs: summary.eggs,
+    // Pralnia (PR7): wszystkie wydane kosze i kosze na ★★★ — Pralnia pod Bąbelkiem, Bąbelkowa mistrzyni.
+    baskets: summary.washed,
+    goldBaskets: summary.goldBaskets,
     gains,
   });
 }

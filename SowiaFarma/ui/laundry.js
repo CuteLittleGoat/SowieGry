@@ -26,6 +26,7 @@ import {
   ironBasket,
   ironSwipes,
   laundryOf,
+  laundryOpen,
   lineDries,
   lineSeconds,
   mendBasket,
@@ -66,6 +67,27 @@ export function wishTexts(basket) {
         ? `zapach: ${itemInfo(`plon:${basket.wants.scent}`).name}`
         : "cerowanie",
   );
+}
+
+// ---------- Wydanie kosza (PR7: Wielkie pranie, wózek Bartka) ----------
+
+/** Tytuł kosza: „Kosz Henia”, a Wielkie pranie (PR7) — „Wielkie pranie Flory”. */
+export const basketTitle = (basket) => `${basket.big ? "Wielkie pranie" : "Kosz"} ${clientGenitive(basket.who)}`;
+
+/**
+ * Dymek po wydaniu kosza (`deliverBasket`): „{Klient}: „Dziękuję, Sówko!” — +Dziupaki · ★★★ · …”; `wagon` — kosz
+ * zawiózł Bartek (wózek, PR7): „Bartek zawiózł kosz {kogo} — {klient}: „Dziękuję!” …”.
+ */
+export function deliverText(basket, result, { wagon = false } = {}) {
+  const parts = [`+${dziupaki(result.pay)}`, "★".repeat(result.stars)];
+  if (basket.big) parts.push("Wielkie pranie × 2");
+  if (result.tip) parts.push("napiwek!");
+  if (!result.onTime) parts.push("po terminie");
+  if (result.heart) parts.push("+1 serduszko Rangi");
+  const name = FRIENDS[basket.who]?.name || "Klient";
+  return wagon
+    ? `Bartek zawiózł ${basket.big ? "Wielkie pranie" : "kosz"} ${clientGenitive(basket.who)} — ${name}: „Dziękuję, Sówko!” — ${parts.join(" · ")}`
+    : `${name}: „Dziękuję, Sówko!” — ${parts.join(" · ")}`;
 }
 
 // ---------- Sowy-roboty (PR6) ----------
@@ -255,11 +277,7 @@ export function createLaundrySheets(ctx) {
     } else if (step === "deliver") {
       result = deliverBasket(state, id);
       if (result.ok) {
-        const parts = [`+${dziupaki(result.pay)}`, "★".repeat(result.stars)];
-        if (result.tip) parts.push("napiwek!");
-        if (!result.onTime) parts.push("po terminie");
-        if (result.heart) parts.push("+1 serduszko Rangi");
-        ctx.toast(`${FRIENDS[basket.who]?.name || "Klient"}: „Dziękuję, Sówko!” — ${parts.join(" · ")}`);
+        ctx.toast(deliverText(basket, result));
         if (result.rankUp) ctx.toast(`Ranga Miasteczka ${result.rankUp}!`);
       }
     } else return null;
@@ -283,7 +301,7 @@ export function createLaundrySheets(ctx) {
       el(
         "span",
         "farma-item-name",
-        `Kosz ${clientGenitive(basket.who)}${basket.sorted === null ? "" : ` ${"★".repeat(basketStars(basket))}`}`,
+        `${basketTitle(basket)}${basket.sorted === null ? "" : ` ${"★".repeat(basketStars(basket))}`}`,
       ),
       el(
         "span",
@@ -404,7 +422,8 @@ export function createLaundrySheets(ctx) {
   }
 
   /**
-   * Stuknięcie sowy-robota (w pralni albo przyciskiem w arkuszu): nakręcenie albo naprawa, dymek, „klik”, dymki pracy,
+   * Stuknięcie sowy-robota (w pralni albo przyciskiem w arkuszu): nakręcenie albo naprawa, dymek, „tykanie” (nakręcenie,
+   * PR7) albo „klik” (naprawa), dymki pracy,
    * którą robot od razu zrobił; arkusz pralni (gdy otwarty) od nowa. → wynik `tapRobot`.
    */
   function robot(id) {
@@ -412,7 +431,9 @@ export function createLaundrySheets(ctx) {
     const result = tapRobot(state, id);
     ctx.toast(robotTapText(state, id, result));
     if (result.ok) {
-      ctx.play("klik", { volume: 0.45, pitch: result.action === "wind" ? 0.7 : 1.4 });
+      // PR7: nakręcony robot tyka, naprawiony — klik.
+      if (result.action === "wind") ctx.play("tykanie", { volume: 0.5 });
+      else ctx.play("klik", { volume: 0.45, pitch: 1.4 });
       for (const event of result.events) {
         const text = robotEventText(state, event);
         if (text) ctx.toast(text);
@@ -424,5 +445,57 @@ export function createLaundrySheets(ctx) {
     return result;
   }
 
-  return { open, act, update, robot };
+  /**
+   * Wózek Bartka (PR7): lista gotowych koszy z pralni (do wydania — bez porwanej skarpetki) z przyciskiem „Bartek
+   * zawiezie!” (`data-wagon-basket`); wydanie jak przy ladzie (`deliverBasket`), dymek `deliverText(…, { wagon })`,
+   * `ctx.onDone("deliver")`, potem `again()` — tablica od nowa. → element albo null (pralnia zamknięta).
+   */
+  function wagonList(again) {
+    const state = ctx.state();
+    if (!laundryOpen(state)) return null;
+    const ready = laundryOf(state).baskets.filter((basket) => nextStep(state, basket) === "deliver");
+    const box = el("div", "farma-wagon-laundry");
+    box.append(el("p", "farma-note", "Gotowe kosze z Pralni pod Bąbelkiem — Bartek zawiezie je klientom."));
+    const list = el("ul", "farma-items");
+    if (!ready.length)
+      list.append(
+        el("li", "farma-empty", "W pralni nie ma gotowych koszy — Bartek zawiezie je, gdy pranie będzie gotowe."),
+      );
+    for (const basket of ready) {
+      const row = el("li", "farma-item");
+      row.dataset.wagonRow = basket.id;
+      const text = el("div", "farma-recipe-text");
+      text.append(
+        el("span", "farma-item-name", `${basketTitle(basket)} ${"★".repeat(basketStars(basket))}`),
+        el(
+          "span",
+          "farma-price",
+          `${basket.items.length} ${plural(basket.items.length, ["rzecz", "rzeczy", "rzeczy"])} · ${dueText(basket, state.day)}`,
+        ),
+      );
+      row.append(
+        portrait(basket.who),
+        text,
+        button(
+          "Bartek zawiezie!",
+          () => {
+            const result = deliverBasket(ctx.state(), basket.id);
+            if (result.ok) {
+              ctx.toast(deliverText(basket, result, { wagon: true }));
+              if (result.rankUp) ctx.toast(`Ranga Miasteczka ${result.rankUp}!`);
+              ctx.onDone?.("deliver", basket, result);
+            }
+            ctx.refresh();
+            again();
+          },
+          { primary: true, data: { wagonBasket: basket.id } },
+        ),
+      );
+      list.append(row);
+    }
+    box.append(list);
+    return box;
+  }
+
+  return { open, act, update, robot, wagonList };
 }

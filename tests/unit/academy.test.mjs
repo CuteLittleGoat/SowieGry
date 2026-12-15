@@ -99,7 +99,9 @@ test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCal
         dishes: 1,
         penSpecies: 1,
         eggs: 1,
-        gains: { harvested: 1, sold: 1, shooed: 1, orders: 1, cooked: 1, petted: 1 },
+        baskets: 1,
+        goldBaskets: 1,
+        gains: { harvested: 1, sold: 1, shooed: 1, orders: 1, cooked: 1, petted: 1, washed: 1 },
       },
     ],
     ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"].map((gameId) => [

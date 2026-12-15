@@ -7,7 +7,8 @@
 // druga pralka i suszarka z Warsztatu, żelazko parowe z Kuźni, szpulka nici. PR6: sowa-robot Trybik z Warsztatu —
 // nakręcenie stuknięciem w pralni, przenoszenie prania na sznurek, zacięcie i naprawa przyciskiem w arkuszu. Uwagi
 // właściciela z 2026-12-15: ściana z drzwiami tarasowymi, Dłuższy sznurek ze Stolarni, Drugi sznurek z Sowiego Butiku
-// (odbiór z portfela przy wejściu) i deszcz — pranie na sznurku nie schnie, „Dalej: Do suszarki”.
+// (odbiór z portfela przy wejściu) i deszcz — pranie na sznurku nie schnie, „Dalej: Do suszarki”. PR7: Wielkie pranie
+// dzień po festynie (kosz 8 obrusów od gospodarza), magiel i wydanie kosza na wózku Bartka („Bartek zawiezie!”).
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, seedDoc, uniqueProject } = require("../emulator");
 
@@ -682,5 +683,80 @@ test("Pralnia 2026-12-15: ściana z drzwiami tarasowymi, Dłuższy sznurek ze St
   laundry = await farm(page, () => window.SowiaFarma.laundry());
   expect(["suche", "gotowe"]).toContain(laundry.baskets.find((basket) => basket.id === first.id).stage);
   expect(laundry.machines.sznurek.filter(Boolean)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("Pralnia PR7: Wielkie pranie dzień po festynie, magiel i wydanie na wózku Bartka („Bartek zawiezie!”)", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  const sheet = page.locator(".farma-sheet");
+  const live = page.locator("[data-live]");
+  // Festyn lata (38. dzień — 10. dzień lata); Bartek z 10 kwiatkami (wózek), magiel prasuje sam.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setHearts(8);
+    F.setDay(38);
+    F.setLevel("pralnia", 1);
+    F.setLevel("zelazko", 2);
+    F.befriend("bartek", 50);
+    F.setPests({ pigeons: [], boars: null });
+  });
+  await farm(page, () => window.SowiaFarma.sleep());
+  await expect(sheet).toContainText(
+    "Wielkie pranie! Henio po festynie przyniósł do pralni 8 obrusów — termin 2 dni, zapłata podwójna.",
+  );
+  await farm(page, () => window.SowiaFarma.closeSheet());
+  if ((await farm(page, () => window.SowiaFarma.scene().kind)) !== "farma")
+    await farm(page, () => window.SowiaFarma.leave());
+  const laundry = await farm(page, () => window.SowiaFarma.laundry());
+  const big = laundry.baskets.find((basket) => basket.big);
+  expect([big.who, big.items.length, big.due - big.day, big.wants.iron]).toEqual(["henio", 8, 2, true]);
+  expect(laundry.baskets[0].id).toBe(big.id);
+
+  // Kosz Wielkiego prania krok po kroku: sortowanie 8 obrusów, balia, sznurek, magiel.
+  await farm(page, () => window.SowiaFarma.setWeather("slonce"));
+  expect(await farm(page, () => window.SowiaFarma.openLaundry())).toBe(true);
+  const one = await basketCard(sheet, big.id);
+  await expect(one.card.locator(".farma-item-name")).toContainText("Wielkie pranie Henia");
+  await one.next.click();
+  await playSort(sheet);
+  await expect(one.next).toHaveText("Dalej: Do balii");
+  await one.next.click();
+  await farm(page, () => window.SowiaFarma.laundryStep(25));
+  await expect(one.next).toHaveText("Dalej: Na sznurek");
+  await one.next.click();
+  await farm(page, () => window.SowiaFarma.laundryStep(12));
+  await expect(one.next).toHaveText("Dalej: Prasuj");
+  await one.next.click();
+  await expect(live).toContainText("Magiel: wyprasowane w mig");
+  await expect(one.next).toHaveText("Dalej: Wydaj");
+  await farm(page, () => window.SowiaFarma.closeSheet());
+
+  // Wózek Bartka przy skrzynce sprzedaży: gotowy kosz z pralni — „Bartek zawiezie!”.
+  await farm(page, () => window.SowiaFarma.focus(10, 22));
+  await clickTile(page, 12, 21);
+  const board = sheet.locator('.farma-board[data-wagon="1"]');
+  await expect(board).toBeVisible();
+  const list = board.locator(".farma-wagon-laundry");
+  await expect(list).toContainText("Gotowe kosze z Pralni pod Bąbelkiem — Bartek zawiezie je klientom.");
+  await expect(list.locator("[data-wagon-row]")).toHaveCount(1);
+  await expect(list.locator(`[data-wagon-row="${big.id}"]`)).toContainText("Wielkie pranie Henia");
+  const before = await farm(page, () => window.SowiaFarma.state());
+  await list.locator(`[data-wagon-basket="${big.id}"]`).click();
+  await expect(
+    page.locator(".sowie-toast-chip", { hasText: "Bartek zawiózł Wielkie pranie Henia" }).first(),
+  ).toBeVisible();
+  await expect(live).toContainText("Wielkie pranie × 2");
+  await expect(board.locator(".farma-wagon-laundry [data-wagon-row]")).toHaveCount(0);
+  await expect(board.locator(".farma-wagon-laundry")).toContainText("W pralni nie ma gotowych koszy");
+  const after = await farm(page, () => window.SowiaFarma.state());
+  expect(after.money).toBeGreaterThan(before.money);
+  expect(after.stats.washed).toBe(1);
+  expect(after.pralnia.baskets.some((basket) => basket.id === big.id)).toBe(false);
+  expect(after.pralnia.best).toBe(1);
+  await sheet.getByRole("button", { name: "Wróć na farmę" }).click();
   expect(errors).toEqual([]);
 });

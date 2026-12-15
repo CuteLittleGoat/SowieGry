@@ -398,8 +398,8 @@ test("Kuchnia KU5: zamówienie na danie na tablicy (od Rangi 3), oddanie dania, 
   await page.locator('[data-guide="farma"]').click();
   const dialog = page.getByRole("dialog", { name: "Jak grać — Sowia Farma" });
   await expect(dialog).toBeVisible();
-  // Od Z4 po niej jest jeszcze 13. karta — „Zagroda”.
-  await expect(dialog.locator(".sowie-guide-card")).toHaveCount(13);
+  // Od Z4 po niej jest jeszcze 13. karta — „Zagroda”, od PR7 — 14. „Pralnia pod Bąbelkiem”.
+  await expect(dialog.locator(".sowie-guide-card")).toHaveCount(14);
   await expect(dialog.locator(".sowie-guide-card").nth(11)).toContainText("Kuchnia i Koszyk na drogę");
   await expect(dialog.locator(".sowie-guide-card").nth(11)).toContainText("Koszyku na drogę");
   expect(errors).toEqual([]);

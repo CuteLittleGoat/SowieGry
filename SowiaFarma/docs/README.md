@@ -66,11 +66,16 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   w akwarium-stawie w szklarni) i **Sto jajek** (100 jajek — kurzych i kaczych razem), a w Rekordach — „Składniki
   z Zagrody” i „Pogłaskane roślinki” (opis w rozdziale „Zagroda”). Składniki zebrane wcześniej liczą się do „Zagrody
   w komplecie”; jajka liczą się od 14 grudnia 2026.
+- **Pralnia w Sowiej Akademii** (od 15 grudnia 2026): zadanie dnia „Wypierz 2 kosze w Sowiej Farmie”, osiągnięcia
+  **Pralnia pod Bąbelkiem** (wydaj 50 koszy) i **Bąbelkowa mistrzyni** (25 koszy na trzy gwiazdki), a w Rekordach —
+  „Wyprane kosze” i „Najwięcej koszy w jeden dzień” (opis w rozdziale „Pralnia pod Bąbelkiem”). Kosze wydane
+  wcześniej też się liczą.
 - **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
   górnicza, drogowskaz, ćmy, kamienie i drabina), a od 8 grudnia 2026 dziesiątą — **„Przyjaciele i prezenty”**
   (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście). Od 13 grudnia 2026 jest jedenasta karta —
   **„Większa farma i rośliny niezwykłe”** (tabliczka „Powiększ”, zadania Bartka, nasiona roślin niezwykłych i kram
-  Aurory), a od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”** i trzynasta — **„Zagroda”**.
+  Aurory), od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”** i trzynasta — **„Zagroda”**, a od 15 grudnia 2026
+  czternasta — **„Pralnia pod Bąbelkiem”**.
 - **Sowia Akademia — Zielnik** (od 13 grudnia 2026): trzy osiągnięcia za różne gatunki wyhodowanych roślin —
   **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki zielnik** (90 — także tych niezwykłych). Każde ma
   rysowaną ikonkę: otwartą księgę z zasuszonym listkiem i kwiatkiem, z jedną, dwiema albo trzema złotymi gwiazdkami.
@@ -883,6 +888,13 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   5. **Ceruj** — gdy w pralni stoi maszyna do szycia, klient czasem prosi o zacerowanie: maszyna bierze szpulkę nici
      albo kłębek wełny (z plecaka albo ze skrzyni).
   6. **Wydaj** — klient płaci od razu.
+- **Wielkie pranie:** dzień po festynie gospodarz festynu (wiosną Flora, latem Henio, jesienią Klementyna, zimą
+  Bartek) przynosi rano kosz **8 obrusów** z wielką różową kokardą — zawsze do wyprasowania, termin **2 dni**, zapłata
+  **podwójna**. Przychodzi przed zwykłymi koszami, gdy na ladzie jest wolne miejsce. Poranek o nim powie
+  („Wielkie pranie! …”), a w arkuszu pralni kosz nazywa się „Wielkie pranie Henia” (itd.).
+- **Wózek Bartka:** gdy Bartek ma 10 kwiatków przyjaźni i jego wózek dostawczy stoi przy skrzynce sprzedaży, pod
+  zamówieniami z tablicy widać też **gotowe kosze z pralni** — przycisk **„Bartek zawiezie!”** wydaje kosz klientowi
+  prosto z farmy (zapłata, gwiazdki i płatki przyjaźni — jak przy ladzie).
 - **Porwana skarpetka:** w **wietrzny** dzień wiatr czasem porwie skarpetkę z prania na sznurku — spadnie gdzieś na
   trawę podwórka (dymek o tym powie). Kosz bez skarpetki czeka z wydaniem („Złap skarpetkę”): stuknij skarpetkę na
   podwórku, a Sówka ją złapie. Gdyby została do wieczora — w nocy wróci do kosza sama.
@@ -928,7 +940,17 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   - Raz na kilka dni robot **się zacina** — oczy-krzyżyki i iskierka nad głową (dymek o tym powie). Stuknij go albo
     **„Napraw”** — od razu wraca do pracy.
   - Roboty nie robią wszystkiego: zapach, cerowanie, łapanie skarpetki i wydawanie koszy zostają dla Sówki.
-- W kolejnych aktualizacjach: Wielkie pranie na festynie, odgłosy pralni i tykanie robotów.
+- **Odgłosy pralni:** bąbelki, gdy pranie idzie do balii albo pralki, szum bębna suszarki, „psss” żelazka po
+  prasowaniu, tykanie nakręconego robota, „fiu”, gdy wiatr porwie skarpetkę, i dzyń kasy przy wydaniu kosza.
+
+### Pralnia w Sowim Świecie
+
+- **Sowia Akademia:** zadanie dnia „Wypierz 2 kosze w Sowiej Farmie” oraz osiągnięcia **Pralnia pod Bąbelkiem**
+  (50 wydanych koszy) i **Bąbelkowa mistrzyni** (25 koszy na trzy gwiazdki).
+- **Rekordy** Farmy: „Wyprane kosze” i „Najwięcej koszy w jeden dzień”.
+- **„Jak grać?”** — karta „Pralnia pod Bąbelkiem”: list Wujka, odnowienie, „Dalej” krok po kroku, deszcz i suszarka,
+  ulepszenia i Wielkie pranie.
+- Pralnia to dodatkowy zarobek obok pola: gdy już działa, daje mniej więcej jedną piątą tego, co farma.
 
 ## Plecak i skrzynia
 
@@ -966,7 +988,8 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 ## Dźwięk
 
 Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, w Sowiogrodzie — wesoła, a w Pralni pod
-Bąbelkiem — skoczna, z bąbelkami. Słychać przekop,
+Bąbelkiem — skoczna, z bąbelkami (a do tego bąbelki prania, szum bębna suszarki, „psss” żelazka, tykanie robotów
+i „fiu” porwanej skarpetki). Słychać przekop,
 szelest nasion, „pop” przy zbiorze, deszcz (gdy pada), gruchanie gołębi, chrumkanie warchlaków, ziewnięcie Sówki i krótką
 kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystkich gier).
 

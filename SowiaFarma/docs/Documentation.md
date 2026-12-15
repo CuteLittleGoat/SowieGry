@@ -67,6 +67,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR5    | Pralnia — ulepszenia (etap 4, Analiza 10): pralki (Szybka, Bąbelkowa, Tęczowa), druga i trzecia pralka, Suszarka bębnowa i Szafa suszarnicza, maszyna do szycia (od Rangi 3) w Warsztacie; większa lada i szyld z bąbelkiem w Stolarni; żelazko parowe i magiel w Kuźni; szpulka nici w Gniazdku; rysunki urządzeń i ikony w sklepach — rozdz. 9zzf                                                                                                                                                                                                  | ✅ 2026-12-15                           |
 | PR6    | Pralnia — sowy-roboty (etap 4, Analiza 10): Trybik, Zębatka i Śrubka z Warsztatu Pójdźki (Dziupaki i ruda); rano śpią z kluczykiem — stuknięcie nakręca je do wieczora; Trybik wiesza pranie, Zębatka prasuje, Śrubka sortuje bez błędu i pierze; zacięcie z ziarnem dnia i naprawa stuknięciem; rysunki, ikony, arkusz i podpowiedzi — rozdz. 9zzg                                                                                                                                                                                                  | ✅ 2026-12-15                           |
 | PR-U   | Pralnia — uwagi właściciela z 2026-12-15: ściana z drzwiami tarasowymi i taras między sklepem a podwórkiem, Dłuższy sznurek w Stolarni (3 → 4 → 5 miejsc za Dziupaki), Drugi sznurek z Sowiego Butiku za Wypluffki, pranie na sznurku nie schnie w deszcz, burzę i śnieg (także w nocy), „Dalej: Do suszarki”, Trybik zdejmuje pranie ze sznurka, deszcz i śnieg nad podwórkiem (rozdz. 9zzh)                                                                                                                                                        | ✅ 2026-12-15                           |
+| PR7    | Pralnia w Sowim Świecie (etap 4, Analiza 10): Wielkie pranie dzień po festynie (8 obrusów od gospodarza festynu, termin 2 dni, zapłata × 2), gotowe kosze na wózku Bartka („Bartek zawiezie!”), odgłosy pralni (bąbelki, bęben, „psss”, tykanie, „fiu”), Sowia Akademia (zadanie „Wypierz 2 kosze”, osiągnięcia „Pralnia pod Bąbelkiem” i „Bąbelkowa mistrzyni”), Rekordy, 14. karta „Jak grać?”, gracz-symulator z pralnią — rozdz. 9zzi                                                                                                            |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -8619,7 +8620,8 @@ robotDryPlace)` → `{ type: "robot", robot: "trybik", id, action: "suszarka" | 
   i `jam` jako dymki `robotEventText` (z dzwonkiem i odświeżeniem arkusza, jak inne); `actAt` — obiekt `robot`
   → `laundrySheets.robot(id)`; hak testów `window.SowiaFarma.robot(id)` → wynik `tapRobot` bez `events`, z `worked`
   (ile prac robot od razu zrobił).
-- Tykanie robotów przy pracy — razem z odgłosami pralni w PR7 (teraz „klik” przy nakręceniu i naprawie).
+- Tykanie robotów przy pracy — razem z odgłosami pralni w PR7 (do PR7 „klik” przy nakręceniu i naprawie; od PR7
+  nakręcenie — `tykanie`, naprawa — „klik”, rozdz. 9zzi.4).
 
 ### 9zzg.5. Testy
 
@@ -8774,6 +8776,138 @@ ownedIds(wallet))` i dymek `lineClaimText()`: „Z Sowiego Butiku: Drugi sznurek
   z dwoma sznurkami po 4 miejsca i ścianą, przejście Sówki drzwiami (szyba zajęta), deszcz — nie schnie, noc, śnieg
   i „Dalej: Do suszarki”.
 
+## 9zzi. Pralnia w Sowim Świecie (etap 4, PR7)
+
+Ostatnia część Pralni pod Bąbelkiem (Analiza 10, rozdz. 5.3, 5.9, 7, 9 i 10.2): Wielkie pranie dzień po festynie,
+wydanie gotowych koszy z wózka Bartka, odgłosy pralni, Sowia Akademia, Rekordy, karta „Jak grać?” i gracz-symulator
+z pralnią. Zapis bez nowych pól (kosz Wielkiego prania to zwykły kosz z `big: true`, liczniki `pralnia.gold`,
+`pralnia.best` i `stats.washed` są od PR1).
+
+### 9zzi.1. Wielkie pranie (`data/laundry.js`, `sim/laundry.js`)
+
+- `BIG_WASH` (zamrożony): `items: 8` (rzeczy w koszu), `due: 2` (termin — dni od przyniesienia),
+  `clothes: ["obrus", "obrusKwiaty"]` (rodzaje rzeczy), `hosts` — gospodarz festynu pory roku jako klient pralni:
+  `wiosna: "flora"`, `lato: "henio"`, `jesien: "klementyna"`, `zima: "bartek"` (te same osoby co `host` w
+  `FESTIVAL_TASKS`, `data/npcs.js`).
+- `bigWashHost(state)` — `calendarOf(state.day)`; gdy `seasonDay === FESTIVAL_DAY + 1` (dzień po festynie, 11. dzień
+  pory roku) → `BIG_WASH.hosts[season]`, inaczej `null`.
+- `bigBasket(state, who)` — kosz `{ id: "k<next>", who, day, due: day + 2, items: 8 × rng.pick(clothes), wants: { iron:
+true, scent: null, mend: false }, sorted: null, stage: "lada", done: { iron: false, scent: false, mend: false }, big:
+true, rainbow: false }` z ziarnem `farma:<ziarno>:<dzień>:wielkie-pranie` (te same obrusy przy tym samym ziarnie);
+  `laundry.next += 1`.
+- `laundryMorning(state)` — w otwartej pralni najpierw Wielkie pranie: gdy `bigWashHost` zwraca osobę, na ladzie jest
+  wolne miejsce (`baskets.length < counterSpots`) i dziś nie ma jeszcze kosza `big` z `day === state.day` — kosz
+  `bigBasket` na początku dnia i zdarzenie `{ type: "laundryBig", who }`; potem zwykłe kosze (`laundry`) i pranie na
+  sznurku po deszczu (`laundryLine`, rozdz. 9zzh). Pełna lada — Wielkiego prania nie ma (nic nie spada z lady).
+- Zapłata: `basketPay` mnoży kosz `big` przez `PAY.big` (2); reszta jak w zwykłym koszu (gwiazdki, życzenia — tu
+  prasowanie, napiwek, termin).
+
+### 9zzi.2. Wydanie kosza i wózek Bartka (`ui/laundry.js`, `ui/sheets.js`, `main.js`)
+
+- `basketTitle(basket)` → „Kosz {kogo}” albo „Wielkie pranie {kogo}” (`clientGenitive`) — nazwa kosza w arkuszu
+  pralni (z gwiazdkami po sortowaniu) i na wózku.
+- `deliverText(basket, result, { wagon = false })` — dymek po `deliverBasket`: części `+{Dziupaki}`, `★…`, przy koszu
+  `big` „Wielkie pranie × 2”, „napiwek!”, „po terminie”, „+1 serduszko Rangi”, łączone „ · ”. Bez wózka: „{Imię
+  i nazwisko klienta}: „Dziękuję, Sówko!” — …”, z wózkiem: „Bartek zawiózł {kosz | Wielkie pranie} {kogo} — {Imię}:
+  „Dziękuję, Sówko!” — …”. `act("deliver")` używa `deliverText` (wcześniej ten sam tekst był w `act`).
+- `wagonList(again)` (z `createLaundrySheets`) — pralnia zamknięta → `null`; inaczej `div.farma-wagon-laundry`:
+  notka `p.farma-note` „Gotowe kosze z Pralni pod Bąbelkiem — Bartek zawiezie je klientom.” i lista `ul.farma-items`
+  koszy, których `nextStep` to `"deliver"` (bez porwanej skarpetki i niespełnionych życzeń): wiersz
+  `li.farma-item[data-wagon-row=<id>]` z portretem klienta, nazwą `basketTitle` + gwiazdkami, „N rzeczy · {termin}”
+  (`dueText`) i przyciskiem głównym „Bartek zawiezie!” (`data-wagon-basket=<id>`) → `deliverBasket`, dymek
+  `deliverText(…, { wagon: true })`, „Ranga Miasteczka N!” przy awansie, `ctx.onDone("deliver", basket, result)`
+  (dzyń kasy, płatki, radość Sówki), `ctx.refresh()` i `again()` (tablica od nowa). Brak gotowych —
+  `li.farma-empty` „W pralni nie ma gotowych koszy — Bartek zawiezie je, gdy pranie będzie gotowe.”.
+- `ui/sheets.js` `board({ wagon })` — na wózku (`wagon: true`) pod zamówieniami dopina `ctx.wagonLaundry?.(again)`;
+  `main.js` podaje `wagonLaundry: (again) => laundrySheets.wagonList(again)`.
+
+### 9zzi.3. Rysunek kosza i teksty (`render/art/laundry.js`, `render/laundry.js`, `ui/texts.js`)
+
+- `drawBasket(context, cx, bottom, w, { items, tag, ready, big })` — przy `big` na przedniej ściance różowa wstążka
+  `#ff9fb2` (`roundRect` od `cx − 0,45·w`, wysokość `0,09·w`, na `bottom − 0,56·h`) i kokarda z lewej: dwie pętle
+  `#ff6f91` (elipsy `0,1·w × 0,065·w`, obrót ∓0,5) i środek `#ffb3c7`. `drawLaundryActors` podaje `big: basket.big`
+  dla koszy na ladzie.
+- `morningLines` — `laundryBig`: „Wielkie pranie! {short} po festynie przyniosła / przyniósł do pralni 8 obrusów —
+  termin 2 dni, zapłata podwójna.” (ikona `laundry`; „przyniosła” dla `FRIEND_SHE` = Flora, Klementyna).
+
+### 9zzi.4. Odgłosy pralni (`scripts/make-audio.mjs`, `config.js`, `main.js`, `ui/laundry.js`)
+
+Pięć nowych efektów (mono 64 kb/s, ziarno z nazwy — reszta plików bez zmian), w `GAME_SOUNDS` Farmy:
+
+| Efekt     | Opis (`label`)                   | Głośność | Synteza                                                                                                                                          |
+| --------- | -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `babelki` | Bąbelki prania (balia i pralka)  | 0,4      | 1 s: 9 bąbelków — sinus 0,05 s z podjazdem ×2,4 (`glide`, krzywa 0,6), pierwszy od razu, reszta w 0,04–0,74 s, wysokość 380–900 Hz; pogłos 0,4   |
+| `beben`   | Szum bębna suszarki              | 0,35     | 1,2 s: przyciemniony szum (filtr 1. rzędu 0,06) z wahaniem 2,5 Hz i buczenie 95 Hz, narastanie 0,12 s, wyciszenie 0,35 s, „stuk” 1400 Hz w 0,3 s |
+| `psss`    | „Psss” żelazka parowego          | 0,4      | szum 0,35 s (a 0,03, d 0,25, s 0,35, r 0,15) przez górnoprzepustowy 2400 Hz i pasmo 5200 Hz (Q 0,8)                                              |
+| `tykanie` | Tykanie sowy-robota (nakręcanie) | 0,45     | 6 tyknięć co 0,12 s (2900 / 2100 Hz na zmianę, harmoniczna 2,7) z kliknięciem szumu w paśmie 4200 Hz, na końcu dzyń sprężynki E7                 |
+| `fiu`     | „Fiu” — wiatr porywa skarpetkę   | 0,45     | 0,8 s: gwizd sinus 900 → 2100 Hz (0,18 s) → 1300 Hz (0,27 s) i podmuch — szum w paśmie 1600 Hz (Q 1,2)                                           |
+
+- `main.js` `laundrySound(step, basket)` → `"babelki"` (krok `wash`), `"psss"` (`iron` — minigra albo magiel),
+  `"beben"` (`move` i `hang`, gdy kosz trafił do suszarki — `basketPlace(…).machine === "suszarka"`), inaczej `null`;
+  `onDone` arkusza pralni: `deliver` — `zakup` (dzyń kasy), płatki i radość; inne kroki — `laundrySound` z głośnością
+  0,5 albo „klik” (0,4, ton 1,1). `laundryStep`: w zdarzeniach `sock` (wiatr porwał skarpetkę) — `fiu` (0,5) zamiast
+  dzwonka.
+- `ui/laundry.js` `robot(id)`: nakręcenie (`action: "wind"`) — `tykanie` (0,5), naprawa — „klik” (0,45, ton 1,4).
+- `assets/audio/LICENSES.md`: „64 efekty … odgłosy Pralni pod Bąbelkiem (bąbelki prania, szum bębna suszarki, „psss”
+  żelazka parowego, tykanie sowy-robota, „fiu” wiatru, który porywa skarpetkę)”.
+
+### 9zzi.5. Sowi Świat (`state.js`, `main.js`, `shared/meta/*`, `shared/menu/owl-tab.js`)
+
+- `summaryOf(state)`: `washed` (`stats.washed` — wydane kosze), `washBest` (`pralnia.best` — najwięcej koszy w jeden
+  dzień), `goldBaskets` (`pralnia.gold` — kosze na ★★★); stary zapis — zera.
+- `main.js`: `counters` — `washed` (przyrost do `gains.washed`); `reportProgress` — w zdarzeniu `IDLE` pola
+  `baskets: summary.washed` i `goldBaskets: summary.goldBaskets`.
+- `shared/meta/academy.js`: zadanie `farma-wash` „Wypierz 2 kosze w Sowiej Farmie” (`farmaWashed`, `delta` 2);
+  `academyCalls` Farmy — `farmaWashed` z `gains.washed` (`add`, tylko > 0), `farmaBaskets` i `farmaGoldBaskets`
+  (`max`, tylko gdy podane); osiągnięcia `pralnia-pod-babelkiem` „Pralnia pod Bąbelkiem” (`farmaBaskets` 50; 120 XP,
+  12 piórek) i `babelkowa-mistrzyni` „Bąbelkowa mistrzyni” (`farmaGoldBaskets` 25; 150 XP, 15 piórek) przed
+  `prymuska`; ikonki w `shared/meta/achievement-icons.js` (opis — główne `docs/Documentation.md`).
+- `shared/menu/owl-tab.js` `IDLE_SUMMARY.farma`: `["washed", "Wyprane kosze"]`, `["washBest", "Najwięcej koszy
+w jeden dzień"]`.
+- `shared/meta/guides-data.js` — 14. karta `GUIDES.farma`: `{ id: "pralnia", title: "Pralnia pod Bąbelkiem", sprite:
+"sowa-radosc", gesture: "tap" }`, tekst: list Wujka od Rangi 2, odnowienie w Stolarni, kosze rano, „Dalej” (sortowanie
+  do trzech koszyków, balia albo pralka, sznurek — „w deszcz i śnieg pranie na sznurku nie schnie — przełóż je do
+  suszarki albo poczekaj na pogodę” — albo suszarka, prasowanie, wydanie), Bartek na wózku, gwiazdki i Dziupaki,
+  ulepszenia w Warsztacie, Stolarni (z dłuższym sznurkiem) i Kuźni; wskazówka „Dzień po festynie gospodarz przynosi
+  Wielkie pranie — 8 obrusów za podwójną zapłatę.”.
+
+### 9zzi.6. Gracz-symulator z pralnią (`sim/bot.js`, `scripts/farma-symulacja.mjs`)
+
+- `LAUNDRY_PRIORITY` — `PRIORITY` z pralnią: `PRIORITY[0..14]` (do Kuchni włącznie), `pralnia`, `pralka`,
+  `PRIORITY[15]`, `suszarka`, `lada`, reszta `PRIORITY`, na końcu `sznurek`, `szyld`, `pralka`, `pralki`, `lada`.
+  `planned` bierze ją przy `laundryMode` (opcja `laundry`).
+- `LAUNDRY_SECONDS = 150` (sekundy gry dziennie w pralni), `LAUNDRY_STEP = 5`. `doLaundry(state)` — w otwartej
+  pralni co 5 s każdy kosz robi swój krok `nextStep`: `sort` (z ziarnem `bot:<ziarno>:<dzień>:pralnia` — co trzeci kosz
+  z jednym błędem), `wash`, `hang` (suszarka, gdy wolna, inaczej sznurek), `move`, `iron`, `mend`, `sock`
+  (`catchSock`), `deliver` (do dziennika: `laundry` — zapłata, `baskets`, `gold` — ★★★); potem `laundryTick(5)`. Co
+  zostanie w maszynach, kończy noc.
+- `buyUpgrades` — Dziupaki wydane na `pralnia`, `pralka`, `pralki`, `suszarka`, `lada`, `szyld`, `sznurek` idą do
+  `journal.laundrySpent`. `playDay(…, { laundry })` — z kuchnią; `doLaundry` po zamówieniach, przed sprzedażą.
+  `simulate(…, { laundry })` — kamień milowy `pralnia` (dzień, którego rano pralnia stoi), dziennik dnia z polami
+  `laundry`, `baskets`, `gold`, `laundrySpent`.
+- `node scripts/farma-symulacja.mjs <dni> <farmy> pralnia` — każda farma gra z pralnią i drugi raz z samą kuchnią;
+  wiersz farmy: kosze (★★★), zapłata, wydatki na pralnię, poziomy urządzeń, Dziupaki z pralnią i bez; tabela okresów
+  po 56 dni: zarobek farmy na dzień (z samą kuchnią), zapłata za kosze na dzień, udział pralni, kosze na dzień.
+- Wynik (2026-12-15, 224 dni, 4 farmy): pralnia otwiera się 76.–101. dnia (mediana 82; czeka na list Wujka i Kuchnię
+  w kolejce), dni 57–112 — 102–365 Dziupaków dziennie (6–18%, 1–2 kosze), dni 113–168 — 762–889 (19–27%, 4–5
+  koszy), dni 169–224 — 890–931 (21–24%, 5 koszy); ok. 290–350 koszy na ★★★ w 224 dni. Cel z Analizy 10 (15–25% po
+  otwarciu) — spełniony.
+
+### 9zzi.7. Testy
+
+- `tests/unit/farma-pralnia-swiat.test.mjs` (nowy, 10 testów): gospodarze Wielkiego prania i dni po festynie, kosz
+  rano (8 obrusów, termin, prasowanie, raz dziennie, te same rzeczy z ziarnem), pełna lada i zamknięta pralnia,
+  zapłata × 2, `basketTitle`, `deliverText` (lada i wózek), Poranek („przyniosła / przyniósł”), `summaryOf`, Akademia
+  (zadanie, metryki, osiągnięcia z ikonkami, zdobycie przy progu), Rekordy i 14. karta, odgłosy w `GAME_SOUNDS`,
+  manifeście i licencjach, gracz-symulator z pralnią (kolejka, otwarcie, kosze na dzień, udział 10–35%).
+- Zmienione liczby w testach: 34 osiągnięcia, 14 kart Farmy (`farma-akademia`, `farma-kuchnia-swiat`,
+  `farma-rosliny-swiat`, `farma-zagroda`, `academy`, `meta`; e2e `menu.spec.js` — „0 / 34”, 24 / 11 animacji gestów,
+  `farma-kuchnia.spec.js` — 14 kart).
+- `tests/e2e/telefon/farma-pralnia.spec.js` — nowy test PR7: festyn lata (38. dzień), sen → Poranek „Wielkie pranie!
+  Henio…”, kosz `big` pierwszy na ladzie, sortowanie 8 obrusów, balia, sznurek, magiel, wózek Bartka (10 kwiatków) —
+  wiersz kosza i „Bartek zawiezie!”, dymek „Bartek zawiózł Wielkie pranie Henia … Wielkie pranie × 2”, pusta lista,
+  zapłata, `stats.washed` 1, `pralnia.best` 1.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -8874,6 +9008,8 @@ ownedIds(wallet))` i dymek `lineClaimText()`: „Z Sowiego Butiku: Drugi sznurek
   `farma-pralnia.spec.js` — pralnia na telefonach.
 - `farma-pralnia-sznurki` (uwagi właściciela z 2026-12-15) — Dłuższy sznurek, Drugi sznurek z Sowiego Butiku, ściana
   z drzwiami tarasowymi, pranie w deszcz, burzę i śnieg (rozdz. 9zzh.6).
+- `farma-pralnia-swiat` (PR7) — Wielkie pranie, wydanie na wózku Bartka, Poranek, podsumowanie, Sowia Akademia,
+  Rekordy, karta „Jak grać?”, odgłosy pralni i gracz-symulator z pralnią (rozdz. 9zzi.7).
 - `farma-kuchnia-gra` (KU2) — list z Zeszytem, mąka i cukier w Kozim Sklepiku, ikony dań, teksty arkusza kuchni;
   e2e `farma-kuchnia.spec.js` — kuchnia na telefonach (rozdz. 9zt.6).
 - `farma-kopalnia` — także sceny kopalni (K3): Przedsionek (ściany, Skrzynia, drabiny, ognisko, lądowanie, bez
@@ -9068,6 +9204,8 @@ ownedIds(wallet))` i dymek `lineClaimText()`: „Z Sowiego Butiku: Drugi sznurek
 | festyn — „mały festyn” bez szczegółów                                         | prośba gospodarza i nagroda raz na festyn, dekoracje ulicy                        | prosto na telefonie, bez osobnej sceny                                                      |
 | ulepszenia pralni — wszystko gotowe następnego ranka (Analiza 10, rozdz. 5.6) | żelazko parowe i magiel z Kuźni od razu (Warsztat i Stolarnia — rano)             | w Kuźni Bogny wszystko jest od razu (kilof, garnki) — jedna zasada na sklep                 |
 | PR6 — sowy-roboty „rysunki i tykanie” (Analiza 10, rozdz. 10.2)               | rysunki w PR6, tykanie przy pracy w PR7 razem z odgłosami pralni (bąbelki, para)  | nowe dźwięki powstają razem w `scripts/make-audio.mjs`; w PR6 nakręcenie i naprawa — „klik” |
+| Wielkie pranie „od gospodarza festynu” (Analiza 10, rozdz. 5.3)               | kosz tylko, gdy na ladzie jest wolne miejsce; bez kosza po pełnej ladzie          | nic nie spada z lady (żaden zwykły kosz nie znika); następny festyn za porę roku            |
+| tykanie robota „przy pracy” (Analiza 10, rozdz. 7)                            | tykanie przy nakręceniu (stuknięcie), nie w pętli przez cały dzień                | ciągły dźwięk w tle męczy przy dłuższej grze; nakręcony robot ma ruchome oczy i kluczyk     |
 | sznurek w deszcz „schnie dopiero w nocy” (Analiza 10, rozdz. 5.4)             | w deszcz, burzę i śnieg nie schnie wcale — wisi do dnia bez opadów albo suszarki  | uwaga właściciela z 2026-12-15 („pranie nie schło jak pada deszcz lub śnieg”)               |
 | jeden sznurek z 3 miejscami (Analiza 10, rozdz. 5.6)                          | Dłuższy sznurek (4, 5 miejsc) za Dziupaki i Drugi sznurek za Wypluffki            | uwaga właściciela z 2026-12-15                                                              |
 
@@ -9103,7 +9241,7 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**; dalej PR7. Dawny opis „na później” (drugi etap):
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**, **PR7 — Pralnia w Sowim Świecie (2026-12-15), rozdz. 9zzi** — Pralnia gotowa; dalej atlas grafik Pralni. Dawny opis „na później” (drugi etap):
 walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy

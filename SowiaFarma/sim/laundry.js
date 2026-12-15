@@ -15,10 +15,12 @@
 // LAUNDRY_LEVELS; `sznurek` — Dłuższy sznurek), `state.stats.washed` — wydane kosze. Nieznane pola, osoby i rzeczy
 // z nowszej wersji zostają.
 import { createRng } from "../../shared/engine/rng.js";
+import { FESTIVAL_DAY, calendarOf } from "../config.js";
 import { FRIEND_IDS } from "../data/friends.js";
 import {
   BASKET,
   BASKET_STAGES,
+  BIG_WASH,
   CLIENTS,
   COUNTER_SPOTS,
   DRYERS,
@@ -204,10 +206,21 @@ export function newBasket(state, rng, who, { big = false } = {}) {
 export function laundryMorning(state) {
   if (!laundryOpen(state)) return [];
   const laundry = laundryOf(state);
+  const events = [];
+  // PR7: Wielkie pranie — dzień po festynie najpierw kosz gospodarza (gdy jest miejsce na ladzie), potem zwykłe kosze.
+  const host = bigWashHost(state);
+  if (
+    host &&
+    laundry.baskets.length < counterSpots(state) &&
+    !laundry.baskets.some((basket) => basket.big && basket.day === state.day)
+  ) {
+    laundry.baskets.push(bigBasket(state, host));
+    events.push({ type: "laundryBig", who: host });
+  }
   const rng = createRng(`farma:${state.seed}:${state.day}:pralnia`);
   const who = rng.shuffle(clientsToday(state)).slice(0, morningCount(state));
   for (const id of who) laundry.baskets.push(newBasket(state, rng, id));
-  const events = who.length ? [{ type: "laundry", count: who.length, who }] : [];
+  if (who.length) events.push({ type: "laundry", count: who.length, who });
   // Pranie, które w deszcz albo śnieg zostało na noc na sznurku: dziś bez opadów — schnie od rana; dalej pada — wisi.
   const hanging = laundry.machines.sznurek.filter(Boolean).length;
   if (hanging)
@@ -229,6 +242,36 @@ export function resumeLine(state) {
   if (seconds === null || !isObject(state.pralnia)) return seconds !== null;
   for (const slot of state.pralnia.machines?.sznurek || []) if (slot && slot.left === null) slot.left = seconds;
   return true;
+}
+
+/** Wielkie pranie dziś (PR7): dzień po festynie pory roku — gospodarz festynu (id klienta), inaczej null. */
+export function bigWashHost(state) {
+  const { season, seasonDay } = calendarOf(state.day);
+  return seasonDay === FESTIVAL_DAY + 1 ? BIG_WASH.hosts[season] || null : null;
+}
+
+/**
+ * Kosz Wielkiego prania od `who` (PR7): 8 obrusów (rodzaj z ziarnem `farma:<ziarno>:<dzień>:wielkie-pranie`), termin
+ * za 2 dni, życzenie — prasowanie; `big` — zapłata × PAY.big.
+ */
+export function bigBasket(state, who) {
+  const laundry = laundryOf(state);
+  const rng = createRng(`farma:${state.seed}:${state.day}:wielkie-pranie`);
+  const basket = {
+    id: `k${laundry.next}`,
+    who,
+    day: state.day,
+    due: state.day + BIG_WASH.due,
+    items: Array.from({ length: BIG_WASH.items }, () => rng.pick(BIG_WASH.clothes)),
+    wants: { iron: true, scent: null, mend: false },
+    sorted: null,
+    stage: "lada",
+    done: { iron: false, scent: false, mend: false },
+    big: true,
+    rainbow: false,
+  };
+  laundry.next += 1;
+  return basket;
 }
 
 // ---------- Kroki kosza ----------

@@ -101,7 +101,12 @@ export function drawLaundryActors(context, scene, state, time = 0) {
     if (index >= scene.spots || basketPlace(state, basket.id)) return;
     const [cx, bottom] = counterSpot(index);
     const ready = basket.stage === "gotowe" || basket.stage === "suche";
-    drawBasket(context, cx, bottom, 0.78, { items: basket.items, tag: basketTag(basket, state.day), ready });
+    drawBasket(context, cx, bottom, 0.78, {
+      items: basket.items,
+      tag: basketTag(basket, state.day),
+      ready,
+      big: basket.big,
+    });
     if (basket.stage === "mokre") ell(context, cx + 0.3, bottom - 0.55, 0.05, 0.07, "#7fd0f0", LINE * 0.5);
     if (basket.stage === "gotowe") readyBadge(context, cx, bottom - 0.95, time);
   });

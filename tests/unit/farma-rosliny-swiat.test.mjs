@@ -117,7 +117,8 @@ test("R7 Sowia Akademia: „Zielnik” 30 / 60 / 90 gatunków (farmaSpecies), ry
     ],
   );
   // Od KU5 (etap 4) — 30: Kucharka i Szefowa kuchni; od Z4 — 32: Zagroda w komplecie i Sto jajek.
-  assert.equal(ACHIEVEMENTS.length, 32);
+  // Od PR7 — 34: Pralnia pod Bąbelkiem i Bąbelkowa mistrzyni.
+  assert.equal(ACHIEVEMENTS.length, 34);
   for (const entry of herbarium) {
     assert.equal(entry.icon, ACHIEVEMENT_ICONS[entry.id]);
     assert.ok(ACHIEVEMENT_ICON_IDS.includes(entry.id));
@@ -144,8 +145,9 @@ test("R7 Sowia Akademia: „Zielnik” 30 / 60 / 90 gatunków (farmaSpecies), ry
 test("R7 „Jak grać?”: 11. karta Farmy — tabliczka „Powiększ”, zadania Bartka i rośliny niezwykłe (bez emoji i niespodzianek)", () => {
   const cards = guideFor("farma").cards;
   // Od KU5 (etap 4) po niej jest jeszcze 12. karta — „Kuchnia i Koszyk na drogę”, od Z4 — 13. „Zagroda”.
-  assert.equal(cards.length, 13);
-  const card = cards.at(-3);
+  // Od PR7 — 14. karta „Pralnia pod Bąbelkiem”.
+  assert.equal(cards.length, 14);
+  const card = cards.at(-4);
   assert.deepEqual([card.id, card.title, card.gesture], ["rozbudowa", "Większa farma i rośliny niezwykłe", "tap"]);
   for (const word of ["Powiększ", "Bartk", "Oddaj", "niezwykłych", "świecą", "nasionka-sówki"]) {
     assert.ok(card.text.includes(word), word);

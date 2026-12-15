@@ -194,6 +194,15 @@ export const TASK_POOL = Object.freeze([
     target: 3,
     label: "Ugotuj 3 dania w Sowiej Farmie",
   },
+  // Pralnia Sowiej Farmy (etap 4, PR7, Analiza 10 rozdz. 5.9): wydane kosze z praniem — przyrost od rana.
+  {
+    id: "farma-wash",
+    game: "farma",
+    metric: "farmaWashed",
+    type: "delta",
+    target: 2,
+    label: "Wypierz 2 kosze w Sowiej Farmie",
+  },
   // Zagroda Sowiej Farmy (etap 4, Z4, Analiza 11 rozdz. 11): pogłaskane roślinki-zwierzątka — przyrost od rana.
   {
     id: "farma-pet",
@@ -531,6 +540,26 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 120,
     feathers: 12,
   },
+  // Pralnia pod Bąbelkiem Sowiej Farmy (etap 4, PR7): wydane kosze (`farmaBaskets`) i kosze na trzy gwiazdki
+  // (`farmaGoldBaskets`) — stan farmy. Ikonki rysowane (miętowa pralka z bąbelkami, kosz prania z trzema gwiazdkami).
+  {
+    id: "pralnia-pod-babelkiem",
+    icon: ACHIEVEMENT_ICONS["pralnia-pod-babelkiem"],
+    label: "Pralnia pod Bąbelkiem",
+    text: "Wydaj 50 koszy z praniem w Pralni pod Bąbelkiem Sowiej Farmy.",
+    goals: [["farmaBaskets", 50]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "babelkowa-mistrzyni",
+    icon: ACHIEVEMENT_ICONS["babelkowa-mistrzyni"],
+    label: "Bąbelkowa mistrzyni",
+    text: "Wydaj 25 koszy na trzy gwiazdki w Pralni pod Bąbelkiem Sowiej Farmy.",
+    goals: [["farmaGoldBaskets", 25]],
+    xp: 150,
+    feathers: 15,
+  },
   {
     id: "prymuska",
     icon: "🎓",
@@ -739,6 +768,10 @@ export function academyCalls(type, detail = {}) {
       if (Number(gains.petted) > 0) push(game, "farmaPetted", gains.petted, "add");
       push(game, "farmaPenSpecies", detail.penSpecies);
       push(game, "farmaEggs", detail.eggs);
+      // Pralnia (etap 4, PR7): wydane kosze — przyrost (zadanie dnia), wszystkie kosze i kosze na ★★★ — stan farmy.
+      if (Number(gains.washed) > 0) push(game, "farmaWashed", gains.washed, "add");
+      push(game, "farmaBaskets", detail.baskets);
+      push(game, "farmaGoldBaskets", detail.goldBaskets);
       // Kopalnia (K9): stan farmy (najwyższy — wyprawy sprzed K9 też się liczą): rekord kopalni, wyprawy, bossowie
       // wypraw, obronione kózki, przepędzone ćmy i szkodniki, skamieniałości; najgłębszy poziom trwającej wyprawy
       // (dowolne miejsce) — do zadania dnia „max”.

@@ -232,7 +232,11 @@ test("Pralnia PR1: kosz — klient (mieszkaniec albo gość w mieście, raz), 4�
   for (let day = 41; day < 101; day += 1) {
     const state = openLaundry({ day, hearts: 40, levels: { lada: 2, szyld: 1 } });
     laundryMorning(state);
-    const baskets = state.pralnia.baskets;
+    // Od PR7 dzień po festynie (67. i 95. dzień) najpierw kosz Wielkiego prania od gospodarza (test w
+    // farma-pralnia-swiat), a po nim te same zwykłe kosze.
+    const big = state.pralnia.baskets.filter((basket) => basket.big);
+    assert.equal(big.length, [67, 95].includes(day) ? 1 : 0, `${day}: Wielkie pranie`);
+    const baskets = state.pralnia.baskets.filter((basket) => !basket.big);
     assert.equal(baskets.length, 5);
     assert.equal(new Set(baskets.map((basket) => basket.who)).size, 5);
     const visitor = visitorOn(state);
@@ -249,7 +253,7 @@ test("Pralnia PR1: kosz — klient (mieszkaniec albo gość w mieście, raz), 4�
     // Ten sam poranek drugi raz — te same kosze (ziarno farmy i dnia).
     const again = openLaundry({ day, hearts: 40, levels: { lada: 2, szyld: 1 } });
     laundryMorning(again);
-    assert.deepEqual(again.pralnia.baskets, baskets);
+    assert.deepEqual(again.pralnia.baskets, [...big, ...baskets]);
   }
   // Klient, którego kosz już czeka, nie przynosi drugiego.
   const state = openLaundry();

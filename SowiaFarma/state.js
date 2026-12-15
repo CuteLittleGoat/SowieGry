@@ -371,6 +371,11 @@ export function summaryOf(state) {
     petted: count(state.stats.petted),
     eggs: count(state.stats.eggs),
     penSpecies: state.stats.species.filter((id) => isAnimal(plantById(id))).length,
+    // Pralnia (etap 4, PR7): wydane kosze, najwięcej koszy w jeden dzień i kosze na ★★★ (Rekordy, Sowia Akademia —
+    // zadanie „Wypierz 2 kosze”, Pralnia pod Bąbelkiem, Bąbelkowa mistrzyni).
+    washed: count(state.stats.washed),
+    washBest: count(state.pralnia?.best),
+    goldBaskets: count(state.pralnia?.gold),
   };
 }
 

@@ -431,7 +431,8 @@ export const GUIDES = Object.freeze({
   // sterowanie (stuknięcie i przeciąganie), Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki,
   // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”; od P6 (etap 3, przyjaźnie) —
   // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”; od KU5
-  // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”; od Z4 (etap 4, Analiza 11) — 13. karta „Zagroda”.
+  // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”; od Z4 (etap 4, Analiza 11) — 13. karta „Zagroda”;
+  // od PR7 (etap 4, Analiza 10) — 14. karta „Pralnia pod Bąbelkiem”.
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -531,6 +532,14 @@ export const GUIDES = Object.freeze({
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Kózki z tablicy ogłoszeń przy 4 kwiatkach przyjaźni przysyłają swoje rodzinne przepisy — gdy stoi Zagroda.",
+      },
+      {
+        id: "pralnia",
+        title: "Pralnia pod Bąbelkiem",
+        text: "Od Rangi 2 Wujek Roman napisze list o starej pralni w Sowiogrodzie — Puchacz Bartek odnowi ją w Stolarni. Rano mieszkańcy i goście zostawiają na ladzie kosze z praniem. Przy każdym koszu jest przycisk „Dalej”: posortuj rzeczy do trzech koszyków (białe, kolorowe, delikatne), włóż do balii albo pralki, powieś na sznurku (w deszcz i śnieg pranie na sznurku nie schnie — przełóż je do suszarki albo poczekaj na pogodę) albo w suszarce, wyprasuj, gdy klient prosi, i wydaj. Gotowe kosze zawiezie też Bartek na wózku dostawczym. Za sortowanie bez błędu i spełnione życzenia są gwiazdki i więcej Dziupaków. Pralki, suszarki, lady, dłuższy sznurek i sowy-roboty do pomocy kupisz w Warsztacie i Stolarni, a żelazka w Kuźni.",
+        sprite: "sowa-radosc",
+        gesture: "tap",
+        tip: "Dzień po festynie gospodarz przynosi Wielkie pranie — 8 obrusów za podwójną zapłatę.",
       },
     ],
   },

@@ -1443,6 +1443,9 @@ export function createSheets(ctx) {
       list.append(finishRow(item));
     }
     content.append(list);
+    // Etap 4 (PR7): na wózku Bartek zawiezie też gotowe kosze z Pralni pod Bąbelkiem (lista z ui/laundry.js przez ctx).
+    const laundry = wagon ? ctx.wagonLaundry?.(again) : null;
+    if (laundry) content.append(laundry);
     if (wagon)
       return show({
         title: "Wózek dostawczy Bartka",

@@ -1,5 +1,5 @@
 // Sowia Farma — strojenie ekonomii graczem-symulatorem (Analiza 8, rozdz. 14). Uruchamiane ręcznie, nie w CI:
-//   node scripts/farma-symulacja.mjs [dni = 120] [liczba farm = 8] [kuchnia]
+//   node scripts/farma-symulacja.mjs [dni = 120] [liczba farm = 8] [kuchnia | zagroda | pralnia]
 // Dla każdej farmy (inne ziarno — inna pogoda i ceny) symulator (SowiaFarma/sim/bot.js) gra „rozsądnie” dzień po dniu.
 // Wynik: dzień każdego kamienia milowego (lepsza konewka, naprawa szklarni, telewizor, płot, pole 6 × 4, pełne pole
 // 10 × 8), mediana z farm, Dziupaki na końcu, liczba gatunków i dni z prezentem „bez pułapki” (powinno być 0).
@@ -13,17 +13,31 @@
 // sprzedane na surowo i sprzedane dania z Zagrody), jego udział (cel z Analizy 11: 5–12% przy pełnej Zagrodzie)
 // i poziom Zagrody na koniec okresu. Każda farma gra też drugi raz z samą kuchnią — dla porównania Dziupaków na koniec
 // (Zagroda kupiona wcześnie opóźnia rozbudowę pola, więc na krótką metę daje mniej).
+// Tryb `pralnia` (etap 4, PR7 — Analiza 10 rozdz. 9): symulator gotuje i odnawia Pralnię pod Bąbelkiem zaraz po Kuchni
+// (gdy przyjdzie list Wujka), co dzień wydaje kosze z lady. Tabela okresów: zarobek farmy na dzień (ta sama farma
+// z samą kuchnią), zapłata za kosze na dzień, jej udział (cel z Analizy 10: 15–25% po otwarciu pralni) i kosze na dzień.
 import { simulate } from "../SowiaFarma/sim/bot.js";
 import { defaultState } from "../SowiaFarma/state.js";
 
 const days = Number(process.argv[2] || 120);
 const farms = Number(process.argv[3] || 8);
 const withPen = process.argv[4] === "zagroda";
-const withKitchen = process.argv[4] === "kuchnia" || withPen;
-if (process.argv[4] && !withKitchen) throw new Error(`Nieznany tryb: ${process.argv[4]} (są: kuchnia, zagroda)`);
+const withLaundry = process.argv[4] === "pralnia";
+const withKitchen = process.argv[4] === "kuchnia" || withPen || withLaundry;
+if (process.argv[4] && !withKitchen)
+  throw new Error(`Nieznany tryb: ${process.argv[4]} (są: kuchnia, zagroda, pralnia)`);
 const PERIOD = 56;
 const periods = [];
-const names = ["szklarnia", "konewka", "tv", "plot", "pole24", "poleMax", ...(withPen ? ["zagroda"] : [])];
+const names = [
+  "szklarnia",
+  "konewka",
+  "tv",
+  "plot",
+  "pole24",
+  "poleMax",
+  ...(withPen ? ["zagroda"] : []),
+  ...(withLaundry ? ["pralnia"] : []),
+];
 const found = Object.fromEntries(names.map((name) => [name, []]));
 const sum = (list) => list.reduce((total, value) => total + value, 0);
 const median = (list) => {
@@ -35,7 +49,7 @@ const median = (list) => {
 for (let farm = 1; farm <= farms; farm += 1) {
   const seed = `f-sym${String(farm).padStart(2, "0")}`;
   const started = Date.now();
-  const result = simulate(defaultState(seed), days, { kitchen: withKitchen, pen: withPen });
+  const result = simulate(defaultState(seed), days, { kitchen: withKitchen, pen: withPen, laundry: withLaundry });
   for (const name of names) if (result.milestones[name] !== undefined) found[name].push(result.milestones[name]);
   console.log(
     `${seed}: ${names.map((name) => `${name} ${result.milestones[name] ?? "—"}`).join(", ")} · ` +
@@ -43,6 +57,29 @@ for (let farm = 1; farm <= farms; farm += 1) {
       `prezenty „bez pułapki” ${result.stuckDays} · ${Date.now() - started} ms`,
   );
   if (!withKitchen) continue;
+  if (withLaundry) {
+    // Ta sama farma z samą kuchnią — zarobek farmy bez pralni w tych samych okresach.
+    const base = simulate(defaultState(seed), days, { kitchen: true });
+    const baskets = sum(result.days.map((entry) => entry.kitchen.baskets));
+    console.log(
+      `  pralnia: ${baskets} koszy (★★★ ${sum(result.days.map((entry) => entry.kitchen.gold))}), zapłata ` +
+        `${sum(result.days.map((entry) => entry.kitchen.laundry))}, ulepszenia pralni ` +
+        `${sum(result.days.map((entry) => entry.kitchen.laundrySpent))}, poziomy: pralka ${result.state.levels.pralka || 0}` +
+        `, suszarka ${result.state.levels.suszarka || 0}, lada ${result.state.levels.lada || 0}, sznurek ` +
+        `${result.state.levels.sznurek || 0}, szyld ${result.state.levels.szyld || 0}; Dziupaki ${result.state.money}, ` +
+        `z samą kuchnią ${base.state.money}`,
+    );
+    for (let start = 0; start < days; start += PERIOD) {
+      const index = start / PERIOD;
+      periods[index] ||= { farm: [], kitchen: [], level: [] };
+      const span = Math.min(PERIOD, days - start);
+      const slice = result.days.slice(start, start + PERIOD);
+      periods[index].farm.push(sum(base.days.slice(start, start + PERIOD).map((entry) => entry.earned)) / span);
+      periods[index].kitchen.push(sum(slice.map((entry) => entry.kitchen.laundry)) / span);
+      periods[index].level.push(sum(slice.map((entry) => entry.kitchen.baskets)) / span);
+    }
+    continue;
+  }
   if (withPen) {
     // Ta sama farma z samą kuchnią — dla porównania Dziupaków i zarobku.
     const base = simulate(defaultState(seed), days, { kitchen: true });
@@ -92,15 +129,17 @@ console.log(
 if (withKitchen) {
   const range = (list) => `${Math.round(Math.min(...list))}–${Math.round(Math.max(...list))}`;
   console.log(
-    withPen
-      ? "Okres | Farma (zarobek na dzień) | Zagroda (przychód na dzień) | Udział Zagrody | Poziom Zagrody"
-      : "Okres | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni",
+    withLaundry
+      ? "Okres | Farma (zarobek na dzień, z samą kuchnią) | Pralnia (zapłata na dzień) | Udział pralni | Kosze na dzień"
+      : withPen
+        ? "Okres | Farma (zarobek na dzień) | Zagroda (przychód na dzień) | Udział Zagrody | Poziom Zagrody"
+        : "Okres | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni",
   );
   periods.forEach((entry, index) => {
     const share = entry.kitchen.map((value, farm) => (100 * value) / Math.max(1, entry.farm[farm]));
     console.log(
       `dni ${index * PERIOD + 1}–${Math.min(days, (index + 1) * PERIOD)} | ${range(entry.farm)} | ` +
-        `${range(entry.kitchen)} | ${range(share)}%${withPen ? ` | ${range(entry.level)}` : ""}`,
+        `${range(entry.kitchen)} | ${range(share)}%${withPen || withLaundry ? ` | ${range(entry.level)}` : ""}`,
     );
   });
 }

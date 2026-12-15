@@ -400,6 +400,66 @@
       "maxVoices": 3,
       "minGap": 0.06
     },
+    "babelki": {
+      "file": "sfx/babelki.mp3",
+      "bytes": 8986,
+      "duration": 1.0807,
+      "samples": 47661,
+      "onset": 0.00011,
+      "label": "Bąbelki prania (balia i pralka)",
+      "volume": 0.4,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "beben": {
+      "file": "sfx/beben.mp3",
+      "bytes": 9822,
+      "duration": 1.2,
+      "samples": 52920,
+      "onset": 0.00469,
+      "label": "Szum bębna suszarki",
+      "volume": 0.35,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "psss": {
+      "file": "sfx/psss.mp3",
+      "bytes": 9195,
+      "duration": 1.1,
+      "samples": 48510,
+      "onset": 0.00077,
+      "label": "„Psss” żelazka parowego",
+      "volume": 0.4,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "tykanie": {
+      "file": "sfx/tykanie.mp3",
+      "bytes": 7941,
+      "duration": 0.95,
+      "samples": 41895,
+      "onset": 0.00007,
+      "label": "Tykanie sowy-robota (nakręcanie)",
+      "volume": 0.45,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
+    "fiu": {
+      "file": "sfx/fiu.mp3",
+      "bytes": 6687,
+      "duration": 0.8,
+      "samples": 35280,
+      "onset": 0.00045,
+      "label": "„Fiu” — wiatr porywa skarpetkę",
+      "volume": 0.45,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
     "deszcz": {
       "file": "sfx/deszcz.mp3",
       "bytes": 24241,

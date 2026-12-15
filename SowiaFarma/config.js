@@ -355,4 +355,11 @@ export const GAME_SOUNDS = Object.freeze([
   "koko",
   "bee",
   "kwa",
+  // Pralnia pod Bąbelkiem (etap 4, PR7): bąbelki prania, szum bębna suszarki, „psss” żelazka, tykanie sowy-robota,
+  // „fiu” porwanej skarpetki.
+  "babelki",
+  "beben",
+  "psss",
+  "tykanie",
+  "fiu",
 ]);

@@ -434,6 +434,12 @@ Sprawdzone 2026-12-14 graczem-symulatorem Farmy (`sim/bot.js`, 4 farmy, 224 dni)
   „+30%”) — daje mniej niż szacowane +5–7%, więc ceny dań zostają bez zmian (dania są na wyprawy, prezenty, zamówienia
   i prośby). Przy okazji symulator dostał odkładanie nasion do skrzyni, gdy plecak zapchają nasiona wykopanych roślin
   (wcześniej po ok. 170 dniach przestawał zbierać).
+  **Wynik PR7 (2026-12-15, `node scripts/farma-symulacja.mjs 224 4 pralnia` — prawdziwy gracz-symulator z pralnią):**
+  symulator odnawia pralnię zaraz po Kuchni (gdy przyjdzie list Wujka) — **76.–101. dnia** (mediana 82; model z
+  2026-12-14 otwierał ją 41.–67. dnia, bo nie czekał na Kuchnię w kolejce), potem kupuje pralkę, suszarkę, większą
+  ladę, dłuższy sznurek i szyld; co dzień ok. 150 s gry w pralni (co trzeci kosz z błędem sortowania). Zapłata za kosze
+  na tle farmy z samą kuchnią: dni 57–112 **6–18%** (1–2 kosze dziennie), dni 113–168 **19–27%** (4–5), dni 169–224
+  **21–24%** (5); ok. połowa koszy na ★★★. Cel „15–25% po otwarciu” spełniony — liczby zapłaty bez zmian.
 - **Koszyk na drogę:** w KU4 symulator kopalni (`scripts/farma-kopalnia-symulacja.mjs`) dostaje tryb `danie` — cel:
   danie ★★★ pomaga mniej niż jeden poziom broni z Kuźni (ok. 0,5–1 poziomu kopalni głębiej).
   **Wynik (2026-12-14, 30 dni × 6 farm, mediana wyprawy):** bez dania 11–14 poziomów; Zupa dyniowa ★★★ (+1 serduszko)

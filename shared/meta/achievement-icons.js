@@ -153,6 +153,43 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     <path d="M5.4 19.4 H26.6 M6.2 23.6 H25.8 M10.6 15.4 L11.6 29 M16 15.4 V29.2 M21.4 15.4 L20.4 29" stroke="#b9773f" stroke-width="1.1" stroke-linecap="round"/>
     <rect x="3.4" y="13.8" width="25.2" height="3" rx="1.5" fill="#f2c46a" stroke="${K}" stroke-width="1.2"/>
     ${star(16, 22.8, 3.2)}`),
+  // Pralnia pod Bąbelkiem (etap 4 Sowiej Farmy, PR7 — 50 wydanych koszy): miętowa pralka z panelem (różowe pokrętło,
+  // biały wyświetlacz), w okrągłych drzwiczkach błękitna woda z falką i różową skarpetką, błysk na szybce; nad pralką
+  // trzy bąbelki z błyskiem.
+  "pralnia-pod-babelkiem": svg(`
+    <rect x="5.4" y="7.4" width="19.6" height="22" rx="3" fill="#d8f3e6" stroke="${K}" stroke-width="1.6"/>
+    <path d="M5.4 12.4 H25" stroke="${K}" stroke-width="1.2"/>
+    <circle cx="9.4" cy="9.9" r="1.3" fill="#ff8fab" stroke="${K}" stroke-width=".9"/>
+    <rect x="13.4" y="8.9" width="8.6" height="2" rx="1" fill="#fff" stroke="${K}" stroke-width=".8"/>
+    <circle cx="15.2" cy="20.8" r="6.4" fill="#e3e8f2" stroke="${K}" stroke-width="1.5"/>
+    <circle cx="15.2" cy="20.8" r="4.6" fill="#8fd3ff" stroke="${K}" stroke-width="1.1"/>
+    <path d="M10.8 21.8 q2.2 -1.6 4.4 0 t4.4 0" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/>
+    <path d="M15.6 17.6 h2 v2.6 l1.6 .9 q.6 1.4 -.8 1.6 l-2.6 -.9 Z" fill="#ffb3c7" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>
+    <ellipse cx="12.8" cy="18.2" rx="1.4" ry=".8" transform="rotate(-35 12.8 18.2)" fill="#fff" opacity=".9"/>
+    <path d="M7.6 30 v1 M22.8 30 v1" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="26.4" cy="5.4" r="3" fill="#e8f7ff" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="29" cy="11.6" r="1.8" fill="#e8f7ff" stroke="${K}" stroke-width="1"/>
+    <circle cx="20.6" cy="3.2" r="1.6" fill="#e8f7ff" stroke="${K}" stroke-width="1"/>
+    <ellipse cx="25.4" cy="4.4" rx="1" ry=".6" transform="rotate(-35 25.4 4.4)" fill="#fff"/>
+    <path d="M7.6 15.6 V25.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".85"/>`),
+  // Bąbelkowa mistrzyni (PR7 — 25 koszy na ★★★): wiklinowy kosz ze stosikiem złożonego prania (kremowe, lawendowe,
+  // miętowe) z różową kokardką, nad nim trzy złote gwiazdki w łuku, po bokach dwa bąbelki.
+  "babelkowa-mistrzyni": svg(`
+    ${star(7.6, 7, 3.2)}
+    ${star(16, 4.6, 3.8)}
+    ${star(24.4, 7, 3.2)}
+    <rect x="7.4" y="17.6" width="17.2" height="3.4" rx="1.5" fill="#a8e6cf" stroke="${K}" stroke-width="1.1"/>
+    <rect x="8" y="14.4" width="16" height="3.4" rx="1.5" fill="#c9b6f2" stroke="${K}" stroke-width="1.1"/>
+    <rect x="8.6" y="11.2" width="14.8" height="3.4" rx="1.5" fill="#fffaf2" stroke="${K}" stroke-width="1.1"/>
+    <ellipse cx="14.2" cy="11.2" rx="2" ry="1.2" transform="rotate(-20 14.2 11.2)" fill="#ff6f91" stroke="${K}" stroke-width=".9"/>
+    <ellipse cx="17.8" cy="11.2" rx="2" ry="1.2" transform="rotate(20 17.8 11.2)" fill="#ff6f91" stroke="${K}" stroke-width=".9"/>
+    <circle cx="16" cy="11.3" r=".9" fill="#ffb3c7" stroke="${K}" stroke-width=".7"/>
+    <path d="M4.6 21.6 H27.4 L25.2 28.6 Q24.8 30.2 23 30.2 H9 Q7.2 30.2 6.8 28.6 Z" fill="#e2b679" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M6 25.2 H26 M10.6 22 L11.4 30 M16 22 V30.2 M21.4 22 L20.6 30" stroke="#b8864e" stroke-width="1" stroke-linecap="round"/>
+    <rect x="3.6" y="20.2" width="24.8" height="2.8" rx="1.4" fill="#d49a5c" stroke="${K}" stroke-width="1.2"/>
+    <ellipse cx="9.6" cy="15.6" rx="1" ry=".5" fill="#fff" opacity=".9"/>
+    <circle cx="3.6" cy="14.4" r="1.9" fill="#e8f7ff" stroke="${K}" stroke-width="1"/>
+    <circle cx="28.6" cy="15.6" r="1.5" fill="#e8f7ff" stroke="${K}" stroke-width="1"/>`),
 });
 
 /** Identyfikatory osiągnięć z rysowaną ikonką — Atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js). */
