@@ -1684,3 +1684,66 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 | 6.10 | **Sowia Farma — więcej kozich odmian roślin** (N4s): ok. 10% szansy na zastąpienie zwykłej odmiany (Kozi kalafior zostaje 20%); niespodzianka — tylko w Documentation i Analizach.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Analiza 9, rozdz. 19                 | po audycie                                       |
 | 6.11 | **Wyprawy — klasa premium za Wypluffki** (N4t): do użycia na jedną wyprawę.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Analiza 9, rozdz. 6.5                | po audycie                                       |
 | 6.12 | **Rysowane ikonki SVG zamiast emoji w pozostałych grach** (Łącz i Hoduj, menu i Akademia, Sowie Trójki, panel admina) — w stylu Sowiego Świata, z dopisaniem do atlasu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | wpis z 2026-12-07 (atlas)            | po audycie                                       |
+
+### 6.8. Audyt kodu A1 — plan części i postęp (od 2026-12-15)
+
+Zakres (Twoje polecenie z 2026-12-15): wszystkie pliki — `shared/`, strony główne (`index.html`, `menu.html`,
+`demo.html`), każda gra, `SowiaFarma/`, `Admin/`, `lab/`, `scripts/`, `sw.js`, `Uzyte_Grafiki/` i `tests/`
+(ok. 130 tys. linii kodu i 42 tys. linii testów). W każdym pliku: komentarz na początku (po co jest plik i z czym się
+łączy) i komentarze po polsku przy funkcjach i trudniejszych miejscach; poprawa nieaktualnych komentarzy; martwy kod,
+powtórzenia, nieużywane eksporty i pliki — usuwane tylko, gdy grep i testy potwierdzą, że nic z nich nie korzysta.
+**Audyt nie zmienia działania gier ani zapisu.** Oczywiste błędy — osobny commit z testem; to, co zmieniłoby
+rozgrywkę, balans albo wygląd — tylko wpis niżej (do Twojej decyzji). Każda część: `npm run lint`,
+`npm run format:check`, testy jednostkowe, pełny `npm test` na zielono, potem `main` i gałąź robocza, potem CI.
+
+Jak mierzę (żeby kolejne okno rozmowy mogło kontynuować): **`node scripts/audyt-kodu.mjs komentarze|eksporty|naglowki
+[folder …]`** (skrypt dodany w A1a, tylko czyta pliki): (1) nagłówek pliku i komentarz nad każdą funkcją (deklaracje,
+strzałki z blokiem, metody, klasy; separator `// ---` się nie liczy);
+(2) nieużywane eksporty — nazwa eksportu szukana we wszystkich innych plikach (pliki importowane w całości przez
+`import * as` są pomijane); dodatkowo ESLint z regułami `no-unused-vars` i `no-undef` w tymczasowej konfiguracji (nie
+w repozytorium) — cały kod przed audytem: 15 nieużywanych zmiennych, 0 niezdefiniowanych nazw;
+(3) zgodność z `AGENTS.md` — każdy plik i każda eksportowana funkcja gry wymienione w jej `docs/Documentation.md`,
+README po polsku dla gracza, każda grafika w atlasie.
+
+| Część | Zakres                                                                                                                                                               | Stan |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| A1a   | skrypty klasyczne `shared/` (`sowie-platform.js`, `sowie-cloud.js`, `password-gate.js`, `pwa.js`, `owl-gallery.js`, `cute-ui.css`), strony główne, `sw.js`, `config/`, `manifest.webmanifest`, `eslint.config.js`, `playwright.config.js` | ✅ 2026-12-15 |
+| A1b   | `shared/engine/`, `shared/ui/`, `shared/world/`                                                                                                                      | ⏳   |
+| A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                       | ⏳   |
+| A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                               | ⏳   |
+| A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                          | ⏳   |
+| A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                           | ⏳   |
+| A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                         | ⏳   |
+| A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                       | ⏳   |
+| A1i   | Sowia Farma — `sim/`                                                                                                                                                 | ⏳   |
+| A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                | ⏳   |
+| A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                | ⏳   |
+| A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                               | ⏳   |
+| A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                         | ⏳   |
+| A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                         | ⏳   |
+| A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                     | ⏳   |
+| A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                         | ⏳   |
+
+Stan przed audytem (pomiar 2026-12-15): 302 pliki kodu poza `tests/` — 15 bez komentarza na początku, 3700 funkcji
+najwyższego poziomu, z tego 1351 bez komentarza; `tests/` — 127 plików, 10 bez komentarza na początku, 494 funkcje,
+330 bez komentarza.
+
+Wyniki części:
+
+- **A1a (2026-12-15):** komentarze na początku i przy funkcjach w `sowie-platform.js`, `sowie-cloud.js` (77 funkcji),
+  `password-gate.js`, `pwa.js`, `owl-gallery.js`, `sw.js`, `cute-ui.css`, `demo.html`, `eslint.config.js`,
+  `playwright.config.js`, `config/firebase-config.js`. Nieaktualne komentarze poprawione: Farma w demie (teraz: „Farmy nie
+  będzie w demo.”), `savesGame` („Sowia Farma przed publikacją reguł” — Farma zapisuje się w bazie od F9b) i pomieszany
+  opis `setMergeHandler`, liczba zdjęć Galerii (64 → 71), rozmiary miniatur (800 → 600 px), wzmianka o bibliotece p5
+  (już jej nie ma). Usunięty martwy kod: w `SowiePlatform` magistrala zdarzeń `emit` / `on` (zdarzeń `cloud:status`,
+  `cloud:ready`, `cloud:profile-reloaded` nikt nie odbierał — dokumentacja wymieniała też zdarzenia, których kod od dawna
+  nie wysyła), `shouldRun`, `random()`, `now()` i `createRng` w API (generator dalej działa dla `?seed=`). Publiczne,
+  opisane funkcje diagnostyczne (`SowieCloud.backendKind()`, `SowiePasswordGate`) zostają. Dokumentacja: `docs/Documentation.md`
+  (SowiePlatform, opcje `createCloud`). Nowy skrypt `scripts/audyt-kodu.mjs`.
+
+**Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
+
+- (A1a) Sówka ładowania i okno „Nowszy postęp” (`shared/password-gate.js`) używają emoji 🦉 — do zamiany na rysowaną
+  ikonkę w zadaniu 6.12 (ikonki SVG zamiast emoji). Rekomendacja: przy 6.12.
+
+**Poprawione błędy (osobne commity z testem):** — uzupełniam po każdej części.

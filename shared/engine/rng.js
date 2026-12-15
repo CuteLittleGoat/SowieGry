@@ -1,4 +1,4 @@
-// Generator liczb pseudolosowych z ziarnem — ten sam algorytm co SowiePlatform.createRng
+// Generator liczb pseudolosowych z ziarnem — ten sam algorytm co generator ?seed= w shared/sowie-platform.js
 // (FNV-1a do zamiany ziarna na liczbę, xorshift32), więc wyzwanie dnia jest identyczne wszędzie.
 
 export function hashSeed(value) {

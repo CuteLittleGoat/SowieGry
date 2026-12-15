@@ -1,3 +1,6 @@
+// Konfiguracja ESLint (npm run lint): podstawowe reguły błędów dla całego repozytorium. Pliki .js są domyślnie
+// klasycznymi skryptami, a foldery z package.json {"type": "module"} — modułami ES (lista niżej; nowy folder gry
+// trzeba tu dopisać). sw.js dostaje zmienne service workera, pliki .mjs (testy, skrypty) — zmienne Node.js.
 const globals = require("globals");
 
 module.exports = [

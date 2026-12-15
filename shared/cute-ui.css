@@ -1,3 +1,6 @@
+/* Wspólne style nakładek SowieCloud na każdej stronie gier i menu: ekran „Hasło sowy” (.sowie-gate), sówka ładowania
+   (.sowie-cloud-loading), pasek trybu offline (.sowie-cloud-offline) i okno „Nowszy postęp” (.sowie-cloud-dialog).
+   Elementy tworzy shared/password-gate.js. Zmienne --sowie-* — kolory tych nakładek. */
 :root {
   --sowie-ink: #2b2733;
   --sowie-cream: #fff4d6;

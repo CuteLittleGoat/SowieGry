@@ -1,5 +1,7 @@
 // Interfejs SowieCloud: ekran „Hasło sowy”, sówka ładowania, pasek trybu offline i pytanie o nowszy postęp.
-// Projektowane najpierw pod telefon w pionie (Analiza 1, rozdział 5). Logika hasła jest w shared/sowie-cloud.js.
+// Klasyczny skrypt ładowany po shared/sowie-cloud.js na każdej stronie (style: shared/cute-ui.css). Reaguje na status
+// chmury (cloud.onStatus) i konflikt zapisów gry idle (cloud.onConflict). Projektowane najpierw pod telefon w pionie
+// (Analiza 1, rozdział 5). Logika hasła jest w shared/sowie-cloud.js.
 (() => {
   "use strict";
 
@@ -9,7 +11,7 @@
     return;
   }
 
-  // Zdarzenia z nakładek nie mogą dotrzeć do gry (np. p5 nasłuchuje dotyku i klawiszy na window).
+  // Zdarzenia z nakładek nie mogą dotrzeć do gry (silnik gier nasłuchuje dotyku i klawiszy na window i na płótnie).
   const ISOLATED_EVENTS = [
     "keydown",
     "keyup",
@@ -33,10 +35,12 @@
   let offlineBar = null;
   let dialog = null;
 
+  // Zatrzymuje zdarzenia dotyku, myszy i klawiszy na nakładce (nie trafiają do gry pod spodem).
   function isolate(node) {
     for (const type of ISOLATED_EVENTS) node.addEventListener(type, (event) => event.stopPropagation());
   }
 
+  // Wywołuje fn, gdy jest już <body> (skrypt ładuje się w <head>).
   function whenDom(fn) {
     if (document.body) fn();
     else document.addEventListener("DOMContentLoaded", fn, { once: true });
@@ -44,6 +48,7 @@
 
   // --- ekran hasła ----------------------------------------------------------------
 
+  // Wysokość i przesunięcie widocznej części ekranu (klawiatura telefonu) → zmienne CSS ekranu hasła.
   function syncViewport() {
     const viewport = window.visualViewport;
     const root = document.documentElement;
@@ -52,6 +57,7 @@
     root.style.setProperty("--sowie-gate-top", `${Math.round(viewport.offsetTop)}px`);
   }
 
+  // Buduje ekran „Hasło sowy”: pole hasła, przycisk, komunikat o złym haśle i pętla Tab w obrębie okna.
   function buildGate() {
     const node = document.createElement("div");
     node.className = "sowie-gate";
@@ -114,10 +120,12 @@
     return node;
   }
 
+  // Fokus poza ekranem hasła wraca do pola hasła.
   function keepFocusInGate(event) {
     if (gate && !gate.contains(event.target)) gate.querySelector("input")?.focus({ preventScroll: true });
   }
 
+  // Pokazuje ekran hasła (raz), dopasowany do widocznej części ekranu.
   function showGate() {
     whenDom(() => {
       if (gate || cloud.isUnlocked()) return;
@@ -132,6 +140,7 @@
     });
   }
 
+  // Chowa ekran hasła i odłącza nasłuchy.
   function hideGate() {
     if (!gate) return;
     gate.remove();
@@ -144,6 +153,7 @@
 
   // --- sówka ładowania ----------------------------------------------------------------
 
+  // Sówka „Wczytuję postęp…” — dopiero po 200 ms (przy szybkim starcie z pamięci telefonu się nie pokazuje).
   function showLoading() {
     if (loading || loadingTimer) return;
     // Krótkie opóźnienie: przy powrocie do gry (cache) sówka w ogóle się nie pokazuje.
@@ -161,6 +171,7 @@
     }, 200);
   }
 
+  // Chowa sówkę ładowania (także zaplanowaną).
   function hideLoading() {
     window.clearTimeout(loadingTimer);
     loadingTimer = 0;
@@ -170,6 +181,7 @@
 
   // --- pasek trybu offline --------------------------------------------------------------
 
+  // Pasek „Tryb offline” na dole, gdy chmura pracuje bez bazy (awaria SDK albo nieznany profil).
   function showOfflineBar() {
     if (offlineBar || !cloud.offlineReason()) return;
     whenDom(() => {
@@ -183,6 +195,7 @@
 
   // --- nowszy postęp z innego urządzenia -------------------------------------------------
 
+  // Okno „Nowszy postęp” (konflikt zapisu gry idle): Wczytaj albo Zostań przy tym.
   function showConflict(conflict) {
     whenDom(() => {
       dialog?.remove();

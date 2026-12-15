@@ -1,6 +1,8 @@
-// Galeria Sów: 64 fotografie (sowy, kozy, humbaki, rośliny ozdobne, a od F9 także warchlaki i gołębie z Sowiej Farmy)
-// odblokowywane celami Akademii. Stan w profilu
-// (profil.gallery) przez SowieCloud.
+// Galeria Sów: fotografie z folderu Obrazki/ (lista PHOTOS — dziś 71: sowy, kozy, humbaki, rośliny ozdobne, od F9
+// warchlaki i gołębie, od K9 ćmy i geoda z Sowiej Farmy) odblokowywane celami Sowiej Akademii. Klasyczny skrypt
+// (`window.SowieOwlGallery`, `defer`; cele czyta z window.SowieAcademy — shared/meta/academy.js). Widok zakładki
+// „Galeria” — shared/menu/gallery.js, zdjęcie w Dziupli — shared/dziupla/main.js. Stan w profilu (profil.gallery)
+// przez SowieCloud. Identyfikatory zdjęć są stałe — nowe tylko na końcu listy („nic nie ginie”).
 (() => {
   "use strict";
 
@@ -797,7 +799,7 @@
     },
   ]);
 
-  // Rodzaje zdjęć (filtr w zakładce „Galeria”); zdjęcie bez pola `kind` to sowa (fotografie 1–40).
+  // Rodzaje zdjęć (filtr w zakładce „Galeria”); zdjęcie bez pola `kind` to sowa.
   const KINDS = Object.freeze([
     { id: "sowa", label: "Sowy" },
     { id: "koza", label: "Kozy" },
@@ -806,6 +808,7 @@
     // Od F9 (Sowia Farma): warchlaki i gołębie.
     { id: "farma", label: "Farma" },
   ]);
+  // Rodzaj zdjęcia (domyślnie sowa).
   const kindOf = (photo) => photo?.kind || "sowa";
 
   // Wartość źródła celu w migawce Akademii.
@@ -836,6 +839,7 @@
   let state = defaultState();
   let loaded = false;
 
+  // Stan Galerii nowego gracza: odblokowane pierwsze zdjęcie (prezent powitalny).
   function defaultState() {
     return {
       version: VERSION,
@@ -867,6 +871,7 @@
     );
   }
 
+  // Zapis stanu w profilu (SowieCloud, zapis za 30 s) i zdarzenie sowie:gallery-changed dla menu i Dziupli.
   function save() {
     if (!loaded) return;
     state.version = VERSION;
@@ -878,22 +883,25 @@
     window.dispatchEvent(new CustomEvent("sowie:gallery-changed", { detail: snapshot() }));
   }
 
+  // Migawka Akademii (poziom, piórka, osiągnięcia, metryki) — źródło celów zdjęć.
   function academySnapshot() {
     return window.SowieAcademy?.snapshot?.() || { level: 1, feathers: 0, metrics: {} };
   }
 
+  // Adres pełnego zdjęcia w Obrazki/ (względem położenia tego skryptu).
   function photoUrl(photo) {
     if (!scriptUrl) return `../Obrazki/${photo.file}`;
     return new URL(`../Obrazki/${photo.file}`, scriptUrl).href;
   }
 
-  // Miniatura WebP (assets/gallery-thumbs/, szerokość 400 albo 800 px).
+  // Miniatura WebP (assets/gallery-thumbs/, szerokość 400 albo 600 px — scripts/make-thumbs.cjs).
   function thumbUrl(photo, width = 400) {
     const name = `assets/gallery-thumbs/${photo.file.replace(/\.jpg$/, "")}-${width}.webp`;
     if (!scriptUrl) return `../${name}`;
     return new URL(`../${name}`, scriptUrl).href;
   }
 
+  // Odblokowuje zdjęcia z osiągniętymi celami (tylko przybywa); notify — komunikat „Nowa fotografia”.
   function refreshUnlocks({ notify = false } = {}) {
     if (!loaded) return [];
     const academy = academySnapshot();
@@ -919,6 +927,7 @@
     return newlyUnlocked;
   }
 
+  // Kopia stanu do widoków: tylko znane zdjęcia w `unlocked`, liczby odblokowanych i wszystkich.
   function snapshot() {
     const unlocked = PHOTOS.filter((photo) => state.unlocked.includes(photo.id)).map((photo) => photo.id);
     return JSON.parse(
@@ -958,6 +967,7 @@
     return true;
   }
 
+  // Wczytanie stanu z profilu (po starcie chmury i po podmianie profilu) i sprawdzenie nowych odblokowań.
   function loadFromCloud() {
     state = load();
     loaded = true;

@@ -1,3 +1,6 @@
+// Konfiguracja testów przeglądarkowych (Playwright, tylko Chromium): projekt „desktop-chromium” dla testów
+// w tests/e2e/ i pięć profili telefonów dla tests/e2e/telefon/. Serwer stron: npm run serve (port 4173); testy
+// biegną na emulatorze Firestore (npm run test:e2e), nigdy na produkcyjnej bazie.
 const { defineConfig, devices } = require("@playwright/test");
 
 // Profile telefonów (Analiza 3, E0.2) — wszystkie w Chromium. Decyzja właściciela 2026-11-29: bez optymalizacji

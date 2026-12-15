@@ -153,6 +153,7 @@ const SDK = [
 const NETWORK_TIMEOUT_MS = 4000;
 const STATIC = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|mp3|ogg|wav)$/i;
 
+// Instalacja: cała powłoka (SHELL) z pominięciem pamięci HTTP; SDK Firebase — jeśli się uda (bez sieci pominięte).
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(VERSION).then(async (cache) => {
@@ -163,6 +164,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
+// Aktywacja: usuwa pamięci starszych wersji SowieGry (tylko klucze „sowiegry-…”) i przejmuje otwarte strony.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -176,6 +178,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Zapisuje udaną odpowiedź (własna domena albo CORS) w pamięci bieżącej wersji.
 async function store(request, response) {
   if (response && response.ok && (response.type === "basic" || response.type === "cors")) {
     const cache = await caches.open(VERSION);
@@ -211,6 +214,7 @@ async function cacheFirst(request) {
   return store(request, await fetch(request));
 }
 
+// Tylko żądania GET: własne pliki (statyczne — najpierw pamięć, reszta — najpierw sieć) i SDK Firebase z CDN.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;

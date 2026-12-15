@@ -1,4 +1,8 @@
-// SowiePlatform: rejestr gier, stałe, zdarzenia i obsługa ?seed= / ?testNow=. Zapis postępu: shared/sowie-cloud.js.
+// SowiePlatform — pierwszy skrypt każdej strony SowieGry (klasyczny, nie moduł ES; ładowany przed
+// shared/sowie-cloud.js). Udostępnia `window.SowiePlatform`: rejestr gier (GAME_REGISTRY — karty w menu i Dziupli,
+// rozpoznanie bieżącej gry po folderze strony, rodzaj zapisu „arcade” / „idle”), stroje Sówki (COSMETICS) i wartości
+// domyślne profilu (ustawienia, misje, liczniki), z których SowieCloud buduje nowy profil. Do testów obsługuje też
+// parametry adresu: ?seed= (powtarzalne Math.random) i ?testNow= (przesunięty zegar Date.now).
 (() => {
   "use strict";
 
@@ -84,11 +88,14 @@
       kind: "idle",
       saveVersion: 1,
       rebuilt: true,
-      // Bez wersji demo (decyzja właściciela z 2026-12-01: Farma w demie dopiero na samym końcu prac).
+      // Bez wersji demo — decyzja właściciela z 2026-12-15: „Farmy nie będzie w demo.” (wcześniej, 2026-12-01:
+      // „na samym końcu”). Menu demo pomija gry z `demo: false`.
       demo: false,
     },
   ]);
 
+  // Stroje i dodatki Sówki: klucz zapisu → nazwa i ikonka. Klucze są stałe (profil `cosmetics.unlocked`); profil
+  // zachowuje tylko klucze z tej listy (normalizeProfile w sowie-cloud.js).
   const COSMETICS = Object.freeze({
     none: { label: "Bez dodatku", icon: "🦉" },
     bow: { label: "Kokardka", icon: "🎀" },
@@ -106,6 +113,7 @@
     beanie: { label: "Czapka z pomponem", icon: "🧶" },
   });
 
+  // Ustawienia nowego profilu (muzyka, efekty dźwiękowe, komentarze Sówki, ograniczone efekty).
   const DEFAULT_SETTINGS = Object.freeze({
     music: true,
     sfx: true,
@@ -113,6 +121,7 @@
     reducedEffects: false,
   });
 
+  // Misje strojów (zakładka „Sówka” w menu, shared/meta/missions.js): postęp, cel i strój w nagrodę.
   const DEFAULT_MISSIONS = Object.freeze({
     leaves20: { progress: 0, target: 20, done: false, reward: "glasses" },
     extraLife: { progress: 0, target: 1, done: false, reward: "flowerCrown" },
@@ -132,26 +141,7 @@
     maxCombo: 1,
   });
 
-  const eventTarget = new EventTarget();
-  const throttles = new Map();
-
-  function emit(type, detail = {}) {
-    eventTarget.dispatchEvent(new CustomEvent(type, { detail }));
-  }
-
-  function on(type, listener, options) {
-    eventTarget.addEventListener(type, listener, options);
-    return () => eventTarget.removeEventListener(type, listener, options);
-  }
-
-  function shouldRun(key, intervalMs) {
-    const now = performance.now();
-    const previous = throttles.get(key) ?? -Infinity;
-    if (now - previous < intervalMs) return false;
-    throttles.set(key, now);
-    return true;
-  }
-
+  // Skrót FNV-1a tekstu ziarna → 32-bitowa liczba różna od zera (stan początkowy generatora).
   function hashSeed(value) {
     let hash = 2166136261;
     for (const character of String(value)) {
@@ -161,6 +151,8 @@
     return hash >>> 0 || 1;
   }
 
+  // Generator xorshift32 z ziarnem — ten sam algorytm co createRng w shared/engine/rng.js (wyzwanie dnia i ?seed=
+  // dają ten sam układ na stronie i w module silnika).
   function createRng(seed) {
     let state = hashSeed(seed);
     return () => {
@@ -171,6 +163,8 @@
     };
   }
 
+  // Tryb testów: ?seed= podmienia Math.random na generator z ziarnem, ?testNow= ustawia zegar Date.now na podaną
+  // chwilę (milisekundy) i dalej odmierza go od wejścia na stronę.
   const params = new URLSearchParams(location.search);
   const seed = params.get("seed");
   const seededRandom = seed ? createRng(seed) : null;
@@ -187,12 +181,6 @@
     DEFAULT_SETTINGS,
     DEFAULT_MISSIONS,
     DEFAULT_STATS,
-    emit,
-    on,
-    shouldRun,
-    createRng,
-    random: () => Math.random(),
-    now: () => Date.now(),
   });
 
   window.SowiePlatform = platform;

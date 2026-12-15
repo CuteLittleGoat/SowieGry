@@ -1,4 +1,5 @@
-// Rejestracja service workera SowieGry (PWA: instalacja na telefonie, start bez zasięgu).
+// Rejestracja service workera SowieGry (PWA: instalacja na telefonie, start bez zasięgu) i obsługa instalacji
+// (`window.SowiePwa` — karta „Zainstaluj” w menu: shared/menu/install.js). Klasyczny skrypt stron gier i menu (bez panelu admina).
 // sw.js leży w katalogu głównym strony, więc obejmuje menu i wszystkie gry.
 (() => {
   "use strict";
@@ -41,6 +42,7 @@
       const choice = await event.userChoice.catch(() => null);
       return choice?.outcome || null;
     },
+    // Odbiorca zmiany „można zainstalować” (true / false); zwraca funkcję odłączenia.
     onInstallChange(listener) {
       installListeners.add(listener);
       return () => installListeners.delete(listener);

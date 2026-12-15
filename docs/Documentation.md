@@ -333,9 +333,13 @@ IIFE bez zapisu danych. Udostępnia (obiekt zamrożony):
 - `DEFAULT_SETTINGS` — `{ music: true, sfx: true, quips: true, reducedEffects: false }`;
 - `DEFAULT_MISSIONS` — 7 misji `{ progress, target, done, reward }`: `leaves20` (20 → `glasses`), `extraLife` (1 → `flowerCrown`), `nearMiss3` (3 → `scarf`), `chaosFinish` (1 → `gardenerHat`), `combo4` (1 → `bubbleTrail`), `runner1000` (1000 → `cap`), `jumper250` (250 → `backpack`);
 - `DEFAULT_STATS` — liczniki ogólne `{ leaves: 0, nearMisses: 0, extraLives: 0, finishes: 0, maxCombo: 1 }` (dawne statystyki dublujące rekordy gier przeszły do `profil.records`);
-- `emit(type, detail)`, `on(type, listener)` — zdarzenia przez wspólny `EventTarget` (`profile:changed`, `cloud:status`, `cloud:ready`, `cloud:profile-reloaded`, `stat:recorded`, `mission:progress`, `cosmetic:*`, `game:*`, `modal:*`);
-- `shouldRun(key, ms)` — ogranicznik częstotliwości; `createRng(seed)` — xorshift z ziarnem (FNV-1a); `random()`, `now()`;
-- `?seed=…` podmienia `Math.random` na generator z ziarnem, `?testNow=ms` przesuwa `Date.now()` (testy i wyzwanie dnia).
+- `?seed=…` podmienia `Math.random` na generator z ziarnem (wewnętrzne `hashSeed` — FNV-1a — i `createRng` — xorshift32, ten sam algorytm co `createRng` w `shared/engine/rng.js`), `?testNow=ms` przesuwa `Date.now()` (testy i wyzwanie dnia).
+
+`window.SowiePlatform` udostępnia tylko powyższe stałe (`GAME_REGISTRY`, `COSMETICS`, `DEFAULT_SETTINGS`, `DEFAULT_MISSIONS`,
+`DEFAULT_STATS`). Audyt A1 (2026-12-15) usunął nieużywane funkcje platformy: magistralę zdarzeń `emit` / `on` (nikt nie
+odbierał zdarzeń `cloud:status`, `cloud:ready` i `cloud:profile-reloaded` — status chmury i podmianę profilu dostaje się
+przez `SowieCloud.onStatus` i `SowieCloud.onProfileReload`), ogranicznik `shouldRun` oraz `createRng`, `random()`
+i `now()` w API (gry biorą generator z `shared/engine/rng.js`).
 
 Etap E1 usunął z platformy migracje, kopie `sowieGryBackup:*`, eksport i import JSON oraz odczyt/zapis profilu w pamięci przeglądarki.
 
@@ -370,7 +374,7 @@ Moduły ES (`<script type="module">`, bez etapu budowania) dla przebudowanych gi
 ### `rng.js`
 
 - `hashSeed(value)` — FNV-1a (start `2166136261`, mnożnik `16777619`, wynik `>>> 0`, zero → 1);
-- `createRng(seed)` — xorshift32 (`<<13`, `>>>17`, `<<5`), **ten sam algorytm co `SowiePlatform.createRng`**, więc `?seed=` i wyzwanie dnia dają identyczny układ; metody `next()` [0, 1), `range(min, max)`, `int(min, max)` (włącznie), `chance(p)`, `pick(lista)`, `shuffle(lista)` (Fisher–Yates), `getState()`, `setState(n)`.
+- `createRng(seed)` — xorshift32 (`<<13`, `>>>17`, `<<5`), **ten sam algorytm co generator `?seed=` w `shared/sowie-platform.js`**, więc `?seed=` i wyzwanie dnia dają identyczny układ; metody `next()` [0, 1), `range(min, max)`, `int(min, max)` (włącznie), `chance(p)`, `pick(lista)`, `shuffle(lista)` (Fisher–Yates), `getState()`, `setState(n)`.
 
 ### `loop.js`
 
@@ -1993,7 +1997,7 @@ Wspólny interfejs:
 
 ### Silnik: `createCloud(options)`
 
-Opcje: `platform` (stałe z `SowiePlatform`), `storage` (`localStorage`), `connect()` (Promise backendu), `gameId` (gra bieżącej strony albo `null`), `gameKinds` (`id → "arcade" | "idle"`), `now`, `timers` (`setTimeout`/`clearTimeout` — w testach zegar symulowany), `emit` (zdarzenia `SowiePlatform`), `onLock()` (po wylogowaniu; w przeglądarce przeładowanie strony), `reload()` (wczytanie nowszego stanu z innego urządzenia), `isOnline()`, `logError`.
+Opcje: `platform` (stałe z `SowiePlatform`), `storage` (`localStorage`), `connect()` (Promise backendu), `gameId` (gra bieżącej strony albo `null`), `gameKinds` (`id → "arcade" | "idle"`), `now`, `timers` (`setTimeout`/`clearTimeout` — w testach zegar symulowany), `onLock()` (po wylogowaniu; w przeglądarce przeładowanie strony), `reload()` (wczytanie nowszego stanu z innego urządzenia), `isOnline()`, `logError`.
 
 **Przy utworzeniu (synchronicznie):** odczyt `sowiegry:urzadzenie` i zapis (uzupełnienie) klucza urządzenia `{ unlocked, deviceId }` — pozostałe pola wpisu (np. dawne `cleaned`) zostają; nic innego w `localStorage` nie jest ruszane (do zadania 9.5 tutaj odbywało się jednorazowe kasowanie dawnych kluczy). Następnie start asynchroniczny:
 
@@ -2003,7 +2007,7 @@ Opcje: `platform` (stałe z `SowiePlatform`), `storage` (`localStorage`), `conne
 4. `sowiegry/profil`: odczyt (cache, potem serwer). Istnieje → `normalizeProfile`. Nie istnieje → profil domyślny + `createdAt`, `updatedAt`, `lastSeenAt` = `serverTimestamp` (w tym samym zapisie zbiorczym co `meta`). Nie da się odczytać (offline i brak cache) → profil tylko w pamięci, bez zapisów, `offlineReason() === "profil"` — nigdy nie tworzymy profilu „na ślepo”, bo nadpisałby prawdziwy postęp;
 5. dokument bieżącej gry `sowiegry_gry/{gameId}` (cache, potem serwer);
 6. `ready` rozwiązany, status `online` / `offline`; wykonanie zadań odłożonych przed startem (`updateProfile`, `increment`, `submitRun`, `saveGameState`, `updateGame` wywołane przed `ready` są kolejkowane i stosowane do **wczytanego** profilu, a nie do wartości domyślnych);
-7. profil wczytany z cache → w tle odczyt z serwera; jeśli lokalnie nic się nie zmieniło, profil w pamięci jest podmieniany i wywoływane są `onProfileReload` oraz zdarzenie `cloud:profile-reloaded` (Akademia i Galeria przeładowują wtedy swój stan). Od poprawki uwagi G3 odpowiedź jest **pomijana** także wtedy, gdy w czasie zapytania strona wysłała zapis profilu (`profileWrites` — licznik zapisów profilu z `buildOps`) albo zapis profilu wysłany wcześniej jeszcze się nie zakończył (`profileSettled` — licznik zakończonych, z `commitNow`): na wolnej sieci odpowiedź pokazywała stan sprzed zakupu w Sowim Butiku i cofała go na ekranie (zakup, wybrany gatunek i piórka);
+7. profil wczytany z cache → w tle odczyt z serwera; jeśli lokalnie nic się nie zmieniło, profil w pamięci jest podmieniany i wywoływani są odbiorcy `onProfileReload` (Akademia i Galeria przeładowują wtedy swój stan). Od poprawki uwagi G3 odpowiedź jest **pomijana** także wtedy, gdy w czasie zapytania strona wysłała zapis profilu (`profileWrites` — licznik zapisów profilu z `buildOps`) albo zapis profilu wysłany wcześniej jeszcze się nie zakończył (`profileSettled` — licznik zakończonych, z `commitNow`): na wolnej sieci odpowiedź pokazywała stan sprzed zakupu w Sowim Butiku i cofała go na ekranie (zakup, wybrany gatunek i piórka);
 8. gra idle → `subscribe` dokumentu gry: nowszy `rev` z innym `deviceId` (dane z serwera, bez oczekujących zapisów) → `onConflict({ gameId, rev, decide })`; `decide(true)` przeładowuje stronę (wczytanie nowszego stanu), `decide(false)` przyjmuje `rev` zdalny, więc następny zapis nadpisuje tamten stan. **Od M5** gra może zamiast okna sama łączyć zapisy: gdy zarejestrowała `setMergeHandler(gameId, fn)` (Sowie Trójki; od F9 Sowia Farma — własne okno „Nowszy postęp z innego telefonu” z numerem dnia), SowieCloud przyjmuje `rev` zdalny (`local.rev = rev`, żeby następny zapis tej strony go przewyższył) i woła `fn(kopia dokumentu)` (błąd w `fn` — tylko wpis w konsoli); `onConflict` nie jest wtedy wołane. `setMergeHandler(gameId, null)` wyłącza łączenie.
 
 **Kolejka zapisów.** Zmiany trafiają do pamięci od razu (odczyty są synchroniczne), a `schedule(delay)` ustawia jeden wspólny zegar na `min(obecny termin, teraz + delay)` — kolejne wywołania nie odsuwają zapisu (dlatego gra idle zapisująca co 5 s robi najwyżej 1 zapis na 30 s, czyli ≤ 120 na godzinę). `flush()` buduje operacje i wysyła je jednym `commit`:

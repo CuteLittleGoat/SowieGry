@@ -1,6 +1,10 @@
-// SowieCloud — jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przeglądarki.
-// Specyfikacja: dawna Analiza 1 (rozdz. 3–7 i 12; w historii repozytorium) i docs/Documentation.md.
-// Dane: kolekcja "sowiegry" (dokumenty "meta" i "profil") oraz podkolekcje "sowiegry_gry" i "sowiegry_historia".
+// SowieCloud — jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przeglądarki (localStorage
+// i sessionStorage). Klasyczny skrypt ładowany zaraz po shared/sowie-platform.js (rejestr gier, wartości domyślne
+// profilu) i przed shared/password-gate.js (ekran hasła) — udostępnia `window.SowieCloud`, z którego korzystają menu,
+// Sowia Dziupla, Akademia, Galeria, wszystkie gry i panel admina. Specyfikacja: dawna Analiza 1 (rozdz. 3–7 i 12;
+// w historii repozytorium) i docs/Documentation.md („SowieCloud”).
+// Dane: kolekcja "sowiegry" (dokumenty "meta" i "profil") oraz podkolekcje "sowiegry_gry" i "sowiegry_historia";
+// portfel Wypluffków w "sowiegry_wypluffki/portfel". W Node.js (testy jednostkowe) eksportuje `internals`.
 (() => {
   "use strict";
 
@@ -73,6 +77,7 @@
 
   // Ścieżka w bazie należy do gry spoza GAME_IDS? (bramka zapisu — Analiza 5, rozdz. 13.1a)
   const GAME_PATH = /^sowiegry\/profil\/sowiegry_gry\/([^/]+)/;
+  // true dla ścieżek spoza dokumentów gier i dla gier z listy GAME_IDS.
   function allowedGamePath(path) {
     const match = GAME_PATH.exec(String(path || ""));
     return !match || GAME_IDS.includes(match[1]);
@@ -90,14 +95,17 @@
   // Funkcje pomocnicze (czyste, testowane jednostkowo)
   // ---------------------------------------------------------------------------
 
+  // Głęboka kopia przez JSON (stan zapisu to zwykły JSON); undefined zostaje undefined.
   function clone(value) {
     return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   }
 
+  // Zwykły obiekt (nie tablica, nie null i nie znacznik operacji specjalnej).
   function isPlainObject(value) {
     return Boolean(value) && typeof value === "object" && !Array.isArray(value) && !isOp(value);
   }
 
+  // Porównanie liści w diff(): liczby (także NaN), teksty, a tablice po treści.
   function sameValue(a, b) {
     if (a === b) return true;
     if (typeof a === "number" && typeof b === "number") return Number.isNaN(a) && Number.isNaN(b);
@@ -105,24 +113,29 @@
     return false;
   }
 
+  // Hasła porównujemy bez spacji na brzegach i bez rozróżniania wielkości liter.
   function normalizePassword(value) {
     return String(value ?? "")
       .trim()
       .toLowerCase();
   }
 
+  // Hasło gracza („huhu”) — bramka hasła na tym urządzeniu.
   function checkPassword(value) {
     return normalizePassword(value) === HASLO_GRACZA;
   }
 
+  // Hasło panelu admina (Sowi Bank).
   function checkAdminPassword(value) {
     return normalizePassword(value) === HASLO_ADMINA;
   }
 
+  // Klucz dnia RRRR-MM-DD w UTC (rekordy dnia, nagrody dzienne Akademii).
   function dayKey(ms = Date.now()) {
     return new Date(ms).toISOString().slice(0, 10);
   }
 
+  // Odczyt wartości spod ścieżki (tablica kluczy); brak po drodze → undefined.
   function getPath(target, path) {
     let node = target;
     for (const key of path) {
@@ -132,6 +145,7 @@
     return node;
   }
 
+  // Zapis wartości pod ścieżką; brakujące obiekty po drodze są tworzone.
   function setPath(target, path, value) {
     let node = target;
     path.slice(0, -1).forEach((key) => {
@@ -215,6 +229,7 @@
     return { list: rows.slice(0, limit), place: index + 1 };
   }
 
+  // Najstarszy dzień (RRRR-MM-DD), który zostaje przy oknie `days` dni wstecz od `today`.
   function cutoffDay(today, days) {
     const date = new Date(`${today}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() - (days - 1));
@@ -257,6 +272,7 @@
     return value;
   }
 
+  // Losowy identyfikator urządzenia (np. „d-k3x9qa”) — crypto, a bez niego Math.random.
   function randomId(prefix = "d-") {
     const alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
     const bytes = new Uint8Array(6);
@@ -265,6 +281,7 @@
     return prefix + Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
   }
 
+  // Profil nowego gracza: ustawienia, misje i liczniki z SowiePlatform, Kokardka odblokowana, pierwsze zdjęcie Galerii.
   function defaultProfile(platform) {
     return {
       schemaVersion: SCHEMA_VERSION,
@@ -321,6 +338,7 @@
   // klucze jak identyfikatory rzeczy, liczby całkowite ≥ 0 (Analiza 7b, rozdz. 12.5).
   function normalizeWallet(raw) {
     const input = isPlainObject(raw) ? raw : {};
+    // Liczba całkowita ≥ 0 (zła wartość → 0).
     const int = (value) => Math.max(0, Math.floor(Number(value) || 0));
     const kupione = {};
     for (const [id, entry] of Object.entries(isPlainObject(input.kupione) ? input.kupione : {})) {
@@ -361,6 +379,7 @@
   // MemoryBackend: testy (?cloud=memory), awaria CDN, tryb offline bez SDK
   // ---------------------------------------------------------------------------
 
+  // Baza w pamięci strony z tym samym interfejsem co FirestoreBackend (getDoc, commit, query, subscribe, transact).
   class MemoryBackend {
     constructor({ now = () => Date.now() } = {}) {
       this.kind = "memory";
@@ -371,10 +390,12 @@
       this.now = now;
     }
 
+    // Odczyt dokumentu (kopia) albo null.
     async getDoc(path) {
       return this.docs.has(path) ? clone(this.docs.get(path)) : null;
     }
 
+    // Zapis paczki operacji set / add / delete i powiadomienie nasłuchów zmienionych dokumentów.
     async commit(ops) {
       this.commits.push(clone(ops));
       const touched = new Set();
@@ -398,6 +419,7 @@
       }
     }
 
+    // Dokumenty bezpośrednio w kolekcji, posortowane po polu `orderBy`, najwyżej `limit`.
     async query(collection, { orderBy = "at", direction = "desc", limit = 10 } = {}) {
       const prefix = `${collection}/`;
       const rows = [...this.docs.entries()]
@@ -410,6 +432,7 @@
       return rows.slice(0, limit);
     }
 
+    // Nasłuch zmian dokumentu; zwraca funkcję odłączenia.
     subscribe(path, listener) {
       if (!this.listeners.has(path)) this.listeners.set(path, new Set());
       this.listeners.get(path).add(listener);
@@ -440,6 +463,8 @@
   // FirestoreBackend: Firebase JS SDK 12.19.0 (modularny) z CDN, cache w IndexedDB
   // ---------------------------------------------------------------------------
 
+  // Wczytuje SDK Firebase z CDN i zwraca backend Firestore (nazwana aplikacja „sowiegry”, pamięć podręczna w IndexedDB
+  // wspólna dla kart; emulator tylko w testach).
   async function createFirestoreBackend({ config, emulator = null, sdkUrl = SDK_URL }) {
     const [appSdk, fs] = await Promise.all([
       import(`${sdkUrl}/firebase-app.js`),
@@ -453,9 +478,12 @@
     });
     if (emulator) fs.connectFirestoreEmulator(db, emulator.host, emulator.port);
 
+    // Odwołanie do dokumentu i odczyt migawki jako zwykły JSON (znaczniki czasu serwera — szacunek do czasu
+    // potwierdzenia).
     const ref = (path) => fs.doc(db, path);
     const read = (snapshot) => normalizeValue(snapshot.data({ serverTimestamps: "estimate" }));
 
+    // Znaczniki operacji (increment / serverTime / delete) → obiekty SDK Firestore, rekurencyjnie.
     function toFirestore(value) {
       if (isOp(value)) {
         if (value[OP] === "increment") return fs.increment(value.n);
@@ -473,6 +501,7 @@
 
     return {
       kind: "firestore",
+      // source: „cache” (pamięć telefonu), „server” albo domyślnie SDK wybiera samo.
       async getDoc(path, source = "default") {
         const target = ref(path);
         const snapshot =
@@ -483,6 +512,7 @@
               : await fs.getDoc(target);
         return snapshot.exists() ? read(snapshot) : null;
       },
+      // Paczka operacji jako jeden zapis zbiorczy (writeBatch) — wszystko albo nic.
       commit(ops) {
         const batch = fs.writeBatch(db);
         for (const op of ops) {
@@ -492,6 +522,7 @@
         }
         return batch.commit();
       },
+      // Jak w MemoryBackend: sortowanie po polu i limit.
       async query(collection, { orderBy = "at", direction = "desc", limit = 10 } = {}) {
         const snapshot = await fs.getDocs(
           fs.query(fs.collection(db, collection), fs.orderBy(orderBy, direction), fs.limit(limit)),
@@ -512,6 +543,7 @@
           return result;
         });
       },
+      // onSnapshot z informacją, czy dane są z pamięci telefonu i czy czekają zapisy z tej strony.
       subscribe(path, listener) {
         return fs.onSnapshot(
           ref(path),
@@ -530,6 +562,8 @@
   // Silnik SowieCloud: bramka hasła, magazyn w pamięci, kolejka zapisów
   // ---------------------------------------------------------------------------
 
+  // Silnik SowieCloud niezależny od przeglądarki (testy jednostkowe podają własny backend, pamięć i zegar). Zwraca API
+  // opisane w docs/Documentation.md („SowieCloud”).
   function createCloud(options) {
     const {
       platform,
@@ -538,7 +572,6 @@
       gameId: currentGameId = null,
       now = () => Date.now(),
       timers = { setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: (id) => clearTimeout(id) },
-      emit = () => {},
       onLock = () => {},
       reload = () => {},
       isOnline = () => true,
@@ -586,6 +619,7 @@
     });
 
     // --- urządzenie -----------------------------------------------------------
+    // Wpis urządzenia z localStorage (odblokowanie hasłem, identyfikator, ustawienia urządzenia).
     function readDevice() {
       try {
         const raw = JSON.parse(storage.getItem(DEVICE_KEY) || "null");
@@ -596,6 +630,7 @@
       return {};
     }
 
+    // Uzupełnia wpis urządzenia — zapis tylko dopisuje pola, niczego nie kasuje.
     function writeDevice(patch) {
       device = { ...device, ...patch };
       try {
@@ -615,13 +650,14 @@
     });
 
     // --- status -----------------------------------------------------------------
+    // Zmiana statusu chmury (haslo / laczenie / zapisywanie / online / offline / blad) i powiadomienie odbiorców.
     function setStatus(next) {
       if (next === status) return;
       status = next;
       for (const listener of statusListeners) listener(status);
-      emit("cloud:status", { status });
     }
 
+    // Status wynikający z obecnego stanu (bez błędu).
     function settledStatus() {
       if (!isReadyFlag) return device.unlocked ? "laczenie" : "haslo";
       if (inFlight > 0 && isOnline()) return "zapisywanie";
@@ -629,16 +665,19 @@
       return "online";
     }
 
+    // Odświeża status; „blad” zostaje, dopóki trwa zapis.
     function refreshStatus() {
       if (status === "blad" && inFlight > 0) return;
       setStatus(settledStatus());
     }
 
     // --- bramka hasła -----------------------------------------------------------
+    // Czy to urządzenie zna hasło gracza.
     function isUnlocked() {
       return Boolean(device.unlocked);
     }
 
+    // Dobre hasło → urządzenie odblokowane na stałe i start połączenia z bazą.
     function unlock(password) {
       if (!checkPassword(password)) return false;
       writeDevice({ unlocked: true });
@@ -647,6 +686,7 @@
       return true;
     }
 
+    // Wylogowanie: najpierw (najwyżej 1,5 s) wysyła kolejkę zapisów, potem blokuje urządzenie.
     async function lock() {
       try {
         await Promise.race([flush(), new Promise((resolve) => timers.setTimeout(resolve, 1500))]);
@@ -657,16 +697,19 @@
     }
 
     // --- pomocnicze -------------------------------------------------------------
+    // Wywołuje fn od razu po starcie, a wcześniej odkłada do kolejki readyQueue.
     function whenReady(fn) {
       if (isReadyFlag) return fn();
       readyQueue.push(fn);
       return undefined;
     }
 
+    // Pola dokumentu gry zapisywane tylko przez increment() (pomijane w diff).
     function isGameCounter(path) {
       return GAME_COUNTERS.includes(path);
     }
 
+    // Planuje zapis za delayMs; krótszy termin wygrywa z dłuższym (jeden zegar na całą kolejkę).
     function schedule(delayMs) {
       const target = now() + Math.max(0, delayMs);
       if (target >= dueAt && timer !== null) return;
@@ -682,6 +725,7 @@
       );
     }
 
+    // Dokument gry w pamięci (pusty, gdy jeszcze go nie ma).
     function ensureGameDoc(gameId) {
       if (!games.has(gameId)) {
         games.set(gameId, {});
@@ -690,6 +734,8 @@
       return games.get(gameId);
     }
 
+    // Odczyt dokumentu → { data, known, fromCache }; known=false, gdy nie wiadomo, czy dokument istnieje (brak sieci i
+    // pamięci).
     async function readDoc(path) {
       // Najpierw cache (natychmiastowy start na telefonie), potem serwer.
       let cached = null;
@@ -706,11 +752,14 @@
       }
     }
 
+    // Czy profil w pamięci ma niezapisane zmiany albo liczniki.
     function hasLocalProfileChanges() {
       return profileIncrements.size > 0 || Boolean(diff(profileBase, profile, (path) => profileCounters.has(path)));
     }
 
     // --- start ------------------------------------------------------------------
+    // Start: hasło → połączenie (albo pamięć przy awarii SDK) → meta, profil i dokument bieżącej gry → kolejka
+    // readyQueue.
     async function start() {
       if (!device.unlocked) {
         setStatus("haslo");
@@ -773,12 +822,12 @@
         }
       });
       readyResolve(api);
-      emit("cloud:ready", { status });
 
       if (loaded.fromCache) refreshProfileFromServer();
       if (currentGameId && gameKinds[currentGameId] === "idle") watchIdleGame(currentGameId);
     }
 
+    // Wczytuje dokument gry; nieznany (bez sieci) nie będzie zapisywany, żeby nie nadpisać bazy pustym stanem.
     async function loadGameDoc(gameId) {
       const result = await readDoc(PATHS.game(gameId));
       if (!result.known) unknownGames.add(gameId);
@@ -808,7 +857,6 @@
       delete profileBase.updatedAt;
       delete profileBase.lastSeenAt;
       for (const listener of profileListeners) listener(profile);
-      emit("cloud:profile-reloaded", {});
     }
 
     // Dwa urządzenia naraz w grze idle: nowszy `rev` z innego urządzenia → pytanie o wczytanie.
@@ -829,6 +877,7 @@
             }
             return;
           }
+          // Gracz wybiera: wczytać nowszy stan (przeładowanie) albo zostać przy swoim (od teraz ten numer zapisu).
           const decide = (load) => {
             if (load) reload();
             else local.rev = remoteRev;
@@ -848,6 +897,7 @@
         refreshStatus();
         // Numer zapisu profilu w tej paczce (buildOps) — po zakończeniu zapisu profil przestaje być „w drodze”.
         const profileSeq = ops.some((op) => op.path === PATHS.profile) ? profileWrites : 0;
+        // Zapis profilu z tej paczki zakończony (udany albo nie).
         const settle = () => {
           if (profileSeq) profileSettled = Math.max(profileSettled, profileSeq);
         };
@@ -872,6 +922,7 @@
       return Promise.all([...pendingCommits]).then(() => undefined);
     }
 
+    // Buduje paczkę zapisu: różnica profilu z licznikami, różnice dokumentów gier, historia i jej przycinanie.
     function buildOps() {
       const ops = [];
       if (profileKnown) {
@@ -915,6 +966,7 @@
       return ops;
     }
 
+    // Wysyła wszystko od razu (przed startem — po starcie); obietnica kończy się, gdy zapisy dotrą do bazy.
     function flush() {
       if (timer !== null) timers.clearTimeout(timer);
       timer = null;
@@ -924,10 +976,12 @@
     }
 
     // --- profil -----------------------------------------------------------------
+    // Profil w pamięci (ten sam obiekt — zmiany tylko przez updateProfile / increment).
     function getProfile() {
       return profile;
     }
 
+    // Zmiana profilu funkcją mutator i zapis za delayMs (domyślnie 30 s; przed startem — po starcie).
     function updateProfile(mutator, { delayMs = DELAYS.profile } = {}) {
       if (!isReadyFlag) {
         whenReady(() => updateProfile(mutator, { delayMs }));
@@ -938,6 +992,7 @@
       return profile;
     }
 
+    // Licznik profilu (np. stats.leaves) — w bazie increment(), więc sumy z kilku urządzeń się nie gubią.
     function incrementProfile(path, amount = 1, { delayMs = DELAYS.profile } = {}) {
       const value = Number(amount) || 0;
       if (!value) return;
@@ -952,22 +1007,26 @@
       schedule(delayMs);
     }
 
+    // Odbiorca podmiany profilu nowszym z serwera; zwraca funkcję odłączenia.
     function onProfileReload(listener) {
       profileListeners.add(listener);
       return () => profileListeners.delete(listener);
     }
 
     // --- gry ----------------------------------------------------------------------
+    // Dokument gry w pamięci (pusty obiekt, gdy brak).
     function game(gameId) {
       return games.get(gameId) || {};
     }
 
+    // Dokument gry — z pamięci albo wczytany z bazy.
     async function loadGame(gameId) {
       await ready;
       if (games.has(gameId)) return games.get(gameId);
       return loadGameDoc(gameId);
     }
 
+    // Zmiana dokumentu gry (funkcja albo obiekt do scalenia) i zapis za delayMs.
     function updateGame(gameId, mutator, { delayMs = DELAYS.game } = {}) {
       if (!isReadyFlag) {
         whenReady(() => updateGame(gameId, mutator, { delayMs }));
@@ -979,6 +1038,7 @@
       schedule(delayMs);
     }
 
+    // Licznik dokumentu gry (historyCount) zapisywany przez increment().
     function incrementGame(gameId, path, amount) {
       const doc = ensureGameDoc(gameId);
       const parts = path.split(".");
@@ -995,10 +1055,12 @@
       return entry[recordKey(difficulty, mode)] || {};
     }
 
+    // Top 10 poziomu (i trybu) z dokumentu gry.
     function topRuns(gameId, difficulty = "arcade", mode) {
       return loadGame(gameId).then((doc) => clone(doc.top10?.[recordKey(difficulty, mode)] || []));
     }
 
+    // Ostatnie rozgrywki z historii gry (najnowsze najpierw).
     async function history(gameId, limit = 10) {
       await ready;
       const rows = await backend.query(PATHS.history(gameId), { orderBy: "at", direction: "desc", limit });
@@ -1080,6 +1142,7 @@
     }
 
     // --- gry idle -----------------------------------------------------------------
+    // Stan gry idle (pole `state` — JSON w tekście) albo null.
     async function loadGameState(gameId) {
       const doc = await loadGame(gameId);
       if (typeof doc.state !== "string") return null;
@@ -1090,6 +1153,8 @@
       }
     }
 
+    // Zapis stanu gry idle: nowy numer zapisu (`rev`) i urządzenie tylko przy zmianie stanu; `summary` trafia też do
+    // profilu (Rekordy, Akademia); immediate — zapis za 2 s zamiast 30 s.
     function saveGameState(gameId, state, { immediate = false, summary = null, saveVersion = null } = {}) {
       if (!isReadyFlag) {
         whenReady(() => saveGameState(gameId, state, { immediate, summary, saveVersion }));
@@ -1121,6 +1186,7 @@
     let walletLoading = null;
     const walletListeners = new Set();
 
+    // Nowy stan portfela w pamięci i powiadomienie odbiorców (kopie).
     function setWallet(raw) {
       wallet = raw ? normalizeWallet(raw) : null;
       walletKnown = true;
@@ -1176,12 +1242,14 @@
       return "online";
     }
 
+    // Błąd transakcji banku z powodem (`bankReason`) — przerywa transakcję bez zapisu.
     function bankFail(reason) {
       const error = new Error(`Sowi Bank: ${reason}`);
       error.bankReason = reason;
       return error;
     }
 
+    // Transakcja banku → { ok: true, …wynik } albo { ok: false, reason } (offline, powód z bankFail, blad).
     async function bankTransaction(paths, compute) {
       await ready;
       if (bankAvailable() !== "online") return { ok: false, reason: "offline" };
@@ -1195,6 +1263,8 @@
       }
     }
 
+    // Pomocnicze banku: liczba całkowita, poprawna kwota, notatka przycięta do limitu, wpis wyciągu i zapis portfela ze
+    // znacznikiem zmiany.
     const toInt = (value) => Math.floor(Number(value));
     const validAmount = (value) => Number.isInteger(value) && value > 0 && value <= BANK_LIMITS.maxKwota;
     const note = (value) =>
@@ -1293,6 +1363,7 @@
       return { ok: true, kod, pakiet: data.pakiet, kwota: amount, at: now() };
     }
 
+    // Lista próśb albo wpisów wyciągu (najnowsze najpierw); błąd → pusta lista.
     async function listRows(collection, limit) {
       await ready;
       try {
@@ -1305,6 +1376,7 @@
     }
 
     // --- Sowi Bank: panel admina (hasło „KoziAdmin”) ---------------------------------------------
+    // Czy to urządzenie jest zalogowane do panelu admina.
     function isAdmin() {
       return Boolean(device.admin);
     }
@@ -1318,10 +1390,12 @@
       return true;
     }
 
+    // Wylogowanie z panelu admina (odblokowanie gracza zostaje).
     function lockAdmin() {
       writeDevice({ admin: false });
     }
 
+    // Transakcja tylko dla zalogowanego admina.
     function adminTransaction(paths, compute) {
       if (!isAdmin()) return Promise.resolve({ ok: false, reason: "admin" });
       return bankTransaction(paths, compute);
@@ -1389,6 +1463,7 @@
       });
     }
 
+    // Odrzucenie prośby o doładowanie (tylko czekającej).
     function rejectRequest({ kod, notka = "" } = {}) {
       if (!WALLET_CODE.test(String(kod || ""))) return Promise.resolve({ ok: false, reason: "kod" });
       return adminTransaction([PATHS.walletRequest(kod)], ([request]) => {
@@ -1488,19 +1563,22 @@
       ready,
       isReady: () => isReadyFlag,
       status: () => status,
+      // Odbiorca statusu chmury (od razu dostaje obecny); zwraca funkcję odłączenia.
       onStatus(listener) {
         statusListeners.add(listener);
         listener(status);
         return () => statusListeners.delete(listener);
       },
+      // Odbiorca konfliktu zapisów gry idle (nowszy zapis z innego urządzenia) — dostaje decide(load).
       onConflict(listener) {
         conflictListeners.add(listener);
         return () => conflictListeners.delete(listener);
       },
-      // Łączenie stanu gry idle z nowszym zapisem z innego urządzenia (zamiast pytania); null — wyłącza.
       // Czy stan tej gry trafia do bazy (gra jest w GAME_IDS — tej samej liście co w regułach Firestore). Gra spoza
-      // listy (np. Sowia Farma przed publikacją reguł) zapisuje podsumowanie w profilu, a stan zostaje w pamięci strony.
+      // listy (nowa gra przed publikacją reguł przez właściciela) zapisuje podsumowanie w profilu, a stan zostaje
+      // w pamięci strony.
       savesGame: (gameId) => GAME_IDS.includes(gameId),
+      // Łączenie stanu gry idle z nowszym zapisem z innego urządzenia (zamiast pytania); null — wyłącza.
       setMergeHandler(gameId, handler) {
         if (typeof handler === "function") mergeHandlers.set(gameId, handler);
         else mergeHandlers.delete(gameId);
@@ -1512,6 +1590,7 @@
       // Ustawienia tylko tego urządzenia (np. „Płynność” — Analiza 6, W1): we wpisie urządzenia obok odblokowania
       // hasłem, nigdy w bazie (profil jest wspólny dla wszystkich urządzeń, a każde ma inną moc).
       devicePrefs: () => clone(isPlainObject(device.prefs) ? device.prefs : {}),
+      // Dopisuje ustawienia urządzenia (scalanie z dotychczasowymi).
       setDevicePrefs(patch = {}) {
         if (!isPlainObject(patch)) return;
         writeDevice({ prefs: { ...(isPlainObject(device.prefs) ? device.prefs : {}), ...clone(patch) } });
@@ -1696,7 +1775,6 @@
     connect: () => (backendPromise ? backendPromise : Promise.resolve(new MemoryBackend())),
     gameId: currentGame?.id || null,
     gameKinds,
-    emit: platform.emit,
     onLock: () => location.reload(),
     reload: () => location.reload(),
     isOnline: () => navigator.onLine !== false,
