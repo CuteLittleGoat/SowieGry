@@ -53,6 +53,7 @@ export const SPECIES = Object.freeze([
 
 export const DEFAULT_SPECIES = "sowka";
 
+// Gatunek sowy po identyfikatorze (null, gdy nie ma takiego).
 export const speciesById = (id) => SPECIES.find((item) => item.id === id) || null;
 
 /** Tekst SVG części sowy w kolorach gatunku (tylko kolory z OWL_PALETTE, wielkość liter bez znaczenia). */

@@ -4,6 +4,7 @@ export function aabb(a, b) {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
 
+// Czy dwa okręgi nachodzą na siebie (bez pierwiastka).
 export function circles(ax, ay, ar, bx, by, br) {
   const dx = ax - bx;
   const dy = ay - by;
@@ -11,6 +12,7 @@ export function circles(ax, ay, ar, bx, by, br) {
   return dx * dx + dy * dy < radius * radius;
 }
 
+// Czy okrąg dotyka prostokąta (najbliższy punkt prostokąta w promieniu).
 export function circleRect(cx, cy, radius, rect) {
   const nearestX = Math.max(rect.x, Math.min(cx, rect.x + rect.width));
   const nearestY = Math.max(rect.y, Math.min(cy, rect.y + rect.height));

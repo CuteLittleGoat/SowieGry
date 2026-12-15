@@ -3,6 +3,7 @@
 
 let probe = null;
 
+// Odstępy bezpiecznych obszarów { top, right, bottom, left } w px (poza przeglądarką — zera).
 export function measureSafeAreas() {
   if (typeof document === "undefined" || !document.body) return { top: 0, right: 0, bottom: 0, left: 0 };
   if (!probe) {

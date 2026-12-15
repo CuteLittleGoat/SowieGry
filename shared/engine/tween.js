@@ -7,6 +7,7 @@ export const ease = Object.freeze({
   quadInOut: (t) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t),
   cubicOut: (t) => 1 - (1 - t) ** 3,
   sineInOut: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+  // Lekkie „przestrzelenie” celu i powrót.
   backOut: (t) => {
     const s = 1.70158;
     return 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2;
@@ -14,6 +15,7 @@ export const ease = Object.freeze({
   elasticOut: (t) => (t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1),
 });
 
+// Zestaw animacji: to, cancel, cancelFor, update(dt) i count.
 export function createTweens() {
   const active = [];
 
@@ -26,15 +28,18 @@ export function createTweens() {
       active.push(tween);
       return tween;
     },
+    // Przerywa jedną animację (bez onDone).
     cancel(tween) {
       const index = active.indexOf(tween);
       if (index >= 0) active.splice(index, 1);
     },
+    // Przerywa wszystkie animacje danego obiektu.
     cancelFor(target) {
       for (let index = active.length - 1; index >= 0; index -= 1) {
         if (active[index].target === target) active.splice(index, 1);
       }
     },
+    // Postęp animacji o dt sekund; skończone wywołują onDone i znikają z listy.
     update(dt) {
       for (let index = active.length - 1; index >= 0; index -= 1) {
         const tween = active[index];

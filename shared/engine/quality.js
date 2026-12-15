@@ -50,6 +50,7 @@ export function markQualityChoice(root, mode) {
 // Najniższy poziom, do którego automat schodzi sam (poziom 3 — tylko z wyboru „Oszczędzanie baterii”).
 export const AUTO_MAX_LEVEL = 2;
 
+// Poziom jako liczba całkowita w zakresie 0–3.
 const clampLevel = (value) => Math.max(0, Math.min(QUALITY_LEVELS.length - 1, Math.floor(Number(value) || 0)));
 
 /**
@@ -61,6 +62,7 @@ export function createFrameLimiter(rate = 60) {
   let perSecond = Math.max(1, Number(rate) || 60);
   let budget = 1;
   return {
+    // Czy rysować tę klatkę (budżet rośnie o rate·dt, rysowanie zużywa 1).
     tick(deltaSeconds) {
       const delta = Math.max(0, Number(deltaSeconds) || 0);
       budget = Math.min(1.5, budget + delta * perSecond);
@@ -68,6 +70,7 @@ export function createFrameLimiter(rate = 60) {
       budget = Math.max(-0.5, budget - 1);
       return true;
     },
+    // Nowa liczba klatek na sekundę (np. 30 w oszczędzaniu).
     setRate(value) {
       perSecond = Math.max(1, Number(value) || 60);
     },
@@ -83,6 +86,7 @@ export function createFrameLimiter(rate = 60) {
 export function deviceQualityStore(cloud = globalThis.SowieCloud) {
   let memory = {};
   return {
+    // Zapisany wybór urządzenia { mode, level } (kopia).
     get() {
       try {
         const prefs = cloud?.devicePrefs?.();
@@ -92,6 +96,7 @@ export function deviceQualityStore(cloud = globalThis.SowieCloud) {
       }
       return { ...memory };
     },
+    // Zapamiętuje wybór na urządzeniu (i w pamięci strony, gdyby SowieCloud nie było).
     set(value) {
       memory = { ...value };
       try {
@@ -153,15 +158,18 @@ export function createQuality({
   let struggleSeconds = 0;
   let struggled = false;
 
+  // Poziom obowiązujący w bieżącym trybie i jego ustawienia (ostrość, cząsteczki, klatki).
   const level = () => (mode === "sharp" ? 0 : mode === "saver" ? 3 : autoLevel);
   const settings = () => QUALITY_LEVELS[level()];
 
+  // Zapisuje stan na urządzeniu i powiadamia odbiorców o nowych ustawieniach.
   function notify(reason) {
     store?.set?.({ mode, level: autoLevel });
     const detail = { ...settings(), mode, reason };
     for (const listener of listeners) listener(detail);
   }
 
+  // Zmiana poziomu automatu (najwyżej do AUTO_MAX_LEVEL); liczniki od zera; true, gdy poziom się zmienił.
   function setAutoLevel(next, reason) {
     const value = Math.min(AUTO_MAX_LEVEL, clampLevel(next));
     if (value === autoLevel) return false;
@@ -189,6 +197,7 @@ export function createQuality({
     fps: () => settings().fps,
     /** Czy automat może jeszcze zejść niżej (gdy nie — gra może zaproponować „Oszczędzanie baterii”). */
     canLower: () => mode === "auto" && autoLevel < AUTO_MAX_LEVEL,
+    // Zmiana trybu (auto / sharp / saver) — ustawienie „Płynność”; propozycja oszczędzania może paść znowu.
     setMode(next) {
       if (!QUALITY_MODES.includes(next) || next === mode) return false;
       mode = next;
@@ -199,6 +208,8 @@ export function createQuality({
       notify("mode");
       return true;
     },
+    // Próbka czasu klatki: co sekundę porównanie z celem, zejście poziom niżej / wyżej i ewentualna propozycja
+    // oszczędzania. Zwraca true, gdy poziom się zmienił.
     sample(deltaSeconds, target = 60) {
       const delta = Number(deltaSeconds) || 0;
       // Przerwa (karta w tle, pauza, wczytywanie) — nie liczymy.
@@ -239,6 +250,7 @@ export function createQuality({
         return setAutoLevel(autoLevel - 1, "fast");
       return false;
     },
+    // Odbiorca zmiany ustawień ({ level, dpr, particles, fps, mode, reason }); zwraca funkcję odłączenia.
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

@@ -6,6 +6,7 @@ export const DEFAULT_VOLUMES = Object.freeze({ master: 80, music: 60, sfx: 80 })
 export const MAX_VOICES = 16;
 export const PITCH_VARIATION = 0.05;
 
+// Ogranicza wartość do przedziału [min, max].
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Suwak 0–100 → wzmocnienie (krzywa kwadratowa — głośność „na ucho” zmienia się równomiernie).
@@ -140,10 +141,12 @@ export function createAudio({
   let music = null;
   let ducked = false;
 
+  // Powiadomienie odbiorców stanu; wpis manifestu; bieżący czas kontekstu audio.
   const emit = () => listeners.forEach((listener) => listener(api.state()));
   const entry = (kind, name) => manifest?.[kind]?.[name];
   const now = () => context?.currentTime ?? 0;
 
+  // Płynna zmiana wzmocnienia węzła (bez trzasków).
   function setGain(node, value, time = 0.05) {
     if (!node || !context) return;
     const at = now();
@@ -152,6 +155,7 @@ export function createAudio({
     node.gain.linearRampToValueAtTime(value, at + time);
   }
 
+  // Głośności suwaków → szyny master / muzyka / efekty.
   function applyVolumes() {
     if (!buses) return;
     setGain(buses.master, volumeToGain(volumes.master));
@@ -159,6 +163,7 @@ export function createAudio({
     setGain(buses.sfx, volumeToGain(volumes.sfx));
   }
 
+  // Tworzy kontekst audio i szyny (muzyka → ściszanie → master, efekty → master) przy pierwszej potrzebie.
   function ensureContext() {
     if (context) return context;
     // Safari 17+: dźwięk gry nie przerywa muzyki z innych aplikacji i respektuje przełącznik wyciszenia.
@@ -185,6 +190,7 @@ export function createAudio({
     return context;
   }
 
+  // Dekodowanie MP3 — obietnica także w przeglądarkach z samymi wywołaniami zwrotnymi.
   async function decode(arrayBuffer) {
     // Starsze Safari: tylko wersja z wywołaniami zwrotnymi.
     return new Promise((resolve, reject) => {
@@ -193,6 +199,7 @@ export function createAudio({
     });
   }
 
+  // Wczytuje i dekoduje dźwięk raz (kolejne wywołania czekają na to samo); pętle przycina do jednego okrążenia.
   function load(kind, name) {
     const key = `${kind}:${name}`;
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -246,10 +253,12 @@ export function createAudio({
     return request;
   }
 
+  // Czy dźwięk może grać (odblokowany i kontekst działa).
   function running() {
     return unlocked && context && context.state === "running";
   }
 
+  // Zatrzymuje głos z krótkim wyciszeniem.
   function stopVoice(voice, fade = 0.03) {
     const index = voices.indexOf(voice);
     if (index >= 0) voices.splice(index, 1);
@@ -264,6 +273,7 @@ export function createAudio({
     }
   }
 
+  // Odtwarza bufor na szynie (głośność, wysokość, panorama, pętla) → { source, gain }.
   function start(loaded, { bus, volume = 1, rate = 1, pan = 0, loop = false }) {
     const source = context.createBufferSource();
     source.buffer = loaded.buffer;
@@ -324,6 +334,7 @@ export function createAudio({
         removed = true;
         events.forEach((type) => target.removeEventListener(type, handler, true));
       };
+      // Gest użytkownika: próba odblokowania; nasłuch znika dopiero, gdy kontekst naprawdę gra.
       function handler(event) {
         if (removed || ignore(event)) return;
         if (running()) {
@@ -393,6 +404,7 @@ export function createAudio({
       emit();
       return true;
     },
+    // Wycisza i zatrzymuje muzykę.
     stopMusic({ fade = 0.6 } = {}) {
       if (music?.voice) stopVoice(music.voice, fade);
       music = null;
@@ -406,11 +418,13 @@ export function createAudio({
       setGain(buses?.duck, clamp(amount, 0, 1), attack);
       emit();
     },
+    // Koniec ściszania muzyki.
     unduck({ release = 0.6 } = {}) {
       ducked = false;
       setGain(buses?.duck, 1, release);
       emit();
     },
+    // Suwak szyny 0–100.
     setVolume(bus, value) {
       if (!(bus in volumes)) throw new Error(`Nieznana szyna: ${bus}`);
       volumes[bus] = clamp(Math.round(Number(value) || 0), 0, 100);
@@ -418,12 +432,14 @@ export function createAudio({
       emit();
     },
     volume: (bus) => volumes[bus],
+    // Ustawienia profilu (suwaki, przełączniki, wibracje) → silnik.
     applySettings(settings = {}) {
       Object.assign(volumes, volumesFromSettings(settings));
       vibration = settings.vibration !== false;
       applyVolumes();
       emit();
     },
+    // Włącza / wyłącza wibracje.
     setVibration(on) {
       vibration = Boolean(on);
       emit();
@@ -450,6 +466,7 @@ export function createAudio({
       vibration,
     }),
     stats: () => ({ ...stats }),
+    // Odbiorca zmian stanu (np. panel dźwięku w Laboratorium); zwraca funkcję odłączenia.
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

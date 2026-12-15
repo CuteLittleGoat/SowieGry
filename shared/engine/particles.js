@@ -15,6 +15,7 @@ export function createParticles({ max = 300, random = Math.random } = {}) {
   let density = 1;
 
   return {
+    // Wypuszcza `count` cząsteczek (× gęstość) z punktu w stożku `spread` wokół kierunku `angle`; zwraca, ile wyszło.
     emit(
       px,
       py,
@@ -48,6 +49,7 @@ export function createParticles({ max = 300, random = Math.random } = {}) {
       }
       return emitted;
     },
+    // Ruch z grawitacją i wygasanie; zgasła cząsteczka zastępowana ostatnią (bez przesuwania tablic).
     update(dt) {
       for (let index = count - 1; index >= 0; index -= 1) {
         life[index] -= dt;
@@ -80,9 +82,11 @@ export function createParticles({ max = 300, random = Math.random } = {}) {
       }
       context.globalAlpha = 1;
     },
+    // Udział cząsteczek 0–1 (ograniczone efekty, „Oszczędzanie baterii”).
     setDensity(value) {
       density = Math.max(0, Math.min(1, value));
     },
+    // Usuwa wszystkie cząsteczki.
     clear() {
       count = 0;
     },

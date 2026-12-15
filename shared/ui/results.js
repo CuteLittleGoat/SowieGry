@@ -4,16 +4,19 @@ import { formatNumber } from "./hud.js";
 import { ICONS } from "./icons.js";
 
 const LEAF = new URL("../../assets/svg/liscie/zielony.svg", import.meta.url).href;
+// Zamienia znaki specjalne HTML na encje (bezpieczne wstawianie tekstów do szablonu).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
     (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
 
+// Czy bez animacji: wyłączone „Efekty” albo ograniczenie ruchu w systemie.
 const reducedMotion = () =>
   document.documentElement.classList.contains("sowie-reduced-effects") ||
   Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
+// Tworzy ekran wyników w `root`. Zwraca API: show(summary), hide, isOpen, destroy.
 export function createResults({ root, onAgain = () => {}, onMenu = () => globalThis.location?.assign?.("../") } = {}) {
   const overlay = document.createElement("div");
   overlay.className = "sowie-ui-results";
@@ -25,6 +28,7 @@ export function createResults({ root, onAgain = () => {}, onMenu = () => globalT
   root.appendChild(overlay);
   let frame = 0;
 
+  // Wynik „nabija się” od zera w 0,8 s (wygaszanie sześcienne); bez animacji — od razu liczba końcowa.
   function countUp(node, target) {
     cancelAnimationFrame(frame);
     if (reducedMotion() || target <= 0) {
@@ -32,6 +36,7 @@ export function createResults({ root, onAgain = () => {}, onMenu = () => globalT
       return;
     }
     const started = performance.now();
+    // Jedna klatka nabijania wyniku.
     const step = (time) => {
       const t = Math.min(1, (time - started) / 800);
       node.textContent = formatNumber(target * (1 - (1 - t) ** 3));
@@ -96,12 +101,14 @@ export function createResults({ root, onAgain = () => {}, onMenu = () => globalT
       countUp(overlay.querySelector("[data-results-score]"), score);
       overlay.querySelector('[data-results="again"]').focus({ preventScroll: true });
     },
+    // Chowa ekran wyników i zatrzymuje nabijanie.
     hide() {
       cancelAnimationFrame(frame);
       overlay.hidden = true;
       overlay.innerHTML = "";
     },
     isOpen: () => !overlay.hidden,
+    // Usuwa ekran wyników ze strony.
     destroy() {
       api.hide();
       overlay.remove();

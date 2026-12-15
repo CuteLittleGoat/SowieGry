@@ -16,6 +16,8 @@ const REASONS = {
 
 const VOLUME_KEYS = { master: "volumeMaster", music: "volumeMusic", sfx: "volumeSfx" };
 
+// Tworzy menu pauzy w `root`. Widoki: menu, Ustawienia (głośność, efekty, płynność, wibracje, Tryb Przytulny),
+// Garderoba, okno „Jak grać”. Z powłoką (`shell`) sam otwiera się przy auto-pauzie i pokazuje odliczanie.
 export function createPauseMenu({
   root,
   shell = null,
@@ -50,10 +52,13 @@ export function createPauseMenu({
   // Silnik dźwięku może powstać później (np. po wczytaniu manifestu) — przyjmujemy obiekt albo funkcję.
   const sound = () => (typeof audio === "function" ? audio() : audio);
 
+  // Ustawienia gracza z profilu chmury ({} bez chmury).
   const settings = () => cloud?.profile?.()?.settings || {};
+  // Zapis zmian ustawień w profilu (zbiorczo, po 1 s).
   const save = (changes) =>
     cloud?.updateProfile?.((profile) => Object.assign(profile.settings, changes), { delayMs: 1000 });
 
+  // HTML głównego widoku pauzy (powód pauzy, Wznów, cztery przyciski, opcjonalnie „Zakończ bieg”, Wyjdź).
   function menuView() {
     return `<div class="sowie-ui-pause-card">
       <h2>Pauza</h2>
@@ -70,13 +75,16 @@ export function createPauseMenu({
     </div>`;
   }
 
+  // HTML przełącznika ustawienia (`data-setting`, aria-pressed).
   function toggle(label, key, on) {
     return `<button type="button" class="sowie-ui-toggle" data-setting="${key}" aria-pressed="${on}"><span>${label}</span><span class="sowie-ui-switch" aria-hidden="true"></span></button>`;
   }
 
+  // HTML widoku Ustawień: suwaki głośności (szyny master, music, sfx), przełączniki i wybór płynności gry.
   function settingsView() {
     const values = sound()?.state?.().volumes || {};
     const current = settings();
+    // Suwak głośności jednej szyny dźwięku (wyłączony, gdy gra nie ma dźwięku).
     const slider = (bus, label) =>
       `<label class="sowie-ui-slider"><span>${label}</span><input type="range" min="0" max="100" step="1" value="${values[bus] ?? 0}" data-volume="${bus}" ${sound() ? "" : "disabled"} /><output>${values[bus] ?? "—"}</output></label>`;
     return `<div class="sowie-ui-pause-card">
@@ -92,6 +100,7 @@ export function createPauseMenu({
     </div>`;
   }
 
+  // HTML Garderoby: dodatki z SowiePlatform.COSMETICS; zablokowane są wyszarzone.
   function wardrobeView() {
     const cosmetics = platform?.COSMETICS || {};
     const owned = cloud?.profile?.()?.cosmetics || { unlocked: ["none"], selected: "none" };
@@ -109,12 +118,14 @@ export function createPauseMenu({
     </div>`;
   }
 
+  // Rysuje bieżący widok i ustawia fokus na pierwszym przycisku (Wznów albo Wróć).
   function render() {
     overlay.innerHTML = view === "settings" ? settingsView() : view === "wardrobe" ? wardrobeView() : menuView();
     const first = overlay.querySelector(view === "menu" ? '[data-pause="resume"]' : '[data-pause="back"]');
     first?.focus({ preventScroll: true });
   }
 
+  // Otwiera okno „Jak grać” dla tej gry (własna instrukcja, z guides-data.js albo ogólna „swiat”).
   function showGuide() {
     const guide = ownGuide || guideFor(gameId) || guideFor("swiat");
     modal = openModal({
@@ -197,6 +208,7 @@ export function createPauseMenu({
 
   const api = {
     element: overlay,
+    // Otwiera menu pauzy z powodem: tlo, fokus, obrot albo gracz.
     open(nextReason = "gracz") {
       reason = nextReason;
       view = "menu";
@@ -211,12 +223,14 @@ export function createPauseMenu({
       overlay.classList.add("is-countdown");
       overlay.innerHTML = `<div class="sowie-countdown" aria-live="assertive">${count}</div>`;
     },
+    // Zamyka menu (i okno „Jak grać”, jeśli otwarte).
     close() {
       modal?.close();
       overlay.hidden = true;
       overlay.innerHTML = "";
       overlay.classList.remove("is-countdown");
     },
+    // „Wznów”: z powłoką — jej odliczanie 3-2-1; bez powłoki — od razu zamknięcie i onResume.
     resume() {
       if (shell) shell.resume();
       else {
@@ -226,6 +240,7 @@ export function createPauseMenu({
     },
     isOpen: () => !overlay.hidden,
     view: () => (overlay.hidden ? null : overlay.classList.contains("is-countdown") ? "countdown" : view),
+    // Odpina się od powłoki i usuwa menu ze strony.
     destroy() {
       offShell?.();
       api.close();

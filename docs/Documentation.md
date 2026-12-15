@@ -589,7 +589,7 @@ Pliki (wszystkie w repozytorium; opis wyglądu):
   - `pracu-dymek` (1,2; napisy „Pracu” (64, 56) i „pracu!” (64, 74), 21 px, `--pracu`), `pracu-telefon` (1,2), `pracu-telefon-magda` („Magda” (64, 31), 12 px), `pracu-teczka` (1,2, kotwica u dołu), `pracu-mail` (0,9), `pracu-tablica` (1,4; „Przyjmiesz” (64, 52) i „zmianę?” (64, 69), 17 px, szer. max 94), `pracu-budzik` (1,1);
   - `amic-dystrybutor` (1,6; „Amic” biały (61, 22), 17 px), `amic-cysterna` (4 × 2; „Amic” `--amic-czerwony` (170, 47), 26 px), `amic-znak-cen` (1,6 × 3,2; „Amic” (64, 27) 24 px, „95”/„ON” 11 px białe w zielonych polach, ceny „6,19” i „6,49” 24 px `--kontur`), `amic-wozek` (1,3), `amic-barierka` (1,4), `amic-kanister` (0,9), `amic-sterowiec` (4 × 2; „Amic” (124, 54), 34 px);
   - `lisc-zielony`, `lisc-zloty`, `lisc-teczowy` (0,6), `zycie`, `zycie-puste` (0,6);
-- `GOAT_KINDS` (etykieta, kolor chustki, efekt), `PRACU_VARIANTS`, `AMIC_VARIANTS`, `LEAF_KINDS` (`zielony` 10 pkt / 1 liść, `zloty` 50 / 5, `teczowy` 100 / 1 + gorączka).
+- `GOAT_KINDS` (etykieta, kolor chustki, efekt), `PRACU_VARIANTS`, `AMIC_VARIANTS`. Punkty i liczba liści za liść (`zielony` 10 pkt / 1 liść, `zloty` 50 / 5, `teczowy` 100 / 1 + gorączka) są w konfiguracji każdej gry (np. `SowiaUcieczka/config.js`: `leaf`, `leafCount`) — dawna nieużywana kopia `LEAF_KINDS` w katalogu usunięta w audycie A1b (2026-12-15).
 
 ### Gatunki sów (`species.js`, E9c)
 
@@ -646,7 +646,7 @@ Moduły ES (`shared/ui/package.json` z `"type": "module"`, `index.js` eksportuje
 
 ### `toasts.js` — komunikaty
 
-`createToasts({ root, isInGame, maxInGame = 1, maxOutside = 3, maxQueue = 3, duration = 2200, mergeMs = 1800, overflow = "newest" })` → kontener `.sowie-toasts` (`role="status"`, `aria-live="polite"`):
+`createToasts({ root, isInGame, now, maxInGame = 1, maxOutside = 3, maxQueue = 3, duration = 2200, mergeMs = 1800, overflow = "newest" })` (wartości domyślne w eksportowanym `TOAST_DEFAULTS`; `now` — zegar do scalania powtórzeń, domyślnie `performance.now()`) → kontener `.sowie-toasts` (`role="status"`, `aria-live="polite"`):
 
 - **w trakcie gry (`isInGame()`) najwyżej 1 komunikat**, u góry planszy pod HUD (`top: safe-area + 84px`, szerokość `min(72vw, 300px)`); poza grą do 3 przy dolnej krawędzi;
 - `show(tekst, { kind: "info" | "success" | "warn" | "reward", duration, key, priority })` — ten sam `key` w ciągu 1,8 s zwiększa licznik („×2”) i przedłuża czas; nadmiar trafia do kolejki (max 3, sortowanie po priorytecie malejąco, przy równym — najstarsze pierwsze); przy pełnej kolejce odpada komunikat o najniższym priorytecie — domyślnie (`overflow: "newest"`) najnowszy z nich, a od 2026-12-06 z `overflow: "oldest"` najstarszy z nich (używa tego Sowia Farma: najnowszy komunikat to odpowiedź na ruch gracza; `SowiaFarma/docs/Documentation.md`, rozdz. 9r.10a);

@@ -7,6 +7,7 @@ export function createPerfMonitor({ threshold = 45, windowSeconds = 5, onSlow = 
   let slowFor = 0;
   let fired = false;
   return {
+    // Próbka klatek/s; true, gdy właśnie minęło `windowSeconds` wolnej gry.
     sample(fps, dt) {
       if (fired) return false;
       slowFor = fps < threshold ? slowFor + dt : 0;
@@ -17,6 +18,7 @@ export function createPerfMonitor({ threshold = 45, windowSeconds = 5, onSlow = 
       }
       return false;
     },
+    // Od nowa (np. gdy automat płynności zszedł niżej).
     reset() {
       slowFor = 0;
       fired = false;
@@ -41,16 +43,19 @@ export function createPauseController({
   let count = 0;
   let timer = null;
 
+  // Nowy stan pauzy i powiadomienie.
   function set(next, extra = {}) {
     state = next;
     onChange({ state, reason, count, ...extra });
   }
 
+  // Zatrzymuje zegar odliczania.
   function stopTimer() {
     if (timer !== null) cancel(timer);
     timer = null;
   }
 
+  // Jeden krok odliczania 3-2-1; na końcu wznowienie pętli.
   function tick() {
     count -= 1;
     if (count <= 0) {
@@ -64,6 +69,7 @@ export function createPauseController({
   }
 
   return {
+    // Początek / koniec rozgrywki; koniec przerywa pauzę i odliczanie.
     setActive(value) {
       active = Boolean(value);
       if (!active && state !== "running") {
@@ -73,6 +79,7 @@ export function createPauseController({
       }
     },
     isActive: () => active,
+    // Pauza z powodem (tlo, fokus, obrot, gracz) — tylko w trakcie rozgrywki.
     pause(why = "gracz") {
       if (!active) return false;
       stopTimer();
@@ -100,6 +107,7 @@ export function createPauseController({
   };
 }
 
+// Teksty propozycji „Oszczędzania baterii”.
 export const SLOW_BANNER_TEXT = Object.freeze({
   slow: "Gra trochę zwalnia. Włączyć tryb „Oszczędzanie baterii”?",
   enable: "Włącz",
@@ -114,10 +122,12 @@ export const SLOW_BANNER_TEXT = Object.freeze({
 export function createSlowBanner({ stage, strings = {}, onEnable = () => {}, page = false } = {}) {
   const text = { ...SLOW_BANNER_TEXT, ...strings };
   let node = null;
+  // Chowa pasek propozycji.
   function hide() {
     node?.remove();
     node = null;
   }
+  // Pokazuje pasek propozycji (raz; dotknięcie paska nie trafia do gry).
   function show() {
     if (node || !stage) return;
     node = document.createElement("div");
@@ -167,12 +177,14 @@ export function createShell({
 
   const controller = createPauseController({
     loop,
+    // Zmiana pauzy → nakładka (gdy włączona) i odbiorcy powłoki.
     onChange(change) {
       if (overlay) renderOverlay(change);
       for (const listener of listeners) listener(change);
     },
   });
 
+  // Nakładka pauzy (karta „Pauza” z przyciskiem „Graj dalej”) albo cyfra odliczania; przy grze — brak nakładki.
   function renderOverlay({ state, reason, count }) {
     if (state === "running") {
       pauseNode?.remove();
@@ -199,6 +211,7 @@ export function createShell({
     }
   }
 
+  // Auto-pauza: karta w tle (inna aplikacja, blokada ekranu), utrata fokusu (powiadomienie) i obrót ekranu.
   const onVisibility = () => {
     if (document.visibilityState === "hidden") controller.pause("tlo");
   };
@@ -216,6 +229,7 @@ export function createShell({
   stage.addEventListener("dblclick", blockGesture);
 
   const monitor = createPerfMonitor({
+    // Gra długo za wolna: najpierw automat płynności, dopiero na końcu propozycja oszczędzania.
     onSlow: () => {
       if (batterySaver) return;
       // Automat płynności może jeszcze zejść niżej — najpierw on, propozycja później.
@@ -235,9 +249,11 @@ export function createShell({
     strings: { slow: text.slow, enable: text.enable, dismiss: text.dismiss },
     onEnable: () => setBatterySaver(true),
   });
+  // Pokazanie i schowanie propozycji oszczędzania.
   const showSlowBanner = () => slowBanner.show();
   const hideSlowBanner = () => slowBanner.hide();
 
+  // Włącza / wyłącza „Oszczędzanie baterii” (tryb „saver” automatu, 30 kl./s) i powiadamia grę i odbiorców.
   function setBatterySaver(on, { save = true } = {}) {
     batterySaver = Boolean(on);
     if (quality) {
@@ -282,10 +298,12 @@ export function createShell({
     quality: () => quality,
     showSlowBanner,
     monitor,
+    // Odbiorca zmian powłoki (pauza, odliczanie, oszczędzanie); zwraca funkcję odłączenia.
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    // Odpina nasłuchy i usuwa nakładki (wyjście z gry).
     destroy() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onBlur);

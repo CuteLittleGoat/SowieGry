@@ -1,8 +1,8 @@
-import { measureSafeAreas } from "./safe-area.js";
-
 // Gesty w dowolnym miejscu planszy: stuknięcie, przytrzymanie, przesunięcie (swipe) i przeciąganie.
 // Martwe strefy przy lewej/prawej krawędzi (systemowy gest „cofnij”) i przy dolnej (pasek domowy iPhone'a).
 // Rozpoznawanie jest czystą logiką (testy jednostkowe), a bindInput() podpina je do zdarzeń przeglądarki.
+// Używają: gry zręcznościowe (Sowia Ucieczka, Sowie Tory, Sowa w Chmurach) i Laboratorium.
+import { measureSafeAreas } from "./safe-area.js";
 
 export const DEFAULTS = Object.freeze({
   holdMs: 180, // po tylu ms bez ruchu zaczyna się przytrzymanie
@@ -12,36 +12,44 @@ export const DEFAULTS = Object.freeze({
   deadZone: Object.freeze({ left: 18, right: 18, bottom: 20 }),
 });
 
+// Czy punkt (px względem planszy) leży w martwej strefie przy krawędzi albo nad paskiem domowym.
 export function inDeadZone(x, y, width, height, deadZone = DEFAULTS.deadZone, safeBottom = 0) {
   return x < deadZone.left || x > width - deadZone.right || y > height - deadZone.bottom - safeBottom;
 }
 
+// Kierunek przesunięcia według przeważającej osi.
 export function swipeDirection(dx, dy) {
   if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? "right" : "left";
   return dy > 0 ? "down" : "up";
 }
 
+// Rozpoznawanie gestów jednego palca: down / move / up / cancel (+ update z zegara) → zdarzenia press, tap, holdstart /
+// holdend, swipe, dragstart / drag / dragend, release.
 export function createGestureRecognizer(options = {}) {
   const config = { ...DEFAULTS, ...options, deadZone: { ...DEFAULTS.deadZone, ...(options.deadZone || {}) } };
   const emit = options.onGesture || (() => {});
   let size = { width: options.width ?? Infinity, height: options.height ?? Infinity, safeBottom: 0 };
   let pointer = null; // aktywny wskaźnik (obsługujemy jeden — pierwszy palec)
 
+  // Wysyła zdarzenie gestu z bieżącą pozycją palca.
   function send(type, extra = {}) {
     const event = { type, x: pointer?.x ?? 0, y: pointer?.y ?? 0, ...extra };
     emit(event);
     return event;
   }
 
+  // Odległość palca od miejsca dotknięcia.
   function distance() {
     return Math.hypot(pointer.x - pointer.x0, pointer.y - pointer.y0);
   }
 
   return {
     config,
+    // Rozmiar planszy (do martwych stref) i dolny bezpieczny obszar.
     setSize(width, height, safeBottom = 0) {
       size = { width, height, safeBottom };
     },
+    // Dotknięcie: pierwszy palec poza martwą strefą zaczyna gest („press”); inne są pomijane.
     down(id, x, y, time) {
       if (pointer) return null;
       if (inDeadZone(x, y, size.width, size.height, config.deadZone, size.safeBottom)) {
@@ -51,6 +59,7 @@ export function createGestureRecognizer(options = {}) {
       pointer = { id, x0: x, y0: y, t0: time, x, y, state: "pending" };
       return send("press");
     },
+    // Ruch palca: szybki i daleki — swipe; wolny i dalszy niż tolerancja — przeciąganie (także po przytrzymaniu).
     move(id, x, y, time) {
       if (!pointer || pointer.id !== id) return null;
       pointer.x = x;
@@ -87,6 +96,7 @@ export function createGestureRecognizer(options = {}) {
       }
       return null;
     },
+    // Puszczenie: kończy gest (tap, swipe, koniec przytrzymania albo przeciągania) i zawsze wysyła „release”.
     up(id, x, y, time) {
       if (!pointer || pointer.id !== id) return null;
       if (x !== undefined) {
@@ -111,6 +121,7 @@ export function createGestureRecognizer(options = {}) {
       pointer = null;
       return release;
     },
+    // Gest przerwany przez system (pointercancel) — zamknięcie bez stuknięcia.
     cancel(id) {
       if (!pointer || pointer.id !== id) return;
       if (pointer.state === "hold") send("holdend");
@@ -148,12 +159,14 @@ export function bindInput(element, onGesture, options = {}) {
   const now = () => performance.now();
   const safeBottom = () => options.getSafeBottom?.() ?? measureSafeAreas().bottom;
 
+  // Pozycja zdarzenia względem planszy (przy okazji odświeża rozmiar i bezpieczny obszar).
   function local(event) {
     const rect = element.getBoundingClientRect();
     recognizer.setSize(rect.width, rect.height, safeBottom());
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
+  // Dotknięcie planszy (tylko lewy przycisk / palec): gest i przechwycenie wskaźnika.
   const onDown = (event) => {
     if (event.button !== undefined && event.button > 0) return;
     // Przyciski, odnośniki i pola na planszy (HUD, ekran tytułowy) działają zwykłym kliknięciem —
@@ -169,6 +182,7 @@ export function bindInput(element, onGesture, options = {}) {
       event.preventDefault();
     }
   };
+  // Ruch i puszczenie wskaźnika → rozpoznawanie gestu.
   const onMove = (event) => {
     const point = local(event);
     recognizer.move(event.pointerId, point.x, point.y, now());
@@ -177,7 +191,10 @@ export function bindInput(element, onGesture, options = {}) {
     const point = local(event);
     recognizer.up(event.pointerId, point.x, point.y, now());
   };
+  // Przerwanie wskaźnika przez system.
   const onCancel = (event) => recognizer.cancel(event.pointerId);
+  // Klawisze → te same zdarzenia co gesty (akcja = press, strzałki = swipe, P / Esc = pauza / menu); bez powtórzeń
+  // przytrzymanego klawisza.
   const onKeyDown = (event) => {
     const action = KEY_MAP[event.code];
     if (!action || event.target?.closest?.("input, textarea, select")) return;
@@ -189,6 +206,7 @@ export function bindInput(element, onGesture, options = {}) {
       onGesture({ type: "swipe", direction: action, source: "keyboard" });
     else onGesture({ type: action, source: "keyboard" });
   };
+  // Puszczenie klawisza akcji = „release” (np. koniec szybowania).
   const onKeyUp = (event) => {
     const action = KEY_MAP[event.code];
     if (!action) return;
@@ -211,6 +229,7 @@ export function bindInput(element, onGesture, options = {}) {
   return {
     recognizer,
     isKeyDown: (action) => keys.has(action),
+    // Odpina wszystkie nasłuchy i zegar przytrzymania.
     unbind() {
       clearInterval(timer);
       timer = null;

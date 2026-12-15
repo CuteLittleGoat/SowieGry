@@ -2,6 +2,7 @@
 // prawy górny róg — życia i liczniki power-upów; wszystko w bezpiecznym obszarze, dół ekranu wolny (strefa gestów).
 import { ICONS } from "./icons.js";
 
+// Adres pliku z assets/svg/ (względem tego modułu — działa z każdej strony gry).
 const asset = (path) => new URL(`../../assets/svg/${path}`, import.meta.url).href;
 const LEAF = asset("liscie/zielony.svg");
 const LIFE = asset("interfejs/serduszko-doniczka.svg");
@@ -21,6 +22,7 @@ export const POWERUP_STYLE = Object.freeze({
 // Jeden wspólny formater liczb (Analiza 6, W5) — tworzenie formatera przy każdej liczbie (`toLocaleString`) jest
 // wolniejsze; wynik ten sam („12 345” z twardą spacją, „1234” bez spacji).
 const NUMBER_FORMAT = typeof Intl === "object" && Intl.NumberFormat ? new Intl.NumberFormat("pl-PL") : null;
+// Liczba całkowita po polsku: „12 345” (twarda spacja), „1234” bez spacji.
 export const formatNumber = (value) => {
   const number = Math.floor(Number(value) || 0);
   return NUMBER_FORMAT ? NUMBER_FORMAT.format(number) : number.toLocaleString("pl-PL");
@@ -36,11 +38,15 @@ const BUMP_FRAMES = Object.freeze([
   { transform: "scale(1.18)", offset: 0.4, easing: "ease-out" },
   { transform: "scale(1)" },
 ]);
+// Bieżący czas w ms (performance.now, a bez niego Date.now).
 const now = () => globalThis.performance?.now?.() ?? Date.now();
+// Czy bez ruchu: ograniczenie ruchu w systemie albo wyłączone „Efekty” (klasa sowie-reduced-effects).
 const reducedMotion = () =>
   Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) ||
   Boolean(globalThis.document?.documentElement?.classList.contains("sowie-reduced-effects"));
 
+// Tworzy HUD gry w `root`: pauza, wynik, liście, życia (doniczki-serduszka) i liczniki power-upów. Zwraca API:
+// setScore, setLeaves, setLives, setPowerups, show, hide, state, destroy.
 export function createHud({ root, onPause = () => {}, maxLives = 3 } = {}) {
   const element = document.createElement("div");
   element.className = "sowie-hud";
@@ -90,6 +96,7 @@ export function createHud({ root, onPause = () => {}, maxLives = 3 } = {}) {
     node.classList.add("is-bump");
   }
 
+  // Wpisuje bieżący wynik do HUD (kasuje zaległy zapis; nic nie robi, gdy tekst już aktualny).
   function writeScore() {
     if (scoreTimer !== null) globalThis.clearTimeout(scoreTimer);
     scoreTimer = null;
@@ -101,6 +108,7 @@ export function createHud({ root, onPause = () => {}, maxLives = 3 } = {}) {
 
   const hud = {
     element,
+    // Nowy wynik: tekst najwyżej co SCORE_TEXT_MS (bez `animate` — od razu); wzrost wyniku daje podskok liczby.
     setScore(value, { animate = true } = {}) {
       const next = Math.floor(Number(value) || 0);
       if (next === score) return;
@@ -111,6 +119,7 @@ export function createHud({ root, onPause = () => {}, maxLives = 3 } = {}) {
       else if (scoreTimer === null) scoreTimer = globalThis.setTimeout(writeScore, SCORE_TEXT_MS - since);
       if (animate && grew) bump(scoreNode);
     },
+    // Nowa liczba liści (z podskokiem ikony).
     setLeaves(value) {
       const next = Math.floor(Number(value) || 0);
       if (next === leaves) return;
@@ -118,6 +127,7 @@ export function createHud({ root, onPause = () => {}, maxLives = 3 } = {}) {
       leavesNode.textContent = formatNumber(leaves);
       bump(leavesNode.parentElement);
     },
+    // Życia: `max` doniczek, z czego `current` pełnych; utrata życia rusza ikonami.
     setLives(current, max = lives[1]) {
       const next = [Math.max(0, Math.floor(current)), Math.max(1, Math.floor(max))];
       if (next[0] === lives[0] && next[1] === lives[1] && livesNode.childElementCount) return;
@@ -168,13 +178,16 @@ export function createHud({ root, onPause = () => {}, maxLives = 3 } = {}) {
         }
       }
     },
+    // Pokazuje HUD.
     show() {
       element.hidden = false;
     },
+    // Ukrywa HUD (np. na ekranie wyników).
     hide() {
       element.hidden = true;
     },
     state: () => ({ score, leaves, lives: lives[0], maxLives: lives[1], powerups: [...chips.keys()] }),
+    // Usuwa HUD ze strony i kasuje zaległy zapis wyniku.
     destroy() {
       if (scoreTimer !== null) globalThis.clearTimeout(scoreTimer);
       scoreTimer = null;

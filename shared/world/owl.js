@@ -132,6 +132,7 @@ export const COSMETIC_SPRITES = Object.freeze({
 
 export const OWL_ACTIONS = ["stoi", "bieg", "skok", "szybowanie", "oszolomienie", "radosc"];
 
+// Ogranicza liczbę do przedziału [min, max].
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
@@ -148,6 +149,7 @@ export function createOwlAnimator({ random = Math.random, runFps = 12 } = {}) {
   let stretch = 0;
 
   return {
+    // Zmienia akcję sowy (jedna z OWL_ACTIONS); nowa akcja liczy czas od zera.
     set(next) {
       if (!OWL_ACTIONS.includes(next)) throw new Error(`Nieznana akcja sowy: ${next}`);
       if (next !== action) {
@@ -160,9 +162,11 @@ export function createOwlAnimator({ random = Math.random, runFps = 12 } = {}) {
     land(strength = 1) {
       squash = clamp(strength, 0, 1);
     },
+    // Mrugnięcie teraz (0,12 s).
     blink() {
       blinkLeft = 0.12;
     },
+    // Krok animacji o `dt` s: mruganie co 3–5 s, zanik spłaszczenia, rozciągnięcie w skoku zależne od prędkości `vy`.
     update(dt, { vy = 0 } = {}) {
       time += dt;
       actionTime += dt;
@@ -176,6 +180,7 @@ export function createOwlAnimator({ random = Math.random, runFps = 12 } = {}) {
       // vy w jednostkach świata na sekundę (ujemne = w górę): rozciągnięcie przy wybiciu, lekkie spłaszczenie przy opadaniu.
       stretch = action === "skok" ? clamp(-vy * 0.02, -0.08, 0.16) : 0;
     },
+    // Co narysować teraz: nazwa grafiki, skale, obrót, przesunięcie i gwiazdki oszołomienia.
     state() {
       let sprite = "sowa-stoi";
       let scaleX = 1;

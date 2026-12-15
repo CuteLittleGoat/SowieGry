@@ -4,6 +4,7 @@ import { ICONS } from "./icons.js";
 
 let counter = 0;
 
+// Elementy, które mogą dostać fokus klawiaturą (do uwięzienia Tab w oknie).
 export function focusableIn(element) {
   return [
     ...element.querySelectorAll(
@@ -45,6 +46,7 @@ export function openModal({
   const actionsNode = backdrop.querySelector("[data-modal-actions]");
   let closed = false;
 
+  // Zamyka okno raz: zdejmuje obsługę klawiszy, oddaje fokus poprzedniemu elementowi i woła onClose.
   function close() {
     if (closed) return;
     closed = true;
@@ -67,6 +69,7 @@ export function openModal({
   }
   if (!actions.length) actionsNode.hidden = true;
 
+  // Escape zamyka okno; Tab i Shift+Tab krążą tylko po elementach okna.
   function onKey(event) {
     if (event.key === "Escape") {
       event.preventDefault();

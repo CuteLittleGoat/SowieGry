@@ -9,6 +9,7 @@ export function packShelves(items, { maxSize = 2048, padding = 2 } = {}) {
   const pages = [];
   const placements = {};
   let page = null;
+  // Nowa strona atlasu (pusta półka od lewego górnego rogu).
   const newPage = () => {
     page = { width: 0, height: 0, shelfY: padding, shelfH: 0, cursorX: padding };
     pages.push(page);
@@ -54,6 +55,7 @@ export function svgFiles(catalog) {
   return [...files];
 }
 
+// Przesunięcie, obrót i skala warstwy wokół jej punktu `pivot` oraz przezroczystość.
 function applyLayerTransform(context, layer) {
   const [px, py] = layer.pivot || [0, 0];
   context.translate(layer.dx || 0, layer.dy || 0);
@@ -66,6 +68,7 @@ function applyLayerTransform(context, layer) {
   if (layer.alpha !== undefined) context.globalAlpha *= layer.alpha;
 }
 
+// Warstwa tekstowa (np. napis na szyldzie) z opcjonalnym obrysem.
 function drawText(context, layer, fontFor) {
   context.font = fontFor(layer.size, layer.weight || 700);
   context.textAlign = layer.align || "center";
@@ -107,6 +110,8 @@ export function createAtlas({
   let lastTarget = 0;
   let recolor = transform;
 
+  // Buduje atlas: czcionki, teksty SVG (z ewentualną zmianą koloru), ułożenie komórek, rasteryzacja warstw i rysowanie
+  // na stronach. Starsza budowa, którą wyprzedziła nowsza, nie podmienia grafik.
   async function build(ppu) {
     const target = Math.max(1, ppu);
     const buildVersion = (version += 1);
@@ -125,6 +130,7 @@ export function createAtlas({
     const items = Object.entries(catalog).map(([name, sprite]) => ({ name, ...cellSize(sprite, target) }));
     const packed = packShelves(items, { maxSize, padding });
     const images = new Map();
+    // Obrazek pliku SVG w danym rozmiarze — każdy rozmiar rasteryzowany raz.
     const imageFor = (file, w, h) => {
       const key = `${file}@${w}x${h}`;
       if (!images.has(key)) images.set(key, rasterize(texts[file], w, h));

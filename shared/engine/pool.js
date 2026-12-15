@@ -6,12 +6,14 @@ export function createPool(factory, reset = () => {}, { size = 0 } = {}) {
   for (let index = 0; index < size; index += 1) free.push(factory());
 
   return {
+    // Bierze wolny obiekt (albo tworzy nowy) i dopisuje go do aktywnych.
     acquire() {
       const item = free.length ? free.pop() : factory();
       item.poolIndex = active.length;
       active.push(item);
       return item;
     },
+    // Zwraca obiekt do puli (zamiana z ostatnim aktywnym — bez przesuwania tablicy); false, gdy nie był aktywny.
     release(item) {
       const index = item.poolIndex;
       if (index === undefined || index < 0 || active[index] !== item) return false;
@@ -29,6 +31,7 @@ export function createPool(factory, reset = () => {}, { size = 0 } = {}) {
     forEachActive(callback) {
       for (let index = active.length - 1; index >= 0; index -= 1) callback(active[index]);
     },
+    // Zwraca wszystkie aktywne obiekty.
     releaseAll() {
       while (active.length) this.release(active[active.length - 1]);
     },

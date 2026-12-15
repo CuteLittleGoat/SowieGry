@@ -1705,24 +1705,24 @@ w repozytorium) — cały kod przed audytem: 15 nieużywanych zmiennych, 0 niezd
 (3) zgodność z `AGENTS.md` — każdy plik i każda eksportowana funkcja gry wymienione w jej `docs/Documentation.md`,
 README po polsku dla gracza, każda grafika w atlasie.
 
-| Część | Zakres                                                                                                                                                               | Stan |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| Część | Zakres                                                                                                                                                                                                                                    | Stan          |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | A1a   | skrypty klasyczne `shared/` (`sowie-platform.js`, `sowie-cloud.js`, `password-gate.js`, `pwa.js`, `owl-gallery.js`, `cute-ui.css`), strony główne, `sw.js`, `config/`, `manifest.webmanifest`, `eslint.config.js`, `playwright.config.js` | ✅ 2026-12-15 |
-| A1b   | `shared/engine/`, `shared/ui/`, `shared/world/`                                                                                                                      | ⏳   |
-| A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                       | ⏳   |
-| A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                               | ⏳   |
-| A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                          | ⏳   |
-| A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                           | ⏳   |
-| A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                         | ⏳   |
-| A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                       | ⏳   |
-| A1i   | Sowia Farma — `sim/`                                                                                                                                                 | ⏳   |
-| A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                | ⏳   |
-| A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                | ⏳   |
-| A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                               | ⏳   |
-| A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                         | ⏳   |
-| A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                         | ⏳   |
-| A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                     | ⏳   |
-| A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                         | ⏳   |
+| A1b   | `shared/engine/`, `shared/ui/`, `shared/world/`                                                                                                                                                                                           | ✅ 2026-12-15 |
+| A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                                                                                            | ⏳            |
+| A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ⏳            |
+| A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ⏳            |
+| A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ⏳            |
+| A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ⏳            |
+| A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ⏳            |
+| A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ⏳            |
+| A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ⏳            |
+| A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ⏳            |
+| A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ⏳            |
+| A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ⏳            |
+| A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ⏳            |
+| A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ⏳            |
+| A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                                                                                             | ⏳            |
 
 Stan przed audytem (pomiar 2026-12-15): 302 pliki kodu poza `tests/` — 15 bez komentarza na początku, 3700 funkcji
 najwyższego poziomu, z tego 1351 bez komentarza; `tests/` — 127 plików, 10 bez komentarza na początku, 494 funkcje,
@@ -1740,10 +1740,27 @@ Wyniki części:
   nie wysyła), `shouldRun`, `random()`, `now()` i `createRng` w API (generator dalej działa dla `?seed=`). Publiczne,
   opisane funkcje diagnostyczne (`SowieCloud.backendKind()`, `SowiePasswordGate`) zostają. Dokumentacja: `docs/Documentation.md`
   (SowiePlatform, opcje `createCloud`). Nowy skrypt `scripts/audyt-kodu.mjs`.
+- **A1b (2026-12-15):** 35 plików `shared/engine/`, `shared/ui/`, `shared/world/` — wszystkie mają komentarz na początku
+  (`input.js` dostał go nad importem, z listą gier, które go używają); ok. 170 komentarzy przy funkcjach (pętla,
+  limiter klatek, automat płynności, powłoka telefonu, atlas, dźwięk, gesty, HUD, menu pauzy, komunikaty, wyniki,
+  animator sowy). Bez komentarza zostały tylko krótkie jednolinijkowe strzałki opisane zbiorczo nad nimi. Usunięty
+  martwy kod: `LEAF_KINDS` w `shared/world/catalog.js` (kopia punktów za liście — każda gra ma je we własnym
+  `config.js`, nikt jej nie czytał). Zostawione celowo: moduły silnika używane dziś tylko przez testy
+  (`createTweens`, `ease`, `createScenes`, `aabb`, `circleRect`, `hitbox`) — to opisana biblioteka Sowiego Silnika dla
+  kolejnych gier, i stałe eksportowane opisane w dokumentacji jako API (`SCORE_TEXT_MS`, `QUALITY_MODES`,
+  `SLOW_BANNER_TEXT`, `TOAST_DEFAULTS` itd.). Znaleziony i poprawiony błąd w `tween.js` (niżej). Dokumentacja:
+  `docs/Documentation.md` (`TOAST_DEFAULTS`, opcja `now` komunikatów, poprawka animacji, katalog bez `LEAF_KINDS`).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
 - (A1a) Sówka ładowania i okno „Nowszy postęp” (`shared/password-gate.js`) używają emoji 🦉 — do zamiany na rysowaną
   ikonkę w zadaniu 6.12 (ikonki SVG zamiast emoji). Rekomendacja: przy 6.12.
+- (A1b) Emoji 🦉 jest też w napisie pauzy po powrocie do gry („Witaj z powrotem 🦉” — `shared/ui/pause-menu.js`,
+  `shared/engine/shell.js`). Rekomendacja: przy 6.12 — sam napis bez emoji albo rysowana sówka obok.
 
-**Poprawione błędy (osobne commity z testem):** — uzupełniam po każdej części.
+**Poprawione błędy (osobne commity z testem):**
+
+- (A1b) `shared/engine/tween.js`: gdy jedna animacja kończyła opóźnienie (`delay`), nadpisywała czas klatki `dt` dla
+  wszystkich animacji przetwarzanych po niej — te przesuwały się w tej klatce za mało. Teraz każda animacja liczy swój
+  czas osobno. Test: `tests/unit/engine.test.mjs` („koniec opóźnienia jednej animacji nie zmienia czasu klatki
+  innych”). Gry nie używają dziś `createTweens`, więc w grach nic się nie zmienia.

@@ -14,6 +14,8 @@ export const TOAST_DEFAULTS = Object.freeze({
   overflow: "newest",
 });
 
+// Tworzy kontener komunikatów w `root`. `isInGame` mówi, czy trwa bieg (limit 1 zamiast 3), `now` — zegar (w testach
+// podmieniany).
 export function createToasts({ root, isInGame = () => false, now = () => performance.now(), ...options } = {}) {
   const config = { ...TOAST_DEFAULTS, ...options };
   const container = document.createElement("div");
@@ -26,23 +28,29 @@ export function createToasts({ root, isInGame = () => false, now = () => perform
   const deferred = [];
   let sequence = 0;
 
+  // Ile komunikatów naraz: w grze maxInGame, poza grą maxOutside.
   const limit = () => (isInGame() ? config.maxInGame : config.maxOutside);
+  // Tekst komunikatu z licznikiem powtórzeń („Brawo ×2”).
   const label = (item) => (item.count > 1 ? `${item.text} ×${item.count}` : item.text);
 
+  // Wpisuje tekst do widocznego komunikatu.
   function render(item) {
     item.node.textContent = label(item);
   }
 
+  // Odlicza czas komunikatu od nowa (po scaleniu powtórzenia też).
   function schedule(item) {
     clearTimeout(item.timer);
     item.timer = setTimeout(() => leave(item), item.duration);
   }
 
+  // Animacja znikania (200 ms), potem usunięcie.
   function leave(item) {
     item.node?.classList.add("is-leaving");
     setTimeout(() => remove(item), 200);
   }
 
+  // Usuwa komunikat z ekranu i wpuszcza kolejny z kolejki.
   function remove(item) {
     clearTimeout(item.timer);
     const index = visible.indexOf(item);
@@ -52,6 +60,7 @@ export function createToasts({ root, isInGame = () => false, now = () => perform
     pump();
   }
 
+  // Pokazuje komunikat na ekranie i uruchamia jego czas.
   function display(item) {
     const node = document.createElement("div");
     node.className = `sowie-toast-chip is-${item.kind}`;
@@ -62,6 +71,7 @@ export function createToasts({ root, isInGame = () => false, now = () => perform
     schedule(item);
   }
 
+  // Uzgadnia ekran z limitem: wpuszcza z kolejki albo usuwa nadmiar (po wejściu do gry).
   function pump() {
     container.classList.toggle("is-in-game", Boolean(isInGame()));
     while (visible.length < limit() && queue.length) display(queue.shift());
@@ -119,16 +129,19 @@ export function createToasts({ root, isInGame = () => false, now = () => perform
     defer(text, options = {}) {
       deferred.push({ text: String(text), kind: options.kind || "reward" });
     },
+    // Oddaje (i czyści) komunikaty odłożone na ekran wyników.
     takeDeferred() {
       return deferred.splice(0, deferred.length);
     },
     // Wywołaj po zmianie stanu gry (start / koniec biegu, pauza).
     refresh: pump,
+    // Czyści kolejkę i usuwa wszystkie widoczne komunikaty.
     clear() {
       queue.length = 0;
       for (const item of [...visible]) remove(item);
     },
     state: () => ({ visible: visible.map(label), queued: queue.map(label), inGame: Boolean(isInGame()) }),
+    // Czyści komunikaty i usuwa kontener.
     destroy() {
       api.clear();
       container.remove();

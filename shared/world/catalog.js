@@ -6,6 +6,8 @@ import { OWL_ANCHOR, OWL_POSES, OWL_SIZE, owlLayers } from "./owl.js";
 // Adres katalogu assets/svg/ (względem tego pliku, więc działa z każdej strony i w testach Node).
 export const SVG_BASE = new URL("../../assets/svg/", import.meta.url).href;
 
+// Grafika kwadratowa 128×128 z warstw SVG: `size` jednostek świata, punkt zaczepienia `anchor`, dodatkowe warstwy (np.
+// napisy) w `extra`.
 const square = (svgList, size, anchor = [0.5, 0.5], extra = []) => ({
   box: [128, 128],
   size: [size, size],
@@ -52,15 +54,11 @@ const goatSprites = Object.fromEntries(
   ]),
 );
 
+// Warstwa napisu (pogrubiona Fredoka) dla atlasu — np. podpisy na tabliczkach.
 const text = (value, x, y, size, color, extra = {}) => ({ text: value, x, y, size, color, weight: 700, ...extra });
 
 export const PRACU_VARIANTS = ["dymek", "telefon", "telefon-magda", "teczka", "mail", "tablica", "budzik"];
 export const AMIC_VARIANTS = ["dystrybutor", "cysterna", "znak-cen", "wozek", "barierka", "kanister", "sterowiec"];
-export const LEAF_KINDS = Object.freeze({
-  zielony: { points: 10, leaves: 1 },
-  zloty: { points: 50, leaves: 5 },
-  teczowy: { points: 100, leaves: 1, fever: true },
-});
 
 export const SPRITES = Object.freeze({
   ...owlSprites,

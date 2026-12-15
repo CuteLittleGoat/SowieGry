@@ -4,6 +4,7 @@
 
 export const PERF_PARAM = "perf";
 
+// Czy w adresie jest ?perf=1.
 export function perfEnabled(search = globalThis.location?.search || "") {
   return new URLSearchParams(search).get(PERF_PARAM) === "1";
 }
@@ -55,8 +56,11 @@ export function createPerfMeter({
     root?.appendChild(node);
   }
 
+  // Płótno do odczytu ostrości (albo funkcja, która je zwraca — gra może podmienić płótno).
   const canvasOf = () => (typeof canvas === "function" ? canvas() : canvas);
 
+  // Co pół sekundy: klatki/s, najdłuższa klatka z 5 s, odświeżanie ekranu, ostrość, poziom automatu i pamięć → napis w
+  // rogu.
   function report() {
     const time = now();
     const seconds = Math.max(0.001, (time - windowStart) / 1000);
@@ -83,6 +87,7 @@ export function createPerfMeter({
     node.textContent = lines.join("\n");
   }
 
+  // Liczy klatki przeglądarki (requestAnimationFrame) i zleca raport co 0,5 s.
   function tick() {
     rafFrames += 1;
     if (now() - windowStart >= 500) report();
@@ -93,6 +98,7 @@ export function createPerfMeter({
   return {
     enabled: true,
     node,
+    // Gra narysowała klatkę: odstęp od poprzedniej do najdłuższych w bieżącej półsekundzie.
     frame() {
       const time = now();
       if (lastDrawn !== null) longest[longest.length - 1] = Math.max(longest[longest.length - 1], time - lastDrawn);
@@ -100,6 +106,7 @@ export function createPerfMeter({
       drawn += 1;
     },
     stats: () => ({ ...last }),
+    // Koniec pomiaru: zatrzymuje licznik i usuwa napis.
     destroy() {
       if (rafId !== null) caf(rafId);
       rafId = null;

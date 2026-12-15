@@ -7,6 +7,8 @@ import { createFrameLimiter } from "./quality.js";
 
 export const STEP = 1 / 120;
 
+// Pętla gry: start / stop / pauza, licznik klatek/s, limit rysowania i odbiorcy klatek (onFrame — automat płynności,
+// licznik ?perf=1).
 export function createLoop({
   update,
   render,
@@ -49,6 +51,7 @@ export function createLoop({
     return steps;
   }
 
+  // Klatka z requestAnimationFrame — tick i zamówienie następnej, dopóki pętla działa.
   function frame(time) {
     if (!running) return;
     tick(time);
@@ -57,20 +60,24 @@ export function createLoop({
 
   return {
     tick,
+    // Start od nowa (bez nadrabiania czasu sprzed startu).
     start() {
       if (running) return;
       running = true;
       last = null;
       frameId = raf(frame);
     },
+    // Zatrzymanie pętli (anuluje zamówioną klatkę).
     stop() {
       running = false;
       if (frameId !== null) caf(frameId);
       frameId = null;
     },
+    // Pauza: symulacja stoi, rysowanie trwa (alpha = 0).
     pause() {
       paused = true;
     },
+    // Wznowienie bez nadrabiania czasu pauzy.
     resume() {
       if (!paused) return;
       paused = false;
@@ -86,6 +93,7 @@ export function createLoop({
       limiter.setRate(Math.min(60, Number(perSecond) || 60));
     },
     renderRate: () => limiter.rate(),
+    // Odbiorca każdej klatki ({ delta, fps, steps, rendered }); zwraca funkcję odłączenia.
     onFrame(listener) {
       frameListeners.add(listener);
       return () => frameListeners.delete(listener);

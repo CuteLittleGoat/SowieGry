@@ -10,9 +10,11 @@ export function hashSeed(value) {
   return hash >>> 0 || 1;
 }
 
+// Generator z ziarnem z metodami pomocniczymi; stan da się zapisać i odtworzyć (getState / setState).
 export function createRng(seed = Date.now()) {
   let state = hashSeed(seed);
 
+  // Krok xorshift32 → liczba z [0, 1).
   function next() {
     state ^= state << 13;
     state ^= state >>> 17;
@@ -26,8 +28,10 @@ export function createRng(seed = Date.now()) {
     range: (min, max) => min + (max - min) * next(),
     // Liczba całkowita z przedziału [min, max] (włącznie).
     int: (min, max) => Math.floor(min + (max - min + 1) * next()),
+    // Zdarzenie z prawdopodobieństwem `probability` i losowy element listy.
     chance: (probability) => next() < probability,
     pick: (list) => list[Math.floor(next() * list.length)],
+    // Tasowanie Fishera–Yatesa w miejscu (zwraca tę samą listę).
     shuffle(list) {
       for (let index = list.length - 1; index > 0; index -= 1) {
         const other = Math.floor(next() * (index + 1));

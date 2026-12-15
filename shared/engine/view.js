@@ -44,6 +44,7 @@ export function worldToScreen(layout, camera, wx, wy, out = { x: 0, y: 0 }) {
   return out;
 }
 
+// Odwrotność worldToScreen: punkt ekranu (px CSS) → punkt świata (np. miejsce dotknięcia).
 export function screenToWorld(layout, camera, sx, sy, out = { x: 0, y: 0 }) {
   const k = layout.scale * (camera?.zoom ?? 1);
   out.x = (sx - layout.cssWidth / 2) / k + (camera?.x ?? 0) + (camera?.shakeX ?? 0);
@@ -51,6 +52,8 @@ export function screenToWorld(layout, camera, sx, sy, out = { x: 0, y: 0 }) {
   return out;
 }
 
+// Widok płótna: rozmiar z elementu nadrzędnego, rozdzielczość × DPR, transformacje świat / ekran, odbiorcy zmiany
+// rozmiaru.
 export function createView({
   canvas,
   minWorld = { width: 9, height: 16 },
@@ -65,6 +68,7 @@ export function createView({
   let locked = false;
   const listeners = new Set();
 
+  // Przelicza układ, ustawia rozmiar płótna (tylko przy zmianie — reset płótna kosztuje) i powiadamia odbiorców.
   function resize() {
     const size = getSize();
     layout = computeLayout({
@@ -100,9 +104,11 @@ export function createView({
     },
     toScreen: (camera, wx, wy, out) => worldToScreen(layout || resize(), camera, wx, wy, out),
     toWorld: (camera, sx, sy, out) => screenToWorld(layout || resize(), camera, sx, sy, out),
+    // Blokada skali w trakcie gry (pasek adresu nie zmienia wielkości świata).
     lockScale(value = true) {
       locked = Boolean(value);
     },
+    // Odbiorca nowego układu po zmianie rozmiaru; zwraca funkcję odłączenia.
     onResize(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
