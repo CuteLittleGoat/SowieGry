@@ -197,6 +197,7 @@ export const FRIEND_GENITIVE = Object.freeze({
 
 // Wspólne dla pięciu kózek z tablicy zamówień.
 const GOAT_LIKED = Object.freeze(["kategoria:warzywo", "sadzonka:koziLisc"]);
+// Nagrody kózki za progi 2 / 4 / 6 / 8 / 10 kwiatków (za 10 — wyjątkowa ozdoba `bell`).
 const GOAT_REWARDS = (bell) =>
   Object.freeze({
     2: Object.freeze({ kind: "list", items: Object.freeze({ "nawoz:jakosc": 2 }) }),

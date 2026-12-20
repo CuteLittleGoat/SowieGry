@@ -6,7 +6,7 @@
 import { AREA_IDS, FEATURES, PESTS, SAVE_VERSION, START, calendarOf } from "./config.js";
 import { DECOR, DECOR_SLOTS } from "./data/items.js";
 import { LAUNDRY_LEVELS } from "./data/laundry.js";
-import { PLANTS, isAnimal, plantById, seedKey } from "./data/plants.js";
+import { isAnimal, plantById, seedKey } from "./data/plants.js";
 import { UPGRADE_IDS, maxLevel } from "./data/upgrades.js";
 import { slotIndex, syncAreas, tilesOf } from "./sim/areas.js";
 import { deliver } from "./sim/bag.js";
@@ -22,6 +22,7 @@ import { rank } from "./sim/economy.js";
 import { normalizeTree } from "./sim/tree.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
 
+// Liczba całkowita ≥ 0 z dowolnej wartości i sprawdzenie, czy wartość to zwykły obiekt.
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 // Prośba przyjaciela z zapisu (etap 3, P4a): osoba, rzecz, liczba, nagroda, termin — inaczej bez prośby.
@@ -33,6 +34,7 @@ const validRequest = (request) =>
   [request.count, request.reward, request.hearts, request.petals, request.day, request.until].every(
     (value) => Number.isFinite(value) && value >= 0,
   );
+// Lista napisów bez powtórzeń (inne wartości odpadają).
 const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 
 /** Losowe ziarno nowego zapisu („f-” + 5 znaków) — pogoda i ceny tej farmy. */
@@ -41,6 +43,7 @@ export function newSeed(random = Math.random) {
   return `f-${Array.from({ length: 5 }, () => letters[Math.floor(random() * letters.length)]).join("")}`;
 }
 
+// Poziomy rozbudowy nowej farmy (wszystkie 0) i puste statystyki.
 const emptyLevels = () => Object.fromEntries(UPGRADE_IDS.map((id) => [id, 0]));
 const emptyStats = () => ({
   harvested: 0,
@@ -131,6 +134,7 @@ export function defaultState(seed = newSeed()) {
   return state;
 }
 
+// Kafelek z zapisu: znany rodzaj podłoża, liczniki jako liczby ≥ 0, roślina i przedmiot tylko jako napis.
 function normalizeTile(tile, kinds) {
   const value = isObject(tile) ? { ...tile } : {};
   if (!kinds.includes(value.t)) value.t = kinds[0];
@@ -145,6 +149,7 @@ function normalizeTile(tile, kinds) {
   return value;
 }
 
+// Przedmioty z zapisu: tylko dodatnie liczby całkowite (zera i błędne wartości odpadają).
 function normalizeItems(items) {
   const result = {};
   for (const [key, value] of Object.entries(isObject(items) ? items : {})) {
@@ -386,6 +391,3 @@ export function newerOf(local, remote) {
   if (remote.day !== local.day) return remote.day > local.day ? "remote" : "local";
   return (remote.savedAt || 0) > (local.savedAt || 0) ? "remote" : "local";
 }
-
-/** Liczba roślin w katalogu (do opisów i testów). */
-export const PLANT_COUNT = PLANTS.length;

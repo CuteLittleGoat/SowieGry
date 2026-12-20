@@ -368,6 +368,7 @@ export const DIALOGUES = Object.freeze({
 // po progu 2 / 4 / 6 kwiatków. `text` — treść listu (bez liczby rzeczy — „W kopercie: …” pisze karta), `gain` — co od
 // dziś działa (zniżka, lepsza cena, prośby). Podpis — krótkie imię osoby. Bez emoji, bez niespodzianek.
 const REQUESTS_GAIN = "Od dziś: prośby przyjaciół na tablicy ogłoszeń w Sowiogrodzie (najwyżej jedna na tydzień).";
+// Trzy listy osoby za 2, 4 i 6 kwiatków (za 4 — czasem z „Od dziś: …”, za 6 — prośby na tablicy).
 const letters = (two, four, six, fourGain = null) =>
   Object.freeze({
     2: Object.freeze({ text: two }),
@@ -446,6 +447,7 @@ const BASE_LETTERS = Object.freeze({
 
 // Listy za 8 kwiatków (etap P4b): odwiedziny na farmie raz w tygodniu — co gość robi (`gain` — „Od dziś: …”).
 const visitGain = (name, what) => `Od dziś: ${name} co tydzień odwiedza Twoją farmę i ${what}.`;
+// List kózki za 8 kwiatków: co tydzień wyskubuje trawę (4 nowe grządki).
 const GOAT_VISIT = (text, name) =>
   Object.freeze({ text, gain: visitGain(name, "wyskubuje trawę na polu — 4 nowe grządki") });
 const EIGHT_LETTERS = Object.freeze({
@@ -542,6 +544,7 @@ const TEN_LETTERS = Object.freeze({
 // 6 (odłożona ozdoba z kramu — co i gdzie stoi, dopisuje karta listu) i 8 kwiatków (wizyty „na dodatek”); od P5c-2
 // za 10 kwiatków — wyjątkowa ozdoba (`UNIQUE_DECOR` w data/friends.js).
 const kramGain = (genitive, what) => `Od dziś: 10% taniej na kramie ${genitive} (${what}).`;
+// „Od dziś” w liście gościa za 8 kwiatków: dodatkowe dni na Placu wędrowców.
 const oftenGain = (name) =>
   `Od dziś: ${name} czasem wpada na Plac wędrowców na dodatkowy dzień — wypatruj w Poranku i w kalendarzu.`;
 const VISITOR_LETTERS = Object.freeze({

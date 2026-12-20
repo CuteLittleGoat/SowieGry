@@ -1,7 +1,7 @@
 // Sowia Farma — katalog roślin (Analiza 8, rozdz. 8.3–8.6 i 14): 53 rośliny na start w sześciu miejscach uprawy,
 // rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
 // Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (R3 — 11 roślin wiosny i zimy, R4 — 10 roślin lata
-// i jesieni, R5 — 6 roślin szklarni, palmiarni i domu, R6 — 8 roślin niezwykłych).
+// i jesieni, R5 — 6 roślin szklarni, palmiarni i domu, R6 — 12 roślin niezwykłych i fantazyjnych).
 // Etap 4 (Z1, Analiza 11): 5 roślin-zwierzątek z Zagrody (4 w Zagrodzie, Kaczeńczyk w akwarium-stawie) na końcu listy.
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
@@ -40,6 +40,7 @@ import { SEASONS } from "../config.js";
 
 const ALL = SEASONS;
 
+// Zamrożony wpis rośliny z domyślnymi polami (pory roku: pole i ogród — podane, inne miejsca — cały rok).
 function plant(id, name, place, options) {
   return Object.freeze({
     id,
@@ -67,6 +68,7 @@ function plant(id, name, place, options) {
   });
 }
 
+// Skróty kategorii: warzywo (pole), kwiat (ogród), egzotyczna, ozdobna (dom).
 const veg = (id, name, seasons, options) =>
   plant(id, name, "pole", { category: "warzywo", ...options, seasons: Object.freeze(seasons) });
 const flower = (id, name, seasons, options) =>
@@ -1101,10 +1103,10 @@ export function profitPerDay(entry) {
   return (entry.sell * entry.yield - entry.seed) / entry.days;
 }
 
-/** Sprawdzenie katalogu: zwraca listę błędów (pusta — wszystko w porządku). */
 /** Rodzaje roślin niezwykłych (pole `magic.kind`, etap R6). */
 export const MAGIC_KINDS = Object.freeze(["glow", "sparkle", "puch", "deszcz"]);
 
+/** Sprawdzenie katalogu: zwraca listę błędów (pusta — wszystko w porządku). */
 export function validatePlants(list = PLANTS) {
   const errors = [];
   const ids = new Set();

@@ -83,7 +83,6 @@ export const SHOPS = Object.freeze({
     greetings: Object.freeze([]),
   },
 });
-export const SHOP_IDS = Object.freeze(Object.keys(SHOPS));
 
 // Klientki i klienci zamówień: mieszkańcy i kózki znane z innych gier (Sprężynka, Tarcza, Magnes, Turbo, Podwajaczka).
 export const CUSTOMERS = Object.freeze([

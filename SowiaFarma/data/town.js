@@ -32,6 +32,7 @@ export const PORT_X = PLAZA.x + PLAZA.w;
 // Gość stoi na bruku po prawej stronie swojego wozu (kafelek zajęty jak u mieszkańców; rząd 6 zostaje wolną drogą).
 export const VISITOR_SPOT = Object.freeze([PLAZA.x + PLAZA.w - 1, 5]);
 
+// Budynek sklepu na ulicy: 4 × 5 kafelków od kolumny `x`, drzwi w dolnym rzędzie.
 const shop = (id, x, name, doorX = x + 2) =>
   Object.freeze({ id, shop: id, name, x, y: 0, w: 4, h: 5, door: Object.freeze([doorX, 4]) });
 

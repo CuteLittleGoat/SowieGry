@@ -19,6 +19,7 @@ export const BRANCHES = Object.freeze({
 });
 export const BRANCH_IDS = Object.freeze(Object.keys(BRANCHES));
 
+// Pąk drzewka (gałąź, nazwa, opis, koszt w listkach, efekt; `extra` — wymagany pąk albo przyjaciel).
 const bud = (id, branch, name, text, cost, effect, extra = {}) =>
   Object.freeze({
     id,

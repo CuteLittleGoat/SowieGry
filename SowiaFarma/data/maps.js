@@ -139,4 +139,5 @@ export function objectAt(scene, x, y, levels = {}, owned = []) {
   );
 }
 
+// Czy na kafelku (x, y) sceny stoi drzewo.
 export const isTree = (scene, x, y) => scene.trees.some(([tx, ty]) => tx === x && ty === y);

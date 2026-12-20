@@ -4,7 +4,6 @@
 
 export const GAME_ID = "farma";
 export const SAVE_VERSION = 1;
-export const GAME_NAME = "Sowia Farma";
 
 // Kalendarz (rozdz. 5.5): 4 pory roku po 28 dni, rok = 112 dni gry. Dzień 1 = 1. dzień wiosny. Uwaga użytkownika
 // z 2026-12-02: „Pora roku mają 2x dłużej.” (wcześniej po 14 dni, rok = 56 dni).
@@ -176,7 +175,6 @@ export const STACK = 99;
 export const BAG_SIZES = Object.freeze([12, 18, 24, 36]);
 export const CHEST_SIZES = Object.freeze([36, 72]);
 export const BAG_WARN_FREE = 2;
-export const BAR_SIZES = Object.freeze([6, 8]);
 
 // Przytulność domu (rozdz. 8.6): etapy roślin domowych + ozdoby; progi dają drobne nagrody (etap F8).
 export const COZY_THRESHOLDS = Object.freeze([10, 25, 45, 70]);
@@ -267,6 +265,7 @@ export const REASONS = Object.freeze({
   "bez-zadania": "Do tego zadania to się nie przyda.",
 });
 
+// Tekst dla gracza do kodu powodu odmowy akcji (nieznany — „Nie da się.”).
 export const reasonText = (code) => REASONS[code] || "Nie da się.";
 
 /** Polska liczba mnoga: 1 → forms[0], 2–4 (bez 12–14) → forms[1], inaczej forms[2]. */

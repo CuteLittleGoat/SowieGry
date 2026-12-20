@@ -1715,7 +1715,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ✅ 2026-12-20 |
 | A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ✅ 2026-12-20 |
 | A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ✅ 2026-12-20 |
-| A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ⏳            |
+| A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ✅ 2026-12-20 |
 | A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ⏳            |
 | A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ⏳            |
 | A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ⏳            |
@@ -1808,6 +1808,16 @@ Wyniki części:
   `BLOCK_INFO`, `GOAL_VERBS`, `EGG_FORMS`, `FOG_FORMS`, `COMBO_WORDS`, `goalHints`, `TIMING`, `shapePath`) zostają —
   są opisane w dokumentacji. Dokumentacja: dopisane `formatPl` i `createOwlDirector`, link „Menu” do Dziupli. README:
   grę otwiera się z Sowiej Dziupli, **Menu** na mapie wraca do Dziupli, „Komentarze sowy” są w dawnym menu.
+- **A1h (2026-12-20):** Sowia Farma — `config.js`, `state.js` i 15 plików `data/`. Pliki miały już komentarze na
+  początku i przy prawie wszystkich funkcjach; dopisane ok. 20 przy pomocniczych funkcjach (listy i nagrody
+  przyjaciół, katalog broni, wpisy roślin, przepisów, sklepów i pąków, normalizacja kafelków i przedmiotów z zapisu).
+  Nieaktualne komentarze poprawione: liczba roślin niezwykłych w nagłówku katalogu (R6 — 12, nie 8), klasy Sówki
+  w katalogu kopalni (trzy podstawowe i trzy premium, nie „trzy klasy”), samouczek z podpowiedziami jest gotowy
+  (`sim/tutorial.js`, nie „etap F8” na przyszłość), opis sprawdzenia katalogu roślin stał nad złą stałą. Martwy kod
+  (nikt go nie czytał — sprawdzone w całym repozytorium): `GAME_NAME`, `BAR_SIZES` (szerokość paska liczy
+  `ui/toolbar.js` z ulepszenia „Szeroki pasek”), `TOOL_LEVELS`, `PLANT_COUNT`, `ROCK_IDS`, `POTION_IDS`, `SPARK_IDS`,
+  `SHOP_IDS`, `SLOT_AREAS` i dwa nieużywane już importy. Dokumentacja: dopisane `AREA_IDS`, `newSeed`, `EVENT_IDS`,
+  usunięte opisy martwych stałych. Zostaje `BIRTHDAY_LINE` — decyzja niżej.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1841,6 +1851,11 @@ Wyniki części:
   wędrówki) i 🎉 przy „Nowy rekord!” trybu bez końca (`SowieTrojki/main.js`). Serduszka ♥ rysowane na płótnie przy
   Sówce i pisklęciu oraz gwiazdki ★ / ☆ to znaki pisma. Rekomendacja: przy 6.12 — 📶 i 🎉 usunąć z tekstu (napis
   wystarczy) albo zastąpić małą rysowaną ikonką.
+- (A1h) W Sowiej Farmie jest gotowy dymek urodzinowy „Pamiętałaś o moich urodzinach!” (`BIRTHDAY_LINE`
+  w `SowiaFarma/data/friends.js`, opisany jako „dymek przed reakcją na prezent”), ale gra go nigdzie nie pokazuje:
+  w urodziny przyjaciel odpowiada zwykłym zdaniem o prezencie, a pod spodem jest tylko „— podwójnie, bo urodziny!”.
+  Rekomendacja: w urodziny pokazać ten dymek przed zdaniem o prezencie (mała zmiana tekstu w oknie prezentu, z testem).
+  Druga możliwość — usunąć stałą. Do czasu decyzji stała zostaje bez zmian.
 
 **Poprawione błędy (osobne commity z testem):**
 

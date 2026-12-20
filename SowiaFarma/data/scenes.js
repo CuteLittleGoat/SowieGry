@@ -20,7 +20,6 @@
 //   a w pralni — drzwi na ulicy Sowiogrodu (`exitTo: "miasto"` — wyjście prowadzi na ulicę, nie na farmę);
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
-import { AREAS } from "../config.js";
 import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_LENGTHS, ROBOTS } from "./laundry.js";
 import { LAUNDRY } from "./town.js";
 import { DOM_NAMES, DOM_SLOTS, SZKLARNIA_SIZES } from "./upgrades.js";
@@ -322,6 +321,3 @@ export function sceneFor(kind, state) {
   }
   return scene;
 }
-
-// Miejsca nazwane w zapisie pochodzą z AREAS (config.js) — sprawdzenie spójności dla testów.
-export const SLOT_AREAS = Object.freeze(["dom", "palmiarnia", "staw"].filter((id) => AREAS[id]));

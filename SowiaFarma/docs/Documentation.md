@@ -218,12 +218,12 @@ Elementy (`<main class="farma" data-farma>`):
 
 ## 4. Stałe (`config.js`)
 
-- `GAME_ID = "farma"`, `SAVE_VERSION = 1`, `GAME_NAME = "Sowia Farma"`.
+- `GAME_ID = "farma"`, `SAVE_VERSION = 1` (nazwa gry „Sowia Farma” jest w `index.html` i w rejestrze gier).
 - Kalendarz: `SEASONS = ["wiosna","lato","jesien","zima"]` (`SEASON_NAMES` z wielkiej litery), `SEASON_DAYS = 14`,
   `YEAR_DAYS = 56`. `seasonOf(day)` = `SEASONS[floor((day−1)/14) mod 4]`; `calendarOf(day)` → `{ season, seasonDay
 (1–14), year (1, 2, …) }`. Festyn: `FESTIVAL_DAY = 10` (dzień pory roku), nazwy `FESTIVALS` (Święto Kwiatów, Festyn
   Humbaka, Festyn Dyni, Zimowy Jarmark) — sam festyn w F8, dziś tylko ładna pogoda.
-- `AREAS` — miejsca uprawy:
+- `AREAS` — miejsca uprawy (`AREA_IDS` — ich identyfikatory w tej kolejności):
 
 | Id           | kind  | accepts (pole `place` rośliny) | seasonal | rain | sprinklers | pests        | hoe | waterDays | inne         |
 | ------------ | ----- | ------------------------------ | -------- | ---- | ---------- | ------------ | --- | --------- | ------------ |
@@ -239,7 +239,7 @@ Elementy (`<main class="farma" data-farma>`):
 - `WATERING_WEATHER = ["deszcz","burza","snieg"]`.
 - `PESTS`: `pigeonsPerDay 3`, `pigeonDamage 2`, `boarDamage 2`, `pigeonsFromDay 3`, `firstBoarsIn 9`, `featherChance
 0.3`, `truffleChance 0.25`.
-- Plecak: `STACK 99`, `BAG_SIZES [12,18,24,36]`, `CHEST_SIZES [36,72]`, `BAG_WARN_FREE 2`, `BAR_SIZES [6,8]`.
+- Plecak: `STACK 99`, `BAG_SIZES [12,18,24,36]`, `CHEST_SIZES [36,72]`, `BAG_WARN_FREE 2`.
 - `COZY_THRESHOLDS [10,25,45,70]`, `RANK_HEARTS [0,3,8,15,25,40]` (ranga 0–5), `ORDERS_ON_BOARD [2,3,3,3,4,4]`.
 - `PRICES`: `hit 1.5`, `swing 0.1`, `rainbow 1.2`, `florist 1.2`, `order 1.6`. `NO_TRAP {money 10, seeds 5}`.
 - `START`: 50 Dziupaków, prezent `{"nasiona:rzodkiewka": 15}`, Monstera na `parapet-1`.
@@ -436,7 +436,7 @@ Od P4b-2c (rozdz. 9za): warunek odblokowania `{ friend: "<id>" }` (roślina od p
   „Nasiona: Rzodkiewka”, „Sadzonka: Pilea”, „Marchew ★★”, „Kwiat: Storczyk”). `isCrop(key)` — tylko `plon:`.
 - Narzędzia `TOOLS` (konewka, motyka, sierp, worek, huhu) z nazwami poziomów 0–4 (np. „Konewka”, „Miedziana konewka”, …,
   „Tęczowa konewka”; „Hu-hu!”, „Głośne hu-hu”, „Gromkie hu-hu”, „Wielkie hu-hu”, „Tęczowe hu-hu”), `TOOL_IDS`,
-  `TOOL_LEVELS = 5`, `LEVEL_COLORS = ["#c9c3d3","#d9824b","#c9d3e0","#f4c542","rainbow"]`.
+  `LEVEL_COLORS = ["#c9c3d3","#d9824b","#c9d3e0","#f4c542","rainbow"]`.
 - `TOOL_AREA` (szer. × wys.): 1×1, 3×1, 3×3, 5×3, 5×5; `toolArea(level, x, y)` → lista `[x, y]`, środek pierwszy, dalej
   wierszami. `CAN_CAPACITY = [10, 20, 35, 50, Infinity]`, `HUHU_RANGE = [0, 2, 3, 4, Infinity]`, `SICKLE_DOUBLE = [0, 0,
 0, 0.05, 0.1]`.
@@ -639,7 +639,9 @@ Kafelek (siatka i miejsce nazwane): `t` (trawa, kamien, pien, grzadka, stol, slo
 (nocy wilgoci), `fert`, `boost`, `dry` (noce wzrostu bez wody — jakość), `sown` (dzień siewu), `obj` (urządzenie);
 miejsce nazwane ma też `id` (np. `parapet-1`).
 
-- `defaultState(seed)`: jak wyżej, `syncAreas`, Monstera (`age 4`) na `parapet-1`, `morning(state, {first: true})` →
+- `newSeed(random = Math.random)` — ziarno nowej farmy: „f-” + 5 znaków z `abcdefghijkmnpqrstuvwxyz23456789` (pogoda
+  i ceny tej farmy).
+- `defaultState(seed = newSeed())`: jak wyżej, `syncAreas`, Monstera (`age 4`) na `parapet-1`, `morning(state, {first: true})` →
   `report` (list nr 1, pogoda, zamówienia; bez listy odblokowanych roślin).
 - `loadState(input)` (obiekt albo JSON): zły zapis albo brak `seed` → nowa farma; liczby `max(0, floor)`, poziomy
   w granicach `maxLevel`, `day ≥ 1`, pogoda z poprawnych identyfikatorów (brak prognozy → `forecast` z historii),
@@ -1678,7 +1680,7 @@ max(0, level − 5)))`, w Trybie Przytulnym × 0,75. `foeDamage(kind, level, {co
   (0 dla złotej ćmy); Tryb Przytulny — `max(1, floor(d / 2))`.
 - `BOSS = { name: "Ćma Księżycowa", hp: 40, damage: 2, every: 5, chance: 0.4, pity: 2, phases: [0.66, 0.33], summon:
 {3–5}, variants: ["Ćma Księżycowa", "Ćma Słoneczna", "Ćma Tęczowa", "Ćma Gwiezdna"] }`.
-- `EVENT_FROM = 3`, `EVENT_CHANCE = 1/3`, `EVENTS` (`weight`; `spark` — po wydarzeniu Iskierka): `boss` (0, iskierka),
+- `EVENT_FROM = 3`, `EVENT_CHANCE = 1/3`, `EVENTS` (`EVENT_IDS` — ich identyfikatory; `weight`; `spark` — po wydarzeniu Iskierka): `boss` (0, iskierka),
   `kozka` „Obroń kózkę przed pająkami” (20, `seconds: 45`), `komnata` „Kryształowa komnata” (10, iskierka), `kupiec`
   „Wędrowny kupiec — Kret Wiesław” (10), `zrodelko` „Źródełko” (10, iskierka), `golab` „Zgubiony gołąb pocztowy” (8),
   `zagadka` „Skrzynia-zagadka” (10), `zlota-cma` „Złota ćma” (6), `grzybowy-deszcz` „Grzybowy deszcz” (12, tylko strefa
@@ -3763,7 +3765,8 @@ quality: 1, order: 1, festival: 3 }`, `BIRTHDAY_MULTIPLIER = 2`, `GIFT_KINDS = [
 "krysztal", "grzyb", "pylek", "las", "ziele", "zamek", "trufla", "piorko"]` (pierwsza część klucza przedmiotu; **nie**
 nasiona, nawozy, zraszacze, strachy, narzędzia; furtka: w etapie 4 dojdą `danie` i `zagroda`, w P5 — `miod`),
 `UNIVERSAL = { liked: ["trufla"], disliked: ["piorko"] }` (gołębie piórko; od P5b-1 `liked` + `"miod"`), `GOATS_ON_STREET = 2`,
-`BIRTHDAY_LINE = "Pamiętałaś o moich urodzinach!"`, `REWARD_TEXT` (`list` „List z podziękowaniem i prezentem”,
+`BIRTHDAY_LINE = "Pamiętałaś o moich urodzinach!"` (tekst gotowy, gra go jeszcze nie wyświetla — decyzja właściciela,
+`Analizy/STAN_PRAC.md`, A1h), `REWARD_TEXT` (`list` „List z podziękowaniem i prezentem”,
 `znizka` „Zniżka 10% w sklepie”, `prosby` „Prośby przyjaciół na tablicy ogłoszeń”, `odwiedziny` „Odwiedziny na farmie
 raz w tygodniu”), `UNIQUE_REWARDS` (`kozka-pomocnica` „Kózka-pomocnica na farmie”, `rejs` „Rejs po zatoce i Kokosowa
 palemka”, `zlota-konewka` „Złota konewka-ozdoba”, `wozek` „Wózek dostawczy Bartka”, `krysztalowy-kwiat` „Kryształowy
@@ -7231,7 +7234,7 @@ Pięć roślin dopisanych na końcu `PLANTS` (identyfikatory są na zawsze) pomo
 - `validatePlants`: miejsce `zagroda` jest znane; roślinka-zwierzątko musi mieć `regrow`, niepusty `product`,
   `noSurprise`, nie może być w `SURPRISES` ani mieć `from`, a odblokowanie musi być `pen`; zwykła roślina z
   `place: "zagroda"` to błąd („w Zagrodzie rosną tylko roślinki-zwierzątka”). `"pen"` jest na liście znanych warunków.
-- Katalog ma teraz **101 roślin** (`PLANT_COUNT`): Zielnik liczy roślinki jak inne gatunki (progi 30 / 60 / 90 bez
+- Katalog ma teraz **101 roślin** (`PLANTS.length`): Zielnik liczy roślinki jak inne gatunki (progi 30 / 60 / 90 bez
   zmian).
 
 ### 9zx.4. Przedmioty, plecak i ceny (`data/items.js`, `sim/bag.js`, `sim/economy.js`)

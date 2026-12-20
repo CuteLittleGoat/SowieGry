@@ -104,6 +104,7 @@ export const RECIPE_GROUPS = Object.freeze({
 // za progi, także „z zaległością”: kto ma już 4 kwiatki, dostaje list pierwszego ranka ze stojącą Zagrodą).
 export const FAMILY_FLOWERS = 4;
 
+// Zamrożony przepis: składniki, skąd przepis (`from`), cena dania, efekty, piec, Zagroda.
 const recipe = (id, name, group, items, from, price, effects, options = {}) =>
   Object.freeze({
     id,
@@ -117,6 +118,7 @@ const recipe = (id, name, group, items, from, price, effects, options = {}) =>
     zagroda: Boolean(options.zagroda),
   });
 
+// Skąd przepis: od startu, ze sklepu (cena), z kramu gościa, od kózki za 4 kwiatki; wymaga pieca albo Zagrody.
 const start = { start: true };
 const kozy = (price) => ({ shop: "kozy", price });
 const flora = (price) => ({ shop: "kwiaciarnia", price });

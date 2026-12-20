@@ -1,9 +1,9 @@
 // Sowia Farma — listy i pocztówki Wujka Romana (humbaka — decyzja z 2026-12-01; Analiza 8, rozdz. 4 i 13.7): samouczek
-// w listach (pierwsze dni) i pocztówki z podróży dookoła świata z prezentem (rzadkie nasiono). List przychodzi rano dnia `day` (karta „Poranek”), każdy tylko
-// raz (`state.tutorial.letters`). `gift` — przedmioty do plecaka (gdy plecak pełny — do skrzyni w domu, nic nie ginie).
-// `when(state)` (opcjonalnie) — list przychodzi dopiero rano, gdy warunek jest spełniony (Analiza 12, R1: list od
-// Puchacza Bartka, gdy pole doszło do 14 × 10).
-// Pełny samouczek z podpowiedziami na ekranie — etap F8.
+// w listach (pierwsze dni) i pocztówki z podróży dookoła świata z prezentem (rzadkie nasiono). List przychodzi rano
+// dnia `day` (karta „Poranek”), każdy tylko raz (`state.tutorial.letters`). `gift` — przedmioty do plecaka (gdy plecak
+// pełny — do skrzyni w domu, nic nie ginie). `when(state)` (opcjonalnie) — list przychodzi dopiero rano, gdy warunek
+// jest spełniony (Analiza 12, R1: list od Puchacza Bartka, gdy pole doszło do 14 × 10).
+// Zadania samouczka z podpowiedziami na ekranie (etap F8) są w sim/tutorial.js.
 // `notebook: true` (etap 4, KU2) — list z Zeszytem z przepisami: sim/day.js dopisuje Sówce przepisy na start
 // (`grantNotebook` z sim/kitchen.js).
 import { RANK_HEARTS } from "../config.js";
@@ -120,4 +120,5 @@ export const LETTERS = Object.freeze([
   },
 ]);
 
+// List po identyfikatorze (nieznany — null).
 export const letterById = (id) => LETTERS.find((letter) => letter.id === id) || null;

@@ -9,7 +9,6 @@ import { plantById } from "./plants.js";
 import { STAPLES, recipeById } from "./recipes.js";
 
 // Poziomy narzędzi (rozdz. 13.1): zwykłe → miedziane → srebrne → złote → tęczowe. Kolor paska poziomu na ikonie.
-export const TOOL_LEVELS = 5;
 export const LEVEL_COLORS = Object.freeze(["#c9c3d3", "#d9824b", "#c9d3e0", "#f4c542", "rainbow"]);
 
 export const TOOLS = Object.freeze({

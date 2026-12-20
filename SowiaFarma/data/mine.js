@@ -1,7 +1,7 @@
 // Sowia Farma — katalog kopalni (Analiza 9, etap 2 — walka; etap K1): strefy co 10 poziomów, kamienie i rudy, ćmy,
-// pająki i boss Ćma Księżycowa, wydarzenia na poziomach, trzy klasy Sówki, ekwipunek ze Skrzyni górniczej (Kuźnia,
-// skrzynie bossa, Sowi Butik), mikstury na pasie i „Iskierki wyprawy” (wzmocnienia na jedną wyprawę — tryb w stylu gier
-// rogue-lite, rozdz. 3.6). Zdrowie i obrażenia liczone w POŁÓWKACH serduszka (liczby całkowite: 2 = jedno serduszko).
+// pająki i boss Ćma Księżycowa, wydarzenia na poziomach, klasy Sówki (trzy podstawowe, od 2026-12-03 też trzy
+// premium), ekwipunek ze Skrzyni górniczej (Kuźnia, skrzynie bossa, Sowi Butik), mikstury na pasie i „Iskierki
+// wyprawy” (wzmocnienia na jedną wyprawę — tryb w stylu gier rogue-lite, rozdz. 3.6). Zdrowie i obrażenia liczone w POŁÓWKACH serduszka (liczby całkowite: 2 = jedno serduszko).
 // Identyfikatory są na zawsze (zapis gry) — nowe tylko dopisujemy. Liczby — „na start”, do strojenia symulatorem.
 
 // Kopalnia otwiera się listem Wujka Romana po pierwszej porze roku (dzień 29) albo od Rangi 2 — co pierwsze (rozdz. 3.1).
@@ -199,7 +199,6 @@ export const ROCKS = Object.freeze({
   kufer: Object.freeze({ name: "Stary kufer", hits: 3, pick: 1, drop: "zamek:kielich", place: "lochy" }),
   zbroja: Object.freeze({ name: "Stara zbroja", hits: 4, pick: 1, drop: "zamek:herb", place: "lochy" }),
 });
-export const ROCK_IDS = Object.freeze(Object.keys(ROCKS));
 
 // Zwykły kamień i skrzynki (rozdz. 7.4): bryłki Dziupaków (niewiele — kopalnia nie zastępuje farmy), skamieniałości
 // (do gabloty — każda raz; powtórka zamienia się w kryształ) i nasiona roślin z kopalni (gdy roślina jest już
@@ -697,6 +696,8 @@ const TIER_ORES = Object.freeze(["", "ruda:miedz", "ruda:srebro", "ruda:zloto", 
 const TIER_PRICE = Object.freeze([0, 300, 900, 2500, 6000]);
 const TIER_ORE_COUNT = Object.freeze([0, 5, 8, 10, 12]);
 
+// Katalog broni: sześć broni startowych (każda klasa ma co najmniej jedną) i z Kuźni miecze, różdżki i bicze
+// w czterech gatunkach (miedziany → tęczowy: moc gatunek + 1, cena w Dziupakach i ruda).
 function weapons() {
   const result = {
     "bron:patyk": { slot: "bron", kind: "miecz", name: "Patyk z gałęzi", classes: WP, power: 1, range: 1, start: true },
@@ -996,7 +997,6 @@ export const POTIONS = Object.freeze({
   "mikstura:serduszek": Object.freeze({ name: "Mikstura serduszek", heal: 4, premium: true }),
   "mikstura:wielka": Object.freeze({ name: "Wielka mikstura", heal: Infinity, premium: true }),
 });
-export const POTION_IDS = Object.freeze(Object.keys(POTIONS));
 
 // Wygląd z Sowiego Butiku (etap K8, Analiza 9 rozdz. 7.3 — „tylko wygląd”): jednorazowy zakup, odbierany z dziennika
 // `kupione` Sowiego Banku (`butik` — identyfikator rzeczy w shared/meta/wypluffki.js), zakładany i zdejmowany
@@ -1070,7 +1070,6 @@ export const SPARKS = Object.freeze({
   armata: Object.freeze({ name: "Większa armatka", text: "Armatka strzela o 1 kafelek dalej.", classes: R }),
   ulewa: Object.freeze({ name: "Ulewa", text: "Deszczyk usypia o 2 sekundy dłużej.", classes: O }),
 });
-export const SPARK_IDS = Object.freeze(Object.keys(SPARKS));
 
 // Wynik zwykłej skrzynki na poziomie (rozdz. 7.4): szansa na poziom (× mnożnik klasy), 2–4 rudy strefy, czasem
 // kryształ albo sakiewka Dziupaków.
