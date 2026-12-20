@@ -133,6 +133,11 @@ export const HISTORY_KINDS = Object.freeze({
   zakup: "Zakup",
 });
 
+// Dopisek pod działami zakładki „Dziupla”: ozdoby za granie i za piórka są w Dekoratorze (od etapu D4; dawniej
+// „(wkrótce)” — poprawka z audytu A1d, 2026-12-20).
+export const DZIUPLA_TAB_NOTE =
+  "Ozdoby za granie i za piórka wybierzesz w Dekoratorze Dziupli (przycisk „Dekoruj” na dolnym pasku).";
+
 /** Czas do końca oferty dnia (północ UTC — dzień jak w zadaniach dnia Akademii) jako „GG:MM:SS”. */
 export function offerCountdown(nowMs = Date.now()) {
   const day = 86_400_000;
@@ -724,10 +729,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
           </section>`;
       })
       .join("");
-    const note =
-      state.tab === "dziupla"
-        ? `<p class="dz-shop-note">Ozdoby za granie i za piórka wybierzesz w Dekoratorze Dziupli (wkrótce).</p>`
-        : "";
+    const note = state.tab === "dziupla" ? `<p class="dz-shop-note">${DZIUPLA_TAB_NOTE}</p>` : "";
     return html + note || `<p class="dz-shop-empty">Tu nic nie ma w tej walucie.</p>`;
   }
 

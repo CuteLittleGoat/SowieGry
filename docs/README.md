@@ -32,7 +32,9 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
    albo **Więcej → Sowi Butik**. Jeden sklep, dwie waluty: za piórka gatunki sów, stroje i dłuższe kózki (jak
    w zwykłym menu), za Wypluffki skórki Sówki, miejsca na półce i złote doniczki. Rzeczy z naklejką **Wkrótce** dojdą,
    gdy powstanie ich wygląd. Co dzień jedna rzecz jest tańsza o 20% (oferta dnia). Po zakupie za Wypluffki dostajesz
-   paragon i możesz od razu **Załóż teraz**. Gdy brakuje Wypluffków — „Może hu-hu na kozę?”. W zakładce **Wypluffki**:
+   paragon i możesz od razu **Załóż teraz**. Gdy brakuje Wypluffków — „Może hu-hu na kozę?”. Ozdoby za granie i za
+   piórka wybierasz w Dekoratorze (**Dekoruj** na dolnym pasku, punkt 8) — przypomina o tym dopisek w zakładce
+   **Dziupla**. W zakładce **Wypluffki**:
    Sowi Klub (VIP: Płotka → Śledź → Delfin → Humbak — tylko wygląd), wyciąg z konta i kolejka hu-hu. Na dole
    regulamin, kantor (nieczynny — „Sowa ma zasady”) i program VIP. Wszystko to tylko wygląd — w grach nic nie zmienia.
    Od 6 grudnia 2026 każda ikonka w Butiku jest rysowana w stylu Sowiego Świata (zamiast zwykłych emoji): stroje,

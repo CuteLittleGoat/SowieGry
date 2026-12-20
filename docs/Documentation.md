@@ -1009,8 +1009,9 @@ wallet(), bankOnline(), offerId(), purchase(id, trigger, { onDone }), wear(id), 
     `.dz-shop-offline`, **oferta dnia** `section.dz-offer[data-shop-offer]` („OFERTA DNIA −N%” — N = rabat kafelka,
     odliczanie `[data-offer-timer]` co 1 s; po północy nowa oferta i „Oferta przedłużona! (jak zawsze)”), zakładki
     `[data-shop-tab]` (`role="tab"`, `aria-selected`), filtr waluty `[data-shop-filter]` (`aria-pressed`), działy
-    z kafelkami (w zakładce Dziupla dopisek „Ozdoby za granie i za piórka wybierzesz w Dekoratorze Dziupli
-    (wkrótce).”), zakładka **Wypluffki**: karta VIP, „Doładuj Wypluffki”, „Wyciąg z konta” `[data-shop-history]`
+    z kafelkami (w zakładce Dziupla dopisek `DZIUPLA_TAB_NOTE`: „Ozdoby za granie i za piórka wybierzesz w Dekoratorze
+    Dziupli (przycisk „Dekoruj” na dolnym pasku).” — do 2026-12-20 omyłkowo „(wkrótce).”, choć Dekorator działa od D4),
+    zakładka **Wypluffki**: karta VIP, „Doładuj Wypluffki”, „Wyciąg z konta” `[data-shop-history]`
     (okno z `cloud.bank.history(30)`), kolejka hu-hu `[data-shop-queue]` („…— czeka na Koziego Admina”), „Na deser”:
     Sowie jajko-niespodzianka (399, szanse) i „Obejrzyj reklamę” za 0 — oba „Wkrótce” (W7); stopka: Regulamin
     (`REGULAMIN` z `doladuj.js`), Kantor (`KANTOR`), Program VIP (okno z `vipHtml`), „*Wypluffki nie są prawdziwe…”.

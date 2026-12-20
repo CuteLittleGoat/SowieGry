@@ -1787,6 +1787,10 @@ Wyniki części:
   wszystkich animacji przetwarzanych po niej — te przesuwały się w tej klatce za mało. Teraz każda animacja liczy swój
   czas osobno. Test: `tests/unit/engine.test.mjs` („koniec opóźnienia jednej animacji nie zmienia czasu klatki
   innych”). Gry nie używają dziś `createTweens`, więc w grach nic się nie zmienia.
+- (A1d) `shared/dziupla/butik.js`: w zakładce „Dziupla” Sowiego Butiku dopisek obiecywał Dekorator „(wkrótce)”, choć
+  działa od etapu D4. Teraz: „Ozdoby za granie i za piórka wybierzesz w Dekoratorze Dziupli (przycisk „Dekoruj” na
+  dolnym pasku).” (stała `DZIUPLA_TAB_NOTE`). Test: `tests/unit/dziupla.test.mjs` („dopisek w zakładce Dziupla
+  prowadzi do Dekoratora”). README Dziupli uzupełnione.
 
 ### 6.13. Bronie premium za Dziupaki — wstępna propozycja (2026-12-20)
 

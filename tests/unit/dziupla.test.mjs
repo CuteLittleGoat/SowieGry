@@ -486,3 +486,12 @@ test("Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez e
   const shopCard = owlTab.slice(owlTab.indexOf("function shopCard()"), owlTab.indexOf("// Potwierdzenie zakupu"));
   assert.doesNotMatch(shopCard, emoji);
 });
+
+// Dekorator Dziupli działa od etapu D4 — dopisek w Sowim Butiku nie może obiecywać go „wkrótce” (błąd z audytu A1d).
+test("Sowi Butik: dopisek w zakładce Dziupla prowadzi do Dekoratora („Dekoruj”), bez „wkrótce”", async () => {
+  const { DZIUPLA_TAB_NOTE } = await import("../../shared/dziupla/butik.js");
+  assert.equal(typeof DZIUPLA_TAB_NOTE, "string");
+  assert.match(DZIUPLA_TAB_NOTE, /Dekoratorze Dziupli/);
+  assert.match(DZIUPLA_TAB_NOTE, /„Dekoruj”/);
+  assert.doesNotMatch(DZIUPLA_TAB_NOTE, /wkrótce/i);
+});
