@@ -1,9 +1,9 @@
 # Analiza 13 — Sowia Farma: Las za farmą
 
-> Data: 2026-12-20 · Status: **propozycja do Twojej akceptacji** — nic jeszcze nie zmieniałem w grze; pytania
-> w rozdz. 8 · Gra: Sowia Farma · Polecenie: N13, punkt 8 („Po audycie kodu zrób nową analizę jak wykorzystać te
-> miejsce.”), `STAN_PRAC.md`, punkt 6.4 · Wcześniejsze analizy:
-> [Analiza 9](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md) (kopalnia i wyprawy, w tym Ciemny Las),
+> Data: 2026-12-20 · Status: **plan zatwierdzony** (2026-12-20: „Zgoda na rekomendacje” — decyzje w rozdz. 8,
+> `UWAGI_WLASCICIELA.md` — N15); w grze jeszcze nic nie zmieniałem · Gra: Sowia Farma · Polecenie: N13, punkt 8
+> („Po audycie kodu zrób nową analizę jak wykorzystać te miejsce.”), `STAN_PRAC.md`, punkt 6.4 · Wcześniejsze
+> analizy: [Analiza 9](ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md) (kopalnia i wyprawy, w tym Ciemny Las),
 > [Analiza 12](ANALIZA_12_Farma_nowe_rosliny_i_rozbudowa.md).
 
 ---
@@ -235,7 +235,7 @@ i `README.md` (po polsku, dla gracza) → pełny `npm test` → `main`. Atlas gr
 
 Przed L3 i L5 — obrazek z rysunkami chochlików i ciem do Twojej akceptacji (jak broni w punkcie 6.13).
 
-## 8. Pytania do Ciebie (z moimi rekomendacjami)
+## 8. Pytania do Ciebie (z moimi rekomendacjami) — rozstrzygnięte 2026-12-20
 
 1. **Czy Las za farmą ma być spokojny, bez walki?** Rekomendacja: **tak** — walka zostaje na wyprawach, a Las jest
    na spokojny początek dnia.
@@ -250,5 +250,7 @@ Przed L3 i L5 — obrazek z rysunkami chochlików i ciem do Twojej akceptacji (j
 7. **Zabłąkana kózka raz na porę roku:** **tak** (rekomendacja) / nie.
 8. **Leśne przepisy w Kuchni (5):** **tak** (rekomendacja) / nie albo inne.
 
-Po Twojej odpowiedzi (albo „zgoda na rekomendacje”) zapiszę decyzje tutaj i w `UWAGI_WLASCICIELA.md`, a Las zrobię
-w kolejności zadań z `STAN_PRAC.md`, punkt 6.14. **Bez Twojego polecenia nic z tej analizy nie zaczynam.**
+**Twoja decyzja (2026-12-20): „Zgoda na rekomendacje”** — wszystkie osiem pytań rozstrzygniętych według
+rekomendacji (wytłuszczone odpowiedzi wyżej; w `UWAGI_WLASCICIELA.md` — N15). Las robię w kolejności zadań
+z `STAN_PRAC.md`, punkt 6.14 (czwarte zadanie, po kopii zapasowej, broniach premium i klasie premium), etap po
+etapie od L1.

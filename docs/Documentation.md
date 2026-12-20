@@ -2284,7 +2284,8 @@ Zostają:
 - `Analizy/ANALIZA_12_Farma_nowe_rosliny_i_rozbudowa.md` — nowe rośliny i rozbudowa pola i szklarni za zadaniem
   (R1–R7) — wdrożone.
 - `Analizy/ANALIZA_13_Farma_Las.md` (od 2026-12-20) — propozycja Lasu za farmą (spokojne miejsce bez walki: runo,
-  chochliki Pracu Pracu, Dziczy zakątek, Ćmia latarenka; etapy L1–L6) — czeka na decyzje właściciela (rozdz. 8).
+  chochliki Pracu Pracu, Dziczy zakątek, Ćmia latarenka; etapy L1–L6) — plan zatwierdzony przez właściciela
+  2026-12-20 (decyzje w rozdz. 8).
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
