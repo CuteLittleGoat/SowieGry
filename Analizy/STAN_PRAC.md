@@ -1,4 +1,4 @@
-# Stan prac — 2026-12-07
+# Stan prac — 2026-12-20
 
 Podsumowanie dla właściciela: co jest zrobione, co zostało, jakie są decyzje do podjęcia i na czym polegają problemy
 z testami automatycznymi. Szczegóły techniczne: `docs/Documentation.md`; uwagi z testów: `UWAGI_WLASCICIELA.md`;
@@ -62,6 +62,16 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 (sufit, za pierwszy dzwoneczek — rysunek w etapie D5, do tego czasu „Wkrótce”); w „Jak grać?” Farmy 10. karta
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
+
+**2026-12-20 — Audyt kodu A1 skończony** (Twoje polecenie N13: „Zgodnie z rekomendacją zrób audyt kodu.”).
+Przejrzałem wszystkie pliki — wspólne części, strony główne, siedem gier, panel admina, Laboratorium, skrypty, atlas
+i testy. Każdy plik ma na początku opis, do czego służy i z czym się łączy, a przy funkcjach są komentarze po polsku
+(ponad 1600 nowych). Usunąłem martwy kod i powtórzenia — tylko tam, gdzie wyszukiwanie i testy potwierdziły, że nic
+z nich nie korzysta. **Gry działają tak samo i nic nie zginęło z zapisu.** Przy okazji poprawione trzy błędy (z
+testami): animacje silnika, stary dopisek „(wkrótce)” w Butiku i Przytulność w Farmie (po Twojej decyzji — licznik
+w Przytulnym Gniazdku). Nowy test pilnuje, żeby każdy nowy plik też miał opis. Raport i sprawy do Twojej decyzji
+(głównie emoji do zamiany na rysowane ikonki w zadaniu 6.12): punkt 6.8. Dalej — według Twojej kolejności — analiza
+„Las za farmą” (punkt 6.4).
 
 **2026-12-15 — Twoje decyzje: co dalej** (odpowiedź na „A co jest jeszcze do zrobienia?”, w
 `UWAGI_WLASCICIELA.md` — N13). Kolejność: (1) **audyt kodu** (A1) — teraz, w nowym oknie rozmowy, bez zmian w działaniu
@@ -994,7 +1004,7 @@ Bez zmian w kodzie gier.
 | F7           | Sowia Farma — gołębie i dziki w stylu F3 (gruchanie, „Zzz”, trucht), pełna pogoda na ekranie (motyle, cienie chmur, rozbryzgi, błyskawica, mgła, liście, upał, tęcza, śnieg), rysowane ikony pogody                                                                                                                                                                                                                                                                                                                                               | ✅ 2026-12-01 — na `main`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | F8           | Sowia Farma — pory roku na farmie i ulicy, festyn raz na porę roku, zadania od Cioci Uli, ozdoby farmy z Gniazdka, dźwięk i 3 melodie, płynność (szkodniki z pamięci, ikony-obrazki), strojenie symulatorem — **pełny podgląd**                                                                                                                                                                                                                                                                                                                   | ✅ 2026-12-01 — na `main`; **dla Ciebie:** test F8 (`TESTY_NA_TELEFONIE.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | F9–F10       | Sowia Farma — zapis i karta w Dziupli (F9, po akceptacji podglądu i Twojej publikacji reguł), poprawki po testach (Analiza 8, rozdz. 19), z rzeczami za Wypluffki (W8)                                                                                                                                                                                                                                                                                                                                                                            | ⏳                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| A1           | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ⏳ w toku od 2026-12-15 (punkt 6.8)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| A1           | audyt wszystkich plików i komentarze w kodzie (Analiza 8, etap F11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ✅ 2026-12-20 (punkt 6.8, raport końcowy)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 **Dla Ciebie teraz:** reguły z portfelem są opublikowane (2026-11-29); testy D1, D2, SB1, SB3, SB2, SB5 w
 `TESTY_NA_TELEFONIE.md`.
@@ -1723,7 +1733,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ✅ 2026-12-20 |
-| A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                                                                                             | ⏳            |
+| A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                                                                                             | ✅ 2026-12-20 |
 
 Stan przed audytem (pomiar 2026-12-15): 302 pliki kodu poza `tests/` — 15 bez komentarza na początku, 3700 funkcji
 najwyższego poziomu, z tego 1351 bez komentarza; `tests/` — 127 plików, 10 bez komentarza na początku, 494 funkcje,
@@ -1879,6 +1889,40 @@ Wyniki części:
   w swoich plikach — każdy plik testu da się czytać osobno. Nieużywane: import `setVisibility` (`platform.spec.js`),
   `createOwlBody` (`chmury-przeszkody`), zmienna `info` (`farma-ozdoby`), `SIX` i `item` (`trojki-plansza`). Martwych
   testów nie ma: żaden nie jest pominięty (`skip`, `fixme`, `only`), wszystkie sprawdzają istniejący kod.
+- **A1p (2026-12-20):** główny `docs/Documentation.md` — zasady komentarzy w kodzie i opis narzędzia
+  `scripts/audyt-kodu.mjs`, aktualna lista plików sprawdzanych przez Prettier (była sprzed Trójek, Farmy i Admina),
+  opis nowego testu. Nowy test `tests/unit/komentarze.test.mjs` pilnuje, żeby każdy plik kodu w repozytorium (JS, CSS,
+  HTML, skrypty `.sh`) zaczynał się komentarzem — nowy plik bez opisu obleje `npm test`.
+
+**Raport końcowy audytu A1 (2026-12-20).**
+
+- **Zakres:** wszystkie pliki kodu w repozytorium — 432 pliki JS, CSS i HTML (do tego skrypt `.sh`), w 16 częściach
+  A1a–A1p. Każdy plik ma komentarz na początku (brakujące dopisane); dopisanych komentarzy przy funkcjach i trudniejszych miejscach jest ponad 1600. Funkcje bez
+  własnego komentarza (ok. 800 w kodzie gier i ok. 230 w testach) to prawie wyłącznie małe funkcje wewnątrz już
+  opisanych funkcji i obiektów — metody zwracanego API, obsługa kliknięć, haki testowe, rysunki w katalogach — opisane
+  wspólnym komentarzem grupy (zasada w `docs/Documentation.md`, „Zasady komentarzy w kodzie”).
+- **Działanie gier i zapis — bez zmian** (poza poprawionymi błędami niżej). Pełny `npm test` na zielono przed każdym
+  wypchnięciem na `main`, CI zielone.
+- **Martwy kod usunięty po sprawdzeniu w całym repozytorium:** nieużywane funkcje, stałe, eksporty i importy w każdej
+  części (np. magistrala zdarzeń platformy w A1a, dziewięć funkcji pomocniczych Farmy w A1i, `offerTitle` /
+  `tileStage` / `seasonName` w A1l, `darkness` w A1m, `inUnits` i `SPRITE_NAMES` w A1n). Powtórzenia: osiem kopii
+  normalizacji stanu Farmy → `SowiaFarma/sim/normalize.js` (A1i), siedem kopii `near` i trzy atrapy płótna →
+  `tests/unit/pomocniki.mjs`, trzy kopie łapania błędów w e2e → `watchErrors` z fikstur (A1o). Zostały celowo: dwa
+  eksporty na przyszłość (`WYPLUFFKI_VERSION` — wersja danych katalogu; `BIRTHDAY_LINE` — czeka na Twoją decyzję
+  A1h) i 23 nazwy `_error` w `catch` (zwyczaj: błąd celowo pomijany).
+- **Poprawione błędy (z testem):** czas klatki w animacjach `shared/engine/tween.js` (A1b), nieaktualny dopisek
+  „(wkrótce)” w Sowim Butiku (A1d), Przytulność liczona tylko z czterech ozdób domu (A1i — po Twojej decyzji, z
+  licznikiem w Przytulnym Gniazdku).
+- **Zgodność z `AGENTS.md`:** każda eksportowana funkcja, stała i klasa gry jest opisana w jej
+  `docs/Documentation.md` (sprawdzane w każdej części pętlą po eksportach; brakujące opisy dopisane), README każdej gry
+  jest po polsku dla gracza (poprawione nieaktualne miejsca, np. „Jak grać” i Rekordy w dawnym menu), atlas
+  `Uzyte_Grafiki/Atlas_Grafik.html` ma wszystkie grafiki (1996 kart, A1n). Kozie odmiany nie pojawiają się w README
+  ani w tekstach w grze.
+- **Do Twojej decyzji** zostają punkty A1a–A1h i A1j niżej (emoji do zadania 6.12 i dymek urodzinowy Farmy); żaden
+  nie psuje gry.
+- **Następny krok (według Twojej kolejności z N13):** nowa analiza „Las za farmą” (`Analizy/ANALIZA_13_Farma_Las.md`,
+  punkt 6.4), potem propozycja kolejności zadań 6.2, 6.3 i 6.9–6.13 — do Twojej akceptacji, nic z tego nie zaczynam
+  bez polecenia.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1931,6 +1975,13 @@ Wyniki części:
   pozytywka (README: „+3 Przytulności”), słoiki miodu i globus nic nie dawały; teraz liczą się wszystkie ozdoby domu.
   Testy: `tests/unit/farma-ekonomia.test.mjs` („Przytulność domu: …”) i sprawdzenie licznika w teście Gniazdka
   (`tests/e2e/telefon/farma.spec.js`). README i dokumentacja Farmy uzupełnione.
+- (A1j) Emoji widoczne dla gracza, których nie było w punktach wyżej (znalezione w przeglądzie końcowym A1p): piórko
+  🪶 przy liczniku piórek na górnym pasku Sowiej Dziupli (`index.html`), 🎉 w okienku „Sowi Bank: wpłynęło…
+  Wypluffków!” (`shared/dziupla/bank.js`), oko 👁 na przycisku „Pokaż hasło” w ekranie hasła
+  (`shared/password-gate.js`), 💤 w instrukcji Sowiej Ucieczki (`shared/meta/guides-data.js`) i w panelu admina
+  (tylko dla Ciebie): 🦉💰🐐 nad hasłem, 👁, „To nie to hasło 🐐” i stany próśb ⏳ ✅ ❌ (`Admin/`). Rekomendacja: przy
+  6.12 — piórko, oko i 💤 jako rysowane ikonki (piórko już jest w stylu Sowiego Świata w Butiku), 🎉 usunąć z tekstu;
+  panel admina może zostać z emoji (nie jest częścią gry) albo dostać te same ikonki.
 
 **Poprawione błędy (osobne commity z testem):**
 
