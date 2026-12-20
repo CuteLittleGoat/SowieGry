@@ -259,6 +259,9 @@ export const REASONS = Object.freeze({
   // Kuźnia Kozy Bogny (etap K6).
   "kuznia-zamknieta": "Kuźnia otworzy się razem z kopalnią.",
   "brak-rudy": "Za mało rudy albo kryształów — wykopiesz je w kopalni.",
+  // Bronie na wyprawę za Dziupaki (punkt 6.13).
+  "bronie-zamkniete": "Bronie na wyprawę Bogna pokaże, gdy wykujesz u niej pierwszą broń.",
+  "uzycia-pelne": "Tej broni masz już pełny zapas użyć — najpierw część zużyj w kopalni.",
   // Rozbudowa za zadaniem (Analiza 12, etap R1).
   zadanie: "Najpierw zadanie od Puchacza Bartka — zajrzyj na tabliczkę „Powiększ” (przy polu albo w szklarni).",
   "juz-oddane": "Tego Bartek ma już dość.",
@@ -285,6 +288,9 @@ export function dziupaki(amount) {
   const value = Math.floor(Number(amount) || 0);
   return `${new Intl.NumberFormat("pl-PL").format(value)} ${plural(value, DZIUPAKI_FORMS)}`;
 }
+
+/** Użycia broni za Dziupaki (punkt 6.13): „1 użycie”, „3 użycia”, „40 użyć”. */
+export const usesText = (count) => `${count} ${plural(count, ["użycie", "użycia", "użyć"])}`;
 
 // Muzyka według miejsca (etap F8, Analiza 8 rozdz. 16.5): dzień na farmie, cichy dom (i szklarnia), wesoły Sowiogród.
 export const SCENE_MUSIC = Object.freeze({

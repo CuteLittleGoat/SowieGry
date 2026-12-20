@@ -789,6 +789,198 @@ function weaponArt(context, id) {
         "rgba(59,47,74,0.5)",
         1.5,
       );
+  } else if (gear.kind === "walek") {
+    // Wałek do ciasta Klementyny (za Dziupaki, punkt 6.13): jasne drewno, rączki po obu końcach, obłoczki mąki.
+    context.rotate(-0.5);
+    for (const [top, bottom] of [
+      [-2, 12],
+      [-52, -40],
+    ])
+      path(
+        context,
+        [
+          [-3, bottom],
+          [3, bottom],
+          [3, top],
+          [-3, top],
+        ],
+        "#a8743f",
+        3,
+      );
+    path(
+      context,
+      [
+        [-9, -2],
+        [9, -2],
+        [9, -40],
+        [-9, -40],
+      ],
+      "#f2d3a6",
+    );
+    line(
+      context,
+      [
+        [-4.5, -6],
+        [-4.5, -36],
+      ],
+      "rgba(255,255,255,0.85)",
+      2.5,
+    );
+    for (const [x, y, r] of [
+      [14, -18, 3.5],
+      [17, -29, 2.5],
+      [13, -38, 2],
+    ])
+      oval(context, x, y, r, r, "#fffaf2", 1.5);
+  } else if (gear.kind === "bankownica") {
+    // Różdżka-bańkownica z Pralni pod Bąbelkiem: lawendowy trzonek, kółko z błonką i dwie bańki w powietrzu.
+    context.rotate(-0.45);
+    path(
+      context,
+      [
+        [-2.5, 12],
+        [-2.5, -26],
+        [2.5, -26],
+        [2.5, 12],
+      ],
+      "#b48ce0",
+      3,
+    );
+    oval(context, 0, -37, 11, 11, "rgba(200,240,255,0.6)", 3);
+    oval(context, -3.5, -41, 3.5, 2, "rgba(255,255,255,0.9)", 0, -0.5);
+    oval(context, 17, -48, 5.5, 5.5, "rgba(200,240,255,0.6)", 2);
+    oval(context, 15.5, -49.5, 1.8, 1.2, "rgba(255,255,255,0.9)", 0, -0.5);
+    oval(context, 23, -34, 3.5, 3.5, "rgba(200,240,255,0.6)", 2);
+  } else if (gear.kind === "sznurek") {
+    // Sznurek od prania: kremowy sznurek zwinięty w pętle, na nim różowa i błękitna klamerka.
+    const coil = () => {
+      context.beginPath();
+      context.ellipse(-4, -14, 12, 9, -0.3, 0, Math.PI * 2);
+      context.moveTo(6, -6);
+      context.ellipse(-2, -8, 9, 7, -0.3, 0.2, Math.PI * 2);
+      context.moveTo(-14, -18);
+      context.quadraticCurveTo(-24, -30, -14, -36);
+    };
+    context.lineCap = "round";
+    coil();
+    context.lineWidth = 7;
+    context.strokeStyle = INK;
+    context.stroke();
+    coil();
+    context.lineWidth = 3.5;
+    context.strokeStyle = "#f5ecd7";
+    context.stroke();
+    for (const [x, y, color, turn] of [
+      [6, -22, "#ff9fb2", 0.3],
+      [-15, -6, "#7fc8f0", -0.4],
+    ]) {
+      context.save();
+      context.translate(x, y);
+      context.rotate(turn);
+      path(
+        context,
+        [
+          [-2.5, -6],
+          [2.5, -6],
+          [2.5, 6],
+          [-2.5, 6],
+        ],
+        color,
+        2.5,
+      );
+      context.restore();
+    }
+  } else if (gear.kind === "brokat") {
+    // Pistolet na brokat (Sowa-Astronautka): różowy korpus, złoty dzióbek, wokół drobinki brokatu.
+    context.rotate(-0.5);
+    path(
+      context,
+      [
+        [-4, 0],
+        [4, 0],
+        [5, 14],
+        [-5, 14],
+      ],
+      "#b48ce0",
+      3,
+    );
+    oval(context, 0, -12, 9, 14, "#ffd6ec");
+    path(
+      context,
+      [
+        [-3.5, -25],
+        [3.5, -25],
+        [2, -34],
+        [-2, -34],
+      ],
+      "#f4c542",
+      2.5,
+    );
+    oval(context, -3, -14, 2.5, 5, "rgba(255,255,255,0.9)", 0);
+    for (const [x, y, color] of [
+      [-9, -42, "#f4c542"],
+      [6, -46, "#ff9ccf"],
+      [11, -36, "#b48ce0"],
+      [-1, -52, "#7fe3ff"],
+    ])
+      starShape(context, x, y, 4.5, color, 1.5);
+  } else if (gear.kind === "popcorn") {
+    // Armatka na popcorn (Sowa-Piratka): lufa w czerwono-białe paski jak kubełek z kina, nad wylotem popcorn.
+    context.rotate(-0.6);
+    path(
+      context,
+      [
+        [-7, 6],
+        [7, 6],
+        [9, -30],
+        [-9, -30],
+      ],
+      "#fff6e3",
+    );
+    for (const x of [-3.5, 3.5])
+      line(
+        context,
+        [
+          [x, 3],
+          [x * 1.25, -27],
+        ],
+        "#e8465a",
+        3,
+      );
+    oval(context, 0, -30, 11, 4, "#e8465a", 3);
+    oval(context, 0, 10, 8, 8, "#a8743f", 3);
+    oval(context, 0, 10, 2.5, 2.5, "#3b2a22", 0);
+    for (const [x, y] of [
+      [-7, -40],
+      [3, -45],
+      [9, -37],
+    ]) {
+      oval(context, x, y, 4.5, 4, "#fffaf0", 2);
+      oval(context, x + 1, y + 0.5, 1.5, 1.5, "#f4c542", 0);
+    }
+  } else if (gear.kind === "shuriken") {
+    // Shuriken z liścia Monstery (Sowa-Ogrodniczka-Ninja): czteroramienna zielona gwiazdka z dziurkami jak w liściu.
+    context.translate(0, -18);
+    context.rotate(0.3);
+    context.beginPath();
+    for (let index = 0; index < 8; index += 1) {
+      const angle = (index * Math.PI) / 4;
+      const radius = index % 2 ? 9 : 19;
+      context.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+    context.closePath();
+    context.fillStyle = "#3fae6a";
+    context.fill();
+    context.lineWidth = W;
+    context.lineJoin = "round";
+    context.strokeStyle = INK;
+    context.stroke();
+    oval(context, 0, 0, 4.5, 4.5, "#2f8f5a", 2.5);
+    for (let index = 0; index < 4; index += 1) {
+      const angle = (index * Math.PI) / 2;
+      oval(context, Math.cos(angle) * 11, Math.sin(angle) * 11, 2, 1.3, "#c8f5ea", 0, angle);
+    }
+    oval(context, -6, -8, 3, 1.6, "rgba(255,255,255,0.85)", 0, -0.7);
   }
   context.restore();
 }

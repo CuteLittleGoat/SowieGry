@@ -63,6 +63,34 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-20 — Bronie na wyprawę za Dziupaki gotowe (punkt 6.13).** Twoja decyzja: „Bronie akceptuję w ciemno.
+Najwyżej potem będziemy modyfikować.” — więc bez obrazka do akceptacji, od razu w grze. W **Kuźni Kozy Bogny** jest
+nowa półka **„Bronie na wyprawę”**. Pojawia się, gdy wykujesz u Bogny pierwszą broń; wcześniej jest tylko notka.
+Każda klasa ma swoją broń:
+
+| Klasa                  | Broń                       | Jak trafia                                                   |
+| ---------------------- | -------------------------- | ------------------------------------------------------------ |
+| Wojowniczka            | Wałek do ciasta Klementyny | zamach łukiem — dostają też ćmy tuż obok celu, przed Sówką   |
+| Czarodziejka           | Różdżka-bańkownica         | bańka pęka i pianą ochlapuje najbliższą ćmę                  |
+| Poszukiwaczka skarbów  | Sznurek od prania          | smaga cel i najbliższą ćmę obok, obie przyciąga bliżej Sówki |
+| Sowa-Astronautka       | Pistolet na brokat         | kulka brokatu wybucha małym kółkiem wokół celu               |
+| Sowa-Piratka           | Armatka na popcorn         | kula w cel, dwa ziarenka w dwie najbliższe ćmy               |
+| Sowa-Ogrodniczka-Ninja | Shuriken z liścia Monstery | liść leci dalej do najbliższej ćmy; bez niej wraca do Sówki  |
+
+- Paczka to **40 użyć za 200 Dziupaków**. „Dokup” dolicza kolejne 40, najwięcej 400 użyć jednej broni.
+- Jedno użycie to jeden cios albo strzał. Przy 3 użyciach gra przypomni. Po ostatnim broń żegna się żartem (np.
+  „Wałek wrócił do Klementyny — akurat na pieczenie.”), a Sówka bierze swoją najlepszą zwykłą broń.
+- Broń jest o 20–30% mocniejsza od Twojej najlepszej broni z Kuźni, ale wyraźnie słabsza od Kapcia i Packi za
+  Wypluffki.
+- Bronie klas premium Bogna sprzeda, gdy masz wyprawy tą klasą z Sowiego Butiku.
+- Liczby ustawiłem symulatorem: 40 użyć to mniej więcej pół wyprawy, a 200 Dziupaków to tyle, ile przynosi jedna
+  wyprawa. Proponowałem 25 użyć, ale to tylko ⅓ wyprawy, więc dałem 40.
+- Zapis: nowe pole z licznikami użyć jest tylko dopisane — stare zapisy wczytują się bez zmian.
+
+Rysunki broni, pocisków (bańka, brokat, popcorn, liść) i zamachu (łuk, sznurek z klamerkami) są w stylu Sowiego
+Świata; trafią do atlasu osobnym commitem. Jak grać: `SowiaFarma/docs/README.md` (Kuźnia i „Bronie na wyprawę za
+Dziupaki”). Następne zadanie (punkt 6.14): **6.11 — klasa premium za Wypluffki**.
+
 **2026-12-20 — Kopia zapasowa w panelu admina gotowa (W10, punkt 6.2).** W Sowim Banku
 (**https://cutelittlegoat.github.io/SowieGry/Admin/**) na dole jest nowa karta **Kopia zapasowa**:
 
@@ -1729,7 +1757,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 | 6.10 | **Sowia Farma — więcej kozich odmian roślin** (N4s): ok. 10% szansy na zastąpienie zwykłej odmiany (Kozi kalafior zostaje 20%); niespodzianka — tylko w Documentation i Analizach.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Analiza 9, rozdz. 19                 | kolejność: 5. (punkt 6.14) — na Twoje polecenie |
 | 6.11 | **Wyprawy — klasa premium za Wypluffki** (N4t): do użycia na jedną wyprawę.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Analiza 9, rozdz. 6.5                | kolejność: 3. (punkt 6.14) — na Twoje polecenie |
 | 6.12 | **Rysowane ikonki SVG zamiast emoji w pozostałych grach** (Łącz i Hoduj, menu i Akademia, Sowie Trójki, panel admina; ekran hasła i wczytywania — `shared/password-gate.js`, decyzja z 2026-12-20) — w stylu Sowiego Świata, z dopisaniem do atlasu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | wpis z 2026-12-07 (atlas)            | kolejność: 7. (punkt 6.14) — na Twoje polecenie |
-| 6.13 | **Sowia Farma — bronie premium za Dziupaki** (N14, prośba z 2026-12-20): każda z sześciu klas wypraw dostaje co najmniej jedną broń premium kupowaną za Dziupaki — z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga i dodatkowo najbliższego albo ma mały atak obszarowy), w stylu i humorze Sowiego Świata. Propozycja broni zaakceptowana 2026-12-20 — niżej, punkt 6.13.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `UWAGI_WLASCICIELA.md` — N14         | kolejność: 2. (punkt 6.14) — na Twoje polecenie |
+| 6.13 | **Sowia Farma — bronie premium za Dziupaki** (N14, prośba z 2026-12-20): każda z sześciu klas wypraw dostaje co najmniej jedną broń premium kupowaną za Dziupaki — z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga i dodatkowo najbliższego albo ma mały atak obszarowy), w stylu i humorze Sowiego Świata. Propozycja broni zaakceptowana 2026-12-20 — niżej, punkt 6.13; rysunki „w ciemno” (bez obrazka do akceptacji).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `UWAGI_WLASCICIELA.md` — N14, N16    | ✅ zrobione 2026-12-20                          |
 
 ### 6.8. Audyt kodu A1 — plan części i postęp (od 2026-12-15)
 
@@ -2075,6 +2103,19 @@ Moje rekomendacje do Twojej decyzji:
 rekomendacje 1–7 przyjęte. Robię to po audycie A1 (w kolejności zadań, którą zaproponuję po Analizie 13); najpierw
 obrazek broni do Twojej akceptacji, liczby użyć i cen — z symulatora.
 
+**Druga decyzja (2026-12-20): „Bronie akceptuję w ciemno. Najwyżej potem będziemy modyfikować.”** — bez obrazka do
+akceptacji (rekomendacja 7 zmieniona: rysunki od razu w grze, potem w atlasie).
+
+**✅ Zrobione 2026-12-20.** Sześć broni z tabeli działa w grze (opis we wpisie z 2026-12-20 na górze tego pliku):
+
+- półka „Bronie na wyprawę” w Kuźni od pierwszej wykutej broni;
+- paczka **40 użyć** za 200 Dziupaków (zamiast 25 — z symulatora: 25 to tylko ⅓ mediany wyprawy);
+- siła × 1,2–1,3 najlepszej broni z Kuźni, drugie trafienie jak w tabeli;
+- komunikat z żartem po ostatnim użyciu;
+- nowe pole zapisu tylko dopisane.
+
+Szczegóły: `SowiaFarma/docs/Documentation.md`, rozdz. 9zzj.
+
 ### 6.14. Kolejność dalszych zadań (propozycja z 2026-12-20 — zaakceptowana)
 
 Po audycie (6.8) i Analizie 13 (6.4) zaproponowałem taką kolejność. **Twoja decyzja (2026-12-20): „Zgoda na
@@ -2083,7 +2124,7 @@ rekomendacje”** — robię zadania po kolei, od 6.2. Jeśli zmienisz kolejnoś
 | Kolejność | Zadanie                                                             | Dlaczego tu                                                                                                                                                                                   | Wielkość (orientacyjnie) |
 | --------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | 1 ✅      | **6.2 — kopia zapasowa i przywracanie w panelu admina (W10)**       | najpierw bezpieczeństwo zapisu: zanim Las i mrozy zmienią zapis Farmy, będzie można pobrać całą kopię danych SowieGry i w razie kłopotu ją przywrócić                                         | mała–średnia (1–2 dni)   |
-| 2         | **6.13 — bronie premium za Dziupaki**                               | propozycja już zaakceptowana; najpierw obrazek broni do Twojej akceptacji, potem broń w grze                                                                                                  | średnia                  |
+| 2 ✅      | **6.13 — bronie premium za Dziupaki**                               | propozycja już zaakceptowana; najpierw obrazek broni do Twojej akceptacji, potem broń w grze                                                                                                  | średnia                  |
 | 3         | **6.11 — klasa premium za Wypluffki**                               | te same części gry co 6.13 (Przedsionek, Skrzynia górnicza, Sowi Bank) — zrobione zaraz po sobie są spójne i tańsze w testach; potrzebny Twój wybór klasy (propozycje: Analiza 9, rozdz. 6.5) | średnia                  |
 | 4         | **6.4 — Las za farmą** (Analiza 13, etapy L1–L6 i atlas)            | czeka na Twoje odpowiedzi na 8 pytań (Analiza 13, rozdz. 8); największa nowa część Farmy                                                                                                      | duża (kilka etapów)      |
 | 5         | **6.3 — mrozy i rośliny sezonowe** razem z **6.10 — kozie odmiany** | obie zmiany dotyczą katalogu roślin i nocy na farmie — robione razem nie psują się nawzajem; mrozy najlepiej po kopii zapasowej (zmieniają to, co dzieje się z roślinami gracza)              | średnia                  |

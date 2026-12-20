@@ -499,10 +499,19 @@ export function createWorldRenderer({
         shoo: { count: 10, tint: "#c9d3e0", speed: 3, fall: 1.5, radius: 0.07 },
         // Pogłaskanie roślinki w Zagrodzie (etap 4, Z2): różowe kuleczki unoszą się nad główką.
         pet: { count: 7, tint: "#ff9fb2", speed: 1.4, fall: -1.2, radius: 0.06 },
+        // Bronie za Dziupaki w kopalni (punkt 6.13): bańki piany unoszą się, popcorn podskakuje i spada.
+        piana: { count: 9, tint: "#e8f6ff", speed: 1.8, fall: -1, radius: 0.08 },
+        popcorn: { count: 8, tint: "#fff3c4", speed: 2.8, fall: 6, radius: 0.07 },
       };
       // Nasionka-sówki po zbiorze Sowiego puchowca (etap R6) — osobna warstwa (render/magic.js).
       if (kind === "puch") {
         magic.puff(x, y, reducedMotion());
+        return;
+      }
+      // Kółko brokatu (Pistolet na brokat, punkt 6.13): różowe, złote, fioletowe i białe drobinki szeroko dookoła.
+      if (kind === "brokat") {
+        for (const tint of ["#ff9fb2", "#f4c542", "#b48ce0", "#ffffff"])
+          particles.emit(x + 0.5, y + 0.5, { count: 5, tint, speed: 3.4, fall: 0.8, radius: 0.05, lifetime: 1.1 });
         return;
       }
       // Płatki po prezencie (etap 3, P3): różowe, żółte i fioletowe, wolniej opadają.

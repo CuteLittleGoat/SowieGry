@@ -3209,7 +3209,7 @@ herbatka (cena, limit 99); gablota (oferta Stolarni dopiero przy kopalni, rano, 
 gabloty, kilofa i ulicy bez błędów; `gearEffect` i `forgeCostText`. Zmienione: `farma-katalog` (klucze `SHOPS`),
 `farma-miasto` (port od `PORT_X`, `createRadialGradient` / `createLinearGradient` w atrapie płótna — `drawForge`),
 `farma-wnetrza` (dom z gablotą). E2E `farma-kopalnia.spec.js` („Kuźnia K6…”, 5 telefonów): zamknięta Kuźnia —
-komunikat bez arkusza; w dniu 30 arkusz z 6 grupami i rudą, Miedziany miecz (300 + 5 rudy) w Skrzyni górniczej,
+komunikat bez arkusza; w dniu 30 arkusz z 6 grupami (od punktu 6.13 — 7, z półką „Bronie na wyprawę”, rozdz. 9zzj.8) i rudą, Miedziany miecz (300 + 5 rudy) w Skrzyni górniczej,
 kilof bez rudy — „Brakuje: 5 × Ruda miedzi”, z rudą — Miedziany kilof, następny Srebrny na czerwono, herbatka ×5;
 gablota w chatce (5, 3) — „Zebrane: 2 z 8”, brakujące „???”.
 
@@ -8973,6 +8973,209 @@ change, { weather, day, second })`: Kuchnia, odnowiona pralnia, pusty stan `empt
   2187 od uwag z 2026-12-15.
 - Razem w atlasie 1996 grafik.
 
+## 9zzj. Bronie na wyprawę za Dziupaki (punkt 6.13, 2026-12-20)
+
+Prośba właściciela (N14 w `Analizy/UWAGI_WLASCICIELA.md`): każda klasa ma mieć co najmniej jedną broń premium kupowaną
+za **Dziupaki**, z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga
+i dodatkowo najbliższego albo ma niewielki atak obszarowy). Propozycja (punkt 6.13 w `Analizy/STAN_PRAC.md`) przyjęta
+2026-12-20 („Akceptuję Twoje propozycje dotyczące broni premium.”), a rysunki — bez obrazka do akceptacji: „Bronie
+akceptuję w ciemno. Najwyżej potem będziemy modyfikować.” To **trzeci rodzaj broni**: zużywalny jak Kapeć (licznik
+użyć), ale za Dziupaki, słabszy od rzeczy za Wypluffki i z ciekawszym działaniem.
+
+### 9zzj.1. Katalog (`data/mine.js`)
+
+- Komentarz `GEAR` dopisuje pola `uses` i `dziupaki` (broń z półki „Bronie na wyprawę” — paczka użyć) oraz `effect`
+  (drugie trafienie). Sześć wpisów stoi w `GEAR` tuż przed `reka:tarcza-lisc`; każdy ma `slot: "bron"`, `uses: 40`,
+  `dziupaki: 200`, `joke` (żart w Kuźni) i `gone` (pożegnanie po ostatnim użyciu); **bez** `price`, `premium`
+  i `power` (siła z `strength`):
+
+  | id                | kind         | name                       | klasa | zasięg | inne                  | strength | effect       | side |
+  | ----------------- | ------------ | -------------------------- | ----- | ------ | --------------------- | -------- | ------------ | ---- |
+  | `bron:walek`      | `walek`      | Wałek do ciasta Klementyny | `W`   | 1      | —                     | 1.3      | `luk`        | 0.7  |
+  | `bron:bankownica` | `bankownica` | Różdżka-bańkownica         | `C`   | 4      | `ranged`              | 1.3      | `ochlapanie` | 0.5  |
+  | `bron:sznurek`    | `sznurek`    | Sznurek od prania          | `P`   | 2      | `pull: 3`             | 1.25     | `petla`      | 1    |
+  | `bron:brokat`     | `brokat`     | Pistolet na brokat         | `A`   | 4      | `ranged`, `radius: 1` | 1.2      | `kolko`      | 0.6  |
+  | `bron:popcorn`    | `popcorn`    | Armatka na popcorn         | `R`   | 3      | `ranged`, `extra: 2`  | 1.3      | `ziarenka`   | 0.4  |
+  | `bron:shuriken`   | `shuriken`   | Shuriken z liścia Monstery | `O`   | 3      | `ranged`              | 1.25     | `bumerang`   | 0.6  |
+
+  Żarty (`joke`): Wałek — „Klementyna pożycza, ale prosi o zwrot przed pieczeniem.”; Bańkownica — „Z Pralni pod
+  Bąbelkiem. Pachnie lawendą. Ćmy — mniej.”; Sznurek — „Z Pralni pod Bąbelkiem. Klamerki policzone.”; Brokat —
+  „Brokat znajdziesz w piórach jeszcze przez tydzień.”; Popcorn — „Ćmy uwielbiają popcorn — dlatego tak się dziwią.”;
+  Shuriken — „Liść odrośnie. Godność ćmy — niekoniecznie.” Pożegnania (`gone`): „Wałek wrócił do Klementyny — akurat
+  na pieczenie.”, „Płyn do baniek się skończył — różdżka wróciła do Pralni pod Bąbelkiem.”, „Sznurek wrócił na
+  podwórko Pralni — klamerki policzone, wszystkie są.”, „Brokat się skończył. W piórach zostanie jeszcze przez
+  tydzień.”, „Popcorn się skończył — ćmy liczyły na dokładkę.”, „Liść Monstery zwiędł — ale w doniczce już rośnie
+  nowy.”
+
+- Po `START_GEAR`: **`PACK_GEAR`** — `GEAR_IDS` z `uses > 0` (kolejność jak w tabeli), **`USES_MAX = 400`** (najwięcej
+  użyć jednej broni) i **`EFFECT_TEXTS`** (opis drugiego trafienia do Kuźni): `luk` — „zamach łukiem — dostają też ćmy
+  tuż obok celu”, `ochlapanie` — „bańka pęka i ochlapuje najbliższą ćmę”, `petla` — „smaga cel i najbliższą ćmę obok,
+  przyciąga obie”, `kolko` — „brokat wybucha kółkiem wokół celu”, `ziarenka` — „kula w cel, dwa ziarenka w najbliższe
+  ćmy”, `bumerang` — „liść wraca jak bumerang przez najbliższą ćmę”.
+- `config.js`: **`usesText(count)`** — „1 użycie”, „3 użycia”, „40 użyć” (`plural`); powody odmowy
+  `bronie-zamkniete` — „Bronie na wyprawę Bogna pokaże, gdy wykujesz u niej pierwszą broń.” i `uzycia-pelne` — „Tej
+  broni masz już pełny zapas użyć — najpierw część zużyj w kopalni.”
+
+### 9zzj.2. Zapis i logika (`sim/mine.js`)
+
+- **Nowe pole zapisu `mine.uses`** (`{ [id]: liczba użyć }`, w `defaultMine` — `{}`), tylko dopisane: stary zapis bez
+  pola wczytuje się jako `{}`. `normalizeUses(raw)` = `normalizeCounts(raw)` (dodatnie liczby całkowite), a znane
+  bronie za Dziupaki — najwyżej `USES_MAX`; nieznane klucze zostają („nic nie ginie”). `normalizeMine` woła ją dla
+  `uses`.
+- **`owns(mine, id)`**: rzecz za Wypluffki — `mine.premium[id] > 0`; broń za Dziupaki — `usesLeft(mine, id) > 0`;
+  reszta — `mine.stash[id] > 0`. **`usesLeft(mine, id)`** — `mine.uses?.[id] || 0` dla broni z `uses`, inaczej 0.
+  `bestWeapon` i `forgedPower` liczą tylko `mine.stash`, więc broń za Dziupaki nigdy nie jest „zwykłą bronią” po
+  zużyciu i nie podnosi siły innych broni.
+- **`heroStats`** — siła `forgedPower × strength` (jak Packa i Kapeć; klasy premium — najlepsza broń z Kuźni dowolnej
+  klasy); zasięg +1 z Iskierką „Większa armatka” także dla `popcorn`; nowe pola: `effect` (`weapon.effect || null`),
+  `side` (`weapon.side || 0`), `burst` (`weapon.radius || 0` — promień kółka brokatu), `extra` (`weapon.extra || 0` —
+  ziarenka popcornu); `shot` = `kind` broni z dystansu (wygląd pocisku), `pull` jak przy biczu.
+- **`spendHit(state)`** obsługuje też bronie z `uses`: licznik `mine.uses` (dla `premium: "hits"` — dalej
+  `mine.premium`) −1, przy 0 klucz usunięty, `warn` przy `HIT_WARN = 3`, po ostatnim `run.loadout.bron` =
+  `bestWeapon(mine, run.cls)` (i w zestawie klasy, jeśli tam była ta broń) → `{ ok, id, left, warn, usedUp, weapon }`.
+  Każdy atak (cios, strzał) to jedno użycie — drugie trafienie nic nie dolicza. `startRun` zdejmuje broń bez użyć
+  (przez `owns`), `equip` bez użyć → `brak-przedmiotu`, cudza klasa → `inna-klasa`.
+
+### 9zzj.3. Walka (`sim/combat.js`)
+
+- Stałe w `COMBAT`: `arc: 1.25` (łuk Wałka — ćmy do 1,25 kafelka od celu), `loop: 1.6` (pętla Sznurka — najbliższa
+  ćma do 1,6 od celu), `tug: 0.8` (podciągnięcie Sznurkiem), `hop: 3` (pociski-dzieci lecą do ćm do 3 kafelków od
+  trafionej), `ring: 0.35` (zapas kółka brokatu ponad `stats.burst`), `swingTime: 0.3` (zamach widać przez 0,3 s).
+- `createCombat` — pole **`swing: null`**: zamach Wałka albo Sznurka `{ look, left, x, y (cel), ox, oy (Sówka), x2, y2
+(druga ćma Sznurka albo null) }`; `stepCombat` odlicza `left` i zeruje pole (tylko do rysowania).
+- **`nearestFoes(combat, x, y, radius, count, skip)`** — przeciwnicy w walce, nie pod ziemią, bez indeksów z `skip`,
+  bliżej niż `radius`, posortowani od najbliższego, najwyżej `count`.
+- **`owlAttack(combat, index, owl, stats, { isFloor })`** (nowy czwarty argument — `main.js` podaje `mineFloor`):
+  pocisk z dystansu ma dodatkowo `effect`, `side`, `burst`, `extra` ze `stats`; z bliska po ciosie w cel —
+  **`sideHits`**:
+  - `luk` (Wałek): każda ćma z `nearestFoes(cel, arc)` **przed Sówką** (iloczyn skalarny wektora Sówka→ćma i Sówka→cel
+    > 0) dostaje `damage × side`; `swing` z `look: "walek"`.
+  - `petla` (Sznurek): najbliższa ćma do `loop` od celu dostaje `damage × side`; `swing` z `look: "sznurek"` (i x2, y2
+    drugiej ćmy); potem cel i druga ćma **podciągnięte do Sówki** — `tugToward(foe, owl, isFloor)`: krok
+    `min(tug, odległość − keep)` przez `moveToward` (nie w ścianę, nie bliżej niż `keep`); boss się nie daje.
+- W pętli gwiazdek `stepCombat`: pocisk z `harmless` (liść wracający do Sówki) nikogo nie trafia; po pierwszym
+  trafieniu pocisku z `effect` — **`starEffect(combat, star, foe, owl, born, events)`** (raz na pocisk — `effect`
+  zerowane): zdarzenie **`{ type: "burst", look, x, y }`** (`EFFECT_BURST`: `ochlapanie` → `piana`, `ziarenka` →
+  `popcorn`, `kolko` → `brokat`), potem:
+  - `kolko`: każda inna ćma do `burst + ring` od trafionej — `damage × side` (z dystansu — pancerz działa);
+  - `ochlapanie` / `bumerang`: jeden pocisk-dziecko do najbliższej ćmy do `hop`; `ziarenka` — `extra` pocisków do
+    `extra` najbliższych (`CHILD_LOOK`: `piana`, `shuriken`, `ziarenko`);
+  - `bumerang` bez celu — liść wraca do Sówki: pocisk `harmless: true`, `damage: 0`, w stronę (`owl.x`, `owl.y − 0.2`).
+    Pociski-dzieci robi `shot(x, y, tx, ty, damage, look, hit)`: kierunek do celu, `left` = odległość + 0,6, `pierce: 1`,
+    bez odbić, `hit` — kopia listy trafionych (już trafionej ćmy nie trafią), `effect: null`. Zbierane w `born`
+    i dopisywane po pętli (lecą od następnego kroku).
+
+### 9zzj.4. Kuźnia (`sim/forge.js`, `ui/forge-sheets.js`)
+
+- `sim/forge.js`: **`packsOpen(state)`** — Sówka ma w Skrzyni górniczej jakąkolwiek broń z `FORGE_GEAR` (bronie
+  startowe się nie liczą). **`packCost(id, state)`** — `{ money: dziupaki }` ze zniżką Bogny (`withDiscount` — z `full`)
+  albo null. `packLocked(mine, id)` — broń klasy premium, gdy nie ma użyć ani wypraw tą klasą (`classRuns ≤ 0`).
+  **`buyPack(state, id)`**: Kuźnia zamknięta → `kuznia-zamknieta`; nie broń za Dziupaki → `zablokowane`; półka
+  zamknięta → `bronie-zamkniete`; `packLocked` → `klasa-w-butiku`; `użycia + uses > USES_MAX` → `uzycia-pelne`; za mało
+  Dziupaków → `za-malo-dziupakow`; inaczej `payForge` (z `stats.spent`), `mine.uses[id] += uses` → `{ ok, id, name,
+count, left }`. `forgeOffers(state).packs` = `{ open, list: [{ id, cls, cost, count, left, locked, full, money }] }`
+  (`full` — następna paczka przekroczy `USES_MAX`, `money` — czy starczy Dziupaków).
+- `ui/forge-sheets.js`: po herbatce grupa **„Bronie na wyprawę”** (`data-forge-group="bronie-wyprawa"`, siódma grupa
+  arkusza — razem z „Kilof”, „Na wyprawę”, trzema klasami i amuletami). Przed pierwszą bronią — tylko notka
+  `li.farma-note.farma-forge-packs-note` z tekstem `bronie-zamkniete` (`data-forge-packs="zamkniete"`). Potem sześć
+  wierszy (`row`): ikona broni, nazwa, opis „Tylko dla … · `gearEffect` · „żart”” i koszt „200 Dziupaków · 40 użyć”
+  (z „ · masz N użyć” i „ (pełny zapas)”), przy zablokowanej — tekst `klasa-w-butiku`; na czerwono (`is-short`), gdy
+  brakuje Dziupaków; przycisk „Kup” / „Dokup” (`data-forge-pack`, wyłączony przy `locked` albo `full`). Po zakupie:
+  „<nazwa>: <usesText(left)> — broń czeka w Skrzyni górniczej.”, dźwięk `zakup`, arkusz od nowa w tym samym
+  miejscu listy.
+- **`gearEffect(id)`** dla broni z `uses` zaczyna od „o N% mocniejsza od najlepszej broni z Kuźni” (`strength − 1`
+  jako procent) i kończy tekstem z `EFFECT_TEXTS` (np. „o 30% mocniejsza od najlepszej broni z Kuźni · zasięg 1 ·
+  zamach łukiem — dostają też ćmy tuż obok celu”).
+
+### 9zzj.5. Przedsionek i gra (`ui/mine-sheets.js`, `main.js`, `render/world.js`)
+
+- `ui/mine-sheets.js`: `premiumLeft(id, count)` — broń za Dziupaki: `usesText`; wiersz broni w zestawie klasy:
+  „Broń · <usesText>” (dla broni z `uses`); wybór broni (`pickFor`) — przy broni „N użyć” (`usesLeft`).
+- `main.js` — `tryAttack` po ataku woła `spendHit`: „<nazwa>: zostały 3 użycia.” (Kapeć — „rzuty”, Packa —
+  „uderzenia”), po ostatnim użyciu broni za Dziupaki — „<gone> W łapce znów <broń>.” (inne — „… się zużył(a) — w
+  łapce znów …”). `handleFight`: zdarzenie `burst` → `renderer.burst(look, x − 0.5, y − 0.5)` i dźwięk `puf`
+  (głośność 0,3, wysokość 1,4). Hak testowy `mineGive(id, count)` — broń za Dziupaki dolicza `mine.uses[id]`.
+- `render/world.js` — presety cząsteczek: `piana` (9 sztuk `#e8f6ff`, prędkość 1,8, `fall −1` — bańki się
+  unoszą, promień 0,08), `popcorn` (8 sztuk `#fff3c4`, 2,8, `fall 6`, 0,07) i `brokat` (po 5 drobinek w kolorach
+  `#ff9fb2`, `#f4c542`, `#b48ce0`, `#ffffff`: prędkość 3,4, `fall 0.8`, promień 0,05, czas 1,1 s).
+
+### 9zzj.6. Rysunki (`render/art/outfits.js`, `render/art/mine.js`, `render/mine.js`)
+
+- `weaponArt` (układ Sówki 128 × 128, początek w (106, 92), kontur `INK #3b2f4a`, `W = 4`):
+  - `walek` — obrót −0,5; dwie rączki `#a8743f` (prostokąty x ±3: y −2…12 i −52…−40, kontur 3), wałek `#f2d3a6`
+    (x ±9, y −2…−40), biały połysk (kreska x −4,5, y −6…−36, `rgba(255,255,255,0.85)`, 2,5) i trzy obłoczki mąki
+    `#fffaf2` (kontur 1,5) w (14, −18) r 3,5, (17, −29) r 2,5, (13, −38) r 2.
+  - `bankownica` — obrót −0,45; trzonek `#b48ce0` (x ±2,5, y 12…−26, kontur 3), kółko z błonką r 11 w (0, −37)
+    `rgba(200,240,255,0.6)` (kontur 3) z połyskiem (−3,5, −41) 3,5 × 2; bańki r 5,5 w (17, −48) z połyskiem i r 3,5
+    w (23, −34) (kontur 2).
+  - `sznurek` — te same pętle co bicz (elipsy 12 × 9 i 9 × 7, końcówka), kontur 7 `INK` i sznurek 3,5 `#f5ecd7`;
+    klamerki 5 × 12 (kontur 2,5): różowa `#ff9fb2` w (6, −22) obrót 0,3 i błękitna `#7fc8f0` w (−15, −6) obrót −0,4.
+  - `brokat` — obrót −0,5; rączka `#b48ce0`, korpus — owal 9 × 14 w (0, −12) `#ffd6ec`, złoty dzióbek `#f4c542`
+    (−3,5…3,5 przy y −25, −2…2 przy y −34, kontur 2,5), połysk, cztery gwiazdki r 4,5 (kontur 1,5): `#f4c542`
+    (−9, −42), `#ff9ccf` (6, −46), `#b48ce0` (11, −36), `#7fe3ff` (−1, −52).
+  - `popcorn` — obrót −0,6; lufa `#fff6e3` (jak armatka: 7 / 9 szerokości, y 6…−30), dwa czerwone paski `#e8465a`
+    (x ±3,5 → ±4,4, szer. 3), czerwony rant (owal 11 × 4 w (0, −30)), kółko `#a8743f` r 8 w (0, 10) z piastą
+    `#3b2a22`, trzy ziarna popcornu `#fffaf0` 4,5 × 4 (kontur 2) w (−7, −40), (3, −45), (9, −37) ze złotym środkiem
+    r 1,5.
+  - `shuriken` — przesunięcie (0, −18), obrót 0,3; czteroramienna gwiazdka (8 wierzchołków co 45°, promienie 19 i 9)
+    `#3fae6a`, kontur `W`; środek r 4,5 `#2f8f5a` (kontur 2,5), cztery dziurki jak w liściu Monstery `#c8f5ea`
+    (2 × 1,3 w odległości 11), połysk (−6, −8) 3 × 1,6. Ikona w Skrzyni i Kuźni — `paintGearIcon` (ten sam rysunek).
+- `render/art/mine.js` — `drawStarShot`: smugi `bankownica` / `piana` `#e8f6ff`, `brokat` `#ffd6ec`, `popcorn` /
+  `ziarenko` `#fff3c4`, `shuriken` `#c8f5ea`; pociski: **bańka** (`bankownica` r 0,14, `piana` r 0,09):
+  `rgba(#c8f0ff, 0.55)` z konturem 0,5 `LINE`, różowy łuk tęczy (r × 0,72, od 0,2 do 1,6 rad, `rgba(#ff9ccf, 0.7)`)
+  i połysk; **brokat**: różowa kulka r 0,1 `#ff9fb2` z połyskiem i cztery czteroramienne drobinki r 0,05 (`#f4c542`,
+  `#b48ce0`, `#ffffff`, `#7fe3ff`) krążące w odległości 0,19 (`spin`); **popcorn** — trzy kremowe kłębuszki
+  `#fffaf0` 0,08 × 0,075 wokół środka (0,06) i złoty środek r 0,035; `ziarenko` — dwa, × 0,6; **shuriken** —
+  czteroramienna gwiazdka r 0,18 (środek 0,38) `#3fae6a` obracana `spin`, środek r 0,045 `#2f8f5a`, cztery dziurki
+  `#c8f5ea` r 0,018.
+- **`drawSwing(context, swing, alpha)`** (`render/art/mine.js`): środek Sówki (`ox`, `oy − 0.2`). Wałek — łuk o
+  promieniu `max(0.6, odległość do celu)` od kąta celu −0,8 do +0,8 rad: cień `rgba(INK, 0.35)` szer. 0,16, potem
+  biel `#fffaf2` szer. 0,1; trzy obłoczki mąki 0,07 × 0,06 tuż za łukiem (kąty −0,6, 0, 0,6). Sznurek — krzywa
+  (środek obniżony o 0,25) od Sówki do celu (i do drugiej ćmy): kontur `INK` 0,11 i sznurek `#f5ecd7` 0,06,
+  na każdej klamerka 0,07 × 0,16 (`roundRect`, obrót 0,3): różowa `#ff9fb2`, druga błękitna `#7fc8f0`.
+- `render/mine.js` — `drawMineEffects` rysuje najpierw `drawSwing(fight.swing, left / COMBAT.swingTime)`, potem
+  Orbitę i Deszczyk.
+
+### 9zzj.7. Strojenie (symulator)
+
+Gracz-symulator kopalni (`scripts/farma-kopalnia-symulacja.mjs`, prosty model wymiany ciosów) robi na wyprawę ok.
+30–160 ataków (mediana ok. 70), a kopalnia daje ok. 200 Dziupaków na wyprawę. Paczka **40 użyć za 200 Dziupaków**
+starcza więc na mniej więcej pół wyprawy i kosztuje tyle, co jedna wyprawa przynosi — broń jest przyjemnością, nie
+sposobem na zarobek. Porównanie 30 dni × 6 farm (przed każdą wyprawą 40 użyć broni swojej klasy, każde uderzenie zużywa
+jedno; model nie liczy drugiego trafienia): mediana najgłębszego poziomu bez zmian (Poszukiwaczka 16 → 17), udział
+kopalni w dochodzie +1 punkt procentowy w każdej klasie. Bronie są więc „nieco lepsze”, nie „wygrywają same” —
+siła mieści się między najlepszą bronią z Kuźni (× 1) a Kapciem i Packą za Wypluffki (× 2,5 i × 3).
+
+### 9zzj.8. Testy
+
+- `tests/unit/farma-bronie-dziupaki.test.mjs` (8 testów): katalog (po jednej broni dla każdej klasy, 40 użyć za
+  200 Dziupaków, siła 1–1,3, bez `price` / `premium` / `power`, nie w `FORGE_GEAR`, żarty, `EFFECT_TEXTS`, `onlyFor`,
+  `usesText`, `gearEffect`, powody odmowy); zapis (`uses` w `defaultMine`, stary zapis bez pola, liczby w granicach,
+  `USES_MAX`, nieznane klucze zostają); użycia (`owns`, `equip`, siła × 1,3 srebrnego miecza, pola `effect` / `side`,
+  `spendHit` z ostrzeżeniem i powrotem do srebrnego miecza, `bestWeapon`, popcorn z Iskierką „Większa armatka”, brokat
+  bez użyć — broń startowa); Wałek (łuk przed Sówką × 0,7, nie za Sówką, zamach gaśnie); Sznurek (cel i druga ćma,
+  podciągnięcie o `tug`, nie bliżej niż `keep`, bez drugiej ćmy, boss się nie daje); brokat (kółko, chmurka, raz na
+  pocisk); bańka, popcorn i shuriken (pociski-dzieci, liść wraca bez obrażeń); Kuźnia (zamknięta, półka od pierwszej
+  wykutej broni — startowa się nie liczy, cena, dokupienie, klasa premium bez wypraw, `USES_MAX`, za mało Dziupaków,
+  broń nie w `stash`).
+- `farma-kopalnia` — lista broni z pociskiem w locie o `bankownica`, `brokat`, `popcorn`, `shuriken`.
+- E2E `farma-kopalnia.spec.js`: „Kuźnia K6…” — 7 grup, notka przed pierwszą bronią, po Miedzianym mieczu sześć
+  wierszy, Różdżka-bańkownica („Tylko dla Czarodziejki”, opis, „200 Dziupaków · 40 użyć”, „Kup” → „masz 40 użyć”
+  i „Dokup”, −200 Dziupaków), wyłączony Pistolet na brokat z „w Sowim Butiku”; nowy „bronie za Dziupaki 6.13…” —
+  1 użycie Bańkownicy w wyborze broni i w zestawie („Broń · 1 użycie”), rzut w ćmę zużywa ostatnie, w łapce
+  i w zestawie znów Różdżka z gałązki, komunikat „Płyn do baniek się skończył…”.
+
+### 9zzj.9. Odstępstwa od propozycji
+
+- Bez obrazka do akceptacji — decyzja właściciela z 2026-12-20 („Bronie akceptuję w ciemno. Najwyżej potem będziemy
+  modyfikować.”).
+- Paczka **40 użyć** zamiast proponowanych 25 (propozycja: „dokładne liczby ustawię symulatorem”): 25 użyć to tylko
+  ok. ⅓ mediany wyprawy, więc paczka kończyłaby się zanim gracz zdąży poczuć broń.
+- Drugie trafienie Sznurka ma w kodzie nazwę `petla` (nie `lasso`), bo `lasso` to już Iskierka wyprawy (przyciąganie
+  łupów z 4 kafelków).
+- Shuriken: liść leci od celu do najbliższej ćmy (× 0,6); bez niej wraca do Sówki bez obrażeń (rysunek bumerangu) —
+  prościej niż lot „tam i z powrotem przez ćmę”, a działa tak samo.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -9118,6 +9321,8 @@ change, { weather, day, second })`: Kuchnia, odnowiona pralnia, pusty stan `empt
 - Górska Grota (9l): `farma-grota` (7 testów) i e2e „Górska Grota K5b…” — opis w rozdz. 9l.6.
 - Lochy pod starym zamkiem (9m): `farma-lochy` (7 testów) i e2e „Lochy K5b…” — opis w rozdz. 9m.6.
 - Kuźnia Kozy Bogny i gablota (9n): `farma-kuznia` (9 testów) i e2e „Kuźnia K6…” — opis w rozdz. 9n.7.
+- Bronie na wyprawę za Dziupaki (9zzj): `farma-bronie-dziupaki` (8 testów) i e2e „bronie za Dziupaki 6.13…” oraz
+  półka w „Kuźnia K6…” — opis w rozdz. 9zzj.8.
 - Klasy premium i Kapeć (9k): `farma-kopalnia` — „klasy premium (rozdz. 6.5)…” (bez wypraw `klasa-w-butiku`, odbiór
   `grantMineItem`, cechy Astronautki, `forgedPower` z tęczową różdżką, Iskierki klas premium, zejście zużywa wyprawę,
   ostatnia działa do końca wyprawy, potem znów „w Butiku”, kto czego może używać, `onlyFor`) i „Kapeć i Packa za

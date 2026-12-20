@@ -3,7 +3,7 @@
 // z dopiskiem „Tylko dla …”), pytanie o powrót na powierzchnię, wynik wyprawy, wybór Iskierki wyprawy, wózek Kreta
 // Wiesława i skrzynia-zagadka. Okna jak reszta Farmy (`sheets.show` — jedno naraz); czynności przez czyste funkcje
 // z sim/mine.js.
-import { dziupaki, plural, reasonText } from "../config.js";
+import { dziupaki, plural, reasonText, usesText } from "../config.js";
 import { itemInfo } from "../data/items.js";
 import {
   BASIC_CLASS_IDS,
@@ -39,6 +39,7 @@ import {
   placeBest,
   placeOpen,
   toggleLook,
+  usesLeft,
 } from "../sim/mine.js";
 import { mealEffectsText } from "../data/recipes.js";
 import { budWorksFor } from "../data/tree.js";
@@ -59,11 +60,16 @@ const nameOf = (id) => GEAR[id]?.name || POTIONS[id]?.name || itemInfo(id).name;
 const heartsSpan = (halves) => svgSpan(heartsRow(halves), "farma-svg farma-mine-hearts");
 const budsText = (count) => `${count} ${plural(count, ["pąk", "pąki", "pąków"])}`;
 const runsText = (count) => `${count} ${plural(count, ["wyprawa", "wyprawy", "wypraw"])}`;
-/** Ile zostało rzeczy za Wypluffki: wyprawy (bronie na wyprawy), rzuty (Kapeć) albo uderzenia (Packa). */
+/**
+ * Ile zostało rzeczy za Wypluffki — wyprawy (bronie na wyprawy), rzuty (Kapeć) albo uderzenia (Packa) — i broni za
+ * Dziupaki (użycia — punkt 6.13).
+ */
 const premiumLeft = (id, count) =>
-  GEAR[id]?.premium === "runs"
-    ? runsText(count)
-    : `${count} ${plural(count, id === "bron:kapec" ? ["rzut", "rzuty", "rzutów"] : ["uderzenie", "uderzenia", "uderzeń"])}`;
+  GEAR[id]?.uses
+    ? usesText(count)
+    : GEAR[id]?.premium === "runs"
+      ? runsText(count)
+      : `${count} ${plural(count, id === "bron:kapec" ? ["rzut", "rzuty", "rzutów"] : ["uderzenie", "uderzenia", "uderzeń"])}`;
 // Sloty klas premium: bez drugiej ręki i stroju (mają własny strój — rozdz. 6.5).
 const slotsOf = (cls) => (CLASSES[cls]?.premium ? SLOTS.filter((slot) => slot === "bron" || slot === "amulet") : SLOTS);
 
@@ -239,10 +245,12 @@ export function createMineSheets(ctx) {
         const id = loadout[slot];
         const item = el("li", "farma-item");
         item.dataset.mineSlot = slot;
+        // Broń za Dziupaki (punkt 6.13) — ile użyć zostało.
+        const uses = GEAR[id]?.uses ? ` · ${usesText(usesLeft(mine, id))}` : "";
         item.append(
           pic(id),
           el("span", "farma-item-name", id ? nameOf(id) : "—"),
-          el("span", "farma-price", SLOT_NAMES[slot]),
+          el("span", "farma-price", `${SLOT_NAMES[slot]}${uses}`),
         );
         item.append(button("Zmień", () => pickFor(cls, slot), { data: { mineChange: slot } }));
         list.append(finishRow(item));
@@ -340,8 +348,13 @@ export function createMineSheets(ctx) {
       const usable = canUse(cls, id);
       const item = el("li", `farma-item${usable ? "" : " is-locked"}`);
       item.dataset.mineItem = id;
-      const premium = GEAR[id]?.premium;
-      const left = premium ? premiumLeft(id, mine.premium[id] || 0) : slot === "pas" ? `× ${mine.stash[id] || 0}` : "";
+      const left = GEAR[id]?.uses
+        ? premiumLeft(id, usesLeft(mine, id))
+        : GEAR[id]?.premium
+          ? premiumLeft(id, mine.premium[id] || 0)
+          : slot === "pas"
+            ? `× ${mine.stash[id] || 0}`
+            : "";
       item.append(
         pic(id),
         el("span", "farma-item-name", nameOf(id)),

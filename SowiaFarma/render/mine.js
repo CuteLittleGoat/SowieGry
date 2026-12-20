@@ -284,6 +284,8 @@ export function drawMineActors(
 export function drawMineEffects(context, fight, owl, { time = 0, reducedMotion = false } = {}) {
   if (!fight || !owl) return;
   const clock = reducedMotion ? 0 : time;
+  // Zamach Wałka do ciasta albo Sznurka od prania (bronie za Dziupaki, punkt 6.13) — gaśnie przez `swingTime` s.
+  if (fight.swing) art.drawSwing(context, fight.swing, fight.swing.left / COMBAT.swingTime);
   if (fight.orbit > 0) art.drawOrbit(context, owl.x, owl.y - 0.35, Math.min(1, fight.orbit / 0.3), clock);
   if (fight.rain > 0) art.drawRainCloud(context, owl.x, owl.y - 0.2, Math.min(1, fight.rain / 0.3), clock);
 }

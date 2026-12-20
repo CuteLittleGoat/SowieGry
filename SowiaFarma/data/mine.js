@@ -783,10 +783,11 @@ function weapons() {
 // Ekwipunek kopalni (rozdz. 6.2, 7.2 i 7.3). `classes` — kto może go założyć (rzecz innej klasy jest w Skrzyni
 // górniczej wyszarzona — także rzeczy za Wypluffki), `price` i `ore` — Kuźnia (Dziupaki + ruda), `premium` — rzecz
 // za Wypluffki na `runs` wypraw albo `hits` uderzeń / rzutów (Packa na muchy — decyzja z 2026-12-01, Kapeć —
-// 2026-12-03), `boss` — może wypaść ze skrzyni bossa. Działanie: `power` (obrażenia broni; `forged` — jak najlepsza
-// broń z Kuźni, `strength` — tyle razy najlepsza broń z Kuźni tej klasy), `range` i `pull` (kafelki), `ranged`
-// (pocisk w locie), `block` (część obrażeń z przodu), `hearts` (+serduszka), `cooldown` (krótsze odnowienie), `loot`
-// (+łupy), `light` (+kafelki widzenia).
+// 2026-12-03), `uses` i `dziupaki` — broń za Dziupaki z półki „Bronie na wyprawę” (paczka użyć, punkt 6.13),
+// `boss` — może wypaść ze skrzyni bossa. Działanie: `power` (obrażenia broni; `forged` — jak najlepsza broń z Kuźni,
+// `strength` — tyle razy najlepsza broń z Kuźni tej klasy), `range` i `pull` (kafelki), `ranged` (pocisk w locie),
+// `effect` (drugie trafienie broni za Dziupaki), `block` (część obrażeń z przodu), `hearts` (+serduszka), `cooldown`
+// (krótsze odnowienie), `loot` (+łupy), `light` (+kafelki widzenia).
 export const GEAR = Object.freeze(
   Object.fromEntries(
     Object.entries({
@@ -849,6 +850,106 @@ export const GEAR = Object.freeze(
         pierce: 2,
         premium: "runs",
         runs: 5,
+      },
+      // Bronie za Dziupaki (STAN_PRAC, punkt 6.13 — prośba właściciela z 2026-12-20, N14; propozycja zaakceptowana tego
+      // samego dnia): po jednej dla każdej klasy, z półki „Bronie na wyprawę” w Kuźni Kozy Bogny (od pierwszej wykutej
+      // broni). Paczka `uses` użyć za `dziupaki` (dokupienie dolicza użycia, licznik `mine.uses`; jedno użycie = jedno
+      // uderzenie, rzut albo czar), siła — `strength` razy najlepsza broń z Kuźni tej klasy (mniej niż Packa i Kapeć za
+      // Wypluffki), do tego `effect` (sim/combat.js): "luk" — zamach trafia też ćmy tuż obok celu przed Sówką, "petla"
+      // — sznurek smaga też najbliższą ćmę przy celu i przyciąga obie do Sówki, "ochlapanie" — bańka pęka, a piana leci
+      // w najbliższą inną ćmę, "kolko" — brokat wybucha kółkiem (`radius` kafelka) wokół celu, "ziarenka" — z kuli
+      // wyskakują `extra` ziarenka w najbliższe ćmy, "bumerang" — liść wraca przez najbliższą ćmę (albo do Sówki).
+      // `side` — siła drugiego trafienia (× obrażenia broni), `joke` — żart w Kuźni, `gone` — po ostatnim użyciu.
+      "bron:walek": {
+        slot: "bron",
+        kind: "walek",
+        name: "Wałek do ciasta Klementyny",
+        classes: W,
+        range: 1,
+        strength: 1.3,
+        effect: "luk",
+        side: 0.7,
+        uses: 40,
+        dziupaki: 200,
+        joke: "Klementyna pożycza, ale prosi o zwrot przed pieczeniem.",
+        gone: "Wałek wrócił do Klementyny — akurat na pieczenie.",
+      },
+      "bron:bankownica": {
+        slot: "bron",
+        kind: "bankownica",
+        name: "Różdżka-bańkownica",
+        classes: C,
+        range: 4,
+        ranged: true,
+        strength: 1.3,
+        effect: "ochlapanie",
+        side: 0.5,
+        uses: 40,
+        dziupaki: 200,
+        joke: "Z Pralni pod Bąbelkiem. Pachnie lawendą. Ćmy — mniej.",
+        gone: "Płyn do baniek się skończył — różdżka wróciła do Pralni pod Bąbelkiem.",
+      },
+      "bron:sznurek": {
+        slot: "bron",
+        kind: "sznurek",
+        name: "Sznurek od prania",
+        classes: P,
+        range: 2,
+        pull: 3,
+        strength: 1.25,
+        effect: "petla",
+        side: 1,
+        uses: 40,
+        dziupaki: 200,
+        joke: "Z Pralni pod Bąbelkiem. Klamerki policzone.",
+        gone: "Sznurek wrócił na podwórko Pralni — klamerki policzone, wszystkie są.",
+      },
+      "bron:brokat": {
+        slot: "bron",
+        kind: "brokat",
+        name: "Pistolet na brokat",
+        classes: A,
+        range: 4,
+        ranged: true,
+        strength: 1.2,
+        effect: "kolko",
+        side: 0.6,
+        radius: 1,
+        uses: 40,
+        dziupaki: 200,
+        joke: "Brokat znajdziesz w piórach jeszcze przez tydzień.",
+        gone: "Brokat się skończył. W piórach zostanie jeszcze przez tydzień.",
+      },
+      "bron:popcorn": {
+        slot: "bron",
+        kind: "popcorn",
+        name: "Armatka na popcorn",
+        classes: R,
+        range: 3,
+        ranged: true,
+        strength: 1.3,
+        effect: "ziarenka",
+        side: 0.4,
+        extra: 2,
+        uses: 40,
+        dziupaki: 200,
+        joke: "Ćmy uwielbiają popcorn — dlatego tak się dziwią.",
+        gone: "Popcorn się skończył — ćmy liczyły na dokładkę.",
+      },
+      "bron:shuriken": {
+        slot: "bron",
+        kind: "shuriken",
+        name: "Shuriken z liścia Monstery",
+        classes: O,
+        range: 3,
+        ranged: true,
+        strength: 1.25,
+        effect: "bumerang",
+        side: 0.6,
+        uses: 40,
+        dziupaki: 200,
+        joke: "Liść odrośnie. Godność ćmy — niekoniecznie.",
+        gone: "Liść Monstery zwiędł — ale w doniczce już rośnie nowy.",
       },
       "reka:tarcza-lisc": {
         slot: "reka",
@@ -989,6 +1090,19 @@ export const GEAR = Object.freeze(
 );
 export const GEAR_IDS = Object.freeze(Object.keys(GEAR));
 export const START_GEAR = Object.freeze(GEAR_IDS.filter((id) => GEAR[id].start));
+// Bronie za Dziupaki (punkt 6.13): półka „Bronie na wyprawę” w Kuźni; najwięcej użyć jednej broni w Skrzyni górniczej.
+export const PACK_GEAR = Object.freeze(GEAR_IDS.filter((id) => GEAR[id].uses > 0));
+
+// Co robi drugie trafienie broni za Dziupaki (`effect` — sim/combat.js) — do Kuźni i Skrzyni górniczej.
+export const EFFECT_TEXTS = Object.freeze({
+  luk: "zamach łukiem — dostają też ćmy tuż obok celu",
+  ochlapanie: "bańka pęka i ochlapuje najbliższą ćmę",
+  petla: "smaga cel i najbliższą ćmę obok, przyciąga obie",
+  kolko: "brokat wybucha kółkiem wokół celu",
+  ziarenka: "kula w cel, dwa ziarenka w najbliższe ćmy",
+  bumerang: "liść wraca jak bumerang przez najbliższą ćmę",
+});
+export const USES_MAX = 400;
 
 // Mikstury (pas — 3 miejsca; rozdz. 4.1 i 7): herbatka z Kuźni (Dziupaki) i mikstury za Wypluffki (zapasy Sowiego
 // Banku, decyzja z 2026-11-29). `heal` — połówki serduszka (Infinity — wszystkie).

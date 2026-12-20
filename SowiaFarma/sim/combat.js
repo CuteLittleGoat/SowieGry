@@ -13,6 +13,8 @@
 // a wciornastek po ataku ucieka (`scurry`). Klasy premium
 // (rozdz. 6.5): bronie z dystansu strzelają pociskiem jak gwiazdka (`stats.ranged`, wygląd `stats.shot`), Orbita
 // odpycha ćmy, Deszczyk usypia przeciwników (`sleepT` — śpiący stoi i nie atakuje), Abordaż działa raz na poziom.
+// Bronie za Dziupaki (punkt 6.13) mają drugie trafienie (`stats.effect`): łuk Wałka, pętlę Sznurka, kółko brokatu
+// i pociski-dzieci (bańka piany, ziarenka popcornu, liść-bumerang) — `sideHits` i `starEffect`.
 import { createRng } from "../../shared/engine/rng.js";
 import { ABILITIES, BOSS, EVENTS, FOES, GOAT, PLACE_BOSS, foeDamage, foeHp } from "../data/mine.js";
 
@@ -80,6 +82,16 @@ export const COMBAT = Object.freeze({
   circleRadius: 0.9,
   circleSpin: 1.8,
   scurry: 1.3,
+  // Bronie za Dziupaki (punkt 6.13): drugie trafienie (× `stats.side` obrażeń) — Wałek łukiem w ćmy do `arc` kafelka
+  // od celu (przed Sówką), Sznurek pętlą w najbliższą ćmę do `loop` kafelka (obie podciąga o `tug` do Sówki), bańka
+  // piany, ziarenka popcornu i liść-bumerang lecą do najbliższych ćm do `hop` kafelków, brokat — kółko o promieniu
+  // `stats.burst` + `ring`; zamach Wałka i Sznurka widać przez `swingTime` s.
+  arc: 1.25,
+  loop: 1.6,
+  tug: 0.8,
+  hop: 3,
+  ring: 0.35,
+  swingTime: 0.3,
 });
 
 // Indeks bossa i pająków z wydarzenia w walce (ćmy poziomu mają indeksy 0, 1, …).
@@ -187,6 +199,9 @@ export function createCombat(level, stats, { cozy = false } = {}) {
     // Widok umiejętności klas premium: Orbita (pierścień gwiazdek) i Deszczyk (chmurka) — sekundy do końca.
     orbit: 0,
     rain: 0,
+    // Zamach Wałka albo Sznurka (bronie za Dziupaki): { look, left, x, y (cel), ox, oy (Sówka), x2, y2 (druga ćma
+    // Sznurka albo null) } — tylko do rysowania.
+    swing: null,
     firstHitFree: Boolean(stats?.firstHitFree),
   };
 }
@@ -225,6 +240,17 @@ export function foeNear(combat, x, y, radius = 0.8) {
     }
   }
   return best;
+}
+
+/**
+ * Najbliższe ćmy przy punkcie (x, y): w walce, nie pod ziemią, bez indeksów z `skip`, bliżej niż `radius` — najwyżej
+ * `count`, od najbliższej.
+ */
+function nearestFoes(combat, x, y, radius, count, skip = []) {
+  return combat.foes
+    .filter((foe) => !foe.gone && !foe.under && !skip.includes(foe.index) && dist(foe.x, foe.y, x, y) <= radius)
+    .sort((a, b) => dist(a.x, a.y, x, y) - dist(b.x, b.y, x, y))
+    .slice(0, count);
 }
 
 /** Cios przeciwnika w Sówkę (atak po świeceniu, szarża stonki): rana (Iskierka „Twarda skorupka” — pierwszy za darmo). */
@@ -300,7 +326,8 @@ function moveToward(foe, tx, ty, speed, dt, isFloor) {
  * { type: "warn", index } (ćma zaczyna świecić), { type: "breed", index } (mszyca przyprowadziła siostrę — K5b),
  * { type: "slime", kind } (Sówka weszła w śluz ślimaka — `kind: "slime"` — albo w pajęczynkę przędziorka — `"web"`),
  * { type: "pop" | "dig", index } (turkuć wyskoczył spod ziemi / znów się zakopał — Górska Grota), { type: "aim", index }
- * (stonka celuje — zaraz szarża; Lochy).
+ * (stonka celuje — zaraz szarża; Lochy), { type: "burst", look, x, y } (pocisk broni za Dziupaki trafił: piana,
+ * popcorn albo brokat — chmurka w main.js).
  */
 export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   const events = [];
@@ -311,6 +338,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   combat.slow = Math.max(0, combat.slow - dt);
   combat.orbit = Math.max(0, combat.orbit - dt);
   combat.rain = Math.max(0, combat.rain - dt);
+  if (combat.swing && (combat.swing.left -= dt) <= 0) combat.swing = null;
   for (const foe of combat.foes) {
     if (foe.gone || foe.kind === "boss" || foe.goatSpider) continue;
     const info = FOES[foe.kind] || FOES.pylek;
@@ -545,7 +573,9 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   stepBoss(combat, dt, owl, events, isFloor);
   stepGoat(combat, dt, events, isFloor);
   // Gwiazdki z różdżki: lecą prosto, trafiają pierwszą ćmę na drodze (z kometą — dwie), odbijają się raz od ściany
-  // (Iskierka „Odbita gwiazdka”), znikają za zasięgiem.
+  // (Iskierka „Odbita gwiazdka”), znikają za zasięgiem. Pocisk broni za Dziupaki po pierwszym trafieniu wypuszcza
+  // pociski-dzieci (`born` — lecą od następnego kroku) albo kółko brokatu; liść bez celu wraca do Sówki (`harmless`).
+  const born = [];
   for (const star of combat.stars) {
     const step = COMBAT.starSpeed * dt;
     star.spin = (star.spin || 0) + dt * 14;
@@ -561,17 +591,101 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
         else star.dy = -star.dy;
       } else star.left = 0;
     }
+    if (star.harmless) continue;
     for (const foe of combat.foes) {
       if (foe.gone || foe.under || star.left <= 0 || star.hit.includes(foe.index)) continue;
       if (dist(foe.x, foe.y, star.x, star.y) > COMBAT.radius) continue;
       star.hit.push(foe.index);
       hurtFoe(combat, foe, star.damage, events, { ranged: true });
+      if (star.effect) starEffect(combat, star, foe, owl, born, events);
       star.pierce -= 1;
       if (star.pierce <= 0) star.left = 0;
     }
   }
-  combat.stars = combat.stars.filter((star) => star.left > 0);
+  combat.stars = combat.stars.filter((star) => star.left > 0).concat(born);
   return events;
+}
+
+// Wygląd pocisków-dzieci broni za Dziupaki (punkt 6.13) i chmurki przy pierwszym trafieniu (render/world.js `burst`).
+const CHILD_LOOK = Object.freeze({ ochlapanie: "piana", ziarenka: "ziarenko", bumerang: "shuriken" });
+const EFFECT_BURST = Object.freeze({ ochlapanie: "piana", ziarenka: "popcorn", kolko: "brokat" });
+
+// Pocisk w locie z punktu (x, y) do punktu (tx, ty): zasięg do celu z zapasem, bez przebicia i odbić.
+function shot(x, y, tx, ty, damage, look, hit) {
+  const distance = Math.max(0.01, dist(x, y, tx, ty));
+  return {
+    x,
+    y,
+    dx: (tx - x) / distance,
+    dy: (ty - y) / distance,
+    left: distance + 0.6,
+    damage,
+    pierce: 1,
+    bounce: false,
+    look,
+    spin: 0,
+    hit: [...hit],
+    effect: null,
+  };
+}
+
+/**
+ * Pierwsze trafienie pocisku broni za Dziupaki (raz na pocisk): Pistolet na brokat — kółko brokatu wokół ćmy,
+ * Różdżka-bańkownica — bańka piany do najbliższej innej ćmy, Armatka na popcorn — ziarenka do `stats.extra`
+ * najbliższych, Shuriken — liść leci dalej do najbliższej ćmy albo (bez celu) wraca do Sówki bez obrażeń.
+ */
+function starEffect(combat, star, foe, owl, born, events) {
+  const effect = star.effect;
+  star.effect = null;
+  const side = star.damage * star.side;
+  if (EFFECT_BURST[effect]) events.push({ type: "burst", look: EFFECT_BURST[effect], x: foe.x, y: foe.y });
+  if (effect === "kolko") {
+    for (const other of nearestFoes(combat, foe.x, foe.y, star.burst + COMBAT.ring, Infinity, star.hit))
+      hurtFoe(combat, other, side, events, { ranged: true });
+    return;
+  }
+  const look = CHILD_LOOK[effect];
+  if (!look) return;
+  const targets = nearestFoes(combat, foe.x, foe.y, COMBAT.hop, effect === "ziarenka" ? star.extra || 1 : 1, star.hit);
+  for (const other of targets) born.push(shot(foe.x, foe.y, other.x, other.y, side, look, star.hit));
+  if (effect === "bumerang" && !targets.length)
+    born.push({ ...shot(foe.x, foe.y, owl.x, owl.y - 0.2, 0, look, star.hit), harmless: true });
+}
+
+// Podciągnięcie ćmy do Sówki — najwyżej o `tug`, nie bliżej niż `keep` (tam ćmy i tak podlatują); boss się nie daje.
+function tugToward(foe, owl, isFloor) {
+  if (foe.kind === "boss" || foe.gone) return;
+  const step = Math.min(COMBAT.tug, dist(foe.x, foe.y, owl.x, owl.y) - COMBAT.keep);
+  if (step > 0) moveToward(foe, owl.x, owl.y, step, 1, isFloor);
+}
+
+/**
+ * Drugie trafienie broni za Dziupaki z bliska (punkt 6.13): Wałek do ciasta — łuk zamachu w ćmy przy celu (przed
+ * Sówką), Sznurek od prania — pętla w najbliższą ćmę przy celu; obie ćmy podciąga do Sówki.
+ */
+function sideHits(combat, foe, owl, stats, events, isFloor) {
+  const side = stats.damage * (stats.side || 0);
+  if (stats.effect === "luk") {
+    const dx = foe.x - owl.x;
+    const dy = foe.y - owl.y;
+    for (const other of nearestFoes(combat, foe.x, foe.y, COMBAT.arc, Infinity, [foe.index]))
+      if ((other.x - owl.x) * dx + (other.y - owl.y) * dy > 0) hurtFoe(combat, other, side, events);
+    combat.swing = { look: "walek", left: COMBAT.swingTime, x: foe.x, y: foe.y, ox: owl.x, oy: owl.y };
+  } else if (stats.effect === "petla") {
+    const second = nearestFoes(combat, foe.x, foe.y, COMBAT.loop, 1, [foe.index])[0];
+    if (second) hurtFoe(combat, second, side, events);
+    combat.swing = {
+      look: "sznurek",
+      left: COMBAT.swingTime,
+      x: foe.x,
+      y: foe.y,
+      ox: owl.x,
+      oy: owl.y,
+      x2: second ? second.x : null,
+      y2: second ? second.y : null,
+    };
+    for (const pulled of [foe, second]) if (pulled) tugToward(pulled, owl, isFloor);
+  }
 }
 
 /**
@@ -803,9 +917,11 @@ export function inReach(combat, index, owl, stats) {
 
 /**
  * Atak Sówki na ćmę `index` bronią klasy: z bliska i biczem — od razu (bicz z kometą trafia też ćmę za nią), różdżką,
- * bronią klasy premium i Kapciem — pocisk w locie (`look` — jego wygląd). → { ok, events } albo { ok: false, reason: "brak" | "odnowienie" | "daleko" }.
+ * bronią klasy premium i Kapciem — pocisk w locie (`look` — jego wygląd); bronie za Dziupaki — z drugim trafieniem
+ * (`sideHits`, `starEffect`). `isFloor` — ćma podciągnięta Sznurkiem nie wchodzi w ścianę.
+ * → { ok, events } albo { ok: false, reason: "brak" | "odnowienie" | "daleko" }.
  */
-export function owlAttack(combat, index, owl, stats) {
+export function owlAttack(combat, index, owl, stats, { isFloor = () => true } = {}) {
   const foe = foeOf(combat, index);
   if (!foe) return { ok: false, reason: "brak" };
   if (combat.attackCd > 0) return { ok: false, reason: "odnowienie" };
@@ -828,11 +944,16 @@ export function owlAttack(combat, index, owl, stats) {
       look: stats.shot || "rozdzka",
       spin: 0,
       hit: [],
+      effect: stats.effect || null,
+      side: stats.side || 0,
+      burst: stats.burst || 0,
+      extra: stats.extra || 0,
     });
     events.push({ type: "star" });
     return { ok: true, events, ranged: true };
   }
   hurtFoe(combat, foe, stats.damage, events);
+  if (stats.effect) sideHits(combat, foe, owl, stats, events, isFloor);
   if ((stats.pierce || 1) > 1) {
     // Bicz / miecz z kometą: druga ćma za pierwszą (w tę samą stronę, do 1,5 kafelka dalej).
     const dx = foe.x - owl.x;

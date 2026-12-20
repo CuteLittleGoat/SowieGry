@@ -51,6 +51,7 @@ import {
   SPARKS,
   SPARK_CHOICES,
   START_GEAR,
+  USES_MAX,
   canUse,
   classKey,
   rockHits,
@@ -98,6 +99,8 @@ export function defaultMine() {
     stash: Object.fromEntries(START_GEAR.map((id) => [id, 1])),
     loadouts: Object.fromEntries(CLASS_IDS.map((cls) => [cls, defaultLoadout(cls)])),
     premium: {},
+    // Bronie za Dziupaki (punkt 6.13): ile użyć zostało każdej z półki „Bronie na wyprawę” w Kuźni.
+    uses: {},
     cls: null,
     // Miejsca wypraw (K5b): wybrane miejsce i rekordy miejsc innych niż kopalnia (rekord kopalni — `best`).
     place: "kopalnia",
@@ -119,6 +122,14 @@ function normalizeCounts(items) {
     const amount = count(value);
     if (amount > 0) result[key] = amount;
   }
+  return result;
+}
+
+// Użycia broni za Dziupaki z zapisu: dodatnie liczby całkowite, znane bronie najwyżej `USES_MAX` (inne klucze
+// zostają — „nic nie ginie”).
+function normalizeUses(raw) {
+  const result = normalizeCounts(raw);
+  for (const [id, value] of Object.entries(result)) if (GEAR[id]?.uses) result[id] = Math.min(USES_MAX, value);
   return result;
 }
 
@@ -220,6 +231,7 @@ export function normalizeMine(raw) {
       ...Object.fromEntries(CLASS_IDS.map((cls) => [cls, normalizeLoadout(cls, loadouts[cls])])),
     },
     premium: normalizeCounts(raw.premium),
+    uses: normalizeUses(raw.uses),
     cls: CLASS_IDS.includes(raw.cls) ? raw.cls : null,
     place: playable(raw.place) ? raw.place : "kopalnia",
     places: normalizePlaces(raw.places),
@@ -303,10 +315,19 @@ export function claimButikLooks(state, ids) {
   return added;
 }
 
-/** Czy Sówka ma rzecz `id` (rzeczy za Wypluffki — póki mają wyprawy / uderzenia, mikstury — póki są w Skrzyni). */
+/**
+ * Czy Sówka ma rzecz `id` (rzeczy za Wypluffki — póki mają wyprawy / uderzenia, bronie za Dziupaki — póki mają użycia,
+ * mikstury — póki są w Skrzyni).
+ */
 export function owns(mine, id) {
   if (GEAR[id]?.premium) return (mine.premium[id] || 0) > 0;
+  if (GEAR[id]?.uses) return usesLeft(mine, id) > 0;
   return (mine.stash[id] || 0) > 0;
+}
+
+/** Ile użyć zostało broni za Dziupaki `id` (punkt 6.13; inne rzeczy — 0). */
+export function usesLeft(mine, id) {
+  return GEAR[id]?.uses ? mine.uses?.[id] || 0 : 0;
 }
 
 /** Ile wypraw zostało klasie premium `cls` (zapas `klasa:<id>`); klasy podstawowe — bez końca (Infinity). */
@@ -481,7 +502,8 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
   const amulet = pick("amulet") || {};
   const has = (id) => sparks.includes(id);
   const tree = treeBoosts(buds, cls);
-  // Packa i Kapeć — wielokrotność najlepszej broni z Kuźni (`strength`), bronie klas premium — jak ona (`forged`).
+  // Packa, Kapeć i bronie za Dziupaki — wielokrotność najlepszej broni z Kuźni (`strength`), bronie klas premium — jak
+  // ona (`forged`).
   const power = weapon.strength
     ? forgedPower(mine, cls) * weapon.strength
     : weapon.forged
@@ -496,11 +518,18 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
       power * klass.damage * (has("sila") ? 1.2 : 1) * (1 + tree.damage) * (1 + food.damage) + (amulet.damage || 0),
     range:
       (weapon.range || 1) +
-      (has("armata") && weapon.kind === "armatka" ? 1 : 0) +
+      (has("armata") && (weapon.kind === "armatka" || weapon.kind === "popcorn") ? 1 : 0) +
       (weapon.kind === "rozdzka" ? tree.range : 0),
-    // Broń z dystansu: pocisk w locie (`shot` — jak wygląda: gwiazdka, pył, konfetti, kropla, kapeć).
+    // Broń z dystansu: pocisk w locie (`shot` — jak wygląda: gwiazdka, pył, konfetti, kropla, kapeć, bańka, brokat,
+    // popcorn, liść).
     ranged: Boolean(weapon.ranged),
     shot: weapon.ranged ? weapon.kind : null,
+    // Bronie za Dziupaki (punkt 6.13): drugie trafienie (`effect`), jego siła (`side` × obrażenia), promień kółka
+    // brokatu (`burst`) i liczba ziarenek popcornu (`extra`) — sim/combat.js.
+    effect: weapon.effect || null,
+    side: weapon.side || 0,
+    burst: weapon.radius || 0,
+    extra: weapon.extra || 0,
     pull: weapon.pull ? Math.max(has("lasso") ? 4 : weapon.pull, tree.pull) : 0,
     pierce: Math.max(weapon.pierce || 1, has("pyl") && weapon.kind === "pyl" ? 2 : 1),
     block: hand.block || 0,
@@ -631,23 +660,27 @@ export function runStats(state) {
   return heroStats(view, run.cls, run.loadout, run.sparks, run.tree, run.meal);
 }
 
-// Przy tylu uderzeniach / rzutach Packą albo Kapciem gra raz mówi „zostały …” (bez okienek).
+// Przy tylu uderzeniach / rzutach Packą albo Kapciem (i użyciach broni za Dziupaki) gra raz mówi „zostały …” (bez
+// okienek).
 export const HIT_WARN = 3;
 
 /**
- * Jedno uderzenie Packą na muchy albo rzut Kapciem w wyprawie (rzeczy za Wypluffki na uderzenia): ubywa jedna sztuka
- * zapasu; po ostatniej w łapce zostaje najlepsza zwykła broń klasy (`bestWeapon`) — także w zestawie na poziomie 0.
- * → { ok, id, left, warn, usedUp, weapon } albo { ok: false, reason }.
+ * Jedno uderzenie Packą na muchy albo rzut Kapciem w wyprawie (rzeczy za Wypluffki na uderzenia) albo jedno użycie
+ * broni za Dziupaki (`uses` — punkt 6.13): ubywa jedna sztuka zapasu (`mine.premium`) albo jedno użycie
+ * (`mine.uses`); po ostatnim w łapce zostaje najlepsza zwykła broń klasy (`bestWeapon`) — także w zestawie na poziomie
+ * 0. → { ok, id, left, warn, usedUp, weapon } albo { ok: false, reason }.
  */
 export function spendHit(state) {
   const mine = mineOf(state);
   const run = mine.run;
   if (!run) return { ok: false, reason: "brak-wyprawy" };
   const weapon = GEAR[run.loadout.bron];
-  if (weapon?.premium !== "hits") return { ok: false, reason: "nic-tu-nie-ma" };
-  const left = Math.max(0, (mine.premium[weapon.id] || 0) - 1);
-  if (left > 0) mine.premium[weapon.id] = left;
-  else delete mine.premium[weapon.id];
+  const pack = Boolean(weapon?.uses);
+  if (weapon?.premium !== "hits" && !pack) return { ok: false, reason: "nic-tu-nie-ma" };
+  const counts = pack ? (mine.uses ||= {}) : mine.premium;
+  const left = Math.max(0, (counts[weapon.id] || 0) - 1);
+  if (left > 0) counts[weapon.id] = left;
+  else delete counts[weapon.id];
   const usedUp = left <= 0;
   if (usedUp) {
     run.loadout.bron = bestWeapon(mine, run.cls);

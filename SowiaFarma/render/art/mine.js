@@ -1320,7 +1320,19 @@ export function drawRecordBoard(context, cx, cy) {
 /** Gwiazdka z różdżki w locie: złota gwiazdka ze smugą za sobą (kierunek `dx`, `dy`). */
 export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", spin = 0 } = {}) {
   // Smuga za pociskiem (kolor według broni).
-  const trail = { pyl: "#bff3ff", armatka: "#ffd6ec", konewka: "#bfe6ff", kapec: "#ffe0ef" }[look] || "#fff1a8";
+  const trail =
+    {
+      pyl: "#bff3ff",
+      armatka: "#ffd6ec",
+      konewka: "#bfe6ff",
+      kapec: "#ffe0ef",
+      bankownica: "#e8f6ff",
+      piana: "#e8f6ff",
+      brokat: "#ffd6ec",
+      popcorn: "#fff3c4",
+      ziarenko: "#fff3c4",
+      shuriken: "#c8f5ea",
+    }[look] || "#fff1a8";
   context.save();
   context.globalAlpha *= 0.55;
   stroke(
@@ -1369,7 +1381,122 @@ export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", 
     shine(context, x - 0.03, y - 0.03, 0.025, 0.04, -0.5, 0.8);
   } else if (look === "kapec") {
     drawSlipper(context, x, y, 0.3, spin);
+  } else if (look === "bankownica" || look === "piana") {
+    // Bańka z Różdżki-bańkownicy (i mniejsza bańka piany po pęknięciu): przezroczysta, z tęczowym rantem i połyskiem.
+    const radius = look === "piana" ? 0.09 : 0.14;
+    ell(context, x, y, radius, radius, rgba("#c8f0ff", 0.55), LINE * 0.5);
+    context.beginPath();
+    context.arc(x, y, radius * 0.72, 0.2, 1.6);
+    context.lineWidth = LINE * 0.4;
+    context.strokeStyle = rgba("#ff9ccf", 0.7);
+    context.stroke();
+    shine(context, x - radius * 0.35, y - radius * 0.35, radius * 0.3, radius * 0.18, -0.6, 0.9);
+  } else if (look === "brokat") {
+    // Kulka brokatu (Pistolet na brokat): różowa, a dookoła kręcą się złote, fioletowe i białe drobinki.
+    ell(context, x, y, 0.1, 0.1, "#ff9fb2", LINE * 0.6);
+    shine(context, x - 0.03, y - 0.03, 0.03, 0.02, -0.5, 0.9);
+    ["#f4c542", "#b48ce0", "#ffffff", "#7fe3ff"].forEach((color, index) => {
+      const angle = spin + (index * TAU) / 4;
+      star(context, x + Math.cos(angle) * 0.19, y + Math.sin(angle) * 0.19, 0.05, 4, 0.4, color, LINE * 0.35, angle);
+    });
+  } else if (look === "popcorn" || look === "ziarenko") {
+    // Kula popcornu (Armatka na popcorn): trzy kremowe kłębuszki ze złotym środkiem; ziarenko — mniejsze, z dwóch.
+    const size = look === "ziarenko" ? 0.6 : 1;
+    const puffs = look === "ziarenko" ? 2 : 3;
+    for (let index = 0; index < puffs; index += 1) {
+      const angle = spin * 0.5 + (index * TAU) / puffs;
+      ell(
+        context,
+        x + Math.cos(angle) * 0.06 * size,
+        y + Math.sin(angle) * 0.06 * size,
+        0.08 * size,
+        0.075 * size,
+        "#fffaf0",
+        LINE * 0.45,
+      );
+    }
+    ell(context, x, y, 0.035 * size, 0.035 * size, "#f4c542", 0);
+  } else if (look === "shuriken") {
+    // Shuriken z liścia Monstery: zielona czteroramienna gwiazdka z dziurkami jak w liściu, kręci się w locie.
+    star(context, x, y, 0.18, 4, 0.38, "#3fae6a", LINE * 0.6, spin);
+    ell(context, x, y, 0.045, 0.045, "#2f8f5a", LINE * 0.35);
+    for (let index = 0; index < 4; index += 1) {
+      const angle = spin + Math.PI / 4 + (index * TAU) / 4;
+      ell(context, x + Math.cos(angle) * 0.075, y + Math.sin(angle) * 0.075, 0.018, 0.018, "#c8f5ea", 0);
+    }
   } else star(context, x, y, 0.16, 5, 0.45, "#f4c542", LINE * 0.7);
+}
+
+/**
+ * Zamach broni za Dziupaki z bliska (punkt 6.13; `swing` z sim/combat.js, `alpha` 0–1 — gaśnie): Wałek do ciasta —
+ * biały łuk zamachu od Sówki przez cel i obłoczki mąki; Sznurek od prania — kremowy sznurek od Sówki do celu (i do
+ * drugiej ćmy) z kolorowymi klamerkami.
+ */
+export function drawSwing(context, swing, alpha = 1) {
+  if (!swing) return;
+  context.save();
+  context.globalAlpha *= Math.max(0, Math.min(1, alpha));
+  const ox = swing.ox;
+  const oy = swing.oy - 0.2;
+  if (swing.look === "walek") {
+    const angle = Math.atan2(swing.y - oy, swing.x - ox);
+    const radius = Math.max(0.6, Math.hypot(swing.x - ox, swing.y - oy));
+    context.beginPath();
+    context.arc(ox, oy, radius, angle - 0.8, angle + 0.8);
+    context.lineCap = "round";
+    context.lineWidth = 0.16;
+    context.strokeStyle = rgba(INK, 0.35);
+    context.stroke();
+    context.lineWidth = 0.1;
+    context.strokeStyle = "#fffaf2";
+    context.stroke();
+    for (const turn of [-0.6, 0, 0.6])
+      ell(
+        context,
+        ox + Math.cos(angle + turn) * (radius + 0.12),
+        oy + Math.sin(angle + turn) * (radius + 0.12),
+        0.07,
+        0.06,
+        "#fffaf2",
+        LINE * 0.35,
+      );
+  } else if (swing.look === "sznurek") {
+    const rope = (tx, ty) => {
+      const mx = (ox + tx) / 2;
+      const my = (oy + ty) / 2 + 0.25;
+      stroke(
+        context,
+        [
+          [ox, oy],
+          [mx, my],
+          [tx, ty],
+        ],
+        INK,
+        0.11,
+      );
+      stroke(
+        context,
+        [
+          [ox, oy],
+          [mx, my],
+          [tx, ty],
+        ],
+        "#f5ecd7",
+        0.06,
+      );
+      return [mx, my - 0.12];
+    };
+    const pins = [rope(swing.x, swing.y)];
+    if (swing.x2 !== null && swing.y2 !== null) pins.push(rope(swing.x2, swing.y2));
+    pins.forEach(([px, py], index) => {
+      context.save();
+      context.translate(px, py);
+      context.rotate(0.3);
+      roundRect(context, -0.035, -0.09, 0.07, 0.16, 0.02, index ? "#7fc8f0" : "#ff9fb2", LINE * 0.4);
+      context.restore();
+    });
+  }
+  context.restore();
 }
 
 /** Kapeć (rzecz za Wypluffki): różowy, puchaty, z pomponem — w locie kręci się (`spin`). */

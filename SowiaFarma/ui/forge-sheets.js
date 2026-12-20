@@ -1,17 +1,19 @@
-// Sowia Farma — arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (Analiza 9, rozdz. 7.2 i 7.4; etap K6).
-// Kuźnia: powitanie Bogny, Dziupaki, ruda i kryształy (plecak + skrzynia w domu), a pod spodem grupy — Kilof (następny
-// poziom z opisem), Herbatka z rumianku (×1 / ×5 do Skrzyni górniczej), rzeczy Wojowniczki, Czarodziejki i Poszukiwaczki
-// (broń, druga ręka, strój — od najtańszej) i amulety dla każdej klasy. Każdy wiersz: ikona, nazwa, co daje, koszt
-// z tym, ile Sówka ma rudy („masz 3”), przycisk „Wykuj” („Masz” — już w Skrzyni górniczej). Gablota: osiem dołków
-// w kolejności kolekcji — znaleziona skamieniałość z nazwą, brakująca — „???”. Okna jak reszta Farmy (`sheets.show`),
-// czynności przez czyste funkcje z sim/forge.js.
-import { dziupaki, plural, reasonText } from "../config.js";
+// Sowia Farma — arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (Analiza 9, rozdz. 7.2 i 7.4; etap K6). Kuźnia:
+// powitanie Bogny, Dziupaki, ruda i kryształy (plecak + skrzynia w domu), a pod spodem grupy — Kilof (następny poziom z
+// opisem), Herbatka z rumianku (×1 / ×5 do Skrzyni górniczej), Bronie na wyprawę za Dziupaki (punkt 6.13 — paczki użyć,
+// po jednej broni dla każdej klasy; przed pierwszą wykutą bronią — sama notka), rzeczy Wojowniczki, Czarodziejki i
+// Poszukiwaczki (broń, druga ręka, strój — od najtańszej) i amulety dla każdej klasy. Każdy wiersz: ikona, nazwa, co
+// daje, koszt z tym, ile Sówka ma rudy („masz 3”), przycisk „Wykuj” („Masz” — już w Skrzyni górniczej). Gablota: osiem
+// dołków w kolejności kolekcji — znaleziona skamieniałość z nazwą, brakująca — „???”. Okna jak reszta Farmy
+// (`sheets.show`), czynności przez czyste funkcje z sim/forge.js.
+import { dziupaki, plural, reasonText, usesText } from "../config.js";
 import { itemInfo } from "../data/items.js";
-import { FOSSILS, FOSSIL_IDS, GEAR, PICK_TEXTS, onlyFor } from "../data/mine.js";
+import { EFFECT_TEXTS, FOSSILS, FOSSIL_IDS, GEAR, PICK_TEXTS, onlyFor } from "../data/mine.js";
 import { SHOPS } from "../data/npcs.js";
 import {
   FORGE_GROUPS,
   TEA,
+  buyPack,
   buyTea,
   forgeGear,
   forgeIron,
@@ -68,6 +70,11 @@ export function gearEffect(id) {
   if (gear.speed) parts.push(`lot szybszy o ${percent(gear.speed)}`);
   if (gear.goat) parts.push("kózka ma +1 serduszko");
   if (gear.damage) parts.push(`+${gear.damage} do obrażeń`);
+  // Bronie za Dziupaki (punkt 6.13): siła względem najlepszej broni z Kuźni i drugie trafienie.
+  if (gear.uses) {
+    parts.unshift(`o ${percent(gear.strength - 1)} mocniejsza od najlepszej broni z Kuźni`);
+    if (EFFECT_TEXTS[gear.effect]) parts.push(EFFECT_TEXTS[gear.effect]);
+  }
   return parts.join(" · ");
 }
 
@@ -214,6 +221,39 @@ export function createForgeSheets(ctx) {
         button("×5", () => tea(5), { data: { forgeTea: "5" } }),
       ],
     });
+
+    // Punkt 6.13: bronie na wyprawę za Dziupaki — paczki użyć (dokupienie dolicza; przed pierwszą wykutą bronią —
+    // notka, co trzeba zrobić).
+    heading(list, "bronie-wyprawa", "Bronie na wyprawę");
+    if (!offers.packs.open) {
+      const note = el("li", "farma-note farma-forge-packs-note", reasonText("bronie-zamkniete"));
+      note.dataset.forgePacks = "zamkniete";
+      list.append(note);
+    } else
+      for (const pack of offers.packs.list) {
+        const gear = GEAR[pack.id];
+        const buy = () => {
+          const result = buyPack(ctx.state(), pack.id);
+          if (settle(result, `${gear.name}: ${usesText(result.left)} — broń czeka w Skrzyni górniczej.`)) forge(true);
+        };
+        row(list, {
+          id: pack.id,
+          pic: gearPic(pack.id),
+          name: gear.name,
+          effect: `${onlyFor(pack.id)} · ${gearEffect(pack.id)} · „${gear.joke}”`,
+          cost: pack.locked
+            ? reasonText("klasa-w-butiku")
+            : `${dziupaki(pack.cost.money)} · ${usesText(pack.count)}${pack.left ? ` · masz ${usesText(pack.left)}${pack.full ? " (pełny zapas)" : ""}` : ""}`,
+          full: pack.locked ? 0 : pack.cost.full || 0,
+          short: !pack.locked && !pack.money,
+          buttons: [
+            button(pack.left ? "Dokup" : "Kup", buy, {
+              disabled: pack.locked || pack.full,
+              data: { forgePack: pack.id },
+            }),
+          ],
+        });
+      }
 
     // Etap 4 (KU3): miedziane garnki do Kuchni — jakość dania zaokrąglana w górę.
     if (offers.pots) {

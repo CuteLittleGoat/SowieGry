@@ -319,6 +319,40 @@ test("klasy premium i Kapeć: karty ze złotą ramką, wyprawa zużywa jedną, A
   expect(errors).toEqual([]);
 });
 
+// Bronie na wyprawę za Dziupaki (punkt 6.13): broń z licznikiem użyć w Przedsionku, pocisk-bańka w walce, po ostatnim
+// użyciu — pożegnanie z żartem i zwykła broń klasy w łapce (także w zestawie klasy).
+test("bronie za Dziupaki 6.13: Różdżka-bańkownica z licznikiem użyć, rzut zużywa użycie, po ostatnim — zwykła różdżka", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => window.SowiaFarma.setDay(31));
+  await farm(page, () => window.SowiaFarma.mineGive("bron:bankownica", 1));
+  await farm(page, () => window.SowiaFarma.enterMine());
+  const sheet = page.locator(".farma-sheet");
+  await sheet.locator('[data-mine-class="czarodziejka"]').click();
+  await sheet.locator('[data-mine-change="bron"]').click();
+  await expect(sheet.locator('[data-mine-item="bron:bankownica"]')).toContainText("1 użycie");
+  await sheet.locator('[data-mine-wear="bron:bankownica"]').click();
+  await expect(sheet.locator('[data-mine-slot="bron"]')).toContainText("Różdżka-bańkownica");
+  await expect(sheet.locator('[data-mine-slot="bron"]')).toContainText("Broń · 1 użycie");
+  await sheet.locator("[data-mine-go]").click();
+  await farm(page, () => window.SowiaFarma.hold(true));
+  const fight = await farm(page, () => window.SowiaFarma.mineFight());
+  const moth = fight.foes.find((foe) => !foe.gone && foe.kind !== "pajak");
+  await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.floor(moth.x), Math.floor(moth.y) + 1]);
+  await farm(page, (index) => window.SowiaFarma.mineEngage(index), moth.index);
+  await farm(page, () => window.SowiaFarma.mineStep(1));
+  const mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.uses["bron:bankownica"]).toBeUndefined();
+  expect(mine.run.loadout.bron).toBe("bron:rozdzka-galazka");
+  expect(mine.loadouts.czarodziejka.bron).toBe("bron:rozdzka-galazka");
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Płyn do baniek się skończył" })).toBeVisible({
+    timeout: 12_000,
+  });
+  expect(errors).toEqual([]);
+});
+
 test("wydarzenia K5: boss z paskiem sił, obrona kózki, wózek Kreta Wiesława, skrzynia-zagadka z rysunkiem", async ({
   page,
 }, testInfo) => {
@@ -669,13 +703,17 @@ test("Kuźnia K6: zamknięta przed kopalnią, kucie za Dziupaki i rudę, kilof, 
   });
   await tapShop(page, "kuznia");
   await expect(sheet.getByRole("heading", { name: "Kuźnia Kozy Bogny" })).toBeVisible();
-  await expect(sheet.locator("[data-forge-group]")).toHaveCount(6);
+  await expect(sheet.locator("[data-forge-group]")).toHaveCount(7);
+  // Bronie na wyprawę za Dziupaki (punkt 6.13) — przed pierwszą wykutą bronią tylko notka.
+  await expect(sheet.locator('[data-forge-packs="zamkniete"]')).toContainText("pierwszą broń");
+  await expect(sheet.locator("[data-forge-pack]")).toHaveCount(0);
   await expect(sheet.locator("[data-forge-ores]")).toHaveAttribute("data-forge-ores", "1");
   await expect(sheet.locator("[data-forge-ores]")).toContainText("Ruda miedzi 5");
   // Miedziany miecz: 300 Dziupaków + 5 rudy miedzi — od razu w Skrzyni górniczej.
   await sheet.locator('[data-forge-buy="bron:miecz-miedziany"]').click();
   await expect(toastChip("Miedziany miecz — czeka w Skrzyni górniczej")).toBeVisible({ timeout: 12000 });
   await expect(sheet.locator('[data-forge-buy="bron:miecz-miedziany"]')).toBeDisabled();
+  await expect(sheet.locator("[data-forge-pack]")).toHaveCount(6);
   let mine = await farm(page, () => window.SowiaFarma.mine());
   expect(mine.stash["bron:miecz-miedziany"]).toBe(1);
   let saved = await farm(page, () => window.SowiaFarma.state());
@@ -696,6 +734,23 @@ test("Kuźnia K6: zamknięta przed kopalnią, kucie za Dziupaki i rudę, kilof, 
   expect(mine.stash["mikstura:herbatka"]).toBe(5);
   saved = await farm(page, () => window.SowiaFarma.state());
   expect(saved.money).toBe(1700 - 400 - 300);
+  // Bronie na wyprawę (punkt 6.13): Różdżka-bańkownica — paczka 40 użyć za 200 Dziupaków; dokupienie dolicza.
+  // Broń klasy premium bez wypraw z Sowiego Butiku — przycisk wyłączony.
+  const bubbles = sheet.locator('[data-forge-item="bron:bankownica"]');
+  await expect(bubbles).toContainText("Tylko dla Czarodziejki");
+  await expect(bubbles).toContainText("bańka pęka i ochlapuje najbliższą ćmę");
+  await expect(bubbles).toContainText("200 Dziupaków · 40 użyć");
+  await sheet.locator('[data-forge-pack="bron:bankownica"]').click();
+  await expect(toastChip("Różdżka-bańkownica: 40 użyć")).toBeVisible({ timeout: 12000 });
+  await expect(sheet.locator('[data-forge-item="bron:bankownica"]')).toContainText("masz 40 użyć");
+  await expect(sheet.locator('[data-forge-pack="bron:bankownica"]')).toHaveText("Dokup");
+  await expect(sheet.locator('[data-forge-pack="bron:brokat"]')).toBeDisabled();
+  await expect(sheet.locator('[data-forge-item="bron:brokat"]')).toContainText("w Sowim Butiku");
+  mine = await farm(page, () => window.SowiaFarma.mine());
+  expect(mine.uses["bron:bankownica"]).toBe(40);
+  expect(mine.stash["bron:bankownica"]).toBeUndefined();
+  saved = await farm(page, () => window.SowiaFarma.state());
+  expect(saved.money).toBe(1700 - 400 - 300 - 200);
   await page.getByRole("button", { name: "Wróć na ulicę" }).click();
   await expect(sheet).toHaveCount(0);
 

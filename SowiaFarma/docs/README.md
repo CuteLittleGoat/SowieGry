@@ -392,6 +392,21 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
   a jest bardzo mocny. **Packa** uderza z bliska. Oba się **zużywają**: Kapeć ma 10 rzutów, Packa 10 uderzeń (na liście
   w Skrzyni górniczej widać, ile zostało). Gdy zostaną 3, gra o tym przypomni, a po ostatnim Sówka sama bierze swoją
   najlepszą zwykłą broń.
+- **Bronie na wyprawę za Dziupaki** (od 20 grudnia 2026): każda klasa ma swoją zabawną broń z Kuźni Kozy Bogny (półka
+  „Bronie na wyprawę” — patrz niżej). Jest **trochę mocniejsza** od Twojej najlepszej broni z Kuźni i **trafia
+  inaczej** — także ćmy obok celu. Broń ma **użycia** (jeden cios albo strzał to jedno użycie). Ile zostało, widać
+  w Skrzyni górniczej i przy broni w zestawie klasy („Broń · 12 użyć”). Gdy zostaną 3, gra przypomni. Po ostatnim
+  broń żegna się żartem, a Sówka bierze swoją najlepszą zwykłą broń.
+
+  | Klasa                  | Broń                       | Jak trafia                                                   |
+  | ---------------------- | -------------------------- | ------------------------------------------------------------ |
+  | Wojowniczka            | Wałek do ciasta Klementyny | zamach łukiem — dostają też ćmy tuż obok celu, przed Sówką   |
+  | Czarodziejka           | Różdżka-bańkownica         | bańka trafia cel, pęka i pianą ochlapuje najbliższą ćmę      |
+  | Poszukiwaczka skarbów  | Sznurek od prania          | smaga cel i najbliższą ćmę obok, obie przyciąga bliżej Sówki |
+  | Sowa-Astronautka       | Pistolet na brokat         | kulka brokatu wybucha małym kółkiem wokół celu               |
+  | Sowa-Piratka           | Armatka na popcorn         | kula w cel, a dwa ziarenka lecą w dwie najbliższe ćmy        |
+  | Sowa-Ogrodniczka-Ninja | Shuriken z liścia Monstery | liść leci dalej do najbliższej ćmy; bez niej wraca do Sówki  |
+
 - Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
 
@@ -411,6 +426,12 @@ pokaże, co może wykuć:
 - **„Wykuj”** — rzecz jest gotowa **od razu**: kilof działa na najbliższej wyprawie, a broń, stroje, amulety i herbatka
   czekają w **Skrzyni górniczej** w Przedsionku kopalni. Gdy brakuje rudy, gra powie dokładnie, czego (np. „Brakuje:
   5 × Ruda miedzi”). Każdą rzecz wykuwa się raz — potem przy niej jest „Masz”.
+- **Bronie na wyprawę** (za same Dziupaki) — półka pojawia się, gdy wykujesz u Bogny **pierwszą broń** (wcześniej jest
+  tylko notka). Każda paczka to **40 użyć za 200 Dziupaków**. „Kup” daje broń z 40 użyciami, a „Dokup” dolicza
+  kolejne 40 (najwięcej 400 użyć jednej broni). Przy broni widać, dla kogo jest, jak trafia, żart Bogny i ile użyć
+  masz. Broń Sowy-Astronautki, Sowy-Piratki i Sowy-Ogrodniczki-Ninja Bogna sprzeda, gdy masz wyprawy tą klasą
+  z Sowiego Butiku (albo jeszcze trochę użyć). Broń czeka w Skrzyni górniczej. Załóż ją w Przedsionku przyciskiem
+  „Zmień” przy broni.
 
 **Gablota na skamieniałości** — kupisz ją w **Stolarni Puchacza** (1500 Dziupaków i 10 dowolnych warzyw), gdy kopalnia
 jest już otwarta. Następnego ranka stoi w chatce pod oknem, obok skrzyni. W środku jest osiem dołków — każda znaleziona

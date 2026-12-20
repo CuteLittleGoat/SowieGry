@@ -1898,23 +1898,23 @@ function engage(index) {
 function tryAttack() {
   if (!fight || fight.target < 0 || owl.busy()) return false;
   const here = owl.state();
-  const result = owlAttack(fight, fight.target, here, runStats(state));
+  const result = owlAttack(fight, fight.target, here, runStats(state), { isFloor: mineFloor });
   if (!result.ok) return false;
   const foe = foeOf(fight, fight.target) || fight.foes.find((item) => item.index === fight.target);
   if (foe) owl.face(foe.x > here.x ? 1 : -1);
   joyUntil = gameClock() + 0.15;
   play(result.ranged ? "gwiazdka" : "machniecie", { volume: 0.45 });
   handleFight(result.events);
-  // Packa na muchy i Kapeć (za Wypluffki): każde uderzenie / rzut ubywa z zapasu; po ostatnim — zwykła broń.
+  // Packa na muchy i Kapeć (za Wypluffki) oraz bronie za Dziupaki (punkt 6.13): każde uderzenie / rzut / użycie
+  // ubywa z zapasu; po ostatnim — zwykła broń (broń za Dziupaki żegna się swoim żartem `gone`).
   const hit = spendHit(state);
   if (hit.ok) {
-    const name = GEAR[hit.id].name;
-    const unit = hit.id === "bron:kapec" ? "rzuty" : "uderzenia";
-    if (hit.warn) toast(`${name}: ${hit.left === 1 ? "został" : "zostały"} ${hit.left} ${unit}.`);
-    if (hit.usedUp)
-      toast(
-        `${name} się zużył${hit.id === "bron:packa" ? "a" : ""} — w łapce znów ${GEAR[hit.weapon]?.name || "zwykła broń"}.`,
-      );
+    const gear = GEAR[hit.id];
+    const unit = gear.uses ? "użycia" : hit.id === "bron:kapec" ? "rzuty" : "uderzenia";
+    const back = GEAR[hit.weapon]?.name || "zwykła broń";
+    if (hit.warn) toast(`${gear.name}: ${hit.left === 1 ? "został" : "zostały"} ${hit.left} ${unit}.`);
+    if (hit.usedUp && gear.uses) toast(`${gear.gone} W łapce znów ${back}.`);
+    else if (hit.usedUp) toast(`${gear.name} się zużył${hit.id === "bron:packa" ? "a" : ""} — w łapce znów ${back}.`);
     refreshMineHud();
   }
   return true;
@@ -1976,6 +1976,10 @@ function handleFight(events) {
       const foe = fight.foes.find((item) => item.index === event.index);
       if (foe) renderer.burst("shoo", foe.x - 0.5, foe.y - 0.5);
       play("puf", { volume: 0.35 });
+    } else if (event.type === "burst") {
+      // Pocisk broni za Dziupaki trafił: piana z bańkownicy, popcorn albo kółko brokatu (punkt 6.13).
+      renderer.burst(event.look, event.x - 0.5, event.y - 0.5);
+      play("puf", { volume: 0.3, pitch: 1.4 });
     } else if (event.type === "shooed" && (event.summoned || event.goatSpider)) {
       // Ćmy wezwane przez bossa i pająki z obrony kózki — bez łupów (nie ma ich w układzie poziomu).
       mineUi.scared.set(event.index, 0);
@@ -3116,11 +3120,15 @@ window.SowiaFarma = Object.freeze({
     refresh();
     return added;
   },
-  /** Rzecz kopalni do Skrzyni górniczej (rzeczy za Wypluffki — wyprawy / uderzenia) i serduszka wyprawy (testy). */
+  /**
+   * Rzecz kopalni do Skrzyni górniczej (rzeczy za Wypluffki — wyprawy / uderzenia, bronie za Dziupaki — użycia)
+   * i serduszka wyprawy (testy).
+   */
   mineGive(id, count = 1) {
     const mine = mineOf(state);
     // Rzeczy za Wypluffki i wyprawy klas premium („klasa:astronautka”) — jak odbiór z Sowiego Banku.
     if (GEAR[id]?.premium || id.startsWith("klasa:") || POTIONS[id]) grantMineItem(state, id, count);
+    else if (GEAR[id]?.uses) (mine.uses ||= {})[id] = (mine.uses[id] || 0) + count;
     else mine.stash[id] = (mine.stash[id] || 0) + count;
     refresh();
   },

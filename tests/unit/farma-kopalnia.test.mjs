@@ -129,9 +129,9 @@ test("katalog kopalni: strefy co 10 poziomów, kamienie z łupami w katalogu prz
     assert.ok(gear.classes.length && gear.classes.every((cls) => CLASS_IDS.includes(cls)), id);
     assert.ok(["bron", "reka", "stroj", "amulet"].includes(gear.slot), id);
     if (gear.premium) assert.ok(gear.premium === "runs" ? gear.runs === 5 : gear.hits === 10, id);
-    // Bronie z dystansu — pocisk w locie (różdżki, bronie klas premium, Kapeć).
-    if (gear.slot === "bron")
-      assert.equal(Boolean(gear.ranged), ["rozdzka", "pyl", "armatka", "konewka", "kapec"].includes(gear.kind), id);
+    // Bronie z dystansu — pocisk w locie (różdżki, bronie klas premium, Kapeć, bronie za Dziupaki z pociskiem).
+    const shots = ["rozdzka", "pyl", "armatka", "konewka", "kapec", "bankownica", "brokat", "popcorn", "shuriken"];
+    if (gear.slot === "bron") assert.equal(Boolean(gear.ranged), shots.includes(gear.kind), id);
   }
   // Bicze — broń Poszukiwaczki (zasięg 2, przyciąganie z 3 kafelków); Czarodziejka — różdżki z zasięgiem 4.
   assert.deepEqual([GEAR["bron:bicz-skorzany"].range, GEAR["bron:bicz-skorzany"].pull], [2, 3]);
