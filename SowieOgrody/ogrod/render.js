@@ -99,6 +99,7 @@ function phaseOf(id) {
   return 200 + hash;
 }
 
+// Domyślna ostrość płótna: gęstość pikseli ekranu, najwyżej 2.
 const defaultDpr = () => Math.min(2, globalThis.devicePixelRatio || 1);
 
 /**
@@ -133,6 +134,7 @@ export function createGardenRenderer({
   // Liczniki pracy (testy i licznik `?perf=1`).
   const stats = { frames: 0, backgroundRenders: 0, plantRenders: 0, gardenDraws: 0, bayShots: 0 };
 
+  // Nowe płótno w pamięci (co najmniej 1×1 piksel) — na tło i zdjęcie ogrodu do Zatoki.
   const layer = (width, height) => {
     const target = globalThis.document.createElement("canvas");
     target.width = Math.max(1, Math.ceil(width));
@@ -140,6 +142,7 @@ export function createGardenRenderer({
     return target;
   };
 
+  // Czyści pamięć podręczną: warstwę tła, obrazki roślin, zdjęcie do Zatoki i szerokości podpisów.
   function clearCaches() {
     background.canvas = null;
     background.key = "";
@@ -148,6 +151,7 @@ export function createGardenRenderer({
     labelWidths.clear();
   }
 
+  // Dopasowuje płótno do rozmiaru na ekranie i ostrości z `getDpr()`, potem czyści pamięć podręczną.
   function resize() {
     const rect = canvas.getBoundingClientRect();
     const ratio = getDpr();
@@ -174,12 +178,14 @@ export function createGardenRenderer({
     }
   }
 
+  // Wypełniony prostokąt z zaokrąglonymi rogami w bieżącym kolorze.
   function roundRect(x, y, width, height, radius) {
     context.beginPath();
     context.roundRect(x, y, width, height, radius);
     context.fill();
   }
 
+  // Tło rozdziału: gradient nieba z SCENES (domyślnie parapet), podłoga i dekoracje miejsca.
   function drawBackground(chapterId, time) {
     const { width, height } = size;
     const [top, bottom, ground] = SCENES[chapterId] || SCENES.parapet;
@@ -528,6 +534,7 @@ export function createGardenRenderer({
     }
   }
 
+  // Krople z konewki (18 niebieskich kropli) — rysowane, póki trwa efekt `state.effects.watered`.
   function water(state, now, time) {
     if ((state.effects?.watered || 0) <= now) return;
     const { width, height } = size;
@@ -541,6 +548,7 @@ export function createGardenRenderer({
     }
   }
 
+  // Cząsteczki (spadają z grawitacją 260 px/s² i bledną) oraz unoszące się napisy, które znikają po 1 s.
   function effects(dt) {
     for (const item of particles) {
       item.age += dt;
@@ -592,12 +600,14 @@ export function createGardenRenderer({
       }
       return null;
     },
+    // Napis nad ogrodem (najwyżej 12 naraz, na słabszym telefonie 8).
     popup(text, x, y, color = COLORS.bialy, textSize = 20) {
       popups.push({ text, x, y, color, size: textSize, age: 0 });
       // Na słabszym telefonie (automat płynności) mniej napisów naraz.
       const limit = particleScale() < 1 ? 8 : 12;
       while (popups.length > limit) popups.shift();
     },
+    // Wybuch listków: `count` × skala cząsteczek, łącznie najwyżej 120 × skala (co najmniej 0,25).
     burst(x, y, count = 8, color = COLORS.monsteraJasna) {
       const scaled = Math.max(1, Math.round(count * particleScale()));
       for (let index = 0; index < scaled; index += 1) {
@@ -618,6 +628,8 @@ export function createGardenRenderer({
     animating: () => particles.length > 0 || popups.length > 0,
     /** Liczniki pracy (testy, `?perf=1`): klatki, przerysowania tła i roślin, rysowania ogrodu, zdjęcia do Zatoki. */
     stats: () => ({ ...stats, sprites: sprites.size, particles: particles.length, popups: popups.length }),
+    // Klatka ogrodu: tło, sowa, półka, ciężarówka, kózka, telefon, konewka i efekty (w Zatoce Humbaka zdjęcie ogrodu
+    // pod wodą).
     draw({ state, now, time, dt = 0, animator = null, cosmetic = "none" }) {
       if (!size.width) resize();
       stats.frames += 1;

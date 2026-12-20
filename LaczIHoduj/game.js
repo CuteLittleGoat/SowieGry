@@ -68,6 +68,7 @@ export function pickChain(merges, random = Math.random, chosen = null) {
   return list.at(-1).chain;
 }
 
+// Liczba z zapisu albo 0 (stare i uszkodzone pola nie psują gry).
 const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
 // ---------- Pomieszczenia szklarni ----------
@@ -242,6 +243,7 @@ export function orderReward(order, done = 0) {
  * przeciągnięte; bez przedmiotów pod karteczkami z `blocks`) albo null, gdy na planszy jest ich za mało.
  */
 export function orderCells(cells, order, prefer = -1, blocks = null) {
+  // Ten sam łańcuch i poziom co w zamówieniu; pole liczy się, gdy nie leży na nim karteczka.
   const same = (item) => item && item.chain === order.chain && item.level === order.level;
   const free = (index) => same(cells[index]) && !blocks?.[index];
   const found = [];
@@ -371,11 +373,13 @@ export function loadState(raw, now = Date.now(), random = Math.random) {
 export function createGame({ state = defaultState(), random = Math.random } = {}) {
   const board = createBoard({ ...BOARD, cells: state.cells, blocks: state.blocks });
   const events = [];
+  // Zdarzenie dla main.js — odbierane przez takeEvents(); sync zapisuje planszę do stanu.
   const emit = (type, data = {}) => events.push({ type, ...data });
   const sync = () => {
     state.cells = serializeCells(board);
     state.blocks = serializeBlocks(board);
   };
+  // Liczba przeszkód danego rodzaju na planszy i losowy element listy.
   const count = (type) => board.blocks.filter((block) => block?.type === type).length;
   const pick = (list) => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 
@@ -483,6 +487,7 @@ export function createGame({ state = defaultState(), random = Math.random } = {}
     hitAround(to);
   }
 
+  // Kózka zadziałała: licznik w statystykach i zdarzenie goatUsed.
   function used(index, goat, amount = 1) {
     state.stats.goats += 1;
     emit("goatUsed", { index, goat, count: amount });
@@ -626,6 +631,7 @@ export function createGame({ state = defaultState(), random = Math.random } = {}
     return block.type;
   }
 
+  // Krok czasu: ładowanie Sowiej doniczki.
   function update(dt) {
     chargePot(state, dt);
   }
@@ -667,6 +673,8 @@ export function createGame({ state = defaultState(), random = Math.random } = {}
     return index;
   }
 
+  // Ruch gracza: kózka, połączenie (punkty, hybryda), przesunięcie albo zamiana; telefon Pracu dzwoni co kilka ruchów;
+  // nowe odblokowania i zapis planszy.
   function move(from, to) {
     if (from === to || to < 0 || to >= board.cells.length) return { type: "none" };
     const unlocked = potChains(state.stats.merges).length;

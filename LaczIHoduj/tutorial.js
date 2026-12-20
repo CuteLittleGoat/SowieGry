@@ -46,12 +46,14 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
   let finished = false;
   let base = { ...state.stats };
 
+  // Bieżący krok (po końcu — null) i podpowiedź dla strony: numer, liczba kroków, tekst, gest, przycisk „Dalej”.
   const current = () => (finished ? null : TUTORIAL_STEPS[index]);
   const progress = () => {
     const step = current();
     return step ? { step: index + 1, steps: TUTORIAL_STEPS.length, ...step, next: Boolean(step.next) } : null;
   };
 
+  // Koniec samouczka (raz): podpowiedź znika, onDone.
   function finish() {
     if (finished) return;
     finished = true;
@@ -59,6 +61,7 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
     onDone();
   }
 
+  // Następny krok; postęp liczony od statystyk z tej chwili.
   function advance(stateNow) {
     index += 1;
     if (index >= TUTORIAL_STEPS.length) {
@@ -69,6 +72,7 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
     onStep(progress());
   }
 
+  // Krok zaliczony, gdy wzrosła jego statystyka (np. liczba połączeń).
   function update(stateNow) {
     const step = current();
     if (step?.stat && (stateNow.stats[step.stat] || 0) > (base[step.stat] || 0)) advance(stateNow);
@@ -77,6 +81,7 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
   onStep(progress());
   return {
     update,
+    // Przycisk „Dalej” — tylko w krokach z opisem (bez zadania do wykonania).
     next(stateNow) {
       if (current()?.next) advance(stateNow);
     },

@@ -21,8 +21,10 @@ export function createPool({ merges = 0, random = Math.random } = {}) {
   }
   const state = { time: POOL.seconds, score: 0, combo: 1, comboTime: 0, merges: 0, splashes: 0, over: false };
   const events = [];
+  // Zdarzenie dla main.js — odbierane przez takeEvents().
   const emit = (type, data = {}) => events.push({ type, ...data });
 
+  // Krok rundy: czas do końca, okno szybkich połączeń (po nim mnożnik wraca do ×1), koniec rundy.
   function update(dt) {
     if (state.over) return;
     state.time = Math.max(0, state.time - dt);
@@ -44,6 +46,7 @@ export function createPool({ merges = 0, random = Math.random } = {}) {
     return index;
   }
 
+  // Ruch w basenie: połączenie daje punkty z mnożnikiem, złota roślina znika z pluskiem i premią.
   function move(from, to) {
     if (state.over) return { type: "none" };
     // Hybrydy w basenie nie powstają: roślina na szczycie łańcucha od razu znika z pluskiem.

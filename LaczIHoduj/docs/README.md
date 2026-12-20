@@ -1,8 +1,8 @@
 # Łącz i Hoduj — instrukcja
 
 **Łącz i Hoduj** to nowa wersja gry **Sowia Szklarnia** — spokojna gra logiczna na półkach szklarni. Otwierasz ją
-z menu głównego przyciskiem **Graj** na karcie **Łącz i Hoduj** (ze znaczkiem „Nowe!”). Dawny adres
-`SowiaSzklarnia/` od 2 listopada 2026 już nie działa — gra jest w menu.
+w **Sowiej Dziupli** (ekran główny SowieGry): na tablicy korkowej stuknij **Graj** na karcie **Łącz i Hoduj** (ze znaczkiem „Nowe!”). Ta sama karta, Ustawienia i zakładka **Sowa** są w dawnym menu z zakładkami — w Dziupli otwiera je przycisk **Więcej**. Przycisk **Menu** w grze wraca do Dziupli. Dawny adres
+`SowiaSzklarnia/` od 2 listopada 2026 już nie działa — wchodź przez Dziuplę.
 
 ## Pierwsze wejście: pakiet startowy i samouczek
 
@@ -14,7 +14,7 @@ wersję”) zostaje — wtedy pakietu już nie ma, bo był przyznany wcześniej.
 Na początku **samouczek** w chmurce nad planszą prowadzi przez 5 kroków: połączenie nasionek, Sowią doniczkę, oddanie
 zamówienia, gwiazdki i pomocników. Kroki z ruchem zaliczają się same, pozostałe — przyciskiem **Dalej**; **✕** pomija
 samouczek. Powtórzysz go w oknie pomieszczeń (stuknij liczniki liści i gwiazdek) przyciskiem **Powtórz samouczek** —
-tam jest też **Jak grać?** z krótką instrukcją. Samouczek wraca też po wybraniu w menu „Powtórz samouczki we wszystkich
+tam jest też **Jak grać?** z krótką instrukcją. Samouczek wraca też po wybraniu w dawnym menu (zakładka **Sowa** → **Ustawienia**) „Powtórz samouczki we wszystkich
 grach”.
 
 ## Cel gry
@@ -218,14 +218,14 @@ Sowiej Akademii (nr 40) — po kilku sekundach pojawia się komunikat „Nowa fo
 W szklarni gra spokojna muzyka, a każdy ruch ma swój dźwięk: podniesienie rośliny, odstawienie na półkę, połączenie
 (im wyższy poziom, tym wyższy ton; szczyt łańcucha i hybryda dostają fanfarę), dzwonek telefonu Pracu, trafienia
 w przeszkody, otwarcie skrzyni, meczenie kózek i ich moce; w Basenie Humbaka gra motyw humbaka i słychać pluski, nasionko z Sowiej doniczki i kompost. Dźwięk
-rusza po pierwszym dotknięciu ekranu. Głośność muzyki i efektów ustawisz w menu głównym (zakładka **Sowa** →
+rusza po pierwszym dotknięciu ekranu. Głośność muzyki i efektów ustawisz w dawnym menu (zakładka **Sowa** →
 **Ustawienia**).
 
 ## Zapis
 
 Gra zapisuje się automatycznie w chmurze (ten sam profil, hasło `huhu` przy pierwszym wejściu na nowym urządzeniu):
 po każdym połączeniu i komposcie (po 2 sekundach), co 20 sekund gry oraz od razu, gdy przełączysz się na inną
-aplikację albo zamkniesz stronę. W menu głównym (zakładka **Sowa** → **Rekordy** przy Łącz i Hoduj) widać odnowione
+aplikację albo zamkniesz stronę. W dawnym menu (zakładka **Sowa** → **Rekordy** przy Łącz i Hoduj) widać odnowione
 pomieszczenia, oddane zamówienia, hybrydy i rekord Basenu Humbaka.
 
 Jeśli grasz na dwóch urządzeniach, a na jednym działa jeszcze starsza wersja gry, rośliny i pomieszczenia, których
@@ -237,7 +237,7 @@ Plansza rysuje się płynnie także na słabszym telefonie: gdy telefon nie nad�
 obrazu (rośliny mogą być minimalnie mniej ostre), a gdy znów jest płynnie — wraca do pełnej ostrości. Jeśli to nie
 wystarczy, u dołu pojawi się pytanie **„Gra trochę zwalnia. Włączyć tryb „Oszczędzanie baterii”?”** — **Włącz**
 ustawia 30 klatek na sekundę i mniej efektów, **Nie teraz** chowa pytanie. Wybór **Płynność** (Automatyczna / Zawsze
-ostro / Oszczędzanie baterii) zmienisz w menu głównym: zakładka **Sowa** → Ustawienia. Zostaje na tym telefonie.
+ostro / Oszczędzanie baterii) zmienisz w dawnym menu: zakładka **Sowa** → Ustawienia. Zostaje na tym telefonie.
 
 ## Telefon pionowo, poziomo i komputer
 

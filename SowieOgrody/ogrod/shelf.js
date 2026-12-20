@@ -88,13 +88,16 @@ export function createVelocity(windowMs = 100) {
   const maxSpeed = 6000;
   let samples = [];
   return {
+    // Nowy dotyk: bez dawnych próbek.
     reset() {
       samples = [];
     },
+    // Próbka położenia palca; starsze niż okno `windowMs` wypadają.
     add(x, time) {
       samples.push({ x, time });
       samples = samples.filter((sample) => time - sample.time <= windowMs);
     },
+    // Prędkość z pierwszej i ostatniej próbki (zasady w opisie wyżej).
     value(time) {
       if (samples.length < 2) return 0;
       const first = samples[0];
@@ -128,9 +131,11 @@ export function createShelfScroll({ instant = () => false } = {}) {
   let items = [];
   let pending = null;
 
+  // Położenie w granicach półki i cel, do którego półka zmierza (w dojeżdżaniu — cel, inaczej bieżące położenie).
   const clamp = (value) => Math.min(max, Math.max(0, value));
   const aim = () => (mode === "glide" ? target : offset);
 
+  // Dojazd do położenia (przy `instant` albo bardzo blisko — od razu).
   function glideTo(value) {
     target = clamp(value);
     velocity = 0;
@@ -150,6 +155,8 @@ export function createShelfScroll({ instant = () => false } = {}) {
   }
 
   return {
+    // Nowe granice z układu półki; widok trzyma się pierwszej widocznej rośliny, a stojący na końcu zostaje na końcu;
+    // prośby reveal i toEnd.
     sync(layout) {
       const atEnd = max > 0 && offset >= max - 0.5 && mode === "idle";
       // Kotwica: pierwsza roślina widoczna teraz (w poprzednim układzie) — w nowym widok przesuwa się razem z nią.
@@ -169,6 +176,7 @@ export function createShelfScroll({ instant = () => false } = {}) {
       } else if (pending && mode !== "drag") reveal(pending);
       pending = null;
     },
+    // Krok ruchu: rozpęd z tarciem (zatrzymanie na krańcach) albo płynny dojazd do celu.
     update(dt) {
       if (mode === "fling") {
         offset += velocity * dt;
@@ -190,22 +198,26 @@ export function createShelfScroll({ instant = () => false } = {}) {
         }
       }
     },
+    // Palec chwyta półkę: rozpęd i dojazd przerwane.
     grab() {
       mode = "drag";
       velocity = 0;
       target = offset;
     },
+    // Przesunięcie palcem (w granicach).
     drag(dx) {
       if (mode !== "drag") return;
       offset = clamp(offset + dx);
       target = offset;
     },
+    // Puszczenie: z wystarczającą prędkością półka jedzie dalej z rozpędu.
     release(speed = 0) {
       if (mode !== "drag") return;
       velocity = instant() ? 0 : speed;
       mode = Math.abs(velocity) >= SHELF.minSpeed && max > 0 ? "fling" : "idle";
       if (mode === "idle") velocity = 0;
     },
+    // Strzałka: następna albo poprzednia strona roślin (ucięta przy krawędzi zostaje pierwszą z drugiej strony).
     page(direction) {
       if (mode === "drag") return;
       const base = aim();
@@ -219,17 +231,21 @@ export function createShelfScroll({ instant = () => false } = {}) {
       }
       glideTo(next);
     },
+    // Kółko myszy: przesunięcie o `dx` z płynnym dojazdem.
     nudge(dx) {
       if (mode === "drag") return;
       glideTo(aim() + dx);
     },
+    // Prośba: pokaż roślinę w najbliższej klatce (sync).
     reveal(id, { center = false } = {}) {
       pending = { id, center };
     },
+    // Prośba: koniec linii w najbliższej klatce (sync).
     toEnd() {
       pending = { end: true };
     },
     offset: () => offset,
+    // Stan półki dla przycisków strzałek i testów.
     info() {
       const position = aim();
       return {

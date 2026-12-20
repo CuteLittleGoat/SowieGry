@@ -2,7 +2,7 @@
 
 ## Jak grać
 
-Otwórz grę przyciskiem **Graj** na karcie **Sowie Ogrody** w menu głównym (ze znaczkiem „Nowe!”). Sowa ogrodniczka
+Otwórz grę w **Sowiej Dziupli** (ekran główny SowieGry): na tablicy korkowej stuknij **Graj** na karcie **Sowie Ogrody** (ze znaczkiem „Nowe!”). Ta sama karta, Ustawienia i zakładka **Sowa** są w dawnym menu z zakładkami — w Dziupli otwiera je przycisk **Więcej**. Sowa ogrodniczka
 zaczyna od parapetu, a 22 rozdziały z celami prowadzą przez Balkon, Działkę, Basen, Szklarnię i Arboretum, dalej
 przez **Palmiarnię**, **Dżunglę**, **Ogród japoński**, **Pustynną oazę**, **Ogród zimowy**, **Wodny ogród**,
 **Ogród na dachu** i **Księżycowy ogród**, a potem przez krainy fantazji: **Ogród czarownicy**, **Nawiedzony ogród**,
@@ -19,7 +19,7 @@ trafia od razu do Ogrodu czarownicy — cały dotychczasowy ogród zostaje.
   **„✕”** pomija samouczek. Ogród rośnie przy tym normalnie.
 - **„Jak grać?”:** przycisk **„?”** obok „Menu” otwiera krótką instrukcję z obrazkami; jest w niej przycisk
   **„Zagraj samouczek”**, który uruchamia samouczek jeszcze raz. Samouczek powtórzysz też przyciskiem
-  **„Powtórz samouczek”** na dole zakładki **Kolekcja**, a w menu głównym (zakładka **Sowa** → **Ustawienia**) przycisk
+  **„Powtórz samouczek”** na dole zakładki **Kolekcja**, a w dawnym menu (zakładka **Sowa** → **Ustawienia**) przycisk
   **„Powtórz samouczki we wszystkich grach”** pokaże go przy następnym wejściu.
 - **Pierwsze wejście po zmianie gry:** ogród z dawnej wersji przenosi się sam. Okno **„Witaj w nowym ogrodzie!”**
   mówi, co zostało, i ile liści (oraz nasion) dostajesz za ulepszenia, których w nowej wersji nie ma. Postęp
@@ -90,8 +90,8 @@ trafia od razu do Ogrodu czarownicy — cały dotychczasowy ogród zostaje.
 - **Gdy Cię nie ma:** ogród rośnie dalej (połowa zwykłej produkcji, najwyżej 4 godziny). Po powrocie okno
   **„Witaj z powrotem!”** pokaże, jak długo sowa doglądała ogrodu i ile urosło.
 - **Dźwięk:** po pierwszym dotknięciu gra spokojna muzyka ogrodu (w Zatoce Humbaka — pieśń humbaka), a stuknięcia,
-  zakupy i wydarzenia mają swoje dźwięki. Głośność muzyki i efektów ustawisz w menu głównym (zakładka „Sowa”).
-- Przycisk **Menu** (lewy górny róg) wraca do menu głównego.
+  zakupy i wydarzenia mają swoje dźwięki. Głośność muzyki i efektów ustawisz w dawnym menu (zakładka „Sowa”).
+- Przycisk **Menu** (lewy górny róg) wraca do Sowiej Dziupli.
 
 Sowa ogrodniczka ma gatunek wybrany w **Sowim Butiku** (menu → zakładka **Sowa**) — np. Puszczyka albo Śnieżną; zmienia to tylko jej wygląd.
 
@@ -115,7 +115,7 @@ wejściu na nowym urządzeniu trzeba raz wpisać hasło `huhu`.
 
 ## Rekordy
 
-W menu głównym (zakładka **Sowa** → **Rekordy** przy Sowich Ogrodach) widać liście zebrane w całej grze, liczbę
+W dawnym menu (zakładka **Sowa** → **Rekordy** przy Sowich Ogrodach) widać liście zebrane w całej grze, liczbę
 Wielkich Przesadzań i bieżący rozdział. Na karcie gry jest liczba liści.
 
 ## Płynność
@@ -129,7 +129,7 @@ Ogród rysuje się płynnie także na słabszym telefonie:
 - jeśli to nie wystarczy, u dołu pojawi się pytanie **„Gra trochę zwalnia. Włączyć tryb „Oszczędzanie baterii”?”** —
   **Włącz** ustawia 30 klatek na sekundę i mniej efektów (telefon mniej się grzeje), **Nie teraz** chowa pytanie.
 
-Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) zmienisz w menu głównym: zakładka **Sowa** →
+Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) zmienisz w dawnym menu: zakładka **Sowa** →
 Ustawienia. Zostaje na tym telefonie (na komputerze możesz mieć inny).
 
 ## Gra jako aplikacja na telefonie

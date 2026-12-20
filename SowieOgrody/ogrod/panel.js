@@ -29,12 +29,14 @@ export const TABS = Object.freeze([
 ]);
 
 const MILESTONE_STEPS = [10, 25, 50, 100];
+// Tekst bezpieczny w HTML (znaki &, <, >, " jako encje).
 const escape = (text) => String(text).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 
 // Zmiana tekstu i atrybutów tylko wtedy, gdy wartość jest inna (bez zbędnego przeliczania układu co odświeżenie).
 function setText(node, text) {
   if (node && node.textContent !== text) node.textContent = text;
 }
+// Przycisk wyłączony albo włączony tylko przy zmianie.
 function setDisabled(node, disabled) {
   if (node && node.disabled !== disabled) node.disabled = disabled;
 }
@@ -77,6 +79,7 @@ function plantsHtml(state) {
     .join("");
 }
 
+// Zakładka „Rośliny” bez przebudowy: liczba sztuk, opis produkcji, ceny ×1 / ×10 / max i dostępność przycisków.
 function refreshPlants(content, state, now) {
   const prod = production(state, now);
   for (const card of content.querySelectorAll("[data-plant]")) {
@@ -106,6 +109,7 @@ function refreshPlants(content, state, now) {
 
 // ---------- Ulepszenia ----------
 
+// Zakładka „Ulepszenia”: najpierw do kupienia (od najtańszych), potem kupione — tylko z otwartych rozdziałów.
 function upgradesHtml(state) {
   const list = UPGRADES.filter((upgrade) => chapterOpen(state, upgrade.chapter));
   const open = list.filter((upgrade) => !hasUpgrade(state, upgrade.id)).sort((a, b) => a.cost - b.cost);
@@ -127,6 +131,7 @@ function upgradesHtml(state) {
     ${bought.length ? `<h3 class="ogrod-subtitle">Kupione</h3>${bought.map((upgrade) => card(upgrade, true)).join("")}` : ""}`;
 }
 
+// Dostępność przycisków ulepszeń bez przebudowy.
 function refreshUpgrades(content, state) {
   for (const button of content.querySelectorAll("[data-upgrade]")) {
     const upgrade = UPGRADES.find((item) => item.id === button.dataset.upgrade);
@@ -136,9 +141,11 @@ function refreshUpgrades(content, state) {
 
 // ---------- Prestiż ----------
 
+// Napis przycisku Wielkiego Przesadzania (z liczbą nasion albo warunkiem).
 const prestigeLabel = (seeds) =>
   seeds ? `Wielkie Przesadzanie (+${formatNumber(seeds)} nasion)` : "Wielkie Przesadzanie — po Szklarni i 10 mld liści";
 
+// Zakładka „Prestiż”: opis Wielkiego Przesadzania, przycisk i drzewko prestiżu w gałęziach.
 function prestigeHtml(state) {
   const branches = [...new Set(PRESTIGE_TREE.map((node) => node.branch))];
   return `<section class="ogrod-prestige">
@@ -170,6 +177,7 @@ function prestigeHtml(state) {
       .join("")}`;
 }
 
+// Nasiona, nasiona za przesadzenie teraz, przycisk i ceny węzłów drzewka bez przebudowy.
 function refreshPrestige(content, state) {
   const seeds = prestigeSeeds(state);
   setText(content.querySelector("[data-seeds]"), formatNumber(state.seeds));
@@ -209,6 +217,7 @@ function contractsHtml(state, now) {
 function scenesHtml(state) {
   const chosen = state.scene && state.scene !== "auto" ? state.scene : "auto";
   const done = CHAPTERS.filter((chapter) => state.chapters?.[chapter.id]);
+  // Przycisk wyboru tła (zaznaczony — aria-pressed).
   const chip = (id, label) =>
     `<button type="button" class="ogrod-chip" data-scene="${id}" aria-pressed="${chosen === id}">${escape(label)}</button>`;
   return `<h3 class="ogrod-subtitle">Tło ogrodu</h3>
@@ -234,6 +243,7 @@ const STATS = Object.freeze([
   ["offlineLeaves", "Liście z offline", (state) => formatNumber(state.stats.offlineLeaves)],
 ]);
 
+// Zakładka „Kolekcja”: kontrakty dnia, wybór tła, zebrane gatunki z etapami, statystyki i powtórka samouczka.
 function collectionHtml(state, now) {
   const index = chapterIndex(state);
   const kinds = PLANTS.filter((plant) => (state.plants[plant.id] || 0) > 0);
@@ -251,6 +261,7 @@ function collectionHtml(state, now) {
     <button type="button" class="sowie-ui-button ogrod-tutorial-replay" data-tutorial-replay>Powtórz samouczek</button>`;
 }
 
+// Postęp kontraktów dnia, lista gatunków i statystyki bez przebudowy.
 function refreshCollection(content, state, now) {
   for (const item of dailyContracts(state, now)) {
     const card = content.querySelector(`[data-contract="${item.id}"]`);
@@ -330,6 +341,7 @@ export function createPanel({
     return base.join("|");
   }
 
+  // Odświeżenie bieżącej zakładki bez przebudowy.
   function refreshContent(state, now) {
     if (current === "rosliny") refreshPlants(content, state, now);
     else if (current === "ulepszenia") refreshUpgrades(content, state);
@@ -339,9 +351,11 @@ export function createPanel({
 
   const api = {
     tab: () => current,
+    // Przebudowa zawartości przy następnym render (np. po zmianie zapisu).
     refresh() {
       key = "";
     },
+    // Przełączenie zakładki (nieznana — nic) i zaznaczenie przycisku.
     setTab(id) {
       if (!TABS.some((tab) => tab.id === id)) return;
       current = id;
@@ -350,6 +364,7 @@ export function createPanel({
         button.setAttribute("aria-selected", String(button.dataset.tab === id));
       }
     },
+    // Zawartość zakładki: przebudowa tylko, gdy zmienił się klucz układu, inaczej samo odświeżenie wartości.
     render(state, now) {
       const next = contentKey(state);
       if (next !== key) {

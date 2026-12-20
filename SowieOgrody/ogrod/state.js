@@ -4,6 +4,7 @@
 // zamienia się w Plusk-o-metr, ukończone rozdziały wynikają z odblokowanych dawniej stref.
 import { CHAPTERS, GARDEN_EVENTS, SAVE_VERSION, UPGRADES } from "./config.js";
 
+// Stan nowej gry (wersja SAVE_VERSION): rośliny, waluty, ulepszenia, prestiż, rozdziały, zdarzenia, statystyki.
 export function defaultState(now = Date.now()) {
   return {
     version: SAVE_VERSION,
@@ -120,6 +121,7 @@ const ZONE_CHAPTERS = {
   arboretum: 5,
 };
 
+// Liczba z zapisu albo 0 (stare i uszkodzone pola nie psują gry).
 const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
 /** Stan v2 → v3. Zwraca { state, report } (report — co zwrócono, do okna powitalnego i testów). */

@@ -13,6 +13,7 @@ const TAU = Math.PI * 2;
 
 // Kolor `#rrggbb` → [r, g, b] (zapamiętane — kolory roślin powtarzają się w każdej klatce).
 const CHANNELS = new Map();
+// Kanały koloru z pamięci (liczone raz na kolor).
 function channels(hex) {
   let value = CHANNELS.get(hex);
   if (!value) {
@@ -27,6 +28,7 @@ function channels(hex) {
 // płatami poniżej nasady i wcięciami od brzegu w stronę nerwu — prostopadle do nerwu, lekko w dół, jak w prawdziwym
 // liściu. `slits` — wysokości wcięć (0 — nasada, 1 — czubek), po obu stronach. Liczony raz, przy wczytaniu modułu.
 function monsteraOutline(slits) {
+  // Połowa szerokości liścia na wysokości `v` (elipsa przesunięta ku czubkowi).
   const half = (v) => 0.5 * Math.sqrt(Math.max(0, 1 - ((v - 0.42) / 0.58) ** 2));
   const gap = 0.03;
   const right = [];
@@ -51,6 +53,8 @@ const MONSTERA_OLD = Object.freeze(monsteraOutline([0.24, 0.45, 0.66]));
 // Kolory tęczy (Tęczowy tulipan) i czerni jagód.
 const RAINBOW = Object.freeze(["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#4dabf7", "#9775fa"]);
 
+// Rysunki koron wszystkich gatunków (opis na początku pliku) na wspólnych pomocnikach: odcienie, liście, kwiaty,
+// poświaty.
 export function createPlantShapes(context) {
   const shades = new Map();
 
@@ -66,6 +70,7 @@ export function createPlantShapes(context) {
     }
     return value;
   }
+  // Kolor z przezroczystością (0–1) jako rgba().
   const rgba = (hex, alpha) => `rgba(${channels(hex).join(", ")}, ${Math.max(0, Math.min(1, alpha))})`;
 
   // Kołysanie (rad) i mrugnięcie (co ok. 4,2 s, przez 0,15 s; `offset` — przesunięcie w czasie).
@@ -81,10 +86,12 @@ export function createPlantShapes(context) {
 
   // ---------- Ścieżki (wiele kształtów w jednym wypełnieniu) ----------
 
+  // Nowa ścieżka z kolorem wypełnienia.
   function begin(color) {
     context.fillStyle = color;
     context.beginPath();
   }
+  // Elipsa dodana do bieżącej ścieżki (promienie co najmniej 0,5 px); circlePath, ellipse i circle to skróty.
   function ellipsePath(x, y, rx, ry, angle = 0) {
     const safeX = Math.max(0.5, rx);
     context.moveTo(x + Math.cos(angle) * safeX, y + Math.sin(angle) * safeX);
@@ -109,6 +116,7 @@ export function createPlantShapes(context) {
     context.quadraticCurveTo(mx + nx, my + ny, x + dx * length, y + dy * length);
     context.quadraticCurveTo(mx - nx, my - ny, x, y);
   }
+  // Wielokąt dodany do bieżącej ścieżki.
   function polygonPath(points) {
     context.moveTo(points[0][0], points[0][1]);
     for (let index = 1; index < points.length; index += 1) context.lineTo(points[index][0], points[index][1]);
@@ -132,12 +140,14 @@ export function createPlantShapes(context) {
 
   // ---------- Linie ----------
 
+  // Styl linii: kolor, grubość (co najmniej 0,6 px), zaokrąglone końce.
   function stroke(color, width) {
     context.strokeStyle = color;
     context.lineWidth = Math.max(0.6, width);
     context.lineCap = "round";
     context.lineJoin = "round";
   }
+  // Prosta linia (łodyga, gałązka).
   function line(x0, y0, x1, y1, color, width) {
     stroke(color, width);
     context.beginPath();
@@ -145,6 +155,7 @@ export function createPlantShapes(context) {
     context.lineTo(x1, y1);
     context.stroke();
   }
+  // Linia wygięta (krzywa kwadratowa) — łodygi i pędy.
   function curve(x0, y0, cx, cy, x1, y1, color, width) {
     stroke(color, width);
     context.beginPath();

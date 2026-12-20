@@ -14,6 +14,7 @@ import {
   WATER,
 } from "./config.js";
 
+// Roślina, ulepszenie i węzeł drzewka prestiżu po identyfikatorze (nieznany — null).
 export const plantById = (id) => PLANTS.find((plant) => plant.id === id) || null;
 export const upgradeById = (id) => UPGRADES.find((upgrade) => upgrade.id === id) || null;
 export const prestigeById = (id) => PRESTIGE_TREE.find((node) => node.id === id) || null;
@@ -63,6 +64,7 @@ export function plantStage(owned) {
   return 1 + MILESTONES.filter((step) => owned >= step).length;
 }
 
+// Poziom węzła prestiżu (brak — 0) i to, czy ulepszenie jest kupione.
 export const prestigeLevel = (state, id) => Number(state.prestige?.[id] || 0);
 export const hasUpgrade = (state, id) => Boolean(state.upgrades?.[id]);
 

@@ -16,6 +16,7 @@ export const ITEM_SPRITES = 48;
 // Pudełko obrazka przedmiotu względem pola (liście i poświata wystają poza pole).
 export const ITEM_BOX = 1.4;
 
+// Gęstość pikseli ekranu, najwyżej 2 (ostrość bez zbędnej pracy).
 const defaultDpr = () => Math.min(2, globalThis.devicePixelRatio || 1);
 
 // Uniesienie przeciąganego przedmiotu nad palec (w polach) — widać, gdzie spadnie.
@@ -46,6 +47,9 @@ export function boardLayout(width, height, cols, rows) {
 /** Ramka płótna wokół siatki (piksele): trzy przerwy, co najmniej 6 px — zawsze nie mniej niż margines układu. */
 export const boardFrame = (layout) => Math.max(6, layout.gap * 3);
 
+// Rysownik planszy szklarni i Basenu Humbaka: tło z półkami albo wodą (warstwa w pamięci), pola, przedmioty z pamięci
+// obrazków, przeszkody, przeciąganie, „pyknięcia” i napisy. Zwraca resize, cellAt, cellCenter, layout, size, pop,
+// popup, animating, stats i draw.
 export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, particleScale = () => 1 }) {
   const screen = canvas.getContext("2d");
   // Bieżący cel rysowania: ekran albo warstwa w pamięci (tło szklarni).
@@ -55,6 +59,7 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
   // Plansza obrócona (transpozycja: kolumny logiczne → rzędy na ekranie), gdy daje większe pola — telefon poziomo.
   // Logika gry bez zmian, sąsiedztwo pól zachowane.
   let transposed = false;
+  // Wymiary siatki na ekranie (po obróceniu kolumny i rzędy zamieniają się).
   const visual = () => (transposed ? { cols: rows, rows: cols } : { cols, rows });
   const pops = new Map();
   const popups = [];
@@ -64,6 +69,7 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
   const sprites = new Map();
   const stats = { frames: 0, backgroundRenders: 0, itemRenders: 0 };
 
+  // Nowe płótno w pamięci (warstwa tła albo obrazek przedmiotu) o rozmiarze co najmniej 1 × 1 px.
   const layer = (width, height) => {
     const target = globalThis.document.createElement("canvas");
     target.width = Math.max(1, Math.ceil(width));
@@ -179,11 +185,13 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
     return row * cols + col;
   }
 
+  // Środek pola na płótnie (piksele CSS).
   function cellCenter(index) {
     const rect = cellRect(index);
     return { x: rect.x + layout.size / 2, y: rect.y + layout.size / 2 };
   }
 
+  // Wypełniony prostokąt z zaokrąglonymi rogami.
   function roundRect(x, y, width, height, radius) {
     context.beginPath();
     context.roundRect(x, y, width, height, radius);
@@ -478,6 +486,7 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
     context.stroke();
   }
 
+  // Przeszkoda na polu: karteczka, telefon Pracu, skrzynka albo kanister Amic.
   function block(target, index, cx, cy, s, time, ringing) {
     if (target.type === "note") note(cx, cy, s, index, target.hits);
     else if (target.type === "phone") phone(cx, cy, s, time, target.hits, ringing);
@@ -485,6 +494,7 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
     else if (target.type === "canister") canister(cx, cy, s);
   }
 
+  // Napisy nad planszą: unoszą się 40 px/s i gasną przez 1 s.
   function effects(dt) {
     context.textAlign = "center";
     let currentFont = "";
@@ -518,6 +528,7 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
     pop(index) {
       pops.set(index, 0);
     },
+    // Nowy napis (najwyżej 10, na słabszym telefonie 6 — najstarszy znika).
     popup(text, x, y, color = COLORS.bialy, textSize = 18) {
       popups.push({ text, x, y, color, size: textSize, age: 0 });
       const limit = particleScale() < 1 ? 6 : 10;

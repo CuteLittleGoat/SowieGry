@@ -39,12 +39,14 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
   let baseTaps = state.stats.taps;
   let finished = false;
 
+  // Bieżący krok (po końcu — null) i podpowiedź dla strony: numer, liczba kroków, tekst, gest, przycisk „Dalej”.
   const current = () => (finished ? null : TUTORIAL_STEPS[index]);
   const progress = () => {
     const step = current();
     return step ? { step: index + 1, steps: TUTORIAL_STEPS.length, ...step, next: Boolean(step.next) } : null;
   };
 
+  // Koniec samouczka (raz): podpowiedź znika, onDone.
   function finish() {
     if (finished) return;
     finished = true;
@@ -52,6 +54,7 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
     onDone();
   }
 
+  // Następny krok; stuknięcia liczone od tej chwili.
   function advance(stateNow) {
     index += 1;
     if (index >= TUTORIAL_STEPS.length) {
@@ -63,6 +66,7 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
     update(stateNow);
   }
 
+  // Krok zaliczony po wymaganej liczbie stuknięć albo po zakupie wskazanej rośliny.
   function update(stateNow) {
     const step = current();
     if (!step) return;
@@ -74,6 +78,7 @@ export function createTutorial({ state, onStep = () => {}, onDone = () => {} }) 
   update(state);
   return {
     update,
+    // Przycisk „Dalej” — tylko w krokach z opisem (bez zadania do wykonania).
     next(stateNow) {
       if (current()?.next) advance(stateNow);
     },

@@ -115,6 +115,7 @@ let tutorialSkipped = false;
 // Plansza, na której się teraz gra (szklarnia albo basen).
 const active = () => (pool ? pool.board : game.board);
 
+// Efekt dźwiękowy; zwraca uchwyt głosu albo null — dźwięk nigdy nie przerywa gry.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -125,6 +126,8 @@ function play(name, options) {
 
 // ---------- Zapis ----------
 
+// Zapis stanu gry (saveGameState, wersja SAVE_VERSION) z podsumowaniem do profilu; `flush` — wysłanie od razu
+// (zamknięcie strony).
 function save({ immediate = false, flush = false } = {}) {
   if (!ready || !cloud?.saveGameState) return;
   const { state } = game;
@@ -160,6 +163,7 @@ function reportProgress() {
 
 // ---------- Interfejs ----------
 
+// Napis pod planszą (zmieniany tylko, gdy tekst inny).
 function hint(text) {
   if (hintNode.textContent !== text) hintNode.textContent = text;
 }
@@ -199,6 +203,8 @@ function updateOrders() {
   });
 }
 
+// Górny pasek i przyciski: Basen Humbaka (czas, punkty, mnożnik), liście, gwiazdki, ładunki doniczki, kropka gotowej
+// odnowy, zamówienia, samouczek.
 function updateHud() {
   const { state } = game;
   poolButton.hidden = !(ready && state.poolReady && !pool);
@@ -227,6 +233,7 @@ function updateHud() {
   tutorial?.update(state);
 }
 
+// Zdarzenia gry (i Basenu) → dźwięki, „pyknięcia”, napisy, komunikaty, okna nagród, SowieProgress i zapis.
 function handleEvents() {
   if (pool) handlePoolEvents();
   for (const event of game.takeEvents()) {
@@ -542,6 +549,7 @@ function handleEvents() {
 
 // ---------- Samouczek i „Jak grać?” ----------
 
+// Podpowiedź samouczka (krok, gest, tekst, przycisk „Dalej”); null ją chowa.
 function showTutorial(item) {
   tutorialNode.hidden = !item;
   if (!item) return;
@@ -553,6 +561,8 @@ function showTutorial(item) {
   tutorialNode.querySelector("[data-tutorial-next]").hidden = !item.next;
 }
 
+// Koniec samouczka: komunikat (gdy nie pominięty), tutorialDone w stanie gry i w dokumencie gry (prośba z menu
+// spełniona).
 function tutorialFinished() {
   tutorial = null;
   if (!tutorialSkipped) {
@@ -571,6 +581,7 @@ function tutorialFinished() {
   if (cloud?.game?.(GAME_ID)?.tutorialDone === false) cloud.updateGame?.(GAME_ID, { tutorialDone: true });
 }
 
+// Samouczek od pierwszego kroku (pierwsza gra albo „Zagraj samouczek”).
 function startTutorial() {
   tutorialSkipped = false;
   tutorial = createTutorial({ state: game.state, onStep: showTutorial, onDone: tutorialFinished });
@@ -582,6 +593,7 @@ tutorialNode.querySelector("[data-tutorial-skip]").addEventListener("click", () 
   tutorial?.skip();
 });
 
+// Okno „Jak grać” z instrukcją gry i przyciskiem, który uruchamia samouczek od nowa.
 function openGuide() {
   openModal({
     title: `Jak grać — ${guideFor(GUIDE_ID).title}`,
@@ -602,6 +614,7 @@ function openGuide() {
 
 // ---------- Basen Humbaka ----------
 
+// Zdarzenia Basenu Humbaka: nasionko, pełny basen, połączenie z punktami, plusk złotej rośliny, koniec rundy.
 function handlePoolEvents() {
   for (const event of pool.takeEvents()) {
     switch (event.type) {
@@ -635,6 +648,7 @@ function handlePoolEvents() {
   }
 }
 
+// Start Basenu Humbaka (gdy gotowy): osobna plansza, muzyka basenu, kompostownik wyłączony, komunikat z zasadami.
 function startPool() {
   if (!ready || pool || !game.state.poolReady) return;
   pool = createPool({ merges: game.state.stats.merges });
@@ -651,6 +665,7 @@ function startPool() {
   updateHud();
 }
 
+// Koniec rundy: powrót do szklarni i jej muzyki, nagroda (game.finishPool) i odświeżenie paska.
 function endPool() {
   const { score } = pool.state;
   pool = null;
@@ -692,6 +707,7 @@ poolButton.addEventListener("click", startPool);
 
 // ---------- Pomieszczenia szklarni ----------
 
+// Nowy element DOM z klasą i tekstem (okna pomieszczeń, Kramu i wyników).
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -772,6 +788,7 @@ function roomsContent() {
   return list;
 }
 
+// Odświeża otwarte okno pomieszczeń (po odnowie) i ustawia fokus na pierwszy dostępny przycisk.
 function refreshRooms() {
   if (!roomsModal) return;
   roomsModal.body.replaceChildren(roomsContent());
@@ -833,11 +850,13 @@ function kramContent() {
   return list;
 }
 
+// Odświeża otwarte okno Kramu ogrodnika (po zakupie).
 function refreshKram() {
   if (!kramModal) return;
   kramModal.body.replaceChildren(kramContent());
 }
 
+// Okno Kramu ogrodnika (nie w Basenie); przejście do pomieszczeń.
 function openKram() {
   if (!ready || kramModal || pool) return;
   kramModal = openModal({
@@ -858,6 +877,7 @@ function openKram() {
   });
 }
 
+// Okno pomieszczeń szklarni (nie w Basenie): odnowa za gwiazdki, Kram, „Jak grać?” i samouczek.
 function openRooms() {
   if (!ready || roomsModal || pool) return;
   roomsModal = openModal({
@@ -897,6 +917,7 @@ roomsButton.addEventListener("click", openRooms);
 
 // ---------- Ruchy: przeciąganie i stuknięcia ----------
 
+// Punkt dotyku w pikselach CSS płótna.
 function localPoint(event) {
   const rect = canvas.getBoundingClientRect();
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -926,6 +947,7 @@ function orderAt(event) {
   });
 }
 
+// Podświetlenie karty zamówienia, nad którą jest przeciągana roślina (−1 — żadna).
 function showOrderTarget(slot) {
   orderButtons.forEach((button, index) => button.classList.toggle("is-target", index === slot));
 }
@@ -1013,6 +1035,7 @@ function dropTarget(point) {
   return renderer.cellAt(point.x, point.y - renderer.layout().size * LIFT);
 }
 
+// Ruch na planszy szklarni albo Basenu, potem zdarzenia i pasek.
 function moveTo(from, to) {
   const result = pool ? pool.move(from, to) : game.move(from, to);
   handleEvents();
@@ -1020,6 +1043,7 @@ function moveTo(from, to) {
   return result;
 }
 
+// Przedmiot do kompostownika (gdy się udało — zdarzenia i pasek).
 function compostAt(index) {
   if (game.compost(index)) {
     handleEvents();
@@ -1061,6 +1085,8 @@ canvas.addEventListener("pointermove", (event) => {
   }
 });
 
+// Koniec dotyku: upuszczenie na kompostownik, zamówienie albo pole; krótkie stuknięcie zaznacza, łączy albo stuka w
+// przeszkodę.
 function finishPress(event, cancelled = false) {
   if (!press || event.pointerId !== press.id) return;
   const current = press;
@@ -1151,6 +1177,7 @@ compostButton.addEventListener("click", () => {
 
 // ---------- Pętla ----------
 
+// Stan przeciągania dla rysownika: skąd, gdzie palec, pole docelowe i rodzaj (połączenie, przesunięcie, kompost).
 function dragView() {
   if (!press?.dragging) return null;
   // Nad kompostownikiem albo kartą zamówienia — bez podświetlenia pola.
@@ -1186,6 +1213,8 @@ function busy() {
 
 let lastRaf = 0;
 
+// Klatka pętli: limit klatek (przy działaniu tyle, ile pozwala automat płynności, w spoczynku najwyżej 30), czas gry
+// albo Basenu, okresowy zapis i SowieProgress, rysowanie.
 function frame(time) {
   const rafDelta = lastRaf ? (time - lastRaf) / 1000 : 0;
   lastRaf = time;
@@ -1259,10 +1288,13 @@ window.addEventListener("pagehide", () => save({ flush: true }));
 
 // ---------- Start ----------
 
+// Start strony: wczytanie dokumentu gry, stan z zapisu (także z czasu podglądu i pakiet startowy z dawnej Szklarni),
+// samouczek, dźwięk i pętla.
 async function start() {
   await cloud?.ready;
   await cloud?.loadGame?.(GAME_ID);
   const doc = cloud?.game?.(GAME_ID) || {};
+  // JSON z zapisu albo null (uszkodzony tekst nie zatrzymuje gry).
   const parse = (text) => {
     if (typeof text !== "string") return null;
     try {

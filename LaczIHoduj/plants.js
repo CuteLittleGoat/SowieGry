@@ -32,6 +32,7 @@ const SCARF = "M82 52 C90 62 98 67 107 68 L105 78 C101 79 98 81 96 83 L80 100 L7
 let goatImage = null;
 let scarfPath = null;
 
+// Obrazek kózki (koza.svg) wczytany raz; null, dopóki się nie wczyta.
 function goatPicture() {
   if (!goatImage && typeof Image !== "undefined") {
     goatImage = new Image();
@@ -51,6 +52,7 @@ export function sparkly(target) {
  * `{ chain, level }` w środku (cx, cy) na polu wielkości `s` (piksele płótna po bieżącej transformacji).
  */
 export function createPlantPainter(context) {
+  // Wypełniony prostokąt z zaokrąglonymi rogami.
   function roundRect(x, y, width, height, radius) {
     context.beginPath();
     context.roundRect(x, y, width, height, radius);
@@ -94,6 +96,7 @@ export function createPlantPainter(context) {
     }
   }
 
+  // Łodyżka: zaokrąglona linia.
   function stem(x0, y0, x1, y1, width, color) {
     context.strokeStyle = color;
     context.lineWidth = width;
@@ -142,6 +145,7 @@ export function createPlantPainter(context) {
     context.restore();
   }
 
+  // Nasionko (poziom 1) w kolorze i kształcie łańcucha.
   function seedShape(chain, cx, bottom, s) {
     const [color, rx, ry] = {
       pilea: ["#c58f52", 0.1, 0.1],
@@ -183,6 +187,7 @@ export function createPlantPainter(context) {
     }
   }
 
+  // Monstera: dwa listki (2) → wachlarz 3 liści (3) → 5 dużych liści, od poziomu 4 z wycięciami.
   function monsteraPlant(level, cx, bottom, s, sway, green, dark) {
     if (level === 2) {
       stem(cx, bottom - s * 0.06, cx, bottom - s * 0.36, Math.max(2, s * 0.05), dark);
@@ -253,6 +258,7 @@ export function createPlantPainter(context) {
 
   // Kaktus: kuleczka → kaktusik → kaktus z ramionami → kwitnący (różowy kwiat).
   function kaktusPlant(level, cx, bottom, s, green, dark) {
+    // Białe kolce na kawałku kaktusa.
     const spines = (x, y, w, h) => {
       context.fillStyle = "rgba(255, 255, 255, 0.75)";
       for (let index = 0; index < 4; index += 1) {
@@ -469,6 +475,7 @@ export function createPlantPainter(context) {
     context.beginPath();
     context.ellipse(cx, water, s * 0.24, s * 0.06, 0, 0, Math.PI * 2);
     context.fill();
+    // Liść lotosu na wodzie (z wycięciem).
     const pad = (x, y, r) => {
       context.fillStyle = green;
       context.beginPath();

@@ -56,6 +56,7 @@ export function createBoard({ cols, rows, cells = null, blocks = null }) {
   return { cols, rows, cells: list, blocks: layer };
 }
 
+// Numer pola z kolumny i rzędu (rzędami od lewej górnej) i odwrotnie.
 export const cellIndex = (board, col, row) => row * board.cols + col;
 export const cellPosition = (board, index) => ({ col: index % board.cols, row: Math.floor(index / board.cols) });
 
@@ -222,6 +223,7 @@ export function exits(board) {
  * ze schowka wracają na planszę — na swoje pole, a gdy jest zajęte, na pierwsze wolne; przy pełnej planszy czekają.
  */
 export function stashItems(board, cells, stash) {
+  // Głęboka kopia przedmiotu (schowek nie dzieli obiektów z planszą).
   const copy = (item) => JSON.parse(JSON.stringify(item));
   const kept = [];
   (Array.isArray(cells) ? cells : []).forEach((item, index) => {

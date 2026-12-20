@@ -1713,7 +1713,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                                                                                            | ✅ 2026-12-15 |
 | A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ✅ 2026-12-20 |
 | A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ✅ 2026-12-20 |
-| A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ⏳            |
+| A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ✅ 2026-12-20 |
 | A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ⏳            |
 | A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ⏳            |
 | A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ⏳            |
@@ -1783,6 +1783,19 @@ Wyniki części:
   wspólne `hash` / `wrap`). README trzech gier poprawione: gry otwiera się z Sowiej Dziupli (nie z „menu głównego”),
   **Menu** w grze wraca do Dziupli, a Ustawienia, Sowi Butik i zakładka **Sowa** są w dawnym menu z zakładkami
   (w Dziupli przycisk **Więcej**).
+- **A1f (2026-12-20):** Sowie Ogrody (`index.html` i `ogrod/`) oraz Łącz i Hoduj — komentarz na początku w `index.html`
+  obu gier (nazwa i identyfikator gry, kolejność skryptów) i ok. 160 komentarzy przy funkcjach (ekonomia, rozdziały
+  i cele, zdarzenia Pracu, Amic i kózki, Zatoka i Basen Humbaka, półka i jej przesuwanie, panel z zakładkami, rysowanie
+  roślin i tła, plansza, zamówienia, pomieszczenia, kram, samouczki, pętla gry i zapis). Bez komentarza zostały tylko
+  jednolinijkowe pomocnicze strzałki opisane zbiorczo nad nimi, funkcje zwrotne w oknach i dostęp dla testów.
+  Istniejące komentarze w obu grach były aktualne (nic do poprawy). Martwego kodu i powtórzeń w obrębie gier nie było (dwie
+  jednolinijkowe funkcje o tej samej treści w obu grach — `number`, `defaultDpr` — zostają, bo gry są od siebie
+  niezależne). Eksporty używane tylko we własnym pliku (`knownItem`, `isFree`, `chargePot`, `ITEM_*`, `boardLayout`,
+  `boardFrame`, `SUFFIXES`, `PLANT_*`, `goalProgress`, `TABS`, `BLOCKS`) zostają — są opisane w dokumentacji jako
+  części modułu (`PLANT_BOX` i `PLANT_BOUNDS` czyta też atlas grafik). Dokumentacja: każdy plik i eksport obu gier
+  jest w `docs/Documentation.md`. README obu gier poprawione jak w A1e: gry otwiera się z Sowiej Dziupli (tablica
+  korkowa, **Graj**), **Menu** w grze wraca do Dziupli, a Ustawienia, Rekordy i zakładka **Sowa** są w dawnym menu
+  z zakładkami (w Dziupli przycisk **Więcej**).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1800,6 +1813,14 @@ Wyniki części:
   (`SowiaUcieczka/style.css`), ☕ i 🌿 w komunikatach Sowy w Chmurach („Balkon — chwila oddechu”, „Tęczowa monstera!”).
   Gwiazdki ★ / ☆ w podsumowaniu planszy Sowich Torów to zwykłe znaki pisma (nie emoji). Rekomendacja: przy 6.12 —
   rysowana ikonka zamiast 💤, a ☕ i 🌿 po prostu usunąć z tekstu.
+- (A1f) Emoji w Sowich Ogrodach: przyciski zdarzeń nad ogrodem (📵 Odrzuć, 🚚 Przegoń, 🐐 Złap kózkę!, 🐋 Zatoka
+  Humbaka! — `SowieOgrody/index.html`) i przyciski drzewka prestiżu (🌰 przy cenie, 🔒 przy zablokowanym węźle —
+  `ogrod/panel.js`). W Łącz i Hoduj emoji jest dużo więcej: ikonki 16 pomieszczeń szklarni i 6 towarów Kramu ogrodnika
+  (`LaczIHoduj/config.js`, np. 🪴 🧬 🔭), portfel 🍃 / ⭐ (`index.html` i `main.js`), Basen Humbaka (🐋 w podpowiedzi,
+  🏆 i ⭐ w wyniku), przycisk 🛒 „Kram ogrodnika”, 🔒 przy zablokowanym pomieszczeniu, ♻ przy komposcie i 🌱 / ⭐
+  w samouczku. Znaki ✓ ✕ ★ ⤢ ⤡ to zwykłe znaki pisma (nie emoji). Rekomendacja: przy 6.12 — rysowane ikonki
+  (pomieszczenia, towary Kramu, portfel, Basen), a w Ogrodach małe ikonki przy przyciskach zdarzeń i przy cenie
+  w nasionach; to największa część zadania 6.12.
 
 **Poprawione błędy (osobne commity z testem):**
 

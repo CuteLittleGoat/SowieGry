@@ -71,6 +71,7 @@ export function bayMultiplier(state, combo) {
 export function createEvents({ state, now, random = Math.random, emit, isOpen, addLeaves, harvest }) {
   let frenzyCredit = 0;
 
+  // Dzwoni telefon Pracu: produkcja spowolniona (`effects.pracu`) aż do odebrania albo RING_LIMIT_MS.
   function ring() {
     state.phone = { time: 0 };
     state.effects.pracu = now() + RING_LIMIT_MS;
@@ -78,6 +79,7 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     emit("pracu");
   }
 
+  // Odebranie telefonu Pracu (stuknięciem albo samo — Tryb samolotowy); zwraca, czy dzwonił.
   function hangUp(auto = false) {
     if (!state.phone) return false;
     state.phone = null;
@@ -100,6 +102,7 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     emit("truck", { plant: plant.id });
   }
 
+  // Stuknięcie w ciężarówkę: po kilku (z Kurierem — jednym) odjeżdża i odblokowuje gatunek; zwraca, czy była.
   function shooTruck() {
     if (!state.truck) return false;
     state.truck.taps += 1;
@@ -113,6 +116,7 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     return true;
   }
 
+  // Kózka przechodzi przez ogród z nagrodą (wybraną albo losową) z losowej strony.
   function spawnGoat(chosen) {
     const reward = GOAT_REWARDS.some((item) => item.id === chosen)
       ? chosen
@@ -121,6 +125,7 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     emit("goat", { reward });
   }
 
+  // Plusk-o-metr rośnie (poza Zatoką Humbaka); pełny — zdarzenie bayReady.
   function addSplash(amount) {
     if (state.bay) return;
     const before = state.splash;
@@ -128,6 +133,8 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     if (before < 1 && state.splash >= 1) emit("bayReady");
   }
 
+  // Złapana kózka: nagroda (przyspieszenie, liście od razu, Kozi szał albo Plusk) wzmocniona Złotą obrożą; zwraca
+  // rodzaj nagrody.
   function catchGoat() {
     if (!state.goat) return null;
     const { reward } = state.goat;
@@ -149,6 +156,7 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     return reward;
   }
 
+  // Zatoka Humbaka przy pełnym Plusk-o-metrze: odliczanie, łapanie liści z fontanny i combo; zwraca, czy ruszyła.
   function startBay() {
     if (state.splash < 1 || state.bay) return false;
     state.splash = 0;
@@ -201,6 +209,7 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     return gain;
   }
 
+  // Krok Zatoki: nowe liście z fontanny, lot z grawitacją, upuszczone zerują combo, koniec po czasie (bayEnd).
   function updateBay(dt) {
     const bay = state.bay;
     bay.time -= dt;
@@ -227,6 +236,8 @@ export function createEvents({ state, now, random = Math.random, emit, isOpen, a
     }
   }
 
+  // Krok zdarzeń: Zatoka, Kozi szał (stuknięcia za gracza), telefon Pracu (z Trybem samolotowym odbiera się sam),
+  // ciężarówka i kózka.
   function update(dt) {
     if (state.bay) updateBay(dt);
     // Kozi szał: kózka zbiera liście za Ciebie (stuknięcia bez licznika) — za część kroku przed końcem szału.

@@ -795,6 +795,7 @@ const DECOR = {
 
 // ---------- Pomocnicze (tła rozdziałów 15–22) ----------
 
+// Wypełnione koło, elipsa i wielokąt (promienie co najmniej 0,5 px).
 function circle(context, x, y, radius) {
   context.beginPath();
   context.arc(x, y, Math.max(0.5, radius), 0, Math.PI * 2);

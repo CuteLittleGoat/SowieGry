@@ -79,6 +79,7 @@ const shelfButtons = {
 
 // Półka (uwaga z 2026-11-11): bez animacji przy ograniczonym ruchu w systemie albo wyłączonych „Efektach” w menu.
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+// Ograniczony ruch: ustawienie systemu albo wyłączone „Efekty” (klasa `sowie-reduced-effects`).
 const reducedMotion = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
 const shelf = createShelfScroll({ instant: reducedMotion });
@@ -143,10 +144,12 @@ let tutorialSkipped = false;
 // Kontrakty dnia gotowe do odbioru, o których już był komunikat (w tej wizycie).
 const contractsAnnounced = new Set();
 
+// Czas rzeczywisty (ms) — ogród liczy liście także pod nieobecność gracza.
 const now = () => Date.now();
 
 // ---------- Dźwięk ----------
 
+// Efekt dźwiękowy; bez silnika dźwięku albo przy błędzie — po cichu nic.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -155,10 +158,12 @@ function play(name, options) {
   }
 }
 
+// Muzyka ogrodu albo Zatoki — bez ponownego startu utworu, który już gra.
 function playMusic(name) {
   if (audio?.currentMusic?.() === name) return;
   audio?.playMusic?.(name)?.catch?.(() => {});
 }
+// Wybrany dodatek sowy z Sowiego Butiku (profil gracza).
 const cosmetic = () => cloud?.profile?.()?.cosmetics?.selected || "none";
 
 // ---------- Sowia Akademia ----------
@@ -181,6 +186,7 @@ function reportProgress() {
 
 // ---------- Zapis ----------
 
+// Zapis stanu v3 do `sowiegry_gry/ogrody` z podsumowaniem do profilu; `immediate` — po 2 s, `flush` — wyślij od razu.
 function save({ immediate = false, flush = false } = {}) {
   if (!ready || !cloud?.saveGameState) return;
   const { state } = garden;
@@ -259,6 +265,7 @@ function checkContracts() {
   }
 }
 
+// HUD: liście, liście/s, konewka (ładunki, czas podlania), cel rozdziału, zdarzenia i gotowe kontrakty.
 function updateHud() {
   const state = garden.state;
   const prod = production(state, now());
@@ -302,6 +309,7 @@ function updateEvents() {
 }
 
 let goalKey = "";
+// Cel rozdziału nad ogrodem (przerysowany tylko przy zmianie postępu): nagłówek z licznikiem i niewykonane cele.
 function renderGoals() {
   const { chapter, goals, done } = garden.goals();
   const key = `${chapter.id}|${goals.map((goal) => `${goal.done}:${Math.floor(Math.min(goal.value, goal.target))}`).join(",")}|${done}`;
@@ -320,6 +328,7 @@ function renderGoals() {
       .join("")}</ul>`;
 }
 
+// Zdarzenia logiki ogrodu → komunikaty, dźwięki, napisy i wybuchy listków, muzyka Zatoki, zapis po 2 s przy ważnych.
 function handleEvents() {
   for (const event of garden.takeEvents()) {
     switch (event.type) {
@@ -479,6 +488,7 @@ function fragment(markup) {
   return node;
 }
 
+// Okno „Wielkie Przesadzanie”: ile nasion, potwierdzenie → prestiż i zakładka drzewka.
 function confirmPrestige() {
   const seeds = prestigeSeeds(garden.state);
   if (!seeds) return;
@@ -527,6 +537,7 @@ function welcome({ offline, report }) {
 
 // ---------- Samouczek i „Jak grać?” ----------
 
+// Dymek samouczka: numer kroku, pokaz gestu, tekst i przycisk „Dalej” (gdy krok go ma).
 function showTutorial(item) {
   tutorialNode.hidden = !item;
   if (!item) return;
@@ -538,6 +549,7 @@ function showTutorial(item) {
   tutorialNode.querySelector("[data-tutorial-next]").hidden = !item.next;
 }
 
+// Koniec samouczka: pochwała (gdy nie pominięty), `tutorialDone` w stanie i w dokumencie gry.
 function tutorialFinished() {
   tutorial = null;
   if (!tutorialSkipped) {
@@ -552,6 +564,7 @@ function tutorialFinished() {
   if (cloud?.game?.(GAME_ID)?.tutorialDone === false) cloud.updateGame?.(GAME_ID, { tutorialDone: true });
 }
 
+// Uruchamia samouczek od pierwszego kroku (pierwsze wejście, Kolekcja albo „Jak grać?”).
 function startTutorial() {
   tutorialSkipped = false;
   tutorial = createTutorial({ state: garden.state, onStep: showTutorial, onDone: tutorialFinished });
@@ -563,6 +576,7 @@ tutorialNode.querySelector("[data-tutorial-skip]").addEventListener("click", () 
   tutorial?.skip();
 });
 
+// Okno „Jak grać?” z instrukcją z guides-data.js; „Zagraj samouczek” uruchamia samouczek.
 function openGuide(trigger) {
   openModal({
     title: `Jak grać — ${guideFor(GUIDE_ID).title}`,
@@ -587,6 +601,7 @@ root.querySelector("[data-guide]").addEventListener("click", (event) => openGuid
 
 // ---------- Stuknięcia ----------
 
+// Zbiór liści stuknięciem: dźwięk (najwyżej co 70 ms), napis „+N”, listki i radość sowy.
 function tapAt(x, y) {
   if (!ready) return;
   const gain = garden.tap();
@@ -624,11 +639,13 @@ function pointAt(x, y) {
 
 // ---------- Półka: przesuwanie palcem, strzałki, klawisze, kółko myszy ----------
 
+// Jednostka rysunku ogrodu (px) — przelicza ruch palca na przesunięcie półki.
 const unit = () => {
   const size = renderer.size();
   return gardenUnit(size.width, size.height);
 };
 
+// Położenie wskaźnika w pikselach CSS płótna.
 function canvasPoint(event) {
   const rect = canvas.getBoundingClientRect();
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -685,6 +702,7 @@ canvas.addEventListener("pointermove", (event) => {
   touch.lastX = x;
 });
 
+// Puszczenie palca: koniec prowadzenia półki (rozpęd) albo stuknięcie bez ruchu.
 function endTouch(event, cancelled) {
   const touch = touches.get(event.pointerId);
   if (!touch) return;
@@ -776,6 +794,8 @@ function busy() {
 
 let lastRaf = 0;
 
+// Klatka pętli: limit klatek (60 przy działaniu, 30 w spokoju), logika, zapis co 30 s, Akademia co 5 s, rysowanie, HUD
+// i panel co 0,2 s.
 function frame(time) {
   const rafDelta = lastRaf ? (time - lastRaf) / 1000 : 0;
   lastRaf = time;
@@ -832,6 +852,7 @@ function frame(time) {
   requestAnimationFrame(frame);
 }
 
+// Nowy rozmiar płótna; atlas przebudowany tylko, gdy potrzeba większej ostrości.
 function resize() {
   renderer.resize();
   const size = renderer.size();
@@ -866,6 +887,7 @@ window.addEventListener("pagehide", () => save({ flush: true }));
 
 // ---------- Start ----------
 
+// Start: wczytanie zapisu (pole `preview` albo `state`), postęp offline, kontrakty dnia, powitanie i samouczek.
 async function start() {
   await cloud?.ready;
   await cloud?.loadGame?.(GAME_ID);

@@ -85,9 +85,11 @@ export function createGarden({
   events: withEvents = true,
 } = {}) {
   const events = [];
+  // Zdarzenie dla main.js — odbierane przez takeEvents().
   const emit = (type, data = {}) => events.push({ type, ...data });
   let autobuyTimer = 0;
 
+  // Liście na konto, do bieżącego przebiegu i do sumy z całej gry.
   function addLeaves(amount) {
     state.leaves += amount;
     state.runLeaves += amount;
@@ -143,6 +145,8 @@ export function createGarden({
     return best;
   }
 
+  // Zakup rośliny (sztuki albo „max”, w otwartym rozdziale): koszt, zdarzenia zakupu i kamieni milowych (10, 25, 50,
+  // 100), rozdziały.
   function buyPlant(id, amount = 1) {
     const plant = plantById(id);
     if (!plant || !chapterOpen(state, plant.chapter)) return false;
@@ -161,6 +165,7 @@ export function createGarden({
     return true;
   }
 
+  // Zakup ulepszenia (raz, w otwartym rozdziale); Konewka od razu z pełnymi ładunkami.
   function buyUpgrade(id) {
     const upgrade = upgradeById(id);
     if (!upgrade || hasUpgrade(state, id) || !chapterOpen(state, upgrade.chapter)) return false;
@@ -173,6 +178,7 @@ export function createGarden({
     return true;
   }
 
+  // Podlanie konewką: ładunek mniej, podlewanie wydłużone, Plusk-o-metr rośnie.
   function water() {
     if (!hasUpgrade(state, "konewka") || state.can.charges < 1) return false;
     const stats = waterStats(state);
@@ -186,6 +192,7 @@ export function createGarden({
     return true;
   }
 
+  // Stuknięcie w ogród: liście za stuknięcie i licznik stuknięć; zwraca zysk.
   function tap() {
     const gain = production(state, now()).tap;
     addLeaves(gain);
@@ -195,6 +202,8 @@ export function createGarden({
     return gain;
   }
 
+  // Wielkie Przesadzanie: nasiona za przebieg, ogród od nowa (zostają nasiona, prestiż, rozdziały, statystyki,
+  // osiągnięcia, Plusk-o-metr…), premie startowe z drzewka; zwraca liczbę nasion.
   function prestige() {
     const seeds = prestigeSeeds(state);
     if (seeds <= 0) return 0;
@@ -226,6 +235,7 @@ export function createGarden({
     return seeds;
   }
 
+  // Poziom węzła drzewka prestiżu za nasiona (z wymaganym węzłem); Studnia od razu dokłada ładunek konewki.
   function buyPrestige(id) {
     const node = prestigeById(id);
     if (!node || prestigeLevel(state, id) >= node.max) return false;
@@ -261,6 +271,7 @@ export function createGarden({
     return { seconds: used, leaves };
   }
 
+  // Krok ogrodu: produkcja liści, zdarzenia, rekord produkcji, ładowanie konewki, Sowa zakupowa i rozdziały.
   function update(dt) {
     const prod = production(state, now());
     addLeaves(prod.lps * dt);
@@ -309,6 +320,7 @@ export function createGarden({
     startBay: () => happenings.startBay(),
     catchLeaf: (x, y, rx, ry) => happenings.catchLeaf(x, y, rx, ry),
     trigger: (type, option) => happenings.trigger(type, option),
+    // Cele bieżącego rozdziału z postępem (okno „Rozdział”).
     goals: () => {
       const chapter = CHAPTERS[chapterIndex(state)];
       const lps = production(state, now()).base;
