@@ -66,6 +66,27 @@ zapasu widać przy saldzie: „Zapasy — Ruchy w trybie bez końca (Sowie Trój
 Operacje **z ostatnich 30 dni**: data, zmiana (+/−), rodzaj (Doładowanie, Korekta, Zwrot, Zakup), kod albo rzecz,
 notka i saldo po zmianie.
 
+## Kopia zapasowa i przywracanie
+
+Karta **Kopia zapasowa** na dole panelu (widać ją także, gdy portfela jeszcze nie ma).
+
+- **Pobierz kopię zapasową** — panel czyta wszystkie dane SowieGry: profil gracza, gry z historią wyników i portfel
+  Wypluffków z prośbami i historią. Najpierw pokazuje podsumowanie: datę kopii, liczbę dokumentów, gry, saldo
+  i poziom Sowiej Akademii. Stuknij **Zapisz plik** — telefon (albo komputer) pobierze plik
+  `sowiegry-kopia-RRRR-MM-DD-GG-MM.json`. Schowaj go w bezpiecznym miejscu (np. na dysku w chmurze).
+- **Przywróć z pliku** — wybierz plik kopii. Panel sprawdza, czy to pełna kopia SowieGry i czy nikt jej nie zmieniał
+  (suma kontrolna). Zły albo obcy plik jest odrzucany z wyjaśnieniem i niczego nie zmienia.
+- Przy dobrym pliku zobaczysz, co jest w kopii, co jest teraz w bazie i co się zmieni („do zapisania”, „do
+  usunięcia”, „bez zmian”). Stuknij **Przywróć tę kopię**, a potem **Tak, przywróć**.
+- Zanim panel cokolwiek zmieni, **pobiera plik z kopią obecnego stanu**
+  (`sowiegry-kopia-przed-przywroceniem-….json`) — gdyby coś było nie tak, tym plikiem cofniesz przywrócenie.
+- Po przywróceniu dane w bazie są dokładnie takie jak w pliku (z datami), a dokumenty, których w kopii nie było, są
+  usuwane. Panel sam sprawdza wynik: „Baza jest zgodna z kopią 1:1.”
+- Najlepiej przywracać, gdy gra na telefonie gracza jest zamknięta. Otwarta gra w tym czasie nic nie zapisuje,
+  a potem sama się przeładuje z przywróconymi danymi.
+- Bez internetu przywracanie może się przerwać w połowie — panel powie, ile zmian zapisał. Wtedy przywróć ten sam plik
+  jeszcze raz.
+
 ## Dobrze wiedzieć
 
 - Panel potrzebuje internetu (u góry: „połączono” albo „bez internetu”).

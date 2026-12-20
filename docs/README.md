@@ -102,6 +102,11 @@ w Sowiej Dziupli (punkt 6 wyżej). Saldo gracza zmienia admin w osobnym panelu: 
 (hasło admina „KoziAdmin”). Instrukcja panelu: [`Admin/docs/README.md`](../Admin/docs/README.md). Panel działa po
 opublikowaniu reguł Firestore z Analizy 7b (Załącznik B).
 
+W tym samym panelu jest **kopia zapasowa**: „Pobierz kopię zapasową” zapisuje wszystkie dane SowieGry (profil, gry
+z historią wyników i Wypluffki) w jednym pliku, a „Przywróć z pliku” wgrywa taką kopię z powrotem — najpierw pokazuje,
+co się zmieni, i pobiera plik z kopią obecnego stanu. Otwarta w tym czasie gra sama się przeładuje z przywróconymi
+danymi.
+
 ## Wersja demo
 
 Pod adresem **`demo.html`** (np. https://cutelittlegoat.github.io/SowieGry/demo.html) jest pokazowa wersja gier — do pokazania znajomym albo na spotkaniu:

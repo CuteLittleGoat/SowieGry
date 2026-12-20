@@ -6,7 +6,8 @@
 // czasu).
 //
 // Skrypt NIGDY niczego nie kasuje: w projekcie źródłowym tylko czyta, w docelowym tylko tworzy brakujące dokumenty
-// (warunek „dokument nie istnieje” — istniejące zostają nietknięte, a skrypt je zgłasza).
+// (warunek „dokument nie istnieje” — istniejące zostają nietknięte, a skrypt je zgłasza). Pełne przywrócenie kopii
+// (z zastąpieniem obecnych danych) robi panel admina — Sowi Bank, „Przywróć z pliku” (etap W10); pliki są wymienne.
 //
 //   node scripts/kopia-firestore.mjs eksport  --projekt P --klucz K [--plik kopia.json]
 //   node scripts/kopia-firestore.mjs import   --projekt P --klucz K --plik kopia.json [--proba]
@@ -17,62 +18,31 @@
 // emulatora (z pominięciem reguł; tylko emulator). --proba — pokazuje, co zostałoby utworzone, nic nie zapisuje.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-export const FORMAT = "sowiegry-kopia-firestore";
-export const VERSION = 1;
+// Format pliku, dopuszczone ścieżki, kolejność zapisu, klucze w stałej kolejności i liczby kopii są wspólne z panelem
+// admina (etap W10) — biorę je z SowieCloud (shared/sowie-cloud.js), żeby kopie ze skryptu i z panelu były wymienne.
+const cloud = createRequire(import.meta.url)("../shared/sowie-cloud.js");
+
+export const FORMAT = cloud.BACKUP_FORMAT;
+export const VERSION = cloud.BACKUP_VERSION;
 // Gry z reguł Firestore (`sowiegry_gry/{gra}`) — dokumenty innych gier reguły i tak by odrzuciły.
-export const GAME_IDS = Object.freeze(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]);
-const BATCH = 200;
+export const GAME_IDS = cloud.GAME_IDS;
+const BATCH = cloud.BACKUP_BATCH;
 
-const GAMES = GAME_IDS.join("|");
-const ALLOWED = [
-  /^sowiegry\/(meta|profil)$/,
-  new RegExp(`^sowiegry/profil/sowiegry_gry/(${GAMES})$`),
-  new RegExp(`^sowiegry/profil/sowiegry_gry/(${GAMES})/sowiegry_historia/[^/]+$`),
-  // Wypluffki (Analiza 7b): portfel, prośby o doładowanie i wyciąg z konta.
-  /^sowiegry_wypluffki\/portfel$/,
-  /^sowiegry_wypluffki\/portfel\/(wypluffki_prosby|wypluffki_historia)\/[^/]+$/,
-];
+/** Czy ścieżka należy do danych SowieGry dopuszczonych przez reguły (meta, profil, gry z historią, portfel). */
+export const allowedPath = cloud.backupAllowedPath;
 
-/** Czy ścieżka należy do danych SowieGry dopuszczonych przez reguły. */
-export const allowedPath = (path) => ALLOWED.some((pattern) => pattern.test(path));
-
-// Kolejność zapisu: meta, profil, dokumenty gier, historia, portfel i jego wpisy (rodzic przed dziećmi — czytelniej
-// w konsoli).
-const rank = (path) =>
-  path === "sowiegry/meta"
-    ? 0
-    : path === "sowiegry/profil"
-      ? 1
-      : path.startsWith("sowiegry_wypluffki/")
-        ? path === "sowiegry_wypluffki/portfel"
-          ? 4
-          : 5
-        : path.includes("historia")
-          ? 3
-          : 2;
-// Ścieżki w kolejności zapisu (rodzic przed dziećmi), w grupie alfabetycznie.
-export const sortPaths = (paths) => [...paths].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+// Ścieżki w kolejności zapisu: meta, profil, dokumenty gier, historia, portfel i jego wpisy (rodzic przed dziećmi —
+// czytelniej w konsoli), w grupie alfabetycznie.
+export const sortPaths = cloud.sortBackupPaths;
 
 // JSON z kluczami w stałej kolejności — suma kontrolna i porównania niezależne od kolejności pól z serwera.
-export function canonical(value) {
-  if (Array.isArray(value)) return value.map(canonical);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .map((key) => [key, canonical(value[key])]),
-    );
-  }
-  return value;
-}
+export const canonical = cloud.canonical;
 
-// Suma SHA-256 pól wszystkich dokumentów (w stałej kolejności kluczy).
-export const checksum = (documents) =>
-  createHash("sha256")
-    .update(JSON.stringify(canonical(Object.fromEntries(Object.entries(documents).map(([p, d]) => [p, d.fields])))))
-    .digest("hex");
+// Suma SHA-256 pól wszystkich dokumentów (w stałej kolejności kluczy) — ta sama co `backupChecksum` w panelu.
+export const checksum = (documents) => createHash("sha256").update(cloud.backupDigestText(documents)).digest("hex");
 
 // ---------- REST ----------
 
@@ -162,30 +132,8 @@ export async function readAll(client) {
   return documents;
 }
 
-// Liczby do raportu: dokumenty, meta, profil, gry, historia każdej gry, portfel i jego wpisy.
-export function summarize(documents) {
-  const paths = Object.keys(documents);
-  const history = {};
-  for (const path of paths) {
-    const match = path.match(/sowiegry_gry\/([^/]+)\/sowiegry_historia\//);
-    if (match) history[match[1]] = (history[match[1]] || 0) + 1;
-  }
-  return {
-    dokumenty: paths.length,
-    meta: paths.includes("sowiegry/meta"),
-    profil: paths.includes("sowiegry/profil"),
-    gry: paths
-      .filter((path) => /^sowiegry\/profil\/sowiegry_gry\/[^/]+$/.test(path))
-      .map((path) => path.split("/").pop())
-      .sort(),
-    historia: history,
-    portfel: paths.includes("sowiegry_wypluffki/portfel"),
-    wypluffki: {
-      prosby: paths.filter((path) => path.includes("/wypluffki_prosby/")).length,
-      historia: paths.filter((path) => path.includes("/wypluffki_historia/")).length,
-    },
-  };
-}
+// Liczby do raportu: dokumenty, meta, profil, gry, historia każdej gry, portfel i jego wpisy (wspólne z panelem).
+export const summarize = cloud.summarizeBackup;
 
 // Kopia: format, wersja, data, projekt źródłowy, liczby, suma kontrolna i dokumenty (posortowane).
 export async function exportBackup(client, { now = () => new Date() } = {}) {

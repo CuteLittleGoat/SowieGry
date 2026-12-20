@@ -2,7 +2,7 @@
 
 Panel admina udawanej waluty premium **Wypluffki** (Analiza 7b, rozdz. 8 — etap W2). Osobna strona `Admin/`
 (adres `https://cutelittlegoat.github.io/SowieGry/Admin/`), niepodlinkowana z gier. Dane wyłącznie przez
-`SowieCloud.bank` (`shared/sowie-cloud.js`), katalog i pakiety z `shared/meta/wypluffki.js`. Opis portfela, operacji
+`SowieCloud.bank` i (od W10) `SowieCloud.backup` (`shared/sowie-cloud.js`), katalog i pakiety z `shared/meta/wypluffki.js`. Opis portfela, operacji
 i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieCloud.bank`” i „`wypluffki.js`”.
 
 ## Pliki
@@ -44,11 +44,19 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
     `[data-admin-bought]`), „Ogłoszenie i promocja” (`[data-announce-text]`, `[data-announce-percent]`,
     `[data-announce-until]` typu `date`, „Zapisz ogłoszenie i promocję” `announce` i obok „Reset” `announce-reset`),
     „Historia (ostatnie 30 dni)” (`[data-admin-history]`);
+  - od W10 (2026-12-20) — poza `[data-admin-wallet]`, więc widoczna także bez portfela — karta „Kopia zapasowa”
+    `section[data-admin-backup]` (`aria-labelledby="adminBackupTitle"`): opis „Wszystkie dane SowieGry w jednym pliku:
+    profil, gry z historią i portfel Wypluffków.”, przyciski „Pobierz kopię zapasową” (`data-action="backup"`)
+    i „Przywróć z pliku” (`restore-pick`, `.is-secondary`), ukryte pole pliku `input[type=file][data-backup-file]`
+    (`accept=".json,application/json"`, `aria-label` „Plik kopii zapasowej SowieGry”), okienko
+    `div.admin-backup[data-backup-info]` (`role=status`, `aria-live=polite`, na start ukryte) i notka `.admin-hint`
+    „Przywracanie najlepiej robić, gdy gra na telefonie gracza jest zamknięta.”;
   - stopka „Wypluffki nie są prawdziwe. Koza nie ucierpiała.”
 
 ## `admin.js`
 
-- Importuje `PACKAGES`, `itemById`, `packageById`, `vipLevel` z `../shared/meta/wypluffki.js`; korzysta
+- Importuje `PACKAGES`, `itemById`, `packageById`, `vipLevel` z `../shared/meta/wypluffki.js` i (od W10) `levelInfo`
+  z `../shared/meta/academy.js` (poziom Akademii w opisie kopii); korzysta
   z `window.SowieCloud` i `SowieCloud.bank`. Bez SowieCloud — napis „Brak SowieCloud — panel nie może działać.”
 - Stałe: `UNKNOWN_HINT_MS = 8000` (po tylu ms bez odczytu portfela — podpowiedź o publikacji reguł z Analizy 7b,
   Załącznik B, i o internecie), `REFRESH_MS = 30 000` (odświeżanie kolejki i historii, gdy karta jest widoczna);
@@ -59,7 +67,11 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   `formatTime` (`toLocaleString("pl-PL", dzień, miesiąc, godzina, minuta)`, brak czasu — „—”), `escapeHtml`.
 - `REASONS` (eksport) — komunikaty powodów z `SowieCloud.bank`: `offline`, `laczenie`, `admin`, `brak-portfela`,
   `istnieje`, `zalatwione` („Ta prośba jest już załatwiona — to może stary zrzut ekranu?”), `brak-prosby`, `saldo`,
-  `kwota`, `kod`, `brak`, `promocja`, `unknown`, `blad`. Etykiety rodzajów historii (`KINDS_LABEL`), stanów próśb
+  `kwota`, `kod`, `brak`, `promocja`, `unknown`, `blad`; od W10 także `kopia` („Plik kopii odrzucony:” — dalej lista
+  problemów pliku), `kopia-przed` („Nie udało się zapisać kopii obecnego stanu — niczego nie zmieniłem.”), `reguly`
+  („Baza odmówiła dostępu — sprawdź reguły Firestore.”) i `przerwane` („Przywracanie przerwane (brak sieci?) — część
+  danych już zmieniona. Spróbuj jeszcze raz.” — dalej „Zapisano N z M zmian.”). `reasonText(result)` składa komunikat
+  z powodu, listy `problems` i postępu przerwanego przywracania. Etykiety rodzajów historii (`KINDS_LABEL`), stanów próśb
   (`STATUS_LABEL`: czeka ⏳, zatwierdzone ✅, odrzucone ❌) i połączenia (`STATUS_TEXT`).
 - **Start:** `bank.isAdmin()` i `cloud.isUnlocked()` → panel (telefon wylogowany w menu gry — znowu ekran hasła admina, bo połączenie czekałoby na odblokowanie), inaczej ekran hasła (`showGate`): „oko” przełącza typ pola; „Wejdź” →
   `bank.unlockAdmin(haslo)` — `true` → panel, `false` → błąd i zaznaczenie pola.
@@ -88,6 +100,35 @@ notka })`), `topup` i `correct` (potwierdzenie z kwotą z pola ręcznego i notk�
   wybranego dnia w czasie telefonu admina: północ następnego dnia), `announce-reset` (od 2026-11-30: potwierdzenie
   „Usunąć ogłoszenie i promocję z Sowiego Butiku?” → `bank.announce({ ogloszenie: "", promocja: null })`, pola
   wyczyszczone, „Usunięto ogłoszenie i promocję.”).
+- **Kopia zapasowa (W10, 2026-12-20)** — wszystko przez `cloud.backup` (`docs/Documentation.md`, rozdział „Kopia
+  zapasowa i przywracanie — `SowieCloud.backup`”); stan `state.backup` (pobrana kopia czekająca na „Zapisz plik”)
+  i `state.restore` (`{ backup, utworzono }` — sprawdzony plik czekający na przywrócenie). Pomocniki: `plural(n, one,
+few, many)` (1 dokument, 2–4 dokumenty, 5 dokumentów, 12–14 dokumentów), `documentsText(n)`, `backupDate(iso)`
+  (`toLocaleString("pl-PL")`: dzień, miesiąc, rok, godzina, minuta; zły czas — „nieznanej daty”),
+  `backupFileName(prefix, ms)` → `prefix-RRRR-MM-DD-GG-MM.json` (czas telefonu admina), `saveFile(backup, name)`
+  (`Blob` z `JSON.stringify(backup, null, 2)` i znakiem nowej linii, `a[download]` kliknięty i usunięty, adres
+  zwalniany po 30 s), `gameNames(ids)` (nazwy z `SowiePlatform.GAME_REGISTRY`, nieznane — identyfikator),
+  `describe(opis)` → „8 dokumentów — gry: Sowia Ucieczka, 2 w historii gier; saldo 750 Wypluffków; Akademia: poziom
+  7” (bez gier — bez części „gry”, bez historii — bez części o historii, bez portfela — „bez portfela Wypluffków”),
+  `backupBox(html)` (treść okienka `[data-backup-info]`; pusty tekst — ukrycie; przewinięcie do okienka).
+  - `backup` — „Czytam wszystkie dane SowieGry…”, `cloud.backup.download()`; błąd → komunikat powodu; inaczej okienko
+    „Kopia z <data>”, `[data-backup-summary]` z `describe(opis)` i przyciski „Zapisz plik” (`backup-save`)
+    i „Anuluj” (`backup-cancel`).
+  - `backup-save` — plik `sowiegry-kopia-<czas kopii>.json`, okienko znika, komunikat „Pobrano kopię zapasową:
+    <nazwa> (N dokumentów).”; `backup-cancel` — czyści oba stany i okienko; `restore-pick` — klika ukryte pole pliku.
+  - Wybrany plik (`change` na `[data-backup-file]`; pole od razu czyszczone, więc ten sam plik można wybrać drugi raz)
+    → `readBackupFile(file)`: `JSON.parse` — błąd → „To nie jest plik kopii SowieGry — nie da się go odczytać.”;
+    „Sprawdzam plik kopii…”, `cloud.backup.preview(backup)` — zły plik → „Plik kopii odrzucony: <problemy>”; dobry →
+    okienko „Plik: kopia z <data>” z listą: `[data-backup-copy]` „W kopii: …”, `[data-backup-now]` „Teraz w bazie: …”,
+    `[data-backup-plan]` „Po przywróceniu: N dokumentów do zapisania, X do usunięcia, Y bez zmian” i (gdy są) „Zostają
+    bez zmian (kopia ich nie ma, a nie można ich usunąć): …”, przyciski „Przywróć tę kopię” (`restore-run`,
+    `.is-danger`) i „Anuluj”.
+  - `restore-run` — `askConfirm` z tekstem „Przywrócić? Obecne dane zostaną zastąpione. Najpierw pobiorę plik
+    z kopią obecnego stanu.”, przycisk „Tak, przywróć” (`danger`); `run` → `cloud.backup.restore(backup, { przed })`,
+    gdzie `przed(kopia)` zapisuje plik `sowiegry-kopia-przed-przywroceniem-<teraz>.json` (zanim cokolwiek się
+    zmieni); po sukcesie albo przerwaniu okienko znika; komunikat sukcesu: „Przywrócono kopię z <data>: N
+    zapisanych, X usuniętych, Y bez zmian. Baza jest zgodna z kopią 1:1. Kopia sprzed przywrócenia: <nazwa>.”
+    (gdy sprawdzenie nie wyszło — „Uwaga: baza nie zgadza się z kopią — spróbuj jeszcze raz.”).
 - Hak `window.SowiBankPanel` (`state()`, `packages`) — podgląd stanu w testach i diagnostyce.
 
 ## `admin.css`
@@ -101,6 +142,8 @@ notka })`), `topup` i `correct` (potwierdzenie z kwotą z pola ręcznego i notk�
   szybkie kwoty `.admin-chip` (miętowe, `--monstera-jasna`); fokus — obwódka 3 px `--niebieski`.
 - Zwijane listy `.admin-details` (nagłówek `summary` ≥ 44 px, pogrubiony); `.admin-details.is-card` — cała karta
   zwijana, nagłówek 20 px; `.admin-badge.is-quiet` — licznik w kolorze tła; `.admin-hint` — szara notka 14 px.
+- Okienko kopii zapasowej `.admin-backup` (W10): margines 12 px u góry, odstęp 12 × 14 px, przerywana ramka 2 px
+  `--kontur`, zaokrąglenie 14 px, tło `--admin-tlo`; akapity z odstępem 8 px pod spodem, lista z wcięciem 20 px.
 - Okno potwierdzenia `.admin-confirm` przyklejone u góry (`position: sticky`), obramowanie 3 px.
 - Komunikat `.admin-message` zielony, z `data-kind="error"` — różowy. Stan połączenia z kropką (zielona przy
   „połączono”, czerwona bez internetu i przy błędzie).
@@ -118,3 +161,17 @@ notka })`), `topup` i `correct` (potwierdzenie z kwotą z pola ręcznego i notk�
   karta zakupów zwinięta (licznik 1 — zakup sprzed 31 dni niewidoczny), rozwinięcie, zwrot Złotej skórki (saldo 501 →
   1000, „W ostatnich 30 dniach gracz nic nie kupił.”), ogłoszenie i promocja 30% (w bazie), „Reset” (ogłoszenie i promocja
   usunięte w bazie, pola puste), „Wyloguj” → ekran hasła; w pierwszym teście także licznik „Załatwione” = 1. Oba bez błędów strony.
+- `tests/e2e/telefon/admin-kopia.spec.js` (W10, emulator, profile telefonów): dane gracza wpisane z typami REST
+  (meta, profil z XP 1234 — poziom 7, ułamkiem 1200,5 i znacznikami czasu z milisekundami, Sowia Ucieczka z dwoma
+  wpisami historii, portfel 750 z wpisem wyciągu i prośbą). Pierwszy test: „Pobierz kopię zapasową” → podsumowanie
+  „8 dokumentów — gry: Sowia Ucieczka, 2 w historii gier; saldo 750 Wypluffków; Akademia: poziom 7” → „Zapisz plik”
+  (nazwa `sowiegry-kopia-RRRR-MM-DD-GG-MM.json`, format i suma kontrolna, pola każdego dokumentu 1:1 z bazą) →
+  gracz gra dalej (XP 3000, zmieniony wpis historii, usunięty i nowy wpis, Sowie Tory, saldo 450, nowa prośba) →
+  podgląd „4 dokumenty do zapisania, 3 do usunięcia, 4 bez zmian” → „Tak, przywróć” → plik
+  `sowiegry-kopia-przed-przywroceniem-…` ze stanem sprzed przywrócenia (10 dokumentów) → „Baza jest zgodna z kopią
+  1:1.” → wszystkie dokumenty w bazie 1:1 jak w pliku (meta bez znacznika), dokumentów spoza kopii nie ma, znacznik
+  `przywrocenie.stan = "gotowe"`. Drugi test: plik nie-JSON, obcy JSON, kopia z ręcznie zmienionym saldem (suma
+  kontrolna) i kopia z dokumentem spoza SowieGry bez profilu — odrzucone, bez przycisku „Przywróć tę kopię”, baza bez
+  zmian; potem gracz z otwartą stroną (XP 3000 w pamięci i w bazie) → przywrócenie → strona gracza sama się
+  przeładowuje, czyta XP 1234 z serwera, a jej kolejny zapis nie nadpisuje przywróconych danych. Oba bez błędów
+  strony.

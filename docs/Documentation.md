@@ -137,7 +137,7 @@ ozdoby wędrownych kupców z etapu 3 — rozdz. 9h. Narzędzia Farmy za Wypluffk
 motyka-łopatka, Sierp-księżyc) mają od decyzji właściciela z 2026-11-29 ograniczoną liczbę użyć
 (`SowiaFarma/data/items.js`, `PREMIUM_TOOLS`; opisy w `shared/meta/wypluffki.js`; sprzedaż w Butiku — etap W8).
 
-Identyfikatory w bazie są stałe (są wpisane w opublikowane reguły Firestore) i nie zmieniają się przy zmianie nazw gier ani folderów. **Sowie Tory** (etap E5, folder `SowieTory/`) od E5f zastąpiły dawną **Sowa3** z tym samym identyfikatorem `sowa3` — rekordy, top 10 i historia są wspólne, a dawny folder `Sowa3/` (do 2026-11-02 strona przekierowania) jest usunięty (`SowieTory/docs/Documentation.md`). **Sowa w Chmurach** (etap E6, folder `SowaWChmurach/`) od E6f zastąpiła dawną **SowaJumper** z tym samym identyfikatorem `jumper` — dawny folder `SowaJumper/` (do 2026-11-02 strona przekierowania) jest usunięty (`SowaWChmurach/docs/Documentation.md`). **Sowie Ogrody** (etap E7) przebudowano w tym samym folderze: od E7e `SowieOgrody/index.html` to nowa odsłona (moduły ES w `SowieOgrody/ogrod/`, stan w wersji 3 w polu `state` z migracją ze stanu wersji 2 i przeniesieniem zapisu z czasu podglądu — pola `preview`; `SowieOgrody/docs/Documentation.md`), dawna gra (`script.js`) została usunięta, a dawny adres podglądu `SowieOgrody/nowa.html` (do 2026-11-02 przekierowanie do `./`) jest usunięty. **Łącz i Hoduj** (etap E8, folder `LaczIHoduj/`) od E8e zastąpiła dawną **Sowią Szklarnię** z tym samym identyfikatorem `szklarnia` — gra logiczna typu merge (łączenie takich samych roślin na półkach 7 × 9; łańcuchy roślin i hybrydy, zamówienia sowich sąsiadek, odnawianie 10 pomieszczeń, przeszkody Pracu i Amic, kózki-wzmacniacze, Basen Humbaka, pakiet startowy z dawnej Szklarni); stan w wersji 2 w polu `state` dokumentu gry (zapis z czasu podglądu — pole `preview` — przenoszony), a dawny folder `SowiaSzklarnia/` (do 2026-11-02 strona przekierowania) jest usunięty (`LaczIHoduj/docs/Documentation.md`). Od E8e żadna gra nie ładowała już dawnych modułów SowieCore, a w E9a usunięto je z repozytorium (rozdział „Usunięte w E9a”). **Sowia Ucieczka** (etap E4) zastąpiła dawny **SowaRunner** z tym samym identyfikatorem `runner` — rekordy, top 10 i historia są wspólne, a dawny folder `SowaRunner/` (do 2026-11-02 strona przekierowania) jest usunięty (`SowiaUcieczka/docs/Documentation.md`). Stare adresy gier usunięto w zadaniu 9.5 (decyzja właściciela z 2026-11-02, rozdział „Dług techniczny i decyzje E9”) — gry otwiera się z menu. Wspólna warstwa w `shared/` zapewnia rejestr gier, **zapis postępu w Firestore (`SowieCloud`)**, ekran hasła, profil, kosmetyki, misje, Sowią Akademię, Galerię Sów, instrukcje, ustawienia, audio, pauzę i powiadomienia. Plan dalszych zmian: `Analizy/` — od 2026-11-24 kolejność: szybsze testy w GitHubie (T0), **Sowia Dziupla** z **Wypluffkami** (udawane mikropłatności, panel admina `Admin/`; Analizy 7 i 7b), potem **Sowia Farma** (Analiza 8) i audyt kodu z komentarzami (etap F11), w przyszłości kopia zapasowa i przywracanie danych w panelu admina (W10); każdy etap zaczyna się na polecenie właściciela; stan prac: `Analizy/STAN_PRAC.md`, punkt 0.8.
+Identyfikatory w bazie są stałe (są wpisane w opublikowane reguły Firestore) i nie zmieniają się przy zmianie nazw gier ani folderów. **Sowie Tory** (etap E5, folder `SowieTory/`) od E5f zastąpiły dawną **Sowa3** z tym samym identyfikatorem `sowa3` — rekordy, top 10 i historia są wspólne, a dawny folder `Sowa3/` (do 2026-11-02 strona przekierowania) jest usunięty (`SowieTory/docs/Documentation.md`). **Sowa w Chmurach** (etap E6, folder `SowaWChmurach/`) od E6f zastąpiła dawną **SowaJumper** z tym samym identyfikatorem `jumper` — dawny folder `SowaJumper/` (do 2026-11-02 strona przekierowania) jest usunięty (`SowaWChmurach/docs/Documentation.md`). **Sowie Ogrody** (etap E7) przebudowano w tym samym folderze: od E7e `SowieOgrody/index.html` to nowa odsłona (moduły ES w `SowieOgrody/ogrod/`, stan w wersji 3 w polu `state` z migracją ze stanu wersji 2 i przeniesieniem zapisu z czasu podglądu — pola `preview`; `SowieOgrody/docs/Documentation.md`), dawna gra (`script.js`) została usunięta, a dawny adres podglądu `SowieOgrody/nowa.html` (do 2026-11-02 przekierowanie do `./`) jest usunięty. **Łącz i Hoduj** (etap E8, folder `LaczIHoduj/`) od E8e zastąpiła dawną **Sowią Szklarnię** z tym samym identyfikatorem `szklarnia` — gra logiczna typu merge (łączenie takich samych roślin na półkach 7 × 9; łańcuchy roślin i hybrydy, zamówienia sowich sąsiadek, odnawianie 10 pomieszczeń, przeszkody Pracu i Amic, kózki-wzmacniacze, Basen Humbaka, pakiet startowy z dawnej Szklarni); stan w wersji 2 w polu `state` dokumentu gry (zapis z czasu podglądu — pole `preview` — przenoszony), a dawny folder `SowiaSzklarnia/` (do 2026-11-02 strona przekierowania) jest usunięty (`LaczIHoduj/docs/Documentation.md`). Od E8e żadna gra nie ładowała już dawnych modułów SowieCore, a w E9a usunięto je z repozytorium (rozdział „Usunięte w E9a”). **Sowia Ucieczka** (etap E4) zastąpiła dawny **SowaRunner** z tym samym identyfikatorem `runner` — rekordy, top 10 i historia są wspólne, a dawny folder `SowaRunner/` (do 2026-11-02 strona przekierowania) jest usunięty (`SowiaUcieczka/docs/Documentation.md`). Stare adresy gier usunięto w zadaniu 9.5 (decyzja właściciela z 2026-11-02, rozdział „Dług techniczny i decyzje E9”) — gry otwiera się z menu. Wspólna warstwa w `shared/` zapewnia rejestr gier, **zapis postępu w Firestore (`SowieCloud`)**, ekran hasła, profil, kosmetyki, misje, Sowią Akademię, Galerię Sów, instrukcje, ustawienia, audio, pauzę i powiadomienia. Plan dalszych zmian: `Analizy/` — od 2026-11-24 kolejność: szybsze testy w GitHubie (T0), **Sowia Dziupla** z **Wypluffkami** (udawane mikropłatności, panel admina `Admin/`; Analizy 7 i 7b), potem **Sowia Farma** (Analiza 8) i audyt kodu z komentarzami (etap F11), od 2026-12-20 kopia zapasowa i przywracanie danych w panelu admina (W10, rozdział „Kopia zapasowa i przywracanie — `SowieCloud.backup`”); każdy etap zaczyna się na polecenie właściciela; stan prac: `Analizy/STAN_PRAC.md`, punkt 0.8.
 
 ## Struktura główna
 
@@ -1537,6 +1537,8 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `admin.spec.js` (Analiza 7b, W2 — panel admina Sowiego Banku na telefonie, emulator, urządzenie bez hasła gracza): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (hasło „KoziAdmin”, założenie portfela z prezentem, prośba z drugiego urządzenia zatwierdzona raz, doładowanie i korekta, zwrot, ogłoszenie z promocją, „Wyloguj”).
 
+`admin-kopia.spec.js` (W10, 2026-12-20 — kopia zapasowa i przywracanie z pliku w panelu admina, emulator): opis w `Admin/docs/Documentation.md`, rozdział „PWA i testy” (pobranie kopii z podsumowaniem, plik 1:1 z bazą, podgląd zmian, kopia sprzed przywrócenia, baza 1:1 z plikiem po przywróceniu, odrzucenie złego, obcego i zmienionego pliku, przeładowanie otwartej gry gracza).
+
 `farma.spec.js` (Analiza 8 — Sowia Farma, podgląd F2–F8): start (Poranek, HUD i pasek w oknie, kafelek ≥ 40 px, bez dokumentu `farma` w bazie), stuknięcie i przeciąganie po grządkach, sen i Poranek, miasteczko, gołąb i dziki, dom (doniczka dnem na desce), ulica miasteczka (sklepy, zamknięta Kwiaciarnia, tablica, powrót), ekwipunek (ikony, grupy plecaka, pełny plecak, skrzynia, zasięg zraszacza), pogoda i szkodniki (9 pogód na farmie i ulicy, ikona pogody), F8 (zadania wujka, festyn, dach z Gniazdka, muzyka według miejsca, zima), klawiatura, `?perf=1`, grafiki F3, Sówka nie ląduje na ścianie i okrąża dom przy przeciąganiu — opis w `SowiaFarma/docs/Documentation.md`, rozdział „Testy” (tam też testy jednostkowe `tests/unit/farma-*.test.mjs`).
 
 `trojki.spec.js` (Analiza 5 — Sowie Trójki, od M5 w menu): opis w `SowieTrojki/docs/Documentation.md`, rozdział „Testy” (mapa, gesty, moce, Sowia pomoc, wygrana z zapisem w chmurze i po ponownym otwarciu — od 2026-11-23 w nowej karcie zamiast przeładowania, jak w `tory.spec.js` i `rekordy.spec.js` (WebKit zgłasza przerwane przeładowaniem zapytania kanału Firestore jako błędy strony), Akademia i Galeria na stronie gry — „Pierwsze kroki”, zdjęcie 26, metryki po wygranej, komunikaty nad oknem wyniku; tam też testy jednostkowe `tests/unit/trojki-plansza.test.mjs`, `trojki-gra.test.mjs`, `trojki-sowka.test.mjs`).
@@ -1888,13 +1890,16 @@ projektu (tylko odczyt, 49 dokumentów), kopia 49 / 49 dokumentów z porównanie
   pracy i decyzje”).
 - **Od etapu W1 (2026-11-24) `firestore.rules` = reguły z Analizy 7b, Załącznik B** (część „SowieGry” słowo w słowo jak wyżej + część „Wypluffki”: portfel `sowiegry_wypluffki/portfel` — odczyt dla każdego, zapis, gdy `schemaVersion` i `saldo` to liczby całkowite, saldo ≥ 0, bez kasowania; `wypluffki_prosby/{kod}` — odczyt i kasowanie, zapis z całkowitą `kwota`; `wypluffki_historia/{wpis}` — odczyt i kasowanie, zapis z całkowitą `zmiana`). **Właściciel publikuje je w etapie W2** (razem z panelem admina); do tego czasu produkcja nie ma części „Wypluffki” — portfel w produkcji jest niedostępny (odmowa dostępu), a gry działają bez zmian. Opublikowane 2026-11-29 (W2), a 2026-12-02 (F9b) z `"farma"` na liście gier. Test `tests/unit/firestore-rules.test.mjs` pilnuje odcisku SHA-256 opublikowanych reguł.
 - `scripts/kopia-firestore.mjs` od W1 kopiuje też portfel i obie jego podkolekcje (`allowedPath`, `readAll`, `summarize` → `portfel`, `wypluffki: { prosby, historia }`); bez dostępu do portfela (403 — przed publikacją reguł) kopia powstaje bez Wypluffków.
-- **Budowa `scripts/kopia-firestore.mjs`** (audyt A1m, 2026-12-20 — opis 1:1): stałe `FORMAT`
-  („sowiegry-kopia-firestore”), `VERSION` (1), `GAME_IDS` (jak wyżej), `BATCH` (200 zapisów w jednym `:commit`);
-  `allowedPath(path)` — ścieżka pasuje do jednego z wzorców: `sowiegry/meta|profil`, dokument gry z `GAME_IDS`, jego
-  `sowiegry_historia/<id>`, `sowiegry_wypluffki/portfel` i jego `wypluffki_prosby|wypluffki_historia/<id>`;
-  `sortPaths(paths)` — kolejność zapisu meta → profil → gry → historia → portfel → wpisy portfela, w grupie
-  alfabetycznie; `canonical(value)` — kopia z kluczami obiektów posortowanymi rekurencyjnie; `checksum(documents)` —
-  SHA-256 (hex) z `JSON.stringify(canonical({ ścieżka: fields }))`; `createClient({ project, key, emulator, owner,
+- **Budowa `scripts/kopia-firestore.mjs`** (audyt A1m, 2026-12-20 — opis 1:1; od W10 stałe i pomocniki wspólne
+  z panelem admina, wczytane z `shared/sowie-cloud.js` przez `createRequire(import.meta.url)`, żeby pliki kopii
+  ze skryptu i z panelu były wymienne): stałe `FORMAT` (`BACKUP_FORMAT`, „sowiegry-kopia-firestore”), `VERSION`
+  (`BACKUP_VERSION`, 1), `GAME_IDS` (jak wyżej), `BATCH` (`BACKUP_BATCH`, 200 zapisów w jednym `:commit`);
+  `allowedPath(path)` (`backupAllowedPath`) — ścieżka pasuje do jednego z wzorców: `sowiegry/meta|profil`, dokument
+  gry z `GAME_IDS`, jego `sowiegry_historia/<id>`, `sowiegry_wypluffki/portfel` i jego
+  `wypluffki_prosby|wypluffki_historia/<id>`; `sortPaths(paths)` (`sortBackupPaths`) — kolejność zapisu meta → profil
+  → gry → historia → portfel → wpisy portfela, w grupie alfabetycznie; `canonical(value)` — kopia z kluczami obiektów
+  posortowanymi rekurencyjnie; `checksum(documents)` — SHA-256 (hex, `node:crypto`) z tekstu `backupDigestText`
+  = `JSON.stringify(canonical({ ścieżka: fields }))`; `createClient({ project, key, emulator, owner,
   fetchImpl })` — adres `https://firestore.googleapis.com` albo `http://<emulator>`, klucz `?key=` tylko poza
   emulatorem, `Authorization: Bearer owner` tylko z emulatorem i `--wlasciciel`; 404 → `null`, inny błąd →
   `Error("Firestore <status>: <message>")` z polem `status`; metody `name`, `relative`, `getDocument`,
@@ -2058,7 +2063,7 @@ Wspólny interfejs:
 
 **`MemoryBackend`** (klasa): dokumenty w `Map` ścieżka → obiekt, `commits` (lista wszystkich zapisów — do testów), `writesTo(path)` (liczba zapisów zbiorczych dotykających dokumentu). `add` nadaje id `m-000001`, `m-000002`… Po `commit` powiadamia nasłuchujących dotkniętych dokumentów (`fromCache: false`, `pendingWrites: false`). Używany w testach (`?cloud=memory`), przy awarii CDN i w testach jednostkowych. Dane giną po przeładowaniu strony.
 
-**`createFirestoreBackend({ config, emulator, sdkUrl })`**: równoległy `import()` `firebase-app.js` i `firebase-firestore.js`; aplikacja `getApps().find(name === "sowiegry") || initializeApp(config, "sowiegry")`; `initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true })` — trwały cache w IndexedDB, wiele kart; przy emulatorze `connectFirestoreEmulator(db, host, port)`. Dane odczytywane z `serverTimestamps: "estimate"` i przepuszczane przez `normalizeValue`. `getDoc` używa `getDocFromCache` / `getDocFromServer` / `getDoc`. Zapisy offline trafiają najpierw do IndexedDB i są wysyłane, gdy wróci sieć (także przy następnym otwarciu strony).
+**`createFirestoreBackend({ config, emulator, sdkUrl })`**: równoległy `import()` `firebase-app.js` i `firebase-firestore.js`; aplikacja `getApps().find(name === "sowiegry") || initializeApp(config, "sowiegry")`; `initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true })` — trwały cache w IndexedDB, wiele kart; przy emulatorze `connectFirestoreEmulator(db, host, port)`. Dane odczytywane z `serverTimestamps: "estimate"` i przepuszczane przez `normalizeValue`. `getDoc` używa `getDocFromCache` / `getDocFromServer` / `getDoc`. Zapisy offline trafiają najpierw do IndexedDB i są wysyłane, gdy wróci sieć (także przy następnym otwarciu strony). Od W10 zaplecze ma też `serverSnapshots: true` i `raw: createRestRaw({ projectId, apiKey, emulator })`, a `MemoryBackend` — `raw = memoryRaw(this)` (surowy dostęp do kopii zapasowej, rozdział „Kopia zapasowa i przywracanie — `SowieCloud.backup`”).
 
 ### Silnik: `createCloud(options)`
 
@@ -2160,7 +2165,86 @@ pole **`zapasy`** (mapa „klucz zapasu → liczba sztuk”, `normalizeWallet` �
 `trojki:ruchy`; w W8 — nasiona i narzędzia Sowiej Farmy). Reguły Firestore bez zmian (nowe pole portfela, zapis
 z łączeniem).
 
-**Panel admina** (`Admin/`, etap W2) korzysta wyłącznie z `SowieCloud.bank` — opis strony, modułu i stylów: `Admin/docs/Documentation.md`, instrukcja dla admina: `Admin/docs/README.md`.
+**Panel admina** (`Admin/`, etap W2) korzysta wyłącznie z `SowieCloud.bank` i (od W10) `SowieCloud.backup` — opis strony, modułu i stylów: `Admin/docs/Documentation.md`, instrukcja dla admina: `Admin/docs/README.md`.
+
+### Kopia zapasowa i przywracanie — `SowieCloud.backup` (W10, 2026-12-20)
+
+Specyfikacja: `Analizy/STAN_PRAC.md`, punkt 6.2 (z dawnej Analizy 7b, rozdz. 8.3). Kopia to wszystkie dane SowieGry
+w jednym pliku JSON, 1:1 z typami pól i znacznikami czasu — w tym samym formacie co `scripts/kopia-firestore.mjs`
+(pliki są wymienne; skrypt bierze stałe i pomocniki z `shared/sowie-cloud.js` przez `createRequire`). Reguły
+Firestore bez zmian: kasowanie gier, wpisów historii i wpisów portfela było już dozwolone; meta, profilu i portfela
+nie da się usunąć, więc przy przywracaniu zostają, gdy kopia ich nie ma.
+
+**Stałe:** `BACKUP_FORMAT` = `"sowiegry-kopia-firestore"`, `BACKUP_VERSION` = 1, `BACKUP_BATCH` = 200 (zapisów w jednym
+`:commit`), `RESTORE_FIELD` = `"przywrocenie"` (pole znacznika w `sowiegry/meta`), `RESTORE_WAIT_MS` = 5000 (najdłużej
+tyle pierwsze zapisy strony czekają na meta z serwera), `RESTORE_HOLD_MS` = 10 min (znacznik „trwa” starszy niż to
+nie blokuje zapisów — np. przywracanie przerwane bez sieci), `BACKUP_PATHS` (wzorce ścieżek: `sowiegry/meta|profil`,
+dokument gry z `GAME_IDS`, jego `sowiegry_historia/<id>`, `sowiegry_wypluffki/portfel` i jego
+`wypluffki_prosby|wypluffki_historia/<id>`), `BACKUP_KEEP` = meta, profil, portfel.
+
+**Plik kopii:** `{ format, wersja, utworzono (ISO), zrodlo: { projekt }, liczby (summarizeBackup), suma, dokumenty:
+{ ścieżka: { fields, updateTime } } }` — `fields` w postaci REST API Firestore (`integerValue` jako tekst,
+`doubleValue`, `timestampValue` z milisekundami, `mapValue`, `arrayValue`…), dokumenty w kolejności zapisu.
+
+**Czyste pomocniki** (eksportowane w Node): `backupAllowedPath(path)`; `backupRank(path)` i `sortBackupPaths(paths)`
+(meta → profil → gry → historia → portfel → wpisy portfela, w grupie alfabetycznie); `canonical(value)` (klucze
+posortowane rekurencyjnie); `backupDigestText(documents)` = `JSON.stringify(canonical({ ścieżka: fields }))`
+i `backupChecksum(documents)` — SHA-256 (hex) tego tekstu przez `crypto.subtle` (ta sama suma co w skrypcie, który
+liczy ją `node:crypto`); `toRestValue` / `toRestFields` (zwykłe wartości → REST: liczby całkowite, ułamki, `null`,
+tablice, mapy) i `fromRestValue` / `fromRestFields` (REST → zwykłe wartości, znacznik czasu → milisekundy);
+`summarizeBackup(documents)` → `{ dokumenty, meta, profil, gry, historia: { gra: liczba }, portfel, wypluffki:
+{ prosby, historia } }`; `describeBackup(documents)` → `{ dokumenty, gry, historia (suma wpisów), saldo (null — bez
+portfela), xp (profil `academy.xp`) }`; `validateBackup(backup)` (async) → lista problemów po polsku: „To nie jest
+kopia zapasowa SowieGry.”, „Nieznana wersja kopii: N.”, „Kopia nie ma żadnych dokumentów.”, „Dokument spoza danych
+SowieGry: <ścieżka>.”, „Uszkodzony dokument: <ścieżka>.”, „Kopia nie ma profilu gracza (sowiegry/profil).”, a przy
+dobrej budowie — „Suma kontrolna się nie zgadza — plik był zmieniany albo jest uszkodzony.”; `comparableFields(path,
+fields)` (meta bez pola znacznika) i `sameFields(path, a, b)` (porównanie po `canonical`); `planRestore(documents,
+current)` → `{ write (nowe albo inne), recreate (inne wpisy historii gier — reguły nie pozwalają ich zmieniać, więc
+usunięcie i zapis), same, remove (spoza kopii), keep (spoza kopii z `BACKUP_KEEP`) }`; `compareBackup(expected,
+actual)` → `{ missing, different, extra, same }`; `readBackupDocuments(raw)` (async) — meta, profil, dokumenty gier
+z `GAME_IDS`, historia każdej gry, portfel z podkolekcjami (odmowa 403 przy portfelu — kopia bez Wypluffków) jako
+`{ ścieżka: { fields, updateTime } }`; `buildBackup(documents, { project, nowMs })` (async) — plik kopii.
+
+**Surowy dostęp `raw`** (każde zaplecze ma pole `raw` z metodami `projectId`, `get(path)` → `{ path, fields, updateTime }`
+albo `null`, `list(collection)`, `commit(writes)`; zapisy: `{ type: "put", path, fields }` — cały dokument, pola
+spoza kopii znikają; `{ type: "merge", path, fields, mask }` — tylko pola z maski; `{ type: "delete", path }`):
+- `createRestRaw({ projectId, apiKey, emulator, fetchImpl })` — REST API Firestore (`fetch`): adres
+  `https://firestore.googleapis.com` z kluczem `?key=` albo `http://<emulator>` (emulator ma CORS), odczyt
+  `GET …/documents/<ścieżka>`, lista stronami po 300 (`nextPageToken`), zapis `POST …/documents:commit`
+  (`update` z `updateMask` dla `merge`, `delete`); 404 → `null`, inny błąd → `Error("Firestore <status>: …")` z polem
+  `status`. Zaplecze Firestore dostaje go razem z polem `serverSnapshots: true` (nasłuch daje migawki z serwera).
+- `memoryRaw(backend)` — to samo na `MemoryBackend` (konwersja REST ↔ zwykłe wartości, powiadamia nasłuchujących).
+
+**Znacznik przywrócenia** w `sowiegry/meta`: `przywrocenie: { id: "p-…", stan: "trwa" | "gotowe" | "przerwane", at
+(znacznik czasu) }`. W `createCloud` (tylko zaplecze z `serverSnapshots`, czyli Firestore) `watchRestore()` rusza
+zaraz po połączeniu, przed pierwszym odczytem:
+- `restoreGate` — pierwsze zapisy strony (`flush`) czekają na pierwszą migawkę meta z serwera, najwyżej
+  `RESTORE_WAIT_MS` (bez sieci zapisy idą potem jak dotąd);
+- migawka ze znacznikiem „trwa” młodszym niż `RESTORE_HOLD_MS` (i nie z tego urządzenia) → `writesBlocked` — strona nic
+  nie zapisuje;
+- nowy skończony znacznik (`id` inny niż `device.przywrocenie`) → `writeDevice({ przywrocenie: id,
+  przywrocenieCzeka: restorePaths() })` (profil, portfel i dokumenty gier) i — gdy strona mogła pokazać stare dane
+  (widziała już meta z serwera, miała zablokowane zapisy albo czytała coś z pamięci telefonu: `cacheReads`) — blokada
+  zapisów i `reload()` (w przeglądarce przeładowanie strony); inaczej zapisy odblokowane;
+- `readDoc(path)` dla ścieżki z `device.przywrocenieCzeka` czyta tylko z serwera (pamięć telefonu może mieć stan
+  sprzed przywrócenia) i usuwa ją z listy; bez sieci dokument jest nieznany, więc się nie zapisze;
+- `flush()` nic nie robi przy `writesBlocked` albo `restoredHere` (strona admina po przywróceniu).
+
+**API `SowieCloud.backup`** (tylko z hasłem admina — inaczej `{ ok: false, reason: "admin" }`; błąd sieci → `offline`
+albo `blad`, odmowa reguł 403 → `reguly`):
+- `download()` → `{ ok, backup, opis }` — odczyt wszystkiego (`readBackupDocuments`) i plik kopii (`buildBackup`);
+  `opis` z `describeBackup`.
+- `preview(backup)` → `{ ok, utworzono, kopia, teraz, plan }` — `kopia` i `teraz` z `describeBackup`, `plan`
+  z `planCounts`: `zapis` (write + recreate), `usuniecie` (tylko remove — dokumenty, których po przywróceniu nie
+  będzie), `bezZmian`, `zostaja` (keep); zły plik → `{ ok: false, reason: "kopia", problems }`.
+- `restore(backup, { przed })` — kolejno: sprawdzenie pliku; odczyt obecnego stanu i z niego kopia, którą dostaje
+  `await przed(kopia)` (panel zapisuje plik; wyjątek → `reason: "kopia-przed"`, nic się nie zmienia); `restoredHere`
+  i wpis urządzenia (`przywrocenie`, `przywrocenieCzeka`); zapis znacznika „trwa” (`merge` z maską; `schemaVersion`
+  tylko, gdy meta w bazie nie ma); usunięcia (remove + recreate, od końca kolejności zapisu) paczkami po
+  `BACKUP_BATCH`, potem zapisy `put` (write + recreate; meta z kopii razem ze znacznikiem „trwa”); sprawdzenie 1:1
+  (`compareBackup` — jeszcze pod znacznikiem „trwa”, zanim otwarte gry się przeładują i coś zapiszą); znacznik
+  „gotowe”. Błąd w trakcie → znacznik „przerwane” (jeśli się da) i `{ ok: false, reason: "przerwane", zrobione,
+  wszystkie }`. Sukces → `{ ok: true, zapis, usuniecie, bezZmian, zostaja, zgodne, roznice }`.
 
 ### Start w przeglądarce
 
@@ -2236,6 +2320,16 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
 ### Testy SowieCloud
 
 - `tests/unit/sowie-cloud.test.mjs` (`node --test`, `MemoryBackend`, symulowany zegar i `localStorage`): hasło (`"huhu"`, `" Huhu "` ✔; `"hu hu"` ✘), od zadania 9.5 — nic nie jest kasowane (dawne klucze SowieGry i dane innych stron zostają, wpis urządzenia sprzed 9.5 z polem `cleaned` jest tylko uzupełniany), pierwsze uruchomienie (ekran hasła, `meta`, profil, w `localStorage` dochodzi tylko `sowiegry:urzadzenie` bez pola `cleaned`), brak ponownych zapisów przy drugim starcie, `submitRun` (rekordy per poziom, top 10, historia, rekord dnia, 1 zapis na rozgrywkę), `submitRun` z trybem (`recordKey`, osobny rekord i top 10 `nieskonczony-arcade`, kampania bez zmian), przycinanie historii do 50, liczniki z dwóch urządzeń i rekordy tylko przy poprawie, ≤ 120 zapisów/h gry idle i 2 s dla ważnej akcji, `flush()`, odświeżenie z serwera (uwaga G3: spóźniona odpowiedź sprzed zapisu z tej strony nie cofa zakupu ani wyboru gatunku; nowszy profil z innego urządzenia zastępuje profil z pamięci telefonu), stroje z dziennika zakupów Butiku wracają do `cosmetics.unlocked`, zmiany sprzed startu, pytanie o nowszy stan z innego urządzenia, `lock()`, `diff`/`applyPatch`, przycinanie top 10 / rekordów dnia / nagród, zgodność wersji SDK z `package.json`;
+- `tests/unit/kopia-zapasowa.test.mjs` (W10, 8 testów, `MemoryBackend` i zaplecze „jak Firestore” z odczytami z pamięci
+  telefonu i serwera): konwersja REST ↔ zwykłe wartości; suma kontrolna taka sama jak w `scripts/kopia-firestore.mjs`
+  i odrzucanie złych plików (obcy format, nieznana wersja, brak dokumentów, obca ścieżka, brak profilu, zła suma);
+  `planRestore` (zapis, odtworzenie wpisu historii, bez zmian, usunięcie, zostają) i znacznik w meta pomijany
+  w porównaniu; `backup` tylko z hasłem admina, `download` z opisem; `restore` — najpierw kopia obecnego stanu
+  (błąd przy niej niczego nie zmienia), podgląd `{ zapis: 3, usuniecie: 2, bezZmian: 4, zostaja: [] }`, po
+  przywróceniu baza 1:1 z kopią, znacznik „gotowe”, zła suma odrzucona; otwarta strona z odczytami z pamięci telefonu
+  po przywróceniu — przeładowanie, brak zapisów, wpis urządzenia i odczyty z serwera po przeładowaniu; „trwa”
+  blokuje zapisy, potem „gotowe” → przeładowanie; brama pierwszych zapisów otwiera się po migawce meta albo po
+  `RESTORE_WAIT_MS` bez sieci.
 - `tests/rules/firestore-rules.test.mjs` (`@firebase/rules-unit-testing` 5.0.2 + `firebase` 12.19.0 na emulatorze, projekt `demo-sowiegry-reguly`): od przeniesienia bazy (2026-11-23) — kolekcje spoza SowieGry zamknięte (projekt tylko dla SowieGry; do przeniesienia: pełny dostęp drugiej aplikacji współdzielonego projektu), walidacja `meta` i `profil` (`schemaVersion` całkowite, max 30 pól, zakaz kasowania), odrzucanie innych ścieżek pod `sowiegry`, lista 6 gier (od M5 z `trojki`), zasady historii (`score` liczbowe, kasowanie tak, edycja nie).
 
 ## Wersja demo (`demo.html`, E10 — uwaga właściciela G2)

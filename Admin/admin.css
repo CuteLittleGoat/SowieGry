@@ -362,3 +362,21 @@ summary:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* Kopia zapasowa (W10): podsumowanie kopii i podgląd przywrócenia. */
+.admin-backup {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 2px dashed var(--kontur);
+  border-radius: 14px;
+  background: var(--admin-tlo);
+}
+
+.admin-backup p {
+  margin: 0 0 8px;
+}
+
+.admin-backup ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}

@@ -60,6 +60,17 @@
     idleImportant: 2_000,
   });
 
+  // Kopia zapasowa (W10): format pliku (ten sam co w scripts/kopia-firestore.mjs), wielkość paczki zapisu przy
+  // przywracaniu, pole znacznika przywrócenia w sowiegry/meta i czas czekania na meta z serwera przed pierwszym zapisem
+  // strony (nowy znacznik — strona nic nie zapisuje i wczytuje dane od nowa).
+  const BACKUP_FORMAT = "sowiegry-kopia-firestore";
+  const BACKUP_VERSION = 1;
+  const BACKUP_BATCH = 200;
+  const RESTORE_FIELD = "przywrocenie";
+  const RESTORE_WAIT_MS = 5000;
+  // Znacznik „przywracanie trwa” starszy niż tyle uznajemy za porzucony (panel stracił sieć) — strony znów zapisują.
+  const RESTORE_HOLD_MS = 10 * 60_000;
+
   const TOP_LIMIT = 10;
   const HISTORY_LIMIT = 50;
   const HISTORY_TRIM_AT = 60;
@@ -376,6 +387,322 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Kopia zapasowa (etap W10, dawna Analiza 7b, rozdz. 8.3): format pliku i czyste funkcje
+  // ---------------------------------------------------------------------------
+  // Plik kopii ma ten sam format co skrypt `scripts/kopia-firestore.mjs` (kopie z panelu admina i ze skryptu są
+  // wymienne): dokumenty w zapisie REST API Firestore (`fields` z typami — `integerValue`, `timestampValue`…), więc
+  // wartości wracają 1:1, także znaczniki czasu i różnica liczb całkowitych i ułamkowych.
+
+  // Ścieżki danych SowieGry dopuszczone przez reguły Firestore (inne dokumenty w kopii — plik odrzucony).
+  const BACKUP_GAMES = GAME_IDS.join("|");
+  const BACKUP_PATHS = Object.freeze([
+    /^sowiegry\/(meta|profil)$/,
+    new RegExp(`^sowiegry/profil/sowiegry_gry/(${BACKUP_GAMES})$`),
+    new RegExp(`^sowiegry/profil/sowiegry_gry/(${BACKUP_GAMES})/sowiegry_historia/[^/]+$`),
+    /^sowiegry_wypluffki\/portfel$/,
+    /^sowiegry_wypluffki\/portfel\/(wypluffki_prosby|wypluffki_historia)\/[^/]+$/,
+  ]);
+  // Dokumenty, których reguły nie pozwalają kasować — przy przywracaniu zostają, gdy kopia ich nie ma.
+  const BACKUP_KEEP = Object.freeze([PATHS.meta, PATHS.profile, PATHS.wallet]);
+
+  // Czy ścieżka należy do danych SowieGry z reguł Firestore.
+  function backupAllowedPath(path) {
+    return BACKUP_PATHS.some((pattern) => pattern.test(path));
+  }
+
+  // Kolejność zapisu: meta, profil, dokumenty gier, historia, portfel i jego wpisy (rodzic przed dziećmi).
+  function backupRank(path) {
+    if (path === PATHS.meta) return 0;
+    if (path === PATHS.profile) return 1;
+    if (path.startsWith("sowiegry_wypluffki/")) return path === PATHS.wallet ? 4 : 5;
+    return path.includes("historia") ? 3 : 2;
+  }
+
+  // Ścieżki w kolejności zapisu, w grupie alfabetycznie.
+  function sortBackupPaths(paths) {
+    return [...paths].sort((a, b) => backupRank(a) - backupRank(b) || a.localeCompare(b));
+  }
+
+  // Wartość z kluczami map w stałej kolejności (suma kontrolna i porównania niezależne od kolejności pól z serwera).
+  function canonical(value) {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.keys(value)
+          .sort()
+          .map((key) => [key, canonical(value[key])]),
+      );
+    }
+    return value;
+  }
+
+  // Tekst do sumy kontrolnej: pola wszystkich dokumentów (`{ ścieżka: fields }`) w stałej kolejności kluczy.
+  function backupDigestText(documents) {
+    return JSON.stringify(
+      canonical(Object.fromEntries(Object.entries(documents).map(([path, doc]) => [path, doc?.fields]))),
+    );
+  }
+
+  // Suma SHA-256 (szesnastkowo) — ta sama co w skrypcie (node:crypto), tu przez Web Crypto przeglądarki i Node.js.
+  async function backupChecksum(documents) {
+    const bytes = new TextEncoder().encode(backupDigestText(documents));
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  // Wartość JS → wartość REST API Firestore (baza w pamięci; liczba całkowita → integerValue, inna → doubleValue).
+  function toRestValue(value) {
+    if (value === null || value === undefined) return { nullValue: null };
+    if (typeof value === "boolean") return { booleanValue: value };
+    if (typeof value === "number")
+      return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+    if (typeof value === "string") return { stringValue: value };
+    if (Array.isArray(value)) return { arrayValue: value.length ? { values: value.map(toRestValue) } : {} };
+    return { mapValue: { fields: toRestFields(value) } };
+  }
+
+  // Obiekt JS → `fields` dokumentu w zapisie REST.
+  function toRestFields(object) {
+    const fields = {};
+    for (const [key, entry] of Object.entries(object || {})) if (entry !== undefined) fields[key] = toRestValue(entry);
+    return fields;
+  }
+
+  // Wartość REST → JS (znacznik czasu → milisekundy, jak `normalizeValue` dla SDK).
+  function fromRestValue(value) {
+    if (!value || typeof value !== "object") return null;
+    if ("nullValue" in value) return null;
+    if ("booleanValue" in value) return Boolean(value.booleanValue);
+    if ("integerValue" in value) return Number(value.integerValue);
+    if ("doubleValue" in value) return Number(value.doubleValue);
+    if ("timestampValue" in value) return Date.parse(value.timestampValue);
+    if ("stringValue" in value) return String(value.stringValue);
+    if ("arrayValue" in value) return (value.arrayValue?.values || []).map(fromRestValue);
+    if ("mapValue" in value) return fromRestFields(value.mapValue?.fields);
+    if ("referenceValue" in value) return String(value.referenceValue);
+    if ("geoPointValue" in value) return { ...value.geoPointValue };
+    if ("bytesValue" in value) return String(value.bytesValue);
+    return null;
+  }
+
+  // `fields` dokumentu REST → obiekt JS.
+  function fromRestFields(fields) {
+    const result = {};
+    for (const [key, entry] of Object.entries(fields || {})) result[key] = fromRestValue(entry);
+    return result;
+  }
+
+  // Liczby kopii (jak `summarize` w skrypcie): dokumenty, meta, profil, gry, historia gier, portfel i jego wpisy.
+  function summarizeBackup(documents) {
+    const paths = Object.keys(documents || {});
+    const history = {};
+    for (const path of paths) {
+      const match = path.match(/sowiegry_gry\/([^/]+)\/sowiegry_historia\//);
+      if (match) history[match[1]] = (history[match[1]] || 0) + 1;
+    }
+    return {
+      dokumenty: paths.length,
+      meta: paths.includes(PATHS.meta),
+      profil: paths.includes(PATHS.profile),
+      gry: paths
+        .filter((path) => /^sowiegry\/profil\/sowiegry_gry\/[^/]+$/.test(path))
+        .map((path) => path.split("/").pop())
+        .sort(),
+      historia: history,
+      portfel: paths.includes(PATHS.wallet),
+      wypluffki: {
+        prosby: paths.filter((path) => path.includes("/wypluffki_prosby/")).length,
+        historia: paths.filter((path) => path.includes("/wypluffki_historia/")).length,
+      },
+    };
+  }
+
+  // Krótki opis danych dla panelu admina: liczba dokumentów, gry, wpisy historii, saldo Wypluffków (null — bez
+  // portfela) i XP Akademii z profilu (poziom liczy panel — shared/meta/academy.js).
+  function describeBackup(documents) {
+    const counts = summarizeBackup(documents);
+    const profile = fromRestFields(documents?.[PATHS.profile]?.fields);
+    const wallet = documents?.[PATHS.wallet] ? fromRestFields(documents[PATHS.wallet].fields) : null;
+    return {
+      dokumenty: counts.dokumenty,
+      gry: counts.gry,
+      historia: Object.values(counts.historia).reduce((sum, count) => sum + count, 0),
+      saldo: wallet ? Math.max(0, Math.floor(Number(wallet.saldo) || 0)) : null,
+      xp: Math.max(0, Math.floor(Number(profile.academy?.xp) || 0)),
+    };
+  }
+
+  // Sprawdzenie pliku kopii przed przywróceniem → lista problemów po polsku (pusta — kopia dobra).
+  async function validateBackup(backup) {
+    if (!isPlainObject(backup) || backup.format !== BACKUP_FORMAT) return ["To nie jest kopia zapasowa SowieGry."];
+    if (backup.wersja !== BACKUP_VERSION) return [`Nieznana wersja kopii: ${String(backup.wersja)}.`];
+    const documents = backup.dokumenty;
+    if (!isPlainObject(documents) || !Object.keys(documents).length) return ["Kopia nie ma żadnych dokumentów."];
+    const problems = [];
+    for (const [path, doc] of Object.entries(documents)) {
+      if (!backupAllowedPath(path)) problems.push(`Dokument spoza danych SowieGry: ${path}.`);
+      else if (!isPlainObject(doc) || !isPlainObject(doc.fields)) problems.push(`Uszkodzony dokument: ${path}.`);
+    }
+    if (!documents[PATHS.profile]) problems.push("Kopia nie ma profilu gracza (sowiegry/profil).");
+    if (!problems.length && (await backupChecksum(documents)) !== backup.suma) {
+      problems.push("Suma kontrolna się nie zgadza — plik był zmieniany albo jest uszkodzony.");
+    }
+    return problems;
+  }
+
+  // Pola dokumentu do porównań: bez znacznika przywrócenia w `sowiegry/meta` (dopisuje go każde przywrócenie).
+  function comparableFields(path, fields) {
+    if (path !== PATHS.meta || !fields) return fields;
+    const rest = { ...fields };
+    delete rest[RESTORE_FIELD];
+    return rest;
+  }
+
+  // Te same pola 1:1 (kolejność kluczy bez znaczenia).
+  function sameFields(path, a, b) {
+    return (
+      JSON.stringify(canonical(comparableFields(path, a?.fields || {}))) ===
+      JSON.stringify(canonical(comparableFields(path, b?.fields || {})))
+    );
+  }
+
+  /**
+   * Plan przywrócenia: `write` — dokumenty z kopii do zapisania (nowe albo inne niż w bazie), `recreate` — wpisy historii
+   * gier, które w bazie są inne (reguły nie pozwalają ich zmieniać — najpierw usunięcie, potem zapis), `same` — bez
+   * zmian, `remove` — dokumenty z bazy spoza kopii (do usunięcia), `keep` — spoza kopii, ale reguły nie pozwalają ich
+   * usunąć (meta, profil, portfel).
+   */
+  function planRestore(documents, current) {
+    const plan = { write: [], recreate: [], same: [], remove: [], keep: [] };
+    for (const path of sortBackupPaths(Object.keys(documents))) {
+      if (!current[path]) plan.write.push(path);
+      else if (sameFields(path, documents[path], current[path])) plan.same.push(path);
+      else if (path.includes("/sowiegry_historia/")) plan.recreate.push(path);
+      else plan.write.push(path);
+    }
+    for (const path of sortBackupPaths(Object.keys(current))) {
+      if (documents[path]) continue;
+      if (BACKUP_KEEP.includes(path)) plan.keep.push(path);
+      else plan.remove.push(path);
+    }
+    return plan;
+  }
+
+  /** Porównanie kopii z bazą po przywróceniu: brakujące i różne dokumenty, dodatkowe w bazie (poza `keep`). */
+  function compareBackup(documents, actual) {
+    const missing = Object.keys(documents).filter((path) => !actual[path]);
+    const different = Object.keys(documents).filter(
+      (path) => actual[path] && !sameFields(path, documents[path], actual[path]),
+    );
+    const extra = Object.keys(actual).filter((path) => !documents[path] && !BACKUP_KEEP.includes(path));
+    return { missing, different, extra, same: !missing.length && !different.length && !extra.length };
+  }
+
+  // Wszystkie dokumenty SowieGry z bazy (`raw` — dostęp do dokumentów w zapisie REST) → `{ ścieżka: { fields,
+  // updateTime } }`. Tylko odczyt; brak dostępu do portfela (reguły sprzed etapu W2, 403) — kopia bez Wypluffków.
+  async function readBackupDocuments(raw) {
+    const documents = {};
+    const add = (doc) => {
+      if (doc) documents[doc.path] = { fields: doc.fields || {}, updateTime: doc.updateTime || null };
+    };
+    add(await raw.get(PATHS.meta));
+    add(await raw.get(PATHS.profile));
+    const games = await raw.list("sowiegry/profil/sowiegry_gry");
+    games.forEach(add);
+    // Historia także gier bez dokumentu (gdyby dokument gry zniknął, a wpisy zostały).
+    const ids = new Set([...GAME_IDS, ...games.map((doc) => doc.path.split("/").pop())]);
+    for (const id of ids) (await raw.list(PATHS.history(id))).forEach(add);
+    try {
+      add(await raw.get(PATHS.wallet));
+      for (const collection of [PATHS.walletRequests, PATHS.walletHistory]) (await raw.list(collection)).forEach(add);
+    } catch (error) {
+      if (error?.status !== 403) throw error;
+    }
+    return documents;
+  }
+
+  // Kopia: format, wersja, czas, źródło, liczby, suma kontrolna i dokumenty w kolejności zapisu.
+  async function buildBackup(documents, { project = "", nowMs = Date.now() } = {}) {
+    const sorted = Object.fromEntries(sortBackupPaths(Object.keys(documents)).map((path) => [path, documents[path]]));
+    return {
+      format: BACKUP_FORMAT,
+      wersja: BACKUP_VERSION,
+      utworzono: new Date(nowMs).toISOString(),
+      zrodlo: { projekt: project, narzedzie: "panel admina" },
+      liczby: summarizeBackup(sorted),
+      suma: await backupChecksum(sorted),
+      dokumenty: sorted,
+    };
+  }
+
+  // Klient REST API Firestore (kopia zapasowa — wartości 1:1, z pominięciem pamięci telefonu): odczyt dokumentu,
+  // lista kolekcji (strony po 300) i zapis zbiorczy. Klucz aplikacji jak w grze — o dostępie decydują reguły bazy.
+  function createRestRaw({ projectId, apiKey = "", emulator = null, fetchImpl = globalThis.fetch }) {
+    const root = emulator ? `http://${emulator.host}:${emulator.port}` : "https://firestore.googleapis.com";
+    const database = `projects/${projectId}/databases/(default)`;
+    const base = `${root}/v1/${database}/documents`;
+    const encode = (path) => path.split("/").map(encodeURIComponent).join("/");
+    const withKey = (url) =>
+      apiKey && !emulator ? `${url}${url.includes("?") ? "&" : "?"}key=${encodeURIComponent(apiKey)}` : url;
+    const nameOf = (path) => `${database}/documents/${path}`;
+    const pathOf = (name) => name.slice(name.indexOf("/documents/") + "/documents/".length);
+
+    // Zapytanie REST: 404 → null, błąd → wyjątek z kodem odpowiedzi (`status`).
+    async function call(url, init = {}) {
+      const response = await fetchImpl(withKey(url), { ...init, headers: { "Content-Type": "application/json" } });
+      if (response.status === 404) return null;
+      const text = await response.text();
+      if (!response.ok) {
+        let detail = text;
+        try {
+          detail = JSON.parse(text).error?.message || text;
+        } catch (_error) {
+          // Zwykły tekst odpowiedzi.
+        }
+        const error = new Error(`Firestore ${response.status}: ${detail}`);
+        error.status = response.status;
+        throw error;
+      }
+      return text ? JSON.parse(text) : {};
+    }
+
+    // Dokument REST → `{ path, fields, updateTime }`.
+    const toDoc = (doc) => ({ path: pathOf(doc.name), fields: doc.fields || {}, updateTime: doc.updateTime || null });
+
+    return {
+      projectId,
+      async get(path) {
+        const doc = await call(`${base}/${encode(path)}`);
+        return doc ? toDoc(doc) : null;
+      },
+      async list(collection) {
+        const documents = [];
+        let token = "";
+        for (let page = 0; page < 1000; page += 1) {
+          const query = `pageSize=300${token ? `&pageToken=${encodeURIComponent(token)}` : ""}`;
+          const result = await call(`${base}/${encode(collection)}?${query}`);
+          documents.push(...(result?.documents || []).map(toDoc));
+          token = result?.nextPageToken || "";
+          if (!token) break;
+        }
+        return documents;
+      },
+      // Zapisy: `put` — cały dokument (bez maski — pola spoza kopii znikają), `merge` — tylko pola z `mask`, `delete`.
+      commit(writes) {
+        const body = writes.map((write) =>
+          write.type === "delete"
+            ? { delete: nameOf(write.path) }
+            : {
+                update: { name: nameOf(write.path), fields: write.fields },
+                ...(write.type === "merge" ? { updateMask: { fieldPaths: write.mask } } : {}),
+              },
+        );
+        return call(`${base}:commit`, { method: "POST", body: JSON.stringify({ writes: body }) });
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
   // MemoryBackend: testy (?cloud=memory), awaria CDN, tryb offline bez SDK
   // ---------------------------------------------------------------------------
 
@@ -388,6 +715,8 @@
       this.commits = [];
       this.sequence = 0;
       this.now = now;
+      // Dokumenty w zapisie REST (kopia zapasowa — W10), ta sama umowa co `createRestRaw` dla Firestore.
+      this.raw = memoryRaw(this);
     }
 
     // Odczyt dokumentu (kopia) albo null.
@@ -459,6 +788,46 @@
     }
   }
 
+  // Dostęp REST do bazy w pamięci (kopia zapasowa): wartości JS ↔ `fields` z typami; zapis powiadamia nasłuchy.
+  function memoryRaw(memory) {
+    const toDoc = (path) => ({ path, fields: toRestFields(memory.docs.get(path)), updateTime: null });
+    return {
+      projectId: "pamiec",
+      async get(path) {
+        return memory.docs.has(path) ? toDoc(path) : null;
+      },
+      async list(collection) {
+        const prefix = `${collection}/`;
+        return [...memory.docs.keys()]
+          .filter((path) => path.startsWith(prefix) && !path.slice(prefix.length).includes("/"))
+          .sort()
+          .map(toDoc);
+      },
+      async commit(writes) {
+        const touched = new Set();
+        for (const write of writes) {
+          if (write.type === "delete") memory.docs.delete(write.path);
+          else if (write.type === "put") memory.docs.set(write.path, fromRestFields(write.fields));
+          else {
+            const next = { ...(memory.docs.get(write.path) || {}) };
+            for (const key of write.mask) {
+              if (key in write.fields) next[key] = fromRestValue(write.fields[key]);
+              else delete next[key];
+            }
+            memory.docs.set(write.path, next);
+          }
+          touched.add(write.path);
+        }
+        for (const path of touched) {
+          for (const listener of memory.listeners.get(path) || []) {
+            listener(clone(memory.docs.get(path) ?? null), { fromCache: false, pendingWrites: false });
+          }
+        }
+        return {};
+      },
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // FirestoreBackend: Firebase JS SDK 12.19.0 (modularny) z CDN, cache w IndexedDB
   // ---------------------------------------------------------------------------
@@ -501,6 +870,10 @@
 
     return {
       kind: "firestore",
+      // Nasłuch daje migawki z serwera (`fromCache: false`) — po nich strona sprawdza znacznik przywrócenia kopii (W10).
+      serverSnapshots: true,
+      // Kopia zapasowa (W10): dokumenty przez REST API — wartości 1:1, z pominięciem pamięci telefonu.
+      raw: createRestRaw({ projectId: config.projectId, apiKey: config.apiKey, emulator }),
       // source: „cache” (pamięć telefonu), „server” albo domyślnie SDK wybiera samo.
       async getDoc(path, source = "default") {
         const target = ref(path);
@@ -610,6 +983,15 @@
     let inFlight = 0;
     let unlockResolve = null;
     let readyResolve = null;
+    // Kopia zapasowa (W10): brama pierwszych zapisów strony — czekają na meta z serwera (znacznik przywrócenia), najwyżej
+    // RESTORE_WAIT_MS; `writesBlocked` — przywracanie trwa albo się skończyło: strona nic nie zapisuje (przeładowanie).
+    let restoreGate = null;
+    let openRestoreGate = () => {};
+    let writesBlocked = false;
+    let restoredHere = false;
+    let metaSeen = false;
+    // Dokumenty pokazane w tej stronie z pamięci telefonu (po przywróceniu kopii mogą być stare → przeładowanie).
+    const cacheReads = new Set();
 
     const unlocked = new Promise((resolve) => {
       unlockResolve = resolve;
@@ -737,6 +1119,17 @@
     // Odczyt dokumentu → { data, known, fromCache }; known=false, gdy nie wiadomo, czy dokument istnieje (brak sieci i
     // pamięci).
     async function readDoc(path) {
+      // Po przywróceniu kopii (W10) dokument z listy `przywrocenieCzeka` urządzenia czytamy tylko z serwera — pamięć
+      // telefonu może mieć stan sprzed przywrócenia; bez sieci dokument jest nieznany (nie zapisze się).
+      if (Array.isArray(device.przywrocenieCzeka) && device.przywrocenieCzeka.includes(path)) {
+        try {
+          const data = await backend.getDoc(path, "server");
+          writeDevice({ przywrocenieCzeka: device.przywrocenieCzeka.filter((entry) => entry !== path) });
+          return { data, known: true, fromCache: false };
+        } catch (_error) {
+          return { data: null, known: false, fromCache: false };
+        }
+      }
       // Najpierw cache (natychmiastowy start na telefonie), potem serwer.
       let cached = null;
       try {
@@ -744,7 +1137,10 @@
       } catch (_error) {
         cached = null;
       }
-      if (cached) return { data: cached, known: true, fromCache: backend.kind === "firestore" };
+      if (cached) {
+        if (backend.kind === "firestore") cacheReads.add(path);
+        return { data: cached, known: true, fromCache: backend.kind === "firestore" };
+      }
       try {
         return { data: await backend.getDoc(path, "server"), known: true, fromCache: false };
       } catch (_error) {
@@ -773,6 +1169,7 @@
         fallbackReason = "sdk";
         backend = new MemoryBackend({ now });
       }
+      watchRestore();
 
       const ops = [];
       // sowiegry/meta — tworzone raz (Analiza 1, rozdział 2: „utworzenie kolekcji”).
@@ -825,6 +1222,48 @@
 
       if (loaded.fromCache) refreshProfileFromServer();
       if (currentGameId && gameKinds[currentGameId] === "idle") watchIdleGame(currentGameId);
+    }
+
+    // Dokumenty, które po przywróceniu kopii każde urządzenie czyta najpierw z serwera (profil, portfel, gry).
+    function restorePaths() {
+      return [PATHS.profile, PATHS.wallet, ...GAME_IDS.map((gameId) => PATHS.game(gameId))];
+    }
+
+    // Znacznik przywrócenia kopii w sowiegry/meta (W10): `{ id, stan: "trwa" | "gotowe" | "przerwane", at }`. Tylko
+    // Firestore (migawki z serwera). Pierwsze zapisy strony czekają na meta z serwera — najwyżej RESTORE_WAIT_MS, potem
+    // (np. bez sieci) idą jak dotąd. „Trwa” — strona wstrzymuje zapisy. Nowy, skończony znacznik — urządzenie zapamiętuje
+    // go, dokumenty z `restorePaths` przy następnym odczycie przychodzą z serwera, a strona się przeładowuje, gdy mogła
+    // pokazać stare dane (z pamięci telefonu albo wczytane przed przywróceniem); bez tego zapisuje dalej.
+    function watchRestore() {
+      if (!backend.serverSnapshots) return;
+      restoreGate = new Promise((resolve) => {
+        openRestoreGate = () => {
+          restoreGate = null;
+          resolve();
+        };
+      });
+      const timeout = timers.setTimeout(() => openRestoreGate(), RESTORE_WAIT_MS);
+      backend.subscribe(PATHS.meta, (data, info = {}) => {
+        if (info.fromCache) return;
+        const marker = isPlainObject(data?.[RESTORE_FIELD]) ? data[RESTORE_FIELD] : null;
+        const id = typeof marker?.id === "string" ? marker.id : "";
+        if (id && marker.stan === "trwa" && now() - (Number(marker.at) || 0) < RESTORE_HOLD_MS) {
+          if (id !== device.przywrocenie) writesBlocked = true;
+          return;
+        }
+        if (id && id !== device.przywrocenie) {
+          writeDevice({ przywrocenie: id, przywrocenieCzeka: restorePaths() });
+          if (metaSeen || writesBlocked || cacheReads.size) {
+            writesBlocked = true;
+            reload();
+            return;
+          }
+        }
+        metaSeen = true;
+        writesBlocked = false;
+        timers.clearTimeout(timeout);
+        openRestoreGate();
+      });
     }
 
     // Wczytuje dokument gry; nieznany (bez sieci) nie będzie zapisywany, żeby nie nadpisać bazy pustym stanem.
@@ -971,7 +1410,9 @@
       if (timer !== null) timers.clearTimeout(timer);
       timer = null;
       dueAt = Infinity;
+      if (writesBlocked || restoredHere) return Promise.resolve();
       if (!isReadyFlag || !backend) return ready.then(() => flush());
+      if (restoreGate) return restoreGate.then(() => flush());
       return commitNow(buildOps());
     }
 
@@ -1533,6 +1974,168 @@
       });
     }
 
+    // --- kopia zapasowa (W10, tylko panel admina) ---------------------------------------------------
+    // Kopia czyta i zapisuje dokumenty przez `backend.raw` (REST API Firestore albo baza w pamięci) — z pominięciem
+    // kolejki zapisów strony i pamięci telefonu. Wynik jak w Sowim Banku: `{ ok: true, … }` albo `{ ok: false, reason }`.
+
+    // Dostęp do dokumentów po starcie połączenia.
+    async function backupRaw() {
+      await ready;
+      if (!backend?.raw) throw Object.assign(new Error("Brak dostępu do bazy"), { reason: "offline" });
+      return backend.raw;
+    }
+
+    // Powód porażki z błędu (kod odpowiedzi REST: brak sieci, odmowa reguł).
+    function backupReason(error) {
+      if (error?.reason) return error.reason;
+      if (error?.status === 403) return "reguly";
+      return isOnline() ? "blad" : "offline";
+    }
+
+    // Liczby planu przywrócenia dla podglądu i wyniku: `zapis` — z wpisami historii odtwarzanymi przez usunięcie
+    // i zapis, `usuniecie` — tylko dokumenty, których po przywróceniu nie będzie.
+    function planCounts(plan) {
+      return {
+        zapis: plan.write.length + plan.recreate.length,
+        usuniecie: plan.remove.length,
+        bezZmian: plan.same.length,
+        zostaja: [...plan.keep],
+      };
+    }
+
+    // „Pobierz kopię zapasową”: wszystkie dane SowieGry → `{ ok, backup, opis }` (plik zapisuje panel).
+    async function backupDownload() {
+      if (!isAdmin()) return { ok: false, reason: "admin" };
+      try {
+        const raw = await backupRaw();
+        const backup = await buildBackup(await readBackupDocuments(raw), { project: raw.projectId, nowMs: now() });
+        return { ok: true, backup, opis: describeBackup(backup.dokumenty) };
+      } catch (error) {
+        return { ok: false, reason: backupReason(error) };
+      }
+    }
+
+    // Podgląd przywrócenia: sprawdzenie pliku (`problems`), opis kopii i obecnych danych, liczby planu.
+    async function backupPreview(backup) {
+      if (!isAdmin()) return { ok: false, reason: "admin" };
+      const problems = await validateBackup(backup);
+      if (problems.length) return { ok: false, reason: "kopia", problems };
+      try {
+        const current = await readBackupDocuments(await backupRaw());
+        return {
+          ok: true,
+          utworzono: String(backup.utworzono || ""),
+          kopia: describeBackup(backup.dokumenty),
+          teraz: describeBackup(current),
+          plan: planCounts(planRestore(backup.dokumenty, current)),
+        };
+      } catch (error) {
+        return { ok: false, reason: backupReason(error) };
+      }
+    }
+
+    // Znacznik przywrócenia w sowiegry/meta (zapis tylko tego pola; `withSchema` — bazy bez meta: dopisany też numer
+    // schematu, bez którego reguły nie pozwolą utworzyć dokumentu).
+    function restoreMarker(id, stan, withSchema) {
+      const fields = {
+        [RESTORE_FIELD]: {
+          mapValue: {
+            fields: {
+              id: { stringValue: id },
+              stan: { stringValue: stan },
+              at: { timestampValue: new Date(now()).toISOString() },
+            },
+          },
+        },
+      };
+      const mask = [RESTORE_FIELD];
+      if (withSchema) {
+        fields.schemaVersion = { integerValue: String(SCHEMA_VERSION) };
+        mask.push("schemaVersion");
+      }
+      return { type: "merge", path: PATHS.meta, fields, mask };
+    }
+
+    /**
+     * „Przywróć z pliku”: sprawdzenie kopii, kopia obecnego stanu (`przed(kopia)` — panel pobiera plik; błąd przerywa,
+     * zanim cokolwiek się zmieni), znacznik „trwa” (otwarte gry wstrzymują zapisy), usunięcia, zapisy paczkami po
+     * BACKUP_BATCH, znacznik „gotowe” (gry wczytują dane od nowa) i porównanie bazy z kopią 1:1. Ta strona po
+     * przywróceniu niczego już nie zapisuje.
+     */
+    async function backupRestore(backup, { przed = null } = {}) {
+      if (!isAdmin()) return { ok: false, reason: "admin" };
+      const problems = await validateBackup(backup);
+      if (problems.length) return { ok: false, reason: "kopia", problems };
+      let raw = null;
+      let current = null;
+      try {
+        raw = await backupRaw();
+        current = await readBackupDocuments(raw);
+      } catch (error) {
+        return { ok: false, reason: backupReason(error) };
+      }
+      const before = await buildBackup(current, { project: raw.projectId, nowMs: now() });
+      try {
+        if (przed) await przed(before);
+      } catch (_error) {
+        return { ok: false, reason: "kopia-przed" };
+      }
+      const plan = planRestore(backup.dokumenty, current);
+      const id = randomId("p-");
+      restoredHere = true;
+      writeDevice({ przywrocenie: id, przywrocenieCzeka: restorePaths() });
+      const holding = restoreMarker(id, "trwa", !current[PATHS.meta]);
+      const deletes = sortBackupPaths([...plan.remove, ...plan.recreate])
+        .reverse()
+        .map((path) => ({ type: "delete", path }));
+      // Meta z kopii zapisuje się razem ze znacznikiem „trwa” — inaczej otwarte gry wróciłyby do zapisów w połowie.
+      const puts = sortBackupPaths([...plan.write, ...plan.recreate]).map((path) => ({
+        type: "put",
+        path,
+        fields:
+          path === PATHS.meta
+            ? { ...backup.dokumenty[path].fields, [RESTORE_FIELD]: holding.fields[RESTORE_FIELD] }
+            : backup.dokumenty[path].fields,
+      }));
+      let done = 0;
+      let check = null;
+      try {
+        await raw.commit([holding]);
+        // Usunięcia osobno, przed zapisami (wpis historii gry jest wtedy tworzony od nowa — reguły nie pozwalają go
+        // zmieniać).
+        for (const group of [deletes, puts]) {
+          for (let start = 0; start < group.length; start += BACKUP_BATCH) {
+            const chunk = group.slice(start, start + BACKUP_BATCH);
+            await raw.commit(chunk);
+            done += chunk.length;
+          }
+        }
+        // Sprawdzenie 1:1 jeszcze pod znacznikiem „trwa” — otwarte gry nie zapisują, a po „gotowe” przeładowują się
+        // i mogą od razu zapisać coś swojego.
+        try {
+          check = compareBackup(backup.dokumenty, await readBackupDocuments(raw));
+        } catch (_error) {
+          check = null;
+        }
+        await raw.commit([restoreMarker(id, "gotowe", false)]);
+      } catch (_error) {
+        try {
+          await raw.commit([restoreMarker(id, "przerwane", false)]);
+        } catch (_secondError) {
+          // Bez sieci — znacznik „trwa” sam wygaśnie po RESTORE_HOLD_MS.
+        }
+        return { ok: false, reason: "przerwane", zrobione: done, wszystkie: deletes.length + puts.length };
+      }
+      return {
+        ok: true,
+        ...planCounts(plan),
+        zgodne: Boolean(check?.same),
+        roznice: check ? [...check.missing, ...check.different, ...check.extra] : null,
+      };
+    }
+
+    const backupApi = Object.freeze({ download: backupDownload, preview: backupPreview, restore: backupRestore });
+
     const bank = Object.freeze({
       wallet: () => clone(wallet),
       known: () => walletKnown,
@@ -1612,6 +2215,7 @@
       saveGameState,
       flush,
       bank,
+      backup: backupApi,
     });
 
     start().catch((error) => {
@@ -1655,6 +2259,30 @@
     defaultProfile,
     normalizeValue,
     dayKey,
+    // Kopia zapasowa (W10) — także dla scripts/kopia-firestore.mjs (jeden format pliku).
+    BACKUP_FORMAT,
+    BACKUP_VERSION,
+    BACKUP_BATCH,
+    RESTORE_FIELD,
+    RESTORE_WAIT_MS,
+    RESTORE_HOLD_MS,
+    backupAllowedPath,
+    sortBackupPaths,
+    canonical,
+    backupDigestText,
+    backupChecksum,
+    toRestValue,
+    toRestFields,
+    fromRestValue,
+    fromRestFields,
+    summarizeBackup,
+    describeBackup,
+    validateBackup,
+    planRestore,
+    compareBackup,
+    readBackupDocuments,
+    buildBackup,
+    createRestRaw,
   };
 
   if (typeof module === "object" && module.exports) module.exports = internals;

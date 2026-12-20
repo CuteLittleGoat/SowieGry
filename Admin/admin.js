@@ -1,8 +1,11 @@
 // Panel admina Sowiego Banku (Analiza 7b, rozdz. 8 — etap W2): saldo Wypluffków gracza, kolejka próśb „Hu-hu
 // w kolejce” ze zrzutów ekranu, doładowanie i korekta, zwroty zakupów, ogłoszenie i promocja w Butiku (z „Reset”),
-// historia. Listy pokazują ostatnie 30 dni (uwagi właściciela z 2026-11-30).
+// historia. Listy pokazują ostatnie 30 dni (uwagi właściciela z 2026-11-30). Od etapu W10 także kopia zapasowa:
+// „Pobierz kopię zapasową” (podsumowanie, potem plik JSON) i „Przywróć z pliku” (podgląd, potwierdzenie, najpierw plik
+// z kopią obecnego stanu) — przez `SowieCloud.backup`.
 // Dane wyłącznie przez SowieCloud (`SowieCloud.bank` — shared/sowie-cloud.js); hasło „KoziAdmin” jest w kodzie
 // (decyzja właściciela — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń).
+import { levelInfo } from "../shared/meta/academy.js";
 import { PACKAGES, itemById, packageById, stockLabel, vipLevel } from "../shared/meta/wypluffki.js";
 
 const cloud = window.SowieCloud;
@@ -50,6 +53,11 @@ export const REASONS = Object.freeze({
   brak: "Gracz nie ma tej rzeczy.",
   promocja: "Promocja: od 1 do 90% i data końca.",
   unknown: "Nieznana rzecz.",
+  // Kopia zapasowa (W10).
+  kopia: "Plik kopii odrzucony:",
+  "kopia-przed": "Nie udało się zapisać kopii obecnego stanu — niczego nie zmieniłem.",
+  reguly: "Baza odmówiła dostępu — sprawdź reguły Firestore.",
+  przerwane: "Przywracanie przerwane (brak sieci?) — część danych już zmieniona. Spróbuj jeszcze raz.",
   blad: "Coś poszło nie tak. Spróbuj jeszcze raz.",
 });
 
@@ -68,7 +76,17 @@ const STATUS_TEXT = Object.freeze({
 const packageLabel = (id) => packageById(id)?.label || id || "—";
 const itemLabel = (id) => itemById(id)?.label || id;
 
-const state = { wallet: null, known: false, requests: [], history: [], confirm: null, announceFilled: false };
+const state = {
+  wallet: null,
+  known: false,
+  requests: [],
+  history: [],
+  confirm: null,
+  announceFilled: false,
+  // Kopia zapasowa (W10): pobrana kopia czekająca na „Zapisz plik” i wczytany plik czekający na „Przywróć”.
+  backup: null,
+  restore: null,
+};
 
 // --- ekran hasła admina ---------------------------------------------------------------------------
 
@@ -110,9 +128,12 @@ function message(text, kind = "ok") {
   node.hidden = !text;
 }
 
-// Powód porażki operacji po polsku.
+// Powód porażki operacji po polsku (kopia zapasowa — z listą problemów pliku i postępem przerwanego przywracania).
 function reasonText(result) {
-  return REASONS[result?.reason] || REASONS.blad;
+  const text = REASONS[result?.reason] || REASONS.blad;
+  if (result?.problems?.length) return `${text} ${result.problems.join(" ")}`;
+  if (result?.reason === "przerwane") return `${text} Zapisano ${result.zrobione} z ${result.wszystkie} zmian.`;
+  return text;
 }
 
 // Stan połączenia z chmurą w nagłówku panelu.
@@ -226,6 +247,106 @@ async function refreshLists() {
   renderHistory();
 }
 
+// --- kopia zapasowa (W10) ---------------------------------------------------------------------------
+
+// Odmiana po polsku: 1 dokument, 2–4 dokumenty, 5 dokumentów (12–14 — „dokumentów”).
+function plural(count, one, few, many) {
+  const tens = count % 100;
+  const units = count % 10;
+  if (count === 1) return one;
+  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
+}
+const documentsText = (count) => `${formatNumber(count)} ${plural(count, "dokument", "dokumenty", "dokumentów")}`;
+
+// Data i godzina kopii (czas ISO z pliku) po polsku, np. „1.12.2026, 10:30”.
+const backupDate = (iso) =>
+  Number.isFinite(Date.parse(iso))
+    ? new Date(iso).toLocaleString("pl-PL", {
+        day: "numeric",
+        month: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "nieznanej daty";
+
+// Nazwa pliku z czasem telefonu admina: „sowiegry-kopia-2026-12-20-14-05.json”.
+function backupFileName(prefix, ms = Date.now()) {
+  const date = new Date(ms);
+  const two = (value) => String(value).padStart(2, "0");
+  return `${prefix}-${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}-${two(date.getHours())}-${two(date.getMinutes())}.json`;
+}
+
+// Zapis kopii do pliku na telefonie albo komputerze (pobieranie z przeglądarki).
+function saveFile(backup, name) {
+  const blob = new Blob([`${JSON.stringify(backup, null, 2)}\n`], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+// Nazwy gier z rejestru SowieGry (nieznane — identyfikator).
+const gameNames = (ids) =>
+  ids.map((id) => window.SowiePlatform?.GAME_REGISTRY?.find((entry) => entry.id === id)?.name || id).join(", ");
+
+// Opis danych (`SowieCloud.backup` — opis): dokumenty, gry, wpisy historii, saldo i poziom Akademii.
+function describe(opis) {
+  const games = opis.gry.length ? ` — gry: ${gameNames(opis.gry)}` : "";
+  const history = opis.historia ? `, ${formatNumber(opis.historia)} w historii gier` : "";
+  const saldo = opis.saldo === null ? "bez portfela Wypluffków" : `saldo ${formatNumber(opis.saldo)} Wypluffków`;
+  return `${documentsText(opis.dokumenty)}${games}${history}; ${saldo}; Akademia: poziom ${levelInfo(opis.xp).level}`;
+}
+
+// Okienko pod przyciskami kopii (HTML) albo ukrycie.
+function backupBox(html = "") {
+  const box = $("[data-backup-info]");
+  box.innerHTML = html;
+  box.hidden = !html;
+  if (html) box.scrollIntoView?.({ block: "nearest" });
+}
+
+// Wczytany plik kopii → podgląd przywrócenia (albo komunikat, czemu plik jest zły).
+async function readBackupFile(file) {
+  state.restore = null;
+  backupBox("");
+  let backup = null;
+  try {
+    backup = JSON.parse(await file.text());
+  } catch (_error) {
+    message("To nie jest plik kopii SowieGry — nie da się go odczytać.", "error");
+    return;
+  }
+  message("Sprawdzam plik kopii…");
+  const result = await cloud.backup.preview(backup);
+  if (!result.ok) {
+    message(reasonText(result), "error");
+    return;
+  }
+  message("");
+  state.restore = { backup, utworzono: result.utworzono };
+  const kept = result.plan.zostaja.length
+    ? `<li>Zostają bez zmian (kopia ich nie ma, a nie można ich usunąć): ${escapeHtml(result.plan.zostaja.join(", "))}</li>`
+    : "";
+  backupBox(`<p><strong>Plik: kopia z ${escapeHtml(backupDate(result.utworzono))}</strong></p>
+    <ul>
+      <li data-backup-copy>W kopii: ${escapeHtml(describe(result.kopia))}</li>
+      <li data-backup-now>Teraz w bazie: ${escapeHtml(describe(result.teraz))}</li>
+      <li data-backup-plan>Po przywróceniu: ${documentsText(result.plan.zapis)} do zapisania, ${formatNumber(
+        result.plan.usuniecie,
+      )} do usunięcia, ${formatNumber(result.plan.bezZmian)} bez zmian</li>
+      ${kept}
+    </ul>
+    <span class="admin-row">
+      <button type="button" class="admin-button is-danger" data-action="restore-run">Przywróć tę kopię</button>
+      <button type="button" class="admin-button is-secondary" data-action="backup-cancel">Anuluj</button>
+    </span>`);
+}
+
 // --- potwierdzenie (z opcjonalnymi polami kwoty i notki) ---------------------------------------------
 
 // Okno potwierdzenia z opcjonalnymi polami kwoty i notki; `run` dostaje wpisane wartości.
@@ -275,7 +396,7 @@ const manualAmount = () => Math.floor(Number($("[data-manual-amount]").value));
 const manualNote = () => $("[data-manual-note]").value.trim();
 
 // Akcje przycisków `data-action`: wyloguj, odśwież, załóż portfel, doładuj, korekta, zatwierdź / odrzuć prośbę, zwrot
-// zakupu, ogłoszenie.
+// zakupu, ogłoszenie, kopia zapasowa (pobierz, zapisz plik, przywróć z pliku).
 const actions = {
   logout() {
     bank.lockAdmin();
@@ -399,6 +520,76 @@ const actions = {
       },
     });
   },
+  // Kopia zapasowa (W10): odczyt wszystkich danych i podsumowanie przed zapisem pliku.
+  async backup() {
+    state.backup = null;
+    state.restore = null;
+    backupBox("");
+    message("Czytam wszystkie dane SowieGry…");
+    const result = await cloud.backup.download();
+    if (!result.ok) {
+      message(reasonText(result), "error");
+      return;
+    }
+    message("");
+    state.backup = result.backup;
+    backupBox(`<p><strong>Kopia z ${escapeHtml(backupDate(result.backup.utworzono))}</strong></p>
+      <p data-backup-summary>${escapeHtml(describe(result.opis))}</p>
+      <span class="admin-row">
+        <button type="button" class="admin-button" data-action="backup-save">Zapisz plik</button>
+        <button type="button" class="admin-button is-secondary" data-action="backup-cancel">Anuluj</button>
+      </span>`);
+  },
+  "backup-save"() {
+    const backup = state.backup;
+    if (!backup) return;
+    const name = backupFileName("sowiegry-kopia", Date.parse(backup.utworzono));
+    saveFile(backup, name);
+    state.backup = null;
+    backupBox("");
+    message(`Pobrano kopię zapasową: ${name} (${documentsText(Object.keys(backup.dokumenty).length)}).`);
+  },
+  "backup-cancel"() {
+    state.backup = null;
+    state.restore = null;
+    backupBox("");
+  },
+  "restore-pick"() {
+    $("[data-backup-file]").click();
+  },
+  "restore-run"() {
+    const pending = state.restore;
+    if (!pending) return;
+    askConfirm({
+      text: "Przywrócić? Obecne dane zostaną zastąpione. Najpierw pobiorę plik z kopią obecnego stanu.",
+      confirmLabel: "Tak, przywróć",
+      danger: true,
+      run: async () => {
+        let before = "";
+        const result = await cloud.backup.restore(pending.backup, {
+          przed: (copy) => {
+            before = backupFileName("sowiegry-kopia-przed-przywroceniem");
+            saveFile(copy, before);
+          },
+        });
+        if (result.ok || result.reason === "przerwane") {
+          state.restore = null;
+          backupBox("");
+        }
+        return {
+          result,
+          success: (done) =>
+            `Przywrócono kopię z ${backupDate(pending.utworzono)}: ${formatNumber(done.zapis)} zapisanych, ${formatNumber(
+              done.usuniecie,
+            )} usuniętych, ${formatNumber(done.bezZmian)} bez zmian. ${
+              done.zgodne
+                ? "Baza jest zgodna z kopią 1:1."
+                : "Uwaga: baza nie zgadza się z kopią — spróbuj jeszcze raz."
+            } Kopia sprzed przywrócenia: ${before}.`,
+        };
+      },
+    });
+  },
   "confirm-yes": runConfirm,
   "confirm-no": closeConfirm,
 };
@@ -415,6 +606,12 @@ function bindActions() {
     if (!button || button.disabled) return;
     const action = actions[button.dataset.action];
     if (action) action(button);
+  });
+  // Plik kopii wybrany w „Przywróć z pliku” (pole czyszczone — ten sam plik można wybrać jeszcze raz).
+  $("[data-backup-file]").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) readBackupFile(file);
   });
 }
 

@@ -155,6 +155,26 @@
           </section>
         </div>
 
+        <!-- Kopia zapasowa (etap W10): plik z wszystkimi danymi SowieGry (ten sam format co skrypt kopii)
+             i przywracanie z pliku — z podglądem, potwierdzeniem i kopią obecnego stanu przed zapisem. -->
+        <section class="admin-card" data-admin-backup aria-labelledby="adminBackupTitle">
+          <h2 id="adminBackupTitle">Kopia zapasowa</h2>
+          <p>Wszystkie dane SowieGry w jednym pliku: profil, gry z historią i portfel Wypluffków.</p>
+          <div class="admin-row">
+            <button type="button" class="admin-button" data-action="backup">Pobierz kopię zapasową</button>
+            <button type="button" class="admin-button is-secondary" data-action="restore-pick">Przywróć z pliku</button>
+          </div>
+          <input
+            type="file"
+            accept=".json,application/json"
+            data-backup-file
+            hidden
+            aria-label="Plik kopii zapasowej SowieGry"
+          />
+          <div class="admin-backup" data-backup-info role="status" aria-live="polite" hidden></div>
+          <p class="admin-hint">Przywracanie najlepiej robić, gdy gra na telefonie gracza jest zamknięta.</p>
+        </section>
+
         <p class="admin-footnote">Wypluffki nie są prawdziwe. Koza nie ucierpiała.</p>
       </div>
     </main>
