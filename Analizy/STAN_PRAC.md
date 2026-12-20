@@ -63,6 +63,12 @@ przyjaciel, Sąsiadki z dziupli — 30 prezentów; razem 71 zdjęć); w Sowiej D
 „Przyjaciele i prezenty”. Przyjaźnie i prezenty sprzed aktualizacji też się liczą. Nowe grafiki w atlasie: 2176–2177
 (ikonki osiągnięć). Następny etap: P7 — Sowie Drzewko.
 
+**2026-12-20 — Poprawka Kuźni Kozy Bogny na ulicy.** Twoja uwaga: „Popraw też budynek kuźni. Komin rysuje się poza
+dachem. Jest za wysoko. Dym też jest źle ustawiony względem komina.” Komin stoi teraz na prawej połaci dachu (dół
+chowa się pod dachem, wierzch jest tuż nad szczytem i ma daszek), a dymek leci ze środka jego wierzchu, w górę i lekko
+w prawo. Zamknięta Kuźnia (przed otwarciem kopalni) ma wygaszone palenisko, więc z komina nie leci dym. W atlasie: ID
+12014 i 12016.
+
 **2026-12-20 — Klasa premium za Wypluffki (punkt 6.11) była już zrobiona.** Sprawdziłem przed pracą: Twoja prośba
 N4t („klasa postaci premium za Wypluffki, do użycia na jedną wyprawę”) działa od 3 grudnia 2026. W grze są wszystkie
 trzy klasy premium z Analizy 9: Sowa-Astronautka, Sowa-Piratka i Sowa-Ogrodniczka-Ninja. Wyprawy nimi kupuje się
