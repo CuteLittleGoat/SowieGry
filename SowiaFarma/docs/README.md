@@ -487,6 +487,12 @@ deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem�
   Gdy ozdobę zdobędziesz, przy jej wierszu pojawi się „Masz” i przycisk **„Ustaw”**. Ozdoby z wypraw i z Butiku dają
   tyle samo Przytulności co podobne za Dziupaki.
 
+- **Przytulność domu** (od 20 grudnia 2026): w Przytulnym Gniazdku, pod liczbą Dziupaków, widać licznik
+  **„Przytulność domu: 18 punktów · poziom 1 z 4 (następny od 25)”** i różową kreskę do następnego poziomu. Punkty
+  dają wszystkie ozdoby ustawione w chatce (miejsce do spania, tapeta, dywan, lampa, a także słoiki miodu, globus
+  i pozytywka) oraz rośliny w doniczkach — 1 punkt za małą roślinkę, do 5 za w pełni wyrośniętą. Poziomy zaczynają się
+  od 10, 25, 45 i 70 punktów. Ozdoby farmy, szklarni i Sowiogrodu Przytulności domu nie zmieniają.
+
 **Festyny.** Raz na porę roku, **10. dnia**, w Sowiogrodzie jest festyn: wiosną **Święto Kwiatów**, latem **Festyn
 Humbaka**, jesienią **Festyn Dyni**, zimą **Zimowy Jarmark**. Ulica ma girlandy i lampiony, a stragan w porcie zamienia
 się w stoisko festynu — gospodarz prosi o kilka plonów (np. 3 dowolne kwiaty albo dynię) i daje nagrodę: Dziupaki,

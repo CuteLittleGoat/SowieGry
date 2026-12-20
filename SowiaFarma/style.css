@@ -752,6 +752,17 @@ button.farma-chip {
   background: #e8465a;
 }
 
+/* Licznik Przytulności w Przytulnym Gniazdku (2026-12-20): różowa kreska do następnego progu i podpowiedź. */
+.farma-cozy .farma-capacity-bar b {
+  background: #f27ba5;
+}
+
+.farma-cozy-hint {
+  font-size: 13px;
+  font-weight: var(--czcionka-tekst);
+  opacity: 0.85;
+}
+
 /* „Fruuu” w skrzyni (2026-12-06): mniejszy przycisk obok „Do plecaka”, pytanie z ikoną i czerwony „Fruuu!”. */
 .farma-item .farma-discard-button {
   padding-inline: 8px;

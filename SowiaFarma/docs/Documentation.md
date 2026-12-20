@@ -782,7 +782,11 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
 0–2`, nagroda `round(sell × liczba × 1,6 / 5) × 5` (≥ 10), serduszka 1 (≥ 6 sztuk — 2); `refillOrders` (rano do
   `ORDERS_ON_BOARD[ranga]`), `deliverOrder` (plony dowolnej jakości → Dziupaki, serduszka, `rankUp`). Od KU5 (etap 4)
   na tablicy bywa też zamówienie na danie (`orderableDishes`, `makeDishOrder`, powód `brak-dania` — rozdz. 9zw.1).
-- `coziness(state)` (etapy roślin domowych + punkty mebli), `cozyLevel`.
+- `coziness(state)` — Przytulność domu: za każdą doniczkę domu z rośliną `1 + min(4, floor(age / days × 4))` (1–5)
+  plus `DECOR[state.decor[slot]].cozy` dla **wszystkich** `DECOR_SLOTS` (poprawka z 2026-12-20 — wcześniej tylko
+  `spanie`, `tapeta`, `dywan`, `lampa`; ozdoby spoza domu mają `cozy: 0`). `cozyLevel(state)` — liczba przekroczonych
+  progów `COZY_THRESHOLDS` (0–4). `cozyProgress(state)` → `{ points, level, max: 4, from, next }` (`from` — próg
+  obecnego poziomu, 0 przed pierwszym; `next` — próg następnego albo `null` na poziomie 4) — do licznika w Gniazdku.
 
 ### 6.8. Noc (`sim/day.js`)
 
@@ -2241,6 +2245,13 @@ przedmioty kosmetyczne.”
   `claimButikDecor(state, [...ownedIds(wallet)])` (dziennik `kupione` i nagrody VIP z `shared/meta/wypluffki.js`)
   i komunikat „Z Sowiego Butiku: Nowa ozdoba: …”, potem zapasy; gdy coś odebrano — dźwięk „zakup”, odświeżenie
   i natychmiastowy zapis. Odbiór można powtarzać (dziennik zakupów jest „na zawsze”).
+- Gniazdko (`store`), licznik Przytulności (decyzja właściciela z 2026-12-20): zaraz pod „Masz: …” (i notką zniżki
+  przyjaciela) `cozyMeter(state)` — `div.farma-capacity.farma-cozy` z `data-cozy` (punkty) i `data-cozy-level`
+  (0–4): `span` z `cozyLine(cozyProgress(state))` (`ui/texts.js`: „Przytulność domu: N punkt / punkty / punktów ·
+  poziom L z 4 (następny od P)”, na poziomie 4 — „… — przytulniej się nie da!”), kreska `i.farma-capacity-bar > b`
+  o szerokości `(points − from) / (next − from)` (na poziomie 4 — 100%) i `span.farma-cozy-hint` „Przytulności dodają
+  ozdoby domu i rośliny w doniczkach (im większe, tym więcej).”. Styl: kreska jak pasek plecaka, kolor `#f27ba5`;
+  podpowiedź 13 px, `--czcionka-tekst`, przezroczystość 0,85.
 - Gniazdko (`store`): pod saldem notka „Część ozdób kupisz tu za Dziupaki. Inne to nagrody z wypraw albo rzeczy
   z Sowiego Butiku — gdy je zdobędziesz, ustawisz je tutaj.”; wiersz ozdoby ma `data-decor-source`; ozdoba spoza
   Dziupaków, której Sówka nie ma: zamiast ceny „Nagroda z wypraw: pokonaj Ćmę Księżycową” albo „Z Sowiego Butiku

@@ -6,16 +6,18 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { PRICES, RANK_HEARTS, SAVE_VERSION } from "../../SowiaFarma/config.js";
+import { COZY_THRESHOLDS, PRICES, RANK_HEARTS, SAVE_VERSION } from "../../SowiaFarma/config.js";
 import { simulate } from "../../SowiaFarma/sim/bot.js";
 import { grantPremiumSeeds, harvest, hoe, sow, uproot, water } from "../../SowiaFarma/sim/actions.js";
-import { tileAt } from "../../SowiaFarma/sim/areas.js";
+import { tileAt, tilesOf } from "../../SowiaFarma/sim/areas.js";
 import { createRng } from "../../shared/engine/rng.js";
 import { advanceDay } from "../../SowiaFarma/sim/day.js";
 import {
   buy,
   canPay,
   coziness,
+  cozyLevel,
+  cozyProgress,
   dailyFactor,
   deliverOrder,
   makeOrder,
@@ -34,8 +36,9 @@ import {
   upgradeName,
 } from "../../SowiaFarma/sim/economy.js";
 import { defaultState, loadState, newerOf, summaryOf } from "../../SowiaFarma/state.js";
+import { DECOR } from "../../SowiaFarma/data/items.js";
 import { plantById } from "../../SowiaFarma/data/plants.js";
-import { shownPlant, tileInfo } from "../../SowiaFarma/ui/texts.js";
+import { cozyLine, shownPlant, tileInfo } from "../../SowiaFarma/ui/texts.js";
 
 const require = createRequire(import.meta.url);
 const fresh = () => defaultState("f-eko01");
@@ -125,6 +128,47 @@ test("sklepy: Kozi Sklepik ma nasiona tej pory roku, Kwiaciarnia od Rangi 2, Gni
   assert.equal(upgradeName("szklarnia", 1), "Naprawa szklarni (8 miejsc)");
   assert.equal(upgradeName("dom", 1), "Duży pokój");
   assert.ok(shopOffers(state, "warsztat").some((offer) => offer.key === "strach:2"));
+});
+
+test("Przytulność domu: rośliny w doniczkach i wszystkie ozdoby domu (też pozytywka, słoiki, globus), licznik w Gniazdku", () => {
+  const state = fresh();
+  for (const slot of Object.keys(state.decor)) state.decor[slot] = null;
+  for (const tile of tilesOf(state.areas.dom)) tile.plant = null;
+  assert.equal(coziness(state), 0);
+  assert.deepEqual(cozyProgress(state), { points: 0, level: 0, max: 4, from: 0, next: 10 });
+  assert.equal(cozyLine(cozyProgress(state)), "Przytulność domu: 0 punktów · poziom 0 z 4 (następny od 10)");
+  // Ozdoby spoza czterech dawnych miejsc też się liczą (wcześniej pozytywka, słoiki i globus nic nie dawały).
+  state.decor.spanie = "spanie:chmurka";
+  state.decor.pozytywka = "pozytywka:sowka";
+  state.decor.sloiki = "sloiki:miod";
+  state.decor.globus = "globus:swiat";
+  const decorPoints = ["spanie:chmurka", "pozytywka:sowka", "sloiki:miod", "globus:swiat"].reduce(
+    (sum, key) => sum + DECOR[key].cozy,
+    0,
+  );
+  assert.equal(coziness(state), decorPoints);
+  assert.equal(DECOR["pozytywka:sowka"].cozy, 3, "README: Pozytywka +3 Przytulności");
+  // Ozdoby farmy nie dodają Przytulności domu.
+  state.decor.dach = "dach:niebieski";
+  assert.equal(coziness(state), decorPoints);
+  // Roślina w doniczce: 1 punkt na start, do 5 w pełni.
+  const pot = tilesOf(state.areas.dom)[0];
+  pot.plant = "pilea";
+  pot.age = 0;
+  assert.equal(coziness(state), decorPoints + 1);
+  pot.age = plantById("pilea").days;
+  assert.equal(coziness(state), decorPoints + 5);
+  const progress = cozyProgress(state);
+  assert.equal(progress.level, COZY_THRESHOLDS.filter((need) => progress.points >= need).length);
+  assert.equal(progress.level, cozyLevel(state));
+  assert.equal(
+    cozyLine({ points: 1, level: 0, max: 4, next: 10 }),
+    "Przytulność domu: 1 punkt · poziom 0 z 4 (następny od 10)",
+  );
+  assert.equal(
+    cozyLine({ points: 72, level: 4, max: 4, next: null }),
+    "Przytulność domu: 72 punkty · poziom 4 z 4 — przytulniej się nie da!",
+  );
 });
 
 test("płacenie plonami: „15 dowolnych warzyw” na naprawę szklarni, najpierw zwykłe; brak — powód", () => {

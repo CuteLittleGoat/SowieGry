@@ -814,16 +814,36 @@ export function joinFestival(state) {
 
 // ---------- Przytulność ----------
 
-/** Przytulność domu: etapy roślin domowych (1–5) + punkty mebli. */
+/**
+ * Przytulność domu: etapy roślin domowych (1–5 za doniczkę) + punkty `cozy` wszystkich ustawionych ozdób (poprawka
+ * z 2026-12-20 — wcześniej liczyły się tylko spanie, tapeta, dywan i lampa, a pozytywka, słoiki i globus nie; ozdoby
+ * farmy, szklarni i Sowiogrodu mają `cozy: 0`).
+ */
 export function coziness(state) {
   let points = 0;
   for (const slot of tilesOf(state.areas.dom)) {
     const entry = plantById(slot.plant);
     if (entry) points += 1 + Math.min(4, Math.floor(((slot.age || 0) / entry.days) * 4));
   }
-  for (const slot of ["spanie", "tapeta", "dywan", "lampa"]) points += DECOR[state.decor[slot]]?.cozy || 0;
+  for (const slot of DECOR_SLOTS) points += DECOR[state.decor?.[slot]]?.cozy || 0;
   return points;
 }
 
-/** Ile progów Przytulności przekroczono. */
+/** Ile progów Przytulności przekroczono (0–4). */
 export const cozyLevel = (state) => COZY_THRESHOLDS.filter((need) => coziness(state) >= need).length;
+
+/**
+ * Przytulność do licznika w Przytulnym Gniazdku (decyzja właściciela z 2026-12-20): `{ points, level, max, from,
+ * next }` — `from` — próg obecnego poziomu (0 przed pierwszym), `next` — próg następnego albo null na najwyższym.
+ */
+export function cozyProgress(state) {
+  const points = coziness(state);
+  const level = COZY_THRESHOLDS.filter((need) => points >= need).length;
+  return {
+    points,
+    level,
+    max: COZY_THRESHOLDS.length,
+    from: level ? COZY_THRESHOLDS[level - 1] : 0,
+    next: COZY_THRESHOLDS[level] ?? null,
+  };
+}

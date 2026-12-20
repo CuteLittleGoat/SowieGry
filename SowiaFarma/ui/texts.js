@@ -617,6 +617,15 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
   return "Gotowe na dziś? Stuknij drzwi domu i połóż się spać.";
 }
 
+/**
+ * Napis licznika Przytulności w Przytulnym Gniazdku (z `cozyProgress`): „Przytulność domu: 18 punktów · poziom 1 z 4
+ * (następny od 25)”, na najwyższym poziomie — „… · poziom 4 z 4 — przytulniej się nie da!”.
+ */
+export function cozyLine({ points, level, max, next }) {
+  const head = `Przytulność domu: ${points} ${plural(points, ["punkt", "punkty", "punktów"])} · poziom ${level} z ${max}`;
+  return next === null ? `${head} — przytulniej się nie da!` : `${head} (następny od ${next})`;
+}
+
 /** Krótka nazwa ulepszenia do listy sklepu (z poziomem). */
 export const offerTitle = (id, level) => upgradeName(id, level) || UPGRADES[id]?.name || id;
 

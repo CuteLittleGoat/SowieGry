@@ -39,6 +39,7 @@ import {
   boxValue,
   buy,
   clearDecor,
+  cozyProgress,
   deliverOrder,
   festivalToday,
   joinFestival,
@@ -66,6 +67,7 @@ import { MAP_ICONS, doneIcon, heartsRow, morningIcon, targetIcon, tentIcon } fro
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
+  cozyLine,
   dayLabel,
   decayMorningText,
   deviceText,
@@ -253,6 +255,25 @@ export function createSheets(ctx) {
     fill.style.width = `${Math.min(100, Math.round((used / Math.max(1, total)) * 100))}%`;
     bar.append(fill);
     box.append(bar);
+    return box;
+  }
+
+  /** Licznik Przytulności w Gniazdku: napis (`cozyLine`), kreska od progu obecnego poziomu do następnego, podpowiedź. */
+  function cozyMeter(state) {
+    const cozy = cozyProgress(state);
+    const box = el("div", "farma-capacity farma-cozy");
+    box.dataset.cozy = String(cozy.points);
+    box.dataset.cozyLevel = String(cozy.level);
+    box.append(el("span", "", cozyLine(cozy)));
+    const bar = el("i", "farma-capacity-bar");
+    const fill = el("b");
+    const share = cozy.next === null ? 1 : (cozy.points - cozy.from) / Math.max(1, cozy.next - cozy.from);
+    fill.style.width = `${Math.min(100, Math.round(share * 100))}%`;
+    bar.append(fill);
+    box.append(
+      bar,
+      el("span", "farma-cozy-hint", "Przytulności dodają ozdoby domu i rośliny w doniczkach (im większe, tym więcej)."),
+    );
     return box;
   }
 
@@ -1089,6 +1110,8 @@ export function createSheets(ctx) {
     content.append(el("p", "farma-note", `Masz: ${dziupaki(state.money)}`));
     const perk = perkNote(state, shopId);
     if (perk) content.append(perk);
+    // Licznik Przytulności domu (decyzja właściciela z 2026-12-20): punkty, poziom 0–4 i kreska do następnego progu.
+    if (shopId === "gniazdko") content.append(cozyMeter(state));
     if (shopId === "gniazdko")
       content.append(
         el(

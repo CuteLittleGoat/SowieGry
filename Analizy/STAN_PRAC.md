@@ -1887,7 +1887,14 @@ Wyniki części:
   „+3 Przytulności” przy Pozytywce, „tyle samo Przytulności co podobne za Dziupaki” przy ozdobach z wypraw).
   Rekomendacja: pokazać Przytulność w Przytulnym Gniazdku (np. licznik serduszek z poziomem 0–4) — mała zmiana wyglądu,
   z testem. Druga możliwość — usunąć wzmianki z README i martwy `cozyLevel` (punkty mebli zostają w katalogu, nic nie
-  psują). Do czasu decyzji kod i README zostają bez zmian.
+  psują). **Twoja decyzja (2026-12-20): „Co do Przytulności to popraw
+  zgodnie z własną rekomendacją.” — zrobione:** w Przytulnym Gniazdku pod liczbą Dziupaków jest licznik „Przytulność
+  domu: N punktów · poziom L z 4 (następny od P)” z różową kreską do następnego progu i podpowiedzią, skąd punkty
+  (`cozyMeter` w `ui/sheets.js`, `cozyLine` w `ui/texts.js`, `cozyProgress` w `sim/economy.js`; bez nowych grafik
+  i bez nowych pól zapisu). Przy okazji poprawiony błąd: Przytulność liczyła tylko spanie, tapetę, dywan i lampę —
+  pozytywka (README: „+3 Przytulności”), słoiki miodu i globus nic nie dawały; teraz liczą się wszystkie ozdoby domu.
+  Testy: `tests/unit/farma-ekonomia.test.mjs` („Przytulność domu: …”) i sprawdzenie licznika w teście Gniazdka
+  (`tests/e2e/telefon/farma.spec.js`). README i dokumentacja Farmy uzupełnione.
 
 **Poprawione błędy (osobne commity z testem):**
 

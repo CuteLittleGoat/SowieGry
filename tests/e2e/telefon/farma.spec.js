@@ -460,8 +460,13 @@ test("Sowia Farma: dom — wnętrze: Monstera stoi dnem doniczki na parapecie (D
   await page.locator('[data-place="miasteczko"]').click();
   expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("miasto");
   await tapShop(page, "gniazdko");
+  // Licznik Przytulności domu (2026-12-20): punkty i poziom; gałąź do spania (3) zamiast łóżka (1) dodaje 2 punkty.
+  const cozy = page.locator(".farma-cozy");
+  await expect(cozy).toContainText("Przytulność domu:");
+  const cozyBefore = Number(await cozy.getAttribute("data-cozy"));
   await page.locator('[data-buy="spanie:galaz"]').click();
   expect(await farm(page, () => window.SowiaFarma.state().decor.spanie)).toBe("spanie:galaz");
+  await expect(page.locator(".farma-cozy")).toHaveAttribute("data-cozy", String(cozyBefore + 2));
   await page.getByRole("button", { name: "Wróć na ulicę" }).click();
   // Mapa → Dom: prosto do wnętrza; miejsce do spania pokazuje wybór (łóżko albo gałąź).
   await page.locator("[data-map]").click();
