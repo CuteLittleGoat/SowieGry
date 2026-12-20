@@ -25,7 +25,7 @@ import { buyItem, stockItems, stockOf, useStock } from "../shared/meta/wypluffki
 import { createPauseMenu, createToasts, ICONS, openModal, renderGuide } from "../shared/ui/index.js";
 import { SVG_BASE } from "../shared/world/catalog.js";
 import { adjacent, boardToText, setLayout, swappable } from "./board.js";
-import { GAME_ID, JOY, KIND_INFO, SAVE_VERSION, comboWord, goalText } from "./config.js";
+import { GAME_ID, JOY, KIND_INFO, SAVE_VERSION, comboWord, formatPl, goalText, plural } from "./config.js";
 import { ENDLESS, endlessOpen, endlessSeed, stageLevel } from "./endless.js";
 import { createLevelRun } from "./game.js";
 import { LEVELS, levelById } from "./levels.js";
@@ -94,16 +94,20 @@ const params = new URLSearchParams(location.search);
 const SAVE_ENABLED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
 const PREVIEW = !SAVE_ENABLED;
 
+// Ustawienia z profilu gracza (Tryb Przytulny, „Komentarze sowy”…).
 const settings = () => cloud?.profile?.()?.settings || {};
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+// Ograniczony ruch: ustawienie systemu albo wyłączone „Efekty” (klasa `sowie-reduced-effects`).
 const reducedMotion = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
+// Czas w sekundach dla Sówki (reakcje, dymki).
 const clock = () => performance.now() / 1000;
 
 // ---------- Płynność, atlas, plansza, Sówka ----------
 
 const quality = createQuality();
 const limiter = createFrameLimiter(quality.fps());
+// Ostrość płótna z automatu płynności.
 const getDpr = () => quality.dpr(window.devicePixelRatio || 1);
 const atlas = createAtlas({ catalog: TROJKI_SPRITES, baseUrl: SVG_BASE });
 const renderer = createBoardRenderer({
@@ -164,6 +168,7 @@ window.SowieNotifications ||= {
   },
 };
 
+// Efekt dźwiękowy; bez silnika dźwięku albo przy błędzie — po cichu nic.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -172,6 +177,7 @@ function play(name, options) {
   }
 }
 
+// Komunikat dla czytnika ekranu (pole `aria-live`).
 function announce(text) {
   if (liveNode) liveNode.textContent = text;
 }
@@ -192,6 +198,7 @@ function fitLayout() {
   owlArea.style.setProperty("--owl-w", `${owlWidth}px`);
 }
 
+// Dymek Sówki obok jej głowy (zmienne --bubble-x / --bubble-y).
 function placeBubble() {
   const area = owlArea.getBoundingClientRect();
   const box = owlCanvas.getBoundingClientRect();
@@ -200,6 +207,7 @@ function placeBubble() {
   owlArea.style.setProperty("--bubble-y", `${Math.round(box.top - area.top + head.top + head.size * 0.2)}px`);
 }
 
+// Nowy układ: wysokość planszy, płótna planszy i Sówki, dymek, atlas w potrzebnej ostrości, ręka samouczka.
 function resize() {
   fitLayout();
   renderer.resize();
@@ -226,11 +234,12 @@ const menuLink = root.querySelector("[data-menu-link]");
 const mapButton = root.querySelector("[data-to-map]");
 const pauseButton = root.querySelector("[data-pause]");
 
+// Przełącza ekran „map” / „game”: widoczne części i przyciski w nagłówku.
 function showScreen(next) {
   screen = next;
   gameNode.hidden = next !== "game";
   mapScreen.hidden = next !== "map";
-  // W grze w lewym górnym rogu „Mapa” (powrót do poziomów), na mapie — „Menu” (menu główne SowieGry).
+  // W grze w lewym górnym rogu „Mapa” (powrót do poziomów), na mapie — „Menu” (powrót do Sowiej Dziupli, `../`).
   menuLink.hidden = next === "game";
   mapButton.hidden = next !== "game";
   // Pauza tylko w grze (na mapie nie ma czego wstrzymywać).
@@ -238,6 +247,7 @@ function showScreen(next) {
   if (next === "map") titleNode.textContent = "Sowie Trójki";
 }
 
+// Mapa poziomów z kartą trybu bez końca (w podglądzie wszystko otwarte).
 function showMap() {
   showScreen("map");
   previewNote.hidden = !PREVIEW;
@@ -259,6 +269,7 @@ function showMap() {
   });
 }
 
+// Lista celów poziomu słowami (karta startu).
 function goalsList(target) {
   const list = document.createElement("ul");
   list.className = "trojki-goal-list";
@@ -270,6 +281,7 @@ function goalsList(target) {
   return list;
 }
 
+// Karta startu poziomu: cele, liczba ruchów, zdobyte gwiazdki i „Graj”.
 function openStartCard(id) {
   const target = levelById(id);
   if (!target) return;
@@ -327,6 +339,8 @@ function runTitle() {
   return run.state.endless ? `Bez końca · etap ${run.state.stage}` : `Poziom ${level.id}`;
 }
 
+// Start poziomu z mapy: przebieg, karty „Nowość” (gdy niewidziane), Sówka zapowiada pierwszy cel, ręka na poziomach
+// 1–2.
 async function startLevel(id, { skipIntro = false } = {}) {
   // Wędrówka bez końca przerwana wyborem poziomu — wynik się liczy (rekord), zanim zacznie się poziom.
   if (mode === "endless") finishEndless({ quiet: true });
@@ -381,6 +395,7 @@ function stageIntro() {
   });
 }
 
+// Komunikat dla czytnika ekranu o etapie trybu bez końca: cele, ruchy, punkty.
 function announceStage() {
   announce(
     `Bez końca, etap ${run.state.stage}. ${level.goals.map(goalText).join(". ")}. Ruchy: ${run.state.moves}. Punkty: ${run.state.score}.`,
@@ -396,6 +411,7 @@ function noteEndlessBest() {
   save();
 }
 
+// Czekanie `ms` milisekund.
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Etap ukończony: radość Sówki, napis „Etap N ✓”, rekord na bieżąco, potem nowa plansza i dodatkowe ruchy. */
@@ -406,7 +422,7 @@ async function advanceStage() {
   locked = true;
   react({ type: "stage" });
   play("rekord", { volume: 0.6 });
-  showBanner(`Etap ${done} ✓ +${bonus} ${bonus === 1 ? "ruch" : bonus >= 2 && bonus <= 4 ? "ruchy" : "ruchów"}`);
+  showBanner(`Etap ${done} ✓ +${bonus} ${movesWord(bonus)}`);
   announce(`Etap ${done} ukończony! Dodatkowe ruchy: ${bonus}.`);
   await wait(testHold || reducedMotion() ? 300 : 1100);
   if (run !== current || current.state.phase !== "stage") return;
@@ -428,6 +444,8 @@ async function advanceStage() {
 
 // ---------- HUD ----------
 
+// Ikonka celu w pasku (płótno 56 × 56): kafelek rodzaju, jajko, dymek, telefon, skrzynia, karteczka albo gwiazdka
+// punktów.
 function goalIcon(goal) {
   const icon = document.createElement("canvas");
   icon.className = "trojki-goal-icon";
@@ -476,6 +494,7 @@ function goalIcon(goal) {
 }
 
 let goalsKey = "";
+// Pasek gry: ruchy (mało — wyróżnione), punkty, pasek gwiazdek, cele z licznikami, Radość Sówki i Sowia pomoc.
 function updateHud() {
   if (!run) return;
   const state = run.state;
@@ -529,12 +548,14 @@ function updateHud() {
 
 // ---------- Sówka ----------
 
+// Chowa dymek Sówki.
 function hideBubble() {
   bubbleNode.hidden = true;
   if (bubbleTimer) clearTimeout(bubbleTimer);
   bubbleTimer = null;
 }
 
+// Dymek Sówki z tekstem: wyskakuje i znika po 1,8 s.
 function showBubble(text) {
   if (!text) return;
   bubbleNode.textContent = text;
@@ -562,6 +583,7 @@ const OWL_SOUNDS = Object.freeze({
   chrr: ["hu-hu", { volume: 0.25, pitch: 0.6 }],
 });
 
+// Zdarzenie gry → reakcja Sówki: dźwięk, dymek, lot nad planszę.
 function react(event) {
   const command = director.handle(event, clock());
   if (!command) return null;
@@ -574,6 +596,7 @@ function react(event) {
   return command;
 }
 
+// Ruch gracza budzi śpiącą Sówkę (chichot) i zeruje licznik bezczynności.
 function wake() {
   idle = 0;
   if (sleeping) {
@@ -585,10 +608,12 @@ function wake() {
 
 // ---------- Ruchy ----------
 
+// Czy gracz może teraz ruszać: plansza w grze, bez animacji i bez otwartej pauzy.
 function canAct() {
   return Boolean(run) && screen === "game" && run.state.phase === "play" && !locked && !pause.isOpen();
 }
 
+// Dotyk gracza: pełna płynność na chwilę, pobudka Sówki, podpowiedź znika.
 function noteInteraction() {
   lastInteraction = performance.now();
   wake();
@@ -598,6 +623,7 @@ function noteInteraction() {
   }
 }
 
+// Ręka samouczka nad polami ruchu (współrzędne względem planszy).
 function placeHand(move) {
   const box = boardCanvas.getBoundingClientRect();
   const wrap = handNode.parentElement.getBoundingClientRect();
@@ -609,6 +635,7 @@ function placeHand(move) {
   });
 }
 
+// Podpowiedź ruchu (kołysanie kafelków), na życzenie z ręką samouczka.
 function showHint(withHand = false) {
   if (!run || run.state.phase !== "play") return;
   const move = run.hint();
@@ -621,11 +648,13 @@ function showHint(withHand = false) {
   }
 }
 
+// Chowa rękę samouczka.
 function hideHand() {
   handMove = null;
   showHand(handNode, null);
 }
 
+// Wynik ruchu: niedozwolony — cofnięcie i reakcja; dozwolony — dźwięki, combo, reakcje Sówki, animacja i HUD po niej.
 function handleResult(result, { source = "move" } = {}) {
   if (!result) return;
   if (!result.valid) {
@@ -672,6 +701,7 @@ function handleResult(result, { source = "move" } = {}) {
   updateHud();
 }
 
+// Napis combo nad planszą („Super! ×3”).
 function showCombo(count) {
   const word = comboWord(count);
   if (!word) return;
@@ -697,6 +727,7 @@ function showBanner(text) {
     });
 }
 
+// Po animacji ruchu: finał, przegrana, następny etap albo koniec ruchów w trybie bez końca.
 function afterAnimation() {
   if (!run) return;
   if (run.state.phase === "finale") startFinale();
@@ -705,6 +736,7 @@ function afterAnimation() {
   else if (run.state.phase === "out") showEndlessOut();
 }
 
+// Próba zamiany dwóch pól (przeciągnięcie albo dwa stuknięcia).
 function attemptSwap(a, b) {
   if (!canAct()) return;
   noteInteraction();
@@ -712,6 +744,7 @@ function attemptSwap(a, b) {
   handleResult(run.swap(a, b));
 }
 
+// Stuknięcie w pole: odpalenie mocy, zamiana z zaznaczonym sąsiadem albo zaznaczenie / odznaczenie.
 function tapCell(cell) {
   if (!canAct()) return;
   noteInteraction();
@@ -736,12 +769,14 @@ function tapCell(cell) {
   renderer.select(selected);
 }
 
+// Sowia pomoc przy pełnej Radości Sówki.
 function useHelp() {
   if (!canAct() || run.state.joy < JOY.max) return;
   noteInteraction();
   handleResult(run.help(), { source: "help" });
 }
 
+// Finał wygranej: muzyka finału, pozostałe ruchy jako Pióra, potem okno wygranej.
 function startFinale() {
   locked = true;
   react({ type: "finale" });
@@ -758,6 +793,7 @@ function startFinale() {
   updateHud();
 }
 
+// Wynik poziomu do zapisu (gwiazdki, rekord, statystyki), zapis i metryki Akademii.
 function finishRecord(won) {
   recordResult(progressState, level.id, {
     won,
@@ -770,6 +806,7 @@ function finishRecord(won) {
   reportProgress({ combo: run.state.stats.bestCombo });
 }
 
+// Okno wygranej: gwiazdki, punkty, „Mapa” i „Dalej” (następny poziom).
 function showWin() {
   finishRecord(true);
   const stars = run.state.stars;
@@ -819,6 +856,7 @@ function showWin() {
   });
 }
 
+// Czego zabrakło do pierwszego niezrobionego celu („Brakowało: 4 truskawek.”).
 function missingText() {
   const left = run.state.goals.filter((goal) => goal.done < goal.count);
   if (!left.length) return "";
@@ -827,6 +865,7 @@ function missingText() {
   return `Brakowało: ${goalText({ ...goal, count: rest }).replace(/^\S+\s/, "")}.`;
 }
 
+// Okno przegranej: czego zabrakło, „Mapa” i „Spróbuj jeszcze raz”.
 function showLose() {
   finishRecord(false);
   react({ type: "lose" });
@@ -862,13 +901,9 @@ function showLose() {
 
 // ---------- Tryb bez końca: koniec ruchów, zapas ruchów za Wypluffki, koniec wędrówki ----------
 
-const formatPl = (value) => new Intl.NumberFormat("pl-PL").format(Math.max(0, Math.floor(Number(value) || 0)));
-const movesWord = (count) => {
-  const units = count % 10;
-  const tens = count % 100;
-  if (count === 1) return "ruch";
-  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? "ruchy" : "ruchów";
-};
+// „1 ruch”, „3 ruchy”, „5 ruchów”.
+const MOVE_FORMS = Object.freeze(["ruch", "ruchy", "ruchów"]);
+const movesWord = (count) => plural(count, MOVE_FORMS);
 
 /**
  * Stan Sowiego Banku dla okna „Koniec ruchów”: portfel czytany dopiero teraz (gry na co dzień go nie potrzebują).
@@ -1071,6 +1106,7 @@ const sortKeys = (value) =>
             .map((key) => [key, sortKeys(value[key])]),
         )
       : value;
+// Klucz stanu do porównań (klucze posortowane, bez czasu zapisu) — zapis tylko po zmianie.
 const stateKey = (state) =>
   JSON.stringify(
     sortKeys({ ...state, savedAt: 0, tutorial: { ...state.tutorial, seen: [...(state.tutorial?.seen || [])].sort() } }),
@@ -1091,6 +1127,8 @@ function save({ force = false } = {}) {
   });
 }
 
+// Wczytanie zapisu z chmury, „Powtórz samouczki”, otwarcie nowych poziomów i łączenie z nowszym zapisem z innego
+// telefonu.
 async function loadProgress() {
   if (!SAVE_ENABLED || !cloud?.loadGameState) return;
   try {
@@ -1149,6 +1187,7 @@ function reportProgress({ combo = 0 } = {}) {
 
 // ---------- Gesty i klawiatura ----------
 
+// Położenie wskaźnika w pikselach CSS płótna planszy.
 function canvasPoint(event) {
   const box = boardCanvas.getBoundingClientRect();
   return { x: event.clientX - box.left, y: event.clientY - box.top };
@@ -1206,6 +1245,7 @@ boardCanvas.addEventListener("pointermove", (event) => {
   if (target >= 0) attemptSwap(from, target);
 });
 
+// Puszczenie palca bez przeciągnięcia — stuknięcie w pole.
 function endPress(event, cancelled) {
   if (!press || press.id !== event.pointerId) return;
   const cell = press.cell;
@@ -1319,6 +1359,8 @@ document.addEventListener("visibilitychange", () => {
 
 // ---------- Pętla ----------
 
+// Czy coś się dzieje (dotyk, animacja, reakcja Sówki, podpowiedź, ręka) — wtedy pełna płynność, w spoczynku 30
+// klatek/s.
 function busy() {
   return (
     Boolean(press) ||
@@ -1334,6 +1376,8 @@ function busy() {
 let lastRaf = 0;
 let lastFrame = 0;
 
+// Klatka pętli: limit klatek, animacja i rysowanie planszy i Sówki, podpowiedź po 5 s (Tryb Przytulny — 3 s), sen Sówki
+// po 40 s.
 function frame(time) {
   requestAnimationFrame(frame);
   const rafDelta = lastRaf ? (time - lastRaf) / 1000 : 0;
@@ -1400,6 +1444,7 @@ pauseButton.innerHTML = ICONS.pause;
 
 // ---------- Haki testowe ----------
 
+// Testy: dokończenie wszystkich animacji od razu.
 function settle() {
   for (let round = 0; round < 30 && (renderer.busy() || locked); round += 1) {
     renderer.skip();

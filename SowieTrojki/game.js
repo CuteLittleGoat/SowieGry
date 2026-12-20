@@ -149,6 +149,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null, 
     },
   };
 
+  // Wskazówki celów (dla Pisklęcia i pomocy), postęp celów 0–1 i czy wszystkie cele są zrobione.
   const hints = () => goalHints(state.goals);
   const progress = () =>
     state.goals.reduce((sum, goal) => sum + Math.min(1, goal.done / goal.count), 0) / Math.max(1, state.goals.length);
@@ -251,6 +252,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null, 
     return events;
   }
 
+  // Wynik ruchu gracza: niedozwolony — zdarzenie „invalid”; dozwolony — ruch mniej, punkty i cele, koniec poziomu.
   function playerAction(result) {
     if (!result.valid) {
       state.stats.invalid += 1;
@@ -289,6 +291,7 @@ export function createLevelRun(level, { attempt = 1, cozy = false, seed = null, 
     state,
     hints,
     progress,
+    // Ruch gracza: zamiana dwóch pól albo stuknięcie w moc (tylko w trakcie gry).
     swap(a, b) {
       if (state.phase !== "play") return { valid: false, steps: [], events: [] };
       return playerAction(trySwap(board, a, b, { goals: hints() }));

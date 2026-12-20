@@ -9,6 +9,7 @@ import { OWL_ANCHOR, OWL_POSES, OWL_SIZE, drawOwl, owlLayers } from "../shared/w
 import { SPRITES } from "../shared/world/catalog.js";
 import { KIND_INFO } from "./config.js";
 
+// Wpisy katalogu atlasu: kwadratowy obrazek gry (środek jako kotwica) i Sówka w pozie ze wspólnej sowy.
 const square = (svg, size = 1) => ({ box: [128, 128], size: [size, size], anchor: [0.5, 0.5], layers: [{ svg }] });
 const owlPose = (pose) => ({
   box: [128, 128],
@@ -126,6 +127,7 @@ const ICON_WIDTH = Object.freeze({ lisc: 0.6, zloty: 0.6, humbak: 0.78, kozka: 0
 export function createTilePainter({ atlas }) {
   const cache = new Map();
 
+  // Gotowy obrazek z pamięci albo nowy (rysowany raz przez `paint`); zapamiętywany dopiero przy wczytanym atlasie.
   function sprite(key, size, ratio, paint) {
     const full = `${key}|${size}|${ratio}`;
     let canvas = cache.get(full);
@@ -143,6 +145,7 @@ export function createTilePainter({ atlas }) {
     return canvas;
   }
 
+  // Tło kafelka: cień, kształt rodzaju z gradientem koloru, kontur i biały błysk w lewym górnym rogu.
   function background(context, size, shape, color) {
     const r = size * 0.43;
     const cx = size / 2;
@@ -174,6 +177,7 @@ export function createTilePainter({ atlas }) {
     context.restore();
   }
 
+  // Jasna bańka mocy ze złotą obwódką (Tęczowy liść — z tęczową) i iskierką.
   function bubble(context, size, rainbow) {
     const cx = size / 2;
     const cy = size / 2;
@@ -218,6 +222,7 @@ export function createTilePainter({ atlas }) {
     sparkle(context, cx + r * 0.62, cy - r * 0.62, size * 0.09);
   }
 
+  // Czteroramienna biała iskierka ze złotym konturem.
   function sparkle(context, x, y, r) {
     context.save();
     context.fillStyle = "#ffffff";
@@ -234,6 +239,7 @@ export function createTilePainter({ atlas }) {
     context.restore();
   }
 
+  // Kółko z liczbą warstw przeszkody w prawym dolnym rogu pola.
   function badge(context, size, value) {
     const r = size * 0.15;
     const x = size - r - size * 0.04;

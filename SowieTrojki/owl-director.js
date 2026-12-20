@@ -137,6 +137,7 @@ export function createOwlDirector({ quips = () => true, reducedMotion = () => fa
   let invalidCount = 0;
   let last = null;
 
+  // Dymek Sówki: losowy tekst inny niż poprzedni, najwyżej co 2 s i tylko z włączonymi „Komentarzami sowy” (ustawienia).
   function pickBubble(options, time) {
     if (!quips() || !options.length || time - lastBubbleAt < 2) return null;
     const pool = options.length > 1 ? options.filter((text) => text !== lastBubble) : options;
@@ -148,6 +149,7 @@ export function createOwlDirector({ quips = () => true, reducedMotion = () => fa
     return text;
   }
 
+  // Polecenie dla Sówki z opisu reakcji: przy ograniczonym ruchu bez salta, lotu i konfetti; „hu” najwyżej co 1,5 s.
   function command(base, time, extra = {}) {
     let reaction = base.reaction;
     let effects = base.effects || null;
@@ -184,6 +186,7 @@ export function createOwlDirector({ quips = () => true, reducedMotion = () => fa
   }
 
   return {
+    // Zdarzenie gry (ruch, pomoc, wygrana, przegrana…) → polecenie dla Sówki albo null.
     handle(event, time) {
       switch (event.type) {
         case "move":

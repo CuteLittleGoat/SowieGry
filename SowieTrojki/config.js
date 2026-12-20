@@ -7,7 +7,6 @@ export const GAME_ID = "trojki";
 export const SAVE_VERSION = 1;
 // Plansza ma zawsze 8 kolumn; rzędów 8 albo 9 (zależnie od poziomu).
 export const COLS = 8;
-export const MAX_ROWS = 9;
 
 // Sześć rodzajów kafelków — każdy z innym kształtem i kolorem tła (Analiza 5, rozdz. 5.1).
 export const KINDS = Object.freeze(["lisc", "zloty", "humbak", "kozka", "truskawka", "storczyk"]);
@@ -115,6 +114,7 @@ export const GIFT = Object.freeze({ moves: 3, share: 0.75, cozyMoves: 5 });
 
 // Teksty combo nad planszą (rozdz. 6.3): ×2 … ×6+.
 export const COMBO_WORDS = Object.freeze(["", "", "Ładnie!", "Super!", "Ekstra!", "Sowiście!", "Hu-hu-hura!"]);
+// Napis combo dla liczby fal (od 6 — ostatni).
 export const comboWord = (count) => COMBO_WORDS[Math.min(COMBO_WORDS.length - 1, count)] || "";
 
 /** Polska liczba mnoga: 1 → forms[0], 2–4 (bez 12–14) → forms[1], inaczej forms[2]. */
@@ -127,7 +127,8 @@ export function plural(count, forms) {
   return forms[2];
 }
 
-const formatPl = (value) => new Intl.NumberFormat("pl-PL").format(Math.floor(Number(value) || 0));
+// Liczba całkowita ≥ 0 po polsku (odstęp tysięcy od 10 000: „12 500”) — cele, mapa, okna trybu bez końca.
+export const formatPl = (value) => new Intl.NumberFormat("pl-PL").format(Math.max(0, Math.floor(Number(value) || 0)));
 
 /** Opis celu słowami: „Zbierz 20 truskawek”, „Zerwij 6 karteczek Pracu”, „Zdobądź 1 500 punktów”. */
 export function goalText(goal) {

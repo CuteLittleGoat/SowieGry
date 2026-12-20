@@ -44,6 +44,7 @@ export function createOwlView({
   const bits = [];
   const stats = { frames: 0, reaction: "idle" };
 
+  // Dopasowuje płótno Sówki do rozmiaru na ekranie i ostrości z `getDpr()`.
   function resize() {
     const box = canvas.getBoundingClientRect();
     const ratio = getDpr();
@@ -61,6 +62,7 @@ export function createOwlView({
     };
   }
 
+  // Cząsteczki reakcji (listki, iskierki, serduszka, gwiazdki, konfetti, krople) — liczba razy skala cząsteczek.
   function burst(kind) {
     if (!kind) return;
     const count = Math.round(
@@ -101,6 +103,7 @@ export function createOwlView({
     );
   }
 
+  // Klatka Sówki: mruganie, ruch reakcji (oddech, podskok, skrzydła, salto, lot…), sowa z atlasu i cząsteczki.
   function draw(dt, reaction, time) {
     if (!size.width) resize();
     stats.frames += 1;

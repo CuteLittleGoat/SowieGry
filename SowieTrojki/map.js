@@ -3,11 +3,11 @@
 // ułożonych w zygzak, przy każdym gwiazdki; bieżący poziom pulsuje. Zablokowane poziomy mają kłódkę (w podglądzie
 // wszystkie są otwarte). Na górze karta trybu bez końca (rekord, etap; kłódka do wygrania poziomu 15).
 import { ICONS } from "../shared/ui/icons.js";
+import { formatPl } from "./config.js";
 import { CHAPTERS, LEVELS } from "./levels.js";
 
+// Gwiazdki poziomu jako znaki (★ zdobyta, ☆ brak).
 const STARS = (count) => [0, 1, 2].map((index) => (index < count ? "★" : "☆")).join("");
-
-const formatPl = (value) => new Intl.NumberFormat("pl-PL").format(Math.max(0, Math.floor(Number(value) || 0)));
 
 /**
  * Karta trybu bez końca: `endless` — { open, unlockLevel, best, bestStage, onStart }. Otwarta — przycisk „Graj”

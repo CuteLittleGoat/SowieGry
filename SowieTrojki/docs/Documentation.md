@@ -108,7 +108,7 @@ Kolory: tokeny Sowiego Świata (`COLORS` w `shared/world/tokens.js`, w CSS zmien
 
 ## Model planszy
 
-- Plansza ma zawsze **8 kolumn** (`COLS`) i **8 albo 9 rzędów** (`MAX_ROWS = 9`). Pole o indeksie
+- Plansza ma zawsze **8 kolumn** (`COLS`) i **8 albo 9 rzędów** (tyle, ile wierszy ma opis planszy poziomu). Pole o indeksie
   `rząd × 8 + kolumna`, rząd 0 u góry.
 - Pole: `{ hole, nest, spawner, item, block }` — `hole` dziura (nic tu nie ma), `nest` gniazdo (tylko dolny rząd),
   `spawner` wylot nowych kafelków, `item` przedmiot albo `null`, `block` przeszkoda `{ type, layers }` albo `null`
@@ -126,7 +126,7 @@ Kolory: tokeny Sowiego Świata (`COLORS` w `shared/world/tokens.js`, w CSS zmien
 
 ## `config.js` — stałe gry
 
-- `GAME_ID = "trojki"`, `SAVE_VERSION = 1`, `COLS = 8`, `MAX_ROWS = 9`.
+- `GAME_ID = "trojki"`, `SAVE_VERSION = 1`, `COLS = 8` (rzędów nie ogranicza żadna stała — wynikają z planszy poziomu).
 - `KINDS = ["lisc", "zloty", "humbak", "kozka", "truskawka", "storczyk"]` (kolejność = cyfry `1`–`6` w planszach
   i w `setLayout`). `KIND_INFO` — nazwa, trzy formy do celów (biernik l.p., l.mn. 2–4, dopełniacz 5+), kształt
   tła, kolor tła, obrazek z atlasu:
@@ -155,6 +155,8 @@ Kolory: tokeny Sowiego Świata (`COLORS` w `shared/world/tokens.js`, w CSS zmien
 - `COMBO_WORDS = ["", "", "Ładnie!", "Super!", "Ekstra!", "Sowiście!", "Hu-hu-hura!"]`; `comboWord(n)` — słowo dla
   combo n (6 i więcej → „Hu-hu-hura!”).
 - `plural(n, forms)` — `forms[0]` dla 1, `forms[1]` dla końcówek 2–4 (bez 12–14), inaczej `forms[2]`.
+- `formatPl(value)` — liczba całkowita ≥ 0 przez `Intl.NumberFormat("pl-PL")` (odstęp tysięcy od 10 000, np. „12 500”);
+  jedna dla całej gry (cele, mapa, okna trybu bez końca w `main.js`).
 - `goalText(goal)`: `score` → „Zdobądź 5 000 punktów” (`Intl.NumberFormat("pl-PL")`), `collect` → „Zbierz 25
   truskawek”, `eggs` → „Sprowadź 2 jajka do gniazda”, `notes`/`crates`/`phones` → „Zerwij 6 karteczek Pracu”,
   „Rozbij 8 skrzyń Amic”, „Wyłącz 2 telefony Pracu”, `fogs` → „Rozwiej 10 dymków Pracu” (`FOG_FORMS`).
@@ -757,6 +759,7 @@ Czysta logika: zdarzenie gry → polecenie `{ reaction, level, duration, priorit
   raz na 2 s i nie ten sam dwa razy z rzędu; bez komentarzy (`quips()` fałsz) — bez dymków; ciche „hu” najwyżej co
   1,5 s; „Hm?” przy 1., 4., 7.… złej zamianie; przy ograniczeniu ruchu salto i lot → `wings`, konfetti →
   `sparkles`; zdarzenie `win` nic nie robi (finał ma własną reakcję), `won` → `win`/`winThree`.
+- Tworzenie: `createOwlDirector({ quips = () => true, reducedMotion = () => false, random = Math.random })`.
 - API: `handle(zdarzenie, czas)`, `current(czas)` (trwająca reakcja albo `null`), `stop()`, `last()`.
 
 ## `owl-view.js` — Sówka na gałęzi
@@ -843,8 +846,8 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
   dostaje Sówka; kolumna Sówki `--owl-w` = `max(96, min(0,8 × wysokość pola Sówki, 0,5 × jego szerokość))` px;
   dymek obok głowy (`--bubble-x` = prawa krawędź głowy + 10 px, `--bubble-y` = czubek głowy + 20% rozmiaru).
   Atlas dociągany do ostrości `max(64, 0,8 × pole, wysokość Sówki / 1,2) × ostrość`, potem `clearCaches`.
-- **Ekrany:** `showScreen("map" | "game")` — w grze w nagłówku „Mapa” i pauza, na mapie „Menu” (link do menu
-  SowieGry) bez pauzy; `showMap()` — `renderMap` (bieżący = `unlocked`, w podglądzie wszystkie otwarte; karta
+- **Ekrany:** `showScreen("map" | "game")` — w grze w nagłówku „Mapa” i pauza, na mapie „Menu” (link `../` do Sowiej
+  Dziupli) bez pauzy; `showMap()` — `renderMap` (bieżący = `unlocked`, w podglądzie wszystkie otwarte; karta
   „Bez końca” z `endless: { open: PREVIEW || endlessOpen(stan), unlockLevel: 15, best, bestStage, onStart }`);
   `openStartCard(id)` — okno „Poziom N”: lista celów, „Ruchy: N”, gwiazdki, „Graj”; `startLevel(id, { skipIntro })`
   — podejście +1, `createLevelRun` z ziarnem podejścia i `cozy: () => settings().cozy`, układ, obraz planszy, HUD,
@@ -858,7 +861,7 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
   „Nowość” przeszkód etapu (`stageIntro` — tylko niewidziane, zapis w `tutorial.seen`), reakcja `start` z dymkiem
   „Wędrujemy bez końca!”, komunikat `announceStage` („Bez końca, etap N. cele. Ruchy: … Punkty: …”).
   `advanceStage()` (po animacji, faza `stage`): blokada, reakcja `stage`, dźwięk „rekord”, napis `showBanner("Etap N
-✓ +B ruchów")` (odmiana: ruch / ruchy / ruchów), komunikat; po 1,1 s (300 ms przy ograniczeniu ruchu albo w testach
+✓ +B ruchów")` (odmiana `movesWord` = `plural(B, ["ruch", "ruchy", "ruchów"])`), komunikat; po 1,1 s (300 ms przy ograniczeniu ruchu albo w testach
   z `hold`) `nextStage()`, `level = run.level`, `noteEndlessBest()` (rekord i najdalszy etap od razu w zapisie —
   `save()`), nowy obraz planszy, cele HUD od nowa (`goalsKey = ""`), tytuł, `resize`, karty „Nowość”, odblokowanie.
   Każdy krok sprawdza, czy przebieg jest ten sam (gracz mógł wyjść na mapę).

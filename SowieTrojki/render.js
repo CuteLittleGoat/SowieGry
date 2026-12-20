@@ -25,6 +25,7 @@ export const TIMING = Object.freeze({
 });
 const BURST = new Set(["clear", "create", "fire", "damage", "tape", "fog"]);
 
+// Wygładzanie ruchu (wyhamowanie, przyspieszanie) i przejście liniowe od `a` do `b`.
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const easeIn = (t) => t * t;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -69,11 +70,13 @@ export function createBoardRenderer({
 
   // ---------- Obraz planszy ----------
 
+  // Kolumna i rząd pola (w polach planszy).
   const cellX = (cell) => cell % cols;
   const cellY = (cell) => Math.floor(cell / cols);
   // Pole „nad planszą” dla nowych kafelków: drogi z board.js zaczynają się od −(kolumna + 1).
   const pointOf = (cell) => (cell < 0 ? { x: -cell - 1, y: -1 } : { x: cellX(cell), y: cellY(cell) });
 
+  // Obraz kafelka z przedmiotu logiki: rodzaj, moc, jajko, taśma, mgła, położenie i stan animacji.
   function tileFrom(item, cell) {
     const point = pointOf(cell);
     return {
@@ -94,6 +97,7 @@ export function createBoardRenderer({
     };
   }
 
+  // Kafelek stojący teraz na polu (bez znikających).
   function tileAt(cell) {
     for (const tile of tiles.values()) if (tile.cell === cell && !tile.leaving) return tile;
     return null;
@@ -135,6 +139,8 @@ export function createBoardRenderer({
 
   // ---------- Rozmiar i tło ----------
 
+  // Dopasowuje płótno do ekranu: rozmiar pola, plansza na środku w poziomie, blisko górnej krawędzi; czyści pamięć
+  // obrazków.
   function resize() {
     const box = canvas.getBoundingClientRect();
     const ratio = getDpr();
@@ -179,6 +185,8 @@ export function createBoardRenderer({
     return key;
   }
 
+  // Warstwa tła planszy (rysowana od nowa tylko przy zmianie rozmiaru, dziur albo atlasu): ramka z cieniem, pola w
+  // szachownicę, gniazda.
   function backgroundLayer() {
     const key = `${size.width}x${size.height}@${size.ratio}|${rows}|${holes.join("")}|${atlas.ready()}`;
     if (layer.key === key && layer.canvas) return layer.canvas;
@@ -234,10 +242,12 @@ export function createBoardRenderer({
 
   // ---------- Fazy animacji ----------
 
+  // Faza animacji: czas trwania i trzy kroki — początek, postęp 0–1, koniec.
   function phase(duration, { start = () => {}, update = () => {}, end = () => {} } = {}) {
     return { duration, start, update, end };
   }
 
+  // Zamiana dwóch kafelków miejscami (także cofnięcie niedozwolonej zamiany).
   function swapPhase(a, b) {
     let first = null;
     let second = null;
@@ -258,6 +268,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Kafelek drży — nie da się go przesunąć (taśma albo przeszkoda obok).
   function shakePhase(cell) {
     let tile = null;
     return phase(0.18, {
@@ -273,6 +284,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Cząstki z pola: liczba razy skala cząsteczek (przy ograniczonym ruchu 40%), łącznie najwyżej 160 × skala.
   function addParticles(cell, color, count) {
     const scaled = Math.max(1, Math.round(count * particleScale() * (reducedMotion() ? 0.4 : 1)));
     const limit = Math.round(160 * Math.max(0.25, particleScale()));
@@ -294,12 +306,14 @@ export function createBoardRenderer({
     if (particles.length > limit) particles.splice(0, particles.length - limit);
   }
 
+  // Napis nad polem (np. punkty, combo); najwyżej 10 naraz.
   function popup(text, cell, color = COLORS.bialy, scale = 1) {
     const { x, y } = pointOf(cell);
     popups.push({ text, x: x + 0.5, y: y + 0.3, color, scale, age: 0, life: 0.9 });
     if (popups.length > 10) popups.shift();
   }
 
+  // Jedna fala: kafelki pękają, moce odpalają, przeszkody tracą warstwę, schodzi taśma i mgła, rosną nowe moce.
   function burstPhase(group) {
     const fires = group.filter((step) => step.type === "fire");
     const duration = fires.length ? TIMING.fire : TIMING.burst;
@@ -371,6 +385,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Spadanie kafelków po drogach z board.js (pole po polu, z przyspieszeniem); przy lądowaniu spłaszczenie.
   function fallPhase(step) {
     const moving = step.moves.map((move) => ({ ...move, steps: Math.max(1, move.path.length - 1) }));
     const longest = Math.max(1, ...moving.map((move) => move.steps));
@@ -413,6 +428,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Wyklucie jajek w gniazdach: cząstki i lecące pisklę.
   function hatchPhase(group) {
     return phase(TIMING.hatch, {
       start() {
@@ -426,6 +442,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Telefon Pracu dzwoni i dokleja karteczkę na sąsiednim polu.
   function phonePhase(step) {
     return phase(TIMING.phone, {
       start() {
@@ -440,6 +457,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Mieszanie planszy: kafelki przelatują łukiem na nowe miejsca.
   function shufflePhase(step) {
     let tracked = [];
     return phase(TIMING.shuffle, {
@@ -469,6 +487,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Finał poziomu: przy każdym pozostałym ruchu (zamienianym na Pióro) humbak przelatuje łukiem nad planszą.
   function finalePhase() {
     return phase(TIMING.finale, {
       start() {
@@ -477,6 +496,7 @@ export function createBoardRenderer({
     });
   }
 
+  // Połączenie dwóch mocy: poświata w miejscu zamiany, potem obie moce znikają.
   function comboPhase(step) {
     return phase(TIMING.combo, {
       start() {
@@ -551,6 +571,7 @@ export function createBoardRenderer({
     );
   }
 
+  // Przesuwa kolejkę faz o czas klatki (kilka krótkich faz może się zakończyć w jednej klatce).
   function advance(dt) {
     let left = dt;
     for (let guard = 0; guard < 20000 && left >= 0; guard += 1) {
@@ -577,6 +598,8 @@ export function createBoardRenderer({
 
   // ---------- Rysowanie ----------
 
+  // Rysuje kafelek z gotowego obrazka: przeciąganie, kołysanie podpowiedzi, pulsowanie zaznaczenia i mocy,
+  // spłaszczenie, taśma.
   function drawTile(tile) {
     const { cell, x0, y0, ratio } = size;
     let image;
@@ -615,6 +638,8 @@ export function createBoardRenderer({
     if (tile.tape) context.drawImage(painter.tape(cell, ratio), x, y, cell, cell);
   }
 
+  // Efekty mocy i zdarzeń: linie Pióra, wybuch Bąbla, promienie Tęczowego liścia, lot Pisklęcia, pisklę, dzwonek,
+  // humbak, poświata.
   function drawEffects(dt) {
     const { cell, x0, y0 } = size;
     const px = (value) => x0 + value * cell;
@@ -739,6 +764,7 @@ export function createBoardRenderer({
     }
   }
 
+  // Cząstki (bledną z wiekiem) i unoszące się napisy z konturem.
   function drawParticles(dt) {
     const { cell, x0, y0 } = size;
     for (let index = particles.length - 1; index >= 0; index -= 1) {
@@ -797,6 +823,7 @@ export function createBoardRenderer({
     animating: () =>
       Boolean(current) || phases.length > 0 || effects.length > 0 || particles.length > 0 || popups.length > 0,
     popup,
+    // Krok animacji: czas, kolejka faz, spłaszczenie i wzrost kafelków.
     update(dt) {
       time += dt;
       advance(dt);
@@ -808,6 +835,7 @@ export function createBoardRenderer({
         }
       }
     },
+    // Klatka planszy (tylko gdy coś się zmienia): tło, przeszkody, zaznaczenie, kafelki, efekty i cząstki.
     draw(dt = 0) {
       if (!size.width) resize();
       // Ruch na planszy w tej klatce? Po ostatniej klatce ruchu — jeszcze jedna (stan końcowy), potem cisza.
@@ -854,6 +882,7 @@ export function createBoardRenderer({
       drawEffects(dt);
       drawParticles(dt);
     },
+    // Pole pod punktem (piksele CSS) albo −1 poza planszą.
     cellAt(x, y) {
       const { cell, x0, y0 } = size;
       const col = Math.floor((x - x0) / cell);
@@ -867,6 +896,7 @@ export function createBoardRenderer({
     }),
     cellSize: () => size.cell,
     size: () => ({ ...size }),
+    // Zaznaczenie, podpowiedź i przeciąganie kafelka — zmiana wymusza nową klatkę.
     select(index) {
       if (selected !== index) dirty = true;
       selected = index;
@@ -884,6 +914,7 @@ export function createBoardRenderer({
       dirty = true;
     },
     stats: () => ({ ...stats, tiles: tiles.size, sprites: painter.count(), particles: particles.length }),
+    // Czyści obrazki kafelków i warstwę tła (np. po zmianie atlasu).
     clearCaches() {
       painter.clear();
       layer.key = "";

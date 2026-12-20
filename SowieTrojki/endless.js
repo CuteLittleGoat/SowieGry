@@ -58,6 +58,7 @@ const HOLES = Object.freeze([
   { from: 10, cells: { 3: [3], 5: [3] } },
 ]);
 
+// Wartość w granicach [min, max].
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 // „Zbierz” rośnie z etapem: 18 na start, +3 na etap, najwyżej 70.
 const collectCount = (stage) => clamp(15 + stage * 3, 18, 70);

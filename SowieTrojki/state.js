@@ -6,9 +6,11 @@
 // gdy był ostatni, ma `unlocked: 45` — po aktualizacji dostaje otwarty poziom 46; nic się nie cofa).
 import { SAVE_VERSION, SPECIALS } from "./config.js";
 
+// Liczba całkowita ≥ 0 z dowolnej wartości i sprawdzenie, czy wartość to zwykły obiekt.
 const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
+// Stan nowego gracza: poziom 1 otwarty, puste wyniki i statystyki, samouczek do zrobienia, tryb bez końca od zera.
 export function defaultState() {
   return {
     version: SAVE_VERSION,
@@ -38,11 +40,13 @@ function defaultEndless() {
 
 const ENDLESS_KEYS = Object.freeze(["best", "bestStage", "runs", "stages", "bought"]);
 
+// Liczniki trybu bez końca jako liczby ≥ 0 (pozostałe pola zostają).
 function normalizeEndless(input) {
   const value = isObject(input) ? input : {};
   return { ...value, ...Object.fromEntries(ENDLESS_KEYS.map((key) => [key, count(value[key])])) };
 }
 
+// Wynik poziomu: gwiazdki 0–3, rekord, wygrane i podejścia jako liczby ≥ 0 (pozostałe pola zostają).
 function normalizeLevel(entry) {
   const value = isObject(entry) ? entry : {};
   return {

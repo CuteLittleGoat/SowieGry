@@ -1714,7 +1714,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ✅ 2026-12-20 |
 | A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ✅ 2026-12-20 |
 | A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ✅ 2026-12-20 |
-| A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ⏳            |
+| A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ⏳            |
 | A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ⏳            |
 | A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ⏳            |
@@ -1796,6 +1796,18 @@ Wyniki części:
   jest w `docs/Documentation.md`. README obu gier poprawione jak w A1e: gry otwiera się z Sowiej Dziupli (tablica
   korkowa, **Graj**), **Menu** w grze wraca do Dziupli, a Ustawienia, Rekordy i zakładka **Sowa** są w dawnym menu
   z zakładkami (w Dziupli przycisk **Więcej**).
+- **A1g (2026-12-20):** Sowie Trójki — komentarz na początku `index.html` (identyfikator, 90 poziomów w sześciu
+  rozdziałach, kolejność skryptów) i ok. 110 komentarzy przy funkcjach (plansza i dopasowania, moce, grawitacja
+  i jajka, rysowanie kafelków, fazy animacji, Sówka i jej reakcje, mapa, stan zapisu, tryb bez końca, HUD, ruchy,
+  okna wygranej i przegranej, pętla). Bez komentarza zostały tylko kroki faz animacji (`start` / `update` / `end`)
+  i metody obrazków kafelków opisane w komentarzu nad `createTilePainter`. Nieaktualne komentarze poprawione: „Menu”
+  na mapie wraca do Sowiej Dziupli (nie do „menu głównego”). Martwy kod: stała `MAX_ROWS` (nikt jej nie czytał;
+  liczbę rzędów sprawdza `validateLevel`). Powtórzenia usunięte: `formatPl` była w trzech plikach — teraz jedna
+  w `config.js`; odmiana „ruch / ruchy / ruchów” była napisana dwa razy obok gotowej `plural` — teraz `movesWord`
+  korzysta z `plural` (te same wyniki, sprawdzone dla 0–1000). Eksporty używane tylko we własnym pliku (`BLOCKS`,
+  `BLOCK_INFO`, `GOAL_VERBS`, `EGG_FORMS`, `FOG_FORMS`, `COMBO_WORDS`, `goalHints`, `TIMING`, `shapePath`) zostają —
+  są opisane w dokumentacji. Dokumentacja: dopisane `formatPl` i `createOwlDirector`, link „Menu” do Dziupli. README:
+  grę otwiera się z Sowiej Dziupli, **Menu** na mapie wraca do Dziupli, „Komentarze sowy” są w dawnym menu.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1825,6 +1837,10 @@ Wyniki części:
   w samouczku. Znaki ✓ ✕ ★ ⤢ ⤡ to zwykłe znaki pisma (nie emoji). Rekomendacja: przy 6.12 — rysowane ikonki
   (pomieszczenia, towary Kramu, portfel, Basen), a w Ogrodach małe ikonki przy przyciskach zdarzeń i przy cenie
   w nasionach; to największa część zadania 6.12.
+- (A1g) Emoji w Sowich Trójkach: 📶 w dwóch tekstach „Sowi Bank jest offline” (okno końca ruchów i okno końca
+  wędrówki) i 🎉 przy „Nowy rekord!” trybu bez końca (`SowieTrojki/main.js`). Serduszka ♥ rysowane na płótnie przy
+  Sówce i pisklęciu oraz gwiazdki ★ / ☆ to znaki pisma. Rekomendacja: przy 6.12 — 📶 i 🎉 usunąć z tekstu (napis
+  wystarczy) albo zastąpić małą rysowaną ikonką.
 
 **Poprawione błędy (osobne commity z testem):**
 

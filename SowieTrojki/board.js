@@ -35,10 +35,12 @@ export const BOARD_CHARS = Object.freeze({
   W: { spawner: true },
 });
 
+// Indeks pola z rzędu i kolumny (rząd 0 u góry) oraz odwrotnie: rząd i kolumna z indeksu.
 export const index = (board, row, col) => row * board.cols + col;
 export const rowOf = (board, cell) => Math.floor(cell / board.cols);
 export const colOf = (board, cell) => cell % board.cols;
 
+// Nowy przedmiot na polu (kafelek, moc albo jajko) z kolejnym numerem `id` — po nim animacje śledzą przedmiot.
 function makeItem(board, fields) {
   board.nextId += 1;
   return { id: board.nextId, kind: null, special: null, dir: null, egg: false, tape: 0, fog: 0, ...fields };
@@ -111,6 +113,7 @@ function safeKind(board, cell, kinds) {
   return board.rng.pick(allowed.length ? allowed : kinds);
 }
 
+// Pierwsze wypełnienie planszy: jajka, ustalone kafelki i losowe bez gotowych ułożeń; do 200 prób, aż jest ruch.
 function fillStart(board) {
   for (let attempt = 0; attempt < 200; attempt += 1) {
     board.cells.forEach((cell, at) => {
@@ -185,9 +188,11 @@ export function setLayout(board, rows) {
 
 // ---------- Zapytania ----------
 
+// Zwykły kafelek do układania (ma rodzaj, nie jest mocą ani jajkiem).
 const isTile = (item) => Boolean(item && item.kind && !item.special && !item.egg);
 // Przedmiot, który spada (kafelek bez taśmy, moc, jajko).
 const falls = (item) => Boolean(item && !item.tape);
+// Pole, na którym może leżeć przedmiot (bez dziury i bez przeszkody).
 const fillable = (cell) => !cell.hole && !cell.block;
 
 /** Czy pole można przesunąć (zamiana): przedmiot bez taśmy, bez przeszkody. */
@@ -196,6 +201,7 @@ export function swappable(board, cell) {
   return Boolean(target && !target.hole && !target.block && target.item && !target.item.tape);
 }
 
+// Sąsiedzi pola: góra, dół, lewo, prawo (w granicach planszy).
 export function neighbors(board, cell) {
   const row = rowOf(board, cell);
   const col = colOf(board, cell);
@@ -207,6 +213,7 @@ export function neighbors(board, cell) {
   return list;
 }
 
+// Czy dwa pola sąsiadują bokiem (w tym samym rzędzie albo jedno nad drugim).
 export const adjacent = (board, a, b) =>
   (Math.abs(a - b) === 1 && rowOf(board, a) === rowOf(board, b)) || Math.abs(a - b) === board.cols;
 
@@ -227,6 +234,7 @@ export function mostCommonKind(board) {
 
 // ---------- Dopasowania ----------
 
+// Odcinki co najmniej 3 kafelków tego samego rodzaju w rzędach (`h`) i kolumnach (`v`).
 function runsOf(board) {
   const runs = [];
   const kindAt = (row, col) => {
@@ -258,6 +266,7 @@ function runsOf(board) {
   return runs;
 }
 
+// Kwadraty 2 × 2 z kafelków tego samego rodzaju (z nich powstaje Pisklę).
 function squaresOf(board) {
   const squares = [];
   for (let row = 0; row < board.rows - 1; row += 1) {
@@ -273,6 +282,7 @@ function squaresOf(board) {
   return squares;
 }
 
+// Liczby od `from` do `to - 1`.
 const range = (from, to) => Array.from({ length: to - from }, (_, offset) => from + offset);
 
 /**
@@ -378,6 +388,7 @@ export function listMoves(board) {
   return moves;
 }
 
+// Zamienia przedmioty dwóch pól (bez sprawdzania).
 function swapItems(board, a, b) {
   const first = board.cells[a].item;
   board.cells[a].item = board.cells[b].item;
@@ -438,6 +449,7 @@ export function dropPowers(board, fires, { goals = null, scoreAsPower = true } =
   return resolve(board, { steps: [], fires, moved: [], goals, scoreAsPower });
 }
 
+// Puste statystyki ruchu: fale i combo, zebrane kafelki, moce, warstwy przeszkód, jajka, taśmy, mgła, punkty.
 function emptyStats() {
   return {
     waves: 0,
@@ -694,6 +706,7 @@ function fireAt(board, fire, goals, stats, steps, wave) {
   return chained;
 }
 
+// Zdejmuje jedną warstwę przeszkody (+50 pkt); cysternę Amic rusza tylko moc; bez warstw przeszkoda znika.
 function damageBlock(board, at, stats, steps, wave, byPower) {
   const cell = board.cells[at];
   const block = cell.block;
@@ -854,6 +867,7 @@ export function applyGravity(board) {
   return { moves: [...paths.values()] };
 }
 
+// Spadanie aż do skutku (do 10 rund): jajko w gnieździe wykluwa się (+500 pkt) i robi miejsce kolejnym kafelkom.
 function gravityAndEggs(board, stats, steps, wave) {
   for (let round = 0; round < 10; round += 1) {
     const fall = applyGravity(board);

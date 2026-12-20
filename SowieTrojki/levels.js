@@ -533,8 +533,10 @@ export const LEVELS = Object.freeze(
   }),
 );
 
+// Poziom po numerze (nieznany — null).
 export const levelById = (id) => LEVELS.find((level) => level.id === Number(id)) || null;
 
+// Ile pól planszy poziomu ma któryś ze znaków `chars`.
 const count = (level, chars) =>
   level.board
     .join("")

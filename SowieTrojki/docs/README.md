@@ -9,7 +9,7 @@ i **ruchy za Wypluffki** do trybu bez końca (opis niżej: „Tryb bez końca”
 
 ## Jak zacząć
 
-- W menu SowieGry, w zakładce **Gry**, znajdź kartę **Sowie Trójki** (szósty przystanek „6. Las”, znaczek „Nowe!”) i stuknij **Graj**.
+- W **Sowiej Dziupli** (ekran główny SowieGry) znajdź na tablicy korkowej kartę **Sowie Trójki** (znaczek „Nowe!”) i stuknij **Graj**. Ta sama karta jest w dawnym menu z zakładkami (w Dziupli przycisk **Więcej** → zakładka **Gry**, szósty przystanek „6. Las”).
   Na karcie widać Twój postęp, np. „Poziom 12 · ⭐ 30”, a **Jak grać?** pokazuje krótką instrukcję (ta sama jest
   w zakładce z instrukcjami wszystkich gier i pod znakiem **?** w grze).
 - Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry.
@@ -61,7 +61,7 @@ zakupów. Na górze mapy jest karta **∞ Bez końca** (tryb bez końca — opis
 Przy każdym rozdziale widać zdobyte gwiazdki (np. „★ 12 / 45”), a pod numerem poziomu — gwiazdki tego poziomu.
 Zamknięte poziomy mają kłódkę — otwiera je wygrana na poprzednim. Bieżący poziom (najdalszy otwarty) pulsuje,
 a ukończone mają złotawe tło. Stuknij poziom, a zobaczysz **kartę startu**: cele, liczbę ruchów i swoje
-gwiazdki. Przycisk **Graj** zaczyna poziom. W lewym górnym rogu mapy jest **Menu** (powrót do menu SowieGry),
+gwiazdki. Przycisk **Graj** zaczyna poziom. W lewym górnym rogu mapy jest **Menu** (powrót do Sowiej Dziupli),
 a znak **?** otwiera instrukcję „Jak grać”.
 
 ## Ekran gry
@@ -158,7 +158,7 @@ Jeśli na planszy nie ma żadnego ruchu, **Sówka sama ją miesza** („Pomiesza
 - Cieszy się z każdej trójki: przy zwykłej podskakuje, przy combo macha skrzydłami, przy wielkim combo robi
   **salto** albo **lata nad planszą** (oczy-gwiazdki). Przy jajku w gnieździe tuli pisklę (oczy-serduszka).
 - W dymku czasem coś powie („Ładnie!”, „Super!”, „Jest!”, „Ojej, mało ruchów!”) — najwyżej raz na 2 sekundy.
-  Komentarze wyłączysz w menu głównym: zakładka **Sowa** → **Komentarze sowy**.
+  Komentarze wyłączysz w dawnym menu (w Dziupli **Więcej**): zakładka **Sowa** → **Komentarze sowy**.
 - **Stuknij Sówkę** — zachichocze. Po 40 sekundach bez ruchu zasypia („zzz”); stuknięcie albo ruch ją budzi.
 - **Radość Sówki** rośnie z każdym zbitym kafelkiem, mocą i combo. Gdy pasek jest **pełny**, przycisk
   **Sowia pomoc** świeci — stuknij go (albo Sówkę): Sówka **zrzuca 3 Pióra** tam, gdzie najbardziej pomogą
