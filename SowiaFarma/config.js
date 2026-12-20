@@ -262,6 +262,15 @@ export const REASONS = Object.freeze({
   // Bronie na wyprawę za Dziupaki (punkt 6.13).
   "bronie-zamkniete": "Bronie na wyprawę Bogna pokaże, gdy wykujesz u niej pierwszą broń.",
   "uzycia-pelne": "Tej broni masz już pełny zapas użyć — najpierw część zużyj w kopalni.",
+  // Las za farmą (Analiza 13, etap L1).
+  chochlik: "Chochlik przykleił tu kartkę — najpierw go przegoń (stuknij chochlika).",
+  "stos-pilnowany": "Stosu maili pilnują chochliki — najpierw je przegoń.",
+  "brak-stosu": "Tu nie ma stosu maili.",
+  "polana-zamknieta": "Ścieżkę na tę polanę zastawia stos zaległych maili.",
+  "juz-nakarmione": "Dziki są już dziś najedzone. Chrrr…",
+  "brak-zoledzi": "Potrzebujesz 3 żołędzi — jesienią leżą w runie, a cały rok są w Ciemnym Lesie.",
+  "juz-wisi": "Latarenka już wisi — ćmy przylecą w nocy.",
+  "brak-kozki": "Tu tylko szyszki i liście.",
   // Rozbudowa za zadaniem (Analiza 12, etap R1).
   zadanie: "Najpierw zadanie od Puchacza Bartka — zajrzyj na tabliczkę „Powiększ” (przy polu albo w szklarni).",
   "juz-oddane": "Tego Bartek ma już dość.",

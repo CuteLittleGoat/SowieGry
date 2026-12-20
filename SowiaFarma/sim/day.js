@@ -10,7 +10,7 @@
 //      jest suche na ladzie (etap 4, PR1);
 //   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole, ogród i Zagrodę; zraszacze, kroplówka i korytko — swoje),
 //      hit dnia, nowe zamówienia na tablicy, kosze z praniem w otwartej pralni (etap 4, PR1), gołębie i dziki na rano,
-//      listy wujka, dzikie nasiona przy wietrze, „bez pułapki”.
+//      listy wujka, poranek w Lesie za farmą (Analiza 13 — sim/forest.js), dzikie nasiona przy wietrze, „bez pułapki”.
 import { createRng } from "../../shared/engine/rng.js";
 import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, PEN, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
 import { sprinklerCells } from "../data/items.js";
@@ -21,6 +21,7 @@ import { SUNNY_BONUS } from "../data/upgrades.js";
 import { coords, indexAt, penAsleep, syncAreas, tilesOf } from "./areas.js";
 import { deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
+import { fedLastNight, forestMorning, openForest } from "./forest.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
 import { familyRecipes, grantNotebook } from "./kitchen.js";
 import { laundryMorning, laundryNight } from "./laundry.js";
@@ -169,7 +170,9 @@ export function morning(state, { cozy = false, first = false } = {}) {
   events.push(...laundryMorning(state));
   const pigeons = spawnPigeons(state, rng, { cozy });
   if (pigeons.came) events.push({ type: "pigeons", came: pigeons.came, scared: pigeons.scared });
-  if (boarsArrive(state, rng, { cozy })) events.push({ type: "boars", count: state.pests.boars.count });
+  // Las za farmą (etap L1): dziki nakarmione wczoraj w Dziczym zakątku tej nocy nie przyszły.
+  if (boarsArrive(state, rng, { cozy, fed: fedLastNight(state) }))
+    events.push({ type: "boars", count: state.pests.boars.count });
   state.forage = state.weather.today === "wiatr" ? windSeeds(state, rng) : [];
   if (state.forage.length) events.push({ type: "forage", count: state.forage.length });
   for (const letter of LETTERS) {
@@ -182,9 +185,13 @@ export function morning(state, { cozy = false, first = false } = {}) {
       for (const [key, count] of Object.entries(letter.gift)) deliver(state, key, count);
       // Etap 4 (KU2): Zeszyt z przepisami od Wujka — przepisy na start.
       if (letter.notebook) grantNotebook(state);
+      // Las za farmą (Analiza 13, etap L2): list Wujka otwiera Las.
+      if (letter.forest) openForest(state);
       events.push({ type: "letter", id: letter.id });
     }
   }
+  // Las za farmą (etap L1): runo, chochliki, trufla, ćmy, zabłąkana kózka — także w dniu listu, który otwiera Las.
+  if (!first) events.push(...forestMorning(state, { cozy }));
   // Etap 3 (P4c): spadek przyjaźni — tydzień bez prezentu, potem co rano 1 płatek mniej (przed prośbą na tablicy,
   // bo prośby i zniżki liczą się z obecnych kwiatków). Nie na starcie farmy.
   const decay = first ? null : friendsDecay(state);

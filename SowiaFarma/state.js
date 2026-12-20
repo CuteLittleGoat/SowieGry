@@ -14,6 +14,7 @@ import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
+import { emptyForest, normalizeForest } from "./sim/forest.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -117,6 +118,8 @@ export function defaultState(seed = newSeed()) {
     kitchen: emptyKitchen(),
     // Pralnia pod Bąbelkiem (etap 4, PR1 — Analiza 10, rozdz. 5–6): kosze, maszyny, liczniki — sim/laundry.js.
     pralnia: emptyLaundry(),
+    // Las za farmą (Analiza 13, etap L1): polany, runo, chochliki, dziki, latarenka, ćmy, kózka — sim/forest.js.
+    las: emptyForest(),
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -294,6 +297,8 @@ export function loadState(input) {
     quests: normalizeQuests(raw.quests),
     kitchen: normalizeKitchen(raw.kitchen),
     pralnia: normalizeLaundry(raw.pralnia),
+    // Las za farmą (etap L1): stary zapis bez `las` — Las zamknięty do listu Wujka, album ciem pusty.
+    las: normalizeForest(raw.las),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,

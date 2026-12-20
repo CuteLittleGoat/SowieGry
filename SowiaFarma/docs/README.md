@@ -979,6 +979,13 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   ulepszenia i Wielkie pranie.
 - Pralnia to dodatkowy zarobek obok pola: gdy już działa, daje mniej więcej jedną piątą tego, co farma.
 
+## Las za farmą (wkrótce)
+
+- Za bramą w płocie rośnie **Las za farmą** — spokojne miejsce na kilka minut dziennie, bez walki. Wujek Roman
+  napisze list, kiedy można tam wejść. W Lesie Sówka będzie zbierać grzyby, jagody, orzechy i zioła (inne w każdej
+  porze roku), przeganiać psotne chochliki Pracu Pracu huknięciem i odzyskiwać kolejne polany, karmić rodzinkę dzików,
+  wieszać latarenkę dla ciem i szukać zabłąkanej kózki. Wyprawa „Ciemny Las” z kopalni zostaje bez zmian.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

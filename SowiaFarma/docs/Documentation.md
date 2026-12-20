@@ -168,6 +168,11 @@ SowiaFarma/
   ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”; sowy-roboty — „Nakręć”,
                         „Napraw” i dymki ich pracy (PR6)
   ui/laundry-games.js   minigry pralni (PR4): sortowanie do trzech koszyków, prasowanie żelazkiem; nazwy rzeczy i klientów
+  data/forest.js        Las za farmą (L1, Analiza 13): polany, runo według pór roku, chochliki Pracu Pracu, stos maili,
+                        korytko dzików, latarenka i 12 ciem, zabłąkana kózka (bez importów)
+  sim/forest.js         Las za farmą (L1): zapis `state.las`, poranek w Lesie, zbieranie runa, huknięcie na chochliki,
+                        stos maili i odzyskiwanie polan, karmienie dzików i trufle, latarenka i album ciem,
+                        krzaki z kózką
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
@@ -187,7 +192,7 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
 ```
 
@@ -9196,6 +9201,156 @@ siła mieści się między najlepszą bronią z Kuźni (× 1) a Kapciem i Packą
   `zamach-sznurek` 13140 (`drawSwing` z ustawionym celem, Sówką i — dla Sznurka — drugą ćmą).
 - Numery nadał `node scripts/atlas-id.mjs`. Razem w atlasie 2010 grafik.
 
+## 9zzk. Las za farmą — logika (etap L1, Analiza 13, punkt 6.4, 2026-12-20)
+
+Plan: `Analizy/ANALIZA_13_Farma_Las.md` (decyzja właściciela z 2026-12-20: „Zgoda na rekomendacje” — Las spokojny,
+bez walki; otwiera go list Wujka Romana 3. dnia; brama prowadzi do Lasu, a wejście do kopalni stoi na pierwszej
+polanie; chochliki tylko w Lesie; karmienie dzików — trufle i noc bez dzików; ćmy przy latarence; zabłąkana kózka raz
+na porę roku; leśne przepisy). Etap L1 to sama logika — **na ekranie nic się nie zmienia**: Las otwiera list z flagą
+`forest` (etap L2), a do tego czasu `state.las.open` jest `false` i poranek w Lesie nic nie robi. Las za farmą i wyprawa
+„Ciemny Las” (`PLACES.las`, rozdz. 9j) to dwa różne miejsca.
+
+### 9zzk.1. Katalog (`data/forest.js` — nowy plik, bez importów)
+
+- `FOREST_LETTER_DAY = 3` — dzień listu Wujka (L2).
+- `GLADES` — cztery polany od bramy w górę (`GLADE_IDS`, `gladeById(id)`); pola: `slots` (miejsca z runem na mapie),
+  `fill` [od, do] (ile miejsc zapełnia się rano), `bias` (rodzaje runa z wagą × 2), `guards` [od, do]
+  (chochliki-strażnicy stosu maili na ścieżce do tej polany; pierwsza — `null`), `bushes` (krzaki dla zabłąkanej
+  kózki):
+
+  | id         | Nazwa              | slots | fill | bias          | guards | bushes |
+  | ---------- | ------------------ | ----- | ---- | ------------- | ------ | ------ |
+  | `brama`    | Polana przy bramie | 3     | 2–3  | —             | —      | 2      |
+  | `zagajnik` | Grzybowy zagajnik  | 5     | 2–3  | grzyb         | 3      | 3      |
+  | `zakatek`  | Dziczy zakątek     | 2     | 1–2  | orzech        | 3–4    | 2      |
+  | `polanka`  | Ćmia polanka       | 3     | 1–2  | jagoda, ziele | 4–5    | 3      |
+
+- `FORAGE_KINDS` — klucz rzeczy → rodzaj (`grzyb`, `jagoda`, `ziele`, `orzech`, `piorko`). Dzisiejsze rzeczy
+  (`las:szyszka`, `las:zoladz`, `las:piorko`, `grzyb:prawdziwek|maslak|kurka|podgrzybek|opienka`) i nowe: `las:czosnek`
+  (Czosnek niedźwiedzi), `grzyb:smardz`, `las:poziomki`, `las:jagody`, `las:maliny`, `las:orzechy`, `las:jezyny`,
+  `las:roza` (owoce dzikiej róży), `las:jemiola`. Nowe rzeczy trafią do katalogu przedmiotów `MINE_ITEMS` z ikonami
+  w etapie L2 (w L1 nie mogą się pojawić — Las jest zamknięty).
+- `FORAGE` — wagi runa według pory roku: wiosna — czosnek 3, smardz 2, szyszka 2, piórko 1; lato — poziomki 3, jagody 3,
+  maliny 2, kurka 2, piórko 1; jesień — prawdziwek 1, maślak 2, podgrzybek 2, opieńki 2, orzechy 3, jeżyny 2, żołądź 3;
+  zima — dzika róża 3, jemioła 1, szyszka 3, piórko 1. Grzyby świecące zostają tylko na wyprawach.
+- `FORAGE_WEATHER = { rain: 2, snow: 1 }` — po deszczu i w burzę 2 grzyby więcej w zagajniku, w śnieg szyszka więcej na
+  pierwszej polanie.
+- `IMPS` (`IMP_IDS`) — pięć chochlików Pracu Pracu: `{ name, look, blocks, says, flees }`; `blocks` — runo, które
+  zasłaniają (`mail` — grzyby, `tabelka` — jagody, `kalendarz` — każde „*”, `telefon` i `dymek` — nic: `null`):
+  Chochlik-Mail („Re: Re: Fwd: pilne!!!” / „Odpiszę jutro…”), Chochlik-Telefon („Masz chwilkę?” / „Oddzwonię…”),
+  Chochlik-Dymek („Szybkie pytanie…” / „To nie było szybkie…”), Chochlik-Kalendarz („Spotkanie o 7:00!” / „Przełożę na
+  jutro…”), Chochlik-Tabelka („Uzupełnij do jutra” / „Zapisz zmiany…”). `HOOT_LINE = "Hu-hu! Jestem na urlopie!"`.
+- `FOREST_IMPS = { wander: [1, 2], after: { chance: 0.6, max: 3 }, perches: 3, hits: 3, gap: 2 }` — psotnicy na
+  odzyskanych polanach, póki ścieżki są zastawione; po odzyskaniu całego Lasu z szansą 0,6 od 1 do 3; miejsca dla
+  chochlików, które nie zasłaniają runa; huknięcia w stos maili; dni od otwarcia polany do nowego stosu.
+- `BOAR_FEED = { acorns: 3, key: "las:zoladz", chance: 1/3, pity: 4, truffle: "trufla" }`.
+- `LANTERN = { min: 1, max: 3, reward: 20 }`.
+- `MOTHS` (`MOTH_IDS`, 12) — `{ name, joke, weight, seasons?, weather?, festival? }`: Piżamowa (4), Poduszkowa (4),
+  Kocykowa (3, jesień i zima), Herbaciana (3, lato), Lawendowa (3, wiosna i lato), Kropeczka (3, wiosna), Śnieżynka
+  (3, zima), Mgiełka (4, mgła), Brokatowa (3, deszcz, burza, tęcza), Festynowa (6, noc po festynie), Kawowa (1),
+  Księżycowa Mała (1).
+- `LOST_GOAT = { goats: [sprezynka, tarcza, magnes, turbo, podwajaczka], from: 4, to: 25, petals: 2, gift: 3 }`.
+
+### 9zzk.2. Stan `state.las` (`sim/forest.js`, `state.js`)
+
+- `emptyForest()` → `{ version: 1, open: false, since: 0, glades: [], spots: [], imps: [], nextImp: 1, pile: null,
+openedDay: 0, truffles: 0, boars: { fedDay: 0, pity: 0 }, lantern: { hungDay: 0 }, moths: {}, lostGoat: null,
+goats: [], stats: { foraged: 0, imps: 0, truffles: 0, goats: 0 } }`. `defaultState` dopisuje `las: emptyForest()`,
+  `loadState` — `las: normalizeForest(raw.las)`.
+- `normalizeForest(raw)`: brak — pusty Las; polany tylko po kolei od bramy (pierwsza brakująca kończy listę, nieznane
+  odpadają; otwarty bez polan — `["brama"]`); runo — znana polana, numer miejsca w granicach `slots`, klucz-napis;
+  chochliki — liczba `id`, rodzaj-napis (nieznane rodzaje zostają), znana polana, `spot` liczba albo `null`;
+  stos — tylko do nieodzyskanej polany, `hits` ≤ `FOREST_IMPS.hits`; ćmy — tylko liczby > 0 (nieznane rodzaje zostają);
+  kózka — znana kózka i polana; liczniki `count`; nieznane pola zostają („nic nie ginie”).
+- `forestOf(state)` (dopisuje pusty Las do starego stanu), `forestOpen`, `gladeOpen(state, id)`, `nextGlade(state)`
+  (pierwsza nieodzyskana albo `null`), `pathFrom(id)` (polana, z której prowadzi ścieżka — tam stoi stos),
+  `openForest(state)` (otwiera Las: `open`, `since = day`, pierwsza polana; → czy teraz).
+
+### 9zzk.3. Runo
+
+- `forageWeights(season, glade)` → `[[klucz, waga]]` (waga × 2 dla rodzajów z `bias`); losowanie z wagami `weighted`.
+- `rollForage(state, rng)`: na każdej odzyskanej polanie `rng.int(fill)` wolnych miejsc (potasowanych) z runem; potem
+  pogoda poranka (`isRainy` — deszcz albo burza: do 2 grzybów tej pory roku w wolnych miejscach zagajnika; `snieg` —
+  1 szyszka na pierwszej polanie). Zimą grzybów nie ma (pula bez grzybów).
+- `spotAt(state, glade, slot)`, `impOnSpot(state, glade, slot)`.
+- `pickSpot(state, glade, slot)` → `{ ok, key, count: 1 }` albo powód: `brak-przedmiotu`, `chochlik` (miejsce zasłania
+  chochlik), `pelny` (rzecz zostaje); `stats.foraged + 1`.
+
+### 9zzk.4. Chochliki i stos maili
+
+- `spawnImps(state, rng)` (rano): wczorajsze chochliki odchodzą; gdy jest nieodzyskana polana, nie ma stosu, a od
+  otwarcia ostatniej polany minęło `gap` dni (`openedDay`; otwarcie samego Lasu się nie liczy) — `pile = { glade, hits:
+0 }`; strażnicy stosu: `rng.int(guards)` chochlików losowego rodzaju z `pile: true` na polanie `pathFrom(glade)`
+  (wraca ich tylu codziennie, `hits` zostają). Psotnicy: póki jest nieodzyskana polana `rng.int(wander)`, potem
+  z szansą `after.chance` od 1 do `after.max`. Psotnik rodzaju, który zasłania runo, siada na losowym wolnym pasującym
+  miejscu; gdy takiego nie ma, siedzi na krzaku/pniu (`perch` 0–2) losowej odzyskanej polany. → `{ wander, guards,
+pile }`.
+- `shooImp(state, id, { level, near })` — huknięcie: `hootOf(level).range` (z `HUHU_RANGE`); 0 — tylko wskazany,
+  > 0 — też chochliki, dla których `near(imp, target, range)` (scena Lasu w L2 liczy kafelki; bez `near` — ta sama
+  > polana), `Infinity` (Tęczowe hu-hu) — wszystkie. → `{ ok, imps, freed (ile miejsc z runem odsłonił), line:
+HOOT_LINE, flees }`; `stats.imps += liczba`; bez łupów. Brak chochlika — `nie-ma-szkodnika`.
+- `pileGuards(state)`; `hitPile(state)` → `stos-pilnowany` (strażnicy), `brak-stosu`, inaczej `hits + 1`; przy
+  `hits` = 3 — `openGlade`: polana na zawsze (lista w kolejności `GLADE_IDS`), `pile = null`, `openedDay = day`,
+  od razu runo nowej polany (ziarno `farma:<ziarno>:<dzień>:las:<polana>`). → `{ ok, hits, need, opened }`.
+  Z `gap = 2` cały Las jest odzyskany najwcześniej w 5 dni od otwarcia (dni 3, 5, 7 przy codziennej grze).
+
+### 9zzk.5. Dziczy zakątek
+
+- `feedBoars(state)`: polana `zakatek` odzyskana (`polana-zamknieta`), raz dziennie (`juz-nakarmione`), 3 żołędzie —
+  najpierw z plecaka, reszta ze skrzyni (`brak-zoledzi`); `boars.fedDay = day`.
+- `fedLastNight(state)` — rano po karmieniu (`fedDay === day − 1`). `sim/day.js` przekazuje to do
+  `boarsArrive(state, rng, { cozy, fed })` (`sim/pests.js`): z `fed` — po ustaleniu `boarIn` funkcja kończy się bez
+  odliczania (tej nocy dziki nie przyszły; wizyta dzień później). Z kamiennym murkiem karmienie daje tylko trufle.
+- Rano (`truffleMorning`): `pity + 1 ≥ 4` albo `rng < 1/3` → `truffles + 1`, `pity = 0`; inaczej `pity + 1`.
+  Trufle leżą, aż Sówka je zbierze: `pickTruffle(state)` (`pelny` — zostaje; `stats.truffles + 1`).
+
+### 9zzk.6. Ćmia latarenka i album ciem
+
+- `hangLantern(state)`: polana `polanka` (`polana-zamknieta`), raz dziennie (`juz-wisi`); `lantern.hungDay = day`.
+  `lanternHung(state)`.
+- `mothChances(day, weather)` → `[[id, waga]]`: pora roku dnia `day`, pogoda poranka, Festynowa — gdy dzień `day − 1`
+  był festynem (`FESTIVAL_DAY`). Każda z 12 ciem może przylecieć (test).
+- Rano po nocy z latarenką (`mothsMorning`): `rng.int(1, 3)` różnych ciem (bez powtórek); `moths[id] + 1`; za nowe
+  rodzaje `20 × liczba` Dziupaków (`money` i `stats.earned`); `complete` — ostatni brakujący rodzaj (ozdoba „Lampka
+  z ćmami” — etap L5). `albumCount(state)`.
+
+### 9zzk.7. Zabłąkana kózka
+
+- `goatDayOf(seed, year, season)` — dzień pory roku 4–25 z ziarnem `farma:<ziarno>:las:kozka:<rok>:<pora>`,
+  z pominięciem festynu (10. → przesunięcie o 1).
+- Rano (`goatMorning`): gdy nie ma zgubionej kózki, w tej porze roku jeszcze się nie zgubiła (`goats` — „rok:pora”), nie
+  ma festynu, a dzień pory roku ≥ jej dzień (spóźnieni gracze — przy pierwszej okazji): `lostGoat = { day, goat, glade
+(losowa odzyskana), bush (0…bushes−1), tries: 0 }`, wpis do `goats`, zdarzenie `lostGoat`.
+- `searchBush(state, glade, bush)`: zły krzak — `{ found: false }` (`tries + 1`); właściwy — `lostGoat = null`,
+  `stats.goats + 1`, 3 × rzecz z runa tej pory roku (ziarno `…:las:kozka`, do plecaka albo skrzyni), `befriend` 2 płatki
+  z kózką i z Klementyną (`why: "las"`). Inny dzień albo bez kózki — `brak-kozki`. Nieznaleziona kózka rano wraca sama
+  (zdarzenie `goatBack`).
+
+### 9zzk.8. Poranek (`forestMorning`, `sim/day.js`)
+
+- `morning()` w `sim/day.js`: list z `forest: true` → `openForest(state)` (L2); po listach (nie na starcie farmy)
+  `events.push(...forestMorning(state, { cozy }))`.
+- `forestMorning(state, { cozy })` (zamknięty Las — `[]`; ziarno `farma:<ziarno>:<dzień>:las`): kózka z wczoraj →
+  `goatBack`; po karmieniu → `{ type: "forestBoars", truffle }`; Tryb Przytulny — bez chochlików i stosu, a gdy jest
+  nieodzyskana polana i ani Las, ani polana nie otworzyły się dziś — otwiera się sama (`{ type: "gladeOpened", glade,
+cozy: true }`, po jednej dziennie); runo (`rollForage`); chochliki (`spawnImps`, nie w Trybie Przytulnym) →
+  `{ type: "forest", spots, imps, pile }`; po nocy z latarenką → `{ type: "moths", list, fresh, money, complete }`;
+  zabłąkana kózka → `{ type: "lostGoat", goat }`. Zdarzenia pokaże karta „Poranek” w L2.
+- `forestSummary(state)` → `{ forest, foraged, imps, truffles, moths, glades }` (Rekordy i Akademia — L6).
+
+### 9zzk.9. Powody (`config.js`, `REASONS`)
+
+`chochlik`, `stos-pilnowany`, `brak-stosu`, `polana-zamknieta`, `juz-nakarmione`, `brak-zoledzi` („Potrzebujesz 3
+żołędzi — jesienią leżą w runie, a cały rok są w Ciemnym Lesie.”), `juz-wisi`, `brak-kozki` („Tu tylko szyszki
+i liście.”).
+
+### 9zzk.10. Testy (`tests/unit/farma-las-za-farma.test.mjs`, 14 testów)
+
+Katalog; stary zapis bez `las` i zapis z przyszłości; zamknięty Las; runo według pory roku i deszczu; zbieranie
+(chochlik, pełny plecak); chochliki na runie swojego rodzaju; zasięg huknięcia (zwykłe, Głośne, Tęczowe, `near`); stos
+maili i odzyskanie wszystkich polan z odstępem `gap`, potem rzadkie chochliki; Tryb Przytulny; karmienie dzików
+i licznik pecha trufli; noc bez dzików na farmie; latarenka i warunki ciem; cały album; zabłąkana kózka.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -9276,6 +9431,8 @@ siła mieści się między najlepszą bronią z Kuźni (× 1) a Kapciem i Packą
 
 ## 11. Testy
 
+- `farma-las-za-farma` (L1, Analiza 13) — Las za farmą: polany, runo, chochliki i stos maili, Tryb Przytulny, dziki
+  i trufle, latarenka i album ciem, zabłąkana kózka, stary zapis bez `las` (rozdz. 9zzk.10).
 - `farma-kuchnia` (KU1, etap 4) — katalog przepisów i bonusów, gotowanie, jakość dań, sprzedaż, prezenty, przepisy
   w sklepach i na kramach, Zeszyt, zapis `kitchen` (rozdz. 9zs.6).
 - `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).

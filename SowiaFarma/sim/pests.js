@@ -129,14 +129,17 @@ export function boarInterval(state, rng) {
 
 /**
  * Nowy dzień: odliczanie do wizyty dzików (mgła — dwa dni naraz); gdy dojdzie do zera, rano rodzinka drzemie na skraju
- * pola (w burzę — dzień później). Kamienny murek — dziki nie przychodzą. → true, gdy przyszły.
+ * pola (w burzę — dzień później). Kamienny murek — dziki nie przychodzą. `fed` — wczoraj wieczorem Sówka nakarmiła
+ * dziki w Dziczym zakątku (Las za farmą, sim/forest.js): tej nocy nie przyszły, odliczanie stoi w miejscu o dzień.
+ * → true, gdy przyszły.
  */
-export function boarsArrive(state, rng, { cozy = false } = {}) {
+export function boarsArrive(state, rng, { cozy = false, fed = false } = {}) {
   if (cozy) return false;
   if (state.pests.boarIn === null || state.pests.boarIn === undefined) {
     state.pests.boarIn = boarInterval(state, rng);
     if (state.pests.boarIn === null) return false;
   }
+  if (fed) return false;
   state.pests.boarIn -= state.weather.today === "mgla" ? 2 : 1;
   if (state.pests.boarIn > 0 || state.weather.today === "burza") {
     state.pests.boarIn = Math.max(0, state.pests.boarIn);
