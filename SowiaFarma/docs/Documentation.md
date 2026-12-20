@@ -7192,8 +7192,10 @@ dania są przede wszystkim na wyprawy, prezenty, zamówienia i prośby. Ceny da�
 - `tests/e2e/telefon/farma-kuchnia.spec.js`, czwarty test (telefony): Ranga 3 i Kuchnia, tablica od nowa w kolejnych
   dniach (`freshBoard`) aż do zamówienia na danie (najwyżej jedno), wiersz z ikoną i „prosi o 1 × …”, „Oddaj” bez
   dania — „Brakuje dania w plecaku”, z daniem ★★ — nagroda; zadanie Wujka po ugotowaniu Zupy jarzynowej (komunikat
-  w polu `[data-live]` — w grze widać jeden komunikat naraz, ten czeka w kolejce), mąka w plecaku, zapis w emulatorze;
-  menu — „Jak grać — Sowia Farma”: 12 kart, ostatnia o kuchni.
+  w polu `[data-live]` — w grze widać jeden komunikat naraz, ten czeka w kolejce), mąka w plecaku, zapis w emulatorze
+  (od 2026-12-20 test najpierw wywołuje `saveNow()` i `SowieCloud.flush()`: w trakcie dnia gra zapisuje do 30 s,
+  a odpytywanie bazy czeka tylko 5 s — bez tego test czasem nie zdążał); menu — „Jak grać — Sowia Farma”: 12 kart,
+  ostatnia o kuchni.
 
 ## 9zx. Zagroda — logika (etap Z1 etapu 4, Analiza 11, 2026-12-14)
 

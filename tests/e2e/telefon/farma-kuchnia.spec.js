@@ -387,6 +387,9 @@ test("Kuchnia KU5: zamówienie na danie na tablicy (od Rangi 3), oddanie dania, 
   const done = await farm(page, () => window.SowiaFarma.state());
   expect(done.tutorial.goals).toContain("kuchnia");
   expect(done.bag["kuchnia:maka"]).toBe(3);
+  // W trakcie dnia gra zapisuje co 30 s — test wymusza zapis od razu (jak w innych testach Farmy).
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
   await expect
     .poll(async () => {
       const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
