@@ -1944,7 +1944,8 @@ z Playwrighta rysuje te same funkcje co gra; pliki podaje `page.route` z dysku, 
   pod połacią; daszek komina `#8a7b6e` 0,54 × 0,16 (0,06 szerszy z każdej strony, kreska `LINE × 0,8`). Dymek — trzy
   obłoczki `#e9e4ee` (alfa 0,55 × (1 − rise), rise = (time × 0,3 + i/3) mod 1) od środka wierzchu komina, 0,2 nad nim,
   w górę o 0,9 i w prawo o 0,3 — **tylko przy otwartej Kuźni** (`open`; zamknięta, z wygaszonym paleniskiem, nie
-  dymi). `forgeApron(context, x, y)` — skórzany fartuch na `npcGoat` (Koza Bogna).
+  dymi). W atlasie grafik: ID 12014 (Kuźnia Kozy Bogny) i 12016 (Kuźnia zamknięta) — opisy z dymkiem i bez niego
+  (`Uzyte_Grafiki/sekcje/farma-miasto.js`, `SHOP_TEXT.kuznia`). `forgeApron(context, x, y)` — skórzany fartuch na `npcGoat` (Koza Bogna).
 
 ### 9d.2. `render/art/outfits.js` (pudełko Sówki 128 × 128)
 

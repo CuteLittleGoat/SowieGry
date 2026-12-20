@@ -31,7 +31,7 @@ const SHOP_TEXT = {
   stolarnia: "Drewniany budynek z brązowym dachem, szyld „Stolarnia”.",
   kwiaciarnia: "Różowy sklep z markizą w różowo-białe paski, szyld „Kwiaciarnia”.",
   gniazdko: "Fioletowy domek, szyld „Gniazdko”.",
-  kuznia: "Kamienna kuźnia z kominem i kowadłem, szyld „Kuźnia”.",
+  kuznia: "Kamienna kuźnia z kominem na dachu i kowadłem, szyld „Kuźnia”; z komina leci dymek.",
 };
 
 // Wędrowni goście (P5a): wygląd i wozy.
@@ -208,7 +208,12 @@ export const SECTION = {
             "Drzwi zabite deskami na krzyż i kłódka z numerem Rangi Miasteczka.",
             "Gdy Ranga Miasteczka jest za niska (tu: Kwiaciarnia przed 2. rangą).",
           ],
-          ["kuznia", "Kuźnia zamknięta", "Kuźnia z zabitymi drzwiami.", "Zanim otworzy się kopalnia."],
+          [
+            "kuznia",
+            "Kuźnia zamknięta",
+            "Kuźnia z zabitymi drzwiami i wygaszonym paleniskiem; z komina nie leci dym.",
+            "Zanim otworzy się kopalnia.",
+          ],
         ].map(([shop, name, what, when]) => {
           const building = TOWN.buildings.find((entry) => entry.shop === shop);
           return item(
