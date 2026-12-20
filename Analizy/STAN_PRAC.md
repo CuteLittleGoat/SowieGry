@@ -88,7 +88,8 @@ Każda klasa ma swoją broń:
 - Zapis: nowe pole z licznikami użyć jest tylko dopisane — stare zapisy wczytują się bez zmian.
 
 Rysunki broni, pocisków (bańka, brokat, popcorn, liść) i zamachu (łuk, sznurek z klamerkami) są w stylu Sowiego
-Świata; trafią do atlasu osobnym commitem. Jak grać: `SowiaFarma/docs/README.md` (Kuźnia i „Bronie na wyprawę za
+Świata i są w atlasie: bronie — ID 14060–14065, pociski — 13133–13138, zamach Wałkiem i Sznurkiem — 13139–13140
+(razem 2010 grafik). Jak grać: `SowiaFarma/docs/README.md` (Kuźnia i „Bronie na wyprawę za
 Dziupaki”). Następne zadanie (punkt 6.14): **6.11 — klasa premium za Wypluffki**.
 
 **2026-12-20 — Kopia zapasowa w panelu admina gotowa (W10, punkt 6.2).** W Sowim Banku

@@ -91,6 +91,13 @@ const WEAPON_TEXT = {
   "bron:miecz-swietlika": "Miecz z jasnym ostrzem w żółtej poświacie — świeci jak świetlik.",
   "bron:rozdzka-kometa": "Różdżka z gwiazdką i różowym ogonem komety.",
   "bron:bicz-kometa": "Złoty bicz z gwiazdką-kometą na końcu.",
+  // Bronie na wyprawę za Dziupaki (punkt 6.13, 2026-12-20).
+  "bron:walek": "Jasny drewniany wałek do ciasta z rączkami po obu końcach i obłoczkami mąki.",
+  "bron:bankownica": "Lawendowa różdżka do baniek z kółkiem z błonką i dwiema bańkami w powietrzu.",
+  "bron:sznurek": "Kremowy sznurek od prania zwinięty w pętle, z różową i błękitną klamerką.",
+  "bron:brokat": "Różowy pistolet ze złotym dzióbkiem, a wokół kolorowe drobinki brokatu.",
+  "bron:popcorn": "Armatka w czerwono-białe paski jak kubełek z kina, nad wylotem trzy ziarna popcornu.",
+  "bron:shuriken": "Zielona czteroramienna gwiazdka-shuriken z liścia Monstery, z dziurkami jak w liściu.",
 };
 const METAL_TEXT = {
   miecz: ["miedzianym", "srebrnym", "złotym", "tęczowym"].map((metal) => `Miecz z ${metal} ostrzem.`),
@@ -155,13 +162,15 @@ function weaponText(gear) {
   return METAL_TEXT[gear.kind][gear.tier - 1];
 }
 
-// Skąd rzecz: startowa, Butik (uderzenia albo wyprawy), boss, przyjaźń z Bogną albo Kuźnia.
+// Skąd rzecz: startowa, Butik (uderzenia albo wyprawy), półka broni za Dziupaki, boss, przyjaźń z Bogną albo Kuźnia.
 function gearWhen(gear) {
   const who = `Klasa: ${classNames(gear)}.`;
   const where = "Ikona w Skrzyni górniczej i w Kuźni; ten sam rysunek Sówka nosi na wyprawie.";
   if (gear.start) return `Od początku gry (rzecz startowa klasy). ${who} ${where}`;
   if (gear.premium === "hits") return `Z Sowiego Butiku (Wypluffki) — na ${gear.hits} uderzeń. ${who} ${where}`;
   if (gear.premium === "runs") return `Z Sowiego Butiku (Wypluffki) — na ${gear.runs} wypraw. ${who} ${where}`;
+  if (gear.uses)
+    return `Z Kuźni Kozy Bogny, półka „Bronie na wyprawę” — ${gear.uses} użyć za ${gear.dziupaki} Dziupaków. ${who} ${where}`;
   if (gear.boss) return `Nagroda od bossa albo do wykucia w Kuźni Kozy Bogny. ${who} ${where}`;
   if (gear.friend)
     return `Nagroda od Kozy Bogny za 10 kwiatków przyjaźni (list rano) — +1 do obrażeń. ${who} Ikona w Skrzyni górniczej; ten sam rysunek Sówka nosi na wyprawie.`;

@@ -312,6 +312,28 @@ const EFFECTS = [
     "kopalnia",
     (c, x, y) => art.drawRainCloud(c, x, y + 0.3, 1, 0),
   ],
+  // Bronie na wyprawę za Dziupaki (punkt 6.13, 2026-12-20): zamach z bliska.
+  [
+    "zamach-walek",
+    "Zamach Wałkiem",
+    "Biały łuk zamachu od Sówki przez cel i trzy obłoczki mąki.",
+    "Przez chwilę po ciosie Wałkiem do ciasta Klementyny (broń za Dziupaki Wojowniczki).",
+    "kopalnia",
+    (c, x, y) => art.drawSwing(c, { look: "walek", x: x + 0.3, y: y - 0.1, ox: x - 0.7, oy: y + 0.5 }, 1),
+  ],
+  [
+    "zamach-sznurek",
+    "Sznurek od prania",
+    "Kremowe sznurki od Sówki do dwóch ćm, na każdym kolorowa klamerka.",
+    "Przez chwilę po smagnięciu Sznurkiem od prania (broń za Dziupaki Poszukiwaczki skarbów).",
+    "kopalnia",
+    (c, x, y) =>
+      art.drawSwing(
+        c,
+        { look: "sznurek", x: x + 0.5, y: y - 0.4, ox: x - 0.8, oy: y + 0.6, x2: x + 0.7, y2: y + 0.5 },
+        1,
+      ),
+  ],
 ];
 
 const SHOTS = [
@@ -320,6 +342,43 @@ const SHOTS = [
   ["armatka", "Konfetti", "Kolorowe konfetti.", "Strzał z armatki z konfetti."],
   ["konewka", "Kropla wody", "Lecąca kropla wody.", "Strzał z konewki-wyrzutni."],
   ["kapec", "Kapeć", "Lecący, obracający się kapeć.", "Rzut kapciem."],
+  // Bronie na wyprawę za Dziupaki (punkt 6.13, 2026-12-20).
+  [
+    "bankownica",
+    "Bańka mydlana",
+    "Przezroczysta bańka z różowym łukiem tęczy i połyskiem.",
+    "Strzał z Różdżki-bańkownicy (broń za Dziupaki Czarodziejki).",
+  ],
+  [
+    "piana",
+    "Bańka piany",
+    "Mniejsza bańka lecąca od trafionej ćmy.",
+    "Po pęknięciu bańki z Różdżki-bańkownicy — leci w najbliższą ćmę.",
+  ],
+  [
+    "brokat",
+    "Kulka brokatu",
+    "Różowa kulka, a wokół niej krążą złote, fioletowe, białe i błękitne drobinki.",
+    "Strzał z Pistoletu na brokat (broń za Dziupaki Sowy-Astronautki).",
+  ],
+  [
+    "popcorn",
+    "Kula popcornu",
+    "Trzy kremowe kłębuszki popcornu ze złotym środkiem.",
+    "Strzał z Armatki na popcorn (broń za Dziupaki Sowy-Piratki).",
+  ],
+  [
+    "ziarenko",
+    "Ziarenko popcornu",
+    "Małe ziarenko popcornu z dwóch kłębuszków.",
+    "Po trafieniu kulą popcornu — dwa ziarenka lecą w najbliższe ćmy.",
+  ],
+  [
+    "shuriken",
+    "Liść-shuriken",
+    "Kręcąca się zielona gwiazdka z liścia Monstery.",
+    "Rzut Shurikenem z liścia Monstery (broń za Dziupaki Sowy-Ogrodniczki-Ninja) — leci dalej albo wraca do Sówki.",
+  ],
 ];
 
 // ---------- Znaleziska ----------

@@ -9168,13 +9168,24 @@ siła mieści się między najlepszą bronią z Kuźni (× 1) a Kapciem i Packą
 ### 9zzj.9. Odstępstwa od propozycji
 
 - Bez obrazka do akceptacji — decyzja właściciela z 2026-12-20 („Bronie akceptuję w ciemno. Najwyżej potem będziemy
-  modyfikować.”).
+  modyfikować.”); rysunki są od razu w grze i w atlasie (rozdz. 9zzj.10).
 - Paczka **40 użyć** zamiast proponowanych 25 (propozycja: „dokładne liczby ustawię symulatorem”): 25 użyć to tylko
   ok. ⅓ mediany wyprawy, więc paczka kończyłaby się zanim gracz zdąży poczuć broń.
 - Drugie trafienie Sznurka ma w kodzie nazwę `petla` (nie `lasso`), bo `lasso` to już Iskierka wyprawy (przyciąganie
   łupów z 4 kafelków).
 - Shuriken: liść leci od celu do najbliższej ćmy (× 0,6); bez niej wraca do Sówki bez obrażeń (rysunek bumerangu) —
   prościej niż lot „tam i z powrotem przez ćmę”, a działa tak samo.
+
+### 9zzj.10. Atlas grafik (`Uzyte_Grafiki/sekcje/farma-stroje.js`, `Uzyte_Grafiki/sekcje/farma-kopalnia.js`)
+
+- `farma-stroje.js`: `WEAPON_TEXT` — opisy sześciu broni (co przedstawia rysunek), `gearWhen` — dla broni z `uses`:
+  „Z Kuźni Kozy Bogny, półka „Bronie na wyprawę” — 40 użyć za 200 Dziupaków. Klasa: … Ikona w Skrzyni górniczej
+  i w Kuźni; ten sam rysunek Sówka nosi na wyprawie.” Karty powstają same z `GEAR` (`gearOf("bron")`): ID 14060–14065
+  (`farma:wyprawa:rzecz:bron:walek` … `bron:shuriken`).
+- `farma-kopalnia.js`: `SHOTS` — sześć nowych pocisków (`drawStarShot` z `look`): `bankownica` 13133, `piana` 13134,
+  `brokat` 13135, `popcorn` 13136, `ziarenko` 13137, `shuriken` 13138; `EFFECTS` — `zamach-walek` 13139 i
+  `zamach-sznurek` 13140 (`drawSwing` z ustawionym celem, Sówką i — dla Sznurka — drugą ćmą).
+- Numery nadał `node scripts/atlas-id.mjs`. Razem w atlasie 2010 grafik.
 
 ## 10. Style (`style.css`)
 
