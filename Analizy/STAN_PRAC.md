@@ -1684,6 +1684,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 | 6.10 | **Sowia Farma — więcej kozich odmian roślin** (N4s): ok. 10% szansy na zastąpienie zwykłej odmiany (Kozi kalafior zostaje 20%); niespodzianka — tylko w Documentation i Analizach.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Analiza 9, rozdz. 19                 | po audycie                                       |
 | 6.11 | **Wyprawy — klasa premium za Wypluffki** (N4t): do użycia na jedną wyprawę.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Analiza 9, rozdz. 6.5                | po audycie                                       |
 | 6.12 | **Rysowane ikonki SVG zamiast emoji w pozostałych grach** (Łącz i Hoduj, menu i Akademia, Sowie Trójki, panel admina) — w stylu Sowiego Świata, z dopisaniem do atlasu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | wpis z 2026-12-07 (atlas)            | po audycie                                       |
+| 6.13 | **Sowia Farma — bronie premium za Dziupaki** (N14, prośba z 2026-12-20): każda z sześciu klas wypraw dostaje co najmniej jedną broń premium kupowaną za Dziupaki — z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga i dodatkowo najbliższego albo ma mały atak obszarowy), w stylu i humorze Sowiego Świata. Wstępna propozycja broni i decyzje — niżej, punkt 6.13.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `UWAGI_WLASCICIELA.md` — N14         | po audycie (kolejność zaproponuję)               |
 
 ### 6.8. Audyt kodu A1 — plan części i postęp (od 2026-12-15)
 
@@ -1780,3 +1781,45 @@ Wyniki części:
   wszystkich animacji przetwarzanych po niej — te przesuwały się w tej klatce za mało. Teraz każda animacja liczy swój
   czas osobno. Test: `tests/unit/engine.test.mjs` („koniec opóźnienia jednej animacji nie zmienia czasu klatki
   innych”). Gry nie używają dziś `createTweens`, więc w grach nic się nie zmienia.
+
+### 6.13. Bronie premium za Dziupaki — wstępna propozycja (2026-12-20)
+
+Twoja prośba (N14, dosłownie w `UWAGI_WLASCICIELA.md`): każda klasa postaci ma mieć co najmniej jedną broń premium
+kupowaną za **Dziupaki**; bronie nadal mają **ograniczoną liczbę użyć**, są **nieco lepsze od zwykłych** i mają
+**trochę inne działanie** (np. trafiają wskazanego wroga i dodatkowo najbliższego albo mają niewielki atak obszarowy);
+wszystko ma pasować stylem i humorem do reszty gry. **Nic jeszcze nie zmieniałem** — zrobię to po audycie, z pełnym
+planem etapu (pliki, testy, symulator) i obrazkiem broni do Twojej akceptacji przed rysowaniem w grze.
+
+Jak to się łączy z tym, co już jest (`SowiaFarma/data/mine.js`, `sim/mine.js`): zwykłe bronie z Kuźni Kozy Bogny
+(Dziupaki + ruda, poziomy Miedziany → Tęczowy) i bronie klas premium (`forged` — siła jak najlepsza broń z Kuźni) to
+broń „na stałe”; bronie za Wypluffki są zużywalne (Packa i Kapeć — `hits`, 10 uderzeń, × 3 i × 2,5 najlepszej broni
+z Kuźni; Miecz Świetlika, Różdżka i Bicz z kometą — `runs`, 5 wypraw). Nowe bronie za Dziupaki byłyby **trzecim
+rodzajem**: zużywalne jak Kapeć (licznik użyć), ale słabsze od rzeczy za Wypluffki i za to z ciekawszym działaniem.
+
+| Klasa                  | Broń (robocza nazwa)                        | Działanie                                                                  | Siła (× najlepszej broni z Kuźni tej klasy) | Żart w opisie                                             |
+| ---------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| Wojowniczka            | Wałek do ciasta Klementyny                  | zamach łukiem: wskazana ćma i wszystko na sąsiednich kafelkach przed Sówką | × 1,3 (łuk × 0,7)                           | „Klementyna pożycza, ale prosi o zwrot przed pieczeniem.” |
+| Czarodziejka           | Różdżka-bańkownica (z Pralni pod Bąbelkiem) | bańka trafia wskazaną ćmę, pęka i ochlapuje najbliższą inną                | × 1,3 (ochlapanie × 0,5)                    | „Pachnie lawendą. Ćmy — mniej.”                           |
+| Poszukiwaczka skarbów  | Sznurek od prania (lasso)                   | smaga wskazaną ćmę i najbliższą obok, przyciąga obie                       | × 1,25 obie                                 | „Z Pralni pod Bąbelkiem. Klamerki policzone.”             |
+| Sowa-Astronautka       | Pistolet na brokat                          | pocisk wybucha małym kółkiem (promień 1 kafelka) wokół celu                | × 1,2 cel, × 0,6 kółko                      | „Brokat znajdziesz w piórach jeszcze przez tydzień.”      |
+| Sowa-Piratka           | Armatka na popcorn                          | kula w cel i dwa ziarenka w dwie najbliższe ćmy                            | × 1,3 cel, × 0,4 ziarenka                   | „Ćmy uwielbiają popcorn — dlatego tak się dziwią.”        |
+| Sowa-Ogrodniczka-Ninja | Shuriken z liścia Monstery                  | leci do celu i wraca jak bumerang przez najbliższą ćmę                     | × 1,25 tam, × 0,6 z powrotem                | „Liść odrośnie. Godność ćmy — niekoniecznie.”             |
+
+Moje rekomendacje do Twojej decyzji (przyjmę je, jeśli nie napiszesz inaczej):
+
+1. **Gdzie kupić:** Kuźnia Kozy Bogny, nowa półka „Bronie na wyprawę” (Koza Bogna to kowalka; wspólny sklep z bronią).
+   Każda klasa widzi swoją broń, cudze są wyszarzone jak dziś w Skrzyni górniczej.
+2. **Ile użyć i za ile:** paczka **25 użyć** (jedno użycie = jedno uderzenie, rzut albo czar; bumerang, łuk i
+   ochlapanie liczą się jako jedno), cena ok. **200 Dziupaków** na start; dokupienie dolicza użycia. Dokładne liczby
+   ustawię symulatorem tak, żeby wyprawa z bronią za Dziupaki była trochę krótsza i bezpieczniejsza, ale nie
+   „wygrywała sama”.
+3. **Siła względem innych broni:** zawsze nieco ponad najlepszą broń z Kuźni (mnożniki z tabeli), zawsze poniżej
+   Packi i Kapcia za Wypluffki (× 3 i × 2,5) — rzeczy za Wypluffki zostają „ciekawiej, nie dużo mocniej” (Analiza 7b),
+   a broń za Dziupaki nie odbiera im sensu.
+4. **Od kiedy:** po wykuciu pierwszej broni w Kuźni (Miedzianej) — wtedy gracz zna już zwykłą walkę.
+5. **Koniec użyć:** jak przy Kapciu — Sówka wraca do zwykłej broni, krótki komunikat z żartem („Wałek wrócił do
+   Klementyny”).
+6. **Zapis:** nowe pole w zapisie kopalni tylko dopisane (liczniki użyć broni za Dziupaki); stare zapisy wczytują się
+   bez zmian („nic nie ginie”).
+7. **Grafika:** rysunki broni w stylu Sowiego Świata (kontur #3b2f4a, pastele, biały połysk), najpierw obrazek do
+   Twojej akceptacji, potem w grze, w Skrzyni górniczej i w atlasie (ostatnim commitem).
