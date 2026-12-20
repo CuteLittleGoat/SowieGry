@@ -34,6 +34,7 @@ const svg =
 
 /** Rząd 10 kwiatków (jak `flowerRow`) jako jeden obrazek SVG — tu 23 płatki: 4 pełne kwiatki i 3 płatki piątego. */
 const ROW_PETALS = 23;
+// Kod SVG rzędu kwiatków przyjaźni z `petals` płatkami (pełne kwiatki, niepełny, puste).
 function rowSvg(petals) {
   const full = Math.floor(petals / PETALS_PER_FLOWER);
   const parts = [];

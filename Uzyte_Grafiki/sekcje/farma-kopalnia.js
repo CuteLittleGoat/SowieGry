@@ -53,6 +53,7 @@ function onFloor(context, w, h, place, zone, draw, unit = 64) {
   });
 }
 
+// Karta rzeczy na podłodze miejsca wyprawy (strefa `zone`, `unit` pikseli na kafelek).
 const thing = (key, name, what, when, place, draw, { zone = FIRST_ZONE[place], unit = 64, size = SQUARE } = {}) =>
   item(key, name, what, when, FARMA, (context, w, h) => onFloor(context, w, h, place, zone, draw, unit), { size });
 
@@ -79,6 +80,7 @@ function levelOf(place, levelNo) {
   };
 }
 
+// Karta poziomu strefy: trzeci poziom strefy z generatora gry (światło 7 kafelków).
 const levelItem = (place, zone, index) => {
   const levelNo = index * ZONE_LEVELS + 3;
   return item(
@@ -105,6 +107,7 @@ const levelItem = (place, zone, index) => {
 
 // Pierwsza strefa, w której kamień się trafia (tam go rysujemy).
 const zoneWith = (zones, kind) => zones.find((zone) => zone.rocks?.[kind])?.id || zones[0].id;
+// Rodzaje kamieni ze wszystkich stref miejsca (bez powtórzeń).
 const rocksOf = (zones) => [...new Set(zones.flatMap((zone) => Object.keys(zone.rocks || {})))];
 
 const ROCK_DRAW = {
@@ -115,6 +118,7 @@ const ROCK_DRAW = {
 };
 const ROCK_WORD = { kopalnia: "Kamień", las: "Przeszkoda", grota: "Skała", lochy: "Przeszkoda" };
 
+// Karty kamieni i przeszkód miejsca (rysowane w pierwszej strefie, w której się trafiają).
 const rockItems = (place) =>
   rocksOf(PLACE_ZONES[place]).map((kind) => {
     const zone = zoneWith(PLACE_ZONES[place], kind);
@@ -155,17 +159,18 @@ const FOE_TEXT = {
   wciornastek: "Wciornastek — wąski owad z frędzlowymi skrzydełkami.",
 };
 
+// Przeciwnik rysunkiem gry (jak render/mine.js): pająk, pełzające szkodniki lasu, grota, lochy, reszta — ćmy.
 function drawFoe(context, kind, x, y) {
   const options = { time: 0.4, reducedMotion: true };
   if (kind === "pajak") art.drawSpider(context, x, y, options);
-  else if (forest.FOREST_PESTS?.includes?.(kind) || ["mszyca", "slimak", "gasienica"].includes(kind))
-    forest.drawPest(context, x, y, kind, options);
+  else if (["mszyca", "slimak", "gasienica"].includes(kind)) forest.drawPest(context, x, y, kind, options);
   else if (grotto.GROTTO_PESTS.includes(kind)) grotto.drawGrottoPest(context, x, y, kind, options);
   else if (dungeon.DUNGEON_PESTS.includes(kind)) dungeon.drawDungeonPest(context, x, y, kind, options);
   else art.drawMoth(context, x, y, kind, options);
 }
 
-const FOE_PLACE = (kind) => FOES[kind]?.place || (kind === "pajak" || kind === "zlota-cma" ? "kopalnia" : "kopalnia");
+// Miejsce wyprawy przeciwnika (bez `place` w data/mine.js — kopalnia).
+const FOE_PLACE = (kind) => FOES[kind]?.place || "kopalnia";
 
 const BOSS_DRAW = {
   kopalnia: art.drawBossMoth,

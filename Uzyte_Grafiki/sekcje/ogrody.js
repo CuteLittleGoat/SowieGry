@@ -15,6 +15,7 @@ const STAGES = 5;
 // Liczba sztuk gatunku, od której roślina jest na danym etapie (etap 1 — od 1 sztuki, potem kamienie milowe).
 const STAGE_FROM = [1, ...MILESTONES];
 
+// Nazwa rozdziału ogrodu.
 const chapterName = (id) => CHAPTERS.find((chapter) => chapter.id === id)?.name || id;
 
 /** Ogród narysowany rendererem gry na płótnie w×h (płótno na chwilę w stronie — renderer mierzy je z układu). */
@@ -56,6 +57,7 @@ function pot(context, x, y, scale) {
 }
 
 const shapesFor = new WeakMap();
+// Kształty roślin gry dla danego płótna (jeden zestaw na płótno).
 function plantShapes(context) {
   if (!shapesFor.has(context)) shapesFor.set(context, createPlantShapes(context));
   return shapesFor.get(context);

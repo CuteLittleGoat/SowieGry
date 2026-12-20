@@ -17,7 +17,6 @@ import {
   setSeasonLook,
 } from "../../SowiaFarma/render/ground.js";
 import { CROP_BOX, GROUND_LINE } from "../../SowiaFarma/render/crops.js";
-import { tilesOf } from "../../SowiaFarma/sim/areas.js";
 import { fill, item } from "../kit.js";
 import { DAY, FARMA, crops, farmState, farmaScene, inTiles } from "./farma-kit.js";
 
@@ -48,6 +47,7 @@ const crop =
       }),
     });
 
+// Rozmiar karty w pikselach z rozmiaru w kafelkach (`scale` pikseli na kafelek).
 const cardOf = (size, scale = 50) => [Math.round(size[0] * scale), Math.round(size[1] * scale)];
 
 // ---------- Kafelki uprawy ----------
@@ -402,6 +402,7 @@ const whenOf = (info) =>
       ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
       : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`;
 
+// Karta ozdoby z Przytulnego Gniazdka (wybranej w stanie, lato): wycinek sceny wokół `look` albo cała scena (wnętrze).
 function decorItem(key) {
   const info = DECOR[key];
   const [what, look, size, levels = {}, scene = FARM] = DECOR_VIEW[key];

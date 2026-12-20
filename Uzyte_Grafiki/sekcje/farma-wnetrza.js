@@ -25,8 +25,10 @@ const inside =
       minWorld: { width: size[0], height: size[1] },
       state: farmState(levels, change),
     });
+// Rozmiar karty w pikselach z rozmiaru w kafelkach (60 px na kafelek).
 const cardOf = (size, scale = 60) => [Math.round(size[0] * scale), Math.round(size[1] * scale)];
 
+// Obiekt domu po `id`; `centerOf` — środek kadru na obiekt (`dy` — przesunięcie w dół).
 const object = (id) => HOUSE.objects.find((entry) => entry.id === id);
 const centerOf = (entry, dy = 0.3) => ({ x: entry.x + (entry.w || 1) / 2, y: entry.y + (entry.h || 1) / 2 + dy - 0.5 });
 

@@ -25,6 +25,7 @@ import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
 
 const DZIUPLA = ["Sowia Dziupla"];
+// Rysowanie karty z kodu SVG gry.
 const svg = (text, options) => (context, w, h) => drawSvg(context, text, w, h, options);
 
 const OUTFITS = {
@@ -93,6 +94,7 @@ const CARD_GAMES = [
   ["farma", "Sowia Farma"],
 ];
 
+// Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.
 function shopLabel(id) {
   if (id.startsWith("outfit:"))
     return [OUTFITS[id.slice(7)] || id, "Dodatek Sówki za piórka (Sowi Butik, zakładka „Sówka”)."];
@@ -103,6 +105,7 @@ function shopLabel(id) {
   return [entry.label, `${KINDS[entry.kind]?.label || "Rzecz"} za Wypluffki: ${entry.text}`];
 }
 
+// Ikona aplikacji (assets/icons/icon.svg) jako tekst SVG.
 const iconFile = async () => (await fetch(new URL("../../assets/icons/icon.svg", import.meta.url))).text();
 
 // Opisy rysowanych ikonek osiągnięć (shared/meta/achievement-icons.js).

@@ -1721,7 +1721,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ✅ 2026-12-20 |
 | A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ✅ 2026-12-20 |
 | A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ✅ 2026-12-20 |
-| A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ⏳            |
+| A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ⏳            |
 | A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                                                                                             | ⏳            |
 
@@ -1860,6 +1860,16 @@ Wyniki części:
   (ciemne poziomy rysują własny gradient — obrazek pomocniczy bez zmian). Dokumentacja: w głównym
   `docs/Documentation.md` pełny opis funkcji `scripts/kopia-firestore.mjs` (wcześniej tylko ogólnie) i wzmianki
   o nowych komentarzach. Bez nieużywanych zmiennych i eksportów (`isRecent` i `canonical` — opisane, używane w pliku).
+- **A1n (2026-12-20):** `Uzyte_Grafiki/` (27 plików). Dopisane ok. 60 komentarzy: strona atlasu (karty,
+  wyszukiwarka, rysowanie przy ekranie) i pomocniki działów (karty ikon, etapy roślin i roślinek-zwierzątek, wspólne
+  rysunki, kamienie i przeciwnicy z wypraw, rzeczy z Kuźni, Pralnia, miasteczko, Łącz i Hoduj, Tory, Trójki). Martwy
+  kod: `inUnits` w `kit.js` i `SPRITE_NAMES` w `sekcje/wspolne.js` (nigdzie nieużywane; `inUnits` usunięty też
+  z dokumentacji), nieużywane importy `SPRITES` i `tilesOf`. Uproszczenia bez zmiany wyniku w
+  `sekcje/farma-kopalnia.js`: `FOE_PLACE` miał warunek, który w obu gałęziach dawał „kopalnia”, a `drawFoe` pytał
+  o nieistniejący `forest.FOREST_PESTS` (lista pełzających szkodników jest teraz wprost, jak w `render/mine.js`).
+  Atlas ma wszystkie grafiki: 1996 kart; sprawdzone jednorazowo — wszystkie 101 roślin, 77 ozdób, 41 rzeczy z Kuźni,
+  5 wyglądów, 3 mikstury, 18 przeciwników i każdy rysunek z `shared/world/catalog.js` (szelki plecaka rysują się na
+  karcie plecaka).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 

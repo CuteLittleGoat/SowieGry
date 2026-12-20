@@ -118,6 +118,7 @@ const DECOR_TEXT = {
 const PROP_T = 0.5;
 const PROP_SEED = 3;
 
+// Karta rzeczy z toru: ozdoba przy drodze, coś nad drogą albo przeszkoda, rysunkiem gry.
 function propItem(group, kind, [name, what, where], width = 0) {
   const kindLabel = group === "decor" ? "Ozdoba przy drodze" : group === "overhead" ? "Nad drogą" : "Przeszkoda";
   return item(`tory:${group}:${kind}`, name, what, `${kindLabel} na planszy: ${where}.`, GAME, (context, w, h) => {

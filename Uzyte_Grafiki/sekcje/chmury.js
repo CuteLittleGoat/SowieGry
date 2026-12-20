@@ -34,6 +34,7 @@ async function skyRun(w, h, { warp = 0, seconds = 0.4, prepare = null, after = 0
   return { canvas, layout: view.layout(), state: run.state };
 }
 
+// Cały ekran krainy (zrzut prawdziwego biegu) przeniesiony do okienka karty.
 async function scene(context, w, h, options) {
   const { canvas } = await skyRun(w, h, options);
   copy(context, canvas, w, h);
@@ -65,6 +66,7 @@ async function element(context, w, h, place, [spanW, spanH], lift = 0) {
 }
 
 const LISTS = ["platforms", "leaves", "hazards", "warnings", "goats", "hearts", "geysers"];
+// Pusty świat: bez platform, liści, przeszkód, kózek, serc i gejzerów.
 const clear = (state) => LISTS.forEach((list) => (state[list] = []));
 
 const ZONE_TEXT = {

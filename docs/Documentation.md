@@ -2389,8 +2389,7 @@ color })` — SVG z kodu gry (pisany do wstawienia w stronę: bez `xmlns` i wymi
   z marginesem: dopisuje przestrzeń nazw, `width`/`height` z `viewBox` i `color` (kolor dla `currentColor`), usuwa
   pierwszy atrybut `class`.
 - `drawSprite(context, atlas, name, w, h, { pad = 10, catalog, ...options })` — grafika z atlasu jak największa na
-  środku okienka (z kotwicą z katalogu); `inUnits(context, x, y, unit, draw)` — rysowanie w jednostkach;
-  `fill(context, w, h, color)` — tło.
+  środku okienka (z kotwicą z katalogu); `fill(context, w, h, color)` — tło.
 - `offscreenView(w, h, minWorld)` — płótno poza stroną z widokiem Sowiego Silnika (`createView`, gęstość 2) dla
   prawdziwych rendererów scen; `copy(context, canvas, w, h)` i `copyRegion(context, canvas, [x, y, w, h], w, h,
 ratio)` — przeniesienie całości albo wycinka; `pageCanvas(w, h)` — płótno chwilowo wstawione do strony (poza

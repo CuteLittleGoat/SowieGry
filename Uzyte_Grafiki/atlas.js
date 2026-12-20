@@ -11,6 +11,7 @@ const toc = document.querySelector("[data-atlas-toc]");
 const counter = document.querySelector("[data-atlas-count]");
 const search = document.querySelector("[data-atlas-search]");
 
+// Element strony z właściwościami i dziećmi.
 const el = (tag, props = {}, children = []) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -64,6 +65,7 @@ function drawCard(card) {
   return job;
 }
 
+// Karta grafiki: płótno podglądu, numer ID, nazwa, „Co to”, „Kiedy”, gra / gry i tekst do wyszukiwarki.
 function buildCard(entry, section) {
   const id = ATLAS_IDS[entry.key];
   if (!id) console.warn(`Atlas grafik: brak numeru ID dla ${entry.key} (uruchom node scripts/atlas-id.mjs)`);
@@ -99,6 +101,7 @@ function buildCard(entry, section) {
   return node;
 }
 
+// Spis działów (z liczbą grafik) i działy z grupami kart; licznik grafik.
 function render() {
   for (const section of SECTIONS) {
     const count = section.groups.reduce((sum, group) => sum + group.items.length, 0);
@@ -122,6 +125,7 @@ function render() {
   counter.textContent = `Grafik w atlasie: ${cards.length}.`;
 }
 
+// Rysowanie podglądu, gdy karta jest najwyżej 800 px od ekranu (raz).
 function watch() {
   const observer = new IntersectionObserver(
     (records) => {
@@ -137,6 +141,7 @@ function watch() {
   for (const card of cards) observer.observe(card.node);
 }
 
+// Wyszukiwarka: liczba — początek numeru ID, tekst — nazwa, opis, gra, dział; puste grupy i działy znikają.
 function filter() {
   const query = search.value.trim().toLowerCase();
   let shown = 0;

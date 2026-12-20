@@ -1,5 +1,4 @@
 // Atlas grafik — dział 1: Sówka i postacie Sowiego Świata (shared/world/, assets/svg/) — wspólne dla wielu gier.
-import { SPRITES } from "../../shared/world/catalog.js";
 import { drawOwl } from "../../shared/world/owl.js";
 import { SPECIES } from "../../shared/world/species.js";
 import { drawSprite, item, speciesAtlas, worldAtlas } from "../kit.js";
@@ -15,6 +14,7 @@ const OWL_GAMES = [
 ];
 const RUNNERS = ["Sowia Ucieczka", "Sowie Tory", "Sowa w Chmurach"];
 
+// Rysowanie karty grafiką z atlasu Sowiego Świata.
 const sprite = (name, options) => async (context, w, h) => drawSprite(context, await worldAtlas(), name, w, h, options);
 
 /** Sówka (stoi) z dodatkiem z garderoby — tak jak w grach. */
@@ -308,5 +308,3 @@ export const SECTION = {
     },
   ],
 };
-
-export const SPRITE_NAMES = Object.keys(SPRITES);

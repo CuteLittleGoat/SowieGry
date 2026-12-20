@@ -72,18 +72,6 @@ export function drawSprite(context, atlas, name, w, h, { pad = 10, catalog = SPR
   context.restore();
 }
 
-/**
- * Rysuje w jednostkach (np. kafelka Farmy): `unit` pikseli na jednostkę, (x, y) — punkt (0, 0) w pikselach.
- */
-export function inUnits(context, x, y, unit, draw) {
-  context.save();
-  context.translate(x, y);
-  context.scale(unit, unit);
-  const result = draw();
-  context.restore();
-  return result;
-}
-
 /** Wypełnia tło okienka kolorem (np. trawa pod kafelkiem Farmy). */
 export function fill(context, w, h, color) {
   context.fillStyle = color;

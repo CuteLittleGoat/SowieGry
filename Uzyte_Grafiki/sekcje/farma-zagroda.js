@@ -42,6 +42,7 @@ const STAGE_TEXT = [
     "Główka z zamkniętymi oczkami i literkami „Zzz” — roślinka śpi: rośnie albo, po zbiorze, czeka, aż składnik odrośnie.",
   (plant) => `${LOOK[plant.id]} Oczka otwarte (mrugają), różowe policzki i uśmiech.`,
 ];
+// Gdzie rośnie roślinka-zwierzątko.
 const WHERE = (plant) => (plant.place === "staw" ? "W akwarium-stawie w szklarni" : "W Zagrodzie na farmie");
 const STAGE_WHEN = [
   (plant) => `${WHERE(plant)} — zaraz po posadzeniu sadzonki.`,
@@ -78,6 +79,7 @@ for (const plant of ANIMALS)
     if (!SHARED.has(look)) SHARED.set(look, []);
     SHARED.get(look).push(plant);
   });
+// Roślinki z takim samym rysunkiem etapu `index`.
 const sharedWith = (plant, index) => SHARED.get(`${plant.place}#${cropSignature(plant.id, index)}`) || [plant];
 // Etapy z takim samym rysunkiem jak roślina z działu „Sowia Farma — rośliny” (kiełek Kaczeńczyka i roślin stawu) —
 // bez własnej karty: roślinka jest wypisana na tamtej wspólnej karcie.
@@ -86,8 +88,10 @@ const PLANT_LOOKS = new Set(
     STAGES.map((_, index) => `${plant.place}#${cropSignature(plant.id, index)}`),
   ),
 );
+// Czy etap wygląda jak roślina z działu „rośliny” (wtedy bez własnej karty).
 const inPlants = (plant, index) => PLANT_LOOKS.has(`${plant.place}#${cropSignature(plant.id, index)}`);
 
+// Karta etapu roślinki (wspólny rysunek — z listą roślinek).
 function stageItem(plant, index) {
   const others = sharedWith(plant, index);
   const shared = others.length > 1;
@@ -102,6 +106,7 @@ function stageItem(plant, index) {
   );
 }
 
+// Karta ikony z Zagrody (składnik, sadzonka) z malarza przedmiotów.
 const iconItem = (key, name, what, when) =>
   item(
     `farma:zagroda:ikona:${key}`,
@@ -126,6 +131,7 @@ const GOODS_WHAT = Object.freeze({
 const GOODS_WHEN =
   "W plecaku (grupa „Do kuchni”) i skrzyni po zbiorze, na kartach przepisów z Zagrody w oknie „Kuchnia”, u Henia na targu (grupa „Z Zagrody”) i w skrzynce sprzedaży; ulubiony prezent jednego z mieszkańców. Lepsze sztuki mają w rogu srebrne albo złote gwiazdki.";
 
+// Karty roślinki: jej etapy (bez wspólnych i tych z działu „rośliny”) i ikony.
 function plantItems(plant) {
   const stages = STAGES.map((_, index) => index).filter(
     (index) => sharedWith(plant, index)[0] === plant && !inPlants(plant, index),
@@ -189,6 +195,7 @@ const LEVEL_TEXT = [
   ],
 ];
 
+// Rzecz Zagrody na trawie latem (kafelek `unit` px u dołu karty).
 const onGrass = (context, w, h, draw, unit = 80) => {
   setSeasonLook("lato");
   fill(context, w, h, COLORS.grass);

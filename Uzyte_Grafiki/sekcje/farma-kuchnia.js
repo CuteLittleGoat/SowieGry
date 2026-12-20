@@ -12,6 +12,7 @@ const CARD = [130, 130];
 const BACK = "#fff6e3";
 const PX = 200;
 
+// Karta ikony kuchni (danie, składnik) z malarza przedmiotów na kremowym tle.
 const icon = (key, name, what, when, source) =>
   item(
     `farma:kuchnia:${key}`,

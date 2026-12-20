@@ -11,6 +11,7 @@ const GAME = ["Sowie Trójki"];
 const TILE = [130, 130];
 const CELL = 110;
 
+// Atlas Sowich Trójek i malarz kafelków gry (tworzony raz).
 const trojkiAtlas = () => atlasOf("trojki", TROJKI_SPRITES);
 let painter = null;
 async function tiles() {
@@ -98,6 +99,7 @@ async function levelScene(context, w, h, id) {
   }
 }
 
+// Karta całego poziomu `id` narysowanego rendererem gry.
 const scene = (key, name, what, when, id) =>
   item(key, name, what, when, GAME, (context, w, h) => levelScene(context, w, h, id), { size: [260, 290] });
 

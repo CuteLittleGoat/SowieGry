@@ -10,6 +10,7 @@ const ITEM = [150, 150];
 const GOAT_URL = new URL("../../assets/svg/kozki/koza.svg", import.meta.url).href;
 
 const painters = new WeakMap();
+// Malarz roślin gry (plants.js) dla danego płótna (jeden na płótno).
 function painter(context) {
   if (!painters.has(context)) painters.set(context, createPlantPainter(context));
   return painters.get(context);
@@ -17,6 +18,7 @@ function painter(context) {
 
 // Rysunek kózki w plants.js czeka na obrazek koza.svg — pierwsze rysowanie go zamawia, potem czekamy na wczytanie.
 let goatLoaded = null;
+// Czeka, aż obrazek kózki koza.svg się wczyta (raz).
 function goatReady() {
   if (!goatLoaded) {
     const scratch = document.createElement("canvas").getContext("2d");
@@ -30,6 +32,7 @@ function goatReady() {
   return goatLoaded;
 }
 
+// Jedna roślina albo rzecz z planszy na jasnozielonym tle.
 function drawItem(context, w, h, target) {
   fill(context, w, h, "#eaf6ee");
   painter(context).item(target, w / 2, h / 2, Math.min(w, h) * 0.86, 0.4, true);
@@ -71,6 +74,7 @@ const SAMPLE = [
   [45, { chain: "monpilea", level: 1 }],
   [52, { chain: "storczyk", level: 3 }],
 ];
+// Przykładowa plansza: rośliny z listy SAMPLE; `sampleBlocks` — nuta i skrzynka.
 const sampleCells = () => {
   const cells = [];
   for (const [index, value] of SAMPLE) cells[index] = value;
@@ -109,6 +113,7 @@ const BLOCK_TEXT = {
 // Hybryda: skąd się bierze (np. „Monstera × Pilea”).
 const parents = (id) => HYBRIDS[id]?.parents.map((parent) => CHAINS[parent]?.name || parent).join(" × ") || "";
 
+// Karty wszystkich poziomów łańcucha roślin (z rodzicami krzyżówki).
 const chainItems = (id, chain) =>
   chain.levels.map((name, index) =>
     item(

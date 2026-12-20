@@ -50,6 +50,7 @@ const LOOK_ON_OWL = {
   ],
 };
 
+// Wygląd Sówki na wyprawie z rzeczą `id`: czapka, lampa albo wagonik (rodzaj „zjazd”).
 const lookOf = (id) => {
   const kind = LOOKS[id].kind;
   if (kind === "czapka") return { hat: id, lamp: false, ride: null };
@@ -57,6 +58,7 @@ const lookOf = (id) => {
   return { hat: null, lamp: false, ride: { fade: 1, up: 0 } };
 };
 
+// Karta ikony rzeczy z wyprawy (malarz przedmiotów, `gearCanvas`).
 const icon = (key, name, what, when) =>
   item(
     `farma:wyprawa:rzecz:${key}`,
@@ -71,6 +73,7 @@ const icon = (key, name, what, when) =>
     { size: ICON_CARD },
   );
 
+// Klasy, które mogą używać rzeczy („każda klasa” albo nazwy).
 const classNames = (gear) =>
   gear.classes.length === Object.keys(CLASSES).length
     ? "każda klasa"
@@ -146,11 +149,13 @@ const LOOK_TEXT = {
   "wyglad:wagonik-rakieta": "Czerwono-biały wagonik-rakieta z okienkiem i płomykami.",
 };
 
+// Opis broni: własny tekst albo opis metalu z poziomu kucia.
 function weaponText(gear) {
   if (WEAPON_TEXT[gear.id]) return WEAPON_TEXT[gear.id];
   return METAL_TEXT[gear.kind][gear.tier - 1];
 }
 
+// Skąd rzecz: startowa, Butik (uderzenia albo wyprawy), boss, przyjaźń z Bogną albo Kuźnia.
 function gearWhen(gear) {
   const who = `Klasa: ${classNames(gear)}.`;
   const where = "Ikona w Skrzyni górniczej i w Kuźni; ten sam rysunek Sówka nosi na wyprawie.";
@@ -167,6 +172,7 @@ const TEXTS = { bron: weaponText, reka: (gear) => HAND_TEXT[gear.id] };
 TEXTS.stroj = (gear) => OUTFIT_TEXT[gear.id];
 TEXTS.amulet = (gear) => AMULET_TEXT[gear.id];
 
+// Karty wszystkich rzeczy z miejsca `slot` (broń, ręka, strój, amulet).
 const gearOf = (slot) =>
   Object.values(GEAR)
     .filter((gear) => gear.slot === slot)

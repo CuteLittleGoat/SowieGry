@@ -31,6 +31,7 @@ const BACK = { dom: "#fbeedd", staw: "#bfe6f2", palma: "#e9dcc3" };
 /** Kafelek karty: lewy górny róg i bok (w pikselach) — ten sam dla etapu rośliny i jej efektu. */
 const tileBox = (w, h) => ({ u: UNIT, left: (w - UNIT) / 2, top: h - UNIT - 6 });
 
+// Etap rośliny jak w grze: na grządce (pole, ogród, szklarnia) albo na tle miejsca (dom, staw, palmiarnia).
 function drawStage(context, w, h, plant, stage) {
   const { u, left, top } = tileBox(w, h);
   if (ON_BED.has(plant.place)) {
@@ -44,6 +45,7 @@ function drawStage(context, w, h, plant, stage) {
   context.drawImage(image, left + u / 2 - width / 2, top + (GROUND_LINE + CROP_BOX.base) * u - height, width, height);
 }
 
+// Dopisek do opisu odmiany-niespodzianki (tylko w atlasie).
 const surprise = (plant) => (plant.from ? " Niespodzianka — nie opisujemy jej graczom (README, teksty w grze)." : "");
 
 // Etapy pokazywane w atlasie: niespodzianka (`from`) do etapu 2 wygląda jak roślina, z której nasion wyrasta — tylko 3 i 4.
@@ -65,6 +67,7 @@ for (const plant of CATALOG)
 // wspólnej karty; jej własne karty są w dziale „Sowia Farma — Zagroda”.
 for (const plant of PLANTS.filter((entry) => entry.category === "zagroda"))
   for (const index of shownStages(plant)) SHARED.get(`${backOf(plant)}#${cropSignature(plant.id, index)}`)?.push(plant);
+// Rośliny z takim samym rysunkiem etapu `index` (pierwsza daje kartę).
 const sharedWith = (plant, index) => SHARED.get(`${backOf(plant)}#${cropSignature(plant.id, index)}`) || [plant];
 const PLACE_WORD = {
   pole: "pole",
@@ -75,6 +78,7 @@ const PLACE_WORD = {
   staw: "staw",
 };
 const WHERE = Object.fromEntries(PLACES.map(([place, , where]) => [place, where]));
+// Tekst od wielkiej litery.
 const capital = (text) => `${text[0].toUpperCase()}${text.slice(1)}`;
 // Roślinki Farmy na półce w Dziupli (dojrzałe, w doniczce) — shared/dziupla/state.js.
 const ON_SHELF = new Set(FARMA_PLANTS.map((plant) => plant.id.split(":")[1]));
@@ -106,6 +110,7 @@ const LOOK_TEXT = {
 };
 // Nasiona niezwykłe na kramach wędrowców (Sowa-podróżniczka Aurora — `magic` w data/visitors.js, etap R6).
 const ON_KRAM = new Set(Object.values(STALLS).flatMap((stall) => stall.magic || []));
+// Gdzie widać nasiona (kram Aurory, przyjaciele, Butik, Kwiaciarnia albo Kozi Sklepik); `cropWhen` — plon.
 const seedWhen = (plant) =>
   ON_KRAM.has(plant.id)
     ? "W plecaku, skrzyni, w Kozim Sklepiku (po odblokowaniu) i na kramie Sowy-podróżniczki Aurory (zawsze jedna torebka nasion niezwykłych)."
@@ -121,6 +126,7 @@ const cropWhen = (plant) =>
     ? "W plecaku, skrzyni i przy sprzedaży (nie ma go w zamówieniach z tablicy)."
     : "W plecaku, skrzyni, na targu i w zamówieniach.";
 
+// Karty rośliny: etapy (wspólny rysunek — jedna karta), ikona nasion albo sadzonki i ikona plonu.
 function plantItems(plant, where) {
   const stages = shownStages(plant)
     .map((index) => [STAGES[index], index])

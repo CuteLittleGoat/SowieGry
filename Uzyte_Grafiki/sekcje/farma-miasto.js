@@ -57,6 +57,7 @@ const KRAM_TEXT = {
 };
 // Ziarno stanu atlasu — dni z gościem na placu (pierwsza wizyta od lata) i dzień bez gościa.
 const SEED = farmState().seed;
+// Dzień pierwszej wizyty wędrowca `id` od lata; `emptyDay` — pierwszy dzień bez gościa na placu.
 const guestDay = (id) => nextVisitOf(SEED, id, DAY.lato).from;
 const emptyDay = () => {
   let day = DAY.lato;
@@ -80,9 +81,11 @@ const street =
       minWorld: { width: size[0], height: size[1] },
       state: farmState({}, change),
     });
+// Rozmiar karty w pikselach z rozmiaru w kafelkach.
 const cardOf = (size, scale = 50) => [Math.round(size[0] * scale), Math.round(size[1] * scale)];
 
 const SHOP_SIZE = [5.2, 5.4];
+// Środek kadru na sklep przy ulicy.
 const shopLook = (building) => ({ x: building.x + building.w / 2, y: 2.7 });
 
 /** Znaczek (prezent albo balonik) w jednostkach świata — kafelek 110 px na środku okienka. */

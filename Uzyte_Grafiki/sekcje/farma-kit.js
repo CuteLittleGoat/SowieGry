@@ -29,6 +29,7 @@ export const FARMA_SPRITES = Object.freeze(
     ),
   ),
 );
+// Atlas grafik SVG, których używa Farma (Sówka, Garderoba, humbak, kózki bez skoku).
 export const farmaAtlas = () => atlasOf("farma", FARMA_SPRITES);
 
 export const crops = createCropPainter();

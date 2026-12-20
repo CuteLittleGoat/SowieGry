@@ -97,6 +97,7 @@ const inside =
       at: look ? null : { x: 2, y: HOUSE_H - 2 },
       minWorld: { width: size[0], height: size[1] },
     });
+// Rozmiar karty w pikselach z rozmiaru w kafelkach (30 px na kafelek); `WHOLE` — cała Pralnia.
 const cardOf = (size, scale = 30) => [Math.round(size[0] * scale), Math.round(size[1] * scale)];
 const WHOLE = cardOf([LAUNDRY_W, HOUSE_H]);
 
@@ -215,6 +216,7 @@ const tile =
     inTiles(context, (w - unit) / 2, (h - unit) / 2 - lift, unit, () => draw(context));
   };
 
+// Karta działu Pralni (klucz `farma:pralnia:…`).
 const picture = (key, name, what, when, draw, size = SQUARE) =>
   item(`farma:pralnia:${key}`, name, what, when, FARMA, draw, { size });
 
@@ -358,6 +360,7 @@ const CREASES = [
   [1.85, 1.35, -0.5, 2],
   [1.55, 1.05, 0.55, 0],
 ];
+// Minigra prasowania jak w ui/laundry-games.js: deska w kropki, koszula z zagnieceniami, żelazko (z parą).
 function ironGame(context, w, h, { steamy = false } = {}) {
   const unit = w / IRON_W;
   context.save();

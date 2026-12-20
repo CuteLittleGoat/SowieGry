@@ -41,6 +41,7 @@ const CARD = [130, 130];
 const BACK = "#fff6e3";
 const PX = 200;
 
+// Karta ikony z malarza przedmiotów gry (`source()` daje płótno) na kremowym tle.
 const icon = (key, name, what, when, source) =>
   item(
     `farma:ikona:${key}`,
@@ -308,6 +309,7 @@ const TOOL_WHEN = {
   kilof: "W kopalni (pasek wyprawy) i w Kuźni Kozy Bogny (ulepszenia).",
 };
 
+// Karty narzędzia na każdym poziomie ulepszenia (0 — podstawowy wygląd).
 function toolItems(tool, names) {
   return names.map((name, level) =>
     icon(
