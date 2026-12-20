@@ -35,6 +35,7 @@ export const PLANT_GROUPS = Object.freeze([
 ]);
 
 const number = new Intl.NumberFormat("pl-PL");
+// Zamienia znaki specjalne HTML na encje (nazwy ozdób, roślinek i zdjęć).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -93,6 +94,7 @@ export function openDecorator({
   onChange = () => {},
 } = {}) {
   let unsubscribe = null;
+  // Zmiana Akademii (np. nowe piórka) — odświeżenie otwartego widoku.
   const onAcademy = () => !sheet.closed() && refresh();
   const sheet = openSheet({
     title: "Dekorator Dziupli",
@@ -105,16 +107,19 @@ export function openDecorator({
     },
   });
   const state = { slot: null };
+  // Profil gracza, odblokowania (postęp, zakupy, Wypluffki, Galeria) i zdjęcia Galerii.
   const profile = () => cloud?.profile?.() || {};
   const context = () => unlockContext({ profile: profile(), wallet: store?.wallet?.() || null });
   const photos = () => gallery()?.PHOTOS || [];
 
+  // Stawia rzecz `id` (null — pusto) w miejscu `slotId`: zapis w profilu po DECOR_SAVE_MS i przerysowanie pokoju.
   function place(slotId, id) {
     cloud?.updateProfile?.((current) => placeDecor(current, slotId, id), { delayMs: DECOR_SAVE_MS });
     onChange(slotId);
   }
 
   // --- lista miejsc -------------------------------------------------------------------------------------------------
+  // Lista miejsc: półka (zablokowane miejsca z warunkiem albo ceną) i miejsca w pokoju z tym, co tam stoi.
   function showList() {
     state.slot = null;
     const ctx = context();
@@ -142,10 +147,12 @@ export function openDecorator({
   // --- wybór dla miejsca ---------------------------------------------------------------------------------------------
   const back = `<button type="button" class="dz-tile-button dz-decor-back" data-decor-back>← Wszystkie miejsca</button>`;
 
+  // Wybór roślinki dla miejsca na półce: grupy według gier, zablokowane z opisem, skąd je wziąć.
   function plantPicker(slotId) {
     const ctx = context();
     const placed = resolvePlaced(profile().dziupla, ctx);
     const plants = shelfPlants(ctx);
+    // Kafelek roślinki z podglądem, „Postaw” albo kłódką z opisem.
     const tile = (plant) => {
       const selected = placed[slotId] === plant.id;
       return `<article class="dz-tile${plant.available ? "" : " is-soon"}" data-tile="${plant.id}">
@@ -192,10 +199,12 @@ export function openDecorator({
     }
   }
 
+  // Wybór zdjęcia z Galerii na obrazek (tylko odblokowane).
   function photoPicker() {
     const ctx = context();
     const placed = resolvePlaced(profile().dziupla, ctx);
     const list = photos();
+    // Kafelek zdjęcia z miniaturą i „Powieś”.
     const thumb = (photo) => {
       const open = ctx.photos.has(photo.id);
       const selected = placed.obrazek === photo.id;
@@ -213,11 +222,13 @@ export function openDecorator({
       <p class="dz-shop-note">Kolejne zdjęcia odblokowujesz w grach — zobaczysz je w Galerii.</p>`;
   }
 
+  // Wybór ozdoby dla miejsca w pokoju: za granie i za piórka, Premium za Wypluffki, „Przywróć domyślne”.
   function decorPicker(slotId) {
     const entry = slotById(slotId);
     const ctx = context();
     const placed = resolvePlaced(profile().dziupla, ctx);
     const options = decorOptions(slotId, ctx, placed);
+    // Przycisk ozdoby według stanu: stoi tu, „Postaw”, cena w piórkach albo Wypluffkach, „Wkrótce” albo pasek postępu.
     const button = (option) => {
       if (option.state === "wybrane")
         return `<button type="button" class="dz-tile-button is-on" data-pick="${option.id}" aria-pressed="true">Stoi tu</button>`;
@@ -230,6 +241,7 @@ export function openDecorator({
       if (option.state === "wkrotce") return `<button type="button" class="dz-tile-button" disabled>Wkrótce</button>`;
       return `<span class="dz-decor-progress" role="img" aria-label="Postęp ${Math.round(option.share * 100)}%"><span style="transform:scaleX(${option.share})"></span></span>`;
     };
+    // Kafelek ozdoby (Premium ze złotą ramką, „Wkrótce” bez rysunku).
     const tile = (option) => `<article class="dz-tile${option.premium ? " is-legendarny" : ""}${
       option.state === "wkrotce" ? " is-soon" : ""
     }" data-tile="${option.id}">
@@ -248,6 +260,7 @@ export function openDecorator({
       ${entry?.default ? `<button type="button" class="dz-topup-secondary" data-pick-default>Przywróć domyślne</button>` : ""}`;
   }
 
+  // Pokazuje listę miejsc albo wybór dla jednego miejsca (półka, obrazek, ozdoba).
   function show(slotId) {
     if (!slotId) return showList();
     state.slot = slotId;
@@ -258,6 +271,7 @@ export function openDecorator({
     sheet.body.querySelector("[data-decor-back]")?.focus({ preventScroll: true });
   }
 
+  // Odświeża bieżący widok, zachowując przewinięcie i fokus na kafelku.
   function refresh() {
     const focusKey = document.activeElement?.closest?.("[data-tile]")?.dataset.tile;
     const scroll = sheet.root.scrollTop;
@@ -301,6 +315,7 @@ export function openDecorator({
         title: "Kupić w Dekoratorze?",
         text: `${item.label} za ${number.format(item.feathers)} piórek (masz ${number.format(feathers)}).`,
         trigger: target,
+        // Zakup ozdoby za piórka (dziennik zakupów w profilu); za mało piórek — komunikat.
         onConfirm: () => {
           const result = buyDecor(item.id, { cloud, academy: academy() });
           if (!result.ok) {

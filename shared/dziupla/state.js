@@ -9,11 +9,13 @@ import { CHAPTERS as GARDEN_CHAPTERS, PLANTS as GARDEN_PLANTS } from "../../Sowi
 import { CHAINS, POT } from "../../LaczIHoduj/config.js";
 import { DZIUPLA_VERSION, SHELF, SLOTS, decorById, slotById } from "./items.js";
 
+// Czy to zwykły obiekt (nie tablica, nie null) — do sprawdzania zapisu.
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
 /** Klucz zakupu ozdoby za piórka w dzienniku Sowiego Butiku (`profil.shop.purchases`). */
 export const decorPurchaseKey = (id) => `decor:${id}`;
 
+// Stan nowej Dziupli: ozdoby domyślne miejsc, Monstera na półce, nic jeszcze nie obejrzane.
 export function defaultDziupla() {
   const placed = Object.fromEntries(SLOTS.filter((slot) => slot.default).map((slot) => [slot.id, slot.default]));
   return { version: DZIUPLA_VERSION, placed: { ...placed, ...SHELF.default }, seen: {} };

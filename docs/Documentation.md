@@ -158,8 +158,8 @@ shared/
   world/                  (Sowi Świat — tokeny kolorów, czcionka, Sówka, gatunki sów, katalog grafik postaci)
   ui/                     (wspólny interfejs gier: HUD, komunikaty, okna, menu pauzy, ekran wyników, ui.css; od W4 swatch.js — główka sowy w kolorach palety)
   meta/                   (SowieProgress — zdarzenia; academy.js — Sowia Akademia; shop.js — Sowi Butik; wypluffki.js — Wypluffki: katalog i zasady (Analiza 7b); missions.js — misje garderoby; guides-data.js — instrukcje)
-  dziupla/                (Sowia Dziupla — moduły ES (Analiza 7, od D1): items.js — miejsca i ozdoby, state.js — zapis, odblokowania, półka z roślinkami z gier; od D2: main.js — strona podglądu dziupla.html, art.js — rysunki pokoju, plants.js — doniczki i roślinki, doladuj.js — „Doładuj Wypluffki” (W3), dziupla.css; od D3 + W4: sheet.js — pełnoekranowe arkusze i stos Escape, butik.js — Sowi Butik i wspólna logika zakupu, szafa.js — Szafa, bank.js — „wpłynęło…” i ulotka oferty dnia; od D4: dekorator.js — Dekorator Dziupli; od 2026-12-06: butik-icons.js — rysowane ikonki Sowiego Butiku)
-  menu/                   (menu główne — moduły ES: zakładki Gry, Jak grać, Galeria, Sowa; menu.css; menu wersji demo)
+  dziupla/                (Sowia Dziupla — moduły ES (Analiza 7, od D1): items.js — miejsca i ozdoby, state.js — zapis, odblokowania, półka z roślinkami z gier; od D2: main.js — strona Dziupli (od 2026-11-29 ekran startowy index.html; wcześniej podgląd dziupla.html), art.js — rysunki pokoju, plants.js — doniczki i roślinki, doladuj.js — „Doładuj Wypluffki” (W3), dziupla.css; od D3 + W4: sheet.js — pełnoekranowe arkusze i stos Escape, butik.js — Sowi Butik i wspólna logika zakupu, szafa.js — Szafa, bank.js — „wpłynęło…” i ulotka oferty dnia; od D4: dekorator.js — Dekorator Dziupli; od 2026-12-06: butik-icons.js — rysowane ikonki Sowiego Butiku)
+  menu/                   (menu — strona menu.html, od 2026-11-29 otwierana z „Więcej” w Dziupli — moduły ES: zakładki Gry, Jak grać, Galeria, Sowa; menu.css; menu wersji demo)
 SowiaUcieczka/            (Sowia Ucieczka — przebudowany SowaRunner, moduły ES na Sowim Silniku; docs/)
 SowieTory/                (Sowie Tory — przebudowana Sowa3 (E5), moduły ES na Sowim Silniku; docs/)
 SowaWChmurach/            (Sowa w Chmurach — przebudowana SowaJumper (E6), moduły ES na Sowim Silniku; docs/)
@@ -909,7 +909,9 @@ profil.dziupla, unlockContext({ profile, wallet }))`: lampa, okno, szafa, Wypluf
   `SowieOgrody/ogrod/config.js`; Łącz i Hoduj i Trójki — liście w kolorze rośliny z kwiatkiem: złotym, diamentowym albo
   tęczowym od poziomu 5), `drawPotPlant(context, shapes, id, { x, bottom, scale, stage, time, pot })` — doniczka
   (trapez z cieniem brzegu, kolor z ozdoby „Doniczki”) **stoi dolną krawędzią na `bottom`**, roślina z
-  `createPlantShapes` nad doniczką (Ogrody) albo liście; zwraca `{ top, bottom }`.
+  `createPlantShapes` nad doniczką (Ogrody) albo liście; zwraca `{ top, bottom }`; `plantShapesFor(context)` — rysunki
+  roślin Sowich Ogrodów związane z płótnem (Dziupla i Dekorator tworzą je raz na płótno). Od audytu A1d bez
+  nieużywanego `gardenChapterName` (nazwę rozdziału Ogrodów liczy `state.js`).
 - **`dziupla.css`** — zmienne `--dz-wall` `clamp(84px, 15dvh, 124px)` i `--dz-floor` `clamp(112px, 21dvh, 168px)`,
   siatka `grid-template-columns: minmax(0, 1fr)` (nic nie rozpycha strony w bok); motyw „Jasne drewno” (słoje —
   `repeating-radial-gradient`); pigułki z obramowaniem, „+” pulsuje (`dz-pulse`, bez ruchu przy ograniczeniu ruchu; od W4
@@ -931,7 +933,8 @@ profil.dziupla, unlockContext({ profile, wallet }))`: lampa, okno, szafa, Wypluf
   „Szyszki — wkrótce”; (3) **„Przetwarzanie płatności…”** — wirująca sówka (`uiIcon("sowa")`, od 2026-12-06 zamiast 🦉) i napisy `PROCESSING` co 650 ms (stuknięcie
   pomija), w tym czasie `requestTopUp` z `wypluffki.js`; odmowa → `TOPUP_REASONS` (np. „Sowi Bank przetwarza Twoje
   poprzednie hu-hu. Koza musi odpocząć.”); (4) **dowód wpłaty** `[data-topup-proof]` (`data-scene`) — obrazek
-  `sceneSvg(sceneFor(kwota), url, { cosmetic })` (warstwy atlasu w kolorach gatunku gracza — `partUrl` pobiera SVG,
+  `sceneSvg(sceneFor(kwota), url, { cosmetic })` (pliki warstw z `sceneFiles(cosmetic)` — części sowy, koza w dwóch
+  pozach, humbak i strój z Garderoby; warstwy w kolorach gatunku gracza — `partUrl` pobiera SVG,
   `recolorOwl`, data URL — strój z Garderoby, dorysowany otwarty dziobek; wariant cichy: „Hu Hu”, skrzydła w dół,
   koza mruga; głośny: „HU HU!”, skrzydła poziomo, fale, koza podskakuje; z humbakiem: zatoka, mokra koza), dane
   (pakiet, kwota, zapłacono, kod `[data-topup-code]`, data, status „czeka na Koziego Admina” z rysowaną klepsydrą (`uiIcon("klepsydra", { inline: true })`) albo bez internetu

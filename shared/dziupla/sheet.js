@@ -4,6 +4,7 @@
 
 const stack = [];
 
+// Escape zamyka tylko arkusz na wierzchu stosu.
 function onKey(event) {
   if (event.key !== "Escape" || !stack.length) return;
   event.preventDefault();
@@ -45,6 +46,7 @@ export function openSheet({ title, name = "", className = "", trigger = null, on
   let isClosed = false;
   const release = onEscape(close);
 
+  // Zamyka arkusz raz: wyrejestrowuje Escape, usuwa go ze strony, woła onClose i oddaje fokus.
   function close() {
     if (isClosed) return;
     isClosed = true;

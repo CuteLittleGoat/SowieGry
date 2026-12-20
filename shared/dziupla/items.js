@@ -26,6 +26,7 @@ export const SLOTS = Object.freeze([
   { id: "zabawka", label: "Zabawka", default: null, empty: true },
 ]);
 
+// Miejsce w pokoju po identyfikatorze (null, gdy nie ma).
 export const slotById = (id) => SLOTS.find((slot) => slot.id === id) || null;
 
 // Półka z roślinkami z gier: 3 miejsca od początku, 4. i 5. za granie albo za Wypluffki (decyzja właściciela do
@@ -50,9 +51,12 @@ export const SHELF = Object.freeze({
   default: Object.freeze({ "polka-1": "ogrody:monstera" }),
 });
 
+// Ozdoba od początku (bez warunku); miejsce to część identyfikatora przed dwukropkiem.
 const start = (id, label) => Object.freeze({ id, slot: id.split(":")[0], label, start: true });
+// Ozdoba za granie: warunki `goals` (jak cele zdjęć Galerii) i opis, skąd ją wziąć.
 const goal = (id, label, goals, text, extra = {}) =>
   Object.freeze({ id, slot: id.split(":")[0], label, goals: Object.freeze(goals), text, ...extra });
+// Ozdoba za piórka (kupowana w Dekoratorze).
 const feathers = (id, label, price) =>
   Object.freeze({ id, slot: id.split(":")[0], label, feathers: price, text: `${price} piórek w Dekoratorze` });
 
@@ -172,5 +176,6 @@ export const PREMIUM_DECOR = Object.freeze(
 export const DECOR = Object.freeze([...FREE_DECOR, ...PREMIUM_DECOR]);
 const BY_ID = new Map(DECOR.map((entry) => [entry.id, entry]));
 
+// Ozdoba po identyfikatorze (null, gdy nie ma) i wszystkie ozdoby jednego miejsca.
 export const decorById = (id) => BY_ID.get(id) || null;
 export const decorForSlot = (slot) => DECOR.filter((entry) => entry.slot === slot);

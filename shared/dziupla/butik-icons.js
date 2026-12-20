@@ -38,7 +38,9 @@ export const ICON_COLORS = Object.freeze({
 });
 const C = ICON_COLORS;
 
+// Zaokrąglenie do 0,01 (krótszy tekst SVG).
 const r1 = (value) => Math.round(value * 100) / 100;
+// Atrybuty konturu w kolorze Sowiego Świata.
 const line = (width = 2) => `stroke="${K}" stroke-width="${width}"`;
 
 /** Opakowanie: `<svg class="dz-icon-svg" viewBox="0 0 40 40">` z zaokrąglonymi łączeniami; `inline` — ikonka w tekście
@@ -62,6 +64,7 @@ function starPath(cx, cy, r, inner = 0.45) {
   }
   return `M${points.join(" L")} Z`;
 }
+// Gwiazdka z konturem (domyślnie złota).
 const star = (cx, cy, r, fill = C.gold, width = 1.3) =>
   `<path d="${starPath(cx, cy, r)}" fill="${fill}" ${line(width)}/>`;
 

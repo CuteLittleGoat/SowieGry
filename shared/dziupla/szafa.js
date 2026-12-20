@@ -18,6 +18,7 @@ export const WARDROBE_TABS = Object.freeze([
   { id: "taniec", label: "Taniec" },
 ]);
 
+// Zamienia znaki specjalne HTML na encje (nazwy rzeczy w szablonach).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -38,6 +39,7 @@ export function lookCaption(tiles, profile) {
  */
 export function openWardrobe({ store, cloud, atlas, tab = "gatunki", trigger = null } = {}) {
   const state = { tab: WARDROBE_TABS.some((entry) => entry.id === tab) ? tab : "gatunki" };
+  // Profil gracza ({} przed wczytaniem).
   const profile = () => cloud?.profile?.() || {};
   const sheet = openSheet({
     title: "Szafa",
@@ -56,6 +58,7 @@ export function openWardrobe({ store, cloud, atlas, tab = "gatunki", trigger = n
     <div data-wardrobe-panel></div>`;
   const canvas = sheet.body.querySelector("[data-wardrobe-owl]");
 
+  // Rysuje duży podgląd Sówki (wybrany dodatek, gatunek albo skórka z atlasu).
   function redraw() {
     if (sheet.closed() || !atlas?.ready?.()) return;
     const box = canvas.getBoundingClientRect();
@@ -73,6 +76,7 @@ export function openWardrobe({ store, cloud, atlas, tab = "gatunki", trigger = n
     });
   }
 
+  // HTML zakładki Szafy: kafelki działów tej zakładki; w Skórkach „Bez skórki”, w Gatunkach — prośba o zdjęcie skórki.
   function panelHtml(tiles) {
     const sections = SECTIONS.filter((section) => section.wardrobe === state.tab);
     const options = { bankOnline: store.bankOnline() };
@@ -98,6 +102,7 @@ export function openWardrobe({ store, cloud, atlas, tab = "gatunki", trigger = n
     return parts.join("") || `<p class="dz-shop-empty">Wkrótce coś tu zawiśnie. Hu-hu!</p>`;
   }
 
+  // Rysuje zakładki i bieżący panel, zachowując fokus na tym samym kafelku.
   function render() {
     if (sheet.closed()) return;
     const focusKey =

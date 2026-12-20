@@ -1711,7 +1711,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1a   | skrypty klasyczne `shared/` (`sowie-platform.js`, `sowie-cloud.js`, `password-gate.js`, `pwa.js`, `owl-gallery.js`, `cute-ui.css`), strony główne, `sw.js`, `config/`, `manifest.webmanifest`, `eslint.config.js`, `playwright.config.js` | ✅ 2026-12-15 |
 | A1b   | `shared/engine/`, `shared/ui/`, `shared/world/`                                                                                                                                                                                           | ✅ 2026-12-15 |
 | A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                                                                                            | ✅ 2026-12-15 |
-| A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ⏳            |
+| A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ✅ 2026-12-20 |
 | A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ⏳            |
 | A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ⏳            |
 | A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ⏳            |
@@ -1761,6 +1761,12 @@ Wyniki części:
   wymagałby dopisania pliku do pamięci startowej PWA i nowej wersji `sw.js` — nie warto dla jednej linijki),
   `WYPLUFFKI_VERSION` (wersja danych katalogu na przyszłe zmiany). Dokumentacja: `docs/Documentation.md` (Akademia bez
   `handle`, `SHOP_VERSION`).
+- **A1d (2026-12-20):** 13 plików `shared/dziupla/` — ok. 140 komentarzy przy funkcjach (pokój, półka i roślinki,
+  Sówka, tablica korkowa, Sowi Butik i wspólna logika zakupu, Szafa, Dekorator, „Doładuj Wypluffki”, arkusze, ikonki).
+  Nieaktualne komentarze poprawione: rysunki roślinek Łącz i Hoduj i Sowich Trójek „do etapu D4” (D4 jest zrobiony,
+  rysunki zostały proste), adresy z zakładką (`dziupla.html#…` → `index.html#…`, z `#dekorator`). Usunięty martwy kod:
+  `gardenChapterName` w `plants.js` (nazwę rozdziału Ogrodów liczy `state.js`). Dokumentacja: `docs/Documentation.md`
+  (`sceneFiles`, `plantShapesFor`, opis folderów `dziupla/` i `menu/` — Dziupla jest stroną startową).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 

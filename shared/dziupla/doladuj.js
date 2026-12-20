@@ -14,6 +14,7 @@ import { onEscape } from "./sheet.js";
 
 const K = "#3b2f4a";
 const number = new Intl.NumberFormat("pl-PL");
+// Liczba po polsku (bez ujemnych) i data z godziną na dowodzie wpłaty.
 const formatNumber = (value) => number.format(Math.max(0, Math.floor(Number(value) || 0)));
 const formatDate = (ms) =>
   new Date(ms).toLocaleString("pl-PL", {
@@ -23,6 +24,7 @@ const formatDate = (ms) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+// Zamienia znaki specjalne HTML na encje (teksty wstawiane do HTML i SVG).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -76,6 +78,7 @@ export function partUrl(file, species = "sowka") {
   return partCache.get(key);
 }
 
+// Plik SVG stroju z nazwy grafiki atlasu („garderoba-kokardka” → garderoba/kokardka.svg).
 const wardrobeFile = (sprite) => (sprite ? `garderoba/${sprite.slice("garderoba-".length)}.svg` : null);
 
 /** Pliki potrzebne do obrazka (sowa, strój, koza, humbak). */
@@ -103,6 +106,7 @@ export function sceneFiles(cosmetic = "none") {
  */
 function owlSvg(url, { x, y, s, wings, cosmetic }) {
   const extra = COSMETIC_SPRITES[cosmetic] || {};
+  // Jedna warstwa obrazka (kwadrat 128 × 128) z opcjonalnym przekształceniem.
   const layer = (file, transform = "") =>
     file ? `<image href="${url(file)}" width="128" height="128"${transform ? ` transform="${transform}"` : ""}/>` : "";
   return `<g transform="translate(${x} ${y}) scale(${s})">
@@ -130,11 +134,13 @@ function goatSvg(url, { x, y, s, mood }) {
   </g>`;
 }
 
+// Dymek z napisem (np. „HU-HU!”) na obrazku dowodu wpłaty.
 function bubble(x, y, width, text, size) {
   return `<g transform="translate(${x} ${y})"><rect width="${width}" height="${size + 16}" rx="12" fill="#fff" stroke="${K}" stroke-width="3"/>
     <text x="${width / 2}" y="${size + 5}" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="${size}" fill="${K}">${escapeHtml(text)}</text></g>`;
 }
 
+// Fale dźwięku „hu-hu” lecące od Sówki ku kozie.
 const waves = (x, y, count) =>
   Array.from(
     { length: count },
@@ -203,6 +209,7 @@ export function openTopUp({
   // Escape zamyka tylko arkusz na wierzchu (Doładuj otwarte z Sowiego Butiku — shared/dziupla/sheet.js).
   const release = onEscape(close);
 
+  // Zamyka okno doładowania raz: Escape, klasa strony, fokus na przycisku i onClose.
   function close() {
     if (closed) return;
     closed = true;
@@ -213,6 +220,7 @@ export function openTopUp({
     onClose();
   }
 
+  // Nagłówek kroku: tytuł, „Zamknij” i (od kroku 2) „Wróć”.
   const header = (title, back = false) => `<header class="dz-topup-head">
       ${back ? `<button type="button" class="dz-topup-icon" data-topup-back aria-label="Wróć">←</button>` : ""}
       <h2 id="dzTopUpTitle">${title}</h2>
@@ -310,6 +318,7 @@ export function openTopUp({
     });
   }
 
+  // Odmowa Sowiego Banku (kolejka, pakiet startowy już wzięty, brak sieci) z powrotem do pakietów.
   function showRefusal(reason) {
     root.innerHTML = `<div class="dz-topup-sheet">
       ${header("Sowi Bank")}
@@ -376,6 +385,7 @@ export function proofSvg({ svg, pack, result }) {
     ["Status", `czeka na ${KOZI_ADMIN.kogo}`],
   ];
   const scene = svg.replace("<svg ", '<svg x="24" y="70" width="552" height="392" ');
+  // Napis SVG czcionką Fredoka.
   const text = (x, y, value, { size = 22, weight = 500, anchor = "start" } = {}) =>
     `<text x="${x}" y="${y}" font-family="Fredoka, system-ui, sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" fill="${K}">${escapeHtml(value)}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
@@ -388,6 +398,7 @@ export function proofSvg({ svg, pack, result }) {
   </svg>`;
 }
 
+// Zapisuje dowód wpłaty jako PNG 1200 × 1520: udostępnianie systemowe telefonu, a bez niego pobranie pliku.
 async function shareProof({ svg, pack, result }) {
   const source = proofSvg({ svg, pack, result });
   const image = new Image();

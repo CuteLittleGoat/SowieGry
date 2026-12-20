@@ -43,6 +43,7 @@ const WINDOWS = {
     <g fill="#ff9fb2"><circle cx="30" cy="74" r="3"/><circle cx="64" cy="78" r="3"/><circle cx="46" cy="84" r="2.5"/></g>`,
 };
 
+// SVG okna Dziupli: okrągły widok za szybą (ozdoba „okno:*”, nieznana — łąka) przycięty do koła.
 export function windowSvg(id) {
   const view = WINDOWS[id] || WINDOWS["okno:laka"];
   return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
@@ -111,6 +112,7 @@ export function cushionSvg() {
   </svg>`;
 }
 
+// SVG różowego owalnego dywanu z białym przeszyciem.
 export function rugSvg() {
   return `<svg viewBox="0 0 200 40" aria-hidden="true" focusable="false">
     <ellipse cx="100" cy="20" rx="96" ry="16" fill="#f4a7b9" stroke="${K}" stroke-width="3"/>

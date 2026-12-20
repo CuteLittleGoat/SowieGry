@@ -47,12 +47,15 @@ import { normalizeDziupla, placeDecor } from "./state.js";
 import { openSheet } from "./sheet.js";
 
 const number = new Intl.NumberFormat("pl-PL");
+// Liczba po polsku (bez ujemnych).
 const formatNumber = (value) => number.format(Math.max(0, Math.floor(Number(value) || 0)));
+// Zamienia znaki specjalne HTML na encje (nazwy rzeczy, notki admina).
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
     (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
+// Data i godzina wpisu w wyciągu z konta.
 const formatDate = (ms) =>
   Number(ms) > 0
     ? new Date(Number(ms)).toLocaleString("pl-PL", {
@@ -135,10 +138,12 @@ export function offerCountdown(nowMs = Date.now()) {
   const day = 86_400_000;
   const left = Math.max(0, day - (nowMs % day));
   const total = Math.ceil(left / 1000);
+  // Dwie cyfry („07”).
   const pad = (value) => String(value).padStart(2, "0");
   return `${pad(Math.floor(total / 3600) % 24)}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
 }
 
+// Tablica albo pusta tablica (zabezpieczenie przed uszkodzonym zapisem).
 const pieces = (value) => (Array.isArray(value) ? value : []);
 
 /**
@@ -208,6 +213,7 @@ export function shopTiles({
   }
   if (offer.goat.next) {
     const next = offer.goat.next;
+    // Mnożnik po polsku: „×1,4”.
     const factor = (value) => `×${String(value).replace(".", ",")}`;
     tiles.push({
       ...next,
@@ -269,6 +275,7 @@ export function shopTiles({
   return tiles;
 }
 
+// Ikonka waluty (rysowane piórko albo Wypluffka) i jej odmiana („piórek”, „Wypluffka”, „Wypluffków”).
 const currencyIcon = (currency) => (currency === "piorka" ? uiIcon("piorko", { inline: true }) : WYPLUFFKA_SVG);
 const currencyName = (currency, price) => {
   if (currency === "piorka") return "piórek";
@@ -354,6 +361,7 @@ export function receiptHtml({ numer, tile, saldo, zapas = null }) {
     </div>`;
 }
 
+// Pierwszy element z tekstu HTML (treść okna modalnego).
 const node = (html) => {
   const template = document.createElement("template");
   template.innerHTML = html.trim();
@@ -376,9 +384,13 @@ export function createStore({
   games = [],
   onChange = () => {},
 } = {}) {
+  // Profil gracza ({} przed wczytaniem).
   const profile = () => cloud?.profile?.() || {};
+  // Portfel Wypluffków (null, zanim bank go wczyta).
   const wallet = () => (cloud?.bank?.known?.() ? cloud.bank.wallet() : null);
+  // Dzień UTC (oferta dnia zmienia się o północy UTC, jak zadania dnia).
   const today = () => utcDayKey(now());
+  // Kafelki sklepu w bieżącym stanie (profil, Akademia, portfel, oferta dnia).
   const tiles = () =>
     shopTiles({
       profile: profile(),
@@ -389,10 +401,12 @@ export function createStore({
       nowMs: now(),
       games,
     });
+  // Kafelek po identyfikatorze, stan banku i identyfikator oferty dnia.
   const tile = (id) => tiles().find((entry) => entry.id === id) || null;
   const bankOnline = () => cloud?.bank?.available?.() === "online";
   const offerId = () => (wallet() ? dailyOfferId(today(), ownedIds(wallet()), games) : null);
 
+  // Okno z informacją i „Rozumiem”; fokus wraca na przycisk.
   function message(title, text, trigger) {
     openModal({
       title,
@@ -445,6 +459,7 @@ export function createStore({
     return changed;
   }
 
+  // Okno po zakupie (za Wypluffki — paragon); rzecz do założenia albo postawienia ma „Załóż teraz” / „Postaw teraz”.
   function done(id, { trigger, onDone, receipt = "" }) {
     const entry = tile(id) || { label: itemById(id)?.label || id };
     const content = receipt ? node(receipt) : `${entry.label} — kupione!`;
@@ -474,6 +489,7 @@ export function createStore({
     });
   }
 
+  // Zakup za piórka z potwierdzeniem (shared/meta/shop.js → buy).
   function buyWithFeathers(entry, trigger, onDone) {
     const feathers = academy()?.snapshot?.()?.feathers || 0;
     openModal({
@@ -501,6 +517,7 @@ export function createStore({
     });
   }
 
+  // Nakładka „Przetwarzanie… hu-hu” na czas zakupu; zwraca funkcję, która ją zdejmuje.
   function processing() {
     const overlay = node(`<div class="dz-buying" role="status" aria-live="polite">
         <span class="dz-topup-spinner" aria-hidden="true">${uiIcon("sowa")}</span><p>Przetwarzanie… hu-hu</p></div>`);
@@ -508,6 +525,8 @@ export function createStore({
     return () => overlay.remove();
   }
 
+  // Zakup za Wypluffki: bez sieci albo portfela — komunikat, za mało — propozycja doładowania, inaczej potwierdzenie,
+  // zakup w banku (co najmniej 0,5 s „przetwarzania”) i paragon.
   async function buyWithWypluffki(entry, trigger, onDone) {
     if (!bankOnline()) return message("Sowi Bank", BUY_REASONS.offline, trigger);
     const current = wallet();
@@ -649,6 +668,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
     },
   });
 
+  // Górny pasek Butiku: piórka, Wypluffki z „+”, poziom VIP, ogłoszenie admina, promocja i stan banku.
   function bar() {
     const wallet = store.wallet();
     const feathers = globalThis.SowieAcademy?.snapshot?.()?.feathers || 0;
@@ -671,6 +691,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
       ${store.bankOnline() ? "" : `<p class="dz-shop-offline" role="status">${BUY_REASONS.offline}</p>`}`;
   }
 
+  // Oferta dnia z rabatem i odliczaniem do północy UTC.
   function offerHtml() {
     const id = store.offerId();
     const entry = id ? store.tile(id) : null;
@@ -682,6 +703,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
       </section>`;
   }
 
+  // Zakładki działów Butiku.
   function tabsHtml() {
     return `<div class="dz-shop-tabs" role="tablist" aria-label="Działy Butiku">${SHOP_TABS.map(
       (entry) =>
@@ -689,6 +711,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
     ).join("")}</div>`;
   }
 
+  // Działy bieżącej zakładki z kafelkami (filtr waluty).
   function sectionsHtml() {
     const tiles = store.tiles().filter((entry) => state.filter === "wszystko" || entry.currency === state.filter);
     const html = SECTIONS.filter((section) => section.tab === state.tab)
@@ -708,6 +731,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
     return html + note || `<p class="dz-shop-empty">Tu nic nie ma w tej walucie.</p>`;
   }
 
+  // Zakładka Wypluffki: karta VIP, doładowanie, wyciąg z konta, kolejka próśb i „Na deser” (Wkrótce).
   function wypluffkiHtml() {
     const wallet = store.wallet();
     return `${vipHtml(wallet)}
@@ -734,6 +758,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
       </section>`;
   }
 
+  // Rysuje cały Butik od nowa, zachowując przewinięcie i fokus na kafelku.
   function render() {
     if (sheet.closed()) return;
     const scroll = sheet.root.scrollTop;
@@ -759,6 +784,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
     if (state.tab === "wypluffki") renderQueue();
   }
 
+  // Prośby o doładowanie czekające na Koziego Admina (z banku).
   async function renderQueue() {
     const rows = (await cloud?.bank?.requests?.(20)) || [];
     const target = sheet.body.querySelector("[data-shop-queue]");
@@ -770,6 +796,7 @@ export function openShop({ store, cloud, topUp = () => {}, tab = "sowka", offer 
       .join(" ")} — czeka na ${KOZI_ADMIN.kogo}`;
   }
 
+  // Okno „Wyciąg z konta” (30 ostatnich operacji z banku).
   async function showHistory(trigger) {
     const rows = (await cloud?.bank?.history?.(30)) || [];
     const content = node(`<div class="dz-history-wrap">${historyHtml(rows)}</div>`);

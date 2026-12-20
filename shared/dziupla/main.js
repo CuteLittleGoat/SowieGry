@@ -47,10 +47,13 @@ const BIG_PLANTS = Object.freeze({
   "roslina:sowi-storczyk": "ogrody:sowiStorczyk",
 });
 
+// Gęstość pikseli płócien (najwyżej 2).
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+// Bez animacji: ograniczenie ruchu w systemie albo wyłączone „Efekty”.
 const calm = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
+// Profil gracza ({} przed wczytaniem), wybrany dodatek sowy i skrót do querySelector.
 const profile = () => cloud?.profile?.() || {};
 const cosmetic = () => profile().cosmetics?.selected || "none";
 const $ = (selector) => document.querySelector(selector);
@@ -65,6 +68,7 @@ $("[data-dz-wypluffka-icon]").innerHTML = WYPLUFFKA_SVG;
 
 const toasts = createToasts({ root: document.body });
 window.SowieNotifications ||= {
+  // Komunikaty Akademii i Galerii: jeden napis „tytuł · szczegół · nagroda”.
   toast({ title = "", detail = "", reward = "", kind = "info" } = {}) {
     const text = [title, detail, reward].filter(Boolean).join(" · ");
     return toasts.show(text, { kind: kind === "important" || kind === "mission" ? "reward" : "info", duration: 3200 });
@@ -72,6 +76,7 @@ window.SowieNotifications ||= {
 };
 
 let audio = null;
+// Efekt dźwiękowy po odblokowaniu dźwięku pierwszym dotknięciem (brak dźwięku nie przeszkadza).
 function sound(name) {
   if (!audio?.state().unlocked) return;
   audio.preload([name]).then(() => {
@@ -99,6 +104,8 @@ let placed = resolvePlaced(null, unlockContext({}));
 let shelf = [];
 const plantCanvas = $("[data-dz-plant]");
 
+// Rysuje pokój z zapisu: sufit, okno, szafę, automat, poduszkę, dywan, obrazek z Galerii i miejsca na półce (liczba
+// zależy od postępu).
 function renderRoom() {
   const context = unlockContext({ profile: profile(), wallet: cloud?.bank?.wallet?.() });
   placed = resolvePlaced(profile().dziupla, context);
@@ -136,6 +143,7 @@ function renderRoom() {
   layout();
 }
 
+// Dopasowuje rozmiar płótna do jego pudełka na stronie; false, gdy płótno jest niewidoczne.
 function sizeCanvas(canvas) {
   const box = canvas.getBoundingClientRect();
   if (!box.width) return false;
@@ -171,6 +179,7 @@ function drawShelfPlant(entry, time) {
 }
 
 let bigShapes = null;
+// Duża roślina na podłodze (tylko te z rysunkiem z Sowich Ogrodów; inne ukrywają płótno).
 function drawBigPlant(time) {
   const id = BIG_PLANTS[placed.roslina] || null;
   plantCanvas.hidden = !id;
@@ -198,6 +207,7 @@ const owlButton = $("[data-dz-owl]");
 const owlCanvas = owlButton.querySelector("canvas");
 const owl = { animator: createOwlAnimator(), jump: -1, cheer: 0, greeting: 0 };
 
+// Rysuje Sówkę w wyglądzie gracza (z podskokiem po stuknięciu).
 function drawSowka() {
   if (!atlas.ready() || !sizeCanvas(owlCanvas)) return;
   const context = owlCanvas.getContext("2d");
@@ -216,6 +226,7 @@ function drawSowka() {
   });
 }
 
+// Krok animacji Sówki: skok (0,55 s), radość (1,1 s), stanie.
 function updateSowka(step) {
   if (owl.jump >= 0) {
     owl.jump += step;
@@ -249,6 +260,7 @@ const cards = renderGameCards({ root: cardsRoot, platform, onGuide: (gameId, tri
 cardsRoot.querySelector(".menu-path-line")?.remove();
 for (const card of cards.cards) card.art = createArtState();
 
+// Okno „Jak grać” gry z przyciskami „Rozumiem” i „Graj”.
 function openGuide(gameId, trigger) {
   const guide = guideFor(gameId);
   const game = platform.GAME_REGISTRY.find((entry) => entry.id === gameId);
@@ -276,6 +288,7 @@ const visibility = new IntersectionObserver(
 );
 for (const card of cards.cards) visibility.observe(card.canvas);
 
+// Rysuje ilustrację karty gry na tablicy korkowej.
 function drawCard(card, time) {
   if (!atlas.ready() || !card.canvas.width) return;
   const context = card.canvas.getContext("2d");
@@ -288,6 +301,7 @@ function drawCard(card, time) {
   card.dirty = false;
 }
 
+// Kartka „Zadania dnia” z kropkami (bez zadania tygodnia).
 function renderTasks() {
   const note = $("[data-dz-tasks]");
   const tasks = taskProgress(window.SowieAcademy?.snapshot?.()).filter((task) => task.id !== "weekly");
@@ -300,11 +314,13 @@ function renderTasks() {
 
 // ---------- Górny pasek: piórka i Wypluffki ----------
 
+// Liczba piórek na górnym pasku.
 function renderFeathers() {
   const feathers = window.SowieAcademy?.snapshot?.()?.feathers;
   $("[data-dz-feathers] strong").textContent = formatNumber(feathers || 0);
 }
 
+// Nowy stan portfela Wypluffków: saldo, poziom VIP, zwroty, ulotka, pokój i okienko „wpłynęło”.
 function renderWallet(wallet) {
   $("[data-dz-saldo]").textContent = wallet ? formatNumber(wallet.saldo) : cloud?.bank?.known?.() ? "0" : "–";
   $("[data-dz-wallet]").dataset.vip = vipLevel(wallet?.wydano || 0).id;
@@ -315,6 +331,7 @@ function renderWallet(wallet) {
   showNotice(wallet);
 }
 
+// „Doładuj Wypluffki” (shared/dziupla/doladuj.js).
 const topUp = (trigger, onClose) => openTopUp({ cloud, atlas, sound, trigger, cosmetic: cosmetic(), onClose });
 
 // Szafa i Sowi Butik — jedna logika zakupu i zakładania (shared/dziupla/butik.js).
@@ -328,6 +345,7 @@ const store = createStore({
   sound,
   topUp,
   games: shopGames,
+  // Zakup albo zmiana wyglądu w Butiku: przerysowanie kart, pokoju, ulotki i Szafy.
   onChange: () => {
     for (const card of cards.cards) card.dirty = true;
     renderRoom();
@@ -335,9 +353,11 @@ const store = createStore({
     wardrobe?.redraw?.();
   },
 });
+// Sowi Butik (zakładka, oferta dnia i element, który go otworzył — w `options`).
 const shop = (options = {}) => openShop({ store, cloud, topUp, ...options });
 // Dekorator Dziupli (etap D4): lista miejsc albo od razu wybór dla jednego miejsca (np. „polka-2”).
 const decorate = (trigger, slot = null) => openDecorator({ cloud, store, trigger, slot, onChange: () => renderRoom() });
+// Szafa (zapamiętana, żeby przerysować podgląd po przebudowie atlasu).
 const openSzafa = (trigger, tab) => {
   wardrobe = openWardrobe({ store, cloud, atlas, tab, trigger });
   return wardrobe;
@@ -364,6 +384,7 @@ $("[data-dz-flyer]").addEventListener("click", (event) => {
 
 // „Sowi Bank: wpłynęło… 🎉” — raz na doładowanie (profil zapamiętuje czas — `shop.bank.widziane`).
 let noticeShown = 0;
+// Okienko „Sowi Bank: wpłynęło…” — raz na doładowanie, z notką Koziego Admina.
 function showNotice(wallet) {
   if (!cloud?.isReady?.()) return;
   const notice = topUpNotice(wallet, profile());
@@ -384,6 +405,7 @@ function showNotice(wallet) {
 
 // ---------- Dolny pasek i „Więcej” ----------
 
+// Okno „Więcej”: Butik, Szafa i odnośniki do menu.html (Akademia, Jak grać, Ustawienia, dawne menu).
 function openMore(trigger) {
   const list = document.createElement("ul");
   list.className = "dz-sheet-links";
@@ -432,6 +454,7 @@ document.addEventListener("click", (event) => {
 
 // ---------- Rozmiary, rysowanie, animacja ----------
 
+// Po zmianie rozmiaru: płótna kart, roślinki, duża roślina i Sówka.
 function layout() {
   for (const card of cards.cards) {
     if (sizeCanvas(card.canvas)) card.dirty = true;
@@ -445,6 +468,7 @@ new ResizeObserver(() => layout()).observe(document.body);
 
 let time = 0;
 let frames = 0;
+// Jedna nieruchoma klatka (tryb bez animacji).
 function drawStatic() {
   for (const card of cards.cards) drawCard(card, 0.3);
   drawSowka();
@@ -452,11 +476,13 @@ function drawStatic() {
 
 const loop = createLoop({
   step: 1 / 60,
+  // Krok animacji: Sówka i sówki kart.
   update(step) {
     time += step;
     updateSowka(step);
     for (const card of cards.cards) card.art.owl.update(step);
   },
+  // Klatka (30 na sekundę): Sówka, widoczne karty, co trzecia klatka roślinki.
   render() {
     frames += 1;
     drawSowka();
@@ -470,6 +496,7 @@ const loop = createLoop({
 });
 loop.setRenderRate(30);
 
+// Pętla animacji albo — bez ruchu — jedna nieruchoma klatka.
 function startAnimation() {
   if (!atlas.ready()) return;
   if (calm()) {
@@ -481,6 +508,7 @@ motionQuery?.addEventListener?.("change", startAnimation);
 
 // ---------- Start ----------
 
+// Po wczytaniu albo ponownym wczytaniu profilu: efekty, rekordy, zadania, piórka, pokój, animacja.
 function refreshAll() {
   const settings = profile().settings || {};
   document.documentElement.classList.toggle("sowie-reduced-effects", Boolean(settings.reducedEffects));
@@ -497,7 +525,7 @@ cards.updateRecords({}, false);
 cloud?.ready?.then(() => {
   refreshAll();
   cloud.bank?.onWallet?.(renderWallet);
-  // Adresy z zakładką (Analiza 7, rozdz. 8): dziupla.html#butik, #szafa, #doladuj.
+  // Adresy z zakładką (Analiza 7, rozdz. 8): index.html#butik, #szafa, #dekorator, #doladuj.
   const start = location.hash.slice(1);
   if (start === "butik") shop();
   else if (start === "szafa") openSzafa(null);
@@ -516,6 +544,7 @@ window.addEventListener("pageshow", (event) => {
 });
 linkSpecies(atlas, {
   getCloud: () => cloud,
+  // Atlas przebudowany dla nowego gatunku albo skórki: karty, Sówka i podgląd Szafy.
   onChange: () => {
     for (const card of cards.cards) card.dirty = true;
     drawSowka();
@@ -536,6 +565,7 @@ atlas
 function canvasTouchesEdge(canvas) {
   if (!canvas.width || !canvas.height) return false;
   const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+  // Czy piksel (x, y) nie jest przezroczysty.
   const opaque = (x, y) => data[(y * canvas.width + x) * 4 + 3] > 8;
   for (let y = 0; y < canvas.height; y += 1) if (opaque(0, y) || opaque(canvas.width - 1, y)) return true;
   for (let x = 0; x < canvas.width; x += 1) if (opaque(x, 0)) return true;

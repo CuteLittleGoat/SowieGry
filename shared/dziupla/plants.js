@@ -1,13 +1,14 @@
 // Sowia Dziupla — roślinki w doniczkach na półce i duża roślina na podłodze (Analiza 7, rozdz. 6.2; etap D2).
 // Sowie Ogrody rysują się tymi samymi funkcjami co w grze (`createPlantShapes` — SowieOgrody/ogrod/plants.js, także
 // mrugający Sowi storczyk), Sowia Farma (F9) — rysunkiem dojrzałej rośliny z gry (`paintPlant` —
-// SowiaFarma/render/crops.js). Łącz i Hoduj oraz Sowie Trójki — na razie prosty rysunek w kolorze rośliny (pełne
-// rysunki z tych gier w etapie D4).
+// SowiaFarma/render/crops.js). Łącz i Hoduj oraz Sowie Trójki — prosty rysunek z liści w kolorze rośliny
+// (`leafyPlant`; w etapie D4 tak zostało). Używają: shared/dziupla/main.js (półka i podłoga), dekorator.js (podglądy)
+// i atlas grafik (Uzyte_Grafiki/).
 //
 // Uwaga właściciela D1a (2026-11-24): na makiecie jedna roślinka „lewitowała” nad półką. Tu doniczka zawsze stoi
 // DOLNĄ KRAWĘDZIĄ dokładnie na `bottom` (górna krawędź deski albo podłoga) — `drawPotPlant` nigdy nie przesuwa doniczki
 // w górę (kołysanie i mruganie ruszają tylko liśćmi i kwiatami).
-import { CHAPTERS as GARDEN_CHAPTERS, PLANTS as GARDEN_PLANTS } from "../../SowieOgrody/ogrod/config.js";
+import { PLANTS as GARDEN_PLANTS } from "../../SowieOgrody/ogrod/config.js";
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { CHAINS } from "../../LaczIHoduj/config.js";
 import { plantById as farmaPlant } from "../../SowiaFarma/data/plants.js";
@@ -59,7 +60,7 @@ export function plantLook(id) {
   return null;
 }
 
-// Prosta roślinka z liści-elips (zapas dla Łącz i Hoduj i Sowich Trójek do etapu D4) z kwiatkiem w kolorze `accent`.
+// Prosta roślinka z liści-elips (Łącz i Hoduj, Sowie Trójki) z kwiatkiem w kolorze `accent`.
 function leafyPlant(context, look, x, top, scale, time) {
   const leaves = 6;
   context.fillStyle = look.color;
@@ -141,5 +142,3 @@ export function drawPotPlant(
 
 /** Rysunki roślin Sowich Ogrodów związane z kontekstem płótna. */
 export const plantShapesFor = (context) => createPlantShapes(context);
-
-export const gardenChapterName = (index) => GARDEN_CHAPTERS[index]?.name || "";
