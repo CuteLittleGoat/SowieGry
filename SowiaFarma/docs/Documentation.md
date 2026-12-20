@@ -1936,7 +1936,15 @@ z Playwrighta rysuje te same funkcje co gra; pliki podaje `page.route` z dysku, 
 - `drawMole(context, x, y, { size, cart })` — Kret Wiesław (aksamitny `#6b5a6e`, różowy nosek, okularki, łapki) z
   wózkiem (koła, herbatka, latarka, torebka nasion). `drawForge(context, x, y, w, h, { time, open })` — Kuźnia: komin
   z dymkiem, dach `#8a5a3b`, kamienne ściany, szyld „Kuźnia” z kowadłem, palenisko w oknie (gradient ognia), drzwi,
-  kowadło. `forgeApron(context, x, y)` — skórzany fartuch na `npcGoat` (Koza Bogna).
+  kowadło. Dach: szczyt `apex` = (x + w/2; y − h − 0,2), okapy (x − 0,2; y − 0,62 h) i (x + w + 0,2; y − 0,62 h);
+  `roofAt(px)` — wysokość prawej połaci w punkcie px. **Komin na prawej połaci** (poprawka z 2026-12-20, uwaga
+  właściciela: „Komin rysuje się poza dachem. Jest za wysoko. Dym też jest źle ustawiony względem komina.”; wcześniej
+  prostokąt (x + 0,72 w; y − h − 0,7) 0,45 × 0,9 wisiał nad dachem): `#9a8a7c` od x + 0,64 w, szerokość 0,42,
+  wierzch 0,05 nad szczytem, dół `roofAt(prawa krawędź komina) + 0,15` — rysowany **przed** dachem, więc dół chowa się
+  pod połacią; daszek komina `#8a7b6e` 0,54 × 0,16 (0,06 szerszy z każdej strony, kreska `LINE × 0,8`). Dymek — trzy
+  obłoczki `#e9e4ee` (alfa 0,55 × (1 − rise), rise = (time × 0,3 + i/3) mod 1) od środka wierzchu komina, 0,2 nad nim,
+  w górę o 0,9 i w prawo o 0,3 — **tylko przy otwartej Kuźni** (`open`; zamknięta, z wygaszonym paleniskiem, nie
+  dymi). `forgeApron(context, x, y)` — skórzany fartuch na `npcGoat` (Koza Bogna).
 
 ### 9d.2. `render/art/outfits.js` (pudełko Sówki 128 × 128)
 

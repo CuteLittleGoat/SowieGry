@@ -411,8 +411,8 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
 
 **Kuźnia Kozy Bogny** (od 3 grudnia 2026) stoi na ulicy Sowiogrodu tuż przed portem. Otwiera się **razem z kopalnią**
-(list od Wujka Romana albo Ranga 2) — wcześniej drzwi są zabite deskami i mają kłódkę. Stuknij Kuźnię — koza Bogna
-pokaże, co może wykuć:
+(list od Wujka Romana albo Ranga 2) — wcześniej drzwi są zabite deskami i mają kłódkę, a z komina nie leci dym.
+Stuknij Kuźnię — koza Bogna pokaże, co może wykuć:
 
 - Na górze widać Twoje Dziupaki oraz **rudę i kryształy** — Bogna bierze je **z plecaka i ze skrzyni w domu** (nie
   trzeba niczego przenosić).

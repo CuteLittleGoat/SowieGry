@@ -1138,32 +1138,34 @@ export function drawLetter(context, x, y, size = 0.22) {
  * (x, y) — lewy dolny róg, `w` × `h` w kafelkach.
  */
 export function drawForge(context, x, y, w = 4, h = 3.2, { time = 0, open = true } = {}) {
-  // Komin z dymkiem.
-  roundRect(context, x + w * 0.72, y - h - 0.7, 0.45, 0.9, 0.06, "#9a8a7c");
-  for (let index = 0; index < 3; index += 1) {
-    const rise = (time * 0.3 + index / 3) % 1;
-    context.globalAlpha = 0.55 * (1 - rise);
-    ell(
-      context,
-      x + w * 0.72 + 0.22 + rise * 0.3,
-      y - h - 0.8 - rise * 0.9,
-      0.14 + rise * 0.12,
-      0.11 + rise * 0.08,
-      "#e9e4ee",
-      0,
-    );
-    context.globalAlpha = 1;
+  // Dach: szczyt pośrodku, okap 0,2 poza ścianami. Komin stoi na prawej połaci (uwaga właściciela z 2026-12-20:
+  // wcześniej wisiał nad dachem i był za wysoko) — dół komina chowa się pod dachem rysowanym na nim, a wierzch jest
+  // tuż nad szczytem.
+  const apex = [x + w / 2, y - h - 0.2];
+  const eave = [x + w + 0.2, y - h * 0.62];
+  const roofAt = (px) => apex[1] + ((px - apex[0]) * (eave[1] - apex[1])) / (eave[0] - apex[0]);
+  const chimney = { x: x + w * 0.64, w: 0.42, top: apex[1] - 0.05 };
+  const base = roofAt(chimney.x + chimney.w) + 0.15;
+  roundRect(context, chimney.x, chimney.top, chimney.w, base - chimney.top, 0.04, "#9a8a7c");
+  roundRect(context, chimney.x - 0.06, chimney.top - 0.08, chimney.w + 0.12, 0.16, 0.04, "#8a7b6e", LINE * 0.8);
+  // Dymek z wierzchu komina, w górę i lekko w prawo — tylko przy rozpalonym palenisku (zamknięta Kuźnia nie dymi).
+  if (open) {
+    for (let index = 0; index < 3; index += 1) {
+      const rise = (time * 0.3 + index / 3) % 1;
+      context.globalAlpha = 0.55 * (1 - rise);
+      ell(
+        context,
+        chimney.x + chimney.w / 2 + rise * 0.3,
+        chimney.top - 0.2 - rise * 0.9,
+        0.14 + rise * 0.12,
+        0.11 + rise * 0.08,
+        "#e9e4ee",
+        0,
+      );
+      context.globalAlpha = 1;
+    }
   }
-  // Dach.
-  poly(
-    context,
-    [
-      [x - 0.2, y - h * 0.62],
-      [x + w / 2, y - h - 0.2],
-      [x + w + 0.2, y - h * 0.62],
-    ],
-    "#8a5a3b",
-  );
+  poly(context, [[x - 0.2, eave[1]], apex, eave], "#8a5a3b");
   // Ściany: kamień na dole, deski u góry.
   roundRect(context, x, y - h * 0.62, w, h * 0.62, 0.05, "#c4b59f");
   for (let row = 0; row < 3; row += 1) {
