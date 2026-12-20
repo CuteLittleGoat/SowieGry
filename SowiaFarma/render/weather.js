@@ -73,12 +73,14 @@ function lightning(context, x, y, h) {
   );
 }
 
+// Warstwa pogody: cząsteczki w stałych tablicach (położenie 0–1 w widoku), `update(dt, pogoda)` i `draw(...)`.
 export function createWeatherLayer({ random = Math.random, max = 140 } = {}) {
   const px = new Float32Array(max);
   const py = new Float32Array(max);
   const speed = new Float32Array(max);
   let seeded = "";
 
+  // Losowe położenia i prędkości cząsteczek (od nowa przy zmianie rozmiaru widoku).
   function seed(rect) {
     for (let index = 0; index < max; index += 1) {
       px[index] = random();

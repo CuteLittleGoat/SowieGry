@@ -728,7 +728,7 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
   wszystkie szkodniki; dziki — cała rodzinka; drop: piórko 30% na gołębia, trufla 25% (los
   `farma:<seed>:<dzień>:hu:<liczba przepędzeń>`), do plecaka przez `deliver`; liczniki `shooed`.
 - `creatures.js`: `CREATURES` (pigeon, boar: `areas`, `bravery 1`, `harmsOwl false`, `maxDamage`, `drop`), `ABILITIES`
-  (`hoot`), `canHurtOwl(kind, features)` — zawsze `false` w pierwszej wersji, `hootOf(level)`, `scares(kind, power)`.
+  (`hoot`), `canHurtOwl(kind, features)` — zawsze `false` (`FEATURES.combat: false`; walka jest tylko na wyprawach — `sim/combat.js`), `hootOf(level)`, `scares(kind, power)`.
   Furtka walki i mikstury HP w drugim etapie (decyzja 2026-11-29) — komentarz w pliku i Analiza 8, rozdz. 10.5.
   Przeciwnicy w walce to **ćmy** (decyzja 2026-11-30): nowe stworzenie w `CREATURES` (np. `moth`) z `harmsOwl: true`,
   działające tylko przy `features.combat`; gołębie i dziki zostają szkodnikami bez walki. W etapach z walką jednym
@@ -855,8 +855,8 @@ rozdz. 9zza.5.
 state, from, to)` — `[]`, gdy `to` zajęty albo równy `from`; Sówka na zajętym kafelku (stary zapis) — najpierw
   `nearestLandable`; `[to]`, gdy `lineClear`; inaczej droga z `findPath` skrócona „po sznurku” (z każdego punktu do
   najdalszego punktu drogi widocznego po prostej) — kilka lotów zamiast kafelka po kafelku.
-- `owl-controller.js`: położenie w środku kafelka (`tile + 0,5`). `FLY_SPEED 9`, `DRAG_SPEED 14`, `WALK_SPEED 5`
-  kafelków/s, przelot `0,12–0,7 s` (krok ≥ 0,08 s); wygładzanie `easeInOutQuad` (krok — liniowo); wznoszenie
+- `owl-controller.js`: `createOwlController({ x, y })` (kafelek startu); położenie w środku kafelka (`tile + 0,5`).
+  `FLY_SPEED 9`, `DRAG_SPEED 14`, `WALK_SPEED 5` kafelków/s, przelot od `MIN_FLIGHT` 0,12 s do `MAX_FLIGHT` 0,7 s (krok ≥ 0,08 s); wygładzanie `easeInOutQuad` (krok — liniowo); wznoszenie
   `sin(π·p) × min(0,7; 0,15 + 0,12 × dystans)`. `flyTo(x, y, run)` (czyści kolejkę), `enqueue(x, y, run)` (bez
   powtórzeń), `tail()` (kafelek po wszystkich lotach: koniec kolejki, cel lotu albo obecny), `trail()` (ostatnie 64
   lądowania — testy), `walk(dx, dy, canEnter)` (kierunek zawsze), `ahead()`, `update(dt)`, `busy()`, `settle()`

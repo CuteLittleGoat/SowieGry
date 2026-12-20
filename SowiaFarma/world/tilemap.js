@@ -108,6 +108,7 @@ const STEPS4 = Object.freeze([
   [0, -1],
 ]);
 const STEPS8 = Object.freeze([...STEPS4, [1, 1], [-1, 1], [1, -1], [-1, -1]]);
+// Klucz kafelka w zbiorach i mapach szukania (odwiedzone kafelki, droga wstecz).
 const tileKey = (x, y) => `${x},${y}`;
 
 /**

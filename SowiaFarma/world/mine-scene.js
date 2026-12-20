@@ -24,6 +24,8 @@ export const LOBBY = Object.freeze({
 const EMPTY = Object.freeze({});
 const NONE = Object.freeze([]);
 
+// Wspólne pola sceny kopalni: nazwa (Przedsionek, miejsce wyprawy albo Kopalnia), rozmiar, kafelki, wejście; bez
+// grządek, budynków i obiektów farmy.
 function base(kind, id, w, h, tiles, entry, place = "kopalnia") {
   return {
     id,
@@ -90,6 +92,7 @@ export function levelScene(state) {
   };
 }
 
+// Kafelek sceny (poza sceną — ściana) i porównanie punktu z kafelkiem.
 const at = (scene, x, y) => (x < 0 || y < 0 || x >= scene.w || y >= scene.h ? 0 : scene.tiles[y * scene.w + x]);
 const same = (point, x, y) => Boolean(point) && point.x === x && point.y === y;
 

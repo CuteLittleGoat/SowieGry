@@ -92,6 +92,7 @@ const OWLS = Object.freeze({
   },
 });
 
+// Napis wyśrodkowany czcionką Fredoka.
 function text(context, value, x, y, size, color = INK, weight = 700) {
   context.fillStyle = color;
   context.font = `${weight} ${size}px Fredoka, system-ui, sans-serif`;
@@ -239,6 +240,7 @@ export function npcWhale(context, x, y) {
 
 // ---------- Ulica ----------
 
+// Niebo według pogody (słońce, chmurki) i morze w oddali.
 function skyAndSea(context, scene, weather) {
   context.fillStyle = SKY[weather] || SKY.slonce;
   context.fillRect(0, 0, scene.w, scene.walls + 2);
@@ -263,6 +265,7 @@ function skyAndSea(context, scene, weather) {
   context.fill();
 }
 
+// Bruk ulicy.
 function cobbles(context, scene) {
   context.fillStyle = "#e2d6c3";
   context.fillRect(0, 4.85, scene.w, scene.h - 5.85);
@@ -285,6 +288,7 @@ const BOX_FLOWERS = Object.freeze({
   jesien: Object.freeze(["#e8a04a", "#d9653b", "#f4c542", "#b05a3a"]),
 });
 
+// Pas trawy ze skrzynkami kwiatów u dołu ulicy (kwiaty pory roku, własne roślinki gracza, kryształowe kwiaty).
 function flowerBoxes(context, scene, season, grass, own = null, crystals = false) {
   const y = scene.h - 1;
   context.fillStyle = grass;
@@ -315,12 +319,14 @@ function flowerBoxes(context, scene, season, grass, own = null, crystals = false
 // Placu wędrowców (P5a).
 const LAMPS = Object.freeze([5, 8, 13, 18, 23, 28, PLAZA.x, PLAZA.x + PLAZA.w - 1]);
 
+// Latarnia uliczna.
 function lamp(context, x) {
   roundRect(context, x - 0.04, 3.0, 0.08, 1.85, 0.03, "#5f5870", LINE * 0.7);
   roundRect(context, x - 0.16, 2.7, 0.32, 0.36, 0.08, "#fff3a8", LINE * 0.8);
   roundRect(context, x - 0.2, 2.62, 0.4, 0.1, 0.04, "#5f5870", LINE * 0.6);
 }
 
+// Fasada sklepu: ściana, dach albo markiza, szyld, okno, drzwi; zamknięty — tabliczka z potrzebną Rangą.
 function facade(context, building, open, need) {
   const look = SHOP_LOOKS[building.shop] || SHOP_LOOKS.kozy;
   const { x, w } = building;
@@ -533,6 +539,7 @@ function laundryFacade(context, building, open, sign = false) {
   icicles(context, x + 0.1, x + w - 0.1, roof[0][1], Math.max(3, Math.round(w * 1.5)));
 }
 
+// Tablica ogłoszeń z karteczkami zamówień.
 function noticeBoard(context, object, orders) {
   const { x, y } = object;
   for (const px of [x + 0.25, x + 1.75])
@@ -564,6 +571,7 @@ function noticeBoard(context, object, orders) {
   text(context, "Ogłoszenia", x + 1, y + 0.03, 0.18);
 }
 
+// Drogowskaz „Farma”.
 function farmSign(context, object) {
   const { x, y } = object;
   roundRect(context, x + 0.44, y - 0.3, 0.12, 1.2, 0.04, COLORS.trunk, LINE * 0.8);
@@ -581,6 +589,7 @@ function farmSign(context, object) {
   text(context, "Farma", x + 0.56, y - 0.02, 0.17);
 }
 
+// Port: kamienne nabrzeże, woda i pomost.
 function quayAndPier(context, scene) {
   // Nabrzeże (kamień, kolumny PORT_X i PORT_X + 1) i woda portu.
   const water = PORT_X + 2;
@@ -616,6 +625,7 @@ function quayAndPier(context, scene) {
     for (const py of [y + h - 0.05, y + 0.05]) ell(context, px, py, 0.09, 0.09, COLORS.trunk, LINE * 0.7);
 }
 
+// Stragan targu w porcie.
 function stall(context, object, state) {
   const { x, y } = object;
   shadow(context, x + 1, y + 1.92, 0.95, 0.08);

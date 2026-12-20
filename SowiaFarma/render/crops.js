@@ -45,6 +45,7 @@ const CRYSTAL_PETALS = Object.freeze(["#d6efff", "#ffd6ec", "#e6dcff", "#d8fff0"
 // Rośliny w stylu ulubionym przez gracza mrugają (co ok. 4,2 s przez 0,15 s — jak Sowi storczyk w Ogrodach).
 export const blinking = (time, offset = 0) => (((time + offset) % 4.2) + 4.2) % 4.2 < 0.15;
 
+// Ustawia kreskę konturu (grubość, kolor, zaokrąglone łączenia i końce).
 function line(context, width, color = OUTLINE) {
   context.lineWidth = width;
   context.strokeStyle = color;
@@ -52,6 +53,7 @@ function line(context, width, color = OUTLINE) {
   context.lineCap = "round";
 }
 
+// Wypełniona elipsa (opcjonalnie z konturem `width` i obrotem).
 function blob(context, x, y, rx, ry, fill, width, angle = 0) {
   context.beginPath();
   context.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), angle, 0, TAU);
@@ -63,6 +65,7 @@ function blob(context, x, y, rx, ry, fill, width, angle = 0) {
   }
 }
 
+// Listek z dwóch łuków od nasady (x, y) pod kątem `angle` (0 — w górę).
 function leaf(context, x, y, length, width, angle, fill, stroke) {
   const dx = Math.sin(angle);
   const dy = -Math.cos(angle);
@@ -80,6 +83,7 @@ function leaf(context, x, y, length, width, angle, fill, stroke) {
   context.stroke();
 }
 
+// Sowie oczka (otwarte albo zmrużone w mrugnięciu) i pomarańczowy dziobek.
 function eyes(context, x, y, r, closed) {
   for (const side of [-1, 1]) {
     if (closed) {
@@ -103,6 +107,7 @@ function eyes(context, x, y, r, closed) {
 
 // Rysunki rodzin: (kontekst, x — środek, base — linia ziemi, u — kafelek w px, g — wzrost 0–1, etap, roślina, czas).
 const FAMILY_DRAW = {
+  // Korzeń (np. marchew): wachlarz liści, od etapu 3 widać czubek korzenia.
   korzen(context, x, base, u, g, stage, look) {
     const count = 2 + stage;
     for (let index = 0; index < count; index += 1) {
@@ -111,6 +116,7 @@ const FAMILY_DRAW = {
     }
     if (stage >= 3) blob(context, x, base - u * 0.02, u * (0.1 + 0.06 * g), u * 0.08, look.color, u * 0.025);
   },
+  // Główka (np. sałata): sześć liści dookoła i główka w środku.
   glowka(context, x, base, u, g, stage, look) {
     const radius = u * (0.12 + 0.28 * g);
     for (let index = 0; index < 6; index += 1) {
@@ -127,6 +133,7 @@ const FAMILY_DRAW = {
     }
     blob(context, x, base - radius * 0.8, radius * 0.6, radius * 0.5, look.color, u * 0.025);
   },
+  // Krzak: trzy kule liści, od etapu 3 owoce (2, w pełni — 5).
   krzak(context, x, base, u, g, stage, look) {
     const radius = u * (0.12 + 0.3 * g);
     blob(context, x - radius * 0.55, base - radius * 0.8, radius * 0.7, radius * 0.65, look.accent, u * 0.025);
@@ -148,6 +155,7 @@ const FAMILY_DRAW = {
       }
     }
   },
+  // Pnącze: tyczka z listkami na zmianę, w pełni dwa strączki.
   pnacze(context, x, base, u, g, stage, look) {
     const height = u * (0.25 + 0.75 * g);
     line(context, u * 0.05, "#c9a47e");
@@ -164,6 +172,7 @@ const FAMILY_DRAW = {
         blob(context, x + side * u * 0.16, base - height * 0.45, u * 0.06, u * 0.13, look.color, u * 0.02);
     }
   },
+  // Kolba (np. kukurydza): wysoka łodyga z długimi liśćmi, w pełni kolba z boku.
   kolba(context, x, base, u, g, stage, look) {
     const height = u * (0.3 + 0.95 * g);
     line(context, u * 0.06, look.accent);
@@ -177,6 +186,7 @@ const FAMILY_DRAW = {
     }
     if (stage === 4) blob(context, x + u * 0.12, base - height * 0.55, u * 0.08, u * 0.18, look.color, u * 0.025, 0.3);
   },
+  // Dynia: dwa duże liście, od etapu 2 rosnąca dynia z bruzdą.
   dynia(context, x, base, u, g, stage, look) {
     for (const side of [-1, 1])
       leaf(context, x, base - u * 0.05, u * (0.2 + 0.3 * g), u * 0.14, side * 1.2, look.accent, u * 0.02);
@@ -190,6 +200,7 @@ const FAMILY_DRAW = {
       context.stroke();
     }
   },
+  // Kwiat: łodyżka z dwoma listkami, na etapie 3 pąk, w pełni pięć płatków i żółty środek.
   kwiat(context, x, base, u, g, stage, look) {
     const height = u * (0.2 + 0.6 * g);
     line(context, u * 0.04, look.accent);
@@ -216,6 +227,7 @@ const FAMILY_DRAW = {
       blob(context, x, base - height, u * 0.06, u * 0.06, "#f4c542", u * 0.015);
     }
   },
+  // Rozeta (np. ananas): wachlarz wąskich liści, w pełni owoc z pióropuszem liści.
   rozeta(context, x, base, u, g, stage, look) {
     const count = 4 + stage;
     for (let index = 0; index < count; index += 1) {
@@ -227,6 +239,7 @@ const FAMILY_DRAW = {
       leaf(context, x, base - u * 0.48, u * 0.2, u * 0.05, 0, look.accent, u * 0.02);
     }
   },
+  // Drzewko: pień i korona, od etapu 3 owoce (2, w pełni — 5).
   drzewko(context, x, base, u, g, stage, look) {
     const height = u * (0.3 + 0.7 * g);
     line(context, u * 0.08, "#8a5a3b");
@@ -542,6 +555,7 @@ export function createCropPainter({
   const cache = new Map();
   let stats = { drawn: 0, cached: 0 };
 
+  // Obrazek rośliny z pamięci (klucz: roślina, etap, gęstość, mrugnięcie); pełna pamięć — czyszczenie.
   function image(entry, stage, ppu, time) {
     const px = Math.max(8, Math.round(ppu));
     const blink = isAnimated(entry) && stage >= 2 && blinking(time, entry.id.length * 0.37);

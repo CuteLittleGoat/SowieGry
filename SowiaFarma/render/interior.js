@@ -6,7 +6,7 @@
 // rysuje w klatce to, co zmienia się z zapisem (pusta doniczka, kropelka „podlana”, donica palmiarni, liść w stawie).
 // Jednostki świata: 1 = kafelek.
 import { SEASON_DAYS, calendarOf } from "../config.js";
-import { DECOR, itemInfo } from "../data/items.js";
+import { itemInfo } from "../data/items.js";
 import { FOSSIL_IDS } from "../data/mine.js";
 import { ROOM_W } from "../data/scenes.js";
 import {
@@ -254,6 +254,7 @@ export function weatherIcon(context, weather, x, y, r) {
 
 // ---------- Ściany, okna, parapety, podłogi ----------
 
+// Tapeta tylnej ściany z Gniazdka (kolor i wzór).
 function wallpaper(context, x, w, h, decor) {
   const base = WALLPAPERS[decor] || WALLPAPERS.brak;
   context.fillStyle = base;
@@ -301,6 +302,7 @@ function wallpaper(context, x, w, h, decor) {
   }
 }
 
+// Podłoga z desek.
 function woodFloor(context, x, y, w, h) {
   context.fillStyle = WOOD;
   context.fillRect(x, y, w, h);
@@ -320,6 +322,7 @@ function woodFloor(context, x, y, w, h) {
   context.stroke();
 }
 
+// Podłoga z płytek w kratkę (dwa kolory).
 function tileFloor(context, x, y, w, h, light, dark) {
   for (let row = 0; row < h * 2; row += 1)
     for (let column = 0; column < w * 2; column += 1) {
@@ -328,6 +331,7 @@ function tileFloor(context, x, y, w, h, light, dark) {
     }
 }
 
+// Kamienna posadzka.
 function stoneFloor(context, x, y, w, h, color = "#e9e2d5") {
   context.fillStyle = color;
   context.fillRect(x, y, w, h);
@@ -388,12 +392,14 @@ function board(context, x0, x1, top, color = WOOD) {
     roundRect(context, bx - 0.05, top + 0.12, 0.1, 0.18, 0.03, shade(color, -0.15), LINE * 0.7);
 }
 
+// Drewniany słupek.
 function pillar(context, x, top, bottom) {
   roundRect(context, x - 0.09, top, 0.18, bottom - top, 0.04, WOOD_DARK, LINE);
 }
 
 // ---------- Meble (obiekty sceny) ----------
 
+// Miejsce do spania z Gniazdka (gałąź, gniazdo, hamak…).
 function sleepSpot(context, object, decor) {
   const { x, y } = object;
   const w = object.w || 2;
@@ -517,6 +523,7 @@ function sleepSpot(context, object, decor) {
   roundRect(context, x + 0.1, y + 0.95, w - 0.2, h - 1.1, 0.12, null, LINE);
 }
 
+// Skrzynia.
 function chest(context, x, y) {
   shadow(context, x + 0.5, y + 0.9, 0.4, 0.08);
   roundRect(context, x + 0.1, y + 0.4, 0.8, 0.5, 0.06, WOOD);
@@ -525,6 +532,7 @@ function chest(context, x, y) {
   roundRect(context, x + 0.43, y + 0.38, 0.14, 0.14, 0.03, COLORS.gold, LINE * 0.7);
 }
 
+// Telewizor „Prognoza z Zatoki”: humbak i ikona jutrzejszej pogody na ekranie.
 function tv(context, object, state) {
   const { x, y } = object;
   const w = object.w || 2;
@@ -571,6 +579,7 @@ function tv(context, object, state) {
   shine(context, x + 0.45, y - 0.4, 0.08, 0.04, -0.4, 0.6);
 }
 
+// Fotel.
 function armchair(context, object) {
   const { x, y } = object;
   const w = object.w || 2;
@@ -581,6 +590,7 @@ function armchair(context, object) {
   roundRect(context, x + w / 2 - 0.25, y + 0.15, 0.5, 0.35, 0.12, "#ff9fb2", LINE * 0.8);
 }
 
+// Kuchenka.
 function stove(context, x, y) {
   shadow(context, x + 0.5, y + 0.92, 0.42, 0.08);
   roundRect(context, x + 0.08, y + 0.1, 0.84, 0.8, 0.08, "#fff6e3");
@@ -619,6 +629,7 @@ function copperPotsOnWall(context, x, y) {
   context.restore();
 }
 
+// Stół kuchenny.
 function kitchenTable(context, object) {
   const { x, y } = object;
   const w = object.w || 2;
@@ -631,6 +642,7 @@ function kitchenTable(context, object) {
   ell(context, x + w / 2 + 0.08, y + 0.02, 0.07, 0.07, "#ff6f91", LINE * 0.5);
 }
 
+// Drzwi wyjściowe z wycieraczką.
 function exitDoor(context, x, y) {
   // Wycieraczka przed drzwiami i drzwi w przedniej ścianie (uchylone — widać trawę).
   roundRect(context, x + 0.12, y - 0.3, 0.76, 0.24, 0.06, "#e57a5c", LINE * 0.8);
@@ -653,6 +665,7 @@ function exitDoor(context, x, y) {
   );
 }
 
+// Lampa-dynia.
 function pumpkinLamp(context, x, y) {
   shadow(context, x, y + 0.02, 0.16, 0.05);
   stroke(
@@ -673,6 +686,7 @@ function pumpkinLamp(context, x, y) {
   context.fill();
 }
 
+// Dywan z Gniazdka (wzory F13 albo dawne kształty).
 function rug(context, decor, x, y, w, h) {
   if (rugPattern(context, decor, x, y, w, h)) return;
   if (decor === "dywan:okragly") {
@@ -791,6 +805,7 @@ export function fossilShowcase(context, x, y, fossils = []) {
   roundRect(context, left + w / 2 - 0.3, top + 0.67, 0.6, 0.08, 0.03, COLORS.gold, LINE * 0.5);
 }
 
+// Obrazek z sówką na ścianie.
 function owlPicture(context, x, y) {
   roundRect(context, x, y, 1.6, 1.2, 0.08, WOOD_DARK);
   roundRect(context, x + 0.12, y + 0.12, 1.36, 0.96, 0.05, "#dff5fb", LINE * 0.7);
@@ -866,6 +881,8 @@ export function unclePortrait(context, x, y) {
 
 // ---------- Sceny ----------
 
+// Wnętrze domu: tylna ściana z tapetą, podłoga, wyposażenie pokojów, ozdoby z Gniazdka i od kupców, meble po
+// ulepszeniach.
 function drawHouse(context, scene, state) {
   const decor = state.decor || {};
   const weather = state.weather?.today || "slonce";
@@ -984,6 +1001,7 @@ function drawHouse(context, scene, state) {
   if (decor.globus === "globus:swiat" && chestSpot) globe(context, chestSpot.x + 0.5, chestSpot.y + 0.2);
 }
 
+// Wnętrze szklarni: szklana ściana z widokiem na pogodę, pnącza, ozdoby z Gniazdka, podłoga, tabliczka „Powiększ”.
 function drawGreenhouse(context, scene, state) {
   const weather = state.weather?.today || "slonce";
   const walls = scene.walls;

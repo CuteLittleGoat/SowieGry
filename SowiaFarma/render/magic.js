@@ -42,6 +42,8 @@ function twinkle(context, x, y, r, color) {
   context.fill();
 }
 
+// Warstwa roślin niezwykłych: poświata i iskierki (`draw`), nasionka-sówki po zbiorze puchowca (`puff`, `update`,
+// `drawFluffs`).
 export function createMagicLayer({
   createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height }),
   random = Math.random,

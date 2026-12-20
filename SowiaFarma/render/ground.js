@@ -441,6 +441,7 @@ export function drawPlantBadges(context, state, areaId, tile, x, y, time, ready)
 
 // ---------- Trawa, ścieżki, las ----------
 
+// Kępka trawy (kilka źdźbeł).
 function tuft(context, x, y, size, color = look.grassDark) {
   for (const [dx, angle, length] of [
     [-0.05, -0.45, 0.7],
@@ -458,6 +459,7 @@ function tuft(context, x, y, size, color = look.grassDark) {
     );
 }
 
+// Kwiatek na łące (płatki i środek).
 function meadowFlower(context, x, y, r, color) {
   context.fillStyle = color;
   for (let index = 0; index < 5; index += 1) {
@@ -558,6 +560,7 @@ function pathBand(context, x0, y0, x1, y1, horizontal, style = null) {
   }
 }
 
+// Drzewo liściaste z cieniem (opcjonalnie owoce).
 function roundTree(context, x, y, scale = 1, tone = look.tree, fruit = null) {
   shadow(context, x, y + 0.02 * scale, 0.32 * scale, 0.08 * scale);
   roundRect(context, x - 0.08 * scale, y - 0.38 * scale, 0.16 * scale, 0.4 * scale, 0.05 * scale, COLORS.trunk, LINE);
@@ -594,6 +597,7 @@ function roundTree(context, x, y, scale = 1, tone = look.tree, fruit = null) {
   }
 }
 
+// Świerk z cieniem (piętra gałęzi).
 function pineTree(context, x, y, scale = 1, tone = look.pine) {
   shadow(context, x, y + 0.02 * scale, 0.28 * scale, 0.07 * scale);
   roundRect(context, x - 0.06 * scale, y - 0.22 * scale, 0.12 * scale, 0.24 * scale, 0.04 * scale, COLORS.trunk, LINE);
@@ -628,6 +632,7 @@ function pineTree(context, x, y, scale = 1, tone = look.pine) {
   }
 }
 
+// Grzybek pod lasem (nóżka i kapelusz w kropki).
 function mushroom(context, x, y, r) {
   roundRect(context, x - r * 0.35, y - r * 0.9, r * 0.7, r * 0.9, r * 0.2, "#fff6e3", LINE * 0.7);
   context.beginPath();
@@ -655,6 +660,7 @@ export function drawTerrain(context, scene, state, x0, y0, x1, y1) {
   if (scene.fenceY >= y0 && scene.fenceY <= y1) drawFence(context, scene, state, x0, x1);
 }
 
+// Las w górnych rzędach farmy: drzewa i świerki z losowym przesunięciem, pod spodem grzybki i kępki.
 function drawForest(context, scene, x0, x1) {
   context.fillStyle = look.forestBack;
   context.fillRect(x0, 0, x1 - x0 + 1, scene.forestRows);
@@ -958,6 +964,7 @@ export function drawPen(context, scene, state) {
 const TILE_PAD = 0.06;
 const TILE_CACHE_LIMIT = 64;
 const tileCache = new Map();
+// Klucz obrazka kafelka w pamięci: grządka / stół — mokry, nawóz, wariant; reszta — rodzaj kafelka.
 const tileKey = (tile, variant = "") =>
   tile.t === "grzadka" || tile.t === "stol"
     ? `${tile.t}|${(tile.wet || 0) > 0 ? 1 : 0}|${tile.fert || ""}|${variant}`
@@ -1120,6 +1127,7 @@ function paintAreaTile(context, x, y, tile, variant = "") {
 
 // ---------- Urządzenia (zraszacze, strachy-sowy) ----------
 
+// Krople ze zraszacza: sześć kropel lecących łukiem na boki i znikających.
 function sprinklerWater(context, cx, cy, time, spread) {
   context.fillStyle = COLORS.water;
   for (let index = 0; index < 6; index += 1) {
@@ -1294,6 +1302,7 @@ export function drawDevice(context, x, y, key, time = 0) {
 
 // ---------- Budynki ----------
 
+// Dachówki-łuski w rzędach, przycięte do kształtu dachu `points`.
 function shingles(context, points, color, rows, top, bottom) {
   context.save();
   context.beginPath();
@@ -1317,6 +1326,7 @@ function shingles(context, points, color, rows, top, bottom) {
   context.restore();
 }
 
+// Okno z czterema szybkami (opcjonalnie okiennice i skrzynka z kwiatkami).
 function window4(context, x, y, w, h, { box = true, shutters = true } = {}) {
   if (shutters) {
     roundRect(context, x - w * 0.38, y, w * 0.34, h, 0.04, "#7cc96a", LINE * 0.9);
@@ -1354,6 +1364,8 @@ function window4(context, x, y, w, h, { box = true, shutters = true } = {}) {
   }
 }
 
+// Dom na farmie według poziomu ulepszenia „Dom” (komin, dach z kolorem z Gniazdka, strych, kuchnia, oranżeria), zimą ze
+// śniegiem.
 function drawHouse(context, building, state) {
   const { x, y, w, h } = building;
   const level = state.levels.dom || 0;
@@ -1543,6 +1555,8 @@ function drawHouse(context, building, state) {
   );
 }
 
+// Szklarnia na farmie: przed naprawą zbite szyby i bluszcz, potem rośliny za szybą; rama z Gniazdka, od poziomu 3
+// wiatrowskaz.
 function drawGreenhouse(context, building, state) {
   const { x, y, w, h } = building;
   const level = state.levels.szklarnia || 0;

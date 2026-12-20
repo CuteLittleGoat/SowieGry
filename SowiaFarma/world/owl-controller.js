@@ -7,20 +7,24 @@
 export const FLY_SPEED = 9; // kafelki na sekundę (przelot po stuknięciu)
 export const DRAG_SPEED = 14; // szybciej w kolejce przeciągnięcia — palec jest daleko z przodu
 export const WALK_SPEED = 5; // krok klawiaturą
+// Najkrótszy i najdłuższy przelot po stuknięciu (s) — bliski kafelek nie „teleportuje”, daleki nie trwa za długo.
 export const MIN_FLIGHT = 0.12;
 export const MAX_FLIGHT = 0.7;
 
+// Środek kafelka w jednostkach świata.
 const center = (tile) => tile + 0.5;
 
 // Ile ostatnich lądowań pamięta `trail()` (testy: Sówka nigdy nie ląduje na ścianie).
 const TRAIL = 64;
 
+// Sterowanie Sówką: przeloty, kolejka przeciągnięcia, kroki klawiaturą, ślad lądowań.
 export function createOwlController({ x = 0, y = 0 } = {}) {
   const owl = { x: center(x), y: center(y), tx: x, ty: y, facing: 1, dir: "down", lift: 0 };
   let move = null;
   const queue = [];
   const trail = [];
 
+  // Początek ruchu do kafelka: zwrot, czas przelotu (w granicach MIN_FLIGHT–MAX_FLIGHT) albo kroku.
   function start(target, { speed = FLY_SPEED, walk = false } = {}) {
     const dx = center(target.x) - owl.x;
     const dy = center(target.y) - owl.y;
@@ -32,6 +36,7 @@ export function createOwlController({ x = 0, y = 0 } = {}) {
     move = { fromX: owl.x, fromY: owl.y, to: target, distance, duration, t: 0, walk, run: target.run || null };
   }
 
+  // Lądowanie: Sówka na środku kafelka, ślad, czynność `run`, następny kafelek z kolejki.
   function arrive() {
     const done = move;
     move = null;

@@ -43,6 +43,7 @@ export function createItemPainter({
   const cache = new Map();
   let drawn = 0;
 
+  // Obrazek z pamięci (klucz i gęstość); brak — rysuje go `paint` i zapamiętuje.
   function remember(key, px, paint) {
     const size = Math.max(8, Math.round(px));
     const id = `${key}|${size}`;

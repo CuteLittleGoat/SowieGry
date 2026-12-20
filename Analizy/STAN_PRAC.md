@@ -1717,7 +1717,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ✅ 2026-12-20 |
 | A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ✅ 2026-12-20 |
-| A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ⏳            |
+| A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ✅ 2026-12-20 |
 | A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ⏳            |
 | A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ⏳            |
 | A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ⏳            |
@@ -1827,6 +1827,14 @@ Wyniki części:
   usunięte: te same cztery pomocniki wczytywania zapisu (`count`, `isObject`, `strings`, `ints`) były skopiowane
   w `state.js` i siedmiu plikach `sim/` — teraz są raz, w nowym pliku `sim/normalize.js` (działają tak samo).
   Dokumentacja: dopisany `sim/normalize.js`, usunięte opisy martwych funkcji. Zostaje Przytulność — decyzja niżej.
+- **A1j (2026-12-20):** Sowia Farma — 12 plików `render/` (bez `render/art/`), 4 pliki `world/` i `creatures.js`.
+  Nagłówki były we wszystkich plikach; dopisane ok. 75 komentarzy przy funkcjach rysujących (rodziny roślin, las,
+  dom i szklarnia na farmie i w środku, meble, fasady i port w Sowiogrodzie, warstwy pogody i roślin niezwykłych,
+  kroki rysowania świata, sterowanie Sówką). Nieaktualny komentarz poprawiony: nagłówek `creatures.js` opisywał walkę
+  jako „furtkę na przyszłość” — teraz mówi, że na farmie walki nie ma (`FEATURES.combat: false`), a walka z ćmami,
+  pająkami i obrona kózki są na wyprawach (`data/mine.js`, `sim/combat.js`). Martwego kodu brak poza jednym
+  nieużywanym importem (`DECOR` w `render/interior.js`). Dokumentacja: dopisane `createOwlController`, `MIN_FLIGHT`,
+  `MAX_FLIGHT`, poprawiony opis `canHurtOwl`.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 

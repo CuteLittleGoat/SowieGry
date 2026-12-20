@@ -58,6 +58,8 @@ const treeKey = (state) => {
   return `${view.total}:${view.buds.join(" ")}:${view.ready ? 1 : 0}`;
 };
 
+// Rysowanie świata w klatce: tło z pamięci, grządki z roślinami, szkodniki, kózki, Sówka, cząsteczki, pora dnia i
+// pogoda.
 export function createWorldRenderer({
   createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height }),
   canvas,
@@ -126,6 +128,7 @@ export function createWorldRenderer({
   // pilnują strachy (fioletowa) — gdy w ręku jest zraszacz albo strach.
   const COVERAGE_TINT = Object.freeze({ zraszacz: "rgba(92, 200, 232, 0.38)", strach: "rgba(167, 123, 217, 0.32)" });
 
+  // Podświetlenie kafelka w zasięgu urządzenia (podgląd przy stawianiu).
   function drawCoverage(item, coverage) {
     if (!coverage || !coverage.areas[item.areaId]?.has(item.index)) return;
     context.fillStyle = COVERAGE_TINT[coverage.kind] || COVERAGE_TINT.zraszacz;
@@ -133,6 +136,7 @@ export function createWorldRenderer({
     context.fill();
   }
 
+  // Grządki i miejsca nazwane w widoku, rzędami od góry (dalsze najpierw), z roślinami.
   function drawAreas(scene, state, rect, ppu, time, coverage = null) {
     const rows = [];
     for (const [areaId, origin] of Object.entries(scene.areas)) {
@@ -184,11 +188,14 @@ export function createWorldRenderer({
   const MAX_TERRAIN_PIXELS = 5_500_000;
   let terrain = null;
 
+  // Gęstość tła z pamięci (ograniczona, żeby płótno tła nie było za duże).
   function terrainUnit(scene, ppu) {
     const limit = Math.sqrt(MAX_TERRAIN_PIXELS / (scene.w * scene.h));
     return Math.max(8, Math.min(ppu, limit));
   }
 
+  // Tło sceny z pamięci (teren, budynki, obiekty); rysowane od nowa, gdy zmieni się klucz (ulepszenia, ozdoby, pora
+  // roku…).
   function ensureTerrain(scene, state, letters, ppu) {
     const unit = terrainUnit(scene, ppu);
     const owned = ownedUniques(state);
@@ -271,6 +278,7 @@ export function createWorldRenderer({
     return terrain;
   }
 
+  // Kopiuje widoczny kawałek tła z pamięci na ekran.
   function drawGround(scene, state, rect, letters, ppu) {
     const { image, unit } = ensureTerrain(scene, state, letters, ppu);
     // Ta sama gęstość — bez wygładzania (kopiowanie pikseli); inna — z wygładzaniem.
@@ -305,6 +313,7 @@ export function createWorldRenderer({
   const fontsLoaded = () =>
     fontReady || (fontReady = typeof document === "undefined" || document.fonts?.check?.("700 12px Fredoka") !== false);
 
+  // Obrazek gołębia albo dzika z pamięci (przed wczytaniem czcionki dymków — osobny klucz).
   function creatureSprite(key, ppu, paint) {
     const px = Math.max(8, Math.round(ppu));
     const id = `${key}|${px}|${fontsLoaded() ? 1 : 0}`;
@@ -321,10 +330,12 @@ export function createWorldRenderer({
     return image;
   }
 
+  // Stawia obrazek gołębia albo dzika w punkcie (x, y) świata.
   function putCreature(image, x, y) {
     context.drawImage(image, x - CREATURE_BOX.left, y - CREATURE_BOX.top, CREATURE_BOX.width, CREATURE_BOX.height);
   }
 
+  // Dzikie nasiona, gołębie i dziki na farmie.
   function drawPests(scene, state, time, scared, ppu) {
     // Szkodniki i dzikie nasiona są tylko na farmie (we wnętrzach ich nie ma).
     if (scene.kind !== "farma") return;
@@ -420,6 +431,7 @@ export function createWorldRenderer({
     }
   }
 
+  // Kropki drogi przeciągnięcia.
   function drawPath(path) {
     if (!path.length) return;
     context.fillStyle = "rgba(255, 255, 255, 0.9)";
@@ -430,6 +442,7 @@ export function createWorldRenderer({
     }
   }
 
+  // Obwódka kafelka celu.
   function drawTarget(target) {
     if (!target) return;
     context.strokeStyle = "rgba(255, 255, 255, 0.95)";
@@ -439,6 +452,7 @@ export function createWorldRenderer({
     context.setLineDash?.([]);
   }
 
+  // Sówka na mapie: cień, w kopalni strój klasy (za Sówką i na niej), uniesienie przy zjeździe Wagonikiem-rakietą.
   function drawOwlOnMap(owl, animator, cosmetic, outfit = null, time = 0) {
     const ground = { x: owl.x, y: owl.y + 0.35 };
     // Zjazd Wagonikiem-rakietą (K8): Sówka z wagonikiem jeszcze `ride.up` kafelków nad miejscem startu.
