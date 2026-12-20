@@ -2276,11 +2276,15 @@ Zostają:
 - `Analizy/UWAGI_WLASCICIELA.md` — uwagi właściciela z testów i decyzje.
 - `Analizy/TESTY_NA_TELEFONIE.md` — testy na telefonie krok po kroku (pusty; uzupełniany tylko na polecenie
   „testy na telefonie md”).
-- `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` — Kopalnia (etap 2, wdrożony) i przyjaźnie (etap 3,
-  w budowie: plan P1–P9 w rozdz. 10.9, decyzje w 10.10).
+- `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` — Kopalnia (etap 2) i przyjaźnie (etap 3: plan P1–P9
+  w rozdz. 10.9, decyzje w 10.10) — wdrożone.
 - `Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md` i `Analizy/ANALIZA_11_Farma_Zagroda.md` — etap 4 Sowiej Farmy
   (pełne analizy z 2026-12-14): Kuchnia (KU1–KU5), Zagroda z roślinami-zwierzątkami (Z1–Z4) i Pralnia pod Bąbelkiem
-  (PR1–PR7), w realizacji.
+  (PR1–PR7) — wdrożone (2026-12-15).
+- `Analizy/ANALIZA_12_Farma_nowe_rosliny_i_rozbudowa.md` — nowe rośliny i rozbudowa pola i szklarni za zadaniem
+  (R1–R7) — wdrożone.
+- `Analizy/ANALIZA_13_Farma_Las.md` (od 2026-12-20) — propozycja Lasu za farmą (spokojne miejsce bez walki: runo,
+  chochliki Pracu Pracu, Dziczy zakątek, Ćmia latarenka; etapy L1–L6) — czeka na decyzje właściciela (rozdz. 8).
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
