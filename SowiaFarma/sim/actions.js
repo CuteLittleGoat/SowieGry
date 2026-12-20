@@ -26,6 +26,7 @@ import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "
 import { grantMineItem } from "./mine.js";
 import { clearPlant, shoo } from "./pests.js";
 
+// Wynik nieudanej czynności z kodem powodu (tekst — `reasonText` w config.js).
 const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
 
 // ---------- Konewka ----------
@@ -448,9 +449,6 @@ export function premiumFor(state, tool) {
   }
   return best;
 }
-
-/** Poziom obszaru narzędzia: własny albo narzędzia za Wypluffki (gdy silniejsze). */
-export const toolLevel = (state, tool) => Math.max(state.levels[tool] || 0, premiumFor(state, tool)?.level || 0);
 
 /** Dodanie użyć narzędzia za Wypluffki (zakup w Sowim Butiku — etap W8; w podglądzie — hak testowy). */
 export function grantPremium(state, id, uses = PREMIUM_TOOLS[id]?.uses) {

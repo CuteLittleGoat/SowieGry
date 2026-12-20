@@ -21,10 +21,8 @@ import { clearPlant } from "./sim/pests.js";
 import { rank } from "./sim/economy.js";
 import { normalizeTree } from "./sim/tree.js";
 import { WEATHER_IDS, forecast, initialWeather } from "./sim/weather.js";
+import { count, isObject, strings } from "./sim/normalize.js";
 
-// Liczba całkowita ≥ 0 z dowolnej wartości i sprawdzenie, czy wartość to zwykły obiekt.
-const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 // Prośba przyjaciela z zapisu (etap 3, P4a): osoba, rzecz, liczba, nagroda, termin — inaczej bez prośby.
 const validRequest = (request) =>
   isObject(request) &&
@@ -34,8 +32,6 @@ const validRequest = (request) =>
   [request.count, request.reward, request.hearts, request.petals, request.day, request.until].every(
     (value) => Number.isFinite(value) && value >= 0,
   );
-// Lista napisów bez powtórzeń (inne wartości odpadają).
-const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
 
 /** Losowe ziarno nowego zapisu („f-” + 5 znaków) — pogoda i ceny tej farmy. */
 export function newSeed(random = Math.random) {

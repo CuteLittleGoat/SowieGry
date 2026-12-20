@@ -56,14 +56,12 @@ import { mineOpen, orderablePlants, rank, refreshUnlocks, shopOpen } from "./eco
 import { TEA_MAX } from "./forge.js";
 import { mineOf } from "./mine.js";
 import { firstVisitOf, visitorOn } from "./visitors.js";
-
-const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
+import { count, isObject, strings } from "./normalize.js";
 
 // P6: tyle kwiatków (najlepsza przyjaźń) u każdego mieszkańca Sowiogrodu daje osiągnięcie „Przyjaciółka całego miasteczka”.
 export const TOWN_FRIEND_FLOWERS = 6;
 
+// Pusty wpis przyjaźni.
 const blank = () => ({ petals: 0, talk: 0, gift: 0, gifts: 0, known: [], got: [], lastGift: 0, best: 0 });
 
 /** Wpis przyjaźni osoby (tworzy pusty, gdy go nie ma). Tylko dla osób z katalogu. */
@@ -145,9 +143,6 @@ export function friendMet(state, id) {
   return friend.shop ? shopOpen(state, friend.shop) : true;
 }
 
-/** Czy osoba jest wędrownym gościem (P5a). */
-export const isVisitor = (id) => Boolean(FRIENDS[id]?.visitor);
-
 // Ostatnio policzone kózki dnia (spotAt pyta o nie wiele razy przy szukaniu drogi Sówki po ulicy).
 let goatsMemo = { key: "", goats: [] };
 
@@ -200,6 +195,7 @@ export function streetMarks(state) {
 /** Znaczki nad gośćmi na farmie (P4b) — jak na ulicy: balonik w urodziny, prezent, dopóki dziś go nie było. */
 export const farmMarks = (state) => marksOf(state, farmVisitors(state));
 
+// Znaczki nad osobami na ulicy: balonik w urodziny, prezent — gdy dziś jeszcze nic nie dostała.
 function marksOf(state, people) {
   const marks = [];
   for (const person of people) {
@@ -231,6 +227,7 @@ export function baseKey(key) {
   return hasQuality(key) ? `${kind}:${id}` : String(key);
 }
 
+// Jakość rzeczy z klucza (1–3; bez jakości — 1).
 const qualityOf = (key) => {
   const [, , level] = String(key).split(":");
   return hasQuality(key) ? Math.max(1, Math.min(3, Number(level) || 1)) : 1;
@@ -257,6 +254,7 @@ export function matches(selector, key) {
   return selector === base;
 }
 
+// Czy rzecz pasuje do któregoś „wybieracza” z listy gustów.
 const anyMatch = (list, key) => (list || []).some((selector) => matches(selector, key));
 
 /**
@@ -543,6 +541,7 @@ function perkOf(state, test) {
   }
   return null;
 }
+// Wybór nagród-zniżek: w sklepie, przy sprzedaży w miejscu; tylko działające.
 const shopTest = (shopId) => (reward) => !reward.sells && reward.shop === shopId;
 const sellTest = (place) => (reward) => Boolean(reward.sells) && reward.shop === place;
 const activeOnly = (found) => (found?.active ? { who: found.who, percent: found.percent } : null);

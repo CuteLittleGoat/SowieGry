@@ -86,6 +86,7 @@ export const COMBAT = Object.freeze({
 export const BOSS_INDEX = 1000;
 const SPIDER_BASE = 2000;
 
+// Odległość dwóch punktów (w kafelkach).
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 
 /**
@@ -239,6 +240,8 @@ function strike(combat, foe, owl, events) {
   events.push({ type: "hurt", amount, kind: foe.kind, index: foe.index, front, sleep });
 }
 
+// Rana przeciwnika: pancerz z dystansu, muszelka ślimaka, utrata rozpędu; przy 0 życia — przegoniony (boss zabiera
+// wezwane ćmy).
 function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
   // Turkuć pod ziemią — nic go nie trafi (ciosy, pociski i umiejętności przechodzą nad kopczykiem).
   if (foe.gone || foe.under) return;
@@ -278,6 +281,7 @@ function hurtFoe(combat, foe, amount, events, { ranged = false } = {}) {
   }
 }
 
+// Krok przeciwnika w stronę celu bez wchodzenia w ściany (osobno w poziomie i w pionie) i zwrot w stronę ruchu.
 function moveToward(foe, tx, ty, speed, dt, isFloor) {
   const distance = dist(foe.x, foe.y, tx, ty);
   if (distance < 0.01) return;

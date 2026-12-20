@@ -19,7 +19,7 @@ import { PLANTS, inSeason, isAnimal, plantById, seedKey } from "../data/plants.j
 import { farmBoosts } from "../data/tree.js";
 import { SUNNY_BONUS } from "../data/upgrades.js";
 import { coords, indexAt, penAsleep, syncAreas, tilesOf } from "./areas.js";
-import { countOf, deliver } from "./bag.js";
+import { deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
 import { familyRecipes, grantNotebook } from "./kitchen.js";
@@ -255,10 +255,3 @@ export function advanceDay(input, { cozy = false, features = input.features || F
   state.report = { day: state.day, events, seen: false };
   return { state, events };
 }
-
-/** Liczba roślin danej grupy w stanie (do testów i podsumowań). */
-export const plantedCount = (state) =>
-  Object.values(state.areas).reduce((sum, area) => sum + tilesOf(area).filter((tile) => tile.plant).length, 0);
-
-/** Ile nasion danej rośliny jest w plecaku. */
-export const seedsOf = (state, plantId) => countOf(state.bag, seedKey(plantById(plantId)));

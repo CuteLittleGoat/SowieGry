@@ -47,6 +47,7 @@ function exchange(rng, stats, kind, level, { cozy, dodge }) {
   return damage;
 }
 
+// Symulator: pije mikstury z pasa, gdy zdrowie spadło do połowy.
 function heal(state) {
   const run = mineOf(state).run;
   for (let slot = 0; slot < 3; slot += 1) {
@@ -55,6 +56,7 @@ function heal(state) {
   }
 }
 
+// Symulator: rana Sówki; omdlenie kończy wyprawę (→ true), inaczej leczenie.
 function take(state, damage, options) {
   if (!damage) return false;
   const result = hurt(state, damage, { front: true });

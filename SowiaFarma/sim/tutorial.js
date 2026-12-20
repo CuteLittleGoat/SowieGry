@@ -76,8 +76,6 @@ export const GOALS = Object.freeze([
   }),
 ]);
 
-export const goalById = (id) => GOALS.find((goal) => goal.id === id) || null;
-
 /** Bieżące zadanie (pierwsze niezrobione) albo null, gdy wszystkie zrobione. */
 export function currentGoal(state) {
   const done = state.tutorial?.goals || [];

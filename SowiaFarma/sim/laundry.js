@@ -46,11 +46,11 @@ import { countAnyQuality, takeAnyQuality } from "./bag.js";
 import { isUnlocked, rank } from "./economy.js";
 import { befriend } from "./friends.js";
 import { visitorOn } from "./visitors.js";
+import { count, isObject } from "./normalize.js";
 
-const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 // Maszyny pralni w zapisie (`machines`; nieznane z nowszej wersji zostają nietknięte).
 const MACHINES = Object.freeze(["pralka", "sznurek", "suszarka"]);
+// Poziom urządzenia pralni (w granicach katalogu).
 const levelOf = (state, id) => Math.min(LAUNDRY_LEVELS[id], count(state.levels?.[id]));
 
 // ---------- Urządzenia ----------
@@ -690,6 +690,7 @@ export function deliverBasket(state, id) {
 
 // ---------- Zapis ----------
 
+// Normalizacja: tylko prawdziwe `true`; miejsce maszyny — z koszem (czas `left` ≥ 0 albo null), inaczej puste.
 const bool = (value) => value === true;
 const slotOf = (value) =>
   isObject(value) && typeof value.basket === "string"
@@ -793,6 +794,7 @@ export function claimButikLine(state, ids) {
   return true;
 }
 
+// Sowy-roboty z zapisu: wpis znanej sowy poprawiony (nakręcenie ≥ 0, zacięcie 0–2), zły — usunięty; reszta zostaje.
 function normalizeRobots(input) {
   const robots = isObject(input) ? { ...input } : {};
   for (const id of ROBOT_IDS) {

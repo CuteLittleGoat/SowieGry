@@ -11,10 +11,7 @@ import { countOf, deliver, takeFrom } from "./bag.js";
 import { shopOpen } from "./economy.js";
 import { bestFlowersOf, discounted, shopDiscount } from "./friends.js";
 import { visitorOn } from "./visitors.js";
-
-const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
+import { count, isObject, strings } from "./normalize.js";
 
 // Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — stała w data/recipes.js.
 export { KITCHEN_DOM_LEVEL };

@@ -30,6 +30,7 @@ export const GRID_SIZES = Object.freeze({
 
 /** Pusty kafelek siatki: trawa na polu i w ogrodzie, stół w szklarni (i miejsce na roślinkę w Zagrodzie). */
 export const emptyTile = (areaId, kind) => ({ t: kind || (AREAS[areaId]?.hoe ? "trawa" : "stol") });
+// Puste miejsce nazwane (doniczka, donica, beczka, liść w stawie).
 export const emptySlot = (id) => ({ id, t: "slot" });
 
 /** Kafelek pusty do siewu (przekopany / stół / doniczka, bez rośliny i urządzenia). */
@@ -58,13 +59,6 @@ export function resizeGrid(areaId, old, w, h, seed = "", level = 0) {
     }
   }
   return { ...(old || {}), w, h, tiles };
-}
-
-/** Siatka miejsca `areaId` na poziomie `level`. */
-export function gridFor(areaId, level, old = null, seed = "") {
-  const sizes = GRID_SIZES[areaId];
-  const [w, h] = sizes[Math.max(0, Math.min(sizes.length - 1, level))];
-  return resizeGrid(areaId, old, w, h, seed, level);
 }
 
 /** Lista identyfikatorów miejsc w domu na poziomie domu `level` (narasta: chatka + kolejne etapy). */
@@ -126,15 +120,6 @@ export function coords(area, index) {
 export function indexAt(area, x, y) {
   if (!area?.w || x < 0 || y < 0 || x >= area.w || y >= area.h) return -1;
   return y * area.w + x;
-}
-
-/** Wszystkie miejsca z kafelkami: [{ areaId, index, tile }]. */
-export function allTiles(state) {
-  const result = [];
-  for (const [areaId, area] of Object.entries(state.areas)) {
-    tilesOf(area).forEach((tile, index) => result.push({ areaId, index, tile }));
-  }
-  return result;
 }
 
 /** Indeks miejsca nazwanego o identyfikatorze `slotId`. */

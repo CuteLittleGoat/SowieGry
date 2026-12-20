@@ -25,9 +25,7 @@ import { seasonOf } from "../config.js";
 import { canAdd, countOf, addTo, takeFrom } from "./bag.js";
 import { tilesOf } from "./areas.js";
 import { visitFor } from "./visitors.js";
-
-const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+import { count, isObject } from "./normalize.js";
 
 /** Pusty kram wizyty `visit`. */
 const fresh = (visit) => ({ from: visit.from, who: visit.who, bought: {}, concert: false });
@@ -137,6 +135,7 @@ export function kramOffers(state) {
 function goodsOf(state, visit) {
   const stall = STALLS[visit.who];
   const rng = visitRng(state, visit);
+  // Pozycja kramu: rzecz, cena, ile sztuk.
   const item = (key, price, stock) => ({
     key,
     name: itemInfo(key).name,

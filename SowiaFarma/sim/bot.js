@@ -11,7 +11,7 @@
 // sortuje (co trzeci kosz z jednym błędem), pierze, suszy (suszarka, gdy wolna), prasuje, łapie skarpetkę i wydaje.
 import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
 import { hasQuality, isAnimalGoods, isDish, itemInfo } from "../data/items.js";
-import { PLANTS, inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
+import { inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
 import { RECIPES, STAPLES, dishKey, recipeById } from "../data/recipes.js";
 import { costOf } from "../data/upgrades.js";
 import { harvest, hoe, isReady, isSleeping, petAll, refill, sow, uproot, water } from "./actions.js";
@@ -176,6 +176,7 @@ function wanted(state) {
   return need;
 }
 
+// Przegania wszystkie gołębie i dziki (póki się udaje).
 function shooAll(state) {
   while (state.pests.pigeons.length) {
     const [pigeon] = state.pests.pigeons;
@@ -184,6 +185,7 @@ function shooAll(state) {
   if (state.pests.boars) shoo(state, { kind: "boar" });
 }
 
+// Zbiera wszystkie gotowe plony; przy pełnym plecaku sprzedaje nadmiar albo odkłada nasiona i próbuje znowu.
 function harvestAll(state, kitchen = false) {
   for (const [areaId, area] of Object.entries(state.areas)) {
     tilesOf(area).forEach((tile, index) => {
@@ -275,6 +277,7 @@ function sellExtra(state, kitchen = false) {
   }
 }
 
+// Oddaje wszystkie zamówienia z tablicy, które da się już spełnić (w dzienniku — zarobek z dań).
 function deliverOrders(state) {
   for (const order of [...state.town.orders]) {
     const done = deliverOrder(state, order.id);
@@ -441,6 +444,7 @@ function learnRecipes(state) {
   }
 }
 
+// Kupuje ulepszenia z planu po kolei, zostawiając co najmniej 60 Dziupaków na nasiona.
 function buyUpgrades(state) {
   for (const { id } of planned(state)) {
     const check = canPay(state, nextUpgrade(state, id).cost);
@@ -571,6 +575,8 @@ function kitchenSeed(state, areaId) {
     .sort((a, b) => a.ratio - b.ratio)[0].entry;
 }
 
+// Przekopuje i obsiewa wolne grządki pola, ogrodu i szklarni: najpierw nasiona z plecaka, potem kupione w Kozach
+// według potrzeb (z kuchnią — co czwarta pod przepis).
 function plantAll(state, { kitchen = false } = {}) {
   uprootSleeping(state);
   const need = wanted(state);
@@ -608,6 +614,7 @@ function plantAll(state, { kitchen = false } = {}) {
   }
 }
 
+// Podlewa wszystkie rosnące rośliny (pusta konewka — napełnienie i jeszcze raz).
 function waterAll(state) {
   for (const [areaId, area] of Object.entries(state.areas)) {
     tilesOf(area).forEach((tile, index) => {
@@ -721,10 +728,3 @@ export function simulate(state, days, { cozy = false, kitchen = false, pen = fal
   }
   return { state: current, milestones, minMoney, stuckDays, days: log };
 }
-
-/** Rośliny katalogu z najlepszym zyskiem na dzień w danym miejscu (do opisu ekonomii). */
-export const bestPlants = (place, limit = 3) =>
-  PLANTS.filter((entry) => entry.place === place)
-    .sort((a, b) => profitPerDay(b) - profitPerDay(a))
-    .slice(0, limit)
-    .map((entry) => entry.id);

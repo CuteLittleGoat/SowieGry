@@ -1716,7 +1716,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ✅ 2026-12-20 |
 | A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ✅ 2026-12-20 |
-| A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ⏳            |
+| A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ✅ 2026-12-20 |
 | A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ⏳            |
 | A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ⏳            |
 | A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ⏳            |
@@ -1818,6 +1818,15 @@ Wyniki części:
   `ui/toolbar.js` z ulepszenia „Szeroki pasek”), `TOOL_LEVELS`, `PLANT_COUNT`, `ROCK_IDS`, `POTION_IDS`, `SPARK_IDS`,
   `SHOP_IDS`, `SLOT_AREAS` i dwa nieużywane już importy. Dokumentacja: dopisane `AREA_IDS`, `newSeed`, `EVENT_IDS`,
   usunięte opisy martwych stałych. Zostaje `BIRTHDAY_LINE` — decyzja niżej.
+- **A1i (2026-12-20):** Sowia Farma — 20 plików `sim/` (logika gry bez rysowania). Pliki miały już komentarze na
+  początku i przy prawie wszystkich eksportach; dopisane ok. 45 przy pomocniczych funkcjach (symulator gracza, walka,
+  ceny i zapłata, znaczki nad przyjaciółmi, wczytywanie zapisu kopalni i pralni, drążenie jaskiń, łupy z kamieni).
+  Istniejące komentarze były aktualne. Martwy kod (nikt go nie wywoływał — sprawdzone w całym repozytorium i testach):
+  `toolLevel` (`useTool` liczy to samo u siebie), `gridFor`, `allTiles`, `bestPlants`, `plantedCount`, `seedsOf`,
+  `isVisitor`, `packaPower` (siłę Packi liczy `heroStats`), `goalById` i trzy nieużywane importy. Powtórzenia
+  usunięte: te same cztery pomocniki wczytywania zapisu (`count`, `isObject`, `strings`, `ints`) były skopiowane
+  w `state.js` i siedmiu plikach `sim/` — teraz są raz, w nowym pliku `sim/normalize.js` (działają tak samo).
+  Dokumentacja: dopisany `sim/normalize.js`, usunięte opisy martwych funkcji. Zostaje Przytulność — decyzja niżej.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1856,6 +1865,13 @@ Wyniki części:
   w urodziny przyjaciel odpowiada zwykłym zdaniem o prezencie, a pod spodem jest tylko „— podwójnie, bo urodziny!”.
   Rekomendacja: w urodziny pokazać ten dymek przed zdaniem o prezencie (mała zmiana tekstu w oknie prezentu, z testem).
   Druga możliwość — usunąć stałą. Do czasu decyzji stała zostaje bez zmian.
+- (A1i) Sowia Farma liczy **Przytulność** domu (`coziness` w `sim/economy.js`: etapy roślin domowych + punkty mebli
+  z Gniazdka) i ma progi `COZY_THRESHOLDS` (10, 25, 45, 70) z poziomem `cozyLevel`, ale gra nigdzie tego nie pokazuje
+  ani nie używa — liczy to tylko test. README obiecuje graczowi punkty Przytulności („+5 Przytulności” przy Hamaku-chmurce,
+  „+3 Przytulności” przy Pozytywce, „tyle samo Przytulności co podobne za Dziupaki” przy ozdobach z wypraw).
+  Rekomendacja: pokazać Przytulność w Przytulnym Gniazdku (np. licznik serduszek z poziomem 0–4) — mała zmiana wyglądu,
+  z testem. Druga możliwość — usunąć wzmianki z README i martwy `cozyLevel` (punkty mebli zostają w katalogu, nic nie
+  psują). Do czasu decyzji kod i README zostają bez zmian.
 
 **Poprawione błędy (osobne commity z testem):**
 

@@ -6,8 +6,7 @@
 import { BUDS, BUD_IDS, treeBoosts } from "../data/tree.js";
 import { bestFlowersOf, leavesOf } from "./friends.js";
 import { mineOf } from "./mine.js";
-
-const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
+import { strings } from "./normalize.js";
 
 /** Koszt (listki) pąków z listy. */
 export const spentOf = (buds) => buds.reduce((sum, id) => sum + (BUDS[id]?.cost || 0), 0);

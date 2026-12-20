@@ -61,12 +61,9 @@ import { itemInfo } from "../data/items.js";
 import { MEAL_EFFECT_IDS, RECIPE_IDS, effectValue } from "../data/recipes.js";
 import { BUDS, budWorksFor, treeBoosts } from "../data/tree.js";
 import { countOf, deliver, takeFrom } from "./bag.js";
-import { awardDecor, awardDepthDecor, mineOpen, rank } from "./economy.js";
+import { awardDecor, awardDepthDecor, mineOpen } from "./economy.js";
+import { count, ints, isObject, strings } from "./normalize.js";
 
-const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const strings = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string"))];
-const ints = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => Number.isInteger(item)))];
 /** Pąki Sowiego Drzewka działające klasą `cls` (zapisywane w wyprawie przy zejściu — etap P7). */
 const runBuds = (state, cls) => strings(state.tree?.buds).filter((id) => BUDS[id] && budWorksFor(id, cls));
 
@@ -115,6 +112,7 @@ export function defaultMine() {
   };
 }
 
+// Liczniki z zapisu: tylko dodatnie liczby całkowite.
 function normalizeCounts(items) {
   const result = {};
   for (const [key, value] of Object.entries(isObject(items) ? items : {})) {
@@ -124,6 +122,8 @@ function normalizeCounts(items) {
   return result;
 }
 
+// Ekwipunek klasy z zapisu: rzecz pasująca do miejsca i klasy, inaczej startowa (broń zawsze jest); pas — tylko
+// znane mikstury.
 function normalizeLoadout(cls, raw) {
   const base = defaultLoadout(cls);
   if (!isObject(raw)) return base;
@@ -139,6 +139,7 @@ function normalizeLoadout(cls, raw) {
   return result;
 }
 
+// Trwająca wyprawa z zapisu (znana klasa, poziomy, wydarzenie, oferta Iskierek) albo null.
 function normalizeRun(raw) {
   if (!isObject(raw) || !CLASS_IDS.includes(raw.cls)) return null;
   const cleared = isObject(raw.cleared) ? raw.cleared : {};
@@ -185,6 +186,7 @@ function normalizeRun(raw) {
 /** Czy miejsce `id` jest w grze (nie „wkrótce”). */
 const playable = (id) => Boolean(PLACES[id]) && !PLACES[id].soon;
 
+// Rekordy miejsc wypraw poza kopalnią (najgłębszy poziom, wyprawy, bossowie).
 function normalizePlaces(raw) {
   const result = {};
   for (const id of Object.keys(PLACES)) {
@@ -328,11 +330,6 @@ export function forgedPower(mine, cls) {
     if (any || gear.classes.includes(cls)) best = Math.max(best, gear.power);
   }
   return best;
-}
-
-/** Siła Packi na muchy: × 3 względem najlepszej broni z Kuźni tej klasy, którą Sówka ma (decyzja z 2026-12-01). */
-export function packaPower(mine, cls) {
-  return forgedPower(mine, cls) * (GEAR["bron:packa"].strength || 3);
 }
 
 /** Najlepsza zwykła broń klasy w Skrzyni górniczej (po zużyciu Packi / Kapcia); bez niej — broń startowa. */
@@ -757,6 +754,7 @@ const DIRS = [
   [0, -1],
 ];
 
+// Losowanie identyfikatora z wagami (zerowe wagi odpadają).
 function pickWeighted(rng, weights) {
   const entries = Object.entries(weights).filter(([, weight]) => weight > 0);
   const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
@@ -790,6 +788,7 @@ export function distances(level, start, pass = (x, y) => level.tiles[y * level.w
   return result;
 }
 
+// Jaskinia: miejsce pod drabiną, kręte korytarze drążone losowo, aż podłoga zajmie ok. 52% poziomu, i 2–3 komnaty.
 function carveCave(rng, level, start) {
   const { w, h, tiles } = level;
   const inside = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
@@ -835,6 +834,7 @@ function carveCave(rng, level, start) {
   }
 }
 
+// Arena bossa: owalna sala na cały poziom i przejście spod drabiny.
 function carveArena(level, start) {
   const { w, h, tiles } = level;
   const cx = (w - 1) / 2;
@@ -1110,6 +1110,7 @@ export function ladderOpen(level, run) {
 
 // ---------- Łupy ----------
 
+// Łup do worka wyprawy.
 function gain(run, key, amount = 1) {
   if (amount > 0) run.loot[key] = (run.loot[key] || 0) + amount;
 }
@@ -1137,6 +1138,7 @@ function bestOre(zone) {
   return ROCKS[id].drop;
 }
 
+// Ruda strefy według wag kamieni (w lesie — leśny łup).
 function zoneOre(rng, zone) {
   if (zone.place === "las") return ROCKS[pickWeighted(rng, forestGoods(zone)) || "pniak"].drop;
   const ores = Object.fromEntries(
@@ -1153,12 +1155,15 @@ function zoneCrystal(rng, zone) {
   return ROCKS[pickWeighted(rng, Object.keys(crystals).length ? crystals : { "krysztal-rozowy": 1 })].drop;
 }
 
+// Skamieniałość, której Sówka jeszcze nie ma (strefa bursztynowa — głównie bursztynowe, inne z szansą 30%) albo null.
 function fossilFor(rng, state, run, { amber = false } = {}) {
   const owned = new Set([...(state.fossils || []), ...run.fossils]);
   const left = FOSSIL_IDS.filter((id) => !owned.has(id) && (!amber || FOSSILS[id].amber || rng.chance(0.3)));
   return left.length ? rng.pick(left) : null;
 }
 
+// Łupy ze zwykłego kamienia: bryłka Dziupaków, nasiona i zależnie od miejsca skamieniałość albo kryształ (kopalnia,
+// grota), górskie zioło (grota), grzyb leśny (las), dawna moneta (lochy).
 function plainDrops(rng, state, run, level) {
   const drops = [];
   const zone = level.zone;
@@ -1190,6 +1195,7 @@ function plainDrops(rng, state, run, level) {
   return drops;
 }
 
+// Łupy do wyprawy: skamieniałości i rzeczy ekwipunku na osobne listy (bez powtórek), reszta do worka.
 function grant(state, run, drops) {
   for (const [key, amount] of drops) {
     if (key.startsWith("skamienialosc:")) {
@@ -1203,6 +1209,7 @@ function grant(state, run, drops) {
   return drops;
 }
 
+// Trwająca wyprawa na poziomie ≥ 1 (na poziomie 0 i bez wyprawy — null).
 function activeRun(state) {
   const run = mineOf(state).run;
   return run && run.level >= 1 ? run : null;
@@ -1301,6 +1308,7 @@ export function pickUp(state, index) {
   return { ok: true, drops: grant(state, run, [[item.key, 1]]) };
 }
 
+// Wydarzenie poziomu zakończone.
 function finishEvent(run) {
   if (run.event) run.event.done = true;
 }

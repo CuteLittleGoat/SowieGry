@@ -43,6 +43,7 @@ export function takeFrom(items, key, count = 1) {
   return true;
 }
 
+// Ile sztuk `key` jest w plecaku albo skrzyni (brak — 0).
 export const countOf = (items, key) => items?.[key] || 0;
 
 /**

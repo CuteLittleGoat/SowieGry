@@ -5,8 +5,7 @@
 // Zadanie jest zawsze tylko jedno na ulepszenie — przed NASTĘPNYM poziomem. Czyste funkcje, bez DOM.
 import { questFor } from "../data/upgrades.js";
 import { countAnyQuality, takeAnyQuality } from "./bag.js";
-
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+import { isObject } from "./normalize.js";
 
 /** Klucz zadania: "pole:9". */
 export const questKey = (id, level) => `${id}:${level}`;

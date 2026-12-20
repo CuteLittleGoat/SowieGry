@@ -55,6 +55,7 @@ export function rankOf(hearts) {
   });
   return rank;
 }
+// Ranga Miasteczka gracza (z serduszek miasteczka).
 export const rank = (state) => rankOf(state.town.hearts);
 
 /** Ile serduszek do następnej rangi (null — ranga najwyższa). */
@@ -93,6 +94,7 @@ export function refreshUnlocks(state) {
   return fresh;
 }
 
+// Czy nasiona rośliny `id` są już odblokowane w sklepach.
 export const isUnlocked = (state, id) => state.town.unlocked.includes(id);
 
 // ---------- Ceny ----------
@@ -166,6 +168,7 @@ export function sellPrice(state, key, place = "targ") {
 
 // ---------- Sprzedaż ----------
 
+// Zapis sprzedaży: Dziupaki, zarobek w statystykach, licznik sprzedanych sztuk rośliny (do odblokowań).
 function noteSold(state, key, count, money) {
   const info = itemInfo(key);
   state.money += money;
@@ -306,6 +309,7 @@ export function countCategory(state, category) {
   return total;
 }
 
+// Pobiera koszt: Dziupaki, rzeczy dowolnej jakości i plony kategorii (najpierw najsłabszej jakości).
 function pay(state, cost) {
   state.money -= cost.money || 0;
   state.stats.spent += cost.money || 0;
@@ -326,6 +330,7 @@ function pay(state, cost) {
 
 // ---------- Ulepszenia ----------
 
+// Obecny poziom ulepszenia i poziom zamówiony na jutro (albo null).
 const levelOf = (state, id) => state.levels[id] || 0;
 const pendingLevel = (state, id) => state.pending.find((entry) => entry.id === id)?.level ?? null;
 
@@ -425,6 +430,8 @@ const CATALOG_ORDER = new Map(PLANTS.map((entry, index) => [entry.id, index]));
 // Grupa nasion w Kozim Sklepiku: miejsce uprawy, a roślinki-zwierzątka (etap 4, Z1) — wszystkie „Do Zagrody”.
 const seedGroup = (entry) => (isAnimal(entry) ? "zagroda" : entry.place);
 
+// Nasiona w sklepie: odblokowane rośliny (pole i ogród — tylko w swojej porze roku, bez roślin domowych) w kolejności
+// grup.
 function seedOffers(state) {
   const season = seasonOf(state.day);
   return state.town.unlocked
