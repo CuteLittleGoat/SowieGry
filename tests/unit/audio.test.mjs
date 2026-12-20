@@ -309,6 +309,7 @@ test("odcisk pętli: dokładne przesunięcie dekodera także przy 48 kHz", () =>
 
 // ---------- atrapa Web Audio ----------
 
+// Atrapa AudioParam: wartość i zapisane zmiany w czasie.
 function fakeParam(value = 1) {
   return {
     value,
@@ -324,6 +325,7 @@ function fakeParam(value = 1) {
   };
 }
 
+// Atrapa AudioContext: węzły, czas, stan (wstrzymany / działa) i zapis tego, co zagrano.
 function fakeContext() {
   const context = {
     state: "suspended",
@@ -372,6 +374,7 @@ function fakeContext() {
   return context;
 }
 
+// Silnik dźwięku z atrapami kontekstu, dokumentu i wibracji; zwraca też słuchaczy i wibracje.
 function setup(extra = {}) {
   const context = fakeContext();
   const listeners = {};

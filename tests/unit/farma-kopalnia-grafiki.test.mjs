@@ -13,6 +13,8 @@ import { drawOutfit, paintGearIcon, paintOutfit } from "../../SowiaFarma/render/
 import { paintItemIcon } from "../../SowiaFarma/render/art/items.js";
 import { generateLevel } from "../../SowiaFarma/sim/mine.js";
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, text: [], bad: 0 };
   const check = (...values) => {

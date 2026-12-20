@@ -31,6 +31,7 @@ import {
   walkable,
 } from "../../SowiaFarma/world/tilemap.js";
 
+// Farma z poziomami budynków `levels` (obszary dopasowane).
 function stateWith(levels) {
   const state = defaultState("f-wnetrza");
   Object.assign(state.levels, levels);
@@ -172,6 +173,8 @@ test("wnętrza: bez szkodników i dzikich nasion; podpowiedzi o doniczkach i sto
   assert.match(hintFor(state, { place: "szklarnia" }), /Stoły jak grządki/);
 });
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, bad: 0 };
   const check = (...values) => {

@@ -12,6 +12,8 @@ import { coords, indexAt, tilesOf } from "../../SowiaFarma/sim/areas.js";
 import { bagGroup, groupItems } from "../../SowiaFarma/sim/bag.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, image: 0, bad: 0 };
   const check = (...values) => {
@@ -50,6 +52,7 @@ function fakeContext() {
   };
 }
 
+// Malarz przedmiotów z atrapami płócien i roślin (zapisuje, o co proszono).
 function painterWithFakes() {
   const contexts = [];
   const plantCalls = [];
@@ -67,6 +70,7 @@ function painterWithFakes() {
   return { painter: createItemPainter({ crops, createCanvas }), contexts, plantCalls };
 }
 
+// Wszystkie klucze przedmiotów gry (nasiona, sadzonki, plony z jakością i reszta katalogów).
 const allItemKeys = () => {
   const keys = [];
   for (const plant of PLANTS) {

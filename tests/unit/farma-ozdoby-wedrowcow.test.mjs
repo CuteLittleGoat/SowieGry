@@ -29,6 +29,8 @@ function atVisit(who, seed = "f-ozdoby-wedr", from = 1) {
   return { state, visit };
 }
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, bad: 0, fills: [] };
   const check = (...values) => {

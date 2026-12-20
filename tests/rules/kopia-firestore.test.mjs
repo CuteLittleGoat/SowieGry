@@ -17,6 +17,7 @@ const stamp = Date.now().toString(36);
 const SOURCE = `demo-kopia-zrodlo-${stamp}`;
 const TARGET = `demo-kopia-cel-${stamp}`;
 
+// Zwykła wartość → wartość pola REST API Firestore (także znacznik czasu z `Date`).
 const value = (input) => {
   if (input === null) return { nullValue: null };
   if (input instanceof Date) return { timestampValue: input.toISOString() };

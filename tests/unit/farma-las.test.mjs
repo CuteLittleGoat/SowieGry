@@ -52,6 +52,7 @@ function farmWith(best = 10, seed = "f-las01") {
   return state;
 }
 
+// Bieżący poziom wyprawy z wydarzeniem `kind` (nic jeszcze nie rozbite).
 function withEvent(state, kind, extra = {}) {
   const run = mineOf(state).run;
   run.event = { kind, done: false, ...extra };
@@ -219,6 +220,7 @@ test("łupy lasu: żołędzie, szyszki, piórka i grzyby (bez rud i skamieniało
 });
 
 const stats = { damage: 1, range: 1, pierce: 1, stars: 6, cooldown: 1, ability: "huragan", firstHitFree: false };
+// Poziom do walki z przeciwnikami `foes` (i wydarzeniem).
 const forestLevel = (foes, levelNo = 1, event = null) => ({
   key: `farma:f-las-walka:las:1:${levelNo}`,
   level: levelNo,
@@ -226,6 +228,7 @@ const forestLevel = (foes, levelNo = 1, event = null) => ({
   foes,
   event,
 });
+// Walka przez `seconds` sekund krokami 1/30 s i zebrane zdarzenia.
 const run = (combat, owl, seconds, options) => {
   const events = [];
   for (let time = 0; time < seconds; time += 1 / 30) events.push(...stepCombat(combat, 1 / 30, owl, options));

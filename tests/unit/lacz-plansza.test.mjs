@@ -63,6 +63,7 @@ import {
 import { createPool, mergePoints } from "../../LaczIHoduj/pool.js";
 import { TUTORIAL_STEPS, createTutorial } from "../../LaczIHoduj/tutorial.js";
 
+// Monstera na poziomie `level`; `queue` — losowanie z podanych liczb.
 const seed = (level) => ({ chain: "monstera", level });
 const queue =
   (...values) =>

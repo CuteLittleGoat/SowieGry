@@ -1,4 +1,6 @@
-const { test, expect, waitForCloud, setVisibility, watchErrors, DEVICE_KEY } = require("./fixtures");
+// Platforma SowieGry (e2e): pierwsze uruchomienie niczego nie kasuje z localStorage, ustawienia zapisują się
+// w profilu (stan zapisu, wylogowanie urządzenia), a preferencja ograniczenia ruchu wyłącza animacje.
+const { test, expect, waitForCloud, watchErrors, DEVICE_KEY } = require("./fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("./emulator");
 
 test.describe("pierwsze uruchomienie na urządzeniu", () => {

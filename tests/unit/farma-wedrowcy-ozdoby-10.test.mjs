@@ -37,6 +37,7 @@ const GUESTS = Object.freeze({
   gabrysia: ["gabrysia-gniazdo", "gniazdo:sroki", "farma"],
 });
 
+// Wczytany stan Farmy w 30. dniu.
 function farm() {
   const state = loadState(defaultState(SEED));
   state.day = 30;
@@ -49,6 +50,8 @@ function tenFlowers(state, who) {
   return friendLetters(state).find((event) => event.who === who && event.threshold === 10);
 }
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { bad: 0, fills: [] };
   const check = (...values) => {

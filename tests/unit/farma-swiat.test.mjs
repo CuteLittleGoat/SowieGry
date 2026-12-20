@@ -31,6 +31,7 @@ import {
   walkable,
 } from "../../SowiaFarma/world/tilemap.js";
 
+// Świeży stan Farmy z ustalonym ziarnem.
 const fresh = () => defaultState("f-swiat1");
 
 test("mapa farmy: 26 × 26, pole i ogród nad ścieżką, dom i szklarnia z drzwiami, studnia, drogowskaz, las i płot", () => {
@@ -253,6 +254,8 @@ test("teksty: Poranek, Kończysz dzień?, opis kafelka, podpowiedź, prognoza (t
   ]);
 });
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, fillRect: 0, bad: 0 };
   const check = (...values) => {

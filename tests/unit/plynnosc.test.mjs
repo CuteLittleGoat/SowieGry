@@ -47,6 +47,7 @@ test("ogranicznik klatek: najwyżej 60 na sekundę przy ekranach 60, 90, 120 i 1
   assert.equal(limiter.tick(0.001), true, "po reset() pierwsza klatka zawsze rysowana");
 });
 
+// Pamięć ustawień w obiekcie: lista zapisów i dawne ustawienie oszczędzania baterii (`legacy`).
 function memoryStore(initial = {}, legacy = false) {
   const writes = [];
   let value = { ...initial };

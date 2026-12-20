@@ -1,8 +1,12 @@
+// Architektura repozytorium (czytane wprost z plików): rejestr siedmiu gier, wspólne skrypty startowe w stałej
+// kolejności, brak dawnych modułów i zapisu lokalnego poza shared/sowie-cloud.js, zapis tylko w kolekcjach SowieGry,
+// ograniczenie ruchu i wersja demo.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
+// Plik z repozytorium jako tekst.
 const read = (path) => readFile(path, "utf8");
 
 // Wszystkie gry z rejestru (od E8e żadna nie jest na starym interfejsie SowieCore): Sowia Ucieczka (E4, zastąpiła

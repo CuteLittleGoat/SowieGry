@@ -32,6 +32,8 @@ function bigFarm(seed = "f-rozbudowa") {
   return loadState(JSON.parse(JSON.stringify(state)));
 }
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, bad: 0 };
   const check = (...values) => {

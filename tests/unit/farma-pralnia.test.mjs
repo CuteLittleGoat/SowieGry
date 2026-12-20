@@ -723,6 +723,7 @@ function beforeLetter({ day = 39, hearts = 8 } = {}) {
   return state;
 }
 
+// Czy w nocy przyszedł list o Pralni.
 const gotLetter = (night) => night.events.some((event) => event.type === "letter" && event.id === "list-pralnia");
 
 test("Pralnia PR3: list Wujka od Rangi 2 i dnia 40 (raz) — dopiero po nim odnowienie w Stolarni", () => {
@@ -1245,6 +1246,7 @@ test("Pralnia PR4: ikonki SVG — trzy koszyki sortowania i trzy życzenia, kont
 
 // ---------- PR5: ulepszenia pralni (Analiza 10, rozdz. 5.6) ----------
 
+// Klucze ofert sklepu.
 const offerKeys = (state, shop) => shopOffers(state, shop).map((offer) => offer.key);
 
 test("Pralnia PR5: ulepszenia w Warsztacie i Stolarni — dopiero po odnowieniu, druga pralka po pralce, maszyna od Rangi 3", () => {

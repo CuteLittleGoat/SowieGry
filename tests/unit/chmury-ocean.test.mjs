@@ -8,10 +8,9 @@ import { createGenerator } from "../../SowaWChmurach/generator.js";
 import { createGeyserPlanner, createOcean, inFountain, whaleX } from "../../SowaWChmurach/ocean.js";
 import { apexOf, stepOwl } from "../../SowaWChmurach/physics.js";
 import { createRng } from "../../shared/engine/rng.js";
+import { near } from "./pomocniki.mjs";
 
 const STEP = 1 / 120;
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
 
 test("fontanna gejzeru: słup ±0,6 m nad humbakiem", () => {
   const geyser = { x: 4, y: 100 };

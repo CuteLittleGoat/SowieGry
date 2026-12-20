@@ -7,10 +7,9 @@ import { GOAT_ORDER, catchesGoat, createExtrasPlanner, goatPose, pickGoat } from
 import { createRun } from "../../SowaWChmurach/game.js";
 import { createGenerator } from "../../SowaWChmurach/generator.js";
 import { createRng } from "../../shared/engine/rng.js";
+import { near } from "./pomocniki.mjs";
 
 const STEP = 1 / 120;
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
 
 // Lot bez przeszkód i bez kózek na trasie (moce z `giveGoat`), sowa na balkonie 50 m wyżej, bez sterowania.
 function flight(seed = "dodatki") {
@@ -21,6 +20,7 @@ function flight(seed = "dodatki") {
   return run;
 }
 
+// Bieg przez `seconds` sekund (120 kroków na sekundę) i zebrane zdarzenia.
 const advance = (run, seconds, events = []) => {
   for (let index = 0; index < Math.round(seconds * 120); index += 1) {
     run.update(STEP);

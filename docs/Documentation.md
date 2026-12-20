@@ -1488,7 +1488,9 @@ Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przegląd
 - `waitForCloud(page)` — czeka, aż `SowieCloud.isReady()` zwróci `true` (do 20 s);
 - `setVisibility(page, "hidden" | "visible")` — symuluje przejście telefonu do innej aplikacji i powrót (podmienia `document.visibilityState` / `document.hidden` i wysyła `visibilitychange`);
 - `swipe(page, from, to, steps = 4)` — przesunięcie palcem od `from` do `to` (`{ x, y }` w px okna): w jednym `page.evaluate` wysyła do elementu pod punktem startu (`document.elementFromPoint`) `pointerdown`, `steps` × `pointermove` (równe odcinki) i `pointerup` jako `PointerEvent` (`pointerId: 9`, `pointerType: "touch"`, `isPrimary`, `bubbles`, `cancelable`). Swipe musi się zmieścić w 200 ms (`shared/engine/input.js`), a `page.mouse.move(…, { steps })` pod obciążeniem (równoległe testy) trwał nawet 250 ms — gra słusznie uznawała go wtedy za przeciąganie. Używają go testy Laboratorium, Sowiej Ucieczki (ślizg w samouczku) i Sowich Torów;
-- `watchErrors(page)` — zbiera `pageerror`, błędy konsoli i odpowiedzi HTTP ≥ 400 (bez `favicon.ico`);
+- `watchErrors(page)` — zbiera `pageerror`, błędy konsoli i odpowiedzi HTTP ≥ 400 (bez `favicon.ico`); od audytu A1o
+  (2026-12-20) używają go też `smoke.spec.js`, `owl-gallery.spec.js` i `guides-and-expansion.spec.js` (wcześniej miały
+  własne kopie: `watchRuntimeErrors` i lokalne `watchErrors` — działały tak samo);
 - (do 2026-11-29 także automatyczna fikstura `webAudioTrace` z `traceWebAudio(context)` — zapis wywołań Web Audio w konsoli do diagnostyki zawieszeń WebKit w CI; usunięta razem z projektami WebKit).
 
 ### Pomocnicy emulatora (`tests/e2e/emulator.js`)
@@ -1496,6 +1498,17 @@ Zależności deweloperskie są przypięte tam, gdzie wersja wpływa na przegląd
 - `uniqueProject(testInfo)` — identyfikator projektu `demo-sowiegry-<proces>-<numer>-<czas><losowe>` dla izolacji testów;
 - `cloudUrl(ścieżka, projekt)` — dopisuje `cloud=emulator&projekt=…`;
 - `readDoc`, `listDocs`, `seedDoc` — odczyt, lista i zapis dokumentów przez REST emulatora (`http://127.0.0.1:8080/v1/projects/…/documents/…`, nagłówek `Authorization: Bearer owner` omija reguły), z konwersją typów Firestore ↔ JSON (znaczniki czasu → milisekundy).
+
+### Wspólne pomocniki testów jednostkowych (`tests/unit/pomocniki.mjs`, od audytu A1o)
+
+Plik bez `.test` w nazwie (`node --test tests/unit/*.test.mjs` go nie uruchamia). `near(actual, expected, tolerance,
+message)` — `assert.ok(|actual − expected| ≤ tolerance)` z komunikatem `message: actual ≠ expected ± tolerance`
+(używają go testy Sowy w Chmurach i Sowich Ogrodów — wcześniej siedem identycznych kopii); `fakeContext()` — atrapa
+kontekstu płótna 2D: `calls.fill` (liczba `fill`), `calls.fills` (kolory `fill` i `fillRect`, obrysy jako `s:<kolor>`),
+`calls.text` (napisy `fillText`), `calls.bad` (liczby niebędące skończonymi w argumentach), `measureText` → szerokość
+0,1 na znak, gradienty z `addColorStop`, reszta metod bez działania (używają jej `farma-ozdoby`,
+`farma-nagrody-10-ozdoby`, `farma-nagrody-10-rosliny` — wcześniej trzy identyczne kopie). Pozostałe testy mają własne
+atrapy płótna, dopasowane do tego, co sprawdzają.
 
 ### Testy obecnych gier (desktop, `tests/e2e/*.spec.js`)
 

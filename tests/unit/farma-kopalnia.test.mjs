@@ -74,6 +74,7 @@ const sparkChoicesFor = (cls) =>
     .filter(([, spark]) => spark.classes.length === 1 && spark.classes[0] === cls)
     .map(([id]) => id);
 
+// Świeża farma w dniu `day`.
 const farmOn = (day = 30, seed = "f-kop01") => {
   const state = defaultState(seed);
   state.day = day;

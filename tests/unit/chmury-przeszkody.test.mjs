@@ -18,13 +18,12 @@ import {
   hazardPose,
   nextCanisterDelay,
 } from "../../SowaWChmurach/hazards.js";
-import { apexOf, createOwlBody, stepOwl, wrapDelta } from "../../SowaWChmurach/physics.js";
+import { apexOf, stepOwl, wrapDelta } from "../../SowaWChmurach/physics.js";
 import { landsOn, platformX } from "../../SowaWChmurach/platforms.js";
 import { createRng } from "../../shared/engine/rng.js";
+import { near } from "./pomocniki.mjs";
 
 const STEP = 1 / 120;
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
 
 // ---------- Autopilot z przewidywaniem ----------
 

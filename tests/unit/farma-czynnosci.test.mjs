@@ -34,10 +34,12 @@ import { bagStatus, canAdd, countAnyQuality, slotsUsed, takeAnyQuality } from ".
 import { deviceText, tileInfo } from "../../SowiaFarma/ui/texts.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
+// Świeży stan Farmy z ustalonym ziarnem.
 const fresh = () => defaultState("f-test1");
 // Pole 4 × 4: kafelek (x, y) → indeks.
 const at = (x, y) => y * 4 + x;
 
+// Grządki pola z dojrzałą rośliną.
 function readyField(state, plant = "rzodkiewka", indices = [0]) {
   for (const index of indices) {
     Object.assign(tileAt(state, "pole", index), { t: "grzadka", plant, age: 99, harvests: 0, sown: 1, dry: 0 });

@@ -1,4 +1,6 @@
-const { test, expect, waitForCloud } = require("./fixtures");
+// Test dymny (e2e): menu główne z rejestru siedmiu gier i każda gra uruchamia się bez błędów i reaguje
+// na podstawową akcję.
+const { test, expect, waitForCloud, watchErrors } = require("./fixtures");
 
 const games = [
   {
@@ -69,23 +71,9 @@ const games = [
   },
 ];
 
-function watchRuntimeErrors(page) {
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() !== "error") return;
-    const text = message.text();
-    if (!text.includes("favicon.ico")) errors.push(`console: ${text}`);
-  });
-  page.on("response", (response) => {
-    if (response.status() < 400 || response.url().includes("favicon.ico")) return;
-    errors.push(`http ${response.status()}: ${response.url()}`);
-  });
-  return errors;
-}
-
+// Otwiera grę z listy, czeka na jej znacznik i gotowość, zwraca zebrane błędy.
 async function openGame(page, game) {
-  const errors = watchRuntimeErrors(page);
+  const errors = watchErrors(page);
   await page.goto(`${game.path}?seed=${game.id}-audit&testNow=1783656000000`, { waitUntil: "load" });
   await expect(page.locator(game.marker).first()).toBeVisible({ timeout: 15_000 });
   await expect
@@ -99,7 +87,7 @@ async function openGame(page, game) {
 }
 
 test("menu główne jest generowane z rejestru siedmiu gier", async ({ page }) => {
-  const errors = watchRuntimeErrors(page);
+  const errors = watchErrors(page);
   await page.goto("/menu.html?seed=menu-audit", { waitUntil: "load" });
   const cards = page.locator(".game-card");
   await expect(cards).toHaveCount(7);

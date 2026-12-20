@@ -23,6 +23,7 @@ const docs = {
   "sowiegry/profil": { fields: { schemaVersion: { integerValue: "1" }, a: { stringValue: "x" } } },
   "sowiegry/meta": { fields: { schemaVersion: { integerValue: "1" } } },
 };
+// Poprawna kopia z podanymi dokumentami.
 const backup = (documents = docs) => ({
   format: FORMAT,
   wersja: VERSION,

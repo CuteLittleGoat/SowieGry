@@ -33,6 +33,7 @@ function fakeContext() {
   });
 }
 
+// Świeża farma z otwartą kopalnią.
 const fresh = () => {
   const state = defaultState("f-wyglad");
   state.adventure = { mine: normalizeMine({ unlocked: true }) };

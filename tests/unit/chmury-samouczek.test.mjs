@@ -10,6 +10,7 @@ import { TUTORIAL_DYMEK, TUTORIAL_STEPS, createTutorial } from "../../SowaWChmur
 
 const STEP = 1 / 120;
 
+// Najprostszy stan biegu dla samouczka.
 function fakeState() {
   return {
     phase: "run",

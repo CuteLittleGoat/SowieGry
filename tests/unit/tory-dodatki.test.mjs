@@ -125,6 +125,7 @@ function calmRun(options = {}) {
   return createRun({ seed: "spokój", difficulty: "arcade", patterns: breathers, ...options });
 }
 
+// Bieg przez `seconds` sekund i zebrane zdarzenia.
 function advance(run, seconds) {
   const seen = [];
   for (let time = 0; time < seconds; time += STEP) {

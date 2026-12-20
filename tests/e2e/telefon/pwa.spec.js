@@ -8,6 +8,7 @@ test.use({ serviceWorkers: "allow" });
 // Lista plików powłoki i wersja pamięci prosto z sw.js (te same, których używa service worker).
 const SW_SOURCE = fs.readFileSync(path.join(__dirname, "../../../sw.js"), "utf8");
 const CACHE_VERSION = SW_SOURCE.match(/const VERSION = "([^"]+)"/)[1];
+// Lista plików SHELL z sw.js (to, co działa bez zasięgu).
 function shellFiles() {
   const list = SW_SOURCE.match(/const SHELL = \[([\s\S]*?)\];/)[1];
   return [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);

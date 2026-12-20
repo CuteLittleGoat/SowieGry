@@ -1,9 +1,12 @@
+// Galeria Sów: 71 zdjęć JPEG z miniaturami WebP, licencje w dokumentacji, katalog nagród i warunków odblokowania
+// (zdarzenia gier, poziomy, liczba osiągnięć) oraz ładowanie skryptu galerii przez menu i gry.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
 const root = process.cwd();
+// Plik z repozytorium jako tekst.
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const photoFiles = [
   "sowa-01-puchata.jpg",

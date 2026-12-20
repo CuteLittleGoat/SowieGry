@@ -2,6 +2,7 @@
 const { test, expect, newDevice, setVisibility, waitForCloud, watchErrors, DEVICE_KEY } = require("../fixtures");
 const { cloudUrl, listDocs, readDoc, uniqueProject } = require("../emulator");
 
+// Ustawienia telefonu z projektu Playwright — dla nowego kontekstu przeglądarki w teście.
 function deviceOptions(testInfo) {
   const { viewport, screen, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
   return { viewport, screen, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL };

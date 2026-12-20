@@ -12,6 +12,7 @@ import { buy, shopOffers } from "../../SowiaFarma/sim/economy.js";
 import { cook } from "../../SowiaFarma/sim/kitchen.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
 
+// Farma z domem na poziomie `dom`, pieniędzmi i przeczytanymi listami samouczka.
 function farm(dom = 2, seed = "f-kuchnia-gra") {
   const state = loadState(defaultState(seed));
   state.levels.dom = dom;
@@ -21,6 +22,8 @@ function farm(dom = 2, seed = "f-kuchnia-gra") {
   return state;
 }
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, bad: 0, colors: [] };
   const check = (...values) => {

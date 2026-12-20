@@ -33,9 +33,7 @@ import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { shelfPlants } from "../../SowieOgrody/ogrod/shelf.js";
 import { chapterIndex, chapterOpen, createGarden, sceneId } from "../../SowieOgrody/ogrod/garden.js";
 import { defaultState, loadState, migrateV2 } from "../../SowieOgrody/ogrod/state.js";
-
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
+import { near } from "./pomocniki.mjs";
 
 // Ogród z zegarem testu (ms).
 function garden(state = defaultState(0)) {
@@ -847,6 +845,7 @@ const TREE_ORDER = [
   "bystraSowa",
 ];
 
+// Długa gra krokami `step` s z kupowaniem roślin — kiedy osiągnięto kolejne progi.
 function simulateLong({ hours = 160, step = 5, buys = 100 } = {}) {
   const clock = { now: 0 };
   const g = createGarden({ state: defaultState(0), now: () => clock.now, events: false });

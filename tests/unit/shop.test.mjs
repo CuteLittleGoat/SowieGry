@@ -43,6 +43,7 @@ globalThis.addEventListener = events.addEventListener.bind(events);
 globalThis.removeEventListener = events.removeEventListener.bind(events);
 globalThis.dispatchEvent = events.dispatchEvent.bind(events);
 
+// Plik SVG z assets/svg/ jako tekst.
 const svg = (file) => readFileSync(new URL(`../../assets/svg/${file}`, import.meta.url), "utf8");
 
 // Chmura w pamięci (jak SowieCloud: profile, updateProfile, isReady) i Akademia z piórkami.
@@ -62,6 +63,7 @@ function fakeCloud(profile = {}) {
     lastDelay: () => lastDelay,
   };
 }
+// Akademia z piórkami i poziomem (wydawanie piórek).
 function fakeAcademy(feathers, level = 1) {
   const data = { feathers, level };
   return {

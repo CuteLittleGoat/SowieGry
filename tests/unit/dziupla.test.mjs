@@ -20,6 +20,7 @@ import { CATALOG } from "../../shared/meta/wypluffki.js";
 const require = createRequire(import.meta.url);
 const { defaultProfile } = require("../../shared/sowie-cloud.js");
 
+// Profil z liczbami Akademii `metrics`.
 const profileWith = (metrics = {}, extra = {}) => ({ academy: { xp: 0, metrics, achievements: {} }, ...extra });
 
 test("katalog: unikalne id, każda ozdoba w znanym miejscu, każde miejsce ma ozdobę domyślną z katalogu", () => {

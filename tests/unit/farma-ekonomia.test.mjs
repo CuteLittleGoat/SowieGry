@@ -41,6 +41,7 @@ import { plantById } from "../../SowiaFarma/data/plants.js";
 import { cozyLine, shownPlant, tileInfo } from "../../SowiaFarma/ui/texts.js";
 
 const require = createRequire(import.meta.url);
+// Świeży stan Farmy z ustalonym ziarnem.
 const fresh = () => defaultState("f-eko01");
 
 test("ceny: wahanie dnia ±10%, hit dnia +50% w porcie, jakość, tęcza, kwiaciarnia; nasion nikt nie kupuje", () => {

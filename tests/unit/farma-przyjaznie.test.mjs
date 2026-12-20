@@ -50,6 +50,7 @@ import {
 import { defaultState, loadState, summaryOf } from "../../SowiaFarma/state.js";
 
 const SEASON_INDEX = Object.fromEntries(SEASONS.map((season, index) => [season, index]));
+// Dzień urodzin mieszkańca `id` (numer dnia w roku gry).
 const birthdayDay = (id) => SEASON_INDEX[FRIENDS[id].birthday.season] * SEASON_DAYS + FRIENDS[id].birthday.day;
 // Pierwszy dzień (od `from`), w którym nikt nie ma urodzin — prezenty bez mnożnika.
 function ordinaryDay(from = 2) {

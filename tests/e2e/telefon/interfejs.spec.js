@@ -1,6 +1,7 @@
 // Sowie Laboratorium, dział „Interfejs”: HUD, komunikaty (1 naraz w grze), menu pauzy, auto-pauza, wyniki i okno.
 const { test, expect, setVisibility, waitForCloud, watchErrors } = require("../fixtures");
 
+// Otwiera dział „Interfejs” Laboratorium i czeka na bieg i atlas; zwraca zebrane błędy.
 async function openInterface(page) {
   const errors = watchErrors(page);
   await page.goto("/lab/?seed=interfejs&dzial=interfejs", { waitUntil: "load" });
@@ -9,6 +10,7 @@ async function openInterface(page) {
   return errors;
 }
 
+// Wyrażenie liczone w stronie z `ui` = demo działu „Interfejs”.
 const demo = (page, expression) =>
   page.evaluate(`(() => { const ui = window.SowieLab.interface(); return ${expression}; })()`);
 

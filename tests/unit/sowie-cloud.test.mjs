@@ -1,3 +1,6 @@
+// SowieCloud (shared/sowie-cloud.js) na pamięciowym zapleczu: hasło, pierwsze i kolejne uruchomienie, zapis
+// rozgrywek (rekordy, top 10, historia), dwa urządzenia, limit zapisów gier idle, bramka GAME_IDS, odświeżanie
+// z serwera, pytanie o nowszy postęp, wylogowanie, różnice i przycinanie list — i to, że nic nie znika z localStorage.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -42,8 +45,10 @@ const gameKinds = {
   trojki: "idle",
 };
 
+// Jeden obrót pętli zdarzeń (obietnice się kończą).
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
+// Atrapa localStorage na mapie.
 function fakeStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
   return {
@@ -58,6 +63,7 @@ function fakeStorage(initial = {}) {
   };
 }
 
+// Zegar testu: czas, odłożone zadania i przesuwanie czasu.
 function fakeClock(start = Date.UTC(2026, 8, 27, 10, 0, 0)) {
   let current = start;
   let sequence = 0;
@@ -90,6 +96,7 @@ function fakeClock(start = Date.UTC(2026, 8, 27, 10, 0, 0)) {
   };
 }
 
+// Pamięć urządzenia z wpisanym już hasłem.
 function unlockedStorage(extra = {}) {
   return fakeStorage({
     [DEVICE_KEY]: JSON.stringify({ unlocked: true, deviceId: "d-test01", cleaned: true }),
@@ -97,6 +104,7 @@ function unlockedStorage(extra = {}) {
   });
 }
 
+// SowieCloud z pamięciowym zapleczem, atrapą pamięci i zegarem testu.
 function makeCloud({ backend, storage = unlockedStorage(), clock = fakeClock(), gameId = null, ...rest } = {}) {
   const shared = backend || new MemoryBackend({ now: clock.now });
   const cloud = createCloud({

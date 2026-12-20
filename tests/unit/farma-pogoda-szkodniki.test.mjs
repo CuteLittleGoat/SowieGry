@@ -9,6 +9,8 @@ import { WEATHER_SKY, paintWeatherBadge } from "../../SowiaFarma/render/items.js
 import { MOVING_WEATHER, createWeatherLayer, drawButterfly } from "../../SowiaFarma/render/weather.js";
 import { WEATHERS } from "../../SowiaFarma/sim/weather.js";
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, text: [], rect: 0, bad: 0 };
   const check = (...values) => {

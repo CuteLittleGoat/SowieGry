@@ -9,6 +9,7 @@ import { discardFromChest } from "../../SowiaFarma/sim/actions.js";
 import { boxCrops, boxValue, sellPrice, shipAllToBox, shipToBox, takeFromBox } from "../../SowiaFarma/sim/economy.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
+// Świeża farma ze skrzynką na poziomie 1.
 const fresh = () => {
   const state = defaultState("f-skrzynie");
   state.levels.skrzynka = 1;

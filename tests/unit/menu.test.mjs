@@ -8,6 +8,7 @@ const { cosmeticHint, MISSION_LABELS } = await import("../../shared/menu/owl-tab
 const { CLOUD_STATUS, cloudStatusInfo } = await import("../../shared/menu/cloud-status.js");
 const { isIos } = await import("../../shared/menu/install.js");
 
+// Plik z repozytorium jako tekst.
 const read = (file) => fs.readFileSync(file, "utf8");
 const registryIds = [...read("shared/sowie-platform.js").matchAll(/^\s*(?:\{ )?id: "([a-z0-9]+)"/gm)].map(
   (match) => match[1],

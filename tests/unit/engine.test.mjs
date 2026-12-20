@@ -212,6 +212,7 @@ test("kamera: płynne podążanie i brak wstrząsu przy ograniczeniu ruchu", () 
   assert.ok(camera.shakeX > 0);
 });
 
+// Rozpoznawanie gestów na ekranie 360 × 800 z listą zdarzeń (`types` — nazwy z kierunkiem).
 function recognizer(extra = {}) {
   const events = [];
   const r = createGestureRecognizer({ width: 360, height: 800, onGesture: (event) => events.push(event), ...extra });

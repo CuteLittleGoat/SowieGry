@@ -11,8 +11,10 @@ import { defaultState } from "../../SowiaFarma/state.js";
 import { hintFor } from "../../SowiaFarma/ui/texts.js";
 import { findPath, spotAt, standTile, walkable } from "../../SowiaFarma/world/tilemap.js";
 
+// Świeży stan Farmy z ustalonym ziarnem.
 const fresh = () => defaultState("f-miasto");
 
+// Miejsce przed rzeczą (x, y) w miasteczku jest do przejścia i prowadzi tam droga od wejścia.
 function reachable(state, x, y, label) {
   const stand = standTile(TOWN, state, x, y);
   assert.equal(walkable(TOWN, state, stand.x, stand.y), true, `${label}: miejsce przed`);
@@ -73,6 +75,8 @@ test("port: woda zajęta, pomost i nabrzeże wolne; niebo i skrzynki z kwiatami 
   assert.match(hintFor(state, { place: "miasto" }), /Stuknij sklep/);
 });
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, text: 0, bad: 0 };
   const check = (...values) => {

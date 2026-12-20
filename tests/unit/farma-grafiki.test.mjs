@@ -13,6 +13,8 @@ import { paintPlant } from "../../SowiaFarma/render/crops.js";
 import { syncAreas } from "../../SowiaFarma/sim/areas.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, fillRect: 0, text: 0, bad: 0 };
   const check = (...values) => {

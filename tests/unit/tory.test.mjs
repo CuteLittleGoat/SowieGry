@@ -81,6 +81,7 @@ test("mgła i czas widoczności: liczone w głębokości, co najmniej 2 s przy n
 
 // ---------- Ruch sowy ----------
 
+// Ruch sowy z poleceniami w czasie: zdarzenia, najwyższy punkt i czas w powietrzu.
 function simulate(body, commands, seconds) {
   const events = [];
   const frames = Math.round(seconds / STEP);
@@ -471,6 +472,7 @@ function autopilot(run) {
   }
 }
 
+// Cała plansza z autopilotem (najwyżej 600 s) i zebrane zdarzenia.
 function playCampaign(options) {
   const run = createRun(options);
   const seen = [];

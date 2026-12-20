@@ -1,9 +1,12 @@
+// Instrukcje gier i Sowia Akademia: katalog „Jak grać” dla siedmiu gier, przyciski w menu i Akademia przez
+// SowieProgress (bez dawnego doku rozszerzeń), wersjonowany zapis i jednorazowe nagrody.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
 const root = process.cwd();
+// Plik z repozytorium jako tekst.
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 // Strony wszystkich gier z rejestru — od E8e żadna nie ładuje dawnych modułów (dok, rozszerzenia, style).

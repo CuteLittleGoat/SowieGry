@@ -21,15 +21,14 @@ import {
 import { KINDS, goalText, plural } from "../../SowieTrojki/config.js";
 
 const ALL = KINDS;
-const SIX = { kinds: KINDS };
 // Plansza z maski poziomu (znaki jak w levels.js) i ustawieniem przedmiotów (znaki `setLayout`).
 function board(mask, layout = null, { kinds = ALL, seed = "test" } = {}) {
   const created = createBoard({ id: 0, board: mask, kinds }, { seed });
   if (layout) setLayout(created, layout);
   return created;
 }
+// Numer pola w rzędzie i kolumnie.
 const at = (b, row, col) => index(b, row, col);
-const item = (b, row, col) => b.cells[at(b, row, col)].item;
 const FULL = Array(8).fill("........");
 
 // Tło testów: rodzaje 3–6 bez żadnych ułożeń (kolejne rzędy przesunięte); układy testów używają rodzajów 1 i 2, więc

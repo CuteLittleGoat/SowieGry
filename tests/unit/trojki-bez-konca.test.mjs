@@ -21,6 +21,7 @@ import { INTROS } from "../../SowieTrojki/levels.js";
 
 const SEEDS = ["test:a", "test:b", "test:c", endlessSeed(1), endlessSeed(42)];
 
+// Bieg trybu bez końca od 1. etapu.
 function endlessRun(seed, options = {}) {
   return createLevelRun(stageLevel(seed, 1), {
     seed,

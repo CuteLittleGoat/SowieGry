@@ -35,6 +35,7 @@ import {
 import { levelScene, lobbyScene } from "../../SowiaFarma/world/mine-scene.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
+// Farma w 30. dniu z rekordem kopalni `best`.
 function farmWith(best = 30, seed = "f-lochy01") {
   const state = defaultState(seed);
   state.day = 30;
@@ -42,6 +43,7 @@ function farmWith(best = 30, seed = "f-lochy01") {
   return state;
 }
 
+// Bieżący poziom wyprawy z wydarzeniem `kind` (nic jeszcze nie rozbite).
 function withEvent(state, kind, extra = {}) {
   const run = mineOf(state).run;
   run.event = { kind, done: false, ...extra };
@@ -189,6 +191,7 @@ test("łupy lochów: zamkowe skarby z beczek, kufrów i zbroi (sprzedaż na targ
 });
 
 const stats = { damage: 1, range: 1, pierce: 1, stars: 6, cooldown: 1, ability: "orbita", firstHitFree: false };
+// Poziom do walki z przeciwnikami `foes` (i wydarzeniem).
 const dungeonLevel = (foes, levelNo = 3, event = null) => ({
   key: `farma:f-lochy-walka:lochy:1:${levelNo}`,
   level: levelNo,
@@ -196,6 +199,7 @@ const dungeonLevel = (foes, levelNo = 3, event = null) => ({
   foes,
   event,
 });
+// Walka przez `seconds` sekund krokami 1/30 s i zebrane zdarzenia.
 const run = (combat, owl, seconds, options) => {
   const events = [];
   for (let time = 0; time < seconds; time += 1 / 30) events.push(...stepCombat(combat, 1 / 30, owl, options));

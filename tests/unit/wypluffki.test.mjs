@@ -59,11 +59,13 @@ const platform = {
   DEFAULT_STATS: {},
 };
 
+// Pamięć urządzenia z wpisem `device`.
 function storage(device = { unlocked: true, deviceId: "d-test01" }) {
   const map = new Map([[DEVICE_KEY, JSON.stringify(device)]]);
   return { map, getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, value) };
 }
 
+// SowieCloud z pamięciowym zapleczem (portfel) i stanem sieci `online`.
 function makeCloud({ backend = new MemoryBackend({ now: () => 1_000 }), device, online = () => true } = {}) {
   const store = storage(device);
   const cloud = createCloud({
@@ -79,6 +81,7 @@ function makeCloud({ backend = new MemoryBackend({ now: () => 1_000 }), device, 
   return { cloud, backend, store };
 }
 
+// Logowanie admina; `walletDoc` — portfel, `historyDocs` — wpisy historii portfela.
 const admin = (cloud) => assert.equal(cloud.bank.unlockAdmin(" KoziAdmin "), true);
 const walletDoc = (backend) => backend.docs.get(PATHS.wallet);
 const historyDocs = (backend) =>

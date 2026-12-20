@@ -86,6 +86,8 @@ function farm(day, seed = "f-wedrowcy") {
 /** Pierwsza wizyta gościa `who` od dnia `from` (dla ziarna farmy). */
 const visitOf = (state, who, from = 1) => nextVisitOf(state.seed, who, from);
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, bad: 0, text: [] };
   const check = (...values) => {

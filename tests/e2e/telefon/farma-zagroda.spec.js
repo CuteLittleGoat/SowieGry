@@ -9,6 +9,7 @@ const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 90_000 });
 
+// Otwiera Sowią Farmę na emulatorze z ziarnem testu i czeka, aż gra i atlas będą gotowe.
 async function openFarm(page, project) {
   await page.goto(cloudUrl("/SowiaFarma/", project, "&ziarno=f-zagr-e2e&poranek=0"), { waitUntil: "load" });
   await waitForCloud(page);
@@ -17,7 +18,9 @@ async function openFarm(page, project) {
   });
 }
 
+// Kod uruchomiony w stronie gry (haki `window.SowiaFarma`).
 const farm = (page, fn, arg) => page.evaluate(fn, arg);
+// Kafelek `index` obszaru `areaId` (hak testowy gry).
 const tileOf = (page, areaId, index) => farm(page, ([a, i]) => window.SowiaFarma.tile(a, i), [areaId, index]);
 
 /** Stuknięcie kafelka prawdziwym palcem (zdarzenia wskaźnika) i koniec lotu Sówki — kamera najpierw obok. */

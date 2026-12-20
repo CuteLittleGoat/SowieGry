@@ -22,6 +22,7 @@ import {
 } from "../../SowiaFarma/sim/mine.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
 
+// Świeża farma w dniu `day`.
 const farmOn = (seed = "f-koszyk1", day = 30) => {
   const state = defaultState(seed);
   state.day = day;

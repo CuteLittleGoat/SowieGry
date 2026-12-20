@@ -21,8 +21,10 @@ import { GENITIVE, TASTE, giftGainText, giftItems } from "../../SowiaFarma/ui/fr
 import { birthdayLines, hintFor, nextBirthdaysText } from "../../SowiaFarma/ui/texts.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
+// Dzień urodzin mieszkańca `id` (numer dnia w roku gry).
 const birthdayDay = (id) => SEASONS.indexOf(FRIENDS[id].birthday.season) * SEASON_DAYS + FRIENDS[id].birthday.day;
 
+// Świeża farma z serduszkami miasteczka i dniem.
 const fresh = ({ hearts = 0, day = 2 } = {}) => {
   const state = defaultState("f-prezenty");
   state.town.hearts = hearts;
@@ -30,6 +32,8 @@ const fresh = ({ hearts = 0, day = 2 } = {}) => {
   return state;
 };
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, bad: 0 };
   const check = (...values) => {

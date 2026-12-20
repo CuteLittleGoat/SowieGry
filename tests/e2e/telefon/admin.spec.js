@@ -5,6 +5,7 @@ const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 test.use({ odblokowane: false });
 
+// Otwiera panel Sowiego Banku na emulatorze i loguje się hasłem admina.
 async function openPanel(page, project) {
   await page.goto(cloudUrl("/Admin/", project), { waitUntil: "load" });
   await expect(page.getByRole("heading", { name: "Sowi Bank" })).toBeVisible();

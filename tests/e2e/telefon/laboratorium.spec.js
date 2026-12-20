@@ -1,6 +1,7 @@
 // Sowie Laboratorium na telefonie: gesty z martwymi strefami, auto-pauza z odliczaniem, oszczędzanie baterii.
 const { test, expect, setVisibility, swipe, waitForCloud, watchErrors } = require("../fixtures");
 
+// Otwiera dział „Gesty” Laboratorium; zwraca błędy i pudełko planszy.
 async function openLab(page) {
   const errors = watchErrors(page);
   await page.goto("/lab/?seed=laboratorium&dzial=gesty", { waitUntil: "load" });

@@ -9,6 +9,7 @@ const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 90_000 });
 
+// Otwiera Sowią Farmę na emulatorze z ziarnem testu i czeka, aż gra i atlas będą gotowe.
 async function openFarm(page, project, extra = "") {
   await page.goto(cloudUrl("/SowiaFarma/", project, `&ziarno=f-kop-e2e&poranek=0${extra}`), { waitUntil: "load" });
   await waitForCloud(page);
@@ -17,8 +18,10 @@ async function openFarm(page, project, extra = "") {
   });
 }
 
+// Kod uruchomiony w stronie gry (haki `window.SowiaFarma`).
 const farm = (page, fn, arg) => page.evaluate(fn, arg);
 
+// Stuknięcie kafelka świata (x, y) i koniec ruchu Sówki (`settle`).
 async function clickTile(page, x, y) {
   const box = await page.locator("[data-world]").boundingBox();
   const point = await farm(page, ([tx, ty]) => window.SowiaFarma.tileCenter(tx, ty), [x, y]);

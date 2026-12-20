@@ -51,6 +51,7 @@ import { defaultState, loadState } from "../../SowiaFarma/state.js";
 const EMOJI = /\p{Extended_Pictographic}/u;
 const SECRET = /kalafior/i;
 
+// Wczytany stan Farmy w 30. dniu.
 function farm(seed = "f-drzewko") {
   const state = loadState(defaultState(seed));
   state.day = 30;
@@ -84,6 +85,7 @@ function budOrder() {
   return order;
 }
 
+// Bieżący poziom wyprawy z wydarzeniem `kind` (nic jeszcze nie rozbite).
 const withEvent = (state, kind) => {
   const run = mineOf(state).run;
   run.event = { kind, done: false };

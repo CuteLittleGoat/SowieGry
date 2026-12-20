@@ -1,8 +1,7 @@
-const { test, expect } = require("./fixtures");
-
 // Atlas grafik (Uzyte_Grafiki/Atlas_Grafik.html): strona otwiera się bez błędów, każda grafika rysuje się prawdziwym
 // kodem gry (bez wyjątku i bez pustego okienka) i ma numer ID, a spis działów prowadzi do każdego działu. Dwie karty
 // nie pokazują tego samego obrazka (wspólne rysunki roślin mają jedną kartę).
+const { test, expect } = require("./fixtures");
 
 test("Atlas grafik rysuje wszystkie grafiki z numerami ID", async ({ page }) => {
   test.setTimeout(180_000);

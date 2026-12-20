@@ -4,6 +4,7 @@
 const { test, expect, waitForCloud, watchErrors, DEVICE_KEY } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Otwiera dawne menu (menu.html) z ustalonym ziarnem i czasem; czeka na 7 kart gier.
 async function openMenu(page, query = "seed=menu-telefon&testNow=1783656000000") {
   await page.goto(`/menu.html?${query}`, { waitUntil: "load" });
   await waitForCloud(page);

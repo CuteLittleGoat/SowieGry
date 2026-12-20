@@ -11,10 +11,9 @@ import { mix, skyAt } from "../../SowaWChmurach/render.js";
 import { BLEND, createScenery, zoneWeights } from "../../SowaWChmurach/scenery.js";
 import { REALMS } from "../../SowaWChmurach/realms.js";
 import { sideAngle, tiltSpeed } from "../../SowaWChmurach/tilt.js";
+import { near } from "./pomocniki.mjs";
 
 const STEP = 1 / 120;
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
 
 // Atrapa kontekstu 2D: liczy wypełnienia i obrysy, pamięta przezroczystość.
 function fakeContext() {

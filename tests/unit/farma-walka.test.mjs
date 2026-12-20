@@ -20,8 +20,10 @@ import {
   abilityLeft,
 } from "../../SowiaFarma/sim/combat.js";
 
+// Każde pole wolne (`isFloor` walki).
 const open = () => true;
 
+// Poziom kopalni z przeciwnikami `foes`; `stats` — siła Sówki do walki.
 function level(foes, levelNo = 1) {
   return { key: `farma:f-walka:kopalnia:1:${levelNo}`, level: levelNo, foes };
 }
@@ -253,6 +255,7 @@ test("złota ćma ucieka i znika po 20 s; ćmy nie wlatują w ściany; stuknięc
   assert.equal(foeNear(tapped, 9, 9), -1);
 });
 
+// Poziom z bossem.
 const bossLevel = (levelNo = 5) => ({
   key: `farma:f-walka:kopalnia:1:${levelNo}`,
   level: levelNo,
@@ -327,6 +330,7 @@ test("boss: faza 2 wzywa 3–5 ćm-pyłków, faza 3 — szarża świeci i dopier
   assert.equal(last.dust.length, 0);
 });
 
+// Poziom z wydarzeniem „kózka” (kózka i pęknięcia w ścianach).
 const goatLevel = (levelNo = 4) => ({
   key: `farma:f-walka:kopalnia:1:${levelNo}`,
   level: levelNo,

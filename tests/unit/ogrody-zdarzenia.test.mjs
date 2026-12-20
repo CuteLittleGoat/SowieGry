@@ -22,6 +22,7 @@ const queue =
   () =>
     values.length ? values.shift() : 0.5;
 
+// Ogród z własnym zegarem i losowaniem; `step` — upływ czasu.
 function garden({ state = defaultState(0), random = queue() } = {}) {
   const clock = { now: 0 };
   const g = createGarden({ state, now: () => clock.now, random });
@@ -34,6 +35,7 @@ function garden({ state = defaultState(0), random = queue() } = {}) {
   return { clock, g, state: g.state, step };
 }
 
+// Stan z otwartymi rozdziałami.
 const open = (state, ...chapters) => {
   for (const id of chapters) state.chapters[id] = true;
   return state;

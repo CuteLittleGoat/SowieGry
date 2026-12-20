@@ -8,6 +8,7 @@ import { TUTORIAL_PATTERNS, TUTORIAL_STEPS, createTutorial } from "../../SowieTo
 const STEP = 1 / 120;
 const DIRECTION = { "swipe-left": "left", "swipe-right": "right", "swipe-up": "up", "swipe-down": "down" };
 
+// Bieg z samouczkiem: podpowiedzi, koniec samouczka i krok gry.
 function setup() {
   const prompts = [];
   let done = 0;

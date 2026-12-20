@@ -39,6 +39,7 @@ import { breakRock, currentLevel, mineOf, startRun } from "../../SowiaFarma/sim/
 import { defaultState } from "../../SowiaFarma/state.js";
 import { spotAt } from "../../SowiaFarma/world/tilemap.js";
 
+// Świeża farma w dniu `day`.
 const farmOn = (day = 30, seed = "f-kuznia") => {
   const state = defaultState(seed);
   state.day = day;
@@ -226,6 +227,8 @@ test("gablota: ulepszenie w Stolarni dopiero przy otwartej kopalni, gotowa rano,
   assert.notEqual(spotAt(scene, without, 5, 3).object?.id, "gablota", "bez ulepszenia — wolna podłoga");
 });
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, bad: 0 };
   const check = (...values) => {

@@ -4,6 +4,7 @@
 const { test, expect, waitForCloud, watchErrors, setVisibility, swipe } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Otwiera Sowie Ogrody i czeka na grę; `state` — stan gry z haka testowego.
 async function openGarden(page, url = "/SowieOgrody/") {
   await page.goto(url, { waitUntil: "load" });
   await waitForCloud(page);
@@ -236,6 +237,7 @@ test.describe("nowe Sowie Ogrody — najmniejszy telefon (320 × 568)", () => {
 // Zdarzenia aktywnej gry (E7c2): wywoływane od razu hakiem `trigger`, obsługiwane przyciskami i stuknięciem w płótno.
 const ogrod = (page, call, ...args) => page.evaluate(([name, rest]) => window.SowieOgrody[name](...rest), [call, args]);
 
+// Ogród z pieniędzmi i kupionymi roślinami (haki `give`, `buy`).
 async function grownGarden(page) {
   await openGarden(page);
   await page.evaluate(() => {
@@ -245,6 +247,7 @@ async function grownGarden(page) {
   });
 }
 
+// Kliknięcie punktu płótna gry.
 async function clickCanvas(page, point) {
   const box = await page.locator("[data-canvas]").boundingBox();
   await page.mouse.click(box.x + point.x, box.y + point.y);
@@ -745,6 +748,7 @@ test("Sowie Ogrody (uwagi O9–O12): po Księżycowym ogrodzie Ogród czarownicy
 // Półka (uwaga z 2026-11-11): „rośliny były duże i przesuwały się w linii tak, aby można było widzieć wszystkie i aby
 // nie znikały z półki i nie robiły się małe” — strzałki po bokach ogrodu i przesunięcie palcem.
 const shelfInfo = (page) => page.evaluate(() => window.SowieOgrody.shelf());
+// Strzałka półki (`side`: lewo / prawo).
 const shelfArrow = (page, side) => page.locator(`[data-shelf="${side}"]`);
 
 // Półka bez czekania na animację (WebKit w CI rysuje klatki nierówno, a podjazd rusza dopiero w najbliższej

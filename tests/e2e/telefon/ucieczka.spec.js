@@ -3,6 +3,7 @@
 const { test, expect, waitForCloud, setVisibility, swipe, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Otwiera Sowią Ucieczkę i czeka na grę i atlas; `state` — stan gry z haka testowego.
 async function openGame(page, url = "/SowiaUcieczka/?seed=ucieczka-e2e") {
   await page.goto(url, { waitUntil: "load" });
   await waitForCloud(page);
@@ -279,6 +280,7 @@ test("wyzwanie dnia: ziarno z daty, poziom Arcade, rekord dnia w dokumencie gry 
   expect(errors).toEqual([]);
 });
 
+// Machnięcie palcem w dół (80 px).
 const swipeDown = (page, x, y) => swipe(page, { x, y }, { x, y: y + 80 });
 
 test("samouczek pierwszego biegu: gra czeka na pokazany ruch, 4 kroki bez trafień, potem zapis w dokumencie gry (emulator)", async ({

@@ -21,6 +21,7 @@ import { createOwlBody, jumpApex, owlBox, pressDown, stepOwl } from "../../Sowia
 import { SPRITES } from "../../shared/world/catalog.js";
 
 const DT = 1 / 120;
+// Płaski świat; `run` — ruch sowy przez `seconds` sekund.
 const flatWorld = () => createWorld();
 
 function run(body, controls, seconds, world = flatWorld(), speed = 0, events = []) {
@@ -365,6 +366,7 @@ test("generator: najpierw oddech, bez powtórzeń ostatnich 3, oddech po trudnym
   }
 });
 
+// Powtarzalne losowanie z ziarna (xorshift).
 function createSeeded(seed) {
   let state = 2166136261;
   for (const character of String(seed)) state = Math.imul(state ^ character.charCodeAt(0), 16777619);
@@ -473,6 +475,7 @@ const { biomeAt, goatLift, loopFactor } = await import("../../SowiaUcieczka/game
 const { BIOMES, biomeBlend, mixColor } = await import("../../SowiaUcieczka/backgrounds.js");
 const { FEVER, GOATS, SPLASH, WHALE, BIOME_LENGTH } = await import("../../SowiaUcieczka/config.js");
 
+// Gra przez `seconds` sekund (do końca biegu), `each` przed każdym krokiem.
 const runFor = (game, seconds, each = () => {}) => {
   for (let t = 0; t < seconds && !game.state.ended; t += DT) {
     each(game);

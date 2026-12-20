@@ -4,6 +4,7 @@
 const { test, expect, swipe: swipeFrom, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
 
+// Otwiera Sowę w Chmurach i czeka na grę i atlas; `state` — stan gry z haka testowego.
 async function openGame(page, url = "/SowaWChmurach/?seed=chmury-e2e") {
   await page.goto(url, { waitUntil: "load" });
   await waitForCloud(page);

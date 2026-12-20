@@ -5,6 +5,7 @@
 // ustawienie „Płynność” zapamiętane na urządzeniu (nie w profilu w chmurze); propozycja „Oszczędzania baterii”.
 const { test, expect, waitForCloud, watchErrors, DEVICE_KEY } = require("../fixtures");
 
+// Otwiera grę z hakiem `window[hook]` i czeka na gotowość (i atlas, jeśli gra go ma); `call` — wywołanie haka.
 async function open(page, url, hook) {
   await page.goto(url, { waitUntil: "load" });
   await waitForCloud(page);

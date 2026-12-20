@@ -23,7 +23,9 @@ import {
 } from "../../SowiaFarma/sim/weather.js";
 import { defaultState } from "../../SowiaFarma/state.js";
 
+// Świeży stan Farmy z ustalonym ziarnem.
 const fresh = () => defaultState("f-noc01");
+// Grządka z rośliną (pola `fields`).
 const plant = (state, area, index, fields) =>
   Object.assign(tileAt(state, area, index), { t: "grzadka", age: 0, harvests: 0, sown: 1, ...fields });
 

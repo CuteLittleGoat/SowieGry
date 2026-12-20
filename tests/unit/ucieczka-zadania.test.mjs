@@ -27,6 +27,7 @@ const single = (kind) => ({
   items: [{ type: "obstacle", kind, x: 8 }],
 });
 
+// „Losowanie” z podanych wartości po kolei (w kółko).
 function sequence(values) {
   let index = 0;
   return () => values[index++ % values.length];

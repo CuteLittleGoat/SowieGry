@@ -10,6 +10,7 @@ const SDK_ROUTE = "https://www.gstatic.com/firebasejs/12.19.0/*.js";
 const SDK_DIR = path.join(__dirname, "..", "..", "node_modules", "firebase");
 const DEVICE_KEY = "sowiegry:urzadzenie";
 
+// SDK Firebase z node_modules zamiast z gstatic, a każde żądanie do produkcyjnych usług Google przerwane i zapisane.
 async function blockProduction(context, blocked) {
   await context.route(SDK_ROUTE, (route) =>
     route.fulfill({
@@ -47,6 +48,7 @@ async function newDevice(browser, contextOptions = {}, { unlocked = true } = {})
   return { context, blocked };
 }
 
+// Czeka, aż SowieCloud na stronie będzie gotowe (do 20 s).
 async function waitForCloud(page) {
   await page.waitForFunction(() => window.SowieCloud?.isReady?.() === true, null, { timeout: 20_000 });
 }
@@ -90,6 +92,7 @@ async function swipe(page, from, to, steps = 4) {
   );
 }
 
+// Zbiera błędy strony: wyjątki, błędy konsoli i odpowiedzi HTTP ≥ 400 (bez favicon.ico) — test sprawdza pustą listę.
 function watchErrors(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));

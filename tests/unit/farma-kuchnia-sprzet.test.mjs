@@ -13,6 +13,7 @@ import { cook, cookBlock, planCook, recipeOffers } from "../../SowiaFarma/sim/ki
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
 import { spotAt } from "../../SowiaFarma/world/tilemap.js";
 
+// Farma z domem na poziomie `dom`, pieniędzmi i pustym plecakiem.
 function farm({ dom = 2, day = 30, seed = "f-kuchnia-sprzet" } = {}) {
   const state = loadState(defaultState(seed));
   state.day = day;

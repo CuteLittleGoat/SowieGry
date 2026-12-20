@@ -1,23 +1,7 @@
-const { test, expect, waitForCloud } = require("./fixtures");
-
 // Instrukcje gier w menu i Sowia Akademia. Od E8e wszystkie gry są przebudowane — mają własne „Jak grać?”, zadania
 // i kontrakty (testy w tests/e2e/telefon/: ucieczka, tory, chmury, ogrody-nowe, lacz); dawny dok z instrukcją,
 // Akademią i panelem rozszerzeń nie jest już ładowany przez żadną grę.
-
-function watchErrors(page) {
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() === "error" && !message.text().includes("favicon.ico"))
-      errors.push(`console: ${message.text()}`);
-  });
-  page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().includes("favicon.ico")) {
-      errors.push(`http ${response.status()}: ${response.url()}`);
-    }
-  });
-  return errors;
-}
+const { test, expect, waitForCloud, watchErrors } = require("./fixtures");
 
 test("menu oferuje osobną instrukcję każdej gry i zadania Sowiej Akademii", async ({ page }) => {
   const errors = watchErrors(page);

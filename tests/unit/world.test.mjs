@@ -13,6 +13,7 @@ import { sizeSvg, viewBoxOf } from "../../shared/engine/assets.js";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const svgRoot = join(root, "assets/svg");
 
+// Wszystkie pliki SVG w folderze i podfolderach.
 function listSvg(directory = svgRoot) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);

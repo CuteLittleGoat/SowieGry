@@ -30,8 +30,11 @@ import { spotAt, standTile, walkable } from "../../SowiaFarma/world/tilemap.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 const SEASON_INDEX = Object.fromEntries(SEASONS.map((season, index) => [season, index]));
+// Dzień urodzin mieszkańca `id` (numer dnia w roku gry).
 const birthdayDay = (id) => SEASON_INDEX[FRIENDS[id].birthday.season] * SEASON_DAYS + FRIENDS[id].birthday.day;
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, bad: 0 };
   const check = (...values) => {
@@ -66,6 +69,7 @@ function fakeContext() {
   };
 }
 
+// Świeża farma z serduszkami miasteczka i dniem.
 const townState = ({ hearts = 0, day = 2 } = {}) => {
   const state = defaultState("f-ulica");
   state.town.hearts = hearts;

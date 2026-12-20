@@ -1722,7 +1722,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ✅ 2026-12-20 |
 | A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ✅ 2026-12-20 |
-| A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ⏳            |
+| A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ✅ 2026-12-20 |
 | A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                                                                                             | ⏳            |
 
 Stan przed audytem (pomiar 2026-12-15): 302 pliki kodu poza `tests/` — 15 bez komentarza na początku, 3700 funkcji
@@ -1870,6 +1870,15 @@ Wyniki części:
   Atlas ma wszystkie grafiki: 1996 kart; sprawdzone jednorazowo — wszystkie 101 roślin, 77 ozdób, 41 rzeczy z Kuźni,
   5 wyglądów, 3 mikstury, 18 przeciwników i każdy rysunek z `shared/world/catalog.js` (szelki plecaka rysują się na
   karcie plecaka).
+- **A1o (2026-12-20):** `tests/` (127 plików). Komentarz na początku dziesięciu plików, które go nie miały (testy
+  dymne, platforma, Galeria Sów, instrukcje, architektura, reguły, SowieCloud), i ok. 160 komentarzy przy
+  pomocnikach: emulator Firestore, fikstury, otwieranie gier, haki testowe, atrapy płótna, dźwięku, pamięci i zegara,
+  krótkie symulacje. Duplikaty: `near` (7 identycznych kopii) i jedna z atrap płótna (3 kopie) są teraz we wspólnym
+  `tests/unit/pomocniki.mjs`, a trzy kopie łapania błędów strony w testach e2e zastąpił `watchErrors` z fikstur
+  (działał tak samo). Pomocniki jednej gry (np. poziomy wypraw i krok walki w testach lasu, groty i lochów) zostają
+  w swoich plikach — każdy plik testu da się czytać osobno. Nieużywane: import `setVisibility` (`platform.spec.js`),
+  `createOwlBody` (`chmury-przeszkody`), zmienna `info` (`farma-ozdoby`), `SIX` i `item` (`trojki-plansza`). Martwych
+  testów nie ma: żaden nie jest pominięty (`skip`, `fixme`, `only`), wszystkie sprawdzają istniejący kod.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 

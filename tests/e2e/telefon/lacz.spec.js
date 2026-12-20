@@ -8,6 +8,7 @@
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Otwiera Łącz i Hoduj i czeka na grę; `cells` — pola planszy, `game` — wywołanie haka testowego.
 async function openGame(page, url = "/LaczIHoduj/") {
   await page.goto(url, { waitUntil: "load" });
   await waitForCloud(page);

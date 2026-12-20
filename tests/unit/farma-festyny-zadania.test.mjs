@@ -17,6 +17,8 @@ import { tilesOf } from "../../SowiaFarma/sim/areas.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
 import { hintFor, morningLines } from "../../SowiaFarma/ui/texts.js";
 
+// Atrapa kontekstu płótna 2D — rysowanie bez przeglądarki; zapisuje to, co sprawdza ten plik (np. liczby
+// niebędące skończonymi).
 function fakeContext() {
   const calls = { fill: 0, stroke: 0, text: [], bad: 0, fills: [] };
   const check = (...values) => {
@@ -66,8 +68,10 @@ function fakeContext() {
   return context;
 }
 
+// Pierwszy dzień pory roku `index`.
 const seasonStart = (index) => index * SEASON_DAYS + 1;
 
+// Cała farma narysowana na atrapie płótna (teren, budynki, drzewa, ozdoby).
 function paintFarm(state) {
   const context = fakeContext();
   ground.drawTerrain(context, FARM, state, 0, 0, FARM.w - 1, FARM.h - 1);

@@ -1,23 +1,10 @@
-const { test, expect, waitForCloud } = require("./fixtures");
+// Galeria Sów (e2e): odblokowane i zablokowane zdjęcia w menu, przeglądarka, ulubione i tło menu oraz trwałe
+// odblokowanie wszystkich 71 fotografii osiągnięciami Akademii zapisanymi w Firestore (emulator).
+const { test, expect, waitForCloud, watchErrors } = require("./fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("./emulator");
 
-function watchRuntimeErrors(page) {
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() === "error" && !message.text().includes("favicon.ico"))
-      errors.push(`console: ${message.text()}`);
-  });
-  page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().includes("favicon.ico")) {
-      errors.push(`http ${response.status()}: ${response.url()}`);
-    }
-  });
-  return errors;
-}
-
 test("Galeria Sów w menu: odblokowane i zablokowane zdjęcia, przeglądarka, ulubione i tło menu", async ({ page }) => {
-  const errors = watchRuntimeErrors(page);
+  const errors = watchErrors(page);
   await page.goto("/menu.html?seed=owl-gallery&testNow=1783656000000", { waitUntil: "load" });
   await waitForCloud(page);
 
@@ -151,7 +138,7 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 71 fotograf
     },
   });
 
-  const errors = watchRuntimeErrors(page);
+  const errors = watchErrors(page);
   await page.goto(cloudUrl("/menu.html?seed=owl-unlocks&testNow=1783656000000", project), { waitUntil: "load" });
   await waitForCloud(page);
   await page.getByRole("tab", { name: "Galeria" }).click();

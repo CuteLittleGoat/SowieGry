@@ -1,8 +1,10 @@
+// Reguły Firestore: plik w repozytorium jest kopią opublikowanych reguł, a testy biegną tylko na emulatorze.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
+// Plik z repozytorium jako tekst.
 const read = (path) => readFile(path, "utf8");
 
 // Kopia reguł w repo = reguły opublikowane przez właściciela w projekcie `sowiegry-1e1f9` (2026-12-02, etap F9b:

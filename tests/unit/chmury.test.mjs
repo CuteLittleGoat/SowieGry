@@ -22,10 +22,9 @@ import { MAX_GAP, baseGap, createGenerator, hardChance, xRange } from "../../Sow
 import { apexOf, createOwlBody, flightTime, steerBy, stepOwl, wrapDelta, wrapX } from "../../SowaWChmurach/physics.js";
 import { createPlatform, isPerfect, land, landsOn, platformX, updatePlatforms } from "../../SowaWChmurach/platforms.js";
 import { createRng } from "../../shared/engine/rng.js";
+import { near } from "./pomocniki.mjs";
 
 const STEP = 1 / 120;
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
 
 // Autopilot: po każdym odbiciu wybiera najniższą osiągalną platformę nad sobą (bez kruchych gałązek) i przesuwa
 // sowę nad jej środek (jak przeciąganie palcem).
@@ -159,6 +158,7 @@ test("platformy: huśtawka kołysze się ±1,4 m w 3,2 s, balkon jest szeroki", 
   assert.ok(max + SWING.amplitude + PLATFORM_TYPES.hustawka.width / 2 <= WORLD.width);
 });
 
+// Platformy i liście z generatora do wysokości `until`; `path` — platformy ścieżki.
 function generate(seed, difficulty, until = 2000) {
   const platforms = [];
   const leaves = [];

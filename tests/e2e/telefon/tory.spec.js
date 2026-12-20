@@ -3,6 +3,7 @@
 const { test, expect, swipe: swipeFrom, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Otwiera Sowie Tory i czeka na grę i atlas; `state` — stan gry z haka testowego.
 async function openGame(page, url = "/SowieTory/?seed=tory-e2e") {
   await page.goto(url, { waitUntil: "load" });
   await waitForCloud(page);

@@ -44,6 +44,7 @@ beforeEach(async () => {
   db = env.unauthenticatedContext().firestore();
 });
 
+// Dokument z `count` polami (granice liczby pól w regułach).
 const fields = (count) => Object.fromEntries(Array.from({ length: count }, (_, index) => [`pole${index}`, index]));
 
 test("kolekcje spoza SowieGry są zamknięte (projekt tylko dla SowieGry)", async () => {
@@ -101,6 +102,7 @@ test("sowiegry_historia: tworzenie z liczbowym score, kasowanie tak, edycja nie"
 // Wypluffki (Analiza 7b, Załącznik B): jeden gracz i jeden admin — reguły sprawdzają tylko poprawność danych.
 const WALLET = "sowiegry_wypluffki/portfel";
 
+// Portfel z saldem 1000 zapisany z pominięciem reguł.
 async function seedWallet() {
   await env.withSecurityRulesDisabled(async (context) => {
     const admin = context.firestore();

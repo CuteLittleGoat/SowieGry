@@ -33,6 +33,7 @@ import {
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
 import { perksText, waitingText } from "../../SowiaFarma/ui/friends.js";
 import { friendLetterCards } from "../../SowiaFarma/ui/texts.js";
+import { fakeContext } from "./pomocniki.mjs";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 const SECRET = /kozi kalafior|kalafior/i;
@@ -46,55 +47,6 @@ function farm(ids = [], { day = 40 } = {}) {
   for (const id of ids) befriend(state, id, FULL);
   const events = friendLetters(state);
   return { state: loadState(state), events };
-}
-
-function fakeContext() {
-  const calls = { fill: 0, bad: 0, fills: [], text: [] };
-  const check = (...values) => {
-    if (values.some((value) => typeof value === "number" && !Number.isFinite(value))) calls.bad += 1;
-  };
-  const noop = (...values) => check(...values);
-  const gradient = { addColorStop: noop };
-  const context = {
-    calls,
-    fill: () => {
-      calls.fill += 1;
-      calls.fills.push(String(context.fillStyle));
-    },
-    stroke: () => calls.fills.push(`s:${context.strokeStyle}`),
-    fillRect: (...values) => {
-      check(...values);
-      calls.fills.push(String(context.fillStyle));
-    },
-    fillText: (text, ...values) => {
-      check(...values);
-      calls.text.push(text);
-    },
-    measureText: (text) => ({ width: String(text).length * 0.1 }),
-    drawImage: noop,
-    beginPath: noop,
-    closePath: noop,
-    moveTo: noop,
-    lineTo: noop,
-    arcTo: noop,
-    quadraticCurveTo: noop,
-    bezierCurveTo: noop,
-    arc: noop,
-    ellipse: noop,
-    rect: noop,
-    roundRect: noop,
-    save: noop,
-    restore: noop,
-    translate: noop,
-    rotate: noop,
-    scale: noop,
-    setTransform: noop,
-    clip: noop,
-    setLineDash: noop,
-    createLinearGradient: () => gradient,
-    createRadialGradient: () => gradient,
-  };
-  return context;
 }
 
 /** Rysunek farmy (teren, budynki, obiekty, ozdoby) i domu na udawanym płótnie. → { farm, inside } — wywołania. */

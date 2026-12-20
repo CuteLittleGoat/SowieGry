@@ -26,6 +26,7 @@ async function colorShare(page, selector, [r, g, b]) {
   );
 }
 
+// Nowa karta z Sowią Dziuplą na emulatorze; czeka na chmurę i atlas, zwraca stronę i błędy.
 async function openDziupla(context, project) {
   const page = await context.newPage();
   const errors = watchErrors(page);

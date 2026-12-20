@@ -15,9 +15,7 @@ import {
 } from "../../SowieOgrody/ogrod/shelf.js";
 import { gardenUnit } from "../../SowieOgrody/ogrod/render.js";
 import { defaultState } from "../../SowieOgrody/ogrod/state.js";
-
-const near = (actual, expected, tolerance, message) =>
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} ≠ ${expected} ± ${tolerance}`);
+import { near } from "./pomocniki.mjs";
 
 // Ogród z `count` pierwszymi gatunkami po `amount` sztuk (albo z podanymi liczbami).
 function stateWith(count, amount = 1) {

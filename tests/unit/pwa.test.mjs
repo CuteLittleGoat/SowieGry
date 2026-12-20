@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+// Plik z repozytorium jako tekst.
 const read = (file) => fs.readFileSync(file, "utf8");
 const pages = [
   "index.html",
@@ -16,6 +17,7 @@ const pages = [
   "lab/index.html",
 ];
 
+// Szerokość i wysokość obrazka PNG z nagłówka.
 function pngSize(file) {
   const data = fs.readFileSync(file);
   assert.equal(data.readUInt32BE(0), 0x89504e47, `${file} nie jest PNG`);

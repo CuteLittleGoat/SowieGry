@@ -21,6 +21,7 @@ const RAINBOW = [...BASE.slice(0, 6), "34163456", "11211634"];
 // Zamiana 58 ↔ 59 (poziomo, dolny rząd) układa trzy Złote Liście — bez Liści Monstery (cel poziomu 1).
 const THREE_GOLD = [...BASE.slice(0, 7), "22625634"];
 
+// Otwiera Sowie Trójki w nowym projekcie emulatora; zwraca nazwę projektu.
 async function openGame(page, testInfo, extra = "") {
   const project = uniqueProject(testInfo);
   await page.goto(cloudUrl("/SowieTrojki/", project, extra), { waitUntil: "load" });
@@ -30,6 +31,7 @@ async function openGame(page, testInfo, extra = "") {
 }
 
 const state = (page) => page.evaluate(() => window.SowieTrojki.state());
+// Stan Sówki obok planszy (hak testowy).
 const owl = (page) => page.evaluate(() => window.SowieTrojki.owl());
 // Spokój planszy: animacje dokończone od razu (hak `settle` — jak przy rzadkich klatkach, gdy animacja trwałaby
 // dziesiątki sekund), reakcje Sówki ustalone są już przy ruchu.
@@ -61,6 +63,7 @@ async function cellPoint(page, cell) {
   return { x: box.x + center.x, y: box.y + center.y };
 }
 
+// Przesunięcie palcem z pola `a` na pole `b`; `tapCell` — stuknięcie pola.
 async function swipeCells(page, a, b) {
   await swipe(page, await cellPoint(page, a), await cellPoint(page, b));
 }

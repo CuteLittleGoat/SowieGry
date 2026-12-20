@@ -11,6 +11,7 @@ const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 60_000 });
 
+// Otwiera Sowią Farmę na emulatorze z ziarnem testu i czeka, aż gra i atlas będą gotowe.
 async function openFarm(page, testInfo, extra = "") {
   const project = uniqueProject(testInfo);
   await page.goto(cloudUrl("/SowiaFarma/", project, `&ziarno=f-e2e01${extra}`), { waitUntil: "load" });
@@ -21,13 +22,16 @@ async function openFarm(page, testInfo, extra = "") {
   return project;
 }
 
+// Zamyka okno poranka przyciskiem „Do pracy!”.
 async function closeMorning(page) {
   await expect(page.getByRole("heading", { name: /^Poranek · Dzień \d+/ })).toBeVisible();
   await page.getByRole("button", { name: "Do pracy!" }).click();
   await expect(page.locator(".farma-sheet")).toHaveCount(0);
 }
 
+// Kod uruchomiony w stronie gry (haki `window.SowiaFarma`).
 const farm = (page, fn, arg) => page.evaluate(fn, arg);
+// Kafelek `index` obszaru `areaId` (hak testowy gry).
 const tileOf = (page, areaId, index) => farm(page, ([a, i]) => window.SowiaFarma.tile(a, i), [areaId, index]);
 
 // Środek kafelka świata (x, y) w oknie — po ustawieniu kamery na Sówce obok (hak `focus`).
@@ -37,6 +41,7 @@ async function tilePoint(page, x, y) {
   return { x: box.x + point.x, y: box.y + point.y };
 }
 
+// Stuknięcie kafelka świata (x, y) i koniec ruchu Sówki (`settle`).
 async function clickTile(page, x, y) {
   const point = await tilePoint(page, x, y);
   await page.mouse.click(point.x, point.y);
@@ -55,6 +60,7 @@ async function tapShop(page, shopId) {
   await clickTile(page, door[0], door[1] - 1);
 }
 
+// Stuknięcie obiektu sceny rodzaju `kind` (kamera najpierw obok).
 async function tapObject(page, kind) {
   const object = await farm(page, (name) => window.SowiaFarma.scene().objects.find((item) => item.kind === name), kind);
   await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y), [Math.max(1, object.x), 6]);

@@ -30,58 +30,11 @@ import {
 } from "../../SowiaFarma/sim/economy.js";
 import { descend, mineOf, startRun } from "../../SowiaFarma/sim/mine.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
-
-function fakeContext() {
-  const calls = { fill: 0, bad: 0, fills: [], text: [] };
-  const check = (...values) => {
-    if (values.some((value) => typeof value === "number" && !Number.isFinite(value))) calls.bad += 1;
-  };
-  const noop = (...values) => check(...values);
-  const gradient = { addColorStop: noop };
-  const context = {
-    calls,
-    fill: () => {
-      calls.fill += 1;
-      calls.fills.push(String(context.fillStyle));
-    },
-    stroke: () => calls.fills.push(`s:${context.strokeStyle}`),
-    fillRect: (...values) => {
-      check(...values);
-      calls.fills.push(String(context.fillStyle));
-    },
-    fillText: (text, ...values) => {
-      check(...values);
-      calls.text.push(text);
-    },
-    measureText: (text) => ({ width: String(text).length * 0.1 }),
-    drawImage: noop,
-    beginPath: noop,
-    closePath: noop,
-    moveTo: noop,
-    lineTo: noop,
-    arcTo: noop,
-    quadraticCurveTo: noop,
-    bezierCurveTo: noop,
-    arc: noop,
-    ellipse: noop,
-    rect: noop,
-    roundRect: noop,
-    save: noop,
-    restore: noop,
-    translate: noop,
-    rotate: noop,
-    scale: noop,
-    setTransform: noop,
-    clip: noop,
-    setLineDash: noop,
-    createLinearGradient: () => gradient,
-    createRadialGradient: () => gradient,
-  };
-  return context;
-}
+import { fakeContext } from "./pomocniki.mjs";
 
 const NEW_PLACES = ["farma", "szklarnia", "miasto"];
 
+// Cała farma narysowana na atrapie płótna (teren, budynki, obiekty, ozdoby).
 function paint(state) {
   const farm = fakeContext();
   ground.drawTerrain(farm, FARM, state, 0, 0, FARM.w - 1, FARM.h - 1);
@@ -118,7 +71,7 @@ test("Gniazdko: wszystkie ozdoby widać, zakup za Dziupaki ustawia, „Zdejmij�
   state.money = 100000;
   state.town.hearts = 100;
   const offers = shopOffers(state, "gniazdko").filter((offer) => offer.kind === "decor");
-  for (const [key, info] of Object.entries(DECOR))
+  for (const key of Object.keys(DECOR))
     if (key !== "spanie:lozko")
       assert.ok(
         offers.some((offer) => offer.key === key),
