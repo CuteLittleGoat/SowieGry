@@ -12,6 +12,7 @@ import {
   classIcon,
   compostIcon,
   crateIcon,
+  forestIcon,
   gemIcon,
   goatIcon,
   greenhouseIcon,
@@ -176,6 +177,13 @@ const MORNING_SVG = [
     "Biało-różowa tarcza z rzutką.",
     "Zadanie od Wujka Romana — w „Poranku” i na mapie (bieżące zadanie).",
     targetIcon(),
+  ],
+  [
+    "las",
+    "Las za farmą",
+    "Zielony świerczek z brązowym pniem, a obok czerwony grzybek w białe kropki.",
+    `${MORNING}: runo i chochliki w Lesie za farmą, odzyskana polana (Tryb Przytulny).`,
+    forestIcon(),
   ],
 ];
 
@@ -346,12 +354,37 @@ const FERTILIZER_WHEN = {
 const MINE_TEXT = {
   ruda: ["Bryłka rudy", "Z kamieni w kopalni; do Kuźni (ulepszenia kilofa i rzeczy)."],
   krysztal: ["Błyszczący kryształ", "Z kamieni w kopalni; do Kuźni albo na sprzedaż w Kwiaciarni."],
-  grzyb: ["Grzyb", "Zbierany na wyprawach (Grzybowa strefa, Ciemny Las); na sprzedaż w Kwiaciarni."],
+  grzyb: [
+    "Grzyb",
+    "Zbierany na wyprawach (Grzybowa strefa, Ciemny Las) i w runie Lasu za farmą; na sprzedaż w Kwiaciarni.",
+  ],
   pylek: ["Złoty pyłek w woreczku", "Rzadki łup z kopalni; składnik do Kuźni."],
-  las: ["Leśny skarb", "Zbierany w Ciemnym Lesie; na sprzedaż w Kwiaciarni."],
+  las: ["Leśny skarb", "Zbierany w Ciemnym Lesie i w runie Lasu za farmą; na sprzedaż w Kwiaciarni."],
   ziele: ["Zioło z groty", "Zbierane w Grocie; na sprzedaż w Kwiaciarni."],
   zamek: ["Zamkowy skarb", "Z lochów zamku; na sprzedaż na targu."],
 };
+
+// Runo tylko z Lasu za farmą (Analiza 13, L2): wygląd ikony i pora roku, w której leży w runie.
+const WOODS_TEXT = {
+  "las:czosnek": ["Szerokie zielone liście i baldach białych kwiatków-gwiazdek", "wiosną"],
+  "grzyb:smardz": ["Stożkowy brązowy kapelusz z dołkami jak plaster miodu na jasnej nóżce", "wiosną"],
+  "las:poziomki": ["Trzy małe czerwone poziomki z pestkami na łodyżkach i listki", "latem"],
+  "las:jagody": ["Kiść granatowych jagód z koronkami i dwa listki", "latem"],
+  "las:maliny": ["Dwie różowo-czerwone maliny z drobnych kuleczek i liście", "latem"],
+  "las:orzechy": ["Dwa brązowe orzechy laskowe pod postrzępioną zieloną okrywą", "jesienią"],
+  "las:jezyny": ["Czarno-fioletowa jeżyna, obok jedna jeszcze czerwona, i liść", "jesienią"],
+  "las:roza": ["Trzy podłużne czerwone owoce dzikiej róży na brązowej gałązce", "zimą"],
+  "las:jemiola": ["Rozwidlona gałązka jemioły z parami listków, białymi owocami i czerwoną kokardką", "zimą"],
+};
+
+/** Opis łupu z kopalni albo runa Lasu za farmą → [co przedstawia, kiedy się wyświetla]. */
+function lootText(key, name) {
+  const woods = WOODS_TEXT[key];
+  if (woods)
+    return [`${woods[0]}.`, `W runie Lasu za farmą (${woods[1]}), potem w plecaku; na sprzedaż w Kwiaciarni u Flory.`];
+  const [what, when] = MINE_TEXT[key.split(":")[0]] || ["Łup z wyprawy", "W plecaku po wyprawie."];
+  return [`${what}: ${name.toLowerCase()}.`, when];
+}
 
 export const SECTION = {
   id: "farma-ikony",
@@ -438,10 +471,10 @@ export const SECTION = {
       ],
     },
     {
-      title: "Łupy z wypraw",
+      title: "Łupy z wypraw i runo Lasu",
       items: Object.entries(MINE_ITEMS).map(([key, info]) => {
-        const [what, when] = MINE_TEXT[key.split(":")[0]] || ["Łup z wyprawy", "W plecaku po wyprawie."];
-        return icon(key, info.name, `${what}: ${info.name.toLowerCase()}.`, when, () => items.canvasFor(key, PX));
+        const [what, when] = lootText(key, info.name);
+        return icon(key, info.name, what, when, () => items.canvasFor(key, PX));
       }),
     },
     {

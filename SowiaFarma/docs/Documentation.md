@@ -9576,6 +9576,26 @@ dzika róża `#e8503a`, jemioła `#b8c86a`, smardz `#b98a5a`, drewno `#a8743f` /
   i ścieżka. Z kopalni Sówka wraca do Lasu (pod wejście), a nie na farmę; wyprawę w toku brama farmy otwiera na skróty.
 - Kamera pokazuje ok. 9 kafelków szerokości (mapa ma 12) i podąża za Sówką jak na farmie.
 
+### 9zzl.11. Atlas grafik (osobny commit — `Uzyte_Grafiki/`)
+
+- Nowy dział **`farma-las`** „Sowia Farma — Las za farmą” (`Uzyte_Grafiki/sekcje/farma-las.js`, zakres 16500–16999,
+  po dziale Pralni w `SECTIONS`), numery 16500–16528. Stan sceny: `woodsFarm(glades, fields, { day, fresh })` —
+  `farmState` z otwartym Lasem (`emptyForest()` + `open`, `since: 3`, polany i pola `state.las`; `fresh` — bez serduszek
+  miasteczka, więc kopalnia zamknięta), runo `spot(glade, slot, key)`, chochliki `imp(id, kind, glade, { spot, perch,
+pile })`.
+  - „Scena Lasu” — `farmaScene` ze sceną `FOREST_SCENE` (wycinek `look` i `minWorld`): pierwszy dzień (3. dzień,
+    wiosna: czosnek, smardz z Chochlikiem-Kalendarzem, szyszka, stos do zagajnika z trzema strażnikami, Sówka nad
+    furtką; środek (6, 20,5), 12 × 10), Grzybowy zagajnik i Dziczy zakątek jesienią (cały Las, trufla, kózka w krzaku;
+    (6, 11,5), 12 × 13, karta 300 × 400), Ćmia polanka ((6, 3,5), 12 × 8), Las zimą ((6, 19,5), 12 × 10).
+  - „Chochliki Pracu Pracu” — `paintImp` na ściółce `#9fd683` (`onFloor(tiles, draw)`): w spoczynku z dymkiem
+    (okienko 1,8 kafelka, chochlik w x 0,66 — dymek stoi na prawo) i w ucieczce (`flee: 1`, okienko 1,6).
+  - „Obiekty Lasu” — `mineEntrance` (otwarte i zabite deskami), `farmGate`, `bush` w czterech porach roku i z kózką
+    (`shake: 0.04, bell: true`), `boarDen` ze śpiącymi dzikami (`paintBoar`, jak w `drawWoodsActors`), `boarTrough`
+    puste i z żołędziami, `mailPile` po 0, 1 i 2 huknięciach, `gladeMist`.
+- Dział ikon (`farma-ikony.js`): grupa „Łupy z wypraw i runo Lasu” — `lootText(key, name)` z opisami `WOODS_TEXT`
+  dla 9 rzeczy z runa Lasu (wygląd i pora roku; 11616–11624); dawne opisy grzybów i leśnych skarbów wspominają też Las
+  za farmą. Ikonka Poranka `las` (`forestIcon`) — 11625.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
