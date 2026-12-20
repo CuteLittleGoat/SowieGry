@@ -109,12 +109,30 @@ test("L1: stary zapis bez `las` — Las zamknięty, polany zamknięte, album pus
   assert.deepEqual(normalizeForest({ open: true }).glades, ["brama"]);
 });
 
-test("L1: zamknięty Las nic nie robi rano; w nocy (advanceDay) Las zamknięty do listu Wujka", () => {
-  const state = dayState(5);
+test("L1–L2: zamknięty Las nic nie robi rano; list Wujka rano 3. dnia otwiera Las (także u graczy dalej w grze)", () => {
+  const state = dayState(1);
   assert.deepEqual(forestMorning(state), []);
-  const next = advanceDay(state).state;
-  assert.equal(next.las.open, false);
-  assert.deepEqual(next.las.spots, []);
+  const second = advanceDay(state).state;
+  assert.equal(second.day, 2);
+  assert.equal(second.las.open, false);
+  assert.deepEqual(second.las.spots, []);
+  const { state: third, events } = advanceDay(second);
+  assert.equal(third.las.open, true);
+  assert.equal(third.las.since, 3);
+  assert.ok(events.some((event) => event.type === "letter" && event.id === "list-las"));
+  assert.ok(third.tutorial.letters.includes("list-las"));
+  const forest = events.find((event) => event.type === "forest");
+  assert.ok(forest && forest.spots >= 2, "tego ranka jest już runo na Polanie przy bramie");
+  assert.equal(forest.spots, third.las.spots.length);
+  // Gracz z dalszym dniem, który nie dostał jeszcze listu — następnego ranka.
+  const later = dayState(40);
+  later.tutorial.letters.push("list-2", "list-3");
+  const after = advanceDay(later).state;
+  assert.equal(after.las.open, true);
+  assert.equal(after.las.since, 41);
+  // List przychodzi tylko raz.
+  const again = advanceDay(after);
+  assert.ok(!again.events.some((event) => event.id === "list-las"));
 });
 
 test("L1: runo — 2–3 rzeczy na pierwszej polanie, z puli tej pory roku; po deszczu grzyby w zagajniku", () => {

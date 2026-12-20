@@ -266,6 +266,7 @@ kwiaty w skrzynkach.
   skrzydłami i odlatuje (czasem zostawia piórko). **Strach-sowa** chroni grządki dookoła.
 - **Dziki z warchlakami** czasem drzemią rano pod płotem. Jeśli ich nie przepędzisz, w nocy zaryją 1–2 grządki z warzywami
   korzeniowymi (roślina cofnie się o etap — nie zniknie). Czasem zostawiają **truflę**. Lepszy **płot** — rzadsze wizyty.
+  Nakarmione wieczorem w Lesie (3 żołędzie w korytku w Dziczym zakątku) tej nocy nie przyjdą (rozdział „Las za farmą”).
 - **Tryb Przytulny** (pauza → Ustawienia) wyłącza szkodniki całkiem.
 - Sówka nigdy nie traci zdrowia — na farmie **nie ma walki**. Gołębie i dziki zawsze będą tylko do przepędzania.
 
@@ -276,11 +277,15 @@ Drugi etap Farmy to **Stara kopalnia Wujka Romana** z przygodami pod ziemią. Od
 (rozdział „Dźwięk”), wygląd z Sowiego Butiku, a postęp w kopalni liczy się w Sowiej Akademii, Rekordach, Galerii
 i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
 
-- Wejście jest **za bramą w Lesie**. Kopalnia otworzy się listem od Wujka Romana po pierwszej porze roku (29. dzień) albo
-  wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie.
+- Wejście jest **za bramą w Lesie**: od 3. dnia gry brama prowadzi do **Lasu za farmą**, a wejście do kopalni (drewniana
+  rama szybu) stoi na pierwszej polanie, z lewej strony (rozdział „Las za farmą”). Kopalnia otworzy się listem od
+  Wujka Romana po pierwszej porze roku (29. dzień) albo wcześniej, gdy zdobędziesz Rangę 2 w Sowiogrodzie — do tego
+  czasu wejście jest zabite deskami. Gdy wyprawa trwa, brama w płocie prowadzi od razu na jej poziom.
 - **Przedsionek (poziom 0)** to komnata z ogniskiem, Skrzynią górniczą (stuknij ją — wybór klasy i ekwipunku),
-  **drogowskazem** (wybór miejsca wyprawy), drabiną w dół (u góry) i drabiną na farmę (na dole). W kopalni nagłówek pokazuje **↑** (powrót na powierzchnię),
-  serduszka (pełne, połówki i puste), numer poziomu i błękitny klejnot z liczbą łupów.
+  **drogowskazem** (wybór miejsca wyprawy), drabiną w dół (u góry) i drabiną na powierzchnię (na dole — do Lasu,
+  a przed 3. dniem gry na farmę). W arkuszu Przedsionka przycisk **„Do Lasu”** (albo „Na farmę”) wyprowadza Sówkę
+  z kopalni. W kopalni nagłówek pokazuje **↑** (powrót na powierzchnię), serduszka (pełne, połówki i puste), numer
+  poziomu i błękitny klejnot z liczbą łupów.
 - **Jedna wyprawa dziennie.** Każda zaczyna się na **poziomie 0**: wybierasz **klasę** — **Wojowniczka** (więcej
   serduszek), **Czarodziejka** (mocne gwiazdki z daleka) albo **Poszukiwaczka skarbów** (więcej nagród, kapelusz
   poszukiwaczki przygód i bicz) — i rzeczy ze **Skrzyni górniczej**. Sówka od razu zakłada strój klasy. Wygląd
@@ -979,12 +984,41 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   ulepszenia i Wielkie pranie.
 - Pralnia to dodatkowy zarobek obok pola: gdy już działa, daje mniej więcej jedną piątą tego, co farma.
 
-## Las za farmą (wkrótce)
+## Las za farmą
 
-- Za bramą w płocie rośnie **Las za farmą** — spokojne miejsce na kilka minut dziennie, bez walki. Wujek Roman
-  napisze list, kiedy można tam wejść. W Lesie Sówka będzie zbierać grzyby, jagody, orzechy i zioła (inne w każdej
-  porze roku), przeganiać psotne chochliki Pracu Pracu huknięciem i odzyskiwać kolejne polany, karmić rodzinkę dzików,
-  wieszać latarenkę dla ciem i szukać zabłąkanej kózki. Wyprawa „Ciemny Las” z kopalni zostaje bez zmian.
+Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce na kilka minut dziennie, bez walki. Wyprawa
+„Ciemny Las” z kopalni to coś innego i zostaje bez zmian.
+
+- **Jak wejść:** rano **3. dnia** przychodzi list od Wujka Romana „Las za bramą”. Od tej chwili stuknięcie **bramy
+  w płocie** przenosi Sówkę do Lasu — staje przy furtce na dole. Wcześniej brama mówi tylko, że Wujek napisze, kiedy
+  można wejść. Na dole Lasu jest **furtka „Na farmę”** — stuknij ją, a Sówka wróci przed bramę na farmie.
+- **Polany:** Las ma cztery polany połączone ścieżką: **Polana przy bramie** (od razu Twoja, z wejściem do kopalni),
+  **Grzybowy zagajnik**, **Dziczy zakątek** i **Ćmia polanka** (na samej górze). Polany, których jeszcze nie
+  odzyskałaś, są zasłonięte **mgiełką** — nie da się na nich wylądować.
+- **Runo:** co rano na odzyskanych polanach leżą leśne skarby — inne w każdej porze roku: wiosną czosnek niedźwiedzi
+  i smardze, latem poziomki, jagody i maliny leśne, jesienią grzyby, orzechy laskowe, jeżyny i żołędzie, zimą owoce
+  dzikiej róży, szyszki i gałązki jemioły. Po deszczu w zagajniku jest więcej grzybów. **Stuknij runo** albo
+  **przeciągnij palcem** po ściółce — rzeczy trafiają do plecaka (pełny plecak — rzecz zostaje). Runo sprzedasz Florze
+  w Kwiaciarni. Nowe runo wyrasta następnego ranka.
+- **Chochliki Pracu Pracu:** po Lesie kręcą się psotne chochliki — Chochlik-Mail (koperta), Chochlik-Telefon
+  (słuchawka, która dzwoni), Chochlik-Dymek („Masz chwilkę?”), Chochlik-Kalendarz („7:00!”) i Chochlik-Tabelka. Niektóre
+  przyklejają kartkę do runa — wtedy nie da się go zebrać. **Stuknij chochlika**: Sówka robi „Hu-hu! Jestem na
+  urlopie!”, a chochlik ucieka z wymówką („Odpiszę jutro…”, „Oddzwonię…”). Ulepszone hu-hu przegania też chochliki
+  dookoła.
+- **Stos zaległych maili:** na ścieżce do następnej polany leży stos maili z kartką „PILNE!!!”. Rano zbierają się przy
+  nim chochliki-strażnicy. **Przegoń wszystkie**, a potem **stuknij stos 3 razy** — kartki rozfruną się jak liście,
+  mgiełka zniknie i polana jest Twoja na zawsze (od razu leży na niej świeże runo). Kolejny stos pojawia się dwa dni
+  po odzyskaniu polany, więc cały Las odzyskasz w około tydzień. Potem chochliki zaglądają już tylko czasem.
+- **Dziczy zakątek:** pod korzeniami starego dębu śpi rodzinka dzików (stuknij legowisko — „Chrrr…”). Wsyp
+  **3 żołędzie** do **korytka** (raz dziennie; żołędzie z plecaka albo skrzyni) — tej nocy dziki **nie przyjdą ryć na
+  farmie**, a rano mogą zostawić przy legowisku **truflę** (stuknij ją, żeby zebrać). Karta „Poranek” powie, jak było.
+- **Zabłąkana kózka:** raz na porę roku jedna z kózek Klementyny gubi się w Lesie — rano Klementyna da znać na karcie
+  „Poranek”. W Lesie słychać dzwoneczek, a jeden krzak się trzęsie. **Stuknij właściwy krzak** — kózka wróci do
+  Klementyny, obie się ucieszą (płatki przyjaźni), a kózka zostawi trochę runa. Jeśli jej nie znajdziesz, wieczorem
+  wróci sama.
+- **Tryb Przytulny** (menu pauzy → Ustawienia): w Lesie nie ma chochlików ani stosów maili — polany otwierają się same,
+  jedna co rano.
+- **Wkrótce:** latarenka dla ciem na Ćmiej polance i album ciem, leśne przepisy w Kuchni i Las w Sowiej Akademii.
 
 ## Plecak i skrzynia
 

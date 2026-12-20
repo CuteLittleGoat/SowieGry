@@ -442,7 +442,7 @@ export function drawPlantBadges(context, state, areaId, tile, x, y, time, ready)
 // ---------- Trawa, ścieżki, las ----------
 
 // Kępka trawy (kilka źdźbeł).
-function tuft(context, x, y, size, color = look.grassDark) {
+export function tuft(context, x, y, size, color = look.grassDark) {
   for (const [dx, angle, length] of [
     [-0.05, -0.45, 0.7],
     [0, 0, 1],
@@ -475,7 +475,7 @@ function meadowFlower(context, x, y, r, color) {
 }
 
 /** Ozdoby trawy na kafelku (x, y) — z ziarnem kafelka, zawsze te same: kępki, kwiatki, jaśniejsze plamki. */
-function grassDecor(context, x, y) {
+export function grassDecor(context, x, y) {
   const roll = hash(x, y, 1);
   if (hash(x, y, 7) < 0.3) {
     context.fillStyle = "rgba(255, 255, 255, 0.09)";
@@ -512,7 +512,7 @@ function grassDecor(context, x, y) {
 }
 
 /** Pas ścieżki od (x0, y0) do (x1, y1) (prostokąt w kafelkach) — piasek z kamyczkami i trawą nachodzącą na brzegi. */
-function pathBand(context, x0, y0, x1, y1, horizontal, style = null) {
+export function pathBand(context, x0, y0, x1, y1, horizontal, style = null) {
   roundRectPath(context, x0, y0, x1 - x0, y1 - y0, 0.3);
   context.fillStyle = look.path;
   context.fill();
@@ -561,7 +561,7 @@ function pathBand(context, x0, y0, x1, y1, horizontal, style = null) {
 }
 
 // Drzewo liściaste z cieniem (opcjonalnie owoce).
-function roundTree(context, x, y, scale = 1, tone = look.tree, fruit = null) {
+export function roundTree(context, x, y, scale = 1, tone = look.tree, fruit = null) {
   shadow(context, x, y + 0.02 * scale, 0.32 * scale, 0.08 * scale);
   roundRect(context, x - 0.08 * scale, y - 0.38 * scale, 0.16 * scale, 0.4 * scale, 0.05 * scale, COLORS.trunk, LINE);
   cloud(
@@ -598,7 +598,7 @@ function roundTree(context, x, y, scale = 1, tone = look.tree, fruit = null) {
 }
 
 // Świerk z cieniem (piętra gałęzi).
-function pineTree(context, x, y, scale = 1, tone = look.pine) {
+export function pineTree(context, x, y, scale = 1, tone = look.pine) {
   shadow(context, x, y + 0.02 * scale, 0.28 * scale, 0.07 * scale);
   roundRect(context, x - 0.06 * scale, y - 0.22 * scale, 0.12 * scale, 0.24 * scale, 0.04 * scale, COLORS.trunk, LINE);
   for (const [top, width, base] of [
@@ -633,7 +633,7 @@ function pineTree(context, x, y, scale = 1, tone = look.pine) {
 }
 
 // Grzybek pod lasem (nóżka i kapelusz w kropki).
-function mushroom(context, x, y, r) {
+export function mushroom(context, x, y, r) {
   roundRect(context, x - r * 0.35, y - r * 0.9, r * 0.7, r * 0.9, r * 0.2, "#fff6e3", LINE * 0.7);
   context.beginPath();
   context.ellipse(x, y - r * 0.9, r, r * 0.7, 0, Math.PI, TAU);

@@ -6,6 +6,7 @@ import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { LINE_LENGTHS, ROBOTS, ROBOT_IDS } from "../data/laundry.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
+import { gladeById } from "../data/forest.js";
 import { DECOR, DECOR_PLACES, SCARECROWS, itemInfo, sprinklerCells } from "../data/items.js";
 import { letterById } from "../data/letters.js";
 import { GEAR, POTIONS } from "../data/mine.js";
@@ -15,6 +16,7 @@ import { UPGRADES, maxLevel } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
+import { boarsFed, gladeOpen, pileGuards } from "../sim/forest.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
 import { dryerFree, lineDries, robotState } from "../sim/laundry.js";
 import { upcomingFor, visitFor } from "../sim/visitors.js";
@@ -430,6 +432,41 @@ export function morningLines(events) {
           ? `Przestało padać — mokre pranie na sznurku w pralni (${baskets}) schnie od rana.`
           : `Mokre pranie na sznurku w pralni (${baskets}) — ${fallText(event.weather)}, więc nie schnie. Suszarka wysuszy je w każdą pogodę.`,
       });
+    } else if (event.type === "forest") {
+      // Las za farmą (Analiza 13, L2–L3): runo na dziś, chochliki Pracu Pracu i stos maili na ścieżce.
+      const imps = event.imps
+        ? `, ${event.imps} ${plural(event.imps, ["chochlik", "chochliki", "chochlików"])} Pracu Pracu`
+        : "";
+      const pile = event.pile ? ` Stos zaległych maili zastawia ścieżkę: ${gladeById(event.pile)?.name}.` : "";
+      lines.push({
+        icon: "forest",
+        text: `W Lesie za farmą: ${event.spots} ${plural(event.spots, ["rzecz", "rzeczy", "rzeczy"])} w runie${imps}.${pile}`,
+      });
+    } else if (event.type === "gladeOpened") {
+      lines.push({
+        icon: "forest",
+        text: `${gladeById(event.glade)?.name}: mgiełka opadła — polana w Lesie znowu jest Twoja.`,
+      });
+    } else if (event.type === "forestBoars") {
+      // Dziczy zakątek (L4): po karmieniu dziki nie przyszły na farmę, czasem zostawiły truflę.
+      lines.push({
+        icon: "boar",
+        text: event.truffle
+          ? "Dziki zjadły w nocy żołędzie z korytka i zostawiły truflę — leży przy legowisku w Lesie!"
+          : "Dziki zjadły w nocy żołędzie z korytka i nie przyszły ryć na farmie. Chrrr…",
+      });
+    } else if (event.type === "lostGoat") {
+      const name = FRIENDS[event.goat]?.short || "Kózka";
+      lines.push({
+        icon: "goat",
+        text: `Klementyna: „${name} znowu poszła na grzyby i nie wróciła!” W Lesie słychać dzwoneczek — sprawdź krzaki.`,
+      });
+    } else if (event.type === "goatBack") {
+      const name = FRIENDS[event.goat]?.short || "Kózka";
+      lines.push({
+        icon: "goat",
+        text: `${name} wróciła wczoraj wieczorem sama — znalazła drogę po zapachu kalafiora.`,
+      });
     } else if (event.type === "letter") {
       const letter = letterById(event.id);
       if (letter) lines.push({ icon: "letter", text: `Poczta: ${letter.title}`, letter });
@@ -570,6 +607,23 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
       return "Pranie uprane — stuknij ladę i powieś je na sznurku na podwórku.";
     if (!baskets.length) return "Lada pusta — mieszkańcy przyniosą kosze z praniem jutro rano. Drzwi na dole — ulica.";
     return `Stuknij ladę, ${state.levels?.pralka ? "pralkę" : "balię"} albo sznurek — przy każdym koszu jest przycisk „Dalej”. Drzwi na dole — ulica.`;
+  }
+  // Las za farmą (Analiza 13, L2–L4): kózka w krzaku, chochliki, stos maili, trufla, runo, korytko.
+  if (place === "las") {
+    const las = state.las || {};
+    if (las.lostGoat?.day === state.day)
+      return "Słychać dzwoneczek! Któryś krzak się trzęsie — stuknij go, tam siedzi zabłąkana kózka.";
+    if ((las.imps || []).some((imp) => imp.spot !== null))
+      return "Chochlik przykleił kartkę do runa — stuknij go, Sówka zrobi „Hu-hu!”.";
+    if (las.pile && pileGuards(state).length)
+      return "Stosu maili pilnują chochliki — przegoń je, potem 3 razy huknij w stos.";
+    if (las.pile) return "Stos maili bez strażników — stuknij go 3 razy, a polana za nim wróci.";
+    if (las.truffles > 0) return "Przy legowisku dzików leży trufla — stuknij, żeby ją zebrać.";
+    if ((las.spots || []).length)
+      return "Stuknij runo albo przeciągnij palcem po ściółce, żeby zebrać. Furtka na dole — na farmę.";
+    if (gladeOpen(state, "zakatek") && !boarsFed(state))
+      return "Korytko w Dziczym zakątku: 3 żołędzie — tej nocy dziki nie przyjdą na farmę.";
+    return "Runo zebrane — nowe wyrośnie jutro rano. Wejście do kopalni z lewej, furtka na dole — na farmę.";
   }
   if (place === "miasto") {
     const festival = festivalToday(state);

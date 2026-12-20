@@ -10,6 +10,7 @@ import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt, tilesOf } from "../sim/areas.js";
 import { ownedUniques, personAt, visitorAt } from "../sim/friends.js";
 import { visitorOn } from "../sim/visitors.js";
+import { impAt, woodsSpotAt } from "./forest-scene.js";
 import { mineSpotAt, mineWalkable } from "./mine-scene.js";
 
 /** Górny rząd siatki `areaId` na mapie (dolny rząd stoi w miejscu — siatka rośnie w górę). */
@@ -37,12 +38,18 @@ export function areaTileWorld(scene, state, areaId, index) {
  * albo gość na farmie) |
  * { kind: "wall" } (ściana wnętrza) | { kind: "tree" } |
  * { kind: "forest" } | { kind: "fence" } | { kind: "gate" } | { kind: "ground" } | null (poza mapą). `slot` — miejsce
- * nazwane wnętrza (doniczka na parapecie, donica, staw): roślina jak na grządce, ale Sówka staje przed nim.
+ * nazwane wnętrza (doniczka na parapecie, donica, staw): roślina jak na grządce, ale Sówka staje przed nim. Las za
+ * farmą (Analiza 13, etap L2) dokłada { kind: "closed", glade } (polana za mgiełką) i { kind: "pile", glade } (stos
+ * zaległych maili na ścieżce) — world/forest-scene.js.
  */
 export function spotAt(scene, state, x, y) {
   // Kopalnia (Analiza 9, etap K3): własna mapa kafelków (ściany, kamienie, drabiny, skrzynki…).
   if (scene.mine) return mineSpotAt(scene, x, y);
   if (x < 0 || y < 0 || x >= scene.w || y >= scene.h) return null;
+  if (scene.kind === "las") {
+    const woods = woodsSpotAt(scene, state, x, y);
+    if (woods) return woods;
+  }
   for (const [areaId, origin] of Object.entries(scene.areas)) {
     const index = indexAt(state.areas[areaId], x - origin.x, y - areaTop(scene, state, areaId));
     if (index >= 0) return { kind: "area", areaId, index };
@@ -256,10 +263,15 @@ export function boarTiles(scene, state) {
   return Array.from({ length: 1 + state.pests.boars.count }, (_, at) => ({ x: x + at, y, piglet: at > 0 }));
 }
 
-/** Szkodnik na kafelku świata: { kind: "pigeon", pigeon } | { kind: "boar" } | null. */
+/** Szkodnik na kafelku świata: { kind: "pigeon", pigeon } | { kind: "boar" } | { kind: "imp", imp } | null. */
 export function pestAt(scene, state, x, y) {
   // W kopalni nie ma gołębi ani dzików (ćmy — world/mine-scene.js, `foeAt`).
   if (scene.mine) return null;
+  // Las za farmą (Analiza 13, etap L3): tylko chochliki Pracu Pracu (gołębie i dziki zostają na farmie).
+  if (scene.kind === "las") {
+    const imp = impAt(scene, state, x, y);
+    return imp ? { kind: "imp", imp } : null;
+  }
   for (const pigeon of state.pests.pigeons) {
     const tile = pigeonTile(scene, state, pigeon);
     if (tile && tile.x === x && tile.y === y) return { kind: "pigeon", pigeon };

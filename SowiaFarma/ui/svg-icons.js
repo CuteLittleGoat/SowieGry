@@ -222,6 +222,18 @@ export const targetIcon = (options) =>
  * Ikonki linijek Poranka (`icon` z ui/texts.js `morningLines`; pogoda — `"weather"`, rysunek z płótna). → tekst SVG
  * albo pusty tekst dla nieznanego klucza.
  */
+/** Świerczek z grzybkiem w kropki (Las za farmą na karcie „Poranek” — Analiza 13, L2). */
+export const forestIcon = (options) =>
+  iconSvg(
+    `${rod("M15 34 L15 28", "#8a5a3b", 2.6)}
+     <path d="M15 3.5 L23 14 L19 14 L25.5 22 L20.5 22 L27 29.5 L3 29.5 L9.5 22 L4.5 22 L11 14 L7 14 Z" fill="#3fae6a" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+     <rect x="27.5" y="26" width="4.4" height="8" rx="1.6" fill="#fff6e3" stroke="${K}" stroke-width="1.6"/>
+     <path d="M23.5 27.5 C23.5 21.5 36 21.5 36 27.5 Z" fill="#e8465a" stroke="${K}" stroke-width="1.8"/>
+     <circle cx="27.5" cy="24.8" r="1" fill="#fff"/><circle cx="32" cy="24.4" r="0.9" fill="#fff"/>
+     ${shine(12.5, 10.5, 1.8, 0.9, -50)}`,
+    options,
+  );
+
 export const MORNING_ICONS = Object.freeze({
   sprout: sproutIcon,
   sleep: sleepIcon,
@@ -240,6 +252,8 @@ export const MORNING_ICONS = Object.freeze({
   target: targetIcon,
   // Pralnia pod Bąbelkiem (etap 4, PR3): nowe kosze, pranie wyschło w nocy, odnowiona pralnia (rysunek niżej — z mapy).
   laundry: (options) => laundryIcon(options),
+  // Las za farmą (Analiza 13, L2–L4): runo i chochliki, odzyskana polana, trufla, zabłąkana kózka.
+  forest: forestIcon,
 });
 // Ikonka wiersza poranka z klucza `line.icon` (pora roku — według `line.season`).
 export function morningIcon(line, options) {

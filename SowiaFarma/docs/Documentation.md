@@ -173,6 +173,12 @@ SowiaFarma/
   sim/forest.js         Las za farmą (L1): zapis `state.las`, poranek w Lesie, zbieranie runa, huknięcie na chochliki,
                         stos maili i odzyskiwanie polan, karmienie dzików i trufle, latarenka i album ciem,
                         krzaki z kózką
+  data/forest-map.js    scena Lasu za farmą (L2): 12 × 26, cztery polany, ścieżka, drzewa, wejście do kopalni, furtka,
+                        krzaki, legowisko i korytko dzików, miejsca runa, chochlików i strażników stosu
+  world/forest-scene.js kafelki Lasu (L2–L4): polana za mgiełką, stos maili, runo, chochliki, trufla (czyste funkcje)
+  render/woods.js       tło sceny Lasu z pamięci (L2): polany, ścieżka, drzewa, obiekty, mgiełka i stosy maili
+  render/art/woods.js   grafiki Lasu (L2–L4): ikony runa, chochliki Pracu Pracu, wejście do kopalni, furtka, krzak,
+                        legowisko, korytko, stos maili „PILNE!!!”, mgiełka
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
@@ -193,7 +199,8 @@ scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Graf
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
 tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma.test.mjs
-tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js
+tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js,
+tests/e2e/telefon/farma-las.spec.js (Las za farmą, L2–L4)
 ```
 
 ## 3. Strona (`index.html`)
@@ -546,7 +553,7 @@ dolnym rogu, obok szklarni, stoi Zagroda (rozdz. 9zy).
 | Element        | Położenie                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | las            | rzędy 0–2 (`forestRows 3`)                                                                                                                                                                                                                                                                                                                                                                                    |
-| płot           | rząd 3 (`fenceY`), brama do Lasu w kolumnie 9 (`gateX`) — zamknięta                                                                                                                                                                                                                                                                                                                                           |
+| płot           | rząd 3 (`fenceY`), brama do Lasu w kolumnie 9 (`gateX`) — prowadzi do Lasu za farmą (od listu Wujka 3. dnia, rozdz. 9zzl)                                                                                                                                                                                                                                                                                     |
 | ogród          | `areas.ogrod = {x: 1, bottom: 13}` — rośnie w górę: 2×4 → rzędy 10–13, największy 4×6 → kolumny 1–4, rzędy 8–13                                                                                                                                                                                                                                                                                               |
 | pole           | `areas.pole = {x: 6, bottom: 13}` — 4×4 → kolumny 6–9, rzędy 10–13; największe 18×10 → kolumny 6–23, rzędy 4–13 (do 2026-12-13: 14×10, kolumny 6–19; do 2026-12-02: 10×8, kolumny 6–15, rzędy 6–13)                                                                                                                                                                                                           |
 | Zagroda        | `areas.zagroda = {x: 19, bottom: 19}` — zawsze 2 rzędy (18–19), 2 / 4 / 6 kolumn od 19 według poziomu (Z2, rozdz. 9zy); płotek dookoła, wiata nad tylnym płotkiem (rząd 17)                                                                                                                                                                                                                                   |
@@ -2046,7 +2053,8 @@ version: "przedsionek", areas: {}, slots/buildings/objects/trees: [] }`.
   `aria-pressed`, ikona (od P9 — `classIcon`: tarcza / różdżka / kompas), nazwa, serduszka (`heartsRow`), opis; wybrana — złota ramka `.is-chosen`; stuknięcie →
   `chooseClass`, Sówka zakłada strój), cechy wybranej klasy (serduszka, obrażenia, zasięg, przyciąganie), sloty
   `data-mine-slot` (broń, druga ręka, strój, amulet, pas 0–2) z ikoną, nazwą i „Zmień” (`data-mine-change`); gdy
-  nie można zejść — powód (np. „Lampy w kopalni ładują się do rana…”). Akcje: „Na farmę” (`data-mine-leave`),
+  nie można zejść — powód (np. „Lampy w kopalni ładują się do rana…”). Akcje: „Na farmę” (od otwarcia Lasu za farmą
+  — „Do Lasu”, rozdz. 9zzl.1; `data-mine-leave`),
   „Schodzę! ↓” (`data-mine-go`; bez klasy — „Najpierw wybierz klasę”, nieaktywne bez klasy albo gdy `canStartRun`
   odmawia).
 - `pickFor(cls, slot, index)` — „Skrzynia górnicza · <slot>”: rzeczy ze Skrzyni dla slotu (pas — mikstury), najpierw
@@ -9351,6 +9359,223 @@ Katalog; stary zapis bez `las` i zapis z przyszłości; zamknięty Las; runo wed
 maili i odzyskanie wszystkich polan z odstępem `gap`, potem rzadkie chochliki; Tryb Przytulny; karmienie dzików
 i licznik pecha trufli; noc bez dzików na farmie; latarenka i warunki ciem; cały album; zabłąkana kózka.
 
+## 9zzl. Las za farmą w grze — scena, list Wujka, chochliki, stos maili, runo, dziki i kózka (etapy L2–L4, Analiza 13, 2026-12-20)
+
+Etapy L2–L4 pokazują logikę z rozdz. 9zzk na ekranie: list Wujka Romana rano 3. dnia otwiera Las, brama w płocie
+prowadzi do sceny Lasu (12 × 26 kafelków), a wejście do starej kopalni stoi na pierwszej polanie. W Lesie Sówka zbiera
+runo, przegania chochliki Pracu Pracu „Hu-hu!”, huka w stos zaległych maili (polana za nim wraca), karmi dziki
+w Dziczym zakątku (rano trufla, noc bez dzików na farmie) i szuka zabłąkanej kózki w krzakach. Ćmia latarenka i album
+ciem to etap L5, leśne przepisy, Akademia, Rekordy, „Jak grać?” i miejsce na mapie — L6.
+
+### 9zzl.1. List i brama (`data/letters.js`, `main.js`)
+
+- Nowy list `list-las` (dzień 3, `forest: true`, tytuł „Las za bramą”, bez prezentu), po `list-3`. Treść: „Kochana
+  Sówko! Za bramą jest nie tylko moja stara kopalnia, ale i cały Las. Zalęgły się w nim chochliki Pracu Pracu —
+  dzwonią, piszą i pytają „masz chwilkę?”. Ja jestem humbakiem, między drzewami się nie mieszczę, ale Ty masz skrzydła
+  i gromkie hu-hu. Przegoń je, a Las Ci się odwdzięczy: grzyby, jagody, orzechy… Brama w płocie prowadzi teraz do
+  Lasu, a wejście do kopalni stoi na pierwszej polanie. Ściskam płetwą — Wujek Roman”. `sim/day.js` (L1) otwiera Las
+  (`openForest`) rano, gdy list przychodzi — gracze dalej niż 3. dzień dostają go następnego ranka po aktualizacji.
+- `FOREST_SOON` = „Za bramą jest Las i stara kopalnia Wujka Romana — Wujek Roman napisze, kiedy można tam wejść.”
+- `openGate()` (kafelek `gate` farmy, dawniej od razu `enterMine`): wyprawa w toku i kopalnia otwarta — `enterMine()`
+  (na skróty, prosto na poziom wyprawy); Las zamknięty — kopalnia otwarta: `enterMine()`, zamknięta: komunikat
+  `FOREST_SOON`; inaczej dźwięk `dzwonek` (0,3, ton 0,9) i `enterScene("las")`.
+- `enterScene("las")`: zamknięty Las — komunikat `FOREST_SOON`; scena `FOREST_SCENE`, Sówka na `entry` (5, 24).
+- `leaveForest()` (furtka „Na farmę”): scena `FARM`, Sówka na `standTile` bramy (`gateX`, `fenceY`) — (9, 4).
+- `leaveMine()`: Las otwarty — scena Lasu, Sówka na `standTile` pod wejściem do kopalni (`entrance.x`,
+  `entrance.y + h − 1`) — (1, 21); inaczej jak dotąd przed bramą farmy. Podpowiedź Przedsionka: „…drabina na dole —
+  do Lasu” (Las otwarty) albo „— na farmę”. Arkusz Przedsionka (`ui/mine-sheets.js`, `lobby`): przycisk wyjścia
+  (`data-mine-leave`) — „Do Lasu” przy otwartym Lesie (`forestOpen`), inaczej „Na farmę”.
+
+### 9zzl.2. Scena Lasu (`data/forest-map.js` — nowy plik)
+
+- `FOREST_W = 12`, `FOREST_H = 26`; `FOREST_SCENE = { id: "las", kind: "las", name: "Las za farmą", w, h, areas: {},
+slots: [], rooms: [], buildings: [], objects, trees, forest, entry: { x: 5, y: 24 } }` (kształt jak scena farmy —
+  `world/tilemap.js` i `render/world.js` działają bez zmian).
+- Polany (rzędy od–do, `forest.glades`): `polanka` 1–4, `zakatek` 6–10, `zagajnik` 12–17, `brama` 19–24. Ścieżka
+  (`forest.path`) — kolumny 5–6. Rzędy stosów maili (`forest.piles`, rząd drzew NAD polaną, z której prowadzi ścieżka):
+  `polanka` 5, `zakatek` 11, `zagajnik` 18.
+- Drzewa (`trees`, `forestTrees()`): obwódka (kolumny 0 i 11, rząd 0, rząd 25 poza ścieżką), rzędy stosów poza ścieżką
+  i drzewa na polanach (9, 22), (4, 13), (7, 15), (10, 9), (8, 6), (4, 2), (9, 1).
+- Obiekty: `kopalnia` (`mineEntrance`, „Stara kopalnia Wujka Romana”, (1, 19), 2 × 2), `na-farme` (`farmGate`,
+  (5, 25), szerokość 2), 10 krzaków `krzak-0…9` (`bush`, pola `glade` i `bush` — numer krzaka na polanie):
+  `brama` (10, 20), (1, 23); `zagajnik` (1, 15), (10, 12), (8, 17); `zakatek` (10, 7), (1, 9); `polanka` (1, 1),
+  (10, 3), (7, 4); `legowisko` (`den`, (1, 6), 2 × 2, `zakatek`), `korytko-dzikow` (`boarTrough`, (4, 8), `zakatek`).
+- `forest.spots` — kafelki miejsc z runem (numer miejsca = indeks, tyle co `slots` polany): `brama` (8, 20), (3, 22),
+  (7, 23); `zagajnik` (2, 13), (8, 13), (4, 15), (9, 16), (2, 17); `zakatek` (7, 7), (9, 9); `polanka` (2, 2), (8, 3),
+  (3, 4).
+- `forest.perches` — miejsca chochlików, które nie zasłaniają runa (`perch` 0–2): `brama` (4, 20), (8, 22), (2, 24);
+  `zagajnik` (6, 13), (3, 16), (8, 15); `zakatek` (6, 9), (8, 10), (2, 10); `polanka` (6, 2), (8, 4), (2, 3).
+- `forest.guards` — miejsca strażników stosu (do 5, klucz — polana ZA stosem): `zagajnik` (4, 19), (7, 19), (3, 21),
+  (8, 21), (6, 21); `zakatek` (4, 12), (7, 12), (3, 14), (8, 14), (6, 14); `polanka` (4, 6), (7, 6), (5, 8), (8, 8),
+  (3, 9). `forest.truffle` — (3, 7).
+- `gladeAtRow(y)` (polana rzędu albo null), `pileGladeAtRow(y)` (polana, do której prowadzi stos w rzędzie `y`).
+
+### 9zzl.3. Kafelki Lasu (`world/forest-scene.js` — nowy plik, czyste funkcje; `world/tilemap.js`)
+
+- `woodsSpotAt(scene, state, x, y)`: poza obwódką (1 ≤ x ≤ w − 2) — nieodzyskana polana → `{ kind: "closed", glade }`
+  (mgiełka, nie da się wylądować); rząd stosu na ścieżce do nieodzyskanej polany → `{ kind: "pile", glade }`; reszta —
+  null (drzewa, obiekty, ściółka jak na farmie). `spotAt` w `world/tilemap.js` pyta ją najpierw dla sceny `las`.
+- `forageTileOf(scene, glade, slot)` → `{ x, y }`; `forageAt(scene, state, x, y)` → dzisiejsze runo `{ glade, slot,
+key }` na kafelku albo null.
+- `impTile(scene, state, imp)`: chochlik na runie (`spot`) — miejsce runa; strażnik (`pile`) —
+  `guards[state.las.pile.glade][perch]`; psotnik — `perches[glade][perch]`. `impAt(scene, state, x, y)`;
+  `pestAt` w `world/tilemap.js` dla sceny `las` → `{ kind: "imp", imp }` albo null (gołębie i dziki zostają na farmie).
+- `impsNear(scene, state)` → `(imp, target, range)` — odległość kafelków w pionie, poziomie i po skosie ≤ `range` (do
+  `shooImp` z ulepszonym hu-hu, jak gołębie).
+- `truffleTile(scene, state)` — (3, 7), gdy `state.las.truffles > 0` i `zakatek` odzyskany, inaczej null.
+- `sim/forest.js`, `addImp`: psotnik siada najpierw na wolnym miejscu `perch` swojej polany (dwa nie siedzą na jednym);
+  strażnik stosu ma stałe miejsce `perch = numer strażnika` (po przegonieniu jednego reszta nie przeskakuje). Liczba
+  losowań się nie zmieniła.
+
+### 9zzl.4. Stuknięcia i palec (`main.js`)
+
+- `shooAt`: szkodnik `imp` → `shooImpAt(imp, tile)`: `shooImp(state, id, { near: impsNear(...) })`; dźwięk `hu-hu`
+  (0,7), `joy()`, cząsteczki `shoo`; każdy przegoniony chochlik dostaje ucieczkę (`escapes`: `kind: "imp"`, rodzaj,
+  środek kafelka, kierunek od środka mapy, 1 s); komunikat „„Hu-hu! Jestem na urlopie!” — „<flees>”” i przy kilku
+  „ Uciekło N chochlików!”.
+- `actAt` w scenie `las` → `woodsAct(x, y)` (po szkodnikach): runo (`pickWoods`) → trufla (`pickTruffle`: „Trufla!
+  Dziki zostawiły ją w podzięce za żołędzie.”, dźwięk `krysztal`, cząsteczki `harvest`; pełny plecak — alert plecaka) →
+  polana za mgiełką (komunikat „<Polana> jest za mgiełką. Przegoń chochliki spod stosu maili na ścieżce i huknij
+  w stos — polana wróci.”; w Trybie Przytulnym „…W Trybie Przytulnym polany otwierają się same — jedna co rano.”) →
+  stos (`pileAct`) → obiekt (`useObject`).
+- `pickWoods(found, tile)` (stuknięcie albo przeciągnięcie palcem — `dragStep` w scenie `las` zbiera runo z kafelków po
+  drodze): `pickSpot`; komunikat „Runo: +1 <nazwa>”, dźwięk `lisc` (0,5, ton 1,3), cząsteczki `harvest`; zasłonięte —
+  powód `chochlik`, pełny plecak — alert.
+- `pileAct(glade, tile)`: stos, przy którym dziś nie ma chochlików (`state.las.pile.glade !== glade`) — komunikat
+  (Przytulny: „Za stosem maili jest <Polana>. W Trybie Przytulnym polany otwierają się same — jedna co rano.”;
+  następna polana: „Stos zaległych maili zastawia ścieżkę: <Polana>. Rano zbiorą się przy nim chochliki — przegoń je
+  i huknij w stos.”; dalsza: „Za stosem maili jest <Polana> — najpierw odzyskaj polanę bliżej bramy.”). Inaczej
+  `hitPile`: pilnowany — powód `stos-pilnowany`; huknięcie — dźwięki `hu-hu` (0,7, ton 0,9) i `lisc`, cząsteczki
+  `kartki`, „„Hu-hu!” — kartki fruwają jak liście. Jeszcze N huknięcie/huknięcia/huknięć.”; trzecie — dźwięk `rekord`,
+  „Kartki rozfrunęły się jak liście! <Polana> znowu jest Twoja — leży tam świeże runo.”
+- `useObject`: `mineEntrance` → `enterMine()` (Przedsionek albo wyprawa; zamknięta kopalnia — „Kopalnia jest jeszcze
+  zamknięta…”); `farmGate` → dźwięk `dzwonek` (0,3, ton 0,8), `leaveForest()`; `bush` → `bushAct`: `searchBush`, dźwięk
+  `lisc`; zły krzak — „Szur, szur… Tu tylko szyszki i liście. Dzwoneczek słychać gdzie indziej!”, bez kózki — powód
+  `brak-kozki`; właściwy — `koza-meee` (ton 1,3), cząsteczki `petals`, „„Meee!” — kózka <imię> się znalazła i wraca do
+  Klementyny. +2 płatki przyjaźni z obiema! Na pożegnanie: 3 × <rzecz>.”; `den` → `chrumkanie` (ton 1,2), cząsteczki
+  `pet`, „„Chrrr…” — rodzinka dzików śpi pod korzeniami starego dębu. Warchlak uśmiecha się przez sen.”; `boarTrough` →
+  `troughAct`: `feedBoars` (powody `polana-zamknieta`, `juz-nakarmione`, `brak-zoledzi`), dźwięki `zbior`
+  i `chrumkanie`, cząsteczki `sow`, „Do korytka: 3 żołędzie. Dziki zjedzą je w nocy — dziś nie przyjdą ryć na farmie,
+  a rano może coś zostawią…”.
+- Odgłosy (`syncAmbience`): w Lesie co 6–12 s dzwoneczek zabłąkanej kózki (`dzwonek`, 0,2, ton 1,7) albo — gdy jest
+  Chochlik-Telefon — cichy dzwonek telefonu (0,12, ton 2,2). Muzyka — jak na farmie.
+- `ambient()` (czy rysować klatki bez ruchu): w Lesie — gdy są chochliki, kózka albo trufla, Dziczy zakątek jest
+  odzyskany (dziki oddychają) albo pogoda się rusza.
+- Haki testowe: `woods()` (runo i chochliki z kafelkami, trufla), `forestMorning({ cozy })` (otwiera Las i robi
+  poranek w Lesie bez snu), `setForest(fields)` (dopisuje pola `state.las`; przy zmianie polan podaj `pile: null`).
+
+### 9zzl.5. Rysowanie sceny (`render/woods.js` — nowy plik; `render/world.js`, `render/ground.js`)
+
+- `render/ground.js` eksportuje `tuft`, `grassDecor`, `pathBand`, `roundTree`, `pineTree`, `mushroom` (te same kępki,
+  ścieżka i drzewa co na farmie).
+- `woodsKey(scene, state)` — klucz pamięci tła: odzyskane polany; stos `polana:hits`; kopalnia otwarta; dziki
+  nakarmione; id krzaka z kózką; pora roku. `render/world.js` dopisuje go do klucza `ensureTerrain` sceny `las`.
+- `drawWoods(context, scene, state)` (tło RAZ do płótna z pamięci): `look.forestBack` na całej scenie; polany —
+  `look.grass` (od x 0,7, od `from − 0,15`, wysokość `to − from + 1,3`) i `grassDecor` na każdym kafelku; ścieżka
+  `pathBand` (kolumny 5,12–6,88, od 0,7 do dołu); drzewa i obiekty posortowane po podstawie (niższe zasłaniają wyższe):
+  drzewo w środku polany — `gladeTree` (`roundTree` 1,05, czasem z owocami pory roku), reszta — `wallTree` (45%
+  świerków `pineTree` × 1,1, reszta `roundTree`; przesunięcie i skala z `hash`); wejście do kopalni (`open:
+mineOpen`), furtka, krzaki (bez krzaka z kózką — ten rysuje klatka), legowisko, korytko (`fed: boarsFed`); grzybki
+  na skraju polan (16% kolumn poza ścieżką, nie zimą); mgiełka `gladeMist` nad nieodzyskanymi polanami (od 0,6 do
+  w − 0,6, od `from − 0,25` do `to + 0,8`); na niej stosy maili `mailPile` na ścieżce (`hits` dzisiejszego stosu).
+- `goatBush(scene, state)` — krzak z dzisiejszą zabłąkaną kózką albo null.
+- `render/world.js`, `drawWoodsActors(scene, state, time, scared, ppu)` co klatkę (zamiast gołębi i dzików):
+  runo — ikona rzeczy (`paintItemIcon`, skala 0,64, z pamięci `creatureSprite`, klucz `f|<klucz>`) w (x + 0,5,
+  y + 0,88) z iskierką; trufla (`paintTruffle`, klucz `t|`); trzy dziki drzemiące przed norą, gdy `zakatek` odzyskany
+  (`paintBoar` z `sleeping: true`: mama x + 0,55, warchlaki x + 1,3 i 1,65; klucz `b|warchlak|oddech|zzz`); krzak
+  z kózką (`bush` z `shake` = sin(22t) × max(0, sin(1,7t)) × 0,04, `bell: true`; bez ruchu przy ograniczonym ruchu);
+  chochliki (`paintImp`, klucz `i|rodzaj|bob|mrug|dzwonienie|dymek`, dzwoni tylko Telefon) w (x + 0,5, y + 0,9);
+  uciekające chochliki: przez 1 s odlatują w bok (2,4 kafelka) i w górę (1,6), maleją do 60% i znikają (`flee: 1`).
+- Tło poza mapą w Lesie `#256847`; pogoda (deszcz, śnieg…) rysuje się jak na farmie i ulicy. Nowe cząsteczki
+  `kartki`: po 5 w kolorach `#fffbe8`, `#f4f0ff`, `#ff8f8f` (prędkość 3,2, opadanie 1,4, promień 0,08, 1,3 s).
+
+### 9zzl.6. Grafiki (`render/art/woods.js` — nowy plik)
+
+Styl naklejek Sowiego Świata (`render/art/kit.js`: kontur `#3b2f4a`, pastele, białe połyski). Kolory `WOODS_ART`:
+liść `#6fbf5a` / `#5aa94a`, poziomka `#ef4b5f`, jagoda `#5b6fd6`, malina `#f0607e`, jeżyna `#5a3a6e`, orzech `#b8783f`,
+dzika róża `#e8503a`, jemioła `#b8c86a`, smardz `#b98a5a`, drewno `#a8743f` / `#7a5236`, papier `#fffbe8`, rumieniec
+`#ffb3c7`.
+
+- Ikony runa 1 × 1 (`paintWoodsLoot(context, key)` → false, gdy to nie runo Lasu; `render/art/items.js` →
+  `paintMineLoot` woła ją po `paintDungeonLoot`): `las:czosnek` — szerokie liście i baldach białych gwiazdek;
+  `grzyb:smardz` — stożkowy kapelusz z dołkami jak plaster miodu na jasnej nóżce; `las:poziomki` — trzy owoce-serduszka
+  z pestkami na łodyżkach; `las:jagody` — kiść granatowych kuleczek z koronkami; `las:maliny` — dwie maliny z kuleczek
+  i liście; `las:orzechy` — dwa orzechy pod postrzępioną okrywą; `las:jezyny` — czarno-fioletowa jeżyna i jedna
+  czerwona; `las:roza` — trzy podłużne owoce na gałązce; `las:jemiola` — rozwidlone łodyżki, pary listków, białe owoce
+  i czerwona kokardka. Pomocnicze: `berry`, `drupes`, `strawberry`, `hazelnut`, `rosehip`.
+- Chochliki Pracu Pracu (`paintImp(context, x, y, kind, pose, { size = 0.7, flee = 0 })`, (x, y) — ziemia pod nim):
+  `IMP_COLORS` — mail `#f4f0ff` / `#ff6b81` (koperta z pieczęcią „!”), telefon `#ffb3c7` / `#ff8fab` (słuchawka na
+  sprężynce, dzwoni — drży), dymek `#e3efff` / `#9bb8e8` (dymek z kropkami), kalendarz `#fffbe8` / `#ff8f8f` (kartka
+  z kółkami i „7:00”), tabelka `#e6f7d8` / `#a8d88a` (kratkowana kartka). Każdy ma buzię (`impFace`: oczka, rumieńce,
+  uśmiech; uciekający — „o”), łapki i nóżki (`impLimbs`; uciekający — łapki w górze) i czasem dymek (`impBubble`:
+  biała zaokrąglona ramka szerokości tekstu + 0,22, wysokości 0,26, Fredoka 700 0,16; `IMP_BUBBLES`: „Pilne!!!”,
+  „Drrr!”, „Masz chwilkę?”, „7:00!”, „Do jutra!”). `impPose(x, y, { time, reducedMotion })` →
+  `{ bob, blink, ring, talk }` w stałych krokach (kołysanie co 0,5, mrugnięcie 0,12 s na 3,3 s, dzwonienie, dymek
+  0 / 0,6 / 1); przy ograniczonym ruchu — same zera.
+- Obiekty: `mineEntrance(context, x, y, w, h, { open })` — drewniana rama szybu z belką, ciemny otwór, szyny wagonika,
+  tabliczka z kilofem; zamknięta kopalnia — deski na krzyż; `farmGate(context, x, y, w)` — otwarte skrzydła furtki
+  i tabliczka „Na farmę” (1,12 × 0,34, Fredoka 700 0,15 — mniejsza, gdy napis nie mieści się w 0,7 kafelka, np.
+  przed wczytaniem Fredoki) z zieloną strzałką w dół;
+  `bush(context, x, y, season, { shake, bell })` — kępa liści (`cloud` z `render/art/plants.js`: obrys tylko na
+  zewnątrz kółek, jak korony drzew farmy) z owocami pory roku (`BUSH_FRUIT`: wiosna białe kwiatki, lato maliny,
+  jesień jeżyny, zima czapa śniegu), dzwoneczek kózki; `boarDen(context, x, y, w, h)` — gruby pień dębu z dziuplą
+  i koroną (`cloud`), korzenie i nora wysłana liśćmi; `boarTrough(context, x, y, { fed })` — drewniane korytko
+  (z żołędziami po karmieniu); `mailPile(context, x, y, w, { hits })` — góra kopert (warstw `max(1, 4 − hits)`,
+  czerwone pieczęcie) i czerwona karteczka „PILNE!!!” (Fredoka 700, 0,14 kafelka);
+  `gladeMist(context, x0, y0, x1, y1)` — mleczna zasłona `rgba(236, 240, 248, 0.82)` z kłębkami na brzegach, smugami
+  i trzema iskierkami.
+- Ikonka karty „Poranek” `forestIcon` (`ui/svg-icons.js`, `MORNING_ICONS.forest`) — świerczek z czerwonym grzybkiem
+  w białe kropki.
+
+### 9zzl.7. Runo w katalogu przedmiotów (`data/items.js`)
+
+`MINE_ITEMS` (miejsce sprzedaży `kwiaciarnia` — Flora): `las:czosnek` Czosnek niedźwiedzi (4), `grzyb:smardz` Smardz
+(8), `las:poziomki` Poziomki (5), `las:jagody` Jagody (4), `las:maliny` Maliny leśne (5), `las:orzechy` Orzechy laskowe
+(4), `las:jezyny` Jeżyny (4), `las:roza` Owoce dzikiej róży (4), `las:jemiola` Gałązka jemioły (7). Dawne runo
+(szyszka, żołądź, piórko, grzyby) i trufla (250) bez zmian. Ceny do strojenia symulatorem w L6.
+
+### 9zzl.8. Karta „Poranek” i podpowiedź (`ui/texts.js`)
+
+- `morningLines`: `forest` (ikona `forest`) — „W Lesie za farmą: N rzecz/rzeczy w runie, N chochlik/chochliki/chochlików
+  Pracu Pracu. Stos zaległych maili zastawia ścieżkę: <Polana>.” (bez chochlików i bez stosu — krócej);
+  `gladeOpened` (Przytulny) — „<Polana>: mgiełka opadła — polana w Lesie znowu jest Twoja.”; `forestBoars` (ikona
+  `boar`) — „Dziki zjadły w nocy żołędzie z korytka i zostawiły truflę — leży przy legowisku w Lesie!” albo „…i nie
+  przyszły ryć na farmie. Chrrr…”; `lostGoat` (ikona `goat`) — „Klementyna: „<imię> znowu poszła na grzyby i nie
+  wróciła!” W Lesie słychać dzwoneczek — sprawdź krzaki.”; `goatBack` — „<imię> wróciła wczoraj wieczorem sama —
+  znalazła drogę po zapachu kalafiora.”; list — „Poczta: Las za bramą” (jak inne listy).
+- `hintFor` miejsca `las` (po kolei): kózka dziś — „Słychać dzwoneczek! Któryś krzak się trzęsie — stuknij go, tam
+  siedzi zabłąkana kózka.”; chochlik na runie — „Chochlik przykleił kartkę do runa — stuknij go, Sówka zrobi
+  „Hu-hu!”.”; pilnowany stos — „Stosu maili pilnują chochliki — przegoń je, potem 3 razy huknij w stos.”; stos — „Stos
+  maili bez strażników — stuknij go 3 razy, a polana za nim wróci.”; trufla — „Przy legowisku dzików leży trufla —
+  stuknij, żeby ją zebrać.”; runo — „Stuknij runo albo przeciągnij palcem po ściółce, żeby zebrać. Furtka na dole — na
+  farmę.”; korytko (zakątek odzyskany, dziki głodne) — „Korytko w Dziczym zakątku: 3 żołędzie — tej nocy dziki nie
+  przyjdą na farmę.”; na koniec — „Runo zebrane — nowe wyrośnie jutro rano. Wejście do kopalni z lewej, furtka na dole —
+  na farmę.”
+
+### 9zzl.9. Testy
+
+- `tests/unit/farma-las-za-farma.test.mjs` (14 testów): test L1 zamkniętego Lasu zamieniony na „L1–L2: zamknięty Las
+  nic nie robi rano; list Wujka rano 3. dnia otwiera Las (także u graczy dalej w grze)” — dni 1→2 zamknięty, 2→3
+  otwarty (`since` 3, zdarzenia `letter` `list-las` i `forest`), gracz na 40. dniu — otwarcie 41. dnia, list tylko raz.
+- `tests/e2e/telefon/farma-las.spec.js` (nowy, 3 testy × 5 telefonów): „Las L2–L3…” — 1. dzień brama: „Za bramą jest
+  Las”; dwie noce, rano „Poczta: Las za bramą” i „W Lesie za farmą:”; brama palcem → Las, Sówka (5, 24); chochlik
+  palcem („Hu-hu! Jestem na urlopie!”), reszta hakiem; trzy huknięcia palcem w stos (5, 18) — „Jeszcze 2 huknięcia”,
+  „znowu jest Twoja”, polany `brama, zagajnik`; runo palcem → plecak; wejście do kopalni — „Kopalnia jest jeszcze
+  zamknięta”; zapis `las` w dokumencie `farma`; furtka (5, 25) → farma, Sówka (9, 4). „Las L2: kopalnia na
+  polanie…” — dzień 29., wejście palcem → „Przedsionek · poziom 0”, „Do Lasu” → Las (1, 21); wyprawa w toku,
+  ponowne otwarcie gry, brama → poziom wyprawy (`kopalnia`). „Las L3–L4…” — korytko palcem (3 żołędzie, drugi raz
+  „najedzone”), rano linijka o dzikach; trufla (3, 7) → plecak; kózka: zły krzak (1, 23) — „Tu tylko szyszki
+  i liście”, dobry (10, 20) — „kózka Sprężynka się znalazła”, `stats.goats` 1; Tryb Przytulny z menu pauzy — mgiełka
+  (3, 2) mówi o polanach otwierających się same, przytulny poranek otwiera `polanka` bez chochlików.
+- `tests/e2e/telefon/farma-kopalnia.spec.js` („kopalnia K3…”): na 12. dniu bez listu Wujka brama pokazuje „Za bramą
+  jest Las i stara kopalnia…” (Las i kopalnia zamknięte).
+
+### 9zzl.10. Odstępstwa od Analizy 13
+
+- Wejście do kopalni stoi przy lewym brzegu Polany przy bramie (1, 19), a nie na jej środku — środek zajmuje runo
+  i ścieżka. Z kopalni Sówka wraca do Lasu (pod wejście), a nie na farmę; wyprawę w toku brama farmy otwiera na skróty.
+- Kamera pokazuje ok. 9 kafelków szerokości (mapa ma 12) i podąża za Sówką jak na farmie.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -9433,6 +9658,8 @@ i licznik pecha trufli; noc bez dzików na farmie; latarenka i warunki ciem; ca�
 
 - `farma-las-za-farma` (L1, Analiza 13) — Las za farmą: polany, runo, chochliki i stos maili, Tryb Przytulny, dziki
   i trufle, latarenka i album ciem, zabłąkana kózka, stary zapis bez `las` (rozdz. 9zzk.10).
+- e2e `farma-las.spec.js` (L2–L4) — list Wujka i brama do Lasu, chochliki, stos maili, runo, kopalnia na polanie,
+  korytko i trufla, zabłąkana kózka, Tryb Przytulny (rozdz. 9zzl.9).
 - `farma-kuchnia` (KU1, etap 4) — katalog przepisów i bonusów, gotowanie, jakość dań, sprzedaż, prezenty, przepisy
   w sklepach i na kramach, Zeszyt, zapis `kitchen` (rozdz. 9zs.6).
 - `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).

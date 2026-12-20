@@ -5,6 +5,7 @@
 // z sim/mine.js.
 import { dziupaki, plural, reasonText, usesText } from "../config.js";
 import { itemInfo } from "../data/items.js";
+import { forestOpen } from "../sim/forest.js";
 import {
   BASIC_CLASS_IDS,
   CLASSES,
@@ -279,7 +280,12 @@ export function createMineSheets(ctx) {
       content,
       className: "is-mine-lobby",
       actions: [
-        { label: "Na farmę", data: { mineLeave: "1" }, onClick: (done) => (done(), ctx.onLeave()) },
+        // Wyjście: od listu Wujka o Lesie (L2) kopalnia stoi na pierwszej polanie Lasu — „Do Lasu”.
+        {
+          label: forestOpen(state) ? "Do Lasu" : "Na farmę",
+          data: { mineLeave: "1" },
+          onClick: (done) => (done(), ctx.onLeave()),
+        },
         {
           label: cls
             ? place === "las"

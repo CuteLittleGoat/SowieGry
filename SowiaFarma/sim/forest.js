@@ -261,9 +261,14 @@ export function pickSpot(state, glade, slot) {
 
 // ---------- Chochliki Pracu Pracu ----------
 
-// Nowy chochlik rodzaju `kind` na polanie `glade` (zasłania miejsce `spot` albo siedzi na krzaku/pniu `perch`).
-function addImp(las, rng, kind, glade, { spot = null, pile = false } = {}) {
-  const imp = { id: las.nextImp, kind, glade, spot, perch: rng.int(0, FOREST_IMPS.perches - 1), pile };
+// Nowy chochlik rodzaju `kind` na polanie `glade` (zasłania miejsce `spot` albo siedzi na krzaku/pniu `perch` —
+// najpierw na wolnym, żeby dwa nie siedziały na jednym). Strażnik stosu maili (`pile`) ma stałe miejsce przy stosie:
+// `perch` = jego numer (scena Lasu — `forest.guards`), więc po przegonieniu jednego reszta nie przeskakuje.
+function addImp(las, rng, kind, glade, { spot = null, pile = false, guard = 0 } = {}) {
+  const taken = las.imps.filter((imp) => imp.glade === glade && imp.spot === null && !imp.pile).map((imp) => imp.perch);
+  const free = Array.from({ length: FOREST_IMPS.perches }, (_, at) => at).filter((at) => !taken.includes(at));
+  const seat = free.length ? free[rng.int(0, free.length - 1)] : rng.int(0, FOREST_IMPS.perches - 1);
+  const imp = { id: las.nextImp, kind, glade, spot, perch: pile ? guard : seat, pile };
   las.nextImp += 1;
   las.imps.push(imp);
   return imp;
@@ -303,7 +308,7 @@ export function spawnImps(state, rng) {
     const glade = gladeById(las.pile.glade);
     guards = rng.int(glade.guards[0], glade.guards[1]);
     for (let index = 0; index < guards; index += 1)
-      addImp(las, rng, rng.pick(IMP_IDS), pathFrom(glade.id), { pile: true });
+      addImp(las, rng, rng.pick(IMP_IDS), pathFrom(glade.id), { pile: true, guard: index });
   }
   let wander = 0;
   if (next) wander = rng.int(FOREST_IMPS.wander[0], FOREST_IMPS.wander[1]);

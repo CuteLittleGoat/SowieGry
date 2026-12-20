@@ -1,5 +1,6 @@
 // Sowia Farma — kopalnia, etap K3 (Analiza 9, rozdz. 3 i 8; od 2026-12-03 w normalnej grze) na telefonach: brama do
-// Lasu prowadzi do Przedsionka (arkusz: karty klas, zestaw ekwipunku, „Schodzę!”),
+// Lasu (tu bez listu Wujka o Lesie — Las zamknięty, Analiza 13) prowadzi prosto do Przedsionka (arkusz: karty klas,
+// zestaw ekwipunku, „Schodzę!”),
 // wybór klasy zapisuje się, „Schodzę!” zaczyna wyprawę (poziom 1, pasek kopalni zamiast dnia i Dziupaków), kamienie
 // pękają od uderzeń i dają łupy, ćmy da się przepędzić (do walki K4 — od razu), drabina prowadzi niżej, ↑ pyta o powrót,
 // wynik wyprawy pokazuje łupy, które trafiają do plecaka; jedna wyprawa dziennie; wyprawa w toku wraca po ponownym
@@ -52,10 +53,10 @@ test("kopalnia K3: Przedsionek, klasa, „Schodzę!”, kamienie, ćmy, drabina,
 }, testInfo) => {
   const errors = watchErrors(page);
   await openFarm(page, uniqueProject(testInfo));
-  // Przed 29. dniem (i bez Rangi 2) kopalnia zamknięta.
+  // Przed 29. dniem (i bez Rangi 2) kopalnia zamknięta; bez listu Wujka o Lesie (L2) brama mówi o Lesie i kopalni.
   await farm(page, () => window.SowiaFarma.setDay(12));
   await tapGate(page);
-  await expect(page.locator(".sowie-toast-chip", { hasText: "Kopalnia jest jeszcze zamknięta" })).toBeVisible();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Za bramą jest Las i stara kopalnia" })).toBeVisible();
   expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
 
   await farm(page, () => window.SowiaFarma.setDay(29));

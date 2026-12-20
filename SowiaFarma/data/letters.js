@@ -5,7 +5,7 @@
 // jest spełniony (Analiza 12, R1: list od Puchacza Bartka, gdy pole doszło do 14 × 10).
 // Zadania samouczka z podpowiedziami na ekranie (etap F8) są w sim/tutorial.js.
 // `notebook: true` (etap 4, KU2) — list z Zeszytem z przepisami: sim/day.js dopisuje Sówce przepisy na start
-// (`grantNotebook` z sim/kitchen.js).
+// (`grantNotebook` z sim/kitchen.js). `forest: true` (Analiza 13, L2) — list otwiera Las za farmą.
 import { RANK_HEARTS } from "../config.js";
 import { LAUNDRY_LETTER } from "./laundry.js";
 import { KITCHEN_DOM_LEVEL } from "./recipes.js";
@@ -35,6 +35,16 @@ export const LETTERS = Object.freeze([
     title: "Gołębie!",
     text: "Gołębie lubią świeżo zasiane nasiona. Stuknij gołębia — Sówka zrobi „Hu-hu!” i gołąb odleci. Pójdźka Pola w Warsztacie ma strach-sowę: gołębie boją się sów!",
     gift: Object.freeze({ "strach:1": 1 }),
+  },
+  // Las za farmą (Analiza 13, etap L2): list otwiera Las (`forest: true` — sim/day.js, `openForest`). Gracze dalej niż
+  // 3. dzień dostają go następnego ranka po aktualizacji.
+  {
+    id: "list-las",
+    day: 3,
+    forest: true,
+    title: "Las za bramą",
+    text: "Kochana Sówko! Za bramą jest nie tylko moja stara kopalnia, ale i cały Las. Zalęgły się w nim chochliki Pracu Pracu — dzwonią, piszą i pytają „masz chwilkę?”. Ja jestem humbakiem, między drzewami się nie mieszczę, ale Ty masz skrzydła i gromkie hu-hu. Przegoń je, a Las Ci się odwdzięczy: grzyby, jagody, orzechy… Brama w płocie prowadzi teraz do Lasu, a wejście do kopalni stoi na pierwszej polanie. Ściskam płetwą — Wujek Roman",
+    gift: Object.freeze({}),
   },
   {
     id: "list-4",

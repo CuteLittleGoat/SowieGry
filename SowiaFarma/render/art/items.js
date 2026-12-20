@@ -27,6 +27,7 @@ import { ORE_COLORS, RAINBOW as ORE_RAINBOW, crystalCluster, glowMushroom } from
 import { paintForestLoot } from "./forest.js";
 import { paintGrottoLoot } from "./grotto.js";
 import { paintDungeonLoot } from "./dungeon.js";
+import { paintWoodsLoot } from "./woods.js";
 import { paintProduce } from "./plants.js";
 import { paintDish, paintKitchenGear, paintStaple } from "./dishes.js";
 import { paintLaundryGear, paintSpool } from "./laundry.js";
@@ -522,7 +523,8 @@ export function paintDeviceIcon(context, key) {
  * Łupy z kopalni (Analiza 9, rozdz. 7.4; etap K2): rudy — kupka błyszczących grudek w kolorze rudy (tęczowa —
  * gradient), kryształy — kępa kryształów, grzyby — świecący grzybek, złoty pyłek — woreczek z iskierkami,
  * skamieniałość — kamień z odciskiem (bursztynowe — kropla bursztynu); łupy Ciemnego Lasu (K5b) — `paintForestLoot`,
- * górskie zioła z Górskiej Groty — `paintGrottoLoot`, zamkowe skarby z Lochów — `paintDungeonLoot`.
+ * górskie zioła z Górskiej Groty — `paintGrottoLoot`, zamkowe skarby z Lochów — `paintDungeonLoot`, runo Lasu za farmą
+ * (Analiza 13) — `paintWoodsLoot`.
  */
 export function paintMineLoot(context, info) {
   // Łupy Ciemnego Lasu (K5b): grzyby leśne, szyszka, żołądź, piórko sójki — render/art/forest.js.
@@ -531,6 +533,8 @@ export function paintMineLoot(context, info) {
   if (paintGrottoLoot(context, info.key)) return true;
   // Zamkowe skarby z Lochów (K5b): dawna moneta, srebrny kielich, tarcza z herbem — render/art/dungeon.js.
   if (paintDungeonLoot(context, info.key)) return true;
+  // Runo Lasu za farmą (Analiza 13, L2): czosnek niedźwiedzi, smardz, poziomki, jagody… — render/art/woods.js.
+  if (paintWoodsLoot(context, info.key)) return true;
   const [kind, id] = String(info.key).split(":");
   if (kind === "ruda") {
     const color = ORE_COLORS[id] || "#c9c3d3";

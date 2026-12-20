@@ -19,6 +19,11 @@ import { laundryOpen } from "../sim/laundry.js";
 import { createMagicLayer, glowStrength } from "./magic.js";
 import { balloonMark, drawResident, drawTown, giftMark } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
+import { drawWoods, goatBush, woodsKey } from "./woods.js";
+import { bush, impPose, paintImp } from "./art/woods.js";
+import { paintItemIcon, paintTruffle } from "./art/items.js";
+import { forageTileOf, impTile, truffleTile } from "../world/forest-scene.js";
+import { gladeOpen } from "../sim/forest.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
@@ -33,7 +38,7 @@ import {
 } from "../sim/friends.js";
 import { visitorOn } from "../sim/visitors.js";
 import { treeView } from "../sim/tree.js";
-import { DECOR_SLOTS } from "../data/items.js";
+import { DECOR_SLOTS, itemInfo } from "../data/items.js";
 import { objectShown } from "../data/maps.js";
 import { AREAS, seasonOf } from "../config.js";
 import {
@@ -249,6 +254,8 @@ export function createWorldRenderer({
       // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu); P4b-2b — dzwoneczki kózek
       // pod okapem domu.
       scene.kind === "farma" ? `${visitorIds(state).join(" ")}:${goatBells(state).length}` : "",
+      // Las za farmą (Analiza 13, L2): odzyskane polany, stos maili, kopalnia, korytko, krzak z kózką.
+      scene.kind === "las" ? woodsKey(scene, state) : "",
     ].join("|");
     if (terrain?.key === key) return terrain;
     const image = createCanvas(Math.ceil(scene.w * unit), Math.ceil(scene.h * unit));
@@ -256,6 +263,7 @@ export function createWorldRenderer({
     paint.setTransform(unit, 0, 0, unit, 0, 0);
     if (indoor) drawInterior(paint, scene, state);
     else if (scene.kind === "miasto") drawTown(paint, scene, state);
+    else if (scene.kind === "las") drawWoods(paint, scene, state);
     else if (scene.mine) paintMineScene(paint, scene);
     else {
       drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
@@ -400,6 +408,91 @@ export function createWorldRenderer({
   }
 
   /**
+   * Las za farmą (Analiza 13, L2–L4) co klatkę: runo na ściółce (ikona rzeczy z iskierką), trufla przy legowisku,
+   * rodzinka dzików drzemiąca przed norą (gdy Dziczy zakątek odzyskany), krzak z zabłąkaną kózką (trzęsie się,
+   * dzwoneczek), chochliki Pracu Pracu (z pamięci, jak gołębie) i uciekające po „Hu-hu!” chochliki.
+   */
+  function drawWoodsActors(scene, state, time, scared, ppu) {
+    const las = state.las || {};
+    const loot = (key, paint, x, y) => putCreature(creatureSprite(key, ppu, paint), x, y);
+    const icon = (draw) => (paint) => {
+      paint.translate(-0.32, -0.6);
+      paint.scale(0.64, 0.64);
+      draw(paint);
+    };
+    for (const spot of las.spots || []) {
+      const tile = forageTileOf(scene, spot.glade, spot.slot);
+      if (!tile) continue;
+      loot(
+        `f|${spot.key}`,
+        icon((paint) => paintItemIcon(paint, itemInfo(spot.key))),
+        tile.x + 0.5,
+        tile.y + 0.88,
+      );
+      sparkle(context, tile.x + 0.78, tile.y + 0.3, 0.07);
+    }
+    const truffle = truffleTile(scene, state);
+    if (truffle) {
+      loot("t|", icon(paintTruffle), truffle.x + 0.5, truffle.y + 0.88);
+      sparkle(context, truffle.x + 0.76, truffle.y + 0.32, 0.08);
+    }
+    const den = scene.objects.find((object) => object.kind === "den");
+    if (den && gladeOpen(state, den.glade || "zakatek")) {
+      for (const [dx, piglet] of [
+        [0.55, false],
+        [1.3, true],
+        [1.65, true],
+      ]) {
+        const x = den.x + dx;
+        const options = { piglet, sleeping: true, time, reducedMotion: reducedMotion() };
+        const pose = boarPose(x, options);
+        loot(
+          `b|${piglet ? 1 : 0}|${pose.breath}|${pose.zzz}`,
+          (paint) => paintBoar(paint, 0, 0, pose, options),
+          x,
+          den.y + den.h - 0.02,
+        );
+      }
+    }
+    const shaking = goatBush(scene, state);
+    if (shaking) {
+      const shake = reducedMotion() ? 0 : Math.round(Math.sin(time * 22) * Math.max(0, Math.sin(time * 1.7)) * 4) / 100;
+      bush(context, shaking.x, shaking.y, seasonOf(state.day || 1), { shake, bell: true });
+    }
+    for (const imp of las.imps || []) {
+      const tile = impTile(scene, state, imp);
+      if (!tile) continue;
+      const pose = impPose(tile.x, tile.y, { time, reducedMotion: reducedMotion() });
+      const ring = imp.kind === "telefon" ? pose.ring : 0;
+      loot(
+        `i|${imp.kind}|${pose.bob}|${pose.blink ? 1 : 0}|${ring}|${pose.talk}`,
+        (paint) => paintImp(paint, 0, 0, imp.kind, { ...pose, ring }),
+        tile.x + 0.5,
+        tile.y + 0.9,
+      );
+    }
+    // Uciekające chochliki: podskok i odlot w las (coraz mniejsze, znikają).
+    for (const escape of scared) {
+      if (escape.kind !== "imp") continue;
+      const p = escape.t / escape.duration;
+      context.save();
+      context.globalAlpha = Math.max(0, 1 - p);
+      paintImp(
+        context,
+        escape.x + escape.dir * p * 2.4,
+        escape.y - p * 1.6,
+        escape.imp,
+        impPose(0, 0, { reducedMotion: true }),
+        {
+          size: 0.7 * (1 - p * 0.4),
+          flee: 1,
+        },
+      );
+      context.restore();
+    }
+  }
+
+  /**
    * Kózki dnia na ulicy Sowiogrodu (etap 3, P2): dwie z pięciu kózek z tablicy zamówień (sim/friends.js,
    * `streetPeople`) — rysunki z atlasu Sowiego Świata (`kozka-<id>`, te same co w grach zręcznościowych), co klatkę
    * (jedno drawImage na kózkę; mieszkańcy sklepów są w tle z pamięci). Druga kózka patrzy w lewo.
@@ -514,6 +607,12 @@ export function createWorldRenderer({
           particles.emit(x + 0.5, y + 0.5, { count: 5, tint, speed: 3.4, fall: 0.8, radius: 0.05, lifetime: 1.1 });
         return;
       }
+      // Kartki ze stosu maili po huknięciu (Las za farmą, L3): kremowe, liliowe i czerwone — fruwają jak liście.
+      if (kind === "kartki") {
+        for (const tint of ["#fffbe8", "#f4f0ff", "#ff8f8f"])
+          particles.emit(x + 0.5, y + 0.5, { count: 5, tint, speed: 3.2, fall: 1.4, radius: 0.08, lifetime: 1.3 });
+        return;
+      }
       // Płatki po prezencie (etap 3, P3): różowe, żółte i fioletowe, wolniej opadają.
       if (kind === "petals") {
         for (const tint of ["#ff9fb2", "#f4c542", "#b48ce0"])
@@ -567,9 +666,11 @@ export function createWorldRenderer({
             ? "#1d1724"
             : scene.kind === "farma"
               ? "#6fae5c"
-              : scene.kind === "miasto"
-                ? "#8fd27a"
-                : "#5a4030";
+              : scene.kind === "las"
+                ? "#256847"
+                : scene.kind === "miasto"
+                  ? "#8fd27a"
+                  : "#5a4030";
           context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
         }
         drawGround(scene, state, rect, letters, ppu);
@@ -590,7 +691,9 @@ export function createWorldRenderer({
             })
           : scene.kind === "pralnia"
             ? drawLaundryActors(context, scene, state, reducedMotion() ? 0 : time)
-            : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
+            : scene.kind === "las"
+              ? drawWoodsActors(scene, state, time, scared, ppu)
+              : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
       );
       drawTarget(target);
       drawPath(path);
@@ -610,7 +713,7 @@ export function createWorldRenderer({
         weather.draw(
           context,
           rect,
-          !scene.mine && (scene.kind === "farma" || scene.kind === "miasto") ? state.weather.today : "wnetrze",
+          !scene.mine && ["farma", "miasto", "las"].includes(scene.kind) ? state.weather.today : "wnetrze",
           {
             time,
             density: particleScale(),

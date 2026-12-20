@@ -211,6 +211,17 @@ export const MINE_ITEMS = Object.freeze({
   "zamek:moneta": { name: "Dawna moneta", sell: 12, place: "targ" },
   "zamek:kielich": { name: "Srebrny kielich", sell: 30, place: "targ" },
   "zamek:herb": { name: "Tarcza z herbem", sell: 40, place: "targ" },
+  // Las za farmą (Analiza 13, etap L2): runo leśne z polan za bramą — Flora robi z niego wianki, konfitury i herbatki
+  // (ceny jak dzisiejsze runo, 3–9 Dziupaków; do strojenia symulatorem w etapie L6).
+  "las:czosnek": { name: "Czosnek niedźwiedzi", sell: 4, place: "kwiaciarnia" },
+  "grzyb:smardz": { name: "Smardz", sell: 8, place: "kwiaciarnia" },
+  "las:poziomki": { name: "Poziomki", sell: 5, place: "kwiaciarnia" },
+  "las:jagody": { name: "Jagody", sell: 4, place: "kwiaciarnia" },
+  "las:maliny": { name: "Maliny leśne", sell: 5, place: "kwiaciarnia" },
+  "las:orzechy": { name: "Orzechy laskowe", sell: 4, place: "kwiaciarnia" },
+  "las:jezyny": { name: "Jeżyny", sell: 4, place: "kwiaciarnia" },
+  "las:roza": { name: "Owoce dzikiej róży", sell: 4, place: "kwiaciarnia" },
+  "las:jemiola": { name: "Gałązka jemioły", sell: 7, place: "kwiaciarnia" },
 });
 export const MINE_KINDS = Object.freeze(["ruda", "krysztal", "grzyb", "pylek", "las", "ziele", "zamek"]);
 

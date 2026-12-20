@@ -106,6 +106,24 @@ import { visitorOn, visitsFor } from "./sim/visitors.js";
 import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
 import { mealEffectsText } from "./data/recipes.js";
 import { FARM } from "./data/maps.js";
+import { FOREST_SCENE } from "./data/forest-map.js";
+import { gladeById } from "./data/forest.js";
+import { FRIENDS } from "./data/friends.js";
+import {
+  feedBoars,
+  forestMorning,
+  forestOf,
+  forestOpen,
+  gladeOpen,
+  hitPile,
+  nextGlade,
+  openForest,
+  pickSpot,
+  pickTruffle,
+  searchBush,
+  shooImp,
+} from "./sim/forest.js";
+import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN, laundryBuilding } from "./data/town.js";
 import { plantById } from "./data/plants.js";
@@ -412,6 +430,14 @@ function syncAmbience(now) {
     play("gruchanie", { volume: 0.35 });
     nextCoo = now + 5 + Math.random() * 6;
   }
+  // Las za farmą: dzwoneczek zabłąkanej kózki (L4) i cichy dzwonek Chochlika-Telefonu (L3).
+  if (scene.kind === "las" && now >= nextCoo) {
+    const lost = state.las?.lostGoat?.day === state.day;
+    const phone = (state.las?.imps || []).some((imp) => imp.kind === "telefon");
+    if (lost) play("dzwonek", { volume: 0.2, pitch: 1.7 });
+    else if (phone) play("dzwonek", { volume: 0.12, pitch: 2.2 });
+    nextCoo = now + 6 + Math.random() * 6;
+  }
 }
 
 // Nagłówek wydarzenia kopalni (wygrana z bossem, kózka bezpieczna / uciekła, skrzynia-zagadka) — priorytet 1: pierwszy
@@ -501,7 +527,12 @@ function enterScene(kind) {
     toast(laundrySoonText(state));
     return;
   }
-  scene = kind === "miasto" ? TOWN : sceneFor(kind, state);
+  // Las za farmą (Analiza 13, L2) — dopiero po liście Wujka Romana (3. dzień gry).
+  if (kind === "las" && !forestOpen(state)) {
+    toast(FOREST_SOON);
+    return;
+  }
+  scene = kind === "miasto" ? TOWN : kind === "las" ? FOREST_SCENE : sceneFor(kind, state);
   owl.warp(scene.entry.x, scene.entry.y);
   target = null;
   drag = null;
@@ -570,6 +601,188 @@ function leaveScene() {
   fade();
   refresh();
   syncMusic();
+}
+
+// ---------- Las za farmą (Analiza 13, etapy L2–L4) ----------
+
+const FOREST_SOON = "Za bramą jest Las i stara kopalnia Wujka Romana — Wujek Roman napisze, kiedy można tam wejść.";
+
+/**
+ * Brama w płocie farmy: wyprawa w toku — od razu na jej poziom (na skróty); Las otwarty — Las za farmą (Sówka staje
+ * nad furtką); przed listem Wujka o Lesie — kopalnia jak dotąd, a gdy i ona zamknięta — komunikat.
+ */
+function openGate() {
+  if (mineOf(state).run && mineOpen(state)) {
+    enterMine();
+    return;
+  }
+  if (!forestOpen(state)) {
+    if (mineOpen(state)) enterMine();
+    else toast(FOREST_SOON);
+    return;
+  }
+  play("dzwonek", { volume: 0.3, pitch: 0.9 });
+  enterScene("las");
+}
+
+/** Furtka „Na farmę” w Lesie: Sówka staje przed bramą w płocie farmy. */
+function leaveForest() {
+  scene = FARM;
+  const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
+  owl.warp(stand.x, stand.y);
+  sceneChanged();
+}
+
+/** Stuknięcie kafelka Lasu (po szkodnikach): runo, trufla, polana za mgiełką, stos maili albo obiekt. */
+function woodsAct(x, y) {
+  const found = forageAt(scene, state, x, y);
+  if (found) {
+    pickWoods(found, { x, y });
+    return;
+  }
+  const truffle = truffleTile(scene, state);
+  if (truffle && truffle.x === x && truffle.y === y) {
+    const result = pickTruffle(state);
+    if (result.ok) {
+      actionsToday += 1;
+      play("krysztal", { volume: 0.5, pitch: 0.8 });
+      renderer.burst("harvest", x, y);
+      joy();
+      toast("Trufla! Dziki zostawiły ją w podzięce za żołędzie.");
+    } else if (result.reason === "pelny") showBagAlert();
+    else toast(reasonText(result.reason));
+    refresh();
+    return;
+  }
+  const spot = spotAt(scene, state, x, y);
+  if (spot?.kind === "closed") {
+    const name = gladeById(spot.glade)?.name || "Polana";
+    toast(
+      settings().cozy
+        ? `${name} jest za mgiełką. W Trybie Przytulnym polany otwierają się same — jedna co rano.`
+        : `${name} jest za mgiełką. Przegoń chochliki spod stosu maili na ścieżce i huknij w stos — polana wróci.`,
+    );
+  } else if (spot?.kind === "pile") pileAct(spot.glade, { x, y });
+  else if (spot?.kind === "object") useObject(spot.object);
+}
+
+/** Zebranie runa z kafelka (stuknięcie albo przeciągnięcie palcem): do plecaka; pełny — rzecz zostaje. */
+function pickWoods(found, tile) {
+  const result = pickSpot(state, found.glade, found.slot);
+  if (!result.ok) {
+    if (result.reason === "pelny") showBagAlert();
+    else toast(reasonText(result.reason));
+    play("klik", { pitch: 0.7, volume: 0.3 });
+    return;
+  }
+  actionsToday += 1;
+  play("lisc", { volume: 0.5, pitch: 1.3 });
+  renderer.burst("harvest", tile.x, tile.y);
+  toast(`Runo: +1 ${itemInfo(result.key).name}`);
+  refresh();
+}
+
+/**
+ * Stos zaległych maili na ścieżce do polany `glade`: pilnowany — „najpierw przegoń chochliki”; potem 3 huknięcia
+ * (kartki fruwają jak liście) i polana jest odzyskana na zawsze. Stos, przy którym nie ma jeszcze chochlików —
+ * komunikat, kiedy przyjdą (Tryb Przytulny — polany otwierają się same).
+ */
+function pileAct(glade, tile) {
+  const name = gladeById(glade)?.name || "Polana";
+  if (state.las?.pile?.glade !== glade) {
+    toast(
+      settings().cozy
+        ? `Za stosem maili jest ${name}. W Trybie Przytulnym polany otwierają się same — jedna co rano.`
+        : nextGlade(state)?.id === glade
+          ? `Stos zaległych maili zastawia ścieżkę: ${name}. Rano zbiorą się przy nim chochliki — przegoń je i huknij w stos.`
+          : `Za stosem maili jest ${name} — najpierw odzyskaj polanę bliżej bramy.`,
+    );
+    return;
+  }
+  const result = hitPile(state);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    play("klik", { pitch: 0.7, volume: 0.3 });
+    return;
+  }
+  actionsToday += 1;
+  play("hu-hu", { volume: 0.7, pitch: 0.9 });
+  setTimeout(() => play("lisc", { volume: 0.6, pitch: 0.8 }), 200);
+  renderer.burst("kartki", tile.x, tile.y);
+  joy();
+  if (result.opened) {
+    play("rekord", { volume: 0.4 });
+    toast(`Kartki rozfrunęły się jak liście! ${name} znowu jest Twoja — leży tam świeże runo.`);
+  } else {
+    const left = result.need - result.hits;
+    toast(
+      `„Hu-hu!” — kartki fruwają jak liście. Jeszcze ${left} ${plural(left, ["huknięcie", "huknięcia", "huknięć"])}.`,
+    );
+  }
+  refresh();
+}
+
+/** „Hu-hu!” na chochlika Pracu Pracu: ucieka z dymkiem (z ulepszonym hu-hu — także te dookoła), runo jest wolne. */
+function shooImpAt(imp, tile) {
+  const before = (state.las?.imps || []).map((one) => ({ one, at: impTile(scene, state, one) }));
+  const result = shooImp(state, imp.id, { near: impsNear(scene, state) });
+  if (!result.ok) return;
+  actionsToday += 1;
+  play("hu-hu", { volume: 0.7 });
+  joy();
+  renderer.burst("shoo", tile.x, tile.y);
+  for (const { one, at } of before)
+    if (at && result.imps.includes(one))
+      escapes.push({
+        kind: "imp",
+        imp: one.kind,
+        x: at.x + 0.5,
+        y: at.y + 0.9,
+        dir: at.x < scene.w / 2 ? -1 : 1,
+        t: 0,
+        duration: 1,
+      });
+  const more = result.imps.length > 1 ? ` Uciekło ${result.imps.length} chochlików!` : "";
+  toast(`„${result.line}” — „${result.flees}”${more}`);
+  refresh();
+}
+
+/** Krzak w Lesie (L4): zabłąkana kózka — „Meee!” przy właściwym, inaczej szyszki i liście. */
+function bushAct(object) {
+  const result = searchBush(state, object.glade, object.bush);
+  play("lisc", { volume: 0.45, pitch: 1.1 });
+  if (!result.ok || !result.found) {
+    toast(
+      result.ok
+        ? "Szur, szur… Tu tylko szyszki i liście. Dzwoneczek słychać gdzie indziej!"
+        : reasonText(result.reason),
+    );
+    return;
+  }
+  actionsToday += 1;
+  setTimeout(() => play("koza-meee", { volume: 0.5, pitch: 1.3 }), 150);
+  renderer.burst("petals", object.x, object.y - 0.3);
+  joy();
+  const name = FRIENDS[result.goat]?.short || "Kózka";
+  const gift = result.gift ? ` Na pożegnanie: ${result.gift.count} × ${itemInfo(result.gift.key).name}.` : "";
+  toast(`„Meee!” — kózka ${name} się znalazła i wraca do Klementyny. +2 płatki przyjaźni z obiema!${gift}`);
+}
+
+/** Korytko w Dziczym zakątku (L4): 3 żołędzie, raz dziennie — tej nocy dziki nie przyjdą na farmę, rano może trufla. */
+function troughAct(object) {
+  const result = feedBoars(state);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    play("klik", { pitch: 0.7, volume: 0.3 });
+    return;
+  }
+  actionsToday += 1;
+  play("zbior", { volume: 0.4, pitch: 0.9 });
+  setTimeout(() => play("chrumkanie", { volume: 0.4 }), 300);
+  renderer.burst("sow", object.x, object.y);
+  toast(
+    `Do korytka: ${result.acorns} żołędzie. Dziki zjedzą je w nocy — dziś nie przyjdą ryć na farmie, a rano może coś zostawią…`,
+  );
 }
 
 /** Krótkie ściemnienie przy zmianie sceny (0,3 s; bez animacji przy ograniczonym ruchu). */
@@ -754,8 +967,12 @@ function feedback(result, tile) {
   if (result.premium?.usedUp) toast("Narzędzie za Wypluffki się zużyło — wraca Twoje własne.");
 }
 
-// „Hu-hu!” na gołębia albo dziki: przepędzenie, animacja ucieczki, łup (piórko, trufla).
+// „Hu-hu!” na gołębia albo dziki: przepędzenie, animacja ucieczki, łup (piórko, trufla); w Lesie — na chochlika.
 function shooAt(pest, tile) {
+  if (pest.kind === "imp") {
+    shooImpAt(pest.imp, tile);
+    return;
+  }
   // Kafelki zwierzaków przed „Hu-hu!” (potem znikają ze stanu) — do animacji ucieczki.
   const pigeonsBefore = state.pests.pigeons.map((pigeon) => pigeonTile(FARM, state, pigeon)).filter(Boolean);
   const family = boarTiles(FARM, state);
@@ -897,6 +1114,11 @@ function actAt(x, y) {
     shooAt(pest, { x, y });
     return;
   }
+  // Las za farmą (Analiza 13, L2–L4): runo, trufla, stos maili, polana za mgiełką i obiekty Lasu.
+  if (scene.kind === "las") {
+    woodsAct(x, y);
+    return;
+  }
   // Pralnia (PR4): porwana przez wiatr skarpetka na podwórku — Sówka ją łapie, wraca do kosza.
   if (scene.kind === "pralnia" && sockAt(state, x, y)) {
     const caught = catchSock(state);
@@ -934,8 +1156,8 @@ function actAt(x, y) {
   } else if (spot.kind === "object") useObject(spot.object);
   // Przyjaciel na ulicy Sowiogrodu (etap 3, P2) albo gość na farmie (P4b) — rozmowa.
   else if (spot.kind === "npc") friendSheets.talkTo(spot.id);
-  // Brama do Lasu prowadzi do kopalni (Analiza 9, etap K3; od 2026-12-03 w normalnej grze — decyzja właściciela).
-  else if (spot.kind === "gate") enterMine();
+  // Brama do Lasu: od listu Wujka (Analiza 13, L2) — Las za farmą, wcześniej kopalnia (Analiza 9, etap K3).
+  else if (spot.kind === "gate") openGate();
 }
 
 // Stuknięcie obiektu sceny: studnia i beczka, drogowskazy, tablice, skrzynia, kompostownik, kuchenka, wyjście, łóżko,
@@ -1031,6 +1253,21 @@ function useObject(object) {
         `Mee! Dziś rano zebrałam plony z ${picked.beds} ${picked.beds === 1 ? "grządki" : "grządek"} — leżą w skrzyni w domu.`,
       );
     else toast("Mee! Jutro rano zbiorę dojrzałe plony z pola i zaniosę je do skrzyni w domu.");
+  } else if (object.kind === "mineEntrance") {
+    // Las za farmą (Analiza 13, L2): wejście do starej kopalni na Polanie przy bramie — Przedsionek albo wyprawa.
+    enterMine();
+  } else if (object.kind === "farmGate") {
+    play("dzwonek", { volume: 0.3, pitch: 0.8 });
+    leaveForest();
+  } else if (object.kind === "bush") {
+    bushAct(object);
+  } else if (object.kind === "den") {
+    // Dziczy zakątek (L4): rodzinka dzików śpi pod korzeniami starego dębu.
+    play("chrumkanie", { volume: 0.4, pitch: 1.2 });
+    renderer.burst("pet", object.x + 1.3, object.y + 1.1);
+    toast("„Chrrr…” — rodzinka dzików śpi pod korzeniami starego dębu. Warchlak uśmiecha się przez sen.");
+  } else if (object.kind === "boarTrough") {
+    troughAct(object);
   } else if (object.kind === "composter") {
     const result = collectCompost(state);
     toast(
@@ -1124,6 +1361,12 @@ function dragStep(tile) {
   const pest = pestAt(scene, state, tile.x, tile.y);
   if (pest) {
     shooAt(pest, tile);
+    return;
+  }
+  // Las za farmą: przeciągnięcie palcem po ściółce zbiera runo po drodze.
+  if (scene.kind === "las") {
+    const found = forageAt(scene, state, tile.x, tile.y);
+    if (found) pickWoods(found, tile);
     return;
   }
   const spot = spotAt(scene, state, tile.x, tile.y);
@@ -1660,15 +1903,25 @@ function rebuildLevel() {
   markDirty();
 }
 
-/** Z kopalni na farmę: Sówka staje przed bramą do Lasu. */
+/**
+ * Z kopalni na powierzchnię: Las otwarty (Analiza 13, L2) — Sówka staje przy wejściu do kopalni na Polanie przy
+ * bramie (bliżej niż farma), wcześniej — przed bramą w płocie farmy.
+ */
 function leaveMine() {
   fight = null;
   ride = null;
   helperPos = null;
   mineEventBox.hidden = true;
-  scene = FARM;
-  const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
-  owl.warp(stand.x, stand.y);
+  if (forestOpen(state)) {
+    scene = FOREST_SCENE;
+    const entrance = scene.objects.find((object) => object.kind === "mineEntrance");
+    const stand = standTile(scene, state, entrance.x, entrance.y + entrance.h - 1);
+    owl.warp(stand.x, stand.y);
+  } else {
+    scene = FARM;
+    const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
+    owl.warp(stand.x, stand.y);
+  }
   sceneChanged();
 }
 
@@ -2340,7 +2593,7 @@ function refreshMineHud() {
   mineLootNode.setAttribute("aria-label", `Łupy z wyprawy: ${count}`);
   hintNode.textContent =
     scene.kind === "przedsionek"
-      ? "Stuknij Skrzynię górniczą albo drogowskaz — miejsce, klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — na farmę."
+      ? `Stuknij Skrzynię górniczą albo drogowskaz — miejsce, klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — ${forestOpen(state) ? "do Lasu" : "na farmę"}.`
       : inForest()
         ? "Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak, pniak — kilof. Drabina w dół — dalej."
         : inGrotto()
@@ -2781,6 +3034,13 @@ function ambient() {
   if (scene.kind === "pralnia") return laundryAnimated(state);
   if (indoors()) return readyCount(state) > 0;
   if (scene.kind === "miasto") return weatherLayer.animated(state.weather.today, reducedMotion());
+  // Las za farmą: chochliki kołyszą się i gadają, dziki oddychają przez sen, krzak z kózką się trzęsie.
+  if (scene.kind === "las")
+    return (
+      Boolean(state.las?.imps?.length || state.las?.lostGoat || state.las?.truffles) ||
+      gladeOpen(state, "zakatek") ||
+      weatherLayer.animated(state.weather.today, reducedMotion())
+    );
   return (
     state.pests.pigeons.length > 0 ||
     Boolean(state.pests.boars) ||
@@ -2998,6 +3258,27 @@ window.SowiaFarma = Object.freeze({
     markDirty();
   },
   tap: (x, y) => tapTile(x, y),
+  /** Las za farmą (Analiza 13, L2–L4): kafelki dzisiejszego runa, chochlików i trufli (testy na telefonach). */
+  woods: () => ({
+    spots: (state.las?.spots || []).map((spot) => ({
+      ...spot,
+      tile: forageTileOf(FOREST_SCENE, spot.glade, spot.slot),
+    })),
+    imps: (state.las?.imps || []).map((imp) => ({ ...imp, tile: impTile(FOREST_SCENE, state, imp) })),
+    truffle: truffleTile(FOREST_SCENE, state),
+  }),
+  /** Poranek w Lesie bez snu (testy): otwarcie Lasu, gdy zamknięty, i runo, chochliki, stos maili na dziś. */
+  forestMorning({ cozy = false } = {}) {
+    openForest(state);
+    const events = forestMorning(state, { cozy });
+    refresh();
+    return events;
+  },
+  /** Dopisanie pól `state.las` (testy: odzyskane polany, chochliki, kózka, trufla) i odświeżenie. */
+  setForest(fields) {
+    state.las = { ...forestOf(state), ...JSON.parse(JSON.stringify(fields)) };
+    refresh();
+  },
   /** Przyjaźnie (etap 3, P2): kto stoi dziś na ulicy, rozmowa, księga „Przyjaciele”. */
   streetPeople: () => streetPeople(state),
   talkTo: (id) => Boolean(friendSheets.talkTo(id)),
