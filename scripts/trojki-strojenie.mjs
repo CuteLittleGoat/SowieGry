@@ -21,6 +21,7 @@ const MIN_MOVES = 8;
 const THREE_OLD = 0.85;
 const THREE_NEW = 0.75;
 const FIRST_NEW = 46;
+// Kwantyl posortowanej listy i zaokrąglenie progu do pełnej setki (co najmniej 100).
 const quantile = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))];
 const round100 = (value) => Math.max(100, Math.round(value / 100) * 100);
 

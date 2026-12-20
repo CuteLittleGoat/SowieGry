@@ -17,6 +17,7 @@
 // ostrość płótna i poziom automatu płynności na końcu pomiaru.
 const { chromium } = require("@playwright/test");
 
+// Wartość opcji `--nazwa wartość` z wiersza poleceń (brak — `fallback`).
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);
   return index > 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
@@ -138,6 +139,7 @@ const SCENARIOS = {
   menu: { url: "/?cloud=memory", runs: [{ name: "Menu (zakładka Gry)" }] },
 };
 
+// Percentyl `p` (0–100) z listy czasów klatek.
 const percentile = (list, p) => {
   if (!list.length) return 0;
   const sorted = [...list].sort((a, b) => a - b);
@@ -321,6 +323,7 @@ function startActions({ actions, hook }) {
   };
 }
 
+// Pomiar jednej gry przy spowolnieniu CPU `cpu`: czasy klatek i metryki przeglądarki.
 async function measureGame(browser, key, cpu) {
   const scenario = SCENARIOS[key];
   const rows = [];

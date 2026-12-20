@@ -20,6 +20,7 @@ const FETCH_LIMIT = 200;
 // Wpis z ostatnich 30 dni (wpis bez czasu — zapisany przed chwilą, czas z serwera jeszcze nie wrócił — też).
 export const isRecent = (at, now = Date.now()) => !at || now - Number(at) <= RECENT_MS;
 
+// Pomocniki: element strony, liczby po polsku, znak zmiany (+ / −), czas wpisu, bezpieczny HTML.
 const $ = (selector) => document.querySelector(selector);
 const number = new Intl.NumberFormat("pl-PL");
 const formatNumber = (value) => number.format(Math.max(0, Math.floor(Number(value) || 0)));
@@ -63,6 +64,7 @@ const STATUS_TEXT = Object.freeze({
   haslo: "",
 });
 
+// Nazwa pakietu doładowania i rzeczy z Butiku (nieznane — identyfikator).
 const packageLabel = (id) => packageById(id)?.label || id || "—";
 const itemLabel = (id) => itemById(id)?.label || id;
 
@@ -70,6 +72,7 @@ const state = { wallet: null, known: false, requests: [], history: [], confirm: 
 
 // --- ekran hasła admina ---------------------------------------------------------------------------
 
+// Ekran hasła admina: pokaż / ukryj hasło, odblokowanie (`bank.unlockAdmin`) i przejście do panelu.
 function showGate() {
   $("[data-admin-gate]").hidden = false;
   $("[data-admin-panel]").hidden = true;
@@ -99,6 +102,7 @@ function showGate() {
 
 // --- panel ------------------------------------------------------------------------------------------
 
+// Komunikat nad panelem (ok / błąd; pusty — ukryty).
 function message(text, kind = "ok") {
   const node = $("[data-admin-message]");
   node.textContent = text;
@@ -106,15 +110,18 @@ function message(text, kind = "ok") {
   node.hidden = !text;
 }
 
+// Powód porażki operacji po polsku.
 function reasonText(result) {
   return REASONS[result?.reason] || REASONS.blad;
 }
 
+// Stan połączenia z chmurą w nagłówku panelu.
 function renderStatus(status) {
   $("[data-admin-status]").textContent = STATUS_TEXT[status] ?? status;
   $("[data-admin-status]").dataset.status = status;
 }
 
+// Portfel gracza: saldo, doładowano / wydano, VIP, zapasy i ostatnie zakupy (albo przycisk „Załóż portfel”).
 function renderWallet() {
   const wallet = state.wallet;
   $("[data-admin-unknown]").hidden = state.known;
@@ -155,6 +162,8 @@ function renderWallet() {
   }
 }
 
+// Prośby o doładowanie z ostatnich 30 dni: czekające (Zatwierdź / Inna kwota / Odrzuć) i załatwione; licznik w tytule
+// karty.
 function renderRequests() {
   const recent = state.requests.filter((request) => isRecent(request.at));
   const waiting = recent.filter((request) => request.status === "czeka");
@@ -189,6 +198,7 @@ function renderRequests() {
     : `<li class="admin-empty">Jeszcze nic.</li>`;
 }
 
+// Historia portfela z ostatnich 30 dni: zmiana, rodzaj, kod, notka i saldo po.
 function renderHistory() {
   const recent = state.history.filter((entry) => isRecent(entry.at));
   $("[data-admin-history]").innerHTML = recent.length
@@ -207,6 +217,7 @@ function renderHistory() {
     : `<li class="admin-empty">W ostatnich ${RECENT_DAYS} dniach nic się nie działo.</li>`;
 }
 
+// Pobiera prośby i historię z banku i rysuje obie listy.
 async function refreshLists() {
   const [requests, history] = await Promise.all([bank.requests(FETCH_LIMIT), bank.history(FETCH_LIMIT)]);
   state.requests = requests;
@@ -217,6 +228,7 @@ async function refreshLists() {
 
 // --- potwierdzenie (z opcjonalnymi polami kwoty i notki) ---------------------------------------------
 
+// Okno potwierdzenia z opcjonalnymi polami kwoty i notki; `run` dostaje wpisane wartości.
 function askConfirm({ text, confirmLabel, amount = null, note = null, danger = false, run }) {
   state.confirm = { run, amount, note };
   const box = $("[data-admin-confirm]");
@@ -232,6 +244,7 @@ function askConfirm({ text, confirmLabel, amount = null, note = null, danger = f
   box.querySelector("input, [data-action='confirm-yes']")?.focus();
 }
 
+// Zamyka okno potwierdzenia; `runConfirm` — wykonuje operację, pokazuje wynik i odświeża listy.
 function closeConfirm() {
   state.confirm = null;
   const box = $("[data-admin-confirm]");
@@ -257,9 +270,12 @@ async function runConfirm() {
 
 // --- akcje ------------------------------------------------------------------------------------------------
 
+// Kwota i notka z pól ręcznego doładowania / korekty.
 const manualAmount = () => Math.floor(Number($("[data-manual-amount]").value));
 const manualNote = () => $("[data-manual-note]").value.trim();
 
+// Akcje przycisków `data-action`: wyloguj, odśwież, załóż portfel, doładuj, korekta, zatwierdź / odrzuć prośbę, zwrot
+// zakupu, ogłoszenie.
 const actions = {
   logout() {
     bank.lockAdmin();
@@ -387,6 +403,7 @@ const actions = {
   "confirm-no": closeConfirm,
 };
 
+// Jedno nasłuchiwanie kliknięć: szybkie kwoty (`data-amount`) i akcje (`data-action`).
 function bindActions() {
   document.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-amount]");
@@ -403,6 +420,7 @@ function bindActions() {
 
 let started = false;
 
+// Panel po odblokowaniu (raz): akcje, stan chmury, nasłuchiwanie portfela.
 async function showPanel() {
   $("[data-admin-gate]").hidden = true;
   $("[data-admin-panel]").hidden = false;

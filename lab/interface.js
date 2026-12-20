@@ -16,6 +16,7 @@ const DEMO_TASKS = [
   { id: "demo-zloty", label: "Złap 2 złote liście", target: 2 },
 ];
 
+// Dział „Interfejs”: mały bieg z sową — HUD, liście, życia, tarcza, komunikaty, okno, pauza i ekran wyników.
 export function createInterfaceDemo({ root, loop, atlas, soundReady }) {
   const stage = root.querySelector("[data-ui-stage]");
   const canvas = stage.querySelector("canvas");
@@ -57,6 +58,7 @@ export function createInterfaceDemo({ root, loop, atlas, soundReady }) {
     audio?.play(name, options);
   }
 
+  // Nowy bieg (wynik, liście, życia od zera); `endRun` — koniec i ekran wyników z komunikatami.
   function startRun() {
     results.hide();
     Object.assign(state, { score: 0, leaves: 0, golden: 0, lives: MAX_LIVES, running: true, shield: 0 });
@@ -101,6 +103,7 @@ export function createInterfaceDemo({ root, loop, atlas, soundReady }) {
     });
   }
 
+  // Zebrany liść: punkty (zielony 10, złoty 50 i 5 liści, tęczowy 100), dźwięk, licznik w HUD i komunikat.
   function addLeaf(kind) {
     if (!state.running) return;
     const points = { zielony: 10, zloty: 50, teczowy: 100 }[kind];

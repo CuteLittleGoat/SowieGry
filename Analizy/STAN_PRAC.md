@@ -1720,7 +1720,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ✅ 2026-12-20 |
 | A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ✅ 2026-12-20 |
 | A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ✅ 2026-12-20 |
-| A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ⏳            |
+| A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ✅ 2026-12-20 |
 | A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ⏳            |
 | A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ⏳            |
 | A1p   | główny `docs/`, test pilnujący komentarza na początku pliku, raport końcowy, A1 → ✅ w `UWAGI_WLASCICIELA.md`                                                                                                                             | ⏳            |
@@ -1852,6 +1852,14 @@ Wyniki części:
   `clock` i zmienna `gestures` w `main.js` (gesty działają jak dotąd), import `shopOpen` w `ui/sheets.js`. README:
   „Jak grać” i Rekordy są w dawnym menu (przycisk **Więcej** w Dziupli). W kodzie Farmy nie ma emoji — gwiazdki
   jakości ★, ✓ i ✦ ✧ to znaki pisma.
+- **A1m (2026-12-20):** `Admin/`, `lab/` i `scripts/` (21 plików). Dopisane ok. 65 komentarzy: panel Sowiego Banku
+  (logowanie, portfel, prośby, historia, okno potwierdzenia, akcje przycisków), działy Laboratorium (Postacie,
+  Interfejs, Gesty, Dźwięk, Informacje), kopia Firestore, pomiar wydajności, symulacje Farmy i strojenie Trójek oraz
+  pomocniki generatora dźwięków (filtry, perkusja, zapis MP3). Komentarz na początku `lab/index.html`
+  i `scripts/check-syntax.sh`. Martwy kod: nieużywana funkcja `darkness` w `scripts/farma-kopalnia-grafiki.cjs`
+  (ciemne poziomy rysują własny gradient — obrazek pomocniczy bez zmian). Dokumentacja: w głównym
+  `docs/Documentation.md` pełny opis funkcji `scripts/kopia-firestore.mjs` (wcześniej tylko ogólnie) i wzmianki
+  o nowych komentarzach. Bez nieużywanych zmiennych i eksportów (`isRecent` i `canonical` — opisane, używane w pliku).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 

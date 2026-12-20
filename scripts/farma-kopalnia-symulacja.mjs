@@ -31,6 +31,7 @@ const withTree = process.argv[4] === "drzewko";
 const mealArg = /^danie(?::(\w+))?$/.exec(process.argv[4] || "");
 const meal = mealArg ? dishKey(mealArg[1] || "zupaDyniowa", 3) : null;
 if (mealArg && !recipeById(mealArg[1] || "zupaDyniowa")) throw new Error(`nie ma przepisu ${mealArg[1]}`);
+// Mediana listy (pusta — 0).
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 
 /** Całe Sowie Drzewko: wszystkie przyjaźnie na 10 kwiatków (85 listków) i wszystkie pąki (62 listki). */

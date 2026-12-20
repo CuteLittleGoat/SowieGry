@@ -35,6 +35,7 @@ const AMIC_LABELS = {
   sterowiec: "Sterowiec",
 };
 
+// Nazwa dodatku z rejestru SowiePlatform.
 function cosmeticLabel(key) {
   return window.SowiePlatform?.COSMETICS?.[key]?.label || key;
 }
@@ -75,6 +76,7 @@ function owlItem(action, label, state) {
   };
 }
 
+// Kafelek Sówki z dodatkiem z Garderoby (animator jak w grach).
 function wardrobeItem(key) {
   const animator = createOwlAnimator();
   return {
@@ -86,6 +88,7 @@ function wardrobeItem(key) {
   };
 }
 
+// Kafelek kózki (podskakuje, każda w innej fazie).
 function goatItem(kind, index) {
   let time = index * 0.23;
   let height = 0;
@@ -105,6 +108,7 @@ function goatItem(kind, index) {
   };
 }
 
+// Kafelek dowolnej grafiki z atlasu (opcjonalny ruch `motion(time)`).
 function spriteItem(name, label, { w, h, x, y, motion } = {}) {
   const sprite = SPRITES[name];
   let time = Math.random() * 3;
@@ -125,8 +129,10 @@ function spriteItem(name, label, { w, h, x, y, motion } = {}) {
   };
 }
 
+// Dzwonienie telefonów i budzika w podglądzie: 0,9 s drgania, 0,9 s ciszy.
 const ring = (time) => (Math.floor(time / 0.9) % 2 === 0 ? Math.sin(time * 90) * 0.03 : 0);
 
+// Działy podglądu: Sówka, Garderoba, kózki, humbak, rodziny Pracu Pracu i Amic, liście monstery i życia.
 function sections(state) {
   return [
     {
@@ -237,6 +243,8 @@ function layoutItems(items, width) {
   return { positions, height: y + rowHeight };
 }
 
+// Dział „Postacie”: atlas, układ kafelków w sekcjach, rysowanie i wybór dodatku (`resize`, `update`, `render`,
+// `setCosmetic`).
 export function createCharactersPanel({ root, getDpr = () => Math.min(2, window.devicePixelRatio || 1) }) {
   const state = { cosmetic: "none" };
   const atlas = createAtlas({ catalog: SPRITES, baseUrl: SVG_BASE });

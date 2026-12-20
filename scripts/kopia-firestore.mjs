@@ -52,6 +52,7 @@ const rank = (path) =>
         : path.includes("historia")
           ? 3
           : 2;
+// Ścieżki w kolejności zapisu (rodzic przed dziećmi), w grupie alfabetycznie.
 export const sortPaths = (paths) => [...paths].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
 // JSON z kluczami w stałej kolejności — suma kontrolna i porównania niezależne od kolejności pól z serwera.
@@ -67,6 +68,7 @@ export function canonical(value) {
   return value;
 }
 
+// Suma SHA-256 pól wszystkich dokumentów (w stałej kolejności kluczy).
 export const checksum = (documents) =>
   createHash("sha256")
     .update(JSON.stringify(canonical(Object.fromEntries(Object.entries(documents).map(([p, d]) => [p, d.fields])))))
@@ -74,6 +76,7 @@ export const checksum = (documents) =>
 
 // ---------- REST ----------
 
+// Klient REST Firestore projektu (klucz aplikacji albo emulator, opcjonalnie jako właściciel emulatora).
 export function createClient({ project, key = "", emulator = null, owner = false, fetchImpl = globalThis.fetch }) {
   if (!project) throw new Error("Brak --projekt");
   const root = emulator ? `http://${emulator}` : "https://firestore.googleapis.com";
@@ -159,6 +162,7 @@ export async function readAll(client) {
   return documents;
 }
 
+// Liczby do raportu: dokumenty, meta, profil, gry, historia każdej gry, portfel i jego wpisy.
 export function summarize(documents) {
   const paths = Object.keys(documents);
   const history = {};
@@ -183,6 +187,7 @@ export function summarize(documents) {
   };
 }
 
+// Kopia: format, wersja, data, projekt źródłowy, liczby, suma kontrolna i dokumenty (posortowane).
 export async function exportBackup(client, { now = () => new Date() } = {}) {
   const documents = await readAll(client);
   return {
@@ -196,6 +201,7 @@ export async function exportBackup(client, { now = () => new Date() } = {}) {
   };
 }
 
+// Sprawdzenie kopii przed importem (format, wersja, suma kontrolna, profil) → lista problemów.
 export function validateBackup(backup) {
   const problems = [];
   if (!backup || backup.format !== FORMAT) problems.push("to nie jest kopia SowieGry (pole format)");
@@ -227,6 +233,7 @@ export function planImport(backup, existing) {
   return { create, skipped, outside };
 }
 
+// Zapisy „utwórz, jeśli nie istnieje” dla podanych ścieżek (istniejących nie nadpisze).
 export function createWrites(client, backup, paths) {
   return paths.map((path) => ({
     update: { name: client.name(path), fields: backup.dokumenty[path].fields },
@@ -247,6 +254,7 @@ export function compareDocuments(expected, actual) {
   return { missing, different, extra, same: missing.length === 0 && different.length === 0 };
 }
 
+// Import: sprawdzenie kopii, plan i zapis brakujących dokumentów paczkami po 200 (`--proba` — bez zapisu).
 export async function importBackup(client, backup, { dryRun = false, log = () => {} } = {}) {
   const problems = validateBackup(backup);
   if (problems.length) throw new Error(`Kopia odrzucona: ${problems.join("; ")}`);
@@ -268,6 +276,7 @@ export async function importBackup(client, backup, { dryRun = false, log = () =>
 
 // ---------- Wiersz poleceń ----------
 
+// Argumenty wiersza poleceń: polecenie, `--proba` i `--wlasciciel` bez wartości, reszta z wartością.
 function options(argv) {
   const result = { _: [] };
   for (let index = 0; index < argv.length; index += 1) {
@@ -279,6 +288,7 @@ function options(argv) {
   return result;
 }
 
+// Polecenia: eksport, import, porownaj, kopiuj.
 async function main(argv) {
   const args = options(argv);
   const command = args._[0];

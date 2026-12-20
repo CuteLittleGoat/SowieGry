@@ -21,6 +21,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
 };
 
+// Rysuje obrazek pomocniczy grafik kopalni (PNG) w przeglądarce Playwright.
 async function main() {
   const executablePath = process.env.SOWIE_CHROMIUM || undefined;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
@@ -123,13 +124,6 @@ async function drawSheet() {
     outfits.drawOutfit(c, x, y, { cls, layer: "behind", loadout, size, state, flipX });
     drawOwl(c, atlas, x, y, { size, state, flipX });
     outfits.drawOutfit(c, x, y, { cls, layer: "front", loadout, size, state, flipX });
-  }
-  function darkness(cx, cy, radius, w, h) {
-    const gradient = c.createRadialGradient(cx, cy, radius * 0.55, cx, cy, radius * 1.7);
-    gradient.addColorStop(0, "rgba(20, 14, 28, 0)");
-    gradient.addColorStop(1, "rgba(20, 14, 28, 0.62)");
-    c.fillStyle = gradient;
-    c.fillRect(0, 0, w, h);
   }
   /** Poziom z generatora: jaskinia, kamienie, drabiny, skrzynki, grzyby, ćmy i Sówka na starcie. */
   function paintLevel(level, { cls = "wojowniczka", loadout = {}, time = 0, warn = -1, dark = false } = {}) {

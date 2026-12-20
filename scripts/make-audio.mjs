@@ -13,6 +13,7 @@ const ONSET_THRESHOLD = 0.02;
 
 // ---------- narzędzia ----------
 
+// Powtarzalny generator liczb losowych (mulberry32) — ten sam wynik przy każdym uruchomieniu.
 function mulberry32(seed) {
   let state = seed >>> 0;
   return () => {
@@ -25,6 +26,7 @@ function mulberry32(seed) {
 }
 let random = mulberry32(2026);
 
+// Liczba próbek dla czasu w sekundach (co najmniej 1); `buffer` — pusty bufor tej długości.
 const samples = (seconds) => Math.max(1, Math.round(seconds * SR));
 const buffer = (seconds) => new Float32Array(samples(seconds));
 const NOTE_INDEX = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
@@ -135,6 +137,7 @@ function bandpass(data, center, q = 4) {
   return result;
 }
 
+// Filtr górnoprzepustowy pierwszego rzędu (`cutoff` w Hz) — nowy bufor.
 function highpass(data, cutoff) {
   const alpha = Math.exp((-TAU * cutoff) / SR);
   const result = new Float32Array(data.length);
@@ -148,6 +151,7 @@ function highpass(data, cutoff) {
   return result;
 }
 
+// Domiksowanie `source` do `target` od czasu `offset` (s) z głośnością `gain` (bez wychodzenia poza bufor).
 function add(target, source, offset = 0, gain = 1) {
   const first = samples(offset);
   for (let index = 0; index < source.length && first + index < target.length; index += 1) {
@@ -207,6 +211,7 @@ function reverb(data, { size = 1, mix = 0.18 } = {}) {
   return result;
 }
 
+// Obcięcie ciszy na końcu (zostaje 10 ms zapasu).
 function trimSilence(data, threshold = 1e-4) {
   let end = data.length;
   while (end > 1 && Math.abs(data[end - 1]) < threshold) end -= 1;
@@ -223,6 +228,7 @@ function normalize(data, peak = 0.89) {
   return data;
 }
 
+// Krótkie wyciszenie końca (bez trzasku).
 function fadeOut(data, seconds = 0.01) {
   const length = Math.min(data.length, samples(seconds));
   for (let index = 0; index < length; index += 1) data[data.length - 1 - index] *= index / length;
@@ -1590,6 +1596,7 @@ function circular(length, render) {
   });
 }
 
+// Perkusja stereo według 16-krokowego wzoru (`k` — stopa, `s` — werbel; hi-hat co drugi krok) przez `bars` taktów.
 function drums(channels, beat, pattern, bars, { kick = 0.7, snare = 0.3, hat = 0.12 } = {}) {
   const kickSound = buffer(0.3);
   voice(kickSound, 0, 0.12, { frequency: glide(130, 45, 0.12), env: { a: 0.001, d: 0.12, s: 0.1, r: 0.08 }, gain: 1 });
@@ -2440,11 +2447,13 @@ function whaleTheme() {
 
 // ---------- zapis ----------
 
+// Pierwsza próbka głośniejsza niż ONSET_THRESHOLD (początek dźwięku do manifestu).
 function onsetOf(channel) {
   for (let index = 0; index < channel.length; index += 1) if (Math.abs(channel[index]) > ONSET_THRESHOLD) return index;
   return 0;
 }
 
+// Kanał float (−1…1) → 16-bitowe próbki dla kodera MP3.
 function toInt16(channel) {
   const result = new Int16Array(channel.length);
   for (let index = 0; index < channel.length; index += 1)
@@ -2452,6 +2461,7 @@ function toInt16(channel) {
   return result;
 }
 
+// Kodowanie MP3 (lamejs) ramkami po 1152 próbki — mono albo stereo.
 function encode(channels, kbps) {
   const encoder = new Mp3Encoder(channels.length, SR, kbps);
   const ints = channels.map(toInt16);
@@ -2476,6 +2486,7 @@ function fingerprintOf(channel) {
   return Buffer.from(bytes.buffer).toString("base64");
 }
 
+// Zapis MP3 (sfx/ albo music/) i wpis do manifestu: plik, bajty, czas, próbki, początek, opis (pętla — z odciskiem).
 function write(kind, name, channels, kbps, meta) {
   const file = `${kind}/${name}.mp3`;
   const target = join(OUT, file);
@@ -2787,6 +2798,7 @@ const farmTheme = () =>
     },
   });
 
+// Sowia Farma — „Dom” (opis wyżej, przy farmTheme).
 const homeTheme = () =>
   stageTheme({
     bpm: 70,
@@ -2949,6 +2961,7 @@ const laundryTheme = () =>
     },
   });
 
+// Sowia Farma — „Miasteczko” Sowiogród (opis przy farmTheme).
 const townTheme = () =>
   stageTheme({
     bpm: 112,

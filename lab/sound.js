@@ -3,6 +3,7 @@ import { connectAudioSettings, createAudio } from "../shared/engine/index.js";
 
 const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
 
+// Dział „Dźwięk”: wczytuje listę dźwięków, przyciski efektów i muzyki, suwaki głośności z profilu.
 export async function createSoundPanel({ root }) {
   const manifest = await fetch(new URL("audio.json", AUDIO_BASE).href).then((response) => {
     if (!response.ok) throw new Error(`audio.json: ${response.status}`);

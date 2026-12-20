@@ -40,11 +40,13 @@ const trail = [];
 let safe = measureSafeAreas();
 let flash = 0;
 
+// Nazwa gestu po polsku (machnięcie — z kierunkiem).
 function describe(event) {
   const label = LABELS[event.type] || event.type;
   return event.type === "swipe" ? `${label} ${DIRECTIONS[event.direction] || ""}`.trim() : label;
 }
 
+// Gest w dziale „Gesty”: napis, błysk i ślad palca, dziennik 6 ostatnich gestów; „pauza” — pauza powłoki.
 function onGesture(event) {
   if (event.type === "drag" || event.type === "release") return;
   if (event.type === "press") {
@@ -69,6 +71,7 @@ stage.addEventListener("pointermove", (event) => {
 });
 bindInput(stage, onGesture);
 
+// Plansza działu „Gesty”: martwe strefy przy krawędziach, ślad palca i żółty błysk przy dotknięciu.
 function drawStage() {
   const layout = view.layout();
   view.applyScreen(context);
@@ -122,6 +125,7 @@ for (const key of Object.keys(COSMETIC_SPRITES)) {
 }
 let activeTab = "postacie";
 
+// Przebudowa atlasu działu „Postacie” (po zmianie rozmiaru) z czasem w ms.
 function refreshCharacters() {
   const started = performance.now();
   return characters
@@ -176,6 +180,7 @@ function openInterface() {
 
 // Działy (?dzial=gesty otwiera od razu wybrany dział).
 const tabs = [...document.querySelectorAll("[data-tab]")];
+// Przełącza dział (nieznany — „Postacie”); auto-pauza w dziale gestów.
 function showTab(name) {
   activeTab = tabs.some((tab) => tab.dataset.tab === name) ? name : "postacie";
   for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.tab === activeTab));
@@ -194,6 +199,8 @@ const info = (key, value) => {
   const node = document.querySelector(`[data-info="${key}"]`);
   if (node && node.textContent !== value) node.textContent = value;
 };
+// Informacje o urządzeniu: klatki/s, ekran i widok, gęstość pikseli, bezpieczne obszary, tryb, service worker,
+// sieć, chmura i oszczędzanie baterii.
 function refreshInfo() {
   const fps = Math.round(loop.fps());
   fpsNode.textContent = `${fps} kl./s`;

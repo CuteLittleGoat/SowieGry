@@ -15,6 +15,7 @@ const OUT = path.join(ROOT, "Uzyte_Grafiki", "farma_grafiki_F3.png");
 const HOST = "http://farma.grafiki";
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png" };
 
+// Rysuje obrazek pomocniczy grafik Farmy (PNG) w przeglądarce Playwright.
 async function main() {
   const shots = process.argv.slice(2).map((file) => fs.readFileSync(file).toString("base64"));
   const executablePath = process.env.SOWIE_CHROMIUM || undefined;

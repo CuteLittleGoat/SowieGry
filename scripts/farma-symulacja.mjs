@@ -39,6 +39,7 @@ const names = [
   ...(withLaundry ? ["pralnia"] : []),
 ];
 const found = Object.fromEntries(names.map((name) => [name, []]));
+// Suma i mediana listy (pusta — „—”).
 const sum = (list) => list.reduce((total, value) => total + value, 0);
 const median = (list) => {
   if (!list.length) return "—";
