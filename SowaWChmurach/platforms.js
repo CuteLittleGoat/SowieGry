@@ -20,6 +20,7 @@ export function platformX(platform, time) {
   return platform.baseX + SWING.amplitude * Math.sin((2 * Math.PI * time) / SWING.period + platform.phase);
 }
 
+// Krok platform: huśtawki się kołyszą, znikające platformy gasną i po czasie znikają (gone).
 export function updatePlatforms(list, time, dt) {
   for (const platform of list) {
     if (platform.type === "hustawka") platform.x = platformX(platform, time);

@@ -63,12 +63,14 @@ export function catchesGoat(owl, goat, time, pose = goatPose(goat, time)) {
  * co `EXTRAS.rainbowEvery` m (nad platformą), najwyżej jeden dodatek na parę.
  */
 export function createExtrasPlanner({ random }) {
+  // Losowa wartość z przedziału [min, max]; odległości do pierwszej kózki, serduszka i tęczowego liścia.
   const pick = ([min, max]) => min + (max - min) * random();
   let nextGoat = GOATS.first + pick([0, 40]);
   let nextHeart = pick(EXTRAS.heartEvery);
   let nextRainbow = EXTRAS.rainbowFrom + pick([0, 100]);
   let lastKind = null;
   return {
+    // Dodatek dla pary platform (zasady w opisie planisty); najwyżej jeden.
     plan(lower, upper, goats, hearts, leaves) {
       if (upper.y >= nextGoat && STEADY.has(lower.type) && STEADY.has(upper.type)) {
         const kind = pickGoat(random, lastKind);

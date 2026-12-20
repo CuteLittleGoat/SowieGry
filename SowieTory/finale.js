@@ -21,6 +21,7 @@ export function finalePhase(t) {
 // Działka: środek basenu (m przed miejscem, w którym sowa zaczyna finał), promień, wysokość ścianki i lustra wody.
 export const GARDEN = Object.freeze({ poolZ: 4.8, poolRadius: 2.3, wall: 0.9, water: 0.75, runTo: 1.8, leap: 2 });
 
+// Krzywe łagodzenia: wyhamowanie na końcu i płynny start z płynnym końcem.
 const easeOut = (p) => p * (2 - p);
 const easeInOut = (p) => p * p * (3 - 2 * p);
 
@@ -62,6 +63,7 @@ const PHASE_EVENTS = Object.freeze({ jump: "finaleJump", splash: "finaleSplash",
 export function createFinale({ seen = false } = {}) {
   const state = { t: 0, phase: "run", progress: 0, seen: Boolean(seen), skipped: false };
 
+  // Koniec osi czasu: faza „done” i zdarzenie finaleDone (czy skrócono).
   function finish(events) {
     state.phase = "done";
     state.progress = 1;
@@ -70,6 +72,7 @@ export function createFinale({ seen = false } = {}) {
 
   return {
     state,
+    // Krok finału: czas, faza i zdarzenia wejścia w kolejne fazy; zwraca listę zdarzeń.
     update(dt) {
       const events = [];
       if (state.phase === "done") return events;
@@ -89,6 +92,7 @@ export function createFinale({ seen = false } = {}) {
       }
       return events;
     },
+    // Skrócenie finału tapnięciem (tylko gdy był już obejrzany); zwraca zdarzenia albo pustą listę.
     skip() {
       if (!state.seen || state.phase === "done") return [];
       state.skipped = true;

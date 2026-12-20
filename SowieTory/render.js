@@ -46,6 +46,9 @@ export function mix(a, b, t) {
   return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
 }
 
+// Rysownik Sowich Torów (Canvas 2D w perspektywie): niebo, droga z trzema torami, scenografia, przeszkody, liście,
+// kózki, serduszka, dziki, sowa, napisy; finał i rejs rysuje finale-scene.js. Zwraca layout, toScreen, popup, stats,
+// clearCaches i draw.
 export function createRenderer({ canvas, view, atlas }) {
   const context = canvas.getContext("2d");
   const popups = [];
@@ -63,6 +66,7 @@ export function createRenderer({ canvas, view, atlas }) {
   let propRefreshes = 0;
   const stats = { frames: 0, propDraws: 0, propSprites: 0, propRenders: 0, propLive: 0 };
 
+  // Rzutnia dla bieżącego rozmiaru płótna (liczona od nowa tylko po zmianie rozmiaru; wtedy też nowe niebo).
   function updateLayout() {
     const screen = view.layout();
     if (!layout || layout.width !== screen.cssWidth || layout.height !== screen.cssHeight) {
@@ -72,6 +76,7 @@ export function createRenderer({ canvas, view, atlas }) {
     return layout;
   }
 
+  // Niebo planszy: gradient zapamiętany dla wysokości ekranu i planszy.
   function sky(stage) {
     const key = `${layout.height}|${stage.id}`;
     if (!skyCache || skyCache.key !== key) {
@@ -110,10 +115,12 @@ export function createRenderer({ canvas, view, atlas }) {
     context.fill();
   }
 
+  // Najbliższa głębokość widoczna na dole ekranu (nie bliżej niż kamera).
   function nearZ() {
     return Math.max(-layout.cameraBack + 0.3, depthAtScreenY(layout, layout.height + 20));
   }
 
+  // Pobocza, droga, przesuwające się pasy, przerywane linie między torami i krawężniki.
   function road(stage, distance) {
     const half = ROAD_WIDTH / 2;
     const near = nearZ();
@@ -180,6 +187,7 @@ export function createRenderer({ canvas, view, atlas }) {
     }
   }
 
+  // Usuwa obrazek rekwizytu z pamięci i odejmuje jego piksele od limitu.
   function forgetSprite(key) {
     const sprite = propSprites.get(key);
     if (!sprite) return;
@@ -187,6 +195,7 @@ export function createRenderer({ canvas, view, atlas }) {
     propSprites.delete(key);
   }
 
+  // Czyści całą pamięć obrazków rekwizytów (np. po zmianie gęstości pikseli).
   function clearProps() {
     propSprites.clear();
     propPixels = 0;
@@ -297,6 +306,7 @@ export function createRenderer({ canvas, view, atlas }) {
     return lower.slice(0, -1).concat(upper.slice(0, -1));
   }
 
+  // Wielokąt z punktów ekranu, z opcjonalnym konturem.
   function polygon(points, fill, line = 0) {
     context.beginPath();
     points.forEach((p, index) => (index ? context.lineTo(p.x, p.y) : context.moveTo(p.x, p.y)));
@@ -359,6 +369,8 @@ export function createRenderer({ canvas, view, atlas }) {
     if (roof.every(Boolean)) polygon(roof, COLORS.amicCzerwony);
   }
 
+  // Przeszkoda na liście rysowania (w zasięgu widoku): bryła w perspektywie, rysunek z atlasu, strzałka ruchomego
+  // telefonu.
   function obstacle(item, distance, time) {
     const z = item.at - distance;
     const shape = obstacleShape(item.kind);
@@ -421,6 +433,8 @@ export function createRenderer({ canvas, view, atlas }) {
     }
   }
 
+  // Pulsująca pomarańczowa strzałka z białym obrysem (ruchomy telefon, szarża dzika); direction 1 — w prawo, −1 — w
+  // lewo.
   function arrow(x, y, scale, direction, time) {
     const size = Math.max(10, 0.45 * scale);
     const pulse = 1 + Math.sin(time * 18) * 0.12;
@@ -587,6 +601,8 @@ export function createRenderer({ canvas, view, atlas }) {
     });
   }
 
+  // Sowa na liście rysowania: cień, w Koziej jeździe koza Turbo pod spodem, ślizg (spłaszczona), mruganie w
+  // nietykalności.
   function owlSprite(state, animator, cosmetic) {
     const owl = state.owl;
     drawList.push({
@@ -620,6 +636,7 @@ export function createRenderer({ canvas, view, atlas }) {
     });
   }
 
+  // Napisy nad planszą (punkty, „O włos!”): unoszą się, gasną w ostatnich 0,3 s i znikają po 0,9 s.
   function popupsDraw(dt) {
     context.textAlign = "center";
     context.textBaseline = "middle";
@@ -649,10 +666,12 @@ export function createRenderer({ canvas, view, atlas }) {
       updateLayout();
       return project(layout, x, y, z, out);
     },
+    // Nowy napis w punkcie ekranu (najwyżej 13 naraz — najstarszy znika).
     popup(text, x, y, color = COLORS.bialy, size = 26) {
       if (popups.length > 12) popups.shift();
       popups.push({ text, x, y, color, size, life: 0.9 });
     },
+    // Usuwa wszystkie napisy (nowy bieg).
     clearPopups() {
       popups.length = 0;
     },
@@ -660,6 +679,8 @@ export function createRenderer({ canvas, view, atlas }) {
     // narysowano od nowa.
     stats: () => ({ ...stats, sprites: propSprites.size, spritePixels: propPixels }),
     clearCaches: () => clearProps(),
+    // Klatka: finał z basenem albo rejs na humbaku, a w biegu niebo, droga, posortowana od najdalszych lista obiektów,
+    // stado dzików, cząsteczki i napisy.
     draw({ state, animator, cosmetic = "none", particles, dt = 0, showOwl = true }) {
       updateLayout();
       view.applyScreen(context);

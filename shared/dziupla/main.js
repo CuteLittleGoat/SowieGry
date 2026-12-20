@@ -5,7 +5,8 @@
 // pasek. Od D3 + W4: Szafa (shared/dziupla/szafa.js) i wspólny Sowi Butik z dwiema walutami (shared/dziupla/butik.js),
 // okienko „wpłynęło…”, ulotka oferty dnia i poziom VIP (shared/dziupla/bank.js). Od 2026-11-29 Dziupla jest ekranem
 // startowym (decyzja właściciela); dawne menu z zakładkami jest pod `menu.html` — „Więcej” (Akademia, Rekordy, Jak
-// grać, Ustawienia) i Galeria prowadzą tam do etapów D6–D7. Dekorator — „wkrótce” (D4).
+// grać, Ustawienia) i Galeria prowadzą tam do etapów D6–D7. Od D4 Dekorator Dziupli (shared/dziupla/dekorator.js,
+// przycisk „Dekoruj” na dolnym pasku).
 import { connectAudioSettings, createAudio } from "../engine/audio.js";
 import { createLoop } from "../engine/loop.js";
 import { createAtlas } from "../engine/sprites.js";

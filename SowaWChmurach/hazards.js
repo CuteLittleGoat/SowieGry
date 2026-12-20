@@ -6,6 +6,7 @@
 import { APEX, DIFFICULTIES, HAZARDS, OWL, PLATFORM_TYPES, WORLD } from "./config.js";
 import { apexOf, wrapDelta } from "./physics.js";
 
+// Ograniczenie wartości do przedziału.
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Odbicia od krawędzi kolumny: położenie w przedziale [min, max] przy ruchu jednostajnym (fala trójkątna).
@@ -96,6 +97,7 @@ export function hazardChance(kind, height, difficulty) {
  * `spacing` m poziomu (`HAZARDS.spacing`).
  */
 export function createHazardPlanner({ random, difficulty = "arcade" }) {
+  // Losowa wartość z przedziału [min, max].
   const pick = (min, max) => min + (max - min) * random();
   let lastY = -Infinity;
   let previous = null;
@@ -149,6 +151,8 @@ export function createHazardPlanner({ random, difficulty = "arcade" }) {
   }
 
   return {
+    // Przeszkoda dla pary platform: rodzaj losowany wg szans dla wysokości i poziomu (dymek, telefon, tablica cen, mail,
+    // sterowiec), najwyżej jedna i z odstępem `spacing`.
     plan(lower, upper, list) {
       const before = previous;
       previous = lower;
@@ -203,6 +207,7 @@ export function nextCanisterDelay(random, difficulty) {
   return (min + (max - min) * random()) / DIFFICULTIES[difficulty].hard;
 }
 
+// Miejsce zrzutu kanistra: blisko sowy (± HAZARDS.canister.aim), w granicach kolumny.
 export function canisterX(owlX, random) {
   const half = HAZARDS.kinds.kanister.halfW + 0.2;
   return clamp(owlX + (random() * 2 - 1) * HAZARDS.canister.aim, half, WORLD.width - half);

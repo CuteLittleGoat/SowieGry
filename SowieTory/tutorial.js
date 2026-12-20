@@ -5,6 +5,7 @@
 // Logika bez DOM; podpowiedź rysuje strona.
 import { LEAVES } from "./config.js";
 
+// Klocki wzorów samouczka: rząd liści, łuk 5 liści nad przeszkodą, 3 liście nisko (ślizg), sam wzór.
 const leafRow = (z, lanes, y = LEAVES.height) => lanes.map((lane) => ({ type: "leaf", lane, z, y }));
 const arc = (z, lane) =>
   [-2, -1, 0, 1, 2].map((step) => ({ type: "leaf", lane, z: z + step * 1.6, y: 0.6 + (1 - (step * step) / 4) }));
@@ -89,12 +90,14 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
   let owl = null;
   let last = null;
 
+  // Bieżący krok samouczka.
   const step = () => TUTORIAL_STEPS[index];
   // Kierunek do kózki (krok 4): środkowy tor.
   const toward = () => (owl && owl.lane > 0 ? "left" : "right");
   const accepted = (item) => item.accept.flatMap((kind) => (kind === "toward" ? [toward()] : [kind]));
   const gestureOf = (item) => (item.gesture === "toward" ? `swipe-${toward()}` : item.gesture);
 
+  // Pokazuje podpowiedź bieżącego kroku (tylko w zatrzymaniu) albo ją chowa.
   function prompt() {
     const item = step();
     onPrompt(
@@ -104,6 +107,7 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
     );
   }
 
+  // Następny krok; po ostatnim — koniec samouczka (onDone).
   function next() {
     index += 1;
     handled = false;
@@ -119,9 +123,11 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
   }
 
   return {
+    // Zapamiętuje, gdzie na trasie zaczął się każdy wzór samouczka.
     handleEvent(event) {
       if (event.type === "pattern" && event.id.startsWith("samouczek-")) starts.set(event.id, event.start);
     },
+    // Zatrzymuje grę przed przeszkodą bieżącego kroku; minięta przeszkoda — następny krok.
     update(state) {
       if (finished) return;
       last = state;
@@ -145,6 +151,7 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
         prompt();
       }
     },
+    // Czy przekazać ruch do gry: poza zatrzymaniem każdy, w zatrzymaniu tylko pokazany (wtedy gra rusza).
     accept(direction) {
       if (finished) return true;
       const item = step();

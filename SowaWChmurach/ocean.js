@@ -20,9 +20,11 @@ export function inFountain(owl, geyser) {
  * co `OCEAN.every` m, na gałązce albo balkonie ścieżki ({ x, y — wierzch platformy, taken }).
  */
 export function createGeyserPlanner({ random }) {
+  // Losowa wartość z przedziału [min, max].
   const pick = ([min, max]) => min + (max - min) * random();
   let next = OCEAN.first + pick([0, 40]);
   return {
+    // Gejzer na górnej platformie pary, gdy minął odstęp i platforma jest stała.
     plan(lower, upper, list) {
       if (upper.y < next || !STEADY.has(upper.type)) return;
       list.push({ x: upper.baseX, y: upper.y, taken: false });
@@ -59,6 +61,8 @@ export function createOcean({ random = Math.random, base = 0, x = 4.5 } = {}) {
 
   return {
     state,
+    // Krok Niebiańskiego Oceanu: odbicie od grzbietu humbaka, miękkie wybicie z morza chmur, zbieranie liści; zwraca
+    // zdarzenia.
     update(owl, previousY, dt) {
       const events = [];
       state.time += dt;

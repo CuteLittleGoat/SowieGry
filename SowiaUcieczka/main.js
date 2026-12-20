@@ -31,6 +31,7 @@ const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
 const GUIDE_ID = GAME_ID; // instrukcja „runner” w shared/meta/guides-data.js
 // Wyzwanie dnia (?daily=1): ta sama trasa przez cały dzień (ziarno z daty), zawsze poziom Arcade.
 const DAILY = params.get("daily") === "1";
+// Klucz dnia (RRRR-MM-DD) dla wyzwania dnia: z pomocnika SowieCloud, a bez chmury z zegara (UTC).
 const todayKey = () => cloud?.helpers?.dayKey?.(Date.now()) || new Date().toISOString().slice(0, 10);
 
 const stage = document.querySelector("[data-stage]");
@@ -50,6 +51,7 @@ const quality = createQuality();
 const view = createView({
   canvas,
   minWorld: VIEW.minWorld,
+  // Rozmiar sceny z układu strony i gęstość pikseli ograniczona przez automat płynności.
   getSize: () => {
     const rect = stage.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
@@ -84,11 +86,13 @@ let forceTutorial = params.get("samouczek") === "1";
 // Testy e2e: logika wstrzymana w klatkach (hak `hold`) — przesuwa ją tylko `advance`; rysowanie i HUD działają.
 let testHold = false;
 
+// Skróty do profilu: ustawienia gracza i wybrany dodatek garderoby (bez chmury — domyślne).
 const settings = () => cloud?.profile?.()?.settings || {};
 const cosmetic = () => cloud?.profile?.()?.cosmetics?.selected || "none";
 // Ograniczenie ruchu: ustawienie systemu (zapamiętane, bez pytania matchMedia w każdej klatce) albo profilu.
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const reducedMotion = () => Boolean(motionQuery?.matches) || Boolean(settings().reducedEffects);
+// Tryb Przytulny działa tylko na poziomie Chill i gdy gracz włączył go w ustawieniach.
 const cozyEnabled = () => difficulty === "chill" && Boolean(settings().cozy);
 
 // ---------- Interfejs ----------
@@ -106,11 +110,13 @@ quality.onChange(() => {
   view.resize();
   applyDensity();
 });
+// Trwa bieg bez pauzy: wtedy komunikaty Akademii i Galerii czekają na ekran wyników.
 const inGame = () => screen === "playing" && shell.state() === "running";
 const hud = createHud({ root: stage, onPause: () => shell.pause("gracz"), maxLives: CLOUD.steps });
 hud.hide();
 const toasts = createToasts({ root: stage, isInGame: inGame });
-const pause = createPauseMenu({
+// Menu pauzy samo słucha powłoki (shell.onChange): otwiera się przy pauzie, odlicza i zamyka przy wznowieniu.
+createPauseMenu({
   root: stage,
   shell,
   gameId: GUIDE_ID,
@@ -138,6 +144,8 @@ stage.appendChild(splashNode);
 const splashFill = splashNode.querySelector(".ucieczka-splash-bar span");
 let splashShown = -1;
 
+// Plusk-o-metr: napełnienie, w rejsie pozostały czas, po rejsie przerwa humbaka. Węzeł zmienia się tylko przy zmianie
+// procentu albo stanu.
 function updateSplash(state) {
   const bonus = state.bonus;
   // Po rejsie humbak odpoczywa (uwaga U1): Plusk-o-metr przygaszony i pusty.
@@ -176,6 +184,7 @@ tutorialNode.innerHTML =
   '<span class="ucieczka-tutorial-step" data-tutorial-step></span><span class="sowie-gesture-demo" aria-hidden="true"><span class="sowie-gesture-finger"></span></span><p data-tutorial-text></p>';
 stage.appendChild(tutorialNode);
 
+// Podpowiedź samouczka (krok, gest, tekst); null ją chowa.
 function showTutorialPrompt(item) {
   tutorialNode.hidden = !item;
   if (!item) return;
@@ -184,11 +193,13 @@ function showTutorialPrompt(item) {
   tutorialNode.querySelector("[data-tutorial-text]").textContent = item.text;
 }
 
+// Samouczek przy pierwszym biegu (bez wyzwania dnia i bez ziarna w adresie) albo na życzenie z okna „Jak grać”.
 function wantsTutorial() {
   if (forceTutorial) return true;
   return !DAILY && !params.get("seed") && !cloud?.game?.(GAME_ID)?.tutorialDone;
 }
 
+// Koniec samouczka: przeszkody znów trafiają, komunikat i zapis tutorialDone w dokumencie gry.
 function tutorialFinished() {
   game?.setSafe(false);
   tutorial = null;
@@ -226,11 +237,13 @@ window.SowieNotifications ||= {
 
 // Muzyka: motyw biegu („ucieczka”, 125 BPM) i pieśń humbaka w rejsie; przy wyłączonej muzyce pliku nie pobieramy.
 const musicOn = () => settings().music !== false;
+// Włącza motyw muzyczny; błąd odtwarzania (np. brak gestu gracza) pomijamy.
 function playMusic(name) {
   if (!musicOn()) return;
   audio?.playMusic?.(name)?.catch?.(() => {});
 }
 
+// Efekt dźwiękowy; zwraca uchwyt głosu albo null — dźwięk nigdy nie przerywa gry.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -241,6 +254,7 @@ function play(name, options) {
 
 // ---------- Ekran tytułowy ----------
 
+// Wybór poziomu (w wyzwaniu dnia zawsze Arcade): przyciski, notka Trybu Przytulnego, rekord i zapis wyboru w chmurze.
 function selectDifficulty(level, { save = true } = {}) {
   difficulty = DIFFICULTIES[level] && !DAILY ? level : "arcade";
   for (const button of difficultyGroup.querySelectorAll("[data-level]")) {
@@ -251,6 +265,7 @@ function selectDifficulty(level, { save = true } = {}) {
   if (save && !DAILY) cloud?.updateGame?.(GAME_ID, { difficulty }, { delayMs: 2000 });
 }
 
+// Rekord na wybranym poziomie (punkty i metry) na ekranie tytułowym, razem z notką wyzwania dnia.
 function showRecord() {
   showDaily();
   if (!cloud?.isReady?.()) {
@@ -274,6 +289,7 @@ function setupDaily() {
   for (const button of difficultyGroup.querySelectorAll("[data-level]")) button.disabled = DAILY;
 }
 
+// Notka wyzwania dnia: dzisiejszy najdalszy dystans z dokumentu gry.
 function showDaily() {
   dailyNote.hidden = !DAILY;
   if (!DAILY) return;
@@ -283,6 +299,7 @@ function showDaily() {
   }`;
 }
 
+// Przycisk zadań pokazuje aktualny Sowi mnożnik.
 function showTasks() {
   tasksButton.querySelector("[data-multiplier]").textContent = `×${tasksData.level}`;
   tasksButton.setAttribute("aria-label", `Zadania biegu, Sowi mnożnik ×${tasksData.level}`);
@@ -330,6 +347,7 @@ titleNode.querySelector("[data-tutorial-replay]").addEventListener("click", () =
 tasksButton.addEventListener("click", (event) => openTasks(event.currentTarget));
 setupDaily();
 
+// Okno „Jak grać” z instrukcją gry i przyciskiem, który uruchamia samouczek od nowa.
 function openGuide(trigger) {
   openModal({
     title: `Jak grać — ${guideFor(GUIDE_ID).title}`,
@@ -359,11 +377,13 @@ function baseSeed() {
   return DAILY ? `daily-${todayKey()}-${GAME_ID}` : null;
 }
 
+// Ziarno trasy: stałe ziarno z dopiskiem poziomu albo losowe.
 function seedFor() {
   const seed = baseSeed();
   return seed ? `${seed}:${difficulty}` : `${Date.now()}:${Math.random()}`;
 }
 
+// Nowy bieg: zadania, samouczek, Tryb Przytulny, HUD, kamera, SowieProgress, muzyka i komunikaty startu.
 function startRun() {
   // Bieg dopiero po wczytaniu dokumentu gry (top 10 i rekordy dnia) — inaczej zapis nadpisałby top 10.
   if (!gameReady) return;
@@ -410,6 +430,7 @@ function startRun() {
   playMusic("ucieczka");
 }
 
+// Koniec biegu: zadania i Sowi mnożnik, zapis wyniku (submitRun), SowieProgress i ekran wyników ze statystykami.
 function finishRun() {
   if (screen !== "playing") return;
   screen = "results";
@@ -495,6 +516,7 @@ const QUIPS = {
   beach: "Basen już blisko!",
 };
 
+// Komentarz sowy z dźwiękiem „hu-hu” (zasady przy QUIPS).
 function quip(text) {
   if (settings().quips === false || !game) return;
   if (game.state.time - lastQuip < 15) return;
@@ -520,6 +542,7 @@ function nearMissText(event) {
   return "O włos!";
 }
 
+// Zdarzenia biegu → samouczek, zadania, dźwięki, cząsteczki, napisy, drgania kamery, SowieProgress i koniec biegu.
 function handleEvents() {
   for (const event of game.takeEvents()) {
     const owl = game.state.owl;
@@ -692,6 +715,7 @@ function handleEvents() {
 
 // Garderoba „Ślad bąbelków” (bubbleTrail): bąbelki zostają za sową i unoszą się (jak w SowaRunner).
 let bubbleTimer = 0;
+// Ślad bąbelków za sową (dodatek „bubbleTrail”) co 0,12 s; przy ograniczeniu ruchu wyłączony.
 function bubbleTrail(step) {
   bubbleTimer -= step;
   if (bubbleTimer > 0) return;
@@ -710,6 +734,8 @@ function bubbleTrail(step) {
   });
 }
 
+// Krok logiki pętli: bieg (pauza, „hit stop”, zatrzymanie samouczka), animacja sowy, kamera i cząsteczki. Poza biegiem
+// tylko scena tytułowa.
 function update(step) {
   const layout = view.layout();
   if (screen === "playing" && game) {
@@ -771,6 +797,7 @@ function applyDensity() {
   particles.setDensity(Math.min(quality.particleScale(), reducedMotion() ? 0.5 : 1));
 }
 
+// Panel ?debug=1: klatki/s, prędkość, dystans, wzór, biom, liczby obiektów, combo i Plusk-o-metr.
 function updateDebug(dt) {
   if (!debugNode || !game) return;
   debugFrames += 1;
@@ -792,6 +819,8 @@ function updateDebug(dt) {
   ].join("\n");
 }
 
+// Rysowanie klatki (pomiar płynności, panel diagnostyczny) i HUD: punkty, liście, Chmura Pracu, power-upy,
+// Plusk-o-metr.
 function render() {
   const now = performance.now();
   const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
@@ -853,6 +882,7 @@ bindInput(stage, (gesture) => {
 
 // ---------- Start strony ----------
 
+// Zmiana rozmiaru okna: nowy widok i kamera (poza biegiem bez przejazdu).
 function resize() {
   view.resize();
   if (game) {

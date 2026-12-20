@@ -182,6 +182,7 @@ export const TASKS = Object.freeze([
 
 export const TASK_BY_ID = Object.freeze(Object.fromEntries(TASKS.map((task) => [task.id, task])));
 
+// Próg zadania na poziomie gracza (cele rosną z poziomem).
 export const taskTarget = (task, level) => task.targets[taskTier(level)];
 
 // Nowe zadanie: spoza aktywnych i spoza ich grup (a jeśli się nie da — spoza aktywnych).
@@ -245,6 +246,7 @@ export function createTaskTracker({ saved = null, random = Math.random } = {}) {
   });
   const stats = { distance: 0, bestCombo: 1, bestNoHit: 0, hitAt: 0 };
 
+  // Postęp zadania: „peak” — najlepsza wartość, inaczej dodawanie; po progu zadanie zrobione (raz).
   function advance(slot, value, mode) {
     if (slot.done) return null;
     slot.progress = mode === "peak" ? Math.max(slot.progress, value) : slot.progress + value;
@@ -257,6 +259,7 @@ export function createTaskTracker({ saved = null, random = Math.random } = {}) {
   return {
     level,
     multiplier: level,
+    // Zdarzenie biegu (liść, kózka, przelot pod przeszkodą…) → lista ukończonych teraz zadań.
     handle(event) {
       if (event.type === "hit") stats.hitAt = stats.distance;
       const finished = [];
@@ -269,6 +272,7 @@ export function createTaskTracker({ saved = null, random = Math.random } = {}) {
       }
       return finished;
     },
+    // Co klatkę: dystans, combo i bieg bez trafienia → ukończone teraz zadania.
     tick(state, dt) {
       stats.distance = Math.max(stats.distance, Math.floor(state.distance));
       stats.bestCombo = Math.max(stats.bestCombo, state.bestCombo || 1);

@@ -4,7 +4,7 @@
 // (telefon poziomo, komputer) oprawa wypełnia cały ekran.
 import { COLORS } from "../shared/world/tokens.js";
 import { WORLD, ZONES } from "./config.js";
-import { REALMS } from "./realms.js";
+import { REALMS, hash, wrap } from "./realms.js";
 
 // Przejście między strefami: ostatnie `BLEND` m przed granicą (jak kolory nieba w `skyAt`).
 export const BLEND = 60;
@@ -20,14 +20,6 @@ export function zoneWeights(height) {
   if (next) weights[index + 1] = blend;
   return weights;
 }
-
-function hash(value) {
-  const x = Math.sin(value * 127.1) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-// Reszta z dzielenia zawsze nieujemna (warstwy powtarzane co `period`).
-const wrap = (value, period) => ((value % period) + period) % period;
 
 // Gwiazdozbiór humbaka: łamane (punkty w metrach względem środka, oś y w górę) — tułów z ogonem, długa płetwa
 // piersiowa i fontanna nad głową.
@@ -59,6 +51,8 @@ const WHALE_LINES = [
   ],
 ];
 
+// Oprawa stref Sowy w Chmurach: każda strefa (i kraina z REALMS) rysowana z przezroczystością równą jej udziałowi.
+// Zwraca draw(layout, bottom, czas).
 export function createScenery({ context }) {
   // Ogródek: pnącza z liśćmi Monstery wzdłuż obu krawędzi ekranu (paralaksa 0,6) i drzewa w oddali przy ziemi.
   function garden(layout, bottom, alpha) {

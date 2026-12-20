@@ -64,13 +64,16 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {}, addHaza
   let dymek = null;
   const progress = { moved: 0, time: 0, startHeight: 0, startLeaves: 0, stomped: false, hit: false };
 
+  // Bieżący krok samouczka.
   const step = () => TUTORIAL_STEPS[index];
+  // Gest podpowiedzi; „toward” — przeciągnięcie, a gdy jest dymek, przesunięcie w jego stronę.
   const gestureOf = (item, state) => {
     if (item.gesture !== "toward") return item.gesture;
     if (!dymek) return "drag";
     return wrapDelta(state.owl.x, dymek.x) < 0 ? "swipe-left" : "swipe-right";
   };
 
+  // Pokazuje podpowiedź bieżącego kroku (numer, tekst, gest).
   function prompt(state) {
     const item = step();
     onPrompt(
@@ -86,6 +89,8 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {}, addHaza
     );
   }
 
+  // Następny krok: wyzerowany postęp, w kroku „Pracu” dymek obok ostatniej pewnej platformy; po ostatnim — koniec
+  // samouczka.
   function start(state) {
     index += 1;
     if (index >= TUTORIAL_STEPS.length) {
@@ -110,6 +115,7 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {}, addHaza
   }
 
   return {
+    // Postęp kroku (przesunięcie w bok, czas); krok zaliczony albo po czasie — następny.
     update(state, dt) {
       if (finished) return;
       if (index < 0) start(state);
@@ -122,6 +128,7 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {}, addHaza
       if (item.done(progress, state) || (item.timeout && progress.time >= item.timeout)) start(state);
       else if (item.gesture === "toward") prompt(state);
     },
+    // W kroku „Pracu” liczy się zdeptanie dymka albo trafienie.
     handleEvent(event) {
       if (finished || step()?.id !== "pracu") return;
       if (event.type === "stomp") progress.stomped = true;

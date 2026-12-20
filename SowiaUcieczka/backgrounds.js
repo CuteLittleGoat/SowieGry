@@ -85,11 +85,14 @@ export const OCEAN = Object.freeze({
   night: false,
 });
 
-function hash(value) {
+// Pseudolosowa liczba 0–1 z liczby (ten sam wynik dla tego samego indeksu — dekoracje tła nie migają). Używa jej też
+// render.js (paski na ziemi, karteczki).
+export function hash(value) {
   const x = Math.sin(value * 127.1) * 43758.5453;
   return x - Math.floor(x);
 }
 
+// Kolor #rrggbb → [r, g, b].
 function parse(hex) {
   const value = parseInt(hex.slice(1), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
@@ -101,6 +104,7 @@ export function mixColor(a, b, t) {
   if (t <= 0) return a;
   const [ar, ag, ab] = parse(a);
   const [br, bg, bb] = parse(b);
+  // Składowa koloru między x a y.
   const mix = (x, y) => Math.round(x + (y - x) * t);
   return `rgb(${mix(ar, br)}, ${mix(ag, bg)}, ${mix(ab, bb)})`;
 }
@@ -114,6 +118,7 @@ export function biomeBlend(distance) {
   return { current, previous: BIOMES[(index - 1) % BIOME_COUNT], t: local / BLEND };
 }
 
+// Kolory ziemi w przenikaniu dwóch biomów.
 export function groundStyle(blend) {
   const { current, previous, t } = blend;
   const out = {};
@@ -121,6 +126,7 @@ export function groundStyle(blend) {
   return out;
 }
 
+// Dwa kolory gradientu nieba w przenikaniu dwóch biomów.
 export function skyColors(blend) {
   const { current, previous, t } = blend;
   return [mixColor(previous.sky[0], current.sky[0], t), mixColor(previous.sky[1], current.sky[1], t)];
@@ -128,6 +134,7 @@ export function skyColors(blend) {
 
 // ---------- Warstwy (jednostki świata; y = 0 ziemia) ----------
 
+// Powtarza rysunek co `spacing` jednostek w widocznym pasie; `factor` — paralaksa (0 — stoi, 1 — jedzie ze światem).
 function repeat(camera, bounds, factor, spacing, draw) {
   const shift = camera.x * factor;
   const start = Math.floor((bounds.left - shift) / spacing) - 1;
@@ -136,6 +143,7 @@ function repeat(camera, bounds, factor, spacing, draw) {
 }
 
 const LAYERS = {
+  // Wzgórza: falista linia w kolorze warstwy (paralaksa warstwy).
   hills(context, camera, bounds, layer, seed) {
     const shift = camera.x * layer.factor;
     const spacing = layer.spacing;
@@ -154,9 +162,11 @@ const LAYERS = {
     context.closePath();
     context.fill();
   },
+  // Wydmy rysują się jak wzgórza (inne kolory w biomie).
   dunes(context, camera, bounds, layer, seed) {
     LAYERS.hills(context, camera, bounds, layer, seed);
   },
+  // Panorama miasta: bloki różnej szerokości i wysokości z oknami.
   skyline(context, camera, bounds, layer, seed) {
     repeat(camera, bounds, layer.factor, layer.spacing, (x, index) => {
       const width = layer.spacing * (0.55 + hash(index + seed) * 0.35);
@@ -203,6 +213,7 @@ const LAYERS = {
       context.fillRect(x, -3.12, width, 0.12);
     });
   },
+  // Morze z falującymi jasnymi kreskami.
   sea(context, camera, bounds, layer, seed, time) {
     const top = -layer.level;
     context.fillStyle = layer.color;
@@ -218,6 +229,7 @@ const LAYERS = {
       context.stroke();
     });
   },
+  // Migoczące gwiazdy w górnej części nieba.
   stars(context, camera, bounds, layer, seed, time) {
     context.fillStyle = "#fff6d8";
     const alpha = context.globalAlpha;
@@ -246,6 +258,7 @@ const LAYERS = {
 
 // Drobiazgi przy torze (paralaksa 0,25): kwiaty, latarnie, trzepaki, pasy na asfalcie, parasole, świetliki.
 const DECO = {
+  // Ozdoby przy ziemi: kwiatki na łodyżkach.
   flowers(context, camera, bounds, time) {
     repeat(camera, bounds, 0.25, 1.7, (x, index) => {
       if (hash(index * 4.4) < 0.4) return;
@@ -261,6 +274,7 @@ const DECO = {
       context.fill();
     });
   },
+  // Latarnie uliczne ze świecącym kloszem.
   lamps(context, camera, bounds) {
     repeat(camera, bounds, 0.25, 6, (x) => {
       context.fillStyle = COLORS.szaryCiemny;
@@ -272,6 +286,7 @@ const DECO = {
       context.fill();
     });
   },
+  // Trzepaki z blokowiska.
   trzepak(context, camera, bounds) {
     repeat(camera, bounds, 0.25, 11, (x, index) => {
       if (hash(index * 2.7) < 0.4) return;
@@ -287,10 +302,12 @@ const DECO = {
       context.stroke();
     });
   },
+  // Białe pasy na jezdni.
   dashes(context, camera, bounds) {
     context.fillStyle = "rgba(255, 255, 255, 0.75)";
     repeat(camera, bounds, 1, 2, (x) => context.fillRect(x, 0.7, 1, 0.1));
   },
+  // Parasole plażowe.
   umbrellas(context, camera, bounds) {
     repeat(camera, bounds, 0.25, 7, (x, index) => {
       if (hash(index * 3.9) < 0.35) return;
@@ -308,6 +325,7 @@ const DECO = {
       context.fill();
     });
   },
+  // Świetliki unoszące się nad ziemią.
   fireflies(context, camera, bounds, time) {
     context.fillStyle = "#fff2a0";
     // Jasność mnożona przez przezroczystość biomu (przenikanie), potem przywracana.
@@ -323,6 +341,7 @@ const DECO = {
   },
 };
 
+// Rysuje warstwy i ozdoby jednego biomu z przezroczystością `alpha` (przenikanie biomów).
 function drawBiome(context, camera, bounds, biome, time, alpha) {
   if (alpha <= 0) return;
   context.save();

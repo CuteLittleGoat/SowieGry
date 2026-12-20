@@ -55,6 +55,9 @@ export function stageStars({ hits, leaves, total }) {
 // Odległość (m), z której ruchomy telefon zaczyna ostrzegać strzałką (przy danej prędkości).
 export const moverTrigger = (speed) => speed * (MOVING.warning + MOVING.switchTime + MOVING.lead);
 
+// Bieg Sowich Torów (czysta logika, bez rysowania): plansze kampanii albo trybu Nieskończonego, trzy tory, przeszkody
+// ze wzorów, liście, kózki, serduszka, pościg dzików, finał z basenem i rejs na humbaku. Zwraca api: input, update(dt),
+// takeEvents, summary, przejście do następnej planszy i pomoce testów.
 export function createRun({
   difficulty = "arcade",
   seed = Date.now(),
@@ -73,6 +76,8 @@ export function createRun({
   const endless = mode === "nieskonczony";
   // Numer planszy liczony przez okrążenia (prędkość, progi wzorów, generatory dodatków i rejsu).
   const runIndex = () => state.stage + state.loop * STAGE_COUNT;
+  // Prędkość na planszy (w Koziej jeździe ×GOATS.rideSpeed, najwyżej ENDLESS.maxSpeed) i to, czy to ostatnia plansza
+  // kampanii.
   const stageSpeed = (progress) =>
     Math.min(ENDLESS.maxSpeed, speedAt(progress, level, runIndex(), state.cozy)) *
     (state.riding > 0 ? GOATS.rideSpeed : 1);
@@ -95,12 +100,14 @@ export function createRun({
   const boars = [];
   const goats = [];
   const hearts = [];
+  // Pościg dzików tylko na planszach z `chase`; pierwszy dzik po BOARS.first + 0–30 m.
   const chaseOn = (stage) => Boolean(STAGES[stage % STAGE_COUNT].chase);
   const firstBoar = (stage) => (chaseOn(stage) ? BOARS.first + rng() * 30 : Infinity);
   // Osobny generator dodatków planszy (kózki, serduszka, tęczowy liść).
   const extrasRng = (index) => random || createRng(`${seed}|dodatki|${index}`).next;
   let extras = extrasRng(startStage);
   let lastGoat = null;
+  // Losowa wartość z przedziału [min, max] z generatora dodatków planszy.
   const between = ([min, max]) => min + extras() * (max - min);
 
   const state = {
@@ -166,10 +173,12 @@ export function createRun({
     endReason: null,
   };
 
+  // Zdarzenie dla main.js (dźwięk, komunikaty, cząsteczki) — odbierane przez takeEvents().
   function emit(type, detail = {}) {
     events.push({ type, ...detail });
   }
 
+  // Nowa plansza: bez kózek i serduszek z poprzedniej, nowe odległości do pierwszych.
   function resetExtras() {
     goats.length = 0;
     hearts.length = 0;
@@ -178,6 +187,8 @@ export function createRun({
   }
   resetExtras();
 
+  // Wzór na trasie od `start` m: przeszkody w skórce planszy, kózki z samouczka i liście; liście zwiększają pulę do
+  // gwiazdki (złoty liczy się za 5).
   function place(chosen, start) {
     for (const item of chosen.items) {
       if (item.type === "obstacle") {
@@ -270,6 +281,7 @@ export function createRun({
     }
   }
 
+  // Punkty: metry całego biegu × SCORE.perMeter + punkty za liście + premie.
   function updateScore() {
     state.score =
       Math.floor((state.stage * TRACK.stageLength + state.stageDistance) * SCORE.perMeter) +
@@ -306,6 +318,7 @@ export function createRun({
   // Mnożnik liści: Podwajaczka ×2, Gorączka Monster ×2 (razem ×4).
   const leafMultiplier = () => (state.powerups.podwajaczka > 0 ? 2 : 1) * (state.fever > 0 ? FEVER.multiplier : 1);
 
+  // Gorączka Monster: odliczanie, licznik i deszcz liści na odcinku, który sowa przebiegnie w tym czasie.
   function startFever() {
     state.fever = FEVER.duration;
     state.fevers += 1;
@@ -313,6 +326,7 @@ export function createRun({
     rainBetween(state.stageDistance + 4, Math.min(state.trackEnd, state.stageDistance + state.speed * FEVER.duration));
   }
 
+  // Zebrany liść: punkty (złoty 50, tęczowy włącza Gorączkę), liczba liści z mnożnikiem, combo i zdarzenia.
   function collect(item) {
     item.taken = true;
     const multiplier = item.kind === "teczowy" ? 1 : leafMultiplier();
@@ -408,6 +422,8 @@ export function createRun({
     }
   }
 
+  // Ruchome telefony Pracu: strzałka ostrzeżenia z wyprzedzeniem zależnym od prędkości, potem płynny przejazd na
+  // sąsiedni tor.
   function updateMovers(dt) {
     const trigger = moverTrigger(state.speed);
     for (const item of obstacles) {
@@ -428,6 +444,7 @@ export function createRun({
     }
   }
 
+  // Zderzenia z przeszkodami blisko sowy; minięta pełna przeszkoda tuż po zmianie toru to „O włos!” (+25 pkt).
   function checkObstacles() {
     for (const item of obstacles) {
       const z = item.at - state.stageDistance;
@@ -520,6 +537,7 @@ export function createRun({
     }
   }
 
+  // Usuwa obiekty 12 m za sową (listy są posortowane po odległości).
   function cleanup() {
     const before = state.stageDistance - 12;
     while (obstacles.length && obstacles[0].at < before) obstacles.shift();
@@ -528,6 +546,7 @@ export function createRun({
     while (hearts.length && hearts[0].at < before) hearts.shift();
   }
 
+  // Koniec biegu (raz): „trafienia” — koniec żyć, „kampania” — ukończone wszystkie plansze.
   function end(reason) {
     if (state.phase === "over") return;
     state.phase = "over";
@@ -621,6 +640,8 @@ export function createRun({
       if (state.phase === "whale") ride.input(direction);
       else if (direction in controls && pending.length < INPUT_QUEUE) pending.push(direction);
     },
+    // Krok biegu: w finale i rejsie tylko ich oś czasu; w biegu prędkość, ruch sowy z kolejki gestów, wzory, power-upy,
+    // telefony, przeszkody, dziki, dodatki, liście, sprzątanie, punkty i meta planszy.
     update(dt) {
       if (state.phase === "finale" || state.phase === "whale") {
         state.time += dt;
@@ -662,6 +683,7 @@ export function createRun({
       finaleEvents(list);
       return list.length > 0;
     },
+    // Zapamiętuje, że finał był już obejrzany (od tej chwili można go skrócić tapnięciem).
     setFinishSeen(value) {
       state.finishSeen = Boolean(value);
       if (finale) finale.state.seen = state.finishSeen;
@@ -702,6 +724,7 @@ export function createRun({
       return true;
     },
     end,
+    // Samouczek: w trybie bezpiecznym przeszkody nie zabierają żyć.
     setSafe(value) {
       state.safe = Boolean(value);
     },
@@ -726,9 +749,11 @@ export function createRun({
       if (chaseOn(state.stage)) state.nextBoarAt = Math.max(state.nextBoarAt, state.stageDistance + 20);
       track = createTrack({ random: rng, patterns });
     },
+    // Zdarzenia od ostatniego wywołania (kolejka jest opróżniana).
     takeEvents() {
       return events.splice(0, events.length);
     },
+    // Podsumowanie biegu dla ekranu wyników i zapisu (punkty, dystans, liście, combo, gwiazdki, plansze…).
     summary() {
       return {
         score: state.score,

@@ -6,6 +6,7 @@ import { APEX, DIFFICULTIES, GENERATOR, LEAVES, PLATFORM_TYPES, SWING, WORLD } f
 import { createPlatform } from "./platforms.js";
 import { wrapDelta } from "./physics.js";
 
+// Ograniczenie wartości do przedziału.
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Największy odstęp w pionie między platformami ścieżki.
@@ -18,6 +19,7 @@ export function baseGap(height, difficulty = "arcade") {
   return (GENERATOR.gapStart + (GENERATOR.gapEnd - GENERATOR.gapStart) * eased) * DIFFICULTIES[difficulty].gap;
 }
 
+// Odstęp z losowym rozrzutem ±GENERATOR.gapJitter, zawsze między 1 m a MAX_GAP.
 export function gapAt(height, difficulty, random) {
   return clamp(baseGap(height, difficulty) + (random() * 2 - 1) * GENERATOR.gapJitter, 1, MAX_GAP);
 }
@@ -40,6 +42,7 @@ export function hardChance(type, height, difficulty) {
  * Pierwsza platforma na 1,6 m nad ziemią (start z ogródka), potem ścieżka do `doWysokości`.
  */
 export function createGenerator({ random, difficulty = "arcade" }) {
+  // Losowa wartość z przedziału [min, max].
   const pick = (min, max) => min + (max - min) * random();
   let lastY = 0;
   let lastX = WORLD.width / 2;
@@ -52,6 +55,8 @@ export function createGenerator({ random, difficulty = "arcade" }) {
   let pathCount = 0;
   let columns = 0;
 
+  // Rodzaj platformy: balkon co GENERATOR.balconyEvery m, inaczej liść, chmurka albo huśtawka wg szans dla wysokości
+  // (bez zbyt długiej serii trudnych i bez chmurki po chmurce), w pozostałych razach gałązka.
   function chooseType(y) {
     if (y >= nextBalcony) {
       nextBalcony += GENERATOR.balconyEvery;
@@ -68,6 +73,7 @@ export function createGenerator({ random, difficulty = "arcade" }) {
     return "galazka";
   }
 
+  // Miejsce platformy w bok: krok od poprzedniej (po chmurce — od ostatniej pewnej), balkon w dowolnym miejscu.
   function chooseX(type) {
     const [min, max] = xRange(type);
     if (type === "balkon") return pick(min, max);
@@ -97,6 +103,8 @@ export function createGenerator({ random, difficulty = "arcade" }) {
     }
   }
 
+  // Czasem kolumna 1–LEAVES.max liści nad platformą (nie na balkonie i huśtawce); co LEAVES.goldEvery kolumna ma złoty
+  // liść na górze.
   function leafColumn(platform, leaves) {
     if (platform.type === "balkon" || platform.type === "hustawka" || random() >= LEAVES.chance) return;
     columns += 1;
@@ -113,6 +121,7 @@ export function createGenerator({ random, difficulty = "arcade" }) {
   }
 
   return {
+    // Dokłada platformy ścieżki (i platformy dodatkowe między nimi) aż do wysokości `untilY`.
     fill(untilY, platforms, leaves) {
       while (lastY < untilY) {
         let y = pathCount === 0 ? GENERATOR.firstY : lastY + gapAt(lastY, difficulty, random);
@@ -145,6 +154,7 @@ export function createGenerator({ random, difficulty = "arcade" }) {
       pathCount = Math.max(1, pathCount);
       while (nextBalcony <= y) nextBalcony += GENERATOR.balconyEvery;
     },
+    // Wysokość ostatniej platformy ścieżki i liczba platform ścieżki (testy, diagnostyka).
     get topY() {
       return lastY;
     },

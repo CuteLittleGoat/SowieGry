@@ -59,6 +59,7 @@ export function createWorld() {
   const holes = [];
   const platforms = [];
 
+  // Czy w punkcie x jest ziemia (nie dziura) pod środkiem sowy.
   function groundAt(x, half) {
     // Sowa stoi na ziemi, dopóki środek (± 0,25 j.) nie jest w całości nad dziurą — gra wybacza.
     const left = x - Math.min(half, 0.25);
@@ -74,6 +75,7 @@ export function createWorld() {
     holes,
     platforms,
     groundAt,
+    // Podłoże, na którym sowa stoi na wysokości y: ziemia (0), platforma (jej y) albo null — spada.
     surfaceAt(x, half, y) {
       if (y >= 0) return groundAt(x, half) ? 0 : null;
       for (const item of platforms) {
@@ -82,6 +84,8 @@ export function createWorld() {
       }
       return null;
     },
+    // Najwyższe podłoże pod sową między poprzednią a obecną wysokością stóp (lądowanie w tej klatce); przy zeskoku
+    // pomija platformę, z której schodzi.
     surfaceBelow(x, half, previous, bottom, dropping) {
       let best = null;
       for (const item of platforms) {
@@ -94,6 +98,7 @@ export function createWorld() {
       if (previous <= 1e-6 && bottom >= 0 && groundAt(x, half)) return 0;
       return null;
     },
+    // Usuwa dziury i platformy daleko za sową.
     cleanup(before) {
       while (holes.length && holes[0].x + holes[0].width < before) holes.shift();
       while (platforms.length && platforms[0].x + platforms[0].width < before) platforms.shift();
@@ -103,6 +108,9 @@ export function createWorld() {
 
 const HIT_FAMILY = { dziura: "dziura" };
 
+// Bieg Sowiej Ucieczki (czysta logika, bez rysowania): sowa, trasa ze wzorów, przeszkody, liście, kózki i power-upy,
+// Gorączka Monster, rejs z humbakiem, wynik i zdarzenia dla dźwięku i ekranu. Zwraca sterowanie (press, release,
+// swipe), update(dt), takeEvents, summary oraz pomoce testów (setSafe, giveGoat, fillSplash, warp, prime).
 export function createRun({
   difficulty = "arcade",
   seed = Date.now(),
@@ -192,6 +200,7 @@ export function createRun({
   state.nextGoatAt = GOATS.every[0] * 0.5 + rng() * (GOATS.every[1] - GOATS.every[0]) * 0.5;
   state.nextBubbleAt = SPLASH.bubbleEvery[0] + rng() * (SPLASH.bubbleEvery[1] - SPLASH.bubbleEvery[0]);
 
+  // Zdarzenie biegu do odebrania przez takeEvents (dźwięk, cząsteczki, Akademia, zadania).
   function emit(type, detail = {}) {
     events.push({ type, ...detail });
   }
@@ -240,6 +249,7 @@ export function createRun({
 
   const GOAT_KINDS = Object.keys(GOATS.weights);
   let lastGoat = null;
+  // Losuje rodzaj kózki według wag (bez powtórzenia poprzedniej).
   function pickGoat() {
     const pool = GOAT_KINDS.filter((kind) => kind !== lastGoat);
     let pick = rng() * pool.reduce((sum, kind) => sum + GOATS.weights[kind], 0);
@@ -250,6 +260,7 @@ export function createRun({
     return (lastGoat = pool[pool.length - 1]);
   }
 
+  // Dokłada wzory trasy przed sową (do TRACK.lookahead); w czasie rejsu nic.
   function spawn() {
     if (state.bonus) return;
     while (state.trackEnd < owl.x + TRACK.lookahead) {
@@ -281,6 +292,9 @@ export function createRun({
     }
   }
 
+  // Trafienie przez Pracu albo Amic (nic w turbo, rejsie i nietykalności): tarcza je pochłania; inaczej Chmura Pracu
+  // podchodzi o krok, combo spada o poziom, chwila nietykalności, a gdy Chmura dogoni sowę — koniec biegu (w Trybie
+  // Przytulnym nie). Zwraca, czy trafiło.
   function hit(by, variant = null) {
     if (state.ended || state.safe || state.invulnerable > 0 || state.powerups.turbo > 0 || state.bonus) return false;
     // Tarcza pochłania jedno trafienie.
@@ -307,6 +321,7 @@ export function createRun({
     return true;
   }
 
+  // Koniec biegu (raz) z powodem.
   function end(reason = "gracz") {
     if (state.ended) return;
     state.ended = true;
@@ -314,6 +329,7 @@ export function createRun({
     emit("end", { reason });
   }
 
+  // Zebrany liść: punkty i liczba liści (×2 Podwajaczka, ×2 Gorączka), combo, tęczowy liść włącza Gorączkę.
   function collect(item) {
     item.taken = true;
     // Podwajaczka i Gorączka Monster: liście ×2 (razem ×4).
@@ -379,8 +395,10 @@ export function createRun({
 
   // ---------- „Rejs na humbaku” ----------
 
+  // Początek rejsu z humbakiem: trasa przed sową znika, zostaje morze z liśćmi.
   function startBonus() {
     const from = owl.x - 1;
+    // Zostawia tylko to, co już za sową.
     const keep = (list) => list.filter((item) => item.x < from);
     obstacles.splice(0, obstacles.length, ...keep(obstacles));
     leaves.splice(0, leaves.length, ...keep(leaves));
@@ -395,6 +413,7 @@ export function createRun({
     emit("bonusStart");
   }
 
+  // Koniec rejsu: premia za rejs i liście, przerwa humbaka (Plusk-o-metr stoi), powrót na trasę.
   function endBonus() {
     const bonus = state.bonus;
     const premium = WHALE.bonus + bonus.leaves * WHALE.perLeaf;
@@ -411,6 +430,7 @@ export function createRun({
     emit("bonusEnd", { premium, leaves: bonus.leaves });
   }
 
+  // Krok rejsu: humbak płynie, stuknięcie — wyskok z wody, zbieranie liści nad morzem.
   function updateBonus(dt) {
     const bonus = state.bonus;
     bonus.time -= dt;
@@ -460,6 +480,7 @@ export function createRun({
     if (bonus.time <= 0) endBonus();
   }
 
+  // Krok przeszkód, liści, kózek i bąbelków: ruch, zderzenia z sową, przeloty pod przeszkodą (zadania), zbieranie.
   function updateObjects(dt) {
     owlBox(owl, box);
     // Przeszkody.
@@ -545,6 +566,7 @@ export function createRun({
     }
   }
 
+  // Usuwa obiekty daleko za sową.
   function cleanup() {
     const before = owl.x - TRACK.cleanupBehind;
     while (obstacles.length && obstacles[0].x < before && (obstacles[0].passed || obstacles[0].hit)) obstacles.shift();
@@ -566,6 +588,7 @@ export function createRun({
       if (source === "keyboard") controls.jump = true;
       else state.pendingPress = PHYSICS.pressDelay;
     },
+    // Puszczenie ekranu: kończy szybowanie; zaległe stuknięcie zamienia się w skok.
     release() {
       controls.hold = false;
       if (state.pendingPress > 0) {
@@ -573,6 +596,7 @@ export function createRun({
         controls.jump = true;
       }
     },
+    // Przesunięcie: w dół — ślizg albo nurkowanie, w górę — skok (z zaległego stuknięcia).
     swipe(direction) {
       if (state.ended) return;
       if (direction === "down") {
@@ -583,6 +607,7 @@ export function createRun({
         controls.jump = true;
       }
     },
+    // Krok biegu: prędkość, czasy power-upów i Gorączki, fizyka sowy, trasa, obiekty, Chmura Pracu, wynik.
     update(dt) {
       if (state.ended) return;
       state.time += dt;
@@ -678,11 +703,13 @@ export function createRun({
     giveGoat(kind) {
       catchGoat({ kind, x: owl.x, taken: false });
     },
+    // Testy: pełny Plusk-o-metr (humbak gotowy).
     fillSplash() {
       state.splash = 1;
     },
     // Testy i zrzuty: przeskok o `meters` do przodu (czysta trasa od nowego miejsca, np. do innego biomu).
     warp(meters) {
+      // Zostawia tylko to, co już za sową.
       const keep = (list) => list.filter((item) => item.x < owl.x - 1);
       obstacles.splice(0, obstacles.length, ...keep(obstacles));
       leaves.splice(0, leaves.length, ...keep(leaves));
@@ -702,9 +729,11 @@ export function createRun({
     prime() {
       spawn();
     },
+    // Oddaje (i czyści) zdarzenia od ostatniej klatki.
     takeEvents() {
       return events.splice(0, events.length);
     },
+    // Podsumowanie biegu dla ekranu wyników, Akademii i rekordów.
     summary() {
       return {
         score: state.score,

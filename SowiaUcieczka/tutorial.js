@@ -21,6 +21,7 @@ function edgeOf(pattern) {
 // Skok nad telefonem: szczyt skoku (0,37 s) nad środkiem telefonu, z zapasem na opóźnienie dotyku (0,06 s):
 // odstęp = 0,43 · v − (połowa sowy + połowa telefonu).
 const JUMP_GAP = (speed) => 0.43 * speed - (OWL.hitWidth + OBSTACLES.telefon.box[0]) / 2;
+// Odległość, przy której samouczek zatrzymuje grę (liczba albo funkcja prędkości).
 const gapAt = (item, speed) => (typeof item.gap === "function" ? item.gap(speed) : item.gap);
 export const TUTORIAL_STEPS = Object.freeze(
   [
@@ -73,19 +74,23 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
   let owl = null;
   let speed = 0;
 
+  // Bieżący krok samouczka i jego bieżące oczekiwanie.
   const step = () => TUTORIAL_STEPS[index];
   const current = () => step()?.waits[wait] || null;
 
+  // Pokazuje (albo chowa) podpowiedź bieżącego oczekiwania.
   function prompt() {
     const item = current();
     onPrompt(item ? { text: item.text, gesture: item.gesture, step: index + 1, steps: TUTORIAL_STEPS.length } : null);
   }
 
+  // Zatrzymuje grę przy przeszkodzie i pokazuje podpowiedź.
   function freeze() {
     isFrozen = true;
     prompt();
   }
 
+  // Następny krok; po ostatnim samouczek się kończy.
   function next() {
     index += 1;
     wait = 0;
@@ -97,9 +102,11 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
   }
 
   return {
+    // Zapamiętuje, gdzie zaczyna się wzór samouczka.
     handleEvent(event) {
       if (event.type === "pattern" && event.id.startsWith("samouczek-")) starts.set(event.id, event.start);
     },
+    // Co klatkę: czy sowa dobiegła do miejsca zatrzymania bieżącego kroku.
     update(state) {
       if (finished) return;
       owl = state.owl;
@@ -123,6 +130,7 @@ export function createTutorial({ onPrompt = () => {}, onDone = () => {} } = {}) 
       if (item.gap !== undefined && owl.grounded && front >= start + active.edge - gapAt(item, state.speed)) freeze();
       else if (item.apex && !owl.grounded && owl.vy > -1) freeze();
     },
+    // Czy przyjąć ruch gracza („press”, „swipe-down”…): w zatrzymaniu tylko ten, którego uczy krok.
     accept(kind) {
       if (finished) return true;
       if (kind === "release") return true;

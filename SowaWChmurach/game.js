@@ -26,6 +26,7 @@ import { canisterX, contact, createHazard, createHazardPlanner, hazardPose, next
 import { createOwlBody, steerBy, stepOwl, wrapDelta, wrapX } from "./physics.js";
 import { createPlatform, isPerfect, land, landsOn, updatePlatforms } from "./platforms.js";
 
+// Poziom combo (×1–×SCORE.comboMax): +1 co SCORE.comboStep liści, zdeptań i idealnych lądowań bez trafienia.
 export const comboLevel = (chain) => Math.min(SCORE.comboMax, 1 + Math.floor(chain / SCORE.comboStep));
 
 // Indeks strefy wysokości (Ogródek, Blok, Chmury, Zorza, Kosmos).
@@ -71,6 +72,7 @@ export function createRun({
   const pose = { x: 0, y: 0 };
   const goatAt = { x: 0, y: 0, hopping: false };
   const events = [];
+  // Zdarzenie dla main.js — odbierane przez takeEvents().
   const emit = (type, detail = {}) => events.push({ type, ...detail });
 
   const state = {
@@ -132,6 +134,8 @@ export function createRun({
   // Start: sowa na ziemi ogródka od razu się wybija.
   state.owl.vy = OWL.jumpVelocity;
 
+  // Nowe platformy i liście do CAMERA.ahead nad dolną krawędzią widoku, a dla każdej nowej pary platform ścieżki —
+  // przeszkody, dodatki i gejzery.
   function spawn() {
     const before = state.platforms.length;
     generator.fill(state.cameraBottom + CAMERA.ahead, state.platforms, state.leaves);
@@ -148,6 +152,8 @@ export function createRun({
     }
   }
 
+  // Usuwa obiekty pod widokiem (ostatnia pewna platforma i cel ratunku zostają; przelatujące przeszkody znikają za
+  // kolumną).
   function cleanup() {
     const limit = state.cameraBottom - CAMERA.behind;
     state.platforms = state.platforms.filter(
@@ -167,6 +173,7 @@ export function createRun({
     });
   }
 
+  // Strata życia (w samouczku nie; w Trybie Przytulnym zostaje co najmniej 1).
   function loseLife() {
     if (state.safe) return;
     state.lives = state.cozy ? Math.max(1, state.lives - 1) : state.lives - 1;
@@ -239,6 +246,7 @@ export function createRun({
     }
   }
 
+  // Seria bez trafienia rośnie: nowy poziom combo i najlepsze combo.
   function addChain(amount = 1) {
     const previous = state.combo;
     state.chain += amount;
@@ -247,10 +255,13 @@ export function createRun({
     if (state.combo > previous) emit("combo", { combo: state.combo });
   }
 
+  // Punkty: wysokość × SCORE.perMeter + punkty za liście + premie.
   function updateScore() {
     state.score = Math.floor(state.height * SCORE.perMeter) + state.leafPoints + state.bonusPoints;
   }
 
+  // Odbicie od platformy: siła z rodzaju platformy, krucha gałązka pęka, idealne lądowanie (środek) daje premię serii,
+  // balkon liczony raz.
   function bounceFrom(platform) {
     const owl = state.owl;
     const result = land(platform);
@@ -284,6 +295,7 @@ export function createRun({
     }
   }
 
+  // Lądowanie przy opadaniu: najwyższa platforma, przez której wierzch przeszły stopy, albo ziemia ogródka.
   function landings(previousY) {
     const owl = state.owl;
     if (owl.vy > 0) return;
@@ -304,6 +316,7 @@ export function createRun({
   // Mnożnik liści: Podwajaczka × Gorączka Monster.
   const leafMultiplier = () => (state.powerups.podwajaczka > 0 ? 2 : 1) * (state.fever > 0 ? FEVER.multiplier : 1);
 
+  // Zebrane liście w zasięgu sowy: punkty × combo × mnożnik, liczba liści, seria; tęczowy liść włącza Gorączkę.
   function collectLeaves() {
     const owl = state.owl;
     const centerY = owl.y + OWL.center;
@@ -331,6 +344,7 @@ export function createRun({
     emit("fever", { duration: FEVER.duration });
   }
 
+  // Deszcz liści Gorączki: kolumna liści nad każdą platformą ścieżki przed sową (raz na platformę, bez huśtawek).
   function feverRain() {
     const owl = state.owl;
     for (const platform of state.platforms) {
@@ -446,6 +460,7 @@ export function createRun({
     return fallback;
   }
 
+  // Upadek pod ekran: −1 życie i combo w dół; przy zerze koniec biegu („upadek”), inaczej kózka leci po sowę.
   function startRescue() {
     const owl = state.owl;
     state.rescues += 1;
@@ -467,6 +482,7 @@ export function createRun({
     emit("rescue", { lives: state.lives });
   }
 
+  // Lot ratunkowy: sowa płynnie łukiem na cel ratunku, potem odbicie i chwila nietykalności.
   function updateRescue(dt) {
     const owl = state.owl;
     const rescue = state.rescue;
@@ -487,6 +503,7 @@ export function createRun({
     emit("rescued", { x: owl.x, y: owl.y });
   }
 
+  // Koniec biegu (raz): „trafienie”, „upadek” albo „gracz”.
   function finish(reason) {
     if (state.phase === "over") return;
     state.phase = "over";
@@ -511,6 +528,7 @@ export function createRun({
     emit("oceanStart", { duration: OCEAN.duration, x: geyser.x, y: geyser.y });
   }
 
+  // Krok Niebiańskiego Oceanu; po jego końcu sowa wraca nad gejzer z mocnym wybiciem i nietykalnością.
   function updateOcean(dt) {
     const owl = state.owl;
     const { bonus, geyser } = state.ocean;
@@ -534,6 +552,8 @@ export function createRun({
     emit("oceanEnd", { leaves: bonus.state.collected, points: bonus.state.points });
   }
 
+  // Krok biegu (w Trybie Przytulnym wolniejszy czas): ratunek albo ocean, inaczej ruch sowy, dodatki, przeszkody,
+  // lądowania, liście, gejzery, wysokość i strefa, kamera, nowe obiekty, sprzątanie, punkty i ratunek po upadku.
   function update(rawDt) {
     if (state.phase === "over") return;
     const dt = rawDt * (state.cozy ? COZY_TIME : 1);
@@ -589,6 +609,7 @@ export function createRun({
     steer(meters) {
       if (state.phase === "run" || state.phase === "ocean") steerBy(state.owl, meters);
     },
+    // Klawisze ←/→ (wciśnięte albo nie).
     setKeys(left, right) {
       state.keys.left = Boolean(left);
       state.keys.right = Boolean(right);
@@ -597,9 +618,11 @@ export function createRun({
     setTilt(speed) {
       state.keys.tilt = Number.isFinite(speed) ? speed : null;
     },
+    // Samouczek: w trybie bezpiecznym ratunek i trafienia nie zabierają żyć.
     setSafe(value) {
       state.safe = Boolean(value);
     },
+    // Koniec biegu z zewnątrz (gracz, Tryb Przytulny).
     end(reason = "gracz") {
       finish(reason);
     },
@@ -652,6 +675,7 @@ export function createRun({
       state.cameraBottom = Math.max(state.cameraBottom, y - CAMERA.owlShare * WORLD.height);
       spawn();
     },
+    // Podsumowanie biegu dla ekranu wyników i zapisu (punkty, wysokość, liście, combo, idealne lądowania, zdeptania…).
     summary() {
       updateScore();
       return {

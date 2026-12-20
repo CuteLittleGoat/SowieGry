@@ -2,17 +2,17 @@
 
 Sowia Ucieczka to przebudowany SowaRunner. Sówka ucieka przed **Chmurą Pracu** i biegnie przez Sowi Świat: skacze, szybuje, ślizga się i zbiera liście monstery.
 
-Grasz z menu: karta **Łąka — Sowia Ucieczka** (ze znaczkiem „Nowe!”), przycisk **Graj**. Dawny adres gry (`…/SowaRunner/`) od 2 listopada 2026 już nie działa — wchodź przez menu (stare zakładki i skróty trzeba zapisać na nowo). Twoje rekordy, top 10 i wyniki wyzwań dnia z SowaRunner zostały.
+Grasz z **Sowiej Dziupli** (ekran główny SowieGry): na tablicy korkowej stuknij **Graj** na karcie **Sowia Ucieczka** (ze znaczkiem „Nowe!”). Ta sama karta (Łąka) jest w dawnym menu z zakładkami — w Dziupli otwiera je przycisk **Więcej**; tam są też Ustawienia i zakładka **Sowa**. Dawny adres gry (`…/SowaRunner/`) od 2 listopada 2026 już nie działa — wchodź przez Dziuplę (stare zakładki i skróty trzeba zapisać na nowo). Twoje rekordy, top 10 i wyniki wyzwań dnia z SowaRunner zostały.
 
 ## Start
 
 1. Wybierz poziom: **Chill** (wolniej), **Arcade** albo **Chaos** (szybciej, trudniejsze fragmenty wcześniej). Każdy poziom ma osobne rekordy — pod przyciskami widać rekord wybranego poziomu.
 2. Stuknij **Start**.
-3. **Zadania ×N** pokazuje Twoje 3 zadania biegu i Sowi mnożnik, **Wyzwanie dnia** otwiera trasę dnia, **Jak grać?** pokazuje krótką instrukcję, **Samouczek** uruchamia samouczek jeszcze raz, **Menu** wraca do menu SowieGry.
+3. **Zadania ×N** pokazuje Twoje 3 zadania biegu i Sowi mnożnik, **Wyzwanie dnia** otwiera trasę dnia, **Jak grać?** pokazuje krótką instrukcję, **Samouczek** uruchamia samouczek jeszcze raz, **Menu** wraca do Sowiej Dziupli.
 
 ## Samouczek
 
-Przy pierwszym biegu gra uczy ruchów w 4 krótkich krokach: skok nad telefonem, ślizg pod dymkiem, podwójny skok na wysoką platformę i szybowanie nad szeroką dziurą. Tuż przed przeszkodą gra się zatrzymuje i pokazuje, co zrobić (animowany palec i krótki opis) — rusza dopiero, gdy wykonasz ten ruch. W samouczku nic Ci nie grozi. Samouczek możesz powtórzyć przyciskiem **Samouczek** na ekranie tytułowym (albo **Jak grać?** → **Zagraj samouczek**). W menu głównym (zakładka **Sowa** → **Ustawienia**) przycisk **Powtórz samouczki we wszystkich grach** sprawia, że samouczek pokaże się przy następnym wejściu do każdej gry.
+Przy pierwszym biegu gra uczy ruchów w 4 krótkich krokach: skok nad telefonem, ślizg pod dymkiem, podwójny skok na wysoką platformę i szybowanie nad szeroką dziurą. Tuż przed przeszkodą gra się zatrzymuje i pokazuje, co zrobić (animowany palec i krótki opis) — rusza dopiero, gdy wykonasz ten ruch. W samouczku nic Ci nie grozi. Samouczek możesz powtórzyć przyciskiem **Samouczek** na ekranie tytułowym (albo **Jak grać?** → **Zagraj samouczek**). W dawnym menu (zakładka **Sowa** → **Ustawienia**) przycisk **Powtórz samouczki we wszystkich grach** sprawia, że samouczek pokaże się przy następnym wejściu do każdej gry.
 
 ## Sterowanie (jedną ręką, w dowolnym miejscu ekranu)
 
@@ -40,7 +40,7 @@ Gra wybacza: skok działa jeszcze chwilę po zejściu z krawędzi, a stuknięcie
 
 Trzy serduszka w prawym górnym rogu to odległość chmury za sową. Każde trafienie przybliża chmurę o krok (widać ją coraz bliżej po lewej stronie). Po trafieniu sowa przez chwilę miga i nic jej nie grozi. **400 m bez trafienia oddala chmurę o krok.** Gdy chmura dogoni sowę, bieg się kończy.
 
-**Tryb Przytulny** (Ustawienia w menu, zakładka Sowa) działa z poziomem Chill: sowa biegnie wolniej, a chmura nigdy jej nie dogoni. Bieg kończysz w menu pauzy przyciskiem **Zakończ bieg**.
+**Tryb Przytulny** (Ustawienia w dawnym menu, zakładka Sowa) działa z poziomem Chill: sowa biegnie wolniej, a chmura nigdy jej nie dogoni. Bieg kończysz w menu pauzy przyciskiem **Zakończ bieg**.
 
 ## Punkty
 
@@ -77,7 +77,7 @@ Co kilkaset metrów między przeszkodami podskakuje kózka. Wbiegnij w nią albo
 
 Aktywne kózki widać w prawym górnym rogu z paskiem pozostałego czasu (miga, gdy się kończy).
 
-W **Sowim Butiku** (menu → zakładka **Sowa**) możesz za piórka wydłużyć działanie kózek: ×1,2, ×1,4 albo ×1,6 — dotyczy to też paska czasu przy ikonie kózki. Tam kupisz też inne gatunki sów (Twoja sowa w grze będzie wtedy np. Puszczykiem) i nowe stroje.
+W **Sowim Butiku** (w Dziupli albo w dawnym menu → zakładka **Sowa**) możesz za piórka wydłużyć działanie kózek: ×1,2, ×1,4 albo ×1,6 — dotyczy to też paska czasu przy ikonie kózki. Tam kupisz też inne gatunki sów (Twoja sowa w grze będzie wtedy np. Puszczykiem) i nowe stroje.
 
 ## Gorączka Monster
 
@@ -103,23 +103,23 @@ Gra sama się wstrzymuje, gdy przejdziesz do innej aplikacji, zablokujesz ekran,
 
 ## Misje i dodatki do garderoby
 
-Jak w dawnym SowaRunner, bieg posuwa **misje garderoby** (zakładka **Sowa** w menu): 20 liści, dodatkowe życie (tu: Chmura Pracu się oddala), 3 × „O włos!”, combo ×4 i **1000 m w jednym biegu** (nagroda: **Czapka z daszkiem**). Ukończona misja odblokowuje dodatek — komunikat „Misja ukończona” zobaczysz na ekranie wyników. Seria liści zebranych bez trafienia liczy się do zadań Sowiej Akademii i zdjęć w Galerii.
+Jak w dawnym SowaRunner, bieg posuwa **misje garderoby** (zakładka **Sowa** w dawnym menu): 20 liści, dodatkowe życie (tu: Chmura Pracu się oddala), 3 × „O włos!”, combo ×4 i **1000 m w jednym biegu** (nagroda: **Czapka z daszkiem**). Ukończona misja odblokowuje dodatek — komunikat „Misja ukończona” zobaczysz na ekranie wyników. Seria liści zebranych bez trafienia liczy się do zadań Sowiej Akademii i zdjęć w Galerii.
 
 ## Komentarze sowy
 
-Czasem sowa coś powie („Hu-hu! Ale lot!”, „Pracu Pracu? Nie dzisiaj!”, „Monstera zauważona!”…) — najwyżej raz na 15 sekund i tylko, gdy nie ma innego komunikatu. Wyłączysz to w menu głównym SowieGry, w zakładce **Sowa** (przełącznik **Komentarze sowy**).
+Czasem sowa coś powie („Hu-hu! Ale lot!”, „Pracu Pracu? Nie dzisiaj!”, „Monstera zauważona!”…) — najwyżej raz na 15 sekund i tylko, gdy nie ma innego komunikatu. Wyłączysz to w dawnym menu z zakładkami, w zakładce **Sowa** (przełącznik **Komentarze sowy**).
 
 ## Garderoba
 
-Dodatek wybrany w garderobie (menu pauzy albo menu główne) sowa nosi w biegu. **Ślad bąbelków** zostawia za sową unoszące się bąbelki (nie przy włączonym ograniczeniu ruchu).
+Dodatek wybrany w garderobie (menu pauzy albo zakładka **Sowa** w dawnym menu) sowa nosi w biegu. **Ślad bąbelków** zostawia za sową unoszące się bąbelki (nie przy włączonym ograniczeniu ruchu).
 
 ## Muzyka i dźwięk
 
-W biegu gra własna, skoczna muzyka, a w czasie rejsu — pieśń humbaka. W pauzie muzyka cichnie. Muzykę i efekty wyłączysz w menu pauzy (**Ustawienia**) albo w menu głównym (zakładka **Sowa**). Gdy muzyka jest wyłączona, gra jej w ogóle nie pobiera.
+W biegu gra własna, skoczna muzyka, a w czasie rejsu — pieśń humbaka. W pauzie muzyka cichnie. Muzykę i efekty wyłączysz w menu pauzy (**Ustawienia**) albo w dawnym menu (zakładka **Sowa**). Gdy muzyka jest wyłączona, gra jej w ogóle nie pobiera.
 
 ## Płynność
 
-Na słabszym telefonie gra sama trochę obniża ostrość obrazu, żeby bieg był płynny, a gdy znów jest płynnie — wraca do pełnej ostrości. Jeśli to nie wystarczy, zapyta: „Gra trochę zwalnia. Włączyć tryb „Oszczędzanie baterii”?”. Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) jest w menu pauzy (**Ustawienia**) i w menu głównym (zakładka **Sowa**); zostaje na tym telefonie. Dopisek `?perf=1` do adresu pokazuje w lewym dolnym rogu licznik płynności (klatki na sekundę, ostrość obrazu, poziom automatu).
+Na słabszym telefonie gra sama trochę obniża ostrość obrazu, żeby bieg był płynny, a gdy znów jest płynnie — wraca do pełnej ostrości. Jeśli to nie wystarczy, zapyta: „Gra trochę zwalnia. Włączyć tryb „Oszczędzanie baterii”?”. Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) jest w menu pauzy (**Ustawienia**) i w dawnym menu (zakładka **Sowa**); zostaje na tym telefonie. Dopisek `?perf=1` do adresu pokazuje w lewym dolnym rogu licznik płynności (klatki na sekundę, ostrość obrazu, poziom automatu).
 
 ## Dla ciekawskich
 

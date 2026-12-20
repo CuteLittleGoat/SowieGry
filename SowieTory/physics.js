@@ -3,6 +3,7 @@
 import { LANES, OWL } from "./config.js";
 import { laneX } from "./projection.js";
 
+// Ograniczenie wartości do przedziału.
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Sowa na środkowym torze, na ziemi.

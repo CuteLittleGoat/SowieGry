@@ -4,6 +4,7 @@ import { computeLayout } from "../shared/engine/view.js";
 import { createCamera } from "../shared/engine/camera.js";
 import { OWL, VIEW } from "./config.js";
 
+// Ogranicza liczbę do przedziału [min, max].
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Odległość od przodu sowy do prawej krawędzi ekranu przy danej widocznej szerokości świata.

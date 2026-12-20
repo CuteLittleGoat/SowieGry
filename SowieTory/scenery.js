@@ -23,6 +23,7 @@ export const SHOP_ZONES = Object.freeze([
 const ZONE_SLOTS = 6;
 const WIDTHS = { regal: 1.6, piekarnia: 1.6, warzywniak: 1.6, lodowka: 1.6, kwiaty: 1.2, promocja: 1.6, kasa: 1.6 };
 
+// Stała pseudolosowość dekoracji: ta sama liczba 0–1 dla tego samego ziarna (część ułamkowa sinusa).
 export function hash(value) {
   const x = Math.sin(value * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -40,6 +41,7 @@ export const SCENERY = Object.freeze({
   biedronka: {
     spacing: 3.2,
     ground: "#dfe4ea",
+    // Alejka sklepu: strefa co ZONE_SLOTS miejsc, czasem koszyki i pracownik z paleciakiem.
     side(slot, side) {
       const seed = slot * 2 + (side > 0 ? 1 : 0);
       const zone = SHOP_ZONES[Math.floor(slot / ZONE_SLOTS) % SHOP_ZONES.length];
@@ -56,6 +58,7 @@ export const SCENERY = Object.freeze({
   festiwal: {
     spacing: 3.6,
     ground: "#cfe8c8",
+    // Festiwal roślin: stojaki, wózki z kwiatami, namioty i balony wybrane ziarnem.
     side(slot, side) {
       const seed = slot * 2 + (side > 0 ? 1 : 0);
       const pick = hash(seed);
@@ -72,6 +75,7 @@ export const SCENERY = Object.freeze({
   prl: {
     spacing: 3.5,
     ground: "#b9c79e",
+    // Osiedle z PRL-u: bloki co drugie miejsce, ławki i trzepaki po lewej.
     side(slot, side) {
       const seed = slot * 2 + (side > 0 ? 1 : 0);
       const items = [];
@@ -91,6 +95,7 @@ export const SCENERY = Object.freeze({
   amic: {
     spacing: 4,
     ground: "#b8c2ca",
+    // Stacja Amic: sklep, pylon cenowy, myjnia, butle gazu i stanowisko powietrza.
     side(slot, side) {
       const seed = slot * 2 + (side > 0 ? 1 : 0);
       const items = [];

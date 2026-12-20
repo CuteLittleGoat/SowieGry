@@ -168,4 +168,5 @@ export function obstacleBox(item, time, out = { left: 0, right: 0, top: 0, botto
   return out;
 }
 
+// Czy dwa prostokąty (left, right, top, bottom) nachodzą na siebie.
 export const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;

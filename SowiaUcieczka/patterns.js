@@ -7,6 +7,8 @@ import { DIFFICULTIES, TIER_DISTANCE, TRACK } from "./config.js";
 
 // ---------- Język wzorów ----------
 
+// Klocki wzorów (x — kafelki od początku wzoru, level — piętro platformy): przeszkoda, liść, łuk i zygzak liści,
+// platforma, dziura, ściana karteczek, rój maili, sam wzór (id, próg trudności, długość, tagi).
 const ob = (kind, x, { level = 0, vx = 0 } = {}) => ({ type: "obstacle", kind, x, level, vx });
 const leaf = (x, height, kind = "zielony", level = 0) => ({ type: "leaf", kind, x, height, level });
 // Łuk liści od x0 do x1, najwyżej `peak` j. nad podłożem (na końcach 0,7 j.).
@@ -224,8 +226,6 @@ export const TUTORIAL_PATTERNS = Object.freeze([
   pattern("samouczek-szybowanie", 0, 22, ["tutorial", "hole"], [hole(9, 6), arc(8.4, 15.6, 2.8, 7)]),
 ]);
 
-export const PATTERN_BY_ID = Object.freeze(Object.fromEntries(PATTERNS.map((item) => [item.id, item])));
-
 // Najwyższy próg dostępny na tym dystansie (progi mnożone przez tierScale poziomu trudności).
 export function tierAt(distance, difficulty = "arcade") {
   const scale = DIFFICULTIES[difficulty]?.tierScale ?? 1;
@@ -246,6 +246,8 @@ export function createTrack({ difficulty = "arcade", random = Math.random, patte
   // Wzory wstępne (np. samouczek) — najpierw one, po kolei; potem oddech i zwykłe losowanie.
   const queue = [...intro];
 
+  // Następny wzór: najpierw kolejka (np. samouczek), potem losowanie z progu trudności dystansu (bez powtórek i z
+  // oddechem po trudnym).
   function choose(distance) {
     if (queue.length) {
       const next = queue.shift();

@@ -28,6 +28,7 @@ const LEAF_CODES = new Set(["o", "^", "_", "g"]);
 
 const LANE_OF_INDEX = [-1, 0, 1];
 
+// Jeden rząd wzoru (trzy znaki na trzy tory) → przeszkody i liście z położeniem z; błąd przy złym kodzie.
 function parseRow(z, obstacles, leaves = "...") {
   const items = [];
   [...obstacles].forEach((code, index) => {
@@ -268,6 +269,7 @@ export const PATTERN_BY_ID = Object.freeze(Object.fromEntries(PATTERNS.map((item
 
 // Próg trudności na dystansie kampanii (m): 0 do 300 m, 1 do 900 m, 2 do 1800 m, potem 3.
 export const TIER_DISTANCE = Object.freeze([0, 300, 900, 1800]);
+// Próg trudności dla dystansu: ostatni próg z TIER_DISTANCE, który już minął.
 export function tierAt(distance) {
   let tier = 0;
   for (let index = 0; index < TIER_DISTANCE.length; index += 1) if (distance >= TIER_DISTANCE[index]) tier = index;
@@ -298,6 +300,7 @@ export function createTrack({ random, patterns = PATTERNS, intro = [] }) {
     .filter(Boolean);
   let count = 0;
   return {
+    // Następny wzór: najpierw kolejka wstępna, potem losowanie wg zasad z opisu createTrack.
     choose(distance, stageId = null) {
       if (queue.length) return queue.shift();
       count += 1;

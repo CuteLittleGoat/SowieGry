@@ -5,7 +5,16 @@ import { drawShadow } from "../shared/engine/sprites.js";
 import { drawOwl } from "../shared/world/owl.js";
 import { COLORS, font } from "../shared/world/tokens.js";
 import { OBSTACLES, obstacleBox } from "./obstacles.js";
-import { BIOMES, OCEAN, biomeBlend, drawBiomeBackground, drawOcean, groundStyle, skyColors } from "./backgrounds.js";
+import {
+  BIOMES,
+  OCEAN,
+  biomeBlend,
+  drawBiomeBackground,
+  drawOcean,
+  groundStyle,
+  hash,
+  skyColors,
+} from "./backgrounds.js";
 import { PLATFORM_THICKNESS } from "./config.js";
 import { goatLift } from "./game.js";
 
@@ -14,16 +23,14 @@ export { BIOMES };
 const LEAF_SPRITE = { zielony: "lisc-zielony", zloty: "lisc-zloty", teczowy: "lisc-teczowy" };
 const NOTE_COLORS = ["#fff39a", "#ffc8d5", "#c8f0ff", "#d7f7c2"];
 
-function hash(value) {
-  const x = Math.sin(value * 127.1) * 43758.5453;
-  return x - Math.floor(x);
-}
-
+// Rysownik Sowiej Ucieczki na płótnie `canvas` (widok i kamera z Sowiego Silnika, grafiki z atlasu). Zwraca draw, popup
+// i clearPopups.
 export function createRenderer({ canvas, view, camera, atlas }) {
   const context = canvas.getContext("2d");
   const popups = [];
   let skyCache = null;
 
+  // Gradient nieba (zapamiętany, dopóki nie zmienią się kolory albo wysokość ekranu).
   function sky(layout, colors) {
     const key = `${layout.cssHeight}|${colors[0]}|${colors[1]}`;
     if (!skyCache || skyCache.key !== key) {
@@ -37,6 +44,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     context.fillRect(0, 0, layout.cssWidth, layout.cssHeight);
   }
 
+  // Ziemia z przerwami na dziury (z brzegiem i paskami).
   function ground(bounds, world, style) {
     const holes = world.holes;
     let x = bounds.left - 1;
@@ -80,6 +88,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     else context.rect(x, y, width, height);
   }
 
+  // Platformy z zaokrąglonymi rogami.
   function platforms(bounds, world, style) {
     for (const item of world.platforms) {
       if (item.x + item.width < bounds.left || item.x > bounds.right) continue;
@@ -98,6 +107,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     }
   }
 
+  // Liście (lekko się kołyszą); zebrane i niewidoczne pomija.
   function leaves(bounds, state) {
     for (const item of state.leaves) {
       if (item.taken || item.x < bounds.left - 1) continue;
@@ -110,6 +120,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     }
   }
 
+  // Ściana karteczek: kolorowe karteczki z bazgrołami, lekko przekrzywione.
   function notes(box, time) {
     // Ściana karteczek: kolorowe karteczki z „bazgrołami”, lekko przekrzywione.
     const size = 0.6;
@@ -140,6 +151,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
   }
 
   const box = { left: 0, right: 0, top: 0, bottom: 0 };
+  // Przeszkody Pracu i Amic w zasięgu ekranu (ostrzeżenia „!” rysuje osobno warnings()).
   function obstacles(bounds, state) {
     for (const item of state.obstacles) {
       if (item.x < bounds.left - 3) continue;
@@ -161,6 +173,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     }
   }
 
+  // Sowa z cieniem na podłożu, mruganiem po trafieniu i efektami power-upów (tarcza, magnes, turbo).
   function owlSprite(state, animator, cosmetic) {
     const owl = state.owl;
     const blink = state.invulnerable > 0 && Math.floor(state.time * 12) % 2 === 0;
@@ -243,6 +256,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     context.restore();
   }
 
+  // Napisy punktów unoszące się i znikające.
   function popupsDraw(dt) {
     context.textAlign = "center";
     context.textBaseline = "middle";
@@ -315,6 +329,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     }
   }
 
+  // Bąbelki humbaka (Plusk-o-metr) z połyskiem.
   function bubbles(bounds, state) {
     for (const bubble of state.bubbles) {
       if (bubble.taken || bubble.x < bounds.left - 1 || bubble.x > bounds.right + 1) continue;
@@ -403,13 +418,17 @@ export function createRenderer({ canvas, view, camera, atlas }) {
 
   return {
     context,
+    // Nowy napis punktów w miejscu świata (najwyżej 13 naraz).
     popup(text, x, y, color = COLORS.bialy, size = 34) {
       if (popups.length > 12) popups.shift();
       popups.push({ text, x, y, color, size, life: 0.9 });
     },
+    // Usuwa wszystkie napisy (nowy bieg).
     clearPopups() {
       popups.length = 0;
     },
+    // Rysuje klatkę: niebo i biom (albo morze w rejsie), ziemię, platformy, obiekty, sowę, Chmurę Pracu, cząsteczki i
+    // napisy.
     draw({ state, animator, cosmetic = "none", particles, dt = 0, showCloud = true, reducedMotion = false }) {
       const layout = view.layout();
       const blend = biomeBlend(state.distance);

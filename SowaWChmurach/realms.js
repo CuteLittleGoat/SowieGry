@@ -7,19 +7,22 @@
 // (context, layout, bottom, time, alpha) — `bottom` to dolna krawędź widoku (m), `layout.scale` — piksele na metr.
 import { COLORS } from "../shared/world/tokens.js";
 
-function hash(value) {
+// Stała pseudolosowość dekoracji: ta sama liczba 0–1 dla tego samego `value` (część ułamkowa sinusa). Używają jej też
+// scenery.js i render.js.
+export function hash(value) {
   const x = Math.sin(value * 127.1) * 43758.5453;
   return x - Math.floor(x);
 }
 
-// Reszta z dzielenia zawsze nieujemna (warstwy powtarzane co `period`).
-const wrap = (value, period) => ((value % period) + period) % period;
+// Reszta z dzielenia zawsze nieujemna (warstwy powtarzane co `period`); używa jej też scenery.js.
+export const wrap = (value, period) => ((value % period) + period) % period;
 
 // Pozycja pionowa elementu powtarzanego co `span` z paralaksą `rate` (ułamek ruchu kamery). Co 1,6 wysokości ekranu:
 // znak rozpoznawczy krainy (piramidy, świątynia, brama…) jest na ekranie przez większość lotu.
 const layer = (layout, bottom, fraction, rate, span = layout.cssHeight * 1.6) =>
   wrap(fraction * layout.cssHeight + bottom * layout.scale * rate, span) - layout.cssHeight * 0.5;
 
+// Wypełnione koło.
 function circle(context, x, y, radius) {
   context.beginPath();
   context.arc(x, y, radius, 0, Math.PI * 2);
@@ -76,6 +79,7 @@ function falling(context, layout, time, alpha, { count, color, size, speed, seed
 
 // ---------- Mgławica ----------
 
+// Strefa `mglawica` — „Mgławica” (od 1900 m wysokości).
 export function nebula(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const clouds = [
@@ -100,6 +104,7 @@ export function nebula(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina nordycka: zorza, tęczowy most i drzewo świata ----------
 
+// Strefa `nordycka` — „Tęczowy Most” (od 2300 m wysokości).
 export function norse(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -154,6 +159,7 @@ export function norse(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina egipska: gwiezdna rzeka, piramidy na obłokach i łódź słońca ----------
 
+// Strefa `egipska` — „Złota Pustynia” (od 2700 m wysokości).
 export function egypt(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -208,6 +214,7 @@ export function egypt(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina grecka: świątynia na obłokach i złote liście laurowe ----------
 
+// Strefa `grecka` — „Olimp” (od 3100 m wysokości).
 export function greek(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -245,6 +252,7 @@ export function greek(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina japońska: góra ze śnieżnym szczytem, brama torii, lampiony i płatki sakury ----------
 
+// Strefa `japonska` — „Kraina Torii” (od 3500 m wysokości).
 export function japan(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -299,6 +307,7 @@ export function japan(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina aztecka: tarcza słońca, schodkowa piramida i płatki nagietków ----------
 
+// Strefa `aztecka` — „Słoneczne Schody” (od 3900 m wysokości).
 export function aztec(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -339,6 +348,7 @@ export function aztec(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina chińska: pagoda, czerwone lampiony i chmurny smok ----------
 
+// Strefa `chinska` — „Smocze Chmury” (od 4300 m wysokości).
 export function chinese(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -388,6 +398,7 @@ export function chinese(context, layout, bottom, time, alpha) {
 
 // ---------- Kraina hinduska: góra ze złotym szczytem, mandala, lotosy i lampki ----------
 
+// Strefa `hinduska` — „Lotosowa Góra” (od 4700 m wysokości).
 export function hindu(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;
@@ -453,6 +464,7 @@ export function hindu(context, layout, bottom, time, alpha) {
 
 // ---------- Sowie Zaświaty: księżyc, nietoperze, duszki-sówki, świeczki i gołe drzewa ----------
 
+// Strefa `zaswiaty` — „Sowie Zaświaty” (od 5100 m wysokości).
 export function owlAfterlife(context, layout, bottom, time, alpha) {
   const k = layout.scale;
   const width = layout.cssWidth;

@@ -1712,7 +1712,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1b   | `shared/engine/`, `shared/ui/`, `shared/world/`                                                                                                                                                                                           | ✅ 2026-12-15 |
 | A1c   | `shared/menu/`, `shared/meta/`                                                                                                                                                                                                            | ✅ 2026-12-15 |
 | A1d   | `shared/dziupla/` (Sowia Dziupla, Butik, Wypluffkomat)                                                                                                                                                                                    | ✅ 2026-12-20 |
-| A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ⏳            |
+| A1e   | Sowia Ucieczka, Sowie Tory, Sowa w Chmurach (kod i `docs/`)                                                                                                                                                                               | ✅ 2026-12-20 |
 | A1f   | Sowie Ogrody, Łącz i Hoduj (kod i `docs/`)                                                                                                                                                                                                | ⏳            |
 | A1g   | Sowie Trójki (kod i `docs/`)                                                                                                                                                                                                              | ⏳            |
 | A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ⏳            |
@@ -1767,6 +1767,22 @@ Wyniki części:
   rysunki zostały proste), adresy z zakładką (`dziupla.html#…` → `index.html#…`, z `#dekorator`). Usunięty martwy kod:
   `gardenChapterName` w `plants.js` (nazwę rozdziału Ogrodów liczy `state.js`). Dokumentacja: `docs/Documentation.md`
   (`sceneFiles`, `plantShapesFor`, opis folderów `dziupla/` i `menu/` — Dziupla jest stroną startową).
+- **A1e (2026-12-20):** Sowia Ucieczka, Sowie Tory i Sowa w Chmurach — komentarz na początku w `index.html` każdej
+  z gier (nazwa i identyfikator gry, kolejność skryptów) i ok. 280 komentarzy przy funkcjach (logika biegu i lotu,
+  wzory tras, kamera, rysowanie, finał z basenem, rejs i Niebiański Ocean, krainy ponad Kosmosem, samouczki, strony
+  gier). Bez komentarza zostały tylko jednolinijkowe pomocnicze strzałki opisane zbiorczo nad nimi i funkcje rysujące
+  wewnątrz opisanych funkcji. Nieaktualne komentarze poprawione: „życia” w Sowiej Ucieczce to kroki Chmury Pracu
+  (`hit`), ostrzeżenia „!” rysuje osobna funkcja, Tory włączają muzykę planszy przy zdarzeniu „stage”, w nagłówku
+  Dziupli Dekorator „wkrótce” (działa od D4). Powtórzenia usunięte: `hash` (pseudolosowość dekoracji) była w Ucieczce
+  w dwóch plikach, a w Sowie w Chmurach w trzech (z `wrap` w dwóch) — teraz po jednej, eksportowanej
+  (`SowiaUcieczka/backgrounds.js`, `SowaWChmurach/realms.js`). Martwy kod: `PATTERN_BY_ID` w Sowiej Ucieczce (nikt go
+  nie czytał; w Torach jest używany i zostaje) i nieużywana zmienna `pause` w trzech grach (menu pauzy samo słucha
+  powłoki). Eksporty używane tylko we własnym pliku (np. `aheadDistance`, `SHOP_ZONES`, funkcje krain) zostają — są
+  opisane w dokumentacji jako części modułu. Dokumentacja: każdy eksport wymieniony w `docs/Documentation.md` gry
+  (dopisane `PLATFORM_THICKNESS`, `DIFFICULTY_ORDER`, `OBSTACLES`, `TASK_BY_ID`, `createRenderer` Torów i Chmur,
+  wspólne `hash` / `wrap`). README trzech gier poprawione: gry otwiera się z Sowiej Dziupli (nie z „menu głównego”),
+  **Menu** w grze wraca do Dziupli, a Ustawienia, Sowi Butik i zakładka **Sowa** są w dawnym menu z zakładkami
+  (w Dziupli przycisk **Więcej**).
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1780,6 +1796,10 @@ Wyniki części:
   `shared/menu/demo.js`). Ikonki gier i dodatków w `SowiePlatform` (🏃, 🎀…) nie są dziś nigdzie wyświetlane.
   Rekomendacja: przy 6.12 — rysowane ikonki dla osiągnięć, rekordów i przycisku muzyki; nieużywane pola `icon`
   w rejestrze zostawić (nic nie psują) albo usunąć w tym samym zadaniu.
+- (A1e) Emoji w trzech grach: 💤 przy odpoczywającym humbaku w Plusk-o-metrze Sowiej Ucieczki
+  (`SowiaUcieczka/style.css`), ☕ i 🌿 w komunikatach Sowy w Chmurach („Balkon — chwila oddechu”, „Tęczowa monstera!”).
+  Gwiazdki ★ / ☆ w podsumowaniu planszy Sowich Torów to zwykłe znaki pisma (nie emoji). Rekomendacja: przy 6.12 —
+  rysowana ikonka zamiast 💤, a ☕ i 🌿 po prostu usunąć z tekstu.
 
 **Poprawione błędy (osobne commity z testem):**
 

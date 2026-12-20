@@ -6,6 +6,7 @@ import { COLORS, font } from "../shared/world/tokens.js";
 
 const INK = COLORS.kontur;
 
+// Ścieżka prostokąta z zaokrąglonymi rogami (promień nie większy niż połowa boku).
 function rounded(context, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2);
   context.beginPath();
@@ -28,6 +29,7 @@ export function box(context, x, y, width, height, fill, radius = 0.06, line = 0.
   context.stroke();
 }
 
+// Elipsa z wypełnieniem i opcjonalnym konturem (line 0 — bez obrysu).
 export function ellipse(context, x, y, rx, ry, fill, line = 0.04) {
   context.beginPath();
   context.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
@@ -40,6 +42,7 @@ export function ellipse(context, x, y, rx, ry, fill, line = 0.04) {
   }
 }
 
+// Napis na rekwizycie: font 32 px przeskalowany do `size` m, wyśrodkowany.
 function label(context, text, x, y, size, color = COLORS.bialy, weight = 700) {
   context.save();
   context.translate(x, y);
@@ -739,6 +742,7 @@ function seedlingTent(context, t, seed) {
   label(context, "SADZONKI", 0, -1.72, 0.14, COLORS.monsteraCiemna);
 }
 
+// Pęk pięciu kołyszących się balonów na sznurkach (festiwal roślin).
 function balloons(context, t, seed) {
   const colors = [COLORS.policzki, COLORS.woda, COLORS.zloto, COLORS.fiolet, COLORS.monsteraJasna];
   context.strokeStyle = COLORS.szaryCiemny;
@@ -777,6 +781,7 @@ function kiosk(context) {
   box(context, -0.8, -0.95, 1.6, 0.12, "#8a5a3b", 0.03, 0.03);
 }
 
+// Mały fiat w jednym z czterech kolorów (osiedle z PRL-u).
 function smallFiat(context, t, seed) {
   const body = ["#d9b23a", "#8fb56f", "#c8553d", COLORS.woda][seed % 4];
   box(context, -0.62, -0.85, 1.24, 0.55, body, 0.2);
@@ -787,6 +792,7 @@ function smallFiat(context, t, seed) {
   box(context, 0.36, -0.72, 0.2, 0.12, COLORS.zloto, 0.04, 0.02);
 }
 
+// Piaskownica z wiaderkiem i łopatką (osiedle z PRL-u).
 function sandbox(context, t, seed) {
   box(context, -0.75, -0.3, 1.5, 0.3, "#c9965f", 0.04);
   ellipse(context, 0, -0.32, 0.65, 0.1, "#f2d38b", 0);
@@ -823,6 +829,7 @@ function carWash(context, t) {
   }
 }
 
+// Klatka z butlami gazu (stacja Amic).
 function gasCage(context) {
   box(context, -0.6, -1.3, 1.2, 1.3, COLORS.szary, 0.04);
   for (let index = 0; index < 4; index += 1) {
@@ -842,6 +849,7 @@ function gasCage(context) {
   label(context, "GAZ", 0, -1.44, 0.13, COLORS.amicCzerwony);
 }
 
+// Stanowisko powietrza „AIR” z wężem (stacja Amic).
 function airStation(context) {
   box(context, -0.25, -1.4, 0.5, 1.4, COLORS.amicZielony, 0.06);
   box(context, -0.18, -1.3, 0.36, 0.3, COLORS.bialy, 0.04, 0.02);

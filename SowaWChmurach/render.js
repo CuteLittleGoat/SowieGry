@@ -9,17 +9,14 @@ import { FADE, HAZARDS, OWL, WORLD, ZONES } from "./config.js";
 import { goatPose } from "./extras.js";
 import { whaleX } from "./ocean.js";
 import { hazardPose } from "./hazards.js";
+import { hash } from "./realms.js";
 import { createScenery } from "./scenery.js";
 
 const LEAF_SPRITE = { zielony: "lisc-zielony", zloty: "lisc-zloty", teczowy: "lisc-teczowy" };
 
-function hash(value) {
-  const x = Math.sin(value * 127.1) * 43758.5453;
-  return x - Math.floor(x);
-}
-
 // Mieszanie kolorów #rrggbb (wynik też #rrggbb).
 export function mix(a, b, t) {
+  // Kolor „#rrggbb” → [r, g, b]; kanał mieszany liniowo i zapisany z powrotem jako dwie cyfry szesnastkowe.
   const parse = (hex) => [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
   const [r1, g1, b1] = parse(a);
   const [r2, g2, b2] = parse(b);
@@ -44,6 +41,8 @@ export function skyAt(height) {
 // Liczba gwiazd widocznych na niebie (od Zorzy).
 const starAlpha = (height) => Math.min(1, Math.max(0, (height - ZONES[3].from + 120) / 200));
 
+// Rysownik Sowy w Chmurach (Canvas 2D): niebo i oprawa stref, ziemia ogródka, platformy, liście, przeszkody, dodatki,
+// gejzery, sowa z mocami, Niebiański Ocean i napisy. Zwraca camera, popup, clearPopups, toScreen i draw.
 export function createRenderer({ canvas, view, atlas }) {
   const context = canvas.getContext("2d");
   const popups = [];
@@ -60,6 +59,8 @@ export function createRenderer({ canvas, view, atlas }) {
     camera.y = -(state.cameraBottom + layout.worldHeight / 2);
   }
 
+  // Niebo: gradient kolorów strefy dla wysokości środka ekranu (zapamiętany, dopóki kolory i wysokość ekranu się nie
+  // zmienią).
   function sky(layout, height) {
     const colors = skyAt(height);
     const key = `${layout.cssHeight}|${colors[0]}|${colors[1]}`;
@@ -166,12 +167,14 @@ export function createRenderer({ canvas, view, atlas }) {
     }
   }
 
+  // Ścieżka prostokąta z zaokrąglonymi rogami (bez roundRect w przeglądarce — zwykły prostokąt).
   function roundRect(x, y, width, height, radius) {
     context.beginPath();
     if (context.roundRect) context.roundRect(x, y, width, height, radius);
     else context.rect(x, y, width, height);
   }
 
+  // Gałązka: brązowy zaokrąglony pasek (ciemniejszy dla kruchej).
   function branch(x, top, width, dark = false) {
     const left = x - width / 2;
     context.fillStyle = dark ? "#7a4a2e" : "#a0693f";
@@ -181,6 +184,7 @@ export function createRenderer({ canvas, view, atlas }) {
     context.fillRect(left + 0.1, top + 0.15, width - 0.2, 0.06);
   }
 
+  // Platforma według rodzaju: gałązka, krucha gałązka, liść Monstery, chmurka, huśtawka, balkon; znikająca gaśnie.
   function platformShape(item, time) {
     const x = item.x;
     const top = -item.y;
@@ -309,6 +313,7 @@ export function createRenderer({ canvas, view, atlas }) {
     kanister: ["amic-kanister", 0.75],
   };
 
+  // Przeszkody w zasięgu widoku (rysunki z HAZARD_SPRITES); znaczniki kanistrów rysuje osobno warnings().
   function hazards(state, low, high) {
     for (const item of state.hazards) {
       if (item.gone || item.born === null) continue;
@@ -455,6 +460,7 @@ export function createRenderer({ canvas, view, atlas }) {
     context.restore();
   }
 
+  // Sowa w punkcie świata (oś y w górę → ujemna na płótnie), odwrócona w stronę lotu.
   function owlAt(x, y, animator, cosmetic, facing, alpha) {
     drawOwl(context, atlas, x, -y, {
       state: animator.state(),
@@ -466,6 +472,7 @@ export function createRenderer({ canvas, view, atlas }) {
     });
   }
 
+  // Napisy w świecie: unoszą się 1,2 m/s, gasną w ostatnich 0,3 s i znikają po 0,9 s.
   function popupsDraw(layout, dt) {
     view.applyScreen(context);
     context.textAlign = "center";
@@ -497,6 +504,7 @@ export function createRenderer({ canvas, view, atlas }) {
       if (popups.length > 12) popups.shift();
       popups.push({ text, x, y, rise: 0, color, size, life: 0.9 });
     },
+    // Usuwa wszystkie napisy (nowy bieg).
     clearPopups() {
       popups.length = 0;
     },
@@ -506,6 +514,8 @@ export function createRenderer({ canvas, view, atlas }) {
     },
     // Ile metrów świata ma piksel CSS (przeciąganie palcem).
     metersPerPixel: () => 1 / view.layout().scale,
+    // Klatka: Niebiański Ocean albo niebo, oprawa stref, a w kolumnie świata ziemia, platformy, liście, przeszkody,
+    // dodatki, gejzery i sowa z mocami; na końcu cząsteczki i napisy.
     draw({ state, animator, cosmetic = "none", particles, dt = 0, showOwl = true }) {
       const layout = view.layout();
       placeCamera(state, layout);

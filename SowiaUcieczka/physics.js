@@ -4,6 +4,8 @@
 // i world.surfaceAt(x, pół szerokości, y) — wysokość powierzchni (0 = ziemia, ujemna = platforma) albo null.
 import { OWL, PHYSICS } from "./config.js";
 
+// Ciało sowy: pozycja stóp (y w górę ujemnie), prędkość, stan ziemi, rezerwa skoku (coyote, bufor), ślizg, nurkowanie i
+// szybowanie.
 export function createOwlBody(x = 0) {
   return {
     x,
@@ -35,6 +37,7 @@ export function owlBox(body, out = { left: 0, right: 0, top: 0, bottom: 0 }) {
   return out;
 }
 
+// Wybicie z prędkością `velocity` (zeruje rezerwy, kończy ślizg i nurkowanie) i zdarzenie dla dźwięku i animacji.
 function jump(body, velocity, events, type) {
   body.vy = -velocity;
   body.grounded = false;

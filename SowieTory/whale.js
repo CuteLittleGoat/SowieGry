@@ -21,6 +21,7 @@ export const WHALE = Object.freeze({
   points: 10,
 });
 
+// Ograniczenie wartości do przedziału.
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Rozkład kółek z liśćmi: rzędy co `ringEvery` m; w rzędzie 1–3 kółka, co trzeci rząd wysoko (wyskok).
@@ -71,9 +72,11 @@ export function createWhaleRide({ random = Math.random, lane = 0 } = {}) {
 
   return {
     state,
+    // Sterowanie rejsem: zapamiętany ruch (lewo, prawo, wyskok) do najbliższego kroku update.
     input(direction) {
       if (direction in controls) controls[direction] = true;
     },
+    // Krok rejsu: dystans, zmiana toru, wyskok i grawitacja, zbieranie kółek z liśćmi; zwraca zdarzenia.
     update(dt) {
       const events = [];
       if (state.time >= WHALE.duration) return events;

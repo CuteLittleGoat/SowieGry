@@ -30,6 +30,7 @@ const GARDEN_PROPS = Object.freeze([
   [3.4, 4, "grill", 0],
 ]);
 
+// Rysownik finału i rejsu na humbaku; `point` i `corner` to wspólne bufory rzutowania (bez nowych obiektów w klatce).
 export function createFinaleScene({ context, atlas }) {
   const point = { x: 0, y: 0, scale: 0 };
   const corner = { x: 0, y: 0, scale: 0 };
@@ -64,6 +65,7 @@ export function createFinaleScene({ context, atlas }) {
     context.restore();
   }
 
+  // Niebo: pionowy gradient od góry płótna do horyzontu.
   function sky(layout, colors) {
     const gradient = context.createLinearGradient(0, 0, 0, layout.horizonY);
     gradient.addColorStop(0, colors[0]);
@@ -72,6 +74,7 @@ export function createFinaleScene({ context, atlas }) {
     context.fillRect(0, 0, layout.width, layout.horizonY + 2);
   }
 
+  // Basen w rzucie: środek, promienie elipsy, wysokość ścianki i obrzeża w pikselach.
   function poolGeometry(layout) {
     const center = project(layout, 0, 0, GARDEN.poolZ, point);
     const cx = center.x;
@@ -125,6 +128,7 @@ export function createFinaleScene({ context, atlas }) {
     list.push({ z: 9.6, draw: () => at(layout, 0, 0, 9.6, () => drawFence(context, 40)) });
     list.push({
       z: GARDEN.poolZ,
+      // Basen z humbakiem i fontanną w fazie przemiany.
       draw: () => {
         const pool = poolGeometry(layout);
         drawPool(context, pool, time);

@@ -1,7 +1,8 @@
 # Sowa w Chmurach — instrukcja
 
-**Sowa w Chmurach** to nowa wersja gry **SowaJumper**. Otwierasz ją z menu głównego przyciskiem **Graj** na karcie
-**Sowa w Chmurach** (ze znaczkiem „Nowe!”). Dawny adres `SowaJumper/` od 2 listopada 2026 już nie działa (gra jest w menu), a Twoje rekordy
+**Sowa w Chmurach** to nowa wersja gry **SowaJumper**. Otwierasz ją w **Sowiej Dziupli** (ekran główny SowieGry) przyciskiem **Graj** na karcie
+**Sowa w Chmurach** (ze znaczkiem „Nowe!”). Ta sama karta, Ustawienia i zakładka **Sowa** są w dawnym menu z zakładkami — w
+Dziupli otwiera je przycisk **Więcej**. Dawny adres `SowaJumper/` od 2 listopada 2026 już nie działa (gra jest w Dziupli), a Twoje rekordy
 z SowaJumper zostały. Gra posuwa też misje garderoby sowy (np. 250 m — Plecak); ukończone misje, zadania Akademii
 i zdjęcia Galerii pokazują się na ekranie wyników.
 
@@ -44,7 +45,7 @@ poziomo — z lewej strony) pokazuje, co zrobić, a mała animacja palca — jak
    powodzenia!”).
 
 Gra się przy tym nie zatrzymuje, a w samouczku **nie tracisz serduszek** (ani przy upadku, ani przy trafieniu).
-Samouczek pojawia się tylko raz — możesz go powtórzyć przyciskiem **„Samouczek”** na ekranie tytułowym (w menu głównym:
+Samouczek pojawia się tylko raz — możesz go powtórzyć przyciskiem **„Samouczek”** na ekranie tytułowym (w dawnym menu:
 zakładka **Sowa** → **Powtórz samouczki we wszystkich grach**) albo przyciskiem **„Zagraj samouczek”** w oknie **„Jak grać?”**
 (na ekranie tytułowym albo w menu pauzy). To okno opisuje sterowanie, platformy, Pracu i Amic, kózki,
 Niebiański Ocean i upadek.
@@ -52,7 +53,7 @@ Niebiański Ocean i upadek.
 ## Muzyka
 
 W czasie lotu gra spokojny **motyw lotu**, w Niebiańskim Oceanie — **pieśń humbaka**, a po oceanie znowu motyw
-lotu. Głośność muzyki i efektów ustawisz w menu głównym (zakładka Sowa) albo w menu pauzy.
+lotu. Głośność muzyki i efektów ustawisz w dawnym menu (zakładka Sowa) albo w menu pauzy.
 
 ## Sterowanie
 
@@ -125,7 +126,7 @@ Aktywne moce widać w prawym górnym rogu, pod serduszkami (pasek pokazuje, ile 
   podwójnie, a nad gałązkami przed sową pojawia się deszcz liści.
 - **Serduszko-doniczka** nad gałązką: **dodatkowe życie**; gdy masz już wszystkie życia — **+100 pkt**.
 
-W **Sowim Butiku** (menu → zakładka **Sowa**) możesz za piórka wydłużyć działanie kózek: ×1,2, ×1,4 albo ×1,6 — dotyczy to też paska czasu przy ikonie kózki. Tam kupisz też inne gatunki sów (Twoja sowa w grze będzie wtedy np. Puszczykiem) i nowe stroje.
+W **Sowim Butiku** (w Dziupli albo w dawnym menu → zakładka **Sowa**) możesz za piórka wydłużyć działanie kózek: ×1,2, ×1,4 albo ×1,6 — dotyczy to też paska czasu przy ikonie kózki. Tam kupisz też inne gatunki sów (Twoja sowa w grze będzie wtedy np. Puszczykiem) i nowe stroje.
 
 ## Niebiański Ocean
 
@@ -174,7 +175,7 @@ więcej. Wybrany poziom zapamiętuje się w chmurze. Rekord każdego poziomu (wy
 tytułowym, a po locie — na ekranie wyników (z miejscem w top 10). Wyniki pokazują też wysokość, strefę, najlepsze
 combo, idealne lądowania, przebite Pracu, złapane kózki, Niebiański Ocean, trafienia i liczbę ratunków kózki.
 
-**Tryb Przytulny** (ustawienie w menu głównym, zakładka Sowa; działa na poziomie Chill): gra płynie wolniej
+**Tryb Przytulny** (ustawienie w dawnym menu, zakładka Sowa; działa na poziomie Chill): gra płynie wolniej
 i nie kończy się — ostatnie serduszko zostaje. Lot kończysz w menu pauzy („Zakończ lot”).
 
 ## Na telefonie
@@ -185,7 +186,7 @@ i nie kończy się — ostatnie serduszko zostaje. Lot kończysz w menu pauzy (�
   po powrocie gra wznawia się odliczaniem 3-2-1.
 - Na słabszym telefonie gra sama trochę obniża ostrość obrazu, żeby działała płynnie; gdy to nie wystarczy, zapyta,
   czy włączyć **Oszczędzanie baterii**. Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) jest
-  w menu pauzy (**Ustawienia**) i w menu głównym (zakładka **Sowa**); zostaje na tym telefonie.
+  w menu pauzy (**Ustawienia**) i w dawnym menu (zakładka **Sowa**); zostaje na tym telefonie.
 - Licznik płynności: dopisz do adresu `?perf=1` — w lewym dolnym rogu pojawią się klatki na sekundę, ostrość
   obrazu i poziom automatu płynności.
 

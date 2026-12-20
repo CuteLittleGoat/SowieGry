@@ -45,6 +45,7 @@ const quality = createQuality();
 const view = createView({
   canvas,
   minWorld: { width: WORLD.width, height: WORLD.minVisible },
+  // Rozmiar sceny z układu strony i gęstość pikseli ograniczona przez automat płynności.
   getSize: () => {
     const rect = stage.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
@@ -73,6 +74,8 @@ let forceTutorial = params.get("samouczek") === "1";
 // Testy e2e: logika wstrzymana w klatkach (hak `hold`) — przesuwa ją tylko `advance`; rysowanie i HUD działają.
 let testHold = false;
 
+// Skróty do profilu: ustawienia, wybrany dodatek garderoby, ograniczenie ruchu (system albo profil) i Tryb Przytulny
+// (tylko Chill i włączony w ustawieniach).
 const settings = () => cloud?.profile?.()?.settings || {};
 const cosmetic = () => cloud?.profile?.()?.cosmetics?.selected || "none";
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -94,11 +97,13 @@ quality.onChange(() => {
   view.resize();
   applyDensity();
 });
+// Trwa lot bez pauzy (dla komunikatów).
 const inGame = () => screen === "playing" && shell.state() === "running";
 const hud = createHud({ root: stage, onPause: () => shell.pause("gracz"), maxLives: DIFFICULTIES.chill.lives });
 hud.hide();
 const toasts = createToasts({ root: stage, isInGame: inGame });
-const pause = createPauseMenu({
+// Menu pauzy samo słucha powłoki (shell.onChange): otwiera się przy pauzie, odlicza i zamyka przy wznowieniu.
+createPauseMenu({
   root: stage,
   shell,
   gameId: GUIDE_ID,
@@ -160,6 +165,7 @@ progress.linkProfile({
     window.SowieNotifications?.toast?.({ title: "Misja ukończona", detail: label, reward: `Nagroda: ${rewardLabel}` }),
 });
 
+// Efekt dźwiękowy; zwraca uchwyt głosu albo null — dźwięk nigdy nie przerywa gry.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -170,6 +176,7 @@ function play(name, options) {
 
 // Muzyka: motyw lotu „chmury”, w Niebiańskim Oceanie pieśń humbaka; przy wyłączonej muzyce pliku nie pobieramy.
 const musicOn = () => settings().music !== false;
+// Włącza motyw muzyczny (bez nazwy — nic); błąd odtwarzania (np. brak gestu gracza) pomijamy.
 function playMusic(name) {
   if (!musicOn() || !name) return;
   audio?.playMusic?.(name)?.catch?.(() => {});
@@ -193,12 +200,14 @@ let tiltGranted = !tiltNeedsPermission;
 // Ostatni kąt przechyłu w bok (°); null — czujnik jeszcze nic nie przysłał.
 let tiltAngle = null;
 
+// Odczyt czujnika: kąt przechyłu w bok względem aktualnego obrotu ekranu.
 function onOrientation(event) {
   if (event.gamma == null && event.beta == null) return;
   const angle = window.screen?.orientation?.angle ?? (Number(window.orientation) || 0);
   tiltAngle = sideAngle(event, angle);
 }
 
+// Zgoda na czujnik ruchu (tylko iPhone, po stuknięciu); zwraca, czy jest.
 async function requestTilt() {
   if (!tiltNeedsPermission) return true;
   try {
@@ -209,6 +218,7 @@ async function requestTilt() {
   return tiltGranted;
 }
 
+// Włącza albo wyłącza przechylanie: nasłuch czujnika, napis przycisku i zapis wyboru w dokumencie gry.
 function setTiltOn(value, { save = true } = {}) {
   tiltOn = value;
   if (value) window.addEventListener("deviceorientation", onOrientation);
@@ -238,6 +248,7 @@ tiltButton.addEventListener("click", async () => {
 
 // ---------- Ekran tytułowy ----------
 
+// Wybór poziomu: przyciski, notka Trybu Przytulnego, rekord i zapis wyboru w chmurze.
 function selectDifficulty(level, { save = true } = {}) {
   if (!DIFFICULTIES[level]) return;
   difficulty = level;
@@ -249,6 +260,7 @@ function selectDifficulty(level, { save = true } = {}) {
   if (save) cloud?.updateGame?.(GAME_ID, { difficulty }, { delayMs: 2000 });
 }
 
+// Rekord wysokości i punktów na wybranym poziomie (ekran tytułowy).
 function showRecord() {
   if (!cloud?.isReady?.()) {
     recordNode.textContent = "Wczytuję rekordy…";
@@ -261,6 +273,7 @@ function showRecord() {
     : `Jeszcze bez rekordu: ${label}.`;
 }
 
+// Okno „Jak grać” z instrukcją gry i przyciskiem, który uruchamia samouczek od nowa.
 function openGuide(trigger) {
   openModal({
     title: `Jak grać — ${guideFor(GUIDE_ID).title}`,
@@ -295,6 +308,7 @@ tutorialNode.innerHTML =
 stage.appendChild(tutorialNode);
 let tutorialShown = "";
 
+// Podpowiedź samouczka (krok, gest, tekst); odświeżana tylko przy zmianie kroku albo gestu; null ją chowa.
 function showTutorialPrompt(item) {
   const key = item ? `${item.step}|${item.gesture}` : "";
   if (key === tutorialShown) return;
@@ -308,11 +322,13 @@ function showTutorialPrompt(item) {
   tutorialNode.querySelector("[data-tutorial-text]").textContent = item.text;
 }
 
+// Samouczek przy pierwszym locie (bez ziarna w adresie) albo na życzenie („Samouczek”, okno „Jak grać”).
 function wantsTutorial() {
   if (forceTutorial) return true;
   return !params.get("seed") && !cloud?.game?.(GAME_ID)?.tutorialDone;
 }
 
+// Koniec samouczka: ratunek i trafienia znów zabierają życia, komunikat i zapis tutorialDone w dokumencie gry.
 function tutorialFinished() {
   game?.setSafe(false);
   tutorial = null;
@@ -343,11 +359,13 @@ titleNode.querySelector("[data-tutorial-replay]").addEventListener("click", () =
 
 // ---------- Lot ----------
 
+// Ziarno trasy: ?seed= z dopiskiem poziomu albo losowe.
 function seedFor() {
   const seed = params.get("seed");
   return seed ? `${seed}:${difficulty}` : `${Date.now()}:${Math.random()}`;
 }
 
+// Nowy lot: samouczek, Tryb Przytulny, HUD, SowieProgress, muzyka lotu i komunikat startu.
 function startRun() {
   // Lot dopiero po wczytaniu dokumentu gry (top 10) — inaczej zapis nadpisałby top 10.
   if (!gameReady) return;
@@ -397,6 +415,7 @@ function startRun() {
   audio?.unduck?.();
 }
 
+// Koniec lotu: zapis wyniku (submitRun), SowieProgress i ekran wyników ze statystykami.
 function finishRun() {
   if (screen !== "playing") return;
   screen = "results";
@@ -498,6 +517,8 @@ function burst(x, y, options = {}) {
   particles.emit(x, -y, { speed: 3, radius: 0.09, fall: 6, ...options });
 }
 
+// Zdarzenia lotu → samouczek, dźwięki, cząsteczki, napisy, komunikaty (np. nowa strefa), muzyka Niebiańskiego Oceanu i
+// powrót motywu lotu, SowieProgress i koniec lotu.
 function handleEvents() {
   for (const event of game.takeEvents()) {
     tutorial?.handleEvent(event);
@@ -684,6 +705,8 @@ function handleEvents() {
 
 // ---------- Pętla ----------
 
+// Krok logiki pętli: klawisze i przechylanie, lot, zdarzenia, samouczek, animacja sowy (ratunek, ocean, skok,
+// szybowanie), cząsteczki.
 function update(step) {
   if (screen === "playing" && game) {
     if (shell.state() === "running" && !testHold) {
@@ -728,6 +751,8 @@ function applyDensity() {
   particles.setDensity(Math.min(quality.particleScale(), reducedMotion() ? 0.5 : 1));
 }
 
+// Panel ?debug=1 (4 razy na sekundę): klatki/s, wysokość, kamera, strefa, prędkości, liczby obiektów, combo, seria i
+// życia.
 function updateDebug(dt) {
   if (!debugNode || !game) return;
   debugFrames += 1;
@@ -746,6 +771,7 @@ function updateDebug(dt) {
   ].join("\n");
 }
 
+// Rysowanie klatki (pomiar płynności, panel diagnostyczny) i HUD: punkty, liście, życia, power-upy, wysokość.
 function render() {
   const now = performance.now();
   const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
@@ -792,6 +818,7 @@ const input = bindInput(
 
 // ---------- Start strony ----------
 
+// Zmiana rozmiaru okna: nowy widok.
 function resize() {
   view.resize();
 }

@@ -48,6 +48,7 @@ const modeNote = document.querySelector("[data-mode-note]");
 const quality = createQuality();
 const view = createView({
   canvas,
+  // Rozmiar sceny z układu strony i gęstość pikseli ograniczona przez automat płynności.
   getSize: () => {
     const rect = stage.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
@@ -68,6 +69,7 @@ let difficulty = "arcade";
 // Tryb gry: „kampania” albo „nieskonczony” (odblokowany po pierwszym ukończeniu kampanii; osobne rekordy).
 let mode = "kampania";
 const MODE_LABELS = Object.freeze({ kampania: "Kampania", nieskonczony: "Nieskończony" });
+// Tryb Nieskończony odblokowany (dokument gry) i tryb rekordów: osobne dla Nieskończonego, kampania bez dopisku.
 const endlessUnlocked = () => Boolean(cloud?.game?.(GAME_ID)?.endlessUnlocked);
 const recordMode = () => (mode === "nieskonczony" ? mode : undefined);
 let gameReady = false;
@@ -84,6 +86,8 @@ let lastFrame = 0;
 let boarHint = false;
 const drag = { used: false };
 
+// Skróty do profilu: ustawienia, wybrany dodatek garderoby, ograniczenie ruchu (system albo profil) i Tryb Przytulny
+// (tylko Chill i włączony w ustawieniach).
 const settings = () => cloud?.profile?.()?.settings || {};
 const cosmetic = () => cloud?.profile?.()?.cosmetics?.selected || "none";
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -105,11 +109,13 @@ quality.onChange(() => {
   view.resize();
   applyDensity();
 });
+// Trwa bieg bez pauzy: wtedy komunikaty Akademii i Galerii czekają na ekran wyników.
 const inGame = () => screen === "playing" && shell.state() === "running";
 const hud = createHud({ root: stage, onPause: () => shell.pause("gracz"), maxLives: DIFFICULTIES.chill.lives });
 hud.hide();
 const toasts = createToasts({ root: stage, isInGame: inGame });
-const pause = createPauseMenu({
+// Menu pauzy samo słucha powłoki (shell.onChange): otwiera się przy pauzie, odlicza i zamyka przy wznowieniu.
+createPauseMenu({
   root: stage,
   shell,
   gameId: GUIDE_ID,
@@ -160,6 +166,7 @@ tutorialNode.innerHTML =
   '<span class="tory-tutorial-step" data-tutorial-step></span><span class="sowie-gesture-demo" aria-hidden="true"><span class="sowie-gesture-finger"></span></span><p data-tutorial-text></p>';
 stage.appendChild(tutorialNode);
 
+// Podpowiedź samouczka (krok, gest, tekst); null ją chowa.
 function showTutorialPrompt(item) {
   tutorialNode.hidden = !item;
   if (!item) return;
@@ -168,11 +175,13 @@ function showTutorialPrompt(item) {
   tutorialNode.querySelector("[data-tutorial-text]").textContent = item.text;
 }
 
+// Samouczek przy pierwszym biegu kampanii od 1. planszy (bez ziarna w adresie) albo na życzenie z okna „Jak grać”.
 function wantsTutorial() {
   if (forceTutorial) return true;
   return !params.get("seed") && START_STAGE === 0 && mode === "kampania" && !cloud?.game?.(GAME_ID)?.tutorialDone;
 }
 
+// Koniec samouczka: przeszkody znów zabierają życia, komunikat i zapis tutorialDone w dokumencie gry.
 function tutorialFinished() {
   game?.setSafe(false);
   tutorial = null;
@@ -196,6 +205,7 @@ progress.linkProfile({
     window.SowieNotifications?.toast?.({ title: "Misja ukończona", detail: label, reward: `Nagroda: ${rewardLabel}` }),
 });
 
+// Efekt dźwiękowy; zwraca uchwyt głosu albo null — dźwięk nigdy nie przerywa gry.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -207,6 +217,7 @@ function play(name, options) {
 // Muzyka: motyw planszy w biegu (`tory-<id planszy>`), cisza w finale, pieśń humbaka w rejsie; przy wyłączonej
 // muzyce pliku nie pobieramy.
 const musicOn = () => settings().music !== false;
+// Włącza motyw muzyczny; błąd odtwarzania (np. brak gestu gracza) pomijamy.
 function playMusic(name) {
   if (!musicOn()) return;
   audio?.playMusic?.(name)?.catch?.(() => {});
@@ -220,6 +231,7 @@ function phaseMusic() {
 
 // ---------- Ekran tytułowy ----------
 
+// Wybór poziomu: przyciski, notka Trybu Przytulnego, rekord i zapis wyboru w chmurze.
 function selectDifficulty(level, { save = true } = {}) {
   difficulty = DIFFICULTIES[level] ? level : "arcade";
   for (const button of difficultyGroup.querySelectorAll("[data-level]")) {
@@ -242,6 +254,7 @@ function selectMode(next, { save = true } = {}) {
   if (save) cloud?.updateGame?.(GAME_ID, { mode }, { delayMs: 2000 });
 }
 
+// Rekord dla wybranego poziomu i trybu na ekranie tytułowym.
 function showRecord() {
   if (!cloud?.isReady?.()) {
     recordNode.textContent = "Wczytuję rekordy…";
@@ -254,6 +267,7 @@ function showRecord() {
     : `Jeszcze bez rekordu: ${where}${DIFFICULTIES[difficulty].label}.`;
 }
 
+// Okno „Jak grać” z instrukcją gry i przyciskiem, który uruchamia samouczek od nowa.
 function openGuide(trigger) {
   openModal({
     title: `Jak grać — ${guideFor(GUIDE_ID).title}`,
@@ -299,11 +313,14 @@ function debugPatterns() {
   return (params.get("wzory") || "").split(",").filter(Boolean);
 }
 
+// Ziarno trasy: ?seed= z dopiskiem poziomu albo losowe.
 function seedFor() {
   const seed = params.get("seed");
   return seed ? `${seed}:${difficulty}` : `${Date.now()}:${Math.random()}`;
 }
 
+// Nowy bieg (kampania od START_STAGE albo Nieskończony): samouczek, Tryb Przytulny, HUD, pasek postępu, SowieProgress
+// i komunikaty startu (motyw planszy rusza przy zdarzeniu „stage”).
 function startRun() {
   // Bieg dopiero po wczytaniu dokumentu gry (top 10) — inaczej zapis nadpisałby top 10.
   if (!gameReady) return;
@@ -352,6 +369,8 @@ function startRun() {
   audio?.unduck?.();
 }
 
+// Koniec biegu: zapis wyniku (submitRun), odblokowanie trybu Nieskończonego po ukończonej kampanii, SowieProgress i
+// ekran wyników.
 function finishRun() {
   if (screen !== "playing") return;
   screen = "results";
@@ -428,6 +447,7 @@ function closeSummary() {
   modal?.close();
 }
 
+// Okno podsumowania planszy (opis wyżej); jego zamknięcie przechodzi do następnej planszy.
 function showStageSummary(event) {
   const stageInfo = STAGES[event.stage];
   const content = document.createElement("div");
@@ -515,6 +535,7 @@ function powerupList(state) {
   return list;
 }
 
+// Cząsteczki w punkcie świata: prędkość, promień i opadanie przeliczone z metrów na piksele w tej głębokości.
 function burst(x, y, z, options) {
   const screenPoint = renderer.toScreen(x, y, z, point);
   if (!screenPoint) return;
@@ -527,6 +548,8 @@ function burst(x, y, z, options) {
   });
 }
 
+// Zdarzenia biegu → samouczek, dźwięki, cząsteczki, napisy, komunikaty, SowieProgress, podsumowanie planszy i koniec
+// biegu.
 function handleEvents() {
   for (const event of game.takeEvents()) {
     const owl = game.state.owl;
@@ -740,6 +763,8 @@ function handleEvents() {
 
 // ---------- Pętla ----------
 
+// Krok logiki pętli: bieg (pauza, „hit stop”, zatrzymanie samouczka), animacja sowy w biegu, finale i rejsie,
+// cząsteczki.
 function update(step) {
   if (screen === "playing" && game) {
     if (hitStop > 0) hitStop -= step;
@@ -788,6 +813,7 @@ function applyDensity() {
   particles.setDensity(Math.min(quality.particleScale(), reducedMotion() ? 0.5 : 1));
 }
 
+// Panel ?debug=1 (4 razy na sekundę): klatki/s, prędkość, plansza i metry, wzór, tor, liczby obiektów, combo i życia.
 function updateDebug(dt) {
   if (!debugNode || !game) return;
   debugFrames += 1;
@@ -806,6 +832,8 @@ function updateDebug(dt) {
   ].join("\n");
 }
 
+// Rysowanie klatki (pomiar płynności, panel diagnostyczny) i HUD: punkty, liście, życia, power-upy, pasek postępu
+// planszy.
 function render() {
   const now = performance.now();
   const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
@@ -874,6 +902,7 @@ bindInput(stage, (gesture) => {
 
 // ---------- Start strony ----------
 
+// Zmiana rozmiaru okna: nowy widok (rzutnię renderer liczy sam przy następnej klatce).
 function resize() {
   view.resize();
 }

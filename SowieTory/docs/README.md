@@ -1,7 +1,8 @@
 # Sowie Tory — instrukcja
 
-**Sowie Tory** to nowa wersja gry **Sowa3**. Otwierasz ją z menu głównego przyciskiem **Graj** na karcie
-**Sowie Tory** (ze znaczkiem „Nowe!”). Dawny adres `Sowa3/` od 2 listopada 2026 już nie działa (gra jest w menu), a Twoje rekordy i top 10
+**Sowie Tory** to nowa wersja gry **Sowa3**. Otwierasz ją w **Sowiej Dziupli** (ekran główny SowieGry) przyciskiem **Graj** na karcie
+**Sowie Tory** (ze znaczkiem „Nowe!”). Ta sama karta, Ustawienia i zakładka **Sowa** są w dawnym menu z zakładkami — w Dziupli
+otwiera je przycisk **Więcej**. Dawny adres `Sowa3/` od 2 listopada 2026 już nie działa (gra jest w Dziupli), a Twoje rekordy i top 10
 z dawnej Sowa3 zostały — to teraz rekordy kampanii Sowich Torów.
 
 ## Cel gry
@@ -20,7 +21,7 @@ plansza jest trochę szybsza. Po ostatniej planszy kampania jest ukończona.
 
 Każda plansza ma **własną muzykę**: wesoły sklepowy dżingiel w Biedronce, spokojny flet na festiwalu roślin,
 szybki motyw pościgu na blokowisku PRL i energiczny motyw na stacji Amic. Na mecie muzyka cichnie, a w Humbaczych
-Torach gra pieśń humbaka. Muzykę ściszysz albo wyłączysz w ustawieniach (zakładka Sowa w menu głównym).
+Torach gra pieśń humbaka. Muzykę ściszysz albo wyłączysz w ustawieniach (zakładka Sowa w dawnym menu).
 
 ## Samouczek
 
@@ -36,7 +37,7 @@ Rusza dalej dopiero wtedy, gdy wykonasz pokazany ruch — inne ruchy nic nie rob
 wcześniej, gra w ogóle się nie zatrzyma. W samouczku przeszkody **nie zabierają życia**. Po czwartym kroku pojawia
 się „Świetnie! Teraz sama trasa — powodzenia!” i dalej biegniesz już normalnie. Samouczek pojawia się tylko raz
 (zapisuje się w chmurze); możesz go powtórzyć przyciskiem **Samouczek** na ekranie tytułowym (albo **Zagraj samouczek**
-w oknie **Jak grać?**). W menu głównym (zakładka **Sowa** → **Ustawienia**) przycisk **Powtórz samouczki we wszystkich
+w oknie **Jak grać?**). W dawnym menu (zakładka **Sowa** → **Ustawienia**) przycisk **Powtórz samouczki we wszystkich
 grach** sprawia, że samouczek pokaże się przy następnym wejściu do każdej gry.
 
 ## Tryb Nieskończony
@@ -45,7 +46,7 @@ Po **pierwszym ukończeniu kampanii** odblokowuje się tryb **Nieskończony** (k
 go na ekranie tytułowym przyciskiem **Nieskończony** (obok **Kampania**; wybór się zapamiętuje). Cztery plansze idą
 w pętli — po stacji Amic znowu Biedronka, a każde kolejne okrążenie jest szybsze (pasek planszy pokazuje np.
 „1/4 · Biedronka · okr. 2”). Finał z basenem, Humbacze Tory i gwiazdki są po każdej planszy; obejrzany finał
-skraca się sam. Bieg trwa, dopóki masz życia. Tryb Nieskończony ma **osobny rekord i top 10** — w menu głównym
+skraca się sam. Bieg trwa, dopóki masz życia. Tryb Nieskończony ma **osobny rekord i top 10** — w dawnym menu
 (zakładka Sowa → Rekordy → Sowie Tory) przełączasz **Kampania / Nieskończony**.
 
 ## Kózki, Gorączka Monster i serduszka
@@ -69,7 +70,7 @@ jeszcze przez chwilę miga i jest nietykalna.
   w przeszkodach i bez dodatkowych przeszkód).
 - **Serduszko-doniczka** nad torem: **dodatkowe życie**. Gdy masz już wszystkie życia — **+150 pkt**.
 
-W **Sowim Butiku** (menu → zakładka **Sowa**) możesz za piórka wydłużyć działanie kózek: ×1,2, ×1,4 albo ×1,6 — dotyczy to też paska czasu przy ikonie kózki. Tam kupisz też inne gatunki sów (Twoja sowa w grze będzie wtedy np. Puszczykiem) i nowe stroje.
+W **Sowim Butiku** (w Dziupli albo w dawnym menu → zakładka **Sowa**) możesz za piórka wydłużyć działanie kózek: ×1,2, ×1,4 albo ×1,6 — dotyczy to też paska czasu przy ikonie kózki. Tam kupisz też inne gatunki sów (Twoja sowa w grze będzie wtedy np. Puszczykiem) i nowe stroje.
 
 ## Meta: basen i przemiana w humbaka
 
@@ -154,7 +155,7 @@ Amic) — sposób omijania się nie zmienia. Przeszkody pojawiają się z mgły 
   ślizg, dziki, kózki i Gorączka, basen i Humbacze Tory, tryb Nieskończony).
 - Życia (serduszka-doniczki w prawym górnym rogu): **Chill 4, Arcade 3, Chaos 2**. Trafienie zabiera jedno życie,
   a przez 1,5 s sowa miga i jest nietykalna. Bez żyć bieg się kończy.
-- **Tryb Przytulny** (ustawienie w menu głównym, zakładka Sowa; działa na poziomie Chill): wolniej i bez końca
+- **Tryb Przytulny** (ustawienie w dawnym menu, zakładka Sowa; działa na poziomie Chill): wolniej i bez końca
   gry — ostatnie serduszko zostaje. Bieg kończysz w menu pauzy („Zakończ bieg”).
 - Punkty: 0,5 pkt za każdy metr, liść **10 pkt × combo** (złoty liść 50 pkt × combo i liczy się jak 5 liści),
   **+250 pkt** za ukończenie planszy i **+300 pkt** za planszę bez trafienia, **+25 pkt** za „O włos!” (zmiana toru
@@ -175,7 +176,7 @@ Wybrany poziom zapamiętuje się w chmurze. Rekord każdego poziomu widać na ek
 na ekranie wyników (z miejscem w top 10). Ekran wyników pokazuje też ukończone plansze, zdobyte gwiazdki (na 12),
 dystans, najlepsze combo, „O włos!”, uniki przed dzikami, złapane kózki i liczbę trafień.
 
-Sowie Tory posuwają też **misje garderoby** sowy (zakładka Sowa w menu): liście, „O włos!”, combo ×4, dodatkowe
+Sowie Tory posuwają też **misje garderoby** sowy (zakładka Sowa w dawnym menu): liście, „O włos!”, combo ×4, dodatkowe
 życie, a **ukończenie kampanii na poziomie Chaos** daje Kapelusz ogrodnika.
 
 ## Na telefonie
@@ -185,7 +186,7 @@ Sowie Tory posuwają też **misje garderoby** sowy (zakładka Sowa w menu): liś
   po powrocie gra wznawia się odliczaniem 3-2-1.
 - Na słabszym telefonie gra sama trochę obniża ostrość obrazu, żeby biegła płynnie; gdy to nie wystarczy, zapyta,
   czy włączyć **Oszczędzanie baterii**. Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) jest
-  w menu pauzy (**Ustawienia**) i w menu głównym (zakładka **Sowa**); zostaje na tym telefonie.
+  w menu pauzy (**Ustawienia**) i w dawnym menu (zakładka **Sowa**); zostaje na tym telefonie.
 - Licznik płynności: dopisz do adresu `?perf=1` — w lewym dolnym rogu pojawią się klatki na sekundę, ostrość
   obrazu i poziom automatu płynności.
 

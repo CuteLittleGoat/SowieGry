@@ -5,6 +5,7 @@
 // przechodzi na drugą stronę.
 import { OWL, TILT, WORLD } from "./config.js";
 
+// Ograniczenie wartości do przedziału.
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Położenie w kolumnie [0, 9) — przejście przez krawędź.
@@ -16,6 +17,7 @@ export function wrapDelta(from, to) {
   return delta - Math.round(delta / WORLD.width) * WORLD.width;
 }
 
+// Ciało sowy: położenie, prędkość, zaległe przesunięcie z przeciągania i kierunek patrzenia.
 export function createOwlBody(x = WORLD.width / 2, y = 0) {
   return { x, y, vx: 0, vy: 0, pending: 0, dragged: false, facing: 1 };
 }
