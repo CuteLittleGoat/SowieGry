@@ -1,7 +1,7 @@
 // Sowia Farma — teksty interfejsu (Analiza 8, rozdz. 5.2, 6.4): karta „Poranek” ze zdarzeniami nocy, arkusz
 // „Kończysz dzień?”, opis kafelka po przytrzymaniu i jednolinijkowa podpowiedź nad paskiem. Wszystko po polsku, prostym
 // językiem, krótko (1–2 zdania). Czyste funkcje (testy jednostkowe).
-import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural, seasonOf } from "../config.js";
+import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural } from "../config.js";
 import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { LINE_LENGTHS, ROBOTS, ROBOT_IDS } from "../data/laundry.js";
@@ -473,6 +473,7 @@ export function forecastDays(state) {
 export const shownPlant = (entry, age = 0) =>
   entry?.from && stageOf(entry, age || 0) < 3 ? plantById(entry.from) || entry : entry;
 
+// Tekst dymka kafelka: roślina i jej etap, woda, nawóz, urządzenie, szkodnik albo rodzaj podłoża.
 export function tileInfo(state, areaId, index) {
   const tile = tileAt(state, areaId, index);
   if (!tile) return null;
@@ -625,12 +626,3 @@ export function cozyLine({ points, level, max, next }) {
   const head = `Przytulność domu: ${points} ${plural(points, ["punkt", "punkty", "punktów"])} · poziom ${level} z ${max}`;
   return next === null ? `${head} — przytulniej się nie da!` : `${head} (następny od ${next})`;
 }
-
-/** Krótka nazwa ulepszenia do listy sklepu (z poziomem). */
-export const offerTitle = (id, level) => upgradeName(id, level) || UPGRADES[id]?.name || id;
-
-/** Etap rośliny na kafelku (do arkuszy). */
-export const tileStage = (tile) => (tile?.plant ? stageOf(plantById(tile.plant), tile.age || 0) : null);
-
-export const seasonName = (day) => SEASON_NAMES[seasonOf(day)];
-export { isReady };

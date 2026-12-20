@@ -29,6 +29,7 @@ export function barKeys(state, ui, slots) {
   return keys;
 }
 
+// Kreska poziomu narzędzia w jego kolorze (tęczowa — klasą `is-rainbow`).
 function levelBar(level) {
   const color = LEVEL_COLORS[Math.min(LEVEL_COLORS.length - 1, level)];
   if (color === "rainbow") return '<i class="farma-level is-rainbow"></i>';

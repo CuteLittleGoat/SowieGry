@@ -193,7 +193,8 @@ tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests
 
 ## 3. Strona (`index.html`)
 
-Kolejność skryptów i arkuszy jak w innych grach: `config/firebase-config.js`, `shared/sowie-platform.js`,
+Na początku `<head>` (po `<title>`) komentarz HTML z opisem gry i kolejności skryptów (audyt A1l; bez ścieżek
+skryptów — test architektury szuka ich w kodzie strony). Kolejność skryptów i arkuszy jak w innych grach: `config/firebase-config.js`, `shared/sowie-platform.js`,
 `shared/sowie-cloud.js`, `shared/password-gate.js` (ekran „Hasło sowy”), `shared/pwa.js`, `shared/owl-gallery.js`
 (`defer`, od F9 — zdjęcia Galerii odblokowują się także w grze), czcionka Fredoka 700 (`preload`),
 `shared/cute-ui.css`, `shared/world/tokens.css`, `shared/ui/ui.css`, `style.css`, moduł `main.js`. `<html
@@ -1411,7 +1412,7 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   formy „Urosła 1 roślina / Urosły 2 rośliny / Urosło 5 roślin”), `sleepSummary`, `forecastDays` (dziś; z dużym pokojem
   — jutro; z anteną — 3 dni), `tileInfo`, `hintFor(state, {seed, place})` (na ulicy — sklepy, port, drogowskaz; we wnętrzach: dom — sucha doniczka / co można stuknąć; szklarnia —
   dojrzałe na stołach, puste stoły, podlewanie; na farmie kolejność: gołąb, dziki, dojrzałe, pusta konewka,
-  brak grządek, siew, podlewanie, dzikie nasiona, brak nasion → miasteczko, „połóż się spać”), `offerTitle`, `tileStage`.
+  brak grządek, siew, podlewanie, dzikie nasiona, brak nasion → miasteczko, „połóż się spać”).
 - `ui/toolbar.js`: `BAR_TOOLS` (konewka, motyka, sierp), `barKeys(state, ui, slots)` (wybrany przedmiot, wybrane nasiona,
   ostatnio używane, reszta nasion / sadzonek — tylko to, co jest w plecaku), `renderToolbar(node, state, ui, handlers,
 {picture, toolIcon, bagIcon})`: ikony narzędzi na płótnie (F6 — `toolIcon(tool, poziom, id narzędzia za Wypluffki)`;

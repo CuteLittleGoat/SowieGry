@@ -32,6 +32,7 @@ export function penCostText(cost, money) {
   ].join(" + ");
 }
 
+// Ułamek jako procent („25%”).
 const percent = (value) => `${Math.round(value * 100)}%`;
 
 /**
@@ -87,6 +88,7 @@ export function createPenSheets(ctx) {
     return ctx.sheets.show({ title: "Tu będzie zagroda", content, className: "is-info", actions: [close] });
   }
 
+  // Arkusz Zagrody: przed budową — plan; potem jak dbać o roślinki-zwierzątka, budowa w Stolarni, lista miejsc.
   function open() {
     const state = ctx.state();
     const level = Number(state.levels.zagroda) || 0;

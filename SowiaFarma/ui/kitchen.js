@@ -73,6 +73,7 @@ export function recipeSource(entry, state = null) {
   return "";
 }
 
+// Gwiazdki jakości dania (1–3) — znaki pisma.
 const stars = (quality) => "★".repeat(Math.max(1, Math.min(3, quality || 1)));
 
 /**
@@ -123,6 +124,7 @@ export function createKitchenSheets(ctx) {
     card?.classList.add("is-cooked");
   }
 
+  // Karta przepisu: składniki, cena u Henia, działanie na wyprawie, „Gotuj”, „×5” i „Ile się da”.
   function card(state, entry) {
     const plan = planCook(state, entry.id);
     const block = cookBlock(state, entry.id);

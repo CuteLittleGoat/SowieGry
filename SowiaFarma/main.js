@@ -216,16 +216,17 @@ const REGISTERED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id =
 const SAVE_ENABLED = REGISTERED && Boolean(cloud?.savesGame?.(GAME_ID));
 const PREVIEW = !SAVE_ENABLED;
 
+// Ustawienia gracza z profilu (głośność, Tryb Przytulny…) i „Mniej ruchu” (system albo ustawienie Sowiego Świata).
 const settings = () => cloud?.profile?.()?.settings || {};
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const reducedMotion = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
-const clock = () => performance.now() / 1000;
 
 // ---------- Płynność, widok, atlas, rysowanie ----------
 
 const quality = createQuality();
 const limiter = createFrameLimiter(quality.fps());
+// Gęstość pikseli płótna według automatu płynności.
 const getDpr = () => quality.dpr(window.devicePixelRatio || 1);
 const view = createView({
   canvas,
@@ -268,6 +269,7 @@ let scene = FARM;
 // Wnętrza (dom, szklarnia, od PR3 Pralnia pod Bąbelkiem) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest
 // „na zewnątrz” (pada deszcz).
 const indoors = () => scene.kind === "dom" || scene.kind === "szklarnia" || scene.kind === "pralnia";
+// Czy Sówka jest w kopalni (Przedsionek albo poziom wyprawy).
 const inMine = () => Boolean(scene.mine);
 // Kopalnia: uderzenia w kamienie bieżącego poziomu (indeks → liczba; nie zapisujemy — po wczytaniu kamień jest cały)
 // i przepędzane właśnie ćmy / boss (indeks albo "boss" → 0–1, chmurka pyłku).
@@ -296,10 +298,11 @@ let yawned = false;
 let joyUntil = 0;
 // Zegar gry (sekundy): płynie tylko poza pauzą — animacje (kiwanie gołębi, „Zzz”, motyle, radość Sówki) stoją w pauzie.
 let gameTime = 0;
+// Zegar gry w sekundach — płynie tylko poza pauzą (krok w `frame`).
 const gameClock = () => gameTime;
 
 /**
- * Pauza (menu pauzy otwarte): świat stoi — Sówka, zwierzęta (i przyszli wrogowie z furtki walki), cząsteczki, pogoda,
+ * Pauza (menu pauzy otwarte): świat stoi — Sówka, zwierzęta, ćmy i inni przeciwnicy na wyprawie, cząsteczki, pogoda,
  * kamera i zegar gry — a stuknięcia, przeciąganie i klawiatura nic nie robią (prośba właściciela z 2026-12-01).
  */
 const paused = () => Boolean(pause?.isOpen());
@@ -317,6 +320,7 @@ window.SowieNotifications ||= {
   },
 };
 
+// Dźwięk bez ryzyka (brak dźwięku albo błąd — null); `preloadMineSounds` — dźwięki kopalni raz, przy pierwszym zejściu.
 function play(name, options) {
   try {
     return audio?.play(name, options) || null;
@@ -366,6 +370,7 @@ function preloadMineSounds() {
 
 /** Dżingiel (K7): efekt i na chwilę ściszona muzyka (wygrana z bossem, skrzynia-zagadka). */
 let jingleTimer = 0;
+// Krótka melodyjka: na `seconds` s ścisza muzykę w tle (`duck`), potem ją przywraca.
 function jingle(name, seconds = 2, options = {}) {
   play(name, options);
   try {
@@ -393,6 +398,7 @@ let rainVoice = null;
 let lastAmbience = 0;
 let nextCoo = 0;
 
+// Szum deszczu na zewnątrz w deszcz i burzę (raz na sekundę sprawdza pogodę i miejsce).
 function syncAmbience(now) {
   if (now - lastAmbience < 1) return;
   lastAmbience = now;
@@ -412,6 +418,7 @@ function syncAmbience(now) {
 // w kolejce przed starszymi komunikatami (łupy, ozdoby), żeby nigdy nie wypadł z niej przy nadmiarze.
 const HEADLINE = Object.freeze({ priority: 1 });
 
+// Komunikat na ekranie i ten sam tekst dla czytników ekranu; `markDirty` — narysuj następną klatkę.
 function toast(text, options = {}) {
   if (text) toasts.show(text, { duration: 2400, ...options });
   if (liveNode) liveNode.textContent = text || "";
@@ -429,6 +436,7 @@ const selectedSeed = () => (ui.seedKey ? ui.seedKey.split(":")[1] : null);
 // Ikony paska: 34 px CSS (przycisk ma 44–52 px), płótna w pikselach urządzenia (do ×2).
 const ICON_PX = 34;
 
+// Obrazki do paska: przedmiot, narzędzie (poziom, za Wypluffki), plecak (stan zapełnienia).
 function itemPicture(key) {
   const node = iconElement(items.canvasFor(key, ICON_PX * iconRatio()), ICON_PX);
   node.dataset.icon = key;
@@ -455,6 +463,7 @@ let bagAlertTimer = 0;
 // Ostatni stan plecaka ("ok" / "prawie" / "pelny") — „Plecak prawie pełny” mówimy raz, przy przejściu z "ok".
 let lastBagStatus = null;
 
+// Pokazuje ostrzeżenie „Plecak pełny!” na 5 s.
 function showBagAlert() {
   bagAlert.hidden = false;
   if (liveNode) liveNode.textContent = reasonText("pelny");
@@ -469,6 +478,7 @@ bagAlert.addEventListener("click", () => {
   sheets.bag();
 });
 
+// Po każdej zmianie: komunikat „prawie pełny” przy przejściu z wolnego, chowa ostrzeżenie, gdy jest miejsce.
 function watchBag() {
   const status = bagStatus(state);
   if (status === "prawie" && lastBagStatus === "ok")
@@ -571,6 +581,7 @@ function fade() {
   setTimeout(() => stage.classList.remove("is-fading"), 320);
 }
 
+// Po każdej zmianie stanu: zadania Wujka Romana, HUD, pasek, podpowiedź, plecak, zapis i nowa klatka.
 function refresh() {
   // Zadania od Wujka Romana (samouczek, etap F8): spełnione — nagroda i następne zadanie w komunikacie.
   for (const goal of checkGoals(state)) {
@@ -624,6 +635,7 @@ function refresh() {
   save();
 }
 
+// Nazwa narzędzia w komunikacie; `onTool` — wybór narzędzia z paska (drugie stuknięcie — znowu automatyczne).
 const barToolName = (tool) => ({ konewka: "konewka", motyka: "motyka", sierp: "sierp" })[tool] || tool;
 
 function onTool(tool) {
@@ -635,6 +647,7 @@ function onTool(tool) {
   refresh();
 }
 
+// Przedmiot z paska (z kliknięciem).
 function onItem(key) {
   play("klik", { volume: 0.35, pitch: 1.2 });
   pickItem(key);
@@ -659,6 +672,7 @@ function eveningShare() {
   return Math.max(0, Math.min(1, (actionsToday - 6) / Math.max(24, tiles * 2)));
 }
 
+// Po 10 czynnościach, gdy nic już nie czeka (podlewanie, zbiór, gołębie) — Sówka ziewa raz dziennie.
 function maybeYawn() {
   if (yawned || actionsToday < 10 || thirstyCount(state) || readyCount(state) || state.pests.pigeons.length) return;
   yawned = true;
@@ -671,6 +685,7 @@ function maybeYawn() {
 
 // ---------- Czynności ----------
 
+// Radosny podskok Sówki przez 0,6 s.
 function joy() {
   joyUntil = gameClock() + 0.6;
 }
@@ -684,6 +699,7 @@ const ANIMAL_VOICES = Object.freeze({
   kaczuszka: "kwa",
 });
 
+// Skutek czynności na ekranie: powód porażki albo dźwięk, cząsteczki i komunikat udanej czynności.
 function feedback(result, tile) {
   if (!result.ok) {
     if (result.reason === "pelny") {
@@ -738,6 +754,7 @@ function feedback(result, tile) {
   if (result.premium?.usedUp) toast("Narzędzie za Wypluffki się zużyło — wraca Twoje własne.");
 }
 
+// „Hu-hu!” na gołębia albo dziki: przepędzenie, animacja ucieczki, łup (piórko, trufla).
 function shooAt(pest, tile) {
   // Kafelki zwierzaków przed „Hu-hu!” (potem znikają ze stanu) — do animacji ucieczki.
   const pigeonsBefore = state.pests.pigeons.map((pigeon) => pigeonTile(FARM, state, pigeon)).filter(Boolean);
@@ -770,6 +787,8 @@ function shooAt(pest, tile) {
   refresh();
 }
 
+// Czynność na grządce albo miejscu nazwanym: przestawianie urządzenia, przedmiot z paska, narzędzie (wybrane albo
+// automatyczne).
 function actOnArea(areaId, index, forcedTool = null, { dragging = false } = {}) {
   const tile = areaTileWorld(scene, state, areaId, index);
   // Przestawianie urządzenia: stuknięty kafelek to nowe miejsce (przeciąganie palcem niczego nie przestawia).
@@ -919,6 +938,8 @@ function actAt(x, y) {
   else if (spot.kind === "gate") enterMine();
 }
 
+// Stuknięcie obiektu sceny: studnia i beczka, drogowskazy, tablice, skrzynia, kompostownik, kuchenka, wyjście, łóżko,
+// sklep…
 function useObject(object) {
   if (object.kind === "well" || object.kind === "barrel") {
     refill(state);
@@ -1069,6 +1090,7 @@ function tapTile(x, y) {
 
 // ---------- Gesty ----------
 
+// Kafelek świata pod punktem ekranu.
 function worldTile(point) {
   const world = view.toWorld(camera, point.x, point.y);
   return { x: Math.floor(world.x), y: Math.floor(world.y) };
@@ -1096,6 +1118,7 @@ function dragOver(tile) {
   if (route.length) markDirty();
 }
 
+// Kolejny kafelek przeciągnięcia: szkodnik — przegonienie, grządka — ta sama czynność co na pierwszej udanej.
 function dragStep(tile) {
   if (!drag) drag = { tool: null, done: 0 };
   const pest = pestAt(scene, state, tile.x, tile.y);
@@ -1111,7 +1134,8 @@ function dragStep(tile) {
   if (result.ok) drag.done += 1;
 }
 
-const gestures = bindGestures(canvas, {
+// Gesty na planszy na cały czas gry: stuknięcie, przytrzymanie (dymek), przeciąganie.
+bindGestures(canvas, {
   onTap(point) {
     const tile = worldTile(point);
     // Kopalnia: ćmy latają poza siatką kafelków — stuknięcie liczy się w punkcie świata (etap K4).
@@ -1733,6 +1757,8 @@ function mineTap(x, y) {
   markDirty();
 }
 
+// Stuknięcie w kopalni: ćma, drabiny, Skrzynia górnicza i tablice, ognisko, kamień, skrzynka, łup, kózka, miejsce
+// wydarzenia.
 function mineAct(spot, foe, boss) {
   if (boss) {
     // Bez walki (np. po wygranej) nic się nie dzieje; walka z bossem — stuknięciem w bossa (`engage`).
@@ -2701,6 +2727,7 @@ async function claimStocks() {
 
 // ---------- Rozmiar ----------
 
+// Nowy rozmiar ekranu: najmniejszy widoczny świat (poziomo, we wnętrzach cały pokój), widok i kamera.
 function resize() {
   const box = stage.getBoundingClientRect();
   Object.assign(minWorld, box.width > box.height ? MIN_WORLD_LANDSCAPE : MIN_WORLD);
@@ -2728,6 +2755,7 @@ quality.onChange(() => resize());
 // Kamera jeszcze dojeżdża za Sówką (po wylądowaniu, po przejściu klawiaturą) — wtedy też pełna płynność.
 let cameraMoving = false;
 
+// Czy coś się rusza (lot, kamera, animacje, walka) — wtedy pełna płynność; `ambient` — czy scena „żyje” sama.
 function busy() {
   return (
     owl.busy() ||
@@ -2761,6 +2789,7 @@ function ambient() {
 let lastRaf = 0;
 let lastFrame = 0;
 
+// Klatka: ogranicznik płynności, pauza, krok świata (pralnia, Sówka, walka, animacje), kamera i rysowanie na żądanie.
 function frame(time) {
   requestAnimationFrame(frame);
   const rafDelta = lastRaf ? (time - lastRaf) / 1000 : 0;
@@ -2768,7 +2797,7 @@ function frame(time) {
   const moving = busy();
   const rate = moving ? quality.fps() : Math.min(30, quality.fps());
   if (limiter.rate() !== rate) limiter.setRate(rate);
-  // Pauza: świat stoi — bez kroku Sówki, zwierząt (i przyszłych wrogów), cząsteczek, pogody, kamery i zegara gry.
+  // Pauza: świat stoi — bez kroku Sówki, zwierząt, walki na wyprawie, cząsteczek, pogody, kamery i zegara gry.
   // Po wznowieniu pierwszy krok ma dt = 0 (bez „skoku” o czas pauzy).
   if (paused()) {
     lastFrame = 0;
@@ -2854,6 +2883,7 @@ const deviceInHand = () => {
 // okulary, szalik, plecak, kokardka i muszka zostają.
 const MINE_COSMETICS = new Set(["glasses", "scarf", "backpack", "bow", "bowTie", "bubbleTrail"]);
 
+// Dodatek Sówki: wybrany w Garderobie (w kopalni tylko te, które pasują do stroju klasy) albo według pogody.
 function cosmetic() {
   const chosen = cloud?.profile?.()?.cosmetics?.selected;
   if (inMine() && mineOutfit()) return MINE_COSMETICS.has(chosen) ? chosen : "none";
@@ -2901,6 +2931,7 @@ fetch(new URL("audio.json", AUDIO_BASE))
 
 // ---------- Haki testowe ----------
 
+// Hak testowy: koniec lotów i animacji od razu, kamera nad Sówką.
 function settle() {
   owl.settle();
   escapes = [];
@@ -2910,6 +2941,7 @@ function settle() {
   markDirty();
 }
 
+// Hak testowy: środek kafelka na ekranie (px).
 function screenOf(x, y) {
   const point = view.toScreen(camera, x + 0.5, y + 0.5);
   return { x: point.x, y: point.y };

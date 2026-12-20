@@ -1719,7 +1719,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ✅ 2026-12-20 |
 | A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ✅ 2026-12-20 |
 | A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ✅ 2026-12-20 |
-| A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ⏳            |
+| A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ✅ 2026-12-20 |
 | A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ⏳            |
 | A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ⏳            |
 | A1o   | `tests/` (jednostkowe, reguły, e2e — nagłówki, pomocnicze funkcje, martwe testy)                                                                                                                                                          | ⏳            |
@@ -1843,6 +1843,15 @@ Wyniki części:
   kopalni i stroje klas to już nie „obrazek do akceptacji” (zaakceptowane 2026-12-03). Martwego kodu brak poza jedną
   nieużywaną zmienną w rysunku pierogów (`dishes.js`). Dokumentacja: dopisane `birdFeeder`, `fountain`, `owlStatue`,
   `doorMat`, `signBoard`, `goldStar`, `paintFeather`, `paintTruffle`.
+- **A1l (2026-12-20):** Sowia Farma — 16 plików `ui/`, `main.js`, `style.css`, `index.html` i dokumentacja.
+  Dopisane ok. 70 komentarzy (arkusze: poranek, sen, plecak, mapa, sklepy, targ, kwiaciarnia, dymki kafelków; Sowie
+  Drzewko, pralnia, kuchnia, Kuźnia, Zagroda; w `main.js` dźwięki, odświeżanie, czynności, gesty, kopalnia, klatka
+  i haki testowe) i komentarz na początku `index.html`. Nieaktualne komentarze poprawione: pauza w `main.js` mówiła
+  o „przyszłych wrogach z furtki walki” — teraz o ćmach i walce na wyprawie. Martwy kod (sprawdzony w całym
+  repozytorium): `offerTitle`, `tileStage`, `seasonName` i ponowny eksport `isReady` w `ui/texts.js`, nieużywane
+  `clock` i zmienna `gestures` w `main.js` (gesty działają jak dotąd), import `shopOpen` w `ui/sheets.js`. README:
+  „Jak grać” i Rekordy są w dawnym menu (przycisk **Więcej** w Dziupli). W kodzie Farmy nie ma emoji — gwiazdki
+  jakości ★, ✓ i ✦ ✧ to znaki pisma.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 

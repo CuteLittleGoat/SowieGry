@@ -20,6 +20,7 @@ export const FRIEND_COLORS = Object.freeze({
   ask: "#bfe9ff",
 });
 const C = FRIEND_COLORS;
+// Zaokrąglenie do setnych (krótszy kod SVG).
 const r2 = (value) => Math.round(value * 100) / 100;
 
 /**

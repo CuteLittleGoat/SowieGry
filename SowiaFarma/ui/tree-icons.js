@@ -6,6 +6,7 @@
 import { BRANCH_COLORS } from "../render/art/tree.js";
 import { K, iconSvg } from "./friend-icons.js";
 
+// Biały połysk-elipsa.
 const shine = (x, y, rx = 2.4, ry = 1.2, angle = -30) =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${x} ${y})" fill="#fff" opacity=".85"/>`;
 

@@ -46,6 +46,7 @@ const IRON_TEXTS = Object.freeze([
   "prasuje sam, bez przeciągania żelazka · w pralni od razu",
 ]);
 
+// Ułamek jako procent („25%”).
 const percent = (value) => `${Math.round(value * 100)}%`;
 
 /** Co daje rzecz kopalni — krótko, do wiersza Kuźni („obrażenia 2 · zasięg 1”). */
@@ -125,6 +126,7 @@ export function createForgeSheets(ctx) {
     list.append(finishRow(item));
   }
 
+  // Nagłówek grupy na liście Kuźni (`data-forge-group`).
   function heading(list, id, text) {
     const node = el("li", "farma-shop-group", text);
     node.dataset.forgeGroup = id;

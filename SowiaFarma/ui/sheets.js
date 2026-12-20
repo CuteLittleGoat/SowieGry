@@ -53,7 +53,6 @@ import {
   shipAllToBox,
   shipToBox,
   shopOffers,
-  shopOpen,
   takeFromBox,
 } from "../sim/economy.js";
 import { laundryOpen } from "../sim/laundry.js";
@@ -85,6 +84,7 @@ import {
   wandererLines,
 } from "./texts.js";
 
+// Nowy element z klasą i tekstem.
 export function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -141,6 +141,7 @@ export function perkNote(state, shopId, { sells = false } = {}) {
   return note;
 }
 
+// Przycisk w stylu Sowiego Świata (`primary` — główny, `data` — atrybuty `data-*` dla testów).
 export function button(label, onClick, { primary = false, disabled = false, data = null } = {}) {
   const node = el("button", primary ? "sowie-ui-button is-primary" : "sowie-ui-button", label);
   node.type = "button";
@@ -288,6 +289,7 @@ export function createSheets(ctx) {
 
   // ---------- Poranek i sen ----------
 
+  // Arkusz „Dzień dobry!”: wiersze poranka z ikonkami, listy od przyjaciół, urodziny, goście.
   function morning(events, { onClose } = {}) {
     const state = ctx.state();
     const content = el("div", "farma-morning");
@@ -440,6 +442,7 @@ export function createSheets(ctx) {
     });
   }
 
+  // Arkusz „Kończysz dzień?”: podsumowanie dnia, wybór miejsca do spania, „Śpij” / „Jeszcze nie”.
   function sleep() {
     const state = ctx.state();
     const content = el("div", "farma-sleep");
@@ -494,6 +497,7 @@ export function createSheets(ctx) {
 
   // ---------- Plecak ----------
 
+  // Arkusz plecaka: pasek zapełnienia, rzeczy w grupach, „Weź” przy nasionach, sadzonkach, nawozach i urządzeniach.
   function bag() {
     const state = ctx.state();
     const content = el("div", "farma-bag");
@@ -677,6 +681,7 @@ export function createSheets(ctx) {
     });
   }
 
+  // Arkusz prognozy pogody (dziś, z dużym pokojem — jutro, z anteną — 3 dni).
   function forecast() {
     const state = ctx.state();
     const content = el("div", "farma-forecast");
@@ -710,6 +715,7 @@ export function createSheets(ctx) {
     });
   }
 
+  // Arkusz mapy: farma, dom, szklarnia, Sowiogród i pralnia (przenosiny jednym stuknięciem), księga „Przyjaciele”…
   function map() {
     const state = ctx.state();
     const content = el("div", "farma-map");
@@ -1049,6 +1055,7 @@ export function createSheets(ctx) {
     return parts;
   }
 
+  // Cena ulepszenia: „Gotowe jutro rano”, „Najwyższy poziom” albo Dziupaki + plony.
   function costText(offer) {
     if (offer.pending) return "Gotowe jutro rano";
     if (offer.max) return "Najwyższy poziom";
@@ -1070,6 +1077,7 @@ export function createSheets(ctx) {
     return canAdd(ctx.state(), key, count);
   }
 
+  // Notka „plecak pełny” nad listą sklepu, gdy żadna rzecz się nie zmieści.
   function fullBagNote(offers) {
     const blocked = offers.some((offer) => offer.kind === "item" && !fitsBag(offer.key, 1));
     if (!blocked) return null;
@@ -1082,6 +1090,7 @@ export function createSheets(ctx) {
     return note;
   }
 
+  // Przyciski „Kup” i „×5” (w kwiaciarni tylko „Kup”); `bought` — komunikat i wybór kupionych nasion na pasku.
   function buyButtons(shopId, offer, again) {
     const room1 = fitsBag(offer.key, 1);
     const room5 = fitsBag(offer.key, 5);
@@ -1100,6 +1109,7 @@ export function createSheets(ctx) {
     return ok;
   }
 
+  // Arkusz sklepu z ulicy (Kozi Sklepik, Warsztat, Stolarnia, Gniazdko…): powitanie, saldo, oferty w grupach.
   function store(shopId) {
     const state = ctx.state();
     const shop = SHOPS[shopId];
@@ -1217,6 +1227,7 @@ export function createSheets(ctx) {
     return show({ title: shop.name, content, className: "is-shop", actions: [back] });
   }
 
+  // Lista „Sprzedaj” (targ, kwiaciarnia) z cenami dnia; na targu rzeczy z Zagrody osobno na końcu.
   function sellList(place) {
     const state = ctx.state();
     const list = el("ul", "farma-items");
@@ -1251,6 +1262,7 @@ export function createSheets(ctx) {
     return list;
   }
 
+  // Arkusz targu w porcie: hit dnia, sprzedaż pojedynczo i „Sprzedaj wszystkie plony”.
   function market() {
     const state = ctx.state();
     const content = el("div", "farma-shop");
@@ -1286,6 +1298,7 @@ export function createSheets(ctx) {
     });
   }
 
+  // Arkusz Kwiaciarni Płomykówki: sprzedaż kwiatów i sadzonki roślin domowych.
   function florist() {
     const state = ctx.state();
     const content = el("div", "farma-shop");
@@ -1509,6 +1522,7 @@ export function createSheets(ctx) {
     ];
   }
 
+  // Dymek urządzenia na kafelku (zraszacz, strach): opis i „Przestaw” / „Zabierz do plecaka”.
   function device(areaId, index) {
     const key = tilesOf(ctx.state().areas[areaId])[index]?.obj;
     if (!key) return null;
@@ -1531,6 +1545,7 @@ export function createSheets(ctx) {
 
   // ---------- Opis kafelka (przytrzymanie) ----------
 
+  // Dymek kafelka po przytrzymaniu (`tileInfo`), przy roślinie — „Wykop”.
   function info(areaId, index) {
     const state = ctx.state();
     const text = tileInfo(state, areaId, index);

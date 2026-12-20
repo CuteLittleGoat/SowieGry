@@ -84,6 +84,7 @@ export const TASTE = Object.freeze({
   neutral: { icon: flowerIcon, word: "", label: "", sound: "klik" },
   disliked: { icon: cloudIcon, word: "nie lubi", label: "Nie lubi", sound: "puf" },
 });
+// Wygląd reakcji na prezent (niespodzianka wygląda jak „uwielbia”).
 const tasteOf = (reaction) => TASTE[reaction === "secret" ? "loved" : reaction] || TASTE.neutral;
 const REASONS = Object.freeze({
   "juz-dzis": "Dziś już był prezent — jutro znowu!",
@@ -135,6 +136,7 @@ export function thresholdNote(id, result) {
 // odwiedziny za 8 kwiatków, od P4b-2 pomoc za 10: kózka-pomocnica i wózek Bartka; rzeczy, np. Kowadełko, zostają).
 const ONGOING = Object.freeze(["znizka", "prosby", "odwiedziny"]);
 const ONGOING_UNIQUE = Object.freeze(["kozka-pomocnica", "wozek"]);
+// Czy nagroda przyjaźni działa stale (zniżka, prośby, odwiedziny, kózka-pomocnica, wózek).
 const ongoing = (id, need) => {
   const reward = FRIENDS[id]?.rewards?.[need];
   return ONGOING.includes(reward?.kind) || ONGOING_UNIQUE.includes(reward?.unique);

@@ -72,6 +72,7 @@ export function createTreeSheets(ctx) {
     return (found || TREE_TABS[0]).id;
   }
 
+  // Wiersz pąka: nazwa, opis, stan i przycisk „Rozwiń” (albo dlaczego jeszcze nie).
   function budRow(state, id, free, options) {
     const info = BUDS[id];
     const status = budState(state, id);
@@ -99,6 +100,7 @@ export function createTreeSheets(ctx) {
     return finishRow(item);
   }
 
+  // Sekcja gałęzi drzewka z jej pąkami.
   function branchSection(state, branch, free, options) {
     const info = BRANCHES[branch];
     const section = el("section", "farma-tree-branch");
@@ -124,6 +126,7 @@ export function createTreeSheets(ctx) {
     return section;
   }
 
+  // Arkusz Sowiego Drzewka: listki, zakładki gałęzi, pąki, „Przesadź”.
   function tree(options = {}) {
     const state = ctx.state();
     const view = treeView(state);
@@ -193,6 +196,7 @@ export function createTreeSheets(ctx) {
     });
   }
 
+  // Rozwinięcie pąka (dźwięk liścia, komunikat) i odświeżenie arkusza.
   function open(id, options) {
     const result = openBud(ctx.state(), id);
     if (!result.ok) {
@@ -205,6 +209,7 @@ export function createTreeSheets(ctx) {
     tree(options);
   }
 
+  // Pytanie „Przesadzić drzewko?”: pąki znów zamknięte, wydane listki wracają do rozdania (za darmo).
   function confirmReplant(options) {
     const view = treeView(ctx.state());
     return ctx.sheets.show({

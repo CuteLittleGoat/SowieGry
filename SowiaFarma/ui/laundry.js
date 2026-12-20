@@ -92,6 +92,7 @@ export function deliverText(basket, result, { wagon = false } = {}) {
 
 // ---------- Sowy-roboty (PR6) ----------
 
+// Nazwa sowy-robota (nieznany — „Robot”).
 const robotName = (id) => ROBOTS[id]?.name || "Robot";
 
 /** Linijka stanu robota w arkuszu: śpi, pracuje albo zacięty. */
@@ -286,6 +287,7 @@ export function createLaundrySheets(ctx) {
     return result;
   }
 
+  // Karta kosza klienta: kto, co w środku, następny krok i termin.
   function card(state, basket, index) {
     const step = nextStep(state, basket);
     const item = el("li", "farma-recipe farma-basket");

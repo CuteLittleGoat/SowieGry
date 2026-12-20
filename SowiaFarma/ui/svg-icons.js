@@ -83,6 +83,7 @@ const SEASON_ART = Object.freeze({
      <circle cx="20" cy="20" r="3" fill="#fff" stroke="${K}" stroke-width="1.6"/>`,
 });
 export const SEASON_ICON_IDS = Object.freeze(Object.keys(SEASON_ART));
+// Ikonka pory roku (nieznana — wiosna).
 export const seasonIcon = (season, options) => iconSvg(SEASON_ART[season] || SEASON_ART.wiosna, options);
 
 /** Szary gołąb z opalizującą szyją (gołębie na polu). */
@@ -240,6 +241,7 @@ export const MORNING_ICONS = Object.freeze({
   // Pralnia pod Bąbelkiem (etap 4, PR3): nowe kosze, pranie wyschło w nocy, odnowiona pralnia (rysunek niżej — z mapy).
   laundry: (options) => laundryIcon(options),
 });
+// Ikonka wiersza poranka z klucza `line.icon` (pora roku — według `line.season`).
 export function morningIcon(line, options) {
   if (line?.icon === "season") return seasonIcon(line.season, options);
   return MORNING_ICONS[line?.icon]?.(options) || "";
@@ -340,6 +342,7 @@ export const mapIcon = (options) =>
 
 // Krawędź wiklinowego koszyka sortowania na wysokości y (góra 7–33 na y 16, dół 10–30 na y 34).
 const binEdge = (y) => [r2(7 + ((y - 16) * 3) / 18), r2(33 - ((y - 16) * 3) / 18)];
+// Pasek koloru na koszyku między wysokościami y0 i y1.
 const binBand = (y0, y1, color) => {
   const [l0, p0] = binEdge(y0);
   const [l1, p1] = binEdge(y1);
@@ -529,6 +532,7 @@ const CLASS_ART = Object.freeze({
      ${shine(11, 27, 2, 1, -45)}`,
 });
 export const CLASS_ICON_IDS = Object.freeze(Object.keys(CLASS_ART));
+// Ikonka klasy Sówki.
 export const classIcon = (id, options) => iconSvg(CLASS_ART[id] || CLASS_ART.poszukiwaczka, options);
 
 /** Miejsca wypraw: kilof (kopalnia), choinka (las), góra z grotą (grota), zamek (lochy). */
@@ -551,6 +555,7 @@ const PLACE_ART = Object.freeze({
      ${shine(6.4, 26, 1.6, 0.8, -70)}`,
 });
 export const PLACE_ICON_IDS = Object.freeze(Object.keys(PLACE_ART));
+// Ikonka miejsca wyprawy.
 export const placeIcon = (id, options) => iconSvg(PLACE_ART[id] || PLACE_ART.kopalnia, options);
 
 const RING = 'stroke-width="4.6"';
@@ -585,6 +590,7 @@ const ABILITY_ART = Object.freeze({
      ${shine(15, 13.5, 2.2, 1.1)}`,
 });
 export const ABILITY_ICON_IDS = Object.freeze(Object.keys(ABILITY_ART));
+// Ikonka umiejętności klasy.
 export const abilityIcon = (id, options) => iconSvg(ABILITY_ART[id] || ABILITY_ART["gwiezdny-deszcz"], options);
 
 /** Wszystkie pojedyncze ikonki tego pliku (testy: kontur, bez emoji; atlas). */

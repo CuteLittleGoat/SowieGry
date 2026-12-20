@@ -15,8 +15,8 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
 
 - W **Sowiej Dziupli** (ekran startowy) na tablicy jest karta **Sowia Farma** — ruchomy obrazek (Sówka, grządki
   z rosnącymi rzodkiewkami, czerwona stodoła, przelatujący gołąb) i karteczka z Twoją farmą, np. **„Dzień 34 · 🪙
-  12 500”** (dzień i Dziupaki). **Graj** otwiera farmę, **?** — krótką instrukcję „Jak grać?” (ta sama jest w menu,
-  w zakładce „Jak grać”, i w pauzie gry). Adres gry: **`SowiaFarma/`**.
+  12 500”** (dzień i Dziupaki). **Graj** otwiera farmę, **?** — krótką instrukcję „Jak grać?” (ta sama jest w dawnym
+  menu — przycisk **Więcej** w Dziupli, zakładka „Jak grać” — i w pauzie gry). Adres gry: **`SowiaFarma/`**.
 - Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry. Ustawienia (głośność, Tryb Przytulny, strój z Garderoby,
   gatunek i skórka sowy) są wspólne dla wszystkich gier.
 - Farmy nie ma w **wersji demo** (`demo.html`) i nie będzie — Farma jest tylko w pełnej grze.
@@ -33,7 +33,7 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
 
 ## Farma w SowieGry
 
-- **Rekordy** (menu → zakładka „Sowa” → Rekordy → Sowia Farma): dzień farmy, zebrane i sprzedane plony, zarobione
+- **Rekordy** (dawne menu — **Więcej** w Dziupli → zakładka „Sowa” → Rekordy → Sowia Farma): dzień farmy, zebrane i sprzedane plony, zarobione
   Dziupaki, gatunki roślin, zamówienia z tablicy, przepędzone szkodniki i Ranga w Sowiogrodzie, a od 6 grudnia 2026
   także kopalnia: najgłębszy poziom kopalni, wyprawy, pokonani bossowie wypraw, obronione kózki i skamieniałości
   w gablocie.
