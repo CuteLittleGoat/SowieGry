@@ -9,6 +9,7 @@ export const LINE = 0.034;
 export const TAU = Math.PI * 2;
 
 const channelCache = new Map();
+// Składowe R, G, B koloru `#rgb` / `#rrggbb` (z pamięci podręcznej).
 function channels(hex) {
   let value = channelCache.get(hex);
   if (!value) {
@@ -85,6 +86,7 @@ export function roundRectPath(context, x, y, w, h, r) {
   context.closePath();
 }
 
+// Zaokrąglony prostokąt z wypełnieniem i konturem (`lw` 0 — bez konturu).
 export function roundRect(context, x, y, w, h, r, fill, lw = LINE) {
   roundRectPath(context, x, y, w, h, r);
   fillStroke(context, fill, lw);

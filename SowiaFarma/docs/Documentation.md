@@ -1303,8 +1303,8 @@ Ikony rysuje ten sam zestaw co rośliny (`render/art/kit.js`: kontur `INK #3b2f4
     (`#fff6e3` w pięć pasków tęczy przyciętych do worka, żółta gwiazdka);
   - urządzenia — `paintDeviceIcon(key)`: rysunek z mapy (`drawDevice` z render/ground.js, czas 1 — strachy z otwartymi
     oczami) zmniejszony: strach — przesunięcie (0,14; 0,18), skala 0,72; zraszacz — (0,06; 0,14), skala 0,88;
-  - `piorko` — szaroliliowa lotka `#b9b3d6` (`leaf` od (0,3; 0,84), długość 0,74) z białą stosiną i trzema prążkami;
-  - `trufla` — guzowata bulwa `#5a3d2b` z trzema guzkami, jaśniejszymi plamkami i listkiem.
+  - `piorko` (`paintFeather`) — szaroliliowa lotka `#b9b3d6` (`leaf` od (0,3; 0,84), długość 0,74) z białą stosiną i trzema prążkami;
+  - `trufla` (`paintTruffle`) — guzowata bulwa `#5a3d2b` z trzema guzkami, jaśniejszymi plamkami i listkiem.
 - `createItemPainter({ crops, createCanvas, limit 300 })` (`render/items.js`): płótna `px × px` z pamięci po kluczu
   (`item:<klucz>|px`, `tool:<narzędzie>:<poziom>:<premium>|px`, `bag:ok|pelny|px`; po 300 — czyszczenie). Rysowanie:
   `context.scale(px, px)`, potem funkcja z `render/art/items.js`; gdy zwróci false — obrazek z painter-a roślin
@@ -2175,7 +2175,10 @@ Sowiogrodzie" }`.
   co 2 kafelki, bez bramy), ławka (2,1; 20,85), wycieraczka pod drzwiami domu, karmnik na drzewie (0, 23), huśtawka
   (17,5; 16,75 — pod drzewem 17, 15), rabatka (kolumna 10, rzędy 17–19), fontanna z sówką / posąg / wagonik (od Z2 —
   17,9; 20,95, przy prawym dolnym rogu szklarni, przed Zagrodą; wcześniej 19,5; 19,95 — tam stoi teraz Zagroda),
-  tabliczka „Szklarnia Sówki” przy szklarni. Wnętrze szklarni (`render/interior.js`): podłoga `floorPattern` (deski
+  tabliczka „Szklarnia Sówki” przy szklarni. Rysunki ozdób farmy (wołane z `render/ground.js`): `birdFeeder` (karmnik
+  na pniu), `fountain` (fontanna z sówką, `time` — krople), `owlStatue` (posąg sowy na cokole), `doorMat`
+  (wycieraczka z sówką), `signBoard(context, x, y, text, width = 1,3)` (tabliczka na słupku), `goldStar` (złota
+  gwiazdka na ramie szklarni). Wnętrze szklarni (`render/interior.js`): podłoga `floorPattern` (deski
   `#e0b886` w rzędach po ⅓ kafelka albo kratka `#fffaf2` / `#a6e8c9` co ½), lampki pod dachem (`lightString` co 2
   kafelki na 0,45), zegar na szybie (`wallClock`). Ulica (`render/town.js`): kosze kwiatów na latarniach (`lampBasket`),
   ławka na pomoście (`bench`), chorągiewki między latarniami (gdy nie ma festynu), kolory kwiatów w donicach.

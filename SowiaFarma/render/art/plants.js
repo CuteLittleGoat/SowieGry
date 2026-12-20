@@ -123,6 +123,7 @@ function roundFruit(context, x, y, r, color, calyx = GREENS.dark) {
   shine(context, x - r * 0.38, y - r * 0.28, r * 0.22, r * 0.14);
 }
 
+// Owoc-kuleczka z połyskiem; `strawberry` — truskawka z pestkami i szypułką.
 function berry(context, x, y, r, color) {
   ell(context, x, y, r, r, color, LINE * 0.8);
   shine(context, x - r * 0.35, y - r * 0.35, r * 0.28, r * 0.2, -0.6, 0.75);
@@ -219,6 +220,7 @@ function rosette(context, angles, length, width, color, y = -0.02, vein = true) 
 
 // ---------- Głowy kwiatów (także do obrazków plonu) ----------
 
+// Główki kwiatów (tulipan, żonkil, mak, chaber, dalia, róża, ciemiernik) i kłos lawendy.
 function tulipHead(context, x, y, r, color) {
   poly(
     context,
@@ -357,6 +359,7 @@ function lavenderSpike(context, x, y, length, color, angle = 0) {
   }
 }
 
+// Główka słonecznika (`owl` — z sowią buzią w środku, która mruga).
 function sunflowerHead(context, x, y, r, color, center, { owl = false, blink = false, petals = 14 } = {}) {
   for (const [offset, tone] of [
     [0.5, -0.15],
@@ -398,6 +401,7 @@ function sunflowerHead(context, x, y, r, color, center, { owl = false, blink = f
   }
 }
 
+// Pąk-jajko Pisklęcych pąków: od etapu 3 wygląda z niego pisklę.
 function chickBud(context, x, y, r, shell, chick, blink, stage) {
   if (stage >= 3) {
     ell(context, x, y - r * 0.35, r * 0.62, r * 0.6, chick);
@@ -4437,6 +4441,7 @@ function snowdropHead(context, x, y, r) {
   shine(context, x - r * 0.2, y + r * 0.75, r * 0.07, r * 0.22, 0);
 }
 
+// Plony do rysunków roślin i ikon: papryka, cukinia, kolba kukurydzy, melon, dynia.
 function bellPepper(context, x, y, r, color) {
   context.beginPath();
   context.moveTo(x - r * 0.85, y - r * 0.55);
@@ -4663,6 +4668,7 @@ function cauliflower(context, x, y, r) {
   shine(context, x - r * 0.35, y - r * 0.4, r * 0.16, r * 0.09);
 }
 
+// Różyczka brokułu, kędzierzawy liść i główka czosnku.
 function floret(context, x, y, r) {
   cloud(
     context,
@@ -4795,6 +4801,7 @@ export function paintSprout(context, kind = "round", color = GREENS.light) {
 // Rośliny od etapu 2 rysujemy o 15% większe niż w szkicu — na kafelku telefonu (ok. 48 px) muszą wypełniać grządkę.
 const GROW = 1.15;
 
+// Czy roślina ma rysunek F3 (inaczej — prosty rysunek rodziny z render/crops.js).
 export const hasArt = (id) => Object.hasOwn(PLANT_ART, id);
 
 /**

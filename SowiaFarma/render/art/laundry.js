@@ -59,6 +59,7 @@ function plank(context, cx, cy, length, angle) {
   context.restore();
 }
 
+// Napis wyśrodkowany czcionką Fredoka.
 function label(context, value, x, y, size, color = INK) {
   context.fillStyle = color;
   context.font = `700 ${size}px Fredoka, system-ui, sans-serif`;
@@ -121,6 +122,7 @@ function porthole(context, cx, cy, r, open, flip = false) {
   }
 }
 
+// Budynek Pralni pod Bąbelkiem na ulicy Sowiogrodu (`open` — odnowiona, `sign` — szyld z bąbelkiem; opis wyżej).
 export function drawLaundry(context, x, bottom, w = 5, { open = false, time = 0, sign = false } = {}) {
   const top = bottom - 3.45;
   const roof = [

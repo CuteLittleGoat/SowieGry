@@ -79,6 +79,7 @@ function sparkle(context, x = 0.15, y = 0.17, r = 0.08) {
 
 // ---------- Narzędzia ----------
 
+// Konewka w kolorze poziomu (0–4).
 function wateringCan(context, level) {
   const body = level ? metalFill(context, level) : "#4d9de0";
   const flat = typeof body === "string";
@@ -101,6 +102,7 @@ function wateringCan(context, level) {
   waterDrop(context, 0.93, 0.52, 0.035);
 }
 
+// Motyka w kolorze poziomu.
 function hoe(context, level) {
   stalk(
     context,
@@ -158,6 +160,7 @@ function pickaxe(context, level) {
       ell(context, x, y, 0.035, 0.022, "#b5713e", 0);
 }
 
+// Sierp w kolorze poziomu.
 function sickle(context, level, blade = metalFill(context, level)) {
   stalk(
     context,
@@ -176,6 +179,7 @@ function sickle(context, level, blade = metalFill(context, level)) {
   shine(context, 0.4, 0.22, 0.09, 0.025, -0.4, 0.6);
 }
 
+// Konewka-czajniczek (narzędzie za Wypluffki).
 function teapot(context) {
   shadow(context, 0.46, 0.88, 0.3, 0.05);
   handleArc(context, 0.2, 0.6, 0.12, Math.PI * 0.55, Math.PI * 1.45, "#ff8fb1");
@@ -203,6 +207,7 @@ function teapot(context) {
   waterDrop(context, 0.93, 0.54, 0.035);
 }
 
+// Konewka-humbak (narzędzie za Wypluffki).
 function whaleCan(context) {
   shadow(context, 0.48, 0.88, 0.32, 0.05);
   // Fontanna z grzbietu.
@@ -243,6 +248,7 @@ function whaleCan(context) {
   shine(context, 0.4, 0.48, 0.08, 0.03, -0.3, 0.6);
 }
 
+// Złota motyka-łopatka (narzędzie za Wypluffki).
 function trowel(context) {
   stalk(
     context,
@@ -272,6 +278,7 @@ function trowel(context) {
   ell(context, 0.5, 0.52, 0.05, 0.05, "#d9a520", LINE * 0.8);
 }
 
+// Sierp-księżyc (narzędzie za Wypluffki).
 function moonSickle(context) {
   sickle(context, 0, "#ffe58a");
   // Śpiąca buzia księżyca.
@@ -618,6 +625,8 @@ export function paintMineLoot(context, info) {
   return false;
 }
 
+// Ikona rzeczy z `itemInfo` (łup z kopalni, plon z odznaką jakości, nasiona, nawóz, urządzenie, danie…); brak rysunku —
+// false.
 export function paintItemIcon(context, info) {
   if (info.mine || info.kind === "skamienialosc") return paintMineLoot(context, info);
   if (info.kind === "plon") {

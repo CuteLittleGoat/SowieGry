@@ -59,6 +59,7 @@ export const FOREST_ART = Object.freeze({
     accent: "#e8f0f4",
   }),
 });
+// Wygląd strefy lasu (nieznana — paprocie).
 const artOf = (zone) => FOREST_ART[zone] || FOREST_ART.paprocie;
 const LEAF_COLORS = Object.freeze(["#e8a04a", "#d9734a", "#f2c05a", "#b8c86a"]);
 
@@ -509,10 +510,12 @@ export function drawObstacle(context, cx, cy, kind, { zone = "paprocie", crack =
 
 // ---------- Szkodniki „cute” ----------
 
+// Różowy rumieniec.
 function blush(context, x, y, s) {
   ell(context, x, y, 0.025 * s, 0.015 * s, rgba("#ff9fb2", 0.9), 0);
 }
 
+// Dwa czułki szkodnika.
 function feelers(context, x, y, s, color = INK, spread = 1) {
   for (const side of [-1, 1]) {
     stroke(

@@ -62,6 +62,7 @@ function eyes(context, x, y, r, gap, closed) {
   eye(context, x + gap, y, r, closed);
 }
 
+// Rumieńce i uśmiech główek zwierzątek.
 function cheeks(context, x, y, r, gap) {
   ell(context, x - gap, y, r, r * 0.65, CHEEK, 0);
   ell(context, x + gap, y, r, r * 0.65, CHEEK, 0);
@@ -102,6 +103,8 @@ function baseLeaves(context, length, width, angle = 1.1) {
 
 // ---------- Mlecz-krówka ----------
 
+// Główka krówki (Mlecz-krówka); `closed` — oczka zamknięte (etap 3 — drzemie, albo mrugnięcie), `awake` — roślina
+// gotowa (uśmiech). Tak samo pozostałe główki.
 function cowHead(context, x, y, r, closed, awake) {
   leaf(context, x - r * 0.75, y - r * 0.25, r * 0.85, r * 0.36, -1.95, "#fffaf2", { vein: false });
   leaf(context, x + r * 0.75, y - r * 0.25, r * 0.85, r * 0.36, 1.95, "#fffaf2", { vein: false });
@@ -141,6 +144,7 @@ function milkCup(context, x, y, r) {
   shine(context, x - r * 0.4, y - r * 0.4, r * 0.25, r * 0.08, 0);
 }
 
+// Butelka mleka (ikona plonu).
 function milkBottle(context) {
   roundRect(context, -0.11, -0.36, 0.22, 0.22, 0.05, "#ffffff");
   roundRect(context, -0.21, -0.2, 0.42, 0.6, 0.13, "#ffffff");
@@ -153,6 +157,7 @@ function milkBottle(context) {
 
 // ---------- Kurkowy krzaczek ----------
 
+// Główka kurki (Kurkowy krzaczek).
 function chickenHead(context, x, y, r, closed, awake) {
   for (const [dx, dy, size] of [
     [-0.36, -0.9, 0.22],
@@ -182,6 +187,7 @@ function nest(context, x, y, r, eggs) {
 
 // ---------- Boczkowiec ----------
 
+// Główka świnki (Boczkowiec).
 function pigHead(context, x, y, r, closed, awake) {
   poly(
     context,
@@ -292,6 +298,7 @@ function bacon(context, x, y, w, h, angle) {
 
 // ---------- Wełnianka-owieczka ----------
 
+// Kłębek wełny z kółek.
 function fluff(context, x, y, r) {
   const circles = [[x, y, r * 0.62]];
   for (let index = 0; index < 8; index += 1) {
@@ -307,6 +314,7 @@ function fluff(context, x, y, r) {
     shine(context, x + dx * r, y + dy * r, r * 0.12, r * 0.07, 0, 0.9);
 }
 
+// Buzia owieczki (Wełnianka-owieczka).
 function sheepFace(context, x, y, r, closed, awake) {
   ell(context, x - r * 0.95, y - r * 0.15, r * 0.36, r * 0.16, "#a896ba", LINE * 0.8, -0.35);
   ell(context, x + r * 0.95, y - r * 0.15, r * 0.36, r * 0.16, "#a896ba", LINE * 0.8, 0.35);
@@ -355,6 +363,7 @@ function lilyPad(context, x, y, r) {
     );
 }
 
+// Główka kaczuszki (Kaczeńczyk).
 function duckHead(context, x, y, r, closed, awake) {
   leaf(context, x, y - r * 0.85, r * 0.45, r * 0.18, -0.4, "#ffe066", { vein: false });
   leaf(context, x, y - r * 0.85, r * 0.4, r * 0.16, 0.35, "#ffe066", { vein: false });
@@ -374,6 +383,7 @@ function duckHead(context, x, y, r, closed, awake) {
   shine(context, x - r * 0.45, y - r * 0.5, r * 0.16, r * 0.09);
 }
 
+// Kacze jajo w kropki.
 function duckEgg(context, x, y, r) {
   ell(context, x, y, r * 0.78, r, "#cdeee6");
   for (const [dx, dy] of [

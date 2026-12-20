@@ -1,5 +1,5 @@
 // Sowia Farma — stroje klas na Sówce w kopalni (Analiza 9, rozdz. 6.4: „po wyborze klasy ma się zmienić wygląd
-// Sówki”; etap K2 — obrazek do akceptacji). Warstwy jak dodatki z Garderoby: rysowane w UKŁADZIE PUDEŁKA SÓWKI
+// Sówki”; etap K2 — zaakceptowane 2026-12-03). Warstwy jak dodatki z Garderoby: rysowane w UKŁADZIE PUDEŁKA SÓWKI
 // 128 × 128 (te same współrzędne co pliki SVG w assets/svg/sowa/: głowa u góry ok. y 26, uszka 17, brzuszek 94,
 // lewe skrzydło ok. x 24, prawe ok. x 104), z konturem #3b2f4a grubości 4. `drawOutfit` powtarza przekształcenia
 // `drawOwl` (shared/world/owl.js: punkt zaczepienia 64 / 122, przesunięcie, obrót, skala, odbicie), więc strój
@@ -21,6 +21,7 @@ import { RAINBOW } from "./mine.js";
 const INK = "#3b2f4a";
 const W = 4;
 
+// Łamana z punktów (zamknięta i wypełniona albo sama kreska) z konturem.
 function path(context, points, fill, width = W, close = true) {
   context.beginPath();
   points.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
@@ -38,6 +39,7 @@ function path(context, points, fill, width = W, close = true) {
   }
 }
 
+// Elipsa z wypełnieniem i konturem.
 function oval(context, x, y, rx, ry, fill, width = W, rotation = 0) {
   context.beginPath();
   context.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
@@ -52,6 +54,7 @@ function oval(context, x, y, rx, ry, fill, width = W, rotation = 0) {
   }
 }
 
+// Sama kreska przez punkty (bez wypełnienia).
 function line(context, points, color, width) {
   context.beginPath();
   points.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
@@ -62,6 +65,7 @@ function line(context, points, color, width) {
   context.stroke();
 }
 
+// Pięcioramienna gwiazdka.
 function starShape(context, x, y, r, fill, width = 2.5) {
   context.beginPath();
   for (let index = 0; index < 10; index += 1) {
@@ -77,6 +81,7 @@ function starShape(context, x, y, r, fill, width = 2.5) {
   context.stroke();
 }
 
+// Rogalik księżyca.
 function moon(context, x, y, r, fill) {
   context.beginPath();
   context.arc(x, y, r, 0.6, 5.7);
@@ -101,6 +106,7 @@ function tierFill(context, tier, x0 = 0, y0 = 0, x1 = 128, y1 = 128) {
 
 // ---------- Nakrycia głowy ----------
 
+// Hełm-garnek wojowniczki.
 function potHelmet(context) {
   // Hełm-garnek: kopułka z rantem, uszka garnka po bokach i czerwone piórko.
   context.beginPath();
@@ -150,6 +156,7 @@ function potHelmet(context) {
   context.restore();
 }
 
+// Spiczasty kapelusz czarodziejki.
 function wizardHat(context) {
   // Szeroka kreska ronda i szpiczasta czapka zagięta w bok, z gwiazdką i księżycem.
   oval(context, 64, 36, 44, 9, "#6d4bc4");
@@ -182,6 +189,7 @@ function wizardHat(context) {
   oval(context, 92, -14, 4, 4, "#f4c542", 2.5);
 }
 
+// Kapelusz poszukiwaczki.
 function explorerHat(context) {
   // Kapelusz poszukiwacza przygód (w stylu Indiany Jonesa): szerokie, lekko wygięte rondo, główka z wgnieceniem
   // na środku i ciemna opaska.
@@ -500,6 +508,7 @@ function ninjaBelt(context) {
 
 // ---------- Ekwipunek ----------
 
+// Broń `id` w łapce Sówki (według rodzaju i gatunku z Kuźni).
 function weaponArt(context, id) {
   const gear = GEAR[id];
   if (!gear) return;
@@ -784,6 +793,7 @@ function weaponArt(context, id) {
   context.restore();
 }
 
+// Rzecz w drugiej łapce (miejsce „reka”, np. tarcza-liść).
 function handArt(context, id) {
   const gear = GEAR[id];
   if (!gear) return;
@@ -907,6 +917,7 @@ function handArt(context, id) {
   context.restore();
 }
 
+// Strój `id` na Sówce (pancerze, kolczuga, zbroja, szaty, kamizelki).
 function outfitArt(context, id) {
   const gear = GEAR[id];
   if (!gear) return;
@@ -1067,6 +1078,7 @@ function cape(context) {
     starShape(context, x, y, 3.5, "#f4c542", 1.5);
 }
 
+// Amulet na sznurku na szyi Sówki.
 function amuletArt(context, id) {
   line(
     context,
@@ -1155,6 +1167,7 @@ function amuletArt(context, id) {
   }
 }
 
+// Mikstura `id` (buteleczka, herbatka…).
 function potionArt(context, id) {
   if (id === "mikstura:herbatka") {
     path(
@@ -1227,6 +1240,7 @@ function potionArt(context, id) {
  */
 // ---------- Wygląd z Sowiego Butiku (etap K8) ----------
 
+// Hełm-czajniczek (wygląd z Butiku).
 function teapotHelmet(context) {
   // Hełm-czajniczek (Wojowniczka): biała porcelanowa kopułka z niebieskim rantem i kwiatkami, pokrywka z gałką,
   // dzióbek z prawej (z obłoczkiem pary) i ucho z lewej.
@@ -1316,6 +1330,7 @@ function teapotHelmet(context) {
   }
 }
 
+// Kapelusz-galaktyka (wygląd z Butiku).
 function galaxyHat(context) {
   // Kapelusz-galaktyka (Czarodziejka): kształt czapki czarodziejki, w środku granatowa noc z różową mgławicą, białe
   // gwiazdki, złota gwiazda i planeta z pierścieniem na czubku; srebrna opaska.
@@ -1393,6 +1408,7 @@ function galaxyHat(context) {
   context.stroke();
 }
 
+// Kapelusz z piórem humbaka (wygląd z Butiku).
 function whaleFeatherHat(context) {
   // Kapelusz z piórem humbaka (Poszukiwaczka): kapelusz poszukiwaczki z granatową opaską i długim niebieskim piórem
   // zatkniętym z prawej — jasne prążki jak u humbaka, na końcu ogon humbaka.
@@ -1637,6 +1653,8 @@ function paintLookIcon(context, id) {
   }
 }
 
+// Ikona rzeczy ekwipunku albo wyglądu z Butiku w pudełku 128 × 128 (broń, ręka, strój, amulet, mikstura); nieznana —
+// false.
 export function paintGearIcon(context, id) {
   const gear = GEAR[id];
   context.save();

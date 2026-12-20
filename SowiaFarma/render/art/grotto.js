@@ -53,6 +53,7 @@ export const GROTTO_ART = Object.freeze({
     accent: "#d9c9ff",
   }),
 });
+// Wygląd strefy groty (nieznana — półki).
 const artOf = (zone) => GROTTO_ART[zone] || GROTTO_ART.polki;
 // Kamienie i kryształy groty rysują się jak w kopalni — w kolorze skały najbliższej strefy kopalni.
 const STONE_ZONE = Object.freeze({ polki: "kamienna", wodospady: "lodowa", stalaktyty: "krysztalowa" });
@@ -348,6 +349,7 @@ export function paintGrottoLoot(context, key) {
 
 // ---------- Szkodniki groty ----------
 
+// Różowy rumieniec.
 function blush(context, x, y, s) {
   ell(context, x, y, 0.025 * s, 0.015 * s, rgba("#ff9fb2", 0.9), 0);
 }

@@ -19,6 +19,7 @@ const WOOD_DARK = "#8a5a3b";
 // Kolory latarenek na sznurku nad placem.
 const BULBS = Object.freeze(["#f4c542", "#ff9fb2", "#7cc96a", "#4d9de0", "#ff9d4d", "#b48ce0"]);
 
+// Napis wyśrodkowany czcionką Fredoka.
 function label(context, value, x, y, size, color = INK) {
   context.fillStyle = color;
   context.font = `700 ${size}px Fredoka, system-ui, sans-serif`;

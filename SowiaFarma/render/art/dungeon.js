@@ -60,6 +60,7 @@ export const DUNGEON_ART = Object.freeze({
     banner: "#d94d7a",
   }),
 });
+// Wygląd strefy lochów (nieznana — piwnice).
 const artOf = (zone) => DUNGEON_ART[zone] || DUNGEON_ART.piwnice;
 // Rudy w lochach rysują się jak w kopalni — w kolorze skały najbliższej strefy kopalni.
 const STONE_ZONE = Object.freeze({ piwnice: "kamienna", zbrojownia: "lodowa", skarbiec: "krysztalowa" });
@@ -569,6 +570,7 @@ export function drawDungeonRock(context, cx, cy, kind, { zone = "piwnice", crack
 
 // ---------- Szkodniki lochów ----------
 
+// Różowy rumieniec.
 function blush(context, x, y, s) {
   ell(context, x, y, 0.025 * s, 0.015 * s, rgba("#ff9fb2", 0.9), 0);
 }

@@ -1,8 +1,8 @@
-// Sowia Farma — grafiki kopalni (Analiza 9; etap K2 — obrazek do akceptacji właściciela). Ten sam styl naklejek co
-// farma (render/art/kit.js: ciemny kontur #3b2f4a, pastelowe kolory, białe połyski, oczka „cute”): podłoga i ściany
-// sześciu stref, kamienie z rudą, kryształy, drabiny, skrzynki, grzyby, pajęczyny, szczeliny, źródełko, tablica
-// zagadki, ćmy (pięć rodzajów i złota), pająk, boss Ćma Księżycowa (cztery kolory), Kret Wiesław z wózkiem i Kuźnia
-// Kozy Bogny. Wszystko w JEDNOSTKACH KAFELKA (1 = kafelek); stworzenia: (x, y) — punkt na ziemi pod stworzeniem,
+// Sowia Farma — grafiki kopalni (Analiza 9; etap K2 — grafiki zaakceptowane przez właściciela 2026-12-03). Ten sam styl
+// naklejek co farma (render/art/kit.js: ciemny kontur #3b2f4a, pastelowe kolory, białe połyski, oczka „cute”): podłoga
+// i ściany sześciu stref, kamienie z rudą, kryształy, drabiny, skrzynki, grzyby, pajęczyny, szczeliny, źródełko,
+// tablica zagadki, ćmy (pięć rodzajów i złota), pająk, boss Ćma Księżycowa (cztery kolory), Kret Wiesław z wózkiem i
+// Kuźnia Kozy Bogny. Wszystko w JEDNOSTKACH KAFELKA (1 = kafelek); stworzenia: (x, y) — punkt na ziemi pod stworzeniem,
 // rzeczy na kafelku: (cx, cy) — środek kafelka. Przeciwnicy nie giną — przepędzona ćma odlatuje w chmurce pyłku.
 import {
   INK,
@@ -89,6 +89,7 @@ export const ORE_COLORS = Object.freeze({
 });
 export const RAINBOW = Object.freeze(["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#9775fa"]);
 
+// Tęczowy gradient (ruda i rzeczy tęczowe); `colorOf` — kolor rudy z nazwy albo tęcza.
 function rainbowFill(context, x, y, size) {
   const gradient = context.createLinearGradient(x - size, y - size, x + size, y + size);
   RAINBOW.forEach((color, index) => gradient.addColorStop(index / (RAINBOW.length - 1), color));
@@ -679,6 +680,7 @@ export const MOTH_ART = Object.freeze({
   }),
 });
 
+// Czułek ćmy (lewy albo prawy — `side`).
 function antenna(context, x, y, side, s, color = INK) {
   stroke(
     context,
@@ -1410,6 +1412,7 @@ export function drawOrbit(context, x, y, alpha = 1, time = 0) {
   context.restore();
 }
 
+// Chmurka z deszczykiem nad Sówką (Iskierka „Deszczyk” — przeciwnicy obok zasypiają).
 export function drawRainCloud(context, x, y, alpha = 1, time = 0) {
   context.save();
   context.globalAlpha *= Math.max(0, Math.min(1, alpha));

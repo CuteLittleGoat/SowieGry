@@ -1684,7 +1684,7 @@ Zacznij pracę nad wdrożeniem etapu z walkami w kopalni.”):**
 | 6.10 | **Sowia Farma — więcej kozich odmian roślin** (N4s): ok. 10% szansy na zastąpienie zwykłej odmiany (Kozi kalafior zostaje 20%); niespodzianka — tylko w Documentation i Analizach.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Analiza 9, rozdz. 19                 | po audycie                                       |
 | 6.11 | **Wyprawy — klasa premium za Wypluffki** (N4t): do użycia na jedną wyprawę.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Analiza 9, rozdz. 6.5                | po audycie                                       |
 | 6.12 | **Rysowane ikonki SVG zamiast emoji w pozostałych grach** (Łącz i Hoduj, menu i Akademia, Sowie Trójki, panel admina; ekran hasła i wczytywania — `shared/password-gate.js`, decyzja z 2026-12-20) — w stylu Sowiego Świata, z dopisaniem do atlasu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | wpis z 2026-12-07 (atlas)            | po audycie                                       |
-| 6.13 | **Sowia Farma — bronie premium za Dziupaki** (N14, prośba z 2026-12-20): każda z sześciu klas wypraw dostaje co najmniej jedną broń premium kupowaną za Dziupaki — z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga i dodatkowo najbliższego albo ma mały atak obszarowy), w stylu i humorze Sowiego Świata. Wstępna propozycja broni i decyzje — niżej, punkt 6.13.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `UWAGI_WLASCICIELA.md` — N14         | po audycie (kolejność zaproponuję)               |
+| 6.13 | **Sowia Farma — bronie premium za Dziupaki** (N14, prośba z 2026-12-20): każda z sześciu klas wypraw dostaje co najmniej jedną broń premium kupowaną za Dziupaki — z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga i dodatkowo najbliższego albo ma mały atak obszarowy), w stylu i humorze Sowiego Świata. Propozycja broni zaakceptowana 2026-12-20 — niżej, punkt 6.13.                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `UWAGI_WLASCICIELA.md` — N14         | po audycie (kolejność zaproponuję)               |
 
 ### 6.8. Audyt kodu A1 — plan części i postęp (od 2026-12-15)
 
@@ -1718,7 +1718,7 @@ README po polsku dla gracza, każda grafika w atlasie.
 | A1h   | Sowia Farma — `config.js`, `state.js`, `data/`                                                                                                                                                                                            | ✅ 2026-12-20 |
 | A1i   | Sowia Farma — `sim/`                                                                                                                                                                                                                      | ✅ 2026-12-20 |
 | A1j   | Sowia Farma — `render/` (bez `render/art/`), `world/`, `creatures.js`                                                                                                                                                                     | ✅ 2026-12-20 |
-| A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ⏳            |
+| A1k   | Sowia Farma — `render/art/` (rysunki)                                                                                                                                                                                                     | ✅ 2026-12-20 |
 | A1l   | Sowia Farma — `ui/`, `main.js`, `style.css`, `index.html`, zgodność `SowiaFarma/docs/`                                                                                                                                                    | ⏳            |
 | A1m   | `Admin/`, `lab/`, `scripts/`                                                                                                                                                                                                              | ⏳            |
 | A1n   | `Uzyte_Grafiki/` (kod atlasu i to, czy ma wszystkie grafiki)                                                                                                                                                                              | ⏳            |
@@ -1835,6 +1835,14 @@ Wyniki części:
   pająkami i obrona kózki są na wyprawach (`data/mine.js`, `sim/combat.js`). Martwego kodu brak poza jednym
   nieużywanym importem (`DECOR` w `render/interior.js`). Dokumentacja: dopisane `createOwlController`, `MIN_FLIGHT`,
   `MAX_FLIGHT`, poprawiony opis `canHurtOwl`.
+- **A1k (2026-12-20):** Sowia Farma — 14 plików `render/art/` (rysunki: rośliny, Zagroda, ozdoby, dania, ikony,
+  stroje, kopalnia, las, grota, lochy, pralnia, goście, Sowie Drzewko). Nagłówki były we wszystkich plikach;
+  dopisane ok. 55 komentarzy przy funkcjach rysujących (narzędzia i ikony, czapki i ekwipunek klas, główki kwiatów
+  i zwierzątek z Zagrody, pomocniki stref). Rysunki poszczególnych roślin (`draw` / `item` w `PLANT_ART`) opisuje
+  wspólny komentarz nad katalogiem — nie dopisywałem ich po kolei. Nieaktualne komentarze poprawione: grafiki
+  kopalni i stroje klas to już nie „obrazek do akceptacji” (zaakceptowane 2026-12-03). Martwego kodu brak poza jedną
+  nieużywaną zmienną w rysunku pierogów (`dishes.js`). Dokumentacja: dopisane `birdFeeder`, `fountain`, `owlStatue`,
+  `doorMat`, `signBoard`, `goldStar`, `paintFeather`, `paintTruffle`.
 
 **Do Twojej decyzji (znalezione w audycie, nic nie zmieniałem):**
 
@@ -1892,7 +1900,7 @@ Wyniki części:
   dolnym pasku).” (stała `DZIUPLA_TAB_NOTE`). Test: `tests/unit/dziupla.test.mjs` („dopisek w zakładce Dziupla
   prowadzi do Dekoratora”). README Dziupli uzupełnione.
 
-### 6.13. Bronie premium za Dziupaki — wstępna propozycja (2026-12-20)
+### 6.13. Bronie premium za Dziupaki — propozycja z 2026-12-20 (zaakceptowana)
 
 Twoja prośba (N14, dosłownie w `UWAGI_WLASCICIELA.md`): każda klasa postaci ma mieć co najmniej jedną broń premium
 kupowaną za **Dziupaki**; bronie nadal mają **ograniczoną liczbę użyć**, są **nieco lepsze od zwykłych** i mają
@@ -1915,7 +1923,7 @@ rodzajem**: zużywalne jak Kapeć (licznik użyć), ale słabsze od rzeczy za Wy
 | Sowa-Piratka           | Armatka na popcorn                          | kula w cel i dwa ziarenka w dwie najbliższe ćmy                            | × 1,3 cel, × 0,4 ziarenka                   | „Ćmy uwielbiają popcorn — dlatego tak się dziwią.”        |
 | Sowa-Ogrodniczka-Ninja | Shuriken z liścia Monstery                  | leci do celu i wraca jak bumerang przez najbliższą ćmę                     | × 1,25 tam, × 0,6 z powrotem                | „Liść odrośnie. Godność ćmy — niekoniecznie.”             |
 
-Moje rekomendacje do Twojej decyzji (przyjmę je, jeśli nie napiszesz inaczej):
+Moje rekomendacje do Twojej decyzji:
 
 1. **Gdzie kupić:** Kuźnia Kozy Bogny, nowa półka „Bronie na wyprawę” (Koza Bogna to kowalka; wspólny sklep z bronią).
    Każda klasa widzi swoją broń, cudze są wyszarzone jak dziś w Skrzyni górniczej.
@@ -1933,3 +1941,7 @@ Moje rekomendacje do Twojej decyzji (przyjmę je, jeśli nie napiszesz inaczej):
    bez zmian („nic nie ginie”).
 7. **Grafika:** rysunki broni w stylu Sowiego Świata (kontur #3b2f4a, pastele, biały połysk), najpierw obrazek do
    Twojej akceptacji, potem w grze, w Skrzyni górniczej i w atlasie (ostatnim commitem).
+
+**Twoja decyzja (2026-12-20): „Akceptuję Twoje propozycje dotyczące broni premium.”** — sześć broni z tabeli i
+rekomendacje 1–7 przyjęte. Robię to po audycie A1 (w kolejności zadań, którą zaproponuję po Analizie 13); najpierw
+obrazek broni do Twojej akceptacji, liczby użyć i cen — z symulatora.

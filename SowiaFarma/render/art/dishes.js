@@ -494,7 +494,7 @@ function rolls(context, look) {
 
 /** Trzy pierogi (półksiężyce z falbanką i przypieczonym brzuszkiem) na talerzu. */
 function dumplings(context, look) {
-  const s = plate(context, look);
+  plate(context, look);
   for (const [x, y] of [
     [0.32, 0.74],
     [0.66, 0.74],
