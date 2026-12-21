@@ -152,14 +152,17 @@ test("Zagroda Z2: tabliczka, budowa w Stolarni, rano płotek, sadzonki, sadzenie
   expect((await tileOf(page, "staw", 0)).pet).toBe(day);
   await farm(page, () => window.SowiaFarma.leave());
 
-  // Zapis w bazie: Zagroda z krówką i kurką, liczniki, Kaczeńczyk w stawie.
+  // Zapis w bazie: Zagroda z krówką i kurką, liczniki, Kaczeńczyk w stawie. Czekamy na zapis z pogłaskanym
+  // Kaczeńczykiem (wcześniejszy zapis automatyczny po samym posadzeniu ma już Kaczeńczyka, ale 2 pogłaskania).
   await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
   await expect
     .poll(async () => {
       const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
-      return doc?.state ? (JSON.parse(doc.state).areas.staw?.slots?.[0]?.plant ?? null) : null;
+      const saved = doc?.state ? JSON.parse(doc.state) : null;
+      return saved ? [saved.areas.staw?.slots?.[0]?.plant ?? null, saved.stats.petted] : null;
     })
-    .toBe("kaczuszka");
+    .toEqual(["kaczuszka", 3]);
   const doc = JSON.parse((await readDoc(project, "sowiegry/profil/sowiegry_gry/farma")).state);
   expect(doc.levels.zagroda).toBe(1);
   expect(doc.areas.zagroda.tiles.map((tile) => tile.plant || null)).toEqual(["krowka", "kurka", null, null]);

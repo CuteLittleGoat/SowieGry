@@ -7517,7 +7517,8 @@ zmieniły.
   prawdziwym palcem, arkusz Zagrody („Pogłaskana dziś.”, „Czeka na pogłaskanie.”, „Wolne miejsca: 2.”,
   „Pogłaszcz wszystkie” — potem wyłączony), zbiór mleka (krówka odrasta, `stats.zagroda`), grupa „Z Zagrody” na targu
   i „Sprzedaj wszystkie plony” bez składników, Kaczeńczyk w akwarium-stawie w szklarni (sadzenie i pogłaskanie), zapis
-  w bazie (emulator).
+  w bazie (emulator — od 2026-12-21 test czeka na zapis z pogłaskanym Kaczeńczykiem, `stats.petted` 3: wcześniejszy
+  zapis automatyczny po samym posadzeniu dawał rzadki fałszywy błąd).
 
 ## 9zz. Przepisy z Zagrody (etap Z3 etapu 4, Analiza 11 rozdz. 6, 2026-12-14)
 
