@@ -97,7 +97,7 @@ test("deszcz podlewa pole i ogród, ale nie szklarnię i dom; zraszacz — tylko
   assert.equal(state.areas.szklarnia.tiles[0].age, 1);
 });
 
-test("pory roku usypiają rośliny bez więdnięcia; furtka „mróz” wyłączona (włączona — tylko w testach)", () => {
+test("pory roku usypiają rośliny bez więdnięcia; mróz dopiero po liście Wujka „Idą mrozy” (Analiza 14)", () => {
   const state = fresh();
   state.day = 29; // lato
   plant(state, "pole", 0, { plant: "rzodkiewka", wet: 1, age: 1 });
@@ -108,9 +108,15 @@ test("pory roku usypiają rośliny bez więdnięcia; furtka „mróz” wyłącz
   assert.equal(night.slept, 1);
   state.day = 85; // zima
   growNight(state, createRng("x"));
-  assert.equal(tileAt(state, "pole", 0).plant, "rzodkiewka", "zimą bez mrozu nic nie umiera");
-  growNight(state, createRng("x"), { features: { frost: true } });
-  assert.equal(tileAt(state, "pole", 0).plant, undefined, "mróz (furtka) — roślina bez `zimuje` przepada");
+  assert.equal(tileAt(state, "pole", 0).plant, "rzodkiewka", "zimą bez listu Wujka nic nie umiera");
+  state.frost.warned = 80; // list „Idą mrozy” 24. dnia jesieni
+  growNight(state, createRng("x"), { features: { frost: false } });
+  assert.equal(tileAt(state, "pole", 0).plant, "rzodkiewka", "wyłączona flaga — bez mrozu");
+  growNight(state, createRng("x"), { cozy: true });
+  assert.equal(tileAt(state, "pole", 0).plant, "rzodkiewka", "Tryb Przytulny — bez mrozu");
+  const frosty = growNight(state, createRng("x"));
+  assert.equal(tileAt(state, "pole", 0).plant, undefined, "mróz — roślina bez `zimuje` przepada");
+  assert.deepEqual(frosty.frost, { count: 1, plants: { rzodkiewka: 1 }, compost: 0 });
   assert.equal(tileAt(state, "pole", 1).plant, "truskawka", "truskawka zimuje");
 });
 

@@ -100,6 +100,8 @@ export function clearPlant(tile) {
   delete tile.pet;
   delete tile.petDays;
   delete tile.careDays;
+  // Mrozy (Analiza 14): Słomiany kapturek odchodzi razem z rośliną.
+  delete tile.cover;
   return tile;
 }
 

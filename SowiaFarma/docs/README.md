@@ -218,6 +218,32 @@ kwiaty w skrzynkach.
 - **Pory roku** (po 28 dni — od 2 grudnia 2026 dwa razy dłuższe): wiosna, lato, jesień, zima. Który jest dzień i kiedy
   zmieni się pora roku, pokazuje **kalendarz na ścianie w domu** (stuknij go). Każda ma inne nasiona w Kozim Sklepiku. Roślina poza swoją
   porą roku **zasypia** („z”) — nie więdnie. Możesz ją wykopać (przytrzymaj → „Wykop” albo motyka na pasku → stuknij roślinę) i posadzić w szklarni.
+  Uwaga na zimę — patrz **Mróz** niżej.
+- **Mróz** (od 21 grudnia 2026). 24. dnia jesieni Wujek Roman pisze list **„Idą mrozy”**, a w kopercie są
+  **2 Słomiane kapturki**. W noc po pierwszym dniu zimy na **polu i w ogrodzie** przychodzi mróz. Przetrwają go:
+  - rośliny **zimujące** — przy ich nasionach w sklepie i w plecaku jest **płatek śniegu** (np. Kapusta, Truskawka);
+  - rośliny, które rosną zimą, i rośliny za Wypluffki;
+  - rośliny pod **Słomianym kapturkiem**.
+
+  Reszta zmarznie, także dojrzała: zniknie z grządki, a gdy masz kompostownik, resztki trafią do niego.
+  W szklarni, w domu i w Zagrodzie mrozu nie ma.
+  - **Co zrobić przed mrozem:** zbierz dojrzałe, resztę **wykop** (nasiono wróci do plecaka — możesz je posadzić
+    w szklarni) albo przykryj **Słomianym kapturkiem**. Weź kapturek na pasek (plecak → „Weź”) i stuknij roślinę.
+    Roślina przesypia pod nim zimę. Pierwszego dnia wiosny kapturek spada, a roślina rośnie dalej.
+  - Kapturek jest jednorazowy. Spada też, gdy zbierzesz albo wykopiesz roślinę.
+  - Więcej kapturków ma **Klementyna w Kozim Sklepiku**: po **15 Dziupaków**, jesienią i zimą, w grupie „Na mróz”.
+  - **Przypomnienia:**
+    - od 22. dnia jesieni w prognozie pogody (stuknij ikonkę pogody);
+    - od 26. dnia jesieni na karcie „Poranek” (ile roślin nie przetrwa);
+    - w opisie rośliny (przytrzymaj kafelek);
+    - pierwszego dnia zimy w oknie „Kończysz dzień?” (które rośliny zmarzną tej nocy).
+
+    Rano po mroźnej nocy karta „Poranek” mówi, co zmarzło.
+
+  - Mróz przychodzi dopiero w zimie, przed którą przyszedł list (co najmniej 3 dni wcześniej). Gdy list przyjdzie
+    później, pierwszy mróz będzie dopiero w następnym roku.
+  - **Tryb Przytulny** (pauza → Ustawienia) wyłącza mrozy: nie ma listu i nic nie marznie.
+
 - **Doniczki w domu** podlewasz co 2–3 dni (jedno podlanie starcza na 3 noce). Dorosła roślina daje sadzonki albo kwiaty.
 - **Jakość plonów:** ★ zwykła, ★★ srebrna (+25% ceny), ★★★ złota (+50%) — szansa rośnie, gdy roślina była podlewana
   codziennie, i z nawozem jakości.

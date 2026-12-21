@@ -252,6 +252,33 @@ export const mothIcon = (options) =>
     options,
   );
 
+/** Zmarznięta roślinka: opadnięte błękitne listki w szronie na kopczyku ziemi i śnieżynka (mróz w nocy — Analiza 14). */
+export const frozenIcon = (options) =>
+  iconSvg(
+    `${rod("M15 32 L15 21 Q15 17 18 15", "#9fc4d8", 2.2)}
+     <path d="M15 24 C9.5 25.5 5.5 22.5 5 17.5 C10 17 14 19.5 15 24 Z" fill="#cfe9f7" stroke="${K}" stroke-width="1.8"/>
+     <path d="M18 15.5 C19.5 10 24 8.5 27 10 C26.5 14.5 22.5 17 18 15.5 Z" fill="#bfe9ff" stroke="${K}" stroke-width="1.8"/>
+     <path d="M3.5 35 Q15 27 26.5 35 Z" fill="#c98d5e" stroke="${K}" stroke-width="2"/>
+     <path d="M6 33 Q15 28.5 24 33" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
+     ${rod("M31 12 V26 M25 15.5 L37 22.5 M25 22.5 L37 15.5", "#e8f7ff", 1.6)}
+     <circle cx="31" cy="19" r="1.8" fill="#fff" stroke="${K}" stroke-width="1.2"/>
+     ${shine(9, 19.5, 1.6, 0.8, 35)}`,
+    options,
+  );
+
+/** Słomiany kapturek: złoty dzwonek ze słomy z przewiązkami i supełkiem na czubku, z cieniem (Analiza 14 — okrycie). */
+export const coverIcon = (options) =>
+  iconSvg(
+    `<ellipse cx="20" cy="35" rx="16" ry="2.6" fill="${K}" opacity=".18"/>
+     <path d="M20 7 C13 7 10 14 9 21 C8.4 25.5 7.5 29 6 33 Q20 36.5 34 33 C32.5 29 31.6 25.5 31 21 C30 14 27 7 20 7 Z" fill="#f2cf72" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M15 11 C13 18 12.5 26 12 32.5 M20 8 V33.5 M25 11 C27 18 27.5 26 28 32.5" fill="none" stroke="#d4a440" stroke-width="1.3"/>
+     <path d="M10 20 Q20 23 30 20 M8.2 27.5 Q20 31 31.8 27.5" fill="none" stroke="#b8862f" stroke-width="2.2"/>
+     <path d="M17.5 7.5 L16 3 M20 7 L20 2 M22.5 7.5 L24 3" stroke="#b8862f" stroke-width="1.8"/>
+     <circle cx="20" cy="7.5" r="2.4" fill="#e2b14f" stroke="${K}" stroke-width="1.6"/>
+     ${shine(14.5, 15, 1.8, 1, -60)}`,
+    options,
+  );
+
 export const MORNING_ICONS = Object.freeze({
   sprout: sproutIcon,
   sleep: sleepIcon,
@@ -274,6 +301,9 @@ export const MORNING_ICONS = Object.freeze({
   forest: forestIcon,
   // L5: ćmy przy latarence.
   moth: mothIcon,
+  // Mrozy (Analiza 14, M1): co zmarzło w nocy; kapturki spadły wiosną.
+  frozen: frozenIcon,
+  cover: coverIcon,
 });
 // Ikonka wiersza poranka z klucza `line.icon` (pora roku — według `line.season`).
 export function morningIcon(line, options) {

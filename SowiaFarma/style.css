@@ -1568,6 +1568,23 @@ button.farma-chip {
   align-items: center;
 }
 
+/* Mrozy (Analiza 14, M1): mała śnieżynka przy nazwie nasion rośliny, która przetrwa zimę (sklep, plecak). */
+.farma-winter-mark {
+  margin-left: 4px;
+  vertical-align: -2px;
+}
+
+.farma-winter-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Mrozy: notka o pierwszym mrozie pod prognozą pogody. */
+.farma-frost-note {
+  font-weight: var(--czcionka-pogrubiona);
+  opacity: 1;
+}
+
 /* Rząd 10 kwiatków przyjaźni (pełne, częściowy — tyle płatków, ile jest — i puste). */
 .farma-flowers {
   display: inline-flex;

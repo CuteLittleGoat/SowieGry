@@ -138,6 +138,7 @@ import {
   autoTool,
   claimStock,
   collectCompost,
+  coverPlant,
   deviceCoverage,
   fertilize,
   grantPremium,
@@ -958,6 +959,7 @@ function feedback(result, tile) {
     harvest: "harvest",
     sow: "sow",
     fertilize: "sow",
+    cover: "sow",
     place: "sow",
     pet: "pet",
   }[first.type];
@@ -1041,9 +1043,12 @@ function actOnArea(areaId, index, forcedTool = null, { dragging = false } = {}) 
   }
   if (ui.item && !forcedTool) {
     const key = ui.item;
+    // Mrozy (Analiza 14, M1): Słomiany kapturek na roślinę.
     const result = key.startsWith("nawoz:")
       ? fertilize(state, areaId, index, key.slice(6))
-      : place(state, areaId, index, key);
+      : key.startsWith("okrycie:")
+        ? coverPlant(state, areaId, index, key)
+        : place(state, areaId, index, key);
     if (!result.ok && deviceInHand() && result.reason !== "pelny") {
       toast(deviceProblem(result.reason, key));
       play("klik", { pitch: 0.7, volume: 0.3 });
@@ -1537,6 +1542,8 @@ const sheets = createSheets({
     mothsCard: (event, options) => forestSheets.mothsCard(event, options),
   },
   onSleep: () => goToSleep(),
+  // Mrozy (Analiza 14, M1): Tryb Przytulny wyłącza mróz — arkusze milczą wtedy o nim.
+  cozy: () => Boolean(settings().cozy),
   friends: () => friendSheets.book(),
   go(place) {
     if (place === "dom" || place === "szklarnia") enterScene(place);
@@ -3321,6 +3328,11 @@ window.SowiaFarma = Object.freeze({
   /** Dopisanie pól `state.las` (testy: odzyskane polany, chochliki, kózka, trufla) i odświeżenie. */
   setForest(fields) {
     state.las = { ...forestOf(state), ...JSON.parse(JSON.stringify(fields)) };
+    refresh();
+  },
+  /** Mrozy (Analiza 14, M1): dopisanie pól `state.frost` (testy: dzień listu Wujka, licznik zmarzniętych). */
+  setFrost(fields) {
+    Object.assign(state.frost, fields);
     refresh();
   },
   /** Przyjaźnie (etap 3, P2): kto stoi dziś na ulicy, rozmowa, księga „Przyjaciele”. */

@@ -15,6 +15,7 @@ import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
 import { emptyForest, forestSummary, normalizeForest, restoreAlbumLamp } from "./sim/forest.js";
+import { emptyFrost, normalizeFrost } from "./sim/frost.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -120,6 +121,8 @@ export function defaultState(seed = newSeed()) {
     pralnia: emptyLaundry(),
     // Las za farmą (Analiza 13, etap L1): polany, runo, chochliki, dziki, latarenka, ćmy, kózka — sim/forest.js.
     las: emptyForest(),
+    // Mrozy (Analiza 14, M1): dzień listu z ostrzeżeniem i licznik zmarzniętych roślin — sim/frost.js.
+    frost: emptyFrost(),
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -137,11 +140,16 @@ export function defaultState(seed = newSeed()) {
 function normalizeTile(tile, kinds) {
   const value = isObject(tile) ? { ...tile } : {};
   if (!kinds.includes(value.t)) value.t = kinds[0];
-  // Roślinki-zwierzątka (etap 4, Z1): `pet` — dzień pogłaskania, `petDays` ≤ `careDays` — noce opieki.
-  for (const key of ["age", "harvests", "wet", "boost", "dry", "sown", "pet", "petDays", "careDays"]) {
+  // Roślinki-zwierzątka (etap 4, Z1): `pet` — dzień pogłaskania, `petDays` ≤ `careDays` — noce opieki. Mrozy
+  // (Analiza 14): `cover` — Słomiany kapturek (1).
+  for (const key of ["age", "harvests", "wet", "boost", "dry", "sown", "pet", "petDays", "careDays", "cover"]) {
     if (key in value) value[key] = count(value[key]);
   }
   if ("petDays" in value) value.petDays = Math.min(value.petDays, value.careDays || 0);
+  if ("cover" in value) {
+    if (value.cover && value.plant) value.cover = 1;
+    else delete value.cover;
+  }
   if (value.plant !== undefined && typeof value.plant !== "string") delete value.plant;
   if (value.plant && value.age === undefined) value.age = 0;
   if (value.obj !== undefined && typeof value.obj !== "string") delete value.obj;
@@ -299,6 +307,8 @@ export function loadState(input) {
     pralnia: normalizeLaundry(raw.pralnia),
     // Las za farmą (etap L1): stary zapis bez `las` — Las zamknięty do listu Wujka, album ciem pusty.
     las: normalizeForest(raw.las),
+    // Mrozy (Analiza 14, M1): stary zapis bez `frost` — list z ostrzeżeniem jeszcze nie przyszedł, mróz nie działa.
+    frost: normalizeFrost(raw.frost),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,
@@ -311,6 +321,8 @@ export function loadState(input) {
   };
   // W pierwszej wersji walka zawsze wyłączona — nawet gdyby zapis z przyszłości miał ją włączoną (rozdz. 10.5).
   state.features.combat = FEATURES.combat && Boolean(state.features.combat);
+  // Mrozy (Analiza 14): flaga zawsze z kodu (stare zapisy mają zapisane `frost: false`); działa dopiero po liście.
+  state.features.frost = FEATURES.frost;
   syncAreas(state);
   // Pralnia (etap 4, PR1): miejsca maszyn według poziomów; kosz bez maszyny wraca na ladę.
   syncLaundry(state);

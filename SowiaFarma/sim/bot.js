@@ -12,6 +12,7 @@
 // Z opcją `forest` (Las za farmą, L6c — Analiza 13 rozdz. 11; zawsze z kuchnią) co dzień chodzi do Lasu: przegania
 // chochliki, huka w stos maili, zbiera runo, karmi dziki żołędziami (zapas w skrzyni), zbiera trufle, zawiesza
 // latarenkę i szuka zabłąkanej kózki; runo i trufle sprzedaje Florze (przychód z Lasu w dzienniku).
+// Mrozy (Analiza 14, M1): przed pierwszą mroźną nocą wykopuje zagrożone rośliny (`saveFromFrost`).
 import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
 import { BOAR_FEED, FORAGE, GLADES } from "../data/forest.js";
 import { hasQuality, isAnimalGoods, isDish, itemInfo } from "../data/items.js";
@@ -71,6 +72,7 @@ import {
   searchBush,
   shooImp,
 } from "./forest.js";
+import { frostTonight } from "./frost.js";
 import { shoo } from "./pests.js";
 import { createRng } from "../../shared/engine/rng.js";
 
@@ -598,6 +600,17 @@ function uprootSleeping(state) {
   }
 }
 
+/**
+ * Mrozy (Analiza 14, M1): przed pierwszą mroźną nocą symulator wykopuje każdą zagrożoną roślinę (dojrzałe zebrał już
+ * rano) — przy pełnym plecaku najpierw odkłada nasiona do skrzyni, jak gracz. Kapturków nie używa (zysk ten sam).
+ */
+function saveFromFrost(state, cozy) {
+  for (const { areaId, index } of frostTonight(state, { cozy })) {
+    let result = uproot(state, areaId, index);
+    if (!result.ok && result.reason === "pelny" && storeSeeds(state)) result = uproot(state, areaId, index);
+  }
+}
+
 /** Przepis, który symulator „chce” gotować (KU5): tylko z plonów (i mąki, cukru), bez piekarnika, wszystkie plony do
  * posiania w tym miejscu dziś; najlepszy zysk ponad cenę plonów na dzień rośnięcia. → [[roślina, liczba]…] albo null. */
 function kitchenRecipe(state, areaId) {
@@ -735,6 +748,7 @@ export function playDay(input, { cozy = false, kitchen = false, pen = false, lau
   }
   plantAll(state, { kitchen: cooking });
   waterAll(state);
+  saveFromFrost(state, cozy);
   if (bagFree(state) <= 0) sellAll(state);
   if (bagFree(state) <= 0) storeSeeds(state);
   return advanceDay(state, { cozy });

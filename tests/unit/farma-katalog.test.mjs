@@ -369,7 +369,8 @@ test("miasteczko, listy wujka i stworzenia: sklepy z rangą, prezenty istnieją,
     for (const key of Object.keys(letter.gift)) assert.notEqual(itemInfo(key).name, key, `${letter.id}: ${key}`);
   }
   assert.equal(FEATURES.combat, false);
-  assert.equal(FEATURES.frost, false);
+  // Mrozy (Analiza 14, M1): flaga włączona — mróz i tak czeka na list Wujka „Idą mrozy” (tests/unit/farma-mrozy.test.mjs).
+  assert.equal(FEATURES.frost, true);
   for (const kind of Object.keys(CREATURES)) {
     assert.equal(canHurtOwl(kind), false, kind);
     // Nawet z włączoną flagą walki dzisiejsze stworzenia nie ranią Sówki.

@@ -6,8 +6,10 @@
 // Zadania samouczka z podpowiedziami na ekranie (etap F8) są w sim/tutorial.js.
 // `notebook: true` (etap 4, KU2) — list z Zeszytem z przepisami: sim/day.js dopisuje Sówce przepisy na start
 // (`grantNotebook` z sim/kitchen.js). `forest: true` (Analiza 13, L2) — list otwiera Las za farmą. `recipe` (L6) —
-// w kopercie przepis (sim/day.js, `learnRecipe`): leśne przysmaki po odzyskaniu polan Lasu.
-import { RANK_HEARTS } from "../config.js";
+// w kopercie przepis (sim/day.js, `learnRecipe`): leśne przysmaki po odzyskaniu polan Lasu. `frost: true` (Analiza 14,
+// M1) — list z ostrzeżeniem przed mrozem (sim/frost.js, `warnFrost`); w Trybie Przytulnym nie przychodzi.
+import { RANK_HEARTS, calendarOf } from "../config.js";
+import { COVER, FROST, FROST_LETTER } from "./frost.js";
 import { LAUNDRY_LETTER } from "./laundry.js";
 import { KITCHEN_DOM_LEVEL } from "./recipes.js";
 
@@ -156,6 +158,20 @@ export const LETTERS = Object.freeze([
     title: "Zeszyt z przepisami",
     text: "Kochana Sówko! Słyszałem, że w domu stoi już kuchnia. Przesyłam mój stary zeszyt z przepisami: zupa jarzynowa i sałatka wiosenna wychodzą nawet humbakowi. Gotuje się przy kuchence — składniki bierzesz z plecaka, a czego brak, ze skrzyni. Więcej przepisów sprzedają mieszkańcy Sowiogrodu, a dania zabierzesz na wyprawę albo sprzedasz Heniowi. Smacznego! — Wujek Roman",
     gift: Object.freeze({}),
+  },
+  // Mrozy (Analiza 14, M1): list „Idą mrozy” rano 24. dnia jesieni (albo później tej jesieni — gracze, którzy mają ten
+  // dzień za sobą, dostają go pierwszego jesiennego ranka po aktualizacji). Od niego liczy się, od której zimy działa
+  // mróz (sim/frost.js, `frostArmed`). W kopercie Słomiane kapturki. Najnowszy list samouczka (o Pralni) zostaje na
+  // końcu.
+  {
+    ...FROST_LETTER,
+    day: 1,
+    when: (state) => {
+      const calendar = calendarOf(state.day);
+      return calendar.season === "jesien" && calendar.seasonDay >= FROST.letterDay;
+    },
+    frost: true,
+    gift: Object.freeze({ [COVER.key]: COVER.gift }),
   },
   // Etap 4 (PR3, Analiza 10, rozdz. 5.1): Pralnia pod Bąbelkiem — rano, gdy Sówka ma Rangę Miasteczka 2 i co najmniej
   // 40. dzień (gracze, którzy to już mają — pierwszego ranka po aktualizacji). Od tego listu odnowienie pralni jest

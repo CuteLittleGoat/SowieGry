@@ -16,6 +16,10 @@ test("L6c symulator z Lasem: cały Las w ok. tydzień, runo co dzień, udział L
   assert.equal(result.days.length, days);
   assert.ok(result.minMoney >= 0);
   assert.equal(result.stuckDays, 0);
+  // Mrozy (Analiza 14, M1): list Wujka 24. dnia jesieni, a przed mroźną nocą symulator wykopuje zagrożone rośliny.
+  assert.equal(result.state.frost.warned, 80);
+  assert.equal(result.state.frost.frozen, 0);
+  assert.equal(kitchen.state.frost.frozen, 0);
   // Przed listem Wujka (3. dzień) gra tak samo jak symulator z samą kuchnią.
   for (let index = 0; index < 2; index += 1) assert.equal(result.days[index].earned, kitchen.days[index].earned);
   assert.deepEqual(result.state.las.glades, [...GLADE_IDS]);

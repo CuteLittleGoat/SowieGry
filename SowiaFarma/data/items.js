@@ -2,8 +2,10 @@
 // strachy-sowy), nawozy, rzeczy specjalne (gołębie piórka, trufle) i meble Przytulnego Gniazdka. Klucze przedmiotów
 // w plecaku: `nasiona:<roślina>`, `sadzonka:<roślina>`, `plon:<roślina>[:<jakość 2–3>]`, `nawoz:<nawóz>`,
 // `zraszacz:<1–4>`, `strach:<1–4>`, `piorko`, `trufla`, od etapu 4 — `danie:<przepis>[:<jakość 2–3>]` i `kuchnia:<id>`
-// (data/recipes.js). Identyfikatory są na zawsze (zapis gry).
+// (data/recipes.js), od Analizy 14 (M1) — `okrycie:kapturek` (Słomiany kapturek, data/frost.js). Identyfikatory są
+// na zawsze (zapis gry).
 import { QUALITY } from "../config.js";
+import { COVER } from "./frost.js";
 import { FOSSILS } from "./mine.js";
 import { plantById } from "./plants.js";
 import { STAPLES, recipeById } from "./recipes.js";
@@ -797,6 +799,8 @@ export function itemInfo(key) {
   }
   if (kind === "kuchnia") return { key, kind, id, quality: 1, name: STAPLES[key]?.name || key, staple: true };
   if (kind === "nawoz") return { key, kind, id, quality: 1, name: FERTILIZERS[id]?.name || key };
+  // Mrozy (Analiza 14, M1): Słomiany kapturek — okrycie rośliny na zimę.
+  if (kind === "okrycie") return { key, kind, id, quality: 1, name: key === COVER.key ? COVER.name : key };
   if (kind === "zraszacz") return { key, kind, id, quality: 1, level: Number(id), name: SPRINKLERS[id]?.name || key };
   if (kind === "strach") return { key, kind, id, quality: 1, level: Number(id), name: SCARECROWS[id]?.name || key };
   if (SPECIALS[kind]) return { key, kind, id: kind, quality: 1, name: SPECIALS[kind].name };

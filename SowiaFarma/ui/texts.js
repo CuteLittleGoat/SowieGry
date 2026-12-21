@@ -4,6 +4,7 @@
 import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural } from "../config.js";
 import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
+import { FROST } from "../data/frost.js";
 import { LINE_LENGTHS, ROBOTS, ROBOT_IDS } from "../data/laundry.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { gladeById } from "../data/forest.js";
@@ -17,12 +18,29 @@ import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
 import { boarsFed, gladeOpen, lanternHung, pileGuards } from "../sim/forest.js";
+import { countPlants, daysToWinter, freezes, frostOn, frostTonight } from "../sim/frost.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
 import { dryerFree, lineDries, robotState } from "../sim/laundry.js";
 import { upcomingFor, visitFor } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
 
 const PLANTS_FORMS = ["roślina", "rośliny", "roślin"];
+const DAYS_FORMS = ["dzień", "dni", "dni"];
+
+/** Mrozy (Analiza 14): „Pomidor × 2, Dalia” — rośliny z licznikami `{ plantId: liczba }`. */
+export const plantList = (counts) =>
+  Object.entries(counts)
+    .map(([id, count]) => `${plantById(id)?.name || id}${count > 1 ? ` × ${count}` : ""}`)
+    .join(", ");
+
+// Mrozy (Analiza 14): co zrobić z rośliną, która nie przetrwa zimy.
+const SAVE_HINT = "zbierz, wykop (nasiono wróci do plecaka) albo przykryj słomianym kapturkiem";
+
+/** „3 rośliny na polu i w ogrodzie go nie przetrwają: …” albo „Twoje rośliny … są na niego gotowe.” */
+const frostRiskText = (count) =>
+  count
+    ? `${count} ${plural(count, PLANTS_FORMS)} na polu i w ogrodzie go ${plural(count, ["nie przetrwa", "nie przetrwają", "nie przetrwa"])}: ${SAVE_HINT}.`
+    : "Twoje rośliny na polu i w ogrodzie są na niego gotowe.";
 // Gospodynie festynów (Wielkie pranie, PR7) — „przyniosła”; gospodarze — „przyniósł”.
 const FRIEND_SHE = new Set(["flora", "klementyna"]);
 const TILES_FORMS = ["grządka", "grządki", "grządek"];
@@ -324,6 +342,30 @@ export function morningLines(events) {
         season: event.season,
         text: `Zaczyna się ${SEASON_NAMES[event.season].toLowerCase()}! W Kozim Sklepiku są nowe nasiona.`,
       });
+    } else if (event.type === "frost") {
+      // Mrozy (Analiza 14, M1): co zmarzło w nocy na polu i w ogrodzie.
+      const verb = plural(event.count, ["zmarzła", "zmarzły", "zmarzło"]);
+      lines.push({
+        icon: "frozen",
+        text: `Mróz w nocy: ${verb} ${event.count} ${plural(event.count, PLANTS_FORMS)} (${plantList(event.plants)}).${event.compost ? " Resztki trafiły do kompostownika." : ""}`,
+      });
+    } else if (event.type === "frostSoon") {
+      const when = event.days === 1 ? "Jutro zima" : `Za ${event.days} ${plural(event.days, DAYS_FORMS)} zima`;
+      lines.push({
+        icon: "season",
+        season: "zima",
+        text: `${when}, a w noc po jej pierwszym dniu przyjdzie mróz. ${frostRiskText(event.count)}`,
+      });
+    } else if (event.type === "frostTonight") {
+      lines.push({ icon: "season", season: "zima", text: `Dziś w nocy pierwszy mróz! ${frostRiskText(event.count)}` });
+    } else if (event.type === "coversOff") {
+      lines.push({
+        icon: "cover",
+        text:
+          event.count === 1
+            ? "Wiosna! Słomiany kapturek spadł z rośliny — przespała pod nim zimę."
+            : `Wiosna! Słomiane kapturki spadły z ${event.count} roślin — przespały pod nimi zimę.`,
+      });
     } else if (event.type === "pigeonsAte") {
       lines.push({
         icon: "pigeon",
@@ -485,8 +527,14 @@ export function morningLines(events) {
 }
 
 /** Podsumowanie przed snem („Kończysz dzień?”): co niepodlane, co gotowe, kto został na polu. → [tekst…]. */
-export function sleepSummary(state) {
+export function sleepSummary(state, { cozy = false } = {}) {
   const lines = [];
+  // Mrozy (Analiza 14, M1): przed mroźną nocą — co zmarznie.
+  const risk = frostTonight(state, { cozy });
+  if (risk.length)
+    lines.push(
+      `Tej nocy mróz: ${risk.length} ${plural(risk.length, PLANTS_FORMS)} ${plural(risk.length, ["nie przetrwa", "nie przetrwają", "nie przetrwa"])} (${plantList(countPlants(risk))}) — ${SAVE_HINT}.`,
+    );
   const thirsty = thirstyCount(state);
   if (thirsty)
     lines.push(`Niepodlane: ${thirsty} ${plural(thirsty, PLANTS_FORMS)} (nie uschną, tylko jutro nie urosną).`);
@@ -500,6 +548,34 @@ export function sleepSummary(state) {
   if (state.pests.boars) lines.push("Pod płotem drzemią dziki — w nocy mogą zaryć grządki z warzywami korzeniowymi.");
   if (!lines.length) lines.push("Wszystko zrobione. Słodkich snów, Sówko!");
   return lines;
+}
+
+/**
+ * Mrozy (Analiza 14, M1): linijka opisu rośliny jesienią i zimą na polu i w ogrodzie — pod kapturkiem, nie przetrwa
+ * zimy albo przetrwa (tylko gdy mrozy obowiązują; kapturek — zawsze). → tekst albo "".
+ */
+export function frostLine(state, areaId, tile, entry, { cozy = false } = {}) {
+  if (!AREAS[areaId]?.seasonal) return "";
+  if (tile.cover) return "Pod słomianym kapturkiem — przetrwa zimę.";
+  const season = calendarOf(state.day).season;
+  if ((season !== "jesien" && season !== "zima") || !frostOn(state, { cozy })) return "";
+  if (freezes(areaId, tile, entry))
+    return `Nie przetrwa zimy ${areaId === "ogrod" ? "w ogrodzie" : "na polu"} — ${SAVE_HINT}.`;
+  return entry.seasons.includes("zima") ? "" : "Przetrwa zimę.";
+}
+
+/**
+ * Mrozy (Analiza 14, M1): dopisek prognozy w ostatnim tygodniu jesieni i 1. dnia zimy (gdy mrozy obowiązują). → tekst
+ * albo "".
+ */
+export function frostForecast(state, { cozy = false } = {}) {
+  if (!frostOn(state, { cozy })) return "";
+  const calendar = calendarOf(state.day);
+  const days = daysToWinter(state.day);
+  if (days !== null && calendar.seasonDay >= FROST.forecastFrom)
+    return `Pierwszy mróz: zima ${days === 1 ? "jutro" : `za ${days} ${plural(days, DAYS_FORMS)}`}, a mróz przyjdzie w noc po jej pierwszym dniu.`;
+  if (calendar.season === "zima" && calendar.seasonDay === 1) return "Pierwszy mróz: dziś w nocy!";
+  return "";
 }
 
 /** Prognoza: dziś zawsze, jutro z telewizorem (dom — duży pokój), 3 dni z anteną. → [{ label, weather }]. */
@@ -520,7 +596,7 @@ export const shownPlant = (entry, age = 0) =>
   entry?.from && stageOf(entry, age || 0) < 3 ? plantById(entry.from) || entry : entry;
 
 // Tekst dymka kafelka: roślina i jej etap, woda, nawóz, urządzenie, szkodnik albo rodzaj podłoża.
-export function tileInfo(state, areaId, index) {
+export function tileInfo(state, areaId, index, { cozy = false } = {}) {
   const tile = tileAt(state, areaId, index);
   if (!tile) return null;
   const parts = [];
@@ -537,6 +613,9 @@ export function tileInfo(state, areaId, index) {
     if (isSleeping(state, areaId, tile))
       status = AREAS[areaId]?.pen ? "śpi — zimą rośnie tylko pod ciepłą wiatą" : "śpi — to nie jej pora roku";
     parts.push(`${shownPlant(entry, tile.age).name} — ${status}.`);
+    // Mrozy (Analiza 14, M1): jesienią i zimą na polu i w ogrodzie — czy roślina przetrwa zimę.
+    const winterText = frostLine(state, areaId, tile, entry, { cozy });
+    if (winterText) parts.push(winterText);
     if (entry.regrow && tile.harvests)
       parts.push(
         `Zebrana już ${tile.harvests} ${plural(tile.harvests, ["raz", "razy", "razy"])}; ${entry.category === "zagroda" ? "daje składnik" : "owocuje"} co ${entry.regrow} dni.`,

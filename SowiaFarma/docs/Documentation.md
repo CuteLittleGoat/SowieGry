@@ -68,6 +68,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR6    | Pralnia — sowy-roboty (etap 4, Analiza 10): Trybik, Zębatka i Śrubka z Warsztatu Pójdźki (Dziupaki i ruda); rano śpią z kluczykiem — stuknięcie nakręca je do wieczora; Trybik wiesza pranie, Zębatka prasuje, Śrubka sortuje bez błędu i pierze; zacięcie z ziarnem dnia i naprawa stuknięciem; rysunki, ikony, arkusz i podpowiedzi — rozdz. 9zzg                                                                                                                                                                                                  | ✅ 2026-12-15                           |
 | PR-U   | Pralnia — uwagi właściciela z 2026-12-15: ściana z drzwiami tarasowymi i taras między sklepem a podwórkiem, Dłuższy sznurek w Stolarni (3 → 4 → 5 miejsc za Dziupaki), Drugi sznurek z Sowiego Butiku za Wypluffki, pranie na sznurku nie schnie w deszcz, burzę i śnieg (także w nocy), „Dalej: Do suszarki”, Trybik zdejmuje pranie ze sznurka, deszcz i śnieg nad podwórkiem (rozdz. 9zzh)                                                                                                                                                        | ✅ 2026-12-15                           |
 | PR7    | Pralnia w Sowim Świecie (etap 4, Analiza 10): Wielkie pranie dzień po festynie (8 obrusów od gospodarza festynu, termin 2 dni, zapłata × 2), gotowe kosze na wózku Bartka („Bartek zawiezie!”), odgłosy pralni (bąbelki, bęben, „psss”, tykanie, „fiu”), Sowia Akademia (zadanie „Wypierz 2 kosze”, osiągnięcia „Pralnia pod Bąbelkiem” i „Bąbelkowa mistrzyni”), Rekordy, 14. karta „Jak grać?”, gracz-symulator z pralnią — rozdz. 9zzi                                                                                                            |
+| M1–M2  | Mrozy i Słomiany kapturek (Analiza 14): list Wujka „Idą mrozy” 24. dnia jesieni z 2 kapturkami, mróz w noc po 1. dniu zimy na polu i w ogrodzie (poza porą, bez `zimuje`, bez kapturka, nie premium) od zimy co najmniej 3 dni po liście, kompost, przypomnienia (Poranek, „Kończysz dzień?”, opis rośliny, prognoza), śnieżynka przy nasionach zimujących, kapturek w Kozim Sklepiku (15 Dziupaków, jesień i zima), Tryb Przytulny bez mrozów, symulator wykopuje zagrożone rośliny — rozdz. 9zzq                                                   | ✅ 2026-12-21                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -171,6 +172,11 @@ SowiaFarma/
   ui/laundry-games.js   minigry pralni (PR4): sortowanie do trzech koszyków, prasowanie żelazkiem; nazwy rzeczy i klientów
   data/forest.js        Las za farmą (L1, Analiza 13): polany, runo według pór roku, chochliki Pracu Pracu, stos maili,
                         korytko dzików, latarenka i 12 ciem, zabłąkana kózka (bez importów)
+  data/frost.js         mrozy (M1, Analiza 14): `FROST` (dzień listu, wyprzedzenie, przypomnienia, kompost), `COVER`
+                        (Słomiany kapturek), treść listu „Idą mrozy” (bez importów)
+  sim/frost.js          mrozy (M1): zapis `state.frost`, czy mróz działa, zagrożone rośliny, mroźna noc, poranek
+                        (przypomnienia, kapturki spadają wiosną), kapturki w Kozim Sklepiku
+  render/art/frost.js   Słomiany kapturek (M1): na grządce (zimą ze śniegiem) i ikona przedmiotu
   sim/forest.js         Las za farmą (L1): zapis `state.las`, poranek w Lesie, zbieranie runa, huknięcie na chochliki,
                         stos maili i odzyskiwanie polan, karmienie dzików i trufle, latarenka i album ciem,
                         krzaki z kózką
@@ -259,7 +265,8 @@ Elementy (`<main class="farma" data-farma>`):
 - `COZY_THRESHOLDS [10,25,45,70]`, `RANK_HEARTS [0,3,8,15,25,40]` (ranga 0–5), `ORDERS_ON_BOARD [2,3,3,3,4,4]`.
 - `PRICES`: `hit 1.5`, `swing 0.1`, `rainbow 1.2`, `florist 1.2`, `order 1.6`. `NO_TRAP {money 10, seeds 5}`.
 - `START`: 50 Dziupaków, prezent `{"nasiona:rzodkiewka": 15}`, Monstera na `parapet-1`.
-- `FEATURES = {combat: false, frost: false}`.
+- `FEATURES = {combat: false, frost: true}` (od Analizy 14, M1 — mrozy włączone, ale działają dopiero po liście
+  Wujka „Idą mrozy”; rozdz. 9zzq).
 - `REASONS` — kody powodów porażki → zdanie po polsku (np. `"pusta-konewka"` → „Konewka pusta! Napełnij ją przy
   studni.”, `"pelny"` → „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”); `reasonText(code)`. Kopalnia (K1):
   `kopalnia-zamknieta` „Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można.”, `w-wyprawie` „Najpierw
@@ -649,7 +656,8 @@ są w `sim/normalize.js` (bez importów): `count(value)` — liczba całkowita �
   stats: { harvested, earned, spent, species: [], rainDays, soldTotal, ordersDone, sown, watered, cleared, sleeps },
   compost: { scraps, batches: [dzień gotowości], ready }, forage: [{ key, count }],
   prefs: { autoTool: true, outfit: true }, premium: { tools: { id: użycia }, off: [] },
-  owl: { scene: "farma", x: null, y: null }, features: { combat: false, frost: false }, abilities: ["hoot"],
+  owl: { scene: "farma", x: null, y: null }, features: { combat: false, frost: true }, abilities: ["hoot"],
+  frost: { warned: 0, frozen: 0 },                   // mrozy (M1, rozdz. 9zzq): dzień listu Wujka, zmarznięte rośliny
   adventure: null,                                   // kopalnia (K1): null do pierwszego użycia, potem { mine: {…} }
   fossils: [],                                       // gablota: skamieniałości z kopalni (każda raz)
   friends: {},                                       // przyjaźnie (P1): { id: { petals, talk, gift, gifts, known, got } }
@@ -807,8 +815,8 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
 
 `advanceDay(input, {cozy, features})` → `{ state, events }`, na kopii (`structuredClone`):
 
-1. `growNight` — dla każdej rośliny: poza porą roku — śpi (`slept`; mróz tylko przy `features.frost` zimą dla
-   nie-`zimuje`); niedojrzała i podlana (`wet > 0`, staw, kroplówka w szklarni) — `+1` dzień (+1 przy `boost`, +1 upał dla
+1. `growNight` — najpierw mróz (`frostNight`, rozdz. 9zzq); potem dla każdej rośliny: poza porą roku — śpi
+   (`slept`); niedojrzała i podlana (`wet > 0`, staw, kroplówka w szklarni) — `+1` dzień (+1 przy `boost`, +1 upał dla
    roślin lata na polu / w ogrodzie, +1 z szansą 50% na strychu), w granicy `days`; niedojrzała sucha — `dry + 1`;
    potem `wet − 1` (poza stawem).
 2. `pigeonsNight`, `boarsNight`; 3. `payBox`; 4. `applyPending` + `syncAreas`; kompost (`COMPOST`: 5 resztek → partia
@@ -821,7 +829,8 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
 4. `report = { day, events, seen: false }`.
    Zdarzenia: `growth {grew, ready, slept, frozen}`, `pigeonsAte`, `boarsDug`, `shipped`, `upgrade {id, level}`, `compost`,
    `season`, `weather {weather, watered}`, `unlocked {plants}`, `orders`, `pigeons {came, scared}`, `boars`, `forage`,
-   `letter {id}`, `gift {key, count}`.
+   `letter {id}`, `gift {key, count}`; od M1 (rozdz. 9zzq) także `frost {count, plants, compost}`,
+   `frostSoon {days, count}`, `frostTonight {count}`, `coversOff {count}`.
 
 ### 6.9. Gracz-symulator (`sim/bot.js`, `scripts/farma-symulacja.mjs`)
 
@@ -10014,6 +10023,141 @@ Razem w atlasie 2076 grafik (8 nowych):
 - Dział ikon (`farma-ikony.js`): ikonka Lasu z karty „Poranek” (11625) ma w „Kiedy” dopisek, że ten sam rysunek
   jest na mapie — przycisk „Las za farmą” (bez nowej karty, bo rysunek jest ten sam).
 
+## 9zzq. Mrozy i Słomiany kapturek (etapy M1–M2, Analiza 14, rozdz. 3, 2026-12-21)
+
+Pierwsza część zadania 6.3 (mrozy i rośliny sezonowe). Zima przestaje być tylko snem roślin: pierwszej zimowej nocy na
+polu i w ogrodzie marzną rośliny poza swoją porą roku — ale gracz dostaje ostrzeżenie, czas i sposób, żeby je uratować.
+Etap M2 (Słomiany kapturek) jest zrobiony razem z M1 — list Wujka i przypomnienia mówią o kapturku od pierwszego dnia.
+Odstępstwo od Analizy 14: kapturki mają w Kozim Sklepiku i w plecaku własną grupę „Na mróz” (nie razem z nawozami),
+a zdjęty wiosną kapturek po prostu znika (bez resztki w kompostowniku).
+
+### 9zzq.1. Dane (`data/frost.js`, bez importów)
+
+- `FROST = { letterDay: 24, lead: 3, remindFrom: 26, forecastFrom: 22, compost: 1 }` — list Wujka 24. dnia jesieni
+  (albo później tej jesieni), mróz w zimie co najmniej 3 dni po liście, przypomnienie na karcie „Poranek” od 26. dnia
+  jesieni, dopisek w prognozie od 22. dnia jesieni, 1 resztka do kompostownika za zmarzniętą roślinę.
+- `COVER = { key: "okrycie:kapturek", name: "Słomiany kapturek", price: 15, gift: 2, seasons: ["jesien", "zima"] }`.
+- `FROST_LETTER = { id: "list-mroz", title: "Idą mrozy", text }` — list Wujka Romana: zima za kilka dni, mróz
+  pierwszej zimowej nocy, przetrwają rośliny zimujące (płatek śniegu przy nasionach), resztę zbierz, wykop (nasiono
+  wróci do plecaka) i posadź w szklarni albo przykryj słomianym kapturkiem — dwa w kopercie, więcej ma Klementyna;
+  w szklarni i w domu mróz nie straszny.
+- `data/letters.js`: nowy list `...FROST_LETTER` z `day: 1`, `when` (jesień, `seasonDay >= FROST.letterDay`),
+  `frost: true` i `gift: { [COVER.key]: COVER.gift }` — przed listem pralni (który zostaje ostatni w `LETTERS`).
+- `data/items.js`: rodzaj `okrycie` → `{ key, kind, id, quality: 1, name: COVER.name }`; `sim/bag.js`: grupa plecaka
+  `okrycia` „Na mróz” (po nawozach), `bagGroup` dla `okrycie`.
+- `config.js`: `FEATURES.frost = true`; powody `kapturek-gdzie` „Kapturek zakłada się na roślinę na polu albo
+  w ogrodzie.”, `kapturek-zbedny` „Ta roślina przetrwa zimę bez kapturka.”, `jest-kapturek` „Ta roślina ma już
+  kapturek.”.
+
+### 9zzq.2. Zasady (`sim/frost.js`)
+
+- `emptyFrost()` → `{ warned: 0, frozen: 0 }`; `normalizeFrost(raw)` — liczby całkowite ≥ 0 (zła wartość → 0), inne
+  pola zostają („nic nie ginie”). `state.js`: `defaultState` ma `frost: emptyFrost()`, `loadState` —
+  `normalizeFrost(raw.frost)` i **`state.features.frost = FEATURES.frost`** (stare zapisy mają zapisane
+  `frost: false`); kafelek: `cover` (1) zostaje tylko na kafelku z rośliną.
+- `winterStart(day)` — 1. dzień zimy roku dnia `day`: `(rok − 1) · 112 + 85`.
+- `frostArmed(state)` — `warned > 0 && winterStart(state.day) − warned ≥ FROST.lead` (list 27. dnia jesieni — mróz
+  dopiero w następnym roku).
+- `frostOn(state, { cozy, features = state.features || FEATURES })` — `features.frost`, bez Trybu Przytulnego
+  i `frostArmed`.
+- `freezes(areaId, tile, entry)` — miejsce z porami roku (`AREAS[areaId].seasonal`: pole, ogród), roślina bez
+  `zimuje`, nie za Wypluffki (`unlock.premium`), nie rośnie zimą (`inSeason(entry, "zima")`), bez `tile.cover`.
+- `frostRisk(state)` → `[{ areaId, index, plant, shown }]` — rośliny, które zmarzną; `shown` — roślina, którą gracz
+  widzi (kozia odmiana z `from` do 2. etapu wygląda jak roślina, z której nasion wyrosła — niespodzianka zostaje).
+  `countPlants(list)` → `{ shown: liczba }`.
+- `frostNight(state, options)` — zimowa noc (`seasonOf(state.day) === "zima"`) i `frostOn`: każdą zagrożoną roślinę
+  czyści `clearPlant` (grządka zostaje), przy kompostowniku `compost.scraps += count · FROST.compost`,
+  `frost.frozen += count`. → `{ count, plants, compost }` albo `null`. Wołane z `growNight` **przed** wzrostem (noc po
+  1. dniu zimy; kolejne zimowe noce zwykle nie mają już czego mrozić).
+- `daysToWinter(day)` — jesienią `29 − seasonDay` (28. dzień → 1), poza jesienią `null`.
+- `frostTonight(state, options)` — zimą przy `frostOn` → `frostRisk`, inaczej `[]`.
+- `frostMorning(state, options)` (z `morning`, nie na starcie farmy): 1. dnia wiosny zdejmuje `cover` z każdego
+  kafelka (`coversOff {count}`); gdy `frostOn`: od `FROST.remindFrom` jesieni `frostSoon {days, count}`, 1. dnia zimy
+  `frostTonight {count}`.
+- `warnFrost(state)` — `frost.warned = state.day` (tylko raz); `coversInShop(state)` — po liście, jesienią i zimą.
+- `sim/pests.js`: `clearPlant` usuwa też `cover` (kapturek odchodzi z rośliną: zbiór ostatniego plonu, „Wykop”,
+  gołębie, dziki, mróz).
+- `sim/day.js`: `growNight(state, rng, { features, cozy })` → `{ grew, ready, slept, frozen, frost }` (dawna furtka
+  w pętli wzrostu usunięta — roślina poza porą tylko śpi); `advanceDay` dopisuje zdarzenie
+  `frost {count, plants, compost}`; `morning` dokłada `frostMorning`, pomija list z `frost` w Trybie Przytulnym, po
+  liście woła `warnFrost`.
+- `sim/actions.js`: **`coverPlant(state, areaId, index, key = COVER.key)`** — bez rośliny albo poza polem i ogrodem
+  `kapturek-gdzie`, z kapturkiem `jest-kapturek`, gdy `!freezes` `kapturek-zbedny`, bez kapturka w plecaku
+  `brak-przedmiotu`; inaczej `tile.cover = 1` → `{ ok, type: "cover", areaId, index, plant }`. Roślina pod kapturkiem
+  zimą śpi jak inne poza porą.
+- `sim/economy.js`: Kozi Sklepik (`kozy`) — oferta `{ key: COVER.key, name, price: 15, kind: "item" }` w grupie
+  `okrycia`, gdy `coversInShop`.
+
+### 9zzq.3. Teksty (`ui/texts.js`)
+
+- `plantList(counts)` — „Pomidor × 2, Dalia”; `SAVE_HINT` — „zbierz, wykop (nasiono wróci do plecaka) albo przykryj
+  słomianym kapturkiem”; `frostRiskText(count)` — „N roślin na polu i w ogrodzie go nie przetrwa(-ją): …” albo
+  „Twoje rośliny na polu i w ogrodzie są na niego gotowe.”.
+- `morningLines`: `frost` (ikona `frozen`) „Mróz w nocy: zmarzła / zmarzły / zmarzło N roślin (lista).” + „Resztki
+  trafiły do kompostownika.”; `frostSoon` (ikona pory `zima`) „Za N dni zima” / „Jutro zima” + „, a w noc po jej
+  pierwszym dniu przyjdzie mróz.” + `frostRiskText`; `frostTonight` „Dziś w nocy pierwszy mróz!” + `frostRiskText`;
+  `coversOff` (ikona `cover`) „Wiosna! Słomiany kapturek spadł z rośliny — przespała pod nim zimę.” albo „Wiosna!
+  Słomiane kapturki spadły z N roślin — przespały pod nimi zimę.”.
+- `sleepSummary(state, { cozy })` — pierwsza linijka przed mroźną nocą: „Tej nocy mróz: N roślin nie przetrwa
+  (lista) — `SAVE_HINT`.”.
+- `frostLine(state, areaId, tile, entry, { cozy })` (w `tileInfo`): pod kapturkiem „Pod słomianym kapturkiem —
+  przetrwa zimę.”; jesienią i zimą przy `frostOn`: „Nie przetrwa zimy na polu / w ogrodzie — `SAVE_HINT`.” albo
+  „Przetrwa zimę.” (roślina zimowa — nic).
+- `frostForecast(state, { cozy })` (prognoza): od 22. dnia jesieni „Pierwszy mróz: zima za N dni” (1 dzień — „zima
+  jutro”) „, a mróz przyjdzie w noc po jej pierwszym dniu.”; 1. dnia zimy „Pierwszy mróz: dziś w nocy!”.
+
+### 9zzq.4. Okna, pasek i strona (`ui/sheets.js`, `ui/svg-icons.js`, `main.js`, `style.css`)
+
+- `winterMark(plantId)` — przy roślinie z `zimuje` śnieżynka `seasonIcon("zima")` w `span.farma-svg.farma-winter-mark`
+  (`data-winter="1"`, `role="img"`, `aria-label` „przetrwa zimę”, `title` „Przetrwa zimę na polu i w ogrodzie”) — przy
+  nazwie nasion w plecaku i w ofercie nasion sklepu. CSS: `margin-left: 4px`, `vertical-align: -2px`, ikona 16 × 16.
+- Plecak: przycisk „Weź” także dla `okrycie`; sklep: nagłówek grupy `okrycia` „Na mróz” (`SHOP_GROUP_NAMES`).
+- Prognoza: pod pogodą `p.farma-note.farma-frost-note[data-frost]` z `frostForecast` (CSS: pogrubienie, pełna
+  nieprzezroczystość). Okno snu i opis kafelka dostają `cozy` z `ctx.cozy()` (`settings().cozy`).
+- Ikony karty „Poranek” (`MORNING_ICONS`): `frozen` — opadnięte błękitne listki w szronie na kopczyku ziemi i biała
+  śnieżynka z kółkiem; `cover` — złoty dzwonek ze słomy (`#f2cf72`, źdźbła `#d4a440`, przewiązki `#b8862f`, supełek
+  `#e2b14f`) z cieniem (elipsa konturu, przezroczystość 0,18); kontur `#3b2f4a`, biały błysk.
+- `main.js`: w `actOnArea` przedmiot `okrycie:` w ręce → `coverPlant` (odmowa — komunikat z `REASONS`), odgłos jak
+  siew (`feedback` — `cover: "sow"`); hak testowy `setFrost(fields)` (dopisuje pola `state.frost`).
+
+### 9zzq.5. Rysunek (`render/art/frost.js`, `render/crops.js`, `render/world.js`, `render/art/items.js`)
+
+- `drawStrawCover(context, cx, base, h, { snow })` — w jednostkach płótna, szerokość `w = 0,84 h`, linia
+  `LINE · h / 0,72`: cień, dzwonek (`bellPath`: dół szeroki, czubek zaokrąglony, lekko wypukłe dno) `#f2cf72`
+  z konturem, w przycięciu 5 źdźbeł `#d4a440`, dwie przewiązki `#b8862f` na 0,3 i 0,6 wysokości (łuki), kontur
+  jeszcze raz; zimą biała czapka śniegu na czubku i dwie zaspy przy ziemi; pęczek słomy (3 kreski), supełek, błysk.
+- `paintStrawCoverIcon(context)` — `drawStrawCover(context, 0.5, 0.86, 0.72)` (ikona `okrycie` w `paintItemIcon`).
+- `COVER_BOX = { height: 1.1, base: 1.02, size: 0.82 }` i `crops.drawCover(context, x, y, ppu, snow)` — płótno z pamięci
+  (klucz `kapturek|px|śnieg`), dół kapturka na linii ziemi kafelka (`GROUND_LINE`).
+- `render/world.js` (`drawAreas`): na kafelku z `cover` zamiast rośliny kapturek, zimą ze śniegiem (plakietki zostają).
+- `sw.js`: `render/crops.js` importuje Dziupla, więc `SowiaFarma/render/art/frost.js` jest w `SHELL`, `VERSION` —
+  `sowiegry-v24`.
+
+### 9zzq.6. Symulator i wynik „przed / po”
+
+- `sim/bot.js`: `saveFromFrost(state, cozy)` (po podlewaniu, przed snem) — każdą roślinę z `frostTonight` wykopuje
+  (`uproot`), przy pełnym plecaku najpierw `storeSeeds`. Kapturków nie używa.
+- 224 dni, ziarno `f-sym02`, bez mrozów → z mrozami: zwykły 568 447 → 568 447 Dziupaków zarobku, z kuchnią
+  554 312 → 554 312, z Lasem 643 832 → 650 649 (przed mrozem symulator wykopał też 9 śpiących Świetlikowych dzwonków,
+  które wcześniej przy pełnym plecaku zostawały na grządce). Zmarzniętych roślin: 0; kamienie milowe bez zmian; list
+  Wujka 80. dnia. **Ceny „przed / po”: bez zmian** (kapturek 15 Dziupaków — tyle co najtańsze nasiona jesieni).
+
+### 9zzq.7. Testy
+
+- `tests/unit/farma-mrozy.test.mjs` (nowy, 8 testów): list (24. dzień jesieni, 2 kapturki, `warned`, Tryb Przytulny
+  bez listu), łagodny start (`winterStart`, list 27. dnia — dopiero następna zima, flaga, Tryb Przytulny), mroźna noc
+  (pomidor dojrzały i tulipan marzną, kapusta, kapturek, Kalafior i szklarnia — nie; kompost, licznik; jesienią nic),
+  kapturek (`kapturek-gdzie`, `kapturek-zbedny`, `jest-kapturek`, `brak-przedmiotu`, „Wykop” i zbiór zdejmują,
+  wiosna — `coversOff`), Kozi Sklepik (po liście, jesień i zima, 15 Dziupaków, zakup), przypomnienia (karta „Poranek”,
+  „Kończysz dzień?”, opis kafelka, prognoza od 22. dnia), `advanceDay` ze zdarzeniem `frost`, stary zapis.
+- `farma-noc`: mróz dopiero po liście (flaga wyłączona i Tryb Przytulny — bez mrozu); `farma-katalog`:
+  `FEATURES.frost === true`; `farma-las-symulator`: list 80. dnia, 0 zmarzniętych roślin.
+- `tests/e2e/telefon/farma-mrozy.spec.js` (nowy, 1 test na każdym telefonie): list „Idą mrozy” rano 24. dnia jesieni,
+  Kozi Sklepik (grupa „Na mróz”, kapturek za 15, śnieżynka przy Kapuście, nie przy Dyni), kapturek z paska
+  (odmowa na Kapustę z komunikatem, zakryty pomidor), prognoza 28. dnia jesieni, łóżko 1. dnia zimy („Tej nocy mróz:
+  1 roślina nie przetrwa (Pomidor)”), rano „Mróz w nocy: zmarzła 1 roślina (Pomidor).”, zapis `frost` i `cover`
+  w dokumencie gry.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -10094,6 +10238,8 @@ Razem w atlasie 2076 grafik (8 nowych):
 
 ## 11. Testy
 
+- `farma-mrozy` (M1–M2, Analiza 14) — list „Idą mrozy”, łagodny start, mroźna noc, Słomiany kapturek, Kozi Sklepik,
+  przypomnienia, stary zapis; e2e `farma-mrozy.spec.js` — mróz i kapturek na telefonach (rozdz. 9zzq.7).
 - `farma-las-za-farma` (L1, Analiza 13) — Las za farmą: polany, runo, chochliki i stos maili, Tryb Przytulny, dziki
   i trufle, latarenka i album ciem, zabłąkana kózka, stary zapis bez `las` (rozdz. 9zzk.10).
 - e2e `farma-las.spec.js` (L2–L6) — list Wujka i brama do Lasu, chochliki, stos maili, runo, kopalnia na polanie,

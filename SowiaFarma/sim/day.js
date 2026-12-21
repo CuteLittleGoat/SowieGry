@@ -11,6 +11,8 @@
 //   4. nowy dzień: pogoda z prognozy (deszcz podlewa pole, ogród i Zagrodę; zraszacze, kroplówka i korytko — swoje),
 //      hit dnia, nowe zamówienia na tablicy, kosze z praniem w otwartej pralni (etap 4, PR1), gołębie i dziki na rano,
 //      listy wujka, poranek w Lesie za farmą (Analiza 13 — sim/forest.js), dzikie nasiona przy wietrze, „bez pułapki”.
+// Mróz (Analiza 14, sim/frost.js): przed wzrostem zimowej nocy marzną na polu i w ogrodzie rośliny poza swoją porą,
+// bez `zimuje` i bez kapturka (gdy mrozy obowiązują); rano — kapturki spadają wiosną, przypomnienia o mrozie.
 import { createRng } from "../../shared/engine/rng.js";
 import { AREAS, FEATURES, FESTIVAL_DAY, NO_TRAP, PEN, WATERING_WEATHER, calendarOf, seasonOf } from "../config.js";
 import { sprinklerCells } from "../data/items.js";
@@ -22,10 +24,11 @@ import { coords, indexAt, penAsleep, syncAreas, tilesOf } from "./areas.js";
 import { deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { fedLastNight, forestMorning, openForest } from "./forest.js";
+import { frostMorning, frostNight, warnFrost } from "./frost.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
 import { familyRecipes, grantNotebook, learnRecipe } from "./kitchen.js";
 import { laundryMorning, laundryNight } from "./laundry.js";
-import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
+import { boarsArrive, boarsNight, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
 export const COMPOST = Object.freeze({ scraps: 5, days: 3, yield: 2 });
@@ -37,10 +40,15 @@ function watered(state, areaId, tile) {
   return (tile.wet || 0) > 0;
 }
 
-/** 1. Wzrost roślin (rozdz. 5.3, 8.1). → { grew, ready, slept }. */
-export function growNight(state, rng, { features = FEATURES } = {}) {
+/**
+ * 1. Wzrost roślin (rozdz. 5.3, 8.1). → { grew, ready, slept, frozen, frost }. Najpierw mróz (Analiza 14 — zimowa
+ * noc, mrozy obowiązują: `features.frost`, bez Trybu Przytulnego, po liście z ostrzeżeniem); `frost` — szczegóły
+ * (`frostNight`) albo null.
+ */
+export function growNight(state, rng, { features = FEATURES, cozy = false } = {}) {
   const season = seasonOf(state.day);
-  const result = { grew: 0, ready: 0, slept: 0, frozen: 0 };
+  const frost = frostNight(state, { features, cozy });
+  const result = { grew: 0, ready: 0, slept: 0, frozen: frost?.count || 0, frost };
   for (const [areaId, area] of Object.entries(state.areas)) {
     const rules = AREAS[areaId];
     if (!rules) continue;
@@ -57,13 +65,9 @@ export function growNight(state, rng, { features = FEATURES } = {}) {
           if (tile.pet === state.day) tile.petDays = (tile.petDays || 0) + 1;
         }
         if (asleep) result.slept += 1;
-        else if (rules.seasonal && !inSeason(entry, season)) {
-          // Furtka „mróz” (rozdz. 5.5): wyłączona flagą — dziś roślina poza swoją porą tylko zasypia.
-          if (features.frost && season === "zima" && !entry.zimuje) {
-            clearPlant(tile);
-            result.frozen += 1;
-          } else result.slept += 1;
-        } else if (!ripe && wet) {
+        // Poza swoją porą roślina zasypia (te, które zmarzły, zniknęły już wyżej — `frostNight`).
+        else if (rules.seasonal && !inSeason(entry, season)) result.slept += 1;
+        else if (!ripe && wet) {
           let step = 1;
           if (tile.boost > 0) {
             step += 1;
@@ -155,6 +159,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
   const rng = createRng(`farma:${state.seed}:${state.day}:poranek`);
   const calendar = calendarOf(state.day);
   if (!first && calendar.seasonDay === 1) events.push({ type: "season", season: calendar.season });
+  // Mrozy (Analiza 14): kapturki spadają 1. dnia wiosny; przypomnienia o mrozie (koniec jesieni, 1. dzień zimy).
+  if (!first) events.push(...frostMorning(state, { cozy, features: state.features || FEATURES }));
   const wateredTiles = morningWater(state);
   events.push({ type: "weather", weather: state.weather.today, watered: wateredTiles });
   // Festyn w Sowiogrodzie (raz na porę roku, etap F8) — zapowiedź na karcie „Poranek”.
@@ -179,7 +185,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
     if (
       letter.day <= state.day &&
       !state.tutorial.letters.includes(letter.id) &&
-      (!letter.when || letter.when(state))
+      (!letter.when || letter.when(state)) &&
+      !(letter.frost && cozy)
     ) {
       state.tutorial.letters.push(letter.id);
       for (const [key, count] of Object.entries(letter.gift)) deliver(state, key, count);
@@ -189,6 +196,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
       if (letter.forest) openForest(state);
       // Las za farmą (L6): w kopercie leśny przepis.
       if (letter.recipe) learnRecipe(state, letter.recipe);
+      // Mrozy (Analiza 14): list z ostrzeżeniem — od niego liczy się, od której zimy działa mróz.
+      if (letter.frost) warnFrost(state);
       events.push({ type: "letter", id: letter.id });
     }
   }
@@ -239,8 +248,10 @@ export function advanceDay(input, { cozy = false, features = input.features || F
   const state = structuredClone(input);
   const rng = createRng(`farma:${state.seed}:${state.day}:noc`);
   const events = [];
-  const growth = growNight(state, rng, { features });
+  const { frost, ...growth } = growNight(state, rng, { features, cozy });
   events.push({ type: "growth", ...growth });
+  // Mróz (Analiza 14): co zmarzło (karta „Poranek”).
+  if (frost) events.push({ type: "frost", ...frost });
   const eaten = pigeonsNight(state);
   if (eaten) events.push({ type: "pigeonsAte", count: eaten });
   const dug = boarsNight(state, rng);

@@ -19,10 +19,12 @@ import {
   sprinklerCells,
   toolArea,
 } from "../data/items.js";
+import { COVER } from "../data/frost.js";
 import { EGG_LAYERS, SURPRISES, cropKey, inSeason, isAnimal, plantById, seedKey } from "../data/plants.js";
 import { farmBoosts } from "../data/tree.js";
 import { coords, indexAt, isPlantable, penAsleep, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
+import { freezes } from "./frost.js";
 import { grantMineItem } from "./mine.js";
 import { clearPlant, shoo } from "./pests.js";
 
@@ -298,6 +300,21 @@ export function fertilize(state, areaId, index, fertId) {
   tile.fert = fertId;
   if (info.boost) tile.boost = info.boost;
   return { ok: true, type: "fertilize", areaId, index, fert: fertId };
+}
+
+/**
+ * Słomiany kapturek (Analiza 14, M1): na roślinę na polu albo w ogrodzie, która zmarzłaby zimą (poza porą zimą, bez
+ * `zimuje`). Roślina pod kapturkiem przesypia zimę; kapturek spada rano 1. dnia wiosny albo z rośliną (zbiór, „Wykop”).
+ */
+export function coverPlant(state, areaId, index, key = COVER.key) {
+  const tile = tileAt(state, areaId, index);
+  const entry = plantById(tile?.plant);
+  if (!entry || !AREAS[areaId]?.seasonal) return fail("kapturek-gdzie");
+  if (tile.cover) return fail("jest-kapturek");
+  if (!freezes(areaId, tile, entry)) return fail("kapturek-zbedny");
+  if (!takeFrom(state.bag, key, 1)) return fail("brak-przedmiotu");
+  tile.cover = 1;
+  return { ok: true, type: "cover", areaId, index, plant: entry.id };
 }
 
 // ---------- Urządzenia ----------

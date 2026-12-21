@@ -174,7 +174,9 @@ export function createWorldRenderer({
       if (tile.obj) drawDevice(context, x, y, tile.obj, reducedMotion() ? 0 : time);
       if (tile.plant) {
         const entry = plantById(tile.plant);
-        crops.draw(context, tile.plant, entry ? stageOf(entry, tile.age || 0) : 1, x, y, ppu, time);
+        // Mrozy (Analiza 14, M1): roślina pod Słomianym kapturkiem jest schowana (zimą — kapturek w śniegu).
+        if (tile.cover) crops.drawCover(context, x, y, ppu, seasonOf(state.day) === "zima");
+        else crops.draw(context, tile.plant, entry ? stageOf(entry, tile.age || 0) : 1, x, y, ppu, time);
         drawPlantBadges(context, state, areaId, tile, x, y, reducedMotion() ? 0 : time, isReady(tile));
         if (entry?.magic && isReady(tile)) magicItems.push({ x, y, entry });
         stats.plants += 1;

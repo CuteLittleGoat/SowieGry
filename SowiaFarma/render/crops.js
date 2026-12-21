@@ -7,6 +7,7 @@
 // tylko `drawImage` (Analiza 6). Etapy: 0 — nasionko, 1–3 — rośnie, 4 — gotowa.
 import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { plantById } from "../data/plants.js";
+import { drawStrawCover } from "./art/frost.js";
 import { hasArt, paintFarmPlant } from "./art/plants.js";
 
 const TAU = Math.PI * 2;
@@ -18,6 +19,9 @@ const OGRODY_STAGE = Object.freeze([1, 1, 2, 3, 5]);
 export const CROP_BOX = Object.freeze({ width: 1.4, height: 1.7, base: 0.2 });
 // Linia ziemi rośliny w kafelku (od góry): tu stoi dno doniczki — na grządce i na desce parapetu (render/interior.js).
 export const GROUND_LINE = 0.8;
+// Mrozy (Analiza 14, M1): płótno Słomianego kapturka — 1 kafelek szerokości, `height` wysokości, dół kapturka na
+// `base` od góry płótna (= linia ziemi kafelka), kapturek wysoki na `size` kafelka.
+export const COVER_BOX = Object.freeze({ height: 1.1, base: 1.02, size: 0.82 });
 // Rośliny domowe z rysunkiem F3 (od etapu R5) — w doniczce, rysunek w tej części kafelka.
 export const POTTED = 0.72;
 export const FAMILIES = Object.freeze([
@@ -589,6 +593,27 @@ export function createCropPainter({
       const left = x + 0.5 - CROP_BOX.width / 2;
       const top = y + GROUND_LINE + CROP_BOX.base - CROP_BOX.height;
       context.drawImage(canvas, left, top, CROP_BOX.width, CROP_BOX.height);
+    },
+    /**
+     * Mrozy (Analiza 14, M1): Słomiany kapturek na grządce zamiast rośliny (roślina śpi pod nim) — (x, y) jak w `draw`;
+     * `snow` — zimą z czapką śniegu. Obrazek z pamięci (klucz: gęstość, śnieg).
+     */
+    drawCover(context, x, y, ppu, snow = false) {
+      const px = Math.max(8, Math.round(ppu));
+      const key = `kapturek|${px}|${snow ? 1 : 0}`;
+      let canvas = cache.get(key);
+      if (!canvas) {
+        if (cache.size >= limit) cache.clear();
+        canvas = createCanvas(px, Math.ceil(px * COVER_BOX.height));
+        const paint = canvas.getContext("2d");
+        paint.save();
+        paint.scale(px, px);
+        drawStrawCover(paint, 0.5, COVER_BOX.base, COVER_BOX.size, { snow });
+        paint.restore();
+        cache.set(key, canvas);
+        stats.drawn += 1;
+      } else stats.cached += 1;
+      context.drawImage(canvas, x, y + GROUND_LINE - COVER_BOX.base, 1, COVER_BOX.height);
     },
     /** Obrazek rośliny do arkuszy (dom, szklarnia, plecak): płótno w pikselach CSS. */
     canvasFor: (plantId, stage, px, time = 0) => image(plantById(plantId), stage, px, time),

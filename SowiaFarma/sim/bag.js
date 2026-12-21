@@ -102,6 +102,8 @@ export const BAG_GROUPS = Object.freeze([
   Object.freeze({ id: "dania", name: "Dania" }),
   Object.freeze({ id: "kuchnia", name: "Do kuchni" }),
   Object.freeze({ id: "nawozy", name: "Nawozy" }),
+  // Mrozy (Analiza 14, M1): Słomiane kapturki.
+  Object.freeze({ id: "okrycia", name: "Na mróz" }),
   Object.freeze({ id: "urzadzenia", name: "Urządzenia" }),
   Object.freeze({ id: "kopalnia", name: "Z kopalni" }),
   Object.freeze({ id: "specjalne", name: "Specjalne" }),
@@ -109,7 +111,7 @@ export const BAG_GROUPS = Object.freeze([
 
 /**
  * Grupa przedmiotu w plecaku: nasiona i sadzonki, plony, kwiaty (plony kwiatów), dania, do kuchni (mąka, cukier
- * i składniki z Zagrody), nawozy, urządzenia, łupy z kopalni, specjalne.
+ * i składniki z Zagrody), nawozy, okrycia na mróz (Słomiane kapturki), urządzenia, łupy z kopalni, specjalne.
  */
 export function bagGroup(key) {
   const info = itemInfo(key);
@@ -120,6 +122,7 @@ export function bagGroup(key) {
   if (info.kind === "danie") return "dania";
   if (info.kind === "kuchnia") return "kuchnia";
   if (info.kind === "nawoz") return "nawozy";
+  if (info.kind === "okrycie") return "okrycia";
   if (info.kind === "zraszacz" || info.kind === "strach") return "urzadzenia";
   if (info.mine) return "kopalnia";
   return "specjalne";

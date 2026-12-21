@@ -199,8 +199,9 @@ export const NO_TRAP = Object.freeze({ money: 10, seeds: 5 });
 // Start (rozdz. 8.4): 50 Dziupaków i prezent wujka — 15 nasion rzodkiewki; na parapecie Monstera wujka.
 export const START = Object.freeze({ money: 50, gift: Object.freeze({ "nasiona:rzodkiewka": 15 }), plant: "monstera" });
 
-// Flagi funkcji (rozdz. 5.5 i 10.5): walka i mrozy wyłączone w pierwszej wersji (furtki na przyszłość).
-export const FEATURES = Object.freeze({ combat: false, frost: false });
+// Flagi funkcji (rozdz. 5.5 i 10.5): walka wyłączona (furtka na przyszłość); mrozy włączone od Analizy 14 (M1,
+// 2026-12-21) — i tak działają dopiero po liście Wujka z ostrzeżeniem (sim/frost.js, `frostArmed`).
+export const FEATURES = Object.freeze({ combat: false, frost: true });
 
 // Powody, dla których czynność się nie udała — krótkie dymki po polsku (rozdz. 6.4: 1–2 zdania).
 export const REASONS = Object.freeze({
@@ -227,6 +228,10 @@ export const REASONS = Object.freeze({
   "juz-poglaskana": "Już dziś pogłaskana — jutro znowu!",
   "nie-do-glaskania": "Głaskanie lubią roślinki-zwierzątka z Zagrody.",
   "bez-nawozu": "W Zagrodzie nawóz nie jest potrzebny — roślinki wolą pogłaskanie.",
+  // Mrozy (Analiza 14, M1): Słomiany kapturek.
+  "kapturek-gdzie": "Kapturek zakłada się na roślinę na polu albo w ogrodzie.",
+  "kapturek-zbedny": "Ta roślina przetrwa zimę bez kapturka.",
+  "jest-kapturek": "Ta roślina ma już kapturek.",
   "juz-jest": "To już masz.",
   "w-drodze": "To już się robi — będzie gotowe rano.",
   zablokowane: "Jeszcze niedostępne.",

@@ -64,7 +64,7 @@ import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount }
 import { balloonIcon, checkIcon, flowerIcon, giftIcon, heartIcon, letterIcon, wagonIcon } from "./friend-icons.js";
 import { visitsFor } from "../sim/visitors.js";
 import { leafIcon } from "./tree-icons.js";
-import { MAP_ICONS, doneIcon, heartsRow, morningIcon, targetIcon, tentIcon } from "./svg-icons.js";
+import { MAP_ICONS, doneIcon, heartsRow, morningIcon, seasonIcon, targetIcon, tentIcon } from "./svg-icons.js";
 import { iconElement, iconRatio } from "./icons.js";
 import {
   birthdayLines,
@@ -74,6 +74,7 @@ import {
   deviceText,
   visitMorningText,
   forecastDays,
+  frostForecast,
   friendLetterCards,
   helperGoatMorningText,
   morningLines,
@@ -99,6 +100,21 @@ export function svgSpan(svg, className = "farma-svg") {
   const node = el("span", className);
   node.innerHTML = svg;
   return node;
+}
+
+/**
+ * Mrozy (Analiza 14, M1): śnieżynka przy nazwie rośliny, która przetrwa zimę na polu albo w ogrodzie (`zimuje`; nasiona
+ * w sklepie i w plecaku). → węzeł albo null.
+ */
+export function winterMark(plantId) {
+  const entry = plantById(plantId);
+  if (!entry?.zimuje) return null;
+  const mark = svgSpan(seasonIcon("zima"), "farma-svg farma-winter-mark");
+  mark.dataset.winter = "1";
+  mark.setAttribute("role", "img");
+  mark.setAttribute("aria-label", "przetrwa zimę");
+  mark.title = "Przetrwa zimę na polu i w ogrodzie";
+  return mark;
 }
 
 /**
@@ -171,7 +187,13 @@ export function finishRow(item) {
 const PIC_PX = 40;
 
 // Nagłówki grup w Kozim Sklepiku poza grupami nasion (SEED_GROUPS).
-const SHOP_GROUP_NAMES = Object.freeze({ nawozy: "Nawozy", kuchnia: "Do kuchni", pralnia: "Do pralni" });
+const SHOP_GROUP_NAMES = Object.freeze({
+  nawozy: "Nawozy",
+  // Mrozy (Analiza 14, M1): Słomiane kapturki.
+  okrycia: "Na mróz",
+  kuchnia: "Do kuchni",
+  pralnia: "Do pralni",
+});
 // Etap 4 (PR5): ikony ulepszeń pralni w Warsztacie i Stolarni — klucz `sprzet:<id>` według poziomu.
 const LAUNDRY_GEAR_PICS = Object.freeze({
   pralka: (level) => `pralka-${level}`,
@@ -459,7 +481,7 @@ export function createSheets(ctx) {
     const state = ctx.state();
     const content = el("div", "farma-sleep");
     const list = el("ul", "farma-lines");
-    for (const text of sleepSummary(state)) list.append(el("li", "", text));
+    for (const text of sleepSummary(state, { cozy: Boolean(ctx.cozy?.()) })) list.append(el("li", "", text));
     content.append(list);
     // Wybór miejsca do spania (meble z Przytulnego Gniazdka) — gdy jest z czego wybierać.
     const owned = state.decor.owned.filter((key) => DECOR[key]?.slot === "spanie");
@@ -535,8 +557,12 @@ export function createSheets(ctx) {
         const info = itemInfo(key);
         const item = el("li", "farma-item");
         item.dataset.item = key;
-        item.append(itemPic(key), el("span", "farma-item-name", info.name), el("strong", "", `× ${state.bag[key]}`));
-        const usable = ["nasiona", "sadzonka", "nawoz", "zraszacz", "strach"].includes(info.kind);
+        const name = el("span", "farma-item-name", info.name);
+        const winter = info.kind === "nasiona" ? winterMark(info.id) : null;
+        if (winter) name.append(winter);
+        item.append(itemPic(key), name, el("strong", "", `× ${state.bag[key]}`));
+        // Mrozy (Analiza 14, M1): Słomiany kapturek bierze się na pasek jak nawóz.
+        const usable = ["nasiona", "sadzonka", "nawoz", "okrycie", "zraszacz", "strach"].includes(info.kind);
         if (usable) {
           item.append(
             button(
@@ -725,6 +751,13 @@ export function createSheets(ctx) {
       row.append(item);
     }
     content.append(row, el("p", "farma-note", WEATHERS[state.weather.today].text));
+    // Mrozy (Analiza 14, M1): w ostatnim tygodniu jesieni i 1. dnia zimy — kiedy pierwszy mróz.
+    const frost = frostForecast(state, { cozy: Boolean(ctx.cozy?.()) });
+    if (frost) {
+      const note = el("p", "farma-note farma-frost-note", frost);
+      note.dataset.frost = "1";
+      content.append(note);
+    }
     if (days.length === 1)
       content.append(
         el("p", "farma-note", "Prognozę na jutro pokaże telewizor — przyjdzie z rozbudową domu (Stolarnia Puchacza)."),
@@ -1202,7 +1235,11 @@ export function createSheets(ctx) {
               : `${dziupaki(offer.price)}${state.bag[offer.key] ? ` · w plecaku: ${state.bag[offer.key]}` : ""}`,
       );
       if (!offer.owned && !offer.pending && !offer.max) strikeFull(price, offer.full);
-      item.append(offerPic(offer), el("span", "farma-item-name", offer.name), price);
+      const name = el("span", "farma-item-name", offer.name);
+      // Mrozy (Analiza 14, M1): śnieżynka przy nasionach roślin, które przetrwają zimę.
+      const winter = offer.plant && offer.key.startsWith("nasiona:") ? winterMark(offer.plant) : null;
+      if (winter) name.append(winter);
+      item.append(offerPic(offer), name, price);
       if (offer.kind === "upgrade" && offer.quest && !offer.questDone) {
         // Analiza 12, R1: poziom z zadaniem (pole 16 × 10 i 18 × 10) — zamiast „Zamów” przycisk „Zadanie” (okno
         // „Powiększ” z kartą zadania Bartka; „Wróć” prowadzi z powrotem do Stolarni).
@@ -1578,7 +1615,7 @@ export function createSheets(ctx) {
   // Dymek kafelka po przytrzymaniu (`tileInfo`), przy roślinie — „Wykop”.
   function info(areaId, index) {
     const state = ctx.state();
-    const text = tileInfo(state, areaId, index);
+    const text = tileInfo(state, areaId, index, { cozy: Boolean(ctx.cozy?.()) });
     if (!text) return null;
     const tile = tilesOf(state.areas[areaId])[index];
     const actions = [{ label: "Zamknij", onClick: (done) => done() }];

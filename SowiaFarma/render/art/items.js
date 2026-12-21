@@ -25,6 +25,7 @@ import {
 } from "./kit.js";
 import { ORE_COLORS, RAINBOW as ORE_RAINBOW, crystalCluster, glowMushroom } from "./mine.js";
 import { paintForestLoot } from "./forest.js";
+import { paintStrawCoverIcon } from "./frost.js";
 import { paintGrottoLoot } from "./grotto.js";
 import { paintDungeonLoot } from "./dungeon.js";
 import { paintWoodsLoot } from "./woods.js";
@@ -659,6 +660,8 @@ export function paintItemIcon(context, info) {
   else if (info.kind === "miod") paintHoney(context);
   else if (info.kind === "welna") paintWool(context);
   else if (info.kind === "nici") paintSpool(context);
+  // Mrozy (Analiza 14, M1): Słomiany kapturek.
+  else if (info.kind === "okrycie") paintStrawCoverIcon(context);
   else return false;
   return true;
 }

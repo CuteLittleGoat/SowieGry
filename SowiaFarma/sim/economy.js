@@ -34,6 +34,7 @@ import {
   itemInfo,
   qualityMultiplier,
 } from "../data/items.js";
+import { COVER } from "../data/frost.js";
 import { THREAD } from "../data/laundry.js";
 import { MINE_OPEN } from "../data/mine.js";
 import { farmBoosts } from "../data/tree.js";
@@ -43,6 +44,7 @@ import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
 import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
 import { questProgress, questReady } from "./expansion.js";
+import { coversInShop } from "./frost.js";
 import { discounted, festivalPetals, orderPetals, sellBonus, shopDiscount } from "./friends.js";
 
 // ---------- Ranga Miasteczka ----------
@@ -476,6 +478,9 @@ export function shopOffers(state, shopId) {
         offers.push({ key: `nawoz:${id}`, name: info.name, price: info.price, kind: "item", group: "nawozy" });
       }
     }
+    // Mrozy (Analiza 14, M1): Słomiane kapturki — po liście Wujka „Idą mrozy”, jesienią i zimą.
+    if (coversInShop(state))
+      offers.push({ key: COVER.key, name: COVER.name, price: COVER.price, kind: "item", group: "okrycia" });
     // Etap 4 (KU2): mąka i cukier do kuchni — od kiedy w domu stoi Kuchnia.
     if ((state.levels?.dom || 0) >= KITCHEN_DOM_LEVEL)
       for (const [key, info] of Object.entries(STAPLES))
