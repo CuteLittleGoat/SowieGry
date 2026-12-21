@@ -648,13 +648,18 @@ Moduły ES (`shared/ui/package.json` z `"type": "module"`, `index.js` eksportuje
 Ikonki zamiast emoji w grach, menu i Dziupli (emoji wyglądają inaczej na każdym telefonie): tekst SVG 40 × 40 bez
 plików, w stylu Sowiego Świata — kontur `#3b2f4a`, zaokrąglone łączenia, pastelowe kolory (tokeny jak w
 `shared/dziupla/butik-icons.js`: `gold` `#f4c542`, `pink` `#ff6f91`, `pinkL` `#ffc2d1`, `blue` `#4d9de0`, `sky`
-`#bfe9ff`, `violet` `#9b6ddb`, `lavender` `#c9a7f0`) i biały błysk. Pomocniki:
-`shine(x, y, rx = 2.4, ry = 1.2, kąt = −25)` — biała elipsa (krycie 0,85); `rod(d, kolor, grubość = 2.6)` — ścieżka bez
-wypełnienia dwa razy: kontur o grubości `grubość + 2,4` i kolor na wierzchu. `worldIcon(nazwa, { inline = false } = {})`
-→ znacznik `<svg>` z atrybutami `class="sowie-world-icon"`, `viewBox="0 0 40 40"`, `aria-hidden="true"`,
-`focusable="false"`, `stroke-linejoin="round"` i `stroke-linecap="round"` (z `inline` klasa
-`sowie-world-icon is-inline`), nieznana nazwa → pusty tekst; `WORLD_ICON_IDS` — nazwy (testy, Atlas grafik). Ikonka nie
-ma własnego opisu — obok stoi napis albo opis ma przycisk. Ikonki:
+`#bfe9ff`, `violet` `#9b6ddb`, `lavender` `#c9a7f0`; od części I3 także `goldD` `#d99a1e`, `green` `#3fae6a`, `greenL`
+`#8fdcaa`, `wood` `#c98a4f`, `woodD` `#a8743f`, `soil` `#8a5a3b`, `clay` `#e98a5b`, `clayD` `#c96a3f`, `whale`
+`#3e5f8a`, `whaleL` `#c9d9ea`, `silver` `#d5dde6`) i biały błysk. Pomocniki: `r1` — zaokrąglenie do 0,01;
+`starPath(cx, cy, r, wewnętrzny = 0.45)` — ścieżka gwiazdki pięcioramiennej (10 wierzchołków od góry, jak w Sowim
+Butiku); `shine(x, y, rx = 2.4, ry = 1.2, kąt = −25)` — biała elipsa (krycie 0,85); `rod(d, kolor, grubość = 2.6)` —
+ścieżka bez wypełnienia dwa razy: kontur o grubości `grubość + 2,4` i kolor na wierzchu.
+`worldIcon(nazwa, { inline = false } = {})` → znacznik `<svg>` z atrybutami `class="sowie-world-icon"`,
+`viewBox="0 0 40 40"`, `aria-hidden="true"`, `focusable="false"`, `stroke-linejoin="round"` i `stroke-linecap="round"`
+(z `inline` klasa `sowie-world-icon is-inline`), nieznana nazwa → pusty tekst; `WORLD_ICON_IDS` — nazwy (testy, Atlas
+grafik). Od części I3 eksportuje też `worldSvg(rysunek, { inline = false } = {})` — to samo opakowanie dla rysunków gier
+(np. `LaczIHoduj/icons.js`), i `worldDrawing(nazwa)` — sam rysunek bez `<svg>` (do złożenia w większy; nieznana nazwa →
+`""`). Ikonka nie ma własnego opisu — obok stoi napis albo opis ma przycisk. Ikonki:
 
 - `glosnik` — głośnik: skrzynka `#c9a7f0` (`rect` 4,6;14,6 9 × 10,8, zaokr. 2,4, obrys 2), lejek `#9b6ddb`
   (`M13.4 15 L22 8.2 Q24.4 6.8 24.4 9.6 V30.4 Q24.4 33.2 22 31.8 L13.4 25 Z`, obrys 2), błysk (18,4;13,6 2,4 × 1,1,
@@ -675,7 +680,27 @@ ma własnego opisu — obok stoi napis albo opis ma przycisk. Ikonki:
   w kolorze konturu, błysk (17,4;17,8 1,9 × 1,3, −30°) — przycisk „Pokaż hasło”;
 - `oko-zamkniete` (I2) — oczko zamknięte: rzęsy w dół `M11.7 24 L9.6 28.2 M20 25 V29.8 M28.3 24 L30.4 28.2` (2,2),
   lawendowa kopułka powieki `M3.4 21 Q20 3.6 36.6 21 Q20 29 3.4 21 Z` `#c9a7f0` (obrys 2,2), błysk (13,6;14,2 3 × 1,3,
-  −32°) — przycisk „Ukryj hasło” (hasło widać).
+  −32°) — przycisk „Ukryj hasło” (hasło widać);
+- `lisc` (I3) — zielony liść `M7.6 33.4 Q5 17 19 9 Q29 3.6 34.6 5.4 Q36.4 11 31 21 Q23 35.6 7.6 33.4 Z` `#3fae6a` (obrys
+  2,2), żyłki `#8fdcaa` (1,8) `M8.6 32.4 Q18 22 30.6 9.4 M15.4 25.4 Q14.6 20.4 15.8 16.6 M21.4 19.4 Q26 19.4 29.4 17.4`,
+  ogonek `M8.6 32.4 L4.4 36.6` (2,4), błysk (22;11,6 3 × 1,2, −32°) — portfel liści i ceny w Łącz i Hoduj;
+- `gwiazdka` (I3) — złota gwiazdka `starPath(20, 21.4, 17.4)` (obrys 2,2), jaśniejszy środek `starPath(20, 22.4, 7.6)`
+  `#ffe08a`, błysk (15,6;14,6 2,4 × 1,2, −30°) — portfel gwiazdek odnowy, Kram;
+- `klodka` (I3) — pałąk `M12.6 19 V13.4 Q12.6 5.4 20 5.4 Q27.4 5.4 27.4 13.4 V19` dwa razy (kontur 6,2, `#d5dde6` 2,6),
+  korpus `#f4c542` (7,6;17,6 24,8 × 18,4, zaokr. 4,4, obrys 2,2), dziurka — koło 20;25 r 2,8 i
+  `M18.8 26 L18 31 H22 L21.2 26 Z` w kolorze konturu, błysk (12,6;21,4) — zamknięte pomieszczenie;
+- `humbak` (I3) — fontanna `M11.6 14.6 Q10 9.8 6.8 8.8 M11.6 14.6 Q13 9.6 16.6 8.4 M11.6 14.6 V7.8` (kontur 4, `#bfe9ff`
+  1,8) i humbak z Sowiego Butiku (rysunek 44 × 26 w `translate(1 13) scale(.86)`: ciało `#3e5f8a`, prążki i płetwa
+  `#c9d9ea`, oko, błysk) — przycisk Basenu Humbaka;
+- `kram` (I3) — słupki (9 i 31; 18–36), lada `#c98a4f` (5,6;27,4 28,8 × 8,6) z deską `#a8743f`, dwie doniczki `#e98a5b`
+  z listkami, daszek `awning` — pięć pasków szerokości 6,24 od x = 4,4 (`M x0 6.4 H x1 V12.4 Q xm 16.6 x0 12.4 Z`, na
+  zmianę `#ff6f91` i biały, obrys 1,6), błysk (8,6;8,4) — Kram ogrodnika (atlas; przycisk okna ma sam napis);
+- `doniczka` (I3) — Sowia doniczka (`owlPot`): kiełek (listki `#8fdcaa` i `#3fae6a`, łodyżka), doniczka `#e98a5b`
+  `M8.4 21.6 H31.6 L28.8 36 Q28.4 37.6 26.6 37.6 H13.4 Q11.6 37.6 11.2 36 Z`, rant `#c96a3f` (6,6;18,4 26,8 × 5,4),
+  sowie oczka (białe r 2,8 w 16,2;29 i 23,8;29, źrenice r 1,3) i złoty dziobek `M18.6 32 H21.4 L20 34.4 Z`, błysk —
+  przycisk Sowiej doniczki i „Pełna doniczka” w Kramie;
+- `kompost` (I3) — dwa listki `#3fae6a`, kopczyk ziemi `#8a5a3b`, drewniana skrzynka `#c98a4f` (6;16 28 × 20,4, zaokr.
+  2,4) z dwiema deskami (y 22,8 i 29,6) i słojami `#a8743f`, błysk — przycisk kompostu.
 
 Sówka i oczka mają **kopie** w `shared/password-gate.js` (`GATE_ICONS` — klasyczny skrypt ekranu hasła nie importuje
 modułów); test `ikonki-swiata.test.mjs` porównuje je z rysunkami tego modułu.
@@ -1727,6 +1752,12 @@ Fizyka, kamera i czas reakcji ≥ 1,1 s, przeszkody, 37 wzorów (każdy do przej
 - `worldIcon`: każda ikonka z `WORLD_ICON_IDS` (co najmniej `glosnik` i `glosnik-cichy`) to
   `<svg class="sowie-world-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"` z konturem `#3b2f4a` i białym
   błyskiem `fill="#fff"`, z `inline` — klasa `sowie-world-icon is-inline`; nieznana nazwa → `""`;
+- I3: pliki Łącz i Hoduj w strażniku (`LaczIHoduj/config.js`, `main.js`, `icons.js`, `render.js`, `tutorial.js`,
+  `index.html`, `style.css`); każde z 16 pomieszczeń ma `icon` = `id` i rysunek w `LACZ_ICON_IDS`, każdy z 6 towarów
+  Kramu — SVG `sowie-world-icon`; każdy rysunek z `LaczIHoduj/icons.js` ma kontur, biały błysk i wersję `is-inline`;
+  `lisc`, `gwiazdka`, `humbak`, `doniczka`, `kompost`, `klodka`, `kram` są w `WORLD_ICON_IDS`, a `laczIcon` oddaje
+  dla nich `worldIcon`; `index.html` gry ma `data-lacz-icon` kolejno `lisc`, `gwiazdka`, `humbak`, `doniczka`,
+  `kompost`;
 - I2: obiekt `GATE_ICONS` z `shared/password-gate.js` (wycięty z tekstu pliku i odczytany jako wyrażenie) ma klucze
   `sowka`, `oko`, `oko-zamkniete`, a każda kopia równa się rysunkowi `worldIcon(nazwa)` bez opakowania `<svg>` i bez
   odstępów między znacznikami; w pliku są napisy „Hu-hu? To nie to hasło” i „Nowszy postęp” z `${miniOwl}`, dwie

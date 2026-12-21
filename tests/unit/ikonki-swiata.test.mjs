@@ -1,7 +1,8 @@
 // Zadanie 6.12 (2026-12-21): rysowane ikonki SVG w stylu Sowiego Świata zamiast emoji — osiągnięcia Sowiej Akademii,
 // rekordy na kartach gier, przycisk muzyki w demie, piórko Dziupli i napisy bez emoji (część I1); strażnik pilnuje, żeby
 // w sprawdzonych plikach (poza komentarzami) nie wróciło żadne emoji. Część I2: ekran „Hasło sowy”, sówka ładowania
-// i okno „Nowszy postęp” (shared/password-gate.js) — kopie rysunków z shared/ui/world-icons.js.
+// i okno „Nowszy postęp” (shared/password-gate.js) — kopie rysunków z shared/ui/world-icons.js. Część I3: Łącz i Hoduj
+// (16 pomieszczeń, Kram ogrodnika, portfel, przyciski — LaczIHoduj/icons.js) i napisy słowami zamiast ⭐ i 🍃.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -9,6 +10,8 @@ import test from "node:test";
 import { ACHIEVEMENTS } from "../../shared/meta/academy.js";
 import { ACHIEVEMENT_ICONS, ACHIEVEMENT_ICON_IDS } from "../../shared/meta/achievement-icons.js";
 import { WORLD_ICON_IDS, worldIcon } from "../../shared/ui/world-icons.js";
+import { KRAM, ROOMS } from "../../LaczIHoduj/config.js";
+import { LACZ_ICON_IDS, laczIcon } from "../../LaczIHoduj/icons.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 
@@ -33,6 +36,13 @@ const CLEAN_FILES = [
   "shared/ui/world-icons.js",
   "shared/password-gate.js",
   "shared/cute-ui.css",
+  "LaczIHoduj/config.js",
+  "LaczIHoduj/main.js",
+  "LaczIHoduj/icons.js",
+  "LaczIHoduj/render.js",
+  "LaczIHoduj/tutorial.js",
+  "LaczIHoduj/index.html",
+  "LaczIHoduj/style.css",
   "index.html",
   "demo.html",
   "menu.html",
@@ -96,4 +106,34 @@ test("6.12 I2: ekran hasła ma kopie Sówki i oczek z world-icons.js (klasyczny 
   assert.equal(source.match(/gateIcon\("sowka", "sowie-gate-owl-svg"\)/g)?.length, 2);
   assert.match(source, /aria-pressed="false">\$\{eyeIcon\(false\)\}<\/button>/);
   assert.match(source, /eye\.innerHTML = eyeIcon\(show\);/);
+});
+
+test("6.12 I3: Łącz i Hoduj — każde pomieszczenie i towar Kramu ma rysowaną ikonkę, portfel i przyciski też", () => {
+  assert.equal(ROOMS.length, 16);
+  for (const room of ROOMS) {
+    assert.equal(room.icon, room.id, `${room.id}: nazwa ikonki = id pomieszczenia`);
+    assert.ok(LACZ_ICON_IDS.includes(room.icon), `${room.id}: brak rysunku`);
+  }
+  assert.equal(KRAM.length, 6);
+  for (const offer of KRAM) {
+    const svg = laczIcon(offer.icon);
+    assert.match(svg, /^<svg class="sowie-world-icon" viewBox="0 0 40 40" aria-hidden="true"/, offer.id);
+    assert.match(svg, /stroke="#3b2f4a"/, `${offer.id}: kontur Sowiego Świata`);
+  }
+  for (const id of LACZ_ICON_IDS) {
+    const svg = laczIcon(id);
+    assert.match(svg, /stroke="#3b2f4a"/, `${id}: kontur Sowiego Świata`);
+    assert.match(svg, /fill="#fff"/, `${id}: biały błysk albo biała plamka`);
+    assert.doesNotMatch(svg, EMOJI, id);
+    assert.match(laczIcon(id, { inline: true }), /^<svg class="sowie-world-icon is-inline"/, id);
+  }
+  // Nazwy spoza LaczIHoduj/icons.js rysuje worldIcon (portfel, Basen Humbaka, doniczka, kompost, kłódka).
+  for (const id of ["lisc", "gwiazdka", "humbak", "doniczka", "kompost", "klodka", "kram"]) {
+    assert.ok(WORLD_ICON_IDS.includes(id), id);
+    assert.equal(laczIcon(id), worldIcon(id), id);
+  }
+  assert.equal(laczIcon("nie-ma-takiej"), "");
+  const html = readFileSync(new URL("../../LaczIHoduj/index.html", import.meta.url), "utf8");
+  const names = [...html.matchAll(/data-lacz-icon="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(names, ["lisc", "gwiazdka", "humbak", "doniczka", "kompost"]);
 });

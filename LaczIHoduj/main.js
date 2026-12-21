@@ -11,7 +11,7 @@ import { createFrameLimiter, createQuality } from "../shared/engine/quality.js";
 import { createSlowBanner } from "../shared/engine/shell.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
 import { guideFor } from "../shared/meta/guides-data.js";
-import { createToasts, openModal, renderGuide } from "../shared/ui/index.js";
+import { createToasts, openModal, renderGuide, worldIcon } from "../shared/ui/index.js";
 import { COLORS } from "../shared/world/tokens.js";
 import { canGrow, canMerge, hybridOf, isGoat, itemName } from "./board.js";
 import {
@@ -34,6 +34,7 @@ import {
 import { createGame, defaultState, hasPerk, loadState, neighborOf, potChains, renovation } from "./game.js";
 import { createPool } from "./pool.js";
 import { createTutorial } from "./tutorial.js";
+import { laczIcon } from "./icons.js";
 import { createBoardRenderer, drawOrderCard, LIFT } from "./render.js";
 
 // Zapis: co 20 s gry, po połączeniu po 2 s, przy zejściu do tła od razu.
@@ -56,6 +57,20 @@ const starsNode = root.querySelector("[data-stars]");
 const roomsButton = root.querySelector("[data-rooms]");
 const poolButton = root.querySelector("[data-pool]");
 const tutorialNode = root.querySelector("[data-tutorial]");
+
+// Rysowane ikonki w portfelu i na przyciskach (zadanie 6.12, część I3 — zamiast emoji): liść, gwiazdka, humbak,
+// Sowia doniczka, kompost.
+for (const node of root.querySelectorAll("[data-lacz-icon]")) {
+  node.innerHTML = laczIcon(node.dataset.laczIcon, { inline: true });
+}
+
+/** „1 gwiazdka”, „3 gwiazdki”, „12 gwiazdek” (polska odmiana; w napisach zamiast emoji gwiazdki od 6.12 I3). */
+function starsText(count) {
+  const ones = count % 10;
+  const tens = count % 100;
+  const form = count === 1 ? "gwiazdka" : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? "gwiazdki" : "gwiazdek";
+  return `${count.toLocaleString("pl-PL")} ${form}`;
+}
 const GUIDE_ID = GAME_ID; // instrukcja „szklarnia” w shared/meta/guides-data.js
 const orderButtons = [...root.querySelectorAll("[data-order]")];
 // Ostatnio narysowana karta zamówienia (zamówienie i rozmiar) — rysujemy tylko po zmianie.
@@ -211,7 +226,7 @@ function updateHud() {
   if (pool) {
     const { time, score, combo } = pool.state;
     hint(
-      `🐋 Basen Humbaka: ${Math.ceil(time)} s · ${score} pkt${combo > 1 ? ` · ×${combo.toLocaleString("pl-PL")}` : ""}`,
+      `Basen Humbaka: ${Math.ceil(time)} s · ${score} pkt${combo > 1 ? ` · ×${combo.toLocaleString("pl-PL")}` : ""}`,
     );
   }
   leavesNode.textContent = state.leaves.toLocaleString("pl-PL");
@@ -286,9 +301,9 @@ function handleEvents() {
       case "order": {
         const neighbor = neighborOf(event.order.neighbor);
         if (event.cells.includes(selected)) selected = -1;
-        hint(`${neighbor?.name || "Sąsiadka"} dziękuje! +${event.leaves} liści, +${event.stars} ⭐`);
+        hint(`${neighbor?.name || "Sąsiadka"} dziękuje! +${event.leaves} liści, +${starsText(event.stars)}`);
         toasts.show(
-          `${neighbor?.name || "Sąsiadka"} dziękuje za ${orderText(event.order)}! +${event.leaves} liści · +${event.stars} ⭐`,
+          `${neighbor?.name || "Sąsiadka"} dziękuje za ${orderText(event.order)}! +${event.leaves} liści · +${starsText(event.stars)}`,
           {
             kind: "reward",
             key: "zamowienie",
@@ -310,11 +325,11 @@ function handleEvents() {
       }
       case "renovate": {
         const room = ROOMS.find((entry) => entry.id === event.room);
-        hint(`${room.icon} ${room.name}: ${event.name} ✓`);
+        hint(`${room.name}: ${event.name} ✓`);
         play("ladowanie", { pitch: 1.2, volume: 0.7 });
         if (event.roomDone) {
           play("rekord", { volume: 0.8 });
-          toasts.show(`Odnowione pomieszczenie: ${room.icon} ${room.name}! ${room.perk}`, {
+          toasts.show(`Odnowione pomieszczenie: ${room.name}! ${room.perk}`, {
             kind: "reward",
             key: "pomieszczenie",
             priority: 2,
@@ -325,7 +340,7 @@ function handleEvents() {
       }
       case "renovateMissing":
         play("klik", { pitch: 0.6, volume: 0.5 });
-        toasts.show(`Potrzeba jeszcze ${event.need} ⭐ — oddawaj zamówienia sąsiadek`, {
+        toasts.show(`Brakuje gwiazdek: ${event.need} — oddawaj zamówienia sąsiadek`, {
           kind: "info",
           key: "gwiazdki",
         });
@@ -389,7 +404,9 @@ function handleEvents() {
         renderer.pop(event.index);
         play("zakup", { volume: 0.8 });
         play("koza-meee", { volume: 0.6 });
-        hint(`Skrzynia otwarta! W środku ${GOATS[event.goat].name}. +${event.leaves} liści, +${event.stars} ⭐`);
+        hint(
+          `Skrzynia otwarta! W środku ${GOATS[event.goat].name}. +${event.leaves} liści, +${starsText(event.stars)}`,
+        );
         save({ immediate: true });
         break;
       }
@@ -471,7 +488,7 @@ function handleEvents() {
         break;
       case "poolReady":
         play("humbak-piesn", { volume: 0.6 });
-        toasts.show("Humbak zaprasza do Basenu Humbaka! Stuknij „🐋 Basen Humbaka” nad półkami", {
+        toasts.show("Humbak zaprasza do Basenu Humbaka! Stuknij „Basen Humbaka” nad półkami", {
           kind: "reward",
           key: "basen-zaproszenie",
           priority: 2,
@@ -490,7 +507,7 @@ function handleEvents() {
               .join(", ")}.`
           : "";
         toasts.show(
-          `Pakiet startowy z dawnej Szklarni: +${event.leaves} liści${event.stars ? `, +${event.stars} ⭐` : ""}${event.goats ? ", Kózka Dżoker" : ""}.${done}`,
+          `Pakiet startowy z dawnej Szklarni: +${event.leaves} liści${event.stars ? `, +${starsText(event.stars)}` : ""}${event.goats ? ", Kózka Dżoker" : ""}.${done}`,
           { kind: "reward", key: "pakiet", priority: 3 },
         );
         save({ immediate: true });
@@ -507,8 +524,10 @@ function handleEvents() {
         const center = renderer.cellCenter(event.index);
         renderer.popup(`+${event.leaves}`, center.x, center.y - 10, COLORS.monsteraJasna, 18);
         // Pasieka (P5.3): kompost złotej rośliny i wyższej daje też gwiazdkę.
-        if (event.stars) renderer.popup(`+${event.stars} ⭐`, center.x, center.y - 32, COLORS.zloto, 18);
-        hint(`Kompost: ${itemName(event.item)} → +${event.leaves} liści${event.stars ? ` i +${event.stars} ⭐` : ""}`);
+        if (event.stars) renderer.popup(`+${event.stars}`, center.x, center.y - 32, COLORS.zloto, 18, "star");
+        hint(
+          `Kompost: ${itemName(event.item)} → +${event.leaves} liści${event.stars ? ` i +${starsText(event.stars)}` : ""}`,
+        );
         play("slizg", { pitch: 0.8, volume: 0.7 });
         save({ immediate: true });
         break;
@@ -687,13 +706,13 @@ function showPoolResult(event) {
       "p",
       "lacz-rooms-stars",
       event.record
-        ? `Wynik: ${event.score} pkt — nowy rekord! 🏆`
+        ? `Wynik: ${event.score} pkt — nowy rekord!`
         : `Wynik: ${event.score} pkt (rekord: ${event.best} pkt)`,
     ),
     element(
       "p",
       "lacz-room-note",
-      `Nagroda: kózki na półkach (${event.goats.length}), +${event.leaves} liści, +${event.stars} ⭐`,
+      `Nagroda: kózki na półkach (${event.goats.length}), +${event.leaves} liści, +${starsText(event.stars)}`,
     ),
   );
   openModal({
@@ -715,6 +734,20 @@ function element(tag, className, text) {
   return node;
 }
 
+/** Rysowana ikonka pomieszczenia albo towaru Kramu (`laczIcon`, od 6.12 I3 — dawniej emoji w tekście). */
+function iconNode(name) {
+  const node = element("span", "lacz-room-icon");
+  node.innerHTML = laczIcon(name);
+  return node;
+}
+
+/** Cena towaru Kramu: rysowany liść i liczba; kupiona ozdoba (`cost` = null) — „✓”. */
+function priceNode(cost) {
+  const node = element("span", "lacz-room-progress", cost === null ? "✓" : ` ${cost.toLocaleString("pl-PL")}`);
+  if (cost !== null) node.insertAdjacentHTML("afterbegin", worldIcon("lisc", { inline: true }));
+  return node;
+}
+
 /** Treść okna pomieszczeń: gwiazdki i lista pomieszczeń (odnowione, w toku z przyciskiem etapu, zamknięte). */
 function roomsContent() {
   const { state } = game;
@@ -725,8 +758,8 @@ function roomsContent() {
       "p",
       "lacz-rooms-stars",
       status.room
-        ? `Masz ${state.stars} ⭐ (za zamówienia sąsiadek). Odnawiaj pomieszczenia po kolei — każde daje ułatwienie.`
-        : `Masz ${state.stars} ⭐. Cała szklarnia odnowiona — brawo!`,
+        ? `Masz ${starsText(state.stars)} (za zamówienia sąsiadek). Odnawiaj pomieszczenia po kolei — każde daje ułatwienie.`
+        : `Masz ${starsText(state.stars)}. Cała szklarnia odnowiona — brawo!`,
     ),
   );
   // Ogród na dachu (P5.3): wybór nasion w doniczce — losowo albo dowolna odblokowana roślina (także spoza okna).
@@ -756,7 +789,7 @@ function roomsContent() {
     card.classList.toggle("is-locked", index > status.index);
     const steps = done ? room.steps.length : current ? status.step : 0;
     card.append(
-      element("span", "lacz-room-icon", room.icon),
+      iconNode(room.icon),
       element("strong", "lacz-room-name", room.name),
       element("span", "lacz-room-progress", `${steps}/${room.steps.length}`),
       element("p", "lacz-room-perk", done ? `✓ ${room.perk}` : `Po odnowieniu: ${room.perk}`),
@@ -765,7 +798,7 @@ function roomsContent() {
       const button = element(
         "button",
         "sowie-ui-button is-primary",
-        `Odnów: ${room.steps[status.step]} — ⭐ ${room.cost}`,
+        `Odnów: ${room.steps[status.step]} — ${starsText(room.cost)}`,
       );
       button.type = "button";
       button.dataset.renovate = "";
@@ -778,10 +811,12 @@ function roomsContent() {
       });
       card.append(button);
       if (state.stars < room.cost) {
-        card.append(element("p", "lacz-room-note", `Potrzeba ${room.cost} ⭐ (masz ${state.stars}).`));
+        card.append(element("p", "lacz-room-note", `Potrzeba gwiazdek: ${room.cost} (masz ${state.stars}).`));
       }
     } else if (index > status.index) {
-      card.append(element("p", "lacz-room-note", `🔒 Najpierw: ${ROOMS[index - 1].name}`));
+      const note = element("p", "lacz-room-note", ` Najpierw: ${ROOMS[index - 1].name}`);
+      note.insertAdjacentHTML("afterbegin", worldIcon("klodka", { inline: true }));
+      card.append(note);
     }
     list.append(card);
   });
@@ -807,7 +842,7 @@ function kramContent() {
     element(
       "p",
       "lacz-rooms-stars",
-      `Masz ${state.leaves.toLocaleString("pl-PL")} 🍃 — liście z połączeń, zamówień i kompostu. Wydaj je tutaj.`,
+      `Masz ${state.leaves.toLocaleString("pl-PL")} liści z połączeń, zamówień i kompostu. Wydaj je tutaj.`,
     ),
   );
   for (const offer of KRAM) {
@@ -816,14 +851,18 @@ function kramContent() {
     card.dataset.offer = offer.id;
     card.classList.toggle("is-done", Boolean(owned));
     card.append(
-      element("span", "lacz-room-icon", offer.icon),
+      iconNode(offer.icon),
       element("strong", "lacz-room-name", offer.name),
-      element("span", "lacz-room-progress", owned ? "✓" : `🍃 ${offer.cost.toLocaleString("pl-PL")}`),
+      priceNode(owned ? null : offer.cost),
       element("p", "lacz-room-perk", offer.text),
     );
     if (!owned) {
       const full = offer.kind === "pot" && state.pot.charges >= game.potMax();
-      const button = element("button", "sowie-ui-button is-primary", `Kup — 🍃 ${offer.cost.toLocaleString("pl-PL")}`);
+      const button = element(
+        "button",
+        "sowie-ui-button is-primary",
+        `Kup za ${offer.cost.toLocaleString("pl-PL")} liści`,
+      );
       button.type = "button";
       button.dataset.buy = offer.id;
       button.disabled = full || state.leaves < offer.cost;
@@ -840,7 +879,7 @@ function kramContent() {
           element(
             "p",
             "lacz-room-note",
-            `Potrzeba ${offer.cost.toLocaleString("pl-PL")} 🍃 (masz ${state.leaves.toLocaleString("pl-PL")}).`,
+            `Potrzeba ${offer.cost.toLocaleString("pl-PL")} liści (masz ${state.leaves.toLocaleString("pl-PL")}).`,
           ),
         );
       }
@@ -885,7 +924,7 @@ function openRooms() {
     content: roomsContent(),
     actions: [
       {
-        label: "🛒 Kram ogrodnika",
+        label: "Kram ogrodnika",
         primary: true,
         onClick: (close) => {
           close();

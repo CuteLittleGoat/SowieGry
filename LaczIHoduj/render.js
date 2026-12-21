@@ -511,6 +511,14 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
       context.strokeStyle = COLORS.kontur;
       context.fillStyle = popup.color;
       const y = popup.y - popup.age * 40;
+      if (popup.icon === "star") {
+        // Napis z gwiazdką (od zadania 6.12 I3 — zamiast emoji): liczba przesunięta w lewo, za nią rysowana gwiazdka.
+        const half = (context.measureText(popup.text).width + popup.size) / 2;
+        context.strokeText(popup.text, popup.x - popup.size / 2, y);
+        context.fillText(popup.text, popup.x - popup.size / 2, y);
+        drawStar(context, popup.x + half - popup.size * 0.4, y - popup.size * 0.36, popup.size * 0.48);
+        continue;
+      }
       context.strokeText(popup.text, popup.x, y);
       context.fillText(popup.text, popup.x, y);
     }
@@ -529,8 +537,9 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
       pops.set(index, 0);
     },
     // Nowy napis (najwyżej 10, na słabszym telefonie 6 — najstarszy znika).
-    popup(text, x, y, color = COLORS.bialy, textSize = 18) {
-      popups.push({ text, x, y, color, size: textSize, age: 0 });
+    // `icon` = "star" — za liczbą rysowana złota gwiazdka (gwiazdki odnowy, od 6.12 I3).
+    popup(text, x, y, color = COLORS.bialy, textSize = 18, icon = null) {
+      popups.push({ text, x, y, color, size: textSize, icon, age: 0 });
       const limit = particleScale() < 1 ? 6 : 10;
       while (popups.length > limit) popups.shift();
     },
@@ -634,6 +643,27 @@ export function createBoardRenderer({ canvas, cols, rows, getDpr = defaultDpr, p
       effects(dt);
     },
   };
+}
+
+// Złota gwiazdka pięcioramienna z konturem i białym błyskiem (środek, promień) — za liczbą w dymku (6.12 I3).
+function drawStar(context, x, y, r) {
+  context.beginPath();
+  for (let index = 0; index < 10; index += 1) {
+    const radius = index % 2 ? r * 0.45 : r;
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+    context.lineTo(x + radius * Math.cos(angle), y + radius * Math.sin(angle));
+  }
+  context.closePath();
+  context.lineWidth = Math.max(2, r * 0.28);
+  context.lineJoin = "round";
+  context.strokeStyle = COLORS.kontur;
+  context.stroke();
+  context.fillStyle = COLORS.zloto;
+  context.fill();
+  context.fillStyle = "#fff";
+  context.beginPath();
+  context.ellipse(x - r * 0.28, y - r * 0.3, r * 0.2, r * 0.1, -0.5, 0, Math.PI * 2);
+  context.fill();
 }
 
 // Główka sowy sąsiadki (koło w kolorze chustki, uszka, oczy, dziobek).

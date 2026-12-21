@@ -35,11 +35,11 @@ z iskrami), a 7. tęczowy (szczyt łańcucha):
 | **Lotos**      | Nasionko lotosu    | Pływający listek   | Pąk lotosu         | Lotos      | Złoty Lotos      |
 | **Baobab**     | Nasionko baobabu   | Kiełek baobabu     | Młody baobab       | Baobab     | Złoty Baobab     |
 
-Poziom 6 to np. **Diamentowa Monstera** (u Kaktusa — Diamentowy Kaktus), a poziom 7 — **Tęczowa Monstera**. Mała cyfra
-w rogu pola pokazuje poziom rośliny. Za każde połączenie dostajesz **liście monstery** (licznik 🍃 w prawym górnym
-rogu): poziom 2 — 1, poziom 3 — 3, poziom 4 — 8, poziom 5 — 20, poziom 6 — 50, poziom 7 — 120. **Dwie takie same złote
-rośliny łączą się w diamentową**, dwie diamentowe — w tęczową. Dwie tęczowe już się nie łączą. **Dwie różne złote
-rośliny** dają **hybrydę**.
+Poziom 6 to np. **Diamentowa Monstera** (u Kaktusa — Diamentowy Kaktus), a poziom 7 — **Tęczowa Monstera**. Mała cyfra w
+rogu pola pokazuje poziom rośliny. Za każde połączenie dostajesz **liście monstery** (licznik z zielonym listkiem w
+prawym górnym rogu): poziom 2 — 1, poziom 3 — 3, poziom 4 — 8, poziom 5 — 20, poziom 6 — 50, poziom 7 — 120. **Dwie
+takie same złote rośliny łączą się w diamentową**, dwie diamentowe — w tęczową. Dwie tęczowe już się nie łączą. **Dwie
+różne złote rośliny** dają **hybrydę**.
 
 ## Hybrydy
 
@@ -83,36 +83,39 @@ sąsiadka, z cyfrą poziomu; **„×2”** w rogu znaczy, że chce dwie takie ro
 **Podpowiedź** nad planszą ma dwie linijki, więc widać ją w całości. Gdyby jakaś była jeszcze dłuższa (kończy się
 wtedy „…”), stuknij ją — cały tekst pojawi się w dymku.
 
-Za zamówienie dostajesz **liście** i **gwiazdki odnowy ⭐** (licznik pod liśćmi): im wyższy poziom rośliny, tym więcej
-(kiełek — 4 liście i 1 gwiazdka, roślina 5. poziomu — 45 liści i 3 gwiazdki; za drugą sztukę dodatkowa gwiazdka).
-Sąsiadka od razu prosi o coś nowego. Z czasem zamówienia są trudniejsze (wyższe poziomy, nowe rośliny z doniczki),
-a po kilku zamówieniach sąsiadki proszą czasem o **hybrydę** (90 liści i 4 gwiazdki). Gwiazdki wydajesz na odnawianie pomieszczeń szklarni (niżej).
+Za zamówienie dostajesz **liście** i **gwiazdki odnowy** (licznik ze złotą gwiazdką pod liśćmi): im wyższy poziom
+rośliny, tym więcej (kiełek — 4 liście i 1 gwiazdka, roślina 5. poziomu — 45 liści i 3 gwiazdki; za drugą sztukę
+dodatkowa gwiazdka). Sąsiadka od razu prosi o coś nowego. Z czasem zamówienia są trudniejsze (wyższe poziomy, nowe
+rośliny z doniczki), a po kilku zamówieniach sąsiadki proszą czasem o **hybrydę** (90 liści i 4 gwiazdki). Gwiazdki
+wydajesz na odnawianie pomieszczeń szklarni (niżej).
 
 ## Pomieszczenia szklarni
 
 Stuknij **liczniki liści i gwiazdek** w prawym górnym rogu — otworzy się okno **Pomieszczenia szklarni**. Odnawiasz je
-**po kolei**, etap po etapie (np. „Zamieść podłogę”, „Umyj szyby”), a każdy etap kosztuje kilka gwiazdek odnowy ⭐.
+**po kolei**, etap po etapie (np. „Zamieść podłogę”, „Umyj szyby”), a każdy etap kosztuje kilka gwiazdek odnowy.
 Zielona kropka przy licznikach znaczy, że masz dość gwiazdek na kolejny etap. Każde odnowione pomieszczenie daje
 ułatwienie:
 
-| Pomieszczenie         | Gwiazdki za etap | Ułatwienie po odnowieniu                                       |
-| --------------------- | ---------------- | -------------------------------------------------------------- |
-| 🪴 Doniczarnia        | 1 (3 etapy)      | Sowia doniczka mieści 2 ładunki więcej (14)                    |
-| 🌿 Sala Upraw         | 2 (3 etapy)      | doniczka ładuje się co 2,5 s                                   |
-| 💧 Zraszalnia         | 2 (4 etapy)      | niektóre nasionka z doniczki od razu kiełkują                  |
-| 🌱 Sadzonkarnia       | 3 (4 etapy)      | doniczka ładuje się co 2 s                                     |
-| 🪱 Kompostownia       | 3 (4 etapy)      | kompost daje 2 razy więcej liści                               |
-| 🧬 Krzyżówkarium      | 3 (5 etapów)     | hybrydy dają o połowę więcej liści                             |
-| 🐐 Kozi Zakątek       | 4 (5 etapów)     | kózki pomagają: nasionko z doniczki ląduje obok takiego samego |
-| 🔬 Laboratorium Pyłku | 4 (5 etapów)     | zamówienia roślin 4. i 5. poziomu oraz hybryd: +1 gwiazdka     |
-| 🌙 Kącik Drzemki      | 4 (6 etapów)     | doniczka ładuje się też wtedy, gdy gra jest zamknięta          |
-| 🦉 Sowie Centrum      | 5 (6 etapów)     | zamówienia dają o połowę więcej liści                          |
-| 🌴 Palmiarnia         | 5 (4 etapy)      | Sowia doniczka mieści jeszcze 2 ładunki więcej (16)            |
-| 🐝 Pasieka            | 5 (4 etapy)      | kompost złotej rośliny i wyższej daje też 1 gwiazdkę           |
-| 🍵 Herbaciarnia       | 5 (4 etapy)      | Basen Humbaka zaprasza co 4 zamówienia                         |
-| 🔭 Obserwatorium      | 6 (5 etapów)     | zamówienia roślin 6. i 7. poziomu: +1 gwiazdka                 |
-| 🦋 Motylarnia         | 6 (5 etapów)     | kózka przychodzi co 3. zamówienie                              |
-| 🏙️ Ogród na dachu     | 6 (6 etapów)     | wybierasz nasiona w Sowiej doniczce (także dawnych roślin)     |
+| Pomieszczenie      | Ikonka w oknie                      | Gwiazdki za etap | Ułatwienie po odnowieniu                                       |
+| ------------------ | ----------------------------------- | ---------------- | -------------------------------------------------------------- |
+| Doniczarnia        | doniczka z dużą rośliną             | 1 (3 etapy)      | Sowia doniczka mieści 2 ładunki więcej (14)                    |
+| Sala Upraw         | fioletowa lampa nad gałązką ziół    | 2 (3 etapy)      | doniczka ładuje się co 2,5 s                                   |
+| Zraszalnia         | błękitna konewka z kroplami         | 2 (4 etapy)      | niektóre nasionka z doniczki od razu kiełkują                  |
+| Sadzonkarnia       | skrzynka z trzema kiełkami          | 3 (4 etapy)      | doniczka ładuje się co 2 s                                     |
+| Kompostownia       | różowa dżdżownica na kopczyku ziemi | 3 (4 etapy)      | kompost daje 2 razy więcej liści                               |
+| Krzyżówkarium      | różowo-fioletowa podwójna spirala   | 3 (5 etapów)     | hybrydy dają o połowę więcej liści                             |
+| Kozi Zakątek       | kózka z różową kokardką             | 4 (5 etapów)     | kózki pomagają: nasionko z doniczki ląduje obok takiego samego |
+| Laboratorium Pyłku | fioletowy mikroskop                 | 4 (5 etapów)     | zamówienia roślin 4. i 5. poziomu oraz hybryd: +1 gwiazdka     |
+| Kącik Drzemki      | śpiący księżyc z gwiazdką           | 4 (6 etapów)     | doniczka ładuje się też wtedy, gdy gra jest zamknięta          |
+| Sowie Centrum      | Sówka ze złotą odznaką              | 5 (6 etapów)     | zamówienia dają o połowę więcej liści                          |
+| Palmiarnia         | palma z kokosami                    | 5 (4 etapy)      | Sowia doniczka mieści jeszcze 2 ładunki więcej (16)            |
+| Pasieka            | pszczółka                           | 5 (4 etapy)      | kompost złotej rośliny i wyższej daje też 1 gwiazdkę           |
+| Herbaciarnia       | filiżanka miętowej herbaty          | 5 (4 etapy)      | Basen Humbaka zaprasza co 4 zamówienia                         |
+| Obserwatorium      | teleskop i gwiazdka                 | 6 (5 etapów)     | zamówienia roślin 6. i 7. poziomu: +1 gwiazdka                 |
+| Motylarnia         | różowo-lawendowy motyl              | 6 (5 etapów)     | kózka przychodzi co 3. zamówienie                              |
+| Ogród na dachu     | domek z kwiatami i słonecznikiem    | 6 (6 etapów)     | wybierasz nasiona w Sowiej doniczce (także dawnych roślin)     |
+
+Pomieszczenia, których jeszcze nie da się odnawiać, mają **kłódkę** i napis, które trzeba odnowić wcześniej.
 
 Kto odnowił już 10 dawnych pomieszczeń, zaczyna od Palmiarni — nic z dawnej odnowy nie ginie. Po Ogrodzie na dachu
 w oknie pomieszczeń pojawia się pole **„Nasiona w Sowiej doniczce”**: wybierz roślinę (albo „Losowo”), a doniczka będzie
@@ -120,16 +123,18 @@ dawać jej nasionka.
 
 ## Kram ogrodnika
 
-W oknie **Pomieszczenia szklarni** jest przycisk **🛒 Kram ogrodnika** — tu wydajesz **liście**:
+W oknie **Pomieszczenia szklarni** jest przycisk **Kram ogrodnika** — tu wydajesz **liście**:
 
-| Oferta               | Cena   | Co daje                                                |
-| -------------------- | ------ | ------------------------------------------------------ |
-| 🌱 Pełna doniczka    | 50 🍃  | Sowia doniczka od razu pełna                           |
-| ⭐ Gwiazdka odnowy   | 200 🍃 | jedna gwiazdka na odnawianie pomieszczeń               |
-| 🐐 Kózka Taran       | 250 🍃 | kózka na wolnej półce — rozbija przeszkody             |
-| 🐐 Kózka Dżoker      | 300 🍃 | kózka na wolnej półce — pasuje do każdej rośliny       |
-| 💡 Girlanda lampek   | 600 🍃 | kolorowe migające lampki nad i pod półkami — na zawsze |
-| 🦋 Motyle w szklarni | 900 🍃 | trzy motyle fruwają nad półkami — na zawsze            |
+| Oferta            | Ikonka w oknie                | Cena      | Co daje                                                |
+| ----------------- | ----------------------------- | --------- | ------------------------------------------------------ |
+| Pełna doniczka    | Sowia doniczka z kiełkiem     | 50 liści  | Sowia doniczka od razu pełna                           |
+| Gwiazdka odnowy   | złota gwiazdka                | 200 liści | jedna gwiazdka na odnawianie pomieszczeń               |
+| Kózka Taran       | kózka w czerwonej chustce     | 250 liści | kózka na wolnej półce — rozbija przeszkody             |
+| Kózka Dżoker      | kózka w fioletowej chustce    | 300 liści | kózka na wolnej półce — pasuje do każdej rośliny       |
+| Girlanda lampek   | sznurek kolorowych żaróweczek | 600 liści | kolorowe migające lampki nad i pod półkami — na zawsze |
+| Motyle w szklarni | dwa motylki                   | 900 liści | trzy motyle fruwają nad półkami — na zawsze            |
+
+Przy cenie stoi zielony listek, a przycisk mówi, ile kosztuje zakup (np. „Kup za 200 liści”).
 
 Gdy brakuje liści, przycisk jest wyłączony i widać, ile jeszcze potrzeba.
 
@@ -144,7 +149,7 @@ Po kilku zamówieniach do szklarni zaglądają psotnicy:
   skompostować ani oddać sąsiadce, a na karteczkę nic nie spadnie. Znika, gdy **połączysz rośliny na polu obok**, albo
   gdy **stukniesz ją 3 razy** (odklejasz ją po kawałku).
 - **Skrzynia Amic** 📦 (drewniana, z zielono-czerwonym pasem) — czasem zamiast nasionka z Sowiej doniczki. Zajmuje
-  pole; **2 połączenia obok** ją otwierają, a w środku jest **kózka-pomocnica**, 5 liści i 1 gwiazdka ⭐.
+  pole; **2 połączenia obok** ją otwierają, a w środku jest **kózka-pomocnica**, 5 liści i 1 gwiazdka.
 - **Kanister Amic** ⛽ (czerwony) — po kilkunastu zamówieniach Amic stawia go na półce. Stoi na stałe: nie znika od
   połączeń obok, usuwa go tylko **Kózka Taran**.
 
@@ -169,8 +174,9 @@ będzie Taranem.
 
 ## Basen Humbaka
 
-Co **5 zamówień** (z Herbaciarnią — co 4) humbak zaprasza do basenu — nad półkami pojawia się przycisk **🐋 Basen Humbaka — zagraj!**
-(zaproszenie czeka, aż z niego skorzystasz). Basen to **45-sekundowa runda** na osobnej planszy z wodą:
+Co **5 zamówień** (z Herbaciarnią — co 4) humbak zaprasza do basenu — nad półkami pojawia się przycisk z humbakiem
+**Basen Humbaka — zagraj!** (zaproszenie czeka, aż z niego skorzystasz). Basen to **45-sekundowa runda** na osobnej
+planszy z wodą:
 
 - są tylko rośliny (bez przeszkód), a **Sowia doniczka jest darmowa** — stukaj ile chcesz (licznik pokazuje „∞”);
 - każde połączenie daje **punkty** (im wyższy poziom, tym więcej), a **szybkie połączenia po sobie** (w ciągu 2,5 s)
@@ -184,8 +190,8 @@ przepada, ale zaproszenie zostaje.
 
 ## Sowia doniczka
 
-Przycisk **🌱 Sowia doniczka** na dole kładzie **nasionko** na losowym wolnym polu. Doniczka ma **12 ładunków**
-(licznik „12/12”); jeden ładunek wraca **co 3 sekundy**.
+Przycisk **Sowia doniczka** (z doniczką o sowich oczkach) na dole kładzie **nasionko** na losowym wolnym polu. Doniczka
+ma **12 ładunków** (licznik „12/12”); jeden ładunek wraca **co 3 sekundy**.
 
 Na początku doniczka daje tylko nasionka Monstery. Kolejne rośliny dochodzą z liczbą połączeń (hybrydy też się
 liczą): **Pilea po 10 połączeniach**, **Paproć po 30**, **Kaktus po 60**, **Storczyk po 100**, **Słonecznik po 150**,
@@ -200,8 +206,9 @@ Kompostownik usuwa roślinę i zwalnia pole — za liście (poziom 1 — 1, pozi
 poziom 5 — 25, poziom 6 — 60, poziom 7 — 150; Monpilea i Alopaproć — 50, Storsłonek i Truslotos — 60, Baobonstera — 80,
 Złotolistka — 150, Tęczokwiat — 200). Możesz:
 
-- **przeciągnąć roślinę na przycisk ♻️ Kompost** (przycisk podświetla się na zielono, gdy roślina jest nad nim), albo
-- **zaznaczyć roślinę stuknięciem i stuknąć ♻️ Kompost**.
+- **przeciągnąć roślinę na przycisk Kompost** (z drewnianą skrzynką) (przycisk podświetla się na zielono, gdy roślina
+  jest nad nim), albo
+- **zaznaczyć roślinę stuknięciem i stuknąć Kompost**.
 
 Dzięki kompostowi plansza nigdy nie zablokuje się na dobre — zawsze możesz zrobić miejsce.
 

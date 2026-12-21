@@ -10,13 +10,38 @@ const K = "#3b2f4a";
 
 const C = Object.freeze({
   gold: "#f4c542",
+  goldD: "#d99a1e",
   pink: "#ff6f91",
   pinkL: "#ffc2d1",
   blue: "#4d9de0",
   sky: "#bfe9ff",
   violet: "#9b6ddb",
   lavender: "#c9a7f0",
+  green: "#3fae6a",
+  greenL: "#8fdcaa",
+  wood: "#c98a4f",
+  woodD: "#a8743f",
+  soil: "#8a5a3b",
+  clay: "#e98a5b",
+  clayD: "#c96a3f",
+  whale: "#3e5f8a",
+  whaleL: "#c9d9ea",
+  silver: "#d5dde6",
 });
+
+/** Zaokrąglenie do 0,01 (krótszy tekst SVG). */
+const r1 = (value) => Math.round(value * 100) / 100;
+
+/** Ścieżka gwiazdki pięcioramiennej (środek, promień zewnętrzny; wewnętrzny 0,45 — jak w Sowim Butiku). */
+function starPath(cx, cy, r, inner = 0.45) {
+  const points = [];
+  for (let index = 0; index < 10; index += 1) {
+    const radius = index % 2 ? r * inner : r;
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+    points.push(`${r1(cx + radius * Math.cos(angle))} ${r1(cy + radius * Math.sin(angle))}`);
+  }
+  return `M${points.join(" L")} Z`;
+}
 
 /** Biały błysk (przechylona elipsa). */
 const shine = (x, y, rx = 2.4, ry = 1.2, angle = -25) =>
@@ -45,6 +70,26 @@ const owl = `<g transform="scale(.909)">
   <circle cx="12.5" cy="27" r="2.2" fill="#ff9fb2" opacity=".7"/><circle cx="31.5" cy="27" r="2.2" fill="#ff9fb2" opacity=".7"/>
   </g>${shine(14.2, 9.6, 2.6, 1.2, -30)}`;
 
+// Daszek Kramu: pięć zaokrąglonych pasków na zmianę różowych i białych, z falbanką u dołu.
+const awning = [0, 1, 2, 3, 4]
+  .map((index) => {
+    const x0 = r1(4.4 + index * 6.24);
+    const x1 = r1(x0 + 6.24);
+    const xm = r1((x0 + x1) / 2);
+    return `<path d="M${x0} 6.4 H${x1} V12.4 Q${xm} 16.6 ${x0} 12.4 Z" fill="${index % 2 ? "#fff" : C.pink}" stroke="${K}" stroke-width="1.6"/>`;
+  })
+  .join("");
+
+// Sowia doniczka: terakotowa doniczka z sowimi oczkami i dziobkiem, w niej kiełek (dwa listki).
+const owlPot = `<path d="M20 19 Q19.6 12 15.4 9.6 Q11 7.4 8.6 10.4 Q12.4 14.6 19.2 15.4" fill="${C.greenL}" stroke="${K}" stroke-width="1.8"/>
+  <path d="M20 19 Q20.6 10.6 26 7.4 Q31 5 33 8.4 Q28.8 13.2 20.6 14" fill="${C.green}" stroke="${K}" stroke-width="1.8"/>
+  <path d="M20 21 V12" fill="none" stroke="${K}" stroke-width="2"/>
+  <path d="M8.4 21.6 H31.6 L28.8 36 Q28.4 37.6 26.6 37.6 H13.4 Q11.6 37.6 11.2 36 Z" fill="${C.clay}" stroke="${K}" stroke-width="2.2"/>
+  <rect x="6.6" y="18.4" width="26.8" height="5.4" rx="2.2" fill="${C.clayD}" stroke="${K}" stroke-width="2.2"/>
+  <circle cx="16.2" cy="29" r="2.8" fill="#fff" stroke="${K}" stroke-width="1.4"/><circle cx="23.8" cy="29" r="2.8" fill="#fff" stroke="${K}" stroke-width="1.4"/>
+  <circle cx="16.6" cy="29.3" r="1.3" fill="${K}"/><circle cx="24.2" cy="29.3" r="1.3" fill="${K}"/>
+  <path d="M18.6 32 H21.4 L20 34.4 Z" fill="${C.gold}" stroke="${K}" stroke-width="1"/>${shine(11.6, 20.4, 2.4, 0.9, -8)}`;
+
 // Rzęsy oczka: trzy krótkie kreski (u góry przy otwartym oku, u dołu przy zamkniętym).
 const lashes = (d) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="2.2"/>`;
 
@@ -64,14 +109,59 @@ const ICONS = {
   "oko-zamkniete": `${lashes("M11.7 24 L9.6 28.2 M20 25 V29.8 M28.3 24 L30.4 28.2")}
   <path d="M3.4 21 Q20 3.6 36.6 21 Q20 29 3.4 21 Z" fill="${C.lavender}" stroke="${K}" stroke-width="2.2"/>
   ${shine(13.6, 14.2, 3, 1.3, -32)}`,
+  // Liść (od części I3 — portfel liści w Łącz i Hoduj): zielony liść z żyłką, ogonkiem i błyskiem.
+  lisc: `<path d="M7.6 33.4 Q5 17 19 9 Q29 3.6 34.6 5.4 Q36.4 11 31 21 Q23 35.6 7.6 33.4 Z" fill="${C.green}" stroke="${K}" stroke-width="2.2"/>
+  <path d="M8.6 32.4 Q18 22 30.6 9.4 M15.4 25.4 Q14.6 20.4 15.8 16.6 M21.4 19.4 Q26 19.4 29.4 17.4" fill="none" stroke="${C.greenL}" stroke-width="1.8"/>
+  <path d="M8.6 32.4 L4.4 36.6" fill="none" stroke="${K}" stroke-width="2.4"/>${shine(22, 11.6, 3, 1.2, -32)}`,
+  // Gwiazdka (I3 — portfel gwiazdek odnowy): złota gwiazdka z konturem i błyskiem.
+  gwiazdka: `<path d="${starPath(20, 21.4, 17.4)}" fill="${C.gold}" stroke="${K}" stroke-width="2.2"/>
+  <path d="${starPath(20, 22.4, 7.6)}" fill="#ffe08a"/>${shine(15.6, 14.6, 2.4, 1.2, -30)}`,
+  // Kłódka (I3 — zamknięte pomieszczenie): srebrny pałąk, złoty korpus z dziurką od klucza.
+  klodka: `<path d="M12.6 19 V13.4 Q12.6 5.4 20 5.4 Q27.4 5.4 27.4 13.4 V19" fill="none" stroke="${K}" stroke-width="6.2"/>
+  <path d="M12.6 19 V13.4 Q12.6 5.4 20 5.4 Q27.4 5.4 27.4 13.4 V19" fill="none" stroke="${C.silver}" stroke-width="2.6"/>
+  <rect x="7.6" y="17.6" width="24.8" height="18.4" rx="4.4" fill="${C.gold}" stroke="${K}" stroke-width="2.2"/>
+  <circle cx="20" cy="25" r="2.8" fill="${K}"/><path d="M18.8 26 L18 31 H22 L21.2 26 Z" fill="${K}"/>${shine(12.6, 21.4, 2.6, 1.1, -20)}`,
+  // Humbak (I3 — Basen Humbaka): granatowy humbak z boku (jak w Sowim Butiku, patrzy w lewo) z fontanną wody.
+  humbak: `<path d="M11.6 14.6 Q10 9.8 6.8 8.8 M11.6 14.6 Q13 9.6 16.6 8.4 M11.6 14.6 V7.8" fill="none" stroke="${K}" stroke-width="4"/>
+  <path d="M11.6 14.6 Q10 9.8 6.8 8.8 M11.6 14.6 Q13 9.6 16.6 8.4 M11.6 14.6 V7.8" fill="none" stroke="${C.sky}" stroke-width="1.8"/>
+  <g transform="translate(1 13) scale(.86)">
+  <path d="M2.6 13 Q3.6 5.8 16 5.4 Q30 5 36 11 L42.4 6.4 Q42.8 12 40.2 14 Q42.8 16 42.4 21.4 L36 16.6 Q31 21 18 21 Q4.6 20.6 2.6 13 Z" fill="${C.whale}" stroke="${K}" stroke-width="2.2"/>
+  <path d="M5 15.4 Q11 19.6 22 19.8 M7 14.6 Q13 17.6 22 17.8" fill="none" stroke="${C.whaleL}" stroke-width="1.3"/>
+  <path d="M17 16.8 Q16 23.4 9 24.6 Q12.2 21.2 13 16.8 Z" fill="${C.whaleL}" stroke="${K}" stroke-width="1.8"/>
+  <circle cx="9.6" cy="12.6" r="1.6" fill="#fff"/><circle cx="9.9" cy="12.8" r=".9" fill="${K}"/>
+  <ellipse cx="16" cy="8.4" rx="3.6" ry="1.2" fill="#fff" opacity=".55"/></g>`,
+  // Kram (I3 — Kram ogrodnika): budka z różowo-białym daszkiem w paski, drewniana lada i dwie doniczki z listkami.
+  kram: `<path d="M9 18 V36 M31 18 V36" fill="none" stroke="${K}" stroke-width="2.4"/>
+  <rect x="5.6" y="27.4" width="28.8" height="8.6" rx="1.8" fill="${C.wood}" stroke="${K}" stroke-width="2.2"/>
+  <path d="M9 31.4 H31" fill="none" stroke="${C.woodD}" stroke-width="1.6"/>
+  <path d="M13.2 21 Q12 17.4 14.4 16.6 Q16.2 18.4 15 21 M25.6 21 Q24.6 17.2 27 16.6 Q28.6 18.6 27.4 21" fill="${C.green}" stroke="${K}" stroke-width="1.4"/>
+  <path d="M11.6 21 H16.8 L16 27.4 H12.4 Z M24 21 H29.2 L28.4 27.4 H24.8 Z" fill="${C.clay}" stroke="${K}" stroke-width="1.6"/>
+  ${awning}
+  ${shine(8.6, 8.4, 1.8, 0.8, -10)}`,
+  // Sowia doniczka (I3 — przycisk doniczki w Łącz i Hoduj): doniczka z sowimi oczkami i kiełkiem.
+  doniczka: owlPot,
+  // Kompost (I3 — przycisk kompostownika): drewniana skrzynka z deskami, ziemią i dwoma listkami.
+  kompost: `<path d="M12.6 15.4 Q10 9.4 13.4 6.6 Q17.6 9 16 15.4 M22.6 15.4 Q23.6 8.8 29 8 Q30.4 12.6 25.6 15.6" fill="${C.green}" stroke="${K}" stroke-width="1.8"/>
+  <path d="M7 16.6 Q20 10.6 33 16.6 Z" fill="${C.soil}" stroke="${K}" stroke-width="2"/>
+  <rect x="6" y="16" width="28" height="20.4" rx="2.4" fill="${C.wood}" stroke="${K}" stroke-width="2.2"/>
+  <path d="M6.6 22.8 H33.4 M6.6 29.6 H33.4" fill="none" stroke="${K}" stroke-width="1.8"/>
+  <path d="M10 19.4 H17 M22 26.2 H29 M11 33 H18" fill="none" stroke="${C.woodD}" stroke-width="1.6"/>
+  ${shine(10.4, 18.4, 2.2, 0.8, -6)}`,
 };
+
+/** Opakowanie rysunku 40 × 40 w `<svg class="sowie-world-icon">` (też dla ikonek gier, np. LaczIHoduj/icons.js);
+ * `inline` — w wierszu tekstu (klasa `is-inline`). */
+export const worldSvg = (body, { inline = false } = {}) =>
+  `<svg class="sowie-world-icon${inline ? " is-inline" : ""}" viewBox="0 0 40 40" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+
+/** Sam rysunek ikonki `name` (bez opakowania `<svg>`) — do złożenia w większy rysunek; nieznana nazwa — pusty tekst. */
+export const worldDrawing = (name) => ICONS[name] ?? "";
 
 /** Ikonka Sowiego Świata `name` (tekst SVG); `inline` — w wierszu tekstu (klasa `is-inline`). Nieznana nazwa — pusty
  * tekst. */
 export function worldIcon(name, { inline = false } = {}) {
   const body = ICONS[name];
-  if (!body) return "";
-  return `<svg class="sowie-world-icon${inline ? " is-inline" : ""}" viewBox="0 0 40 40" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+  return body ? worldSvg(body, { inline }) : "";
 }
 
 /** Nazwy wszystkich ikonek (testy, Atlas grafik). */

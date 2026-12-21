@@ -12,7 +12,7 @@ export const TUTORIAL_STEPS = Object.freeze([
   }),
   Object.freeze({
     id: "doniczka",
-    text: "Stuknij 🌱 Sowią doniczkę na dole — da nowe nasionko.",
+    text: "Stuknij Sowią doniczkę na dole — da nowe nasionko.",
     gesture: "tap",
     stat: "spawns",
   }),
@@ -25,7 +25,7 @@ export const TUTORIAL_STEPS = Object.freeze([
   }),
   Object.freeze({
     id: "gwiazdki",
-    text: "Za zamówienia dostajesz gwiazdki ⭐. Stuknij liczniki w prawym górnym rogu, żeby odnawiać pomieszczenia.",
+    text: "Za zamówienia dostajesz gwiazdki. Stuknij liczniki w prawym górnym rogu, żeby odnawiać pomieszczenia.",
     gesture: null,
     next: true,
   }),

@@ -170,6 +170,13 @@ body {
   color: var(--zloto);
 }
 
+/* Rysowany liść i gwiazdka w portfelu (od 6.12 I3). */
+.lacz-wallet-row .sowie-world-icon {
+  width: 16px;
+  height: 16px;
+  align-self: center;
+}
+
 /* Podpowiedź zawsze w jednym wierszu (dłuższa kończy się wielokropkiem) — plansza nie skacze. */
 /* Podpowiedź: zawsze dwa wiersze (stała wysokość — plansza nie skacze, gdy tekst się zmienia); dłuższy tekst kończy się
    wielokropkiem, a stuknięcie pokazuje całość w komunikacie (uwaga L4 — w jednym wierszu ucinało się 10 z 25 podpowiedzi
@@ -225,6 +232,15 @@ body {
 
 .lacz-charges {
   font-variant-numeric: tabular-nums;
+}
+
+/* Rysowane ikonki na przyciskach doniczki, kompostu i Basenu Humbaka (od 6.12 I3 — dawniej emoji). */
+.lacz-pot .sowie-world-icon,
+.lacz-compost .sowie-world-icon,
+.lacz-pool .sowie-world-icon {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.4em;
 }
 
 /* Kompostownik jako cel upuszczenia: podświetlony, gdy przeciągana roślina jest nad nim. */
@@ -338,8 +354,16 @@ body {
   background: #eef8f1;
 }
 
+/* Rysowana ikonka pomieszczenia albo towaru Kramu (od zadania 6.12 I3 — dawniej emoji 26 px). */
 .lacz-room-icon {
-  font-size: 26px;
+  display: flex;
+  width: 32px;
+  height: 32px;
+}
+
+.lacz-room-icon .sowie-world-icon {
+  width: 100%;
+  height: 100%;
 }
 
 .lacz-room-name {

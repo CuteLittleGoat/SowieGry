@@ -248,24 +248,23 @@ export const ORDERS = Object.freeze({
   hybridStars: 4,
 });
 
-// Pomieszczenia szklarni (krok 8.1, E8b3; nazwy i ikony z dawnej Sowiej Szklarni — Płotek Antykozi zmienia się
-// w Kozi Zakątek, bo kozy są teraz pomocnicami): odnawiane po kolei, etap po etapie, za gwiazdki odnowy (`cost` za
-// etap). Odnowione pomieszczenie daje ułatwienie (`perk` — opis dla gracza; działanie w `game.js`, `PERKS`).
-const room = (id, icon, name, cost, steps, perk) =>
-  Object.freeze({ id, icon, name, cost, steps: Object.freeze(steps), perk });
+// Pomieszczenia szklarni (krok 8.1, E8b3; nazwy z dawnej Sowiej Szklarni — Płotek Antykozi zmienia się w Kozi
+// Zakątek, bo kozy są teraz pomocnicami): odnawiane po kolei, etap po etapie, za gwiazdki odnowy (`cost` za etap).
+// Odnowione pomieszczenie daje ułatwienie (`perk` — opis dla gracza; działanie w `game.js`, `PERKS`). `icon` — nazwa
+// rysowanej ikonki z LaczIHoduj/icons.js (od zadania 6.12, część I3 — dawniej emoji; nazwa = `id` pomieszczenia).
+const room = (id, name, cost, steps, perk) =>
+  Object.freeze({ id, icon: id, name, cost, steps: Object.freeze(steps), perk });
 export const ROOMS = Object.freeze([
   room(
     "potting",
-    "🪴",
     "Doniczarnia",
     1,
     ["Zamieść podłogę", "Umyj szyby", "Ustaw stół do sadzenia"],
     "Sowia doniczka mieści 2 ładunki więcej",
   ),
-  room("grow", "🌿", "Sala Upraw", 2, ["Napraw półki", "Zawieś lampy", "Rozłóż maty"], "Doniczka ładuje się co 2,5 s"),
+  room("grow", "Sala Upraw", 2, ["Napraw półki", "Zawieś lampy", "Rozłóż maty"], "Doniczka ładuje się co 2,5 s"),
   room(
     "water",
-    "💧",
     "Zraszalnia",
     2,
     ["Podłącz wodę", "Zamontuj zraszacze", "Postaw beczkę na deszczówkę", "Wymaluj kafelki"],
@@ -273,7 +272,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "seedling",
-    "🌱",
     "Sadzonkarnia",
     3,
     ["Ustaw skrzynki", "Wsyp świeżą ziemię", "Podpisz tabliczki", "Rozwieś girlandę"],
@@ -281,7 +279,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "compost",
-    "🪱",
     "Kompostownia",
     3,
     ["Zbuduj skrzynię", "Zaproś dżdżownice", "Ustaw łopatki", "Posadź nasturcje"],
@@ -289,7 +286,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "cross",
-    "🧬",
     "Krzyżówkarium",
     3,
     ["Wstaw stół do krzyżowania", "Ustaw lupy", "Powieś mapę hybryd", "Zamontuj termometr", "Postaw złotą doniczkę"],
@@ -297,7 +293,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "goats",
-    "🐐",
     "Kozi Zakątek",
     4,
     ["Postaw płotek z kokardką", "Wnieś siano", "Ustaw poidełko", "Zawieś dzwoneczki", "Zbuduj kozi domek"],
@@ -305,7 +300,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "pollen",
-    "🔬",
     "Laboratorium Pyłku",
     4,
     ["Ustaw mikroskop", "Umyj pędzelki", "Ustaw słoiczki na pyłek", "Zawieś lampę", "Zamontuj wentylator"],
@@ -313,7 +307,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "nap",
-    "🌙",
     "Kącik Drzemki",
     4,
     [
@@ -328,7 +321,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "command",
-    "🦉",
     "Sowie Centrum",
     5,
     [
@@ -344,7 +336,6 @@ export const ROOMS = Object.freeze([
   // Pomieszczenia 11–16 (P5.3, uwaga L5: „więcej rozwinięć”) — dopisane na końcu (klucze na zawsze).
   room(
     "palm",
-    "🌴",
     "Palmiarnia",
     5,
     ["Ustaw donice z palmami", "Zawieś wentylatory", "Rozłóż maty z trawy", "Postaw leżak"],
@@ -352,7 +343,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "bees",
-    "🐝",
     "Pasieka",
     5,
     ["Ustaw ule", "Posadź lawendę", "Rozłóż plastry miodu", "Zawieś tabliczkę „Uwaga, pszczółki!”"],
@@ -360,7 +350,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "tea",
-    "🍵",
     "Herbaciarnia",
     5,
     ["Ustaw czajnik", "Rozłóż obrus", "Postaw filiżanki", "Zaparz miętę"],
@@ -368,7 +357,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "stars",
-    "🔭",
     "Obserwatorium",
     6,
     ["Zamontuj teleskop", "Rozwieś mapę nieba", "Ustaw krzesło", "Otwórz kopułę", "Zapal lampkę"],
@@ -376,7 +364,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "butterflies",
-    "🦋",
     "Motylarnia",
     6,
     ["Posadź kwiaty", "Rozwieś siatkę", "Ustaw poidełko z nektarem", "Wypuść motyle", "Zawieś huśtawkę"],
@@ -384,7 +371,6 @@ export const ROOMS = Object.freeze([
   ),
   room(
     "roof",
-    "🏙️",
     "Ogród na dachu",
     6,
     ["Wnieś skrzynki", "Rozwieś girlandę", "Postaw ławeczkę", "Posadź zioła", "Rozłóż hamak", "Zapal lampiony"],
@@ -476,11 +462,12 @@ export const GOATS = Object.freeze({
 
 // Kram ogrodnika (P5.4, uwaga L5 — do P5.4 liści nie dało się na nic wydać): zakupy za liście. `kind`: "pot" (pełna
 // Sowia doniczka), "star" (gwiazdka odnowy), "goat" (kózka `goat` na losowej wolnej półce), "decor" (ozdoba
-// szklarni — kupowana raz, widać ją na planszy na zawsze).
+// szklarni — kupowana raz, widać ją na planszy na zawsze). `icon` — nazwa rysowanej ikonki (`laczIcon` z
+// LaczIHoduj/icons.js, od zadania 6.12 I3 — dawniej emoji).
 export const KRAM = Object.freeze([
   Object.freeze({
     id: "doniczka",
-    icon: "🌱",
+    icon: "doniczka",
     name: "Pełna doniczka",
     cost: 50,
     kind: "pot",
@@ -488,7 +475,7 @@ export const KRAM = Object.freeze([
   }),
   Object.freeze({
     id: "gwiazdka",
-    icon: "⭐",
+    icon: "gwiazdka",
     name: "Gwiazdka odnowy",
     cost: 200,
     kind: "star",
@@ -496,7 +483,7 @@ export const KRAM = Object.freeze([
   }),
   Object.freeze({
     id: "taran",
-    icon: "🐐",
+    icon: "kozka-taran",
     name: "Kózka Taran",
     cost: 250,
     kind: "goat",
@@ -505,7 +492,7 @@ export const KRAM = Object.freeze([
   }),
   Object.freeze({
     id: "dzoker",
-    icon: "🐐",
+    icon: "kozka-dzoker",
     name: "Kózka Dżoker",
     cost: 300,
     kind: "goat",
@@ -514,7 +501,7 @@ export const KRAM = Object.freeze([
   }),
   Object.freeze({
     id: "lampki",
-    icon: "💡",
+    icon: "lampki",
     name: "Girlanda lampek",
     cost: 600,
     kind: "decor",
@@ -522,7 +509,7 @@ export const KRAM = Object.freeze([
   }),
   Object.freeze({
     id: "motyle",
-    icon: "🦋",
+    icon: "motyle",
     name: "Motyle w szklarni",
     cost: 900,
     kind: "decor",

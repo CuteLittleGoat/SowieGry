@@ -177,16 +177,20 @@ test("Łącz i Hoduj (uwagi L2, L3, L5): złote → diamentowa → tęczowa, Bao
   // Kram ogrodnika: z okna pomieszczeń; gwiazdka i girlanda lampek za liście.
   await game(page, "setLeaves", 1000);
   await page.locator("[data-rooms]").click();
-  await page.getByRole("button", { name: "🛒 Kram ogrodnika" }).click();
+  await page.getByRole("button", { name: "Kram ogrodnika" }).click();
   const kram = page.getByRole("dialog", { name: "Kram ogrodnika" });
   await expect(kram).toBeVisible();
   await expect(kram.locator(".lacz-offer")).toHaveCount(6);
+  // 6.12 I3: rysowane ikonki towarów i liść przy cenie zamiast emoji.
+  await expect(kram.locator(".lacz-offer .lacz-room-icon svg.sowie-world-icon")).toHaveCount(6);
+  await expect(kram.locator('[data-offer="gwiazdka"] .lacz-room-progress svg.sowie-world-icon')).toHaveCount(1);
+  await expect(kram.locator('[data-offer="gwiazdka"] .lacz-room-progress')).toHaveText("200");
   const stars = (await game(page, "state")).stars;
-  await kram.locator('[data-offer="gwiazdka"]').getByRole("button", { name: "Kup — 🍃 200" }).click();
-  await kram.locator('[data-offer="lampki"]').getByRole("button", { name: "Kup — 🍃 600" }).click();
+  await kram.locator('[data-offer="gwiazdka"]').getByRole("button", { name: "Kup za 200 liści" }).click();
+  await kram.locator('[data-offer="lampki"]').getByRole("button", { name: "Kup za 600 liści" }).click();
   await expect(kram.locator('[data-offer="lampki"]')).toHaveClass(/is-done/);
   await expect(kram.locator('[data-offer="motyle"]').getByRole("button")).toBeDisabled();
-  await expect(kram.locator('[data-offer="motyle"]')).toContainText("Potrzeba 900 🍃 (masz 200).");
+  await expect(kram.locator('[data-offer="motyle"]')).toContainText("Potrzeba 900 liści (masz 200).");
   const after = await game(page, "state");
   expect(after.stars).toBe(stars + 1);
   expect(after.leaves).toBe(200);
@@ -239,8 +243,8 @@ test("Łącz i Hoduj: zamówienia sąsiadek — stuknięcie gotowej karty, podpo
   let board = await cells(page);
   expect(board[38]).toBeNull();
   expect(board[39]).toEqual({ chain: "monstera", level: 2 });
-  await expect(page.locator("[data-hint]")).toHaveText("Pani Puszczykowa dziękuje! +4 liści, +1 ⭐");
-  await expect(page.getByText("Pani Puszczykowa dziękuje za Kiełek! +4 liści · +1 ⭐")).toBeVisible();
+  await expect(page.locator("[data-hint]")).toHaveText("Pani Puszczykowa dziękuje! +4 liści, +1 gwiazdka");
+  await expect(page.getByText("Pani Puszczykowa dziękuje za Kiełek! +4 liści · +1 gwiazdka")).toBeVisible();
   await expect(page.locator("[data-leaves]")).toHaveText("4");
   await expect(page.locator("[data-stars]")).toHaveText("1");
   let state = await game(page, "state");
@@ -334,19 +338,22 @@ test("Łącz i Hoduj: odnawianie pomieszczeń — okno z portfela, etapy za gwia
     await expect(dialog).toBeVisible({ timeout: 3000 });
   }).toPass({ timeout: 15_000 });
   await expect(dialog.locator(".lacz-room")).toHaveCount(16);
-  await expect(dialog.locator('[data-room="grow"]')).toContainText("🔒 Najpierw: Doniczarnia");
+  await expect(dialog.locator('[data-room="grow"]')).toContainText("Najpierw: Doniczarnia");
+  // 6.12 I3: każde pomieszczenie ma rysowaną ikonkę, a zamknięte — rysowaną kłódkę (bez emoji w tekście).
+  await expect(dialog.locator(".lacz-room-icon svg.sowie-world-icon")).toHaveCount(16);
+  await expect(dialog.locator('[data-room="grow"] .lacz-room-note svg.sowie-world-icon')).toHaveCount(1);
   // Trzy etapy Doniczarni po 1 gwiazdce.
   for (const step of ["Zamieść podłogę", "Umyj szyby", "Ustaw stół do sadzenia"]) {
-    await dialog.getByRole("button", { name: `Odnów: ${step} — ⭐ 1` }).click();
+    await dialog.getByRole("button", { name: `Odnów: ${step} — 1 gwiazdka` }).click();
   }
   await expect(
-    page.getByText("Odnowione pomieszczenie: 🪴 Doniczarnia! Sowia doniczka mieści 2 ładunki więcej"),
+    page.getByText("Odnowione pomieszczenie: Doniczarnia! Sowia doniczka mieści 2 ładunki więcej"),
   ).toBeVisible();
   await expect(dialog.locator('[data-room="potting"]')).toHaveClass(/is-done/);
   await expect(dialog.locator('[data-room="potting"]')).toContainText("3/3");
   // Sala Upraw: za mało gwiazdek — przycisk wyłączony.
-  await expect(dialog.getByRole("button", { name: "Odnów: Napraw półki — ⭐ 2" })).toBeDisabled();
-  await expect(dialog.locator('[data-room="grow"]')).toContainText("Potrzeba 2 ⭐ (masz 0).");
+  await expect(dialog.getByRole("button", { name: "Odnów: Napraw półki — 2 gwiazdki" })).toBeDisabled();
+  await expect(dialog.locator('[data-room="grow"]')).toContainText("Potrzeba gwiazdek: 2 (masz 0).");
   await dialog.getByRole("button", { name: "Zamknij" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator("[data-stars]")).toHaveText("0");
@@ -384,7 +391,9 @@ test("Łącz i Hoduj: karteczka Pracu (roślina pod nią stoi, 3 stuknięcia ją
   await drag(page, 30, 31);
   await expect(page.locator("[data-hint]")).toHaveText("Skrzynia Amic: jeszcze 1 połączenie obok");
   await drag(page, 38, 31);
-  await expect(page.locator("[data-hint]")).toHaveText(/^Skrzynia otwarta! W środku Kózka .+\. \+5 liści, \+1 ⭐$/);
+  await expect(page.locator("[data-hint]")).toHaveText(
+    /^Skrzynia otwarta! W środku Kózka .+\. \+5 liści, \+1 gwiazdka$/,
+  );
   board = await cells(page);
   expect(board[31]).toEqual({ chain: "monstera", level: 3 });
   expect((await game(page, "blocks"))[32]).toBeNull();
@@ -449,7 +458,7 @@ test("Łącz i Hoduj: Basen Humbaka — zaproszenie, runda na wodzie (darmowa do
   await expect(page.locator("[data-lacz]")).toHaveClass(/is-pool/);
   await expect(page.locator("[data-charges]")).toHaveText("∞");
   await expect(page.locator("[data-compost]")).toBeDisabled();
-  await expect(page.locator("[data-hint]")).toContainText("🐋 Basen Humbaka:");
+  await expect(page.locator("[data-hint]")).toContainText("Basen Humbaka:");
   const main = await cells(page);
   // Połączenie dwóch kiełków w basenie: punkty (poziom 3 → 45), plansza szklarni bez zmian.
   await game(page, "hold", true);
@@ -468,8 +477,8 @@ test("Łącz i Hoduj: Basen Humbaka — zaproszenie, runda na wodzie (darmowa do
   // Koniec rundy: okno wyniku, rekord, kózka na półkach szklarni, zaproszenie zużyte.
   await game(page, "endPool");
   const dialog = page.getByRole("dialog", { name: "Basen Humbaka" });
-  await expect(dialog).toContainText("Wynik: 45 pkt — nowy rekord! 🏆");
-  await expect(dialog).toContainText("Nagroda: kózki na półkach (1), +4 liści, +1 ⭐");
+  await expect(dialog).toContainText("Wynik: 45 pkt — nowy rekord!");
+  await expect(dialog).toContainText("Nagroda: kózki na półkach (1), +4 liści, +1 gwiazdka");
   await dialog.getByRole("button", { name: "Wracam do szklarni" }).click();
   await expect(page.locator("[data-lacz]")).not.toHaveClass(/is-pool/);
   const after = await game(page, "state");
@@ -535,7 +544,7 @@ test("Łącz i Hoduj: pakiet startowy z dawnej Szklarni (stan v1), zapis w polu 
   // 2 gwiazdki i Kózka Dżoker za hybrydę.
   await expect(
     page.getByText(
-      "Pakiet startowy z dawnej Szklarni: +200 liści, +2 ⭐, Kózka Dżoker. Odnowione pomieszczenia: Doniczarnia, Sala Upraw.",
+      "Pakiet startowy z dawnej Szklarni: +200 liści, +2 gwiazdki, Kózka Dżoker. Odnowione pomieszczenia: Doniczarnia, Sala Upraw.",
     ),
   ).toBeVisible();
   await expect(page.locator("[data-leaves]")).toHaveText("200");
@@ -642,7 +651,7 @@ test.describe("Łącz i Hoduj — najmniejszy telefon (320 × 568)", () => {
       "Kózka Dżoker: przeciągnij ją na roślinę (albo roślinę na nią) — roślina urośnie",
       "Płomykówka Pola prosi: Alopaproć Wachlarzowa, nie Monpilea Przytulna",
       "Kózka Zjadaczka czeka — w jej rzędzie i kolumnie nie ma karteczek",
-      "Skrzynia otwarta! W środku Kózka Sprężynka. +5 liści, +1 ⭐",
+      "Skrzynia otwarta! W środku Kózka Sprężynka. +5 liści, +1 gwiazdka",
     ]) {
       const result = await setHint(text);
       expect(result.clipped, text).toBe(false);
