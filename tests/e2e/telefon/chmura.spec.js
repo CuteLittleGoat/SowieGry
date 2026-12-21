@@ -46,7 +46,11 @@ test.describe("ekran „Hasło sowy”", () => {
     // 6.12 I2: napis bez emoji, na końcu rysowana Sówka (SVG); nad hasłem też rysowana Sówka, w oczku — oczko.
     await expect(gate.getByRole("alert")).toHaveText("Hu-hu? To nie to hasło");
     await expect(gate.locator(".sowie-gate-error svg.sowie-gate-mini-owl")).toHaveCount(1);
-    await expect(gate.locator(".sowie-gate-owl svg.sowie-gate-owl-svg")).toBeVisible();
+    // Duża Sówka jest zawsze w ekranie, ale przy niskim ekranie (poziomo, ≤ 460 px wysokości) cute-ui.css ją chowa.
+    const bigOwl = gate.locator(".sowie-gate-owl svg.sowie-gate-owl-svg");
+    await expect(bigOwl).toHaveCount(1);
+    if (viewport.height > 460) await expect(bigOwl).toBeVisible();
+    else await expect(bigOwl).toBeHidden();
     await expect(gate).toBeVisible();
 
     // Oczko po klasie, nie po nazwie: po stuknięciu przycisk nazywa się „Ukryj hasło”.
