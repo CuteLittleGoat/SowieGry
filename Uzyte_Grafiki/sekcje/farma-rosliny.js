@@ -111,6 +111,13 @@ const LOOK_TEXT = {
     "Wygięty pień w słoje i pióropusz zielonych liści; od etapu 3 pod liśćmi wiszą brązowe kokosy (2, gotowa — 3).",
   krysztalowyKwiat:
     "Łodyżka z dwoma miętowymi listkami; na etapie 2 pąk-kryształek, potem kwiat z pięciu przezroczystych płatków-kryształków (błękitny, różowy, liliowy, miętowy, żółty) z różowym klejnotem w środku; gotowy — z iskierką.",
+  // Kozi tulipan (M3): od 2026-12-21 z kozimi różkami w ostatniej fazie i w plonie (uwaga właściciela).
+  koziTulipan:
+    "Etap 3 — trzy zielone pąki z białymi bródkami (kózki śpią); etap 4 — trzy różowe kielichy z buzią kózki, zza płatków wystają dwa kozie różki, pod kwiatem biała bródka.",
+};
+// Wygląd plonu, gdy różni się od rośliny na grządce (Kozi tulipan — różki od 2026-12-21, uwaga właściciela).
+const CROP_LOOK = {
+  koziTulipan: "Bukiet dwóch różowych kozich tulipanów z buzią kózki, kozimi różkami zza płatków i białą bródką.",
 };
 // Nasiona niezwykłe na kramach wędrowców (Sowa-podróżniczka Aurora — `magic` w data/visitors.js, etap R6).
 const ON_KRAM = new Set(Object.values(STALLS).flatMap((stall) => stall.magic || []));
@@ -185,7 +192,7 @@ function plantItems(plant, where) {
     list.push(
       icon(
         crop,
-        `Ikona plonu: ${plant.name}${plant.place === "dom" ? " (kwiat)" : ""}.${surprise(plant)}`,
+        `Ikona plonu: ${plant.name}${plant.place === "dom" ? " (kwiat)" : ""}.${CROP_LOOK[plant.id] ? ` ${CROP_LOOK[plant.id]}` : ""}${surprise(plant)}`,
         cropWhen(plant),
       ),
     );
