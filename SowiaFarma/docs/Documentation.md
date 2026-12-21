@@ -10158,6 +10158,18 @@ a zdjęty wiosną kapturek po prostu znika (bez resztki w kompostowniku).
   1 roślina nie przetrwa (Pomidor)”), rano „Mróz w nocy: zmarzła 1 roślina (Pomidor).”, zapis `frost` i `cover`
   w dokumencie gry.
 
+### 9zzq.8. Atlas grafik etapów M1–M2 (osobny commit — `Uzyte_Grafiki/`)
+
+Razem w atlasie 2081 grafik (5 nowych):
+
+- Dział **`farma-elementy`** (`Uzyte_Grafiki/sekcje/farma-elementy.js`), grupa „Kafelki uprawy”: Słomiany kapturek na
+  grządce 11108 i w śniegu 11109 — `covered(context, w, h, snow)`: `onGrass` (nowy argument `season`: jesień albo
+  zima) z grządką `drawAreaTile` i `crops.drawCover(context, 0, 0, 168, snow)`, potem z powrotem wygląd lata.
+- Dział **`farma-ikony`** (`Uzyte_Grafiki/sekcje/farma-ikony.js`): ikona przedmiotu `okrycie:kapturek` w grupie
+  „Rzeczy specjalne” 11627 (`items.canvasFor`), ikonki karty „Poranek” `mroz` (`frozenIcon`) 11628 i `kapturek`
+  (`coverIcon`) 11629; śnieżynka „Nowa pora roku: zima” ma w „Kiedy” dopisek o przypomnieniach o mrozie i o małej
+  śnieżynce przy nasionach roślin zimujących (bez nowej karty — ten sam rysunek).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;

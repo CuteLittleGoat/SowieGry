@@ -27,8 +27,8 @@ const TALL = [130, 160];
  * Jedna rzecz na trawie: `draw()` w jednostkach kafelka (0, 0 — lewy górny róg kafelka), kafelek na dole okienka.
  * Wygląd lata (rysunki podłoża zależą od pory roku ustawionej ostatnio — tu zawsze ta sama).
  */
-function onGrass(context, w, h, draw, unit = 84) {
-  setSeasonLook("lato");
+function onGrass(context, w, h, draw, unit = 84, season = "lato") {
+  setSeasonLook(season);
   fill(context, w, h, COLORS.grass);
   inTiles(context, (w - unit) / 2, h - unit - 8, unit, draw);
 }
@@ -140,6 +140,22 @@ function badge(context, w, h, ready) {
     const state = farmState({}, (s) => (s.day = ready ? DAY.lato : DAY.zima));
     drawPlantBadges(context, state, "pole", { t: "grzadka", plant: "truskawka", age: 9 }, 0, 0, 0, ready);
   });
+}
+
+// Mrozy (Analiza 14): Słomiany kapturek na grządce (roślina pod nim schowana) — jesienią na trawie, zimą w śniegu.
+function covered(context, w, h, snow) {
+  onGrass(
+    context,
+    w,
+    h,
+    () => {
+      drawAreaTile(context, 0, 0, { t: "grzadka" });
+      crops.drawCover(context, 0, 0, 168, snow);
+    },
+    84,
+    snow ? "zima" : "jesien",
+  );
+  setSeasonLook("lato");
 }
 
 // ---------- Szkodniki ----------
@@ -467,6 +483,24 @@ export const SECTION = {
           "Gdy roślina na polu albo w ogrodzie jest poza swoją porą roku — nie rośnie.",
           FARMA,
           (context, w, h) => badge(context, w, h, false),
+          { size: TALL },
+        ),
+        item(
+          "farma:kapturek",
+          "Słomiany kapturek na grządce",
+          "Złoty dzwonek ze słomy z przewiązkami, supełkiem i pęczkiem słomy — roślina pod nim jest schowana.",
+          "Na polu albo w ogrodzie po założeniu kapturka na roślinę (przed mrozem, jesienią); spada 1. dnia wiosny.",
+          FARMA,
+          (context, w, h) => covered(context, w, h, false),
+          { size: TALL },
+        ),
+        item(
+          "farma:kapturek-snieg",
+          "Słomiany kapturek w śniegu",
+          "Ten sam kapturek z białą czapką śniegu na czubku i zaspami przy ziemi.",
+          "Zimą — roślina przesypia pod nim mróz.",
+          FARMA,
+          (context, w, h) => covered(context, w, h, true),
           { size: TALL },
         ),
         item(

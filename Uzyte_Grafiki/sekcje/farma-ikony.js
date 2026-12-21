@@ -11,8 +11,10 @@ import {
   boarIcon,
   classIcon,
   compostIcon,
+  coverIcon,
   crateIcon,
   forestIcon,
+  frozenIcon,
   gemIcon,
   goatIcon,
   greenhouseIcon,
@@ -105,9 +107,27 @@ const MORNING_SVG = [
     `pora-${id}`,
     `Nowa pora roku: ${word}`,
     what,
-    `${MORNING}, gdy zaczyna się ${{ wiosna: "wiosna", lato: "lato", jesien: "jesień", zima: "zima" }[id]}.`,
+    `${MORNING}, gdy zaczyna się ${{ wiosna: "wiosna", lato: "lato", jesien: "jesień", zima: "zima" }[id]}.${
+      id === "zima"
+        ? " Od mrozów (Analiza 14) także przy przypomnieniach o mrozie (od 26. dnia jesieni i 1. dnia zimy), a mała — przy nazwie nasion roślin, które przetrwają zimę na polu i w ogrodzie (Kozi Sklepik, plecak)."
+        : ""
+    }`,
     seasonIcon(id),
   ]),
+  [
+    "mroz",
+    "Mróz w nocy",
+    "Zmarznięta roślinka: opadnięte błękitne listki w szronie na kopczyku ziemi, obok biała śnieżynka.",
+    `${MORNING}: rano po mroźnej nocy — co zmarzło na polu i w ogrodzie.`,
+    frozenIcon(),
+  ],
+  [
+    "kapturek",
+    "Słomiany kapturek",
+    "Złoty dzwonek ze słomy z dwiema przewiązkami i supełkiem na czubku, z cieniem.",
+    `${MORNING}: 1. dnia wiosny — Słomiane kapturki spadły z roślin, które przespały pod nimi zimę.`,
+    coverIcon(),
+  ],
   [
     "golab",
     "Gołąb",
@@ -468,6 +488,13 @@ export const SECTION = {
           "Ciemna, grudkowata trufla.",
           "Zostaje po przepędzeniu dzików; drogo się sprzedaje.",
           () => items.canvasFor("trufla", PX),
+        ),
+        icon(
+          "okrycie:kapturek",
+          "Słomiany kapturek",
+          "Złoty dzwonek ze słomy z pionowymi źdźbłami, dwiema przewiązkami, supełkiem i pęczkiem słomy na czubku.",
+          "W plecaku (grupa „Na mróz”) i na pasku: 2 w liście Wujka Romana „Idą mrozy” (24. dzień jesieni), potem w Kozim Sklepiku jesienią i zimą (15 Dziupaków). Zakłada się na roślinę przed mrozem.",
+          () => items.canvasFor("okrycie:kapturek", PX),
         ),
         icon(
           "miod",
