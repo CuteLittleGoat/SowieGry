@@ -147,6 +147,24 @@ const WORLD_NAMES = {
     "W prawym górnym rogu wersji demo po wyciszeniu muzyki menu (dawniej emoji przekreślonego głośnika).",
     ["wersja demo"],
   ],
+  sowka: [
+    "Sówka — ekran hasła i wczytywania",
+    "Główka Sówki z przodu (ta sama co Sówka w Sowim Butiku): brązowa, z uszkami, dużymi oczami, pomarańczowym dziobkiem, różowymi policzkami i białym błyskiem.",
+    "Nad polem hasła na ekranie „Hasło sowy”, na sówce „Wczytuję postęp…”, a mała — na końcu komunikatu „Hu-hu? To nie to hasło” i tytułu okna „Nowszy postęp” (dawniej emoji sowy).",
+    ["wszystkie gry", "menu"],
+  ],
+  oko: [
+    "Oczko — pokaż hasło",
+    "Białe oko z niebieską tęczówką, ciemną źrenicą, białym błyskiem i trzema rzęsami u góry.",
+    "Na przycisku „Pokaż hasło” obok pola hasła, gdy hasło jest ukryte (dawniej emoji oka).",
+    ["wszystkie gry", "menu"],
+  ],
+  "oko-zamkniete": [
+    "Oczko zamknięte — ukryj hasło",
+    "Zamknięte oko: lawendowa kopułka powieki z białym błyskiem i trzema rzęsami w dół.",
+    "Na żółtym przycisku „Ukryj hasło” obok pola hasła, gdy wpisane hasło jest widoczne.",
+    ["wszystkie gry", "menu"],
+  ],
 };
 
 // Opisy rysowanych ikonek osiągnięć (shared/meta/achievement-icons.js).
@@ -505,13 +523,9 @@ export const SECTION = {
     {
       title: "Ikonki Sowiego Świata (zamiast emoji)",
       note: "Rysowane ikonki z shared/ui/world-icons.js (zadanie 6.12, od 2026-12-21) — w miejscach, gdzie dawniej było emoji.",
-      items: WORLD_ICON_IDS.map((id) => {
-        const [name, what, where, games] = WORLD_NAMES[id] || [
-          id,
-          "Ikonka Sowiego Świata.",
-          "W grach i w menu.",
-          ["menu"],
-        ];
+      // Tylko ikonki z opisem w WORLD_NAMES — nowa ikonka trafia tu razem z numerem ID w osobnym, ostatnim commicie.
+      items: WORLD_ICON_IDS.filter((id) => WORLD_NAMES[id]).map((id) => {
+        const [name, what, where, games] = WORLD_NAMES[id];
         return item(`dziupla:swiat:${id}`, name, what, where, games, svg(worldIcon(id)), { size: [120, 120] });
       }),
     },

@@ -2572,7 +2572,10 @@ w `farma-rosliny.js`); 2123 — po rysowanych ikonkach zamiast emoji (zadanie 6.
 `dziupla` nowa grupa „Ikonki Sowiego Świata (zamiast emoji)” z `shared/ui/world-icons.js` (`WORLD_NAMES`: nazwa, co
 przedstawia, kiedy się wyświetla, gry — głośnik i głośnik wyciszony 2193–2194) i ikonki 22 dawnych osiągnięć
 Akademii 2195–2216 (opisy w `ACHIEVEMENT_WHAT`, gry w `ACHIEVEMENT_GAMES` — bez wpisu „Sowia Akademia” i „Sowia
-Farma”); piórko Butiku ma dopisek `UI_WHERE` (także przy liczniku piórek Dziupli):
+Farma”); piórko Butiku ma dopisek `UI_WHERE` (także przy liczniku piórek Dziupli); 2126 — po ekranie „Hasło sowy”
+(zadanie 6.12, część I2, 2026-12-21): w grupie „Ikonki Sowiego Świata (zamiast emoji)” Sówka 2217, oczko 2218
+i oczko zamknięte 2219 (od tej części grupa pokazuje tylko ikonki z opisem w `WORLD_NAMES` — jak osiągnięcia,
+nowa ikonka trafia do atlasu w osobnym, ostatnim commicie):
 
 | `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------- | ------------------------------------ | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

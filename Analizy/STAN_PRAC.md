@@ -105,7 +105,9 @@ postęp” kończą się małą rysowaną Sówką. Przycisk „Pokaż hasło” 
 oczko się zamyka (lawendowa powieka z rzęsami, przycisk „Ukryj hasło”). Rysunki są w `shared/ui/world-icons.js`, a ekran
 hasła ma ich kopie, bo ładuje się jako zwykły skrypt przed modułami (test pilnuje, żeby kopie były takie same). Zapis
 gracza bez zmian. Testy: `tests/unit/ikonki-swiata.test.mjs` (kopie rysunków, ekran hasła bez emoji) i test ekranu hasła
-na telefonie (`chmura.spec.js`: napis bez emoji, Sówki, oczko otwarte i zamknięte).
+na telefonie (`chmura.spec.js`: napis bez emoji, Sówki, oczko otwarte i zamknięte). W atlasie (osobny commit): Sówka
+2217, oczko 2218 i oczko zamknięte 2219 w grupie „Ikonki Sowiego Świata (zamiast emoji)”. Atlas ma teraz
+**2126 grafik**.
 
 **2026-12-21 — Kozi Tulipan z kozimi różkami (Twoja uwaga).** „Do Koziego Tulipana dorysuj kozie rogi w ostatniej
 fazie rozwoju” i „W plonie koziego tulipana też mają być kozie rogi” — zrobione: zza płatków dojrzałego kwiatu i
