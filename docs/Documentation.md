@@ -661,7 +661,24 @@ ma własnego opisu — obok stoi napis albo opis ma przycisk. Ikonki:
   −40°) i dwie fale `rod`: `M28.6 14.6 Q31.8 20 28.6 25.4` `#bfe9ff` oraz `M32.6 10.2 Q38.4 20 32.6 29.8` `#4d9de0`
   (2,4) — przycisk muzyki dema, muzyka włączona;
 - `glosnik-cichy` — ten sam głośnik i różowy krzyżyk `rod("M28.6 15.4 L36.4 24.6 M36.4 15.4 L28.6 24.6", "#ff6f91")` —
-  muzyka wyłączona.
+  muzyka wyłączona;
+- `sowka` (od części I2) — główka Sówki z przodu, ta sama co `owlHead` Sowiego Butiku: rysunek w siatce 44 × 44
+  w `<g transform="scale(.909)">`, kolory `OWL_PALETTE` z `shared/world/species.js`. Uszka
+  `M9 15 L6 4 Q12 6 16 11 Z M35 15 L38 4 Q32 6 28 11 Z` `#8a5a3b` (obrys 2,4); głowa — koło 22;24 r 17 `#b07a52`
+  (obrys 2,8); brzuszek — elipsa 22;35 9 × 5,5 `#f3e3c8`; tarcza twarzy `#e2b98f`
+  `M22 17 C17 12 9 13 9 21 C9 28 17 30 22 26 C27 30 35 28 35 21 C35 13 27 12 22 17 Z`; oczy — białe koła 16;21
+  i 28;21 r 3,6 (obrys 1,6) i źrenice 16,6;21,4 i 28,6;21,4 r 1,7; dziobek `M20 26 L24 26 L22 30 Z` `#f59e3b`
+  (obrys 1,3); policzki 12,5;27 i 31,5;27 r 2,2 `#ff9fb2` (krycie 0,7); poza grupą błysk (14,2;9,6 2,6 × 1,2, −30°) —
+  ekran „Hasło sowy”, sówka „Wczytuję postęp…”, okno „Nowszy postęp”;
+- `oko` (I2) — oczko otwarte: rzęsy `M12.4 12 L10.6 8.2 M20 10 V5.8 M27.6 12 L29.4 8.2` (kontur, 2,2), białe oko
+  `M3.4 21 Q20 6 36.6 21 Q20 34 3.4 21 Z` (obrys 2,2), tęczówka 20;20,6 r 7 `#4d9de0` (obrys 2), źrenica r 3,2
+  w kolorze konturu, błysk (17,4;17,8 1,9 × 1,3, −30°) — przycisk „Pokaż hasło”;
+- `oko-zamkniete` (I2) — oczko zamknięte: rzęsy w dół `M11.7 24 L9.6 28.2 M20 25 V29.8 M28.3 24 L30.4 28.2` (2,2),
+  lawendowa kopułka powieki `M3.4 21 Q20 3.6 36.6 21 Q20 29 3.4 21 Z` `#c9a7f0` (obrys 2,2), błysk (13,6;14,2 3 × 1,3,
+  −32°) — przycisk „Ukryj hasło” (hasło widać).
+
+Sówka i oczka mają **kopie** w `shared/password-gate.js` (`GATE_ICONS` — klasyczny skrypt ekranu hasła nie importuje
+modułów); test `ikonki-swiata.test.mjs` porównuje je z rysunkami tego modułu.
 
 W `ui.css`: `.sowie-world-icon` — `display: inline-block`, 1,25 em × 1,25 em, `flex: none`, `vertical-align: -0.28em`;
 `.sowie-world-icon.is-inline` (w wierszu tekstu) — 1,1 em × 1,1 em, `vertical-align: -0.2em`. Moduł jest w `SHELL`
@@ -1602,7 +1619,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `chmura.spec.js` (Analiza 3, zadanie 1.9):
 
-- ekran „Hasło sowy”: atrybuty pola (`autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint`), czcionka ≥ 16 px, przycisk „Wejdź” ≥ 48 px, w całości na ekranie i w dolnej połowie, pole, oczko i przycisk w całości w szerokości ekranu, brak przewijania w bok i powiększenia po dotknięciu pola, błąd dla „hu hu”, oczko, wejście przez „ Huhu ” + Enter, w `localStorage` tylko `sowiegry:urzadzenie`, po przeładowaniu brak ekranu hasła;
+- ekran „Hasło sowy”: atrybuty pola (`autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint`), czcionka ≥ 16 px, przycisk „Wejdź” ≥ 48 px, w całości na ekranie i w dolnej połowie, pole, oczko i przycisk w całości w szerokości ekranu, brak przewijania w bok i powiększenia po dotknięciu pola, błąd dla „hu hu” (od 6.12 I2 napis „Hu-hu? To nie to hasło” bez emoji, w nim mała rysowana Sówka `svg.sowie-gate-mini-owl`, nad hasłem rysowana Sówka `svg.sowie-gate-owl-svg`), oczko (bez tekstu; najpierw białe oko — druga ścieżka `fill="#fff"`, po stuknięciu przycisk „Ukryj hasło” z `aria-pressed="true"` i lawendową powieką `#c9a7f0`), wejście przez „ Huhu ” + Enter, w `localStorage` tylko `sowiegry:urzadzenie`, po przeładowaniu brak ekranu hasła;
 - pisanie hasła (ze spacjami) na stronie Sowiej Ucieczki nie uruchamia gry (ekran hasła przykrywa przycisk Start, ekran tytułowy zostaje); po wejściu stuknięcie w „Start” zaczyna bieg;
 - emulator: pierwsze połączenie tworzy `sowiegry/meta` (schemaVersion 1, 7 gier — od M5 z `trojki`, od F9b z `farma`; istniejącego dokumentu meta SowieCloud nie nadpisuje, `createdAt`) i `sowiegry/profil`; status `online`;
 - emulator: koniec lotu w Sowie w Chmurach (`SowieCloud.submitRun("jumper", …)`, jak w grze) zapisuje rekord (`records.jumper.arcade`, `runs`, `top10`, historia), a **drugi kontekst przeglądarki (drugie urządzenie)** widzi ten rekord w `SowieCloud.records` i na ekranie tytułowym gry („Rekord (Arcade): …”);
@@ -1701,14 +1718,20 @@ Fizyka, kamera i czas reakcji ≥ 1,1 s, przeszkody, 37 wzorów (każdy do przej
 
 - strażnik: w plikach z listy `CLEAN_FILES` (część I1: `shared/meta/academy.js`, `achievement-icons.js`,
   `shared/menu/games.js`, `demo.js`, `shared/dziupla/bank.js`, `main.js`, `shared/ui/pause-menu.js`,
-  `shared/engine/shell.js`, `shared/ui/world-icons.js`, `index.html`, `demo.html`, `menu.html`) żaden wiersz poza
-  komentarzami (`//`, `*`, `/*`, `<!--`) nie ma znaku `\p{Extended_Pictographic}`; lista rośnie z każdą częścią zadania;
+  `shared/engine/shell.js`, `shared/ui/world-icons.js`, `index.html`, `demo.html`, `menu.html`; część I2:
+  `shared/password-gate.js`, `shared/cute-ui.css`) żaden wiersz poza komentarzami (`//`, `*`, `/*`, `<!--`) nie ma
+  znaku `\p{Extended_Pictographic}`; lista rośnie z każdą częścią zadania;
 - każde z 37 osiągnięć ma rysunek: `ACHIEVEMENTS.length` = `ACHIEVEMENT_ICON_IDS.length`, `icon` to
   `ACHIEVEMENT_ICONS[id]` — `<svg class="menu-achievement-icon" viewBox="0 0 32 32" aria-hidden="true"` z konturem
   `#3b2f4a`, bez emoji;
 - `worldIcon`: każda ikonka z `WORLD_ICON_IDS` (co najmniej `glosnik` i `glosnik-cichy`) to
   `<svg class="sowie-world-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"` z konturem `#3b2f4a` i białym
-  błyskiem `fill="#fff"`, z `inline` — klasa `sowie-world-icon is-inline`; nieznana nazwa → `""`.
+  błyskiem `fill="#fff"`, z `inline` — klasa `sowie-world-icon is-inline`; nieznana nazwa → `""`;
+- I2: obiekt `GATE_ICONS` z `shared/password-gate.js` (wycięty z tekstu pliku i odczytany jako wyrażenie) ma klucze
+  `sowka`, `oko`, `oko-zamkniete`, a każda kopia równa się rysunkowi `worldIcon(nazwa)` bez opakowania `<svg>` i bez
+  odstępów między znacznikami; w pliku są napisy „Hu-hu? To nie to hasło” i „Nowszy postęp” z `${miniOwl}`, dwie
+  duże Sówki `gateIcon("sowka", "sowie-gate-owl-svg")`, oczko `eyeIcon(false)` w przycisku i podmiana
+  `eye.innerHTML = eyeIcon(show)`.
 
 Test e2e dema (`tests/e2e/telefon/demo.spec.js`): po wyciszeniu muzyki w przycisku `[data-demo-sound]` jest jedna ikonka
 `svg.sowie-world-icon` i żadnego tekstu (nie emoji).
@@ -2316,7 +2339,7 @@ Interfejs SowieCloud; logika hasła jest w `sowie-cloud.js`. Wymaga `window.Sowi
 - `"haslo"` → ekran hasła; inny status → ukrycie ekranu;
 - `"laczenie"` przed `ready` → po 200 ms sówka ładowania (przy szybkim starcie z cache się nie pokazuje);
 - po `ready` z `offlineReason()` → pasek „Tryb offline — postęp z tej sesji nie zostanie zapisany.”;
-- `onConflict` → okno „Nowszy postęp 🦉 — Na innym urządzeniu zapisano nowszy postęp — wczytać?” z przyciskami „Wczytaj” (fokus) i „Zostań przy tym”.
+- `onConflict` → okno „Nowszy postęp” (od 6.12 I2 na końcu tytułu mała rysowana Sówka zamiast 🦉) — „Na innym urządzeniu zapisano nowszy postęp — wczytać?” z przyciskami „Wczytaj” (fokus) i „Zostań przy tym”.
 
 Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku, kliknięć, kółka i menu kontekstowego (`stopPropagation`), więc gra pod spodem (np. p5.js nasłuchujący na `window`) ich nie dostaje, a wpisywanie spacji czy Enter w polu hasła nie uruchamia gry.
 
@@ -2324,7 +2347,7 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
 
 ```html
 <div class="sowie-gate-hero">
-  <div class="sowie-gate-owl" aria-hidden="true">🦉</div>
+  <div class="sowie-gate-owl" aria-hidden="true">${gateIcon("sowka", "sowie-gate-owl-svg")}</div>
   <h1 id="sowieGateTitle">Hasło sowy</h1>
   <p>Wpisz hasło, żeby wejść do SowieGry. Na tym urządzeniu wystarczy zrobić to raz.</p>
 </div>
@@ -2342,15 +2365,23 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
       enterkeyhint="go"
       inputmode="text"
     />
-    <button type="button" class="sowie-gate-eye" aria-label="Pokaż hasło" aria-pressed="false">👁</button>
+    <button type="button" class="sowie-gate-eye" aria-label="Pokaż hasło" aria-pressed="false">${eyeIcon(false)}</button>
   </div>
-  <p class="sowie-gate-error" role="alert" hidden>Hu-hu? To nie to hasło 🦉</p>
+  <p class="sowie-gate-error" role="alert" hidden>Hu-hu? To nie to hasło${miniOwl}</p>
   <button type="submit" class="sowie-gate-submit">Wejdź</button>
 </form>
 ```
 
 - zatwierdzenie (przycisk „Wejdź” albo Enter/„Idź” na klawiaturze): `SowieCloud.unlock(wartość)`; sukces → ekran znika; błąd → komunikat, animacja potrząśnięcia pola (`is-wrong`), zaznaczenie wpisanego tekstu; bez blokady prób. Wpisywanie chowa komunikat;
-- oczko przełącza `type="password"`/`"text"`, `aria-pressed` i etykietę „Pokaż hasło”/„Ukryj hasło”;
+- oczko przełącza `type="password"`/`"text"`, `aria-pressed`, etykietę „Pokaż hasło”/„Ukryj hasło” i rysunek
+  (`eye.innerHTML = eyeIcon(show)`: oczko otwarte, gdy hasło ukryte; zamknięte, gdy hasło widać);
+- **rysowane ikonki** (od 6.12 I2, 2026-12-21 — zamiast emoji 🦉 i 👁): `GATE_ICONS` (zamrożony obiekt) — kopie
+  rysunków `sowka`, `oko`, `oko-zamkniete` z `shared/ui/world-icons.js` (opisane tam; klasyczny skrypt nie importuje
+  modułów, zgodność sprawdza `tests/unit/ikonki-swiata.test.mjs`); `gateIcon(nazwa, klasa)` → `<svg>` z atrybutami
+  `class`, `viewBox="0 0 40 40"`, `aria-hidden="true"`, `focusable="false"`, `stroke-linejoin="round"`,
+  `stroke-linecap="round"`; `miniOwl` = `gateIcon("sowka", "sowie-gate-mini-owl")` (na końcu napisu o złym haśle
+  i tytułu „Nowszy postęp”), `eyeIcon(widać)` = `gateIcon(widać ? "oko-zamkniete" : "oko", "sowie-gate-eye-svg")`;
+  duża Sówka nad hasłem i przy wczytywaniu — `gateIcon("sowka", "sowie-gate-owl-svg")`;
 - fokus zostaje w oknie (Tab krąży: pole → oczko → „Wejdź”; `focusin` poza oknem wraca do pola); przy otwarciu fokus w polu (`preventScroll`);
 - klawiatura telefonu: `visualViewport` (`resize`, `scroll`) ustawia zmienne CSS `--sowie-gate-height` (wysokość widocznej części) i `--sowie-gate-top` (przesunięcie) — ekran kurczy się nad klawiaturą, a formularz zostaje przy dolnej krawędzi, widoczny;
 - `html.sowie-gate-open` blokuje przewijanie strony pod spodem.
@@ -2358,12 +2389,12 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
 **Style** (`shared/cute-ui.css`, sekcje „SowieCloud”), zaprojektowane pod telefon w pionie od 320 px:
 
 - `.sowie-gate`: `position: fixed`, `z-index: 20000` (ponad dokiem gier `9000` i modalami `12000`), `top: var(--sowie-gate-top, 0)`, `height: var(--sowie-gate-height, 100dvh)` (zapasowo `100vh`), kolumna flex `space-between`, odstęp 16 px, marginesy wewnętrzne z bezpiecznymi obszarami (`max(20px, env(safe-area-inset-top))`, boki `max(16px, …)`), tło `linear-gradient(180deg, #bfe9ff, #fff6e3)`, czcionka `500 16px/1.4 system-ui`, `touch-action: manipulation` (bez powiększania podwójnym tapnięciem);
-- `.sowie-gate-hero`: środek ekranu, może się kurczyć (`min-height: 0`); sowa `clamp(56px, 18vw, 96px)` z animacją `sowieGateBob` (2,4 s, ±6 px); nagłówek `clamp(26px, 8vw, 34px)`; przy wysokości ≤ 460 px (otwarta klawiatura) sowa i opis są ukrywane;
+- `.sowie-gate-hero`: środek ekranu, może się kurczyć (`min-height: 0`); sowa — pole `clamp(56px, 18vw, 96px)` × tyle samo (`line-height: 0`), w nim `.sowie-gate-owl-svg` (blok 100% × 100%), z animacją `sowieGateBob` (2,4 s, ±6 px); nagłówek `clamp(26px, 8vw, 34px)`; przy wysokości ≤ 460 px (otwarta klawiatura) sowa i opis są ukrywane;
 - `.sowie-gate-form`: przy dolnej krawędzi (strefa kciuka), szerokość do 420 px, siatka z jedną kolumną `minmax(0, 1fr)` (bez tego kolumna rośnie do minimalnej szerokości pola i na 320 px wychodzi poza ekran); pole hasła `flex: 1 1 0%; width: 0; min-width: 0`;
 - pole: wysokość min. 52 px, ramka 2 px `rgba(59,47,74,.25)`, zaokrąglenie 16 px, **czcionka 18 px** (≥ 16 px — iOS nie powiększa strony przy dotknięciu pola);
-- oczko 52 × 52 px (żółte `--sowie-yellow`, gdy hasło widoczne); „Wejdź” na całą szerokość, min. 52 px wysokości, żółte, cień `0 10px 24px`; fokus: obrys 3 px `#4d8fd6`;
+- oczko 52 × 52 px, `padding: 0`, rysunek `.sowie-gate-eye-svg` 30 × 30 px na środku (`margin: auto`), żółte tło `--sowie-yellow`, gdy hasło widoczne; mała Sówka `.sowie-gate-mini-owl` — `inline-block` 1,3 em × 1,3 em, odstęp z lewej 0,3 em, `vertical-align: -0.3em`; „Wejdź” na całą szerokość, min. 52 px wysokości, żółte, cień `0 10px 24px`; fokus: obrys 3 px `#4d8fd6`;
 - komunikat błędu: tło `rgba(255,95,130,.16)`, kolor `#8f1d33`, pogrubiony, wyśrodkowany; animacja `sowieGateShake` 320 ms;
-- `.sowie-cloud-loading`: `z-index: 19900`, cały ekran, tło `rgba(255,246,227,.86)` z rozmyciem 6 px, sowa 64 px z animacją 1,2 s i tekst „Wczytuję postęp…” (`role="status"`);
+- `.sowie-cloud-loading`: `z-index: 19900`, cały ekran, tło `rgba(255,246,227,.86)` z rozmyciem 6 px, rysowana sowa 64 × 64 px (`line-height: 0`, `.sowie-gate-owl-svg`) z animacją 1,2 s i tekst „Wczytuję postęp…” (`role="status"`);
 - `.sowie-cloud-offline`: `z-index: 19800`, u góry z bezpiecznym obszarem, szerokość `min(92vw, 420px)`, żółte tło, 14 px, `pointer-events: none`;
 - `.sowie-cloud-dialog`: `z-index: 19950`, karta przy dolnej krawędzi (strefa kciuka), przyciski min. 52 px;
 - przy `prefers-reduced-motion: reduce` animacje sowy i potrząśnięcia są wyłączone.
@@ -2546,7 +2577,7 @@ Farma”); piórko Butiku ma dopisek `UI_WHERE` (także przy liczniku piórek Dz
 | `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------- | ------------------------------------ | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `postacie`       | Sówka i postacie                     | 1000–1999   | `wspolne.js`        | pozy Sówki, gatunki sów (bez zwykłej Sówki — to ID 1000 „Sówka stoi”), garderoba, kózki, humbak, Pracu, Amic, liście i serduszka                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `dziupla`        | Dziupla, menu i Butik                | 2000–2999   | `dziupla.js`        | ikona aplikacji, pokój Dziupli, półka, karty gier, Wypluffki, Sowi Butik (rzeczy, ikonki), skórki (od 2026-12-13 przez `skinTransform` — Duszek w prześcieradle — i kafelek `ghostSwatch`), ikonki interfejsu gier (`shared/ui/icons.js`), od P6 rysowane ikonki osiągnięć (`shared/meta/achievement-icons.js`), od zadania 6.12 ikonki Sowiego Świata zamiast emoji (`shared/ui/world-icons.js`)                                                                                                                                                                                                                                                                                                                    |
+| `dziupla`        | Dziupla, menu i Butik                | 2000–2999   | `dziupla.js`        | ikona aplikacji, pokój Dziupli, półka, karty gier, Wypluffki, Sowi Butik (rzeczy, ikonki), skórki (od 2026-12-13 przez `skinTransform` — Duszek w prześcieradle — i kafelek `ghostSwatch`), ikonki interfejsu gier (`shared/ui/icons.js`), od P6 rysowane ikonki osiągnięć (`shared/meta/achievement-icons.js`), od zadania 6.12 ikonki Sowiego Świata zamiast emoji (`shared/ui/world-icons.js`)                                                                                                                                                                                                                                  |
 | `ucieczka`       | Sowia Ucieczka                       | 3000–3999   | `ucieczka.js`       | krainy (tła biegu), chmura Pracu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `tory`           | Sowie Tory                           | 4000–4999   | `tory.js`           | plansze i finał, przeszkody, nad drogą, ozdoby, dziki, ogród finału                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `chmury`         | Sowa w Chmurach                      | 5000–5999   | `chmury.js`         | krainy, bonusy, platformy, przeszkody i znaki                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

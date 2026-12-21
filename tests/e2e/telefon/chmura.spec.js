@@ -43,11 +43,21 @@ test.describe("ekran „Hasło sowy”", () => {
     expect(await page.evaluate(() => window.visualViewport?.scale ?? 1)).toBe(1);
     await input.fill("hu hu");
     await submit.tap();
-    await expect(gate.getByRole("alert")).toHaveText("Hu-hu? To nie to hasło 🦉");
+    // 6.12 I2: napis bez emoji, na końcu rysowana Sówka (SVG); nad hasłem też rysowana Sówka, w oczku — oczko.
+    await expect(gate.getByRole("alert")).toHaveText("Hu-hu? To nie to hasło");
+    await expect(gate.locator(".sowie-gate-error svg.sowie-gate-mini-owl")).toHaveCount(1);
+    await expect(gate.locator(".sowie-gate-owl svg.sowie-gate-owl-svg")).toBeVisible();
     await expect(gate).toBeVisible();
 
-    await gate.getByRole("button", { name: "Pokaż hasło" }).tap();
+    const eye = gate.getByRole("button", { name: "Pokaż hasło" });
+    await expect(eye).toHaveText("");
+    const eyeDrawing = () => eye.locator("svg.sowie-gate-eye-svg path").nth(1).getAttribute("fill");
+    expect(await eyeDrawing()).toBe("#fff");
+    await eye.tap();
     await expect(input).toHaveAttribute("type", "text");
+    // Hasło widać: przycisk „Ukryj hasło” z zamkniętym (lawendowym) oczkiem.
+    await expect(gate.getByRole("button", { name: "Ukryj hasło" })).toHaveAttribute("aria-pressed", "true");
+    expect(await eyeDrawing()).toBe("#c9a7f0");
     await input.fill(" Huhu ");
     await input.press("Enter");
     await expect(gate).toBeHidden();

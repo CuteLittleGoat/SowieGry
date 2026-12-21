@@ -5,8 +5,8 @@
 1. Otwórz stronę SowieGry (GitHub Pages) — najlepiej na telefonie, w pionie.
 2. Przy pierwszym wejściu na danym urządzeniu pojawi się ekran **„Hasło sowy”**. Wpisz `huhu` i stuknij **Wejdź** (albo „Idź”/Enter na klawiaturze).
    - wielkość liter i spacje na początku i końcu nie mają znaczenia („Huhu” też zadziała),
-   - przycisk z okiem 👁 pokazuje wpisane hasło,
-   - przy błędzie pojawi się komunikat „Hu-hu? To nie to hasło 🦉” — można próbować dowolnie wiele razy.
+   - przycisk z rysowanym oczkiem pokazuje wpisane hasło (oczko się wtedy zamyka; drugie stuknięcie znów je chowa),
+   - przy błędzie pojawi się komunikat „Hu-hu? To nie to hasło” z małą sówką — można próbować dowolnie wiele razy.
 3. Urządzenie zapamięta hasło. Kolejne wejścia prowadzą od razu do **Sowiej Dziupli** — ekranu głównego (opis niżej).
 4. Na tablicy korkowej w Dziupli stuknij **Graj** na karcie gry (przycisk **Menu** w grze wraca do Dziupli). Na ekranie gry wybierz poziom trudności.
 
