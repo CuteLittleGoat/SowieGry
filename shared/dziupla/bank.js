@@ -28,9 +28,9 @@ export function markNoticeSeen(cloud, at) {
   );
 }
 
-/** Tytuł okienka „wpłynęło…”. */
+/** Tytuł okienka „wpłynęło…” (od zadania 6.12 bez emoji 🎉 na końcu — sam napis). */
 export const noticeTitle = (notice) =>
-  `Sowi Bank: wpłynęło ${new Intl.NumberFormat("pl-PL").format(notice.kwota)} Wypluffków! 🎉`;
+  `Sowi Bank: wpłynęło ${new Intl.NumberFormat("pl-PL").format(notice.kwota)} Wypluffków!`;
 
 /** Ulotka na tablicy: { id, label, text } oferty dnia albo null. */
 export function flyerFor(offerId) {

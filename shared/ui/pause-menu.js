@@ -8,7 +8,7 @@ import { ICONS } from "./icons.js";
 import { openModal } from "./modal.js";
 
 const REASONS = {
-  tlo: "Witaj z powrotem 🦉",
+  tlo: "Witaj z powrotem!",
   fokus: "Gra czeka na Ciebie",
   obrot: "Ekran się obrócił",
   gracz: "Odpocznij chwilę",

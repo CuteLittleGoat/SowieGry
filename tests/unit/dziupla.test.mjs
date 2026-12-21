@@ -351,7 +351,7 @@ test("Sowi Bank w Dziupli (W4): „wpłynęło…” raz na doładowanie, ulotka
   assert.equal(topUpNotice(null, {}), null);
   assert.equal(topUpNotice({ ostatnieDoladowanie: { kwota: 550, at: 0 } }, {}), null, "czas jeszcze w drodze");
   assert.equal(topUpNotice(wallet, {}).kwota, 550);
-  assert.equal(noticeTitle(topUpNotice(wallet, {})), "Sowi Bank: wpłynęło 550 Wypluffków! 🎉");
+  assert.equal(noticeTitle(topUpNotice(wallet, {})), "Sowi Bank: wpłynęło 550 Wypluffków!");
   const profile = { shop: { wyglad: { skorka: "skorka:zlota" } } };
   const cloud = { updateProfile: (mutator) => mutator(profile) };
   markNoticeSeen(cloud, 2_000);

@@ -394,8 +394,8 @@ test("Szafa (D3): gatunek za piórka, skórka widoczna na Sówce, „Bez skórki
   const { page: dziupla, errors } = await openDziupla(page.context(), project);
   await page.close();
 
-  // „Sowi Bank: wpłynęło 550 Wypluffków! 🎉” z notką Koziego Admina — zapamiętane w profilu.
-  const notice = dziupla.getByRole("dialog", { name: "Sowi Bank: wpłynęło 550 Wypluffków! 🎉" });
+  // „Sowi Bank: wpłynęło 550 Wypluffków!” z notką Koziego Admina — zapamiętane w profilu (od zadania 6.12 bez 🎉).
+  const notice = dziupla.getByRole("dialog", { name: "Sowi Bank: wpłynęło 550 Wypluffków!" });
   await expect(notice).toContainText("Kozi Admin pisze: „Najgłośniejsze hu-hu w tym tygodniu!”");
   await notice.getByRole("button", { name: "Hu-hu!" }).tap();
   await expect

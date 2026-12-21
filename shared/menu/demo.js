@@ -8,6 +8,7 @@ import { createAtlas } from "../engine/sprites.js";
 import { guideFor } from "../meta/guides-data.js";
 import { renderGuide } from "../ui/guide-view.js";
 import { openModal } from "../ui/modal.js";
+import { worldIcon } from "../ui/world-icons.js";
 import { SPRITES, SVG_BASE } from "../world/catalog.js";
 import { createOwlAnimator, drawOwl } from "../world/owl.js";
 import { createArtState, drawCardArt, renderGameCards } from "./games.js";
@@ -38,9 +39,10 @@ const soundButton = document.querySelector("[data-demo-sound]");
 let audio = null;
 let musicOn = true;
 
-// Ikona i podpis przycisku muzyki menu (wł./wył.).
+// Ikona i podpis przycisku muzyki menu (wł./wył.) — rysowany głośnik z falami albo z krzyżykiem (zadanie 6.12, dawniej
+// emoji 🔊 / 🔇).
 function updateSoundButton() {
-  soundButton.textContent = musicOn ? "🔊" : "🔇";
+  soundButton.innerHTML = worldIcon(musicOn ? "glosnik" : "glosnik-cichy");
   soundButton.setAttribute("aria-pressed", String(musicOn));
   soundButton.setAttribute("aria-label", musicOn ? "Muzyka w menu: włączona" : "Muzyka w menu: wyłączona");
 }

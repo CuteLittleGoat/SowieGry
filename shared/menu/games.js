@@ -52,7 +52,18 @@ export const MENU_GAMES = Object.freeze({
 export const formatNumber = (value) => Math.floor(Number(value) || 0).toLocaleString("pl-PL");
 const DIFFICULTIES = ["chill", "arcade", "chaos"];
 
-// Rekord osobisty na karcie (z profil.records — bez dodatkowego odczytu z bazy); null = jeszcze bez gry.
+// Polska liczba mnoga („1 gwiazdka”, „2 gwiazdki”, „5 gwiazdek”) — jak `plural` w SowiaFarma/config.js; tu bez importu
+// (moduł menu w pamięci startowej PWA).
+function countText(value, forms) {
+  const n = Math.abs(Math.floor(Number(value) || 0));
+  const units = n % 10;
+  const tens = n % 100;
+  const form = n === 1 ? forms[0] : units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? forms[1] : forms[2];
+  return `${formatNumber(n)} ${form}`;
+}
+
+// Rekord osobisty na karcie (z profil.records — bez dodatkowego odczytu z bazy); null = jeszcze bez gry. Sam tekst, bez
+// emoji (zadanie 6.12, 2026-12-21: dawniej „⭐ 30” i „🪙 12 500”) — gwiazdki i Dziupaki słowami.
 export function recordText(gameId, records = {}) {
   const entry = records[gameId] || {};
   // Najlepsza wartość pola `key` z trzech trybów trudności.
@@ -63,9 +74,13 @@ export function recordText(gameId, records = {}) {
   if (gameId === "ogrody") return entry.lifetimeLeaves ? `Liście: ${formatNumber(entry.lifetimeLeaves)}` : null;
   if (gameId === "szklarnia") return entry.rooms ? `Pomieszczenia: ${formatNumber(entry.rooms)}` : null;
   if (gameId === "trojki")
-    return entry.level ? `Poziom ${formatNumber(entry.level)} · ⭐ ${formatNumber(entry.stars)}` : null;
+    return entry.level
+      ? `Poziom ${formatNumber(entry.level)} · ${countText(entry.stars, ["gwiazdka", "gwiazdki", "gwiazdek"])}`
+      : null;
   if (gameId === "farma")
-    return entry.day ? `Dzień ${formatNumber(entry.day)} · 🪙 ${formatNumber(entry.money)}` : null;
+    return entry.day
+      ? `Dzień ${formatNumber(entry.day)} · ${countText(entry.money, ["Dziupak", "Dziupaki", "Dziupaków"])}`
+      : null;
   return null;
 }
 

@@ -6,3 +6,4 @@ export * from "./modal.js";
 export * from "./guide-view.js";
 export * from "./pause-menu.js";
 export * from "./results.js";
+export * from "./world-icons.js";

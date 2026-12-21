@@ -40,6 +40,9 @@ test("demo.html: własne menu bez hasła, karty z „?demo=1”, instrukcja, muz
   await sound.click();
   await expect(sound).toHaveAttribute("aria-pressed", "false");
   await expect(sound).toHaveAccessibleName("Muzyka w menu: wyłączona");
+  // Rysowany głośnik (zadanie 6.12), nie emoji.
+  await expect(sound.locator("svg.sowie-world-icon")).toHaveCount(1);
+  await expect(sound).toHaveText("");
 
   // Gra w demo: bez hasła, bez wyboru poziomu trudności i wyzwania dnia, bez Akademii i Galerii.
   await page.locator('[data-play="runner"]').click();

@@ -15,9 +15,9 @@
   white-space: nowrap;
 }
 
-.demo [data-demo-sound] {
-  font-size: 22px;
-  line-height: 1;
+.demo [data-demo-sound] .sowie-world-icon {
+  width: 32px;
+  height: 32px;
 }
 
 .demo .menu-main {

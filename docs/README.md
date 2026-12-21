@@ -19,7 +19,7 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
 1. Uruchom SowieGry — pojawia się Dziupla (przy pierwszym wejściu najpierw „Hasło sowy”).
 2. Na tablicy przewijasz karty gier w górę i w dół (od 1 grudnia 2026 siedem gier — także **Sowia Farma**). **Graj**
    otwiera grę, **?** pokazuje, jak grać. Żółta karteczka w rogu karty pokazuje Twój rekord (np. „Rekord: 1250 m”,
-   a w Farmie „Dzień 34 · 🪙 12 500”); dłuższy napis łamie się na dwie linijki.
+   a w Farmie „Dzień 34 · 12 500 Dziupaków”); dłuższy napis łamie się na dwie linijki.
 3. Stuknij Sówkę — przywita się „hu-hu!”.
 4. Na półce stoją roślinki z gier (na start Monstera z Sowich Ogrodów) — w doniczkach na desce, z całymi liśćmi;
    roślinki na półce wybierasz w Dekoratorze (punkt 8). Od 1 grudnia 2026 także roślinki z **Sowiej Farmy**
@@ -27,7 +27,7 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
 5. U góry są Twoje piórka i **Wypluffki** — udawana waluta (nikt nic nie płaci). Zielony **+** przy liczniku otwiera
    **Doładuj Wypluffki**: wybierz pakiet, „zapłać” hu-hu na kozę, a na końcu zobaczysz dowód wpłaty z obrazkiem.
    **Zrób zrzut ekranu i wyślij go Koziemu Adminowi** (albo stuknij „Udostępnij obrazek”). Gdy Kozi Admin zatwierdzi
-   Twoje hu-hu, Wypluffki pojawią się na koncie, a w Dziupli wyskoczy okienko „Sowi Bank: wpłynęło… 🎉” (raz).
+   Twoje hu-hu, Wypluffki pojawią się na koncie, a w Dziupli wyskoczy okienko „Sowi Bank: wpłynęło… Wypluffków!” (raz).
 6. **Sowi Butik** — stuknij liczbę Wypluffków, automat z kulkami na podłodze, ulotkę „OFERTA DNIA” na końcu tablicy
    albo **Więcej → Sowi Butik**. Jeden sklep, dwie waluty: za piórka gatunki sów, stroje i dłuższe kózki (jak
    w zwykłym menu), za Wypluffki skórki Sówki, miejsca na półce i złote doniczki. Rzeczy z naklejką **Wkrótce** dojdą,
@@ -111,7 +111,7 @@ danymi.
 
 Pod adresem **`demo.html`** (np. https://cutelittlegoat.github.io/SowieGry/demo.html) jest pokazowa wersja gier — do pokazania znajomym albo na spotkaniu:
 
-- bez hasła i bez logowania; własne, proste menu z pięcioma grami, przyciskami **Graj** i **Jak grać?** oraz muzyką (przycisk 🔊 / 🔇 w rogu wycisza muzykę menu);
+- bez hasła i bez logowania; własne, proste menu z pięcioma grami, przyciskami **Graj** i **Jak grać?** oraz muzyką (przycisk z głośnikiem w rogu wycisza muzykę menu — przekreślony głośnik znaczy, że muzyka jest wyłączona);
 - **nic się nie zapisuje** — ani w chmurze, ani w telefonie; wyniki widać tylko na ekranie i znikają po wyjściu z gry;
 - bez Galerii, Sowiej Akademii, Sowiego Butiku i rekordów; w grach nie ma wyboru poziomu trudności (zawsze Arcade), trybu i wyzwania dnia;
 - każda gra zaczyna się od samouczka; przycisk **Menu** w grze wraca do menu demo.

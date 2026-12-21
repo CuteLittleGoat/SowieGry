@@ -73,6 +73,54 @@ function moth(x, y, wing, under, body, line) {
     <path d="M${lx} ${ly} q-.6 -1.6 -1.8 -2 M${rx} ${ry} q.6 -1.6 1.8 -2" fill="none" stroke="${line}" stroke-width=".6" stroke-linecap="round"/>`;
 }
 
+/** Biały błysk (przechylona elipsa). */
+const gloss = (x, y, rx = 1.8, ry = 0.8, angle = -25) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${x} ${y})" fill="#fff" opacity=".9"/>`;
+
+/** Linia z konturem: gruba ciemna pod spodem i węższa kolorowa na wierzchu (trzonki, szyny, wiatr). */
+const rod = (d, color, width = 2.2) =>
+  `<path d="${d}" fill="none" stroke="${K}" stroke-width="${width + 2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/** Różowe serduszko w punkcie (x, y) — środek; `s` — skala (1 = szerokość ok. 5). */
+const heart = (x, y, s = 1, color = "#ff8fab") =>
+  `<path d="M0 -1 C-1.2 -2.8 -3.4 -1.8 -2.6 .2 L0 2.6 L2.6 .2 C3.4 -1.8 1.2 -2.8 0 -1 Z" transform="translate(${x} ${y}) scale(${s})" fill="${color}" stroke="${K}" stroke-width="${(0.9 / s).toFixed(2)}" stroke-linejoin="round"/>`;
+
+/**
+ * Kremowa główka kózki — ten sam rysunek co kózka Sowiego Butiku (shared/dziupla/butik-icons.js, siatka 40 × 40
+ * zmniejszona do 32 × 32): rogi, opadające uszka z różowym środkiem, podłużny pyszczek, oczka, różowy nosek
+ * z dziurkami i bródka; `transform` przesuwa i zmniejsza całość.
+ */
+function goatHead(transform = "") {
+  return `<g transform="${transform} scale(.8)"><g stroke="${K}" stroke-width="2" stroke-linejoin="round">
+    <path d="M14.5 11 Q10 3.5 15 1.6 Q14.6 6 17.6 9.6 Z M25.5 11 Q30 3.5 25 1.6 Q25.4 6 22.4 9.6 Z" fill="#d9c7a0"/>
+    <ellipse cx="8.6" cy="16" rx="5.6" ry="2.8" transform="rotate(18 8.6 16)" fill="#f3e3c8"/>
+    <ellipse cx="31.4" cy="16" rx="5.6" ry="2.8" transform="rotate(-18 31.4 16)" fill="#f3e3c8"/>
+    <path d="M18.4 32 L20 38 L21.6 32 Z" fill="#fffaf2"/>
+    <path d="M12 13.5 Q12 8.6 20 8.6 Q28 8.6 28 13.5 L27.2 26 Q26.4 33.4 20 33.4 Q13.6 33.4 12.8 26 Z" fill="#fffaf2"/>
+    <ellipse cx="20" cy="28.2" rx="5" ry="3.6" fill="#ffc2d1" stroke-width="1.5"/></g>
+    <ellipse cx="8.4" cy="16" rx="3" ry="1.1" transform="rotate(18 8.4 16)" fill="#ffc2d1"/>
+    <ellipse cx="31.6" cy="16" rx="3" ry="1.1" transform="rotate(-18 31.6 16)" fill="#ffc2d1"/>
+    <circle cx="16.2" cy="18.6" r="1.8" fill="${K}"/><circle cx="23.8" cy="18.6" r="1.8" fill="${K}"/>
+    <circle cx="15.7" cy="18" r=".6" fill="#fff"/><circle cx="23.3" cy="18" r=".6" fill="#fff"/>
+    <circle cx="18.4" cy="28" r=".8" fill="${K}"/><circle cx="21.6" cy="28" r=".8" fill="${K}"/>
+    ${gloss(15.5, 12, 2.2, 1)}</g>`;
+}
+
+/**
+ * Prążki zewnętrznego zwoju amonitu (Kolekcjonerka): krótkie kreski w poprzek pasa między linią spirali a brzegiem
+ * muszli — górna połowa wokół (16,5; 17,6), promień 4,9–7,1, dolna wokół (15; 17,6), promień 6,4–8,6.
+ */
+function ammoniteRibs() {
+  const at = (cx, r, angle) => `${(cx + Math.cos(angle) * r).toFixed(2)} ${(17.6 + Math.sin(angle) * r).toFixed(2)}`;
+  const top = [200, 225, 250, 275, 300, 325].map((deg) => (deg * Math.PI) / 180);
+  const bottom = [25, 55, 85, 115, 145].map((deg) => (deg * Math.PI) / 180);
+  const d = [
+    ...top.map((angle) => `M${at(16.5, 4.9, angle)} L${at(16.5, 7.1, angle)}`),
+    ...bottom.map((angle) => `M${at(15, 6.4, angle)} L${at(15, 8.6, angle)}`),
+  ].join(" ");
+  return `<path d="${d}" stroke="#d99a1e" stroke-width=".9" stroke-linecap="round"/>`;
+}
+
 // Otacza rysunek znacznikiem SVG (siatka 32×32, bez wymiarów — rozmiar daje klasa menu-achievement-icon w menu.css).
 const svg = (body) =>
   `<svg class="menu-achievement-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -253,6 +301,237 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     <ellipse cx="19.2" cy="15.4" rx="1" ry=".55" transform="rotate(-25 19.2 15.4)" fill="#fff" opacity=".9"/>
     <path d="M16 11 V28" stroke="${K}" stroke-width="1"/>
     ${star(26.2, 5, 3.2)}`),
+  // --- Etap 6.12 (2026-12-21): rysunki zamiast emoji dla 22 dawnych osiągnięć (wcześniej 🗺️ 🍃 🐐 💨 🐋 🏃 🛣️ 🪶
+  // 🌿 🏡 🧬 🎮 ⭐ 🥚 🌱 🐦 🏘️ ⛏️ 🌙 🐐 🐚 🎓). ---
+  // Pierwsze kroki (każda z siedmiu gier): składana mapa z trzech części (środkowa miętowa), na niej drzewko,
+  // różowa przerywana ścieżka od fioletowej kropki startu do złotej gwiazdki.
+  "pierwsze-kroki": svg(`
+    <path d="M3 8 L11 5 L21 8 L29 5 V24 L21 27 L11 24 L3 27 Z" fill="#fff6e3" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M11 5 L21 8 V27 L11 24 Z" fill="#d8f3e6"/>
+    <path d="M11 5 V24 M21 8 V27" stroke="${K}" stroke-width="1.1"/>
+    <path d="M3 8 L11 5 L21 8 L29 5 V24 L21 27 L11 24 L3 27 Z" fill="none" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M7 14.4 V17" stroke="#a8724a" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="7" cy="12.4" r="2.4" fill="#7cc96a" stroke="${K}" stroke-width="1"/>
+    <path d="M6.4 22 Q9 15.6 14 18 T22.4 13.6 Q24.4 12.4 25 11.6" fill="none" stroke="#ff6f91" stroke-width="1.5" stroke-dasharray="2 1.7" stroke-linecap="round"/>
+    <circle cx="6.2" cy="22.4" r="1.4" fill="#9b6ddb" stroke="${K}" stroke-width=".8"/>
+    ${star(25.4, 9.6, 3.4)}
+    ${gloss(5.6, 9.6, 1.6, 0.7, -20)}`),
+  // Zbieraczka liści (1000 liści w grach zręcznościowych): duży zielony liść z żyłkami i mniejszy jasny obok, nad nimi
+  // złota gwiazdka.
+  zbieraczka: svg(`
+    <path d="M17 29.4 C18 22.4 23 19.4 29.4 19.8 C28.6 26.2 24 29.8 17 29.4 Z" fill="#a6e07f" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M17.6 28.8 L26.6 21.6" stroke="#3f8f4a" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M4.6 27.4 C3.6 15.4 11.6 6 24.6 5 C25.6 18 17.6 27.4 4.6 27.4 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M5.4 26.6 C10 20 15 14 21.6 8.4 M10.4 21 L9.6 15.6 M14 17 L13.4 11.6 M10.6 20.8 L16 21.2 M14.4 16.8 L19.6 17" fill="none" stroke="#3f8f4a" stroke-width=".9" stroke-linecap="round"/>
+    ${gloss(9.4, 12.8, 2.4, 1, -50)}
+    ${star(27, 8.6, 3.2)}`),
+  // Kozia przyjaciółka (25 złapanych kózek): kremowa główka kózki w podskoku — pod nią dwa łuki ruchu, obok serduszko.
+  "kozia-przyjaciolka": svg(`
+    ${goatHead("translate(3.4 -0.4) scale(.82)")}
+    <path d="M7 29 q3 -2.4 6 0 M19 29 q3 -2.4 6 0" fill="none" stroke="#9b8fd8" stroke-width="1.5" stroke-linecap="round"/>
+    ${heart(27, 5, 1)}`),
+  // Mistrzyni uników (50 uników „O włos!”): trzy błękitne podmuchy wiatru z zawijasami i złota iskierka.
+  "mistrzyni-unikow": svg(`
+    ${rod("M3 11.4 H17.6 A3.6 3.6 0 1 0 14.2 6.6", "#bfe9ff")}
+    ${rod("M3 17.4 H23.4 A3.6 3.6 0 1 1 20 22.2", "#8fd3ff")}
+    ${rod("M6.4 23.8 H14", "#bfe9ff")}
+    ${star(26.6, 8.6, 3.4)}
+    <path d="M27.6 26 l.9 -2.1 .9 2.1 2.1 .9 -2.1 .9 -.9 2.1 -.9 -2.1 -2.1 -.9 Z" fill="#ff9fb2" stroke="${K}" stroke-width=".7" stroke-linejoin="round"/>`),
+  // Przyjaciółka humbaka (10 przygód z humbakiem): niebieski humbak z jasnym brzuchem w prążki, różowy policzek,
+  // fontanna z kropelkami nad głową i serduszko.
+  "przyjaciolka-humbaka": svg(`
+    <path d="M11.6 10 V6.6" stroke="#8fd3ff" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M11.6 6.8 q-2.4 -3.2 -5 -1.6 M11.6 6.8 q2.4 -3.2 5 -1.6" fill="none" stroke="#8fd3ff" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="6.2" cy="6.8" r=".9" fill="#bfe9ff" stroke="${K}" stroke-width=".6"/><circle cx="17" cy="6.8" r=".9" fill="#bfe9ff" stroke="${K}" stroke-width=".6"/>
+    <path d="M3.4 18.4 Q4 10 14 10 Q23 10 25 16.4 L29.4 12 Q30.8 14 29 17.4 Q30.8 20.8 29.4 22.8 L25 20 Q21.6 26.8 13 26.8 Q3 26.8 3.4 18.4 Z" fill="#4d9de0" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M5 21 Q9 25.4 15.6 24.8 Q20.6 24 23 20.8 Q14 23 5 21 Z" fill="#c9d9ea" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M9 22.6 L9.6 24.8 M13 23.2 L13.2 25.4 M17 23 L16.8 25" stroke="${K}" stroke-width=".7" stroke-linecap="round"/>
+    <circle cx="9.4" cy="16.6" r="1.2" fill="${K}"/><circle cx="9.8" cy="16.2" r=".4" fill="#fff"/>
+    <circle cx="12" cy="19.2" r="1.1" fill="#ff9fb2" opacity=".8"/>
+    ${gloss(9.4, 12.8, 2.4, 1, -20)}
+    ${heart(25.4, 6, 1.1)}`),
+  // Maratonka (3000 m w Sowiej Ucieczce): różowy but do biegania z kremową podeszwą, białymi sznurówkami i złotym
+  // paskiem, za nim kreski pędu, nad nim złota gwiazdka.
+  maratonka: svg(`
+    <path d="M1 15 H4.4 M.6 19 H3.6 M1.6 23 H4" stroke="#9b8fd8" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M8.6 12.6 L10.2 7.4 Q10.8 6 12 6.8 L13.8 13.4 Z" fill="#ffc2d1" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M5.4 22.8 L6.6 13.4 Q7 11.4 9 11.8 L13 12.8 Q15 16.4 19.4 16.8 L26.6 18.4 Q30.4 19.4 30.6 22.8 Z" fill="#ff6f91" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M13.4 15.6 L16 14.2 M15.6 17.2 L18 15.8 M18 17.8 L20.2 16.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M8 20.2 Q16 21.6 24 19.8" fill="none" stroke="#f4c542" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M5 22.6 H29.2 Q31.4 22.6 31.2 25.2 Q31 27.2 28.8 27.2 H6.6 Q5 27.2 5 25.6 Z" fill="#fffaf2" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    ${gloss(9.4, 14.8, 1.6, 0.8, -60)}
+    ${star(25.6, 8.4, 3.6)}`),
+  // Mistrzyni Torów (kampania Sowich Torów — sowa biegnie w głąb ekranu po trzech torach): lawendowa droga zwężająca
+  // się ku górze, dwie białe przerywane linie torów, na końcu meta w czarno-białą kratkę z różową flagą, z boków
+  // trawa i liść monstery, nad metą złota gwiazdka.
+  "mistrzyni-torow": svg(`
+    <path d="M1.6 30.4 L12.6 8.6 H19.4 L30.4 30.4 Z" fill="#9ad66f" opacity=".55"/>
+    <path d="M4.6 30.4 L13.4 8.6 H18.6 L27.4 30.4 Z" fill="#d9d2e6" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M10.6 30 L15.1 9.4 M21.4 30 L16.9 9.4" stroke="#fff" stroke-width="1.4" stroke-dasharray="2.6 2.2" stroke-linecap="round"/>
+    <path d="M12.7 10.6 H19.3 L18.6 8.6 H13.4 Z" fill="#fff" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M13.4 8.6 H14.7 V9.6 H13.1 Z M16 8.6 H17.3 V9.6 H16 Z M14.7 9.6 H16 V10.6 H14.7 Z M17.3 9.6 H18.9 V10.6 H17.3 Z" fill="${K}"/>
+    <path d="M11 11 V3.4" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M11 3.6 L6.4 5.4 L11 7.2 Z" fill="#ff6f91" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M24.4 26.6 C24 21.6 27 18.6 31 18.8 C31 23.4 28.4 26.4 24.4 26.6 Z" fill="#3fae6a" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M25 26 L29.6 20.4 M27.4 23.4 L25.8 21.6 M28.6 22 L30 23.4" stroke="#fff" stroke-width=".8" stroke-linecap="round"/>
+    ${gloss(8.4, 25.4, 1.6, 0.7, -65)}
+    ${star(22.4, 4.6, 3.4)}`),
+  // Podniebna (1000 m w Sowie w Chmurach): lawendowe piórko unoszące się nad białą chmurką, obok złota gwiazdka.
+  podniebna: svg(`
+    <path d="M4 26.4 Q2 21.4 7 20.8 Q8 16 13 17 Q16 13.4 20 16.8 Q25 15.8 25.6 20.4 Q30 20.8 28.6 25.4 Q28 27.8 25 27.8 H7 Q4.6 27.8 4 26.4 Z" fill="#fff" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M7 25.6 H24" stroke="#dff5fb" stroke-width="2" stroke-linecap="round"/>
+    <path d="M10.4 17.6 C10 10.4 16.4 4.2 25.8 3.2 C25.4 11.4 19.4 17.4 10.4 17.6 Z" fill="#c9a7f0" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M8.4 19.6 L23.6 4.8" stroke="${K}" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M14.4 13 L13.4 10 M17.8 9.8 L17 7 M15 14.8 L18.4 15.2 M18.4 11.6 L21.8 11.8" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>
+    ${star(27.6, 13.4, 2.8)}`),
+  // Wielka ogrodniczka (Wielkie Przesadzanie w Sowich Ogrodach): terakotowa doniczka z dużą rośliną o trzech liściach,
+  // obok wbita w ziemię srebrna łopatka na drewnianym trzonku.
+  ogrodniczka: svg(`
+    <path d="M15 20 V9" stroke="#3fae6a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M15 15.4 C9 16 6 11.4 6.4 7 C11.6 6.8 15 10 15 15.4 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M15 11.6 C15.6 6 20 3 25 3.6 C25 8.6 21 11.6 15 11.6 Z" fill="#a6e07f" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M15 18 C18.6 17.8 21 15.6 21.4 13 C18.4 12.8 15.6 14.6 15 18 Z" fill="#8fdcaa" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M8 21.4 H22 L20.4 29.8 H9.6 Z" fill="#e08a5a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="6.8" y="19.4" width="16.4" height="3.2" rx="1.2" fill="#f0a77c" stroke="${K}" stroke-width="1.4"/>
+    <path d="M10.6 24 L11.2 28" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>
+    <path d="M24.6 22.4 Q22.6 17 23.6 13 Q26 10.4 28.4 13 Q29.4 17 27.4 22.4 Z" fill="#d5dde6" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+    <rect x="24.8" y="22" width="2.4" height="7.6" rx="1.2" fill="#c98a4f" stroke="${K}" stroke-width="1.1"/>
+    ${gloss(25.2, 15.6, 0.7, 1.8, 10)}
+    ${gloss(9.6, 9.6, 1.6, 0.7, 40)}`),
+  // Architektka szklarni (10 odnowionych pomieszczeń w Łącz i Hoduj): szklarnia z błękitnym szkłem w ramach, w środku
+  // zielone krzaczki i drzwiczki, nad dachem złota gwiazdka.
+  architektka: svg(`
+    <rect x="4" y="14.6" width="24" height="13.8" rx="1.4" fill="#dff5fb" stroke="${K}" stroke-width="1.5"/>
+    <g fill="#7cc96a" stroke="${K}" stroke-width=".9"><circle cx="7.4" cy="26" r="2.4"/><circle cx="24.6" cy="26" r="2.4"/><circle cx="10.6" cy="26.6" r="2"/><circle cx="21.4" cy="26.6" r="2"/></g>
+    <rect x="13.4" y="20.4" width="5.2" height="8" rx="1" fill="#fff6e3" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="17.4" cy="24.6" r=".6" fill="${K}"/>
+    <path d="M2.6 15.4 L16 4.8 L29.4 15.4 Z" fill="#bfe9ff" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M16 4.8 V15.4 M9.4 10 V15.4 M22.6 10 V15.4 M10 14.6 V20.4 M22 14.6 V20.4 M4 20.4 H28" stroke="${K}" stroke-width="1"/>
+    <rect x="4" y="14.6" width="24" height="13.8" rx="1.4" fill="none" stroke="${K}" stroke-width="1.5"/>
+    <path d="M5.6 16.4 L8 18.8 M23.6 16.4 L26 18.8 M11.4 9.2 L13.4 11.2" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
+    ${star(27, 5.4, 3)}`),
+  // Hodowczyni hybryd (5 hybryd w Łącz i Hoduj): podwójna spirala w dwóch kolorach (różowa i miętowa nić) z kremowymi
+  // szczebelkami, obok listek i złota iskierka.
+  hodowczyni: svg(`
+    ${rod("M10.6 5.6 H21.4", "#fff6e3", 1.4)}
+    ${rod("M12.8 13.2 H19.2", "#fff6e3", 1.4)}
+    ${rod("M12.8 18.8 H19.2", "#fff6e3", 1.4)}
+    ${rod("M10.6 26.4 H21.4", "#fff6e3", 1.4)}
+    ${rod("M10 3 C10 9 22 10 22 16 C22 22 10 23 10 29", "#ff9fb2", 2)}
+    ${rod("M22 3 C22 9 10 10 10 16 C10 22 22 23 22 29", "#8fdcaa", 2)}
+    <path d="M24.4 29.4 C24.4 25 27 22.4 30.6 22.4 C30.6 26.4 28.4 29.2 24.4 29.4 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M27 5.6 l1 -2.4 1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 Z" fill="#f4c542" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>`),
+  // Wytrwała sówka (50 biegów i lotów): lawendowy pad do gier z kremowym krzyżykiem i czterema kolorowymi przyciskami,
+  // nad nim serduszko.
+  wytrwala: svg(`
+    <path d="M9 10 H23 Q30 10 30.4 19 Q31 27 26.4 27 Q23.6 27 21.6 22.6 H10.4 Q8.4 27 5.6 27 Q1 27 1.6 19 Q2 10 9 10 Z" fill="#c9a7f0" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M7.4 17.4 H9.4 V15.4 H11.4 V17.4 H13.4 V19.4 H11.4 V21.4 H9.4 V19.4 H7.4 Z" fill="#fffaf2" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="22.4" cy="15.8" r="1.4" fill="#ff6f91" stroke="${K}" stroke-width=".9"/>
+    <circle cx="25.2" cy="18.6" r="1.4" fill="#f4c542" stroke="${K}" stroke-width=".9"/>
+    <circle cx="22.4" cy="21.4" r="1.4" fill="#8fd3ff" stroke="${K}" stroke-width=".9"/>
+    <circle cx="19.6" cy="18.6" r="1.4" fill="#8fdcaa" stroke="${K}" stroke-width=".9"/>
+    ${gloss(8, 12.6, 2.4, 1, -10)}
+    ${heart(16, 5.4, 1.1)}`),
+  // Trójkowa sówka (3 gwiazdki na 15 poziomach Sowich Trójek): trzy złote gwiazdki w łuku (środkowa największa, z
+  // błyskiem) nad różową wstęgą z kropeczkami.
+  "trojkowa-sowka": svg(`
+    ${star(7.4, 14.4, 4.6)}
+    ${star(24.6, 14.4, 4.6)}
+    ${star(16, 9.6, 6.2)}
+    ${gloss(14, 7.6, 1.4, 0.7, -30)}
+    <path d="M3 21.6 H29 L26.8 25 L29 28.4 H3 L5.2 25 Z" fill="#ff9fb2" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g fill="#fff"><circle cx="11" cy="25" r=".9"/><circle cx="16" cy="25" r=".9"/><circle cx="21" cy="25" r=".9"/></g>`),
+  // Sowie gniazdo (10 wyklutych piskląt w Sowich Trójkach): wiklinowe gniazdo z kremowym jajkiem w błękitne kropki
+  // i pękniętą skorupką, z której wygląda żółte pisklątko.
+  "sowie-gniazdo": svg(`
+    <ellipse cx="10.6" cy="15.6" rx="3.8" ry="4.8" transform="rotate(-10 10.6 15.6)" fill="#fff6e3" stroke="${K}" stroke-width="1.2"/>
+    <g fill="#8fd3ff"><circle cx="9.4" cy="14" r=".8"/><circle cx="12" cy="16.6" r=".7"/><circle cx="9.6" cy="18" r=".6"/></g>
+    ${gloss(9.2, 12.4, 0.7, 1.3, -10)}
+    <circle cx="20.8" cy="13.4" r="4.8" fill="#ffe27a" stroke="${K}" stroke-width="1.3"/>
+    <path d="M20.8 8.8 q-1 -2 .4 -2.8 q.4 1.6 -.4 2.8 Z" fill="#ffe27a" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>
+    <circle cx="19.2" cy="12.8" r=".8" fill="${K}"/><circle cx="22.4" cy="12.8" r=".8" fill="${K}"/>
+    <path d="M19.9 14.4 H21.7 L20.8 15.8 Z" fill="#ff9d4d" stroke="${K}" stroke-width=".6" stroke-linejoin="round"/>
+    <path d="M15.6 17 L17.4 15 L19 17.4 L20.8 15 L22.6 17.4 L24.4 15 L25.8 17 Q25.8 22 20.8 22 Q15.6 22 15.6 17 Z" fill="#fff6e3" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M3 18.6 Q16 23 29 18.6 Q28.6 28.6 16 28.6 Q3.4 28.6 3 18.6 Z" fill="#c98a4f" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M5.4 21.8 Q12 25.4 20 23.6 M8.4 26.2 Q16 27.6 26 22.6 M14 21.6 Q20 22.6 27 20.4" fill="none" stroke="#a8743f" stroke-width="1.1" stroke-linecap="round"/>
+    ${gloss(7.4, 21.4, 1.6, 0.6, 15)}`),
+  // Zielona łapka (25 gatunków w Sowiej Farmie): kiełek o dwóch liściach na kopczyku ziemi, na kopczyku zielony
+  // ślad sowiej łapki (trzy palce i poduszeczka).
+  "zielona-lapka": svg(`
+    <path d="M16 24 V13.6" stroke="#3fae6a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M16 18 C10 18.6 7 14.6 7.4 10 C12.6 9.8 16 13 16 18 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M16 15 C16.4 9.6 20.6 6.4 25.6 7 C25.6 12 21.6 15.4 16 15 Z" fill="#a6e07f" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    ${gloss(10.4, 12.4, 1.6, 0.7, 40)}
+    <path d="M3.4 28.4 Q16 18.4 28.6 28.4 Z" fill="#c98d5e" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    <g fill="#3fae6a"><ellipse cx="22.4" cy="26.6" rx="1.6" ry="1.2"/><circle cx="20.4" cy="24.4" r=".7"/><circle cx="22.4" cy="23.8" r=".7"/><circle cx="24.4" cy="24.4" r=".7"/></g>
+    ${star(26, 5.2, 2.6)}`),
+  // Sowi strażnik (50 przegonionych gołębi i dzików): fioletowa tarcza z lawendowym środkiem i sowią twarzą (duże
+  // oczy, brewki, złoty dziobek), obok szare piórko gołębia w locie.
+  "sowi-straznik": svg(`
+    <path d="M16 3 L27 7 V15 Q27 25 16 29.6 Q5 25 5 15 V7 Z" fill="#9b6ddb" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M16 5.6 L24.6 8.8 V15 Q24.6 23.4 16 27 Q7.4 23.4 7.4 15 V8.8 Z" fill="#c9a7f0"/>
+    <circle cx="12.4" cy="15" r="3.2" fill="#fffaf2" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="19.6" cy="15" r="3.2" fill="#fffaf2" stroke="${K}" stroke-width="1.1"/>
+    <circle cx="12.8" cy="15.2" r="1.4" fill="${K}"/><circle cx="19.2" cy="15.2" r="1.4" fill="${K}"/>
+    <circle cx="13.2" cy="14.6" r=".45" fill="#fff"/><circle cx="19.6" cy="14.6" r=".45" fill="#fff"/>
+    <path d="M9.6 10.6 L12.6 11.6 M22.4 10.6 L19.4 11.6" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M15 18.6 H17 L16 20.8 Z" fill="#f4c542" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M8.6 9.4 Q8.2 14.4 9.6 18.4" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+    <path d="M26.4 1.6 C28.6 2 30.4 3.6 30.6 6 C28.4 5.8 26.6 4 26.4 1.6 Z" fill="#d5dde6" stroke="${K}" stroke-width=".9" stroke-linejoin="round"/>`),
+  // Przyjaciółka Sowiogrodu (5. Ranga w Sowiogrodzie): dwa domki na trawie (z przodu z czerwonym dachem i drzwiami,
+  // z tyłu z błękitnym), przed nimi złota gwiazdka Rangi.
+  "przyjaciolka-sowiogrodu": svg(`
+    <rect x="16.4" y="11.4" width="12.4" height="16.4" fill="#fff6e3" stroke="${K}" stroke-width="1.4"/>
+    <path d="M14.6 12.4 L22.6 5.6 L30.6 12.4 Z" fill="#8fd3ff" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="23.6" y="14" width="3" height="3" rx=".6" fill="#ffe27a" stroke="${K}" stroke-width=".9"/>
+    <rect x="3.6" y="14.6" width="14" height="13.4" fill="#fffaf2" stroke="${K}" stroke-width="1.5"/>
+    <path d="M1.8 15.6 L10.6 8 L19.4 15.6 Z" fill="#ff8f8f" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="8.6" y="20.4" width="4" height="7.6" rx="2" fill="#c98a4f" stroke="${K}" stroke-width="1.2"/>
+    <rect x="5.2" y="17" width="2.6" height="2.6" rx=".6" fill="#8fd3ff" stroke="${K}" stroke-width=".9"/>
+    <path d="M5.4 12.6 L8.4 10" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+    <rect x="1.6" y="27.4" width="28.8" height="2.8" rx="1.4" fill="#9ad66f" stroke="${K}" stroke-width="1.1"/>
+    ${star(24, 22.4, 4.4)}`),
+  // Górniczka (25. poziom kopalni): kilof ze srebrnym ostrzem na drewnianym trzonku i fioletowy kryształ z błyskiem.
+  gorniczka: svg(`
+    ${rod("M6.6 28.6 L20.4 9.4", "#c98a4f", 2.4)}
+    <path d="M12.6 3 Q24.6 2.4 30 14.4 Q28 13.8 26.4 12.2 Q22.4 6.8 14.8 5.8 Q13 5 12.6 3 Z" fill="#d5dde6" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="20.6" cy="8.6" r="2" fill="#a8743f" stroke="${K}" stroke-width="1"/>
+    <path d="M16.6 4.4 Q23.4 5 27.4 10.4" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".9"/>
+    <path d="M20.4 22.4 L24 19 H28 L30.8 22.4 L25.8 29.6 Z" fill="#c9a7f0" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M20.4 22.4 H30.8 M24 19 L25.8 22.4 L25.8 29.6 M28 19 L25.8 22.4" fill="none" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>
+    ${gloss(23.4, 21, 1.2, 0.6, -30)}`),
+  // Pogromczyni Ciem (5 bossów na wyprawach): duży złoty księżyc-rogalik, przed nim lawendowa ćma, obok złote
+  // iskierki.
+  "pogromczyni-ciem": svg(`
+    <path d="M19.4 2.8 A13 13 0 1 0 30 21.6 A10.4 10.4 0 0 1 19.4 2.8 Z" fill="#ffe27a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    ${gloss(8.6, 12, 2.2, 1, -60)}
+    <g transform="translate(19.6 21.4) scale(1.7)">${moth(0, 0, "#c9a7f0", "#b394e6", "#e4dff0", K)}</g>
+    <path d="M26 6 l.9 -2 .9 2 2 .9 -2 .9 -.9 2 -.9 -2 -2 -.9 Z" fill="#fff6e3" stroke="${K}" stroke-width=".7" stroke-linejoin="round"/>
+    ${star(28.4, 13.6, 2.2)}`),
+  // Pasterka kózek (5 kózek obronionych przed pająkami): drewniana laska pasterska z zakrzywioną rączką, przy niej
+  // mniejsza główka kózki i serduszko.
+  "pasterka-kozek": svg(`
+    ${rod("M6.6 30 V10.4 Q6.6 3.6 12 3.6 Q17 3.6 17 8.6", "#c98a4f", 2.2)}
+    ${goatHead("translate(11.4 8.8) scale(.7)")}
+    ${heart(27.2, 5, 1.1)}`),
+  // Kolekcjonerka (8 skamieniałości do gabloty): złocisty amonit — spiralna muszla z ciemną linią zwojów i jasnym
+  // środkiem, z błyskiem, obok złota gwiazdka.
+  kolekcjonerka: svg(`
+    <path d="M9 17.6 A7.5 7.5 0 0 1 24 17.6 A9 9 0 0 1 6 17.6 Z" fill="#f2d48a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="15.6" cy="17.6" r="5.2" fill="#fff6e3"/>
+    <path d="M15 17.6 a1.5 1.5 0 0 1 3 0 a3 3 0 0 1 -6 0 a4.5 4.5 0 0 1 9 0 a6 6 0 0 1 -12 0" fill="none" stroke="${K}" stroke-width="1.1" stroke-linecap="round"/>
+    ${ammoniteRibs()}
+    ${gloss(11.4, 12.6, 1.8, 0.8, -35)}
+    ${star(26.6, 6, 3.2)}`),
+  // Prymuska Akademii (10. poziom Akademii): fioletowy biret ze złotym chwostem i guziczkiem, obok złota gwiazdka.
+  prymuska: svg(`
+    <path d="M8 14.6 V20.6 Q16 25.2 24 20.6 V14.6 L16 18 Z" fill="#9b6ddb" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M16 5.2 L30 11.6 L16 18 L2 11.6 Z" fill="#5b3f8f" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M9.4 10.6 L14.4 8.4" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+    <path d="M16 11.6 L26.4 13.8 V21.2" fill="none" stroke="#f4c542" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 21 H27.8 L28.4 25.2 H24.4 Z" fill="#f4c542" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="16" cy="11.6" r="1.3" fill="#f4c542" stroke="${K}" stroke-width=".8"/>
+    ${star(6, 25, 3.4)}`),
 });
 
 /** Identyfikatory osiągnięć z rysowaną ikonką — Atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js). */

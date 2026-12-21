@@ -25,6 +25,7 @@ import { createOwlAnimator, drawOwl } from "../world/owl.js";
 import { NAV_ICONS, WYPLUFFKA_SVG, ceilingSvg, cushionSvg, rugSvg, vendingSvg, wardrobeSvg, windowSvg } from "./art.js";
 import { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } from "./bank.js";
 import { createStore, openShop } from "./butik.js";
+import { uiIcon } from "./butik-icons.js";
 import { openDecorator } from "./dekorator.js";
 import { openTopUp } from "./doladuj.js";
 import { openWardrobe } from "./szafa.js";
@@ -66,6 +67,8 @@ for (const node of document.querySelectorAll("[data-dz-icon]")) {
 }
 $("[data-dz-more]").innerHTML = ICONS.settings;
 $("[data-dz-wypluffka-icon]").innerHTML = WYPLUFFKA_SVG;
+// Piórko Sowiej Akademii przy liczniku piórek — rysunek z Sowiego Butiku (zadanie 6.12, dawniej emoji 🪶).
+$("[data-dz-feather-icon]").innerHTML = uiIcon("piorko", { inline: true });
 
 const toasts = createToasts({ root: document.body });
 window.SowieNotifications ||= {

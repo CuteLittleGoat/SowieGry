@@ -7,6 +7,22 @@
   flex: none;
 }
 
+/* Rysowane ikonki Sowiego Świata zamiast emoji (shared/ui/world-icons.js, zadanie 6.12): wielkość litery tekstu obok,
+   w wierszu tekstu (`is-inline`) — trochę mniejsze i obniżone do linii pisma. */
+.sowie-world-icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: -0.28em;
+}
+
+.sowie-world-icon.is-inline {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+
 /* Karty i paski liczą rozmiar razem z marginesem wewnętrznym (max-height: 100% nie wychodzi poza ekran). */
 .sowie-hud,
 .sowie-hud *,

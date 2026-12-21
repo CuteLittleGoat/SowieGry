@@ -245,10 +245,12 @@ export const DAILY_REWARD = Object.freeze({ xp: 50, feathers: 5 });
 export const WEEKLY = Object.freeze({ target: 3, xp: 140, feathers: 15, label: "Zagraj w 3 różne gry w tym tygodniu" });
 
 // Osiągnięcia (trwałe): goals — lista [źródło, próg] jak w Galerii (źródło: metryka, "level" albo "feathers").
+// Ikonka (`icon`) każdego osiągnięcia to rysunek SVG z shared/meta/achievement-icons.js (od zadania 6.12, 2026-12-21 —
+// także 22 dawne osiągnięcia, które miały emoji).
 export const ACHIEVEMENTS = Object.freeze([
   {
     id: "pierwsze-kroki",
-    icon: "🗺️",
+    icon: ACHIEVEMENT_ICONS["pierwsze-kroki"],
     label: "Pierwsze kroki",
     // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma — zdobyte osiągnięcie zostaje
     // (academy.achievements), nikt go nie traci.
@@ -267,7 +269,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "zbieraczka",
-    icon: "🍃",
+    icon: ACHIEVEMENT_ICONS.zbieraczka,
     label: "Zbieraczka liści",
     text: "Zbierz 1000 liści w grach zręcznościowych.",
     goals: [["leaves", 1000]],
@@ -276,7 +278,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "kozia-przyjaciolka",
-    icon: "🐐",
+    icon: ACHIEVEMENT_ICONS["kozia-przyjaciolka"],
     label: "Kozia przyjaciółka",
     text: "Złap 25 skaczących kózek.",
     goals: [["goatsCaught", 25]],
@@ -285,7 +287,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "mistrzyni-unikow",
-    icon: "💨",
+    icon: ACHIEVEMENT_ICONS["mistrzyni-unikow"],
     label: "Mistrzyni uników",
     text: "Zrób 50 uników „O włos!”.",
     goals: [["nearMisses", 50]],
@@ -294,7 +296,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "przyjaciolka-humbaka",
-    icon: "🐋",
+    icon: ACHIEVEMENT_ICONS["przyjaciolka-humbaka"],
     label: "Przyjaciółka humbaka",
     text: "Przeżyj 10 przygód z humbakiem.",
     goals: [["whaleRides", 10]],
@@ -303,7 +305,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "maratonka",
-    icon: "🏃",
+    icon: ACHIEVEMENT_ICONS.maratonka,
     label: "Maratonka",
     text: "Przebiegnij 3000 m w Sowiej Ucieczce.",
     goals: [["runnerDistance", 3000]],
@@ -312,7 +314,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "mistrzyni-torow",
-    icon: "🛣️",
+    icon: ACHIEVEMENT_ICONS["mistrzyni-torow"],
     label: "Mistrzyni Torów",
     text: "Ukończ kampanię Sowich Torów.",
     goals: [["sowa3Finishes", 1]],
@@ -321,7 +323,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "podniebna",
-    icon: "🪶",
+    icon: ACHIEVEMENT_ICONS.podniebna,
     label: "Podniebna",
     text: "Wznieś się na 1000 m w Sowie w Chmurach.",
     goals: [["jumperHeight", 1000]],
@@ -330,7 +332,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "ogrodniczka",
-    icon: "🌿",
+    icon: ACHIEVEMENT_ICONS.ogrodniczka,
     label: "Wielka ogrodniczka",
     text: "Wykonaj Wielkie Przesadzanie w Sowich Ogrodach.",
     goals: [["ogrodyPrestiges", 1]],
@@ -339,7 +341,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "architektka",
-    icon: "🏡",
+    icon: ACHIEVEMENT_ICONS.architektka,
     label: "Architektka szklarni",
     text: "Odnów wszystkie 10 pomieszczeń w Łącz i Hoduj.",
     goals: [["szklarniaRooms", 10]],
@@ -348,7 +350,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "hodowczyni",
-    icon: "🧬",
+    icon: ACHIEVEMENT_ICONS.hodowczyni,
     label: "Hodowczyni hybryd",
     text: "Wyhoduj 5 hybryd w Łącz i Hoduj.",
     goals: [["szklarniaHybrids", 5]],
@@ -357,7 +359,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "wytrwala",
-    icon: "🎮",
+    icon: ACHIEVEMENT_ICONS.wytrwala,
     label: "Wytrwała sówka",
     text: "Rozegraj 50 biegów i lotów.",
     goals: [["runs", 50]],
@@ -366,7 +368,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "trojkowa-sowka",
-    icon: "⭐",
+    icon: ACHIEVEMENT_ICONS["trojkowa-sowka"],
     label: "Trójkowa sówka",
     text: "Zdobądź 3 gwiazdki na 15 poziomach Sowich Trójek.",
     goals: [["trojkiThree", 15]],
@@ -375,7 +377,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "sowie-gniazdo",
-    icon: "🥚",
+    icon: ACHIEVEMENT_ICONS["sowie-gniazdo"],
     label: "Sowie gniazdo",
     text: "Wykluj 10 piskląt w Sowich Trójkach.",
     goals: [["trojkiOwlets", 10]],
@@ -385,7 +387,7 @@ export const ACHIEVEMENTS = Object.freeze([
   // Sowia Farma (F9): gatunki roślin, przepędzone szkodniki (gołębie i dziki), Ranga w Sowiogrodzie.
   {
     id: "zielona-lapka",
-    icon: "🌱",
+    icon: ACHIEVEMENT_ICONS["zielona-lapka"],
     label: "Zielona łapka",
     text: "Wyhoduj 25 gatunków roślin w Sowiej Farmie.",
     goals: [["farmaSpecies", 25]],
@@ -394,7 +396,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "sowi-straznik",
-    icon: "🐦",
+    icon: ACHIEVEMENT_ICONS["sowi-straznik"],
     label: "Sowi strażnik",
     text: "Przepędź 50 gołębi i dzików w Sowiej Farmie.",
     goals: [["farmaShooed", 50]],
@@ -403,7 +405,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "przyjaciolka-sowiogrodu",
-    icon: "🏘️",
+    icon: ACHIEVEMENT_ICONS["przyjaciolka-sowiogrodu"],
     label: "Przyjaciółka Sowiogrodu",
     text: "Zdobądź 5. Rangę w Sowiogrodzie (Sowia Farma).",
     goals: [["farmaRank", 5]],
@@ -414,7 +416,7 @@ export const ACHIEVEMENTS = Object.freeze([
   // wszystkie z SowiaFarma/data/mine.js, FOSSIL_IDS; test farma-akademia pilnuje tej liczby).
   {
     id: "gorniczka",
-    icon: "⛏️",
+    icon: ACHIEVEMENT_ICONS.gorniczka,
     label: "Górniczka",
     text: "Zejdź na 25. poziom kopalni w Sowiej Farmie.",
     goals: [["farmaMineDepth", 25]],
@@ -423,7 +425,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "pogromczyni-ciem",
-    icon: "🌙",
+    icon: ACHIEVEMENT_ICONS["pogromczyni-ciem"],
     label: "Pogromczyni Ciem",
     text: "Pokonaj 5 bossów na wyprawach w Sowiej Farmie (Ćma Księżycowa, królowe i olbrzymy).",
     goals: [["farmaBosses", 5]],
@@ -432,7 +434,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "pasterka-kozek",
-    icon: "🐐",
+    icon: ACHIEVEMENT_ICONS["pasterka-kozek"],
     label: "Pasterka kózek",
     text: "Obroń 5 kózek przed pająkami w kopalni Sowiej Farmy.",
     goals: [["farmaGoatsSaved", 5]],
@@ -441,7 +443,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "kolekcjonerka",
-    icon: "🐚",
+    icon: ACHIEVEMENT_ICONS.kolekcjonerka,
     label: "Kolekcjonerka",
     text: "Znajdź wszystkie 8 skamieniałości do gabloty w Sowiej Farmie.",
     goals: [["farmaFossils", 8]],
@@ -601,7 +603,7 @@ export const ACHIEVEMENTS = Object.freeze([
   },
   {
     id: "prymuska",
-    icon: "🎓",
+    icon: ACHIEVEMENT_ICONS.prymuska,
     label: "Prymuska Akademii",
     text: "Osiągnij 10. poziom Akademii.",
     goals: [["level", 10]],

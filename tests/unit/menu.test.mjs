@@ -38,9 +38,18 @@ test("rekord na karcie: najlepszy wynik ze wszystkich poziomów, gry idle — po
   assert.equal(recordText("ogrody", records), "Liście: 123 456");
   assert.equal(recordText("szklarnia", records), "Pomieszczenia: 4");
   // Sowie Trójki (od M5): najwyższy wygrany poziom i suma gwiazdek z podsumowania gry.
-  assert.equal(recordText("trojki", records), "Poziom 12 · ⭐ 30");
+  assert.equal(recordText("trojki", records), "Poziom 12 · 30 gwiazdek");
   // Sowia Farma (od F9): dzień farmy i Dziupaki (karteczka na tablicy w Dziupli).
-  assert.equal(recordText("farma", records), "Dzień 34 · 🪙 12 500");
+  assert.equal(recordText("farma", records), "Dzień 34 · 12 500 Dziupaków");
+  // Od zadania 6.12 (2026-12-21) bez emoji: gwiazdki i Dziupaki słowami, z polską liczbą mnogą.
+  const one = (key, value) => ({ trojki: { level: 3, stars: value }, farma: { day: 2, money: value } });
+  assert.equal(recordText("trojki", one("trojki", 1)), "Poziom 3 · 1 gwiazdka");
+  assert.equal(recordText("trojki", one("trojki", 3)), "Poziom 3 · 3 gwiazdki");
+  assert.equal(recordText("trojki", one("trojki", 12)), "Poziom 3 · 12 gwiazdek");
+  assert.equal(recordText("trojki", one("trojki", 24)), "Poziom 3 · 24 gwiazdki");
+  assert.equal(recordText("farma", one("farma", 1)), "Dzień 2 · 1 Dziupak");
+  assert.equal(recordText("farma", one("farma", 4)), "Dzień 2 · 4 Dziupaki");
+  assert.equal(recordText("farma", one("farma", 25000)), "Dzień 2 · 25 000 Dziupaków");
   for (const id of registryIds) assert.equal(recordText(id, {}), null, id);
 });
 

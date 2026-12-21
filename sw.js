@@ -5,10 +5,11 @@
 // Farmy z SowiaFarma/; od v21 — 2026-12-06 — rysowane ikonki Sowiego Butiku shared/dziupla/butik-icons.js; od v22 —
 // 2026-12-08 — rysowane ikonki osiągnięć shared/meta/achievement-icons.js; od v23 — 2026-12-14 — rysunki roślin-zwierzątek
 // z Zagrody Farmy SowiaFarma/render/art/zagroda.js; od v24 — 2026-12-21 — rysunek Słomianego kapturka Farmy
-// SowiaFarma/render/art/frost.js), a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu
+// SowiaFarma/render/art/frost.js; od v25 — 2026-12-21, zadanie 6.12 — rysowane ikonki Sowiego Świata zamiast emoji
+// shared/ui/world-icons.js), a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu
 // do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v24";
+const VERSION = "sowiegry-v25";
 const SHELL = [
   "./",
   "index.html",
@@ -85,6 +86,7 @@ const SHELL = [
   "shared/ui/modal.js",
   "shared/ui/swatch.js",
   "shared/ui/toasts.js",
+  "shared/ui/world-icons.js",
   "shared/world/catalog.js",
   "shared/world/owl.js",
   "shared/world/species.js",

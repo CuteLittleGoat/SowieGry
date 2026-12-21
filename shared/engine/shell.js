@@ -161,7 +161,7 @@ export function createShell({
     paused: "Pauza",
     resume: "Graj dalej",
     reasons: {
-      tlo: "Witaj z powrotem 🦉",
+      tlo: "Witaj z powrotem!",
       fokus: "Gra czeka na Ciebie",
       obrot: "Ekran się obrócił",
       gracz: "Odpocznij chwilę",
