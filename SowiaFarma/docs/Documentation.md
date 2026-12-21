@@ -9999,6 +9999,20 @@ dziennego zarobku farmy, trufle najwyżej połowę).
   1–56 między 4% a 10%, co najmniej 3 trufle i najwyżej połowa przychodu z Lasu, trufle w dzienniku =
   `las.stats.truffles`, co najmniej 100 Dziupaków za ćmy, latarenka zawieszona ostatniego dnia.
 
+### 9zzp.5. Atlas grafik etapu L6 (osobny commit — `Uzyte_Grafiki/`)
+
+Razem w atlasie 2076 grafik (8 nowych):
+
+- Dział **`farma-kuchnia`** (`Uzyte_Grafiki/sekcje/farma-kuchnia.js`): pięć leśnych przysmaków 15045–15049 (same
+  trafiają do grupy „Dania”, bo są w `RECIPES`). Wygląd w `DISH_WHAT`, nota grupy — 46 dań (od L6 5 leśnych
+  przysmaków z runa). „Kiedy” — `DISH_WHEN` i dopisek `forestWhen(entry)` dla dań z `las: true`: przepis z listu
+  Wujka Romana po odzyskaniu polany (nazwa z `GLADES`) albo ze sklepu (`FOREST_SHOP`: Kwiaciarnia Płomykówki,
+  Kozi Sklepik), gdy Las jest otwarty.
+- Dział **`dziupla`** (`Uzyte_Grafiki/sekcje/dziupla.js`): ikonki osiągnięć Leśna zbieraczka, Cisza w Lesie
+  i Album ciem 2190–2192 — opisy w `ACHIEVEMENT_WHAT` (grupa bierze tylko ikonki z opisem).
+- Dział ikon (`farma-ikony.js`): ikonka Lasu z karty „Poranek” (11625) ma w „Kiedy” dopisek, że ten sam rysunek
+  jest na mapie — przycisk „Las za farmą” (bez nowej karty, bo rysunek jest ten sam).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;

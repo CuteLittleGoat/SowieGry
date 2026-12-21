@@ -183,7 +183,7 @@ const MORNING_SVG = [
     "las",
     "Las za farmą",
     "Zielony świerczek z brązowym pniem, a obok czerwony grzybek w białe kropki.",
-    `${MORNING}: runo i chochliki w Lesie za farmą, odzyskana polana (Tryb Przytulny).`,
+    `${MORNING}: runo i chochliki w Lesie za farmą, odzyskana polana (Tryb Przytulny). Ten sam rysunek na mapie — przycisk „Las za farmą” (od L6).`,
     forestIcon(),
   ],
   [

@@ -136,6 +136,13 @@ const ACHIEVEMENT_WHAT = Object.freeze({
     "Miętowa pralka na nóżkach z różowym przyciskiem i okienkiem; w okrągłym bębnie błękitna woda z białą falką i różowa skarpetka, nad pralką trzy bańki mydlane z błyskiem.",
   "babelkowa-mistrzyni":
     "Trzy złote gwiazdki nad wiklinowym koszem, a w nim równy stosik złożonego prania (kremowe, lawendowe i miętowe) z różową kokardką na wierzchu; po bokach dwie bańki mydlane.",
+  // Las za farmą Sowiej Farmy (Analiza 13, L6): koszyk z runem, śpiący chochlik pod choinką, album z ćmami.
+  "lesna-zbieraczka":
+    "Wiklinowy koszyk z drewnianym pałąkiem, pełen runa: czerwony grzybek w białe kropki, trzy granatowe jagody z błyskiem i miętowy listek.",
+  "cisza-w-lesie":
+    "Śpiący chochlik-koperta z zamkniętymi oczkami i różowymi policzkami pod miętową choinką; obok lawendowe „Zzz”, w rogu złoty księżyc.",
+  "album-ciem":
+    "Otwarty album w lawendowej okładce: na lewej stronie szara sylwetka ćmy (ćma jeszcze niespotkana), na prawej błękitna ćma z białym błyskiem, nad albumem złota gwiazdka.",
 });
 
 export const SECTION = {

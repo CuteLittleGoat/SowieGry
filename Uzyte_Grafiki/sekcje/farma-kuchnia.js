@@ -1,8 +1,9 @@
-// Atlas grafik — dział 18: Sowia Farma — kuchnia (etap 4, Analiza 10: KU2–KU5; od Z3 — 13 dań z Zagrody, Analiza 11).
-// Ikony 41 dań, mąki i cukru oraz
+// Atlas grafik — dział 18: Sowia Farma — kuchnia (etap 4, Analiza 10: KU2–KU5; od Z3 — 13 dań z Zagrody, Analiza 11;
+// od L6 — 5 leśnych przysmaków z runa, Analiza 13). Ikony 46 dań, mąki i cukru oraz
 // sprzętu kuchennego (piekarnik, miedziane garnki) — malarz ikon gry (render/items.js, render/art/dishes.js), te same
 // obrazki z pamięci co w grze. Ikonki osiągnięć Kucharka i Szefowa kuchni — w dziale „Dziupla, menu i Butik”;
 // kuchenka i stół w Kuchni — w dziale „Sowia Farma — wnętrza”.
+import { GLADES } from "../../SowiaFarma/data/forest.js";
 import { FRIEND_GENITIVE } from "../../SowiaFarma/data/friends.js";
 import { RECIPES, STAPLES } from "../../SowiaFarma/data/recipes.js";
 import { fill, item } from "../kit.js";
@@ -74,6 +75,14 @@ const DISH_WHAT = Object.freeze({
   magnesoweMuffinki: "Dwie fioletowe babeczki z borówkami w czerwonych papilotkach w paski, z białymi iskierkami.",
   turboKoktajl: "Szklanka różowego koktajlu truskawkowego z zieloną słomką, truskawkami i żółtą iskierką.",
   podwojnyOmlet: "Szara patelnia z żółtym złożonym omletem, spod którego wystaje czerwona papryka, z listkiem.",
+  // Leśne przysmaki z runa (Las za farmą, L6).
+  jagodzianki: "Trzy złote bułeczki z granatowymi jagodami i białą kruszonką na błękitnym talerzyku.",
+  pestoZCzosnku: "Słoik zielonego pesto z ciemnozieloną przykrywką w białe kropki, z listkiem czosnku i orzeszkiem.",
+  herbatkaZDzikiejRozy: "Kremowy kubek czerwono-pomarańczowej herbatki z dwoma owocami dzikiej róży i listkiem; para.",
+  konfituraZPoziomek:
+    "Słoik jasnoczerwonej konfitury z drobnymi poziomkami i białą gwiazdką, z jasnozieloną przykrywką w białe kropki.",
+  ciasteczkaOrzechowe:
+    "Trzy brązowe ciasteczka z orzechami laskowymi i zielonym listkiem leszczyny na jasnozielonym talerzyku.",
 });
 
 const DISH_WHEN =
@@ -84,6 +93,15 @@ const penWhen = (entry) =>
   entry.from.friend
     ? ` Danie z Zagrody: rodzinny przepis Kózki ${FRIEND_GENITIVE[entry.from.friend]} (list za ${entry.from.flowers} kwiatki przyjaźni, gdy stoi Zagroda) — jej ulubione danie.`
     : " Danie z Zagrody: przepis w sklepie, gdy na farmie stoi Zagroda.";
+
+// Sklepy z leśnymi przepisami (L6).
+const FOREST_SHOP = Object.freeze({ kwiaciarnia: "w Kwiaciarni Płomykówki", kozy: "w Kozim Sklepiku" });
+
+/** Kiedy widać leśny przysmak (L6): list Wujka po odzyskaniu polany albo sklep, gdy Las jest otwarty. */
+const forestWhen = (entry) =>
+  entry.from.letter
+    ? ` Leśny przysmak z runa: przepis w liście Wujka Romana rano po odzyskaniu polany „${GLADES.find((glade) => glade.id === entry.from.glade).name}” w Lesie za farmą.`
+    : ` Leśny przysmak z runa: przepis ${FOREST_SHOP[entry.from.shop]}, gdy Las za farmą jest otwarty.`;
 
 const STAPLE_WHAT = Object.freeze({
   "kuchnia:maka": "Płócienny worek mąki z kłoskiem na boku.",
@@ -98,13 +116,13 @@ export const SECTION = {
   groups: [
     {
       title: "Dania",
-      note: "41 dań z przepisów — zupy i sałatki, herbatki i konfitury, placki i zapiekanki, ciasta, przysmaki z portu, dania górnicze i (od Z3) 13 dań z Zagrody z dwoma bonusami. Wypieki (chleb, zapiekanki, ciasta, ciasteczka) — tylko z piekarnikiem.",
+      note: "46 dań z przepisów — zupy i sałatki, herbatki i konfitury, placki i zapiekanki, ciasta, przysmaki z portu, dania górnicze, (od Z3) 13 dań z Zagrody z dwoma bonusami i (od L6) 5 leśnych przysmaków z runa. Wypieki (chleb, zapiekanki, ciasta, ciasteczka) — tylko z piekarnikiem.",
       items: RECIPES.map((entry) =>
         icon(
           `danie:${entry.id}`,
           entry.name,
           DISH_WHAT[entry.id],
-          `${DISH_WHEN}${entry.oven ? " Wypiek — potrzebny piekarnik." : ""}${entry.zagroda ? penWhen(entry) : ""}`,
+          `${DISH_WHEN}${entry.oven ? " Wypiek — potrzebny piekarnik." : ""}${entry.zagroda ? penWhen(entry) : ""}${entry.las ? forestWhen(entry) : ""}`,
           () => items.canvasFor(`danie:${entry.id}`, PX),
         ),
       ),
