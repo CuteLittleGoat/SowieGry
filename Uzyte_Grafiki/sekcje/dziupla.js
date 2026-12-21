@@ -20,6 +20,7 @@ import { ACHIEVEMENT_ICON_IDS, ACHIEVEMENT_ICONS } from "../../shared/meta/achie
 import { skinTransform } from "../../shared/meta/shop.js";
 import { CATALOG, itemById, KINDS } from "../../shared/meta/wypluffki.js";
 import { ICONS } from "../../shared/ui/icons.js";
+import { WORLD_ICON_IDS, worldIcon } from "../../shared/ui/world-icons.js";
 import { ghostSwatch } from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
@@ -42,6 +43,11 @@ const OUTFITS = {
   bowTie: "Muszka",
   headphones: "Słuchawki",
   beanie: "Czapka z pomponem",
+};
+
+// Gdzie jeszcze widać ikonkę Butiku (zadanie 6.12: piórko zamiast emoji 🪶 przy liczniku piórek Dziupli).
+const UI_WHERE = {
+  piorko: "Od 2026-12-21 także przy liczniku piórek na górnym pasku Sowiej Dziupli.",
 };
 
 const UI_NAMES = {
@@ -108,8 +114,80 @@ function shopLabel(id) {
 // Ikona aplikacji (assets/icons/icon.svg) jako tekst SVG.
 const iconFile = async () => (await fetch(new URL("../../assets/icons/icon.svg", import.meta.url))).text();
 
+// Gry, których dotyczy osiągnięcie (pole „Gra” karty); bez wpisu — Sowia Akademia i Sowia Farma.
+const ACHIEVEMENT_GAMES = Object.freeze({
+  "pierwsze-kroki": ["wszystkie gry"],
+  zbieraczka: ["Sowia Ucieczka", "Sowa w Chmurach", "Sowie Tory"],
+  "kozia-przyjaciolka": ["Sowia Ucieczka", "Sowa w Chmurach", "Sowie Tory"],
+  "mistrzyni-unikow": ["Sowia Ucieczka", "Sowa w Chmurach", "Sowie Tory"],
+  "przyjaciolka-humbaka": ["Sowia Ucieczka", "Sowa w Chmurach", "Sowie Tory"],
+  maratonka: ["Sowia Ucieczka"],
+  "mistrzyni-torow": ["Sowie Tory"],
+  podniebna: ["Sowa w Chmurach"],
+  ogrodniczka: ["Sowie Ogrody"],
+  architektka: ["Łącz i Hoduj"],
+  hodowczyni: ["Łącz i Hoduj"],
+  wytrwala: ["Sowia Ucieczka", "Sowa w Chmurach", "Sowie Tory"],
+  "trojkowa-sowka": ["Sowie Trójki"],
+  "sowie-gniazdo": ["Sowie Trójki"],
+  prymuska: ["wszystkie gry"],
+});
+
+// Ikonki Sowiego Świata (shared/ui/world-icons.js): [nazwa, co przedstawia, kiedy się wyświetla, gry].
+const WORLD_NAMES = {
+  glosnik: [
+    "Głośnik — muzyka włączona",
+    "Lawendowy głośnik z fioletowym lejkiem i dwiema błękitnymi falami dźwięku.",
+    "W prawym górnym rogu wersji demo (demo.html), gdy muzyka menu gra (dawniej emoji głośnika).",
+    ["wersja demo"],
+  ],
+  "glosnik-cichy": [
+    "Głośnik — muzyka wyłączona",
+    "Ten sam lawendowy głośnik z różowym krzyżykiem zamiast fal.",
+    "W prawym górnym rogu wersji demo po wyciszeniu muzyki menu (dawniej emoji przekreślonego głośnika).",
+    ["wersja demo"],
+  ],
+};
+
 // Opisy rysowanych ikonek osiągnięć (shared/meta/achievement-icons.js).
 const ACHIEVEMENT_WHAT = Object.freeze({
+  // Zadanie 6.12 (2026-12-21): rysunki 22 dawnych osiągnięć, które miały emoji.
+  "pierwsze-kroki":
+    "Składana mapa z trzech części (środkowa miętowa) z drzewkiem i różową przerywaną ścieżką od fioletowej kropki startu do złotej gwiazdki.",
+  zbieraczka: "Duży zielony liść z żyłkami i mniejszy jasnozielony obok, nad nimi złota gwiazdka.",
+  "kozia-przyjaciolka":
+    "Kremowa główka kózki (jak w Sowim Butiku) w podskoku — pod nią dwa lawendowe łuki ruchu, obok różowe serduszko.",
+  "mistrzyni-unikow": "Trzy błękitne podmuchy wiatru z zawijasami, złota gwiazdka i różowa iskierka.",
+  "przyjaciolka-humbaka":
+    "Niebieski humbak z jasnym brzuchem w prążki i różowym policzkiem, nad głową fontanna z kropelkami, obok serduszko.",
+  maratonka:
+    "Różowy but do biegania z kremową podeszwą, białymi sznurówkami i złotym paskiem, za nim kreski pędu, nad nim złota gwiazdka.",
+  "mistrzyni-torow":
+    "Lawendowa droga zwężająca się w dal z dwiema białymi przerywanymi liniami torów, na końcu meta w czarno-białą kratkę z różową flagą; z boku trawa i liść monstery, nad metą złota gwiazdka.",
+  podniebna: "Lawendowe piórko unoszące się nad białą chmurką, obok złota gwiazdka.",
+  ogrodniczka:
+    "Terakotowa doniczka z dużą rośliną o trzech liściach, obok wbita w ziemię srebrna łopatka na drewnianym trzonku.",
+  architektka:
+    "Szklarnia z błękitnym szkłem w ramach, w środku zielone krzaczki i kremowe drzwiczki, nad dachem złota gwiazdka.",
+  hodowczyni:
+    "Podwójna spirala z różowej i miętowej nici połączonych kremowymi szczebelkami, obok listek i złota iskierka.",
+  wytrwala: "Lawendowy pad do gier z kremowym krzyżykiem i czterema kolorowymi przyciskami, nad nim różowe serduszko.",
+  "trojkowa-sowka": "Trzy złote gwiazdki w łuku (środkowa największa, z błyskiem) nad różową wstęgą z kropeczkami.",
+  "sowie-gniazdo":
+    "Wiklinowe gniazdo z kremowym jajkiem w błękitne kropki i pękniętą skorupką, z której wygląda żółte pisklątko.",
+  "zielona-lapka":
+    "Kiełek o dwóch liściach na kopczyku ziemi, na kopczyku zielony ślad sowiej łapki, obok złota gwiazdka.",
+  "sowi-straznik":
+    "Fioletowa tarcza z lawendowym środkiem i sowią twarzą (duże oczy, brewki, złoty dziobek), w rogu szare piórko gołębia.",
+  "przyjaciolka-sowiogrodu":
+    "Dwa domki na trawie — z przodu z czerwonym dachem i drzwiami, z tyłu z błękitnym dachem — i złota gwiazdka Rangi.",
+  gorniczka: "Kilof ze srebrnym ostrzem na drewnianym trzonku i fioletowy kryształ z błyskiem.",
+  "pogromczyni-ciem": "Duży złoty księżyc-rogalik, przed nim lawendowa ćma, obok kremowa iskierka i złota gwiazdka.",
+  "pasterka-kozek":
+    "Drewniana laska pasterska z zakrzywioną rączką, przy niej mniejsza główka kózki i różowe serduszko.",
+  kolekcjonerka:
+    "Złocisty amonit — spiralna skamieniała muszla z ciemną linią zwojów, prążkami i jasnym środkiem, obok złota gwiazdka.",
+  prymuska: "Fioletowy biret ze złotym chwostem i guziczkiem, obok złota gwiazdka.",
   "dusza-towarzystwa": "Trzy kwiatki przyjaźni — lawendowy, błękitny i różowy — na zielonych łodyżkach z listkiem.",
   "przyjaciolka-miasteczka":
     "Domek z czerwonym dachem, okienkiem i różowym serduszkiem na drzwiach, obok różowy kwiatek.",
@@ -369,7 +447,7 @@ export const SECTION = {
           `dziupla:butik-ui:${id}`,
           name,
           what,
-          "W Sowim Butiku, Dekoratorze i na ekranie „Doładuj Wypluffki”.",
+          `W Sowim Butiku, Dekoratorze i na ekranie „Doładuj Wypluffki”.${UI_WHERE[id] ? ` ${UI_WHERE[id]}` : ""}`,
           ["Sowi Butik", "Sowia Dziupla"],
           svg(uiIcon(id)),
           { size: [120, 120] },
@@ -425,8 +503,21 @@ export const SECTION = {
       ),
     },
     {
+      title: "Ikonki Sowiego Świata (zamiast emoji)",
+      note: "Rysowane ikonki z shared/ui/world-icons.js (zadanie 6.12, od 2026-12-21) — w miejscach, gdzie dawniej było emoji.",
+      items: WORLD_ICON_IDS.map((id) => {
+        const [name, what, where, games] = WORLD_NAMES[id] || [
+          id,
+          "Ikonka Sowiego Świata.",
+          "W grach i w menu.",
+          ["menu"],
+        ];
+        return item(`dziupla:swiat:${id}`, name, what, where, games, svg(worldIcon(id)), { size: [120, 120] });
+      }),
+    },
+    {
       title: "Osiągnięcia Sowiej Akademii — ikonki",
-      note: "Rysowane ikonki osiągnięć (od przyjaźni w Sowiej Farmie, 2026-12-08); starsze osiągnięcia mają jeszcze emoji.",
+      note: "Rysowane ikonki osiągnięć (od przyjaźni w Sowiej Farmie, 2026-12-08); od 2026-12-21 (zadanie 6.12) wszystkie 37 — także 22 dawne, które miały emoji.",
       // Tylko ikonki z opisem w atlasie — nowa ikonka trafia tu razem z numerem ID w osobnym, ostatnim commicie
       // (zasada 13 z docs/Documentation.md: atlas uzupełniany po wypchnięciu zmiany).
       items: ACHIEVEMENT_ICON_IDS.filter((id) => ACHIEVEMENT_WHAT[id]).map((id) => {
@@ -436,7 +527,7 @@ export const SECTION = {
           `Osiągnięcie: ${achievement.label}`,
           ACHIEVEMENT_WHAT[id],
           `Przy nazwie osiągnięcia na liście „Osiągnięcia” (menu → zakładka „Sowa”). Cel: ${achievement.text}`,
-          ["Sowia Akademia", "Sowia Farma"],
+          ["Sowia Akademia", ...(ACHIEVEMENT_GAMES[id] || ["Sowia Farma"])],
           svg(ACHIEVEMENT_ICONS[id], { pad: 12 }),
           { size: [110, 110] },
         );

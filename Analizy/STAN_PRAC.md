@@ -95,7 +95,8 @@ to sam tekst. Kolejność (każda część: kod z testem → atlas osobnym commi
 
 Zapis gracza bez zmian (nic nowego w zapisie). Aplikacja w telefonie pobierze nowy plik ikonek przy następnym wejściu
 (pamięć aplikacji `sowiegry-v25`). Test: `tests/unit/ikonki-swiata.test.mjs` (strażnik bez emoji, rysunki osiągnięć,
-ikonki `worldIcon`) i sprawdzenie głośnika w teście dema. Nowe grafiki trafią do atlasu osobnym commitem.
+ikonki `worldIcon`) i sprawdzenie głośnika w teście dema. W atlasie (osobny commit): nowa grupa „Ikonki Sowiego
+Świata (zamiast emoji)” z głośnikami (ID 2193–2194) i ikonki 22 osiągnięć (2195–2216). Atlas ma teraz **2123 grafiki**.
 
 **2026-12-21 — Kozi Tulipan z kozimi różkami (Twoja uwaga).** „Do Koziego Tulipana dorysuj kozie rogi w ostatniej
 fazie rozwoju” i „W plonie koziego tulipana też mają być kozie rogi” — zrobione: zza płatków dojrzałego kwiatu i
