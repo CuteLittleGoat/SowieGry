@@ -56,6 +56,8 @@ import {
   takeFromBox,
 } from "../sim/economy.js";
 import { laundryOpen } from "../sim/laundry.js";
+import { MOTH_IDS } from "../data/forest.js";
+import { albumCount, forestOpen } from "../sim/forest.js";
 import { GOALS, currentGoal } from "../sim/tutorial.js";
 import { WEATHERS } from "../sim/weather.js";
 import { birthdayFriends, deliverRequest, perkWaiting, sellBonus, shopDiscount } from "../sim/friends.js";
@@ -393,6 +395,11 @@ export function createSheets(ctx) {
       list.append(item);
     }
     content.append(list);
+    // Ćmy z nocy z latarenką (Las za farmą, L5): rysunki, „Nowa w albumie!” i przycisk „Album ciem” (ui/forest-sheets.js;
+    // „Wróć” z albumu — z powrotem do tej karty).
+    for (const event of events)
+      if (event.type === "moths" && event.list?.length && ctx.forest)
+        content.append(ctx.forest.mothsCard(event, { onBack: () => morning(events, { onClose }) }));
     for (const letter of letters) {
       const card = el("article", "farma-letter");
       card.dataset.letter = letter.id;
@@ -563,6 +570,16 @@ export function createSheets(ctx) {
         box.append(finishRow(row));
       }
       content.append(box);
+    }
+    // Album ciem (Las za farmą, L5) — z plecaka, gdy Las jest otwarty („Wróć” — z powrotem do plecaka).
+    if (ctx.forest && forestOpen(state)) {
+      const row = el("div", "farma-item farma-album-row");
+      row.append(
+        picture(ctx.items.mothCanvas("pizamowa", px(), albumCount(state) === 0)),
+        el("span", "farma-item-name", `Album ciem: ${albumCount(state)} z ${MOTH_IDS.length}`),
+        button("Otwórz", () => ctx.forest.album({ onBack: () => bag() }), { data: { album: "" } }),
+      );
+      content.append(finishRow(row));
     }
     return show({
       title: "Plecak",

@@ -508,7 +508,9 @@ deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem�
     mówi, za co je dostać (np. „Nagroda za przyjaźń: 10 kwiatków przyjaźni z Pójdźką Polą”), a po liście — „Masz”;
   - **od wędrownych kupców** (od 7 grudnia 2026) — 11 ozdób, które kupisz za Dziupaki tylko na kramach gości na
     Placu wędrowców; wiersz mówi, u kogo ich szukać (np. „Od wędrownych kupców: na kramie Kreta Wiesława, czasem też
-    u Sroki Gabrysi”). Więcej w rozdziale „Wędrowni goście”.
+    u Sroki Gabrysi”). Więcej w rozdziale „Wędrowni goście”;
+  - **nagroda z Lasu** (od 21 grudnia 2026) — Lampka z ćmami za cały Album ciem (wiersz mówi, jak ją zdobyć; opis
+    w rozdziale „Las za farmą”).
 
   Gdy ozdobę zdobędziesz, przy jej wierszu pojawi się „Masz” i przycisk **„Ustaw”**. Ozdoby z wypraw i z Butiku dają
   tyle samo Przytulności co podobne za Dziupaki.
@@ -1016,9 +1018,17 @@ Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce
   „Poranek”. W Lesie słychać dzwoneczek, a jeden krzak się trzęsie. **Stuknij właściwy krzak** — kózka wróci do
   Klementyny, obie się ucieszą (płatki przyjaźni), a kózka zostawi trochę runa. Jeśli jej nie znajdziesz, wieczorem
   wróci sama.
+- **Ćmia latarenka i Album ciem:** na samej górze Ćmiej polanki rośnie gałąź. **Stuknij ją** — Sówka zawiesza na niej
+  latarenkę (wisi do następnego ranka, więc zawieszaj ją każdego dnia; wieczorem wokół niej krążą małe ćmy). Rano
+  na karcie „Poranek” zobaczysz, jakie ćmy przyleciały w nocy (od 1 do 3) — Sówka je liczy i wypuszcza. Każda nowa ćma trafia do **Albumu ciem** i daje
+  **20 Dziupaków**. Ciem jest 12: niektóre przylatują tylko w swojej porze roku, inne tylko przy mgle albo po deszczu,
+  jedna tylko w noc po festynie, a dwie zdarzają się bardzo rzadko. Album otworzysz stuknięciem gałęzi (gdy latarenka
+  już wisi), przyciskiem **„Album ciem”** na karcie „Poranek” albo w **plecaku** (wiersz „Album ciem” → „Otwórz”).
+  Ćmy, których jeszcze nie masz, są szarymi cieniami z podpowiedzią, kiedy ich szukać. Za **cały album** dostaniesz
+  ozdobę **Lampka z ćmami** (lampa do domu) — jeśli w domu nie stoi jeszcze żadna lampa, od razu się zapali.
 - **Tryb Przytulny** (menu pauzy → Ustawienia): w Lesie nie ma chochlików ani stosów maili — polany otwierają się same,
   jedna co rano.
-- **Wkrótce:** latarenka dla ciem na Ćmiej polance i album ciem, leśne przepisy w Kuchni i Las w Sowiej Akademii.
+- **Wkrótce:** leśne przepisy w Kuchni i Las w Sowiej Akademii.
 
 ## Plecak i skrzynia
 

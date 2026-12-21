@@ -454,7 +454,8 @@ export function mothChances(day, weather) {
 
 /**
  * Rano po nocy z latarenką: `min`–`max` ciem (różnych). Sówka je liczy i wypuszcza — wpis do albumu; za każdy nowy
- * rodzaj `reward` Dziupaków. → { list, fresh, money, complete }.
+ * rodzaj `reward` Dziupaków; przy ostatniej nowej ćmie — Lampka z ćmami (`decor`). → { list, fresh, money, complete,
+ * decor }.
  */
 function mothsMorning(state, rng) {
   const las = state.las;
@@ -474,7 +475,23 @@ function mothsMorning(state, rng) {
   state.money += money;
   state.stats.earned += money;
   const complete = fresh.length > 0 && albumCount(state) === MOTH_IDS.length;
-  return { list, fresh, money, complete };
+  // Cały album (etap L5): Lampka z ćmami do posiadanych ozdób — od razu stoi w chatce, gdy miejsce na lampę puste.
+  if (complete) giveAlbumLamp(state);
+  return { list, fresh, money, complete, decor: complete ? LANTERN.decor : null };
+}
+
+/** Nagroda za cały Album ciem: `LANTERN.decor` do posiadanych ozdób, a gdy lampy w chatce jeszcze nie ma — stoi. */
+function giveAlbumLamp(state) {
+  const decor = state.decor;
+  if (!decor) return;
+  if (!decor.owned.includes(LANTERN.decor)) decor.owned.push(LANTERN.decor);
+  if (!decor.lampa) decor.lampa = LANTERN.decor;
+}
+
+/** Przy wczytaniu: pełny Album ciem, a Lampki z ćmami nie ma w posiadanych ozdobach — wraca (bez stawiania). */
+export function restoreAlbumLamp(state) {
+  if (state.decor && albumCount(state) === MOTH_IDS.length && !state.decor.owned.includes(LANTERN.decor))
+    state.decor.owned.push(LANTERN.decor);
 }
 
 /** Ile rodzajów ciem jest w albumie. */

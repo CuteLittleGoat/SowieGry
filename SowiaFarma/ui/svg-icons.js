@@ -234,6 +234,24 @@ export const forestIcon = (options) =>
     options,
   );
 
+/** Ćma Piżamowa w paski przy latarence (Album ciem na karcie „Poranek” — Analiza 13, L5). */
+export const mothIcon = (options) =>
+  iconSvg(
+    `<path d="M19 17 C15 8 5 5 3.5 11 C2.5 16 9 20 18 20 Z" fill="#bcd4ff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M21 17 C25 8 35 5 36.5 11 C37.5 16 31 20 22 20 Z" fill="#bcd4ff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M18 20 C11 20 7.5 25 9.5 28.5 C12 31.5 17 27 19 22 Z" fill="#a9c4f7" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M22 20 C29 20 32.5 25 30.5 28.5 C28 31.5 23 27 21 22 Z" fill="#a9c4f7" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M8 9.5 L12 17 M13 8 L16 16 M28 8 L24 16 M32 9.5 L28 17" stroke="#fffaf2" stroke-width="1.6"/>
+     <path d="M18.5 12 C16.5 8 14 6 11.5 6 M21.5 12 C23.5 8 26 6 28.5 6" fill="none" stroke="${K}" stroke-width="1.5"/>
+     <ellipse cx="20" cy="24" rx="3.4" ry="7" fill="#e8eeff" stroke="${K}" stroke-width="1.8"/>
+     <circle cx="20" cy="14.5" r="4.2" fill="#e8eeff" stroke="${K}" stroke-width="1.8"/>
+     <circle cx="18.4" cy="14.3" r="0.9" fill="${K}"/><circle cx="21.6" cy="14.3" r="0.9" fill="${K}"/>
+     <rect x="31" y="27" width="6" height="8" rx="2" fill="#fff1a8" stroke="${K}" stroke-width="1.6"/>
+     <path d="M32.5 27 L32.5 25.5 L35.5 25.5 L35.5 27" fill="none" stroke="${K}" stroke-width="1.4"/>
+     ${shine(8, 11, 1.8, 0.9, -40)}`,
+    options,
+  );
+
 export const MORNING_ICONS = Object.freeze({
   sprout: sproutIcon,
   sleep: sleepIcon,
@@ -254,6 +272,8 @@ export const MORNING_ICONS = Object.freeze({
   laundry: (options) => laundryIcon(options),
   // Las za farmą (Analiza 13, L2–L4): runo i chochliki, odzyskana polana, trufla, zabłąkana kózka.
   forest: forestIcon,
+  // L5: ćmy przy latarence.
+  moth: mothIcon,
 });
 // Ikonka wiersza poranka z klucza `line.icon` (pora roku — według `line.season`).
 export function morningIcon(line, options) {

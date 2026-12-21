@@ -243,7 +243,9 @@ export const isMineItem = (key) => MINE_KINDS.includes(String(key).split(":")[0]
 //   wędrowców (`price: null` — nie w Gniazdku; `visitor` — czyj kram, `kram` — cena w Dziupakach, `hint` — podpowiedź
 //   w Gniazdku); Sroka Gabrysia ma co wizytę także 2 ozdoby innych gości (sim/kram.js);
 // - "przyjazn" — wyjątkowa nagroda za 10 kwiatków przyjaźni (etap 3, P4b-2b; `price: null`, `friend` — kto daje,
-//   `hint` — podpowiedź w Gniazdku); trafia do posiadanych z listem od przyjaciela.
+//   `hint` — podpowiedź w Gniazdku); trafia do posiadanych z listem od przyjaciela;
+// - "las" — nagroda z Lasu za farmą (Analiza 13, etap L5; `price: null`, `hint`): Lampka z ćmami za cały Album ciem
+//   (sim/forest.js — rano po ostatniej nowej ćmie trafia do posiadanych i staje w chatce, gdy miejsce na lampę puste).
 // Ozdoby za Wypluffki i z wypraw mają tyle Przytulności, co podobne za Dziupaki (bez przewagi za Wypluffki).
 export const DECOR = Object.freeze({
   "spanie:lozko": { slot: "spanie", name: "Łóżko", price: 0, cozy: 1 },
@@ -315,6 +317,15 @@ export const DECOR = Object.freeze({
     cozy: 4,
     source: "walka",
     reward: { from: "zagadka" },
+  },
+  // Las za farmą (Analiza 13, etap L5): nagroda za cały Album ciem — Przytulność jak Lampa-dynia za Dziupaki.
+  "lampa:cmy": {
+    slot: "lampa",
+    name: "Lampka z ćmami",
+    price: null,
+    cozy: 3,
+    source: "las",
+    hint: "zbierz wszystkie 12 ciem w Albumie ciem (latarenka na Ćmiej polance w Lesie)",
   },
   // Farma (rozdz. 13.6; etap F8): kolor dachu domu, ścieżki, latarenki przy ścieżce, wiatraczki na płocie i budka dla
   // ptaków na drzewie (ironicznie — nie dla gołębi). `place: "farma"` — widać je na farmie, nie w domu; Przytulności
@@ -669,9 +680,11 @@ export const DECOR_SOURCES = Object.freeze({
   wypluffki: Object.freeze({ label: "Z Sowiego Butiku (Wypluffki)" }),
   wedrowiec: Object.freeze({ label: "Od wędrownych kupców" }),
   przyjazn: Object.freeze({ label: "Nagroda za przyjaźń" }),
+  // Las za farmą (etap L5): Lampka z ćmami za cały Album ciem.
+  las: Object.freeze({ label: "Nagroda z Lasu za farmą" }),
 });
 
-/** Skąd jest ozdoba `key`: "dziupaki" (domyślnie), "walka", "wypluffki", "wedrowiec" albo "przyjazn". */
+/** Skąd jest ozdoba `key`: "dziupaki" (domyślnie), "walka", "wypluffki", "wedrowiec", "przyjazn" albo "las". */
 export const decorSource = (key) => DECOR[key]?.source || "dziupaki";
 
 // Nagrody z wypraw (F13): rodzaj nagrody → ozdoby w kolejności zdobywania (pierwsza — ta, którą widać od razu na
@@ -685,7 +698,7 @@ export const DECOR_REWARDS = Object.freeze({
 
 /** Podpowiedź w Gniazdku, jak zdobyć ozdobę z wypraw („Nagroda: pokonaj Ćmę Księżycową”). */
 export function rewardHint(key) {
-  if (DECOR[key]?.source === "przyjazn" || DECOR[key]?.source === "wedrowiec") return DECOR[key].hint || "";
+  if (["przyjazn", "wedrowiec", "las"].includes(DECOR[key]?.source)) return DECOR[key].hint || "";
   const reward = DECOR[key]?.reward;
   if (!reward) return "";
   if (reward.from === "boss") return "pokonaj Ćmę Księżycową";

@@ -159,8 +159,8 @@ export const FOREST_IMPS = Object.freeze({
 export const BOAR_FEED = Object.freeze({ acorns: 3, key: "las:zoladz", chance: 1 / 3, pity: 4, truffle: "trufla" });
 
 // Ćmia latarenka (rozdz. 3.5): rano po nocy z latarenką przylatuje od `min` do `max` ciem; za każdy nowy rodzaj
-// w albumie — `reward` Dziupaków; za cały album — ozdoba (etap L5).
-export const LANTERN = Object.freeze({ min: 1, max: 3, reward: 20 });
+// w albumie — `reward` Dziupaków; za cały album — ozdoba domu `decor` (Lampka z ćmami, data/items.js — etap L5).
+export const LANTERN = Object.freeze({ min: 1, max: 3, reward: 20, decor: "lampa:cmy" });
 
 // Album ciem — 12 spokojnych ciem z Lasu (wymyślonych, z żartem). `weight` — jak często przylatuje, `seasons` — tylko
 // w te pory roku, `weather` — tylko przy tej pogodzie poranka (noc z latarenką), `festival` — tylko w noc po festynie.

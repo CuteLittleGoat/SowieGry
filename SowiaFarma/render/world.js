@@ -21,9 +21,10 @@ import { balloonMark, drawResident, drawTown, giftMark } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawWoods, goatBush, woodsKey } from "./woods.js";
 import { bush, impPose, paintImp } from "./art/woods.js";
+import { lanternBranch } from "./art/moths.js";
 import { paintItemIcon, paintTruffle } from "./art/items.js";
 import { forageTileOf, impTile, truffleTile } from "../world/forest-scene.js";
-import { gladeOpen } from "../sim/forest.js";
+import { gladeOpen, lanternHung } from "../sim/forest.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
@@ -412,7 +413,7 @@ export function createWorldRenderer({
    * rodzinka dzików drzemiąca przed norą (gdy Dziczy zakątek odzyskany), krzak z zabłąkaną kózką (trzęsie się,
    * dzwoneczek), chochliki Pracu Pracu (z pamięci, jak gołębie) i uciekające po „Hu-hu!” chochliki.
    */
-  function drawWoodsActors(scene, state, time, scared, ppu) {
+  function drawWoodsActors(scene, state, time, scared, ppu, evening = 0) {
     const las = state.las || {};
     const loot = (key, paint, x, y) => putCreature(creatureSprite(key, ppu, paint), x, y);
     const icon = (draw) => (paint) => {
@@ -454,6 +455,16 @@ export function createWorldRenderer({
         );
       }
     }
+    // Ćmia polanka (L5): gałąź na latarenkę co klatkę — zawieszona latarenka kołysze się i świeci, a wieczorem krążą
+    // przy niej dwie małe ćmy. Za mgiełką (polana nieodzyskana) jej nie widać.
+    const branch = scene.objects.find((object) => object.kind === "lanternBranch");
+    if (branch && gladeOpen(state, branch.glade))
+      lanternBranch(context, branch.x, branch.y, {
+        hung: lanternHung(state),
+        time,
+        reducedMotion: reducedMotion(),
+        evening: evening > 0.35,
+      });
     const shaking = goatBush(scene, state);
     if (shaking) {
       const shake = reducedMotion() ? 0 : Math.round(Math.sin(time * 22) * Math.max(0, Math.sin(time * 1.7)) * 4) / 100;
@@ -581,7 +592,10 @@ export function createWorldRenderer({
     particles,
     visibleRect,
     follow,
-    /** Cząsteczki czynności: krople (podlanie), grudki (przekop), iskierki (zbiór), piórka (Hu-hu!), płatki (prezent). */
+    /**
+     * Cząsteczki czynności: krople (podlanie), grudki (przekop), iskierki (zbiór), piórka (Hu-hu!), płatki (prezent),
+     * światełka (latarenka w Lesie).
+     */
     burst(kind, x, y) {
       particles.setDensity(particleScale() * (reducedMotion() ? 0.3 : 1));
       const presets = {
@@ -595,6 +609,8 @@ export function createWorldRenderer({
         // Bronie za Dziupaki w kopalni (punkt 6.13): bańki piany unoszą się, popcorn podskakuje i spada.
         piana: { count: 9, tint: "#e8f6ff", speed: 1.8, fall: -1, radius: 0.08 },
         popcorn: { count: 8, tint: "#fff3c4", speed: 2.8, fall: 6, radius: 0.07 },
+        // Zawieszona latarenka (Las za farmą, L5): ciepłe iskierki unoszą się nad latarenką.
+        latarenka: { count: 9, tint: "#fff1a8", speed: 1.5, fall: -1.4, radius: 0.05 },
       };
       // Nasionka-sówki po zbiorze Sowiego puchowca (etap R6) — osobna warstwa (render/magic.js).
       if (kind === "puch") {
@@ -692,7 +708,7 @@ export function createWorldRenderer({
           : scene.kind === "pralnia"
             ? drawLaundryActors(context, scene, state, reducedMotion() ? 0 : time)
             : scene.kind === "las"
-              ? drawWoodsActors(scene, state, time, scared, ppu)
+              ? drawWoodsActors(scene, state, time, scared, ppu, evening)
               : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
       );
       drawTarget(target);

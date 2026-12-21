@@ -14,7 +14,7 @@ import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
-import { emptyForest, normalizeForest } from "./sim/forest.js";
+import { emptyForest, normalizeForest, restoreAlbumLamp } from "./sim/forest.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -324,6 +324,8 @@ export function loadState(input) {
   }
   // Ozdoby z wyjątkowych nagród przyjaźni (P4b-2b), które zginęły z posiadanych, wracają.
   restoreUniqueDecor(state);
+  // Lampka z ćmami (Las za farmą, L5): pełny Album ciem, a lampki nie ma w posiadanych (np. inne urządzenie) — wraca.
+  restoreAlbumLamp(state);
   // Drzewko po przyjaźniach: nie wyda więcej listków, niż przyszło z progów przyjaźni.
   state.tree = normalizeTree(raw.tree, leavesOf(state));
   return state;

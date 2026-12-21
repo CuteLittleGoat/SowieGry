@@ -1,7 +1,8 @@
 // Sowia Farma — obrazki ekwipunku z pamięci (etap F6): ikony przedmiotów (plecak, skrzynia, pasek, sklepy, targ)
-// i narzędzi paska rysowane raz do małych płócien (render/art/items.js) i zapamiętane po kluczu i rozmiarze — jak
-// rośliny w render/crops.js. Rośliny bez rysunku F3 (szklarnia, dom) biorą obrazek z painter-a roślin: plon i kwiat —
-// cała roślina (etap 4), sadzonka — młoda roślina (etap 2; domowa w doniczce), nasiona — w okienku torebki.
+// i narzędzi paska, a od etapu L5 też ćmy Albumu ciem (render/art/moths.js), rysowane raz do małych płócien
+// (render/art/items.js) i zapamiętane po kluczu i rozmiarze — jak rośliny w render/crops.js. Rośliny bez rysunku F3
+// (szklarnia, dom) biorą obrazek z painter-a roślin: plon i kwiat — cała roślina (etap 4), sadzonka — młoda roślina
+// (etap 2; domowa w doniczce), nasiona — w okienku torebki.
 import { drawClothing } from "./art/laundry.js";
 import { itemInfo } from "../data/items.js";
 import { CROP_BOX } from "./crops.js";
@@ -10,6 +11,7 @@ import { LINE, ell } from "./art/kit.js";
 import { weatherIcon } from "./interior.js";
 import { paintGearIcon } from "./art/outfits.js";
 import { drawSymbol } from "./art/mine.js";
+import { drawForestMoth } from "./art/moths.js";
 
 // Tło ikony pogody (HUD, prognoza): kółko w kolorze nieba danej pogody — białe chmury i mgła są wtedy widoczne
 // także na jasnym przycisku.
@@ -118,6 +120,12 @@ export function createItemPainter({
     /** Rzecz do prania (Pralnia pod Bąbelkiem, etap 4 — PR3): znaczek w arkuszu kosza. */
     clothesCanvas(id, px) {
       return remember(`ubranie:${id}`, px, (context) => drawClothing(context, id, 0.5, 0.5, 0.86));
+    },
+    /** Ćma z Albumu ciem (Las za farmą, L5): `silhouette` — szara sylwetka ćmy, której jeszcze nie ma w albumie. */
+    mothCanvas(id, px, silhouette = false) {
+      return remember(`cma:${id}:${silhouette ? 1 : 0}`, px, (context) =>
+        drawForestMoth(context, 0.5, 0.55, id, { size: 0.92, silhouette }),
+      );
     },
     /** Ikona pogody (HUD, prognoza) — etap F7. */
     weatherCanvas(weather, px) {

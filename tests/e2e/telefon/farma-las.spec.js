@@ -1,8 +1,9 @@
-// Sowia Farma — Las za farmą (Analiza 13, etapy L2–L4) na telefonach: przed listem Wujka brama w płocie zostaje
+// Sowia Farma — Las za farmą (Analiza 13, etapy L2–L5) na telefonach: przed listem Wujka brama w płocie zostaje
 // zamknięta, rano 3. dnia list „Las za bramą” otwiera Las; brama prowadzi do Lasu (Sówka przy furtce), chochliki Pracu
 // Pracu uciekają przed „Hu-hu!”, stos zaległych maili po trzech huknięciach oddaje polanę, runo trafia do plecaka,
 // kopalnia stoi na pierwszej polanie (Przedsionek, powrót do Lasu, wyprawa w toku — skrót z bramy), furtka wraca na
-// farmę; Dziczy zakątek (korytko, trufla), zabłąkana kózka w krzaku i Tryb Przytulny (polany otwierają się same).
+// farmę; Dziczy zakątek (korytko, trufla), zabłąkana kózka w krzaku i Tryb Przytulny (polany otwierają się same);
+// etap L5 — latarenka na Ćmiej polance, rano ćmy na karcie „Poranek” i Album ciem (z karty i z plecaka).
 // Testy nie czekają na klatki — używają haków `window.SowiaFarma`.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
@@ -267,5 +268,70 @@ test("Las L3–L4: korytko dzików i trufla, zabłąkana kózka w krzaku, Tryb P
   expect(events.map((event) => event.type)).toContain("gladeOpened");
   expect((await woods(page)).imps).toEqual([]);
   expect(await farm(page, () => window.SowiaFarma.state().las.glades)).toContain("polanka");
+  expect(errors).toEqual([]);
+});
+
+test("Las L5: latarenka na Ćmiej polance, ćmy na karcie „Poranek”, Album ciem z karty i z plecaka, zapis albumu", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  await farm(page, () => {
+    window.SowiaFarma.setDay(4);
+    window.SowiaFarma.forestMorning();
+    window.SowiaFarma.setForest({ glades: ["brama", "zagajnik", "zakatek", "polanka"], pile: null, imps: [] });
+  });
+  await tapGate(page);
+  // Gałąź (7, 1): pierwsze stuknięcie — latarenka wisi; drugie — Album ciem (jeszcze pusty).
+  await clickTile(page, 7, 1, { from: [7, 2] });
+  await expect(toastWith(page, "Latarenka wisi na gałęzi")).toBeVisible();
+  expect(await farm(page, () => window.SowiaFarma.state().las.lantern.hungDay)).toBe(4);
+  await tap(page, 7, 1);
+  const album = page.locator(".farma-sheet.is-album");
+  await expect(album.getByRole("heading", { name: "Album ciem" })).toBeVisible();
+  await expect(album).toContainText("W albumie: 0 z 12 ciem. Latarenka wisi");
+  await expect(album.locator("[data-moth][data-found='0']")).toHaveCount(12);
+  await album.locator("[data-modal-actions]").getByRole("button", { name: "Zamknij" }).click();
+  await expect(page.locator(".farma-sheet")).toHaveCount(0);
+
+  // Noc: rano blok „W nocy przyleciały:” z rysunkami ciem, „Nowa w albumie!” i Dziupakami za nowe.
+  const money = await farm(page, () => window.SowiaFarma.state().money);
+  await farm(page, () => window.SowiaFarma.sleep());
+  const card = page.locator(".farma-moths");
+  await expect(card).toContainText("W nocy przyleciały:");
+  const list = (await card.getAttribute("data-moths")).split(" ");
+  expect(list.length).toBeGreaterThanOrEqual(1);
+  await expect(card.locator(".farma-moth-new")).toHaveCount(list.length);
+  await expect(card.locator("img.farma-moth-pic")).toHaveCount(list.length);
+  await expect(card).toContainText(`+${list.length * 20} Dziupaków`);
+  expect(await farm(page, () => window.SowiaFarma.state().money)).toBeGreaterThanOrEqual(money + list.length * 20);
+  // „Album ciem” z karty — znane ćmy z nazwą; „Wróć” — z powrotem do karty „Poranek”.
+  await card.getByRole("button", { name: "Album ciem" }).click();
+  await expect(album).toContainText(`W albumie: ${list.length} z 12 ciem`);
+  await expect(album.locator("[data-moth][data-found='1']")).toHaveCount(list.length);
+  await album.getByRole("button", { name: "Wróć" }).click();
+  await closeMorning(page);
+
+  // Album z plecaka.
+  await page.locator("[data-bag]").click();
+  await expect(page.getByRole("heading", { name: "Plecak" })).toBeVisible();
+  await expect(page.locator(".farma-album-row")).toContainText(`Album ciem: ${list.length} z 12`);
+  await page.locator(".farma-album-row").getByRole("button", { name: "Otwórz" }).click();
+  await expect(album.getByRole("heading", { name: "Album ciem" })).toBeVisible();
+  await album.getByRole("button", { name: "Wróć" }).click();
+  await expect(page.getByRole("heading", { name: "Plecak" })).toBeVisible();
+  await page.locator(".farma-sheet [data-modal-actions]").getByRole("button", { name: "Zamknij" }).click();
+
+  // Zapis: album w dokumencie gry `farma`.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      const saved = doc?.state ? JSON.parse(doc.state).las : null;
+      return saved ? Object.keys(saved.moths).sort().join(",") : null;
+    })
+    .toBe([...list].sort().join(","));
   expect(errors).toEqual([]);
 });

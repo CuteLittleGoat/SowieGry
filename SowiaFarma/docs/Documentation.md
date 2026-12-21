@@ -135,6 +135,7 @@ SowiaFarma/
   render/mine.js        rysowanie scen kopalni (K3): tło z pamięci, stworzenia co klatkę, ciemność poza „sowimi oczami”
   ui/mine-sheets.js     arkusze kopalni (K3): Przedsionek (klasa, ekwipunek, Koszyk na drogę — KU4, „Schodzę!”), wybór rzeczy, powrót, wynik, Iskierki
   ui/forge-sheets.js    arkusze Kuźni Kozy Bogny i gabloty na skamieniałości (K6)
+  ui/forest-sheets.js   arkusze Lasu za farmą (L5): Album ciem i blok „W nocy przyleciały:” na karcie „Poranek”
   ui/kitchen.js         arkusze Kuchni (KU2): „Kuchnia” (karty przepisów, gotowanie), Książka kucharska; przepisy w sklepach (KU3)
   ui/expansion.js       okno „Powiększ” (R1): pole i ogród, karta zadania Bartka z „Oddaj”, „Zamów u Bartka”
   ui/friends.js         arkusze przyjaźni (P2): „Rozmowa”, księga „Przyjaciele” (z wędrownymi gośćmi — P5a), kram gościa
@@ -179,6 +180,7 @@ SowiaFarma/
   render/woods.js       tło sceny Lasu z pamięci (L2): polany, ścieżka, drzewa, obiekty, mgiełka i stosy maili
   render/art/woods.js   grafiki Lasu (L2–L4): ikony runa, chochliki Pracu Pracu, wejście do kopalni, furtka, krzak,
                         legowisko, korytko, stos maili „PILNE!!!”, mgiełka
+  render/art/moths.js   ćmy z Lasu (L5): 12 ciem Albumu ciem (i sylwetka), gałąź na latarenkę, Lampka z ćmami
   render/art/mine.js    grafiki kopalni (K2): strefy, kamienie, kryształy, drabiny, skrzynki, ćmy, pająk, boss, Kret Wiesław, Kuźnia
   render/art/forest.js  grafiki Ciemnego Lasu (K5b): ściółka i korony drzew, przeszkody, grzyby i łupy lasu, szkodniki,
                         śluz, listki, Królowa Bielinków, drogowskaz w Przedsionku
@@ -198,9 +200,9 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma|farma-las-cmy.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js,
-tests/e2e/telefon/farma-las.spec.js (Las za farmą, L2–L4)
+tests/e2e/telefon/farma-las.spec.js (Las za farmą, L2–L5)
 ```
 
 ## 3. Strona (`index.html`)
@@ -2228,6 +2230,7 @@ przedmioty kosmetyczne.”
 | `wypluffki` | `spanie:galaz-zlota`, `tapeta:galaktyka`, `dywan:teczowy`, `dach:grzybek`, `plot:teczowy`, `skrzynka:sowa`, `plac:fontanna`, `girlanda:swiatla`                |      8 |
 | `wedrowiec` | 11 ozdób wędrownych kupców z kramów na Placu wędrowców (P5b-2, rozdz. 9zd)                                                                                     |     11 |
 | `przyjazn`  | `spanie:hamak-chmurka` (od Oli), `konewka:zlota` (od Poli), od P5c-2 — 5 ozdób wędrownych gości (rozdz. 9zf); listem za 10 kwiatków                            |      7 |
+| `las`       | `lampa:cmy` „Lampka z ćmami” — za cały Album ciem w Lesie za farmą (L5, rozdz. 9zzm)                                                                           |      1 |
 
 - Ozdoby spoza Dziupaków mają `price: null`. Ozdoba z wypraw ma `reward` (`{ from: "boss" | "zagadka" | "kozka" }`
   albo `{ from: "rekord", depth }`), ozdoba z Butiku — `butik` (identyfikator rzeczy w `shared/meta/wypluffki.js`).
@@ -2240,8 +2243,8 @@ przedmioty kosmetyczne.”
 - **Przytulność bez przewagi:** ozdoba z Butiku ma najwyżej tyle punktów Przytulności, co najlepsza ozdoba za Dziupaki
   w tym samym slocie; nagroda z wypraw — najwyżej o 1 więcej (test `farma-ozdoby`).
 - `DECOR_SOURCES` — podpisy: „Za Dziupaki”, „Nagroda z wypraw”, „Z Sowiego Butiku (Wypluffki)”, „Od wędrownych
-  kupców”, od P4b-2b „Nagroda za przyjaźń”. `decorSource(key)` — źródło ozdoby. `DECOR_REWARDS` — kolejność nagród: `boss` — `latarenki:cmy`,
-  `dywan:ksiezycowy`, `plac:posag` (1., 2. i 3. zwycięstwo nad bossem); `zagadka` — `lampa:krysztal`,
+  kupców”, od P4b-2b „Nagroda za przyjaźń”, od L5 „Nagroda z Lasu za farmą”. `decorSource(key)` — źródło ozdoby.
+  `DECOR_REWARDS` — kolejność nagród: `boss` — `latarenki:cmy`, `dywan:ksiezycowy`, `plac:posag` (1., 2. i 3. zwycięstwo nad bossem); `zagadka` — `lampa:krysztal`,
   `tapeta:krysztalki`, `rama:zlota`; `kozka` — `plac:wagonik`; `rekord` — `plot:krysztalowy` (10. poziom),
   `donice:krysztaly` (20.). `rewardHint(key)` — „pokonaj Ćmę Księżycową”, „otwórz skrzynię-zagadkę”, „uratuj kózkę
   przed pająkami”, „zejdź na N. poziom wypraw”. `DECOR_BUTIK` — identyfikator w Butiku → klucz ozdoby.
@@ -9365,7 +9368,7 @@ Etapy L2–L4 pokazują logikę z rozdz. 9zzk na ekranie: list Wujka Romana rano
 prowadzi do sceny Lasu (12 × 26 kafelków), a wejście do starej kopalni stoi na pierwszej polanie. W Lesie Sówka zbiera
 runo, przegania chochliki Pracu Pracu „Hu-hu!”, huka w stos zaległych maili (polana za nim wraca), karmi dziki
 w Dziczym zakątku (rano trufla, noc bez dzików na farmie) i szuka zabłąkanej kózki w krzakach. Ćmia latarenka i album
-ciem to etap L5, leśne przepisy, Akademia, Rekordy, „Jak grać?” i miejsce na mapie — L6.
+ciem to etap L5 (rozdz. 9zzm), leśne przepisy, Akademia, Rekordy, „Jak grać?” i miejsce na mapie — L6.
 
 ### 9zzl.1. List i brama (`data/letters.js`, `main.js`)
 
@@ -9596,6 +9599,177 @@ pile })`.
   dla 9 rzeczy z runa Lasu (wygląd i pora roku; 11616–11624); dawne opisy grzybów i leśnych skarbów wspominają też Las
   za farmą. Ikonka Poranka `las` (`forestIcon`) — 11625.
 
+## 9zzm. Ćmia latarenka i Album ciem (etap L5, Analiza 13, rozdz. 3.5, 2026-12-21)
+
+Etap L5 pokazuje na ekranie latarenkę i album ciem z logiki L1 (rozdz. 9zzk). Na Ćmiej polance stoi gałąź na latarenkę.
+Stuknięcie wiesza latarenkę (raz dziennie), a rano po takiej nocy karta „Poranek” pokazuje ćmy z rysunkami i wpisuje je
+do Albumu ciem (Dziupaki za nowe rodzaje). Za cały album Sówka dostaje ozdobę domu „Lampka z ćmami”. Album otwiera się
+z gałęzi (gdy latarenka już wisi), z plecaka i z karty „Poranek”. Bez walki: ćmy są „z Lasu — spokojne”.
+
+### 9zzm.1. Gałąź na mapie i katalog (`data/forest-map.js`, `data/forest.js`, `data/items.js`)
+
+- `FOREST_SCENE.objects` — nowy obiekt `{ id: "latarenka", kind: "lanternBranch", name: "Gałąź na latarenkę", x: 7,
+y: 1, glade: "polanka" }` (wolny kafelek u góry Ćmiej polanki, nad nim obwódka drzew; po korytku na liście obiektów).
+- `LANTERN` — dopisane `decor: "lampa:cmy"` (nagroda za cały album): `{ min: 1, max: 3, reward: 20, decor:
+"lampa:cmy" }`.
+- `DECOR["lampa:cmy"]` (po `lampa:krysztal`): `{ slot: "lampa", name: "Lampka z ćmami", price: null, cozy: 3, source:
+"las", hint: "zbierz wszystkie 12 ciem w Albumie ciem (latarenka na Ćmiej polance w Lesie)" }`. Przytulność 3 — jak
+  Lampa-dynia za Dziupaki (test balansu `farma-ozdoby`: ozdoba spoza wypraw nie ma więcej niż najlepsza za Dziupaki
+  w tym slocie).
+- `DECOR_SOURCES.las = { label: "Nagroda z Lasu za farmą" }`; `rewardHint(key)` zwraca `hint` dla źródeł
+  `przyjazn`, `wedrowiec` i `las` — w Gniazdku wiersz „Nagroda z Lasu za farmą: zbierz wszystkie 12 ciem…”.
+
+### 9zzm.2. Logika (`sim/forest.js`, `state.js`)
+
+- `hangLantern(state)` i `lanternHung(state)` — bez zmian z L1 (raz dziennie, tylko przy odzyskanej Ćmiej polance;
+  powody `polana-zamknieta`, `juz-wisi` — tekst „Latarenka już wisi — ćmy przylecą w nocy.”).
+- `mothsMorning` — przy `complete` (ostatnia nowa ćma) woła `giveAlbumLamp(state)`: `LANTERN.decor` do
+  `state.decor.owned` (bez powtórzeń), a gdy `state.decor.lampa` jest puste — lampka od razu stoi w chatce (zajęte
+  miejsce zostaje, lampkę ustawia się w Gniazdku). Zdarzenie `moths` ma nowe pole `decor` (`"lampa:cmy"` albo `null`).
+- `restoreAlbumLamp(state)` (eksport) — pełny album (`albumCount === 12`), a lampki nie ma w posiadanych → dopisuje ją
+  (bez stawiania). `loadState` woła ją po `restoreUniqueDecor` („nic nie ginie”, np. zapis z innego urządzenia).
+
+### 9zzm.3. Stuknięcie gałęzi (`main.js`)
+
+- `useObject` — gałąź `lanternBranch` → `lanternAct(object)`:
+  - latarenka już wisi (`lanternHung`) — `play("klik", { volume: 0.4, pitch: 1.2 })` i `forestSheets.album()`;
+  - inaczej `hangLantern`; odmowa — `reasonText(reason)` i `klik` (pitch 0,7, głośność 0,3);
+  - zawieszona — `actionsToday += 1`, `play("dzwonek", { volume: 0.35, pitch: 1.4 })`, cząsteczki
+    `renderer.burst("latarenka", x + 0.3, y)`, `joy()` i komunikat „Latarenka wisi na gałęzi. W nocy przylecą do niej
+    ćmy — rano Sówka je policzy. Album ciem — stuknij gałąź.”
+- `const forestSheets = createForestSheets({ sheets, state: () => state, items, play })` (po Kuźni); kontekst
+  `createSheets` ma pole `forest: { album(options), mothsCard(event, options) }` (wywołania przez `forestSheets`).
+
+### 9zzm.4. Rysunki (`render/art/moths.js` — nowy plik)
+
+- `FOREST_MOTH_ART` (klucze jak `MOTHS`): `wing` / `wing2` (skrzydła przednie / tylne; `"rainbow"` — gradient),
+  `body`, `fur`, `pattern`, dodatki:
+
+  | Ćma          | wing / wing2          | body / fur            | pattern    | dodatki                                        |
+  | ------------ | --------------------- | --------------------- | ---------- | ---------------------------------------------- |
+  | `pizamowa`   | `#bcd4ff` / `#a9c4f7` | `#e8eeff` / `#ffffff` | `stripes`  | `stripe: #fffaf2`, szlafmyca, `sleepy` (i „z”) |
+  | `poduszkowa` | `#ffe3ec` / `#ffd3e0` | `#fffaf2` / `#ffffff` | `quilt`    | `fluffy` (większy kołnierz)                    |
+  | `kocykowa`   | `#f6a891` / `#ef957c` | `#ffe6d6` / `#fff3e0` | `plaid`    | —                                              |
+  | `herbaciana` | `#f6c987` / `#efb56d` | `#fff1d6` / `#fffaf2` | `linden`   | `cup` (filiżanka z parą)                       |
+  | `lawendowa`  | `#cdb8f4` / `#bca5ec` | `#f1eaff` / `#ffffff` | `lavender` | —                                              |
+  | `kropeczka`  | `#fff0a0` / `#ffe27a` | `#fffaf2` / `#ffffff` | `dots`     | kropki także na brzuszku                       |
+  | `sniezynka`  | `#f7fbff` / `#e2f1ff` | `#ffffff` / `#ffffff` | `snow`     | `edge: #a8d4ff` (brzeg skrzydeł)               |
+  | `mgielka`    | `#dfe4ef` / `#cfd6e6` | `#eef0f7` / `#ffffff` | `mist`     | `faint` (przezroczystość 0,78)                 |
+  | `brokatowa`  | `rainbow` / `rainbow` | `#fff3fb` / `#ffffff` | `glitter`  | —                                              |
+  | `festynowa`  | `#ffdc94` / `#ffca72` | `#fff6dc` / `#ffffff` | `confetti` | czapeczka na festyn                            |
+  | `kawowa`     | `#c28d62` / `#a9764e` | `#f1dcc0` / `#fff3e0` | `beans`    | `wide` (oczy r 0,04 i buzia „o”)               |
+  | `ksiezycowa` | `#5560a8` / `#444e90` | `#7781c2` / `#c9d3ff` | `moons`    | korona, `dark` (jasne żyłki), `size: 0.84`     |
+
+- `drawForestMoth(context, x, y, kind, { size = 1, time = 0, reducedMotion, flip, silhouette, glow })` — (x, y) to
+  środek ćmy, `s = size × (art.size || 1)`:
+  - ruch: `flap = 0.72 + 0.28 · |cos(time · 8 + x · 3)|` (time 0 — skrzydła rozłożone), kołysanie `sin(time · 2.6 + x)
+· 0.02 · s`; `reducedMotion` — bez ruchu; kontur `LINE · 0.85 · min(1, 0.5 + s · 0.5)`;
+  - skrzydła po obu stronach (`scale(side · flap, 1)`): tylne `hindwingPath` (od (0,04; 0) krzywymi Béziera przez
+    (0,2; −0,01), (0,37; 0,06) do (0,35; 0,2) i przez (0,33; 0,31), (0,15; 0,31) do (0,04; 0,15)), na nim przednie
+    `forewingPath` (od (0,04; −0,05) przez (0,1; −0,3), (0,32; −0,4) do czubka (0,44; −0,31), przez (0,52; −0,24),
+    (0,47; −0,06) do (0,35; −0,01) i przez (0,24; 0,03), (0,11; 0,04) do (0,04; 0,03)); każde: wypełnienie, wzór
+    w przycięciu (`clip`) i kontur na wierzchu;
+  - wzory: `stripes` — ukośne paski co 0,1 (szer. 0,04); `quilt` — ukośna kratka co 0,12 i różowe guziczki
+    `#ffb3c7`; `plaid` — jasne pasy `rgba(#fff3e0, 0.65)` co 0,14 i ciemniejsze kreski; `linden` — zielone serduszka
+    lipy `#a8d86e` z żyłką; `lavender` — gałązki z liliowymi pąkami `#8f6bd6`; `dots` — 14 / 7 kolorowych kropek
+    (`hash`); `snow` — błękitny brzeg (`edge`, 0,06) i śnieżynki `#7fbef5`; `mist` — białe obłoczki; `glitter` —
+    tęczowy gradient (`#ffb3d1`, `#fff1a8`, `#b9f0d0`, `#bcdcff`, `#d9c8ff`), białe drobinki i gwiazdki; `confetti`
+    — obrócone prostokąciki w 5 kolorach; `beans` — jaśniejsza „pianka” `#ecd0aa` i ziarenka kawy `#6b4630`;
+    `moons` — półksiężyce `#e9edff` i żółte gwiazdki; na przednim skrzydle dwie żyłki (`rgba(#3b2f4a, 0.16)`,
+    na ciemnych — `rgba(#c9d3ff, 0.6)`);
+  - czułki: łodyżka od (±0,03; −0,16) do (±0,14; −0,34) i pierzasty listek — elipsa 0,05 × 0,024 w (±0,16; −0,355)
+    obrócona o ∓0,5, z kreseczką;
+  - tułów: elipsa (0; 0,08) 0,085 × 0,17 w paski (Kropeczka — w kropki); kołnierzyk-chmurka: 5 kuleczek (`fluffy` — 7) na łuku pod główką, najpierw z konturem, potem te same bez konturu (zostaje tylko zewnętrzny brzeg); główka
+    (0; −0,1) 0,11 × 0,09 z połyskiem, oczy `eye` w (±0,045; −0,1) r 0,03 (`wide` 0,04, `sleepy` — zamknięte),
+    rumieńce, uśmiech (łuk) albo buzia „o” (`wide`);
+  - dodatki: szlafmyca (miękki stożek `#8fb4f0` opadający w prawo, kremowy otok, pompon), czapeczka (różowy stożek
+    w żółte paski, złota gwiazdka), korona (złota z różowym oczkiem), filiżanka (kremowa z herbatą `#d98c4a`, uszko,
+    łapki, dwie smużki pary kołyszące się z `time`), „z” nad Piżamową;
+  - `silhouette` — wszystko w kolorze `#cfc7dc` (przezroczystość 0,8), bez wzorów i dodatków; `glow` — ciepła
+    poświata pod ćmą.
+- `lanternBranch(context, x, y, { hung, time, reducedMotion, evening })` — (x, y) lewy górny róg kafelka; rysunek
+  powiększony `BRANCH_SCALE = 1.4` od podstawy kija (x + 0,4; y + 0,95), więc sięga ponad kafelek jak krzak. Cień,
+  krzywy kij `#a8743f` z konturem (od (x + 0,38; y + 0,92) do (x + 0,4; y + 0,16) i ramię do (x + 0,78; y + 0,14)),
+  haczyk (łuk r 0,04), trzy listki `#7cc96a` i kępka trawy. `hung` — latarenka na haczyku: kołysze się o
+  `sin(time · 1.8) · 0.12`, poświata `rgba(#fff1a8, 0.4)` (wieczorem 0,6), daszek i spód `#7a5236`, szybka `#fff1a8`
+  z płomykiem `#ffb347`, listewki i połysk. `evening` — dwie małe ćmy (Piżamowa i Poduszkowa, `size` 0,3) krążą po
+  elipsie 0,32 × 0,14 wokół (x + 0,78; y + 0,42) (kąt `time · 1.3` + przesunięcie π).
+- `mothLamp(context, x, y, { time, reducedMotion })` — (x, y) podstawa: poświata, cień, podstawka `#7a5236`, nóżka
+  `#a8743f`, abażur-trapez `#fff3d6` z różową falbanką z kuleczek, dwie liliowe sylwetki ciem na abażurze i trzy
+  maleńkie ćmy z albumu (Lawendowa i Kropeczka na brzegu, Księżycowa Mała z boku; `size` 0,2–0,22).
+
+### 9zzm.5. Rysowanie (`render/world.js`, `render/items.js`, `render/interior.js`)
+
+- `drawWoodsActors(scene, state, time, scared, ppu, evening)` — gałąź rysuje się co klatkę (latarenka się kołysze),
+  tylko gdy jej polana jest odzyskana (inaczej zasłania ją mgiełka tła): `lanternBranch(context, x, y, { hung:
+lanternHung(state), time, reducedMotion, evening: evening > 0.35 })`. Klatka podaje `evening` (pora dnia z
+  `eveningShare`).
+- `burst` — nowy zestaw `latarenka`: 9 cząsteczek `#fff1a8`, prędkość 1,5, `fall: -1.4` (unoszą się), promień 0,05.
+- `createItemPainter().mothCanvas(id, px, silhouette = false)` — płótno z pamięci `cma:<id>:<0|1>`:
+  `drawForestMoth(context, 0.5, 0.55, id, { size: 0.92, silhouette })`.
+- `drawInterior` — `decor.lampa === "lampa:cmy"`: `mothLamp` w (2,6; 4,05), zmniejszona `scale(0.72)` do wysokości
+  innych lamp.
+
+### 9zzm.6. Arkusze (`ui/forest-sheets.js` — nowy plik; `ui/sheets.js`, `style.css`)
+
+- `createForestSheets({ sheets, state, items, play })` → `{ album, mothsCard }`.
+- `album({ onBack })` — arkusz „Album ciem” (`className: "is-album"`, `div.farma-album` z `data-album` = liczba ciem):
+  - notka „W albumie: N z 12 ciem. ” + o latarence: wisi — „Latarenka wisi — rano policzysz ćmy.”; polana odzyskana —
+    „Zawieś latarenkę na gałęzi na Ćmiej polance — rano policzysz ćmy.”; inaczej — „Latarenka czeka na Ćmiej polance
+    — najpierw odzyskaj tę polanę w Lesie.”;
+  - nagroda: przed końcem — „Za każdą nową ćmę — 20 Dziupaków, za cały album — Lampka z ćmami do chatki.”; pełny album
+    (`farma-gift`) — „Cały album! Lampka z ćmami stoi w chatce.” albo „…czeka w Przytulnym Gniazdku („Ustaw”).”;
+  - lista `ul.farma-items` w kolejności `MOTH_IDS` (jak gablota w Kuźni): `li.farma-item` z `data-moth`, `data-found`
+    (`1` / `0`, nieznana — `is-locked`), rysunek `mothCanvas` (40 px; nieznana — sylwetka), nazwa albo „???”, pod nią
+    żart i „przyleciała N raz/razy” albo podpowiedź `mothHint(id)`;
+  - na dole „Te ćmy są z Lasu — spokojne. Zadziorne mieszkają w kopalni.”; przyciski: „Wróć” (gdy `onBack`) i „Zamknij”.
+- `mothHint(id)` (eksport): festyn — „Przylatuje w noc po festynie.”; mgła — „Przylatuje tylko w mgliste noce.”; inna
+  pogoda — „Przylatuje, gdy rano pada, grzmi albo świeci tęcza.”; pory roku — „Przylatuje tylko wiosną / latem /
+  jesienią i zimą…” (`SEASON_WHEN`, łączone „ i ”); `weight ≤ 1` — „Rzadki gość — trzeba cierpliwości.”; reszta —
+  „Przylatuje często — wystarczy latarenka.”
+- `mothsCard(event, { onBack })` — `article.farma-letter.farma-moths` (`data-moths` — lista ciem): „W nocy
+  przyleciały:”, `ul.farma-moth-list` — rysunek 56 px (`img.farma-moth-pic`), nazwa i plakietka „Nowa w albumie!”
+  (`.farma-moth-new`, tylko nowe), „Sówka policzyła je i wypuściła. Te ćmy są z Lasu — spokojne.”, przy Dziupakach —
+  „Za nowe ćmy w albumie: +N Dziupaków.”, przy pełnym albumie — „Cały Album ciem! W chatce czeka Lampka z ćmami.”
+  i przycisk „Album ciem” (`data-album`; `klik` i `album({ onBack })`).
+- `sheets.morning` — po liście linijek, przed listami: dla każdego zdarzenia `moths` z ćmami `ctx.forest.mothsCard(event,
+{ onBack })`, gdzie „Wróć” z albumu otwiera z powrotem tę samą kartę „Poranek”.
+- `sheets.bag` — pod narzędziami za Wypluffki, gdy Las jest otwarty (`forestOpen`): wiersz `.farma-album-row` —
+  rysunek Piżamowej (sylwetka przy pustym albumie), „Album ciem: N z 12” i „Otwórz” (`data-album`; album z „Wróć”
+  do plecaka).
+- `style.css`: `.farma-letter.farma-moths` (tło `#f6f2ff`, ramka `inset 0 0 0 2px #b9a1ea`), `.farma-moth-list`
+  (flex z zawijaniem, odstępy 8 / 14 px, bez kropek), `li` (kolumna, min. 84 px, tekst 14 px), `.farma-moth-new`
+  (żółta pastylka `#fff1a8` z konturem 1,5 px, 12 px, pogrubiona), przycisk w karcie — odstęp 8 px od góry.
+
+### 9zzm.7. Karta „Poranek”, ikonka i podpowiedź (`ui/texts.js`, `ui/svg-icons.js`)
+
+- `morningLines` — zdarzenie `moths` (ikona `moth`): „Do latarenki w Lesie przyleciała / przyleciały w nocy N ćma /
+  ćmy — K nowa / nowe / nowych w Albumie ciem.” (bez nowych — bez dopisku po myślniku).
+- `mothIcon` (40 × 40, `MORNING_ICONS.moth`): Piżamowa w paski — dwa błękitne skrzydła przednie `#bcd4ff` z białymi
+  paskami, tylne `#a9c4f7`, czułki, tułów i główka `#e8eeff` z oczkami, w prawym dolnym rogu żółta latarenka
+  `#fff1a8` z uchwytem, biały błysk.
+- `hintFor` miejsca `las` — po korytku, przed „Runo zebrane…”: Ćmia polanka odzyskana, latarenka nie wisi — „Na Ćmiej
+  polance (na górze) jest gałąź — stuknij ją i zawieś latarenkę. Rano policzysz ćmy.”
+
+### 9zzm.8. Testy
+
+- `tests/unit/farma-las-cmy.test.mjs` (nowy, 6 testów): gałąź na wolnym kafelku Ćmiej polanki; Lampka z ćmami —
+  `source: "las"`, bez ceny, z podpowiedzią, Przytulność nie większa niż Lampa-dynia; cały album → lampka
+  w posiadanych i w chatce (`decor` w zdarzeniu, drugi raz nie dochodzi); przy Lampie-dyni — lampka tylko do
+  posiadanych; `loadState` z pełnym albumem bez lampki — lampka wraca (bez stawiania), niepełny album — nie; linijka
+  Poranka (1 ćma / 3 ćmy, 2 nowe) i podpowiedź o gałęzi.
+- `tests/e2e/telefon/farma-las.spec.js` — nowy test „Las L5…” (× 5 telefonów): dzień 4., wszystkie polany, gałąź
+  (7, 1) palcem — „Latarenka wisi na gałęzi”, `hungDay` 4; drugie stuknięcie — „Album ciem”, „W albumie: 0 z 12 ciem.
+  Latarenka wisi”, 12 nieznanych; noc — blok „W nocy przyleciały:” z rysunkami i plakietkami, „+N Dziupaków”;
+  „Album ciem” z karty → znane ćmy, „Wróć” → karta „Poranek”; plecak — „Album ciem: N z 12”, „Otwórz”, „Wróć” do
+  plecaka; zapis — ćmy w `las.moths` dokumentu `farma`.
+
+### 9zzm.9. Odstępstwa od Analizy 13
+
+- Latarenkę wiesza się o dowolnej porze dnia (raz dziennie), nie tylko wieczorem — ćmy i tak przylatują w nocy.
+- Lampka z ćmami ma Przytulność 3 (jak Lampa-dynia), a nie więcej — zasada balansu ozdób (rozdz. 9h).
+- Album otwiera się też z karty „Poranek” (przycisk „Album ciem”), nie tylko z latarenki i plecaka.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -9678,8 +9852,11 @@ pile })`.
 
 - `farma-las-za-farma` (L1, Analiza 13) — Las za farmą: polany, runo, chochliki i stos maili, Tryb Przytulny, dziki
   i trufle, latarenka i album ciem, zabłąkana kózka, stary zapis bez `las` (rozdz. 9zzk.10).
-- e2e `farma-las.spec.js` (L2–L4) — list Wujka i brama do Lasu, chochliki, stos maili, runo, kopalnia na polanie,
-  korytko i trufla, zabłąkana kózka, Tryb Przytulny (rozdz. 9zzl.9).
+- e2e `farma-las.spec.js` (L2–L5) — list Wujka i brama do Lasu, chochliki, stos maili, runo, kopalnia na polanie,
+  korytko i trufla, zabłąkana kózka, Tryb Przytulny (rozdz. 9zzl.9), latarenka, ćmy na karcie „Poranek” i Album ciem
+  (rozdz. 9zzm.8).
+- `farma-las-cmy` (L5) — gałąź na latarenkę, Lampka z ćmami za cały album (stoi / tylko do posiadanych), przywracanie
+  lampki przy wczytaniu, linijka Poranka i podpowiedź (rozdz. 9zzm.8).
 - `farma-kuchnia` (KU1, etap 4) — katalog przepisów i bonusów, gotowanie, jakość dań, sprzedaż, prezenty, przepisy
   w sklepach i na kramach, Zeszyt, zapis `kitchen` (rozdz. 9zs.6).
 - `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).

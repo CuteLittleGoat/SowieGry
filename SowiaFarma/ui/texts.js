@@ -16,7 +16,7 @@ import { UPGRADES, maxLevel } from "../data/upgrades.js";
 import { isReady, isSleeping, readyCount, thirstyCount, waterLeft } from "../sim/actions.js";
 import { tileAt, tilesOf } from "../sim/areas.js";
 import { festivalToday, upgradeName } from "../sim/economy.js";
-import { boarsFed, gladeOpen, pileGuards } from "../sim/forest.js";
+import { boarsFed, gladeOpen, lanternHung, pileGuards } from "../sim/forest.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
 import { dryerFree, lineDries, robotState } from "../sim/laundry.js";
 import { upcomingFor, visitFor } from "../sim/visitors.js";
@@ -455,6 +455,15 @@ export function morningLines(events) {
           ? "Dziki zjadły w nocy żołędzie z korytka i zostawiły truflę — leży przy legowisku w Lesie!"
           : "Dziki zjadły w nocy żołędzie z korytka i nie przyszły ryć na farmie. Chrrr…",
       });
+    } else if (event.type === "moths") {
+      // Ćmia latarenka (L5): ćmy z nocy z latarenką — rysunki w bloku pod linijkami (ui/forest-sheets.js).
+      const count = event.list.length;
+      const fresh = event.fresh.length;
+      const news = fresh ? ` — ${fresh} ${plural(fresh, ["nowa", "nowe", "nowych"])} w Albumie ciem` : "";
+      lines.push({
+        icon: "moth",
+        text: `Do latarenki w Lesie ${plural(count, ["przyleciała", "przyleciały", "przyleciało"])} w nocy ${count} ${plural(count, ["ćma", "ćmy", "ciem"])}${news}.`,
+      });
     } else if (event.type === "lostGoat") {
       const name = FRIENDS[event.goat]?.short || "Kózka";
       lines.push({
@@ -608,7 +617,7 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     if (!baskets.length) return "Lada pusta — mieszkańcy przyniosą kosze z praniem jutro rano. Drzwi na dole — ulica.";
     return `Stuknij ladę, ${state.levels?.pralka ? "pralkę" : "balię"} albo sznurek — przy każdym koszu jest przycisk „Dalej”. Drzwi na dole — ulica.`;
   }
-  // Las za farmą (Analiza 13, L2–L4): kózka w krzaku, chochliki, stos maili, trufla, runo, korytko.
+  // Las za farmą (Analiza 13, L2–L5): kózka w krzaku, chochliki, stos maili, trufla, runo, korytko, latarenka.
   if (place === "las") {
     const las = state.las || {};
     if (las.lostGoat?.day === state.day)
@@ -623,6 +632,9 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
       return "Stuknij runo albo przeciągnij palcem po ściółce, żeby zebrać. Furtka na dole — na farmę.";
     if (gladeOpen(state, "zakatek") && !boarsFed(state))
       return "Korytko w Dziczym zakątku: 3 żołędzie — tej nocy dziki nie przyjdą na farmę.";
+    // L5: gałąź na latarenkę na Ćmiej polance.
+    if (gladeOpen(state, "polanka") && !lanternHung(state))
+      return "Na Ćmiej polance (na górze) jest gałąź — stuknij ją i zawieś latarenkę. Rano policzysz ćmy.";
     return "Runo zebrane — nowe wyrośnie jutro rano. Wejście do kopalni z lewej, furtka na dole — na farmę.";
   }
   if (place === "miasto") {

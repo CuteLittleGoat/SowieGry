@@ -45,6 +45,7 @@ import {
   wallpaperPattern,
 } from "./art/decor.js";
 import { paintMineLoot } from "./art/items.js";
+import { mothLamp } from "./art/moths.js";
 import { sowieDrzewko } from "./art/tree.js";
 import { paintKitchenGear } from "./art/dishes.js";
 import {
@@ -968,6 +969,15 @@ function drawHouse(context, scene, state) {
   if (decor.dywan) rug(context, decor.dywan, 2.3, 5.2, 3.4, 1.5);
   if (decor.lampa === "lampa:dynia") pumpkinLamp(context, 2.6, 4.05);
   else if (decor.lampa === "lampa:krysztal") crystalLamp(context, 2.6, 4.05);
+  // Las za farmą (L5): Lampka z ćmami za cały Album ciem (rysunek z render/art/moths.js, zmniejszony do wysokości
+  // innych lamp).
+  else if (decor.lampa === "lampa:cmy") {
+    context.save();
+    context.translate(2.6, 4.05);
+    context.scale(0.72, 0.72);
+    mothLamp(context, 0, 0);
+    context.restore();
+  }
   // Etap 3 (P5b-2): ozdoby wędrownych kupców — latarnia górnicza (Wiesław) i słoiki miodu na lewym końcu parapetu
   // chatki, przed doniczkami (Bazyli).
   else if (decor.lampa === "lampa:gornicza") minerLamp(context, 2.5, 4.05);

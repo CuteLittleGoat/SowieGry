@@ -2,9 +2,9 @@
 // kafelków szerokości, kamera podąża za Sówką jak na farmie). Cztery polany od dołu do góry, połączone ścieżką
 // (kolumny 5–6) przez rzędy drzew; na ścieżce do nieodzyskanej polany leży stos zaległych maili, a sama polana jest za
 // mgiełką (nie da się na niej wylądować). Na dole furtka „Na farmę” (Sówka wraca przed bramę w płocie), na Polanie przy
-// bramie — wejście do starej kopalni Wujka Romana (Przedsionek). Kafelek (x, y): x w prawo, y w dół. Scena ma ten sam
-// kształt co farma (data/maps.js): `objects`, `trees`, puste `areas` i `buildings` — reszta (polany, runo, chochliki)
-// to pola `forest`.
+// bramie — wejście do starej kopalni Wujka Romana (Przedsionek), na Ćmiej polance — gałąź na latarenkę (etap L5).
+// Kafelek (x, y): x w prawo, y w dół. Scena ma ten sam kształt co farma (data/maps.js): `objects`, `trees`, puste
+// `areas` i `buildings` — reszta (polany, runo, chochliki) to pola `forest`.
 
 const tiles = (list) => Object.freeze(list.map(([x, y]) => Object.freeze([x, y])));
 
@@ -97,6 +97,8 @@ export const FOREST_SCENE = Object.freeze({
     // Dziczy zakątek (etap L4): legowisko pod korzeniami starego dębu i korytko na żołędzie.
     Object.freeze({ id: "legowisko", kind: "den", name: "Legowisko dzików", x: 1, y: 6, w: 2, h: 2, glade: "zakatek" }),
     Object.freeze({ id: "korytko-dzikow", kind: "boarTrough", name: "Korytko", x: 4, y: 8, glade: "zakatek" }),
+    // Ćmia polanka (etap L5): gałąź na latarenkę — wieczorem Sówka wiesza latarenkę, rano liczy ćmy (Album ciem).
+    Object.freeze({ id: "latarenka", kind: "lanternBranch", name: "Gałąź na latarenkę", x: 7, y: 1, glade: "polanka" }),
   ]),
   trees: forestTrees(),
   forest: Object.freeze({

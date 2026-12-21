@@ -83,6 +83,7 @@ import {
 import { ABILITIES, POTIONS } from "./data/mine.js";
 import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
+import { createForestSheets } from "./ui/forest-sheets.js";
 import { createKitchenSheets } from "./ui/kitchen.js";
 import { createFriendSheets } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
@@ -115,7 +116,9 @@ import {
   forestOf,
   forestOpen,
   gladeOpen,
+  hangLantern,
   hitPile,
+  lanternHung,
   nextGlade,
   openForest,
   pickSpot,
@@ -785,6 +788,29 @@ function troughAct(object) {
   );
 }
 
+/**
+ * Gałąź na latarenkę na Ćmiej polance (L5): pierwsze stuknięcie danego dnia — Sówka wiesza latarenkę (w nocy przylecą
+ * ćmy, rano Sówka je policzy — karta „Poranek”); gdy latarenka już wisi — Album ciem.
+ */
+function lanternAct(object) {
+  if (lanternHung(state)) {
+    play("klik", { volume: 0.4, pitch: 1.2 });
+    forestSheets.album();
+    return;
+  }
+  const result = hangLantern(state);
+  if (!result.ok) {
+    toast(reasonText(result.reason));
+    play("klik", { pitch: 0.7, volume: 0.3 });
+    return;
+  }
+  actionsToday += 1;
+  play("dzwonek", { volume: 0.35, pitch: 1.4 });
+  renderer.burst("latarenka", object.x + 0.3, object.y);
+  joy();
+  toast("Latarenka wisi na gałęzi. W nocy przylecą do niej ćmy — rano Sówka je policzy. Album ciem — stuknij gałąź.");
+}
+
 /** Krótkie ściemnienie przy zmianie sceny (0,3 s; bez animacji przy ograniczonym ruchu). */
 function fade() {
   if (reducedMotion()) return;
@@ -1268,6 +1294,8 @@ function useObject(object) {
     toast("„Chrrr…” — rodzinka dzików śpi pod korzeniami starego dębu. Warchlak uśmiecha się przez sen.");
   } else if (object.kind === "boarTrough") {
     troughAct(object);
+  } else if (object.kind === "lanternBranch") {
+    lanternAct(object);
   } else if (object.kind === "composter") {
     const result = collectCompost(state);
     toast(
@@ -1503,6 +1531,11 @@ const sheets = createSheets({
   recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
   // Etap 4 (PR7): gotowe kosze z pralni na wózku Bartka (ui/laundry.js).
   wagonLaundry: (again) => laundrySheets.wagonList(again),
+  // Las za farmą (L5): Album ciem (z plecaka) i blok ciem na karcie „Poranek” (ui/forest-sheets.js).
+  forest: {
+    album: (options) => forestSheets.album(options),
+    mothsCard: (event, options) => forestSheets.mothsCard(event, options),
+  },
   onSleep: () => goToSleep(),
   friends: () => friendSheets.book(),
   go(place) {
@@ -1571,6 +1604,9 @@ const forgeSheets = createForgeSheets({
   refresh,
   recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
 });
+
+// Las za farmą (Analiza 13, L5) — ui/forest-sheets.js: Album ciem i ćmy na karcie „Poranek”.
+const forestSheets = createForestSheets({ sheets, state: () => state, items, play });
 
 // Kuchnia (etap 4, KU2) — ui/kitchen.js: arkusz „Kuchnia” i Książka kucharska (kuchenka i stół w pokoju Kuchnia).
 const kitchenSheets = createKitchenSheets({ sheets, state: () => state, items, toast, play, refresh });
