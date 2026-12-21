@@ -662,7 +662,8 @@ stageBonus(etap), kinds, goals, board, intro (karty przeszkód na planszy), star
   znaku serca pisanego czcionką: ścieżka `moveTo(x, y + 0,95r)`, dwie krzywe `bezierCurveTo` przez
   (x ∓ 1,55r, y − 0,05r), (x ∓ 0,8r, y − 1,3r) do (x, y − 0,42r) i z powrotem, wypełnienie `fill`, kontur
   `COLORS.kontur` grubości max(1, 0,22r) z zaokrąglonymi łączeniami, biały błysk — elipsa (x − 0,48r; y − 0,42r)
-  0,22r × 0,13r, obrót −0,6, `rgba(255, 255, 255, 0.8)` (ten sam kształt co serduszko w Zagrodzie Sowiej Farmy).
+  0,22r × 0,13r, obrót −0,6, `rgba(255, 255, 255, 0.8)` (ten sam kształt co serduszko w Zagrodzie Sowiej Farmy;
+  w Atlasie grafik — dział „Sowie Trójki”, grupa „Serduszko”, ID 8032).
 - `shapePath(ctx, shape, cx, cy, r)` — kształty tła: `circle` (promień 0,94 r), `square` (bok 1,72 r, narożnik
   0,3 r), `heart` (4 krzywe Béziera, czubek 0,9 r w dół), `star` (10 wierzchołków, 1,02 r / 0,56 r, przesunięta
   0,06 r w dół), `hexagon` (0,98 r, wierzchołek u góry), `diamond` (pion 1,02 r, poziom 0,92 r).

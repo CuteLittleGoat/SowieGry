@@ -207,6 +207,36 @@ const WORLD_NAMES = {
     "Na przycisku „Kompost” pod planszą Łącz i Hoduj (dawniej emoji strzałek recyklingu).",
     ["Łącz i Hoduj"],
   ],
+  "telefon-cichy": [
+    "Telefon wyciszony — odrzuć telefon",
+    "Lawendowy telefon z białym ekranem, a w rogu biały znak zakazu z różowym pierścieniem i ukośną kreską.",
+    "Na czerwonym przycisku „Odrzuć” przy dolnej krawędzi ogrodu, gdy dzwoni telefon Pracu Pracu (dawniej emoji telefonu z zakazem).",
+    ["Sowie Ogrody"],
+  ],
+  ciezarowka: [
+    "Ciężarówka Amic",
+    "Cysterna Amic jak w ogrodzie: czerwona kabina z szybką, biały zbiornik z czerwonymi końcami i zielonym paskiem, trzy szare koła.",
+    "Na czerwonym przycisku „Przegoń 0/3”, gdy ciężarówka Amic zastawia roślinę w ogrodzie (dawniej emoji ciężarówki).",
+    ["Sowie Ogrody"],
+  ],
+  "kozka-zlota": [
+    "Złota kózka",
+    "Złota główka kózki z ciemniejszymi rogami, jasnym pyszczkiem i białą iskierką obok.",
+    "Na złotym, pulsującym przycisku „Złap kózkę!”, gdy złota kózka przebiega przez ogród (dawniej emoji kozy).",
+    ["Sowie Ogrody"],
+  ],
+  nasionko: [
+    "Nasionko",
+    "Brązowe nasionko z jasnym paskiem, dwoma rowkami i kiełkiem z dwóch zielonych listków.",
+    "W zakładce „Prestiż” przy napisie „Nasiona:” i na przyciskach węzłów drzewka obok ceny w nasionach (dawniej emoji kasztana).",
+    ["Sowie Ogrody"],
+  ],
+  sen: [
+    "Sen — literki „z z z”",
+    "Trzy literki „z” rosnące ku dołowi: mała błękitna, średnia lawendowa i duża fioletowa, z konturem.",
+    "Przy Plusk-o-metrze w czasie biegu, gdy humbak odpoczywa po rejsie (dawniej emoji snu).",
+    ["Sowia Ucieczka"],
+  ],
 };
 
 // Opisy rysowanych ikonek osiągnięć (shared/meta/achievement-icons.js).

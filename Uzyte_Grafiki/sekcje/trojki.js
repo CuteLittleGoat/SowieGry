@@ -4,7 +4,7 @@ import { createLevelRun } from "../../SowieTrojki/game.js";
 import { KIND_INFO, KINDS, SPECIAL_INFO } from "../../SowieTrojki/config.js";
 import { levelById } from "../../SowieTrojki/levels.js";
 import { createBoardRenderer } from "../../SowieTrojki/render.js";
-import { TROJKI_SPRITES, createTilePainter } from "../../SowieTrojki/tiles.js";
+import { TROJKI_SPRITES, createTilePainter, drawHeart } from "../../SowieTrojki/tiles.js";
 import { atlasOf, copy, drawSprite, fill, item, pageCanvas } from "../kit.js";
 
 const GAME = ["Sowie Trójki"];
@@ -240,6 +240,24 @@ export const SECTION = {
           "Od rozdziału Sowi Las — cel „Rozwiej dymki Pracu”.",
           GAME,
           (context, w, h) => tileCard(context, w, h, (p) => p.fog(CELL, 2)),
+          { size: TILE },
+        ),
+      ],
+    },
+    {
+      title: "Serduszko",
+      note: "Rysowane na płótnie gry (od zadania 6.12, część I4 — zamiast znaku serca pisanego czcionką).",
+      items: [
+        item(
+          "trojki:serduszko",
+          "Serduszko",
+          "Różowe serduszko z ciemnym konturem i białym błyskiem.",
+          "Unosi się wokół Sówki, gdy bardzo się cieszy (dymek „Super!” albo „Ale combo!”) i gdy jajko trafi do gniazda („Moje pisklątko!”), a także nad pisklęciem, które odlatuje z planszy.",
+          GAME,
+          (context, w, h) => {
+            fill(context, w, h, "#fdf6ff");
+            drawHeart(context, w / 2, h / 2 + h * 0.04, Math.min(w, h) * 0.3);
+          },
           { size: TILE },
         ),
       ],

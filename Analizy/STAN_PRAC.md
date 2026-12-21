@@ -137,7 +137,10 @@ w Chmurach komunikaty „Balkon — chwila oddechu” i „Tęczowa monstera! Go
 W Sowiej Ucieczce, gdy humbak odpoczywa po rejsie, przy Plusk-o-metrze widać rysowane literki „z z z”; tak samo
 opisuje to „Jak grać?”. Zapis gracza bez zmian. Testy: strażnik w `ikonki-swiata.test.mjs` pilnuje teraz całych
 folderów pięciu gier, sprawdza kolejność ikonek w przyciskach Ogrodów, odmianę „nasiono / nasiona / nasion”,
-serduszka Trójek i literki snu; test Ogrodów na telefonie sprawdza ikonki przycisków i drzewka.
+serduszka Trójek i literki snu; test Ogrodów na telefonie sprawdza ikonki przycisków i drzewka. W atlasie (osobny
+commit): telefon wyciszony 2227, ciężarówka Amic 2228, złota kózka 2229, nasionko 2230 i literki snu 2231 w grupie
+„Ikonki Sowiego Świata (zamiast emoji)”, a w dziale „Sowie Trójki” nowa grupa „Serduszko” (8032). Atlas ma teraz
+**2159 grafik**.
 
 **2026-12-21 — Kozi Tulipan z kozimi różkami (Twoja uwaga).** „Do Koziego Tulipana dorysuj kozie rogi w ostatniej
 fazie rozwoju” i „W plonie koziego tulipana też mają być kozie rogi” — zrobione: zza płatków dojrzałego kwiatu i
