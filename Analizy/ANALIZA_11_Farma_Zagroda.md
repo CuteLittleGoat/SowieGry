@@ -226,15 +226,18 @@ CI. Przed Z2 Zagroda nie jest widoczna (Z1 to sama logika), więc nie potrzeba n
 
 ## 12. Decyzje (przyjęte według rekomendacji — zmienisz którąś, poprawię)
 
+**Twoja decyzja (2026-12-21): „Wszystkie zostają”** — po przeglądzie wszystkich decyzji etapu 4 (Analiza 10 — 16,
+Analiza 11 — 10) żadna się nie zmienia; tak działa gra (punkt 6.7 w `STAN_PRAC.md` zamknięty).
+
 | # | Pytanie (ze szkicu) | Rekomendacja — tak budujemy | Decyzja |
 |---|---|---|---|
-| 1 | Zagroda razem z kuchnią czy osobno? | **Osobna część etapu 4, zaraz po Kuchni**, przed Pralnią | ⏳ według rekomendacji |
-| 2 | Lista roślinek | **krówka, kurka, świnka, owieczka + kaczuszka w stawie** (bez indyczki i pszczółki — miód już jest u Bazylego) | ⏳ według rekomendacji |
-| 3 | Czy głaskanie jest potrzebne? | **Nieobowiązkowe** — daje tylko lepszą jakość; „Pogłaszcz wszystkie” przy tabliczce | ⏳ według rekomendacji |
-| 4 | Sprzedaż składników | **Tak, tanio** u Henia i w skrzynce; bez hitu dnia, nie w „Sprzedaj wszystkie plony” | ⏳ według rekomendacji |
-| 5 | Gdzie na farmie | **Prawy dolny róg** (trawa z drzewkami; farma nie rośnie, dom, pole i droga zostają, gdzie są) | ⏳ według rekomendacji |
-| 6 | Wypluffki | **Nic w etapie 4** (bez „Złotej kurki”); później najwyżej wygląd | ⏳ według rekomendacji |
-| 7 | Lis po jajka | **Bez lisa** — Zagroda spokojna i ogrodzona | ⏳ według rekomendacji |
-| 8 | Nazwy | **Mlecz-krówka, Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka, Kaczeńczyk** | ⏳ według rekomendacji |
-| 9 | Grafika | **Od razu w grze** (bez obrazka do akceptacji), poprawki po Twoich testach | ⏳ według rekomendacji |
-| 10 | Warunek budowy | **Pokój Kuchnia w domu** (Zagroda daje składniki do kuchni) | ⏳ według rekomendacji |
+| 1 | Zagroda razem z kuchnią czy osobno? | **Osobna część etapu 4, zaraz po Kuchni**, przed Pralnią | ✅ zostaje (2026-12-21) |
+| 2 | Lista roślinek | **krówka, kurka, świnka, owieczka + kaczuszka w stawie** (bez indyczki i pszczółki — miód już jest u Bazylego) | ✅ zostaje (2026-12-21) |
+| 3 | Czy głaskanie jest potrzebne? | **Nieobowiązkowe** — daje tylko lepszą jakość; „Pogłaszcz wszystkie” przy tabliczce | ✅ zostaje (2026-12-21) |
+| 4 | Sprzedaż składników | **Tak, tanio** u Henia i w skrzynce; bez hitu dnia, nie w „Sprzedaj wszystkie plony” | ✅ zostaje (2026-12-21) |
+| 5 | Gdzie na farmie | **Prawy dolny róg** (trawa z drzewkami; farma nie rośnie, dom, pole i droga zostają, gdzie są) | ✅ zostaje (2026-12-21) |
+| 6 | Wypluffki | **Nic w etapie 4** (bez „Złotej kurki”); później najwyżej wygląd | ✅ zostaje (2026-12-21) |
+| 7 | Lis po jajka | **Bez lisa** — Zagroda spokojna i ogrodzona | ✅ zostaje (2026-12-21) |
+| 8 | Nazwy | **Mlecz-krówka, Kurkowy krzaczek, Boczkowiec, Wełnianka-owieczka, Kaczeńczyk** | ✅ zostaje (2026-12-21) |
+| 9 | Grafika | **Od razu w grze** (bez obrazka do akceptacji), poprawki po Twoich testach | ✅ zostaje (2026-12-21) |
+| 10 | Warunek budowy | **Pokój Kuchnia w domu** (Zagroda daje składniki do kuchni) | ✅ zostaje (2026-12-21) |

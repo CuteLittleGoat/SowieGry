@@ -494,21 +494,24 @@ Analiza 11. **Testy na telefonie** — na Twoje polecenie („testy na telefonie
 
 ## 12. Decyzje (przyjęte według rekomendacji — zmienisz którąś, poprawię)
 
+**Twoja decyzja (2026-12-21): „Wszystkie zostają”** — po przeglądzie wszystkich decyzji etapu 4 (Analiza 10 — 16,
+Analiza 11 — 10) żadna się nie zmienia; tak działa gra (punkt 6.7 w `STAN_PRAC.md` zamknięty).
+
 | # | Pytanie (ze szkicu) | Rekomendacja — tak budujemy | Decyzja |
 |---|---|---|---|
-| 1 | Kolejność w etapie 4 | **Kuchnia → Zagroda → Pralnia** | ⏳ według rekomendacji |
-| 2 | Pranie i gotowanie — chwila czy „gotowe rano”? | **Gotowanie od razu** (animacja garnka); **pranie — krótkie cykle w sekundach**, wszystko w toku kończy się w nocy | ⏳ według rekomendacji |
-| 3 | Kuchnia w chatce czy po rozbudowie? | **Dopiero w pokoju Kuchnia** (bez kuchenki polowej) | ⏳ według rekomendacji |
-| 4 | Bonus z dania — cała wyprawa czy kilka poziomów? | **Cała wyprawa**, jedno danie, zjedzone przy zejściu, mniejsze niż Iskierki | ⏳ według rekomendacji |
-| 5 | Ile przepisów i skąd | **28** (sklepy 6 mieszkańców, kramy 5 gości, Zeszyt Wujka) + **13** z Zagrody (7 w sklepach, 5 od kózek, 1 u Bogny) | ⏳ według rekomendacji |
-| 6 | Składniki „ze sklepu” | **Tylko mąka i cukier** w Kozim Sklepiku (8 Dziupaków) — reszta z farmy, lasu, kopalni i Zagrody | ⏳ według rekomendacji |
-| 7 | Jakość dania | średnia jakości plonów; przełącznik „Najlepsze składniki” (domyślnie włączony); miedziane garnki — w górę | ⏳ według rekomendacji |
-| 8 | Sprzedaż dań i „Bistro” | **u Henia i w skrzynce**, ≈ 1,3 × składników, **bez Bistro** | ⏳ według rekomendacji |
-| 9 | Pralnia — miasteczko czy farma; nazwa | **Sowiogród**, między Kuźnią a Placem wędrowców; **„Pralnia pod Bąbelkiem”** | ⏳ według rekomendacji |
-| 10 | Sortowanie i prasowanie — minigry czy stuknięcia? | **Krótkie minigry bez przegrywania** (błąd = mniej gwiazdek); magiel i Zębatka zastępują prasowanie | ⏳ według rekomendacji |
-| 11 | Pomocnicy — sowy-roboty: ilu, za co, czy w kuchni | **3 roboty** (Trybik, Zębatka, Śrubka) od Poli, Dziupaki + ruda, **nakręcanie rano**; **nie w kuchni** | ⏳ według rekomendacji |
-| 12 | Ile zarabia pralnia i kuchnia | **Pralnia ok. 15–25% farmy, kuchnia +5–7%** (symulator, rozdz. 9) | ⏳ według rekomendacji |
-| 13 | Co za Wypluffki | **Nic w etapie 4** (później najwyżej wygląd) | ⏳ według rekomendacji |
-| 14 | Atlas grafik | **po każdej części** (Kuchnia, Zagroda, Pralnia), osobnym commitem | ⏳ według rekomendacji |
-| 15 | Grafiki — do akceptacji czy od razu? | **od razu w grze** (jak etap 3), poprawki po Twoich testach | ⏳ według rekomendacji |
-| 16 | Kiedy list o pralni | **Ranga 2 i co najmniej 40. dzień** | ⏳ według rekomendacji |
+| 1 | Kolejność w etapie 4 | **Kuchnia → Zagroda → Pralnia** | ✅ zostaje (2026-12-21) |
+| 2 | Pranie i gotowanie — chwila czy „gotowe rano”? | **Gotowanie od razu** (animacja garnka); **pranie — krótkie cykle w sekundach**, wszystko w toku kończy się w nocy | ✅ zostaje (2026-12-21) |
+| 3 | Kuchnia w chatce czy po rozbudowie? | **Dopiero w pokoju Kuchnia** (bez kuchenki polowej) | ✅ zostaje (2026-12-21) |
+| 4 | Bonus z dania — cała wyprawa czy kilka poziomów? | **Cała wyprawa**, jedno danie, zjedzone przy zejściu, mniejsze niż Iskierki | ✅ zostaje (2026-12-21) |
+| 5 | Ile przepisów i skąd | **28** (sklepy 6 mieszkańców, kramy 5 gości, Zeszyt Wujka) + **13** z Zagrody (7 w sklepach, 5 od kózek, 1 u Bogny) | ✅ zostaje (2026-12-21) |
+| 6 | Składniki „ze sklepu” | **Tylko mąka i cukier** w Kozim Sklepiku (8 Dziupaków) — reszta z farmy, lasu, kopalni i Zagrody | ✅ zostaje (2026-12-21) |
+| 7 | Jakość dania | średnia jakości plonów; przełącznik „Najlepsze składniki” (domyślnie włączony); miedziane garnki — w górę | ✅ zostaje (2026-12-21) |
+| 8 | Sprzedaż dań i „Bistro” | **u Henia i w skrzynce**, ≈ 1,3 × składników, **bez Bistro** | ✅ zostaje (2026-12-21) |
+| 9 | Pralnia — miasteczko czy farma; nazwa | **Sowiogród**, między Kuźnią a Placem wędrowców; **„Pralnia pod Bąbelkiem”** | ✅ zostaje (2026-12-21) |
+| 10 | Sortowanie i prasowanie — minigry czy stuknięcia? | **Krótkie minigry bez przegrywania** (błąd = mniej gwiazdek); magiel i Zębatka zastępują prasowanie | ✅ zostaje (2026-12-21) |
+| 11 | Pomocnicy — sowy-roboty: ilu, za co, czy w kuchni | **3 roboty** (Trybik, Zębatka, Śrubka) od Poli, Dziupaki + ruda, **nakręcanie rano**; **nie w kuchni** | ✅ zostaje (2026-12-21) |
+| 12 | Ile zarabia pralnia i kuchnia | **Pralnia ok. 15–25% farmy, kuchnia +5–7%** (symulator, rozdz. 9) | ✅ zostaje (2026-12-21) |
+| 13 | Co za Wypluffki | **Nic w etapie 4** (później najwyżej wygląd) | ✅ zostaje (2026-12-21) |
+| 14 | Atlas grafik | **po każdej części** (Kuchnia, Zagroda, Pralnia), osobnym commitem | ✅ zostaje (2026-12-21) |
+| 15 | Grafiki — do akceptacji czy od razu? | **od razu w grze** (jak etap 3), poprawki po Twoich testach | ✅ zostaje (2026-12-21) |
+| 16 | Kiedy list o pralni | **Ranga 2 i co najmniej 40. dzień** | ✅ zostaje (2026-12-21) |
