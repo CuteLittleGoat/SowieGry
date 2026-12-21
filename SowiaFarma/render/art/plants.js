@@ -3382,6 +3382,183 @@ export const PLANT_ART = {
     },
   },
 
+  // ---------- Kozie odmiany (Analiza 14, etap M3 — niespodzianka) ----------
+  // Z nasion zwykłej rośliny czasem wyrasta jej kozia odmiana (SURPRISES w data/plants.js). Do etapu 2 rysunek jest
+  // dokładnie taki jak zwykłej rośliny (kózka pokazuje się dopiero na etapie 3 — śpi, na etapie 4 mruga).
+
+  // Kozia rzodkiewka: różowa bulwa z buzią kózki, różki z natki, uszka i biała bródka zamiast korzonka.
+  koziaRzodkiewka: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      if (stage === 2) return PLANT_ART.rzodkiewka.draw(context, stage);
+      const s = [0, 0, 0.62, 0.85, 1][stage];
+      rosette(context, [-1, -0.4, 0.35, 0.95], 0.42 * s, 0.15 * s, GREENS.leaf);
+      const r = stage === 4 ? 0.19 : 0.12;
+      goatRadish(context, 0, -r * 0.62, r, stage === 4 ? blink : true);
+    },
+    item(context, blink) {
+      for (const angle of [-0.45, 0.45]) leaf(context, 0, -0.14, 0.24, 0.09, angle, GREENS.leaf);
+      goatRadish(context, 0, 0.06, 0.25, blink);
+    },
+  },
+
+  // Kozi tulipan: kielich tulipana z buzią kózki (zewnętrzne płatki jak różki) i białą bródką.
+  koziTulipan: {
+    sprout: "blade",
+    draw(context, stage, blink) {
+      if (stage === 2) return PLANT_ART.tulipan.draw(context, stage);
+      const h = [0, 0, 0.42, 0.62, 0.7][stage];
+      const heads = clumpHeads(h, 3);
+      leaf(context, -0.03, -0.02, 0.4 * (h / 0.7), 0.13, -0.55, GREENS.blue);
+      leaf(context, 0.03, -0.02, 0.36 * (h / 0.7), 0.12, 0.55, GREENS.blue);
+      clumpStems(context, heads, GREENS.blue);
+      for (const [x, y, r] of heads) {
+        if (stage === 3) {
+          // Pąk z białą bródką — kózka jeszcze śpi w środku.
+          goatBeard(context, x, y + 0.02, 0.07 * r);
+          ell(context, x, y - 0.05, 0.06 * r, 0.09 * r, "#b5dd8a", LINE * 0.8);
+        } else goatTulip(context, x, y - 0.06, 0.17 * r, x ? "#ff8fb0" : "#ff6f9a", blink);
+      }
+    },
+    item(context, blink) {
+      bouquet(context, (x, y) => goatTulip(context, x, y, 0.17, "#ff6f9a", blink), GREENS.blue);
+    },
+  },
+
+  // Kozia truskawka: truskawki-kózki w białe kropki, z różkami, uszkami i buzią.
+  koziaTruskawka: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      if (stage === 2) return PLANT_ART.truskawka.draw(context, stage);
+      const s = [0, 0, 0.65, 0.9, 1][stage];
+      for (const [dx, angle] of [
+        [-0.08, -0.9],
+        [0.08, 0.9],
+        [0, -0.25],
+        [0, 0.3],
+      ]) {
+        const tipX = dx + Math.sin(angle) * 0.22 * s;
+        const tipY = -0.04 - Math.cos(angle) * 0.22 * s;
+        stroke(
+          context,
+          [
+            [0, -0.02],
+            [tipX, tipY],
+          ],
+          GREENS.dark,
+          0.02,
+        );
+        for (const turn of [-0.65, 0, 0.65])
+          leaf(context, tipX, tipY, 0.2 * s, 0.12 * s, angle + turn, GREENS.leaf, { vein: true });
+      }
+      if (stage === 3) {
+        // Zielone truskawki-kózki śpią.
+        goatStrawberry(context, -0.26, -0.1, 0.075, true, "#b5dd8a");
+        goatStrawberry(context, 0.25, -0.13, 0.075, true, "#b5dd8a");
+      } else {
+        goatStrawberry(context, -0.27, -0.06, 0.1, blink);
+        goatStrawberry(context, 0.27, -0.08, 0.1, blink);
+        goatStrawberry(context, 0.02, 0.02, 0.09, blink);
+      }
+    },
+    item(context, blink) {
+      for (const angle of [-0.9, 0.9]) leaf(context, 0, 0.1, 0.3, 0.14, angle, GREENS.leaf);
+      goatStrawberry(context, 0, 0.02, 0.27, blink);
+    },
+  },
+
+  // Kozi słonecznik: buzia kózki w środku kwiatu, płatki dookoła jak grzywka, różki i uszka na płatkach.
+  koziSlonecznik: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      if (stage === 2) return PLANT_ART.slonecznik.draw(context, stage);
+      const h = [0, 0, 0.5, 0.85, 0.95][stage];
+      stalk(
+        context,
+        [
+          [0, 0],
+          [0.05, -h * 0.5],
+          [0.03, -h],
+        ],
+        GREENS.dark,
+        0.04,
+      );
+      for (const [y, side] of [
+        [0.3, -1],
+        [0.5, 1],
+        [0.72, -1],
+      ])
+        leaf(context, 0.03, -h * y, 0.28, 0.14, side * 1.1, GREENS.leaf);
+      if (stage === 3) {
+        // Zielony pąk z buzią, która jeszcze śpi.
+        star(context, 0.03, -h, 0.14, 8, 0.6, "#c9d66a", LINE * 0.7);
+        ell(context, 0.03, -h, 0.085, 0.085, "#fffaf2", LINE * 0.7);
+        goatFace(context, 0.03, -h, 0.085, true);
+      } else goatSunflower(context, 0.04, -h, 0.17, blink);
+    },
+    item(context, blink) {
+      stalk(
+        context,
+        [
+          [0.05, 0.45],
+          [0, 0.0],
+        ],
+        GREENS.dark,
+        0.04,
+      );
+      leaf(context, 0.03, 0.3, 0.2, 0.1, 1.2, GREENS.leaf);
+      goatSunflower(context, 0, -0.08, 0.22, blink);
+    },
+  },
+
+  // Kozia dynia: dynia z różkami, uszkami, buzią i bródką z zielonego wąsa.
+  koziaDynia: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      if (stage === 2) return PLANT_ART.dynia.draw(context, stage);
+      const s = [0, 0, 0.6, 0.9, 1][stage];
+      cloud(
+        context,
+        [
+          [-0.25 * s, -0.18 * s, 0.15 * s],
+          [0.25 * s, -0.2 * s, 0.15 * s],
+          [0, -0.3 * s, 0.17 * s],
+        ],
+        GREENS.dark,
+      );
+      leafMarks(
+        context,
+        [
+          [-0.22 * s, -0.2 * s, 0.09 * s],
+          [0.05 * s, -0.32 * s, 0.1 * s],
+        ],
+        GREENS.leaf,
+      );
+      tendril(context, -0.38 * s, -0.08, 0.05);
+      if (stage === 3) goatPumpkin(context, 0.08, -0.1, 0.12, "#9bd36a", true);
+      else goatPumpkin(context, 0.02, -0.14, 0.23, "#f08a24", blink);
+    },
+    item(context, blink) {
+      goatPumpkin(context, 0, 0.02, 0.32, "#f08a24", blink);
+    },
+  },
+
+  // Kozia kapusta: główka kózki otulona liśćmi kapusty jak chustką, różki wystają spod chustki.
+  koziaKapusta: {
+    sprout: "round",
+    draw(context, stage, blink) {
+      if (stage === 2) return PLANT_ART.kapusta.draw(context, stage);
+      const s = [0, 0, 0.6, 0.85, 1][stage];
+      for (const angle of [-1.35, 1.35, -0.75, 0.75])
+        leaf(context, 0, -0.04, 0.4 * s, 0.22 * s, angle, GREENS.blue, { vein: true });
+      goatCabbage(context, 0, -0.2 * s, 0.2 * s, stage === 4 ? blink : true);
+    },
+    item(context, blink) {
+      for (const angle of [-1.2, 1.2]) leaf(context, 0, 0.2, 0.4, 0.22, angle, GREENS.blue);
+      goatCabbage(context, 0, -0.02, 0.3, blink);
+    },
+  },
+
   // Etap 4 (Z1, Analiza 11): rośliny-zwierzątka z Zagrody — render/art/zagroda.js.
   ...ANIMAL_ART,
 };
@@ -4642,6 +4819,213 @@ export function goatHead(context, x, y, r, closed, { hair = "kalafior" } = {}) {
       "#fffaf2",
     );
   else cauliflower(context, x, y - r * 0.72, r * 0.62);
+}
+
+// ---------- Kozie odmiany (Analiza 14, etap M3) ----------
+// Wspólne rysy kózki na bulwie, owocu i kwiecie (proporcje jak w `goatHead`): różki, uszka, buzia i bródka.
+
+const GOAT_CREAM = "#fffaf2";
+const GOAT_HORN = "#d9b27a";
+
+/** Dwa różki odchylone na boki; (x, y) — środek nasady, `r` — wielkość buzi. Rysowane przed bulwą albo owocem. */
+function goatHorns(context, x, y, r, color = GOAT_HORN) {
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.moveTo(x + side * r * 0.18, y + r * 0.2);
+    context.quadraticCurveTo(x + side * r * 0.25, y - r * 0.55, x + side * r * 0.78, y - r * 0.48);
+    context.quadraticCurveTo(x + side * r * 0.45, y - r * 0.28, x + side * r * 0.52, y + r * 0.25);
+    context.closePath();
+    fillStroke(context, color);
+  }
+}
+
+/** Uszka na boki, różowe w środku; (x, y) — środek między uszkami, `w` — odległość ucha od środka. */
+function goatEars(context, x, y, r, w, color = GOAT_CREAM) {
+  for (const side of [-1, 1]) {
+    ell(context, x + side * w, y, r * 0.4, r * 0.17, color, LINE, side * 0.35);
+    ell(context, x + side * (w + r * 0.02), y + r * 0.02, r * 0.24, r * 0.075, "#ffc2d1", 0, side * 0.35);
+  }
+}
+
+/** Buzia kózki: oczka (`closed` — śpi albo mruga), różowe policzki, nosek-trójkącik i uśmiech „ω”. */
+function goatFace(context, x, y, r, closed) {
+  eye(context, x - r * 0.32, y - r * 0.14, r * 0.19, closed);
+  eye(context, x + r * 0.32, y - r * 0.14, r * 0.19, closed);
+  ell(context, x - r * 0.55, y + r * 0.16, r * 0.12, r * 0.07, "#ff9fb2", 0);
+  ell(context, x + r * 0.55, y + r * 0.16, r * 0.12, r * 0.07, "#ff9fb2", 0);
+  context.beginPath();
+  context.moveTo(x - r * 0.12, y + r * 0.16);
+  context.quadraticCurveTo(x, y + r * 0.1, x + r * 0.12, y + r * 0.16);
+  context.quadraticCurveTo(x + r * 0.02, y + r * 0.31, x, y + r * 0.31);
+  context.quadraticCurveTo(x - r * 0.02, y + r * 0.31, x - r * 0.12, y + r * 0.16);
+  context.closePath();
+  fillStroke(context, INK, 0);
+  context.beginPath();
+  context.moveTo(x, y + r * 0.29);
+  context.lineTo(x, y + r * 0.37);
+  context.moveTo(x - r * 0.18, y + r * 0.35);
+  context.quadraticCurveTo(x - r * 0.09, y + r * 0.47, x, y + r * 0.37);
+  context.quadraticCurveTo(x + r * 0.09, y + r * 0.47, x + r * 0.18, y + r * 0.35);
+  context.lineWidth = Math.min(LINE * 0.7, r * 0.09);
+  context.strokeStyle = INK;
+  context.lineCap = "round";
+  context.stroke();
+}
+
+/** Bródka — biały trójkącik w dół od (x, y). */
+function goatBeard(context, x, y, r, color = GOAT_CREAM) {
+  poly(
+    context,
+    [
+      [x - r * 0.2, y],
+      [x, y + r * 0.5],
+      [x + r * 0.2, y],
+    ],
+    color,
+    LINE * 0.8,
+  );
+}
+
+/** Kozia rzodkiewka: różowa bulwa (środek x, y, promień `r`) z różkami z natki, uszkami, buzią i bródką. */
+function goatRadish(context, x, y, r, closed) {
+  goatHorns(context, x, y - r * 0.72, r * 1.15, GREENS.dark);
+  goatEars(context, x, y - r * 0.25, r, r * 0.98, "#ff9fbc");
+  goatBeard(context, x, y + r * 0.72, r);
+  ell(context, x, y, r, r * 0.92, "#f2668b");
+  ell(context, x + r * 0.25, y + r * 0.32, r * 0.5, r * 0.32, shade("#f2668b", -0.1), 0);
+  goatFace(context, x, y + r * 0.02, r * 0.82, closed);
+  shine(context, x - r * 0.45, y - r * 0.5, r * 0.22, r * 0.13);
+}
+
+/** Kozi tulipan: kielich jak w `tulipHead` (zewnętrzne płatki — różki), na nim buzia, pod nim bródka. */
+function goatTulip(context, x, y, r, color, closed) {
+  goatBeard(context, x, y + r * 0.3, r * 0.75);
+  poly(
+    context,
+    [
+      [x - r * 0.75, y - r * 0.2],
+      [x - r * 0.95, y - r * 1.05],
+      [x - r * 0.4, y - r * 0.55],
+      [x, y - r * 1.2],
+      [x + r * 0.4, y - r * 0.55],
+      [x + r * 0.95, y - r * 1.05],
+      [x + r * 0.75, y - r * 0.2],
+      [x + r * 0.45, y + r * 0.35],
+      [x - r * 0.45, y + r * 0.35],
+    ],
+    color,
+  );
+  goatFace(context, x, y - r * 0.22, r * 0.62, closed);
+  shine(context, x - r * 0.5, y - r * 0.5, r * 0.1, r * 0.2, 0.2);
+}
+
+/** Kozia truskawka: truskawka w białe kropki z różkami, uszkami i buzią; `color` — zielona (etap 3) albo czerwona. */
+function goatStrawberry(context, x, y, r, closed, color = "#f25c78") {
+  goatHorns(context, x, y - r * 0.62, r * 0.85);
+  goatEars(context, x, y - r * 0.3, r * 0.85, r * 0.92, color === "#f25c78" ? "#ff9fb2" : "#d6efb5");
+  context.beginPath();
+  context.moveTo(x, y + r * 1.05);
+  context.bezierCurveTo(x - r * 1.25, y + r * 0.25, x - r * 0.95, y - r * 0.85, x, y - r * 0.6);
+  context.bezierCurveTo(x + r * 0.95, y - r * 0.85, x + r * 1.25, y + r * 0.25, x, y + r * 1.05);
+  fillStroke(context, color);
+  context.fillStyle = "#ffffff";
+  for (const [sx, sy] of [
+    [-0.62, 0.12],
+    [0.62, 0.1],
+    [-0.35, 0.62],
+    [0.35, 0.6],
+    [0, 0.85],
+  ]) {
+    context.beginPath();
+    context.ellipse(x + sx * r, y + sy * r, r * 0.07, r * 0.1, 0, 0, TAU);
+    context.fill();
+  }
+  star(context, x, y - r * 0.62, r * 0.45, 5, 0.4, GREENS.leaf, LINE * 0.7, Math.PI / 2);
+  goatFace(context, x, y + r * 0.05, r * 0.72, closed);
+  shine(context, x - r * 0.5, y - r * 0.18, r * 0.14, r * 0.09);
+}
+
+/** Kozi słonecznik: płatki dookoła (grzywka), różki i uszka na płatkach, kremowa buzia w środku i bródka. */
+function goatSunflower(context, x, y, r, closed) {
+  for (const [offset, tone] of [
+    [0.5, -0.15],
+    [0, 0],
+  ]) {
+    for (let index = 0; index < 13; index += 1) {
+      const a = ((index + offset) / 13) * TAU;
+      ell(
+        context,
+        x + Math.cos(a) * r * 1.05,
+        y + Math.sin(a) * r * 1.05,
+        r * 0.55,
+        r * 0.22,
+        shade("#f4c542", tone),
+        LINE * 0.6,
+        a,
+      );
+    }
+  }
+  goatHorns(context, x, y - r * 0.62, r * 1.6, "#c4955c");
+  goatEars(context, x, y - r * 0.12, r, r * 0.98);
+  goatBeard(context, x, y + r * 0.68, r * 0.8);
+  ell(context, x, y, r * 0.78, r * 0.78, GOAT_CREAM);
+  goatFace(context, x, y + r * 0.02, r * 0.72, closed);
+}
+
+/** Kozia dynia: różki za dynią, uszka, dynia (jak `pumpkin`), buzia na środkowym płacie i bródka z zielonego wąsa. */
+function goatPumpkin(context, x, y, r, color, closed) {
+  goatHorns(context, x - r * 0.05, y - r * 0.68, r * 1.15);
+  goatEars(context, x, y - r * 0.2, r * 0.9, r * 1.05, shade(color, 0.25));
+  pumpkin(context, x, y, r, color);
+  goatFace(context, x, y + r * 0.05, r * 0.62, closed);
+  context.save();
+  context.beginPath();
+  context.moveTo(x, y + r * 0.72);
+  context.bezierCurveTo(x - r * 0.12, y + r * 0.95, x + r * 0.16, y + r * 1.02, x + r * 0.02, y + r * 1.18);
+  context.bezierCurveTo(x - r * 0.08, y + r * 1.28, x - r * 0.16, y + r * 1.12, x - r * 0.06, y + r * 1.06);
+  context.lineWidth = Math.max(0.018, r * 0.07);
+  context.strokeStyle = GREENS.dark;
+  context.lineCap = "round";
+  context.stroke();
+  context.restore();
+}
+
+/** Kozia kapusta: kremowa główka kózki w chustce z liści kapusty (zawiązanej pod bródką), różki wystają nad chustką. */
+function goatCabbage(context, x, y, r, closed) {
+  goatHorns(context, x, y - r * 0.82, r * 0.95);
+  // Chustka z tyłu: szeroki liść kapusty za głową.
+  ell(context, x, y - r * 0.05, r * 1.12, r * 1.02, "#b9eac2");
+  // Główka (kształt jak w `goatHead`).
+  context.beginPath();
+  context.moveTo(x, y - r * 0.6);
+  context.bezierCurveTo(x + r * 0.78, y - r * 0.6, x + r * 0.6, y + r * 0.52, x + r * 0.26, y + r * 0.74);
+  context.quadraticCurveTo(x, y + r * 0.88, x - r * 0.26, y + r * 0.74);
+  context.bezierCurveTo(x - r * 0.6, y + r * 0.52, x - r * 0.78, y - r * 0.6, x, y - r * 0.6);
+  context.closePath();
+  fillStroke(context, GOAT_CREAM);
+  goatFace(context, x, y + r * 0.08, r * 0.62, closed);
+  // Brzeg chustki nad czołem i żyłki liścia.
+  context.beginPath();
+  context.moveTo(x - r * 0.95, y + r * 0.2);
+  context.quadraticCurveTo(x - r * 0.75, y - r * 0.75, x, y - r * 0.72);
+  context.quadraticCurveTo(x + r * 0.75, y - r * 0.75, x + r * 0.95, y + r * 0.2);
+  context.quadraticCurveTo(x + r * 0.6, y - r * 0.5, x, y - r * 0.42);
+  context.quadraticCurveTo(x - r * 0.6, y - r * 0.5, x - r * 0.95, y + r * 0.2);
+  context.closePath();
+  fillStroke(context, "#b9eac2");
+  context.beginPath();
+  context.moveTo(x - r * 0.62, y - r * 0.32);
+  context.quadraticCurveTo(x - r * 0.4, y - r * 0.6, x - r * 0.1, y - r * 0.6);
+  context.moveTo(x + r * 0.62, y - r * 0.32);
+  context.quadraticCurveTo(x + r * 0.4, y - r * 0.6, x + r * 0.1, y - r * 0.6);
+  context.lineWidth = Math.max(0.012, r * 0.06);
+  context.strokeStyle = "#7dc49a";
+  context.stroke();
+  // Węzełek chustki pod bródką.
+  goatBeard(context, x, y + r * 0.8, r * 0.7);
+  ell(context, x - r * 0.3, y + r * 0.82, r * 0.2, r * 0.12, "#9fdcae", LINE * 0.8, -0.4);
+  ell(context, x + r * 0.3, y + r * 0.82, r * 0.2, r * 0.12, "#9fdcae", LINE * 0.8, 0.4);
+  shine(context, x - r * 0.55, y - r * 0.42, r * 0.12, r * 0.07);
 }
 
 /** Różyczka kalafiora: kremowa „chmurka” z guzkami i lekkim cieniem u dołu. */

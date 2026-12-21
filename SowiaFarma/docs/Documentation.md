@@ -69,6 +69,7 @@ repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kop
 | PR-U   | Pralnia — uwagi właściciela z 2026-12-15: ściana z drzwiami tarasowymi i taras między sklepem a podwórkiem, Dłuższy sznurek w Stolarni (3 → 4 → 5 miejsc za Dziupaki), Drugi sznurek z Sowiego Butiku za Wypluffki, pranie na sznurku nie schnie w deszcz, burzę i śnieg (także w nocy), „Dalej: Do suszarki”, Trybik zdejmuje pranie ze sznurka, deszcz i śnieg nad podwórkiem (rozdz. 9zzh)                                                                                                                                                        | ✅ 2026-12-15                           |
 | PR7    | Pralnia w Sowim Świecie (etap 4, Analiza 10): Wielkie pranie dzień po festynie (8 obrusów od gospodarza festynu, termin 2 dni, zapłata × 2), gotowe kosze na wózku Bartka („Bartek zawiezie!”), odgłosy pralni (bąbelki, bęben, „psss”, tykanie, „fiu”), Sowia Akademia (zadanie „Wypierz 2 kosze”, osiągnięcia „Pralnia pod Bąbelkiem” i „Bąbelkowa mistrzyni”), Rekordy, 14. karta „Jak grać?”, gracz-symulator z pralnią — rozdz. 9zzi                                                                                                            |
 | M1–M2  | Mrozy i Słomiany kapturek (Analiza 14): list Wujka „Idą mrozy” 24. dnia jesieni z 2 kapturkami, mróz w noc po 1. dniu zimy na polu i w ogrodzie (poza porą, bez `zimuje`, bez kapturka, nie premium) od zimy co najmniej 3 dni po liście, kompost, przypomnienia (Poranek, „Kończysz dzień?”, opis rośliny, prognoza), śnieżynka przy nasionach zimujących, kapturek w Kozim Sklepiku (15 Dziupaków, jesień i zima), Tryb Przytulny bez mrozów, symulator wykopuje zagrożone rośliny — rozdz. 9zzq                                                   | ✅ 2026-12-21                           |
+| M3     | Kozie odmiany roślin (Analiza 14, NIESPODZIANKA — tylko w dokumentacji technicznej i w atlasie): Kozia rzodkiewka, Kozi tulipan, Kozia truskawka, Kozi słonecznik, Kozia dynia i Kozia kapusta wyrastają w 10% siewów zwykłej rośliny (`SURPRISES`, `from`, `unlock.surprise`), rosną jak zwykła, do 2. etapu wyglądają i nazywają się jak ona, plon +12%, sekretne prezenty Klementyny i Bogny z własnymi dymkami (`secretLines`) — rozdz. 9zzr                                                                                                     | ✅ 2026-12-21                           |
 
 - **Zapis i bramka zapisu (F9, Analiza 5 rozdz. 13.1a; Analiza 8 rozdz. 15.1):** od F9a gra jest w rejestrze
   `SowiePlatform.GAME_REGISTRY` (karta w Dziupli, Rekordy, Akademia, Galeria — podsumowanie i postęp idą do profilu),
@@ -97,8 +98,9 @@ SowiaFarma/
   creatures.js          stworzenia i zdolności Sówki (furtka walki — zamknięta)
   state.js              stan domyślny, wczytanie z normalizacją, podsumowanie, nowszy zapis
   package.json          {"type": "module"}
-  data/plants.js        53 rośliny + 2 rośliny premium + 2 rośliny od przyjaciół (P4b-2c), rośliny R3–R6 i 5 roślin-zwierzątek
-                        z Zagrody (Z1) — 101 w katalogu; funkcje pomocnicze i sprawdzanie katalogu
+  data/plants.js        53 rośliny + 2 rośliny premium + 2 rośliny od przyjaciół (P4b-2c), rośliny R3–R6,
+                        5 roślin-zwierzątek z Zagrody (Z1) i 6 kozich odmian (M3) — 107 w katalogu; funkcje
+                        pomocnicze i sprawdzanie katalogu
   data/items.js         narzędzia, obszary, konewka, „Hu-hu!”, narzędzia za Wypluffki, zraszacze, strachy, nawozy, meble
   data/upgrades.js      ulepszenia i rozbudowy (koszty), rozmiary pola / ogrodu / szklarni, miejsca w domu, płot
   data/npcs.js          Sowiogród: sklepy i mieszkańcy, klienci zamówień, dymki pogody
@@ -316,14 +318,14 @@ gracza z poziomu gry.”). Obie rośliny są dopisane na końcu listy i rosną o
 - **Ukrycie przed graczem:** o Kozim kalafiorze nie piszą `docs/README.md`, `SowiaFarma/docs/README.md`, „Jak grać?”
   w grze (`guide.js`) ani opis w Sowim Butiku — gracz odkrywa go sam na grządce. Ten opis jest tylko tutaj (i w
   dokumentacji technicznej repozytorium, `docs/Documentation.md`).
-- **Plan — więcej kozich odmian** (prośba właściciela z 2026-12-03, dosłownie: „Dopisz też, że będę chciał więcej
-  roślinek podobnych do kozy (jak Kozi Kalafior), które mają ok 10% szansy na zastąpienie zwykłej odmiany (Kalafior
-  zostaje 20%).”). Jeszcze nie w grze. Ten sam mechanizm: nowy wpis w `SURPRISES` (`<zwykła roślina>: { plant:
-"<kozia odmiana>", chance: 0.1 }`) i roślina z `from: "<zwykła roślina>"` (bez własnych nasion, „Wykop” oddaje
-  nasiono zwykłej). Kalafior → Kozi kalafior zostaje 0,2. Propozycje (Analiza 9, rozdz. 19): Kozia dynia, Kozi
-  słonecznik, Kozia kapusta, Kozia truskawka, Kozia rzodkiewka, Kozi tulipan — do etapu 2 wyglądają i nazywają się jak
-  zwykła roślina, od 3 wychodzi główka kózki w stylu Koziego kalafiora; plon ok. 10–15% droższy od zwykłego. Te same
-  zasady ukrycia co wyżej — tylko tu i w Analizach, nigdy w README ani w „Jak grać?”.
+- **Więcej kozich odmian** (prośba właściciela z 2026-12-03, dosłownie: „Dopisz też, że będę chciał więcej roślinek
+  podobnych do kozy (jak Kozi Kalafior), które mają ok 10% szansy na zastąpienie zwykłej odmiany (Kalafior zostaje
+  20%).”). **W grze od etapu M3 (2026-12-21, rozdz. 9zzr)** — 6 roślin, indeksy 101–106. Ten sam mechanizm: nowy wpis w
+  `SURPRISES` (`<zwykła roślina>: { plant: "<kozia odmiana>", chance: 0.1 }`) i roślina z `from: "<zwykła roślina>"`
+  (bez własnych nasion, „Wykop” oddaje nasiono zwykłej). Kalafior → Kozi kalafior zostaje 0,2. Propozycje (Analiza 9,
+  rozdz. 19): Kozia dynia, Kozi słonecznik, Kozia kapusta, Kozia truskawka, Kozia rzodkiewka, Kozi tulipan — do etapu 2
+  wyglądają i nazywają się jak zwykła roślina, od 3 wychodzi główka kózki w stylu Koziego kalafiora; plon ok. 10–15%
+  droższy od zwykłego. Te same zasady ukrycia co wyżej — tylko tu i w Analizach, nigdy w README ani w „Jak grać?”.
 
 Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w Kozim Sklepiku nasion nie ma.
 
@@ -425,6 +427,12 @@ Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w 
 | `sowieOczka`         | Sowie oczka         | ogrod     | JZ   |   7 |       — |      60 |  225 |    1 | kwiat, zimuje           | Ranga 3           | rodzina `krzak` 🦉, glow    |       23.6 |
 | `humbaczaTykwa`      | Humbacza tykwa      | pole      | L    |  11 |       — |     100 |  420 |    1 | warzywo                 | Ranga 4           | rodzina `dynia`             |       29.1 |
 | `liliaHumbaczka`     | Lilia humbaczka     | staw      | —    |  12 |       5 |     260 |  140 |    1 | egzotyczna              | akwarium          | rodzina `humbakowiec`, glow |       28.0 |
+| `koziaRzodkiewka`    | Kozia rzodkiewka    | pole      | W    |   3 |       — |    (10) |   32 |    1 | warzywo, korzeń         | niespodzianka     | rodzina `korzen` 🦉         |        7.3 |
+| `koziTulipan`        | Kozi tulipan        | ogrod     | W    |   4 |       — |    (20) |   72 |    1 | kwiat                   | niespodzianka     | rodzina `kwiat` 🦉          |       13.0 |
+| `koziaTruskawka`     | Kozia truskawka     | pole      | WL   |   8 |       4 |    (60) |   39 |    1 | owoc, zimuje            | niespodzianka     | rodzina `krzak` 🦉          |        9.8 |
+| `koziSlonecznik`     | Kozi słonecznik     | pole      | L    |   7 |       — |    (45) |  196 |    1 | kwiat                   | niespodzianka     | Ogrody: `sunflower` 🦉      |       21.6 |
+| `koziaDynia`         | Kozia dynia         | pole      | J    |  10 |       — |    (80) |  392 |    1 | warzywo                 | niespodzianka     | Ogrody: `pumpkin` 🦉        |       31.2 |
+| `koziaKapusta`       | Kozia kapusta       | pole      | J    |   8 |       — |    (50) |  235 |    1 | warzywo, zimuje         | niespodzianka     | rodzina `glowka` 🦉         |       23.1 |
 
 **Nowe rośliny z Analizy 12, etap R3 (2026-12-13)** — prośba właściciela, dosłownie: „Użytkownik chce też więcej
 rodzajów roślin do upraw”; „Zrób dużą paczkę (25+ w kilku etapach. Atlas na końcu)”. Ostatnie 11 wierszy tabeli
@@ -442,6 +450,10 @@ decyzja 4). Rysunki — rozdz. 8a.
 8 × 6), Awokado do palmiarni i dwie rośliny domowe dające sadzonki — Aloes (Ranga 2) i Drzewko szczęścia (`grubosz`,
 Ranga 3). Rodzina w kolumnie „Wygląd” to tylko zapas — wszystkie 6 mają własny rysunek F3 (rozdz. 8a). **Etap R6**
 — 12 roślin niezwykłych i fantazyjnych (indeksy 84–95, rozdz. 9zq); w kolumnie „Wygląd” po rodzinie — rodzaj `magic`.
+Za nimi 5 roślin-zwierzątek z Zagrody (indeksy 96–100, rozdz. 9zx — osobna tabela), a na końcu **6 kozich odmian
+z etapu M3** (indeksy 101–106, rozdz. 9zzr — NIESPODZIANKA): odblokowanie „niespodzianka” (`unlock: { surprise: true }`
+— nigdy w `town.unlocked`), cena nasion w nawiasie to cena zwykłej rośliny (nasion kozich odmian nie ma), wygląd
+(`look`) taki sam jak u zwykłej rośliny z `owl: true` — rysunek F3 z kózką od 3. etapu (rozdz. 9zzr.2).
 
 Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<id>`), `cropKey(entry, quality)` →
 `plon:<id>` / `plon:<id>:2|3` (dom-sadzonka: `sadzonka:<id>`, dom-kwiat: `plon:<id>`), `inSeason(entry, season)`,
@@ -449,8 +461,8 @@ Funkcje: `plantById(id)`, `seedKey(entry)` → `nasiona:<id>` (dom: `sadzonka:<i
 `stageLength(entry)` = `max(1, round(days/4))` (o tyle dzik cofa roślinę), `profitPerDay(entry)` (wielokrotna:
 `sell × yield / regrow`, jednorazowa: `(sell × yield − seed) / days`), `validatePlants(list)` → lista błędów.
 Od P4b-2c (rozdz. 9za): warunek odblokowania `{ friend: "<id>" }` (roślina od przyjaciela — `unlockMet` zawsze
-`false`, jak premium) i pole `bonus` (`{ item, chance }` — dodatek przy zbiorze; `validatePlants` sprawdza `0 < chance
-< 1` i `item`).
+`false`, jak premium; od M3 także `{ surprise: true }` — kozia odmiana, rozdz. 9zzr.1) i pole `bonus`
+(`{ item, chance }` — dodatek przy zbiorze; `validatePlants` sprawdza `0 < chance < 1` i `item`).
 
 ### 5.2. Przedmioty (`data/items.js`)
 
@@ -729,7 +741,7 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
 | `place`, `pickUp`, `moveDevice`                                 | zraszacz (pole, ogród, szklarnia), strach (pole, ogród); kafelek bez rośliny, bez urządzenia, nie kamień / pieniek — wspólne sprawdzenie `placeProblem` (powód albo null: `brak-miejsca`, `nie-tu`, `zajete`); `moveDevice(state, areaId, index, toAreaId, toIndex)` — przestawienie bez plecaka (`{ ok, type: "moveDevice", key, … }`; `brak-przedmiotu`, gdy na kafelku nie ma urządzenia; poprawka z 2026-12-13, rozdz. 9zk) |
 | `pigeonAt`, `autoTool`                                          | gołąb → `huhu`; urządzenie → nic; roślina: gotowa → `sierp`, sucha → `konewka`; trawa / kamień / pieniek → `motyka`; pusta + wybrane nasiona w plecaku → `worek`; pusta sucha siatka → `konewka`                                                                                                                                                                                                                                |
 | `areaTargets`, `useTool`                                        | obszar według poziomu (`toolArea`, przycięty do siatki; miejsca nazwane — tylko wskazane); porażki sąsiadów nie są błędem; przerywają `pelny`, `pusta-konewka`, `brak-nasion`; narzędzie za Wypluffki: poziom = max(własny, jego), 1 użycie na udane wywołanie, `premium: {id, left, warn, usedUp}`                                                                                                                             |
-| `premiumFor`, `grantPremium`, `grantPremiumSeeds`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, nasiona premium (`grantPremiumSeeds(state, id)` → `{ok, id, key, count, where: plecak / skrzynia}` przez `deliver`), wyłączanie; `sow` losuje niespodziankę (`SURPRISES` — Kalafior → Kozi kalafior w 20% siewów), `uproot` oddaje nasiono rośliny `from`                                                          |
+| `premiumFor`, `grantPremium`, `grantPremiumSeeds`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, nasiona premium (`grantPremiumSeeds(state, id)` → `{ok, id, key, count, where: plecak / skrzynia}` przez `deliver`), wyłączanie; `sow` losuje niespodziankę (`SURPRISES` — Kalafior → Kozi kalafior w 20% siewów, od M3 sześć zwykłych roślin → kozie odmiany w 10%), `uproot` oddaje nasiono rośliny `from`       |
 | `autoAct`                                                       | automatyczne (albo podane `tool`) narzędzie + `useTool`                                                                                                                                                                                                                                                                                                                                                                         |
 | `deviceCoverage(state, kind, { skip })`                         | zasięg urządzeń do podglądu (F6): `{ areaId: Set(indeksów) }` — `zraszacz`: kafelki z `sprinklerCells` w siatce (jak noc), `strach`: kafelki w odległości ≤ `radius` (jak gołębie, `Math.hypot`); bez kafelków samych urządzeń tego rodzaju; puste miejsca pominięte; `skip` — `{ areaId, index }` przestawianego urządzenia (bez jego zasięgu)                                                                                 |
 | `storeAllCrops`, `moveChest`, `discardFromChest`                | skrzynia (pojemność); „Odłóż wszystkie plony”; „Fruuu” — cały stos ze skrzyni (`{ok, key, count}`, brak stosu — `brak-przedmiotu`; rozdz. 9o)                                                                                                                                                                                                                                                                                   |
@@ -3838,8 +3850,8 @@ kwiaty cięte, `miejsce:dom` — kwiaty roślin domowych). Kategoria i miejsce p
 sadzonek. Klucze rzeczy, których jeszcze nie ma, wolno wpisać (nigdy nie pasują).
 
 `FRIENDS` (zamrożone obiekty; pola: `name`, `short`, `species`, `shop`, `place`, `birthday { season, day }`, `loved`,
-`liked`, `disliked`, opcjonalnie `secret` i `secretLine`, `hints` (2–3), `lines { loved, liked, neutral, disliked }`,
-`rewards { 2, 4, 6, 8, 10 }`):
+`liked`, `disliked`, opcjonalnie `secret`, `secretLine` i (od M3) `secretLines`, `hints` (2–3),
+`lines { loved, liked, neutral, disliked }`, `rewards { 2, 4, 6, 8, 10 }`):
 
 | Id            | `name` · `short`                | `species` · `shop` · `place`                      | Urodziny  | Ulubione                                                                                                                          | Lubiane                                                                                                                                                 | Nielubiane                      |
 | ------------- | ------------------------------- | ------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
@@ -3857,8 +3869,9 @@ sadzonek. Klucze rzeczy, których jeszcze nie ma, wolno wpisać (nigdy nie pasuj
 | `podwajaczka` | Kózka Podwajaczka · Podwajaczka | kozka · null · Ulica Sowiogrodu                   | jesień 24 | `plon:brokul`, `plon:kukurydza`                                                                                                   | jak wyżej                                                                                                                                               | `plon:papryka`                  |
 
 Urodziny: 3 w każdej porze roku, każde w innym dniu, nigdy w dzień festynu (10.). **Niespodzianka** (tylko w tej
-dokumentacji i w Analizach — nigdy w README ani w tekstach dla gracza): Klementyna i Bogna mają `secret:
-["plon:koziKalafior"]` i `secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!"`.
+dokumentacji i w Analizach — nigdy w README ani w tekstach dla gracza): Klementyna i Bogna mają
+`secret: ["plon:koziKalafior"]` i `secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!"`; od M3
+(rozdz. 9zzr.3) `secret` to wszystkie kozie rośliny (`GOAT_SECRET`), a `secretLines` — osobny dymek dla każdej.
 
 Podpowiedzi (`hints`) i reakcje (`lines`: ulubiony · lubiany · zwykły · nielubiany):
 
@@ -3916,7 +3929,8 @@ ostatniej rozmowy / ostatniego prezentu, `gifts` — liczba prezentów, `known` 
   `disliked` → `liked` → `UNIVERSAL.liked` → `UNIVERSAL.disliked` → `neutral`.
 - **`giftPetals(id, key, { birthday })`** — `secret` liczy się jak `loved`; nielubiany → 0 (bez jakości i mnożnika);
   inaczej `PETALS[reakcja] + (jakość > 1 ? 1 : 0)`, w urodziny × 2.
-- `giftLine(id, reaction)` — `secretLine` dla niespodzianki, inaczej `lines[reaction]`.
+- `giftLine(id, reaction, key = "")` — dla niespodzianki `secretLines[baseKey(key)]` (od M3), potem `secretLine`, potem
+  `lines.loved`; inaczej `lines[reaction]` (albo `lines.neutral`). `giveGift` podaje klucz prezentu.
 - `giftedToday`, `talkedToday` — `gift` / `talk` równe `state.day`.
 - **`talk(state, id)`** → `{ ok: false, reason: "nieznany" | "nie-ma" }`; druga rozmowa dnia →
   `{ ok: true, first: false, added: 0, flowers, thresholds: [] }`; pierwsza → `talk = day`, `befriend(+1, "rozmowa")`
@@ -10136,7 +10150,8 @@ a zdjęty wiosną kapturek po prostu znika (bez resztki w kompostowniku).
 ### 9zzq.6. Symulator i wynik „przed / po”
 
 - `sim/bot.js`: `saveFromFrost(state, cozy)` (po podlewaniu, przed snem) — każdą roślinę z `frostTonight` wykopuje
-  (`uproot`), przy pełnym plecaku najpierw `storeSeeds`. Kapturków nie używa.
+  (`uproot`), przy pełnym plecaku najpierw `storeSeeds`, a od M3, gdy to nie wystarczy, `sellAll` (plecak pełen plonów
+  — kozie odmiany zajmują osobne miejsca) i jeszcze raz. Kapturków nie używa.
 - 224 dni, ziarno `f-sym02`, bez mrozów → z mrozami: zwykły 568 447 → 568 447 Dziupaków zarobku, z kuchnią
   554 312 → 554 312, z Lasem 643 832 → 650 649 (przed mrozem symulator wykopał też 9 śpiących Świetlikowych dzwonków,
   które wcześniej przy pełnym plecaku zostawały na grządce). Zmarzniętych roślin: 0; kamienie milowe bez zmian; list
@@ -10169,6 +10184,118 @@ Razem w atlasie 2081 grafik (5 nowych):
   „Rzeczy specjalne” 11627 (`items.canvasFor`), ikonki karty „Poranek” `mroz` (`frozenIcon`) 11628 i `kapturek`
   (`coverIcon`) 11629; śnieżynka „Nowa pora roku: zima” ma w „Kiedy” dopisek o przypomnieniach o mrozie i o małej
   śnieżynce przy nasionach roślin zimujących (bez nowej karty — ten sam rysunek).
+
+## 9zzr. Kozie odmiany roślin (etap M3, Analiza 14, rozdz. 4, 2026-12-21) — NIESPODZIANKA
+
+Prośba właściciela z 2026-12-03, dosłownie: „Dopisz też, że będę chciał więcej roślinek podobnych do kozy (jak Kozi
+Kalafior), które mają ok 10% szansy na zastąpienie zwykłej odmiany (Kalafior zostaje 20%).” i (Analiza 9, rozdz. 19)
+roślinki-zwierzątka z Zagrody nie mają kozich odmian. **To niespodzianka:** opis jest tylko tutaj, w Analizie 14,
+w `Analizy/STAN_PRAC.md` i w atlasie grafik — nigdy w README, w „Jak grać?” ani w żadnym tekście gry. Gracz poznaje
+kózkę dopiero na grządce (od 3. etapu) i po nazwie plonu w plecaku.
+
+### 9zzr.1. Katalog (`data/plants.js`)
+
+- 6 roślin dopisanych na samym końcu `PLANTS` (indeksy 101–106 — identyfikatory są na zawsze): `koziaRzodkiewka`
+  (z Rzodkiewki), `koziTulipan` (z Tulipana, ogród), `koziaTruskawka` (z Truskawki, odrasta co 4 dni, zimuje),
+  `koziSlonecznik` (ze Słonecznika), `koziaDynia` (z Dyni), `koziaKapusta` (z Kapusty, zimuje) — tabela w rozdz. 5.1.
+- Każda ma `from: "<zwykła roślina>"` i **te same** `place`, `category`, `seasons`, `days`, `regrow`, `yield`, `root`,
+  `zimuje` i umowne `seed` (cena nasion zwykłej rośliny — do opłacalności); `sell` = zaokrąglone `sell` zwykłej × 1,12
+  (32, 72, 39, 196, 392, 235). `look` — dokładnie jak u zwykłej rośliny (ten sam kopczyk nasion i kształt w zapasie)
+  z `owl: true` (mruga od 3. etapu; `isAnimated` w `render/crops.js`). Formy z dużej litery jak u Koziego kalafiora
+  („Kozią rzodkiewkę / Kozie rzodkiewki / Kozich rzodkiewek”, „Koziego tulipana…”, „Kozi słonecznik…”).
+- Nowy warunek odblokowania **`unlock: { surprise: true }`**: `unlockMet` go nie zna, więc zwraca `false` — kozie
+  odmiany nigdy nie trafiają do `town.unlocked`, a za tym: nie ma ich w Kozim Sklepiku ani w Kwiaciarni (`shopOffers`),
+  w hicie dnia (`pickHit`), w zamówieniach (`makeOrder`), w nasionach z odwiedzin Klementyny (`visitSeeds` — też
+  `!entry.from`) ani w jej nasionach „na koszt firmy” i dzikich nasionach kwiatów z wiatru (`giftSeed`, `windSeeds` w
+  `sim/day.js` — tylko `unlock.start`).
+- `SURPRISES` dostał 6 wpisów `<zwykła>: { plant: "<kozia>", chance: 0.1 }` (`kalafior` zostaje `0.2`). `sow` bez zmian:
+  los `createRng("farma:<ziarno>:<dzień>:niespodzianka:<miejsce>:<kafelek>:<stats.sown>").next() < chance` — ten sam
+  siew na tej samej farmie daje zawsze ten sam wynik. Roślinki-zwierzątka mają `noSurprise` i nie są w `SURPRISES`.
+- `validatePlants`: `surprise` wśród znanych warunków odblokowania; roślina z `from` musi mieć to samo miejsce, dni,
+  odrastanie, `zimuje` i pory roku co zwykła („kozia odmiana rośnie jak zwykła roślina”) i odblokowanie `premium` albo
+  `surprise` („kozia odmiana bez własnych nasion”); `surprise` bez `from` — błąd („niespodzianka bez „from””).
+- Bez zmian działają: `shownPlant` (`ui/texts.js` — do etapu 2 nazwa zwykłej rośliny w opisie grządki), `uproot`
+  (oddaje `nasiona:<from>`), `frostRisk` (`shown` — do etapu 2 na liście „Tej nocy mróz…” zwykła nazwa), `freezes`
+  (kozia odmiana marznie tak samo jak zwykła — te same pory roku i `zimuje`), zbiór (`plon:<kozia>` z jakością, nowy
+  gatunek w `stats.species` — zielnik i Sowia Akademia liczą go jak inne), sprzedaż (kategoria — „Sprzedaj wszystkie
+  plony”, składnik „dowolne warzywo / kwiat” w kuchni — `kategoria:`), a składnika z konkretną rośliną (np.
+  `plon:dynia`) kozia odmiana nie zastępuje (jak Kozi kalafior).
+
+### 9zzr.2. Rysunki (`render/art/plants.js`)
+
+- `PLANT_ART` ma 6 nowych wpisów (przed `...ANIMAL_ART`), każdy z kiełkiem jak zwykła roślina (`sprout`: `round`,
+  Tulipan — `blade`). Etapy 0–1 rysuje `paintFarmPlant` (kopczyk w kolorze `look.color`, kiełek), etap 2 —
+  **`PLANT_ART.<zwykła>.draw(context, 2)`** (bez mrugnięcia), więc do etapu 2 rysunek jest identyczny. Etap 3 — kózka
+  śpi (zamknięte oczka), etap 4 — kózka mruga (`blink`), plon (`item(context, blink)`) też mruga.
+- Wspólne rysy (proporcje jak `goatHead` Koziego kalafiora): `GOAT_CREAM = "#fffaf2"`, `GOAT_HORN = "#d9b27a"`;
+  `goatHorns(context, x, y, r, color)` — dwa różki odchylone na boki (krzywe kwadratowe od nasady `y + 0,2 r` do czubka
+  `±0,78 r`, `y − 0,48 r`), `goatEars(context, x, y, r, w, color)` — uszka (elipsy `0,4 × 0,17 r`, obrót `±0,35`)
+  z różowym środkiem `#ffc2d1`, `goatFace(context, x, y, r, closed)` — oczka `eye` (`±0,32 r`, `0,19 r`), policzki
+  `#ff9fb2`, nosek-trójkącik `INK` i uśmiech „ω”, `goatBeard(context, x, y, r, color)` — biały trójkącik
+  (szer. `0,4 r`, wys. `0,5 r`, kontur `LINE · 0,8`).
+- `goatRadish(context, x, y, r, closed)` — różki z natki (`GREENS.dark`, `1,15 r`), uszka `#ff9fbc`, bródka, bulwa
+  `#f2668b` (`r × 0,92 r`) z cieniem, buzia `0,82 r`, błysk. Etap 3: rozeta 4 liści (`0,42 × 0,15`, skala 0,85)
+  i mała bulwa `r = 0,12` (śpi); etap 4: skala 1, `r = 0,19`; plon: 2 liście i bulwa `r = 0,25`.
+- `goatTulip(context, x, y, r, color, closed)` — bródka pod spodem, kielich 9-kątny z zewnętrznymi płatkami jak różki,
+  buzia `0,62 r`, błysk. Etap 3: 3 pąki `#b5dd8a` z bródkami (śpią); etap 4: 3 kwiaty (`clumpHeads(0,7, 3)`, środkowy
+  `#ff6f9a`, boczne `#ff8fb0`); plon: bukiet (`bouquet`).
+- `goatStrawberry(context, x, y, r, closed, color = "#f25c78")` — różki `0,85 r`, uszka (`#ff9fb2`, zielona —
+  `#d6efb5`), owoc-serduszko, 5 białych kropek, szypułka-gwiazdka `GREENS.leaf`, buzia `0,72 r`, błysk. Etap 3: krzaczek
+  (4 łodyżki po 3 listki, skala 0,9) i 2 zielone `#b5dd8a` kózki `r = 0,075` (śpią); etap 4: 3 czerwone kózki (`0,1`,
+  `0,1`, `0,09`); plon: 2 liście i kózka `r = 0,27`.
+- `goatSunflower(context, x, y, r, closed)` — 2 warstwy po 13 płatków (`0,55 × 0,22 r` na promieniu `1,05 r`, tony
+  `−0,15` i `0`) `#f4c542`, na nich różki **`goatHorns(…, y − 0,62 r, 1,6 r, "#c4955c")`** (ciemniejsze i większe, żeby
+  były widoczne na żółtych płatkach — poprawka po podglądzie), uszka, bródka, kremowa buzia (`0,78 r`). Etap 3: łodyga
+  (wys. 0,85), 3 liście, zielony pąk-gwiazdka `#c9d66a` z kremowym środkiem i śpiącą buzią; etap 4: wys. 0,95, kwiat
+  `r = 0,17`; plon: łodyżka, liść i kwiat `r = 0,22`.
+- `goatPumpkin(context, x, y, r, color, closed)` — różki `1,15 r` za dynią, uszka (`shade(color, 0.25)`), `pumpkin`,
+  buzia `0,62 r`, bródka z zielonego wąsa (krzywa Béziera `GREENS.dark`). Etap 3: liście (`cloud`, skala 0,9) i mała
+  zielona `#9bd36a` dynia `r = 0,12` (śpi); etap 4: dynia `#f08a24`, `r = 0,23`; plon: dynia `r = 0,32`.
+- `goatCabbage(context, x, y, r, closed)` — różki `0,95 r` nad chustką, chustka z liścia `#b9eac2` za głową, kremowa
+  główka (kształt `goatHead`), buzia `0,62 r`, brzeg chustki nad czołem z żyłkami `#7dc49a`, bródka i węzełek
+  (2 elipsy `#9fdcae`), błysk. Etap 3: 4 liście `GREENS.blue` z żyłką (skala 0,85) i główka śpi; etap 4: skala 1,
+  mruga; plon: 2 liście i główka `r = 0,3`.
+- Podgląd dla właściciela (przed grą i atlasem, bez czekania na odpowiedź): 6 wierszy (zwykła roślina, etapy 2–4
+  z mrugnięciem, plon) — poprawki po numerze ID w atlasie.
+
+### 9zzr.3. Sekretne prezenty (`data/friends.js`, `sim/friends.js`)
+
+- `GOAT_SECRET_LINES` (zamrożony obiekt, klucz plonu bez jakości → dymek): `plon:koziKalafior` — „Ojej, ta kalafiorowa
+  kózka wygląda zupełnie jak moja kuzynka!”, `plon:koziaRzodkiewka` — „Ojej, rzodkiewkowa kózka z różkami z natki —
+  zupełnie jak mój młodszy braciszek!”, `plon:koziTulipan` — „Ojej, kózka w tulipanie! Wygląda jak moja ciocia
+  w odświętnym kapeluszu!”, `plon:koziaTruskawka` — „Ojej, truskawkowa kózka w białe kropeczki — zupełnie jak moja
+  siostrzyczka!”, `plon:koziSlonecznik` — „Ojej, słonecznikowa kózka z płatkową grzywką — jak mój dziadek latem!”,
+  `plon:koziaDynia` — „Ojej, dyniowa kózka z wąsatą bródką — wygląda zupełnie jak mój wujek!”, `plon:koziaKapusta` —
+  „Ojej, kózka w kapuścianej chustce — zupełnie jak moja babcia!”. `GOAT_SECRET = Object.keys(GOAT_SECRET_LINES)`.
+- Klementyna i Bogna: `secret: GOAT_SECRET`, `secretLine` — dymek Koziego kalafiora (zapasowy),
+  `secretLines: GOAT_SECRET_LINES`. Reakcja `secret` (pierwszeństwo przed resztą listy) — płatki jak za ulubiony prezent
+  (+3, jakość +1, urodziny × 2), w księdze „Przyjaciele” odkryte niespodzianki stoją na końcu ulubionych (`tastesOf`).
+- `giftLine(id, reaction, key = "")` — dla `secret`: `secretLines[baseKey(key)] || secretLine || lines.loved`;
+  `giveGift` podaje klucz. Pozostali przyjaciele (kózki z ulicy też) reagują na kozie odmiany jak na zwykły plon swojej
+  kategorii.
+
+### 9zzr.4. Symulator i wynik „przed / po”
+
+- `sim/bot.js` bez nowych decyzji (kozie odmiany wyrastają z jego zwykłych siewów i sprzedaje je jak inne plony);
+  `saveFromFrost` przy pełnym plecaku po `storeSeeds` także `sellAll` (bez tego 21 roślin marzło w symulatorze
+  z kuchnią — plecak był pełen kozich plonów), rozdz. 9zzq.6.
+- Średni zarobek z 224 dni na 6 ziarnach (`f-sym01`–`f-sym06`), bez kozich odmian → z nimi: zwykły 570 758 → 585 643
+  (+2,6%), z kuchnią 553 111 → 555 201 (+0,4%), z Lasem 592 001 → 596 455 (+0,8%). Pojedyncze ziarno waha się mocniej
+  (np. `f-sym02` z Lasem 650 649 → 576 996), bo inne plony zmieniają dalsze decyzje symulatora — średnia jest
+  miarodajna. Zmarzniętych roślin: 0; dni bez ruchu: 0. **Ceny „przed / po”: bez zmian** (nowe są tylko ceny plonów
+  kozich odmian).
+
+### 9zzr.5. Testy
+
+- `tests/unit/farma-kozie-odmiany.test.mjs` (nowy, 7 testów): nigdy odblokowane (Kozi Sklepik i Kwiaciarnia przez cały
+  rok, hit dnia, zamówienia), 300 siewów każdej zwykłej rośliny → 5–16% kózek i powtarzalny los, kozich odmian nie da
+  się posiać, rysunek etapów 0–2 identyczny ze zwykłą rośliną (atrapa płótna zapisująca każde wywołanie), od 3. etapu
+  inny, nazwa w opisie grządki do 2. etapu i od etapu 4, zbiór, gatunek, cena, „Wykop”, mróz (`freezes` i `shown`),
+  sekretne prezenty i dymki (Klementyna, Bogna, reszta — nie), stary zapis z kozią odmianą.
+- Zmienione: `farma-katalog` (107 roślin, `pole: 49`, `ogrod: 20`, kozie odmiany na końcu, rośliny mrugające, nowy test
+  „M3 kozie odmiany” — `from`, `SURPRISES`, +12%, `unlock.surprise`, te same pola, `validatePlants`), `farma-grafiki`
+  (83 rośliny z rysunkiem F3), `farma-zagroda` (roślinki-zwierzątka na indeksach 96–100), `farma-las-symulator`
+  (0 zmarzniętych roślin także z kozimi odmianami).
 
 ## 10. Style (`style.css`)
 
@@ -10250,6 +10377,9 @@ Razem w atlasie 2081 grafik (5 nowych):
 
 ## 11. Testy
 
+- `farma-kozie-odmiany` (M3, Analiza 14 — NIESPODZIANKA) — 6 kozich odmian nigdy w sklepie, hicie dnia i zamówieniach,
+  ok. 10% siewów (los z ziarnem), nazwa i „Wykop” jak u zwykłej rośliny do 2. etapu, rysunek etapów 0–2 identyczny ze
+  zwykłą rośliną, mróz, sekretne prezenty z własnymi dymkami, stary zapis (rozdz. 9zzr.5).
 - `farma-mrozy` (M1–M2, Analiza 14) — list „Idą mrozy”, łagodny start, mroźna noc, Słomiany kapturek, Kozi Sklepik,
   przypomnienia, stary zapis; e2e `farma-mrozy.spec.js` — mróz i kapturek na telefonach (rozdz. 9zzq.7).
 - `farma-las-za-farma` (L1, Analiza 13) — Las za farmą: polany, runo, chochliki i stos maili, Tryb Przytulny, dziki

@@ -27,7 +27,8 @@ F8 — pory roku, festyny, zadania od Wujka Romana (`SowiaFarma/sim/tutorial.js`
 (`farma`, `farma-dom`, `farma-miasteczko` w `assets/audio/`), pełny podgląd do testów; Sówka ląduje
 tylko na wolnych kafelkach i przy przeciąganiu okrąża budynki; roślina premium Kalafior z nasionami za Wypluffki,
 o każdej porze roku — z 20% siewów wyrasta niespodzianka Kozi kalafior, o której instrukcje dla gracza milczą; opis:
-`SowiaFarma/docs/Documentation.md`, rozdz. 5.1). **Od F9a (2026-12-01)** Farma jest siódmą grą w rejestrze
+`SowiaFarma/docs/Documentation.md`, rozdz. 5.1; od etapu M3 Analizy 14, 2026-12-21, także 6 kozich odmian zwykłych
+roślin — Rzodkiewki, Tulipana, Truskawki, Słonecznika, Dyni i Kapusty — z 10% siewów, rozdz. 9zzr). **Od F9a (2026-12-01)** Farma jest siódmą grą w rejestrze
 (`farma`, `kind: "idle"`, `demo: false` — bez karty w wersji demo), ma kartę „Farma” w Sowiej Dziupli i w menu,
 `<body data-sowie-game="farma">` (Sowia Akademia, zdjęcia 59–64 Galerii — od K9 także 65–69, Rekordy, roślinki na półce Dziupli) i jest
 w `firestore.rules` (do publikacji — Analiza 8, Załącznik B). **Od F9b (2026-12-02 — właściciel opublikował reguły)** `"farma"` jest

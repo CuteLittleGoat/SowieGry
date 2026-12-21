@@ -35,16 +35,30 @@ import {
 } from "../../SowiaFarma/data/plants.js";
 import { UPGRADES, maxLevel } from "../../SowiaFarma/data/upgrades.js";
 
-test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5 + 12 z etapu R6 + 5 roślin-zwierzątek (etap 4, Z1), katalog bez błędów, identyfikatory unikalne", () => {
+// Analiza 14, etap M3 — kozie odmiany (niespodzianka): [id, z jakiej rośliny wyrasta, cena plonu (zwykła +12%)].
+const GOAT_VARIANTS = [
+  ["koziaRzodkiewka", "rzodkiewka", 32],
+  ["koziTulipan", "tulipan", 72],
+  ["koziaTruskawka", "truskawka", 39],
+  ["koziSlonecznik", "slonecznik", 196],
+  ["koziaDynia", "dynia", 392],
+  ["koziaKapusta", "kapusta", 235],
+];
+
+test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 11 z etapu R3 + 10 z etapu R4 + 6 z etapu R5 + 12 z etapu R6 + 5 roślin-zwierzątek (etap 4, Z1) + 6 kozich odmian (Analiza 14, M3), katalog bez błędów, identyfikatory unikalne", () => {
   assert.deepEqual(validatePlants(), []);
-  assert.equal(PLANTS.length, 101);
+  assert.equal(PLANTS.length, 107);
   const byPlace = {};
   for (const entry of PLANTS) byPlace[entry.place] = (byPlace[entry.place] || 0) + 1;
-  assert.deepEqual(byPlace, { pole: 44, ogrod: 19, szklarnia: 12, palma: 4, dom: 15, staw: 3, zagroda: 4 });
-  // Etap 4 (Z1): rośliny-zwierzątka na samym końcu katalogu.
+  assert.deepEqual(byPlace, { pole: 49, ogrod: 20, szklarnia: 12, palma: 4, dom: 15, staw: 3, zagroda: 4 });
+  // Etap 4 (Z1): rośliny-zwierzątka za roślinami R6, a za nimi — kozie odmiany z Analizy 14 (etap M3).
   assert.deepEqual(
-    PLANTS.slice(96).map((entry) => entry.id),
+    PLANTS.slice(96, 101).map((entry) => entry.id),
     ["krowka", "kurka", "swinka", "owieczka", "kaczuszka"],
+  );
+  assert.deepEqual(
+    PLANTS.slice(101).map((entry) => entry.id),
+    GOAT_VARIANTS.map(([id]) => id),
   );
   // Analiza 12, etap R3 — 11 roślin wiosny i zimy dopisanych na końcu listy (identyfikatory są na zawsze).
   const r3 = [
@@ -184,7 +198,7 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 
   assert.equal(plantById("koziKalafior").from, "kalafior");
   assert.equal(plantById("kalafior").from, null);
   assert.equal(plantById("koziKalafior").days, plantById("kalafior").days, "te same etapy — niespodzianka");
-  assert.deepEqual(SURPRISES, { kalafior: { plant: "koziKalafior", chance: 0.2 } });
+  assert.deepEqual(SURPRISES.kalafior, { plant: "koziKalafior", chance: 0.2 });
   assert.ok(validatePlants([{ ...plantById("koziKalafior"), from: "nieznana" }]).length >= 1, "nieznane „from”");
   assert.equal(new Set(PLANTS.map((entry) => entry.id)).size, PLANTS.length);
   // Styl ulubiony przez gracza: rośliny mrugające (pięć z „mrugającą sówką jako kwiat” i Kozi kalafior; od etapu R6
@@ -200,11 +214,41 @@ test("53 rośliny w sześciu miejscach uprawy + 2 premium + 2 od przyjaciół + 
       "koziKalafior",
       "kozirozek",
       "sowieOczka",
+      ...GOAT_VARIANTS.map(([id]) => id),
     ],
   );
   // Błędne dane są wykrywane.
   const broken = { ...PLANTS[0], days: 0, unlock: { cos: 1 }, forms: ["a"] };
   assert.ok(validatePlants([broken, PLANTS[0]]).length >= 3);
+});
+
+test("M3 kozie odmiany: 6 roślin z nasion zwykłych (10% siewów), rosną jak zwykła roślina, plon +12%, bez własnych nasion", () => {
+  for (const [id, from, sell] of GOAT_VARIANTS) {
+    const entry = plantById(id);
+    const base = plantById(from);
+    assert.equal(entry.from, from, id);
+    assert.deepEqual(SURPRISES[from], { plant: id, chance: 0.1 }, id);
+    assert.equal(entry.sell, sell, id);
+    assert.equal(entry.sell, Math.round(base.sell * 1.12), `${id}: plon o 12% droższy`);
+    assert.deepEqual(entry.unlock, { surprise: true }, id);
+    for (const field of ["place", "category", "days", "regrow", "yield", "seed", "zimuje", "root", "product"])
+      assert.equal(entry[field], base[field], `${id}.${field}`);
+    assert.deepEqual([...entry.seasons], [...base.seasons], `${id}: pory roku`);
+    // Do 2. etapu wygląda jak zwykła roślina (ten sam kopczyk i kształt), a od 3. etapu kózka mruga.
+    assert.deepEqual({ ...entry.look, owl: undefined }, { ...base.look, owl: undefined }, `${id}: wygląd`);
+    assert.equal(entry.look.owl, true, id);
+    assert.equal(entry.noSurprise, false);
+    assert.equal(SURPRISES[id], undefined, `${id}: kozia odmiana nie ma własnej niespodzianki`);
+  }
+  // Roślinki-zwierzątka nigdy nie mają kozich odmian; kozią odmianę mają tylko rośliny z listy (i Kalafior).
+  assert.deepEqual(Object.keys(SURPRISES).sort(), ["kalafior", ...GOAT_VARIANTS.map(([, from]) => from)].sort());
+  // Katalog pilnuje zasad kozich odmian.
+  const goat = plantById("koziaDynia");
+  assert.ok(validatePlants([...PLANTS, { ...goat, id: "x", days: 3 }]).some((text) => text.startsWith("x:")));
+  assert.ok(
+    validatePlants([...PLANTS, { ...goat, id: "y", unlock: { start: true } }]).some((text) => text.startsWith("y:")),
+  );
+  assert.ok(validatePlants([...PLANTS, { ...plantById("dynia"), id: "z", unlock: { surprise: true } }]).length >= 1);
 });
 
 test("rośliny: czasy, ceny, odrastanie, pory roku, kształty z Sowich Ogrodów i opłacalność", () => {

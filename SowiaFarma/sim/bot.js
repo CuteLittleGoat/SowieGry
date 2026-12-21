@@ -602,12 +602,15 @@ function uprootSleeping(state) {
 
 /**
  * Mrozy (Analiza 14, M1): przed pierwszą mroźną nocą symulator wykopuje każdą zagrożoną roślinę (dojrzałe zebrał już
- * rano) — przy pełnym plecaku najpierw odkłada nasiona do skrzyni, jak gracz. Kapturków nie używa (zysk ten sam).
+ * rano) — przy pełnym plecaku najpierw odkłada nasiona do skrzyni, a gdy to nie wystarczy — sprzedaje plony, jak gracz.
+ * Kapturków nie używa (zysk ten sam).
  */
 function saveFromFrost(state, cozy) {
   for (const { areaId, index } of frostTonight(state, { cozy })) {
     let result = uproot(state, areaId, index);
     if (!result.ok && result.reason === "pelny" && storeSeeds(state)) result = uproot(state, areaId, index);
+    // Plecak pełen plonów (np. kozie odmiany — każda zajmuje osobne miejsce): sprzedaż i jeszcze raz.
+    if (!result.ok && result.reason === "pelny" && sellAll(state).ok) result = uproot(state, areaId, index);
   }
 }
 

@@ -74,8 +74,8 @@ const outdoor = PLANTS.filter(
     ANIMALS.includes(plant.id),
 );
 
-test("grafiki F3: każda roślina pola i ogrodu (63 z roślinami premium i etapów R3, R4, R6), 6 roślin wnętrz z etapu R5, 3 z R6 i 5 roślin-zwierzątek z Zagrody (etap 4) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
-  assert.equal(outdoor.length, 77);
+test("grafiki F3: każda roślina pola i ogrodu (63 z roślinami premium i etapów R3, R4, R6 oraz 6 kozich odmian z Analizy 14), 6 roślin wnętrz z etapu R5, 3 z R6 i 5 roślin-zwierzątek z Zagrody (etap 4) ma rysunek i obrazek plonu; pozostałe — stare rysunki", () => {
+  assert.equal(outdoor.length, 83);
   for (const plant of PLANTS) assert.equal(hasArt(plant.id), outdoor.includes(plant), plant.id);
   assert.equal(Object.keys(PLANT_ART).length, outdoor.length, "bez rysunków roślin spoza katalogu");
   for (const id of Object.keys(PLANT_ART)) {

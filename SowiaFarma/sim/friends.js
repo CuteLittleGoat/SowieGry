@@ -282,11 +282,11 @@ export function giftPetals(id, key, { birthday = false } = {}) {
   return birthday ? petals * BIRTHDAY_MULTIPLIER : petals;
 }
 
-/** Dymek reakcji na prezent (niespodzianka ma własny). */
-export function giftLine(id, reaction) {
+/** Dymek reakcji na prezent (niespodzianka ma własny — osobny dla każdej kozie rośliny `key`, Analiza 14, M3). */
+export function giftLine(id, reaction, key = "") {
   const friend = FRIENDS[id];
   if (!friend) return "";
-  if (reaction === "secret") return friend.secretLine || friend.lines.loved;
+  if (reaction === "secret") return friend.secretLines?.[baseKey(key)] || friend.secretLine || friend.lines.loved;
   return friend.lines[reaction] || friend.lines.neutral;
 }
 
@@ -330,7 +330,7 @@ export function giveGift(state, id, key) {
   return {
     ok: true,
     reaction,
-    line: giftLine(id, reaction),
+    line: giftLine(id, reaction, key),
     birthday,
     petals,
     ...befriend(state, id, petals, "prezent"),

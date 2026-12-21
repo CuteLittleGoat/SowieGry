@@ -2,7 +2,8 @@
 // rośliny premium (nasiona tylko za Wypluffki w Sowim Butiku — od 2026-11-30 Kalafior, z którego czasem wyrasta
 // Kozi kalafior), rośliny od przyjaciół i nowe rośliny z Analizy 12 (R3 — 11 roślin wiosny i zimy, R4 — 10 roślin lata
 // i jesieni, R5 — 6 roślin szklarni, palmiarni i domu, R6 — 12 roślin niezwykłych i fantazyjnych).
-// Etap 4 (Z1, Analiza 11): 5 roślin-zwierzątek z Zagrody (4 w Zagrodzie, Kaczeńczyk w akwarium-stawie) na końcu listy.
+// Etap 4 (Z1, Analiza 11): 5 roślin-zwierzątek z Zagrody (4 w Zagrodzie, Kaczeńczyk w akwarium-stawie); za nimi
+// 6 kozich odmian z Analizy 14 (etap M3 — niespodzianka, tylko w dokumentacji technicznej).
 // Identyfikatory są na zawsze (zapis gry) — nowe rośliny tylko dopisujemy na końcu listy.
 //
 // Pola rośliny:
@@ -25,10 +26,11 @@
 //   z 2026-11-30: „Dodaj też do sklepu jako nasiona rośliny premium "Kalafior"”), `friend` — roślina od przyjaciela
 //   (etap 3, P4b-2c: nasiona albo sadzonka tylko w liście za 10 kwiatków — jak premium: nigdy w sklepie, zamówieniach,
 //   prośbach ani w hicie dnia), `pen` — roślinka-zwierzątko: sadzonka u Klementyny, gdy stoi Zagroda (Kaczeńczyk —
-//   gdy stoi też akwarium-staw);
+//   gdy stoi też akwarium-staw), `surprise` — kozia odmiana z etapu M3 (Analiza 14): wyrasta tylko z nasion zwykłej
+//   rośliny (`from`), nigdy nie jest „odblokowana” (sklep, zamówienia, hit dnia, nasiona w prezencie);
 // - `bonus` — dodatek przy zbiorze: `{ item, chance }` (Kryształowy kwiat — czasem Różowy kryształ, sim/actions.js);
-// - `from` — z jakich nasion roślina wyrasta, gdy nie ma własnych (Kozi kalafior — z nasion Kalafiora; „Wykop” oddaje
-//   nasiono tej rośliny);
+// - `from` — z jakich nasion roślina wyrasta, gdy nie ma własnych (Kozi kalafior — z nasion Kalafiora, kozie odmiany
+//   z etapu M3 — z nasion zwykłej rośliny; „Wykop” oddaje nasiono tej rośliny);
 // - `magic` — roślina niezwykła (Analiza 12, etap R6; null — zwykła): `{ kind, colors, silver }` — `glow` (gotowa do
 //   zbioru świeci wieczorem, w deszcz i w szklarni: poświata i iskierki w kolorze `colors[0]`, render/magic.js),
 //   `sparkle` (gotowa migocze iskierkami w kolorach `colors`), `puch` (przy zbiorze odlatują nasionka-sówki),
@@ -1056,14 +1058,92 @@ export const PLANTS = Object.freeze([
     forms: ["kacze jajo", "kacze jaja", "kaczych jaj"],
     look: { family: "zwierzatko", color: "#ffe066", accent: "#ff9d4d" },
   }),
+
+  // ---------- Kozie odmiany (Analiza 14, etap M3) — NIESPODZIANKA ----------
+  // Sześć roślin jak Kozi kalafior: własnych nasion nie mają, wyrastają w 10% siewów zwykłej rośliny (`from`,
+  // SURPRISES niżej) — z tym samym miejscem, kategorią, czasem wzrostu, porą roku i „przetrwa zimę” (mróz bez ukrytych
+  // wyjątków), a wygląd do 2. etapu też jest ten sam (`look` jak u zwykłej rośliny, od 3. etapu kózka mruga — `owl`).
+  // Plon o 12% droższy. `unlock: { surprise: true }` — nigdy nie trafiają do `town.unlocked` (sklep, zamówienia, hit
+  // dnia, nasiona od Klementyny i od Wujka). Opis tylko w dokumentacji technicznej i w atlasie — nigdy w README ani
+  // w tekstach gry (prośba właściciela z 2026-12-03: „więcej roślinek podobnych do kozy (jak Kozi Kalafior), które mają
+  // ok 10% szansy na zastąpienie zwykłej odmiany”).
+  veg("koziaRzodkiewka", "Kozia rzodkiewka", ["wiosna"], {
+    days: 3,
+    seed: 10,
+    sell: 32,
+    root: true,
+    unlock: { surprise: true },
+    from: "rzodkiewka",
+    forms: ["Kozią rzodkiewkę", "Kozie rzodkiewki", "Kozich rzodkiewek"],
+    look: { family: "korzen", color: "#e8465a", accent: "#3fae6a", owl: true },
+  }),
+  flower("koziTulipan", "Kozi tulipan", ["wiosna"], {
+    days: 4,
+    seed: 20,
+    sell: 72,
+    unlock: { surprise: true },
+    from: "tulipan",
+    forms: ["Koziego tulipana", "Kozie tulipany", "Kozich tulipanów"],
+    look: { family: "kwiat", color: "#e8465a", accent: "#3fae6a", owl: true },
+  }),
+  plant("koziaTruskawka", "Kozia truskawka", "pole", {
+    category: "owoc",
+    seasons: ["wiosna", "lato"],
+    days: 8,
+    regrow: 4,
+    seed: 60,
+    sell: 39,
+    zimuje: true,
+    unlock: { surprise: true },
+    from: "truskawka",
+    forms: ["Kozią truskawkę", "Kozie truskawki", "Kozich truskawek"],
+    look: { family: "krzak", color: "#e8465a", accent: "#3fae6a", owl: true },
+  }),
+  plant("koziSlonecznik", "Kozi słonecznik", "pole", {
+    category: "kwiat",
+    seasons: ["lato"],
+    days: 7,
+    seed: 45,
+    sell: 196,
+    unlock: { surprise: true },
+    from: "slonecznik",
+    forms: ["Kozi słonecznik", "Kozie słoneczniki", "Kozich słoneczników"],
+    look: { shape: "sunflower", color: "#f4c542", accent: "#7a4b2a", owl: true },
+  }),
+  veg("koziaDynia", "Kozia dynia", ["jesien"], {
+    days: 10,
+    seed: 80,
+    sell: 392,
+    unlock: { surprise: true },
+    from: "dynia",
+    forms: ["Kozią dynię", "Kozie dynie", "Kozich dyń"],
+    look: { shape: "pumpkin", color: "#f08a24", accent: "#3f8b3f", owl: true },
+  }),
+  veg("koziaKapusta", "Kozia kapusta", ["jesien"], {
+    days: 8,
+    seed: 50,
+    sell: 235,
+    zimuje: true,
+    unlock: { surprise: true },
+    from: "kapusta",
+    forms: ["Kozią kapustę", "Kozie kapusty", "Kozich kapust"],
+    look: { family: "glowka", color: "#8fdcaa", accent: "#2e8b57", owl: true },
+  }),
 ]);
 
 const BY_ID = new Map(PLANTS.map((entry) => [entry.id, entry]));
 
 // Niespodzianki przy siewie: z nasion rośliny `id` z szansą `chance` wyrasta `plant` (los z ziarnem przy siewie —
-// sim/actions.js, `sow`). Kalafior → Kozi kalafior w 20% siewów (decyzja właściciela z 2026-11-30).
+// sim/actions.js, `sow`). Kalafior → Kozi kalafior w 20% siewów (decyzja właściciela z 2026-11-30), sześć kozich
+// odmian z etapu M3 (Analiza 14) — w 10% siewów.
 export const SURPRISES = Object.freeze({
   kalafior: Object.freeze({ plant: "koziKalafior", chance: 0.2 }),
+  rzodkiewka: Object.freeze({ plant: "koziaRzodkiewka", chance: 0.1 }),
+  tulipan: Object.freeze({ plant: "koziTulipan", chance: 0.1 }),
+  truskawka: Object.freeze({ plant: "koziaTruskawka", chance: 0.1 }),
+  slonecznik: Object.freeze({ plant: "koziSlonecznik", chance: 0.1 }),
+  dynia: Object.freeze({ plant: "koziaDynia", chance: 0.1 }),
+  kapusta: Object.freeze({ plant: "koziaKapusta", chance: 0.1 }),
 });
 
 /** Roślina o identyfikatorze `id` albo null. */
@@ -1138,7 +1218,22 @@ export function validatePlants(list = PLANTS) {
     } else if (entry.place === "zagroda") errors.push(`${entry.id}: w Zagrodzie rosną tylko roślinki-zwierzątka`);
     if (!entry.look || (!entry.look.shape && !entry.look.family)) errors.push(`${entry.id}: brak rysunku`);
     if (!Array.isArray(entry.forms) || entry.forms.length !== 3) errors.push(`${entry.id}: trzy formy nazwy`);
-    if (entry.from && !list.some((other) => other.id === entry.from)) errors.push(`${entry.id}: nieznane „from”`);
+    if (entry.from) {
+      // Kozia odmiana: wyrasta z nasion zwykłej rośliny, więc ma jej miejsce, czas wzrostu, odrastanie, pory roku
+      // i „przetrwa zimę”, a własnych nasion nigdzie nie ma (premium albo `surprise`).
+      const base = list.find((other) => other.id === entry.from);
+      if (!base) errors.push(`${entry.id}: nieznane „from”`);
+      else if (
+        base.place !== entry.place ||
+        base.days !== entry.days ||
+        base.regrow !== entry.regrow ||
+        base.zimuje !== entry.zimuje ||
+        base.seasons.join() !== entry.seasons.join()
+      )
+        errors.push(`${entry.id}: kozia odmiana rośnie jak zwykła roślina`);
+      if (!entry.unlock.premium && !entry.unlock.surprise)
+        errors.push(`${entry.id}: kozia odmiana bez własnych nasion`);
+    } else if (entry.unlock.surprise) errors.push(`${entry.id}: niespodzianka bez „from”`);
     if (entry.bonus && !(entry.bonus.chance > 0 && entry.bonus.chance < 1 && entry.bonus.item))
       errors.push(`${entry.id}: zły dodatek przy zbiorze`);
     if (entry.magic) {
@@ -1148,7 +1243,7 @@ export function validatePlants(list = PLANTS) {
         errors.push(`${entry.id}: niezwykłość bez koloru albo szansy`);
     }
     const unlock = entry.unlock;
-    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium", "friend", "pen"];
+    const known = ["start", "sold", "rank", "greenhouse", "palm", "pond", "premium", "friend", "pen", "surprise"];
     if (!unlock || Object.keys(unlock).length !== 1 || !known.includes(Object.keys(unlock)[0])) {
       errors.push(`${entry.id}: nieznany warunek odblokowania`);
     }

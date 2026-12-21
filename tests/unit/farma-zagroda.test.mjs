@@ -113,10 +113,10 @@ function grow(state, id, { petEvery = 0, areaId = "zagroda" } = {}) {
   return tile;
 }
 
-test("Z1 katalog: 5 roślin-zwierzątek na końcu, kategoria „zagroda”, nazwy składników, bez kozich odmian", () => {
+test("Z1 katalog: 5 roślin-zwierzątek za roślinami R6 (za nimi tylko kozie odmiany), kategoria „zagroda”, nazwy składników, bez kozich odmian", () => {
   assert.deepEqual(validatePlants(), []);
   assert.deepEqual(
-    PLANTS.slice(-5).map((entry) => entry.id),
+    PLANTS.slice(96, 101).map((entry) => entry.id),
     ANIMALS,
   );
   const rows = ANIMALS.map((id) => {

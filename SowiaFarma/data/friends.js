@@ -18,7 +18,8 @@
 // pasują (furtka, rozdz. 10.8).
 //
 // NIESPODZIANKA (tylko w dokumentacji technicznej, nigdy w README ani w tekstach dla gracza): Klementyna i Bogna
-// uwielbiają Koziego kalafiora — `secret` ma pierwszeństwo przed resztą listy i ma własny dymek (`secretLine`).
+// uwielbiają Koziego kalafiora i kozie odmiany z etapu M3 (Analiza 14) — `secret` ma pierwszeństwo przed resztą listy
+// i ma własne dymki (`secretLines` — osobny dla każdej kozie rośliny, `secretLine` — zapasowy).
 
 import { VISITORS, VISITOR_GENITIVE, VISITOR_IDS, VISITOR_REWARD_TEXT, VISITOR_UNIQUE_REWARDS } from "./visitors.js";
 
@@ -195,6 +196,19 @@ export const FRIEND_GENITIVE = Object.freeze({
   podwajaczka: "Podwajaczki",
 });
 
+// NIESPODZIANKA (Analiza 14, etap M3 — tylko w dokumentacji technicznej): Klementyna i Bogna uwielbiają Koziego
+// kalafiora i sześć kozich odmian, a każda kozia roślina ma własny dymek (`secretLines`, klucz plonu bez jakości).
+const GOAT_SECRET_LINES = Object.freeze({
+  "plon:koziKalafior": "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!",
+  "plon:koziaRzodkiewka": "Ojej, rzodkiewkowa kózka z różkami z natki — zupełnie jak mój młodszy braciszek!",
+  "plon:koziTulipan": "Ojej, kózka w tulipanie! Wygląda jak moja ciocia w odświętnym kapeluszu!",
+  "plon:koziaTruskawka": "Ojej, truskawkowa kózka w białe kropeczki — zupełnie jak moja siostrzyczka!",
+  "plon:koziSlonecznik": "Ojej, słonecznikowa kózka z płatkową grzywką — jak mój dziadek latem!",
+  "plon:koziaDynia": "Ojej, dyniowa kózka z wąsatą bródką — wygląda zupełnie jak mój wujek!",
+  "plon:koziaKapusta": "Ojej, kózka w kapuścianej chustce — zupełnie jak moja babcia!",
+});
+const GOAT_SECRET = Object.freeze(Object.keys(GOAT_SECRET_LINES));
+
 // Wspólne dla pięciu kózek z tablicy zamówień.
 const GOAT_LIKED = Object.freeze(["kategoria:warzywo", "sadzonka:koziLisc"]);
 // Nagrody kózki za progi 2 / 4 / 6 / 8 / 10 kwiatków (za 10 — wyjątkowa ozdoba `bell`).
@@ -211,7 +225,7 @@ const GOAT_REWARDS = (bell) =>
  * Katalog mieszkańców (od P5 `FRIENDS` = mieszkańcy i goście). Pola: `name` (pełne, do księgi), `short` (w dymkach i listach), `species` (rysunek: "koza",
  * "humbak", gatunek sowy z Sowiego Butiku albo "kozka" — kózka z atlasu `kozka-<id>`), `shop` (sklep, przed którym
  * stoi; kózki — null, stoją na ulicy), `place` (do księgi), `birthday` ({ season, day } — nigdy w dzień festynu),
- * `loved` / `liked` / `disliked` (wybieracze), `secret` (niespodzianka), `hints` (podpowiedzi w dymkach, jedna dziennie),
+ * `loved` / `liked` / `disliked` (wybieracze), `secret` (niespodzianka; dymki `secretLines` / `secretLine`), `hints` (podpowiedzi w dymkach, jedna dziennie),
  * `lines` (reakcje na prezent), `rewards` (progi 2 / 4 / 6 / 8 / 10 → co dają; identyfikator nagrody to "<id>:<próg>").
  */
 const RESIDENTS = Object.freeze({
@@ -233,8 +247,9 @@ const RESIDENTS = Object.freeze({
     ]),
     liked: Object.freeze(["kategoria:warzywo", "plon:truskawka"]),
     disliked: Object.freeze(["sadzonka:kaktus", "plon:chili"]),
-    secret: Object.freeze(["plon:koziKalafior"]),
-    secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!",
+    secret: GOAT_SECRET,
+    secretLine: GOAT_SECRET_LINES["plon:koziKalafior"],
+    secretLines: GOAT_SECRET_LINES,
     hints: Object.freeze([
       "Coś zielonego, chrupiącego, prosto z grządki — to jest dopiero przysmak!",
       "Mam w sklepiku jedną pustą doniczkę… Kozi liść wyglądałby w niej przepięknie.",
@@ -491,8 +506,9 @@ const RESIDENTS = Object.freeze({
     ]),
     liked: Object.freeze(["ruda:*", "krysztal:*", "plon:papryka", "plon:chili", "sadzonka:aloes"]),
     disliked: Object.freeze(["plon:salata"]),
-    secret: Object.freeze(["plon:koziKalafior"]),
-    secretLine: "Ojej, ta kalafiorowa kózka wygląda zupełnie jak moja kuzynka!",
+    secret: GOAT_SECRET,
+    secretLine: GOAT_SECRET_LINES["plon:koziKalafior"],
+    secretLines: GOAT_SECRET_LINES,
     hints: Object.freeze([
       "Złoto w palenisku świeci jak słońce. Ech, gdybym miała choć kawałek…",
       "Kryształ z kozią mordką? Podobno jest taki gdzieś w kopalni!",
