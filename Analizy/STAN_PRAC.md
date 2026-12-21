@@ -111,14 +111,14 @@ na telefonie (`chmura.spec.js`: napis bez emoji, Sówki, oczko otwarte i zamkni�
 
 **Część I3 — Łącz i Hoduj (2026-12-21):** każde z 16 pomieszczeń szklarni ma teraz rysowaną ikonkę zamiast emoji
 (doniczka z rośliną, lampa nad ziołami, konewka, skrzynka z kiełkami, dżdżownica, podwójna spirala, kózka z kokardką,
-mikroskop, śpiący księżyc, Sówka z odznaką, palma, pszczółka, filiżanka mięty, teleskop, motyl, domek z ogródkiem
-na dachu), a zamknięte pomieszczenia — rysowaną kłódkę. W Kramie ogrodnika towary też są narysowane (Sowia doniczka,
-gwiazdka, kózki w czerwonej i fioletowej chustce, girlanda żaróweczek, dwa motylki), przy cenie stoi zielony listek,
-a przycisk mówi „Kup za 200 liści”. W portfelu w rogu są rysowany listek i złota gwiazdka, na przyciskach — Sowia
-doniczka z sowimi oczkami, skrzynka kompostu i humbak z fontanną. W napisach zamiast emoji gwiazdki są słowa
-z poprawną odmianą („+1 gwiazdka”, „Odnów: Napraw półki — 2 gwiazdki”, „Masz 12 gwiazdek”), a nad kompostem
-w Pasiece unosi się „+1” z rysowaną gwiazdką. Zapis gracza bez zmian. Ikonki są w nowym pliku
-`LaczIHoduj/icons.js` (ogólne — liść, gwiazdka, kłódka, humbak, Kram, Sowia doniczka, kompost — w
+mikroskop, śpiący księżyc, Sówka z odznaką, palma, pszczółka, filiżanka mięty, teleskop, motyl, domek z ogródkiem na
+dachu), a zamknięte pomieszczenia — rysowaną kłódkę. W Kramie ogrodnika towary też są narysowane (Sowia doniczka,
+gwiazdka, kózki w czerwonej i fioletowej chustce, girlanda żaróweczek, dwa motylki), przy cenie stoi zielony listek, a
+przycisk mówi „Kup za 200 liści”; na górze okna Kramu jest rysowany daszek straganu. W portfelu w rogu są rysowany
+listek i złota gwiazdka, na przyciskach — Sowia doniczka z sowimi oczkami, skrzynka kompostu i humbak z fontanną. W
+napisach zamiast emoji gwiazdki są słowa z poprawną odmianą („+1 gwiazdka”, „Odnów: Napraw półki — 2 gwiazdki”, „Masz 12
+gwiazdek”), a nad kompostem w Pasiece unosi się „+1” z rysowaną gwiazdką. Zapis gracza bez zmian. Ikonki są w nowym
+pliku `LaczIHoduj/icons.js` (ogólne — liść, gwiazdka, kłódka, humbak, Kram, Sowia doniczka, kompost — w
 `shared/ui/world-icons.js`, przydadzą się w kolejnych grach). Testy: `ikonki-swiata.test.mjs` (pliki gry bez emoji,
 każde pomieszczenie i towar z rysunkiem) i test Łącz i Hoduj na telefonie (ikonki w oknach, nowe napisy).
 

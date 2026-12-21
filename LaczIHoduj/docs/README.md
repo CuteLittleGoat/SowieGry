@@ -123,7 +123,8 @@ dawać jej nasionka.
 
 ## Kram ogrodnika
 
-W oknie **Pomieszczenia szklarni** jest przycisk **Kram ogrodnika** — tu wydajesz **liście**:
+W oknie **Pomieszczenia szklarni** jest przycisk **Kram ogrodnika** — tu wydajesz **liście**. Na górze okna obok
+rysowanego daszka straganu widać, ile liści masz:
 
 | Oferta            | Ikonka w oknie                | Cena      | Co daje                                                |
 | ----------------- | ----------------------------- | --------- | ------------------------------------------------------ |

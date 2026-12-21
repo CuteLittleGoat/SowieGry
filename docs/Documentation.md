@@ -694,7 +694,7 @@ grafik). Od części I3 eksportuje też `worldSvg(rysunek, { inline = false } = 
   `#c9d9ea`, oko, błysk) — przycisk Basenu Humbaka;
 - `kram` (I3) — słupki (9 i 31; 18–36), lada `#c98a4f` (5,6;27,4 28,8 × 8,6) z deską `#a8743f`, dwie doniczki `#e98a5b`
   z listkami, daszek `awning` — pięć pasków szerokości 6,24 od x = 4,4 (`M x0 6.4 H x1 V12.4 Q xm 16.6 x0 12.4 Z`, na
-  zmianę `#ff6f91` i biały, obrys 1,6), błysk (8,6;8,4) — Kram ogrodnika (atlas; przycisk okna ma sam napis);
+  zmianę `#ff6f91` i biały, obrys 1,6), błysk (8,6;8,4) — przed zdaniem o liściach na górze okna Kramu ogrodnika (przycisk okna ma sam napis);
 - `doniczka` (I3) — Sowia doniczka (`owlPot`): kiełek (listki `#8fdcaa` i `#3fae6a`, łodyżka), doniczka `#e98a5b`
   `M8.4 21.6 H31.6 L28.8 36 Q28.4 37.6 26.6 37.6 H13.4 Q11.6 37.6 11.2 36 Z`, rant `#c96a3f` (6,6;18,4 26,8 × 5,4),
   sowie oczka (białe r 2,8 w 16,2;29 i 23,8;29, źrenice r 1,3) i złoty dziobek `M18.6 32 H21.4 L20 34.4 Z`, błysk —

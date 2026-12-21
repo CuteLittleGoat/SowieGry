@@ -834,17 +834,18 @@ function refreshRooms() {
 
 let kramModal = null;
 
-/** Treść okna Kramu: liście i oferty (cena, opis, „Kup”; kupiona ozdoba — ✓). */
+/** Treść okna Kramu: daszek straganu i liście, oferty (cena, opis, „Kup”; kupiona ozdoba — ✓). */
 function kramContent() {
   const { state } = game;
   const list = element("div", "lacz-rooms lacz-kram");
-  list.append(
-    element(
-      "p",
-      "lacz-rooms-stars",
-      `Masz ${state.leaves.toLocaleString("pl-PL")} liści z połączeń, zamówień i kompostu. Wydaj je tutaj.`,
-    ),
+  const intro = element(
+    "p",
+    "lacz-rooms-stars",
+    ` Masz ${state.leaves.toLocaleString("pl-PL")} liści z połączeń, zamówień i kompostu. Wydaj je tutaj.`,
   );
+  // Rysowany daszek straganu (ikonka świata `kram`) przed zdaniem o liściach.
+  intro.insertAdjacentHTML("afterbegin", worldIcon("kram", { inline: true }));
+  list.append(intro);
   for (const offer of KRAM) {
     const owned = offer.kind === "decor" && state.decor?.[offer.id];
     const card = element("article", "lacz-room lacz-offer");

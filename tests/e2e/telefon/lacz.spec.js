@@ -183,6 +183,8 @@ test("Łącz i Hoduj (uwagi L2, L3, L5): złote → diamentowa → tęczowa, Bao
   await expect(kram.locator(".lacz-offer")).toHaveCount(6);
   // 6.12 I3: rysowane ikonki towarów i liść przy cenie zamiast emoji.
   await expect(kram.locator(".lacz-offer .lacz-room-icon svg.sowie-world-icon")).toHaveCount(6);
+  await expect(kram.locator(".lacz-rooms-stars svg.sowie-world-icon")).toHaveCount(1);
+  await expect(kram.locator(".lacz-rooms-stars")).toContainText("liści z połączeń, zamówień i kompostu");
   await expect(kram.locator('[data-offer="gwiazdka"] .lacz-room-progress svg.sowie-world-icon')).toHaveCount(1);
   await expect(kram.locator('[data-offer="gwiazdka"] .lacz-room-progress')).toHaveText("200");
   const stars = (await game(page, "state")).stars;

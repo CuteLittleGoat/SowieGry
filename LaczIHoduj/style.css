@@ -344,6 +344,13 @@ body {
   font-size: 15px;
 }
 
+/* Daszek straganu przed zdaniem o liściach w Kramie ogrodnika (od 6.12 I3). */
+.lacz-kram .lacz-rooms-stars .sowie-world-icon {
+  width: 1.6em;
+  height: 1.6em;
+  vertical-align: -0.45em;
+}
+
 .lacz-room {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
