@@ -964,7 +964,7 @@ async function showEndlessOut() {
   stock.dataset.outStock = String(info.stock);
   const notes = {
     online: `Zapas ruchów: ${formatPl(info.stock)}. Ruchy kupisz za Wypluffki — tutaj albo w Sowim Butiku w Dziupli.`,
-    offline: "Sowi Bank jest offline 📶 — ruchów z zapasu nie da się teraz wziąć.",
+    offline: "Sowi Bank jest offline — ruchów z zapasu nie da się teraz wziąć.",
     "brak-portfela": "Sowi Bank nie ma jeszcze Twojego konta — zapasu ruchów na razie nie ma.",
     podglad: "W podglądzie i w wersji demo nie ma zapasu ruchów.",
   };
@@ -1030,7 +1030,7 @@ function outFailed(reason) {
   const texts = {
     saldo: "Za mało Wypluffków. Doładujesz je w Sowiej Dziupli (zielony „+”).",
     zapas: "W zapasie nie ma już tylu ruchów.",
-    offline: "Sowi Bank jest offline 📶 — spróbuj, gdy wróci zasięg.",
+    offline: "Sowi Bank jest offline — spróbuj, gdy wróci zasięg.",
     "brak-portfela": "Sowi Bank nie ma jeszcze Twojego konta.",
   };
   toasts.show(texts[reason] || "Coś poszło nie tak w Sowim Banku. Spróbuj jeszcze raz.", { duration: 3200 });
@@ -1067,7 +1067,7 @@ function finishEndless({ quiet = false } = {}) {
   stage.textContent = `Doszło Ci się do etapu ${ended.state.stage} (ukończone: ${ended.state.stagesDone}).`;
   const best = document.createElement("p");
   best.className = "trojki-out-record";
-  best.textContent = fresh ? "Nowy rekord! 🎉" : `Rekord: ${formatPl(progressState.endless.best)}`;
+  best.textContent = fresh ? "Nowy rekord!" : `Rekord: ${formatPl(progressState.endless.best)}`;
   content.append(score, stage, best);
   locked = true;
   openModal({

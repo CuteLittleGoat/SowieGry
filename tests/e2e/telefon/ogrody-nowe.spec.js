@@ -262,6 +262,9 @@ test("nowe Sowie Ogrody: telefon Pracu (produkcja −30% do odrzucenia) i cięż
   expect(await ogrod(page, "trigger", "pracu")).toBe(true);
   const phone = page.locator('[data-alert="pracu"]');
   await expect(phone).toBeVisible();
+  // 6.12 I4: rysowany telefon z zakazem zamiast emoji, napis bez emoji.
+  await expect(phone.locator("svg.sowie-world-icon")).toHaveCount(1);
+  await expect(phone).toHaveText("Odrzuć");
   await expect(page.locator(".sowie-toast-chip", { hasText: "Dzwoni Pracu Pracu!" })).toBeVisible();
   expect((await ogrod(page, "production")) / full).toBeCloseTo(0.7, 5);
   await phone.click();
@@ -272,6 +275,8 @@ test("nowe Sowie Ogrody: telefon Pracu (produkcja −30% do odrzucenia) i cięż
   expect(await ogrod(page, "trigger", "truck")).toBe(true);
   const truck = page.locator('[data-alert="truck"]');
   await expect(truck).toContainText("0/3");
+  await expect(truck.locator("svg.sowie-world-icon")).toHaveCount(1);
+  await expect(truck).toHaveText("Przegoń 0/3");
   const blocked = (await ogrod(page, "events")).blocked;
   expect(["monstera", "pilea"]).toContain(blocked);
   await expect.poll(() => ogrod(page, "hit", "truck")).not.toBeNull();
@@ -299,6 +304,8 @@ test("nowe Sowie Ogrody: złota kózka (×3 na 30 s), Plusk-o-metr i Zatoka Humb
   expect(await ogrod(page, "trigger", "goat", "boost")).toBe(true);
   const goat = page.locator('[data-alert="goat"]');
   await expect(goat).toBeVisible();
+  await expect(goat.locator("svg.sowie-world-icon")).toHaveCount(1);
+  await expect(goat).toHaveText("Złap kózkę!");
   await goat.click();
   await expect(goat).toBeHidden();
   // Muzyka (po pierwszym dotknięciu): motyw ogrodu, w Zatoce pieśń humbaka, potem znowu ogród.
@@ -312,6 +319,7 @@ test("nowe Sowie Ogrody: złota kózka (×3 na 30 s), Plusk-o-metr i Zatoka Humb
   await ogrod(page, "fillSplash");
   const bayButton = page.locator('[data-alert="bay"]');
   await expect(bayButton).toBeVisible();
+  await expect(bayButton.locator("svg.sowie-world-icon")).toHaveCount(1);
   await bayButton.click();
   await expect(bayButton).toBeHidden();
   const hud = page.locator("[data-bay-hud]");
@@ -715,6 +723,16 @@ test("Sowie Ogrody (uwagi O9–O12): po Księżycowym ogrodzie Ogród czarownicy
   await expect(page.locator(".ogrod-subtitle", { hasText: "Magia" })).toBeVisible();
   await expect(page.locator('[data-node="zaklecieWzrostu"]')).toContainText("Zaklęcie wzrostu");
   await expect(page.locator('[data-node="czarDojrzewania"]')).toContainText("Najpierw: Kocioł nasion.");
+  // 6.12 I4: zamknięty węzeł — rysowana kłódka, otwarty — cena z rysowanym nasionkiem i opisem z odmianą.
+  const lockedNode = page.locator('[data-node-buy="czarDojrzewania"]');
+  await expect(lockedNode).toHaveAttribute("aria-label", "Zablokowane");
+  await expect(lockedNode.locator("svg.sowie-world-icon")).toHaveCount(1);
+  await expect(page.locator('[data-node-buy="zaklecieWzrostu"]')).toHaveAttribute(
+    "aria-label",
+    /^Kup za \d+ nasio(no|na|n)$/,
+  );
+  await expect(page.locator('[data-node-buy="zaklecieWzrostu"] svg.sowie-world-icon')).toHaveCount(1);
+  await expect(page.locator(".ogrod-seeds svg.sowie-world-icon")).toHaveCount(1);
   await expect(page.locator('[data-node="zlotaObroza"]')).toContainText("Złota obroża");
   // Nasion wystarczy — Zaklęcie wzrostu kupione przyciskiem.
   await page.locator('[data-node-buy="zaklecieWzrostu"]').click();

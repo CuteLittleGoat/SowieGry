@@ -85,7 +85,7 @@ lotu. Głośność muzyki i efektów ustawisz w dawnym menu (zakładka Sowa) alb
 | **Liść Monstery**  | sprężysty — wybija sowę dwa razy wyżej, **+10 pkt** („Sprężysty liść!”)                  |
 | **Chmurka**        | znika po jednym odbiciu                                                                  |
 | **Huśtawka**       | kołysze się na linach w lewo i w prawo                                                   |
-| **Balkon**         | szeroki, co 150 m — „Balkon — chwila oddechu ☕”                                         |
+| **Balkon**         | szeroki, co 150 m — „Balkon — chwila oddechu”                                            |
 | **Krucha gałązka** | ciemna, popękana — **łamie się** pod sową i nie wybija (pułapka; zawsze jest inna droga) |
 
 Gałązki są zawsze w zasięgu skoku — od każdej pewnej platformy da się dolecieć do następnej.

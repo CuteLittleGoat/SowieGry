@@ -7,7 +7,7 @@
 import { COLORS, font } from "../shared/world/tokens.js";
 import { drawOwl } from "../shared/world/owl.js";
 import { KIND_INFO } from "./config.js";
-import { createTilePainter, lighten, rounded } from "./tiles.js";
+import { createTilePainter, drawHeart, lighten, rounded } from "./tiles.js";
 
 // Czasy faz (s) — spokojne tempo, żeby było widać każde combo (rozdz. 12).
 export const TIMING = Object.freeze({
@@ -730,10 +730,8 @@ export function createBoardRenderer({
         const y = origin.y + 0.5 - easeOut(t) * (origin.y + 2);
         context.globalAlpha = fade;
         drawOwl(context, atlas, px(x), py(y), { size: cell * 0.75, shadow: false });
-        context.fillStyle = COLORS.serce;
-        context.font = font(Math.round(cell * 0.4));
-        context.textAlign = "center";
-        context.fillText("♥", px(x + 0.4), py(y - 0.7));
+        // Rysowane serduszko nad sówką (od 6.12 I4 — dawniej znak serca czcionką 0,4 pola).
+        drawHeart(context, px(x + 0.4), py(y - 0.82), cell * 0.15);
       } else if (effect.type === "ring") {
         const origin = pointOf(effect.at);
         context.strokeStyle = COLORS.pracu;

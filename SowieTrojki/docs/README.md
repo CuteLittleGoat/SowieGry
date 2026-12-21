@@ -192,7 +192,7 @@ Jeśli na planszy nie ma żadnego ruchu, **Sówka sama ją miesza** („Pomiesza
   okno **„Ojej, koniec ruchów”** z etapem, punktami i rekordem. Możesz:
   - **Weź 5 ruchów z zapasu** — gdy masz ruchy w zapasie (kupione za Wypluffki — niżej),
   - **Kup 5 ruchów · 99 Wypluffków** — gdy zapas jest pusty (kupujesz i od razu grasz dalej),
-  - **Zakończ wędrówkę** — okno z wynikiem, „Nowy rekord! 🎉” albo rekordem, przyciski **Mapa** i **Jeszcze raz**.
+  - **Zakończ wędrówkę** — okno z wynikiem, „Nowy rekord!” albo rekordem, przyciski **Mapa** i **Jeszcze raz**.
     Zamknięcie okna krzyżykiem też kończy wędrówkę.
 - **Wyjście w trakcie** (przycisk **Mapa**, wybór poziomu, „Wyjdź do menu” albo „Zacznij od nowa” w pauzie) kończy
   wędrówkę — **wynik i rekord się liczą**.

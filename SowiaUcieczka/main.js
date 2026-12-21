@@ -12,7 +12,15 @@ import { createView } from "../shared/engine/view.js";
 import { guideFor } from "../shared/meta/guides-data.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
 import { goatTimeFactor, linkSpecies } from "../shared/meta/shop.js";
-import { createHud, createPauseMenu, createResults, createToasts, openModal, renderGuide } from "../shared/ui/index.js";
+import {
+  createHud,
+  createPauseMenu,
+  createResults,
+  createToasts,
+  openModal,
+  renderGuide,
+  worldIcon,
+} from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
 import { COLORS } from "../shared/world/tokens.js";
@@ -131,15 +139,14 @@ createPauseMenu({
 const results = createResults({ root: stage, onAgain: () => startRun(), onMenu: () => location.assign("../") });
 
 // Plusk-o-metr (pod przyciskiem pauzy): 150 liści albo 3 bąbelki → „Rejs na humbaku”; w rejsie — pozostały czas,
-// po nim przerwa humbaka (przygaszony z 💤).
+// po nim przerwa humbaka (przygaszony, z rysowanymi literkami „z” — ikonka `sen`, od 6.12 I4 zamiast emoji).
 const splashNode = document.createElement("div");
 splashNode.className = "ucieczka-splash";
 splashNode.hidden = true;
 splashNode.setAttribute("role", "progressbar");
 splashNode.setAttribute("aria-valuemin", "0");
 splashNode.setAttribute("aria-valuemax", "100");
-splashNode.innerHTML =
-  '<img src="../assets/svg/humbak/humbak.svg" alt="" width="34" height="17" /><span class="ucieczka-splash-bar"><span></span></span>';
+splashNode.innerHTML = `<img src="../assets/svg/humbak/humbak.svg" alt="" width="34" height="17" /><span class="ucieczka-splash-bar"><span></span></span><span class="ucieczka-splash-rest" aria-hidden="true">${worldIcon("sen", { inline: true })}</span>`;
 stage.appendChild(splashNode);
 const splashFill = splashNode.querySelector(".ucieczka-splash-bar span");
 let splashShown = -1;

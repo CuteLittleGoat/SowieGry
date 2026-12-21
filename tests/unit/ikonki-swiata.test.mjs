@@ -3,8 +3,10 @@
 // w sprawdzonych plikach (poza komentarzami) nie wróciło żadne emoji. Część I2: ekran „Hasło sowy”, sówka ładowania
 // i okno „Nowszy postęp” (shared/password-gate.js) — kopie rysunków z shared/ui/world-icons.js. Część I3: Łącz i Hoduj
 // (16 pomieszczeń, Kram ogrodnika, portfel, przyciski — LaczIHoduj/icons.js) i napisy słowami zamiast ⭐ i 🍃.
+// Część I4: Sowie Ogrody (przyciski zdarzeń, drzewko Prestiżu), Sowie Trójki (serduszka na płótnie, napisy), Sowa
+// w Chmurach i Sowia Ucieczka (komunikaty, literki snu przy Plusk-o-metrze) — całe foldery tych gier bez emoji.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 
 import { ACHIEVEMENTS } from "../../shared/meta/academy.js";
@@ -12,6 +14,7 @@ import { ACHIEVEMENT_ICONS, ACHIEVEMENT_ICON_IDS } from "../../shared/meta/achie
 import { WORLD_ICON_IDS, worldIcon } from "../../shared/ui/world-icons.js";
 import { KRAM, ROOMS } from "../../LaczIHoduj/config.js";
 import { LACZ_ICON_IDS, laczIcon } from "../../LaczIHoduj/icons.js";
+import { seedsText } from "../../SowieOgrody/ogrod/panel.js";
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 
@@ -21,6 +24,22 @@ function codeRows(file) {
     .split("\n")
     .map((row, index) => ({ row, line: index + 1 }))
     .filter(({ row }) => !/^\s*(\/\/|\*|\/\*|<!--)/.test(row));
+}
+
+/** Pliki kodu gry (`.js`, `.html`, `.css`) w folderze `dir` i jego podfolderach, bez dokumentacji (`docs/`). */
+function gameFiles(dir) {
+  const base = new URL("../../", import.meta.url);
+  const files = [];
+  const walk = (path) => {
+    for (const name of readdirSync(new URL(path, base))) {
+      const child = `${path}/${name}`;
+      if (statSync(new URL(child, base)).isDirectory()) {
+        if (name !== "docs") walk(child);
+      } else if (/\.(js|html|css)$/.test(name)) files.push(child);
+    }
+  };
+  walk(dir);
+  return files;
 }
 
 // Pliki już bez emoji (rośnie z każdą częścią zadania 6.12).
@@ -46,6 +65,12 @@ const CLEAN_FILES = [
   "index.html",
   "demo.html",
   "menu.html",
+  "shared/meta/guides-data.js",
+  ...gameFiles("SowieOgrody"),
+  ...gameFiles("SowieTrojki"),
+  ...gameFiles("SowaWChmurach"),
+  ...gameFiles("SowiaUcieczka"),
+  ...gameFiles("SowieTory"),
 ];
 
 test("6.12: w sprawdzonych plikach nie ma emoji (poza komentarzami)", () => {
@@ -136,4 +161,47 @@ test("6.12 I3: Łącz i Hoduj — każde pomieszczenie i towar Kramu ma rysowan�
   const html = readFileSync(new URL("../../LaczIHoduj/index.html", import.meta.url), "utf8");
   const names = [...html.matchAll(/data-lacz-icon="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(names, ["lisc", "gwiazdka", "humbak", "doniczka", "kompost"]);
+});
+
+test("6.12 I4: Ogrody, Trójki, Chmury i Ucieczka — rysowane ikonki przycisków, serduszka i literki snu", () => {
+  for (const id of ["telefon-cichy", "ciezarowka", "kozka-zlota", "nasionko", "sen"]) {
+    assert.ok(WORLD_ICON_IDS.includes(id), id);
+  }
+  // Sowie Ogrody: przyciski zdarzeń w kolejności telefon, ciężarówka, kózka, Zatoka; ikonki wstawia main.js.
+  const html = readFileSync(new URL("../../SowieOgrody/index.html", import.meta.url), "utf8");
+  const names = [...html.matchAll(/data-ogrod-icon="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(names, ["telefon-cichy", "ciezarowka", "kozka-zlota", "humbak"]);
+  const ogrod = readFileSync(new URL("../../SowieOgrody/ogrod/main.js", import.meta.url), "utf8");
+  assert.match(ogrod, /node\.innerHTML = worldIcon\(node\.dataset\.ogrodIcon, \{ inline: true \}\);/);
+  // Drzewko Prestiżu: kłódka albo cena z nasionkiem, opis przycisku z polską odmianą.
+  const panel = readFileSync(new URL("../../SowieOgrody/ogrod/panel.js", import.meta.url), "utf8");
+  assert.match(panel, /aria-label="Zablokowane" disabled>\$\{worldIcon\("klodka", \{ inline: true \}\)\}/);
+  assert.match(panel, /\$\{prestigeCost\(state, node\)\} \$\{worldIcon\("nasionko", \{ inline: true \}\)\}/);
+  assert.deepEqual([1, 2, 4, 5, 12, 14, 22, 25, 112, 1000].map(seedsText), [
+    "1 nasiono",
+    "2 nasiona",
+    "4 nasiona",
+    "5 nasion",
+    "12 nasion",
+    "14 nasion",
+    "22 nasiona",
+    "25 nasion",
+    "112 nasion",
+    "1 tys. nasion",
+  ]);
+  // Sowie Trójki: serduszka rysowane (drawHeart), bez znaku serca pisanego czcionką.
+  for (const file of ["SowieTrojki/owl-view.js", "SowieTrojki/render.js"]) {
+    const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    assert.match(source, /drawHeart\(context, /, file);
+    assert.doesNotMatch(source, /fillText\("[^"]*\p{Extended_Pictographic}/u, file);
+  }
+  // Sowia Ucieczka: literki snu w Plusk-o-metrze, widoczne tylko przy odpoczynku humbaka.
+  const ucieczka = readFileSync(new URL("../../SowiaUcieczka/main.js", import.meta.url), "utf8");
+  assert.match(
+    ucieczka,
+    /<span class="ucieczka-splash-rest" aria-hidden="true">\$\{worldIcon\("sen", \{ inline: true \}\)\}<\/span>/,
+  );
+  const css = readFileSync(new URL("../../SowiaUcieczka/style.css", import.meta.url), "utf8");
+  assert.match(css, /\.ucieczka-splash-rest \{\n  display: none;/);
+  assert.match(css, /\.ucieczka-splash\.is-resting \.ucieczka-splash-rest \{\n  display: inline-flex;/);
 });

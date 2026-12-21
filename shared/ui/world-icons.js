@@ -27,6 +27,13 @@ const C = Object.freeze({
   whale: "#3e5f8a",
   whaleL: "#c9d9ea",
   silver: "#d5dde6",
+  amic: "#d9303e",
+  amicG: "#2fa84f",
+  grey: "#7d7590",
+  greyL: "#c9c3d3",
+  glass: "#dff5fb",
+  seed: "#b07a4a",
+  seedL: "#e0b07a",
 });
 
 /** Zaokrąglenie do 0,01 (krótszy tekst SVG). */
@@ -90,6 +97,25 @@ const owlPot = `<path d="M20 19 Q19.6 12 15.4 9.6 Q11 7.4 8.6 10.4 Q12.4 14.6 19
   <circle cx="16.6" cy="29.3" r="1.3" fill="${K}"/><circle cx="24.2" cy="29.3" r="1.3" fill="${K}"/>
   <path d="M18.6 32 H21.4 L20 34.4 Z" fill="${C.gold}" stroke="${K}" stroke-width="1"/>${shine(11.6, 20.4, 2.4, 0.9, -8)}`;
 
+// Główka kózki z przodu (jak `goatHead` w Sowim Butiku, shared/dziupla/butik-icons.js — siatka 40 × 40): rogi, uszy,
+// pyszczek, bródka, oczka i błysk; kolory sierści, rogów, uszu, wnętrza uszu i pyszczka.
+const goatHead = ({ fill, horn, ear, inner, muzzle }) => `<g stroke="${K}" stroke-width="2">
+  <path d="M14.5 11 Q10 3.5 15 1.6 Q14.6 6 17.6 9.6 Z" fill="${horn}"/><path d="M25.5 11 Q30 3.5 25 1.6 Q25.4 6 22.4 9.6 Z" fill="${horn}"/>
+  <ellipse cx="8.6" cy="16" rx="5.6" ry="2.8" transform="rotate(18 8.6 16)" fill="${ear}"/>
+  <ellipse cx="31.4" cy="16" rx="5.6" ry="2.8" transform="rotate(-18 31.4 16)" fill="${ear}"/>
+  <path d="M18.4 32 L20 38 L21.6 32 Z" fill="${fill}"/>
+  <path d="M12 13.5 Q12 8.6 20 8.6 Q28 8.6 28 13.5 L27.2 26 Q26.4 33.4 20 33.4 Q13.6 33.4 12.8 26 Z" fill="${fill}"/>
+  <ellipse cx="20" cy="28.2" rx="5" ry="3.6" fill="${muzzle}" stroke-width="1.5"/></g>
+  <ellipse cx="8.4" cy="16" rx="3" ry="1.1" transform="rotate(18 8.4 16)" fill="${inner}"/>
+  <ellipse cx="31.6" cy="16" rx="3" ry="1.1" transform="rotate(-18 31.6 16)" fill="${inner}"/>
+  <circle cx="16.2" cy="18.6" r="1.8" fill="${K}"/><circle cx="23.8" cy="18.6" r="1.8" fill="${K}"/>
+  <circle cx="15.7" cy="18" r=".6" fill="#fff"/><circle cx="23.3" cy="18" r=".6" fill="#fff"/>
+  <circle cx="18.4" cy="28" r=".8" fill="${K}"/><circle cx="21.6" cy="28" r=".8" fill="${K}"/>${shine(15.5, 12, 2.2, 1)}`;
+
+/** Iskierka (czteroramienna gwiazdka) w (x, y) o promieniu r. */
+const sparkle = (x, y, r, fill = "#fff") =>
+  `<path d="M${x} ${r1(y - r)} Q${r1(x + r * 0.18)} ${r1(y - r * 0.18)} ${r1(x + r)} ${y} Q${r1(x + r * 0.18)} ${r1(y + r * 0.18)} ${x} ${r1(y + r)} Q${r1(x - r * 0.18)} ${r1(y + r * 0.18)} ${r1(x - r)} ${y} Q${r1(x - r * 0.18)} ${r1(y - r * 0.18)} ${x} ${r1(y - r)} Z" fill="${fill}" stroke="${K}" stroke-width="1.2"/>`;
+
 // Rzęsy oczka: trzy krótkie kreski (u góry przy otwartym oku, u dołu przy zamkniętym).
 const lashes = (d) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="2.2"/>`;
 
@@ -147,6 +173,41 @@ const ICONS = {
   <path d="M6.6 22.8 H33.4 M6.6 29.6 H33.4" fill="none" stroke="${K}" stroke-width="1.8"/>
   <path d="M10 19.4 H17 M22 26.2 H29 M11 33 H18" fill="none" stroke="${C.woodD}" stroke-width="1.6"/>
   ${shine(10.4, 18.4, 2.2, 0.8, -6)}`,
+  // Telefon wyciszony (I4 — „Odrzuć” telefon Pracu Pracu w Sowich Ogrodach): lawendowy telefon z białym ekranem
+  // i biało-różowy znak zakazu w rogu.
+  "telefon-cichy": `<rect x="8.6" y="3.4" width="17" height="31.2" rx="4.4" fill="${C.lavender}" stroke="${K}" stroke-width="2.2"/>
+  <rect x="11.4" y="8.4" width="11.4" height="19.4" rx="2" fill="#fff" stroke="${K}" stroke-width="1.6"/>
+  <path d="M14.6 5.8 H19.6" fill="none" stroke="${K}" stroke-width="1.6"/><circle cx="17.1" cy="31.2" r="1.5" fill="#fff" stroke="${K}" stroke-width="1.2"/>
+  ${shine(12.6, 6.4, 1.6, 0.7, -10)}
+  <circle cx="28.4" cy="27.6" r="9" fill="#fff" stroke="${K}" stroke-width="2"/>
+  ${rod("M22.6 21.8 L34.2 33.4", C.pink, 2.8)}<circle cx="28.4" cy="27.6" r="6.4" fill="none" stroke="${C.pink}" stroke-width="2.8"/>`,
+  // Ciężarówka Amic (I4 — „Przegoń” w Sowich Ogrodach): cysterna jak na planszy — czerwona kabina z szybką, biały
+  // zbiornik z czerwonymi końcami i zielonym paskiem, szare koła.
+  ciezarowka: `<rect x="11.4" y="24" width="27" height="3.4" rx="1.2" fill="${C.grey}" stroke="${K}" stroke-width="1.6"/>
+  <rect x="12.6" y="11.4" width="25.8" height="13" rx="6.5" fill="#fff" stroke="${K}" stroke-width="2"/>
+  <path d="M17 11.8 Q13 12.2 13 17.9 Q13 23.6 17 24 Z M34.8 11.8 Q38 12.4 38 17.9 Q38 23.4 34.8 24 Z" fill="${C.amic}"/>
+  <path d="M13.2 20.6 H37.8" fill="none" stroke="${C.amicG}" stroke-width="2"/>
+  <rect x="12.6" y="11.4" width="25.8" height="13" rx="6.5" fill="none" stroke="${K}" stroke-width="2"/>
+  <path d="M17 11.8 V24 M34.8 11.8 V24" fill="none" stroke="${K}" stroke-width="1.4"/>
+  <path d="M2.4 28.4 V18.6 Q2.4 13.4 7.4 13 L9.8 12.8 Q12.4 12.8 12.4 15.4 V28.4 Z" fill="${C.amic}" stroke="${K}" stroke-width="2"/>
+  <path d="M4.6 18.8 Q4.6 15.6 7.8 15.4 L10.2 15.2 V19.4 Z" fill="${C.glass}" stroke="${K}" stroke-width="1.3"/>
+  <rect x="1.4" y="26" width="13.6" height="3" rx="1" fill="${C.greyL}" stroke="${K}" stroke-width="1.4"/>
+  <circle cx="7.4" cy="30.2" r="3.7" fill="${C.grey}" stroke="${K}" stroke-width="1.8"/><circle cx="24.4" cy="30.2" r="3.7" fill="${C.grey}" stroke="${K}" stroke-width="1.8"/>
+  <circle cx="33" cy="30.2" r="3.7" fill="${C.grey}" stroke="${K}" stroke-width="1.8"/>
+  <circle cx="7.4" cy="30.2" r="1.3" fill="${C.greyL}"/><circle cx="24.4" cy="30.2" r="1.3" fill="${C.greyL}"/><circle cx="33" cy="30.2" r="1.3" fill="${C.greyL}"/>
+  ${shine(25.4, 14, 4.4, 0.9, -3)}`,
+  // Złota kózka (I4 — „Złap kózkę!” w Sowich Ogrodach): złota główka kózki (jak Złota kózka w Sowim Butiku) z iskierką.
+  "kozka-zlota": `${goatHead({ fill: "#ffe08a", horn: C.goldD, ear: C.gold, inner: C.goldD, muzzle: "#fff1c2" })}${sparkle(34.4, 5.6, 3.6)}`,
+  // Nasionko (I4 — nasiona Wielkiego Przesadzania w Sowich Ogrodach): brązowe nasionko z jasnym paskiem i kiełkiem.
+  nasionko: `<path d="M20 14.6 Q19 9.6 15.2 7.2 Q11.6 5.4 9.6 7.8 Q12.8 11.8 19 12.4" fill="${C.greenL}" stroke="${K}" stroke-width="1.6"/>
+  <path d="M20 14.6 Q20.6 8.6 24.8 6.2 Q28.8 4.2 30.6 7 Q27.2 10.8 20.8 11.4" fill="${C.green}" stroke="${K}" stroke-width="1.6"/>
+  <path d="M20 38 Q11.4 31.4 12 22.6 Q12.6 14.4 20 12.4 Q27.4 14.4 28 22.6 Q28.6 31.4 20 38 Z" fill="${C.seed}" stroke="${K}" stroke-width="2.2"/>
+  <path d="M20 35.4 V15.6" fill="none" stroke="${C.seedL}" stroke-width="2"/>
+  <path d="M16.6 31.4 Q14.8 25.4 16 18.6 M23.4 31.4 Q25.2 25.4 24 18.6" fill="none" stroke="#8a5a3b" stroke-width="1.3"/>
+  ${shine(24.6, 18.6, 1.8, 1, 30)}`,
+  // Sen (I4 — humbak odpoczywa po rejsie w Sowiej Ucieczce): trzy literki „z” — fioletowa, lawendowa i błękitna.
+  sen: `${rod("M5.4 22.4 H17.4 L5.4 34.4 H17.4", C.violet, 3)}${rod("M20.6 12.4 H28.6 L20.6 20.8 H28.6", C.lavender, 2.6)}
+  ${rod("M30.8 4.4 H35.8 L30.8 9.8 H35.8", C.sky, 2.2)}${shine(9.4, 22.4, 1.8, 0.6, 0)}`,
 };
 
 /** Opakowanie rysunku 40 × 40 w `<svg class="sowie-world-icon">` (też dla ikonek gier, np. LaczIHoduj/icons.js);

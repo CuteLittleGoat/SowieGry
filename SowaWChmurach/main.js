@@ -547,7 +547,7 @@ function handleEvents() {
         break;
       case "balcony":
         play("zycie", { volume: 0.6 });
-        toasts.show("Balkon — chwila oddechu ☕", { kind: "success", key: "balkon" });
+        toasts.show("Balkon — chwila oddechu", { kind: "success", key: "balkon" });
         break;
       case "leaf": {
         if (event.kind === "teczowy") play("lisc-teczowy");
@@ -640,7 +640,7 @@ function handleEvents() {
         break;
       case "fever":
         play("goraczka-start");
-        toasts.show("Tęczowa monstera! Gorączka Monster — liście ×2 🌿", {
+        toasts.show("Tęczowa monstera! Gorączka Monster — liście ×2", {
           kind: "reward",
           key: "goraczka",
           priority: 2,

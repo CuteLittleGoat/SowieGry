@@ -68,14 +68,16 @@ trafia od razu do Ogrodu czarownicy — cały dotychczasowy ogród zostaje.
     **Kocioł nasion** (więcej nasion z każdego przesadzania) i **Czar dojrzewania** (przy 50 sztukach — a na
     drugim poziomie także przy 10 — roślina zbiera dwa razy więcej). W gałęzi Przyjaciele: **Złota obroża** (premie
     złotej kózki trwają dłużej i dają więcej), **Latarnia humbaka** (dłuższa Zatoka Humbaka) i **Bystra sowa
-    zakupowa** (Sowa zakupowa kupuje szybciej). Ulepszenie z kłódką 🔒 otworzy się po kupieniu poprzedniego
-    z tej samej gałęzi. Przed przesadzeniem gra zapyta, czy na pewno;
+    zakupowa** (Sowa zakupowa kupuje szybciej). Na przycisku węzła stoi jego cena z brązowym nasionkiem.
+    Ulepszenie z rysowaną kłódką otworzy się po kupieniu poprzedniego z tej samej gałęzi. Przed przesadzeniem gra
+    zapyta, czy na pewno;
   - **Kolekcja** — na górze **kontrakty dnia** (25 stuknięć, 6 kupionych roślin, 2 podlania — liczone od pierwszego
     wejścia danego dnia); wykonany kontrakt odbierasz przyciskiem **„Odbierz”** i dostajesz XP oraz piórka Sowiej
     Akademii. Niżej rozdziały, **„Tło ogrodu”**, gatunki w ogrodzie i statystyki. W „Tle ogrodu” wybierasz tło
     każdego ukończonego rozdziału (np. Parapet albo Basen); **„Automatyczne”** pokazuje tło bieżącego rozdziału.
     Wybór zostaje też po Wielkim Przesadzaniu;
-- **Wydarzenia w ogrodzie** (przycisk pojawia się przy dolnej krawędzi ogrodu; możesz też stuknąć w samą postać):
+- **Wydarzenia w ogrodzie** (przycisk z rysowaną ikonką — telefon z zakazem, ciężarówka, złota kózka albo humbak —
+  pojawia się przy dolnej krawędzi ogrodu; możesz też stuknąć w samą postać):
   - **telefon Pracu Pracu** (od Balkonu, co kilka minut) — dopóki dzwoni, ogród rośnie o 30% wolniej. Stuknij
     **„Odrzuć”** albo telefon w lewym górnym rogu. Ulepszenie **Tryb samolotowy** wycisza go samo po 10 s;
   - **ciężarówka Amic** (od Działki) — zastawia jedną roślinę, która wtedy nic nie daje (półka sama podjeżdża, żeby

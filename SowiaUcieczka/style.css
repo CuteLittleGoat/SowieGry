@@ -170,15 +170,24 @@
   background: var(--zloto);
 }
 
-/* Po rejsie humbak odpoczywa (uwaga U1): Plusk-o-metr przygaszony, z ikoną snu. */
+/* Po rejsie humbak odpoczywa (uwaga U1): Plusk-o-metr przygaszony, z ikoną snu (od 6.12 I4 rysowane literki „z”
+   — ikonka `sen` w `span.ucieczka-splash-rest`, widoczna tylko przy odpoczynku; dawniej emoji w `::after`). */
 .ucieczka-splash.is-resting {
   opacity: 0.55;
 }
 
-.ucieczka-splash.is-resting::after {
-  content: "💤";
-  font-size: 12px;
+.ucieczka-splash-rest {
+  display: none;
   line-height: 1;
+}
+
+.ucieczka-splash.is-resting .ucieczka-splash-rest {
+  display: inline-flex;
+}
+
+.ucieczka-splash-rest .sowie-world-icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Samouczek: podpowiedź w górnej części planszy (sowa biegnie nisko, przy lewej krawędzi), nie łapie dotyku. */

@@ -13,7 +13,7 @@ import { createAtlas } from "../../shared/engine/sprites.js";
 import { guideFor } from "../../shared/meta/guides-data.js";
 import { EVENTS, progress } from "../../shared/meta/progress.js";
 import { linkSpecies } from "../../shared/meta/shop.js";
-import { createToasts, ICONS, openModal, renderGuide } from "../../shared/ui/index.js";
+import { createToasts, ICONS, openModal, renderGuide, worldIcon } from "../../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../../shared/world/catalog.js";
 import { createOwlAnimator } from "../../shared/world/owl.js";
 import { COLORS } from "../../shared/world/tokens.js";
@@ -68,6 +68,10 @@ const alertButtons = Object.fromEntries(
   [...alertsNode.querySelectorAll("[data-alert]")].map((node) => [node.dataset.alert, node]),
 );
 const truckTapsNode = root.querySelector("[data-truck-taps]");
+// Rysowane ikonki na przyciskach zdarzeń (zadanie 6.12, część I4 — dawniej emoji w tekście przycisku).
+for (const node of alertsNode.querySelectorAll("[data-ogrod-icon]")) {
+  node.innerHTML = worldIcon(node.dataset.ogrodIcon, { inline: true });
+}
 const splashNode = root.querySelector("[data-splash]");
 const splashFill = root.querySelector("[data-splash-fill]");
 const bayHud = root.querySelector("[data-bay-hud]");

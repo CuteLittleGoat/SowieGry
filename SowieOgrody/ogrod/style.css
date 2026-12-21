@@ -219,6 +219,13 @@ body {
   box-shadow: 0 3px 10px rgba(59, 47, 74, 0.25);
 }
 
+/* Rysowana ikonka zdarzenia przed napisem (od 6.12 I4 — dawniej emoji). */
+.ogrod-alert .sowie-world-icon {
+  width: 1.6em;
+  height: 1.6em;
+  vertical-align: -0.5em;
+}
+
 .ogrod-alert[hidden],
 .ogrod-splash[hidden],
 .ogrod-bay-hud[hidden] {

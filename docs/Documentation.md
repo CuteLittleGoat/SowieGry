@@ -650,10 +650,15 @@ plików, w stylu Sowiego Świata — kontur `#3b2f4a`, zaokrąglone łączenia, 
 `shared/dziupla/butik-icons.js`: `gold` `#f4c542`, `pink` `#ff6f91`, `pinkL` `#ffc2d1`, `blue` `#4d9de0`, `sky`
 `#bfe9ff`, `violet` `#9b6ddb`, `lavender` `#c9a7f0`; od części I3 także `goldD` `#d99a1e`, `green` `#3fae6a`, `greenL`
 `#8fdcaa`, `wood` `#c98a4f`, `woodD` `#a8743f`, `soil` `#8a5a3b`, `clay` `#e98a5b`, `clayD` `#c96a3f`, `whale`
-`#3e5f8a`, `whaleL` `#c9d9ea`, `silver` `#d5dde6`) i biały błysk. Pomocniki: `r1` — zaokrąglenie do 0,01;
+`#3e5f8a`, `whaleL` `#c9d9ea`, `silver` `#d5dde6`; od części I4 także `amic` `#d9303e`, `amicG` `#2fa84f`, `grey`
+`#7d7590`, `greyL` `#c9c3d3`, `glass` `#dff5fb`, `seed` `#b07a4a`, `seedL` `#e0b07a`) i biały błysk. Pomocniki: `r1` —
+zaokrąglenie do 0,01;
 `starPath(cx, cy, r, wewnętrzny = 0.45)` — ścieżka gwiazdki pięcioramiennej (10 wierzchołków od góry, jak w Sowim
 Butiku); `shine(x, y, rx = 2.4, ry = 1.2, kąt = −25)` — biała elipsa (krycie 0,85); `rod(d, kolor, grubość = 2.6)` —
-ścieżka bez wypełnienia dwa razy: kontur o grubości `grubość + 2,4` i kolor na wierzchu.
+ścieżka bez wypełnienia dwa razy: kontur o grubości `grubość + 2,4` i kolor na wierzchu; od części I4
+`goatHead({ fill, horn, ear, inner, muzzle })` — główka kózki z przodu jak `goatHead` Sowiego Butiku (rogi, uszy
+z wnętrzem, bródka, głowa, pyszczek, oczka z błyskami, nozdrza, błysk 15,5;12) i `sparkle(x, y, r, fill = "#fff")` —
+czteroramienna iskierka (cztery łuki `Q` przez punkty 0,18r od środka, obrys 1,2).
 `worldIcon(nazwa, { inline = false } = {})` → znacznik `<svg>` z atrybutami `class="sowie-world-icon"`,
 `viewBox="0 0 40 40"`, `aria-hidden="true"`, `focusable="false"`, `stroke-linejoin="round"` i `stroke-linecap="round"`
 (z `inline` klasa `sowie-world-icon is-inline`), nieznana nazwa → pusty tekst; `WORLD_ICON_IDS` — nazwy (testy, Atlas
@@ -700,7 +705,30 @@ grafik). Od części I3 eksportuje też `worldSvg(rysunek, { inline = false } = 
   sowie oczka (białe r 2,8 w 16,2;29 i 23,8;29, źrenice r 1,3) i złoty dziobek `M18.6 32 H21.4 L20 34.4 Z`, błysk —
   przycisk Sowiej doniczki i „Pełna doniczka” w Kramie;
 - `kompost` (I3) — dwa listki `#3fae6a`, kopczyk ziemi `#8a5a3b`, drewniana skrzynka `#c98a4f` (6;16 28 × 20,4, zaokr.
-  2,4) z dwiema deskami (y 22,8 i 29,6) i słojami `#a8743f`, błysk — przycisk kompostu.
+  2,4) z dwiema deskami (y 22,8 i 29,6) i słojami `#a8743f`, błysk — przycisk kompostu;
+- `telefon-cichy` (I4) — telefon `#c9a7f0` (8,6;3,4 17 × 31,2, zaokr. 4,4) z białym ekranem (11,4;8,4 11,4 × 19,4),
+  głośniczkiem `M14.6 5.8 H19.6` i przyciskiem (17,1;31,2 r 1,5), błysk, a w rogu znak zakazu — białe koło
+  28,4;27,6 r 9 (obrys 2), ukośna kreska `rod("M22.6 21.8 L34.2 33.4", "#ff6f91", 2.8)` i różowy pierścień r 6,4
+  (2,8) — przycisk „Odrzuć” telefon Pracu Pracu w Sowich Ogrodach;
+- `ciezarowka` (I4) — cysterna Amic jak `amic/cysterna.svg`: rama `#7d7590` (11,4;24 27 × 3,4), biały zbiornik
+  (12,6;11,4 25,8 × 13, zaokr. 6,5) z czerwonymi końcami `#d9303e` i zielonym paskiem `#2fa84f` (y 20,6), przegrody
+  (x 17 i 34,8), kabina `#d9303e` `M2.4 28.4 V18.6 Q2.4 13.4 7.4 13 L9.8 12.8 Q12.4 12.8 12.4 15.4 V28.4 Z` z szybą
+  `#dff5fb`, zderzak `#c9c3d3`, trzy koła `#7d7590` r 3,7 (x 7,4, 24,4 i 33; y 30,2) z piastami `#c9c3d3`, błysk na
+  zbiorniku — przycisk „Przegoń”;
+- `kozka-zlota` (I4) — `goatHead` w złocie (sierść `#ffe08a`, rogi i wnętrze uszu `#d99a1e`, uszy `#f4c542`, pyszczek
+  `#fff1c2`) z białą iskierką (34,4;5,6 r 3,6) — przycisk „Złap kózkę!”;
+- `nasionko` (I4) — dwa listki kiełka (`#8fdcaa` i `#3fae6a`), nasionko `#b07a4a`
+  `M20 38 Q11.4 31.4 12 22.6 Q12.6 14.4 20 12.4 Q27.4 14.4 28 22.6 Q28.6 31.4 20 38 Z` (obrys 2,2) z jasnym paskiem
+  `#e0b07a` (x 20) i dwoma rowkami `#8a5a3b`, błysk — nasiona Wielkiego Przesadzania w Sowich Ogrodach;
+- `sen` (I4) — trzy literki „z” `rod`: `M5.4 22.4 H17.4 L5.4 34.4 H17.4` `#9b6ddb` (3),
+  `M20.6 12.4 H28.6 L20.6 20.8 H28.6` `#c9a7f0` (2,6) i `M30.8 4.4 H35.8 L30.8 9.8 H35.8` `#bfe9ff` (2,2), błysk —
+  humbak odpoczywa po rejsie w Sowiej Ucieczce.
+
+W części I4 gry używają też ikonek z wcześniejszych części: Sowie Ogrody — `humbak` (przycisk Zatoki Humbaka)
+i `klodka` (zamknięty węzeł drzewka Prestiżu). Sowie Trójki rysują serduszka na płótnie własnym `drawHeart`
+(`SowieTrojki/tiles.js`), a w Sowie w Chmurach i w przewodniku Sowiej Ucieczki (`guides-data.js`, karta „Kózki
+i humbak”: „… a potem humbak chwilę odpoczywa (Plusk-o-metr jest wtedy przygaszony, z literkami „z”).”) emoji
+zastąpiły słowa.
 
 Sówka i oczka mają **kopie** w `shared/password-gate.js` (`GATE_ICONS` — klasyczny skrypt ekranu hasła nie importuje
 modułów); test `ikonki-swiata.test.mjs` porównuje je z rysunkami tego modułu.
@@ -1758,6 +1786,17 @@ Fizyka, kamera i czas reakcji ≥ 1,1 s, przeszkody, 37 wzorów (każdy do przej
   `lisc`, `gwiazdka`, `humbak`, `doniczka`, `kompost`, `klodka`, `kram` są w `WORLD_ICON_IDS`, a `laczIcon` oddaje
   dla nich `worldIcon`; `index.html` gry ma `data-lacz-icon` kolejno `lisc`, `gwiazdka`, `humbak`, `doniczka`,
   `kompost`;
+- I4: w strażniku `shared/meta/guides-data.js` i całe foldery Sowich Ogrodów, Sowich Trójek, Sowy w Chmurach, Sowiej
+  Ucieczki i Sowich Torów (`gameFiles(folder)` — pliki `.js`, `.html`, `.css` z podfolderami, bez `docs/`); w
+  `WORLD_ICON_IDS` są `telefon-cichy`, `ciezarowka`, `kozka-zlota`, `nasionko`, `sen`; `SowieOgrody/index.html` ma
+  `data-ogrod-icon` kolejno `telefon-cichy`, `ciezarowka`, `kozka-zlota`, `humbak`, a `ogrod/main.js` wstawia
+  `worldIcon(node.dataset.ogrodIcon, { inline: true })`; w `ogrod/panel.js` zamknięty węzeł ma
+  `aria-label="Zablokowane"` i kłódkę, otwarty — cenę z nasionkiem; `seedsText` dla 1, 2, 4, 5, 12, 14, 22, 25, 112
+  i 1000 → „1 nasiono”, „2 nasiona”, „4 nasiona”, „5 nasion”, „12 nasion”, „14 nasion”, „22 nasiona”, „25 nasion”,
+  „112 nasion”, „1 tys. nasion”; `SowieTrojki/owl-view.js` i `render.js` wołają `drawHeart(context, …)` i nie
+  piszą emoji przez `fillText`; `SowiaUcieczka/main.js` ma `span.ucieczka-splash-rest` z
+  `worldIcon("sen", { inline: true })`, a `style.css` — `.ucieczka-splash-rest` z `display: none`
+  i `.ucieczka-splash.is-resting .ucieczka-splash-rest` z `display: inline-flex`;
 - I2: obiekt `GATE_ICONS` z `shared/password-gate.js` (wycięty z tekstu pliku i odczytany jako wyrażenie) ma klucze
   `sowka`, `oko`, `oko-zamkniete`, a każda kopia równa się rysunkowi `worldIcon(nazwa)` bez opakowania `<svg>` i bez
   odstępów między znacznikami; w pliku są napisy „Hu-hu? To nie to hasło” i „Nowszy postęp” z `${miniOwl}`, dwie
@@ -1766,6 +1805,11 @@ Fizyka, kamera i czas reakcji ≥ 1,1 s, przeszkody, 37 wzorów (każdy do przej
 
 Test e2e dema (`tests/e2e/telefon/demo.spec.js`): po wyciszeniu muzyki w przycisku `[data-demo-sound]` jest jedna ikonka
 `svg.sowie-world-icon` i żadnego tekstu (nie emoji).
+
+Test e2e nowych Sowich Ogrodów (`tests/e2e/telefon/ogrody-nowe.spec.js`, od 6.12 I4): przyciski zdarzeń „Odrzuć”,
+„Przegoń 0/3”, „Złap kózkę!” i Zatoki Humbaka mają po jednej ikonce `svg.sowie-world-icon` i napis bez emoji;
+w drzewku Prestiżu zamknięty węzeł (Czar dojrzewania) ma `aria-label` „Zablokowane” i kłódkę, otwarty (Zaklęcie
+wzrostu) — `aria-label` „Kup za N nasion…” i nasionko, a `.ogrod-seeds` — nasionko.
 
 ### Testy SowieProgress i instrukcji (`tests/unit/meta.test.mjs`)
 

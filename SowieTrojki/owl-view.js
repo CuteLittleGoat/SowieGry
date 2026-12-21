@@ -5,6 +5,7 @@
 // gwiazdki, konfetti, listki) na płótnie Sówki. Spokój: oddech, mruganie co 3–5 s, wodzenie wzrokiem.
 import { COLORS, font } from "../shared/world/tokens.js";
 import { drawOwl } from "../shared/world/owl.js";
+import { drawHeart } from "./tiles.js";
 
 const CONFETTI = [COLORS.serce, COLORS.zloto, COLORS.monstera, COLORS.niebieski, COLORS.fiolet, COLORS.pomaranczowy];
 
@@ -232,9 +233,8 @@ export function createOwlView({
       context.globalAlpha = 1 - bit.age / bit.life;
       const r = owlSize * 0.05;
       if (bit.kind === "hearts") {
-        context.fillStyle = COLORS.serce;
-        context.font = font(Math.round(r * 3));
-        context.fillText("♥", px, py);
+        // Rysowane serduszko (od 6.12 I4 — dawniej znak serca czcionką r · 3, od lewej krawędzi i linii pisma).
+        drawHeart(context, px + r * 1.4, py - r * 1.1, r * 1.2);
       } else if (bit.kind === "stars" || bit.kind === "sparkles") {
         context.fillStyle = COLORS.zloto;
         context.beginPath();

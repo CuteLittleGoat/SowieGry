@@ -658,6 +658,11 @@ stageBonus(etap), kinds, goals, board, intro (karty przeszkód na planszy), star
   `oczy-radosc`, bez źrenic).
 - `rounded(ctx, x, y, w, h, r)` — zaokrąglony prostokąt przez `arcTo` (bez `roundRect` — starsze Safari).
 - `lighten(hex, share)` — mieszanie z bielą → `rgb(...)`.
+- `drawHeart(ctx, x, y, r, fill = COLORS.serce)` (od zadania 6.12 I4, 2026-12-21) — rysowane serduszko zamiast
+  znaku serca pisanego czcionką: ścieżka `moveTo(x, y + 0,95r)`, dwie krzywe `bezierCurveTo` przez
+  (x ∓ 1,55r, y − 0,05r), (x ∓ 0,8r, y − 1,3r) do (x, y − 0,42r) i z powrotem, wypełnienie `fill`, kontur
+  `COLORS.kontur` grubości max(1, 0,22r) z zaokrąglonymi łączeniami, biały błysk — elipsa (x − 0,48r; y − 0,42r)
+  0,22r × 0,13r, obrót −0,6, `rgba(255, 255, 255, 0.8)` (ten sam kształt co serduszko w Zagrodzie Sowiej Farmy).
 - `shapePath(ctx, shape, cx, cy, r)` — kształty tła: `circle` (promień 0,94 r), `square` (bok 1,72 r, narożnik
   0,3 r), `heart` (4 krzywe Béziera, czubek 0,9 r w dół), `star` (10 wierzchołków, 1,02 r / 0,56 r, przesunięta
   0,06 r w dół), `hexagon` (0,98 r, wierzchołek u góry), `diamond` (pion 1,02 r, poziom 0,92 r).
@@ -713,8 +718,10 @@ grow, leaving, landed, justSwapped, fog }`, `blocks`, `holes`, `nests`), bo logi
   `shuffle` — kafelki przelatują łukiem z obrotem; `finaleMove` — humbak przepływa przez planszę. Na końcu `onDone`.
 - **Efekty**: Pióro / krzyż — jasne pasy i lecące pióra w obie strony; Bąbel / wielki bąbel / cała plansza —
   rozszerzający się pierścień `woda`; Tęczowy — kolorowe promienie do trafionych pól; Pisklę — sówka leci łukiem do
-  celu; `glow`, `owlet`, `ring`, `whale`. Drobinki (grawitacja 7 pól/s², limit 160 × skala drobinek, przy
-  ograniczeniu ruchu 40%) i napisy punktów (`popup`, najwyżej 10).
+  celu; `glow`, `owlet` (sówka odlatuje w górę i w lewo, nad nią rysowane serduszko `drawHeart` w (x + 0,4;
+  y − 0,82) pola, promień 0,15 pola — od 6.12 I4, dawniej znak serca czcionką 0,4 pola), `ring`, `whale`.
+  Drobinki (grawitacja 7 pól/s², limit 160 × skala drobinek, przy ograniczeniu ruchu 40%) i napisy punktów (`popup`,
+  najwyżej 10).
 - **Rysowanie** (`draw`): tło → przeszkody (z drżeniem) → złota ramka zaznaczenia → kafelki (przycięte do planszy
   i jednego rzędu nad nią; podpowiedź kołysze dwa kafelki, zaznaczony pulsuje, moce pulsują, storczyki mrugają
   co ok. 5,2 s na 170 ms każdy we własnym rytmie) → efekty → drobinki i napisy.
@@ -781,7 +788,8 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
   i „z z” unoszące się nad głową. Gałąź: krzywa `sowaCiemna` od lewej krawędzi do 95% szerokości i listek
   `monstera`. Strój z garderoby: `cosmetic()` → `drawOwl(..., { cosmetic })`.
 - Drobinki (`burst`): `leaves` 3, `sparkles` 6, `hearts` 5, `stars` 7, `confetti` 22, `drops` 8 (× skala drobinek,
-  najwyżej 80).
+  najwyżej 80). Serduszka (`hearts`) od 6.12 I4 rysuje `drawHeart` z `tiles.js` (środek w (px + 1,4r; py − 1,1r),
+  promień 1,2r, r = 0,05 wielkości sowy) — dawniej znak serca czcionką 3r.
 - `fly(cel)` — lot nad planszą (radość 5 i Sowia pomoc): animacja elementu płótna (Web Animations, 1,6 s, ease-in-out)
   do środka planszy z pełnym obrotem i z powrotem; przy ograniczeniu ruchu — bez lotu.
 
@@ -876,13 +884,16 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
 min(5, zapas))`, potem `resumeWithMoves`); przy pustym zapasie — „Kup 5 ruchów · 99 Wypluffków”
   (`buyItem("trojki:ruchy-5", { cloud, use: 5 })` — zakup i zużycie w jednej transakcji; przycisk główny, gdy saldo
   wystarcza). Zamknięcie okna bez wyboru = koniec wędrówki. Nieudany zakup / zapas (`outFailed`) — komunikat
-  („Za mało Wypluffków. Doładujesz je w Sowiej Dziupli (zielony „+”).”, „W zapasie nie ma już tylu ruchów.”, offline,
-  brak konta) i to samo okno jeszcze raz. `resumeWithMoves(n, tekst)` — `run.addMoves(n, { source: "zapas" })`,
-  reakcja `moreMoves`, dźwięk `lisc-teczowy`, napis „+5 ruchów”, komunikat (toast) i HUD.
+  („Za mało Wypluffków. Doładujesz je w Sowiej Dziupli (zielony „+”).”, „W zapasie nie ma już tylu ruchów.”, offline
+  „Sowi Bank jest offline — ruchów z zapasu nie da się teraz wziąć.” / „… — spróbuj, gdy wróci zasięg.” (do 6.12 I4
+  z emoji anteny), brak konta) i to samo okno jeszcze raz. `resumeWithMoves(n, tekst)` —
+  `run.addMoves(n, { source: "zapas" })`, reakcja `moreMoves`, dźwięk `lisc-teczowy`, napis „+5 ruchów”, komunikat
+  (toast) i HUD.
   `finishEndless({ quiet })` — `run.end()`, `recordEndless`, „nowy rekord” = rekord i wynik > `endlessBestBefore`,
   `save()`, `reportProgress`; bez `quiet` — reakcja `won` (3 gwiazdki w oczach przy rekordzie), okno „Nowy rekord!”
   albo „Koniec wędrówki” z punktami, „Doszło Ci się do etapu N (ukończone: M).”, rekordem i przyciskami „Mapa”
-  i „Jeszcze raz”. Wędrówkę kończą też: „Mapa” w nagłówku, „Zacznij od nowa” (nowa wędrówka) i „Wyjdź do menu”
+  i „Jeszcze raz” (akapit `.trojki-out-record` przy rekordzie: „Nowy rekord!” — do 6.12 I4 z emoji konfetti).
+  Wędrówkę kończą też: „Mapa” w nagłówku, „Zacznij od nowa” (nowa wędrówka) i „Wyjdź do menu”
   w pauzie (`finishEndless({ quiet: true })` i `cloud.flush()` przed przejściem). Stałe: `MOVES_STOCK =
 "trojki:ruchy"`, `MOVES_PACK` = najmniejsza paczka zapasu (`stockItems`), `MOVES_TAKE` = jej `paczka` (5).
 - **HUD** (`updateHud`): ruchy (klasa `is-low` przy ≤ 3), punkty (`pl-PL`), pasek gwiazdek (`scaleX` = wynik /

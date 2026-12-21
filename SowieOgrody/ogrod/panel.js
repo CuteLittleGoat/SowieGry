@@ -4,6 +4,7 @@
 // odebrany kontrakt, tło); liczby, ceny i dostępność przycisków odświeżane w miejscu przy każdym odświeżeniu.
 // Uwaga O4 (2026-11-01): przebudowa listy przy każdym zakupie — z „Sową zakupową” 2 razy na sekundę — przerywała na
 // iPhonie przewijanie i „ostatnich roślin w ogóle nie dało się zobaczyć”.
+import { worldIcon } from "../../shared/ui/world-icons.js";
 import { CHAPTERS, PLANTS, PRESTIGE_TREE, UPGRADES } from "./config.js";
 import {
   formatNumber,
@@ -141,6 +142,14 @@ function refreshUpgrades(content, state) {
 
 // ---------- Prestiż ----------
 
+/** „N nasiono / nasiona / nasion” z polską odmianą (opis przycisku węzła drzewka dla czytnika ekranu). */
+export function seedsText(count) {
+  const tens = count % 100;
+  const ones = count % 10;
+  const word = count === 1 ? "nasiono" : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? "nasiona" : "nasion";
+  return `${formatNumber(count)} ${word}`;
+}
+
 // Napis przycisku Wielkiego Przesadzania (z liczbą nasion albo warunkiem).
 const prestigeLabel = (seeds) =>
   seeds ? `Wielkie Przesadzanie (+${formatNumber(seeds)} nasion)` : "Wielkie Przesadzanie — po Szklarni i 10 mld liści";
@@ -151,7 +160,7 @@ function prestigeHtml(state) {
   return `<section class="ogrod-prestige">
       <p>Wielkie Przesadzanie zaczyna ogród od nowa (rośliny, ulepszenia i liście), ale daje <strong>nasiona</strong> na
       stałe ulepszenia. Rozdziały i drzewko zostają.</p>
-      <p class="ogrod-seeds">Nasiona: <strong data-seeds></strong><span data-seeds-now></span></p>
+      <p class="ogrod-seeds">${worldIcon("nasionko", { inline: true })} Nasiona: <strong data-seeds></strong><span data-seeds-now></span></p>
       <button type="button" class="sowie-ui-button is-primary is-big" data-prestige></button>
     </section>
     ${branches
@@ -168,7 +177,9 @@ function prestigeHtml(state) {
               ${
                 maxed
                   ? `<span class="ogrod-done">Maks.</span>`
-                  : `<button type="button" class="sowie-ui-button" data-node-buy="${node.id}" ${locked ? "disabled" : ""}>${locked ? "🔒" : `${prestigeCost(state, node)} 🌰`}</button>`
+                  : locked
+                    ? `<button type="button" class="sowie-ui-button" data-node-buy="${node.id}" aria-label="Zablokowane" disabled>${worldIcon("klodka", { inline: true })}</button>`
+                    : `<button type="button" class="sowie-ui-button" data-node-buy="${node.id}" aria-label="Kup za ${seedsText(prestigeCost(state, node))}">${prestigeCost(state, node)} ${worldIcon("nasionko", { inline: true })}</button>`
               }
             </article>`;
             })

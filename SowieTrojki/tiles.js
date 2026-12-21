@@ -66,6 +66,26 @@ export function rounded(context, x, y, width, height, radius) {
   context.closePath();
 }
 
+/** Serduszko (środek (x, y), promień `r`, kolor `fill`) z konturem Sowiego Świata i białym błyskiem — zamiast znaku
+ * serca pisanego czcionką na płótnie (zadanie 6.12, część I4; ten sam kształt co serduszko w Zagrodzie Sowiej Farmy). */
+export function drawHeart(context, x, y, r, fill = COLORS.serce) {
+  context.beginPath();
+  context.moveTo(x, y + r * 0.95);
+  context.bezierCurveTo(x - r * 1.55, y - r * 0.05, x - r * 0.8, y - r * 1.3, x, y - r * 0.42);
+  context.bezierCurveTo(x + r * 0.8, y - r * 1.3, x + r * 1.55, y - r * 0.05, x, y + r * 0.95);
+  context.closePath();
+  context.fillStyle = fill;
+  context.fill();
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = Math.max(1, r * 0.22);
+  context.lineJoin = "round";
+  context.stroke();
+  context.beginPath();
+  context.ellipse(x - r * 0.48, y - r * 0.42, r * 0.22, r * 0.13, -0.6, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 255, 255, 0.8)";
+  context.fill();
+}
+
 // Kolor jaśniejszy (mieszanie z białym, 0–1) — górna część gradientu tła kafelka.
 export function lighten(hex, share) {
   const value = parseInt(hex.slice(1), 16);
