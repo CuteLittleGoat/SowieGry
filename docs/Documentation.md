@@ -2673,7 +2673,10 @@ i miejsce z `iconPlace` — karta pomieszczenia z `ROOMS` albo towaru z `KRAM`):
 Kramu 7101–7104; 2159 — po Ogrodach, Trójkach, Chmurach i Ucieczce (zadanie 6.12, część I4, 2026-12-21): w grupie
 „Ikonki Sowiego Świata (zamiast emoji)” telefon wyciszony 2227, ciężarówka Amic 2228, złota kózka 2229, nasionko 2230
 i literki snu 2231, a w dziale `trojki` nowa grupa „Serduszko” — `trojki:serduszko` 8032 (`drawHeart` z
-`SowieTrojki/tiles.js` na tle `#fdf6ff`, promień 0,3 krótszego boku, środek 4% niżej, 130 × 130):
+`SowieTrojki/tiles.js` na tle `#fdf6ff`, promień 0,3 krótszego boku, środek 4% niżej, 130 × 130); 2160 — po panelu
+admina (zadanie 6.12, część I5, 2026-12-21): w grupie „Ikonki Sowiego Świata (zamiast emoji)” biała kózka 2232
+(ekran hasła Sowiego Banku), a Sówka 2217, oczka 2218–2219 i Wypluffka mają w „Kiedy” także ekran hasła panelu
+i w „Gra” — „Sowi Bank (panel)”:
 
 | `id`             | Tytuł                                | Zakres ID   | Plik                | Grupy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------- | ------------------------------------ | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

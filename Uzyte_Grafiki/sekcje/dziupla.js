@@ -150,20 +150,20 @@ const WORLD_NAMES = {
   sowka: [
     "Sówka — ekran hasła i wczytywania",
     "Główka Sówki z przodu (ta sama co Sówka w Sowim Butiku): brązowa, z uszkami, dużymi oczami, pomarańczowym dziobkiem, różowymi policzkami i białym błyskiem.",
-    "Nad polem hasła na ekranie „Hasło sowy”, na sówce „Wczytuję postęp…”, a mała — na końcu komunikatu „Hu-hu? To nie to hasło” i tytułu okna „Nowszy postęp” (dawniej emoji sowy).",
-    ["wszystkie gry", "menu"],
+    "Nad polem hasła na ekranie „Hasło sowy”, na sówce „Wczytuję postęp…”, a mała — na końcu komunikatu „Hu-hu? To nie to hasło” i tytułu okna „Nowszy postęp” (dawniej emoji sowy); od części I5 także pierwsza w rzędzie nad tytułem ekranu hasła panelu Sowiego Banku.",
+    ["wszystkie gry", "menu", "Sowi Bank (panel)"],
   ],
   oko: [
     "Oczko — pokaż hasło",
     "Białe oko z niebieską tęczówką, ciemną źrenicą, białym błyskiem i trzema rzęsami u góry.",
-    "Na przycisku „Pokaż hasło” obok pola hasła, gdy hasło jest ukryte (dawniej emoji oka).",
-    ["wszystkie gry", "menu"],
+    "Na przycisku „Pokaż hasło” obok pola hasła, gdy hasło jest ukryte (dawniej emoji oka) — na ekranie „Hasło sowy” i (od części I5) na ekranie hasła panelu Sowiego Banku.",
+    ["wszystkie gry", "menu", "Sowi Bank (panel)"],
   ],
   "oko-zamkniete": [
     "Oczko zamknięte — ukryj hasło",
     "Zamknięte oko: lawendowa kopułka powieki z białym błyskiem i trzema rzęsami w dół.",
-    "Na żółtym przycisku „Ukryj hasło” obok pola hasła, gdy wpisane hasło jest widoczne.",
-    ["wszystkie gry", "menu"],
+    "Na żółtym przycisku „Ukryj hasło” obok pola hasła, gdy wpisane hasło jest widoczne — na ekranie „Hasło sowy” i (od części I5) na złotym przycisku ekranu hasła panelu Sowiego Banku.",
+    ["wszystkie gry", "menu", "Sowi Bank (panel)"],
   ],
   lisc: [
     "Liść — waluta liści",
@@ -224,6 +224,12 @@ const WORLD_NAMES = {
     "Złota główka kózki z ciemniejszymi rogami, jasnym pyszczkiem i białą iskierką obok.",
     "Na złotym, pulsującym przycisku „Złap kózkę!”, gdy złota kózka przebiega przez ogród (dawniej emoji kozy).",
     ["Sowie Ogrody"],
+  ],
+  kozka: [
+    "Kózka — panel Sowiego Banku",
+    "Biała główka kózki z przodu (jak Kózka w Sowim Butiku): beżowe rogi, kremowe uszy z różowym środkiem, różowy pyszczek i bródka.",
+    "Na ekranie hasła panelu Sowiego Banku (Admin): ostatnia w rzędzie nad tytułem „Sowi Bank”, a mała — na końcu komunikatu „To nie to hasło” po złym haśle (dawniej emoji kozy).",
+    ["Sowi Bank (panel)"],
   ],
   nasionko: [
     "Nasionko",
@@ -484,7 +490,7 @@ export const SECTION = {
           "dziupla:wypluffka",
           "Wypluffka",
           "Puchata kulka w kolorze kakao z mlekiem, z błyskiem i złotą gwiazdką.",
-          "Przy każdej cenie i saldzie Wypluffków (Dziupla, Butik, Doładuj, panel Sowiego Banku).",
+          "Przy każdej cenie i saldzie Wypluffków (Dziupla, Butik, Doładuj, panel Sowiego Banku), a od 2026-12-21 także w rzędzie nad tytułem ekranu hasła panelu Sowiego Banku.",
           ["Sowia Dziupla", "Sowi Butik", "Sowi Bank (panel)"],
           svg(WYPLUFFKA_SVG),
           { size: [120, 120] },
