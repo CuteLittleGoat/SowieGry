@@ -25,10 +25,24 @@ test("Panel admina: hasło, portfel z prezentem, prośba ze zrzutu zatwierdzona 
   await expect(page.getByRole("heading", { name: "Sowi Bank" })).toBeVisible();
   await expect(page.locator("[data-admin-panel]")).toBeHidden();
 
-  // Złe hasło (hasło gracza) — komunikat; „KoziAdmin” — panel.
+  // Rysowane ikonki zamiast emoji (6.12 I5): Sówka, Wypluffka i kózka nad tytułem, oczko zmienia rysunek.
+  await expect(page.locator(".admin-gate-hero svg")).toHaveCount(3);
+  const eye = page.locator("[data-admin-eye]");
+  const eyeDrawing = () => eye.locator("svg").innerHTML();
+  const hiddenDrawing = await eyeDrawing();
+  await eye.tap();
+  await expect(eye).toHaveAttribute("aria-pressed", "true");
+  await expect(eye).toHaveAccessibleName("Ukryj hasło");
+  expect(await eyeDrawing()).not.toBe(hiddenDrawing);
+  await eye.tap();
+  await expect(eye).toHaveAttribute("aria-pressed", "false");
+  expect(await eyeDrawing()).toBe(hiddenDrawing);
+
+  // Złe hasło (hasło gracza) — komunikat z kózką; „KoziAdmin” — panel.
   await page.getByLabel("Hasło admina").fill("huhu");
   await page.getByRole("button", { name: "Wejdź" }).tap();
-  await expect(page.getByRole("alert")).toHaveText("To nie to hasło 🐐");
+  await expect(page.getByRole("alert")).toHaveText("To nie to hasło");
+  await expect(page.getByRole("alert").locator("svg.sowie-world-icon")).toHaveCount(1);
   await page.getByLabel("Hasło admina").fill("KoziAdmin");
   await page.getByRole("button", { name: "Wejdź" }).tap();
   await waitForCloud(page);
@@ -65,9 +79,8 @@ test("Panel admina: hasło, portfel z prezentem, prośba ze zrzutu zatwierdzona 
   await expect(page.locator("[data-admin-saldo]")).toHaveText("1050");
   await expect(page.locator("[data-admin-pending]")).toHaveText("0");
   await expect(page).toHaveTitle("Sowi Bank");
-  await expect(page.locator("[data-admin-done]")).toContainText(
-    "HU-7F3K-2Q · Kieszeń Wypluffków · zatwierdzone ✅ +550",
-  );
+  await expect(page.locator("[data-admin-done]")).toContainText("HU-7F3K-2Q · Kieszeń Wypluffków · zatwierdzone +550");
+  await expect(page.locator('[data-admin-done] .admin-status[data-status="zatwierdzone"]')).toHaveText("zatwierdzone");
   await expect(page.locator("[data-admin-done-count]")).toHaveText("1");
 
   // Gracz widzi doładowanie z notką (powiadomienie „wpłynęło…” w Dziupli korzysta z tego pola).

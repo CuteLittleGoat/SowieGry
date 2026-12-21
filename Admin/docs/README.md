@@ -6,7 +6,8 @@ hu-hu na kozę, robi zrzut ekranu z kodem i wysyła go Tobie, a Ty doładowujesz
 ## Jak wejść
 
 1. Otwórz **https://cutelittlegoat.github.io/SowieGry/Admin/** (najlepiej zapisz w zakładkach telefonu).
-2. Wpisz hasło **KoziAdmin** (wielkość liter nie ma znaczenia) i stuknij **Wejdź**.
+2. Wpisz hasło **KoziAdmin** (wielkość liter nie ma znaczenia) i stuknij **Wejdź**. Oczko obok pola pokazuje albo
+   ukrywa wpisane hasło. Przy złym haśle pojawia się napis „To nie to hasło” z małą kózką.
 3. Telefon zapamięta panel. **Wyloguj** (u góry) — panel zapomina hasło na tym telefonie.
 
 Panelu nie ma w menu gier i nie zapisuje się w pamięci aplikacji — zawsze jest pobierany świeży.
@@ -29,11 +30,11 @@ powitalny (domyślnie 500 Wypluffków) i notkę („Witamy w Sowim Banku!”), s
    - **Odrzuć** — z notką, np. „Koza się nie przestraszyła”.
 4. Gracz od razu widzi „Sowi Bank: wpłynęło … Wypluffków!” z Twoją notką.
 
-Prośbę można zatwierdzić **tylko raz** — jeśli dostaniesz ten sam zrzut drugi raz, panel napisze „Ta prośba jest
-już załatwiona — to może stary zrzut ekranu?”. Załatwione prośby są w rozwijanej liście **Załatwione** (z liczbą
-obok nazwy). Kolejka i „Załatwione” pokazują prośby **z ostatnich 30 dni**. Gracz
-może mieć najwyżej 3 czekające prośby naraz. Liczba czekających jest też w tytule karty przeglądarki,
-np. „(2) Sowi Bank”.
+Prośbę można zatwierdzić **tylko raz** — jeśli dostaniesz ten sam zrzut drugi raz, panel napisze „Ta prośba jest już
+załatwiona — to może stary zrzut ekranu?”. Załatwione prośby są w rozwijanej liście **Załatwione** (z liczbą obok
+nazwy); stan prośby to kolorowa plakietka: zielona „zatwierdzone”, różowa „odrzucone”. Kolejka i „Załatwione” pokazują
+prośby **z ostatnich 30 dni**. Gracz może mieć najwyżej 3 czekające prośby naraz. Liczba czekających jest też w tytule
+karty przeglądarki, np. „(2) Sowi Bank”.
 
 ## Doładowanie bez prośby, korekta
 

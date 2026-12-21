@@ -68,8 +68,38 @@ h2 {
   text-align: center;
 }
 
+/* Rysowane ikonki Sowiego Świata (shared/ui/world-icons.js, zadanie 6.12 I5 — panel nie wczytuje shared/ui/ui.css):
+   wielkość litery tekstu obok, w wierszu tekstu (`is-inline`) — trochę mniejsze i obniżone do linii pisma. */
+.sowie-world-icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: -0.28em;
+}
+
+.sowie-world-icon.is-inline {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+
+/* Nad tytułem: Sówka, Wypluffka i kózka w rzędzie. */
 .admin-gate-hero {
-  font-size: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.admin-gate-hero svg {
+  width: 52px;
+  height: 52px;
+}
+
+.admin-gate-hero .dz-wypluffka {
+  width: 44px;
+  height: 44px;
 }
 
 .admin-gate-form {
@@ -95,6 +125,17 @@ h2 {
   border-radius: 14px;
   background: var(--admin-tlo);
   font-size: 20px;
+}
+
+.admin-eye .sowie-world-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: auto;
+}
+
+.admin-eye[aria-pressed="true"] {
+  background: var(--zloto);
 }
 
 .admin-error {
@@ -313,6 +354,28 @@ summary:focus-visible {
 
 .admin-badge.is-quiet {
   background: var(--admin-tlo);
+}
+
+/* Stan prośby w „Załatwione” (6.12 I5 — zamiast emoji): pastelowa plakietka, zielona albo różowa. */
+.admin-status {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1.5px solid var(--kontur);
+  border-radius: 999px;
+  background: var(--admin-tlo);
+  font-weight: 700;
+}
+
+.admin-status[data-status="zatwierdzone"] {
+  background: var(--monstera-jasna);
+}
+
+.admin-status[data-status="odrzucone"] {
+  background: #ffc2d1;
+}
+
+.admin-status[data-status="czeka"] {
+  background: var(--zloto);
 }
 
 .admin-hint {

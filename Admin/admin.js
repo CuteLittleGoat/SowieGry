@@ -5,8 +5,10 @@
 // z kopią obecnego stanu) — przez `SowieCloud.backup`.
 // Dane wyłącznie przez SowieCloud (`SowieCloud.bank` — shared/sowie-cloud.js); hasło „KoziAdmin” jest w kodzie
 // (decyzja właściciela — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń).
+import { WYPLUFFKA_SVG } from "../shared/dziupla/art.js";
 import { levelInfo } from "../shared/meta/academy.js";
 import { PACKAGES, itemById, packageById, stockLabel, vipLevel } from "../shared/meta/wypluffki.js";
+import { worldIcon } from "../shared/ui/world-icons.js";
 
 const cloud = window.SowieCloud;
 const bank = cloud?.bank;
@@ -62,7 +64,10 @@ export const REASONS = Object.freeze({
 });
 
 const KINDS_LABEL = Object.freeze({ doladowanie: "Doładowanie", korekta: "Korekta", zwrot: "Zwrot", zakup: "Zakup" });
-const STATUS_LABEL = Object.freeze({ czeka: "czeka ⏳", zatwierdzone: "zatwierdzone ✅", odrzucone: "odrzucone ❌" });
+// Stan prośby jako kolorowa plakietka (od 6.12 I5 bez emoji — kolor nadaje admin.css po `data-status`).
+const STATUS_LABEL = Object.freeze({ czeka: "czeka", zatwierdzone: "zatwierdzone", odrzucone: "odrzucone" });
+const statusBadge = (status) =>
+  `<span class="admin-status" data-status="${escapeHtml(status)}">${STATUS_LABEL[status] || escapeHtml(status)}</span>`;
 const STATUS_TEXT = Object.freeze({
   online: "połączono",
   zapisywanie: "zapisuję…",
@@ -90,7 +95,8 @@ const state = {
 
 // --- ekran hasła admina ---------------------------------------------------------------------------
 
-// Ekran hasła admina: pokaż / ukryj hasło, odblokowanie (`bank.unlockAdmin`) i przejście do panelu.
+// Ekran hasła admina: rysowane ikonki (6.12 I5 — Sówka, Wypluffka i kózka nad tytułem, oczko, kózka przy błędzie),
+// pokaż / ukryj hasło, odblokowanie (`bank.unlockAdmin`) i przejście do panelu.
 function showGate() {
   $("[data-admin-gate]").hidden = false;
   $("[data-admin-panel]").hidden = true;
@@ -98,11 +104,15 @@ function showGate() {
   const input = $("#adminPassword");
   const error = $("[data-admin-login-error]");
   const eye = $("[data-admin-eye]");
+  $("[data-admin-hero]").innerHTML = `${worldIcon("sowka")}${WYPLUFFKA_SVG}${worldIcon("kozka")}`;
+  $("[data-admin-goat]").innerHTML = worldIcon("kozka", { inline: true });
+  eye.innerHTML = worldIcon("oko");
   eye.addEventListener("click", () => {
     const visible = input.type === "password";
     input.type = visible ? "text" : "password";
     eye.setAttribute("aria-pressed", String(visible));
     eye.setAttribute("aria-label", visible ? "Ukryj hasło" : "Pokaż hasło");
+    eye.innerHTML = worldIcon(visible ? "oko-zamkniete" : "oko");
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -211,7 +221,7 @@ function renderRequests() {
     ? done
         .map(
           (request) => `<li>${escapeHtml(request.kod)} · ${escapeHtml(packageLabel(request.pakiet))} ·
-            ${STATUS_LABEL[request.status] || escapeHtml(request.status)}${
+            ${statusBadge(request.status)}${
               request.status === "zatwierdzone" ? ` +${formatNumber(request.kwotaPrzyznana)}` : ""
             }${request.notka ? ` · „${escapeHtml(request.notka)}”` : ""}</li>`,
         )

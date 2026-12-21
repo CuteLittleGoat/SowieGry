@@ -5,6 +5,8 @@
 // (16 pomieszczeń, Kram ogrodnika, portfel, przyciski — LaczIHoduj/icons.js) i napisy słowami zamiast ⭐ i 🍃.
 // Część I4: Sowie Ogrody (przyciski zdarzeń, drzewko Prestiżu), Sowie Trójki (serduszka na płótnie, napisy), Sowa
 // w Chmurach i Sowia Ucieczka (komunikaty, literki snu przy Plusk-o-metrze) — całe foldery tych gier bez emoji.
+// Część I5: panel admina Sowiego Banku (Sówka, Wypluffka i kózka nad hasłem, oczko, stan prośby jako plakietka)
+// i rejestr gier w shared/sowie-platform.js bez nieużywanych pól `icon` z emoji.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
@@ -71,6 +73,8 @@ const CLEAN_FILES = [
   ...gameFiles("SowaWChmurach"),
   ...gameFiles("SowiaUcieczka"),
   ...gameFiles("SowieTory"),
+  ...gameFiles("Admin"),
+  "shared/sowie-platform.js",
 ];
 
 test("6.12: w sprawdzonych plikach nie ma emoji (poza komentarzami)", () => {
@@ -204,4 +208,25 @@ test("6.12 I4: Ogrody, Trójki, Chmury i Ucieczka — rysowane ikonki przyciskó
   const css = readFileSync(new URL("../../SowiaUcieczka/style.css", import.meta.url), "utf8");
   assert.match(css, /\.ucieczka-splash-rest \{\n  display: none;/);
   assert.match(css, /\.ucieczka-splash\.is-resting \.ucieczka-splash-rest \{\n  display: inline-flex;/);
+});
+
+test("6.12 I5: panel admina — rysowane ikonki ekranu hasła, plakietka stanu prośby; rejestr gier bez pól icon", () => {
+  assert.ok(WORLD_ICON_IDS.includes("kozka"));
+  assert.match(worldIcon("kozka"), /fill="#fffaf2"/);
+  const html = readFileSync(new URL("../../Admin/index.html", import.meta.url), "utf8");
+  assert.match(html, /<div class="admin-gate-hero" aria-hidden="true" data-admin-hero><\/div>/);
+  assert.match(html, /To nie to hasło <span data-admin-goat aria-hidden="true"><\/span>/);
+  const admin = readFileSync(new URL("../../Admin/admin.js", import.meta.url), "utf8");
+  assert.match(
+    admin,
+    /\$\("\[data-admin-hero\]"\)\.innerHTML = `\$\{worldIcon\("sowka"\)\}\$\{WYPLUFFKA_SVG\}\$\{worldIcon\("kozka"\)\}`;/,
+  );
+  assert.match(admin, /eye\.innerHTML = worldIcon\(visible \? "oko-zamkniete" : "oko"\);/);
+  assert.match(admin, /zatwierdzone: "zatwierdzone",/);
+  // Panel nie wczytuje shared/ui/ui.css — wielkość ikonek ma we własnym arkuszu.
+  const css = readFileSync(new URL("../../Admin/admin.css", import.meta.url), "utf8");
+  assert.match(css, /\.sowie-world-icon \{\n  display: inline-block;/);
+  assert.match(css, /\.admin-status\[data-status="zatwierdzone"\]/);
+  const platform = readFileSync(new URL("../../shared/sowie-platform.js", import.meta.url), "utf8");
+  assert.doesNotMatch(platform, /\bicon: "/);
 });

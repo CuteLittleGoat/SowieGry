@@ -236,7 +236,7 @@ test("„Doładuj Wypluffki” (W3): metody płatności, regulamin z Kozim Admin
 test("Sowi Butik (W4): kafelki w dwóch walutach, działy, „Wkrótce”, posiadane i założone", async () => {
   const { shopTiles, SECTIONS, tileButton } = await import("../../shared/dziupla/butik.js");
   const cosmetics = {
-    none: { label: "Bez dodatku", icon: "🦉" },
+    none: { label: "Bez dodatku" },
     bow: { label: "Kokardka" },
     crown: { label: "Korona" },
   };

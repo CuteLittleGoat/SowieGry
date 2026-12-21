@@ -198,6 +198,9 @@ const ICONS = {
   ${shine(25.4, 14, 4.4, 0.9, -3)}`,
   // Złota kózka (I4 — „Złap kózkę!” w Sowich Ogrodach): złota główka kózki (jak Złota kózka w Sowim Butiku) z iskierką.
   "kozka-zlota": `${goatHead({ fill: "#ffe08a", horn: C.goldD, ear: C.gold, inner: C.goldD, muzzle: "#fff1c2" })}${sparkle(34.4, 5.6, 3.6)}`,
+  // Kózka (I5 — panel admina Sowiego Banku: obrazek nad hasłem i „To nie to hasło”): biała główka kózki (jak Kózka
+  // w Sowim Butiku).
+  kozka: goatHead({ fill: "#fffaf2", horn: "#d9c7a0", ear: "#f3e3c8", inner: "#ffc2d1", muzzle: "#ffc2d1" }),
   // Nasionko (I4 — nasiona Wielkiego Przesadzania w Sowich Ogrodach): brązowe nasionko z jasnym paskiem i kiełkiem.
   nasionko: `<path d="M20 14.6 Q19 9.6 15.2 7.2 Q11.6 5.4 9.6 7.8 Q12.8 11.8 19 12.4" fill="${C.greenL}" stroke="${K}" stroke-width="1.6"/>
   <path d="M20 14.6 Q20.6 8.6 24.8 6.2 Q28.8 4.2 30.6 7 Q27.2 10.8 20.8 11.4" fill="${C.green}" stroke="${K}" stroke-width="1.6"/>

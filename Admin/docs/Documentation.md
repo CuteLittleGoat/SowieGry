@@ -23,10 +23,12 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
 - Style: `../shared/world/tokens.css` (tokeny kolorów i czcionka Fredoka 500/700) i `admin.css`.
 - Skrypty (w tej kolejności): `../config/firebase-config.js`, `../shared/sowie-platform.js`, `../shared/sowie-cloud.js`
   (zwykłe skrypty), `admin.js` (moduł). **Bez** `password-gate.js` — panel nie pyta o hasło gracza.
-- `section.admin-gate[data-admin-gate]` (na start ukryta): emoji 🦉💰🐐, nagłówek „Sowi Bank”, formularz
-  `[data-admin-login]` z polem `#adminPassword` („Hasło admina”, `type=password`, bez autouzupełniania i poprawiania),
-  przyciskiem „oka” `[data-admin-eye]` (`aria-pressed`), komunikatem błędu `[data-admin-login-error]` („To nie to hasło
-  🐐”, `role=alert`) i „Wejdź”.
+- `section.admin-gate[data-admin-gate]` (na start ukryta): pusty `div.admin-gate-hero[data-admin-hero]`
+  (`aria-hidden`; od 6.12 I5 rysunki wstawia `admin.js`, do I5 emoji sowy, worka pieniędzy i kozy), nagłówek „Sowi
+  Bank”, formularz `[data-admin-login]` z polem `#adminPassword` („Hasło admina”, `type=password`, bez autouzupełniania
+  i poprawiania), pustym przyciskiem „oka” `[data-admin-eye]` (`aria-label` „Pokaż hasło”, `aria-pressed`; rysunek
+  z `admin.js`), komunikatem błędu `[data-admin-login-error]` („To nie to hasło” i pusty `span[data-admin-goat]`
+  z `aria-hidden` na kózkę, `role=alert`) i „Wejdź”.
 - `div.admin-panel[data-admin-panel]` (na start ukryty):
   - nagłówek „Sowi Bank _panel admina_”, stan połączenia `[data-admin-status]` (`role=status`), „Wyloguj”
     (`data-action="logout"`);
@@ -55,8 +57,9 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
 
 ## `admin.js`
 
-- Importuje `PACKAGES`, `itemById`, `packageById`, `vipLevel` z `../shared/meta/wypluffki.js` i (od W10) `levelInfo`
-  z `../shared/meta/academy.js` (poziom Akademii w opisie kopii); korzysta
+- Importuje `PACKAGES`, `itemById`, `packageById`, `vipLevel` z `../shared/meta/wypluffki.js`, (od W10) `levelInfo`
+  z `../shared/meta/academy.js` (poziom Akademii w opisie kopii) i (od 6.12 I5) `WYPLUFFKA_SVG`
+  z `../shared/dziupla/art.js` (puchata Wypluffka) oraz `worldIcon` z `../shared/ui/world-icons.js`; korzysta
   z `window.SowieCloud` i `SowieCloud.bank`. Bez SowieCloud — napis „Brak SowieCloud — panel nie może działać.”
 - Stałe: `UNKNOWN_HINT_MS = 8000` (po tylu ms bez odczytu portfela — podpowiedź o publikacji reguł z Analizy 7b,
   Załącznik B, i o internecie), `REFRESH_MS = 30 000` (odświeżanie kolejki i historii, gdy karta jest widoczna);
@@ -72,9 +75,16 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   („Baza odmówiła dostępu — sprawdź reguły Firestore.”) i `przerwane` („Przywracanie przerwane (brak sieci?) — część
   danych już zmieniona. Spróbuj jeszcze raz.” — dalej „Zapisano N z M zmian.”). `reasonText(result)` składa komunikat
   z powodu, listy `problems` i postępu przerwanego przywracania. Etykiety rodzajów historii (`KINDS_LABEL`), stanów próśb
-  (`STATUS_LABEL`: czeka ⏳, zatwierdzone ✅, odrzucone ❌) i połączenia (`STATUS_TEXT`).
-- **Start:** `bank.isAdmin()` i `cloud.isUnlocked()` → panel (telefon wylogowany w menu gry — znowu ekran hasła admina, bo połączenie czekałoby na odblokowanie), inaczej ekran hasła (`showGate`): „oko” przełącza typ pola; „Wejdź” →
-  `bank.unlockAdmin(haslo)` — `true` → panel, `false` → błąd i zaznaczenie pola.
+  (`STATUS_LABEL`: „czeka”, „zatwierdzone”, „odrzucone” — od 6.12 I5 same słowa, wcześniej z emoji klepsydry, ptaszka
+  i krzyżyka) i połączenia (`STATUS_TEXT`). `statusBadge(status)` →
+  `<span class="admin-status" data-status="…">słowo</span>` (nieznany stan — sam identyfikator); lista „Załatwione”:
+  „kod · pakiet · plakietka stanu” i przy zatwierdzonej „+kwota przyznana”, dalej notka w „…”.
+- **Start:** `bank.isAdmin()` i `cloud.isUnlocked()` → panel (telefon wylogowany w menu gry — znowu ekran hasła admina,
+  bo połączenie czekałoby na odblokowanie), inaczej ekran hasła (`showGate`): wstawia rysunki — w `[data-admin-hero]`
+  `worldIcon("sowka")`, `WYPLUFFKA_SVG` i `worldIcon("kozka")`, w `[data-admin-goat]`
+  `worldIcon("kozka", { inline: true })`, w „oko” `worldIcon("oko")`; „oko” przełącza typ pola, `aria-pressed`, nazwę
+  („Pokaż hasło” / „Ukryj hasło”) i rysunek (hasło widoczne — `oko-zamkniete`, ukryte — `oko`; jak na ekranie „Hasło
+  sowy”); „Wejdź” → `bank.unlockAdmin(haslo)` — `true` → panel, `false` → błąd i zaznaczenie pola.
 - **`showPanel()`** (raz): delegacja kliknięć na `document` (`[data-amount]` wpisuje kwotę do pola ręcznego,
   `[data-action]` → funkcja z `actions`), `cloud.onStatus(renderStatus)`, po `cloud.ready` — `bank.onWallet(…)` (stan,
   `renderWallet`, `refreshLists`), podpowiedź po `UNKNOWN_HINT_MS`, odświeżanie co `REFRESH_MS` i po powrocie karty
@@ -145,6 +155,14 @@ few, many)` (1 dokument, 2–4 dokumenty, 5 dokumentów, 12–14 dokumentów), `
 - Okienko kopii zapasowej `.admin-backup` (W10): margines 12 px u góry, odstęp 12 × 14 px, przerywana ramka 2 px
   `--kontur`, zaokrąglenie 14 px, tło `--admin-tlo`; akapity z odstępem 8 px pod spodem, lista z wcięciem 20 px.
 - Okno potwierdzenia `.admin-confirm` przyklejone u góry (`position: sticky`), obramowanie 3 px.
+- Rysowane ikonki (6.12 I5; panel nie wczytuje `shared/ui/ui.css`, więc reguły są kopią): `.sowie-world-icon` —
+  `inline-block`, 1,25 em, `flex: none`, `vertical-align: -0.28em`; `.is-inline` — 1,1 em, `-0.2em`.
+  `.admin-gate-hero` — rząd `flex` wyśrodkowany, odstęp 8 px, rysunki 52 × 52 px, Wypluffka (`.dz-wypluffka`)
+  44 × 44 px. „Oko” `.admin-eye` (48 × 48 px, tło `--admin-tlo`) — rysunek 28 × 28 px (`display: block`, wyśrodkowany),
+  wciśnięte (`aria-pressed="true"`) — tło `--zloto`.
+- Plakietka stanu prośby `.admin-status` (6.12 I5): `inline-block`, odstęp 0 × 8 px, ramka 1,5 px `--kontur`,
+  zaokrąglenie 999 px, pogrubiona; tło: „zatwierdzone” `--monstera-jasna`, „odrzucone” `#ffc2d1`, „czeka” `--zloto`,
+  inne — `--admin-tlo`.
 - Komunikat `.admin-message` zielony, z `data-kind="error"` — różowy. Stan połączenia z kropką (zielona przy
   „połączono”, czerwona bez internetu i przy błędzie).
 
@@ -153,14 +171,16 @@ few, many)` (1 dokument, 2–4 dokumenty, 5 dokumentów, 12–14 dokumentów), `
 - `sw.js` (od `sowiegry-v16`) pomija adresy z `/Admin/` — panel zawsze z sieci, nigdy z pamięci aplikacji.
 - `package.json`: `Admin` w formatowaniu Prettier, `Admin/index.html` w `html-validate`; `eslint.config.js`:
   `Admin/**/*.js` jako moduły ES.
-- `tests/e2e/telefon/admin.spec.js` (emulator, profile telefonów, urządzenie bez hasła gracza): złe hasło „huhu” →
-  „To nie to hasło 🐐”, „KoziAdmin” → „Portfel gracza jeszcze nie istnieje” → założenie z prezentem 500 → prośba
-  z drugiego urządzenia (`bank.requestTopUp`, „Kieszeń Wypluffków”, `HU-7F3K-2Q`) → „Odśwież” → znaczek „1” i tytuł
-  „(1) Sowi Bank” → „Zatwierdź 550” → saldo 1050, w „Załatwione” „zatwierdzone ✅ +550”, gracz czyta saldo i notkę
-  „Za piękne hu-hu!” → doładowanie +100 i korekta −50 → saldo 1100, 4 wpisy historii, dokumenty w bazie; drugi test:
-  karta zakupów zwinięta (licznik 1 — zakup sprzed 31 dni niewidoczny), rozwinięcie, zwrot Złotej skórki (saldo 501 →
-  1000, „W ostatnich 30 dniach gracz nic nie kupił.”), ogłoszenie i promocja 30% (w bazie), „Reset” (ogłoszenie i promocja
-  usunięte w bazie, pola puste), „Wyloguj” → ekran hasła; w pierwszym teście także licznik „Załatwione” = 1. Oba bez błędów strony.
+- `tests/e2e/telefon/admin.spec.js` (emulator, profile telefonów, urządzenie bez hasła gracza): od 6.12 I5 trzy rysunki
+  nad tytułem, „oko” zmienia rysunek, `aria-pressed` i nazwę („Ukryj hasło”) i wraca; złe hasło „huhu” → „To nie to
+  hasło” z jedną ikonką `svg.sowie-world-icon`, „KoziAdmin” → „Portfel gracza jeszcze nie istnieje” → założenie z
+  prezentem 500 → prośba z drugiego urządzenia (`bank.requestTopUp`, „Kieszeń Wypluffków”, `HU-7F3K-2Q`) → „Odśwież” →
+  znaczek „1” i tytuł „(1) Sowi Bank” → „Zatwierdź 550” → saldo 1050, w „Załatwione” „zatwierdzone +550” (plakietka
+  `.admin-status[data-status="zatwierdzone"]`), gracz czyta saldo i notkę „Za piękne hu-hu!” → doładowanie +100 i
+  korekta −50 → saldo 1100, 4 wpisy historii, dokumenty w bazie; drugi test: karta zakupów zwinięta (licznik 1 — zakup
+  sprzed 31 dni niewidoczny), rozwinięcie, zwrot Złotej skórki (saldo 501 → 1000, „W ostatnich 30 dniach gracz nic nie
+  kupił.”), ogłoszenie i promocja 30% (w bazie), „Reset” (ogłoszenie i promocja usunięte w bazie, pola puste), „Wyloguj”
+  → ekran hasła; w pierwszym teście także licznik „Załatwione” = 1. Oba bez błędów strony.
 - `tests/e2e/telefon/admin-kopia.spec.js` (W10, emulator, profile telefonów): dane gracza wpisane z typami REST
   (meta, profil z XP 1234 — poziom 7, ułamkiem 1200,5 i znacznikami czasu z milisekundami, Sowia Ucieczka z dwoma
   wpisami historii, portfel 750 z wpisem wyciągu i prośbą). Pierwszy test: „Pobierz kopię zapasową” → podsumowanie

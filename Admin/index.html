@@ -20,7 +20,7 @@
   <body class="admin" data-admin>
     <main class="admin-main">
       <section class="admin-gate" data-admin-gate hidden aria-labelledby="adminGateTitle">
-        <div class="admin-gate-hero" aria-hidden="true">🦉💰🐐</div>
+        <div class="admin-gate-hero" aria-hidden="true" data-admin-hero></div>
         <h1 id="adminGateTitle">Sowi Bank</h1>
         <p>Panel admina Wypluffków. Wpisz hasło admina.</p>
         <form class="admin-gate-form" data-admin-login novalidate>
@@ -36,11 +36,17 @@
               spellcheck="false"
               enterkeyhint="go"
             />
-            <button type="button" class="admin-eye" data-admin-eye aria-label="Pokaż hasło" aria-pressed="false">
-              👁
-            </button>
+            <button
+              type="button"
+              class="admin-eye"
+              data-admin-eye
+              aria-label="Pokaż hasło"
+              aria-pressed="false"
+            ></button>
           </div>
-          <p class="admin-error" data-admin-login-error role="alert" hidden>To nie to hasło 🐐</p>
+          <p class="admin-error" data-admin-login-error role="alert" hidden>
+            To nie to hasło <span data-admin-goat aria-hidden="true"></span>
+          </p>
           <button type="submit" class="admin-button">Wejdź</button>
         </form>
       </section>

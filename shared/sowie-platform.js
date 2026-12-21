@@ -17,7 +17,6 @@
       id: "runner",
       name: "Sowia Ucieczka",
       path: "SowiaUcieczka/",
-      icon: "🏃",
       kind: "arcade",
       dailyMetric: "distance",
       rebuilt: true,
@@ -27,7 +26,6 @@
       id: "jumper",
       name: "Sowa w Chmurach",
       path: "SowaWChmurach/",
-      icon: "🪶",
       kind: "arcade",
       dailyMetric: "height",
       rebuilt: true,
@@ -37,7 +35,6 @@
       id: "sowa3",
       name: "Sowie Tory",
       path: "SowieTory/",
-      icon: "🛣️",
       kind: "arcade",
       dailyMetric: "score",
       rebuilt: true,
@@ -52,7 +49,6 @@
       id: "ogrody",
       name: "Sowie Ogrody",
       path: "SowieOgrody/",
-      icon: "🌿",
       kind: "idle",
       saveVersion: 3,
       rebuilt: true,
@@ -62,7 +58,6 @@
       id: "szklarnia",
       name: "Łącz i Hoduj",
       path: "LaczIHoduj/",
-      icon: "🏡",
       kind: "idle",
       saveVersion: 2,
       rebuilt: true,
@@ -73,7 +68,6 @@
       id: "trojki",
       name: "Sowie Trójki",
       path: "SowieTrojki/",
-      icon: "🍓",
       kind: "idle",
       saveVersion: 1,
       rebuilt: true,
@@ -84,7 +78,6 @@
       id: "farma",
       name: "Sowia Farma",
       path: "SowiaFarma/",
-      icon: "🌾",
       kind: "idle",
       saveVersion: 1,
       rebuilt: true,
@@ -94,23 +87,24 @@
     },
   ]);
 
-  // Stroje i dodatki Sówki: klucz zapisu → nazwa i ikonka. Klucze są stałe (profil `cosmetics.unlocked`); profil
-  // zachowuje tylko klucze z tej listy (normalizeProfile w sowie-cloud.js).
+  // Stroje i dodatki Sówki: klucz zapisu → nazwa (od zadania 6.12 I5 bez nieużywanych emoji; ikonki rysuje
+  // shared/dziupla/butik-icons.js — `shopIcon("outfit:<klucz>")`). Klucze są stałe (profil `cosmetics.unlocked`);
+  // profil zachowuje tylko klucze z tej listy (normalizeProfile w sowie-cloud.js).
   const COSMETICS = Object.freeze({
-    none: { label: "Bez dodatku", icon: "🦉" },
-    bow: { label: "Kokardka", icon: "🎀" },
-    glasses: { label: "Okulary", icon: "😎" },
-    flowerCrown: { label: "Wianek", icon: "🌸" },
-    gardenerHat: { label: "Kapelusz ogrodnika", icon: "👒" },
-    cap: { label: "Czapka z daszkiem", icon: "🧢" },
-    scarf: { label: "Szalik", icon: "🧣" },
-    backpack: { label: "Plecak", icon: "🎒" },
-    bubbleTrail: { label: "Ślad bąbelków", icon: "🫧" },
+    none: { label: "Bez dodatku" },
+    bow: { label: "Kokardka" },
+    glasses: { label: "Okulary" },
+    flowerCrown: { label: "Wianek" },
+    gardenerHat: { label: "Kapelusz ogrodnika" },
+    cap: { label: "Czapka z daszkiem" },
+    scarf: { label: "Szalik" },
+    backpack: { label: "Plecak" },
+    bubbleTrail: { label: "Ślad bąbelków" },
     // Nowe stroje z Sowiego Butiku (E9c) — tylko za piórka.
-    crown: { label: "Korona", icon: "👑" },
-    bowTie: { label: "Muszka", icon: "🎀" },
-    headphones: { label: "Słuchawki", icon: "🎧" },
-    beanie: { label: "Czapka z pomponem", icon: "🧶" },
+    crown: { label: "Korona" },
+    bowTie: { label: "Muszka" },
+    headphones: { label: "Słuchawki" },
+    beanie: { label: "Czapka z pomponem" },
   });
 
   // Ustawienia nowego profilu (muzyka, efekty dźwiękowe, komentarze Sówki, ograniczone efekty).

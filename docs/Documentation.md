@@ -329,15 +329,15 @@ Przy starcie menu pobiera 131 plików (w tym 48 SVG postaci): **ok. 160 KB po ko
 
 IIFE bez zapisu danych. Udostępnia (obiekt zamrożony):
 
-- `GAME_REGISTRY` — 7 gier (od F9a, 2026-12-01; od M5 — 6): `{ id, name, path, icon, kind, dailyMetric | saveVersion, demo? }`:
-  - `runner` — „Sowia Ucieczka”, `SowiaUcieczka/`, 🏃, `kind: "arcade"`, `dailyMetric: "distance"`, `rebuilt: true` (znaczek „Nowe!” na karcie). Od E4f zastępuje SowaRunner (ten sam identyfikator i rekordy). W E4a–E4e wpis miał `path: "SowaRunner/"` i `preview: { path: "SowiaUcieczka/", name: "Sowia Ucieczka" }` — pole `preview` (nowa wersja w podglądzie przed podmianą: przycisk „Wypróbuj nową wersję” na karcie w menu, rozpoznanie strony podglądu przez `SowieCloud`) zostaje obsługiwane dla kolejnych przebudów;
-  - `jumper` — „Sowa w Chmurach”, `SowaWChmurach/`, 🪶, `arcade`, `dailyMetric: "height"`, `rebuilt: true` (znaczek „Nowe!”). Od E6f zastępuje SowaJumper (ten sam identyfikator i rekordy; stary adres `SowaJumper/` przekierowywał do 2026-11-02, potem usunięty). W E6a–E6e wpis miał `name: "SowaJumper"`, `path: "SowaJumper/"` i `preview: { path: "SowaWChmurach/", name: "Sowa w Chmurach" }`;
-  - `sowa3` — „Sowie Tory”, `SowieTory/`, 🛣️, `arcade`, `dailyMetric: "score"`, `rebuilt: true` (znaczek „Nowe!”). Od E5f zastępuje Sowa3 (ten sam identyfikator i rekordy; stary adres `Sowa3/` przekierowywał do 2026-11-02, potem usunięty). W E5a–E5e wpis miał `name: "Sowa3"`, `path: "Sowa3/"` i `preview: { path: "SowieTory/", name: "Sowie Tory" }`; od E5d2 `modes: [{ id: "kampania", label: "Kampania" }, { id: "nieskonczony", label: "Nieskończony" }]` — tryby gry z osobnymi rekordami (pierwszy — domyślny, rekordy pod samym poziomem);
-  - `ogrody` — „Sowie Ogrody”, `SowieOgrody/`, 🌿, `kind: "idle"`, `saveVersion: 3`, `rebuilt: true` (od E7e — nowa odsłona w tym samym folderze; w E7b–E7d `saveVersion: 2` i `preview: { path: "SowieOgrody/nowa.html", name: "nowe Sowie Ogrody" }`) (nowa odsłona w podglądzie w tym samym folderze — `SowieOgrody/docs/Documentation.md`, rozdział „Nowa odsłona”; zapis w polu `preview` dokumentu `ogrody`);
-  - `szklarnia` — „Łącz i Hoduj”, `LaczIHoduj/`, 🏡, `idle`, `saveVersion: 2`, `rebuilt: true` (znaczek „Nowe!”). Od E8e zastępuje Sowią Szklarnię (ten sam identyfikator i dokument gry; stary adres `SowiaSzklarnia/` przekierowywał do 2026-11-02, potem usunięty). W E8a–E8d wpis miał `name: "Sowia Szklarnia"`, `path: "SowiaSzklarnia/"`, `saveVersion: 1` i `preview: { path: "LaczIHoduj/", name: "Łącz i Hoduj" }`. Od E8e żaden wpis nie ma `preview` (obsługa pola zostaje w menu i `SowieCloud.currentGame()` na przyszłe podglądy);
-  - `trojki` — „Sowie Trójki”, `SowieTrojki/`, 🍓, `idle`, `saveVersion: 1`, `rebuilt: true` (znaczek „Nowe!”). Od M5 (2026-11-23) — nowa gra (Analiza 5); wcześniej podgląd bez wpisu w rejestrze (strona sama sprawdza wpis: bez niego działa jako podgląd bez zapisu — `SowieTrojki/docs/Documentation.md`);
-  - `farma` — „Sowia Farma”, `SowiaFarma/`, 🌾, `idle`, `saveVersion: 1`, `rebuilt: true`, `demo: false` (bez karty w wersji demo — decyzja właściciela z 2026-12-01, a od 2026-12-15 ostateczna: Farmy nie będzie w demie). Od F9a (2026-12-01); stan farmy w dokumencie gry od F9b (2026-12-02, `GAME_IDS`) — `SowiaFarma/docs/Documentation.md`, rozdz. 9a;
-- `COSMETICS` — 13 dodatków z `label` i `icon`: 9 dawnych (`none` „Bez dodatku”, `bow`, `glasses`, `flowerCrown`, `gardenerHat`, `cap`, `scarf`, `backpack`, `bubbleTrail`) i od E9c 4 z Sowiego Butiku — `crown` „Korona” 👑, `bowTie` „Muszka” 🎀, `headphones` „Słuchawki” 🎧, `beanie` „Czapka z pomponem” 🧶;
+- `GAME_REGISTRY` — 7 gier (od F9a, 2026-12-01; od M5 — 6): `{ id, name, path, kind, dailyMetric | saveVersion, demo? }` (do 6.12 I5 także `icon` z emoji — nieużywane w kodzie, usunięte, ikonki gier rysuje `shared/ui/world-icons.js`):
+  - `runner` — „Sowia Ucieczka”, `SowiaUcieczka/`, `kind: "arcade"`, `dailyMetric: "distance"`, `rebuilt: true` (znaczek „Nowe!” na karcie). Od E4f zastępuje SowaRunner (ten sam identyfikator i rekordy). W E4a–E4e wpis miał `path: "SowaRunner/"` i `preview: { path: "SowiaUcieczka/", name: "Sowia Ucieczka" }` — pole `preview` (nowa wersja w podglądzie przed podmianą: przycisk „Wypróbuj nową wersję” na karcie w menu, rozpoznanie strony podglądu przez `SowieCloud`) zostaje obsługiwane dla kolejnych przebudów;
+  - `jumper` — „Sowa w Chmurach”, `SowaWChmurach/`, `arcade`, `dailyMetric: "height"`, `rebuilt: true` (znaczek „Nowe!”). Od E6f zastępuje SowaJumper (ten sam identyfikator i rekordy; stary adres `SowaJumper/` przekierowywał do 2026-11-02, potem usunięty). W E6a–E6e wpis miał `name: "SowaJumper"`, `path: "SowaJumper/"` i `preview: { path: "SowaWChmurach/", name: "Sowa w Chmurach" }`;
+  - `sowa3` — „Sowie Tory”, `SowieTory/`, `arcade`, `dailyMetric: "score"`, `rebuilt: true` (znaczek „Nowe!”). Od E5f zastępuje Sowa3 (ten sam identyfikator i rekordy; stary adres `Sowa3/` przekierowywał do 2026-11-02, potem usunięty). W E5a–E5e wpis miał `name: "Sowa3"`, `path: "Sowa3/"` i `preview: { path: "SowieTory/", name: "Sowie Tory" }`; od E5d2 `modes: [{ id: "kampania", label: "Kampania" }, { id: "nieskonczony", label: "Nieskończony" }]` — tryby gry z osobnymi rekordami (pierwszy — domyślny, rekordy pod samym poziomem);
+  - `ogrody` — „Sowie Ogrody”, `SowieOgrody/`, `kind: "idle"`, `saveVersion: 3`, `rebuilt: true` (od E7e — nowa odsłona w tym samym folderze; w E7b–E7d `saveVersion: 2` i `preview: { path: "SowieOgrody/nowa.html", name: "nowe Sowie Ogrody" }`) (nowa odsłona w podglądzie w tym samym folderze — `SowieOgrody/docs/Documentation.md`, rozdział „Nowa odsłona”; zapis w polu `preview` dokumentu `ogrody`);
+  - `szklarnia` — „Łącz i Hoduj”, `LaczIHoduj/`, `idle`, `saveVersion: 2`, `rebuilt: true` (znaczek „Nowe!”). Od E8e zastępuje Sowią Szklarnię (ten sam identyfikator i dokument gry; stary adres `SowiaSzklarnia/` przekierowywał do 2026-11-02, potem usunięty). W E8a–E8d wpis miał `name: "Sowia Szklarnia"`, `path: "SowiaSzklarnia/"`, `saveVersion: 1` i `preview: { path: "LaczIHoduj/", name: "Łącz i Hoduj" }`. Od E8e żaden wpis nie ma `preview` (obsługa pola zostaje w menu i `SowieCloud.currentGame()` na przyszłe podglądy);
+  - `trojki` — „Sowie Trójki”, `SowieTrojki/`, `idle`, `saveVersion: 1`, `rebuilt: true` (znaczek „Nowe!”). Od M5 (2026-11-23) — nowa gra (Analiza 5); wcześniej podgląd bez wpisu w rejestrze (strona sama sprawdza wpis: bez niego działa jako podgląd bez zapisu — `SowieTrojki/docs/Documentation.md`);
+  - `farma` — „Sowia Farma”, `SowiaFarma/`, `idle`, `saveVersion: 1`, `rebuilt: true`, `demo: false` (bez karty w wersji demo — decyzja właściciela z 2026-12-01, a od 2026-12-15 ostateczna: Farmy nie będzie w demie). Od F9a (2026-12-01); stan farmy w dokumencie gry od F9b (2026-12-02, `GAME_IDS`) — `SowiaFarma/docs/Documentation.md`, rozdz. 9a;
+- `COSMETICS` — 13 dodatków z `label` (do 6.12 I5 także `icon` z emoji — nieużywane, usunięte; ikonki rysuje `shopIcon("outfit:<klucz>")` z `shared/dziupla/butik-icons.js`): 9 dawnych (`none` „Bez dodatku”, `bow`, `glasses`, `flowerCrown`, `gardenerHat`, `cap`, `scarf`, `backpack`, `bubbleTrail`) i od E9c 4 z Sowiego Butiku — `crown` „Korona”, `bowTie` „Muszka”, `headphones` „Słuchawki”, `beanie` „Czapka z pomponem”;
 - `DEFAULT_SETTINGS` — `{ music: true, sfx: true, quips: true, reducedEffects: false }`;
 - `DEFAULT_MISSIONS` — 7 misji `{ progress, target, done, reward }`: `leaves20` (20 → `glasses`), `extraLife` (1 → `flowerCrown`), `nearMiss3` (3 → `scarf`), `chaosFinish` (1 → `gardenerHat`), `combo4` (1 → `bubbleTrail`), `runner1000` (1000 → `cap`), `jumper250` (250 → `backpack`);
 - `DEFAULT_STATS` — liczniki ogólne `{ leaves: 0, nearMisses: 0, extraLives: 0, finishes: 0, maxCombo: 1 }` (dawne statystyki dublujące rekordy gier przeszły do `profil.records`);
@@ -717,6 +717,8 @@ grafik). Od części I3 eksportuje też `worldSvg(rysunek, { inline = false } = 
   zbiorniku — przycisk „Przegoń”;
 - `kozka-zlota` (I4) — `goatHead` w złocie (sierść `#ffe08a`, rogi i wnętrze uszu `#d99a1e`, uszy `#f4c542`, pyszczek
   `#fff1c2`) z białą iskierką (34,4;5,6 r 3,6) — przycisk „Złap kózkę!”;
+- `kozka` (I5) — `goatHead` biały jak Kózka w Sowim Butiku (sierść `#fffaf2`, rogi `#d9c7a0`, uszy `#f3e3c8`, wnętrze
+  uszu i pyszczek `#ffc2d1`) — panel admina Sowiego Banku: obrazek nad hasłem i komunikat „To nie to hasło”;
 - `nasionko` (I4) — dwa listki kiełka (`#8fdcaa` i `#3fae6a`), nasionko `#b07a4a`
   `M20 38 Q11.4 31.4 12 22.6 Q12.6 14.4 20 12.4 Q27.4 14.4 28 22.6 Q28.6 31.4 20 38 Z` (obrys 2,2) z jasnym paskiem
   `#e0b07a` (x 20) i dwoma rowkami `#8a5a3b`, błysk — nasiona Wielkiego Przesadzania w Sowich Ogrodach;
@@ -729,6 +731,13 @@ i `klodka` (zamknięty węzeł drzewka Prestiżu). Sowie Trójki rysują serdusz
 (`SowieTrojki/tiles.js`), a w Sowie w Chmurach i w przewodniku Sowiej Ucieczki (`guides-data.js`, karta „Kózki
 i humbak”: „… a potem humbak chwilę odpoczywa (Plusk-o-metr jest wtedy przygaszony, z literkami „z”).”) emoji
 zastąpiły słowa.
+
+W części I5 panel admina Sowiego Banku (`Admin/`) nad tytułem ma `sowka`, puchatą Wypluffkę (`WYPLUFFKA_SVG`
+z `shared/dziupla/art.js`) i `kozka`, w przycisku pokazania hasła `oko` / `oko-zamkniete`, a przy złym haśle małą
+`kozka`; stan prośby w „Załatwione” to plakietka ze słowem (`Admin/docs/Documentation.md`). Panel nie wczytuje
+`ui.css`, więc reguły `.sowie-world-icon` ma kopią w `Admin/admin.css`. Z `GAME_REGISTRY` i `COSMETICS`
+(`shared/sowie-platform.js`) zniknęły nieużywane pola `icon` z emoji. Od I5 w kodzie gier (poza komentarzami
+i dokumentacją) nie ma już żadnego emoji.
 
 Sówka i oczka mają **kopie** w `shared/password-gate.js` (`GATE_ICONS` — klasyczny skrypt ekranu hasła nie importuje
 modułów); test `ikonki-swiata.test.mjs` porównuje je z rysunkami tego modułu.
@@ -1672,7 +1681,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 
 `chmura.spec.js` (Analiza 3, zadanie 1.9):
 
-- ekran „Hasło sowy”: atrybuty pola (`autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint`), czcionka ≥ 16 px, przycisk „Wejdź” ≥ 48 px, w całości na ekranie i w dolnej połowie, pole, oczko i przycisk w całości w szerokości ekranu, brak przewijania w bok i powiększenia po dotknięciu pola, błąd dla „hu hu” (od 6.12 I2 napis „Hu-hu? To nie to hasło” bez emoji, w nim mała rysowana Sówka `svg.sowie-gate-mini-owl`, nad hasłem rysowana Sówka `svg.sowie-gate-owl-svg`), oczko (bez tekstu; najpierw białe oko — druga ścieżka `fill="#fff"`, po stuknięciu przycisk „Ukryj hasło” z `aria-pressed="true"` i lawendową powieką `#c9a7f0`), wejście przez „ Huhu ” + Enter, w `localStorage` tylko `sowiegry:urzadzenie`, po przeładowaniu brak ekranu hasła;
+- ekran „Hasło sowy”: atrybuty pola (`autocapitalize`, `autocorrect`, `spellcheck`, `enterkeyhint`), czcionka ≥ 16 px, przycisk „Wejdź” ≥ 48 px, w całości na ekranie i w dolnej połowie, pole, oczko i przycisk w całości w szerokości ekranu, brak przewijania w bok i powiększenia po dotknięciu pola, błąd dla „hu hu” (od 6.12 I2 napis „Hu-hu? To nie to hasło” bez emoji, w nim mała rysowana Sówka `svg.sowie-gate-mini-owl`, nad hasłem rysowana Sówka `svg.sowie-gate-owl-svg` — widoczna, a na niskim ekranie (≤ 460 px wysokości, telefon poziomo) ukryta przez `cute-ui.css`), oczko (bez tekstu, szukane po klasie `.sowie-gate-eye`; najpierw białe oko — druga ścieżka `fill="#fff"`, po stuknięciu przycisk „Ukryj hasło” z `aria-pressed="true"` i lawendową powieką `#c9a7f0`), wejście przez „ Huhu ” + Enter, w `localStorage` tylko `sowiegry:urzadzenie`, po przeładowaniu brak ekranu hasła;
 - pisanie hasła (ze spacjami) na stronie Sowiej Ucieczki nie uruchamia gry (ekran hasła przykrywa przycisk Start, ekran tytułowy zostaje); po wejściu stuknięcie w „Start” zaczyna bieg;
 - emulator: pierwsze połączenie tworzy `sowiegry/meta` (schemaVersion 1, 7 gier — od M5 z `trojki`, od F9b z `farma`; istniejącego dokumentu meta SowieCloud nie nadpisuje, `createdAt`) i `sowiegry/profil`; status `online`;
 - emulator: koniec lotu w Sowie w Chmurach (`SowieCloud.submitRun("jumper", …)`, jak w grze) zapisuje rekord (`records.jumper.arcade`, `runs`, `top10`, historia), a **drugi kontekst przeglądarki (drugie urządzenie)** widzi ten rekord w `SowieCloud.records` i na ekranie tytułowym gry („Rekord (Arcade): …”);
@@ -1797,6 +1806,12 @@ Fizyka, kamera i czas reakcji ≥ 1,1 s, przeszkody, 37 wzorów (każdy do przej
   piszą emoji przez `fillText`; `SowiaUcieczka/main.js` ma `span.ucieczka-splash-rest` z
   `worldIcon("sen", { inline: true })`, a `style.css` — `.ucieczka-splash-rest` z `display: none`
   i `.ucieczka-splash.is-resting .ucieczka-splash-rest` z `display: inline-flex`;
+- I5: w strażniku cały folder `Admin` i `shared/sowie-platform.js`; `kozka` jest w `WORLD_ICON_IDS` (sierść
+  `#fffaf2`); `Admin/index.html` ma pusty `div.admin-gate-hero[data-admin-hero]` i „To nie to hasło” z
+  `span[data-admin-goat]`; `Admin/admin.js` wstawia Sówkę, `WYPLUFFKA_SVG` i kózkę, podmienia
+  `eye.innerHTML = worldIcon(visible ? "oko-zamkniete" : "oko")` i ma `STATUS_LABEL` bez emoji; `Admin/admin.css` ma
+  własne `.sowie-world-icon` i `.admin-status[data-status="zatwierdzone"]`; `shared/sowie-platform.js` nie ma pól
+  `icon: "…"`;
 - I2: obiekt `GATE_ICONS` z `shared/password-gate.js` (wycięty z tekstu pliku i odczytany jako wyrażenie) ma klucze
   `sowka`, `oko`, `oko-zamkniete`, a każda kopia równa się rysunkowi `worldIcon(nazwa)` bez opakowania `<svg>` i bez
   odstępów między znacznikami; w pliku są napisy „Hu-hu? To nie to hasło” i „Nowszy postęp” z `${miniOwl}`, dwie
