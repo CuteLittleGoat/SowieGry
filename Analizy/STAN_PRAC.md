@@ -120,7 +120,10 @@ napisach zamiast emoji gwiazdki są słowa z poprawną odmianą („+1 gwiazdka�
 gwiazdek”), a nad kompostem w Pasiece unosi się „+1” z rysowaną gwiazdką. Zapis gracza bez zmian. Ikonki są w nowym
 pliku `LaczIHoduj/icons.js` (ogólne — liść, gwiazdka, kłódka, humbak, Kram, Sowia doniczka, kompost — w
 `shared/ui/world-icons.js`, przydadzą się w kolejnych grach). Testy: `ikonki-swiata.test.mjs` (pliki gry bez emoji,
-każde pomieszczenie i towar z rysunkiem) i test Łącz i Hoduj na telefonie (ikonki w oknach, nowe napisy).
+każde pomieszczenie i towar z rysunkiem) i test Łącz i Hoduj na telefonie (ikonki w oknach, nowe napisy). W atlasie
+(osobny commit): liść 2220, gwiazdka 2221, kłódka 2222, humbak 2223, daszek Kramu 2224, Sowia doniczka 2225 i kompost
+2226 w grupie „Ikonki Sowiego Świata (zamiast emoji)”, a w dziale „Łącz i Hoduj” nowa grupa „Ikonki w oknach”:
+16 pomieszczeń 7085–7100 i 4 towary Kramu 7101–7104. Atlas ma teraz **2153 grafiki**.
 
 **2026-12-21 — Kozi Tulipan z kozimi różkami (Twoja uwaga).** „Do Koziego Tulipana dorysuj kozie rogi w ostatniej
 fazie rozwoju” i „W plonie koziego tulipana też mają być kozie rogi” — zrobione: zza płatków dojrzałego kwiatu i

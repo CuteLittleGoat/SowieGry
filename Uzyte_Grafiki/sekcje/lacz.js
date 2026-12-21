@@ -1,9 +1,10 @@
 // Atlas grafik — dział 7: Łącz i Hoduj (LaczIHoduj/). Rośliny każdego łańcucha na każdym poziomie i hybrydy
 // (plants.js), kózki z planszy, przeszkody, karty zamówień i plansza (prawdziwy renderer gry).
-import { CHAINS, GOATS, HYBRIDS, NEIGHBORS } from "../../LaczIHoduj/config.js";
+import { CHAINS, GOATS, HYBRIDS, KRAM, NEIGHBORS, ROOMS } from "../../LaczIHoduj/config.js";
+import { LACZ_ICON_IDS, laczIcon } from "../../LaczIHoduj/icons.js";
 import { createPlantPainter } from "../../LaczIHoduj/plants.js";
 import { createBoardRenderer, drawOrderCard } from "../../LaczIHoduj/render.js";
-import { copy, fill, item, pageCanvas } from "../kit.js";
+import { copy, drawSvg, fill, item, pageCanvas } from "../kit.js";
 
 const GAME = ["Łącz i Hoduj"];
 const ITEM = [150, 150];
@@ -133,6 +134,44 @@ const chainItems = (id, chain) =>
     ),
   );
 
+// Rysowane ikonki z LaczIHoduj/icons.js (zadanie 6.12, część I3): co przedstawia każda (pomieszczenia — po `id`
+// z `ROOMS`, towary Kramu — po polu `icon` z `KRAM`).
+const ICON_WHAT = Object.freeze({
+  potting: "Terakotowa doniczka z dużą rośliną z trzech liści z jasnymi żyłkami.",
+  grow: "Wisząca fioletowa lampa ze świecącą żarówką i złotymi promykami nad gałązką ziół.",
+  water: "Błękitna konewka z uchwytem, granatową zakrętką, długim dzióbkiem i dwiema spadającymi kroplami.",
+  seedling: "Drewniana skrzynka z ziemią i trzema zielonymi kiełkami.",
+  compost: "Różowa dżdżownica wychylona z brązowego kopczyka ziemi.",
+  cross: "Podwójna spirala z różowej i fioletowej nici ze złotymi szczebelkami (krzyżowanie roślin).",
+  goats: "Główka białej kózki z różową kokardką przy różku.",
+  pollen: "Fioletowy mikroskop na lawendowej podstawie ze stolikiem i złotą kuleczką pyłku.",
+  nap: "Złoty księżyc-rogalik ze śpiącym oczkiem i rumieńcem, złota gwiazdka i fioletowa literka „z”.",
+  command: "Główka Sówki (jak na ekranie hasła) ze złotą gwiazdką-odznaką w rogu.",
+  palm: "Palma z kokosami i szerokimi liśćmi na piaszczystej wysepce.",
+  bees: "Pszczółka z boku: złoty tułów w ciemne paski, przezroczyste skrzydełka, czułki i żądełko.",
+  tea: "Biała filiżanka z miętową herbatą i listkiem mięty, na spodeczku, z lawendową parą.",
+  stars: "Fioletowy teleskop na trójnogu i złota gwiazdka na niebie.",
+  butterflies: "Różowo-lawendowy motyl z białymi kropkami na skrzydłach i czułkami.",
+  roof: "Błękitny domek z oknami i różowym gzymsem, a na dachu drewniane skrzynki z krzaczkami, kwiatkami i słonecznikiem.",
+  "kozka-taran": "Główka białej kózki z czerwoną chustką i białym kółeczkiem na węzełku.",
+  "kozka-dzoker": "Główka białej kózki z fioletową chustką i złotą gwiazdką na węzełku.",
+  lampki: "Sznurek z czterema kolorowymi żaróweczkami (różowa, złota, błękitna, zielona) z białymi błyskami.",
+  motyle: "Dwa motylki: większy różowo-lawendowy i mniejszy błękitno-różowy.",
+});
+
+// Nazwa i miejsce w grze ikonki `id`: karta pomieszczenia albo towaru Kramu.
+function iconPlace(id) {
+  const room = ROOMS.find((entry) => entry.icon === id);
+  if (room) {
+    return [
+      `Pomieszczenie: ${room.name}`,
+      `W oknie „Pomieszczenia szklarni” na karcie pomieszczenia „${room.name}” (dawniej emoji).`,
+    ];
+  }
+  const offer = KRAM.find((entry) => entry.icon === id);
+  return [`Kram: ${offer.name}`, `W oknie „Kram ogrodnika” na karcie towaru „${offer.name}” (dawniej emoji).`];
+}
+
 const plainChains = Object.entries(CHAINS).filter(([, chain]) => !chain.hybrid);
 const hybrids = Object.entries(CHAINS).filter(([, chain]) => chain.hybrid);
 
@@ -181,6 +220,22 @@ export const SECTION = {
           { size: [220, 280] },
         ),
       ],
+    },
+    {
+      title: "Ikonki w oknach",
+      note: "Rysowane ikonki pomieszczeń szklarni i towarów Kramu ogrodnika (zamiast emoji). Liść, gwiazdka, kłódka, humbak, daszek Kramu, Sowia doniczka i kompost są w dziale „Dziupla” (ikonki Sowiego Świata).",
+      items: LACZ_ICON_IDS.map((id) => {
+        const [name, where] = iconPlace(id);
+        return item(
+          `lacz:ikonka:${id}`,
+          name,
+          ICON_WHAT[id],
+          where,
+          GAME,
+          (context, w, h) => drawSvg(context, laczIcon(id), w, h),
+          { size: [120, 120] },
+        );
+      }),
     },
     {
       title: "Przeszkody na planszy",

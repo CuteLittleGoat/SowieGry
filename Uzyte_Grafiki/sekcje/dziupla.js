@@ -165,6 +165,48 @@ const WORLD_NAMES = {
     "Na żółtym przycisku „Ukryj hasło” obok pola hasła, gdy wpisane hasło jest widoczne.",
     ["wszystkie gry", "menu"],
   ],
+  lisc: [
+    "Liść — waluta liści",
+    "Zielony liść z jasnymi żyłkami, ogonkiem i białym błyskiem.",
+    "W portfelu w rogu ekranu Łącz i Hoduj przy liczbie liści i przy cenach w Kramie ogrodnika (dawniej emoji listka).",
+    ["Łącz i Hoduj"],
+  ],
+  gwiazdka: [
+    "Gwiazdka odnowy",
+    "Złota pięcioramienna gwiazdka z jaśniejszym środkiem i białym błyskiem.",
+    "W portfelu w rogu ekranu Łącz i Hoduj przy liczbie gwiazdek i na karcie „Gwiazdka odnowy” w Kramie ogrodnika (dawniej emoji gwiazdki).",
+    ["Łącz i Hoduj"],
+  ],
+  klodka: [
+    "Kłódka — zamknięte pomieszczenie",
+    "Złota kłódka ze srebrnym pałąkiem, ciemną dziurką od klucza i białym błyskiem.",
+    "W oknie „Pomieszczenia szklarni” przed napisem „Najpierw: …” przy pomieszczeniach, których jeszcze nie można odnawiać (dawniej emoji kłódki).",
+    ["Łącz i Hoduj"],
+  ],
+  humbak: [
+    "Humbak z fontanną",
+    "Granatowy humbak z boku (patrzy w lewo, jak w Sowim Butiku) z jasnymi prążkami, płetwą i błękitną fontanną wody.",
+    "Na przycisku „Basen Humbaka — zagraj!” nad planszą Łącz i Hoduj, gdy humbak zaprasza do basenu (dawniej emoji wieloryba).",
+    ["Łącz i Hoduj"],
+  ],
+  kram: [
+    "Kram — daszek straganu",
+    "Budka z różowo-białym daszkiem w paski, drewnianą ladą i dwiema doniczkami z listkami.",
+    "Na górze okna „Kram ogrodnika” przed zdaniem o liściach (dawniej emoji wózka na przycisku).",
+    ["Łącz i Hoduj"],
+  ],
+  doniczka: [
+    "Sowia doniczka",
+    "Terakotowa doniczka z sowimi oczkami i złotym dziobkiem, z kiełkiem z dwóch listków.",
+    "Na przycisku Sowiej doniczki pod planszą Łącz i Hoduj i na karcie „Pełna doniczka” w Kramie ogrodnika (dawniej emoji kiełka).",
+    ["Łącz i Hoduj"],
+  ],
+  kompost: [
+    "Kompost",
+    "Drewniana skrzynka z deskami, kopczykiem ziemi i dwoma zielonymi listkami.",
+    "Na przycisku „Kompost” pod planszą Łącz i Hoduj (dawniej emoji strzałek recyklingu).",
+    ["Łącz i Hoduj"],
+  ],
 };
 
 // Opisy rysowanych ikonek osiągnięć (shared/meta/achievement-icons.js).

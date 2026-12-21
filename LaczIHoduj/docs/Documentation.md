@@ -362,7 +362,8 @@ Ikonki pomieszczeń szklarni i towarów Kramu ogrodnika zamiast emoji, w stylu S
 `shared/ui/world-icons.js` (klasa `sowie-world-icon`, z `inline` — także `is-inline`; rozmiar w `shared/ui/ui.css`).
 `laczIcon(nazwa, { inline = false } = {})` → rysunek z tego pliku, a dla innych nazw `worldIcon(nazwa, { inline })`
 (liść, gwiazdka, kłódka, humbak, Kram, Sowia doniczka, kompost — opis w głównym `docs/Documentation.md`); nieznana nazwa
-→ `""`. `LACZ_ICON_IDS` — nazwy rysunków z tego pliku (testy, Atlas grafik).
+→ `""`. `LACZ_ICON_IDS` — nazwy rysunków z tego pliku (testy, Atlas grafik — dział „Łącz i Hoduj”, grupa „Ikonki w
+oknach”, ID 7085–7104; ikonki świata z tej gry — w dziale „Dziupla”, ID 2220–2226).
 
 Paleta `C`: `gold` `#f4c542`, `pink` `#ff6f91`, `pinkL` `#ffc2d1`, `blue` `#4d9de0`, `sky` `#bfe9ff`, `violet`
 `#9b6ddb`, `violetD` `#5b3f8f`, `lavender` `#c9a7f0`, `green` `#3fae6a`, `greenL` `#8fdcaa`, `wood` `#c98a4f`, `woodD`
