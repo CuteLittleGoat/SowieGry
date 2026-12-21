@@ -206,8 +206,8 @@ test("P6 Dziupla, Rekordy, Galeria i „Jak grać?”: zawieszka z dzwoneczkami,
   const cards = guideFor("farma").cards;
   assert.equal(
     cards.length,
-    14,
-    "od R7 — 11. karta o rozbudowie i roślinach niezwykłych, od KU5 — 12. o kuchni, od Z4 — 13. o Zagrodzie, od PR7 — 14. o pralni",
+    15,
+    "od R7 — 11. karta o rozbudowie i roślinach niezwykłych, od KU5 — 12. o kuchni, od Z4 — 13. o Zagrodzie, od PR7 — 14. o pralni, od L6 — 15. o Lesie",
   );
   const card = cards.find((entry) => entry.id === "przyjaciele");
   assert.equal(card.id, "przyjaciele");

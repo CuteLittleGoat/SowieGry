@@ -70,12 +70,16 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   **Pralnia pod Bąbelkiem** (wydaj 50 koszy) i **Bąbelkowa mistrzyni** (25 koszy na trzy gwiazdki), a w Rekordach —
   „Wyprane kosze” i „Najwięcej koszy w jeden dzień” (opis w rozdziale „Pralnia pod Bąbelkiem”). Kosze wydane
   wcześniej też się liczą.
+- **Las w Sowiej Akademii** (od 21 grudnia 2026): zadanie dnia „Zbierz 8 rzeczy w Lesie za farmą”, osiągnięcia
+  **Leśna zbieraczka** (300 rzeczy z runa), **Cisza w Lesie** (100 przegonionych chochlików) i **Album ciem** (wszystkie
+  12 ciem), a w Rekordach — „Zebrane runo w Lesie”, „Przegonione chochliki”, „Ćmy w Albumie ciem” i „Znalezione trufle”
+  (opis w rozdziale „Las za farmą”). Runo, chochliki i ćmy sprzed tego dnia też się liczą.
 - **„Jak grać?”** Farmy ma od 6 grudnia 2026 dziewiątą kartę **„Kopalnia i wyprawy”** (jak otworzyć kopalnię, Skrzynia
   górnicza, drogowskaz, ćmy, kamienie i drabina), a od 8 grudnia 2026 dziesiątą — **„Przyjaciele i prezenty”**
   (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście). Od 13 grudnia 2026 jest jedenasta karta —
   **„Większa farma i rośliny niezwykłe”** (tabliczka „Powiększ”, zadania Bartka, nasiona roślin niezwykłych i kram
-  Aurory), od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”** i trzynasta — **„Zagroda”**, a od 15 grudnia 2026
-  czternasta — **„Pralnia pod Bąbelkiem”**.
+  Aurory), od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”** i trzynasta — **„Zagroda”**, od 15 grudnia
+  2026 czternasta — **„Pralnia pod Bąbelkiem”**, a od 21 grudnia 2026 piętnasta — **„Las za farmą”**.
 - **Sowia Akademia — Zielnik** (od 13 grudnia 2026): trzy osiągnięcia za różne gatunki wyhodowanych roślin —
   **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki zielnik** (90 — także tych niezwykłych). Każde ma
   rysowaną ikonkę: otwartą księgę z zasuszonym listkiem i kwiatkiem, z jedną, dwiema albo trzema złotymi gwiazdkami.
@@ -757,7 +761,8 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   u Henia przysmaki z portu, u Bogny w Kuźni dania górnicze. Każdy wędrowny gość ma na kramie jeden rzadki przepis.
   Zniżka od przyjaciela działa też na przepisy.
 - **Książka kucharska** (przycisk w oknie „Kuchnia”) pokazuje wszystkie przepisy — także te, których jeszcze nie
-  znasz, z podpowiedzią, u kogo je kupić. Przepisy na dania z Zagrody — rozdział „Zagroda”, „Dania z Zagrody”.
+  znasz, z podpowiedzią, u kogo je kupić. Przepisy na dania z Zagrody — rozdział „Zagroda”, „Dania z Zagrody”,
+  a na leśne przysmaki z runa — rozdział „Las za farmą”, „Leśne przysmaki”.
 - **Piekarnik** zamówisz w **Warsztacie Pójdźki** (3000 Dziupaków i 10 dowolnych warzyw) — rano stoi w Kuchni obok
   kuchenki. Bez niego nie upieczesz chleba, zapiekanek, ciast ani ciasteczek (karta mówi „Potrzebny piekarnik”).
   Stuknięcie piekarnika też otwiera okno „Kuchnia”.
@@ -1019,16 +1024,45 @@ Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce
   Klementyny, obie się ucieszą (płatki przyjaźni), a kózka zostawi trochę runa. Jeśli jej nie znajdziesz, wieczorem
   wróci sama.
 - **Ćmia latarenka i Album ciem:** na samej górze Ćmiej polanki rośnie gałąź. **Stuknij ją** — Sówka zawiesza na niej
-  latarenkę (wisi do następnego ranka, więc zawieszaj ją każdego dnia; wieczorem wokół niej krążą małe ćmy). Rano
-  na karcie „Poranek” zobaczysz, jakie ćmy przyleciały w nocy (od 1 do 3) — Sówka je liczy i wypuszcza. Każda nowa ćma trafia do **Albumu ciem** i daje
-  **20 Dziupaków**. Ciem jest 12: niektóre przylatują tylko w swojej porze roku, inne tylko przy mgle albo po deszczu,
-  jedna tylko w noc po festynie, a dwie zdarzają się bardzo rzadko. Album otworzysz stuknięciem gałęzi (gdy latarenka
-  już wisi), przyciskiem **„Album ciem”** na karcie „Poranek” albo w **plecaku** (wiersz „Album ciem” → „Otwórz”).
-  Ćmy, których jeszcze nie masz, są szarymi cieniami z podpowiedzią, kiedy ich szukać. Za **cały album** dostaniesz
-  ozdobę **Lampka z ćmami** (lampa do domu) — jeśli w domu nie stoi jeszcze żadna lampa, od razu się zapali.
+  latarenkę (wisi do następnego ranka, więc zawieszaj ją każdego dnia; wieczorem wokół niej krążą małe ćmy). Rano na
+  karcie „Poranek” zobaczysz, jakie ćmy przyleciały w nocy (od 1 do 3) — Sówka je liczy i wypuszcza. Każda nowa ćma
+  trafia do **Albumu ciem** i daje **20 Dziupaków**. Ciem jest 12: niektóre przylatują tylko w swojej porze roku, inne
+  tylko przy mgle albo po deszczu, jedna tylko w noc po festynie, a dwie zdarzają się bardzo rzadko. Album otworzysz
+  stuknięciem gałęzi (gdy latarenka już wisi), przyciskiem **„Album ciem”** na karcie „Poranek” albo w **plecaku**
+  (wiersz „Album ciem” → „Otwórz”). Ćmy, których jeszcze nie masz, są szarymi cieniami z podpowiedzią, kiedy ich szukać.
+  Za **cały album** dostaniesz ozdobę **Lampka z ćmami** (lampa do domu) — jeśli w domu nie stoi jeszcze żadna lampa, od
+  razu się zapali.
 - **Tryb Przytulny** (menu pauzy → Ustawienia): w Lesie nie ma chochlików ani stosów maili — polany otwierają się same,
   jedna co rano.
-- **Wkrótce:** leśne przepisy w Kuchni i Las w Sowiej Akademii.
+- **Mapa:** na mapie (przycisk z mapą u góry) jest punkt **„Las za farmą”** z choinką. Po liście Wujka przenosi
+  Sówkę prosto do Lasu, do furtki na dole; wcześniej mówi tylko, że Wujek napisze, kiedy można wejść.
+
+### Las w Sowim Świecie
+
+- **Sowia Akademia:** zadanie dnia „Zbierz 8 rzeczy w Lesie za farmą” oraz osiągnięcia **Leśna zbieraczka** (300 rzeczy
+  z runa), **Cisza w Lesie** (100 przegonionych chochlików Pracu Pracu) i **Album ciem** (wszystkie 12 ciem w albumie).
+- **Rekordy** Farmy: „Zebrane runo w Lesie”, „Przegonione chochliki”, „Ćmy w Albumie ciem” i „Znalezione trufle”.
+- **„Jak grać?”** — karta „Las za farmą”: list Wujka, chochliki i „Hu-hu!”, stos zaległych maili, runo, korytko dzików,
+  latarenka i Album ciem, leśne przysmaki; wskazówka o Trybie Przytulnym.
+- Las to miły dodatek, a nie obowiązek: na początku gry runo pomaga szybciej kupić pierwsze ulepszenia, a później daje
+  niewiele w porównaniu z polem — zaglądaj do Lasu, kiedy masz ochotę.
+
+### Leśne przysmaki
+
+- W Kuchni jest nowa grupa przepisów **„Leśne przysmaki”** — dania z runa leśnego. Każde daje jeden bonus na wyprawę
+  (jak inne dania) i można je sprzedać Heniowi albo podarować.
+- Trzy przepisy przysyła **Wujek Roman w liście**, rano po odzyskaniu polany (gdy w domu jest już Kuchnia — jeśli
+  polanę odzyskasz wcześniej, list przyjdzie rano po zbudowaniu Kuchni):
+  - po **Grzybowym zagajniku** — **Jagodzianki** (3 × Jagody, mąka, cukier; z piekarnika) — szybkość na wyprawie;
+  - po **Dziczym zakątku** — **Pesto z czosnku niedźwiedziego** (3 × Czosnek niedźwiedzi, Orzechy laskowe) — siła;
+  - po **Ćmiej polance** — **Herbatka z dzikiej róży** (3 × Owoce dzikiej róży, Słoik miodu) — odpoczynek.
+- Dwa przepisy kupisz w sklepach, gdy Las jest już otwarty: **Konfitura z poziomek** u **Flory** w Kwiaciarni
+  (3 × Poziomki, cukier — serduszko) i **Ciasteczka orzechowe** u **Klementyny** w Kozim Sklepiku (3 × Orzechy
+  laskowe, mąka, Słoik miodu; z piekarnika — skrzynki).
+- Runo rośnie w swojej porze roku (np. czosnek wiosną, poziomki i jagody latem, orzechy jesienią, owoce róży zimą),
+  więc warto odkładać je do skrzyni na później.
+- **Prezenty z Lasu:** **Flora** uwielbia gałązkę jemioły, **Pola** — maliny leśne, **Bartek** — orzechy laskowe,
+  a **Ola** — Herbatkę z dzikiej róży.
 
 ## Plecak i skrzynia
 

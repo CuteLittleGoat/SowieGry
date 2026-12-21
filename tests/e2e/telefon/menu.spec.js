@@ -168,15 +168,17 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
   // (karta „Kopalnia i wyprawy” — stuknięcie ćmy), od P6 — siedem (karta „Przyjaciele i prezenty” — stuknięcie
   // mieszkańca), od R7 — osiem (karta „Większa farma i rośliny niezwykłe” — stuknięcie tabliczki), od KU5 — dziewięć
   // (karta „Kuchnia i Koszyk na drogę” — stuknięcie kuchenki), od Z4 — dziesięć (karta „Zagroda” — stuknięcie roślinki),
-  // od PR7 — jedenaście (karta „Pralnia pod Bąbelkiem” — stuknięcie lady).
-  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(24);
-  await expect(panel.locator("#jak-grac-farma .sowie-gesture-demo")).toHaveCount(11);
+  // od PR7 — jedenaście (karta „Pralnia pod Bąbelkiem” — stuknięcie lady), od L6 — dwanaście (karta „Las za farmą”
+  // — stuknięcie chochlika).
+  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(25);
+  await expect(panel.locator("#jak-grac-farma .sowie-gesture-demo")).toHaveCount(12);
   await expect(panel.locator("#jak-grac-farma")).toContainText("Kopalnia i wyprawy");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Przyjaciele i prezenty");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Większa farma i rośliny niezwykłe");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Kuchnia i Koszyk na drogę");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Zagroda");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Pralnia pod Bąbelkiem");
+  await expect(panel.locator("#jak-grac-farma")).toContainText("Las za farmą");
   await expect(panel.locator("#jak-grac-szklarnia .sowie-gesture-demo")).toHaveCount(2);
   await expect(panel.locator("#jak-grac-runner .sowie-gesture-demo")).toHaveCount(3);
   await expect(panel.locator("#jak-grac-sowa3 .sowie-gesture-demo")).toHaveCount(3);
@@ -314,9 +316,9 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await openMenu(page);
   await page.getByRole("tab", { name: "Sowa" }).click();
   const card = page.locator('[data-owl-card="osiagniecia"]');
-  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 34");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 37");
   // Od P6 Sowiej Farmy nowe osiągnięcia mają rysowaną ikonkę (SVG), nie emoji (od P8 także „Rozłożyste drzewko”, od
-  // KU5 — „Kucharka” i „Szefowa kuchni”).
+  // KU5 — „Kucharka” i „Szefowa kuchni”, od L6 — trzy osiągnięcia Lasu za farmą).
   for (const id of [
     "dusza-towarzystwa",
     "przyjaciolka-miasteczka",
@@ -329,6 +331,9 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
     "sto-jajek",
     "pralnia-pod-babelkiem",
     "babelkowa-mistrzyni",
+    "lesna-zbieraczka",
+    "cisza-w-lesie",
+    "album-ciem",
   ]) {
     const icon = card.locator(`[data-achievement="${id}"] svg.menu-achievement-icon`);
     await expect(icon).toBeVisible();
@@ -339,7 +344,7 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await expect(card.locator('[data-achievement="zbieraczka"]')).toContainText("0 / 1000");
 
   await page.evaluate(() => window.SowieAcademy.record("runner", "leaves", 1000, "add"));
-  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 34");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 37");
   const collector = card.locator("li").first();
   await expect(collector).toHaveAttribute("data-achievement", "zbieraczka");
   await expect(collector).toHaveClass(/is-done/);

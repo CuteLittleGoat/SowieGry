@@ -101,10 +101,11 @@ test("Kuchnia KU2: list z Zeszytem, kuchenka w domu, gotowanie z plecaka i skrzy
   await sheet.locator("[data-best-first]").click();
   await expect(sheet.locator("[data-best-first]")).toHaveAttribute("data-best-first", "0");
   expect((await farm(page, () => window.SowiaFarma.state())).prefs.bestFirst).toBe(false);
-  // Książka kucharska: 41 przepisów (od Z3 — także dania z Zagrody), 2 znane, nieznane z podpowiedzią „skąd”.
+  // Książka kucharska: 46 przepisów (od Z3 — także dania z Zagrody, od L6 — leśne przysmaki), 2 znane, nieznane
+  // z podpowiedzią „skąd”.
   await sheet.locator("[data-cookbook]").click();
   await expect(sheet.getByRole("heading", { name: "Książka kucharska" })).toBeVisible();
-  await expect(sheet.locator("[data-book]")).toHaveCount(41);
+  await expect(sheet.locator("[data-book]")).toHaveCount(46);
   await expect(sheet.locator('[data-known="1"]')).toHaveCount(2);
   await expect(sheet.locator('[data-book="barszcz"]')).toContainText("Klementyna (Kozi Sklepik) · 400 Dziupaków");
   await sheet.getByRole("button", { name: "Wróć do kuchni" }).click();
@@ -403,8 +404,8 @@ test("Kuchnia KU5: zamówienie na danie na tablicy (od Rangi 3), oddanie dania, 
   await page.locator('[data-guide="farma"]').click();
   const dialog = page.getByRole("dialog", { name: "Jak grać — Sowia Farma" });
   await expect(dialog).toBeVisible();
-  // Od Z4 po niej jest jeszcze 13. karta — „Zagroda”, od PR7 — 14. „Pralnia pod Bąbelkiem”.
-  await expect(dialog.locator(".sowie-guide-card")).toHaveCount(14);
+  // Od Z4 po niej jest jeszcze 13. karta — „Zagroda”, od PR7 — 14. „Pralnia pod Bąbelkiem”, od L6 — 15. „Las za farmą”.
+  await expect(dialog.locator(".sowie-guide-card")).toHaveCount(15);
   await expect(dialog.locator(".sowie-guide-card").nth(11)).toContainText("Kuchnia i Koszyk na drogę");
   await expect(dialog.locator(".sowie-guide-card").nth(11)).toContainText("Koszyku na drogę");
   expect(errors).toEqual([]);

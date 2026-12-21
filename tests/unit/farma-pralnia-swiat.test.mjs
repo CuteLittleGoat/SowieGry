@@ -220,8 +220,9 @@ test("PR7 Rekordy i „Jak grać?”: wiersze pralni, 14. karta Farmy „Pralnia
   assert.match(owlTab, /\["washed", "Wyprane kosze"\]/);
   assert.match(owlTab, /\["washBest", "Najwięcej koszy w jeden dzień"\]/);
   const cards = guideFor("farma").cards;
-  assert.equal(cards.length, 14);
-  const card = cards.at(-1);
+  // Od L6 po niej jest jeszcze 15. karta — „Las za farmą”.
+  assert.equal(cards.length, 15);
+  const card = cards.at(-2);
   assert.deepEqual([card.id, card.title, card.gesture], ["pralnia", "Pralnia pod Bąbelkiem", "tap"]);
   for (const word of [
     "Wujek Roman",

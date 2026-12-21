@@ -463,6 +463,8 @@ export const MAP_ICONS = Object.freeze({
   szklarnia: greenhouseIcon,
   miasteczko: townIcon,
   pralnia: laundryIcon,
+  // Las za farmą (L6): ten sam świerczek z grzybkiem co na karcie „Poranek”.
+  las: forestIcon,
 });
 
 /** Ptaszek „zrobione” (zadania na mapie) — ten sam rysunek co w księdze Przyjaciele. */

@@ -1544,6 +1544,8 @@ const sheets = createSheets({
     // Etap 4: Pralnia pod Bąbelkiem z mapy — po odnowieniu (PR3) do środka, wcześniej Sówka staje na ulicy przed jej
     // drzwiami (PR2).
     else if (place === "pralnia" && laundryOpen(state)) enterScene("pralnia");
+    // Las za farmą (L6): z mapy do Lasu (przy furtce); przed listem Wujka — komunikat i Sówka zostaje, gdzie jest.
+    else if (place === "las") enterScene("las");
     else if (place === "pralnia") {
       enterScene("miasto");
       const [doorX, doorY] = laundryBuilding().door;
@@ -2815,8 +2817,9 @@ function save({ immediate = false, force = false } = {}) {
 /**
  * Postęp do Sowiej Akademii (zadania dnia, osiągnięcia, zdjęcia Galerii): dzień, zebrane i sprzedane plony, gatunki,
  * przepędzone szkodniki, zamówienia, Ranga, od K9 kopalnia (rekord, skamieniałości, poziom wyprawy, wyprawy,
- * bossowie, kózki, ćmy), a od P6 przyjaźnie (przyjaciele z 10 kwiatkami, mieszkańcy z 6 kwiatkami, płatki, prezenty,
- * dzwoneczki kózek) — najwyżej raz na 10 s (od razu przy `immediate`).
+ * bossowie, kózki, ćmy), od P6 przyjaźnie (przyjaciele z 10 kwiatkami, mieszkańcy z 6 kwiatkami, płatki, prezenty,
+ * dzwoneczki kózek), a od L6 Las za farmą (runo, chochliki, Album ciem) — najwyżej raz na 10 s (od razu przy
+ * `immediate`).
  */
 function reportProgress({ immediate = false } = {}) {
   if (!REGISTERED) return;
@@ -2864,6 +2867,11 @@ function reportProgress({ immediate = false } = {}) {
     // Pralnia (PR7): wszystkie wydane kosze i kosze na ★★★ — Pralnia pod Bąbelkiem, Bąbelkowa mistrzyni.
     baskets: summary.washed,
     goldBaskets: summary.goldBaskets,
+    // Las za farmą (L6): stan farmy (jak kopalnia — runo sprzed L6 też się liczy) — zebrane runo (zadanie dnia „Zbierz
+    // 8 rzeczy w Lesie”, Leśna zbieraczka), przegonione chochliki (Cisza w Lesie) i ćmy w Albumie ciem (Album ciem).
+    foraged: summary.foraged,
+    imps: summary.imps,
+    album: summary.album,
     gains,
   });
 }

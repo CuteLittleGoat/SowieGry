@@ -53,6 +53,26 @@ function herbarium(cover, bloom, stars) {
     ${row}`);
 }
 
+/**
+ * Ćma do ikonki Albumu ciem (Las za farmą, L6) w punkcie (x, y) — środek tułowia: dwa skrzydła górne i dwa dolne
+ * (pochylone elipsy), tułowik i czułki; `wing` / `under` — kolor skrzydeł górnych i dolnych, `body` — tułowika,
+ * `line` — kontur (szara sylwetka nieznanej ćmy ma jasny kontur, ćma z albumu — #3b2f4a).
+ */
+function moth(x, y, wing, under, body, line) {
+  const at = (dx, dy) => [(x + dx).toFixed(2), (y + dy).toFixed(2)];
+  const wingAt = (dx, dy, rx, ry, angle, color) => {
+    const [cx, cy] = at(dx, dy);
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${cx} ${cy})" fill="${color}" stroke="${line}" stroke-width=".8"/>`;
+  };
+  const [bx, by] = at(0, 0);
+  const [lx, ly] = at(-0.4, -2.4);
+  const [rx, ry] = at(0.4, -2.4);
+  return `${wingAt(-2.3, -1.8, 2.5, 2, -25, wing)}${wingAt(2.3, -1.8, 2.5, 2, 25, wing)}
+    ${wingAt(-1.7, 1.5, 1.7, 1.4, 25, under)}${wingAt(1.7, 1.5, 1.7, 1.4, -25, under)}
+    <ellipse cx="${bx}" cy="${by}" rx=".9" ry="2.6" fill="${body}" stroke="${line}" stroke-width=".7"/>
+    <path d="M${lx} ${ly} q-.6 -1.6 -1.8 -2 M${rx} ${ry} q.6 -1.6 1.8 -2" fill="none" stroke="${line}" stroke-width=".6" stroke-linecap="round"/>`;
+}
+
 // Otacza rysunek znacznikiem SVG (siatka 32×32, bez wymiarów — rozmiar daje klasa menu-achievement-icon w menu.css).
 const svg = (body) =>
   `<svg class="menu-achievement-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -191,6 +211,48 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     <ellipse cx="9.6" cy="15.6" rx="1" ry=".5" fill="#fff" opacity=".9"/>
     <circle cx="3.6" cy="14.4" r="1.9" fill="#e8f7ff" stroke="${K}" stroke-width="1"/>
     <circle cx="28.6" cy="15.6" r="1.5" fill="#e8f7ff" stroke="${K}" stroke-width="1"/>`),
+  // Leśna zbieraczka (Las za farmą, L6 — 300 zebranych rzeczy z runa): wiklinowy koszyk z rączką pełen runa —
+  // czerwony grzybek w białe kropki, trzy jagody z błyskiem i miętowy listek.
+  "lesna-zbieraczka": svg(`
+    <path d="M7.4 16.6 Q16 1.4 24.6 16.6" fill="none" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M7.4 16.6 Q16 1.4 24.6 16.6" fill="none" stroke="#d49a5c" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M7.6 13.4 q-2.6 -2.6 .2 -4.8 q2.2 2.6 -.2 4.8 Z" fill="#8fdcaa" stroke="${K}" stroke-width=".9"/>
+    <rect x="18.6" y="10" width="2.8" height="6" rx="1.2" fill="#fff6e3" stroke="${K}" stroke-width="1"/>
+    <path d="M14.8 11.2 Q20 4.6 25.2 11.2 Z" fill="#ff6f6f" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>
+    <circle cx="18.4" cy="9" r=".8" fill="#fff"/><circle cx="21.6" cy="8.2" r=".7" fill="#fff"/>
+    <circle cx="23" cy="10" r=".6" fill="#fff"/>
+    <circle cx="10.6" cy="13.4" r="2" fill="#5b5fc7" stroke="${K}" stroke-width=".9"/>
+    <circle cx="13.6" cy="12.2" r="1.9" fill="#6f73d8" stroke="${K}" stroke-width=".9"/>
+    <circle cx="13.4" cy="14.8" r="1.7" fill="#5b5fc7" stroke="${K}" stroke-width=".9"/>
+    <circle cx="10" cy="12.7" r=".5" fill="#fff" opacity=".9"/><circle cx="13" cy="11.5" r=".5" fill="#fff" opacity=".9"/>
+    <path d="M4.6 16.4 H27.4 L25.2 27.6 Q24.8 29.6 22.8 29.6 H9.2 Q7.2 29.6 6.8 27.6 Z" fill="#e2b679" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M6 21 H26 M6.8 25.2 H25.2 M11 17 L11.8 29.4 M16 17 V29.6 M21 17 L20.2 29.4" stroke="#b8864e" stroke-width="1" stroke-linecap="round"/>
+    <rect x="3.6" y="15.2" width="24.8" height="2.8" rx="1.4" fill="#d49a5c" stroke="${K}" stroke-width="1.2"/>
+    <ellipse cx="8.6" cy="19.6" rx="1.6" ry=".7" transform="rotate(-20 8.6 19.6)" fill="#fff" opacity=".7"/>`),
+  // Cisza w Lesie (L6 — 100 przegonionych chochlików Pracu Pracu): koperta-chochlik z zamkniętymi oczkami
+  // i różowymi policzkami śpi pod miętową choinką, obok lawendowe „Zzz”, w rogu złoty księżyc — w Lesie nikt już nie
+  // pyta „masz chwilkę?”.
+  "cisza-w-lesie": svg(`
+    <path d="M16 2.6 L22.4 12.4 H19 L24.2 20.2 H7.8 L13 12.4 H9.6 Z" fill="#8fdcaa" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="14.6" y="20" width="2.8" height="3.2" fill="#b8864e" stroke="${K}" stroke-width="1"/>
+    <ellipse cx="13" cy="9.6" rx="1.2" ry=".6" transform="rotate(-30 13 9.6)" fill="#fff" opacity=".8"/>
+    <rect x="3.4" y="20.6" width="14.2" height="9.6" rx="1.6" fill="#fffaf2" stroke="${K}" stroke-width="1.4"/>
+    <path d="M3.8 21.2 L10.5 26 L17.2 21.2" fill="none" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M7 27.6 q1 .8 2 0 M11.6 27.6 q1 .8 2 0" fill="none" stroke="${K}" stroke-width=".9" stroke-linecap="round"/>
+    <circle cx="6.6" cy="28.8" r=".8" fill="#ffb3c7"/><circle cx="14.4" cy="28.8" r=".8" fill="#ffb3c7"/>
+    <path d="M21 22.6 h3.4 l-3.4 3.4 h3.4 M24.8 18.4 h2.6 l-2.6 2.6 h2.6" fill="none" stroke="#9b8fd8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27.6 4.4 a4 4 0 1 0 1.6 6.8 a3.2 3.2 0 1 1 -1.6 -6.8 Z" fill="#ffe27a" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/>`),
+  // Album ciem (L6 — wszystkie 12 ciem w albumie): otwarty album w lawendowej okładce, na lewej stronie szara
+  // sylwetka ćmy (jak w albumie przed spotkaniem), na prawej błękitna ćma z białym błyskiem, nad albumem złota gwiazdka.
+  "album-ciem": svg(`
+    <path d="M3 9 Q9.4 7 16 9.6 Q22.6 7 29 9 V27.6 Q22.6 25.6 16 28.2 Q9.4 25.6 3 27.6 Z" fill="#c9b6f2" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M4.6 10.4 Q9.6 8.8 15.2 11 V26.4 Q9.6 24.4 4.6 25.8 Z" fill="#fffaf2" stroke="${K}" stroke-width="1"/>
+    <path d="M27.4 10.4 Q22.4 8.8 16.8 11 V26.4 Q22.4 24.4 27.4 25.8 Z" fill="#fffaf2" stroke="${K}" stroke-width="1"/>
+    ${moth(9.9, 17.8, "#d9d2e6", "#cfc7dc", "#e4dff0", "#9b93ad")}
+    ${moth(22.1, 17.8, "#bcd4ff", "#a9c4f7", "#e8eeff", K)}
+    <ellipse cx="19.2" cy="15.4" rx="1" ry=".55" transform="rotate(-25 19.2 15.4)" fill="#fff" opacity=".9"/>
+    <path d="M16 11 V28" stroke="${K}" stroke-width="1"/>
+    ${star(26.2, 5, 3.2)}`),
 });
 
 /** Identyfikatory osiągnięć z rysowaną ikonką — Atlas grafik (Uzyte_Grafiki/sekcje/dziupla.js). */

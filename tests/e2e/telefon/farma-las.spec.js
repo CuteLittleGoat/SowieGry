@@ -1,9 +1,10 @@
-// Sowia Farma — Las za farmą (Analiza 13, etapy L2–L5) na telefonach: przed listem Wujka brama w płocie zostaje
+// Sowia Farma — Las za farmą (Analiza 13, etapy L2–L6) na telefonach: przed listem Wujka brama w płocie zostaje
 // zamknięta, rano 3. dnia list „Las za bramą” otwiera Las; brama prowadzi do Lasu (Sówka przy furtce), chochliki Pracu
 // Pracu uciekają przed „Hu-hu!”, stos zaległych maili po trzech huknięciach oddaje polanę, runo trafia do plecaka,
 // kopalnia stoi na pierwszej polanie (Przedsionek, powrót do Lasu, wyprawa w toku — skrót z bramy), furtka wraca na
 // farmę; Dziczy zakątek (korytko, trufla), zabłąkana kózka w krzaku i Tryb Przytulny (polany otwierają się same);
-// etap L5 — latarenka na Ćmiej polance, rano ćmy na karcie „Poranek” i Album ciem (z karty i z plecaka).
+// etap L5 — latarenka na Ćmiej polance, rano ćmy na karcie „Poranek” i Album ciem (z karty i z plecaka); etap L6 —
+// list Wujka z leśnym przepisem po odzyskaniu polany i leśne przysmaki w Książce kucharskiej; Las na mapie (L6b).
 // Testy nie czekają na klatki — używają haków `window.SowiaFarma`.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
@@ -333,5 +334,88 @@ test("Las L5: latarenka na Ćmiej polance, ćmy na karcie „Poranek”, Album c
       return saved ? Object.keys(saved.moths).sort().join(",") : null;
     })
     .toBe([...list].sort().join(","));
+  expect(errors).toEqual([]);
+});
+
+test("Las L6: list Wujka z leśnym przepisem po odzyskaniu polany, leśne przysmaki w Książce kucharskiej, zapis", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  // Las otwarty, Grzybowy zagajnik odzyskany, w domu staje Kuchnia — rano list z Zeszytem i list z Jagodziankami.
+  await farm(page, () => {
+    const F = window.SowiaFarma;
+    F.setDay(4);
+    F.forestMorning();
+    F.setForest({ glades: ["brama", "zagajnik"], pile: null, imps: [] });
+    F.setLevel("dom", 2);
+  });
+  await farm(page, () => window.SowiaFarma.sleep());
+  const letter = sheet.locator('[data-letter="list-las-zagajnik"]');
+  await expect(letter.locator("h3")).toHaveText("Jagodzianki z zagajnika");
+  await expect(letter.locator(".farma-gift")).toHaveText("W kopercie: przepis — Jagodzianki (w Książce kucharskiej)");
+  await expect(sheet.locator('[data-letter="list-las-zakatek"]')).toHaveCount(0);
+  await closeMorning(page);
+  expect((await farm(page, () => window.SowiaFarma.kitchen())).recipes).toContain("jagodzianki");
+
+  // Kuchenka w domu → Książka kucharska: Jagodzianki znane, Pesto czeka na list po Dziczym zakątku.
+  await farm(page, () => window.SowiaFarma.enter("dom"));
+  const stove = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "stove"));
+  await clickTile(page, stove.x, stove.y);
+  await expect(sheet.getByRole("heading", { name: "Kuchnia", exact: true })).toBeVisible();
+  await expect(sheet.locator('[data-recipe="jagodzianki"]')).toBeVisible();
+  await sheet.locator("[data-cookbook]").click();
+  await expect(sheet.getByRole("heading", { name: "Książka kucharska" })).toBeVisible();
+  await expect(sheet).toContainText("Leśne przysmaki");
+  await expect(sheet.locator('[data-book="jagodzianki"]')).toHaveAttribute("data-known", "1");
+  await expect(sheet.locator('[data-book="pestoZCzosnku"]')).toContainText(
+    "List od Wujka Romana po odzyskaniu polany „Dziczy zakątek” w Lesie",
+  );
+  await sheet.getByRole("button", { name: "Wróć do kuchni" }).click();
+  await sheet.locator("[data-modal-actions]").getByRole("button", { name: "Zamknij" }).click();
+  await expect(sheet).toHaveCount(0);
+
+  // Zapis: przepis i list w dokumencie gry `farma`.
+  await farm(page, () => window.SowiaFarma.saveNow());
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/farma");
+      const saved = doc?.state ? JSON.parse(doc.state) : null;
+      return saved
+        ? saved.kitchen.recipes.includes("jagodzianki") && saved.tutorial.letters.includes("list-las-zagajnik")
+        : null;
+    })
+    .toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("Las L6b: Las za farmą na mapie — przed listem komunikat, po liście Sówka przy furtce w Lesie", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  await openFarm(page, project);
+  const sheet = page.locator(".farma-sheet");
+  // 1. dzień: Las na mapie z rysowanym świerczkiem, ale jeszcze zamknięty — komunikat, Sówka zostaje na farmie.
+  await page.locator("[data-map]").click();
+  const place = sheet.locator('[data-place="las"]');
+  await expect(place).toHaveText("Las za farmą");
+  await expect(place.locator("svg.farma-icon-svg")).toBeVisible();
+  await expect(sheet.locator(".farma-places")).toContainText("Wujek Roman napisze, kiedy można tam wejść.");
+  await place.click();
+  await expect(toastWith(page, "Za bramą jest Las")).toBeVisible();
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("farma");
+
+  // Po liście Wujka: z mapy prosto do Lasu — Sówka przy furtce na dole.
+  await farm(page, () => window.SowiaFarma.setForest({ open: true, glades: ["brama"] }));
+  await page.locator("[data-map]").click();
+  await expect(sheet.locator(".farma-places")).toContainText("Runo, chochliki Pracu Pracu i Album ciem.");
+  await sheet.locator('[data-place="las"]').click();
+  await expect(sheet).toHaveCount(0);
+  expect(await farm(page, () => window.SowiaFarma.scene().kind)).toBe("las");
+  expect(await owlTile(page)).toEqual([5, 24]);
   expect(errors).toEqual([]);
 });

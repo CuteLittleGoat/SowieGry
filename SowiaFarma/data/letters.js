@@ -5,7 +5,8 @@
 // jest spełniony (Analiza 12, R1: list od Puchacza Bartka, gdy pole doszło do 14 × 10).
 // Zadania samouczka z podpowiedziami na ekranie (etap F8) są w sim/tutorial.js.
 // `notebook: true` (etap 4, KU2) — list z Zeszytem z przepisami: sim/day.js dopisuje Sówce przepisy na start
-// (`grantNotebook` z sim/kitchen.js). `forest: true` (Analiza 13, L2) — list otwiera Las za farmą.
+// (`grantNotebook` z sim/kitchen.js). `forest: true` (Analiza 13, L2) — list otwiera Las za farmą. `recipe` (L6) —
+// w kopercie przepis (sim/day.js, `learnRecipe`): leśne przysmaki po odzyskaniu polan Lasu.
 import { RANK_HEARTS } from "../config.js";
 import { LAUNDRY_LETTER } from "./laundry.js";
 import { KITCHEN_DOM_LEVEL } from "./recipes.js";
@@ -13,6 +14,25 @@ import { KITCHEN_DOM_LEVEL } from "./recipes.js";
 /** Ranga Miasteczka z serduszek (jak `rankOf` w sim/economy.js — dane nie sięgają do symulacji). */
 const townRank = (state) =>
   RANK_HEARTS.reduce((rank, need, index) => ((state.town?.hearts || 0) >= need ? index : rank), 0);
+
+/**
+ * List Wujka z leśnym przepisem (L6, Analiza 13 rozdz. 3.7): rano, gdy w domu jest Kuchnia, a polana `glade` Lasu
+ * za farmą jest odzyskana (jak `gladeOpen` w sim/forest.js; także „z zaległością” — polana odzyskana wcześniej).
+ * Identyfikator `list-las-<glade>` — ten sam co `from.letter` przepisu w data/recipes.js.
+ */
+const forestRecipeLetter = (glade, recipe, title, text) =>
+  Object.freeze({
+    id: `list-las-${glade}`,
+    day: 3,
+    when: (state) =>
+      (state.levels?.dom || 0) >= KITCHEN_DOM_LEVEL &&
+      Boolean(state.las?.open) &&
+      (state.las.glades || []).includes(glade),
+    recipe,
+    title,
+    text,
+    gift: Object.freeze({}),
+  });
 
 export const LETTERS = Object.freeze([
   {
@@ -46,6 +66,26 @@ export const LETTERS = Object.freeze([
     text: "Kochana Sówko! Za bramą jest nie tylko moja stara kopalnia, ale i cały Las. Zalęgły się w nim chochliki Pracu Pracu — dzwonią, piszą i pytają „masz chwilkę?”. Ja jestem humbakiem, między drzewami się nie mieszczę, ale Ty masz skrzydła i gromkie hu-hu. Przegoń je, a Las Ci się odwdzięczy: grzyby, jagody, orzechy… Brama w płocie prowadzi teraz do Lasu, a wejście do kopalni stoi na pierwszej polanie. Ściskam płetwą — Wujek Roman",
     gift: Object.freeze({}),
   },
+  // Las za farmą (L6): leśne przepisy po odzyskaniu polan (w Trybie Przytulnym polany otwierają się same — listy też
+  // przychodzą). Stoją przy liście o Lesie; najnowszy list samouczka (o Pralni) zostaje na końcu.
+  forestRecipeLetter(
+    "zagajnik",
+    "jagodzianki",
+    "Jagodzianki z zagajnika",
+    "Kochana Sówko! Słyszałem, że Grzybowy zagajnik znów jest Twój — chochliki uciekały, aż się kurzyło. Latem w Lesie rosną jagody, a z jagód pieką się jagodzianki: 3 garście jagód, mąka i cukier, do piekarnika. Moja babcia piekła je pod wodą — wychodziły trochę mokre. Przepis wpisałem Ci do Książki kucharskiej. Ściskam płetwą — Wujek Roman",
+  ),
+  forestRecipeLetter(
+    "zakatek",
+    "pestoZCzosnku",
+    "Pesto, które odstrasza chochliki",
+    "Kochana Sówko! Dziki z Dziczego zakątka zdradziły mi przez sen (chrumkając) swój przepis: pesto z czosnku niedźwiedziego. Wiosną zbierz 3 pęczki czosnku i dodaj garść orzechów laskowych. Pachnie tak mocno, że żaden chochlik nie zapyta „masz chwilkę?”. Przepis jest już w Książce kucharskiej. Ściskam płetwą — Wujek Roman",
+  ),
+  forestRecipeLetter(
+    "polanka",
+    "herbatkaZDzikiejRozy",
+    "Herbatka na urlop",
+    "Kochana Sówko! Cały Las jest Twój — nawet Ćmia polanka! Zimą na krzakach dzikiej róży czerwienią się owoce: 3 garście i słoik miodu (humbaki słodzą hojnie) dają herbatkę, po której odpoczywa się jak na prawdziwym urlopie (bez telefonu i bez maili). Przepis dopisałem Ci do Książki kucharskiej. Ściskam płetwą — Wujek Roman",
+  ),
   {
     id: "list-4",
     day: 5,

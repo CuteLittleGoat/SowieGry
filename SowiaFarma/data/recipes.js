@@ -12,11 +12,13 @@
 //
 // `from` — skąd przepis: { start: true } (Zeszyt z przepisami od Wujka Romana), { shop, price } (sklep mieszkańca,
 // zniżka przyjaciela działa), { visitor, price } (kram wędrownego gościa), { friend, flowers } (rodzinny przepis
-// kózki — list rano, gdy przyjaźń ma `flowers` kwiatków i stoi Zagroda; Z3, Analiza 11 rozdz. 6).
+// kózki — list rano, gdy przyjaźń ma `flowers` kwiatków i stoi Zagroda; Z3, Analiza 11 rozdz. 6), { letter, glade }
+// (list Wujka Romana `letter` z data/letters.js rano po odzyskaniu polany `glade` w Lesie za farmą; L6, Analiza 13).
 // `price` — cena dania u Henia (★; ★★ ×1,25, ★★★ ×1,5) ≈ 1,3 × wartość składników (przepisy z „dowolnym plonem
 // kategorii” liczone od najtańszego plonu tej kategorii), pełne piątki. `oven` — potrzebny piekarnik (Warsztat).
 // `effects` — bonusy na wyprawie (MEAL_EFFECTS), dania z Zagrody (Analiza 11) mają dwa. `zagroda` — danie ze
-// składników z Zagrody: przepis jest w sklepie dopiero, gdy Zagroda stoi (`levels.zagroda` ≥ 1).
+// składników z Zagrody: przepis jest w sklepie dopiero, gdy Zagroda stoi (`levels.zagroda` ≥ 1). `las` — leśne danie
+// z runa (L6): przepis jest w sklepie dopiero, gdy Las za farmą jest otwarty (`state.las.open`).
 
 // Składniki ze sklepu (Kozi Sklepik, od Kuchni): grupa „Do kuchni” w plecaku; nie na sprzedaż i nie na prezent.
 // Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — tu, a nie w sim/kitchen.js, bo
@@ -98,6 +100,8 @@ export const RECIPE_GROUPS = Object.freeze({
   gornicze: "Dania górnicze",
   // Etap 4 (Z3): dania ze składników z Zagrody — każde ma dwa bonusy na wyprawie.
   zagroda: "Dania z Zagrody",
+  // Las za farmą (L6, Analiza 13): dania z runa leśnego — jeden bonus, jak dania z pola.
+  las: "Leśne przysmaki",
 });
 
 // Rodzinne przepisy kózek (Z3): list rano, gdy przyjaźń z kózką ma tyle kwiatków (najlepszy wynik — jak nagrody
@@ -116,9 +120,11 @@ const recipe = (id, name, group, items, from, price, effects, options = {}) =>
     effects: Object.freeze(effects),
     oven: Boolean(options.oven),
     zagroda: Boolean(options.zagroda),
+    las: Boolean(options.las),
   });
 
-// Skąd przepis: od startu, ze sklepu (cena), z kramu gościa, od kózki za 4 kwiatki; wymaga pieca albo Zagrody.
+// Skąd przepis: od startu, ze sklepu (cena), z kramu gościa, od kózki za 4 kwiatki, z listu Wujka po odzyskaniu polany
+// Lasu; wymaga pieca, Zagrody albo otwartego Lasu.
 const start = { start: true };
 const kozy = (price) => ({ shop: "kozy", price });
 const flora = (price) => ({ shop: "kwiaciarnia", price });
@@ -128,9 +134,12 @@ const henio = (price) => ({ shop: "targ", price });
 const bogna = (price) => ({ shop: "kuznia", price });
 const kram = (visitor, price) => ({ visitor, price });
 const koza = (friend) => ({ friend, flowers: FAMILY_FLOWERS });
+const forestLetter = (glade) => ({ letter: `list-las-${glade}`, glade });
 const oven = { oven: true };
 const zagroda = { zagroda: true };
 const zagrodaOven = { zagroda: true, oven: true };
+const las = { las: true };
+const lasOven = { las: true, oven: true };
 
 export const RECIPES = Object.freeze([
   // Zeszyt z przepisami od Wujka Romana (na start, gdy stoi Kuchnia).
@@ -488,6 +497,59 @@ export const RECIPES = Object.freeze([
     ["ore", "loot"],
     zagroda,
   ),
+  // ---------- Leśne przysmaki (Las za farmą, L6; Analiza 13, rozdz. 3.7) — składniki z runa ----------
+  // Trzy przepisy w listach Wujka Romana po odzyskaniu polan (Grzybowy zagajnik, Dziczy zakątek, Ćmia polanka), dwa
+  // w sklepach (Flora, Klementyna), gdy Las jest otwarty. Ceny dań niskie, bo runo jest tanie (≈ 1,3 × składników).
+  recipe(
+    "jagodzianki",
+    "Jagodzianki",
+    "las",
+    { "las:jagody": 3, "kuchnia:maka": 1, "kuchnia:cukier": 1 },
+    forestLetter("zagajnik"),
+    35,
+    ["speed"],
+    lasOven,
+  ),
+  recipe(
+    "pestoZCzosnku",
+    "Pesto z czosnku niedźwiedziego",
+    "las",
+    { "las:czosnek": 3, "las:orzechy": 1 },
+    forestLetter("zakatek"),
+    20,
+    ["damage"],
+    las,
+  ),
+  recipe(
+    "herbatkaZDzikiejRozy",
+    "Herbatka z dzikiej róży",
+    "las",
+    { "las:roza": 3, miod: 1 },
+    forestLetter("polanka"),
+    65,
+    ["regen"],
+    las,
+  ),
+  recipe(
+    "konfituraZPoziomek",
+    "Konfitura z poziomek",
+    "las",
+    { "las:poziomki": 3, "kuchnia:cukier": 1 },
+    flora(300),
+    30,
+    ["hp"],
+    las,
+  ),
+  recipe(
+    "ciasteczkaOrzechowe",
+    "Ciasteczka orzechowe",
+    "las",
+    { "las:orzechy": 3, "kuchnia:maka": 1, miod: 1 },
+    kozy(400),
+    75,
+    ["chest"],
+    lasOven,
+  ),
 ]);
 
 export const RECIPE_IDS = Object.freeze(RECIPES.map((entry) => entry.id));
@@ -500,6 +562,13 @@ export const recipeById = (id) => BY_ID.get(id);
 export const FAMILY_RECIPES = Object.freeze(
   RECIPES.filter((entry) => entry.from.friend).map((entry) =>
     Object.freeze({ id: entry.id, who: entry.from.friend, flowers: entry.from.flowers }),
+  ),
+);
+
+/** Leśne przepisy z listów Wujka Romana (L6): [{ id, letter, glade }] w kolejności katalogu. */
+export const FOREST_LETTER_RECIPES = Object.freeze(
+  RECIPES.filter((entry) => entry.from.letter).map((entry) =>
+    Object.freeze({ id: entry.id, letter: entry.from.letter, glade: entry.from.glade }),
   ),
 );
 

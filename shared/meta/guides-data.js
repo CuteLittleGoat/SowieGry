@@ -432,7 +432,8 @@ export const GUIDES = Object.freeze({
   // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”; od P6 (etap 3, przyjaźnie) —
   // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”; od KU5
   // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”; od Z4 (etap 4, Analiza 11) — 13. karta „Zagroda”;
-  // od PR7 (etap 4, Analiza 10) — 14. karta „Pralnia pod Bąbelkiem”.
+  // od PR7 (etap 4, Analiza 10) — 14. karta „Pralnia pod Bąbelkiem”; od L6 (Analiza 13) — 15. karta
+  // „Las za farmą”.
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -540,6 +541,14 @@ export const GUIDES = Object.freeze({
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Dzień po festynie gospodarz przynosi Wielkie pranie — 8 obrusów za podwójną zapłatę.",
+      },
+      {
+        id: "las",
+        title: "Las za farmą",
+        text: "Trzeciego dnia Wujek Roman napisze list o Lesie — od tej chwili brama w płocie prowadzi między drzewa, a wejście do kopalni stoi na pierwszej polanie. W Lesie zalęgły się chochliki Pracu Pracu: stuknij chochlika, a Sówka przegoni go gromkim „Hu-hu! Jestem na urlopie!”. Przegoń strażników przy stosie zaległych maili i stuknij stos 3 razy — mgiełka zniknie, a polana będzie Twoja na zawsze. Co rano na odzyskanych polanach leży runo (każda pora roku ma inne) — stuknij je albo przeciągnij palcem po ściółce. Żołędzie w korytku zatrzymają dziki na noc, a latarenka na gałęzi Ćmiej polanki zwabi ćmy do Albumu ciem. Z runa ugotujesz leśne przysmaki z listów Wujka.",
+        sprite: "pracu-telefon",
+        gesture: "tap",
+        tip: "W Trybie Przytulnym w Lesie nie ma chochlików — polany otwierają się same, jedna co rano.",
       },
     ],
   },

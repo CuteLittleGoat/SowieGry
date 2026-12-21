@@ -76,6 +76,11 @@ const IDLE_SUMMARY = {
     // Pralnia pod Bąbelkiem (od PR7, etap 4): wydane kosze i najwięcej koszy w jeden dzień.
     ["washed", "Wyprane kosze"],
     ["washBest", "Najwięcej koszy w jeden dzień"],
+    // Las za farmą (od L6): zebrane runo, przegonione chochliki Pracu Pracu, ćmy w Albumie ciem i znalezione trufle.
+    ["foraged", "Zebrane runo w Lesie"],
+    ["imps", "Przegonione chochliki"],
+    ["album", "Ćmy w Albumie ciem"],
+    ["truffles", "Znalezione trufle"],
   ],
 };
 

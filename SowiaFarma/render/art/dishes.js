@@ -1,8 +1,9 @@
 // Sowia Farma — ikony dań z kuchni i składników ze sklepu (etap 4, KU2; Analiza 10, rozdz. 8). Jeden „przepis
 // rysunku”: naczynie (miska, talerz, kubek, słoik, naczynie do zapiekania, szklanka, pucharek, kawałek ciasta, tarta,
-// ciasteczka, garnek, deska, papilotki, stos placków; od Z3 — patelnia, naleśniki, pierogi, babeczki) + kolor zawartości + dodatki (kropki, listki, plasterki, kostki,
-// paski, kleks śmietany, gwiazdki, poświata) + para nad gorącym. Każde danie ma inny zestaw (test i atlas pilnują, żeby
-// dwa dania nie wyglądały tak samo). Styl naklejek Farmy: kontur #3b2f4a, pastelowe kolory, biały błysk.
+// ciasteczka, garnek, deska, papilotki, stos placków; od Z3 — patelnia, naleśniki, pierogi, babeczki) + kolor
+// zawartości + dodatki (kropki, listki, plasterki, kostki, paski, kleks śmietany, gwiazdki, poświata) + para nad
+// gorącym. Każde danie ma inny zestaw (test i atlas pilnują, żeby dwa dania nie wyglądały tak samo; od L6 także pięć
+// leśnych przysmaków z runa). Styl naklejek Farmy: kontur #3b2f4a, pastelowe kolory, biały błysk.
 //
 // Jak w render/art/items.js — rysowanie w KWADRACIE JEDNOSTKOWYM (0, 0)–(1, 1).
 import { INK, LINE, ell, leaf, poly, roundRect, shade, shadow, shine, stalk, star, stroke } from "./kit.js";
@@ -1370,6 +1371,105 @@ export const DISH_LOOKS = Object.freeze({
         r: 0.02,
       },
       { kind: "leaf", color: "#7cc96a", at: [[-0.1, 0.4]], r: 0.02 },
+    ],
+  },
+  // ---------- Leśne przysmaki (Las za farmą, L6) ----------
+  // Jagodzianki: trzy złote bułeczki z granatowymi jagodami i białą kruszonką na niebieskim talerzyku.
+  jagodzianki: {
+    vessel: "cookies",
+    fill: "#f0c27a",
+    plate: "#cfe3ff",
+    food: [
+      {
+        kind: "dots",
+        color: "#4b4fa8",
+        at: [
+          [-0.55, 0.55],
+          [0.55, 0.55],
+          [0, -0.2],
+          [0.2, -0.1],
+        ],
+        r: 0.02,
+      },
+      {
+        kind: "dots",
+        color: "#ffffff",
+        at: [
+          [-0.4, 0.4],
+          [0.4, 0.4],
+          [-0.15, -0.3],
+        ],
+        r: 0.01,
+      },
+    ],
+  },
+  // Pesto z czosnku niedźwiedziego: słoik zielonego pesto z zieloną przykrywką, listkiem czosnku i orzeszkiem.
+  pestoZCzosnku: {
+    vessel: "jar",
+    fill: "#7cc96a",
+    lid: "#3fae6a",
+    lidDots: "#ffffff",
+    food: [
+      { kind: "leaf", color: "#2f8f52", at: [[-0.2, 0]], r: 0.028, angle: 0.6 },
+      { kind: "dots", color: "#b8743a", at: [[0.5, 0.2]], r: 0.022 },
+    ],
+  },
+  // Herbatka z dzikiej róży: kremowy kubek z czerwono-pomarańczową herbatką, owocami róży i listkiem; paruje.
+  herbatkaZDzikiejRozy: {
+    vessel: "mug",
+    fill: "#ef7a5a",
+    mug: "#fff1d6",
+    hot: true,
+    food: [
+      {
+        kind: "dots",
+        color: "#d8343f",
+        at: [
+          [-0.35, 0],
+          [0.3, 0.1],
+        ],
+        r: 0.024,
+      },
+      { kind: "leaf", color: "#3fae6a", at: [[0, -0.2]], r: 0.018, angle: 0.9 },
+    ],
+  },
+  // Konfitura z poziomek: słoik jasnoczerwonej konfitury z zieloną przykrywką w białe kropki i drobnymi poziomkami.
+  konfituraZPoziomek: {
+    vessel: "jar",
+    fill: "#ff5a6e",
+    lid: "#9bd36a",
+    lidDots: "#ffffff",
+    food: [
+      {
+        kind: "dots",
+        color: "#e8465a",
+        at: [
+          [-0.5, -0.2],
+          [0.5, -0.2],
+          [0, 0.4],
+        ],
+        r: 0.028,
+      },
+      { kind: "stars", color: "#ffffff", at: [[0, -0.5]], r: 0.03 },
+    ],
+  },
+  // Ciasteczka orzechowe: trzy brązowe ciasteczka z orzechami laskowymi i listkiem leszczyny na zielonym talerzyku.
+  ciasteczkaOrzechowe: {
+    vessel: "cookies",
+    fill: "#d9a066",
+    plate: "#c8e6a0",
+    food: [
+      {
+        kind: "dots",
+        color: "#8a5a35",
+        at: [
+          [-0.5, 0.6],
+          [0.55, 0.6],
+          [0, -0.2],
+        ],
+        r: 0.024,
+      },
+      { kind: "leaf", color: "#3fae6a", at: [[0.6, -0.5]], r: 0.022, angle: -0.6 },
     ],
   },
 });

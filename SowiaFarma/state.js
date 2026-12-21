@@ -14,7 +14,7 @@ import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
-import { emptyForest, normalizeForest, restoreAlbumLamp } from "./sim/forest.js";
+import { emptyForest, forestSummary, normalizeForest, restoreAlbumLamp } from "./sim/forest.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -336,6 +336,7 @@ export function summaryOf(state) {
   const calendar = calendarOf(state.day);
   const mine = state.adventure?.mine || null;
   const friends = friendsSummary(state);
+  const forest = forestSummary(state);
   const homePlants = strings(
     tilesOf(state.areas.dom)
       .map((slot) => slot.plant)
@@ -384,6 +385,12 @@ export function summaryOf(state) {
     washed: count(state.stats.washed),
     washBest: count(state.pralnia?.best),
     goldBaskets: count(state.pralnia?.gold),
+    // Las za farmą (L6): zebrane runo, przegonione chochliki, znalezione trufle i ćmy w Albumie ciem (Rekordy, Sowia
+    // Akademia — zadanie „Zbierz 8 rzeczy w Lesie”, Leśna zbieraczka, Cisza w Lesie, Album ciem).
+    foraged: forest.foraged,
+    imps: forest.imps,
+    truffles: forest.truffles,
+    album: forest.moths,
   };
 }
 

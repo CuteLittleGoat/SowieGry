@@ -212,6 +212,15 @@ export const TASK_POOL = Object.freeze([
     target: 3,
     label: "Pogłaszcz 3 roślinki w Zagrodzie Sowiej Farmy",
   },
+  // Las za farmą Sowiej Farmy (L6, Analiza 13 rozdz. 10): zebrane rzeczy z runa — przyrost od rana (stan farmy).
+  {
+    id: "farma-forage",
+    game: "farma",
+    metric: "farmaForaged",
+    type: "delta",
+    target: 8,
+    label: "Zbierz 8 rzeczy w Lesie za farmą",
+  },
   {
     id: "any-leaves",
     game: "any",
@@ -560,6 +569,36 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 150,
     feathers: 15,
   },
+  // Las za farmą Sowiej Farmy (L6): zebrane runo (`farmaForaged`), przegonione chochliki Pracu Pracu (`farmaImps`)
+  // i ćmy w Albumie ciem (`farmaAlbum`, 12 — SowiaFarma/data/forest.js, MOTH_IDS; test farma-las-akademia pilnuje tej
+  // liczby) — stan farmy. Ikonki rysowane (koszyk z runem, śpiący chochlik pod choinką, album z ćmą).
+  {
+    id: "lesna-zbieraczka",
+    icon: ACHIEVEMENT_ICONS["lesna-zbieraczka"],
+    label: "Leśna zbieraczka",
+    text: "Zbierz 300 rzeczy z runa w Lesie za farmą Sowiej Farmy.",
+    goals: [["farmaForaged", 300]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "cisza-w-lesie",
+    icon: ACHIEVEMENT_ICONS["cisza-w-lesie"],
+    label: "Cisza w Lesie",
+    text: "Przegoń 100 chochlików Pracu Pracu z Lasu za farmą Sowiej Farmy.",
+    goals: [["farmaImps", 100]],
+    xp: 120,
+    feathers: 12,
+  },
+  {
+    id: "album-ciem",
+    icon: ACHIEVEMENT_ICONS["album-ciem"],
+    label: "Album ciem",
+    text: "Zbierz w Albumie ciem wszystkie 12 ciem z Lasu za farmą Sowiej Farmy.",
+    goals: [["farmaAlbum", 12]],
+    xp: 150,
+    feathers: 15,
+  },
   {
     id: "prymuska",
     icon: "🎓",
@@ -797,6 +836,11 @@ export function academyCalls(type, detail = {}) {
       push(game, "farmaBells", detail.bells);
       // Sowie Drzewko (P8): listki w drzewku (wydane na pąki; najwyższy stan — przesadzenie go nie zmniejsza).
       push(game, "farmaTree", detail.tree);
+      // Las za farmą (L6): stan farmy (najwyższy — runo i chochliki sprzed L6 też się liczą): zebrane runo (zadanie
+      // dnia „delta” liczy przyrost od rana), przegonione chochliki i ćmy w Albumie ciem.
+      push(game, "farmaForaged", detail.foraged);
+      push(game, "farmaImps", detail.imps);
+      push(game, "farmaAlbum", detail.album);
     }
   } else if (type === EVENTS.VISIT && game) {
     push(game, `${game}Visits`, 1, "add");

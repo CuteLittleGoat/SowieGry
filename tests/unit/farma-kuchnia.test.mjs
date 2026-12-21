@@ -63,9 +63,10 @@ function kitchenFarm(recipes = RECIPE_IDS, seed = "f-kuchnia") {
   return state;
 }
 
-test("KU1 katalog: 28 przepisów (+ 13 z Zagrody od Z3), składniki istnieją, cena dania ≈ 1,3 × składników, źródła i grupy poprawne", () => {
-  assert.equal(RECIPES.length, 41);
-  assert.equal(RECIPES.filter((entry) => !entry.zagroda).length, 28);
+test("KU1 katalog: 28 przepisów (+ 13 z Zagrody od Z3, + 5 leśnych od L6), składniki istnieją, cena dania ≈ 1,3 × składników, źródła i grupy poprawne", () => {
+  assert.equal(RECIPES.length, 46);
+  assert.equal(RECIPES.filter((entry) => !entry.zagroda && !entry.las).length, 28);
+  assert.equal(RECIPES.filter((entry) => entry.las).length, 5);
   assert.equal(new Set(RECIPE_IDS).size, RECIPES.length);
   assert.deepEqual(START_RECIPES, ["zupaJarzynowa", "salatkaWiosenna"]);
   const shops = new Set();
@@ -103,6 +104,10 @@ test("KU1 katalog: 28 przepisów (+ 13 z Zagrody od Z3), składniki istnieją, c
       // Z3: rodzinne przepisy kózek (za 4 kwiatki).
       assert.equal(entry.from.flowers, 4, entry.id);
       assert.equal(entry.zagroda, true, entry.id);
+    } else if (entry.from.letter) {
+      // L6: leśne przepisy z listów Wujka po odzyskaniu polany Lasu.
+      assert.equal(entry.from.letter, `list-las-${entry.from.glade}`, entry.id);
+      assert.equal(entry.las, true, entry.id);
     } else assert.equal(entry.from.start, true, entry.id);
   }
   assert.deepEqual([...shops].sort(), ["gniazdko", "kozy", "kuznia", "kwiaciarnia", "stolarnia", "targ"]);

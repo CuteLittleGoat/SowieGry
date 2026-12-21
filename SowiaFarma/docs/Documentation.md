@@ -200,9 +200,9 @@ scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
 shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
-tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma|farma-las-cmy.test.mjs
+tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma|farma-las-cmy|farma-las-przepisy|farma-las-akademia|farma-las-symulator.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js,
-tests/e2e/telefon/farma-las.spec.js (Las za farmą, L2–L5)
+tests/e2e/telefon/farma-las.spec.js (Las za farmą, L2–L6)
 ```
 
 ## 3. Strona (`index.html`)
@@ -9791,6 +9791,214 @@ options)`: kwadrat w środku okienka, ćma w (0,5; 0,55), `size` 0,92, bez ruchu
   ozdób z Lasu (z `hint` ozdoby).
 - Dział ikon (`farma-ikony.js`): ikonka Poranka `cma` (`mothIcon`) — 11626.
 
+## 9zzn. Las w reszcie gry — leśne przysmaki i prezenty (etap L6a, Analiza 13, rozdz. 3.7, 2026-12-21)
+
+Pierwsza część etapu L6: pięć leśnych przepisów w Kuchni (dania z runa) i nowe ulubione prezenty z Lasu. Las
+w Akademii, Rekordach, „Jak grać?” i na mapie — rozdz. 9zzo (L6b); gracz-symulator z Lasem — rozdz. 9zzp (L6c).
+
+### 9zzn.1. Przepisy (`data/recipes.js`)
+
+- Nowe źródło przepisu `from: { letter, glade }` — list Wujka `letter` (`list-las-<glade>`, data/letters.js) rano po
+  odzyskaniu polany `glade`; skrót `forestLetter(glade)`. Nowa opcja `las` (pole `las` w zamrożonym przepisie, skróty
+  `las = { las: true }` i `lasOven = { las: true, oven: true }`) — przepis z runa, w sklepie dopiero z otwartym Lasem.
+- `RECIPE_GROUPS.las = "Leśne przysmaki"` — nowa, ostatnia grupa w kuchni i w Książce kucharskiej.
+- Pięć przepisów na końcu `RECIPES` (katalog: 46 przepisów; cena dania ≈ 1,3 × składników jak w KU1 — runo jest tanie):
+
+  | `id`                   | Nazwa                          | Składniki                                            | Skąd                       | Cena | Bonus    | Piec |
+  | ---------------------- | ------------------------------ | ---------------------------------------------------- | -------------------------- | ---: | -------- | ---- |
+  | `jagodzianki`          | Jagodzianki                    | `las:jagody` 3, `kuchnia:maka` 1, `kuchnia:cukier` 1 | list po `zagajnik`         |   35 | `speed`  | tak  |
+  | `pestoZCzosnku`        | Pesto z czosnku niedźwiedziego | `las:czosnek` 3, `las:orzechy` 1                     | list po `zakatek`          |   20 | `damage` | nie  |
+  | `herbatkaZDzikiejRozy` | Herbatka z dzikiej róży        | `las:roza` 3, `miod` 1                               | list po `polanka`          |   65 | `regen`  | nie  |
+  | `konfituraZPoziomek`   | Konfitura z poziomek           | `las:poziomki` 3, `kuchnia:cukier` 1                 | `flora(300)` — Kwiaciarnia |   30 | `hp`     | nie  |
+  | `ciasteczkaOrzechowe`  | Ciasteczka orzechowe           | `las:orzechy` 3, `kuchnia:maka` 1, `miod` 1          | `kozy(400)` — Kozi Sklepik |   75 | `chest`  | tak  |
+
+- `FOREST_LETTER_RECIPES` (eksport) — `[{ id, letter, glade }]` przepisów z listów, w kolejności katalogu.
+- Bez kramu gościa (Analiza 13 wymieniała kram): zasada KU1 „każdy gość ma jeden rzadki przepis” zostaje
+  (`kramRecipeOffer` bierze jeden przepis gościa); zamiast kramu — sklep Klementyny.
+
+### 9zzn.2. Listy (`data/letters.js`, `sim/day.js`)
+
+- `forestRecipeLetter(glade, recipe, title, text)` — zamrożony list `list-las-<glade>`, `day: 3`, `recipe`, pusty
+  `gift`, `when(state)`: Kuchnia w domu (`levels.dom >= KITCHEN_DOM_LEVEL`), `state.las.open` i polana w
+  `state.las.glades` (dane nie importują sim/forest.js — warunek jak `gladeOpen`). Trzy listy w `LETTERS` tuż za
+  `list-las` (przed `list-4`; `list-pralnia` zostaje ostatni — test PR3): `list-las-zagajnik` „Jagodzianki
+  z zagajnika”, `list-las-zakatek` „Pesto, które odstrasza chochliki”, `list-las-polanka` „Herbatka na urlop”
+  (podpis „Ściskam płetwą — Wujek Roman”).
+- Rano w pętli listów `sim/day.js`: `if (letter.recipe) learnRecipe(state, letter.recipe)` (po `openForest`).
+  Listy przychodzą „z zaległością” (polana odzyskana przed Kuchnią albo przed aktualizacją — rano, gdy warunek
+  spełniony), w Trybie Przytulnym też (polany otwierają się same). Każdy list raz (`state.tutorial.letters`).
+
+### 9zzn.3. Kuchnia i sklepy (`sim/kitchen.js`, `ui/kitchen.js`, `ui/sheets.js`)
+
+- `recipeOffered(state, entry)` — `(!entry.zagroda || penBuilt(state)) && (!entry.las || Boolean(state.las?.open))`:
+  Konfitura z poziomek u Flory i Ciasteczka orzechowe u Klementyny dopiero z otwartym Lasem.
+- `recipeSource(entry, state)` — dopisek „ · gdy otworzy się Las za farmą” dla przepisu `las`, gdy Las zamknięty
+  (`state` podany; pierwszeństwo ma dopisek Zagrody); źródło z listu — „List od Wujka Romana po odzyskaniu polany
+  „<nazwa polany>” w Lesie” (`gladeById` z data/forest.js).
+- Karta „Poranek” — list z `recipe`: linijka `p.farma-gift` „W kopercie: przepis — <nazwa> (w Książce kucharskiej)”
+  (przed prezentami z `gift`).
+- Bot symulatora (`sim/bot.js`, `learnRecipes`) kupuje tylko przepisy z samych plonów, mąki i cukru — leśnych nie.
+
+### 9zzn.4. Rysunki dań (`render/art/dishes.js`)
+
+`DISH_LOOKS` na końcu (każde danie inne — test KU2):
+
+- `jagodzianki` — `cookies`, `fill #f0c27a`, talerzyk `#cfe3ff`, granatowe jagody `#4b4fa8` (kropki 0,02) i biała
+  kruszonka (kropki 0,01).
+- `pestoZCzosnku` — `jar`, `fill #7cc96a`, przykrywka `#3fae6a` w białe kropki, listek `#2f8f52` i orzeszek
+  `#b8743a`.
+- `herbatkaZDzikiejRozy` — `mug`, `fill #ef7a5a`, kubek `#fff1d6`, para, owoce róży `#d8343f` i listek `#3fae6a`.
+- `konfituraZPoziomek` — `jar`, `fill #ff5a6e`, przykrywka `#9bd36a` w białe kropki, trzy poziomki `#e8465a`
+  i biała gwiazdka.
+- `ciasteczkaOrzechowe` — `cookies`, `fill #d9a066`, talerzyk `#c8e6a0`, orzechy `#8a5a35` (kropki 0,024) i listek
+  leszczyny `#3fae6a`.
+
+### 9zzn.5. Prezenty (`data/friends.js`)
+
+Na końcu list `loved` (kolejność starych wpisów i notes upodobań bez zmian): Pola — `las:maliny`, Bartek —
+`las:orzechy`, Flora — `las:jemiola`, Ola — `danie:herbatkaZDzikiejRozy`. Prośby przyjaciół nie sięgają po runo
+(`requestOptions` bierze tylko plony z tablicy zamówień, rudy, kryształy i ulubione danie ze znanego przepisu).
+
+### 9zzn.6. Testy
+
+- `tests/unit/farma-las-przepisy.test.mjs` (nowy, 6 testów): katalog leśnych przysmaków i listów; list z przepisem
+  dopiero z Kuchnią, z zaległością, raz, cały Las — trzy listy naraz; Tryb Przytulny; oferta Flory i Klementyny
+  dopiero z otwartym Lasem i źródło w Książce; gotowanie Pesto z runa; nowe ulubione prezenty.
+- `farma-kuchnia` — katalog 46 przepisów (28 + 13 z Zagrody + 5 leśnych), źródło `letter`; `farma-kuchnia-sprzet` —
+  oferta sklepów bez leśnych przy zamkniętym Lesie; e2e `farma-kuchnia.spec.js` — Książka kucharska liczy 46 przepisów.
+- `tests/e2e/telefon/farma-las.spec.js` — nowy test „Las L6…” (× 5 telefonów): dzień 4., odzyskany zagajnik, Kuchnia
+  → rano list „Jagodzianki z zagajnika” z linijką przepisu (bez listu po zakątku), kuchenka → karta Jagodzianek,
+  Książka kucharska — grupa „Leśne przysmaki”, Jagodzianki znane, Pesto ze źródłem z listu; „Wróć do kuchni”,
+  „Zamknij”; zapis w emulatorze.
+
+## 9zzo. Las w Sowim Świecie — Akademia, Rekordy, „Jak grać?” i mapa (etap L6b, Analiza 13, rozdz. 10, 2026-12-21)
+
+Druga część etapu L6: Las za farmą liczy się w Sowiej Akademii (zadanie dnia i trzy osiągnięcia z rysowanymi
+ikonkami), w Rekordach Farmy (zakładka „Sowa”), ma 15. kartę „Jak grać?” i szóste miejsce na mapie.
+
+### 9zzo.1. Podsumowanie i zgłoszenie postępu (`state.js`, `main.js`)
+
+- `state.js` (import `forestSummary` z `sim/forest.js` — rozdz. 9zzk), **`summaryOf`** —
+  `const forest = forestSummary(state)` i cztery nowe pola: `foraged` (`forest.foraged` — zebrane rzeczy z runa),
+  `imps` (`forest.imps` — przegonione chochliki), `truffles` (`forest.truffles` — znalezione trufle) i `album`
+  (`forest.moths` — różne ćmy w Albumie ciem, tylko znane `MOTH_IDS`). Zapis bez `las` — zera (`loadState` i tak
+  dopisuje pusty Las).
+- `main.js` **`reportProgress`** — w zdarzeniu `IDLE` pola `foraged`, `imps` i `album` z `summaryOf` (stan farmy, jak
+  kopalnia od K9: runo i chochliki sprzed L6 też się liczą; `counters` bez zmian — Las nie ma przyrostów `gains`).
+- `main.js` **`go(place)`** (mapa): `place === "las"` → `enterScene("las")` — Sówka staje w Lesie przy furtce
+  (`FOREST_SCENE.entry`); przed listem Wujka `enterScene` pokazuje tylko komunikat `FOREST_SOON` i Sówka zostaje
+  w obecnej scenie.
+
+### 9zzo.2. Sowia Akademia (`shared/meta/academy.js`, `shared/meta/achievement-icons.js`)
+
+- Zadanie dnia (po `farma-pet`): `{ id: "farma-forage", game: "farma", metric: "farmaForaged", type: "delta",
+target: 8, label: "Zbierz 8 rzeczy w Lesie za farmą" }` — przyrost metryki od rana.
+- `academyCalls` Farmy (po `farmaTree`): `push("farma", "farmaForaged", detail.foraged)`, `farmaImps` (`detail.imps`)
+  i `farmaAlbum` (`detail.album`) — tryb `max`, tylko gdy pole jest liczbą (stare zdarzenia bez Lasu nic nie dodają).
+- Osiągnięcia (po `babelkowa-mistrzyni`, przed `prymuska`):
+
+  | `id`               | Nazwa            | Opis                                                                  | Cel                | XP  | Piórka |
+  | ------------------ | ---------------- | --------------------------------------------------------------------- | ------------------ | --- | ------ |
+  | `lesna-zbieraczka` | Leśna zbieraczka | Zbierz 300 rzeczy z runa w Lesie za farmą Sowiej Farmy.               | `farmaForaged` 300 | 120 | 12     |
+  | `cisza-w-lesie`    | Cisza w Lesie    | Przegoń 100 chochlików Pracu Pracu z Lasu za farmą Sowiej Farmy.      | `farmaImps` 100    | 120 | 12     |
+  | `album-ciem`       | Album ciem       | Zbierz w Albumie ciem wszystkie 12 ciem z Lasu za farmą Sowiej Farmy. | `farmaAlbum` 12    | 150 | 15     |
+
+- Ikonki (`ACHIEVEMENT_ICONS`, siatka 32 × 32, kontur `#3b2f4a`, biały błysk; opis rysunków — główne
+  `docs/Documentation.md`): koszyk wiklinowy z runem, śpiący chochlik-koperta pod choinką, otwarty album z ćmą.
+  Pomocnicza funkcja `moth(x, y, wing, under, body, line)` rysuje ćmę albumu (współrzędne zaokrąglone `toFixed(2)`).
+
+### 9zzo.3. Rekordy, „Jak grać?” i mapa
+
+- `shared/menu/owl-tab.js` `IDLE_SUMMARY.farma` (na końcu): `["foraged", "Zebrane runo w Lesie"]`, `["imps",
+"Przegonione chochliki"]`, `["album", "Ćmy w Albumie ciem"]`, `["truffles", "Znalezione trufle"]`.
+- `shared/meta/guides-data.js` — 15. karta `GUIDES.farma`: `{ id: "las", title: "Las za farmą", sprite:
+"pracu-telefon", gesture: "tap" }`, tekst: „Trzeciego dnia Wujek Roman napisze list o Lesie — od tej chwili brama
+  w płocie prowadzi między drzewa, a wejście do kopalni stoi na pierwszej polanie. W Lesie zalęgły się chochliki
+  Pracu Pracu: stuknij chochlika, a Sówka przegoni go gromkim „Hu-hu! Jestem na urlopie!”. Przegoń strażników przy
+  stosie zaległych maili i stuknij stos 3 razy — mgiełka zniknie, a polana będzie Twoja na zawsze. Co rano na
+  odzyskanych polanach leży runo (każda pora roku ma inne) — stuknij je albo przeciągnij palcem po ściółce. Żołędzie
+  w korytku zatrzymają dziki na noc, a latarenka na gałęzi Ćmiej polanki zwabi ćmy do Albumu ciem. Z runa ugotujesz
+  leśne przysmaki z listów Wujka.”; wskazówka „W Trybie Przytulnym w Lesie nie ma chochlików — polany otwierają się
+  same, jedna co rano.”.
+- `ui/svg-icons.js` `MAP_ICONS.las = forestIcon` (ten sam świerczek z grzybkiem co linijka Lasu na karcie „Poranek”).
+- `ui/sheets.js` `map()` — szóste miejsce (po Pralni): `["las", "Las za farmą", forestOpen(state) ? "Runo, chochliki
+Pracu Pracu i Album ciem." : "Za bramą w płocie — Wujek Roman napisze, kiedy można tam wejść."]`, przycisk
+  `data-place="las"` z ikonką.
+
+### 9zzo.4. Testy
+
+- `tests/unit/farma-las-akademia.test.mjs` (nowy, 4 testy): `summaryOf` (pola Lasu, nieznana ćma się nie liczy,
+  zapis bez `las` — zera); zadanie `farma-forage`, `academyCalls` (`max`, stare zdarzenia bez Lasu), metryka nie
+  maleje; trzy osiągnięcia (cele, nazwy, XP i piórka, ikonki SVG z konturem i błyskiem, bez emoji i długich ułamków,
+  zdobycie przy progu); Rekordy, 15. karta (słowa, wskazówka, bez emoji i niespodzianek), `MAP_ICONS.las`, `map()`
+  i `go("las")`.
+- Zmienione liczby: 15 kart Farmy (`farma-kuchnia-swiat`, `farma-pralnia-swiat`, `farma-rosliny-swiat`,
+  `farma-zagroda`, `farma-akademia`, `meta` — do 15 kart, e2e `farma-kuchnia.spec.js`), 37 osiągnięć
+  (`farma-rosliny-swiat`), 6 miejsc na mapie (`farma-ikonki`), `academy.test` — zdarzenie Farmy z `foraged`, `imps`,
+  `album`; e2e `menu.spec.js` — 25 animacji gestów (12 w Farmie) i karta „Las za farmą”.
+- `tests/e2e/telefon/farma-las.spec.js` — nowy test „Las L6b…” (× 5 telefonów): mapa 1. dnia — „Las za farmą”
+  z ikonką i opisem, stuknięcie → komunikat „Za bramą jest Las…”, Sówka na farmie; po otwarciu Lasu — opis „Runo,
+  chochliki Pracu Pracu i Album ciem.”, stuknięcie → scena `las`, Sówka na (5, 24).
+
+## 9zzp. Gracz-symulator z Lasem za farmą (etap L6c, Analiza 13, rozdz. 6, 2026-12-21)
+
+Trzecia część etapu L6: tryb `las` symulatora ekonomii sprawdza, ile daje Las za farmą (cel z Analizy 13: ok. 5–8%
+dziennego zarobku farmy, trufle najwyżej połowę).
+
+### 9zzp.1. Symulator (`sim/bot.js`)
+
+- Importy: `BOAR_FEED`, `FORAGE`, `GLADES` z `data/forest.js`; `feedBoars`, `forestOpen`, `hangLantern`, `hitPile`,
+  `pickSpot`, `pickTruffle`, `pileGuards`, `searchBush`, `shooImp` z `sim/forest.js`.
+- `FORAGE_KEYS` — zbiór kluczy runa ze wszystkich pór roku (`FORAGE`).
+- **`doForest(state)`** (gdy `forestOpen`): przegania chochliki po kolei (`shooImp` pierwszego z `las.imps`, najwyżej
+  40 razy), huka w stos maili, gdy nikt go nie pilnuje (`hitPile`, najwyżej 5 razy — polana wraca po 3), zbiera każde
+  miejsce z runem (`pickSpot`; przy pełnym plecaku po kolei `sellForest`, `sellExtra(state, true)` i `storeSeeds`, za
+  każdym razem nowa próba; zebrane → `journal.foraged`), `storeAcorns`, `feedBoars`, zbiera trufle (`pickTruffle`)
+  i od razu sprzedaje każdą na targu (`sell(state, "trufla", 1, "targ")` → `journal.forest`, `journal.truffles`,
+  `journal.truffleCount`; trufle po przepędzeniu dzików na farmie nie liczą się do Lasu), `hangLantern`, przy
+  zabłąkanej kózce dzisiaj sprawdza krzaki polany po kolei (`searchBush`, do znalezienia), na końcu `sellForest`.
+- `storeAcorns(state)` — żołędzie z plecaka do skrzyni (gdy się mieszczą) — zapas na karmienie dzików.
+- `sellForest(state)` — sprzedaż u Flory (`kwiaciarnia`) każdego klucza z `FORAGE_KEYS` poza żołędziami
+  (`BOAR_FEED.key`); zarobek → `journal.forest`.
+- `playDay(…, { forest })` — gotuje jak z kuchnią (`cooking` obejmuje `forest`), `doForest` po zamówieniach i pralni,
+  przed sprzedażą nadmiaru. `simulate(…, { forest })` — dziennik dnia z polami `forest` (runo i trufle), `truffles`,
+  `truffleCount`, `foraged` i `moths` (Dziupaki za nowe ćmy ze zdarzenia `moths` rannej karty — `event.money`).
+
+### 9zzp.2. Skrypt (`scripts/farma-symulacja.mjs`)
+
+- `node scripts/farma-symulacja.mjs <dni> <farmy> las` — każda farma gra z Lasem i drugi raz z samą kuchnią; wiersz
+  farmy: runo (sztuki i sprzedaż), trufle (sztuki i Dziupaki), ćmy, polany, przegonione chochliki, Dziupaki z Lasem i z
+  samą kuchnią; tabela okresów po 56 dni: zarobek farmy na dzień (z samą kuchnią), przychód z Lasu na dzień (runo,
+  trufle, ćmy), udział Lasu (jedno miejsce po przecinku), runo na dzień i udział trufli w przychodzie z Lasu.
+
+### 9zzp.3. Wynik i ceny „przed / po” (2026-12-21, 224 dni, 8 farm)
+
+| Okres       | Farma (zarobek na dzień) | Las (przychód na dzień) | Udział Lasu | Runo na dzień | Udział trufli |
+| ----------- | ------------------------ | ----------------------- | ----------- | ------------- | ------------- |
+| dni 1–56    | 561–856                  | 46–49                   | 5,4–8,6%    | 7,7–8,2       | 0%            |
+| dni 57–112  | 1815–2747                | 52–67                   | 2,2–3,3%    | 7,1–8,3       | 38–54%        |
+| dni 113–168 | 3010–3963                | 42–47                   | 1,1–1,5%    | 7,7–8,7       | 0%            |
+| dni 169–224 | 3693–4243                | 52–67                   | 1,3–1,7%    | 8,1–8,6       | 34–47%        |
+
+- Cały Las wraca w ok. tydzień, runa jest ok. 8 dziennie, trufli 10–14 w 224 dni (trufle tylko po karmieniu, a żołędzie
+  rosną jesienią — w roku ok. ¼ przychodu z Lasu), Album ciem pełny w drugim roku (240 Dziupaków za 12 ciem).
+- Cel 5–8% jest spełniony średnio w pierwszych 8 tygodniach; potem farma zarabia 3–5 razy więcej, a Las zostaje
+  drobnym dodatkiem (1–3%) — zgodnie z zasadą „Las ma dawać mało”. Dokładniej: w 1.–2. tygodniu farma zarabia jeszcze
+  30–200 Dziupaków dziennie, więc ok. 45 z Lasu to 22–147% jej zarobku, w 3.–4. tygodniu 10–16%, w 5.–8. — 3–5%.
+  Dzięki temu pierwsze ulepszenia przychodzą wcześniej — mediana 8 farm z Lasem (bez Lasu): konewka 16. dzień (20.),
+  telewizor 16. (20.), płot 18. (22.), pole 6 × 4 19. (26.), pełne pole 82. (85.) — bliżej celów z rozdz. 13.7.
+- **Ceny „przed / po”: bez zmian** — runo 3–9 Dziupaków u Flory (tabela `MINE_ITEMS`, rozdz. 9zzl), trufla 250 na targu,
+  ćma 20 Dziupaków (`LANTERN.reward`), karmienie dzików `BOAR_FEED` (3 żołędzie, szansa 1/3, najpóźniej co 4.).
+  Wyższe ceny dałyby ponad 15% zarobku na początku gry (Las stałby się obowiązkiem), a później i tak mało.
+
+### 9zzp.4. Testy
+
+- `tests/unit/farma-las-symulator.test.mjs` (nowy, 1 test, ok. 1 s): 112 dni `f-sym02` z Lasem i z samą kuchnią —
+  brak „pułapki”, Dziupaki ≥ 0, dwa pierwsze dni jak bez Lasu, cały Las (`GLADE_IDS`) najpóźniej 20. dnia, ponad 50
+  chochlików, runo w dzienniku = `las.stats.foraged`, od 21. dnia co najmniej 6 rzeczy dziennie, udział Lasu w dniach
+  1–56 między 4% a 10%, co najmniej 3 trufle i najwyżej połowa przychodu z Lasu, trufle w dzienniku =
+  `las.stats.truffles`, co najmniej 100 Dziupaków za ćmy, latarenka zawieszona ostatniego dnia.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
@@ -9873,11 +10081,17 @@ options)`: kwadrat w środku okienka, ćma w (0,5; 0,55), `size` 0,92, bez ruchu
 
 - `farma-las-za-farma` (L1, Analiza 13) — Las za farmą: polany, runo, chochliki i stos maili, Tryb Przytulny, dziki
   i trufle, latarenka i album ciem, zabłąkana kózka, stary zapis bez `las` (rozdz. 9zzk.10).
-- e2e `farma-las.spec.js` (L2–L5) — list Wujka i brama do Lasu, chochliki, stos maili, runo, kopalnia na polanie,
+- e2e `farma-las.spec.js` (L2–L6) — list Wujka i brama do Lasu, chochliki, stos maili, runo, kopalnia na polanie,
   korytko i trufla, zabłąkana kózka, Tryb Przytulny (rozdz. 9zzl.9), latarenka, ćmy na karcie „Poranek” i Album ciem
-  (rozdz. 9zzm.8).
+  (rozdz. 9zzm.8), list z leśnym przepisem i Książka kucharska (rozdz. 9zzn.6), Las na mapie (rozdz. 9zzo.4).
 - `farma-las-cmy` (L5) — gałąź na latarenkę, Lampka z ćmami za cały album (stoi / tylko do posiadanych), przywracanie
   lampki przy wczytaniu, linijka Poranka i podpowiedź (rozdz. 9zzm.8).
+- `farma-las-przepisy` (L6a) — leśne przysmaki: listy Wujka z przepisami, oferta sklepów z otwartym Lasem, źródło
+  w Książce, gotowanie z runa, nowe ulubione prezenty (rozdz. 9zzn.6).
+- `farma-las-akademia` (L6b) — Las w Sowim Świecie: podsumowanie, zadanie dnia i osiągnięcia Akademii z ikonkami,
+  Rekordy, 15. karta „Jak grać?”, Las na mapie (rozdz. 9zzo.4).
+- `farma-las-symulator` (L6c) — gracz-symulator z Lasem: polany, runo, trufle, ćmy i udział Lasu w zarobku farmy
+  (rozdz. 9zzp.4).
 - `farma-kuchnia` (KU1, etap 4) — katalog przepisów i bonusów, gotowanie, jakość dań, sprzedaż, prezenty, przepisy
   w sklepach i na kramach, Zeszyt, zapis `kitchen` (rozdz. 9zs.6).
 - `farma-kuchnia-sprzet` (KU3) — piekarnik, miedziane garnki, przepisy w sklepach, ikony sprzętu (rozdz. 9zu.6).

@@ -1,5 +1,5 @@
 // Sowia Farma — strojenie ekonomii graczem-symulatorem (Analiza 8, rozdz. 14). Uruchamiane ręcznie, nie w CI:
-//   node scripts/farma-symulacja.mjs [dni = 120] [liczba farm = 8] [kuchnia | zagroda | pralnia]
+//   node scripts/farma-symulacja.mjs [dni = 120] [liczba farm = 8] [kuchnia | zagroda | pralnia | las]
 // Dla każdej farmy (inne ziarno — inna pogoda i ceny) symulator (SowiaFarma/sim/bot.js) gra „rozsądnie” dzień po dniu.
 // Wynik: dzień każdego kamienia milowego (lepsza konewka, naprawa szklarni, telewizor, płot, pole 6 × 4, pełne pole
 // 10 × 8), mediana z farm, Dziupaki na końcu, liczba gatunków i dni z prezentem „bez pułapki” (powinno być 0).
@@ -16,6 +16,11 @@
 // Tryb `pralnia` (etap 4, PR7 — Analiza 10 rozdz. 9): symulator gotuje i odnawia Pralnię pod Bąbelkiem zaraz po Kuchni
 // (gdy przyjdzie list Wujka), co dzień wydaje kosze z lady. Tabela okresów: zarobek farmy na dzień (ta sama farma
 // z samą kuchnią), zapłata za kosze na dzień, jej udział (cel z Analizy 10: 15–25% po otwarciu pralni) i kosze na dzień.
+// Tryb `las` (Las za farmą, L6c — Analiza 13 rozdz. 6): symulator gotuje i co dzień chodzi do Lasu (chochliki, stos
+// maili, runo, korytko dzików, trufle, latarenka, zabłąkana kózka), runo sprzedaje Florze, trufle na targu. Tabela
+// okresów: zarobek farmy na dzień (ta sama farma z samą kuchnią), przychód z Lasu na dzień (runo, trufle i Dziupaki
+// za nowe ćmy), jego udział (cel z Analizy 13: ok. 5–8%), udział trufli w przychodzie z Lasu (cel: najwyżej połowa)
+// i zebrane runo na dzień.
 import { simulate } from "../SowiaFarma/sim/bot.js";
 import { defaultState } from "../SowiaFarma/state.js";
 
@@ -23,9 +28,10 @@ const days = Number(process.argv[2] || 120);
 const farms = Number(process.argv[3] || 8);
 const withPen = process.argv[4] === "zagroda";
 const withLaundry = process.argv[4] === "pralnia";
-const withKitchen = process.argv[4] === "kuchnia" || withPen || withLaundry;
+const withForest = process.argv[4] === "las";
+const withKitchen = process.argv[4] === "kuchnia" || withPen || withLaundry || withForest;
 if (process.argv[4] && !withKitchen)
-  throw new Error(`Nieznany tryb: ${process.argv[4]} (są: kuchnia, zagroda, pralnia)`);
+  throw new Error(`Nieznany tryb: ${process.argv[4]} (są: kuchnia, zagroda, pralnia, las)`);
 const PERIOD = 56;
 const periods = [];
 const names = [
@@ -50,7 +56,12 @@ const median = (list) => {
 for (let farm = 1; farm <= farms; farm += 1) {
   const seed = `f-sym${String(farm).padStart(2, "0")}`;
   const started = Date.now();
-  const result = simulate(defaultState(seed), days, { kitchen: withKitchen, pen: withPen, laundry: withLaundry });
+  const result = simulate(defaultState(seed), days, {
+    kitchen: withKitchen,
+    pen: withPen,
+    laundry: withLaundry,
+    forest: withForest,
+  });
   for (const name of names) if (result.milestones[name] !== undefined) found[name].push(result.milestones[name]);
   console.log(
     `${seed}: ${names.map((name) => `${name} ${result.milestones[name] ?? "—"}`).join(", ")} · ` +
@@ -58,6 +69,29 @@ for (let farm = 1; farm <= farms; farm += 1) {
       `prezenty „bez pułapki” ${result.stuckDays} · ${Date.now() - started} ms`,
   );
   if (!withKitchen) continue;
+  if (withForest) {
+    // Ta sama farma z samą kuchnią — zarobek farmy bez Lasu w tych samych okresach.
+    const base = simulate(defaultState(seed), days, { kitchen: true });
+    const total = (key) => sum(result.days.map((entry) => entry.kitchen[key]));
+    console.log(
+      `  las: runo ${total("foraged")} (sprzedaż ${total("forest") - total("truffles")}), trufle ` +
+        `${total("truffleCount")} (${total("truffles")}), ćmy ${total("moths")}, polany ${result.state.las.glades.length}, ` +
+        `przegonione chochliki ${result.state.las.stats.imps}; Dziupaki ${result.state.money}, z samą kuchnią ` +
+        `${base.state.money}`,
+    );
+    for (let start = 0; start < days; start += PERIOD) {
+      const index = start / PERIOD;
+      periods[index] ||= { farm: [], kitchen: [], level: [], truffles: [] };
+      const span = Math.min(PERIOD, days - start);
+      const slice = result.days.slice(start, start + PERIOD);
+      const forest = sum(slice.map((entry) => entry.kitchen.forest + entry.kitchen.moths));
+      periods[index].farm.push(sum(base.days.slice(start, start + PERIOD).map((entry) => entry.earned)) / span);
+      periods[index].kitchen.push(forest / span);
+      periods[index].level.push(sum(slice.map((entry) => entry.kitchen.foraged)) / span);
+      periods[index].truffles.push((100 * sum(slice.map((entry) => entry.kitchen.truffles))) / Math.max(1, forest));
+    }
+    continue;
+  }
   if (withLaundry) {
     // Ta sama farma z samą kuchnią — zarobek farmy bez pralni w tych samych okresach.
     const base = simulate(defaultState(seed), days, { kitchen: true });
@@ -130,17 +164,27 @@ console.log(
 if (withKitchen) {
   const range = (list) => `${Math.round(Math.min(...list))}–${Math.round(Math.max(...list))}`;
   console.log(
-    withLaundry
-      ? "Okres | Farma (zarobek na dzień, z samą kuchnią) | Pralnia (zapłata na dzień) | Udział pralni | Kosze na dzień"
-      : withPen
-        ? "Okres | Farma (zarobek na dzień) | Zagroda (przychód na dzień) | Udział Zagrody | Poziom Zagrody"
-        : "Okres | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni",
+    withForest
+      ? "Okres | Farma (zarobek na dzień, z samą kuchnią) | Las (przychód na dzień) | Udział Lasu | Runo na dzień | " +
+          "Udział trufli w Lesie"
+      : withLaundry
+        ? "Okres | Farma (zarobek na dzień, z samą kuchnią) | Pralnia (zapłata na dzień) | Udział pralni | Kosze na dzień"
+        : withPen
+          ? "Okres | Farma (zarobek na dzień) | Zagroda (przychód na dzień) | Udział Zagrody | Poziom Zagrody"
+          : "Okres | Farma (Dziupaki na dzień, bez kuchni) | Kuchnia (zysk na dzień) | Udział kuchni",
   );
+  // Udział z jednym miejscem po przecinku (Las daje mało — całe procenty za mało mówią).
+  const shares = (list) => `${Math.min(...list).toFixed(1)}–${Math.max(...list).toFixed(1)}`;
   periods.forEach((entry, index) => {
     const share = entry.kitchen.map((value, farm) => (100 * value) / Math.max(1, entry.farm[farm]));
+    const extra = withForest
+      ? ` | ${shares(entry.level)} | ${range(entry.truffles)}%`
+      : withPen || withLaundry
+        ? ` | ${range(entry.level)}`
+        : "";
     console.log(
       `dni ${index * PERIOD + 1}–${Math.min(days, (index + 1) * PERIOD)} | ${range(entry.farm)} | ` +
-        `${range(entry.kitchen)} | ${range(share)}%${withPen || withLaundry ? ` | ${range(entry.level)}` : ""}`,
+        `${range(entry.kitchen)} | ${withForest ? shares(share) : range(share)}%${extra}`,
     );
   });
 }

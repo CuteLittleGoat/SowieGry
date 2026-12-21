@@ -9,7 +9,11 @@
 // Z opcją `laundry` (etap 4, PR7 — Analiza 10 rozdz. 9; zawsze z kuchnią) odnawia Pralnię pod Bąbelkiem, gdy przyjdzie
 // list Wujka (kolejka `LAUNDRY_PRIORITY`), i co dzień przez `LAUNDRY_SECONDS` sekund gry obsługuje kosze z lady:
 // sortuje (co trzeci kosz z jednym błędem), pierze, suszy (suszarka, gdy wolna), prasuje, łapie skarpetkę i wydaje.
+// Z opcją `forest` (Las za farmą, L6c — Analiza 13 rozdz. 11; zawsze z kuchnią) co dzień chodzi do Lasu: przegania
+// chochliki, huka w stos maili, zbiera runo, karmi dziki żołędziami (zapas w skrzyni), zbiera trufle, zawiesza
+// latarenkę i szuka zabłąkanej kózki; runo i trufle sprzedaje Florze (przychód z Lasu w dzienniku).
 import { AREAS, SEASON_DAYS, calendarOf, seasonOf } from "../config.js";
+import { BOAR_FEED, FORAGE, GLADES } from "../data/forest.js";
 import { hasQuality, isAnimalGoods, isDish, itemInfo } from "../data/items.js";
 import { inSeason, plantById, profitPerDay, seedKey } from "../data/plants.js";
 import { RECIPES, STAPLES, dishKey, recipeById } from "../data/recipes.js";
@@ -56,6 +60,17 @@ import {
   sortBasket,
   washBasket,
 } from "./laundry.js";
+import {
+  feedBoars,
+  forestOpen,
+  hangLantern,
+  hitPile,
+  pickSpot,
+  pickTruffle,
+  pileGuards,
+  searchBush,
+  shooImp,
+} from "./forest.js";
 import { shoo } from "./pests.js";
 import { createRng } from "../../shared/engine/rng.js";
 
@@ -495,6 +510,64 @@ function doLaundry(state) {
   }
 }
 
+// Rzeczy z runa Lasu za farmą (wszystkie pory roku) — sprzedaż u Flory (L6c).
+const FORAGE_KEYS = new Set(Object.values(FORAGE).flatMap((season) => Object.keys(season)));
+
+/**
+ * Las za farmą w symulatorze (L6c): przegania wszystkie chochliki (strażnicy stosu też), huka w stos maili, aż polana
+ * wróci, zbiera całe runo (pełny plecak — robi miejsce i próbuje dalej), karmi dziki (żołędzie z plecaka i skrzyni),
+ * zbiera trufle, zawiesza latarenkę i sprawdza krzaki, aż znajdzie zabłąkaną kózkę. Na koniec sprzedaje runo i trufle.
+ */
+function doForest(state) {
+  if (!forestOpen(state)) return;
+  const las = state.las;
+  for (let guard = 0; guard < 40 && las.imps.length; guard += 1) shooImp(state, las.imps[0].id);
+  for (let guard = 0; guard < 5 && las.pile && !pileGuards(state).length; guard += 1) hitPile(state);
+  for (const spot of [...las.spots]) {
+    let result = pickSpot(state, spot.glade, spot.slot);
+    // Pełny plecak: najpierw sprzedaje runo, potem nadmiar plonów, na końcu odkłada nasiona do skrzyni (jak gracz).
+    for (const free of [sellForest, (value) => sellExtra(value, true), storeSeeds]) {
+      if (result.ok || result.reason !== "pelny") break;
+      free(state);
+      result = pickSpot(state, spot.glade, spot.slot);
+    }
+    if (result.ok && journal) journal.foraged += 1;
+  }
+  storeAcorns(state);
+  feedBoars(state);
+  // Trufle z Lasu Sówka od razu sprzedaje na targu (trufle po przepędzeniu dzików na farmie liczą się do farmy).
+  while (las.truffles && pickTruffle(state).ok) {
+    const done = sell(state, BOAR_FEED.truffle, 1, "targ");
+    if (!done.ok || !journal) continue;
+    journal.forest += done.money;
+    journal.truffles += done.money;
+    journal.truffleCount += 1;
+  }
+  hangLantern(state);
+  const lost = las.lostGoat;
+  if (lost && lost.day === state.day)
+    for (let bush = 0; bush < (GLADES.find((glade) => glade.id === lost.glade)?.bushes || 0); bush += 1)
+      if (searchBush(state, lost.glade, bush).found) break;
+  sellForest(state);
+}
+
+// Żołędzie na karmienie dzików idą do skrzyni w domu (jak u gracza — zapas na zimę i wiosnę).
+function storeAcorns(state) {
+  const acorns = state.bag[BOAR_FEED.key] || 0;
+  if (!acorns || !fits(state.chest, chestCapacity(state), BOAR_FEED.key, acorns)) return;
+  addTo(state.chest, BOAR_FEED.key, acorns);
+  delete state.bag[BOAR_FEED.key];
+}
+
+// Sprzedaż runa u Flory (bez żołędzi — te są na karmienie dzików); w dzienniku — przychód z Lasu.
+function sellForest(state) {
+  for (const key of Object.keys(state.bag).sort()) {
+    if (!FORAGE_KEYS.has(key) || key === BOAR_FEED.key) continue;
+    const done = sell(state, key, state.bag[key], "kwiaciarnia");
+    if (done.ok && journal) journal.forest += done.money;
+  }
+}
+
 /** Najlepsze nasiona dla miejsca: najpierw potrzebne do ulepszeń i zamówień, potem najbardziej opłacalne. */
 function seedChoice(state, areaId, need) {
   const season = seasonOf(state.day);
@@ -631,13 +704,13 @@ function waterAll(state) {
 
 /**
  * Jeden dzień symulatora (`kitchen` — z kuchnią, KU5; `pen` — z Zagrodą i kuchnią, Z4; `laundry` — z pralnią
- * i kuchnią, PR7). → { state, events } po nocy.
+ * i kuchnią, PR7; `forest` — z Lasem za farmą i kuchnią, L6c). → { state, events } po nocy.
  */
-export function playDay(input, { cozy = false, kitchen = false, pen = false, laundry = false } = {}) {
+export function playDay(input, { cozy = false, kitchen = false, pen = false, laundry = false, forest = false } = {}) {
   const state = structuredClone(input);
   penMode = pen;
   laundryMode = laundry;
-  const cooking = kitchen || pen || laundry;
+  const cooking = kitchen || pen || laundry || forest;
   shooAll(state);
   const harvested = state.stats.harvested || 0;
   const penHarvested = state.stats.zagroda || 0;
@@ -651,6 +724,7 @@ export function playDay(input, { cozy = false, kitchen = false, pen = false, lau
   }
   deliverOrders(state);
   if (laundry) doLaundry(state);
+  if (forest) doForest(state);
   sellExtra(state, cooking);
   buyUpgrades(state);
   if (cooking) learnRecipes(state);
@@ -669,13 +743,19 @@ export function playDay(input, { cozy = false, kitchen = false, pen = false, lau
 /**
  * Symulacja `days` dni od stanu `state`. → { state, milestones: { konewka, tv, szklarnia, poleMax, … — dzień },
  * minMoney, stuckDays, days: [{ day, earned, level, kitchen: { sales, orders, ingredients, recipes, cooked,
- * penSales, penDishes, penCooked, penSpent, laundry, baskets, gold, laundrySpent } }] } (`level` — poziom Zagrody po
- * dniu). `kitchen` (KU5) — symulator gotuje; `pen` (Z4) — buduje Zagrodę i gotuje
- * z niej; `laundry` (PR7) — odnawia pralnię i wydaje kosze; `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni;
- * z Zagrody: sprzedane składniki na surowo, sprzedane dania z Zagrody, ugotowane dania z Zagrody, Dziupaki wydane na
- * Zagrodę i sadzonki; z pralni: zapłata za kosze, wydane kosze, kosze na ★★★, Dziupaki wydane na ulepszenia pralni).
+ * penSales, penDishes, penCooked, penSpent, laundry, baskets, gold, laundrySpent, forest, truffles, truffleCount,
+ * foraged, moths } }] } (`level` — poziom Zagrody po dniu). `kitchen` (KU5) — symulator gotuje; `pen` (Z4) — buduje
+ * Zagrodę i gotuje z niej; `laundry` (PR7) — odnawia pralnię i wydaje kosze; `forest` (L6c) — chodzi do Lasu za farmą;
+ * `days[]` to dziennik dzień po dniu (zarobek farmy i kuchni; z Zagrody: sprzedane składniki na surowo, sprzedane dania
+ * z Zagrody, ugotowane dania z Zagrody, Dziupaki wydane na Zagrodę i sadzonki; z pralni: zapłata za kosze, wydane
+ * kosze, kosze na ★★★, Dziupaki wydane na ulepszenia pralni; z Lasu: sprzedane runo i trufle, same trufle — Dziupaki
+ * i sztuki, zebrane runo, Dziupaki za nowe ćmy w Albumie ciem).
  */
-export function simulate(state, days, { cozy = false, kitchen = false, pen = false, laundry = false } = {}) {
+export function simulate(
+  state,
+  days,
+  { cozy = false, kitchen = false, pen = false, laundry = false, forest = false } = {},
+) {
   let current = state;
   const log = [];
   credit = 0;
@@ -708,13 +788,20 @@ export function simulate(state, days, { cozy = false, kitchen = false, pen = fal
       baskets: 0,
       gold: 0,
       laundrySpent: 0,
+      forest: 0,
+      truffles: 0,
+      truffleCount: 0,
+      foraged: 0,
+      moths: 0,
     };
     const day = journal;
     try {
-      current = playDay(current, { cozy, kitchen, pen, laundry }).state;
+      current = playDay(current, { cozy, kitchen, pen, laundry, forest }).state;
     } finally {
       journal = null;
     }
+    // Las (L6c): Dziupaki za nowe ćmy w Albumie ciem przychodzą rano (karta „Poranek”).
+    for (const event of current.report.events) if (event.type === "moths") day.moths += event.money || 0;
     log.push({
       day: current.day - 1,
       earned: (current.stats.earned || 0) - earned,

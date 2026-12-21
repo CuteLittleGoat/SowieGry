@@ -72,8 +72,12 @@ export function grantNotebook(state) {
 /** Czy na farmie stoi Zagroda (etap 4, Z3) — wtedy w sklepach są przepisy na dania z Zagrody. */
 export const penBuilt = (state) => (state.levels?.zagroda || 0) > 0;
 
-/** Czy przepis jest już w ofercie: dania z Zagrody (`zagroda`) dopiero, gdy Zagroda stoi. */
-export const recipeOffered = (state, entry) => !entry?.zagroda || penBuilt(state);
+/**
+ * Czy przepis jest już w ofercie: dania z Zagrody (`zagroda`) dopiero, gdy Zagroda stoi, leśne przysmaki (`las`, L6)
+ * — gdy Las za farmą jest otwarty (jak `forestOpen` w sim/forest.js).
+ */
+export const recipeOffered = (state, entry) =>
+  (!entry?.zagroda || penBuilt(state)) && (!entry?.las || Boolean(state.las?.open));
 
 /**
  * Rano (sim/day.js, Z3): rodzinne przepisy kózek — list od kózki, gdy w domu jest Kuchnia, na farmie stoi Zagroda,

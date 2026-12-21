@@ -413,6 +413,11 @@ export function createSheets(ctx) {
             `W kopercie: Zeszyt z przepisami — ${START_RECIPES.map((id) => recipeById(id).name).join(" i ")}`,
           ),
         );
+      // Las za farmą (L6): w kopercie leśny przepis (już w Książce kucharskiej).
+      if (letter.recipe && recipeById(letter.recipe))
+        card.append(
+          el("p", "farma-gift", `W kopercie: przepis — ${recipeById(letter.recipe).name} (w Książce kucharskiej)`),
+        );
       const gift = Object.entries(letter.gift);
       if (gift.length)
         card.append(
@@ -753,6 +758,14 @@ export function createSheets(ctx) {
           ? "Kosze z praniem od mieszkańców."
           : "Wkrótce otwarcie — stoi w Sowiogrodzie między Kuźnią a Placem wędrowców.",
       ],
+      // Las za farmą (Analiza 13, L6): po liście Wujka Sówka staje w Lesie przy furtce; wcześniej — opis.
+      [
+        "las",
+        "Las za farmą",
+        forestOpen(state)
+          ? "Runo, chochliki Pracu Pracu i Album ciem."
+          : "Za bramą w płocie — Wujek Roman napisze, kiedy można tam wejść.",
+      ],
     ];
     const list = el("ul", "farma-places");
     for (const [id, label, text] of places) {
@@ -765,7 +778,7 @@ export function createSheets(ctx) {
         },
         { data: { place: id } },
       );
-      // Rysowana ikonka miejsca (etap P9 — bez emoji): kłos, domek, szklarnia, domki miasteczka.
+      // Rysowana ikonka miejsca (etap P9 — bez emoji): kłos, domek, szklarnia, domki miasteczka, pralka, świerczek.
       go.prepend(svgSpan(MAP_ICONS[id]()));
       item.append(go, el("span", "farma-note", text));
       list.append(finishRow(item));

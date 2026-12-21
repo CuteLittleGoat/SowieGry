@@ -5,6 +5,7 @@
 // (czyste funkcje z sim/kitchen.js), po nim karta podskakuje z parą nad ikoną. „Książka kucharska”: wszystkie przepisy
 // — znane z „Znasz”, nieznane wyszarzone z podpowiedzią, skąd je wziąć.
 import { dziupaki, plural, reasonText } from "../config.js";
+import { gladeById } from "../data/forest.js";
 import { FRIEND_GENITIVE } from "../data/friends.js";
 import { itemInfo } from "../data/items.js";
 import { SHOPS } from "../data/npcs.js";
@@ -56,12 +57,19 @@ export function ingredientName(selector) {
 
 /**
  * Skąd wziąć przepis — do Książki kucharskiej: „Zeszyt Wujka Romana”, „Klementyna (Kozi Sklepik) · 300 Dziupaków”.
- * Dania z Zagrody (Z3), gdy Zagrody jeszcze nie ma (`state` podany) — dopisek „· gdy stoi Zagroda”; rodzinne
- * przepisy kózek — „Rodzinny przepis Sprężynki — list za 4 kwiatki przyjaźni, gdy stoi Zagroda”.
+ * Dania z Zagrody (Z3), gdy Zagrody jeszcze nie ma (`state` podany) — dopisek „· gdy stoi Zagroda”; leśne przysmaki
+ * (L6), gdy Las jest zamknięty — „· gdy otworzy się Las za farmą”; rodzinne przepisy kózek — „Rodzinny przepis
+ * Sprężynki — list za 4 kwiatki przyjaźni, gdy stoi Zagroda”; leśne z listów — „List od Wujka Romana po odzyskaniu
+ * polany „Grzybowy zagajnik” w Lesie”.
  */
 export function recipeSource(entry, state = null) {
   const from = entry.from || {};
-  const pen = entry.zagroda && state && !penBuilt(state) ? " · gdy stoi Zagroda" : "";
+  const pen =
+    entry.zagroda && state && !penBuilt(state)
+      ? " · gdy stoi Zagroda"
+      : entry.las && state && !state.las?.open
+        ? " · gdy otworzy się Las za farmą"
+        : "";
   if (from.start) return "Zeszyt Wujka Romana";
   if (from.shop) {
     const shop = SHOPS[from.shop];
@@ -70,6 +78,8 @@ export function recipeSource(entry, state = null) {
   if (from.visitor) return `Na kramie: ${VISITORS[from.visitor]?.name || from.visitor} · ${dziupaki(from.price)}`;
   if (from.friend)
     return `Rodzinny przepis ${FRIEND_GENITIVE[from.friend] || from.friend} — list za ${from.flowers} ${plural(from.flowers, ["kwiatek", "kwiatki", "kwiatków"])} przyjaźni, gdy stoi Zagroda`;
+  if (from.letter)
+    return `List od Wujka Romana po odzyskaniu polany „${gladeById(from.glade)?.name || from.glade}” w Lesie`;
   return "";
 }
 

@@ -318,6 +318,8 @@ const RESIDENTS = Object.freeze({
       "plon:kawa",
       "plon:lampionowiec",
       "danie:chlebKukurydziany",
+      // Las za farmą (L6): maliny leśne z runa.
+      "las:maliny",
     ]),
     liked: Object.freeze(["ruda:*", "plon:kukurydza", "plon:groszek", "las:szyszka"]),
     disliked: Object.freeze(["grzyb:*"]),
@@ -355,6 +357,8 @@ const RESIDENTS = Object.freeze({
       "danie:plackiZiemniaczane",
       // Z3: jajka z Kurkowego krzaczka.
       "plon:kurka",
+      // Las za farmą (L6): orzechy laskowe z runa.
+      "las:orzechy",
     ]),
     liked: Object.freeze([
       "plon:ziemniak",
@@ -403,6 +407,8 @@ const RESIDENTS = Object.freeze({
       "plon:szronowaRoza",
       "plon:swietlikowyDzwonek",
       "danie:herbatkaLawendowa",
+      // Las za farmą (L6): gałązka jemioły z runa (zimą).
+      "las:jemiola",
     ]),
     liked: Object.freeze(["kategoria:kwiat", "miejsce:dom", "ziele:*"]),
     disliked: Object.freeze(["ruda:*"]),
@@ -442,6 +448,8 @@ const RESIDENTS = Object.freeze({
       "danie:ciasteczkaWaniliowe",
       // Z3: mleko z Mlecz-krówki.
       "plon:krowka",
+      // Las za farmą (L6): leśna herbatka na przytulny wieczór.
+      "danie:herbatkaZDzikiejRozy",
     ]),
     // Z3: kłębek wełny — do robótek w Gniazdku.
     liked: Object.freeze(["plon:wanilia", "plon:fiolek", "miejsce:ogrod", "las:piorko", "welna"]),

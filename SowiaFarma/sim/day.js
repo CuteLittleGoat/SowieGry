@@ -23,7 +23,7 @@ import { deliver } from "./bag.js";
 import { applyPending, payBox, pickHit, refillOrders, refreshUnlocks } from "./economy.js";
 import { fedLastNight, forestMorning, openForest } from "./forest.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
-import { familyRecipes, grantNotebook } from "./kitchen.js";
+import { familyRecipes, grantNotebook, learnRecipe } from "./kitchen.js";
 import { laundryMorning, laundryNight } from "./laundry.js";
 import { boarsArrive, boarsNight, clearPlant, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
@@ -187,6 +187,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
       if (letter.notebook) grantNotebook(state);
       // Las za farmą (Analiza 13, etap L2): list Wujka otwiera Las.
       if (letter.forest) openForest(state);
+      // Las za farmą (L6): w kopercie leśny przepis.
+      if (letter.recipe) learnRecipe(state, letter.recipe);
       events.push({ type: "letter", id: letter.id });
     }
   }

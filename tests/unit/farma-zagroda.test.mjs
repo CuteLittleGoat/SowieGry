@@ -828,8 +828,8 @@ test("Z4 Rekordy i „Jak grać?”: wiersze Zagrody, 13. karta Farmy „Zagroda
   const owlTab = readFileSync(new URL("../../shared/menu/owl-tab.js", import.meta.url), "utf8");
   assert.match(owlTab, /\["pen", "Składniki z Zagrody"\]/);
   assert.match(owlTab, /\["petted", "Pogłaskane roślinki"\]/);
-  // Od PR7 po niej jest jeszcze 14. karta — „Pralnia pod Bąbelkiem”.
-  const card = guideFor("farma").cards.at(-2);
+  // Od PR7 po niej jest jeszcze 14. karta — „Pralnia pod Bąbelkiem”, od L6 — 15. „Las za farmą”.
+  const card = guideFor("farma").cards.at(-3);
   assert.deepEqual([card.id, card.title, card.gesture], ["zagroda", "Zagroda", "tap"]);
   for (const word of ["Stolarni", "Klementyny", "pogłaszcz", "korytko", "wiata", "Heniowi"]) {
     assert.ok(card.text.toLowerCase().includes(word.toLowerCase()), word);
