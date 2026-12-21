@@ -1,11 +1,13 @@
-// Atlas grafik — dział 21: Sowia Farma — Las za farmą (Analiza 13, etapy L2–L4). Scena Lasu prawdziwym rendererem
+// Atlas grafik — dział 21: Sowia Farma — Las za farmą (Analiza 13, etapy L2–L5). Scena Lasu prawdziwym rendererem
 // świata (data/forest-map.js → render/woods.js i render/world.js: polany, ścieżka, mgiełka, stosy maili, runo,
-// chochliki, dziki, krzak z kózką), pojedyncze rysunki z render/art/woods.js (chochliki Pracu Pracu w spoczynku
-// i w ucieczce, wejście do kopalni, furtka, krzaki według pór roku, legowisko, korytko, stos maili, mgiełka) — te same
-// obrazki co w grze. Ikony runa leśnego są w dziale „Sowia Farma — ikony przedmiotów” (łupy), a ikonka Lasu na karcie
-// „Poranek” — tamże (Poranek).
+// chochliki, dziki, krzak z kózką, gałąź z latarenką), pojedyncze rysunki z render/art/woods.js (chochliki Pracu Pracu
+// w spoczynku i w ucieczce, wejście do kopalni, furtka, krzaki według pór roku, legowisko, korytko, stos maili,
+// mgiełka) i z render/art/moths.js (12 ciem z Albumu ciem i ich szara sylwetka, gałąź na latarenkę) — te same obrazki
+// co w grze. Ikony runa leśnego są w dziale „Sowia Farma — ikony przedmiotów” (łupy), ikonki Lasu i ciem na karcie
+// „Poranek” — tamże (Poranek), a Lampka z ćmami — w dziale „Sowia Farma — wnętrza” (ozdoby domu).
 import { FOREST_SCENE } from "../../SowiaFarma/data/forest-map.js";
-import { IMPS } from "../../SowiaFarma/data/forest.js";
+import { IMPS, LANTERN, MOTHS, MOTH_IDS } from "../../SowiaFarma/data/forest.js";
+import { drawForestMoth, lanternBranch } from "../../SowiaFarma/render/art/moths.js";
 import {
   IMP_BUBBLES,
   boarDen,
@@ -93,11 +95,17 @@ const autumnWoods = () =>
     { day: DAY.jesien },
   );
 
-/** Wycinek sceny Lasu: środek kadru `look`, ile kafelków widać `world`, Sówka w `at` (albo poza kadrem). */
+// Ćmia polanka wieczorem: cały Las odzyskany, latarenka wisi dziś na gałęzi (lato).
+const lanternWoods = () => woodsFarm(ALL_GLADES, { lantern: { hungDay: DAY.lato } }, { day: DAY.lato });
+
+/**
+ * Wycinek sceny Lasu: środek kadru `look`, ile kafelków widać `world`, Sówka w `at` (albo poza kadrem), `evening` —
+ * jak bardzo wieczór (0–1, jak w grze).
+ */
 const woodsScene =
-  (state, look, world, at = null) =>
+  (state, look, world, at = null, evening = 0) =>
   (context, w, h) =>
-    farmaScene(context, w, h, { scene: FOREST_SCENE, state, look, minWorld: world, at });
+    farmaScene(context, w, h, { scene: FOREST_SCENE, state, look, minWorld: world, at, evening });
 
 // ---------- Pojedyncze rysunki ----------
 
@@ -142,6 +150,79 @@ const impItems = Object.keys(IMP_LOOK).flatMap((kind) => [
   ),
 ]);
 
+// ---------- Ćmy z Albumu ciem ----------
+
+// Wygląd ciem (render/art/moths.js → FOREST_MOTH_ART) — nazwy i żarty z data/forest.js (`MOTHS`).
+const MOTH_LOOK = Object.freeze({
+  pizamowa: "Błękitne skrzydła w białe paski, niebieska szlafmyca z pomponem i literką „z”, oczka zamknięte we śnie.",
+  poduszkowa: "Różowe pikowane skrzydła jak poduszka (romby i guziczki), puszysty biały kołnierz.",
+  kocykowa: "Skrzydła w pomarańczowo-kremową kratkę jak kocyk.",
+  herbaciana: "Miodowe skrzydła z zielonymi listkami lipy, w łapkach filiżanka herbaty z parą.",
+  lawendowa: "Liliowe skrzydła z kłoskami lawendy na zielonych łodyżkach.",
+  kropeczka: "Żółte skrzydła w kolorowe kropki i kółeczka, kropki także na brzuszku.",
+  sniezynka: "Białe skrzydła z błękitnym brzegiem i niebieskimi śnieżynkami.",
+  mgielka: "Szare, półprzezroczyste skrzydła z mglistymi smugami — trochę jakby znikała.",
+  brokatowa: "Tęczowe skrzydła (od zielonego przez żółty i różowy do błękitu) z czarnymi gwiazdkami i białym brokatem.",
+  festynowa: "Złote skrzydła w kolorowe konfetti i różowa czapeczka urodzinowa z gwiazdką.",
+  kawowa: "Szerokie brązowe skrzydła z jasnymi plamami i ziarnkami kawy, okrągłe okularki.",
+  ksiezycowa: "Mała granatowa ćma z sierpami księżyca i gwiazdkami na skrzydłach, w złotej koronce.",
+});
+
+/** Kiedy ćma przylatuje — jak podpowiedź w albumie (ui/forest-sheets.js → `mothHint`). */
+function mothWhen(id) {
+  const moth = MOTHS[id];
+  const when = { wiosna: "wiosną", lato: "latem", jesien: "jesienią", zima: "zimą" };
+  if (moth.festival) return "w noc po festynie";
+  if (moth.weather?.includes("mgla")) return "tylko w mgliste noce";
+  if (moth.weather) return "gdy rano pada, grzmi albo świeci tęcza";
+  if (moth.seasons) return `tylko ${moth.seasons.map((season) => when[season]).join(" i ")}`;
+  if (moth.weight <= 1) return "rzadko, o każdej porze roku";
+  return "często, o każdej porze roku";
+}
+
+// Ćma na kremowej karcie albumu: środek okienka, jak `mothCanvas` w render/items.js (0,5; 0,55, rozmiar 0,92).
+const onCard =
+  (kind, options = {}) =>
+  (context, w, h) => {
+    fill(context, w, h, "#fffaf2");
+    const unit = Math.min(w, h);
+    inTiles(context, (w - unit) / 2, (h - unit) / 2, unit, () =>
+      drawForestMoth(context, 0.5, 0.55, kind, { size: 0.92, reducedMotion: true, ...options }),
+    );
+  };
+
+const mothItems = [
+  ...MOTH_IDS.map((id) =>
+    picture(
+      `cma-${id}`,
+      MOTHS[id].name,
+      `${MOTH_LOOK[id]} W albumie: „${MOTHS[id].joke}”`,
+      `Rano po nocy z latarenką na Ćmiej polance (przylatuje ${mothWhen(id)}) — na karcie „Poranek” (blok „W nocy przyleciały:”) i w Albumie ciem, gdy już jest w albumie.`,
+      onCard(id),
+    ),
+  ),
+  picture(
+    "cma-cien",
+    "Ćma jeszcze nie w albumie",
+    "Szaroliliowa sylwetka ćmy bez wzorów i bez buzi — tylko kontur skrzydeł, czułek i tułowia.",
+    "W Albumie ciem przy ćmie, której Sówka jeszcze nie spotkała (z „???” i podpowiedzią, kiedy przylatuje).",
+    onCard("pizamowa", { silhouette: true }),
+  ),
+];
+
+// Gałąź na latarenkę na ściółce (wieczorem — na ciemnym tle, jak w Lesie po zmroku).
+// Okienko ma 2 kafelki: gałąź (po powiększeniu sięga od ok. −0,35 do +1 kafelka) i krążące ćmy mieszczą się w środku.
+const BRANCH_TILES = 2;
+const onBranch =
+  (options, floor = FLOOR) =>
+  (context, w, h) => {
+    fill(context, w, h, floor);
+    const unit = w / BRANCH_TILES;
+    inTiles(context, 0, (h - BRANCH_TILES * unit) / 2, unit, () =>
+      lanternBranch(context, 0.15, 0.67, { reducedMotion: true, time: 1, ...options }),
+    );
+  };
+
 // Krzak w każdej porze roku.
 const BUSH_SEASONS = Object.freeze([
   ["wiosna", "białymi kwiatkami", DAY.wiosna],
@@ -166,7 +247,7 @@ export const SECTION = {
   id: "farma-las",
   title: "Sowia Farma — Las za farmą",
   range: [16500, 16999],
-  note: "Las za farmą (Analiza 13, etapy L2–L4): scena Lasu z czterema polanami, chochliki Pracu Pracu, stos zaległych maili, Dziczy zakątek i zabłąkana kózka. Ikony runa leśnego — w dziale „Sowia Farma — ikony przedmiotów” (łupy), ikonka Lasu na karcie „Poranek” — tamże. Wyprawa „Ciemny Las” z kopalni to inne miejsce (dział „Sowia Farma — wyprawy”).",
+  note: "Las za farmą (Analiza 13, etapy L2–L5): scena Lasu z czterema polanami, chochliki Pracu Pracu, stos zaległych maili, Dziczy zakątek, zabłąkana kózka, Ćmia latarenka i 12 ciem z Albumu ciem. Ikony runa leśnego — w dziale „Sowia Farma — ikony przedmiotów” (łupy), ikonki Lasu i ciem na karcie „Poranek” — tamże, Lampka z ćmami (nagroda za cały album) — w dziale „Sowia Farma — wnętrza”. Wyprawa „Ciemny Las” z kopalni to inne miejsce (dział „Sowia Farma — wyprawy”).",
   groups: [
     {
       title: "Scena Lasu",
@@ -191,9 +272,17 @@ export const SECTION = {
         picture(
           "cmia-polanka",
           "Las — Ćmia polanka",
-          "Najwyższa polana jesienią: jeżyny w runie, Chochlik-Tabelka na pniu, krzaki z owocami i drzewa z obwódki lasu.",
+          "Najwyższa polana jesienią: jeżyny w runie, Chochlik-Tabelka na pniu, krzaki z owocami, drzewa z obwódki lasu i u góry pusta gałąź na latarenkę.",
           "Ostatnia polana do odzyskania (stos maili nad Dziczym zakątkiem).",
           woodsScene(autumnWoods(), { x: 6, y: 3.5 }, { width: 12, height: 8 }),
+          WIDE,
+        ),
+        picture(
+          "cmia-polanka-wieczorem",
+          "Las — Ćmia polanka wieczorem z latarenką",
+          "Ćmia polanka latem o zmierzchu: na gałęzi u góry polany wisi świecąca latarenka, a wokół niej krążą dwie małe ćmy.",
+          "Wieczorem w dniu, w którym Sówka zawiesiła latarenkę (stuknięcie gałęzi); rano przylecą do niej ćmy z albumu.",
+          woodsScene(lanternWoods(), { x: 7.2, y: 2.2 }, { width: 7, height: 5 }, null, 0.8),
           WIDE,
         ),
         picture(
@@ -226,8 +315,34 @@ export const SECTION = {
       items: impItems,
     },
     {
+      title: "Ćmy z Albumu ciem",
+      note: `Dwanaście spokojnych ciem z Lasu (wymyślonych, z żartem). Za każdą nową w albumie — ${LANTERN.reward} Dziupaków, za cały album — Lampka z ćmami.`,
+      items: mothItems,
+    },
+    {
       title: "Obiekty Lasu",
       items: [
+        picture(
+          "galaz-na-latarenke",
+          "Gałąź na latarenkę",
+          "Krzywy brązowy kij wbity w ziemię, z zielonymi listkami, bocznym ramieniem z haczykiem i kępką trawy.",
+          "U góry Ćmiej polanki po jej odzyskaniu, zanim Sówka zawiesi dziś latarenkę — stuknięcie: zawieszenie latarenki.",
+          onBranch({ hung: false }),
+        ),
+        picture(
+          "galaz-z-latarenka",
+          "Gałąź z latarenką",
+          "Ta sama gałąź, a na haczyku kołysze się mała latarenka z ciepłym płomykiem i żółtą poświatą.",
+          "Na Ćmiej polance w dniu, w którym Sówka zawiesiła latarenkę (do rana) — stuknięcie: Album ciem.",
+          onBranch({ hung: true }),
+        ),
+        picture(
+          "galaz-z-latarenka-wieczorem",
+          "Gałąź z latarenką wieczorem",
+          "Gałąź ze świecącą latarenką po zmroku; wokół latarenki krążą dwie małe ćmy (różowa i błękitna).",
+          "Wieczorem na Ćmiej polance, gdy latarenka wisi — zapowiedź ciem, które rano zobaczysz na karcie „Poranek”.",
+          onBranch({ hung: true, evening: true }, "#3f3a5e"),
+        ),
         picture(
           "wejscie-do-kopalni",
           "Wejście do starej kopalni",

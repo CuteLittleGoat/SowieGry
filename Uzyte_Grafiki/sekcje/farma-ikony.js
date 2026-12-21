@@ -21,6 +21,7 @@ import {
   hpHeartIcon,
   lockIcon,
   mapIcon,
+  mothIcon,
   pigeonIcon,
   pinIcon,
   placeIcon,
@@ -184,6 +185,13 @@ const MORNING_SVG = [
     "Zielony świerczek z brązowym pniem, a obok czerwony grzybek w białe kropki.",
     `${MORNING}: runo i chochliki w Lesie za farmą, odzyskana polana (Tryb Przytulny).`,
     forestIcon(),
+  ],
+  [
+    "cma",
+    "Ćma przy latarence",
+    "Błękitna Ćma Piżamowa w białe paski, a obok niej mała żółta latarenka.",
+    `${MORNING}: ćmy, które przyleciały w nocy do latarenki w Lesie (Album ciem).`,
+    mothIcon(),
   ],
 ];
 

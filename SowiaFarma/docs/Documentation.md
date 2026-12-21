@@ -9770,6 +9770,27 @@ lanternHung(state), time, reducedMotion, evening: evening > 0.35 })`. Klatka pod
 - Lampka z ćmami ma Przytulność 3 (jak Lampa-dynia), a nie więcej — zasada balansu ozdób (rozdz. 9h).
 - Album otwiera się też z karty „Poranek” (przycisk „Album ciem”), nie tylko z latarenki i plecaka.
 
+### 9zzm.10. Atlas grafik (osobny commit — `Uzyte_Grafiki/`)
+
+- Dział **`farma-las`** (`Uzyte_Grafiki/sekcje/farma-las.js`), numery 16529–16545 (razem w atlasie 2068 grafik):
+  - „Scena Lasu” — nowy widok „Ćmia polanka wieczorem z latarenką” (16529): `lanternWoods()` — cały Las odzyskany
+    latem, `lantern.hungDay` = dzień sceny; `woodsScene(state, look, world, at, evening)` ma od L5 piąty parametr
+    `evening` (przekazywany do `farmaScene`); kadr (7,2; 2,2), 7 × 5, `evening` 0,8. Opis widoku „Ćmia polanka”
+    wspomina pustą gałąź u góry polany.
+  - Nowa grupa „Ćmy z Albumu ciem” (16530–16542, przed „Obiektami Lasu”; nota z nagrodą `LANTERN.reward`):
+    12 ciem `cma-<id>` w kolejności `MOTH_IDS` — `drawForestMoth` na kremowej karcie `#fffaf2` (`onCard(kind,
+options)`: kwadrat w środku okienka, ćma w (0,5; 0,55), `size` 0,92, bez ruchu — jak `mothCanvas`). Opis
+    „Co to” — wygląd z `MOTH_LOOK` i żart z `MOTHS`, „Kiedy” — `mothWhen(id)` (ta sama zasada co `mothHint`
+    w `ui/forest-sheets.js`: festyn, mgła, pogoda, pory roku, waga ≤ 1 — rzadko, reszta — często). Do tego
+    `cma-cien` — sylwetka (`silhouette: true`) Ćmy Piżamowej.
+  - „Obiekty Lasu” zaczynają się od gałęzi (16543–16545): `onBranch(options, floor)` — okienko 2 kafelki
+    (`BRANCH_TILES`), `lanternBranch` w (0,15; 0,67), `reducedMotion`, `time: 1`; pusta, z latarenką (`hung`)
+    i wieczorem (`hung`, `evening`, tło `#3f3a5e`).
+- Dział wnętrz (`farma-wnetrza.js`): Lampka z ćmami `farma:ozdoba:lampa:cmy` (12549) — sama trafia do grupy „Ozdoby
+  domu”, bo jest w `DECOR`; dopisany opis w `DECOR_TEXT`, źródło `las` w `SOURCE_TEXT` i osobny tekst „Kiedy” dla
+  ozdób z Lasu (z `hint` ozdoby).
+- Dział ikon (`farma-ikony.js`): ikonka Poranka `cma` (`mothIcon`) — 11626.
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;

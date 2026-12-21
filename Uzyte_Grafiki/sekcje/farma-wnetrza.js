@@ -218,6 +218,9 @@ const DECOR_TEXT = {
   "dywan:teczowy": "Dywan w tęczowe pasy.",
   "lampa:dynia": "Lampa w kształcie dyni.",
   "lampa:krysztal": "Lampa z kryształem.",
+  // L5: nagroda z Lasu za farmą za cały Album ciem.
+  "lampa:cmy":
+    "Lampka na drewnianej nóżce z kremowym abażurem w sylwetki ciem i różową falbanką; na abażurze przysiadły trzy maleńkie ćmy z albumu, dookoła ciepła poświata.",
   // P5b-2: ozdoby wędrownych kupców.
   "lampa:gornicza":
     "Drewniany stojak z hakiem, na nim stara latarnia górnicza z mosiężnym daszkiem i płomykiem w szybce.",
@@ -234,6 +237,7 @@ const SOURCE_TEXT = {
   walka: "nagroda z wypraw",
   wypluffki: "z Sowiego Butiku (Wypluffki)",
   wedrowiec: "od wędrownych kupców",
+  las: "nagroda z Lasu za farmą",
 };
 // Ozdoby wędrowców (P5b-2): czyj kram (dopełniacz).
 const KRAM_OF = {
@@ -354,9 +358,11 @@ export const SECTION = {
               ? `Po liście z nagrodą za ${info.hint} — gdy Sówka wybierze ją przy łóżku albo w Przytulnym Gniazdku.`
               : info.source === "przyjazn"
                 ? `W chatce po liście z nagrodą za ${info.hint} (można ją schować w Przytulnym Gniazdku).`
-                : info.source === "wedrowiec"
-                  ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
-                  : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
+                : info.source === "las"
+                  ? `W domu po zebraniu wszystkich ciem w Albumie ciem (${info.hint}); stoi od razu, gdy w domu nie ma jeszcze lampy, i można ją zmienić albo schować w Przytulnym Gniazdku.`
+                  : info.source === "wedrowiec"
+                    ? `Po zakupie na kramie ${KRAM_OF[info.visitor]} na Placu wędrowców (można ją schować w Przytulnym Gniazdku).`
+                    : `Gdy ozdoba jest wybrana w Przytulnym Gniazdku (${SOURCE_TEXT[info.source || "dziupaki"]}).`,
           FARMA,
           inside(look, size, (state) => (state.decor[info.slot] = key)),
           { size: cardOf(size) },
