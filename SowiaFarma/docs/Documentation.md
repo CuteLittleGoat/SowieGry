@@ -10297,6 +10297,16 @@ kózkę dopiero na grządce (od 3. etapu) i po nazwie plonu w plecaku.
   (83 rośliny z rysunkiem F3), `farma-zagroda` (roślinki-zwierzątka na indeksach 96–100), `farma-las-symulator`
   (0 zmarzniętych roślin także z kozimi odmianami).
 
+### 9zzr.6. Atlas grafik etapu M3 (osobny commit — `Uzyte_Grafiki/`)
+
+Razem w atlasie 2099 grafik (18 nowych). Dział **`farma-rosliny`** (`Uzyte_Grafiki/sekcje/farma-rosliny.js`) bierze
+rośliny z katalogu sam — kozie odmiany (`from`) mają tylko etapy 3–4 i ikonę plonu, bez ikony nasion: Kozia rzodkiewka
+10825–10827, Kozia truskawka 10828–10830, Kozi słonecznik 10831–10833, Kozia dynia 10834–10836, Kozia kapusta
+10837–10839 (grupa „Rośliny pola”) i Kozi tulipan 10840–10842 (grupa „Kwiaty ogrodu”). Dopisek niespodzianki
+(`surprise`) mówi teraz, z nasion jakiej rośliny i w ilu procentach siewów odmiana wyrasta (`SURPRISES` — także Kozi
+kalafior: „w 20% siewów”), a „Kiedy” przy plonie kozich odmian — „nie ma go w zamówieniach z tablicy” (`cropWhen`
+z `plant.from`).
+
 ## 10. Style (`style.css`)
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;

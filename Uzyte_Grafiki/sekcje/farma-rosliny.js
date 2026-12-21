@@ -2,7 +2,7 @@
 // i ogrodu z render/art/plants.js, pozostałe — rysunki Ogrodów i rodziny Farmy) oraz ikony nasion / sadzonki i plonu
 // (render/items.js) — te same obrazki z pamięci co w grze. Od paczki roślin (Analiza 12) — grupa „Rośliny niezwykłe —
 // świecenie, iskierki i nasionka-sówki”: gotowe rośliny z efektem warstwy render/magic.js.
-import { PLANTS, cropKey, plantById, seedKey } from "../../SowiaFarma/data/plants.js";
+import { PLANTS, SURPRISES, cropKey, plantById, seedKey } from "../../SowiaFarma/data/plants.js";
 import { itemInfo } from "../../SowiaFarma/data/items.js";
 import { STALLS } from "../../SowiaFarma/data/visitors.js";
 import { CROP_BOX, GROUND_LINE } from "../../SowiaFarma/render/crops.js";
@@ -45,8 +45,12 @@ function drawStage(context, w, h, plant, stage) {
   context.drawImage(image, left + u / 2 - width / 2, top + (GROUND_LINE + CROP_BOX.base) * u - height, width, height);
 }
 
-// Dopisek do opisu odmiany-niespodzianki (tylko w atlasie).
-const surprise = (plant) => (plant.from ? " Niespodzianka — nie opisujemy jej graczom (README, teksty w grze)." : "");
+// Dopisek do opisu odmiany-niespodzianki (tylko w atlasie): z nasion jakiej rośliny i jak często wyrasta (SURPRISES —
+// Kozi kalafior 20%, kozie odmiany z etapu M3, Analiza 14 — 10%).
+const surprise = (plant) =>
+  plant.from
+    ? ` Niespodzianka: wyrasta z nasion rośliny ${plantById(plant.from).name} w ${Math.round(SURPRISES[plant.from].chance * 100)}% siewów — nie opisujemy jej graczom (README, teksty w grze).`
+    : "";
 
 // Etapy pokazywane w atlasie: niespodzianka (`from`) do etapu 2 wygląda jak roślina, z której nasion wyrasta — tylko 3 i 4.
 const shownStages = (plant) => STAGES.map((_, index) => index).filter((index) => !plant.from || index >= 3);
@@ -122,7 +126,7 @@ const seedWhen = (plant) =>
           ? "W plecaku, skrzyni i w Kwiaciarni Flory (sadzonki roślin domowych)."
           : "W plecaku, skrzyni i w Kozim Sklepiku (sklep z nasionami).";
 const cropWhen = (plant) =>
-  plant.unlock.friend || plant.unlock.premium
+  plant.unlock.friend || plant.unlock.premium || plant.from
     ? "W plecaku, skrzyni i przy sprzedaży (nie ma go w zamówieniach z tablicy)."
     : "W plecaku, skrzyni, na targu i w zamówieniach.";
 
