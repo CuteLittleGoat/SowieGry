@@ -10236,9 +10236,11 @@ kózkę dopiero na grządce (od 3. etapu) i po nazwie plonu w plecaku.
 - `goatRadish(context, x, y, r, closed)` — różki z natki (`GREENS.dark`, `1,15 r`), uszka `#ff9fbc`, bródka, bulwa
   `#f2668b` (`r × 0,92 r`) z cieniem, buzia `0,82 r`, błysk. Etap 3: rozeta 4 liści (`0,42 × 0,15`, skala 0,85)
   i mała bulwa `r = 0,12` (śpi); etap 4: skala 1, `r = 0,19`; plon: 2 liście i bulwa `r = 0,25`.
-- `goatTulip(context, x, y, r, color, closed)` — bródka pod spodem, kielich 9-kątny z zewnętrznymi płatkami jak różki,
-  buzia `0,62 r`, błysk. Etap 3: 3 pąki `#b5dd8a` z bródkami (śpią); etap 4: 3 kwiaty (`clumpHeads(0,7, 3)`, środkowy
-  `#ff6f9a`, boczne `#ff8fb0`); plon: bukiet (`bouquet`).
+- `goatTulip(context, x, y, r, color, closed)` — najpierw kozie różki zza płatków
+  (`goatHorns(context, x, y − 0,9 r, 1,2 r)`, kolor `GOAT_HORN`; uwaga właściciela z 2026-12-21 — różki w ostatniej
+  fazie i w plonie), potem bródka pod spodem, kielich 9-kątny z zewnętrznymi płatkami, buzia `0,62 r`, błysk. Etap 3: 3
+  pąki `#b5dd8a` z bródkami (śpią); etap 4: 3 kwiaty (`clumpHeads(0,7, 3)`, środkowy `#ff6f9a`, boczne `#ff8fb0`); plon:
+  bukiet (`bouquet`).
 - `goatStrawberry(context, x, y, r, closed, color = "#f25c78")` — różki `0,85 r`, uszka (`#ff9fb2`, zielona —
   `#d6efb5`), owoc-serduszko, 5 białych kropek, szypułka-gwiazdka `GREENS.leaf`, buzia `0,72 r`, błysk. Etap 3: krzaczek
   (4 łodyżki po 3 listki, skala 0,9) i 2 zielone `#b5dd8a` kózki `r = 0,075` (śpią); etap 4: 3 czerwone kózki (`0,1`,

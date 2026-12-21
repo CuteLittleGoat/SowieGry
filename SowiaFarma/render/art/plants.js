@@ -3402,7 +3402,7 @@ export const PLANT_ART = {
     },
   },
 
-  // Kozi tulipan: kielich tulipana z buzią kózki (zewnętrzne płatki jak różki) i białą bródką.
+  // Kozi tulipan: kielich tulipana z buzią kózki, kozimi różkami zza płatków (dojrzały kwiat) i białą bródką.
   koziTulipan: {
     sprout: "blade",
     draw(context, stage, blink) {
@@ -4897,8 +4897,13 @@ function goatRadish(context, x, y, r, closed) {
   shine(context, x - r * 0.45, y - r * 0.5, r * 0.22, r * 0.13);
 }
 
-/** Kozi tulipan: kielich jak w `tulipHead` (zewnętrzne płatki — różki), na nim buzia, pod nim bródka. */
+/**
+ * Kozi tulipan: kielich jak w `tulipHead`, na nim buzia, pod nim bródka; zza płatków wystają dwa kozie różki
+ * (uwaga właściciela z 2026-12-21: „Do Koziego Tulipana dorysuj kozie rogi w ostatniej fazie rozwoju”) — kwiat
+ * rysuje się tak tylko na ostatnim etapie i jako zebrany plon (pąk etapu 3 ma samą bródkę).
+ */
 function goatTulip(context, x, y, r, color, closed) {
+  goatHorns(context, x, y - r * 0.9, r * 1.2);
   goatBeard(context, x, y + r * 0.3, r * 0.75);
   poly(
     context,
