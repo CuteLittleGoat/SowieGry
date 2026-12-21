@@ -49,7 +49,9 @@ test.describe("ekran „Hasło sowy”", () => {
     await expect(gate.locator(".sowie-gate-owl svg.sowie-gate-owl-svg")).toBeVisible();
     await expect(gate).toBeVisible();
 
-    const eye = gate.getByRole("button", { name: "Pokaż hasło" });
+    // Oczko po klasie, nie po nazwie: po stuknięciu przycisk nazywa się „Ukryj hasło”.
+    const eye = gate.locator(".sowie-gate-eye");
+    await expect(eye).toHaveAccessibleName("Pokaż hasło");
     await expect(eye).toHaveText("");
     const eyeDrawing = () => eye.locator("svg.sowie-gate-eye-svg path").nth(1).getAttribute("fill");
     expect(await eyeDrawing()).toBe("#fff");
