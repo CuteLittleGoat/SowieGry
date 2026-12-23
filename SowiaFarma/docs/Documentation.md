@@ -171,6 +171,12 @@ SowiaFarma/
   ui/laundry.js         arkusz „Pralnia pod Bąbelkiem” (PR3): kosze z przyciskiem „Dalej”; sowy-roboty — „Nakręć”,
                         „Napraw” i dymki ich pracy (PR6)
   ui/laundry-games.js   minigry pralni (PR4): sortowanie do trzech koszyków, prasowanie żelazkiem; nazwy rzeczy i klientów
+  data/clinic.js        Przychodnia „Anty-Bul” (2026-12-23): lekarze, zabiegi dnia, 14 spraw pacjentów (bez importów)
+  sim/cures.js          przychodnia: czy otwarta, kto choruje, zabieg dnia i jego bonusy (mały moduł dla reszty `sim/`)
+  sim/clinic.js         przychodnia: zapis `state.przychodnia`, pacjent rano, składniki, opinia, lekarstwo, pieczątki, zabieg
+  render/art/clinic.js  przychodnia: budynek, sześciu lekarzy, rejestracja, plakaty, ławki, plaster, dyplom
+  ui/clinic.js          arkusze przychodni: lekarz, „Karta Pacjenta”, pacjent w oknie „Rozmowa”
+  render/art/pose.js    ruch postaci (2026-12-23): pozy mieszkańców, gości, lekarzy i Henia z zegara gry
   data/forest.js        Las za farmą (L1, Analiza 13): polany, runo według pór roku, chochliki Pracu Pracu, stos maili,
                         korytko dzików, latarenka i 12 ciem, zabłąkana kózka (bez importów)
   data/frost.js         mrozy (M1, Analiza 14): `FROST` (dzień listu, wyprzedzenie, przypomnienia, kompost), `COVER`
@@ -623,22 +629,23 @@ w `data/maps.js` sprawdza prostokąt); `kind`: `sleep` (miejsce do spania, 2 × 
 
 ### 5.7. Ulica Sowiogrodu (`data/town.js`, etap F5)
 
-`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **50 × 9** kafelków (`TOWN_W = 50`, `TOWN_H = 9`; do etapu K6 —
-36, do P5a — 41, do PR2 — 45), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
+`TOWN` — scena jak farma i wnętrza (`kind: "miasto"`), **55 × 9** kafelków (`TOWN_W = 55`, `TOWN_H = 9`; do etapu K6 —
+36, do P5a — 41, do PR2 — 45, do przychodni — 50), przewijana w bok (makieta C). Rzędy: 0–2 niebo i dachy (`walls: 3` — zajęte), 3–4 fasady (drzwi w rzędzie 4),
 5–7 bruk (wolny), 8 skrzynki z kwiatami (zajęte — ostatni rząd). `buildings` — sklepy z pomocnika `shop(id, x, name,
 doorX = x + 2)` → `{id, shop, name, x, y: 0, w: 4, h: 5, door: [doorX, 4]}`: Kozi Sklepik (x 1), Warsztat Pójdźki (9),
 Stolarnia Puchacza (14), Kwiaciarnia Płomykówki (19), Przytulne Gniazdko (24), **Kuźnia Kozy Bogny (29, drzwi
 w kolumnie 32 — po prawej stronie fasady)**, za nią **Pralnia pod Bąbelkiem** (od PR2: `LAUNDRY = { x: 33, w: 5 }`,
 budynek `{ id: "pralnia", kind: "laundry", name: "Pralnia pod Bąbelkiem", x: 33, y: 0, w: 5, h: 5, door: [35, 4] }`
-bez `shop` — rozdz. 9zzc), dalej **Plac wędrowców** (`PLAZA = { x: LAUNDRY.x + LAUNDRY.w, w: 5 }`, kolumny 38–42; do
-PR2 — 33–37; gość dnia stoi w `VISITOR_SPOT = [PLAZA.x + PLAZA.w − 1, 5]` = [42, 5] — rozdz. 9zb). **`PORT_X =
-PLAZA.x + PLAZA.w` = 43** (do P5a — 34, do PR2 — 38) — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
+bez `shop` — rozdz. 9zzc), **Przychodnia „Anty-Bul”** (od 2026-12-23: `CLINIC = { x: 38, w: 5 }`, `kind: "clinic"`, drzwi
+[40, 4] — rozdz. 9zzt), dalej **Plac wędrowców** (`PLAZA = { x: CLINIC.x + CLINIC.w, w: 5 }`, kolumny 43–47; do
+PR2 — 33–37, do przychodni — 38–42; gość dnia stoi w `VISITOR_SPOT = [PLAZA.x + PLAZA.w − 1, 5]` = [47, 5] — rozdz. 9zb). **`PORT_X =
+PLAZA.x + PLAZA.w` = 48** (do P5a — 34, do PR2 — 38, do przychodni — 43) — pierwsza kolumna nabrzeża (2 kolumny kamienia, dalej
 woda); wszystko w porcie liczy się od niej. `objects`: `farmSign` „Na farmę” (0, 5), `board` tablica ogłoszeń (6, 3)
-2 × 2, `kram` wóz wędrownego gościa (`PLAZA.x + 1` = 39, 3) 3 × 2 z `visitor: true` (obiektem jest tylko w dniach wizyty — P5a), `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
+2 × 2, `kram` wóz wędrownego gościa (`PLAZA.x + 1` = 44, 3) 3 × 2 z `visitor: true` (obiektem jest tylko w dniach wizyty — P5a), `stall` stragan targu (`PORT_X`, 3) 2 × 2 na nabrzeżu, `whale` humbak Henio (`PORT_X + 5`, 5) 2 × 2 w wodzie.
 `water` — prostokąty wody w porcie (zajęte; `spotAt` → `wall`): (`PORT_X + 2`, 3) 5 × 2, (`PORT_X + 2`, 7) 5 × 1,
 (`PORT_X + 5`, 5) 2 × 2 — wokół `pier` — pomostu (`PORT_X + 2` … `PORT_X + 4` × 5–6, wolny). `entry` (1, 6) — Sówka po wejściu; `door` (10, 24) — drogowskaz na farmie (po
 powrocie Sówka staje przed nim: (10, 25)). `shopBuilding(shopId)` — budynek sklepu, `laundryBuilding()` — budynek
-pralni (PR2).
+pralni (PR2), `clinicBuilding()` — przychodni.
 
 ## 6. Symulacja (`sim/`, `state.js`, `creatures.js`)
 
@@ -648,7 +655,7 @@ Pomocniki normalizacji wspólne dla `state.js` i modułów `sim/` (od audytu A1i
 są w `sim/normalize.js` (bez importów): `count(value)` — liczba całkowita ≥ 0 (`Math.max(0, Math.floor(Number(value) || 0))`),
 `isObject(value)` — zwykły obiekt (nie `null`, nie tablica), `strings(value)` — lista napisów bez powtórzeń (nie-lista →
 `[]`), `ints(value)` — lista liczb całkowitych bez powtórzeń. Używają ich: `state.js`, `sim/friends.js`, `sim/kitchen.js`,
-`sim/kram.js`, `sim/laundry.js`, `sim/mine.js`, `sim/tree.js`, `sim/expansion.js`.
+`sim/kram.js`, `sim/laundry.js`, `sim/mine.js`, `sim/tree.js`, `sim/expansion.js`, `sim/clinic.js`.
 
 ```js
 {
@@ -1808,7 +1815,7 @@ choices } | null, cleared: { rocks: [], foes: [], chests: [], pickups: [] }, loa
 - `chooseClass(state, cls)` → `{ ok, outfit }` (strój klasy — K3 rysuje go od razu na Sówce).
 - Siła Packi na muchy (i Kapcia) = najlepsza moc zwykłej broni tej klasy w Skrzyni (`forgedPower`, min. 1) × `strength`
   (3; rozdz. 9k) — liczy `heroStats`.
-- `heroStats(mine, cls, loadout, sparks, buds, meal)` (`buds` — pąki Sowiego Drzewka, od P7 — rozdz. 9zh.3; `meal`
+- `heroStats(mine, cls, loadout, sparks, buds, meal, cure)` (`cure` — zabieg dnia z przychodni, rozdz. 9zzt.3; `buds` — pąki Sowiego Drzewka, od P7 — rozdz. 9zh.3; `meal`
   — danie z Koszyka na drogę, od KU4 — rozdz. 9zv.1) → `{ cls, weapon, maxHp: (serduszka klasy + strój + Iskierka) × 2, damage: moc
 × mnożnik klasy × (Siła ? 1,2 : 1), range, pull (Długi bicz → 4), pierce, block, stars (6 + Księga), cooldown: (1 −
 strój) × (Świeży oddech ? 0,8 : 1), loot: mnożnik klasy + kamizelka, chest: mnożnik klasy + (Szczęście ? 0,25 : 0),
@@ -10370,7 +10377,196 @@ i kózka-pomocnica. Wcześniej mieszkańcy i Henio byli częścią tła z pamię
 kafelku, machanie przy Sówce, brak ruchu przy ograniczonym ruchu, rysunki w każdej pozie. `tests/e2e/telefon/
 farma-przyjaznie.spec.js` („ruch mieszkańców…”) — na ulicy obrazki póz przybywają same, przy ograniczonym ruchu stoją.
 
+## 9zzt. Przychodnia „Anty-Bul” (prośba właściciela z 2026-12-23)
+
+Nowy budynek w Sowiogrodzie z sześcioma lekarzami. **Nazwy z błędami są celowe** (wspólny żart właściciela i gracza):
+„Anty-Bul”, „bul”, Bulolog, Dzupolog, Szponobul, Niekciej, Oczolog — nie poprawiać. Lekarze: mają sprawy pacjentów
+(mieszkańcy Sowiogrodu chorują, Sówka przynosi składniki i oddaje lekarstwo) i robią **zabieg dnia** (bonus do końca dnia).
+Bez terminów i bez kar.
+
+### 9zzt.1. Kiedy się otwiera
+
+Budynek stoi na ulicy od razu, ale zabity deskami, z kartką „Wkrótce otwarcie”; stuknięcie — komunikat `CLINIC_SOON`
+(`ui/texts.js`), do środka nie da się wejść (`enterScene` w `main.js` też to sprawdza), a w zapisie jest pusty wpis.
+Otwiera ją list Wujka Romana `list-przychodnia` „Otwierają przychodnię!” (`data/letters.js`, `clinic: true`, `day: 10`,
+`when: townRank(state) ≥ 1`; `CLINIC_LETTER = { id, rank: 1, day: 10 }`). `sim/day.js`: przy odczycie listu
+`if (letter.clinic) openClinic(state)`, a po poranku w Lesie `events.push(...clinicMorning(state))` — pierwszy pacjent
+przychodzi tego samego ranka. Kto ma już Rangę 1 i 10. dzień, dostaje list pierwszego ranka po aktualizacji.
+
+### 9zzt.2. Katalog (`data/clinic.js` — nowy plik, bez importów)
+
+- `DOCTORS` — kolejność = kolejność stanowisk: `{ id, title, name, about, cure, lines }`:
+
+  | `id`      | Tytuł          | Imię         | Zabieg (`cure`) | Kto to                                             |
+  | --------- | -------------- | ------------ | --------------- | -------------------------------------------------- |
+  | bulolog   | Bulolog ogólny | dr Bulisław  | oklad           | puchacz ze stetoskopem — internista                |
+  | dzupolog  | Dzupolog       | dr Stukpuk   | polerka         | dzięcioł z długim dziobem — od dziobów             |
+  | piorkolog | Piórkolog      | dr Pawcio    | puszenie        | paw z lusterkiem — od piór                         |
+  | szponobul | Szponobul      | dr Klekot    | pilowanie       | bocian z plastrem na nodze — od nóg i pazurów      |
+  | oczolog   | Oczolog        | dr Gałka     | kropelki        | sówka w ogromnych okularach — okulistka            |
+  | niekciej  | Niekciej       | Nikt nie wie | brak (`null`)   | puchata kulka w szlafmycy pod kocem — nikt nie wie |
+
+  `lines` — 5 dymków dnia każdego lekarza; Niekciej ma tylko `NIEKCIEJ_LINE = "Nie kce mi się"` (zawsze ta sama
+  odpowiedź — prośba właściciela), a pod dymkiem jeden z 5 dopisków `NIEKCIEJ_MOODS` (co wtedy robi).
+  `DOCTOR_GENITIVE` („zajrzyj do Szponobula”), `PATIENT_DATIVE` („zanieś … Klementynie”).
+
+- `CURES` — zabiegi dnia `{ name, text, note, mine, effect }`: `oklad` „Okład z ciepłego koca” (`hp: 2` — +1 serduszko na
+  wyprawie), `polerka` „Polerowanie dzioba” (`sell: 0,05` — targ i Kwiaciarnia), `puszenie` „Puszenie piórek” (`fly: 0,25`
+  poza wyprawą, `speed: 0,1` na wyprawie), `pilowanie` „Piłowanie pazurków” (`damage: 0,1`, `ore: 0,25`), `kropelki`
+  „Kropelki z porannej rosy” (`silver: 0,1` — szansa na ★★, `light: 2`). `mine` — opis działania na wyprawie.
+- `CURE_PRICE = 150` Dziupaków, `CASE_PETALS = 5` płatków, `CASE_PAUSE = [1, 3]` dni do następnego pacjenta,
+  `DIPLOMA = { cured: 6, money: 500 }`.
+- `NEED_NAMES` — składniki spraw z odmianą: `kategoria:warzywo`, `kategoria:kwiat` (dowolny plon tej kategorii), `runo`
+  (dowolna rzecz z `FORAGE_KINDS`, `data/forest.js`).
+- `CASES` — 14 spraw (po 2 dla Klementyny, Poli, Bartka, Flory, Oli, Bogny i Henia): `{ id, who, doctor, bul, complaint,
+diagnosis, medicine, thanks, needs, pay, opinion }`; `caseById(id)`. Zapłata 220–260 Dziupaków. `opinion: true` (4 sprawy)
+  — potrzebna druga opinia Niekcieja:
+
+  | `id`            | Lekarz    | „Bul”                      | Lekarstwo              | Składniki           | Zapłata | Opinia |
+  | --------------- | --------- | -------------------------- | ---------------------- | ------------------- | ------- | ------ |
+  | klementyna-cyka | szponobul | Kopytko mi cyka            | Smar do kopytek        | warzywa 2, runo 2   | 240     |        |
+  | klementyna-be   | dzupolog  | Mówię „be” zamiast „me”    | Syrop Emka             | kwiaty 3            | 220     | tak    |
+  | pola-srubki     | oczolog   | Śrubki mi się dwoją        | Kropelki Raz-a-nie-dwa | warzywa 4           | 220     |        |
+  | pola-wkretarka  | bulolog   | Skręca mnie w brzuszku     | Zupka rozkręcająca     | warzywa 3, runo 1   | 240     | tak    |
+  | bartek-drzazga  | szponobul | Drzazga w pazurze          | Maść Drzazga-pa        | kwiaty 2, runo 2    | 240     |        |
+  | bartek-trociny  | piorkolog | Trociny w piórach          | Szampon Antytrocin     | kwiaty 3            | 220     |        |
+  | flora-wiedna    | piorkolog | Pióra mi więdną            | Odżywka do piór        | kwiaty 2, warzywa 2 | 220     |        |
+  | flora-apsik     | bulolog   | Kicham na różowo           | Herbatka Apsikowa      | runo 2, warzywa 2   | 240     |        |
+  | ola-ziewa       | bulolog   | Ziewam i nie mogę przestać | Syrop Pobudkowy        | warzywa 2, kwiaty 2 | 240     | tak    |
+  | ola-poduszki    | oczolog   | Wszędzie widzę poduszki    | Kropelki Niepoduszki   | kwiaty 1, runo 3    | 240     |        |
+  | bogna-kopyto    | szponobul | Kopyto łupie od młota      | Okład Łup-stop         | warzywa 3, runo 2   | 260     |        |
+  | bogna-iskierka  | oczolog   | Iskierka wpadła mi do oka  | Kropelki Gaśniczki     | kwiaty 3, runo 1    | 240     |        |
+  | henio-czkawka   | bulolog   | Morska czkawka             | Beczułka Hep-stop      | warzywa 4, kwiaty 1 | 260     |        |
+  | henio-bulgot    | dzupolog  | Fontanna mi bulgocze       | Pianka Psss            | kwiaty 2, runo 2    | 260     | tak    |
+
+### 9zzt.3. Zapis i zasady (`sim/clinic.js`, `sim/cures.js` — nowe pliki)
+
+Pole zapisu `state.przychodnia` (stary zapis bez niego → `emptyClinic()`; `normalizeClinic(raw)` — błędne pola na bezpieczne,
+nieznane pola i nieznana sprawa z nowszej wersji zostają):
+
+```js
+przychodnia: {
+  open: false, since: 0,        // otwarta (list Wujka) i od którego dnia
+  buff: null,                   // zabieg dnia { id, day }
+  case: null,                   // sprawa { id, stage: "nowa" | "opinia" | "lek" }
+  next: 0,                      // od którego dnia może przyjść następny pacjent
+  stamps: 0, cured: 0,          // pieczątki do wydania i wyleczeni łącznie
+  done: [],                     // sprawy z bieżącej kolejki
+  diploma: false,
+}
+```
+
+`sim/cures.js` (mały moduł, importuje tylko `data/clinic.js`, bo pytają go `sim/friends.js`, `economy`, `actions`, `mine`):
+`clinicOpen(state)`, `currentCase(state)` (sprawa z katalogu + `stage`, albo `null`), `CURE_BOOSTS` (zera), `activeCure(state)`
+(zabieg tylko z dzisiaj), `cureBoosts(id)`, `todayBoosts(state)`.
+
+`sim/clinic.js`:
+
+- `openClinic(state)` — otwarcie (raz), `next = day`.
+- **`clinicMorning(state)`** → `[{ type: "clinicCase", id, who }]`: gdy otwarta, bez sprawy i `day ≥ next`. Możliwe są
+  sprawy, w których pacjent ma otwarty sklep (`friendMet`), a składniki są w zasięgu: kategoria roślin była już kiedyś
+  zebrana (`stats.species`), runo — gdy Las jest otwarty. Z nich te spoza `done`; gdy przeszły wszystkie — nowa kolejka bez
+  ostatniej. Los: `createRng("farma:<seed>:<day>:przychodnia")`.
+- `needsOf`, `haveNeed`, `planNeeds` — składniki z plecaka i skrzyni razem; kolejność brania: niższa jakość, potem tańsze,
+  najpierw plecak. **`giveNeeds(state, doctorId)`** zabiera je i przestawia sprawę na `"opinia"` albo `"lek"`.
+- `askOpinion(state)` — rozmowa z Niekciejem: `"opinia"` → `"lek"`. `caseDoctor(state)` — do którego lekarza teraz iść.
+- **`giveMedicine(state, who)`** → `{ ok, entry, money, friend, stamps, diploma }`: `pay` Dziupaków (`money`,
+  `stats.earned`), `befriend(state, who, 5, "przychodnia")`, +1 pieczątka, +1 wyleczony, `next = day + 1…3`; przy 6. pacjencie
+  dyplom i 500 Dziupaków (raz).
+- `cureCheck` / **`takeCure(state, doctorId, "dziupaki" | "pieczatka")`** — jeden zabieg na dzień gry, za 150 Dziupaków
+  albo pieczątkę. Powody odmowy: `zamknieta`, `bez-zabiegu`, `juz-dzis`, `bez-pieczatek`, `za-malo-dziupakow` (teksty
+  w `ui/clinic.js`).
+- `doctorLine(state, id)` → `{ text, mood }` — dymek dnia (ziarno: dzień i lekarz).
+
+Gdzie działa zabieg: `sellPrice` (`sim/economy.js`) — targ i Kwiaciarnia × 1,05; `qualityChances` (`sim/actions.js`) — `silver`
+
+- 0,1; `heroStats(mine, cls, loadout, sparks, buds, meal, cure = null)` (`sim/mine.js`) — siódmy argument, `care =
+cureBoosts(cure)`: serduszka, siła × 1,1, światło, szybkość, `oreChance` (razem z daniem najwyżej 1); `startRun` zapamiętuje
+  `run.cure` (działa do końca wyprawy, także po północy gry), `normalizeRun` sprawdza go z `CURES`; `owlSpeed()` (`main.js`) poza
+  kopalnią — `1 + fly`.
+
+### 9zzt.4. Ulica i wnętrze (`data/town.js`, `data/scenes.js`)
+
+- `CLINIC = { x: LAUNDRY.x + LAUNDRY.w, w: 5 }` = kolumny **38–42**, zaraz za pralnią; `PLAZA.x` = 43, `PORT_X` = 48,
+  `TOWN_W` = **55** (wszystko w porcie liczy się od `PORT_X`). Budynek `{ id: "przychodnia", kind: "clinic", name:
+"Przychodnia „Anty-Bul”", x: 38, y: 0, w: 5, h: 5, door: [40, 4] }`, `clinicBuilding()`.
+- Scena `clinicScene` (`sceneFor("przychodnia")`, stała): 16 × 9 (`CLINIC_W = CLINIC_STATION_X + 6 × 2`,
+  `CLINIC_STATION_X = 4`), wejście (2, 7), wyjście `exit` (2, 8) → ulica (40, 5). Obiekty: `reception` (0, 3) 3 × 1, sześć
+  `doctor` (x = 4 + 2 · i, y = 3) 2 × 2 z polem `doctor`, ławki `waiting` (5, 6) i (11, 6) po 3 × 1.
+- Muzyka `farma-dom` (`SCENE_MUSIC.przychodnia`), bez pogody i szkodników (`indoor`, `indoors()`).
+
+### 9zzt.5. Rysunki (`render/art/clinic.js` — nowy plik; `render/interior.js`, `render/town.js`, `render/world.js`)
+
+`CLINIC_COLORS`: ściana `#eaf6ff`, lamperia `#cfe8f7`, dach `#ff8fab`, szyld `#fff6e3`, drzwi `#7fd0b8`, szkło `#bfe9f7`, plaster
+`#f7c9a3` z opatrunkiem `#fff1e0`, deski `#c98f55`, fartuch biały. Napisy — Fredoka 700.
+
+- `drawPlaster(context, cx, cy, length, angle)` — zaokrąglony pasek (wysokość 0,36 długości), opatrunek pośrodku i 4 kropki.
+  `drawClinicSign(context, cx, cy, r)` — biała tarcza z różowym środkiem `#ffe3ea`, dwa plastry na krzyż (±45°) i serduszko.
+- **`drawClinic(context, x, bottom, w, { open })`** → `{ roof, sign }`: ściana wysoka na 3,4 kafelka z białym cokołem 0,5,
+  trójkątny różowy dach (szczyt 1,2 nad ścianą) z trzema rzędami falek (9, 6, 3) i białym okapem, na szczycie znak (r 0,46);
+  szyld 2,9 × 0,82: „przychodnia” (0,17) i „Anty-Bul” (0,46, `#d9486b`) z plastrem w rogu; dwa okna (`clinicWindow`: otwarte —
+  różowe zasłonki i kwiatek, zamknięte — dwie deski na krzyż), drzwi z serduszkiem, donice z ziołami. Zamknięta: szyby
+  i drzwi szare, deski na drzwiach i kartka „Wkrótce / otwarcie” na sznurku. `clinicFacade` (`render/town.js`): cień, `drawClinic`,
+  zimą `roofSnowCap` i sople, a znak rysowany jeszcze raz na śniegu.
+- **`drawDoctor(context, id, x, y, pose, ground)`** — (x, y) środek stóp, skala `S = 0,6`, `pose` z `render/art/pose.js`
+  (oddech, główka, skrzydło jak u mieszkańców, rozdz. 9zzs). Wspólny fartuch `coat` (owal 0,62 × 0,64 s, wycięcie z brzuszkiem,
+  guziki, kieszonka): **bulolog** (1,08 S; pióra `#b07a47`, uszka, żółte oczy, białe brwi, stetoskop), **dzupolog** (głowa
+  `#3f3a52` z białymi policzkami, czerwony czubek, opaska z lusterkiem, żółty dziób na 1 s w bok), **piorkolog** (ogon
+  z 9 piór z oczkami, niebieska głowa `#3c8fd1` z koroną, rzęsy, różowe lusterko w skrzydle), **szponobul** (0,86 S; czerwone
+  nogi 0,86 s, plaster na prawej, miętowa kamizelka, czepek z serduszkiem, długi dziób w dół), **oczolog** (0,94 S; koczek
+  ze wstążką, okulary o promieniu 0,31 s z powiększonymi zielonymi oczami), **niekciej** (fioletowa pufa, puchata główka
+  `#cbbfd8` z kępek, oczy na pół przymknięte z workami, szlafmyca w gwiazdki z pomponem, koc w kratę `#e98aa0` pod samą brodę,
+  miętowe kapcie). `DOCTOR_BOX = { left: 1,15, top: 2,15, width: 2,3, height: 2,3 }` — pudełko obrazka z pamięci.
+- `drawSnooze` — trzy litery „z” płynące w górę nad Niekciejem; `drawDoctorCall` — żółte kółko z wykrzyknikiem;
+  `plasterMark(context, cx, cy, ready)` — znaczek nad pacjentem: plaster, a przy gotowym lekarstwie — miętowa buteleczka.
+- Wnętrze `drawClinicRoom` (`render/interior.js`, raz do płótna z pamięci): ściana z lamperią, podłoga w kratkę (biały /
+  `#e6f4ee`), `drawReception` (tablica „Karta Pacjenta” z 6 kółkami, lada z różowym blatem, dzwonek, ulotki, lizaki),
+  `drawStation` (tabliczka z tytułem i plakat: „gdzie buli?”, „myj dziób!”, lustro, „raz, dwa, bul”, tablica okulistyczna
+  „HU / H U H / u h u h u / to jest mrówka”, krzywy plakat z „?”), dywaniki, białe słupki, `drawWaitingBench` (na
+  pierwszej ławce gazetka, na drugiej skarpetka), kwiatek, w rogu znak przychodni albo `drawDiploma`.
+- `render/world.js`: klucz tła ulicy ma `clinicOpen`, klucz wnętrza — dyplom. **`drawClinicPeople`** co klatkę rysuje lekarzy
+  z obrazków pozy (`lek|<id>|<poseKey>`); przy Sówce machają, Niekciej nie macha i nie drepcze (tylko oddycha w połowie
+  tempa i przymyka oczy). Nad lekarzem z `caseDoctor` podskakuje wykrzyknik. Przy ograniczonym ruchu wszyscy stoją.
+- Znaczki na ulicy (`marksOf`, `sim/friends.js`), po kolei: `medicine` (lekarstwo gotowe) → `balloon` (urodziny) → `gift`
+  (dziś bez prezentu) → `plaster` (chory).
+
+### 9zzt.6. Ekran (`ui/clinic.js` — nowy plik; `main.js`, `ui/friends.js`, `ui/sheets.js`, `ui/texts.js`, `ui/svg-icons.js`)
+
+`createClinicSheets(ctx)` → `{ doctor, card, patient, medicine }`; `ctx`: `sheets, state, toast, play, refresh, save, joy, onCured,
+thresholdNote`. Każda zmiana w zapisie — `refresh()` i `save()` od razu.
+
+- **`doctor(id)`** — okno z tytułem lekarza (`className "is-talk is-doctor"`): portret (`doctorCanvas` — ten sam rysunek, pudełko
+  1,6 kafelka, paw 2,1, bocian 2,0), imię i opis, dymek dnia, sekcja pacjenta (`.farma-case`: „bul”, diagnoza, składniki
+  `.farma-ingredient` „3 × dowolne kwiaty (masz 1)”, „Lekarz weźmie: …”, przycisk „Oddaj składniki”), sekcja „Zabieg dnia”
+  (`.farma-cure`: przyciski „150 Dziupaków” i „Pieczątka (masz N)”, po zabiegu „Działa dziś! …”). Niekciej: przy sprawie na
+  etapie `"opinia"` od razu wpisuje się druga opinia.
+- **`card()`** — „Karta Pacjenta” z rejestracji: 6 miejsc na pieczątki, liczby, dyplom, „W poczekalni” (bieżący pacjent i co
+  dalej), zabieg dnia, lista „Przyjmują” z „Porozmawiaj”.
+- **`patient(who)`** — dla okna „Rozmowa” (`ui/friends.js`, `ctx.clinic.patient(id)`): na co się skarży i co dalej; gdy lekarstwo jest
+  gotowe — pierwszy przycisk „Daj lekarstwo” → `medicine(who)`: podziękowanie, nagrody, płatki nad postacią.
+- `ui/texts.js`: `CLINIC_SOON`, `caseStepText(state)` (jedno zdanie, co teraz zrobić — okna, podpowiedź, rozmowa), linijka
+  Poranka `clinicCase` (ikonka `clinic`), `hintFor(…, { place: "przychodnia" })`.
+- `ui/svg-icons.js`: `clinicIcon` (mapa i Poranek), `medicineIcon`, `stampIcon({ full })`. Mapa (`ui/sheets.js`): miejsce
+  „Przychodnia „Anty-Bul”” między Pralnią a Lasem — otwarta: prosto do środka, zamknięta: przed drzwi na ulicy.
+- `ui/mine-sheets.js` (Przedsionek): linijka „Zabieg dnia: … ” (`.farma-mine-cure`), gdy zabieg działa na wyprawie.
+- `main.js`: `openClinicDoor()` (dzwonek 0,3, wysokość 1,35), stuknięcie lekarza („hu-hu” 0,25, u Niekcieja — klik), rejestracji
+  (dzwonek) i ławki (komunikat). `ambient()` w przychodni — `true` (12 klatek na sekundę). Dźwięki: składniki `babelki`,
+  zabieg `lisc-zloty`, opinia `ziewniecie`, wyleczenie `zakup`, dyplom `rekord`. Haki testowe: `clinic()`, `openDoctor(id)`,
+  `openClinicCard()`, `clinicStart(caseId, stage)`.
+- „Jak grać?” (`shared/meta/guides-data.js`): 16. karta `przychodnia`.
+
+### 9zzt.7. Testy
+
+`tests/unit/farma-przychodnia.test.mjs` (12 testów: katalog, zamknięta do listu, stare i nowsze zapisy, los pacjenta, droga
+pacjenta, druga opinia, kolejka i dyplom, zabieg i jego działanie, ulica i wnętrze, znaczki, rysunki w każdej pozie);
+`tests/e2e/telefon/farma-przychodnia.spec.js` (zabita deskami — komunikat i zapis bez zmian; cała droga pacjenta z zapisem na
+emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
+
 ## 10. Style (`style.css`)
+
+- Przychodnia „Anty-Bul” (rozdz. 9zzt): `.farma-doctor-portrait` (błękitne tło portretu), `.farma-case` (tło `#ffeef3`) i `.farma-cure`
+  (`#e8f8f1`) — ramka 2 px `--kontur`, promień 14 px; `.farma-case-bul`, `.farma-case-label`, `.farma-cure-actions`, `.farma-doctor-mood`
+  (kursywa), `.farma-stamps` (pieczątki 40 px), wyłączone przyciski w tych ramkach — szare (`#e4e0ea`, tekst `#7d7590`).
 
 - Gniazdko (F12): `.farma-shop-group` (nagłówek grupy ozdób: margines 8 px u góry, pogrubiony, bez kropki listy;
   od K6 także grupy Kuźni).
@@ -10449,6 +10645,10 @@ farma-przyjaznie.spec.js` („ruch mieszkańców…”) — na ulicy obrazki pó
   wyśrodkowany, najwyżej 640 px.
 
 ## 11. Testy
+
+- `farma-przychodnia` (2026-12-23) — Przychodnia „Anty-Bul”: katalog, otwarcie listem, zapis, droga pacjenta, zabieg dnia,
+  rysunki; e2e `farma-przychodnia.spec.js` — zabity deskami budynek i cała droga pacjenta (rozdz. 9zzt.7).
+- `farma-ruch` (2026-12-23) — pozy i ruch postaci (rozdz. 9zzs.4).
 
 - `farma-kozie-odmiany` (M3, Analiza 14 — NIESPODZIANKA) — 6 kozich odmian nigdy w sklepie, hicie dnia i zamówieniach,
   ok. 10% siewów (los z ziarnem), nazwa i „Wykop” jak u zwykłej rośliny do 2. etapu, rysunek etapów 0–2 identyczny ze

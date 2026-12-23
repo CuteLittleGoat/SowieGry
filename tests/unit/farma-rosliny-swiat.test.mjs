@@ -146,8 +146,8 @@ test("R7 „Jak grać?”: 11. karta Farmy — tabliczka „Powiększ”, zadani
   const cards = guideFor("farma").cards;
   // Od KU5 (etap 4) po niej jest jeszcze 12. karta — „Kuchnia i Koszyk na drogę”, od Z4 — 13. „Zagroda”.
   // Od PR7 — 14. karta „Pralnia pod Bąbelkiem”, od L6 — 15. „Las za farmą”.
-  assert.equal(cards.length, 15);
-  const card = cards.at(-5);
+  assert.equal(cards.length, 16); // od 2026-12-23 ostatnia jest karta „Przychodnia „Anty-Bul””
+  const card = cards.at(-6);
   assert.deepEqual([card.id, card.title, card.gesture], ["rozbudowa", "Większa farma i rośliny niezwykłe", "tap"]);
   for (const word of ["Powiększ", "Bartk", "Oddaj", "niezwykłych", "świecą", "nasionka-sówki"]) {
     assert.ok(card.text.includes(word), word);

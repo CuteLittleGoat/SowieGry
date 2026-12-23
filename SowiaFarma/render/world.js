@@ -14,10 +14,12 @@ import { tilesOf } from "../sim/areas.js";
 import { areaTop, boarTiles, forageTile, pigeonTile } from "../world/tilemap.js";
 import { boarPose, drawBoar, drawPigeon, paintBoar, paintPigeon, pigeonPose } from "./creatures.js";
 import { drawInterior, drawSlot } from "./interior.js";
+import { caseDoctor, clinicOpen } from "../sim/clinic.js";
+import { DOCTOR_BOX, drawDoctor, drawDoctorCall, drawSnooze, plasterMark } from "./art/clinic.js";
 import { drawLaundryActors } from "./laundry.js";
 import { laundryOpen } from "../sim/laundry.js";
 import { createMagicLayer, glowStrength } from "./magic.js";
-import { poseKey, residentPose, whalePose } from "./art/pose.js";
+import { STILL, poseKey, residentPose, whalePose } from "./art/pose.js";
 import { balloonMark, drawResident, drawTown, giftMark, npcWhale } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawWoods, goatBush, woodsKey } from "./woods.js";
@@ -27,7 +29,7 @@ import { paintItemIcon, paintTruffle } from "./art/items.js";
 import { forageTileOf, impTile, truffleTile } from "../world/forest-scene.js";
 import { gladeOpen, lanternHung } from "../sim/forest.js";
 import { drawOutfit } from "./art/outfits.js";
-import { roundRectPath } from "./art/kit.js";
+import { roundRectPath, shadow } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
 import {
   farmMarks,
@@ -209,7 +211,7 @@ export function createWorldRenderer({
     const unit = terrainUnit(scene, ppu);
     const owned = ownedUniques(state);
     const objects = scene.objects.filter((object) => objectShown(object, state.levels, owned));
-    const indoor = scene.kind === "dom" || scene.kind === "szklarnia" || scene.kind === "pralnia";
+    const indoor = ["dom", "szklarnia", "pralnia", "przychodnia"].includes(scene.kind);
     const key = [
       scene.id,
       unit,
@@ -228,6 +230,8 @@ export function createWorldRenderer({
       indoor ? `${state.weather?.today}:${state.weather?.upcoming?.[0]}` : "",
       // Pralnia (PR5): żelazko parowe na desce albo magiel zamiast deski (poziom `zelazko` nie zmienia sceny).
       scene.kind === "pralnia" ? state.levels.zelazko || 0 : "",
+      // Przychodnia „Anty-Bul”: dyplom na ścianie.
+      scene.kind === "przychodnia" && state.przychodnia?.diploma ? 1 : "",
       // Kopalnia (etap K3): poziom i to, co na nim zrobiono (rozbite kamienie, otwarte skrzynki, drabina).
       scene.mine ? scene.version : "",
       // Dom: kalendarz na ścianie pokazuje dzień pory roku (uwaga z 2026-12-02), gablota — skamieniałości (K6).
@@ -251,6 +255,8 @@ export function createWorldRenderer({
             // Pralnia pod Bąbelkiem (etap 4): fasada zabita deskami albo odnowiona (PR3), szyld z bąbelkiem (PR5).
             laundryOpen(state) ? 1 : 0,
             state.levels.szyld ? 1 : 0,
+            // Przychodnia „Anty-Bul”: zabita deskami albo otwarta (list Wujka).
+            clinicOpen(state) ? 1 : 0,
           ].join(",")
         : "",
       // Farma: dzwoneczki kózek pod okapem domu (P4b-2b). Goście i kózka-pomocnica ruszają się — co klatkę.
@@ -587,7 +593,43 @@ export function createWorldRenderer({
       const cx = mark.whale ? mark.x + 1.15 : mark.x + 0.5;
       const cy = (mark.whale ? mark.y - 0.05 : mark.y - 0.45) + bob;
       if (mark.mark === "balloon") balloonMark(context, cx, cy - 0.1);
+      else if (mark.mark === "plaster" || mark.mark === "medicine")
+        plasterMark(context, cx, cy, mark.mark === "medicine");
       else giftMark(context, cx, cy);
+    }
+  }
+
+  /**
+   * Lekarze Przychodni „Anty-Bul” (2026-12-23) na swoich stanowiskach — ruszają się jak mieszkańcy (render/art/pose.js);
+   * Niekciejowi nie kce się machać ani dreptać (tylko oddycha i przysypia, nad nim „z z z”). Nad lekarzem, do którego
+   * Sówka ma teraz sprawę pacjenta — podskakujący wykrzyknik.
+   */
+  function drawClinicPeople(scene, state, time, { ppu, owl }) {
+    const wanted = caseDoctor(state);
+    const still = reducedMotion();
+    for (const object of scene.objects) {
+      if (object.kind !== "doctor") continue;
+      const id = object.doctor;
+      const lazy = id === "niekciej";
+      const near = !lazy && owlNear(owl, object.x + 0.5, object.y + 1);
+      const full = residentPose(id, { time: lazy ? time * 0.5 : time, reducedMotion: still, near });
+      const pose = lazy ? { ...STILL, breath: full.breath, blink: full.blink, tilt: full.tilt ? 1 : 0 } : full;
+      const x = object.x + object.w / 2 + pose.step;
+      const y = object.y + object.h - 0.14;
+      shadow(context, x, y, lazy ? 0.58 : 0.42, 0.08);
+      putCreature(
+        creatureSprite(
+          `lek|${id}|${poseKey(pose)}`,
+          ppu,
+          (sprite) => drawDoctor(sprite, id, 0, 0, pose, false),
+          DOCTOR_BOX,
+        ),
+        x,
+        y - pose.hop,
+        DOCTOR_BOX,
+      );
+      if (lazy) drawSnooze(context, x, y, still ? 0 : time);
+      if (wanted === id) drawDoctorCall(context, x - 0.62, y - 1.5 + (still ? 0 : Math.sin(time * 3) * 0.06));
     }
   }
 
@@ -765,9 +807,11 @@ export function createWorldRenderer({
             })
           : scene.kind === "pralnia"
             ? drawLaundryActors(context, scene, state, reducedMotion() ? 0 : time)
-            : scene.kind === "las"
-              ? drawWoodsActors(scene, state, time, scared, ppu, evening)
-              : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time, { rect, ppu, owl })),
+            : scene.kind === "przychodnia"
+              ? drawClinicPeople(scene, state, time, { ppu, owl })
+              : scene.kind === "las"
+                ? drawWoodsActors(scene, state, time, scared, ppu, evening)
+                : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time, { rect, ppu, owl })),
       );
       drawTarget(target);
       drawPath(path);

@@ -44,12 +44,14 @@ import {
 } from "../sim/mine.js";
 import { mealEffectsText } from "../data/recipes.js";
 import { budWorksFor } from "../data/tree.js";
+import { CURES } from "../data/clinic.js";
+import { activeCure } from "../sim/cures.js";
 import { kitchenOpen } from "../sim/kitchen.js";
 import { treeView } from "../sim/tree.js";
 import { iconRatio } from "./icons.js";
 import { button, el, finishRow, picture, svgSpan } from "./sheets.js";
 import { treeIcon } from "./tree-icons.js";
-import { classIcon, heartsRow, lockIcon, placeIcon, sparkleIcon } from "./svg-icons.js";
+import { classIcon, clinicIcon, heartsRow, lockIcon, placeIcon, sparkleIcon } from "./svg-icons.js";
 
 const SLOT_NAMES = Object.freeze({ bron: "Broń", reka: "Druga ręka", stroj: "Strój", amulet: "Amulet", pas: "Pas" });
 const PIC_PX = 40;
@@ -271,6 +273,13 @@ export function createMineSheets(ctx) {
       content.append(list);
       const basket = mealRow(state);
       if (basket) content.append(basket);
+      // Zabieg dnia z Przychodni „Anty-Bul” (2026-12-23) — zapisuje się przy zejściu i działa do końca wyprawy.
+      const cure = activeCure(state);
+      if (cure && CURES[cure].mine) {
+        const note = el("p", "farma-note farma-mine-cure");
+        note.append(svgSpan(clinicIcon()), ` Zabieg dnia: ${CURES[cure].name} — ${CURES[cure].mine}.`);
+        content.append(note);
+      }
     }
     content.append(...looks(mine));
     const check = canStartRun(state);

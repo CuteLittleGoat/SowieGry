@@ -61,7 +61,17 @@ import {
   washerOf,
 } from "../../SowiaFarma/sim/laundry.js";
 import { visitorOn } from "../../SowiaFarma/sim/visitors.js";
-import { LAUNDRY, PLAZA, PORT_X, TOWN, TOWN_W, laundryBuilding, shopBuilding } from "../../SowiaFarma/data/town.js";
+import { openClinic } from "../../SowiaFarma/sim/clinic.js";
+import {
+  CLINIC,
+  LAUNDRY,
+  PLAZA,
+  PORT_X,
+  TOWN,
+  TOWN_W,
+  laundryBuilding,
+  shopBuilding,
+} from "../../SowiaFarma/data/town.js";
 import { bubble, drawLaundry } from "../../SowiaFarma/render/art/laundry.js";
 import { drawTown } from "../../SowiaFarma/render/town.js";
 import { MAP_ICONS } from "../../SowiaFarma/ui/svg-icons.js";
@@ -647,8 +657,9 @@ test("Pralnia PR2: budynek na ulicy między Kuźnią a Placem wędrowców — dr
   );
   assert.deepEqual(LAUNDRY, { x: 33, w: 5 });
   assert.equal(building.x, forge.x + forge.w);
-  assert.equal(PLAZA.x, building.x + building.w);
-  assert.deepEqual([TOWN_W, PORT_X, TOWN.w], [50, 43, 50]);
+  // Od 2026-12-23 między pralnią a placem stoi Przychodnia „Anty-Bul” (5 kolumn).
+  assert.equal(PLAZA.x, building.x + building.w + CLINIC.w);
+  assert.deepEqual([TOWN_W, PORT_X, TOWN.w], [55, 48, 55]);
   const [doorX, doorY] = building.door;
   assert.deepEqual([doorX, doorY], [35, 4]);
   assert.equal(spotAt(TOWN, state, doorX, doorY).kind, "door");
@@ -694,6 +705,8 @@ test("Pralnia PR2: fasada — zamknięta z deskami i kartką „Wkrótce otwarci
     const state = defaultState("f-pral5");
     state.day = day;
     state.levels.pralnia = level;
+    // Kartka „Wkrótce otwarcie” wisi też na zamkniętej Przychodni „Anty-Bul” — tu otwartej, żeby sprawdzić pralnię.
+    openClinic(state);
     const street = fakeContext();
     drawTown(street, TOWN, state);
     assert.equal(street.calls.bad, 0, `${day}/${level}`);

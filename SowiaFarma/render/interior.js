@@ -57,6 +57,14 @@ import {
   drawPatioWall,
   drawSewingMachine,
 } from "./art/laundry.js";
+import {
+  CLINIC_COLORS,
+  drawClinicSign,
+  drawDiploma,
+  drawReception,
+  drawStation,
+  drawWaitingBench,
+} from "./art/clinic.js";
 import { treeView } from "../sim/tree.js";
 
 // Linia, na której stoją doniczki (parapet, półka, podstawka) — w kafelku miejsca, tak jak linia ziemi rośliny
@@ -1219,10 +1227,59 @@ function drawLaundryRoom(context, scene, state) {
   drawPatioWall(context, yard, { top, bottom, h: scene.h });
 }
 
-/** Wnętrze sceny `scene` (dom, szklarnia albo pralnia) — wszystko, co stoi w miejscu; rysowane raz do płótna z pamięci. */
+/**
+ * Przychodnia „Anty-Bul” (2026-12-23), wszystko nieruchome: jasnoniebieska ściana z białą lamperią, rejestracja
+ * z „Kartą Pacjenta”, nad stanowiskami tabliczki lekarzy i plakaty, dywaniki stanowisk, dwie ławki poczekalni, kwiatek,
+ * dyplom (gdy Sówka go ma) i drzwi na ulicę. Lekarzy rysuje render/world.js w każdej klatce (`drawClinicPeople`).
+ */
+function drawClinicRoom(context, scene, state) {
+  const { walls, w, h } = scene;
+  context.fillStyle = CLINIC_COLORS.wall;
+  context.fillRect(0, 0, w, walls);
+  context.fillStyle = CLINIC_COLORS.panel;
+  context.fillRect(0, walls - 0.75, w, 0.75);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, walls - 0.8, w, 0.08);
+  tileFloor(context, 0, walls, w, h - 1 - walls, "#ffffff", "#e6f4ee");
+  context.fillStyle = shade(CLINIC_COLORS.panel, -0.12);
+  context.fillRect(0, walls - 0.08, w, 0.08);
+  for (const object of scene.objects) {
+    if (object.kind === "doctor") {
+      const cx = object.x + object.w / 2;
+      drawStation(context, object.doctor, cx);
+      // Dywanik stanowiska i listwa między stanowiskami.
+      ell(context, cx, walls + 1.86, 0.92, 0.22, object.doctor === "niekciej" ? "#d9ccf2" : "#ffd6e0", LINE * 0.7);
+      ell(context, cx, walls + 1.86, 0.74, 0.15, object.doctor === "niekciej" ? "#e9e1fa" : "#ffe9ef", 0);
+      if (object.x > 4) roundRect(context, object.x - 0.05, 0.2, 0.1, walls - 0.28, 0.04, "#ffffff", LINE * 0.6);
+    } else if (object.kind === "reception") drawReception(context, object.x, walls);
+    else if (object.kind === "waiting")
+      drawWaitingBench(context, object.x, object.y, object.w, object.id === "lawka-2" ? 1 : 0);
+  }
+  roundRect(context, 3.92, 0.2, 0.1, walls - 0.28, 0.04, "#ffffff", LINE * 0.6);
+  // Dyplom Sówki albo znak przychodni w rogu przy drzwiach.
+  if (state.przychodnia?.diploma) drawDiploma(context, 3.4, 1.5);
+  else drawClinicSign(context, 3.4, 1.45, 0.36);
+  // Kwiatek w rogu poczekalni.
+  shadow(context, w - 0.7, h - 1.06, 0.34, 0.06);
+  for (const angle of [-1, -0.35, 0.35, 1])
+    leaf(context, w - 0.7, h - 1.4, 0.5, 0.18, angle, "#5cb85f", { vein: false });
+  paintPot(context, w - 0.7, h - 1.08, 1.3);
+  // Przednia ściana i drzwi na ulicę.
+  context.fillStyle = CLINIC_COLORS.panel;
+  context.fillRect(0, h - 1, w, 1);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, h - 1, w, 0.08);
+  for (const object of scene.objects) if (object.kind === "exit") exitDoor(context, object.x, object.y);
+}
+
+/**
+ * Wnętrze sceny `scene` (dom, szklarnia, pralnia albo przychodnia) — wszystko, co stoi w miejscu; rysowane raz do
+ * płótna z pamięci.
+ */
 export function drawInterior(context, scene, state) {
   if (scene.kind === "dom") drawHouse(context, scene, state);
   else if (scene.kind === "pralnia") drawLaundryRoom(context, scene, state);
+  else if (scene.kind === "przychodnia") drawClinicRoom(context, scene, state);
   else drawGreenhouse(context, scene, state);
 }
 

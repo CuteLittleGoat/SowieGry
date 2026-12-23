@@ -14,6 +14,7 @@ import { FRIENDS } from "../data/friends.js";
 import { SHOPS } from "../data/npcs.js";
 import { PLAZA, PORT_X } from "../data/town.js";
 import { festivalToday, shopOpen } from "../sim/economy.js";
+import { clinicOpen } from "../sim/clinic.js";
 import { laundryOpen } from "../sim/laundry.js";
 import { visitorOn } from "../sim/visitors.js";
 import {
@@ -38,6 +39,7 @@ import { COLORS, icicles, roofSnowCap, setSeasonLook } from "./ground.js";
 import { seasonOf } from "../config.js";
 import { weatherIcon } from "./interior.js";
 import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket, parasol } from "./art/decor.js";
+import { drawClinic, drawClinicSign } from "./art/clinic.js";
 import { drawLaundry } from "./art/laundry.js";
 import { drawForge, forgeApron } from "./art/mine.js";
 import { STILL, goatHoof, owlWing, whalePose, withBreath, withTilt } from "./art/pose.js";
@@ -545,6 +547,20 @@ function laundryFacade(context, building, open, sign = false) {
   icicles(context, x + 0.1, x + w - 0.1, roof[0][1], Math.max(3, Math.round(w * 1.5)));
 }
 
+/**
+ * Przychodnia „Anty-Bul” (2026-12-23): rysunek `drawClinic` (render/art/clinic.js) na krawężniku jak fasady sklepów;
+ * zimą czapa śniegu na dachu i sople. Do listu Wujka Romana — zabita deskami, z kartką „Wkrótce otwarcie”.
+ */
+function clinicFacade(context, building, open) {
+  const { x, w } = building;
+  const bottom = 4.95;
+  shadow(context, x + w / 2, bottom, w / 2 - 0.1, 0.1, 0.2);
+  const { roof, sign } = drawClinic(context, x, bottom, w, { open });
+  roofSnowCap(context, roof);
+  drawClinicSign(context, ...sign);
+  icicles(context, x + 0.1, x + w - 0.1, roof[0][1], Math.max(3, Math.round(w * 1.5)));
+}
+
 // Tablica ogłoszeń z karteczkami zamówień.
 function noticeBoard(context, object, orders) {
   const { x, y } = object;
@@ -726,6 +742,10 @@ export function drawTown(context, scene, state) {
   for (const building of scene.buildings) {
     if (building.kind === "laundry") {
       laundryFacade(context, building, laundryOpen(state), laundryOpen(state) && Boolean(state.levels?.szyld));
+      continue;
+    }
+    if (building.kind === "clinic") {
+      clinicFacade(context, building, clinicOpen(state));
       continue;
     }
     const need = SHOPS[building.shop]?.rank ?? 0;

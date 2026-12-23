@@ -43,6 +43,7 @@ import { PLANTS, inSeason, isAnimal, plantById, seedKey } from "../data/plants.j
 import { UPGRADES, costOf, maxLevel } from "../data/upgrades.js";
 import { tilesOf } from "./areas.js";
 import { addTo, canAdd, countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
+import { todayBoosts } from "./cures.js";
 import { questProgress, questReady } from "./expansion.js";
 import { coversInShop } from "./frost.js";
 import { discounted, festivalPetals, orderPetals, sellBonus, shopDiscount } from "./friends.js";
@@ -165,6 +166,8 @@ export function sellPrice(state, key, place = "targ") {
   if (bonus) price *= 1 + bonus.percent / 100;
   // Sowie Drzewko (P7): „Uczciwa skrzynka” z Gałązki Farmy — skrzynka sprzedaży płaci o 3% więcej.
   if (place === "skrzynka") price *= 1 + farmBoosts(state).box;
+  // Przychodnia „Anty-Bul”: wypolerowany dziób (zabieg dnia) — targ i Kwiaciarnia płacą dziś o 5% więcej za plony.
+  if (place === "targ" || place === "kwiaciarnia") price *= 1 + todayBoosts(state).sell;
   return Math.max(1, Math.round(price));
 }
 

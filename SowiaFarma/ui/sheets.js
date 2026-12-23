@@ -55,6 +55,7 @@ import {
   shopOffers,
   takeFromBox,
 } from "../sim/economy.js";
+import { clinicOpen } from "../sim/clinic.js";
 import { laundryOpen } from "../sim/laundry.js";
 import { MOTH_IDS } from "../data/forest.js";
 import { albumCount, forestOpen } from "../sim/forest.js";
@@ -790,6 +791,14 @@ export function createSheets(ctx) {
         laundryOpen(state)
           ? "Kosze z praniem od mieszkańców."
           : "Wkrótce otwarcie — stoi w Sowiogrodzie między Kuźnią a Placem wędrowców.",
+      ],
+      // Przychodnia „Anty-Bul” (2026-12-23): po liście Wujka — od razu do środka; wcześniej Sówka staje przed drzwiami.
+      [
+        "przychodnia",
+        "Przychodnia „Anty-Bul”",
+        clinicOpen(state)
+          ? "Sześciu lekarzy, zabieg dnia i Karta Pacjenta."
+          : "Wkrótce otwarcie — stoi w Sowiogrodzie zaraz za Pralnią.",
       ],
       // Las za farmą (Analiza 13, L6): po liście Wujka Sówka staje w Lesie przy furtce; wcześniej — opis.
       [

@@ -297,6 +297,8 @@ export const MORNING_ICONS = Object.freeze({
   target: targetIcon,
   // Pralnia pod Bąbelkiem (etap 4, PR3): nowe kosze, pranie wyschło w nocy, odnowiona pralnia (rysunek niżej — z mapy).
   laundry: (options) => laundryIcon(options),
+  // Przychodnia „Anty-Bul” (2026-12-23): nowy pacjent (rysunek niżej — z mapy).
+  clinic: (options) => clinicIcon(options),
   // Las za farmą (Analiza 13, L2–L4): runo i chochliki, odzyskana polana, trufla, zabłąkana kózka.
   forest: forestIcon,
   // L5: ćmy przy latarence.
@@ -386,6 +388,41 @@ export const laundryIcon = (options) =>
      <circle cx="31.5" cy="5.5" r="3.4" fill="#cdeefe" stroke="${K}" stroke-width="1.4"/>
      <circle cx="36" cy="11" r="2.2" fill="#cdeefe" stroke="${K}" stroke-width="1.2"/>
      ${shine(17.6, 21.8, 1.8, 0.9, -40)}${shine(30.4, 4.4, 1.1, 0.6, -40)}`,
+    options,
+  );
+
+/** Przychodnia „Anty-Bul” (mapa i karta „Poranek”): biała tarcza, dwa plastry na krzyż i serduszko. */
+export const clinicIcon = (options) =>
+  iconSvg(
+    `<circle cx="20" cy="20" r="15.5" fill="#ffe3ea" stroke="${K}" stroke-width="2"/>
+     <g transform="rotate(45 20 20)"><rect x="6.5" y="15.6" width="27" height="8.8" rx="4.4" fill="#f7c9a3" stroke="${K}" stroke-width="1.8"/></g>
+     <g transform="rotate(-45 20 20)"><rect x="6.5" y="15.6" width="27" height="8.8" rx="4.4" fill="#f7c9a3" stroke="${K}" stroke-width="1.8"/>
+     <rect x="15" y="15.6" width="10" height="8.8" fill="#fff1e0" stroke="${K}" stroke-width="1.4"/></g>
+     <path d="M20 24.4 C14.6 20.6 16.6 16.4 20 18.6 C23.4 16.4 25.4 20.6 20 24.4 Z" fill="#ff6f91" stroke="${K}" stroke-width="1.3"/>
+     ${shine(12.4, 9.6, 2.4, 1.1, -40)}`,
+    options,
+  );
+
+/** Buteleczka z lekarstwem (serduszko na etykiecie) — lekarstwo dla pacjenta. */
+export const medicineIcon = (options) =>
+  iconSvg(
+    `<rect x="14.5" y="4.5" width="11" height="6.5" rx="2" fill="#c98f55" stroke="${K}" stroke-width="1.8"/>
+     <path d="M14 11 H26 V14.5 Q31 17 31 22 V32 Q31 35.5 27.5 35.5 H12.5 Q9 35.5 9 32 V22 Q9 17 14 14.5 Z" fill="#9fe0cc" stroke="${K}" stroke-width="2"/>
+     <rect x="12.6" y="20" width="14.8" height="11" rx="2" fill="#fffaf2" stroke="${K}" stroke-width="1.4"/>
+     <path d="M20 29.4 C14.8 25.8 16.8 21.8 20 24 C23.2 21.8 25.2 25.8 20 29.4 Z" fill="#ff6f91" stroke="${K}" stroke-width="1.2"/>
+     ${shine(12.6, 17.8, 1.6, 0.8, -60)}`,
+    options,
+  );
+
+/** Pieczątka w Karcie Pacjenta: różowe kółko z serduszkiem (`full: false` — puste miejsce na pieczątkę). */
+export const stampIcon = ({ full = true, ...options } = {}) =>
+  iconSvg(
+    full
+      ? `<circle cx="20" cy="20" r="15" fill="#ffe3ea" stroke="#e8547a" stroke-width="2.4"/>
+         <circle cx="20" cy="20" r="11.4" fill="none" stroke="#e8547a" stroke-width="1.2" stroke-dasharray="2.4 2"/>
+         <path d="M20 27.6 C10.6 21 14.2 13.6 20 17.6 C25.8 13.6 29.4 21 20 27.6 Z" fill="#ff6f91" stroke="#c9345a" stroke-width="1.6"/>
+         ${shine(16.4, 18, 1.6, 0.8, -40)}`
+      : `<circle cx="20" cy="20" r="15" fill="#fffaf2" stroke="#b9b0c4" stroke-width="2" stroke-dasharray="4 3"/>`,
     options,
   );
 
@@ -493,6 +530,8 @@ export const MAP_ICONS = Object.freeze({
   szklarnia: greenhouseIcon,
   miasteczko: townIcon,
   pralnia: laundryIcon,
+  // Przychodnia „Anty-Bul” (2026-12-23).
+  przychodnia: clinicIcon,
   // Las za farmą (L6): ten sam świerczek z grzybkiem co na karcie „Poranek”.
   las: forestIcon,
 });

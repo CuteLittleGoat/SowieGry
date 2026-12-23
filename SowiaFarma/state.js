@@ -14,6 +14,7 @@ import { morning } from "./sim/day.js";
 import { friendsSummary, leavesOf, normalizeFriends, restoreUniqueDecor } from "./sim/friends.js";
 import { dishesCooked, emptyKitchen, normalizeKitchen } from "./sim/kitchen.js";
 import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
+import { emptyClinic, normalizeClinic } from "./sim/clinic.js";
 import { emptyForest, forestSummary, normalizeForest, restoreAlbumLamp } from "./sim/forest.js";
 import { emptyFrost, normalizeFrost } from "./sim/frost.js";
 import { normalizeKram } from "./sim/kram.js";
@@ -119,6 +120,8 @@ export function defaultState(seed = newSeed()) {
     kitchen: emptyKitchen(),
     // Pralnia pod Bąbelkiem (etap 4, PR1 — Analiza 10, rozdz. 5–6): kosze, maszyny, liczniki — sim/laundry.js.
     pralnia: emptyLaundry(),
+    // Przychodnia „Anty-Bul” (2026-12-23): zamknięta do listu Wujka; zabieg dnia, pacjent, pieczątki — sim/clinic.js.
+    przychodnia: emptyClinic(),
     // Las za farmą (Analiza 13, etap L1): polany, runo, chochliki, dziki, latarenka, ćmy, kózka — sim/forest.js.
     las: emptyForest(),
     // Mrozy (Analiza 14, M1): dzień listu z ostrzeżeniem i licznik zmarzniętych roślin — sim/frost.js.
@@ -305,6 +308,8 @@ export function loadState(input) {
     quests: normalizeQuests(raw.quests),
     kitchen: normalizeKitchen(raw.kitchen),
     pralnia: normalizeLaundry(raw.pralnia),
+    // Przychodnia „Anty-Bul” (2026-12-23): stary zapis bez `przychodnia` — zamknięta do listu Wujka.
+    przychodnia: normalizeClinic(raw.przychodnia),
     // Las za farmą (etap L1): stary zapis bez `las` — Las zamknięty do listu Wujka, album ciem pusty.
     las: normalizeForest(raw.las),
     // Mrozy (Analiza 14, M1): stary zapis bez `frost` — list z ostrzeżeniem jeszcze nie przyszedł, mróz nie działa.

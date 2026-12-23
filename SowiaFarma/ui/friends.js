@@ -231,7 +231,8 @@ export function giftGainText(result) {
 
 /**
  * Arkusze przyjaźni. ctx: { sheets (`show`), state(), atlas (kózki z atlasu), items (ikony rzeczy — render/items.js),
- * toast(text), play(name, options), refresh(), onShop(shopId), onMarket(), onGift(id, result) }.
+ * toast(text), play(name, options), refresh(), onShop(shopId), onMarket(), onGift(id, result), clinic: { patient(id) }
+ * (pacjent przychodni — ui/clinic.js) }.
  */
 export function createFriendSheets(ctx) {
   const portrait = (id, size, className = "farma-portrait") => {
@@ -323,6 +324,13 @@ export function createFriendSheets(ctx) {
         onClick: () => giftPicker(id),
       },
     ];
+    // Pacjent Przychodni „Anty-Bul” (2026-12-23): na co choruje i co dalej; gotowe lekarstwo — przycisk na pierwszym
+    // miejscu.
+    const patient = ctx.clinic?.patient(id);
+    if (patient) {
+      content.append(patient.node);
+      if (patient.action) actions.unshift(patient.action);
+    }
     // Gość na farmie (P4b) jest dziś poza sklepem — bez przycisku „Sklep” (sklep w Sowiogrodzie działa dalej).
     const away = visitorIds(state).includes(id);
     if (away) content.append(el("p", "farma-note farma-talk-visit", `${friend.short} odwiedza dziś Twoją farmę.`));

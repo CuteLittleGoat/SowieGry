@@ -8,7 +8,9 @@
 // (`grantNotebook` z sim/kitchen.js). `forest: true` (Analiza 13, L2) — list otwiera Las za farmą. `recipe` (L6) —
 // w kopercie przepis (sim/day.js, `learnRecipe`): leśne przysmaki po odzyskaniu polan Lasu. `frost: true` (Analiza 14,
 // M1) — list z ostrzeżeniem przed mrozem (sim/frost.js, `warnFrost`); w Trybie Przytulnym nie przychodzi.
+// `clinic: true` (2026-12-23) — list otwiera Przychodnię „Anty-Bul” (sim/clinic.js, `openClinic`).
 import { RANK_HEARTS, calendarOf } from "../config.js";
+import { CLINIC_LETTER } from "./clinic.js";
 import { COVER, FROST, FROST_LETTER } from "./frost.js";
 import { LAUNDRY_LETTER } from "./laundry.js";
 import { KITCHEN_DOM_LEVEL } from "./recipes.js";
@@ -157,6 +159,17 @@ export const LETTERS = Object.freeze([
     notebook: true,
     title: "Zeszyt z przepisami",
     text: "Kochana Sówko! Słyszałem, że w domu stoi już kuchnia. Przesyłam mój stary zeszyt z przepisami: zupa jarzynowa i sałatka wiosenna wychodzą nawet humbakowi. Gotuje się przy kuchence — składniki bierzesz z plecaka, a czego brak, ze skrzyni. Więcej przepisów sprzedają mieszkańcy Sowiogrodu, a dania zabierzesz na wyprawę albo sprzedasz Heniowi. Smacznego! — Wujek Roman",
+    gift: Object.freeze({}),
+  },
+  // Przychodnia „Anty-Bul” (2026-12-23): rano, gdy Sówka ma Rangę Miasteczka 1 i co najmniej 10. dzień (kto to już ma —
+  // pierwszego ranka po aktualizacji). Do listu budynek na ulicy jest zabity deskami. Błąd w nazwie jest celowy.
+  {
+    id: CLINIC_LETTER.id,
+    day: CLINIC_LETTER.day,
+    when: (state) => townRank(state) >= CLINIC_LETTER.rank,
+    clinic: true,
+    title: "Otwierają przychodnię!",
+    text: "Kochana Sówko! W Sowiogrodzie, zaraz za Pralnią, otwiera się przychodnia „Anty-Bul”. Szyld malował Bartek, a Bartek pisze tak, jak słyszy. Przyjmuje tam sześciu lekarzy — od brzuszka, dzioba, piór, pazurów i oczu, a szósty… no właśnie, nikt nie wie. Mieszkańców ciągle coś buli, więc lekarze proszą Cię o pomoc: przynieś im składniki, a lekarstwo zanieś choremu. Raz dziennie możesz też wziąć zabieg dla siebie. Mnie buli tylko tęsknota — Wujek Roman",
     gift: Object.freeze({}),
   },
   // Mrozy (Analiza 14, M1): list „Idą mrozy” rano 24. dnia jesieni (albo później tej jesieni — gracze, którzy mają ten

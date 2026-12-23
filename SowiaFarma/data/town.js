@@ -20,13 +20,19 @@
 // (kolumny LAUNDRY.x … LAUNDRY.x + LAUNDRY.w − 1, drzwi pośrodku) — ulica wydłużyła się o 5 kolumn, Plac wędrowców
 // i port przesunęły się w prawo. Budynek nie jest sklepem (`kind: "laundry"`, bez `shop`): przed odnowieniem (PR3)
 // stuknięcie pokazuje „Wkrótce otwarcie”.
+//
+// Przychodnia „Anty-Bul” (prośba właściciela z 2026-12-23; błąd w nazwie jest celowy): zaraz za pralnią (kolumny
+// CLINIC.x … CLINIC.x + CLINIC.w − 1, drzwi pośrodku) — ulica wydłużyła się o 5 kolumn, Plac wędrowców i port
+// przesunęły się w prawo. `kind: "clinic"`, bez `shop`; do listu Wujka Romana — zabita deskami.
 
 export const TOWN_H = 9;
-export const TOWN_W = 50;
+export const TOWN_W = 55;
 // Pralnia pod Bąbelkiem (PR2): kolumny 33–37, zaraz za Kuźnią.
 export const LAUNDRY = Object.freeze({ x: 33, w: 5 });
-// Plac wędrowców (P5): kolumny 38–42 (od lewej: latarnia, parasol, wóz gościa, gość).
-export const PLAZA = Object.freeze({ x: LAUNDRY.x + LAUNDRY.w, w: 5 });
+// Przychodnia „Anty-Bul”: kolumny 38–42, zaraz za pralnią.
+export const CLINIC = Object.freeze({ x: LAUNDRY.x + LAUNDRY.w, w: 5 });
+// Plac wędrowców (P5): kolumny 43–47 (od lewej: latarnia, parasol, wóz gościa, gość).
+export const PLAZA = Object.freeze({ x: CLINIC.x + CLINIC.w, w: 5 });
 // Pierwsza kolumna nabrzeża (2 kolumny kamienia), dalej woda z pomostem.
 export const PORT_X = PLAZA.x + PLAZA.w;
 // Gość stoi na bruku po prawej stronie swojego wozu (kafelek zajęty jak u mieszkańców; rząd 6 zostaje wolną drogą).
@@ -65,6 +71,17 @@ export const TOWN = Object.freeze({
       w: LAUNDRY.w,
       h: 5,
       door: Object.freeze([LAUNDRY.x + 2, 4]),
+    }),
+    // Przychodnia „Anty-Bul” — drzwi pośrodku fasady (rysunek `drawClinic` — render/art/clinic.js).
+    Object.freeze({
+      id: "przychodnia",
+      kind: "clinic",
+      name: "Przychodnia „Anty-Bul”",
+      x: CLINIC.x,
+      y: 0,
+      w: CLINIC.w,
+      h: 5,
+      door: Object.freeze([CLINIC.x + 2, 4]),
     }),
   ]),
   objects: Object.freeze([
@@ -105,6 +122,9 @@ export const GOAT_SPOTS = Object.freeze([Object.freeze([9, 7]), Object.freeze([2
 
 /** Budynek Pralni pod Bąbelkiem na ulicy (PR2). */
 export const laundryBuilding = () => TOWN.buildings.find((building) => building.kind === "laundry");
+
+/** Budynek Przychodni „Anty-Bul” na ulicy. */
+export const clinicBuilding = () => TOWN.buildings.find((building) => building.kind === "clinic");
 
 /** Sklep (budynek ulicy) o identyfikatorze `shopId` albo null. */
 export const shopBuilding = (shopId) => TOWN.buildings.find((building) => building.shop === shopId) || null;

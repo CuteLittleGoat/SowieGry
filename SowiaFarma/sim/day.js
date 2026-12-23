@@ -27,6 +27,7 @@ import { fedLastNight, forestMorning, openForest } from "./forest.js";
 import { frostMorning, frostNight, warnFrost } from "./frost.js";
 import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } from "./friends.js";
 import { familyRecipes, grantNotebook, learnRecipe } from "./kitchen.js";
+import { clinicMorning, openClinic } from "./clinic.js";
 import { laundryMorning, laundryNight } from "./laundry.js";
 import { boarsArrive, boarsNight, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
@@ -194,6 +195,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
       if (letter.notebook) grantNotebook(state);
       // Las za farmą (Analiza 13, etap L2): list Wujka otwiera Las.
       if (letter.forest) openForest(state);
+      // Przychodnia „Anty-Bul” (2026-12-23): list Wujka otwiera przychodnię.
+      if (letter.clinic) openClinic(state);
       // Las za farmą (L6): w kopercie leśny przepis.
       if (letter.recipe) learnRecipe(state, letter.recipe);
       // Mrozy (Analiza 14): list z ostrzeżeniem — od niego liczy się, od której zimy działa mróz.
@@ -203,6 +206,8 @@ export function morning(state, { cozy = false, first = false } = {}) {
   }
   // Las za farmą (etap L1): runo, chochliki, trufla, ćmy, zabłąkana kózka — także w dniu listu, który otwiera Las.
   if (!first) events.push(...forestMorning(state, { cozy }));
+  // Przychodnia „Anty-Bul”: nowy pacjent (osobne ziarno) — także w dniu listu, który ją otwiera.
+  events.push(...clinicMorning(state));
   // Etap 3 (P4c): spadek przyjaźni — tydzień bez prezentu, potem co rano 1 płatek mniej (przed prośbą na tablicy,
   // bo prośby i zniżki liczą się z obecnych kwiatków). Nie na starcie farmy.
   const decay = first ? null : friendsDecay(state);

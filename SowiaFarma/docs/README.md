@@ -1018,6 +1018,43 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
   ulepszenia i Wielkie pranie.
 - Pralnia to dodatkowy zarobek obok pola: gdy już działa, daje mniej więcej jedną piątą tego, co farma.
 
+## Przychodnia „Anty-Bul”
+
+W Sowiogrodzie, zaraz za Pralnią, stoi przychodnia lekarska „Anty-Bul”. Na początku jest zabita deskami. Gdy masz
+**Rangę Miasteczka 1** i co najmniej **10. dzień**, rano przyjdzie list od Wujka Romana i przychodnia się otworzy (jeśli masz
+to już za sobą — list przyjdzie następnego ranka). Wejdziesz do niej drzwiami z ulicy albo prosto z **mapy**.
+
+Przyjmuje sześciu lekarzy — stuknij lekarza, żeby porozmawiać:
+
+| Lekarz             | Od czego jest    | Zabieg dnia                                                                        |
+| ------------------ | ---------------- | ---------------------------------------------------------------------------------- |
+| **Bulolog ogólny** | od każdego bulu  | Okład z ciepłego koca: +1 serduszko na wyprawie                                    |
+| **Dzupolog**       | od dziobów       | Polerowanie dzioba: +5% Dziupaków za plony na targu i w Kwiaciarni                 |
+| **Piórkolog**      | od piór          | Puszenie piórek: Sówka lata o 25% szybciej (na wyprawie o 10%)                     |
+| **Szponobul**      | od nóg i pazurów | Piłowanie pazurków: +10% siły i szansa na dodatkową rudę na wyprawie               |
+| **Oczolog**        | od oczu          | Kropelki z porannej rosy: większa szansa na plony ★★ i +2 pola światła na wyprawie |
+| **Niekciej**       | nikt nie wie     | nikt nie wie                                                                       |
+
+### Pacjenci
+
+Co kilka dni ktoś z miasteczka ma **bul** — dowiesz się o tym rano z karty „Poranek”, a chora osoba ma nad głową plasterek
+(gdy dostała już dziś prezent).
+
+1. Zajrzyj do lekarza, którego wskazuje podpowiedź (nad nim skacze wykrzyknik). Powie, czego potrzebuje na lekarstwo:
+   dowolnych warzyw, kwiatów albo runa z Lasu. Składniki mogą leżeć w plecaku albo w skrzyni.
+2. Stuknij **„Oddaj składniki”**. Lekarz bierze najpierw rzeczy najtańsze i zwykłej jakości — przed oddaniem widać, co weźmie.
+3. Czasem potrzebna jest **druga opinia** — stuknij wtedy Niekcieja.
+4. Zanieś lekarstwo choremu: stuknij go na ulicy i wybierz **„Daj lekarstwo”**.
+
+Za wyleczonego pacjenta dostajesz Dziupaki, **5 płatków przyjaźni** i **pieczątkę**. Pacjenci mogą czekać, ile chcesz — nie
+ma terminów ani kar. Po sześciu wyleczonych na ścianie przychodni zawiśnie Twój dyplom, a do sakiewki wpadnie 500 Dziupaków.
+
+### Zabieg dnia i Karta Pacjenta
+
+Zabieg kosztuje **150 Dziupaków** albo **jedną pieczątkę** i działa do końca dnia (na wyprawie — do jej końca). Dziennie można
+wziąć jeden, więc wybierz go rano. **Karta Pacjenta** leży w rejestracji przy drzwiach: są na niej pieczątki, bieżący pacjent
+i lista lekarzy.
+
 ## Las za farmą
 
 Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce na kilka minut dziennie, bez walki. Wyprawa

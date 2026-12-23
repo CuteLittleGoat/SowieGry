@@ -169,9 +169,9 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
   // mieszkańca), od R7 — osiem (karta „Większa farma i rośliny niezwykłe” — stuknięcie tabliczki), od KU5 — dziewięć
   // (karta „Kuchnia i Koszyk na drogę” — stuknięcie kuchenki), od Z4 — dziesięć (karta „Zagroda” — stuknięcie roślinki),
   // od PR7 — jedenaście (karta „Pralnia pod Bąbelkiem” — stuknięcie lady), od L6 — dwanaście (karta „Las za farmą”
-  // — stuknięcie chochlika).
-  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(25);
-  await expect(panel.locator("#jak-grac-farma .sowie-gesture-demo")).toHaveCount(12);
+  // — stuknięcie chochlika), od 2026-12-23 — trzynaście (karta „Przychodnia „Anty-Bul”” — stuknięcie lekarza).
+  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(26);
+  await expect(panel.locator("#jak-grac-farma .sowie-gesture-demo")).toHaveCount(13);
   await expect(panel.locator("#jak-grac-farma")).toContainText("Kopalnia i wyprawy");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Przyjaciele i prezenty");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Większa farma i rośliny niezwykłe");
@@ -179,6 +179,7 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
   await expect(panel.locator("#jak-grac-farma")).toContainText("Zagroda");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Pralnia pod Bąbelkiem");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Las za farmą");
+  await expect(panel.locator("#jak-grac-farma")).toContainText("Przychodnia „Anty-Bul”");
   await expect(panel.locator("#jak-grac-szklarnia .sowie-gesture-demo")).toHaveCount(2);
   await expect(panel.locator("#jak-grac-runner .sowie-gesture-demo")).toHaveCount(3);
   await expect(panel.locator("#jak-grac-sowa3 .sowie-gesture-demo")).toHaveCount(3);

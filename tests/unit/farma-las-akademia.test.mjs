@@ -110,8 +110,8 @@ test("L6b Rekordy, „Jak grać?” i mapa: wiersze Lasu, 15. karta „Las za fa
   ])
     assert.ok(owlTab.includes(row), row);
   const cards = guideFor("farma").cards;
-  assert.equal(cards.length, 15);
-  const card = cards.at(-1);
+  assert.equal(cards.length, 16); // od 2026-12-23 ostatnia jest karta „Przychodnia „Anty-Bul””
+  const card = cards.at(-2);
   assert.deepEqual([card.id, card.title, card.gesture, card.sprite], ["las", "Las za farmą", "tap", "pracu-telefon"]);
   for (const word of ["Wujek Roman", "brama", "chochliki Pracu Pracu", "stos", "runo", "korytku", "Albumu ciem"])
     assert.ok(card.text.includes(word), word);

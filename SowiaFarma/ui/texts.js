@@ -5,6 +5,7 @@ import { AREAS, FESTIVALS, SEASON_NAMES, calendarOf, dziupaki, plural } from "..
 import { FAMILY_LETTERS, FRIEND_LETTERS } from "../data/dialogues.js";
 import { DECAY, FRIENDS, FRIEND_GENITIVE } from "../data/friends.js";
 import { FROST } from "../data/frost.js";
+import { DOCTOR_GENITIVE, PATIENT_DATIVE, caseById } from "../data/clinic.js";
 import { LINE_LENGTHS, ROBOTS, ROBOT_IDS } from "../data/laundry.js";
 import { FESTIVAL_TASKS } from "../data/npcs.js";
 import { gladeById } from "../data/forest.js";
@@ -20,6 +21,8 @@ import { festivalToday, upgradeName } from "../sim/economy.js";
 import { boarsFed, gladeOpen, lanternHung, pileGuards } from "../sim/forest.js";
 import { countPlants, daysToWinter, freezes, frostOn, frostTonight } from "../sim/frost.js";
 import { birthdayFriends, giftedToday, requestHave, upcomingBirthdays } from "../sim/friends.js";
+import { currentCase } from "../sim/clinic.js";
+import { activeCure } from "../sim/cures.js";
 import { dryerFree, lineDries, robotState } from "../sim/laundry.js";
 import { upcomingFor, visitFor } from "../sim/visitors.js";
 import { WEATHERS } from "../sim/weather.js";
@@ -59,6 +62,22 @@ export function laundrySoonText(state) {
   if ((state.tutorial?.letters || []).includes(UPGRADES.pralnia.letter))
     return "Pralnię pod Bąbelkiem odnowi Puchacz Bartek — zamów odnowienie w Stolarni (4000 Dziupaków i 20 kwiatów).";
   return LAUNDRY_SOON;
+}
+
+/** Przychodnia „Anty-Bul” przed listem Wujka (2026-12-23) — stuknięcie budynku na ulicy. Błąd w nazwie jest celowy. */
+export const CLINIC_SOON =
+  "Przychodnia „Anty-Bul” — wkrótce otwarcie! Lekarze jeszcze szukają stetoskopu. Wujek Roman napisze, kiedy można wejść.";
+
+/**
+ * Co teraz zrobić ze sprawą pacjenta (rejestracja, podpowiedź, karta „Poranek”): do którego lekarza iść albo komu
+ * zanieść lekarstwo. Pusty, gdy nie ma sprawy.
+ */
+export function caseStepText(state) {
+  const entry = currentCase(state);
+  if (!entry) return "";
+  if (entry.stage === "lek") return `Zanieś lekarstwo „${entry.medicine}” ${PATIENT_DATIVE[entry.who]}.`;
+  if (entry.stage === "opinia") return `Poproś o drugą opinię Niekcieja — bez niej ${entry.medicine} nie ruszy.`;
+  return `Zajrzyj do ${DOCTOR_GENITIVE[entry.doctor]} — powie, czego potrzebuje na lekarstwo.`;
 }
 
 /** „Dzień 12 · Wiosna” (od drugiego roku z numerem roku). */
@@ -447,6 +466,14 @@ export function morningLines(events) {
         icon: "goat",
         text: `Klementyna: „Na koszt firmy, Sówko!” — ${event.count} × ${itemInfo(event.key).name}.`,
       });
+    } else if (event.type === "clinicCase") {
+      // Przychodnia „Anty-Bul” (2026-12-23): nowy pacjent.
+      const entry = caseById(event.id);
+      if (entry)
+        lines.push({
+          icon: "clinic",
+          text: `Przychodnia „Anty-Bul”: ${FRIENDS[event.who]?.short || "ktoś"} ma bul — „${entry.bul}”. Zajrzyj do ${DOCTOR_GENITIVE[entry.doctor]}.`,
+        });
     } else if (event.type === "laundry") {
       // Etap 4 (PR3): nowe kosze na ladzie Pralni pod Bąbelkiem.
       const names = event.who.map((id) => FRIENDS[id]?.name.split(" ").pop() || id);
@@ -666,6 +693,13 @@ export function hintFor(state, { seed = null, place = "farma" } = {}) {
     const thirsty = tilesOf(state.areas.dom).some((tile) => tile.plant && !(tile.wet > 0));
     if (thirsty) return "Doniczka sucha — stuknij ją, żeby podlać (starczy na 3 noce).";
     return "Stuknij doniczkę, skrzynię albo miejsce do spania. Drzwi na dole prowadzą na farmę.";
+  }
+  // Przychodnia „Anty-Bul” (2026-12-23): najpierw sprawa pacjenta, potem zabieg dnia.
+  if (place === "przychodnia") {
+    const step = caseStepText(state);
+    if (step) return step;
+    if (!activeCure(state)) return "Stuknij lekarza — porozmawiasz i weźmiesz zabieg dnia (jeden dziennie).";
+    return "Zabieg już działa. Nowy pacjent przyjdzie za kilka dni. Drzwi na dole — ulica.";
   }
   // Pralnia pod Bąbelkiem (etap 4, PR3): co się tu robi — zależnie od koszy na ladzie.
   if (place === "pralnia") {

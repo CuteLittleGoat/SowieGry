@@ -16,12 +16,15 @@
 //   kuchenki, stołu albo piekarnika otwiera arkusz „Kuchnia”); w Pralni pod Bąbelkiem (etap 4, PR3): counter (lada
 //   z koszami), washer (balia albo pralka), dryer (suszarka — `requires: "suszarka"`), ironing (deska do prasowania),
 //   sewing (maszyna do szycia — `requires: "maszyna"`), line (sznurek na podwórku) — każdy otwiera arkusz „Pralnia”;
+//   w Przychodni „Anty-Bul” (2026-12-23): reception (rejestracja — Karta Pacjenta), doctor (lekarz `doctor` na swoim
+//   stanowisku — rozmowa), waiting (ławka w poczekalni — dymek);
 // - `entry` — kafelek, na którym Sówka staje po wejściu; `door` — drzwi budynku na farmie (powrót staje przed nimi),
 //   a w pralni — drzwi na ulicy Sowiogrodu (`exitTo: "miasto"` — wyjście prowadzi na ulicę, nie na farmę);
 // - `rooms` — pokoje domu (x, nazwa, rodzaj) do rysowania ścian (render/interior.js).
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
 import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_LENGTHS, ROBOTS } from "./laundry.js";
-import { LAUNDRY } from "./town.js";
+import { DOCTORS, DOCTOR_IDS } from "./clinic.js";
+import { CLINIC, LAUNDRY } from "./town.js";
 import { DOM_NAMES, DOM_SLOTS, SZKLARNIA_SIZES } from "./upgrades.js";
 
 // Pokój domu ma 8 kafelków szerokości (ekran telefonu w pionie pokazuje 7,5) i 9 rzędów: 3 rzędy tylnej ściany, 5 rzędów
@@ -298,10 +301,54 @@ export function laundryScene(levels = {}, { lines = 1 } = {}) {
   });
 }
 
+// ---------- Przychodnia „Anty-Bul” (2026-12-23) ----------
+
+// Rejestracja przy drzwiach (3 kafelki), dalej sześć stanowisk lekarzy pod tylną ścianą (po 2 kafelki), a na środku
+// podłogi dwie ławki poczekalni. Kolejność stanowisk = kolejność lekarzy w data/clinic.js.
+export const CLINIC_STATION_X = 4;
+export const CLINIC_W = CLINIC_STATION_X + DOCTOR_IDS.length * 2;
+
+const clinicScene = Object.freeze({
+  id: "przychodnia",
+  kind: "przychodnia",
+  name: "Przychodnia „Anty-Bul”",
+  w: CLINIC_W,
+  h: HOUSE_H,
+  walls: HOUSE_WALLS,
+  rooms: Object.freeze([]),
+  areas: Object.freeze({}),
+  slots: Object.freeze([]),
+  objects: Object.freeze(
+    [
+      { id: "wyjscie", kind: "exit", name: "Drzwi na ulicę", x: 2, y: HOUSE_H - 1 },
+      { id: "rejestracja", kind: "reception", name: "Rejestracja", x: 0, y: HOUSE_WALLS, w: 3 },
+      ...DOCTOR_IDS.map((id, at) => ({
+        id: `lekarz-${id}`,
+        kind: "doctor",
+        doctor: id,
+        name: DOCTORS[id].title,
+        x: CLINIC_STATION_X + at * 2,
+        y: HOUSE_WALLS,
+        w: 2,
+        h: 2,
+      })),
+      { id: "lawka-1", kind: "waiting", name: "Poczekalnia", x: 5, y: 6, w: 3 },
+      { id: "lawka-2", kind: "waiting", name: "Poczekalnia", x: 11, y: 6, w: 3 },
+    ].map((object) => Object.freeze({ w: 1, h: 1, ...object })),
+  ),
+  buildings: Object.freeze([]),
+  trees: Object.freeze([]),
+  entry: Object.freeze({ x: 2, y: HOUSE_H - 2 }),
+  // Drzwi przychodni na ulicy Sowiogrodu — wyjście staje przed nimi, na ulicy.
+  door: Object.freeze([CLINIC.x + 2, 4]),
+  exitTo: "miasto",
+});
+
 const cache = new Map();
 
-/** Scena wnętrza `kind` ("dom" | "szklarnia" | "pralnia") dla stanu gry (z pamięcią według poziomów). */
+/** Scena wnętrza `kind` ("dom" | "szklarnia" | "pralnia" | "przychodnia") dla stanu gry (z pamięcią według poziomów). */
 export function sceneFor(kind, state) {
+  if (kind === "przychodnia") return clinicScene;
   const levels = state?.levels || {};
   const key =
     kind === "dom"

@@ -22,6 +22,7 @@ import {
 import { itemInfo } from "../../SowiaFarma/data/items.js";
 import { PLANTS } from "../../SowiaFarma/data/plants.js";
 import {
+  CLINIC,
   laundryBuilding,
   PLAZA,
   PORT_X,
@@ -247,13 +248,15 @@ test("P5a kalendarz: ten sam na dwóch telefonach (inna kolejność pytań, świ
 });
 
 test("P5a Plac wędrowców: ulica dłuższa o 4 kolumny, port w prawo; wóz i gość tylko w dniach wizyt", () => {
-  // Od etapu 4 (PR2) między Kuźnią a placem stoi Pralnia pod Bąbelkiem — ulica ma 50 kolumn, port od kolumny 43.
-  assert.equal(TOWN_W, 50);
-  assert.equal(PORT_X, 43);
+  // Między Kuźnią a placem stoją Pralnia pod Bąbelkiem (PR2) i Przychodnia „Anty-Bul” (2026-12-23) — ulica ma
+  // 55 kolumn, port od kolumny 48.
+  assert.equal(TOWN_W, 55);
+  assert.equal(PORT_X, 48);
   const forge = shopBuilding("kuznia");
   const laundry = laundryBuilding();
   assert.equal(laundry.x, forge.x + forge.w, "pralnia zaraz za Kuźnią");
-  assert.equal(PLAZA.x, laundry.x + laundry.w, "plac zaraz za pralnią");
+  assert.equal(CLINIC.x, laundry.x + laundry.w, "przychodnia zaraz za pralnią");
+  assert.equal(PLAZA.x, CLINIC.x + CLINIC.w, "plac zaraz za przychodnią");
   assert.equal(PLAZA.x + PLAZA.w, PORT_X, "plac kończy się przy nabrzeżu");
   const kram = TOWN.objects.find((object) => object.kind === "kram");
   assert.ok(kram.visitor && kram.x >= PLAZA.x && kram.x + kram.w <= PLAZA.x + PLAZA.w && kram.y === 3 && kram.h === 2);

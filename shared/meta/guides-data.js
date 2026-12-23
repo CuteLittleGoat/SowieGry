@@ -433,7 +433,7 @@ export const GUIDES = Object.freeze({
   // 10. karta „Przyjaciele i prezenty”; od R7 (Analiza 12) — 11. karta „Większa farma i rośliny niezwykłe”; od KU5
   // (etap 4, Analiza 10) — 12. karta „Kuchnia i Koszyk na drogę”; od Z4 (etap 4, Analiza 11) — 13. karta „Zagroda”;
   // od PR7 (etap 4, Analiza 10) — 14. karta „Pralnia pod Bąbelkiem”; od L6 (Analiza 13) — 15. karta
-  // „Las za farmą”.
+  // „Las za farmą”; od 2026-12-23 — 16. karta „Przychodnia „Anty-Bul”” (błędy w nazwach są celowe).
   farma: {
     id: "farma",
     title: "Sowia Farma",
@@ -549,6 +549,14 @@ export const GUIDES = Object.freeze({
         sprite: "pracu-telefon",
         gesture: "tap",
         tip: "W Trybie Przytulnym w Lesie nie ma chochlików — polany otwierają się same, jedna co rano.",
+      },
+      {
+        id: "przychodnia",
+        title: "Przychodnia „Anty-Bul”",
+        text: "Od 10. dnia i Rangi 1 Wujek Roman napisze list o przychodni w Sowiogrodzie — stoi zaraz za Pralnią. Przyjmują w niej: Bulolog ogólny, Dzupolog od dziobów, Piórkolog od piór, Szponobul od nóg i pazurów, Oczolog od oczu oraz Niekciej, o którym nikt nic nie wie. Co kilka dni ktoś z miasteczka ma bul: zajrzyj do jego lekarza, oddaj składniki na lekarstwo (warzywa, kwiaty albo runo z Lasu) i zanieś je choremu. Czasem potrzebna jest druga opinia Niekcieja. Za wyleczonego pacjenta dostaniesz Dziupaki, 5 płatków przyjaźni i pieczątkę do Karty Pacjenta. Raz dziennie lekarz zrobi Sówce zabieg — za Dziupaki albo za pieczątkę.",
+        sprite: "sowa-radosc",
+        gesture: "tap",
+        tip: "Zabieg działa do końca dnia, więc najlepiej wziąć go rano: okład i piłowanie pazurków przed wyprawą, polerowanie dzioba przed targiem.",
       },
     ],
   },

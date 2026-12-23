@@ -247,7 +247,9 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
   Od 21 grudnia 2026 także **Las za farmą** jest w całym Sowim Świecie: w Sowiej Akademii zadanie dnia „Zbierz 8 rzeczy
   w Lesie za farmą” i osiągnięcia „Leśna zbieraczka”, „Cisza w Lesie” i „Album ciem” z rysowanymi ikonkami,
   w Rekordach Farmy — zebrane runo, przegonione chochliki, ćmy w Albumie ciem i znalezione trufle, a w „Jak grać?”
-  karta „Las za farmą” (opis: `SowiaFarma/docs/README.md`, rozdział „Las za farmą”).
+  karta „Las za farmą” (opis: `SowiaFarma/docs/README.md`, rozdział „Las za farmą”). Od 23 grudnia 2026 w Sowiogrodzie
+  jest przychodnia „Anty-Bul” z sześcioma lekarzami, a w „Jak grać?” karta „Przychodnia „Anty-Bul”” (opis:
+  `SowiaFarma/docs/README.md`, rozdział „Przychodnia „Anty-Bul””).
 
 Gry zręcznościowe mają:
 

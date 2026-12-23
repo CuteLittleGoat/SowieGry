@@ -314,6 +314,8 @@ export const SCENE_MUSIC = Object.freeze({
   miasto: "farma-miasteczko",
   // Etap 4 (PR3): Pralnia pod Bąbelkiem — wesoły motyw z „bąbelkowymi” dźwiękami (scripts/make-audio.mjs).
   pralnia: "farma-pralnia",
+  // Przychodnia „Anty-Bul” (2026-12-23) — cicho jak w domu.
+  przychodnia: "farma-dom",
 });
 // Muzyka kopalni (etap K7, Analiza 9 rozdz. 9): Przedsionek przy ognisku, zwiedzanie poziomu, walka (szkodniki gonią
 // Sówkę albo trwa obrona kózki — `fightMood` w sim/combat.js) i boss na arenie. Ta sama w kopalni, Ciemnym Lesie,

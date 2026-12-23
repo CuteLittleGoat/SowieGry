@@ -1617,6 +1617,93 @@ button.farma-chip {
   display: block;
 }
 
+/* Przychodnia „Anty-Bul” (2026-12-23): błękitne tło portretów lekarzy, sprawa pacjenta, zabieg dnia i pieczątki. */
+.farma-doctor-portrait {
+  background: radial-gradient(circle at 50% 35%, #ffffff 0 50%, #cfe8f7 100%);
+}
+
+.farma-case,
+.farma-cure {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 14px;
+  background: #ffeef3;
+}
+
+.farma-cure {
+  background: #e8f8f1;
+}
+
+.farma-case h3,
+.farma-cure h3 {
+  margin: 0 0 4px;
+}
+
+.farma-case-bul {
+  margin: 0 0 4px;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.farma-case-label {
+  margin: 6px 0 4px;
+}
+
+.farma-case .farma-talk-gain,
+.farma-cure .farma-talk-gain {
+  margin: 6px 0 0;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.farma-case .sowie-ui-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+}
+
+.farma-cure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.farma-cure-actions .sowie-ui-button {
+  flex: 1 1 130px;
+  min-height: 44px;
+}
+
+/* Brakuje składników, Dziupaków albo pieczątki — przycisk szary. */
+.farma-case .sowie-ui-button:disabled,
+.farma-cure .sowie-ui-button:disabled {
+  border-color: transparent;
+  background: #e4e0ea;
+  box-shadow: none;
+  color: #7d7590;
+}
+
+/* Dziób dymka „zdrowie wróciło” nie zachodzi na zdanie nad nim. */
+.farma-cured .farma-talk-bubble {
+  margin-top: 16px;
+}
+
+.farma-doctor-mood {
+  font-style: italic;
+}
+
+.farma-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin: 0 0 8px;
+}
+
+.farma-stamps .farma-icon-svg {
+  width: 40px;
+  height: 40px;
+}
+
 /* Arkusz „Rozmowa”: portret i kwiatki, dymek mieszkańca, „+1 płatek”. */
 .farma-talk-head {
   display: flex;

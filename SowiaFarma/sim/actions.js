@@ -24,6 +24,7 @@ import { EGG_LAYERS, SURPRISES, cropKey, inSeason, isAnimal, plantById, seedKey 
 import { farmBoosts } from "../data/tree.js";
 import { coords, indexAt, isPlantable, penAsleep, tileAt, tilesOf } from "./areas.js";
 import { addTo, canAdd, chestCapacity, countOf, deliver, fits, takeFrom } from "./bag.js";
+import { todayBoosts } from "./cures.js";
 import { freezes } from "./frost.js";
 import { grantMineItem } from "./mine.js";
 import { clearPlant, shoo } from "./pests.js";
@@ -155,8 +156,11 @@ export function qualityChances(state, areaId, tile) {
   const bees = areaId === "szklarnia" && state.levels.trzmiele;
   const magic = plantById(tile.plant)?.magic;
   const rain = magic?.kind === "deszcz" && WATERING_WEATHER.includes(state.weather?.today) ? magic.silver : 0;
+  // Przychodnia „Anty-Bul”: kropelki do oczu (zabieg dnia) — Sówka wypatrzy lepsze plony.
+  const sharp = todayBoosts(state).silver;
   return {
-    silver: (perfect ? QUALITY.perfect.silver : 0) + (fert.silver || 0) + (bees ? QUALITY.bees.silver : 0) + rain,
+    silver:
+      (perfect ? QUALITY.perfect.silver : 0) + (fert.silver || 0) + (bees ? QUALITY.bees.silver : 0) + rain + sharp,
     gold: (perfect ? QUALITY.perfect.gold : 0) + (fert.gold || 0) + (bees ? QUALITY.bees.gold : 0),
   };
 }

@@ -85,12 +85,15 @@ import { createMineSheets } from "./ui/mine-sheets.js";
 import { createForgeSheets } from "./ui/forge-sheets.js";
 import { createForestSheets } from "./ui/forest-sheets.js";
 import { createKitchenSheets } from "./ui/kitchen.js";
-import { createFriendSheets } from "./ui/friends.js";
+import { createFriendSheets, thresholdNote } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
 import { createPenSheets } from "./ui/pen.js";
 import { clientGenitive, createLaundrySheets, robotEventText } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
+import { createClinicSheets } from "./ui/clinic.js";
+import { clinicOf, clinicOpen, openClinic } from "./sim/clinic.js";
+import { todayBoosts } from "./sim/cures.js";
 import {
   basketById,
   basketPlace,
@@ -128,7 +131,7 @@ import {
 } from "./sim/forest.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
-import { TOWN, laundryBuilding } from "./data/town.js";
+import { TOWN, clinicBuilding, laundryBuilding } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { createCropPainter } from "./render/crops.js";
 import { createItemPainter } from "./render/items.js";
@@ -161,7 +164,7 @@ import { GOALS, checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, loadState, newSeed, newerOf, summaryOf } from "./state.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
-import { hintFor, dayLabel, laundrySoonText } from "./ui/texts.js";
+import { CLINIC_SOON, hintFor, dayLabel, laundrySoonText } from "./ui/texts.js";
 import { iconElement, iconRatio } from "./ui/icons.js";
 import { abilityIcon, gemIcon, heartsRow, mapIcon } from "./ui/svg-icons.js";
 import { createSheets } from "./ui/sheets.js";
@@ -288,9 +291,9 @@ let state = defaultState(params.get("ziarno") || newSeed());
 const owl = createOwlController(FARM.start);
 // Bieżąca scena: farma (data/maps.js) albo wnętrze domu / szklarni (data/scenes.js — etap F4).
 let scene = FARM;
-// Wnętrza (dom, szklarnia, od PR3 Pralnia pod Bąbelkiem) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest
+// Wnętrza (dom, szklarnia, od PR3 Pralnia pod Bąbelkiem, Przychodnia „Anty-Bul”) — ściany, bez pogody i szkodników; ulica Sowiogrodu (F5) jest
 // „na zewnątrz” (pada deszcz).
-const indoors = () => scene.kind === "dom" || scene.kind === "szklarnia" || scene.kind === "pralnia";
+const indoors = () => ["dom", "szklarnia", "pralnia", "przychodnia"].includes(scene.kind);
 // Czy Sówka jest w kopalni (Przedsionek albo poziom wyprawy).
 const inMine = () => Boolean(scene.mine);
 // Kopalnia: uderzenia w kamienie bieżącego poziomu (indeks → liczba; nie zapisujemy — po wczytaniu kamień jest cały)
@@ -531,6 +534,11 @@ function enterScene(kind) {
     toast(laundrySoonText(state));
     return;
   }
+  // Przychodnia „Anty-Bul” (2026-12-23) — dopiero po liście Wujka Romana.
+  if (kind === "przychodnia" && !clinicOpen(state)) {
+    toast(CLINIC_SOON);
+    return;
+  }
   // Las za farmą (Analiza 13, L2) — dopiero po liście Wujka Romana (3. dzień gry).
   if (kind === "las" && !forestOpen(state)) {
     toast(FOREST_SOON);
@@ -546,8 +554,8 @@ function enterScene(kind) {
   syncMusic();
 }
 
-/** Budynek ulicy, którego cała fasada prowadzi do drzwi: sklepy i Pralnia pod Bąbelkiem (etap 4, PR2). */
-const streetDoor = (building) => Boolean(building.shop) || building.kind === "laundry";
+/** Budynek ulicy, którego cała fasada prowadzi do drzwi: sklepy, Pralnia pod Bąbelkiem (PR2), Przychodnia „Anty-Bul”. */
+const streetDoor = (building) => Boolean(building.shop) || ["laundry", "clinic"].includes(building.kind);
 
 /**
  * Drzwi Pralni pod Bąbelkiem (etap 4): przed odnowieniem — komunikat (zabite deskami, list Wujka, odnowienie
@@ -560,6 +568,12 @@ function openLaundry() {
   }
   play("dzwonek", { volume: 0.3, pitch: 1.2 });
   enterScene("pralnia");
+}
+
+/** Drzwi Przychodni „Anty-Bul” (2026-12-23): przed listem Wujka — komunikat (zabite deskami), potem — do środka. */
+function openClinicDoor() {
+  if (clinicOpen(state)) play("dzwonek", { volume: 0.3, pitch: 1.35 });
+  enterScene("przychodnia");
 }
 
 /** Sklep na ulicy Sowiogrodu: arkusz sklepu (kwiaciarnia — skup i sadzonki), zamknięty — kiedy się otworzy. */
@@ -1183,6 +1197,7 @@ function actAt(x, y) {
     play("dzwonek", { volume: 0.4 });
     if (spot.building.shop) openShop(spot.building.shop);
     else if (spot.building.kind === "laundry") openLaundry();
+    else if (spot.building.kind === "clinic") openClinicDoor();
     else enterScene(spot.building.id);
   } else if (spot.kind === "object") useObject(spot.object);
   // Przyjaciel na ulicy Sowiogrodu (etap 3, P2) albo gość na farmie (P4b) — rozmowa.
@@ -1264,6 +1279,19 @@ function useObject(object) {
     // Pralnia pod Bąbelkiem (etap 4, PR3): lada, balia (pralki), sznurek, deska — arkusz z koszami i „Dalej”.
     play("klik", { volume: 0.4, pitch: 1.1 });
     laundrySheets.open();
+  } else if (object.kind === "doctor") {
+    // Przychodnia „Anty-Bul” (2026-12-23): lekarz na swoim stanowisku — rozmowa, sprawa pacjenta, zabieg dnia.
+    play(object.doctor === "niekciej" ? "klik" : "hu-hu", { volume: 0.25, pitch: 1.3 });
+    clinicSheets.doctor(object.doctor);
+  } else if (object.kind === "reception") {
+    play("dzwonek", { volume: 0.35, pitch: 1.6 });
+    clinicSheets.card();
+  } else if (object.kind === "waiting") {
+    toast(
+      object.id === "lawka-2"
+        ? "Ktoś zostawił tu skarpetkę. Wisi kartka: „Leczyć czy prać?”."
+        : "Na ławce leży gazetka „Sowie Wieści” sprzed trzech zim. Krzyżówka rozwiązana, wszędzie wpisane „huhu”.",
+    );
   } else if (object.kind === "armchair") {
     toast("Ulubiony fotel Wujka Romana — trochę za mały na humbaka, ale wujek go uwielbiał. Pachnie morską bryzą.");
   } else if (object.kind === "wagon") {
@@ -1551,11 +1579,13 @@ const sheets = createSheets({
     // Etap 4: Pralnia pod Bąbelkiem z mapy — po odnowieniu (PR3) do środka, wcześniej Sówka staje na ulicy przed jej
     // drzwiami (PR2).
     else if (place === "pralnia" && laundryOpen(state)) enterScene("pralnia");
+    // Przychodnia „Anty-Bul” z mapy: po liście Wujka do środka, wcześniej Sówka staje na ulicy przed jej drzwiami.
+    else if (place === "przychodnia" && clinicOpen(state)) enterScene("przychodnia");
     // Las za farmą (L6): z mapy do Lasu (przy furtce); przed listem Wujka — komunikat i Sówka zostaje, gdzie jest.
     else if (place === "las") enterScene("las");
-    else if (place === "pralnia") {
+    else if (place === "pralnia" || place === "przychodnia") {
       enterScene("miasto");
-      const [doorX, doorY] = laundryBuilding().door;
+      const [doorX, doorY] = (place === "pralnia" ? laundryBuilding() : clinicBuilding()).door;
       owl.warp(doorX, doorY + 1);
       resize();
     } else {
@@ -1653,6 +1683,26 @@ const laundrySheets = createLaundrySheets({
   },
 });
 
+// Przychodnia „Anty-Bul” (2026-12-23): lekarze, Karta Pacjenta, lekarstwo dla chorego (ui/clinic.js).
+const clinicSheets = createClinicSheets({
+  sheets,
+  state: () => state,
+  toast,
+  play,
+  refresh,
+  save: () => {
+    markDirty();
+    save();
+  },
+  joy: () => joy(),
+  onCured: (id) => {
+    actionsToday += 1;
+    petalsOver(id);
+    joy();
+  },
+  thresholdNote,
+});
+
 /**
  * Odgłos kroku kosza w pralni (PR7): "wash" — `babelki`, "move" i "hang" do suszarki — `beben`, "iron" — `psss`;
  * inaczej null (klik).
@@ -1734,6 +1784,8 @@ const friendSheets = createFriendSheets({
   onShop: (shopId) => openShop(shopId),
   onMarket: () => openMarket(),
   onGift: (id) => petalsOver(id),
+  // Przychodnia „Anty-Bul”: chory mieszkaniec i „Daj lekarstwo” w oknie rozmowy.
+  clinic: { patient: (id) => clinicSheets.patient(id) },
   recipeShop: (place, options) => kitchenSheets.recipeShop(place, options),
 });
 
@@ -2501,8 +2553,12 @@ function mineFightStep(dt) {
   if (!tryAttack() && !inReach(fight, fight.target, owl.state(), runStats(state))) approach(fight.target);
 }
 
-/** Szybkość lotu Sówki w kopalni: amulet „Piórko” i Iskierka szybciej, ćma usypiająca i pajęczyna — wolniej. */
+/**
+ * Szybkość lotu Sówki: w kopalni amulet „Piórko” i Iskierka szybciej, ćma usypiająca i pajęczyna — wolniej; poza
+ * wyprawą — szybciej po puszeniu piórek w przychodni (zabieg dnia).
+ */
 function owlSpeed() {
+  if (!inMine()) return 1 + todayBoosts(state).fly;
   if (!fight || scene.kind !== "kopalnia") return 1;
   const here = owl.state();
   const web = (scene.webs || []).some((item) => item.x === here.tx && item.y === here.ty);
@@ -3083,6 +3139,8 @@ function ambient() {
   if (inMine()) return true;
   // Pralnia (PR3): piana w balii, kółka postępu, pranie na sznurku, znaczki „gotowe”.
   if (scene.kind === "pralnia") return laundryAnimated(state);
+  // Przychodnia „Anty-Bul”: lekarze się ruszają, Niekciej chrapie.
+  if (scene.kind === "przychodnia") return true;
   if (indoors()) return readyCount(state) > 0;
   // Ulica i farma: mieszkańcy, kózki, goście i Henio ruszają się, gdy są w widoku.
   if (["miasto", "farma"].includes(scene.kind) && renderer.peopleInView()) return true;
@@ -3555,6 +3613,17 @@ window.SowiaFarma = Object.freeze({
   giveChest(key, count = 1) {
     state.chest[key] = (state.chest[key] || 0) + count;
     refresh();
+  },
+  /** Przychodnia „Anty-Bul” (2026-12-23): zapis, okna lekarza, Karty Pacjenta i rozmowy z mieszkańcem, otwarcie. */
+  clinic: () => JSON.parse(JSON.stringify(state.przychodnia ?? null)),
+  openDoctor: (id) => Boolean(clinicSheets.doctor(id)),
+  openClinicCard: () => Boolean(clinicSheets.card()),
+  /** Otwarcie przychodni bez czekania na list i pacjent `caseId` (testy, zrzuty ekranu). */
+  clinicStart(caseId = null, stage = "nowa") {
+    openClinic(state);
+    if (caseId) clinicOf(state).case = { id: caseId, stage };
+    refresh();
+    return JSON.parse(JSON.stringify(state.przychodnia));
   },
   /** Pralnia (etap 4, PR3): zapis pralni, arkusz „Pralnia”, krok „Dalej” kosza i upływ `seconds` sekund gry. */
   laundry: () => JSON.parse(JSON.stringify(state.pralnia ?? null)),

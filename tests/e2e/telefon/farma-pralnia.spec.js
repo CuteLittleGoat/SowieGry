@@ -67,10 +67,11 @@ test("Pralnia PR2: punkt na mapie, budynek na ulicy z „Wkrótce otwarcie”, P
   const front = await farm(page, () => window.SowiaFarma.owl());
   expect([front.tx, front.ty]).toEqual([35, 5]);
 
-  // Plac wędrowców i port przesunęły się w prawo — targ w porcie otwiera się jak dotąd.
+  // Plac wędrowców i port przesunęły się w prawo (od 2026-12-23 także za Przychodnię „Anty-Bul”) — targ w porcie
+  // otwiera się jak dotąd.
   const stall = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "stall"));
   const kram = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "kram"));
-  expect([stall.x, kram.x, await farm(page, () => window.SowiaFarma.scene().w)]).toEqual([43, 39, 50]);
+  expect([stall.x, kram.x, await farm(page, () => window.SowiaFarma.scene().w)]).toEqual([48, 44, 55]);
   await clickTile(page, stall.x, stall.y);
   await expect(sheet.getByRole("button", { name: "Sprzedaj wszystkie plony" })).toBeVisible();
   await page.getByRole("button", { name: "Wróć na ulicę" }).click();

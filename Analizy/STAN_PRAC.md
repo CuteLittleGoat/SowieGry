@@ -13,8 +13,8 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 > „Więc póki nie skończysz niech budynek w grze będzie zamknięty i niedostępny — tak, żeby nic nie popsuć. Zwłaszcza
 > w Firestore nic się błędnego nie zapisało.”
 
-1. Przychodnia stoi za przełącznikiem w kodzie. Dopóki jest wyłączony: nie da się wejść, lekarze nic nie dają
-   i **gra nie zapisuje żadnego pola przychodni**.
+1. Do końca prac budynku **nie ma na `main`** — trafi tam dopiero cały gotowy i sprawdzony. W samej grze stoi potem
+   zabity deskami, dopóki Wujek Roman nie przyśle listu (10. dzień i Ranga 1); do listu nic się w nim nie zapisuje.
 2. Na `main` trafiają tylko etapy skończone i sprawdzone pełnym `npm test`.
 3. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 4. `firestore.rules` bez zmian. Identyfikatory w zapisie bez zmian (np. `chlebKukurydziany` zostaje — zmienia się
@@ -22,14 +22,27 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 
 ## Plan i postęp
 
-| Etap | Co                                                                                         | Stan        |
-| ---- | ------------------------------------------------------------------------------------------ | ----------- |
-| 1    | Porządek w `Analizy/`, nowy `STAN_PRAC.md`                                                 | ✅ zrobione |
-| 2    | „chleb” → „klep” w grze, README i dokumentacji                                             | ✅ zrobione |
-| 3    | Ruch mieszkańców Sowiogrodu, kózek, gości i Henia                                          | ✅ zrobione |
-| 4    | Przychodnia „Anty-Bul”: budynek, lekarze, prośby, buffy — **zamknięta**, za przełącznikiem | ⏳          |
-| 5    | Otwarcie przychodni po pełnych testach                                                     | ⏳          |
-| 6    | Atlas grafik — na samym końcu, osobny commit                                               | ⏳          |
+| Etap | Co                                                                                      | Stan        |
+| ---- | --------------------------------------------------------------------------------------- | ----------- |
+| 1    | Porządek w `Analizy/`, nowy `STAN_PRAC.md`                                              | ✅ zrobione |
+| 2    | „chleb” → „klep” w grze, README i dokumentacji                                          | ✅ zrobione |
+| 3    | Ruch mieszkańców Sowiogrodu, kózek, gości i Henia                                       | ✅ zrobione |
+| 4    | Przychodnia „Anty-Bul”: budynek, wnętrze, lekarze, pacjenci, zabiegi, testy, instrukcja | ✅ napisane |
+| 5    | Pełne testy całości i wypchnięcie etapów 1–4 na `main`                                  | ⏳          |
+| 6    | Atlas grafik — na samym końcu, osobny commit                                            | ⏳          |
+
+### Etap 4 — gdzie co jest
+
+`data/clinic.js` (lekarze, zabiegi, sprawy), `sim/clinic.js` i `sim/cures.js` (zasady i zapis `state.przychodnia`),
+`render/art/clinic.js` (rysunki), `ui/clinic.js` (okna). Opis: `../SowiaFarma/docs/Documentation.md`, rozdz. 9zzt. Testy:
+`tests/unit/farma-przychodnia.test.mjs`, `tests/e2e/telefon/farma-przychodnia.spec.js`.
+
+### Etap 6 — co wpisać do atlasu
+
+- Nowe grafiki: budynek przychodni (otwarty i zabity deskami), wnętrze, sześciu lekarzy, znaczek plasterka i lekarstwa,
+  wykrzyknik i „z z z”, dyplom, ikonki `clinicIcon`, `medicineIcon`, `stampIcon`.
+- „chleb” → „klep” w opisach: `Uzyte_Grafiki/sekcje/farma-kuchnia.js`, `sekcje/tory.js`.
+- Sprawdzić, czy mieszkańcy (teraz rysowani w każdej klatce) dalej są na obrazkach ulicy.
 
 ## Jak wznowić
 

@@ -60,8 +60,10 @@ import {
 import { plantById } from "../data/plants.js";
 import { itemInfo } from "../data/items.js";
 import { MEAL_EFFECT_IDS, RECIPE_IDS, effectValue } from "../data/recipes.js";
+import { CURES } from "../data/clinic.js";
 import { BUDS, budWorksFor, treeBoosts } from "../data/tree.js";
 import { countOf, deliver, takeFrom } from "./bag.js";
+import { activeCure, cureBoosts } from "./cures.js";
 import { awardDecor, awardDepthDecor, mineOpen } from "./economy.js";
 import { count, ints, isObject, strings } from "./normalize.js";
 
@@ -191,6 +193,8 @@ function normalizeRun(raw) {
     day: count(raw.day),
     // Koszyk na drogę (KU4): danie zjedzone przy zejściu — działa do końca wyprawy.
     meal: isMealKey(raw.meal) ? raw.meal : null,
+    // Przychodnia „Anty-Bul”: zabieg z dnia zejścia — działa do końca wyprawy.
+    cure: CURES[raw.cure] ? raw.cure : null,
   };
 }
 
@@ -485,11 +489,14 @@ export const packedMeal = (state) => {
 
 /**
  * Cechy Sówki w wyprawie: klasa + założone rzeczy (tylko te, które Sówka ma i których klasa może używać — inaczej
- * broń startowa) + Iskierki + pąki Sowiego Drzewka (`buds` — od P7; działają tylko te ogólne i z konaru tej klasy).
+ * broń startowa) + Iskierki + pąki Sowiego Drzewka (`buds` — od P7; działają tylko te ogólne i z konaru tej klasy)
+ * + danie z Koszyka na drogę (`meal`) i zabieg dnia z przychodni (`cure`).
  * Zdrowie w połówkach serduszka.
  */
-export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], buds = [], meal = null) {
+export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], buds = [], meal = null, cure = null) {
   const klass = CLASSES[cls];
+  // Przychodnia „Anty-Bul”: zabieg dnia (serduszko, siła, światło, szybkość, ruda) — łączy się z daniem i resztą.
+  const care = cureBoosts(cure);
   // Koszyk na drogę (KU4): danie zjedzone przy zejściu — małe bonusy, łączą się z Iskierkami i drzewkiem.
   const food = mealBoosts(meal);
   const pick = (slot) => {
@@ -512,10 +519,11 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
   return {
     cls,
     weapon: weapon.id,
-    maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2 + tree.hp + food.hp,
+    maxHp: (klass.hearts + (outfit.hearts || 0) + (has("serduszko") ? 1 : 0)) * 2 + tree.hp + food.hp + care.hp,
     // Kowadełko (nagroda Bogny, P4b-2): +1 do obrażeń po wszystkich mnożnikach.
     damage:
-      power * klass.damage * (has("sila") ? 1.2 : 1) * (1 + tree.damage) * (1 + food.damage) + (amulet.damage || 0),
+      power * klass.damage * (has("sila") ? 1.2 : 1) * (1 + tree.damage) * (1 + food.damage) * (1 + care.damage) +
+      (amulet.damage || 0),
     range:
       (weapon.range || 1) +
       (has("armata") && (weapon.kind === "armatka" || weapon.kind === "popcorn") ? 1 : 0) +
@@ -537,8 +545,8 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
     cooldown: (1 - (outfit.cooldown || 0)) * (has("odnowienie") ? 0.8 : 1) * (1 - tree.cooldown) * (1 - food.cooldown),
     loot: klass.loot + (outfit.loot || 0) + tree.loot + food.loot,
     chest: klass.chest + (has("skrzynki") ? 0.25 : 0) + tree.chest + food.chest,
-    light: 3 + (weapon.light || 0) + (hand.light || 0) + (has("oczy") ? 2 : 0) + food.light,
-    speed: 1 + (amulet.speed || 0) + (has("skrzydla") ? 0.2 : 0) + tree.speed + food.speed,
+    light: 3 + (weapon.light || 0) + (hand.light || 0) + (has("oczy") ? 2 : 0) + food.light + care.light,
+    speed: 1 + (amulet.speed || 0) + (has("skrzydla") ? 0.2 : 0) + tree.speed + food.speed + care.speed,
     noSleep: Boolean(amulet.noSleep),
     goat: (amulet.goat || 0) + tree.goat,
     compass: Boolean(hand.compass),
@@ -559,7 +567,8 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
     premium: Boolean(klass.premium),
     // Koszyk na drogę (KU4): danie, szansa na +1 rudy z kamienia, ½ serduszka co `regen` poziomów (0 — brak).
     meal: isMealKey(meal) ? meal : null,
-    oreChance: food.ore,
+    // Ta sama szansa rośnie po piłowaniu pazurków w przychodni.
+    oreChance: Math.min(1, food.ore + care.ore),
     regen: food.regen,
   };
 }
@@ -606,7 +615,8 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
   const meal = packedMeal(state);
   if (meal) takeFrom(state.bag, meal, 1);
   if (!packedMeal(state)) mine.meal = null;
-  const stats = heroStats(mine, cls, loadout, [], buds, meal);
+  const cure = activeCure(state);
+  const stats = heroStats(mine, cls, loadout, [], buds, meal, cure);
   const weapon = GEAR[loadout.bron];
   if (weapon?.premium === "runs") {
     mine.premium[weapon.id] -= 1;
@@ -643,6 +653,7 @@ export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).p
     day: state.day,
     tree: buds,
     meal,
+    cure,
   });
   const level = descend(state).level;
   return { ok: true, run: mine.run, level };
@@ -657,7 +668,7 @@ export function runStats(state) {
   const view = premium
     ? { ...mine, premium: { ...mine.premium, [premium]: Math.max(1, mine.premium[premium] || 0) } }
     : mine;
-  return heroStats(view, run.cls, run.loadout, run.sparks, run.tree, run.meal);
+  return heroStats(view, run.cls, run.loadout, run.sparks, run.tree, run.meal, run.cure);
 }
 
 // Przy tylu uderzeniach / rzutach Packą albo Kapciem (i użyciach broni za Dziupaki) gra raz mówi „zostały …” (bez

@@ -50,6 +50,7 @@ import { PLANTS, inSeason, plantById, seedKey } from "../data/plants.js";
 import { dishKey, recipeById } from "../data/recipes.js";
 import { GOAT_SPOTS, NPC_SPOTS, TOWN, VISITOR_SPOT } from "../data/town.js";
 import { harvest, isReady, wetNights } from "./actions.js";
+import { currentCase } from "./cures.js";
 import { coords, tilesOf } from "./areas.js";
 import { countAnyQuality, countOf, deliver, takeAnyQuality, takeFrom } from "./bag.js";
 import { mineOpen, orderablePlants, rank, refreshUnlocks, shopOpen } from "./economy.js";
@@ -182,7 +183,8 @@ export function streetPeople(state) {
 /**
  * Znaczki nad przyjaciółmi na ulicy (etap P3): w urodziny — balonik (cały dzień), inaczej — prezent, dopóki osoba nie
  * dostała dziś prezentu. Sklepikarze i kózki ze `streetPeople`, Henio — w wodzie (obiekt `whale`, `whale: true`).
- * → [{ id, x, y, mark: "balloon" | "gift", whale }] (x, y — kafelek postaci; przesunięcie nad głowę — render/town.js).
+ * → [{ id, x, y, mark: "medicine" | "balloon" | "gift" | "plaster", whale }]
+ * (x, y — kafelek postaci; przesunięcie nad głowę — render/town.js).
  */
 export function streetMarks(state) {
   const people = streetPeople(state).map((person) => ({ ...person, whale: false }));
@@ -195,11 +197,23 @@ export function streetMarks(state) {
 /** Znaczki nad gośćmi na farmie (P4b) — jak na ulicy: balonik w urodziny, prezent, dopóki dziś go nie było. */
 export const farmMarks = (state) => marksOf(state, farmVisitors(state));
 
-// Znaczki nad osobami na ulicy: balonik w urodziny, prezent — gdy dziś jeszcze nic nie dostała.
+// Znaczki nad osobami na ulicy: lekarstwo — gdy jest gotowe dla pacjenta Przychodni „Anty-Bul” (2026-12-23), balonik
+// w urodziny, prezent — gdy dziś jeszcze nic nie dostała, a potem plasterek — gdy osoba choruje.
 function marksOf(state, people) {
   const marks = [];
+  const patient = currentCase(state);
   for (const person of people) {
-    const mark = isBirthday(person.id, state.day) ? "balloon" : giftedToday(state, person.id) ? null : "gift";
+    const ill = patient?.who === person.id ? patient : null;
+    const mark =
+      ill?.stage === "lek"
+        ? "medicine"
+        : isBirthday(person.id, state.day)
+          ? "balloon"
+          : !giftedToday(state, person.id)
+            ? "gift"
+            : ill
+              ? "plaster"
+              : null;
     if (mark) marks.push({ id: person.id, x: person.x, y: person.y, mark, whale: Boolean(person.whale) });
   }
   return marks;
