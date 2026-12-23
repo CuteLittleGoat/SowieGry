@@ -13,8 +13,8 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 > „Więc póki nie skończysz niech budynek w grze będzie zamknięty i niedostępny — tak, żeby nic nie popsuć. Zwłaszcza
 > w Firestore nic się błędnego nie zapisało.”
 
-1. Do końca prac budynku **nie ma na `main`** — trafi tam dopiero cały gotowy i sprawdzony. W samej grze stoi potem
-   zabity deskami, dopóki Wujek Roman nie przyśle listu (10. dzień i Ranga 1); do listu nic się w nim nie zapisuje.
+1. Budynek trafił na `main` dopiero cały gotowy i sprawdzony. W grze stoi zabity deskami, dopóki Wujek Roman nie
+   przyśle listu (10. dzień i Ranga 1); do listu nic się w nim nie zapisuje.
 2. Na `main` trafiają tylko etapy skończone i sprawdzone pełnym `npm test`.
 3. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 4. `firestore.rules` bez zmian. Identyfikatory w zapisie bez zmian (np. `chlebKukurydziany` zostaje — zmienia się
@@ -37,11 +37,11 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 `render/art/clinic.js` (rysunki), `ui/clinic.js` (okna). Opis: `../SowiaFarma/docs/Documentation.md`, rozdz. 9zzt. Testy:
 `tests/unit/farma-przychodnia.test.mjs`, `tests/e2e/telefon/farma-przychodnia.spec.js`.
 
-### Czy wszystko jest już na `main`?
+### Zadanie skończone (2026-12-23)
 
-Etapy 1–2 są na `main` od 2026-12-23 (`f4c858c`). Etapy 3–6 czekają na gałęzi `claude/nice-feynman-gyuirg` na pełny zielony
-`npm test`. Sprawdzenie: `git log --oneline origin/main..origin/claude/nice-feynman-gyuirg` — pusta lista znaczy, że
-wszystko jest już u gracza; jeśli coś wypisze, zostało tylko: pełny `npm test`, a po zielonym wyniku wypchnięcie na `main`.
+Wszystkie etapy są na `main`: 1–2 w `f4c858c`, 3–6 w `1aa76ab`. Pełny `npm test` na zielono (956 testów jednostkowych,
+12 reguł, 1170 w przeglądarce), testy na GitHubie też. Nic nie czeka — następne zadanie zaczyna się od nowej treści tego
+pliku i nowych wierszy w `UWAGI_WLASCICIELA.md`.
 
 ### Etap 6 — atlas
 
@@ -50,7 +50,7 @@ Nowy dział `Uzyte_Grafiki/sekcje/farma-przychodnia.js` (ID 17000–17027), „k
 ## Jak wznowić
 
 1. `git fetch origin main && git log --oneline -5` — ostatni commit etapu mówi, co już jest na `main`.
-2. W tabeli wyżej znajdź pierwszy etap z ⏳ i jego opis niżej.
+2. W tabeli wyżej znajdź pierwszy etap z ⏳ i jego opis niżej. Nie ma takiego — zadanie jest skończone.
 3. `npm install`, potem testy (niżej).
 4. Gałąź robocza: `claude/nice-feynman-gyuirg`; po zielonych testach to samo na `main`. Bez pull requestów.
 
@@ -60,4 +60,4 @@ Nowy dział `Uzyte_Grafiki/sekcje/farma-przychodnia.js` (ID 17000–17027), „k
 - Testy w przeglądarce, wybrane pliki:
   `npx firebase emulators:exec --only firestore --project demo-sowiegry "npx playwright test --trace off tests/e2e/telefon/<plik>.spec.js"`.
   Gdy wersja Chromium się nie zgadza, ustaw `SOWIE_CHROMIUM` na ścieżkę zainstalowanej przeglądarki.
-- Całość (`npm test`) trwa około 30 minut — przed każdym wypchnięciem na `main`.
+- Całość (`npm test`) trwa około 40 minut — przed każdym wypchnięciem na `main`.
