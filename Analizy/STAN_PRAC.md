@@ -37,6 +37,12 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 `render/art/clinic.js` (rysunki), `ui/clinic.js` (okna). Opis: `../SowiaFarma/docs/Documentation.md`, rozdz. 9zzt. Testy:
 `tests/unit/farma-przychodnia.test.mjs`, `tests/e2e/telefon/farma-przychodnia.spec.js`.
 
+### Czy wszystko jest już na `main`?
+
+Etapy 1–2 są na `main` od 2026-12-23 (`f4c858c`). Etapy 3–6 czekają na gałęzi `claude/nice-feynman-gyuirg` na pełny zielony
+`npm test`. Sprawdzenie: `git log --oneline origin/main..origin/claude/nice-feynman-gyuirg` — pusta lista znaczy, że
+wszystko jest już u gracza; jeśli coś wypisze, zostało tylko: pełny `npm test`, a po zielonym wyniku wypchnięcie na `main`.
+
 ### Etap 6 — atlas
 
 Nowy dział `Uzyte_Grafiki/sekcje/farma-przychodnia.js` (ID 17000–17027), „klep” w opisach dań. Commit z atlasem jest ostatni.

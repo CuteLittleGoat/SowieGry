@@ -806,7 +806,8 @@ test("wędrowni goście P5a: Plac wędrowców — gość i wóz w dniach wizyty,
   await farm(page, () => window.SowiaFarma.enter("miasto"));
   expect(await farm(page, () => window.SowiaFarma.wanderer())).toBe(visit.who);
   const guest = await tapPerson(page, visit.who);
-  expect(guest).toMatchObject({ x: 42, y: 5, visitor: true });
+  // Plac wędrowców stoi za Przychodnią „Anty-Bul” (od 2026-12-23 o 5 kolumn dalej).
+  expect(guest).toMatchObject({ x: 47, y: 5, visitor: true });
   const talk = sheet.locator(`.farma-talk[data-friend="${visit.who}"]`);
   await expect(talk).toBeVisible();
   await expect(talk.locator(".farma-talk-gain")).toContainText("+1 płatek przyjaźni za rozmowę");
