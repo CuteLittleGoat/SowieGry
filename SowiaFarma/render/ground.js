@@ -29,6 +29,7 @@ import {
   stroke,
 } from "./art/kit.js";
 import { cloud, goatHead } from "./art/plants.js";
+import { STILL, goatHoof, withBreath, withTilt } from "./art/pose.js";
 import * as decorArt from "./art/decor.js";
 
 export const COLORS = Object.freeze({
@@ -1778,8 +1779,8 @@ export function drawBuilding(context, building, state) {
 // ---------- Obiekty jednego kafelka ----------
 
 /** Obiekt: studnia, skrzynka na listy (chorągiewka w górę — nowy list), skrzynka sprzedaży, kompostownik, beczka,
- * drogowskaz do miasteczka. */
-export function drawObject(context, object, { mail = false, decor = {}, levels = {} } = {}) {
+ * drogowskaz do miasteczka, kózka-pomocnica w pozie `pose` (render/art/pose.js). */
+export function drawObject(context, object, { mail = false, decor = {}, levels = {}, pose = STILL } = {}) {
   const { x, y } = object;
   const cx = x + 0.5;
   // Skrzynka na listy z Gniazdka (F12): sówka albo inny kolor.
@@ -1964,35 +1965,42 @@ export function drawObject(context, object, { mail = false, decor = {}, levels =
   }
   if (object.kind === "helperGoat") {
     // Kózka-pomocnica od Klementyny (nagroda za 10 kwiatków, P4b-2): mała biała kózka w zielonej chustce, bez
-    // fartucha (inna niż Klementyna i kózka-górniczka z kopalni), obok wiklinowy koszyk z plonami.
-    const gx = x + 0.38;
+    // fartucha (inna niż Klementyna i kózka-górniczka z kopalni), obok wiklinowy koszyk z plonami. Rusza się
+    // (`pose`) — rysuje ją co klatkę render/world.js.
+    const gx = x + 0.38 + pose.step * 0.5;
     const ground = y + 0.92;
+    const feet = ground - pose.hop;
     const s = 0.42;
     shadow(context, gx, ground, s * 0.6, s * 0.12);
     for (const side of [-1, 1])
       roundRect(
         context,
         gx + side * s * 0.25 - s * 0.07,
-        ground - s * 0.4,
+        feet - s * 0.4,
         s * 0.14,
         s * 0.4,
         s * 0.05,
         "#eadcc6",
         LINE * 0.7,
       );
-    ell(context, gx, ground - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
-    goatHead(context, gx, ground - s * 1.42, s * 0.48, false, { hair: "tuft" });
-    poly(
-      context,
-      [
-        [gx - s * 0.32, ground - s * 1.0],
-        [gx + s * 0.32, ground - s * 1.0],
-        [gx, ground - s * 0.74],
-      ],
-      "#4fbf72",
-      LINE * 0.7,
-    );
-    ell(context, gx + s * 0.3, ground - s * 1.0, s * 0.08, s * 0.06, "#4fbf72", LINE * 0.6);
+    withBreath(context, gx, feet, pose, () => {
+      ell(context, gx, feet - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
+      if (pose.wave) goatHoof(context, gx + s * 0.42, feet - s * 0.78, s, pose);
+      withTilt(context, gx, feet - s * 1.0, pose, () =>
+        goatHead(context, gx, feet - s * 1.42, s * 0.48, pose.blink, { hair: "tuft" }),
+      );
+      poly(
+        context,
+        [
+          [gx - s * 0.32, feet - s * 1.0],
+          [gx + s * 0.32, feet - s * 1.0],
+          [gx, feet - s * 0.74],
+        ],
+        "#4fbf72",
+        LINE * 0.7,
+      );
+      ell(context, gx + s * 0.3, feet - s * 1.0, s * 0.08, s * 0.06, "#4fbf72", LINE * 0.6);
+    });
     // Koszyk: kapusta, marchewka i pomidor.
     ell(context, x + 0.72, y + 0.62, 0.07, 0.06, "#7cc96a", LINE * 0.6);
     ell(context, x + 0.86, y + 0.63, 0.06, 0.055, "#e8465a", LINE * 0.6);

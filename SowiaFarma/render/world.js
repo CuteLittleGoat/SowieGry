@@ -17,7 +17,8 @@ import { drawInterior, drawSlot } from "./interior.js";
 import { drawLaundryActors } from "./laundry.js";
 import { laundryOpen } from "../sim/laundry.js";
 import { createMagicLayer, glowStrength } from "./magic.js";
-import { balloonMark, drawResident, drawTown, giftMark } from "./town.js";
+import { poseKey, residentPose, whalePose } from "./art/pose.js";
+import { balloonMark, drawResident, drawTown, giftMark, npcWhale } from "./town.js";
 import { drawMineActors, drawMineDarkness, drawMineEffects, paintMineScene } from "./mine.js";
 import { drawWoods, goatBush, woodsKey } from "./woods.js";
 import { bush, impPose, paintImp } from "./art/woods.js";
@@ -244,8 +245,6 @@ export function createWorldRenderer({
             state.market?.hit || "",
             state.weather?.today,
             festivalToday(state) ? 1 : 0,
-            // Odwiedziny (P4b): kto jest dziś na farmie, tego nie ma na bruku.
-            visitorIds(state).join(" "),
             // Wędrowny gość na Placu wędrowców (P5a) i chorągiewki z Gniazdka (bez latarenek placu).
             visitorOn(state) || "",
             state.decor?.["choragiewki-miasto"] ? 1 : 0,
@@ -254,9 +253,8 @@ export function createWorldRenderer({
             state.levels.szyld ? 1 : 0,
           ].join(",")
         : "",
-      // Farma (P4b): goście przy ścieżce (mieszkańcy w tle; kózki — co klatkę z atlasu); P4b-2b — dzwoneczki kózek
-      // pod okapem domu.
-      scene.kind === "farma" ? `${visitorIds(state).join(" ")}:${goatBells(state).length}` : "",
+      // Farma: dzwoneczki kózek pod okapem domu (P4b-2b). Goście i kózka-pomocnica ruszają się — co klatkę.
+      scene.kind === "farma" ? goatBells(state).length : "",
       // Las za farmą (Analiza 13, L2): odzyskane polany, stos maili, kopalnia, korytko, krzak z kózką.
       scene.kind === "las" ? woodsKey(scene, state) : "",
     ].join("|");
@@ -272,7 +270,7 @@ export function createWorldRenderer({
       drawTerrain(paint, scene, state, 0, 0, scene.w - 1, scene.h - 1, 0);
       drawPen(paint, scene, state);
       for (const building of scene.buildings) drawBuilding(paint, building, state);
-      for (const object of objects)
+      for (const object of objects.filter((item) => item.kind !== "helperGoat"))
         drawObject(paint, object, {
           mail: object.kind === "mailbox" && letters,
           decor: state.decor,
@@ -280,9 +278,6 @@ export function createWorldRenderer({
         });
       for (const [x, y] of scene.trees) drawTree(paint, x, y);
       drawFarmDecor(paint, scene, state);
-      if (scene.kind === "farma")
-        for (const visitor of farmVisitors(state))
-          if (!visitor.goat) drawResident(paint, visitor.id, visitor.x, visitor.y);
     }
     terrain = { image, unit, key };
     stats.terrainBuilds = (stats.terrainBuilds || 0) + 1;
@@ -317,6 +312,8 @@ export function createWorldRenderer({
   // się raz do małego płótna w gęstości ekranu, a w klatce jest jedno drawImage — jak rośliny. Pudełko obrazka (kafelki,
   // względem stóp zwierzaka): od −0,7 do +1,0 w poziomie (dymki „Gru!” i „Zzz”) i od −1,15 do +0,15 w pionie.
   const CREATURE_BOX = Object.freeze({ left: 0.7, top: 1.15, width: 1.7, height: 1.3 });
+  // Mieszkańcy są wyżsi (uszka Puchacza, czułki Fryderyka, uniesione skrzydło) — osobne pudełko.
+  const PERSON_BOX = Object.freeze({ left: 0.75, top: 1.4, width: 1.5, height: 1.5 });
   const creatureCache = new Map();
   // Dymki mają czcionkę Fredoka — do jej wczytania obrazki z dymkiem dostają osobny klucz (sprawdzanie czcionki jest
   // drogie, więc po pierwszym „gotowa” już go nie powtarzamy).
@@ -324,16 +321,16 @@ export function createWorldRenderer({
   const fontsLoaded = () =>
     fontReady || (fontReady = typeof document === "undefined" || document.fonts?.check?.("700 12px Fredoka") !== false);
 
-  // Obrazek gołębia albo dzika z pamięci (przed wczytaniem czcionki dymków — osobny klucz).
-  function creatureSprite(key, ppu, paint) {
+  // Obrazek gołębia, dzika albo mieszkańca z pamięci (przed wczytaniem czcionki dymków — osobny klucz).
+  function creatureSprite(key, ppu, paint, box = CREATURE_BOX) {
     const px = Math.max(8, Math.round(ppu));
     const id = `${key}|${px}|${fontsLoaded() ? 1 : 0}`;
     let image = creatureCache.get(id);
     if (!image) {
       if (creatureCache.size >= 240) creatureCache.clear();
-      image = createCanvas(Math.ceil(CREATURE_BOX.width * px), Math.ceil(CREATURE_BOX.height * px));
+      image = createCanvas(Math.ceil(box.width * px), Math.ceil(box.height * px));
       const paintContext = image.getContext("2d");
-      paintContext.setTransform(px, 0, 0, px, CREATURE_BOX.left * px, CREATURE_BOX.top * px);
+      paintContext.setTransform(px, 0, 0, px, box.left * px, box.top * px);
       paint(paintContext);
       creatureCache.set(id, image);
       stats.creaturesDrawn = (stats.creaturesDrawn || 0) + 1;
@@ -341,9 +338,9 @@ export function createWorldRenderer({
     return image;
   }
 
-  // Stawia obrazek gołębia albo dzika w punkcie (x, y) świata.
-  function putCreature(image, x, y) {
-    context.drawImage(image, x - CREATURE_BOX.left, y - CREATURE_BOX.top, CREATURE_BOX.width, CREATURE_BOX.height);
+  // Stawia obrazek gołębia, dzika albo mieszkańca w punkcie (x, y) świata.
+  function putCreature(image, x, y, box = CREATURE_BOX) {
+    context.drawImage(image, x - box.left, y - box.top, box.width, box.height);
   }
 
   // Dzikie nasiona, gołębie i dziki na farmie.
@@ -505,25 +502,82 @@ export function createWorldRenderer({
     }
   }
 
+  // Ile postaci (mieszkańcy, kózki, goście, Henio) było w ostatniej klatce w widoku — gdy choć jedna, ulica i farma
+  // „żyją” (main.js, `ambient`).
+  let peopleSeen = 0;
+
+  /** Czy kafelek (x, y) jest w widoku (z zapasem na wysokość postaci). */
+  const inView = (rect, x, y) =>
+    x > rect.x - 2 && x < rect.x + rect.w + 1 && y > rect.y - 1 && y < rect.y + rect.h + 1.5;
+
+  /** Czy Sówka stoi obok kafelka (x, y) — postać macha na powitanie. */
+  const owlNear = (owl, x, y) =>
+    owl?.mode !== "fly" && Math.abs((owl?.x ?? -9) - (x + 0.5)) < 1.6 && Math.abs((owl?.y ?? -9) - (y + 0.5)) < 1.6;
+
   /**
-   * Kózki dnia na ulicy Sowiogrodu (etap 3, P2): dwie z pięciu kózek z tablicy zamówień (sim/friends.js,
-   * `streetPeople`) — rysunki z atlasu Sowiego Świata (`kozka-<id>`, te same co w grach zręcznościowych), co klatkę
-   * (jedno drawImage na kózkę; mieszkańcy sklepów są w tle z pamięci). Druga kózka patrzy w lewo.
+   * Postać na kafelku (x, y) w ruchu (render/art/pose.js): cień na ziemi, obrazek pozy z pamięci przesunięty o `step`
+   * i `hop`. Kózki — z atlasu Sowiego Świata (`kozka-<id>`), z tą samą pozą jako przechyłem i podskokiem.
    */
-  function drawTownPeople(scene, state, time) {
+  function drawPerson(person, paint, { time, ppu, near = false, flip = false }) {
+    const pose = residentPose(person.id, { time, reducedMotion: reducedMotion(), near });
+    const x = person.x + 0.5 + pose.step;
+    const y = person.y + 0.88;
+    peopleSeen += 1;
+    if (person.goat) {
+      if (!atlas.ready()) return;
+      drawShadow(context, x, y + 0.02, 0.7, { lift: pose.hop });
+      atlas.draw(context, `kozka-${person.id}`, x, y + 0.04 - pose.hop, {
+        width: 0.95,
+        flipX: flip,
+        scaleY: 1 + pose.breath * 0.02,
+        rotation: (pose.tilt + (pose.wave ? pose.wave * 2 - 3 : 0)) * 0.035,
+      });
+      return;
+    }
+    drawShadow(context, x, y, 0.62, { lift: pose.hop });
+    putCreature(
+      creatureSprite(`o|${person.id}|${poseKey(pose)}`, ppu, (sprite) => paint(sprite, pose), PERSON_BOX),
+      x,
+      y - pose.hop,
+      PERSON_BOX,
+    );
+  }
+
+  /**
+   * Postacie na ulicy Sowiogrodu i na farmie (prośba właściciela z 2026-12-23 — ruszają się, a nie stoją): mieszkańcy
+   * otwartych sklepów, wędrowny gość i dwie z pięciu kózek z tablicy zamówień (sim/friends.js, `streetPeople`; druga
+   * kózka patrzy w lewo), humbak Henio na falach; na farmie — goście z odwiedzinami (P4b) i kózka-pomocnica.
+   */
+  function drawTownPeople(scene, state, time, { rect, ppu, owl }) {
     const farm = scene.kind === "farma";
+    peopleSeen = 0;
     if (scene.kind !== "miasto" && !farm) return;
-    if (atlas.ready()) {
-      let goats = 0;
-      // Na farmie (P4b) — kózki z odwiedzinami (mieszkańcy są w tle z pamięci).
-      for (const person of farm ? farmVisitors(state) : streetPeople(state)) {
-        if (!person.goat) continue;
-        drawShadow(context, person.x + 0.5, person.y + 0.9, 0.7);
-        atlas.draw(context, `kozka-${person.id}`, person.x + 0.5, person.y + 0.92, {
-          width: 0.95,
-          flipX: goats % 2 === 1,
+    let goats = 0;
+    for (const person of farm ? farmVisitors(state) : streetPeople(state)) {
+      const flip = person.goat && goats % 2 === 1;
+      if (person.goat) goats += 1;
+      if (!inView(rect, person.x, person.y)) continue;
+      drawPerson(person, (sprite, pose) => drawResident(sprite, person.id, 0, 0, pose, false), {
+        time,
+        ppu,
+        near: owlNear(owl, person.x, person.y),
+        flip,
+      });
+    }
+    for (const object of scene.objects) {
+      if (object.kind === "whale" && inView(rect, object.x + 1, object.y)) {
+        peopleSeen += 1;
+        npcWhale(context, object.x + 1, object.y + 1.1, whalePose({ time, reducedMotion: reducedMotion() }));
+      } else if (
+        object.kind === "helperGoat" &&
+        objectShown(object, state.levels, ownedUniques(state)) &&
+        inView(rect, object.x, object.y)
+      ) {
+        peopleSeen += 1;
+        const near = owlNear(owl, object.x, object.y);
+        drawObject(context, object, {
+          pose: residentPose(object.id, { time, reducedMotion: reducedMotion(), near }),
         });
-        goats += 1;
       }
     }
     // Znaczki (etap P3): prezent nad tymi, którzy nie dostali dziś prezentu, balonik w urodziny — delikatnie
@@ -644,6 +698,8 @@ export function createWorldRenderer({
       magic.update(dt);
     },
     animating: () => particles.count() > 0 || magic.active(),
+    /** Czy w ostatniej klatce była w widoku postać, która się rusza (mieszkaniec, kózka, gość, Henio). */
+    peopleInView: () => peopleSeen > 0,
     draw({
       scene,
       state,
@@ -711,7 +767,7 @@ export function createWorldRenderer({
             ? drawLaundryActors(context, scene, state, reducedMotion() ? 0 : time)
             : scene.kind === "las"
               ? drawWoodsActors(scene, state, time, scared, ppu, evening)
-              : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time)),
+              : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time, { rect, ppu, owl })),
       );
       drawTarget(target);
       drawPath(path);

@@ -26,7 +26,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 | ---- | ------------------------------------------------------------------------------------------ | ----------- |
 | 1    | Porządek w `Analizy/`, nowy `STAN_PRAC.md`                                                 | ✅ zrobione |
 | 2    | „chleb” → „klep” w grze, README i dokumentacji                                             | ✅ zrobione |
-| 3    | Ruch mieszkańców Sowiogrodu, kózek, gości i Henia                                          | ⏳          |
+| 3    | Ruch mieszkańców Sowiogrodu, kózek, gości i Henia                                          | ✅ zrobione |
 | 4    | Przychodnia „Anty-Bul”: budynek, lekarze, prośby, buffy — **zamknięta**, za przełącznikiem | ⏳          |
 | 5    | Otwarcie przychodni po pełnych testach                                                     | ⏳          |
 | 6    | Atlas grafik — na samym końcu, osobny commit                                               | ⏳          |

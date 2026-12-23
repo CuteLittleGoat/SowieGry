@@ -487,7 +487,8 @@ Drogowskaz na dole farmy albo **mapa → Sowiogród** prowadzi na **ulicę** —
 po farmie. Przed otwartymi sklepami, tuż obok drzwi, stoją na bruku mieszkańcy, a na drzwiach wisi tabliczka
 „Otwarte”. **Stuknij sklep** (budynek) — Sówka podleci do drzwi i otworzy się lista towarów („Wróć na ulicę” ją
 zamyka). **Stuknij mieszkańca** — Sówka podleci obok i zacznie się rozmowa (rozdział „Przyjaźnie z mieszkańcami”
-niżej). Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Za Kuźnią stoi
+niżej). Mieszkańcy nie stoją jak słupy: oddychają, mrugają, rozglądają się, drepczą i podskakują, a gdy Sówka stanie
+obok — machają do niej. Przy ograniczonym ruchu (ustawienia telefonu albo gry) stoją spokojnie. Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Za Kuźnią stoi
 miętowa **Pralnia pod Bąbelkiem** z okrągłymi oknami jak w pralce — dopóki Puchacz Bartek jej nie odnowi, zabita
 deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem” niżej). Dalej jest **Plac wędrowców** z tabliczką i kolorowymi latarenkami — co kilka dni staje tam wóz wędrownego gościa (rozdział
 „Wędrowni goście” niżej). Na końcu ulicy **port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk

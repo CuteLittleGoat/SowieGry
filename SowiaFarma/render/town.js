@@ -1,18 +1,19 @@
 // Sowia Farma — rysunki ulicy Sowiogrodu (Analiza 8, rozdz. 11, makieta C; etap F5; styl grafik F3 — render/art/kit.js).
 // `drawTown` rysuje raz do płótna z pamięci (render/world.js) całą ulicę: niebo z morzem w oddali, fasady sklepów
-// z szyldami (otwarte — tabliczka „Otwarte”), mieszkańców na bruku obok drzwi (od etapu 3, P2: koza Klementyna, sowy
-// w kolorach swoich gatunków: Pójdźka Pola, Puchacz Bartek, Płomykówka Flora, Uszatka Ola, Koza Bogna przed Kuźnią;
-// kózki dnia rysuje co klatkę render/world.js — z atlasu), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami zamówień,
-// drogowskaz na farmę i port: nabrzeże, stragan targu, pomost i humbaka Henia w wodzie. Sklep zamknięty przez Rangę
-// Miasteczka ma zabite deskami drzwi i kłódkę z numerem rangi. Od P5a między Kuźnią a portem jest Plac wędrowców
-// (render/art/visitors.js): tabliczka i latarenki, a gdy w mieście jest gość — jego wóz i on sam przy wozie. Od etapu 4
-// (PR2) między Kuźnią a Placem stoi Pralnia pod Bąbelkiem (render/art/laundry.js). Jednostki świata: 1 = kafelek.
+// z szyldami (otwarte — tabliczka „Otwarte”), latarnie, bruk, skrzynki z kwiatami, tablicę ogłoszeń z karteczkami
+// zamówień, drogowskaz na farmę i port: nabrzeże, stragan targu i pomost. Sklep zamknięty przez Rangę Miasteczka ma
+// zabite deskami drzwi i kłódkę z numerem rangi. Od P5a między Kuźnią a portem jest Plac wędrowców
+// (render/art/visitors.js): tabliczka i latarenki, a gdy w mieście jest gość — jego wóz. Od etapu 4 (PR2) między Kuźnią
+// a Placem stoi Pralnia pod Bąbelkiem (render/art/laundry.js). Jednostki świata: 1 = kafelek.
+//
+// Postacie (`drawResident`: koza Klementyna, sowy w kolorach swoich gatunków — Pójdźka Pola, Puchacz Bartek,
+// Płomykówka Flora, Uszatka Ola — Koza Bogna i wędrowni goście; `npcWhale` — Henio) rusza co klatkę render/world.js:
+// tu są ich rysunki w danej pozie (render/art/pose.js); kto dziś stoi na ulicy — `streetPeople` (sim/friends.js).
 // Scena: data/town.js.
 import { FRIENDS } from "../data/friends.js";
 import { SHOPS } from "../data/npcs.js";
-import { NPC_SPOTS, PLAZA, PORT_X, VISITOR_SPOT } from "../data/town.js";
+import { PLAZA, PORT_X } from "../data/town.js";
 import { festivalToday, shopOpen } from "../sim/economy.js";
-import { visitorIds } from "../sim/friends.js";
 import { laundryOpen } from "../sim/laundry.js";
 import { visitorOn } from "../sim/visitors.js";
 import {
@@ -39,6 +40,7 @@ import { weatherIcon } from "./interior.js";
 import { TOWN_BOX_COLORS, bench, bunting, crystalShard, lampBasket, parasol } from "./art/decor.js";
 import { drawLaundry } from "./art/laundry.js";
 import { drawForge, forgeApron } from "./art/mine.js";
+import { STILL, goatHoof, owlWing, whalePose, withBreath, withTilt } from "./art/pose.js";
 import { drawKram, drawPlaza, drawVisitor } from "./art/visitors.js";
 
 const SKY = Object.freeze({
@@ -54,7 +56,7 @@ const SKY = Object.freeze({
 });
 const SEA = "#5cc8e8";
 
-// Wygląd sklepów: ściany, dach, markiza i napis szyldu (mieszkańcy stoją na bruku — `streetResidents`, etap P2).
+// Wygląd sklepów: ściany, dach, markiza i napis szyldu (mieszkańcy stoją na bruku — `streetPeople` w sim/friends.js, etap P2).
 export const SHOP_LOOKS = Object.freeze({
   kozy: { wall: "#fff6e3", roof: "#3fae6a", awning: ["#3fae6a", "#ffffff"], sign: "Kozi Sklepik" },
   warsztat: { wall: "#e8a48a", roof: "#8f88a3", sign: "Warsztat" },
@@ -103,29 +105,34 @@ function text(context, value, x, y, size, color = INK, weight = 700) {
 
 // ---------- Mieszkańcy ----------
 
-/** Sowa-mieszkanka (od przodu): (x, y) — środek stóp. */
-export function npcOwl(context, x, y, kind) {
+/** Sowa-mieszkanka (od przodu): (x, y) — środek stóp, `pose` — poza (render/art/pose.js), `ground` — cień na ziemi. */
+export function npcOwl(context, x, y, kind, pose = STILL, ground = true) {
   const look = OWLS[kind];
   const s = look.size * 0.5;
-  shadow(context, x, y, s * 0.6, s * 0.12);
+  if (ground) shadow(context, x, y, s * 0.6, s * 0.12);
   for (const side of [-1, 1])
     ell(context, x + side * s * 0.25, y - s * 0.04, s * 0.14, s * 0.07, "#f59e3b", LINE * 0.6);
-  ell(context, x, y - s * 0.62, s * 0.62, s * 0.66, look.body);
-  ell(context, x, y - s * 0.48, s * 0.4, s * 0.42, look.belly, 0);
-  if (look.spots)
-    for (const [dx, dy] of [
-      [-0.15, -0.6],
-      [0.12, -0.5],
-      [-0.05, -0.38],
-      [0.2, -0.72],
-    ])
-      ell(context, x + dx * s, y + dy * s, s * 0.05, s * 0.05, "#ffffff", 0);
-  for (const side of [-1, 1])
-    ell(context, x + side * s * 0.56, y - s * 0.62, s * 0.18, s * 0.4, shade(look.body, -0.12), LINE, side * 0.25);
-  if (look.apron) roundRect(context, x - s * 0.32, y - s * 0.62, s * 0.64, s * 0.5, s * 0.1, look.apron, LINE * 0.8);
-  if (look.scarf) roundRect(context, x - s * 0.42, y - s * 1.02, s * 0.84, s * 0.16, s * 0.08, look.scarf, LINE * 0.8);
-  // Głowa z uszkami (Puchacz, Uszatka).
-  const hy = y - s * 1.38;
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - s * 0.62, s * 0.62, s * 0.66, look.body);
+    ell(context, x, y - s * 0.48, s * 0.4, s * 0.42, look.belly, 0);
+    if (look.spots)
+      for (const [dx, dy] of [
+        [-0.15, -0.6],
+        [0.12, -0.5],
+        [-0.05, -0.38],
+        [0.2, -0.72],
+      ])
+        ell(context, x + dx * s, y + dy * s, s * 0.05, s * 0.05, "#ffffff", 0);
+    for (const side of [-1, 1]) owlWing(context, x, y, s, side, pose, shade(look.body, -0.12));
+    if (look.apron) roundRect(context, x - s * 0.32, y - s * 0.62, s * 0.64, s * 0.5, s * 0.1, look.apron, LINE * 0.8);
+    if (look.scarf)
+      roundRect(context, x - s * 0.42, y - s * 1.02, s * 0.84, s * 0.16, s * 0.08, look.scarf, LINE * 0.8);
+    withTilt(context, x, y - s * 1.0, pose, () => owlHead(context, x, y - s * 1.38, s, look, pose.blink));
+  });
+}
+
+// Głowa sowy-mieszkanki (uszka Puchacza i Uszatki, serce Płomykówki, wianek).
+function owlHead(context, x, hy, s, look, blink) {
   if (look.tufts)
     for (const side of [-1, 1])
       poly(
@@ -150,8 +157,8 @@ export function npcOwl(context, x, y, kind) {
     ell(context, x + s * 0.2, hy, s * 0.22, s * 0.22, look.face, 0);
   }
   for (const side of [-1, 1]) {
-    if (look.iris) ell(context, x + side * s * 0.2, hy, s * 0.15, s * 0.15, look.iris, LINE * 0.5);
-    eye(context, x + side * s * 0.2, hy, s * 0.11);
+    if (look.iris && !blink) ell(context, x + side * s * 0.2, hy, s * 0.15, s * 0.15, look.iris, LINE * 0.5);
+    eye(context, x + side * s * 0.2, hy, s * 0.11, blink);
   }
   beak(context, x, hy + s * 0.1, s * 0.07);
   if (look.crown)
@@ -162,34 +169,51 @@ export function npcOwl(context, x, y, kind) {
 
 /**
  * Koza Klementyna w zielonej chustce (od przodu): (x, y) — środek kopytek. `apron` — kolor fartuszka (null — bez,
- * np. Koza Bogna ma skórzany fartuch `forgeApron`), `scarf` — kolor chustki na szyi (etap K6).
+ * np. Koza Bogna ma skórzany fartuch `forgeApron` — `over`, rysowany na tułowiu), `scarf` — kolor chustki na szyi
+ * (etap K6), `pose` — poza (render/art/pose.js; `wave` — kózka macha kopytkiem), `ground` — cień na ziemi.
  */
-export function npcGoat(context, x, y, { apron = "#7cc96a", scarf = "#3fae6a" } = {}) {
+export function npcGoat(
+  context,
+  x,
+  y,
+  { apron = "#7cc96a", scarf = "#3fae6a", over = null, pose = STILL, ground = true } = {},
+) {
   const s = 0.5;
-  shadow(context, x, y, s * 0.6, s * 0.12);
+  if (ground) shadow(context, x, y, s * 0.6, s * 0.12);
   for (const side of [-1, 1])
     roundRect(context, x + side * s * 0.25 - s * 0.07, y - s * 0.4, s * 0.14, s * 0.4, s * 0.05, "#eadcc6", LINE * 0.7);
-  ell(context, x, y - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
-  if (apron) roundRect(context, x - s * 0.32, y - s * 0.8, s * 0.64, s * 0.5, s * 0.12, apron, LINE * 0.8);
-  goatHead(context, x, y - s * 1.42, s * 0.48, false, { hair: "tuft" });
-  // Chustka na szyi (Klementyna — zielona).
-  poly(
-    context,
-    [
-      [x - s * 0.3, y - s * 1.0],
-      [x + s * 0.3, y - s * 1.0],
-      [x, y - s * 0.78],
-    ],
-    scarf,
-    LINE * 0.7,
-  );
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - s * 0.62, s * 0.5, s * 0.42, "#fffaf2");
+    if (apron) roundRect(context, x - s * 0.32, y - s * 0.8, s * 0.64, s * 0.5, s * 0.12, apron, LINE * 0.8);
+    if (pose.wave) goatHoof(context, x + s * 0.42, y - s * 0.78, s, pose);
+    withTilt(context, x, y - s * 1.0, pose, () =>
+      goatHead(context, x, y - s * 1.42, s * 0.48, pose.blink, { hair: "tuft" }),
+    );
+    // Chustka na szyi (Klementyna — zielona).
+    poly(
+      context,
+      [
+        [x - s * 0.3, y - s * 1.0],
+        [x + s * 0.3, y - s * 1.0],
+        [x, y - s * 0.78],
+      ],
+      scarf,
+      LINE * 0.7,
+    );
+    over?.();
+  });
 }
 
-/** Humbak Henio w wodzie przy pomoście: (x, y) — środek linii wody; czapka marynarska i fontanna. */
-export function npcWhale(context, x, y) {
+/**
+ * Humbak Henio w wodzie przy pomoście: (x, y) — środek linii wody; czapka marynarska i fontanna. `pose` — kołysanie na
+ * falach, wysokość fontanny, mrugnięcie i dryf fal (render/art/pose.js, `whalePose`).
+ */
+export function npcWhale(context, x, waterline, pose = whalePose({ reducedMotion: true })) {
+  // Henio się kołysze, a linia wody (i jej wycięcie) stoi w miejscu.
+  const y = waterline + pose.bob;
   context.save();
   context.beginPath();
-  context.rect(x - 1.2, y - 1.5, 2.4, 1.5);
+  context.rect(x - 1.2, waterline - 1.5, 2.4, 1.5);
   context.clip();
   ell(context, x, y + 0.05, 0.95, 0.55, "#4d9de0");
   ell(context, x + 0.1, y + 0.2, 0.7, 0.28, "#dff5fb", 0);
@@ -203,7 +227,7 @@ export function npcWhale(context, x, y) {
     ],
     "#4d9de0",
   );
-  eye(context, x + 0.45, y - 0.28, 0.07);
+  eye(context, x + 0.45, y - 0.28, 0.07, pose.blink);
   context.beginPath();
   context.arc(x + 0.6, y - 0.12, 0.12, 0.2, Math.PI - 0.6);
   context.lineWidth = LINE * 0.8;
@@ -218,8 +242,8 @@ export function npcWhale(context, x, y) {
       context,
       [
         [x - 0.25, y - 0.5],
-        [x - 0.25 + side * 0.18, y - 0.95],
-        [x - 0.25 + side * 0.32, y - 0.85],
+        [x - 0.25 + side * 0.18, y - 0.5 - 0.45 * pose.spout],
+        [x - 0.25 + side * 0.32, y - 0.5 - 0.35 * pose.spout],
       ],
       "#dff5fb",
       0.05,
@@ -229,9 +253,9 @@ export function npcWhale(context, x, y) {
     stroke(
       context,
       [
-        [x + dx - 0.15, y + 0.05],
-        [x + dx, y - 0.02],
-        [x + dx + 0.15, y + 0.05],
+        [x + dx + pose.drift - 0.15, waterline + 0.05],
+        [x + dx + pose.drift, waterline - 0.02],
+        [x + dx + pose.drift + 0.15, waterline + 0.05],
       ],
       "#ffffff",
       0.04,
@@ -384,7 +408,7 @@ function facade(context, building, open, need) {
   shine(context, windowX + 0.3, 3.3, 0.06, 0.2, 0.5, 0.6);
   roundRect(context, windowX - 0.08, 3.95, 1.36, 0.14, 0.05, COLORS.woodDark, LINE * 0.8);
   roundRect(context, doorX + 0.12, 3.05, 0.76, 1.85, 0.3, open ? COLORS.woodDark : "#8a5a3b", LINE);
-  // Otwarty sklep: klamka i tabliczka „Otwarte” (mieszkaniec stoi na bruku obok drzwi — `streetResidents`, etap P2).
+  // Otwarty sklep: klamka i tabliczka „Otwarte” (mieszkaniec stoi na bruku obok drzwi, etap P2).
   if (open) {
     ell(context, doorX + 0.72, 4.0, 0.05, 0.05, COLORS.gold, LINE * 0.5);
     openSign(context, doorX + 0.5, 3.45);
@@ -408,35 +432,17 @@ function openSign(context, cx, y) {
 }
 
 /**
- * Mieszkańcy otwartych sklepów na bruku obok drzwi (etap 3, P2 — data/town.js, NPC_SPOTS): koza Klementyna, sowy
- * w kolorach gatunków (Pola, Bartek, Flora, Ola) i Koza Bogna w skórzanym fartuchu. Kafelek postaci jest zajęty;
- * stuknięcie otwiera rozmowę. Stopy na (x + 0,5, y + 0,88).
+ * Mieszkaniec `id` (nie kózka dnia — te z atlasu); (x, y) — środek stóp. Rysuje go co klatkę render/world.js (gotowe
+ * obrazki póz) na ulicy i jako gościa na farmie (P4b), a na portretach — render/portraits.js.
  */
-function streetResidents(context, state) {
-  // Kto dziś odwiedza farmę (etap P4b), tego nie ma na bruku (sklep działa dalej).
-  const away = visitorIds(state);
-  for (const [id, [x, y]] of Object.entries(NPC_SPOTS)) {
-    const friend = FRIENDS[id];
-    if (!friend?.shop || !shopOpen(state, friend.shop) || away.includes(id)) continue;
-    drawResident(context, id, x, y);
-  }
-}
-
-/**
- * Mieszkaniec `id` (nie kózka dnia — te z atlasu) stojący na kafelku (x, y): stopy na (x + 0,5, y + 0,88). Na ulicy
- * i jako gość na farmie (P4b — render/world.js).
- */
-export function drawResident(context, id, x, y) {
+export function drawResident(context, id, x, y, pose = STILL, ground = true) {
   const friend = FRIENDS[id];
   if (!friend) return;
-  const fx = x + 0.5;
-  const fy = y + 0.88;
-  if (friend.visitor) drawVisitor(context, id, fx, fy);
-  else if (id === "bogna") {
-    npcGoat(context, fx, fy, { apron: null, scarf: "#e8465a" });
-    forgeApron(context, fx, fy);
-  } else if (friend.species === "koza") npcGoat(context, fx, fy);
-  else npcOwl(context, fx, fy, friend.species);
+  if (friend.visitor) drawVisitor(context, id, x, y, pose, ground);
+  else if (id === "bogna")
+    npcGoat(context, x, y, { apron: null, scarf: "#e8465a", over: () => forgeApron(context, x, y), pose, ground });
+  else if (friend.species === "koza") npcGoat(context, x, y, { pose, ground });
+  else npcOwl(context, x, y, friend.species, pose, ground);
 }
 
 /**
@@ -698,7 +704,7 @@ function festivalDecor(context, lamps, name) {
   text(context, name, PORT_X + 2.9, 0.56, 0.3);
 }
 
-/** Cała ulica Sowiogrodu (z pamięci): niebo, sklepy z mieszkańcami, tablica, bruk, port, kwiaty. */
+/** Cała ulica Sowiogrodu (z pamięci): niebo, sklepy, tablica, bruk, port, kwiaty — bez postaci (render/world.js). */
 export function drawTown(context, scene, state) {
   const weather = state.weather?.today || "slonce";
   const season = seasonOf(state.day || 1);
@@ -728,7 +734,7 @@ export function drawTown(context, scene, state) {
     else facade(context, building, open, need);
   }
   // Plac wędrowców (P5a): tabliczka i latarenki (w festyn i przy chorągiewkach z Gniazdka — bez latarenek, wiszą
-  // girlandy), wóz gościa i gość obok wozu.
+  // girlandy), wóz gościa (gość i mieszkańcy — co klatkę, render/world.js).
   const guest = visitorOn(state);
   const festival = festivalToday(state);
   drawPlaza(context, PLAZA.x, PLAZA.w, guest, {
@@ -736,13 +742,10 @@ export function drawTown(context, scene, state) {
   });
   const kram = scene.objects.find((object) => object.kind === "kram");
   if (guest && kram) drawKram(context, guest, kram.x, kram.y);
-  streetResidents(context, state);
-  if (guest) drawResident(context, guest, VISITOR_SPOT[0], VISITOR_SPOT[1]);
   for (const object of scene.objects) {
     if (object.kind === "board") noticeBoard(context, object, state.town?.orders?.length || 0);
     else if (object.kind === "farmSign") farmSign(context, object);
     else if (object.kind === "stall") stall(context, object, state);
-    else if (object.kind === "whale") npcWhale(context, object.x + 1, object.y + 1.1);
   }
   flowerBoxes(
     context,

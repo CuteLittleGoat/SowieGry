@@ -1275,7 +1275,7 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
 - **Sklepy** (`facade` według `SHOP_LOOKS`): ściana, dach (trójkąt), markiza w paski (Kozi Sklepik — zielono-biała,
   Kwiaciarnia — różowo-biała), szyld z nazwą (Fredoka 0,3 kafelka: „Kozi Sklepik”, „Warsztat”, „Stolarnia”,
   „Kwiaciarnia”, „Gniazdko”), okno wystawowe z parapetem, drzwi; otwarty sklep — klamka i tabliczka „Otwarte”
-  (`openSign`, od P2 — rozdz. 9t.3), a mieszkaniec stoi na bruku obok drzwi (`streetResidents`, od P2; do P2 stał
+  (`openSign`, od P2 — rozdz. 9t.3), a mieszkaniec stoi na bruku obok drzwi (od P2; od 2026-12-23 rusza się — rozdz. 9zzs; do P2 stał
   w drzwiach, stopami w (środek drzwi; 4,9)). Rysunki mieszkańców:
   `npcGoat(context, x, y, { apron = "#7cc96a", scarf = "#3fae6a" })` (koza Klementyna — tułów z fartuszkiem
   w kolorze `apron` (null — bez fartuszka), główka `goatHead` z białym kosmykiem, chustka w kolorze `scarf`),
@@ -4037,13 +4037,13 @@ zapisuje się w bazie, to płatki i dzień rozmowy w polu `friends` z P1 (`talk`
 - **`drawTown`** (tło z pamięci): w otwartym sklepie zamiast mieszkańca w drzwiach — klamka i **`openSign(context, cx,
 3.45)`**: sznurek (łamana (cx − 0,16; y − 0,05) → (cx; y − 0,22) → (cx + 0,16; y − 0,05), `INK`, 0,025), tabliczka
   `roundRect(cx − 0,3, y − 0,06, 0,6 × 0,24, r 0,06, "#fff6e3", LINE × 0,6)` i napis „Otwarte” (0,12 kafelka,
-  `#3fae6a`, środek (cx; y + 0,06)); Kuźnia — tak samo (`forgeFacade`). Po fasadach **`streetResidents(context,
-state)`**: dla każdego `NPC_SPOTS` z otwartym sklepem stopy w (x + 0,5; y + 0,88) — Bogna: `npcGoat(…, { apron:
+  `#3fae6a`, środek (cx; y + 0,06)); Kuźnia — tak samo (`forgeFacade`). Mieszkańcy otwartych sklepów
+  stoją stopami w (x + 0,5; y + 0,88) (od 2026-12-23 co klatkę, w ruchu — rozdz. 9zzs) — Bogna: `npcGoat(…, { apron:
 null, scarf: "#e8465a" })` + `forgeApron`, koza (Klementyna): `npcGoat`, reszta: `npcOwl(…, species)`. Pole
   `resident` zniknęło z `SHOP_LOOKS`. Klucz tła ulicy (`ensureTerrain`) już zawiera rangę i otwarcie Kuźni —
   mieszkańcy zmieniają się tylko z nimi.
-- **`drawTownPeople(scene, state)`** (`render/world.js`, co klatkę, w kroku „szkodniki” po `drawPests`; tylko ulica
-  i gotowy atlas): dla każdej kózki z `streetPeople` — `drawShadow(x + 0,5; y + 0,9; 0,7)` i
+- **`drawTownPeople`** (`render/world.js`, co klatkę, w kroku „szkodniki” po `drawPests`; od 2026-12-23 także
+  mieszkańcy, goście i Henio w ruchu — rozdz. 9zzs): dla każdej kózki z `streetPeople` — `drawShadow(x + 0,5; y + 0,9; 0,7)` i
   `atlas.draw("kozka-<id>", x + 0,5, y + 0,92, { width: 0,95, flipX: druga kózka })` (druga patrzy w lewo).
 - `main.js` — `FARMA_SPRITES` ma teraz wszystkie stojące kózki (`kozka-*` bez `-skok`). **Poprawka przy okazji:**
   wcześniej atlas miał tylko `kozka-tarcza`, więc kózka-górniczka w kopalni (`kozka-magnes`, `render/mine.js` —
@@ -4629,10 +4629,10 @@ dzień, przychodzi od razu.
 
 - `spotAt` na farmie (`scene.kind === "farma"`): gość → `{ kind: "npc", id, person }` (kafelek zajęty,
   `walkable` — nie; stuknięcie → `friendSheets.talkTo(id)` jak na ulicy).
-- `render/town.js`: **`drawResident(context, id, x, y)`** (eksport; stopy na (x + 0,5, y + 0,88)) — Bogna (koza
-  z czerwoną chustką i fartuchem kowala), kozy (`npcGoat`), sowy (`npcOwl`); `streetResidents` pomija gości farmy.
-- `render/world.js`: tło z pamięci farmy rysuje gości-mieszkańców (`drawResident`) po ozdobach; klucz tła — na farmie
-  `visitorIds` (nowy dzień z gośćmi = nowe tło), na ulicy — dopisane `visitorIds` (miejsce przy sklepie puste).
+- `render/town.js`: **`drawResident(context, id, x, y, pose, ground)`** (eksport; (x, y) — środek stóp) — Bogna (koza
+  z czerwoną chustką i fartuchem kowala), kozy (`npcGoat`), sowy (`npcOwl`), goście (`drawVisitor`).
+- `render/world.js`: goście farmy i mieszkańcy ulicy — co klatkę, w ruchu (`drawTownPeople`, rozdz. 9zzs); kto jest dziś
+  na farmie, tego nie ma na bruku (`streetPeople` pomija `visitorIds`).
   `drawTownPeople` działa też na farmie: kózki-goście z atlasu (`kozka-<id>`) i znaczki `farmMarks` (prezent /
   balonik, podskakują).
 - `main.js`: `petalsOver(id)` na farmie — płatki nad gościem; hak testów `farmVisitors()`.
@@ -5132,7 +5132,8 @@ Styl Sowiego Świata (`render/art/kit.js`: kontur `INK #3b2f4a`, `LINE`, `ell`, 
 `WOOD_DARK #8a5a3b`, `BULBS = #f4c542, #ff9fb2, #7cc96a, #4d9de0, #ff9d4d, #b48ce0`. Napisy `label(value, x, y,
 size)` — `700 {size}px Fredoka, system-ui, sans-serif`, środek, kolor `INK`.
 
-- **`drawVisitor(context, id, x, y)`** — gość od przodu, (x, y) — środek stóp; skala `s = 0,5`:
+- **`drawVisitor(context, id, x, y, pose, ground)`** — gość od przodu, (x, y) — środek stóp, `pose` — poza (rozdz.
+  9zzs), `ground` — cień; skala `s = 0,5`:
   - `wieslaw` — `drawMole(context, x, y, { size: 1.15, cart: false })` z `render/art/mine.js` (ten sam kret co w kopalni).
   - `bazyli` (`badger`) — stopy `#4a4048`, tułów `#9d97a6` (0,6 s) z ciemnym brzuszkiem `#5f5870`, słoik miodu
     `#f4a52a` z białą nakrętką i etykietką `#fff6e3` w łapkach `#4a4048`; głowa w y − 1,38 s: uszka, biała buzia
@@ -5166,8 +5167,8 @@ size)` — `700 {size}px Fredoka, system-ui, sans-serif`, środek, kolor `INK`.
 - `render/town.js`: `LAMPS = [5, 8, 13, 18, 23, 28, PLAZA.x, PLAZA.x + PLAZA.w − 1]` (latarnie 33 i 37 na początku
   i końcu placu — girlandy festynu i chorągiewki z Gniazdka wiszą też nad placem). W `drawTown` po budynkach:
   `drawPlaza(…, { lights: !festiwal && !chorągiewki })`, wóz (`drawKram` w miejscu obiektu `kram`, gdy jest gość),
-  mieszkańcy (`streetResidents`), potem gość w `VISITOR_SPOT` (`drawResident` → gałąź `friend.visitor` →
-  `drawVisitor`). Ulica i port liczą się od `PORT_X`, więc przesunęły się same.
+  a mieszkańcy i gość w `VISITOR_SPOT` — co klatkę (`drawTownPeople`, rozdz. 9zzs; `drawResident` → gałąź
+  `friend.visitor` → `drawVisitor`). Ulica i port liczą się od `PORT_X`, więc przesunęły się same.
 - `render/world.js`: klucz tła ulicy zawiera też `visitorOn(state) || ""` i flagę chorągiewek z Gniazdka.
 - `render/portraits.js`: gość → `drawVisitor(context, id, cx, FEET)` (portret w rozmowie i księdze).
 - `world/tilemap.js` (`spotAt`): obiekt z `visitor: true` (wóz) jest obiektem tylko wtedy, gdy gość jest w mieście —
@@ -10306,6 +10307,68 @@ rośliny z katalogu sam — kozie odmiany (`from`) mają tylko etapy 3–4 i iko
 (`surprise`) mówi teraz, z nasion jakiej rośliny i w ilu procentach siewów odmiana wyrasta (`SURPRISES` — także Kozi
 kalafior: „w 20% siewów”), a „Kiedy” przy plonie kozich odmian — „nie ma go w zamówieniach z tablicy” (`cropWhen`
 z `plant.from`).
+
+## 9zzs. Ruch postaci (prośba właściciela z 2026-12-23)
+
+„DODATKOWO zrób tak, żeby NPC nie stali statycznie tylko mieli jakieś animacje ruchu.” Ruszają się: mieszkańcy ulicy
+(Klementyna, Pola, Bartek, Flora, Ola, Bogna), kózki dnia, wędrowni goście, humbak Henio, goście na farmie (P4b)
+i kózka-pomocnica. Wcześniej mieszkańcy i Henio byli częścią tła z pamięci. Nic z ruchu nie trafia do zapisu gry.
+
+### 9zzs.1. Pozy (`render/art/pose.js` — nowy plik)
+
+- `STILL = { breath: 0, blink: false, tilt: 0, wave: 0, step: 0, hop: 0 }` — poza spoczynku. `breath` −1…1 (oddech),
+  `blink` (oczka zamknięte), `tilt` −2…2 (przechylenie główki), `wave` 0–2 (uniesione skrzydło, kopytko albo łapka),
+  `step` — przesunięcie w bok, `hop` — podskok (kafelki).
+- `ACTS = ["spokoj", "macha", "spokoj", "kiwa", "drepcze", "spokoj", "podskok", "rozglada"]`, każda czynność trwa
+  `ACT_TIME = 3,2` s; `STEP_MAX = 0,16`, `HOP_MAX = 0,13` kafelka.
+- `residentAct(id, time, near)` → `{ act, phase, turn }`: `clock = time / ACT_TIME + (seed % 97) / 97`, `seed` z liter
+  imienia (`seedOf`: suma × 31 modulo 9973, start 7), `turn` — część całkowita, `phase` — ułamek, czynność
+  `ACTS[⌊hash(turn, seed, 91) × 8⌋]`. `near` (Sówka stoi obok) — zawsze „macha”.
+- `residentPose(id, { time, reducedMotion, near })` — sama matematyka z zegara gry, bez losowania:
+  - **spokoj** — `breath = round(sin(time × 2,4 + seed))`, mrugnięcie przez 0,16 s co 2,9 s;
+  - **macha** — do `phase` 0,8 na zmianę `wave` 1 i 2 (co 0,1 fazy), potem 0;
+  - **kiwa** — `tilt = round(sin(phase × 2π × 2) × 2)`;
+  - **rozglada** — `tilt` ±2 (do 0,42), 0, ∓2 (0,52–0,92), 0; strona z `hash(turn, seed, 92)`;
+  - **drepcze** — `step = sin(phase × π) × STEP_MAX × strona`, `hop = |sin(phase × 6π)| × 0,035`, `tilt` na zmianę ±1;
+  - **podskok** — do `phase` 0,6 dwa skoki `|sin(phase / 0,6 × 2π)| × HOP_MAX`, skrzydło 1 albo 2 (powyżej 40% skoku).
+  - `reducedMotion` — zawsze `STILL`.
+- `poseKey(pose)` — klucz obrazka (`breath`, mrugnięcie, `tilt`, `wave`); jedna postać ma 8–14 różnych obrazków.
+- `whalePose({ time, reducedMotion })` → `{ bob, spout, blink, drift }`: kołysanie `sin(time × 1,3) × 0,045`, fontanna
+  0,35, a przez pierwszą połowę każdych 5 s do 1,2, mrugnięcie 0,18 s co 4,3 s, dryf fal `sin(time × 1,7) × 0,05`; bez
+  ruchu `{ 0, 1, false, 0 }` (rysunek jak przed zmianą).
+- `withBreath(context, x, y, pose, paint)` — skala wokół stóp (1 − 0,012 × breath; 1 + 0,022 × breath);
+  `withTilt(…)` — obrót `tilt × 0,085` rad wokół szyi. Przy zerowej pozie `paint()` bez zmiany kontekstu.
+- `owlWing(context, x, y, s, side, pose, fill)` — skrzydło sowy; machające (prawe) obraca się wokół barku
+  (x + 0,5 s; y − 0,86 s) o −1,75 (`wave` 1) albo −2,35 rad (`wave` 2). `goatHoof(context, x, y, s, pose)` — uniesione
+  kopytko (biała nóżka 0,16 × 0,46 s z kopytkiem `#b99a78`).
+
+### 9zzs.2. Rysunki z pozą
+
+- `render/town.js`: `npcOwl(context, x, y, kind, pose, ground)` (głowa wydzielona do `owlHead`; przy mrugnięciu bez
+  tęczówki), `npcGoat(…, { apron, scarf, over, pose, ground })` (`over` — fartuch Bogny, oddycha razem z tułowiem),
+  `npcWhale(context, x, linia_wody, pose)` (kołysze się Henio, a linia wody, jej wycięcie i fale zostają na miejscu),
+  `drawResident(context, id, x, y, pose, ground)`. `ground = false` — bez cienia (cień rysuje świat, bo postać skacze).
+- `render/art/visitors.js`: Bazyli podnosi słoik miodu (`wave × 0,09 s`), a pszczółki krążą; Fryderyk rusza smyczkiem
+  (przesunięcie −0,1 / 0,18 s); Aurora i Gabrysia machają skrzydłem; Wiesław (`drawMole`, `render/art/mine.js`) — łapką.
+- `render/ground.js` (`drawObject`, `pose`): kózka-pomocnica drepcze (połowa `step`), podskakuje i macha; koszyk stoi.
+- Portrety w arkuszach zostają nieruchome (`STILL`).
+
+### 9zzs.3. Świat (`render/world.js`, `main.js`)
+
+- `drawTownPeople(scene, state, time, { rect, ppu, owl })` — co klatkę na ulicy (`streetPeople`) i na farmie
+  (`farmVisitors`, kózka-pomocnica), tylko postacie w widoku (`inView`). `drawPerson`: cień `drawShadow` (0,62, z `lift`
+  przy podskoku), obrazek pozy z pamięci (`creatureSprite`, klucz `o|<id>|<poseKey>`, pudełko `PERSON_BOX` 1,5 × 1,5
+  kafelka od −0,75 / −1,4) przesunięty o `step` i `hop`. Kózki z atlasu: `scaleY = 1 + breath × 0,02`, obrót
+  `(tilt + machanie) × 0,035`. `owlNear` — Sówka stoi (nie leci) bliżej niż 1,6 kafelka: postać macha na powitanie.
+- Kafelek postaci się nie zmienia, więc stuknięcia (`spotAt`), rozmowy i znaczki prezentów działają jak dotąd.
+- `renderer.peopleInView()` — czy w ostatniej klatce była w widoku postać; `ambient()` w `main.js` zwraca wtedy `true`
+  (12 klatek na sekundę w spokoju). Gdy nikogo nie widać, gra odpoczywa jak wcześniej.
+
+### 9zzs.4. Testy
+
+`tests/unit/farma-ruch.test.mjs` — wszystkie czynności u każdej postaci, własny rytm, 8–14 obrazków, postać zostaje na
+kafelku, machanie przy Sówce, brak ruchu przy ograniczonym ruchu, rysunki w każdej pozie. `tests/e2e/telefon/
+farma-przyjaznie.spec.js` („ruch mieszkańców…”) — na ulicy obrazki póz przybywają same, przy ograniczonym ruchu stoją.
 
 ## 10. Style (`style.css`)
 

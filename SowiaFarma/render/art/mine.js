@@ -23,6 +23,7 @@ import {
   star,
   stroke,
 } from "./kit.js";
+import { STILL, withBreath, withTilt } from "./pose.js";
 
 // Kolory stref (rozdz. 3.3): podłoga (dwa odcienie), ściana, wierzch ściany, kamień, akcent (grzyby, kryształy w ścianie).
 export const ZONE_ART = Object.freeze({
@@ -1057,7 +1058,7 @@ export function drawChargeWarning(context, x0, y0, x1, y1, alpha = 1) {
 }
 
 /** Kret Wiesław — wędrowny kupiec (rozdz. 5.3): aksamitny kret w okularkach, z różowym noskiem i łapkami, obok wózek. */
-export function drawMole(context, x, y, { size = 0.8, cart = true } = {}) {
+export function drawMole(context, x, y, { size = 0.8, cart = true, pose = STILL, ground = true } = {}) {
   const s = size;
   if (cart) {
     const cx = x + 0.75 * s;
@@ -1092,26 +1093,34 @@ export function drawMole(context, x, y, { size = 0.8, cart = true } = {}) {
       0.03 * s,
     );
   }
-  shadow(context, x, y, 0.3 * s, 0.07 * s);
-  ell(context, x, y - 0.3 * s, 0.28 * s, 0.3 * s, "#6b5a6e");
-  ell(context, x, y - 0.22 * s, 0.17 * s, 0.17 * s, "#8a7a8e", 0);
-  ell(context, x, y - 0.62 * s, 0.22 * s, 0.19 * s, "#6b5a6e");
-  ell(context, x, y - 0.55 * s, 0.07 * s, 0.05 * s, "#ff9fb2", LINE * 0.7);
-  ell(context, x - 0.02 * s, y - 0.565 * s, 0.02 * s, 0.012 * s, "#ffffff", 0);
-  for (const side of [-1, 1]) {
-    ell(context, x + side * 0.08 * s, y - 0.68 * s, 0.05 * s, 0.05 * s, "rgba(255,255,255,0.35)", LINE * 0.6);
-    ell(context, x + side * 0.08 * s, y - 0.68 * s, 0.017 * s, 0.017 * s, INK, 0);
-    ell(context, x + side * 0.25 * s, y - 0.25 * s, 0.09 * s, 0.07 * s, "#ffb6c8", LINE * 0.7);
-  }
-  stroke(
-    context,
-    [
-      [x - 0.03 * s, y - 0.68 * s],
-      [x + 0.03 * s, y - 0.68 * s],
-    ],
-    INK,
-    0.012 * s,
-  );
+  if (ground) shadow(context, x, y, 0.3 * s, 0.07 * s);
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - 0.3 * s, 0.28 * s, 0.3 * s, "#6b5a6e");
+    ell(context, x, y - 0.22 * s, 0.17 * s, 0.17 * s, "#8a7a8e", 0);
+    // Łapki (prawa macha w pozie `wave`).
+    for (const side of [-1, 1]) {
+      const up = side > 0 ? pose.wave * 0.14 : 0;
+      ell(context, x + side * (0.25 + up * 0.2) * s, y - (0.25 + up) * s, 0.09 * s, 0.07 * s, "#ffb6c8", LINE * 0.7);
+    }
+    withTilt(context, x, y - 0.48 * s, pose, () => {
+      ell(context, x, y - 0.62 * s, 0.22 * s, 0.19 * s, "#6b5a6e");
+      ell(context, x, y - 0.55 * s, 0.07 * s, 0.05 * s, "#ff9fb2", LINE * 0.7);
+      ell(context, x - 0.02 * s, y - 0.565 * s, 0.02 * s, 0.012 * s, "#ffffff", 0);
+      for (const side of [-1, 1]) {
+        ell(context, x + side * 0.08 * s, y - 0.68 * s, 0.05 * s, 0.05 * s, "rgba(255,255,255,0.35)", LINE * 0.6);
+        ell(context, x + side * 0.08 * s, y - 0.68 * s, 0.017 * s, (pose.blink ? 0.004 : 0.017) * s, INK, 0);
+      }
+      stroke(
+        context,
+        [
+          [x - 0.03 * s, y - 0.68 * s],
+          [x + 0.03 * s, y - 0.68 * s],
+        ],
+        INK,
+        0.012 * s,
+      );
+    });
+  });
 }
 
 /** Gołąb pocztowy z listem (wydarzenie): sam gołąb z render/creatures.js, tu tylko koperta w dziobie. */

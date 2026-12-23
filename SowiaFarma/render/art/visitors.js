@@ -13,6 +13,7 @@ import { VISITORS } from "../../data/visitors.js";
 import { INK, LINE, beak, ell, eye, fillStroke, poly, roundRect, shade, shadow, shine, star, stroke } from "./kit.js";
 import { crystalShard } from "./decor.js";
 import { drawMole } from "./mine.js";
+import { STILL, owlWing, withBreath, withTilt } from "./pose.js";
 
 const WOOD = "#c98d5e";
 const WOOD_DARK = "#8a5a3b";
@@ -38,124 +39,135 @@ function bee(context, x, y, r = 0.06) {
 // ---------- Goście ----------
 
 /** Borsuk Bazyli, pszczelarz: szary borsuk z biało-czarną buzią, słomkowy kapelusz z siatką, słoik miodu w łapkach. */
-function badger(context, x, y) {
+function badger(context, x, y, pose, ground) {
   const s = 0.5;
-  shadow(context, x, y, s * 0.62, s * 0.12);
+  if (ground) shadow(context, x, y, s * 0.62, s * 0.12);
   for (const side of [-1, 1])
     ell(context, x + side * s * 0.24, y - s * 0.06, s * 0.17, s * 0.09, "#4a4048", LINE * 0.6);
-  ell(context, x, y - s * 0.6, s * 0.6, s * 0.6, "#9d97a6");
-  ell(context, x, y - s * 0.5, s * 0.4, s * 0.4, "#5f5870", 0);
-  // Słoik miodu w łapkach.
-  roundRect(context, x - s * 0.17, y - s * 0.72, s * 0.34, s * 0.36, s * 0.07, "#f4a52a", LINE * 0.7);
-  roundRect(context, x - s * 0.19, y - s * 0.8, s * 0.38, s * 0.1, s * 0.04, "#ffffff", LINE * 0.6);
-  roundRect(context, x - s * 0.1, y - s * 0.6, s * 0.2, s * 0.12, s * 0.03, "#fff6e3", LINE * 0.4);
-  shine(context, x - s * 0.1, y - s * 0.66, s * 0.03, s * 0.08, 0, 0.7);
-  for (const side of [-1, 1]) ell(context, x + side * s * 0.2, y - s * 0.58, s * 0.1, s * 0.08, "#4a4048", LINE * 0.6);
-  // Głowa: uszka, biała buzia z czarnymi paskami przez oczy, czarny nosek.
-  const hy = y - s * 1.38;
-  for (const side of [-1, 1]) {
-    ell(context, x + side * s * 0.34, hy - s * 0.26, s * 0.12, s * 0.11, "#4a4048", LINE * 0.7);
-    ell(context, x + side * s * 0.34, hy - s * 0.26, s * 0.06, s * 0.05, "#ffffff", 0);
-  }
-  ell(context, x, hy, s * 0.46, s * 0.4, "#ffffff");
-  for (const side of [-1, 1]) {
-    ell(context, x + side * s * 0.19, hy + s * 0.02, s * 0.1, s * 0.3, "#4a4048", 0, side * -0.25);
-    ell(context, x + side * s * 0.18, hy - s * 0.02, s * 0.075, s * 0.075, "#ffffff", 0);
-    eye(context, x + side * s * 0.18, hy - s * 0.02, s * 0.055);
-  }
-  ell(context, x, hy + s * 0.2, s * 0.09, s * 0.065, INK, 0);
-  ell(context, x - s * 0.025, hy + s * 0.185, s * 0.025, s * 0.015, "#ffffff", 0);
-  // Słomkowy kapelusz z białą siatką pszczelarza zawiniętą na główce.
-  ell(context, x, hy - s * 0.34, s * 0.66, s * 0.13, "#f2d48a");
-  roundRect(context, x - s * 0.3, hy - s * 0.64, s * 0.6, s * 0.32, s * 0.12, "#f2d48a", LINE * 0.8);
-  roundRect(context, x - s * 0.31, hy - s * 0.46, s * 0.62, s * 0.1, s * 0.04, "#ffffff", LINE * 0.6);
-  context.strokeStyle = "rgba(59, 47, 74, 0.35)";
-  context.lineWidth = LINE * 0.3;
-  context.beginPath();
-  for (let mesh = 1; mesh < 6; mesh += 1) {
-    context.moveTo(x - s * 0.31 + mesh * s * 0.103, hy - s * 0.46);
-    context.lineTo(x - s * 0.31 + mesh * s * 0.103, hy - s * 0.36);
-  }
-  context.stroke();
-  bee(context, x + s * 0.62, hy - s * 0.62);
-  bee(context, x - s * 0.7, hy - s * 0.2, 0.05);
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - s * 0.6, s * 0.6, s * 0.6, "#9d97a6");
+    ell(context, x, y - s * 0.5, s * 0.4, s * 0.4, "#5f5870", 0);
+    // Słoik miodu w łapkach (macha — podnosi go wysoko).
+    const jar = y - pose.wave * s * 0.09;
+    roundRect(context, x - s * 0.17, jar - s * 0.72, s * 0.34, s * 0.36, s * 0.07, "#f4a52a", LINE * 0.7);
+    roundRect(context, x - s * 0.19, jar - s * 0.8, s * 0.38, s * 0.1, s * 0.04, "#ffffff", LINE * 0.6);
+    roundRect(context, x - s * 0.1, jar - s * 0.6, s * 0.2, s * 0.12, s * 0.03, "#fff6e3", LINE * 0.4);
+    shine(context, x - s * 0.1, jar - s * 0.66, s * 0.03, s * 0.08, 0, 0.7);
+    for (const side of [-1, 1])
+      ell(context, x + side * s * 0.2, jar - s * 0.58, s * 0.1, s * 0.08, "#4a4048", LINE * 0.6);
+    withTilt(context, x, jar - s * 1.0, pose, () => {
+      // Głowa: uszka, biała buzia z czarnymi paskami przez oczy, czarny nosek.
+      const hy = y - s * 1.38;
+      for (const side of [-1, 1]) {
+        ell(context, x + side * s * 0.34, hy - s * 0.26, s * 0.12, s * 0.11, "#4a4048", LINE * 0.7);
+        ell(context, x + side * s * 0.34, hy - s * 0.26, s * 0.06, s * 0.05, "#ffffff", 0);
+      }
+      ell(context, x, hy, s * 0.46, s * 0.4, "#ffffff");
+      for (const side of [-1, 1]) {
+        ell(context, x + side * s * 0.19, hy + s * 0.02, s * 0.1, s * 0.3, "#4a4048", 0, side * -0.25);
+        ell(context, x + side * s * 0.18, hy - s * 0.02, s * 0.075, s * 0.075, "#ffffff", 0);
+        eye(context, x + side * s * 0.18, hy - s * 0.02, s * 0.055, pose.blink);
+      }
+      ell(context, x, hy + s * 0.2, s * 0.09, s * 0.065, INK, 0);
+      ell(context, x - s * 0.025, hy + s * 0.185, s * 0.025, s * 0.015, "#ffffff", 0);
+      // Słomkowy kapelusz z białą siatką pszczelarza zawiniętą na główce.
+      ell(context, x, hy - s * 0.34, s * 0.66, s * 0.13, "#f2d48a");
+      roundRect(context, x - s * 0.3, hy - s * 0.64, s * 0.6, s * 0.32, s * 0.12, "#f2d48a", LINE * 0.8);
+      roundRect(context, x - s * 0.31, hy - s * 0.46, s * 0.62, s * 0.1, s * 0.04, "#ffffff", LINE * 0.6);
+      context.strokeStyle = "rgba(59, 47, 74, 0.35)";
+      context.lineWidth = LINE * 0.3;
+      context.beginPath();
+      for (let mesh = 1; mesh < 6; mesh += 1) {
+        context.moveTo(x - s * 0.31 + mesh * s * 0.103, hy - s * 0.46);
+        context.lineTo(x - s * 0.31 + mesh * s * 0.103, hy - s * 0.36);
+      }
+      context.stroke();
+    });
+    // Pszczółki krążą nad kapeluszem.
+    const buzz = (pose.breath + pose.tilt) * 0.02;
+    bee(context, x + s * 0.62 + buzz, y - s * 2.0 - buzz);
+    bee(context, x - s * 0.7 - buzz, y - s * 1.58 + buzz, 0.05);
+  });
 }
 
 /** Sowa-podróżniczka Aurora: śnieżna sowa w ciemne kropki, z żółtymi oczami, torbą z naklejkami i niebieską chustą. */
-function snowyOwl(context, x, y) {
+function snowyOwl(context, x, y, pose, ground) {
   const s = 0.5;
-  shadow(context, x, y, s * 0.62, s * 0.12);
+  if (ground) shadow(context, x, y, s * 0.62, s * 0.12);
   for (const side of [-1, 1])
     ell(context, x + side * s * 0.25, y - s * 0.04, s * 0.14, s * 0.07, "#f4c542", LINE * 0.6);
-  ell(context, x, y - s * 0.62, s * 0.62, s * 0.66, "#f7f5ef");
-  ell(context, x, y - s * 0.48, s * 0.4, s * 0.42, "#ffffff", 0);
-  for (const [dx, dy] of [
-    [-0.32, -0.75],
-    [0.3, -0.82],
-    [-0.12, -0.92],
-    [0.14, -0.6],
-    [-0.38, -0.45],
-    [0.36, -0.4],
-  ])
-    ell(context, x + dx * s, y + dy * s, s * 0.06, s * 0.035, "#5f5870", 0);
-  for (const side of [-1, 1])
-    ell(context, x + side * s * 0.56, y - s * 0.62, s * 0.18, s * 0.4, "#ecebe4", LINE, side * 0.25);
-  // Torba podróżna na pasku przez ramię (z prawego ramienia do lewego boku), pełna naklejek z podróży.
-  stroke(
-    context,
-    [
-      [x + s * 0.4, y - s * 1.12],
-      [x - s * 0.5, y - s * 0.5],
-    ],
-    INK,
-    s * 0.1,
-  );
-  stroke(
-    context,
-    [
-      [x + s * 0.4, y - s * 1.12],
-      [x - s * 0.5, y - s * 0.5],
-    ],
-    "#c97f32",
-    s * 0.06,
-  );
-  roundRect(context, x - s * 0.86, y - s * 0.62, s * 0.62, s * 0.5, s * 0.1, "#e8a04a", LINE * 0.8);
-  roundRect(context, x - s * 0.86, y - s * 0.62, s * 0.62, s * 0.2, s * 0.08, "#d9893a", LINE * 0.7);
-  ell(context, x - s * 0.55, y - s * 0.44, s * 0.04, s * 0.04, "#f4c542", LINE * 0.4);
-  ell(context, x - s * 0.74, y - s * 0.26, s * 0.07, s * 0.07, "#ff6f91", LINE * 0.5);
-  ell(context, x - s * 0.36, y - s * 0.24, s * 0.06, s * 0.06, "#4d9de0", LINE * 0.5);
-  star(context, x - s * 0.55, y - s * 0.24, s * 0.08, 5, 0.45, "#7cc96a", LINE * 0.5);
-  // Chusta podróżniczki.
-  roundRect(context, x - s * 0.42, y - s * 1.04, s * 0.84, s * 0.16, s * 0.08, "#4d9de0", LINE * 0.8);
-  poly(
-    context,
-    [
-      [x + s * 0.12, y - s * 0.92],
-      [x + s * 0.3, y - s * 0.92],
-      [x + s * 0.24, y - s * 0.7],
-    ],
-    "#4d9de0",
-    LINE * 0.6,
-  );
-  const hy = y - s * 1.38;
-  ell(context, x, hy, s * 0.55, s * 0.48, "#f7f5ef");
-  for (const [dx, dy] of [
-    [-0.3, -0.28],
-    [0.28, -0.3],
-    [0, -0.38],
-  ])
-    ell(context, x + dx * s, hy + dy * s, s * 0.05, s * 0.03, "#5f5870", 0);
-  for (const side of [-1, 1]) {
-    ell(context, x + side * s * 0.2, hy, s * 0.15, s * 0.15, "#f4c542", LINE * 0.5);
-    eye(context, x + side * s * 0.2, hy, s * 0.1);
-  }
-  beak(context, x, hy + s * 0.1, s * 0.07, "#5f5870");
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - s * 0.62, s * 0.62, s * 0.66, "#f7f5ef");
+    ell(context, x, y - s * 0.48, s * 0.4, s * 0.42, "#ffffff", 0);
+    for (const [dx, dy] of [
+      [-0.32, -0.75],
+      [0.3, -0.82],
+      [-0.12, -0.92],
+      [0.14, -0.6],
+      [-0.38, -0.45],
+      [0.36, -0.4],
+    ])
+      ell(context, x + dx * s, y + dy * s, s * 0.06, s * 0.035, "#5f5870", 0);
+    for (const side of [-1, 1]) owlWing(context, x, y, s, side, pose, "#ecebe4");
+    // Torba podróżna na pasku przez ramię (z prawego ramienia do lewego boku), pełna naklejek z podróży.
+    stroke(
+      context,
+      [
+        [x + s * 0.4, y - s * 1.12],
+        [x - s * 0.5, y - s * 0.5],
+      ],
+      INK,
+      s * 0.1,
+    );
+    stroke(
+      context,
+      [
+        [x + s * 0.4, y - s * 1.12],
+        [x - s * 0.5, y - s * 0.5],
+      ],
+      "#c97f32",
+      s * 0.06,
+    );
+    roundRect(context, x - s * 0.86, y - s * 0.62, s * 0.62, s * 0.5, s * 0.1, "#e8a04a", LINE * 0.8);
+    roundRect(context, x - s * 0.86, y - s * 0.62, s * 0.62, s * 0.2, s * 0.08, "#d9893a", LINE * 0.7);
+    ell(context, x - s * 0.55, y - s * 0.44, s * 0.04, s * 0.04, "#f4c542", LINE * 0.4);
+    ell(context, x - s * 0.74, y - s * 0.26, s * 0.07, s * 0.07, "#ff6f91", LINE * 0.5);
+    ell(context, x - s * 0.36, y - s * 0.24, s * 0.06, s * 0.06, "#4d9de0", LINE * 0.5);
+    star(context, x - s * 0.55, y - s * 0.24, s * 0.08, 5, 0.45, "#7cc96a", LINE * 0.5);
+    // Chusta podróżniczki.
+    roundRect(context, x - s * 0.42, y - s * 1.04, s * 0.84, s * 0.16, s * 0.08, "#4d9de0", LINE * 0.8);
+    poly(
+      context,
+      [
+        [x + s * 0.12, y - s * 0.92],
+        [x + s * 0.3, y - s * 0.92],
+        [x + s * 0.24, y - s * 0.7],
+      ],
+      "#4d9de0",
+      LINE * 0.6,
+    );
+    withTilt(context, x, y - s * 1.0, pose, () => {
+      const hy = y - s * 1.38;
+      ell(context, x, hy, s * 0.55, s * 0.48, "#f7f5ef");
+      for (const [dx, dy] of [
+        [-0.3, -0.28],
+        [0.28, -0.3],
+        [0, -0.38],
+      ])
+        ell(context, x + dx * s, hy + dy * s, s * 0.05, s * 0.03, "#5f5870", 0);
+      for (const side of [-1, 1]) {
+        if (!pose.blink) ell(context, x + side * s * 0.2, hy, s * 0.15, s * 0.15, "#f4c542", LINE * 0.5);
+        eye(context, x + side * s * 0.2, hy, s * 0.1, pose.blink);
+      }
+      beak(context, x, hy + s * 0.1, s * 0.07, "#5f5870");
+    });
+  });
 }
 
 /** Świerszcz Fryderyk, grajek: zielony świerszcz z długimi czułkami, czerwoną muszką i skrzypkami. */
-function cricket(context, x, y) {
+function cricket(context, x, y, pose, ground) {
   const s = 0.5;
-  shadow(context, x, y, s * 0.6, s * 0.12);
+  if (ground) shadow(context, x, y, s * 0.6, s * 0.12);
   // Duże tylne nogi: goleń od kolana w dół (na zewnątrz) i grube udo od biodra do kolana.
   for (const side of [-1, 1]) {
     const knee = [x + side * s * 0.62, y - s * 0.98];
@@ -166,76 +178,82 @@ function cricket(context, x, y) {
     ell(context, x + side * s * 0.47, y - s * 0.66, s * 0.14, s * 0.36, "#5a9e4b", LINE * 0.8, side * 0.35);
     ell(context, x + side * s * 0.47, y - s * 0.6, s * 0.06, s * 0.2, "#8fd37a", 0, side * 0.35);
   }
-  ell(context, x, y - s * 0.6, s * 0.36, s * 0.52, "#7cc96a");
-  ell(context, x, y - s * 0.5, s * 0.22, s * 0.36, "#c8eab0", 0);
-  for (let ring = 0; ring < 3; ring += 1)
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - s * 0.6, s * 0.36, s * 0.52, "#7cc96a");
+    ell(context, x, y - s * 0.5, s * 0.22, s * 0.36, "#c8eab0", 0);
+    for (let ring = 0; ring < 3; ring += 1)
+      stroke(
+        context,
+        [
+          [x - s * 0.16, y - s * (0.32 + ring * 0.16)],
+          [x + s * 0.16, y - s * (0.32 + ring * 0.16)],
+        ],
+        "rgba(59, 47, 74, 0.25)",
+        LINE * 0.5,
+      );
+    // Skrzypki na ramieniu (po lewej) i smyczek (gra — smyczek chodzi tam i z powrotem).
+    const bow = pose.wave === 1 ? -0.1 : pose.wave * 0.09;
+    context.save();
+    context.translate(x - s * 0.18, y - s * 0.78);
+    context.rotate(-0.55);
+    ell(context, 0, s * 0.12, s * 0.17, s * 0.15, "#c96f3b", LINE * 0.7);
+    ell(context, 0, -s * 0.1, s * 0.13, s * 0.12, "#c96f3b", LINE * 0.7);
+    roundRect(context, -s * 0.03, -s * 0.48, s * 0.06, s * 0.36, s * 0.02, "#5a3b28", LINE * 0.5);
+    for (const side of [-1, 1]) ell(context, side * s * 0.06, s * 0.02, s * 0.015, s * 0.05, INK, 0);
+    context.restore();
     stroke(
       context,
       [
-        [x - s * 0.16, y - s * (0.32 + ring * 0.16)],
-        [x + s * 0.16, y - s * (0.32 + ring * 0.16)],
+        [x - s * (0.55 - bow), y - s * (0.55 + bow * 0.5)],
+        [x + s * (0.3 + bow), y - s * (1.0 + bow * 0.5)],
       ],
-      "rgba(59, 47, 74, 0.25)",
-      LINE * 0.5,
+      "#8a5a3b",
+      s * 0.035,
     );
-  // Skrzypki na ramieniu (po lewej) i smyczek.
-  context.save();
-  context.translate(x - s * 0.18, y - s * 0.78);
-  context.rotate(-0.55);
-  ell(context, 0, s * 0.12, s * 0.17, s * 0.15, "#c96f3b", LINE * 0.7);
-  ell(context, 0, -s * 0.1, s * 0.13, s * 0.12, "#c96f3b", LINE * 0.7);
-  roundRect(context, -s * 0.03, -s * 0.48, s * 0.06, s * 0.36, s * 0.02, "#5a3b28", LINE * 0.5);
-  for (const side of [-1, 1]) ell(context, side * s * 0.06, s * 0.02, s * 0.015, s * 0.05, INK, 0);
-  context.restore();
-  stroke(
-    context,
-    [
-      [x - s * 0.55, y - s * 0.55],
-      [x + s * 0.3, y - s * 1.0],
-    ],
-    "#8a5a3b",
-    s * 0.035,
-  );
-  // Głowa: duże oczy, uśmiech, długie czułki.
-  const hy = y - s * 1.3;
-  for (const side of [-1, 1]) {
-    context.beginPath();
-    context.moveTo(x + side * s * 0.1, hy - s * 0.28);
-    context.quadraticCurveTo(x + side * s * 0.2, hy - s * 1.05, x + side * s * 0.75, hy - s * 0.9);
-    context.lineWidth = LINE * 0.8;
-    context.strokeStyle = INK;
-    context.stroke();
-    ell(context, x + side * s * 0.75, hy - s * 0.9, s * 0.04, s * 0.04, "#5a9e4b", LINE * 0.4);
-  }
-  ell(context, x, hy, s * 0.4, s * 0.34, "#7cc96a");
-  for (const side of [-1, 1]) {
-    ell(context, x + side * s * 0.2, hy - s * 0.05, s * 0.14, s * 0.15, "#ffffff", LINE * 0.5);
-    eye(context, x + side * s * 0.2, hy - s * 0.04, s * 0.09);
-  }
-  context.beginPath();
-  context.arc(x, hy + s * 0.08, s * 0.1, 0.3, Math.PI - 0.3);
-  context.lineWidth = LINE * 0.7;
-  context.strokeStyle = INK;
-  context.stroke();
-  // Czerwona muszka.
-  for (const side of [-1, 1])
-    poly(
-      context,
-      [
-        [x, hy + s * 0.38],
-        [x + side * s * 0.2, hy + s * 0.28],
-        [x + side * s * 0.2, hy + s * 0.48],
-      ],
-      "#e8465a",
-      LINE * 0.6,
-    );
-  ell(context, x, hy + s * 0.38, s * 0.05, s * 0.05, "#e8465a", LINE * 0.5);
+    withTilt(context, x, y - s * 0.98, pose, () => {
+      // Głowa: duże oczy, uśmiech, długie czułki.
+      const hy = y - s * 1.3;
+      for (const side of [-1, 1]) {
+        context.beginPath();
+        context.moveTo(x + side * s * 0.1, hy - s * 0.28);
+        context.quadraticCurveTo(x + side * s * 0.2, hy - s * 1.05, x + side * s * 0.75, hy - s * 0.9);
+        context.lineWidth = LINE * 0.8;
+        context.strokeStyle = INK;
+        context.stroke();
+        ell(context, x + side * s * 0.75, hy - s * 0.9, s * 0.04, s * 0.04, "#5a9e4b", LINE * 0.4);
+      }
+      ell(context, x, hy, s * 0.4, s * 0.34, "#7cc96a");
+      for (const side of [-1, 1]) {
+        if (!pose.blink) ell(context, x + side * s * 0.2, hy - s * 0.05, s * 0.14, s * 0.15, "#ffffff", LINE * 0.5);
+        eye(context, x + side * s * 0.2, hy - s * 0.04, s * 0.09, pose.blink);
+      }
+      context.beginPath();
+      context.arc(x, hy + s * 0.08, s * 0.1, 0.3, Math.PI - 0.3);
+      context.lineWidth = LINE * 0.7;
+      context.strokeStyle = INK;
+      context.stroke();
+    });
+    // Czerwona muszka (pod brodą — nie przechyla się z główką).
+    const neck = y - s * 0.92;
+    for (const side of [-1, 1])
+      poly(
+        context,
+        [
+          [x, neck],
+          [x + side * s * 0.2, neck - s * 0.1],
+          [x + side * s * 0.2, neck + s * 0.1],
+        ],
+        "#e8465a",
+        LINE * 0.6,
+      );
+    ell(context, x, neck, s * 0.05, s * 0.05, "#e8465a", LINE * 0.5);
+  });
 }
 
 /** Sroka Gabrysia: czarno-biała sroka z niebieskozielonymi skrzydłami, długim ogonem i naszyjnikiem z koralików. */
-function magpie(context, x, y) {
+function magpie(context, x, y, pose, ground) {
   const s = 0.5;
-  shadow(context, x, y, s * 0.7, s * 0.12);
+  if (ground) shadow(context, x, y, s * 0.7, s * 0.12);
   // Długi ogon (w prawo, w dół).
   poly(
     context,
@@ -267,43 +285,51 @@ function magpie(context, x, y) {
       INK,
       s * 0.05,
     );
-  ell(context, x, y - s * 0.62, s * 0.5, s * 0.58, "#2e2a3a");
-  ell(context, x, y - s * 0.45, s * 0.34, s * 0.36, "#ffffff", 0);
-  for (const side of [-1, 1]) {
-    ell(context, x + side * s * 0.5, y - s * 0.66, s * 0.2, s * 0.42, "#355d86", LINE, side * 0.25);
-    ell(context, x + side * s * 0.47, y - s * 0.82, s * 0.12, s * 0.15, "#ffffff", LINE * 0.5, side * 0.25);
-  }
-  const hy = y - s * 1.36;
-  ell(context, x, hy, s * 0.42, s * 0.39, "#2e2a3a");
-  for (const side of [-1, 1]) {
-    ell(context, x + side * s * 0.17, hy - s * 0.02, s * 0.1, s * 0.1, "#ffffff", 0);
-    eye(context, x + side * s * 0.17, hy - s * 0.02, s * 0.07);
-    ell(context, x + side * s * 0.28, hy + s * 0.14, s * 0.07, s * 0.04, "rgba(255, 159, 178, 0.6)", 0);
-  }
-  beak(context, x, hy + s * 0.12, s * 0.08, "#5f5870");
-  // Naszyjnik z koralików i różowy kryształek.
-  ["#ff9fb2", "#4d9de0", "#f4c542", "#7cc96a", "#ff9fb2", "#4d9de0", "#f4c542"].forEach((color, at) => {
-    const angle = Math.PI * (0.18 + at * 0.11);
-    ell(
-      context,
-      x + Math.cos(angle) * s * 0.32,
-      y - s * 1.02 + Math.sin(angle) * s * 0.18,
-      s * 0.045,
-      s * 0.045,
-      color,
-      LINE * 0.4,
-    );
+  withBreath(context, x, y, pose, () => {
+    ell(context, x, y - s * 0.62, s * 0.5, s * 0.58, "#2e2a3a");
+    ell(context, x, y - s * 0.45, s * 0.34, s * 0.36, "#ffffff", 0);
+    for (const side of [-1, 1]) {
+      owlWing(context, x, y, s, side, pose, "#355d86");
+      if (side > 0 && pose.wave) continue;
+      ell(context, x + side * s * 0.47, y - s * 0.82, s * 0.12, s * 0.15, "#ffffff", LINE * 0.5, side * 0.25);
+    }
+    withTilt(context, x, y - s * 1.0, pose, () => {
+      const hy = y - s * 1.36;
+      ell(context, x, hy, s * 0.42, s * 0.39, "#2e2a3a");
+      for (const side of [-1, 1]) {
+        ell(context, x + side * s * 0.17, hy - s * 0.02, s * 0.1, s * 0.1, "#ffffff", 0);
+        eye(context, x + side * s * 0.17, hy - s * 0.02, s * 0.07, pose.blink);
+        ell(context, x + side * s * 0.28, hy + s * 0.14, s * 0.07, s * 0.04, "rgba(255, 159, 178, 0.6)", 0);
+      }
+      beak(context, x, hy + s * 0.12, s * 0.08, "#5f5870");
+    });
+    // Naszyjnik z koralików i różowy kryształek.
+    ["#ff9fb2", "#4d9de0", "#f4c542", "#7cc96a", "#ff9fb2", "#4d9de0", "#f4c542"].forEach((color, at) => {
+      const angle = Math.PI * (0.18 + at * 0.11);
+      ell(
+        context,
+        x + Math.cos(angle) * s * 0.32,
+        y - s * 1.02 + Math.sin(angle) * s * 0.18,
+        s * 0.045,
+        s * 0.045,
+        color,
+        LINE * 0.4,
+      );
+    });
+    crystalShard(context, x, y - s * 0.7, s * 0.18, "#ff9fb2", 0);
   });
-  crystalShard(context, x, y - s * 0.7, s * 0.18, "#ff9fb2", 0);
 }
 
-/** Wędrowny gość `id` od przodu; (x, y) — środek stóp (jak `drawResident` w render/town.js). */
-export function drawVisitor(context, id, x, y) {
-  if (id === "wieslaw") drawMole(context, x, y, { size: 1.15, cart: false });
-  else if (id === "bazyli") badger(context, x, y);
-  else if (id === "aurora") snowyOwl(context, x, y);
-  else if (id === "fryderyk") cricket(context, x, y);
-  else if (id === "gabrysia") magpie(context, x, y);
+/**
+ * Wędrowny gość `id` od przodu; (x, y) — środek stóp (jak `drawResident` w render/town.js), `pose` — poza
+ * (render/art/pose.js), `ground` — cień na ziemi.
+ */
+export function drawVisitor(context, id, x, y, pose = STILL, ground = true) {
+  if (id === "wieslaw") drawMole(context, x, y, { size: 1.15, cart: false, pose, ground });
+  else if (id === "bazyli") badger(context, x, y, pose, ground);
+  else if (id === "aurora") snowyOwl(context, x, y, pose, ground);
+  else if (id === "fryderyk") cricket(context, x, y, pose, ground);
+  else if (id === "gabrysia") magpie(context, x, y, pose, ground);
 }
 
 // ---------- Wóz gościa i plac ----------

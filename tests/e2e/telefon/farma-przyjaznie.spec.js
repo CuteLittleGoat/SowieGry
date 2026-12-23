@@ -1316,3 +1316,25 @@ test("Sowie Drzewko P8: list z listkiem, drzewko w chatce, rozwinięcie pąka, p
     .toEqual(["korzenie-1"]);
   expect(errors).toEqual([]);
 });
+
+test("ruch mieszkańców (2026-12-23): na ulicy zmieniają pozy sami, przy ograniczonym ruchu stoją", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  // Obrazki póz przybywają, gdy ktoś się rusza (każda poza rysuje się raz do pamięci).
+  const poses = () => farm(page, () => window.SowiaFarma.renderStats().creaturesDrawn || 0);
+  await openFarm(page, uniqueProject(testInfo));
+  await farm(page, () => {
+    window.SowiaFarma.enter("miasto");
+    window.SowiaFarma.focus(12, 6);
+  });
+  const first = await poses();
+  await expect.poll(poses, { timeout: 15_000 }).toBeGreaterThan(first + 3);
+  // Ograniczony ruch: po ustaleniu obrazka spoczynku nic nowego nie przybywa.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(600);
+  const still = await poses();
+  await page.waitForTimeout(1500);
+  expect(await poses()).toBe(still);
+  expect(errors).toEqual([]);
+});

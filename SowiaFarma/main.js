@@ -3084,6 +3084,8 @@ function ambient() {
   // Pralnia (PR3): piana w balii, kółka postępu, pranie na sznurku, znaczki „gotowe”.
   if (scene.kind === "pralnia") return laundryAnimated(state);
   if (indoors()) return readyCount(state) > 0;
+  // Ulica i farma: mieszkańcy, kózki, goście i Henio ruszają się, gdy są w widoku.
+  if (["miasto", "farma"].includes(scene.kind) && renderer.peopleInView()) return true;
   if (scene.kind === "miasto") return weatherLayer.animated(state.weather.today, reducedMotion());
   // Las za farmą: chochliki kołyszą się i gadają, dziki oddychają przez sen, krzak z kózką się trzęsie.
   if (scene.kind === "las")
