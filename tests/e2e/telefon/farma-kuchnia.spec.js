@@ -185,7 +185,7 @@ test("Kuchnia KU3: przepis u Klementyny, piekarnik z Warsztatu (rano w Kuchni, w
   expect(state.kitchen.recipes).toContain("zupaDyniowa");
   await farm(page, () => window.SowiaFarma.closeSheet());
 
-  // Stolarnia Bartka: chleb kukurydziany (wypiek — potrzebny piekarnik).
+  // Stolarnia Bartka: klep kukurydziany (wypiek — potrzebny piekarnik).
   await farm(page, () => window.SowiaFarma.shop("stolarnia"));
   await sheet.locator('[data-buy-recipe="chlebKukurydziany"]').click();
   await expect(sheet.locator('[data-buy-recipe="chlebKukurydziany"]')).toBeDisabled();
@@ -215,13 +215,13 @@ test("Kuchnia KU3: przepis u Klementyny, piekarnik z Warsztatu (rano w Kuchni, w
   await farm(page, () => window.SowiaFarma.enter("dom"));
   const oven = await farm(page, () => window.SowiaFarma.scene().objects.find((item) => item.kind === "oven"));
   expect([oven.x, oven.y]).toEqual([23, 3]);
-  // Stuknięcie piekarnika — arkusz „Kuchnia”, chleb da się upiec.
+  // Stuknięcie piekarnika — arkusz „Kuchnia”, klep da się upiec.
   await farm(page, ([x, y]) => window.SowiaFarma.focus(x, y + 1), [oven.x, oven.y]);
   await clickTile(page, oven.x, oven.y);
   await expect(sheet.getByRole("heading", { name: "Kuchnia", exact: true })).toBeVisible();
   await expect(sheet.locator('[data-recipe="chlebKukurydziany"] .farma-recipe-oven')).toHaveCount(0);
   await sheet.locator('[data-cook="chlebKukurydziany"]').click();
-  await expect(toastChip("Ugotowane: Chleb kukurydziany")).toBeVisible({ timeout: 12000 });
+  await expect(toastChip("Ugotowane: Klep kukurydziany")).toBeVisible({ timeout: 12000 });
   expect((await farm(page, () => window.SowiaFarma.state())).bag["danie:chlebKukurydziany"]).toBe(1);
   await farm(page, () => window.SowiaFarma.closeSheet());
 
@@ -246,7 +246,7 @@ test("Kuchnia KU3: przepis u Klementyny, piekarnik z Warsztatu (rano w Kuchni, w
   await expect(sheet.locator('[data-recipe-shop="kram"] [data-buy-recipe]')).toHaveCount(1);
   await sheet.locator('[data-recipe-shop="kram"] [data-buy-recipe]').click();
   await expect(toastChip("Nowy przepis")).toBeVisible({ timeout: 12000 });
-  // Zupa dyniowa, chleb, dwa przepisy z Zeszytu i przepis z kramu.
+  // Zupa dyniowa, klep, dwa przepisy z Zeszytu i przepis z kramu.
   expect((await farm(page, () => window.SowiaFarma.kitchen())).recipes.length).toBe(5);
   expect(errors).toEqual([]);
 });

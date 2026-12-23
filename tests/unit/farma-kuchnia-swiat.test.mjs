@@ -98,7 +98,7 @@ test("KU5 zamówienia na dania: od Rangi 3, ze znanych przepisów, najwyżej jed
 
 test("KU5 zamówienia na dania: wypieki dopiero z piekarnikiem, plony ze składników tej pory roku; bez przepisów — tablica jak przed etapem 4", () => {
   const state = kitchenFarm({ recipes: ["chlebKukurydziany", "zupaDyniowa", "salatkaZimowa"] });
-  // Dzień 40 — lato: chleb (wypiek) bez piekarnika — nie; zupa dyniowa (dynia, marchew, cebula — lato/jesień?) zależy
+  // Dzień 40 — lato: klep (wypiek) bez piekarnika — nie; zupa dyniowa (dynia, marchew, cebula — lato/jesień?) zależy
   // od pory roku; sałatka zimowa (roszponka, rzodkiew zimowa, jarmuż) — nie latem.
   const ids = () => orderableDishes(state).map((entry) => entry.id);
   assert.ok(!ids().includes("chlebKukurydziany"));
@@ -133,7 +133,7 @@ test("KU5 prośby: przyjaciel prosi o ulubione danie, gdy Sówka zna przepis (je
   assert.ok(options.includes("danie:zupaDyniowa"), "ulubione danie Klementyny");
   assert.ok(!options.includes("danie:zupaJarzynowa"), "inne dania tylko lubiane — bez próśb");
   assert.equal(requestValue("danie:zupaDyniowa"), recipeById("zupaDyniowa").price);
-  // Pola lubi chleb kukurydziany — wypiek, więc dopiero z piekarnikiem.
+  // Pola lubi klep kukurydziany — wypiek, więc dopiero z piekarnikiem.
   befriend(state, "pola", 6 * PETALS_PER_FLOWER);
   friendLetters(state);
   learnRecipe(state, "chlebKukurydziany");

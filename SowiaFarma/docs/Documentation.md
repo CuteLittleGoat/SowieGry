@@ -1,10 +1,9 @@
 # Sowia Farma — dokumentacja techniczna
 
 Projekt gry: dawna Analiza 8 (rozdziały i etapy F0–F11; usunięta 2026-12-07 po wdrożeniu — treść w historii
-repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`), Kopalnia i przyjaźnie:
-[`Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`](../../Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md), etap 4 (Kuchnia, Zagroda, Pralnia):
-[`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`](../../Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md) i
-[`Analizy/ANALIZA_11_Farma_Zagroda.md`](../../Analizy/ANALIZA_11_Farma_Zagroda.md). Instrukcja dla gracza: [`README.md`](README.md).
+repozytorium, `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`). Kolejne części: dawne Analizy 9–14 (kopalnia
+i przyjaźnie, Kuchnia i Pralnia, Zagroda, nowe rośliny, Las, mrozy; usunięte 2026-12-23 po wdrożeniu — też w historii,
+np. `git show ae60796:Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`). Instrukcja dla gracza: [`README.md`](README.md).
 
 ## 1. Stan i zasady
 
@@ -3835,7 +3834,7 @@ quality: 1, order: 1, festival: 3 }`, `BIRTHDAY_MULTIPLIER = 2`, `GIFT_KINDS = [
 nasiona, nawozy, zraszacze, strachy, narzędzia; furtka: w etapie 4 dojdą `danie` i `zagroda`, w P5 — `miod`),
 `UNIVERSAL = { liked: ["trufla"], disliked: ["piorko"] }` (gołębie piórko; od P5b-1 `liked` + `"miod"`), `GOATS_ON_STREET = 2`,
 `BIRTHDAY_LINE = "Pamiętałaś o moich urodzinach!"` (tekst gotowy, gra go jeszcze nie wyświetla — decyzja właściciela,
-`Analizy/STAN_PRAC.md`, A1h), `REWARD_TEXT` (`list` „List z podziękowaniem i prezentem”,
+dawny audyt A1h), `REWARD_TEXT` (`list` „List z podziękowaniem i prezentem”,
 `znizka` „Zniżka 10% w sklepie”, `prosby` „Prośby przyjaciół na tablicy ogłoszeń”, `odwiedziny` „Odwiedziny na farmie
 raz w tygodniu”), `UNIQUE_REWARDS` (`kozka-pomocnica` „Kózka-pomocnica na farmie”, `rejs` „Rejs po zatoce i Kokosowa
 palemka”, `zlota-konewka` „Złota konewka-ozdoba”, `wozek` „Wózek dostawczy Bartka”, `krysztalowy-kwiat` „Kryształowy
@@ -6214,7 +6213,7 @@ null`, `ui.move`, dźwięk `klik`. `moveDeviceTo(areaId, index, tile)`: gdy na s
 
 Uwagi właściciela z 2026-12-13: „Użytkownik chce […] opcję rozbudowy szklarni i pola, żeby móc sadzić więcej roślin”,
 „Jedno i drugie” (łatwiej znaleźć rozbudowę i nowe poziomy ponad dotychczasowe maksimum), „Gracz doszedł do końca
-rozbudowy, ale podoba mi się pomysł, że dalsza rozbudowa wymaga questa”. Plan — `Analizy/ANALIZA_12_Farma_nowe_rosliny_i_rozbudowa.md`
+rozbudowy, ale podoba mi się pomysł, że dalsza rozbudowa wymaga questa”. Plan — dawna Analiza 12
 (R1 — pole i tabliczka; R2 — szklarnia; R3–R6 — nowe rośliny).
 
 ### 9zl.1. Dane (`data/upgrades.js`)
@@ -6601,7 +6600,7 @@ przy ~11 reszty pola i 28,3 płatnego Kalafiora; teraz 23,3), Świetlikowy dzwon
 
 ## 9zs. Kuchnia — logika (etap KU1 etapu 4, Analiza 10, 2026-12-14)
 
-Pierwszy etap Kuchni ([Analiza 10, rozdz. 4 i 10.1](../../Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md)) — same
+Pierwszy etap Kuchni (dawna Analiza 10, rozdz. 4 i 10.1) — same
 czyste funkcje, dane i zapis; na ekranie nic się jeszcze nie zmienia (kuchenka, arkusz „Kuchnia”, list z Zeszytem
 i ikony dań — KU2). Zasady: gotowanie **od razu** (bez czekania do rana), jakość dania z jakości plonów, dania na
 sprzedaż u Henia, na prezenty i (od KU4) do „Koszyka na drogę” w kopalni.
@@ -6623,7 +6622,7 @@ sprzedaż u Henia, na prezenty i (od KU4) do „Koszyka na drogę” w kopalni.
   **`mealEffectsText(effects, quality)`** (KU4) — wszystkie bonusy dania: „Serduszko: +½ serduszka · Szybkość: +6%
   szybkości” (nazwa z `MEAL_EFFECTS`, dwukropek, `effectText`, łączone „ · ”); używa jej Kuchnia, Przedsionek
   i pasek kopalni.
-- **`RECIPE_GROUPS`** (kolejność grup w arkuszu): `zupy` „Zupy i sałatki”, `placki` „Placki, chleb i zapiekanki”,
+- **`RECIPE_GROUPS`** (kolejność grup w arkuszu): `zupy` „Zupy i sałatki”, `placki` „Placki, klep i zapiekanki”,
   `ciasta` „Ciasta i słodkości”, `herbatki` „Herbatki i konfitury”, `port` „Przysmaki z portu i z daleka”,
   `gornicze` „Dania górnicze”.
 - **`RECIPES`** — 28 zamrożonych wpisów `{ id, name, group, items, from, price, effects, oven }` (tabela niżej).
@@ -6649,7 +6648,7 @@ sprzedaż u Henia, na prezenty i (od KU4) do „Koszyka na drogę” w kopalni.
 | `konfituraRozana`      | Konfitura różana       | herbatki | 3 róże, cukier                                        | kwiaciarnia 600     | 210  | chest    |
 | `plackiZiemniaczane`   | Placki ziemniaczane    | placki   | 3 ziemniaki, cebula                                   | stolarnia 400       | 470  | damage   |
 | `plackiZCukinii`       | Placki z cukinii       | placki   | 3 cukinie, mąka                                       | stolarnia 300       | 85   | hp       |
-| `chlebKukurydziany`    | Chleb kukurydziany     | placki   | kukurydza, 2 mąki — piekarnik                         | stolarnia 600       | 370  | hp       |
+| `chlebKukurydziany`    | Klep kukurydziany      | placki   | kukurydza, 2 mąki — piekarnik                         | stolarnia 600       | 370  | hp       |
 | `zapiekankaWarzywna`   | Zapiekanka warzywna    | placki   | 2 pomidory, papryka, bakłażan, cebula — piekarnik     | stolarnia 700       | 270  | damage   |
 | `ciastoMarchewkowe`    | Ciasto marchewkowe     | ciasta   | 3 marchewki, mąka, cukier — piekarnik                 | gniazdko 500        | 240  | light    |
 | `ciastoDyniowe`        | Ciasto dyniowe         | ciasta   | dynia, mąka, cukier — piekarnik                       | gniazdko 700        | 475  | loot     |
@@ -6813,7 +6812,7 @@ Rysowanie w kwadracie jednostkowym (0, 0)–(1, 1), jak `render/art/items.js`; p
   paskiem, złota zupa `#f2c46a`, kostki marchewki i groszek, para; Barszcz — biała miska, czerwony `#c2304a`, kleks
   śmietany i listek; Herbatka lawendowa — niebieski kubek, fioletowa herbata z kwiatuszkami; Konfitura truskawkowa —
   słoik `#e8465a`, biała przykrywka w czerwone kropki, truskawka na etykiecie; Placki ziemniaczane — stos złotych
-  placków ze śmietaną; Chleb kukurydziany — deska z dwiema kromkami; Ciasto dyniowe — tarta z wyciętym kawałkiem;
+  placków ze śmietaną; Klep kukurydziany — deska z dwiema kromkami; Ciasto dyniowe — tarta z wyciętym kawałkiem;
   Lemoniada arbuzowa — różowa w szklance, kawałek arbuza na brzegu; Gulasz górnika — szary garnek z brązowym gulaszem;
   Zupa z lampek — ciemna miska `#4a4063` ze świecącymi grzybkami i iskierkami; Miodownik — kawałek ciasta w 4
   warstwach z miodową polewą; Curry z dalekich stron — ryż z sosem na niebieskim talerzu; Pralinki kakaowe — 3 pralinki
@@ -6919,7 +6918,7 @@ options)` (wywołanie dopiero przy rysowaniu, więc kolejność tworzenia arkusz
   Stuknięcie (`main.js`: `stove`, `table`, `oven`) — arkusz „Kuchnia”.
 - `render/interior.js` `kitchenOven(context, x, y)` — rysunek ikony `paintKitchenGear("piekarnik")` przesunięty
   o (−0,05; −0,2) i powiększony 1,1 ×.
-- Przepisy z `oven: true` (chleb kukurydziany, zapiekanki, ciasta, ciasteczka, grzybowa zapiekanka, miodownik) do
+- Przepisy z `oven: true` (klep kukurydziany, zapiekanki, ciasta, ciasteczka, grzybowa zapiekanka, miodownik) do
   tego czasu mają w karcie „Potrzebny piekarnik — zamówisz go u Pójdźki Poli.” i wyłączone „Gotuj” (KU2).
 
 ### 9zu.3. Miedziane garnki (`sim/forge.js`, `ui/forge-sheets.js`, `state.js`)
@@ -6951,7 +6950,7 @@ options)` (wywołanie dopiero przy rysowaniu, więc kolejność tworzenia arkusz
 ### 9zu.5. Ulubione dania przyjaciół
 
 Od KU1 (rozdz. 9zs.4): każdy lubi dania (`danie:*` w `UNIVERSAL.liked`), a 12 osób ma ulubione danie — Klementyna
-(Zupa dyniowa), Henio (Sałatka owocowa), Pola (Chleb kukurydziany), Bartek (Placki ziemniaczane), Flora (Herbatka
+(Zupa dyniowa), Henio (Sałatka owocowa), Pola (Klep kukurydziany), Bartek (Placki ziemniaczane), Flora (Herbatka
 lawendowa), Ola (Ciasteczka waniliowe), Bogna (Gulasz górnika), Kret Wiesław (Grzybowa zapiekanka), Borsuk Bazyli
 (Miodownik), Aurora (Curry z dalekich stron), Fryderyk (Pralinki kakaowe), Gabrysia (Kandyzowana żurawina). W księdze
 „Przyjaciele” te dania są wśród ulubionych do odkrycia („?”).
@@ -6959,13 +6958,13 @@ lawendowa), Ola (Ciasteczka waniliowe), Bogna (Gulasz górnika), Kret Wiesław (
 ### 9zu.6. Testy
 
 - `tests/unit/farma-kuchnia-sprzet.test.mjs` (nowy, 4 testy): piekarnik (oferta po Kuchni, koszt, brak plonów,
-  zamówienie, gotowy rano, chleb się piecze, obiekt w Kuchni tylko z piekarnikiem), garnki (bez Kuchni, Kuźnia
+  zamówienie, gotowy rano, klep się piecze, obiekt w Kuchni tylko z piekarnikiem), garnki (bez Kuchni, Kuźnia
   zamknięta, brak rudy, ruda z plecaka i skrzyni, „juz-jest”, jakość w górę, zapis 0/1), przepisy w 6 sklepach dopiero
   po Kuchni, ikony sprzętu.
 - `tests/unit/farma-wnetrza.test.mjs`: dom z piekarnikiem — każdy mebel osiągalny.
 - `tests/e2e/telefon/farma-kuchnia.spec.js`, drugi test (telefony): bez Kuchni — brak przepisów w sklepie; Zupa
-  dyniowa u Klementyny („Znasz”), chleb u Bartka („Potrzebny piekarnik”), piekarnik w Warsztacie → rano w Kuchni
-  (23, 3) → stuknięcie piekarnika → chleb upieczony; garnki w Kuźni (od razu), przepisy Bogny; przepis na kramie
+  dyniowa u Klementyny („Znasz”), klep u Bartka („Potrzebny piekarnik”), piekarnik w Warsztacie → rano w Kuchni
+  (23, 3) → stuknięcie piekarnika → klep upieczony; garnki w Kuźni (od razu), przepisy Bogny; przepis na kramie
   gościa.
 
 ## 9zv. Kuchnia — Koszyk na drogę (etap KU4 etapu 4, Analiza 10 rozdz. 4.6, 2026-12-14)
@@ -7836,7 +7835,7 @@ przede wszystkim po składniki do dań z dwoma bonusami na wyprawę; ceny i kosz
 
 ## 9zzb. Pralnia pod Bąbelkiem — logika (etap PR1 etapu 4, Analiza 10 rozdz. 5–6, 2026-12-14)
 
-Pierwszy etap Pralni ([Analiza 10, rozdz. 5, 6 i 10.2](../../Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md)) — same
+Pierwszy etap Pralni (dawna Analiza 10, rozdz. 5, 6 i 10.2) — same
 dane, czyste funkcje i zapis; na ekranie nic się nie zmienia. Pralnia jest zamknięta (`levels.pralnia` = 0 — nie da
 się jej jeszcze kupić), więc poranek nie przynosi koszy, a noc nie ma czego kończyć. Budynek na ulicy — PR2, list Wujka,
 odnowienie i wnętrze — PR3, minigry — PR4, ulepszenia — PR5, sowy-roboty — PR6, Sowi Świat — PR7.
@@ -9024,9 +9023,9 @@ change, { weather, day, second })`: Kuchnia, odnowiona pralnia, pusty stan `empt
 
 ## 9zzj. Bronie na wyprawę za Dziupaki (punkt 6.13, 2026-12-20)
 
-Prośba właściciela (N14 w `Analizy/UWAGI_WLASCICIELA.md`): każda klasa ma mieć co najmniej jedną broń premium kupowaną
+Prośba właściciela (uwaga N14): każda klasa ma mieć co najmniej jedną broń premium kupowaną
 za **Dziupaki**, z ograniczoną liczbą użyć, nieco lepszą od zwykłej i z innym działaniem (np. trafia wskazanego wroga
-i dodatkowo najbliższego albo ma niewielki atak obszarowy). Propozycja (punkt 6.13 w `Analizy/STAN_PRAC.md`) przyjęta
+i dodatkowo najbliższego albo ma niewielki atak obszarowy). Propozycja (dawny punkt 6.13 planu) przyjęta
 2026-12-20 („Akceptuję Twoje propozycje dotyczące broni premium.”), a rysunki — bez obrazka do akceptacji: „Bronie
 akceptuję w ciemno. Najwyżej potem będziemy modyfikować.” To **trzeci rodzaj broni**: zużywalny jak Kapeć (licznik
 użyć), ale za Dziupaki, słabszy od rzeczy za Wypluffki i z ciekawszym działaniem.
@@ -9238,7 +9237,7 @@ siła mieści się między najlepszą bronią z Kuźni (× 1) a Kapciem i Packą
 
 ## 9zzk. Las za farmą — logika (etap L1, Analiza 13, punkt 6.4, 2026-12-20)
 
-Plan: `Analizy/ANALIZA_13_Farma_Las.md` (decyzja właściciela z 2026-12-20: „Zgoda na rekomendacje” — Las spokojny,
+Plan: dawna Analiza 13 (decyzja właściciela z 2026-12-20: „Zgoda na rekomendacje” — Las spokojny,
 bez walki; otwiera go list Wujka Romana 3. dnia; brama prowadzi do Lasu, a wejście do kopalni stoi na pierwszej
 polanie; chochliki tylko w Lesie; karmienie dzików — trufle i noc bez dzików; ćmy przy latarence; zabłąkana kózka raz
 na porę roku; leśne przepisy). Etap L1 to sama logika — **na ekranie nic się nie zmienia**: Las otwiera list z flagą
@@ -10189,8 +10188,7 @@ Razem w atlasie 2081 grafik (5 nowych):
 
 Prośba właściciela z 2026-12-03, dosłownie: „Dopisz też, że będę chciał więcej roślinek podobnych do kozy (jak Kozi
 Kalafior), które mają ok 10% szansy na zastąpienie zwykłej odmiany (Kalafior zostaje 20%).” i (Analiza 9, rozdz. 19)
-roślinki-zwierzątka z Zagrody nie mają kozich odmian. **To niespodzianka:** opis jest tylko tutaj, w Analizie 14,
-w `Analizy/STAN_PRAC.md` i w atlasie grafik — nigdy w README, w „Jak grać?” ani w żadnym tekście gry. Gracz poznaje
+roślinki-zwierzątka z Zagrody nie mają kozich odmian. **To niespodzianka:** opis jest tylko tutaj i w atlasie grafik — nigdy w README, w „Jak grać?” ani w żadnym tekście gry. Gracz poznaje
 kózkę dopiero na grządce (od 3. etapu) i po nazwie plonu w plecaku.
 
 ### 9zzr.1. Katalog (`data/plants.js`)
@@ -10643,7 +10641,7 @@ w wersji demo** (decyzja właściciela z 2026-12-15).
 **Drugi etap — Kopalnia z walką (projekt 2026-12-02, zaakceptowany tego samego dnia; K1 — logika — gotowe, rozdz.
 9c; K2 — grafiki zaakceptowane, rozdz. 9d; K3 — kopalnia w grze (od 2026-12-03), rozdz. 9e; K4 — walka, rozdz. 9f;
 K5 — boss, obrona kózki, Kret Wiesław i skrzynia-zagadka, rozdz. 9i; K5b — drogowskaz miejsc wypraw i Ciemny Las ze szkodnikami „cute” i Królową Bielinków, rozdz. 9j; klasy premium, Kapeć i rzeczy kopalni za Wypluffki (główna część K8), rozdz. 9k; Górska Grota, rozdz. 9l; Lochy pod starym zamkiem, rozdz. 9m; K6 — Kuźnia Kozy Bogny i gablota (2026-12-03), rozdz. 9n; K7 — muzyka i dźwięki kopalni (2026-12-06), rozdz. 9p; reszta K8 — wygląd z Sowiego Butiku: Lampa-humbak, hełmy klas i Wagonik-rakieta (2026-12-06), rozdz. 9q; K9 — Akademia, Rekordy, Galeria, ozdoby Dziupli, „Jak grać?”, strojenie symulatorem i płynność (2026-12-06), rozdz. 9r — kopalnia gotowa do testów na telefonie; K3 — wejście i poziom 0, K4 — walka, K5 — boss i wydarzenia, K6 — Kuźnia,
-K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md`
+K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** dawna Analiza 9
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu
 Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…), własna muzyka kopalni, walki i bossa; kod
@@ -10659,7 +10657,7 @@ palemka z rejsu Henia i Kryształowy kwiat Flory (2026-12-07), rozdz. 9za; P5a �
 rozmowa i prezenty (2026-12-07), rozdz. 9zb; P5b-1 — kramy gości: rudy, miód, nasiona, koncert, skup (2026-12-07),
 rozdz. 9zc; P5b-2 — ozdoby wędrowców na kramach (2026-12-07), rozdz. 9zd; P5c-1 — nagrody gości za 4 / 6 / 8 kwiatków (2026-12-07), rozdz. 9ze; P5c-2 — wyjątkowe ozdoby gości za 10 kwiatków (2026-12-08), rozdz. 9zf; P6 — przyjaźnie w Akademii, Rekordach, Galerii i „Jak grać?” (2026-12-08), rozdz. 9zg; P7 — Sowie Drzewko, logika (2026-12-08), rozdz. 9zh; P8 — Sowie Drzewko w grze (2026-12-13), rozdz. 9zi; P9 — ikonki Farmy bez emoji (2026-12-13), rozdz. 9zj** — etap 3
 gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **Etap 4** — Kuchnia, Zagroda i Pralnia
-(`Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md`, `Analizy/ANALIZA_11_Farma_Zagroda.md`; kolejność KU1–KU5 → Z1–Z4 →
+(dawne Analizy 10 i 11; kolejność KU1–KU5 → Z1–Z4 →
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni

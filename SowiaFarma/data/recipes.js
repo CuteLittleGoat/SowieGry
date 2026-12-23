@@ -93,7 +93,8 @@ export const mealEffectsText = (effects, quality = 1) =>
 // Grupy przepisów w arkuszu kuchni i w Książce kucharskiej (kolejność grup).
 export const RECIPE_GROUPS = Object.freeze({
   zupy: "Zupy i sałatki",
-  placki: "Placki, chleb i zapiekanki",
+  // „Klep” zamiast „chleb” to wspólny żart właściciela i gracza (2026-12-23) — nie poprawiać; id przepisu bez zmian.
+  placki: "Placki, klep i zapiekanki",
   ciasta: "Ciasta i słodkości",
   herbatki: "Herbatki i konfitury",
   port: "Przysmaki z portu i z daleka",
@@ -204,7 +205,7 @@ export const RECIPES = Object.freeze([
   recipe("konfituraRozana", "Konfitura różana", "herbatki", { "plon:roza": 3, "kuchnia:cukier": 1 }, flora(600), 210, [
     "chest",
   ]),
-  // Puchacz Bartek (Stolarnia) — placki, chleb i zapiekanki.
+  // Puchacz Bartek (Stolarnia) — placki, klep i zapiekanki.
   recipe(
     "plackiZiemniaczane",
     "Placki ziemniaczane",
@@ -219,7 +220,7 @@ export const RECIPES = Object.freeze([
   ]),
   recipe(
     "chlebKukurydziany",
-    "Chleb kukurydziany",
+    "Klep kukurydziany",
     "placki",
     { "plon:kukurydza": 1, "kuchnia:maka": 2 },
     bartek(600),

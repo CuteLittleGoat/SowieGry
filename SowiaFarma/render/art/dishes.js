@@ -387,7 +387,7 @@ function pot(context, look) {
   return { x: 0.5, y: 0.46, rx: 0.27, ry: 0.055 };
 }
 
-/** Deska z kromkami (chleb kukurydziany). */
+/** Deska z kromkami (klep kukurydziany). */
 function board(context, look) {
   shadow(context, 0.5, 0.88, 0.38, 0.05);
   roundRect(context, 0.1, 0.58, 0.8, 0.26, 0.08, "#c98d5e");
