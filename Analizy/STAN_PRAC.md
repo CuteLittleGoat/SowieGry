@@ -27,9 +27,9 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 | 1    | Porządek w `Analizy/`, nowy `STAN_PRAC.md`                                              | ✅ zrobione |
 | 2    | „chleb” → „klep” w grze, README i dokumentacji                                          | ✅ zrobione |
 | 3    | Ruch mieszkańców Sowiogrodu, kózek, gości i Henia                                       | ✅ zrobione |
-| 4    | Przychodnia „Anty-Bul”: budynek, wnętrze, lekarze, pacjenci, zabiegi, testy, instrukcja | ✅ napisane |
-| 5    | Pełne testy całości i wypchnięcie etapów 1–4 na `main`                                  | ⏳          |
-| 6    | Atlas grafik — na samym końcu, osobny commit                                            | ⏳          |
+| 4    | Przychodnia „Anty-Bul”: budynek, wnętrze, lekarze, pacjenci, zabiegi, testy, instrukcja | ✅ zrobione |
+| 5    | Pełne testy całości i wypchnięcie etapów 1–4 na `main`                                  | ✅ zrobione |
+| 6    | Atlas grafik — na samym końcu, osobny commit                                            | ✅ zrobione |
 
 ### Etap 4 — gdzie co jest
 
@@ -37,12 +37,9 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 `render/art/clinic.js` (rysunki), `ui/clinic.js` (okna). Opis: `../SowiaFarma/docs/Documentation.md`, rozdz. 9zzt. Testy:
 `tests/unit/farma-przychodnia.test.mjs`, `tests/e2e/telefon/farma-przychodnia.spec.js`.
 
-### Etap 6 — co wpisać do atlasu
+### Etap 6 — atlas
 
-- Nowe grafiki: budynek przychodni (otwarty i zabity deskami), wnętrze, sześciu lekarzy, znaczek plasterka i lekarstwa,
-  wykrzyknik i „z z z”, dyplom, ikonki `clinicIcon`, `medicineIcon`, `stampIcon`.
-- „chleb” → „klep” w opisach: `Uzyte_Grafiki/sekcje/farma-kuchnia.js`, `sekcje/tory.js`.
-- Sprawdzić, czy mieszkańcy (teraz rysowani w każdej klatce) dalej są na obrazkach ulicy.
+Nowy dział `Uzyte_Grafiki/sekcje/farma-przychodnia.js` (ID 17000–17027), „klep” w opisach dań. Commit z atlasem jest ostatni.
 
 ## Jak wznowić
 

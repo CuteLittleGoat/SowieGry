@@ -122,7 +122,7 @@ export const SECTION = {
     },
     {
       title: "Wędrowni goście",
-      note: "Co kilka dni jeden gość przyjeżdża na Plac wędrowców (między Kuźnią a portem) i zostaje 2 dni. Ten sam rysunek stoi przy wozie, w rozmowie i w księdze Przyjaciele.",
+      note: "Co kilka dni jeden gość przyjeżdża na Plac wędrowców (między przychodnią „Anty-Bul” a portem) i zostaje 2 dni. Ten sam rysunek stoi przy wozie, w rozmowie i w księdze Przyjaciele.",
       items: [
         ...VISITOR_IDS.map((id) =>
           item(
@@ -153,7 +153,7 @@ export const SECTION = {
           "farma:ulica:plac-wedrowcow",
           "Plac wędrowców",
           "Tabliczka „Plac wędrowców” na latarni, kolorowe latarenki na sznurku, parasol w pomarańczowo-białe paski i okrągły stolik.",
-          "W Sowiogrodzie między Kuźnią a portem, gdy nie ma żadnego wędrownego gościa.",
+          "W Sowiogrodzie między przychodnią „Anty-Bul” a portem, gdy nie ma żadnego wędrownego gościa.",
           FARMA,
           street(PLAZA_LOOK, PLAZA_SIZE, (state) => (state.day = emptyDay())),
           { size: cardOf(PLAZA_SIZE) },
@@ -187,7 +187,7 @@ export const SECTION = {
     {
       title: "Sklepy",
       items: [
-        // Tylko sklepy (od PR2 na ulicy stoi też Pralnia pod Bąbelkiem — bez `shop`; jej zamkniętej fasady nie ma w atlasie).
+        // Tylko sklepy (na ulicy stoją też Pralnia pod Bąbelkiem i Przychodnia „Anty-Bul” — bez `shop`, mają swoje działy).
         ...TOWN.buildings
           .filter((building) => building.shop)
           .map((building) =>

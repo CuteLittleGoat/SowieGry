@@ -45,7 +45,7 @@ const DISH_WHAT = Object.freeze({
   konfituraRozana: "Słoik różowej konfitury z różowymi gwiazdkami płatków i jasnymi kropkami.",
   plackiZiemniaczane: "Stos złotych placków ziemniaczanych z kleksem śmietany na wierzchu.",
   plackiZCukinii: "Stos jasnych placków z cukinii z zielonym listkiem na wierzchu.",
-  chlebKukurydziany: "Złoty bochenek chleba kukurydzianego na desce, z żółtymi ziarenkami kukurydzy.",
+  chlebKukurydziany: "Złoty bochenek klepa kukurydzianego na desce, z żółtymi ziarenkami kukurydzy.",
   zapiekankaWarzywna: "Blacha pomarańczowej zapiekanki z plasterkami pomidora i listkami ziół; para.",
   ciastoMarchewkowe: "Kawałek ciasta z kremem, ozdobiony pomarańczową marchewką z zieloną natką.",
   ciastoDyniowe: "Pomarańczowe ciasto dyniowe w foremce z kleksem bitej śmietany.",
@@ -69,7 +69,7 @@ const DISH_WHAT = Object.freeze({
   budynWaniliowy: "Pucharek żółtego budyniu z kleksem bitej śmietany, ziarenkami wanilii i gwiazdką.",
   biszkoptKaczy: "Kawałek żółtego biszkoptu z kremem, posypany pomarańczowymi kropkami, z żółtym piórkiem.",
   kakaoNaDobranoc: "Granatowy kubek w kropki z gorącym kakao, z białymi piankami i gwiazdką na dobranoc; para.",
-  kanapkiGornika: "Dwie kromki chleba na desce z plastrami białego serka i różowym boczkiem.",
+  kanapkiGornika: "Dwie kromki klepa na desce z plastrami białego serka i różowym boczkiem.",
   skocznePlacuszki: "Stos złotych placuszków na różowym talerzu, polanych miodem, z kleksem śmietany.",
   tarczowaTarta: "Zielona tarta szpinakowa z plasterkami serka i listkiem, z wyciętym kawałkiem; para.",
   magnesoweMuffinki: "Dwie fioletowe babeczki z borówkami w czerwonych papilotkach w paski, z białymi iskierkami.",
@@ -116,7 +116,7 @@ export const SECTION = {
   groups: [
     {
       title: "Dania",
-      note: "46 dań z przepisów — zupy i sałatki, herbatki i konfitury, placki i zapiekanki, ciasta, przysmaki z portu, dania górnicze, (od Z3) 13 dań z Zagrody z dwoma bonusami i (od L6) 5 leśnych przysmaków z runa. Wypieki (chleb, zapiekanki, ciasta, ciasteczka) — tylko z piekarnikiem.",
+      note: "46 dań z przepisów — zupy i sałatki, herbatki i konfitury, placki i zapiekanki, ciasta, przysmaki z portu, dania górnicze, (od Z3) 13 dań z Zagrody z dwoma bonusami i (od L6) 5 leśnych przysmaków z runa. Wypieki (klep, zapiekanki, ciasta, ciasteczka) — tylko z piekarnikiem.",
       items: RECIPES.map((entry) =>
         icon(
           `danie:${entry.id}`,
