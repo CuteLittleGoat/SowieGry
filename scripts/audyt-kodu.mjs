@@ -1,4 +1,4 @@
-// Audyt kodu A1 (Analizy/STAN_PRAC.md, punkt 6.8) — narzędzie pomiaru, niczego nie zmienia w plikach.
+// Audyt kodu A1 (2026-12-15 — 2026-12-20) — narzędzie pomiaru, niczego nie zmienia w plikach.
 // Użycie: node scripts/audyt-kodu.mjs [komentarze|eksporty|naglowki] [folder-lub-plik …]
 //   komentarze — funkcje (deklaracje, strzałki z blokiem, metody, klasy) bez komentarza tuż nad nimi;
 //   eksporty   — eksporty modułów ES, których nazwa nie pada w żadnym innym pliku repozytorium

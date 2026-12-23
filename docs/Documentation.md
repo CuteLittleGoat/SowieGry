@@ -200,7 +200,7 @@ firestore.rules   (reguły Firestore — kopia reguł opublikowanych przez wła�
 playwright.config.js
 SowieOgrody/      (Sowie Ogrody — nowa odsłona (E7): index.html, ogrod/ — moduły ES; docs/)
 Obrazki/          (71 zdjęć Galerii Sów: sowy, kozy, humbaki, rośliny ozdobne, od F9 warchlak i gołąb, od K9 ćmy i geoda)
-Analizy/          (STAN_PRAC.md — stan prac, UWAGI_WLASCICIELA.md, TESTY_NA_TELEFONIE.md, analizy etapów Sowiej Farmy w budowie i materiały na przyszłość — rozdz. „Dokumentacja planu”)
+Analizy/          (STAN_PRAC.md — stan prac, UWAGI_WLASCICIELA.md, TESTY_NA_TELEFONIE.md, materiały na przyszłość — rozdz. „Dokumentacja planu”)
 Uzyte_Grafiki/    (Atlas_Grafik.html — wszystkie grafiki gier z numerami ID i opisami; pliki pomocnicze atlasu)
 docs/
 .github/workflows/js-check.yml
@@ -2033,9 +2033,8 @@ SowieGry przeniesiono do własnego projektu Firebase **`sowiegry-1e1f9`** (konto
 „SowieGry”, darmowy plan Spark). Kroki (2026-11-23): nowy projekt i reguły (właściciel), kopia zapasowa starego
 projektu (tylko odczyt, 49 dokumentów), kopia 49 / 49 dokumentów z porównaniem pól 1:1, przełączenie
 `config/firebase-config.js` i nowa wersja `sw.js`, test na telefonie. **Plan powrotu:** przywrócić poprzednią wersję
-`config/firebase-config.js` (jeden commit) i podnieść wersję `sw.js` — stary projekt jest nietknięty. **Otwarte
-(decyzja właściciela):** czy i kiedy usunąć stare dane SowieGry ze starego projektu — do tego czasu nic nie kasujemy
-(`Analizy/STAN_PRAC.md`, punkt 6).
+`config/firebase-config.js` (jeden commit) i podnieść wersję `sw.js` — stary projekt jest nietknięty. Stare dane
+SowieGry w starym projekcie usuwa sam właściciel (rozdz. „Stałe zasady pracy i decyzje”, zasada 15).
 
 - `config/firebase-config.js` — konfiguracja nowego projektu (komentarz w pliku opisuje przeniesienie).
 - **Reguły** (`firestore.rules`, opublikowane przez właściciela w nowym projekcie): reguły SowieGry jak niżej (meta,
@@ -2332,7 +2331,7 @@ z łączeniem).
 
 ### Kopia zapasowa i przywracanie — `SowieCloud.backup` (W10, 2026-12-20)
 
-Specyfikacja: `Analizy/STAN_PRAC.md`, punkt 6.2 (z dawnej Analizy 7b, rozdz. 8.3). Kopia to wszystkie dane SowieGry
+Specyfikacja: dawna Analiza 7b, rozdz. 8.3. Kopia to wszystkie dane SowieGry
 w jednym pliku JSON, 1:1 z typami pól i znacznikami czasu — w tym samym formacie co `scripts/kopia-firestore.mjs`
 (pliki są wymienne; skrypt bierze stałe i pomocniki z `shared/sowie-cloud.js` przez `createRequire`). Reguły
 Firestore bez zmian: kasowanie gier, wpisów historii i wpisów portfela było już dozwolone; meta, profilu i portfela
@@ -2529,31 +2528,28 @@ Service worker (v12) ma w `SHELL` także `demo.html`, `shared/menu/demo.js` i `s
 
 ## Dokumentacja planu (folder `Analizy/`) i atlas grafik (`Uzyte_Grafiki/`)
 
-**Porządek z 2026-12-07 (polecenie właściciela):** analizy wdrożonych funkcji usunięto — `ANALIZA_1` (zapis
-w Firestore), `ANALIZA_2` (przebudowa gier i menu), `ANALIZA_3` (plan E0–E10), `ANALIZA_4` (poprawki P1–P8),
-`ANALIZA_5` (Sowie Trójki), `ANALIZA_6` (płynność W0–W8), `ANALIZA_7` (Sowia Dziupla), `ANALIZA_7b` (Wypluffki),
-`ANALIZA_8` (Sowia Farma, pierwsza wersja), `PRZENIESIENIE_FIRESTORE.md` (przeniesienie bazy) oraz wszystkie makiety
-PNG. Ich treść jest w historii repozytorium (ostatni commit z nimi: `3b0b010`, np.
-`git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`). Wzmianki „Analiza 7b, rozdz. 10” itp. w dokumentacji
-i komentarzach kodu odsyłają właśnie tam. Zasady, które obowiązują dalej, są w rozdziale „Stałe zasady pracy
-i decyzje” niżej, a zadania na przyszłość z usuniętych analiz — w `Analizy/STAN_PRAC.md`, punkt 6.
+**Porządki (polecenia właściciela z 2026-12-07 i 2026-12-23):** analizy wdrożonych funkcji są usunięte, a ich treść
+została w historii repozytorium. Wzmianki „Analiza 7b, rozdz. 10”, „Analiza 10, KU3” itp. w dokumentacji
+i komentarzach kodu odsyłają właśnie tam:
+
+- Analizy 1–8, 7b, `PRZENIESIENIE_FIRESTORE.md` i makiety PNG (usunięte 2026-12-07) — commit `3b0b010`, np.
+  `git show 3b0b010:Analizy/ANALIZA_8_Nowa_gra_Sowia_Farma.md`;
+- Analizy 9–14 (usunięte 2026-12-23: kopalnia i przyjaźnie, Kuchnia i Pralnia, Zagroda, nowe rośliny i rozbudowa,
+  Las za farmą, mrozy i kozie odmiany) — commit `ae60796`, np.
+  `git show ae60796:Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` (nazwy plików:
+  `git ls-tree --name-only ae60796 Analizy/`);
+- dawne wpisy `STAN_PRAC.md` (punkty 0–6.14) i `UWAGI_WLASCICIELA.md` (uwagi z numerami, np. N14, W8g) — też commit
+  `ae60796`.
+
+Zasady, które obowiązują dalej, są w rozdziale „Stałe zasady pracy i decyzje” niżej.
 
 Zostają:
 
-- `Analizy/STAN_PRAC.md` — stan prac dla właściciela: co zrobione, jak testować, co zostało, zadania na przyszłość.
-- `Analizy/UWAGI_WLASCICIELA.md` — uwagi właściciela z testów i decyzje.
+- `Analizy/STAN_PRAC.md` — tylko bieżące zadanie: plan, co zrobione, co dalej. Aktualizowany po każdym etapie, żeby
+  dało się wznowić pracę (prośba właściciela z 2026-12-23).
+- `Analizy/UWAGI_WLASCICIELA.md` — decyzje właściciela, które obowiązują dalej, i bieżące prośby.
 - `Analizy/TESTY_NA_TELEFONIE.md` — testy na telefonie krok po kroku (pusty; uzupełniany tylko na polecenie
   „testy na telefonie md”).
-- `Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` — Kopalnia (etap 2) i przyjaźnie (etap 3: plan P1–P9
-  w rozdz. 10.9, decyzje w 10.10) — wdrożone.
-- `Analizy/ANALIZA_10_Farma_Pralnia_i_kuchnia.md` i `Analizy/ANALIZA_11_Farma_Zagroda.md` — etap 4 Sowiej Farmy
-  (pełne analizy z 2026-12-14): Kuchnia (KU1–KU5), Zagroda z roślinami-zwierzątkami (Z1–Z4) i Pralnia pod Bąbelkiem
-  (PR1–PR7) — wdrożone (2026-12-15).
-- `Analizy/ANALIZA_12_Farma_nowe_rosliny_i_rozbudowa.md` — nowe rośliny i rozbudowa pola i szklarni za zadaniem
-  (R1–R7) — wdrożone.
-- `Analizy/ANALIZA_13_Farma_Las.md` (od 2026-12-20) — propozycja Lasu za farmą (spokojne miejsce bez walki: runo,
-  chochliki Pracu Pracu, Dziczy zakątek, Ćmia latarenka; etapy L1–L6) — plan zatwierdzony przez właściciela
-  2026-12-20 (decyzje w rozdz. 8).
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
@@ -2879,6 +2875,8 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
 
 ### Praktyczne wskazówki techniczne (dawna Analiza 3, rozdz. 8.3)
 
+- **Wersja Playwrighta** jest przypięta (1.56.1), a testy w GitHubie biegną na `ubuntu-24.04`. Nowsza wersja i powrót na
+  najnowszy system — osobny, mały etap, gdy GitHub wycofa obecny system maszyn (decyzja z 2026-12-15).
 - **Testy lokalnie:** `npm test` (ok. 30 min). Pojedynczy plik: `node --test tests/unit/<plik>.test.mjs`; e2e:
   `npx firebase emulators:exec --only firestore --project demo-sowiegry "npx playwright test tests/e2e/telefon/<plik>.spec.js"`.
 - **Ręczne zrzuty:** `npx http-server . -p 4191 -c-1 -s` i skrypt Playwright (Chromium) z `?cloud=memory&seed=…`

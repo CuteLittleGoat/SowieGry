@@ -12,7 +12,7 @@
 //   node scripts/perf-bench.cjs --tryb sharp         — „Płynność”: auto (domyślnie), sharp (Zawsze ostro), saver
 //   node scripts/perf-bench.cjs --sekundy 4 --url http://127.0.0.1:4173
 // Inna przeglądarka Chromium niż pobrana przez Playwrighta: zmienna SOWIE_CHROMIUM (ścieżka do pliku).
-// Wynik: tabela Markdown (do wklejenia w Analizy/STAN_PRAC.md) — klatki na sekundę (ekran: ile klatek przeglądarka
+// Wynik: tabela Markdown (do wklejenia w docs/Documentation.md) — klatki na sekundę (ekran: ile klatek przeglądarka
 // zdążyła pokazać; gra: ile narysowała gra), 95. percentyl i najdłuższa przerwa między klatkami, zajętość wątku strony,
 // ostrość płótna i poziom automatu płynności na końcu pomiaru.
 const { chromium } = require("@playwright/test");
