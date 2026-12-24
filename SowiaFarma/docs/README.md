@@ -79,7 +79,8 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   (rozmowy, prezenty, urodziny, listy z nagrodami i wędrowni goście). Od 13 grudnia 2026 jest jedenasta karta —
   **„Większa farma i rośliny niezwykłe”** (tabliczka „Powiększ”, zadania Bartka, nasiona roślin niezwykłych i kram
   Aurory), od 14 grudnia 2026 dwunasta — **„Kuchnia i Koszyk na drogę”** i trzynasta — **„Zagroda”**, od 15 grudnia
-  2026 czternasta — **„Pralnia pod Bąbelkiem”**, a od 21 grudnia 2026 piętnasta — **„Las za farmą”**.
+  2026 czternasta — **„Pralnia pod Bąbelkiem”**, od 21 grudnia 2026 piętnasta — **„Las za farmą”**, a od 23 grudnia 2026
+  szesnasta — **„Przychodnia „Anty-Bul””**.
 - **Sowia Akademia — Zielnik** (od 13 grudnia 2026): trzy osiągnięcia za różne gatunki wyhodowanych roślin —
   **Zielnik** (30 gatunków), **Pełny zielnik** (60) i **Wielki zielnik** (90 — także tych niezwykłych). Każde ma
   rysowaną ikonkę: otwartą księgę z zasuszonym listkiem i kwiatkiem, z jedną, dwiema albo trzema złotymi gwiazdkami.
@@ -445,7 +446,7 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
 - Łupy trafiają do plecaka w nowej grupie **„Z kopalni”**: rudy (na lepszy sprzęt w Kuźni), kryształy i grzyby (Flora
   w Kwiaciarni je kupuje) — a skamieniałości do gabloty w domu.
 
-**Kuźnia Kozy Bogny** (od 3 grudnia 2026) stoi na ulicy Sowiogrodu tuż przed portem. Otwiera się **razem z kopalnią**
+**Kuźnia Kozy Bogny** (od 3 grudnia 2026) stoi na ulicy Sowiogrodu za Przytulnym Gniazdkiem. Otwiera się **razem z kopalnią**
 (list od Wujka Romana albo Ranga 2) — wcześniej drzwi są zabite deskami i mają kłódkę, a z komina nie leci dym.
 Stuknij Kuźnię — koza Bogna pokaże, co może wykuć:
 
@@ -490,7 +491,8 @@ zamyka). **Stuknij mieszkańca** — Sówka podleci obok i zacznie się rozmowa 
 niżej). Mieszkańcy nie stoją jak słupy: oddychają, mrugają, rozglądają się, drepczą i podskakują, a gdy Sówka stanie
 obok — machają do niej. Przy ograniczonym ruchu (ustawienia telefonu albo gry) stoją spokojnie. Sklep z **kłódką** otworzy się przy wyższej Randze Miasteczka (na kłódce jest numer rangi). Za Kuźnią stoi
 miętowa **Pralnia pod Bąbelkiem** z okrągłymi oknami jak w pralce — dopóki Puchacz Bartek jej nie odnowi, zabita
-deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem” niżej). Dalej jest **Plac wędrowców** z tabliczką i kolorowymi latarenkami — co kilka dni staje tam wóz wędrownego gościa (rozdział
+deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem” niżej). Za Pralnią stoi
+**Przychodnia „Anty-Bul”**, a dalej jest **Plac wędrowców** z tabliczką i kolorowymi latarenkami — co kilka dni staje tam wóz wędrownego gościa (rozdział
 „Wędrowni goście” niżej). Na końcu ulicy **port**: stragan targu (stuknij — targ) i humbak Henio w wodzie (stuknij — rozmowa z Heniem, a z niej przycisk
 „Targ”). Z lewej drogowskaz „Farma” — powrót na farmę. Rangę Miasteczka i serduszka widać na **tablicy ogłoszeń** (tam też prośby przyjaciół).
 
@@ -508,7 +510,7 @@ deskami, z kartką „Wkrótce otwarcie” (rozdział „Pralnia pod Bąbelkiem�
   a po otwarciu kopalni — **gablota na skamieniałości**.
   Pole rośnie od 4 × 4 aż do **18 × 10 (180 grządek)** — dwa ostatnie poziomy po zadaniu Bartka (rozdział „Większe pole
   i szklarnia — zadania od Bartka”), a szklarnia od 8 aż do **120 miejsc** (dwa ostatnie poziomy też po zadaniu).
-- **Kuźnia Kozy Bogny** (koza Bogna, tuż przed portem) — lepszy kilof, broń, stroje, amulety i herbatka za Dziupaki
+- **Kuźnia Kozy Bogny** (koza Bogna, za Przytulnym Gniazdkiem) — lepszy kilof, broń, stroje, amulety i herbatka za Dziupaki
   i rudę z kopalni; gotowe od razu. Otwiera się razem z kopalnią (opis w rozdziale „Kopalnia”).
 - **Tablica ogłoszeń** — zamówienia mieszkańców (np. „Kózka Sprężynka prosi o 5 rzodkiewek”, a z Kuchnią od 3. Rangi
   czasem o danie) za Dziupaki i **serduszka Rangi Miasteczka**. Wyższa ranga otwiera **Przytulne Gniazdko** (meble — np. **gałąź do spania**,
@@ -711,7 +713,7 @@ Od 7 grudnia 2026 do Sowiogrodu przyjeżdżają **wędrowni goście** — pięci
 - **Świerszcz Fryderyk** — grajek ze skrzypkami i czerwoną muszką,
 - **Sroka Gabrysia** — handlarka błyskotek i ozdób.
 
-Co kilka dni (zwykle co 3–5 dni) jeden z nich przyjeżdża na **Plac wędrowców** — za Kuźnią, przed portem — i zostaje
+Co kilka dni (zwykle co 3–5 dni) jeden z nich przyjeżdża na **Plac wędrowców** — za przychodnią, przed portem — i zostaje
 **2 dni**. Na placu stoi wtedy jego **kolorowy wóz** z daszkiem w paski i szyldem z imieniem, a gość czeka obok. Gdy
 nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu goście nie przyjeżdżają.
 
@@ -771,7 +773,7 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
 
 ## Kuchnia
 
-- Kuchnię dostajesz z trzecią rozbudową domu w Stolarni. Tego samego ranka przychodzi **list od Wujka Romana
+- Kuchnię dostajesz z drugą rozbudową domu w Stolarni (po „Dużym pokoju”). Tego samego ranka przychodzi **list od Wujka Romana
   z Zeszytem z przepisami** — dwa przepisy na start: **Zupa jarzynowa** (3 dowolne warzywa) i **Sałatka wiosenna**
   (sałata i 2 rzodkiewki).
 - **Stuknij kuchenkę albo stół** w Kuchni — otworzy się okno **„Kuchnia”** z kartami znanych przepisów. Na karcie:
@@ -990,7 +992,7 @@ nikogo nie ma, na placu stoi tylko parasol ze stolikiem. W dzień festynu gości
     przejściu) → **Magiel** (16 000 + 10 rud srebra; prasuje sam, bez przeciągania). Bogna bierze rudę z plecaka i ze
     skrzyni w domu.
   - **Przytulne Gniazdko** (grupa „Do pralni”): **Szpulka nici** — 20 Dziupaków, do cerowania.
-  - **Sowi Butik** (za Wypluffki): **Drugi sznurek na pranie** (599 Wypluffek) — drugi sznurek na podwórku pralni,
+  - **Sowi Butik** (za Wypluffki): **Drugi sznurek na pranie** (599 Wypluffków) — drugi sznurek na podwórku pralni,
     tak samo długi jak pierwszy (z Dłuższym sznurkiem rośnie razem z nim), więc schnie na nim drugie tyle prania.
     Kupiony zostaje na zawsze; gdy kupisz go przed odnowieniem pralni, zawiśnie, gdy Bartek ją odnowi.
 - **Sowy-roboty** — małe blaszane sówki z kluczykiem na plecach, które buduje Pójdźka Pola w **Warsztacie** (po
@@ -1132,8 +1134,8 @@ Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
   widać, ile miejsc jest zajętych (kreska: zielona, pomarańczowa — prawie pełny, czerwona — pełny), a rzeczy są
-  **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy), łupy z kopalni (gdy
-  kopalnia się pojawi), rzeczy specjalne (gołębie piórka, trufle), a z Kuchnią — **dania** i rzeczy **do kuchni**
+  **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy), łupy z wypraw
+  (grupa „Z kopalni”), rzeczy specjalne (gołębie piórka, trufle), a z Kuchnią — **dania** i rzeczy **do kuchni**
   (mąka, cukier).
 - Gdy zostaną 2 wolne miejsca, gra raz ostrzega („Plecak prawie pełny”). Przy pełnym plecaku Sówka **nie zbiera**
   nowych rodzajów plonów — roślina poczeka na grządce, a nad paskiem pojawia się **„Plecak pełny!”** z przyciskiem
@@ -1165,7 +1167,7 @@ Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce
 
 Na farmie gra spokojna melodia, w domu i w szklarni — cicha wieczorna, w Sowiogrodzie — wesoła, a w Pralni pod
 Bąbelkiem — skoczna, z bąbelkami (a do tego bąbelki prania, szum bębna suszarki, „psss” żelazka, tykanie robotów
-i „fiu” porwanej skarpetki). Słychać przekop,
+i „fiu” porwanej skarpetki). W przychodni „Anty-Bul” gra ta sama cicha melodia co w domu. Słychać przekop,
 szelest nasion, „pop” przy zbiorze, deszcz (gdy pada), gruchanie gołębi, chrumkanie warchlaków, ziewnięcie Sówki i krótką
 kołysankę, gdy zasypia. Głośność ustawiasz w pauzie (wspólna dla wszystkich gier).
 
@@ -1215,7 +1217,7 @@ spania ze złotymi liśćmi, Dom z dachem-grzybkiem, Fontanna z sówką, Skrzynk
 Girlanda świateł, Tapeta-galaktyka i Tęczowy dywan. Przy następnym wejściu do Farmy gra pokaże „Z Sowiego Butiku:
 Nowa ozdoba: …”, a ozdobę ustawisz w **Przytulnym Gniazdku** w Sowiogrodzie. To tylko wygląd — nie daje przewagi.
 
-**Drugi sznurek na pranie** (od 15 grudnia 2026). Kupuje się go raz (599 Wypluffek). Przy następnym wejściu do Farmy
+**Drugi sznurek na pranie** (od 15 grudnia 2026). Kupuje się go raz (599 Wypluffków). Przy następnym wejściu do Farmy
 gra pokaże „Z Sowiego Butiku: Drugi sznurek wisi na podwórku Pralni pod Bąbelkiem — zmieści drugie tyle prania.”
 (albo, gdy pralnia nie jest jeszcze odnowiona, że zawiśnie, gdy Bartek ją odnowi). Więcej w rozdziale o pralni.
 

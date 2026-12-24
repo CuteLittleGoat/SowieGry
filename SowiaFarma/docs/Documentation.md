@@ -211,7 +211,7 @@ SowiaFarma/
 scripts/farma-symulacja.mjs  strojenie ekonomii symulatorem (ręcznie; tryb `kuchnia` — KU5)
 scripts/farma-kopalnia-symulacja.mjs  strojenie kopalni symulatorem (ręcznie, K1; tryby `drzewko` — P7, `danie` — KU4)
 scripts/farma-kopalnia-grafiki.cjs    obrazek z grafikami kopalni → Uzyte_Grafiki/kopalnia_grafiki_K2.png (ręcznie, K2)
-shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 8 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
+shared/meta/guides-data.js   „Jak grać?” Farmy (klucz `farma`, 16 kart) — od F9 w menu i w menu pauzy (wcześniej guide.js)
 scripts/farma-grafiki.cjs    obrazek z grafikami F3 → Uzyte_Grafiki/farma_grafiki_F3.png (ręcznie)
 tests/unit/farma-katalog|farma-czynnosci|farma-noc|farma-ekonomia|farma-swiat|farma-grafiki|farma-wnetrza|farma-miasto|farma-ekwipunek|farma-pogoda-szkodniki|farma-festyny-zadania|farma-kopalnia|farma-kopalnia-grafiki|farma-walka|farma-ozdoby|farma-las|farma-grota|farma-lochy|farma-kuznia|farma-skrzynie|farma-wyglad|farma-akademia|farma-przyjaznie|farma-przyjaznie-ulica|farma-przyjaznie-prezenty|farma-przyjaznie-nagrody|farma-rozbudowa-zadania|farma-zagroda|farma-pralnia|farma-las-za-farma|farma-las-cmy|farma-las-przepisy|farma-las-akademia|farma-las-symulator.test.mjs
 tests/e2e/telefon/farma.spec.js, tests/e2e/telefon/farma-kopalnia.spec.js, tests/e2e/telefon/farma-przyjaznie.spec.js,
@@ -248,9 +248,9 @@ Elementy (`<main class="farma" data-farma>`):
 ## 4. Stałe (`config.js`)
 
 - `GAME_ID = "farma"`, `SAVE_VERSION = 1` (nazwa gry „Sowia Farma” jest w `index.html` i w rejestrze gier).
-- Kalendarz: `SEASONS = ["wiosna","lato","jesien","zima"]` (`SEASON_NAMES` z wielkiej litery), `SEASON_DAYS = 14`,
-  `YEAR_DAYS = 56`. `seasonOf(day)` = `SEASONS[floor((day−1)/14) mod 4]`; `calendarOf(day)` → `{ season, seasonDay
-(1–14), year (1, 2, …) }`. Festyn: `FESTIVAL_DAY = 10` (dzień pory roku), nazwy `FESTIVALS` (Święto Kwiatów, Festyn
+- Kalendarz: `SEASONS = ["wiosna","lato","jesien","zima"]` (`SEASON_NAMES` z wielkiej litery), `SEASON_DAYS = 28`,
+  `YEAR_DAYS = 112` (do 2026-12-02 — 14 i 56). `seasonOf(day)` = `SEASONS[floor((day−1)/28) mod 4]`; `calendarOf(day)` → `{ season, seasonDay
+(1–28), year (1, 2, …) }`. Festyn: `FESTIVAL_DAY = 10` (dzień pory roku), nazwy `FESTIVALS` (Święto Kwiatów, Festyn
   Humbaka, Festyn Dyni, Zimowy Jarmark) — sam festyn w F8, dziś tylko ładna pogoda.
 - `AREAS` — miejsca uprawy (`AREA_IDS` — ich identyfikatory w tej kolejności):
 
@@ -321,7 +321,7 @@ gracza z poziomu gry.”). Obie rośliny są dopisane na końcu listy i rosną o
   i w arkuszu szklarni (`shownPlant` w `ui/texts.js`) są jak u Kalafiora — kózka „wychodzi” dopiero na etapie 3.
   Plon `plon:koziKalafior` — 260 Dziupaków (Kalafior 230); „Wykop” oddaje nasiono Kalafiora (`from`).
 - **Ukrycie przed graczem:** o Kozim kalafiorze nie piszą `docs/README.md`, `SowiaFarma/docs/README.md`, „Jak grać?”
-  w grze (`guide.js`) ani opis w Sowim Butiku — gracz odkrywa go sam na grządce. Ten opis jest tylko tutaj (i w
+  w grze (`GUIDES.farma` w `shared/meta/guides-data.js`) ani opis w Sowim Butiku — gracz odkrywa go sam na grządce. Ten opis jest tylko tutaj (i w
   dokumentacji technicznej repozytorium, `docs/Documentation.md`).
 - **Więcej kozich odmian** (prośba właściciela z 2026-12-03, dosłownie: „Dopisz też, że będę chciał więcej roślinek
   podobnych do kozy (jak Kozi Kalafior), które mają ok 10% szansy na zastąpienie zwykłej odmiany (Kalafior zostaje
@@ -3764,7 +3764,7 @@ przeciąganie 35,8. Kopalnia z bossem jest tak płynna jak przeciąganie po grz�
 
 ### 9r.10. Testy
 
-- `tests/unit/farma-akademia.test.mjs` (4 testy): pola podsumowania (zera bez kopalni, wartości z `adventure.mine`
+- `tests/unit/farma-akademia.test.mjs` (w K9 — 4 testy, dziś 7): pola podsumowania (zera bez kopalni, wartości z `adventure.mine`
   i gabloty); `academyCalls` — siedem metryk kopalni w trybie `"max"`, bez `farmaRunDepth` poza wyprawą i bez metryk
   kopalni w starszym zdarzeniu; zadania dnia i osiągnięcia (progi, `kolekcjonerka` = `FOSSIL_IDS.length`, zadanie
   „max” rośnie z dziennym maksimum); ozdoby Dziupli — miejsce, warunek, bez rysunku, zablokowane o 1 przed progiem.
@@ -6688,7 +6688,7 @@ sprzedaż u Henia, na prezenty i (od KU4) do „Koszyka na drogę” w kopalni.
 
 ### 9zs.3. Gotowanie (`sim/kitchen.js` — nowy plik, czyste funkcje)
 
-- Stałe: `KITCHEN_DOM_LEVEL = 2` (pokój „Kuchnia” — trzecia rozbudowa domu), `COOK_MAX = 99` (najwięcej dań jednym
+- Stałe: `KITCHEN_DOM_LEVEL = 2` (pokój „Kuchnia” — druga rozbudowa domu, po „Dużym pokoju”), `COOK_MAX = 99` (najwięcej dań jednym
   „Ile się da”).
 - Zapis: `emptyKitchen()` → `{ recipes: [], cooked: {}, notebook: false }`; **`normalizeKitchen(input)`** — `recipes`
   jako unikalne napisy (także nieznane identyfikatory z nowszej wersji — zostają), `cooked` — liczby > 0 (całkowite),

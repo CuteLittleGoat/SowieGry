@@ -67,7 +67,6 @@ Galeria pokazuje autora lub informację o twórcy w serwisie Pexels oraz odnośn
 | `sowa-06-zielone-tlo.jpg`      | tkirkgoz                             | https://www.pexels.com/photo/17103408/ |
 | `sowa-07-spojrzenie.jpg`       | petraryan                            | https://www.pexels.com/photo/33228723/ |
 | `sowa-08-na-trawie.jpg`        | Marian Havenga                       | https://www.pexels.com/photo/25728668/ |
-
 | `sowa-09-w-koszyku.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/5237476/ |
 | `sowa-10-na-galezi.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/23654842/ |
 | `sowa-11-dwie-uszate.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/4823989/ |

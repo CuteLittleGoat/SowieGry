@@ -46,7 +46,7 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
    zmienia kolory Sówki we wszystkich grach (skórka **Duszek** zakłada Sówce białe prześcieradło z dziurkami na
    oczy i skrzydła — spod spodu wystają paluszki); **Bez skórki** przywraca wybrany gatunek.
 8. **Dekoruj** (dolny pasek) — Dekorator Dziupli: lista miejsc w pokoju. **Półka:** stuknij miejsce (albo samo
-   miejsce na półce w dziupli) i wybierz roślinkę wyhodowaną w grach — z Sowich Ogrodów, Łącz i Hoduj i Sowich Trójek
+   miejsce na półce w dziupli) i wybierz roślinkę wyhodowaną w grach — z Sowich Ogrodów, Łącz i Hoduj, Sowich Trójek i Sowiej Farmy
    (zablokowane mają kłódkę i opis, skąd je wziąć); 4. i 5. miejsce odblokujesz graniem albo kupisz w Sowim Butiku.
    **Obrazek:** dowolne odblokowane zdjęcie z Galerii. **Doniczki, dywan, okno i inne miejsca:** ozdoby za granie
    (kłódka z paskiem postępu), za piórka i „Premium ✨” za Wypluffki. Ozdoby z naklejką **Wkrótce** dojdą, gdy powstaną
@@ -84,7 +84,7 @@ Ten sam sklep za piórka jest też w **Sowim Butiku** w Dziupli (razem z rzeczam
 
 W zakładce **Sowa** jest **Sowi Butik**. Płacisz w nim **piórkami**, które dostajesz za zadania dnia, zadanie tygodnia i osiągnięcia Sowiej Akademii (saldo widać w nagłówku Butiku, np. „45 piórek” z rysowanym piórkiem). Każdy zakup trzeba potwierdzić przyciskiem **Kup** — „Anuluj” niczego nie zabiera.
 
-- **Gatunki sów** — Puszczyk, Pójdźka, Uszatka, Płomykówka, Śnieżna i Puchacz (od 40 do 120 piórek; rzadsze gatunki wymagają wyższego poziomu Akademii — wtedy przycisk pokazuje kłódkę i „Poziom N”). Kupiony gatunek od razu staje się Twoją sową w menu, w Sowiej Ucieczce, Sowich Torach, Sowie w Chmurach i Sowich Ogrodach. Między posiadanymi gatunkami przełączasz przyciskiem **Wybierz** (Sówka jest zawsze). Gatunek zmienia tylko wygląd.
+- **Gatunki sów** — Puszczyk, Pójdźka, Uszatka, Płomykówka, Śnieżna i Puchacz (od 40 do 120 piórek; rzadsze gatunki wymagają wyższego poziomu Akademii — wtedy przycisk pokazuje kłódkę i „Poziom N”). Kupiony gatunek od razu staje się Twoją sową w menu, w Sowiej Ucieczce, Sowich Torach, Sowie w Chmurach, Sowich Ogrodach, Sowich Trójkach i Sowiej Farmie. Między posiadanymi gatunkami przełączasz przyciskiem **Wybierz** (Sówka jest zawsze). Gatunek zmienia tylko wygląd.
 - **Stroje** — dodatki, których jeszcze nie masz: dawne z misji garderoby (można je też nadal zdobyć misją) i nowe: **Muszka**, **Czapka z pomponem**, **Słuchawki** i **Korona**. Kupiony strój pojawia się w Garderobie.
 - **Kózki** — dłuższe działanie skaczących kózek w Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach: trzy poziomy (×1,2, ×1,4, ×1,6) kupowane po kolei.
 
@@ -99,8 +99,8 @@ jednorazowo **„Przeprosiny za Sowi Butik”** i 50 piórek.
 
 Wypluffki to udawana waluta z Sowiego Butiku (Analiza 7b) — nikt nic nie płaci. Sklep z Wypluffkami jest
 w Sowiej Dziupli (punkt 6 wyżej). Saldo gracza zmienia admin w osobnym panelu: **https://cutelittlegoat.github.io/SowieGry/Admin/**
-(hasło admina „KoziAdmin”). Instrukcja panelu: [`Admin/docs/README.md`](../Admin/docs/README.md). Panel działa po
-opublikowaniu reguł Firestore z Analizy 7b (Załącznik B).
+(hasło admina „KoziAdmin”). Instrukcja panelu: [`Admin/docs/README.md`](../Admin/docs/README.md). Panel działa, gdy
+w Firestore są opublikowane reguły z pliku `firestore.rules`.
 
 W tym samym panelu jest **kopia zapasowa**: „Pobierz kopię zapasową” zapisuje wszystkie dane SowieGry (profil, gry
 z historią wyników i Wypluffki) w jednym pliku, a „Przywróć z pliku” wgrywa taką kopię z powrotem — najpierw pokazuje,
@@ -111,7 +111,7 @@ danymi.
 
 Pod adresem **`demo.html`** (np. https://cutelittlegoat.github.io/SowieGry/demo.html) jest pokazowa wersja gier — do pokazania znajomym albo na spotkaniu:
 
-- bez hasła i bez logowania; własne, proste menu z pięcioma grami, przyciskami **Graj** i **Jak grać?** oraz muzyką (przycisk z głośnikiem w rogu wycisza muzykę menu — przekreślony głośnik znaczy, że muzyka jest wyłączona);
+- bez hasła i bez logowania; własne, proste menu z sześcioma grami (wszystkie poza Sowią Farmą), przyciskami **Graj** i **Jak grać?** oraz muzyką (przycisk z głośnikiem w rogu wycisza muzykę menu — przekreślony głośnik znaczy, że muzyka jest wyłączona);
 - **nic się nie zapisuje** — ani w chmurze, ani w telefonie; wyniki widać tylko na ekranie i znikają po wyjściu z gry;
 - bez Galerii, Sowiej Akademii, Sowiego Butiku i rekordów; w grach nie ma wyboru poziomu trudności (zawsze Arcade), trybu i wyzwania dnia;
 - każda gra zaczyna się od samouczka; przycisk **Menu** w grze wraca do menu demo.
@@ -162,7 +162,7 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
 - `Sowa w Chmurach` (folder `SowaWChmurach/`, dawna SowaJumper; instrukcja: `SowaWChmurach/docs/README.md`) — wspinaczka od ogródka aż do kosmosu. Sowa sama odbija się od gałązek, a Ty przeciągasz palcem w bok (w dowolnym miejscu ekranu); upadek kończy się ratunkiem kózki zamiast utraty gry. Pracu Pracu (dymki, maile, telefon) da się zdeptać z góry, a Amic (sterowiec, kanistry, tablica cen) trzeba ominąć. Skaczące kózki dają moce (Sprężynka, Rakietka, Tarcza, Magnes, Podwajaczka), tęczowy liść — Gorączkę Monster, a serduszka — dodatkowe życie. Rekordy z SowaJumper zostały.
 - `Sowie Tory` (folder `SowieTory/`, dawna Sowa3; instrukcja: `SowieTory/docs/README.md`) — sowa biegnie po trzech torach w głąb ekranu przez cztery plansze (Biedronka, festiwal roślin, blokowisko PRL, stacja Amic), na mecie każdej wskakuje do basenu i zmienia się w humbaka. Pierwszy bieg prowadzi przez krótki samouczek (4 kroki: zmiana toru, skok, ślizg, kózka — gra czeka na Twój ruch), każda plansza ma własną muzykę, a po ukończeniu kampanii odblokowuje się tryb Nieskończony. Rekordy z Sowa3 zostały.
 - `Sowie Ogrody` (nowa odsłona; instrukcja: `SowieOgrody/docs/README.md`) — gra idle: ogród przechodzi 32 rozdziały z celami (Parapet → Balkon → … → Księżycowy ogród, potem krainy fantazji od Ogrodu czarownicy po Drzewo świata, a na końcu dalekie krainy: Podwodny ogród, Cukierkowa kraina, Kozia hala, Dolina dinozaurów, Kosmiczny ogród i inne aż po Sowi gaj), każda z 63 roślin wygląda inaczej, przeszkadza w nim telefon Pracu Pracu i ciężarówka Amic, a pomaga złota kózka i Zatoka Humbaka; kontrakty dnia dają XP i piórka Akademii. Postęp z dawnej gry i z wersji próbnej przenosi się bez strat.
-- `Łącz i Hoduj` (folder `LaczIHoduj/`, dawna Sowia Szklarnia; instrukcja: `LaczIHoduj/docs/README.md`) — spokojna gra logiczna: przeciągasz roślinę na taką samą, a one łączą się w roślinę następnego poziomu (np. Nasionko → Kiełek → Sadzonka → Monstera → Złota Monstera). Są cztery rośliny i hybrydy, trzy sowie sąsiadki składają zamówienia za liście i gwiazdki odnowy, którymi odnawiasz 10 pomieszczeń szklarni. Przeszkadzają Pracu Pracu (telefon i karteczki) i Amic (skrzynie i kanister), pomagają kózki, a co 5 zamówień zaprasza Basen Humbaka. Postęp z dawnej Sowiej Szklarni daje pakiet startowy.
+- `Łącz i Hoduj` (folder `LaczIHoduj/`, dawna Sowia Szklarnia; instrukcja: `LaczIHoduj/docs/README.md`) — spokojna gra logiczna: przeciągasz roślinę na taką samą, a one łączą się w roślinę następnego poziomu (np. Nasionko → Kiełek → Sadzonka → Monstera → Złota Monstera). Jest dziewięć roślin i siedem hybryd, trzy sowie sąsiadki składają zamówienia za liście i gwiazdki odnowy, którymi odnawiasz 16 pomieszczeń szklarni. Przeszkadzają Pracu Pracu (telefon i karteczki) i Amic (skrzynie i kanister), pomagają kózki, a co 5 zamówień zaprasza Basen Humbaka. Postęp z dawnej Sowiej Szklarni daje pakiet startowy.
 - `Sowie Trójki` (folder `SowieTrojki/`, w menu od 23 listopada 2026 — karta „Las”; instrukcja: `SowieTrojki/docs/README.md`) — spokojna gra logiczna: zamieniasz sąsiednie kafelki (Liście Monstery, złote liście, humbaki, kózki, truskawki i mrugające Sowie storczyki — każdy z innym kształtem tła), żeby ułożyć trzy takie same. Są moce (Pióro, Pisklę, Bąbel, Tęczowy liść), przeszkody Pracu Pracu i Amic, jajka do gniazd i — od 1 grudnia 2026 — **90 poziomów w sześciu rozdziałach** (nowe: Sowi Las z Dymkiem Pracu, Kozie Góry, Nocne Niebo; każdy da się przejść na trzy gwiazdki bez dodatkowych ruchów) oraz **tryb bez końca** (karta „∞ Bez końca” na mapie, po poziomie 15: losowe etapy, ruchy przechodzą dalej, liczy się rekord punktów). Tylko w trybie bez końca można wziąć ruchy z zapasu kupionego za Wypluffki (Sowi Butik → Gry → Sowie Trójki: „Garść ruchów” i „Worek ruchów” — można kupować wiele razy) albo kupić 5 ruchów w oknie końca ruchów. Sówka siedzi na gałęzi obok planszy i cieszy się z każdego combo (aż do salta i lotu nad planszą), a pełna „Radość Sówki” daje Sowią pomoc. Bez żyć — przegrany poziom grasz od razu jeszcze raz. Na początku otwarty jest poziom 1, każda wygrana otwiera następny. Postęp (otwarte poziomy, gwiazdki, obejrzane karty „Nowość”) **zapisuje się w chmurze**, a gdy grasz na dwóch telefonach, zapisy się łączą — zostaje więcej gwiazdek i dalszy poziom. Trójki mają też zadania dnia i osiągnięcia w Sowiej Akademii oraz trzy zdjęcia w Galerii.
 
 - `Sowia Farma` (folder `SowiaFarma/`, od 1 grudnia 2026 w SowieGry — karta „Farma” w Sowiej Dziupli i w menu; bez
@@ -171,13 +171,13 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
   Sowiogród i rozbudowuje farmę. Nie ma zegara ani zmęczenia — dzień kończy sen, rośliny rosną nocą, niepodlana roślina
   nie usycha. Pogoda (deszcz podlewa pole), pory roku, gołębie i dziki do przepędzenia „Hu-hu!”. Farma ma
   docelowe grafiki (zaakceptowane 30 listopada 2026), Sówka ląduje tylko na grządkach, trawie i ścieżkach (przy
-  przeciąganiu palcem okrąża dom i szklarnię), a w Sowim Butiku będą nasiona rośliny premium — Kalafiora, który rośnie
+  przeciąganiu palcem okrąża dom i szklarnię), a w Sowim Butiku są nasiona rośliny premium — Kalafiora, który rośnie
   o każdej porze roku. Dom i szklarnia mają wnętrza (drzwi prowadzą do środka: doniczki na parapetach,
   łóżko, skrzynia, telewizor; stoły uprawne w szklarni), miasteczko to ulica ze sklepami, mieszkańcami, tablicą
   ogłoszeń i portem z targiem, plecak ma rzeczy w grupach z rysunkami i ostrzega, gdy jest pełny, gołębie gruchają, dziki chrapią, a
   pogodę widać na ekranie (motyle, deszcz, mgła, liście na wietrze…); są pory roku, festyny w Sowiogrodzie, zadania od
-  Wujka Romana, ozdoby farmy i własne melodie. Farma ma Rekordy, zadania dnia i dziewięć osiągnięć w Sowiej Akademii (od 6 grudnia 2026 także
-  z kopalni, od 8 grudnia — za przyjaźnie), 13 zdjęć w Galerii i 5 roślinek na półkę w Dziupli. **Zapis** (od 2 grudnia 2026): farma zapisuje się w chmurze
+  Wujka Romana, ozdoby farmy i własne melodie. Farma ma Rekordy, zadania dnia i 22 osiągnięcia w Sowiej Akademii (także
+  za kopalnię, przyjaźnie, Zielnik, Kuchnię, Zagrodę, Pralnię i Las), 13 zdjęć w Galerii i 5 roślinek na półkę w Dziupli. **Zapis** (od 2 grudnia 2026): farma zapisuje się w chmurze
   po każdym śnie, przy wyjściu i co ok. 30 s, a gdy na drugim telefonie jest dalej, gra zapyta, czy ją wczytać.
   W Sowim Butiku (zakładka „Gry”) są narzędzia Farmy, nasiona Kalafiora i Wypluffkowy nawóz — kupione same trafiają
   do Farmy przy wejściu do gry. Od 2 grudnia 2026 pora roku trwa 28 dni (dzień i zmianę pory roku pokazuje
@@ -230,7 +230,7 @@ etapie wzrostu, ikony przedmiotów, budynki, mieszkańców i wyprawy Sowiej Farm
   migoczące, z nasionkami-sówkami, kozie, sowie i humbacze (opis: `SowiaFarma/docs/README.md`, rozdziały „Uprawy”
   i „Większe pole i szklarnia”); w Sowiej Akademii są za to osiągnięcia „Zielnik”, „Pełny zielnik” i „Wielki
   zielnik”, a w „Jak grać?” karta „Większa farma i rośliny niezwykłe”. Od 14 grudnia 2026 w domu na farmie jest
-  **Kuchnia** (trzecia rozbudowa domu w Stolarni): z plonów gotujesz dania, które sprzedasz Heniowi, dasz w prezencie,
+  **Kuchnia** (druga rozbudowa domu w Stolarni): z plonów gotujesz dania, które sprzedasz Heniowi, dasz w prezencie,
   oddasz w zamówieniu z tablicy albo zabierzesz na wyprawę w „Koszyku na drogę” (opis: `SowiaFarma/docs/README.md`,
   rozdział „Kuchnia”). W Sowiej Akademii jest zadanie dnia „Ugotuj 3 dania w Sowiej Farmie” i osiągnięcia „Kucharka”
   (10 różnych dań) i „Szefowa kuchni” (25) z rysowanymi ikonkami, w Rekordach Farmy — ugotowane i różne dania, a w „Jak
@@ -311,7 +311,7 @@ W menu głównym ustawienia są w zakładce **Sowa** (przycisk z kołem zębatym
 
 Ustawienia zapisują się w profilu, więc obowiązują na każdym urządzeniu — oprócz **Płynności**, która zostaje na tym telefonie (słabszy telefon może mieć oszczędzanie baterii, a komputer — zawsze ostry obraz).
 
-W Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach ustawienia są też w **menu pauzy** (przycisk pauzy w lewym górnym rogu → **Ustawienia**):
+W Sowiej Ucieczce, Sowich Torach, Sowie w Chmurach, Sowich Trójkach i Sowiej Farmie ustawienia są też w **menu pauzy** (przycisk pauzy w lewym górnym rogu → **Ustawienia**):
 
 - suwaki **Głośność ogólna**, **Muzyka** i **Efekty dźwiękowe**,
 - **Efekty (wstrząsy, cząsteczki)**, **Wibracje** i **Tryb Przytulny** (wolniej, bez końca gry),
@@ -338,7 +338,7 @@ Grafiki postaci to pliki SVG w `assets/svg/` — można je poprawiać w dowolnym
 
 Gdy przeglądarka Chromium jest w innym miejscu niż ta pobrana przez Playwrighta, wskaż ją zmienną `SOWIE_CHROMIUM=/ścieżka/do/chrome` (tylko na komputerze).
 
-**Pomiar płynności** (ręcznie, nie w automatycznych testach): uruchom `npm run serve`, a w drugim oknie `node scripts/perf-bench.cjs` — skrypt otwiera gry w Chromium jak na telefonie Redmi Note 10 Pro (393 × 873, procesor spowolniony 4 razy) i wypisuje tabelę: klatki na sekundę, najdłuższe przerwy, zajętość procesora, ostrość i poziom automatu. Opcje: `--cpu 1,4,6`, `--gry ogrody,lacz,tory,ucieczka,chmury,menu`, `--tryb auto|sharp|saver`, `--sekundy 6`. Skrypt używa trybu pamięci — nigdy nie łączy się z prawdziwą bazą.
+**Pomiar płynności** (ręcznie, nie w automatycznych testach): uruchom `npm run serve`, a w drugim oknie `node scripts/perf-bench.cjs` — skrypt otwiera gry w Chromium jak na telefonie Redmi Note 10 Pro (393 × 873, procesor spowolniony 4 razy) i wypisuje tabelę: klatki na sekundę, najdłuższe przerwy, zajętość procesora, ostrość i poziom automatu. Opcje: `--cpu 1,4,6`, `--gry ogrody,lacz,tory,ucieczka,chmury,trojki,farma,menu`, `--tryb auto|sharp|saver`, `--sekundy 6`. Skrypt używa trybu pamięci — nigdy nie łączy się z prawdziwą bazą.
 
 **Uruchomienie lokalne (`npm run serve`, adres `localhost` / `127.0.0.1`) domyślnie działa w trybie pamięci** — nic nie trafia do prawdziwej bazy, a postęp znika po odświeżeniu. Tryby można wybrać parametrem adresu:
 

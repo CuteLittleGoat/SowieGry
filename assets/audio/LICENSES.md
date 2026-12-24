@@ -2,8 +2,8 @@
 
 Wszystkie pliki w `assets/audio/sfx/` i `assets/audio/music/` zostały **wygenerowane kodem** skryptu
 `scripts/make-audio.mjs` (syntezator zapisany w tym repozytorium, stałe ziarno losowania — wynik jest powtarzalny).
-Nie zawierają cudzych nagrań, próbek ani fragmentów utworów. Melodie „Motyw menu”, „Pieśń humbaka”, motyw
-Sowiej Ucieczki i cztery motywy plansz Sowich Torów to własne kompozycje zapisane w tym samym skrypcie.
+Nie zawierają cudzych nagrań, próbek ani fragmentów utworów. Wszystkie 18 melodii z `music/` (tabela niżej)
+to własne kompozycje zapisane w tym samym skrypcie.
 
 - Licencja plików dźwiękowych: **CC0 1.0** (domena publiczna) — jak paczki CC0 wymienione w Analizie 2 (rozdz. 2.4);
   właściciel projektu może ją zmienić.

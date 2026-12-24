@@ -15,7 +15,7 @@ SowiaUcieczka/
   physics.js      ruch sowy (czysta logika)
   camera.js       kamera i czas reakcji (czysta logika + kamera biegu)
   obstacles.js    przeszkody Pracu / Amic i ich pola kolizji
-  patterns.js     37 wzorów trasy i generator
+  patterns.js     38 wzorów trasy (`PATTERNS`) i generator
   tasks.js        zadania biegu i Sowi mnożnik (czysta logika)
   tutorial.js     samouczek pierwszego uruchomienia (czysta logika)
   game.js         logika biegu (świat, zdarzenia, trafienia, Chmura Pracu, combo, kózki, rejs, biomy) — bez DOM
@@ -43,7 +43,7 @@ Jednostki: świat w **jednostkach logicznych** (1 j. = 1 m dystansu), czas w sek
 
 - `.ucieczka-stage` — tło `--niebo-gora`, czcionka Fredoka; płótno absolutnie na całą planszę.
 - `.ucieczka-title` — nakładka (`z-index` 40) z kartą przy dolnej krawędzi (zasięg kciuka), marginesy = bezpieczne obszary, gradient przyciemnienia od 30% wysokości w dół; `[hidden]` chowa.
-- `.ucieczka-title-card` — szerokość `min(100%, 440px)`, zaokrąglenie 24 px, tło `rgba(255,246,227,.96)`, cień, przewijanie przy braku miejsca; tytuł 34 px biały z konturem 7 px `--kontur`; poziomy w siatce 3 kolumn (chipy min. 48 px); rekord pogrubiony, cyfry stałej szerokości; dopiski 14 px; przyciski w siatce 2 kolumn (odstęp 8 px, odnośniki bez podkreślenia).
+- `.ucieczka-title-card` — szerokość `min(100%, 440px)`, zaokrąglenie 24 px, tło `rgba(255,246,227,.96)`, cień, przewijanie przy braku miejsca; tytuł 34 px biały z konturem 7 px `--kontur`; poziomy w siatce 3 kolumn (chipy min. 48 px); rekord pogrubiony, cyfry stałej szerokości; dopiski 14 px; `.ucieczka-title-actions` — zawijany rząd na środku (`display: flex; flex-wrap: wrap; justify-content: center`), odstęp 6 px, przyciski `flex: 1 1 auto` (min. 48 px wysokości, odstęp wewnętrzny 6 × 10 px, 15 px), odnośniki bez podkreślenia.
 - `.ucieczka-title-daily` — ramka 2 px `--zloto`, zaokrąglenie 14 px, tło `rgba(244,197,66,.14)`, padding `8px 12px`, 14 px.
 - `.ucieczka-multiplier` — plakietka Sowiego mnożnika: `inline-block`, margines z lewej 4 px, padding `0 8px`, pigułka, tło `--zloto`, tekst `--kontur`, pogrubiony, cyfry stałej szerokości.
 - `.ucieczka-tutorial` — podpowiedź samouczka: `position: absolute`, `top: max(120px, 24%)`, wyśrodkowana (`left: 50%`, `translateX(-50%)`), `z-index` 32, siatka wyśrodkowana z odstępem 8 px, szerokość `min(100% − 32px, 360px)`, padding `14px 16px`, zaokrąglenie 20 px, tło `rgba(255,246,227,.95)`, cień `0 10px 28px rgba(59,47,74,.22)`, tekst wyśrodkowany, `pointer-events: none` (dotyk trafia w planszę); `[hidden]` chowa; `p` — 18 px pogrubiony, interlinia 1,25; `.ucieczka-tutorial-step` — 13 px, przezroczystość 0,75. Animacja gestu to `.sowie-gesture-demo[data-gesture]` z `shared/ui/ui.css` (jak w instrukcjach).
@@ -123,7 +123,7 @@ Jednostki: świat w **jednostkach logicznych** (1 j. = 1 m dystansu), czas w sek
 
 Język wzorów: `ob(rodzaj, x, { level, vx })`, `leaf(x, wysokość, rodzaj, level)`, `arc(x0, x1, szczyt, liczba, rodzaj)` (łuk liści od 0,7 j. do szczytu; środkowy liść może być złoty/tęczowy), `row`, `zigzag`, `platform(x, szerokość, poziom)`, `hole(x, szerokość)`, `wall(x)` (dwie części karteczek), `swarm(x, wysokości, { dx = 0,9, vx = −2 })` (rój maili), `pattern(id, próg, długość, tagi, elementy)`.
 
-37 wzorów (tagi: `pracu`, `amic`, `slide`, `platform`, `hole`, `mover`, `hard`, `breather`):
+38 wzorów (`PATTERNS`; tagi: `pracu`, `amic`, `slide`, `platform`, `hole`, `mover`, `hard`, `breather`):
 
 - **Próg 0** (rozgrzewka): `r0-telefon`, `r0-teczka`, `r0-dystrybutor`, `r0-barierka`, `r0-dymek`, `r0-znak`, `r0-platforma`, `r0-dziura`, oddechy `r0-oddech`, `r0-oddech-zloty`.
 - **Próg 1**: `r1-dwa-telefony`, `r1-dymek-telefon`, `r1-cysterna`, `r1-wozek`, `r1-maile-nisko`, `r1-karteczki`, `r1-schody`, `r1-most` (dziura 4,5 j. z platformą), `r1-znak-dystrybutor`, `r1-budzik-teczka`, oddech `r1-oddech-luk`.

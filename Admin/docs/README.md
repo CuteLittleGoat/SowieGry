@@ -13,7 +13,7 @@ hu-hu na kozę, robi zrzut ekranu z kodem i wysyła go Tobie, a Ty doładowujesz
 Panelu nie ma w menu gier i nie zapisuje się w pamięci aplikacji — zawsze jest pobierany świeży.
 
 **Pierwszy raz:** jeśli zobaczysz „Wczytuję portfel…” i podpowiedź o regułach, najpierw opublikuj reguły Firestore
-z Analizy 7b (Załącznik B) — konsola Firebase → projekt `sowiegry-1e1f9` → Firestore Database → Reguły → wklej
+z pliku `firestore.rules` (główny folder repozytorium) — konsola Firebase → projekt `sowiegry-1e1f9` → Firestore Database → Reguły → wklej
 całość → Opublikuj. Potem odśwież panel.
 
 ## Pierwsze wejście — założenie portfela

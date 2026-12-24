@@ -37,10 +37,10 @@ i **ruchy za Wypluffki** do trybu bez końca (opis niżej: „Tryb bez końca”
 - **Sowia Akademia** — zadania dnia: „Wygraj 2 poziomy w Sowich Trójkach”, „Zrób combo ×4 w Sowich Trójkach”,
   „Sprowadź jajko do gniazda w Sowich Trójkach”; osiągnięcia: **Trójkowa sówka** (3 gwiazdki na 15 poziomach)
   i **Sowie gniazdo** (10 wyklutych piskląt). Wejście do gry liczy się też do osiągnięcia **Pierwsze kroki**
-  (zagraj w każdą z sześciu gier).
+  (zagraj w każdą z siedmiu gier).
 - **Galeria** — trzy zdjęcia za Trójki: **Pisklę puszczyka** (wykluj 10 piskląt), **Fioletowy storczyk** (zbierz
   60 gwiazdek) i **Kozioł z profilu** (ukończ poziom 45 — trzy pierwsze rozdziały; kto ma to zdjęcie, ma je dalej).
-  Do zdjęcia „Odwiedź każdą z sześciu gier” liczy się też wejście do Trójek.
+  Do zdjęcia „Odwiedź każdą z siedmiu gier” liczy się też wejście do Trójek.
 - **Powtórz samouczki we wszystkich grach** (zakładka **Sowa**) pokaże znowu karty „Nowość” także w Trójkach.
 
 ## Mapa poziomów

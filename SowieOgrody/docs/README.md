@@ -127,6 +127,13 @@ i **14** (do Księżycowego ogrodu włącznie) dostajesz nowe zdjęcia nr 34, 35
 komunikat „Nowa fotografia w Galerii Sów!”. Kto ma już zdjęcie nr 36, zachowuje je — nowe rozdziały nic tu nie
 zmieniają.
 
+Pozostałe zdjęcia za Ogrody:
+
+- nr 6 — 20 kupionych roślin lub ulepszeń, nr 17 — 75 liści zebranych ręcznie, nr 18 — 18 roślin w ogrodzie,
+  nr 19 — 8 podlań, nr 20 — 5000 liści łącznie, nr 29 — pierwsze przesadzanie (i combo 12 w Sowich Torach);
+- nr 43 — **11** ukończonych rozdziałów (do Ogrodu zimowego włącznie), nr 52 — **18** (do Smoczej doliny), nr 54 —
+  **20** (do Łąki wróżek), nr 55 — **22** (do Drzewa świata) i do tego 16 pomieszczeń w Łącz i Hoduj.
+
 ## Zapis
 
 Gra zapisuje postęp automatycznie w chmurze (Firestore) — ten sam ogród na telefonie i komputerze. Przy pierwszym

@@ -73,7 +73,7 @@ shared/meta/guides-data.js    instrukcja „Jak grać?” (7 kart; do M5 plik So
 shared/meta/academy.js        metryki trojki*, 3 zadania dnia, 2 osiągnięcia, Trójki w „Pierwszych krokach”
 shared/menu/games.js          karta w menu (opis, rekord „Poziom N · ⭐ M”, ruchoma scena)
 shared/menu/owl-tab.js        „Rekordy” (IDLE_SUMMARY.trojki) i „Powtórz samouczki” (TUTORIAL_GAMES)
-shared/owl-gallery.js         zdjęcia 56–58 za Trójki; zdjęcie 26 — wizyty we wszystkich sześciu grach
+shared/owl-gallery.js         zdjęcia 56–58 za Trójki; zdjęcie 26 — wizyty we wszystkich siedmiu grach
 firestore.rules               "trojki" na liście dozwolonych dokumentów gier
 
 Poza folderem gry (drugi etap, 2026-12-01 — reguły Firestore bez zmian):

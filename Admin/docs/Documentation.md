@@ -57,7 +57,7 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
 
 ## `admin.js`
 
-- Importuje `PACKAGES`, `itemById`, `packageById`, `vipLevel` z `../shared/meta/wypluffki.js`, (od W10) `levelInfo`
+- Importuje `PACKAGES`, `itemById`, `packageById`, `stockLabel`, `vipLevel` z `../shared/meta/wypluffki.js`, (od W10) `levelInfo`
   z `../shared/meta/academy.js` (poziom Akademii w opisie kopii) i (od 6.12 I5) `WYPLUFFKA_SVG`
   z `../shared/dziupla/art.js` (puchata Wypluffka) oraz `worldIcon` z `../shared/ui/world-icons.js`; korzysta
   z `window.SowieCloud` i `SowieCloud.bank`. Bez SowieCloud — napis „Brak SowieCloud — panel nie może działać.”
