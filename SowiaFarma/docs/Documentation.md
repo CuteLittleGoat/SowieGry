@@ -149,7 +149,7 @@ SowiaFarma/
   render/ground.js      podłoże, płoty, grządki, dom, szklarnia, obiekty, urządzenia, znaczki (grafiki F3)
   render/crops.js       rysunki roślin z pamięci (pole i ogród — grafiki F3; reszta — Sowie Ogrody i rodziny Farmy)
   render/art/kit.js     zestaw do rysowania (kontur, liście, łodygi, połysk, oczka, odcienie, ziarno kafelka)
-  render/art/plants.js  33 rośliny pola i ogrodu (etapy 0–4, z roślinami premium) i obrazki plonów
+  render/art/plants.js  83 rośliny z własnym rysunkiem (etapy 0–4) i obrazki plonów
   render/creatures.js   gołębie i dziki z warchlakami (grafiki F7)
   render/weather.js     pogoda (wszystkie rodzaje, F7) i pora dnia na ekranie
   render/interior.js    wnętrza: ściany, okna z pogodą, parapety, półki, podłogi, meble, miejsca na rośliny
@@ -251,7 +251,8 @@ Elementy (`<main class="farma" data-farma>`):
 - Kalendarz: `SEASONS = ["wiosna","lato","jesien","zima"]` (`SEASON_NAMES` z wielkiej litery), `SEASON_DAYS = 28`,
   `YEAR_DAYS = 112` (do 2026-12-02 — 14 i 56). `seasonOf(day)` = `SEASONS[floor((day−1)/28) mod 4]`; `calendarOf(day)` → `{ season, seasonDay
 (1–28), year (1, 2, …) }`. Festyn: `FESTIVAL_DAY = 10` (dzień pory roku), nazwy `FESTIVALS` (Święto Kwiatów, Festyn
-  Humbaka, Festyn Dyni, Zimowy Jarmark) — sam festyn w F8, dziś tylko ładna pogoda.
+  Humbaka, Festyn Dyni, Zimowy Jarmark) — w dzień festynu zawsze słońce, sam festyn (stragan, prośba
+  gospodarza, nagroda) od F8: rozdz. 8e.
 - `AREAS` — miejsca uprawy (`AREA_IDS` — ich identyfikatory w tej kolejności):
 
 | Id           | kind  | accepts (pole `place` rośliny) | seasonal | rain | sprinklers | pests        | hoe | waterDays | inne         |
@@ -262,6 +263,7 @@ Elementy (`<main class="farma" data-farma>`):
 | `palmiarnia` | slots | palma                          | —        | —    | —          | —            | —   | 1         |              |
 | `staw`       | slots | staw                           | —        | —    | —          | —            | —   | 1         | `alwaysWet`  |
 | `dom`        | slots | dom                            | —        | —    | —          | —            | —   | 3         |              |
+| `zagroda` | grid | zagroda | — | ✔ | — | — | — | 1 | `pen: true` (Z1, rozdz. 9zx) |
 
 - `STAGES = 5` (etapy 0–4). `QUALITY`: `names`, `multiplier = [1, 1, 1.25, 1.5]` (indeks = jakość 1–3), `perfect =
 {silver 0.15, gold 0.03}` (tylko bez nocy suszy), `bees = {silver 0.05, gold 0.02}` (trzmiele w szklarni).
@@ -440,7 +442,7 @@ Cena nasion w nawiasie w tabeli jest umowna (do opłacalności i opisów) — w 
 | `koziaKapusta`       | Kozia kapusta       | pole      | J    |   8 |       — |    (50) |  235 |    1 | warzywo, zimuje         | niespodzianka     | rodzina `glowka` 🦉         |       23.1 |
 
 **Nowe rośliny z Analizy 12, etap R3 (2026-12-13)** — prośba właściciela, dosłownie: „Użytkownik chce też więcej
-rodzajów roślin do upraw”; „Zrób dużą paczkę (25+ w kilku etapach. Atlas na końcu)”. Ostatnie 11 wierszy tabeli
+rodzajów roślin do upraw”; „Zrób dużą paczkę (25+ w kilku etapach. Atlas na końcu)”. 11 wierszy tabeli
 (indeksy 57–67, dopisane za roślinami od przyjaciół — identyfikatory są na zawsze): 8 warzyw pola (wiosna: Szpinak,
 Cebula, Rabarbar, Szparagi; zima: Roszponka, Rzodkiew zimowa, Brukselka; jesień i zima: Por) i 3 kwiaty ogrodu
 (Krokus, Hiacynt, Przebiśnieg). Ceny według progów z Analizy 12, rozdz. 4: rośliny na start 8–14 Dziupaków na dzień
@@ -472,7 +474,8 @@ Od P4b-2c (rozdz. 9za): warunek odblokowania `{ friend: "<id>" }` (roślina od p
 ### 5.2. Przedmioty (`data/items.js`)
 
 - Klucze w plecaku: `nasiona:<roślina>`, `sadzonka:<roślina>`, `plon:<roślina>[:2|:3]`, `nawoz:<id>`, `zraszacz:1–4`,
-  `strach:1–4`, `piorko`, `trufla`. `itemInfo(key)` → `{ key, kind, id, quality, name, plant?, level? }` (nazwa:
+  `strach:1–4`, `piorko`, `trufla`, `miod`, `welna`, `nici`; z dalszych etapów także `danie:<id>`, rzeczy do kuchni,
+  okrycia na mróz i łupy z wypraw (niżej i rozdz. 9zs, 9zzq). `itemInfo(key)` → `{ key, kind, id, quality, name, plant?, level? }` (nazwa:
   „Nasiona: Rzodkiewka”, „Sadzonka: Pilea”, „Marchew ★★”, „Kwiat: Storczyk”). `isCrop(key)` — tylko `plon:`.
 - Narzędzia `TOOLS` (konewka, motyka, sierp, worek, huhu) z nazwami poziomów 0–4 (np. „Konewka”, „Miedziana konewka”, …,
   „Tęczowa konewka”; „Hu-hu!”, „Głośne hu-hu”, „Gromkie hu-hu”, „Wielkie hu-hu”, „Tęczowe hu-hu”), `TOOL_IDS`,
@@ -494,16 +497,24 @@ Od P4b-2c (rozdz. 9za): warunek odblokowania `{ friend: "<id>" }` (roślina od p
   Puchacz-strażnik (r6, 5000).
 - `FERTILIZERS`: kompost (`boost 1`, bez ceny — z kompostownika), ziemia (`retain 2`, 30), jakosc (+0.25 / +0.05, 40),
   zloty (+0.35 / +0.15, 90, od Rangi 2), wypluffkowy (jak złoty, bez ceny — za Wypluffki), teczowy (`boost 2`, z listów).
-- `SPECIALS`: piorko (sprzedaż 5), trufla (250), miod (40 — od P5b-1, z kramu Bazylego). `DECOR` (Przytulne Gniazdko): `spanie:lozko|galaz|hamak|gniazdo|chmurka`
+- `SPECIALS`: piorko (sprzedaż 5), trufla (250), miod (40 — od P5b-1, z kramu Bazylego), welna (35 — od Z1, z Zagrody, rozdz. 9zx),
+  nici (5 — od PR5, do cerowania w Pralni, rozdz. 9zzf). `DECOR` — 78 ozdób; na start w Przytulnym Gniazdku: `spanie:lozko|galaz|hamak|gniazdo|chmurka`
   (0 / 300 / 900 / 1500 / 3000), `tapeta:kwiatki|paski|gwiazdki`, `dywan:marchewki|okragly`, `lampa:dynia` — każdy
-  z `slot`, `price`, `cozy` (punkty Przytulności); `DECOR_SLOTS = ["spanie","tapeta","dywan","lampa"]`.
+  z `slot`, `price`, `cozy` (punkty Przytulności). `DECOR_SLOTS` — 37 miejsc na ozdoby, w tej kolejności:
+  `spanie`, `tapeta`, `dywan`, `lampa`, `dach`, `sciezka`, `latarenki`, `wiatraczki`, `budka` (F8, rozdz. 8e), `plot`,
+  `skrzynka`, `lawka`, `karmnik`, `plac`, `hustawka`, `girlanda`, `rabatka`, `wycieraczka`, `choragiewki`, `konewka`,
+  `wiatrowskaz`, `sloiki`, `globus`, `wozek-kreta`, `ul`, `balon`, `pozytywka`, `gniazdo`, `rama`, `lampki`, `podloga`,
+  `tabliczka`, `zegar`, `donice`, `choragiewki-miasto`, `lawka-port`, `latarnie`. Skąd ozdoba — pole `source`: bez niego
+  Gniazdko (42), `walka` (9), `wypluffki` (8), `przyjazn` (7), `wedrowiec` (11), `las` (1).
 - `qualityMultiplier(q)`.
 - **Łupy z kopalni** (etap K1, rozdz. 9c): `MINE_ITEMS` — `ruda:miedz` „Ruda miedzi”, `ruda:srebro` „Ruda srebra”,
   `ruda:zloto` „Ruda złota”, `ruda:teczowa` „Tęczowa ruda” (nie na sprzedaż — Kuźnia), `krysztal:rozowy` „Różowy
   kryształ” (5), `krysztal:blekitny` „Błękitny kryształ” (7), `krysztal:kozi` „Kozi kryształ” (11),
   `krysztal:ksiezycowy` „Księżycowy kryształ” (18), `grzyb:kurka-lampka` „Kurka-lampka” (5), `grzyb:boczniak-swietlik`
   „Boczniak-świetlik” (7), `grzyb:podgrzybek` „Podgrzybek” (4) — ceny w Kwiaciarni (`place: "kwiaciarnia"`), `pylek:zloty`
-  „Złoty pyłek” (nie na sprzedaż). `MINE_KINDS = ["ruda","krysztal","grzyb","pylek"]`, `isMineItem(key)`. `itemInfo`
+  „Złoty pyłek” (nie na sprzedaż). Dziś `MINE_ITEMS` ma 34 rzeczy: doszły łupy Ciemnego Lasu (rozdz. 9f), Górskiej
+  Groty (9l), Lochów (9m) i runo z Lasu za farmą (9zzk). `MINE_KINDS = ["ruda","krysztal","grzyb","pylek","las",
+"ziele","zamek"]`, `isMineItem(key)`. `itemInfo`
   zwraca dla nich `{ …, name, mine: true }`, a dla `skamienialosc:<id>` — nazwę z `FOSSILS` (skamieniałości nie trafiają
   do plecaka — gablota).
 
@@ -526,9 +537,10 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 | `kompostownik` | warsztat  | flag      | —             | 1: 600                                                                                                                                                    |
 | `beczka`       | warsztat  | flag      | —             | 1: 300                                                                                                                                                    |
 | `kroplowka`    | warsztat  | flag      | szklarnia ≥ 1 | 1: 3000                                                                                                                                                   |
-| `pole`         | stolarnia | expansion | —             | 1: 800; 2: 2000 + 10 dow. warzyw; 3: 4500 + 20 dow. warzyw; 4: 9000 + 30 dow. warzyw; 5: 16000 + 40 dow. warzyw                                           |
+| `piekarnik` | warsztat | flag | dom ≥ 2 | 1: 3000 + 10 dow. warzyw (KU3, rozdz. 9zu) |
+| `pole`         | stolarnia | expansion | —             | 1: 800; 2: 2000 + 10 dow. warzyw; 3: 4500 + 20 dow. warzyw; 4: 9000 + 30 dow. warzyw; 5: 16000 + 40 dow. warzyw; 6: 26000 + 50; 7: 40000 + 65; 8: 60000 + 80; 9: 85000 + 100; 10: 120000 + 120 dow. warzyw (9 i 10 — po zadaniu, rozdz. 9zl)                                           |
 | `ogrod`        | stolarnia | expansion | —             | 1: 1000 + 8 dow. kwiatów; 2: 3000 + 15 dow. kwiatów                                                                                                       |
-| `szklarnia`    | stolarnia | expansion | —             | 1: 300 + 15 dow. warzyw; 2: 2500; 3: 6000 + 5 dow. roślin szklarniowych; 4: 12000 + 15 dow. roślin szklarniowych; 5: 25000 + 25 dow. roślin szklarniowych |
+| `szklarnia`    | stolarnia | expansion | —             | 1: 300 + 15 dow. warzyw; 2: 2500; 3: 6000 + 5 dow. roślin szklarniowych; 4: 12000 + 15 dow. roślin szklarniowych; 5: 25000 + 25; 6: 40000 + 35; 7: 60000 + 50; 8: 85000 + 60; 9: 120000 + 80 dow. roślin szklarniowych (8 i 9 — po zadaniu, rozdz. 9zm) |
 | `palmiarnia`   | stolarnia | flag      | szklarnia ≥ 3 | 1: 15000                                                                                                                                                  |
 | `akwarium`     | stolarnia | flag      | szklarnia ≥ 2 | 1: 8000                                                                                                                                                   |
 | `trzmiele`     | stolarnia | flag      | szklarnia ≥ 1 | 1: 5000                                                                                                                                                   |
@@ -536,11 +548,16 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 | `antena`       | stolarnia | flag      | dom ≥ 1       | 1: 2500                                                                                                                                                   |
 | `podstawki`    | stolarnia | flag      | dom ≥ 1       | 1: 1200                                                                                                                                                   |
 | `gablota`      | stolarnia | flag      | kopalnia      | 1: 1500 + 10 dow. warzyw (K6: `mine: true` — w ofercie dopiero przy otwartej kopalni)                                                                     |
+| `zagroda` | stolarnia | level | dom ≥ 2 | 1: 5000 + 20 dow. warzyw; 2: 14000 + 20 dow. kwiatów; 3: 30000 + 20 dow. roślin szklarniowych (Z1, rozdz. 9zx) |
+| `pralnia` | stolarnia | flag | list `list-pralnia` | 1: 4000 + 20 dow. kwiatów (PR3, rozdz. 9zzd) |
 | `plecak`       | gniazdko  | level     | —             | 1: 1000; 2: 3000; 3: 8000                                                                                                                                 |
 | `pasek`        | gniazdko  | flag      | —             | 1: 1500                                                                                                                                                   |
 | `skrzynia`     | gniazdko  | flag      | —             | 1: 2500                                                                                                                                                   |
 
-- Rozmiary: `POLE_SIZES` 4×4, 6×4, 6×6, 8×6, 8×8, 10×8, 10×10, 12×10, 14×10, 16×10, 18×10 (dwa ostatnie od R1 —
+- `UPGRADES` to obiekt po identyfikatorze (36 ulepszeń). Dziesięć ulepszeń wyposażenia pralni (`pralka`, `pralki`,
+  `suszarka`, `maszyna`, `trybik`, `zebatka`, `srubka` w Warsztacie; `lada`, `szyld`, `sznurek` w Stolarni — wszystkie
+  po odnowieniu pralni) opisuje rozdz. 9zzf.1.
+- Rozmiary: `ZAGRODA_SIZES` 0×0, 2×2, 4×2, 6×2 i nazwy `ZAGRODA_NAMES` (rozdz. 9zx); `POLE_SIZES` 4×4, 6×4, 6×6, 8×6, 8×8, 10×8, 10×10, 12×10, 14×10, 16×10, 18×10 (dwa ostatnie od R1 —
   za zadaniem Bartka, rozdz. 9zl); `OGROD_SIZES` 2×4, 4×4, 4×6; `SZKLARNIA_SIZES` 0×0 (ruina), 4×2, 4×4, 6×4, 6×6,
   8×6, 8×8, 10×8, 10×10, 12×10 (dwa ostatnie od R2 — za zadaniem, rozdz. 9zm).
 - `EXPANSION_QUESTS` (R1–R2) — zadania przed poziomami pola 9 i 10 (`"pole:9"`, `"pole:10"`) i szklarni 8 i 9
@@ -566,7 +583,11 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
   `pocztowka-zima` (85; 5 nasion jarmużu) — pierwszy dzień każdej pory roku (od 2026-12-02, gdy pora roku ma 28 dni;
   wcześniej 15, 29, 43); `list-bartek-pole` (R1: `day: 1`, `when: state.levels.pole >= 8` — list od Puchacza Bartka
   „Pole sięga płotu — ale znam sposób!”, rozdz. 9zl), `list-bartek-szklarnia` (R2: `when: state.levels.szklarnia >= 7`
-  — „Szklarnia pełna? Mam pomysł!”, rozdz. 9zm); `letterById`. Pole `when(state)` (opcjonalne) — list przychodzi
+  — „Szklarnia pełna? Mam pomysł!”, rozdz. 9zm); dalsze listy: `list-las` (3. dzień,
+  „Las za bramą”, rozdz. 9zzl), `list-las-zagajnik`, `list-las-zakatek`, `list-las-polanka` (leśne przepisy — po Kuchni
+  i otwarciu danej polany, rozdz. 9zzn), `list-zeszyt` (po Kuchni, rozdz. 9zt), `list-przychodnia` (od 10. dnia, według
+  Rangi, rozdz. 9zzt), `list-mroz` (jesienią, rozdz. 9zzq) i `list-pralnia` (od 40. dnia, według Rangi, rozdz. 9zzd);
+  `letterById`. Pole `when(state)` (opcjonalne) — list przychodzi
   dopiero rano, gdy warunek jest spełniony.
 
 ### 5.5. Mapa farmy (`data/maps.js`)
@@ -662,24 +683,35 @@ są w `sim/normalize.js` (bez importów): `count(value)` — liczba całkowita �
   version: 1, day: 1, seed: "f-xxxxx",              // ziarno: "f-" + 5 znaków z "abcdefghijkmnpqrstuvwxyz23456789"
   money: 50,
   weather: { today, upcoming: [3 dni], history: [≤ 14 dni] },
-  levels: { konewka, motyka, sierp, worek, huhu, plot, skrzynka, kompostownik, beczka, kroplowka, pole, ogrod,
-            szklarnia, palmiarnia, akwarium, trzmiele, dom, antena, podstawki, gablota, plecak, pasek, skrzynia },
+  levels: { konewka, motyka, sierp, worek, huhu, plot, skrzynka, kompostownik, beczka, kroplowka,
+            piekarnik, pralka, pralki, suszarka, maszyna, trybik, zebatka, srubka, pole, ogrod,
+            szklarnia, palmiarnia, akwarium, trzmiele, dom, antena, podstawki, zagroda,
+            pralnia, lada, szyld, sznurek, gablota, plecak, pasek, skrzynia },
   pending: [{ id, level }],                          // zamówione ulepszenia (gotowe rano)
-  areas: { pole: {w, h, tiles}, ogrod, szklarnia, palmiarnia: {slots}, staw: {slots}, dom: {slots} },
+  areas: { pole: {w, h, tiles}, ogrod, szklarnia, zagroda, dom: {slots}, palmiarnia: {slots}, staw: {slots} },
   can: 10,                                           // woda w konewce
   bag: {}, chest: {}, box: {},                       // plecak, skrzynia w domu, skrzynka sprzedaży
-  decor: { spanie: "spanie:lozko", tapeta: null, dywan: null, lampa: null, owned: ["spanie:lozko"] },
+  decor: { spanie: "spanie:lozko", tapeta: null, dywan: null, lampa: null, …, owned: ["spanie:lozko"] },  // każde miejsce z DECOR_SLOTS
   pests: { pigeons: [{areaId, index}], boars: null | {count}, boarIn: 9, shooed: {pigeons, boars} },
-  market: { hit }, town: { hearts, orders: [], nextOrder: 1, unlocked: [], sold: {} },
-  stats: { harvested, earned, spent, species: [], rainDays, soldTotal, ordersDone, sown, watered, cleared, sleeps },
+  market: { hit }, town: { hearts, orders: [], nextOrder: 1, unlocked: [], sold: {},
+                               festivals: {}, request: null, requestDay: 0 },
+  stats: { harvested, earned, spent, species: [], rainDays, soldTotal, ordersDone, requests, sown,
+           watered, cleared, sleeps, cooked, zagroda, petted, eggs, washed },
   compost: { scraps, batches: [dzień gotowości], ready }, forage: [{ key, count }],
-  prefs: { autoTool: true, outfit: true }, premium: { tools: { id: użycia }, off: [] },
+  prefs: { autoTool: true, outfit: true, bestFirst: true }, premium: { tools: { id: użycia }, off: [] },
   owl: { scene: "farma", x: null, y: null }, features: { combat: false, frost: true }, abilities: ["hoot"],
   frost: { warned: 0, frozen: 0 },                   // mrozy (M1, rozdz. 9zzq): dzień listu Wujka, zmarznięte rośliny
   adventure: null,                                   // kopalnia (K1): null do pierwszego użycia, potem { mine: {…} }
   fossils: [],                                       // gablota: skamieniałości z kopalni (każda raz)
   friends: {},                                       // przyjaźnie (P1): { id: { petals, talk, gift, gifts, known, got } }
-  tutorial: { letters: [], seen: [] }, report: { day, events, seen }, savedAt: 0,
+  kram: null,                             // kram wędrowca (P5b-1, rozdz. 9zc)
+  tree: { buds: [] },                     // Sowie Drzewko (rozdz. 9zh)
+  quests: { expansion: {} },              // zadania przed rozbudową (R1, rozdz. 9zl)
+  kitchen: { recipes: [], cooked: {}, notebook: false },  // kuchnia (KU1, rozdz. 9zs)
+  pralnia: { baskets, machines, … },      // Pralnia (PR1, rozdz. 9zzb.4 i dalsze)
+  przychodnia: { open, case, … },         // Przychodnia (rozdz. 9zzt.3)
+  las: { version: 1, open, glades, … },   // Las za farmą (L1, rozdz. 9zzk)
+  tutorial: { letters: [], seen: [], goals: [] }, report: { day, events, seen }, savedAt: 0,
 }
 ```
 
@@ -702,7 +734,9 @@ miejsce nazwane ma też `id` (np. `parapet-1`).
 - `summaryOf(state)` → `{ day, season, year, money, earned, harvested, sold, species, shooed, orders, rank,
 homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: karta w Dziupli, Rekordy), od K9 także
   pola kopalni (rozdz. 9r.1), od P1 — przyjaźni: `friends`, `leaves`, `petals`, `gifts` (rozdz. 9s.4), od P6 — `town`
-  i `bells` (rozdz. 9zg.1), od KU5 — kuchni: `cooked`, `dishes` (rozdz. 9zw.4).
+  i `bells` (rozdz. 9zg.1), od KU5 — kuchni: `cooked`, `dishes` (rozdz. 9zw.4), od Z4 — Zagrody: `pen`, `petted`, `eggs`,
+  `penSpecies`, od PR7 — pralni: `washed`, `washBest`, `goldBaskets` (rozdz. 9zzi), od L6 — Lasu: `foraged`, `imps`,
+  `truffles`, `album` (rozdz. 9zzo).
   `newerOf(local, remote)` → dalszy dzień, przy tym samym — późniejszy `savedAt`.
 
 ### 6.2. Plecak (`sim/bag.js`)
@@ -713,7 +747,8 @@ Stos do 99 sztuk = 1 miejsce. `slotsUsed`, `bagCapacity(state)` (`BAG_SIZES[leve
 a gdy się nie mieści — do skrzyni (ponad jej rozmiar; nic nie ginie).
 
 Grupy plecaka (F6, rozdz. 12 — zamiast osobnego „Posortuj”): `BAG_GROUPS` — `nasiona` „Nasiona i sadzonki”, `plony`
-„Plony”, `kwiaty` „Kwiaty”, `nawozy` „Nawozy”, `urzadzenia` „Urządzenia”, `kopalnia` „Z kopalni” (K1), `specjalne`
+„Plony”, `kwiaty` „Kwiaty”, `dania` „Dania” i `kuchnia` „Do kuchni” (KU1), `nawozy` „Nawozy”, `okrycia` „Na mróz”
+(M1), `urzadzenia` „Urządzenia”, `kopalnia` „Z kopalni” (K1), `specjalne`
 „Specjalne” (w tej kolejności).
 `bagGroup(key)`: nasiona i sadzonki → `nasiona`; plon rośliny z kategorią `kwiat` albo domowej (`place: "dom"`) →
 `kwiaty`, inny plon → `plony`; `nawoz:*` → `nawozy`; `zraszacz:*`, `strach:*` → `urzadzenia`; łupy z kopalni
@@ -770,13 +805,10 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
   `farma:<seed>:<dzień>:hu:<liczba przepędzeń>`), do plecaka przez `deliver`; liczniki `shooed`.
 - `creatures.js`: `CREATURES` (pigeon, boar: `areas`, `bravery 1`, `harmsOwl false`, `maxDamage`, `drop`), `ABILITIES`
   (`hoot`), `canHurtOwl(kind, features)` — zawsze `false` (`FEATURES.combat: false`; walka jest tylko na wyprawach — `sim/combat.js`), `hootOf(level)`, `scares(kind, power)`.
-  Furtka walki i mikstury HP w drugim etapie (decyzja 2026-11-29) — komentarz w pliku i Analiza 8, rozdz. 10.5.
-  Przeciwnicy w walce to **ćmy** (decyzja 2026-11-30): nowe stworzenie w `CREATURES` (np. `moth`) z `harmsOwl: true`,
-  działające tylko przy `features.combat`; gołębie i dziki zostają szkodnikami bez walki. W etapach z walką jednym
-  z zadań (np. poziomem) będzie **obrona kozy przed pająkami** (decyzja 2026-12-01; Analiza 8, rozdz. 10.5) — pająki
-  też jako nowe stworzenie w `CREATURES`, kózka jako postać do ochrony; dziś nic z tego nie działa (furtka zamknięta).
-  W Sowim Butiku za Wypluffki — **„Packa na muchy”** (decyzja 2026-12-01): broń mocniejsza od zwykłych, tylko na kilka
-  użyć (jak `PREMIUM_TOOLS`: po zużyciu zwykła broń, kolejny zakup dokłada użycia).
+  Na farmie furtka walki jest zamknięta na stałe: gołębie i dziki to szkodniki bez walki, a `CREATURES` ma tylko te dwa
+  stworzenia. Walka powstała osobno, na wyprawach (decyzje 2026-11-29 – 2026-12-01): ćmy, pająki i boss są w `FOES`
+  (`data/mine.js`), zasady, obrona kózki przed pająkami i mikstury — w `sim/combat.js` i `sim/mine.js` (rozdz. 9c i dalsze),
+  a „Packa na muchy” z Sowiego Butiku to broń na kilka użyć (rozdz. 9k).
 
 ### 6.6. Pogoda (`sim/weather.js`)
 
@@ -792,7 +824,7 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
 5. losowanie z wagami, przy 3 deszczowych dniach z rzędu bez deszczu i burzy.
    `forecast(seed, day, history, n)`, `initialWeather(seed)`, `nextWeather(seed, day, weather)` (dziś = pierwszy dzień
    prognozy, dolosowanie czwartego dnia z pełną historią — prognoza nigdy się nie zmienia). `isRainy`, `isPrecipitation`,
-   `isFestival`.
+   `isFestival`. Stałe: `WEATHER_IDS`, `RAINBOW_CHANCE = 0,15`, `MAX_RAIN_STREAK = 3`, `WEEK = 7`.
 
 ### 6.7. Ekonomia (`sim/economy.js`)
 
@@ -1092,7 +1124,7 @@ promyków puchu nad kremowym brzuszkiem `#fff6e3` z oczkami i dzióbkiem `#f59e3
   płetwa, oczko, szypułka, fontanna z 3 kresek), `lilyPad`, `lilyFlower`, `whaleTail` (płetwa ogonowa `#4d9de0` z
   jasnymi plamkami `#dff5fb` i kropelką `#9fd8ff`).
 
-`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 72 roślin (31 + 2 premium + 11 z etapu R3 + 10 z etapu R4 + 6 roślin wnętrz z etapu R5 + 12 z etapu R6); środek linii ziemi
+`PLANT_ART[id] = { sprout, draw(ctx, etap 2–4, mrugnięcie), item(ctx, mrugnięcie) }` dla 83 roślin (31 + 2 premium + 11 z etapu R3 + 10 z etapu R4 + 6 roślin wnętrz z etapu R5 + 12 z etapu R6 + 6 kozich odmian z M3 + 5 roślin-zwierzątek z Zagrody); środek linii ziemi
 w (0, 0), roślina rośnie w stronę y < 0 i mieści się w `CROP_BOX` (szerokość ± 0,7, do 1,45 nad ziemią). Etap 2 — młoda
 (mniejsza, zwykle bez kwiatów), 3 — prawie gotowa (pąki, kwiaty, zielone owoce), 4 — gotowa z plonem:
 
@@ -1199,7 +1231,7 @@ szkło `#d6f1f7`, woda `#5cc8e8`, złoto `#f4c542`.
   żerdź, co trzecia sztacheta krótsza i przekrzywiona), 1 — **płot z patyków** (nierówne patyki, dwie żerdzie, sznurek),
   2 — **wiklina** (złote sztachety ze szpicem, przeplatane pasy, dzwonki co 2 kafelki), 3 — **kamienny murek** (3 kamienie
   na kafelek, listki i kwiatki); **brama do Lasu** (`drawGate`) — dwa słupki, deski ze skośną listwą i złota kłódka
-  (zamknięta — furtka na walkę z ćmami w drugim etapie).
+  (rysunek zawsze taki sam; przejście otwiera list Wujka z 3. dnia — rozdz. 9zzl).
 - `drawAreaTile(ctx, x, y, tile, ppu)` — **z `ppu` z pamięci**: każdy rodzaj kafelka (klucz: rodzaj, mokra, nawóz,
   piksele) rysuje się raz do płótna o boku `ceil(px × 1,12)` z marginesem `TILE_PAD = 0,06` (kontur, cień), w klatce
   jedno `drawImage` (najwyżej 64 obrazki — potem pamięć się czyści); bez `ppu` (obrazek do akceptacji, testy) — wprost.
@@ -1230,8 +1262,8 @@ szkło `#d6f1f7`, woda `#5cc8e8`, złoto `#f4c542`.
 
 **Obrazek grafik.** `node scripts/farma-grafiki.cjs [zrzut.png …]` — Chromium z Playwrighta otwiera pustą stronę
 pod adresem `http://farma.grafiki/`, pliki gry podaje `page.route` prosto z dysku (bez serwera i bez bazy), a strona
-rysuje arkusz 2400 px szerokości tymi samymi modułami: A — zrzuty z telefonu (opcjonalne argumenty) i cała mapa 18 × 26
-na start i po rozbudowie (pole 10 × 8, murek, oranżeria, urządzenia; 36 px na kafelek), B — 33 rośliny w trzech
+rysuje arkusz 2400 px szerokości tymi samymi modułami: A — zrzuty z telefonu (opcjonalne argumenty) i cała mapa (dziś 26 × 26;
+napis na arkuszu mówi jeszcze „18 × 26”) na start i po rozbudowie (pole 10 × 8, murek, oranżeria, urządzenia; 36 px na kafelek), B — wszystkie rośliny z rysunkiem F3 w trzech
 kolumnach (etapy 0–4 na grządkach 66 px i plon w kółku; rośliny premium z fioletowym dopiskiem „premium”), C — podłoże i grządki, 4 płoty, D — dom (na start i po
 rozbudowie) i szklarnia (ruina, naprawiona, z wiatrowskazem), E — obiekty i urządzenia. Czcionka Fredoka
 z `assets/fonts/`. Plik w repozytorium jest zmniejszony do 256 kolorów (Pillow, `quantize` bez ditheringu) — ok. 0,5 MB.
@@ -1278,7 +1310,7 @@ Styl grafik F3. Wszystko rysuje się raz do płótna z pamięci (`drawTown(ctx, 
 - **Niebo i morze** (`skyAndSea`): kolor nieba według pogody (jak za oknem we wnętrzach), słońce przy pogodzie
   słonecznej, chmurki co 7 kafelków (szare w deszcz i burzę), pas morza `#5cc8e8` i zielone wzgórza na horyzoncie.
 - **Bruk** (`cobbles`): owalne kamienie w dwóch odcieniach (z ziarnem kafelka `hash`), krawężnik pod fasadami;
-  pas trawy za sklepami (do `PORT_X`); **latarnie** w przerwach między sklepami (`LAMPS`: kolumny 5, 8, 13, 18, 23, 28, 33, 37 — od P5a dwie ostatnie na początku i końcu Placu wędrowców).
+  pas trawy za sklepami (do `PORT_X`); **latarnie** w przerwach między sklepami (`LAMPS`: kolumny 5, 8, 13, 18, 23, 28 oraz `PLAZA.x` = 43 i `PLAZA.x + PLAZA.w − 1` = 47 — początek i koniec Placu wędrowców).
 - **Sklepy** (`facade` według `SHOP_LOOKS`): ściana, dach (trójkąt), markiza w paski (Kozi Sklepik — zielono-biała,
   Kwiaciarnia — różowo-biała), szyld z nazwą (Fredoka 0,3 kafelka: „Kozi Sklepik”, „Warsztat”, „Stolarnia”,
   „Kwiaciarnia”, „Gniazdko”), okno wystawowe z parapetem, drzwi; otwarty sklep — klamka i tabliczka „Otwarte”
@@ -1400,7 +1432,7 @@ x1, y, liczba)` — niebieskawe sople `#dbeff8` (długość 0,1–0,2 z ziarna) 
   (karta „Poranek”: namiot `tentIcon` i „Dziś Święto Kwiatów w Sowiogrodzie! Flora czeka przy straganie w porcie.”), pogoda w dzień
   festynu — zawsze słońce. Na ulicy (`render/town.js` — `festivalDecor`): girlandy z chorągiewek `BUNTING` między
   latarniami `LAMPS` (krzywa kwadratowa, zwis 0,35 kafelka), lampiony na latarniach, baner z nazwą nad portem (x
-  `PORT_X + 0,6` = 38,6 (do P5a — 34,6), szer. 4,6; napis w x `PORT_X + 2,9`), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
+  `PORT_X + 0,6` = 48,6, szer. 4,6; napis w x `PORT_X + 2,9`), na straganie „Festyn!”. Stragan i Henio otwierają `sheets.festival()` (prośba gospodarza, „Przynieś: …”,
   nagroda, „Oddaj” `data-join`, przycisk „Targ w porcie”), podpowiedź na ulicy: „Dziś Święto Kwiatów! Stuknij stragan
   w porcie — Flora na Ciebie czeka.” Zapis: `town.festivals` — tylko wpisy `true`.
 - **Zadania od Wujka Romana** (`sim/tutorial.js`): `GOALS` po kolei — `kopanie` (4 przekopane grządki na polu i w ogrodzie
@@ -1513,14 +1545,16 @@ item, recent}`.
     dzień?”, skrzynia → `sheets.chest()`, telewizor → prognoza, drzwi na dole → `leaveScene()`, kuchenka i stół →
     arkusz „Kuchnia” (od KU2 — rozdz. 9zt.4; wcześniej dymek „Kuchnia czeka na przepisy…”), fotel → „Ulubiony fotel Wujka Romana…”, skrzynka na listy → listy z poranka, skrzynka sprzedaży →
     okno `sheets.shipBox()` (od 2026-12-06; gdy w plecaku nie ma plonów, a skrzynka jest pusta — komunikat „Nie masz
-    plonów do odłożenia.”; rozdz. 9o), kompostownik → kompost, brama → „Wujek Roman prosił…”.
+    plonów do odłożenia.”; rozdz. 9o), kompostownik → kompost, brama → `openGate()`: wyprawa
+  w toku — od razu na jej poziom; Las otwarty — scena Lasu; przed listem o Lesie — kopalnia, a gdy i ona zamknięta —
+  „Za bramą jest Las i stara kopalnia Wujka Romana — Wujek Roman napisze, kiedy można tam wejść.”
   - **Przeciąganie**: start → przelot na pierwszy kafelek, każdy nowy kafelek pod palcem → `enqueue`; czynność ustala
     pierwsza udana grządka (`drag.tool`) i jest powtarzana na kolejnych; szkodniki po drodze — „Hu-hu!”. **Kamera stoi
     w czasie przeciągania** (inaczej kafelki „uciekałyby” spod palca), potem wraca za Sówką.
   - **Przytrzymanie** → `sheets.info`. **Klawiatura**: WASD / strzałki (`walk` z `walkable`), Spacja / E (kafelek przed
     Sówką, a gdy tam nic — własny), Digit1–8 (przyciski paska), I, M, H (najbliższy szkodnik), P / Esc (pauza).
   - **Ikona pogody w HUD** (F7): `[data-weather-icon]` dostaje obrazek z `items.weatherCanvas(dziś, 26 px)` i
-    `data-pogoda` (rysuje się na nowo tylko po zmianie pogody); w HTML do pierwszego odświeżenia — emoji.
+    `data-pogoda` (rysuje się na nowo tylko po zmianie pogody); w HTML do pierwszego odświeżenia — pusty `span`.
   - **Ekwipunek** (F6): `items = createItemPainter({ crops })` (też w kontekście arkuszy), `ICON_PX = 34` —
     `itemPicture(key)` (`data-icon`), `toolIcon`, `bagIcon` dla paska. **Pełny plecak**: porażka `pelny` nie daje
     zwykłego komunikatu, tylko `showBagAlert()` — przycisk `.farma-bag-alert[data-bag-alert]` na dole sceny („Plecak
@@ -1540,7 +1574,7 @@ item, recent}`.
     (ograniczony ruch — 0,3 s; stuknięcie pomija), Poranek. Ziewnięcie Sówki (raz dziennie po ≥ 10 czynnościach, gdy nic
     nie jest suche, dojrzałe ani pod gołębiem). Wieczór: `(czynności − 6) / max(24, 2 × kafelki pola i ogrodu)`.
   - **Strój dnia** (`cosmetic`): wybrany dodatek z Garderoby; bez niego (i z włączonym „Strojem dnia”): śnieg — czapka
-    zimowa, upał — okulary, deszcz i burza — kapelusz ogrodnika (kalosze — w F3).
+    zimowa, upał — okulary, deszcz i burza — kapelusz ogrodnika.
   - **Pętla i płynność**: `createQuality`, `createFrameLimiter`, rysowanie na żądanie — w ruchu `quality.fps()`, w spokoju
     z animacją otoczenia (szkodniki, dzikie nasiona, ruchoma pogoda, dojrzałe rośliny) 12 klatek/s, w ciszy — tylko po
     zmianie. „Ruch” (`busy()`) to lot / chodzenie Sówki, uciekające zwierzaki, cząsteczki, radość, przeciąganie **i kamera,
@@ -1551,7 +1585,7 @@ item, recent}`.
     przyszli NPC (wrogowie) też nie mogli się poruszać”): `paused()` = menu pauzy otwarte; `frame` w pauzie kończy się
     od razu (`lastFrame = 0` — po wznowieniu pierwszy krok ma dt 0): bez kroku Sówki, uciekających zwierząt,
     animatora, cząsteczek, pogody, kamery, odgłosów i **zegara gry** `gameTime` (`gameClock()` — czas animacji
-    rysunku, radości Sówki, gruchania; płynie tylko poza pauzą). Ruch przyszłych wrogów (furtka walki) ma być liczony
+    rysunku, radości Sówki, gruchania; płynie tylko poza pauzą). Ruch wrogów na wyprawach też jest liczony
     w tym samym kroku świata. Wejście w pauzie nic nie robi: `tapTile` (stuknięcia i hak `tap`), przytrzymanie,
     przeciąganie (`onDrag` przerywa trwające), klawiatura (poza otwarciem pauzy). `openPause()` (przycisk i P / Esc)
     przerywa przeciąganie. Warstwa `.farma > .sowie-pause-overlay` (`style.css`) — `position: fixed; inset: 0`
@@ -1596,7 +1630,7 @@ gry — tylko z `"farma"` w `GAME_IDS`), potem `reportProgress({ immediate })`. 
 **Postęp do Akademii** `reportProgress({ immediate })`: najwyżej raz na 10 s (`performance.now()`, od razu przy
 `immediate`) `progress.emit(EVENTS.IDLE, { gameId: "farma", days, harvested, sold, species, shooed, orders, rank,
 gains })` (od K9 także pola kopalni — rozdz. 9r, od P6 — `friends`, `town`, `petals`, `gifts`, `bells`, rozdz. 9zg.2, od KU5 — `dishes`, rozdz. 9zw.4). `gains` — przyrosty liczników od poprzedniego zgłoszenia: `counters(state)` → `{ harvested, sold, shooed,
-orders, cooked }` z `summaryOf` (`cooked` od KU5), `gains[k] = max(0, teraz − counted[k])`, potem `counted = teraz`. `counted` ustawia też
+orders, cooked, petted, washed }` z `summaryOf` (`cooked` od KU5, `petted` od Z4, `washed` od PR7), `gains[k] = max(0, teraz − counted[k])`, potem `counted = teraz`. `counted` ustawia też
 `adoptState` (nowa farma, wczytanie, „Wczytaj” z innego telefonu) — wczytane plony nie liczą się drugi raz, a po
 „Zacznij od nowa” liczniki Akademii dalej rosną. Na starcie (po wczytaniu) `progress.emit(EVENTS.VISIT, { gameId })`
 i `reportProgress({ immediate: true })`.
@@ -1635,9 +1669,9 @@ najbliższym zapisie).
 | `shared/dziupla/state.js`, `plants.js`, `dekorator.js`        | roślinki na półce `FARMA_PLANTS` (grupa „Sowia Farma”): Rzodkiewka (`farmaHarvest` 1), Truskawka z Farmy (50), Słonecznik (`farmaSpecies` 10), Lawenda (`farmaRank` 3), Sowi słonecznik (`farmaSpecies` 25); rysunek: `paintPlant` z `SowiaFarma/render/crops.js` — dojrzała roślina (etap 4), kafelek `FARMA_TILE = 50` × skala, dno 2 × skala pod górną krawędzią doniczki                                                                                                                   |
 | `shared/dziupla/items.js`                                     | ozdoby za granie (rysunki w etapie D5 — do tego czasu „Wkrótce”): okno „Farma” (`farmaDays` 29), Lampa-dynia (57) — od 2026-12-02 (wcześniej 15 i 29), dywan „W marchewki” (`farmaHarvest` 200), Pluszowy warchlak (`farmaShooed` 20)                                                                                                                                                                                                                                                          |
 | `shared/dziupla/dziupla.css`                                  | karteczka rekordu na tablicy łamie się na 2 linijki (`-webkit-line-clamp: 2`) zamiast „…”                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `shared/meta/guides-data.js`                                  | `GUIDES.farma` (8 kart: Cel gry, Stuknij i zrób, Przeciągnij po grządkach, Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki, Sowiogród i ulepszenia), `GUIDE_ORDER` z `farma`; menu pauzy bierze `guideFor("farma")`                                                                                                                                                                                                                                                   |
-| `sw.js`                                                       | `sowiegry-v20`: w `SHELL` moduły Farmy, które importuje Dziupla (`SowiaFarma/config.js`, `data/plants.js`, `render/crops.js`, `render/art/kit.js`, `render/art/plants.js`); reszta plików gry trafia do pamięci przy pierwszym wejściu                                                                                                                                                                                                                                                         |
-| `firestore.rules`                                             | `"farma"` na liście gier `sowiegry_gry` (treść do publikacji — Analiza 8, Załącznik B)                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `shared/meta/guides-data.js`                                  | `GUIDES.farma` (w F9 8 kart, dziś 16: Cel gry, Stuknij i zrób, Przeciągnij po grządkach, Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki, Sowiogród i ulepszenia), `GUIDE_ORDER` z `farma`; menu pauzy bierze `guideFor("farma")`                                                                                                                                                                                                                                                   |
+| `sw.js`                                                       | w F9 `sowiegry-v20` (dziś v25): w `SHELL` moduły Farmy, które importuje Dziupla (`SowiaFarma/config.js`, `data/plants.js`, `render/crops.js`, `render/art/kit.js`, `render/art/plants.js`); reszta plików gry trafia do pamięci przy pierwszym wejściu                                                                                                                                                                                                                                                         |
+| `firestore.rules`                                             | `"farma"` na liście gier `sowiegry_gry` (reguły opublikowane 2026-12-02 — F9b)                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `index.html`, `menu.html`, `manifest.webmanifest`             | „siedem gier” (wersja demo dalej „sześć gier”)                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 **Ilustracja karty `SCENES.farma`** (jednostki świata, wysokość 2,3): trawa `ground(…, 2.05, monstera)`; stodoła
@@ -10485,6 +10519,10 @@ cureBoosts(cure)`: serduszka, siła × 1,1, światło, szybkość, `oreChance` (
   `run.cure` (działa do końca wyprawy, także po północy gry), `normalizeRun` sprawdza go z `CURES`; `owlSpeed()` (`main.js`) poza
   kopalnią — `1 + fly`.
 
+Pomocniki: `CURE_IDS`, `DOCTOR_IDS` (`data/clinic.js` — identyfikatory zabiegów dnia i lekarzy), `clinicOf(state)` (stan
+przychodni; tworzy pusty, gdy go nie ma), `medicineFor(state, who)` (sprawa z etapem `lek` do oddania temu mieszkańcowi
+albo `null`).
+
 ### 9zzt.4. Ulica i wnętrze (`data/town.js`, `data/scenes.js`)
 
 - `CLINIC = { x: LAUNDRY.x + LAUNDRY.w, w: 5 }` = kolumny **38–42**, zaraz za pralnią; `PLAZA.x` = 43, `PORT_X` = 48,
@@ -10554,6 +10592,9 @@ thresholdNote`. Każda zmiana w zapisie — `refresh()` i `save()` od razu.
   zabieg `lisc-zloty`, opinia `ziewniecie`, wyleczenie `zakup`, dyplom `rekord`. Haki testowe: `clinic()`, `openDoctor(id)`,
   `openClinicCard()`, `clinicStart(caseId, stage)`.
 - „Jak grać?” (`shared/meta/guides-data.js`): 16. karta `przychodnia`.
+
+Teksty w `ui/clinic.js`: `needText(selector, count)` („3 × …” z odmianą składnika) i `planText(plan)` („2 × Rzodkiewka,
+1 × Mak” — co lekarz weźmie, ta sama rzecz z plecaka i ze skrzyni razem).
 
 ### 9zzt.7. Testy
 
@@ -10801,7 +10842,7 @@ emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
   od Dużego pokoju, kuchenka od Kuchni; ściany zajęte; szklarnia we wszystkich rozmiarach z palmiarnią i stawem i bez:
   stoły na podłodze i wolne, miejsca bez nakładania i osiągalne; `sceneFor` z pamięci; wnętrza bez szkodników;
   podpowiedzi; `SILL_TOP = GROUND_LINE`; rysowanie wszystkich pokoi, mebli, pogody za oknem i miejsc bez błędów),
-  `farma-katalog` (53 rośliny + 2 premium o każdej porze roku, Kozi kalafior tylko z nasion Kalafiora — `from`, `SURPRISES`, w Butiku tylko Kalafior bez słowa o kózce, katalogi, kształty z Ogrodów, ulepszenia w kolejności, sklepy,
+  `farma-katalog` (107 roślin — liczby według miejsc i etapów, premium o każdej porze roku, Kozi kalafior tylko z nasion Kalafiora — `from`, `SURPRISES`, w Butiku tylko Kalafior bez słowa o kózce, katalogi, kształty z Ogrodów, ulepszenia w kolejności, sklepy,
   listy, furtka walki, narzędzia i nasiona premium za Wypluffki ↔ katalog Butiku), `farma-czynnosci` (przekop → siew → podlewanie → zbiór,
   pora roku i miejsce, pojemność konewki, rośliny wielokrotne, pełny plecak, jakość i nawozy, obszar narzędzi i 5 grządek
   przeciągnięciem, automatyczne narzędzie, „Wykop”, urządzenia, skrzynia, narzędzia za Wypluffki), `farma-noc` (czysta noc,
@@ -10812,10 +10853,10 @@ emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
   Kozi kalafior w 13–27% z 400 siewów i zawsze ten sam wynik dla tego samego siewu, opis „Kalafior” do etapu 2,
   „Wykop” oddaje nasiono Kalafiora, nasiona
   do plecaka, uprawa i sprzedaż, pory roku), `farma-swiat` (mapa i nachodzenie, pole rośnie w górę, kolizje, ruch Sówki,
-  gesty, teksty, rysunki 57 roślin × 5 etapów, doniczka dnem na linii ziemi, **lądowanie** — ściany domu i szklarni,
+  gesty, teksty, rysunki wszystkich roślin × 5 etapów, doniczka dnem na linii ziemi, **lądowanie** — ściany domu i szklarni,
   obiekty, drzewa, las i płot zajęte, najbliższy wolny kafelek od strony Sówki, Sówka przed drzwiami i studnią,
   **omijanie** — droga dookoła domu po wolnych kafelkach bez ścinania rogów, trasa ze skrótami, palec nad ścianą,
-  start na ścianie; `tail` i `trail`), `farma-grafiki` (grafiki F3: 33 rośliny z rysunkiem i plonem, etapy 0–4
+  start na ścianie; `tail` i `trail`), `farma-grafiki` (grafiki F3: 83 rośliny z rysunkiem i plonem, etapy 0–4
   z mrugnięciem bez wartości nieskończonych, rośliny bez rysunku F3 — rysunki Ogrodów, `paintPlant` = `paintFarmPlant`,
   podłoże — mapa na 4 poziomach płotu i 5 poziomach domu / szklarni, wszystkie kafelki i urządzenia; `hash` i `shade`).
 - Pomiar płynności: `node scripts/perf-bench.cjs --gry farma` (2026-11-30, Chromium bez karty graficznej, profil Redmi, CPU ×4: spokój 59 kl./s ekranu przy 10 kl./s gry — rysowanie na żądanie, przeloty 48, przeciąganie 48, przy pełnej ostrości 2,0; bez deszczu i szkodników ok. 51; dla porównania Sowie Trójki 54 przy ruchach) — scenariusze „spokój (deszcz, gołębie, dziki)”, „przeloty po polu” i „przeciąganie palcem po grządkach” (pełne pole i ogród), profil Redmi Note 10 Pro, CPU ×4.
@@ -10895,7 +10936,7 @@ emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
 
 F3 (grafiki zaakceptowane 2026-11-30), F4 (wnętrza), F5 (ulica Sowiogrodu), F6 (ekwipunek), F7 (gołębie i dziki,
 pełna pogoda) i F8 (pory roku, festyny, zadania od Wujka Romana, personalizacja, dźwięk) zakończone — **pełny podgląd do
-testów właściciela** (test „Farma — pełny podgląd” w `Analizy/TESTY_NA_TELEFONIE.md`). F9a (2026-12-01) — Farma
+testów właściciela**. F9a (2026-12-01) — Farma
 w SowieGry (karta, Rekordy, Akademia, Galeria, „Jak grać?”, półka i ozdoby Dziupli, PWA, reguły z `farma` w repo);
 W8 (2026-12-02) — rzeczy Farmy za Wypluffki przez zapasy; **F9b (2026-12-02)** — reguły opublikowane przez
 właściciela, `"farma"` w `GAME_IDS` (`shared/sowie-cloud.js` i `scripts/kopia-firestore.mjs`): stan farmy w bazie,
@@ -10908,7 +10949,8 @@ K7 — muzyka, K8 — Wypluffki, K9 — reszta i podgląd):** dawna Analiza 9
 — losowane poziomy bez dna z drabiną w dół, poziom 0 z wyborem klasy (Wojowniczka, Czarodziejka, Poszukiwaczka
 skarbów — kapelusz w stylu Indiany Jonesa, bicz) i ekwipunku zależnego od klasy (rzeczy z Kuźni i z Sowiego Butiku czekają w Skrzyni górniczej), zmiana wyglądu
 Sówki po wyborze klasy, wydarzenia (boss Ćma Księżycowa, kózka i pająki…), własna muzyka kopalni, walki i bossa; kod
-zostanie dopisany do furtki walki (`creatures.js`, `abilities`, `adventure`, `features.combat`). Założenie kopalni: tryb w stylu
+walki jest w `sim/combat.js` i `data/mine.js`, a stan w `adventure.mine` (furtka `features.combat` na farmie zostaje
+zamknięta). Założenie kopalni: tryb w stylu
 gier rogue-lite (rozdz. 3.6 — wyprawy od poziomu 0, stały postęp między wyprawami, propozycja „Iskierek wyprawy”).
 **Etap 3** — przyjaźnie i prezenty (ta sama analiza, rozdz. 10; plan P1–P9 — rozdz. 10.9): **P1 — logika przyjaźni
 (2026-12-07), rozdz. 9s; P2 — mieszkańcy na ulicy, rozmowa i księga „Przyjaciele” (2026-12-07), rozdz. 9t; P3 — prezenty i urodziny
@@ -10924,8 +10966,11 @@ gotowy do testów na telefonie (decyzja 10: „testy na telefonie po P9”). **E
 PR1–PR7, atlas po każdej części): **KU1 — logika kuchni (2026-12-14), rozdz. 9zs**, **KU2 — kuchenka w grze (2026-12-14), rozdz. 9zt**, **KU3 — przepisy w sklepach, piekarnik i garnki (2026-12-14), rozdz. 9zu**, **KU4 — Koszyk na drogę (2026-12-14), rozdz. 9zv**, **KU5 — kuchnia w Sowim Świecie (2026-12-14), rozdz. 9zw** — Kuchnia gotowa; **Z1 — logika Zagrody (2026-12-14),
 rozdz. 9zx**, **Z2 — Zagroda na farmie (2026-12-14), rozdz. 9zy**, **Z3 — przepisy z Zagrody (2026-12-14), rozdz.
 9zz**, **Z4 — Zagroda w Sowim Świecie (2026-12-14), rozdz. 9zza** — Zagroda gotowa; **PR1 — logika Pralni
-(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**, **PR7 — Pralnia w Sowim Świecie (2026-12-15), rozdz. 9zzi** — Pralnia gotowa; **atlas grafik Pralni (2026-12-15), rozdz. 9zzi.8** — etap 4 gotowy. Dawny opis „na później” (drugi etap):
-walka z ćmami, poziom „Obroń kozę przed pająkami”, mikstury HP i „Packa na muchy” za Wypluffki (rozdz. 6.5).
+(2026-12-14), rozdz. 9zzb**, **PR2 — Pralnia na ulicy (2026-12-14), rozdz. 9zzc**, **PR3 — Pralnia działa: list, odnowienie, wnętrze i kosze (2026-12-15), rozdz. 9zzd**, **PR4 — minigry i porwana skarpetka (2026-12-15), rozdz. 9zze**, **PR5 — ulepszenia pralni (2026-12-15), rozdz. 9zzf**, **PR6 — sowy-roboty (2026-12-15), rozdz. 9zzg**, **uwagi właściciela z 2026-12-15 — ściana z drzwiami tarasowymi, Dłuższy i Drugi sznurek, pranie w deszcz (2026-12-15), rozdz. 9zzh**, **PR7 — Pralnia w Sowim Świecie (2026-12-15), rozdz. 9zzi** — Pralnia gotowa; **atlas grafik Pralni (2026-12-15), rozdz. 9zzi.8** — etap 4 gotowy.
+**Analiza 12** — rozbudowa za zadaniem i nowe rośliny (R1–R7, 2026-12-13): rozdz. 9zl–9zr. **Analiza 13** — Las za farmą
+(L1–L6, 2026-12-20 i 21): rozdz. 9zzk–9zzp. **Analiza 14** — mrozy i kozie odmiany (M1–M3, 2026-12-21): rozdz. 9zzq
+i 9zzr. **Prośby właściciela** — bronie na wyprawę za Dziupaki (2026-12-20): rozdz. 9zzj; ruch postaci i Przychodnia
+„Anty-Bul” (2026-12-23): rozdz. 9zzs i 9zzt.
 
 **Rzeczy Farmy za Wypluffki (etap W8, 2026-12-02 — działa od F9b, razem z zapisem farmy w bazie)** — gotowy
 mechanizm „zapasów” (Analiza 8, rozdz. 15.3; Analiza 7b, rozdz. 12.5; wdrożony 2026-12-01 przy Sowich Trójkach — nie
@@ -10935,10 +10980,11 @@ budujemy drugiego):
   `farma:motyka-zlota`, `farma:sierp-ksiezyc`) — `powtarzalny: true, paczka: 50` (= `PREMIUM_TOOLS[…].uses`),
   `farma:nasiona-kalafior` — `paczka: 10`, nowy **`farma:nawoz-wypluffkowy`** „Wypluffkowy nawóz jakości” (199,
   rzadki, `paczka: 10`; działa jak Złoty nawóz — `FERTILIZERS.wypluffkowy`); te sześć jest w `READY_IDS`. Rzeczy
-  „tylko wygląd” (strachy, gałąź, Kózka-maskotka, dom) — jednorazowe i „Wkrótce” do czasu grafik. Wszystkie mają
+  „tylko wygląd” są jednorazowe; „Wkrótce” (bez grafik) zostały trzy: `farma:strach-pirat`, `farma:strach-robot`
+  i `farma:kozka-maskotka` (dziś rzeczy `farma:…` jest 33 — rozdz. 9h, 9k, 9q i 9zzh). Wszystkie mają
   `requires: "farma"`, a Sowia Dziupla podaje Butikowi (`createStore({ games })`) tylko gry z zapisem stanu w bazie
   (`cloud.savesGame(id)`) — **rzeczy Farmy są w sprzedaży dopiero od F9b**, żeby odebrane rzeczy trafiały do zapisanej
-  farmy. Ikony kafelków Butiku: 🫖 🐋 ⛏️ 🌙 🌱 ✨ (oraz 🏴‍☠️ 🤖 🌿 🐐 🍄 dla rzeczy „tylko wygląd”).
+  farmy. Ikony kafelków Butiku są rysowane (SVG, `shared/dziupla/butik-icons.js`; na początku były to emoji).
 - `data/items.js` — **`PREMIUM_STOCKS`**: klucz zapasu (= id rzeczy) → `{ tool }` (jedna sztuka = jedno użycie
   narzędzia) albo `{ item }` (jedna sztuka = jeden przedmiot: `nasiona:kalafior`, `nawoz:wypluffkowy`).
   `sim/actions.js` — **`claimStock(state, key, count)`**: narzędzie → `grantPremium(state, id, count)` (`{ ok, key,

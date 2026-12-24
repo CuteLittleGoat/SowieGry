@@ -15,8 +15,8 @@ Repozytorium zawiera menu główne i siedem samodzielnych gier przeglądarkowych
 Szósta gra to **Sowie Trójki** (folder `SowieTrojki/`, identyfikator `trojki`, gra logiczna „match-3” z Sówką — Analiza 5; `SowieTrojki/docs/Documentation.md`). Do 2026-11-23 działała jako podgląd poza menu (bez zapisu — bramka zapisu w SowieCloud, rozdział „SowieCloud”); od etapu M5 (2026-11-23, po akceptacji właściciela i opublikowaniu reguł z grą `trojki`) jest w rejestrze, w menu (karta „Las”), w `GAME_IDS` i w regułach Firestore: postęp w dokumencie `sowiegry/profil/sowiegry_gry/trojki`, zadania dnia i osiągnięcia Sowiej Akademii, zdjęcia 56–58 Galerii i „Rekordy”.
 
 Siódma gra — **Sowia Farma** (folder `SowiaFarma/`, identyfikator `farma`, przytulna gra farmerska — Analiza 8;
-`SowiaFarma/docs/Documentation.md`) — od 2026-11-29 jest w budowie jako **podgląd bez zapisu** pod adresem
-`SowiaFarma/` (etapy F1 — logika, F2 — świat i sterowanie, F3 — docelowe grafiki farmy w `SowiaFarma/render/ground.js`
+`SowiaFarma/docs/Documentation.md`) — od 2026-12-01 jest w menu, a od 2026-12-02 zapisuje stan w chmurze (od 2026-11-29 powstawała jako podgląd bez
+zapisu pod adresem `SowiaFarma/`; etapy F1 — logika, F2 — świat i sterowanie, F3 — docelowe grafiki farmy w `SowiaFarma/render/ground.js`
 i `SowiaFarma/render/art/`, zaakceptowane 2026-11-30 na obrazku ze skryptu `scripts/farma-grafiki.cjs`; F4 — wnętrza
 domu i szklarni jako sceny na płótnie, `SowiaFarma/data/scenes.js` i `SowiaFarma/render/interior.js`; F5 — ulica
 miasteczka Sowiogród jako scena, `SowiaFarma/data/town.js` i `SowiaFarma/render/town.js`; F6 — ekwipunek:
@@ -31,7 +31,7 @@ o każdej porze roku — z 20% siewów wyrasta niespodzianka Kozi kalafior, o kt
 roślin — Rzodkiewki, Tulipana, Truskawki, Słonecznika, Dyni i Kapusty — z 10% siewów, rozdz. 9zzr). **Od F9a (2026-12-01)** Farma jest siódmą grą w rejestrze
 (`farma`, `kind: "idle"`, `demo: false` — bez karty w wersji demo), ma kartę „Farma” w Sowiej Dziupli i w menu,
 `<body data-sowie-game="farma">` (Sowia Akademia, zdjęcia 59–64 Galerii — od K9 także 65–69, Rekordy, roślinki na półce Dziupli) i jest
-w `firestore.rules` (do publikacji — Analiza 8, Załącznik B). **Od F9b (2026-12-02 — właściciel opublikował reguły)** `"farma"` jest
+w `firestore.rules`. **Od F9b (2026-12-02 — właściciel opublikował reguły)** `"farma"` jest
 w `GAME_IDS`: stan farmy zapisuje się w dokumencie `sowiegry/profil/sowiegry_gry/farma`, podsumowanie
 w `profil.records.farma`, a rzeczy Farmy za Wypluffki (W8 — zapasy) są w Sowim Butiku (szczegóły:
 `SowiaFarma/docs/Documentation.md`, rozdz. 9a i 13). Od 2026-12-02 (poprawki F10): pora roku 28 dni, kalendarz
@@ -173,7 +173,7 @@ SowieTory/                (Sowie Tory — przebudowana Sowa3 (E5), moduły ES na
 SowaWChmurach/            (Sowa w Chmurach — przebudowana SowaJumper (E6), moduły ES na Sowim Silniku; docs/)
 LaczIHoduj/               (Łącz i Hoduj — przebudowana Sowia Szklarnia (merge, E8); moduły ES; docs/)
 SowieTrojki/              (Sowie Trójki — gra match-3 z Sówką (Analiza 5), od M5 w menu i z zapisem; moduły ES; docs/)
-SowiaFarma/               (Sowia Farma — gra farmerska (Analiza 8), od 2026-11-29 podgląd bez zapisu: data/, sim/, world/, render/, ui/; docs/)
+SowiaFarma/               (Sowia Farma — gra farmerska (Analiza 8), od 2026-12-02 z zapisem w chmurze: data/, sim/, world/, render/, ui/; docs/)
 Admin/                    (Sowi Bank — panel admina Wypluffków (Analiza 7b, W2): index.html, admin.js, admin.css; docs/)
 lab/                      (Sowie Laboratorium — strona testowa silnika na telefonie: postacie, gesty, informacje)
 assets/icons/             (ikona aplikacji SVG i PNG)
