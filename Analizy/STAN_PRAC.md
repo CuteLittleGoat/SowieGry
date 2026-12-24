@@ -4,7 +4,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadanie (Sowia Farma: „klep”, przychodnia „Anty-Bul”, ruch mieszkańców) jest
 skończone; jego opis: `git show aa51dbf:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K7 i K8.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K7, K8 i K9.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 - Dokładny opis gry: `../SowieOgrody/docs/Documentation.md` (szukaj „uwaga K8”).
 
@@ -27,8 +27,15 @@ Muzyczny ogród, Kraina zorzy, Kosmiczny ogród, Sowi gaj. Każdy ma animowane t
 | 2    | Dane: rozdziały, cele, rośliny, ulepszenia, ceny z symulatora              | ✅ zrobione |
 | 3    | Rysunki 20 roślin (`plants.js`) i 10 teł (`decor.js`)                      | ✅ zrobione |
 | 4    | Testy jednostkowe i w przeglądarce, instrukcja i dokumentacja              | ✅ zrobione |
-| 5    | Pełny `npm test`, `main`                                                   | ⏳ w toku   |
-| 6    | Atlas grafik (110 nowych numerów ID) — osobny, ostatni commit              | ⏳ czeka    |
+| 5    | Pełny `npm test`, `main`                                                   | ✅ zrobione |
+| 6    | Atlas grafik (110 nowych numerów ID) — osobny commit                       | ✅ zrobione |
+| 7    | „Problemy i rozwiązania” w dokumentacji gry (K9)                           | ✅ zrobione |
+
+### Zadanie skończone (2026-12-24)
+
+Pełny `npm test` na zielono: 960 testów jednostkowych, 12 reguł, 1175 w przeglądarce. Wszystko trafiło na `main` razem
+z tym wpisem. Do sprawdzenia na telefonie gracza: czy tło Krainy zorzy (rozdział 30) nie przycina — jest najcięższe.
+Przed następnym pakietem plansz przeczytać rozdz. „Problemy i rozwiązania” w `../SowieOgrody/docs/Documentation.md`.
 
 ## Gdzie co jest
 
