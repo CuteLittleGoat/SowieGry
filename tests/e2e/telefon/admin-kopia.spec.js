@@ -109,6 +109,9 @@ async function openPanel(page, project) {
   await expect(page.locator("[data-admin-panel]")).toBeVisible();
   await waitForCloud(page);
   await expect(page.locator("[data-admin-saldo]")).toHaveText("750");
+  // Listy próśb i historii doczytują się chwilę po saldzie i spychają przyciski niżej — dopiero potem stukamy.
+  await expect(page.locator("[data-admin-queue] li").first()).toBeVisible();
+  await expect(page.locator("[data-admin-history] li").first()).toBeVisible();
 }
 
 // „Pobierz kopię zapasową” → podsumowanie → „Zapisz plik”: pobrany plik (nazwa i treść JSON).

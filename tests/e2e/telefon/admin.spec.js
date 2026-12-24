@@ -13,6 +13,9 @@ async function openPanel(page, project) {
   await page.getByRole("button", { name: "Wejdź" }).tap();
   await expect(page.locator("[data-admin-panel]")).toBeVisible();
   await waitForCloud(page);
+  // Listy próśb i historii doczytują się chwilę po saldzie i spychają przyciski niżej — dopiero potem stukamy.
+  await expect(page.locator("[data-admin-queue] li").first()).toBeVisible();
+  await expect(page.locator("[data-admin-history] li").first()).toBeVisible();
 }
 
 test("Panel admina: hasło, portfel z prezentem, prośba ze zrzutu zatwierdzona raz, doładowanie i korekta (emulator)", async ({
