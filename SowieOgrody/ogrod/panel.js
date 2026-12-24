@@ -146,7 +146,9 @@ function refreshUpgrades(content, state) {
 export function seedsText(count) {
   const tens = count % 100;
   const ones = count % 10;
-  const word = count === 1 ? "nasiono" : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? "nasiona" : "nasion";
+  // Od tysiąca liczba ma przyrostek („1,2 tys.”) — wtedy zawsze „nasion”.
+  const few = count < 1000 && ones >= 2 && ones <= 4 && (tens < 12 || tens > 14);
+  const word = count === 1 ? "nasiono" : few ? "nasiona" : "nasion";
   return `${formatNumber(count)} ${word}`;
 }
 
@@ -179,7 +181,7 @@ function prestigeHtml(state) {
                   ? `<span class="ogrod-done">Maks.</span>`
                   : locked
                     ? `<button type="button" class="sowie-ui-button" data-node-buy="${node.id}" aria-label="Zablokowane" disabled>${worldIcon("klodka", { inline: true })}</button>`
-                    : `<button type="button" class="sowie-ui-button" data-node-buy="${node.id}" aria-label="Kup za ${seedsText(prestigeCost(state, node))}">${prestigeCost(state, node)} ${worldIcon("nasionko", { inline: true })}</button>`
+                    : `<button type="button" class="sowie-ui-button" data-node-buy="${node.id}" aria-label="Kup za ${seedsText(prestigeCost(state, node))}">${formatNumber(prestigeCost(state, node))} ${worldIcon("nasionko", { inline: true })}</button>`
               }
             </article>`;
             })

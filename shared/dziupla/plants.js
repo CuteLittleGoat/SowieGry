@@ -27,7 +27,7 @@ export const POT = Object.freeze({ width: 26, height: 20 });
 // Roślinka z Farmy: kafelek rośliny w jednostkach skali (dojrzała roślina z gry mieści się w PLANT_EXTENT).
 export const FARMA_TILE = 50;
 
-// Zasięg roślinki z doniczką w jednostkach skali (zmierzony 2026-11-29 dla wszystkich 81 roślinek półki w etapie 5,
+// Zasięg roślinki z doniczką w jednostkach skali (zmierzony 2026-11-29 dla wszystkich wtedy 81 roślinek półki w etapie 5,
 // z kołysaniem liści): najszersza — Strelicja (45 w lewo i 44 w prawo od środka doniczki), najwyższa — Palma (101 nad
 // dnem doniczki). Z zapasem: `side` w każdą stronę, `top` w górę. Uwaga właściciela z 2026-11-29: liście były ucięte
 // krawędzią płótna — skala z `fitPlantScale` mieści każdą roślinkę w całości.

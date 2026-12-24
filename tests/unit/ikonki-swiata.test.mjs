@@ -180,7 +180,10 @@ test("6.12 I4: Ogrody, Trójki, Chmury i Ucieczka — rysowane ikonki przyciskó
   // Drzewko Prestiżu: kłódka albo cena z nasionkiem, opis przycisku z polską odmianą.
   const panel = readFileSync(new URL("../../SowieOgrody/ogrod/panel.js", import.meta.url), "utf8");
   assert.match(panel, /aria-label="Zablokowane" disabled>\$\{worldIcon\("klodka", \{ inline: true \}\)\}/);
-  assert.match(panel, /\$\{prestigeCost\(state, node\)\} \$\{worldIcon\("nasionko", \{ inline: true \}\)\}/);
+  assert.match(
+    panel,
+    /\$\{formatNumber\(prestigeCost\(state, node\)\)\} \$\{worldIcon\("nasionko", \{ inline: true \}\)\}/,
+  );
   assert.deepEqual([1, 2, 4, 5, 12, 14, 22, 25, 112, 1000].map(seedsText), [
     "1 nasiono",
     "2 nasiona",

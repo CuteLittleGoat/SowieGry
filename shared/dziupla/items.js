@@ -72,12 +72,7 @@ export const FREE_DECOR = Object.freeze([
   goal("wyglad:storczykowa", "Storczykowa", [["ogrodyChapters", 21]], "Ukończ 21 rozdziałów Sowich Ogrodów", {
     feathers: 100,
   }),
-  goal(
-    "wyglad:drzewo-swiata",
-    "Drzewo świata",
-    [["ogrodyChapters", 22]],
-    "Ukończ wszystkie 22 rozdziały Sowich Ogrodów",
-  ),
+  goal("wyglad:drzewo-swiata", "Drzewo świata", [["ogrodyChapters", 22]], "Ukończ 22 rozdziały Sowich Ogrodów"),
 
   start("okno:laka", "Łąka"),
   start("okno:auto", "Automatyczny (pora dnia)"),

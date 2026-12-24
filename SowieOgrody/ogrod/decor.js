@@ -1,4 +1,5 @@
-// Sowie Ogrody — ozdoby rozdziałów od 7. (uwagi O3 i O7, 2026-11-01; rozdziały 15–22 — uwaga O9, 2026-11-15):
+// Sowie Ogrody — ozdoby rozdziałów od 7. (uwagi O3 i O7, 2026-11-01; rozdziały 15–22 — uwaga O9, 2026-11-15; rozdziały
+// 23–32 — uwaga K8, 2026-12-24):
 // kolory i dekoracje teł. Rysowane w render.js: `drawSceneDecor` między niebem a podłożem (podłoże od `floor` = 60%
 // wysokości). Kształty roślin były tu do uwagi O10 — od niej są w plants.js.
 
@@ -21,6 +22,17 @@ export const NEW_SCENES = Object.freeze({
   wrozki: ["#ffd9f2", "#e6fbff", "#a6e38f"],
   podniebny: ["#7cc8ff", "#e8f6ff", "#f4fbff"],
   drzewoSwiata: ["#1d3048", "#d7c48a", "#4f6b3a"],
+  // Rozdziały 23–32 (uwaga K8) — dalekie krainy.
+  podwodny: ["#2f8fc9", "#9fe6ea", "#f0dca8"],
+  cukierkowy: ["#ffd0ea", "#fff3d6", "#f7b5d2"],
+  koziaHala: ["#8fd0ff", "#e8f8ff", "#8fcf6a"],
+  herbaciany: ["#ffe6c8", "#fff9ec", "#cfe3a8"],
+  czasu: ["#3a2f5f", "#d99a86", "#6a5570"],
+  dinozaury: ["#ffc98a", "#fff0c4", "#a3bd5f"],
+  muzyczny: ["#ffd3e6", "#dbe6ff", "#a8d69a"],
+  zorza: ["#0f1f3f", "#2f5f7a", "#eaf6ff"],
+  kosmiczny: ["#140f33", "#4a2f7a", "#8a86a8"],
+  sowiGaj: ["#33456b", "#f0c08f", "#5f8a4a"],
 });
 
 // Dekoracje: (context, szerokość, wysokość, floor, czas w s).
@@ -791,6 +803,1277 @@ const DECOR = {
       circle(context, ox, floor - rise, 8);
     }
   },
+
+  // ---------- Rozdziały 23–32 (uwaga K8) ----------
+
+  // Podwodny ogród: smugi światła spod powierzchni, wielki uśmiechnięty humbak płynący w głębi, ławica rybek, falujące
+  // wodorosty po bokach, skrzynia ze skarbem i bąbelki.
+  podwodny(context, width, height, floor, time) {
+    for (let ray = 0; ray < 5; ray += 1) {
+      const rx = width * (0.08 + ray * 0.22) + Math.sin(time * 0.3 + ray) * 10;
+      context.fillStyle = `rgba(255, 255, 255, ${0.1 + 0.05 * Math.sin(time * 0.8 + ray * 1.7)})`;
+      polygon(context, [
+        [rx, 0],
+        [rx + 26, 0],
+        [rx + 62, floor],
+        [rx + 6, floor],
+      ]);
+    }
+    // Humbak w głębi: płynie powoli w prawo, macha płetwą i ogonem.
+    const span = width + 260;
+    const wx = ((time * 9 + span * 0.45) % span) - 130;
+    const wy = height * 0.2 + Math.sin(time * 0.6) * 6;
+    const flap = Math.sin(time * 1.4);
+    context.fillStyle = "rgba(38, 92, 146, 0.75)";
+    ellipse(context, wx, wy, 56, 23);
+    polygon(context, [
+      [wx - 44, wy - 10],
+      [wx - 88, wy - 6 + flap * 4],
+      [wx - 104, wy - 22 + flap * 8],
+      [wx - 92, wy - 2 + flap * 6],
+      [wx - 106, wy + 12 + flap * 8],
+      [wx - 84, wy + 5 + flap * 4],
+      [wx - 40, wy + 12],
+    ]);
+    context.fillStyle = "rgba(214, 238, 250, 0.8)";
+    ellipse(context, wx + 14, wy + 12, 38, 9, -0.06);
+    context.strokeStyle = "rgba(38, 92, 146, 0.45)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    for (let groove = 0; groove < 4; groove += 1) {
+      context.moveTo(wx - 12 + groove * 3, wy + 9 + groove * 3);
+      context.lineTo(wx + 44 - groove * 3, wy + 7 + groove * 3);
+    }
+    context.stroke();
+    context.fillStyle = "rgba(30, 74, 122, 0.85)";
+    ellipse(context, wx - 2, wy + 18 + flap * 2, 6, 17, 0.7 + flap * 0.25);
+    context.fillStyle = "#ffffff";
+    circle(context, wx + 34, wy - 2, 3.6);
+    context.fillStyle = "#1e2a4a";
+    if ((time + 1) % 4.6 < 0.18) context.fillRect(wx + 30.5, wy - 3, 7, 2);
+    else circle(context, wx + 35, wy - 2, 2);
+    context.fillStyle = "rgba(255, 150, 170, 0.6)";
+    ellipse(context, wx + 29, wy + 4, 3.6, 2);
+    // Ławica rybek.
+    for (let fish = 0; fish < 7; fish += 1) {
+      const reach = width + 60;
+      const fx = reach - ((time * 26 + fish * 17 + (fish % 3) * 9) % reach) - 30;
+      const fy = height * 0.4 + ((fish * 23) % 34) + Math.sin(time * 2 + fish) * 3;
+      context.fillStyle = ["#ffd43b", "#ff9f7a", "#ff8fb8"][fish % 3];
+      ellipse(context, fx, fy, 6, 3.4);
+      polygon(context, [
+        [fx + 5, fy],
+        [fx + 10, fy - 4],
+        [fx + 10, fy + 4],
+      ]);
+      context.fillStyle = "#2b2233";
+      circle(context, fx - 3, fy - 0.6, 0.8);
+    }
+    // Wodorosty po bokach.
+    context.lineCap = "round";
+    for (let weed = 0; weed < 8; weed += 1) {
+      const side = weed % 2 ? 1 : 0;
+      const bx = side ? width - 8 - Math.floor(weed / 2) * 15 : 8 + Math.floor(weed / 2) * 15;
+      const tall = height * (0.34 - Math.floor(weed / 2) * 0.055);
+      context.strokeStyle = weed % 3 ? "#2f9a7a" : "#5fbf6a";
+      context.lineWidth = 6 - Math.floor(weed / 2);
+      context.beginPath();
+      context.moveTo(bx, floor);
+      const move = Math.sin(time * 1.1 + weed) * 9;
+      context.bezierCurveTo(
+        bx + 9 + move * 0.3,
+        floor - tall * 0.35,
+        bx - 9 + move,
+        floor - tall * 0.7,
+        bx + move,
+        floor - tall,
+      );
+      context.stroke();
+    }
+    // Skrzynia ze skarbem.
+    const cx = width * 0.76;
+    context.fillStyle = "#8a5a35";
+    context.beginPath();
+    context.roundRect(cx - 17, floor - 17, 34, 17, 3);
+    context.fill();
+    context.fillStyle = "#ffd76a";
+    ellipse(context, cx, floor - 17, 14, 4.5);
+    for (let coin = 0; coin < 4; coin += 1) circle(context, cx - 9 + coin * 6, floor - 20 - (coin % 2) * 2, 3);
+    context.fillStyle = "#a8703f";
+    context.save();
+    context.translate(cx - 17, floor - 18);
+    context.rotate(-0.55 - 0.05 * Math.sin(time * 1.2));
+    context.beginPath();
+    context.roundRect(0, -9, 34, 9, [8, 8, 0, 0]);
+    context.fill();
+    context.restore();
+    context.fillStyle = "#ffd76a";
+    context.fillRect(cx - 2.5, floor - 13, 5, 6);
+    for (let bubble = 0; bubble < 12; bubble += 1) {
+      const rise = (time * (14 + (bubble % 4) * 5) + bubble * 41) % (floor + 20);
+      const bx = (bubble * 83.7 + 24) % width;
+      context.fillStyle = "rgba(255, 255, 255, 0.4)";
+      circle(context, bx + Math.sin(time * 1.5 + bubble) * 5, floor - rise, 2 + (bubble % 3));
+    }
+  },
+
+  // Cukierkowa kraina: pagórki z lukru w paski, piernikowa chatka, laski cukrowe, obłoki z waty i sypiąca się kolorowa
+  // posypka; brzeg podłoża spływa jak polewa.
+  cukierkowy(context, width, height, floor, time) {
+    // Obłoki z waty cukrowej.
+    for (let cloud = 0; cloud < 3; cloud += 1) {
+      const span = width + 140;
+      const cx = ((time * (4 + cloud * 2) + cloud * span * 0.37) % span) - 70;
+      const cy = height * (0.1 + cloud * 0.08);
+      context.fillStyle = cloud % 2 ? "#c9ecff" : "#ffc2e2";
+      for (const [dx, dy, r] of [
+        [-18, 3, 11],
+        [-4, -4, 15],
+        [13, -1, 13],
+        [26, 4, 9],
+      ])
+        circle(context, cx + dx, cy + dy, r);
+    }
+    // Pagórki w cukrowe paski.
+    for (const [fx, r, tone, stripe] of [
+      [0.16, 0.3, "#ff9fc8", "#ffd6ea"],
+      [0.5, 0.24, "#ffe08a", "#fff3c8"],
+      [0.88, 0.32, "#9fe0cc", "#d8f6ec"],
+    ]) {
+      const hx = width * fx;
+      const hw = width * r;
+      const hh = height * 0.24;
+      context.save();
+      context.beginPath();
+      context.ellipse(hx, floor, hw, hh, 0, Math.PI, Math.PI * 2);
+      context.fillStyle = tone;
+      context.fill();
+      context.clip();
+      context.strokeStyle = stripe;
+      context.lineWidth = 9;
+      for (let line = -4; line <= 4; line += 1) {
+        context.beginPath();
+        context.moveTo(hx + line * hw * 0.3, floor);
+        context.quadraticCurveTo(hx + line * hw * 0.2, floor - hh * 0.8, hx + line * hw * 0.05, floor - hh);
+        context.stroke();
+      }
+      context.restore();
+    }
+    // Piernikowa chatka: ściany, dach z lukrem i cukierkami, drzwi i okno-serduszko.
+    const hx = width * 0.82;
+    const hw = Math.min(74, width * 0.19);
+    const hh = height * 0.17;
+    context.fillStyle = "#b9733f";
+    context.fillRect(hx - hw / 2, floor - hh, hw, hh);
+    context.fillStyle = "#8a4f2a";
+    polygon(context, [
+      [hx - hw * 0.66, floor - hh + 3],
+      [hx, floor - hh * 1.95],
+      [hx + hw * 0.66, floor - hh + 3],
+    ]);
+    context.fillStyle = "#ffffff";
+    for (let drop = 0; drop <= 6; drop += 1) {
+      const t = drop / 6;
+      circle(context, hx - hw * 0.62 + hw * 1.24 * t, floor - hh + 3, 5 + (drop % 2) * 2.5);
+    }
+    for (let candy = 0; candy < 5; candy += 1) {
+      const t = (candy + 0.5) / 5;
+      const side = t < 0.5 ? t * 2 : (1 - t) * 2;
+      context.fillStyle = ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#c98ad8"][candy];
+      circle(context, hx - hw * 0.42 + hw * 0.84 * t, floor - hh * (1.08 + side * 0.62), 3.4);
+    }
+    context.fillStyle = "#6b3a22";
+    context.beginPath();
+    context.roundRect(hx - 8, floor - hh * 0.66, 16, hh * 0.66, [8, 8, 0, 0]);
+    context.fill();
+    context.fillStyle = "#ffe9a8";
+    circle(context, hx + 5, floor - hh * 0.3, 1.5);
+    for (const side of [-1, 1]) {
+      context.fillStyle = "#fff3c8";
+      context.beginPath();
+      context.roundRect(hx + side * hw * 0.32 - 6, floor - hh * 0.72, 12, 12, 3);
+      context.fill();
+    }
+    // Laski cukrowe.
+    for (const [fx, size, flip] of [
+      [0.09, 1, 1],
+      [0.27, 0.72, -1],
+      [0.66, 0.66, 1],
+    ]) {
+      const lx = width * fx;
+      const tall = height * 0.22 * size;
+      const r = 9 * size;
+      const path = () => {
+        context.beginPath();
+        context.moveTo(lx, floor);
+        context.lineTo(lx, floor - tall);
+        context.arc(lx + flip * r, floor - tall, r, flip > 0 ? Math.PI : 0, flip > 0 ? Math.PI * 2 : Math.PI, flip < 0);
+      };
+      context.lineCap = "round";
+      context.strokeStyle = "#ffffff";
+      context.lineWidth = 8 * size;
+      path();
+      context.stroke();
+      context.strokeStyle = "#ff5a7a";
+      context.lineCap = "butt";
+      context.setLineDash([6 * size, 7 * size]);
+      path();
+      context.stroke();
+      context.setLineDash([]);
+    }
+    // Posypka z nieba.
+    for (let sprinkle = 0; sprinkle < 16; sprinkle += 1) {
+      const fall = (time * (16 + (sprinkle % 4) * 4) + sprinkle * 29) % floor;
+      context.fillStyle = ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#c98ad8"][sprinkle % 5];
+      ellipse(context, (sprinkle * 61.7 + 11) % width, fall, 3, 1.2, time * 1.5 + sprinkle);
+    }
+    // Polewa spływająca z brzegu podłoża.
+    context.fillStyle = "#ffd6ea";
+    for (let drip = 0; drip * 20 < width + 20; drip += 1) circle(context, drip * 20, floor + 1, 9 + (drip % 3) * 2);
+  },
+
+  // Kozia hala: góry ze śniegiem, bacówka, obłoki, płotek i trzy kózki — skubią trawę, mrugają, a jedna podskakuje.
+  koziaHala(context, width, height, floor, time) {
+    context.fillStyle = "#ffe27a";
+    circle(context, width * 0.12, height * 0.13, 15);
+    for (const [fx, tall, wide, tone] of [
+      [0.24, 0.4, 0.34, "#8fa3c4"],
+      [0.78, 0.44, 0.38, "#8198be"],
+      [0.5, 0.52, 0.4, "#6f88b2"],
+    ]) {
+      const mx = width * fx;
+      const top = floor - height * tall;
+      const half = width * wide;
+      context.fillStyle = tone;
+      polygon(context, [
+        [mx - half, floor],
+        [mx, top],
+        [mx + half, floor],
+      ]);
+      context.fillStyle = "#ffffff";
+      polygon(context, [
+        [mx - half * 0.24, top + height * tall * 0.24],
+        [mx, top],
+        [mx + half * 0.24, top + height * tall * 0.24],
+        [mx + half * 0.12, top + height * tall * 0.19],
+        [mx + half * 0.03, top + height * tall * 0.27],
+        [mx - half * 0.1, top + height * tall * 0.18],
+      ]);
+    }
+    context.fillStyle = "rgba(255, 255, 255, 0.85)";
+    for (let cloud = 0; cloud < 3; cloud += 1) {
+      const span = width + 120;
+      const cx = ((time * (5 + cloud * 2) + cloud * span * 0.4) % span) - 60;
+      const cy = height * (0.1 + cloud * 0.1);
+      ellipse(context, cx, cy, 25, 7);
+      circle(context, cx + 7, cy - 5, 8);
+      circle(context, cx - 7, cy - 3, 6);
+    }
+    context.fillStyle = "#79bd5c";
+    ellipse(context, width * 0.16, floor + 4, width * 0.34, height * 0.12);
+    ellipse(context, width * 0.86, floor + 4, width * 0.36, height * 0.14);
+    // Bacówka z dymem z komina.
+    const hx = width * 0.88;
+    const hy = floor - height * 0.09;
+    context.fillStyle = "#9a6a42";
+    context.fillRect(hx - 21, hy - 20, 42, 24);
+    context.strokeStyle = "rgba(70, 44, 26, 0.5)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    for (const dy of [-14, -8, -2]) {
+      context.moveTo(hx - 21, hy + dy);
+      context.lineTo(hx + 21, hy + dy);
+    }
+    context.stroke();
+    context.fillStyle = "#6a4a34";
+    polygon(context, [
+      [hx - 29, hy - 18],
+      [hx, hy - 42],
+      [hx + 29, hy - 18],
+    ]);
+    context.fillStyle = "#ffe9a8";
+    context.fillRect(hx - 14, hy - 13, 9, 9);
+    context.fillStyle = "#4a3226";
+    context.fillRect(hx + 3, hy - 14, 10, 18);
+    for (let puff = 0; puff < 3; puff += 1) {
+      const rise = (time * 9 + puff * 13) % 39;
+      context.fillStyle = `rgba(255, 255, 255, ${0.6 * (1 - rise / 39)})`;
+      circle(context, hx + 14 + Math.sin(time + puff) * 3, hy - 38 - rise, 3 + rise * 0.12);
+    }
+    // Płotek.
+    context.fillStyle = "#c9a06a";
+    context.fillRect(0, floor - 15, width, 3);
+    context.fillRect(0, floor - 8, width, 3);
+    for (let post = 10; post < width; post += 34) context.fillRect(post, floor - 20, 4, 20);
+    // Kózki: biała przy lewym brzegu, ruda skubiąca trawę i mała, która podskakuje.
+    const hop = Math.abs(Math.sin(time * 2.4)) * 9;
+    goat(context, width * 0.11, floor - height * 0.075, 1, 1, "#ffffff", time, 0);
+    goat(context, width * 0.27, floor - 3, 0.82, -1, "#d9a066", time, 1.6);
+    goat(context, width * 0.71, floor - 3 - hop, 0.66, 1, "#fff3e0", time, 2.9);
+  },
+
+  // Herbaciany ogród: girlanda z chorągiewek, wielki czajnik nalewający herbatę do filiżanki i stolik w kratkę z wieżą
+  // filiżanek i babeczką; para układa się w serduszka.
+  herbaciany(context, width, height, floor, time) {
+    // Girlanda z chorągiewek.
+    context.strokeStyle = "#c98a6a";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(0, height * 0.05);
+    context.quadraticCurveTo(width * 0.25, height * 0.2, width * 0.5, height * 0.07);
+    context.quadraticCurveTo(width * 0.75, height * 0.2, width, height * 0.05);
+    context.stroke();
+    for (let flag = 0; flag < 12; flag += 1) {
+      const half = flag < 6 ? 0 : 1;
+      const t = ((flag % 6) + 0.5) / 6;
+      const u = 1 - t;
+      const fx = (half * 0.5 + 0.5 * t) * width;
+      const y0 = half ? 0.07 : 0.05;
+      const y1 = half ? 0.05 : 0.07;
+      const fy = (u * u * y0 + 2 * u * t * 0.2 + t * t * y1) * height;
+      const swing = Math.sin(time * 1.6 + flag) * 2;
+      context.fillStyle = ["#ff9fb2", "#ffd76a", "#9fd8c0", "#a8c8f8"][flag % 4];
+      polygon(context, [
+        [fx - 7, fy],
+        [fx + 7, fy],
+        [fx + swing, fy + 14],
+      ]);
+    }
+    // Krzewy w tle.
+    context.fillStyle = "rgba(120, 178, 110, 0.55)";
+    for (const [fx, r] of [
+      [0.04, 34],
+      [0.4, 26],
+      [0.6, 24],
+      [0.97, 38],
+    ])
+      circle(context, width * fx, floor - r * 0.35, r);
+    // Czajnik: pękaty, w kropki, przechyla się i nalewa herbatę.
+    const px = width * 0.17;
+    const py = floor - height * 0.27;
+    const pr = Math.min(31, width * 0.082);
+    const tilt = 0.28 + 0.05 * Math.sin(time * 0.9);
+    const cupX = px + pr * 2.05;
+    context.fillStyle = "#b9743a";
+    context.fillRect(cupX - 1.8, py + pr * 0.42, 3.6, floor - pr * 0.75 - py - pr * 0.42);
+    context.save();
+    context.translate(px, py);
+    context.rotate(tilt);
+    context.strokeStyle = "#5f9fd0";
+    context.lineWidth = pr * 0.22;
+    context.lineCap = "round";
+    context.beginPath();
+    context.arc(-pr * 0.95, 0, pr * 0.55, Math.PI * 0.5, Math.PI * 1.5);
+    context.stroke();
+    context.fillStyle = "#6fb0e0";
+    polygon(context, [
+      [pr * 0.6, pr * 0.35],
+      [pr * 1.75, -pr * 0.55],
+      [pr * 1.98, -pr * 0.36],
+      [pr * 0.75, pr * 0.72],
+    ]);
+    context.fillStyle = "#7fc0ee";
+    ellipse(context, 0, 0, pr * 1.08, pr * 0.95);
+    context.fillStyle = "#ffffff";
+    for (const [dx, dy] of [
+      [-0.5, -0.3],
+      [0.1, -0.5],
+      [0.55, -0.05],
+      [-0.2, 0.15],
+      [-0.7, 0.3],
+      [0.3, 0.5],
+    ])
+      circle(context, dx * pr, dy * pr, pr * 0.11);
+    context.fillStyle = "#5f9fd0";
+    ellipse(context, 0, -pr * 0.88, pr * 0.55, pr * 0.16);
+    context.fillStyle = "#ffd76a";
+    circle(context, 0, -pr * 1.1, pr * 0.16);
+    context.restore();
+    // Filiżanka pod czajnikiem.
+    teacupDecor(context, cupX, floor, pr * 0.62, "#ffb3cf");
+    // Stolik z kraciastym obrusem.
+    const tx = width * 0.82;
+    const tw = Math.min(88, width * 0.24);
+    const ty = floor - height * 0.15;
+    context.fillStyle = "#a8764a";
+    context.fillRect(tx - 3, ty, 6, floor - ty);
+    context.fillRect(tx - tw * 0.22, floor - 4, tw * 0.44, 4);
+    context.fillStyle = "#fffaf0";
+    context.beginPath();
+    context.roundRect(tx - tw / 2, ty - 4, tw, 15, 5);
+    context.fill();
+    context.fillStyle = "#ff9fb2";
+    const squares = 10;
+    for (let square = 0; square < squares; square += 1) {
+      const qx = tx - tw / 2 + 2 + (square * (tw - 4)) / squares;
+      context.fillRect(qx, square % 2 ? ty - 3 : ty + 3.5, (tw - 4) / squares, 6);
+    }
+    for (const [index, tone] of ["#b7e3a8", "#ffd76a", "#c9b0f0"].entries()) {
+      teacupDecor(
+        context,
+        tx - tw * 0.2 + Math.sin(time * 1.2 + index) * index * 0.8,
+        ty - 4 - index * 11,
+        10 - index,
+        tone,
+      );
+    }
+    context.fillStyle = "#c98a4b";
+    polygon(context, [
+      [tx + tw * 0.14, ty - 15],
+      [tx + tw * 0.4, ty - 15],
+      [tx + tw * 0.35, ty - 4],
+      [tx + tw * 0.19, ty - 4],
+    ]);
+    context.fillStyle = "#ffb3dc";
+    circle(context, tx + tw * 0.2, ty - 17, 6);
+    circle(context, tx + tw * 0.34, ty - 17, 6);
+    circle(context, tx + tw * 0.27, ty - 21, 7);
+    context.fillStyle = "#e8302c";
+    circle(context, tx + tw * 0.27, ty - 29, 3);
+    // Para w kształcie serduszek.
+    for (let puff = 0; puff < 5; puff += 1) {
+      const rise = (time * 10 + puff * 15) % 75;
+      const sx = puff % 2 ? cupX : tx - tw * 0.2;
+      const sy = (puff % 2 ? floor - pr * 0.9 : ty - 42) - rise;
+      heartDecor(
+        context,
+        sx + Math.sin(time * 1.4 + puff * 2) * 5,
+        sy,
+        3 + rise * 0.05,
+        `rgba(255, 150, 170, ${0.6 * (1 - rise / 75)})`,
+      );
+    }
+  },
+
+  // Ogród czasu: wielki księżyc-zegar z chodzącymi wskazówkami, kręcące się koła zębate, wahadło, klepsydra
+  // z przesypującym się piaskiem i drobne iskierki.
+  czasu(context, width, height, floor, time) {
+    stars(context, width, floor * 0.7, 16, time);
+    const mx = width * 0.77;
+    const my = height * 0.25;
+    const mr = Math.min(52, height * 0.2);
+    const glow = context.createRadialGradient(mx, my, 0, mx, my, mr * 1.9);
+    glow.addColorStop(0, "rgba(255, 226, 160, 0.55)");
+    glow.addColorStop(1, "rgba(255, 226, 160, 0)");
+    context.fillStyle = glow;
+    circle(context, mx, my, mr * 1.9);
+    context.fillStyle = "#d9a24a";
+    circle(context, mx, my, mr * 1.08);
+    context.fillStyle = "#fff3d0";
+    circle(context, mx, my, mr);
+    context.strokeStyle = "#8a6a5a";
+    for (let hour = 0; hour < 12; hour += 1) {
+      const angle = (hour * Math.PI) / 6;
+      const from = hour % 3 ? 0.84 : 0.74;
+      context.lineWidth = hour % 3 ? 2 : 3.5;
+      context.beginPath();
+      context.moveTo(mx + Math.cos(angle) * mr * from, my + Math.sin(angle) * mr * from);
+      context.lineTo(mx + Math.cos(angle) * mr * 0.92, my + Math.sin(angle) * mr * 0.92);
+      context.stroke();
+    }
+    context.lineCap = "round";
+    context.strokeStyle = "#4a3a5a";
+    for (const [angle, length, thick] of [
+      [time * 0.03 + 0.9, 0.46, 4.5],
+      [time * 0.36, 0.7, 3],
+    ]) {
+      context.lineWidth = thick;
+      context.beginPath();
+      context.moveTo(mx, my);
+      context.lineTo(mx + Math.sin(angle) * mr * length, my - Math.cos(angle) * mr * length);
+      context.stroke();
+    }
+    context.fillStyle = "#e8604f";
+    circle(context, mx, my, 4);
+    // Koła zębate — zazębione, kręcą się w przeciwne strony.
+    cog(context, width * 0.1, floor - 30, 36, 14, time * 0.35, "#b9824f");
+    cog(context, width * 0.1 + 54, floor - 62, 22, 9, -time * 0.55 + 0.2, "#d9a24a");
+    cog(context, width * 0.1 - 2, floor - 92, 19, 8, -time * 0.62, "#9a6f8a");
+    // Wahadło.
+    const wx = width * 0.4;
+    const swing = Math.sin(time * 1.7) * 0.42;
+    const length = height * 0.32;
+    const bobX = wx + Math.sin(swing) * length;
+    const bobY = Math.cos(swing) * length;
+    context.strokeStyle = "#d9a24a";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(wx, 0);
+    context.lineTo(bobX, bobY);
+    context.stroke();
+    context.fillStyle = "#ffcf6a";
+    circle(context, bobX, bobY, 11);
+    context.fillStyle = "rgba(255, 255, 255, 0.6)";
+    circle(context, bobX - 3.5, bobY - 3.5, 3.5);
+    // Klepsydra.
+    const kx = width * 0.9;
+    const kh = height * 0.2;
+    const kw = kh * 0.52;
+    const sand = (time * 0.05) % 1;
+    context.fillStyle = "rgba(220, 240, 255, 0.55)";
+    polygon(context, [
+      [kx - kw / 2, floor - kh],
+      [kx + kw / 2, floor - kh],
+      [kx + 2, floor - kh / 2],
+      [kx + kw / 2, floor],
+      [kx - kw / 2, floor],
+      [kx - 2, floor - kh / 2],
+    ]);
+    context.fillStyle = "#ffcf6a";
+    const upper = (1 - sand) * 0.8;
+    polygon(context, [
+      [kx - (kw / 2) * upper, floor - kh / 2 - (kh / 2) * upper],
+      [kx + (kw / 2) * upper, floor - kh / 2 - (kh / 2) * upper],
+      [kx, floor - kh / 2],
+    ]);
+    polygon(context, [
+      [kx - (kw / 2) * 0.92, floor - 3],
+      [kx, floor - 3 - kh * 0.4 * sand],
+      [kx + (kw / 2) * 0.92, floor - 3],
+    ]);
+    context.fillRect(kx - 0.8, floor - kh / 2, 1.6, kh / 2 - 3);
+    context.fillStyle = "#8a5a3a";
+    context.fillRect(kx - kw * 0.6, floor - kh - 4, kw * 1.2, 5);
+    context.fillRect(kx - kw * 0.6, floor - 4, kw * 1.2, 5);
+    fireflies(context, width, floor, 8, time, "#ffe9a8");
+  },
+
+  // Dolina dinozaurów: dymiący wulkan, wielkie paprocie, latające pterodaktyle i długoszyi dinozaur, który rozgląda się,
+  // mruga i macha ogonem; obok jajka w gnieździe.
+  dinozaury(context, width, height, floor, time) {
+    context.fillStyle = "rgba(255, 255, 255, 0.55)";
+    circle(context, width * 0.2, height * 0.15, 20);
+    // Wulkan.
+    const vx = width * 0.2;
+    const vt = floor - height * 0.36;
+    for (let puff = 0; puff < 5; puff += 1) {
+      const rise = (time * 11 + puff * 16) % 80;
+      context.fillStyle = `rgba(150, 120, 120, ${0.55 * (1 - rise / 80)})`;
+      circle(context, vx + Math.sin(time * 0.8 + puff) * 6 + rise * 0.2, vt - 4 - rise, 7 + rise * 0.18);
+    }
+    context.fillStyle = "#a87558";
+    polygon(context, [
+      [vx - width * 0.26, floor],
+      [vx - 17, vt],
+      [vx + 17, vt],
+      [vx + width * 0.26, floor],
+    ]);
+    context.fillStyle = "#ff8a3c";
+    const spill = 0.5 + 0.5 * Math.sin(time * 1.5);
+    polygon(context, [
+      [vx - 17, vt],
+      [vx + 17, vt],
+      [vx + 13, vt + 14 + spill * 5],
+      [vx + 7, vt + 9],
+      [vx + 1, vt + 25 + spill * 8],
+      [vx - 6, vt + 11],
+      [vx - 12, vt + 17],
+    ]);
+    context.fillStyle = "#ffd23f";
+    ellipse(context, vx, vt, 16, 3.5);
+    // Pagórki w oddali.
+    context.fillStyle = "rgba(130, 170, 90, 0.6)";
+    ellipse(context, width * 0.55, floor + 2, width * 0.3, height * 0.1);
+    ellipse(context, width * 0.95, floor + 2, width * 0.3, height * 0.13);
+    // Pterodaktyle.
+    context.fillStyle = "rgba(120, 90, 110, 0.75)";
+    for (let bird = 0; bird < 2; bird += 1) {
+      const span = width + 90;
+      const bx = ((time * (20 + bird * 7) + bird * span * 0.55) % span) - 45;
+      const by = height * (0.12 + bird * 0.12) + Math.sin(time * 1.6 + bird) * 6;
+      const flap = Math.sin(time * 4 + bird * 2) * 8;
+      polygon(context, [
+        [bx - 22, by - flap],
+        [bx - 5, by - 2],
+        [bx + 8, by - 3],
+        [bx + 20, by - 6],
+        [bx + 9, by + 2],
+        [bx, by + 5],
+      ]);
+      polygon(context, [
+        [bx + 12, by - 5],
+        [bx + 3, by - 9],
+        [bx + 7, by - 3],
+      ]);
+      polygon(context, [
+        [bx - 4, by + 2],
+        [bx + 24, by - flap * 0.9 - 2],
+        [bx + 6, by + 3],
+      ]);
+    }
+    // Długoszyi dinozaur (po prawej): ogon, brzuch, nogi, szyja i głowa z buzią.
+    const dx = width * 0.8;
+    const size = Math.min(1.15, width / 360);
+    const body = "#6fb88a";
+    const sway = Math.sin(time * 0.9);
+    const headX = dx - 44 * size + sway * 7;
+    const headY = floor - height * 0.4 + Math.cos(time * 0.9) * 3;
+    context.strokeStyle = body;
+    context.lineCap = "round";
+    context.lineWidth = 15 * size;
+    context.beginPath();
+    context.moveTo(dx - 14 * size, floor - 36 * size);
+    context.quadraticCurveTo(dx - 44 * size, floor - 48 * size, headX + 2, headY + 6);
+    context.stroke();
+    context.lineWidth = 10 * size;
+    context.beginPath();
+    context.moveTo(dx + 24 * size, floor - 26 * size);
+    context.quadraticCurveTo(dx + 56 * size, floor - 22 * size, dx + 64 * size, floor - 40 * size + sway * 6);
+    context.stroke();
+    context.fillStyle = "#5da379";
+    for (const leg of [-14, 18]) {
+      context.beginPath();
+      context.roundRect(dx + (leg - 6) * size, floor - 24 * size, 13 * size, 24 * size, 5);
+      context.fill();
+    }
+    context.fillStyle = body;
+    ellipse(context, dx + 4 * size, floor - 32 * size, 34 * size, 20 * size);
+    for (const leg of [-22, 10]) {
+      context.beginPath();
+      context.roundRect(dx + (leg - 6) * size, floor - 24 * size, 13 * size, 24 * size, 5);
+      context.fill();
+    }
+    context.fillStyle = "#a8dcb0";
+    ellipse(context, dx + 4 * size, floor - 24 * size, 24 * size, 9 * size);
+    context.fillStyle = "#4f8f6a";
+    for (const [spotX, spotY, r] of [
+      [-10, -42, 3.4],
+      [4, -46, 4],
+      [18, -42, 3.2],
+      [-26, -58, 2.6],
+      [-34, -72, 2.2],
+    ])
+      circle(context, dx + spotX * size, floor + spotY * size, r * size);
+    context.fillStyle = body;
+    ellipse(context, headX - 5 * size, headY, 14 * size, 9.5 * size, -0.12);
+    context.fillStyle = "#2b2233";
+    if (time % 3.8 < 0.16) context.fillRect(headX - 9 * size, headY - 3 * size, 6 * size, 1.6);
+    else circle(context, headX - 6 * size, headY - 2.6 * size, 2.1 * size);
+    context.fillStyle = "rgba(255, 130, 150, 0.6)";
+    ellipse(context, headX - 1 * size, headY + 2.4 * size, 2.8 * size, 1.7 * size);
+    context.strokeStyle = "#2b2233";
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.arc(headX - 11 * size, headY + 1.4 * size, 3.4 * size, 0.3, 1.7);
+    context.stroke();
+    // Gniazdo z jajkami.
+    const nx = width * 0.36;
+    for (const [egg, tone] of ["#fff3dc", "#d8f0ff", "#ffe0ec"].entries()) {
+      const wiggle = egg === 1 ? Math.sin(time * 9) * 0.12 * Math.max(0, Math.sin(time * 0.8)) : 0;
+      context.fillStyle = tone;
+      ellipse(context, nx - 10 + egg * 10, floor - 11, 6.4, 8.6, wiggle);
+      context.fillStyle = "rgba(150, 120, 90, 0.4)";
+      circle(context, nx - 12 + egg * 10, floor - 13, 1.4);
+      circle(context, nx - 8 + egg * 10, floor - 9, 1.1);
+    }
+    context.fillStyle = "#a88a55";
+    ellipse(context, nx, floor - 2, 22, 6);
+    // Wielkie paprocie po bokach: łukowate liście z listkami po obu stronach.
+    context.strokeStyle = "#4f8a3c";
+    context.lineWidth = 2.5;
+    for (const fx of [0.01, 0.99]) {
+      for (let frond = 0; frond < 5; frond += 1) {
+        const lean = (frond - 2) * 0.45 + Math.sin(time + frond) * 0.04;
+        const x0 = width * fx;
+        const x1 = x0 + Math.sin(lean) * 14;
+        const y1 = floor - height * 0.16;
+        const x2 = x0 + Math.sin(lean) * height * 0.22;
+        const y2 = floor - Math.cos(lean) * height * 0.22;
+        context.beginPath();
+        context.moveTo(x0, floor);
+        context.quadraticCurveTo(x1, y1, x2, y2);
+        context.stroke();
+        context.fillStyle = frond % 2 ? "#6aa84f" : "#5a9a45";
+        for (let leaf = 2; leaf <= 8; leaf += 1) {
+          const t = leaf / 8;
+          const u = 1 - t;
+          const px = u * u * x0 + 2 * u * t * x1 + t * t * x2;
+          const py = u * u * floor + 2 * u * t * y1 + t * t * y2;
+          const along = Math.atan2(u * (y1 - floor) + t * (y2 - y1), u * (x1 - x0) + t * (x2 - x1));
+          const size = 8.5 * (1.15 - t * 0.75);
+          for (const side of [-1, 1]) {
+            const angle = along + side * 0.95;
+            ellipse(
+              context,
+              px + Math.cos(angle) * size * 0.8,
+              py + Math.sin(angle) * size * 0.8,
+              size,
+              size * 0.32,
+              angle,
+            );
+          }
+        }
+      }
+    }
+  },
+
+  // Muzyczny ogród: falująca pięciolinia przez całe niebo z tańczącymi nutami, gramofon z drgającą tubą, bębenek
+  // i klawisze fortepianu wzdłuż ziemi (co chwilę któryś się wciska).
+  muzyczny(context, width, height, floor, time) {
+    const wave = (px, line) =>
+      height * (0.13 + line * 0.035) +
+      Math.sin(px * 0.018 + time * 0.8) * height * 0.045 +
+      Math.sin(px * 0.007) * height * 0.03;
+    context.strokeStyle = "rgba(120, 100, 170, 0.45)";
+    context.lineWidth = 1.6;
+    for (let line = 0; line < 5; line += 1) {
+      context.beginPath();
+      for (let px = 0; px <= width + 12; px += 12) {
+        if (px) context.lineTo(px, wave(px, line));
+        else context.moveTo(px, wave(px, line));
+      }
+      context.stroke();
+    }
+    const tones = ["#ff7fb0", "#5f8fe8", "#f0a030", "#5fbf8a", "#a97fe0"];
+    for (let note = 0; note < 7; note += 1) {
+      const span = width + 40;
+      const nx = ((time * 14 + note * span * 0.143) % span) - 20;
+      const ny = wave(nx, (note * 3) % 5) + Math.sin(time * 3 + note) * 2;
+      noteDecor(context, nx, ny, 5.4, tones[note % 5], note % 3 === 0);
+    }
+    // Gramofon: skrzynka z korbką i wielka tuba-kwiat, z której lecą nutki.
+    const gx = width * 0.15;
+    const beat = 1 + 0.05 * Math.sin(time * 6);
+    context.fillStyle = "#8a5a35";
+    context.beginPath();
+    context.roundRect(gx - 25, floor - 24, 50, 24, 4);
+    context.fill();
+    context.fillStyle = "#6a4226";
+    context.fillRect(gx - 28, floor - 27, 56, 5);
+    context.fillStyle = "#2b2233";
+    ellipse(context, gx, floor - 29, 20, 4);
+    context.fillStyle = "#ff7f7a";
+    ellipse(context, gx + Math.cos(time * 3) * 5, floor - 29, 4.5, 1.4);
+    context.strokeStyle = "#c98a3a";
+    context.lineWidth = 5;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(gx + 16, floor - 30);
+    context.quadraticCurveTo(gx + 30, floor - 52, gx + 14, floor - 58);
+    context.stroke();
+    context.save();
+    context.translate(gx + 14, floor - 58);
+    context.rotate(-0.55);
+    context.scale(beat, beat);
+    context.fillStyle = "#ffc24a";
+    polygon(context, [
+      [-4, 3],
+      [4, 3],
+      [23, -36],
+      [-23, -36],
+    ]);
+    context.fillStyle = "#ffd98a";
+    for (let petal = -2; petal <= 2; petal += 1) ellipse(context, petal * 10, -37, 7.5, 6);
+    context.fillStyle = "#c97a2a";
+    ellipse(context, 0, -37, 19, 4.6);
+    context.restore();
+    for (let puff = 0; puff < 3; puff += 1) {
+      const rise = (time * 13 + puff * 19) % 57;
+      context.globalAlpha = 1 - rise / 57;
+      noteDecor(
+        context,
+        gx - 10 - rise * 0.35 + Math.sin(time * 2 + puff) * 4,
+        floor - 98 - rise * 0.5,
+        4,
+        tones[puff + 1],
+        puff % 2 === 1,
+      );
+      context.globalAlpha = 1;
+    }
+    // Bębenek z pałeczkami.
+    const bx = width * 0.85;
+    const drum = Math.max(0, Math.sin(time * 6));
+    context.fillStyle = "#e8605f";
+    context.fillRect(bx - 23, floor - 30, 46, 26);
+    ellipse(context, bx, floor - 5, 23, 6);
+    context.strokeStyle = "#fff3d0";
+    context.lineWidth = 2;
+    context.beginPath();
+    for (let zig = 0; zig < 6; zig += 1) {
+      const zx = bx - 23 + zig * 9.2;
+      if (zig) context.lineTo(zx, zig % 2 ? floor - 7 : floor - 27);
+      else context.moveTo(zx, floor - 27);
+    }
+    context.stroke();
+    context.fillStyle = "#ffd76a";
+    ellipse(context, bx, floor - 30, 24.5, 7.4);
+    context.fillStyle = "#fffaf0";
+    ellipse(context, bx, floor - 31, 21, 5.6);
+    context.strokeStyle = "#a8764a";
+    context.lineWidth = 3;
+    for (const side of [-1, 1]) {
+      const lift = side > 0 ? drum : 1 - drum;
+      context.beginPath();
+      context.moveTo(bx + side * 27, floor - 54 - lift * 8);
+      context.lineTo(bx + side * 7, floor - 34 - lift * 10);
+      context.stroke();
+      context.fillStyle = "#ffffff";
+      circle(context, bx + side * 7, floor - 34 - lift * 10, 3);
+    }
+    // Klawisze fortepianu wzdłuż ziemi.
+    const key = 15;
+    const pressed = Math.floor(time * 3) * 5;
+    const keys = Math.ceil(width / key);
+    for (let index = 0; index < keys; index += 1) {
+      const down = index === pressed % keys || index === (pressed + 7) % keys ? 2.5 : 0;
+      context.fillStyle = down ? tones[index % 5] : "#ffffff";
+      context.fillRect(index * key + 0.6, floor - 12 + down, key - 1.2, 13);
+    }
+    context.fillStyle = "#3b2f4a";
+    for (let index = 0; index < keys; index += 1) {
+      if ([0, 1, 3, 4, 5].includes(index % 7)) context.fillRect(index * key + key * 0.7, floor - 12, key * 0.58, 7);
+    }
+  },
+
+  // Kraina zorzy: gwiazdy i falujące zasłony zorzy na nocnym niebie, ośnieżone świerki, igloo ze światłem, renifer, który
+  // mruga i kręci uszami, i padający śnieg.
+  zorza(context, width, height, floor, time) {
+    stars(context, width, floor * 0.8, 24, time);
+    // Zasłony zorzy: falująca, jasna dolna krawędź i światło niknące ku górze (kilka nałożonych, coraz wyższych pasów).
+    for (const [layer, [r, g, b]] of [
+      [180, 140, 255],
+      [111, 200, 255],
+      [95, 232, 176],
+    ].entries()) {
+      const low = (px) =>
+        height * (0.17 + layer * 0.075) +
+        Math.sin(px * 0.013 + time * 0.45 + layer * 2.1) * height * 0.045 +
+        Math.sin(px * 0.041 - time * 0.7 + layer) * height * 0.014;
+      const tall = (px) =>
+        height * (0.19 + 0.035 * Math.sin(px * 0.11 + time * 0.9 + layer) + 0.02 * Math.sin(px * 0.23 - time));
+      const strips = 7;
+      context.fillStyle = `rgba(${r}, ${g}, ${b}, 0.085)`;
+      for (let strip = 1; strip <= strips; strip += 1) {
+        const reach = (strip / strips) ** 1.4;
+        context.beginPath();
+        for (let px = 0; px <= width + 8; px += 8) context.lineTo(px, low(px));
+        for (let px = Math.ceil(width / 8) * 8; px >= 0; px -= 8) context.lineTo(px, low(px) - tall(px) * reach);
+        context.closePath();
+        context.fill();
+      }
+      context.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.55)`;
+      context.lineWidth = 2;
+      context.beginPath();
+      for (let px = 0; px <= width + 8; px += 8) context.lineTo(px, low(px));
+      context.stroke();
+      // Pojedyncze promienie wędrujące w zasłonie.
+      context.fillStyle = `rgba(${r}, ${g}, ${b}, 0.16)`;
+      for (let ray = 0; ray < 10; ray += 1) {
+        const px = ((ray * 67 + layer * 29 + time * 4) % (width + 20)) - 10;
+        const long = tall(px) * (0.7 + 0.5 * Math.sin(time * 0.8 + ray * 1.9 + layer) ** 2);
+        context.fillRect(px, low(px) - long, 6, long);
+      }
+    }
+    // Zaspy i świerki.
+    context.fillStyle = "#cfe6f5";
+    ellipse(context, width * 0.2, floor + 4, width * 0.34, height * 0.1);
+    ellipse(context, width * 0.82, floor + 4, width * 0.34, height * 0.12);
+    for (const [fx, size] of [
+      [0.05, 1],
+      [0.16, 0.74],
+      [0.96, 1.05],
+    ]) {
+      const tx = width * fx;
+      const tall = height * 0.36 * size;
+      context.fillStyle = "#6a4a3a";
+      context.fillRect(tx - 3, floor - 14, 6, 14);
+      for (let tier = 0; tier < 3; tier += 1) {
+        const ty = floor - 10 - (tall / 3.3) * tier;
+        const tw = (26 - tier * 6.5) * size;
+        context.fillStyle = "#2f6a5f";
+        polygon(context, [
+          [tx - tw, ty],
+          [tx, ty - tall * 0.42],
+          [tx + tw, ty],
+        ]);
+        context.fillStyle = "#f4fbff";
+        polygon(context, [
+          [tx - tw * 0.46, ty - tall * 0.225],
+          [tx, ty - tall * 0.42],
+          [tx + tw * 0.46, ty - tall * 0.225],
+          [tx + tw * 0.14, ty - tall * 0.18],
+          [tx - tw * 0.16, ty - tall * 0.2],
+        ]);
+      }
+    }
+    // Igloo z ciepłym światłem w wejściu.
+    const ix = width * 0.79;
+    const ir = Math.min(40, width * 0.11);
+    context.fillStyle = "#eaf6ff";
+    context.beginPath();
+    context.ellipse(ix, floor, ir, ir * 0.92, 0, Math.PI, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#a9cfe4";
+    context.lineWidth = 1.6;
+    context.beginPath();
+    for (const level of [0.3, 0.58, 0.82]) {
+      const half = Math.sqrt(1 - level * level) * ir;
+      context.moveTo(ix - half, floor - ir * 0.92 * level);
+      context.lineTo(ix + half, floor - ir * 0.92 * level);
+    }
+    for (const [offset, from, to] of [
+      [-0.5, 0, 0.3],
+      [0.55, 0, 0.3],
+      [-0.2, 0.3, 0.58],
+      [0.35, 0.3, 0.58],
+      [0, 0.58, 0.82],
+    ]) {
+      context.moveTo(ix + offset * ir, floor - ir * 0.92 * from);
+      context.lineTo(ix + offset * ir * 0.94, floor - ir * 0.92 * to);
+    }
+    context.stroke();
+    const warm = 0.8 + 0.2 * Math.sin(time * 2.6);
+    context.fillStyle = "#d8ecf8";
+    context.beginPath();
+    context.ellipse(ix - ir * 0.62, floor, ir * 0.42, ir * 0.54, 0, Math.PI, Math.PI * 2);
+    context.fill();
+    context.fillStyle = `rgba(255, 201, 96, ${warm})`;
+    context.beginPath();
+    context.ellipse(ix - ir * 0.66, floor, ir * 0.27, ir * 0.38, 0, Math.PI, Math.PI * 2);
+    context.fill();
+    // Renifer: tułów, nogi, szyja z białym kołnierzem, poroże i czerwony nosek.
+    const rx = width * 0.29;
+    const nod = Math.sin(time * 0.9) * 2;
+    context.fillStyle = "#8a6248";
+    for (const leg of [-12, -6, 7, 13]) context.fillRect(rx + leg - 1.6, floor - 17, 3.2, 17);
+    ellipse(context, rx, floor - 22, 18, 9.5);
+    context.fillStyle = "#f4ece0";
+    ellipse(context, rx + 15, floor - 29, 7, 9, 0.5);
+    circle(context, rx - 18, floor - 25, 3.4);
+    context.strokeStyle = "#b98a5f";
+    context.lineWidth = 2.4;
+    context.lineCap = "round";
+    context.beginPath();
+    for (const side of [-1, 1]) {
+      const ax = rx + 20 + side * 3;
+      const ay = floor - 45 + nod;
+      context.moveTo(ax, ay);
+      context.quadraticCurveTo(ax + side * 9, ay - 8, ax + side * 6, ay - 19);
+      context.moveTo(ax + side * 6, ay - 8);
+      context.lineTo(ax + side * 12, ay - 13);
+    }
+    context.stroke();
+    context.fillStyle = "#9a7050";
+    ellipse(context, rx + 14, floor - 42 + nod, 5, 2.3, -0.5 + Math.sin(time * 3) * 0.12);
+    ellipse(context, rx + 22, floor - 40 + nod, 9, 6.6, 0.25);
+    context.fillStyle = "#e8403a";
+    circle(context, rx + 30, floor - 38 + nod, 2.8);
+    context.fillStyle = "#2b2233";
+    if ((time + 2) % 4.1 < 0.16) context.fillRect(rx + 20, floor - 42 + nod, 5, 1.4);
+    else circle(context, rx + 22.5, floor - 41.5 + nod, 1.7);
+    // Śnieg.
+    context.fillStyle = "rgba(255, 255, 255, 0.85)";
+    for (let flake = 0; flake < 22; flake += 1) {
+      const fall = (time * (12 + (flake % 5) * 4) + flake * 37) % (floor + 8);
+      circle(
+        context,
+        (flake * 53.9 + Math.sin(time * 0.7 + flake) * 12 + width) % width,
+        fall,
+        1.1 + (flake % 3) * 0.6,
+      );
+    }
+  },
+
+  // Kosmiczny ogród: mgławica i gwiazdy, Ziemia, planeta z pierścieniem, sowia rakieta okrążająca niebo, spadające
+  // gwiazdy i zielony kosmita w spodku; ziemia z kraterami.
+  kosmiczny(context, width, height, floor, time) {
+    for (const [fx, fy, r, tone] of [
+      [0.3, 0.2, 0.34, "180, 90, 220"],
+      [0.72, 0.36, 0.3, "70, 130, 235"],
+    ]) {
+      const nebula = context.createRadialGradient(width * fx, height * fy, 0, width * fx, height * fy, width * r);
+      nebula.addColorStop(0, `rgba(${tone}, 0.42)`);
+      nebula.addColorStop(1, `rgba(${tone}, 0)`);
+      context.fillStyle = nebula;
+      circle(context, width * fx, height * fy, width * r);
+    }
+    stars(context, width, floor, 38, time);
+    // Ziemia.
+    const ex = width * 0.16;
+    const ey = height * 0.22;
+    const er = Math.min(27, width * 0.075);
+    context.fillStyle = "rgba(120, 200, 255, 0.25)";
+    circle(context, ex, ey, er * 1.25);
+    context.fillStyle = "#4f9fe8";
+    circle(context, ex, ey, er);
+    context.save();
+    context.beginPath();
+    context.arc(ex, ey, er, 0, Math.PI * 2);
+    context.clip();
+    context.fillStyle = "#6fcf7a";
+    for (let land = 0; land < 4; land += 1) {
+      const lx = ((land * 26 + time * 3) % 104) - 52;
+      ellipse(
+        context,
+        ex + lx * (er / 27),
+        ey - 8 + ((land * 13) % 21),
+        er * 0.42,
+        er * (0.24 + (land % 2) * 0.12),
+        0.4,
+      );
+    }
+    context.fillStyle = "rgba(255, 255, 255, 0.7)";
+    ellipse(context, ex - er * 0.3 + Math.sin(time * 0.3) * 6, ey + er * 0.35, er * 0.5, er * 0.1);
+    context.fillStyle = "rgba(10, 10, 50, 0.25)";
+    ellipse(context, ex + er * 0.6, ey + er * 0.4, er * 0.75, er);
+    context.restore();
+    // Planeta z pierścieniem.
+    const px = width * 0.85;
+    const py = height * 0.17;
+    const pr = Math.min(21, width * 0.058);
+    const ring = (from) => {
+      context.strokeStyle = "rgba(255, 226, 170, 0.9)";
+      context.lineWidth = 4;
+      context.beginPath();
+      context.ellipse(px, py, pr * 1.75, pr * 0.45, -0.35, from, from + Math.PI);
+      context.stroke();
+    };
+    ring(Math.PI);
+    context.fillStyle = "#ff9f7a";
+    circle(context, px, py, pr);
+    context.fillStyle = "rgba(255, 220, 190, 0.7)";
+    ellipse(context, px - 2, py - pr * 0.35, pr * 0.8, pr * 0.14, -0.35);
+    ellipse(context, px + 1, py + pr * 0.3, pr * 0.86, pr * 0.12, -0.35);
+    ring(0);
+    // Spadająca gwiazda co kilka sekund.
+    const shoot = time % 5;
+    if (shoot < 0.9) {
+      const sx = width * (0.35 + shoot * 0.4);
+      const sy = height * (0.05 + shoot * 0.22);
+      const trail = context.createLinearGradient(sx - 46, sy - 25, sx, sy);
+      trail.addColorStop(0, "rgba(255, 255, 255, 0)");
+      trail.addColorStop(1, "rgba(255, 255, 255, 0.9)");
+      context.strokeStyle = trail;
+      context.lineWidth = 2.5;
+      context.beginPath();
+      context.moveTo(sx - 46, sy - 25);
+      context.lineTo(sx, sy);
+      context.stroke();
+    }
+    // Rakieta z sową w okienku leci łukiem przez niebo.
+    const flight = ((time * 0.055) % 1.25) - 0.12;
+    const fx = width * flight;
+    const fy = height * (0.42 - 0.26 * Math.sin(Math.max(0, Math.min(1, flight)) * Math.PI));
+    context.save();
+    context.translate(fx, fy);
+    context.rotate(Math.PI / 2 - 0.5 * Math.cos(Math.max(0, Math.min(1, flight)) * Math.PI));
+    context.fillStyle = "#ffb03b";
+    polygon(context, [
+      [-5, 15],
+      [5, 15],
+      [0, 28 + Math.sin(time * 30) * 4],
+    ]);
+    context.fillStyle = "#e8605f";
+    polygon(context, [
+      [-7, 6],
+      [-14, 18],
+      [-5, 15],
+    ]);
+    polygon(context, [
+      [7, 6],
+      [14, 18],
+      [5, 15],
+    ]);
+    context.fillStyle = "#f4f6ff";
+    ellipse(context, 0, 0, 8.5, 18);
+    context.fillStyle = "#e8605f";
+    polygon(context, [
+      [-6, -12],
+      [0, -20],
+      [6, -12],
+    ]);
+    context.fillStyle = "#8fd8ff";
+    circle(context, 0, -3, 5.4);
+    context.fillStyle = "#a8764a";
+    circle(context, 0, -2.4, 3.9);
+    context.fillStyle = "#ffffff";
+    circle(context, -1.6, -3.2, 1.6);
+    circle(context, 1.6, -3.2, 1.6);
+    context.fillStyle = "#2b2233";
+    circle(context, -1.6, -3.2, 0.8);
+    circle(context, 1.6, -3.2, 0.8);
+    context.restore();
+    // Spodek z machającym kosmitą.
+    const ux = width * 0.8 + Math.sin(time * 0.6) * 16;
+    const uy = height * 0.42 + Math.sin(time * 1.5) * 5;
+    context.fillStyle = "rgba(190, 255, 190, 0.16)";
+    polygon(context, [
+      [ux - 12, uy + 4],
+      [ux + 12, uy + 4],
+      [ux + 27, floor],
+      [ux - 27, floor],
+    ]);
+    context.fillStyle = "rgba(200, 240, 255, 0.6)";
+    circle(context, ux, uy - 5, 12);
+    context.fillStyle = "#8fe07a";
+    circle(context, ux, uy - 5, 7);
+    context.strokeStyle = "#8fe07a";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(ux + 5, uy - 4);
+    context.lineTo(ux + 11, uy - 11 + Math.sin(time * 6) * 3);
+    context.stroke();
+    context.fillStyle = "#2b2233";
+    circle(context, ux - 2.5, uy - 6, 1.5);
+    circle(context, ux + 2.5, uy - 6, 1.5);
+    context.fillStyle = "#b9b6d8";
+    ellipse(context, ux, uy + 2, 25, 6.5);
+    for (let light = 0; light < 5; light += 1) {
+      context.fillStyle = (light + Math.floor(time * 4)) % 2 ? "#ffd76a" : "#ff8fb8";
+      circle(context, ux - 16 + light * 8, uy + 3, 1.8);
+    }
+    // Pagórki księżycowe z kraterami.
+    context.fillStyle = "#9b97bc";
+    ellipse(context, width * 0.08, floor + 4, width * 0.24, height * 0.07);
+    ellipse(context, width * 0.94, floor + 4, width * 0.28, height * 0.08);
+    context.fillStyle = "rgba(70, 64, 110, 0.4)";
+    ellipse(context, width * 0.06, floor - 8, 11, 3.6);
+    ellipse(context, width * 0.18, floor - 4, 7, 2.4);
+    ellipse(context, width * 0.92, floor - 9, 12, 4);
+  },
+
+  // Sowi gaj: złoty wieczór, wielki księżyc, stare drzewa z dziuplami i świecącymi okienkami, sowie oczy mrugające
+  // w ciemności, domki dla sów z lampionami, przelatująca sowa i spadające piórka.
+  sowiGaj(context, width, height, floor, time) {
+    const moonX = width * 0.5;
+    const moonY = height * 0.2;
+    const glow = context.createRadialGradient(moonX, moonY, 0, moonX, moonY, height * 0.42);
+    glow.addColorStop(0, "rgba(255, 240, 200, 0.65)");
+    glow.addColorStop(1, "rgba(255, 240, 200, 0)");
+    context.fillStyle = glow;
+    circle(context, moonX, moonY, height * 0.42);
+    context.fillStyle = "#fff3cf";
+    circle(context, moonX, moonY, Math.min(34, height * 0.13));
+    stars(context, width, floor * 0.5, 14, time);
+    // Dalszy las i mrugające pary oczu.
+    context.fillStyle = "rgba(52, 74, 86, 0.6)";
+    for (let tree = 0; tree < 9; tree += 1) {
+      const tx = (tree / 8) * width;
+      const tall = height * (0.2 + ((tree * 37) % 10) * 0.012);
+      ellipse(context, tx, floor - tall * 0.6, width * 0.075, tall * 0.62);
+    }
+    for (let pair = 0; pair < 6; pair += 1) {
+      const px = width * (0.24 + pair * 0.105);
+      const py = floor - height * (0.09 + ((pair * 7) % 4) * 0.028);
+      if ((time + pair * 1.37) % 5.2 < 0.35) continue;
+      const look = Math.sin(time * 0.7 + pair) * 0.8;
+      context.fillStyle = "#ffe07a";
+      circle(context, px - 3.6, py, 3);
+      circle(context, px + 3.6, py, 3);
+      context.fillStyle = "#2b2233";
+      circle(context, px - 3.6 + look, py, 1.4);
+      circle(context, px + 3.6 + look, py, 1.4);
+    }
+    // Wielkie drzewa po bokach: pień, konary, korona, dziupla i okienka.
+    for (const side of [-1, 1]) {
+      const tx = side < 0 ? width * 0.06 : width * 0.94;
+      context.fillStyle = "#6a4a3a";
+      polygon(context, [
+        [tx - 27, floor],
+        [tx - 15, floor - height * 0.3],
+        [tx - 19, 0],
+        [tx + 19, 0],
+        [tx + 15, floor - height * 0.3],
+        [tx + 27, floor],
+      ]);
+      context.strokeStyle = "#6a4a3a";
+      context.lineCap = "round";
+      context.lineWidth = 9;
+      context.beginPath();
+      context.moveTo(tx, floor - height * 0.3);
+      context.quadraticCurveTo(
+        tx - side * width * 0.1,
+        floor - height * 0.34,
+        tx - side * width * 0.19,
+        floor - height * 0.31,
+      );
+      context.stroke();
+      context.fillStyle = "#3f6a4a";
+      for (const [dx, dy, r] of [
+        [0, -6, 42],
+        [-side * 34, 2, 30],
+        [-side * 62, -10, 25],
+      ])
+        circle(context, tx + dx, dy, r);
+      context.fillStyle = "rgba(255, 224, 122, 0.35)";
+      circle(context, tx, floor - height * 0.16, 17);
+      context.fillStyle = "#ffd76a";
+      circle(context, tx, floor - height * 0.16, 9.5);
+      context.strokeStyle = "#4a3226";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(tx, floor - height * 0.16, 9.5, 0, Math.PI * 2);
+      context.moveTo(tx, floor - height * 0.16 - 9.5);
+      context.lineTo(tx, floor - height * 0.16 + 9.5);
+      context.moveTo(tx - 9.5, floor - height * 0.16);
+      context.lineTo(tx + 9.5, floor - height * 0.16);
+      context.stroke();
+      // Domek dla sówki na konarze i sówka w okienku.
+      const hx = tx - side * width * 0.15;
+      const hy = floor - height * 0.31 + 5;
+      context.strokeStyle = "#4a3226";
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(hx, hy - 6);
+      context.lineTo(hx, hy + 5);
+      context.stroke();
+      context.fillStyle = side < 0 ? "#e8a06a" : "#8fb8d8";
+      context.fillRect(hx - 12, hy + 12, 24, 23);
+      context.fillStyle = side < 0 ? "#b9573f" : "#5f7fb0";
+      polygon(context, [
+        [hx - 17, hy + 14],
+        [hx, hy + 1],
+        [hx + 17, hy + 14],
+      ]);
+      context.fillStyle = "#4a3226";
+      circle(context, hx, hy + 23, 8);
+      const blink = (time + (side < 0 ? 0 : 1.9)) % 4.4 < 0.16;
+      const bob = Math.sin(time * 1.4 + side) * 1;
+      context.fillStyle = side < 0 ? "#d8c0f0" : "#f0c8a8";
+      circle(context, hx, hy + 24.5 + bob, 6.4);
+      for (const eyeSide of [-1, 1]) {
+        context.fillStyle = "#ffffff";
+        circle(context, hx + eyeSide * 2.5, hy + 23 + bob, 2.4);
+        context.fillStyle = "#2b2233";
+        if (blink) context.fillRect(hx + eyeSide * 2.5 - 2.2, hy + 22.6 + bob, 4.4, 1);
+        else circle(context, hx + eyeSide * 2.5, hy + 23 + bob, 1.2);
+      }
+      context.fillStyle = "#f0a030";
+      polygon(context, [
+        [hx - 1.4, hy + 25 + bob],
+        [hx + 1.4, hy + 25 + bob],
+        [hx, hy + 27.6 + bob],
+      ]);
+    }
+    // Sowa przelatująca na tle księżyca.
+    const span = width + 100;
+    const ox = ((time * 20) % span) - 50;
+    const oy = height * 0.2 + Math.sin(time * 0.8) * 10;
+    const flap = Math.sin(time * 3.4) * 9;
+    context.fillStyle = "#6a5068";
+    ellipse(context, ox, oy, 9, 6.5);
+    circle(context, ox + 8, oy - 3, 5.4);
+    polygon(context, [
+      [ox - 4, oy - 2],
+      [ox - 13, oy - 14 - flap],
+      [ox + 6, oy - 3],
+    ]);
+    polygon(context, [
+      [ox - 2, oy],
+      [ox - 20, oy - 6 - flap * 0.8],
+      [ox + 5, oy + 2],
+    ]);
+    context.fillStyle = "#ffe07a";
+    circle(context, ox + 10, oy - 3.6, 1.6);
+    // Złote piórka i świetliki.
+    for (let feather = 0; feather < 6; feather += 1) {
+      const fall = (time * 13 + feather * 41) % floor;
+      const drift = Math.sin(time * 1.2 + feather * 2);
+      context.fillStyle = "rgba(255, 215, 106, 0.85)";
+      ellipse(context, (feather * 89.3 + 40 + drift * 16) % width, fall, 5, 1.7, drift * 0.8);
+    }
+    fireflies(context, width, floor, 10, time, "#fff0a0");
+  },
 };
 
 // ---------- Pomocnicze (tła rozdziałów 15–22) ----------
@@ -890,6 +2173,115 @@ function crystals(context, x, base, size, time, seed) {
       [cx, base],
     ]);
   }
+}
+
+// ---------- Pomocnicze (tła rozdziałów 23–32) ----------
+
+// Kózka: kopytka w (x, y), wielkość `size`, `dir` 1 — patrzy w prawo; skubie trawę, mruga i macha ogonkiem.
+function goat(context, x, y, size, dir, color, time, offset) {
+  const nibble = Math.max(0, Math.sin(time * 0.6 + offset)) ** 2 * 9;
+  context.save();
+  context.translate(x, y);
+  context.scale(size * dir, size);
+  context.fillStyle = "#6a5040";
+  for (const leg of [-10, -5, 6, 11]) context.fillRect(leg - 1.6, -13, 3.2, 13);
+  context.fillStyle = color;
+  ellipse(context, 0, -18, 15, 9);
+  ellipse(context, -15, -23 + Math.sin(time * 6 + offset), 4, 2.4, -0.7);
+  ellipse(context, 13, -25 + nibble * 0.4, 5, 8, 0.6);
+  const hx = 18;
+  const hy = -31 + nibble;
+  context.strokeStyle = "#b9a48a";
+  context.lineWidth = 2.6;
+  context.lineCap = "round";
+  context.beginPath();
+  for (const horn of [-2, 2]) {
+    context.moveTo(hx + horn - 1, hy - 5);
+    context.quadraticCurveTo(hx + horn - 3, hy - 12, hx + horn - 8, hy - 12);
+  }
+  context.stroke();
+  context.fillStyle = color;
+  ellipse(context, hx, hy, 8, 6.2, 0.3);
+  ellipse(context, hx - 6, hy - 1, 5, 2, 0.5 + Math.sin(time * 2 + offset) * 0.15);
+  polygon(context, [
+    [hx + 2, hy + 4],
+    [hx + 7, hy + 4],
+    [hx + 4, hy + 12],
+  ]);
+  context.fillStyle = "#ffb3c0";
+  ellipse(context, hx + 6.6, hy + 1.8, 2, 1.6);
+  context.fillStyle = "#2b2233";
+  if ((time + offset * 2) % 4 < 0.16) context.fillRect(hx - 0.5, hy - 2, 4, 1.2);
+  else circle(context, hx + 1.6, hy - 1.6, 1.5);
+  context.restore();
+}
+
+// Filiżanka na spodku stojąca na wysokości `base` (szerokość 2 × `r`).
+function teacupDecor(context, x, base, r, color) {
+  context.fillStyle = "#fffaf0";
+  ellipse(context, x, base - r * 0.12, r * 1.35, r * 0.22);
+  context.strokeStyle = color;
+  context.lineWidth = r * 0.22;
+  context.beginPath();
+  context.arc(x + r * 0.95, base - r * 0.66, r * 0.32, -Math.PI / 2, Math.PI / 2);
+  context.stroke();
+  context.fillStyle = color;
+  context.beginPath();
+  context.moveTo(x - r, base - r * 1.15);
+  context.quadraticCurveTo(x - r * 0.9, base - r * 0.15, x - r * 0.4, base - r * 0.15);
+  context.lineTo(x + r * 0.4, base - r * 0.15);
+  context.quadraticCurveTo(x + r * 0.9, base - r * 0.15, x + r, base - r * 1.15);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#b9743a";
+  ellipse(context, x, base - r * 1.13, r * 0.9, r * 0.2);
+}
+
+// Serduszko o środku (x, y) i pół szerokości `r`.
+function heartDecor(context, x, y, r, color) {
+  context.fillStyle = color;
+  context.beginPath();
+  context.moveTo(x, y + r);
+  context.bezierCurveTo(x - r * 1.7, y - r * 0.1, x - r * 0.8, y - r * 1.3, x, y - r * 0.4);
+  context.bezierCurveTo(x + r * 0.8, y - r * 1.3, x + r * 1.7, y - r * 0.1, x, y + r);
+  context.fill();
+}
+
+// Koło zębate: `teeth` zębów, obrót `spin`, dziurka i szprychy z okrągłych otworów.
+function cog(context, x, y, radius, teeth, spin, color) {
+  const corners = [];
+  for (let index = 0; index < teeth * 4; index += 1) {
+    const angle = spin + (index * Math.PI) / (teeth * 2);
+    const r = index % 4 < 2 ? radius : radius * 0.82;
+    corners.push([x + Math.cos(angle) * r, y + Math.sin(angle) * r]);
+  }
+  context.fillStyle = color;
+  polygon(context, corners);
+  context.fillStyle = "rgba(58, 42, 74, 0.45)";
+  for (let hole = 0; hole < 5; hole += 1) {
+    const angle = spin + (hole * Math.PI * 2) / 5;
+    circle(context, x + Math.cos(angle) * radius * 0.48, y + Math.sin(angle) * radius * 0.48, radius * 0.15);
+  }
+  context.fillStyle = "#fff0c8";
+  circle(context, x, y, radius * 0.16);
+}
+
+// Nutka: główka o promieniu `r` w (x, y), ogonek w górę; `double` — dwie główki połączone belką.
+function noteDecor(context, x, y, r, color, double) {
+  context.strokeStyle = color;
+  context.lineWidth = r * 0.36;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(x + r * 0.85, y);
+  context.lineTo(x + r * 0.85, y - r * 3.4);
+  if (double) {
+    context.lineTo(x + r * 3.5, y - r * 4);
+    context.lineTo(x + r * 3.5, y - r * 0.6);
+  } else context.quadraticCurveTo(x + r * 2.3, y - r * 2.7, x + r * 1.8, y - r * 1.5);
+  context.stroke();
+  context.fillStyle = color;
+  ellipse(context, x, y, r * 1.05, r * 0.78, -0.35);
+  if (double) ellipse(context, x + r * 2.65, y - r * 0.6, r * 1.05, r * 0.78, -0.35);
 }
 
 /** Rysuje dekoracje rozdziału `id` (od 7.); `false` dla sześciu pierwszych rozdziałów (ich tło rysuje render.js). */

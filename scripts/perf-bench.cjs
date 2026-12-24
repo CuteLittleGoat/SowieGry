@@ -42,20 +42,20 @@ const PHONE = {
     "Mozilla/5.0 (Linux; Android 13; Redmi Note 10 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36",
 };
 
-// Sowie Ogrody „późna gra”: 21 rozdziałów, wszystkie 43 gatunki po 150 sztuk (najwięcej rysowania).
+// Sowie Ogrody „późna gra”: 31 rozdziałów, wszystkie 63 gatunki po 150 sztuk (najwięcej rysowania).
 const CHAPTERS =
-  "parapet balkon dzialka basen szklarnia arboretum palmiarnia dzungla japonski oaza zimowy wodny dach ksiezycowy czarownica nawiedzony zaczarowany smoczy grota wrozki podniebny".split(
+  "parapet balkon dzialka basen szklarnia arboretum palmiarnia dzungla japonski oaza zimowy wodny dach ksiezycowy czarownica nawiedzony zaczarowany smoczy grota wrozki podniebny drzewoSwiata podwodny cukierkowy koziaHala herbaciany czasu dinozaury muzyczny zorza kosmiczny".split(
     " ",
   );
 const PLANTS =
-  "monstera pilea paproc alokazja kaktus slonecznik storczyk lotos bonsai mutant zloteDrzewko palma strelicja bambus dzbanecznik sakura klon agawa daktylowiec ciemiernik ostrokrzew grzybienie wiktoria lawenda figowiec ksiezycowa gwiezdny belladonna mandragora tojad dynia kwiatPaproci muchomor smoczeDrzewo ognisty krysztalowaRoza dzwonek naparstnica tulipan chmurnik sowiStorczyk feniks drzewoZycia".split(
+  "monstera pilea paproc alokazja kaktus slonecznik storczyk lotos bonsai mutant zloteDrzewko palma strelicja bambus dzbanecznik sakura klon agawa daktylowiec ciemiernik ostrokrzew grzybienie wiktoria lawenda figowiec ksiezycowa gwiezdny belladonna mandragora tojad dynia kwiatPaproci muchomor smoczeDrzewo ognisty krysztalowaRoza dzwonek naparstnica tulipan chmurnik sowiStorczyk feniks drzewoZycia koralowiec ukwial lizakowiec wataCukrowa szarotka kozibrod herbata filizankowiec passiflora zegarowiec skrzyp mucholowka anielskaTraba nutkowiec makPolarny zorzowiec planetowiec kometnik sowiaWierzba sowieDrzewo".split(
     " ",
   );
 const LATE_GARDEN = {
   version: 3,
-  leaves: 1e40,
-  runLeaves: 2e40,
-  lifetimeLeaves: 5e41,
+  leaves: 1e58,
+  runLeaves: 2e58,
+  lifetimeLeaves: 5e59,
   seeds: 5e12,
   plants: Object.fromEntries(PLANTS.map((id) => [id, 150])),
   upgrades: { konewka: 1 },

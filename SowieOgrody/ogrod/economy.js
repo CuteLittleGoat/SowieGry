@@ -43,19 +43,40 @@ export function maxAffordable(plant, owned, leaves, limit = 1000) {
   return { amount, cost: plantCost(plant, owned, amount) };
 }
 
+// Tablice kamieni milowych według poziomu Czaru dojrzewania (0, 1, 2) — gotowe, bo liczone są dla każdego gatunku przy
+// każdym kroku ogrodu — i ich pary [próg, mnożnik].
+const MILESTONE_TABLES = [
+  MILESTONE_BOOST,
+  Object.freeze({ ...MILESTONE_BOOST, 50: 2 }),
+  Object.freeze({ ...MILESTONE_BOOST, 50: 2, 10: 2 }),
+];
+const MILESTONE_PAIRS = new WeakMap();
+// Pary [próg, mnożnik] tablicy `table` (liczone raz na tablicę).
+function milestonePairs(table) {
+  let pairs = MILESTONE_PAIRS.get(table);
+  if (!pairs) {
+    pairs = Object.entries(table).map(([step, boost]) => [Number(step), boost]);
+    MILESTONE_PAIRS.set(table, pairs);
+  }
+  return pairs;
+}
+
 /**
  * Kamienie milowe, które mnożą produkcję gatunku: MILESTONE_BOOST (×2 od 25 i od 100 sztuk), a z Czarem dojrzewania
  * (gałąź „Magia”, uwaga O12) także ×2 od 50 sztuk (poziom 1) i od 10 sztuk (poziom 2) → { próg: mnożnik }.
  */
 export function milestoneBoosts(state) {
   const level = Number(state?.prestige?.czarDojrzewania || 0);
-  return { ...MILESTONE_BOOST, ...(level >= 1 ? { 50: 2 } : {}), ...(level >= 2 ? { 10: 2 } : {}) };
+  return MILESTONE_TABLES[level >= 2 ? 2 : level >= 1 ? 1 : 0];
 }
 
 /** Mnożnik kamieni milowych gatunku przy `owned` sztukach (`boosts` — z `milestoneBoosts`, domyślnie MILESTONE_BOOST). */
 export function milestoneMultiplier(owned, boosts) {
-  const table = boosts && typeof boosts === "object" ? boosts : MILESTONE_BOOST;
-  return Object.entries(table).reduce((value, [step, boost]) => (owned >= Number(step) ? value * boost : value), 1);
+  let value = 1;
+  for (const [step, boost] of milestonePairs(boosts && typeof boosts === "object" ? boosts : MILESTONE_BOOST)) {
+    if (owned >= step) value *= boost;
+  }
+  return value;
 }
 
 /** Etap wyglądu gatunku w ogrodzie: 0 (brak), 1 (pierwsza sztuka), +1 za każdy kamień milowy. */
@@ -169,7 +190,7 @@ export function prestigeSeeds(state) {
 }
 
 // Przyrostki co 1000 (polska długa skala): tysiąc, milion, miliard, bilion, biliard, trylion, tryliard, kwadrylion…
-// aż do decyliarda (10^63).
+// aż do tredecyliarda (10^81).
 export const SUFFIXES = Object.freeze([
   "",
   " tys.",
@@ -194,6 +215,13 @@ export const SUFFIXES = Object.freeze([
   " nonyld",
   " decyl.",
   " decyld",
+  // Od uwagi K8 (rozdziały 23–32): undecylion 10^66 … tredecyliard 10^81.
+  " undecyl.",
+  " undecyld",
+  " duodecyl.",
+  " duodecyld",
+  " tredecyl.",
+  " tredecyld",
 ]);
 
 // Zaokrąglenie do `digits` miejsc po przecinku jako tekst z przecinkiem; zera po przecinku znikają („2,50” → „2,5”),

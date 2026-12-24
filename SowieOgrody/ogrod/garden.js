@@ -41,9 +41,12 @@ export function sceneId(state) {
   return CHAPTERS[chapterIndex(state)].id;
 }
 
-/** Czy rozdział `id` jest dostępny (bieżący albo wcześniejszy). */
-export function chapterOpen(state, id) {
-  return CHAPTERS.findIndex((chapter) => chapter.id === id) <= chapterIndex(state);
+// Numer rozdziału (0, 1, 2…) po identyfikatorze.
+const CHAPTER_ORDER = new Map(CHAPTERS.map((chapter, index) => [chapter.id, index]));
+
+/** Czy rozdział `id` jest dostępny (bieżący albo wcześniejszy; `current` — indeks bieżącego, gdy już policzony). */
+export function chapterOpen(state, id, current = chapterIndex(state)) {
+  return (CHAPTER_ORDER.get(id) ?? -1) <= current;
 }
 
 /** Postęp celu: { value, target, done }. */
@@ -132,8 +135,9 @@ export function createGarden({
     const prod = production(state, now());
     const boosts = milestoneBoosts(state);
     const milestone = (owned) => milestoneMultiplier(owned, boosts);
+    const current = chapterIndex(state);
     for (const plant of PLANTS) {
-      if (!chapterOpen(state, plant.chapter)) continue;
+      if (!chapterOpen(state, plant.chapter, current)) continue;
       const owned = state.plants[plant.id] || 0;
       const cost = plantCost(plant, owned, 1);
       const per = owned ? prod.perPlant[plant.id] / prod.boost / owned / milestone(owned) : null;

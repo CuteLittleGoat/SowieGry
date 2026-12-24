@@ -964,7 +964,7 @@ window.SowieOgrody = Object.freeze({
     garden.state.runLeaves += leaves;
     garden.state.lifetimeLeaves += leaves;
   },
-  // Testy: liczba sztuk gatunków od razu, bez cen i rozdziałów (np. wszystkie 43 gatunki na półce).
+  // Testy: liczba sztuk gatunków od razu, bez cen i rozdziałów (np. wszystkie 63 gatunki na półce).
   setPlants: (plants) => {
     Object.assign(garden.state.plants, plants);
   },

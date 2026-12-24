@@ -18,8 +18,9 @@ jobs:
     # Ubuntu 24.04 na stałe: od 2026-11-02 „ubuntu-latest” to Ubuntu 26.04, którego Playwright 1.56.1 (przypięty
     # w package.json) nie obsługuje — „npx playwright install --with-deps” kończył się błędem przed testami.
     runs-on: ubuntu-24.04
-    # Ok. 690 testów w Chromium (komputer i 5 profili telefonów) — zapas na powtórki niestabilnych testów.
-    timeout-minutes: 50
+    # Ok. 1200 testów w Chromium (komputer i 5 profili telefonów), 2026-12-23: 43 minuty — zapas na nowe testy
+    # i powtórki niestabilnych. Ponad ok. 60 minut: podzielić testy na części (docs/Documentation.md, rozdz. „CI”).
+    timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@v4

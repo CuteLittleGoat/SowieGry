@@ -3,16 +3,33 @@
 ## Jak grać
 
 Otwórz grę w **Sowiej Dziupli** (ekran główny SowieGry): na tablicy korkowej stuknij **Graj** na karcie **Sowie Ogrody** (ze znaczkiem „Nowe!”). Ta sama karta, Ustawienia i zakładka **Sowa** są w dawnym menu z zakładkami — w Dziupli otwiera je przycisk **Więcej**. Sowa ogrodniczka
-zaczyna od parapetu, a 22 rozdziały z celami prowadzą przez Balkon, Działkę, Basen, Szklarnię i Arboretum, dalej
+zaczyna od parapetu, a 32 rozdziały z celami prowadzą przez Balkon, Działkę, Basen, Szklarnię i Arboretum, dalej
 przez **Palmiarnię**, **Dżunglę**, **Ogród japoński**, **Pustynną oazę**, **Ogród zimowy**, **Wodny ogród**,
-**Ogród na dachu** i **Księżycowy ogród**, a potem przez krainy fantazji: **Ogród czarownicy**, **Nawiedzony ogród**,
+**Ogród na dachu** i **Księżycowy ogród**, potem przez krainy fantazji: **Ogród czarownicy**, **Nawiedzony ogród**,
 **Zaczarowany las**, **Smoczą dolinę**, **Kryształową grotę**, **Łąkę wróżek** i **Podniebny ogród** aż do **Drzewa
 świata**. Każdy rozdział od Palmiarni ma własne tło (np. chatkę czarownicy z bulgoczącym kociołkiem, duszki
 i nagrobki, wulkan ze smokiem, latające wyspy) i dwie nowe rośliny — w krainach fantazji także rośliny czarownic
 i z legend (**belladonna**, **mandragora** z buzią wyglądającą z doniczki, **tojad**, **kwiat paproci**,
 **naparstnica**) i zupełnie zmyślone (upiorna dynia, smocze drzewo, kryształowa róża, chmurnik, **sowi storczyk**
-z kwiatami jak sówki, feniksowy kwiat, drzewo życia). Kto ukończył już Księżycowy ogród, przy następnym wejściu
-trafia od razu do Ogrodu czarownicy — cały dotychczasowy ogród zostaje.
+z kwiatami jak sówki, feniksowy kwiat, drzewo życia).
+
+Za Drzewem świata czeka **dziesięć dalekich krain** — w każdej nowe tło, dwie nowe rośliny i trzy ulepszenia:
+
+| Nr  | Kraina                | Co widać w tle                                            | Nowe rośliny                      |
+| --- | --------------------- | --------------------------------------------------------- | --------------------------------- |
+| 23  | **Podwodny ogród**    | wielki humbak, ławica rybek, wodorosty i skrzynia skarbów | Koralowiec, Ukwiał z rybkami      |
+| 24  | **Cukierkowa kraina** | piernikowa chatka, laski cukrowe, spadająca posypka       | Lizakowiec, Drzewko waty cukrowej |
+| 25  | **Kozia hala**        | góry, bacówka i trzy kózki (jedna podskakuje)             | Szarotka, Kozibród                |
+| 26  | **Herbaciany ogród**  | czajnik nalewający herbatę i stolik z babeczką            | Krzew herbaciany, Filiżankowiec   |
+| 27  | **Ogród czasu**       | księżyc-zegar, koła zębate, wahadło i klepsydra           | Passiflora, Zegarowiec            |
+| 28  | **Dolina dinozaurów** | wulkan, długoszyi dinozaur i jajka w gnieździe            | Olbrzymi skrzyp, Muchołówka       |
+| 29  | **Muzyczny ogród**    | nutki na pięciolinii, gramofon, bębenek, klawisze         | Anielska trąba, Nutkowiec         |
+| 30  | **Kraina zorzy**      | zorza polarna, igloo, renifer i śnieg                     | Mak polarny, Zorzowiec            |
+| 31  | **Kosmiczny ogród**   | Ziemia, sowa w rakiecie i machający kosmita               | Planetowiec, Kometnik             |
+| 32  | **Sowi gaj**          | domki dla sówek, oczy mrugające w lesie, wielki księżyc   | Sowia wierzba, Sowie drzewo       |
+
+Kto ukończył już Księżycowy ogród albo Drzewo świata, przy następnym wejściu trafia od razu do pierwszej nowej krainy —
+cały dotychczasowy ogród (rośliny, ulepszenia, nasiona, drzewko) zostaje.
 
 - **Samouczek:** przy pierwszym wejściu dymek u góry ogrodu prowadzi przez 4 krótkie kroki (stuknięcia, pierwsza
   Monstera, cele rozdziału, wydarzenia). Kroki z akcją zaliczają się same, pozostałe — przyciskiem **„Dalej”**;
@@ -28,8 +45,9 @@ trafia od razu do Ogrodu czarownicy — cały dotychczasowy ogród zostaje.
   (palec podniesiony tam, gdzie dotknął) — przesunięcie palcem po ogrodzie liści nie zbiera, tylko przesuwa rośliny.
   U góry widać liczbę liści i ile przybywa na sekundę. Duże liczby są skracane: „tys.” (tysiąc), „mln” (milion),
   „mld” (miliard), „bln” (bilion), „bld” (biliard), „tryl.” (trylion), „tryld” (tryliard), „kwadryl.” (kwadrylion)
-  i dalej, aż do „decyld” (decyliard — jedynka i 63 zera) — np. „150 mln” to 150 milionów.
-- **Cel rozdziału:** pod licznikiem jest bieżący rozdział (np. „Rozdział 1/22: Parapet”) i jego cele z postępem.
+  i dalej: „decyld” (decyliard) to jedynka i 63 zera, a najdłuższa nazwa — „tredecyld” — to jedynka i 81 zer.
+  Na przykład „150 mln” to 150 milionów.
+- **Cel rozdziału:** pod licznikiem jest bieżący rozdział (np. „Rozdział 1/32: Parapet”) i jego cele z postępem.
   Po wykonaniu wszystkich otwiera się kolejny rozdział z nowymi roślinami i ulepszeniami. W dalszych rozdziałach
   potrzeba kilku Wielkich Przesadzań — nasiona z nich przyspieszają ogród.
 - **Ogród:** każdy kupiony gatunek stoi w doniczce i każdy wygląda inaczej — monstera ma liście z wcięciami, pilea
@@ -59,10 +77,13 @@ trafia od razu do Ogrodu czarownicy — cały dotychczasowy ogród zostaje.
     dłużej, gdy Cię nie ma). W krainach fantazji m.in. **Eliksir obfitości** (więcej nasion z Wielkiego Przesadzania),
     **Upiorny strach na wróble** (ciężarówka Amic przyjeżdża dwa razy rzadziej), **Zaczarowana konewka**, **Echo
     groty** (dłuższa Zatoka Humbaka), **Czterolistna koniczyna** (złote kózki częściej), **Deszczowa chmurka**
-    i **Kołysanka drzewa** (ogród rośnie bez Ciebie o 12 h dłużej);
+    i **Kołysanka drzewa** (ogród rośnie bez Ciebie o 12 h dłużej). W dalekich krainach m.in. **Fontanna humbaka**
+    (Zatoka dłuższa o 10 s), **Strzelające cukierki** i **Gwiezdny pył** (mocniejsze stuknięcia), **Kozie ciasteczka**
+    (kózki częściej), **Wieczorna herbatka** (o 12 h dłużej bez Ciebie), **Klepsydra** i **Lodowa konewka** (lepsze
+    podlewanie), **Ryk dinozaura** (Amic rzadziej), **Melodia nasion** i **Sowi chór** (więcej nasion);
   - **Prestiż** — **Wielkie Przesadzanie** (po Szklarni): ogród zaczyna od nowa, ale dostajesz nasiona na stałe
     ulepszenia w drzewku z sześcioma gałęziami (Korzenie, Woda, Sen, **Słońce**, **Magia** i **Przyjaciele**).
-    W gałęzi Słońce: **Słoneczne korzenie** (każdy poziom mnoży produkcję — można je rozwijać bardzo długo),
+    W gałęzi Słońce: **Słoneczne korzenie** (każdy poziom mnoży produkcję — można je rozwijać bardzo długo, aż do 160. poziomu),
     **Poranny start** (nowy cykl zaczyna się z ulepszeniami pierwszych rozdziałów) i **Wieczne lato** (rośliny od
     Palmiarni rosną szybciej). W gałęzi Magia: **Zaklęcie wzrostu** (rośliny od Ogrodu czarownicy rosną szybciej),
     **Kocioł nasion** (więcej nasion z każdego przesadzania) i **Czar dojrzewania** (przy 50 sztukach — a na

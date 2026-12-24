@@ -23,7 +23,7 @@ const SCENES = {
   basen: ["#bfe9ff", "#dff5fb", "#9fd9e8"],
   szklarnia: ["#dfffee", "#b9efd3", "#8fcf9a"],
   arboretum: ["#e8f7d4", "#c8ebb0", "#7fbf62"],
-  // Rozdziały od 7. (uwagi O3 i O9) — decor.js.
+  // Rozdziały od 7. (uwagi O3, O9 i K8) — decor.js.
   ...NEW_SCENES,
 };
 
@@ -90,6 +90,26 @@ export const PLANT_BOUNDS = Object.freeze({
   sowiStorczyk: [35, 18, 58],
   feniks: [26, 24, 97],
   drzewoZycia: [35, 34, 100],
+  koralowiec: [41, 38, 81],
+  ukwial: [46, 48, 87],
+  lizakowiec: [31, 31, 82],
+  wataCukrowa: [28, 27, 83],
+  szarotka: [31, 31, 75],
+  kozibrod: [33, 45, 98],
+  herbata: [29, 28, 65],
+  filizankowiec: [37, 37, 99],
+  passiflora: [27, 28, 83],
+  zegarowiec: [36, 35, 93],
+  skrzyp: [25, 25, 100],
+  mucholowka: [39, 38, 89],
+  anielskaTraba: [37, 36, 86],
+  nutkowiec: [37, 45, 103],
+  makPolarny: [37, 38, 89],
+  zorzowiec: [33, 33, 90],
+  planetowiec: [41, 41, 94],
+  kometnik: [48, 34, 101],
+  sowiaWierzba: [45, 45, 101],
+  sowieDrzewo: [38, 38, 105],
 });
 
 // Stała faza ruchu gatunku (kołysanie, rozglądanie się) — niezależna od położenia na półce.

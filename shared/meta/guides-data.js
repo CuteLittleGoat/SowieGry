@@ -260,12 +260,12 @@ export const GUIDES = Object.freeze({
     id: "ogrody",
     title: "Sowie Ogrody",
     summary:
-      "Sowa ogrodniczka sadzi rośliny od parapetu aż po Drzewo świata. Stukaj w ogród, kupuj rośliny i wykonuj cele rozdziałów — ogród rośnie także wtedy, gdy Cię nie ma.",
+      "Sowa ogrodniczka sadzi rośliny od parapetu aż po Sowi gaj. Stukaj w ogród, kupuj rośliny i wykonuj cele rozdziałów — ogród rośnie także wtedy, gdy Cię nie ma.",
     cards: [
       {
         id: "cel",
         title: "Cel gry",
-        text: "Przejdź 22 rozdziały: od Parapetu przez Szklarnię, Palmiarnię i Księżycowy ogród aż po krainy fantazji — Ogród czarownicy, Smoczą dolinę i Drzewo świata. Cele bieżącego rozdziału są pod licznikiem liści.",
+        text: "Przejdź 32 rozdziały: od Parapetu przez Szklarnię i Księżycowy ogród, krainy fantazji (Smocza dolina, Drzewo świata) aż po dalekie krainy — Podwodny ogród, Dolinę dinozaurów, Kosmiczny ogród i Sowi gaj. Cele bieżącego rozdziału są pod licznikiem liści.",
         sprite: "sowa-stoi",
         tip: "Każdy rozdział otwiera nowe rośliny (każda wygląda inaczej) i ulepszenia. Tło ukończonego rozdziału wybierzesz w Kolekcji.",
       },

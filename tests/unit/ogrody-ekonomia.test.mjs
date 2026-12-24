@@ -33,6 +33,7 @@ import { createPlantShapes } from "../../SowieOgrody/ogrod/plants.js";
 import { shelfPlants } from "../../SowieOgrody/ogrod/shelf.js";
 import { chapterIndex, chapterOpen, createGarden, sceneId } from "../../SowieOgrody/ogrod/garden.js";
 import { defaultState, loadState, migrateV2 } from "../../SowieOgrody/ogrod/state.js";
+import { simulateLong } from "./ogrody-symulator.mjs";
 import { near } from "./pomocniki.mjs";
 
 // Ogród z zegarem testu (ms).
@@ -41,9 +42,9 @@ function garden(state = defaultState(0)) {
   return { clock, garden: createGarden({ state, now: () => clock.now }) };
 }
 
-test("dane: 22 rozdziały z 3–5 celami, 43 rośliny od tańszych do droższych, ulepszenia, nawozy i drzewko prestiżu 6 × 3", () => {
-  // Rozdziały 7–14 (uwaga O3, 2026-11-01) i 15–22 (uwaga O9, 2026-11-15) dopisane na końcu — identyfikatory
-  // wcześniejszych bez zmian.
+test("dane: 32 rozdziały z 3–5 celami, 63 rośliny od tańszych do droższych, ulepszenia, nawozy i drzewko prestiżu 6 × 3", () => {
+  // Rozdziały 7–14 (uwaga O3, 2026-11-01), 15–22 (uwaga O9, 2026-11-15) i 23–32 (uwaga K8, 2026-12-24) dopisane na
+  // końcu — identyfikatory wcześniejszych bez zmian.
   assert.deepEqual(
     CHAPTERS.map((chapter) => chapter.id),
     [
@@ -69,10 +70,20 @@ test("dane: 22 rozdziały z 3–5 celami, 43 rośliny od tańszych do droższych
       "wrozki",
       "podniebny",
       "drzewoSwiata",
+      "podwodny",
+      "cukierkowy",
+      "koziaHala",
+      "herbaciany",
+      "czasu",
+      "dinozaury",
+      "muzyczny",
+      "zorza",
+      "kosmiczny",
+      "sowiGaj",
     ],
   );
   for (const chapter of CHAPTERS) assert.ok(chapter.goals.length >= 3 && chapter.goals.length <= 5, chapter.id);
-  assert.equal(PLANTS.length, 43);
+  assert.equal(PLANTS.length, 63);
   assert.deepEqual(
     PLANTS.slice(0, 11).map((plant) => plant.id),
     [
@@ -108,7 +119,7 @@ test("dane: 22 rozdziały z 3–5 celami, 43 rośliny od tańszych do droższych
   assert.equal(Object.keys(shapes).length, PLANTS.length, "każdy kształt ma swoją roślinę");
   // Rośliny rozdziałów 15–22 (uwaga O9): czarownic, z legend i zmyślone.
   assert.deepEqual(
-    PLANTS.slice(27).map((plant) => plant.id),
+    PLANTS.slice(27, 43).map((plant) => plant.id),
     [
       "belladonna",
       "mandragora",
@@ -126,6 +137,32 @@ test("dane: 22 rozdziały z 3–5 celami, 43 rośliny od tańszych do droższych
       "sowiStorczyk",
       "feniks",
       "drzewoZycia",
+    ],
+  );
+  // Rośliny rozdziałów 23–32 (uwaga K8): dalekie krainy.
+  assert.deepEqual(
+    PLANTS.slice(43).map((plant) => plant.id),
+    [
+      "koralowiec",
+      "ukwial",
+      "lizakowiec",
+      "wataCukrowa",
+      "szarotka",
+      "kozibrod",
+      "herbata",
+      "filizankowiec",
+      "passiflora",
+      "zegarowiec",
+      "skrzyp",
+      "mucholowka",
+      "anielskaTraba",
+      "nutkowiec",
+      "makPolarny",
+      "zorzowiec",
+      "planetowiec",
+      "kometnik",
+      "sowiaWierzba",
+      "sowieDrzewo",
     ],
   );
   for (const chapter of CHAPTERS.slice(6)) {
@@ -417,7 +454,7 @@ test("drzewko „Słońce” (uwaga O6): Słoneczne korzenie, Poranny start (ule
 });
 
 test("ulepszenia rozdziałów 15–22 (uwaga O11): po trzy w rozdziale — rośliny rozdziału ×2, wszystkie rośliny, efekt specjalny", () => {
-  const fantasy = CHAPTERS.slice(14);
+  const fantasy = CHAPTERS.slice(14, 22);
   for (const chapter of fantasy) {
     const own = UPGRADES.filter((upgrade) => upgrade.chapter === chapter.id && !upgrade.id.startsWith("nawoz-"));
     assert.equal(own.length, 3, chapter.id);
@@ -679,6 +716,15 @@ test("liczby i czas po polsku", () => {
     "3 decyl.",
     "1,5 decyld",
   ]);
+  // Uwaga K8 (rozdziały 23–32): dalej aż do tredecyliarda (10^81) — z zapasem ponad koniec gry.
+  assert.deepEqual([2e66, 1.25e69, 1e72, 4e75, 6e78, 2.5e81].map(formatNumber), [
+    "2 undecyl.",
+    "1,25 undecyld",
+    "1 duodecyl.",
+    "4 duodecyld",
+    "6 tredecyl.",
+    "2,5 tredecyld",
+  ]);
   // Cele nowych rozdziałów piszą liczby tak, jak pokazuje je gra.
   for (const chapter of CHAPTERS) {
     for (const goal of chapter.goals.filter((item) => item.kind === "lps")) {
@@ -822,91 +868,11 @@ test("symulator: aktywna gra ze zdarzeniami — rozdziały po kolei, pierwsze Wi
   assert.ok(calm.prestiges[0] > first && calm.prestiges[0] < 240, `spokojnie: ${calm.prestiges[0]} min`);
 });
 
-// Długa gra (uwagi O2–O6, 2026-11-01): aktywny gracz bez zdarzeń, krok 5 s — 2 stuknięcia/s, podlewanie, ulepszenia
-// od najtańszych, rośliny z celów, potem najopłacalniejsze; Wielkie Przesadzanie, gdy nowe nasiona to co najmniej
-// połowa zdobytych (cykl ≥ 5 min), po 4 h cyklu albo gdy rozdział czeka już tylko na liczbę przesadzań — ale nie,
-// gdy brakujące rośliny celu kosztują najwyżej 30 min produkcji; nasiona w drzewko według priorytetów.
-const TREE_ORDER = [
-  "korzenie",
-  "sloneczneKorzenie",
-  "wieczneLato",
-  "zaklecieWzrostu",
-  "porannyStart",
-  "kociolNasion",
-  "czarDojrzewania",
-  "szybkiStart",
-  "pamiecNasion",
-  "pamiecPlusku",
-  "studnia",
-  "senni",
-  "glebokiSen",
-  "zlotaObroza",
-  "latarniaHumbaka",
-  "bystraSowa",
-];
-
-// Długa gra krokami `step` s z kupowaniem roślin — kiedy osiągnięto kolejne progi.
-function simulateLong({ hours = 160, step = 5, buys = 100 } = {}) {
-  const clock = { now: 0 };
-  const g = createGarden({ state: defaultState(0), now: () => clock.now, events: false });
-  const reached = {};
-  let runStart = 0;
-  for (let second = 0; second < hours * 3600; second += step) {
-    const state = g.state;
-    // 2 stuknięcia/s naraz za cały krok (tyle liści, ile dałyby pojedyncze stuknięcia — szybciej niż `g.tap()`).
-    const taps = 2 * step;
-    const harvest = production(state, clock.now).tap * taps;
-    state.leaves += harvest;
-    state.runLeaves += harvest;
-    state.lifetimeLeaves += harvest;
-    state.stats.taps += taps;
-    g.water();
-    for (const upgrade of g.upgrades().sort((a, b) => a.cost - b.cost)) {
-      if (!state.upgrades[upgrade.id] && upgrade.cost <= state.leaves) g.buyUpgrade(upgrade.id);
-    }
-    for (const goal of g.goals().goals) if (!goal.done && goal.kind === "plant") g.buyPlant(goal.plant, 1);
-    for (let count = 0; count < buys; count += 1) {
-      const best = g.bestPlant();
-      if (!best || best.cost > state.leaves) break;
-      g.buyPlant(best.plant.id, 1);
-    }
-    clock.now += step * 1000;
-    g.update(step);
-    for (const event of g.takeEvents()) if (event.type === "chapter") reached[event.id] ??= (second + step) / 3600;
-    if (reached[CHAPTERS.at(-1).id]) break;
-    const gain = prestigeSeeds(state);
-    if (!gain) continue;
-    const goals = g.goals().goals;
-    const lps = production(state, clock.now).lps;
-    const missing = goals
-      .filter((goal) => !goal.done && goal.kind === "plant")
-      .reduce((sum, goal) => {
-        const owned = state.plants[goal.plant] || 0;
-        return sum + plantCost(plantById(goal.plant), owned, goal.target - owned);
-      }, 0);
-    const minutes = (second - runStart) / 60;
-    const onlyPrestige =
-      goals.some((goal) => !goal.done && goal.kind === "prestige") &&
-      goals.every((goal) => goal.done || goal.kind === "prestige");
-    const worth = gain >= Math.max(3, (state.stats.seedsEarned || 0) * 0.5) && minutes >= 5;
-    const close = missing > 0 && missing <= lps * 1800;
-    if (!((worth && !close) || minutes >= 240 || onlyPrestige)) continue;
-    g.prestige();
-    runStart = second;
-    for (let round = 0; round < 400; round += 1) {
-      const before = JSON.stringify(g.state.prestige);
-      for (const id of TREE_ORDER) g.buyPrestige(id);
-      if (JSON.stringify(g.state.prestige) === before) break;
-    }
-  }
-  return reached;
-}
-
-test("symulator długiej gry (uwagi O2–O6, O9): wszystkie 22 rozdziały do przejścia, każdy nowy to od pół godziny do 15 h", () => {
+test("symulator długiej gry (uwagi O2–O6, O9): pierwsze 22 rozdziały do przejścia, każdy nowy to od pół godziny do 15 h", () => {
   // Bez zdarzeń i krokiem 40 s (szybko i powtarzalnie; z krokiem 20 s rozdziały 15–22 idą ok. 15% szybciej, a ze
-  // zdarzeniami i krokiem 1 s — jeszcze o ok. 20% szybciej).
-  const reached = simulateLong({ step: 40, buys: 30 });
-  const times = CHAPTERS.map((chapter) => reached[chapter.id]);
+  // zdarzeniami i krokiem 1 s — jeszcze o ok. 20% szybciej). Rozdziały 23–32 — `ogrody-krainy.test.mjs`.
+  const { reached } = simulateLong({ step: 40, buys: 30, stop: "drzewoSwiata" });
+  const times = CHAPTERS.slice(0, 22).map((chapter) => reached[chapter.id]);
   assert.ok(
     times.every((time) => time > 0),
     `rozdziały: ${JSON.stringify(reached)}`,

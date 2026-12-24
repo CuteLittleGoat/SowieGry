@@ -609,7 +609,8 @@
       alt: "Bukiet różowych, purpurowych i białych storczyków w pełnym rozkwicie.",
       photographer: "Miguel Marmolejos Fernández",
       sourceUrl: "https://www.pexels.com/photo/4607177/",
-      requirement: "Ukończ wszystkie 22 rozdziały Sowich Ogrodów i odnów wszystkie 16 pomieszczeń w Łącz i Hoduj.",
+      requirement:
+        "Ukończ 22 rozdziały Sowich Ogrodów (do Drzewa świata włącznie) i odnów wszystkie 16 pomieszczeń w Łącz i Hoduj.",
       goals: [
         ["ogrodyChapters", 22],
         ["szklarniaRooms", 16],
