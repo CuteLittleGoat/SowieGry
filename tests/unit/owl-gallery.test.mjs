@@ -77,7 +77,7 @@ const photoFiles = [
   "roslina-63-rzodkiewki.jpg",
   "roslina-64-pole-slonecznikow.jpg",
   // K9 kopalni Sowiej Farmy (2026-12-06): sowa w dziupli, ćmy, geoda ametystu i kózka na skale.
-  "sowa-65-w-dziupli.jpg",
+  "sowa-65-puchacz-w-dziupli.jpg",
   "cma-66-ksiezycowa.jpg",
   "cma-67-atlas.jpg",
   "krysztaly-68-geoda-ametystu.jpg",
@@ -197,6 +197,8 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
   ]);
   assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.file)).size, 71);
   assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.id)).size, 71);
+  // Każda fotografia jest inna — 26 i 65 miały do 2026-12-24 to samo źródło.
+  assert.equal(new Set(gallery.PHOTOS.map((photo) => photo.sourceUrl)).size, 71);
   // Zdjęcia 41–55 (uwaga G7): rodzaje sowa / koza / humbak / roslina (filtr w zakładce), wymagania z kózek, humbaków
   // i roślin we wszystkich grach; zdjęcia 1–40 bez pola `kind` to sowy.
   const kindCount = (kind) => gallery.PHOTOS.filter((photo) => gallery.kindOf(photo) === kind).length;

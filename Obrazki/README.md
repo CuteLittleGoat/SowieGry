@@ -36,6 +36,9 @@ kózki). Ćmy i geoda mają rodzaj **Farma**, sowa — **Sowy**, kózka — **Ko
 1800 px, wykadrowane do 4:3 (środek; sowa i ćma atlas nieco wyżej), zapisane jako progresywne JPEG 1200 × 900
 (jakość 82, bez metadanych); miniatury: `node scripts/make-thumbs.cjs <pliki>`.
 
+**Podmiana (2026-12-24):** nr 65 było tą samą fotografią co nr 26 (Pexels 19898940). Teraz to puchacz zerkający
+z dziupli (Pexels 3890) w nowym pliku; identyfikator `owl-65` i warunek (5. poziom kopalni) bez zmian.
+
 **Zdjęcia za przyjaźnie w Sowiej Farmie (2026-12-08, etap P6 etapu 3; Analiza 9 rozdz. 10.9 — „sowy siedzące
 razem”):** nr 70–71 — przytulone sóweczki (pierwszy przyjaciel z 10 kwiatkami) i sąsiadki z dziupli (30 podarowanych
 prezentów). Oba mają rodzaj **Sowy**. Pobrane z CDN Pexels, wykadrowane do 4:3 (przytulone sóweczki — prawie cała
@@ -123,7 +126,7 @@ Galeria pokazuje autora lub informację o twórcy w serwisie Pexels oraz odnośn
 | `koza-62-dwie-kozki-na-lace.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/933648/ |
 | `roslina-63-rzodkiewki.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/12612096/ |
 | `roslina-64-pole-slonecznikow.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/17843985/ |
-| `sowa-65-w-dziupli.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/19898940/ |
+| `sowa-65-puchacz-w-dziupli.jpg` | Pexels — ClickerHappy | https://www.pexels.com/photo/3890/ |
 | `cma-66-ksiezycowa.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/34064610/ |
 | `cma-67-atlas.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/920596/ |
 | `krysztaly-68-geoda-ametystu.jpg` | Pexels — twórca na stronie źródłowej | https://www.pexels.com/photo/34703308/ |

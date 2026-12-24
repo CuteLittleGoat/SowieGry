@@ -13,7 +13,7 @@ import { bestFlowersOf, discounted, shopDiscount } from "./friends.js";
 import { visitorOn } from "./visitors.js";
 import { count, isObject, strings } from "./normalize.js";
 
-// Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — stała w data/recipes.js.
+// Kuchnia stoi w domu od drugiej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — stała w data/recipes.js.
 export { KITCHEN_DOM_LEVEL };
 // Najwięcej dań jednym „Ile się da” (jeden pełny stos).
 export const COOK_MAX = 99;

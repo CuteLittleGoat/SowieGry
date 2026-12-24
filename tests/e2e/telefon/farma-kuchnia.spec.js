@@ -39,7 +39,7 @@ test("Kuchnia KU2: list z Zeszytem, kuchenka w domu, gotowanie z plecaka i skrzy
   const sheet = page.locator(".farma-sheet");
   const toastChip = (text) => page.locator(".sowie-toast-chip", { hasText: text }).first();
 
-  // Kuchnia w domu (trzecia rozbudowa) — rano list od Wujka z Zeszytem: dwa przepisy na start.
+  // Kuchnia w domu (druga rozbudowa) — rano list od Wujka z Zeszytem: dwa przepisy na start.
   await farm(page, () => window.SowiaFarma.setLevel("dom", 2));
   expect((await farm(page, () => window.SowiaFarma.kitchen())).notebook).toBe(false);
   await farm(page, () => window.SowiaFarma.sleep());

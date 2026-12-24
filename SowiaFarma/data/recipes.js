@@ -21,7 +21,7 @@
 // z runa (L6): przepis jest w sklepie dopiero, gdy Las za farmą jest otwarty (`state.las.open`).
 
 // Składniki ze sklepu (Kozi Sklepik, od Kuchni): grupa „Do kuchni” w plecaku; nie na sprzedaż i nie na prezent.
-// Kuchnia stoi w domu od trzeciej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — tu, a nie w sim/kitchen.js, bo
+// Kuchnia stoi w domu od drugiej rozbudowy (pokój „Kuchnia”, `levels.dom` ≥ 2) — tu, a nie w sim/kitchen.js, bo
 // sprawdza to też sklep (sim/economy.js: mąka i cukier w Kozim Sklepiku), a kuchnia sama korzysta ze sklepu.
 export const KITCHEN_DOM_LEVEL = 2;
 

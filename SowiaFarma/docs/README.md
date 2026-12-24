@@ -48,7 +48,7 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
 - **Galeria Sów:** 6 nowych zdjęć za Farmę — sowa na płocie (15 plonów), warchlak (10 przepędzonych gołębi i dzików),
   gołąb (30 przepędzonych), dwie kózki (10 zamówień), rzodkiewki (15 gatunków roślin) i pole słoneczników (113. dzień —
   cały rok na farmie). W Galerii jest nowy filtr **„Farma”** (warchlak i gołąb). Od 6 grudnia 2026 — 5 zdjęć za kopalnię:
-  sowa w dziupli (5. poziom kopalni), ćma księżycowa (pierwszy pokonany boss), ćma atlas (100 przepędzonych ciem
+  puchacz w dziupli (5. poziom kopalni), ćma księżycowa (pierwszy pokonany boss), ćma atlas (100 przepędzonych ciem
   i szkodników), geoda ametystu (20. poziom kopalni) i kózka na skale (3 obronione kózki).
 - **Sowia Dziupla — półka:** roślinki z Farmy w doniczkach — Rzodkiewka (pierwszy plon), Truskawka z Farmy (50 plonów),
   Słonecznik (10 gatunków), Lawenda (3. Ranga), Sowi słonecznik (25 gatunków). Stawiasz je w **Dekoratorze** (grupa

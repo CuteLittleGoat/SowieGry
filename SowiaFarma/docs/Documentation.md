@@ -3735,7 +3735,8 @@ przy każdym zapisie (`save` → `reportProgress`, najwyżej raz na 10 s, od raz
 ### 9r.5. Galeria (`shared/owl-gallery.js`, `Obrazki/`, `assets/gallery-thumbs/`)
 
 Pięć zdjęć z Pexels (licencja Pexels; JPEG 1200 × 900, jakość 82, progresywny; miniatury 400 i 600 px WebP z
-`node scripts/make-thumbs.cjs <pliki>` z `SOWIE_CHROMIUM`): `owl-65` „Sowa w dziupli” (`sowa-65-w-dziupli.jpg`, rodzaj
+`node scripts/make-thumbs.cjs <pliki>` z `SOWIE_CHROMIUM`): `owl-65` „Puchacz w dziupli” (`sowa-65-puchacz-w-dziupli.jpg`
+— od 2026-12-24; wcześniej omyłkowo ta sama fotografia co `owl-26`; rodzaj
 sowa, `farmaMineDepth` 5), `owl-66` „Ćma księżycowa” (`cma-66-ksiezycowa.jpg`, `farma`, `farmaBosses` 1), `owl-67` „Ćma
 atlas” (`cma-67-atlas.jpg`, `farma`, `farmaMoths` 100), `owl-68` „Geoda ametystu” (`krysztaly-68-geoda-ametystu.jpg`,
 `farma`, `farmaMineDepth` 20), `owl-69` „Kózka na skale” (`koza-69-na-skale.jpg`, `koza`, `farmaGoatsSaved` 3). Autor:
@@ -7213,7 +7214,7 @@ label: "Ugotuj 3 dania w Sowiej Farmie" }` (po `farma-gifts`).
 - `shared/menu/owl-tab.js`, `IDLE_SUMMARY.farma` — dwa wiersze Rekordów: `["cooked", "Ugotowane dania"]`, `["dishes",
 "Różne dania"]`.
 - `shared/meta/guides-data.js` — 12. karta Sowiej Farmy: `{ id: "kuchnia", title: "Kuchnia i Koszyk na drogę", text:
-"Z trzecią rozbudową domu w Stolarni dostajesz Kuchnię…", sprite: "sowa-radosc", gesture: "tap", tip: "Od Rangi 3
+"Z drugą rozbudową domu w Stolarni dostajesz Kuchnię…", sprite: "sowa-radosc", gesture: "tap", tip: "Od Rangi 3
 na tablicy ogłoszeń bywa zamówienie na danie, a przyjaciele czasem proszą o swoje ulubione." }` (bez kozich odmian).
 
 ### 9zw.5. Haki testowe (`main.js`)
@@ -7533,7 +7534,7 @@ requires: "zagroda", level: 2 }` — korytko pod przednim płotkiem (dwa kafelki
   (`qualityChances`).
 - `open()`: poziom 0 — arkusz „Tu będzie zagroda” (`data-pen="plan"`): opis roślinek i składników, a pod nim jedna
   z trzech linijek: „Bartek już buduje — Zagroda będzie gotowa jutro rano.”, „Najpierw potrzebna Kuchnia w domu — to
-  trzecia rozbudowa domu w Stolarni Bartka.” albo „Zamówisz ją w Stolarni Bartka w Sowiogrodzie: …”. Od poziomu 1 —
+  druga rozbudowa domu w Stolarni Bartka.” albo „Zamówisz ją w Stolarni Bartka w Sowiogrodzie: …”. Od poziomu 1 —
   tytuł z nazwy poziomu (`upgradeName`), notka (korytko / konewka i deszcz; wiata albo zimowy sen; jak głaskać i do ilu
   rośnie szansa), budowa w toku albo następna rozbudowa, lista roślinek (`li[data-pen-tile]`, `data-petted`; ikona
   składnika, nazwa, stan, szanse), „Wolne miejsca: N. Sadzonki … (grupa „Do Zagrody”).”, przy akwarium — linijka

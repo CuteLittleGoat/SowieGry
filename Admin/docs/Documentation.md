@@ -61,8 +61,8 @@ i reguł Firestore: `docs/Documentation.md`, rozdziały „Sowi Bank — `SowieC
   z `../shared/meta/academy.js` (poziom Akademii w opisie kopii) i (od 6.12 I5) `WYPLUFFKA_SVG`
   z `../shared/dziupla/art.js` (puchata Wypluffka) oraz `worldIcon` z `../shared/ui/world-icons.js`; korzysta
   z `window.SowieCloud` i `SowieCloud.bank`. Bez SowieCloud — napis „Brak SowieCloud — panel nie może działać.”
-- Stałe: `UNKNOWN_HINT_MS = 8000` (po tylu ms bez odczytu portfela — podpowiedź o publikacji reguł z Analizy 7b,
-  Załącznik B, i o internecie), `REFRESH_MS = 30 000` (odświeżanie kolejki i historii, gdy karta jest widoczna);
+- Stałe: `UNKNOWN_HINT_MS = 8000` (po tylu ms bez odczytu portfela — podpowiedź o publikacji reguł z pliku
+  `firestore.rules` i o internecie), `REFRESH_MS = 30 000` (odświeżanie kolejki i historii, gdy karta jest widoczna);
   od 2026-11-30 (uwagi właściciela): `RECENT_DAYS = 30`, `RECENT_MS`, `FETCH_LIMIT = 200` (tyle najnowszych próśb
   i wpisów historii czyta panel) i `isRecent(at, now)` (eksport) — wpis z ostatnich 30 dni albo bez czasu (świeży
   zapis, czas serwera jeszcze nie wrócił).

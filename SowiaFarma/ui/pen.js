@@ -81,7 +81,7 @@ export function createPenSheets(ctx) {
     let need;
     if (pending) need = "Bartek już buduje — Zagroda będzie gotowa jutro rano.";
     else if ((state.levels.dom || 0) < 2)
-      need = "Najpierw potrzebna Kuchnia w domu — to trzecia rozbudowa domu w Stolarni Bartka.";
+      need = "Najpierw potrzebna Kuchnia w domu — to druga rozbudowa domu w Stolarni Bartka.";
     else
       need = `Zamówisz ją w Stolarni Bartka w Sowiogrodzie: ${penCostText(upgradeCost(state, "zagroda", 1), ctx.money)}.`;
     content.append(el("p", "farma-note", need));

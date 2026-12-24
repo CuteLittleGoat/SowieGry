@@ -521,7 +521,7 @@ export const GUIDES = Object.freeze({
       {
         id: "kuchnia",
         title: "Kuchnia i Koszyk na drogę",
-        text: "Z trzecią rozbudową domu w Stolarni dostajesz Kuchnię, a Wujek Roman przysyła Zeszyt z przepisami. Stuknij kuchenkę: wybierz przepis i „Gotuj” — składniki Sówka bierze z plecaka, a czego brakuje, ze skrzyni. Z lepszych plonów wychodzi lepsze danie. Nowe przepisy kupisz w sklepach Sowiogrodu i na kramach gości, mąkę i cukier — w Kozim Sklepiku. Dania sprzedasz Heniowi, dasz w prezencie albo zabierzesz na wyprawę: w Przedsionku kopalni wybierz danie w „Koszyku na drogę” — Sówka zje je przy zejściu i będzie trochę silniejsza do końca wyprawy.",
+        text: "Z drugą rozbudową domu w Stolarni dostajesz Kuchnię, a Wujek Roman przysyła Zeszyt z przepisami. Stuknij kuchenkę: wybierz przepis i „Gotuj” — składniki Sówka bierze z plecaka, a czego brakuje, ze skrzyni. Z lepszych plonów wychodzi lepsze danie. Nowe przepisy kupisz w sklepach Sowiogrodu i na kramach gości, mąkę i cukier — w Kozim Sklepiku. Dania sprzedasz Heniowi, dasz w prezencie albo zabierzesz na wyprawę: w Przedsionku kopalni wybierz danie w „Koszyku na drogę” — Sówka zje je przy zejściu i będzie trochę silniejsza do końca wyprawy.",
         sprite: "sowa-radosc",
         gesture: "tap",
         tip: "Od Rangi 3 na tablicy ogłoszeń bywa zamówienie na danie, a przyjaciele czasem proszą o swoje ulubione.",

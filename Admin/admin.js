@@ -646,7 +646,7 @@ async function showPanel() {
   setTimeout(() => {
     if (!state.known) {
       $("[data-admin-unknown-text]").textContent =
-        "Nie mogę odczytać portfela. Czy reguły Firestore z Analizy 7b (Załącznik B) są już opublikowane? " +
+        "Nie mogę odczytać portfela. Czy reguły Firestore z pliku firestore.rules są już opublikowane? " +
         "Sprawdź też internet.";
     }
   }, UNKNOWN_HINT_MS);
