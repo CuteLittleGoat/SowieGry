@@ -1629,38 +1629,37 @@ const DECOR = {
   // mruga i kręci uszami, i padający śnieg.
   zorza(context, width, height, floor, time) {
     stars(context, width, floor * 0.8, 24, time);
-    // Zasłony zorzy: falująca, jasna dolna krawędź i światło niknące ku górze (kilka nałożonych, coraz wyższych pasów).
-    for (const [layer, [r, g, b]] of [
-      [180, 140, 255],
-      [111, 200, 255],
-      [95, 232, 176],
-    ].entries()) {
+    // Zasłony zorzy: falująca, jasna dolna krawędź i światło niknące ku górze (jeden gradient na zasłonę — tani
+    // w każdej klatce).
+    for (const [layer, tone] of ["180, 140, 255", "111, 200, 255", "95, 232, 176"].entries()) {
+      const base = height * (0.17 + layer * 0.075);
+      const top = base - height * 0.24;
       const low = (px) =>
-        height * (0.17 + layer * 0.075) +
+        base +
         Math.sin(px * 0.013 + time * 0.45 + layer * 2.1) * height * 0.045 +
         Math.sin(px * 0.041 - time * 0.7 + layer) * height * 0.014;
-      const tall = (px) =>
-        height * (0.19 + 0.035 * Math.sin(px * 0.11 + time * 0.9 + layer) + 0.02 * Math.sin(px * 0.23 - time));
-      const strips = 7;
-      context.fillStyle = `rgba(${r}, ${g}, ${b}, 0.085)`;
-      for (let strip = 1; strip <= strips; strip += 1) {
-        const reach = (strip / strips) ** 1.4;
-        context.beginPath();
-        for (let px = 0; px <= width + 8; px += 8) context.lineTo(px, low(px));
-        for (let px = Math.ceil(width / 8) * 8; px >= 0; px -= 8) context.lineTo(px, low(px) - tall(px) * reach);
-        context.closePath();
-        context.fill();
-      }
-      context.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.55)`;
+      const glow = context.createLinearGradient(0, top, 0, base + height * 0.06);
+      glow.addColorStop(0, `rgba(${tone}, 0)`);
+      glow.addColorStop(0.45, `rgba(${tone}, 0.12)`);
+      glow.addColorStop(1, `rgba(${tone}, 0.62)`);
+      const edge = [];
+      for (let px = 0; px <= width + 12; px += 12) edge.push([px, low(px)]);
+      context.fillStyle = glow;
+      context.beginPath();
+      context.moveTo(edge.at(-1)[0], top);
+      context.lineTo(0, top);
+      for (const [px, py] of edge) context.lineTo(px, py);
+      context.fill();
+      context.strokeStyle = `rgba(${tone}, 0.55)`;
       context.lineWidth = 2;
       context.beginPath();
-      for (let px = 0; px <= width + 8; px += 8) context.lineTo(px, low(px));
+      for (const [px, py] of edge) context.lineTo(px, py);
       context.stroke();
       // Pojedyncze promienie wędrujące w zasłonie.
-      context.fillStyle = `rgba(${r}, ${g}, ${b}, 0.16)`;
+      context.fillStyle = `rgba(${tone}, 0.16)`;
       for (let ray = 0; ray < 10; ray += 1) {
         const px = ((ray * 67 + layer * 29 + time * 4) % (width + 20)) - 10;
-        const long = tall(px) * (0.7 + 0.5 * Math.sin(time * 0.8 + ray * 1.9 + layer) ** 2);
+        const long = height * (0.1 + 0.12 * Math.sin(time * 0.8 + ray * 1.9 + layer) ** 2);
         context.fillRect(px, low(px) - long, 6, long);
       }
     }
