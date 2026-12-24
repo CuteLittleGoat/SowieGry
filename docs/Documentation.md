@@ -945,7 +945,7 @@ kontekst)` — od początku, premium tylko z portfela, warunek spełniony albo k
   `szklarniaBest` ≥ poziom), Sowie Trójki — `TROJKI_PLANTS` (`trojki:truskawka` po pierwszej wygranej,
   `trojki:storczyk` po 15 poziomach), od F9 Sowia Farma — `FARMA_PLANTS` (`farma:rzodkiewka` — `farmaHarvest` 1,
   `farma:truskawka` „Truskawka z Farmy” — `farmaHarvest` 50, `farma:slonecznik` — `farmaSpecies` 10, `farma:lawenda` —
-  `farmaRank` 3, `farma:sowiSlonecznik` „Sowi słonecznik” — `farmaSpecies` 25); razem 86 roślinek. Rysunek roślinki
+  `farmaRank` 3, `farma:sowiSlonecznik` „Sowi słonecznik” — `farmaSpecies` 25); razem 106 roślinek (od uwagi K8, 2026-12-24; wcześniej 86). Rysunek roślinki
   Farmy (`plants.js`, `plantLook` → `{ kind: "farma", plant }` z `SowiaFarma/data/plants.js`): `paintPlant` z
   `SowiaFarma/render/crops.js` — dojrzała roślina (etap 4), kafelek `FARMA_TILE = 50` × skala, linia ziemi 2 × skala
   pod górną krawędzią doniczki (mieści się w `PLANT_EXTENT`).

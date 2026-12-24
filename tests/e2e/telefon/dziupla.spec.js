@@ -69,7 +69,7 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
   // Liście nie są ucinane krawędzią płótna (uwaga z 2026-11-29) — na półce i duża roślina na podłodze.
   expect(shelf.slots[0].touchesEdge).toBe(false);
   expect(await dziupla.evaluate(() => window.SowiaDziupla.plantTouchesEdge())).toBe(false);
-  // Każda z 86 roślinek półki (Ogrody, Łącz i Hoduj, Trójki, od F9 Farma) mieści się w płótnie o proporcjach miejsca
+  // Każda ze 106 roślinek półki (Ogrody, Łącz i Hoduj, Trójki, od F9 Farma) mieści się w płótnie o proporcjach miejsca
   // na półce.
   const clipped = await dziupla.evaluate(async () => {
     const plants = await import("./shared/dziupla/plants.js");
@@ -108,7 +108,7 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
     }
     return { count: state.shelfPlants(context).length, bad };
   });
-  expect(clipped.count).toBe(86);
+  expect(clipped.count).toBe(106);
   expect(clipped.bad).toEqual([]);
 
   // Sówka: stuknięcie zmienia dymek; „Dekoruj” — zapowiedź; „Więcej” — powrót do zwykłego menu.
