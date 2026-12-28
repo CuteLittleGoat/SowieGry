@@ -101,6 +101,7 @@ const SHELL = [
   "SowieEventy/silnik/gra.js",
   "SowieEventy/silnik/panel.js",
   "SowieEventy/silnik/stan.js",
+  "SowieEventy/silnik/znajdzka.js",
   "assets/audio/audio.json",
   "assets/audio/sfx/klik.mp3",
   "assets/audio/sfx/hu-hu.mp3",

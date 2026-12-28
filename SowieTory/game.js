@@ -7,6 +7,7 @@
 import { createRng } from "../shared/engine/rng.js";
 import {
   BOARS,
+  CLUE,
   COZY_SPEED,
   DIFFICULTIES,
   ENDLESS,
@@ -71,6 +72,8 @@ export function createRun({
   mode = "kampania",
   // Sowi Butik (E9c): dłuższe działanie kózek — mnożnik czasu power-upów.
   goatTime = 1,
+  // Wskazówka Sowiego Eventu: { od, co } (m całego biegu) albo null. Tor losuje osobny generator — trasa bez zmian.
+  clue = null,
 } = {}) {
   // Tryb Nieskończony: po 4. planszy znowu 1. (kolejne okrążenie), każda plansza szybsza, do ENDLESS.maxSpeed.
   const endless = mode === "nieskonczony";
@@ -100,6 +103,8 @@ export function createRun({
   const boars = [];
   const goats = [];
   const hearts = [];
+  const clues = [];
+  const clueRng = clue ? createRng(`${seed}|wskazowka`).next : null;
   // Pościg dzików tylko na planszach z `chase`; pierwszy dzik po BOARS.first + 0–30 m.
   const chaseOn = (stage) => Boolean(STAGES[stage % STAGE_COUNT].chase);
   const firstBoar = (stage) => (chaseOn(stage) ? BOARS.first + rng() * 30 : Infinity);
@@ -157,6 +162,8 @@ export function createRun({
     hearts,
     nextGoatAt: 0,
     nextHeartAt: 0,
+    clues,
+    nextClueAt: clue ? clue.od : Infinity,
     powerups: {},
     riding: 0, // Kózia jazda (Turbo): pozostały czas
     fever: 0, // Gorączka Monster: pozostały czas
@@ -176,6 +183,12 @@ export function createRun({
   // Zdarzenie dla main.js (dźwięk, komunikaty, cząsteczki) — odbierane przez takeEvents().
   function emit(type, detail = {}) {
     events.push({ type, ...detail });
+  }
+
+  // Zdejmuje wskazówkę z trasy; nieminięta (np. meta planszy) wraca w najbliższym wolnym odstępie.
+  function dropClues() {
+    if (clues.some((item) => !item.taken && item.at > state.stageDistance)) state.nextClueAt = 0;
+    clues.length = 0;
   }
 
   // Nowa plansza: bez kózek i serduszek z poprzedniej, nowe odległości do pierwszych.
@@ -246,6 +259,9 @@ export function createRun({
     } else if (room && middle >= state.nextHeartAt) {
       hearts.push({ at: middle, lane: Math.floor(extras() * 3) - 1, taken: false });
       state.nextHeartAt = middle + between(EXTRA_LIFE.every);
+    } else if (room && runIndex() * TRACK.stageLength + middle >= state.nextClueAt) {
+      clues.push({ at: middle, lane: Math.floor(clueRng() * 3) - 1, taken: false });
+      state.nextClueAt = runIndex() * TRACK.stageLength + middle + clue.co;
     }
     const stageId = STAGES[state.stage % STAGE_COUNT].id;
     const chance = FEVER.chance[stageId] ?? FEVER.chance.default;
@@ -388,6 +404,14 @@ export function createRun({
         state.bonusPoints += EXTRA_LIFE.fullBonus;
         emit("lifeBonus", { bonus: EXTRA_LIFE.fullBonus });
       }
+    }
+    // Wskazówka Sowiego Eventu: jedna na bieg, bez punktów.
+    for (const item of clues) {
+      if (item.taken || Math.abs(item.at - state.stageDistance) > LEAVES.reachZ) continue;
+      if (Math.abs(owl.x - laneX(item.lane)) >= LEAVES.reachX || owl.y > CLUE.height + 1) continue;
+      item.taken = true;
+      state.nextClueAt = Infinity;
+      emit("clue", { lane: item.lane });
     }
   }
 
@@ -544,6 +568,7 @@ export function createRun({
     while (leaves.length && leaves[0].at < before) leaves.shift();
     while (goats.length && goats[0].at < before) goats.shift();
     while (hearts.length && hearts[0].at < before) hearts.shift();
+    while (clues.length && clues[0].at < before) clues.shift();
   }
 
   // Koniec biegu (raz): „trafienia” — koniec żyć, „kampania” — ukończone wszystkie plansze.
@@ -700,6 +725,7 @@ export function createRun({
         state.stage = 0;
         emit("loop", { loop: state.loop });
       } else state.stage += 1;
+      dropClues();
       state.stageTime = 0;
       state.stageDistance = 0;
       state.stageHits = 0;
@@ -743,6 +769,7 @@ export function createRun({
       boars.length = 0;
       goats.length = 0;
       hearts.length = 0;
+      dropClues();
       state.stageDistance = Math.min(TRACK.stageLength - 1, state.stageDistance + meters);
       state.distance += meters;
       state.trackEnd = state.stageDistance + 10;

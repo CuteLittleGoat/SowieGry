@@ -57,7 +57,8 @@ export function createResults({ root, onAgain = () => {}, onMenu = () => globalT
     element: overlay,
     /**
      * show({ title, score, best, isRecord, leaves, rank, tasks: [{ label, progress, target, done, newlyDone }],
-     *        photo: { title, src }, extra: [{ label, value }], messages: [{ text }] })
+     *        photo: { title, src }, extra: [{ label, value }], messages: [{ text }], note })
+     * `note` — ważny tekst w złotej ramce zaraz pod wynikiem (wskazówka Sowiego Eventu).
      */
     show(summary = {}) {
       const score = Math.floor(Number(summary.score) || 0);
@@ -83,6 +84,7 @@ export function createResults({ root, onAgain = () => {}, onMenu = () => globalT
         ${summary.isRecord ? `<p class="sowie-ui-record" data-results-record>${ICONS.star}<span>Nowy rekord!</span></p>` : ""}
         <div class="sowie-ui-score" data-results-score aria-label="Wynik: ${score}">0</div>
         ${!summary.isRecord && Number.isFinite(Number(summary.best)) ? `<p class="sowie-ui-best">Rekord: ${formatNumber(summary.best)}</p>` : ""}
+        ${summary.note ? `<p class="sowie-ui-note" data-results-note>${escapeHtml(summary.note)}</p>` : ""}
         <div class="sowie-ui-stats">
           <div class="sowie-ui-stat"><span>Liście</span><strong><img src="${LEAF}" alt="" width="22" height="22" /> ${formatNumber(summary.leaves)}</strong></div>
           ${Number(summary.rank) > 0 ? `<div class="sowie-ui-stat" data-results-rank><span>Twoje top 10</span><strong>${Number(summary.rank)}. miejsce</strong></div>` : ""}

@@ -7,7 +7,7 @@
 import { drawShadow } from "../shared/engine/sprites.js";
 import { drawOwl } from "../shared/world/owl.js";
 import { COLORS, font } from "../shared/world/tokens.js";
-import { LEAVES, OWL } from "./config.js";
+import { CLUE, LEAVES, OWL } from "./config.js";
 import { createFinaleScene } from "./finale-scene.js";
 import { goatPose } from "./goats.js";
 import { OBSTACLES, obstacleShape, obstacleX } from "./obstacles.js";
@@ -49,7 +49,7 @@ export function mix(a, b, t) {
 // Rysownik Sowich Torów (Canvas 2D w perspektywie): niebo, droga z trzema torami, scenografia, przeszkody, liście,
 // kózki, serduszka, dziki, sowa, napisy; finał i rejs rysuje finale-scene.js. Zwraca layout, toScreen, popup, stats,
 // clearCaches i draw.
-export function createRenderer({ canvas, view, atlas }) {
+export function createRenderer({ canvas, view, atlas, clue = null }) {
   const context = canvas.getContext("2d");
   const popups = [];
   const drawList = [];
@@ -544,6 +544,23 @@ export function createRenderer({ canvas, view, atlas }) {
     });
   }
 
+  // Wskazówka Sowiego Eventu (rysuje ją SowieEventy/silnik/znajdzka.js), z cieniem na drodze.
+  function clueItem(item, distance, time) {
+    if (item.taken || !clue) return;
+    const z = item.at - distance;
+    if (z > layout.farZ || z < nearZ()) return;
+    drawList.push({
+      z,
+      draw: () => {
+        const base = project(layout, laneX(item.lane), CLUE.height + Math.sin(time * 3) * 0.08, z, point);
+        if (!base) return;
+        context.globalAlpha = 1 - fogAt(layout, z);
+        clue.rysuj(context, base.x, base.y, CLUE.size * base.scale, time);
+        context.globalAlpha = 1;
+      },
+    });
+  }
+
   // Oznaczenie przedmiotu do zebrania skokiem: cień na drodze pod nim, kropkowana linia i pulsująca złota obręcz.
   function jumpMark(x, z, base, phase) {
     const ground = project(layout, x, 0, z, point2);
@@ -732,6 +749,7 @@ export function createRenderer({ canvas, view, atlas }) {
       for (const item of state.leaves) leaf(item, distance, state.time, state.owl);
       for (const item of state.goats || []) goat(item, distance, state.time);
       for (const item of state.hearts || []) heart(item, distance, state.time);
+      for (const item of state.clues || []) clueItem(item, distance, state.time);
       for (const item of state.boars || []) boar(item, state.time);
       if (showOwl) owlSprite(state, animator, cosmetic);
       drawList.sort((a, b) => b.z - a.z);

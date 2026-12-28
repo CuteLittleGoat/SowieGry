@@ -77,6 +77,9 @@ export const DIFFICULTY_ORDER = Object.freeze(["chill", "arcade", "chaos"]);
 // Tryb Przytulny (ustawienie profilu, tylko z poziomem Chill): wolniej i bez końca gry.
 export const COZY_SPEED = 0.85;
 
+// Wskazówka Sowiego Eventu (Analiza 15): wisi na wysokości biegnącej sowy, w odstępie między wzorami.
+export const CLUE = Object.freeze({ height: 0.95, radius: 0.6, size: 1.25 });
+
 // Biomy co 1000 m (Łąka → Miasto → Osiedle PRL → Stacja Amic → Plaża → Noc nad morzem), potem pętla:
 // każde kolejne okrążenie +5% prędkości (najwyżej +10%).
 export const BIOME_LENGTH = 1000;

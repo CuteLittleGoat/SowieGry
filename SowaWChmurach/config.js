@@ -221,6 +221,9 @@ export const GOATS = Object.freeze({
   magnetSpeed: 10,
 });
 
+// Wskazówka Sowiego Eventu (Analiza 15): `height` m nad platformą ścieżki, na drodze sowy.
+export const CLUE = Object.freeze({ height: 1.5, radius: 0.55, size: 1.1 });
+
 // Serduszko-doniczka (+1 życie, przy pełnych życiach +`heartBonus` pkt) co `heartEvery` m, `heartHeight` m nad
 // platformą; tęczowy liść (`rainbowPoints` pkt × combo i Gorączka Monster) od `rainbowFrom` m co `rainbowEvery` m.
 export const EXTRAS = Object.freeze({

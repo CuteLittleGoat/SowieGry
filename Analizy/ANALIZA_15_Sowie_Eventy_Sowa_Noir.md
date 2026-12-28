@@ -59,15 +59,15 @@ Przy powtórce (edycja 2 i dalsze) pierwsze zdanie jest inne: „Myślałam, że
 
 Każda jest zrozumiała osobno, bo gracz może grać w dowolnej kolejności. Razem wykluczają Dzika i Dymek.
 
-| Gra             | Identyfikator | Wskazówka                                                                                | Co mówi          |
-| --------------- | ------------- | ---------------------------------------------------------------------------------------- | ---------------- |
-| Sowia Ucieczka  | `papierek`    | Papierek po krówce. Ktoś go zdjął, polizał krówkę i zawinął z powrotem. Odcisk: kopytko. | to nie Dymek     |
-| Sowie Tory      | `dziki`       | Zeznanie dzików z blokowiska: „Chrum. My cukierki chrupiemy. Kto by je lizał?”           | to nie Dzik      |
-| Sowa w Chmurach | `rekawiczka`  | Biała rękawiczka zaczepiona o chmurę. Elegancka. Klei się od lukru.                      | ktoś elegancki   |
-| Sowie Ogrody    | `siersc`      | Złota kózka oddaje kłębek białej sierści: „To nie moja. Moja jest złota.”                | biała kózka      |
-| Łącz i Hoduj    | `mlask`       | Zeznanie sowiej sąsiadki: „O północy słyszałam: mlask, mlask… meee.”                     | robi „meee”      |
-| Sowie Trójki    | `truskawka`   | Polizana truskawka. Ślad języka: długi i szorstki jak tarka.                             | kozi język       |
-| Sowia Farma     | `paragon`     | Paragon z Koziego Sklepiku: 40 lizaków. Podpis: „K.K.”                                   | inicjały winnego |
+| Gra             | Identyfikator | Wskazówka                                                                                 | Co mówi          |
+| --------------- | ------------- | ----------------------------------------------------------------------------------------- | ---------------- |
+| Sowia Ucieczka  | `papierek`    | Papierek po krówce. Ktoś go zdjął, polizał krówkę i zawinął z powrotem. Odcisk: raciczka. | to nie Dymek     |
+| Sowie Tory      | `dziki`       | Zeznanie dzików z blokowiska: „Chrum. My cukierki chrupiemy. Kto by je lizał?”            | to nie Dzik      |
+| Sowa w Chmurach | `rekawiczka`  | Biała rękawiczka zaczepiona o chmurę. Elegancka. Klei się od lukru.                       | ktoś elegancki   |
+| Sowie Ogrody    | `siersc`      | Złota kózka oddaje kłębek białej sierści: „To nie moja. Moja jest złota.”                 | biała kózka      |
+| Łącz i Hoduj    | `mlask`       | Zeznanie sowiej sąsiadki: „O północy słyszałam: mlask, mlask… meee.”                      | robi „meee”      |
+| Sowie Trójki    | `truskawka`   | Polizana truskawka. Ślad języka: długi i szorstki jak tarka.                              | kozi język       |
+| Sowia Farma     | `paragon`     | Paragon z Koziego Sklepiku: 40 lizaków. Podpis: „K.K.”                                    | inicjały winnego |
 
 ### 3.3 Finał (propozycja tekstu)
 

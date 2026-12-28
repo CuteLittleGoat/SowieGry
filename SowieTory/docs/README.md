@@ -190,6 +190,12 @@ Sowie Tory posuwają też **misje garderoby** sowy (zakładka Sowa w dawnym menu
 - Licznik płynności: dopisz do adresu `?perf=1` — w lewym dolnym rogu pojawią się klatki na sekundę, ostrość
   obrazu i poziom automatu płynności.
 
+## Sowie śledztwo
+
+Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy na trasie tej gry może czekać **Wskazówka!** — lupa w złotej poświacie. Wystarczy jej dotknąć. Nie daje punktów, ale od razu trafia do Teczki sprawy, a jej treść przeczytasz na ekranie wyników.
+
+Gdzie szukać, podpowiada Teczka w Dziupli i linijka „Śledztwo: …” na ekranie startowym gry. Jeśli wskazówka przejdzie Ci koło skrzydła, za chwilę pojawi się następna. A gdy kilka razy nie uda się do niej dotrzeć, zacznie się pojawiać bliżej.
+
 ## Tryb diagnostyczny
 
 Dopisz do adresu `?debug=1` — w prawym dolnym rogu pojawi się panel z liczbą klatek na sekundę, prędkością,

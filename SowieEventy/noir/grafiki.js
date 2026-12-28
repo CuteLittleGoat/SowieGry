@@ -125,7 +125,7 @@ const reka = (d) =>
   `<path d="${d}" fill="none" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${S.grafit}" stroke-width="7" stroke-linecap="round"/>`;
 const rekawiczka = (x, y) =>
   `<circle cx="${x}" cy="${y}" r="6.6" fill="#ffffff" stroke="${K}" stroke-width="3"/><path d="M${x - 2} ${y + 1} v3 M${x + 2} ${y + 1} v3" stroke="${S.jasny}" stroke-width="1.6" stroke-linecap="round"/>`;
-const kopytko = (x, y) =>
+const raciczka = (x, y) =>
   `<circle cx="${x}" cy="${y - 2}" r="6" fill="${S.papier}" stroke="${K}" stroke-width="3"/><path d="M${x - 6} ${y + 1} h12 l-1 6 h-4 l-1 -3 l-1 3 h-4 Z" fill="${S.noc}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`;
 
 const CUKIERNICA = `
@@ -141,14 +141,14 @@ const oczyKozy = (dx, r = 5.4) => `
 
 /** Koza Kamerdyner: stoi (niewinna mina), przylapana (z lizakiem przy języku), sloik (szczęśliwa, z własnym słoikiem). */
 const KAMERDYNER = {
-  stoi: `${reka("M42 86 Q31 94 34 106")}${kopytko(34, 109)}${FRAK}${reka("M86 86 Q95 95 103 91")}${CUKIERNICA}${rekawiczka(103, 92)}
+  stoi: `${reka("M42 86 Q31 94 34 106")}${raciczka(34, 109)}${FRAK}${reka("M86 86 Q95 95 103 91")}${CUKIERNICA}${rekawiczka(103, 92)}
     ${glowaKozy(oczyKozy(-2.6), `<path d="M59 63.5 Q64 65.5 69 63.5" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`)}`,
   przylapana: `${FRAK}${reka("M86 86 Q97 92 101 104")}${rekawiczka(101, 107)}
     ${glowaKozy(
       `${oczyKozy(0, 3.6)}<path d="M45 32 Q51 28 57 31 M71 31 Q77 28 83 32" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
       `<path d="M57 62 Q64 66 71 62 L69 70 Q64 81 59 70 Z" fill="${S.sredni}" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/><path d="M64 65 V72" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`,
     )}
-    ${LIZAK(50, 78)}${reka("M42 90 Q34 104 47 99")}${kopytko(50, 98)}
+    ${LIZAK(50, 78)}${reka("M42 90 Q34 104 47 99")}${raciczka(50, 98)}
     <path d="M98 14 q6 8 0 12 q-6 -4 0 -12 Z M108 25 q5 7 0 10 q-5 -3 0 -10 Z" fill="${S.papier}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`,
   sloik: `${FRAK}
     ${glowaKozy(

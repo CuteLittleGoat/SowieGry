@@ -6,6 +6,7 @@ import {
   BIOME_COUNT,
   BIOME_LENGTH,
   CLOUD,
+  CLUE,
   COZY_SPEED,
   DIFFICULTIES,
   FEVER,
@@ -125,6 +126,8 @@ export function createRun({
   safe = false,
   // Sowi Butik (E9c): dłuższe działanie kózek — mnożnik czasu power-upów.
   goatTime = 1,
+  // Wskazówka Sowiego Eventu: { od, co } (m) albo null. Nie używa generatora trasy, więc trasa jest zawsze ta sama.
+  clue = null,
 } = {}) {
   const rng = random || createRng(seed).next;
   const config = DIFFICULTIES[difficulty] ? difficulty : "arcade";
@@ -171,6 +174,8 @@ export function createRun({
     // E4c: kózki, bąbelki, power-upy, Gorączka Monster, Plusk-o-metr, „Rejs na humbaku”, biomy.
     goats: [],
     bubbles: [],
+    clues: [],
+    nextClueAt: clue ? clue.od : Infinity,
     powerups: { tarcza: 0, magnes: 0, turbo: 0, podwajaczka: 0 },
     fever: 0,
     riding: null,
@@ -260,6 +265,12 @@ export function createRun({
     return (lastGoat = pool[pool.length - 1]);
   }
 
+  // Zdejmuje wskazówkę z trasy przed sową (rejs, przeskok); wraca w najbliższym wolnym odstępie.
+  function dropClues() {
+    if (state.clues.some((item) => !item.taken && item.x >= owl.x - 1)) state.nextClueAt = 0;
+    state.clues = state.clues.filter((item) => item.x < owl.x - 1);
+  }
+
   // Dokłada wzory trasy przed sową (do TRACK.lookahead); w czasie rejsu nic.
   function spawn() {
     if (state.bonus) return;
@@ -287,6 +298,9 @@ export function createRun({
       } else if (middle >= state.nextBubbleAt && middle >= state.restUntil) {
         state.bubbles.push({ x: middle + startDistance, y: -SPLASH.bubbleHeight, taken: false, phase: rng() * 6 });
         state.nextBubbleAt = middle + SPLASH.bubbleEvery[0] + rng() * (SPLASH.bubbleEvery[1] - SPLASH.bubbleEvery[0]);
+      } else if (middle >= state.nextClueAt) {
+        state.clues.push({ x: middle + startDistance, y: -CLUE.height, taken: false });
+        state.nextClueAt = middle + clue.co;
       }
       state.trackEnd += chosen.length + gap;
     }
@@ -404,6 +418,7 @@ export function createRun({
     leaves.splice(0, leaves.length, ...keep(leaves));
     state.goats = keep(state.goats);
     state.bubbles = keep(state.bubbles);
+    dropClues();
     world.platforms.splice(0, world.platforms.length, ...world.platforms.filter((item) => item.x + item.width < from));
     world.holes.splice(0, world.holes.length, ...world.holes.filter((item) => item.x + item.width < from));
     Object.assign(owl, { y: 0, vy: 0, grounded: true, surface: 0, sliding: 0, gliding: false, diving: false });
@@ -556,6 +571,16 @@ export function createRun({
         emit("bubble", { x: bubble.x, y: bubble.y, splash: state.splash });
       }
     }
+    // Wskazówka Sowiego Eventu: jedna na bieg, bez punktów.
+    for (const item of state.clues) {
+      if (item.taken || Math.abs(item.x - owl.x) > 2) continue;
+      const dx = Math.max(box.left - item.x, 0, item.x - box.right);
+      const dy = Math.max(box.top - item.y, 0, item.y - box.bottom);
+      if (dx * dx + dy * dy > CLUE.radius * CLUE.radius) continue;
+      item.taken = true;
+      state.nextClueAt = Infinity;
+      emit("clue", { x: item.x, y: item.y });
+    }
     // Liście (okrąg 0,4 j. z polem sowy).
     for (const item of leaves) {
       if (item.x > box.right + 0.5) break;
@@ -573,6 +598,7 @@ export function createRun({
     while (leaves.length && leaves[0].x < before) leaves.shift();
     state.goats = state.goats.filter((goat) => goat.x >= before);
     state.bubbles = state.bubbles.filter((bubble) => bubble.x >= before);
+    state.clues = state.clues.filter((item) => item.x >= before);
     world.cleanup(before);
   }
 
@@ -715,6 +741,7 @@ export function createRun({
       leaves.splice(0, leaves.length, ...keep(leaves));
       state.goats = keep(state.goats);
       state.bubbles = keep(state.bubbles);
+      dropClues();
       world.platforms.splice(0, world.platforms.length);
       world.holes.splice(0, world.holes.length);
       owl.x += meters;

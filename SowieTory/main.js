@@ -18,6 +18,8 @@ import { createHud, createPauseMenu, createResults, createToasts, openModal, ren
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
 import { COLORS } from "../shared/world/tokens.js";
+import { createTropy } from "../SowieEventy/silnik/gra.js";
+import { createZnajdzka } from "../SowieEventy/silnik/znajdzka.js";
 import { DIFFICULTIES, DIFFICULTY_ORDER, FEVER, GAME_ID, GAME_SOUNDS, GOATS, TRACK } from "./config.js";
 import { GARDEN } from "./finale.js";
 import { createRun } from "./game.js";
@@ -58,7 +60,8 @@ const view = createView({
 const atlas = createAtlas({ catalog: SPRITES, baseUrl: SVG_BASE });
 // Gatunek sowy z Sowiego Butiku (przekolorowanie części sowy w atlasie).
 linkSpecies(atlas);
-const renderer = createRenderer({ canvas, view, atlas });
+const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek() });
+const renderer = createRenderer({ canvas, view, atlas, clue: clueArt });
 const particles = createParticles({ max: 200 });
 const animator = createOwlAnimator();
 
@@ -114,6 +117,14 @@ const inGame = () => screen === "playing" && shell.state() === "running";
 const hud = createHud({ root: stage, onPause: () => shell.pause("gracz"), maxLives: DIFFICULTIES.chill.lives });
 hud.hide();
 const toasts = createToasts({ root: stage, isInGame: inGame });
+// Sowie Eventy (Analiza 15): wskazówka na trasie, gdy trwa śledztwo; bez eventu nic nie robi.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+const clueNote = document.querySelector("[data-clue-note]");
+// Linijka na ekranie startowym, dopóki wskazówki z tej gry brakuje.
+tropy.onZmiana(() => {
+  clueNote.textContent = tropy.przypomnienie();
+  clueNote.hidden = !clueNote.textContent;
+});
 // Menu pauzy samo słucha powłoki (shell.onChange): otwiera się przy pauzie, odlicza i zamyka przy wznowieniu.
 createPauseMenu({
   root: stage,
@@ -343,7 +354,9 @@ function startRun() {
     intro: withTutorial ? TUTORIAL_PATTERNS : debugPatterns(),
     // W samouczku trafienia się nie liczą.
     safe: withTutorial,
+    clue: tropy.nowyBieg({ samouczek: withTutorial }),
   });
+  if (game.state.nextClueAt < Infinity) clueArt.przygotuj();
   tutorial = withTutorial ? createTutorial({ onPrompt: showTutorialPrompt, onDone: tutorialFinished }) : null;
   showTutorialPrompt(null);
   previousCombo = 1;
@@ -404,6 +417,7 @@ function finishRun() {
     bestCombo: summary.bestCombo,
   });
   collectingResults = false;
+  const clueText = tropy.koniecBiegu(summary.distance);
   const isRecord = Boolean(saved?.newRecord);
   play(isRecord ? "rekord" : "koniec-gry");
   animator.set(isRecord || summary.finished ? "radosc" : "oszolomienie");
@@ -435,6 +449,7 @@ function finishRun() {
       { label: "Złapane kózki", value: String(summary.goats) },
       { label: "Trafienia", value: String(summary.hits) },
     ],
+    note: clueText,
     messages: toasts.takeDeferred(),
   });
 }
@@ -653,6 +668,11 @@ function handleEvents() {
         play("polaczenie", { pitch: 1.2 });
         burst(owl.x, 1, 0, { count: 14, speed: 3.5, tint: COLORS.niebieski, radius: 0.09 });
         toasts.show("Tarcza pękła — nic się nie stało!", { kind: "success", key: "tarcza" });
+        break;
+      case "clue":
+        tropy.zlapana();
+        audio?.vibrate?.(20);
+        burst(owl.x, 1, 0.5, { count: 14, speed: 3, tint: COLORS.zloto, radius: 0.09 });
         break;
       case "life":
         play("zycie");
@@ -955,6 +975,8 @@ cloud?.ready
 window.SowieTory = Object.freeze({
   screen: () => screen,
   ready: () => gameReady,
+  // Wskazówka Sowiego Eventu: od ilu metrów jest następna i co wisi na trasie.
+  clues: () => (game ? { next: game.state.nextClueAt, list: game.state.clues } : null),
   // Płynność (Analiza 6): automat (poziom, tryb, ostrość płótna, limit klatek) i liczniki rekwizytów (ile z obrazków, ile wprost).
   quality: () => ({
     level: quality.level(),

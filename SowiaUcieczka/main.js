@@ -24,6 +24,8 @@ import {
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
 import { createOwlAnimator } from "../shared/world/owl.js";
 import { COLORS } from "../shared/world/tokens.js";
+import { createTropy } from "../SowieEventy/silnik/gra.js";
+import { createZnajdzka } from "../SowieEventy/silnik/znajdzka.js";
 import { createRunCamera } from "./camera.js";
 import { BIOMES } from "./backgrounds.js";
 import { CLOUD, DIFFICULTIES, DIFFICULTY_ORDER, FEVER, GAME_ID, GAME_SOUNDS, GOATS, VIEW, WHALE } from "./config.js";
@@ -70,7 +72,8 @@ const camera = createRunCamera();
 const atlas = createAtlas({ catalog: SPRITES, baseUrl: SVG_BASE });
 // Gatunek sowy z Sowiego Butiku (przekolorowanie części sowy w atlasie).
 linkSpecies(atlas);
-const renderer = createRenderer({ canvas, view, camera, atlas });
+const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek() });
+const renderer = createRenderer({ canvas, view, camera, atlas, clue: clueArt });
 const particles = createParticles({ max: 240 });
 const animator = createOwlAnimator();
 
@@ -123,6 +126,14 @@ const inGame = () => screen === "playing" && shell.state() === "running";
 const hud = createHud({ root: stage, onPause: () => shell.pause("gracz"), maxLives: CLOUD.steps });
 hud.hide();
 const toasts = createToasts({ root: stage, isInGame: inGame });
+// Sowie Eventy (Analiza 15): wskazówka na trasie, gdy trwa śledztwo; bez eventu nic nie robi.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+const clueNote = document.querySelector("[data-clue-note]");
+// Linijka na ekranie startowym, dopóki wskazówki z tej gry brakuje.
+tropy.onZmiana(() => {
+  clueNote.textContent = tropy.przypomnienie();
+  clueNote.hidden = !clueNote.textContent;
+});
 // Menu pauzy samo słucha powłoki (shell.onChange): otwiera się przy pauzie, odlicza i zamyka przy wznowieniu.
 createPauseMenu({
   root: stage,
@@ -409,7 +420,9 @@ function startRun() {
     goatTime: goatTimeFactor(cloud?.profile?.()),
     intro: withTutorial ? TUTORIAL_PATTERNS : [],
     safe: withTutorial,
+    clue: tropy.nowyBieg({ samouczek: withTutorial }),
   });
+  if (game.state.nextClueAt < Infinity) clueArt.przygotuj();
   tutorial = withTutorial ? createTutorial({ onPrompt: showTutorialPrompt, onDone: tutorialFinished }) : null;
   showTutorialPrompt(null);
   lastQuip = -Infinity;
@@ -476,6 +489,7 @@ function finishRun() {
     bestChain: summary.bestChain,
   });
   collectingResults = false;
+  const clueText = tropy.koniecBiegu(summary.distance);
   const isRecord = Boolean(saved?.newRecord);
   play(isRecord ? "rekord" : "koniec-gry");
   animator.set(isRecord ? "radosc" : "oszolomienie");
@@ -497,6 +511,7 @@ function finishRun() {
       { label: "Kózki", value: String(summary.goats) },
       { label: "Rejsy na humbaku", value: String(summary.bonuses) },
     ],
+    note: clueText,
     messages: [
       ...(outcome.levelUp
         ? [{ text: `Sowi mnożnik ×${outcome.level}! Następny bieg liczy dystans ×${outcome.level}.` }]
@@ -708,6 +723,11 @@ function handleEvents() {
           );
         }
         if (BIOMES[event.index]?.id === "plaza") quip(QUIPS.beach);
+        break;
+      case "clue":
+        tropy.zlapana();
+        audio?.vibrate?.(20);
+        particles.emit(event.x, event.y, { count: 14, speed: 3, tint: COLORS.zloto, radius: 0.09 });
         break;
       case "end":
         finishRun();
@@ -955,6 +975,8 @@ cloud?.ready
 window.SowiaUcieczka = Object.freeze({
   screen: () => screen,
   ready: () => gameReady,
+  // Wskazówka Sowiego Eventu: od ilu metrów jest następna i co wisi na trasie.
+  clues: () => (game ? { next: game.state.nextClueAt, list: game.state.clues } : null),
   // Płynność (Analiza 6): automat (poziom, tryb, ostrość płótna, limit klatek).
   quality: () => ({
     level: quality.level(),

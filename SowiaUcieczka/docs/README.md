@@ -109,6 +109,12 @@ Jak w dawnym SowaRunner, bieg posuwa **misje garderoby** (zakładka **Sowa** w d
 
 Czasem sowa coś powie („Hu-hu! Ale lot!”, „Pracu Pracu? Nie dzisiaj!”, „Monstera zauważona!”…) — najwyżej raz na 15 sekund i tylko, gdy nie ma innego komunikatu. Wyłączysz to w dawnym menu z zakładkami, w zakładce **Sowa** (przełącznik **Komentarze sowy**).
 
+## Sowie śledztwo
+
+Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy na trasie tej gry może czekać **Wskazówka!** — lupa w złotej poświacie. Wystarczy jej dotknąć. Nie daje punktów, ale od razu trafia do Teczki sprawy, a jej treść przeczytasz na ekranie wyników.
+
+Gdzie szukać, podpowiada Teczka w Dziupli i linijka „Śledztwo: …” na ekranie startowym gry. Jeśli wskazówka przejdzie Ci koło skrzydła, za chwilę pojawi się następna. A gdy kilka razy nie uda się do niej dotrzeć, zacznie się pojawiać bliżej.
+
 ## Garderoba
 
 Dodatek wybrany w garderobie (menu pauzy albo zakładka **Sowa** w dawnym menu) sowa nosi w biegu. **Ślad bąbelków** zostawia za sową unoszące się bąbelki (nie przy włączonym ograniczeniu ruchu).

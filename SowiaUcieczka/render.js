@@ -15,7 +15,7 @@ import {
   hash,
   skyColors,
 } from "./backgrounds.js";
-import { PLATFORM_THICKNESS } from "./config.js";
+import { CLUE, PLATFORM_THICKNESS } from "./config.js";
 import { goatLift } from "./game.js";
 
 export { BIOMES };
@@ -25,7 +25,7 @@ const NOTE_COLORS = ["#fff39a", "#ffc8d5", "#c8f0ff", "#d7f7c2"];
 
 // Rysownik Sowiej Ucieczki na płótnie `canvas` (widok i kamera z Sowiego Silnika, grafiki z atlasu). Zwraca draw, popup
 // i clearPopups.
-export function createRenderer({ canvas, view, camera, atlas }) {
+export function createRenderer({ canvas, view, camera, atlas, clue = null }) {
   const context = canvas.getContext("2d");
   const popups = [];
   let skyCache = null;
@@ -343,6 +343,14 @@ export function createRenderer({ canvas, view, camera, atlas }) {
     }
   }
 
+  // Wskazówka Sowiego Eventu (rysuje ją SowieEventy/silnik/znajdzka.js).
+  function clues(bounds, state) {
+    for (const item of state.clues) {
+      if (item.taken || item.x < bounds.left - 1 || item.x > bounds.right + 1) continue;
+      clue?.rysuj(context, item.x, item.y + Math.sin(state.time * 2.5) * 0.08, CLUE.size, state.time);
+    }
+  }
+
   // Efekty power-upów wokół sowy: Tarcza (bańka), Magnes (fioletowe łuki), Turbo (smugi), jadąca kózka.
   function owlEffects(state, front) {
     const owl = state.owl;
@@ -454,6 +462,7 @@ export function createRenderer({ canvas, view, camera, atlas }) {
         leaves(bounds, state);
         bubbles(bounds, state);
         goats(bounds, state);
+        clues(bounds, state);
         obstacles(bounds, state);
         if (showCloud && !state.bonus) workCloud(state, bounds);
         if (state.bonus) whale(state);

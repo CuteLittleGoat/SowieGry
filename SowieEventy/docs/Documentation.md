@@ -12,6 +12,7 @@ SowieEventy/
   silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagroda, działający event
   sceny.js              scenyEventu(id) → { fabula, grafiki } — tylko dla Dziupli
   silnik/gra.js         createTropy() — jedyne, co importują gry
+  silnik/znajdzka.js    createZnajdzka() — rysunek wskazówki na płótnie gry zręcznościowej
   silnik/dziupla.js     createGosc() — okno, karta sprawy, lupy i Teczka w Dziupli
   silnik/eventy.css     style Dziupli (dołącza je dziupla.js)
   silnik/panel.js       karta „Sowie Eventy” w panelu admina
@@ -84,13 +85,27 @@ i wykrzyknik.
 
 Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest znaleziona, metody zwracają `null` albo `false`.
 
-- Biegi: `nowyBieg()` → `{ od, co }`; `zlapana()` — zapis od razu (`delayMs: 0`), dźwięk `rekord`, napis „Wskazówka!”;
+- Biegi: `nowyBieg({ samouczek })` → `{ od, co }` (w samouczku `null`); `zlapana()` — zapis od razu (`delayMs: 0`), dźwięk `rekord`, napis „Wskazówka!” (priorytet 2);
   `koniecBiegu(wynik)` → tekst na ekran wyników albo `null` (i jedna próba więcej do ulgi). Bieg pamięta edycję,
   w której się zaczął.
 - Liczniki: `licznik(wartosc)` — przy wejściu i po każdej zmianie; `czeka()`; `podnies()` — zapis i pełna treść w napisie.
 - `rysunek()` — SVG znajdźki, `przypomnienie()` — linijka na ekran startowy, `onZmiana(fn)`.
 
 Przy ostatniej wskazówce tekst kończy się „To już wszystkie! Sowa Noir czeka w Dziupli.”
+
+## `silnik/znajdzka.js` — `createZnajdzka({ rysunek })`
+
+`rysunek()` zwraca SVG znajdźki albo `null` (`tropy.rysunek`). SVG jest raz rysowane na osobnym płótnie 192 × 192 px: złota
+poświata (gradient od `rgba(255, 243, 196, 0.95)` przez `rgba(255, 201, 51, 0.5)` do przezroczystości) i na środku lupa
+o boku 60% płótna. Zwraca:
+
+- `przygotuj()` — zamienia SVG na obrazek z góry, na starcie biegu;
+- `rysuj(context, x, y, bok, time)` — lupa o boku `bok` ze środkiem w (x, y), pulsuje o 6%. Dopóki obrazek się nie
+  wczyta, niczego nie rysuje;
+- `gotowa()` — dla testów.
+
+Używają jej Sowia Ucieczka, Sowie Tory i Sowa w Chmurach (rozmieszczenie i zbieranie opisują ich `docs/Documentation.md`,
+rozdział „Wskazówka Sowiego Eventu”).
 
 ## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, now })`
 

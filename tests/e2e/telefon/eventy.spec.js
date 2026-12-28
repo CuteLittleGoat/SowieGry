@@ -1,7 +1,7 @@
 // Sowie Eventy (Analiza 15) na telefonie, emulator Firestore: panel admina, gość w Dziupli i Teczka sprawy. Wskazówki
 // w grach mają osobne testy niżej.
 const { test, expect, newDevice, waitForCloud, watchErrors } = require("../fixtures");
-const { cloudUrl, readDoc, uniqueProject } = require("../emulator");
+const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 // Panel admina na drugim telefonie (urządzenie bez hasła gracza).
 async function openPanel(browser, project, options) {
@@ -116,3 +116,127 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   expect(errors).toEqual([]);
   await context.close();
 });
+
+// ---------- Wskazówki w grach ----------
+
+// Śledztwo w toku (edycja 1, sprawa przyjęta) zapisane w bazie i otwarta gra.
+async function graWSledztwie(page, project, adres, { proby = {}, gra } = {}) {
+  const od = Date.now() - 60_000;
+  await seedDoc(project, "sowiegry/meta", { eventy: { aktywny: "noir", edycje: { noir: 1 }, od: { noir: od } } });
+  await seedDoc(project, "sowiegry/profil", {
+    eventy: { postep: { noir: { e1: { start: od, wskazowki: {}, liczniki: {}, proby } } } },
+  });
+  await page.goto(cloudUrl(adres, project), { waitUntil: "load" });
+  await waitForCloud(page);
+  await page.waitForFunction((nazwa) => window[nazwa]?.ready?.(), gra, { timeout: 20_000 });
+}
+
+const wskazowkiGracza = async (project) =>
+  Object.keys((await profil(project))?.eventy?.postep?.noir?.e1?.wskazowki || {});
+
+// `przeskok` — metry tuż przed próg; `podstaw` — ustawia sowie wskazówkę z trasy pod nos.
+const BIEGI = [
+  {
+    gra: "SowiaUcieczka",
+    adres: "/SowiaUcieczka/?seed=lupa",
+    id: "papierek",
+    prog: 2100,
+    przeskok: 2095,
+    slaby: 700,
+    poUldze: 1850,
+    linijka: "Śledztwo: coś leży na Osiedlu PRL",
+    tresc: "odcisk raciczki",
+    podstaw: () => {
+      const { clues, state } = window.SowiaUcieczka;
+      Object.assign(clues().list[0], { x: state().owl.x, y: state().owl.y - 0.4 });
+    },
+  },
+  {
+    gra: "SowieTory",
+    adres: "/SowieTory/?seed=lupa&plansza=3",
+    id: "dziki",
+    prog: 2800,
+    przeskok: 390,
+    linijka: "Śledztwo: dziki z Blokowiska coś widziały",
+    tresc: "Kto by je lizał?",
+    podstaw: () => {
+      const { clues, state } = window.SowieTory;
+      Object.assign(clues().list[0], { at: state().stageDistance, lane: 0 });
+    },
+  },
+  {
+    gra: "SowaWChmurach",
+    adres: "/SowaWChmurach/?seed=lupa",
+    id: "rekawiczka",
+    prog: 450,
+    przeskok: 445,
+    linijka: "Śledztwo: coś białego wisi na chmurach",
+    tresc: "klei się od lukru",
+    podstaw: () => {
+      const { clues, state } = window.SowaWChmurach;
+      Object.assign(clues().list[0], { x: state().owl.x, y: state().owl.y + 0.5 });
+    },
+  },
+];
+
+for (const bieg of BIEGI) {
+  test(`Sowie Eventy, ${bieg.gra}: linijka na starcie, wskazówka na trasie, zapis od razu i treść na wynikach (emulator)`, async ({
+    page,
+  }, testInfo) => {
+    const project = uniqueProject(testInfo);
+    const errors = watchErrors(page);
+    await graWSledztwie(page, project, bieg.adres, bieg);
+    const linijka = page.locator("[data-clue-note]");
+    await expect(linijka).toHaveText(bieg.linijka);
+    await expect(page.locator("[data-start]")).toBeInViewport();
+    const gra = (fn, wartosc) =>
+      page.evaluate(
+        ([nazwa, kod, liczba]) => new Function("g", "x", `return (${kod})(g, x)`)(window[nazwa], liczba),
+        [bieg.gra, fn.toString(), wartosc],
+      );
+
+    // Bieg bez wskazówki, ale niezły: następnym razem jest bliżej.
+    let prog = bieg.prog;
+    await page.locator("[data-start]").click();
+    expect(await gra((g) => g.clues().next)).toBe(prog);
+    if (bieg.slaby) {
+      await gra((g, metry) => {
+        g.hold(true);
+        g.warp(metry);
+        g.advance(0.05);
+        g.end();
+        g.hold(false);
+      }, bieg.slaby);
+      await expect(page.locator("[data-results-score]")).toBeVisible();
+      await expect(page.locator("[data-results-note]")).toHaveCount(0);
+      await page.getByRole("button", { name: "Jeszcze raz" }).click();
+      prog = bieg.poUldze;
+      expect(await gra((g) => g.clues().next)).toBe(prog);
+    }
+
+    // Za progiem wisi lupa; dotknięta zapisuje się od razu, jeszcze w trakcie biegu.
+    await gra((g, metry) => {
+      g.hold(true);
+      g.warp(metry);
+      for (let krok = 0; krok < 100 && !g.clues().list.length; krok += 1) g.advance(0.05);
+    }, bieg.przeskok);
+    expect(await gra((g) => g.clues().list.length)).toBe(1);
+    await page.evaluate(bieg.podstaw);
+    await gra((g) => g.advance(0.05));
+    await expect.poll(() => wskazowkiGracza(project)).toEqual([bieg.id]);
+    expect(await gra((g) => g.screen())).toBe("playing");
+    await expect(page.locator(".sowie-toast-chip", { hasText: "Wskazówka!" })).toBeVisible({ timeout: 10_000 });
+    await gra((g) => {
+      g.hold(false);
+      g.end();
+    });
+    await expect(page.locator("[data-results-note]")).toContainText(bieg.tresc);
+    await expect(page.locator("[data-results-note]")).toBeInViewport();
+
+    // Znaleziona już się nie pojawia, a linijka znika.
+    await page.getByRole("button", { name: "Jeszcze raz" }).click();
+    expect(await gra((g) => g.clues())).toEqual({ next: Infinity, list: [] });
+    await expect(linijka).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+}

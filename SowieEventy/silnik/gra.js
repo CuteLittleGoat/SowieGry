@@ -56,7 +56,11 @@ export function createTropy({
     const { komplet } = stanSprawy(event, cloud.profile(), edycja);
     const koniec = komplet ? ` To już wszystkie! ${event.gosc} czeka w Dziupli.` : "";
     const tekst = `${event.znajdzka.nazwa} ${wskazowka.tytul}. ${wskazowka.tresc}${koniec}`;
-    toasts?.show?.(pelny ? tekst : event.znajdzka.nazwa, { kind: "reward", duration: pelny ? 6500 : 1800 });
+    toasts?.show?.(pelny ? tekst : event.znajdzka.nazwa, {
+      kind: "reward",
+      priority: 2,
+      duration: pelny ? 6500 : 1800,
+    });
     play("rekord");
     zmiana();
     return { id: wskazowka.id, tytul: wskazowka.tytul, tresc: wskazowka.tresc, tekst, komplet };
@@ -70,9 +74,9 @@ export function createTropy({
   cloud?.onProfileReload?.(zmiana);
 
   return Object.freeze({
-    /** Początek biegu: { od, co } — od ilu metrów i co ile metrów jest wskazówka — albo null. */
-    nowyBieg() {
-      const current = tropTypu("bieg");
+    /** Początek biegu: { od, co } — od ilu metrów i co ile metrów jest wskazówka — albo null (także w samouczku). */
+    nowyBieg({ samouczek = false } = {}) {
+      const current = samouczek ? null : tropTypu("bieg");
       bieg = current ? { ...current, wynik: null } : null;
       if (!bieg) return null;
       return {

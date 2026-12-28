@@ -40,7 +40,7 @@ export const NOIR = Object.freeze({
       co: 300,
       ulga: Object.freeze({ o: 250, min: 1100, odWyniku: 500 }),
       tytul: "Papierek po krówce",
-      tresc: "Ktoś go zdjął, polizał krówkę i zawinął z powrotem. Na papierku jest odcisk kopytka.",
+      tresc: "Ktoś go zdjął, polizał krówkę i zawinął z powrotem. Na papierku jest odcisk raciczki.",
       podpowiedz: "Coś leży na Osiedlu PRL. Trzeba tam dobiec.",
       przypomnienie: "Śledztwo: coś leży na Osiedlu PRL",
     }),

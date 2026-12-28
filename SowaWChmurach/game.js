@@ -5,6 +5,7 @@
 import { createRng } from "../shared/engine/rng.js";
 import {
   CAMERA,
+  CLUE,
   COZY_TIME,
   DIFFICULTIES,
   EXTRAS,
@@ -19,7 +20,7 @@ import {
   WORLD,
   ZONES,
 } from "./config.js";
-import { catchesGoat, createExtrasPlanner, goatPose } from "./extras.js";
+import { STEADY, catchesGoat, createExtrasPlanner, goatPose } from "./extras.js";
 import { createGenerator } from "./generator.js";
 import { createGeyserPlanner, createOcean, inFountain } from "./ocean.js";
 import { canisterX, contact, createHazard, createHazardPlanner, hazardPose, nextCanisterDelay } from "./hazards.js";
@@ -54,6 +55,8 @@ export function createRun({
   extras = true,
   // Sowi Butik (E9c): dłuższe działanie kózek — mnożnik czasu power-upów.
   goatTime = 1,
+  // Wskazówka Sowiego Eventu: { od, co } (m) albo null.
+  clue = null,
 } = {}) {
   const info = DIFFICULTIES[difficulty];
   if (!info) throw new Error(`Nieznany poziom trudności: ${difficulty}`);
@@ -96,6 +99,8 @@ export function createRun({
     hazards: [],
     goats: [],
     hearts: [],
+    clues: [],
+    nextClueAt: clue ? clue.od : Infinity,
     geysers: [],
     // Niebiański Ocean: { bonus (createOcean), geyser } w czasie bonusu.
     ocean: null,
@@ -134,6 +139,16 @@ export function createRun({
   // Start: sowa na ziemi ogródka od razu się wybija.
   state.owl.vy = OWL.jumpVelocity;
 
+  // Wskazówka Sowiego Eventu nad stałą platformą ścieżki, na której nic innego nie stoi. Bez losowania — lot jest
+  // taki sam z eventem i bez.
+  function planClue(platform) {
+    if (platform.y < state.nextClueAt || !STEADY.has(platform.type)) return;
+    const busy = (item) => !item.taken && Math.abs(item.y - platform.y) < 3;
+    if (state.hearts.some(busy) || state.goats.some((goat) => busy(goat.from) || busy(goat.to))) return;
+    state.clues.push({ x: platform.baseX, y: platform.y + CLUE.height, taken: false });
+    state.nextClueAt = platform.y + clue.co;
+  }
+
   // Nowe platformy i liście do CAMERA.ahead nad dolną krawędzią widoku, a dla każdej nowej pary platform ścieżki —
   // przeszkody, dodatki i gejzery.
   function spawn() {
@@ -146,6 +161,7 @@ export function createRun({
       if (lastPath) {
         planner?.plan(lastPath, platform, state.hazards);
         extrasPlanner?.plan(lastPath, platform, state.goats, state.hearts, state.leaves);
+        planClue(platform);
         geyserPlanner?.plan(lastPath, platform, state.geysers);
       }
       lastPath = platform;
@@ -162,6 +178,7 @@ export function createRun({
     state.leaves = state.leaves.filter((item) => !item.taken && item.y >= limit);
     state.goats = state.goats.filter((item) => !item.taken && Math.max(item.from.y, item.to.y) >= limit);
     state.hearts = state.hearts.filter((item) => !item.taken && item.y >= limit);
+    state.clues = state.clues.filter((item) => !item.taken && item.y >= limit);
     state.geysers = state.geysers.filter((item) => !item.taken && item.y >= limit);
     state.hazards = state.hazards.filter((item) => {
       if (item.gone) return false;
@@ -428,6 +445,14 @@ export function createRun({
         emit("lifeBonus", { bonus: EXTRAS.heartBonus, x: heart.x, y: heart.y });
       }
     }
+    // Wskazówka Sowiego Eventu: jedna na lot, bez punktów.
+    for (const item of state.clues) {
+      if (item.taken || Math.hypot(wrapDelta(item.x, owl.x), centerY - item.y) > HAZARDS.owlRadius + CLUE.radius)
+        continue;
+      item.taken = true;
+      state.nextClueAt = Infinity;
+      emit("clue", { x: item.x, y: item.y });
+    }
     if (state.powerups.magnes > 0) {
       const step = GOATS.magnetSpeed * dt;
       for (const leaf of state.leaves) {
@@ -657,6 +682,8 @@ export function createRun({
       state.warnings = [];
       state.goats = [];
       state.hearts = [];
+      if (state.clues.some((item) => !item.taken && item.y > owl.y)) state.nextClueAt = 0;
+      state.clues = [];
       state.geysers = [];
       const base = createPlatform("balkon", Math.min(Math.max(owl.x, 2), WORLD.width - 2), y - 0.5, { path: false });
       generator.skipTo(base.y, base.x);

@@ -8,7 +8,7 @@ import { wrapDelta } from "./physics.js";
 export const GOAT_ORDER = Object.freeze(["sprezynka", "tarcza", "magnes", "turbo", "podwajaczka"]);
 
 // Platformy, na których kózka może stać (nie znikają i nie jeżdżą).
-const STEADY = new Set(["galazka", "balkon", "lisc"]);
+export const STEADY = new Set(["galazka", "balkon", "lisc"]);
 
 /**
  * Położenie kózki w chwili `time`: { x, y (stopy), hopping }. `goat.from` / `goat.to` — wierzchołki dwóch

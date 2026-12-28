@@ -5,7 +5,7 @@
 // przejście na drugą stronę), kózka w ratunku, cząsteczki, boki kolumny, napisy punktów.
 import { drawOwl } from "../shared/world/owl.js";
 import { COLORS, font } from "../shared/world/tokens.js";
-import { FADE, HAZARDS, OWL, WORLD, ZONES } from "./config.js";
+import { CLUE, FADE, HAZARDS, OWL, WORLD, ZONES } from "./config.js";
 import { goatPose } from "./extras.js";
 import { whaleX } from "./ocean.js";
 import { hazardPose } from "./hazards.js";
@@ -43,7 +43,7 @@ const starAlpha = (height) => Math.min(1, Math.max(0, (height - ZONES[3].from + 
 
 // Rysownik Sowy w Chmurach (Canvas 2D): niebo i oprawa stref, ziemia ogródka, platformy, liście, przeszkody, dodatki,
 // gejzery, sowa z mocami, Niebiański Ocean i napisy. Zwraca camera, popup, clearPopups, toScreen i draw.
-export function createRenderer({ canvas, view, atlas }) {
+export function createRenderer({ canvas, view, atlas, clue = null }) {
   const context = canvas.getContext("2d");
   const popups = [];
   const camera = { x: WORLD.width / 2, y: 0, zoom: 1, shakeX: 0, shakeY: 0 };
@@ -369,6 +369,11 @@ export function createRenderer({ canvas, view, atlas }) {
       if (heart.taken || heart.y < low || heart.y > high) continue;
       const pulse = 1 + Math.sin(state.time * 5) * 0.08;
       atlas.draw(context, "zycie", heart.x, -heart.y, { width: 0.8 * pulse });
+    }
+    // Wskazówka Sowiego Eventu (rysuje ją SowieEventy/silnik/znajdzka.js).
+    for (const item of state.clues || []) {
+      if (item.taken || item.y < low || item.y > high) continue;
+      clue?.rysuj(context, item.x, -item.y, CLUE.size, state.time);
     }
   }
 
