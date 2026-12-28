@@ -13,6 +13,7 @@ import { EVENTS, progress } from "../shared/meta/progress.js";
 import { guideFor } from "../shared/meta/guides-data.js";
 import { createToasts, openModal, renderGuide, worldIcon } from "../shared/ui/index.js";
 import { COLORS } from "../shared/world/tokens.js";
+import { createTropy } from "../SowieEventy/silnik/gra.js";
 import { canGrow, canMerge, hybridOf, isGoat, itemName } from "./board.js";
 import {
   BOARD,
@@ -108,6 +109,10 @@ window.SowieNotifications ||= {
 
 let game = createGame({ state: defaultState() });
 let ready = false;
+// Sowie Eventy (Analiza 15): po kilku oddanych zamówieniach karty zamówień mają lupę, a następne oddane daje
+// wskazówkę. Bez eventu nic nie robi.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+let clueWaits = false;
 let selected = -1;
 let press = null;
 let lastFrame = 0;
@@ -205,6 +210,14 @@ function updateOrders() {
       drawOrderCard(canvasNode, order, neighbor.color);
       button.querySelector("[data-order-count]").textContent = order?.count > 1 ? `×${order.count}` : "";
     }
+    const clue = clueWaits && Boolean(order);
+    let clueNode = button.querySelector(".lacz-order-clue");
+    if (clue && !clueNode) {
+      clueNode = document.createElement("span");
+      clueNode.className = "lacz-order-clue";
+      clueNode.innerHTML = tropy.rysunek();
+      button.append(clueNode);
+    } else if (!clue) clueNode?.remove();
     const ready = Boolean(order && game.orderCells(slot));
     button.classList.toggle("is-ready", ready);
     const chain = CHAINS[order?.chain];
@@ -212,11 +225,20 @@ function updateOrders() {
     button.setAttribute(
       "aria-label",
       order
-        ? `${neighbor.name} prosi: ${orderText(order)} (${detail}) — ${ready ? "stuknij, żeby oddać" : "jeszcze brak na półkach"}`
+        ? `${neighbor.name} prosi: ${orderText(order)} (${detail}) — ${ready ? "stuknij, żeby oddać" : "jeszcze brak na półkach"}${clue ? ". Jest tu wskazówka!" : ""}`
         : neighbor.name,
     );
   });
 }
+
+// Licznik śledztwa: oddane zamówienia; `clueWaits` — czy lupa ma być na kartach.
+function countOrders() {
+  if (!ready) return;
+  tropy.licznik(game.state.stats.orders);
+  clueWaits = tropy.czeka();
+  updateOrders();
+}
+tropy.onZmiana(countOrders);
 
 // Górny pasek i przyciski: Basen Humbaka (czas, punkty, mnożnik), liście, gwiazdki, ładunki doniczki, kropka gotowej
 // odnowy, zamówienia, samouczek.
@@ -315,6 +337,8 @@ function handleEvents() {
           { duration: 350 },
         );
         save({ immediate: true });
+        tropy.podnies();
+        countOrders();
         break;
       }
       case "orderMissing": {
@@ -1366,6 +1390,7 @@ async function start() {
   progress.emit(EVENTS.VISIT, { gameId: GAME_ID });
   handleEvents();
   if (!game.state.tutorialDone) startTutorial();
+  countOrders();
   updateHud();
 }
 

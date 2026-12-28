@@ -118,6 +118,12 @@ cały dotychczasowy ogród (rośliny, ulepszenia, nasiona, drzewko) zostaje.
 
 Sowa ogrodniczka ma gatunek wybrany w **Sowim Butiku** (menu → zakładka **Sowa**) — np. Puszczyka albo Śnieżną; zmienia to tylko jej wygląd.
 
+## Sowie śledztwo
+
+Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grze może czekać **Wskazówka!** — lupa w złotej poświacie. Niesie ją złota kózka: złap ją. Gdy ucieknie, lupę przyniesie następna. Jej treść pokaże się od razu, a potem znajdziesz ją w Teczce sprawy w Dziupli.
+
+Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
+
 ## Sowia Akademia i Galeria
 
 Zbierane liście, stuknięcia, zakupy, podlania, przesadzania i ukończone rozdziały liczą się do zadań Sowiej Akademii

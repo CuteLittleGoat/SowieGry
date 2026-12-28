@@ -89,6 +89,12 @@ dodatkowa gwiazdka). Sąsiadka od razu prosi o coś nowego. Z czasem zamówienia
 rośliny z doniczki), a po kilku zamówieniach sąsiadki proszą czasem o **hybrydę** (90 liści i 4 gwiazdki). Gwiazdki
 wydajesz na odnawianie pomieszczeń szklarni (niżej).
 
+## Sowie śledztwo
+
+Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grze może czekać **Wskazówka!** — lupa w złotej poświacie. Pojawia się na kartach zamówień: oddaj dowolne z nich. Jej treść pokaże się od razu, a potem znajdziesz ją w Teczce sprawy w Dziupli.
+
+Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
+
 ## Pomieszczenia szklarni
 
 Stuknij **liczniki liści i gwiazdek** w prawym górnym rogu — otworzy się okno **Pomieszczenia szklarni**. Odnawiasz je

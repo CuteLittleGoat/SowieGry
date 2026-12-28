@@ -24,6 +24,7 @@ import { linkSpecies } from "../shared/meta/shop.js";
 import { buyItem, stockItems, stockOf, useStock } from "../shared/meta/wypluffki.js";
 import { createPauseMenu, createToasts, ICONS, openModal, renderGuide } from "../shared/ui/index.js";
 import { SVG_BASE } from "../shared/world/catalog.js";
+import { createTropy } from "../SowieEventy/silnik/gra.js";
 import { adjacent, boardToText, setLayout, swappable } from "./board.js";
 import { GAME_ID, JOY, KIND_INFO, SAVE_VERSION, comboWord, formatPl, goalText, plural } from "./config.js";
 import { ENDLESS, endlessOpen, endlessSeed, stageLevel } from "./endless.js";
@@ -160,6 +161,11 @@ let bubbleTimer = null;
 let lastInteraction = 0;
 // Komunikaty (jeden naraz w grze) — po zmiennych stanu (createToasts od razu pyta o ekran).
 const toasts = createToasts({ root, isInGame: () => screen === "game" });
+// Sowie Eventy (Analiza 15): po kilku wygranych lupa wystaje spod jednego kafelka; bez eventu nic nie robi.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+const clueNode = root.querySelector("[data-clue]");
+// Pole planszy z lupą albo −1.
+let clueCell = -1;
 // Komunikaty Sowiej Akademii i Galerii Sów (wołają toast({ title, detail, reward })) — od M5, jak w innych grach.
 // Po wygranej przychodzą razem z oknem wyniku, więc w style.css są nad oknem (arkusz od dołu ich nie zasłania).
 window.SowieNotifications ||= {
@@ -224,6 +230,7 @@ function resize() {
       .catch(() => {});
   }
   if (handMove) placeHand(handMove);
+  placeClue();
 }
 window.addEventListener("resize", resize);
 new ResizeObserver(() => resize()).observe(gameNode);
@@ -329,6 +336,8 @@ function beginRun() {
   renderer.select(-1);
   renderer.setHint(null);
   updateHud();
+  hideClue();
+  dropClue();
   hideBubble();
   audio?.playMusic(MUSIC)?.catch?.(() => {});
 }
@@ -418,6 +427,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function advanceStage() {
   const current = run;
   const done = run.state.stage;
+  countWins();
   const bonus = level.bonus || 0;
   locked = true;
   react({ type: "stage" });
@@ -434,6 +444,7 @@ async function advanceStage() {
   titleNode.textContent = runTitle();
   resize();
   updateHud();
+  dropClue();
   await stageIntro();
   if (run !== current) return;
   locked = false;
@@ -635,6 +646,60 @@ function placeHand(move) {
   });
 }
 
+// ---------- Wskazówka Sowiego Eventu ----------
+
+// Licznik śledztwa: wygrane poziomy i ukończone etapy trybu bez końca (trwająca wędrówka jeszcze nie jest w stanie).
+function countWins() {
+  const live = run?.state.endless && run.state.phase !== "over" ? run.state.stagesDone : 0;
+  tropy.licznik(progressState.stats.wins + progressState.endless.stages + live);
+}
+
+// Lupa na nowej planszy, gdy wskazówka czeka: przy zwykłym kafelku, w środku planszy, jeśli się da. Losowanie nie
+// rusza generatora planszy.
+function dropClue() {
+  if (!run || clueCell >= 0 || !tropy.czeka()) return;
+  const { board } = run;
+  const plain = board.cells.map((_, at) => at).filter((at) => swappable(board, at) && !board.cells[at].item.special);
+  const middle = plain.filter((at) => {
+    const col = at % board.cols;
+    const row = Math.floor(at / board.cols);
+    return col > 0 && col < board.cols - 1 && row > 1 && row < board.rows - 1;
+  });
+  const from = middle.length ? middle : plain;
+  if (!from.length) return;
+  clueCell = from[Math.floor(Math.random() * from.length)];
+  clueNode.innerHTML = tropy.rysunek();
+  clueNode.hidden = false;
+  placeClue();
+}
+
+// Lupa w prawym dolnym rogu swojego pola (współrzędne względem planszy).
+function placeClue() {
+  if (clueCell < 0) return;
+  const box = boardCanvas.getBoundingClientRect();
+  const wrap = clueNode.parentElement.getBoundingClientRect();
+  const center = renderer.cellCenter(clueCell);
+  const size = renderer.cellSize();
+  clueNode.style.setProperty("--x", `${center.x + box.left - wrap.left + size * 0.24}px`);
+  clueNode.style.setProperty("--y", `${center.y + box.top - wrap.top + size * 0.24}px`);
+  clueNode.style.setProperty("--size", `${Math.round(size * 0.62)}px`);
+}
+
+// Zdejmuje lupę z planszy (zebrana, nowa plansza).
+function hideClue() {
+  clueCell = -1;
+  clueNode.hidden = true;
+}
+
+// Zbity kafelek z lupą (układem, mocą albo w finale; także moc odpalona albo zrobiona na tym polu) — wskazówka jest
+// gracza.
+const CLUE_STEPS = new Set(["clear", "create", "fire", "combo"]);
+function collectClue(steps) {
+  if (clueCell < 0 || !steps.some((step) => CLUE_STEPS.has(step.type) && step.at === clueCell)) return;
+  hideClue();
+  tropy.podnies();
+}
+
 // Podpowiedź ruchu (kołysanie kafelków), na życzenie z ręką samouczka.
 function showHint(withHand = false) {
   if (!run || run.state.phase !== "play") return;
@@ -690,6 +755,7 @@ function handleResult(result, { source = "move" } = {}) {
     else if (["lowMoves", "half", "gift", "cozy"].includes(event.type)) react(event);
   }
   if (source === "help") react({ type: "help" });
+  collectClue(result.steps);
   renderer.play(result.steps, {
     onDone: () => {
       renderer.sync(run.board);
@@ -783,6 +849,7 @@ function startFinale() {
   audio?.playMusic(FINALE_MUSIC)?.catch?.(() => {});
   const finale = run.finale();
   if (finale.feathers) play("humbak-plusk", { volume: 0.7 });
+  collectClue(finale.steps);
   renderer.play(finale.steps, {
     onDone: () => {
       renderer.sync(run.board);
@@ -803,6 +870,7 @@ function finishRecord(won) {
     totalLevels: LEVELS.length,
   });
   save();
+  countWins();
   reportProgress({ combo: run.state.stats.bestCombo });
 }
 
@@ -1054,6 +1122,7 @@ function finishEndless({ quiet = false } = {}) {
   });
   const fresh = record && ended.state.score > endlessBestBefore;
   save();
+  countWins();
   reportProgress({ combo: ended.state.stats.bestCombo });
   if (quiet) return;
   react({ type: "won", stars: fresh ? 3 : 1 });
@@ -1166,6 +1235,7 @@ function mergeRemote(doc) {
   if (stateKey(merged) !== stateKey(remote)) save({ force: true });
   else savedKey = stateKey(merged);
   if (!changed) return;
+  countWins();
   if (screen === "map") showMap();
   reportProgress();
 }
@@ -1423,6 +1493,8 @@ function frame(time) {
     reportProgress();
   }
   ready = true;
+  countWins();
+  tropy.onZmiana(countWins);
   if (params.get("poziom")) {
     await startLevel(Number(params.get("poziom")) || 1, { skipIntro: params.get("nowosc") !== "1" });
   } else showMap();
@@ -1518,6 +1590,8 @@ window.SowieTrojki = Object.freeze({
   swap: (a, b) => attemptSwap(a, b),
   tap: (cell) => tapCell(cell),
   help: () => useHelp(),
+  // Wskazówka Sowiego Eventu: pole z lupą (−1 — brak).
+  clue: () => clueCell,
   hint: () => run?.hint() ?? null,
   cellCenter: (cell) => renderer.cellCenter(cell),
   cellSize: () => renderer.cellSize(),

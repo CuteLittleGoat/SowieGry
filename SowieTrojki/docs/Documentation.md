@@ -949,6 +949,30 @@ stagesDone, bought, goals, board }` albo `null`), `finishEndless()`,
   `current`, `view`), `bubble`, `music`, `renderStats`, `quality` (poziom, tryb, ostrość, szerokość płótna, cel
   klatek, `busy`), `setQualityLevel`.
 
+## Wskazówka Sowiego Eventu (Analiza 15)
+
+Gdy trwa event ze wskazówką w tej grze, gra liczy wygrane od startu edycji i po `cel` powtórzeniach pokazuje lupę. Liczba
+`cel` i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje `SowieEventy/docs/Documentation.md`.
+Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
+
+- `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })` zaraz po `createToasts`.
+- `countWins()` podaje licznik: `stats.wins + endless.stages`, a w trwającej wędrówce jeszcze `run.state.stagesDone`
+  (do `endless.stages` trafia dopiero na jej końcu; faza `over` — już policzona). Wołane po wczytaniu zapisu, w
+  `finishRecord()`, na początku `advanceStage()`, w `finishEndless()`, `mergeRemote()` i przy każdej zmianie eventu
+  (`tropy.onZmiana`).
+- `dropClue()` — na końcu `beginRun()` i po `updateHud()` w `advanceStage()`, gdy `tropy.czeka()`: losuje (`Math.random`,
+  generator planszy zostaje nietknięty) jedno z pól ze zwykłym kafelkiem (`swappable`, bez mocy), najchętniej ze środka:
+  bez skrajnych kolumn, bez dwóch górnych rzędów i bez dolnego. Numer pola jest w `clueCell` (−1 — brak lupy).
+- `<div class="trojki-clue" data-clue aria-hidden="true" hidden>` w `.trojki-board-wrap`, przed `data-combo`. W środku SVG z
+  `tropy.rysunek()`. `placeClue()` (także przy każdym `resize()`) ustawia `--x`, `--y` — środek pola przesunięty o 0,24
+  pola w prawo i w dół — oraz `--size` = 0,62 pola. Styl: złota poświata (gradient radialny
+  `rgba(255, 243, 196, 0.95)` 20% → `rgba(255, 201, 51, 0.55)` 55% → przezroczysty 72%), `pointer-events: none`,
+  animacja `trojkiClue` 1,8 s (skala 1,14 i obrót −6°; przy ograniczonym ruchu stoi).
+- `collectClue(kroki)` w `handleResult()` i `startFinale()`: krok `clear`, `create`, `fire` albo `combo` na polu
+  `clueCell` chowa lupę i woła `tropy.podnies()` (zapis od razu, dźwięk `rekord`, pełna treść w komunikacie 6,5 s). Lupa
+  nie spada z kafelkami. Niezebrana wraca na następnej planszy.
+- Hak testowy `clue()` → `clueCell`.
+
 ## `index.html`
 
 `<html lang="pl" class="sowie-shell">`; w `<head>`: viewport z `viewport-fit=cover`, `theme-color` #dff7ea, opis,

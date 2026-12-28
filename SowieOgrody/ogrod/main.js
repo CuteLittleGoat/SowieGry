@@ -17,6 +17,8 @@ import { createToasts, ICONS, openModal, renderGuide, worldIcon } from "../../sh
 import { SPRITES, SVG_BASE } from "../../shared/world/catalog.js";
 import { createOwlAnimator } from "../../shared/world/owl.js";
 import { COLORS } from "../../shared/world/tokens.js";
+import { createTropy } from "../../SowieEventy/silnik/gra.js";
+import { createZnajdzka } from "../../SowieEventy/silnik/znajdzka.js";
 import {
   BAY_MUSIC,
   CHAPTERS,
@@ -96,9 +98,13 @@ const animator = createOwlAnimator();
 // a w spokoju 30 — ogród kołysze się powoli; licznik `?perf=1`.
 const quality = createQuality();
 const limiter = createFrameLimiter(quality.fps());
+// Sowie Eventy (Analiza 15): po kilku złapanych złotych kózkach następna niesie lupę. Bez eventu nic nie robi.
+let clueWaits = false;
+const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek() });
 const renderer = createGardenRenderer({
   canvas,
   atlas,
+  clue: { czeka: () => clueWaits, rysuj: clueArt.rysuj },
   scroll: shelf,
   getDpr: () => quality.dpr(window.devicePixelRatio || 1),
   particleScale: () => quality.particleScale(),
@@ -128,6 +134,16 @@ window.SowieNotifications ||= {
 
 let garden = createGarden({ state: defaultState() });
 let ready = false;
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+
+// Licznik śledztwa: złapane złote kózki; `clueWaits` — czy kózka ma nieść lupę.
+function countGoats() {
+  if (!ready) return;
+  tropy.licznik(garden.state.stats.goats);
+  clueWaits = tropy.czeka();
+  if (clueWaits) clueArt.przygotuj();
+}
+tropy.onZmiana(countGoats);
 let saveTimer = 0;
 let lastFrame = 0;
 let hudTimer = 0;
@@ -440,6 +456,8 @@ function handleEvents() {
           renderer.popup(`+${formatNumber(event.leaves)}`, size.width / 2, size.height * 0.4, COLORS.zloto, 24);
         renderer.burst(size.width / 2, size.height * 0.5, 12, COLORS.zloto);
         happyTime = 1;
+        tropy.podnies();
+        countGoats();
         break;
       }
       case "harvest":
@@ -929,6 +947,7 @@ async function start() {
   // Menu („Powtórz samouczki we wszystkich grach”) ustawia w dokumencie gry `tutorialDone: false`.
   if (doc.tutorialDone === false) garden.state.tutorialDone = false;
   if (!garden.state.tutorialDone) startTutorial();
+  countGoats();
   updateHud();
   panel.render(garden.state, now());
 }
@@ -1036,6 +1055,8 @@ window.SowieOgrody = Object.freeze({
     updateHud();
   },
   hit: (name) => renderer.hits()[name] ?? null,
+  // Wskazówka Sowiego Eventu: czy następna złota kózka niesie lupę.
+  clue: () => clueWaits,
   music: () => audio?.currentMusic?.() ?? null,
   scene: () => sceneId(garden.state),
   tutorial: () => tutorial?.progress() ?? null,

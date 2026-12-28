@@ -10604,6 +10604,24 @@ pacjenta, druga opinia, kolejka i dyplom, zabieg i jego działanie, ulica i wnę
 `tests/e2e/telefon/farma-przychodnia.spec.js` (zabita deskami — komunikat i zapis bez zmian; cała droga pacjenta z zapisem na
 emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
 
+## 9zzu. Wskazówka Sowiego Eventu (Analiza 15, 2026-12-28)
+
+Gdy trwa event ze wskazówką w tej grze, gra liczy przespane noce od startu edycji i po `cel` powtórzeniach pokazuje lupę. Liczba
+`cel` i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje `SowieEventy/docs/Documentation.md`.
+Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
+
+- `data/town.js`: `TOWN_WITH_CLUE` — kopia `TOWN` z jednym obiektem więcej: `{ id: "wskazowka", kind: "clue", name:
+"Wskazówka!", x: 5, y: 7, w: 1, h: 1 }` (dolny rząd bruku obok Koziego Sklepiku; nikt tam nie stoi). Kafelek jest zajęty
+  jak każdy obiekt, więc Sówka staje obok.
+- `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })`; `townScene()` → `TOWN_WITH_CLUE`, gdy
+  `tropy.czeka()`, inaczej `TOWN` — przy każdym wejściu na ulicę (`enterScene`, `leaveScene` z pralni). `countNights()` —
+  po starcie, po śnie, w `adoptState()` i przy każdej zmianie eventu — podaje `state.stats.sleeps`, a gdy Sówka jest na
+  ulicy, wymienia scenę. „Zacznij od nowa” cofa licznik snu, ale policzone noce zostają (`przelicz` w `silnik/stan.js`).
+- `useObject()`: rodzaj `clue` → `tropy.podnies()` (zapis od razu, dźwięk `rekord`, pełna treść w komunikacie 6,5 s).
+  Lupa leży, aż gracz ją podniesie.
+- `render/world.js`: `createWorldRenderer({ …, clue })` (`createZnajdzka` z `SowieEventy/silnik/znajdzka.js`);
+  `drawTownPeople()` rysuje obiekt `clue` co klatkę: środek kafelka, bok 0,85, pulsowanie (przy ograniczonym ruchu stoi).
+
 ## 10. Style (`style.css`)
 
 - Przychodnia „Anty-Bul” (rozdz. 9zzt): `.farma-doctor-portrait` (błękitne tło portretu), `.farma-case` (tło `#ffeef3`) i `.farma-cure`

@@ -79,6 +79,8 @@ export function createWorldRenderer({
   weather,
   reducedMotion = () => false,
   particleScale = () => 1,
+  // Wskazówka Sowiego Eventu (SowieEventy/silnik/znajdzka.js) albo null.
+  clue = null,
 }) {
   // Płótno nieprzezroczyste: każda klatka zamalowuje cały ekran (trawa albo żywopłot), więc przeglądarka nie musi
   // mieszać go z tłem strony (Analiza 6).
@@ -584,6 +586,8 @@ export function createWorldRenderer({
         drawObject(context, object, {
           pose: residentPose(object.id, { time, reducedMotion: reducedMotion(), near }),
         });
+      } else if (object.kind === "clue" && inView(rect, object.x, object.y)) {
+        clue?.rysuj(context, object.x + 0.5, object.y + 0.5, 0.85, reducedMotion() ? 0 : time);
       }
     }
     // Znaczki (etap P3): prezent nad tymi, którzy nie dostali dziś prezentu, balonik w urodziny — delikatnie

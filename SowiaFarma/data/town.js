@@ -105,6 +105,16 @@ export const TOWN = Object.freeze({
   door: Object.freeze([10, 24]),
 });
 
+// Sowie Eventy (Analiza 15): ta sama ulica ze wskazówką na bruku, w wolnym kafelku dolnego rzędu obok Koziego
+// Sklepiku. Main.js wybiera tę scenę tylko wtedy, gdy wskazówka czeka.
+export const TOWN_WITH_CLUE = Object.freeze({
+  ...TOWN,
+  objects: Object.freeze([
+    ...TOWN.objects,
+    Object.freeze({ id: "wskazowka", kind: "clue", name: "Wskazówka!", x: 5, y: 7, w: 1, h: 1 }),
+  ]),
+});
+
 // Przyjaciele na ulicy (etap 3, P2; Analiza 9, rozdz. 10.1): sklepikarze stoją na bruku tuż obok drzwi swojego sklepu
 // (kolumna na lewo od drzwi, rząd 5) — stuknięcie budynku otwiera sklep (jak dotąd), stuknięcie postaci — rozmowę.
 // Kafelek przed drzwiami (rząd 5 pod drzwiami) zostaje wolny. Kózki z tablicy zamówień (dwie dziennie) stoją w dolnym

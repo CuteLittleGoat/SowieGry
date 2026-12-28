@@ -1130,6 +1130,12 @@ Za bramą w płocie u góry farmy rośnie **Las za farmą** — spokojne miejsce
 - **Prezenty z Lasu:** **Flora** uwielbia gałązkę jemioły, **Pola** — maliny leśne, **Bartek** — orzechy laskowe,
   a **Ola** — Herbatkę z dzikiej róży.
 
+## Sowie śledztwo
+
+Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grze może czekać **Wskazówka!** — lupa w złotej poświacie. Leży na dworze: stuknij ją, a Sówka po nią podleci. Jej treść pokaże się od razu, a potem znajdziesz ją w Teczce sprawy w Dziupli.
+
+Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

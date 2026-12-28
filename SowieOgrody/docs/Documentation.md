@@ -180,7 +180,7 @@ Czysta logika, podpinana w `garden.js` (`createEvents({ state, now, random, emit
 
 `gardenUnit(szerokość, wysokość)` (eksport) — skala rysunku względem ogrodu telefonu 360 × 260 px: `min(szerokość / 360, wysokość / 260)` ograniczone do 0,85–2 (na komputerze rośliny i sowa rosną razem z płótnem).
 
-`createGardenRenderer({ canvas, atlas, scroll, getDpr, particleScale, refreshRate })` (piksele CSS; płótno w rozdzielczości `getDpr()` — od Analizy 6 z automatu płynności `quality.dpr(DPR)`: 2, 1,5 albo 1, wcześniej zawsze `min(2, DPR)`; `particleScale()` — 0,5–1, `refreshRate()` — ile razy na sekundę odświeżać tło i obrazki roślin; od uwagi O8 `scroll` — przesuwanie półki z `shelf.js`, `createShelfScroll`: renderer co klatkę podaje mu układ półki (`sync`) i przesuwa go o czas klatki (`update`); bez niego półka stoi na początku linii) → `resize()`, `size()`, `spots` (miejsca roślin: `Map` id → `{ x, y, scale, visible }` — środek doniczki u dołu w pikselach płótna, skala rysunku, czy środek jest w ogrodzie; od uwagi O8 także rośliny przesunięte poza ogród, wcześniej tylko `{ x, y }`), `popup(tekst, x, y, kolor = biały, rozmiar = 20)` (unosi się 50 px/s, znika w 1 s, najwyżej 12, a przy `particleScale() < 1` — 8), `burst(x, y, ile = 8, kolor = monsteraJasna)` (cząsteczki-liście z grawitacją 260 px/s², `max(1, round(ile × particleScale()))` sztuk, najwyżej `round(120 × max(0,25, particleScale()))`), `animating()` (są cząsteczki albo napisy — gra rysuje wtedy pełne 60 klatek/s), `stats()` → `{ frames, backgroundRenders, plantRenders, gardenDraws, bayShots, sprites, particles, popups }` (liczniki pracy dla testów i `?perf=1`), `draw({ state, now, time, dt, animator, cosmetic })`:
+`createGardenRenderer({ canvas, atlas, scroll, getDpr, particleScale, refreshRate, clue })` (piksele CSS; płótno w rozdzielczości `getDpr()` — od Analizy 6 z automatu płynności `quality.dpr(DPR)`: 2, 1,5 albo 1, wcześniej zawsze `min(2, DPR)`; `particleScale()` — 0,5–1, `refreshRate()` — ile razy na sekundę odświeżać tło i obrazki roślin; od uwagi O8 `scroll` — przesuwanie półki z `shelf.js`, `createShelfScroll`: renderer co klatkę podaje mu układ półki (`sync`) i przesuwa go o czas klatki (`update`); bez niego półka stoi na początku linii) → `resize()`, `size()`, `spots` (miejsca roślin: `Map` id → `{ x, y, scale, visible }` — środek doniczki u dołu w pikselach płótna, skala rysunku, czy środek jest w ogrodzie; od uwagi O8 także rośliny przesunięte poza ogród, wcześniej tylko `{ x, y }`), `popup(tekst, x, y, kolor = biały, rozmiar = 20)` (unosi się 50 px/s, znika w 1 s, najwyżej 12, a przy `particleScale() < 1` — 8), `burst(x, y, ile = 8, kolor = monsteraJasna)` (cząsteczki-liście z grawitacją 260 px/s², `max(1, round(ile × particleScale()))` sztuk, najwyżej `round(120 × max(0,25, particleScale()))`), `animating()` (są cząsteczki albo napisy — gra rysuje wtedy pełne 60 klatek/s), `stats()` → `{ frames, backgroundRenders, plantRenders, gardenDraws, bayShots, sprites, particles, popups }` (liczniki pracy dla testów i `?perf=1`), `draw({ state, now, time, dt, animator, cosmetic })`:
 
 - tło rozdziału `sceneId(state)` (uwaga O7: wybrane w Kolekcji albo bieżący rozdział; `SCENES`: niebo góra / dół, podłoże od 60% wysokości; od uwagi O3 `SCENES` zawiera też `NEW_SCENES` z `decor.js`, a dekoracje rozdziałów od 7. (od uwagi O9 — 7–22, od K8 — 7–32) rysuje `drawSceneDecor` — sprawdzane przed sześcioma pierwszymi): Parapet — okno z ramą i szprosami; Balkon — balustrada `szaryCiemny` co 26 px; Działka — biały płotek; Basen — basen `woda` z falującym odblaskiem; Szklarnia — słupki szklarni; Arboretum — korony drzew; pas podłoża z cieniem;
 - sowa ogrodniczka (`drawOwl` z atlasu, stan z animatora, rozmiar `min(36% wysokości, 32% szerokości, 96 × gardenUnit)`, stopy na podłożu, bez wybranej garderoby — kapelusz ogrodnika `gardenerHat`);
@@ -458,6 +458,21 @@ a po zakończeniu dopisać nowe problemy.
 1. Dane i symulator → rysunki ze zrzutami → **pomiar kosztu każdego tła** (porównanie z dawnymi) → testy Ogrodów i Dziupli → dopiero wtedy pełny `npm test` (ok. 35–40 minut). Tym razem pełny przebieg trzeba było powtarzać trzy razy: przez za ciężkie tło, przez liczbę 86 w teście Dziupli i przez niestabilny test panelu admina.
 2. W czasie pełnego przebiegu nie zmieniać kodu gier ani testów — strony są podawane wprost z katalogu roboczego, więc wynik dotyczyłby mieszanki wersji.
 3. Przy kolejnym pakiecie przygotować nowy zapis startowy tak jak `ogrody-po-22.json`: `simulateLong({ start, stop: "sowiGaj" })` od obecnego zapisu, `state` do pliku `ogrody-po-32.json` i test „kto skończył ostatni rozdział, wchodzi do nowego, nic nie ginie”.
+
+## Wskazówka Sowiego Eventu (Analiza 15)
+
+Gdy trwa event ze wskazówką w tej grze, gra liczy złapane złote kózki od startu edycji i po `cel` powtórzeniach pokazuje lupę. Liczba
+`cel` i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje `SowieEventy/docs/Documentation.md`.
+Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
+
+- `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })`, `clueArt = createZnajdzka({ rysunek })`
+  (`SowieEventy/silnik/znajdzka.js`) i `clueWaits`. `countGoats()` — po wczytaniu zapisu, po złapaniu kózki i przy każdej
+  zmianie eventu — podaje `state.stats.goats` i odświeża `clueWaits`.
+- `render.js`: `createGardenRenderer({ …, clue })`, `clue = { czeka: () => clueWaits, rysuj: clueArt.rysuj }`. Złota kózka
+  niesie wtedy lupę przed pyszczkiem: środek `x + dir × 0,62 × box`, `y − 0,42 × box`, bok 0,6 × `box`.
+- Zdarzenie `goatCaught`: po premii `tropy.podnies()` (zapis od razu, dźwięk `rekord`, pełna treść w komunikacie 6,5 s) i
+  `countGoats()`. Gdy kózka ucieknie, lupę niesie następna. `events.js` bez zmian.
+- Hak testowy `clue()` → `clueWaits`.
 
 ## Dawna gra (do E7e)
 

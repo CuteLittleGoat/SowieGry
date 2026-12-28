@@ -135,6 +135,8 @@ export function createGardenRenderer({
   getDpr = defaultDpr,
   particleScale = () => 1,
   refreshRate = () => BACKGROUND_FPS,
+  // Wskazówka Sowiego Eventu: { czeka(), rysuj(context, x, y, bok, czas) } albo null.
+  clue = null,
 }) {
   const screen = canvas.getContext("2d");
   // Bieżący cel rysowania: ekran albo warstwa w pamięci (tło, zdjęcie ogrodu do Zatoki).
@@ -509,6 +511,8 @@ export function createGardenRenderer({
       context.fillStyle = COLORS.zloto;
       roundRect(x - box * 0.4, y - box * 0.7, box * 0.8, box * 0.6, 10);
     }
+    // Kózka niesie lupę przed pyszczkiem.
+    if (clue?.czeka()) clue.rysuj(context, x + state.goat.dir * box * 0.62, y - box * 0.42, box * 0.6, state.goat.time);
     hits.goat = { x, y: y - box * 0.45, r: box * 0.8 };
   }
 

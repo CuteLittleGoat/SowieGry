@@ -131,7 +131,7 @@ import {
 } from "./sim/forest.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
-import { TOWN, clinicBuilding, laundryBuilding } from "./data/town.js";
+import { TOWN, TOWN_WITH_CLUE, clinicBuilding, laundryBuilding } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { createCropPainter } from "./render/crops.js";
 import { createItemPainter } from "./render/items.js";
@@ -164,6 +164,8 @@ import { GOALS, checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
 import { defaultState, loadState, newSeed, newerOf, summaryOf } from "./state.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
+import { createTropy } from "../SowieEventy/silnik/gra.js";
+import { createZnajdzka } from "../SowieEventy/silnik/znajdzka.js";
 import { CLINIC_SOON, hintFor, dayLabel, laundrySoonText } from "./ui/texts.js";
 import { iconElement, iconRatio } from "./ui/icons.js";
 import { abilityIcon, gemIcon, heartsRow, mapIcon } from "./ui/svg-icons.js";
@@ -269,7 +271,9 @@ const crops = createCropPainter();
 // Ikony ekwipunku (pasek, plecak, skrzynia, sklepy) — rysowane raz do płócien z pamięci (etap F6).
 const items = createItemPainter({ crops });
 const weatherLayer = createWeatherLayer();
+const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek() });
 const renderer = createWorldRenderer({
+  clue: clueArt,
   canvas,
   view,
   camera,
@@ -337,6 +341,16 @@ let sleeping = false;
 // Kolejka komunikatów: najwyżej 3; przy nadmiarze odpada najstarszy o najniższym priorytecie (`overflow: "oldest"` —
 // najnowszy to zwykle odpowiedź na ruch gracza, np. „…— na pasie” po zakupie u Kreta).
 const toasts = createToasts({ root, isInGame: () => true, overflow: "oldest" });
+// Sowie Eventy (Analiza 15): po kilku nocach na ulicy w Sowiogrodzie leży lupa. Bez eventu nic nie robi.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+const townScene = () => (tropy.czeka() ? TOWN_WITH_CLUE : TOWN);
+// Licznik śledztwa (przespane noce); ulica, na której właśnie jest Sówka, dostaje lupę albo ją traci.
+function countNights() {
+  if (!ready) return;
+  tropy.licznik(state.stats.sleeps);
+  if (scene.kind === "miasto") scene = townScene();
+}
+tropy.onZmiana(countNights);
 // Nagrody Akademii i Galerii (K9: kopalnia daje ich dużo naraz) mają niższy priorytet (−1) niż komunikaty gry (0):
 // przy nadmiarze odpadają najpierw one, a nie np. „Boss odlatuje… Skrzynia bossa”.
 window.SowieNotifications ||= {
@@ -544,7 +558,7 @@ function enterScene(kind) {
     toast(FOREST_SOON);
     return;
   }
-  scene = kind === "miasto" ? TOWN : kind === "las" ? FOREST_SCENE : sceneFor(kind, state);
+  scene = kind === "miasto" ? townScene() : kind === "las" ? FOREST_SCENE : sceneFor(kind, state);
   owl.warp(scene.entry.x, scene.entry.y);
   target = null;
   drag = null;
@@ -599,7 +613,7 @@ function openShop(shopId) {
 function leaveScene() {
   if (scene.exitTo === "miasto") {
     const [doorX, doorY] = scene.door;
-    scene = TOWN;
+    scene = townScene();
     owl.warp(doorX, doorY + 1);
     target = null;
     drag = null;
@@ -1224,6 +1238,8 @@ function useObject(object) {
     // Tabliczka Zagrody (etap 4, Z2): przed budową — co trzeba; potem roślinki i „Pogłaszcz wszystkie”.
     play("dzwonek", { volume: 0.3, pitch: 1.3 });
     penSheets.open();
+  } else if (object.kind === "clue") {
+    tropy.podnies();
   } else if (object.kind === "farmSign") {
     leaveScene();
   } else if (object.kind === "board") {
@@ -2714,6 +2730,7 @@ function goToSleep({ instant = false } = {}) {
   state = next;
   // Po każdym śnie — zapis od razu (rozdz. 15.1).
   save({ immediate: true });
+  countNights();
   // Rano Sówka wychodzi z domu na ścieżkę (scena — farma).
   const wasInside = indoors();
   scene = FARM;
@@ -2819,6 +2836,7 @@ function adoptState(next, { saved = false } = {}) {
   lastBagStatus = null;
   bagAlert.hidden = true;
   renderer.follow(scene, owl.state(), 0, true);
+  countNights();
   refresh();
 }
 
@@ -3282,6 +3300,7 @@ function cosmetic() {
   resize();
   refresh();
   ready = true;
+  countNights();
   if (REGISTERED) {
     progress.emit(EVENTS.VISIT, { gameId: GAME_ID });
     reportProgress({ immediate: true });

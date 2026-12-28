@@ -216,6 +216,12 @@ Jeśli na planszy nie ma żadnego ruchu, **Sówka sama ją miesza** („Pomiesza
 - W **wyciągu z konta** (Butik → Wypluffki → Wyciąg z konta) zakup wygląda tak: „Zakup · Garść ruchów (+5)”.
 - Poza oknem końca ruchów Wypluffków w grze nie widać — żadnych reklam ani okienek w trakcie gry.
 
+## Sowie śledztwo
+
+Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grze może czekać **Wskazówka!** — lupa w złotej poświacie. Wystaje spod jednego kafelka: zbij go trójką albo mocą. Jej treść pokaże się od razu, a potem znajdziesz ją w Teczce sprawy w Dziupli.
+
+Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
+
 ## Tryb Przytulny
 
 W pauzie → **Ustawienia** włączysz **Tryb Przytulny**. Wtedy **nie da się przegrać**: gdy skończą się ruchy,

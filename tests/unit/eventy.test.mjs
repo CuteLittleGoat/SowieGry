@@ -421,3 +421,23 @@ test("podgląd bez bazy: „wskazowki” ustawia przyjętą sprawę i pierwsze d
   const zwykla = await phone(backend, TEST);
   assert.equal(zwykla.eventy.podglad(), null);
 });
+
+test("Farma: kafelek z lupą na ulicy Sowiogrodu jest wolny, zajęty przez lupę i dostępny z boku", async () => {
+  const { TOWN, TOWN_WITH_CLUE } = await import("../../SowiaFarma/data/town.js");
+  const { spotAt, standTile, walkable } = await import("../../SowiaFarma/world/tilemap.js");
+  const { defaultState } = await import("../../SowiaFarma/state.js");
+  const state = defaultState("lupa");
+  const extra = TOWN_WITH_CLUE.objects.filter((object) => !TOWN.objects.includes(object));
+  assert.deepEqual(
+    extra.map((object) => object.kind),
+    ["clue"],
+  );
+  const [{ x, y }] = extra;
+  // Przez cały rok nikt tam nie stoi: ani mieszkańcy, ani kózki dnia, ani wędrowny gość.
+  for (let day = 1; day <= 112; day += 1) {
+    assert.equal(walkable(TOWN, { ...state, day }, x, y), true, `dzień ${day}`);
+    assert.equal(spotAt(TOWN_WITH_CLUE, { ...state, day }, x, y).object.kind, "clue");
+  }
+  const stand = standTile(TOWN_WITH_CLUE, state, x, y);
+  assert.equal(Math.max(Math.abs(stand.x - x), Math.abs(stand.y - y)), 1);
+});

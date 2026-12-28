@@ -501,6 +501,22 @@ Stałe: `PROGRESS_EVERY = 5` (s gry — raport do Sowiej Akademii), `SAVE_EVERY 
 - **Haki płynności** (od Analizy 6): `renderStats()` (liczniki renderera), `quality()` → `{ level, mode, dpr, canvasWidth, fps, busy, slowBanner }`, `setQualityLevel(n)`, `simulateSlow(s = 6)` (`s × 30` próbek po 1/30 s przy celu 60 — jak bardzo wolny telefon; zwraca, czy pasek propozycji jest widoczny).
 - **Haki testowe** `window.LaczIHoduj` (zamrożony obiekt; od P5 także `setLeaves(n)`, `setMerges(n)`, `kram(id)` — zakup w Kramie): `ready()`, `state()`, `cells()` (kopie), `cellCenter(index)`, `cellSize()`, `transposed()` (plansza obrócona), `lift()` (piksele uniesienia), `selected()`, `place(index, level, chain = "monstera")` (wstawia przedmiot dowolnego łańcucha albo hybrydę, `level` 0 — czyści pole), `move(from, to)` → typ ruchu, `orders()` (kopia zamówień), `setOrder(slot, chain, level, count = 1)` (ustawia zamówienie sąsiadki z tego miejsca), `setStars(n)`, `setRenovation(done)` (liczba etapów odnowy), `blocks()` (kopia warstwy przeszkód), `setBlock(index, type, hits = 0)` (przeszkoda na polu, `type` puste — usunięcie), `placeGoat(index, goat)` (kózka na polu, puste — usunięcie), `pool()` (kopia stanu rundy z polami albo `null`), `setPoolReady(on = true)`, `startPool()`, `poolPlace(index, level, chain = "monstera")` (roślina na planszy basenu), `endPool()` (koniec rundy od razu), `tutorial()` (postęp samouczka albo `null`), `cursor()` (pole kursora klawiatury, −1 — brak), `reportProgress()` (raport do Akademii od razu), `tapPot()` → indeks, `hold(on = true)` (wstrzymanie logiki w klatkach), `music()` (bieżący motyw albo `null`), `save()` (zapis z `flush`).
 
+## Wskazówka Sowiego Eventu (Analiza 15)
+
+Gdy trwa event ze wskazówką w tej grze, gra liczy oddane zamówienia od startu edycji i po `cel` powtórzeniach pokazuje lupę. Liczba
+`cel` i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje `SowieEventy/docs/Documentation.md`.
+Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
+
+- `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })` i `clueWaits` (czy wskazówka czeka).
+  `countOrders()` — po wczytaniu zapisu, po każdym zamówieniu i przy każdej zmianie eventu (`tropy.onZmiana`) — podaje
+  `state.stats.orders`, odświeża `clueWaits` i karty.
+- Gdy `clueWaits`, `updateOrders()` dokłada na każdej karcie z zamówieniem `<span class="lacz-order-clue">` z SVG
+  `tropy.rysunek()`, a do opisu karty „. Jest tu wskazówka!”. Styl: 24 × 24 px, `top` i `left` −5 px (lewy górny róg;
+  ptaszek gotowości jest w prawym), okrągła poświata od `rgba(255, 243, 196, 1)` 35% przez `rgba(255, 201, 51, 0.7)` 60%
+  do przezroczystej 74%, `pointer-events: none`.
+- Zdarzenie `order`: po zapisie gry `tropy.podnies()` — gdy lupa była na kartach, to zamówienie daje wskazówkę (zapis od
+  razu, dźwięk `rekord`, pełna treść w komunikacie 6,5 s po podziękowaniu) — i dopiero potem `countOrders()`.
+
 ## Testy
 
 `tests/e2e/telefon/plynnosc.spec.js` (Analiza 6, opis w `docs/Documentation.md`): pełna plansza (63 rośliny) rysowana z obrazków — najwyżej 3 odświeżenia na klatkę, tło najwyżej 5 razy na sekundę; ostrość płótna z automatu (poziomy 2 i 1); licznik `?perf=1`; tryb „Oszczędzanie baterii” wybrany w menu działa w grze.
