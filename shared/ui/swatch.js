@@ -45,3 +45,24 @@ export function ghostSwatch(className = "menu-shop-swatch") {
     <ellipse cx="30.2" cy="25.6" rx="2" ry="1.2" fill="#ff9fb2" opacity=".85"/>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Noir — skórka z eventu „Kto liże cukierki?” (Analiza 15): szara główka jak `owlSwatch`, w kapeluszu detektywa
+ * ze wstążką i z postawionym kołnierzem prochowca — inline SVG 44 × 44.
+ */
+export function noirSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <circle cx="22" cy="25" r="16.5" fill="#87828f" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20 C17 15 9 16 9 24 C9 31 17 33 22 29 C27 33 35 31 35 24 C35 16 27 15 22 20 Z" fill="#dcd9e1"/>
+    <path d="M17 34 H27 L24.5 41.4 H19.5 Z" fill="#f4f2f6"/>
+    <path d="M6.4 31 L17.4 34.4 L20 41.6 Q10 40.4 6.4 31 Z M37.6 31 L26.6 34.4 L24 41.6 Q34 40.4 37.6 31 Z" fill="#cbc7d2" stroke="#3b2f4a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="16" cy="24" r="4" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.5"/>
+    <circle cx="28" cy="24" r="4" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.5"/>
+    <circle cx="16.5" cy="24.4" r="2" fill="#3b2f4a"/>
+    <circle cx="28.5" cy="24.4" r="2" fill="#3b2f4a"/>
+    <path d="M20 28.4 L24 28.4 L22 32.4 Z" fill="#b3afbb" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M12.6 14 C12.2 8 13.8 3 17 2.6 Q20 2.2 22 4.6 Q24 2.2 27 2.6 C30.2 3 31.8 8 31.4 14 Z" fill="#6b6675" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M12.4 10.6 Q22 14 31.6 10.6 L31.6 15 H12.4 Z" fill="#2f2b38"/>
+    <path d="M3 15 Q2.2 12.4 6 12.4 Q22 18 38 12.4 Q41.8 12.4 41 15 Q32 20.2 22 20 Q12 20.2 3 15 Z" fill="#7a7584" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
+  </svg>`;
+}

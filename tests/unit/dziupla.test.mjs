@@ -454,6 +454,17 @@ test("Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez e
   assert.match(tileArt(ghost), /#f8f9fd/);
   assert.doesNotMatch(tileArt(ghost), /<circle cx="22" cy="24" r="17"/, "nie okrągła głowa sowy");
   assert.match(tileArt(tiles.find((tile) => tile.id === "skorka:lodowa")), /<circle cx="22" cy="24" r="17"/);
+  // Skórka z Sowiego Eventu: bez nagrody nie ma jej w Butiku; z nagrodą — kafelek w kapeluszu, „masz”.
+  assert.equal(
+    tiles.find((tile) => tile.id === "skorka:noir"),
+    undefined,
+  );
+  const noir = shopTiles({ profile: { eventy: { nagrody: { "skorka:noir": 1 } } }, wallet: null, cosmetics: {} }).find(
+    (tile) => tile.id === "skorka:noir",
+  );
+  assert.deepEqual([noir.owned, noir.wearable, noir.ready, noir.section], [true, true, true, "skorki"]);
+  assert.match(tileArt(noir), /^<svg class="dz-tile-swatch" viewBox="0 0 44 44"/);
+  assert.doesNotMatch(tileArt(noir), /<circle cx="22" cy="24" r="17"/);
   // Packa — siateczka (żółta) i rączka (czerwona) jak w grze, nie mucha 🪰.
   const packa = tiles.find((tile) => tile.id === "farma:packa");
   assert.match(packa.icon, /#f4c542/);

@@ -23,10 +23,12 @@ import {
   drawEgg,
   eggPool,
   forSale,
+  isForSale,
   generateCode,
   isReady,
   isRepeatable,
   itemById,
+  eventRewards,
   ownedIds,
   packSize,
   priceFor,
@@ -484,7 +486,8 @@ test("katalog: unikalne id, znane rodzaje i rzadkości, ceny całkowite, wyjątk
     assert.ok(entry.rarity in RARITY, entry.id);
     assert.ok(Number.isInteger(entry.cena) && entry.cena >= 0, entry.id);
     assert.ok(entry.label && entry.text, entry.id);
-    if (entry.cena === 0) assert.ok(entry.pakiet || entry.vip, `${entry.id}: cena 0 tylko dla pakietu albo VIP`);
+    if (entry.cena === 0)
+      assert.ok(entry.pakiet || entry.vip || entry.event, `${entry.id}: cena 0 tylko dla pakietu, VIP albo eventu`);
     if (entry.kind === "dziupla") assert.ok(entry.slot, `${entry.id}: miejsce w Dziupli`);
     if (entry.kind === "skorka") assert.deepEqual(Object.keys(entry.colors), ["dark", "body", "face", "belly", "beak"]);
     // Wyjątki od „tylko wygląd” (rozdz. 10): miejsca na półce i — od 2026-12-01 — ruchy do trybu bez końca.
@@ -680,6 +683,24 @@ test("W4: kupić można tylko rzeczy z gotowym wyglądem — skórki, 4. i 5. mi
   await cloud.bank.load();
   assert.deepEqual(await buyItem("stroj:pirat", { cloud }), { ok: false, reason: "wkrotce" });
   assert.equal((await buyItem("skorka:lodowa", { cloud })).ok, true);
+});
+
+test("nagroda z Sowiego Eventu: nigdy w sprzedaży, własność z profilu (a nie z portfela)", () => {
+  const noir = itemById("skorka:noir");
+  assert.equal(noir.event, "noir");
+  assert.equal(isForSale(noir, ["farma"]), false);
+  assert.equal(forSale(["farma"]).includes(noir), false);
+  const profile = {
+    eventy: { nagrody: { "skorka:noir": 5, "skorka:zlota": 5, "skorka:nieznana": 5, "skorka:lodowa": 0 } },
+  };
+  // Tylko rzeczy z polem `event`: wpis w nagrodach nie daje skórki ze sklepu ani nieznanej.
+  assert.deepEqual(eventRewards(profile), ["skorka:noir"]);
+  assert.deepEqual([...ownedIds({ kupione: { "skorka:lodowa": { at: 1 } }, wydano: 0 }, profile)].sort(), [
+    "skorka:lodowa",
+    "skorka:noir",
+  ]);
+  assert.equal(ownedIds(null, profile).has("skorka:noir"), true);
+  for (const bad of [null, {}, { eventy: 5 }, { eventy: { nagrody: "x" } }]) assert.deepEqual(eventRewards(bad), []);
 });
 
 test("skórki: paleta jak OWL_PALETTE; Mityczny Puch codziennie inny kolor (kolejne dni nigdy takie same)", () => {

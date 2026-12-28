@@ -1,0 +1,361 @@
+// Testy jednostkowe Sowich Eventów (Analiza 15): dane eventu, edycje i powtarzanie, liczniki od startu edycji, ulga po
+// nieudanych biegach, nagroda na zawsze, sterowanie z panelu admina (`cloud.eventy`) i strona gry (`createTropy`).
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { EVENTY, eventById } from "../../SowieEventy/rejestr.js";
+import { createTropy } from "../../SowieEventy/silnik/gra.js";
+import {
+  czasNagrody,
+  dopiszNagrode,
+  dopiszProbe,
+  dopiszWskazowke,
+  dzialajacyEvent,
+  ileRozwiazanych,
+  moznaWlaczyc,
+  postepEdycji,
+  progBiegu,
+  przelicz,
+  przyjmij,
+  rozwiaz,
+  stanSprawy,
+} from "../../SowieEventy/silnik/stan.js";
+
+const require = createRequire(import.meta.url);
+const {
+  MemoryBackend,
+  createCloud,
+  normalizeEvents,
+  lastEventEdition,
+  DEVICE_KEY,
+  GAME_IDS,
+  PATHS,
+} = require("../../shared/sowie-cloud.js");
+
+const NOIR = eventById("noir");
+const wskazowka = (id) => NOIR.wskazowki.find((entry) => entry.id === id);
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+// Chmura na wspólnej bazie w pamięci (kilka „telefonów” i panel admina na jednym `backend`).
+async function phone(backend = new MemoryBackend(), { admin = false, mode = "firestore", ...rest } = {}) {
+  const items = new Map([[DEVICE_KEY, JSON.stringify({ unlocked: true, admin, deviceId: `d-${Math.random()}` })]]);
+  const cloud = createCloud({
+    platform: {
+      GAME_REGISTRY: GAME_IDS.map((id) => ({ id })),
+      COSMETICS: { none: {}, bow: {} },
+      DEFAULT_SETTINGS: {},
+      DEFAULT_MISSIONS: {},
+      DEFAULT_STATS: {},
+    },
+    storage: {
+      getItem: (key) => items.get(key) ?? null,
+      setItem: (key, value) => items.set(key, value),
+      removeItem: (key) => items.delete(key),
+    },
+    connect: async () => backend,
+    logError: (...args) => {
+      throw new Error(args.map(String).join(" "));
+    },
+    ...rest,
+  });
+  await cloud.ready;
+  return { ...cloud, mode: () => mode };
+}
+
+// Gotowy wariant eventu niepotrzebny: poza prawdziwą bazą niegotowy event też działa (`mode: "memory"`).
+const TEST = { mode: "memory" };
+
+test("dane eventu Noir: 7 wskazówek, po jednej w każdej grze, progi i teksty", () => {
+  assert.equal(EVENTY.length, new Set(EVENTY.map((event) => event.id)).size);
+  assert.deepEqual([...new Set(NOIR.wskazowki.map((entry) => entry.gra))].sort(), [...GAME_IDS].sort());
+  assert.equal(new Set(NOIR.wskazowki.map((entry) => entry.id)).size, 7);
+  for (const entry of NOIR.wskazowki) {
+    for (const field of ["tytul", "tresc", "podpowiedz"]) assert.ok(entry[field].length > 5, `${entry.id}: ${field}`);
+    if (entry.typ === "bieg") {
+      assert.ok(entry.co > 0 && entry.ulga.min < entry.od && entry.przypomnienie, entry.id);
+      // Pierwsza próba, która liczy się do ulgi, jest krótsza niż najniższy próg — ulga nie „przeskakuje” wskazówki.
+      assert.ok(entry.ulga.odWyniku < entry.ulga.min, entry.id);
+    } else {
+      assert.equal(entry.typ, "licznik");
+      assert.ok(entry.cel >= 2, entry.id);
+    }
+    // Teksty nie zdradzają winnego.
+    assert.doesNotMatch(`${entry.tytul} ${entry.tresc} ${entry.podpowiedz}`, /kamerdyner/i);
+  }
+  assert.doesNotMatch(NOIR.znajdzka.svg, /<(text|image|style)/);
+});
+
+test("postęp edycji: uszkodzony albo brakujący zapis daje pusty postęp", () => {
+  const empty = { start: 0, wskazowki: {}, liczniki: {}, proby: {}, final: 0 };
+  for (const profil of [
+    undefined,
+    null,
+    {},
+    { eventy: 5 },
+    { eventy: { postep: [] } },
+    { eventy: { postep: { noir: { e1: "x" } } } },
+  ])
+    assert.deepEqual(postepEdycji(profil, "noir", 1), empty);
+});
+
+test("„Powtórz od nowa”: nowa edycja zaczyna od zera, a strój i stara edycja zostają", () => {
+  const profil = { inne: { pole: 1 } };
+  przyjmij(profil, "noir", 1, 100);
+  for (const entry of NOIR.wskazowki) dopiszWskazowke(profil, "noir", 1, entry.id, 200);
+  assert.equal(stanSprawy(NOIR, profil, 1).komplet, true);
+  rozwiaz(profil, NOIR, 1, 300);
+  assert.equal(czasNagrody(profil, "skorka:noir"), 300);
+
+  const nowa = stanSprawy(NOIR, profil, 2);
+  assert.deepEqual([nowa.start, nowa.ile, nowa.final, nowa.wszystkie], [0, 0, 0, 7]);
+  assert.equal(czasNagrody(profil, "skorka:noir"), 300);
+  assert.equal(ileRozwiazanych(profil, "noir"), 1);
+
+  // Druga wygrana: nagroda ma dalej pierwszy czas, licznik rozwiązań rośnie.
+  przyjmij(profil, "noir", 2, 400);
+  rozwiaz(profil, NOIR, 2, 500);
+  assert.equal(czasNagrody(profil, "skorka:noir"), 300);
+  assert.equal(ileRozwiazanych(profil, "noir"), 2);
+  assert.equal(stanSprawy(NOIR, profil, 1).ile, 7);
+  assert.deepEqual(profil.inne, { pole: 1 });
+});
+
+test("zapisy powtórzone nie zmieniają pierwszego czasu, a brakująca nagroda się dopisuje", () => {
+  const profil = {};
+  przyjmij(profil, "noir", 1, 100);
+  przyjmij(profil, "noir", 1, 900);
+  dopiszWskazowke(profil, "noir", 1, "papierek", 200);
+  dopiszWskazowke(profil, "noir", 1, "papierek", 900);
+  assert.equal(postepEdycji(profil, "noir", 1).start, 100);
+  assert.equal(postepEdycji(profil, "noir", 1).wskazowki.papierek, 200);
+  dopiszNagrode(profil, NOIR, 950);
+  dopiszNagrode(profil, NOIR, 990);
+  assert.equal(czasNagrody(profil, "skorka:noir"), 950);
+});
+
+test("licznik od startu edycji: liczy tylko nowe rzeczy i nigdy nie maleje", () => {
+  let licznik = przelicz(undefined, 41);
+  assert.deepEqual(licznik, { baza: 41, zrobione: 0 });
+  licznik = przelicz(licznik, 42);
+  assert.deepEqual(licznik, { baza: 41, zrobione: 1 });
+  // „Zacznij od nowa” na Farmie: wartość wraca do zera, a zrobione zostaje i rośnie dalej.
+  licznik = przelicz(licznik, 0);
+  assert.equal(licznik.zrobione, 1);
+  licznik = przelicz(licznik, 2);
+  assert.equal(licznik.zrobione, 3);
+  // Nowy gracz od zera po cofnięciu do zera.
+  assert.equal(przelicz({ baza: 0, zrobione: 2 }, 0).zrobione, 2);
+  assert.equal(przelicz(przelicz({ baza: 0, zrobione: 2 }, 0), 1).zrobione, 3);
+  assert.deepEqual(przelicz({ baza: 5, zrobione: 1 }, 6), { baza: 5, zrobione: 1 });
+});
+
+test("ulga: próg spada po próbach, ale nie niżej niż do drugiej planszy", () => {
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 9].map((proby) => progBiegu(wskazowka("papierek"), proby)),
+    [2100, 1850, 1600, 1350, 1100, 1100],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((proby) => progBiegu(wskazowka("dziki"), proby)),
+    [2800, 2200, 1600, 1600],
+  );
+  assert.deepEqual(
+    [0, 1, 4, 9].map((proby) => progBiegu(wskazowka("rekawiczka"), proby)),
+    [450, 375, 200, 200],
+  );
+  const profil = {};
+  dopiszProbe(profil, "noir", 1, "papierek");
+  dopiszProbe(profil, "noir", 1, "papierek");
+  assert.equal(postepEdycji(profil, "noir", 1).proby.papierek, 2);
+});
+
+test("sterowanie z meta: złe wartości są pomijane, włączony może być tylko event z numerem edycji", () => {
+  const nic = { aktywny: null, edycje: {}, od: {} };
+  for (const raw of [null, 5, [], { aktywny: "noir" }, { aktywny: "constructor", edycje: {} }])
+    assert.deepEqual(normalizeEvents(raw), nic);
+  assert.deepEqual(normalizeEvents({ aktywny: "noir", edycje: { noir: 2, "Zły id": 3, zero: 0 }, od: { noir: 5 } }), {
+    aktywny: "noir",
+    edycje: { noir: 2 },
+    od: { noir: 5 },
+  });
+  assert.equal(lastEventEdition({ eventy: { postep: { noir: { e1: {}, e12: {}, inne: {} } } } }, "noir"), 12);
+  assert.equal(lastEventEdition({}, "noir"), 0);
+});
+
+test("panel admina: włącz, wyłącz, włącz (ta sama edycja), powtórz (nowa edycja); gracz widzi zmianę od razu", async () => {
+  const backend = new MemoryBackend();
+  const admin = await phone(backend, { admin: true });
+  const player = await phone(backend);
+  const seen = [];
+  player.eventy.onZmiana((aktywny) => seen.push(aktywny));
+  assert.equal(player.eventy.aktywny(), null);
+
+  assert.deepEqual(await admin.eventy.wlacz("noir"), { ok: true, id: "noir", edycja: 1 });
+  assert.deepEqual(player.eventy.aktywny(), { id: "noir", edycja: 1 });
+  assert.equal((await admin.eventy.wylacz()).ok, true);
+  assert.equal(player.eventy.aktywny(), null);
+  assert.equal((await admin.eventy.wlacz("noir")).edycja, 1);
+  assert.equal((await admin.eventy.powtorz("noir")).edycja, 2);
+  // Odbiorca dostaje także ponowne włączenie z nowym czasem „od”.
+  assert.deepEqual(seen.at(-1), { id: "noir", edycja: 2 });
+  assert.ok(player.eventy.stan().od.noir > 0);
+
+  // Inne pola meta zostają, a dokument zachowuje numer schematu (wymagany przez reguły).
+  const meta = await backend.getDoc(PATHS.meta);
+  assert.equal(meta.schemaVersion, 1);
+  assert.deepEqual(meta.games, GAME_IDS);
+
+  // Bez zalogowania do panelu i ze złym identyfikatorem — nic.
+  assert.deepEqual(await player.eventy.powtorz("noir"), { ok: false, reason: "admin" });
+  assert.deepEqual(await admin.eventy.wlacz("Zły id"), { ok: false, reason: "unknown" });
+});
+
+test("powtórka po przywróceniu starszej kopii: numer edycji jest nowy, nie wraca do rozegranej", async () => {
+  const backend = new MemoryBackend();
+  backend.docs.set(PATHS.meta, { schemaVersion: 1, eventy: { aktywny: "noir", edycje: { noir: 1 } } });
+  backend.docs.set(PATHS.profile, { schemaVersion: 1, eventy: { postep: { noir: { e1: {}, e3: { start: 5 } } } } });
+  const admin = await phone(backend, { admin: true });
+  assert.equal((await admin.eventy.powtorz("noir")).edycja, 4);
+});
+
+test("event niegotowy: na prawdziwej bazie nie działa, w pamięci i na emulatorze tak", async () => {
+  const backend = new MemoryBackend();
+  await (await phone(backend, { admin: true })).eventy.wlacz("noir");
+  const wPrzygotowaniu = { ...NOIR, gotowy: false };
+  assert.equal(moznaWlaczyc(wPrzygotowaniu, { mode: () => "firestore" }), false);
+  assert.equal(moznaWlaczyc(wPrzygotowaniu, { mode: () => "emulator" }), true);
+  assert.equal(moznaWlaczyc({ ...NOIR, gotowy: true }, { mode: () => "firestore" }), true);
+  assert.equal(dzialajacyEvent(await phone(backend, TEST)).edycja, 1);
+  assert.equal(dzialajacyEvent({ eventy: { aktywny: () => ({ id: "nieznany", edycja: 1 }) } }), null);
+  assert.equal(dzialajacyEvent({}), null);
+  assert.equal(dzialajacyEvent(null), null);
+});
+
+// Atrapa komunikatów i dźwięku gry.
+function game() {
+  const shown = [];
+  const sounds = [];
+  return { shown, sounds, toasts: { show: (text) => shown.push(text) }, play: (name) => sounds.push(name) };
+}
+
+test("gra bez eventu, przed przyjęciem sprawy i po znalezieniu wskazówki działa jak zwykle", async () => {
+  const backend = new MemoryBackend();
+  const admin = await phone(backend, { admin: true });
+  const cloud = await phone(backend, TEST);
+  const runner = createTropy({ gameId: "runner", cloud, ...game() });
+  assert.equal(runner.nowyBieg(), null);
+  assert.equal(runner.zlapana(), null);
+  assert.equal(runner.koniecBiegu(9000), null);
+  assert.equal(runner.przypomnienie(), "");
+  assert.equal(runner.rysunek(), null);
+  // Włączony, ale gracz nie rozmawiał jeszcze z Sową Noir.
+  await admin.eventy.wlacz("noir");
+  assert.equal(runner.nowyBieg(), null);
+  assert.equal(createTropy({ gameId: "trojki", cloud, ...game() }).licznik(50), false);
+  assert.equal(cloud.profile().eventy, undefined);
+  // Chmura ze starszej wersji strony (bez `eventy`) i brak chmury.
+  assert.equal(createTropy({ gameId: "runner", cloud: { isReady: () => true, profile: () => ({}) } }).nowyBieg(), null);
+  assert.equal(createTropy({ gameId: "runner", cloud: null }).nowyBieg(), null);
+});
+
+test("bieg: próg, zapis w chwili złapania, treść na ekran wyników, potem już nic", async () => {
+  const backend = new MemoryBackend();
+  await (await phone(backend, { admin: true })).eventy.wlacz("noir");
+  const cloud = await phone(backend, TEST);
+  cloud.updateProfile((profil) => przyjmij(profil, "noir", 1, 5));
+  const ui = game();
+  const runner = createTropy({ gameId: "runner", cloud, ...ui });
+  assert.match(runner.przypomnienie(), /^Śledztwo: /);
+  assert.deepEqual(runner.nowyBieg(), { od: 2100, co: 300 });
+  // Bieg bez wskazówki — ulga dopiero od 500 m.
+  assert.equal(runner.koniecBiegu(300), null);
+  assert.equal(runner.nowyBieg().od, 2100);
+  assert.equal(runner.koniecBiegu(700), null);
+  assert.equal(runner.nowyBieg().od, 1850);
+
+  assert.equal(runner.zlapana().id, "papierek");
+  assert.equal(runner.zlapana(), null);
+  await cloud.flush();
+  assert.deepEqual(ui.shown, ["Wskazówka!"]);
+  assert.deepEqual(ui.sounds, ["rekord"]);
+  const saved = await backend.getDoc(PATHS.profile);
+  assert.ok(saved.eventy.postep.noir.e1.wskazowki.papierek > 0);
+  assert.match(runner.koniecBiegu(2150), /^Wskazówka! Papierek po krówce\. /);
+  assert.equal(postepEdycji(cloud.profile(), "noir", 1).proby.papierek, 1);
+  assert.equal(runner.nowyBieg(), null);
+  assert.equal(runner.przypomnienie(), "");
+});
+
+test("bieg zaczęty przed „Powtórz” zapisuje wskazówkę w starej edycji; nowa zostaje pusta", async () => {
+  const backend = new MemoryBackend();
+  const admin = await phone(backend, { admin: true });
+  await admin.eventy.wlacz("noir");
+  const cloud = await phone(backend, TEST);
+  cloud.updateProfile((profil) => przyjmij(profil, "noir", 1, 5));
+  const jumper = createTropy({ gameId: "jumper", cloud, ...game() });
+  assert.equal(jumper.nowyBieg().od, 450);
+  await admin.eventy.powtorz("noir");
+  jumper.zlapana();
+  assert.equal(stanSprawy(NOIR, cloud.profile(), 1).ile, 1);
+  assert.equal(stanSprawy(NOIR, cloud.profile(), 2).ile, 0);
+});
+
+test("licznik w grze: baza przy pierwszym wejściu, wskazówka po osiągnięciu celu, podniesienie raz", async () => {
+  const backend = new MemoryBackend();
+  await (await phone(backend, { admin: true })).eventy.wlacz("noir");
+  const cloud = await phone(backend, TEST);
+  cloud.updateProfile((profil) => przyjmij(profil, "noir", 1, 5));
+  const ui = game();
+  const trojki = createTropy({ gameId: "trojki", cloud, ...ui });
+  let zmiany = 0;
+  trojki.onZmiana(() => (zmiany += 1));
+  assert.equal(trojki.nowyBieg(), null);
+  assert.equal(trojki.licznik(41), false);
+  assert.equal(trojki.licznik(41), false);
+  assert.equal(trojki.podnies(), null);
+  assert.equal(trojki.licznik(42), false);
+  assert.equal(trojki.licznik(43), true);
+  assert.equal(trojki.czeka(), true);
+  assert.ok(zmiany >= 3);
+  assert.equal(trojki.podnies().id, "truskawka");
+  assert.equal(trojki.podnies(), null);
+  assert.equal(trojki.czeka(), false);
+  assert.equal(trojki.licznik(60), false);
+  assert.equal(ui.shown.length, 1);
+  assert.match(ui.shown[0], /^Wskazówka! Polizana truskawka\. /);
+});
+
+test("dwa telefony: wskazówki z obu się sumują; komplet woła do Dziupli", async () => {
+  const backend = new MemoryBackend();
+  await (await phone(backend, { admin: true })).eventy.wlacz("noir");
+  const first = await phone(backend, TEST);
+  first.updateProfile((profil) => przyjmij(profil, "noir", 1, 5));
+  await first.flush();
+  const second = await phone(backend, TEST);
+  first.updateProfile((profil) => {
+    for (const id of ["dziki", "rekawiczka", "siersc"]) dopiszWskazowke(profil, "noir", 1, id, 10);
+  });
+  second.updateProfile((profil) => {
+    for (const id of ["mlask", "truskawka", "paragon"]) dopiszWskazowke(profil, "noir", 1, id, 11);
+  });
+  await Promise.all([first.flush(), second.flush()]);
+  const third = await phone(backend, TEST);
+  assert.equal(stanSprawy(NOIR, third.profile(), 1).ile, 6);
+  const runner = createTropy({ gameId: "runner", cloud: third, ...game() });
+  runner.nowyBieg();
+  const result = runner.zlapana();
+  assert.equal(result.komplet, true);
+  assert.match(result.tekst, /Sowa Noir czeka w Dziupli\.$/);
+});
+
+test("podgląd bez bazy: „wskazowki” ustawia przyjętą sprawę i pierwsze dowody", async () => {
+  const backend = new MemoryBackend();
+  backend.docs.set(PATHS.meta, { schemaVersion: 1, eventy: { aktywny: "noir", edycje: { noir: 1 } } });
+  const cloud = await phone(backend, { ...TEST, eventPreview: { id: "noir", wskazowki: 3 } });
+  createTropy({ gameId: "runner", cloud, ...game() });
+  await tick();
+  const stan = stanSprawy(NOIR, cloud.profile(), 1);
+  assert.ok(stan.start > 0);
+  assert.equal(stan.ile, 3);
+  const zwykla = await phone(backend, TEST);
+  assert.equal(zwykla.eventy.podglad(), null);
+});

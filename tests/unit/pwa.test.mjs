@@ -95,6 +95,11 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
   const dziupla = moduleGraph("shared/dziupla/main.js");
   assert.ok(dziupla.includes("SowieOgrody/ogrod/plants.js"));
   for (const file of dziupla) assert.ok(shell.includes(file), `moduł Dziupli ${file} nie jest w SHELL`);
+  // Sowie Eventy (Analiza 15): Dziupla wczytuje je na żądanie (`import()`), a gry statycznie — bez wpisu w SHELL gra
+  // z nowym importem nie ruszyłaby bez zasięgu.
+  for (const file of fs.readdirSync("SowieEventy", { recursive: true, encoding: "utf8" }))
+    if (/\.(js|css)$/.test(file))
+      assert.ok(shell.includes(`SowieEventy/${file}`), `SowieEventy/${file} nie jest w SHELL`);
   for (const [, font] of read("shared/world/tokens.css").matchAll(/url\("?\.\.\/\.\.\/([^")]+)"?\)/g)) {
     assert.ok(shell.includes(font), `czcionka ${font} nie jest w SHELL`);
   }

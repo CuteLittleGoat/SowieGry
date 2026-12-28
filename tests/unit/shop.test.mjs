@@ -26,6 +26,8 @@ import {
 import {
   DEFAULT_SPECIES,
   GHOST_SHEET_SVG,
+  NOIR_BODY_SVG,
+  NOIR_PALETTE,
   OWL_PALETTE,
   ghostTransform,
   paletteTransform,
@@ -302,6 +304,34 @@ test("W4: wygląd za Wypluffki — tylko znane rzeczy swojego rodzaju; wybór, z
   assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: { "skorka:lodowa": { at: 1 } }, wydano: 0 } }), []);
   assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: {}, wydano: 0 } }), ["skorka"]);
   assert.equal(lookState(cloud.profile()).skorka, null);
+});
+
+test("skórka z Sowiego Eventu zostaje, choć nie ma jej w portfelu; bez nagrody w profilu wraca do „bez”", () => {
+  const cloud = fakeCloud({
+    shop: { wyglad: { skorka: "skorka:noir" } },
+    eventy: { nagrody: { "skorka:noir": 1 } },
+  });
+  cloud.bank = { known: () => true };
+  assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: {}, wydano: 0 } }), []);
+  assert.equal(lookState(cloud.profile()).skorka, "skorka:noir");
+  delete cloud.profile().eventy;
+  assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: {}, wydano: 0 } }), ["skorka"]);
+});
+
+test("skórka „Sowa Noir”: kapelusz i prochowiec w szarościach, skrzydła przekolorowane, oczy bez zmian", () => {
+  const look = owlLook({ shop: { wyglad: { skorka: "skorka:noir" } } });
+  assert.equal(look.key, "skorka:skorka:noir:");
+  assert.equal(look.transform("sowa/cialo.svg", svg("sowa/cialo.svg")), NOIR_BODY_SVG);
+  assert.match(look.transform("sowa/skrzydlo-lewe.svg", svg("sowa/skrzydlo-lewe.svg")), new RegExp(NOIR_PALETTE.dark));
+  assert.equal(look.transform("sowa/oczy.svg", svg("sowa/oczy.svg")), svg("sowa/oczy.svg"));
+  assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52");
+  assert.match(NOIR_BODY_SVG, /viewBox="0 0 128 128"/);
+  // Same szarości: składowe koloru prawie równe (kontur #3b2f4a jest wspólny dla całego Sowiego Świata).
+  for (const [color] of NOIR_BODY_SVG.matchAll(/#[0-9a-f]{6}/g)) {
+    if (color === "#3b2f4a") continue;
+    const parts = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+    assert.ok(Math.max(...parts) - Math.min(...parts) <= 20, color);
+  }
 });
 
 test("W4: skórka przykrywa gatunek we wszystkich grach (owlLook); Mityczny Puch — paleta dnia", () => {

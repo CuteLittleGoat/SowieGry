@@ -124,6 +124,7 @@ async function projectScripts() {
     "SowieOgrody",
     "SowieTrojki",
     "SowiaFarma",
+    "SowieEventy",
   ];
   const files = ["sw.js"];
   async function walk(folder) {

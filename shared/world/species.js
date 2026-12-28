@@ -115,3 +115,47 @@ export const GHOST_SHEET_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 export function ghostTransform() {
   return (file, text) => (file === "sowa/cialo.svg" ? GHOST_SHEET_SVG : text);
 }
+
+// Skórka „Sowa Noir” (nagroda za event „Kto liże cukierki?”, Analiza 15, rozdz. 5): Sówka w szarościach czarno-białego
+// filmu, w kapeluszu detektywa ze wstążką i w prochowcu z postawionym kołnierzem i paskiem. Rysunek jest tutaj, a nie
+// w assets/svg/, bo tamte pliki używają tylko kolorów Sowiego Świata. Skrzydła i stopy — szara paleta, oczy bez zmian.
+export const NOIR_PALETTE = Object.freeze({
+  dark: "#565161", // uszka i skrzydła (rękawy)
+  body: "#87828f",
+  face: "#dcd9e1",
+  belly: "#f4f2f6",
+  beak: "#b3afbb",
+});
+export const NOIR_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 44 L27 17 Q41 22 52 33 Z" fill="#565161"/>
+    <path d="M92 44 L101 17 Q87 22 76 33 Z" fill="#565161"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#87828f"/>
+  </g>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#dcd9e1"/>
+  <path d="M46 80 H82 L74 118 H54 Z" fill="#f4f2f6"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M24 80 C30 80 42 82 48 86 L66 117 C42 119 25 104 24 80 Z" fill="#a7a2b0"/>
+    <path d="M104 80 C98 80 86 82 80 86 L62 117 C86 119 103 104 104 80 Z" fill="#b5b1bd"/>
+    <path d="M27 72 L53 84 L47 99 L36 93 L38 101 L29 95 Z" fill="#cbc7d2"/>
+    <path d="M101 72 L75 84 L81 99 L92 93 L90 101 L99 95 Z" fill="#cbc7d2"/>
+  </g>
+  <path d="M38 106 Q50 112 64 112 Q78 112 90 106" fill="none" stroke="#3b2f4a" stroke-width="7"/>
+  <path d="M37 105.5 Q50 112 64 112 Q78 112 91 105.5" fill="none" stroke="#6b6675" stroke-width="3"/>
+  <rect x="58" y="106.5" width="12" height="11" rx="2.5" fill="#dcd9e1" stroke="#3b2f4a" stroke-width="2.6"/>
+  <ellipse cx="42" cy="78.5" rx="6" ry="3.4" fill="#bdb8c5"/>
+  <ellipse cx="86" cy="78.5" rx="6" ry="3.4" fill="#bdb8c5"/>
+  <path d="M57 69 Q64 66 71 69 Q68 76 64 80 Q60 76 57 69 Z" fill="#b3afbb" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round">
+    <path d="M39 33 C38 20 42 7 51 6 Q58 5 64 11 Q70 5 77 6 C86 7 90 20 89 33 Z" fill="#6b6675"/>
+    <path d="M38 24 Q64 32 90 24 L90 34 Q64 41 38 34 Z" fill="#2f2b38"/>
+    <path d="M13 37 Q10 30 21 30 Q64 44 107 30 Q118 30 115 37 Q92 49 64 48 Q36 49 13 37 Z" fill="#7a7584"/>
+  </g>
+  <path d="M46 19 Q47 12 52 11" fill="none" stroke="#a7a2b0" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Noir”: tułów w kapeluszu i prochowcu, reszta części w szarościach. */
+export function noirTransform() {
+  const recolor = paletteTransform(NOIR_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? NOIR_BODY_SVG : recolor(file, text));
+}

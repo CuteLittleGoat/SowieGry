@@ -6,6 +6,7 @@ import {
   DEFAULT_SPECIES,
   SPECIES,
   ghostTransform,
+  noirTransform,
   paletteTransform,
   speciesById,
   speciesTransform,
@@ -127,17 +128,20 @@ export function selectLook(kind, id, { cloud } = {}) {
  */
 export function reconcileLooks({ cloud, wallet } = {}) {
   if (!cloud?.bank?.known?.() || !wallet) return [];
-  const owned = ownedIds(wallet);
+  // Skórka z Sowiego Eventu nie jest w portfelu, tylko w profilu — bez profilu wróciłaby tu do „bez”.
+  const owned = ownedIds(wallet, cloud.profile?.());
   const looks = lookState(cloud.profile?.());
   return LOOK_KINDS.filter((kind) => looks[kind] && !owned.has(looks[kind]) && selectLook(kind, null, { cloud }));
 }
 
 /**
  * Zmiana wyglądu atlasu dla skórki za Wypluffki (`dayKey` — dzień Mitycznego Puchu): „Duszek” (`pattern: "duszek"`) —
- * prześcieradło zamiast tułowia (`ghostTransform`), inne — przekolorowanie części Sówki paletą skórki.
+ * prześcieradło zamiast tułowia (`ghostTransform`), „Sowa Noir” (`"noir"`) — kapelusz i prochowiec (`noirTransform`),
+ * inne — przekolorowanie części Sówki paletą skórki.
  */
 export function skinTransform(skin, dayKey = "") {
   if (skin?.pattern === "duszek") return ghostTransform();
+  if (skin?.pattern === "noir") return noirTransform();
   return paletteTransform(skinColors(skin, dayKey));
 }
 

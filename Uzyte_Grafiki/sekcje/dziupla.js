@@ -561,9 +561,11 @@ export const SECTION = {
             `dziupla:skorka:${entry.id.split(":")[1]}`,
             `Skórka: ${entry.label}`,
             entry.text,
-            entry.pattern === "duszek"
-              ? "Gdy gracz kupi i założy tę skórkę — Sówka nosi prześcieradło we wszystkich grach (oczy patrzą przez dziury, skrzydła wychodzą przez szczeliny, spod brzegu widać paluszki)."
-              : "Gdy gracz kupi i założy tę skórkę — Sówka ma te kolory we wszystkich grach.",
+            entry.event
+              ? "Gdy gracz zdobędzie tę skórkę za rozwiązanie Sowiego Eventu i ją założy — Sówka nosi kapelusz detektywa i prochowiec we wszystkich grach."
+              : entry.pattern === "duszek"
+                ? "Gdy gracz kupi i założy tę skórkę — Sówka nosi prześcieradło we wszystkich grach (oczy patrzą przez dziury, skrzydła wychodzą przez szczeliny, spod brzegu widać paluszki)."
+                : "Gdy gracz kupi i założy tę skórkę — Sówka ma te kolory we wszystkich grach.",
             ["Sowi Butik", "wszystkie gry z Sówką"],
             async (context, w, h) => {
               const atlas = await atlasOf(`skorka:${entry.id}`, SPRITES, skinTransform(entry, "2026-12-07"));

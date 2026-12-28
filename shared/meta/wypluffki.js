@@ -10,6 +10,7 @@
 // Pierwsze takie rzeczy: ruchy do trybu bez końca w Sowich Trójkach (wspólny zapas „trojki:ruchy”); ten sam mechanizm
 // jest dla nasion i narzędzi Sowiej Farmy (etap W8).
 import { createRng } from "../engine/rng.js";
+import { NOIR_PALETTE } from "../world/species.js";
 
 export const WYPLUFFKI_VERSION = 1;
 
@@ -95,6 +96,16 @@ export const CATALOG = Object.freeze([
     "Sówka w prześcieradle z dziurkami na oczy i skrzydła. Bu-hu!",
     { dark: "#c9cfdc", body: "#eef1f7", face: "#ffffff", belly: "#f7f9fc", beak: "#b9b4c8" },
     "duszek",
+  ),
+  // Nagroda za Sowi Event „Kto liże cukierki?” (Analiza 15) — nigdy nie jest w sprzedaży (cena 0). Własność jest
+  // w profilu (`eventy.nagrody`), nie w portfelu: `ownedIds(wallet, profile)`.
+  item(
+    "skorka:noir",
+    "Sowa Noir",
+    0,
+    "legendarny",
+    "Kapelusz, prochowiec i cały świat w szarościach. Nagroda za śledztwo „Kto liże cukierki?”.",
+    { colors: NOIR_PALETTE, pattern: "noir", event: "noir" },
   ),
   skin(
     "skorka:teczowa",
@@ -685,9 +696,19 @@ export const EGG = Object.freeze({
   szanse: Object.freeze({ rzadki: 0.6, epicki: 0.35, legendarny: 0.05 }),
 });
 
-/** Zestaw identyfikatorów, które gracz ma: dziennik zakupów portfela i nagrody VIP. */
-export function ownedIds(wallet) {
-  const owned = new Set(Object.keys(wallet?.kupione || {}));
+/** Rzeczy zdobyte w Sowich Eventach (`profil.eventy.nagrody`: id → czas) — na zawsze, niezależnie od portfela. */
+export function eventRewards(profile) {
+  const rewards = profile?.eventy?.nagrody;
+  if (!rewards || typeof rewards !== "object") return [];
+  return Object.keys(rewards).filter((id) => Number(rewards[id]) > 0 && itemById(id)?.event);
+}
+
+/**
+ * Zestaw identyfikatorów, które gracz ma: dziennik zakupów portfela, nagrody VIP i — gdy podany jest profil — nagrody
+ * z Sowich Eventów. Kto pyta o wygląd Sówki albo o Szafę, podaje profil; inaczej nagroda wyglądałaby na zwróconą.
+ */
+export function ownedIds(wallet, profile = null) {
+  const owned = new Set([...Object.keys(wallet?.kupione || {}), ...eventRewards(profile)]);
   const spent = Number(wallet?.wydano) || 0;
   for (const level of VIP_LEVELS) if (spent >= level.min) level.rewards.forEach((id) => owned.add(id));
   return owned;

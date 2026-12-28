@@ -402,6 +402,30 @@
     /^sowiegry_wypluffki\/portfel$/,
     /^sowiegry_wypluffki\/portfel\/(wypluffki_prosby|wypluffki_historia)\/[^/]+$/,
   ]);
+  // Sterowanie Sowimi Eventami w sowiegry/meta (Analiza 15): `eventy: { aktywny, edycje: { <event>: numer }, od }`.
+  const EVENT_ID = /^[a-z][a-z0-9-]{0,30}$/;
+
+  // Pole `eventy` z meta → { aktywny (id albo null), edycje, od } — złe wartości są pomijane.
+  function normalizeEvents(raw) {
+    const input = isPlainObject(raw) ? raw : {};
+    const edycje = {};
+    const od = {};
+    for (const [id, value] of Object.entries(isPlainObject(input.edycje) ? input.edycje : {})) {
+      const edycja = Math.floor(Number(value) || 0);
+      if (!EVENT_ID.test(id) || edycja < 1) continue;
+      edycje[id] = edycja;
+      od[id] = Number(input.od?.[id]) || 0;
+    }
+    return { aktywny: Object.hasOwn(edycje, input.aktywny) ? input.aktywny : null, edycje, od };
+  }
+
+  // Najwyższy numer edycji eventu zapisany w postępie gracza (`profil.eventy.postep.<event>.e<numer>`), 0 — brak.
+  function lastEventEdition(profile, id) {
+    const editions = profile?.eventy?.postep?.[id];
+    const numbers = Object.keys(isPlainObject(editions) ? editions : {}).map((key) => /^e([1-9]\d*)$/.exec(key)?.[1]);
+    return Math.max(0, ...numbers.map((value) => Number(value) || 0));
+  }
+
   // Dokumenty, których reguły nie pozwalają kasować — przy przywracaniu zostają, gdy kopia ich nie ma.
   const BACKUP_KEEP = Object.freeze([PATHS.meta, PATHS.profile, PATHS.wallet]);
 
@@ -950,6 +974,7 @@
       isOnline = () => true,
       logError = (...args) => console.error(...args),
       gameKinds = {},
+      eventPreview = null,
     } = options;
 
     const statusListeners = new Set();
@@ -958,6 +983,7 @@
     // zamiast pytania „wczytać nowszy postęp?” dostają dokument z bazy (gameId → handler(dokument)).
     const mergeHandlers = new Map();
     const profileListeners = new Set();
+    const eventListeners = new Set();
     const readyQueue = [];
     const profileCounters = new Set(PROFILE_COUNTERS);
     const profileIncrements = new Map();
@@ -990,6 +1016,8 @@
     let writesBlocked = false;
     let restoredHere = false;
     let metaSeen = false;
+    // Sterowanie Sowimi Eventami z sowiegry/meta (`normalizeEvents`).
+    let events = normalizeEvents(null);
     // Dokumenty pokazane w tej stronie z pamięci telefonu (po przywróceniu kopii mogą być stare → przeładowanie).
     const cacheReads = new Set();
 
@@ -1174,6 +1202,8 @@
       const ops = [];
       // sowiegry/meta — tworzone raz (Analiza 1, rozdział 2: „utworzenie kolekcji”).
       const meta = await readDoc(PATHS.meta);
+      // Migawka z serwera (watchRestore) mogła przyjść wcześniej i jest nowsza niż pamięć telefonu.
+      if (!metaSeen) setEvents(meta.data?.eventy);
       if (meta.known && !meta.data) {
         ops.push({
           type: "set",
@@ -1235,7 +1265,10 @@
     // go, dokumenty z `restorePaths` przy następnym odczycie przychodzą z serwera, a strona się przeładowuje, gdy mogła
     // pokazać stare dane (z pamięci telefonu albo wczytane przed przywróceniem); bez tego zapisuje dalej.
     function watchRestore() {
-      if (!backend.serverSnapshots) return;
+      if (!backend.serverSnapshots) {
+        backend.subscribe(PATHS.meta, (data) => setEvents(data?.eventy));
+        return;
+      }
       restoreGate = new Promise((resolve) => {
         openRestoreGate = () => {
           restoreGate = null;
@@ -1260,11 +1293,59 @@
           }
         }
         metaSeen = true;
+        setEvents(data?.eventy);
         writesBlocked = false;
         timers.clearTimeout(timeout);
         openRestoreGate();
       });
     }
+
+    // --- Sowie Eventy (Analiza 15) ------------------------------------------------
+    // Nowe sterowanie z meta; odbiorcy dostają znać tylko o prawdziwej zmianie.
+    function setEvents(raw) {
+      const next = normalizeEvents(raw);
+      if (sameValue(next, events)) return;
+      events = next;
+      for (const listener of eventListeners) listener(eventsApi.aktywny());
+    }
+
+    // Zmiana sterowania przez admina: `edition(numer z meta, najwyższy numer z postępu gracza)` → numer edycji. Czyta oba
+    // dokumenty w jednej transakcji, a zapisuje tylko pole `eventy` w meta — postępu i nagród gracza nie dotyka.
+    function switchEvent(id, edition) {
+      if (!EVENT_ID.test(String(id || ""))) return Promise.resolve({ ok: false, reason: "unknown" });
+      return adminTransaction([PATHS.meta, PATHS.profile], ([meta, saved]) => {
+        const edycja = edition(normalizeEvents(meta?.eventy).edycje[id] || 0, lastEventEdition(saved, id));
+        const data = {
+          schemaVersion: Number.isInteger(meta?.schemaVersion) ? meta.schemaVersion : SCHEMA_VERSION,
+          eventy: { aktywny: id, edycje: { [id]: edycja }, od: { [id]: serverTime() } },
+        };
+        return { ops: [{ type: "set", path: PATHS.meta, data }], result: { id, edycja } };
+      });
+    }
+
+    const eventsApi = Object.freeze({
+      // Sterowanie: { aktywny, edycje, od } (kopia).
+      stan: () => clone(events),
+      // Włączony event: { id, edycja } albo null.
+      aktywny: () => (events.aktywny ? { id: events.aktywny, edycja: events.edycje[events.aktywny] } : null),
+      // Odbiorca zmian (włączenie, wyłączenie, nowa edycja); zwraca funkcję odłączenia.
+      onZmiana(listener) {
+        eventListeners.add(listener);
+        return () => eventListeners.delete(listener);
+      },
+      // Podgląd bez bazy (`?cloud=memory&event=noir&wskazowki=3`): { id, wskazowki } albo null.
+      podglad: () => (eventPreview ? { ...eventPreview } : null),
+      // Panel admina. „Włącz” wraca do ostatniej edycji (pierwszy raz — edycja 1), a inny event się wyłącza.
+      wlacz: (id) => switchEvent(id, (current, played) => current || played || 1),
+      // „Powtórz od nowa”: numer, którego jeszcze nie było (także po przywróceniu starszej kopii).
+      powtorz: (id) => switchEvent(id, (current, played) => Math.max(current, played) + 1),
+      // „Wyłącz”: numery edycji zostają, więc „Włącz” wraca do tego samego miejsca.
+      wylacz: () =>
+        adminTransaction([PATHS.meta], ([meta]) => {
+          if (!meta) return { ops: [], result: {} };
+          return { ops: [{ type: "set", path: PATHS.meta, data: { eventy: { aktywny: null } } }], result: {} };
+        }),
+    });
 
     // Wczytuje dokument gry; nieznany (bez sieci) nie będzie zapisywany, żeby nie nadpisać bazy pustym stanem.
     async function loadGameDoc(gameId) {
@@ -2216,6 +2297,7 @@
       flush,
       bank,
       backup: backupApi,
+      eventy: eventsApi,
     });
 
     start().catch((error) => {
@@ -2256,6 +2338,8 @@
     trimDaily,
     trimAwards,
     normalizeProfile,
+    normalizeEvents,
+    lastEventEdition,
     defaultProfile,
     normalizeValue,
     dayKey,
@@ -2350,7 +2434,12 @@
     let choice = null;
     const fromUrl = params.get("cloud");
     if (fromUrl) {
-      choice = { mode: fromUrl, project: params.get("projekt") };
+      choice = {
+        mode: fromUrl,
+        project: params.get("projekt"),
+        event: params.get("event"),
+        wskazowki: params.get("wskazowki"),
+      };
       try {
         sessionStorage.setItem(MODE_KEY, JSON.stringify(choice));
       } catch (_error) {
@@ -2372,10 +2461,15 @@
       typeof choice.project === "string" && /^demo-[a-z0-9-]{1,50}$/.test(choice.project)
         ? choice.project
         : EMULATOR.projectId;
-    return { mode: choice.mode, project };
+    // Podgląd Sowiego Eventu działa tylko w pamięci strony — nigdy na bazie (Analiza 15, rozdz. 12).
+    const preview =
+      choice.mode === "memory" && EVENT_ID.test(String(choice.event || ""))
+        ? { id: choice.event, wskazowki: /^\d$/.test(choice.wskazowki || "") ? Number(choice.wskazowki) : null }
+        : null;
+    return { mode: choice.mode, project, preview };
   }
 
-  const { mode, project } = resolveMode();
+  const { mode, project, preview = null } = resolveMode();
   // Bieżąca gra po folderze strony — także wersja podglądowa (preview.path) z tym samym identyfikatorem.
   const currentGame =
     platform.GAME_REGISTRY.find((entry) =>
@@ -2397,15 +2491,26 @@
           : Promise.reject(new Error("Brak config/firebase-config.js"));
   backendPromise?.catch(() => {});
 
+  // Baza w pamięci strony; z podglądem eventu — od razu z włączonym eventem.
+  function memoryBackend() {
+    const memory = new MemoryBackend();
+    if (preview) {
+      const eventy = { aktywny: preview.id, edycje: { [preview.id]: 1 }, od: { [preview.id]: Date.now() } };
+      memory.docs.set(PATHS.meta, { schemaVersion: SCHEMA_VERSION, games: [...GAME_IDS], eventy });
+    }
+    return memory;
+  }
+
   const cloud = createCloud({
     platform,
     storage: demo ? demoStorage() : window.localStorage,
-    connect: () => (backendPromise ? backendPromise : Promise.resolve(new MemoryBackend())),
+    connect: () => (backendPromise ? backendPromise : Promise.resolve(memoryBackend())),
     gameId: currentGame?.id || null,
     gameKinds,
     onLock: () => location.reload(),
     reload: () => location.reload(),
     isOnline: () => navigator.onLine !== false,
+    eventPreview: preview,
   });
 
   // Wyzwanie dnia (?daily=1) i ziarno (?seed=) trafiają do historii i rekordów dnia bez zmian w grach.

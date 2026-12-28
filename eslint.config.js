@@ -43,6 +43,7 @@ module.exports = [
       "SowieOgrody/ogrod/**/*.js",
       "SowieTrojki/**/*.js",
       "SowiaFarma/**/*.js",
+      "SowieEventy/**/*.js",
       "Admin/**/*.js",
       "Uzyte_Grafiki/**/*.js",
     ],

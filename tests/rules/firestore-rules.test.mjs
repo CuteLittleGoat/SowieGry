@@ -1,6 +1,7 @@
 // Testy reguł Firestore (firestore.rules = reguły projektu sowiegry-1e1f9, opublikowane 2026-11-23) na emulatorze.
 // Od przeniesienia SowieGry do własnego projektu (2026-11-23) reguły obejmują tylko SowieGry — reszta jest zamknięta.
 // Uruchamiane przez `npm run test:e2e` (firebase emulators:exec ustawia FIRESTORE_EMULATOR_HOST).
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, beforeEach, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -72,6 +73,40 @@ test("sowiegry/profil: schemaVersion i najwyżej 30 pól, bez kasowania", async 
   await assertFails(setDoc(doc(db, "sowiegry/profil"), { schemaVersion: 1, ...fields(30) }));
   await assertFails(setDoc(doc(db, "sowiegry/profil"), { name: "bez wersji" }));
   await assertFails(deleteDoc(doc(db, "sowiegry/profil")));
+});
+
+// Sowie Eventy (Analiza 15, rozdz. 7.4): sterowanie w meta i postęp w profilu mieszczą się w obecnych regułach.
+test("Sowie Eventy: włączenie, wskazówki z trzech gier naraz, nagroda i „Powtórz” na obecnych regułach", async () => {
+  const meta = doc(db, "sowiegry/meta");
+  const profil = doc(db, "sowiegry/profil");
+  const merge = { merge: true };
+  const edycja = (numer, pola) => ({ schemaVersion: 1, eventy: { postep: { noir: { [`e${numer}`]: pola } } } });
+  const wlacz = (numer) => ({ schemaVersion: 1, eventy: { aktywny: "noir", edycje: { noir: numer } } });
+  await assertSucceeds(setDoc(meta, wlacz(1), merge));
+  await assertSucceeds(setDoc(profil, edycja(1, { start: 1 }), merge));
+  await Promise.all(
+    ["papierek", "dziki", "mlask"].map((id) =>
+      assertSucceeds(setDoc(profil, edycja(1, { wskazowki: { [id]: 2 } }), merge)),
+    ),
+  );
+  await assertSucceeds(setDoc(profil, { ...edycja(1, { final: 3 }) }, merge));
+  await assertSucceeds(setDoc(profil, { eventy: { nagrody: { "skorka:noir": 3 } } }, merge));
+  await assertSucceeds(setDoc(meta, wlacz(2), merge));
+  // Spóźniony zapis z telefonu bez sieci trafia do starej edycji.
+  await assertSucceeds(setDoc(profil, edycja(1, { wskazowki: { paragon: 4 } }), merge));
+  await assertSucceeds(setDoc(profil, edycja(2, { start: 5 }), merge));
+  await assertSucceeds(setDoc(meta, { eventy: { aktywny: null } }, merge));
+  const saved = (await getDoc(profil)).data();
+  assert.deepEqual(Object.keys(saved.eventy.postep.noir.e1.wskazowki).sort(), [
+    "dziki",
+    "mlask",
+    "papierek",
+    "paragon",
+  ]);
+  assert.deepEqual(saved.eventy.postep.noir.e2, { start: 5 });
+  assert.equal(saved.eventy.nagrody["skorka:noir"], 3);
+  assert.equal(saved.name, "Sowa");
+  assert.deepEqual((await getDoc(meta)).data().eventy, { aktywny: null, edycje: { noir: 2 } });
 });
 
 test("inne ścieżki pod sowiegry są odrzucane", async () => {

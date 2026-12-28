@@ -38,7 +38,7 @@ import {
   vipLevel,
 } from "../meta/wypluffki.js";
 import { openModal } from "../ui/modal.js";
-import { ghostSwatch, owlSwatch } from "../ui/swatch.js";
+import { ghostSwatch, noirSwatch, owlSwatch } from "../ui/swatch.js";
 import { SPECIES } from "../world/species.js";
 import { WYPLUFFKA_SVG, vipIcon } from "./art.js";
 import { shopIcon, uiIcon } from "./butik-icons.js";
@@ -167,7 +167,7 @@ export function shopTiles({
   games = [],
 } = {}) {
   const offer = shopOffer(profile, academy, cosmetics);
-  const owned = ownedIds(wallet);
+  const owned = ownedIds(wallet, profile);
   const looks = lookState(profile);
   const placed = normalizeDziupla(profile?.dziupla).placed;
   const saldo = wallet ? wallet.saldo : 0;
@@ -291,6 +291,8 @@ const currencyName = (currency, price) => {
 export function tileArt(tile) {
   // Skórka „Duszek” — Sówka w prześcieradle (nie samo przekolorowanie).
   if (tile.pattern === "duszek") return ghostSwatch("dz-tile-swatch");
+  // Skórka „Sowa Noir” z Sowiego Eventu — w kapeluszu i prochowcu.
+  if (tile.pattern === "noir") return noirSwatch("dz-tile-swatch");
   if (tile.colors) return owlSwatch(tile.colors, "dz-tile-swatch");
   return `<span class="dz-tile-icon" aria-hidden="true">${tile.icon || uiIcon("prezent")}</span>`;
 }

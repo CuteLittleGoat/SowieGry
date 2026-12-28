@@ -41,14 +41,15 @@ export function normalizeDziupla(raw) {
 
 /**
  * Kontekst odblokowań z profilu i portfela: { academy (stan Akademii), feathers (zakupy ozdób za piórka), premium
- * (Wypluffki — `ownedIds`), photos (odblokowane zdjęcia Galerii), records (podsumowania gier) }.
+ * (Wypluffki i nagrody Sowich Eventów — `ownedIds`), photos (odblokowane zdjęcia Galerii), records (podsumowania
+ * gier) }.
  */
 export function unlockContext({ profile = {}, wallet = null } = {}) {
   const purchases = isObject(profile?.shop?.purchases) ? Object.keys(profile.shop.purchases) : [];
   return {
     academy: normalizeAcademy(profile?.academy),
     feathers: new Set(purchases.filter((key) => key.startsWith("decor:")).map((key) => key.slice(6))),
-    premium: ownedIds(wallet),
+    premium: ownedIds(wallet, profile),
     photos: new Set(Array.isArray(profile?.gallery?.unlocked) ? profile.gallery.unlocked : ["owl-01"]),
     records: isObject(profile?.records) ? profile.records : {},
   };
