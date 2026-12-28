@@ -11,7 +11,7 @@ opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 ## Gdzie jesteśmy
 
 **Event jest gotowy i wyłączony (2026-12-28).** Właściciel przyjął wszystkie propozycje (D1–D6) i kazał wdrażać. Gracz nic
-nie zobaczy, dopóki właściciel nie stuknie „Włącz” w panelu admina, w karcie „Sowie Eventy”. Został etap 8 (atlas).
+nie zobaczy, dopóki właściciel nie stuknie „Włącz” w panelu admina, w karcie „Sowie Eventy”. Wszystkie etapy są zrobione.
 
 | Etap | Co                                                                                | Stan      |
 | ---- | --------------------------------------------------------------------------------- | --------- |
@@ -23,7 +23,7 @@ nie zobaczy, dopóki właściciel nie stuknie „Włącz” w panelu admina, w k
 | 5    | Wskazówki w Ucieczce, Torach i Chmurach                                           | ✅        |
 | 6    | Wskazówki w Trójkach, Łącz i Hoduj, Ogrodach i na Farmie                          | ✅        |
 | 7    | Przejście całego śledztwa, dokumentacja, `gotowy: true`                           | ✅        |
-| 8    | Atlas grafik (osobny commit)                                                      | ⏳        |
+| 8    | Atlas grafik (osobny commit)                                                      | ✅        |
 
 ## Najważniejsze przy wdrożeniu: gra jest na produkcji i gracz cały czas gra
 

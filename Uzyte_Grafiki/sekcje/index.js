@@ -1,6 +1,7 @@
 // Atlas grafik — lista działów w kolejności na stronie (każdy dział ma własny zakres numerów ID).
 import { SECTION as chmury } from "./chmury.js";
 import { SECTION as dziupla } from "./dziupla.js";
+import { SECTION as eventy } from "./eventy.js";
 import { SECTION as farmaRosliny } from "./farma-rosliny.js";
 import { SECTION as farmaElementy } from "./farma-elementy.js";
 import { SECTION as farmaIkony } from "./farma-ikony.js";
@@ -45,4 +46,5 @@ export const SECTIONS = [
   farmaPralnia,
   farmaLas,
   farmaPrzychodnia,
+  eventy,
 ];
