@@ -2560,6 +2560,9 @@ Zostają:
 - `Analizy/UWAGI_WLASCICIELA.md` — decyzje właściciela, które obowiązują dalej, i bieżące prośby.
 - `Analizy/TESTY_NA_TELEFONIE.md` — testy na telefonie krok po kroku (pusty; uzupełniany tylko na polecenie
   „testy na telefonie md”).
+- `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md` (2026-12-28) — plan eventów obejmujących wszystkie gry (folder
+  `SowieEventy/`, powtarzanie z panelu admina) i pierwszego z nich: „Kto liże cukierki?” z Sową Noir. Tylko plan —
+  w kodzie jeszcze nic z tego nie ma.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.

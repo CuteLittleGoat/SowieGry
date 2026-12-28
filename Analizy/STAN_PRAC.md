@@ -1,57 +1,46 @@
-# Stan prac — Sowie Ogrody: 10 nowych plansz (rozdziały 23–32)
+# Stan prac — Sowie Eventy: „Kto liże cukierki?” (Sowa Noir)
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Poprzednie zadanie (Sowia Farma: „klep”, przychodnia „Anty-Bul”, ruch mieszkańców) jest
-skończone; jego opis: `git show aa51dbf:Analizy/STAN_PRAC.md`.
+(razem z commitem etapu). Poprzednie zadanie (Sowie Ogrody: 10 nowych plansz, rozdziały 23–32) jest skończone; jego
+opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K7, K8 i K9.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10 i K11.
+- Cały plan: `ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
-- Dokładny opis gry: `../SowieOgrody/docs/Documentation.md` (szukaj „uwaga K8”).
 
-## Najważniejsze: gra jest na produkcji i gracz cały czas gra
+## Gdzie jesteśmy
 
-1. Na `main` trafia tylko całość: nowe plansze są od razu grywalne do końca, więc nic nie musi być zamknięte.
-2. Zapis gracza się nie zmienia (`saveVersion` 3). Rozdziały, rośliny i ulepszenia są tylko dopisane na końcu list.
-   Sprawdza to test „zapis po 22 rozdziałach”.
-3. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
-4. `firestore.rules` bez zmian.
+**Gotowa jest tylko analiza (2026-12-28). Kod gier nie był zmieniany.** Wdrożenie zaczyna się dopiero po poleceniu
+właściciela. Pytania do niego: Analiza 15, rozdz. 14 (D1–D6). Przy każdym jest propozycja; bez odpowiedzi robimy według
+propozycji.
 
-## Co powstało
+| Etap | Co                                                                                | Stan      |
+| ---- | --------------------------------------------------------------------------------- | --------- |
+| 0    | Analiza                                                                           | ✅ gotowa |
+| 1    | Folder `SowieEventy/`, rejestr, silnik, `cloud.eventy`, testy jednostkowe i reguł | ⏳        |
+| 2    | Skórka Sowa Noir i „posiadane = portfel + eventy” (jeden commit)                  | ⏳        |
+| 3    | Dziupla: Sowa Noir w oknie, karta sprawy, Teczka, finał                           | ⏳        |
+| 4    | Panel admina: karta „Sowie Eventy”                                                | ⏳        |
+| 5    | Wskazówki w Ucieczce, Torach i Chmurach                                           | ⏳        |
+| 6    | Wskazówki w Trójkach, Łącz i Hoduj, Ogrodach i na Farmie                          | ⏳        |
+| 7    | Przejście całego śledztwa, dokumentacja, `gotowy: true`                           | ⏳        |
+| 8    | Atlas grafik (osobny commit)                                                      | ⏳        |
 
-Rozdziały 23–32: Podwodny ogród, Cukierkowa kraina, Kozia hala, Herbaciany ogród, Ogród czasu, Dolina dinozaurów,
-Muzyczny ogród, Kraina zorzy, Kosmiczny ogród, Sowi gaj. Każdy ma animowane tło, dwie nowe rośliny i trzy ulepszenia.
+## Najważniejsze przy wdrożeniu: gra jest na produkcji i gracz cały czas gra
 
-| Etap | Co                                                                         | Stan        |
-| ---- | -------------------------------------------------------------------------- | ----------- |
-| 1    | Uwaga o czasie testów w dokumentacji, limit testów na GitHubie 50 → 75 min | ✅ zrobione |
-| 2    | Dane: rozdziały, cele, rośliny, ulepszenia, ceny z symulatora              | ✅ zrobione |
-| 3    | Rysunki 20 roślin (`plants.js`) i 10 teł (`decor.js`)                      | ✅ zrobione |
-| 4    | Testy jednostkowe i w przeglądarce, instrukcja i dokumentacja              | ✅ zrobione |
-| 5    | Pełny `npm test`, `main`                                                   | ✅ zrobione |
-| 6    | Atlas grafik (110 nowych numerów ID) — osobny commit                       | ✅ zrobione |
-| 7    | „Problemy i rozwiązania” w dokumentacji gry (K9)                           | ✅ zrobione |
-
-### Zadanie skończone (2026-12-24)
-
-Pełny `npm test` na zielono: 960 testów jednostkowych, 12 reguł, 1175 w przeglądarce. Wszystko trafiło na `main` razem
-z tym wpisem. Do sprawdzenia na telefonie gracza: czy tło Krainy zorzy (rozdział 30) nie przycina — jest najcięższe.
-Przed następnym pakietem plansz przeczytać rozdz. „Problemy i rozwiązania” w `../SowieOgrody/docs/Documentation.md`.
-
-## Gdzie co jest
-
-- `SowieOgrody/ogrod/config.js` — koniec list `CHAPTERS`, `PLANT_LIST` i `UPGRADES`.
-- `SowieOgrody/ogrod/plants.js` — kształty pod nagłówkiem „Rozdziały 23–32 — dalekie krainy”.
-- `SowieOgrody/ogrod/decor.js` — tła i pomocnicze pod nagłówkami „Rozdziały 23–32”.
-- `SowieOgrody/ogrod/render.js` — `PLANT_BOUNDS` (zmierzone zasięgi roślin).
-- Testy: `tests/unit/ogrody-krainy.test.mjs`, `tests/unit/ogrody-symulator.mjs` (wspólny symulator),
-  `tests/unit/ogrody-po-22.json` (zapis gracza po 22 rozdziałach), `tests/e2e/telefon/ogrody-nowe.spec.js`.
+1. Do etapu 7 event ma `gotowy: false`, więc panel nie pozwala go włączyć, a gracz nic nie widzi.
+2. Etap 2 w jednym commicie: bez poprawki `reconcileLooks()` Szafa zdejmie strój zdobyty w evencie (Analiza 15,
+   rozdz. 5).
+3. `firestore.rules` bez zmian — plan sprawdzony na emulatorze z obecnymi regułami (Analiza 15, rozdz. 7.4). Gdyby zmiana
+   okazała się potrzebna: osobny plik z całą treścią do wklejenia, a kod dopiero po publikacji reguł (K11).
+4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
 ## Jak wznowić
 
 1. `git fetch origin main && git log --oneline -5` — ostatni commit etapu mówi, co już jest na `main`.
-2. W tabeli wyżej znajdź pierwszy etap z ⏳. Nie ma takiego — zadanie jest skończone.
+2. W tabeli wyżej znajdź pierwszy etap z ⏳ i przeczytaj jego rozdziały w Analizie 15.
 3. `npm install`, potem testy (niżej).
-4. Gałąź robocza: `claude/nice-feynman-gyuirg`; po zielonych testach to samo na `main`. Bez pull requestów.
+4. Gałąź robocza bieżącej sesji; po zielonych testach to samo na `main`. Bez pull requestów.
 
 ## Jak testować
 
@@ -59,4 +48,4 @@ Przed następnym pakietem plansz przeczytać rozdz. „Problemy i rozwiązania�
 - Testy w przeglądarce, wybrane pliki:
   `npx firebase emulators:exec --only firestore --project demo-sowiegry "npx playwright test --trace off tests/e2e/telefon/<plik>.spec.js"`.
   Gdy wersja Chromium się nie zgadza, ustaw `SOWIE_CHROMIUM` na ścieżkę zainstalowanej przeglądarki.
-- Całość (`npm test`) trwa około 40 minut — przed każdym wypchnięciem na `main`.
+- Całość (`npm test`) trwa około 40 minut — przed każdym wypchnięciem kodu na `main`.
