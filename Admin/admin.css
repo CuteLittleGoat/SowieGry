@@ -366,7 +366,8 @@ summary:focus-visible {
   font-weight: 700;
 }
 
-.admin-status[data-status="zatwierdzone"] {
+.admin-status[data-status="zatwierdzone"],
+.admin-status[data-status="wlaczony"] {
   background: var(--monstera-jasna);
 }
 

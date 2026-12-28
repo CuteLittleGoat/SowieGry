@@ -10,8 +10,14 @@ SowieEventy/
   package.json          {"type": "module"}
   rejestr.js            EVENTY — lista eventów, eventById(id)
   silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagroda, działający event
+  sceny.js              scenyEventu(id) → { fabula, grafiki } — tylko dla Dziupli
   silnik/gra.js         createTropy() — jedyne, co importują gry
+  silnik/dziupla.js     createGosc() — okno, karta sprawy, lupy i Teczka w Dziupli
+  silnik/eventy.css     style Dziupli (dołącza je dziupla.js)
+  silnik/panel.js       karta „Sowie Eventy” w panelu admina
   noir/event.js         event „Kto liże cukierki?”: wskazówki, progi, teksty, rysunek lupy
+  noir/fabula.js        zlecenie, podejrzani, finał, napisy
+  noir/grafiki.js       rysunki SVG do Dziupli
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -86,15 +92,69 @@ Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest zn
 
 Przy ostatniej wskazówce tekst kończy się „To już wszystkie! Sowa Noir czeka w Dziupli.”
 
+## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, now })`
+
+Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan }`.
+Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
+i przy ponownym wczytaniu profilu.
+
+- **Okno** `.se-okno` — przycisk w `.dz-wall`, dokładnie na oknie Dziupli (`top: 18px`, `right: 12px`, szerokość
+  `--dz-wall × 0,8`). Rysunek `oknoGoscia()` zasłania widok z Dekoratora, ale wyboru gracza nie zmienia. Przed przyjęciem
+  sprawy ma złotą obwódkę (`is-nowa`), a Sówka mówi `fabula.dymek` (raz na edycję).
+- **Karta** `.se-karta` pod zadaniami dnia: „Nowa sprawa!” → „Śledztwo: 3 z 7” → „Mamy wszystkie wskazówki!” → „Sprawa
+  rozwiązana”.
+- **Lupy** `.se-znaczek` (32 px) w rogu kart gier, w których brakuje wskazówki.
+- **Teczka** — arkusz `openSheet` o nazwie `sledztwo` (`index.html#sledztwo`). Widoki:
+  1. zlecenie — scena i kwestie po kolei („Dalej”), na końcu „Przyjmuję sprawę” (`przyjmij`, zapis od razu) i „Może
+     później”; od edycji 2 pierwsza kwestia to `fabula.powrot`;
+  2. dowody — 7 wierszy: znaleziony z rysunkiem i treścią albo „?” z nazwą gry, podpowiedzią i „Graj”; przy komplecie nad
+     nimi trzech podejrzanych. Zły odpowiada żartem i blednie, właściwy kończy sprawę: `rozwiaz()` zapisuje koniec
+     i nagrodę **przed** sceną finału, więc zamknięcie strony niczego nie traci;
+  3. finał — trzy kwestie i „Zamknij sprawę”;
+  4. rozwiązana — pieczątka (od drugiego razu „×2”), „Załóż teraz” (`selectLook("skorka", …)`) i „Finał jeszcze raz”.
+- Rozliczenie nagrody przy każdym odświeżeniu: brakująca nagroda jest dopisywana, a gdy strój jest starszy niż `final`
+  tej edycji, `SowieAcademy.award("event:noir:e2", 0, 15, …)` daje piórka (raz na edycję).
+- Nowa edycja albo wskazówka z drugiego telefonu odświeża otwartą Teczkę; wyłączenie eventu ją zamyka.
+
+Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i ograniczeniu ruchu w systemie stoi.
+
+## `noir/grafiki.js`
+
+Same szarości narysowane w SVG (bez filtrów), kontur `#3b2f4a`; złoto `#ffc933` tylko na pieczątce, wieczku słoika
+i na przyciskach w Teczce. Paleta `S`: `noc #2f2b38`, `ciemny #4a4554`, `grafit #565161`, `sredni #87828f`, `jasny
+#b5b1bd`, `mgla #dcd9e1`, `papier #f4f2f6`.
+
+- `oknoGoscia()` 100 × 100 — noc, księżyc, dachy, deszcz, żaluzja, rama, parapet i Sowa Noir w skali 0,62.
+- `portret(mina)` 128 × 128 — Sowa Noir: tułów `NOIR_BODY_SVG` ze skórki, skrzydła i stopy Sówki w szarościach; miny
+  `zwykla` (przymknięte powieki), `zdziwiona`, `zadowolona`.
+- `scena(nazwa)` 320 × 168 — gabinet z oknem i smugami światła: `zlecenie` (biurko, lampa, mokre cukierki), `przylapana`
+  (reflektor, Koza z lizakiem przy języku), `werdykt`, `zgoda` (słoik „K.K.”).
+- `PODEJRZANI` 128 × 128 — `dzik`, `dymek`, `kamerdyner` (muszka, jedna rękawiczka, taca z cukiernicą).
+- `DOWODY` 64 × 64 — po jednym na wskazówkę. `pieczatka(ile)` — „ROZWIĄZANE”, od 2 z „×N”.
+
+Identyfikatory `clipPath` mają licznik, więc kilka scen naraz się nie miesza.
+
+## `silnik/panel.js`
+
+- `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
+  przygotowaniu”, edycja, postęp gracza (profil z chwili otwarcia panelu), przyciski.
+- `akcjeEventow({ cloud, askConfirm })` — `event-wlacz`, `event-wylacz`, `event-powtorz`; każda pyta o potwierdzenie i woła
+  `cloud.eventy`. „Powtórz od nowa”: „Gracz zacznie zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?”
+
 ## Testy
 
 `tests/unit/eventy.test.mjs`: dane eventu (7 gier, progi, teksty nie zdradzają winnego), pusty i uszkodzony zapis,
 powtórka od zera z zachowanym strojem, liczniki po cofnięciu, ulga, sterowanie z meta, przyciski admina i numer edycji po
-przywróceniu starszej kopii, event niegotowy, gra bez eventu, bieg, bieg przerwany powtórką, dwa telefony i podgląd.
+przywróceniu starszej kopii, sceny (rysunek do każdej wskazówki i podejrzanego, jeden winny), karta panelu, event niegotowy, gra bez eventu, bieg, bieg przerwany powtórką, dwa telefony i podgląd.
+
+`tests/e2e/telefon/eventy.spec.js` (emulator, 5 profili telefonów): bez eventu żadnych plików z `SowieEventy/`; panel włącza
+sprawę, a otwarta Dziupla pokazuje gościa bez odświeżania; zlecenie, 7 lup na kartach gier, `#sledztwo`, zły i właściwy
+podejrzany, finał, „Załóż teraz”; „Powtórz od nowa” (edycja 2 pusta, strój i edycja 1 bez zmian); „Wyłącz”.
 
 ## Nowy event
 
-1. Podfolder z `event.js` (dane jak wyżej), wpis w `rejestr.js`, na czas prac `gotowy: false`.
+1. Podfolder z `event.js`, `fabula.js` i `grafiki.js` (te same nazwy eksportów), wpisy w `rejestr.js` i `sceny.js`, na czas
+   prac `gotowy: false`. Nowe pliki także w `SHELL` w `sw.js`.
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`.
 3. Dokumentacja, testy, atlas grafik.

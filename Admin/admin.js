@@ -2,13 +2,15 @@
 // w kolejce” ze zrzutów ekranu, doładowanie i korekta, zwroty zakupów, ogłoszenie i promocja w Butiku (z „Reset”),
 // historia. Listy pokazują ostatnie 30 dni (uwagi właściciela z 2026-11-30). Od etapu W10 także kopia zapasowa:
 // „Pobierz kopię zapasową” (podsumowanie, potem plik JSON) i „Przywróć z pliku” (podgląd, potwierdzenie, najpierw plik
-// z kopią obecnego stanu) — przez `SowieCloud.backup`.
+// z kopią obecnego stanu) — przez `SowieCloud.backup`. Od 2026-12-28 karta „Sowie Eventy” (Analiza 15): włącz, wyłącz
+// i powtórz event obejmujący wszystkie gry — `SowieCloud.eventy`, treść karty w SowieEventy/silnik/panel.js.
 // Dane wyłącznie przez SowieCloud (`SowieCloud.bank` — shared/sowie-cloud.js); hasło „KoziAdmin” jest w kodzie
 // (decyzja właściciela — jeden gracz i jeden admin, bez zaawansowanych zabezpieczeń).
 import { WYPLUFFKA_SVG } from "../shared/dziupla/art.js";
 import { levelInfo } from "../shared/meta/academy.js";
 import { PACKAGES, itemById, packageById, stockLabel, vipLevel } from "../shared/meta/wypluffki.js";
 import { worldIcon } from "../shared/ui/world-icons.js";
+import { akcjeEventow, eventyHtml } from "../SowieEventy/silnik/panel.js";
 
 const cloud = window.SowieCloud;
 const bank = cloud?.bank;
@@ -602,7 +604,11 @@ const actions = {
   },
   "confirm-yes": runConfirm,
   "confirm-no": closeConfirm,
+  ...akcjeEventow({ cloud, askConfirm }),
 };
+
+// Karta „Sowie Eventy” (Analiza 15): stan z sowiegry/meta, odświeżany po każdej zmianie.
+const renderEvents = () => ($("[data-events-list]").innerHTML = eventyHtml(cloud));
 
 // Jedno nasłuchiwanie kliknięć: szybkie kwoty (`data-amount`) i akcje (`data-action`).
 function bindActions() {
@@ -637,6 +643,8 @@ async function showPanel() {
   cloud.onStatus(renderStatus);
   renderWallet();
   await cloud.ready;
+  renderEvents();
+  cloud.eventy.onZmiana(renderEvents);
   bank.onWallet((wallet) => {
     state.wallet = wallet;
     state.known = true;

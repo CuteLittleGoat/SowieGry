@@ -3,7 +3,10 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
+import fs from "node:fs";
 import { EVENTY, eventById } from "../../SowieEventy/rejestr.js";
+import { scenyEventu } from "../../SowieEventy/sceny.js";
+import { akcjeEventow, eventyHtml } from "../../SowieEventy/silnik/panel.js";
 import { createTropy } from "../../SowieEventy/silnik/gra.js";
 import {
   czasNagrody,
@@ -83,6 +86,65 @@ test("dane eventu Noir: 7 wskazówek, po jednej w każdej grze, progi i teksty",
     assert.doesNotMatch(`${entry.tytul} ${entry.tresc} ${entry.podpowiedz}`, /kamerdyner/i);
   }
   assert.doesNotMatch(NOIR.znajdzka.svg, /<(text|image|style)/);
+});
+
+test("sceny: każdy event ma fabułę i rysunki do wszystkich wskazówek i podejrzanych, winny jest jeden", () => {
+  for (const event of EVENTY) {
+    const { fabula, grafiki } = scenyEventu(event.id);
+    assert.deepEqual(Object.keys(grafiki.DOWODY).sort(), event.wskazowki.map((entry) => entry.id).sort());
+    assert.deepEqual(Object.keys(grafiki.PODEJRZANI).sort(), fabula.podejrzani.map((entry) => entry.id).sort());
+    assert.equal(fabula.podejrzani.filter((entry) => entry.winny).length, 1);
+    assert.ok(fabula.podejrzani.every((entry) => entry.winny || entry.odpowiedz));
+    // Każda kwestia ma własny rysunek (nieznana nazwa sceny dałaby scenę zlecenia).
+    for (const { scena, kto, tekst } of [...fabula.zlecenie, fabula.powrot, ...fabula.final]) {
+      assert.ok(kto && tekst);
+      assert.match(grafiki.scena(scena), /^<svg viewBox="0 0 320 168"/);
+      if (scena !== "zlecenie") assert.ok(!grafiki.scena(scena).includes("NaN"));
+    }
+    for (const svg of [grafiki.oknoGoscia(), grafiki.portret(), grafiki.pieczatka(2)])
+      assert.doesNotMatch(svg, /undefined|NaN/);
+    assert.match(grafiki.pieczatka(2), /ROZWIĄZANE ×2/);
+    assert.doesNotMatch(grafiki.pieczatka(1), /×/);
+  }
+  assert.equal(scenyEventu("constructor"), null);
+});
+
+test("gry nie wczytują fabuły ani dużych rysunków (tylko rejestr i silnik gry)", () => {
+  for (const file of ["rejestr.js", "noir/event.js", "silnik/gra.js", "silnik/stan.js"])
+    assert.doesNotMatch(fs.readFileSync(`SowieEventy/${file}`, "utf8"), /from ".*(sceny|fabula|grafiki|dziupla)\.js"/);
+});
+
+test("karta w panelu admina: przyciski zależą od stanu, niegotowego eventu nie da się włączyć na prawdziwej bazie", async () => {
+  const chmura = (eventy, mode, profil = {}) => ({
+    mode: () => mode,
+    profile: () => profil,
+    eventy: {
+      stan: () => ({ aktywny: null, edycje: {}, od: {}, ...eventy }),
+      powtorz: async () => ({ ok: true, edycja: 2 }),
+    },
+  });
+  const akcje = (html) => [...html.matchAll(/data-action="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(akcje(eventyHtml(chmura({}, "emulator"))), ["event-wlacz"]);
+  assert.deepEqual(akcje(eventyHtml(chmura({ aktywny: "noir", edycje: { noir: 1 } }, "emulator"))), [
+    "event-wylacz",
+    "event-powtorz",
+  ]);
+  assert.deepEqual(akcje(eventyHtml(chmura({ edycje: { noir: 1 } }, "emulator"))), ["event-wlacz", "event-powtorz"]);
+  const produkcja = eventyHtml(chmura({}, "firestore"));
+  if (NOIR.gotowy) assert.deepEqual(akcje(produkcja), ["event-wlacz"]);
+  else {
+    assert.deepEqual(akcje(produkcja), []);
+    assert.match(produkcja, /w przygotowaniu/);
+  }
+  // Powtórka pyta dokładnie tak, jak chciał właściciel: wskazówki od zera, strój zostaje.
+  let pytanie = null;
+  const cloud = chmura({ aktywny: "noir", edycje: { noir: 1 } }, "emulator");
+  akcjeEventow({ cloud, askConfirm: (options) => (pytanie = options) })["event-powtorz"]({
+    dataset: { event: "noir" },
+  });
+  assert.equal(pytanie.text, "Gracz zacznie zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?");
+  const { result, success } = await pytanie.run();
+  assert.equal(success(result), "„Kto liże cukierki?” zaczyna się od nowa (edycja 2).");
 });
 
 test("postęp edycji: uszkodzony albo brakujący zapis daje pusty postęp", () => {

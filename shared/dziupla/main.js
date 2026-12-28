@@ -407,6 +407,34 @@ function showNotice(wallet) {
   });
 }
 
+// ---------- Sowie Eventy (Analiza 15) ----------
+
+let guest = null;
+let guestLoading = null;
+// Gość eventu, karta sprawy i Teczka (SowieEventy/silnik/dziupla.js) — wczytywane dopiero, gdy admin włączył event. Błąd
+// eventu nie może zatrzymać Dziupli, dlatego kończy się tylko wpisem w konsoli.
+function loadGuest() {
+  if (!cloud?.eventy?.aktywny?.()) return Promise.resolve(guest);
+  guestLoading ||= import("../../SowieEventy/silnik/dziupla.js")
+    .then(({ createGosc }) => {
+      guest = createGosc({
+        cloud,
+        platform,
+        sound,
+        bubble: (text) => {
+          $("[data-dz-bubble]").textContent = text;
+        },
+      });
+      return guest;
+    })
+    .catch((error) => {
+      guestLoading = null;
+      console.warn("SowieGry: Dziupla bez eventu", error);
+      return null;
+    });
+  return guestLoading;
+}
+
 // ---------- Dolny pasek i „Więcej” ----------
 
 // Okno „Więcej”: Butik, Szafa i odnośniki do menu.html (Akademia, Jak grać, Ustawienia, dawne menu).
@@ -529,12 +557,15 @@ cards.updateRecords({}, false);
 cloud?.ready?.then(() => {
   refreshAll();
   cloud.bank?.onWallet?.(renderWallet);
-  // Adresy z zakładką (Analiza 7, rozdz. 8): index.html#butik, #szafa, #dekorator, #doladuj.
+  // Adresy z zakładką (Analiza 7, rozdz. 8): index.html#butik, #szafa, #dekorator, #doladuj, #sledztwo (niżej).
   const start = location.hash.slice(1);
   if (start === "butik") shop();
   else if (start === "szafa") openSzafa(null);
   else if (start === "dekorator") decorate(null);
   else if (start === "doladuj") topUp(null);
+  // Sowie Eventy: gość od razu albo po włączeniu w panelu admina; #sledztwo otwiera Teczkę.
+  loadGuest().then(() => start === "sledztwo" && guest?.otworz());
+  cloud.eventy?.onZmiana?.(loadGuest);
 });
 cloud?.onProfileReload?.(refreshAll);
 window.addEventListener("sowie:academy-changed", () => {

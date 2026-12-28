@@ -67,6 +67,19 @@ zapasu widać przy saldzie: „Zapasy — Ruchy w trybie bez końca (Sowie Trój
 Operacje **z ostatnich 30 dni**: data, zmiana (+/−), rodzaj (Doładowanie, Korekta, Zwrot, Zakup), kod albo rzecz,
 notka i saldo po zmianie.
 
+## Sowie Eventy
+
+Event to historia, która łączy wszystkie gry. Karta **Sowie Eventy** pokazuje każdy event, jego stan i postęp gracza
+(z chwili otwarcia panelu). Naraz działa jeden event.
+
+- **Włącz** — gracz zobaczy gościa w oknie Dziupli od razu, nawet gdy ma ją otwartą.
+- **Wyłącz** — event znika, ale znalezione wskazówki zostają zapisane. „Włącz” wraca do tego samego miejsca.
+- **Powtórz od nowa** — gracz zbiera wskazówki od zera. Zdobyty strój zostaje mu na zawsze, a za kolejne rozwiązanie
+  dostaje 15 piórek. Każda powtórka to nowa „edycja” z kolejnym numerem.
+- **w przygotowaniu** — eventu nie da się jeszcze włączyć.
+
+Przyciski potrzebują internetu.
+
 ## Kopia zapasowa i przywracanie
 
 Karta **Kopia zapasowa** na dole panelu (widać ją także, gdy portfela jeszcze nie ma).

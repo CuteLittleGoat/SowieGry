@@ -54,6 +54,12 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
 9. **Więcej** — Sowi Butik, Szafa i odnośniki do dawnego menu z zakładkami (Sowia Akademia i Rekordy, Jak grać,
    Ustawienia, „Dawne menu z zakładkami”). **Galeria** na dolnym pasku też otwiera dawne menu.
 
+### Goście w oknie Dziupli (Sowie Eventy)
+
+Czasem w oknie Dziupli siada gość ze specjalnym zadaniem na wszystkie gry. Stuknij okno albo szarą kartę na tablicy,
+żeby go wysłuchać. Lupa na karcie gry znaczy, że jest tam jeszcze coś do znalezienia. Więcej:
+`SowieEventy/docs/README.md`.
+
 ## Dawne menu z zakładkami (`menu.html`)
 
 Od 29 listopada 2026 ekranem głównym jest **Sowia Dziupla**. Dawne menu z zakładkami zostało pod adresem
