@@ -1,5 +1,5 @@
-// Sowie Eventy (Analiza 15) na telefonie, emulator Firestore: panel admina, gość w Dziupli i Teczka sprawy. Wskazówki
-// w grach mają osobne testy niżej.
+// Sowie Eventy (Analiza 15) na telefonie, emulator Firestore: panel admina, gość w Dziupli i Teczka sprawy, wskazówki
+// w każdej z siedmiu gier i całe śledztwo od włączenia w panelu do drugiej edycji.
 const { test, expect, newDevice, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
@@ -246,21 +246,8 @@ const licznikGracza = async (project, id) =>
   (await profil(project))?.eventy?.postep?.noir?.e1?.liczniki?.[id]?.zrobione ?? 0;
 const napis = (page, tekst) => page.locator(".sowie-toast-chip", { hasText: tekst });
 
-test("Sowie Eventy, Sowie Trójki: druga wygrana kładzie lupę pod kafelkiem następnej planszy, zbicie go daje wskazówkę (emulator)", async ({
-  page,
-}, testInfo) => {
-  test.setTimeout(60_000);
-  const project = uniqueProject(testInfo);
-  const errors = watchErrors(page);
-  await graWSledztwie(page, project, "/SowieTrojki/?poziom=5", {
-    gra: "SowieTrojki",
-    liczniki: { truskawka: { baza: 0, zrobione: 1 } },
-  });
-  await page.waitForFunction(() => window.SowieTrojki.screen() === "game" && window.SowieTrojki.atlasReady());
-  const lupa = page.locator("[data-clue]");
-  await expect(lupa).toBeHidden();
-
-  // Wygrana: wszystkie cele zrobione i dowolny ruch.
+// Trójki: wszystkie cele zrobione, dowolny ruch wygrywa, a z mapy od razu następna gra.
+async function wygrajPlansze(page) {
   await page.evaluate(() => {
     const game = window.SowieTrojki;
     game.state().goals.forEach((goal, at) => game.setGoalDone(at, goal.count));
@@ -276,6 +263,42 @@ test("Sowie Eventy, Sowie Trójki: druga wygrana kładzie lupę pod kafelkiem na
     .toBe(true);
   await okno.getByRole("button", { name: "Mapa" }).click();
   await page.evaluate(() => window.SowieTrojki.start(5));
+}
+
+// Trójki: Pióro odpalone na polu z lupą.
+const zbijLupe = (page) =>
+  page.evaluate(() => {
+    const game = window.SowieTrojki;
+    const cell = game.clue();
+    const rows = Array.from({ length: Math.floor(cell / 8) + 1 }, () => "........");
+    rows[rows.length - 1] = ".".repeat(cell % 8) + "h" + ".".repeat(7 - (cell % 8));
+    game.setLayout(rows);
+    game.tap(cell);
+  });
+
+// Farma: stuknięcie lupy na ulicy Sowiogrodu (kamera już obok).
+async function stuknijLupeFarmy(page) {
+  const swiat = await page.locator("[data-world]").boundingBox();
+  const kafelek = await page.evaluate(() => window.SowiaFarma.tileCenter(5, 7));
+  await page.mouse.click(swiat.x + kafelek.x, swiat.y + kafelek.y);
+  await page.evaluate(() => window.SowiaFarma.settle());
+}
+
+test("Sowie Eventy, Sowie Trójki: druga wygrana kładzie lupę pod kafelkiem następnej planszy, zbicie go daje wskazówkę (emulator)", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  const project = uniqueProject(testInfo);
+  const errors = watchErrors(page);
+  await graWSledztwie(page, project, "/SowieTrojki/?poziom=5", {
+    gra: "SowieTrojki",
+    liczniki: { truskawka: { baza: 0, zrobione: 1 } },
+  });
+  await page.waitForFunction(() => window.SowieTrojki.screen() === "game" && window.SowieTrojki.atlasReady());
+  const lupa = page.locator("[data-clue]");
+  await expect(lupa).toBeHidden();
+
+  await wygrajPlansze(page);
 
   // Lupa leży na planszy; pudło obok niej nic nie daje, moc na jej polu — tak.
   await expect(lupa).toBeVisible();
@@ -285,13 +308,7 @@ test("Sowie Eventy, Sowie Trójki: druga wygrana kładzie lupę pod kafelkiem na
   const znak = await lupa.boundingBox();
   expect(znak.x + znak.width / 2).toBeGreaterThan(plansza.x);
   expect(znak.x + znak.width / 2).toBeLessThan(plansza.x + plansza.width);
-  await page.evaluate((cell) => {
-    const game = window.SowieTrojki;
-    const rows = Array.from({ length: Math.floor(cell / 8) + 1 }, () => "........");
-    rows[rows.length - 1] = ".".repeat(cell % 8) + "h" + ".".repeat(7 - (cell % 8));
-    game.setLayout(rows);
-    game.tap(cell);
-  }, pole);
+  await zbijLupe(page);
   await expect(lupa).toBeHidden();
   await expect.poll(() => wskazowkiGracza(project)).toEqual(["truskawka"]);
   await expect(napis(page, "Ślad języka jest długi i szorstki")).toBeVisible({ timeout: 10_000 });
@@ -300,6 +317,54 @@ test("Sowie Eventy, Sowie Trójki: druga wygrana kładzie lupę pod kafelkiem na
     window.SowieTrojki.start(5);
   });
   expect(await page.evaluate(() => window.SowieTrojki.clue())).toBe(-1);
+  expect(errors).toEqual([]);
+});
+
+test("Sowie Eventy, Sowie Trójki bez końca: ukończony etap się liczy, a niezebrana lupa na każdej nowej planszy ma pole ze zwykłym kafelkiem (emulator)", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  const project = uniqueProject(testInfo);
+  const errors = watchErrors(page);
+  await graWSledztwie(page, project, "/SowieTrojki/", {
+    gra: "SowieTrojki",
+    liczniki: { truskawka: { baza: 0, zrobione: 1 } },
+  });
+  // Losowanie pola lupy zawsze bierze pierwsze: lewa krawędź środka planszy, daleko od ruchów z podpowiedzi.
+  await page.evaluate(() => {
+    Math.random = () => 0;
+    window.SowieTrojki.startEndless();
+  });
+  await page.waitForFunction(() => window.SowieTrojki.atlasReady() && window.SowieTrojki.endless());
+  expect(await page.evaluate(() => window.SowieTrojki.clue())).toBe(-1);
+  for (const etap of [2, 3, 4]) {
+    await page.evaluate(() => {
+      const game = window.SowieTrojki;
+      game.state().goals.forEach((goal, at) => game.setGoalDone(at, goal.count));
+      const { a, b } = game.hint();
+      game.swap(a, b ?? a);
+    });
+    await expect
+      .poll(() => page.evaluate(() => (window.SowieTrojki.settle(), window.SowieTrojki.endless().stage)), {
+        timeout: 15_000,
+      })
+      .toBe(etap);
+    if (etap === 2) await expect.poll(() => licznikGracza(project, "truskawka")).toBe(2);
+    const zebrana = (await wskazowkiGracza(project)).includes("truskawka");
+    const { pole, znak } = await page.evaluate(() => {
+      const game = window.SowieTrojki;
+      const pole = game.clue();
+      const rows = game.board();
+      return { pole, znak: rows[Math.floor(pole / rows[0].length)]?.[pole % rows[0].length] };
+    });
+    if (zebrana) expect(pole).toBe(-1);
+    else expect(znak, `etap ${etap}, pole ${pole}`).toMatch(/[1-6]/);
+    // Karta „Nowość” nowego etapu.
+    const nowosc = page.getByRole("dialog").getByRole("button", { name: "Rozumiem" });
+    await page.waitForTimeout(400);
+    if (await nowosc.isVisible()) await nowosc.click();
+    await expect.poll(() => page.evaluate(() => window.SowieTrojki.busy())).toBe(false);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -387,12 +452,182 @@ test("Sowie Eventy, Sowia Farma: po trzeciej nocy lupa leży na ulicy i czeka, s
   expect(await lupa()).toBe(true);
   await expect.poll(() => licznikGracza(project, "paragon")).toBe(3);
   await page.evaluate(() => window.SowiaFarma.focus(4, 6));
-  const swiat = await page.locator("[data-world]").boundingBox();
-  const kafelek = await page.evaluate(() => window.SowiaFarma.tileCenter(5, 7));
-  await page.mouse.click(swiat.x + kafelek.x, swiat.y + kafelek.y);
-  await page.evaluate(() => window.SowiaFarma.settle());
+  await stuknijLupeFarmy(page);
   await expect.poll(() => wskazowkiGracza(project)).toEqual(["paragon"]);
   expect(await lupa()).toBe(false);
   await expect(napis(page, "K.K.")).toBeVisible({ timeout: 10_000 });
   expect(errors).toEqual([]);
+});
+
+// ---------- Całe śledztwo ----------
+
+// Zdobycie wskazówki w każdej grze od pierwszego uruchomienia, bez skracania liczników. Kolejność jak w Teczce.
+const KROKI = [
+  ...BIEGI.map((bieg) => ({
+    ...bieg,
+    async zdobadz(page) {
+      await page.locator("[data-start]").click();
+      await page.evaluate(
+        ([gra, metry]) => {
+          const g = window[gra];
+          g.hold(true);
+          g.warp(metry);
+          for (let krok = 0; krok < 100 && !g.clues().list.length; krok += 1) g.advance(0.05);
+        },
+        [bieg.gra, bieg.przeskok],
+      );
+      await page.evaluate(bieg.podstaw);
+      await page.evaluate((gra) => window[gra].advance(0.05), bieg.gra);
+    },
+  })),
+  {
+    gra: "SowieOgrody",
+    adres: "/SowieOgrody/",
+    id: "siersc",
+    async zdobadz(page) {
+      await page.evaluate(() => window.SowieOgrody.hold(true));
+      for (let kozka = 0; kozka < 3; kozka += 1) {
+        expect(await page.evaluate(() => window.SowieOgrody.clue())).toBe(kozka === 2);
+        await page.evaluate(() => window.SowieOgrody.trigger("goat", "boost"));
+        await page.locator('[data-alert="goat"]').click();
+        await expect(page.locator('[data-alert="goat"]')).toBeHidden();
+      }
+    },
+  },
+  {
+    gra: "LaczIHoduj",
+    adres: "/LaczIHoduj/",
+    id: "mlask",
+    async zdobadz(page) {
+      for (let zamowienie = 1; zamowienie <= 4; zamowienie += 1) {
+        await page.evaluate(() => {
+          window.LaczIHoduj.place(38, 2);
+          window.LaczIHoduj.setOrder(0, "monstera", 2, 1);
+        });
+        await page.locator('[data-order="0"]').click();
+        await expect
+          .poll(() => page.evaluate(() => window.LaczIHoduj.state().stats.orders))
+          .toBeGreaterThanOrEqual(zamowienie);
+      }
+    },
+  },
+  {
+    gra: "SowieTrojki",
+    adres: "/SowieTrojki/?poziom=5",
+    id: "truskawka",
+    async zdobadz(page) {
+      await page.waitForFunction(() => window.SowieTrojki.screen() === "game" && window.SowieTrojki.atlasReady());
+      for (let wygrana = 0; wygrana < 2; wygrana += 1) {
+        expect(await page.evaluate(() => window.SowieTrojki.clue())).toBe(-1);
+        await wygrajPlansze(page);
+      }
+      await zbijLupe(page);
+    },
+  },
+  {
+    gra: "SowiaFarma",
+    adres: "/SowiaFarma/?ziarno=f-e2e01&poranek=0",
+    id: "paragon",
+    async zdobadz(page) {
+      await page.waitForFunction(() => window.SowiaFarma.atlasReady());
+      await page.evaluate(async () => {
+        const farma = window.SowiaFarma;
+        for (let noc = 0; noc < 3; noc += 1) {
+          await farma.sleep();
+          farma.closeSheet();
+        }
+        farma.enter("miasto");
+        farma.settle();
+        farma.focus(4, 6);
+      });
+      await stuknijLupeFarmy(page);
+    },
+  },
+];
+
+test("Sowie Eventy: całe śledztwo — sprawa z Dziupli, siedem gier od pierwszego uruchomienia, finał; druga edycja daje piórka (emulator)", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const project = uniqueProject(testInfo);
+  const errors = watchErrors(page);
+  await seedDoc(project, "sowiegry/profil/sowiegry_gry/szklarnia", { tutorialDone: true });
+  const { page: panel, context } = await openPanel(browser, project, testInfo.project.use);
+  await akcja(panel, "wlacz", "Tak, włącz");
+  await expect(panel.locator("[data-event-status]")).toHaveText("włączony");
+
+  const doDziupli = async () => {
+    await page.goto(cloudUrl("/", project), { waitUntil: "load" });
+    await waitForCloud(page);
+    await expect(page.locator(".se-karta")).toBeVisible();
+  };
+  const przyjmij = async () => {
+    await page.locator(".se-karta").tap();
+    await page.getByRole("button", { name: "Dalej" }).tap();
+    await page.getByRole("button", { name: "Dalej" }).tap();
+    await page.getByRole("button", { name: "Przyjmuję sprawę" }).tap();
+    await page.evaluate(() => window.SowieCloud.flush());
+  };
+  await doDziupli();
+  await przyjmij();
+
+  const znalezione = [];
+  for (const krok of KROKI) {
+    // „Graj” w Teczce prowadzi do właściwej gry (sam adres testu dopisuje emulator).
+    await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(znalezione.length);
+    const link = await page.locator(`[data-wskazowka="${krok.id}"] .se-graj`).getAttribute("href");
+    expect(new URL(link, "http://x/").pathname).toBe(krok.adres.split("?")[0]);
+    await page.goto(cloudUrl(krok.adres, project), { waitUntil: "load" });
+    await waitForCloud(page);
+    await page.waitForFunction((nazwa) => window[nazwa]?.ready?.(), krok.gra, { timeout: 20_000 });
+    await krok.zdobadz(page);
+    znalezione.push(krok.id);
+    await expect.poll(async () => (await wskazowkiGracza(project)).sort()).toEqual([...znalezione].sort());
+    await doDziupli();
+    await page.locator(".se-karta").tap();
+  }
+
+  // Komplet: wskazanie Kozy Kamerdynera, strój w Szafie.
+  await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(7);
+  const rozwiaz = async () => {
+    await page.locator('[data-podejrzany="kamerdyner"]').tap();
+    await page.getByRole("button", { name: "Dalej" }).tap();
+    await page.getByRole("button", { name: "Dalej" }).tap();
+    await page.getByRole("button", { name: "Zamknij sprawę" }).tap();
+  };
+  const piorka = () => page.evaluate(() => window.SowieAcademy.snapshot().feathers);
+  const przedFinalem = await piorka();
+  await rozwiaz();
+  await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toHaveText("ROZWIĄZANE");
+  await expect.poll(async () => (await profil(project)).eventy.nagrody?.["skorka:noir"] || 0).toBeGreaterThan(0);
+  expect(await piorka()).toBe(przedFinalem);
+
+  // Druga edycja (wskazówki dopisane od razu): pieczątka ×2 i 15 piórek, tylko raz.
+  await akcja(panel, "powtorz", "Tak, powtórz");
+  await expect(panel.locator("[data-admin-message]")).toContainText("edycja 2");
+  await doDziupli();
+  await przyjmij();
+  await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(0);
+  await page.evaluate(async () => {
+    const { dopiszWskazowke } = await import("/SowieEventy/silnik/stan.js");
+    const { NOIR } = await import("/SowieEventy/noir/event.js");
+    window.SowieCloud.updateProfile((profile) => {
+      for (const { id } of NOIR.wskazowki) dopiszWskazowke(profile, "noir", 2, id, Date.now());
+    });
+    await window.SowieCloud.flush();
+  });
+  await doDziupli();
+  await page.locator(".se-karta").tap();
+  const przedPowtorka = await piorka();
+  await rozwiaz();
+  await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toContainText("×2");
+  await expect.poll(piorka).toBe(przedPowtorka + 15);
+  await expect.poll(async () => (await profil(project)).eventy.postep.noir.e2.final || 0).toBeGreaterThan(0);
+  await doDziupli();
+  await page.locator(".se-karta").tap();
+  await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toContainText("×2");
+  expect(await piorka()).toBe(przedPowtorka + 15);
+  expect(errors).toEqual([]);
+  await context.close();
 });

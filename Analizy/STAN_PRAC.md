@@ -4,31 +4,30 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadanie (Sowie Ogrody: 10 nowych plansz, rozdziały 23–32) jest skończone; jego
 opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10 i K11.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10–K13.
 - Cały plan: `ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-**Gotowa jest tylko analiza (2026-12-28). Kod gier nie był zmieniany.** Wdrożenie zaczyna się dopiero po poleceniu
-właściciela. Pytania do niego: Analiza 15, rozdz. 14 (D1–D6). Przy każdym jest propozycja; bez odpowiedzi robimy według
-propozycji.
+**Event jest gotowy i wyłączony (2026-12-28).** Właściciel przyjął wszystkie propozycje (D1–D6) i kazał wdrażać. Gracz nic
+nie zobaczy, dopóki właściciel nie stuknie „Włącz” w panelu admina, w karcie „Sowie Eventy”. Został etap 8 (atlas).
 
 | Etap | Co                                                                                | Stan      |
 | ---- | --------------------------------------------------------------------------------- | --------- |
 | 0    | Analiza                                                                           | ✅ gotowa |
-| 1    | Folder `SowieEventy/`, rejestr, silnik, `cloud.eventy`, testy jednostkowe i reguł | ⏳        |
-| 2    | Skórka Sowa Noir i „posiadane = portfel + eventy” (jeden commit)                  | ⏳        |
-| 3    | Dziupla: Sowa Noir w oknie, karta sprawy, Teczka, finał                           | ⏳        |
-| 4    | Panel admina: karta „Sowie Eventy”                                                | ⏳        |
-| 5    | Wskazówki w Ucieczce, Torach i Chmurach                                           | ⏳        |
-| 6    | Wskazówki w Trójkach, Łącz i Hoduj, Ogrodach i na Farmie                          | ⏳        |
-| 7    | Przejście całego śledztwa, dokumentacja, `gotowy: true`                           | ⏳        |
+| 1    | Folder `SowieEventy/`, rejestr, silnik, `cloud.eventy`, testy jednostkowe i reguł | ✅        |
+| 2    | Skórka Sowa Noir i „posiadane = portfel + eventy” (jeden commit)                  | ✅        |
+| 3    | Dziupla: Sowa Noir w oknie, karta sprawy, Teczka, finał                           | ✅        |
+| 4    | Panel admina: karta „Sowie Eventy”                                                | ✅        |
+| 5    | Wskazówki w Ucieczce, Torach i Chmurach                                           | ✅        |
+| 6    | Wskazówki w Trójkach, Łącz i Hoduj, Ogrodach i na Farmie                          | ✅        |
+| 7    | Przejście całego śledztwa, dokumentacja, `gotowy: true`                           | ✅        |
 | 8    | Atlas grafik (osobny commit)                                                      | ⏳        |
 
 ## Najważniejsze przy wdrożeniu: gra jest na produkcji i gracz cały czas gra
 
-1. Do etapu 7 event ma `gotowy: false`, więc panel nie pozwala go włączyć, a gracz nic nie widzi.
+1. Od etapu 7 event ma `gotowy: true`: panel pozwala go włączyć, ale robi to tylko właściciel. My go nie włączamy.
 2. Etap 2 w jednym commicie: bez poprawki `reconcileLooks()` Szafa zdejmie strój zdobyty w evencie (Analiza 15,
    rozdz. 5).
 3. `firestore.rules` bez zmian — plan sprawdzony na emulatorze z obecnymi regułami (Analiza 15, rozdz. 7.4). Gdyby zmiana

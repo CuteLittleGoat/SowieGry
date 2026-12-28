@@ -442,6 +442,7 @@ async function advanceStage() {
   renderer.setBoard(current.board);
   goalsKey = "";
   titleNode.textContent = runTitle();
+  hideClue();
   resize();
   updateHud();
   dropClue();

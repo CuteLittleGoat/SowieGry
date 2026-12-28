@@ -62,8 +62,9 @@ więc wskazówki z dwóch telefonów się sumują.
 | `truskawka`  | `trojki`    | 2 wygrane plansze                                         |
 | `paragon`    | `farma`     | 3 noce                                                    |
 
-`gotowy: false` — na prawdziwej bazie panel admina eventu nie włączy, a strony go nie pokażą. Na emulatorze i w pamięci
-(`?cloud=memory`) działa, żeby dało się go testować.
+`gotowy` — `NOIR` ma `true` (od etapu 7): panel admina może go włączyć. Event w przygotowaniu ma `false`: na prawdziwej
+bazie panel go nie włączy, a strony nie pokażą; na emulatorze i w pamięci (`?cloud=memory`) działa, żeby dało się go
+testować.
 
 `LUPA_SVG` — znajdźka 40 × 40: szkło `#f1eff4` ze złotą obwódką `#ffc933`, ciemny kontur `#3b2f4a`, szara rączka
 i wykrzyknik.
@@ -164,7 +165,9 @@ przywróceniu starszej kopii, sceny (rysunek do każdej wskazówki i podejrzaneg
 
 `tests/e2e/telefon/eventy.spec.js` (emulator, 5 profili telefonów): bez eventu żadnych plików z `SowieEventy/`; panel włącza
 sprawę, a otwarta Dziupla pokazuje gościa bez odświeżania; zlecenie, 7 lup na kartach gier, `#sledztwo`, zły i właściwy
-podejrzany, finał, „Załóż teraz”; „Powtórz od nowa” (edycja 2 pusta, strój i edycja 1 bez zmian); „Wyłącz”.
+podejrzany, finał, „Załóż teraz”; „Powtórz od nowa” (edycja 2 pusta, strój i edycja 1 bez zmian); „Wyłącz”; wskazówka
+w każdej z siedmiu gier (zapis od razu, treść, druga się nie pojawia); całe śledztwo od „Włącz” przez siedem gier
+uruchomionych pierwszy raz, bez skracania liczników, do finału i drugiej edycji (pieczątka „×2”, 15 piórek, tylko raz).
 
 ## Nowy event
 

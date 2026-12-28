@@ -24,8 +24,9 @@ export const NOIR = Object.freeze({
   id: "noir",
   nazwa: "Kto liże cukierki?",
   gosc: "Sowa Noir",
-  // false — event w przygotowaniu: na prawdziwej bazie panel admina go nie włączy, a gry i Dziupla go nie pokażą.
-  gotowy: false,
+  // true — właściciel może go włączyć w panelu. false — event w przygotowaniu: na prawdziwej bazie panel admina go nie
+  // włączy, a gry i Dziupla go nie pokażą.
+  gotowy: true,
   // Skórka z katalogu shared/meta/wypluffki.js: zostaje na zawsze, także po wyłączeniu i powtórzeniu eventu.
   nagroda: "skorka:noir",
   // Nagroda za rozwiązanie sprawy w kolejnej edycji, gdy strój już jest (piórka Sowiej Akademii).

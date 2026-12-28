@@ -23,9 +23,8 @@ siedem wskazówek, po jednej w każdej grze. Nie trzeba grać daleko, wystarczy 
 
 - W **Sowiej Ucieczce**, **Sowich Torach** i **Sowie w Chmurach** wskazówka leży na trasie. Przegapiona pojawi się znowu
   trochę dalej, a po nieudanym biegu — bliżej startu.
-- W **Sowich Ogrodach**, **Łącz i Hoduj**, **Sowich Trójkach** i na **Sowiej Farmie** wskazówka pokaże się po krótkiej
-  zabawie. Stuknij złotą lupę.
+- W **Sowich Ogrodach**, **Łącz i Hoduj**, **Sowich Trójkach** i na **Sowiej Farmie** lupa pokaże się po krótkiej zabawie.
+  Gdzie jej szukać, podpowiada Teczka. Jak ją zabrać, opisuje instrukcja każdej gry („Sowie śledztwo”).
 
-Nagroda za rozwiązanie sprawy: strój **Sowa Noir** do założenia w Szafie.
-
-Event jest jeszcze w przygotowaniu.
+Nagroda za rozwiązanie sprawy: strój **Sowa Noir** do założenia w Szafie. Za sprawę rozwiązaną drugi raz i kolejne
+dostajesz 15 piórek i nową pieczątkę.

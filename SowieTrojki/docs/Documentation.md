@@ -960,7 +960,8 @@ Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
   (do `endless.stages` trafia dopiero na jej końcu; faza `over` — już policzona). Wołane po wczytaniu zapisu, w
   `finishRecord()`, na początku `advanceStage()`, w `finishEndless()`, `mergeRemote()` i przy każdej zmianie eventu
   (`tropy.onZmiana`).
-- `dropClue()` — na końcu `beginRun()` i po `updateHud()` w `advanceStage()`, gdy `tropy.czeka()`: losuje (`Math.random`,
+- `dropClue()` — na końcu `beginRun()` i po `updateHud()` w `advanceStage()` (przedtem `hideClue()`: na nowej planszy stare
+  pole może być dziurą), gdy `tropy.czeka()`: losuje (`Math.random`,
   generator planszy zostaje nietknięty) jedno z pól ze zwykłym kafelkiem (`swappable`, bez mocy), najchętniej ze środka:
   bez skrajnych kolumn, bez dwóch górnych rzędów i bez dolnego. Numer pola jest w `clueCell` (−1 — brak lupy).
 - `<div class="trojki-clue" data-clue aria-hidden="true" hidden>` w `.trojki-board-wrap`, przed `data-combo`. W środku SVG z

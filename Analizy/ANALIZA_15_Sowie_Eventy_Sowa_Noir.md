@@ -1,7 +1,8 @@
 # Analiza 15 — Sowie Eventy i pierwszy event: „Kto liże cukierki?” (Sowa Noir)
 
-Data: 2026-12-28. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersze K10 i K11. **To jest tylko plan — kod gier nie
-został zmieniony.** Nazwy plików i funkcji sprawdzone w kodzie na `main` (commit `ecf8cbd`).
+Data: 2026-12-28. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersze K10 i K11. **Plan z chwili przed
+wdrożeniem**; wdrożony tego samego dnia (wiersz K12). Jak działa kod: `../SowieEventy/docs/Documentation.md`. Nazwy plików
+i funkcji sprawdzone w kodzie na `main` (commit `ecf8cbd`).
 
 ## 1. W skrócie
 
