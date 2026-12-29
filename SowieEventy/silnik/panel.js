@@ -1,6 +1,7 @@
 // Sowie Eventy — karta w panelu admina (Analiza 15, rozdz. 6): lista eventów ze stanem i przyciski „Włącz”, „Wyłącz”
 // i „Powtórz od nowa”. Zapis robi `SowieCloud.eventy` (sowiegry/meta), a potwierdzenia i komunikaty — Admin/admin.js.
 // Postępu gracza panel nigdy nie zmienia: powtórka to nowy numer edycji, więc zdobyty strój zostaje.
+// Naraz trwa jeden event: dopóki któryś jest włączony, przyciski pozostałych są zablokowane (uwaga K23).
 import { EVENTY, eventById } from "../rejestr.js";
 import { brakujaceNagrody, moznaWlaczyc, stanSprawy } from "./stan.js";
 
@@ -22,19 +23,22 @@ function opis(event, cloud, stan, edycja) {
 /** Treść karty „Sowie Eventy”: każdy event ze stanem, opisem i przyciskami. */
 export function eventyHtml(cloud) {
   const stan = cloud.eventy.stan();
+  const trwa = eventById(stan.aktywny);
   return EVENTY.map((event) => {
     const wlaczony = stan.aktywny === event.id;
     const edycja = stan.edycje[event.id] || 0;
     const gotowy = moznaWlaczyc(event, cloud);
     const status = wlaczony ? "włączony" : gotowy ? "wyłączony" : "w przygotowaniu";
+    const blokada = trwa && !wlaczony ? trwa.nazwa : "";
     const przycisk = (akcja, tekst, klasa = "") =>
-      `<button type="button" class="admin-button${klasa}" data-action="${akcja}" data-event="${event.id}">${tekst}</button>`;
+      `<button type="button" class="admin-button${klasa}" data-action="${akcja}" data-event="${event.id}"${blokada ? " disabled" : ""}>${tekst}</button>`;
     const przyciski = [
       wlaczony ? przycisk("event-wylacz", "Wyłącz", " is-secondary") : gotowy ? przycisk("event-wlacz", "Włącz") : "",
       gotowy && edycja ? przycisk("event-powtorz", "Powtórz od nowa", " is-secondary") : "",
     ].join("");
     return `<li class="admin-item" data-event-wiersz="${event.id}"><span><strong>${event.nazwa}</strong> <span class="admin-status"${wlaczony ? ' data-status="wlaczony"' : ""} data-event-status>${status}</span></span>
       <span data-event-opis>${event.gosc}. ${opis(event, cloud, stan, edycja)}${brakujaceNagrody(cloud.profile(), event).length ? "" : ` ${event.panel.zdobyte}`}</span>
+      ${przyciski && blokada ? `<span class="admin-hint" data-event-blokada>Najpierw wyłącz „${blokada}”.</span>` : ""}
       ${przyciski ? `<span class="admin-row">${przyciski}</span>` : ""}</li>`;
   }).join("");
 }

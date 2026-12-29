@@ -1497,11 +1497,14 @@
     }
 
     // Zmiana sterowania przez admina: `edition(numer z meta, najwyższy numer z postępu gracza)` → numer edycji. Czyta oba
-    // dokumenty w jednej transakcji, a zapisuje tylko pole `eventy` w meta — postępu i nagród gracza nie dotyka.
+    // dokumenty w jednej transakcji, a zapisuje tylko pole `eventy` w meta — postępu i nagród gracza nie dotyka. Gdy trwa
+    // inny event, niczego nie zmienia (`inny-event`): najpierw trzeba go wyłączyć (uwaga K23).
     function switchEvent(id, edition) {
       if (!EVENT_ID.test(String(id || ""))) return Promise.resolve({ ok: false, reason: "unknown" });
       return adminTransaction([PATHS.meta, PATHS.profile], ([meta, saved]) => {
-        const edycja = edition(normalizeEvents(meta?.eventy).edycje[id] || 0, lastEventEdition(saved, id));
+        const now = normalizeEvents(meta?.eventy);
+        if (now.aktywny && now.aktywny !== id) throw bankFail("inny-event");
+        const edycja = edition(now.edycje[id] || 0, lastEventEdition(saved, id));
         const data = {
           schemaVersion: Number.isInteger(meta?.schemaVersion) ? meta.schemaVersion : SCHEMA_VERSION,
           eventy: { aktywny: id, edycje: { [id]: edycja }, od: { [id]: serverTime() } },
@@ -1522,7 +1525,7 @@
       },
       // Podgląd bez bazy (`?cloud=memory&event=noir&wskazowki=3`): { id, wskazowki } albo null.
       podglad: () => (eventPreview ? { ...eventPreview } : null),
-      // Panel admina. „Włącz” wraca do ostatniej edycji (pierwszy raz — edycja 1), a inny event się wyłącza.
+      // Panel admina. „Włącz” wraca do ostatniej edycji (pierwszy raz — edycja 1). Gdy trwa inny event — odmowa.
       wlacz: (id) => switchEvent(id, (current, played) => current || played || 1),
       // „Powtórz od nowa”: numer, którego jeszcze nie było (także po przywróceniu starszej kopii).
       powtorz: (id) => switchEvent(id, (current, played) => Math.max(current, played) + 1),

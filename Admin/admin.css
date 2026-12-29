@@ -328,6 +328,16 @@ summary:focus-visible {
   align-items: center;
 }
 
+/* Karta „Sowie Eventy”: nazwa ze stanem, opis, ewentualna blokada i przyciski jedno pod drugim. */
+[data-event-wiersz] {
+  grid-template-columns: 1fr;
+}
+
+[data-event-wiersz] .admin-hint {
+  margin: 0;
+  opacity: 1;
+}
+
 .admin-empty {
   opacity: 0.7;
 }

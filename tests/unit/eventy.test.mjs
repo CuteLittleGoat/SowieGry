@@ -146,6 +146,20 @@ test("karta w panelu admina: przyciski zależą od stanu, niegotowego eventu nie
     "event-powtorz",
   ]);
   assert.deepEqual(akcje(eventyHtml(chmura({ edycje: { noir: 1 } }, "emulator"))), ["event-wlacz", "event-powtorz"]);
+  // Naraz trwa jeden event (K23): przyciski drugiego są zablokowane, a zdanie mówi, co najpierw wyłączyć.
+  const zablokowane = (html, id) => (wiersz(html, id).match(/<button[^>]* disabled>/g) || []).length;
+  for (const [trwa, drugi, nazwa] of [
+    ["noir", "alchemik", "Kto liże cukierki?"],
+    ["alchemik", "noir", "Eliksir Dobrego Hu-hu"],
+  ]) {
+    const karta = eventyHtml(chmura({ aktywny: trwa, edycje: { noir: 1, alchemik: 1 } }, "emulator"));
+    assert.deepEqual(akcje(karta, drugi), ["event-wlacz", "event-powtorz"]);
+    assert.equal(zablokowane(karta, drugi), 2);
+    assert.ok(wiersz(karta, drugi).includes(`data-event-blokada>Najpierw wyłącz „${nazwa}”.<`));
+    assert.equal(zablokowane(karta, trwa), 0);
+    assert.doesNotMatch(wiersz(karta, trwa), /data-event-blokada/);
+  }
+  assert.doesNotMatch(eventyHtml(chmura({ edycje: { noir: 1, alchemik: 1 } }, "emulator")), /disabled|blokada/);
   const produkcja = eventyHtml(chmura({}, "firestore"));
   if (NOIR.gotowy) assert.deepEqual(akcje(produkcja), ["event-wlacz"]);
   else {
@@ -311,6 +325,28 @@ test("panel admina: włącz, wyłącz, włącz (ta sama edycja), powtórz (nowa 
   // Bez zalogowania do panelu i ze złym identyfikatorem — nic.
   assert.deepEqual(await player.eventy.powtorz("noir"), { ok: false, reason: "admin" });
   assert.deepEqual(await admin.eventy.wlacz("Zły id"), { ok: false, reason: "unknown" });
+});
+
+test("naraz trwa jeden event (K23): drugiego nie da się włączyć ani powtórzyć, dopóki pierwszy trwa", async () => {
+  const backend = new MemoryBackend();
+  const admin = await phone(backend, { admin: true });
+  const odmowa = { ok: false, reason: "inny-event" };
+  for (const [pierwszy, drugi] of [
+    ["noir", "alchemik"],
+    ["alchemik", "noir"],
+  ]) {
+    assert.equal((await admin.eventy.wlacz(pierwszy)).ok, true);
+    const przed = await backend.getDoc(PATHS.meta);
+    assert.deepEqual(await admin.eventy.wlacz(drugi), odmowa);
+    assert.deepEqual(await admin.eventy.powtorz(drugi), odmowa);
+    assert.deepEqual(await backend.getDoc(PATHS.meta), przed);
+    assert.equal(admin.eventy.aktywny().id, pierwszy);
+    // Ten, który trwa, można włączyć jeszcze raz (np. drugi panel) i powtórzyć.
+    assert.equal((await admin.eventy.wlacz(pierwszy)).ok, true);
+    assert.equal((await admin.eventy.powtorz(pierwszy)).ok, true);
+    await admin.eventy.wylacz();
+  }
+  assert.equal(admin.eventy.aktywny(), null);
 });
 
 test("powtórka po przywróceniu starszej kopii: numer edycji jest nowy, nie wraca do rozegranej", async () => {

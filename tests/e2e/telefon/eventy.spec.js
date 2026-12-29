@@ -33,6 +33,51 @@ async function akcja(panel, nazwa, potwierdz, id = "noir") {
 
 const profil = (project) => readDoc(project, "sowiegry/profil");
 
+test("Panel admina (uwaga K23): dopóki trwa jeden event, drugiego nie da się włączyć — także z drugiego panelu (emulator)", async ({
+  browser,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  const project = uniqueProject(testInfo);
+  const pierwszy = await openPanel(browser, project, testInfo.project.use);
+  const drugi = await openPanel(browser, project, testInfo.project.use);
+  const [a, b] = [pierwszy.page, drugi.page];
+  const errors = [watchErrors(a), watchErrors(b)];
+  const przycisk = (panel, nazwa, id) => panel.locator(`[data-action="event-${nazwa}"][data-event="${id}"]`);
+  const aktywny = async () => (await readDoc(project, "sowiegry/meta"))?.eventy?.aktywny;
+
+  // Pierwszy panel ma już otwarte pytanie o Sowę Alchemik, a drugi włącza w tym czasie Sowę Noir.
+  await przycisk(a, "wlacz", "alchemik").tap();
+  await akcja(b, "wlacz", "Tak, włącz");
+  await expect(wierszEventu(b).locator("[data-event-status]")).toHaveText("włączony");
+  await a.getByRole("button", { name: "Tak, włącz" }).tap();
+  await expect(a.locator("[data-admin-message]")).toHaveText(
+    "Naraz może trwać tylko jeden event — najpierw wyłącz ten, który trwa.",
+  );
+  expect(await aktywny()).toBe("noir");
+
+  // W obu panelach drugi event ma zablokowany przycisk i zdanie, co zrobić.
+  for (const panel of [a, b]) {
+    await expect(przycisk(panel, "wlacz", "alchemik")).toBeDisabled();
+    await expect(wierszEventu(panel, "alchemik").locator("[data-event-blokada]")).toHaveText(
+      "Najpierw wyłącz „Kto liże cukierki?”.",
+    );
+    await expect(przycisk(panel, "wylacz", "noir")).toBeEnabled();
+  }
+
+  // Po wyłączeniu pierwszego drugi włącza się od razu, a blokada przechodzi na pierwszy (obie akcje).
+  await akcja(a, "wylacz", "Tak, wyłącz");
+  await expect(a.locator("[data-event-blokada]")).toHaveCount(0);
+  await akcja(a, "wlacz", "Tak, włącz", "alchemik");
+  await expect(a.locator("[data-admin-message]")).toHaveText("Włączono „Eliksir Dobrego Hu-hu” (edycja 1).");
+  await expect(przycisk(a, "wlacz", "noir")).toBeDisabled();
+  await expect(przycisk(a, "powtorz", "noir")).toBeDisabled();
+  expect(await aktywny()).toBe("alchemik");
+  expect(await a.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([[], []]);
+  await pierwszy.context.close();
+  await drugi.context.close();
+});
+
 test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stroju, powtórka od zera zostawia strój (emulator)", async ({
   page,
   browser,

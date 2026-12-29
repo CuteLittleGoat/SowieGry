@@ -57,6 +57,8 @@ export const REASONS = Object.freeze({
   brak: "Gracz nie ma tej rzeczy.",
   promocja: "Promocja: od 1 do 90% i data końca.",
   unknown: "Nieznana rzecz.",
+  // Sowie Eventy: naraz trwa najwyżej jeden (K23).
+  "inny-event": "Naraz może trwać tylko jeden event — najpierw wyłącz ten, który trwa.",
   // Kopia zapasowa (W10).
   kopia: "Plik kopii odrzucony:",
   "kopia-przed": "Nie udało się zapisać kopii obecnego stanu — niczego nie zmieniłem.",

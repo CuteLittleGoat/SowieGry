@@ -142,11 +142,16 @@ few, many)` (1 dokument, 2–4 dokumenty, 5 dokumentów, 12–14 dokumentów), `
 - **Sowie Eventy (2026-12-28, Analiza 15)** — karta `[data-admin-events]` przed kopią zapasową, widoczna także bez portfela.
   Od 2026-12-29 zwijana: `<details class="admin-details is-card" data-events-box>`, domyślnie zwinięta, nagłówek
   `summary#adminEventsTitle` „Sowie Eventy” z zieloną plakietką `[data-events-on]` „włączony” (ukryta, gdy żaden event nie
-  trwa), a w środku lista i notka „Naraz działa jeden event. Postęp gracza jest z chwili otwarcia panelu.”. Odświeżenie
+  trwa), a w środku lista i notka „Naraz trwa jeden event — przed włączeniem drugiego wyłącz pierwszy. Postęp gracza jest z chwili otwarcia panelu.”. Odświeżenie
   listy nie zmienia tego, czy karta jest rozwinięta. `renderEvents()` ustawia plakietkę i wpisuje do `[data-events-list]` wynik `eventyHtml(cloud)` po `cloud.ready` i po każdej zmianie
   (`cloud.eventy.onZmiana`). Akcje `event-wlacz`, `event-wylacz`, `event-powtorz` pochodzą z `akcjeEventow({ cloud,
 askConfirm })` i są dołączone do `actions`. Oba eksporty: `SowieEventy/silnik/panel.js` (opis w
   `SowieEventy/docs/Documentation.md`). Plakietka `.admin-status[data-status="wlaczony"]` jest zielona. `.admin-status[hidden]` ma `display: none`, bo plakietka ma własne `display`.
+  Od uwagi K23 (2026-12-29) dopóki trwa jeden event, przyciski „Włącz” i „Powtórz od nowa” drugiego są zablokowane
+  (`disabled`), a nad nimi jest „Najpierw wyłącz „…”.” (`[data-event-blokada]`). Gdy mimo to zapis zostanie odrzucony (np. drugi
+  otwarty panel), komunikat to `REASONS["inny-event"]`: „Naraz może trwać tylko jeden event — najpierw wyłącz ten, który
+  trwa.”. Wiersz `[data-event-wiersz]` ma jedną kolumnę (nazwa ze stanem, opis, blokada, przyciski), a jego `.admin-hint` —
+  margines 0 i pełne krycie.
 - Hak `window.SowiBankPanel` (`state()`, `packages`) — podgląd stanu w testach i diagnostyce.
 
 ## `admin.css`

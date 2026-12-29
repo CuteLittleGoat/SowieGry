@@ -165,7 +165,8 @@ Strój Sowy Noir: zdobyty 29 grudnia · sprawa rozwiązana 1 raz
 
 Tekst potwierdzenia: „Gracz zacznie zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?”
 
-Naraz działa **jeden event**. Włączenie drugiego wyłącza pierwszy (panel o tym mówi). Dzięki temu w oknie Dziupli jest
+Naraz działa **jeden event**. Od 2026-12-29 (uwaga K23) drugiego nie da się włączyć, dopóki pierwszy trwa — najpierw
+trzeba go wyłączyć (w pierwszej wersji włączenie drugiego wyłączało pierwszy). Dzięki temu w oknie Dziupli jest
 jeden gość, a w grze jeden rodzaj znajdźki. Zapis pozwala na więcej, więc można to kiedyś zmienić.
 
 Event, który nie jest jeszcze skończony, ma w rejestrze `gotowy: false`. Panel pokazuje wtedy „W przygotowaniu” i nie

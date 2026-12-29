@@ -2666,7 +2666,10 @@ i obserwuje od dawna, więc eventy nie dodają odczytów.
 - Tylko zalogowany admin i tylko z internetem (`adminTransaction` na meta i profilu, zapisuje samo pole `eventy` w meta):
   `wlacz(id)` — ostatnia edycja z meta, a gdy jej brak — z postępu gracza, inaczej 1; `powtorz(id)` — największy numer
   z obu miejsc + 1; `wylacz()` — `aktywny: null`, numery zostają. Wynik `{ ok: true, id, edycja }` albo
-  `{ ok: false, reason: "admin" | "offline" | "unknown" | "blad" }`.
+  `{ ok: false, reason: "admin" | "offline" | "unknown" | "inny-event" | "blad" }`.
+- Naraz trwa **jeden event** (uwaga K23, 2026-12-29): gdy w meta `aktywny` jest innym eventem, `wlacz` i `powtorz`
+  niczego nie zapisują i zwracają `inny-event` (sprawdzenie w tej samej transakcji, więc działa też przy dwóch otwartych
+  panelach). Wcześniej włączenie drugiego po cichu wyłączało pierwszy. Event, który trwa, można włączyć i powtórzyć.
 - Podgląd bez bazy: `?cloud=memory&event=noir&wskazowki=3` (zapamiętany w karcie razem z trybem). Baza w pamięci dostaje
   włączony event, a `podglad()` zwraca `{ id, wskazowki }` (`wskazowki` — jedna cyfra albo `null`). W trybie `firestore`
   i `emulator` oraz w wersji demo podglądu nie ma.

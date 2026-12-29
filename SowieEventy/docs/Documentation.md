@@ -33,7 +33,8 @@ Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta da
 
 ## Edycje i zapis
 
-Jeden event działa naraz. Każde „Powtórz od nowa” to nowa **edycja** z numerem 1, 2, 3… Sterowanie jest w `sowiegry/meta`
+Jeden event działa naraz: dopóki któryś trwa, drugiego nie da się włączyć ani powtórzyć (uwaga K23, 2026-12-29) — blokuje
+to i panel, i zapis w `SowieCloud.eventy` (`inny-event`). Każde „Powtórz od nowa” to nowa **edycja** z numerem 1, 2, 3… Sterowanie jest w `sowiegry/meta`
 (`shared/sowie-cloud.js`, `SowieCloud.eventy` — opis w `docs/Documentation.md`), a postęp w profilu:
 
 ```text
@@ -266,7 +267,9 @@ przycisk jest żółty (`#ffd23f`).
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
-  przygotowaniu”, edycja, postęp gracza (profil z chwili otwarcia panelu), przyciski.
+  przygotowaniu”, edycja, postęp gracza (profil z chwili otwarcia panelu), przyciski. Gdy trwa inny event (K23), przyciski
+  „Włącz” i „Powtórz od nowa” mają `disabled`, a nad nimi jest zdanie `span.admin-hint[data-event-blokada]` „Najpierw
+  wyłącz „<nazwa eventu, który trwa>”.”; bez przycisków (event w przygotowaniu) nie ma też zdania.
 - `akcjeEventow({ cloud, askConfirm })` — `event-wlacz`, `event-wylacz`, `event-powtorz`; każda pyta o potwierdzenie i woła
   `cloud.eventy`. Zdania o wskazówkach i nagrodzie pochodzą z `event.panel`; „Powtórz od nowa” w Noir: „Gracz zacznie
   zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?”
@@ -276,7 +279,7 @@ przycisk jest żółty (`#ffd23f`).
 `tests/unit/eventy.test.mjs`: dane eventu (7 gier, progi, teksty nie zdradzają winnego), pusty i uszkodzony zapis, kilka
 nagród (brakująca się dopisuje, powtórka dopiero przy komplecie), postęp zbioru,
 powtórka od zera z zachowanym strojem, liczniki po cofnięciu, ulga, sterowanie z meta, przyciski admina i numer edycji po
-przywróceniu starszej kopii, sceny (rysunek do każdej wskazówki i podejrzanego, jeden winny), karta panelu, event niegotowy, gra bez eventu, bieg, bieg przerwany powtórką, dwa telefony i podgląd.
+przywróceniu starszej kopii, jeden event naraz (odmowa zapisu bez zmiany meta, zablokowane przyciski), sceny (rysunek do każdej wskazówki i podejrzanego, jeden winny), karta panelu, event niegotowy, gra bez eventu, bieg, bieg przerwany powtórką, dwa telefony i podgląd.
 
 `tests/unit/eventy-alchemik.test.mjs`: dane pięciu esencji, rysunki w każdym napełnieniu, Farma bez zlecenia, liczenie od
 przyjęcia zlecenia, połowa i całość z jednym napisem, komplet, „Zacznij od nowa” w trakcie, Noir na Farmie liczy tylko
@@ -287,7 +290,8 @@ końca), liczniki Farmy (`greens`, `flowers`) i kafelek kociołka.
 i Las na Farmie, kociołek z postępem, próbę i eliksir palcem, strój i „Zagraj teraz”, po „Powtórz” i „Wyłącz” (gra i strój
 zostają); wyjście w trakcie sortowania; napisy o połowie i całości, kociołek znika po wyłączeniu eventu.
 
-`tests/e2e/telefon/eventy.spec.js` (emulator, 5 profili telefonów): bez eventu żadnych plików z `SowieEventy/`; panel włącza
+`tests/e2e/telefon/eventy.spec.js` (emulator, 5 profili telefonów): dwa otwarte panele — drugi event odrzucony mimo otwartego
+pytania, zablokowane przyciski, po wyłączeniu pierwszego można włączyć drugi (K23); bez eventu żadnych plików z `SowieEventy/`; panel włącza
 sprawę, a otwarta Dziupla pokazuje gościa bez odświeżania; zlecenie, 7 lup na kartach gier, `#sledztwo`, zły i właściwy
 podejrzany, finał, „Załóż teraz”; „Powtórz od nowa” (edycja 2 pusta, strój i edycja 1 bez zmian); „Wyłącz”; wskazówka
 w każdej z siedmiu gier (zapis od razu, treść, druga się nie pojawia); całe śledztwo od „Włącz” przez siedem gier
