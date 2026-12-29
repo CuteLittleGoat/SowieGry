@@ -106,11 +106,14 @@ test("kózka daje power-up w HUD, pełny Plusk-o-metr uruchamia rejs na humbaku,
 }) => {
   const errors = watchErrors(page);
   await openGame(page);
+  // Logika stoi do odczytu wskaźnika: na obciążonej maszynie sowa zdążyłaby zebrać listki, zanim test spojrzy na 0%.
+  await page.evaluate(() => window.SowiaUcieczka.hold(true));
   await page.locator("[data-start]").click();
-  await page.waitForTimeout(600);
   const splash = page.locator(".ucieczka-splash");
   await expect(splash).toBeVisible();
   await expect(splash).toHaveAttribute("aria-valuenow", "0");
+  await page.evaluate(() => window.SowiaUcieczka.hold(false));
+  await page.waitForTimeout(600);
 
   await page.evaluate(() => window.SowiaUcieczka.goat("tarcza"));
   await expect(page.locator(".sowie-hud-powerup", { hasText: "Tarcza" })).toBeVisible();
