@@ -2702,7 +2702,12 @@ Zostają:
   „testy na telefonie md”).
 - `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md` (2026-12-28) — plan eventów obejmujących wszystkie gry (folder
   `SowieEventy/`, powtarzanie z panelu admina) i pierwszego z nich: „Kto liże cukierki?” z Sową Noir. Plan
-  wdrażany etapami od 2026-12-28 (stan: `Analizy/STAN_PRAC.md`).
+  wdrożony 2026-12-28.
+- `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md` (2026-12-29) — plan ósmej gry „Sowie Fiolki” (przelewanie kolorów
+  między fiolkami) i eventu „Sowa Alchemik”, w którym ta gra jest nagrodą. Jeszcze niewdrożony (stan:
+  `Analizy/STAN_PRAC.md`).
+- `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt` — cała treść reguł z grą `fiolki`, do wklejenia w konsoli Firebase. Po
+  publikacji tę samą treść dostaje `firestore.rules` i plik można usunąć.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
