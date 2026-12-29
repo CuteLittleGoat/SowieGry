@@ -170,9 +170,9 @@ function owlHead(context, x, hy, s, look, blink) {
 }
 
 /**
- * Koza Klementyna w zielonej chustce (od przodu): (x, y) — środek kopytek. `apron` — kolor fartuszka (null — bez,
+ * Koza Klementyna w zielonej chustce (od przodu): (x, y) — środek raciczek. `apron` — kolor fartuszka (null — bez,
  * np. Koza Bogna ma skórzany fartuch `forgeApron` — `over`, rysowany na tułowiu), `scarf` — kolor chustki na szyi
- * (etap K6), `pose` — poza (render/art/pose.js; `wave` — kózka macha kopytkiem), `ground` — cień na ziemi.
+ * (etap K6), `pose` — poza (render/art/pose.js; `wave` — kózka macha raciczką), `ground` — cień na ziemi.
  */
 export function npcGoat(
   context,

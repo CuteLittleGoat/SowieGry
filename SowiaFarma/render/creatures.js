@@ -213,7 +213,7 @@ export function paintBoar(context, x, y, pose, { size = 0.75, piglet = false, sl
   shadow(context, x, y - 0.01, 0.42 * s, 0.07 * s);
   context.save();
   context.translate(x, y);
-  // Nóżki z kopytkami (śpiący leży — krótkie; truchtający przebiera parami).
+  // Nóżki z raciczkami (śpiący leży — krótkie; truchtający przebiera parami).
   const legs = [
     [-0.27, 1],
     [-0.13, -1],

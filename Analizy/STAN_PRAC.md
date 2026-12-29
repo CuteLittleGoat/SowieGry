@@ -4,7 +4,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadanie (Sowie Ogrody: 10 nowych plansz, rozdziały 23–32) jest skończone; jego
 opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10–K13.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10–K14.
 - Cały plan: `ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 

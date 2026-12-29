@@ -103,7 +103,7 @@ export const CUSTOMERS = Object.freeze([
 export function weatherQuip(weather) {
   return (
     {
-      deszcz: "Deszcz! Moje kopytka lubią kałuże!",
+      deszcz: "Deszcz! Moje raciczki lubią kałuże!",
       burza: "Grzmi! Dziś nikt nie wychodzi na pole — nawet dziki.",
       mgla: "Mgła jak mleko… dziki lubią taką pogodę.",
       wiatr: "Wiatr przywiał na farmę dzikie nasiona!",

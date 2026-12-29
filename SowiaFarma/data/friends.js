@@ -539,7 +539,7 @@ const RESIDENTS = Object.freeze({
     liked: GOAT_LIKED,
     disliked: Object.freeze(["plon:dynia"]),
     hints: Object.freeze([
-      "Coś czerwonego i słodkiego dodaje mi sprężyny w kopytkach!",
+      "Coś czerwonego i słodkiego dodaje mi sprężyny w raciczkach!",
       "Rzodkiewki są tak małe, że da się je jeść w podskokach.",
     ]),
     lines: Object.freeze({

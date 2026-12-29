@@ -987,8 +987,8 @@ scared 0–1, reducedMotion, coo true})`: cień, nóżki z paluszkami (`stalk` +
     rytmie, ok. raz na 4,5 s), znika w miarę fazy; nie przy ograniczonym ruchu, nie przestraszony, nie przy
     `coo: false` (uciekający).
   - `BOAR` (mama `#8a5a3b`, warchlak `#c9935f`, szczecina `#5f3d26`, paski `#f3e3c8`, ryjek `#ff9fb2`, kły `#fffaf2`,
-    kopytka `#4a3020`), `drawBoar(ctx, x, y, {size 0,75, piglet, sleeping, time, reducedMotion})` (warchlak — 0,6
-    rozmiaru): cień, 4 nóżki z kopytkami (w truchcie przebierają parami — `sin(14t)`), kręcony ogonek, tułów (oddycha
+    raciczki `#4a3020`), `drawBoar(ctx, x, y, {size 0,75, piglet, sleeping, time, reducedMotion})` (warchlak — 0,6
+    rozmiaru): cień, 4 nóżki z raciczkami (w truchcie przebierają parami — `sin(14t)`), kręcony ogonek, tułów (oddycha
     we śnie — ±1,5%), jaśniejszy brzuch i (warchlak) trzy kremowe paski przycięte do tułowia, (mama) grzywka szczeciny
     zygzakiem po grzbiecie, połysk, uszko z różowym środkiem, głowa, ryjek z dziurkami, (mama) dwa kły, rumieniec,
     oczko (we śnie zamknięte); nad śpiącą mamą dymek „Zzz” unoszący się co 2 s.
@@ -3925,7 +3925,7 @@ Podpowiedzi (`hints`) i reakcje (`lines`: ulubiony · lubiany · zwykły · niel
 | `flora`       | „Lawenda pachnie jak letni wieczór… mogłabym ją wąchać godzinami.” · „Storczyk w domu to mały cud. Widziałaś kiedyś Sowi storczyk?” · „Wiosną czekam na tulipany i róże, a zimą — na różę oszronioną jak szyba w Kwiaciarni.”        | „Och! Piękniejszego bukietu nie widziałam!” · „Jak ładnie pachnie! Dziękuję.” · „Dziękuję! Znajdę temu miejsce w kwiaciarni.” · „Kamień? Trochę ciężki do wazonu…”                          |
 | `ola`         | „Coś, co świeci w ciemności, byłoby idealną lampką do Gniazdka…” · „Jesienią wrzosy są fioletowe jak mój ulubiony kocyk.” · „Kubek gorącego kakao i ciepły koc — tak wygląda przytulność!”                                           | „Kuzynko! To jest przecudne! Postawię na honorowym miejscu.” · „Jak przytulnie! Dziękuję.” · „Dziękuję! Znajdę na to miejsce w Gniazdku.” · „Czosnek… cały sklep będzie pachniał jak zupa!” |
 | `bogna`       | „Złoto w palenisku świeci jak słońce. Ech, gdybym miała choć kawałek…” · „Kryształ z kozią mordką? Podobno jest taki gdzieś w kopalni!” · „Kowalska zupa pomidorowa rozgrzewa lepiej niż ogień.”                                     | „BRZDĘK! Wspaniałe! Wykuję Ci coś w podzięce!” · „Dobre! Przyda się w kuźni.” · „Dziękuję! Odłożę na kowadło.” · „Sałata? To dla kóz z miasta… ja jestem kowalką!”                          |
-| `sprezynka`   | „Coś czerwonego i słodkiego dodaje mi sprężyny w kopytkach!” · „Rzodkiewki są tak małe, że da się je jeść w podskokach.”                                                                                                             | „Hop-hop! Moje ulubione! Skaczę z radości!” · „Mniam! Dziękuję!” · „Dziękuję! Hop!” · „Dynia? Za ciężka do skakania!”                                                                       |
+| `sprezynka`   | „Coś czerwonego i słodkiego dodaje mi sprężyny w raciczkach!” · „Rzodkiewki są tak małe, że da się je jeść w podskokach.”                                                                                                            | „Hop-hop! Moje ulubione! Skaczę z radości!” · „Mniam! Dziękuję!” · „Dziękuję! Hop!” · „Dynia? Za ciężka do skakania!”                                                                       |
 | `tarcza`      | „Pomarańczowe i chrupiące — na to zawsze mam ochotę!” · „Liść kapusty jest okrągły jak moja tarcza.” · „Marchewka we wszystkich kolorach tęczy? Taką bym schrupała w mig!”                                                           | „Hurra! Moje ulubione! Dziękuję!” · „Mniam! Dzięki, Sówko!” · „Dziękuję! Schowam za tarczą.” · „Pali! Nawet tarcza nie pomoże!”                                                             |
 | `magnes`      | „Czerwone przyciągam! Buraki, żurawiny…” · „Jesienią wszystko jest takie czerwone i pyszne.”                                                                                                                                         | „Czerwone przyciągam! Dziękuję!” · „Mniam! Przyciąga!” · „Dziękuję! Przylgnęło!” · „Czosnek? Odpycha mnie jak magnes!”                                                                      |
 | `turbo`       | „Najlepsze są przekąski, które chrupią w biegu!” · „Zielone kuleczki w strączku — szybkie jak ja!”                                                                                                                                   | „Turbo-pyszne! Zjem w biegu!” · „Mniam! Dzięki!” · „Dziękuję! Biegnę dalej!” · „Ziemniak? Za ciężki na wyścig!”                                                                             |
@@ -10359,7 +10359,7 @@ i kózka-pomocnica. Wcześniej mieszkańcy i Henio byli częścią tła z pamię
 ### 9zzs.1. Pozy (`render/art/pose.js` — nowy plik)
 
 - `STILL = { breath: 0, blink: false, tilt: 0, wave: 0, step: 0, hop: 0 }` — poza spoczynku. `breath` −1…1 (oddech),
-  `blink` (oczka zamknięte), `tilt` −2…2 (przechylenie główki), `wave` 0–2 (uniesione skrzydło, kopytko albo łapka),
+  `blink` (oczka zamknięte), `tilt` −2…2 (przechylenie główki), `wave` 0–2 (uniesione skrzydło, raciczka albo łapka),
   `step` — przesunięcie w bok, `hop` — podskok (kafelki).
 - `ACTS = ["spokoj", "macha", "spokoj", "kiwa", "drepcze", "spokoj", "podskok", "rozglada"]`, każda czynność trwa
   `ACT_TIME = 3,2` s; `STEP_MAX = 0,16`, `HOP_MAX = 0,13` kafelka.
@@ -10382,7 +10382,7 @@ i kózka-pomocnica. Wcześniej mieszkańcy i Henio byli częścią tła z pamię
   `withTilt(…)` — obrót `tilt × 0,085` rad wokół szyi. Przy zerowej pozie `paint()` bez zmiany kontekstu.
 - `owlWing(context, x, y, s, side, pose, fill)` — skrzydło sowy; machające (prawe) obraca się wokół barku
   (x + 0,5 s; y − 0,86 s) o −1,75 (`wave` 1) albo −2,35 rad (`wave` 2). `goatHoof(context, x, y, s, pose)` — uniesione
-  kopytko (biała nóżka 0,16 × 0,46 s z kopytkiem `#b99a78`).
+  raciczka (biała nóżka 0,16 × 0,46 s z raciczką `#b99a78`).
 
 ### 9zzs.2. Rysunki z pozą
 
@@ -10459,7 +10459,7 @@ diagnosis, medicine, thanks, needs, pay, opinion }`; `caseById(id)`. Zapłata 22
 
   | `id`            | Lekarz    | „Bul”                      | Lekarstwo              | Składniki           | Zapłata | Opinia |
   | --------------- | --------- | -------------------------- | ---------------------- | ------------------- | ------- | ------ |
-  | klementyna-cyka | szponobul | Kopytko mi cyka            | Smar do kopytek        | warzywa 2, runo 2   | 240     |        |
+  | klementyna-cyka | szponobul | Raciczka mi cyka           | Smar do raciczek       | warzywa 2, runo 2   | 240     |        |
   | klementyna-be   | dzupolog  | Mówię „be” zamiast „me”    | Syrop Emka             | kwiaty 3            | 220     | tak    |
   | pola-srubki     | oczolog   | Śrubki mi się dwoją        | Kropelki Raz-a-nie-dwa | warzywa 4           | 220     |        |
   | pola-wkretarka  | bulolog   | Skręca mnie w brzuszku     | Zupka rozkręcająca     | warzywa 3, runo 1   | 240     | tak    |
@@ -10469,7 +10469,7 @@ diagnosis, medicine, thanks, needs, pay, opinion }`; `caseById(id)`. Zapłata 22
   | flora-apsik     | bulolog   | Kicham na różowo           | Herbatka Apsikowa      | runo 2, warzywa 2   | 240     |        |
   | ola-ziewa       | bulolog   | Ziewam i nie mogę przestać | Syrop Pobudkowy        | warzywa 2, kwiaty 2 | 240     | tak    |
   | ola-poduszki    | oczolog   | Wszędzie widzę poduszki    | Kropelki Niepoduszki   | kwiaty 1, runo 3    | 240     |        |
-  | bogna-kopyto    | szponobul | Kopyto łupie od młota      | Okład Łup-stop         | warzywa 3, runo 2   | 260     |        |
+  | bogna-kopyto    | szponobul | Raciczka łupie od młota    | Okład Łup-stop         | warzywa 3, runo 2   | 260     |        |
   | bogna-iskierka  | oczolog   | Iskierka wpadła mi do oka  | Kropelki Gaśniczki     | kwiaty 3, runo 1    | 240     |        |
   | henio-czkawka   | bulolog   | Morska czkawka             | Beczułka Hep-stop      | warzywa 4, kwiaty 1 | 260     |        |
   | henio-bulgot    | dzupolog  | Fontanna mi bulgocze       | Pianka Psss            | kwiaty 2, runo 2    | 260     | tak    |

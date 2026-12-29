@@ -12,7 +12,7 @@ import { LINE, TAU, ell, hash, roundRect } from "./kit.js";
 
 /**
  * Poza spoczynku. `breath` −1…1 — oddech, `blink` — zamknięte oczka, `tilt` −2…2 — przechylenie główki, `wave` 0–2 —
- * uniesione skrzydło (kopytko, łapka), `step` — przesunięcie w bok i `hop` — podskok (w kafelkach).
+ * uniesione skrzydło (raciczka, łapka), `step` — przesunięcie w bok i `hop` — podskok (w kafelkach).
  */
 export const STILL = Object.freeze({ breath: 0, blink: false, tilt: 0, wave: 0, step: 0, hop: 0 });
 
@@ -106,7 +106,7 @@ export function withTilt(context, x, y, pose, paint) {
   context.restore();
 }
 
-// Kąt machającej ręki (skrzydła, kopytka, łapki): 1 — w bok, 2 — wysoko.
+// Kąt machającej ręki (skrzydła, raciczki, łapki): 1 — w bok, 2 — wysoko.
 const waveAngle = (pose) => -(pose.wave > 1 ? 2.35 : 1.75);
 
 /**
@@ -125,7 +125,7 @@ export function owlWing(context, x, y, s, side, pose, fill) {
   context.restore();
 }
 
-/** Uniesione kopytko (macha w pozie `wave`): (x, y) — bark. */
+/** Uniesiona raciczka (macha w pozie `wave`): (x, y) — bark. */
 export function goatHoof(context, x, y, s, pose) {
   context.save();
   context.translate(x, y);
