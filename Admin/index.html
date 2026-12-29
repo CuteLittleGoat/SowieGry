@@ -162,11 +162,15 @@
         </div>
 
         <!-- Sowie Eventy (Analiza 15): event obejmujący wszystkie gry — włącz, wyłącz, powtórz od nowa. Listę rysuje
-             SowieEventy/silnik/panel.js. -->
+             SowieEventy/silnik/panel.js. Karta jest zwijana i na początku zwinięta; plakietka w nagłówku mówi, że event trwa. -->
         <section class="admin-card" data-admin-events aria-labelledby="adminEventsTitle">
-          <h2 id="adminEventsTitle">Sowie Eventy</h2>
-          <ul class="admin-list" data-events-list></ul>
-          <p class="admin-hint">Naraz działa jeden event. Postęp gracza jest z chwili otwarcia panelu.</p>
+          <details class="admin-details is-card" data-events-box>
+            <summary id="adminEventsTitle">
+              Sowie Eventy <span class="admin-status" data-status="wlaczony" data-events-on hidden>włączony</span>
+            </summary>
+            <ul class="admin-list" data-events-list></ul>
+            <p class="admin-hint">Naraz działa jeden event. Postęp gracza jest z chwili otwarcia panelu.</p>
+          </details>
         </section>
 
         <!-- Kopia zapasowa (etap W10): plik z wszystkimi danymi SowieGry (ten sam format co skrypt kopii)

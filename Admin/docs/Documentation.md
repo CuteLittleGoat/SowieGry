@@ -140,10 +140,13 @@ few, many)` (1 dokument, 2–4 dokumenty, 5 dokumentów, 12–14 dokumentów), `
     zapisanych, X usuniętych, Y bez zmian. Baza jest zgodna z kopią 1:1. Kopia sprzed przywrócenia: <nazwa>.”
     (gdy sprawdzenie nie wyszło — „Uwaga: baza nie zgadza się z kopią — spróbuj jeszcze raz.”).
 - **Sowie Eventy (2026-12-28, Analiza 15)** — karta `[data-admin-events]` przed kopią zapasową, widoczna także bez portfela.
-  `renderEvents()` wpisuje do `[data-events-list]` wynik `eventyHtml(cloud)` po `cloud.ready` i po każdej zmianie
+  Od 2026-12-29 zwijana: `<details class="admin-details is-card" data-events-box>`, domyślnie zwinięta, nagłówek
+  `summary#adminEventsTitle` „Sowie Eventy” z zieloną plakietką `[data-events-on]` „włączony” (ukryta, gdy żaden event nie
+  trwa), a w środku lista i notka „Naraz działa jeden event. Postęp gracza jest z chwili otwarcia panelu.”. Odświeżenie
+  listy nie zmienia tego, czy karta jest rozwinięta. `renderEvents()` ustawia plakietkę i wpisuje do `[data-events-list]` wynik `eventyHtml(cloud)` po `cloud.ready` i po każdej zmianie
   (`cloud.eventy.onZmiana`). Akcje `event-wlacz`, `event-wylacz`, `event-powtorz` pochodzą z `akcjeEventow({ cloud,
 askConfirm })` i są dołączone do `actions`. Oba eksporty: `SowieEventy/silnik/panel.js` (opis w
-  `SowieEventy/docs/Documentation.md`). Plakietka `.admin-status[data-status="wlaczony"]` jest zielona.
+  `SowieEventy/docs/Documentation.md`). Plakietka `.admin-status[data-status="wlaczony"]` jest zielona. `.admin-status[hidden]` ma `display: none`, bo plakietka ma własne `display`.
 - Hak `window.SowiBankPanel` (`state()`, `packages`) — podgląd stanu w testach i diagnostyce.
 
 ## `admin.css`

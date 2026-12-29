@@ -343,7 +343,7 @@ summary:focus-visible {
   cursor: pointer;
 }
 
-/* Zwijana karta (Ostatnie zakupy gracza): nagłówek jak tytuł karty, bez odstępu nad nim. */
+/* Zwijana karta (Ostatnie zakupy gracza, Sowie Eventy): nagłówek jak tytuł karty, bez odstępu nad nim. */
 .admin-details.is-card {
   margin-top: 0;
 }
@@ -367,6 +367,10 @@ summary:focus-visible {
 }
 
 .admin-status[data-status="zatwierdzone"],
+.admin-status[hidden] {
+  display: none;
+}
+
 .admin-status[data-status="wlaczony"] {
   background: var(--monstera-jasna);
 }

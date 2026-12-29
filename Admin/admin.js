@@ -607,8 +607,12 @@ const actions = {
   ...akcjeEventow({ cloud, askConfirm }),
 };
 
-// Karta „Sowie Eventy” (Analiza 15): stan z sowiegry/meta, odświeżany po każdej zmianie.
-const renderEvents = () => ($("[data-events-list]").innerHTML = eventyHtml(cloud));
+// Karta „Sowie Eventy” (Analiza 15): stan z sowiegry/meta, odświeżany po każdej zmianie. Zwiniętej karty nie otwiera —
+// o włączonym evencie mówi plakietka w nagłówku.
+function renderEvents() {
+  $("[data-events-list]").innerHTML = eventyHtml(cloud);
+  $("[data-events-on]").hidden = !cloud.eventy.stan().aktywny;
+}
 
 // Jedno nasłuchiwanie kliknięć: szybkie kwoty (`data-amount`) i akcje (`data-action`).
 function bindActions() {

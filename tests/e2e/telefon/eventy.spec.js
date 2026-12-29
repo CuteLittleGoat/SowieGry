@@ -15,6 +15,10 @@ async function openPanel(browser, project, options) {
   // dopiero potem stukamy.
   await expect(page.locator("[data-admin-create]")).toBeVisible();
   await expect(page.locator("[data-event-wiersz]")).toHaveCount(1);
+  // Karta eventów jest na początku zwinięta.
+  await expect(page.locator("[data-event-wiersz]")).toBeHidden();
+  await page.locator("[data-events-box] summary").tap();
+  await expect(page.locator("[data-event-wiersz]")).toBeVisible();
   return { page, context };
 }
 
@@ -45,9 +49,15 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   // Panel: „Włącz” — gość siada w oknie otwartej Dziupli bez odświeżania.
   const { page: panel, context } = await openPanel(browser, project, testInfo.project.use);
   await expect(panel.locator("[data-event-status]")).toHaveText("wyłączony");
+  await expect(panel.locator("[data-events-on]")).toBeHidden();
   await akcja(panel, "wlacz", "Tak, włącz");
   await expect(panel.locator("[data-admin-message]")).toHaveText("Włączono „Kto liże cukierki?” (edycja 1).");
   await expect(panel.locator("[data-event-status]")).toHaveText("włączony");
+  // Rozwinięta karta zostaje rozwinięta po zmianie, a po zwinięciu o włączonym evencie mówi plakietka w nagłówku.
+  await panel.locator("[data-events-box] summary").tap();
+  await expect(panel.locator("[data-event-wiersz]")).toBeHidden();
+  await expect(panel.locator("[data-events-on]")).toHaveText("włączony");
+  await panel.locator("[data-events-box] summary").tap();
   await expect(page.locator(".se-karta")).toContainText("Nowa sprawa!");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
@@ -115,6 +125,7 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   // „Wyłącz”: gość i karta znikają, strój zostaje.
   await akcja(panel, "wylacz", "Tak, wyłącz");
   await expect(page.locator(".se-okno, .se-karta, .se-znaczek")).toHaveCount(0);
+  await expect(panel.locator("[data-events-on]")).toBeHidden();
   expect(await page.evaluate(() => window.SowieCloud.profile().shop.wyglad.skorka)).toBe("skorka:noir");
   expect(errors).toEqual([]);
   await context.close();

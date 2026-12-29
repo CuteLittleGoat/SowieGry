@@ -69,8 +69,9 @@ notka i saldo po zmianie.
 
 ## Sowie Eventy
 
-Event to historia, która łączy wszystkie gry. Karta **Sowie Eventy** pokazuje każdy event, jego stan i postęp gracza
-(z chwili otwarcia panelu). Naraz działa jeden event.
+Event to historia, która łączy wszystkie gry. Karta **Sowie Eventy** jest na początku zwinięta — stuknij jej nagłówek, żeby
+ją rozwinąć (i jeszcze raz, żeby zwinąć). Zielona plakietka **włączony** w nagłówku mówi, że jakiś event trwa. W środku
+jest każdy event, jego stan i postęp gracza (z chwili otwarcia panelu). Naraz działa jeden event.
 
 - **Włącz** — gracz zobaczy gościa w oknie Dziupli od razu, nawet gdy ma ją otwartą.
 - **Wyłącz** — event znika, ale znalezione wskazówki zostają zapisane. „Włącz” wraca do tego samego miejsca.
