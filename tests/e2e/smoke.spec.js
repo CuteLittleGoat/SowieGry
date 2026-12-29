@@ -1,4 +1,4 @@
-// Test dymny (e2e): menu główne z rejestru siedmiu gier i każda gra uruchamia się bez błędów i reaguje
+// Test dymny (e2e): menu główne z rejestru ośmiu gier i każda gra uruchamia się bez błędów i reaguje
 // na podstawową akcję.
 const { test, expect, waitForCloud, watchErrors } = require("./fixtures");
 
@@ -86,11 +86,11 @@ async function openGame(page, game) {
   return errors;
 }
 
-test("menu główne jest generowane z rejestru siedmiu gier", async ({ page }) => {
+test("menu główne jest generowane z rejestru ośmiu gier", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/menu.html?seed=menu-audit", { waitUntil: "load" });
   const cards = page.locator(".game-card");
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   const menuText = (await cards.allTextContents()).join(" ");
   for (const game of games) expect(menuText).toContain(game.name);
   await expect(page.getByRole("tab", { name: "Gry" })).toHaveAttribute("aria-selected", "true");

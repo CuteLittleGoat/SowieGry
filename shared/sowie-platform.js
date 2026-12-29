@@ -87,6 +87,18 @@
       // „na samym końcu”). Menu demo pomija gry z `demo: false`.
       demo: false,
     },
+    // Sowi Pupil (Analiza 17): opieka nad zwierzątkiem, które rośnie. Przed Sowimi Fiolkami, żeby numery przystanków nie
+    // zdradzały, że jest jeszcze jedna gra do zdobycia.
+    {
+      id: "pupil",
+      name: "Sowi Pupil",
+      path: "SowiPupil/",
+      kind: "idle",
+      saveVersion: 1,
+      rebuilt: true,
+      // Bez wersji demo — decyzja właściciela z 2026-12-29.
+      demo: false,
+    },
     // Sowie Fiolki (Analiza 16): przelewanie kolorowych eliksirów — nagroda za event Sowa Alchemik (SowieEventy/).
     {
       id: "fiolki",

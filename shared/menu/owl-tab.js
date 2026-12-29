@@ -25,6 +25,13 @@ const VOLUME_KEYS = { master: "volumeMaster", music: "volumeMusic", sfx: "volume
 // Wyłączenie suwaka do zera wyłącza też muzykę / efekty w obecnych grach (settings.music / settings.sfx).
 const VOLUME_SWITCH = { music: "music", sfx: "sfx" };
 const IDLE_SUMMARY = {
+  // Sowi Pupil: podsumowanie stanu gry (SowiPupil/state.js → summaryOf).
+  pupil: [
+    ["pets", "Domownicy"],
+    ["stageName", "Najstarszy domownik"],
+    ["tricks", "Wyuczone sztuczki"],
+    ["stickers", "Naklejki „Dzielny pacjent”"],
+  ],
   // Sowie Fiolki: podsumowanie stanu gry (SowieFiolki/state.js → summaryOf).
   fiolki: [
     ["solved", "Ułożone plansze"],
@@ -114,8 +121,17 @@ export function cosmeticHint(key, missions = {}, defaults = {}) {
 export const speciesSwatch = (colors) => owlSwatch(colors, "menu-shop-swatch");
 
 // Gry z samouczkiem (identyfikatory w bazie): Sowia Ucieczka, Sowie Tory (sowa3), Sowa w Chmurach (jumper), nowe Ogrody,
-// Łącz i Hoduj (szklarnia) i Sowie Trójki (karty „Nowość”).
-export const TUTORIAL_GAMES = Object.freeze(["runner", "sowa3", "jumper", "ogrody", "szklarnia", "trojki", "fiolki"]);
+// Łącz i Hoduj (szklarnia), Sowie Trójki (karty „Nowość”), Sowi Pupil i Sowie Fiolki.
+export const TUTORIAL_GAMES = Object.freeze([
+  "runner",
+  "sowa3",
+  "jumper",
+  "ogrody",
+  "szklarnia",
+  "trojki",
+  "pupil",
+  "fiolki",
+]);
 
 // Tworzy zakładkę „Sowa” w `root`. `academy`, `audio` i `atlas` to funkcje (obiekty mogą powstać później). `onCosmetic`
 // — zmiana dodatku sowy, `onShop` — wynik zakupu albo wyboru gatunku. Zwraca render, drawProfileOwl, updateAudio,
@@ -552,10 +568,10 @@ export function createOwlTab({
         profile(),
       ),
     );
-    const last = games.includes("fiolki") ? ", Sowich Trójek i Sowich Fiolek" : " i Sowich Trójek";
+    const last = games.includes("fiolki") ? ", Sowiego Pupila i Sowich Fiolek" : " i Sowiego Pupila";
     openModal({
       title: "Powtórzyć samouczki?",
-      content: `Przy następnym wejściu do Sowiej Ucieczki, Sowich Torów, Sowy w Chmurach, nowych Sowich Ogrodów, Łącz i Hoduj${last} samouczek pokaże się jeszcze raz. Postęp i rekordy zostają.`,
+      content: `Przy następnym wejściu do Sowiej Ucieczki, Sowich Torów, Sowy w Chmurach, nowych Sowich Ogrodów, Łącz i Hoduj, Sowich Trójek${last} samouczek pokaże się jeszcze raz. Postęp i rekordy zostają.`,
       actions: [
         { label: "Anuluj", onClick: (close) => close() },
         {

@@ -50,7 +50,7 @@ test("Sowia Dziupla — ekran startowy: tablica z grami, roślinki na półce w 
 
   const { page: dziupla, errors } = await openDziupla(page.context(), project);
   await page.close();
-  await expect(dziupla.locator("[data-dz-cards] .game-card")).toHaveCount(7);
+  await expect(dziupla.locator("[data-dz-cards] .game-card")).toHaveCount(8);
   await expect(dziupla.locator('[data-dz-cards] [data-play="farma"]')).toHaveAttribute("href", "SowiaFarma/");
   const first = dziupla.locator("[data-dz-cards] .game-card").first();
   await expect(first.locator("[data-play]")).toHaveAttribute("href", "SowiaUcieczka/");

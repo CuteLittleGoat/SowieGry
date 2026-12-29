@@ -18,23 +18,24 @@ const gameIndexes = [
   "LaczIHoduj/index.html",
 ];
 
-test("katalog instrukcji (shared/meta/guides-data.js) obejmuje osiem gier i „Poznaj Sowi Świat”", async () => {
+test("katalog instrukcji (shared/meta/guides-data.js) obejmuje dziewięć gier i „Poznaj Sowi Świat”", async () => {
   const { GUIDES } = await import("../../shared/meta/guides-data.js");
   // Klucze = identyfikatory gier: `sowa3` to Sowie Tory (E5f), `jumper` — Sowa w Chmurach (E6f), `ogrody` — nowa
   // odsłona Sowich Ogrodów (E7e), `szklarnia` — Łącz i Hoduj (E8e), `trojki` — Sowie Trójki (M5), `farma` — Sowia
-  // Farma (F9), `fiolki` — Sowie Fiolki (nagroda za event Sowa Alchemik).
+  // Farma (F9), `fiolki` — Sowie Fiolki (nagroda za event Sowa Alchemik), `pupil` — Sowi Pupil.
   assert.deepEqual(Object.keys(GUIDES).sort(), [
     "farma",
     "fiolki",
     "jumper",
     "ogrody",
+    "pupil",
     "runner",
     "sowa3",
     "swiat",
     "szklarnia",
     "trojki",
   ]);
-  for (const id of ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]) {
+  for (const id of ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki", "pupil"]) {
     assert.ok(GUIDES[id].summary && GUIDES[id].cards.length >= 4, id);
   }
 });

@@ -427,6 +427,70 @@ export const GUIDES = Object.freeze({
       },
     ],
   },
+  // Sowi Pupil (SowiPupil/, Analiza 17). Obrazki z rysunków gry: scripts/make-pupil-svg.mjs.
+  pupil: {
+    id: "pupil",
+    title: "Sowi Pupil",
+    summary:
+      "Przygarnij zwierzątko i patrz, jak rośnie. Tu nie da się przegrać: gdy długo Cię nie ma, Pupil jedzie do Babci Uszatki i wraca zadowolony.",
+    cards: [
+      {
+        id: "cel",
+        title: "Cel gry",
+        text: "Przed drzwiami czekają trzy koszyki: Kózka, Sówka i Humbaczek. Wybierz, kto zamieszka u Ciebie, jaki ma kolor i imię, a potem opiekuj się nim, aż dorośnie.",
+        sprite: "pupil-koza",
+        gesture: "tap",
+        tip: "Pozostali też kiedyś przyjdą. Nowy koszyk staje przed domem, gdy Twój Pupil podrośnie.",
+      },
+      {
+        id: "potrzeby",
+        title: "Cztery ikonki u góry",
+        text: "Brzuszek, Humor, Czystość i Energia mówią, jak się ma Twój Pupil. Zadbaj raz dziennie o trzy pierwsze, a dzień będzie zadbany: dostaniesz Guziki, a Pupil szybciej urośnie.",
+        sprite: "pupil-sowa",
+        tip: "Drobna dolegliwość? Otwórz Apteczkę i zrób po kolei to, co jest na recepcie. Od czekania nic się nie pogarsza.",
+      },
+      {
+        id: "karmienie",
+        title: "Karmienie",
+        text: "Dotknij „Nakarm” i wybierz coś do miseczki. Zwykła karma jest zawsze za darmo, smakołyki kosztują kilka Guzików. Każde zwierzątko ma ulubiony smak — trzeba go odkryć.",
+        gesture: "tap",
+        sprite: "pupil-karma",
+      },
+      {
+        id: "czulosc",
+        title: "Głaskanie, mycie i sen",
+        text: "Głaszcz palcem prosto po zwierzątku — jedno miejsce lubi najbardziej. Kózkę czeszesz szczotką, Sówkę suszysz po kąpieli, a Humbaczka szorujesz gąbką z pianką. „Lampka” gasi światło: we śnie Energia wraca najszybciej.",
+        gesture: "drag",
+        sprite: "pupil-humbak",
+        tip: "W nocnym pokoiku przesuń palcem po gwiazdkach. Zagrają kołysankę.",
+      },
+      {
+        id: "zabawy",
+        title: "Zabawy i Guziki",
+        text: "Każdy gatunek ma trzy własne zabawy, a następne otwierają się, gdy rośnie. Guziki dostajesz za każdą, także gdy coś się nie uda. Zmęczony Pupil zbiera po połowie, więc czasem lepiej dać mu pospać.",
+        sprite: "pupil-sowa",
+      },
+      {
+        id: "dorastanie",
+        title: "Dorastanie",
+        text: "Maluszek, Brzdąc, Podlotek, Dorosły. Gdy przyjdzie Wielki dzień, zobaczysz przemianę. Charakter dorosłego zależy od tego, co najczęściej razem robicie. Nikt się tu nie starzeje i nie znika.",
+        sprite: "pupil-dorastanie",
+      },
+      {
+        id: "kramik",
+        title: "Kramik",
+        text: "Za Guziki kupisz zabawki, ubranka, rzeczy do pokoiku i smakołyki. Ubranka i meble najpierw przymierzysz za darmo.",
+        sprite: "pupil-kramik",
+        gesture: "tap",
+      },
+      {
+        id: "przerwa",
+        title: "Gdy Cię nie ma",
+        text: "Do 72 godzin Pupil czeka w domu, trochę głodny i stęskniony. Później jedzie do Babci Uszatki: wraca najedzony i czysty, a czasem przywozi pocztówkę do Albumu. Nic nie przepada.",
+        sprite: "pupil-koza",
+      },
+    ],
+  },
   // Sowie Fiolki (SowieFiolki/, Analiza 16) — nagroda za event Sowa Alchemik; w zakładce „Jak grać” dopiero po zdobyciu.
   fiolki: {
     id: "fiolki",
@@ -620,6 +684,7 @@ export const GUIDE_ORDER = Object.freeze([
   "szklarnia",
   "trojki",
   "farma",
+  "pupil",
   "fiolki",
 ]);
 

@@ -65,6 +65,7 @@ test("manifest dźwięków: ok. 25 efektów, muzyka menu i humbaka, pliki MP3, r
     "humbak",
     "menu",
     "ogrod",
+    "pupil",
     "szklarnia",
     "tory-amic",
     "tory-biedronka",

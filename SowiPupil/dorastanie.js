@@ -45,5 +45,6 @@ export const isCaredFor = (pet) => NEED_IDS.every((id) => pet.potrzeby[id] >= CA
  */
 export function markCaredDay(pet, today) {
   if (pet.zadbany === today || !isCaredFor(pet)) return { pet, first: false };
-  return { pet: { ...pet, zadbany: today, dni: pet.dni + CARED_DAY_BONUS }, first: true };
+  const liczniki = { ...pet.liczniki, zadbane: (pet.liczniki?.zadbane || 0) + 1 };
+  return { pet: { ...pet, zadbany: today, dni: pet.dni + CARED_DAY_BONUS, liczniki }, first: true };
 }

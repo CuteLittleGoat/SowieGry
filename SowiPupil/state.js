@@ -108,7 +108,8 @@ export function createPet({ gatunek, umaszczenie, imie }, now, random = Math.ran
     dolegliwosc: null,
     odDolegliwosci: 0,
     chorowalo: 0,
-    liczniki: { glaskanie: 0, zabawa: 0, smaki: 0, elegancja: 0 },
+    // `zadbane` — zadbane dni (zadanie dnia); pozostałe decydują o charakterze dorosłego.
+    liczniki: { glaskanie: 0, zabawa: 0, smaki: 0, elegancja: 0, zadbane: 0 },
     // Kiedy pojechało na wakacje do Babci, bo w pokoiku jest inne zwierzątko (0 — mieszka w pokoiku).
     odstawiony: 0,
   };
@@ -383,7 +384,10 @@ export function mergeStates(first, second) {
   return merged;
 }
 
-/** Podsumowanie do profilu (karta gry i „Rekordy”). `stage` — 0 bez zwierzątka, 1–4 jak STAGES. */
+/**
+ * Podsumowanie do profilu (karta gry i „Rekordy”) i Akademii. `stage` — 0 bez zwierzątka, 1–4 jak STAGES; `tastes` —
+ * ile gatunków zna już wszystkie swoje smaki; `plays` i `cared` — zabawy i zadbane dni wszystkich domowników.
+ */
 export function summaryOf(state) {
   const pets = Object.values(state.zwierzaki);
   const stage = pets.reduce((best, pet) => Math.max(best, pet.etap + 1), 0);
@@ -391,6 +395,8 @@ export function summaryOf(state) {
     (sum, pet) => sum + Object.values(pet.sztuczki).filter(({ proby }) => proby >= TRICK_TRIES).length,
     0,
   );
+  const counted = (key) => pets.reduce((sum, pet) => sum + count(pet.liczniki[key]), 0);
+  const tasted = (id) => new Set(pets.filter((pet) => pet.gatunek === id).flatMap((pet) => pet.odkryte)).size;
   return {
     pets: pets.length,
     species: SPECIES_IDS.filter((id) => pets.some((pet) => pet.gatunek === id)).length,
@@ -398,5 +404,8 @@ export function summaryOf(state) {
     stageName: STAGES[stage - 1]?.nazwa || "—",
     tricks,
     stickers: state.album.naklejki.length,
+    tastes: SPECIES_IDS.filter((id) => tasted(id) >= SPECIES[id].karma.length).length,
+    plays: counted("zabawa"),
+    cared: counted("zadbane"),
   };
 }

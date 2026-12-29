@@ -118,8 +118,8 @@ test("R7 Sowia Akademia: „Zielnik” 30 / 60 / 90 gatunków (farmaSpecies), ry
   );
   // Od KU5 (etap 4) — 30: Kucharka i Szefowa kuchni; od Z4 — 32: Zagroda w komplecie i Sto jajek.
   // Od PR7 — 34: Pralnia pod Bąbelkiem i Bąbelkowa mistrzyni; od L6 — 37: Leśna zbieraczka, Cisza w Lesie, Album ciem;
-  // 4 ostatnie są do Sowich Fiolek.
-  assert.equal(ACHIEVEMENTS.length, 41);
+  // 4 są do Sowich Fiolek, 6 — do Sowiego Pupila.
+  assert.equal(ACHIEVEMENTS.length, 47);
   for (const entry of herbarium) {
     assert.equal(entry.icon, ACHIEVEMENT_ICONS[entry.id]);
     assert.ok(ACHIEVEMENT_ICON_IDS.includes(entry.id));

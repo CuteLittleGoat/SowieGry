@@ -628,7 +628,17 @@ test("Guziki nigdy nie schodzą poniżej zera, naklejki i podsumowanie", () => {
   assert.equal(spend(state, 5).state, state);
   assert.equal(spend(state, 4).state.guziki, 0);
   const sticker = addSticker(addSticker(state, "koza", "raciczka"), "koza", "raciczka");
-  assert.deepEqual(summaryOf(sticker), { pets: 1, species: 1, stage: 2, stageName: "Brzdąc", tricks: 1, stickers: 1 });
+  assert.deepEqual(summaryOf(sticker), {
+    pets: 1,
+    species: 1,
+    stage: 2,
+    stageName: "Brzdąc",
+    tricks: 1,
+    stickers: 1,
+    tastes: 0,
+    plays: 0,
+    cared: 0,
+  });
   assert.deepEqual(summaryOf(defaultState()), {
     pets: 0,
     species: 0,
@@ -636,5 +646,8 @@ test("Guziki nigdy nie schodzą poniżej zera, naklejki i podsumowanie", () => {
     stageName: "—",
     tricks: 0,
     stickers: 0,
+    tastes: 0,
+    plays: 0,
+    cared: 0,
   });
 });

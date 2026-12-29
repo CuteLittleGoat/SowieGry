@@ -61,10 +61,10 @@ test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcja
   await expect(page.locator('.menu-guide[data-guide="farma"]')).toHaveCount(1);
   await expect(page.locator('.menu-guide[data-guide="fiolki"]')).toHaveCount(0);
   await page.locator('[data-tab="sowa"]').tap();
-  await expect(page.locator("[data-achievements-count]")).toHaveText("0 / 37");
+  await expect(page.locator("[data-achievements-count]")).toHaveText("0 / 43");
   await expect(page.locator('[data-records="farma"]')).toBeVisible();
   await expect(page.locator('[data-records="fiolki"]')).toHaveCount(0);
-  await expect(page.locator(".game-card")).toHaveCount(7);
+  await expect(page.locator(".game-card")).toHaveCount(8);
 
   await seedDoc(project, "sowiegry/profil", {
     schemaVersion: 1,
@@ -75,7 +75,7 @@ test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcja
   await waitForCloud(page);
   const card = page.locator('[data-dz-cards] .game-card[data-game="fiolki"]');
   // Nagroda dopisana w bazie z zewnątrz: strona startuje z pamięci telefonu, a potem odświeża profil z serwera.
-  await expect(card).toContainText("8. Pracownia", { timeout: 15_000 });
+  await expect(card).toContainText("9. Pracownia", { timeout: 15_000 });
   await expect(page.locator("[data-dz-cards] .game-card").last()).toHaveAttribute("data-game", "fiolki");
   await expect(card).toContainText("Jeszcze bez rekordu");
   await card.locator('[data-play="fiolki"]').tap();
@@ -99,7 +99,7 @@ test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcja
 
   await page.goto(cloudUrl("/menu.html", project, "#sowa"), { waitUntil: "load" });
   await waitForCloud(page);
-  await expect(page.locator("[data-achievements-count]")).toHaveText("1 / 41");
+  await expect(page.locator("[data-achievements-count]")).toHaveText("1 / 47");
   await page.locator('[data-records="fiolki"]').tap();
   await expect(page.locator(".menu-stats")).toContainText("Najwyższy ułożony poziomKropelka");
   await page.getByRole("button", { name: "Zamknij" }).last().tap();

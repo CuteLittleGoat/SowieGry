@@ -45,6 +45,12 @@ export const MENU_GAMES = Object.freeze({
     description: "Siej, podlewaj i zbieraj plony, przepędzaj gołębie i sprzedawaj zbiory w Sowiogrodzie.",
     biome: [COLORS.nieboGora, COLORS.zloto],
   },
+  // Sowi Pupil (Analiza 17): kózka, sówka albo humbaczek pod opieką gracza.
+  pupil: {
+    station: "Pokoik",
+    description: "Przygarnij kózkę, sówkę albo humbaczka: karm, głaszcz, baw się i patrz, jak rośnie.",
+    biome: ["#ffe3d3", "#fff4c7"],
+  },
   // Sowie Fiolki (Analiza 16): nagroda za event Sowa Alchemik — karta pojawia się dopiero po jej zdobyciu.
   fiolki: {
     station: "Pracownia",
@@ -68,6 +74,10 @@ function countText(value, forms) {
   return `${formatNumber(n)} ${form}`;
 }
 
+// Sowi Pupil: jedno zwierzątko — jego etap („Twój Pupil: Podlotek”), więcej — ile ich jest.
+const petsText = ({ pets, stageName }) =>
+  pets > 1 ? countText(pets, ["zwierzątko", "zwierzątka", "zwierzątek"]) : `Twój Pupil: ${stageName}`;
+
 // Rekord osobisty na karcie (z profil.records — bez dodatkowego odczytu z bazy); null = jeszcze bez gry. Sam tekst, bez
 // emoji (zadanie 6.12, 2026-12-21: dawniej „⭐ 30” i „🪙 12 500”) — gwiazdki i Dziupaki słowami.
 export function recordText(gameId, records = {}) {
@@ -87,6 +97,7 @@ export function recordText(gameId, records = {}) {
     return entry.day
       ? `Dzień ${formatNumber(entry.day)} · ${countText(entry.money, ["Dziupak", "Dziupaki", "Dziupaków"])}`
       : null;
+  if (gameId === "pupil") return entry.pets ? petsText(entry) : null;
   if (gameId === "fiolki") return entry.solved ? `Ułożone plansze: ${formatNumber(entry.solved)}` : null;
   return null;
 }
@@ -577,6 +588,38 @@ SCENES.fiolki = function fiolki(context, atlas, time, w, state) {
   const cheering = cycle > 2.3;
   state.owl.set(cheering ? "radosc" : "stoi");
   drawOwl(context, atlas, 0.95, 2.05 - (cheering ? hop(cycle - 2.3, 0.6, 0.14) : 0), {
+    state: state.owl.state(),
+    size: 1.0,
+    cosmetic: state.cosmetic,
+  });
+};
+
+// Pokoik: trzy koszyki z Maluszkami (Kózka, Sówka, Humbaczek) — co 1,2 s podskakuje następny i lecą nad nim serduszka;
+// Sówka się cieszy.
+SCENES.pupil = function pupil(context, atlas, time, w, state) {
+  ground(context, w, 1.86, COLORS.rogi);
+  const first = w < 4.2 ? 1.72 : 2.2;
+  const step = Math.min(1.16, (w - first - 0.55) / 2);
+  const cheering = Math.floor(time / 1.2) % 3;
+  ["pupil-koza", "pupil-sowa", "pupil-humbak"].forEach((sprite, index) => {
+    const x = first + step * index;
+    const lift = index === cheering ? hop(time, 1.2, 0.14) : 0;
+    atlas.draw(context, sprite, x, 2.12 - lift, { width: 1.28 });
+    if (index !== cheering) return;
+    const t = (time % 1.2) / 1.2;
+    context.save();
+    context.globalAlpha *= 1 - t;
+    context.fillStyle = COLORS.policzki;
+    context.translate(x + 0.34, 1.12 - t * 0.5);
+    context.beginPath();
+    context.moveTo(0, 0.13);
+    context.bezierCurveTo(-0.24, -0.04, -0.12, -0.2, 0, -0.08);
+    context.bezierCurveTo(0.12, -0.2, 0.24, -0.04, 0, 0.13);
+    context.fill();
+    context.restore();
+  });
+  state.owl.set("radosc");
+  drawOwl(context, atlas, w < 4.2 ? 0.66 : 0.95, 2.05, {
     state: state.owl.state(),
     size: 1.0,
     cosmetic: state.cosmetic,

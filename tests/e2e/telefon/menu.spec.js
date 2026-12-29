@@ -8,7 +8,7 @@ const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 async function openMenu(page, query = "seed=menu-telefon&testNow=1783656000000") {
   await page.goto(`/menu.html?${query}`, { waitUntil: "load" });
   await waitForCloud(page);
-  await expect(page.locator(".game-card")).toHaveCount(7);
+  await expect(page.locator(".game-card")).toHaveCount(8);
 }
 
 // Gest w przeglądarce zdjęć: zdarzenia wskaźnika (jak palec) na scenie zdjęcia.
@@ -31,7 +31,7 @@ async function gesture(page, points) {
   }, points);
 }
 
-test("zakładka „Gry”: siedem kart z rejestru, „Graj” otwiera grę", async ({ page }) => {
+test("zakładka „Gry”: osiem kart z rejestru, „Graj” otwiera grę", async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page);
   await expect(page.getByRole("tab", { name: "Gry" })).toHaveAttribute("aria-selected", "true");
@@ -44,10 +44,11 @@ test("zakładka „Gry”: siedem kart z rejestru, „Graj” otwiera grę", asy
     "Łącz i Hoduj",
     "Sowie Trójki",
     "Sowia Farma",
+    "Sowi Pupil",
   ]) {
     await expect(cards.filter({ hasText: name })).toHaveCount(1);
   }
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   // Sowia Farma (od F9): karta „farma” prowadzi do gry i ma znaczek „Nowe!”.
   await expect(page.locator('[data-play="farma"]')).toHaveAttribute("href", "SowiaFarma/");
   await expect(page.locator('[data-game="farma"] .game-card-new')).toHaveText("Nowe!");
@@ -158,7 +159,7 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
 
   await page.getByRole("tab", { name: "Jak grać" }).click();
   const panel = page.locator("#jak-grac");
-  await expect(panel.locator(".menu-guide")).toHaveCount(8);
+  await expect(panel.locator(".menu-guide")).toHaveCount(9);
   await expect(panel.locator(".menu-guide").first()).toContainText("Poznaj Sowi Świat");
   // Karty sterowania mają animowaną demonstrację gestu: po jednej w obecnych grach i po trzy w Sowiej Ucieczce
   // (skok — stuknięcie, szybowanie — przytrzymanie, ślizg — przesunięcie w dół) i Sowich Torach (zmiana toru,
@@ -170,7 +171,8 @@ test("instrukcje: „Jak grać?” na karcie i zakładka z kartami wszystkich gi
   // (karta „Kuchnia i Koszyk na drogę” — stuknięcie kuchenki), od Z4 — dziesięć (karta „Zagroda” — stuknięcie roślinki),
   // od PR7 — jedenaście (karta „Pralnia pod Bąbelkiem” — stuknięcie lady), od L6 — dwanaście (karta „Las za farmą”
   // — stuknięcie chochlika), od 2026-12-23 — trzynaście (karta „Przychodnia „Anty-Bul”” — stuknięcie lekarza).
-  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(26);
+  // Sowi Pupil — cztery (wybór koszyka, karmienie, głaskanie, Kramik).
+  await expect(panel.locator(".sowie-gesture-demo")).toHaveCount(30);
   await expect(panel.locator("#jak-grac-farma .sowie-gesture-demo")).toHaveCount(13);
   await expect(panel.locator("#jak-grac-farma")).toContainText("Kopalnia i wyprawy");
   await expect(panel.locator("#jak-grac-farma")).toContainText("Przyjaciele i prezenty");
@@ -317,7 +319,7 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await openMenu(page);
   await page.getByRole("tab", { name: "Sowa" }).click();
   const card = page.locator('[data-owl-card="osiagniecia"]');
-  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 37");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("0 / 43");
   // Od P6 Sowiej Farmy nowe osiągnięcia mają rysowaną ikonkę (SVG), nie emoji (od P8 także „Rozłożyste drzewko”, od
   // KU5 — „Kucharka” i „Szefowa kuchni”, od L6 — trzy osiągnięcia Lasu za farmą).
   for (const id of [
@@ -345,7 +347,7 @@ test("zakładka „Sowa”: osiągnięcia Sowiej Akademii z postępem i nagrodą
   await expect(card.locator('[data-achievement="zbieraczka"]')).toContainText("0 / 1000");
 
   await page.evaluate(() => window.SowieAcademy.record("runner", "leaves", 1000, "add"));
-  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 37");
+  await expect(card.locator("[data-achievements-count]")).toHaveText("1 / 43");
   const collector = card.locator("li").first();
   await expect(collector).toHaveAttribute("data-achievement", "zbieraczka");
   await expect(collector).toHaveClass(/is-done/);

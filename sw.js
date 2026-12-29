@@ -8,10 +8,11 @@
 // SowiaFarma/render/art/frost.js; od v25 — 2026-12-21, zadanie 6.12 — rysowane ikonki Sowiego Świata zamiast emoji
 // shared/ui/world-icons.js; od v26 — 2026-12-28 — Sowie Eventy SowieEventy/; od v27 — 2026-12-29 — obrazki instrukcji
 // Sowich Fiolek assets/svg/fiolki/; od v28 — 2026-12-29 — event Sowa Alchemik SowieEventy/alchemik/ i to, czego używa
-// jego finał z gry Sowie Fiolki), a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu
+// jego finał z gry Sowie Fiolki; od v29 — 2026-12-29 — karta i obrazki instrukcji Sowiego Pupila assets/svg/pupil/),
+// a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu
 // do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v28";
+const VERSION = "sowiegry-v29";
 const SHELL = [
   "./",
   "index.html",
@@ -134,6 +135,12 @@ const SHELL = [
   "assets/svg/fiolki/gotowa.svg",
   "assets/svg/fiolki/mieszanka.svg",
   "assets/svg/fiolki/przelewanie.svg",
+  "assets/svg/pupil/dorastanie.svg",
+  "assets/svg/pupil/humbak.svg",
+  "assets/svg/pupil/karma.svg",
+  "assets/svg/pupil/koza.svg",
+  "assets/svg/pupil/kramik.svg",
+  "assets/svg/pupil/sowa.svg",
   "assets/svg/garderoba/babelek.svg",
   "assets/svg/garderoba/babelki.svg",
   "assets/svg/garderoba/czapka.svg",

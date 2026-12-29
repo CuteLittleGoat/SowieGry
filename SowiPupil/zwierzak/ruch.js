@@ -79,6 +79,14 @@ function limbs(species, { arms = 0, ears = 0, tail = 0, armsPhase = [0, 0] }) {
   return pose;
 }
 
+// Leżąca Kózka na każdym etapie: o ile opada tułów i jak krótkie są podwinięte nogi (Maluszek leży zawsze).
+const LYING = [
+  [0, 1],
+  [26, 0.41],
+  [44, 0.31],
+  [30, 0.42],
+];
+
 const COMMON = {
   // Stoi i oddycha. Podlotek przestępuje z nogi na nogę, młodsze się kiwają.
   stoi(t, m, s, stage) {
@@ -108,12 +116,20 @@ const COMMON = {
   // Sen: głowa niżej, wolny oddech. Podlotek czasem kopie przez sen.
   spi(t, m, s, stage) {
     const kick = stage === 2 && wave(t, 7) > 0.96 ? 10 : 0;
-    return {
-      cialo: breathe(t, m, 4.6, 0.028),
+    const body = breathe(t, m, 4.6, 0.028);
+    const pose = {
+      cialo: body,
       glowa: [0, 6 + wave(t, 4.6 / m.speed) * 1.6, 7 + (stage === 1 ? wave(t, 6.5) * 3 : 0), 1, 1],
       ...limbs(s, { arms: kick, ears: -16, tail: 0 }),
       mina: face("zamkniete", "usmiech"),
     };
+    // Kózka na nogach kładzie się: tułów opada, a nogi podwijają się pod niego.
+    const [down, fold] = s === "koza" ? LYING[stage] : [0, 1];
+    if (down) {
+      body[1] = down;
+      for (const id of ["nogaL", "nogaP", "nogaTL", "nogaTP"]) pose[id] = [0, 0, (pose[id]?.[2] || 0) * 0.4, 1, fold];
+    }
+    return pose;
   },
   // Kichnięcie: wdech, „a-psik!”, zdziwienie. Dorosły kicha dyskretnie.
   kicha(t, m, s, stage) {

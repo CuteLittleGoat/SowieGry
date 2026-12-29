@@ -21,6 +21,8 @@ const newGamePages = [
   "SowieTrojki/index.html",
   // Sowie Fiolki (Analiza 16) — nagroda za event Sowa Alchemik.
   "SowieFiolki/index.html",
+  // Sowi Pupil (Analiza 17).
+  "SowiPupil/index.html",
   // Sowia Farma (Analiza 8, od F9 w rejestrze).
   "SowiaFarma/index.html",
 ];
@@ -28,10 +30,10 @@ const newGamePages = [
 const previewPages = ["SowieOgrody/index.html"];
 const gamePages = [...newGamePages, ...previewPages];
 
-test("centralny rejestr zawiera siedem gier i Sowie Fiolki — grę do zdobycia w evencie", async () => {
+test("centralny rejestr zawiera siedem gier, Sowiego Pupila i Sowie Fiolki — grę do zdobycia w evencie", async () => {
   const platform = await read("shared/sowie-platform.js");
   const ids = [...platform.matchAll(/^\s*(?:\{ )?id: "([a-z0-9]+)",$/gm)].map((match) => match[1]);
-  assert.deepEqual(ids, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]);
+  assert.deepEqual(ids, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "pupil", "fiolki"]);
   // Fiolki zdobywa się w evencie Sowa Alchemik i nie ma ich w wersji demo.
   assert.equal(platform.match(/^\s+nagroda: "/gm).length, 1);
   assert.match(platform, /nagroda: "gra:fiolki",\n(?:\s*\/\/.*\n)*\s+demo: false,/);
@@ -42,7 +44,7 @@ test("centralny rejestr zawiera siedem gier i Sowie Fiolki — grę do zdobycia 
 test("strona każdej gry z rejestru ma <body data-sowie-game> z identyfikatorem gry", async () => {
   const platform = await read("shared/sowie-platform.js");
   const games = [...platform.matchAll(/id: "([a-z0-9]+)",\s+name: "[^"]+",\s+path: "([^"]+)"/g)];
-  assert.equal(games.length, 8);
+  assert.equal(games.length, 9);
   for (const [, id, path] of games) {
     assert.match(await read(`${path}index.html`), new RegExp(`<body data-sowie-game="${id}">`), `${path}index.html`);
   }
@@ -129,6 +131,7 @@ async function projectScripts() {
     "SowieOgrody",
     "SowieTrojki",
     "SowieFiolki",
+    "SowiPupil",
     "SowiPupil",
     "SowiaFarma",
     "SowieEventy",

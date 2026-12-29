@@ -305,7 +305,7 @@ export function draw(stage, colors, only = {}) {
     kotwice: {
       glowa: [120, TOPS[stage] + 2, width * 0.8],
       oczy: [120, y, spread * 2],
-      szyja: [120, y + dy + 30, width * 0.8],
+      szyja: [120, y + dy + [40, 36, 32, 32][stage], width * 0.8],
       plecy: [120, y + dy + 16, width],
     },
     miejsca: {

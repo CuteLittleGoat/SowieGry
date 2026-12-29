@@ -523,6 +523,64 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     ${ammoniteRibs()}
     ${gloss(11.4, 12.6, 1.8, 0.8, -35)}
     ${star(26.6, 6, 3.2)}`),
+  // Nowy domownik (Sowi Pupil): wiklinowy koszyk, znad którego zagląda Kózka, i serduszko.
+  "nowy-domownik": svg(`
+    ${goatHead("translate(5.6 2.4) scale(.66)")}
+    <path d="M3 18.6 H29 L26.4 28 Q25.8 30 23.6 30 H8.4 Q6.2 30 5.6 28 Z" fill="#e0b173" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M9 21.6 V28 M14 21.6 V28.4 M19 21.6 V28.4 M24 21.6 L23.4 28 M5.4 24.6 H26.8" stroke="#b98d5f" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="1.8" y="16.4" width="28.4" height="4.6" rx="2.3" fill="#f0c98f" stroke="${K}" stroke-width="1.4"/>
+    ${heart(27.4, 6.2, 1.2)}`),
+  // Ale zmiana! (pierwszy Wielki dzień): miarka wzrostu z podziałką, zielona strzałka w górę i gwiazdka.
+  "ale-zmiana": svg(`
+    <rect x="4" y="2" width="10" height="28" rx="2.4" fill="#ffd54a" stroke="${K}" stroke-width="1.5"/>
+    <path d="M14 7 H9.6 M14 11.6 H11.2 M14 16.2 H9.6 M14 20.8 H11.2 M14 25.4 H9.6" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M6.4 5 V26" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+    <path d="M22.6 29 V17.6 H18.4 L25 9.4 L31 17.6 H27.2 V29 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round" transform="translate(-.6 0)"/>
+    ${star(24.4, 4.8, 3.4)}`),
+  // Smakowanie świata (wszystkie smaki gatunku): różowa miseczka z sianem, marchewką i listkiem, nad nią serduszko.
+  "smakowanie-swiata": svg(`
+    <path d="M9 17 Q8 8.6 12.6 6.4 Q15 11 12.8 17 Z" fill="#7cc96a" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M17 18 L23.4 6.6 Q27 6.6 27 10.6 L21 18.6 Z" fill="#ff9a4d" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M24.6 7 L25.4 3 M26.4 8 L29.6 5.4" stroke="#3fae6a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M6 18 Q9.6 11.6 16 13 Q22.4 11.6 26 18 Z" fill="#f4d35e" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M2.6 17.4 H29.4 Q28.6 29.4 16 29.4 Q3.4 29.4 2.6 17.4 Z" fill="#ff9fb2" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M6 20.4 Q7 24.4 10.4 26" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+    ${heart(17, 23.6, 1.2, "#fffaf2")}`),
+  // Dzielny pacjent (wyleczona dolegliwość): plaster na ukos z serduszkiem i złota gwiazdka.
+  "dzielny-pacjent": svg(`
+    <g transform="rotate(-38 15 18)">
+      <rect x="1.4" y="12" width="27.2" height="12" rx="6" fill="#ffd2b0" stroke="${K}" stroke-width="1.5"/>
+      <rect x="9" y="12" width="12" height="12" fill="#fff6ec" stroke="${K}" stroke-width="1.2"/>
+      <path d="M5 15.4 Q6 14.4 7 14.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <g fill="#e0a77f"><circle cx="5" cy="18" r=".8"/><circle cx="6.8" cy="20.6" r=".8"/><circle cx="25" cy="18" r=".8"/><circle cx="23.2" cy="15.4" r=".8"/></g>
+    </g>
+    ${heart(15, 18, 1.4)}
+    ${star(25.6, 25.4, 3.6)}${star(6, 6, 2.2)}`),
+  // Duma opiekuna (dorosłe zwierzątko): kotylion z różowych płatków z serduszkiem i dwiema wstążkami.
+  "duma-opiekuna": svg(`
+    <path d="M10.4 18 L7 30 L12 27.4 L15 31 L17 20 Z M21.6 18 L25 30 L20 27.4 L17 31 L15 20 Z" fill="#9b6ddb" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g fill="#ff9fb2" stroke="${K}" stroke-width="1.2">${Array.from({ length: 10 }, (_, index) => {
+      const angle = (index * Math.PI) / 5;
+      return `<circle cx="${(16 + Math.cos(angle) * 8.4).toFixed(2)}" cy="${(12 + Math.sin(angle) * 8.4).toFixed(2)}" r="3"/>`;
+    }).join("")}</g>
+    <circle cx="16" cy="12" r="7.6" fill="#ffe08a" stroke="${K}" stroke-width="1.4"/>
+    ${gloss(12.8, 8.6, 1.9, 0.9, -35)}
+    ${heart(16, 12.6, 1.6)}`),
+  // Cała gromadka (trzy gatunki): główki Sówki, Humbaczka i Kózki przytulone do siebie.
+  "cala-gromadka": svg(`
+    <g stroke="${K}" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M2.6 15.6 L3.4 8.8 L7.4 11 Q9.6 10.2 11.8 11 L15.8 8.8 L16.6 15.6 Q17.6 26 9.6 26 Q1.6 26 2.6 15.6 Z" fill="#a9764c"/>
+      <circle cx="6.8" cy="16" r="2.9" fill="#fff"/><circle cx="12.4" cy="16" r="2.9" fill="#fff"/>
+      <path d="M8.4 18.8 H10.8 L9.6 21.2 Z" fill="#f59e3b" stroke-width="1"/>
+    </g>
+    <circle cx="7.2" cy="16.2" r="1.3" fill="${K}"/><circle cx="12" cy="16.2" r="1.3" fill="${K}"/>
+    ${goatHead("translate(14.6 -.4) scale(.54)")}
+    <path d="M13 26 Q13 17.6 22 17.6 Q31 17.6 31 26 Q31 30.6 22 30.6 Q13 30.6 13 26 Z" fill="#4d8fd1" stroke="${K}" stroke-width="1.4"/>
+    <path d="M15.2 27 Q22 31.6 28.8 27 Q27 30 22 30 Q17 30 15.2 27 Z" fill="#eaf7ff"/>
+    <circle cx="17.8" cy="23.4" r="1.2" fill="${K}"/><circle cx="26.2" cy="23.4" r="1.2" fill="${K}"/>
+    <path d="M20 25.2 Q22 26.8 24 25.2" fill="none" stroke="${K}" stroke-width="1.1" stroke-linecap="round"/>
+    <circle cx="16" cy="25.6" r="1" fill="#ff9fb2"/><circle cx="28" cy="25.6" r="1" fill="#ff9fb2"/>
+    ${heart(17.4, 5.4, 1)}`),
   // Pierwsza fiolka (Sowie Fiolki): zakorkowana fiolka z różowym eliksirem i serduszkiem.
   "pierwsza-fiolka": svg(`
     <path d="M10 8 V21.4 A6 6 0 0 0 22 21.4 V8 Z" fill="#eef8ff" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>

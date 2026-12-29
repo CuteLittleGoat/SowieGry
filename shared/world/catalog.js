@@ -128,4 +128,11 @@ export const SPRITES = Object.freeze({
   "fiolki-gotowa": square(["fiolki/gotowa.svg"], 1),
   "fiolki-przelewanie": square(["fiolki/przelewanie.svg"], 1),
   "fiolki-mieszanka": square(["fiolki/mieszanka.svg"], 1),
+  // Sowi Pupil: Maluszki w koszykach (karta gry) i obrazki instrukcji — z rysunków gry (scripts/make-pupil-svg.mjs).
+  "pupil-koza": square(["pupil/koza.svg"], 1.2, [0.5, 118 / 128]),
+  "pupil-sowa": square(["pupil/sowa.svg"], 1.2, [0.5, 118 / 128]),
+  "pupil-humbak": square(["pupil/humbak.svg"], 1.2, [0.5, 118 / 128]),
+  "pupil-dorastanie": square(["pupil/dorastanie.svg"], 1),
+  "pupil-karma": square(["pupil/karma.svg"], 1),
+  "pupil-kramik": square(["pupil/kramik.svg"], 1),
 });

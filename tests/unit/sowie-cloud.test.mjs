@@ -193,7 +193,17 @@ test("pierwsze uruchomienie: ekran hasła, potem meta i profil w bazie, w localS
 
   const meta = await backend.getDoc(PATHS.meta);
   assert.equal(meta.schemaVersion, 1);
-  assert.deepEqual(meta.games, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]);
+  assert.deepEqual(meta.games, [
+    "runner",
+    "jumper",
+    "sowa3",
+    "ogrody",
+    "szklarnia",
+    "trojki",
+    "farma",
+    "fiolki",
+    "pupil",
+  ]);
   const profile = await backend.getDoc(PATHS.profile);
   assert.equal(profile.schemaVersion, 1);
   assert.equal(profile.name, "Sowa");

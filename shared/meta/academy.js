@@ -10,7 +10,8 @@ export const VERSION = 3;
 
 // Zadania dnia: game — gra (różne gry w jednym dniu) albo "any" (zdarzenia z dowolnej gry zręcznościowej);
 // type "max" — najlepszy wynik dnia, "delta" — przyrost metryki od początku dnia; nagroda — zadanie do gry, którą
-// zdobywa się w evencie: do tej chwili nie jest losowane (tak samo osiągnięcia z polem nagroda nie są pokazywane).
+// zdobywa się w evencie: do tej chwili nie jest losowane (tak samo osiągnięcia z polem nagroda nie są pokazywane);
+// po — metryka, która musi już być większa od zera (zadania z Sowim Pupilem dopiero po przygarnięciu zwierzątka).
 export const TASK_POOL = Object.freeze([
   {
     id: "runner-distance",
@@ -221,6 +222,25 @@ export const TASK_POOL = Object.freeze([
     type: "delta",
     target: 8,
     label: "Zbierz 8 rzeczy w Lesie za farmą",
+  },
+  // Sowi Pupil (Analiza 17): zabawy i zadbany dzień — przyrosty od rana (stan gry).
+  {
+    id: "pupil-play",
+    game: "pupil",
+    po: "pupilPets",
+    metric: "pupilPlays",
+    type: "delta",
+    target: 2,
+    label: "Pobaw się 2 razy ze swoim Pupilem",
+  },
+  {
+    id: "pupil-care",
+    game: "pupil",
+    po: "pupilPets",
+    metric: "pupilCared",
+    type: "delta",
+    target: 1,
+    label: "Zadbaj o Brzuszek, Humor i Czystość swojego Pupila",
   },
   // Sowie Fiolki (nagroda za event Sowa Alchemik): ułożone plansze — przyrost, kolory planszy — najwięcej dziś.
   {
@@ -621,6 +641,62 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 150,
     feathers: 15,
   },
+  // Sowi Pupil (Analiza 17): żadne nie wymaga grania dzień po dniu. Ikonki rysowane (koszyk, miarka, miseczka, plaster,
+  // kotylion, trzy główki).
+  {
+    id: "nowy-domownik",
+    icon: ACHIEVEMENT_ICONS["nowy-domownik"],
+    label: "Nowy domownik",
+    text: "Przygarnij zwierzątko w Sowim Pupilu.",
+    goals: [["pupilPets", 1]],
+    xp: 60,
+    feathers: 6,
+  },
+  {
+    id: "ale-zmiana",
+    icon: ACHIEVEMENT_ICONS["ale-zmiana"],
+    label: "Ale zmiana!",
+    text: "Zobacz pierwszy Wielki dzień w Sowim Pupilu — z Maluszka robi się Brzdąc.",
+    goals: [["pupilStage", 2]],
+    xp: 80,
+    feathers: 8,
+  },
+  {
+    id: "smakowanie-swiata",
+    icon: ACHIEVEMENT_ICONS["smakowanie-swiata"],
+    label: "Smakowanie świata",
+    text: "Poznaj wszystkie smaki jednego gatunku w Sowim Pupilu.",
+    goals: [["pupilTastes", 1]],
+    xp: 100,
+    feathers: 10,
+  },
+  {
+    id: "dzielny-pacjent",
+    icon: ACHIEVEMENT_ICONS["dzielny-pacjent"],
+    label: "Dzielny pacjent",
+    text: "Wylecz drobną dolegliwość w Apteczce Sowiego Pupila.",
+    goals: [["pupilStickers", 1]],
+    xp: 80,
+    feathers: 8,
+  },
+  {
+    id: "duma-opiekuna",
+    icon: ACHIEVEMENT_ICONS["duma-opiekuna"],
+    label: "Duma opiekuna",
+    text: "Wychowaj w Sowim Pupilu dorosłe zwierzątko.",
+    goals: [["pupilStage", 4]],
+    xp: 150,
+    feathers: 15,
+  },
+  {
+    id: "cala-gromadka",
+    icon: ACHIEVEMENT_ICONS["cala-gromadka"],
+    label: "Cała gromadka",
+    text: "Przygarnij Kózkę, Sówkę i Humbaczka w Sowim Pupilu.",
+    goals: [["pupilSpecies", 3]],
+    xp: 150,
+    feathers: 15,
+  },
   // Sowie Fiolki — widać je dopiero po zdobyciu gry: pierwsza plansza, 25 plansz, poziom Wielkie Dzieło (5. z LEVELS)
   // i 5 różnych ułożonych własnych mieszanek. Ikonki rysowane (fiolka, stojak, złota kolba, zlewka).
   {
@@ -755,10 +831,13 @@ const noPrizes = () => false;
 /**
  * Zadania dnia: 3 z puli, deterministycznie z daty, z różnych gier (grupa "any" liczy się jak jedna gra). Zadania do gry,
  * którą zdobywa się w evencie, są w puli dopiero, gdy `hasPrize(nagroda)` — inaczej gracz dostałby zadanie nie do zrobienia.
+ * Tak samo zadania z polem `po`: dopiero, gdy ta metryka jest większa od zera.
  */
 export function createDaily(state, now = Date.now(), hasPrize = noPrizes) {
   const day = dayKey(now);
-  const pool = TASK_POOL.filter((task) => !task.nagroda || hasPrize(task.nagroda));
+  const pool = TASK_POOL.filter(
+    (task) => (!task.nagroda || hasPrize(task.nagroda)) && (!task.po || Number(state.metrics?.[task.po]) > 0),
+  );
   const selected = [];
   const games = new Set();
   let cursor = hash(day);
@@ -911,6 +990,16 @@ export function academyCalls(type, detail = {}) {
       push(game, "farmaForaged", detail.foraged);
       push(game, "farmaImps", detail.imps);
       push(game, "farmaAlbum", detail.album);
+    } else if (game === "pupil") {
+      // Sowi Pupil: stan gry (najwyższy) — domownicy, gatunki, najstarszy etap (1–4), gatunki ze wszystkimi smakami,
+      // naklejki „Dzielny pacjent”, zabawy i zadbane dni (zadania dnia „delta” liczą przyrost od rana).
+      push(game, "pupilPets", detail.pets);
+      push(game, "pupilSpecies", detail.species);
+      push(game, "pupilStage", detail.stage);
+      push(game, "pupilTastes", detail.tastes);
+      push(game, "pupilStickers", detail.stickers);
+      push(game, "pupilPlays", detail.plays);
+      push(game, "pupilCared", detail.cared);
     } else if (game === "fiolki") {
       // Sowie Fiolki: ułożone plansze, najwyższy ułożony poziom (1–5) i różne własne mieszanki — stan gry; liczba kolorów
       // — tylko z właśnie ułożonej planszy (zadanie dnia „max” liczy plansze z dziś).

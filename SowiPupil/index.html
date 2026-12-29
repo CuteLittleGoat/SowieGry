@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl" class="sowie-shell">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff0dc" />
+    <meta
+      name="description"
+      content="Sowi Pupil — zaopiekuj się Kózką, Sówką albo Humbaczkiem. Bez pośpiechu i bez przegranej."
+    />
+    <title>Sowi Pupil — SowieGry</title>
+    <!-- Sowi Pupil (identyfikator „pupil”, Analiza 17) — opieka nad zwierzątkiem: karmienie, głaskanie, kąpiel, zabawy,
+         sen, sztuczki, Kramik z zabawkami i ubrankami, dorastanie i Album. Kolejność skryptów: konfiguracja Firebase,
+         platforma, chmura zapisu, ekran hasła i PWA (klasyczne skrypty), potem moduł gry main.js. Opis kodu:
+         docs/Documentation.md, instrukcja dla gracza: docs/README.md. -->
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SowieGry" />
+    <script src="../config/firebase-config.js"></script>
+    <script src="../shared/sowie-platform.js"></script>
+    <script src="../shared/sowie-cloud.js"></script>
+    <script src="../shared/password-gate.js"></script>
+    <script src="../shared/pwa.js"></script>
+    <link rel="preload" href="../assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../shared/cute-ui.css" />
+    <link rel="stylesheet" href="../shared/world/tokens.css" />
+    <link rel="stylesheet" href="../shared/ui/ui.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body data-sowie-game="pupil">
+    <main class="pupil" data-pupil aria-label="Sowi Pupil">
+      <header class="pupil-gora">
+        <a class="sowie-ui-button is-quiet" href="../" data-menu-link>Menu</a>
+        <div class="pupil-metryczka">
+          <h1 data-imie-zwierzaka>Sowi Pupil</h1>
+          <div class="pupil-etap" data-etap hidden>
+            <span data-etap-nazwa></span>
+            <span
+              class="pupil-miarka"
+              role="progressbar"
+              aria-label="Miarka wzrostu"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              data-miarka
+              ><i></i
+            ></span>
+          </div>
+        </div>
+        <p class="pupil-guziki" data-guziki hidden></p>
+        <button type="button" class="pupil-pauza" data-pauza aria-label="Pauza"></button>
+      </header>
+
+      <section class="pupil-dom" data-dom aria-label="Pokoik" hidden>
+        <ul class="pupil-potrzeby" data-potrzeby aria-label="Potrzeby"></ul>
+        <div class="pupil-pokoik" data-pokoik>
+          <!-- Warstwy sceny tworzy scena.js. -->
+          <div data-scena-tu class="pupil-scena-miejsce"></div>
+          <div class="pupil-sciana-ikony is-lewe">
+            <button type="button" class="pupil-na-scianie" data-kramik></button>
+            <button type="button" class="pupil-na-scianie" data-album></button>
+          </div>
+          <div class="pupil-sciana-ikony is-prawe">
+            <button type="button" class="pupil-na-scianie" data-domownicy hidden></button>
+            <button type="button" class="pupil-na-scianie is-wazne" data-apteczka hidden></button>
+          </div>
+          <p class="pupil-dymek" data-dymek role="status" hidden></p>
+          <div class="pupil-babcia" data-babcia hidden></div>
+          <div class="pupil-gra-gora" data-gra-gora hidden></div>
+        </div>
+        <div class="pupil-dol">
+          <div class="pupil-przyciski" data-przyciski>
+            <button type="button" class="pupil-przycisk" data-nakarm></button>
+            <button type="button" class="pupil-przycisk" data-pobaw></button>
+            <button type="button" class="pupil-przycisk" data-umyj></button>
+            <button type="button" class="pupil-przycisk" data-lampka></button>
+            <button type="button" class="pupil-przycisk" data-sztuczki></button>
+          </div>
+          <section class="pupil-szuflada" data-szuflada-tu aria-label="Szuflada" hidden></section>
+        </div>
+      </section>
+
+      <section class="pupil-ekran-koszykow" data-koszyki aria-label="Wybór zwierzątka" hidden></section>
+      <p class="pupil-live" data-live aria-live="polite"></p>
+    </main>
+  </body>
+</html>

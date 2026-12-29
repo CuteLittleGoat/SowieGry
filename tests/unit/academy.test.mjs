@@ -88,6 +88,23 @@ test("gra do zdobycia w evencie: przez cały rok żadnego zadania do niej, dopó
     assert.equal(nagroda, goals.some(([metric]) => metric.startsWith("fiolki")) ? "gra:fiolki" : undefined, id);
 });
 
+test("zadania z Sowim Pupilem losują się dopiero po przygarnięciu zwierzątka, a bez niego dzień wygląda jak dawniej", () => {
+  const tasks = TASK_POOL.filter((task) => task.game === "pupil");
+  assert.equal(tasks.length, 2);
+  for (const task of TASK_POOL) assert.equal(task.po, task.game === "pupil" ? "pupilPets" : undefined, task.id);
+  const games = (metrics) => {
+    const found = [];
+    for (let day = 0; day < 366; day += 1)
+      found.push(
+        ...createDaily({ ...defaultAcademy(MONDAY), metrics }, MONDAY + day * DAY).missions.map(({ game }) => game),
+      );
+    return found.filter((game) => game === "pupil").length;
+  };
+  assert.equal(games({}), 0);
+  assert.equal(games({ pupilPets: 0 }), 0);
+  assert.ok(games({ pupilPets: 1 }) > 10);
+});
+
 test("Akademia strony: nagroda z profilu odkrywa osiągnięcia Sowich Fiolek, zdobyte widać zawsze", async () => {
   const profile = { eventy: { nagrody: {} }, academy: {} };
   const cloud = {
@@ -157,7 +174,11 @@ test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCal
       },
     ],
     [EVENTS.IDLE, { gameId: "fiolki", solved: 1, level: 1, mixes: 1, colors: 3 }],
-    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"].map((gameId) => [
+    [
+      EVENTS.IDLE,
+      { gameId: "pupil", pets: 1, species: 1, stage: 1, tastes: 0, stickers: 0, tricks: 0, plays: 0, cared: 0 },
+    ],
+    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki", "pupil"].map((gameId) => [
       EVENTS.VISIT,
       { gameId },
     ]),

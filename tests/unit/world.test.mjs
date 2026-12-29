@@ -62,6 +62,8 @@ test("pliki SVG: viewBox, kolory tylko z palety, bez czerni, tekstu i zasobów z
     assert.doesNotMatch(svg, /<(text|image|script|foreignObject|style)\b/i, `${name}: niedozwolony element`);
     assert.doesNotMatch(svg, /href="(https?:|data:)/i, `${name}: zasób z zewnątrz`);
     assert.doesNotMatch(svg, /\b(black)\b|#000\b|#000000/i, `${name}: czysta czerń`);
+    // Obrazki Sowiego Pupila składa skrypt z rysunków gry (scripts/make-pupil-svg.mjs) — mają kolory zwierzątek.
+    if (/^pupil[\\/]/.test(name)) continue;
     const colors = svg.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
     for (const color of colors) assert.ok(palette.has(color.toLowerCase()), `${name}: kolor ${color} spoza palety`);
   }

@@ -87,6 +87,13 @@ export function play(pet, gameId) {
   };
 }
 
+/** Chwila z zabawką z Kramiku: bez zasad i punktów, trochę Humoru (do 85, jak głaskanie). */
+export function playToy(pet) {
+  const { humor } = pet.potrzeby;
+  const limit = Math.max(humor, CARE.glaskanie.limit);
+  return cared(pet, { humor: Math.min(limit, humor + CARE.glaskanie.humor) });
+}
+
 /** Kąpiel, szczotka albo gąbka: Czystość do pełna. */
 export const wash = (pet) => cared(pet, { czystosc: 100 }, "elegancja");
 

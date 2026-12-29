@@ -1,0 +1,1483 @@
+/* Sowi Pupil — strona gry (Analiza 17, rozdz. 10). Od góry: Menu, imię z etapem i miarką wzrostu, Guziki i pauza; cztery
+   potrzeby; pokoik na całe wolne miejsce (sceną zarządza scena.js); na dole pięć dużych przycisków albo szuflada
+   (karmienie, kąpiel, sztuczki, Kramik, Apteczka). W poziomie pokoik jest po lewej, a reszta w kolumnie po prawej. */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* Klasy z `display` nie mogą przebić atrybutu `hidden`. */
+.pupil [hidden] {
+  display: none !important;
+}
+
+body {
+  background: linear-gradient(180deg, #fff0dc 0%, #ffe3e0 100%) fixed;
+  font-family: var(--czcionka-sowia);
+  color: var(--kontur);
+}
+
+.pupil {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: max(4px, env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pupil-tylko-czytnik,
+.pupil-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Góra ---------- */
+
+.pupil-gora {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.pupil-gora .sowie-ui-button {
+  padding-inline: 8px;
+}
+
+.pupil-metryczka {
+  text-align: center;
+}
+
+.pupil-metryczka h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(18px, 5.4vw, 24px);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pupil-etap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: var(--czcionka-srednia, 500);
+}
+
+/* Miarka wzrostu: ile z drogi do następnego etapu już za nami. */
+.pupil-miarka {
+  width: 56px;
+  height: 9px;
+  overflow: hidden;
+  border: 2px solid var(--kontur);
+  border-radius: 6px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.pupil-miarka i {
+  display: block;
+  height: 100%;
+  background: #8fdcaa;
+}
+
+.pupil-guziki {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 10px 4px 5px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 17px;
+}
+
+.pupil-guziki svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pupil-pauza {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--kontur);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 10px rgba(59, 47, 74, 0.18);
+  cursor: pointer;
+}
+
+.pupil-pauza svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pupil :is(button, input):focus-visible,
+.pupil-gospodarz:focus-visible {
+  outline: 3px solid var(--niebieski);
+  outline-offset: 3px;
+}
+
+/* ---------- Dom: potrzeby, pokoik, przyciski ---------- */
+
+.pupil-dom {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pupil-potrzeby {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 4px 8px 6px;
+  list-style: none;
+}
+
+.pupil-potrzeby li {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  font-size: clamp(12px, 3.3vw, 15px);
+  line-height: 1.1;
+}
+
+.pupil-potrzeby li.is-dobrze {
+  background: #e2f7e6;
+}
+
+.pupil-potrzeba-obraz svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.pupil-potrzeby li.is-malo .pupil-potrzeba-obraz {
+  animation: pupilKiwa 1.8s ease-in-out infinite;
+}
+
+@keyframes pupilKiwa {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+
+  70% {
+    transform: rotate(-10deg);
+  }
+
+  85% {
+    transform: rotate(10deg);
+  }
+}
+
+.pupil-pokoik {
+  position: relative;
+  grid-row: 2;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pupil-scena-miejsce {
+  position: absolute;
+  inset: 0;
+}
+
+.pupil-sciana {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--podloga-kolor, #e9c79b) 0,
+    var(--podloga-kolor, #e9c79b) var(--podloga, 0),
+    var(--sciana, #ffe9d6) var(--podloga, 0)
+  );
+}
+
+/* Listwa nad podłogą idzie przez cały ekran, także obok sceny. */
+.pupil-sciana::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: var(--podloga, 0);
+  left: 0;
+  height: calc(var(--j, 1px) * 10);
+  background: var(--listwa, #ffffff);
+}
+
+.pupil-scena {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pupil-warstwa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pupil-warstwa > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pupil-warstwa button {
+  pointer-events: auto;
+}
+
+.pupil-gospodarz {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 90.7%;
+  border-radius: 40%;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pupil-zwierzak {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pupil-zabawka,
+.pupil-balagan {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pupil-zabawka svg,
+.pupil-balagan svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Większe pole dotyku niż rysunek. */
+.pupil-zabawka::before,
+.pupil-balagan::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.pupil-drobina {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pupil-drobina svg {
+  display: block;
+  width: 100%;
+}
+
+/* Noc: przyciemnienie i gwiazdki do kołysanki. */
+.pupil-noc {
+  position: absolute;
+  inset: 0;
+  background: #1d1a45;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.is-noc .pupil-noc {
+  background: linear-gradient(180deg, rgba(29, 26, 69, 0.72), rgba(29, 26, 69, 0.42));
+  opacity: 1;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.pupil-gwiazda {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  opacity: 0.45;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.pupil-gwiazda.is-swieci {
+  opacity: 1;
+  transform: scale(1.35);
+  filter: drop-shadow(0 0 8px #ffe08a);
+}
+
+/* Ikony na ścianie. */
+.pupil-sciana-ikony {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  gap: 6px;
+}
+
+.pupil-sciana-ikony.is-lewe {
+  left: 8px;
+}
+
+.pupil-sciana-ikony.is-prawe {
+  right: 8px;
+}
+
+.pupil-na-scianie {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 64px;
+  padding: 5px 6px 4px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 3px 8px rgba(59, 47, 74, 0.16);
+  font:
+    var(--czcionka-pogrubiona) 13px/1.1 var(--czcionka-sowia),
+    sans-serif;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.pupil-na-scianie svg {
+  width: 36px;
+  height: 36px;
+}
+
+.pupil-na-scianie.is-wazne {
+  background: #fff3c4;
+}
+
+/* Podskakuje obrazek, a nie cały przycisk — w ruchomy trudniej trafić palcem. */
+.pupil-na-scianie.is-wazne svg,
+.pupil-przycisk.is-podpowiedz svg {
+  animation: pupilZaprasza 1.8s ease-in-out infinite;
+}
+
+@keyframes pupilZaprasza {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.is-poza-domem .pupil-sciana-ikony {
+  visibility: hidden;
+}
+
+/* Dymek z tekstem — nad głową zwierzątka, zawsze na ścianie. */
+.pupil-dymek {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: min(calc(100% - 172px), 420px);
+  margin: 0;
+  padding: 9px 14px;
+  border: 3px solid var(--kontur);
+  border-radius: 18px;
+  background: #ffffff;
+  font-size: clamp(14px, 3.9vw, 17px);
+  font-weight: var(--czcionka-srednia, 500);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.pupil-dymek::after {
+  content: "";
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border: solid var(--kontur);
+  border-width: 0 3px 3px 0;
+  background: #ffffff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.is-poza-domem .pupil-dymek {
+  max-width: min(calc(100% - 24px), 460px);
+}
+
+[data-tryb="zabawa"] .pupil-dymek {
+  top: 60px;
+}
+
+/* ---------- Dół: przyciski i szuflada ---------- */
+
+.pupil-dol {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, #fff6e8, #ffeccd);
+  box-shadow: 0 -3px 0 rgba(59, 47, 74, 0.12);
+}
+
+.pupil-przyciski {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+}
+
+.pupil-przycisk {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 76px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--kontur);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(59, 47, 74, 0.14);
+  font:
+    var(--czcionka-pogrubiona) clamp(12px, 3.4vw, 16px) / 1.1 var(--czcionka-sowia),
+    sans-serif;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pupil-przycisk svg {
+  width: 42px;
+  height: 42px;
+}
+
+.pupil-przycisk:active,
+.pupil-na-scianie:active,
+.pupil-karta:active {
+  transform: scale(0.96);
+}
+
+.pupil-przycisk:disabled {
+  opacity: 0.45;
+}
+
+.pupil-przycisk.is-podpowiedz {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 3px var(--zloto);
+}
+
+.pupil-szuflada {
+  padding: 8px;
+}
+
+.pupil-szuflada-gora {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pupil-szuflada-gora h2 {
+  margin: 0;
+  padding-left: 4px;
+  outline: none;
+  font-size: clamp(17px, 4.8vw, 21px);
+  line-height: 1.15;
+}
+
+.pupil-szuflada-gora .sowie-ui-button {
+  min-height: 48px;
+}
+
+.pupil-karty {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pupil-karty.is-trzy .pupil-karta-obraz {
+  width: min(100%, 84px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.pupil-karty.is-rzad {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x proximity;
+}
+
+.pupil-karty.is-rzad .pupil-karta {
+  flex: 0 0 104px;
+  scroll-snap-align: start;
+}
+
+.pupil-karta {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 4px 6px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--kontur);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(59, 47, 74, 0.12);
+  font:
+    var(--czcionka-pogrubiona) 14px/1.15 var(--czcionka-sowia),
+    sans-serif;
+  text-align: center;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.pupil-karta:disabled {
+  background: rgba(255, 255, 255, 0.55);
+  color: rgba(59, 47, 74, 0.75);
+  cursor: default;
+}
+
+.pupil-karta[aria-pressed="true"] {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 3px var(--zloto);
+}
+
+.pupil-karta-obraz {
+  display: block;
+  width: 58px;
+  height: 58px;
+}
+
+.pupil-karta-obraz svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pupil-karta-nazwa {
+  align-self: center;
+}
+
+.pupil-karta small {
+  font-size: 13px;
+  font-weight: var(--czcionka-srednia, 500);
+}
+
+.pupil-cena,
+.pupil-umie,
+.pupil-ulubione {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pupil-cena svg,
+.pupil-umie svg,
+.pupil-ulubione svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pupil-proby {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pupil-proby i,
+.pupil-kroki i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--kontur);
+  border-radius: 50%;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.pupil-proby i.is-jest,
+.pupil-kroki i.is-jest {
+  background: #8fdcaa;
+}
+
+.pupil-kroki i.is-teraz {
+  background: var(--zloto);
+}
+
+/* Miseczka przed zwierzątkiem. */
+.pupil-miska {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  width: 24%;
+  transform: translateX(-50%);
+}
+
+.pupil-miska svg {
+  display: block;
+  width: 100%;
+}
+
+/* Kąpiel i Apteczka: narzędzie z opisem. */
+.pupil-mycie,
+.pupil-krok {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.pupil-mycie p,
+.pupil-krok p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.pupil-narzedzie {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  padding: 10px;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px rgba(59, 47, 74, 0.14);
+  touch-action: none;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+
+.pupil-narzedzie::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+  left: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: #8fdcaa;
+  transform: scaleX(var(--postep, 0));
+  transform-origin: left;
+  transition: transform 0.15s linear;
+}
+
+.pupil-narzedzie svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pupil-narzedzie:active svg {
+  transform: scale(0.92);
+}
+
+.pupil-pasek {
+  height: 18px;
+  overflow: hidden;
+  border: 3px solid var(--kontur);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.pupil-pasek span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8fd8ee, #5cc8e8);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+.pupil-recepta {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.pupil-kroki {
+  display: flex;
+  gap: 6px;
+}
+
+/* Kramik. */
+.pupil-polki {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.pupil-polki button {
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--kontur);
+  background: rgba(255, 255, 255, 0.6);
+  font:
+    var(--czcionka-pogrubiona) clamp(13px, 3.6vw, 16px) / 1.1 var(--czcionka-sowia),
+    sans-serif;
+  cursor: pointer;
+}
+
+.pupil-polki button[aria-selected="true"] {
+  color: #ffffff;
+  background: var(--monstera-ciemna);
+}
+
+.pupil-lada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.pupil-lada p {
+  margin: 0;
+  padding-left: 4px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+/* ---------- Babcia i Wielki dzień ---------- */
+
+.pupil-babcia {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 10px;
+}
+
+.pupil-karteczka {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 340px);
+  padding: 16px 16px 18px;
+  border: 3px solid var(--kontur);
+  border-radius: 10px;
+  background: #fffbe9;
+  box-shadow: 0 8px 20px rgba(59, 47, 74, 0.22);
+  box-sizing: border-box;
+  transform: rotate(-1.2deg);
+}
+
+.pupil-karteczka h2,
+.pupil-karteczka p {
+  margin: 0;
+  text-align: center;
+}
+
+.pupil-karteczka p {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.pupil-podpis {
+  justify-self: end;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.pupil-pocztowka {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+}
+
+[data-tryb="babcia"] .pupil-przyciski,
+[data-tryb="wielki"] .pupil-przyciski {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.is-wielki .pupil-gospodarz {
+  filter: drop-shadow(0 0 14px #ffe9a8) drop-shadow(0 0 30px #fff3c4);
+}
+
+.pupil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #fffdf2;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.pupil.is-blysk::after {
+  opacity: 1;
+}
+
+/* ---------- Koszyki ---------- */
+
+.pupil-ekran-koszykow {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 12px 16px;
+}
+
+.pupil-ekran-koszykow > * {
+  max-width: 620px;
+  margin: 0 auto 12px;
+}
+
+.pupil-koszyki-gora {
+  text-align: center;
+}
+
+.pupil-koszyki-gora h1 {
+  margin: 0;
+  font-size: clamp(22px, 6.4vw, 30px);
+  line-height: 1.15;
+}
+
+.pupil-koszyki-gora p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.pupil-koszyki {
+  display: grid;
+  gap: 10px;
+}
+
+.pupil-koszyk {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border: 3px solid var(--kontur);
+  border-radius: 24px;
+  color: var(--kontur);
+  background: #ffe9d6;
+  font-family: var(--czcionka-sowia);
+  text-align: left;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.pupil-koszyk.is-sowa {
+  background: #e4ddf6;
+}
+
+.pupil-koszyk.is-humbak {
+  background: #cdeef6;
+}
+
+.pupil-koszyk strong {
+  align-self: end;
+  font-size: 22px;
+}
+
+.pupil-koszyk small {
+  align-self: start;
+  font-size: 15px;
+  font-weight: var(--czcionka-srednia, 500);
+  line-height: 1.3;
+}
+
+.pupil-koszyk-obraz {
+  position: relative;
+  grid-row: 1 / 3;
+  width: 132px;
+  height: 124px;
+  overflow: hidden;
+}
+
+.pupil-koszyk-obraz svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: scale(1.42);
+  transform-origin: 50% 84%;
+}
+
+.pupil-podglad {
+  width: min(62vw, 250px);
+}
+
+.pupil-podglad svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.pupil-wybor {
+  margin-block: 0 12px;
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+
+.pupil-wybor legend {
+  width: 100%;
+  padding: 0 0 4px;
+  font-size: 17px;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.pupil-wybor > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pupil-kolor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 23px;
+  color: var(--kontur);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(59, 47, 74, 0.16);
+  font:
+    var(--czcionka-pogrubiona) 16px/1 var(--czcionka-sowia),
+    sans-serif;
+  cursor: pointer;
+}
+
+.pupil-kolor[aria-pressed="true"] {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 3px var(--zloto);
+}
+
+.pupil-kolor i {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--kontur);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.pupil-imie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.pupil-imie input {
+  width: 9.5em;
+  min-height: 46px;
+  padding: 4px 12px;
+  border: 2px solid rgba(59, 47, 74, 0.3);
+  border-radius: 14px;
+  color: var(--kontur);
+  background: #ffffff;
+  font: var(--czcionka-pogrubiona) 17px var(--czcionka-sowia);
+  box-sizing: border-box;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.pupil-koszyki-dol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- Okna: Ale zmiana!, Album, Domownicy ---------- */
+
+.pupil-zmiana {
+  text-align: center;
+}
+
+.pupil-zdjecia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pupil-zdjecia figure {
+  margin: 0;
+  padding: 8px 6px 6px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(59, 47, 74, 0.2);
+}
+
+.pupil-zdjecia figure:first-child {
+  transform: rotate(-2.4deg);
+}
+
+.pupil-zdjecia figure:last-child {
+  transform: rotate(1.8deg);
+}
+
+.pupil-zdjecia svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.pupil-zdjecia figcaption {
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.pupil-album h3 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+}
+
+.pupil-album p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.pupil-kafle {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pupil-kafel {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pupil-kafel .pupil-karta-obraz {
+  width: 72px;
+  height: 72px;
+}
+
+.pupil-kafel:has(.pupil-pocztowka) {
+  grid-column: span 2;
+}
+
+.pupil-kafel .pupil-karta-obraz:has(.pupil-pocztowka) {
+  width: 100%;
+  height: auto;
+}
+
+.pupil-kafel.is-brak {
+  opacity: 0.7;
+}
+
+.pupil-sekret {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 3px dashed rgba(59, 47, 74, 0.35);
+  border-radius: 14px;
+  box-sizing: border-box;
+  font-size: 30px;
+  font-weight: var(--czcionka-pogrubiona);
+  color: rgba(59, 47, 74, 0.5);
+}
+
+.pupil-naklejka {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: #ffd9e0;
+  box-shadow: 0 2px 6px rgba(59, 47, 74, 0.25);
+  box-sizing: border-box;
+}
+
+.pupil-domownicy {
+  display: grid;
+  gap: 8px;
+}
+
+.pupil-domownik {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--kontur);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(59, 47, 74, 0.14);
+  font: var(--czcionka-srednia, 500) 15px/1.3 var(--czcionka-sowia);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pupil-domownik:disabled {
+  background: #e2f7e6;
+  cursor: default;
+}
+
+.pupil-domownik.is-koszyk {
+  background: #fff3c4;
+}
+
+.pupil-domownik .pupil-karta-obraz {
+  width: 84px;
+  height: 84px;
+}
+
+.pupil-domownik strong,
+.pupil-domownik small {
+  display: block;
+}
+
+.pupil-domownik strong {
+  font-size: 19px;
+}
+
+.pupil-domownik small {
+  font-size: 14px;
+}
+
+/* Pauza: „Zacznij od nowa” dotyczy tylko trwającej zabawy, a Garderoba — sówki gracza, nie zwierzątka. */
+.pupil:not([data-tryb="zabawa"]) .sowie-ui-pause [data-pause="restart"],
+.pupil .sowie-ui-pause [data-pause="wardrobe"] {
+  display: none;
+}
+
+/* ---------- Zabawy (zabawy/index.js) ---------- */
+
+.is-zabawa [data-warstwa="tlo"],
+.is-zabawa [data-warstwa="rzeczy"],
+.is-zabawa [data-warstwa="balagan"] {
+  display: none;
+}
+
+.is-zabawa .pupil-sciana {
+  background: var(--gra-tlo, linear-gradient(180deg, #bfe9ff, #fff6e3));
+}
+
+.is-zabawa .pupil-sciana::after {
+  display: none;
+}
+
+.is-zabawa .pupil-gospodarz {
+  pointer-events: none;
+}
+
+.is-zabawa .pupil-scena {
+  touch-action: none;
+}
+
+.pupil-gra-gora {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  left: 8px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.pupil-gra-gora h2 {
+  justify-self: start;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: clamp(16px, 4.8vw, 21px);
+  line-height: 1.1;
+}
+
+.pupil-gra-wynik {
+  min-width: 2.4em;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 18px;
+  font-weight: var(--czcionka-pogrubiona);
+  text-align: center;
+}
+
+.pupil-gra-gora .sowie-ui-button {
+  min-height: 44px;
+}
+
+[data-tryb="zabawa"] .pupil-potrzeby,
+[data-tryb="zabawa"] .pupil-dol {
+  display: none;
+}
+
+.pupil-gra-pole {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.pupil-wynik {
+  text-align: center;
+}
+
+.pupil-wynik-zwierzak {
+  width: 150px;
+  margin: 0 auto;
+}
+
+.pupil-wynik p {
+  margin: 6px 0;
+  font-size: 17px;
+}
+
+.pupil-wynik .pupil-cena {
+  font-size: 22px;
+}
+
+.pupil-wynik .pupil-cena svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- Mały ekran i układ poziomy ---------- */
+
+@media (max-height: 620px) and (orientation: portrait) {
+  .pupil-przycisk {
+    min-height: 64px;
+  }
+
+  .pupil-przycisk svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pupil-potrzeba-obraz svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .pupil-karta-obraz {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 350px) {
+  .pupil-potrzeby li {
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 720px) {
+  /* Cztery półki Kramiku w wąskiej kolumnie obok pokoiku. */
+  .pupil-polki {
+    gap: 3px;
+  }
+
+  .pupil-polki button {
+    padding: 4px 3px;
+    font-size: clamp(11.5px, 1.6vw, 15px);
+  }
+
+  .pupil-dom {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 40%);
+  }
+
+  .pupil-pokoik {
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+
+  .pupil-potrzeby {
+    grid-column: 2;
+  }
+
+  .pupil-potrzeby li {
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: 0;
+  }
+
+  .pupil-potrzeba-obraz svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .pupil[data-tryb="kramik"] .pupil-potrzeby,
+  .pupil[data-tryb="sztuczki"] .pupil-potrzeby,
+  .pupil[data-tryb="wybor"] .pupil-potrzeby {
+    display: none;
+  }
+
+  .pupil[data-tryb="kramik"] .pupil-dol,
+  .pupil[data-tryb="sztuczki"] .pupil-dol,
+  .pupil[data-tryb="wybor"] .pupil-dol {
+    grid-row: 1 / 3;
+  }
+
+  /* Przycisk „Kup” zawsze widać, nawet gdy półka przewija się pod nim. */
+  .pupil-lada {
+    position: sticky;
+    bottom: 0;
+    padding: 4px 0;
+    background: #ffeccd;
+  }
+
+  .pupil-dol {
+    grid-column: 2;
+    min-height: 0;
+    overflow-y: auto;
+    box-shadow: -3px 0 0 rgba(59, 47, 74, 0.12);
+  }
+
+  .pupil-przyciski {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pupil-przycisk {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+  }
+
+  .pupil-przycisk svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pupil-koszyki {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pupil-koszyk {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .pupil-koszyk-obraz {
+    grid-row: auto;
+  }
+
+  .pupil-ekran-koszykow > * {
+    max-width: 900px;
+  }
+
+  [data-tryb="zabawa"] .pupil-dom {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  [data-tryb="zabawa"] .pupil-pokoik {
+    grid-row: 1;
+  }
+
+  /* Dymek obok pola gry, żeby niczego nie zasłaniał. */
+  [data-tryb="zabawa"] .pupil-dymek {
+    left: 8px;
+    max-width: 24%;
+    transform: none;
+  }
+
+  [data-tryb="zabawa"] .pupil-dymek::after {
+    display: none;
+  }
+
+  .pupil-karta-obraz {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pupil *,
+  .pupil::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.sowie-reduced-effects .pupil * {
+  animation: none !important;
+}
+
+/* Wskaźnik klawiatury w zabawach (strzałki). */
+.pupil-wskaznik {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 4px solid var(--kontur);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  box-sizing: border-box;
+  pointer-events: none;
+}

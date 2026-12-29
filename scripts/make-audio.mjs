@@ -1592,6 +1592,184 @@ const EFFECTS = {
       return reverb(out, { size: 0.9, mix: 0.2 });
     },
   },
+  // Sowi Pupil (Analiza 17): opieka i zabawy ze zwierzątkiem.
+  nuta: {
+    label: "Nutka (pieśń humbaka, pudełko z melodyjką)",
+    volume: 0.5,
+    minGap: 0.04,
+    maxVoices: 6,
+    render() {
+      // Miękka kalimba na C5: szybki atak, długie wybrzmienie i cichy wyższy składnik.
+      const out = buffer(0.9);
+      voice(out, 0, 0.05, {
+        frequency: note("C5"),
+        env: { a: 0.002, d: 0.45, s: 0, r: 0.3 },
+        gain: 0.5,
+        harmonics: [
+          [1, 1],
+          [3, 0.16],
+          [5.4, 0.05],
+        ],
+      });
+      return reverb(out, { size: 0.8, mix: 0.2 });
+    },
+  },
+  chrup: {
+    label: "Chrupanie smakołyka",
+    volume: 0.5,
+    render() {
+      // Cztery chrupnięcia: krótkie wiązki szumu w paśmie 1,4–2,6 kHz, każda z kilku ziarenek.
+      const out = buffer(1.5);
+      [0, 0.34, 0.68, 1.02].forEach((at, index) => {
+        for (let grain = 0; grain < 4; grain += 1) {
+          const crack = noiseBurst(0.02, { a: 0.001, d: 0.018, s: 0, r: 0.012, gain: 0.9 - grain * 0.15 });
+          add(out, bandpass(crack, 1400 + random() * 1200, 1.6), at + grain * (0.016 + random() * 0.012));
+        }
+        voice(out, at, 0.03, {
+          frequency: 150 + (index % 2) * 25,
+          env: { a: 0.002, d: 0.04, s: 0, r: 0.03 },
+          gain: 0.16,
+        });
+      });
+      return out;
+    },
+  },
+  siorb: {
+    label: "Siorbanie i mlaśnięcie",
+    volume: 0.45,
+    render() {
+      // Wciągane powietrze: szum z pasmem jadącym w górę i bulgot, na końcu małe „mlask”.
+      const out = buffer(1.1);
+      const air = noiseBurst(0.5, { a: 0.12, d: 0.3, s: 0.6, r: 0.06, gain: 0.55 });
+      add(out, bandpass(air, 1500, 2.4), 0, 0.8);
+      add(out, bandpass(air, 2600, 3), 0.08, 0.5);
+      for (let bubble = 0; bubble < 7; bubble += 1)
+        voice(out, 0.05 + bubble * 0.065, 0.03, {
+          frequency: glide(260 + random() * 120, 520 + random() * 200, 0.03),
+          env: { a: 0.004, d: 0.03, s: 0.2, r: 0.02 },
+          gain: 0.2,
+        });
+      voice(out, 0.72, 0.03, {
+        frequency: glide(700, 260, 0.04),
+        env: { a: 0.002, d: 0.05, s: 0, r: 0.03 },
+        gain: 0.45,
+      });
+      return out;
+    },
+  },
+  szczotka: {
+    label: "Szczotka po futerku",
+    volume: 0.35,
+    minGap: 0.22,
+    render() {
+      // Jedno długie pociągnięcie: szum górą pasma z drobnym drżeniem włosia.
+      const raw = noiseBurst(0.3, { a: 0.06, d: 0.2, s: 0.5, r: 0.08, gain: 0.5 });
+      for (let index = 0; index < raw.length; index += 1) raw[index] *= 0.72 + 0.28 * Math.sin((TAU * 46 * index) / SR);
+      return bandpass(highpass(raw, 1200), 3200, 0.9);
+    },
+  },
+  piana: {
+    label: "Pianka i bąbelki",
+    volume: 0.4,
+    minGap: 0.2,
+    render() {
+      // Miękkie „szszu” gąbki i pękające bąbelki: krótkie sinusy z podjazdem w górę.
+      const out = buffer(0.5);
+      add(out, bandpass(noiseBurst(0.22, { a: 0.05, d: 0.15, s: 0.4, r: 0.06, gain: 0.35 }), 1800, 1.1));
+      for (let bubble = 0; bubble < 6; bubble += 1) {
+        const from = 600 + random() * 700;
+        voice(out, 0.04 + random() * 0.3, 0.02, {
+          frequency: glide(from, from * 1.9, 0.025),
+          env: { a: 0.002, d: 0.025, s: 0.1, r: 0.015 },
+          gain: 0.3,
+        });
+      }
+      return out;
+    },
+  },
+  apsik: {
+    label: "Kichnięcie zwierzątka",
+    volume: 0.5,
+    render() {
+      // „A…” — cichy wdech w górę, potem „psik”: krótki szum i pisk w dół.
+      const out = buffer(1.2);
+      voice(out, 0, 0.4, {
+        frequency: glide(420, 640, 0.4),
+        env: { a: 0.12, d: 0.3, s: 0.6, r: 0.05 },
+        gain: 0.16,
+        harmonics: [
+          [1, 1],
+          [2, 0.4],
+          [3, 0.15],
+        ],
+        vibrato: { rate: 9, depth: 0.02 },
+      });
+      add(out, highpass(noiseBurst(0.12, { a: 0.003, d: 0.1, s: 0.2, r: 0.05, gain: 0.8 }), 2200), 0.52);
+      voice(out, 0.55, 0.12, {
+        frequency: glide(1100, 520, 0.12),
+        env: { a: 0.004, d: 0.12, s: 0.2, r: 0.05 },
+        gain: 0.4,
+        harmonics: [
+          [1, 1],
+          [2, 0.3],
+        ],
+      });
+      return reverb(out, { size: 0.5, mix: 0.1 });
+    },
+  },
+  czkawka: {
+    label: "Czkawka („hup!”)",
+    volume: 0.5,
+    render() {
+      // Dwa krótkie „hup”: skok wysokości w górę urwany w połowie.
+      const out = buffer(0.9);
+      for (const [at, base] of [
+        [0, 330],
+        [0.5, 380],
+      ])
+        voice(out, at, 0.07, {
+          frequency: glide(base, base * 2.1, 0.07),
+          env: { a: 0.004, d: 0.06, s: 0.5, r: 0.012 },
+          gain: 0.5,
+          harmonics: [
+            [1, 1],
+            [2, 0.35],
+            [3, 0.1],
+          ],
+        });
+      return out;
+    },
+  },
+  fanfara: {
+    label: "Mała fanfara (Wielki dzień, zdrowie, nowa sztuczka)",
+    volume: 0.5,
+    render() {
+      // Cztery nuty pozytywki w górę (G4–C5–E5–G5) i dzwoneczkowy akord na końcu.
+      const out = buffer(1.9);
+      [
+        ["G4", 0],
+        ["C5", 0.13],
+        ["E5", 0.26],
+        ["G5", 0.42],
+        ["C5", 0.62],
+        ["E5", 0.62],
+        ["C6", 0.62],
+      ].forEach(([name, at], index) =>
+        voice(out, at, index > 3 ? 0.3 : 0.08, {
+          frequency: note(name),
+          env: { a: 0.003, d: 0.4, s: 0.15, r: 0.35 },
+          gain: 0.26,
+          harmonics: [
+            [1, 1],
+            [2, 0.25],
+            [3, 0.12],
+            [5, 0.04],
+          ],
+        }),
+      );
+      return reverb(out, { size: 0.9, mix: 0.22 });
+    },
+  },
 };
 
 // Pohukiwanie sowy: sinus z oddechem, formant ok. 450 Hz; każde [od, do, start, długość].
@@ -3505,6 +3683,77 @@ const bossTheme = () =>
     },
   });
 
+// Sowi Pupil (Analiza 17): pokoik — 76 BPM, G-dur (G–e–C–D ×2), pozytywka: cichy trójkąt z filtrem, bas półnutami,
+// bez perkusji. Długie nuty i dużo przerw, żeby melodia nie męczyła przy codziennych wizytach.
+const petTheme = () =>
+  stageTheme({
+    bpm: 76,
+    chords: [
+      ["G2", "G3", "B3", "D4"],
+      ["E2", "E3", "G3", "B3"],
+      ["C3", "C4", "E4", "G4"],
+      ["D3", "D4", "F#4", "A4"],
+      ["G2", "G3", "B3", "D4"],
+      ["E2", "E3", "G3", "B3"],
+      ["C3", "C4", "E4", "G4"],
+      ["D3", "D4", "F#4", "A4"],
+    ],
+    bars: [
+      [
+        ["D5", 1],
+        ["B4", 1],
+        ["G4", 2],
+      ],
+      [
+        ["E5", 1],
+        ["D5", 0.5],
+        ["B4", 0.5],
+        ["E5", 2],
+      ],
+      [
+        ["G5", 1],
+        ["E5", 1],
+        ["C5", 1],
+        ["E5", 1],
+      ],
+      [
+        ["D5", 2],
+        ["A4", 2],
+      ],
+      [
+        ["B4", 0.5],
+        ["D5", 0.5],
+        ["G5", 1],
+        ["D5", 2],
+      ],
+      [
+        ["E5", 1],
+        ["G5", 1],
+        ["B4", 2],
+      ],
+      [
+        ["C5", 1],
+        ["E5", 1],
+        ["D5", 0.5],
+        ["C5", 0.5],
+        ["B4", 1],
+      ],
+      [
+        ["A4", 1.5],
+        ["F#4", 0.5],
+        ["D5", 2],
+      ],
+    ],
+    lead: "triangle",
+    leadGain: 0.13,
+    lowpass: 1800,
+    bass: "half",
+    drums: {
+      pattern: ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+      gains: { kick: 0, snare: 0, hat: 0 },
+    },
+  });
+
 // Muzyka: [nazwa, synteza, opis, kb/s] — motyw biegu 80 kb/s i pieśń humbaka 64 kb/s (lżejsze: Sowia Ucieczka
 // ma budżet < 800 KB razem z rejsem na humbaku).
 for (const [name, render, meta, kbps] of [
@@ -3533,6 +3782,8 @@ for (const [name, render, meta, kbps] of [
   ["farma-kopalnia", caveTheme, { label: "Sowia Farma — kopalnia (zwiedzanie)", bpm: 80, volume: 0.4 }, 48],
   ["farma-walka", fightTheme, { label: "Sowia Farma — walka", bpm: 132, volume: 0.42 }, 48],
   ["farma-boss", bossTheme, { label: "Sowia Farma — boss", bpm: 120, volume: 0.5 }, 48],
+  // Sowi Pupil: spokojna pozytywka w pokoiku, 40 kb/s (miękkie dźwięki, a wszystkie nagrania mają się zmieścić w 3 MB).
+  ["pupil", petTheme, { label: "Sowi Pupil — pokoik", bpm: 76, volume: 0.38 }, 40],
 ]) {
   random = mulberry32(name.length * 104729);
   const channels = render();

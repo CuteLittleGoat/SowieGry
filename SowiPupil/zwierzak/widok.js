@@ -17,8 +17,15 @@ const REST = Object.freeze([0, 0, 0, 1, 1]);
 const BLEND = 0.18;
 
 // Ubranko w odpowiedniej warstwie: na głowie i na oczach — wewnątrz głowy, na szyi — przed tułowiem, plecak — z tyłu.
+// `outfit` — `{ svg, warstwa, przod }` albo lista takich rzeczy (znak charakteru i ubranko, rzeczy.js: `wornBy`).
 function dress(svg, outfit) {
-  if (!outfit) return svg;
+  return [].concat(outfit || []).reduce((dressed, piece) => {
+    const worn = putOn(dressed, piece);
+    return piece.przod ? worn.replace(/<\/g>$/, `<g data-ubranko>${piece.przod}</g></g>`) : worn;
+  }, svg);
+}
+
+function putOn(svg, outfit) {
   const item = `<g data-ubranko>${outfit.svg}</g>`;
   if (outfit.warstwa === "plecy") return svg.replace(/(<g data-cz="cialo">)/, `$1${item}`);
   if (outfit.warstwa === "szyja") return svg.replace(/<\/g>$/, `${item}</g>`);
