@@ -3,7 +3,7 @@
 ## Jak grać
 
 Otwórz grę w **Sowiej Dziupli** (ekran główny SowieGry): na tablicy korkowej stuknij **Graj** na karcie **Sowie Ogrody** (ze znaczkiem „Nowe!”). Ta sama karta, Ustawienia i zakładka **Sowa** są w dawnym menu z zakładkami — w Dziupli otwiera je przycisk **Więcej**. Sowa ogrodniczka
-zaczyna od parapetu, a 32 rozdziały z celami prowadzą przez Balkon, Działkę, Basen, Szklarnię i Arboretum, dalej
+zaczyna od parapetu, a 33 rozdziały z celami prowadzą przez Balkon, Działkę, Basen, Szklarnię i Arboretum, dalej
 przez **Palmiarnię**, **Dżunglę**, **Ogród japoński**, **Pustynną oazę**, **Ogród zimowy**, **Wodny ogród**,
 **Ogród na dachu** i **Księżycowy ogród**, potem przez krainy fantazji: **Ogród czarownicy**, **Nawiedzony ogród**,
 **Zaczarowany las**, **Smoczą dolinę**, **Kryształową grotę**, **Łąkę wróżek** i **Podniebny ogród** aż do **Drzewa
@@ -28,7 +28,12 @@ Za Drzewem świata czeka **dziesięć dalekich krain** — w każdej nowe tło, 
 | 31  | **Kosmiczny ogród**   | Ziemia, sowa w rakiecie i machający kosmita               | Planetowiec, Kometnik             |
 | 32  | **Sowi gaj**          | domki dla sówek, oczy mrugające w lesie, wielki księżyc   | Sowia wierzba, Sowie drzewo       |
 
-Kto ukończył już Księżycowy ogród albo Drzewo świata, przy następnym wejściu trafia od razu do pierwszej nowej krainy —
+Na samym końcu jest **Ogród post-apo** (rozdział 33): ruiny porośnięte drzewami i bluszczem, neon-sówka, zardzewiałe auto
+pełne kwiatów z kózką w goglach na dachu i mały robot, który podlewa kiełek. Rosną tu **Śrubowiec** — kwiat ze śrub, blaszek
+i sprężynek — i świecący **Promieniowiec**, a na jego doniczce siada ślimaczek o trzech oczkach. Otwiera się po ukończeniu
+Sowiego gaju. Jego tło wybierzesz potem w Kolekcji, tak jak każde inne.
+
+Kto ukończył już Księżycowy ogród, Drzewo świata albo Sowi gaj, przy następnym wejściu trafia od razu do pierwszej nowej krainy —
 cały dotychczasowy ogród (rośliny, ulepszenia, nasiona, drzewko) zostaje.
 
 - **Samouczek:** przy pierwszym wejściu dymek u góry ogrodu prowadzi przez 4 krótkie kroki (stuknięcia, pierwsza
@@ -47,7 +52,7 @@ cały dotychczasowy ogród (rośliny, ulepszenia, nasiona, drzewko) zostaje.
   „mld” (miliard), „bln” (bilion), „bld” (biliard), „tryl.” (trylion), „tryld” (tryliard), „kwadryl.” (kwadrylion)
   i dalej: „decyld” (decyliard) to jedynka i 63 zera, a najdłuższa nazwa — „tredecyld” — to jedynka i 81 zer.
   Na przykład „150 mln” to 150 milionów.
-- **Cel rozdziału:** pod licznikiem jest bieżący rozdział (np. „Rozdział 1/32: Parapet”) i jego cele z postępem.
+- **Cel rozdziału:** pod licznikiem jest bieżący rozdział (np. „Rozdział 1/33: Parapet”) i jego cele z postępem.
   Po wykonaniu wszystkich otwiera się kolejny rozdział z nowymi roślinami i ulepszeniami. W dalszych rozdziałach
   potrzeba kilku Wielkich Przesadzań — nasiona z nich przyspieszają ogród.
 - **Ogród:** każdy kupiony gatunek stoi w doniczce i każdy wygląda inaczej — monstera ma liście z wcięciami, pilea

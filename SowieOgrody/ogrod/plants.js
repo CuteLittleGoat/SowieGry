@@ -362,6 +362,15 @@ export function createPlantShapes(context) {
     context.fillStyle = "rgba(255, 255, 255, 0.6)";
     circle(x - r * 0.35, y - r * 0.25, r * 0.22);
   }
+  // Sześciokąt (nakrętka) o środku (x, y) i promieniu `r`, dodany do bieżącej ścieżki.
+  function hexPath(x, y, r, angle = 0) {
+    const corners = [];
+    for (let index = 0; index < 6; index += 1) {
+      const turned = angle + (index * TAU) / 6;
+      corners.push([x + Math.cos(turned) * r, y + Math.sin(turned) * r]);
+    }
+    polygonPath(corners);
+  }
   // Mała, puszysta sówka (środek (x, y), pół szerokości `r`): uszka, brzuszek w jasne piórka, oczy z tarczami, dziobek
   // i nóżki.
   function owlet(x, y, r, color, look, closed) {
@@ -4209,6 +4218,267 @@ export function createPlantShapes(context) {
         featherPath(x + drift * rx * 0.95, cy + ry * 0.2 + fall, 4.4 * s, 0.24, 1.2 + drift * 0.6, 0.3);
         context.fill();
         context.globalAlpha = 1;
+      }
+    },
+
+    // ---------- Rozdział 33 (uwaga K22): ogród post-apo ----------
+
+    // Śrubowiec: łodyga to gwintowany pręt, liście — zaśniedziałe klucze płaskie, a kwiat ma płatki z blaszek z nitami
+    // i nakrętkę z buzią pośrodku; od 2. etapu boczne kwiaty chwieją się na sprężynkach, od 4. mruga żaróweczka.
+    boltBloom(item, x, top, s, stage, time) {
+      const { color, accent } = item;
+      const patina = "#6fb39c";
+      const tall = 21 + stage * 8.2;
+      const at = turn(x, top, sway(time, x) * 0.7, s);
+      const bounce = (index) => Math.sin(time * 3.1 + index * 1.9) * 1.1;
+      const heads = [
+        { cx: at(0, -tall)[0], cy: at(0, -tall)[1], r: (6.4 + stage * 0.95) * s, from: null },
+        ...[
+          [-1, 0.62, 0.7],
+          [1, 0.5, 0.66],
+          [-1, 0.3, 0.56],
+          [1, 0.22, 0.52],
+        ]
+          .slice(0, stage - 1)
+          .map(([side, level, size], index) => {
+            const [cx, cy] = at(side * (12 + stage * 1.9 - index * 0.7), -tall * level - 5 + bounce(index));
+            return { cx, cy, r: (5.6 + stage * 0.8) * size * s, from: at(side * 1.6, -tall * level + 3) };
+          }),
+      ];
+      // Sprężynki do bocznych kwiatów: zygzak wokół prostej.
+      stroke(shade(accent, 0.12), 1.05 * s);
+      context.beginPath();
+      for (const { cx, cy, from } of heads) {
+        if (!from) continue;
+        const [dx, dy] = [cx - from[0], cy - from[1]];
+        const length = Math.hypot(dx, dy) || 1;
+        context.moveTo(...from);
+        for (let step = 1; step <= 28; step += 1) {
+          const t = step / 28;
+          const side = Math.sin(t * TAU * 6) * 2.1 * s * Math.min(1, t * 6, (1 - t) * 6 + 0.2);
+          context.lineTo(from[0] + dx * t - (dy / length) * side, from[1] + dy * t + (dx / length) * side);
+        }
+      }
+      context.stroke();
+      // Liście-klucze: trzonek i szczęki z wycięciem.
+      const leaves = [];
+      for (let index = 0; index < 2 + Math.min(stage, 4); index += 1) {
+        const side = index % 2 ? 1 : -1;
+        const row = Math.floor(index / 2);
+        const [bx, by] = at(side * 1.6, -(2 + row * 6.4));
+        const angle = side * (1.12 - row * 0.16) + Math.sin(time * 1.5 + index) * 0.05;
+        const length = (9.4 + stage * 0.7 - row * 1.5) * s;
+        leaves.push({ bx, by, angle, tip: [bx + Math.sin(angle) * length, by - Math.cos(angle) * length] });
+      }
+      for (const [tone, grow] of [
+        [shade(patina, -0.22), 0.7],
+        [patina, 0],
+      ]) {
+        stroke(tone, (2.5 + grow) * s);
+        context.beginPath();
+        for (const { bx, by, angle, tip } of leaves) {
+          context.moveTo(bx, by);
+          context.lineTo(...tip);
+          const [jx, jy] = [tip[0] + Math.sin(angle) * 2.5 * s, tip[1] - Math.cos(angle) * 2.5 * s];
+          const open = angle - Math.PI / 2;
+          context.moveTo(jx + Math.cos(open + 0.62) * 2.7 * s, jy + Math.sin(open + 0.62) * 2.7 * s);
+          context.arc(jx, jy, 2.7 * s, open + 0.62, open + TAU - 0.62);
+        }
+        context.stroke();
+      }
+      // Gwintowany pręt: cień, metal, skośne zwoje i połysk.
+      line(...at(0, 1), ...at(0, -tall), shade(accent, -0.3), 5.2 * s);
+      line(...at(0, 1), ...at(0, -tall), accent, 4.2 * s);
+      stroke(shade(accent, -0.28), 0.8 * s);
+      context.beginPath();
+      for (let level = 2; level < tall - 2; level += 2.6) {
+        context.moveTo(...at(-2, -level));
+        context.lineTo(...at(2, -level - 1.5));
+      }
+      context.stroke();
+      line(...at(-1.1, 0), ...at(-1.1, -tall), "rgba(255, 255, 255, 0.4)", 0.8 * s);
+      // Żaróweczka na kabelku: mruga, jakby prąd dopiero wracał.
+      if (stage >= 4) {
+        const [wx, wy] = at(1.6, -tall * 0.62);
+        const [lx, ly] = at(17.5 + Math.sin(time * 1.3) * 1.2, -tall * 0.8);
+        const on = (time * 0.7) % 3 > 0.35 || (time * 6) % 1 > 0.5;
+        curve(wx, wy, (wx + lx) / 2, wy - 12 * s, lx, ly - 3 * s, "#4a4358", 0.9 * s);
+        if (on) halo(lx, ly + 1.6 * s, 9 * s, "#ffe27a", 0.6);
+        context.fillStyle = "#4a4358";
+        context.fillRect(lx - 1.5 * s, ly - 3.4 * s, 3 * s, 2.8 * s);
+        context.fillStyle = on ? "#fff0a8" : "#d8d4c4";
+        circle(lx, ly + 1.7 * s, 2.9 * s);
+        context.fillStyle = "rgba(255, 255, 255, 0.9)";
+        circle(lx - 0.9 * s, ly + 0.7 * s, 0.8 * s);
+      }
+      // Kwiaty (boczne za głównym): blaszki z nitami i nakrętka z buzią.
+      for (const [index, { cx, cy, r }] of [...heads.entries()].reverse()) {
+        const spin = Math.sin(time * 0.8 + index * 1.7) * 0.22 + index * 0.3;
+        const tone = index % 2 ? "#e0a24e" : color;
+        for (const [part, shift] of [
+          [shade(tone, -0.24), 0.5],
+          [tone, 0],
+        ]) {
+          begin(part);
+          for (let petal = 0; petal < 8; petal += 1) {
+            const angle = spin + ((petal + shift) * TAU) / 8;
+            ellipsePath(cx + Math.cos(angle) * r * 0.86, cy + Math.sin(angle) * r * 0.86, r * 0.46, r * 0.31, angle);
+          }
+          context.fill();
+        }
+        begin(shade(accent, 0.55));
+        for (let rivet = 0; rivet < 8; rivet += 1) {
+          const angle = spin + (rivet * TAU) / 8;
+          circlePath(cx + Math.cos(angle) * r * 1.08, cy + Math.sin(angle) * r * 1.08, r * 0.09);
+        }
+        context.fill();
+        begin(shade(accent, -0.3));
+        hexPath(cx, cy, r * 0.8, spin);
+        context.fill();
+        begin(shade(accent, 0.3));
+        hexPath(cx, cy, r * 0.68, spin);
+        context.fill();
+        context.fillStyle = "#fff3dc";
+        circle(cx, cy, r * 0.52);
+        cuteFace(cx, cy - r * 0.04, r * 0.42, time, index * 1.3);
+      }
+    },
+
+    // Promieniowiec: kwiat z trzema szerokimi płatkami (jak znaczek promieniowania, tylko uśmiechnięty), który powoli się
+    // kręci i świeci na limonkowo; w liściach świecą kropki, w górę lecą iskierki, a od 4. etapu na doniczce siedzi
+    // ślimaczek o trzech oczkach.
+    trefoil(item, x, top, s, stage, time) {
+      const { color, accent } = item;
+      const dark = "#3f7a4a";
+      const heads = [
+        [0, 23 + stage * 7.4, 1],
+        [-1, 16 + stage * 4.9, 0.74],
+        [1, 13 + stage * 4.1, 0.7],
+      ].slice(0, 1 + Math.floor(stage / 2));
+      const placed = heads.map(([side, tall, size], index) => {
+        const cx = x + side * (10.5 + stage * 2.5) * s + sway(time, x, index) * 5 * s;
+        return { cx, cy: top - tall * s, r: (7.2 + stage * 1.15) * s * size, side, tall };
+      });
+      for (const [index, { cx, cy, r }] of placed.entries())
+        halo(cx, cy, r * 1.9, color, 0.5 + 0.18 * Math.sin(time * 2.2 + index * 1.4));
+      // Łodygi: ciemna z jasną, świecącą żyłką.
+      for (const [tone, thick] of [
+        [dark, 2.6],
+        [shade(color, 0.1), 0.9],
+      ]) {
+        stroke(tone, thick * s);
+        context.beginPath();
+        for (const { cx, cy, side, tall } of placed) {
+          context.moveTo(x + side * 1.4 * s, top + 1 * s);
+          context.quadraticCurveTo(x + side * 2 * s, top - tall * 0.6 * s, cx, cy);
+        }
+        context.stroke();
+      }
+      // Liście z trzema klapkami i świecącymi kropkami.
+      const leaves = [];
+      for (let index = 0; index < 2 + stage; index += 1) {
+        const side = index % 2 ? 1 : -1;
+        const row = Math.floor(index / 2);
+        const angle = side * (1.22 - row * 0.2) + sway(time, x, index);
+        leaves.push({
+          lx: x + side * 1.2 * s,
+          ly: top - (1 + row * 5) * s,
+          angle,
+          size: (12 + stage * 1.1 - row * 2) * s,
+        });
+      }
+      begin(dark);
+      for (const { lx, ly, angle, size } of leaves) {
+        leafPath(lx, ly, size, size * 0.3, angle);
+        for (const side of [-1, 1]) {
+          const from = turn(lx, ly, angle, size)(0, -0.35);
+          leafPath(...from, size * 0.46, size * 0.17, angle + side * 0.75);
+        }
+      }
+      context.fill();
+      begin(color);
+      for (const { lx, ly, angle, size } of leaves) {
+        const at = turn(lx, ly, angle, size);
+        for (const [px, py, pr] of [
+          [0, -0.38, 0.055],
+          [0, -0.6, 0.045],
+          [0, -0.8, 0.035],
+        ])
+          circlePath(...at(px, py), Math.max(0.6, size * pr));
+      }
+      context.fill();
+      // Kwiaty: trzy ciemne działki w przerwach, trzy świecące płatki, żółty środek z buzią.
+      const wedge = (cx, cy, r, angle, half) => {
+        context.moveTo(cx + Math.cos(angle - half) * r * 0.4, cy + Math.sin(angle - half) * r * 0.4);
+        context.arc(cx, cy, r, angle - half, angle + half);
+        context.lineTo(cx + Math.cos(angle + half) * r * 0.4, cy + Math.sin(angle + half) * r * 0.4);
+        context.closePath();
+      };
+      for (const [index, { cx, cy, r }] of [...placed.entries()].reverse()) {
+        const spin = time * 0.35 * (index % 2 ? -1 : 1) + index * 0.8 - Math.PI / 2;
+        begin(dark);
+        for (let part = 0; part < 3; part += 1) {
+          const angle = spin + ((part + 0.5) * TAU) / 3;
+          ellipsePath(cx + Math.cos(angle) * r * 0.62, cy + Math.sin(angle) * r * 0.62, r * 0.4, r * 0.2, angle);
+        }
+        context.fill();
+        for (const [tone, radius, half, thick] of [
+          [shade(color, -0.32), 1.12, 0.5, 0.22],
+          [color, 1.1, 0.46, 0.12],
+          [shade(color, 0.45), 0.86, 0.26, 0.08],
+        ]) {
+          begin(tone);
+          for (let part = 0; part < 3; part += 1) wedge(cx, cy, r * radius, spin + (part * TAU) / 3, half);
+          context.fill();
+          stroke(tone, r * thick);
+          context.stroke();
+        }
+        context.fillStyle = shade(accent, -0.25);
+        circle(cx, cy, r * 0.54);
+        context.fillStyle = accent;
+        circle(cx, cy, r * 0.47);
+        cuteFace(cx, cy - r * 0.03, r * 0.38, time, index * 1.5 + 0.4);
+      }
+      // Świecące iskierki lecące w górę.
+      const range = (26 + stage * 9) * s;
+      for (let spark = 0; spark < 2 + stage; spark += 1) {
+        const rise = (time * 7 * s + spark * range * 0.31) % range;
+        context.globalAlpha = Math.sin((rise / range) * Math.PI) * 0.9;
+        context.fillStyle = spark % 3 ? color : accent;
+        circle(
+          x + Math.sin(spark * 2.3 + time * 0.8) * (9 + stage * 2) * s,
+          top - 4 * s - rise,
+          (0.8 + (spark % 2) * 0.45) * s,
+        );
+      }
+      context.globalAlpha = 1;
+      if (stage >= 4) {
+        // Ślimaczek: muszla ze spiralą i trzy czułki z oczkami.
+        const gx = x + 7.5 * s;
+        const gy = top - 0.6 * s;
+        const peek = Math.sin(time * 0.9) * 0.5;
+        begin("#cdeb9a");
+        ellipsePath(gx + 1.2 * s, gy, 6.4 * s, 1.7 * s);
+        ellipsePath(gx + 6 * s, gy - 2.2 * s, 2.1 * s, 2.9 * s, 0.25);
+        context.fill();
+        context.fillStyle = "#a77fd8";
+        circle(gx - 0.6 * s, gy - 3.8 * s, 4.2 * s);
+        stroke("#d9c2f4", 1 * s);
+        context.beginPath();
+        for (let step = 0; step <= 14; step += 1) {
+          const angle = step * 0.75;
+          const radius = (0.3 + step * 0.22) * s;
+          const point = [gx - 0.6 * s + Math.cos(angle) * radius, gy - 3.8 * s + Math.sin(angle) * radius];
+          if (step) context.lineTo(...point);
+          else context.moveTo(...point);
+        }
+        context.stroke();
+        for (const [index, reach] of [-1.9, 0.2, 2.3].entries()) {
+          const ex = gx + (6.2 + reach + peek * 0.6) * s;
+          const ey = gy - (8 + (index === 1 ? 1.7 : 0)) * s;
+          line(gx + 6.2 * s, gy - 4 * s, ex, ey, "#cdeb9a", 0.9 * s);
+          eye(ex, ey, 1.35 * s, peek, blinking(time, index * 0.5));
+        }
       }
     },
   };

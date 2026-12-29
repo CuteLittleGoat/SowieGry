@@ -42,13 +42,13 @@ const PHONE = {
     "Mozilla/5.0 (Linux; Android 13; Redmi Note 10 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36",
 };
 
-// Sowie Ogrody „późna gra”: 31 rozdziałów, wszystkie 63 gatunki po 150 sztuk (najwięcej rysowania).
+// Sowie Ogrody „późna gra”: 32 rozdziały, wszystkie 65 gatunków po 150 sztuk (najwięcej rysowania).
 const CHAPTERS =
-  "parapet balkon dzialka basen szklarnia arboretum palmiarnia dzungla japonski oaza zimowy wodny dach ksiezycowy czarownica nawiedzony zaczarowany smoczy grota wrozki podniebny drzewoSwiata podwodny cukierkowy koziaHala herbaciany czasu dinozaury muzyczny zorza kosmiczny".split(
+  "parapet balkon dzialka basen szklarnia arboretum palmiarnia dzungla japonski oaza zimowy wodny dach ksiezycowy czarownica nawiedzony zaczarowany smoczy grota wrozki podniebny drzewoSwiata podwodny cukierkowy koziaHala herbaciany czasu dinozaury muzyczny zorza kosmiczny sowiGaj".split(
     " ",
   );
 const PLANTS =
-  "monstera pilea paproc alokazja kaktus slonecznik storczyk lotos bonsai mutant zloteDrzewko palma strelicja bambus dzbanecznik sakura klon agawa daktylowiec ciemiernik ostrokrzew grzybienie wiktoria lawenda figowiec ksiezycowa gwiezdny belladonna mandragora tojad dynia kwiatPaproci muchomor smoczeDrzewo ognisty krysztalowaRoza dzwonek naparstnica tulipan chmurnik sowiStorczyk feniks drzewoZycia koralowiec ukwial lizakowiec wataCukrowa szarotka kozibrod herbata filizankowiec passiflora zegarowiec skrzyp mucholowka anielskaTraba nutkowiec makPolarny zorzowiec planetowiec kometnik sowiaWierzba sowieDrzewo".split(
+  "monstera pilea paproc alokazja kaktus slonecznik storczyk lotos bonsai mutant zloteDrzewko palma strelicja bambus dzbanecznik sakura klon agawa daktylowiec ciemiernik ostrokrzew grzybienie wiktoria lawenda figowiec ksiezycowa gwiezdny belladonna mandragora tojad dynia kwiatPaproci muchomor smoczeDrzewo ognisty krysztalowaRoza dzwonek naparstnica tulipan chmurnik sowiStorczyk feniks drzewoZycia koralowiec ukwial lizakowiec wataCukrowa szarotka kozibrod herbata filizankowiec passiflora zegarowiec skrzyp mucholowka anielskaTraba nutkowiec makPolarny zorzowiec planetowiec kometnik sowiaWierzba sowieDrzewo srubowiec promieniowiec".split(
     " ",
   );
 const LATE_GARDEN = {

@@ -4,6 +4,7 @@
 const { test, expect, waitForCloud, watchErrors, setVisibility, swipe } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 const poDrzewieSwiata = require("../../unit/ogrody-po-22.json");
+const poSowimGaju = require("../../unit/ogrody-po-32.json");
 
 // Otwiera Sowie Ogrody i czeka na grę; `state` — stan gry z haka testowego.
 async function openGarden(page, url = "/SowieOgrody/") {
@@ -19,7 +20,7 @@ test("nowe Sowie Ogrody: stuknięcia zbierają liście, pierwsza Monstera, cel r
 }) => {
   const errors = watchErrors(page);
   await openGarden(page);
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 1/32: Parapet");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 1/33: Parapet");
   await expect(page.locator("[data-goal]")).toContainText("Kup 5 Monster");
   const garden = page.locator("[data-canvas]");
   for (let index = 0; index < 16; index += 1) await garden.click({ position: { x: 60 + index * 4, y: 60 } });
@@ -64,7 +65,7 @@ test("nowe Sowie Ogrody: Parapet ukończony → Balkon, konewka z zakładki Ulep
   await expect(
     page.locator(".sowie-toast-chip", { hasText: "Rozdział „Parapet” ukończony! Teraz: Balkon" }),
   ).toBeVisible();
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 2/32: Balkon");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 2/33: Balkon");
   await expect(page.locator('[data-plant="paproc"]')).toBeVisible();
   await page.getByRole("tab", { name: "Ulepszenia" }).click();
   await page.locator('[data-upgrade="konewka"]').click();
@@ -113,7 +114,7 @@ test("nowe Sowie Ogrody: dawny postęp (stan v2) przechodzi bez strat i zapisuje
   expect(migrated.upgrades).toEqual({ rekawiczki: 1, konewka: 1 });
   expect(migrated.seeds).toBe(3);
   expect(migrated.stats.taps).toBe(321);
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 2/32: Balkon");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 2/33: Balkon");
   await page.evaluate(() => window.SowieOgrody.save());
   await page.evaluate(() => window.SowieCloud.flush());
   const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/ogrody");
@@ -618,7 +619,7 @@ test("Sowie Ogrody (uwagi O2, O3): ogród po sześciu rozdziałach dostaje Palmi
   const errors = watchErrors(page);
   await openGarden(page, cloudUrl("/SowieOgrody/", project));
   // Nowy rozdział zamiast „ukończonego” Arboretum; postęp bez zmian.
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 7/32: Palmiarnia");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 7/33: Palmiarnia");
   await expect(page.locator("[data-goal]")).toContainText("Kup");
   const loaded = await state(page);
   expect(loaded.plants).toMatchObject(finished.plants);
@@ -704,7 +705,7 @@ test("Sowie Ogrody (uwagi O9–O12): po Księżycowym ogrodzie Ogród czarownicy
   const errors = watchErrors(page);
   await openGarden(page, cloudUrl("/SowieOgrody/", project));
   // Nowy rozdział zamiast „ukończonego” Księżycowego ogrodu; postęp bez zmian.
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 15/32: Ogród czarownicy");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 15/33: Ogród czarownicy");
   await expect(page.locator("[data-goal]")).toContainText("Kup 10 Belladonn");
   const loaded = await state(page);
   expect(loaded.plants).toMatchObject(finished.plants);
@@ -742,7 +743,7 @@ test("Sowie Ogrody (uwagi O9–O12): po Księżycowym ogrodzie Ogród czarownicy
   expect(await page.evaluate(() => window.SowieOgrody.scene())).toBe("czarownica");
   await page.getByRole("tab", { name: "Kolekcja" }).click();
   await expect(page.locator(".ogrod-scenes [data-scene]")).toHaveCount(15);
-  await expect(page.locator("[data-panel]")).toContainText("Gatunki w ogrodzie (3/63)");
+  await expect(page.locator("[data-panel]")).toContainText("Gatunki w ogrodzie (3/65)");
   // Rośliny Ogrodu czarownicy w ogrodzie (własne rysunki z plants.js) — rysują się bez błędów; cel rozdziału wykonany.
   await page.evaluate(() => {
     window.SowieOgrody.give(1e30);
@@ -750,7 +751,7 @@ test("Sowie Ogrody (uwagi O9–O12): po Księżycowym ogrodzie Ogród czarownicy
     window.SowieOgrody.buy("mandragora", 5);
     window.SowieOgrody.upgrade("kociol");
   });
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 16/32: Nawiedzony ogród");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 16/33: Nawiedzony ogród");
   await page.waitForTimeout(300);
   // Zapis: rozdziały i rośliny w bazie bez strat, nazwa bieżącego rozdziału w podsumowaniu.
   await page.evaluate(() => window.SowieCloud.flush());
@@ -776,7 +777,7 @@ test("Sowie Ogrody (uwaga K8): kto skończył Drzewo świata, wchodzi do Podwodn
   });
   const errors = watchErrors(page);
   await openGarden(page, cloudUrl("/SowieOgrody/", project));
-  await expect(page.locator("[data-goal]")).toContainText("Rozdział 23/32: Podwodny ogród");
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 23/33: Podwodny ogród");
   await expect(page.locator("[data-goal]")).toContainText("Kup 10 Koralowców");
   const loaded = await state(page);
   for (const [id, count] of Object.entries(finished.plants)) expect(loaded.plants[id]).toBeGreaterThanOrEqual(count);
@@ -816,7 +817,7 @@ test("Sowie Ogrody (uwaga K8): kto skończył Drzewo świata, wchodzi do Podwodn
       },
       [[first, second], upgradesOf[index]],
     );
-    await expect(page.locator("[data-goal]")).toContainText(`Rozdział ${index + 24}/32: ${next}`);
+    await expect(page.locator("[data-goal]")).toContainText(`Rozdział ${index + 24}/33: ${next}`);
     // Klatka z nowym tłem i roślinami.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   }
@@ -842,6 +843,57 @@ test("Sowie Ogrody (uwaga K8): kto skończył Drzewo świata, wchodzi do Podwodn
   expect(errors).toEqual([]);
 });
 
+test("Sowie Ogrody (uwaga K22): kto skończył Sowi gaj, wchodzi do Ogrodu post-apo — nic nie ginie, tło wybiera się w Kolekcji (emulator)", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  // Zapis z symulatora tuż po ukończeniu 32. rozdziału (ten sam co w testach jednostkowych).
+  const finished = { ...poSowimGaju, savedAt: Date.now(), tutorialDone: true };
+  await seedDoc(project, "sowiegry/profil/sowiegry_gry/ogrody", {
+    state: JSON.stringify(finished),
+    saveVersion: 3,
+  });
+  const errors = watchErrors(page);
+  await openGarden(page, cloudUrl("/SowieOgrody/", project));
+  await expect(page.locator("[data-goal]")).toContainText("Rozdział 33/33: Ogród post-apo");
+  await expect(page.locator("[data-goal]")).toContainText("Kup 10 Śrubowców");
+  const loaded = await state(page);
+  for (const [id, count] of Object.entries(finished.plants)) expect(loaded.plants[id]).toBeGreaterThanOrEqual(count);
+  for (const key of ["upgrades", "prestige", "chapters"]) expect(loaded[key]).toMatchObject(finished[key]);
+  expect(loaded.seeds).toBe(finished.seeds);
+  expect(await page.evaluate(() => window.SowieOgrody.scene())).toBe("postapo");
+  await expect(page.locator('[data-plant="srubowiec"]')).toContainText("Śrubowiec");
+  await expect(page.locator('[data-plant="promieniowiec"]')).toContainText("Promieniowiec");
+  await page.getByRole("tab", { name: "Ulepszenia" }).click();
+  await expect(page.locator('[data-upgrade-card="robotOgrodnik"]')).toContainText("o 12 h dłużej");
+  // Cele spełnione: ostatni rozdział ukończony, a jego tło jest do wyboru w Kolekcji obok dawnych.
+  await page.evaluate(() => {
+    window.SowieOgrody.give(1e70);
+    for (const plant of ["srubowiec", "promieniowiec"]) window.SowieOgrody.buy(plant, 100);
+    // Trzy gatunki, których w zapisie nie ma w tym cyklu (po Wielkim Przesadzaniu) — razem wszystkie 65.
+    for (const plant of ["zorzowiec", "planetowiec", "kometnik"]) window.SowieOgrody.buy(plant, 1);
+    window.SowieOgrody.upgrade("przytulnySchron");
+  });
+  await expect(page.locator("[data-goal]")).toContainText("ukończony");
+  await page.getByRole("tab", { name: "Kolekcja" }).click();
+  await expect(page.locator("[data-panel]")).toContainText("Gatunki w ogrodzie (65/65)");
+  await page.getByRole("button", { name: "Sowi gaj" }).click();
+  await expect.poll(() => page.evaluate(() => window.SowieOgrody.scene())).toBe("sowiGaj");
+  await page.getByRole("button", { name: "Ogród post-apo" }).click();
+  await expect.poll(() => page.evaluate(() => window.SowieOgrody.scene())).toBe("postapo");
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.evaluate(() => window.SowieCloud.flush());
+  await expect
+    .poll(async () => {
+      const doc = await readDoc(project, "sowiegry/profil/sowiegry_gry/ogrody");
+      const saved = JSON.parse(doc.state);
+      return [saved.chapters?.sowiGaj, saved.chapters?.postapo, saved.plants?.srubowiec, saved.scene];
+    })
+    .toEqual([true, true, 100, "postapo"]);
+  expect(errors).toEqual([]);
+});
+
 // Półka (uwaga z 2026-11-11): „rośliny były duże i przesuwały się w linii tak, aby można było widzieć wszystkie i aby
 // nie znikały z półki i nie robiły się małe” — strzałki po bokach ogrodu i przesunięcie palcem.
 const shelfInfo = (page) => page.evaluate(() => window.SowieOgrody.shelf());
@@ -864,7 +916,7 @@ async function quietGarden(page) {
   await settle(page);
 }
 
-test("półka (uwaga z 2026-11-11): wszystkie gatunki (63) w jednej linii, bez zmniejszania; strzałki pokazują każdy", async ({
+test("półka (uwaga z 2026-11-11): wszystkie gatunki (65) w jednej linii, bez zmniejszania; strzałki pokazują każdy", async ({
   page,
 }) => {
   const errors = watchErrors(page);
@@ -880,7 +932,7 @@ test("półka (uwaga z 2026-11-11): wszystkie gatunki (63) w jednej linii, bez z
   const ids = await ogrod(page, "plants");
   await ogrod(page, "setPlants", Object.fromEntries(ids.map((id) => [id, 1])));
   const full = await settle(page);
-  expect(ids.length).toBe(63);
+  expect(ids.length).toBe(65);
   expect(Object.keys(full.spots).length).toBe(ids.length);
   expect(full.spots.monstera.scale).toBeCloseTo(alone.spots.monstera.scale, 9);
   // Jedna linia: ta sama wysokość, kolejność rozdziałów, odstęp co najmniej miejsce na roślinę (64 jednostki).
@@ -906,7 +958,7 @@ test("półka (uwaga z 2026-11-11): wszystkie gatunki (63) w jednej linii, bez z
     const info = await settle(page);
     for (const [id, spot] of Object.entries(info.spots)) if (spot.visible) seen.add(id);
     presses += 1;
-    expect(presses).toBeLessThan(45);
+    expect(presses).toBeLessThan(47);
   }
   expect([...seen].sort()).toEqual([...ids].sort());
   const end = await shelfInfo(page);

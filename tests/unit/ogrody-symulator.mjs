@@ -1,5 +1,5 @@
 // Symulator długiej gry w Sowich Ogrodach — wspólny dla `ogrody-ekonomia.test.mjs` (rozdziały 1–22) i
-// `ogrody-krainy.test.mjs` (rozdziały 23–32). Osobne pliki testów idą równolegle, więc sprawdzenie całej gry trwa
+// `ogrody-krainy.test.mjs` (rozdziały 23–33). Osobne pliki testów idą równolegle, więc sprawdzenie całej gry trwa
 // tyle, co dłuższa z dwóch części.
 import { CHAPTERS } from "../../SowieOgrody/ogrod/config.js";
 import { plantById, plantCost, prestigeSeeds, production } from "../../SowieOgrody/ogrod/economy.js";

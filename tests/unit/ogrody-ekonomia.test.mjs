@@ -42,9 +42,9 @@ function garden(state = defaultState(0)) {
   return { clock, garden: createGarden({ state, now: () => clock.now }) };
 }
 
-test("dane: 32 rozdziały z 3–5 celami, 63 rośliny od tańszych do droższych, ulepszenia, nawozy i drzewko prestiżu 6 × 3", () => {
-  // Rozdziały 7–14 (uwaga O3, 2026-11-01), 15–22 (uwaga O9, 2026-11-15) i 23–32 (uwaga K8, 2026-12-24) dopisane na
-  // końcu — identyfikatory wcześniejszych bez zmian.
+test("dane: 33 rozdziały z 3–5 celami, 65 roślin od tańszych do droższych, ulepszenia, nawozy i drzewko prestiżu 6 × 3", () => {
+  // Rozdziały 7–14 (uwaga O3, 2026-11-01), 15–22 (uwaga O9, 2026-11-15), 23–32 (uwaga K8, 2026-12-24) i 33 (uwaga
+  // K22, 2026-12-29) dopisane na końcu — identyfikatory wcześniejszych bez zmian.
   assert.deepEqual(
     CHAPTERS.map((chapter) => chapter.id),
     [
@@ -80,10 +80,11 @@ test("dane: 32 rozdziały z 3–5 celami, 63 rośliny od tańszych do droższych
       "zorza",
       "kosmiczny",
       "sowiGaj",
+      "postapo",
     ],
   );
   for (const chapter of CHAPTERS) assert.ok(chapter.goals.length >= 3 && chapter.goals.length <= 5, chapter.id);
-  assert.equal(PLANTS.length, 63);
+  assert.equal(PLANTS.length, 65);
   assert.deepEqual(
     PLANTS.slice(0, 11).map((plant) => plant.id),
     [
@@ -139,7 +140,7 @@ test("dane: 32 rozdziały z 3–5 celami, 63 rośliny od tańszych do droższych
       "drzewoZycia",
     ],
   );
-  // Rośliny rozdziałów 23–32 (uwaga K8): dalekie krainy.
+  // Rośliny rozdziałów 23–32 (uwaga K8): dalekie krainy; 33 (uwaga K22): ogród post-apo.
   assert.deepEqual(
     PLANTS.slice(43).map((plant) => plant.id),
     [
@@ -163,6 +164,8 @@ test("dane: 32 rozdziały z 3–5 celami, 63 rośliny od tańszych do droższych
       "kometnik",
       "sowiaWierzba",
       "sowieDrzewo",
+      "srubowiec",
+      "promieniowiec",
     ],
   );
   for (const chapter of CHAPTERS.slice(6)) {

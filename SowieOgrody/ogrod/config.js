@@ -324,6 +324,16 @@ export const CHAPTERS = Object.freeze([
       { id: "lpssowiGaj", text: "Produkuj 1 nonyld liści na sekundę", kind: "lps", target: 1e57 },
     ],
   },
+  // Rozdział 33 (uwaga K22, 2026-12-29: „mapa post-apo”) — dopisany na końcu, identyfikator na zawsze.
+  {
+    id: "postapo",
+    name: "Ogród post-apo",
+    goals: [
+      { id: "srubowiec10", text: "Kup 10 Śrubowców", kind: "plant", plant: "srubowiec", target: 10 },
+      { id: "promieniowiec5", text: "Kup 5 Promieniowców", kind: "plant", plant: "promieniowiec", target: 5 },
+      { id: "przytulnySchron", text: "Kup Przytulny schron", kind: "upgrade", upgrade: "przytulnySchron", target: 1 },
+    ],
+  },
 ]);
 
 // Rośliny (generatory liści): cena `cost` × `growth`^posiadane, produkcja `prod` liści/s za sztukę. Kamienie
@@ -1029,6 +1039,30 @@ const PLANT_LIST = Object.freeze([
     color: "#5fae6a",
     accent: "#a8764a",
     shape: "owlTree",
+  },
+  // Rośliny rozdziału 33 (uwaga K22): wyrosły ze złomu i z zielonej poświaty. Pierwsza jest droższa o cały rozdział
+  // dalej (cena ×64, produkcja ×27), bo gracz kończy Sowi gaj z dużym zapasem — inaczej kraina trwałaby kilka minut.
+  {
+    id: "srubowiec",
+    name: "Śrubowiec",
+    chapter: "postapo",
+    cost: 8.7e60,
+    prod: 2.45e44,
+    growth: 1.17,
+    color: "#d9824a",
+    accent: "#7f97a0",
+    shape: "boltBloom",
+  },
+  {
+    id: "promieniowiec",
+    name: "Promieniowiec",
+    chapter: "postapo",
+    cost: 6.96e61,
+    prod: 1.27e45,
+    growth: 1.17,
+    color: "#b4ec3a",
+    accent: "#ffd84a",
+    shape: "trefoil",
   },
 ]);
 
@@ -1872,6 +1906,30 @@ export const UPGRADES = Object.freeze([
     cost: 1.53e59,
     text: "Wielkie Przesadzanie daje o 50% więcej nasion.",
     effect: { seeds: 0.5 },
+  },
+  {
+    id: "przytulnySchron",
+    name: "Przytulny schron",
+    chapter: "postapo",
+    cost: 4.35e60,
+    text: "Rośliny Ogrodu post-apo ×2.",
+    effect: { chapter: { postapo: 2 } },
+  },
+  {
+    id: "agregatNaZoledzie",
+    name: "Agregat na żołędzie",
+    chapter: "postapo",
+    cost: 3.48e61,
+    text: "Wszystkie rośliny ×1,5.",
+    effect: { global: 1.5 },
+  },
+  {
+    id: "robotOgrodnik",
+    name: "Robot ogrodnik",
+    chapter: "postapo",
+    cost: 7.83e61,
+    text: "Ogród rośnie bez Ciebie o 12 h dłużej.",
+    effect: { offline: 12 * 3600 },
   },
   // Nawozy gatunków (uwaga O6): każda roślina poza Monsterą (ma „Nawóz monster”) ×2, cena 1000 × cena
   // pierwszej sztuki, w rozdziale rośliny.

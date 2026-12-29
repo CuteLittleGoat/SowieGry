@@ -110,6 +110,8 @@ export const PLANT_BOUNDS = Object.freeze({
   kometnik: [48, 34, 101],
   sowiaWierzba: [45, 45, 101],
   sowieDrzewo: [38, 38, 105],
+  srubowiec: [36, 35, 102],
+  promieniowiec: [45, 44, 108],
 });
 
 // Stała faza ruchu gatunku (kołysanie, rozglądanie się) — niezależna od położenia na półce.

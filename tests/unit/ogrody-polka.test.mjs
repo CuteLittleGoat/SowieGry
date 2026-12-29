@@ -138,7 +138,7 @@ test("strzałki: roślina ucięta przy krawędzi staje się pierwszą z drugiej 
   assert.equal(scroll.offset(), 0);
   assert.deepEqual([scroll.info().canPrev, scroll.info().canNext], [false, true]);
   // Szybkie stuknięcia sumują się (cel liczony od poprzedniego celu), a na końcu strzałka w prawo znika.
-  for (let press = 0; press < 20; press += 1) scroll.page(1);
+  for (let press = 0; press < Math.ceil(layout.max / 360); press += 1) scroll.page(1);
   for (let frame = 0; frame < 240; frame += 1) scroll.update(1 / 60);
   assert.equal(scroll.offset(), layout.max);
   assert.deepEqual([scroll.info().canPrev, scroll.info().canNext], [true, false]);

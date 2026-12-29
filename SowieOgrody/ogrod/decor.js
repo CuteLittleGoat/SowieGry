@@ -1,5 +1,5 @@
 // Sowie Ogrody — ozdoby rozdziałów od 7. (uwagi O3 i O7, 2026-11-01; rozdziały 15–22 — uwaga O9, 2026-11-15; rozdziały
-// 23–32 — uwaga K8, 2026-12-24):
+// 23–32 — uwaga K8, 2026-12-24; rozdział 33 — uwaga K22, 2026-12-29):
 // kolory i dekoracje teł. Rysowane w render.js: `drawSceneDecor` między niebem a podłożem (podłoże od `floor` = 60%
 // wysokości). Kształty roślin były tu do uwagi O10 — od niej są w plants.js.
 
@@ -33,6 +33,8 @@ export const NEW_SCENES = Object.freeze({
   zorza: ["#0f1f3f", "#2f5f7a", "#eaf6ff"],
   kosmiczny: ["#140f33", "#4a2f7a", "#8a86a8"],
   sowiGaj: ["#33456b", "#f0c08f", "#5f8a4a"],
+  // Rozdział 33 (uwaga K22).
+  postapo: ["#6fa39c", "#f6dfa6", "#a39a86"],
 });
 
 // Dekoracje: (context, szerokość, wysokość, floor, czas w s).
@@ -2073,6 +2075,160 @@ const DECOR = {
     }
     fireflies(context, width, floor, 10, time, "#fff0a0");
   },
+
+  // Ogród post-apo: turkusowo-żółta mgła, a w niej ruiny wieżowców, które zarosły drzewami i bluszczem (w kilku oknach
+  // świeci się światło). Po lewej zardzewiałe auto pełne kwiatów i kózka w goglach na dachu, dalej mrugający
+  // neon-sówka, po prawej wieża ciśnień i mały robot, który podlewa kiełek. Toczy się kłębek gałązek, ze szczelin
+  // rosną mlecze, a dmuchawce lecą w górę.
+  postapo(context, width, height, floor, time) {
+    const u = Math.max(0.68, Math.min(1.15, floor / 178));
+    for (const [radius, alpha] of [
+      [50, 0.16],
+      [36, 0.26],
+      [23, 0.9],
+    ]) {
+      context.fillStyle = `rgba(255, 244, 200, ${alpha})`;
+      circle(context, width * 0.56, height * 0.17, radius * u);
+    }
+    // Smugi pyłu na niebie.
+    for (let streak = 0; streak < 4; streak += 1) {
+      const span = width + 160;
+      const sx = ((time * (3 + streak) + streak * span * 0.31) % span) - 80;
+      context.fillStyle = "rgba(255, 246, 214, 0.3)";
+      ellipse(context, sx, height * (0.07 + streak * 0.075), 46 + streak * 7, 5);
+    }
+    // Dalekie ruiny we mgle.
+    context.fillStyle = "rgba(94, 128, 130, 0.42)";
+    for (const [fx, wide, tall, cut] of [
+      [0.02, 0.12, 0.36, 0.08],
+      [0.2, 0.09, 0.44, -0.07],
+      [0.36, 0.13, 0.3, 0.05],
+      [0.62, 0.1, 0.4, -0.08],
+      [0.77, 0.12, 0.47, 0.06],
+      [0.92, 0.12, 0.33, -0.05],
+    ]) {
+      const left = width * fx;
+      const right = left + width * wide;
+      const top = floor - height * tall;
+      polygon(context, [
+        [left, floor],
+        [left, top + height * Math.max(0, cut)],
+        [left + (right - left) * 0.45, top + height * 0.02],
+        [left + (right - left) * 0.6, top + height * 0.055],
+        [right, top + height * Math.max(0, -cut)],
+        [right, floor],
+      ]);
+    }
+    ruin(context, -6, floor, width * 0.2 + 6, height * 0.42, "#8d9a92", 1, [4, 9], time);
+    ruin(context, width * 0.81, floor, width * 0.2, height * 0.46, "#968c82", 3, [2, 7], time);
+    ruin(context, width * 0.6, floor, width * 0.13, height * 0.3, "#84938f", 5, [3], time);
+    neonOwl(context, width * 0.37, floor, u, time);
+    // Wieża ciśnień: nogi z krzyżakami, zbiornik z łatą i kapiąca woda.
+    const wx = width * 0.905;
+    const deck = floor - 64 * u;
+    context.strokeStyle = "#6a5f66";
+    context.lineWidth = 3 * u;
+    context.beginPath();
+    for (const side of [-1, 1]) {
+      context.moveTo(wx + side * 22 * u, floor);
+      context.lineTo(wx + side * 15 * u, deck);
+    }
+    context.stroke();
+    context.lineWidth = 1.6 * u;
+    context.beginPath();
+    context.moveTo(wx - 21 * u, floor - 8 * u);
+    context.lineTo(wx + 16.5 * u, floor - 46 * u);
+    context.moveTo(wx + 21 * u, floor - 8 * u);
+    context.lineTo(wx - 16.5 * u, floor - 46 * u);
+    context.stroke();
+    context.fillStyle = "#a8704a";
+    context.beginPath();
+    context.roundRect(wx - 21 * u, deck - 34 * u, 42 * u, 36 * u, 5 * u);
+    context.fill();
+    context.fillStyle = "#8a5838";
+    for (const band of [-28, -14, -1]) context.fillRect(wx - 21 * u, deck + band * u, 42 * u, 2.4 * u);
+    polygon(context, [
+      [wx - 25 * u, deck - 33 * u],
+      [wx, deck - 51 * u],
+      [wx + 25 * u, deck - 33 * u],
+    ]);
+    context.fillStyle = "#9fc4bd";
+    context.fillRect(wx + 3 * u, deck - 24 * u, 11 * u, 8.5 * u);
+    heartDecor(context, wx - 9 * u, deck - 8 * u, 4 * u, "#ffd9a8");
+    const drip = (time * 0.8) % 1;
+    context.fillStyle = "#7fd0f0";
+    ellipse(context, wx - 13 * u, deck + 4 * u + drip * drip * 56 * u, 1.5 * u, 2.6 * u);
+    // Auto z kózką na dachu (gogle na czole ruszają się razem z głową).
+    const cx = Math.max(44 * u, width * 0.15);
+    rustyCar(context, cx, floor, u, time);
+    const gx = cx - 6 * u;
+    const gy = floor - 38.5 * u;
+    const size = 0.72 * u;
+    goat(context, gx, gy, size, 1, "#fff6ec", time, 1.2);
+    const nibble = Math.max(0, Math.sin(time * 0.6 + 1.2)) ** 2 * 9;
+    context.save();
+    context.translate(gx, gy);
+    context.scale(size, size);
+    context.translate(18, -31 + nibble);
+    context.strokeStyle = "#4a4358";
+    context.lineWidth = 2.4;
+    context.beginPath();
+    context.moveTo(-7.6, -3);
+    context.lineTo(5.8, -7);
+    context.stroke();
+    context.fillStyle = "#c98a3a";
+    circle(context, 1.4, -6.6, 3.8);
+    context.fillStyle = "#8fe0ea";
+    circle(context, 1.4, -6.6, 2.5);
+    context.fillStyle = "rgba(255, 255, 255, 0.85)";
+    circle(context, 0.5, -7.5, 0.85);
+    context.restore();
+    gardenRobot(context, width * 0.735, floor, u, time);
+    // Kłębek suchych gałązek.
+    const span = width * 1.9;
+    const roll = (time * 26) % span;
+    if (roll < width + 40) {
+      const tx = roll - 20;
+      const ty = floor - 9 * u - Math.abs(Math.sin(time * 2.6)) * 9 * u;
+      context.strokeStyle = "#a8814f";
+      context.lineWidth = 1.5 * u;
+      context.beginPath();
+      for (let twig = 0; twig < 5; twig += 1) {
+        const angle = time * 3 + (twig * Math.PI) / 5;
+        context.moveTo(tx + Math.cos(angle) * 9 * u, ty + Math.sin(angle) * 9 * u);
+        context.ellipse(tx, ty, 9 * u, (3 + twig) * u, angle, 0, Math.PI * 2);
+      }
+      context.stroke();
+    }
+    // Mlecze ze szczelin i lecące nasionka.
+    for (const [fx, tall, puff] of [
+      [0.29, 13, false],
+      [0.45, 17, true],
+      [0.49, 11, false],
+      [0.585, 14, true],
+      [0.97, 15, false],
+    ])
+      dandelion(context, width * fx, floor, tall * u, puff, time);
+    context.lineWidth = 0.9;
+    for (let seed = 0; seed < 7; seed += 1) {
+      const rise = (time * (9 + (seed % 3) * 2) + seed * 41) % (floor * 0.9);
+      const sx = width * (0.44 + (seed % 2) * 0.14) + rise * (0.25 + (seed % 3) * 0.16) + Math.sin(time + seed) * 5;
+      const sy = floor - 16 * u - rise;
+      context.globalAlpha = Math.max(0, 1 - rise / (floor * 0.9));
+      context.strokeStyle = "#ffffff";
+      context.beginPath();
+      for (const ray of [-0.7, 0, 0.7]) {
+        context.moveTo(sx, sy);
+        context.lineTo(sx + Math.sin(ray) * 4.5, sy - Math.cos(ray) * 4.5);
+      }
+      context.moveTo(sx, sy);
+      context.lineTo(sx - 0.6, sy + 3.6);
+      context.stroke();
+      context.fillStyle = "#b58a5a";
+      circle(context, sx - 0.6, sy + 4, 0.9);
+    }
+    context.globalAlpha = 1;
+  },
 };
 
 // ---------- Pomocnicze (tła rozdziałów 15–22) ----------
@@ -2176,7 +2332,7 @@ function crystals(context, x, base, size, time, seed) {
 
 // ---------- Pomocnicze (tła rozdziałów 23–32) ----------
 
-// Kózka: kopytka w (x, y), wielkość `size`, `dir` 1 — patrzy w prawo; skubie trawę, mruga i macha ogonkiem.
+// Kózka: raciczki w (x, y), wielkość `size`, `dir` 1 — patrzy w prawo; skubie trawę, mruga i macha ogonkiem.
 function goat(context, x, y, size, dir, color, time, offset) {
   const nibble = Math.max(0, Math.sin(time * 0.6 + offset)) ** 2 * 9;
   context.save();
@@ -2281,6 +2437,355 @@ function noteDecor(context, x, y, r, color, double) {
   context.fillStyle = color;
   ellipse(context, x, y, r * 1.05, r * 0.78, -0.35);
   if (double) ellipse(context, x + r * 2.65, y - r * 0.6, r * 1.05, r * 0.78, -0.35);
+}
+
+// ---------- Pomocnicze (tło rozdziału 33) ----------
+
+// Ruina wieżowca: poszarpany dach, okna (`lit` — numery tych, w których ktoś zapalił światło), krzaczki i drzewko na
+// górze, zwisający bluszcz. `x` — lewy brzeg, `base` — ziemia.
+function ruin(context, x, base, wide, tall, tone, seed, lit, time) {
+  const roof = [0.1, 0, 0.16, 0.05, 0.24, 0.12].map((dip, index) => [
+    x + (wide * index) / 5,
+    base - tall * (1 - dip * (0.6 + ((seed * 7 + index * 3) % 5) * 0.12)),
+  ]);
+  context.fillStyle = tone;
+  polygon(context, [[x, base], ...roof, [x + wide, base]]);
+  // Pręty wystające z dachu.
+  context.strokeStyle = "rgba(74, 67, 88, 0.55)";
+  context.lineWidth = 1.4;
+  context.beginPath();
+  for (const index of [1, 4]) {
+    context.moveTo(roof[index][0], roof[index][1] + 3);
+    context.lineTo(roof[index][0] + (index % 2 ? -3 : 4), roof[index][1] - 8);
+  }
+  context.stroke();
+  const columns = Math.max(2, Math.round(wide / 14));
+  const rows = Math.max(2, Math.floor((tall * 0.72) / 15));
+  const step = wide / columns;
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const id = row * columns + column;
+      if ((id * 5 + seed * 3) % 7 === 0 && !lit.includes(id)) continue;
+      context.fillStyle = lit.includes(id) ? "#ffd97a" : "rgba(58, 52, 74, 0.42)";
+      context.fillRect(x + step * (column + 0.5) - 3.2, base - tall * 0.72 + row * 15, 6.4, 8.4);
+    }
+  }
+  // Zieleń na dachu.
+  for (const [index, [px, py]] of roof.entries()) {
+    if ((index + seed) % 3 === 2) continue;
+    context.fillStyle = index % 2 ? "#6fae5a" : "#5a9a52";
+    circle(context, px, py + 1, 4.4 + ((index + seed) % 3) * 1.3);
+    circle(context, px + 4, py + 2.5, 3.6);
+  }
+  const [tx, ty] = roof[3];
+  context.strokeStyle = "#7a5a40";
+  context.lineWidth = 2.2;
+  context.beginPath();
+  context.moveTo(tx, ty + 2);
+  context.lineTo(tx + 1, ty - 9);
+  context.stroke();
+  const lean = Math.sin(time * 1.1 + seed) * 1.2;
+  context.fillStyle = "#4f8f4e";
+  circle(context, tx + 1 + lean, ty - 14, 7);
+  context.fillStyle = "#7fbf62";
+  circle(context, tx - 1.5 + lean, ty - 16, 4.4);
+  // Bluszcz po ścianie.
+  context.lineWidth = 1.6;
+  for (const [share, length] of [
+    [0.16, 0.42],
+    [0.84, 0.56],
+  ]) {
+    const vx = x + wide * share;
+    const vy = base - tall * 0.84;
+    const end = tall * length;
+    context.strokeStyle = "#4f8f4e";
+    context.beginPath();
+    context.moveTo(vx, vy);
+    context.quadraticCurveTo(vx + 4, vy + end / 2, vx + Math.sin(time + seed + share) * 1.5, vy + end);
+    context.stroke();
+    context.fillStyle = "#6fb35c";
+    for (let leaf = 0; leaf * 7 < end; leaf += 1)
+      ellipse(context, vx + (leaf % 2 ? 3.4 : -2.2), vy + leaf * 7, 3.2, 2, leaf % 2 ? 0.5 : -0.5);
+  }
+}
+
+// Neon-sówka na przechylonym słupie: ciemna tablica, świecący kontur sówki; co kilka sekund mruga. `x`, `base` — stopa
+// słupa, `u` — skala.
+function neonOwl(context, x, base, u, time) {
+  const blink = time % 5.2;
+  const on = !(blink < 0.12 || (blink > 0.24 && blink < 0.32));
+  context.save();
+  context.translate(x, base);
+  context.rotate(-0.07);
+  context.scale(u, u);
+  context.fillStyle = "#6a5f66";
+  context.fillRect(-2.4, -66, 4.8, 68);
+  context.fillStyle = "#b5673f";
+  context.fillRect(-2.4, -30, 4.8, 6);
+  context.fillStyle = "#3a3450";
+  context.beginPath();
+  context.roundRect(-23, -112, 46, 50, 7);
+  context.fill();
+  const outline = () => {
+    context.beginPath();
+    context.moveTo(-12, -101);
+    context.quadraticCurveTo(-15, -73, 0, -71);
+    context.quadraticCurveTo(15, -73, 12, -101);
+    context.quadraticCurveTo(0, -94, -12, -101);
+    context.stroke();
+  };
+  const face = () => {
+    context.beginPath();
+    for (const side of [-1, 1]) {
+      context.moveTo(side * 5.4 + 3.8, -89);
+      context.arc(side * 5.4, -89, 3.8, 0, Math.PI * 2);
+    }
+    context.moveTo(-2, -83.5);
+    context.lineTo(0, -80.5);
+    context.lineTo(2, -83.5);
+    context.stroke();
+  };
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  if (on) {
+    context.lineWidth = 6.5;
+    context.strokeStyle = "rgba(255, 120, 190, 0.28)";
+    outline();
+    context.strokeStyle = "rgba(120, 240, 255, 0.25)";
+    face();
+  }
+  context.lineWidth = 2;
+  context.strokeStyle = on ? "#ff8fc6" : "#7a6078";
+  outline();
+  context.strokeStyle = on ? "#9ff4ff" : "#6a7486";
+  face();
+  context.restore();
+}
+
+// Zardzewiałe auto na cegłach: z okien i maski rosną kwiaty. `x` — środek, `base` — ziemia, `u` — skala.
+function rustyCar(context, x, base, u, time) {
+  context.save();
+  context.translate(x, base);
+  context.scale(u, u);
+  // Kwiaty spod maski — za blachą.
+  for (const [index, [fx, fy, tone]] of [
+    [27, -32, "#ff9f5a"],
+    [34, -29, "#ffffff"],
+    [21, -30, "#7fd0ff"],
+  ].entries()) {
+    const swing = Math.sin(time * 1.5 + index) * 1.3;
+    context.strokeStyle = "#5a9a52";
+    context.lineWidth = 1.8;
+    context.beginPath();
+    context.moveTo(fx, -16);
+    context.lineTo(fx + swing, fy);
+    context.stroke();
+    context.fillStyle = tone;
+    for (let petal = 0; petal < 5; petal += 1) {
+      const angle = (petal * Math.PI * 2) / 5 + index;
+      circle(context, fx + swing + Math.cos(angle) * 3, fy + Math.sin(angle) * 3, 2.3);
+    }
+    context.fillStyle = tone === "#ffffff" ? "#ffd84a" : "#fff3c8";
+    circle(context, fx + swing, fy, 1.8);
+  }
+  // Kabina z oknami.
+  context.fillStyle = "#7fae9f";
+  polygon(context, [
+    [-25, -21],
+    [-19, -39],
+    [9, -39],
+    [18, -21],
+  ]);
+  context.fillStyle = "#4a5560";
+  polygon(context, [
+    [-20.5, -23],
+    [-16, -35.5],
+    [-5, -35.5],
+    [-5, -23],
+  ]);
+  polygon(context, [
+    [-1.5, -23],
+    [-1.5, -35.5],
+    [7, -35.5],
+    [13, -23],
+  ]);
+  context.fillStyle = "#6fb35c";
+  for (const [lx, ly, angle] of [
+    [-16, -25, -0.5],
+    [-11, -27, 0.3],
+    [2, -26, -0.3],
+    [7, -25, 0.6],
+  ])
+    ellipse(context, lx, ly, 4.4, 2.6, angle);
+  for (const [fx, fy, tone] of [
+    [-13, -29, "#ff8fb0"],
+    [4.5, -29.5, "#ffd84a"],
+  ]) {
+    context.fillStyle = tone;
+    for (let petal = 0; petal < 5; petal += 1) {
+      const angle = (petal * Math.PI * 2) / 5;
+      circle(context, fx + Math.cos(angle) * 2.3, fy + Math.sin(angle) * 2.3, 1.8);
+    }
+    context.fillStyle = "#fff3c8";
+    circle(context, fx, fy, 1.4);
+  }
+  // Nadwozie w dwóch kolorach: resztka lakieru i rdza.
+  context.fillStyle = "#7fae9f";
+  context.beginPath();
+  context.roundRect(-41, -23, 82, 15, [7, 9, 4, 4]);
+  context.fill();
+  context.fillStyle = "#b96f45";
+  context.beginPath();
+  context.roundRect(-41, -13.5, 82, 6.5, [0, 0, 4, 4]);
+  context.fill();
+  for (const [rx, ry, rw, rh] of [
+    [-31, -18, 6.5, 3.2],
+    [-3, -15, 9, 2.8],
+    [25, -18, 5.4, 3],
+  ])
+    ellipse(context, rx, ry, rw, rh);
+  context.fillStyle = "#fff0b0";
+  circle(context, 37.5, -17.5, 2.8);
+  context.fillStyle = "#8a5a48";
+  context.fillRect(7, -19, 5, 1.6);
+  // Z tyłu koło, z przodu cegły.
+  context.fillStyle = "#3f3a4a";
+  circle(context, -24, -7, 7.4);
+  context.fillStyle = "#a9a3b0";
+  circle(context, -24, -7, 3);
+  context.fillStyle = "#c4715a";
+  context.fillRect(19, -7, 13, 3.2);
+  context.fillRect(17, -3.4, 13, 3.4);
+  context.restore();
+}
+
+// Mały robot z konewką: podlewa kiełek po swojej lewej, mruga ekranikiem, na antence świeci lampka.
+function gardenRobot(context, x, base, u, time) {
+  const nod = Math.sin(time * 1.4) * 1.2;
+  context.save();
+  context.translate(x, base);
+  context.scale(u, u);
+  // Kiełek i krople z konewki.
+  const grow = 1 + 0.06 * Math.sin(time * 2);
+  context.strokeStyle = "#5a9a52";
+  context.lineWidth = 2.2;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(-31, 0);
+  context.lineTo(-31, -10 * grow);
+  context.stroke();
+  context.fillStyle = "#7fcf62";
+  ellipse(context, -35.4, -11.5 * grow, 5, 2.7, 0.45);
+  ellipse(context, -26.6, -11.5 * grow, 5, 2.7, -0.45);
+  context.fillStyle = "#7fd0f0";
+  for (let drop = 0; drop < 4; drop += 1) {
+    const fall = (time * 1.1 + drop * 0.25) % 1;
+    ellipse(context, -29.5 - drop * 0.9 - fall * 1.5, -25 + fall * 14, 1, 1.9);
+  }
+  // Gąsienice.
+  context.fillStyle = "#4a4358";
+  context.beginPath();
+  context.roundRect(-11, -7, 24, 7, 3.5);
+  context.fill();
+  context.fillStyle = "#a9a3b0";
+  for (const wheel of [-6.5, 1, 8.5]) circle(context, wheel, -3.5, 2);
+  // Ramię z konewką.
+  context.strokeStyle = "#8a8496";
+  context.lineWidth = 2.8;
+  context.beginPath();
+  context.moveTo(-6, -17);
+  context.lineTo(-15, -21 + nod * 0.4);
+  context.stroke();
+  context.save();
+  context.translate(-18, -22 + nod * 0.4);
+  context.rotate(-0.42);
+  context.fillStyle = "#e8785a";
+  context.fillRect(-4, -5, 9, 8.5);
+  polygon(context, [
+    [-4, 1.5],
+    [-11.5, -4],
+    [-10, -6],
+    [-4, -2],
+  ]);
+  context.strokeStyle = "#c25a42";
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.arc(0.5, -5, 3.6, Math.PI, Math.PI * 2);
+  context.stroke();
+  context.restore();
+  // Tułów z łatą i serduszkiem.
+  context.fillStyle = "#8fb8bd";
+  context.beginPath();
+  context.roundRect(-9, -24, 20, 18, 4);
+  context.fill();
+  context.fillStyle = "#c98a5a";
+  context.fillRect(3.5, -12, 6, 4.6);
+  heartDecor(context, -2, -16, 2.8, "#ff7f9a");
+  // Głowa-ekranik i antenka.
+  context.save();
+  context.translate(1, -31);
+  context.rotate(nod * 0.05);
+  context.strokeStyle = "#8a8496";
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.moveTo(4, -6);
+  context.lineTo(6, -14);
+  context.stroke();
+  context.fillStyle = Math.sin(time * 4) > 0 ? "#ff7f7a" : "#a85a58";
+  circle(context, 6, -15, 2);
+  context.fillStyle = "#a9ccd0";
+  context.beginPath();
+  context.roundRect(-10.5, -7, 21, 14, 4);
+  context.fill();
+  context.fillStyle = "#2f3a4a";
+  context.beginPath();
+  context.roundRect(-8, -5, 16, 10, 2.8);
+  context.fill();
+  context.fillStyle = "#a6ffb8";
+  if (time % 3.7 < 0.16) {
+    context.fillRect(-5, -1, 3, 1.2);
+    context.fillRect(2, -1, 3, 1.2);
+  } else {
+    ellipse(context, -3.5, -0.8, 1.6, 2.1);
+    ellipse(context, 3.5, -0.8, 1.6, 2.1);
+  }
+  context.strokeStyle = "#a6ffb8";
+  context.lineWidth = 1;
+  context.beginPath();
+  context.arc(0, 1.4, 1.7, 0.3, Math.PI - 0.3);
+  context.stroke();
+  context.restore();
+  context.restore();
+}
+
+// Mlecz ze szczeliny w asfalcie: `puff` — dmuchawiec, inaczej żółty kwiat. (x, base) — ziemia.
+function dandelion(context, x, base, tall, puff, time) {
+  const tip = x + Math.sin(time * 1.4 + x) * 1.6;
+  context.strokeStyle = "#5f9a4a";
+  context.lineWidth = 1.8;
+  context.beginPath();
+  context.moveTo(x, base);
+  context.quadraticCurveTo(x, base - tall * 0.6, tip, base - tall);
+  context.stroke();
+  context.fillStyle = "#6fae52";
+  ellipse(context, x - 5, base - 1.5, 5.5, 1.9, 0.35);
+  ellipse(context, x + 5, base - 1.5, 5.5, 1.9, -0.35);
+  if (puff) {
+    context.fillStyle = "rgba(255, 255, 255, 0.55)";
+    circle(context, tip, base - tall, 5.4);
+    context.fillStyle = "#ffffff";
+    for (let seed = 0; seed < 9; seed += 1) {
+      const angle = (seed * Math.PI * 2) / 9;
+      circle(context, tip + Math.cos(angle) * 4.6, base - tall + Math.sin(angle) * 4.6, 0.9);
+    }
+    context.fillStyle = "#b58a5a";
+    circle(context, tip, base - tall, 1.3);
+  } else {
+    context.fillStyle = "#ffb92e";
+    circle(context, tip, base - tall, 4.6);
+    context.fillStyle = "#ffdc4a";
+    circle(context, tip, base - tall - 0.6, 3.2);
+  }
 }
 
 /** Rysuje dekoracje rozdziału `id` (od 7.); `false` dla sześciu pierwszych rozdziałów (ich tło rysuje render.js). */

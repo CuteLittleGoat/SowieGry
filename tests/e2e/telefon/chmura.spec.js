@@ -120,9 +120,9 @@ test("pierwsze połączenie tworzy sowiegry/meta i sowiegry/profil", async ({ pa
 
   const meta = await readDoc(project, "sowiegry/meta");
   expect(meta.schemaVersion).toBe(1);
-  // Od M5 także Sowie Trójki, od F9b Sowia Farma (GAME_IDS). Istniejący dokument meta nie jest nadpisywany — to tylko
-  // nowy projekt.
-  expect(meta.games).toEqual(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]);
+  // Od M5 także Sowie Trójki, od F9b Sowia Farma, od Analizy 16 Sowie Fiolki (GAME_IDS). Istniejący dokument meta nie
+  // jest nadpisywany — to tylko nowy projekt.
+  expect(meta.games).toEqual(["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]);
   expect(typeof meta.createdAt).toBe("number");
   const profile = await readDoc(project, "sowiegry/profil");
   expect(profile.schemaVersion).toBe(1);
