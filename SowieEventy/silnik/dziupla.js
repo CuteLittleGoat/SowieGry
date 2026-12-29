@@ -1,14 +1,18 @@
 // Sowie Eventy — strona Sowiej Dziupli (Analiza 15, rozdz. 7.6): gość na parapecie, karta sprawy na tablicy korkowej,
-// lupy na kartach gier z nieznalezioną wskazówką i Teczka sprawy (arkusz): zlecenie, dowody, wybór winnego, finał,
-// nagroda. Dziupla (shared/dziupla/main.js) wczytuje ten moduł dopiero, gdy admin włączy event.
+// znaczki na kartach gier z nieskończonym zadaniem i arkusz eventu (Teczka sprawy, Księga receptur): zlecenie, zadania,
+// finał, nagrody. Napisy bierze z `fabula.slowa`, a finał (wybór winnego, sortowanie fiolek) podaje event — sceny.js.
+// Dziupla (shared/dziupla/main.js) wczytuje ten moduł dopiero, gdy admin włączy event.
 import { openSheet } from "../../shared/dziupla/sheet.js";
 import { lookState, selectLook } from "../../shared/meta/shop.js";
 import { scenyEventu } from "../sceny.js";
 import {
-  czasNagrody,
+  brakujaceNagrody,
+  czyPowtorka,
   dopiszNagrode,
   dzialajacyEvent,
   ileRozwiazanych,
+  postepEdycji,
+  postepZbioru,
   przyjmij,
   rozwiaz,
   stanSprawy,
@@ -17,12 +21,12 @@ import {
 
 const STYLE = new URL("./eventy.css", import.meta.url).href;
 
-// Arkusz stylów eventów — dołączany raz, razem z modułem.
-function dolaczStyle() {
-  if (document.querySelector(`link[href="${STYLE}"]`)) return;
+// Arkusz stylów (silnika albo eventu — pole `style` w sceny.js) — dołączany raz.
+function dolaczStyle(href) {
+  if (document.querySelector(`link[href="${href}"]`)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = STYLE;
+  link.href = href;
   document.head.append(link);
 }
 
@@ -38,7 +42,7 @@ export function createGosc({
   bubble = () => {},
   now = () => Date.now(),
 }) {
-  dolaczStyle();
+  dolaczStyle(STYLE);
   const okno = document.createElement("button");
   okno.type = "button";
   okno.className = "se-okno";
@@ -54,60 +58,81 @@ export function createGosc({
   let widok = "";
   let pokazany = "";
   let przywitany = "";
+  // Sprzątanie po widoku arkusza (np. stojak z fiolkami w finale).
+  let sprzatanie = null;
 
-  // Wszystko o działającym evencie: { event, edycja, sprawa, fabula, grafiki } albo null.
+  function posprzataj() {
+    const akcja = sprzatanie;
+    sprzatanie = null;
+    akcja?.();
+  }
+
+  // Wszystko o działającym evencie: { event, edycja, sprawa, postep, fabula, grafiki, final } albo null.
   function dane() {
     const dzialajacy = cloud?.isReady?.() ? dzialajacyEvent(cloud) : null;
     const sceny = dzialajacy && scenyEventu(dzialajacy.event.id);
     if (!sceny) return null;
-    return { ...dzialajacy, ...sceny, sprawa: stanSprawy(dzialajacy.event, cloud.profile(), dzialajacy.edycja) };
+    const { event, edycja } = dzialajacy;
+    return {
+      ...dzialajacy,
+      ...sceny,
+      sprawa: stanSprawy(event, cloud.profile(), edycja),
+      postep: postepEdycji(cloud.profile(), event.id, edycja),
+    };
   }
 
   const gra = (id) => platform?.GAME_REGISTRY?.find((entry) => entry.id === id);
 
-  // Rozwiązana sprawa bez nagrody (np. zapis przerwany w połowie) — dopisuje strój, a za powtórkę piórka (raz na edycję).
-  function rozliczNagrode({ event, edycja, sprawa }) {
+  // Rozwiązana sprawa bez nagrody (np. zapis przerwany w połowie) — dopisuje ją, a za powtórkę piórka (raz na edycję).
+  function rozliczNagrode({ event, edycja, sprawa, fabula }) {
     if (!sprawa.final) return;
-    if (!czasNagrody(cloud.profile(), event.nagroda))
+    if (brakujaceNagrody(cloud.profile(), event).length)
       cloud.updateProfile((profil) => dopiszNagrode(profil, event, sprawa.final), { delayMs: 0 });
-    if (czasNagrody(cloud.profile(), event.nagroda) < sprawa.final)
-      academy()?.award?.(`event:${event.id}:e${edycja}`, 0, event.piorkaZaPowtorke, event.nazwa, "Sprawa rozwiązana");
+    if (czyPowtorka(cloud.profile(), event, sprawa.final))
+      academy()?.award?.(
+        `event:${event.id}:e${edycja}`,
+        0,
+        event.piorkaZaPowtorke,
+        event.nazwa,
+        fabula.slowa.rozwiazane,
+      );
   }
 
   // ---------- Pokój ----------
 
   // Napis na karcie sprawy zależnie od postępu.
-  function opisKarty({ event, sprawa }) {
-    if (!sprawa.start) return ["Nowa sprawa!", `${event.gosc} czeka przy oknie`];
-    if (sprawa.final) return ["Sprawa rozwiązana", event.nazwa];
-    if (sprawa.komplet) return ["Mamy wszystkie wskazówki!", "Wskaż winnego"];
-    return [`Śledztwo: ${sprawa.ile} z ${sprawa.wszystkie}`, event.nazwa];
+  function opisKarty({ event, sprawa, fabula: { slowa } }) {
+    if (!sprawa.start) return [slowa.nowa, `${event.gosc} ${slowa.czeka}`];
+    if (sprawa.final) return [slowa.rozwiazane, event.nazwa];
+    if (sprawa.komplet) return slowa.komplet;
+    return [`${slowa.postepKarty}: ${sprawa.ile} z ${sprawa.wszystkie}`, event.nazwa];
   }
 
-  // Lupy na kartach gier, w których czeka nieznaleziona wskazówka.
-  function oznaczGry(brakuje, svg) {
+  // Znaczki (lupy) na kartach gier, w których czeka nieskończone zadanie.
+  function oznaczGry(brakuje, svg = "", opis = "") {
     for (const card of document.querySelectorAll("[data-dz-cards] .game-card")) {
       card.querySelector(".se-znaczek")?.remove();
       const id = card.querySelector("[data-play]")?.dataset.play;
       if (!brakuje.some((wskazowka) => wskazowka.gra === id)) continue;
       const znaczek = document.createElement("span");
       znaczek.className = "se-znaczek";
-      znaczek.innerHTML = `${svg}<span class="dz-visually-hidden">Tu czeka wskazówka</span>`;
+      znaczek.innerHTML = `${svg}<span class="dz-visually-hidden">${opis}</span>`;
       card.append(znaczek);
     }
   }
 
-  /** Rysuje gościa, kartę i lupy według zapisu; bez eventu wszystko znika. */
+  /** Rysuje gościa, kartę i znaczki według zapisu; bez eventu wszystko znika. */
   function odswiez() {
     const teraz = dane();
     if (!teraz) {
       okno.remove();
       karta.remove();
-      oznaczGry([], "");
+      oznaczGry([]);
       arkusz?.close();
       return;
     }
     const { event, edycja, sprawa, fabula, grafiki } = teraz;
+    if (teraz.style) dolaczStyle(teraz.style);
     rozliczNagrode(teraz);
     if (okno.dataset.eventOkno !== event.id) {
       okno.innerHTML = grafiki.oknoGoscia();
@@ -117,11 +142,12 @@ export function createGosc({
     okno.setAttribute("aria-label", `${event.gosc} — ${event.nazwa}`);
     if (!okno.isConnected) document.querySelector(".dz-wall")?.append(okno);
     const [tytul, opis] = opisKarty(teraz);
+    karta.dataset.eventKarta = event.id;
     karta.innerHTML = `<span class="se-karta-lupa">${event.znajdzka.svg}</span><span><strong></strong><small></small></span>`;
     karta.querySelector("strong").textContent = tytul;
     karta.querySelector("small").textContent = opis;
     if (!karta.isConnected) document.querySelector("[data-dz-tasks]")?.after(karta);
-    oznaczGry(sprawa.start && !sprawa.final ? sprawa.brakuje : [], event.znajdzka.svg);
+    oznaczGry(sprawa.start && !sprawa.final ? sprawa.brakuje : [], event.znajdzka.svg, fabula.slowa.znaczek);
     if (!sprawa.start && przywitany !== `${event.id}:${edycja}`) {
       przywitany = `${event.id}:${edycja}`;
       bubble(fabula.dymek);
@@ -130,12 +156,21 @@ export function createGosc({
     if (arkusz && widok === "teczka" && pokazany !== klucz(teraz)) teczka();
   }
 
-  const klucz = ({ edycja, sprawa }) => `${edycja}|${sprawa.start}|${sprawa.ile}|${sprawa.final}`;
+  // Co pokazuje arkusz: edycja, liczba zadań, finał i postęp zbiorów.
+  const klucz = ({ event, edycja, sprawa, postep }) =>
+    [
+      edycja,
+      sprawa.start,
+      sprawa.ile,
+      sprawa.final,
+      ...event.wskazowki.filter((entry) => entry.typ === "zbior").map((entry) => postepZbioru(entry, postep).zrobione),
+    ].join("|");
 
-  // ---------- Teczka sprawy ----------
+  // ---------- Teczka sprawy (Księga receptur) ----------
 
   // Nowa treść arkusza: { scena (SVG), html, przyciski: [{ tekst, glowny, dane, klik }] }; fokus na głównym przycisku.
   function pokaz(nazwa, { html, przyciski = [] }) {
+    posprzataj();
     widok = nazwa;
     arkusz.root.dataset.widok = nazwa;
     arkusz.body.innerHTML = `${html}<div class="se-przyciski"></div>`;
@@ -192,8 +227,19 @@ export function createGosc({
     ]);
   }
 
+  // Zadanie rodzaju `zbior`: rysunek napełnia się z postępem, pod opisem licznik „7 z 12”.
+  function zbiorHtml(zadanie, { grafiki, postep }) {
+    const { zrobione, cel, gotowe } = postepZbioru(zadanie, postep);
+    return `<li class="se-dowod se-zbior${gotowe ? " is-znaleziony" : ""}" data-wskazowka="${zadanie.id}"><span class="se-dowod-obraz">${grafiki.DOWODY[zadanie.id](zrobione / cel)}</span>
+          <span class="se-dowod-opis"><strong>${zadanie.tytul}</strong><span>${gotowe ? zadanie.tresc : zadanie.podpowiedz}</span></span>
+          <strong class="se-licznik">${zrobione} z ${cel}</strong></li>`;
+  }
+
   // Jeden dowód: znaleziony z rysunkiem i treścią albo puste miejsce z podpowiedzią i przyciskiem „Graj”.
-  function dowodHtml(wskazowka, znaleziony, grafiki) {
+  function dowodHtml(wskazowka, teraz) {
+    if (wskazowka.typ === "zbior") return zbiorHtml(wskazowka, teraz);
+    const { grafiki, sprawa } = teraz;
+    const znaleziony = sprawa.znalezione.includes(wskazowka);
     const game = gra(wskazowka.gra);
     return znaleziony
       ? `<li class="se-dowod is-znaleziony" data-wskazowka="${wskazowka.id}"><span class="se-dowod-obraz">${grafiki.DOWODY[wskazowka.id] || ""}</span>
@@ -203,43 +249,45 @@ export function createGosc({
           <a class="se-graj" href="${game?.path || "./"}" aria-label="Graj — ${game?.name || ""}">Graj</a></li>`;
   }
 
-  // Tablica dowodów: postęp, przy komplecie wybór winnego, po rozwiązaniu pieczątka i nagroda.
+  const listaHtml = (teraz) =>
+    `<ul class="se-dowody">${teraz.event.wskazowki.map((wskazowka) => dowodHtml(wskazowka, teraz)).join("")}</ul>`;
+
+  // Lista zadań: postęp, przy komplecie finał eventu, po rozwiązaniu pieczątka i nagroda.
   function teczka() {
     const teraz = dane();
     if (!teraz || !arkusz) return;
-    const { event, sprawa, fabula, grafiki } = teraz;
+    const { sprawa, fabula, final } = teraz;
     pokazany = klucz(teraz);
     if (sprawa.final) {
       rozwiazana(teraz);
       return;
     }
-    const wybor = sprawa.komplet
-      ? `<section class="se-wybor"><h3>${fabula.pytanie}</h3><div class="se-podejrzani">${fabula.podejrzani
-          .map(
-            ({ id, nazwa }) =>
-              `<button type="button" class="se-podejrzany" data-podejrzany="${id}">${grafiki.PODEJRZANI[id]}<span>${nazwa}</span></button>`,
-          )
-          .join("")}</div><p class="se-odpowiedz" data-event-odpowiedz role="status"></p></section>`
-      : `<p class="se-postep">Wskazówki: <strong>${sprawa.ile} z ${sprawa.wszystkie}</strong><span>${sprawa.ile ? "" : fabula.poPrzyjeciu}</span></p>`;
+    const gora = sprawa.komplet
+      ? final.wybor(teraz)
+      : `<p class="se-postep">${fabula.slowa.postep}: <strong>${sprawa.ile} z ${sprawa.wszystkie}</strong><span>${sprawa.ile ? "" : fabula.poPrzyjeciu}</span></p>`;
+    // Gdy wszystkie zadania są w jednej grze — jeden przycisk „Graj” pod listą.
+    const cel = fabula.slowa.graj && !sprawa.komplet ? gra(sprawa.brakuje[0].gra) : null;
     pokaz("teczka", {
-      html: `${wybor}<ul class="se-dowody">${event.wskazowki
-        .map((wskazowka) => dowodHtml(wskazowka, sprawa.znalezione.includes(wskazowka), grafiki))
-        .join("")}</ul>`,
+      html: `${gora}${listaHtml(teraz)}`,
+      przyciski: cel
+        ? [{ tekst: fabula.slowa.graj, glowny: true, akcja: "graj", klik: () => location.assign(cel.path) }]
+        : [],
     });
-    for (const button of arkusz.body.querySelectorAll("[data-podejrzany]"))
-      button.addEventListener("click", () => wskaz(button, teraz));
+    if (sprawa.komplet)
+      final.podlacz(arkusz.body, teraz, {
+        sound,
+        rozmowa,
+        pokaz,
+        zakoncz: () => zakoncz(teraz),
+        // Funkcja wołana, gdy arkusz pokaże coś innego albo się zamknie.
+        poWidoku(akcja) {
+          sprzatanie = akcja;
+        },
+      });
   }
 
-  // Wybór winnego: zły podejrzany odpowiada żartem, właściwy kończy sprawę (zapis przed sceną finału).
-  function wskaz(button, { event, edycja, fabula }) {
-    const podejrzany = fabula.podejrzani.find((entry) => entry.id === button.dataset.podejrzany);
-    if (!podejrzany.winny) {
-      button.classList.add("is-niewinny");
-      arkusz.body.querySelector("[data-event-odpowiedz]").textContent =
-        `${podejrzany.nazwa}: „${podejrzany.odpowiedz}”`;
-      sound("hu-hu");
-      return;
-    }
+  // Finał udany: najpierw zapis rozwiązania z nagrodami, potem ostatnia rozmowa.
+  function zakoncz({ event, edycja, fabula }) {
     cloud.updateProfile((profil) => rozwiaz(profil, event, edycja, now()), { delayMs: 0 });
     sound("rekord");
     odswiez();
@@ -247,50 +295,57 @@ export function createGosc({
   }
 
   const finalSprawy = (fabula) =>
-    rozmowa(fabula.final, [{ tekst: "Zamknij sprawę", glowny: true, akcja: "koniec", klik: () => teczka() }]);
+    rozmowa(fabula.final, [{ tekst: fabula.slowa.zamknij, glowny: true, akcja: "koniec", klik: () => teczka() }]);
 
-  // Rozwiązana sprawa: pieczątka, strój do założenia, dowody i finał do obejrzenia jeszcze raz.
-  function rozwiazana({ event, sprawa, fabula, grafiki }) {
-    const powtorka = czasNagrody(cloud.profile(), event.nagroda) < sprawa.final;
-    const zalozony = lookState(cloud.profile()).skorka === event.nagroda;
+  // Rozwiązana sprawa: pieczątka, nagrody (nowa gra, strój do założenia), dowody i finał do obejrzenia jeszcze raz.
+  function rozwiazana(teraz) {
+    const { event, sprawa, fabula, grafiki } = teraz;
+    const powtorka = czyPowtorka(cloud.profile(), event, sprawa.final);
+    const stroj = event.nagrody.find((nagroda) => nagroda.startsWith("skorka:"));
+    const zalozony = lookState(cloud.profile()).skorka === stroj;
+    const nowaGra = gra(event.nagrody.find((nagroda) => nagroda.startsWith("gra:"))?.slice(4));
     pokaz("teczka", {
-      html: `<div class="se-pieczatka" role="img" aria-label="Sprawa rozwiązana">${grafiki.pieczatka(ileRozwiazanych(cloud.profile(), event.id))}</div>
+      html: `<div class="se-pieczatka" role="img" aria-label="${fabula.slowa.rozwiazane}">${grafiki.pieczatka(ileRozwiazanych(cloud.profile(), event.id))}</div>
         <section class="se-nagroda"><span class="se-nagroda-obraz">${grafiki.portret("zadowolona")}</span>
           <p><span>${powtorka ? `${fabula.nagrodaPowtorka} Do tego ${event.piorkaZaPowtorke} piórek.` : fabula.nagroda}</span>
           <strong data-event-stroj role="status">${zalozony ? fabula.zalozony : ""}</strong></p></section>
-        <ul class="se-dowody">${event.wskazowki.map((wskazowka) => dowodHtml(wskazowka, sprawa.znalezione.includes(wskazowka), grafiki)).join("")}</ul>`,
+        ${listaHtml(teraz)}`,
       przyciski: [
+        ...(nowaGra
+          ? [{ tekst: fabula.zagraj, glowny: true, akcja: "zagraj", klik: () => location.assign(nowaGra.path) }]
+          : []),
         ...(zalozony
           ? []
           : [
               {
                 tekst: fabula.zaloz,
-                glowny: true,
+                glowny: !nowaGra,
                 akcja: "zaloz",
                 klik() {
-                  selectLook("skorka", event.nagroda, { cloud });
+                  selectLook("skorka", stroj, { cloud });
                   sound("zakup");
                   teczka();
                 },
               },
             ]),
-        { tekst: "Finał jeszcze raz", akcja: "final", klik: () => finalSprawy(fabula) },
+        { tekst: fabula.slowa.finalJeszczeRaz, akcja: "final", klik: () => finalSprawy(fabula) },
       ],
     });
-    // Przyciski nad listą dowodów, żeby „Załóż teraz” było widać bez przewijania.
+    // Przyciski nad listą zadań, żeby „Załóż teraz” i „Zagraj teraz” było widać bez przewijania.
     arkusz.body.querySelector(".se-nagroda").after(arkusz.body.querySelector(".se-przyciski"));
   }
 
-  /** Otwiera Teczkę: zlecenie (sprawa nieprzyjęta) albo dowody. */
+  /** Otwiera arkusz eventu: zlecenie (sprawa nieprzyjęta) albo lista zadań. */
   function otworz(trigger = null) {
     const teraz = dane();
     if (!teraz || arkusz) return;
     arkusz = openSheet({
       title: teraz.event.nazwa,
-      name: "sledztwo",
+      name: teraz.fabula.slowa.arkusz,
       className: `se-arkusz se-${teraz.event.id}`,
       trigger,
       onClose() {
+        posprzataj();
         arkusz = null;
         widok = "";
       },

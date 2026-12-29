@@ -9,7 +9,9 @@ import { scenyEventu } from "../../SowieEventy/sceny.js";
 import { akcjeEventow, eventyHtml } from "../../SowieEventy/silnik/panel.js";
 import { createTropy } from "../../SowieEventy/silnik/gra.js";
 import {
+  brakujaceNagrody,
   czasNagrody,
+  czyPowtorka,
   dopiszNagrode,
   dopiszProbe,
   dopiszWskazowke,
@@ -17,6 +19,7 @@ import {
   ileRozwiazanych,
   moznaWlaczyc,
   postepEdycji,
+  postepZbioru,
   progBiegu,
   przelicz,
   przyjmij,
@@ -193,6 +196,32 @@ test("zapisy powtórzone nie zmieniają pierwszego czasu, a brakująca nagroda s
   dopiszNagrode(profil, NOIR, 950);
   dopiszNagrode(profil, NOIR, 990);
   assert.equal(czasNagrody(profil, "skorka:noir"), 950);
+});
+
+test("event z kilkoma nagrodami: dopisuje brakujące, a powtórka jest dopiero wtedy, gdy gracz miał wszystkie", () => {
+  const event = { id: "proba", nagrody: ["gra:proba", "skorka:proba"], wskazowki: [] };
+  const profil = {};
+  rozwiaz(profil, event, 1, 1000);
+  assert.deepEqual(profil.eventy.nagrody, { "gra:proba": 1000, "skorka:proba": 1000 });
+  assert.equal(czyPowtorka(profil, event, 1000), false, "pierwsze rozwiązanie");
+  assert.equal(czyPowtorka(profil, event, 2000), true);
+  // Zapis przerwany w połowie: jednej nagrody brakuje.
+  delete profil.eventy.nagrody["skorka:proba"];
+  assert.deepEqual(brakujaceNagrody(profil, event), ["skorka:proba"]);
+  assert.equal(czyPowtorka(profil, event, 2000), false);
+  dopiszNagrode(profil, event, 3000);
+  assert.deepEqual(profil.eventy.nagrody, { "gra:proba": 1000, "skorka:proba": 3000 });
+  assert.deepEqual(brakujaceNagrody(profil, event), []);
+});
+
+test("zadanie „zbior”: postęp nie przekracza celu, zapisane zadanie jest pełne, zły licznik to zero", () => {
+  const zadanie = { id: "zielona", typ: "zbior", cel: 12 };
+  const stan = (liczniki, wskazowki = {}) => postepZbioru(zadanie, { liczniki, wskazowki });
+  assert.deepEqual(stan({}), { zrobione: 0, cel: 12, gotowe: false });
+  assert.deepEqual(stan({ zielona: { baza: 40, zrobione: 7 } }), { zrobione: 7, cel: 12, gotowe: false });
+  assert.deepEqual(stan({ zielona: { baza: 40, zrobione: 30 } }), { zrobione: 12, cel: 12, gotowe: false });
+  assert.deepEqual(stan({ zielona: "zepsute" }), { zrobione: 0, cel: 12, gotowe: false });
+  assert.deepEqual(stan({ zielona: { zrobione: 3 } }, { zielona: 5 }), { zrobione: 12, cel: 12, gotowe: true });
 });
 
 test("licznik od startu edycji: liczy tylko nowe rzeczy i nigdy nie maleje", () => {

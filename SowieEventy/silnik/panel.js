@@ -2,7 +2,7 @@
 // i „Powtórz od nowa”. Zapis robi `SowieCloud.eventy` (sowiegry/meta), a potwierdzenia i komunikaty — Admin/admin.js.
 // Postępu gracza panel nigdy nie zmienia: powtórka to nowy numer edycji, więc zdobyty strój zostaje.
 import { EVENTY, eventById } from "../rejestr.js";
-import { czasNagrody, moznaWlaczyc, stanSprawy } from "./stan.js";
+import { brakujaceNagrody, moznaWlaczyc, stanSprawy } from "./stan.js";
 
 const dzien = (ms) => new Date(ms).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 
@@ -11,10 +11,10 @@ function opis(event, cloud, stan, edycja) {
   if (!edycja) return "Jeszcze nie był włączony.";
   const sprawa = stanSprawy(event, cloud.profile(), edycja);
   const postep = sprawa.final
-    ? `Gracz rozwiązał sprawę ${dzien(sprawa.final)}.`
+    ? `${event.panel.rozwiazal} ${dzien(sprawa.final)}.`
     : sprawa.start
-      ? `Gracz ma ${sprawa.ile} z ${sprawa.wszystkie} wskazówek.`
-      : "Gracz jeszcze nie przyjął sprawy.";
+      ? `Gracz ma ${sprawa.ile} z ${sprawa.wszystkie} ${event.panel.czego}.`
+      : event.panel.nieprzyjal;
   const od = Number(stan.od[event.id]);
   return `Edycja ${edycja}${od ? `, włączona ${dzien(od)}` : ""}. ${postep}`;
 }
@@ -34,7 +34,7 @@ export function eventyHtml(cloud) {
       gotowy && edycja ? przycisk("event-powtorz", "Powtórz od nowa", " is-secondary") : "",
     ].join("");
     return `<li class="admin-item" data-event-wiersz="${event.id}"><span><strong>${event.nazwa}</strong> <span class="admin-status"${wlaczony ? ' data-status="wlaczony"' : ""} data-event-status>${status}</span></span>
-      <span data-event-opis>${event.gosc}. ${opis(event, cloud, stan, edycja)}${czasNagrody(cloud.profile(), event.nagroda) ? " Strój już zdobyty." : ""}</span>
+      <span data-event-opis>${event.gosc}. ${opis(event, cloud, stan, edycja)}${brakujaceNagrody(cloud.profile(), event).length ? "" : ` ${event.panel.zdobyte}`}</span>
       ${przyciski ? `<span class="admin-row">${przyciski}</span>` : ""}</li>`;
   }).join("");
 }
@@ -62,14 +62,14 @@ export function akcjeEventow({ cloud, askConfirm }) {
     "event-wylacz": (button) =>
       zapytaj(button, {
         text: (event) =>
-          `Wyłączyć event „${event.nazwa}”? Znalezione wskazówki zostaną zapisane — „Włącz” wróci do tego samego miejsca.`,
+          `Wyłączyć event „${event.nazwa}”? ${event.panel.wylaczenie} — „Włącz” wróci do tego samego miejsca.`,
         confirmLabel: "Tak, wyłącz",
         zapis: () => cloud.eventy.wylacz(),
         success: (event) => `Wyłączono „${event.nazwa}”.`,
       }),
     "event-powtorz": (button) =>
       zapytaj(button, {
-        text: () => "Gracz zacznie zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?",
+        text: (event) => event.panel.powtorka,
         confirmLabel: "Tak, powtórz",
         danger: true,
         zapis: (id) => cloud.eventy.powtorz(id),

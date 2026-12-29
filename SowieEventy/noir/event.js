@@ -5,6 +5,7 @@
 // - `bieg` — znajdźka w jednym biegu od `od` metrów. Przegapiona wraca co `co` metrów. Po każdym biegu bez wskazówki,
 //   który doszedł co najmniej do `ulga.odWyniku`, próg spada o `ulga.o`, ale nie niżej niż do `ulga.min`.
 // - `licznik` — po `cel` powtórzeniach czegoś od startu eventu (wygrane, zamówienia, kózki, noce) gra pokazuje wskazówkę.
+//   Gdy gra podaje kilka liczników naraz (Sowia Farma), pole `licznik` mówi, który z nich.
 //
 // Pola tekstowe: `tytul` i `tresc` — dowód po znalezieniu, `podpowiedz` — puste miejsce w Teczce, `przypomnienie` —
 // linijka na ekranie startowym gry zręcznościowej.
@@ -28,10 +29,19 @@ export const NOIR = Object.freeze({
   // włączy, a gry i Dziupla go nie pokażą.
   gotowy: true,
   // Skórka z katalogu shared/meta/wypluffki.js: zostaje na zawsze, także po wyłączeniu i powtórzeniu eventu.
-  nagroda: "skorka:noir",
+  nagrody: Object.freeze(["skorka:noir"]),
   // Nagroda za rozwiązanie sprawy w kolejnej edycji, gdy strój już jest (piórka Sowiej Akademii).
   piorkaZaPowtorke: 15,
   znajdzka: Object.freeze({ nazwa: "Wskazówka!", svg: LUPA_SVG }),
+  // Zdania panelu admina o tym evencie.
+  panel: Object.freeze({
+    rozwiazal: "Gracz rozwiązał sprawę",
+    czego: "wskazówek",
+    nieprzyjal: "Gracz jeszcze nie przyjął sprawy.",
+    zdobyte: "Strój już zdobyty.",
+    wylaczenie: "Znalezione wskazówki zostaną zapisane",
+    powtorka: "Gracz zacznie zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?",
+  }),
   wskazowki: Object.freeze([
     Object.freeze({
       id: "papierek",
@@ -100,6 +110,8 @@ export const NOIR = Object.freeze({
       id: "paragon",
       gra: "farma",
       typ: "licznik",
+      // Farma podaje kilka liczników naraz — ten event liczy przespane noce.
+      licznik: "noce",
       cel: 3,
       tytul: "Paragon z Koziego Sklepiku",
       tresc: "40 lizaków, zapłacono z góry. Podpis kupującego: „K.K.”",

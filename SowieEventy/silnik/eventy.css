@@ -253,6 +253,13 @@
   display: block;
 }
 
+/* Zadanie rodzaju `zbior`: „7 z 12” po prawej. */
+.se-licznik {
+  flex: none;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
 .se-graj {
   display: grid;
   flex: none;

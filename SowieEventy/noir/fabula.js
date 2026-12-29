@@ -6,6 +6,20 @@ const NOIR = "Sowa Noir";
 const KAMERDYNER = "Koza Kamerdyner";
 
 export const FABULA = Object.freeze({
+  // Napisy Dziupli: karta na tablicy, znaczek na karcie gry, arkusz (Teczka sprawy) i przyciski.
+  slowa: Object.freeze({
+    arkusz: "sledztwo",
+    nowa: "Nowa sprawa!",
+    czeka: "czeka przy oknie",
+    postepKarty: "Śledztwo",
+    komplet: Object.freeze(["Mamy wszystkie wskazówki!", "Wskaż winnego"]),
+    rozwiazane: "Sprawa rozwiązana",
+    znaczek: "Tu czeka wskazówka",
+    postep: "Wskazówki",
+    zamknij: "Zamknij sprawę",
+    finalJeszczeRaz: "Finał jeszcze raz",
+  }),
+
   // Napis Sówki, gdy gość siada w oknie z nową sprawą.
   dymek: "Hu-hu! Ktoś siedzi na naszym parapecie…",
   dymekPrzyjeta: "Hu-hu! Bierzemy tę sprawę!",

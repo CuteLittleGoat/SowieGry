@@ -3,7 +3,7 @@
 // Postęp gracza jest w profilu:
 //   profil.eventy.postep.<event>.e<edycja> = { start, wskazowki: { <id>: czas }, liczniki: { <id>: { baza, zrobione } },
 //                                              proby: { <id>: liczba }, final }
-//   profil.eventy.nagrody = { "skorka:noir": czas } — na zawsze, poza edycjami.
+//   profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas } — na zawsze, poza edycjami.
 // „Powtórz od nowa” zwiększa numer edycji, więc postęp zaczyna się od zera, a stare edycje i nagrody zostają.
 import { eventById } from "../rejestr.js";
 
@@ -63,6 +63,14 @@ export function stanSprawy(event, profil, edycja) {
   };
 }
 
+/** Postęp zadania rodzaju `zbior`: { zrobione, cel, gotowe } (`zrobione` nigdy nie przekracza celu). */
+export function postepZbioru(zadanie, postep) {
+  const { cel } = zadanie;
+  if (czas(postep.wskazowki[zadanie.id])) return { zrobione: cel, cel, gotowe: true };
+  const zrobione = Math.max(0, calkowita(obiekt(postep.liczniki[zadanie.id]).zrobione));
+  return { zrobione: Math.min(cel, zrobione), cel, gotowe: false };
+}
+
 /** Ile edycji eventu gracz rozwiązał. */
 export function ileRozwiazanych(profil, id) {
   const edycje = obiekt(obiekt(obiekt(profil?.eventy).postep)[id]);
@@ -116,19 +124,30 @@ export function zapiszLicznik(profil, id, edycja, wskazowka, licznik) {
   wpisz(galaz(profil, id, edycja), "liczniki", wskazowka, { ...licznik });
 }
 
-/** Rozwiązanie sprawy: koniec edycji i nagroda na zawsze (pierwszy czas zostaje). */
+/** Nagrody eventu, których gracz jeszcze nie ma. */
+export const brakujaceNagrody = (profil, event) => event.nagrody.filter((nagroda) => !czasNagrody(profil, nagroda));
+
+/** Rozwiązanie sprawy: koniec edycji i nagrody na zawsze (pierwszy czas zostaje). */
 export function rozwiaz(profil, event, edycja, teraz) {
   const wezel = galaz(profil, event.id, edycja);
   if (!czas(wezel.final)) wezel.final = teraz;
   dopiszNagrode(profil, event, teraz);
 }
 
-/** Dopisuje nagrodę eventu, jeśli gracz jej jeszcze nie ma. */
+/** Dopisuje nagrody eventu, których gracz jeszcze nie ma. */
 export function dopiszNagrode(profil, event, teraz) {
-  if (czasNagrody(profil, event.nagroda)) return;
-  if (!isObject(profil.eventy)) profil.eventy = {};
-  wpisz(profil.eventy, "nagrody", event.nagroda, teraz);
+  for (const nagroda of brakujaceNagrody(profil, event)) {
+    if (!isObject(profil.eventy)) profil.eventy = {};
+    wpisz(profil.eventy, "nagrody", nagroda, teraz);
+  }
 }
+
+/** Czy edycja rozwiązana w chwili `final` to powtórka — gracz miał już wszystkie nagrody wcześniej. */
+export const czyPowtorka = (profil, event, final) =>
+  event.nagrody.every((nagroda) => {
+    const zdobyta = czasNagrody(profil, nagroda);
+    return zdobyta && zdobyta < final;
+  });
 
 /**
  * Działający event: { event, edycja } albo null (wyłączony, nieznany tej wersji strony albo jeszcze niegotowy).

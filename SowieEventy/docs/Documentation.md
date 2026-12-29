@@ -9,11 +9,12 @@ gracza i admina: `README.md`.
 SowieEventy/
   package.json          {"type": "module"}
   rejestr.js            EVENTY — lista eventów, eventById(id)
-  silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagroda, działający event
-  sceny.js              scenyEventu(id) → { fabula, grafiki } — tylko dla Dziupli
+  silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagrody, działający event
+  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style? } — tylko dla Dziupli
   silnik/gra.js         createTropy() — jedyne, co importują gry
   silnik/znajdzka.js    createZnajdzka() — rysunek wskazówki na płótnie gry zręcznościowej
   silnik/dziupla.js     createGosc() — okno, karta sprawy, lupy i Teczka w Dziupli
+  silnik/podejrzani.js  PODEJRZANI — finał „kto jest winny”
   silnik/eventy.css     style Dziupli (dołącza je dziupla.js)
   silnik/panel.js       karta „Sowie Eventy” w panelu admina
   noir/event.js         event „Kto liże cukierki?”: wskazówki, progi, teksty, rysunek lupy
@@ -36,7 +37,7 @@ profil.eventy.postep.<event>.e<edycja> = {
   proby: { <wskazówka>: liczba },          biegi bez wskazówki (ulga)
   final                                    czas rozwiązania sprawy
 }
-profil.eventy.nagrody = { "skorka:noir": czas }     na zawsze, poza edycjami
+profil.eventy.nagrody = { "skorka:noir": czas, … }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -44,13 +45,21 @@ więc wskazówki z dwóch telefonów się sumują.
 
 ## `noir/event.js` — dane eventu
 
-`NOIR = { id, nazwa, gosc, gotowy, nagroda, piorkaZaPowtorke, znajdzka: { nazwa, svg }, wskazowki }`. Wskazówka ma `id`,
-`gra` (identyfikator gry w bazie), `typ`, `tytul`, `tresc`, `podpowiedz` i pola typu:
+`NOIR = { id, nazwa, gosc, gotowy, nagrody, piorkaZaPowtorke, znajdzka: { nazwa, svg }, panel, wskazowki }`:
 
-| `typ`     | Pola                                                      | Znaczenie                                                                                                                                |
-| --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `bieg`    | `od`, `co`, `ulga: { o, min, odWyniku }`, `przypomnienie` | znajdźka w jednym biegu od `od` metrów; przegapiona wraca co `co` metrów; po biegu ≥ `odWyniku` bez wskazówki próg spada o `o`, do `min` |
-| `licznik` | `cel`                                                     | wskazówka czeka po `cel` powtórzeniach od startu edycji                                                                                  |
+- `nagrody` — lista nagród na zawsze: `"skorka:<id>"` (strój) i `"gra:<id>"` (gra do zdobycia);
+- `panel` — zdania panelu admina: `rozwiazal`, `czego` („wskazówek”), `nieprzyjal`, `zdobyte`, `wylaczenie`, `powtorka`;
+- `wskazowki` — zadania eventu. Zadanie ma `id`, `gra` (identyfikator gry w bazie), `typ`, `tytul`, `tresc`, `podpowiedz`
+  i pola typu:
+
+| `typ`     | Pola                                                      | Znaczenie                                                                                                                                                  |
+| --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bieg`    | `od`, `co`, `ulga: { o, min, odWyniku }`, `przypomnienie` | znajdźka w jednym biegu od `od` metrów; przegapiona wraca co `co` metrów; po biegu ≥ `odWyniku` bez wskazówki próg spada o `o`, do `min`                   |
+| `licznik` | `cel`                                                     | wskazówka czeka po `cel` powtórzeniach od startu edycji                                                                                                    |
+| `zbior`   | `cel`, `licznik`                                          | zapisuje się samo po `cel` sztukach od startu edycji (np. 12 warzyw); w połowie i na końcu gra pokazuje napis; do napisu w połowie służy `znajdzka.polowa` |
+
+Gdy gra podaje kilka liczników naraz (Sowia Farma), pole `licznik` mówi, który z nich liczy zadanie: `paragon` ma
+`licznik: "noce"`.
 
 | Wskazówka    | Gra         | Próg                                                      |
 | ------------ | ----------- | --------------------------------------------------------- |
@@ -74,8 +83,11 @@ i wykrzyknik.
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
 - `stanSprawy(event, profil, edycja)` → `{ start, final, znalezione, brakuje, ile, wszystkie, komplet }`.
 - `ileRozwiazanych(profil, id)`, `czasNagrody(profil, nagroda)`.
+- `postepZbioru(zadanie, postep)` → `{ zrobione, cel, gotowe }`; `zrobione` nie przekracza celu.
 - Zmiany profilu (tylko wewnątrz `cloud.updateProfile`): `przyjmij`, `dopiszWskazowke`, `dopiszProbe`, `zapiszLicznik`,
-  `rozwiaz` (koniec edycji i nagroda), `dopiszNagrode`. Raz zapisany czas się nie zmienia.
+  `rozwiaz` (koniec edycji i wszystkie nagrody), `dopiszNagrode`. Raz zapisany czas się nie zmienia.
+- `brakujaceNagrody(profil, event)` — nagrody, których gracz jeszcze nie ma; `czyPowtorka(profil, event, final)` — `true`,
+  gdy wszystkie nagrody są starsze niż koniec tej edycji.
 - `progBiegu(wskazowka, proby)` = `max(min, od − o × proby)`.
 - `przelicz(licznik, wartosc)` — licznik od startu edycji: pierwszy raz `baza = wartosc`, potem `zrobione = wartosc − baza`.
   Gdy gra się cofnęła („Zacznij od nowa” na Farmie), `baza = wartosc − zrobione`, więc `zrobione` nigdy nie maleje.
@@ -89,7 +101,13 @@ Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest zn
 - Biegi: `nowyBieg({ samouczek })` → `{ od, co }` (w samouczku `null`); `zlapana()` — zapis od razu (`delayMs: 0`), dźwięk `rekord`, napis „Wskazówka!” (priorytet 2);
   `koniecBiegu(wynik)` → tekst na ekran wyników albo `null` (i jedna próba więcej do ulgi). Bieg pamięta edycję,
   w której się zaczął.
-- Liczniki: `licznik(wartosc)` — przy wejściu i po każdej zmianie; `czeka()`; `podnies()` — zapis i pełna treść w napisie.
+- Liczniki: `licznik(wartosc)` — przy wejściu i po każdej zmianie. `wartosc` to liczba albo obiekt liczników
+  (`{ noce: 12, plony: 340 }`) — wtedy zadanie bierze swój z pola `licznik`, a brakujące liczniki są pomijane. `czeka()`;
+  `podnies()` — zapis i pełna treść w napisie.
+- Zbiory (`typ: "zbior"`) zapisuje samo `licznik()`: przy przekroczeniu połowy (zaokrąglonej w górę) napis
+  „`znajdzka.polowa` tytuł: 6 z 12.” (3,2 s, priorytet 1), po osiągnięciu celu zapis jak przy wskazówce, z pełną treścią.
+  Pierwszy stan licznika (baza) idzie do bazy po 1 s, dalszy postęp ze zwykłym opóźnieniem profilu, bo i tak wynika
+  z liczników samej gry. `zbiory()` → `{ event, zadania: [{ …zadanie, zrobione, cel, gotowe }] }` albo `null`.
 - `rysunek()` — SVG znajdźki, `przypomnienie()` — linijka na ekran startowy, `onZmiana(fn)`.
 
 Przy ostatniej wskazówce tekst kończy się „To już wszystkie! Sowa Noir czeka w Dziupli.”
@@ -118,21 +136,36 @@ i przy ponownym wczytaniu profilu.
   `--dz-wall × 0,8`). Rysunek `oknoGoscia()` zasłania widok z Dekoratora, ale wyboru gracza nie zmienia. Przed przyjęciem
   sprawy ma złotą obwódkę (`is-nowa`), a Sówka mówi `fabula.dymek` (raz na edycję).
 - **Karta** `.se-karta` pod zadaniami dnia: „Nowa sprawa!” → „Śledztwo: 3 z 7” → „Mamy wszystkie wskazówki!” → „Sprawa
-  rozwiązana”.
-- **Lupy** `.se-znaczek` (32 px) w rogu kart gier, w których brakuje wskazówki.
-- **Teczka** — arkusz `openSheet` o nazwie `sledztwo` (`index.html#sledztwo`). Widoki:
+  rozwiązana”. Napisy z `fabula.slowa`: `nowa`, `czeka`, `postepKarty`, `komplet` (dwie linijki), `rozwiazane`.
+- **Lupy** `.se-znaczek` (32 px, rysunek `znajdzka.svg`) w rogu kart gier, w których brakuje wskazówki.
+- **Style**: `eventy.css` zawsze, a gdy event ma w `sceny.js` pole `style` — także jego własny arkusz stylów. Arkusz
+  eventu ma klasę `se-<id eventu>`.
+- **Teczka** — arkusz `openSheet` o nazwie z `fabula.slowa.arkusz` (Noir: `sledztwo`, czyli `index.html#sledztwo`). Widoki
+  na przykładzie Noir:
   1. zlecenie — scena i kwestie po kolei („Dalej”), na końcu „Przyjmuję sprawę” (`przyjmij`, zapis od razu) i „Może
      później”; od edycji 2 pierwsza kwestia to `fabula.powrot`;
   2. dowody — 7 wierszy: znaleziony z rysunkiem i treścią albo „?” z nazwą gry, podpowiedzią i „Graj”; przy komplecie nad
      nimi trzech podejrzanych. Zły odpowiada żartem i blednie, właściwy kończy sprawę: `rozwiaz()` zapisuje koniec
-     i nagrodę **przed** sceną finału, więc zamknięcie strony niczego nie traci;
+     i nagrody **przed** sceną finału, więc zamknięcie strony niczego nie traci. Zadanie `zbior` ma zamiast „?” rysunek
+     napełniony według postępu (`DOWODY[id](0–1)` to funkcja), a po prawej `.se-licznik` („7 z 12”). Gdy event ma
+     `fabula.slowa.graj`, zamiast „Graj” przy zadaniach jest jeden przycisk pod listą;
   3. finał — trzy kwestie i „Zamknij sprawę”;
-  4. rozwiązana — pieczątka (od drugiego razu „×2”), „Załóż teraz” (`selectLook("skorka", …)`) i „Finał jeszcze raz”.
-- Rozliczenie nagrody przy każdym odświeżeniu: brakująca nagroda jest dopisywana, a gdy strój jest starszy niż `final`
+  4. rozwiązana — pieczątka (od drugiego razu „×2”), „Zagraj teraz” (`fabula.zagraj`, gdy nagrodą jest gra), „Załóż
+     teraz” (`selectLook("skorka", …)`) i „Finał jeszcze raz”.
+- Rozliczenie nagród przy każdym odświeżeniu: brakujące nagrody są dopisywane, a gdy wszystkie są starsze niż `final`
   tej edycji, `SowieAcademy.award("event:noir:e2", 0, 15, …)` daje piórka (raz na edycję).
 - Nowa edycja albo wskazówka z drugiego telefonu odświeża otwartą Teczkę; wyłączenie eventu ją zamyka.
 
 Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i ograniczeniu ruchu w systemie stoi.
+
+### Finał eventu (`final` w `sceny.js`)
+
+- `wybor(dane)` → HTML nad listą zadań, gdy gracz ma komplet; `dane` to `{ event, edycja, sprawa, postep, fabula, grafiki }`.
+- `podlacz(body, dane, narzedzia)` — klikanie. Narzędzia: `sound(nazwa)`, `rozmowa(kwestie, przyciski)`,
+  `pokaz(nazwaWidoku, { html, przyciski })`, `zakoncz()` (zapis rozwiązania z nagrodami i ostatnia rozmowa) oraz
+  `poWidoku(akcja)` — sprzątanie, gdy arkusz pokaże coś innego albo się zamknie.
+
+`silnik/podejrzani.js` — `PODEJRZANI`: pytanie, podejrzani z `fabula.podejrzani` i rysunki `grafiki.PODEJRZANI`.
 
 ## `noir/grafiki.js`
 
@@ -155,11 +188,13 @@ Identyfikatory `clipPath` mają licznik, więc kilka scen naraz się nie miesza.
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
   przygotowaniu”, edycja, postęp gracza (profil z chwili otwarcia panelu), przyciski.
 - `akcjeEventow({ cloud, askConfirm })` — `event-wlacz`, `event-wylacz`, `event-powtorz`; każda pyta o potwierdzenie i woła
-  `cloud.eventy`. „Powtórz od nowa”: „Gracz zacznie zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?”
+  `cloud.eventy`. Zdania o wskazówkach i nagrodzie pochodzą z `event.panel`; „Powtórz od nowa” w Noir: „Gracz zacznie
+  zbierać wskazówki od zera. Zdobyty strój zostaje. Na pewno?”
 
 ## Testy
 
-`tests/unit/eventy.test.mjs`: dane eventu (7 gier, progi, teksty nie zdradzają winnego), pusty i uszkodzony zapis,
+`tests/unit/eventy.test.mjs`: dane eventu (7 gier, progi, teksty nie zdradzają winnego), pusty i uszkodzony zapis, kilka
+nagród (brakująca się dopisuje, powtórka dopiero przy komplecie), postęp zbioru,
 powtórka od zera z zachowanym strojem, liczniki po cofnięciu, ulga, sterowanie z meta, przyciski admina i numer edycji po
 przywróceniu starszej kopii, sceny (rysunek do każdej wskazówki i podejrzanego, jeden winny), karta panelu, event niegotowy, gra bez eventu, bieg, bieg przerwany powtórką, dwa telefony i podgląd.
 
@@ -174,8 +209,8 @@ czeka na kartę portfela, która spycha przyciski niżej.
 
 ## Nowy event
 
-1. Podfolder z `event.js`, `fabula.js` i `grafiki.js` (te same nazwy eksportów), wpisy w `rejestr.js` i `sceny.js`, na czas
-   prac `gotowy: false`. Nowe pliki także w `SHELL` w `sw.js`.
+1. Podfolder z `event.js`, `fabula.js` i `grafiki.js` (te same nazwy eksportów), wpisy w `rejestr.js` i `sceny.js` (tam też
+   finał), na czas prac `gotowy: false`. Nowe pliki także w `SHELL` w `sw.js`.
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`.
 3. Dokumentacja, testy, atlas grafik.
