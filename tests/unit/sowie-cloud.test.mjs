@@ -193,7 +193,7 @@ test("pierwsze uruchomienie: ekran hasła, potem meta i profil w bazie, w localS
 
   const meta = await backend.getDoc(PATHS.meta);
   assert.equal(meta.schemaVersion, 1);
-  assert.deepEqual(meta.games, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]);
+  assert.deepEqual(meta.games, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]);
   const profile = await backend.getDoc(PATHS.profile);
   assert.equal(profile.schemaVersion, 1);
   assert.equal(profile.name, "Sowa");
@@ -416,6 +416,17 @@ test("Sowie Trójki (od M5) są na liście GAME_IDS: stan i podsumowanie trafiaj
   const doc = await backend.getDoc(PATHS.game("trojki"));
   assert.deepEqual(JSON.parse(doc.state), { version: 1, unlocked: 3 });
   assert.equal((await backend.getDoc(PATHS.profile)).records.trojki.level, 2);
+});
+
+test("Sowie Fiolki są na liście GAME_IDS: stan i podsumowanie trafiają do bazy", async () => {
+  const { cloud, backend } = makeCloud();
+  await cloud.ready;
+  await tick();
+  assert.equal(cloud.savesGame("fiolki"), true);
+  cloud.saveGameState("fiolki", { version: 1 }, { immediate: true, saveVersion: 1, summary: { solved: 3 } });
+  await cloud.flush();
+  assert.ok(await backend.getDoc(PATHS.game("fiolki")));
+  assert.equal((await backend.getDoc(PATHS.profile)).records.fiolki.solved, 3);
 });
 
 test("Sowia Farma (od F9b) jest na liście GAME_IDS: stan i podsumowanie trafiają do bazy, savesGame", async () => {

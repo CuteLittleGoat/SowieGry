@@ -523,6 +523,48 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     ${ammoniteRibs()}
     ${gloss(11.4, 12.6, 1.8, 0.8, -35)}
     ${star(26.6, 6, 3.2)}`),
+  // Pierwsza fiolka (Sowie Fiolki): zakorkowana fiolka z różowym eliksirem i serduszkiem.
+  "pierwsza-fiolka": svg(`
+    <path d="M10 8 V21.4 A6 6 0 0 0 22 21.4 V8 Z" fill="#eef8ff" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M11 13 H21 V21.4 A5 5 0 0 1 11 21.4 Z" fill="#ff9fc4"/>
+    <path d="M11 13 q2.5 -1.6 5 0 t5 0 v1.6 h-10 Z" fill="#ffd0e2"/>
+    <path d="M12.8 11 V20" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+    <rect x="8.4" y="6.4" width="15.2" height="3" rx="1.5" fill="#eef8ff" stroke="${K}" stroke-width="1.3"/>
+    <rect x="11.6" y="2" width="8.8" height="5" rx="1.6" fill="#c98a4f" stroke="${K}" stroke-width="1.3"/>
+    ${heart(17, 19.4, 1)}`),
+  // Pełny stojak (25 plansz): drewniany stojak z trzema fiolkami — malinową, cytrynową i miętową — i gwiazdka.
+  "pelny-stojak": svg(`
+    ${[
+      [5, "#e8465a"],
+      [13, "#ffd23f"],
+      [21, "#8fe8cf"],
+    ]
+      .map(
+        ([x, color]) =>
+          `<path d="M${x} 9 V21 A3 3 0 0 0 ${x + 6} 21 V9 Z" fill="${color}" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/><path d="M${x + 1.7} 11.4 V19.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/><rect x="${x + 0.8}" y="5.8" width="4.4" height="3.6" rx="1.1" fill="#c98a4f" stroke="${K}" stroke-width="1.1"/>`,
+      )
+      .join("")}
+    <rect x="2" y="24.4" width="28" height="4.4" rx="2" fill="#b98d5f" stroke="${K}" stroke-width="1.4"/>
+    <path d="M2.6 15.4 H29.4" stroke="${K}" stroke-width="3.6" stroke-linecap="round"/><path d="M2.6 15.4 H29.4" stroke="#b98d5f" stroke-width="1.6" stroke-linecap="round"/>
+    ${star(27.4, 5.2, 3.4)}`),
+  // Wielkie Dzieło (najtrudniejszy poziom): stożkowa kolba ze złotym eliksirem, z której wylatują iskierki.
+  "wielkie-dzielo": svg(`
+    <path d="M12.6 8 H19.4 V15 L26.4 26 Q28 29.8 24 29.8 H8 Q4 29.8 5.6 26 L12.6 15 Z" fill="#eef8ff" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M10.4 20.4 H21.6 L25.2 26.4 Q26.2 28.8 23.8 28.8 H8.2 Q5.8 28.8 6.8 26.4 Z" fill="#ffd54a"/>
+    <path d="M10.4 20.4 q2.8 -1.5 5.6 0 t5.6 0 l1 1.7 H9.4 Z" fill="#fff0b3"/>
+    <path d="M14.2 10.4 V15.4 L11.8 19" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+    <rect x="10.8" y="6.6" width="10.4" height="3" rx="1.5" fill="#eef8ff" stroke="${K}" stroke-width="1.3"/>
+    ${star(16, 25, 2.6)}
+    ${star(16, 3, 2.4)}${star(24.4, 6.4, 2)}${star(7.6, 6.4, 2)}`),
+  // Własna receptura (5 własnych mieszanek): zlewka z trzema warstwami eliksiru i drewnianą łyżką.
+  "wlasna-receptura": svg(`
+    ${rod("M23.6 2.6 L15.6 20", "#c98a4f", 1.8)}
+    <path d="M5 9 H27 L25.4 26.4 Q25 29.6 22 29.6 H10 Q7 29.6 6.6 26.4 Z" fill="#eef8ff" fill-opacity=".72" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M6.6 16 H25.4 L25 20.2 H7 Z" fill="#ff9fc4"/>
+    <path d="M7 20.2 H25 L24.6 24.4 H7.4 Z" fill="#8fe8cf"/>
+    <path d="M7.4 24.4 H24.6 L24.4 26.4 Q24.1 28.6 22 28.6 H10 Q7.9 28.6 7.6 26.4 Z" fill="#9b6ddb"/>
+    <path d="M9 12.4 L9.6 19" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+    ${star(5.4, 5, 2.6)}`),
   // Prymuska Akademii (10. poziom Akademii): fioletowy biret ze złotym chwostem i guziczkiem, obok złota gwiazdka.
   prymuska: svg(`
     <path d="M8 14.6 V20.6 Q16 25.2 24 20.6 V14.6 L16 18 Z" fill="#9b6ddb" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>

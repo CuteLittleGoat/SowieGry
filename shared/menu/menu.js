@@ -244,8 +244,9 @@ const cards = renderGameCards({
   root: pathRoot,
   platform,
   onGuide: (gameId, trigger) => openGuide(gameId, trigger),
+  // Gra do zdobycia w evencie — dopiero, gdy gracz ją ma (przed wczytaniem profilu też jej nie ma).
+  include: (game) => platform.gameUnlocked(game, profile()),
 });
-for (const card of cards.cards) card.art = createArtState();
 
 // Okno „Jak grać” gry z przyciskami „Rozumiem” i „Graj”; fokus wraca na przycisk karty.
 function openGuide(gameId, trigger) {
@@ -264,8 +265,15 @@ function openGuide(gameId, trigger) {
   });
 }
 
-// Rekordy osobiste na kartach (z profilu) i nowe ułożenie ścieżki.
+// Rekordy osobiste na kartach (z profilu), karta świeżo zdobytej gry i nowe ułożenie ścieżki.
 function updateRecords() {
+  const added = cards.odkryj();
+  for (const card of added) prepareCard(card);
+  // Instrukcje nowej gry: od razu, gdy zakładka jest otwarta, inaczej przy następnym wejściu.
+  if (added.length) {
+    guidesDirty = true;
+    if (current === "jak-grac") renderGuides();
+  }
   cards.updateRecords(profile().records || {}, Boolean(cloud?.isReady?.()));
   requestAnimationFrame(layout);
 }
@@ -297,7 +305,13 @@ const visibility = new IntersectionObserver((entries) => {
     if (card) card.visible = entry.isIntersecting;
   }
 });
-for (const card of cards.cards) visibility.observe(card.canvas);
+// Każda karta: sówka z własnym mruganiem i śledzenie, czy widać ilustrację.
+function prepareCard(card) {
+  card.art = createArtState();
+  card.dirty = true;
+  visibility.observe(card.canvas);
+}
+for (const card of cards.cards) prepareCard(card);
 
 // Rysuje ilustrację jednej karty (z dodatkiem sowy z Garderoby).
 function drawCard(card, time) {
@@ -353,9 +367,17 @@ motionQuery?.addEventListener?.("change", startAnimation);
 const guidesRoot = document.querySelector("[data-guides]");
 let guidesDirty = false;
 
-// Zakładka „Jak grać”; bez gotowego atlasu narysuje się ponownie po jego wczytaniu.
+// Zakładka „Jak grać”; bez gotowego atlasu narysuje się ponownie po jego wczytaniu. Instrukcja gry do zdobycia — dopiero
+// po jej zdobyciu.
 function renderGuides() {
-  renderGuidesTab({ root: guidesRoot, atlas });
+  renderGuidesTab({
+    root: guidesRoot,
+    atlas,
+    include: (id) => {
+      const game = platform.GAME_REGISTRY.find((entry) => entry.id === id);
+      return !game || platform.gameUnlocked(game, profile());
+    },
+  });
   guidesDirty = !atlas.ready();
 }
 

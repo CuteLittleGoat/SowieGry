@@ -5,9 +5,10 @@ import { renderGuide } from "../ui/guide-view.js";
 import { SPRITES } from "../world/catalog.js";
 
 // Wypełnia zakładkę: sekcja z nagłówkiem (kotwica #jak-grac-<gra>) i kartami instrukcji dla każdej pozycji GUIDE_ORDER.
-export function renderGuidesTab({ root, atlas = null }) {
+// `include(id)` — które pokazać (menu pomija grę do zdobycia, której gracz jeszcze nie ma).
+export function renderGuidesTab({ root, atlas = null, include = () => true }) {
   root.replaceChildren(
-    ...GUIDE_ORDER.map((id) => {
+    ...GUIDE_ORDER.filter((id) => include(id)).map((id) => {
       const guide = guideFor(id);
       const section = document.createElement("section");
       section.className = "menu-guide";

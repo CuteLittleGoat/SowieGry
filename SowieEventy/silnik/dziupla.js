@@ -31,8 +31,9 @@ function dolaczStyle(href) {
 }
 
 /**
- * createGosc({ cloud, platform, academy, sound, bubble, now }) → { odswiez(), otworz(trigger), stan() }.
- * `sound(nazwa)` — dźwięk Dziupli, `bubble(tekst)` — dymek Sówki, `academy()` — Sowia Akademia (piórka za powtórkę).
+ * createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now }) → { odswiez(), otworz(trigger), stan() }.
+ * `sound(nazwa)` — dźwięk Dziupli, `bubble(tekst)` — dymek Sówki, `academy()` — Sowia Akademia (piórka za powtórkę),
+ * `onNagroda()` — po dopisaniu nagród eventu (np. karta nowej gry).
  */
 export function createGosc({
   cloud,
@@ -40,6 +41,7 @@ export function createGosc({
   academy = () => globalThis.SowieAcademy,
   sound = () => {},
   bubble = () => {},
+  onNagroda = () => {},
   now = () => Date.now(),
 }) {
   dolaczStyle(STYLE);
@@ -86,8 +88,10 @@ export function createGosc({
   // Rozwiązana sprawa bez nagrody (np. zapis przerwany w połowie) — dopisuje ją, a za powtórkę piórka (raz na edycję).
   function rozliczNagrode({ event, edycja, sprawa, fabula }) {
     if (!sprawa.final) return;
-    if (brakujaceNagrody(cloud.profile(), event).length)
+    if (brakujaceNagrody(cloud.profile(), event).length) {
       cloud.updateProfile((profil) => dopiszNagrode(profil, event, sprawa.final), { delayMs: 0 });
+      onNagroda();
+    }
     if (czyPowtorka(cloud.profile(), event, sprawa.final))
       academy()?.award?.(
         `event:${event.id}:e${edycja}`,
@@ -289,6 +293,7 @@ export function createGosc({
   // Finał udany: najpierw zapis rozwiązania z nagrodami, potem ostatnia rozmowa.
   function zakoncz({ event, edycja, fabula }) {
     cloud.updateProfile((profil) => rozwiaz(profil, event, edycja, now()), { delayMs: 0 });
+    onNagroda();
     sound("rekord");
     odswiez();
     finalSprawy(fabula);

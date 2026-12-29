@@ -346,8 +346,8 @@ test("ułożona plansza: liczniki, własne mieszanki bez powtórek, podsumowanie
   recordSolved(state, { poziom: CUSTOM_ID, kolory: 5, puste: 1, pojemnosc: 4 });
   recordSolved(state, { poziom: CUSTOM_ID, kolory: 5, puste: 1, pojemnosc: 4 });
   assert.deepEqual(state.ulozone, { razem: 3, poziomy: { mikstura: 1, wlasna: 2 }, mieszanki: ["5-1-4"] });
-  assert.deepEqual(summaryOf(state), { solved: 3, level: 3, mixes: 1 });
-  assert.deepEqual(summaryOf(defaultState()), { solved: 0, level: 0, mixes: 0 });
+  assert.deepEqual(summaryOf(state), { solved: 3, level: 3, levelName: "Mikstura", mixes: 1 });
+  assert.deepEqual(summaryOf(defaultState()), { solved: 0, level: 0, levelName: "—", mixes: 0 });
 });
 
 test("dwa telefony: liczniki większe z dwóch, plansza z nowszego zapisu, nic się nie cofa", () => {

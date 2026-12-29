@@ -31,6 +31,7 @@ test("rekord na karcie: najlepszy wynik ze wszystkich poziomów, gry idle — po
     szklarnia: { rooms: 4 },
     trojki: { level: 12, stars: 30, three: 4 },
     farma: { day: 34, money: 12500, harvested: 120 },
+    fiolki: { solved: 1250, level: 3 },
   };
   assert.equal(recordText("runner", records), "Rekord: 1250 m");
   assert.equal(recordText("jumper", records), "Rekord: 88 m");
@@ -41,6 +42,7 @@ test("rekord na karcie: najlepszy wynik ze wszystkich poziomów, gry idle — po
   assert.equal(recordText("trojki", records), "Poziom 12 · 30 gwiazdek");
   // Sowia Farma (od F9): dzień farmy i Dziupaki (karteczka na tablicy w Dziupli).
   assert.equal(recordText("farma", records), "Dzień 34 · 12 500 Dziupaków");
+  assert.equal(recordText("fiolki", records), "Ułożone plansze: 1250");
   // Od zadania 6.12 (2026-12-21) bez emoji: gwiazdki i Dziupaki słowami, z polską liczbą mnogą.
   const one = (key, value) => ({ trojki: { level: 3, stars: value }, farma: { day: 2, money: value } });
   assert.equal(recordText("trojki", one("trojki", 1)), "Poziom 3 · 1 gwiazdka");

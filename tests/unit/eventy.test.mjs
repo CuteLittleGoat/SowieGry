@@ -73,7 +73,7 @@ const TEST = { mode: "memory" };
 
 test("dane eventu Noir: 7 wskazówek, po jednej w każdej grze, progi i teksty", () => {
   assert.equal(EVENTY.length, new Set(EVENTY.map((event) => event.id)).size);
-  assert.deepEqual([...new Set(NOIR.wskazowki.map((entry) => entry.gra))].sort(), [...GAME_IDS].sort());
+  assert.deepEqual(NOIR.wskazowki.map((entry) => entry.gra).sort(), GAME_IDS.filter((id) => id !== "fiolki").sort());
   assert.equal(new Set(NOIR.wskazowki.map((entry) => entry.id)).size, 7);
   for (const entry of NOIR.wskazowki) {
     for (const field of ["tytul", "tresc", "podpowiedz"]) assert.ok(entry[field].length > 5, `${entry.id}: ${field}`);

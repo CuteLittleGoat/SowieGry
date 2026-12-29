@@ -6,6 +6,7 @@ import {
   ACHIEVEMENTS,
   academyCalls,
   achievementProgress,
+  createAcademy,
   createAcademyState,
   createDaily,
   dayKey,
@@ -67,6 +68,54 @@ test("zadania dnia: 3 z puli, z różnych gier, deterministyczne dla daty, z pun
   }
 });
 
+test("gra do zdobycia w evencie: przez cały rok żadnego zadania do niej, dopóki gracz jej nie ma", () => {
+  const state = defaultAcademy(MONDAY);
+  const games = (hasPrize) => {
+    const found = [];
+    for (let day = 0; day < 366; day += 1) {
+      const { missions } = createDaily(state, MONDAY + day * DAY, hasPrize);
+      assert.equal(new Set(missions.map((mission) => mission.game)).size, 3, `dzień ${day}`);
+      found.push(...missions.map((mission) => mission.game));
+    }
+    return found;
+  };
+  assert.ok(!games(undefined).includes("fiolki"));
+  assert.ok(!games(() => false).includes("fiolki"));
+  assert.ok(games((prize) => prize === "gra:fiolki").filter((game) => game === "fiolki").length > 10);
+  // Każde zadanie i osiągnięcie z metryką Fiolek ma warunek nagrody.
+  for (const task of TASK_POOL) assert.equal(task.nagroda, task.game === "fiolki" ? "gra:fiolki" : undefined, task.id);
+  for (const { id, goals, nagroda } of ACHIEVEMENTS)
+    assert.equal(nagroda, goals.some(([metric]) => metric.startsWith("fiolki")) ? "gra:fiolki" : undefined, id);
+});
+
+test("Akademia strony: nagroda z profilu odkrywa osiągnięcia Sowich Fiolek, zdobyte widać zawsze", async () => {
+  const profile = { eventy: { nagrody: {} }, academy: {} };
+  const cloud = {
+    ready: Promise.resolve(),
+    profile: () => profile,
+    updateProfile: (change) => change(profile),
+  };
+  globalThis.SowiePlatform = { hasPrize: (current, prize) => Boolean(current?.eventy?.nagrody?.[prize]) };
+  try {
+    const academy = createAcademy({ getCloud: () => cloud, now: () => MONDAY, notify: () => {} });
+    await cloud.ready;
+    const fiolki = () =>
+      academy
+        .achievements()
+        .filter((entry) => entry.nagroda)
+        .map((entry) => entry.id);
+    assert.equal(academy.achievements().length, ACHIEVEMENTS.length - 4);
+    assert.deepEqual(fiolki(), []);
+    profile.eventy.nagrody["gra:fiolki"] = 5;
+    assert.deepEqual(fiolki(), ["pierwsza-fiolka", "pelny-stojak", "wielkie-dzielo", "wlasna-receptura"]);
+    academy.record("fiolki", "fiolkiSolved", 1);
+    delete profile.eventy.nagrody["gra:fiolki"];
+    assert.deepEqual(fiolki(), ["pierwsza-fiolka"]);
+  } finally {
+    delete globalThis.SowiePlatform;
+  }
+});
+
 test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCalls) albo z poziomu", () => {
   const run = { leaves: 1, goats: 1, nearMisses: 1, whales: 1, fevers: 1 };
   const events = [
@@ -107,7 +156,8 @@ test("każda metryka zadań i osiągnięć pochodzi ze zdarzeń gier (academyCal
         gains: { harvested: 1, sold: 1, shooed: 1, orders: 1, cooked: 1, petted: 1, washed: 1 },
       },
     ],
-    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"].map((gameId) => [
+    [EVENTS.IDLE, { gameId: "fiolki", solved: 1, level: 1, mixes: 1, colors: 3 }],
+    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"].map((gameId) => [
       EVENTS.VISIT,
       { gameId },
     ]),

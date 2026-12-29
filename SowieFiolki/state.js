@@ -127,13 +127,10 @@ export function recordSolved(state, { poziom, kolory, puste, pojemnosc }) {
 
 /**
  * Podsumowanie do profilu (karta gry w menu i „Rekordy”): ułożone plansze razem, numer najwyższego ułożonego poziomu
- * (0–5, jak w LEVELS) i liczba różnych własnych mieszanek. Liczby ruchów celowo nie ma.
+ * (0–5, jak w LEVELS) z nazwą i liczba różnych własnych mieszanek. Liczby ruchów celowo nie ma.
  */
 export function summaryOf(state) {
   const { razem, poziomy, mieszanki } = state.ulozone;
-  return {
-    solved: razem,
-    level: LEVELS.reduce((best, level, index) => (count(poziomy[level.id]) > 0 ? index + 1 : best), 0),
-    mixes: mieszanki.length,
-  };
+  const level = LEVELS.reduce((best, { id }, index) => (count(poziomy[id]) > 0 ? index + 1 : best), 0);
+  return { solved: razem, level, levelName: LEVELS[level - 1]?.nazwa || "—", mixes: mieszanki.length };
 }

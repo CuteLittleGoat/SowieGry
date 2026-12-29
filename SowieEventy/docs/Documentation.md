@@ -126,11 +126,12 @@ o boku 60% płótna. Zwraca:
 Używają jej Sowia Ucieczka, Sowie Tory i Sowa w Chmurach (rozmieszczenie i zbieranie opisują ich `docs/Documentation.md`,
 rozdział „Wskazówka Sowiego Eventu”).
 
-## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, now })`
+## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now })`
 
 Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan }`.
 Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
-i przy ponownym wczytaniu profilu.
+i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu woła `onNagroda()` — Dziupla odkrywa wtedy kartę gry,
+którą gracz właśnie wygrał (`renderCards()` w `shared/dziupla/main.js`).
 
 - **Okno** `.se-okno` — przycisk w `.dz-wall`, dokładnie na oknie Dziupli (`top: 18px`, `right: 12px`, szerokość
   `--dz-wall × 0,8`). Rysunek `oknoGoscia()` zasłania widok z Dekoratora, ale wyboru gracza nie zmienia. Przed przyjęciem

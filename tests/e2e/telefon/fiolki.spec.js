@@ -2,7 +2,7 @@
 // i „Własną mieszanką”, samouczek z ręką, przelewanie palcem, niedozwolony ruch, cofanie i „Od początku”, podpowiedź
 // ze strzałkami, ślepy zaułek, wygrana, wzorki w Ustawieniach, układ fiolek na ekranie.
 const { test, expect, waitForCloud, watchErrors } = require("../fixtures");
-const { cloudUrl, uniqueProject } = require("../emulator");
+const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -46,6 +46,66 @@ test("Sowie Fiolki: bez nagrody eventu pracownia jest zamknięta i prowadzi do D
   await expect(page.locator("[data-pracownia]")).toBeHidden();
   await expect(page.locator("[data-jak]")).toBeHidden();
   await expect(page.getByRole("link", { name: "Do Sowiej Dziupli" })).toHaveAttribute("href", "../");
+  expect(errors).toEqual([]);
+});
+
+test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcjach, a postęp zapisuje się w bazie (emulator)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const project = uniqueProject(testInfo);
+  // Bez nagrody nic nie zdradza, że gra istnieje.
+  await page.goto(cloudUrl("/menu.html#jak-grac", project), { waitUntil: "load" });
+  await waitForCloud(page);
+  await expect(page.locator("[data-guide]").first()).toBeAttached();
+  await expect(page.locator('.menu-guide[data-guide="farma"]')).toHaveCount(1);
+  await expect(page.locator('.menu-guide[data-guide="fiolki"]')).toHaveCount(0);
+  await page.locator('[data-tab="sowa"]').tap();
+  await expect(page.locator("[data-achievements-count]")).toHaveText("0 / 37");
+  await expect(page.locator('[data-records="farma"]')).toBeVisible();
+  await expect(page.locator('[data-records="fiolki"]')).toHaveCount(0);
+  await expect(page.locator(".game-card")).toHaveCount(7);
+
+  await seedDoc(project, "sowiegry/profil", {
+    schemaVersion: 1,
+    name: "Sowa",
+    eventy: { nagrody: { "gra:fiolki": 1 } },
+  });
+  await page.goto(cloudUrl("/", project), { waitUntil: "load" });
+  await waitForCloud(page);
+  const card = page.locator('[data-dz-cards] .game-card[data-game="fiolki"]');
+  await expect(card).toContainText("8. Pracownia");
+  await expect(page.locator("[data-dz-cards] .game-card").last()).toHaveAttribute("data-game", "fiolki");
+  await expect(card).toContainText("Jeszcze bez rekordu");
+  await card.locator('[data-play="fiolki"]').tap();
+  await page.waitForFunction(() => window.SowieFiolki?.ready?.(), null, { timeout: 20_000 });
+  expect(await page.evaluate(() => window.SowieFiolki.screen())).toBe("pracownia");
+  await page.evaluate(() => {
+    window.SowieFiolki.start("kropelka");
+    for (let step = 0; step < 60 && !window.SowieFiolki.board().done; step += 1) {
+      const { move } = window.SowieFiolki.nextMove();
+      window.SowieFiolki.tap(move[0]);
+      window.SowieFiolki.tap(move[1]);
+    }
+    return window.SowieCloud.flush();
+  });
+  const saved = await readDoc(project, "sowiegry/profil/sowiegry_gry/fiolki");
+  expect(JSON.parse(saved.state).ulozone.razem).toBe(1);
+  const profile = await readDoc(project, "sowiegry/profil");
+  expect(profile.records.fiolki).toMatchObject({ solved: 1, level: 1, levelName: "Kropelka", mixes: 0 });
+  expect(profile.academy.achievements["pierwsza-fiolka"]).toBeTruthy();
+  expect(profile.academy.metrics).toMatchObject({ fiolkiVisits: 1, fiolkiSolved: 1, fiolkiColors: 3 });
+
+  await page.goto(cloudUrl("/menu.html#sowa", project), { waitUntil: "load" });
+  await waitForCloud(page);
+  await expect(page.locator("[data-achievements-count]")).toHaveText("1 / 41");
+  await page.locator('[data-records="fiolki"]').tap();
+  await expect(page.locator(".menu-stats")).toContainText("Najwyższy ułożony poziomKropelka");
+  await page.getByRole("button", { name: "Zamknij" }).last().tap();
+  await page.locator('[data-tab="gry"]').tap();
+  await expect(page.locator('.game-card[data-game="fiolki"]')).toContainText("Ułożone plansze: 1");
+  await page.locator('[data-tab="jak-grac"]').tap();
+  await expect(page.locator('.menu-guide[data-guide="fiolki"] .sowie-guide-card')).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 

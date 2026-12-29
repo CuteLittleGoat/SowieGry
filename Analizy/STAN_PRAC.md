@@ -20,8 +20,8 @@ Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, doc
 | 1    | Reguły Firestore z grą `fiolki` (publikuje właściciel)  | ✅        |
 | 2    | Zasady, rozwiązywanie i losowanie plansz                | ✅        |
 | 3    | Strona gry (podgląd tylko z `?cloud=memory`)            | ✅        |
-| 4    | Uogólnienie silnika eventów, Noir bez zmian             | —         |
-| 5    | Rejestr gier, `GAME_IDS`, ukrycie gry do zdobycia       | —         |
+| 4    | Uogólnienie silnika eventów, Noir bez zmian             | ✅        |
+| 5    | Rejestr gier, `GAME_IDS`, ukrycie gry do zdobycia       | ✅        |
 | 6    | Farma: liczniki, napisy, kociołek                       | —         |
 | 7    | Dziupla: Sowa Alchemik, Księga receptur, finał, nagroda | —         |
 | 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | —         |
@@ -31,7 +31,7 @@ Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, doc
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
 1. Zapis gracza jest najważniejszy: zdobyty strój Sowy Noir i ślad po skończonym śledztwie muszą zostać.
-2. Reguły są już gotowe na nową grę, ale `fiolki` dopisujemy do `GAME_IDS` (`shared/sowie-cloud.js`) dopiero razem z grą, w etapie 5.
+2. Reguły znają grę `fiolki`, a od etapu 5 jest ona w `GAME_IDS` (`shared/sowie-cloud.js`) i w rejestrze, ukryta do zdobycia nagrody.
 3. Eventy włącza tylko właściciel w panelu admina.
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 

@@ -260,9 +260,14 @@ owlButton.addEventListener("click", () => {
 // ---------- Tablica korkowa ----------
 
 const cardsRoot = $("[data-dz-cards]");
-const cards = renderGameCards({ root: cardsRoot, platform, onGuide: (gameId, trigger) => openGuide(gameId, trigger) });
+const cards = renderGameCards({
+  root: cardsRoot,
+  platform,
+  onGuide: (gameId, trigger) => openGuide(gameId, trigger),
+  // Gra do zdobycia w evencie — dopiero, gdy gracz ją ma (przed wczytaniem profilu też jej nie ma).
+  include: (game) => platform.gameUnlocked(game, profile()),
+});
 cardsRoot.querySelector(".menu-path-line")?.remove();
-for (const card of cards.cards) card.art = createArtState();
 
 // Okno „Jak grać” gry z przyciskami „Rozumiem” i „Graj”.
 function openGuide(gameId, trigger) {
@@ -290,7 +295,21 @@ const visibility = new IntersectionObserver(
   },
   { root: $("[data-dz-board]") },
 );
-for (const card of cards.cards) visibility.observe(card.canvas);
+// Każda karta: sówka z własnym mruganiem i śledzenie, czy widać ilustrację.
+function prepareCard(card) {
+  card.art = createArtState();
+  card.dirty = true;
+  visibility.observe(card.canvas);
+}
+for (const card of cards.cards) prepareCard(card);
+
+// Rekordy na kartach i karta świeżo zdobytej gry (po wczytaniu profilu i zaraz po finale eventu).
+function renderCards() {
+  const added = cards.odkryj();
+  for (const card of added) prepareCard(card);
+  cards.updateRecords(profile().records || {}, Boolean(cloud?.isReady?.()));
+  if (added.length) layout();
+}
 
 // Rysuje ilustrację karty gry na tablicy korkowej.
 function drawCard(card, time) {
@@ -424,6 +443,8 @@ function loadGuest() {
         bubble: (text) => {
           $("[data-dz-bubble]").textContent = text;
         },
+        // Nagrodą może być gra: jej karta pojawia się od razu, bez odświeżania strony.
+        onNagroda: renderCards,
       });
       return guest;
     })
@@ -544,7 +565,7 @@ motionQuery?.addEventListener?.("change", startAnimation);
 function refreshAll() {
   const settings = profile().settings || {};
   document.documentElement.classList.toggle("sowie-reduced-effects", Boolean(settings.reducedEffects));
-  cards.updateRecords(profile().records || {}, Boolean(cloud?.isReady?.()));
+  renderCards();
   renderTasks();
   renderFeathers();
   renderRoom();

@@ -25,6 +25,12 @@ const VOLUME_KEYS = { master: "volumeMaster", music: "volumeMusic", sfx: "volume
 // Wyłączenie suwaka do zera wyłącza też muzykę / efekty w obecnych grach (settings.music / settings.sfx).
 const VOLUME_SWITCH = { music: "music", sfx: "sfx" };
 const IDLE_SUMMARY = {
+  // Sowie Fiolki: podsumowanie stanu gry (SowieFiolki/state.js → summaryOf).
+  fiolki: [
+    ["solved", "Ułożone plansze"],
+    ["levelName", "Najwyższy ułożony poziom"],
+    ["mixes", "Różne własne mieszanki"],
+  ],
   ogrody: [
     ["lifetimeLeaves", "Liście w całej grze"],
     ["prestiges", "Wielkie Przesadzania"],
@@ -109,7 +115,7 @@ export const speciesSwatch = (colors) => owlSwatch(colors, "menu-shop-swatch");
 
 // Gry z samouczkiem (identyfikatory w bazie): Sowia Ucieczka, Sowie Tory (sowa3), Sowa w Chmurach (jumper), nowe Ogrody,
 // Łącz i Hoduj (szklarnia) i Sowie Trójki (karty „Nowość”).
-export const TUTORIAL_GAMES = Object.freeze(["runner", "sowa3", "jumper", "ogrody", "szklarnia", "trojki"]);
+export const TUTORIAL_GAMES = Object.freeze(["runner", "sowa3", "jumper", "ogrody", "szklarnia", "trojki", "fiolki"]);
 
 // Tworzy zakładkę „Sowa” w `root`. `academy`, `audio` i `atlas` to funkcje (obiekty mogą powstać później). `onCosmetic`
 // — zmiana dodatku sowy, `onShop` — wynik zakupu albo wyboru gatunku. Zwraca render, drawProfileOwl, updateAudio,
@@ -323,17 +329,20 @@ export function createOwlTab({
     });
   }
 
-  // Karta rekordów: wszystkie gry z rejestru, przycisk „Rekordy” otwiera okno z Top 10.
+  // Karta rekordów: gry z rejestru (gra do zdobycia w evencie — dopiero, gdy gracz ją ma), przycisk „Rekordy” otwiera okno z Top 10.
   function recordsCard() {
     const records = profile().records || {};
     const ready = cloud?.isReady?.();
-    const rows = platform.GAME_REGISTRY.map((game) => {
-      const text = ready ? recordText(game.id, records) || "Jeszcze bez rekordu" : "…";
-      return `<li class="menu-records-row">
+    const games = platform.GAME_REGISTRY.filter((game) => platform.gameUnlocked(game, profile()));
+    const rows = games
+      .map((game) => {
+        const text = ready ? recordText(game.id, records) || "Jeszcze bez rekordu" : "…";
+        return `<li class="menu-records-row">
         <span><strong>${escapeHtml(game.name)}</strong><br /><span data-owl-record="${game.id}">${escapeHtml(text)}</span></span>
         <button type="button" class="menu-button" data-records="${game.id}" aria-label="Rekordy: ${escapeHtml(game.name)}">${ICONS.star}<span>Rekordy</span></button>
       </li>`;
-    }).join("");
+      })
+      .join("");
     return `<section class="menu-card" data-owl-card="rekordy" aria-labelledby="sowa-rekordy">
       <h3 id="sowa-rekordy">Rekordy</h3>
       <ul class="menu-list">${rows}</ul>
@@ -536,10 +545,17 @@ export function createOwlTab({
   // Samouczki: przy następnym wejściu do gry samouczek pokaże się jeszcze raz (`tutorialDone: false` w dokumencie
   // gry — tylko w kolekcji `sowiegry`; gra po samouczku zapisuje `true`). Uwaga właściciela G1.
   function confirmTutorials(trigger) {
+    // Gra do zdobycia w evencie — tylko, gdy gracz ją ma.
+    const games = TUTORIAL_GAMES.filter((gameId) =>
+      platform.gameUnlocked(
+        platform.GAME_REGISTRY.find((entry) => entry.id === gameId),
+        profile(),
+      ),
+    );
+    const last = games.includes("fiolki") ? ", Sowich Trójek i Sowich Fiolek" : " i Sowich Trójek";
     openModal({
       title: "Powtórzyć samouczki?",
-      content:
-        "Przy następnym wejściu do Sowiej Ucieczki, Sowich Torów, Sowy w Chmurach, nowych Sowich Ogrodów, Łącz i Hoduj i Sowich Trójek samouczek pokaże się jeszcze raz. Postęp i rekordy zostają.",
+      content: `Przy następnym wejściu do Sowiej Ucieczki, Sowich Torów, Sowy w Chmurach, nowych Sowich Ogrodów, Łącz i Hoduj${last} samouczek pokaże się jeszcze raz. Postęp i rekordy zostają.`,
       actions: [
         { label: "Anuluj", onClick: (close) => close() },
         {
@@ -549,10 +565,10 @@ export function createOwlTab({
             close();
             const label = trigger?.querySelector?.("span");
             // Najpierw dokumenty gier (inaczej w pamięci zostałby niepełny dokument — np. puste Top 10 w Rekordach).
-            Promise.all(TUTORIAL_GAMES.map((gameId) => cloud?.loadGame?.(gameId)))
+            Promise.all(games.map((gameId) => cloud?.loadGame?.(gameId)))
               .catch(() => {})
               .then(() => {
-                for (const gameId of TUTORIAL_GAMES) cloud?.updateGame?.(gameId, { tutorialDone: false });
+                for (const gameId of games) cloud?.updateGame?.(gameId, { tutorialDone: false });
                 cloud?.flush?.();
                 if (label) label.textContent = "Samouczki wrócą przy następnym wejściu ✓";
               });

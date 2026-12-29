@@ -9,7 +9,8 @@ import { ACHIEVEMENT_ICONS } from "./achievement-icons.js";
 export const VERSION = 3;
 
 // Zadania dnia: game — gra (różne gry w jednym dniu) albo "any" (zdarzenia z dowolnej gry zręcznościowej);
-// type "max" — najlepszy wynik dnia, "delta" — przyrost metryki od początku dnia.
+// type "max" — najlepszy wynik dnia, "delta" — przyrost metryki od początku dnia; nagroda — zadanie do gry, którą
+// zdobywa się w evencie: do tej chwili nie jest losowane (tak samo osiągnięcia z polem nagroda nie są pokazywane).
 export const TASK_POOL = Object.freeze([
   {
     id: "runner-distance",
@@ -220,6 +221,25 @@ export const TASK_POOL = Object.freeze([
     type: "delta",
     target: 8,
     label: "Zbierz 8 rzeczy w Lesie za farmą",
+  },
+  // Sowie Fiolki (nagroda za event Sowa Alchemik): ułożone plansze — przyrost, kolory planszy — najwięcej dziś.
+  {
+    id: "fiolki-boards",
+    game: "fiolki",
+    nagroda: "gra:fiolki",
+    metric: "fiolkiSolved",
+    type: "delta",
+    target: 2,
+    label: "Ułóż 2 plansze w Sowich Fiolkach",
+  },
+  {
+    id: "fiolki-colors",
+    game: "fiolki",
+    nagroda: "gra:fiolki",
+    metric: "fiolkiColors",
+    type: "max",
+    target: 6,
+    label: "Ułóż w Sowich Fiolkach planszę z co najmniej 6 kolorami",
   },
   {
     id: "any-leaves",
@@ -601,6 +621,48 @@ export const ACHIEVEMENTS = Object.freeze([
     xp: 150,
     feathers: 15,
   },
+  // Sowie Fiolki — widać je dopiero po zdobyciu gry: pierwsza plansza, 25 plansz, poziom Wielkie Dzieło (5. z LEVELS)
+  // i 5 różnych ułożonych własnych mieszanek. Ikonki rysowane (fiolka, stojak, złota kolba, zlewka).
+  {
+    id: "pierwsza-fiolka",
+    icon: ACHIEVEMENT_ICONS["pierwsza-fiolka"],
+    nagroda: "gra:fiolki",
+    label: "Pierwsza fiolka",
+    text: "Ułóż pierwszą planszę w Sowich Fiolkach.",
+    goals: [["fiolkiSolved", 1]],
+    xp: 60,
+    feathers: 6,
+  },
+  {
+    id: "pelny-stojak",
+    icon: ACHIEVEMENT_ICONS["pelny-stojak"],
+    nagroda: "gra:fiolki",
+    label: "Pełny stojak",
+    text: "Ułóż 25 plansz w Sowich Fiolkach.",
+    goals: [["fiolkiSolved", 25]],
+    xp: 100,
+    feathers: 10,
+  },
+  {
+    id: "wielkie-dzielo",
+    icon: ACHIEVEMENT_ICONS["wielkie-dzielo"],
+    nagroda: "gra:fiolki",
+    label: "Wielkie Dzieło",
+    text: "Ułóż planszę na poziomie Wielkie Dzieło w Sowich Fiolkach.",
+    goals: [["fiolkiLevel", 5]],
+    xp: 150,
+    feathers: 15,
+  },
+  {
+    id: "wlasna-receptura",
+    icon: ACHIEVEMENT_ICONS["wlasna-receptura"],
+    nagroda: "gra:fiolki",
+    label: "Własna receptura",
+    text: "Ułóż 5 różnych własnych mieszanek w Sowich Fiolkach.",
+    goals: [["fiolkiMixes", 5]],
+    xp: 120,
+    feathers: 12,
+  },
   {
     id: "prymuska",
     icon: ACHIEVEMENT_ICONS.prymuska,
@@ -687,10 +749,16 @@ export function normalizeAcademy(raw, now = Date.now()) {
   );
 }
 
-/** Zadania dnia: 3 z puli, deterministycznie z daty, z różnych gier (grupa "any" liczy się jak jedna gra). */
-export function createDaily(state, now = Date.now()) {
+// Brak informacji o nagrodach = gracz jeszcze ich nie ma.
+const noPrizes = () => false;
+
+/**
+ * Zadania dnia: 3 z puli, deterministycznie z daty, z różnych gier (grupa "any" liczy się jak jedna gra). Zadania do gry,
+ * którą zdobywa się w evencie, są w puli dopiero, gdy `hasPrize(nagroda)` — inaczej gracz dostałby zadanie nie do zrobienia.
+ */
+export function createDaily(state, now = Date.now(), hasPrize = noPrizes) {
   const day = dayKey(now);
-  const pool = [...TASK_POOL];
+  const pool = TASK_POOL.filter((task) => !task.nagroda || hasPrize(task.nagroda));
   const selected = [];
   const games = new Set();
   let cursor = hash(day);
@@ -843,6 +911,13 @@ export function academyCalls(type, detail = {}) {
       push(game, "farmaForaged", detail.foraged);
       push(game, "farmaImps", detail.imps);
       push(game, "farmaAlbum", detail.album);
+    } else if (game === "fiolki") {
+      // Sowie Fiolki: ułożone plansze, najwyższy ułożony poziom (1–5) i różne własne mieszanki — stan gry; liczba kolorów
+      // — tylko z właśnie ułożonej planszy (zadanie dnia „max” liczy plansze z dziś).
+      push(game, "fiolkiSolved", detail.solved);
+      push(game, "fiolkiLevel", detail.level);
+      push(game, "fiolkiMixes", detail.mixes);
+      if (Number(detail.colors) > 0) push(game, "fiolkiColors", detail.colors);
     }
   } else if (type === EVENTS.VISIT && game) {
     push(game, `${game}Visits`, 1, "add");
@@ -883,17 +958,22 @@ export function taskProgress(snapshot) {
 
 /**
  * Akademia na danych w pamięci: createAcademyState({ state, now, notify }) → { record, award, evaluate, snapshot,
- * state() }. Czysta logika (bez chmury) — `notify(tytuł, opis, nagroda)` dla komunikatów. Zwracane `changed`
- * mówi, czy trzeba zapisać stan.
+ * state() }. Czysta logika (bez chmury) — `notify(tytuł, opis, nagroda)` dla komunikatów, `hasPrize(nagroda)` — czy
+ * gracz ma nagrodę eventu. Zwracane `changed` mówi, czy trzeba zapisać stan.
  */
-export function createAcademyState({ state = defaultAcademy(), now = () => Date.now(), notify = () => {} } = {}) {
+export function createAcademyState({
+  state = defaultAcademy(),
+  now = () => Date.now(),
+  notify = () => {},
+  hasPrize = noPrizes,
+} = {}) {
   let academy = normalizeAcademy(state, now());
 
   // Nowy dzień albo tydzień — nowe zadania (zwraca, czy coś się zmieniło).
   function ensurePeriods() {
     let changed = false;
     if (!academy.daily || academy.daily.day !== dayKey(now())) {
-      academy.daily = createDaily(academy, now());
+      academy.daily = createDaily(academy, now(), hasPrize);
       changed = true;
     } else if (!academy.daily.metrics || typeof academy.daily.metrics !== "object") {
       academy.daily.metrics = {};
@@ -1027,7 +1107,9 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
   const toast =
     notify ||
     ((title, detail, reward) => globalThis.SowieNotifications?.toast?.({ title, detail, reward, kind: "mission" }));
-  const core = createAcademyState({ now, notify: (...args) => toast(...args) });
+  // Nagrody eventów z profilu (jedna funkcja dla całej strony — shared/sowie-platform.js).
+  const hasPrize = (prize) => Boolean(globalThis.SowiePlatform?.hasPrize?.(getCloud()?.profile?.(), prize));
+  const core = createAcademyState({ now, notify: (...args) => toast(...args), hasPrize });
   let loaded = false;
 
   // Powiadamia słuchaczy onChange i stronę (zdarzenie `sowie:academy-changed`).
@@ -1089,14 +1171,16 @@ export function createAcademy({ getCloud = () => globalThis.SowieCloud, now = ()
       return true;
     },
     snapshot: () => core.snapshot(),
-    // Osiągnięcia z datą zdobycia i postępem (zakładka „Sowa”).
+    // Osiągnięcia z datą zdobycia i postępem (zakładka „Sowa”); do gry z eventu — dopiero po jej zdobyciu.
     achievements: () => {
       const state = core.state();
-      return ACHIEVEMENTS.map((achievement) => ({
-        ...achievement,
-        unlockedAt: state.achievements[achievement.id] || null,
-        progress: achievementProgress(achievement, state),
-      }));
+      return ACHIEVEMENTS.filter(({ id, nagroda }) => !nagroda || state.achievements[id] || hasPrize(nagroda)).map(
+        (achievement) => ({
+          ...achievement,
+          unlockedAt: state.achievements[achievement.id] || null,
+          progress: achievementProgress(achievement, state),
+        }),
+      );
     },
     isLoaded: () => loaded,
     // Słuchacz zmian Akademii; zwraca funkcję odpinającą.

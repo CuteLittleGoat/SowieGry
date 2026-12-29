@@ -177,8 +177,8 @@ Zapisujemy początek planszy i listę ruchów, więc „Cofnij” i „Od począ
 - `mergeStates(a, b)` — liczniki: większa z dwóch liczb, mieszanki: suma, `tutorial.done`: którykolwiek; plansza, poziom
   i ustawienia: z nowszego zapisu (`savedAt`).
 - `recordSolved(stan, { poziom, …opcje })` — razem +1, poziom +1, a własna mieszanka dopisuje swój klucz; plansza → `null`.
-- `summaryOf(stan)` → `{ solved, level, mixes }`: ułożone razem, numer najwyższego ułożonego poziomu (0–5), różne własne
-  mieszanki. Liczby ruchów celowo nie ma — gra nie ocenia.
+- `summaryOf(stan)` → `{ solved, level, levelName, mixes }`: ułożone razem, numer najwyższego ułożonego poziomu (0–5)
+  i jego nazwa („—”, gdy żaden), różne własne mieszanki. Liczby ruchów celowo nie ma — gra nie ocenia.
 - `optionsFor(id, wlasna)` — opcje poziomu albo własnej mieszanki.
 
 ## Rysunek fiolki i stojak (`render.js`)
@@ -248,10 +248,11 @@ ułożona plansza — zachwyt 4 s.
 
 ### Odblokowanie i zapis
 
-- `unlocked()` — nie w demo oraz: `profil.eventy.nagrody["gra:fiolki"]` albo podgląd bez bazy. Inaczej ekran
+- `unlocked()` — nie w demo oraz: `SowiePlatform.hasPrize(profil, "gra:fiolki")` albo podgląd bez bazy. Inaczej ekran
   „zamknięte” (rysunek `DOOR`, „Ta pracownia czeka na Alchemika”, przycisk „Do Sowiej Dziupli”); gdy nagroda dojdzie
   z chmury w trakcie, strona wczytuje się ponownie.
-- `SAVE_ENABLED` — gra jest w `SowiePlatform.GAME_REGISTRY`. Dopóki jej tam nie ma, strona działa bez zapisu.
+- `SAVE_ENABLED` — gra jest w `SowiePlatform.GAME_REGISTRY` (jest od etapu 5 Analizy 16; bez wpisu strona działa bez
+  zapisu).
 - Zapis: `cloud.saveGameState("fiolki", stan, { immediate, saveVersion: 1, summary })`. Po ruchu zwykły (najwyżej co 30 s),
   od razu (`immediate`) — nowa plansza, wygrana, wyjście do Pracowni albo Menu, zejście strony do tła.
 - `setMergeHandler` → `mergeRemote`: łączy liczniki, a gdy gracz właśnie układa planszę — zostaje jego plansza.

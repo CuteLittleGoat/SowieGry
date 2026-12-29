@@ -77,7 +77,7 @@ const reducedMotion = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
 // Czy gracz zdobył grę (nagroda eventu w profilu) albo ogląda podgląd bez bazy.
 const unlocked = () =>
-  !DEMO && (cloud?.mode?.() === "memory" || Boolean(cloud?.profile?.()?.eventy?.nagrody?.[PRIZE_ID]));
+  !DEMO && (cloud?.mode?.() === "memory" || Boolean(platform?.hasPrize?.(cloud?.profile?.(), PRIZE_ID)));
 
 let state = defaultState();
 let screen = "start";

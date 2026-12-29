@@ -620,6 +620,7 @@ export const GUIDE_ORDER = Object.freeze([
   "szklarnia",
   "trojki",
   "farma",
+  "fiolki",
 ]);
 
 // Sprawdza przewodnik (błędy jako lista napisów — pusta, gdy wszystko w porządku).

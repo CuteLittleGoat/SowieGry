@@ -45,6 +45,12 @@ export const MENU_GAMES = Object.freeze({
     description: "Siej, podlewaj i zbieraj plony, przepędzaj gołębie i sprzedawaj zbiory w Sowiogrodzie.",
     biome: [COLORS.nieboGora, COLORS.zloto],
   },
+  // Sowie Fiolki (Analiza 16): nagroda za event Sowa Alchemik — karta pojawia się dopiero po jej zdobyciu.
+  fiolki: {
+    station: "Pracownia",
+    description: "Przelewaj kolorowe eliksiry, aż każdy kolor trafi do swojej fiolki.",
+    biome: ["#d8c6f2", COLORS.nieboDol],
+  },
 });
 
 // Liczby po polsku („12 345”), dla kart, zakładki „Sowa” i Dziupli. Celowo bez importu `formatNumber` z
@@ -81,6 +87,7 @@ export function recordText(gameId, records = {}) {
     return entry.day
       ? `Dzień ${formatNumber(entry.day)} · ${countText(entry.money, ["Dziupak", "Dziupaki", "Dziupaków"])}`
       : null;
+  if (gameId === "fiolki") return entry.solved ? `Ułożone plansze: ${formatNumber(entry.solved)}` : null;
   return null;
 }
 
@@ -463,6 +470,119 @@ SCENES.farma = function farma(context, atlas, time, w, state) {
   });
 };
 
+// Sowie Fiolki: fiolka z porcjami eliksiru od dna (`[kolor, ile z porcji]`), dno w (x, y); `tilt` — obrót wokół wylotu.
+const VIAL = Object.freeze({ width: 0.46, height: 1.2, portion: 0.33 });
+function vial(context, x, y, portions, { tilt = 0, cork = 0 } = {}) {
+  const { width, height, portion } = VIAL;
+  const r = width / 2;
+  const glass = () => {
+    context.beginPath();
+    context.moveTo(-r, 0);
+    context.lineTo(-r, height - r);
+    context.arc(0, height - r, r, Math.PI, 0, true);
+    context.lineTo(r, 0);
+    context.closePath();
+  };
+  context.save();
+  context.translate(x, y - height);
+  context.rotate(tilt);
+  context.lineJoin = "round";
+  context.lineCap = "round";
+  glass();
+  context.fillStyle = "rgba(255, 255, 255, 0.8)";
+  context.fill();
+  context.save();
+  context.clip();
+  let bottom = height;
+  for (const [color, amount] of portions) {
+    context.fillStyle = color;
+    context.fillRect(-r, bottom - portion * amount, width, portion * amount + 0.01);
+    bottom -= portion * amount;
+  }
+  context.restore();
+  glass();
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = 0.045;
+  context.stroke();
+  context.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  context.lineWidth = 0.05;
+  context.beginPath();
+  context.moveTo(-r * 0.5, 0.2);
+  context.lineTo(-r * 0.5, height * 0.62);
+  context.stroke();
+  if (cork > 0) {
+    context.globalAlpha *= cork;
+    context.fillStyle = COLORS.rogi;
+    context.strokeStyle = COLORS.kontur;
+    context.lineWidth = 0.04;
+    context.beginPath();
+    context.rect(-r * 0.68, -0.17 - (1 - cork) * 0.25, r * 1.36, 0.2);
+    context.fill();
+    context.stroke();
+    context.globalAlpha /= cork;
+  }
+  context.fillStyle = COLORS.wodaJasna;
+  context.strokeStyle = COLORS.kontur;
+  context.lineWidth = 0.04;
+  context.beginPath();
+  context.rect(-r - 0.05, -0.04, width + 0.1, 0.1);
+  context.fill();
+  context.stroke();
+  context.restore();
+}
+
+// Pracownia: lewa fiolka unosi się i przelewa złotą porcję do środkowej, ta się zapełnia i dostaje korek, a Sówka
+// podskakuje z radości (cykl 4 s).
+SCENES.fiolki = function fiolki(context, atlas, time, w, state) {
+  ground(context, w, 2.05, COLORS.rogi);
+  const cycle = time % 4;
+  const ease = (from, to) => {
+    const t = Math.min(1, Math.max(0, (cycle - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  };
+  const lift = ease(0.4, 1) - ease(2, 2.5);
+  const poured = ease(1, 1.9);
+  const cork = ease(2.1, 2.4);
+  const step = 0.72;
+  const x0 = Math.max(2.05, w / 2 - 0.15);
+  const y = 2;
+  const { height, portion } = VIAL;
+  const target = [x0 + step, y];
+  vial(context, target[0], target[1], [[COLORS.zloto, 2 + poured]], { cork });
+  vial(context, x0 + step * 2, y, [
+    [COLORS.policzki, 2],
+    [COLORS.niebieski, 1],
+  ]);
+  // Strumień wpada do środkowej fiolki, dopóki porcja się przelewa.
+  if (poured > 0 && poured < 1) {
+    context.strokeStyle = COLORS.zloto;
+    context.lineWidth = 0.09;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(target[0], y - height - 0.12);
+    context.lineTo(target[0], y - portion * (2 + poured));
+    context.stroke();
+  }
+  // Przelewana fiolka: nad środkową, przechylona w prawo (obrót wokół wylotu).
+  vial(
+    context,
+    x0 + (step - 0.12) * lift,
+    y - 0.22 * lift,
+    [
+      [COLORS.niebieski, 2],
+      [COLORS.zloto, 1 - poured],
+    ],
+    { tilt: 1.75 * lift },
+  );
+  const cheering = cycle > 2.3;
+  state.owl.set(cheering ? "radosc" : "stoi");
+  drawOwl(context, atlas, 0.95, 2.05 - (cheering ? hop(cycle - 2.3, 0.6, 0.14) : 0), {
+    state: state.owl.state(),
+    size: 1.0,
+    cosmetic: state.cosmetic,
+  });
+};
+
 // Rysuje ilustrację karty gry `gameId`: płótno skalowane tak, by wysokość miała 2,3 jednostki świata.
 export function drawCardArt(context, atlas, gameId, time, cssWidth, cssHeight, state) {
   const unit = cssHeight / 2.3;
@@ -474,10 +594,15 @@ export function drawCardArt(context, atlas, gameId, time, cssWidth, cssHeight, s
 
 // ---------- Karty ----------
 
-// `include(game)` — które gry pokazać (wersja demo pomija gry z `demo: false` w rejestrze, np. Sowią Farmę).
+// `include(game)` — które gry pokazać: wersja demo pomija gry z `demo: false` w rejestrze (np. Sowią Farmę), a Dziupla
+// i menu gry do zdobycia, których gracz jeszcze nie ma. `odkryj()` sprawdza to jeszcze raz (np. po wczytaniu profilu albo
+// po finale eventu), dokłada nowe karty na ich miejsce z rejestru i zwraca je.
 export function renderGameCards({ root, platform, onGuide, include = () => true }) {
   root.replaceChildren();
-  const cards = platform.GAME_REGISTRY.filter((game) => include(game)).map((game, index) => {
+  const cards = [];
+
+  function createCard(game) {
+    const position = platform.GAME_REGISTRY.indexOf(game);
     const info = MENU_GAMES[game.id] || { station: "", description: "", biome: [COLORS.nieboGora, COLORS.nieboDol] };
     const card = document.createElement("article");
     card.className = "game-card";
@@ -488,7 +613,7 @@ export function renderGameCards({ root, platform, onGuide, include = () => true 
     card.innerHTML = `
       <div class="game-card-art">
         <canvas aria-hidden="true"></canvas>
-        <span class="game-card-station">${index + 1}. ${info.station}</span>
+        <span class="game-card-station">${position + 1}. ${info.station}</span>
         ${game.rebuilt ? '<span class="game-card-new">Nowe!</span>' : ""}
       </div>
       <div class="game-card-body">
@@ -502,9 +627,21 @@ export function renderGameCards({ root, platform, onGuide, include = () => true 
         </div>
       </div>`;
     card.querySelector("[data-guide]").addEventListener("click", (event) => onGuide(game.id, event.currentTarget));
-    root.appendChild(card);
-    return { game, card, canvas: card.querySelector("canvas"), visible: true };
-  });
+    const entry = { game, card, canvas: card.querySelector("canvas"), visible: true };
+    const next = cards.findIndex((item) => platform.GAME_REGISTRY.indexOf(item.game) > position);
+    if (next < 0) {
+      root.appendChild(card);
+      cards.push(entry);
+    } else {
+      cards[next].card.before(card);
+      cards.splice(next, 0, entry);
+    }
+    return entry;
+  }
+
+  const odkryj = () =>
+    platform.GAME_REGISTRY.filter((game) => include(game) && !cards.some((item) => item.game === game)).map(createCard);
+  odkryj();
 
   const line = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   line.setAttribute("class", "menu-path-line");
@@ -545,7 +682,7 @@ export function renderGameCards({ root, platform, onGuide, include = () => true 
     }
   }
 
-  return { cards, layoutPath, updateRecords };
+  return { cards, layoutPath, updateRecords, odkryj };
 }
 
 // Stan animacji ilustracji (osobna sowa na każdą kartę, żeby mrugały niezależnie).

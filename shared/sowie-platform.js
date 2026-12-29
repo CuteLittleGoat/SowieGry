@@ -1,7 +1,8 @@
 // SowiePlatform — pierwszy skrypt każdej strony SowieGry (klasyczny, nie moduł ES; ładowany przed
 // shared/sowie-cloud.js). Udostępnia `window.SowiePlatform`: rejestr gier (GAME_REGISTRY — karty w menu i Dziupli,
 // rozpoznanie bieżącej gry po folderze strony, rodzaj zapisu „arcade” / „idle”), stroje Sówki (COSMETICS) i wartości
-// domyślne profilu (ustawienia, misje, liczniki), z których SowieCloud buduje nowy profil. Do testów obsługuje też
+// domyślne profilu (ustawienia, misje, liczniki), z których SowieCloud buduje nowy profil. Mówi też, czy gracz ma już
+// nagrodę eventu (hasPrize) i czy gra jest odkryta (gameUnlocked). Do testów obsługuje też
 // parametry adresu: ?seed= (powtarzalne Math.random) i ?testNow= (przesunięty zegar Date.now).
 (() => {
   "use strict";
@@ -10,7 +11,8 @@
   // kind: "arcade" (rozgrywki z wynikiem) albo "idle" (pełny stan gry); dailyMetric: wartość rekordu wyzwania dnia;
   // rebuilt: gra przebudowana (karta w menu ma znaczek „Nowe!”);
   // preview: nowa wersja gry w osobnym folderze przed podmianą (Analiza 3, „Podgląd przed podmianą”);
-  // modes: tryby gry z osobnymi rekordami (pierwszy — domyślny, rekordy pod samym poziomem; SowieCloud.recordKey).
+  // modes: tryby gry z osobnymi rekordami (pierwszy — domyślny, rekordy pod samym poziomem; SowieCloud.recordKey);
+  // nagroda: gra do zdobycia w evencie — do tej chwili nie ma jej na kartach, w Rekordach, instrukcjach ani zadaniach.
   const GAME_REGISTRY = Object.freeze([
     // Sowia Ucieczka (E4) zastąpiła SowaRunner: ten sam identyfikator i te same rekordy (stary adres usunięty w 9.5).
     {
@@ -85,7 +87,25 @@
       // „na samym końcu”). Menu demo pomija gry z `demo: false`.
       demo: false,
     },
+    // Sowie Fiolki (Analiza 16): przelewanie kolorowych eliksirów — nagroda za event Sowa Alchemik (SowieEventy/).
+    {
+      id: "fiolki",
+      name: "Sowie Fiolki",
+      path: "SowieFiolki/",
+      kind: "idle",
+      saveVersion: 1,
+      rebuilt: true,
+      nagroda: "gra:fiolki",
+      // Bez wersji demo — decyzja właściciela z 2026-12-29.
+      demo: false,
+    },
   ]);
+
+  // Nagrody eventów są w profilu na zawsze: `eventy.nagrody["gra:fiolki"]` = czas zdobycia (SowieEventy/silnik/stan.js).
+  const hasPrize = (profile, prize) => Boolean(profile?.eventy?.nagrody?.[prize]);
+
+  // Czy gracz ma tę grę: zwykłą — zawsze, grę do zdobycia (`nagroda`) — dopiero z nagrodą w profilu.
+  const gameUnlocked = (game, profile) => !game?.nagroda || hasPrize(profile, game.nagroda);
 
   // Stroje i dodatki Sówki: klucz zapisu → nazwa (od zadania 6.12 I5 bez nieużywanych emoji; ikonki rysuje
   // shared/dziupla/butik-icons.js — `shopIcon("outfit:<klucz>")`). Klucze są stałe (profil `cosmetics.unlocked`);
@@ -171,6 +191,8 @@
 
   const platform = Object.freeze({
     GAME_REGISTRY,
+    hasPrize,
+    gameUnlocked,
     COSMETICS,
     DEFAULT_SETTINGS,
     DEFAULT_MISSIONS,
