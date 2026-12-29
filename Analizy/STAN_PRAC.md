@@ -4,7 +4,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadanie (Sowie Eventy, „Kto liże cukierki?”) jest skończone; jego opis:
 `git show 09c1cca:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K22.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K24.
 - Cały plan: `ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
@@ -27,6 +27,9 @@ Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, doc
 | 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | ✅        |
 | 8a   | Sowie Ogrody: mapa „post-apo” (K22)                     | ✅        |
 | 9    | Atlas grafik (osobny commit)                            | ✅        |
+
+Osobno, bez związku z tym zadaniem: Analiza 17 (gra „Sowi Pupil”, K24) jest na `main` i czeka na decyzje właściciela oraz
+publikację reguł z `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt`. Kodu tej gry jeszcze nie ma.
 
 Etapy 2–8a idą na `main` razem, po pełnych testach. Atlas grafik (etap 9) idzie zaraz po nich, w osobnym commicie.
 

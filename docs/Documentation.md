@@ -173,7 +173,7 @@ SowieTory/                (Sowie Tory — przebudowana Sowa3 (E5), moduły ES na
 SowaWChmurach/            (Sowa w Chmurach — przebudowana SowaJumper (E6), moduły ES na Sowim Silniku; docs/)
 LaczIHoduj/               (Łącz i Hoduj — przebudowana Sowia Szklarnia (merge, E8); moduły ES; docs/)
 SowieTrojki/              (Sowie Trójki — gra match-3 z Sówką (Analiza 5), od M5 w menu i z zapisem; moduły ES; docs/)
-SowieFiolki/              (Sowie Fiolki — przelewanie kolorów między fiolkami (Analiza 16), nagroda za event Sowa Alchemik; identyfikator `fiolki`; na razie poza rejestrem gier; moduły ES; docs/)
+SowieFiolki/              (Sowie Fiolki — przelewanie kolorów między fiolkami (Analiza 16), nagroda za event Sowa Alchemik; identyfikator `fiolki`; w rejestrze gier, ukryta do zdobycia nagrody; moduły ES; docs/)
 SowiaFarma/               (Sowia Farma — gra farmerska (Analiza 8), od 2026-12-02 z zapisem w chmurze: data/, sim/, world/, render/, ui/; docs/)
 Admin/                    (Sowi Bank — panel admina Wypluffków (Analiza 7b, W2): index.html, admin.js, admin.css; docs/)
 SowieEventy/              (Sowie Eventy — eventy obejmujące wszystkie gry (Analiza 15): rejestr.js, silnik/, podfolder na każdy event; docs/)
@@ -2394,7 +2394,7 @@ Zasada działania:
 - `…/sowiegry_historia/{wpis}` — tworzenie tylko z liczbowym `score`, kasowanie dozwolone (przycinanie historii), bez edycji;
 - każda inna ścieżka pod `sowiegry` jest odrzucana.
 
-Dodanie nowej gry wymaga dopisania jej identyfikatora do listy w regule `sowiegry_gry/{gra}` i ponownej publikacji reguł (tak było z `trojki` w M5 i z `farma` w F9: od F9a, 2026-12-01, `firestore.rules` = Analiza 8, Załącznik B — reguły z Analizy 7b z `"farma"` dopisaną na końcu listy gier; opublikowane przez właściciela 2026-12-02, po czym `"farma"` trafiło do `GAME_IDS` — F9b). 2026-12-29 właściciel opublikował reguły z `"fiolki"` dla przyszłej gry Sowie Fiolki (Analiza 16); gry jeszcze nie ma, więc `GAME_IDS` nadal ma siedem gier. Właściciel przewiduje taką rozbudowę w przyszłości; wtedy zostanie też uporządkowany sposób nadawania identyfikatorów (opis: Analiza 1, rozdział 9.2).
+Dodanie nowej gry wymaga dopisania jej identyfikatora do listy w regule `sowiegry_gry/{gra}` i ponownej publikacji reguł (tak było z `trojki` w M5 i z `farma` w F9: od F9a, 2026-12-01, `firestore.rules` = Analiza 8, Załącznik B — reguły z Analizy 7b z `"farma"` dopisaną na końcu listy gier; opublikowane przez właściciela 2026-12-02, po czym `"farma"` trafiło do `GAME_IDS` — F9b). 2026-12-29 właściciel opublikował reguły z `"fiolki"` dla gry Sowie Fiolki (Analiza 16), po czym `"fiolki"` trafiło do `GAME_IDS` (osiem gier). Następna w kolejce jest `"pupil"` (Analiza 17): pełna treść reguł do opublikowania leży w `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt`, a `firestore.rules` zmienia się dopiero po publikacji przez właściciela. Właściciel przewiduje taką rozbudowę w przyszłości; wtedy zostanie też uporządkowany sposób nadawania identyfikatorów (opis: Analiza 1, rozdział 9.2).
 
 Reguły sprawdzono na emulatorze Firestore (26 scenariuszy zgodnych z oczekiwaniem). Kolekcja `sowiegry` jeszcze nie istnieje w bazie; powstanie przy pierwszym uruchomieniu wersji z etapu E1. Kopia reguł jest w pliku `firestore.rules` (etap E0; test `tests/unit/firestore-rules.test.mjs` pilnuje zgodności z Analizą 1). Każda zmiana reguł wymaga edycji `firestore.rules` i ponownej publikacji w konsoli przez właściciela.
 
@@ -2911,6 +2911,10 @@ Zostają:
 - `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md` (2026-12-29) — plan ósmej gry „Sowie Fiolki” (przelewanie kolorów
   między fiolkami) i eventu „Sowa Alchemik”, w którym ta gra jest nagrodą. Wdrożony 2026-12-29 (dalsze prace:
   `Analizy/STAN_PRAC.md`).
+- `Analizy/ANALIZA_17_Sowi_Pupil.md` (2026-12-29) — plan gry „Sowi Pupil”: opieka nad kózką, sówką albo humbakiem, który
+  dorasta w czterech etapach; 72 godziny bez logowania bez strat. Tylko plan, czeka na decyzje właściciela.
+- `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt` (2026-12-29) — pełna treść reguł z grą `pupil` do wklejenia w konsoli
+  Firebase; po publikacji plik znika, a treść trafia do `firestore.rules`.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
