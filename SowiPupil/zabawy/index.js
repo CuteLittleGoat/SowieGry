@@ -21,7 +21,7 @@ import { createHay } from "./siano.js";
 import { createRocks } from "./skalki.js";
 import { createScarf } from "./szalik.js";
 
-const GAMES = Object.freeze({
+export const GAMES = Object.freeze({
   siano: { create: createHay, tlo: "linear-gradient(180deg, #ffe9b8 0%, #ffd9a0 60%, #e8b96f 60%)" },
   skalki: { create: createRocks, tlo: "linear-gradient(180deg, #9fdcff 0%, #e9f8ff 70%, #d6f0c8 100%)" },
   szalik: { create: createScarf, tlo: "linear-gradient(180deg, #bfe9ff 0%, #f0fbe4 58%, #a5dc8c 58%)" },

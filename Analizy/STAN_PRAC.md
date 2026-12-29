@@ -15,15 +15,15 @@ właściciel w panelu admina), mapa „post-apo” w Sowich Ogrodach, blokada dw
 
 **Sowi Pupil (K24):** decyzje D1–D10 przyjęte według propozycji, bez wersji demo, w Kramiku także zabawki i ubranka.
 
-| Etap | Co                                                                     | Stan              |
-| ---- | ---------------------------------------------------------------------- | ----------------- |
-| 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅                |
-| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | ✅                |
-| 3    | 12 postaci i ich animacje (przyjęte z góry, bez czekania na oglądanie) | ✅                |
-| 4–7  | Koszyki, pokoik, opieka, 9 zabaw, Wielki dzień, Babcia, Kramik, Album  | ✅                |
-| 8    | Karta gry, zadania, osiągnięcia, „Jak grać?”, Rekordy, dokumentacja    | ✅                |
-| 9    | Pełne testy i publikacja na `main`                                     | trwa              |
-| 10   | Atlas grafik (osobny commit, ID od 18500)                              | po publikacji gry |
+| Etap | Co                                                                     | Stan |
+| ---- | ---------------------------------------------------------------------- | ---- |
+| 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅   |
+| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | ✅   |
+| 3    | 12 postaci i ich animacje (przyjęte z góry, bez czekania na oglądanie) | ✅   |
+| 4–7  | Koszyki, pokoik, opieka, 9 zabaw, Wielki dzień, Babcia, Kramik, Album  | ✅   |
+| 8    | Karta gry, zadania, osiągnięcia, „Jak grać?”, Rekordy, dokumentacja    | ✅   |
+| 9    | Pełne testy i publikacja na `main`                                     | trwa |
+| 10   | Atlas grafik (osobny commit, ID 18500–18796 i 2242–2248)               | ✅   |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 

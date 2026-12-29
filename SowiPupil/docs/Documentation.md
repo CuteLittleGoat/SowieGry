@@ -231,7 +231,7 @@ każdego gatunku i etapu. 11 pierwszych bierze rysunek z Garderoby Sówki (`<ima
 i `koniec({ punkty, tekst })`. Współrzędne to jednostki pokoiku. Nagroda zawsze ta sama (`BUTTONS`): 10 Guzików, zmęczone 5;
 rekord w `state.rekordy[id]`. „Dość” i Esc kończą bez nagrody. Palec trzymany do końca poprzedniej zabawy jest zapominany
 przy starcie następnej. Klawiatura: strzałki prowadzą wskaźnik `pupil-wskaznik` (260 jednostek/s), spacja = palec, chyba że
-zabawa ma własne `key`.
+zabawa ma własne `key`. `GAMES` (eksport) — `{ id: { create, tlo } }`; z niego także Atlas grafik rysuje plansze.
 
 | Zabawa   | Zasady                                                                                                                           | Wynik                 |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------- |

@@ -99,8 +99,11 @@ const CARD_GAMES = [
   ["trojki", "Sowie Trójki"],
   ["farma", "Sowia Farma"],
   ["fiolki", "Sowie Fiolki"],
+  ["pupil", "Sowi Pupil"],
 ];
 const WYGLAD_KARTY = {
+  pupil:
+    "Sówka i trzy Maluszki w koszykach: Kózka, Sówka i Humbaczek. Podskakują na zmianę, a nad nimi lecą serduszka.",
   fiolki: "Sówka patrzy, jak przechylona fiolka dolewa złotą esencję do sąsiedniej, a ta dostaje korek.",
 };
 // Co Sówka nosi w stroju zdobytym za Sowi Event.
@@ -144,6 +147,12 @@ const ACHIEVEMENT_GAMES = Object.freeze({
   "pelny-stojak": ["Sowie Fiolki"],
   "wielkie-dzielo": ["Sowie Fiolki"],
   "wlasna-receptura": ["Sowie Fiolki"],
+  "nowy-domownik": ["Sowi Pupil"],
+  "ale-zmiana": ["Sowi Pupil"],
+  "smakowanie-swiata": ["Sowi Pupil"],
+  "dzielny-pacjent": ["Sowi Pupil"],
+  "duma-opiekuna": ["Sowi Pupil"],
+  "cala-gromadka": ["Sowi Pupil"],
 });
 
 // Ikonki Sowiego Świata (shared/ui/world-icons.js): [nazwa, co przedstawia, kiedy się wyświetla, gry].
@@ -337,6 +346,13 @@ const ACHIEVEMENT_WHAT = Object.freeze({
   "wielkie-dzielo": "Stożkowa kolba ze złotym eliksirem i gwiazdką w środku, a nad nią łuk z trzech złotych gwiazdek.",
   "wlasna-receptura":
     "Zlewka z trzema warstwami kolorów (różowa, miętowa i fioletowa) i drewnianą łyżką, obok złota gwiazdka.",
+  // Sowi Pupil (2026-12-29).
+  "nowy-domownik": "Wiklinowy koszyk, znad którego zagląda główka Kózki, a obok różowe serduszko.",
+  "ale-zmiana": "Żółta miarka wzrostu z podziałką, zielona strzałka w górę i złota gwiazdka.",
+  "smakowanie-swiata": "Różowa miseczka z serduszkiem, a w niej sianko, marchewka i zielony listek.",
+  "dzielny-pacjent": "Plaster na ukos z czerwonym serduszkiem i dwie złote gwiazdki.",
+  "duma-opiekuna": "Kotylion z różowych płatków ze złotym środkiem, serduszkiem i dwiema fioletowymi wstążkami.",
+  "cala-gromadka": "Główki Sówki, Kózki i Humbaczka przytulone do siebie, nad nimi serduszko.",
 });
 
 export const SECTION = {
