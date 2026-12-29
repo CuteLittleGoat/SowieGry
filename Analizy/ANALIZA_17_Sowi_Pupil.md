@@ -199,12 +199,12 @@ u Babci dorastanie się zatrzymuje, żeby nic ważnego nie ominęło gracza.
 
 ### 5.1 Cztery etapy
 
-| Etap     | Od dnia dorastania | Gra codziennie | Gra co 3 dni | Raz w tygodniu | Co nowego                                       |
-| -------- | ------------------ | -------------- | ------------ | -------------- | ----------------------------------------------- |
-| Maluszek | 0                  | dzień 0        | dzień 0      | dzień 0        | głaskanie, karmienie, mycie, sen, 1 zabawa      |
-| Brzdąc   | 1                  | dzień 1        | dzień 3      | dzień 7        | 2. zabawa, 1. sztuczka, apteczka, meble         |
-| Podlotek | 6                  | dzień 4        | dzień 6      | dzień 14       | 3. zabawa, 2. sztuczka, ubranka                 |
-| Dorosły  | 20                 | dzień 13       | dzień 18     | dzień 42       | charakter, 3. sztuczka, nowy koszyk przed domem |
+| Etap     | Od dnia dorastania | Gra codziennie | Gra co 3 dni | Raz w tygodniu | Co nowego                                        |
+| -------- | ------------------ | -------------- | ------------ | -------------- | ------------------------------------------------ |
+| Maluszek | 0                  | dzień 0        | dzień 0      | dzień 0        | głaskanie, karmienie, mycie, sen, 1 zabawa       |
+| Brzdąc   | 1                  | dzień 1        | dzień 3      | dzień 7        | 2. zabawa, 1. sztuczka, apteczka, Kramik         |
+| Podlotek | 6                  | dzień 4        | dzień 6      | dzień 14       | 3. zabawa, 2. sztuczka, drugi koszyk przed domem |
+| Dorosły  | 20                 | dzień 13       | dzień 18     | dzień 42       | charakter, 3. sztuczka, trzeci koszyk            |
 
 - **Jeden dzień prawdziwy = jeden dzień dorastania**, także bez logowania (najwyżej 72 godziny jednej przerwy).
 - **Zadbany dzień** (gracz zajrzał i zajął się zwierzątkiem) dodaje pół dnia. Dlatego częste granie trochę przyspiesza,
@@ -312,16 +312,21 @@ kończy się śmiechem i Guzikami. Najlepszy wynik jest zapamiętany, ale gra o 
 - Każda zabawa ma inny gest (rozgarnianie, stukanie, rytm, przytrzymanie, przesuwanie, rysowanie), żeby się nie zlewały.
 - „Hu-hu echo” pokazuje też kolor i kształt, więc działa bez dźwięku. „Przeciąganie szalika” ma widoczny rytm.
 
-## 7. Guziki, Kramik i pokoik
+## 7. Guziki, Kramik, zabawki i ubranka
 
 - **Guziki** to pieniądze tylko tej gry. Zbiera się je za zabawy (ok. 10 za jedną) i za zadbany dzień (10).
-- **Kramik** sprzedaje smakołyki (3–5), meble i ozdoby (30–120, średnio 60) oraz ubranka (20–80, średnio 40).
-- **24 rzeczy do pokoiku**: 8 wspólnych (dywanik, lampka, obrazek, roślinka z Sowich Ogrodów…) i po 5–6 dla każdego gatunku
-  (drapak do rogów, budka z kukułką, gumowa kaczka). Zwierzątko używa mebli: wskakuje, śpi, ogląda się.
+- **Kramik** ma cztery półki: smakołyki (3–5 Guzików), **zabawki** (25–60, średnio 40), **ubranka** (20–80, średnio 40)
+  oraz meble i ozdoby (30–120, średnio 60). Otwiera się razem z etapem Brzdąc, czyli zwykle już drugiego dnia.
+- **12 zabawek** (prośba właściciela z 2026-12-29): po 3 dla każdego gatunku i 3 wspólne. Kupiona zabawka leży w pokoiku
+  na zawsze. Stuknięcie w nią zaczyna krótką zabawę bez zasad i punktów: Kózka bodzie poduszkę, Sówka goni włóczkową
+  myszkę, Humbaczek podrzuca kaczkę. Zwierzątko sięga po zabawki także samo.
 - **20 ubranek**: 14 obecnych dodatków z Garderoby (kokardka, szalik, okulary…) i 6 nowych. To osobne rzeczy, nie
-  odbierają niczego Sówce gracza.
-- **Tempo z symulacji:** gracz codzienny zbiera ok. 150 Guzików na tydzień, a zaglądający trzy razy dziennie — ok. 290.
-  Przy tych średnich wszystkie meble i ubranka kosztują ok. 2250, czyli wystarczą na 2–3,5 miesiąca.
+  odbierają niczego Sówce gracza. Pasują do każdego gatunku i na każdym etapie.
+- **24 rzeczy do pokoiku**: 6 wspólnych (dywanik, lampka, obrazek, roślinka z Sowich Ogrodów…) i po 6 dla każdego gatunku
+  (drapak do rogów, budka z kukułką, okrągłe okienko). Zwierzątko ich używa: wskakuje, śpi, ogląda się.
+- **Przed zakupem można przymierzyć:** ubranko od razu widać na zwierzątku, a zabawkę i mebel — w pokoiku.
+- **Tempo z symulacji:** gracz codzienny zbiera ok. 200 Guzików na tydzień, a zaglądający trzy razy dziennie — ok. 280.
+  Przy tych średnich wszystko razem kosztuje ok. 2700, czyli wystarczy na 2–3 miesiące.
 - **Bez Wypluffków.** Opieka nad zwierzątkiem nie powinna nic kosztować. Ewentualne ozdoby za Wypluffki to osobna decyzja.
 
 ## 8. Więcej niż jedno zwierzątko
@@ -474,9 +479,10 @@ Pomiar na profilu telefonu gracza (Redmi Note 10 Pro) przed publikacją, tak jak
 | Mycie, bałagan, Apteczka                                                | 12       |
 | Pokoiki                                                                 | 3        |
 | Meble i ozdoby                                                          | 24       |
+| Zabawki                                                                 | 12       |
 | Nowe ubranka (14 bierzemy z Garderoby)                                  | 6        |
 | Koszyki, pocztówki, ikony przycisków                                    | 19       |
-| **Razem**                                                               | **195**  |
+| **Razem**                                                               | **207**  |
 
 Prawie połowa (86) to same zwierzątka, bo każdy etap ma własne rysunki. Do tego ok. 14 nowych dźwięków
 (`scripts/make-audio.mjs`): głosy trzech gatunków, chrupanie, siorbanie, szczotka, piana, kichnięcie, chrapanie, kołysanka,
@@ -484,21 +490,22 @@ fanfara. Dźwięk głaskania już jest.
 
 ## 14. Etapy pracy
 
-| Etap | Co                                                                     | Efekt                                                            |
-| ---- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 0    | Analiza                                                                | ten plik                                                         |
-| 1    | Reguły z `pupil`                                                       | ✅ opublikowane 2026-12-29                                       |
-| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | testy                                                            |
-| 3    | **12 postaci i ich animacje**                                          | arkusz ze wszystkimi etapami **do obejrzenia przez właściciela** |
-| 4    | Koszyki, pokoik, głaskanie, karmienie, mycie, sen                      | podgląd tylko z `?cloud=memory`                                  |
-| 5    | 9 zabaw                                                                | podgląd                                                          |
-| 6    | Wielki dzień, charaktery, sztuczki, Apteczka, Babcia                   | podgląd                                                          |
-| 7    | Kramik, meble, ubranka, Album, więcej zwierzątek                       | podgląd                                                          |
-| 8    | Karta gry, zadania, osiągnięcia, „Jak grać?”, Rekordy, dokumentacja    | gałąź robocza                                                    |
-| 9    | Pełne testy, pomiar płynności, publikacja                              | gra na stronie                                                   |
-| 10   | Atlas grafik (osobny commit)                                           | Atlas                                                            |
+| Etap | Co                                                                     | Efekt                           |
+| ---- | ---------------------------------------------------------------------- | ------------------------------- |
+| 0    | Analiza                                                                | ten plik                        |
+| 1    | Reguły z `pupil`                                                       | ✅ opublikowane 2026-12-29      |
+| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | testy                           |
+| 3    | **12 postaci i ich animacje**                                          | arkusz ze wszystkimi etapami    |
+| 4    | Koszyki, pokoik, głaskanie, karmienie, mycie, sen                      | podgląd tylko z `?cloud=memory` |
+| 5    | 9 zabaw                                                                | podgląd                         |
+| 6    | Wielki dzień, charaktery, sztuczki, Apteczka, Babcia                   | podgląd                         |
+| 7    | Kramik (smakołyki, zabawki, ubranka, meble), Album, więcej zwierzątek  | podgląd                         |
+| 8    | Karta gry, zadania, osiągnięcia, „Jak grać?”, Rekordy, dokumentacja    | gałąź robocza                   |
+| 9    | Pełne testy, pomiar płynności, publikacja                              | gra na stronie                  |
+| 10   | Atlas grafik (osobny commit)                                           | Atlas                           |
 
-Etap 3 jest celowo przed resztą. Jeśli któraś postać się nie spodoba, poprawki są wtedy najtańsze.
+Właściciel wstępnie przyjął wszystkie postacie i animacje (2026-12-29), więc po etapie 3 praca idzie dalej bez przerwy na
+oglądanie. Ewentualne zmiany postaci będą osobnym zadaniem.
 
 ## 15. Testy
 
@@ -538,7 +545,7 @@ Etap 3 jest celowo przed resztą. Jeśli któraś postać się nie spodoba, popr
 | D7  | Własne pieniądze gry?                        | **Tak, Guziki.** Bez Wypluffków                                                   |
 | D8  | Dla wszystkich od razu czy nagroda za event? | **Od razu dla wszystkich**, jako następna karta w Dziupli                         |
 | D9  | Czy gra jest w wersji demo?                  | **Nie** — zabawa polega na wracaniu przez wiele dni                               |
-| D10 | Czy obejrzeć 12 postaci przed dalszą pracą?  | **Tak**, po etapie 3                                                              |
+| D10 | Czy obejrzeć 12 postaci przed dalszą pracą?  | **Nie trzeba** — właściciel przyjął je z góry; zmiany w osobnym zadaniu           |
 
 Identyfikator `pupil` zostaje taki sam, nawet jeśli gra dostanie kiedyś inną nazwę.
 
@@ -553,8 +560,8 @@ Identyfikator `pupil` zostaje taki sam, nawet jeśli gra dostanie kiedyś inną 
 ## 19. Jak powstały liczby
 
 - **Potrzeby i dorastanie:** symulacja pięciu graczy według wzoru z 3.2. Najniższa wartość, jaką gracz zastaje: 61 przy
-  trzech wizytach dziennie, 45 przy jednej, 31 co trzy dni. Średnio 2,7 czynności na wizytę przy trzech wizytach dziennie
-  i 5–6 przy rzadszych.
+  trzech wizytach dziennie, 45 przy jednej, 31 co trzy dni. Średnio 4 czynności na wizytę przy trzech wizytach
+  dziennie i 8–9 przy rzadszych (symulator: `tests/unit/pupil-symulator.mjs`).
 - **Reguły:** 15 testów na lokalnym emulatorze, stare i nowe reguły obok siebie.
 - **Miejsca do dopisania gry:** z prawdziwego commita, który dodał Sowie Fiolki (`f17c899`).
 - **Klasyczne zasady** (głód, szczęście, sprzątanie, leki, światło, dyscyplina, błędy w opiece):

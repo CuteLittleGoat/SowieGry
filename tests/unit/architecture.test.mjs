@@ -129,6 +129,7 @@ async function projectScripts() {
     "SowieOgrody",
     "SowieTrojki",
     "SowieFiolki",
+    "SowiPupil",
     "SowiaFarma",
     "SowieEventy",
   ];

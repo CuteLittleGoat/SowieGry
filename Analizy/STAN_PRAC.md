@@ -32,14 +32,14 @@ Etapy 2–8a idą na `main` razem, po pełnych testach. Atlas grafik (etap 9) id
 
 ## Następne zadanie: „Sowi Pupil” (K24)
 
-Plan: `ANALIZA_17_Sowi_Pupil.md`, decyzje D1–D10 przyjęte według propozycji, bez wersji demo. Praca na gałęzi roboczej,
+Plan: `ANALIZA_17_Sowi_Pupil.md`, decyzje D1–D10 przyjęte według propozycji, bez wersji demo; w Kramiku także zabawki i ubranka (prośba z 2026-12-29). Praca na gałęzi roboczej,
 w osobnych commitach, dopiero po publikacji etapów 2–9 z tabeli wyżej.
 
 | Etap | Co                                                                     | Stan |
 | ---- | ---------------------------------------------------------------------- | ---- |
 | 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅   |
-| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator |      |
-| 3    | 12 postaci i ich animacje — arkusz **do obejrzenia przez właściciela** |      |
+| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | ✅   |
+| 3    | 12 postaci i ich animacje (przyjęte z góry, bez czekania na oglądanie) |      |
 | 4–10 | Reszta według rozdz. 14 analizy                                        |      |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra

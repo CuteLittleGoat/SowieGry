@@ -174,6 +174,7 @@ SowaWChmurach/            (Sowa w Chmurach — przebudowana SowaJumper (E6), mod
 LaczIHoduj/               (Łącz i Hoduj — przebudowana Sowia Szklarnia (merge, E8); moduły ES; docs/)
 SowieTrojki/              (Sowie Trójki — gra match-3 z Sówką (Analiza 5), od M5 w menu i z zapisem; moduły ES; docs/)
 SowieFiolki/              (Sowie Fiolki — przelewanie kolorów między fiolkami (Analiza 16), nagroda za event Sowa Alchemik; identyfikator `fiolki`; w rejestrze gier, ukryta do zdobycia nagrody; moduły ES; docs/)
+SowiPupil/                (Sowi Pupil — opieka nad zwierzątkiem (Analiza 17); identyfikator `pupil`; w budowie, jeszcze bez strony i poza rejestrem gier; moduły ES; docs/)
 SowiaFarma/               (Sowia Farma — gra farmerska (Analiza 8), od 2026-12-02 z zapisem w chmurze: data/, sim/, world/, render/, ui/; docs/)
 Admin/                    (Sowi Bank — panel admina Wypluffków (Analiza 7b, W2): index.html, admin.js, admin.css; docs/)
 SowieEventy/              (Sowie Eventy — eventy obejmujące wszystkie gry (Analiza 15): rejestr.js, silnik/, podfolder na każdy event; docs/)
