@@ -100,6 +100,11 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
   for (const file of fs.readdirSync("SowieEventy", { recursive: true, encoding: "utf8" }))
     if (/\.(js|css)$/.test(file))
       assert.ok(shell.includes(`SowieEventy/${file}`), `SowieEventy/${file} nie jest w SHELL`);
+  // Finał eventu Sowa Alchemik używa modułów i stylów gry Sowie Fiolki.
+  for (const file of moduleGraph("SowieEventy/silnik/dziupla.js"))
+    assert.ok(shell.includes(file), `moduł eventu ${file} nie jest w SHELL`);
+  for (const [, css] of read("SowieEventy/alchemik/alchemik.css").matchAll(/@import url\("\.\.\/\.\.\/([^"]+)"\)/g))
+    assert.ok(shell.includes(css), `styl eventu ${css} nie jest w SHELL`);
   for (const [, font] of read("shared/world/tokens.css").matchAll(/url\("?\.\.\/\.\.\/([^")]+)"?\)/g)) {
     assert.ok(shell.includes(font), `czcionka ${font} nie jest w SHELL`);
   }

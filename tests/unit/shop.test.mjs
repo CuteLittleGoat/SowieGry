@@ -26,6 +26,8 @@ import {
 import {
   DEFAULT_SPECIES,
   GHOST_SHEET_SVG,
+  ALCHEMIK_BODY_SVG,
+  ALCHEMIK_PALETTE,
   NOIR_BODY_SVG,
   NOIR_PALETTE,
   OWL_PALETTE,
@@ -316,6 +318,18 @@ test("skórka z Sowiego Eventu zostaje, choć nie ma jej w portfelu; bez nagrody
   assert.equal(lookState(cloud.profile()).skorka, "skorka:noir");
   delete cloud.profile().eventy;
   assert.deepEqual(reconcileLooks({ cloud, wallet: { kupione: {}, wydano: 0 } }), ["skorka"]);
+});
+
+test("skórka „Sowa Alchemik”: gogle i peleryna, liliowe skrzydła, oczy bez zmian", () => {
+  const look = owlLook({ shop: { wyglad: { skorka: "skorka:alchemik" } } });
+  assert.equal(look.key, "skorka:skorka:alchemik:");
+  assert.equal(look.transform("sowa/cialo.svg", svg("sowa/cialo.svg")), ALCHEMIK_BODY_SVG);
+  const wings = look.transform("sowa/skrzydlo-lewe.svg", svg("sowa/skrzydlo-lewe.svg"));
+  assert.match(wings, new RegExp(ALCHEMIK_PALETTE.dark));
+  assert.equal(look.transform("sowa/oczy.svg", svg("sowa/oczy.svg")), svg("sowa/oczy.svg"));
+  assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52");
+  assert.match(ALCHEMIK_BODY_SVG, /viewBox="0 0 128 128"/);
+  assert.doesNotMatch(ALCHEMIK_BODY_SVG, /undefined|NaN|<(text|image|style)/);
 });
 
 test("skórka „Sowa Noir”: kapelusz i prochowiec w szarościach, skrzydła przekolorowane, oczy bez zmian", () => {

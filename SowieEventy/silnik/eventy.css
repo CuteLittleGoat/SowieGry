@@ -253,6 +253,11 @@
   display: block;
 }
 
+/* Lista zadań w oknie gry (silnik/zbiory.js). */
+.se-zbiory p {
+  margin: 0 0 10px;
+}
+
 /* Zadanie rodzaju `zbior`: „7 z 12” po prawej. */
 .se-licznik {
   flex: none;

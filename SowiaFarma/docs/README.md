@@ -1136,6 +1136,12 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grz
 
 Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
 
+## Eliksir Sowy Alchemik
+
+Gdy przyjmiesz zlecenie Sowy Alchemik w Dziupli, na ulicy Sowiogrodu stanie **kociołek**. Graj jak zwykle: warzywa i owoce,
+kwiaty, runo z Lasu, przespane noce i sprzedane rzeczy same napełniają pięć fiolek. Niczego nie oddajesz. Stuknij kociołek,
+żeby zobaczyć, ile jeszcze brakuje. Po komplecie wróć do Dziupli.
+
 ## Plecak i skrzynia
 
 - Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

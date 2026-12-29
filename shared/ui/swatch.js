@@ -66,3 +66,30 @@ export function noirSwatch(className = "menu-shop-swatch") {
     <path d="M3 15 Q2.2 12.4 6 12.4 Q22 18 38 12.4 Q41.8 12.4 41 15 Q32 20.2 22 20 Q12 20.2 3 15 Z" fill="#7a7584" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Alchemik — skórka z eventu „Eliksir Dobrego Hu-hu” (Analiza 16): liliowa główka z goglami na czole, peleryna
+ * z gwiazdką-klamrą i kolorowe plamki — inline SVG 44 × 44.
+ */
+export function alchemikSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M9 16 L6 5 Q12 7 16 12 Z M35 16 L38 5 Q32 7 28 12 Z" fill="#8f73bd" stroke="#3b2f4a" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="22" cy="25" r="16.5" fill="#b59ad6" stroke="#3b2f4a" stroke-width="2.5"/>
+    <ellipse cx="22" cy="37" rx="7" ry="4.4" fill="#fff6e3"/>
+    <circle cx="20" cy="38.4" r="1.5" fill="#2fa84f"/><circle cx="24.4" cy="37.8" r="1.3" fill="#ff9fc4"/>
+    <path d="M22 20 C17 15 9 16 9 24 C9 31 17 33 22 29 C27 33 35 31 35 24 C35 16 27 15 22 20 Z" fill="#ece2f8"/>
+    <path d="M6.4 30.6 Q12 34.4 21 34 Q15.4 36.6 15.6 41 Q8.6 38.6 6.4 30.6 Z M37.6 30.6 Q32 34.4 23 34 Q28.6 36.6 28.4 41 Q35.4 38.6 37.6 30.6 Z" fill="#54479b" stroke="#3b2f4a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="16" cy="24" r="4" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.5"/>
+    <circle cx="28" cy="24" r="4" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.5"/>
+    <circle cx="16.5" cy="24.4" r="2" fill="#3b2f4a"/>
+    <circle cx="28.5" cy="24.4" r="2" fill="#3b2f4a"/>
+    <path d="M20 28.2 L24 28.2 L22 31.8 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="m22 31.6 1 2 2.2 .3 -1.6 1.6 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.6 2.2 -.3 Z" fill="#ffd23f" stroke="#3b2f4a" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M8 18.6 Q11 13.4 15 11.4 M36 18.6 Q33 13.4 29 11.4" fill="none" stroke="#3b2f4a" stroke-width="3.8" stroke-linecap="round"/>
+    <path d="M8 18.6 Q11 13.4 15 11.4 M36 18.6 Q33 13.4 29 11.4" fill="none" stroke="#8a5a3b" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="16.8" cy="10.8" r="4.9" fill="#d99a2b" stroke="#3b2f4a" stroke-width="1.6"/>
+    <circle cx="27.2" cy="10.8" r="4.9" fill="#d99a2b" stroke="#3b2f4a" stroke-width="1.6"/>
+    <circle cx="16.8" cy="10.8" r="2.9" fill="#8fe8cf" stroke="#3b2f4a" stroke-width="1.2"/>
+    <circle cx="27.2" cy="10.8" r="2.9" fill="#8fe8cf" stroke="#3b2f4a" stroke-width="1.2"/>
+  </svg>`;
+}

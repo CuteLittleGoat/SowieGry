@@ -1,7 +1,8 @@
 # Sowie Eventy — dokumentacja techniczna
 
-Eventy obejmujące wszystkie gry SowieGry. Plan i decyzje: `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`. Instrukcja dla
-gracza i admina: `README.md`.
+Eventy obejmujące gry SowieGry: „Kto liże cukierki?” z Sową Noir (wskazówki w siedmiu grach) i „Eliksir Dobrego Hu-hu”
+z Sową Alchemik (zbieranie na Farmie, w nagrodę gra Sowie Fiolki). Plany i decyzje: `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`
+i `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`. Instrukcja dla gracza i admina: `README.md`.
 
 ## Pliki
 
@@ -10,16 +11,22 @@ SowieEventy/
   package.json          {"type": "module"}
   rejestr.js            EVENTY — lista eventów, eventById(id)
   silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagrody, działający event
-  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style? } — tylko dla Dziupli
-  silnik/gra.js         createTropy() — jedyne, co importują gry
+  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style? } — dla Dziupli i okna zadań w grze
+  silnik/gra.js         createTropy() — jedyne, co gry importują na starcie
   silnik/znajdzka.js    createZnajdzka() — rysunek wskazówki na płótnie gry zręcznościowej
   silnik/dziupla.js     createGosc() — okno, karta sprawy, lupy i Teczka w Dziupli
   silnik/podejrzani.js  PODEJRZANI — finał „kto jest winny”
-  silnik/eventy.css     style Dziupli (dołącza je dziupla.js)
+  silnik/zbiory.js      wiersz zadania `zbior` i okno zadań w grze, dołączanie stylów
+  silnik/eventy.css     wspólne style (dołącza je dziupla.js albo zbiory.js)
   silnik/panel.js       karta „Sowie Eventy” w panelu admina
   noir/event.js         event „Kto liże cukierki?”: wskazówki, progi, teksty, rysunek lupy
   noir/fabula.js        zlecenie, podejrzani, finał, napisy
   noir/grafiki.js       rysunki SVG do Dziupli
+  alchemik/event.js     event „Eliksir Dobrego Hu-hu”: pięć esencji, rysunki fiolki i kociołka, zdania panelu
+  alchemik/fabula.js    zlecenie, napisy Księgi receptur, finał, okno kociołka
+  alchemik/grafiki.js   rysunki SVG do Dziupli i okna kociołka
+  alchemik/final.js     FIOLKI — finał: sortowanie fiolek (moduły gry Sowie Fiolki)
+  alchemik/alchemik.css wygląd Księgi receptur i finału
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -32,12 +39,12 @@ Jeden event działa naraz. Każde „Powtórz od nowa” to nowa **edycja** z nu
 ```text
 profil.eventy.postep.<event>.e<edycja> = {
   start,                                   czas przyjęcia sprawy (ms)
-  wskazowki: { <wskazówka>: czas },
-  liczniki: { <wskazówka>: { baza, zrobione } },
+  wskazowki: { <wskazówka albo esencja>: czas },
+  liczniki: { <wskazówka albo esencja>: { baza, zrobione } },
   proby: { <wskazówka>: liczba },          biegi bez wskazówki (ulga)
   final                                    czas rozwiązania sprawy
 }
-profil.eventy.nagrody = { "skorka:noir": czas, … }  na zawsze, poza edycjami
+profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alchemik": czas }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -45,7 +52,8 @@ więc wskazówki z dwóch telefonów się sumują.
 
 ## `noir/event.js` — dane eventu
 
-`NOIR = { id, nazwa, gosc, gotowy, nagrody, piorkaZaPowtorke, znajdzka: { nazwa, svg }, panel, wskazowki }`:
+`NOIR = { id, nazwa, gosc, gotowy, nagrody, piorkaZaPowtorke, znajdzka: { nazwa, svg }, panel, wskazowki }` (te same pola ma
+każdy event; `przedmiot` i `znajdzka.polowa` — tylko event ze zbieraniem):
 
 - `nagrody` — lista nagród na zawsze: `"skorka:<id>"` (strój) i `"gra:<id>"` (gra do zdobycia);
 - `panel` — zdania panelu admina: `rozwiazal`, `czego` („wskazówek”), `nieprzyjal`, `zdobyte`, `wylaczenie`, `powtorka`;
@@ -78,6 +86,24 @@ testować.
 `LUPA_SVG` — znajdźka 40 × 40: szkło `#f1eff4` ze złotą obwódką `#ffc933`, ciemny kontur `#3b2f4a`, szara rączka
 i wykrzyknik.
 
+## `alchemik/event.js` — „Eliksir Dobrego Hu-hu”
+
+`ALCHEMIK` — gość „Sowa Alchemik”, `nagrody: ["gra:fiolki", "skorka:alchemik"]`, `piorkaZaPowtorke: 15`,
+`gotowy: true`, `znajdzka: { nazwa: "Esencja gotowa!", polowa: "Połowa fiolki!", svg: FIOLKA_SVG }` (znaczek na karcie
+Farmy i karcie eventu), `przedmiot: { nazwa: "Kociołek Sowy Alchemik", svg: KOCIOLEK_SVG }`. Wszystkie zadania są rodzaju `zbior`
+i w grze `farma`; każde ma `kolor` — identyfikator koloru z `SowieFiolki/config.js`, ten sam w Księdze, kociołku i finale:
+
+| Esencja       | Nazwa              | `licznik`  | Cel | Kolor          | Co się liczy                              |
+| ------------- | ------------------ | ---------- | --- | -------------- | ----------------------------------------- |
+| `zielona`     | Chrupiąca zieleń   | `plony`    | 12  | `zielony`      | zebrane warzywa i owoce                   |
+| `rozowa`      | Kwiatowy rumieniec | `kwiaty`   | 5   | `rozowy`       | zebrane kwiaty (ogród i donice)           |
+| `bursztynowa` | Leśny bursztyn     | `las`      | 8   | `pomaranczowy` | znalezione runo                           |
+| `granatowa`   | Księżycowy pył     | `noce`     | 3   | `granatowy`    | przespane noce                            |
+| `zlota`       | Brzęk Dziupaków    | `sprzedaz` | 15  | `cytrynowy`    | sprzedane sztuki (skrzynka, targ, sklepy) |
+
+Farma niczego nie zabiera: liczy to, co gracz i tak robi. Skąd bierze liczniki, opisuje `SowiaFarma/docs/Documentation.md`,
+rozdz. 9zzu.
+
 ## `silnik/stan.js`
 
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
@@ -108,9 +134,21 @@ Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest zn
   „`znajdzka.polowa` tytuł: 6 z 12.” (3,2 s, priorytet 1), po osiągnięciu celu zapis jak przy wskazówce, z pełną treścią.
   Pierwszy stan licznika (baza) idzie do bazy po 1 s, dalszy postęp ze zwykłym opóźnieniem profilu, bo i tak wynika
   z liczników samej gry. `zbiory()` → `{ event, zadania: [{ …zadanie, zrobione, cel, gotowe }] }` albo `null`.
+- `przedmiot()` → `event.przedmiot` (`{ nazwa, svg }`), dopóki event ze zbieraniem jest przyjęty i nieskończony, inaczej
+  `null` — rzecz, którą gra stawia w swoim świecie (kociołek w Sowiogrodzie).
 - `rysunek()` — SVG znajdźki, `przypomnienie()` — linijka na ekran startowy, `onZmiana(fn)`.
 
-Przy ostatniej wskazówce tekst kończy się „To już wszystkie! Sowa Noir czeka w Dziupli.”
+Przy ostatnim zadaniu tekst kończy się „To już wszystkie! Sowa Noir czeka w Dziupli.” (`event.gosc`). Ten napis ma
+priorytet 3, więc wyprzedza inne czekające w kolejce.
+
+## `silnik/zbiory.js` — zadania `zbior` na liście
+
+- `STYLE` — adres `eventy.css`; `dolaczStyle(href)` dołącza arkusz raz i zwraca obietnicę (wczytany albo błąd).
+- `zbiorHtml(zadanie, { zrobione, cel, gotowe }, grafiki)` — wiersz `.se-dowod.se-zbior`: rysunek `DOWODY[id](zrobione / cel)`,
+  tytuł, podpowiedź (po zebraniu `tresc`) i `.se-licznik` „7 z 12”. Używa go Księga w Dziupli i okno w grze.
+- `pokazZbiory(tropy.zbiory(), { show })` — okno gry (`show` to np. `sheets.show` Farmy) z tytułem, zdaniem i przyciskiem
+  z `fabula.kociolek` oraz listą zadań (`[data-event-zbiory="alchemik"]`, klasa `se-alchemik`). Czeka na oba arkusze stylów.
+  Gra wczytuje moduł przez `import()` dopiero po stuknięciu, więc duże rysunki nie obciążają jej startu.
 
 ## `silnik/znajdzka.js` — `createZnajdzka({ rysunek })`
 
@@ -128,7 +166,8 @@ rozdział „Wskazówka Sowiego Eventu”).
 
 ## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now })`
 
-Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan }`.
+Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan,
+adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`) albo pusty tekst.
 Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
 i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu woła `onNagroda()` — Dziupla odkrywa wtedy kartę gry,
 którą gracz właśnie wygrał (`renderCards()` w `shared/dziupla/main.js`).
@@ -168,6 +207,29 @@ Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i 
 
 `silnik/podejrzani.js` — `PODEJRZANI`: pytanie, podejrzani z `fabula.podejrzani` i rysunki `grafiki.PODEJRZANI`.
 
+### `alchemik/final.js` — `FIOLKI`
+
+Zasady, stojak, ręka samouczka i podpowiedzi są z gry (`SowieFiolki/board.js`, `render.js`, `tutorial.js`, `solver.js`,
+`config.js`; style `SowieFiolki/stojak.css`). Pojemność fiolki to 4. `PLANSZE` (od dna do góry, `""` — pusta fiolka):
+
+| Plansza   | Fiolki                                             | Co robi                                       |
+| --------- | -------------------------------------------------- | --------------------------------------------- |
+| `proba`   | `ABCA`, `BCAB`, `CABC`, `""`, `""`                 | trzy kolory; ręka pokazuje dwa pierwsze ruchy |
+| `eliksir` | `EDBC`, `CBAD`, `BECA`, `DADE`, `CBEA`, `""`, `""` | pięć zebranych esencji, bez samouczka         |
+
+`PALETA` — litery A–E to kolory zadań w kolejności z `event.js`.
+
+1. `wybor` — nad listą esencji scena `kichniecie` i kwestia `fabula.fiolki.wstep`; `podlacz` dokłada przycisk „Posortuj
+   kolory” (`[data-event-akcja="sortuj"]`).
+2. `graj(korzen, nazwa, { sound, koniec })` — plansza w widoku `fiolki`: nagłówek, stół `.se-fiolki-stol`
+   (`clamp(250px, 50dvh, 430px)`), zdanie `[data-fiolki-zdanie]` i dwa przyciski. Stuknięcie podnosi fiolkę, drugie przelewa;
+   ruch niedozwolony potrząsa fiolką i mówi dlaczego. „Cofnij” cofa jeden ruch. „Pomóż mi” podświetla fiolki następnego
+   ruchu, a gdy stąd nie da się już ułożyć, przycisk zmienia się w „Cofnij N” (`stepsBack`). Zdanie pokazuje „Gotowe kolory: 2 z 5”.
+3. Po próbie pochwała i „Do dzieła!”, po eliksirze (1,1 s; bez animacji 0,3 s) `zakoncz()` — zapis nagród i ostatnia rozmowa.
+
+Dźwięki: `przelanie` przy strumyku, `korek` przy pełnej fiolce, `rekord` po próbie. Plansze są stałe i nie zapisują się:
+kto wyjdzie w trakcie, zaczyna finał od nowa, a esencje zostają.
+
 ## `noir/grafiki.js`
 
 Same szarości narysowane w SVG (bez filtrów), kontur `#3b2f4a`; złoto `#ffc933` tylko na pieczątce, wieczku słoika
@@ -184,6 +246,23 @@ i na przyciskach w Teczce. Paleta `S`: `noc #2f2b38`, `ciemny #4a4554`, `grafit 
 
 Identyfikatory `clipPath` mają licznik, więc kilka scen naraz się nie miesza.
 
+## `alchemik/grafiki.js` i `alchemik.css`
+
+Kolory: noc `#2b3a7a`, `#54479b`, liliowy `#b59ad6`, `#ece2f8`, papier `#fff6e3`, mosiądz `#ffc933`, drewno `#a5774a`, kontur
+`#3b2f4a`; plamy i esencje w kolorach z `SowieFiolki/config.js`. Tułów postaci to `ALCHEMIK_BODY_SVG` ze skórki
+(`shared/world/species.js`).
+
+- `oknoGoscia()` 100 × 100 — Sowa Alchemik w oknie, fiolka na parapecie i kolorowe dymki (`.se-dymek`, 3,6 s, stoją przy
+  „Mniej ruchu”).
+- `portret(mina)` 128 × 128; `scena(nazwa)` 320 × 168: `kichniecie` (kolorowa chmura), `sciana` (plamy i puste fiolki), `kozka`
+  (z bukiecikiem fiołków), `farma` (esencje jako krople), `gotowe` (pełny stojak), `prezent` (stojak i kociołek).
+- `DOWODY[id](udzial)` 64 × 64 — fiolka napełniona w części 0–1, pełna ma korek; `pieczatka(ile)` — „ELIKSIR GOTOWY”, od 2
+  z „×N”.
+
+`alchemik.css` zaczyna się od `@import` stylów stojaka. Karta eventu jest liliowa (`#ece2f8`), arkusz `.se-alchemik` —
+fioletowy (gradient `#54479b` → `#8f73bd`) z kremowymi kartkami (`#fff6e3`), niezebrana esencja ma papier w linie, główny
+przycisk jest żółty (`#ffd23f`).
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
@@ -199,6 +278,15 @@ nagród (brakująca się dopisuje, powtórka dopiero przy komplecie), postęp zb
 powtórka od zera z zachowanym strojem, liczniki po cofnięciu, ulga, sterowanie z meta, przyciski admina i numer edycji po
 przywróceniu starszej kopii, sceny (rysunek do każdej wskazówki i podejrzanego, jeden winny), karta panelu, event niegotowy, gra bez eventu, bieg, bieg przerwany powtórką, dwa telefony i podgląd.
 
+`tests/unit/eventy-alchemik.test.mjs`: dane pięciu esencji, rysunki w każdym napełnieniu, Farma bez zlecenia, liczenie od
+przyjęcia zlecenia, połowa i całość z jednym napisem, komplet, „Zacznij od nowa” w trakcie, Noir na Farmie liczy tylko
+noce, nagrody po powtórce i wyłączeniu, zdania panelu, obie plansze finału (poprawne, rozwiązywalne, „Pomóż mi” prowadzi do
+końca), liczniki Farmy (`greens`, `flowers`) i kafelek kociołka.
+
+`tests/e2e/telefon/eventy-alchemik.spec.js` (emulator): cały event od „Włącz” w panelu, przez zlecenie, noce, zbiory, targ
+i Las na Farmie, kociołek z postępem, próbę i eliksir palcem, strój i „Zagraj teraz”, po „Powtórz” i „Wyłącz” (gra i strój
+zostają); wyjście w trakcie sortowania; napisy o połowie i całości, kociołek znika po wyłączeniu eventu.
+
 `tests/e2e/telefon/eventy.spec.js` (emulator, 5 profili telefonów): bez eventu żadnych plików z `SowieEventy/`; panel włącza
 sprawę, a otwarta Dziupla pokazuje gościa bez odświeżania; zlecenie, 7 lup na kartach gier, `#sledztwo`, zły i właściwy
 podejrzany, finał, „Załóż teraz”; „Powtórz od nowa” (edycja 2 pusta, strój i edycja 1 bez zmian); „Wyłącz”; wskazówka
@@ -211,7 +299,8 @@ czeka na kartę portfela, która spycha przyciski niżej.
 ## Nowy event
 
 1. Podfolder z `event.js`, `fabula.js` i `grafiki.js` (te same nazwy eksportów), wpisy w `rejestr.js` i `sceny.js` (tam też
-   finał), na czas prac `gotowy: false`. Nowe pliki także w `SHELL` w `sw.js`.
+   finał i ewentualny `style`), na czas prac `gotowy: false`. Nowe pliki także w `SHELL` w `sw.js`, razem z modułami gier,
+   których używa finał.
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`.
 3. Dokumentacja, testy, atlas grafik.

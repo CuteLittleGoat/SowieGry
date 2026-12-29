@@ -66,6 +66,9 @@ const emptyStats = () => ({
   eggs: 0,
   // Pralnia pod Bąbelkiem (etap 4, PR1): wydane kosze z praniem.
   washed: 0,
+  // Sowie Eventy (Analiza 16): zebrane warzywa i owoce oraz zebrane kwiaty.
+  greens: 0,
+  flowers: 0,
 });
 const STAT_COUNTERS = Object.keys(emptyStats()).filter((key) => key !== "species");
 

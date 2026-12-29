@@ -6,6 +6,7 @@ import {
   DEFAULT_SPECIES,
   SPECIES,
   ghostTransform,
+  alchemikTransform,
   noirTransform,
   paletteTransform,
   speciesById,
@@ -137,11 +138,13 @@ export function reconcileLooks({ cloud, wallet } = {}) {
 /**
  * Zmiana wyglądu atlasu dla skórki za Wypluffki (`dayKey` — dzień Mitycznego Puchu): „Duszek” (`pattern: "duszek"`) —
  * prześcieradło zamiast tułowia (`ghostTransform`), „Sowa Noir” (`"noir"`) — kapelusz i prochowiec (`noirTransform`),
+ * „Sowa Alchemik” (`"alchemik"`) — gogle i peleryna (`alchemikTransform`),
  * inne — przekolorowanie części Sówki paletą skórki.
  */
 export function skinTransform(skin, dayKey = "") {
   if (skin?.pattern === "duszek") return ghostTransform();
   if (skin?.pattern === "noir") return noirTransform();
+  if (skin?.pattern === "alchemik") return alchemikTransform();
   return paletteTransform(skinColors(skin, dayKey));
 }
 

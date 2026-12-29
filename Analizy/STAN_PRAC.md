@@ -22,11 +22,14 @@ Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, doc
 | 3    | Strona gry (podgląd tylko z `?cloud=memory`)            | ✅        |
 | 4    | Uogólnienie silnika eventów, Noir bez zmian             | ✅        |
 | 5    | Rejestr gier, `GAME_IDS`, ukrycie gry do zdobycia       | ✅        |
-| 6    | Farma: liczniki, napisy, kociołek                       | —         |
-| 7    | Dziupla: Sowa Alchemik, Księga receptur, finał, nagroda | —         |
-| 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | —         |
+| 6    | Farma: liczniki, napisy, kociołek                       | ✅        |
+| 7    | Dziupla: Sowa Alchemik, Księga receptur, finał, nagroda | ✅        |
+| 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | ✅        |
 | 8a   | Sowie Ogrody: mapa „post-apo” (K22)                     | —         |
 | 9    | Atlas grafik (osobny commit)                            | —         |
+
+Etapy 2–8 idą na `main` razem, po pełnych testach. W Atlasie jest na razie tylko numer stroju Sowa Alchemik (wymaga go test);
+reszta rysunków dochodzi w etapie 9.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 

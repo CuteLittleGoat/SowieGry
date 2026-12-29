@@ -81,6 +81,7 @@ export function createWorldRenderer({
   particleScale = () => 1,
   // Wskazówka Sowiego Eventu (SowieEventy/silnik/znajdzka.js) albo null.
   clue = null,
+  kettle = null,
 }) {
   // Płótno nieprzezroczyste: każda klatka zamalowuje cały ekran (trawa albo żywopłot), więc przeglądarka nie musi
   // mieszać go z tłem strony (Analiza 6).
@@ -588,6 +589,8 @@ export function createWorldRenderer({
         });
       } else if (object.kind === "clue" && inView(rect, object.x, object.y)) {
         clue?.rysuj(context, object.x + 0.5, object.y + 0.5, 0.85, reducedMotion() ? 0 : time);
+      } else if (object.kind === "kettle" && inView(rect, object.x, object.y)) {
+        kettle?.rysuj(context, object.x + 0.5, object.y + 0.3, 1.25, reducedMotion() ? 0 : time * 0.5);
       }
     }
     // Znaczki (etap P3): prezent nad tymi, którzy nie dostali dziś prezentu, balonik w urodziny — delikatnie

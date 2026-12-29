@@ -1,0 +1,50 @@
+// Sowie Eventy — zadania rodzaju `zbior` na liście (Analiza 16, rozdz. 7): jeden wiersz w arkuszu Dziupli i to samo w oknie
+// rzeczy eventu w grze (np. kociołek w Sowiogrodzie). Gra wczytuje ten moduł przez `import()` dopiero po stuknięciu.
+import { scenyEventu } from "../sceny.js";
+
+export const STYLE = new URL("./eventy.css", import.meta.url).href;
+
+/** Arkusz stylów (silnika albo eventu — pole `style` w sceny.js) — dołączany raz. → obietnica: wczytany albo błąd. */
+export function dolaczStyle(href) {
+  if (!href) return Promise.resolve();
+  const jest = document.querySelector(`link[href="${href}"]`);
+  if (jest) return Promise.resolve();
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  const gotowe = new Promise((resolve) => {
+    link.onload = resolve;
+    link.onerror = resolve;
+  });
+  document.head.append(link);
+  return gotowe;
+}
+
+/** Wiersz zadania: rysunek napełniony według postępu, nazwa, podpowiedź (albo treść gotowego) i licznik „7 z 12”. */
+export function zbiorHtml(zadanie, { zrobione, cel, gotowe }, { DOWODY }) {
+  return `<li class="se-dowod se-zbior${gotowe ? " is-znaleziony" : ""}" data-wskazowka="${zadanie.id}"><span class="se-dowod-obraz">${DOWODY[zadanie.id](zrobione / cel)}</span>
+          <span class="se-dowod-opis"><strong>${zadanie.tytul}</strong><span>${gotowe ? zadanie.tresc : zadanie.podpowiedz}</span></span>
+          <strong class="se-licznik">${zrobione} z ${cel}</strong></li>`;
+}
+
+/**
+ * Okno z postępem zadań w grze. `zbiory` z `createTropy().zbiory()`, `show({ title, content, className, actions })` —
+ * okno gry (np. `sheets.show` Farmy). Napisy: `fabula.kociolek`.
+ */
+export async function pokazZbiory(zbiory, { show }) {
+  const sceny = zbiory && scenyEventu(zbiory.event.id);
+  if (!sceny?.fabula.kociolek) return null;
+  await Promise.all([dolaczStyle(STYLE), dolaczStyle(sceny.style)]);
+  const { tytul, wstep, komplet, zamknij } = sceny.fabula.kociolek;
+  const content = document.createElement("div");
+  content.className = "se-zbiory";
+  content.dataset.eventZbiory = zbiory.event.id;
+  content.innerHTML = `<p>${zbiory.zadania.every((entry) => entry.gotowe) ? komplet : wstep}</p>
+    <ul class="se-dowody">${zbiory.zadania.map((entry) => zbiorHtml(entry, entry, sceny.grafiki)).join("")}</ul>`;
+  return show({
+    title: tytul,
+    content,
+    className: `se-${zbiory.event.id}`,
+    actions: [{ label: zamknij, primary: true, onClick: (close) => close() }],
+  });
+}

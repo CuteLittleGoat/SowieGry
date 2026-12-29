@@ -159,3 +159,57 @@ export function noirTransform() {
   const recolor = paletteTransform(NOIR_PALETTE);
   return (file, text) => (file === "sowa/cialo.svg" ? NOIR_BODY_SVG : recolor(file, text));
 }
+
+// Skórka „Sowa Alchemik” (nagroda za event „Eliksir Dobrego Hu-hu”, Analiza 16, rozdz. 6): liliowa sowa z mosiężnymi
+// goglami na czole, w granatowej pelerynie w złote gwiazdki i z kolorowymi plamami na brzuszku. Tak jak przy „Sowie
+// Noir” rysunek tułowia jest tutaj; skrzydła (w kolorze peleryny) i stopy — paleta, oczy bez zmian.
+export const ALCHEMIK_PALETTE = Object.freeze({
+  dark: "#54479b", // skrzydła (rękawy peleryny)
+  body: "#b59ad6",
+  face: "#ece2f8",
+  belly: "#fff6e3",
+  beak: "#f59e3b",
+});
+export const ALCHEMIK_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 44 L27 17 Q41 22 52 33 Z" fill="#8f73bd"/>
+    <path d="M92 44 L101 17 Q87 22 76 33 Z" fill="#8f73bd"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#b59ad6"/>
+  </g>
+  <ellipse cx="64" cy="98" rx="23" ry="18.5" fill="#fff6e3"/>
+  <path d="M56 99 q3.4 -4.6 6.4 -.6 q4.4 1 2 4.8 q-1.4 4.6 -5.4 2.4 q-5.6 -.6 -3 -6.6 Z" fill="#2fa84f"/>
+  <path d="M69 92 q4.6 -3 6.4 1.2 q3 3.8 -1.4 5.2 q-3.6 2.4 -5.6 -1 q-3 -2.8 .6 -5.4 Z" fill="#ff9fc4"/>
+  <path d="M68 105.6 q3.8 -2.6 6 .4 q1.6 4 -2.6 4.6 q-4.4 .8 -4.6 -2 q-.4 -1.8 1.2 -3 Z" fill="#ff8a2b"/>
+  <circle cx="54.4" cy="109" r="2.4" fill="#4d9de0"/>
+  <circle cx="64.4" cy="88.6" r="1.8" fill="#ffd23f"/>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#ece2f8"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M23 76 C32 82 47 85 62 85 C51 91 45 103 46 116 C32 111 21 96 23 76 Z" fill="#54479b"/>
+    <path d="M105 76 C96 82 81 85 66 85 C77 91 83 103 82 116 C96 111 107 96 105 76 Z" fill="#54479b"/>
+  </g>
+  <path d="M57 86.4 C49 92 43.6 102 43.8 113.6 M71 86.4 C79 92 84.4 102 84.2 113.6" fill="none" stroke="#8a7bd0" stroke-width="2.6" stroke-linecap="round"/>
+  <g fill="#ffd23f">
+    <path d="M34 88.6 l1.5 3 3.3 .5 -2.4 2.3 .6 3.3 -3 -1.6 -3 1.6 .6 -3.3 -2.4 -2.3 3.3 -.5 Z"/>
+    <path d="M94 88.6 l1.5 3 3.3 .5 -2.4 2.3 .6 3.3 -3 -1.6 -3 1.6 .6 -3.3 -2.4 -2.3 3.3 -.5 Z"/>
+    <circle cx="38.4" cy="104" r="1.9"/><circle cx="89.6" cy="104" r="1.9"/>
+  </g>
+  <ellipse cx="43" cy="78.5" rx="6.5" ry="3.8" fill="#ff9fb2"/>
+  <ellipse cx="85" cy="78.5" rx="6.5" ry="3.8" fill="#ff9fb2"/>
+  <path d="M57 69 Q64 66 71 69 Q68 76 64 80 Q60 76 57 69 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M64 80.6 l2.2 4.4 4.9 .7 -3.5 3.4 .8 4.8 -4.4 -2.3 -4.4 2.3 .8 -4.8 -3.5 -3.4 4.9 -.7 Z" fill="#ffd23f" stroke="#3b2f4a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M27 47 Q33 36 43 30 M101 47 Q95 36 85 30" fill="none" stroke="#3b2f4a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M27 47 Q33 36 43 30 M101 47 Q95 36 85 30" fill="none" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M59 27 Q64 24 69 27" fill="none" stroke="#3b2f4a" stroke-width="8" stroke-linecap="round"/>
+  <g stroke="#3b2f4a" stroke-width="3">
+    <circle cx="49.6" cy="27.6" r="12" fill="#d99a2b"/><circle cx="78.4" cy="27.6" r="12" fill="#d99a2b"/>
+    <circle cx="49.6" cy="27.6" r="7.6" fill="#8fe8cf"/><circle cx="78.4" cy="27.6" r="7.6" fill="#8fe8cf"/>
+  </g>
+  <path d="M59.6 26.4 Q64 24.4 68.4 26.4" fill="none" stroke="#d99a2b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M45.6 27 Q46 23.6 49 23 M74.4 27 Q74.8 23.6 77.8 23" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Alchemik”: tułów z goglami i peleryną, reszta części w palecie. */
+export function alchemikTransform() {
+  const recolor = paletteTransform(ALCHEMIK_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? ALCHEMIK_BODY_SVG : recolor(file, text));
+}

@@ -3,6 +3,9 @@
 const { test, expect, newDevice, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Wiersz eventu w karcie „Sowie Eventy” panelu.
+const wierszEventu = (panel, id = "noir") => panel.locator(`[data-event-wiersz="${id}"]`);
+
 // Panel admina na drugim telefonie (urządzenie bez hasła gracza).
 async function openPanel(browser, project, options) {
   const { context } = await newDevice(browser, options, { unlocked: false });
@@ -14,17 +17,17 @@ async function openPanel(browser, project, options) {
   // Karta portfela (tu: „jeszcze nie istnieje”) dochodzi po chwili nad kartą eventów i spycha przyciski niżej —
   // dopiero potem stukamy.
   await expect(page.locator("[data-admin-create]")).toBeVisible();
-  await expect(page.locator("[data-event-wiersz]")).toHaveCount(1);
+  await expect(page.locator("[data-event-wiersz]")).toHaveCount(2);
   // Karta eventów jest na początku zwinięta.
-  await expect(page.locator("[data-event-wiersz]")).toBeHidden();
+  await expect(wierszEventu(page)).toBeHidden();
   await page.locator("[data-events-box] summary").tap();
-  await expect(page.locator("[data-event-wiersz]")).toBeVisible();
+  await expect(wierszEventu(page)).toBeVisible();
   return { page, context };
 }
 
 // Przycisk karty eventu i potwierdzenie.
-async function akcja(panel, nazwa, potwierdz) {
-  await panel.locator(`[data-action="event-${nazwa}"]`).tap();
+async function akcja(panel, nazwa, potwierdz, id = "noir") {
+  await panel.locator(`[data-action="event-${nazwa}"][data-event="${id}"]`).tap();
   await panel.getByRole("button", { name: potwierdz }).tap();
 }
 
@@ -50,14 +53,14 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
 
   // Panel: „Włącz” — gość siada w oknie otwartej Dziupli bez odświeżania.
   const { page: panel, context } = await openPanel(browser, project, testInfo.project.use);
-  await expect(panel.locator("[data-event-status]")).toHaveText("wyłączony");
+  await expect(wierszEventu(panel).locator("[data-event-status]")).toHaveText("wyłączony");
   await expect(panel.locator("[data-events-on]")).toBeHidden();
   await akcja(panel, "wlacz", "Tak, włącz");
   await expect(panel.locator("[data-admin-message]")).toHaveText("Włączono „Kto liże cukierki?” (edycja 1).");
-  await expect(panel.locator("[data-event-status]")).toHaveText("włączony");
+  await expect(wierszEventu(panel).locator("[data-event-status]")).toHaveText("włączony");
   // Rozwinięta karta zostaje rozwinięta po zmianie, a po zwinięciu o włączonym evencie mówi plakietka w nagłówku.
   await panel.locator("[data-events-box] summary").tap();
-  await expect(panel.locator("[data-event-wiersz]")).toBeHidden();
+  await expect(wierszEventu(panel)).toBeHidden();
   await expect(panel.locator("[data-events-on]")).toHaveText("włączony");
   await panel.locator("[data-events-box] summary").tap();
   await expect(page.locator(".se-karta")).toContainText("Nowa sprawa!");
@@ -571,7 +574,7 @@ test("Sowie Eventy: całe śledztwo — sprawa z Dziupli, siedem gier od pierwsz
   await seedDoc(project, "sowiegry/profil/sowiegry_gry/szklarnia", { tutorialDone: true });
   const { page: panel, context } = await openPanel(browser, project, testInfo.project.use);
   await akcja(panel, "wlacz", "Tak, włącz");
-  await expect(panel.locator("[data-event-status]")).toHaveText("włączony");
+  await expect(wierszEventu(panel).locator("[data-event-status]")).toHaveText("włączony");
 
   const doDziupli = async () => {
     await page.goto(cloudUrl("/", project), { waitUntil: "load" });

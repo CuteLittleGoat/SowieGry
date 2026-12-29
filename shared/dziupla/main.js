@@ -578,14 +578,15 @@ cards.updateRecords({}, false);
 cloud?.ready?.then(() => {
   refreshAll();
   cloud.bank?.onWallet?.(renderWallet);
-  // Adresy z zakładką (Analiza 7, rozdz. 8): index.html#butik, #szafa, #dekorator, #doladuj, #sledztwo (niżej).
+  // Adresy z zakładką (Analiza 7, rozdz. 8): index.html#butik, #szafa, #dekorator, #doladuj i arkusz eventu (niżej).
   const start = location.hash.slice(1);
   if (start === "butik") shop();
   else if (start === "szafa") openSzafa(null);
   else if (start === "dekorator") decorate(null);
   else if (start === "doladuj") topUp(null);
-  // Sowie Eventy: gość od razu albo po włączeniu w panelu admina; #sledztwo otwiera Teczkę.
-  loadGuest().then(() => start === "sledztwo" && guest?.otworz());
+  // Sowie Eventy: gość od razu albo po włączeniu w panelu admina; adres z nazwą arkusza działającego eventu
+  // (#sledztwo — Teczka Sowy Noir, #receptury — Księga Sowy Alchemik) od razu go otwiera.
+  loadGuest().then(() => start && start === guest?.adres() && guest.otworz());
   cloud.eventy?.onZmiana?.(loadGuest);
 });
 cloud?.onProfileReload?.(refreshAll);

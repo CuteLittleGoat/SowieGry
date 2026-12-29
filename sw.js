@@ -7,10 +7,11 @@
 // z Zagrody Farmy SowiaFarma/render/art/zagroda.js; od v24 — 2026-12-21 — rysunek Słomianego kapturka Farmy
 // SowiaFarma/render/art/frost.js; od v25 — 2026-12-21, zadanie 6.12 — rysowane ikonki Sowiego Świata zamiast emoji
 // shared/ui/world-icons.js; od v26 — 2026-12-28 — Sowie Eventy SowieEventy/; od v27 — 2026-12-29 — obrazki instrukcji
-// Sowich Fiolek assets/svg/fiolki/), a dawne menu — jako menu.html. Pliki gier
-// trafiają do pamięci przy pierwszym wejściu do gry.
+// Sowich Fiolek assets/svg/fiolki/; od v28 — 2026-12-29 — event Sowa Alchemik SowieEventy/alchemik/ i to, czego używa
+// jego finał z gry Sowie Fiolki), a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu
+// do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v27";
+const VERSION = "sowiegry-v28";
 const SHELL = [
   "./",
   "index.html",
@@ -92,6 +93,17 @@ const SHELL = [
   "shared/world/owl.js",
   "shared/world/species.js",
   "shared/world/tokens.js",
+  "SowieFiolki/board.js",
+  "SowieFiolki/config.js",
+  "SowieFiolki/render.js",
+  "SowieFiolki/solver.js",
+  "SowieFiolki/stojak.css",
+  "SowieFiolki/tutorial.js",
+  "SowieEventy/alchemik/alchemik.css",
+  "SowieEventy/alchemik/event.js",
+  "SowieEventy/alchemik/fabula.js",
+  "SowieEventy/alchemik/final.js",
+  "SowieEventy/alchemik/grafiki.js",
   "SowieEventy/rejestr.js",
   "SowieEventy/sceny.js",
   "SowieEventy/noir/event.js",
@@ -103,12 +115,15 @@ const SHELL = [
   "SowieEventy/silnik/panel.js",
   "SowieEventy/silnik/podejrzani.js",
   "SowieEventy/silnik/stan.js",
+  "SowieEventy/silnik/zbiory.js",
   "SowieEventy/silnik/znajdzka.js",
   "assets/audio/audio.json",
   "assets/audio/sfx/klik.mp3",
   "assets/audio/sfx/hu-hu.mp3",
   "assets/audio/sfx/zakup.mp3",
   "assets/audio/sfx/rekord.mp3",
+  "assets/audio/sfx/przelanie.mp3",
+  "assets/audio/sfx/korek.mp3",
   "assets/svg/amic/barierka.svg",
   "assets/svg/amic/cysterna.svg",
   "assets/svg/amic/dystrybutor.svg",

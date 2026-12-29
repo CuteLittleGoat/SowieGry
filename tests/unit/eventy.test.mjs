@@ -91,13 +91,15 @@ test("dane eventu Noir: 7 wskazówek, po jednej w każdej grze, progi i teksty",
   assert.doesNotMatch(NOIR.znajdzka.svg, /<(text|image|style)/);
 });
 
-test("sceny: każdy event ma fabułę i rysunki do wszystkich wskazówek i podejrzanych, winny jest jeden", () => {
+test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztwo — podejrzanych z jednym winnym", () => {
   for (const event of EVENTY) {
     const { fabula, grafiki } = scenyEventu(event.id);
     assert.deepEqual(Object.keys(grafiki.DOWODY).sort(), event.wskazowki.map((entry) => entry.id).sort());
-    assert.deepEqual(Object.keys(grafiki.PODEJRZANI).sort(), fabula.podejrzani.map((entry) => entry.id).sort());
-    assert.equal(fabula.podejrzani.filter((entry) => entry.winny).length, 1);
-    assert.ok(fabula.podejrzani.every((entry) => entry.winny || entry.odpowiedz));
+    if (event.id === "noir") {
+      assert.deepEqual(Object.keys(grafiki.PODEJRZANI).sort(), fabula.podejrzani.map((entry) => entry.id).sort());
+      assert.equal(fabula.podejrzani.filter((entry) => entry.winny).length, 1);
+      assert.ok(fabula.podejrzani.every((entry) => entry.winny || entry.odpowiedz));
+    } else assert.equal(fabula.podejrzani, undefined);
     // Każda kwestia ma własny rysunek (nieznana nazwa sceny dałaby scenę zlecenia).
     for (const { scena, kto, tekst } of [...fabula.zlecenie, fabula.powrot, ...fabula.final]) {
       assert.ok(kto && tekst);
@@ -106,15 +108,24 @@ test("sceny: każdy event ma fabułę i rysunki do wszystkich wskazówek i podej
     }
     for (const svg of [grafiki.oknoGoscia(), grafiki.portret(), grafiki.pieczatka(2)])
       assert.doesNotMatch(svg, /undefined|NaN/);
-    assert.match(grafiki.pieczatka(2), /ROZWIĄZANE ×2/);
+    assert.match(grafiki.pieczatka(2), new RegExp(`${event.id === "noir" ? "ROZWIĄZANE" : "ELIKSIR GOTOWY"} ×2`));
     assert.doesNotMatch(grafiki.pieczatka(1), /×/);
   }
   assert.equal(scenyEventu("constructor"), null);
 });
 
 test("gry nie wczytują fabuły ani dużych rysunków (tylko rejestr i silnik gry)", () => {
-  for (const file of ["rejestr.js", "noir/event.js", "silnik/gra.js", "silnik/stan.js"])
-    assert.doesNotMatch(fs.readFileSync(`SowieEventy/${file}`, "utf8"), /from ".*(sceny|fabula|grafiki|dziupla)\.js"/);
+  for (const file of [
+    "rejestr.js",
+    ...EVENTY.map((event) => `${event.id}/event.js`),
+    "silnik/gra.js",
+    "silnik/stan.js",
+    "silnik/znajdzka.js",
+  ])
+    assert.doesNotMatch(
+      fs.readFileSync(`SowieEventy/${file}`, "utf8"),
+      /from ".*(sceny|fabula|grafiki|dziupla|zbiory|final)\.js"/,
+    );
 });
 
 test("karta w panelu admina: przyciski zależą od stanu, niegotowego eventu nie da się włączyć na prawdziwej bazie", async () => {
@@ -126,7 +137,9 @@ test("karta w panelu admina: przyciski zależą od stanu, niegotowego eventu nie
       powtorz: async () => ({ ok: true, edycja: 2 }),
     },
   });
-  const akcje = (html) => [...html.matchAll(/data-action="([^"]+)"/g)].map((match) => match[1]);
+  const wiersz = (html, id = "noir") =>
+    html.split("<li ").find((part) => part.includes(`data-event-wiersz="${id}"`)) || "";
+  const akcje = (html, id) => [...wiersz(html, id).matchAll(/data-action="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(akcje(eventyHtml(chmura({}, "emulator"))), ["event-wlacz"]);
   assert.deepEqual(akcje(eventyHtml(chmura({ aktywny: "noir", edycje: { noir: 1 } }, "emulator"))), [
     "event-wylacz",

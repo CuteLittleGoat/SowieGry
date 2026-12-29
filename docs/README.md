@@ -56,8 +56,8 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
 
 ### Goście w oknie Dziupli (Sowie Eventy)
 
-Czasem w oknie Dziupli siada gość ze specjalnym zadaniem na wszystkie gry. Stuknij okno albo szarą kartę na tablicy,
-żeby go wysłuchać. Lupa na karcie gry znaczy, że jest tam jeszcze coś do znalezienia. Więcej:
+Czasem w oknie Dziupli siada gość ze specjalnym zadaniem. Stuknij okno albo jego kartę na tablicy, żeby go wysłuchać.
+Znaczek na karcie gry (lupa, fiolka) mówi, że jest tam jeszcze coś do zrobienia. Więcej:
 `SowieEventy/docs/README.md`.
 
 ## Dawne menu z zakładkami (`menu.html`)

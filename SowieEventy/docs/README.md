@@ -1,20 +1,19 @@
 # Sowie Eventy
 
-Specjalne historie, które łączą wszystkie gry SowieGry. Nie ma ich na co dzień: włącza je Kozi Admin.
+Specjalne historie, które łączą gry SowieGry. Nie ma ich na co dzień: włącza je Kozi Admin.
 
 ## Jak grać
 
-1. Gdy event trwa, w oknie Sowiej Dziupli siedzi gość, a na tablicy korkowej wisi szara karta. Stuknij jedno albo drugie.
+1. Gdy event trwa, w oknie Sowiej Dziupli siedzi gość, a na tablicy korkowej wisi jego karta. Stuknij jedno albo drugie.
 2. Wysłuchaj gościa i przyjmij zadanie. „Może później” też jest w porządku — gość poczeka.
-3. Od tej chwili w każdej grze ukryta jest jedna znajdźka. Złota lupa na karcie gry w Dziupli znaczy, że tam jeszcze jej
-   nie masz.
-4. Znalezione rzeczy są w Teczce (ta sama szara karta). Przy pustych miejscach są podpowiedzi i przycisk **Graj**.
+3. Znaczek na karcie gry w Dziupli mówi, gdzie jest jeszcze coś do zrobienia.
+4. Postęp jest zawsze pod tą samą kartą. Są tam też podpowiedzi i przycisk **Graj**.
 5. Gdy masz komplet, wróć do Dziupli i dokończ historię. Nagroda zostaje z Tobą na zawsze.
 
-Możesz szukać w dowolnej kolejności i na kilku telefonach. Bez internetu znajdźki też się liczą — wyślą się później.
+Zadania robisz w dowolnej kolejności, także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
 
-Admin może event wyłączyć i włączyć (nic nie ginie) albo powtórzyć od nowa. Po powtórce szukasz od zera, ale zdobyty
-strój masz dalej.
+Admin może event wyłączyć i włączyć (nic nie ginie) albo powtórzyć od nowa. Po powtórce zaczynasz od zera, ale zdobyte
+nagrody masz dalej.
 
 ## Kto liże cukierki?
 
@@ -27,4 +26,26 @@ siedem wskazówek, po jednej w każdej grze. Nie trzeba grać daleko, wystarczy 
   Gdzie jej szukać, podpowiada Teczka. Jak ją zabrać, opisuje instrukcja każdej gry („Sowie śledztwo”).
 
 Nagroda za rozwiązanie sprawy: strój **Sowa Noir** do założenia w Szafie. Za sprawę rozwiązaną drugi raz i kolejne
+dostajesz 15 piórek i nową pieczątkę.
+
+## Eliksir Dobrego Hu-hu
+
+Sowa Alchemik kichnęła i cały eliksir wylądował na ścianie. Pomóż zebrać pięć nowych esencji. Wszystkie są na **Sowiej
+Farmie** i robią się same, gdy grasz jak zwykle. Niczego nie oddajesz: plony, kwiaty i Dziupaki zostają u Ciebie.
+
+| Esencja            | Co zrobić na Farmie          |
+| ------------------ | ---------------------------- |
+| Chrupiąca zieleń   | zbierz 12 warzyw albo owoców |
+| Kwiatowy rumieniec | zbierz 5 kwiatów             |
+| Leśny bursztyn     | znajdź 8 skarbów w Lesie     |
+| Księżycowy pył     | prześpij 3 noce              |
+| Brzęk Dziupaków    | sprzedaj 15 rzeczy           |
+
+- Liczy się to, co zrobisz po przyjęciu zlecenia. Postęp widać w Księdze receptur (liliowa karta w Dziupli) i w
+  **kociołku**, który stoi na ulicy Sowiogrodu — stuknij go.
+- Gdy masz komplet, wróć do Dziupli. Alchemik znowu kichnie, a Ty posortujesz kolory: stuknij fiolkę, a potem tę, do której
+  chcesz przelać. Przelewa się tylko na ten sam kolor albo do pustej fiolki. „Cofnij” i „Pomóż mi” nic nie kosztują.
+- Nie ma czasu ani przegranej. Jeśli wyjdziesz w trakcie sortowania, zaczniesz je od nowa, ale esencje zostaną.
+
+Nagroda: nowa gra **Sowie Fiolki** i strój **Sowa Alchemik** do założenia w Szafie. Gdy uwarzysz eliksir drugi raz i kolejne,
 dostajesz 15 piórek i nową pieczątkę.

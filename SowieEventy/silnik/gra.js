@@ -62,7 +62,8 @@ export function createTropy({
     const tekst = `${event.znajdzka.nazwa} ${wskazowka.tytul}. ${wskazowka.tresc}${koniec}`;
     toasts?.show?.(pelny ? tekst : event.znajdzka.nazwa, {
       kind: "reward",
-      priority: 2,
+      // Komplet („… czeka w Dziupli”) pokazuje się przed innymi napisami z kolejki.
+      priority: komplet ? 3 : 2,
       duration: pelny ? 6500 : 1800,
     });
     play("rekord");
@@ -168,6 +169,12 @@ export function createTropy({
         event: current.event,
         zadania: zadania.map((entry) => ({ ...entry, ...postepZbioru(entry, current.postep) })),
       };
+    },
+
+    /** Rzecz eventu w świecie gry, dopóki trwa zbieranie: { nazwa, svg } (np. kociołek w Sowiogrodzie) albo null. */
+    przedmiot() {
+      const current = sprawa();
+      return current?.zadania.some((entry) => entry.typ === "zbior") ? current.event.przedmiot || null : null;
     },
 
     /** Podniesienie czekającej wskazówki (rodzaj `licznik`). → jej treść albo null. */

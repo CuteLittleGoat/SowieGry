@@ -1,0 +1,126 @@
+/* Event „Eliksir Dobrego Hu-hu” — wygląd w Sowiej Dziupli i w oknie kociołka na Farmie: Księga receptur (papier
+   i fiolet zamiast szarości Noir) i finał ze stojakiem fiolek. Reguły stojaka — z SowieFiolki/stojak.css. */
+@import url("../../SowieFiolki/stojak.css");
+
+.se-karta[data-event-karta="alchemik"] {
+  background: #ece2f8;
+}
+
+/* Kolorowy dymek za gościem w oknie. */
+.se-dymek {
+  animation: se-dymek 3.6s ease-in-out infinite;
+}
+
+@keyframes se-dymek {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.sowie-reduced-effects .se-dymek {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-dymek {
+    animation: none;
+  }
+}
+
+.se-alchemik.se-arkusz {
+  background: linear-gradient(180deg, #54479b, #8f73bd);
+}
+
+.se-alchemik .se-scena {
+  background: #ead3ee;
+}
+
+.se-alchemik .se-kwestia,
+.se-alchemik .se-postep,
+.se-alchemik .se-wybor,
+.se-alchemik .se-nagroda,
+.se-alchemik .se-dowod {
+  background: #fff6e3;
+}
+
+/* Strona Księgi: pusta albo napełniana fiolka na papierze w linie. */
+.se-alchemik .se-dowod:not(.is-znaleziony) {
+  border-style: solid;
+  background: repeating-linear-gradient(180deg, #f8ead0 0 22px, #ecd8b6 22px 23px);
+}
+
+.se-alchemik .se-dowod-obraz {
+  background: none;
+}
+
+.se-alchemik .se-dowod-obraz svg {
+  width: 52px;
+  height: 52px;
+}
+
+.se-alchemik .se-przycisk {
+  background: #ece2f8;
+}
+
+.se-alchemik .se-przycisk.is-glowny {
+  background: #ffd23f;
+}
+
+.se-alchemik .se-przycisk:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- finał: sortowanie fiolek --- */
+.se-fiolki-wstep .se-kwestia {
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.se-fiolki {
+  display: grid;
+  gap: 10px;
+}
+
+.se-fiolki h3 {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+}
+
+.se-fiolki-stol {
+  height: clamp(250px, 50vh, 430px);
+  height: clamp(250px, 50dvh, 430px);
+  padding: 14px 6px 8px;
+  border: 3px solid var(--kontur);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ead3ee, #fff6e3);
+  box-sizing: border-box;
+}
+
+.se-fiolki-stol > div {
+  height: 100%;
+}
+
+/* Dwie linijki, żeby stojak nie skakał przy zmianie zdania. */
+.se-fiolki-zdanie {
+  min-height: 48px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 12px;
+  background: #fff6e3;
+  color: var(--kontur);
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.se-alchemik[data-widok="fiolki"] .se-przyciski {
+  grid-template-columns: 1fr 1fr;
+}
+
+.se-fiolki .se-przycisk.is-szeroki {
+  grid-column: 1 / -1;
+}

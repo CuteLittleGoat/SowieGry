@@ -10,7 +10,7 @@
 // Pierwsze takie rzeczy: ruchy do trybu bez końca w Sowich Trójkach (wspólny zapas „trojki:ruchy”); ten sam mechanizm
 // jest dla nasion i narzędzi Sowiej Farmy (etap W8).
 import { createRng } from "../engine/rng.js";
-import { NOIR_PALETTE } from "../world/species.js";
+import { ALCHEMIK_PALETTE, NOIR_PALETTE } from "../world/species.js";
 
 export const WYPLUFFKI_VERSION = 1;
 
@@ -106,6 +106,15 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Kapelusz, prochowiec i cały świat w szarościach. Nagroda za śledztwo „Kto liże cukierki?”.",
     { colors: NOIR_PALETTE, pattern: "noir", event: "noir" },
+  ),
+  // Nagroda za Sowi Event „Eliksir Dobrego Hu-hu” (Analiza 16) — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:alchemik",
+    "Sowa Alchemik",
+    0,
+    "legendarny",
+    "Gogle, peleryna w gwiazdki i plamy, których nic nie dopiera. Nagroda za Eliksir Dobrego Hu-hu.",
+    { colors: ALCHEMIK_PALETTE, pattern: "alchemik", event: "alchemik" },
   ),
   skin(
     "skorka:teczowa",

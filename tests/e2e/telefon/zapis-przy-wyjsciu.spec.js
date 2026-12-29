@@ -159,6 +159,17 @@ test("wyjście przed potwierdzeniem z serwera: rozgrywka liczy się raz, a wynik
     }
     await route.continue();
   });
+  // Strona czeka na serwer najwyżej 3 s (`CONFIRM_WAIT_MS` — to, co dzieje się potem, sprawdza poczekalnia-zapisow.test.mjs).
+  // Na obciążonym komputerze sam start SDK trwa dłużej, dlatego tutaj limit jest większy.
+  await page.route("**/shared/sowie-cloud.js*", async (route) => {
+    const odpowiedz = await route.fetch();
+    const kod = await odpowiedz.text();
+    expect(kod).toContain("const CONFIRM_WAIT_MS = 3000;");
+    await route.fulfill({
+      response: odpowiedz,
+      body: kod.replace("const CONFIRM_WAIT_MS = 3000;", "const CONFIRM_WAIT_MS = 30000;"),
+    });
+  });
   const wyniki = () =>
     page.evaluate(async () => (await SowieCloud.topRuns("runner")).map((rozgrywka) => rozgrywka.score));
 

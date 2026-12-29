@@ -69,13 +69,14 @@ notka i saldo po zmianie.
 
 ## Sowie Eventy
 
-Event to historia, która łączy wszystkie gry. Karta **Sowie Eventy** jest na początku zwinięta — stuknij jej nagłówek, żeby
+Event to historia, która łączy gry i ma własną nagrodę. Są dwa: „Kto liże cukierki?” (Sowa Noir) i „Eliksir Dobrego
+Hu-hu” (Sowa Alchemik; nagrodą jest gra Sowie Fiolki i strój). Karta **Sowie Eventy** jest na początku zwinięta — stuknij jej nagłówek, żeby
 ją rozwinąć (i jeszcze raz, żeby zwinąć). Zielona plakietka **włączony** w nagłówku mówi, że jakiś event trwa. W środku
 jest każdy event, jego stan i postęp gracza (z chwili otwarcia panelu). Naraz działa jeden event.
 
 - **Włącz** — gracz zobaczy gościa w oknie Dziupli od razu, nawet gdy ma ją otwartą.
-- **Wyłącz** — event znika, ale znalezione wskazówki zostają zapisane. „Włącz” wraca do tego samego miejsca.
-- **Powtórz od nowa** — gracz zbiera wskazówki od zera. Zdobyty strój zostaje mu na zawsze, a za kolejne rozwiązanie
+- **Wyłącz** — event znika, ale postęp gracza zostaje zapisany. „Włącz” wraca do tego samego miejsca.
+- **Powtórz od nowa** — gracz zaczyna event od zera. Zdobyty strój i gra zostają mu na zawsze, a za kolejne ukończenie
   dostaje 15 piórek. Każda powtórka to nowa „edycja” z kolejnym numerem.
 - **w przygotowaniu** — eventu nie da się jeszcze włączyć.
 

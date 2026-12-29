@@ -18,20 +18,10 @@ import {
   stanSprawy,
   zastosujPodglad,
 } from "./stan.js";
-
-const STYLE = new URL("./eventy.css", import.meta.url).href;
-
-// Arkusz stylów (silnika albo eventu — pole `style` w sceny.js) — dołączany raz.
-function dolaczStyle(href) {
-  if (document.querySelector(`link[href="${href}"]`)) return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = href;
-  document.head.append(link);
-}
+import { STYLE, dolaczStyle, zbiorHtml } from "./zbiory.js";
 
 /**
- * createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now }) → { odswiez(), otworz(trigger), stan() }.
+ * createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now }) → { odswiez(), otworz(trigger), stan(), adres() }.
  * `sound(nazwa)` — dźwięk Dziupli, `bubble(tekst)` — dymek Sówki, `academy()` — Sowia Akademia (piórka za powtórkę),
  * `onNagroda()` — po dopisaniu nagród eventu (np. karta nowej gry).
  */
@@ -231,18 +221,10 @@ export function createGosc({
     ]);
   }
 
-  // Zadanie rodzaju `zbior`: rysunek napełnia się z postępem, pod opisem licznik „7 z 12”.
-  function zbiorHtml(zadanie, { grafiki, postep }) {
-    const { zrobione, cel, gotowe } = postepZbioru(zadanie, postep);
-    return `<li class="se-dowod se-zbior${gotowe ? " is-znaleziony" : ""}" data-wskazowka="${zadanie.id}"><span class="se-dowod-obraz">${grafiki.DOWODY[zadanie.id](zrobione / cel)}</span>
-          <span class="se-dowod-opis"><strong>${zadanie.tytul}</strong><span>${gotowe ? zadanie.tresc : zadanie.podpowiedz}</span></span>
-          <strong class="se-licznik">${zrobione} z ${cel}</strong></li>`;
-  }
-
   // Jeden dowód: znaleziony z rysunkiem i treścią albo puste miejsce z podpowiedzią i przyciskiem „Graj”.
   function dowodHtml(wskazowka, teraz) {
-    if (wskazowka.typ === "zbior") return zbiorHtml(wskazowka, teraz);
-    const { grafiki, sprawa } = teraz;
+    const { grafiki, sprawa, postep } = teraz;
+    if (wskazowka.typ === "zbior") return zbiorHtml(wskazowka, postepZbioru(wskazowka, postep), grafiki);
     const znaleziony = sprawa.znalezione.includes(wskazowka);
     const game = gra(wskazowka.gra);
     return znaleziony
@@ -363,5 +345,11 @@ export function createGosc({
   odswiez();
   cloud?.eventy?.onZmiana?.(odswiez);
   cloud?.onProfileReload?.(odswiez);
-  return Object.freeze({ odswiez, otworz, stan: () => dane()?.sprawa || null });
+  return Object.freeze({
+    odswiez,
+    otworz,
+    stan: () => dane()?.sprawa || null,
+    // Nazwa arkusza w adresie Dziupli (`index.html#sledztwo`, `index.html#receptury`).
+    adres: () => dane()?.fabula.slowa.arkusz || "",
+  });
 }

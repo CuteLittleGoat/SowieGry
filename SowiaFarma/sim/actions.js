@@ -197,6 +197,9 @@ export function harvest(state, areaId, index, { sickleLevel = state.levels.sierp
   if (!toChest && !canAdd(state, key, count)) return fail("pelny");
   addTo(toChest ? state.chest : state.bag, key, count);
   state.stats.harvested += count;
+  // Sowie Eventy (Analiza 16): warzywa i owoce osobno, kwiaty osobno.
+  if (entry.category === "warzywo" || entry.category === "owoc") state.stats.greens = (state.stats.greens || 0) + count;
+  if (entry.category === "kwiat") state.stats.flowers = (state.stats.flowers || 0) + count;
   // Zagroda (etap 4, Z1): zebrane składniki osobno (Rekordy, Sowia Akademia — etap Z4).
   if (isAnimal(entry)) state.stats.zagroda += count;
   // Z4: jajka kurze i kacze (osiągnięcie „Sto jajek”).

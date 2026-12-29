@@ -55,7 +55,7 @@ test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcja
   const errors = watchErrors(page);
   const project = uniqueProject(testInfo);
   // Bez nagrody nic nie zdradza, że gra istnieje.
-  await page.goto(cloudUrl("/menu.html#jak-grac", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html", project, "#jak-grac"), { waitUntil: "load" });
   await waitForCloud(page);
   await expect(page.locator("[data-guide]").first()).toBeAttached();
   await expect(page.locator('.menu-guide[data-guide="farma"]')).toHaveCount(1);
@@ -74,12 +74,13 @@ test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcja
   await page.goto(cloudUrl("/", project), { waitUntil: "load" });
   await waitForCloud(page);
   const card = page.locator('[data-dz-cards] .game-card[data-game="fiolki"]');
-  await expect(card).toContainText("8. Pracownia");
+  // Nagroda dopisana w bazie z zewnątrz: strona startuje z pamięci telefonu, a potem odświeża profil z serwera.
+  await expect(card).toContainText("8. Pracownia", { timeout: 15_000 });
   await expect(page.locator("[data-dz-cards] .game-card").last()).toHaveAttribute("data-game", "fiolki");
   await expect(card).toContainText("Jeszcze bez rekordu");
   await card.locator('[data-play="fiolki"]').tap();
   await page.waitForFunction(() => window.SowieFiolki?.ready?.(), null, { timeout: 20_000 });
-  expect(await page.evaluate(() => window.SowieFiolki.screen())).toBe("pracownia");
+  expect(await page.evaluate(() => window.SowieFiolki.screen())).toBe("start");
   await page.evaluate(() => {
     window.SowieFiolki.start("kropelka");
     for (let step = 0; step < 60 && !window.SowieFiolki.board().done; step += 1) {
@@ -96,7 +97,7 @@ test("Sowie Fiolki: z nagrodą eventu gra jest w Dziupli, Rekordach i instrukcja
   expect(profile.academy.achievements["pierwsza-fiolka"]).toBeTruthy();
   expect(profile.academy.metrics).toMatchObject({ fiolkiVisits: 1, fiolkiSolved: 1, fiolkiColors: 3 });
 
-  await page.goto(cloudUrl("/menu.html#sowa", project), { waitUntil: "load" });
+  await page.goto(cloudUrl("/menu.html", project, "#sowa"), { waitUntil: "load" });
   await waitForCloud(page);
   await expect(page.locator("[data-achievements-count]")).toHaveText("1 / 41");
   await page.locator('[data-records="fiolki"]').tap();
