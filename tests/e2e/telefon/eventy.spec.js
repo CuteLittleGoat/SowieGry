@@ -581,23 +581,21 @@ test("Sowie Eventy: całe śledztwo — sprawa z Dziupli, siedem gier od pierwsz
     const link = await page.locator(`[data-wskazowka="${id}"] .se-graj`).getAttribute("href");
     expect(new URL(link, "http://x/").pathname).toBe(adres.split("?")[0]);
   }
-  const znalezione = [];
   for (const krok of KROKI) {
     await page.goto(cloudUrl(krok.adres, project), { waitUntil: "load" });
     await waitForCloud(page);
     await page.waitForFunction((nazwa) => window[nazwa]?.ready?.(), krok.gra, { timeout: 20_000 });
     await krok.zdobadz(page);
-    znalezione.push(krok.id);
-    // Zaraz po zmianie strony pierwszy zapis dociera do bazy dopiero po ok. 5 s (brama przywracania kopii).
-    await expect
-      .poll(async () => (await wskazowkiGracza(project)).sort(), { timeout: 15_000 })
-      .toEqual([...znalezione].sort());
+    // Wyjście od razu po „Wskazówka!”: strona nie zdąży nic zapisać, dośle to następna (poczekalnia zapisów).
   }
   await doDziupli();
   await page.locator(".se-karta").tap();
 
   // Komplet: wskazanie Kozy Kamerdynera, strój w Szafie.
   await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(7);
+  await expect
+    .poll(async () => (await wskazowkiGracza(project)).sort(), { timeout: 15_000 })
+    .toEqual(KROKI.map((krok) => krok.id).sort());
   const rozwiaz = async () => {
     await page.locator('[data-podejrzany="kamerdyner"]').tap();
     await page.getByRole("button", { name: "Dalej" }).tap();

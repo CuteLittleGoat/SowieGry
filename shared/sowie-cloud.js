@@ -71,6 +71,23 @@
   // Znacznik „przywracanie trwa” starszy niż tyle uznajemy za porzucony (panel stracił sieć) — strony znów zapisują.
   const RESTORE_HOLD_MS = 10 * 60_000;
 
+  // Poczekalnia zapisów (2026-12-29): zmiany, których strona nie zdążyła wysłać przed wyjściem, czekają w localStorage
+  // telefonu i wysyła je następna strona. OUTBOX_WAIT_MS — najdłużej tyle czekamy na świeże dokumenty z serwera;
+  // OUTBOX_FRESH_MS — starszych wpisów nie wysyłamy bez porównania z serwerem (mógł grać inny telefon).
+  // WRITE_FIELD — pole profilu z numerem ostatniej paczki z każdego urządzenia: po nim widać, że paczka już doszła.
+  const OUTBOX_KEY = "sowiegry:niewyslane";
+  const OUTBOX_WAIT_MS = 8000;
+  const OUTBOX_FRESH_MS = 10 * 60_000;
+  const WRITE_FIELD = "zapisy";
+  // Błędy, po których ten sam zapis nigdy nie przejdzie (np. reguły Firestore) — takiej paczki nie ponawiamy.
+  const REFUSED = Object.freeze([
+    "permission-denied",
+    "invalid-argument",
+    "not-found",
+    "already-exists",
+    "out-of-range",
+  ]);
+
   const TOP_LIMIT = 10;
   const HISTORY_LIMIT = 50;
   const HISTORY_TRIM_AT = 60;
@@ -219,6 +236,106 @@
       }
     }
     return result;
+  }
+
+  // --- poczekalnia zapisów (czyste funkcje) ---------------------------------------
+  // Pola stanu gry idle: idą razem albo wcale (jeden zapis gry, numer `rev`).
+  const IDLE_FIELDS = Object.freeze(["state", "rev", "deviceId", "clientSavedAt", "saveVersion", "savedAt", "summary"]);
+
+  // Dawne wartości liści, które zmienia `patch` (z `base` — stanu, od którego liczono różnicę). Po nich widać później,
+  // czy ktoś inny zmienił to samo pole.
+  function valuesBefore(base, patch) {
+    const result = {};
+    for (const [key, value] of Object.entries(patch)) {
+      const old = isPlainObject(base) ? base[key] : undefined;
+      if (old === undefined || (isOp(value) && value[OP] !== "delete")) continue;
+      result[key] = isPlainObject(value) && isPlainObject(old) ? valuesBefore(old, value) : clone(old);
+    }
+    return result;
+  }
+
+  // Ta sama treść bez względu na kolejność pól (serwer oddaje pola obiektów we własnej kolejności).
+  function sameContent(a, b) {
+    return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+  }
+
+  // To samo pole zmienione w poczekalni (`was` → `value`) i w międzyczasie w bazie (`is`): piórka i doświadczenie
+  // Akademii się dodają, z rekordów zostaje lepszy, listy top 10 i zdobytych rzeczy się łączą, a w reszcie wygrywa baza
+  // (undefined).
+  function mergeConflict(path, was, value, is) {
+    const numbers = typeof value === "number" && typeof is === "number";
+    if (numbers && /^academy\.(xp|feathers)$/.test(path)) return Math.max(0, is + value - (Number(was) || 0));
+    if (numbers && /(^|\.)best[A-Z]\w*$|^dailyBest\./.test(path)) return Math.max(is, value);
+    const lists = Array.isArray(value) && Array.isArray(is);
+    if (lists && /\.(unlocked|owned|viewed)$/.test(path)) return [...new Set([...is, ...value])];
+    if (lists && /^top10\./.test(path)) {
+      const known = new Set(is.map((row) => `${row?.at}:${row?.score}`));
+      return value
+        .filter((row) => row && !known.has(`${row.at}:${row.score}`))
+        .reduce((list, row) => insertTop(list, row).list, is);
+    }
+    return undefined;
+  }
+
+  // Zapis z poczekalni dopasowany do obecnego dokumentu: pola bez zmian od tamtej pory — jak w zapisie, zmienione
+  // w międzyczasie — `mergeConflict`. Znaczniki operacji (increment, serverTime) zostają.
+  function rebasePatch(patch, before, current, prefix = []) {
+    const result = {};
+    for (const [key, value] of Object.entries(patch)) {
+      const path = [...prefix, key];
+      const was = isPlainObject(before) ? before[key] : undefined;
+      const is = isPlainObject(current) ? current[key] : undefined;
+      if (isOp(value) && value[OP] !== "delete") {
+        result[key] = value;
+      } else if (isPlainObject(value) && (is === undefined || isPlainObject(is))) {
+        const nested = rebasePatch(value, was, is, path);
+        if (Object.keys(nested).length) result[key] = nested;
+      } else if (sameContent(was, is)) {
+        result[key] = value;
+      } else {
+        const merged = isOp(value) ? undefined : mergeConflict(path.join("."), was, value, is);
+        if (merged !== undefined) result[key] = merged;
+      }
+    }
+    return result;
+  }
+
+  // Dane operacji `set` z poczekalni dopasowane do dokumentu z bazy. Stan gry idle idzie w całości, gdy w bazie jest ten
+  // sam numer zapisu, od którego strona zaczynała; inny numer = nowszy postęp z innego urządzenia, więc stan odpada.
+  function rebaseWrite(op, before, current) {
+    const rest = { ...op.data };
+    const idle = {};
+    if ("rev" in rest) {
+      const same = (Number(before?.rev) || 0) === (Number(current?.rev) || 0);
+      for (const key of IDLE_FIELDS) {
+        if (same && key in rest) idle[key] = rest[key];
+        delete rest[key];
+      }
+    }
+    return { ...rebasePatch(rest, before, current), ...idle };
+  }
+
+  // Wpisy poczekalni, które jeszcze nie doszły do bazy. `marker` — numer ostatniej paczki tego urządzenia z profilu:
+  // doszła ta paczka i wszystkie wcześniejsze wysłane z tej samej strony (`strona`; Firestore zapisuje po kolei).
+  function undelivered(entries, marker) {
+    const index = marker ? entries.findIndex((entry) => entry.id === marker) : -1;
+    if (index === -1) return entries;
+    const page = entries[index].strona;
+    return entries.filter((entry, at) => at > index || (at < index && (!page || entry.strona !== page)));
+  }
+
+  // Wpis do localStorage. Bez zapisu profilu nie ma numeru paczki, więc zostają tylko zmiany, które można bez szkody
+  // zapisać drugi raz (bez liczników, historii i jej przycinania). Nic nie zostało → null.
+  function storableEntry(entry) {
+    if (entry.ops.some((op) => op.path === PATHS.profile)) return entry;
+    const ops = entry.ops
+      .filter((op) => op.type === "set")
+      .map((op) => ({
+        ...op,
+        data: Object.fromEntries(Object.entries(op.data).filter(([, value]) => value?.[OP] !== "increment")),
+      }))
+      .filter((op) => Object.values(op.data).some((value) => value?.[OP] !== "serverTime"));
+    return ops.length ? { ...entry, ops } : null;
   }
 
   // Klucz rekordów i top 10 w `records.<gra>` i `top10`: sam poziom (np. „arcade”) albo — dla trybu gry z osobnymi
@@ -919,6 +1036,13 @@
         }
         return batch.commit();
       },
+      // true, gdy wcześniejsze zapisy są już w pamięci telefonu (IndexedDB) — SDK wyśle je nawet po zamknięciu strony.
+      // Kolejka SDK idzie po kolei, więc wystarczy udany odczyt z pamięci zlecony po zapisie (meta jest tam zawsze).
+      saved: () =>
+        fs.getDocFromCache(ref(PATHS.meta)).then(
+          () => true,
+          () => false,
+        ),
       // Jak w MemoryBackend: sortowanie po polu i limit.
       async query(collection, { orderBy = "at", direction = "desc", limit = 10 } = {}) {
         const snapshot = await fs.getDocs(
@@ -1020,6 +1144,16 @@
     let events = normalizeEvents(null);
     // Dokumenty pokazane w tej stronie z pamięci telefonu (po przywróceniu kopii mogą być stare → przeładowanie).
     const cacheReads = new Set();
+    // Poczekalnia zapisów: `waiting` — paczki czekające na wysłanie (z poprzednich stron albo odłożone przy wyjściu),
+    // `sending` — oddane bazie, ale jeszcze niepotwierdzone w pamięci telefonu, `finished` — załatwione na tej stronie,
+    // `stored` — numery paczek, które są (albo były) w localStorage, `delivery` — trwające dosyłanie.
+    const pageId = randomId("z-");
+    let entryCount = 0;
+    let waiting = [];
+    const sending = [];
+    const finished = new Set();
+    const stored = new Set();
+    let delivery = null;
 
     const unlocked = new Promise((resolve) => {
       unlockResolve = resolve;
@@ -1176,11 +1310,6 @@
       }
     }
 
-    // Czy profil w pamięci ma niezapisane zmiany albo liczniki.
-    function hasLocalProfileChanges() {
-      return profileIncrements.size > 0 || Boolean(diff(profileBase, profile, (path) => profileCounters.has(path)));
-    }
-
     // --- start ------------------------------------------------------------------
     // Start: hasło → połączenie (albo pamięć przy awarii SDK) → meta, profil i dokument bieżącej gry → kolejka
     // readyQueue.
@@ -1197,6 +1326,7 @@
         fallbackReason = "sdk";
         backend = new MemoryBackend({ now });
       }
+      waiting = storedEntries();
       watchRestore();
 
       const ops = [];
@@ -1215,9 +1345,11 @@
       // sowiegry/profil — jedyny profil gracza.
       const loaded = await readDoc(PATHS.profile);
       profileKnown = loaded.known;
+      dropDelivered(loaded.data);
       if (loaded.data) {
-        profile = normalizeProfile(loaded.data, platform);
-        profileBase = clone(loaded.data);
+        const saved = withWaiting(PATHS.profile, loaded.data);
+        profile = normalizeProfile(saved, platform);
+        profileBase = clone(saved);
         delete profileBase.createdAt;
         delete profileBase.updatedAt;
         delete profileBase.lastSeenAt;
@@ -1230,6 +1362,9 @@
             path: PATHS.profile,
             data: { ...clone(profile), createdAt: serverTime(), updatedAt: serverTime(), lastSeenAt: serverTime() },
           });
+          // Nowy gracz, który wyszedł, zanim profil trafił do bazy: jego zmiany czekają w poczekalni.
+          profile = normalizeProfile(withWaiting(PATHS.profile, profile), platform);
+          profileBase = clone(profile);
         }
       }
       if (!profileKnown && !fallbackReason) fallbackReason = "profil";
@@ -1240,6 +1375,8 @@
       if (ops.length) commitNow(ops);
 
       isReadyFlag = true;
+      // Zmiany z poprzedniej strony ruszają przed kolejką startową (zapisy tej strony poczekają na nie w flush).
+      const delivered = startDelivery();
       refreshStatus();
       readyQueue.splice(0).forEach((fn) => {
         try {
@@ -1250,7 +1387,11 @@
       });
       readyResolve(api);
 
-      if (loaded.fromCache) refreshProfileFromServer();
+      if (loaded.fromCache) {
+        // Dosyłane zmiany idą przed odświeżeniem profilu — odświeżenie pokaże je już z serwera.
+        if (delivery) delivered.then(refreshProfileFromServer);
+        else refreshProfileFromServer();
+      }
       if (currentGameId && gameKinds[currentGameId] === "idle") watchIdleGame(currentGameId);
     }
 
@@ -1286,7 +1427,7 @@
         }
         if (id && id !== device.przywrocenie) {
           writeDevice({ przywrocenie: id, przywrocenieCzeka: restorePaths() });
-          if (metaSeen || writesBlocked || cacheReads.size) {
+          if (metaSeen || writesBlocked || cacheReads.size || waiting.length) {
             writesBlocked = true;
             reload();
             return;
@@ -1297,6 +1438,7 @@
         writesBlocked = false;
         timers.clearTimeout(timeout);
         openRestoreGate();
+        if (isReadyFlag) startDelivery();
       });
     }
 
@@ -1349,33 +1491,67 @@
 
     // Wczytuje dokument gry; nieznany (bez sieci) nie będzie zapisywany, żeby nie nadpisać bazy pustym stanem.
     async function loadGameDoc(gameId) {
+      const entries = waiting.slice();
       const result = await readDoc(PATHS.game(gameId));
       if (!result.known) unknownGames.add(gameId);
       else unknownGames.delete(gameId);
-      games.set(gameId, clone(result.data) || {});
-      gameBases.set(gameId, clone(result.data) || {});
+      const data = result.known ? withWaiting(PATHS.game(gameId), result.data, entries) : result.data;
+      games.set(gameId, clone(data) || {});
+      gameBases.set(gameId, clone(data) || {});
       return games.get(gameId);
     }
 
     // Profil z serwera po starcie z pamięci telefonu (zmiany z innego urządzenia). Odpowiedź przychodzi z opóźnieniem
     // (wolna sieć) i może pokazywać stan sprzed zapisu z tej strony — np. sprzed zakupu w Sowim Butiku, który już
     // poszedł do bazy. Taka odpowiedź nie może podmienić profilu (uwaga G3: zakup „cofał się” po chwili), więc
-    // pomijamy ją, gdy w czasie zapytania strona zapisała profil albo zapis był jeszcze w drodze.
+    // pomijamy ją, gdy w czasie zapytania strona zapisała profil albo zapis był jeszcze w drodze, i po zakończeniu
+    // zapisów pytamy jeszcze raz (razem najwyżej 3 razy).
     async function refreshProfileFromServer() {
-      const writesBefore = profileWrites;
-      const unsettledBefore = profileSettled < profileWrites;
-      let fresh = null;
-      try {
-        fresh = await backend.getDoc(PATHS.profile, "server");
-      } catch (_error) {
-        return;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const writesBefore = profileWrites;
+        const unsettledBefore = profileSettled < profileWrites;
+        const entries = waiting.slice();
+        let fresh = null;
+        try {
+          fresh = await backend.getDoc(PATHS.profile, "server");
+        } catch (_error) {
+          return;
+        }
+        if (!fresh) return;
+        if (!unsettledBefore && profileWrites === writesBefore) {
+          adoptProfile(withWaiting(PATHS.profile, fresh, entries));
+          return;
+        }
+        await Promise.all([...pendingCommits]);
       }
-      if (!fresh || unsettledBefore || profileWrites !== writesBefore || hasLocalProfileChanges()) return;
-      profile = normalizeProfile(fresh, platform);
-      profileBase = clone(fresh);
-      delete profileBase.createdAt;
-      delete profileBase.updatedAt;
-      delete profileBase.lastSeenAt;
+    }
+
+    // Przyjmuje świeży profil z bazy. Zmiany strony jeszcze niezapisane (np. odwiedziny gry, które Akademia dopisuje
+    // zaraz po otwarciu) dokładamy do niego — do 2026-12-29 blokowały odświeżenie i strona zapisywała potem stary stan
+    // na nowszym postępie z innego telefonu. Gdy w bazie nie ma nic nowego (zwykle: jeden telefon), nic się nie dzieje.
+    function adoptProfile(fresh) {
+      const nextBase = clone(fresh);
+      delete nextBase.createdAt;
+      delete nextBase.updatedAt;
+      delete nextBase.lastSeenAt;
+      // (Porównanie od strony bazy: pustych obiektów i zerowych liczników strona nie zapisuje, więc ich brak w bazie to
+      // nie zmiana).
+      const isCounter = (path) => profileCounters.has(path);
+      const count = (source, path) => Number(getPath(source, path.split("."))) || 0;
+      const same = [...profileCounters].every((path) => count(nextBase, path) === count(profileBase, path));
+      const comparable = (source) => canonical({ ...source, [WRITE_FIELD]: null });
+      if (same && !diff(comparable(nextBase), comparable(profileBase), isCounter)) return;
+      const changes = diff(profileBase, profile, isCounter) || {};
+      const next = applyPatch(
+        clone(nextBase),
+        rebasePatch(changes, valuesBefore(profileBase, changes), nextBase),
+        now(),
+      );
+      for (const [path, amount] of profileIncrements) {
+        setPath(next, path.split("."), count(next, path) + amount);
+      }
+      profile = normalizeProfile(next, platform);
+      profileBase = nextBase;
       for (const listener of profileListeners) listener(profile);
     }
 
@@ -1385,11 +1561,18 @@
         if (!data || meta.fromCache || meta.pendingWrites) return;
         const local = games.get(gameId) || {};
         const remoteRev = Number(data.rev) || 0;
+        // Od teraz numer zapisu z bazy (następny zapis tej strony go przewyższy) — także jako stan bazowy, żeby zapis
+        // z poczekalni wiedział, od którego numeru strona zaczynała.
+        const adopt = () => {
+          local.rev = remoteRev;
+          const base = gameBases.get(gameId);
+          if (base) base.rev = remoteRev;
+        };
         if (remoteRev > (Number(local.rev) || 0) && data.deviceId && data.deviceId !== device.deviceId) {
           const merge = mergeHandlers.get(gameId);
           if (merge) {
-            // Gra łączy zapisy sama: numer zapisu z bazy, żeby następny zapis tej strony go przewyższył.
-            local.rev = remoteRev;
+            // Gra łączy zapisy sama.
+            adopt();
             try {
               merge(clone(data));
             } catch (error) {
@@ -1400,7 +1583,7 @@
           // Gracz wybiera: wczytać nowszy stan (przeładowanie) albo zostać przy swoim (od teraz ten numer zapisu).
           const decide = (load) => {
             if (load) reload();
-            else local.rev = remoteRev;
+            else adopt();
           };
           if (!conflictListeners.size) decide(false);
           for (const listener of conflictListeners) listener({ gameId, rev: remoteRev, decide });
@@ -1410,28 +1593,45 @@
 
     // --- zapisy -----------------------------------------------------------------
     // Wysyła zapis zbiorczy. Zwrócona obietnica czeka także na zapisy wysłane wcześniej
-    // (flush() = „wszystko, co zmieniono, dotarło do bazy”; offline — do czasu powrotu sieci).
-    function commitNow(ops) {
+    // (flush() = „wszystko, co zmieniono, dotarło do bazy”; offline — do czasu powrotu sieci). `entry` — paczka
+    // z buildEntry: do chwili, gdy zapis jest bezpieczny w pamięci telefonu, pamięta ją `sending` (poczekalnia).
+    function commitNow(ops, entry = null) {
+      const tracked = ops.length && entry && outboxWorks() ? entry : null;
+      if (tracked) {
+        tracked.strona = pageId;
+        sending.push(tracked);
+        ops = ops.map((op) =>
+          op.path === PATHS.profile
+            ? { ...op, data: { ...op.data, [WRITE_FIELD]: { [device.deviceId]: tracked.id } } }
+            : op,
+        );
+      }
       if (ops.length) {
         inFlight += 1;
         refreshStatus();
-        // Numer zapisu profilu w tej paczce (buildOps) — po zakończeniu zapisu profil przestaje być „w drodze”.
+        // Numer zapisu profilu w tej paczce (buildEntry) — po zakończeniu zapisu profil przestaje być „w drodze”.
         const profileSeq = ops.some((op) => op.path === PATHS.profile) ? profileWrites : 0;
         // Zapis profilu z tej paczki zakończony (udany albo nie).
         const settle = () => {
           if (profileSeq) profileSettled = Math.max(profileSettled, profileSeq);
         };
         const task = Promise.resolve()
-          .then(() => backend.commit(ops))
+          .then(() => {
+            const done = backend.commit(ops);
+            if (tracked) backend.saved().then((safe) => safe && sending.includes(tracked) && finishEntries([tracked]));
+            return done;
+          })
           .then(
             () => {
               inFlight -= 1;
               settle();
+              if (tracked) finishEntries([tracked]);
               refreshStatus();
             },
             (error) => {
               inFlight -= 1;
               settle();
+              if (tracked) returnEntry(tracked, error);
               setStatus("blad");
               logError("SowieCloud: zapis w Firestore nie powiódł się", error);
             },
@@ -1442,13 +1642,17 @@
       return Promise.all([...pendingCommits]).then(() => undefined);
     }
 
-    // Buduje paczkę zapisu: różnica profilu z licznikami, różnice dokumentów gier, historia i jej przycinanie.
-    function buildOps() {
+    // Buduje paczkę zapisu: różnica profilu z licznikami, różnice dokumentów gier, historia i jej przycinanie. Zwraca
+    // wpis poczekalni: numer, czas, znacznik przywrócenia kopii i baza (paczka sprzed przywrócenia albo z innej bazy nie
+    // może tam trafić), operacje i dawne wartości zmienianych pól (`przed`, ścieżka dokumentu → pola).
+    function buildEntry() {
       const ops = [];
+      const przed = {};
       if (profileKnown) {
         const patch = diff(profileBase, profile, (path) => profileCounters.has(path));
         if (patch || profileIncrements.size) {
           const data = patch || {};
+          przed[PATHS.profile] = valuesBefore(profileBase, data);
           for (const [path, amount] of profileIncrements) setPath(data, path.split("."), increment(amount));
           data.schemaVersion = SCHEMA_VERSION;
           data.updatedAt = serverTime();
@@ -1473,6 +1677,9 @@
         const patch = diff(gameBases.get(gameId), doc, isGameCounter);
         if (patch || increments?.size) {
           const data = patch || {};
+          // Dawnego stanu gry idle nie kopiujemy (długi tekst) — wystarczy numer zapisu (`rev`).
+          const { state: _state, ...before } = valuesBefore(gameBases.get(gameId), data);
+          przed[PATHS.game(gameId)] = before;
           for (const [path, amount] of increments || []) setPath(data, path.split("."), increment(amount));
           if (patch && "state" in patch) data.savedAt = serverTime();
           data.updatedAt = serverTime();
@@ -1483,7 +1690,8 @@
       }
       // Historia i jej przycinanie też tylko dla gier z GAME_IDS (bramka zapisu).
       ops.push(...pendingOps.splice(0).filter((op) => allowedGamePath(op.path || op.collection)));
-      return ops;
+      entryCount += 1;
+      return { id: `${pageId}-${entryCount}`, at: now(), ...outboxOrigin(), ops, przed };
     }
 
     // Wysyła wszystko od razu (przed startem — po starcie); obietnica kończy się, gdy zapisy dotrą do bazy.
@@ -1494,7 +1702,212 @@
       if (writesBlocked || restoredHere) return Promise.resolve();
       if (!isReadyFlag || !backend) return ready.then(() => flush());
       if (restoreGate) return restoreGate.then(() => flush());
-      return commitNow(buildOps());
+      // Najpierw zmiany z poprzedniej strony, potem tej — inaczej starsza zmiana nadpisałaby nowszą.
+      if (delivery) return delivery.then(() => flush());
+      const entry = buildEntry();
+      return commitNow(entry.ops, entry);
+    }
+
+    // --- poczekalnia zapisów ------------------------------------------------------
+    // Strona, która się zamyka, nie zdąży nic zapisać w Firestore: zapis czeka na bramę (`restoreGate`, do 5 s) albo
+    // przeglądarka kończy stronę, zanim SDK odłoży go w IndexedDB. localStorage zapisuje się od razu, więc niewysłane
+    // zmiany zostają tam, a następna strona dokłada je do wczytanych danych i wysyła przed własnymi zapisami.
+
+    // Poczekalnia działa tylko z Firestore (w pamięci strony — testy, demo, awaria SDK — nie ma czego dosyłać).
+    function outboxWorks() {
+      return backend?.kind === "firestore" && Boolean(backend.saved);
+    }
+
+    // Skąd jest paczka: ostatnie przywrócenie kopii znane urządzeniu i projekt bazy.
+    function outboxOrigin() {
+      return { kopia: device.przywrocenie || "", baza: backend.raw?.projectId || "" };
+    }
+
+    // Wpisy z localStorage (uszkodzone pomijamy).
+    function readOutbox() {
+      try {
+        const list = JSON.parse(storage.getItem(OUTBOX_KEY) || "[]");
+        return Array.isArray(list)
+          ? list.filter((entry) => typeof entry?.id === "string" && Array.isArray(entry.ops))
+          : [];
+      } catch (_error) {
+        return [];
+      }
+    }
+
+    // Wpisy tej bazy zostawione przez poprzednie strony. Sprzed przywrócenia kopii — odpadają (nie mogą zmienić
+    // przywróconych danych), innej bazy — zostają nietknięte.
+    function storedEntries() {
+      if (!outboxWorks()) return [];
+      const { kopia, baza } = outboxOrigin();
+      const mine = readOutbox().filter((entry) => entry.baza === baza);
+      mine.forEach((entry) => stored.add(entry.id));
+      finishEntries(mine.filter((entry) => entry.kopia !== kopia));
+      return mine.filter((entry) => entry.kopia === kopia);
+    }
+
+    // Zapisuje poczekalnię: wpisy tej strony (najpierw wysłane, potem czekające) i nietknięte wpisy innych stron.
+    // → false, gdy pamięć telefonu jest niedostępna albo pełna.
+    function storeEntries() {
+      const list = readOutbox();
+      const mine = [...sending, ...waiting].map(storableEntry).filter(Boolean);
+      if (!mine.length && !list.length) return true;
+      const ids = new Set(mine.map((entry) => entry.id));
+      const others = list.filter((entry) => !ids.has(entry.id) && !finished.has(entry.id));
+      try {
+        storage.setItem(OUTBOX_KEY, JSON.stringify([...others, ...mine]));
+      } catch (error) {
+        console.warn("SowieCloud: nie udało się odłożyć zmian w pamięci telefonu", error);
+        return false;
+      }
+      ids.forEach((id) => stored.add(id));
+      return true;
+    }
+
+    // Paczki załatwione (bezpieczne w bazie albo niepotrzebne): znikają z kolejek i z localStorage.
+    function finishEntries(entries) {
+      if (!entries.length) return;
+      for (const entry of entries) {
+        finished.add(entry.id);
+        if (sending.includes(entry)) sending.splice(sending.indexOf(entry), 1);
+      }
+      waiting = waiting.filter((entry) => !finished.has(entry.id));
+      if (entries.some((entry) => stored.has(entry.id))) storeEntries();
+    }
+
+    // Zapis się nie udał. Baza go odrzuciła — paczka odpada (następna próba skończyłaby się tak samo); inny powód (np.
+    // przeglądarka zamyka stronę) — paczka wraca do poczekalni.
+    function returnEntry(entry, error) {
+      if (REFUSED.includes(error?.code)) {
+        finishEntries([entry]);
+      } else if (sending.includes(entry)) {
+        sending.splice(sending.indexOf(entry), 1);
+        waiting.push(entry);
+        storeEntries();
+      }
+    }
+
+    // Paczki, których numer widać w profilu, już doszły (strona zniknęła, zanim zdążyła je skreślić).
+    function dropDelivered(savedProfile) {
+      const left = undelivered(waiting, savedProfile?.[WRITE_FIELD]?.[device.deviceId]);
+      finishEntries(waiting.filter((entry) => !left.includes(entry)));
+    }
+
+    // Dokument z bazy z dołożonymi zmianami, które jeszcze czekają na wysłanie (żeby strona pokazała je od razu).
+    function withWaiting(path, data, entries = waiting) {
+      let result = data;
+      for (const entry of entries) {
+        for (const op of entry.ops) {
+          if (op.type !== "set" || op.path !== path) continue;
+          result = applyPatch(clone(result) || {}, rebaseWrite(op, entry.przed?.[path], result), now());
+        }
+      }
+      return result;
+    }
+
+    // Dokumenty do porównania przed dosłaniem: świeże z serwera, a bez sieci — z pamięci telefonu (`server: false`).
+    // null — nie wolno dosyłać: przywracanie kopii w toku albo jeszcze nieznane tej stronie, albo brak dokumentu.
+    async function currentDocs(paths) {
+      const read = async (source, list) =>
+        new Map(await Promise.all(list.map(async (path) => [path, await backend.getDoc(path, source)])));
+      if (isOnline()) {
+        let timeout = null;
+        const wait = new Promise((_resolve, reject) => {
+          timeout = timers.setTimeout(() => reject(new Error("brak odpowiedzi serwera")), OUTBOX_WAIT_MS);
+        });
+        try {
+          const docs = await Promise.race([read("server", [PATHS.meta, ...paths]), wait]);
+          const restore = docs.get(PATHS.meta)?.[RESTORE_FIELD]?.id || "";
+          return restore && restore !== device.przywrocenie ? null : { docs, server: true };
+        } catch (_error) {
+          // Bez odpowiedzi serwera — niżej pamięć telefonu.
+        } finally {
+          timers.clearTimeout(timeout);
+        }
+      }
+      try {
+        const docs = await read("cache", paths);
+        return [...docs.values()].every(Boolean) ? { docs, server: false } : null;
+      } catch (_error) {
+        return null;
+      }
+    }
+
+    // Dosyła czekające paczki po kolei: skreśla te, które już doszły, resztę dopasowuje do obecnych dokumentów
+    // (rebaseWrite) i wysyła. Bez serwera idą tylko świeże (jak zwykły zapis bez sieci), starsze czekają dalej.
+    async function deliver() {
+      for (;;) {
+        if (writesBlocked || restoredHere) return;
+        // Inna karta mogła w międzyczasie wysłać i skreślić te same paczki.
+        const inStorage = new Set(readOutbox().map((entry) => entry.id));
+        waiting = waiting.filter((entry) => !stored.has(entry.id) || inStorage.has(entry.id));
+        finishEntries(waiting.filter((entry) => entry.kopia !== outboxOrigin().kopia));
+        if (!waiting.length) return;
+        const batch = waiting.slice();
+        const paths = new Set(
+          batch.flatMap((entry) => entry.ops.filter((op) => op.type === "set").map((op) => op.path)),
+        );
+        const current = await currentDocs([...new Set([PATHS.profile, ...paths])]);
+        if (!current || writesBlocked || restoredHere) return;
+        dropDelivered(current.docs.get(PATHS.profile));
+        const ready = batch.filter(
+          (entry) => waiting.includes(entry) && (current.server || now() - entry.at <= OUTBOX_FRESH_MS),
+        );
+        if (!ready.length) return;
+        waiting = waiting.filter((entry) => !ready.includes(entry));
+        for (const entry of ready) {
+          const ops = entry.ops.map((op) => {
+            if (op.type !== "set") return op;
+            const doc = current.docs.get(op.path);
+            const data = rebaseWrite(op, entry.przed?.[op.path], doc);
+            current.docs.set(op.path, applyPatch(clone(doc) || {}, data, now()));
+            return { ...op, data };
+          });
+          // Odświeżenie profilu, które właśnie trwa, nie zna jeszcze tej paczki (refreshProfileFromServer).
+          if (ops.some((op) => op.path === PATHS.profile)) profileWrites += 1;
+          commitNow(ops, entry);
+        }
+        storeEntries();
+        // Strona zaczęła od pamięci telefonu — zanim zapisze coś swojego, przyjmuje profil porównany z serwerem.
+        if (current.server && profileKnown) {
+          adoptProfile(withWaiting(PATHS.profile, current.docs.get(PATHS.profile)));
+        }
+      }
+    }
+
+    // Dosyłanie w tle: po bramie przywracania kopii, jedno naraz; zapisy strony czekają na jego koniec (flush).
+    function startDelivery() {
+      if (!delivery && waiting.length && isReadyFlag) {
+        delivery = Promise.resolve(restoreGate)
+          .then(deliver)
+          .catch((error) => logError("SowieCloud: nie udało się dosłać zapisów", error))
+          .then(() => {
+            delivery = null;
+          });
+      }
+      return Promise.resolve(delivery).then(() => Promise.all([...pendingCommits]));
+    }
+
+    // Strona schodzi z ekranu. Tło (`closing: false`) — zapis do bazy jak zwykle, a paczki jeszcze niepotwierdzone także
+    // do poczekalni. Wyjście (`closing: true`) — baza nie zdąży, więc wszystko, co niewysłane, tylko do poczekalni.
+    function suspend({ closing = false } = {}) {
+      if (!isReadyFlag || !outboxWorks()) {
+        flush();
+        return;
+      }
+      if (writesBlocked || restoredHere) return;
+      if (closing || restoreGate || delivery) {
+        const entry = buildEntry();
+        if (entry.ops.length) waiting.push(entry);
+      } else {
+        flush();
+      }
+      if (!storeEntries() || !closing) startDelivery();
+    }
+
+    // Strona wróciła na ekran albo wróciła sieć: dosyła to, co jeszcze czeka.
+    function resume() {
+      startDelivery();
     }
 
     // --- profil -----------------------------------------------------------------
@@ -2295,6 +2708,8 @@
       loadGameState,
       saveGameState,
       flush,
+      suspend,
+      resume,
       bank,
       backup: backupApi,
       eventy: eventsApi,
@@ -2350,6 +2765,15 @@
     RESTORE_FIELD,
     RESTORE_WAIT_MS,
     RESTORE_HOLD_MS,
+    // Poczekalnia zapisów (2026-12-29).
+    OUTBOX_KEY,
+    OUTBOX_WAIT_MS,
+    OUTBOX_FRESH_MS,
+    WRITE_FIELD,
+    valuesBefore,
+    rebaseWrite,
+    undelivered,
+    storableEntry,
     backupAllowedPath,
     sortBackupPaths,
     canonical,
@@ -2525,10 +2949,20 @@
     helpers: Object.freeze({ trimAwards, trimDaily, dayKey, recordKey }),
   });
 
-  // Telefon: przejście do innej aplikacji / blokada ekranu — wysyłamy kolejkę od razu.
+  // Telefon: przejście do innej aplikacji / blokada ekranu — wysyłamy kolejkę od razu. Wyjście ze strony — niewysłane
+  // zmiany do poczekalni (dośle je następna strona).
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") cloud.flush();
+    if (document.visibilityState === "hidden") cloud.suspend();
+    else cloud.resume();
   });
-  window.addEventListener("pagehide", () => cloud.flush());
-  window.addEventListener("online", () => cloud.flush());
+  window.addEventListener("pagehide", () => cloud.suspend({ closing: true }));
+  // Strona przywrócona przyciskiem „wstecz” prosto z pamięci przeglądarki: Firestore zamknął przy wyjściu swoją bazę
+  // i nic by już nie zapisał, a dane mogą być stare — strona wczytuje się od nowa.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) location.reload();
+  });
+  window.addEventListener("online", () => {
+    cloud.resume();
+    cloud.flush();
+  });
 })();

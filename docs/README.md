@@ -282,8 +282,12 @@ Cały postęp — profil, kosmetyki, misje, Sowia Akademia, Galeria Sów, rekord
 - wyczyszczenie danych przeglądarki nie kasuje postępu — wystarczy znów wpisać `huhu`,
 - bez internetu (metro, słaby zasięg) gra działa dalej, a zapis wyśle się, gdy wróci sieć,
 - przejście do innej aplikacji albo zablokowanie telefonu od razu zapisuje postęp,
+- **szybkie wyjście niczego nie gubi** (od 29 grudnia 2026): gdy zmienisz strój albo coś zdobędziesz i od razu
+  przejdziesz do innej gry lub zamkniesz stronę, zmiana czeka w telefonie. Następna strona SowieGry pokazuje ją od razu
+  i sama wysyła do chmury — wystarczy znów otworzyć grę na tym samym telefonie,
 - SowieGry niczego nie usuwa z pamięci przeglądarki — ani danych innych stron, ani swoich dawnych zapisów sprzed
-  chmury (od 2 listopada 2026; telefon trzyma tylko jeden własny wpis: czy wpisano hasło).
+  chmury (od 2 listopada 2026; telefon trzyma tylko dwa własne wpisy: czy wpisano hasło i zmiany, które
+  czekają na wysłanie).
 
 Gdy nie da się połączyć z chmurą przy pierwszym wejściu (np. brak internetu), u góry ekranu pojawia się pasek „Tryb offline — postęp z tej sesji nie zostanie zapisany.”.
 

@@ -1548,6 +1548,8 @@ shop:      { version: 1, species: { owned, selected }, goatLevel, purchases } (E
 gallery:   { unlocked, viewed, favorite, version, updatedAt }
 eventy:    { postep: { <event>: { e1: { start, wskazowki, liczniki, proby, final }, e2: … } },
              nagrody: { "skorka:noir": czas } } (Sowie Eventy, od 2026-12-28; brak = gracz nie zaczął)
+zapisy:    { <deviceId>: numer ostatniej paczki z tego urządzenia } (od 2026-12-29, tylko SowieCloud —
+             rozdział „Poczekalnia zapisów”)
 records:   { runner: { runs, lastPlayedAt, chill|arcade|chaos: { bestScore, bestDistance } },
              jumper: { …, bestScore, bestHeight }, sowa3: { …, bestScore; tryb Nieskończony pod kluczami
              nieskonczony-chill|nieskonczony-arcade|nieskonczony-chaos — recordKey(poziom, tryb) },
@@ -1709,6 +1711,12 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 - emulator: pierwsze połączenie tworzy `sowiegry/meta` (schemaVersion 1, 7 gier — od M5 z `trojki`, od F9b z `farma`; istniejącego dokumentu meta SowieCloud nie nadpisuje, `createdAt`) i `sowiegry/profil`; status `online`;
 - emulator: koniec lotu w Sowie w Chmurach (`SowieCloud.submitRun("jumper", …)`, jak w grze) zapisuje rekord (`records.jumper.arcade`, `runs`, `top10`, historia), a **drugi kontekst przeglądarki (drugie urządzenie)** widzi ten rekord w `SowieCloud.records` i na ekranie tytułowym gry („Rekord (Arcade): …”);
 - emulator: zejście do tła zapisuje stan Sowich Ogrodów (v3, pole `state`) od razu, a powrót po 10 minutach pokazuje okno „Witaj z powrotem!” (do E9a był tu też test „ekran hasła przykrywa dok przycisków gry” — doku już nie ma).
+
+`zapis-przy-wyjsciu.spec.js` (K15, 2026-12-29, emulator):
+
+- strój zmieniony w Szafie zaraz po powrocie z gry i szybkie wejście do kolejnej: gra od razu pokazuje nowy strój, a baza go dostaje;
+- kilka szybkich stron pod rząd i wyjście w chwili zapisu: każda rozgrywka liczy się dokładnie raz (`runs`, `historyCount`, top 10);
+- tło i zamknięta karta: zmiana dochodzi przy następnym otwarciu, a postęp z drugiego telefonu się nie cofa.
 
 `interfejs.spec.js` (E2d, `lab/?dzial=interfejs`):
 
@@ -2201,7 +2209,11 @@ Jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przegląda
 | `APP_NAME`                                                              | `"sowiegry"`                                                                                                           | nazwana aplikacja Firebase — nie koliduje z domyślną aplikacją innego projektu na tej samej domenie                                                                                          |
 | `HASLO_GRACZA`                                                          | `"huhu"`                                                                                                               | hasło jawne w kodzie (bramka, a nie zabezpieczenie)                                                                                                                                          |
 | `SCHEMA_VERSION`                                                        | `1`                                                                                                                    | pole `schemaVersion` w `meta` i `profil` (wymagane przez reguły jako liczba całkowita)                                                                                                       |
-| `DEVICE_KEY`                                                            | `"sowiegry:urzadzenie"`                                                                                                | jedyny klucz `localStorage` SowieGry: `{ unlocked, deviceId }` (dawne `cleaned` bez znaczenia)                                                                                               |
+| `DEVICE_KEY`                                                            | `"sowiegry:urzadzenie"`                                                                                                | wpis urządzenia w `localStorage`: `{ unlocked, deviceId }` (dawne `cleaned` bez znaczenia); drugi klucz SowieGry to `OUTBOX_KEY`                                                             |
+| `OUTBOX_KEY`                                                            | `"sowiegry:niewyslane"`                                                                                                | poczekalnia zapisów w `localStorage` (od 2026-12-29): lista paczek, których strona nie zdążyła wysłać (rozdział „Poczekalnia zapisów”)                                                       |
+| `OUTBOX_WAIT_MS` / `OUTBOX_FRESH_MS`                                    | 8000 / 600 000                                                                                                         | najdłuższe czekanie na świeże dokumenty z serwera przed dosłaniem; wiek paczki, do którego wolno ją wysłać bez porównania z serwerem                                                         |
+| `WRITE_FIELD`                                                           | `"zapisy"`                                                                                                             | pole profilu z numerem ostatniej paczki każdego urządzenia                                                                                                                                   |
+| `REFUSED`                                                               | `permission-denied`, `invalid-argument`, `not-found`, `already-exists`, `out-of-range`                                 | kody błędów, po których paczki nie ponawiamy                                                                                                                                                 |
 | `MODE_KEY`                                                              | `"sowiegry:tryb-chmury"`                                                                                               | klucz `sessionStorage` z wybranym trybem (`{ mode, project }`)                                                                                                                               |
 | `GAME_IDS`                                                              | `runner`, `jumper`, `sowa3`, `ogrody`, `szklarnia`, `trojki` (od M5), `farma` (od F9b, 2026-12-02)                     | stałe identyfikatory gier (są w regułach Firestore; ta sama lista w `scripts/kopia-firestore.mjs`)                                                                                           |
 | `EMULATOR`                                                              | `127.0.0.1:8080`, projekt `demo-sowiegry`                                                                              | adres emulatora                                                                                                                                                                              |
@@ -2242,6 +2254,7 @@ Stan w pamięci to zwykły JSON. Operacje specjalne są zapisywane jako obiekty 
 - (do zadania 9.5, 2026-11-02, także `STARE_KLUCZE`, `STARE_PREFIKSY`, `isOldKey(key)` i `cleanupOldKeys(storage)` — jednorazowe kasowanie dawnych kluczy SowieGry sprzed zapisu w chmurze; usunięte, dziś SowieGry niczego nie kasuje z `localStorage` i nigdy nie woła `clear()`, bo domena jest współdzielona z innymi stronami);
 - `checkAdminPassword(v)` (od W1) — `normalizePassword(v) === HASLO_ADMINA` („KoziAdmin”, „koziadmin”, „ KOZIADMIN ” — tak; „kozi admin” — nie);
 - `normalizeWallet(raw)` (od W1) — portfel z bazy → stan w pamięci: `saldo`, `doladowano`, `wydano` jako liczby całkowite ≥ 0 (`Math.floor`, ujemne → 0), `kupione` jako mapa `id → { at, cena }`, `zapasy` (od 2026-12-01) jako mapa `klucz → liczba` (klucze `WALLET_ITEM`, liczby całkowite 0–100 000), `ostatnieDoladowanie` (`{ kwota, notka, kod | null, at }` albo `null`), `ogloszenie` (tekst, domyślnie `""`), `promocja` (`{ procent ≤ 90, do }` albo `null`), `zmieniono`, `schemaVersion` (domyślnie `WALLET_VERSION`); nieznane pola zostają (nic nie ginie);
+- poczekalnia zapisów (od 2026-12-29; reguły w rozdziale „Poczekalnia zapisów”): `valuesBefore(base, patch)` — dawne wartości liści, które zmienia `patch` (bez liczników i znaczników czasu); `canonical(v)` — kopia z kluczami w kolejności alfabetycznej; `sameContent(a, b)` — równość treści bez względu na kolejność pól (serwer Firestore oddaje pola obiektów we własnej kolejności); `mergeConflict(path, was, value, is)`, `rebasePatch(patch, before, current)`, `rebaseWrite(op, before, current)` — dopasowanie dawnej zmiany do obecnego dokumentu; `undelivered(entries, marker)` — paczki, które jeszcze nie doszły; `storableEntry(entry)` — postać paczki do `localStorage`;
 - `normalizeValue(v)` — zamienia obiekty z `toMillis()` (Timestamp Firestore) na liczby milisekund, rekurencyjnie;
 - `randomId("d-")` — identyfikator urządzenia `d-` + 6 znaków `[0-9a-z]` z `crypto.getRandomValues` (niezależnie od `?seed=`, który podmienia `Math.random`);
 - `defaultProfile(platform)` — profil domyślny: `schemaVersion: 1`, `name: "Sowa"`, `settings` (`DEFAULT_SETTINGS`), `cosmetics: { unlocked: ["none", "bow"], selected: "none" }`, `missions` (`DEFAULT_MISSIONS`), `stats` (`DEFAULT_STATS`), `academy: { xp: 0, feathers: 0, metrics: {}, daily: null, weekly: null, awards: {} }`, `gallery: { unlocked: ["owl-01"], viewed: [], favorite: null }`, `records: {}`;
@@ -2261,7 +2274,7 @@ Wspólny interfejs:
 
 **`MemoryBackend`** (klasa): dokumenty w `Map` ścieżka → obiekt, `commits` (lista wszystkich zapisów — do testów), `writesTo(path)` (liczba zapisów zbiorczych dotykających dokumentu). `add` nadaje id `m-000001`, `m-000002`… Po `commit` powiadamia nasłuchujących dotkniętych dokumentów (`fromCache: false`, `pendingWrites: false`). Używany w testach (`?cloud=memory`), przy awarii CDN i w testach jednostkowych. Dane giną po przeładowaniu strony.
 
-**`createFirestoreBackend({ config, emulator, sdkUrl })`**: równoległy `import()` `firebase-app.js` i `firebase-firestore.js`; aplikacja `getApps().find(name === "sowiegry") || initializeApp(config, "sowiegry")`; `initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true })` — trwały cache w IndexedDB, wiele kart; przy emulatorze `connectFirestoreEmulator(db, host, port)`. Dane odczytywane z `serverTimestamps: "estimate"` i przepuszczane przez `normalizeValue`. `getDoc` używa `getDocFromCache` / `getDocFromServer` / `getDoc`. Zapisy offline trafiają najpierw do IndexedDB i są wysyłane, gdy wróci sieć (także przy następnym otwarciu strony). Od W10 zaplecze ma też `serverSnapshots: true` i `raw: createRestRaw({ projectId, apiKey, emulator })`, a `MemoryBackend` — `raw = memoryRaw(this)` (surowy dostęp do kopii zapasowej, rozdział „Kopia zapasowa i przywracanie — `SowieCloud.backup`”).
+**`createFirestoreBackend({ config, emulator, sdkUrl })`**: równoległy `import()` `firebase-app.js` i `firebase-firestore.js`; aplikacja `getApps().find(name === "sowiegry") || initializeApp(config, "sowiegry")`; `initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true })` — trwały cache w IndexedDB, wiele kart; przy emulatorze `connectFirestoreEmulator(db, host, port)`. Dane odczytywane z `serverTimestamps: "estimate"` i przepuszczane przez `normalizeValue`. `getDoc` używa `getDocFromCache` / `getDocFromServer` / `getDoc`. Zapisy offline trafiają najpierw do IndexedDB i są wysyłane, gdy wróci sieć (także przy następnym otwarciu strony). `saved()` (od 2026-12-29) — odczyt `getDocFromCache` dokumentu `sowiegry/meta`: SDK wykonuje operacje po kolei, więc udany odczyt (`true`) znaczy, że wcześniejsze zapisy są już bezpieczne w IndexedDB; błąd → `false`. Od W10 zaplecze ma też `serverSnapshots: true` i `raw: createRestRaw({ projectId, apiKey, emulator })`, a `MemoryBackend` — `raw = memoryRaw(this)` (surowy dostęp do kopii zapasowej, rozdział „Kopia zapasowa i przywracanie — `SowieCloud.backup`”).
 
 ### Silnik: `createCloud(options)`
 
@@ -2271,24 +2284,74 @@ Opcje: `platform` (stałe z `SowiePlatform`), `storage` (`localStorage`), `conne
 
 1. urządzenie nie jest odblokowane → status `"haslo"` i czekanie na `unlock()`;
 2. status `"laczenie"`, `await connect()`; błąd → `MemoryBackend` i `offlineReason() === "sdk"` (pasek „Tryb offline”);
+   Zaraz potem paczki z poczekalni zostawione przez poprzednie strony (`waiting = storedEntries()`) i `watchRestore()`;
 3. `sowiegry/meta`: odczyt (najpierw cache, potem serwer); dokument nie istnieje → zapis `{ schemaVersion: 1, createdAt: serverTimestamp, games: [5 identyfikatorów] }` (tak powstaje kolekcja `sowiegry`);
-4. `sowiegry/profil`: odczyt (cache, potem serwer). Istnieje → `normalizeProfile`. Nie istnieje → profil domyślny + `createdAt`, `updatedAt`, `lastSeenAt` = `serverTimestamp` (w tym samym zapisie zbiorczym co `meta`). Nie da się odczytać (offline i brak cache) → profil tylko w pamięci, bez zapisów, `offlineReason() === "profil"` — nigdy nie tworzymy profilu „na ślepo”, bo nadpisałby prawdziwy postęp;
-5. dokument bieżącej gry `sowiegry_gry/{gameId}` (cache, potem serwer);
-6. `ready` rozwiązany, status `online` / `offline`; wykonanie zadań odłożonych przed startem (`updateProfile`, `increment`, `submitRun`, `saveGameState`, `updateGame` wywołane przed `ready` są kolejkowane i stosowane do **wczytanego** profilu, a nie do wartości domyślnych);
-7. profil wczytany z cache → w tle odczyt z serwera; jeśli lokalnie nic się nie zmieniło, profil w pamięci jest podmieniany i wywoływani są odbiorcy `onProfileReload` (Akademia i Galeria przeładowują wtedy swój stan). Od poprawki uwagi G3 odpowiedź jest **pomijana** także wtedy, gdy w czasie zapytania strona wysłała zapis profilu (`profileWrites` — licznik zapisów profilu z `buildOps`) albo zapis profilu wysłany wcześniej jeszcze się nie zakończył (`profileSettled` — licznik zakończonych, z `commitNow`): na wolnej sieci odpowiedź pokazywała stan sprzed zakupu w Sowim Butiku i cofała go na ekranie (zakup, wybrany gatunek i piórka);
-8. gra idle → `subscribe` dokumentu gry: nowszy `rev` z innym `deviceId` (dane z serwera, bez oczekujących zapisów) → `onConflict({ gameId, rev, decide })`; `decide(true)` przeładowuje stronę (wczytanie nowszego stanu), `decide(false)` przyjmuje `rev` zdalny, więc następny zapis nadpisuje tamten stan. **Od M5** gra może zamiast okna sama łączyć zapisy: gdy zarejestrowała `setMergeHandler(gameId, fn)` (Sowie Trójki; od F9 Sowia Farma — własne okno „Nowszy postęp z innego telefonu” z numerem dnia), SowieCloud przyjmuje `rev` zdalny (`local.rev = rev`, żeby następny zapis tej strony go przewyższył) i woła `fn(kopia dokumentu)` (błąd w `fn` — tylko wpis w konsoli); `onConflict` nie jest wtedy wołane. `setMergeHandler(gameId, null)` wyłącza łączenie.
+4. `sowiegry/profil`: odczyt (cache, potem serwer). Istnieje → skreślenie paczek, które już doszły (`dropDelivered`), dołożenie czekających (`withWaiting` — zmiana z poprzedniej strony jest widoczna od razu) i `normalizeProfile`. Nie istnieje → profil domyślny + `createdAt`, `updatedAt`, `lastSeenAt` = `serverTimestamp` (w tym samym zapisie zbiorczym co `meta`). Nie da się odczytać (offline i brak cache) → profil tylko w pamięci, bez zapisów, `offlineReason() === "profil"` — nigdy nie tworzymy profilu „na ślepo”, bo nadpisałby prawdziwy postęp;
+5. dokument bieżącej gry `sowiegry_gry/{gameId}` (cache, potem serwer; też z dołożonymi paczkami z poczekalni);
+6. rusza dosyłanie poczekalni (`startDelivery`), `ready` rozwiązany, status `online` / `offline`; wykonanie zadań odłożonych przed startem (`updateProfile`, `increment`, `submitRun`, `saveGameState`, `updateGame` wywołane przed `ready` są kolejkowane i stosowane do **wczytanego** profilu, a nie do wartości domyślnych);
+7. profil wczytany z cache → w tle odczyt z serwera (`refreshProfileFromServer`, po ewentualnym dosłaniu poczekalni). Od poprawki uwagi G3 odpowiedź jest **pomijana**, gdy w czasie zapytania strona wysłała zapis profilu (`profileWrites` — licznik zapisów profilu z `buildEntry`) albo zapis profilu wysłany wcześniej jeszcze się nie zakończył (`profileSettled` — licznik zakończonych, z `commitNow`): na wolnej sieci odpowiedź pokazywała stan sprzed zakupu w Sowim Butiku i cofała go na ekranie (zakup, wybrany gatunek i piórka). Po takim pominięciu strona czeka na koniec zapisów i pyta jeszcze raz (razem najwyżej 3 razy). Świeży profil przyjmuje `adoptProfile(fresh)`:
+   - w bazie nie ma nic nowego (porównanie ze stanem bazowym bez pola `zapisy` i bez znaczników czasu, brak zerowego licznika to nie zmiana — zwykły przypadek gry na jednym telefonie) → nic się nie dzieje, moduły nie są powiadamiane;
+   - jest coś nowego → stanem bazowym zostaje profil z bazy, a zmiany strony jeszcze niezapisane (`diff` + oczekujące `increment`) są na niego nakładane przez `rebasePatch`; potem wywoływani są odbiorcy `onProfileReload` (Akademia, Galeria, Butik i Dziupla przeładowują wtedy swój stan). Do 2026-12-29 każda niezapisana zmiana blokowała odświeżenie, a Akademia dopisuje odwiedziny zaraz po otwarciu strony — więc na drugim telefonie strona zostawała przy starym profilu i zapisywała go na nowszym postępie;
+8. gra idle → `subscribe` dokumentu gry: nowszy `rev` z innym `deviceId` (dane z serwera, bez oczekujących zapisów) → `onConflict({ gameId, rev, decide })`; `decide(true)` przeładowuje stronę (wczytanie nowszego stanu), `decide(false)` przyjmuje `rev` zdalny, więc następny zapis nadpisuje tamten stan. **Od M5** gra może zamiast okna sama łączyć zapisy: gdy zarejestrowała `setMergeHandler(gameId, fn)` (Sowie Trójki; od F9 Sowia Farma — własne okno „Nowszy postęp z innego telefonu” z numerem dnia), SowieCloud przyjmuje `rev` zdalny (`adopt()`: `rev` w dokumencie w pamięci i w stanie bazowym, żeby następny zapis tej strony go przewyższył) i woła `fn(kopia dokumentu)` (błąd w `fn` — tylko wpis w konsoli); `onConflict` nie jest wtedy wołane. `setMergeHandler(gameId, null)` wyłącza łączenie.
 
-**Kolejka zapisów.** Zmiany trafiają do pamięci od razu (odczyty są synchroniczne), a `schedule(delay)` ustawia jeden wspólny zegar na `min(obecny termin, teraz + delay)` — kolejne wywołania nie odsuwają zapisu (dlatego gra idle zapisująca co 5 s robi najwyżej 1 zapis na 30 s, czyli ≤ 120 na godzinę). `flush()` buduje operacje i wysyła je jednym `commit`:
+**Kolejka zapisów.** Zmiany trafiają do pamięci od razu (odczyty są synchroniczne), a `schedule(delay)` ustawia jeden wspólny zegar na `min(obecny termin, teraz + delay)` — kolejne wywołania nie odsuwają zapisu (dlatego gra idle zapisująca co 5 s robi najwyżej 1 zapis na 30 s, czyli ≤ 120 na godzinę). `flush()` czeka na `restoreGate` i na koniec dosyłania poczekalni (zmiany z poprzedniej strony idą pierwsze), potem `buildEntry()` buduje paczkę `{ id, at, kopia, baza, ops, przed }`, a `commitNow(ops, entry)` wysyła jej operacje jednym `commit`:
 
 - profil: `diff(stan bazowy, profil, liczniki)` + oczekujące `increment` + `schemaVersion: 1`, `updatedAt` i `lastSeenAt` = `serverTimestamp`;
 - każdy dokument gry: `diff` + `increment` + `updatedAt`; gdy zmieniło się `state` — także `savedAt` = `serverTimestamp`;
 - odłożone operacje historii (`add`, `delete`).
 
-**Bramka zapisu (Analiza 5, rozdz. 13.1a — praca na produkcji).** Do `commit` trafiają tylko dokumenty gier z listy `GAME_IDS` (te są w opublikowanych regułach Firestore): dokument gry spoza listy (np. nowa gra w podglądzie — tak było z **Sowimi Trójkami**, `trojki`, do M5, i z **Sowią Farmą**, `farma`, od F9a do F9b — 2026-12-01/02) zostaje w pamięci strony — `buildOps` przepisuje go do stanu bazowego i czyści jego oczekujące `increment` — a odłożone operacje historii pod ścieżką `sowiegry/profil/sowiegry_gry/<gra>/…` gry spoza listy są odrzucane (`allowedGamePath`, wyrażenie `GAME_PATH`). Bez bramki jedna operacja odrzucona przez reguły zablokowałaby cały `writeBatch` — także zapis profilu i innych gier. Nową grę dopisuje się do `GAME_IDS` dopiero po wklejeniu nowych reguł przez właściciela (Analiza 5, Załącznik B; Sowie Trójki — 2026-11-23, reguły projektu `sowiegry-1e1f9` z `Analizy/PRZENIESIENIE_FIRESTORE.md`, rozdz. 3). Test: „bramka zapisu: gra spoza GAME_IDS…” w `tests/unit/sowie-cloud.test.mjs`.
+**Bramka zapisu (Analiza 5, rozdz. 13.1a — praca na produkcji).** Do `commit` trafiają tylko dokumenty gier z listy `GAME_IDS` (te są w opublikowanych regułach Firestore): dokument gry spoza listy (np. nowa gra w podglądzie — tak było z **Sowimi Trójkami**, `trojki`, do M5, i z **Sowią Farmą**, `farma`, od F9a do F9b — 2026-12-01/02) zostaje w pamięci strony — `buildEntry` przepisuje go do stanu bazowego i czyści jego oczekujące `increment` — a odłożone operacje historii pod ścieżką `sowiegry/profil/sowiegry_gry/<gra>/…` gry spoza listy są odrzucane (`allowedGamePath`, wyrażenie `GAME_PATH`). Bez bramki jedna operacja odrzucona przez reguły zablokowałaby cały `writeBatch` — także zapis profilu i innych gier. Nową grę dopisuje się do `GAME_IDS` dopiero po wklejeniu nowych reguł przez właściciela (Analiza 5, Załącznik B; Sowie Trójki — 2026-11-23, reguły projektu `sowiegry-1e1f9` z `Analizy/PRZENIESIENIE_FIRESTORE.md`, rozdz. 3). Test: „bramka zapisu: gra spoza GAME_IDS…” w `tests/unit/sowie-cloud.test.mjs`.
 
 Po zbudowaniu stan bazowy = kopia stanu w pamięci. Podczas zapisu status `"zapisywanie"`, po błędzie `"blad"` i `console.error`. `flush()` przed startem czeka na `ready`; zwracana obietnica rozwiązuje się, gdy dotrą do bazy **wszystkie** zapisy — także wysłane wcześniej (np. przez `submitRun`), a offline dopiero po powrocie sieci (dlatego zdarzenia `visibilitychange` jej nie czekają, a `lock()` czeka najwyżej 1,5 s).
 
 **Status** (`status()`, `onStatus(listener)` — słuchacz wywoływany od razu z bieżącą wartością): `"haslo"`, `"laczenie"`, `"online"` (Firestore, profil znany, `navigator.onLine`), `"offline"` (pamięć, profil nieznany albo brak sieci), `"zapisywanie"`, `"blad"`.
+
+#### Poczekalnia zapisów (uwaga K15, 2026-12-29)
+
+**Po co.** Zmiana zrobiona tuż przed wyjściem ze strony potrafiła przepaść. Po każdym przejściu między stronami pierwszy
+zapis czeka na `restoreGate` (zwykle 4–5 s, najwyżej `RESTORE_WAIT_MS`), a zapis zaczęty dopiero w `pagehide` nie dochodzi
+do bazy, bo SDK zamyka wtedy swoją bazę IndexedDB. `localStorage` zapisuje się od razu, więc niewysłane zmiany czekają
+w telefonie, a następna strona SowieGry pokazuje je od razu i dosyła. Działa tylko z Firestore (`outboxWorks()`:
+`backend.kind === "firestore"` i `saved`) — nie w pamięci, w demo ani po awarii SDK. Reguły Firestore bez zmian.
+
+**Paczka** (`buildEntry`): `id` = `"<pageId>-<numer>"` (`pageId` losowany przy otwarciu strony, `z-…`), `at` — czas,
+`kopia` — ostatnie przywrócenie kopii znane urządzeniu, `baza` — id projektu Firestore, `ops` — operacje `commit`,
+`przed` — dawne wartości zmienianych pól według ścieżki dokumentu (`valuesBefore`; bez dawnego `state` gry idle),
+`strona` = `pageId`, dopisywane przy wysłaniu.
+
+**Kolejki strony:** `sending` (wysłane, niepotwierdzone), `waiting` (czekające na wysłanie), `finished` (numery załatwionych),
+`stored` (numery, które są albo były w `localStorage`), `delivery` (trwające dosyłanie albo `null`).
+
+- `commitNow(ops, entry)` dopisuje do operacji profilu `zapisy[deviceId] = id paczki` — w tym samym zapisie zbiorczym, więc
+  numer w profilu mówi na pewno, czy paczka doszła. Paczka jest załatwiona (`finishEntries`), gdy `backend.saved()` zwróci
+  `true` albo serwer potwierdzi zapis. Błąd (`returnEntry`): kod z `REFUSED` → paczka odpada, inny → wraca do `waiting`;
+- `storeEntries()` zapisuje listę `[wpisy innych stron, sending, waiting]` (każdy przez `storableEntry`: paczka bez zapisu
+  profilu nie ma numeru w bazie, więc zostają z niej tylko zmiany, które wolno zapisać dwa razy — bez `increment`, `add`
+  i `delete`). Klucza nie usuwa — pusta poczekalnia to `[]`, a bez żadnej niewysłanej zmiany klucz w ogóle nie powstaje;
+- `storedEntries()` przy starcie czyta wpisy tej bazy; wpisy sprzed przywrócenia kopii (`kopia` inna niż znana urządzeniu)
+  odpadają, wpisy innej bazy zostają nietknięte, uszkodzone są pomijane;
+- `dropDelivered(profil)` skreśla paczki, które doszły: tę z numerem z `profil.zapisy[deviceId]` i wcześniejsze z tej samej
+  strony (`undelivered`);
+- `suspend({ closing })` — strona schodzi z ekranu. Tło: zwykły `flush()`, a niepotwierdzone paczki także do `localStorage`.
+  Wyjście (`closing: true`) albo zamknięta `restoreGate`: niewysłane zmiany jako nowa paczka tylko do poczekalni. Poza
+  Firestore — sam `flush()`. `resume()` — strona wraca na ekran albo wraca sieć: `startDelivery()`;
+- `startDelivery()` → `deliver()` (jedno naraz, po `restoreGate`): `currentDocs` pobiera z serwera meta, profil i dokumenty
+  z paczek (najdłużej `OUTBOX_WAIT_MS`); nieznane przywrócenie kopii → nic nie wysyła; bez serwera — dokumenty z pamięci
+  telefonu i tylko paczki młodsze niż `OUTBOX_FRESH_MS`, starsze czekają. Każda paczka idzie po `rebaseWrite`, po kolei,
+  osobnym `commitNow`; na koniec strona przyjmuje świeży profil (`adoptProfile`).
+
+**Dopasowanie do obecnego dokumentu** (`rebaseWrite` / `rebasePatch`) — ważne, gdy w międzyczasie grał inny telefon:
+
+| Pole                                                      | Co się dzieje                                                                                 |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| w bazie bez zmian od tamtej pory (`sameContent`)          | zapis jak w paczce                                                                            |
+| `increment`, znaczniki czasu                              | zawsze zostają (sumują się same)                                                              |
+| `academy.xp`, `academy.feathers`                          | baza + przyrost z paczki (nie mniej niż 0)                                                    |
+| `best…` (rekordy), `dailyBest.<dzień>`                    | większa z wartości                                                                            |
+| `top10.*`                                                 | listy połączone (`insertTop`, bez powtórek `at` + `score`)                                    |
+| `….unlocked`, `….owned`, `….viewed`                       | suma obu list                                                                                 |
+| stan gry idle (`IDLE_FIELDS`: `state`, `rev`, `savedAt`…) | w całości, gdy `rev` w bazie jest taki, od jakiego strona zaczynała; inaczej w całości odpada |
+| każde inne pole zmienione w bazie                         | zostaje wartość z bazy                                                                        |
 
 ### Publiczne API `window.SowieCloud`
 
@@ -2313,6 +2376,7 @@ Po zbudowaniu stan bazowy = kopia stanu w pamięci. Podczas zapisu status `"zapi
 | `loadGameState(gameId)`                                            | Promise: stan gry idle (`JSON.parse(state)`) albo `null`                                                                                                                                                                                      |
 | `saveGameState(gameId, stan, { immediate, summary, saveVersion })` | zapis stanu gry idle: `state` = JSON, `saveVersion`, `clientSavedAt`, `deviceId`, `rev + 1`; `summary` trafia do dokumentu gry i do `profil.records[gameId]`; opóźnienie 30 s, `immediate: true` — 2 s                                        |
 | `flush()`                                                          | natychmiastowe wysłanie kolejki; Promise rozwiązany po potwierdzeniu wszystkich zapisów w drodze                                                                                                                                              |
+| `suspend({ closing })`, `resume()`                                 | od 2026-12-29: strona schodzi z ekranu / wraca — poczekalnia zapisów (wołają je zdarzenia przeglądarki, gry nie muszą)                                                                                                                        |
 | `onConflict(fn)`, `onProfileReload(fn)`                            | pytanie o nowszy stan gry idle; ponowne wczytanie profilu z serwera                                                                                                                                                                           |
 | `savesGame(gameId)`                                                | od F9a: czy stan gry trafia do bazy (`GAME_IDS.includes(gameId)` — ta sama lista co w regułach); Sowia Farma — od F9b (2026-12-02) prawda; Dziupla podaje Butikowi tylko takie gry (`requires` w katalogu Wypluffków)                         |
 | `setMergeHandler(gameId, fn)`                                      | od M5: gra łączy nowszy zapis z innego urządzenia sama (`fn(dokument)`) zamiast `onConflict`; `fn = null` wyłącza                                                                                                                             |
@@ -2445,11 +2509,12 @@ zaraz po połączeniu, przed pierwszym odczytem:
   nie zapisuje;
 - nowy skończony znacznik (`id` inny niż `device.przywrocenie`) → `writeDevice({ przywrocenie: id,
 przywrocenieCzeka: restorePaths() })` (profil, portfel i dokumenty gier) i — gdy strona mogła pokazać stare dane
-  (widziała już meta z serwera, miała zablokowane zapisy albo czytała coś z pamięci telefonu: `cacheReads`) — blokada
+  (widziała już meta z serwera, miała zablokowane zapisy, czytała coś z pamięci telefonu: `cacheReads` albo pokazała zmiany z poczekalni: `waiting`) — blokada
   zapisów i `reload()` (w przeglądarce przeładowanie strony); inaczej zapisy odblokowane;
 - `readDoc(path)` dla ścieżki z `device.przywrocenieCzeka` czyta tylko z serwera (pamięć telefonu może mieć stan
   sprzed przywrócenia) i usuwa ją z listy; bez sieci dokument jest nieznany, więc się nie zapisze;
-- `flush()` nic nie robi przy `writesBlocked` albo `restoredHere` (strona admina po przywróceniu).
+- `flush()`, `suspend()` i dosyłanie poczekalni nic nie robią przy `writesBlocked` albo `restoredHere` (strona admina po
+  przywróceniu); paczki sprzed przywrócenia odpadają (pole `kopia`, rozdział „Poczekalnia zapisów”).
 
 **API `SowieCloud.backup`** (tylko z hasłem admina — inaczej `{ ok: false, reason: "admin" }`; błąd sieci → `offline`
 albo `blad`, odmowa reguł 403 → `reguly`):
@@ -2476,7 +2541,7 @@ wszystkie }`. Sukces → `{ ok: true, zapis, usuniecie, bezZmian, zostaja, zgodn
 - gra bieżącej strony: pierwszy wpis `GAME_REGISTRY`, którego `/${path}` albo `/${preview.path}` (wersja podglądowa, od E4) występuje w `location.pathname` — dla gry bieżącej strony przy starcie wczytywany jest jej dokument (top 10, rekordy dnia), więc zapis wyniku z podglądu nie nadpisuje top 10;
 - import SDK startuje od razu przy ładowaniu strony (równolegle z ekranem gry i ekranem hasła);
 - `window.SowieCloud.submitRun` dopisuje domyślnie `daily` (`?daily=1`) i `seed` (`?seed=`) z adresu strony, więc gry nie muszą ich przekazywać;
-- `visibilitychange → hidden`, `pagehide` i `online` wywołują `flush()` (na iPhonie `beforeunload` często się nie wywołuje).
+- zdarzenia (na iPhonie `beforeunload` często się nie wywołuje): `visibilitychange` → `suspend()` przy `hidden`, `resume()` przy powrocie; `pagehide` → `suspend({ closing: true })`; `online` → `resume()` i `flush()`; `pageshow` z `persisted` (strona przywrócona przyciskiem „wstecz” prosto z pamięci przeglądarki) → `location.reload()`, bo SDK zamknął przy wyjściu swoją bazę i nic by już nie zapisał.
 
 ## Ekran „Hasło sowy” i nakładki (`shared/password-gate.js`)
 
@@ -2552,6 +2617,12 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
 ### Testy SowieCloud
 
 - `tests/unit/sowie-cloud.test.mjs` (`node --test`, `MemoryBackend`, symulowany zegar i `localStorage`): hasło (`"huhu"`, `" Huhu "` ✔; `"hu hu"` ✘), od zadania 9.5 — nic nie jest kasowane (dawne klucze SowieGry i dane innych stron zostają, wpis urządzenia sprzed 9.5 z polem `cleaned` jest tylko uzupełniany), pierwsze uruchomienie (ekran hasła, `meta`, profil, w `localStorage` dochodzi tylko `sowiegry:urzadzenie` bez pola `cleaned`), brak ponownych zapisów przy drugim starcie, `submitRun` (rekordy per poziom, top 10, historia, rekord dnia, 1 zapis na rozgrywkę), `submitRun` z trybem (`recordKey`, osobny rekord i top 10 `nieskonczony-arcade`, kampania bez zmian), przycinanie historii do 50, liczniki z dwóch urządzeń i rekordy tylko przy poprawie, ≤ 120 zapisów/h gry idle i 2 s dla ważnej akcji, `flush()`, odświeżenie z serwera (uwaga G3: spóźniona odpowiedź sprzed zapisu z tej strony nie cofa zakupu ani wyboru gatunku; nowszy profil z innego urządzenia zastępuje profil z pamięci telefonu), stroje z dziennika zakupów Butiku wracają do `cosmetics.unlocked`, zmiany sprzed startu, pytanie o nowszy stan z innego urządzenia, `lock()`, `diff`/`applyPatch`, przycinanie top 10 / rekordów dnia / nagród, zgodność wersji SDK z `package.json`;
+- `tests/unit/poczekalnia-zapisow.test.mjs` (K15, 2026-12-29; sztuczny telefon z `localStorage`, serwer, który oddaje pola
+  w innej kolejności, i strony ginące w dowolnej chwili zapisu): wyjście przed otwarciem `restoreGate` i przy otwartej,
+  trzy szybkie strony pod rząd, kolejność zmian z dwóch stron, tło, licznik rosnący dokładnie raz, inny telefon
+  w międzyczasie, odświeżenie profilu z niezapisanymi zmianami i bez zmian na serwerze, listy obiektów, gra idle,
+  przywrócenie kopii, brak sieci, brak odpowiedzi serwera, zapis odrzucony i przerwany, nowy gracz, inna baza i uszkodzony
+  wpis, funkcje pomocnicze;
 - `tests/unit/kopia-zapasowa.test.mjs` (W10, 8 testów, `MemoryBackend` i zaplecze „jak Firestore” z odczytami z pamięci
   telefonu i serwera): konwersja REST ↔ zwykłe wartości; suma kontrolna taka sama jak w `scripts/kopia-firestore.mjs`
   i odrzucanie złych plików (obcy format, nieznana wersja, brak dokumentów, obca ścieżka, brak profilu, zła suma);
