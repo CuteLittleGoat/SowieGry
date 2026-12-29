@@ -248,6 +248,7 @@ test("Sowie Trójki w Sowiej Akademii i Galerii: wejście kończy „Pierwsze kr
         ogrodyVisits: 1,
         szklarniaVisits: 1,
         farmaVisits: 1,
+        pupilVisits: 1,
       },
       achievements: {},
       daily: null,

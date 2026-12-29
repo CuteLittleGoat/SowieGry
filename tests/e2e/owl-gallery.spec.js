@@ -117,6 +117,8 @@ test("osiągnięcia Akademii z Firestore trwale odblokowują komplet 71 fotograf
         farmaSpecies: 15,
         farmaDays: 113,
         farmaVisits: 1,
+        // Od 2026-12-29 Sowi Pupil: zdjęcie 26 (każda gra).
+        pupilVisits: 1,
         // Od K9 kopalnia Sowiej Farmy: zdjęcia 65–69 (rekord kopalni, boss, ćmy, kózki).
         farmaMineDepth: 20,
         farmaBosses: 1,

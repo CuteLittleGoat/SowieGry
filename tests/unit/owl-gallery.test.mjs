@@ -213,7 +213,7 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
     [kindCount("sowa"), kindCount("koza"), kindCount("humbak"), kindCount("roslina"), kindCount("farma")],
     [48, 7, 4, 7, 5],
   );
-  // Zdjęcia 59–64 (F9): cele w Sowiej Farmie; „Odwiedź każdą z siedmiu gier” — także Farma.
+  // Zdjęcia 59–64 (F9): cele w Sowiej Farmie; „Odwiedź każdą z ośmiu gier” — także Farma i Pupil.
   assert.deepEqual(goalsOf("owl-60"), [["farmaShooed", 10]]);
   assert.deepEqual(goalsOf("owl-64"), [["farmaDays", 113]]);
   // Zdjęcia 65–69 (K9): kopalnia Sowiej Farmy.
@@ -226,6 +226,7 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
   assert.deepEqual(goalsOf("owl-70"), [["farmaFriends", 1]]);
   assert.deepEqual(goalsOf("owl-71"), [["farmaGifts", 30]]);
   assert.ok(goalsOf("owl-26").some(([source]) => source === "farmaVisits"));
+  assert.ok(goalsOf("owl-26").some(([source]) => source === "pupilVisits"));
   assert.deepEqual(goalsOf("owl-44"), [["goatsCaught", 40]]);
   assert.deepEqual(goalsOf("owl-48"), [["whaleRides", 15]]);
   assert.deepEqual(goalsOf("owl-49"), [["sowa3Finishes", 3]]);
@@ -267,7 +268,7 @@ test("cele galerii są danymi: warunek odblokowania i postęp do paska", async (
   assert.equal(both.share, (2 / 8 + 5 / 8) / 2);
   assert.equal(gallery.progressOf("owl-08", { level: 1, achievements: { a: 1, b: 1, c: 1 } }).done, true);
   assert.equal(gallery.progressOf("owl-27", { level: 1, metrics: { nearMisses: 20, whaleRides: 2 } }).done, false);
-  assert.equal(gallery.progressOf("owl-26", { level: 1, feathers: 0, metrics: {} }).goals.length, 7);
+  assert.equal(gallery.progressOf("owl-26", { level: 1, feathers: 0, metrics: {} }).goals.length, 8);
   assert.equal(gallery.progressOf("nie-ma", academy), null);
 });
 
@@ -325,7 +326,7 @@ test("każdy cel zdjęcia powstaje ze zdarzeń gier (Sowia Akademia, E9d) albo t
         gains: { harvested: 1, sold: 1, shooed: 1, orders: 1 },
       },
     ],
-    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"].map((gameId) => [
+    ...["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "pupil"].map((gameId) => [
       EVENTS.VISIT,
       { gameId },
     ]),

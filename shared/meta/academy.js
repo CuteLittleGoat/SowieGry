@@ -292,9 +292,9 @@ export const ACHIEVEMENTS = Object.freeze([
     id: "pierwsze-kroki",
     icon: ACHIEVEMENT_ICONS["pierwsze-kroki"],
     label: "Pierwsze kroki",
-    // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma — zdobyte osiągnięcie zostaje
-    // (academy.achievements), nikt go nie traci.
-    text: "Zagraj w każdą z siedmiu gier.",
+    // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma, od 2026-12-29 Sowi Pupil — zdobyte
+    // osiągnięcie zostaje (academy.achievements), nikt go nie traci.
+    text: "Zagraj w każdą z ośmiu gier.",
     goals: [
       ["runnerVisits", 1],
       ["jumperVisits", 1],
@@ -303,6 +303,7 @@ export const ACHIEVEMENTS = Object.freeze([
       ["szklarniaVisits", 1],
       ["trojkiVisits", 1],
       ["farmaVisits", 1],
+      ["pupilVisits", 1],
     ],
     xp: 100,
     feathers: 10,

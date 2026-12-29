@@ -303,7 +303,7 @@ export const ACHIEVEMENT_ICONS = Object.freeze({
     ${star(26.2, 5, 3.2)}`),
   // --- Etap 6.12 (2026-12-21): rysunki zamiast emoji dla 22 dawnych osiągnięć (wcześniej 🗺️ 🍃 🐐 💨 🐋 🏃 🛣️ 🪶
   // 🌿 🏡 🧬 🎮 ⭐ 🥚 🌱 🐦 🏘️ ⛏️ 🌙 🐐 🐚 🎓). ---
-  // Pierwsze kroki (każda z siedmiu gier): składana mapa z trzech części (środkowa miętowa), na niej drzewko,
+  // Pierwsze kroki (każda z ośmiu gier): składana mapa z trzech części (środkowa miętowa), na niej drzewko,
   // różowa przerywana ścieżka od fioletowej kropki startu do złotej gwiazdki.
   "pierwsze-kroki": svg(`
     <path d="M3 8 L11 5 L21 8 L29 5 V24 L21 27 L11 24 L3 27 Z" fill="#fff6e3" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>

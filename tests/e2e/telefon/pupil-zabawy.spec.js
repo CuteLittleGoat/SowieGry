@@ -18,7 +18,7 @@ const GAMES = {
   ],
   humbak: [
     ["banki", 0, 30],
-    ["pilka", 1, 2],
+    ["pilka", 1, 12],
     ["piesn", 2, 50],
   ],
 };
@@ -87,5 +87,67 @@ test("Sowi Pupil: zmęczone zwierzątko też się bawi (za pół), a przerwana z
   await page.evaluate(() => window.SowiPupil.finishGame(12));
   await expect(page.getByRole("dialog")).toContainText("Zmęczone łapki zbierają po połowie");
   expect(await page.evaluate(() => window.SowiPupil.state().guziki)).toBe(5);
+  expect(errors).toEqual([]);
+});
+
+test("Sowi Pupil: klawiatura — głaskanie spacją, wskaźnik w zabawie strzałkami, skałki klawiszami, Escape kończy zabawę", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/SowiPupil/?cloud=memory", { waitUntil: "load" });
+  await page.waitForFunction(() => window.SowiPupil?.ready?.(), null, { timeout: 20_000 });
+  await load(page, "koza", 1);
+  await page.locator('[aria-label="Beza — pogłaszcz"]').focus();
+  for (let index = 0; index < 4; index += 1) await page.keyboard.press("Space");
+  await expect
+    .poll(() => page.evaluate(() => window.SowiPupil.pet().liczniki.glaskanie), { message: "głaśnięcia" })
+    .toBeGreaterThan(0);
+
+  // Szuflada zamyka się klawiszem Escape.
+  await page.locator("[data-nakarm]").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-szuflada-tu]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-szuflada-tu]")).toBeHidden();
+
+  await page.locator("[data-pobaw]").focus();
+  await page.keyboard.press("Enter");
+  await page.locator('[data-zabawa="skalki"]').focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.SowiPupil.mode())).toBe("zabawa");
+  const before = await page.evaluate(() => window.SowiPupil.game());
+  await page.keyboard.press(before.nastepna ? "ArrowRight" : "ArrowLeft");
+  await page.evaluate(() => window.SowiPupil.step(0.8));
+  await expect.poll(() => page.evaluate(() => window.SowiPupil.game().poziom)).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => page.evaluate(() => window.SowiPupil.mode())).toBe("dom");
+  expect(errors).toEqual([]);
+});
+
+test("Sowi Pupil: palec trzymany do końca zabawy nie blokuje następnej", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/SowiPupil/?cloud=memory", { waitUntil: "load" });
+  await page.waitForFunction(() => window.SowiPupil?.ready?.(), null, { timeout: 20_000 });
+  await load(page, "sowa", 2);
+  await page.evaluate(() => window.SowiPupil.freeze(true));
+  // Drugi palec stuka „Dość”, gdy pierwszy nadal unosi Sówkę; każdy nowy dotyk ma nowy numer.
+  const flight = (pointerId, end) =>
+    page.evaluate(
+      ([id, stop]) => {
+        document.querySelector("[data-pobaw]").click();
+        document.querySelector('[data-zabawa="lot"]').click();
+        const before = window.SowiPupil.game().y;
+        document
+          .querySelector(".pupil-gra-pole")
+          .dispatchEvent(new PointerEvent("pointerdown", { pointerId: id, clientX: 150, clientY: 300, bubbles: true }));
+        window.SowiPupil.step(0.6);
+        const after = window.SowiPupil.game().y;
+        if (stop) document.querySelector("[data-dosc]").click();
+        return before - after;
+      },
+      [pointerId, end],
+    );
+  expect(await flight(5, true)).toBeGreaterThan(20);
+  expect(await flight(6, false)).toBeGreaterThan(20);
   expect(errors).toEqual([]);
 });

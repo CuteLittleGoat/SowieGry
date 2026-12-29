@@ -274,9 +274,9 @@
       alt: "Rudy syczek wyglądający z dziupli w starym pniu.",
       photographer: "Anne-Marie Gionet-Lavoie",
       sourceUrl: "https://www.pexels.com/photo/19898940/",
-      // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma — odblokowane zdjęcie zostaje
-      // odblokowane (profil.gallery.unlocked).
-      requirement: "Odwiedź każdą z siedmiu gier przynajmniej raz.",
+      // Od M5 (2026-11-23) także Sowie Trójki, od F9 (2026-12-01) Sowia Farma, od 2026-12-29 Sowi Pupil — odblokowane
+      // zdjęcie zostaje odblokowane (profil.gallery.unlocked).
+      requirement: "Odwiedź każdą z ośmiu gier przynajmniej raz.",
       goals: [
         ["runnerVisits", 1],
         ["jumperVisits", 1],
@@ -285,6 +285,7 @@
         ["szklarniaVisits", 1],
         ["trojkiVisits", 1],
         ["farmaVisits", 1],
+        ["pupilVisits", 1],
       ],
     },
     {

@@ -249,7 +249,16 @@ test("osiągnięcia: postęp z metryk, nagroda raz, a XP z nagrody może od razu
   academy.record("trojki", "trojkiVisits", 1, "add");
   assert.equal(academy.state().achievements["pierwsze-kroki"], undefined, "od F9 także Sowia Farma");
   academy.record("farma", "farmaVisits", 1, "add");
+  assert.equal(academy.state().achievements["pierwsze-kroki"], undefined, "od 2026-12-29 także Sowi Pupil");
+  academy.record("pupil", "pupilVisits", 1, "add");
   assert.equal(academy.state().achievements["pierwsze-kroki"], MONDAY);
+  // Zdobyte przed dodaniem nowej gry zostaje, choć brakuje w niej wizyty.
+  const earlier = createAcademyState({
+    state: { achievements: { "pierwsze-kroki": 5 }, metrics: { farmaVisits: 1 } },
+    now: () => MONDAY,
+  });
+  earlier.record("runner", "runnerVisits", 1, "add");
+  assert.equal(earlier.state().achievements["pierwsze-kroki"], 5);
 
   // Poziom 10 od 2160 XP: 2100 XP + 80 XP za „Zbieraczkę” → „Prymuska” w tym samym przeliczeniu.
   const near = createAcademyState({ state: { xp: 2100, metrics: {} }, now: () => MONDAY });

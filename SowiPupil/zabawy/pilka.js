@@ -42,14 +42,16 @@ export function createFountain(pole) {
   let falls = 0;
   let phase = 0;
   let wet = 0;
-  let target = { x: 262, y: 150 };
+  // Tu piłka unosi się na fontannie; gwiazdki są zawsze w zasięgu, także małego Humbaczka.
+  const hover = top - 103;
+  let target = { x: 256, y: hover - 20 };
   pole.wynik("0");
   pole.zwierzak.play("zabawa");
 
   function newStar() {
     // Zawsze po drugiej stronie, w zasięgu fontanny.
     const side = target.x > 200 ? -1 : 1;
-    target = { x: 200 + side * (40 + losuj() * 110), y: 96 + losuj() * 90 };
+    target = { x: 200 + side * (30 + losuj() * 90), y: hover - 50 + losuj() * 65 };
   }
 
   // Trzy strumyki fontanny; wysokość lekko faluje.
@@ -102,7 +104,7 @@ export function createFountain(pole) {
         vy = -720;
         vx = (whale - x) * 1.15;
       }
-      if (near(x, y, target.x, target.y, BALL + 22)) {
+      if (near(x, y, target.x, target.y, BALL + 26)) {
         score += 1;
         pole.wynik(String(score));
         pole.dzwiek("gwiazdka", { pitch: 0.9 + (score % 7) * 0.07 });

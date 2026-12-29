@@ -83,6 +83,9 @@ export function createPlayroom(dom) {
 
   // ---------- Gra ----------
 
+  // Palec prowadzący zabawę (`pointerId`); null — ekranu nikt nie dotyka.
+  let pointer = null;
+
   function start(id) {
     const pet = dom.pet();
     info = dom.species().zabawy.find((item) => item.id === id);
@@ -93,6 +96,8 @@ export function createPlayroom(dom) {
     ended = null;
     cursor = null;
     held.clear();
+    // Palec trzymany do końca poprzedniej zabawy podnosi się już poza polem — nie może zablokować następnej.
+    pointer = null;
     dom.scene.setPlaying(true);
     dom.scene.stage.parentElement.style.setProperty("--gra-tlo", GAMES[id].tlo);
     for (const name of ["gra-tyl", "gra-przod"]) dom.scene.layer(name).innerHTML = layerSvg;
@@ -212,7 +217,6 @@ export function createPlayroom(dom) {
 
   // ---------- Palec i klawiatura ----------
 
-  let pointer = null;
   const at = (event) => dom.scene.toRoom(event.clientX, event.clientY);
   const send = (type, x, y) => game && !ended && game.pointer?.(type, x, y);
   field.addEventListener("pointerdown", (event) => {
