@@ -284,7 +284,8 @@ Cały postęp — profil, kosmetyki, misje, Sowia Akademia, Galeria Sów, rekord
 - przejście do innej aplikacji albo zablokowanie telefonu od razu zapisuje postęp,
 - **szybkie wyjście niczego nie gubi** (od 29 grudnia 2026): gdy zmienisz strój albo coś zdobędziesz i od razu
   przejdziesz do innej gry lub zamkniesz stronę, zmiana czeka w telefonie. Następna strona SowieGry pokazuje ją od razu
-  i sama wysyła do chmury — wystarczy znów otworzyć grę na tym samym telefonie,
+  i sama wysyła do chmury — wystarczy znów otworzyć grę na tym samym telefonie. Wynik biegu też zostaje na liście 10
+  najlepszych, nawet gdy wyjdziesz z gry w tej samej sekundzie,
 - SowieGry niczego nie usuwa z pamięci przeglądarki — ani danych innych stron, ani swoich dawnych zapisów sprzed
   chmury (od 2 listopada 2026; telefon trzyma tylko dwa własne wpisy: czy wpisano hasło i zmiany, które
   czekają na wysłanie).

@@ -15,6 +15,7 @@ const {
   OUTBOX_KEY,
   OUTBOX_FRESH_MS,
   OUTBOX_WAIT_MS,
+  CONFIRM_WAIT_MS,
   RESTORE_WAIT_MS,
   WRITE_FIELD,
   rebaseWrite,
@@ -79,9 +80,10 @@ function makePhone(memory, { clock = fakeClock(), deviceId = DEVICE } = {}) {
 
   // Nowa strona. `gate: false` — migawka meta z serwera nie przychodzi (brama czeka do RESTORE_WAIT_MS); `net: false`
   // — bez sieci; `commit` — co się dzieje z zapisem: "ok", "lost" (strona zginęła przed zapisem), "silent" (zapis
-  // doszedł, ale strona się o tym nie dowiedziała) albo błąd do zgłoszenia.
-  async function open({ gate = true, net = true, commit = "ok", gameId = null, cache = null } = {}) {
-    const page = { gate, net, commit, reloads: 0, errors: [], commits: [] };
+  // doszedł, ale strona się o tym nie dowiedziała), "unconfirmed" (jak "silent", ale zapis jest bezpieczny w pamięci
+  // telefonu) albo błąd do zgłoszenia. `cache` — osobna pamięć SDK, `answers: false` — serwer nie odpowiada.
+  async function open({ gate = true, net = true, commit = "ok", gameId = null, cache = null, answers = true } = {}) {
+    const page = { gate, net, commit, answers, reloads: 0, errors: [], commits: [], reads: [] };
     const listeners = [];
     const stops = [];
     const backend = {
@@ -89,7 +91,9 @@ function makePhone(memory, { clock = fakeClock(), deviceId = DEVICE } = {}) {
       serverSnapshots: true,
       raw: { projectId: "demo-test" },
       async getDoc(path, source) {
+        page.reads.push(`${source}:${path}`);
         if (source === "server" && !page.net) throw new Error("unavailable");
+        if (source === "server" && !page.answers) return new Promise(() => {});
         if (source === "cache" && cache) return cache.getDoc(path);
         const data = await memory.getDoc(path);
         return source === "server" ? shuffled(data) : data;
@@ -99,9 +103,10 @@ function makePhone(memory, { clock = fakeClock(), deviceId = DEVICE } = {}) {
         if (typeof page.commit === "object") throw page.commit;
         page.commits.push(ops);
         await memory.commit(ops);
-        return page.commit === "silent" ? new Promise(() => {}) : undefined;
+        return ["silent", "unconfirmed"].includes(page.commit) ? new Promise(() => {}) : undefined;
       },
-      saved: () => (page.commit === "ok" ? tick().then(() => true) : new Promise(() => {})),
+      saved: () => (["ok", "unconfirmed"].includes(page.commit) ? tick().then(() => true) : new Promise(() => {})),
+      settled: async () => {},
       query: (...args) => memory.query(...args),
       transact: (...args) => memory.transact(...args),
       subscribe(path, listener) {
@@ -288,6 +293,72 @@ test("strona zginęła w trakcie zapisu: numer paczki w profilu mówi, czy dosz�
     assert.deepEqual(phone.outbox(), [], commit);
     assert.match(saved[WRITE_FIELD][DEVICE], /^z-/);
   }
+});
+
+// Rozgrywka doszła do bazy, ale strona wyszła przed potwierdzeniem. SDK wysyła ją drugi raz, reguły odmawiają (wpis
+// historii wolno tylko utworzyć) i SDK cofa paczkę w pamięci telefonu: `cache` ma stan sprzed rozgrywki.
+async function unconfirmedRun() {
+  const game = PATHS.game("runner");
+  const old = { score: 50, at: 1, difficulty: "arcade" };
+  const memory = await seeded();
+  await memory.commit([{ type: "set", path: game, data: { top10: { arcade: [old] }, historyCount: 1 } }]);
+  const cache = new MemoryBackend();
+  for (const path of [PATHS.meta, PATHS.profile, game]) {
+    await cache.commit([{ type: "set", path, data: await memory.getDoc(path) }]);
+  }
+  const phone = makePhone(memory);
+  const page = await phone.open({ gameId: "runner", commit: "unconfirmed" });
+  page.cloud.submitRun("runner", { score: 100 });
+  await settle();
+  page.leave();
+  assert.deepEqual(phone.outbox(), [], "paczka jest już bezpieczna w pamięci SDK");
+  assert.deepEqual(Object.keys(phone.device().bezPotwierdzenia).sort(), [PATHS.profile, game].sort());
+  const scores = async () => (await memory.getDoc(game)).top10.arcade.map((row) => row.score);
+  return { memory, cache, phone, game, scores };
+}
+
+test("rozgrywka bez potwierdzenia: następna strona czyta z serwera, a z cofniętej pamięci nie ginie wynik z top 10", async () => {
+  const { memory, cache, phone, game, scores } = await unconfirmedRun();
+  // Dziupla: profil od razu dobry; dokument gry poczeka na grę.
+  const menu = await phone.open({ cache });
+  assert.equal(menu.cloud.profile().records.runner.runs, 1);
+  assert.deepEqual(Object.keys(phone.device().bezPotwierdzenia), [game]);
+  menu.leave();
+  const page = await phone.open({ cache, gameId: "runner" });
+  assert.deepEqual(
+    (await page.cloud.topRuns("runner")).map((row) => row.score),
+    [100, 50],
+  );
+  assert.deepEqual(phone.device().bezPotwierdzenia, {});
+  page.cloud.submitRun("runner", { score: 300 });
+  await settle();
+  assert.deepEqual(await scores(), [300, 100, 50]);
+  assert.equal((await profileOf(memory)).records.runner.runs, 2);
+  assert.deepEqual(phone.device().bezPotwierdzenia, {}, "potwierdzona rozgrywka od razu znika z listy");
+  // Zwykły start (wszystko potwierdzone): jak dawniej najpierw pamięć telefonu, bez czekania na serwer.
+  const next = await phone.open({ gameId: "runner", answers: false });
+  assert.equal(next.reads.includes(`server:${game}`), false);
+});
+
+test("rozgrywka bez potwierdzenia: bez sieci albo odpowiedzi strona i tak startuje, a następna pyta jeszcze raz", async () => {
+  const { cache, phone, game } = await unconfirmedRun();
+  const offline = await phone.open({ cache, net: false, gameId: "runner" });
+  assert.equal(offline.cloud.isReady(), true);
+  offline.leave();
+  // Serwer milczy: jedno czekanie (profil), dokument gry już bez czekania.
+  let slow = null;
+  const opening = phone.open({ cache, answers: false, gameId: "runner" }).then((page) => (slow = page));
+  await settle();
+  assert.equal(slow, null, "strona czeka na serwer");
+  await phone.clock.advance(CONFIRM_WAIT_MS);
+  await opening;
+  assert.equal(slow.cloud.isReady(), true);
+  assert.equal(slow.reads.includes(`server:${game}`), false);
+  slow.leave();
+  assert.deepEqual(Object.keys(phone.device().bezPotwierdzenia).sort(), [PATHS.profile, game].sort());
+  const page = await phone.open({ cache, gameId: "runner" });
+  assert.equal(page.cloud.profile().records.runner.runs, 1);
+  assert.deepEqual(phone.device().bezPotwierdzenia, {});
 });
 
 test("w międzyczasie grał inny telefon: nowszy postęp się nie cofa, a piórka, rekordy i top 10 się sumują", async () => {

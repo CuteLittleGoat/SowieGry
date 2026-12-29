@@ -78,6 +78,8 @@
   const OUTBOX_KEY = "sowiegry:niewyslane";
   const OUTBOX_WAIT_MS = 8000;
   const OUTBOX_FRESH_MS = 10 * 60_000;
+  // Najdłużej tyle start strony czeka na serwer, gdy poprzednia strona wyszła przed potwierdzeniem rozgrywki.
+  const CONFIRM_WAIT_MS = 3000;
   const WRITE_FIELD = "zapisy";
   // Błędy, po których ten sam zapis nigdy nie przejdzie (np. reguły Firestore) — takiej paczki nie ponawiamy.
   const REFUSED = Object.freeze([
@@ -1043,6 +1045,8 @@
           () => true,
           () => false,
         ),
+      // Kończy się, gdy serwer rozliczył (przyjął albo odrzucił) wszystkie zapisy czekające w kolejce SDK.
+      settled: () => fs.waitForPendingWrites(db),
       // Jak w MemoryBackend: sortowanie po polu i limit.
       async query(collection, { orderBy = "at", direction = "desc", limit = 10 } = {}) {
         const snapshot = await fs.getDocs(
@@ -1154,6 +1158,8 @@
     const finished = new Set();
     const stored = new Set();
     let delivery = null;
+    // Serwer nie odpowiedział w CONFIRM_WAIT_MS — ta strona już więcej nie czeka (readDoc).
+    let serverSlow = false;
 
     const unlocked = new Promise((resolve) => {
       unlockResolve = resolve;
@@ -1278,6 +1284,33 @@
       return games.get(gameId);
     }
 
+    // Obietnica z limitem czasu (bez odpowiedzi — błąd).
+    function withLimit(task, limitMs) {
+      let timeout = null;
+      const wait = new Promise((_resolve, reject) => {
+        timeout = timers.setTimeout(() => reject(new Error("brak odpowiedzi serwera")), limitMs);
+      });
+      return Promise.race([task, wait]).finally(() => timers.clearTimeout(timeout));
+    }
+
+    // Niepotwierdzona rozgrywka (2026-12-29). Paczka z wpisem historii (`add`) ma w regułach tylko `create`: gdy doszła,
+    // ale strona wyszła przed potwierdzeniem, SDK wysyła ją z następnej strony drugi raz i serwer odmawia. Nic nie
+    // liczy się podwójnie, ale SDK cofa wtedy całą paczkę w pamięci telefonu — profil i dokument gry są tam starsze niż
+    // w bazie (z takiego top 10 znikał wynik). Dlatego urządzenie pamięta ścieżki dokumentów z takiej paczki
+    // (`bezPotwierdzenia`: ścieżka → numer paczki), dopóki serwer jej nie potwierdzi.
+    function markUnconfirmed(entry) {
+      if (!entry.ops.some((op) => op.type === "add")) return;
+      const paths = entry.ops.filter((op) => op.type === "set").map((op) => [op.path, entry.id]);
+      writeDevice({ bezPotwierdzenia: { ...device.bezPotwierdzenia, ...Object.fromEntries(paths) } });
+    }
+
+    // Skreśla potwierdzone dokumenty: paczki `id` albo ścieżki `path`.
+    function clearUnconfirmed({ id = null, path = null }) {
+      const list = Object.entries(device.bezPotwierdzenia || {});
+      const left = list.filter(([key, value]) => key !== path && value !== id);
+      if (left.length !== list.length) writeDevice({ bezPotwierdzenia: Object.fromEntries(left) });
+    }
+
     // Odczyt dokumentu → { data, known, fromCache }; known=false, gdy nie wiadomo, czy dokument istnieje (brak sieci i
     // pamięci).
     async function readDoc(path) {
@@ -1290,6 +1323,18 @@
           return { data, known: true, fromCache: false };
         } catch (_error) {
           return { data: null, known: false, fromCache: false };
+        }
+      }
+      // Niepotwierdzona rozgrywka: czekamy, aż SDK rozliczy z serwerem swoją kolejkę, i czytamy dokument z serwera. Bez
+      // sieci albo bez odpowiedzi — jak zwykle z pamięci (następna strona spróbuje jeszcze raz).
+      if (device.bezPotwierdzenia?.[path] && outboxWorks() && isOnline() && !serverSlow) {
+        try {
+          const settled = backend.settled().then(() => backend.getDoc(path, "server"));
+          const data = await withLimit(settled, CONFIRM_WAIT_MS);
+          clearUnconfirmed({ path });
+          if (data) return { data, known: true, fromCache: false };
+        } catch (_error) {
+          serverSlow = true;
         }
       }
       // Najpierw cache (natychmiastowy start na telefonie), potem serwer.
@@ -1600,6 +1645,7 @@
       if (tracked) {
         tracked.strona = pageId;
         sending.push(tracked);
+        markUnconfirmed(tracked);
         ops = ops.map((op) =>
           op.path === PATHS.profile
             ? { ...op, data: { ...op.data, [WRITE_FIELD]: { [device.deviceId]: tracked.id } } }
@@ -1625,7 +1671,10 @@
             () => {
               inFlight -= 1;
               settle();
-              if (tracked) finishEntries([tracked]);
+              if (tracked) {
+                finishEntries([tracked]);
+                clearUnconfirmed({ id: tracked.id });
+              }
               refreshStatus();
             },
             (error) => {
@@ -1811,18 +1860,12 @@
       const read = async (source, list) =>
         new Map(await Promise.all(list.map(async (path) => [path, await backend.getDoc(path, source)])));
       if (isOnline()) {
-        let timeout = null;
-        const wait = new Promise((_resolve, reject) => {
-          timeout = timers.setTimeout(() => reject(new Error("brak odpowiedzi serwera")), OUTBOX_WAIT_MS);
-        });
         try {
-          const docs = await Promise.race([read("server", [PATHS.meta, ...paths]), wait]);
+          const docs = await withLimit(read("server", [PATHS.meta, ...paths]), OUTBOX_WAIT_MS);
           const restore = docs.get(PATHS.meta)?.[RESTORE_FIELD]?.id || "";
           return restore && restore !== device.przywrocenie ? null : { docs, server: true };
         } catch (_error) {
           // Bez odpowiedzi serwera — niżej pamięć telefonu.
-        } finally {
-          timers.clearTimeout(timeout);
         }
       }
       try {
@@ -2769,6 +2812,7 @@
     OUTBOX_KEY,
     OUTBOX_WAIT_MS,
     OUTBOX_FRESH_MS,
+    CONFIRM_WAIT_MS,
     WRITE_FIELD,
     valuesBefore,
     rebaseWrite,

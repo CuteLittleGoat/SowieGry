@@ -12,7 +12,8 @@ opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 
 **Event trwa (2026-12-29).** Właściciel przyjął wszystkie propozycje (D1–D6), kazał wdrażać i sam włączył event. Gracz jest
 w trakcie śledztwa (jedno urządzenie naraz), więc każda poprawka musi zostawić zdobyte wskazówki. Wszystkie etapy są
-zrobione. Po nich: poczekalnia zapisów (K15; zmiany sprzed szybkiego wyjścia ze strony nie przepadają —
+zrobione. Po nich: poczekalnia zapisów (K15; zmiany sprzed szybkiego wyjścia ze strony nie przepadają, a wynik
+biegu zostaje w top 10 także wtedy, gdy strona wyjdzie przed potwierdzeniem z serwera —
 `../docs/Documentation.md`, rozdz. „Poczekalnia zapisów”), przechylanie telefonu w Sowie w Chmurach (K16) i starsze
 rośliny z powrotem w losowaniu nasion w Łącz i Hoduj (K17).
 

@@ -1,7 +1,8 @@
 // Zapis przy szybkim wyjściu ze strony (poczekalnia zapisów w shared/sowie-cloud.js, 2026-12-29), prawdziwe SDK
 // i emulator: strój założony w Szafie tuż przed wejściem do gry, kilka szybkich stron pod rząd, wyjście w chwili zapisu
-// (licznik rozgrywek dokładnie raz) i drugi telefon, który w międzyczasie grał dalej. Testy jednostkowe z awariami:
-// tests/unit/poczekalnia-zapisow.test.mjs.
+// (licznik rozgrywek dokładnie raz), wyjście przed potwierdzeniem z serwera i drugi telefon, który w międzyczasie grał
+// dalej. Testy jednostkowe z awariami: tests/unit/poczekalnia-zapisow.test.mjs.
+const http = require("node:http");
 const { test, expect, newDevice, waitForCloud } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
@@ -102,6 +103,94 @@ test("kilka szybkich stron pod rząd i wyjście w chwili zapisu: każda rozgrywk
   const gra = await readDoc(project, "sowiegry/profil/sowiegry_gry/runner");
   expect(gra.historyCount).toBe(4);
   expect(gra.top10.arcade.map((wpis) => wpis.score)).toEqual([400, 300, 200, 100]);
+});
+
+// Pośrednik przed emulatorem: przepuszcza odpowiedzi serwera, a gdy `polyka()` — bajty nie docierają do strony.
+async function posrednik(polyka) {
+  const serwer = http.createServer((zapytanie, odpowiedz) => {
+    const dalej = http.request(
+      {
+        host: "127.0.0.1",
+        port: 8080,
+        path: zapytanie.url,
+        method: zapytanie.method,
+        headers: { ...zapytanie.headers, host: "127.0.0.1:8080" },
+      },
+      (wynik) => {
+        odpowiedz.writeHead(wynik.statusCode, wynik.headers);
+        odpowiedz.flushHeaders();
+        wynik.on("data", (bajty) => polyka() || odpowiedz.write(bajty));
+        wynik.on("end", () => odpowiedz.end());
+        wynik.on("error", () => odpowiedz.destroy());
+      },
+    );
+    dalej.on("error", () => odpowiedz.destroy());
+    odpowiedz.on("close", () => dalej.destroy());
+    zapytanie.pipe(dalej);
+  });
+  await new Promise((gotowe) => serwer.listen(0, "127.0.0.1", gotowe));
+  return serwer;
+}
+
+test("wyjście przed potwierdzeniem z serwera: rozgrywka liczy się raz, a wynik nie ginie z top 10 (emulator)", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const project = uniqueProject(testInfo);
+  await seedDoc(project, "sowiegry/meta", { schemaVersion: 1 });
+  await seedDoc(project, "sowiegry/profil", { schemaVersion: 1, name: "Sowa" });
+  await seedDoc(project, "sowiegry/profil/sowiegry_gry/runner", {
+    top10: { arcade: [{ score: 50, at: 1, difficulty: "arcade" }] },
+    historyCount: 1,
+  });
+  // Kanał potwierdzeń idzie przez pośrednika; `gluchy` — od wysłania rozgrywki potwierdzenia nie wracają.
+  let gluchy = false;
+  let wyslane = 0;
+  const serwer = await posrednik(() => gluchy);
+  await page.route(/Firestore\/Write\/channel/, async (route) => {
+    const zapytanie = route.request();
+    if (zapytanie.method() === "GET") {
+      await route.continue({ url: zapytanie.url().replace(":8080/", `:${serwer.address().port}/`) });
+      return;
+    }
+    if ((zapytanie.postData() || "").includes("records.runner.runs")) {
+      wyslane += 1;
+      gluchy = wyslane === 1;
+    }
+    await route.continue();
+  });
+  const wyniki = () =>
+    page.evaluate(async () => (await SowieCloud.topRuns("runner")).map((rozgrywka) => rozgrywka.score));
+
+  // Dokument gry trafia do pamięci telefonu, potem rozgrywka: baza ją ma, a telefon o tym nie wie.
+  await idz(page, "/SowiaUcieczka/", project);
+  expect(await wyniki()).toEqual([50]);
+  await page.evaluate(() => {
+    SowieCloud.submitRun("runner", { score: 100 });
+  });
+  const liczba = async () => (await profil(project)).records?.runner?.runs;
+  await expect.poll(liczba, { timeout: 20_000 }).toBe(1);
+  expect(gluchy).toBe(true);
+
+  // Dziupla: telefon wysyła rozgrywkę drugi raz, a serwer odmawia. Potem znów gra i następna rozgrywka.
+  gluchy = false;
+  await idz(page, "/", project);
+  await expect.poll(() => wyslane, { timeout: 15_000 }).toBe(2);
+  expect(await page.evaluate(() => SowieCloud.profile().records.runner.runs)).toBe(1);
+  await page.evaluate(() => SowieCloud.flush());
+  await idz(page, "/SowiaUcieczka/", project);
+  expect(await wyniki()).toEqual([100, 50]);
+  await page.evaluate(() => {
+    SowieCloud.submitRun("runner", { score: 300 });
+    return SowieCloud.flush();
+  });
+  expect(await liczba()).toBe(2);
+  const gra = await readDoc(project, "sowiegry/profil/sowiegry_gry/runner");
+  expect(gra.top10.arcade.map((wpis) => wpis.score)).toEqual([300, 100, 50]);
+  expect(gra.historyCount).toBe(3);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  serwer.closeAllConnections();
+  serwer.close();
 });
 
 test("tło i zamknięta karta: zmiana z telefonu dochodzi przy następnym otwarciu, a postęp z drugiego telefonu się nie cofa (emulator)", async ({
