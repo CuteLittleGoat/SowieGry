@@ -1,0 +1,575 @@
+/* Sowie Fiolki — strona gry (Analiza 16, rozdz. 5.7 i 5.8). Ekran „Pracownia”: Sówka na półce, „Graj dalej”, pięć
+   poziomów i „Własna mieszanka”. Ekran planszy: u góry powrót, nazwa i pauza, na środku stojak na całe wolne miejsce
+   (stojak.css), pod nim Sówka z dymkiem, na dole Cofnij, Podpowiedź i Od początku. W poziomie przyciski są z boku. */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* Klasy z `display` nie mogą przebić atrybutu `hidden`. */
+.fiolki [hidden] {
+  display: none !important;
+}
+
+body {
+  background: linear-gradient(180deg, #e9dcff 0%, #ffeede 62%, var(--niebo-dol) 100%) fixed;
+  font-family: var(--czcionka-sowia);
+  color: var(--kontur);
+}
+
+.fiolki {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  height: 100dvh;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+
+.fiolki-gora {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiolki-tytul {
+  margin: 0;
+  font-size: clamp(16px, 5vw, 20px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.fiolki-jak {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 22px;
+  font-weight: var(--czcionka-pogrubiona);
+}
+
+.fiolki-pauza {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--kontur);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 10px rgba(59, 47, 74, 0.18);
+  cursor: pointer;
+}
+
+.fiolki-pauza svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fiolki-pauza:focus-visible,
+.fiolki-poziom:focus-visible,
+.fiolki-krok:focus-visible,
+.fiolki-sowa-przycisk:focus-visible {
+  outline: 3px solid var(--niebieski);
+  outline-offset: 3px;
+}
+
+/* ---------- Pracownia ---------- */
+
+.fiolki-pracownia {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 2px 12px;
+}
+
+.fiolki-pracownia > * {
+  max-width: 620px;
+  margin: 0 auto 12px;
+}
+
+/* Półka: Sówka, dymek i kolorowe buteleczki. */
+.fiolki-polka {
+  position: relative;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: end;
+  gap: 4px;
+  padding: 0 10px 12px;
+}
+
+.fiolki-polka::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 13px;
+  border: 3px solid var(--kontur);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #d8b48a, #b98d5f);
+  box-sizing: border-box;
+}
+
+.fiolki-sowa-przycisk {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fiolki-sowa {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fiolki-powitanie {
+  position: relative;
+  align-self: center;
+  margin: 8px 0 14px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(59, 47, 74, 0.14);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.fiolki-powitanie::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  bottom: 16px;
+  width: 16px;
+  height: 16px;
+  background: #ffffff;
+  transform: rotate(45deg);
+}
+
+.fiolki-dalej {
+  display: block;
+  width: 100%;
+}
+
+.fiolki-dalej small {
+  display: block;
+  font-weight: var(--czcionka-tekst);
+  font-size: 14px;
+}
+
+.fiolki-poziomy {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.fiolki-poziom {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 72px;
+  padding: 7px 14px 7px 8px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--kontur);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(59, 47, 74, 0.12);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fiolki-poziom:active {
+  transform: translateY(2px);
+}
+
+.fiolki-poziom svg {
+  display: block;
+  width: 58px;
+  height: 58px;
+}
+
+.fiolki-poziom strong {
+  display: block;
+  font-size: 18px;
+}
+
+.fiolki-poziom small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.fiolki-licznik {
+  display: grid;
+  justify-items: center;
+  font-size: 12px;
+  line-height: 1.1;
+}
+
+.fiolki-licznik b {
+  font-size: 20px;
+}
+
+/* „Własna mieszanka”: trzy liczniki z „−” i „+”, podgląd stojaka i podpis trudności. */
+.fiolki-wlasna {
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 236, 246, 0.94));
+  box-shadow: 0 4px 12px rgba(59, 47, 74, 0.12);
+}
+
+.fiolki-wlasna h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.fiolki-opcja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 44px 48px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.fiolki-opcja output {
+  font-size: 22px;
+  font-weight: var(--czcionka-pogrubiona);
+  text-align: center;
+}
+
+.fiolki-krok {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--kontur);
+  background: var(--niebo-gora);
+  box-shadow: 0 3px 0 rgba(59, 47, 74, 0.2);
+  font: inherit;
+  font-size: 26px;
+  font-weight: var(--czcionka-pogrubiona);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fiolki-krok:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fiolki-podglad {
+  --fiolka: 20px;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  min-height: 60px;
+  margin: 8px 0 4px;
+}
+
+.fiolki-podglad .fiolki-svg {
+  width: 20px;
+  height: auto;
+}
+
+.fiolki-podpis,
+.fiolki-poprawka {
+  margin: 0 0 6px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.fiolki-poprawka {
+  font-weight: var(--czcionka-pogrubiona);
+  color: #a04a00;
+}
+
+.fiolki-mieszaj {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- Plansza ---------- */
+
+.fiolki-gra {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  min-height: 0;
+}
+
+.fiolki-stol {
+  min-height: 0;
+}
+
+.fiolki-mowa {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.fiolki-mowa .fiolki-sowa-przycisk {
+  width: 58px;
+  height: 58px;
+}
+
+.fiolki-dymek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 10px rgba(59, 47, 74, 0.12);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.fiolki-dymek p {
+  margin: 0;
+}
+
+.fiolki-dymek .sowie-ui-button {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+
+.fiolki-przyciski {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.fiolki-przyciski button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 56px;
+  padding: 4px 2px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.fiolki-przyciski svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fiolki-przyciski button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Najniższe telefony: mniejsza Sówka i przyciski, żeby stojak miał miejsce. */
+@media (max-height: 640px) and (orientation: portrait) {
+  .fiolki-gra {
+    gap: 5px;
+  }
+
+  .fiolki-mowa {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .fiolki-mowa .fiolki-sowa-przycisk {
+    width: 44px;
+    height: 44px;
+  }
+
+  .fiolki-przyciski button {
+    min-height: 48px;
+  }
+}
+
+/* Telefon poziomo: stojak z lewej na całą wysokość, Sówka i przyciski w kolumnie z prawej. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .fiolki-gra {
+    grid-template-columns: minmax(0, 1fr) 176px;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .fiolki-stol {
+    grid-row: 1 / span 2;
+  }
+
+  .fiolki-mowa {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    justify-items: center;
+    gap: 4px;
+  }
+
+  .fiolki-dymek {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 14px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .fiolki-przyciski {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fiolki-przyciski button:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .fiolki-przyciski button {
+    min-height: 46px;
+  }
+}
+
+/* Komputer i tablet: większa Sówka obok planszy. */
+@media (min-width: 760px) and (min-height: 561px) {
+  .fiolki-mowa {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .fiolki-mowa .fiolki-sowa-przycisk {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+/* ---------- Wygrana ---------- */
+
+.fiolki-wygrana {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.fiolki-wygrana p {
+  margin: 0;
+  font-size: 17px;
+}
+
+.fiolki-wygrana-sowa {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+
+/* Po łyku eliksiru Sówka przez chwilę mieni się kolorami. */
+.fiolki-wygrana-sowa.is-mieni .fiolki-sowa {
+  animation: fiolkiMieni 2.6s ease-in-out 0.5s both;
+}
+
+@keyframes fiolkiMieni {
+  0%,
+  100% {
+    filter: none;
+  }
+  15% {
+    filter: sepia(0.5) saturate(3) hue-rotate(60deg);
+  }
+  45% {
+    filter: sepia(0.5) saturate(3) hue-rotate(190deg);
+  }
+  80% {
+    filter: sepia(0.5) saturate(3) hue-rotate(330deg);
+  }
+}
+
+.fiolki-babelek {
+  position: absolute;
+  bottom: 30%;
+  left: var(--x);
+  width: var(--r);
+  height: var(--r);
+  border: 2px solid var(--kontur);
+  border-radius: 50%;
+  background: var(--kolor);
+  opacity: 0;
+  animation: fiolkiBabelek 1.8s ease-out var(--po) 2;
+}
+
+@keyframes fiolkiBabelek {
+  0% {
+    transform: translateY(20px) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-105px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Zamknięta pracownia ---------- */
+
+.fiolki-zamkniete {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.fiolki-zamkniete svg {
+  width: min(56vw, 220px);
+  height: auto;
+}
+
+.fiolki-zamkniete h2,
+.fiolki-zamkniete p {
+  max-width: 420px;
+  margin: 0;
+}
+
+.fiolki-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fiolki-wygrana-sowa.is-mieni .fiolki-sowa,
+  .fiolki-babelek {
+    animation: none;
+  }
+}
+
+.sowie-reduced-effects .fiolki-wygrana-sowa.is-mieni .fiolki-sowa,
+.sowie-reduced-effects .fiolki-babelek {
+  animation: none;
+}

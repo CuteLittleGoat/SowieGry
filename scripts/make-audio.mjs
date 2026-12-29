@@ -1363,6 +1363,38 @@ const EFFECTS = {
       return out;
     },
   },
+  przelanie: {
+    label: "Przelanie płynu (Sowie Fiolki)",
+    volume: 0.5,
+    maxVoices: 2,
+    render() {
+      // Cichy szum strumyka i sześć bąbelków, każdy następny wyżej — jak napełniana fiolka.
+      const out = buffer(0.55);
+      add(out, noiseBurst(0.26, { a: 0.03, d: 0.2, s: 0.35, r: 0.05, gain: 0.12, lowpass: 1500 }));
+      for (let index = 0; index < 6; index += 1) {
+        const base = 380 + index * 95 + random() * 40;
+        voice(out, 0.01 + index * 0.048 + random() * 0.008, 0.045, {
+          frequency: glide(base, base * 1.55, 0.045),
+          env: { a: 0.004, d: 0.04, s: 0.25, r: 0.025 },
+          gain: 0.34,
+        });
+      }
+      return out;
+    },
+  },
+  korek: {
+    label: "Korek w fiolce (Sowie Fiolki)",
+    volume: 0.55,
+    render() {
+      // Krótkie „pyk” korka i szklany dzwoneczek (E7 i H7).
+      const out = buffer(0.7);
+      voice(out, 0, 0.03, { frequency: glide(900, 260, 0.03), env: { a: 0.001, d: 0.03, s: 0, r: 0.02 }, gain: 0.55 });
+      add(out, noiseBurst(0.02, { a: 0.001, d: 0.015, s: 0, r: 0.01, gain: 0.25, lowpass: 3000 }));
+      voice(out, 0.06, 0.03, { frequency: note("E7"), env: { a: 0.001, d: 0.22, s: 0, r: 0.25 }, gain: 0.24 });
+      voice(out, 0.12, 0.03, { frequency: note("B7"), env: { a: 0.001, d: 0.18, s: 0, r: 0.22 }, gain: 0.13 });
+      return out;
+    },
+  },
   swist: {
     label: "Ostrzeżenie (szkodnik zaraz uderzy)",
     volume: 0.4,

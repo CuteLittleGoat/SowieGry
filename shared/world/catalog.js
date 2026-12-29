@@ -124,4 +124,8 @@ export const SPRITES = Object.freeze({
   "lisc-teczowy": square(["liscie/teczowy.svg"], 0.6),
   zycie: square(["interfejs/serduszko-doniczka.svg"], 0.6),
   "zycie-puste": square(["interfejs/serduszko-puste.svg"], 0.6),
+  // Sowie Fiolki: obrazki instrukcji „Jak grać”.
+  "fiolki-gotowa": square(["fiolki/gotowa.svg"], 1),
+  "fiolki-przelewanie": square(["fiolki/przelewanie.svg"], 1),
+  "fiolki-mieszanka": square(["fiolki/mieszanka.svg"], 1),
 });

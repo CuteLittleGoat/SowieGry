@@ -1,0 +1,187 @@
+/* Sowie Fiolki — stojak z fiolkami (render.js): strona gry i finał eventu Sowa Alchemik w Dziupli. Zmienne `--fiolka`
+   i `--fiolka-h` (szerokość i wysokość rysunku fiolki) ustawia createRack. */
+
+.fiolki-stojak {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Rząd fiolek stoi na desce stojaka. */
+.fiolki-rzad {
+  position: relative;
+  display: flex;
+  align-self: center;
+  align-items: flex-end;
+  max-width: 100%;
+  padding: 0 6px 7px;
+  box-sizing: border-box;
+}
+
+.fiolki-rzad::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  border: 3px solid var(--kontur, #3b2f4a);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #d8b48a, #b98d5f);
+  box-sizing: border-box;
+}
+
+.fiolki-fiolka {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--fiolka) + 8px);
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  color: var(--kontur, #3b2f4a);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fiolki-fiolka:focus-visible {
+  outline: 3px solid var(--niebieski, #4d9de0);
+  outline-offset: 1px;
+}
+
+.fiolki-obraz,
+.fiolki-svg {
+  display: block;
+  width: var(--fiolka);
+  height: var(--fiolka-h);
+}
+
+.fiolki-svg {
+  overflow: visible;
+  transition: transform 0.12s ease-out;
+}
+
+/* Podniesiona fiolka i złota poświata (też przy podpowiedzi). */
+.fiolki-fiolka.is-wybrana .fiolki-svg {
+  transform: translateY(-12%);
+  filter: drop-shadow(0 0 5px var(--zloto, #f4c542)) drop-shadow(0 5px 3px rgba(59, 47, 74, 0.3));
+}
+
+.fiolki-fiolka.is-leci {
+  z-index: 5;
+}
+
+.fiolki-fiolka.is-skad .fiolki-svg,
+.fiolki-fiolka.is-dokad .fiolki-svg {
+  filter: drop-shadow(0 0 3px var(--zloto, #f4c542)) drop-shadow(0 0 6px var(--zloto, #f4c542));
+}
+
+/* Strzałka podpowiedzi nad fiolką. */
+.fiolki-strzalka {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 4%;
+  width: clamp(22px, calc(var(--fiolka) * 0.62), 34px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.fiolki-strzalka svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--zloto, #f4c542);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 0 var(--kontur, #3b2f4a)) drop-shadow(0 1px 1px var(--kontur, #3b2f4a))
+    drop-shadow(0 -1px 0 var(--kontur, #3b2f4a));
+  animation: fiolkiStrzalka 0.9s ease-in-out infinite;
+}
+
+@keyframes fiolkiStrzalka {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* Grupy porcji w ruchu rosną i maleją od swojego dołu. */
+.fiolki-ruch,
+.fiolki-duch,
+.fiolki-korek {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.fiolki-strumyk {
+  position: absolute;
+  z-index: 4;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+/* Ręka samouczka: palec stuka fiolkę. */
+.fiolki-reka {
+  position: absolute;
+  z-index: 7;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: rgba(59, 47, 74, 0.55);
+  box-sizing: border-box;
+  pointer-events: none;
+  animation: fiolkiReka 1.2s ease-in-out infinite;
+}
+
+.fiolki-reka[hidden] {
+  display: none;
+}
+
+@keyframes fiolkiReka {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.72);
+    background: rgba(59, 47, 74, 0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fiolki-svg {
+    transition: none;
+  }
+
+  .fiolki-strzalka svg,
+  .fiolki-reka {
+    animation: none;
+  }
+}
+
+.sowie-reduced-effects .fiolki-svg {
+  transition: none;
+}
+
+.sowie-reduced-effects .fiolki-strzalka svg,
+.sowie-reduced-effects .fiolki-reka {
+  animation: none;
+}

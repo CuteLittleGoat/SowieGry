@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Sowie Fiolki: przelewanie — przechylona fiolka nalewa niebieski płyn do drugiej (karta „Przelewanie”). -->
+  <g transform="rotate(66 60 22)">
+  <path d="M29 28V86.0A14.0 14.0 0 0 0 57 86.0V28Z" fill="#dff5fb"/>
+  <path d="M29 80V86.0A14.0 14.0 0 0 0 57 86.0V80Z" fill="#f4c542"/>
+  <rect x="29" y="62" width="28" height="18.5" fill="#4d9de0"/>
+  <path d="M29 28V86.0A14.0 14.0 0 0 0 57 86.0V28" fill="none" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M36.0 40V80.0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <rect x="24" y="22" width="38" height="9" rx="4.5" fill="#dff5fb" stroke="#3b2f4a" stroke-width="4"/>
+  </g>
+  <path d="M77 36V92" fill="none" stroke="#4d9de0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M63 58V105.0A15.0 15.0 0 0 0 93 105.0V58Z" fill="#dff5fb"/>
+  <path d="M63 102V105.0A15.0 15.0 0 0 0 93 105.0V102Z" fill="#e8465a"/>
+  <rect x="63" y="86" width="30" height="16.5" fill="#4d9de0"/>
+  <path d="M63 58V105.0A15.0 15.0 0 0 0 93 105.0V58" fill="none" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M70.5 70V99.0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <rect x="58" y="52" width="40" height="9" rx="4.5" fill="#dff5fb" stroke="#3b2f4a" stroke-width="4"/>
+</svg>

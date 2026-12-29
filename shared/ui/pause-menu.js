@@ -34,6 +34,8 @@ export function createPauseMenu({
   endAction = null,
   // Opcjonalnie własna instrukcja „Jak grać” (gra spoza `guides-data.js`, np. podgląd nowej gry).
   guide: ownGuide = null,
+  // Opcjonalnie dodatkowe przełączniki tej gry w Ustawieniach: [{ key, label, get() → tak/nie, set(tak/nie) }].
+  extraToggles = [],
 } = {}) {
   // Automat płynności gry (z powłoki) albo — bez niego — sam zapis wyboru na urządzeniu.
   let ownQuality = null;
@@ -96,6 +98,7 @@ export function createPauseMenu({
       ${qualityChoiceHtml(quality().mode(), "sowie-ui-chip")}
       ${toggle("Wibracje", "vibration", current.vibration !== false)}
       ${toggle("Tryb Przytulny (wolniej, bez końca gry)", "cozy", Boolean(current.cozy))}
+      ${extraToggles.map((extra) => toggle(extra.label, extra.key, Boolean(extra.get()))).join("")}
       <button type="button" class="sowie-ui-button is-primary" data-pause="back">Gotowe</button>
     </div>`;
   }
@@ -177,6 +180,7 @@ export function createPauseMenu({
         sound()?.setVibration?.(on);
         if (on) sound()?.vibrate?.(30);
       } else if (setting.dataset.setting === "cozy") save({ cozy: on });
+      else extraToggles.find((extra) => extra.key === setting.dataset.setting)?.set(on);
     }
     const cosmetic = event.target.closest("[data-cosmetic]");
     if (cosmetic && !cosmetic.disabled) {

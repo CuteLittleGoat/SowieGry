@@ -4,35 +4,33 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadanie (Sowie Eventy, „Kto liże cukierki?”) jest skończone; jego opis:
 `git show 09c1cca:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K20.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K22.
 - Cały plan: `ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-**Gotowa jest tylko analiza (2026-12-29). Kodu gry i eventu jeszcze nie ma i nie zaczynamy bez polecenia
-właściciela.** Karta „Sowie Eventy” w panelu admina jest już zwijana (K19).
-
-Reguły z grą `fiolki` są opublikowane (K20, 2026-12-29), a `firestore.rules` w repo jest ich kopią. Czekamy na decyzje
-D1–D8 (Analiza 16, rozdz. 14) i polecenie wdrożenia. Brak odpowiedzi przy poleceniu wdrożenia oznacza zgodę na propozycje.
+**Trwa wdrażanie (polecenie właściciela z 2026-12-29, K21).** Decyzje D1–D8 z Analizy 16 są przyjęte według propozycji.
+Gracz skończył śledztwo Sowy Noir, więc zmiany w silniku eventów i na Farmie mogą iść na `main` od razu po testach.
+Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, dochodzi nowa mapa w Sowich Ogrodach (K22).
 
 | Etap | Co                                                      | Stan      |
 | ---- | ------------------------------------------------------- | --------- |
 | 0    | Analiza                                                 | ✅ gotowa |
 | 1    | Reguły Firestore z grą `fiolki` (publikuje właściciel)  | ✅        |
-| 2    | Zasady, rozwiązywanie i losowanie plansz                | —         |
-| 3    | Strona gry (podgląd tylko z `?cloud=memory`)            | —         |
+| 2    | Zasady, rozwiązywanie i losowanie plansz                | ✅        |
+| 3    | Strona gry (podgląd tylko z `?cloud=memory`)            | ✅        |
 | 4    | Uogólnienie silnika eventów, Noir bez zmian             | —         |
 | 5    | Rejestr gier, `GAME_IDS`, ukrycie gry do zdobycia       | —         |
 | 6    | Farma: liczniki, napisy, kociołek                       | —         |
 | 7    | Dziupla: Sowa Alchemik, Księga receptur, finał, nagroda | —         |
 | 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | —         |
+| 8a   | Sowie Ogrody: mapa „post-apo” (K22)                     | —         |
 | 9    | Atlas grafik (osobny commit)                            | —         |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
-1. Trwa event „Kto liże cukierki?”. Gracz jest w trakcie śledztwa (jedno urządzenie naraz), więc każda zmiana musi
-   zostawić zdobyte wskazówki. Etapy 4 i 6 najlepiej wypuścić po zakończeniu śledztwa.
+1. Zapis gracza jest najważniejszy: zdobyty strój Sowy Noir i ślad po skończonym śledztwie muszą zostać.
 2. Reguły są już gotowe na nową grę, ale `fiolki` dopisujemy do `GAME_IDS` (`shared/sowie-cloud.js`) dopiero razem z grą, w etapie 5.
 3. Eventy włącza tylko właściciel w panelu admina.
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.

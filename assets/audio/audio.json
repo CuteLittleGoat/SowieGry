@@ -677,6 +677,30 @@
       "maxVoices": 3,
       "minGap": 0.06
     },
+    "przelanie": {
+      "file": "sfx/przelanie.mp3",
+      "bytes": 4388,
+      "duration": 0.5198,
+      "samples": 22921,
+      "onset": 0.0058,
+      "label": "Przelanie płynu (Sowie Fiolki)",
+      "volume": 0.5,
+      "loop": false,
+      "maxVoices": 2,
+      "minGap": 0.06
+    },
+    "korek": {
+      "file": "sfx/korek.mp3",
+      "bytes": 5851,
+      "duration": 0.7,
+      "samples": 30870,
+      "onset": 0.00009,
+      "label": "Korek w fiolce (Sowie Fiolki)",
+      "volume": 0.55,
+      "loop": false,
+      "maxVoices": 3,
+      "minGap": 0.06
+    },
     "swist": {
       "file": "sfx/swist.mp3",
       "bytes": 3970,

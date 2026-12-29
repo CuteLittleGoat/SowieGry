@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl" class="sowie-shell">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e9dcff" />
+    <meta
+      name="description"
+      content="Sowie Fiolki — przelewaj kolorowe esencje, aż w każdej fiolce zostanie jeden kolor. Bez czasu i bez przegranej."
+    />
+    <title>Sowie Fiolki — SowieGry</title>
+    <!-- Sowie Fiolki (identyfikator „fiolki”, Analiza 16) — nagroda za event Sowa Alchemik: przelewanie kolorów między
+         fiolkami, pięć poziomów i „Własna mieszanka”. Kolejność skryptów: konfiguracja Firebase, platforma, chmura
+         zapisu, ekran hasła i PWA (klasyczne skrypty), potem Galeria (defer) i moduł gry main.js. Opis kodu:
+         docs/Documentation.md, instrukcja dla gracza: docs/README.md. -->
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SowieGry" />
+    <script src="../config/firebase-config.js"></script>
+    <script src="../shared/sowie-platform.js"></script>
+    <script src="../shared/sowie-cloud.js"></script>
+    <script src="../shared/password-gate.js"></script>
+    <script src="../shared/pwa.js"></script>
+    <link rel="preload" href="../assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../shared/cute-ui.css" />
+    <link rel="stylesheet" href="../shared/world/tokens.css" />
+    <link rel="stylesheet" href="../shared/ui/ui.css" />
+    <link rel="stylesheet" href="stojak.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="../shared/owl-gallery.js" defer></script>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body data-sowie-game="fiolki">
+    <main class="fiolki" data-fiolki aria-label="Sowie Fiolki">
+      <header class="fiolki-gora">
+        <a class="sowie-ui-button is-quiet" href="../" data-menu-link>Menu</a>
+        <button type="button" class="sowie-ui-button is-quiet" data-do-pracowni hidden>Pracownia</button>
+        <h1 class="fiolki-tytul" data-tytul>Sowie Fiolki</h1>
+        <button type="button" class="sowie-ui-button is-quiet fiolki-jak" data-jak aria-label="Jak grać?">?</button>
+        <button type="button" class="fiolki-pauza" data-pauza aria-label="Pauza" hidden></button>
+      </header>
+
+      <section class="fiolki-pracownia" data-pracownia aria-label="Pracownia" hidden>
+        <div class="fiolki-polka">
+          <button type="button" class="fiolki-sowa-przycisk" data-sowa-polka aria-label="Sówka — stuknij">
+            <canvas class="fiolki-sowa" aria-hidden="true"></canvas>
+          </button>
+          <p class="fiolki-powitanie" data-powitanie></p>
+        </div>
+        <button type="button" class="sowie-ui-button is-primary is-big fiolki-dalej" data-dalej hidden></button>
+        <ul class="fiolki-poziomy" data-poziomy aria-label="Poziomy"></ul>
+        <section class="fiolki-wlasna" aria-label="Własna mieszanka">
+          <h2>Własna mieszanka</h2>
+          <div data-opcje></div>
+          <div class="fiolki-podglad" data-podglad aria-hidden="true"></div>
+          <p class="fiolki-podpis" data-podpis role="status"></p>
+          <p class="fiolki-poprawka" data-poprawka role="status" hidden></p>
+          <button type="button" class="sowie-ui-button is-primary fiolki-mieszaj" data-mieszaj>Wymieszaj!</button>
+        </section>
+      </section>
+
+      <section class="fiolki-gra" data-gra aria-label="Plansza" hidden>
+        <div class="fiolki-stol" data-stojak></div>
+        <div class="fiolki-mowa">
+          <button type="button" class="fiolki-sowa-przycisk" data-sowa-gra aria-label="Sówka — stuknij">
+            <canvas class="fiolki-sowa" aria-hidden="true"></canvas>
+          </button>
+          <div class="fiolki-dymek">
+            <p data-dymek role="status"></p>
+            <button type="button" class="sowie-ui-button" data-dymek-przycisk hidden></button>
+          </div>
+        </div>
+        <div class="fiolki-przyciski">
+          <button type="button" class="sowie-ui-button" data-cofnij></button>
+          <button type="button" class="sowie-ui-button" data-podpowiedz></button>
+          <button type="button" class="sowie-ui-button" data-od-poczatku></button>
+        </div>
+      </section>
+
+      <section class="fiolki-zamkniete" data-zamkniete aria-label="Pracownia zamknięta" hidden>
+        <div data-zamkniete-obraz></div>
+        <h2>Ta pracownia czeka na Alchemika</h2>
+        <p>Drzwi otworzą się same, gdy przyjdzie pora. Zajrzyj do Dziupli.</p>
+        <a class="sowie-ui-button is-primary" href="../">Do Sowiej Dziupli</a>
+      </section>
+      <p class="fiolki-live" data-live aria-live="polite"></p>
+    </main>
+  </body>
+</html>

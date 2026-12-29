@@ -42,6 +42,7 @@ module.exports = [
       "LaczIHoduj/**/*.js",
       "SowieOgrody/ogrod/**/*.js",
       "SowieTrojki/**/*.js",
+      "SowieFiolki/**/*.js",
       "SowiaFarma/**/*.js",
       "SowieEventy/**/*.js",
       "Admin/**/*.js",

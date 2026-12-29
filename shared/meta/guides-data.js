@@ -427,6 +427,54 @@ export const GUIDES = Object.freeze({
       },
     ],
   },
+  // Sowie Fiolki (SowieFiolki/, Analiza 16) — nagroda za event Sowa Alchemik; w zakładce „Jak grać” dopiero po zdobyciu.
+  fiolki: {
+    id: "fiolki",
+    title: "Sowie Fiolki",
+    summary:
+      "Przelewaj kolorowe esencje, aż w każdej fiolce zostanie jeden kolor. Bez czasu, bez punktów i bez przegranej — każda plansza da się ułożyć.",
+    cards: [
+      {
+        id: "cel",
+        title: "Cel gry",
+        text: "Zbierz każdy kolor w osobnej fiolce. Pełna fiolka w jednym kolorze dostaje korek. Gdy wszystkie kolory są gotowe, plansza jest ułożona.",
+        sprite: "fiolki-gotowa",
+      },
+      {
+        id: "przelewanie",
+        title: "Przelewanie",
+        text: "Stuknij fiolkę, żeby ją podnieść, i stuknij drugą, żeby przelać. Przelać można do pustej fiolki albo na ten sam kolor, jeśli jest miejsce. Przelewa się od razu cała górna warstwa jednego koloru.",
+        gesture: "tap",
+        sprite: "fiolki-przelewanie",
+        tip: "Stuknij podniesioną fiolkę jeszcze raz, żeby ją odłożyć.",
+      },
+      {
+        id: "pomoc",
+        title: "Cofnij i Podpowiedź",
+        text: "Cofać możesz bez końca, ruch po ruchu. Podpowiedź pokazuje strzałkami, skąd i dokąd przelać, a w ślepym zaułku mówi, ile ruchów cofnąć. „Od początku” ustawia tę samą planszę na nowo.",
+        sprite: "sowa-stoi",
+        tip: "Inną planszę wylosujesz w menu pauzy.",
+      },
+      {
+        id: "poziomy",
+        title: "Pięć poziomów",
+        text: "Od Kropelki (3 kolory) do Wielkiego Dzieła (10 kolorów). Wszystkie są otwarte od początku, a plansze losują się od nowa.",
+        sprite: "fiolki-mieszanka",
+      },
+      {
+        id: "wlasna",
+        title: "Własna mieszanka",
+        text: "Ustaw liczbę kolorów (3–12), pustych fiolek (1–3) i porcji w fiolce (3–5). Im więcej pustych fiolek, tym łatwiej — pod podglądem widać trudność.",
+        sprite: "fiolki-mieszanka",
+      },
+      {
+        id: "wzorki",
+        title: "Wzorki na kolorach",
+        text: "Każdy kolor ma swój rysunek, więc podobnych kolorów nie da się pomylić. Wzorki wyłączysz w menu pauzy, w Ustawieniach.",
+        sprite: "sowa-radosc",
+      },
+    ],
+  },
   // Sowia Farma (SowiaFarma/, Analiza 8) — od F9 w menu (wcześniej SowiaFarma/guide.js w podglądzie; 8 kart): Cel gry,
   // sterowanie (stuknięcie i przeciąganie), Dzień, sen i pogoda, Dom i szklarnia, Plecak i skrzynia, Gołębie i dziki,
   // Sowiogród i ulepszenia; od K9 (Analiza 9 rozdz. 12) — 9. karta „Kopalnia i wyprawy”; od P6 (etap 3, przyjaźnie) —

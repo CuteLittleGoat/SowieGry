@@ -252,7 +252,7 @@ test("PR7 odgłosy pralni: bąbelki, szum bębna, „psss”, tykanie i „fiu�
   assert.equal(new Set(GAME_SOUNDS).size, GAME_SOUNDS.length);
   const licenses = readFileSync(new URL("../../assets/audio/LICENSES.md", import.meta.url), "utf8");
   assert.ok(licenses.includes("odgłosy Pralni pod Bąbelkiem"));
-  assert.ok(licenses.includes(`${Object.keys(manifest.sfx).length} efekty`));
+  assert.match(licenses, new RegExp(`${Object.keys(manifest.sfx).length} efekt(y|ów)`));
 });
 
 test("PR7 gracz-symulator z pralnią: odnowienie po Kuchni, kosze co dzień, udział pralni 15–25% po otwarciu", () => {

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Sowie Fiolki: trzy fiolki z pomieszanymi kolorami na desce stojaka (karty „Plansza” i „Własna mieszanka”). -->
+  <path d="M13 30V97.0A13.0 13.0 0 0 0 39 97.0V30Z" fill="#dff5fb"/>
+  <path d="M13 90V97.0A13.0 13.0 0 0 0 39 97.0V90Z" fill="#e8465a"/>
+  <rect x="13" y="70" width="26" height="20.5" fill="#f4c542"/>
+  <rect x="13" y="50" width="26" height="20.5" fill="#4d9de0"/>
+  <path d="M13 30V97.0A13.0 13.0 0 0 0 39 97.0V30" fill="none" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M19.5 42V91.0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <rect x="8" y="24" width="36" height="9" rx="4.5" fill="#dff5fb" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M51 30V97.0A13.0 13.0 0 0 0 77 97.0V30Z" fill="#dff5fb"/>
+  <path d="M51 90V97.0A13.0 13.0 0 0 0 77 97.0V90Z" fill="#3fae6a"/>
+  <rect x="51" y="70" width="26" height="20.5" fill="#e8465a"/>
+  <rect x="51" y="50" width="26" height="20.5" fill="#9b6ddb"/>
+  <path d="M51 30V97.0A13.0 13.0 0 0 0 77 97.0V30" fill="none" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M57.5 42V91.0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <rect x="46" y="24" width="36" height="9" rx="4.5" fill="#dff5fb" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M89 30V97.0A13.0 13.0 0 0 0 115 97.0V30Z" fill="#dff5fb"/>
+  <path d="M89 90V97.0A13.0 13.0 0 0 0 115 97.0V90Z" fill="#4d9de0"/>
+  <rect x="89" y="70" width="26" height="20.5" fill="#9b6ddb"/>
+  <path d="M89 30V97.0A13.0 13.0 0 0 0 115 97.0V30" fill="none" stroke="#3b2f4a" stroke-width="4"/>
+  <path d="M95.5 42V91.0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <rect x="84" y="24" width="36" height="9" rx="4.5" fill="#dff5fb" stroke="#3b2f4a" stroke-width="4"/>
+  <rect x="4" y="108" width="120" height="13" rx="6" fill="#c9a47e" stroke="#3b2f4a" stroke-width="4"/>
+</svg>

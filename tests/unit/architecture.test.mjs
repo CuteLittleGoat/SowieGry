@@ -19,6 +19,8 @@ const newGamePages = [
   "LaczIHoduj/index.html",
   // Sowie Trójki (Analiza 5, od M5 w rejestrze).
   "SowieTrojki/index.html",
+  // Sowie Fiolki (Analiza 16) — nagroda za event Sowa Alchemik.
+  "SowieFiolki/index.html",
   // Sowia Farma (Analiza 8, od F9 w rejestrze).
   "SowiaFarma/index.html",
 ];
@@ -123,6 +125,7 @@ async function projectScripts() {
     "LaczIHoduj",
     "SowieOgrody",
     "SowieTrojki",
+    "SowieFiolki",
     "SowiaFarma",
     "SowieEventy",
   ];
