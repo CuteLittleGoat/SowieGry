@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SPECIES, SPECIES_IDS, STAGES } from "../../SowiPupil/config.js";
 import { ANIMATION_IDS, TEMPER, blinkAt, durationOf, poseAt } from "../../SowiPupil/zwierzak/ruch.js";
+import { PROP_IDS, placeProps, propsFor } from "../../SowiPupil/zwierzak/rekwizyty.js";
 import { EYES } from "../../SowiPupil/zwierzak/rysunek.js";
 import { colorsOf, drawPet, stillPet } from "../../SowiPupil/zwierzak/widok.js";
 
@@ -42,6 +43,9 @@ test("12 postaci: każda ma własny rysunek, komplet oczu i min, osie części, 
       assert.ok(x > 0 && x < 240 && y > 0 && y < 240 && size > 10, label);
     assert.doesNotMatch(art.svg, /NaN|undefined|\p{Extended_Pictographic}/u, label);
     assert.equal(Boolean(art.przod), species === "humbak", "naczynie ma tylko Humbaczek");
+    // Zanurzony Humbaczek nie wystaje spod naczynia: ciało kończy się na wysokości przedniej ścianki.
+    if (species === "humbak") assert.ok(art.dno >= 200 && art.dno <= 210, `${label}: dno ${art.dno}`);
+    else assert.equal(art.dno, undefined, label);
   });
   assert.equal(drawings.size, 12);
 });
@@ -55,7 +59,7 @@ test("umaszczenia: te same co w config.js, każde daje inny rysunek", () => {
   }
 });
 
-test("16 animacji na każdym etapie: dobre liczby, istniejące miny, ruch w granicach pokoiku", () => {
+test("16 animacji na każdym etapie: dobre liczby, istniejące miny, rozsądna skala", () => {
   assert.equal(ANIMATION_IDS.length, 16);
   assert.equal(TEMPER.length, STAGES.length);
   every((species, stage, label) => {
@@ -72,9 +76,27 @@ test("16 animacji na każdym etapie: dobre liczby, istniejące miny, ruch w gran
             assert.equal(values.length, 5, `${name}: ${id}`);
             assert.ok(values.every(Number.isFinite), `${name}: ${id} ${values}`);
           }
-          const [dx, dy, , sx, sy] = pose.cialo;
-          assert.ok(Math.abs(dx) <= 60 && dy >= -100 && dy <= 60, `${name}: ${dx}, ${dy}`);
+          const [, , , sx, sy] = pose.cialo;
           assert.ok(sx > 0.2 && sx < 1.35 && sy > 0.6 && sy < 1.35, `${name}: skala ${sx}, ${sy}`);
+        }
+  });
+});
+
+test("ruch w granicach pokoiku: w saltach i obrotach zwierzątko kręci się wokół swojego środka", () => {
+  every((species, stage, label) => {
+    const { axes, kotwice } = drawPet(species, stage);
+    // Wysokość środka nad osią obrotu: połowa drogi od osi do czubka głowy.
+    const middle = (axes.cialo[1] - kotwice.glowa[1]) / 2;
+    for (const animation of ANIMATION_IDS)
+      for (const which of animation === "sztuczka" ? [0, 1, 2] : [0])
+        for (let step = 0; step <= 160; step += 1) {
+          const t = step * 0.025;
+          const [dx, dy, turn, , sy] = poseAt(species, stage, animation, t, which).cialo;
+          const angle = (turn / 180) * Math.PI;
+          const x = dx + Math.sin(angle) * middle * sy;
+          const y = dy + (1 - Math.cos(angle) * sy) * middle;
+          const name = `${label}, ${animation} ${which}, ${t.toFixed(2)} s: środek ${x.toFixed(0)}, ${y.toFixed(0)}`;
+          assert.ok(Math.abs(x) <= 60 && y >= -100 && y <= 55, name);
         }
   });
 });
@@ -91,6 +113,38 @@ test("każdy etap rusza się po swojemu, a popisowych animacji jest 12 różnych
     }
   const shows = SPECIES_IDS.flatMap((species) => [...STAGES.keys()].map((stage) => sample(species, stage, "popis")));
   assert.equal(new Set(shows).size, 12);
+});
+
+test("rekwizyty: poduszka, bańka, fontanna, bańka-serce i obręcz pokazują się w swojej chwili i znikają na koniec", () => {
+  const found = [];
+  every((species, stage, label) => {
+    const art = drawPet(species, stage);
+    for (const animation of ANIMATION_IDS)
+      for (const which of animation === "sztuczka" ? [0, 1, 2] : [0]) {
+        const props = propsFor(species, stage, animation, which, art);
+        if (!props) continue;
+        found.push(`${species} ${animation} ${animation === "sztuczka" ? which : stage}`);
+        const drawn = [...`${props.tyl}${props.przod}`.matchAll(/data-rekwizyt="(\w+)"/g)].map((match) => match[1]);
+        const name = `${label}, ${animation} ${which}`;
+        assert.ok(drawn.length > 0 && new Set(drawn).size === drawn.length, name);
+        const seen = new Set();
+        const length = durationOf(animation);
+        for (let step = 0; step <= 100; step += 1) {
+          const places = placeProps(props, (step / 100) * length);
+          assert.deepEqual(places.map(([id]) => id).sort(), [...drawn].sort(), name);
+          for (const [id, transform, opacity] of places) {
+            assert.doesNotMatch(transform, /NaN|undefined|Infinity/, name);
+            assert.ok(Number(opacity) >= 0 && Number(opacity) <= 1, `${name}: ${id} ${opacity}`);
+            if (Number(opacity) > 0.8) seen.add(id);
+          }
+        }
+        assert.equal(seen.size, drawn.length, `${name}: widać tylko ${[...seen]}`);
+        for (const t of [0, length])
+          for (const [id, , opacity] of placeProps(props, t))
+            assert.equal(Number(opacity), 0, `${name}: ${id} w ${t} s`);
+      }
+  });
+  assert.deepEqual([...new Set(found)].sort(), [...PROP_IDS].sort());
 });
 
 test("czas animacji: jednorazowe się kończą, pozostałe trwają; nieznana to zwykłe stanie", () => {

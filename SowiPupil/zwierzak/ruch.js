@@ -55,6 +55,15 @@ function hop(x, h, squash) {
   const ground = 1 - clamp01(air * 4);
   return [0, -air * h, 0, 1 + 0.1 * squash * ground - 0.03 * air, 1 - 0.12 * squash * ground + 0.05 * air];
 }
+// Obrót części wokół jej środka, a nie wokół osi przy podłodze albo szyi. `center` — wysokość środka nad osią.
+const turnAround = (x, y, turn, center) => {
+  const angle = (turn / 360) * TAU;
+  return [x - Math.sin(angle) * center, y - (1 - Math.cos(angle)) * center, turn, 1, 1];
+};
+// Środek całego ciała i środek główki Sówki nad ich osiami (kozka.js, sowka.js, humbak.js), na każdym etapie.
+const OWL_BODY = [63, 74, 85, 88];
+const OWL_HEAD = [59, 32, 36, 40];
+const WHALE_BODY = [58, 66, 75, 81];
 const face = (oczy, buzia = "usmiech") => ({ oczy, buzia });
 
 // ---------- Ruchy wspólne (każdy gatunek dokłada swoje części) ----------
@@ -526,7 +535,7 @@ const OWL = {
       const turn = ease(t, 0.2, 1.7) * 360 * (good < 1 ? 0.96 : 1);
       return {
         cialo: breathe(t, m),
-        glowa: [0, 0, t > 2.2 ? 0 : turn, 1, 1],
+        glowa: turnAround(0, 0, t > 2.2 ? 0 : turn, OWL_HEAD[stage]),
         ...wings(8),
         mina: t > 1.7 ? face(good < 1 ? "oszolomione" : "radosne", "usmiech") : face("otwarte", "kreska"),
       };
@@ -534,7 +543,7 @@ const OWL = {
     const flip = ease(t, 0.5, 1.5);
     const jump = bump(t, 0.4, 1.6);
     return {
-      cialo: [0, -jump * 70, flip * 360 * (t > 2.2 ? 0 : 1), 1, 1],
+      cialo: turnAround(0, -jump * 70, flip * 360 * (t > 2.2 ? 0 : 1), OWL_BODY[stage]),
       glowa: [0, 0, 0, 1, 1],
       ...wings(jump * 60),
       mina: face(t > 1.6 ? "gwiazdki" : "radosne", "otwarta"),
@@ -558,7 +567,7 @@ const OWL = {
       const fall = ease(t, 1.5, 1.8) * (1 - ease(t, 2.6, 3));
       return {
         cialo: [fall * 16, fall * 4, fall * 34, 1, 1],
-        glowa: [0, 0, turn * 170 * (1 - ease(t, 1.8, 2.2)), 1, 1],
+        glowa: turnAround(0, 0, turn * 170 * (1 - ease(t, 1.8, 2.2)), OWL_HEAD[stage]),
         ...wings(fall * 70 + wave(t, 0.2) * 14 * fall),
         ...feet(fall * 12),
         mina: t > 1.5 ? face("oszolomione", "otwarta") : face("otwarte", "kreska"),
@@ -700,13 +709,12 @@ const WHALE = {
     }
     const jump = bump(t, 0.5, 1.7);
     return {
-      cialo: [
-        Math.sin(ease(t, 0.5, 1.7) * Math.PI * 2) * 16,
+      cialo: turnAround(
+        Math.sin(ease(t, 0.5, 1.7) * TAU) * 16,
         bob(t, m) - jump * 88,
         ease(t, 0.5, 1.7) * 360 * (t > 2.2 ? 0 : 1),
-        1,
-        1,
-      ],
+        WHALE_BODY[stage],
+      ),
       ...fins(20 + jump * 60),
       ogon: [0, 0, wave(t, 0.25) * 26, 1, 1],
       mina: face(t > 1.7 ? "gwiazdki" : "radosne", "otwarta"),
@@ -752,7 +760,7 @@ const WHALE = {
         mina: face("radosne", "otwarta"),
       };
     }
-    // Fontanna z małą tęczą (samą wodę i tęczę rysuje pokoik).
+    // Fontanna z małą tęczą (wodę i tęczę rysuje rekwizyty.js).
     const deep = bump(t, 0.1, 0.8);
     const blow = ease(t, 0.8, 1) * (1 - ease(t, 2.4, 2.8));
     return {

@@ -3,6 +3,7 @@
 import { STAGES, TRICK_TRIES, dayKey } from "../config.js";
 import { practise } from "../opieka.js";
 import { drawPet } from "../zwierzak/widok.js";
+import { placeProps, propsFor } from "../zwierzak/rekwizyty.js";
 import { poseAt } from "../zwierzak/ruch.js";
 import { ICONS } from "../ikony.js";
 import { card } from "./szuflada.js";
@@ -21,7 +22,14 @@ export function trickSvg(pet, index) {
     .replace(/<g data-(oczy|buzia)="(\w+)"( style="display:none")?>/g, (match, kind, id) =>
       id === mina[kind] ? "<g>" : '<g style="display:none">',
     );
-  return `<svg viewBox="-20 -60 280 300" aria-hidden="true">${art.tyl || ""}${svg}${art.przod || ""}</svg>`;
+  const props = propsFor(pet.gatunek, pet.etap, "sztuczka", index, art);
+  const places = props ? new Map(placeProps(props, MOMENT[index]).map(([id, ...rest]) => [id, rest])) : null;
+  const layer = (name) =>
+    (props?.[name] || "").replace(/<g data-rekwizyt="(\w+)">/g, (match, id) => {
+      const [transform, opacity] = places.get(id);
+      return `<g transform="${transform}" opacity="${opacity}">`;
+    });
+  return `<svg viewBox="-20 -60 280 300" aria-hidden="true">${layer("tyl")}${art.tyl || ""}${svg}${art.przod || ""}${layer("przod")}</svg>`;
 }
 
 export function createTricks(dom) {

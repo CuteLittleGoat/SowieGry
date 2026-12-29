@@ -41,11 +41,17 @@ test("dźwięk startuje po dotknięciu, gra efekty i muzykę, a suwaki zapisują
   await expect(duck).toHaveAttribute("aria-pressed", "true");
   await duck.tap();
   await expect(duck).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "Pieśń humbaka" }).tap();
-  await expect(page.getByRole("button", { name: "Pieśń humbaka" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Pieśń humbaka", exact: true }).tap();
+  await expect(page.getByRole("button", { name: "Pieśń humbaka", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(menu).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Zatrzymaj muzykę" }).tap();
-  await expect(page.getByRole("button", { name: "Pieśń humbaka" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Pieśń humbaka", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 
   // Suwak głośności muzyki: silnik i profil (settings.volumeMusic).
   const slider = page.locator('[data-volume="music"]');

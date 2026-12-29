@@ -30,6 +30,7 @@ Strona:
 | `pokoik.js`, `rzeczy.js`, `karma.js`, `ikony.js` | rysunki: wnętrza i łóżka, rzeczy z Kramiku, karma, ikonki przycisków i drobiny                    |
 | `zwierzak/kozka.js`, `sowka.js`, `humbak.js`     | rysunki trzech gatunków w czterech etapach                                                        |
 | `zwierzak/rysunek.js`, `ruch.js`, `widok.js`     | narzędzia rysowania, animacje, składanie żywego i nieruchomego zwierzątka                         |
+| `zwierzak/rekwizyty.js`                          | poduszka, bańka, fontanna z tęczą, bańka-serce i obręcz w popisach i sztuczkach                   |
 | `ui/*.js`                                        | szuflada, koszyki, karmienie, mycie, sen, sztuczki, Kramik, Apteczka, Babcia, Wielki dzień, Album |
 | `zabawy/*.js`                                    | oprawa zabaw (`index.js`), narzędzia (`rysuj.js`), obrazki wyboru i dziewięć zabaw                |
 
@@ -111,14 +112,31 @@ Ulubiony smak, smak ze śmieszną miną i ulubione miejsce losuje `createPet` pr
 - Pudełko rysunku 240 × 240, podłoga na `y = 222`, kontur `#3b2f4a`, grubość 5. `rysunek.js`: `shape` (z konturem), `blob`
   (bez), `line`, `oval`, `inkOval`, `createRig` (grupy `<g data-cz="id">` z osiami obrotu), `eyes` (rodzaje `EYES` naraz
   w rysunku, widać jeden), `mouths`, `cheeks`.
-- `draw(etap, umaszczenie, only)` każdego gatunku → `{ svg, axes, kotwice, miejsca, tyl?, przod? }`. `kotwice`
+- `draw(etap, umaszczenie, only)` każdego gatunku → `{ svg, axes, kotwice, miejsca, tyl?, przod?, dno? }`. `kotwice`
   (`glowa, oczy, szyja, plecy`: `[x, y, szerokość]`) — gdzie i jak duże ma być ubranko; `miejsca` (`[x, y, promień]`) —
-  pola głaskania; `tyl`/`przod` Humbaczka — miska, balia, wanna albo basen z falą `data-fala`.
+  pola głaskania; `tyl`/`przod` Humbaczka — miednica, wanna, balia albo basen z falą `data-fala`; `dno` Humbaczka
+  (`204, 200, 206, 208`) — do tej wysokości widać ciało (`clipPath` w `createPetView`), więc zanurzony nie wystaje spod
+  naczynia.
 - `ruch.js`: `poseAt(gatunek, etap, animacja, czas, numer)` → `{ część: [dx, dy, obrót, skala X, skala Y], mina }`. 16
   animacji `ANIMATIONS` (0 = trwa, aż gra ją zmieni): `stoi 0, chodzi 0, je 2,6 s, glaskane 0, radosc 1,8, ziewa 2,4,
 spi 0, mycie 0, zabawa 0, kicha 1,6, chore 0, niesmaczne 1,8, witaj 2,4, prosi 2,2, sztuczka 2,4, popis 3,2`. Ruch jest
   w kodzie wspólny (`COMMON`) albo własny gatunku (`OWN`). `TEMPER` — temperament etapu (tempo, zasięg, miękkość,
-  chwiejność): 1,35/0,7/1,7/1,2; 1,1/1/1,25/1,5; 1,15/1,3/0,9/0,6; 0,8/0,9/0,65/0,25.
+  chwiejność): 1,35/0,7/1,7/1,2; 1,1/1/1,25/1,5; 1,15/1,3/0,9/0,6; 0,8/0,9/0,65/0,25. Osie ciała i główki leżą nisko
+  (podłoga, szyja), dlatego pełne obroty liczy `turnAround(x, y, obrót, środek)`: przesuwa część tak, żeby kręciła się
+  wokół własnego środka. Wysokości środka nad osią dla czterech etapów: ciało Sówki `63, 74, 85, 88` (salto), główka
+  Sówki `59, 32, 36, 40` (obrót głową, popis Brzdąca), ciało Humbaczka `58, 66, 75, 81` (skok przez obręcz).
+- `rekwizyty.js`: `propsFor(gatunek, etap, animacja, numer, art)` → `null` albo `{ tyl, przod, at(t) }`; `at` daje
+  `{ część: [x, y, obrót, skala, widoczność] }`, a `placeProps` zamienia to na atrybuty SVG. Na początku i na końcu
+  animacji widoczność jest 0. `widok.js` ma na to dwie grupy: `data-rekwizyty="tyl"` (przed resztą rysunku) i `"przod"`
+  (na samym końcu); rysuje je raz przy `play`, potem tylko przesuwa.
+  - Kózka, popis Podlotka: fioletowa (`#bfa8ee`) poduszka w kropki po lewej (`x −42, y 192`), odskakuje przy uderzeniach
+    w 0,8 i 1,9 s; po drugim lecą cztery białe piórka.
+  - Humbaczek, popis Maluszka: bańka rośnie na nosku 0,4–1,3 s, wznosi się i pęka w 2,3 s.
+  - Humbaczek, popis Dorosłego: fontanna z czubka głowy 0,8–2,8 s, za nim tęcza z czterech łuków
+    (`#ff9fb2`, `#ffd86b`, `#9be3b0`, `#8fc8f5`; promień od 104 co 11).
+  - Humbaczek, `serce`: różowa bańka-serce rośnie przy pyszczku od 0,45 s i odlatuje w prawo do góry do 2,4 s.
+  - Humbaczek, `obrecz`: złota obręcz w różowe paski (elipsa 118 × 26) na wysokości najwyższego punktu skoku; tylna
+    połowa za nim, przednia przed nim, widać ją 0,05–2,35 s.
 - `widok.js`: `createPetView(host)` → `show({ species, stage, colors, outfit })`, `play(id, { trick, then, onEnd,
 restart })` (miękkie przejście; przerwana animacja też woła swoje `onEnd`), `update(dt)`, `lookAt`, `leanTo`, `placeAt`
   (punkt strony → miejsce głaskania, `""` — zwierzątko obok miejsca, `null` — poza nim), `animation`, `art`. Mrugnięcie co
@@ -177,7 +195,7 @@ skip(ms), step(s), petAt, game, finishGame, clinicStep, washing, stars, tutorial
   potem reakcja: ulubiony, śmieszna mina, zwykły tekst z `reakcja` albo czkawka.
 - `mycie.js`: `WASHING` — `szczotka`, `suszarka`, `gabka`; jedno głaśnięcie = 0,075 paska, narzędzie można też stukać.
 - `sen.js`: noc (`is-noc`), siedem gwiazdek z nutami i `kolysanka` po komplecie; budzi się samo przy energii 100.
-- `sztuczki.js`: `trickSvg` — obrazek z zatrzymanej animacji; trzy kropki prób.
+- `sztuczki.js`: `trickSvg` — obrazek z zatrzymanej animacji (1,2; 1,1; 1,1 s) razem z rekwizytem; trzy kropki prób.
 - `kramik.js`: półki `zabawki`, `ubranka`, `pokoik`, `smakolyki`; `pick` = darmowa przymiarka (`dom.tryOn`), `Kup`, potem
   Załóż/Zdejmij, Postaw/Schowaj, Pobaw się. Mebel trafia do `pokoik[gatunek][miejsce]`.
 - `apteczka.js`: `STEPS` — `stuk` (stuknięcia), `pocieranie` (palcem albo stukaniem w narzędzie), `trzymanie` (sekundy);

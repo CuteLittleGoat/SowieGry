@@ -14,7 +14,7 @@ const thing = (value) => Object.freeze(value);
 
 // Warstwy: "glowa" i "oczy" (w grupie głowy), "szyja" (przed tułowiem), "plecy" (za zwierzątkiem).
 // `skad` — punkt i szerokość na rysunku, które trafiają w kotwicę zwierzątka: [x, y, szerokość].
-// Dwanaście ubranek to dodatki z Garderoby Sówki (assets/svg/garderoba, układ 128 × 128) — osobne rzeczy, Sówce niczego
+// Jedenaście ubranek to dodatki z Garderoby Sówki (assets/svg/garderoba, układ 128 × 128) — osobne rzeczy, Sówce niczego
 // nie ubywa.
 const OWL_FIT = { glowa: [64, 24, 82], oczy: [64, 57, 36], szyja: [64, 82, 78], plecy: [64, 66, 82] };
 const fromWardrobe = (id, nazwa, cena, warstwa, file = id, front = "") =>

@@ -317,6 +317,22 @@ test("Sowi Pupil: sztuczki — nauka w trzy dni, a domownicy zamieniają się mi
   expect(errors).toEqual([]);
 });
 
+test("Sowi Pupil: skok przez obręcz — obręcz pojawia się na czas sztuczki i znika", async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  await load(page, "humbak", 3);
+  await page.locator("[data-sztuczki]").tap();
+  const trick = page.locator('[data-sztuczka="obrecz"]');
+  await expect(trick.locator("svg").first()).toBeVisible();
+  await trick.tap();
+  // Zatrzymana chwila w środku skoku: połowa obręczy za Humbaczkiem i połowa przed nim.
+  await expect(page.locator(".pupil-zwierzak [data-rekwizyt]")).toHaveCount(2);
+  await step(page, 3);
+  await expect(page.locator(".pupil-zwierzak [data-rekwizyt]")).toHaveCount(0);
+  await expect.poll(async () => (await pet(page)).sztuczki.obrecz?.proby).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 test("Sowi Pupil: pauza z instrukcją, wyjście do Dziupli i „Mniej ruchu”", async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);

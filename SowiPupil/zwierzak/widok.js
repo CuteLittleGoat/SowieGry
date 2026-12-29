@@ -1,10 +1,12 @@
 // Sowi Pupil — żywe zwierzątko na stronie (Analiza 17, rozdz. 5.7): jeden SVG złożony z części (kozka.js, sowka.js,
 // humbak.js), którym co klatkę poruszają pozy z ruch.js. `createPetView` — ruch, mruganie, patrzenie za palcem i ubranko;
-// `stillPet` — nieruchomy obrazek do Albumu, Kramiku, koszyków i Atlasu. Zegar daje pętla gry (`update(dt)`).
+// `stillPet` — nieruchomy obrazek do Albumu, Kramiku, koszyków i Atlasu. Zegar daje pętla gry (`update(dt)`). Rekwizyty
+// popisów i sztuczek (obręcz, bańka, fontanna) dokłada rekwizyty.js.
 import * as goat from "./kozka.js";
 import * as whale from "./humbak.js";
 import * as owl from "./sowka.js";
 import { blinkAt, durationOf, poseAt } from "./ruch.js";
+import { placeProps, propsFor } from "./rekwizyty.js";
 import { BOX } from "./rysunek.js";
 
 const ART = Object.freeze({ koza: goat, sowa: owl, humbak: whale });
@@ -51,6 +53,14 @@ export function stillPet({ species, stage, colors, outfit = null, eyes = "otwart
   return `<svg class="pupil-obrazek" viewBox="${VIEW}" ${name}>${art.tyl || ""}${dress(art.svg, outfit)}${art.przod || ""}</svg>`;
 }
 
+// Humbaczek, który się zanurza, nie może wystawać spod naczynia: ciało widać tylko do wysokości `dno`.
+let clipCounter = 0;
+function aboveBottom(svg, bottom) {
+  if (!bottom) return svg;
+  const id = `pupil-dno-${(clipCounter += 1)}`;
+  return `<clipPath id="${id}"><rect x="-400" y="-400" width="1040" height="${400 + bottom}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`;
+}
+
 /** Żywe zwierzątko w elemencie `host`. `random` — chwile mrugania (testy podają stałe). */
 export function createPetView(host, { random = Math.random } = {}) {
   let model = null;
@@ -70,19 +80,35 @@ export function createPetView(host, { random = Math.random } = {}) {
   let lean = 0;
   let leaning = 0;
   let shown = { oczy: "", buzia: "" };
+  let props = null;
+  let propParts = {};
 
   // Pokazuje zwierzątko: `{ species, stage, colors, outfit }`. Ruch zostaje, zmienia się rysunek.
   function show(next) {
     model = { outfit: null, ...next };
     art = drawPet(model.species, model.stage, model.colors);
     const shadow = art.tyl ? "" : '<ellipse data-cien cx="120" cy="222" rx="62" ry="9" fill="#3b2f4a" opacity=".16"/>';
-    host.innerHTML = `<svg class="pupil-zwierzak" viewBox="${VIEW}" aria-hidden="true">${art.tyl || ""}${shadow}${dress(art.svg, model.outfit)}${art.przod || ""}</svg>`;
+    host.innerHTML = `<svg class="pupil-zwierzak" viewBox="${VIEW}" aria-hidden="true"><g data-rekwizyty="tyl"></g>${art.tyl || ""}${shadow}${aboveBottom(dress(art.svg, model.outfit), art.dno)}${art.przod || ""}<g data-rekwizyty="przod"></g></svg>`;
     svg = host.firstElementChild;
     parts = Object.fromEntries([...svg.querySelectorAll("[data-cz]")].map((node) => [node.dataset.cz, node]));
     shown = { oczy: "", buzia: "" };
     current = {};
     from = {};
+    setProps();
     render(0);
+  }
+
+  // Rekwizyty bieżącej animacji: rysowane raz, potem tylko przesuwane.
+  function setProps() {
+    if (!model) return;
+    const next = propsFor(model.species, model.stage, animation, which, art);
+    if (!next && !props) return;
+    props = next;
+    for (const layer of ["tyl", "przod"])
+      svg.querySelector(`[data-rekwizyty="${layer}"]`).innerHTML = props?.[layer] || "";
+    propParts = Object.fromEntries(
+      [...svg.querySelectorAll("[data-rekwizyt]")].map((node) => [node.dataset.rekwizyt, node]),
+    );
   }
 
   const pick = (kind, id) => {
@@ -118,6 +144,11 @@ export function createPetView(host, { random = Math.random } = {}) {
     }
     pick("oczy", pose.mina.oczy);
     pick("buzia", pose.mina.buzia);
+    if (props)
+      for (const [id, transform, opacity] of placeProps(props, time)) {
+        propParts[id].setAttribute("transform", transform);
+        propParts[id].setAttribute("opacity", opacity);
+      }
     const height = Math.max(0, -(current.cialo?.[1] || 0));
     svg.querySelector("[data-cien]")?.setAttribute("rx", String(62 - Math.min(34, height * 0.45)));
     svg
@@ -136,6 +167,7 @@ export function createPetView(host, { random = Math.random } = {}) {
     animation = id;
     which = trick;
     time = 0;
+    setProps();
     interrupted?.onEnd?.();
   }
 

@@ -291,7 +291,10 @@ function inkTub(x, y, rx, ry, fill) {
 
 const TOPS = [82, 66, 48, 36];
 
-/** Rysunek etapu — te same pola co w kozka.js, a do tego `tyl` i `przod` naczynia. */
+// Do tej wysokości widać ciało: niżej zasłania je przednia ścianka, a pod naczyniem nic nie może wystawać.
+const BOTTOMS = [204, 200, 206, 208];
+
+/** Rysunek etapu — te same pola co w kozka.js, a do tego `tyl` i `przod` naczynia oraz `dno`. */
 export function draw(stage, colors, only = {}) {
   const rig = createRig();
   const k = COLORS[colors] || COLORS.granat;
@@ -302,6 +305,7 @@ export function draw(stage, colors, only = {}) {
     axes: rig.axes,
     tyl: TUBS[stage].tyl,
     przod: TUBS[stage].przod(),
+    dno: BOTTOMS[stage],
     kotwice: {
       glowa: [120, TOPS[stage] + 2, width * 0.8],
       oczy: [120, y, spread * 2],

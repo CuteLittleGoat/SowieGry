@@ -581,4 +581,6 @@ Gra jest zrobiona (2026-12-29). Dokładny opis: `../SowiPupil/docs/Documentation
   z `main.js` i `pokoik.js`. Rysunki są w kodzie, a w `assets/svg/pupil/` leży tylko 6 obrazków karty i instrukcji.
 - **„Zagraj w każdą z ośmiu gier”:** Pupil jest zwykłą grą, więc wchodzi do tego osiągnięcia i do zdjęcia Galerii.
   Zdobyte wcześniej zostają.
+- **Rekwizyty** popisów i sztuczek (poduszka z piórkami, bańka, fontanna z tęczą, bańka-serce, obręcz) mają własny plik
+  `zwierzak/rekwizyty.js`.
 - **Karta gry** stoi przed Sowimi Fiolkami, więc Fiolki mają odtąd przystanek „9. Pracownia”.
