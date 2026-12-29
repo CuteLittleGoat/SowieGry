@@ -43,8 +43,8 @@ import {
 export const potChains = (merges) => POT.chains.filter((entry) => merges >= entry.unlock);
 
 /**
- * Łańcuchy, z których doniczka losuje (P5.2): startowy (`POT.chain`) i `POT.window` ostatnio odblokowanych — przy
- * 9 łańcuchach plansza 7 × 9 nie zapycha się różnymi nasionkami. Starsze rośliny zostają na planszy.
+ * Okno doniczki (P5.2): łańcuch startowy (`POT.chain`) i `POT.window` ostatnio odblokowanych — z niego losuje Basen
+ * Humbaka, a w szklarni te rośliny mają pełną wagę (starsze — `POT.oldWeight`, patrz `potWeights`).
  */
 export function activeChains(merges) {
   const list = potChains(merges);
@@ -52,13 +52,25 @@ export function activeChains(merges) {
   return [...first, ...list.filter((entry) => entry.chain !== POT.chain).slice(-POT.window)];
 }
 
+/** Łańcuchy z doniczki potrzebne do rośliny `chain`: ona sama albo (hybryda) wszystkie jej składniki. */
+export const baseChains = (chain) => (HYBRIDS[chain] ? HYBRIDS[chain].parents.flatMap(baseChains) : [chain]);
+
 /**
- * Łańcuch nasionka z doniczki: losowanie z wagami spośród `activeChains`; `chosen` (P5.3, Ogród na dachu) — łańcuch
- * wybrany przez gracza, gdy jest odblokowany (wtedy bez losowania).
+ * Wagi losowania w szklarni (K17): wszystkie odblokowane łańcuchy — z okna `activeChains` z pełną wagą, starsze
+ * z `POT.oldWeight`; łańcuch potrzebny do zamówienia z `orders` ma o `POT.wantedWeight` więcej, więc każde zamówienie
+ * da się wykonać.
  */
-export function pickChain(merges, random = Math.random, chosen = null) {
-  if (chosen && potChains(merges).some((entry) => entry.chain === chosen)) return chosen;
-  const list = activeChains(merges);
+export function potWeights(merges, orders = []) {
+  const recent = activeChains(merges);
+  const wanted = new Set(orders.flatMap((order) => (order ? baseChains(order.chain) : [])));
+  return potChains(merges).map((entry) => ({
+    chain: entry.chain,
+    weight: (recent.includes(entry) ? entry.weight : POT.oldWeight) + (wanted.has(entry.chain) ? POT.wantedWeight : 0),
+  }));
+}
+
+/** Łańcuch wylosowany z listy `{ chain, weight }` (szansa według wagi). */
+export function drawChain(list, random = Math.random) {
   const total = list.reduce((sum, entry) => sum + entry.weight, 0);
   let roll = random() * total;
   for (const entry of list) {
@@ -66,6 +78,15 @@ export function pickChain(merges, random = Math.random, chosen = null) {
     if (roll < 0) return entry.chain;
   }
   return list.at(-1).chain;
+}
+
+/**
+ * Łańcuch nasionka z doniczki: `chosen` (P5.3, Ogród na dachu) — łańcuch wybrany przez gracza, gdy jest odblokowany
+ * (wtedy bez losowania); inaczej losowanie z `potWeights` (`orders` — zamówienia sąsiadek).
+ */
+export function pickChain(merges, random = Math.random, { chosen = null, orders = [] } = {}) {
+  if (chosen && potChains(merges).some((entry) => entry.chain === chosen)) return chosen;
+  return drawChain(potWeights(merges, orders), random);
 }
 
 // Liczba z zapisu albo 0 (stare i uszkodzone pola nie psują gry).
@@ -172,8 +193,8 @@ export function orderLevels(done) {
 
 // Jedno losowanie zamówienia (bez sprawdzania powtórek).
 function drawOrder(neighbor, done, merges, random) {
-  const unlocked = activeChains(merges).map((entry) => entry.chain);
-  // Hybrydy, których oba składniki są w doniczce (Złotolistka i Tęczokwiat — z hybryd — nie trafiają do zamówień).
+  const unlocked = potChains(merges).map((entry) => entry.chain);
+  // Hybrydy, których oba składniki daje doniczka (Złotolistka i Tęczokwiat — z hybryd — nie trafiają do zamówień).
   const hybrids = Object.keys(HYBRIDS).filter((id) => HYBRIDS[id].parents.every((chain) => unlocked.includes(chain)));
   if (done >= ORDERS.hybridFrom && hybrids.length && random() < ORDERS.hybridChance) {
     return {
@@ -656,8 +677,9 @@ export function createGame({ state = defaultState(), random = Math.random } = {}
         }
       }
     }
-    // Ogród na dachu (P5.3): nasiona wybrane przez gracza (`seedChoice`), inaczej losowanie z okna doniczki.
-    const chain = pickChain(state.stats.merges, random, hasPerk(state, "roof") ? state.seedChoice : null);
+    // Ogród na dachu (P5.3): nasiona wybrane przez gracza (`seedChoice`), inaczej losowanie — zamawiane rośliny częściej.
+    const chosen = hasPerk(state, "roof") ? state.seedChoice : null;
+    const chain = pickChain(state.stats.merges, random, { chosen, orders: state.orders });
     // Zraszalnia: czasem od razu kiełek; Kozi Zakątek: nasionko obok takiego samego.
     const sprout = hasPerk(state, "water") && random() < PERKS.sproutChance;
     const item = { chain, level: sprout ? 2 : 1 };

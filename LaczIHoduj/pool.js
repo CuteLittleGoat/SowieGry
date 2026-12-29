@@ -3,7 +3,7 @@
 // za szybkie połączenia po sobie, roślina na szczycie łańcucha znika z pluskiem (premia i wolne pole).
 import { BOARD, CROSS_LEVEL, POOL } from "./config.js";
 import { createBoard, emptyCells, moveItem, spawnItem } from "./board.js";
-import { pickChain } from "./game.js";
+import { activeChains, drawChain } from "./game.js";
 
 /** Punkty za połączenie w roślinę poziomu `level` przy mnożniku `combo`. */
 export const mergePoints = (level, combo = 1) => Math.round(level * level * POOL.pointsPerLevel * combo);
@@ -15,9 +15,11 @@ export const mergePoints = (level, combo = 1) => Math.round(level * level * POOL
  */
 export function createPool({ merges = 0, random = Math.random } = {}) {
   const board = createBoard(BOARD);
+  // Rośliny rundy: tylko z okna doniczki (mało rodzajów — jest co łączyć w 45 sekund).
+  const pickChain = () => drawChain(activeChains(merges), random);
   // Na start kilka nasionek i kiełków z odblokowanych łańcuchów (od razu jest co łączyć).
   for (let count = 0; count < POOL.startItems; count += 1) {
-    spawnItem(board, { chain: pickChain(merges, random), level: 1 + Math.floor(random() * 2) }, random);
+    spawnItem(board, { chain: pickChain(), level: 1 + Math.floor(random() * 2) }, random);
   }
   const state = { time: POOL.seconds, score: 0, combo: 1, comboTime: 0, merges: 0, splashes: 0, over: false };
   const events = [];
@@ -39,7 +41,7 @@ export function createPool({ merges = 0, random = Math.random } = {}) {
   // Darmowa doniczka: nasionko na losowym wolnym polu (bez ładunków).
   function spawn() {
     if (state.over) return -1;
-    const item = { chain: pickChain(merges, random), level: 1 };
+    const item = { chain: pickChain(), level: 1 };
     const index = spawnItem(board, item, random);
     if (index < 0) emit("full");
     else emit("spawn", { index, item });

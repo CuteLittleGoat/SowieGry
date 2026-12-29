@@ -43,6 +43,7 @@ import {
 import {
   RENOVATION_STEPS,
   activeChains,
+  baseChains,
   createGame,
   defaultState,
   hasPerk,
@@ -58,6 +59,7 @@ import {
   poolReward,
   starterPack,
   potChains,
+  potWeights,
   validOrder,
 } from "../../LaczIHoduj/game.js";
 import { createPool, mergePoints } from "../../LaczIHoduj/pool.js";
@@ -346,7 +348,7 @@ test("dziewięć łańcuchów po 7 poziomów (z Baobabem) i siedem hybryd; donic
     pickChain(99, () => 0.999),
     "kaktus",
   );
-  // Okno doniczki (P5.2): Monstera i 5 ostatnio odblokowanych — przy 9 łańcuchach bez Pilei, Paproci i Kaktusa.
+  // Okno doniczki (P5.2; pełna waga, od K17 starsze rzadziej): Monstera i 5 ostatnio odblokowanych.
   assert.deepEqual(
     activeChains(400).map((entry) => entry.chain),
     ["monstera", "storczyk", "slonecznik", "truskawka", "lotos", "baobab"],
@@ -359,19 +361,93 @@ test("dziewięć łańcuchów po 7 poziomów (z Baobabem) i siedem hybryd; donic
     pickChain(400, () => 0.999),
     "baobab",
   );
-  for (let roll = 0; roll < 1; roll += 0.01)
-    assert.notEqual(
-      pickChain(400, () => roll),
-      "pilea",
-    );
   // Wybór gracza (Ogród na dachu): odblokowany łańcuch bez losowania, nieodblokowany — zwykłe losowanie.
   assert.equal(
-    pickChain(400, () => 0, "pilea"),
+    pickChain(400, () => 0, { chosen: "pilea" }),
     "pilea",
   );
   assert.equal(
-    pickChain(10, () => 0, "baobab"),
+    pickChain(10, () => 0, { chosen: "baobab" }),
     "monstera",
+  );
+});
+
+test("losowanie nasion (K17): starsze rośliny zostają w doniczce, a zamawiane wypadają częściej", () => {
+  // Wagi po kolei z tabeli `POT.chains` — jako obiekt { łańcuch: waga }.
+  const weights = (merges, orders) =>
+    Object.fromEntries(potWeights(merges, orders).map((entry) => [entry.chain, entry.weight]));
+  // Do 219 połączeń bez zmian (każda roślina z pełną wagą).
+  assert.deepEqual(weights(219), { monstera: 4, pilea: 3, paproc: 2, kaktus: 2, storczyk: 2, slonecznik: 2 });
+  // Paproć przy 300 połączeniach i Pilea, Paproć, Kaktus przy 400 — dalej w losowaniu, tylko rzadziej.
+  assert.equal(weights(299).paproc, 2);
+  assert.equal(weights(300).paproc, POT.oldWeight);
+  assert.deepEqual(weights(400), {
+    monstera: 4,
+    pilea: 1,
+    paproc: 1,
+    kaktus: 1,
+    storczyk: 2,
+    slonecznik: 2,
+    truskawka: 2,
+    lotos: 2,
+    baobab: 2,
+  });
+  // Każda odblokowana roślina wypada z doniczki przy każdej liczbie połączeń.
+  for (const { unlock } of POT.chains) {
+    const drawn = new Set();
+    for (let roll = 0; roll < 1; roll += 0.01) drawn.add(pickChain(unlock, () => roll));
+    assert.deepEqual(
+      [...drawn],
+      potChains(unlock).map((entry) => entry.chain),
+      `od ${unlock} połączeń`,
+    );
+  }
+  // Zamówienie: roślina dostaje dodatek do wagi (raz, także przy dwóch zamówieniach), hybryda — oba składniki.
+  const fern = { neighbor: "puszczyk", chain: "paproc", level: 4, count: 1 };
+  const hybrid = { neighbor: "pojdzka", chain: "alopaproc", level: 1, count: 1 };
+  assert.equal(weights(400, [fern]).paproc, POT.oldWeight + POT.wantedWeight);
+  assert.equal(weights(400, [fern]).pilea, POT.oldWeight);
+  assert.deepEqual(weights(400, [fern, null, hybrid]), {
+    ...weights(400),
+    paproc: POT.oldWeight + POT.wantedWeight,
+    kaktus: POT.oldWeight + POT.wantedWeight,
+  });
+  assert.deepEqual(baseChains("zlotolistka"), ["monstera", "pilea", "paproc", "kaktus"]);
+  // Roślina jeszcze nieodblokowana nie wchodzi do doniczki przez zamówienie.
+  assert.deepEqual(weights(0, [fern]), { monstera: 4 });
+
+  // W grze: zamówienie na paproć sprzed 300 połączeń (zapis gracza) da się wykonać — doniczka daje paprocie.
+  const saved = defaultState(0);
+  saved.stats.merges = 320;
+  saved.renovation = 999;
+  saved.orders[0] = { ...fern, level: 1 };
+  const state = loadState(JSON.parse(JSON.stringify(saved)), 0);
+  assert.deepEqual(state.orders[0], { ...fern, level: 1 }, "zamówienie z zapisu zostaje");
+  let step = 0;
+  const game = createGame({ state, random: () => (step++ % 97) / 97 });
+  let taps = 0;
+  while (!game.orderCells(0) && taps < 200) {
+    game.board.cells.fill(null);
+    state.pot.charges = 1;
+    game.tapPot();
+    taps += 1;
+  }
+  assert.ok(game.orderCells(0), "paproć wypadła z doniczki");
+  assert.ok(game.deliver(0));
+  assert.equal(state.stats.orders, 1);
+
+  // Basen Humbaka (45 sekund) — jak dotąd tylko rośliny z okna.
+  const inPool = new Set();
+  for (let roll = 0; roll < 1; roll += 0.01) {
+    const pool = createPool({ merges: 400, random: () => roll });
+    pool.spawn();
+    for (const item of pool.board.cells) if (item) inPool.add(item.chain);
+  }
+  assert.deepEqual(
+    [...inPool].sort(),
+    activeChains(400)
+      .map((entry) => entry.chain)
+      .sort(),
   );
 });
 
@@ -474,8 +550,9 @@ test("zamówienia: trzy sąsiadki, poziomy rosną z wykonanymi zamówieniami, pa
   });
   // Hybryda od 8 zamówień, gdy jej składniki są w doniczce (Monpilea po odblokowaniu Pilei).
   assert.equal(makeOrder("puszczyk", { done: 7, merges: 99 }, queue(0, 0, 0, 0)).chain, "monstera");
-  // Hybryda z nowych roślin, gdy oba składniki są w oknie doniczki (Storsłonek po Słoneczniku).
-  assert.equal(makeOrder("puszczyk", { done: 8, merges: 400 }, queue(0, 0.3)).chain, "storslonek");
+  // Hybryda, której oba składniki są odblokowane: z nowych roślin (Storsłonek) i — od K17 — ze starszych (Alopaproć).
+  assert.equal(makeOrder("puszczyk", { done: 8, merges: 400 }, queue(0, 0.5)).chain, "storslonek");
+  assert.equal(makeOrder("puszczyk", { done: 8, merges: 400 }, queue(0, 0.3)).chain, "alopaproc");
   assert.deepEqual(makeOrder("puszczyk", { done: 8, merges: 10 }, queue(0, 0)), {
     neighbor: "puszczyk",
     chain: "monpilea",

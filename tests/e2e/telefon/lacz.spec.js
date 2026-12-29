@@ -198,7 +198,7 @@ test("Łącz i Hoduj (uwagi L2, L3, L5): złote → diamentowa → tęczowa, Bao
   expect(after.leaves).toBe(200);
   expect(after.decor).toEqual({ lampki: true });
   await kram.getByRole("button", { name: "Zamknij" }).click();
-  // Ogród na dachu (wszystkie pomieszczenia odnowione): wybór nasion — Pilea, choć jest już poza oknem doniczki.
+  // Ogród na dachu (wszystkie pomieszczenia odnowione): wybór nasion — tylko Pilea.
   await game(page, "setMerges", 400);
   await game(page, "setRenovation", 999);
   await page.locator("[data-rooms]").click();
@@ -210,6 +210,57 @@ test("Łącz i Hoduj (uwagi L2, L3, L5): złote → diamentowa → tęczowa, Bao
   const index = await game(page, "tapPot");
   expect((await cells(page))[index].chain).toBe("pilea");
   expect(errors).toEqual([]);
+});
+
+test("Łącz i Hoduj: zamówienie na paproć z zapisu po 300 połączeniach — doniczka dalej daje paprocie (uwaga K17)", async ({
+  page,
+}, testInfo) => {
+  const project = uniqueProject(testInfo);
+  const errors = watchErrors(page);
+  await openGame(page, cloudUrl("/LaczIHoduj/", project));
+  // Zapis gracza: 320 połączeń (jest już Lotos), a sąsiadka od dawna czeka na paproć 2. poziomu.
+  await game(page, "setMerges", 320);
+  await game(page, "setOrder", 0, "paproc", 2, 1);
+  await game(page, "setOrder", 1, "monstera", 5, 1);
+  await game(page, "setOrder", 2, "lotos", 4, 1);
+  await game(page, "place", 0, 3, "kaktus");
+  await game(page, "save");
+  await page.evaluate(() => window.SowieCloud.flush());
+
+  const again = await page.context().newPage();
+  await page.close();
+  const errorsAgain = watchErrors(again);
+  await openGame(again, cloudUrl("/LaczIHoduj/", project));
+  await game(again, "hold", true);
+  // Zapis bez zmian: to samo zamówienie, te same rośliny, ta sama liczba połączeń.
+  expect((await game(again, "orders"))[0]).toEqual({ neighbor: "puszczyk", chain: "paproc", level: 2, count: 1 });
+  expect((await cells(again))[0]).toEqual({ chain: "kaktus", level: 3 });
+  expect((await game(again, "state")).stats.merges).toBe(320);
+  // Prawdziwa doniczka (12 ładunków, dokupowana w Kramie), aż wypadną dwa nasionka paproci; inne z niej — do kosza.
+  const ferns = await again.evaluate(() => {
+    const lab = window.LaczIHoduj;
+    lab.setLeaves(5000);
+    const found = [];
+    for (let tap = 0; tap < 600 && found.length < 2; tap += 1) {
+      if (lab.state().pot.charges < 1) lab.kram("doniczka");
+      const index = lab.tapPot();
+      if (index < 0) continue;
+      if (lab.cells()[index]?.chain === "paproc") found.push(index);
+      else lab.place(index, 0);
+    }
+    return found;
+  });
+  expect(ferns).toHaveLength(2);
+  expect(await game(again, "move", ferns[0], ferns[1])).toBe("merge");
+  const card = again.locator('[data-order="0"]');
+  await expect(card).toHaveClass(/is-ready/);
+  await card.click();
+  const state = await game(again, "state");
+  expect(state.stats.orders).toBe(1);
+  expect(state.orders[0].neighbor).toBe("puszczyk");
+  expect(state.cells[0]).toEqual({ chain: "kaktus", level: 3 });
+  expect(errors).toEqual([]);
+  expect(errorsAgain).toEqual([]);
 });
 
 // Przeciągnięcie rośliny z pola `from` na kartę zamówienia `slot` (cel — punkt palca nad kartą).

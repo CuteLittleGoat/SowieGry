@@ -197,13 +197,16 @@ export const HYBRIDS = Object.freeze({
 
 // Sowia doniczka: stuknięcie kładzie nasionko na losowym wolnym polu; ładunki (najwyżej `max`) wracają co `regen` s.
 // `chain` — łańcuch startowy; `chains` — łańcuchy doniczki z wagą losowania i liczbą połączeń, od której wchodzą.
-// `window` (P5.2): doniczka losuje z łańcucha startowego i `window` ostatnio odblokowanych (przy 9 łańcuchach plansza
-// 7 × 9 zapychałaby się różnymi nasionkami); starsze rośliny zostają na planszy, a Ogród na dachu pozwala je wybrać.
+// `window` (P5.2): łańcuch startowy i `window` ostatnio odblokowanych mają pełną wagę; starsze (K17) losują się nadal, ale
+// rzadziej — z wagą `oldWeight` (przy 9 łańcuchach plansza 7 × 9 nie zapycha się różnymi nasionkami). `wantedWeight` (K17)
+// — dodatek do wagi rośliny, na którą czeka sąsiadka. Basen Humbaka losuje tylko z okna.
 export const POT = Object.freeze({
   max: 12,
   regen: 3,
   chain: "monstera",
   window: 5,
+  oldWeight: 1,
+  wantedWeight: 3,
   chains: Object.freeze([
     Object.freeze({ chain: "monstera", weight: 4, unlock: 0 }),
     Object.freeze({ chain: "pilea", weight: 3, unlock: 10 }),

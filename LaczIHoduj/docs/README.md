@@ -86,8 +86,9 @@ wtedy „…”), stuknij ją — cały tekst pojawi się w dymku.
 Za zamówienie dostajesz **liście** i **gwiazdki odnowy** (licznik ze złotą gwiazdką pod liśćmi): im wyższy poziom
 rośliny, tym więcej (kiełek — 4 liście i 1 gwiazdka, roślina 5. poziomu — 45 liści i 3 gwiazdki; za drugą sztukę
 dodatkowa gwiazdka). Sąsiadka od razu prosi o coś nowego. Z czasem zamówienia są trudniejsze (wyższe poziomy, nowe
-rośliny z doniczki), a po kilku zamówieniach sąsiadki proszą czasem o **hybrydę** (90 liści i 4 gwiazdki). Gwiazdki
-wydajesz na odnawianie pomieszczeń szklarni (niżej).
+rośliny z doniczki), a po kilku zamówieniach sąsiadki proszą czasem o **hybrydę** (90 liści i 4 gwiazdki). Sowia doniczka
+częściej daje nasionka roślin, na które czekają sąsiadki, więc każde zamówienie da się wykonać. Gwiazdki wydajesz na
+odnawianie pomieszczeń szklarni (niżej).
 
 ## Sowie śledztwo
 
@@ -124,8 +125,8 @@ ułatwienie:
 Pomieszczenia, których jeszcze nie da się odnawiać, mają **kłódkę** i napis, które trzeba odnowić wcześniej.
 
 Kto odnowił już 10 dawnych pomieszczeń, zaczyna od Palmiarni — nic z dawnej odnowy nie ginie. Po Ogrodzie na dachu
-w oknie pomieszczeń pojawia się pole **„Nasiona w Sowiej doniczce”**: wybierz roślinę (albo „Losowo”), a doniczka będzie
-dawać jej nasionka.
+w oknie pomieszczeń pojawia się pole **„Nasiona w Sowiej doniczce”**: wybierz roślinę, a doniczka będzie dawać tylko jej
+nasionka. Przy „Losowo” losuje jak zwykle (rośliny z zamówień częściej).
 
 ## Kram ogrodnika
 
@@ -203,9 +204,11 @@ ma **12 ładunków** (licznik „12/12”); jeden ładunek wraca **co 3 sekundy*
 Na początku doniczka daje tylko nasionka Monstery. Kolejne rośliny dochodzą z liczbą połączeń (hybrydy też się
 liczą): **Pilea po 10 połączeniach**, **Paproć po 30**, **Kaktus po 60**, **Storczyk po 100**, **Słonecznik po 150**,
 **Truskawka po 220**, **Lotos po 300** i **Baobab po 400** — gra ogłasza to komunikatem „Nowa roślina w Sowiej
-doniczce”. Doniczka losuje nasionko spośród Monstery (najczęściej) i **pięciu ostatnio odblokowanych roślin** —
-starsze rośliny zostają na półkach, a po odnowieniu Ogrodu na dachu można je wybrać. Gdy półki są pełne, doniczka nic nie kładzie i nie zużywa
-ładunku — wtedy połącz albo skompostuj jakąś roślinę.
+doniczce”. Doniczka losuje nasionko spośród **wszystkich odblokowanych roślin**: najczęściej Monstery, a starsze
+rośliny (dawniejsze niż pięć ostatnio odblokowanych) trochę rzadziej. **Gdy sąsiadka prosi o jakąś roślinę, doniczka
+częściej daje jej nasionka** (przy hybrydzie — nasionka jej składników). Po odnowieniu Ogrodu na dachu możesz też wybrać,
+jakie nasionka daje doniczka. Gdy półki są pełne, doniczka nic nie kładzie i nie zużywa ładunku — wtedy połącz albo
+skompostuj jakąś roślinę.
 
 ## Kompost
 
