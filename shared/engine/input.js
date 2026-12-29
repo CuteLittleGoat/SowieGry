@@ -213,6 +213,9 @@ export function bindInput(element, onGesture, options = {}) {
     keys.delete(action);
     if (action === "action") onGesture({ type: "release", source: "keyboard" });
   };
+  // Okno straciło fokus (inne okno, powiadomienie): puszczenie klawisza trafi gdzie indziej, więc zwalniamy wszystkie —
+  // inaczej trzymana strzałka zostawałaby „wciśnięta” po powrocie (uwaga K16).
+  const onBlur = () => keys.clear();
   const blockMenu = (event) => event.preventDefault();
 
   let timer = setInterval(() => recognizer.update(now()), 30);
@@ -224,6 +227,7 @@ export function bindInput(element, onGesture, options = {}) {
   if (options.keyboard !== false) {
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
   }
 
   return {
@@ -240,6 +244,7 @@ export function bindInput(element, onGesture, options = {}) {
       element.removeEventListener("contextmenu", blockMenu);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
     },
   };
 }

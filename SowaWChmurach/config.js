@@ -267,9 +267,10 @@ export const OCEAN = Object.freeze({
   exitInvulnerable: 2,
 });
 
-// Przechylanie telefonu (E6d, opcja): martwa strefa `dead`°, pełna prędkość `speed` m/s od `full`°; sowa dochodzi
-// do prędkości z przechyłu z szybkością `response` (1/s).
-export const TILT = Object.freeze({ dead: 3, full: 25, speed: 9, response: 10 });
+// Przechylanie telefonu (E6d, opcja): martwa strefa `dead`°, pełna prędkość `speed` m/s od `full`° (stopnie prawdziwego
+// przechyłu ekranu od pozycji „prosto”); sowa dochodzi do prędkości z przechyłu z szybkością `response` (1/s). Pozycja
+// „prosto” — średnia z pierwszych `settle` s lotu (uwaga K16).
+export const TILT = Object.freeze({ dead: 3, full: 18, speed: 9, response: 10, settle: 0.4 });
 
 // Strefy wysokości (Analiza 2, rozdz. 3.3): kolory nieba (góra, dół) i nazwy. Od uwagi C2 (2026-11-01) ponad
 // Kosmosem co 400 m: Mgławica, siedem krain z mitologii świata (krajobrazy i symbole, bez wizerunków bóstw — realms.js)

@@ -224,17 +224,37 @@ test("Sowa w Chmurach: Niebiański Ocean — 20 s na humbakach z pieśnią, ster
   expect(errors).toEqual([]);
 });
 
-// Przechył w prawo o 20° (oś zależna od obrotu ekranu: pion — gamma, poziom — beta) jako zdarzenie czujnika.
-async function tiltRight(page) {
-  await page.evaluate(() => {
-    const angle = window.screen.orientation?.angle ?? 0;
-    const event = new Event("deviceorientation");
-    Object.defineProperties(event, {
-      beta: { value: angle === 90 ? 20 : angle === 270 ? -20 : 0 },
-      gamma: { value: angle === 0 ? 20 : angle === 180 ? -20 : 0 },
-    });
-    window.dispatchEvent(event);
-  });
+// Zdarzenie czujnika: telefon pochylony o `pitch`° (0 — leży, 90 — pionowo), przekrzywiony o `roll`° (dodatnie — prawa
+// krawędź ekranu w dół), przeliczone na beta i gamma dla obecnego obrotu ekranu.
+async function hold(page, pitch, roll) {
+  await page.evaluate(
+    ([pitch, roll]) => {
+      const rad = Math.PI / 180;
+      const right = Math.sin(roll * rad) * Math.sin(pitch * rad);
+      const up = -Math.cos(roll * rad) * Math.sin(pitch * rad);
+      const angle = window.screen.orientation?.angle ?? 0;
+      const [x, y] = { 0: [right, up], 90: [up, -right], 180: [-right, -up], 270: [-up, right] }[angle];
+      let beta = Math.asin(-y) / rad;
+      let gamma = Math.atan2(x, Math.cos(pitch * rad)) / rad;
+      if (gamma >= 90 || gamma < -90) {
+        gamma += gamma > 0 ? -180 : 180;
+        beta = 180 - beta;
+      }
+      const event = new Event("deviceorientation");
+      Object.defineProperties(event, { beta: { value: beta }, gamma: { value: gamma } });
+      window.dispatchEvent(event);
+    },
+    [pitch, roll],
+  );
+}
+
+// Najkrótsze przesunięcie sowy w bok od `x0` (także przez krawędź kolumny, w metrach).
+const shift = async (page, x0) => (((((await state(page)).owl.x - x0 + 13.5) % 9) + 9) % 9) - 4.5;
+
+// Czeka, aż lot potrwa jeszcze `seconds` s czasu gry.
+async function fly(page, seconds) {
+  const until = (await state(page)).time + seconds;
+  await page.waitForFunction((time) => window.SowaWChmurach.state().time >= time, until, { timeout: 20_000 });
 }
 
 test("Sowa w Chmurach: przechylanie telefonu — przełącznik, zapis w dokumencie gry (emulator), przechył przesuwa sowę", async ({
@@ -271,13 +291,92 @@ test("Sowa w Chmurach: przechylanie telefonu — przełącznik, zapis w dokumenc
   await expect(again.locator("[data-tilt]")).toHaveAttribute("aria-pressed", "true");
   await again.locator("[data-start]").click();
   const x0 = (await state(again)).owl.x;
-  await tiltRight(again);
-  expect((await again.evaluate(() => window.SowaWChmurach.tilt())).angle).toBe(20);
+  // Pozycja z początku lotu = „prosto”, dopiero od niej przechył o 20°.
+  await hold(again, 60, 0);
+  await fly(again, 0.6);
+  await hold(again, 60, 24);
+  expect((await again.evaluate(() => window.SowaWChmurach.tilt())).angle).toBeCloseTo(20.6, 1);
   // Sowa jedzie w prawo (przesunięcie liczone z przejściem przez krawędź kolumny).
-  await expect
-    .poll(async () => (((((await state(again)).owl.x - x0 + 13.5) % 9) + 9) % 9) - 4.5, { timeout: 8000 })
-    .toBeGreaterThan(1);
+  await expect.poll(() => shift(again, x0), { timeout: 8000 }).toBeGreaterThan(1);
   expect(errorsAgain).toEqual([]);
+});
+
+test("Sowa w Chmurach: włączone przechylanie i telefon trzymany prawie pionowo — sowa sama nie ucieka w bok (uwaga K16)", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(() => {
+    if (window.DeviceOrientationEvent) window.DeviceOrientationEvent.requestPermission = async () => "granted";
+  });
+  await openGame(page);
+  test.skip(!(await page.evaluate(() => window.SowaWChmurach.tilt().supported)), "bez czujnika orientacji");
+  const toggle = page.locator("[data-tilt]");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.locator("[data-start]").click();
+  await expect(page.locator(".sowie-toast-chip", { hasText: "Przechylanie telefonu steruje sową" })).toBeVisible();
+  const x0 = (await state(page)).owl.x;
+  // 80° i kilka stopni w lewo; dłoń lekko drży.
+  for (const roll of [-4, -5, -3, -4, -5, -4]) {
+    await hold(page, 80, roll);
+    await fly(page, 0.4);
+  }
+  expect(await shift(page, x0)).toBeCloseTo(0, 5);
+  // Celowy przechył nadal działa.
+  await hold(page, 80, -25);
+  await expect.poll(() => shift(page, x0), { timeout: 8000 }).toBeLessThan(-1);
+  expect(errors).toEqual([]);
+});
+
+test("Sowa w Chmurach: strzałka puszczona poza grą i palec przesunięty w pauzie nie ruszają sowy po powrocie (uwaga K16)", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const errors = watchErrors(page);
+  await openGame(page);
+  await page.locator("[data-start]").click();
+  const wznow = async () => {
+    await page.locator('[data-pause="resume"]').click();
+    await expect(page.locator(".sowie-ui-pause")).toBeHidden({ timeout: 15_000 });
+  };
+  // Okno traci fokus z wciśniętą strzałką — puszczenia klawisza strona już nie zobaczy.
+  await page.keyboard.down("ArrowLeft");
+  const x0 = (await state(page)).owl.x;
+  await expect.poll(async () => Math.abs(await shift(page, x0)), { timeout: 5000 }).toBeGreaterThan(0.3);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await wznow();
+  // Rozpęd po klawiszu gaśnie w ułamku sekundy, potem sowa stoi.
+  await fly(page, 1);
+  // (0,4 s — przy 9 m/s to jeszcze nie całe okrążenie kolumny).
+  const x1 = (await state(page)).owl.x;
+  await fly(page, 0.4);
+  expect(await shift(page, x1)).toBeCloseTo(0, 5);
+
+  // Palec na planszy przez całą pauzę: liczy się tylko ruch po wznowieniu.
+  const palec = (type, dx) =>
+    page.evaluate(
+      ([type, dx]) => {
+        const stage = document.querySelector("[data-stage]");
+        const box = stage.getBoundingClientRect();
+        const init = { pointerId: 9, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true };
+        stage.dispatchEvent(
+          new PointerEvent(type, { ...init, clientX: box.x + box.width / 2 + dx, clientY: box.y + box.height * 0.7 }),
+        );
+      },
+      [type, dx],
+    );
+  await palec("pointerdown", 0);
+  await palec("pointermove", 40);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await palec("pointermove", -80);
+  await wznow();
+  await fly(page, 0.5);
+  const x2 = (await state(page)).owl.x;
+  await palec("pointermove", -80);
+  await fly(page, 0.5);
+  expect(await shift(page, x2)).toBeCloseTo(0, 5);
+  await palec("pointerup", -80);
+  expect(errors).toEqual([]);
 });
 
 test("Sowa w Chmurach: przechylanie na iPhonie — odmowa zgody zostawia sterowanie palcem, zgoda włącza", async ({

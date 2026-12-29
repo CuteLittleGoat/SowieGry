@@ -10,7 +10,7 @@ import { createOwlBody, stepOwl, steerBy, wrapDelta } from "../../SowaWChmurach/
 import { mix, skyAt } from "../../SowaWChmurach/render.js";
 import { BLEND, createScenery, zoneWeights } from "../../SowaWChmurach/scenery.js";
 import { REALMS } from "../../SowaWChmurach/realms.js";
-import { sideAngle, tiltSpeed } from "../../SowaWChmurach/tilt.js";
+import { createTiltSteering, sideAngle, tiltSpeed } from "../../SowaWChmurach/tilt.js";
 import { near } from "./pomocniki.mjs";
 
 const STEP = 1 / 120;
@@ -95,23 +95,87 @@ test("krainy ponad Kosmosem (uwaga C2): każda ma oprawę z realms.js, własne n
   assert.deepEqual(Object.keys(REALMS).sort(), above.map((zone) => zone.id).sort());
 });
 
-test("przechylanie: kąt w bok według obrotu ekranu (pion — gamma, poziom — beta ze znakiem strony)", () => {
+// Odczyt czujnika (beta, gamma — kolejność obrotów Z-X-Y z normy W3C) dla telefonu pochylonego o `pitch`° (0 — leży
+// ekranem do góry, 90 — pionowo, 120 — nad głową) i przekrzywionego o `roll`° (dodatnie — prawa krawędź ekranu w dół).
+function reading(pitch, roll, screenAngle = 0) {
+  const rad = Math.PI / 180;
+  const right = Math.sin(roll * rad) * Math.sin(pitch * rad);
+  const up = -Math.cos(roll * rad) * Math.sin(pitch * rad);
+  // Siła ciężkości w osiach telefonu: pion, ekran obrócony o 90° (góra telefonu w lewo) i o 270° (w prawo).
+  const [x, y] = { 0: [right, up], 90: [up, -right], 270: [-up, right] }[screenAngle];
+  let beta = Math.asin(-y) / rad;
+  let gamma = Math.atan2(x, Math.cos(pitch * rad)) / rad;
+  if (gamma >= 90 || gamma < -90) {
+    gamma += gamma > 0 ? -180 : 180;
+    beta = 180 - beta;
+  }
+  return { beta, gamma };
+}
+
+test("przechylanie: przechył ekranu w bok według obrotu ekranu", () => {
+  const flat = { beta: 0, gamma: -7 };
+  near(sideAngle(flat, 0), -7, 1e-9, "pion");
+  near(sideAngle(flat, 180), 7, 1e-9, "do góry nogami");
   const tilt = { beta: 12, gamma: -7 };
-  assert.equal(sideAngle(tilt, 0), -7);
-  assert.equal(sideAngle(tilt, 90), 12);
-  assert.equal(sideAngle(tilt, 180), 7);
-  assert.equal(sideAngle(tilt, 270), -12);
-  assert.equal(sideAngle(tilt, -90), -12);
+  near(sideAngle(tilt, 90), 12, 1e-9, "poziom, góra telefonu w lewo");
+  near(sideAngle(tilt, 270), -12, 1e-9, "poziom, góra telefonu w prawo");
+  near(sideAngle(tilt, -90), -12, 1e-9, "ujemny kąt ekranu");
   assert.equal(sideAngle({ beta: null, gamma: null }, 0), 0);
   assert.equal(sideAngle({}, 90), 0);
 });
 
-test("przechylanie: martwa strefa 3°, pełna prędkość od 25°, liniowo pomiędzy, przycięcie i złe dane", () => {
+test("przechylanie: telefon trzymany prawie pionowo albo nad głową nie zawyża przechyłu i nie myli stron (uwaga K16)", () => {
+  for (const screenAngle of [0, 90, 270]) {
+    for (const pitch of [20, 45, 70, 80, 85, 89, 91, 95, 120, 150]) {
+      for (const roll of [-20, -5, -2, 0, 2, 5, 20]) {
+        const name = `${screenAngle}/${pitch}/${roll}`;
+        const angle = sideAngle(reading(pitch, roll, screenAngle), screenAngle);
+        assert.ok(Math.abs(angle) <= Math.abs(roll) + 1e-6, `${name}: ${angle}`);
+        assert.ok(Math.abs(angle) < 1e-6 ? roll === 0 : Math.sign(angle) === Math.sign(roll), `${name}: strona`);
+      }
+    }
+  }
+  // Zgłoszenie gracza: 85° i 2° w lewo dawały prawie pełną prędkość w lewo.
+  assert.ok(reading(85, -2).gamma < -20);
+  assert.equal(tiltSpeed(sideAngle(reading(85, -2), 0)), 0);
+});
+
+test("przechylanie: „prosto” to pozycja z początku lotu; po pauzie liczona od nowa; bez czujnika — null", () => {
+  const steering = createTiltSteering();
+  assert.equal(steering.step(STEP), null);
+  // Telefon trzymany 12° w lewo, a stuknięcie w Start na chwilę go przekrzywia.
+  const settle = Math.ceil(TILT.settle / STEP) + 1;
+  for (let index = 0; index < settle; index += 1) {
+    steering.read(reading(80, index % 2 ? -11 : -13), 0);
+    assert.equal(steering.step(STEP), 0, "przez pierwsze ułamki sekundy sowa stoi");
+  }
+  const angleOf = (roll) => sideAngle(reading(80, roll), 0);
+  near(steering.zero(), angleOf(-12), 0.1, "średnia z odczytów");
+  for (const roll of [-14, -12, -10]) {
+    steering.read(reading(80, roll), 0);
+    assert.equal(steering.step(STEP), 0, `${roll}° — nadal prosto`);
+  }
+  steering.read(reading(80, 0), 0);
+  assert.ok(steering.step(STEP) > 4, "przechył w prawo od tej pozycji");
+  steering.read(reading(80, -40), 0);
+  assert.equal(steering.step(STEP), -TILT.speed);
+  // Powrót po pauzie z telefonem trzymanym inaczej.
+  steering.reset();
+  for (let index = 0; index < settle; index += 1) assert.equal(steering.step(STEP), 0);
+  assert.equal(steering.step(STEP), 0);
+  near(steering.zero(), angleOf(-40), 1e-6, "nowa pozycja");
+  // Wyłączenie zapomina odczyt.
+  steering.clear();
+  assert.equal(steering.angle(), null);
+  assert.equal(steering.step(STEP), null);
+});
+
+test("przechylanie: martwa strefa 3°, pełna prędkość od 18°, liniowo pomiędzy, przycięcie i złe dane", () => {
   assert.equal(tiltSpeed(0), 0);
   assert.equal(tiltSpeed(TILT.dead), 0);
   assert.equal(tiltSpeed(-2.5), 0);
-  near(tiltSpeed(14), ((14 - TILT.dead) / (TILT.full - TILT.dead)) * TILT.speed, 1e-9, "14°");
-  near(tiltSpeed(-14), -tiltSpeed(14), 1e-9, "symetria");
+  near(tiltSpeed(10), ((10 - TILT.dead) / (TILT.full - TILT.dead)) * TILT.speed, 1e-9, "10°");
+  near(tiltSpeed(-10), -tiltSpeed(10), 1e-9, "symetria");
   assert.equal(tiltSpeed(TILT.full), TILT.speed);
   assert.equal(tiltSpeed(60), TILT.speed);
   assert.equal(tiltSpeed(-170), -TILT.speed);

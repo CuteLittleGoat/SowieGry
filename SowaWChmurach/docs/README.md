@@ -69,8 +69,12 @@ lotu. Głośność muzyki i efektów ustawisz w dawnym menu (zakładka Sowa) alb
 - Za lewą krawędzią ekranu sowa wychodzi z prawej strony (i odwrotnie) — to często najkrótsza droga.
 - Sowa odbija się tylko wtedy, gdy **spada** na platformę z góry. Lecąc w górę, przelatuje przez gałązki.
 - **Przechylanie telefonu** włączasz na ekranie tytułowym przyciskiem **„Przechylanie: wyłączone”** (zmieni się na
-  „włączone”; ustawienie zapamiętuje się w chmurze). Lekkie przechylenie (do ok. 3°) nic nie robi, im mocniej
-  przechylisz, tym szybciej sowa leci w bok (najszybciej od ok. 25°). Przeciąganie palcem i klawisze działają dalej
+  „włączone”; ustawienie zapamiętuje się w chmurze, a na początku lotu gra o nim przypomina: „Leć wysoko!
+  Przechylanie telefonu steruje sową”). **„Prosto” znaczy tak, jak trzymasz telefon w chwili startu** — możesz grać
+  na siedząco, na leżąco i z telefonem prawie pionowo; po pauzie gra ustala to od nowa. Lekkie przechylenie (do ok. 3°)
+  nic nie robi, im mocniej przechylisz, tym szybciej sowa leci w bok (najszybciej od ok. 18°). **Sowa ucieka w bok, choć
+  jej nie dotykasz?** Sprawdź, czy przechylanie nie jest włączone, i wyłącz je tym samym przyciskiem albo zatrzymaj grę
+  i wznów, trzymając telefon wygodnie. Przeciąganie palcem i klawisze działają dalej
   i mają pierwszeństwo. Na iPhonie telefon zapyta o zgodę na **czujnik ruchu** — bez zgody zostaje sterowanie
   palcem („Bez zgody na czujnik ruchu — steruj palcem.”). Po ponownym otwarciu gry iPhone może zapytać jeszcze raz
   (przy stuknięciu Start). Na komputerze tego przycisku nie ma.

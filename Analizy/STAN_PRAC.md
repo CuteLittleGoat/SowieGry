@@ -4,7 +4,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadanie (Sowie Ogrody: 10 nowych plansz, rozdziały 23–32) jest skończone; jego
 opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10–K15.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K10–K16.
 - Cały plan: `ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
@@ -13,7 +13,7 @@ opis: `git show ecf8cbd:Analizy/STAN_PRAC.md`.
 **Event trwa (2026-12-29).** Właściciel przyjął wszystkie propozycje (D1–D6), kazał wdrażać i sam włączył event. Gracz jest
 w trakcie śledztwa (jedno urządzenie naraz), więc każda poprawka musi zostawić zdobyte wskazówki. Wszystkie etapy są
 zrobione. Po nich: poczekalnia zapisów (K15) — zmiany sprzed szybkiego wyjścia ze strony nie przepadają
-(`../docs/Documentation.md`, rozdz. „Poczekalnia zapisów”).
+(`../docs/Documentation.md`, rozdz. „Poczekalnia zapisów”) — i przechylanie telefonu w Sowie w Chmurach (K16).
 
 | Etap | Co                                                                                | Stan      |
 | ---- | --------------------------------------------------------------------------------- | --------- |

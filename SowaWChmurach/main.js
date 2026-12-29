@@ -23,7 +23,7 @@ import { createZnajdzka } from "../SowieEventy/silnik/znajdzka.js";
 import { DIFFICULTIES, FEVER, GAME_ID, GAME_SOUNDS, GOATS, HAZARDS, OCEAN, WORLD, ZONES } from "./config.js";
 import { createRun } from "./game.js";
 import { createRenderer } from "./render.js";
-import { sideAngle, tiltSpeed } from "./tilt.js";
+import { createTiltSteering } from "./tilt.js";
 import { createTutorial } from "./tutorial.js";
 
 const cloud = window.SowieCloud;
@@ -208,14 +208,13 @@ const tiltSupported =
 const tiltNeedsPermission = tiltSupported && typeof window.DeviceOrientationEvent.requestPermission === "function";
 let tiltOn = false;
 let tiltGranted = !tiltNeedsPermission;
-// Ostatni kąt przechyłu w bok (°); null — czujnik jeszcze nic nie przysłał.
-let tiltAngle = null;
+const tilting = createTiltSteering();
 
-// Odczyt czujnika: kąt przechyłu w bok względem aktualnego obrotu ekranu.
+// Odczyt czujnika: przechył w bok względem aktualnego obrotu ekranu.
 function onOrientation(event) {
   if (event.gamma == null && event.beta == null) return;
   const angle = window.screen?.orientation?.angle ?? (Number(window.orientation) || 0);
-  tiltAngle = sideAngle(event, angle);
+  tilting.read(event, angle);
 }
 
 // Zgoda na czujnik ruchu (tylko iPhone, po stuknięciu); zwraca, czy jest.
@@ -235,7 +234,7 @@ function setTiltOn(value, { save = true } = {}) {
   if (value) window.addEventListener("deviceorientation", onOrientation);
   else {
     window.removeEventListener("deviceorientation", onOrientation);
-    tiltAngle = null;
+    tilting.clear();
   }
   tiltButton.setAttribute("aria-pressed", String(value));
   tiltButton.textContent = value ? "Przechylanie: włączone" : "Przechylanie: wyłączone";
@@ -417,6 +416,8 @@ function startRun() {
   heightShown = "";
   animator.set("skok");
   view.lockScale(true);
+  // Telefon trzymany jak w chwili startu = „prosto”.
+  tilting.reset();
   shell.setActive(true);
   progress.beginRun(GAME_ID, { difficulty });
   cloud?.updateGame?.(GAME_ID, { difficulty }, { delayMs: 2000 });
@@ -424,6 +425,7 @@ function startRun() {
   playMusic(flightMusic());
   if (tutorial)
     toasts.show("Samouczek: 5 krótkich kroków — leć za podpowiedziami!", { kind: "info", key: "samouczek" });
+  else if (tiltOn) toasts.show("Leć wysoko! Przechylanie telefonu steruje sową", { kind: "success" });
   else toasts.show(game.state.cozy ? "Tryb Przytulny — bez końca gry" : "Leć wysoko!", { kind: "success" });
   audio?.unduck?.();
 }
@@ -731,7 +733,7 @@ function update(step) {
   if (screen === "playing" && game) {
     if (shell.state() === "running" && !testHold) {
       game.setKeys(input.isKeyDown("left"), input.isKeyDown("right"));
-      game.setTilt(tiltOn && tiltAngle !== null ? tiltSpeed(tiltAngle) : null);
+      game.setTilt(tiltOn ? tilting.step(step) : null);
       game.update(step);
       handleEvents();
       if (screen === "playing") tutorial?.update(game.state, step);
@@ -826,11 +828,12 @@ const input = bindInput(
       shell.pause("gracz");
       return;
     }
-    if (shell.state() !== "running") return;
+    // Położenie palca śledzimy też w pauzie — inaczej po wznowieniu sowa odskakiwałaby o cały ruch z pauzy.
     if (gesture.type === "press" && gesture.source !== "keyboard") lastDragX = 0;
     else if (gesture.type === "drag") {
-      game.steer((gesture.dx - lastDragX) * renderer.metersPerPixel());
+      const moved = gesture.dx - lastDragX;
       lastDragX = gesture.dx;
+      if (shell.state() === "running") game.steer(moved * renderer.metersPerPixel());
     }
   },
   { swipeMs: -1 },
@@ -869,7 +872,11 @@ fetch(new URL("audio.json", AUDIO_BASE))
 shell.onChange?.((change) => {
   if (change.state === "countdown") play(change.count > 1 ? "odliczanie" : "odliczanie-start");
   if (change.state === "paused") audio?.duck?.(0.3);
-  else if (change.state === "running") audio?.unduck?.();
+  else if (change.state === "running") {
+    audio?.unduck?.();
+    // Po pauzie telefon bywa trzymany inaczej — „prosto” liczymy od nowa.
+    tilting.reset();
+  }
 });
 
 showRecord();
@@ -939,7 +946,13 @@ window.SowaWChmurach = Object.freeze({
   fever: () => game?.giveFever(),
   ocean: () => game?.giveOcean(),
   tutorial: () => tutorial?.progress() ?? null,
-  tilt: () => ({ supported: tiltSupported, on: tiltOn, granted: tiltGranted, angle: tiltAngle }),
+  tilt: () => ({
+    supported: tiltSupported,
+    on: tiltOn,
+    granted: tiltGranted,
+    angle: tilting.angle(),
+    zero: tilting.zero(),
+  }),
   music: () => audio?.currentMusic?.() ?? null,
   extras: () =>
     game
