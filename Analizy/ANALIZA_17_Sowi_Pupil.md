@@ -569,3 +569,16 @@ Identyfikator `pupil` zostaje taki sam, nawet jeśli gra dostanie kiedyś inną 
 - **Co czyni grę „cozy”** (bezpieczeństwo, dostatek, łagodność):
   [UX Collective](https://uxdesign.cc/the-calm-and-charm-of-cosy-games-in-a-chaotic-world-7f29dbd8f4d9). Gra, która nie karze
   za nieobecność: [Neko Atsume](https://ludusnovus.net/2015/07/30/the-feline-grace-of-neko-atsume).
+
+## 20. Wdrożenie i różnice względem planu
+
+Gra jest zrobiona (2026-12-29). Dokładny opis: `../SowiPupil/docs/Documentation.md`. Inaczej niż w planie:
+
+- **Przyciski:** na ścianie pokoiku wiszą Kramik, Album, a w razie potrzeby Domownicy i Apteczka. **Sztuczki** są na dole,
+  obok Nakarm, Pobaw się, Umyj i Lampki, bo używa się ich codziennie.
+- **Ubranka:** 11 dodatków z Garderoby i 9 narysowanych dla tej gry (plan: 14 i 6), razem dalej 20.
+- **Pliki:** `scena.js`, `opieka.js`, `karma.js`, `rzeczy.js`, `zachowanie.js`, `ikony.js` i `zwierzak/widok.js` wyszły
+  z `main.js` i `pokoik.js`. Rysunki są w kodzie, a w `assets/svg/pupil/` leży tylko 6 obrazków karty i instrukcji.
+- **„Zagraj w każdą z ośmiu gier”:** Pupil jest zwykłą grą, więc wchodzi do tego osiągnięcia i do zdjęcia Galerii.
+  Zdobyte wcześniej zostają.
+- **Karta gry** stoi przed Sowimi Fiolkami, więc Fiolki mają odtąd przystanek „9. Pracownia”.

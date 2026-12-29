@@ -1,51 +1,35 @@
-# Stan prac — „Sowie Fiolki” i event „Sowa Alchemik”
+# Stan prac — „Sowi Pupil”
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Poprzednie zadanie (Sowie Eventy, „Kto liże cukierki?”) jest skończone; jego opis:
-`git show 09c1cca:Analizy/STAN_PRAC.md`.
+(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: Sowie Fiolki, event „Sowa Alchemik” i mapa
+„post-apo” (`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
 
 - Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K24.
-- Cały plan: `ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`.
+- Plan i różnice względem planu: `ANALIZA_17_Sowi_Pupil.md` (rozdz. 14 i 20).
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-**Trwa wdrażanie (polecenie właściciela z 2026-12-29, K21).** Decyzje D1–D8 z Analizy 16 są przyjęte według propozycji.
-Gracz skończył śledztwo Sowy Noir, więc zmiany w silniku eventów i na Farmie mogą iść na `main` od razu po testach.
-Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, dochodzi nowa mapa w Sowich Ogrodach (K22).
+**Na stronie od 2026-12-29 (`be5498b`):** Sowie Fiolki (ukryte do zdobycia nagrody), event „Eliksir Dobrego Hu-hu” (włącza go
+właściciel w panelu admina), mapa „post-apo” w Sowich Ogrodach, blokada dwóch eventów naraz (K23) i Atlas grafik.
 
-| Etap | Co                                                      | Stan      |
-| ---- | ------------------------------------------------------- | --------- |
-| 0    | Analiza                                                 | ✅ gotowa |
-| 1    | Reguły Firestore z grą `fiolki` (publikuje właściciel)  | ✅        |
-| 2    | Zasady, rozwiązywanie i losowanie plansz                | ✅        |
-| 3    | Strona gry (podgląd tylko z `?cloud=memory`)            | ✅        |
-| 4    | Uogólnienie silnika eventów, Noir bez zmian             | ✅        |
-| 5    | Rejestr gier, `GAME_IDS`, ukrycie gry do zdobycia       | ✅        |
-| 6    | Farma: liczniki, napisy, kociołek                       | ✅        |
-| 7    | Dziupla: Sowa Alchemik, Księga receptur, finał, nagroda | ✅        |
-| 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | ✅        |
-| 8a   | Sowie Ogrody: mapa „post-apo” (K22)                     | ✅        |
-| 9    | Atlas grafik (osobny commit)                            | ✅        |
+**Sowi Pupil (K24):** decyzje D1–D10 przyjęte według propozycji, bez wersji demo, w Kramiku także zabawki i ubranka.
 
-Etapy 2–8a idą na `main` razem, po pełnych testach. Atlas grafik (etap 9) idzie zaraz po nich, w osobnym commicie.
-
-## Następne zadanie: „Sowi Pupil” (K24)
-
-Plan: `ANALIZA_17_Sowi_Pupil.md`, decyzje D1–D10 przyjęte według propozycji, bez wersji demo; w Kramiku także zabawki i ubranka (prośba z 2026-12-29). Praca na gałęzi roboczej,
-w osobnych commitach, dopiero po publikacji etapów 2–9 z tabeli wyżej.
-
-| Etap | Co                                                                     | Stan |
-| ---- | ---------------------------------------------------------------------- | ---- |
-| 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅   |
-| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | ✅   |
-| 3    | 12 postaci i ich animacje (przyjęte z góry, bez czekania na oglądanie) |      |
-| 4–10 | Reszta według rozdz. 14 analizy                                        |      |
+| Etap | Co                                                                     | Stan              |
+| ---- | ---------------------------------------------------------------------- | ----------------- |
+| 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅                |
+| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | ✅                |
+| 3    | 12 postaci i ich animacje (przyjęte z góry, bez czekania na oglądanie) | ✅                |
+| 4–7  | Koszyki, pokoik, opieka, 9 zabaw, Wielki dzień, Babcia, Kramik, Album  | ✅                |
+| 8    | Karta gry, zadania, osiągnięcia, „Jak grać?”, Rekordy, dokumentacja    | ✅                |
+| 9    | Pełne testy i publikacja na `main`                                     | trwa              |
+| 10   | Atlas grafik (osobny commit, ID od 18500)                              | po publikacji gry |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
 1. Zapis gracza jest najważniejszy: zdobyty strój Sowy Noir i ślad po skończonym śledztwie muszą zostać.
-2. Reguły znają grę `fiolki`, a od etapu 5 jest ona w `GAME_IDS` (`shared/sowie-cloud.js`) i w rejestrze, ukryta do zdobycia nagrody.
+2. Reguły znają gry `fiolki` i `pupil`; obie są w `GAME_IDS` (`shared/sowie-cloud.js`) i w rejestrze. Fiolki są ukryte do
+   zdobycia nagrody.
 3. Eventy włącza tylko właściciel w panelu admina.
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
