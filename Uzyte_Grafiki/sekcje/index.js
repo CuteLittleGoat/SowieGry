@@ -16,6 +16,7 @@ import { SECTION as farmaLas } from "./farma-las.js";
 import { SECTION as farmaPrzychodnia } from "./farma-przychodnia.js";
 import { SECTION as farmaMiejsca } from "./farma-swiat.js";
 import { SECTION as farmaWnetrza } from "./farma-wnetrza.js";
+import { SECTION as fiolki } from "./fiolki.js";
 import { SECTION as ucieczka } from "./ucieczka.js";
 import { SECTION as lacz } from "./lacz.js";
 import { SECTION as ogrody } from "./ogrody.js";
@@ -32,6 +33,7 @@ export const SECTIONS = [
   ogrody,
   lacz,
   trojki,
+  fiolki,
   farmaMiejsca,
   farmaRosliny,
   farmaElementy,

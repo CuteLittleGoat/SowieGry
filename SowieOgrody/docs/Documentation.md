@@ -468,7 +468,7 @@ a po zakończeniu dopisać nowe problemy.
 
 ### Kolejność, która oszczędza czas
 
-1. Dane i symulator → rysunki ze zrzutami → **pomiar kosztu każdego tła** (porównanie z dawnymi) → testy Ogrodów i Dziupli → dopiero wtedy pełny `npm test` (ok. 35–40 minut). Tym razem pełny przebieg trzeba było powtarzać trzy razy: przez za ciężkie tło, przez liczbę 86 w teście Dziupli i przez niestabilny test panelu admina. Pomiar z K22 (377 × 275 px, ostrość 2,75, Chromium bez karty graficznej; mediana całej klatki tła): Kraina zorzy 3,6 ms, Kosmiczny ogród 3,4 ms, Ogród post-apo 2,6 ms, Cukierkowy 2,4 ms, reszta mniej.
+1. Dane i symulator → rysunki ze zrzutami → **pomiar kosztu każdego tła** (porównanie z dawnymi) → testy Ogrodów i Dziupli → dopiero wtedy pełny `npm test` (ok. 35–40 minut). Tym razem pełny przebieg trzeba było powtarzać trzy razy: przez za ciężkie tło, przez liczbę 86 w teście Dziupli i przez niestabilny test panelu admina. Pomiar z K22 (377 × 275 px, ostrość 2,75, Chromium bez karty graficznej; mediana całej klatki tła): Kraina zorzy 3,6 ms, Kosmiczny ogród 3,4 ms, Ogród post-apo 2,6 ms, Cukierkowa kraina 2,4 ms, reszta mniej.
 2. W czasie pełnego przebiegu nie zmieniać kodu gier ani testów — strony są podawane wprost z katalogu roboczego, więc wynik dotyczyłby mieszanki wersji.
 3. Przy kolejnym pakiecie przygotować nowy zapis startowy tak jak `ogrody-po-22.json` i `ogrody-po-32.json`: `simulateLong({ start, stop: "postapo" })` od ostatniego zapisu, `state` do pliku `ogrody-po-33.json` i test „kto skończył ostatni rozdział, wchodzi do nowego, nic nie ginie”.
 

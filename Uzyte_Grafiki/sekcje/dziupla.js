@@ -21,7 +21,7 @@ import { skinTransform } from "../../shared/meta/shop.js";
 import { CATALOG, itemById, KINDS } from "../../shared/meta/wypluffki.js";
 import { ICONS } from "../../shared/ui/icons.js";
 import { WORLD_ICON_IDS, worldIcon } from "../../shared/ui/world-icons.js";
-import { ghostSwatch } from "../../shared/ui/swatch.js";
+import { alchemikSwatch, ghostSwatch, noirSwatch } from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
 
@@ -98,7 +98,16 @@ const CARD_GAMES = [
   ["szklarnia", "Łącz i Hoduj"],
   ["trojki", "Sowie Trójki"],
   ["farma", "Sowia Farma"],
+  ["fiolki", "Sowie Fiolki"],
 ];
+const WYGLAD_KARTY = {
+  fiolki: "Sówka patrzy, jak przechylona fiolka dolewa złotą esencję do sąsiedniej, a ta dostaje korek.",
+};
+// Co Sówka nosi w stroju zdobytym za Sowi Event.
+const STROJ_EVENTU = {
+  noir: "kapelusz detektywa i prochowiec",
+  alchemik: "gogle na czole i pelerynę w gwiazdki",
+};
 
 // Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.
 function shopLabel(id) {
@@ -131,6 +140,10 @@ const ACHIEVEMENT_GAMES = Object.freeze({
   "trojkowa-sowka": ["Sowie Trójki"],
   "sowie-gniazdo": ["Sowie Trójki"],
   prymuska: ["wszystkie gry"],
+  "pierwsza-fiolka": ["Sowie Fiolki"],
+  "pelny-stojak": ["Sowie Fiolki"],
+  "wielkie-dzielo": ["Sowie Fiolki"],
+  "wlasna-receptura": ["Sowie Fiolki"],
 });
 
 // Ikonki Sowiego Świata (shared/ui/world-icons.js): [nazwa, co przedstawia, kiedy się wyświetla, gry].
@@ -317,6 +330,13 @@ const ACHIEVEMENT_WHAT = Object.freeze({
     "Śpiący chochlik-koperta z zamkniętymi oczkami i różowymi policzkami pod miętową choinką; obok lawendowe „Zzz”, w rogu złoty księżyc.",
   "album-ciem":
     "Otwarty album w lawendowej okładce: na lewej stronie szara sylwetka ćmy (ćma jeszcze niespotkana), na prawej błękitna ćma z białym błyskiem, nad albumem złota gwiazdka.",
+  // Sowie Fiolki (Analiza 16).
+  "pierwsza-fiolka": "Szklana fiolka z korkiem, pełna różowej esencji, na niej małe serduszko.",
+  "pelny-stojak":
+    "Drewniany stojak z trzema zakorkowanymi fiolkami — malinową, żółtą i miętową — nad nim złota gwiazdka.",
+  "wielkie-dzielo": "Stożkowa kolba ze złotym eliksirem i gwiazdką w środku, a nad nią łuk z trzech złotych gwiazdek.",
+  "wlasna-receptura":
+    "Zlewka z trzema warstwami kolorów (różowa, miętowa i fioletowa) i drewnianą łyżką, obok złota gwiazdka.",
 });
 
 export const SECTION = {
@@ -464,8 +484,10 @@ export const SECTION = {
         item(
           `dziupla:karta-${id}`,
           `Karta: ${name}`,
-          `Mała scenka gry „${name}” z Sówką.`,
-          "Na tablicy z grami w Sowiej Dziupli i w menu (karta gry, animacja w pętli).",
+          WYGLAD_KARTY[id] || `Mała scenka gry „${name}” z Sówką.`,
+          id === "fiolki"
+            ? "Na tablicy z grami w Sowiej Dziupli i w menu — dopiero gdy gracz zdobędzie grę w evencie Sowa Alchemik."
+            : "Na tablicy z grami w Sowiej Dziupli i w menu (karta gry, animacja w pętli).",
           ["Sowia Dziupla i menu"],
           async (context, w, h) => {
             const atlas = await worldAtlas();
@@ -562,7 +584,7 @@ export const SECTION = {
             `Skórka: ${entry.label}`,
             entry.text,
             entry.event
-              ? "Gdy gracz zdobędzie tę skórkę za rozwiązanie Sowiego Eventu i ją założy — Sówka nosi kapelusz detektywa i prochowiec we wszystkich grach."
+              ? `Gdy gracz zdobędzie tę skórkę w Sowim Evencie i ją założy — Sówka nosi ${STROJ_EVENTU[entry.event]} we wszystkich grach.`
               : entry.pattern === "duszek"
                 ? "Gdy gracz kupi i założy tę skórkę — Sówka nosi prześcieradło we wszystkich grach (oczy patrzą przez dziury, skrzydła wychodzą przez szczeliny, spod brzegu widać paluszki)."
                 : "Gdy gracz kupi i założy tę skórkę — Sówka ma te kolory we wszystkich grach.",
@@ -578,10 +600,29 @@ export const SECTION = {
           "dziupla:skorka:duszek:kafelek",
           "Kafelek skórki „Duszek”",
           "Mały duszek: Sówka w prześcieradle z fałdami i falistym brzegiem, ciemnymi dziurami na oczy, skrzydłami wystającymi przez rozcięcia po bokach i paluszkami spod brzegu.",
-          "Na kafelku skórki „Duszek” w Sowim Butiku i w Szafie (inne skórki mają tam główkę sowy w swoich kolorach).",
+          "Na kafelku skórki „Duszek” w Sowim Butiku i w Szafie (skórki z samymi kolorami mają tam główkę sowy w swoich barwach).",
           ["Sowi Butik", "Sowia Dziupla"],
           svg(ghostSwatch("atlas")),
           { size: [120, 120] },
+        ),
+        ...[
+          [
+            "noir",
+            "Sowa Noir",
+            "Szara główka sowy w kapeluszu ze wstążką, z postawionym kołnierzem prochowca.",
+            noirSwatch,
+          ],
+          ["alchemik", "Sowa Alchemik", "Fioletowa główka sowy z goglami na czole.", alchemikSwatch],
+        ].map(([id, nazwa, co, kafelek]) =>
+          item(
+            `dziupla:skorka:${id}:kafelek`,
+            `Kafelek stroju „${nazwa}”`,
+            co,
+            `W Szafie i w Sowim Butiku, gdy gracz ma strój „${nazwa}” z Sowiego Eventu.`,
+            ["Sowi Butik", "Sowia Dziupla"],
+            svg(kafelek("atlas")),
+            { size: [120, 120] },
+          ),
         ),
       ],
     },
@@ -611,7 +652,7 @@ export const SECTION = {
     },
     {
       title: "Osiągnięcia Sowiej Akademii — ikonki",
-      note: "Rysowane ikonki osiągnięć (od przyjaźni w Sowiej Farmie, 2026-12-08); od 2026-12-21 (zadanie 6.12) wszystkie 37 — także 22 dawne, które miały emoji.",
+      note: "Rysowane ikonki osiągnięć (od przyjaźni w Sowiej Farmie, 2026-12-08); od 2026-12-21 (zadanie 6.12) także 22 dawne, które miały emoji. Cztery ostatnie są z Sowich Fiolek.",
       // Tylko ikonki z opisem w atlasie — nowa ikonka trafia tu razem z numerem ID w osobnym, ostatnim commicie
       // (zasada 13 z docs/Documentation.md: atlas uzupełniany po wypchnięciu zmiany).
       items: ACHIEVEMENT_ICON_IDS.filter((id) => ACHIEVEMENT_WHAT[id]).map((id) => {

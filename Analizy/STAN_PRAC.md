@@ -26,10 +26,9 @@ Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, doc
 | 7    | Dziupla: Sowa Alchemik, Księga receptur, finał, nagroda | ✅        |
 | 8    | Przejście całego eventu, dokumentacja, `gotowy: true`   | ✅        |
 | 8a   | Sowie Ogrody: mapa „post-apo” (K22)                     | ✅        |
-| 9    | Atlas grafik (osobny commit)                            | —         |
+| 9    | Atlas grafik (osobny commit)                            | ✅        |
 
-Etapy 2–8a idą na `main` razem, po pełnych testach. W Atlasie jest na razie tylko numer stroju Sowa Alchemik (wymaga go test);
-reszta rysunków dochodzi w etapie 9.
+Etapy 2–8a idą na `main` razem, po pełnych testach. Atlas grafik (etap 9) idzie zaraz po nich, w osobnym commicie.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 

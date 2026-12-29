@@ -1,6 +1,9 @@
-// Atlas grafik — dział „Sowie Eventy”: rysunki eventów obejmujących wszystkie gry (SowieEventy/). Pierwszy event to
-// „Kto liże cukierki?”: znajdźka z gier, Sowa Noir w oknie Dziupli, sceny rozmów, podejrzani, dowody i pieczątka.
-// Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek. Następny event dostaje tu własne grupy.
+// Atlas grafik — dział „Sowie Eventy” (SowieEventy/). „Kto liże cukierki?”: znajdźka z gier, Sowa Noir w oknie Dziupli,
+// sceny rozmów, podejrzani, dowody i pieczątka. „Eliksir Dobrego Hu-hu”: fiolka, kociołek, Sowa Alchemik w oknie, sceny,
+// pięć esencji i pieczątka. Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
+// Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
+import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
+import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
 import { LUPA_SVG, NOIR } from "../../SowieEventy/noir/event.js";
 import { FABULA } from "../../SowieEventy/noir/fabula.js";
 import { DOWODY, PODEJRZANI, oknoGoscia, pieczatka, portret, scena } from "../../SowieEventy/noir/grafiki.js";
@@ -82,11 +85,59 @@ const PODEJRZANY = {
   kamerdyner: "Biała koza z muszką, w jednej rękawiczce, z cukiernicą na tacy. To ona liże cukierki.",
 };
 
+// Eliksir Dobrego Hu-hu (Sowa Alchemik).
+const PRACOWNIA = "#efe3f5";
+const ESENCJA = {
+  zielona: ["Zielona esencja we fiolce.", "zbierania warzyw i owoców"],
+  rozowa: ["Różowa esencja we fiolce.", "zbierania kwiatów"],
+  bursztynowa: ["Bursztynowa esencja we fiolce.", "szukania skarbów w Lesie"],
+  granatowa: ["Granatowa esencja we fiolce.", "przespanych nocy"],
+  zlota: ["Złota esencja we fiolce.", "sprzedawania plonów"],
+};
+const SCENY_ALCHEMIKA = [
+  [
+    "kichniecie",
+    "Scena: a-psik!",
+    "Pracownia z półkami. Sowa Alchemik kicha, a obok wybucha kłąb kolorowego dymu.",
+    "Początek rozmowy, także po powrocie Sowy Alchemik w kolejnej edycji.",
+  ],
+  [
+    "sciana",
+    "Scena: kolorowa ściana",
+    "Zdziwiona Sowa Alchemik, ściana w kolorowych plamach i stojak z pięcioma pustymi fiolkami.",
+    "Rozmowa w Dziupli, druga plansza.",
+  ],
+  [
+    "kozka",
+    "Scena: kózka i fiołki",
+    "Zdziwiona Sowa Alchemik patrzy na kózkę, która zamiast fiolek trzyma w pyszczku fiołki.",
+    "Rozmowa w Dziupli, trzecia plansza.",
+  ],
+  [
+    "farma",
+    "Scena: na Farmie",
+    "Sowa Alchemik na farmie z fiolką napełnioną do połowy. Nad roślinami unoszą się kolorowe kropelki.",
+    "Rozmowa w Dziupli, ostatnia plansza (przed „Pomogę!”).",
+  ],
+  [
+    "gotowe",
+    "Scena: eliksir gotowy",
+    "Zadowolona Sowa Alchemik ze skrzydłami w górze, obok pełny stojak i złote gwiazdki.",
+    "Finał, zaraz po ułożeniu fiolek.",
+  ],
+  [
+    "prezent",
+    "Scena: prezent",
+    "Sowa Alchemik podaje stojak z pełnymi fiolkami, za nią dymi kociołek.",
+    "Finał, druga plansza (przed nagrodą).",
+  ],
+];
+
 export const SECTION = {
   id: "eventy",
   title: "Sowie Eventy",
   range: [18000, 18499],
-  note: "Rysunki eventów, które łączą wszystkie gry. Strój Sowa Noir (nagroda) jest w dziale „Dziupla, menu i Butik”, numer 2233.",
+  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir) i „Eliksir Dobrego Hu-hu” (Sowa Alchemik). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234. Gra z nagrody ma własny dział „Sowie Fiolki”.",
   groups: [
     {
       title: "Kto liże cukierki? — w grach i w oknie Dziupli",
@@ -171,6 +222,87 @@ export const SECTION = {
           `W Teczce sprawy, gdy gracz znajdzie wskazówkę w grze ${GRY[gra]}.`,
           DZIUPLA,
           rysunek(DOWODY[id], TECZKA, 20),
+          { size: [140, 140] },
+        ),
+      ),
+    },
+    {
+      title: "Eliksir Dobrego Hu-hu — w Dziupli i na Farmie",
+      items: [
+        item(
+          "event:alchemik:fiolka",
+          "Esencja (fiolka)",
+          "Mała, przechylona fiolka w złotej obwódce, z zieloną i różową esencją.",
+          "Na karcie Sowiej Farmy i na karcie eventu w Dziupli oraz w napisach na Farmie, gdy fiolka jest w połowie albo gotowa.",
+          ["Sowia Dziupla", "Sowia Farma"],
+          rysunek(FIOLKA_SVG, PRACOWNIA, 28),
+        ),
+        item(
+          "event:alchemik:kociolek",
+          "Kociołek Sowy Alchemik",
+          "Kociołek z bulgoczącym, kolorowym eliksirem.",
+          "Stoi w Sowiogrodzie, dopóki gracz zbiera esencje. Po podejściu pokazuje, ile jeszcze brakuje.",
+          ["Sowia Farma"],
+          rysunek(KOCIOLEK_SVG, "#cfe6dd", 20),
+        ),
+        item(
+          "event:alchemik:okno",
+          "Sowa Alchemik w oknie",
+          "Okrągłe okno o zmierzchu: gwiazdki, kolorowe kłęby dymu i Sowa Alchemik na parapecie.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony.",
+          DZIUPLA,
+          rysunek(alchemik.oknoGoscia, "#f6e3c5"),
+        ),
+        item(
+          "event:alchemik:portret",
+          "Sowa Alchemik uśmiechnięta",
+          "Sowa Alchemik z goglami na czole i w pelerynie, z zamkniętymi oczami.",
+          "W Księdze receptur po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => alchemik.portret("zadowolona"), PRACOWNIA),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:alchemik:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Eliksir gotowy”" : "Pieczątka „Eliksir gotowy ×2”",
+            ile === 1
+              ? "Zielona, lekko przekrzywiona etykieta z białym szwem."
+              : "Ta sama etykieta z liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze Księgi receptur, gdy gracz uwarzył eliksir."
+              : "Gdy właściciel powtórzył event i gracz uwarzył eliksir jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => alchemik.pieczatka(ile), PRACOWNIA),
+            { size: [240, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Eliksir Dobrego Hu-hu — sceny rozmów",
+      items: SCENY_ALCHEMIKA.map(([id, nazwa, co, kiedy]) =>
+        item(
+          `event:alchemik:scena:${id}`,
+          nazwa,
+          co,
+          kiedy,
+          DZIUPLA,
+          rysunek(() => alchemik.scena(id), PRACOWNIA, 8),
+          { size: [336, 184] },
+        ),
+      ),
+    },
+    {
+      title: "Eliksir Dobrego Hu-hu — esencje",
+      note: "Fiolka napełnia się razem z postępem zadania. Tu są pełne.",
+      items: ALCHEMIK.wskazowki.map(({ id, tytul }) =>
+        item(
+          `event:alchemik:esencja:${id}`,
+          tytul,
+          ESENCJA[id][0],
+          `W Księdze receptur i w oknie kociołka na Farmie. Rośnie od ${ESENCJA[id][1]}.`,
+          ["Sowia Dziupla", "Sowia Farma"],
+          rysunek(() => alchemik.DOWODY[id](1), PRACOWNIA, 20),
           { size: [140, 140] },
         ),
       ),
