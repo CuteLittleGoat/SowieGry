@@ -168,6 +168,9 @@ sprawę, a otwarta Dziupla pokazuje gościa bez odświeżania; zlecenie, 7 lup n
 podejrzany, finał, „Załóż teraz”; „Powtórz od nowa” (edycja 2 pusta, strój i edycja 1 bez zmian); „Wyłącz”; wskazówka
 w każdej z siedmiu gier (zapis od razu, treść, druga się nie pojawia); całe śledztwo od „Włącz” przez siedem gier
 uruchomionych pierwszy raz, bez skracania liczników, do finału i drugiej edycji (pieczątka „×2”, 15 piórek, tylko raz).
+Po każdej wskazówce test czeka na zapis w bazie do 15 s: zaraz po zmianie strony pierwszy zapis rusza dopiero, gdy otworzy
+się `restoreGate` (do ok. 5 s, `docs/Documentation.md`, „Znacznik przywrócenia”). Zanim stuknie „Włącz”, czeka na kartę
+portfela, która spycha przyciski niżej.
 
 ## Nowy event
 

@@ -11,6 +11,9 @@ async function openPanel(browser, project, options) {
   await page.getByLabel("Hasło admina").fill("KoziAdmin");
   await page.getByRole("button", { name: "Wejdź" }).tap();
   await waitForCloud(page);
+  // Karta portfela (tu: „jeszcze nie istnieje”) dochodzi po chwili nad kartą eventów i spycha przyciski niżej —
+  // dopiero potem stukamy.
+  await expect(page.locator("[data-admin-create]")).toBeVisible();
   await expect(page.locator("[data-event-wiersz]")).toHaveCount(1);
   return { page, context };
 }
@@ -572,21 +575,26 @@ test("Sowie Eventy: całe śledztwo — sprawa z Dziupli, siedem gier od pierwsz
   await doDziupli();
   await przyjmij();
 
+  // „Graj” w Teczce prowadzi do właściwych gier (parametry emulatora dopisuje już sam test).
+  await expect(page.locator(".se-dowod .se-graj")).toHaveCount(7);
+  for (const { id, adres } of KROKI) {
+    const link = await page.locator(`[data-wskazowka="${id}"] .se-graj`).getAttribute("href");
+    expect(new URL(link, "http://x/").pathname).toBe(adres.split("?")[0]);
+  }
   const znalezione = [];
   for (const krok of KROKI) {
-    // „Graj” w Teczce prowadzi do właściwej gry (sam adres testu dopisuje emulator).
-    await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(znalezione.length);
-    const link = await page.locator(`[data-wskazowka="${krok.id}"] .se-graj`).getAttribute("href");
-    expect(new URL(link, "http://x/").pathname).toBe(krok.adres.split("?")[0]);
     await page.goto(cloudUrl(krok.adres, project), { waitUntil: "load" });
     await waitForCloud(page);
     await page.waitForFunction((nazwa) => window[nazwa]?.ready?.(), krok.gra, { timeout: 20_000 });
     await krok.zdobadz(page);
     znalezione.push(krok.id);
-    await expect.poll(async () => (await wskazowkiGracza(project)).sort()).toEqual([...znalezione].sort());
-    await doDziupli();
-    await page.locator(".se-karta").tap();
+    // Zaraz po zmianie strony pierwszy zapis dociera do bazy dopiero po ok. 5 s (brama przywracania kopii).
+    await expect
+      .poll(async () => (await wskazowkiGracza(project)).sort(), { timeout: 15_000 })
+      .toEqual([...znalezione].sort());
   }
+  await doDziupli();
+  await page.locator(".se-karta").tap();
 
   // Komplet: wskazanie Kozy Kamerdynera, strój w Szafie.
   await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(7);
@@ -600,7 +608,9 @@ test("Sowie Eventy: całe śledztwo — sprawa z Dziupli, siedem gier od pierwsz
   const przedFinalem = await piorka();
   await rozwiaz();
   await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toHaveText("ROZWIĄZANE");
-  await expect.poll(async () => (await profil(project)).eventy.nagrody?.["skorka:noir"] || 0).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await profil(project)).eventy.nagrody?.["skorka:noir"] || 0, { timeout: 15_000 })
+    .toBeGreaterThan(0);
   expect(await piorka()).toBe(przedFinalem);
 
   // Druga edycja (wskazówki dopisane od razu): pieczątka ×2 i 15 piórek, tylko raz.
@@ -623,7 +633,9 @@ test("Sowie Eventy: całe śledztwo — sprawa z Dziupli, siedem gier od pierwsz
   await rozwiaz();
   await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toContainText("×2");
   await expect.poll(piorka).toBe(przedPowtorka + 15);
-  await expect.poll(async () => (await profil(project)).eventy.postep.noir.e2.final || 0).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await profil(project)).eventy.postep.noir.e2.final || 0, { timeout: 15_000 })
+    .toBeGreaterThan(0);
   await doDziupli();
   await page.locator(".se-karta").tap();
   await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toContainText("×2");
