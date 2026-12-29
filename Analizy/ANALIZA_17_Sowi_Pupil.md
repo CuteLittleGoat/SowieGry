@@ -4,7 +4,8 @@ Data: 2026-12-29. Prośba właściciela: gra w stylu tamagotchi, zwierzątko do 
 **72 godziny bez logowania bez przegranej**, głaskanie, kilka rodzajów karmy i różne zabawy dla każdego gatunku, dbanie
 o zdrowie, a zwierzątko **dorasta z czasem** — z osobnymi rysunkami i animacjami na każdym etapie.
 
-**To jest tylko plan. Żaden plik gier nie został zmieniony.** Nazwy plików i funkcji sprawdzone w kodzie (gałąź robocza,
+**Decyzje D1–D10 przyjęte przez właściciela 2026-12-29 („Zgadzam się na Twoje rekomendacje. Sowiego Pupila też teraz nie
+dajemy do dema.”).** Stan wdrażania: `STAN_PRAC.md`. Nazwy plików i funkcji sprawdzone w kodzie (gałąź robocza,
 commit `fa528c5`, czyli razem z Sowimi Fiolkami).
 
 ## 1. W skrócie
@@ -18,8 +19,7 @@ commit `fa528c5`, czyli razem z Sowimi Fiolkami).
   zaczyna w miednicy, a kończy w basenie.
 - **72 godziny:** przez trzy doby bez logowania nic złego się nie dzieje. Po trzech dobach też nie ma przegranej:
   zwierzątko pakuje walizeczkę i jedzie **do Babci Uszatki**. Wraca najedzone, z pocztówką (rozdz. 4).
-- **Rules:** potrzebne jest jedno słowo więcej na liście gier. Pełna treść do wklejenia: rozdz. 11.1 i plik
-  `FIRESTORE_RULES_DO_WKLEJENIA.txt`.
+- **Rules:** jedno słowo więcej na liście gier. Właściciel opublikował je 2026-12-29 (rozdz. 11.1).
 
 Trzy najważniejsze wnioski ze sprawdzania:
 
@@ -356,72 +356,20 @@ etap, umaszczenie, ubranko), więc nie zajmują miejsca w bazie.
 
 ## 11. Technika
 
-### 11.1 Rules — pełna treść do wklejenia
+### 11.1 Rules — opublikowane przez właściciela 2026-12-29
 
-Zmienia się **jedna linijka**: na listę gier dochodzi `"pupil"`. Najwygodniej skopiować całość z pliku
-`Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt`. To ta sama treść co tutaj:
+Na listę gier, które mogą zapisywać postęp, doszło jedno słowo:
 
 ```
-rules_version = '2';
-
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // SowieGry (projekt sowiegry-1e1f9). Wszystko poza ścieżkami niżej jest zamknięte.
-    match /sowiegry/meta {
-      allow read: if true;
-      allow create, update: if request.resource.data.schemaVersion is int;
-      allow delete: if false;
-    }
-
-    match /sowiegry/profil {
-      allow read: if true;
-      allow create, update: if request.resource.data.schemaVersion is int
-                            && request.resource.data.size() <= 30;
-      allow delete: if false;
-
-      match /sowiegry_gry/{gra} {
-        allow read: if true;
-        allow create, update, delete: if gra in ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki", "pupil"];
-
-        match /sowiegry_historia/{wpis} {
-          allow read: if true;
-          allow create: if request.resource.data.score is number;
-          allow delete: if true;          // przycinanie historii do 50 wpisów
-          allow update: if false;
-        }
-      }
-    }
-
-    // --- Wypluffki (Analiza 7b) -------------------------------------------------------------
-    // Jeden gracz i jeden admin (hasło panelu w kodzie) — bez zaawansowanych zabezpieczeń.
-    // Reguły sprawdzają tylko poprawność danych. Kasowanie wpisów pozwala przywrócić kopię zapasową.
-    match /sowiegry_wypluffki/portfel {
-      allow read: if true;
-      allow create, update: if request.resource.data.schemaVersion is int
-                            && request.resource.data.saldo is int
-                            && request.resource.data.saldo >= 0;
-      allow delete: if false;
-
-      // „Hu-hu w kolejce”: prośby o doładowanie.
-      match /wypluffki_prosby/{kod} {
-        allow read, delete: if true;
-        allow create, update: if request.resource.data.kwota is int;
-      }
-
-      // Wyciąg z konta: zakupy, doładowania, korekty, zwroty.
-      match /wypluffki_historia/{wpis} {
-        allow read, delete: if true;
-        allow create, update: if request.resource.data.zmiana is int;
-      }
-    }
-  }
-}
+allow create, update, delete: if gra in ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki", "pupil"];
 ```
+
+Całość jest w `firestore.rules`, znak w znak tak, jak opublikował ją właściciel. Do `GAME_IDS` w `shared/sowie-cloud.js`
+identyfikator trafi razem z grą (etap 8); do tego czasu gra zapisuje się tylko w pamięci strony.
 
 Stare i nowe reguły sprawdzone na emulatorze Firestore (nie na produkcji):
 
-| Próba                                | Obecne reguły                  | Nowe reguły |
+| Próba                                | Dawne reguły                   | Nowe reguły |
 | ------------------------------------ | ------------------------------ | ----------- |
 | Zapis gry `pupil`                    | odrzucony                      | działa      |
 | Profil i gra `pupil` w jednej paczce | **odrzucona cała, z profilem** | działa      |
@@ -429,11 +377,7 @@ Stare i nowe reguły sprawdzone na emulatorze Firestore (nie na produkcji):
 | Nieznana gra (`tetris`)              | odrzucona                      | odrzucona   |
 | Wszystkie obecne testy reguł         | przechodzą                     | przechodzą  |
 
-Reguły można opublikować **w dowolnej chwili**, także teraz: niczego nie zmieniają w działających grach. Muszą być gotowe,
-**zanim** gra trafi na produkcję. Inaczej (drugi wiersz tabeli) przestałby się zapisywać cały profil gracza.
-
-Plik `firestore.rules` w repozytorium zostaje na razie bez zmian, bo jest kopią tego, co jest opublikowane. Zmienię go
-razem z testem, gdy właściciel potwierdzi publikację.
+Drugi wiersz tabeli ustala kolejność: reguły musiały być gotowe, zanim gra trafi na produkcję. Są.
 
 ### 11.2 Pliki gry
 
@@ -543,7 +487,7 @@ fanfara. Dźwięk głaskania już jest.
 | Etap | Co                                                                     | Efekt                                                            |
 | ---- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | 0    | Analiza                                                                | ten plik                                                         |
-| 1    | Reguły z `pupil`                                                       | publikuje właściciel                                             |
+| 1    | Reguły z `pupil`                                                       | ✅ opublikowane 2026-12-29                                       |
 | 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | testy                                                            |
 | 3    | **12 postaci i ich animacje**                                          | arkusz ze wszystkimi etapami **do obejrzenia przez właściciela** |
 | 4    | Koszyki, pokoik, głaskanie, karmienie, mycie, sen                      | podgląd tylko z `?cloud=memory`                                  |
@@ -581,7 +525,7 @@ Etap 3 jest celowo przed resztą. Jeśli któraś postać się nie spodoba, popr
 | Nazwa „Tamagotchi” to cudzy znak towarowy          | Nie używamy jej w grze ani w opisach dla graczy                                    |
 | Gra trafi na stronę przed regułami                 | `pupil` na liście `GAME_IDS` dopiero po publikacji; pilnuje tego test              |
 
-## 17. Decyzje dla właściciela
+## 17. Decyzje właściciela — przyjęte 2026-12-29 według propozycji
 
 | Nr  | Pytanie                                      | Moja propozycja                                                                   |
 | --- | -------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -596,8 +540,7 @@ Etap 3 jest celowo przed resztą. Jeśli któraś postać się nie spodoba, popr
 | D9  | Czy gra jest w wersji demo?                  | **Nie** — zabawa polega na wracaniu przez wiele dni                               |
 | D10 | Czy obejrzeć 12 postaci przed dalszą pracą?  | **Tak**, po etapie 3                                                              |
 
-Reguły można opublikować już teraz, przed pozostałymi decyzjami. Identyfikator `pupil` zostaje taki sam, nawet jeśli gra
-dostanie inną nazwę.
+Identyfikator `pupil` zostaje taki sam, nawet jeśli gra dostanie kiedyś inną nazwę.
 
 ## 18. Pomysły na później
 

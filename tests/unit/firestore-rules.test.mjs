@@ -8,18 +8,18 @@ import { test } from "node:test";
 const read = (path) => readFile(path, "utf8");
 
 // Kopia reguł w repo = reguły opublikowane przez właściciela w projekcie `sowiegry-1e1f9` (2026-12-29:
-// część SowieGry z przeniesienia bazy 2026-11-23, portfel Wypluffków z etapu W2, „farma” od 2026-12-02 i „fiolki” —
-// miejsce dla przyszłej gry Sowie Fiolki, Analiza 16).
+// część SowieGry z przeniesienia bazy 2026-11-23, portfel Wypluffków z etapu W2, „farma” od 2026-12-02, a tego dnia dwa
+// razy: najpierw „fiolki” — Analiza 16, potem „pupil” — miejsce dla przyszłej gry Sowi Pupil, Analiza 17).
 // Dawniej test porównywał plik z blokami reguł w Analizach 7b i 8 i w PRZENIESIENIE_FIRESTORE.md — te analizy
 // usunięto 2026-12-07 (wszystko wdrożone), więc wzorcem jest odcisk SHA-256 opublikowanych reguł. Każda zmiana
 // `firestore.rules` oblewa ten test: najpierw nowa publikacja przez właściciela, potem nowy odcisk w tym miejscu.
-const PUBLISHED_SHA256 = "3cad2ed145e7b62f4b520a1771af400d8b242441c1e4005ef09712cb944bad10";
+const PUBLISHED_SHA256 = "aa57e7c78f630d4b80c204971a9adbf350c9b723e1a0d3dbf131e623abd40d63";
 
 test("firestore.rules jest dokładną kopią reguł opublikowanych 2026-12-29 (odcisk SHA-256)", async () => {
   const rules = await read("firestore.rules");
   assert.equal(createHash("sha256").update(rules, "utf8").digest("hex"), PUBLISHED_SHA256);
   assert.doesNotMatch(rules, /sciezka=\*\*/, "bez reguły ogólnej starego projektu");
-  assert.match(rules, /"szklarnia", "trojki", "farma", "fiolki"\]/);
+  assert.match(rules, /"szklarnia", "trojki", "farma", "fiolki", "pupil"\]/);
   assert.match(rules, /match \/sowiegry_wypluffki\/portfel/);
 });
 

@@ -2213,7 +2213,7 @@ nie ma 🪶 🔒 📣 ⏳ 🦉 🥚 📺 🎁 🐐 📸 📶 🎉 ✨, a funkcja
 
 ### Testy jednostkowe konfiguracji (`tests/unit/firestore-rules.test.mjs`)
 
-- `firestore.rules` musi mieć odcisk SHA-256 reguł opublikowanych przez właściciela 2026-12-29 (`PUBLISHED_SHA256`; od 2026-12-07 — wcześniej test porównywał plik z blokami reguł w Analizach 1, 7b i 8 oraz w `PRZENIESIENIE_FIRESTORE.md`, usuniętych przy porządkach), nie może mieć reguły ogólnej starego projektu (`sciezka=**`), ma `"farma", "fiolki"` na końcu listy gier i portfel `sowiegry_wypluffki/portfel`; zmiana reguł wymaga nowej publikacji przez właściciela i nowego odcisku;
+- `firestore.rules` musi mieć odcisk SHA-256 reguł opublikowanych przez właściciela 2026-12-29 (`PUBLISHED_SHA256`; od 2026-12-07 — wcześniej test porównywał plik z blokami reguł w Analizach 1, 7b i 8 oraz w `PRZENIESIENIE_FIRESTORE.md`, usuniętych przy porządkach), nie może mieć reguły ogólnej starego projektu (`sciezka=**`), ma `"farma", "fiolki", "pupil"` na końcu listy gier i portfel `sowiegry_wypluffki/portfel`; zmiana reguł wymaga nowej publikacji przez właściciela i nowego odcisku;
 - `firebase.json` ma tylko klucze `firestore` i `emulators`, emulator na `127.0.0.1:8080`;
 - `test:e2e` uruchamia testy reguł i Playwright w emulatorze projektu `demo-sowiegry`.
 
@@ -2394,7 +2394,7 @@ Zasada działania:
 - `…/sowiegry_historia/{wpis}` — tworzenie tylko z liczbowym `score`, kasowanie dozwolone (przycinanie historii), bez edycji;
 - każda inna ścieżka pod `sowiegry` jest odrzucana.
 
-Dodanie nowej gry wymaga dopisania jej identyfikatora do listy w regule `sowiegry_gry/{gra}` i ponownej publikacji reguł (tak było z `trojki` w M5 i z `farma` w F9: od F9a, 2026-12-01, `firestore.rules` = Analiza 8, Załącznik B — reguły z Analizy 7b z `"farma"` dopisaną na końcu listy gier; opublikowane przez właściciela 2026-12-02, po czym `"farma"` trafiło do `GAME_IDS` — F9b). 2026-12-29 właściciel opublikował reguły z `"fiolki"` dla gry Sowie Fiolki (Analiza 16), po czym `"fiolki"` trafiło do `GAME_IDS` (osiem gier). Następna w kolejce jest `"pupil"` (Analiza 17): pełna treść reguł do opublikowania leży w `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt`, a `firestore.rules` zmienia się dopiero po publikacji przez właściciela. Właściciel przewiduje taką rozbudowę w przyszłości; wtedy zostanie też uporządkowany sposób nadawania identyfikatorów (opis: Analiza 1, rozdział 9.2).
+Dodanie nowej gry wymaga dopisania jej identyfikatora do listy w regule `sowiegry_gry/{gra}` i ponownej publikacji reguł (tak było z `trojki` w M5 i z `farma` w F9: od F9a, 2026-12-01, `firestore.rules` = Analiza 8, Załącznik B — reguły z Analizy 7b z `"farma"` dopisaną na końcu listy gier; opublikowane przez właściciela 2026-12-02, po czym `"farma"` trafiło do `GAME_IDS` — F9b). 2026-12-29 właściciel opublikował reguły z `"fiolki"` dla gry Sowie Fiolki (Analiza 16), po czym `"fiolki"` trafiło do `GAME_IDS` (osiem gier). Tego samego dnia właściciel opublikował też reguły z `"pupil"` dla przyszłej gry Sowi Pupil (Analiza 17); gry jeszcze nie ma w rejestrze, więc `GAME_IDS` nadal ma osiem gier. Właściciel przewiduje taką rozbudowę w przyszłości; wtedy zostanie też uporządkowany sposób nadawania identyfikatorów (opis: Analiza 1, rozdział 9.2).
 
 Reguły sprawdzono na emulatorze Firestore (26 scenariuszy zgodnych z oczekiwaniem). Kolekcja `sowiegry` jeszcze nie istnieje w bazie; powstanie przy pierwszym uruchomieniu wersji z etapu E1. Kopia reguł jest w pliku `firestore.rules` (etap E0; test `tests/unit/firestore-rules.test.mjs` pilnuje zgodności z Analizą 1). Każda zmiana reguł wymaga edycji `firestore.rules` i ponownej publikacji w konsoli przez właściciela.
 
@@ -2858,7 +2858,7 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
   po przywróceniu — przeładowanie, brak zapisów, wpis urządzenia i odczyty z serwera po przeładowaniu; „trwa”
   blokuje zapisy, potem „gotowe” → przeładowanie; brama pierwszych zapisów otwiera się po migawce meta albo po
   `RESTORE_WAIT_MS` bez sieci.
-- `tests/rules/firestore-rules.test.mjs` (`@firebase/rules-unit-testing` 5.0.2 + `firebase` 12.19.0 na emulatorze, projekt `demo-sowiegry-reguly`): od przeniesienia bazy (2026-11-23) — kolekcje spoza SowieGry zamknięte (projekt tylko dla SowieGry; do przeniesienia: pełny dostęp drugiej aplikacji współdzielonego projektu), walidacja `meta` i `profil` (`schemaVersion` całkowite, max 30 pól, zakaz kasowania), odrzucanie innych ścieżek pod `sowiegry`, lista 8 gier (od M5 z `trojki`, od F9 z `farma`, od 2026-12-29 z `fiolki`), zasady historii (`score` liczbowe, kasowanie tak, edycja nie).
+- `tests/rules/firestore-rules.test.mjs` (`@firebase/rules-unit-testing` 5.0.2 + `firebase` 12.19.0 na emulatorze, projekt `demo-sowiegry-reguly`): od przeniesienia bazy (2026-11-23) — kolekcje spoza SowieGry zamknięte (projekt tylko dla SowieGry; do przeniesienia: pełny dostęp drugiej aplikacji współdzielonego projektu), walidacja `meta` i `profil` (`schemaVersion` całkowite, max 30 pól, zakaz kasowania), odrzucanie innych ścieżek pod `sowiegry`, lista 9 gier (od M5 z `trojki`, od F9 z `farma`, od 2026-12-29 z `fiolki` i `pupil`), zasady historii (`score` liczbowe, kasowanie tak, edycja nie).
 
 ## Wersja demo (`demo.html`, E10 — uwaga właściciela G2)
 
@@ -2912,9 +2912,8 @@ Zostają:
   między fiolkami) i eventu „Sowa Alchemik”, w którym ta gra jest nagrodą. Wdrożony 2026-12-29 (dalsze prace:
   `Analizy/STAN_PRAC.md`).
 - `Analizy/ANALIZA_17_Sowi_Pupil.md` (2026-12-29) — plan gry „Sowi Pupil”: opieka nad kózką, sówką albo humbakiem, który
-  dorasta w czterech etapach; 72 godziny bez logowania bez strat. Tylko plan, czeka na decyzje właściciela.
-- `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt` (2026-12-29) — pełna treść reguł z grą `pupil` do wklejenia w konsoli
-  Firebase; po publikacji plik znika, a treść trafia do `firestore.rules`.
+  dorasta w czterech etapach; 72 godziny bez logowania bez strat. Decyzje przyjęte, reguły opublikowane (stan prac:
+  `Analizy/STAN_PRAC.md`).
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
@@ -3222,7 +3221,7 @@ z „: ”, każdy `dd` kończy wiersz. Błąd: przerywana obwódka 3 px `var(--
 2. **Nic nie zapisujemy do produkcyjnej bazy** — ani ręcznie, ani uruchamiając aplikację podłączoną do produkcji.
    Testy tylko na emulatorze Firestore (projekt `demo-sowiegry`, adres `?cloud=emulator&projekt=…`) albo
    w pamięci (`?cloud=memory`). Fikstura e2e przerywa każde żądanie do `*.googleapis.com` i oblewa test.
-3. **Reguły Firestore są opublikowane** (ostatnio 2026-12-29, z grą `fiolki`). `firestore.rules` w repo to ich dokładna
+3. **Reguły Firestore są opublikowane** (ostatnio 2026-12-29, z grami `fiolki` i `pupil`). `firestore.rules` w repo to ich dokładna
    kopia — **nie zmieniać i nie publikować**. Gdyby zmiana była konieczna (np. nowa gra na liście gier
    `sowiegry_gry/{gra}`): zatrzymać się i zapytać właściciela; publikuje on ręcznie w konsoli Firebase, potem nowy
    odcisk w `tests/unit/firestore-rules.test.mjs`. Do publikacji nowa gra zapisuje się tylko w pamięci strony

@@ -28,10 +28,19 @@ Reguły z grą `fiolki` są opublikowane (K20). Po evencie, a przed Atlasem, doc
 | 8a   | Sowie Ogrody: mapa „post-apo” (K22)                     | ✅        |
 | 9    | Atlas grafik (osobny commit)                            | ✅        |
 
-Osobno, bez związku z tym zadaniem: Analiza 17 (gra „Sowi Pupil”, K24) jest na `main` i czeka na decyzje właściciela oraz
-publikację reguł z `Analizy/FIRESTORE_RULES_DO_WKLEJENIA.txt`. Kodu tej gry jeszcze nie ma.
-
 Etapy 2–8a idą na `main` razem, po pełnych testach. Atlas grafik (etap 9) idzie zaraz po nich, w osobnym commicie.
+
+## Następne zadanie: „Sowi Pupil” (K24)
+
+Plan: `ANALIZA_17_Sowi_Pupil.md`, decyzje D1–D10 przyjęte według propozycji, bez wersji demo. Praca na gałęzi roboczej,
+w osobnych commitach, dopiero po publikacji etapów 2–9 z tabeli wyżej.
+
+| Etap | Co                                                                     | Stan |
+| ---- | ---------------------------------------------------------------------- | ---- |
+| 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅   |
+| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator |      |
+| 3    | 12 postaci i ich animacje — arkusz **do obejrzenia przez właściciela** |      |
+| 4–10 | Reszta według rozdz. 14 analizy                                        |      |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 

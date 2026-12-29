@@ -115,8 +115,8 @@ test("inne ścieżki pod sowiegry są odrzucane", async () => {
   await assertFails(setDoc(doc(db, "inny/dokument/sowiegry_gry/runner"), { x: 1 }));
 });
 
-test("sowiegry_gry: tylko osiem stałych identyfikatorów gier (od F9 farma, od 2026-12-29 fiolki)", async () => {
-  for (const gameId of ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]) {
+test("sowiegry_gry: tylko dziewięć stałych identyfikatorów gier (od F9 farma, od 2026-12-29 fiolki i pupil)", async () => {
+  for (const gameId of ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki", "pupil"]) {
     await assertSucceeds(setDoc(doc(db, `sowiegry/profil/sowiegry_gry/${gameId}`), { difficulty: "arcade" }));
     await assertSucceeds(getDoc(doc(db, `sowiegry/profil/sowiegry_gry/${gameId}`)));
   }
