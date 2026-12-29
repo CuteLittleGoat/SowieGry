@@ -13,8 +13,8 @@ dokumentacji „Water Sort Puzzle”.
 - **Event:** w oknie Dziupli pojawia się Sowa Alchemik. Kichnęła i zmarnowała wszystkie esencje. Gracz zbiera
   **5 składników na Sowiej Farmie**, a na koniec sortuje pomieszane fiolki.
 - **Nagroda:** gra „Sowie Fiolki” na stałe, jako ósma karta w Dziupli. Proponuję dołożyć też strój „Sowa Alchemik”.
-- **Rules:** **trzeba je zmienić — jedno słowo w jednej linijce.** Cała treść do wklejenia:
-  [`FIRESTORE_RULES_DO_WKLEJENIA.txt`](FIRESTORE_RULES_DO_WKLEJENIA.txt). Można ją opublikować już teraz (rozdz. 8.1).
+- **Rules:** potrzebna była zmiana jednego słowa w jednej linijce. **Właściciel opublikował ją 2026-12-29** (rozdz. 8.1),
+  więc reguły nie blokują już wdrożenia.
 - **Bezpieczeństwo:** gracz jest w trakcie śledztwa Sowy Noir. Naraz działa jeden event, więc Sowa Alchemik czeka, aż
   właściciel włączy ją w panelu.
 
@@ -325,7 +325,7 @@ i po zmianie.
 
 ## 8. Technika
 
-### 8.1 Rules — zmiana potrzebna
+### 8.1 Rules — zmiana opublikowana 2026-12-29
 
 Reguły mają listę gier, które mogą zapisywać postęp. Nowa gra musi się na niej znaleźć:
 
@@ -333,10 +333,10 @@ Reguły mają listę gier, które mogą zapisywać postęp. Nowa gra musi się n
 allow create, update, delete: if gra in ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"];
 ```
 
-**Do wklejenia jest cały plik** [`FIRESTORE_RULES_DO_WKLEJENIA.txt`](FIRESTORE_RULES_DO_WKLEJENIA.txt), nie ta linijka.
-Sprawdzone na emulatorze Firestore, na obu wersjach reguł:
+Całość jest w `firestore.rules`, znak w znak tak, jak opublikował ją właściciel. Obie wersje reguł sprawdzone na
+emulatorze Firestore:
 
-| Próba                                 | Obecne reguły                  | Nowe reguły |
+| Próba                                 | Dawne reguły                   | Nowe reguły |
 | ------------------------------------- | ------------------------------ | ----------- |
 | Zapis gry `fiolki`                    | odrzucony                      | działa      |
 | Profil i gra `fiolki` w jednej paczce | **odrzucona cała, z profilem** | działa      |
@@ -347,9 +347,10 @@ Sprawdzone na emulatorze Firestore, na obu wersjach reguł:
 Drugi wiersz ustala kolejność: gdyby gra trafiła na produkcję przed regułami, przestałby się zapisywać **cały profil
 gracza**. Dlatego:
 
-1. właściciel publikuje reguły i o tym mówi (można od razu — dopisanie gry niczego nie zmienia w działaniu obecnych),
-2. dopiero potem na `main` trafia `firestore.rules`, nowa suma kontrolna w `tests/unit/firestore-rules.test.mjs` i lista
-   `GAME_IDS` w `shared/sowie-cloud.js` — razem, w jednym commicie.
+1. ✅ właściciel opublikował reguły; `firestore.rules`, suma kontrolna w `tests/unit/firestore-rules.test.mjs` i test
+   listy gier są już zmienione,
+2. razem z grą (etap 5) `fiolki` trafi na listę `GAME_IDS` w `shared/sowie-cloud.js` (skrypt kopii
+   zapasowej bierze ją stamtąd). Do tego czasu gra zapisuje się tylko w pamięci strony.
 
 Sam event nie potrzebuje zmiany reguł.
 
@@ -451,18 +452,18 @@ Rysunki SVG z konturem `#3b2f4a`, bez emoji. Atlas uzupełniamy na końcu, w oso
 
 Każdy etap kończy się pełnym zestawem testów. Do etapu 8 gracz nie widzi żadnej różnicy.
 
-| Etap | Co                                                                                        | Uwagi                                           |
-| ---- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| 0    | Ta analiza                                                                                | —                                               |
-| 1    | **Właściciel publikuje reguły**                                                           | można od razu; potrzebne dopiero przed etapem 5 |
-| 2    | Zasady, rozwiązywanie i losowanie plansz z testami                                        | sam kod bez strony                              |
-| 3    | Strona gry: poziomy, opcje, animacje, podpowiedzi, dźwięki, samouczek                     | podgląd tylko pod `SowieFiolki/?cloud=memory`   |
-| 4    | Uogólnienie silnika eventów                                                               | Noir bez żadnej widocznej zmiany                |
-| 5    | Rejestr gier, `GAME_IDS`, `firestore.rules`, ukrywanie gry do zdobycia, Akademia, Rekordy | dopiero po etapie 1                             |
-| 6    | Farma: 2 liczniki, napisy, kociołek                                                       | bez włączonego eventu nic nie widać             |
-| 7    | Dziupla: Alchemik, Księga, finał, nagroda, strój                                          | event z `gotowy: false`                         |
-| 8    | Cały event od początku do końca, dokumentacja, `gotowy: true`                             | włącza go tylko właściciel                      |
-| 9    | Atlas grafik                                                                              | osobny commit                                   |
+| Etap | Co                                                                     | Uwagi                                         |
+| ---- | ---------------------------------------------------------------------- | --------------------------------------------- |
+| 0    | Ta analiza                                                             | —                                             |
+| 1    | **Właściciel publikuje reguły**                                        | ✅ 2026-12-29                                 |
+| 2    | Zasady, rozwiązywanie i losowanie plansz z testami                     | sam kod bez strony                            |
+| 3    | Strona gry: poziomy, opcje, animacje, podpowiedzi, dźwięki, samouczek  | podgląd tylko pod `SowieFiolki/?cloud=memory` |
+| 4    | Uogólnienie silnika eventów                                            | Noir bez żadnej widocznej zmiany              |
+| 5    | Rejestr gier, `GAME_IDS`, ukrywanie gry do zdobycia, Akademia, Rekordy | reguły są już opublikowane                    |
+| 6    | Farma: 2 liczniki, napisy, kociołek                                    | bez włączonego eventu nic nie widać           |
+| 7    | Dziupla: Alchemik, Księga, finał, nagroda, strój                       | event z `gotowy: false`                       |
+| 8    | Cały event od początku do końca, dokumentacja, `gotowy: true`          | włącza go tylko właściciel                    |
+| 9    | Atlas grafik                                                           | osobny commit                                 |
 
 Etapy 4 i 6 dotykają kodu, z którego gracz właśnie korzysta w śledztwie. **Najspokojniej wypuścić je, gdy gracz skończy
 śledztwo Noir.** Etapy 2 i 3 nie mają z nim nic wspólnego.
@@ -478,7 +479,8 @@ Etapy 4 i 6 dotykają kodu, z którego gracz właśnie korzysta w śledztwie. **
 - **Ukrycie gry:** przed zdobyciem nie ma jej w żadnym miejscu z rozdz. 6; po zdobyciu jest we wszystkich. Osobno: zadania
   dnia przez cały rok nigdy nie losują gry, której gracz nie ma.
 - **Ekran:** zdjęcia układów z rozdz. 5.7 na 6 rozmiarach ekranu; wszystko mieści się bez przewijania.
-- **Reguły:** test „tylko siedem stałych identyfikatorów” zmienia się na osiem.
+- **Lista gier:** test „tylko osiem stałych identyfikatorów” jest gotowy. Test Noir w `tests/unit/eventy.test.mjs` zakłada
+  dziś wskazówkę w **każdej** grze z `GAME_IDS`; po dodaniu ósmej gry ma sprawdzać siedem gier z tamtego eventu.
 
 Testy w przeglądarce trwają coraz dłużej (`docs/Documentation.md`, „Uwaga o czasie testów”). Większość powyższych to
 szybkie testy bez przeglądarki. Po etapie 8 trzeba sprawdzić czas na GitHubie i w razie potrzeby podzielić przebieg.
@@ -487,7 +489,7 @@ szybkie testy bez przeglądarki. Po etapie 8 trzeba sprawdzić czas na GitHubie 
 
 | Ryzyko                                             | Co z tym robimy                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Gra na produkcji przed opublikowaniem reguł        | etap 5 dopiero po potwierdzeniu właściciela; pilnuje tego test sumy kontrolnej |
+| Gra na produkcji przed opublikowaniem reguł        | już nie grozi: reguły są opublikowane od 2026-12-29                            |
 | Zmiana silnika psuje trwające śledztwo Noir        | te same nazwy w zapisie, obecne testy bez zmian, najlepiej po zakończeniu Noir |
 | Gracz dostaje zadanie dnia do gry, której nie ma   | filtr w `createDaily` i test na cały rok                                       |
 | Podpowiedź przycina wolny telefon                  | limit pracy programu, losowanie zawczasu, pomiar na telefonie gracza           |

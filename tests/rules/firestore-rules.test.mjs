@@ -1,4 +1,4 @@
-// Testy reguł Firestore (firestore.rules = reguły projektu sowiegry-1e1f9, opublikowane 2026-11-23) na emulatorze.
+// Testy reguł Firestore (firestore.rules = reguły projektu sowiegry-1e1f9, ostatnio opublikowane 2026-12-29) na emulatorze.
 // Od przeniesienia SowieGry do własnego projektu (2026-11-23) reguły obejmują tylko SowieGry — reszta jest zamknięta.
 // Uruchamiane przez `npm run test:e2e` (firebase emulators:exec ustawia FIRESTORE_EMULATOR_HOST).
 import assert from "node:assert/strict";
@@ -115,8 +115,8 @@ test("inne ścieżki pod sowiegry są odrzucane", async () => {
   await assertFails(setDoc(doc(db, "inny/dokument/sowiegry_gry/runner"), { x: 1 }));
 });
 
-test("sowiegry_gry: tylko siedem stałych identyfikatorów gier (także trojki i od F9 farma)", async () => {
-  for (const gameId of ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma"]) {
+test("sowiegry_gry: tylko osiem stałych identyfikatorów gier (od F9 farma, od 2026-12-29 fiolki)", async () => {
+  for (const gameId of ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "fiolki"]) {
     await assertSucceeds(setDoc(doc(db, `sowiegry/profil/sowiegry_gry/${gameId}`), { difficulty: "arcade" }));
     await assertSucceeds(getDoc(doc(db, `sowiegry/profil/sowiegry_gry/${gameId}`)));
   }
