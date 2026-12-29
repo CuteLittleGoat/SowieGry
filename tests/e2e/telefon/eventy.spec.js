@@ -34,6 +34,8 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   page,
   browser,
 }, testInfo) => {
+  // Najdłuższy scenariusz: trzy strony i panel admina (na obciążonym komputerze nie mieścił się w 30 s).
+  test.setTimeout(60_000);
   const project = uniqueProject(testInfo);
   const errors = watchErrors(page);
   const pliki = [];
