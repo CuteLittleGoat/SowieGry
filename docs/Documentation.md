@@ -3136,7 +3136,7 @@ Zostają:
   pranie w wannie, skarpetki do pary, w nagrodę strój i Sowa z Pustkowia na wyprawy. Wdrożony 2026-12-30.
 - `Analizy/ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md` (2026-12-30) — plan eventu z Sowiedźminem: portal na farmie,
   zaginiony ekwipunek, eliksiry w Sowich Fiolkach, śledztwo ze skreślaniem potworów, w nagrodę strach „Leszy” i strój.
-  Tylko plan; czeka na decyzje właściciela.
+  Przyjęty 2026-12-30, wdrożenie w toku.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.

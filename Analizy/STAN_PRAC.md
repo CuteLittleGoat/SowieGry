@@ -10,8 +10,8 @@ event „Sowa Alchemik” i mapa „post-apo” (`git show be5498b:Analizy/STAN_
 - Plany: `ANALIZA_19_Bunt_Tostera_3000.md` i `ANALIZA_20_Ostatnia_czysta_skarpetka.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
-Następne zadanie (K31) ma na razie tylko plan: `ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md`. Wdrożenie zacznie się po
-decyzjach właściciela z rozdz. 10.
+Następne zadanie (K31, „Sowiedźmin i Potwór z Grządek”): plan `ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md` przyjęty
+2026-12-30, wdrożenie idzie na gałęzi roboczej z `gotowy: false`. Na `main` nie trafia przed pełnymi testami.
 
 ## Gdzie jesteśmy
 

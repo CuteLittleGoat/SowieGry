@@ -1,7 +1,8 @@
 # Analiza 21 — event „Sowiedźmin i Potwór z Grządek”
 
-Data: 2026-12-30. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersz K31. **To jest plan. Kod gier się nie zmienił.**
-Wdrożenie zacznie się po decyzjach z rozdz. 10.
+Data: 2026-12-30. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersz K31. Właściciel
+przyjął rekomendacje 2026-12-30 (rozdz. 10), wdrożenie w toku. Opis gotowego kodu będzie w
+`../SowieEventy/docs/Documentation.md` i w dokumentacji gier.
 
 ## 1. W skrócie
 
@@ -59,8 +60,7 @@ Z każdą znalezioną rzeczą Sowiedźmin w Dziupli wygląda porządniej: znika 
 **Eliksiry w Sowich Fiolkach.** W czasie eventu nad poziomami jest karta „Zlecenie Sowiedźmina” z trzema stałymi planszami.
 Działają na nich „Cofnij” i „Pomóż”. Nie ruszają rozpoczętej planszy gracza ani jego rekordów.
 
-**Gdy gracz nie ma jeszcze Sowich Fiolek** (to nagroda za event Sowy Alchemik), te same trzy plansze otwierają się przy
-portalu jako „przenośne laboratorium”. Dzięki temu event przejdzie każdy, a gra pozostaje niespodzianką.
+Gracz ma już Sowie Fiolki, więc event nie ma osobnej drogi dla kogoś bez tej gry (decyzja właściciela).
 
 ## 5. Część 2 — śledztwo
 
@@ -141,7 +141,7 @@ wszystkich grach, jak poprzednie stroje.
 | ------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Zapis, powtórki, nagrody, panel admina      | gotowe, wystarczą dane eventu                                                         |
 | Rzeczy leżące na farmie, ulicy i w Lesie    | gotowe (skrzynki z „Ostatniej czystej skarpetki”), nowe są rysunki i miejsce na dachu |
-| Plansze Fiolek poza samą grą                | gotowe (finał Sowy Alchemik)                                                          |
+| Plansze Fiolek ze stałym układem            | gotowe (finał Sowy Alchemik)                                                          |
 | Karta zlecenia w Sowich Fiolkach            | nowe; Fiolki nie są dziś podłączone do eventów                                        |
 | Zadania po kolei („najpierw ekwipunek”)     | nowe pole `po` w silniku; noce części 2 liczą się od końca części 1                   |
 | Przyjęcie zlecenia na farmie                | nowe; dziś można to zrobić tylko w Dziupli                                            |
@@ -169,15 +169,18 @@ Nowe pliki: `SowieEventy/sowiedzmin/` (`event.js`, `fabula.js`, `grafiki.js`, `k
 4. Sowie Fiolki: karta zlecenia i trzy plansze.
 5. Śledztwo: amulet, ślady, świadkowie, Księga Potworów.
 6. Zasadzka, finał w Dziupli, strój, strach „Leszy”.
-7. Testy: unikalne skreślanie, przejście całego eventu z Fiolkami i bez, zima i puste pole, Las zamknięty, „Zacznij od
-   nowa”, powtórka, telefon.
+7. Testy: unikalne skreślanie, przejście całego eventu, zima i puste pole, Las zamknięty, „Zacznij od nowa”, powtórka,
+   telefon.
 8. Dokumentacja, instrukcje, Atlas grafik, pełne testy, publikacja. Event włącza właściciel w panelu admina.
 
 ## 10. Decyzje właściciela
 
-| Nr  | Pytanie                                  | Rekomendacja                                      | Inna możliwość                                                |
-| --- | ---------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| 1   | Jak nazywa się postać?                   | „Sowiedźmin” ze Szkoły Sowy, bez nazwy „Wiedźmin” | „Sowa Wiedźmin”; to cudzy znak towarowy na publicznej stronie |
-| 2   | Co potwór robi z roślinami gracza?       | Tylko wyglądają na oblizane, nic nie przepada     | Cofają się o jeden etap wzrostu, jak po wizycie dzików        |
-| 3   | Co, gdy gracz nie ma Sowich Fiolek?      | Te same plansze przy portalu                      | Event dopiero po zdobyciu Fiolek                              |
-| 4   | Czy oprócz stracha „Leszy” ma być strój? | Tak, jak w poprzednich eventach                   | Sam strach                                                    |
+„Zgadzam się na rekomendacje. Gracz ma już odblokowaną grę z fiolkami i nie musimy myśleć o jakimś zabezpieczeniu w tym
+kierunku.” (2026-12-30)
+
+| Nr  | Pytanie                                  | Decyzja                                           |
+| --- | ---------------------------------------- | ------------------------------------------------- |
+| 1   | Jak nazywa się postać?                   | „Sowiedźmin” ze Szkoły Sowy, bez nazwy „Wiedźmin” |
+| 2   | Co potwór robi z roślinami gracza?       | Tylko wyglądają na oblizane, nic nie przepada     |
+| 3   | Co, gdy gracz nie ma Sowich Fiolek?      | Bez osobnej drogi: gracz ma już tę grę            |
+| 4   | Czy oprócz stracha „Leszy” ma być strój? | Tak, jak w poprzednich eventach                   |
