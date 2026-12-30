@@ -138,8 +138,12 @@ async function zbadajKrople(page) {
   for (let kropla = 1; kropla <= 3; kropla += 1) {
     await expect(page.locator("[data-kropla]")).toHaveText(`Kropla ${kropla} z 3`);
     if (kropla === 1) {
-      await page.locator('[data-zarazek="glon"]').first().tap();
-      await expect(odpowiedz).toContainText("Przyszedł popływać");
+      // W kropli jest losowy zestaw, więc stukamy w pierwszego lepszego sąsiada: mówi, kim jest.
+      const pytanie = await odpowiedz.textContent();
+      const sasiad = page.locator('[data-zarazek]:not([data-zarazek="muszka"])').first();
+      await sasiad.tap();
+      await expect(sasiad).toHaveClass(/is-niewinny/);
+      await expect(odpowiedz).not.toHaveText(pytanie);
     }
     if (kropla === 3) await akcja(page, "pomoz").tap();
     await page.locator('[data-zarazek="muszka"]').tap({ force: true });

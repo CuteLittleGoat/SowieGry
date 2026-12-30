@@ -944,7 +944,7 @@ złoto `#ffd23f`, ślina `#c8f0ff`.
   przychodni to serduszko z plastrem.
 
 `zombie.css`: karta eventu miętowa (`#cdeee2`), arkusz `.se-zombie` — gradient `#2f3566` → `#4b7a68`, kartki `#fff9ea` (niezrobione `#e2efe6`),
-główny przycisk `#ffd23f`. Pole ma proporcje 320 : 380 i szerokość do 48% wysokości ekranu (`48dvh`, najmniej 250 px), okular — do 44%.
+główny przycisk `#ffd23f`. Pole ma proporcje 320 : 380 i szerokość do 48% wysokości ekranu (`min(100%, 48dvh, (100dvh - 304px) * 0.84)`, najmniej 200 px — na niskim ekranie całe pole i przycisk pomocy widać bez przewijania), okular — do 44% (`min(100%, 44vh, 100vh - 344px)`).
 W telefonie trzymanym poziomo (wysokość do 560 px) rozmowy, pole i badania mają dwie kolumny: rozmowa rysunek po lewej, pole
 i okular po prawej (`(88dvh − 78px) × 0,842`), więc wszystko mieści się bez przewijania. Tańcząca marchewka (`.se-tanczy`) kołysze
 się co 0,42 s. Przy „Mniej ruchu” animacje stoją, a warzywa się nie kiwają.

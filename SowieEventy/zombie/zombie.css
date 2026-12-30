@@ -143,8 +143,9 @@
   position: relative;
   box-sizing: border-box;
   overflow: hidden;
-  width: min(100%, 48vh);
-  min-width: min(100%, 250px);
+  /* Tytuł, zdanie i przycisk pomocy zajmują do 304 px, więc całe pole mieści się też na niskim ekranie. */
+  width: min(100%, 48vh, (100vh - 304px) * 0.84);
+  min-width: min(100%, 200px);
   aspect-ratio: 320 / 380;
   margin: 10px auto 0;
   border: 3px solid var(--kontur, #3b2f4a);
@@ -159,7 +160,7 @@
 
 @supports (height: 1dvh) {
   .se-pole {
-    width: min(100%, 48dvh);
+    width: min(100%, 48dvh, (100dvh - 304px) * 0.84);
   }
 }
 
@@ -417,8 +418,8 @@
 /* --- badania --- */
 .se-okular {
   box-sizing: border-box;
-  width: min(100%, 44vh);
-  min-width: min(100%, 240px);
+  width: min(100%, 44vh, 100vh - 344px);
+  min-width: min(100%, 200px);
   margin: 0 auto;
   padding: 10px;
   border: 3px solid var(--kontur, #3b2f4a);
