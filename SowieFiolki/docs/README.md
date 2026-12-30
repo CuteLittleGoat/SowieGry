@@ -30,6 +30,12 @@ tej gry nie ma.
   „Z jedną pustą fiolką da się ułożyć najwyżej 7 kolorów.”). Na stojaku mieści się najwyżej 14 fiolek.
   Przycisk **Wymieszaj!** losuje planszę.
 
+## Zlecenie Sowiedźmina
+
+Gdy trwa event „Sowiedźmin i Potwór z Grządek”, w Pracowni jest karta z trzema **eliksirami** do uwarzenia. Plansza otwiera się, gdy
+znajdziesz przepis na Sowiej Farmie. Układa się ją jak każdą inną, z podpowiedziami i cofaniem. Przerwany eliksir czeka
+(**Wróć do mieszania**), a Twoja zwykła plansza zostaje tam, gdzie była. Eliksiry nie zmieniają licznika ułożonych plansz.
+
 ## Jak przelewać
 
 1. Stuknij fiolkę — podniesie się.

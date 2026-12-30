@@ -2,11 +2,12 @@
 
 Eventy obejmujące gry SowieGry: „Kto liże cukierki?” z Sową Noir (wskazówki w siedmiu grach) i „Eliksir Dobrego Hu-hu”
 z Sową Alchemik (zbieranie na Farmie, w nagrodę gra Sowie Fiolki), „Listy z Wysokiej Dziupli” z Sową Czarodziej (osiem
-listów do ośmiu postaci), „Bunt Tostera 3000” z Sową Cyberpunk (walka na Farmie, w Neonowie) i „Ostatnia czysta skarpetka”
-z Sową Postapo (zapasy i pranie na Farmie, w nagrodę nowa postać na wyprawy). Plany i decyzje:
+listów do ośmiu postaci), „Bunt Tostera 3000” z Sową Cyberpunk (walka na Farmie, w Neonowie), „Ostatnia czysta skarpetka”
+z Sową Postapo (zapasy i pranie na Farmie, w nagrodę nowa postać na wyprawy) i „Sowiedźmin i Potwór z Grządek” (portal, zgubiony
+ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”). Plany i decyzje:
 `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`, `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`,
-`Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`, `Analizy/ANALIZA_19_Bunt_Tostera_3000.md`
-i `Analizy/ANALIZA_20_Ostatnia_czysta_skarpetka.md`. Instrukcja dla gracza i admina: `README.md`.
+`Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`, `Analizy/ANALIZA_19_Bunt_Tostera_3000.md`,
+`Analizy/ANALIZA_20_Ostatnia_czysta_skarpetka.md` i `Analizy/ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md`. Instrukcja dla gracza i admina: `README.md`.
 
 ## Pliki
 
@@ -18,6 +19,7 @@ SowieEventy/
   sceny.js              scenyEventu(id) → { fabula, grafiki, final, style?, okno? } — dla Dziupli i okna zadań w grze
   silnik/gra.js         createTropy() — jedyne, co gry importują na starcie
   silnik/znajdzka.js    createZnajdzka() — rysunek wskazówki na płótnie gry zręcznościowej
+  silnik/rysunki.js     createRysunki() — wiele różnych rysunków eventu na płótnie gry (Farma)
   silnik/dziupla.js     createGosc() — okno, karta sprawy, lupy i Teczka w Dziupli
   silnik/podejrzani.js  PODEJRZANI — finał „kto jest winny”
   silnik/zbiory.js      wiersz zadania `zbior` i okno zadań w grze, dołączanie stylów
@@ -49,6 +51,16 @@ SowieEventy/
   postapo/grafiki.js        rysunki SVG do Dziupli
   postapo/final.js          SKARPETKI — finał: skarpetki do pary
   postapo/postapo.css       piaskowy wygląd arkusza, okna wanny i finału
+  sowiedzmin/event.js       event „Sowiedźmin i Potwór z Grządek”: 14 zadań w dwóch częściach, rysunek amuletu
+  sowiedzmin/fabula.js      zlecenie, rozmowy przy portalu, napisy Farmy, Księga Potworów, zasadzka, wyrok, zakończenie
+  sowiedzmin/rzeczy.js      rysunki rzeczy i śladów, portal (`WIR_SVG`) i Leszy — używają ich Farma, Fiolki i Dziupla
+  sowiedzmin/grafiki.js     Sowiedźmin, potwory, Koza Kamerdyner, sceny, okno Dziupli, wyroki, pieczątka
+  sowiedzmin/swiat.js       SWIAT — to, czego Farma i Fiolki potrzebują do rysowania; wczytywane dopiero w trakcie eventu
+  sowiedzmin/portal.js      okno przy portalu na Farmie: zlecenie, ekwipunek, śledztwo, zasadzka
+  sowiedzmin/ksiega.js      Księga Potworów: skreślanie potwora śladem
+  sowiedzmin/zasadzka.js    nocna zasadzka z latarką
+  sowiedzmin/final.js       WYROK — finał: co zrobić z Kozą Kamerdynerem
+  sowiedzmin/sowiedzmin.css wygląd arkusza, okna portalu, Księgi i zasadzki
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -69,7 +81,8 @@ profil.eventy.postep.<event>.e<edycja> = {
 }
 profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alchemik": czas,
                           "skorka:czarodziej": czas, "skorka:cyberpunk": czas,
-                          "skorka:postapo": czas, "klasa:postapo": czas }  na zawsze, poza edycjami
+                          "skorka:postapo": czas, "klasa:postapo": czas,
+                          "skorka:sowiedzmin": czas, "strach:leszy": czas }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -237,10 +250,76 @@ skrzynce jest jedna kostka mydła, a jedno mydło pierze jedno ubranie, więc sz
     albo że następne spadną po nocy, i rada o pralni;
   - `koniec` — wszystko czyste, czas wrócić do Dziupli.
 
+## `sowiedzmin/event.js` — „Sowiedźmin i Potwór z Grządek”
+
+`SOWIEDZMIN` — gość „Sowiedźmin” (ze Szkoły Sowy), `nagrody: ["strach:leszy", "skorka:sowiedzmin"]`, `piorkaZaPowtorke: 15`,
+`portal: true` (portal stoi w świecie Farmy od włączenia eventu, zlecenie można przyjąć też tam), `karta: "Zlecenie Sowiedźmina"`
+(tytuł karty w Sowich Fiolkach), `swiat: () => import("./swiat.js")` (rysunki i napisy dla gier). `AMULET_SVG` 40 × 40 — znaczek
+eventu. Zadania idą po kolei: pole `po` wylicza te, które trzeba skończyć wcześniej (`czyOtwarte` w `silnik/stan.js`), a licznik
+nocy zadania rusza dopiero po jego otwarciu.
+
+| Zadanie    | Typ        | Kiedy i gdzie                                                       |
+| ---------- | ---------- | ------------------------------------------------------------------- |
+| `stalowy`  | `skrzynka` | od razu, farma, kafelek 2                                           |
+| `ksiega`   | `skrzynka` | od razu, Sowiogród, kafelek 0                                       |
+| `srebrny`  | `skrzynka` | po 1 nocy, Las, kafelek 0 (Las zamknięty: farma, miejsce zastępcze) |
+| `konik`    | `skrzynka` | po 2 nocach, Sowiogród, kafelek 2 — na dachu Kuźni                  |
+| `wzrok`    | `eliksir`  | Sowie Fiolki, po znalezieniu `ksiega`                               |
+| `krok`     | `eliksir`  | Sowie Fiolki, po znalezieniu `srebrny`                              |
+| `czujka`   | `eliksir`  | Sowie Fiolki, po znalezieniu `konik`                                |
+| `raciczka` | `slad`     | po całej części 1 i 1 nocy, farma, kafelek 3                        |
+| `lisc`     | `slad`     | po 1 nocy, farma, kafelek 4                                         |
+| `swiadek`  | `slad`     | po 2 nocach, Sowiogród, kafelek 3                                   |
+| `serwetka` | `slad`     | po 2 nocach, farma, kafelek 5                                       |
+| `trop`     | `slad`     | po 3 nocach, farma, pięć odcisków po kolei (`kafelek: "trop"`)      |
+| `sloik`    | `slad`     | po 3 nocach, farma, kafelek 6                                       |
+| `zasadzka` | `zasadzka` | po wszystkich śladach, okno przy portalu                            |
+
+Kafelki: `SowiaFarma/world/event-crates.js`; plansze eliksirów: `SowieFiolki/zlecenie.js`. Eliksir ma dodatkowe zdanie `najpierw`
+(gdy nie ma jeszcze przepisu), a `okrzyk` zastępuje w napisie „Znalezione!” („Eliksir gotowy!”, „Ślad zbadany!”, „Mamy go!”).
+`etapy: [{ po, tekst }]` — zdanie po skończeniu części („Ekwipunek w komplecie! …”). `znajdzka.nowa` i `znajdzka.nowySlad` — napisy
+po nocy. Najszybsze przejście to 5 nocy na Farmie (2 + 3).
+
+### `sowiedzmin/portal.js` — `oknoPortalu(dane)`
+
+Okno Farmy po stuknięciu portalu albo śladu (`okno` w `sceny.js`, otwiera je `pokazOkno`). `dane`: `show` (okno Farmy), `tropy`, `play`,
+`slad` (identyfikator znalezionego śladu — wtedy od razu Księga — albo `null`), `skrzynki()` (co już leży: `[{ id, miejsce, slad }]`),
+`przejdz("dziupla" | "fiolki")`, `fabula`, `grafiki`. Widok jest w `data-portal`, przyciski mają `data-event-akcja`:
+
+- `rozmowa` — zlecenie krok po kroku (od edycji 2 pierwsza kwestia to `fabula.powrot`), na końcu „Pomagam!” (`przyjmij` →
+  `tropy.przyjmij()`) i „Później”; tak samo trzy kwestie o oblizanych grządkach na początku części 2 (raz na otwarcie strony,
+  dopóki nie ma żadnego śladu);
+- `ekwipunek` — Sowiedźmin (`grafiki.przyPortalu(sprawa)`) z mruknięciem zależnym od liczby znalezionych rzeczy (`fabula.portal.mruczy`)
+  i lista brakujących; gdy da się warzyć, głównym przyciskiem jest „Do Sowich Fiolek” (`fiolki`);
+- `sledztwo` — sześć kratek `.se-slady` (`data-slad`), „Zbadane ślady: 2 z 6”, gdzie teraz coś leży, „Szukam dalej” i „Księga Potworów”;
+- `ksiega`, `skreslony` — opisane niżej; `czatujemy` → `zasadzka`; `komplet` — zaproszenie do Dziupli (`dziupla`).
+
+### `sowiedzmin/ksiega.js`
+
+Sześć potworów z `fabula.ksiega.potwory`: Utopiec, Kikimora, Południca, Bies, Leszy, Strzyga (`id`, `nazwa`, `nogi`, `opis`, `protest`).
+`fabula.ksiega.slady[<ślad>]` = `{ opis, pytanie, potwor, po }` — każdy ślad skreśla dokładnie jednego.
+`skresleni(ksiega, zbadane)` → zbiór skreślonych; nic nie jest zapisywane osobno, bo wynika to ze zbadanych śladów.
+`ksiegaHtml({ fabula, grafiki, zbadane, slad, nowy, odpowiedz })`: bez śladu strony do czytania (`[data-potwor-strona]`), ze śladem na
+górze ślad z pytaniem (`[data-event-slad]`), a nieskreślone strony są przyciskami (`button[data-potwor]`); z `nowy` tylko strona
+skreślona przed chwilą. Gdy skreślone są wszystkie, dochodzi pusta strona (`data-potwor-strona="pusta"`): potwór, którego nie ma
+w Księdze. `podlaczKsiege(content, { fabula, slad, play, dobrze })`: zły wybór to żartobliwy protest (`.is-protest`, dźwięk `hu-hu`)
+i nic nie kosztuje, dobry woła `dobrze(dane)` — okno zapisuje wtedy ślad (`tropy.znajdz`). Zamknięcie Księgi bez wyboru zostawia
+ślad na mapie.
+
+### `sowiedzmin/zasadzka.js`
+
+Ciemne pole SVG 320 × 250 (maska `#se-noc`, krycie 0,97) i kółko światła o promieniu 44, które idzie za palcem albo myszą.
+`MIEJSCA`: jeż (62, 190), dzik (252, 176), Leszy (86, 84), koza (196, 104) — z mroku widać tylko oczy (`.se-oczy`, mrugają co 3,4 s).
+`createZasadzka()` → `{ widoczni, oswietleni, nastepny, koniec, swiec(x, y) }`: światło trafia postać w promieniu 34, a koza wychodzi
+dopiero, gdy trzy pozostałe są sprawdzone. Przycisk `[data-event-akcja="poswiec"]` „Poświeć dalej” prowadzi latarkę bez palca.
+Dźwięki: `chrumkanie`, `lisc`, `tupot`, a na końcu `koza-meee`. Nie ma czasu ani przegranej.
+
 ## `silnik/stan.js`
 
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
-- `stanSprawy(event, profil, edycja)` → `{ start, final, znalezione, brakuje, ile, wszystkie, komplet }`.
+- `stanSprawy(event, profil, edycja)` → `{ start, final, znalezione, brakuje, dostepne, ile, wszystkie, komplet }`; `dostepne` to
+  brakujące zadania, które są już otwarte.
+- `czyOtwarte(zadanie, postep)` — czy zrobione są wszystkie zadania z pola `po` (bez pola: zawsze `true`).
 - `ileRozwiazanych(profil, id)`, `czasNagrody(profil, nagroda)`.
 - `postepZbioru(zadanie, postep)` → `{ zrobione, cel, gotowe }`; `zrobione` nie przekracza celu.
 - `postepPrania(event, postep)` → `{ mydlo, uprane, cel, gotowe }` albo `null`, gdy event nie ma prania; `mydlo` = znalezione
@@ -273,8 +352,15 @@ Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest zn
   inaczej `null` — rzecz, którą gra stawia w swoim świecie (kociołek, winda albo wanna w Sowiogrodzie). `miejsce` to miejsce
   wypraw Farmy otwarte na czas eventu.
 - Skrzynki (`typ: "skrzynka"`): `skrzynki()` → te, które już spadły i czekają: `[{ id, miejsce, kafelek, tytul }]`; `znajdz(id)` —
-  zapis od razu, dźwięk i napis „`znajdzka.nazwa`” z treścią. Gdy po nocy spadła kolejna, `licznik()` pokazuje jeden napis
-  `znajdzka.nowa` (4,2 s, priorytet 1), nawet gdy spadło kilka.
+  zapis od razu, dźwięk i napis „`znajdzka.nazwa`” (albo `okrzyk` zadania) z treścią. Gdy po nocy spadła kolejna, `licznik()`
+  pokazuje jeden napis `znajdzka.nowa` (4,2 s, priorytet 1), nawet gdy spadło kilka. Ślady (`typ: "slad"`) działają tak samo:
+  w `skrzynki()` mają `slad: true`, a napis po nocy to `znajdzka.nowySlad`.
+- Zadania po kolei (`po`): zamknięte zadanie nie leży w świecie gry, nie liczy nocy i nie da się go zapisać.
+- `zadania(typ)` → wszystkie zadania rodzaju `typ` tej gry z polami `gotowe` i `otwarte` albo `null` (karta w Sowich Fiolkach);
+  `zrobione(id, { pelny })` — zapis zadania `eliksir` albo `zasadzka`, jeśli jest otwarte. Wynik zapisu (`{ id, tytul, tresc, dalej,
+tekst, komplet }`) ma w `dalej` zdanie, co dalej: koniec części (`etapy`) albo całego eventu.
+- `portal()` → `{ event, edycja, sprawa }`, gdy event ma `portal: true` i nie jest rozwiązany — także przed przyjęciem zlecenia;
+  `przyjmij()` — przyjęcie zlecenia w grze, zapis od razu.
 - Pranie: `pranie()` → `postepPrania` działającego eventu albo `null`; `wypierz()` — jedno uprane ubranie, zapis od razu, przy
   ostatnim koniec zadania. Bez mydła albo po komplecie zwraca `null` i nic nie zmienia. Licznik `mydlo` zapisuje się pod swoją
   nazwą (`liczniki.kosze`), a liczba upranych ubrań — pod nazwą zadania.
@@ -296,6 +382,16 @@ priorytet 3, więc wyprzedza inne czekające w kolejce.
   `fabula.kociolek.zjazd` (winda do Neonowa). Gdy event ma w `sceny.js` pole `okno`, całe okno rysuje ta funkcja i dostaje
   `{ show, tropy, play, skrzynki, fabula, event }` (wanna).
   Gra wczytuje moduł przez `import()` dopiero po stuknięciu, więc duże rysunki nie obciążają jej startu.
+
+- `pokazOkno(event, dane)` — własne okno eventu w grze bez listy zbiorów (portal): czeka na arkusze stylów i woła `okno` ze
+  `sceny.js` z `dane`, fabułą i rysunkami. Bez pola `okno` → `null`.
+
+## `silnik/rysunki.js` — `createRysunki({ gotowe })`
+
+Rysunki wielu rzeczy naraz. Każdy tekst SVG jest raz zamieniany na płótno o dłuższym boku 256 px, a potem kopiowany;
+`gotowe()` woła się po wczytaniu. `rysuj(context, svg, x, y, w, h, { obrot, krycie, poswiata, sciesnij })` rysuje ze środkiem
+w (x, y); `poswiata` 0–1 to złoty blask o promieniu 0,95 większego boku, `sciesnij` — zwężenie w poziomie (kręcący się portal).
+Zwraca `false`, dopóki obrazek się wczytuje. `ile()` — liczba rysunków, dla testów.
 
 ## `silnik/znajdzka.js` — `createZnajdzka({ rysunek, gotowe })`
 
@@ -322,7 +418,8 @@ i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu woła `onNagr
 którą gracz właśnie wygrał (`renderCards()` w `shared/dziupla/main.js`).
 
 - **Okno** `.se-okno` — przycisk w `.dz-wall`, dokładnie na oknie Dziupli (`top: 18px`, `right: 12px`, szerokość
-  `--dz-wall × 0,8`). Rysunek `oknoGoscia()` zasłania widok z Dekoratora, ale wyboru gracza nie zmienia. Przed przyjęciem
+  `--dz-wall × 0,8`). Rysunek `oknoGoscia(sprawa)` zasłania widok z Dekoratora, ale wyboru gracza nie zmienia. Gdy gość
+  zmienia się w trakcie eventu, `grafiki.stanOkna(sprawa)` daje tekst, po którego zmianie okno rysuje się od nowa. Przed przyjęciem
   sprawy ma złotą obwódkę (`is-nowa`), a Sówka mówi `fabula.dymek` (raz na edycję).
 - **Karta** `.se-karta` pod zadaniami dnia: „Nowa sprawa!” → „Śledztwo: 3 z 7” → „Mamy wszystkie wskazówki!” → „Sprawa
   rozwiązana”. Napisy z `fabula.slowa`: `nowa`, `czeka`, `postepKarty`, `komplet` (dwie linijki), `rozwiazane`.
@@ -354,7 +451,14 @@ podpowiedzią.
 
 **Event ze skrzynkami**: wiersz skrzynki, której gracz jeszcze nie znalazł, ma rysunek zamkniętej skrzynki, napis
 `fabula.slowa.skrzynka` i podpowiedź, bo zawartość jest niespodzianką. Po znalezieniu pokazuje rzecz i żart. Gdy nagrodą jest
-`klasa:…`, widok rozwiązanej sprawy ma przycisk `[data-event-akcja="wyprawa"]` („Zobacz postać na Farmie”), który otwiera Farmę.
+`klasa:…` albo `strach:…`, widok rozwiązanej sprawy ma przycisk `[data-event-akcja="wyprawa"]` („Zobacz postać na Farmie”, „Odwiedź
+Leszego na Farmie”), który otwiera Farmę.
+
+**Event w częściach** (`fabula.rozdzialy: [{ tytul, zadania, czeka }]`): lista zadań jest podzielona na sekcje `.se-rozdzial`
+(`data-rozdzial` to pierwsze zadanie części). Część, w której nic nie jest jeszcze otwarte, pokazuje zamiast listy zdanie `czeka`.
+Eliksir bez przepisu ma „?” i zdanie `najpierw`, z przepisem — swój rysunek i „Graj” (`a.se-graj`) do Sowich Fiolek. Ślad
+i zasadzka do końca są niespodzianką (`fabula.slowa.slad`, `fabula.slowa.zasadzka`). Lupy na kartach gier i przycisk „Graj”
+pod listą biorą tylko zadania otwarte.
 
 Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i ograniczeniu ruchu w systemie stoi.
 
@@ -448,6 +552,12 @@ Hasła nie zapisują się: kto wyjdzie w trakcie, zaczyna finał od nowa, a zada
 - Po piątej parze zostaje jedna, długa i skórzana (`is-ostatnia`, `data-skarpetki="ostatnia"`), i przycisk
   `[data-event-akcja="odkryj"]` „To nie skarpetka!” → `zakoncz()`. Kto wyjdzie w trakcie, paruje od nowa; zapasy i pranie zostają.
 
+### `sowiedzmin/final.js` — `WYROK`
+
+- `wybor` — scena `przylapana`, kwestia Kozy Kamerdynera i trzy wyroki `[data-wyrok]` (`.se-podejrzany` z rysunkiem `WYROKI[id]`).
+- `podlacz`: „Do wieży!” i „Zakaz sałaty!” kończą się jej odpowiedzią i przygaszonym przyciskiem (`is-niewinny`), „Własna grządka!”
+  (`dobry: true`) woła `zakoncz()`. Potem siedem kwestii `fabula.final` i nagrody.
+
 ## `noir/grafiki.js`
 
 Same szarości narysowane w SVG (bez filtrów), kontur `#3b2f4a`; złoto `#ffc933` tylko na pieczątce, wieczku słoika
@@ -539,6 +649,28 @@ nieznaleziona skrzynka `#f6dcae`), główny przycisk `#ffe066`. Rzeczy na wietrz
 stoją przy „Mniej ruchu”. Kosz ma cztery kolumny, skarpetka co najmniej 84 px wysokości; pole wanny do 44% wysokości ekranu,
 najwyżej 260 px.
 
+## `sowiedzmin/rzeczy.js`, `sowiedzmin/grafiki.js` i `sowiedzmin.css`
+
+`rzeczy.js` (kontur `#3b2f4a`): `RZECZY` 64 × 64 — po rysunku na zadanie i `salata` (przynęta); `WIR_SVG` 128 × 128 — portal;
+`leszy({ macha, … })` — Leszy jako chodzące drzewko z czaszką jelenia, porożem (na prawym gniazdko z ptaszkiem), uszami z liści
+i rumieńcami; `LESZY_SVG`. Rysunki mają `xmlns` i rozmiar, bo Farma rysuje je na płótnie.
+
+`grafiki.js`:
+
+- `sowiedzmin(mina, gest, ekwipunek)` — biała kitka, plasterek, kubraczek z ćwiekami (`SOWIEDZMIN_BODY_SVG` ze skórki) i amulet; do
+  tego garnek na głowie (dopóki gracz niczego nie znalazł) i oba miecze, gdy się znajdą. `portret(mina)`, `przyPortalu(sprawa)`
+  (140 × 140), `oknoGoscia(sprawa)` 100 × 100 z `stanOkna(sprawa)`.
+- `POTWORY` i `NOCNI` 128 × 128. Kikimora to pół krab, pół pająk w chustce. Koza Kamerdyner jest **jedyną czarno-białą** postacią
+  eventu (paleta `S` jak w `noir/grafiki.js`); sałata, której się trzyma, zostaje zielona. Pliki `noir/*` bez zmian.
+- `scena(nazwa)` 320 × 168: `portal`, `garnek`, `zguby`, `grzadki`, `amulet`, `przylapana`, `film`, `tort`, `leszy`, `telegram`, `grzadka`,
+  `nagroda`; tło `farma(noc)`.
+- `WYPADA` — garnek, but i Sowiedźmin wylatujący z portalu; `WYROKI`; `DOWODY`; `pieczatka(ile)` — lak z głową sowy i „HU. ROZWIĄZANE”,
+  od 2 z „×N”.
+
+`sowiedzmin.css`: karta eventu `#e4d6ff`, arkusz `.se-sowiedzmin` — gradient `#6b3fb8` → `#5f9a62`, kartki `#fff9ea` (nieznalezione
+`#efe6d2`), główny przycisk `#ffd23f`. Portal `.se-wir` kręci się 5 s, pieczątka „skreślony” wpada w 0,35 s, protest trzęsie stroną
+0,4 s; przy „Mniej ruchu” wszystko stoi. Strona Księgi ma co najmniej 84 px wysokości i rysunek 72 px.
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
@@ -580,6 +712,16 @@ do nagrody, powtórki i wyłączenia; winda, Neonowo, walka i hasło z pomyłką
 mydło po odświeżeniu strony, szorowanie palcem i klawiaturą, skarpetki z wyjściem w trakcie; wyprawa nową klasą i brak jej karty
 bez nagrody.
 
+`tests/unit/eventy-sowiedzmin.test.mjs`: 14 zadań po kolei (zamknięte nie leżą i nie liczą nocy, zdanie po każdej części), Księga
+(każdy ślad skreśla innego potwora), zasadzka, kafelki portalu, tropu i rzeczy, dach Kuźni, pierwsza scena, amulet, oblizane
+grządki bez zmian w zapisie, plansze eliksirów rozwiązywalne, przerwany i zepsuty zapis eliksiru, strach „Leszy” (nie do kupienia
+ani wyrzucenia).
+
+`tests/e2e/telefon/eventy-sowiedzmin.spec.js` (emulator): cały event od „Włącz” w panelu, przez portal na Farmie, ekwipunek na farmie,
+w Sowiogrodzie, na dachu i w Lesie, trzy eliksiry, sześć śladów z pomyłką w Księdze, zasadzkę i wyrok, do stroju i listu
+z Leszym, potem „Powtórz” i „Wyłącz”; pierwsza scena, amulet i postęp po powrocie; eliksir przerwany w połowie przy nietkniętej
+zwykłej planszy; strach „Leszy” tylko raz i tylko z nagrodą.
+
 `tests/e2e/telefon/eventy-czarodziej.spec.js` (emulator): cały event od „Włącz” w panelu, przez list w ośmiu grach
 uruchomionych pierwszy raz, czytanie listu, trzy zaklęcia prawdziwym dotykiem (z oderwaniem palca), strój, „Powtórz” i „Wyłącz”;
 zaklęcia: całe niebo i przycisk na ekranie bez przewijania (pionowo i poziomo), pomyłka, wyjście w połowie, klawiatura,
@@ -606,5 +748,6 @@ czeka na kartę portfela, która spycha przyciski niżej.
    których używa finał.
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`. Klasa-nagroda na wyprawy: wpis w `CLASSES` z `nagroda: true`
-   (`SowiaFarma/data/mine.js`) i `"klasa:<id>"` w `nagrody`.
+   (`SowiaFarma/data/mine.js`) i `"klasa:<id>"` w `nagrody`. Strach-nagroda: wpis w `SCARECROWS` z `price: null` i `nagroda: "strach:<id>"`
+   oraz list w `REWARD_LETTERS` (`SowiaFarma/data/items.js`).
 3. Dokumentacja, testy, atlas grafik.

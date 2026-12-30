@@ -27,7 +27,7 @@ export const SOWIEDZMIN = Object.freeze({
   id: "sowiedzmin",
   nazwa: "Sowiedźmin i Potwór z Grządek",
   gosc: "Sowiedźmin",
-  gotowy: false,
+  gotowy: true,
   // Strach na wróble „Leszy” (SowiaFarma/data/items.js, `strach:5`) i strój zostają na zawsze.
   nagrody: Object.freeze(["strach:leszy", "skorka:sowiedzmin"]),
   piorkaZaPowtorke: 15,

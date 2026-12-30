@@ -10,10 +10,11 @@
 // Sowich Fiolek assets/svg/fiolki/; od v28 — 2026-12-29 — event Sowa Alchemik SowieEventy/alchemik/ i to, czego używa
 // jego finał z gry Sowie Fiolki; od v29 — 2026-12-29 — karta i obrazki instrukcji Sowiego Pupila assets/svg/pupil/;
 // od v30 — 2026-12-30 — event Sowa Czarodziej SowieEventy/czarodziej/; od v31 — 2026-12-30 — eventy Sowa Cyberpunk
-// SowieEventy/cyberpunk/ i Sowa Postapo SowieEventy/postapo/), a dawne menu — jako menu.html. Pliki gier trafiają
+// SowieEventy/cyberpunk/ i Sowa Postapo SowieEventy/postapo/; od v32 — 2026-12-30 — event „Sowiedźmin i Potwór
+// z Grządek” SowieEventy/sowiedzmin/), a dawne menu — jako menu.html. Pliki gier trafiają
 // do pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v31";
+const VERSION = "sowiegry-v32";
 const SHELL = [
   "./",
   "index.html",
@@ -134,9 +135,20 @@ const SHELL = [
   "SowieEventy/silnik/gra.js",
   "SowieEventy/silnik/panel.js",
   "SowieEventy/silnik/podejrzani.js",
+  "SowieEventy/silnik/rysunki.js",
   "SowieEventy/silnik/stan.js",
   "SowieEventy/silnik/zbiory.js",
   "SowieEventy/silnik/znajdzka.js",
+  "SowieEventy/sowiedzmin/event.js",
+  "SowieEventy/sowiedzmin/fabula.js",
+  "SowieEventy/sowiedzmin/final.js",
+  "SowieEventy/sowiedzmin/grafiki.js",
+  "SowieEventy/sowiedzmin/ksiega.js",
+  "SowieEventy/sowiedzmin/portal.js",
+  "SowieEventy/sowiedzmin/rzeczy.js",
+  "SowieEventy/sowiedzmin/sowiedzmin.css",
+  "SowieEventy/sowiedzmin/swiat.js",
+  "SowieEventy/sowiedzmin/zasadzka.js",
   "assets/audio/audio.json",
   "assets/audio/sfx/klik.mp3",
   "assets/audio/sfx/hu-hu.mp3",

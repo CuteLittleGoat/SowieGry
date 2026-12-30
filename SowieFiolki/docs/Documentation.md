@@ -18,6 +18,7 @@ stuknięciu, więc gra w spoczynku nie obciąża telefonu.
 | `generator.js`            | Losowanie planszy, która na pewno da się ułożyć.                                                        |
 | `state.js`                | Stan zapisu: domyślny, wczytanie, łączenie, wygrana, podsumowanie.                                      |
 | `render.js`               | Rysunek fiolki (SVG), układ rzędów i stojak z animacją przelewania. Używa go też finał eventu.          |
+| `zlecenie.js`             | Karta „Zlecenie Sowiedźmina” i trzy stałe plansze eliksirów (Sowi Event, Analiza 21).                   |
 | `tutorial.js`             | Samouczek: ręka i zdania przy dwóch pierwszych ruchach. Używa go też finał eventu.                      |
 | `owl-view.js`             | Sówka na płótnie w wyglądzie gracza (gatunek, skórka, dodatek), miny i mruganie.                        |
 | `ikony.js`                | Ikony poziomów i przycisków, rysunek zamkniętych drzwi.                                                 |
@@ -167,6 +168,7 @@ Strona losuje następną planszę zawczasu (1,2 s po rozpoczęciu bieżącej) �
   ulozone: { razem: 0, poziomy: {}, mieszanki: [] },  // poziomy: { kropelka: 3, wlasna: 1 }, mieszanki: ["6-2-4"]
   ustawienia: { wzorki: true },
   tutorial: { done: false },
+  zlecenie: null,              // { id: "wzrok", ruchy: [[0, 4], …] } — przerwany eliksir Sowiego Eventu (pole może nie istnieć)
 }
 ```
 
@@ -270,9 +272,29 @@ ułożona plansza — zachwyt 4 s.
 i fiolek, licznik ułożonych) i „Własna mieszanka”: trzy liczniki, podgląd stojaka (`tubeSvg` bez wzorków), podpis
 i zdanie o poprawce. Nowa plansza zamiast zaczętej pyta („Zostawić zaczętą planszę?”) tylko wtedy, gdy był już ruch.
 
+**Zlecenie Sowiego Eventu** (`[data-zlecenie]`, nad poziomami, ukryte bez eventu z eliksirami): karta `zlecenieHtml(dane)` — tytuł
+`event.karta` ze znaczkiem i trzy eliksiry z `tropy.zadania("eliksir")` (`createTropy({ gameId: "fiolki", … })`). Otwarty eliksir jest przyciskiem
+`[data-eliksir]` z podpisem „4 kolory, 6 fiolek” (zaczęty: „Zaczęty. Wróć do mieszania.”), zamknięty mówi, skąd wziąć przepis, a gotowy
+jest „Gotowy i zakorkowany.” (`[data-eliksir-stan]`). Rysunki eliksirów przychodzą z eventu (`event.swiat()`), wczytane dopiero w trakcie eventu.
+Karta odświeża się po każdej zmianie eventu (`tropy.onZmiana`).
+
+`ZLECENIA` — stałe plansze, po 4 porcje w fiolce i dwie puste:
+
+| Eliksir  | Kolory | Początek                        |
+| -------- | ------ | ------------------------------- |
+| `wzrok`  | 4      | `AADC BBDC ADDC BABC`           |
+| `krok`   | 5      | `ECBA AEAC DDBE DADE BBCC`      |
+| `czujka` | 6      | `ACDE FEFC EEDC BFBD BBAD AAFC` |
+
+`startOrder(id)` otwiera planszę z `run.zlecenie = { id, tytul }`, od miejsca przerwania (`ruchyZlecenia(state.zlecenie, id)` — zły zapis albo inny
+eliksir zaczyna od nowa). Taka plansza niczego nie zmienia w zwykłej grze: `state.plansza`, `state.poziom`, liczniki ułożonych, Rekordy
+i zadania dnia zostają bez zmian, a w menu pauzy nie ma „Innej planszy”. Wygrana woła `tropy.zrobione(id, { pelny: false })`; w oknie
+„Eliksir gotowy!” zamiast liczby plansz jest opis eliksiru i zdanie, co dalej, a zamiast „Następnej” — następny otwarty eliksir (`[data-wynik="eliksir"]`)
+albo powrót na Farmę.
+
 **Plansza** (`"gra"`): u góry „Pracownia”, nazwa poziomu, „?” i pauza; stojak na całe wolne miejsce; Sówka z dymkiem; na
-dole „Cofnij”, „Podpowiedź” i „Od początku”. Stan w `run`: `{ poziom, options, start, moves, boards, before, done }` —
-`boards` to ustawienie po każdym ruchu, `before` to ruchy sprzed „Od początku” (dlatego da się je cofnąć).
+dole „Cofnij”, „Podpowiedź” i „Od początku”. Stan w `run`: `{ poziom, options, start, moves, boards, before, done }`
+(i `zlecenie` przy eliksirze) — `boards` to ustawienie po każdym ruchu, `before` to ruchy sprzed „Od początku” (dlatego da się je cofnąć).
 
 Zdania w dymku: „Zbierz każdy kolor w osobnej fiolce.” (początek), „Gotowe kolory: 2 z 6”, „Ta fiolka jest pusta.
 Najpierw podnieś taką z kolorem.”, „Ten kolor jest już gotowy.”, „Ta fiolka jest pełna.”, „Przelejesz tylko na ten sam
@@ -317,6 +339,7 @@ Czcionka Fredoka (`--czcionka-sowia`), kolory ze `shared/world/tokens.css`, tło
 - `tests/e2e/telefon/fiolki.spec.js` — na pięciu profilach telefonów: zamknięta pracownia, „Własna mieszanka”, samouczek
   i ruchy, stuknięcie w czasie przelewania (lot zatrzymany co 5% drogi: pod środkiem każdej fiolki jest ona sama),
   podpowiedź i ślepy zaułek, wygrana, „Graj dalej”, wzorki, układ fiolek na ekranie.
+- Eliksiry Sowiego Eventu: `tests/unit/eventy-sowiedzmin.test.mjs` i `tests/e2e/telefon/eventy-sowiedzmin.spec.js`.
 
 ## Dodatek A — kod grafik i stylów
 
@@ -377,6 +400,7 @@ Pliki przepisane w całości (test `fiolki.test.mjs` pilnuje, żeby dodatek zgad
           </button>
           <p class="fiolki-powitanie" data-powitanie></p>
         </div>
+        <section class="fiolki-zlecenie" data-zlecenie aria-label="Zlecenie" hidden></section>
         <button type="button" class="sowie-ui-button is-primary is-big fiolki-dalej" data-dalej hidden></button>
         <ul class="fiolki-poziomy" data-poziomy aria-label="Poziomy"></ul>
         <section class="fiolki-wlasna" aria-label="Własna mieszanka">
@@ -1310,6 +1334,44 @@ body {
   display: block;
   font-weight: var(--czcionka-tekst);
   font-size: 14px;
+}
+
+/* Zlecenie Sowiego Eventu: eliksiry w ramce, zamknięte przygaszone. */
+.fiolki-zlecenie {
+  padding: 10px;
+  border: 3px solid var(--kontur);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #cdb4ff, #e9dcff);
+}
+
+.fiolki-zlecenie h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.fiolki-zlecenie h2 svg {
+  width: 34px;
+  height: 34px;
+}
+
+.fiolki-zlecenie .fiolki-poziomy {
+  margin: 0;
+}
+
+.fiolki-zlecenie div.fiolki-poziom {
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  cursor: default;
+}
+
+.fiolki-zlecenie .is-zamkniety svg {
+  opacity: 0.35;
+  filter: grayscale(1);
 }
 
 .fiolki-poziomy {

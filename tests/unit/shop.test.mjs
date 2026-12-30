@@ -42,6 +42,7 @@ import {
 } from "../../shared/world/species.js";
 import { COSMETIC_SPRITES } from "../../shared/world/owl.js";
 import { itemById } from "../../shared/meta/wypluffki.js";
+import { EVENTY } from "../../SowieEventy/rejestr.js";
 
 // Zdarzenia okna (sowie:shop-changed) — w Node globalThis nie jest celem zdarzeń.
 const events = new EventTarget();
@@ -344,6 +345,23 @@ test("skórka „Sowa Czarodziej”: szata, okulary i czapka, granatowe rękawy,
   assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52");
   assert.match(CZARODZIEJ_BODY_SVG, /viewBox="0 0 128 128"/);
   assert.doesNotMatch(CZARODZIEJ_BODY_SVG, /undefined|NaN|<(text|image|style)/);
+});
+
+test("stroje z Sowich Eventów: każdy ma własny tułów 128 × 128, reszta Sówki w jego kolorach, oczy i kózki bez zmian", () => {
+  const stroje = EVENTY.flatMap(({ nagrody }) => nagrody).filter((id) => id.startsWith("skorka:"));
+  const tulowia = stroje.map((id) => {
+    const look = owlLook({ shop: { wyglad: { skorka: id } } });
+    assert.equal(look.key, `skorka:${id}:`);
+    const tulow = look.transform("sowa/cialo.svg", svg("sowa/cialo.svg"));
+    assert.match(tulow, /viewBox="0 0 128 128"/, id);
+    assert.doesNotMatch(tulow, /undefined|NaN|<(text|image|style)/, id);
+    const { dark } = itemById(id).colors;
+    assert.match(look.transform("sowa/skrzydlo-lewe.svg", svg("sowa/skrzydlo-lewe.svg")), new RegExp(dark), id);
+    assert.equal(look.transform("sowa/oczy.svg", svg("sowa/oczy.svg")), svg("sowa/oczy.svg"), id);
+    assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52", id);
+    return tulow;
+  });
+  assert.equal(new Set([...tulowia, svg("sowa/cialo.svg")]).size, stroje.length + 1);
 });
 
 test("skórka „Sowa Noir”: kapelusz i prochowiec w szarościach, skrzydła przekolorowane, oczy bez zmian", () => {

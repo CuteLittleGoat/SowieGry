@@ -10,7 +10,7 @@ Specjalne historie, które łączą gry SowieGry. Nie ma ich na co dzień: włą
 4. Postęp jest zawsze pod tą samą kartą. Są tam też podpowiedzi i przycisk **Graj**.
 5. Gdy masz komplet, wróć do Dziupli i dokończ historię. Nagroda zostaje z Tobą na zawsze.
 
-Zadania robisz w dowolnej kolejności, także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
+Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
 
 Admin może event wyłączyć i włączyć (nic nie ginie) albo powtórzyć od nowa. Po powtórce zaczynasz od zera, ale zdobyte
 nagrody masz dalej.
@@ -125,3 +125,36 @@ Nagrody zostają na zawsze:
   Znajdziesz ją przed wyprawą, pod klasami premium („Nagroda z Sowiego Eventu”). Więcej w instrukcji Sowiej Farmy.
 
 Gdy zrobisz pranie drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.
+
+## Sowiedźmin i Potwór z Grządek
+
+Na **Sowiej Farmie** otworzył się portal. Dostał czkawki i wypluł Sowiedźmina ze Szkoły Sowy, z garnkiem na głowie. Reszta jego
+ekwipunku wylądowała gdzie indziej. A na grządkach ktoś w nocy liże sałatę.
+
+**Część 1: zaginiony ekwipunek**
+
+1. Zlecenie przyjmiesz w Dziupli albo przy **portalu** — wisi na farmie, poniżej domu (na zupełnie nowej farmie od drugiego dnia).
+   Stuknij go, a Sowiedźmin powie, czego jeszcze brakuje.
+2. Znajdź na Farmie **dwa miecze, Księgę Potworów i konika na biegunach**. Świecą na farmie, w Sowiogrodzie i w Lesie. Dwie rzeczy leżą
+   od razu, a po pierwszej i po drugiej nocy przybędzie po jednej. Konik stoi na dachu Kuźni. Stuknij go tam.
+3. Przy trzech rzeczach są przepisy na **eliksiry**. Uwarz je w **Sowich Fiolkach**, na karcie „Zlecenie Sowiedźmina”.
+
+**Część 2: potwór**
+
+4. Porozmawiaj z Sowiedźminem i prześpij noc. Rano pojawią się pierwsze **ślady**, następne po drugiej i trzeciej nocy. Jest ich sześć.
+5. Szukać pomaga **amulet** w rogu ekranu: drży, gdy ślad jest blisko. Stuknij go, a ślady zaświecą na złoto i zobaczysz,
+   w którą stronę lecieć.
+6. Stuknięty ślad otwiera **Księgę Potworów**. Skreśl potwora, który do niego nie pasuje. Pomyłka nic nie kosztuje, potwór
+   tylko zaprotestuje.
+7. Gdy cała Księga jest skreślona, przy portalu czeka **nocna zasadzka**. Przesuwaj światło latarki palcem albo stukaj „Poświeć dalej”.
+8. Wróć do Dziupli i wydaj wyrok.
+
+Oblizane grządki tylko błyszczą. Roślinom nic się nie dzieje i niczego nie tracisz. Nie ma czasu ani przegranej.
+
+Nagrody zostają na zawsze:
+
+- strój **Sowiedźmin** do założenia w Szafie;
+- **Leszy** — nowy strach na wróble. Rano przyjdzie list, a Leszy będzie w plecaku. Pilnuje grządek w promieniu pięciu kratek, zmienia
+  się z porami roku i czasem macha.
+
+Gdy rozwiążesz sprawę drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.

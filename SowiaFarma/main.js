@@ -388,7 +388,7 @@ const portal = createEventPortal({
   show: (options) => sheets.show(options),
   sheetOpen: () => sheets.isOpen(),
   play,
-  toast: (text) => toast(text),
+  toast: (text, options) => toast(text, options),
   burst: (kind, x, y) => renderer.burst(kind, x, y),
   joy: () => joy(),
   setTarget: (tile) => {

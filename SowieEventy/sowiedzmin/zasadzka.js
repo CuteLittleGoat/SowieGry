@@ -61,8 +61,8 @@ const pole = () =>
     .join("")}`;
 
 /**
- * Pokazuje zasadzkę w `content` (okno Farmy): `play` — dźwięki, `gotowe()` — koza znaleziona (zapis zadania i przyciski
- * dodaje okno). `reduced` — bez ruchu (ograniczone animacje).
+ * Pokazuje zasadzkę w `content` (okno Farmy): `play` — dźwięki, `gotowe(pasek)` — koza znaleziona (zapis zadania i przyciski
+ * w pasku dodaje okno).
  */
 export function pokazZasadzke(content, { fabula, grafiki, play, gotowe }) {
   const slowa = fabula.zasadzka;

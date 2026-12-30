@@ -16,6 +16,7 @@ import {
   unlockContext,
 } from "../../shared/dziupla/state.js";
 import { CATALOG } from "../../shared/meta/wypluffki.js";
+import { EVENTY } from "../../SowieEventy/rejestr.js";
 
 const require = createRequire(import.meta.url);
 const { defaultProfile } = require("../../shared/sowie-cloud.js");
@@ -489,6 +490,21 @@ test("Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez e
   assert.deepEqual([czarodziej.owned, czarodziej.wearable, czarodziej.section], [true, true, "skorki"]);
   assert.match(tileArt(czarodziej), /^<svg class="dz-tile-swatch" viewBox="0 0 44 44"/);
   assert.notEqual(tileArt(czarodziej), tileArt(alchemik));
+  // Każdy strój z Sowiego Eventu: w Butiku dopiero po zdobyciu, z własną główką.
+  const stroje = EVENTY.flatMap(({ nagrody }) => nagrody).filter((id) => id.startsWith("skorka:"));
+  assert.ok(stroje.length >= 6);
+  const zdobyte = shopTiles({
+    profile: { eventy: { nagrody: Object.fromEntries(stroje.map((id) => [id, 1])) } },
+    wallet: null,
+    cosmetics: {},
+  });
+  for (const id of stroje) {
+    assert.ok(!tiles.some((tile) => tile.id === id), `${id} widać bez nagrody`);
+    const stroj = zdobyte.find((tile) => tile.id === id);
+    assert.deepEqual([stroj.owned, stroj.wearable, stroj.section], [true, true, "skorki"], id);
+    assert.match(tileArt(stroj), /^<svg class="dz-tile-swatch" viewBox="0 0 44 44"/, id);
+  }
+  assert.equal(new Set(stroje.map((id) => tileArt(zdobyte.find((tile) => tile.id === id)))).size, stroje.length);
   // Packa — siateczka (żółta) i rączka (czerwona) jak w grze, nie mucha 🪰.
   const packa = tiles.find((tile) => tile.id === "farma:packa");
   assert.match(packa.icon, /#f4c542/);

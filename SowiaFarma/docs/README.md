@@ -1173,6 +1173,22 @@ Na ulicy stoi **wanna na kółkach**. Stuknij ją i trzyj brudne ubranie palcem.
 okno wanny powie, gdzie leżą skrzynki. Każdy kosz wydany w Pralni pod Bąbelkiem to jedna dodatkowa kostka. Po szóstym ubraniu
 wróć do Dziupli.
 
+## Sowiedźmin i Potwór z Grządek — portal i ślady
+
+Gdy trwa ten event, na farmie poniżej domu wisi **portal**, a przy nim stoi Sowiedźmin (na nowej farmie od drugiego dnia). Stuknij go, żeby
+przyjąć zlecenie i zobaczyć, co dalej. Wykrzyknik nad głową znaczy, że ma coś nowego do powiedzenia.
+
+- **Zgubiony ekwipunek** świeci na farmie, w Sowiogrodzie (także na dachu Kuźni) i w Lesie. Stuknij rzecz, a Sówka po nią podleci. Gdy
+  Las jest zamknięty, leśna rzecz leży na farmie.
+- **Amulet** z głową sowy jest w rogu ekranu, gdy szukasz śladów. Drży, gdy któryś jest blisko, a stuknięty pokazuje ślady na złoto
+  i mówi, w którą stronę lecieć.
+- Pięć **odcisków raciczek** między ogrodem a polem ogląda się po kolei. Każdy pokazuje następny.
+- Rano najwyżej trzy obsiane grządki są oblizane: błyszczą i mają listki na bok. Roślinom to nie szkodzi.
+
+**Leszy** to strach na wróble z tego eventu. Przychodzi w liście i trafia do plecaka (albo do skrzyni, gdy plecak jest pełny). Stawia się go
+jak każdego stracha, na polu albo w ogrodzie. Odstrasza gołębie w promieniu **pięciu** kratek. Wiosną, latem, jesienią i zimą wygląda
+inaczej. Nie da się go kupić ani wyrzucić.
+
 ## Plecak i skrzynia
 
 - Plecak ma na start **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

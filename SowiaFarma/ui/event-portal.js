@@ -23,6 +23,8 @@ import { areaTileWorld } from "../world/tilemap.js";
 export const AMULET_TIME = 6;
 const CLUE_SIZE = 0.95;
 const INK = "#3b2f4a";
+// Odpowiedź na stuknięcie wyprzedza napisy, które czekają w kolejce.
+const OD_RAZU = Object.freeze({ priority: 2 });
 
 /**
  * createEventPortal(host): `tropy` — `createTropy()` gry, `scene()`, `state()`, `owl` — sterowanie Sówką, `crates()` — rzeczy na
@@ -115,13 +117,13 @@ export function createEventPortal(host) {
     if (blisko) {
       swiatlo = AMULET_TIME;
       const strony = blisko.strony.map((strona) => napisy.strony[strona]);
-      toast(strony.length ? `${napisy.daleko} ${strony.join(" i ")}.` : napisy.blisko);
+      toast(strony.length ? `${napisy.daleko} ${strony.join(" i ")}.` : napisy.blisko, OD_RAZU);
     } else {
       const gdzie = host
         .skrzynki()
         .filter((crate) => crate.slad)
         .map((crate) => cratePlace(crate, { forest: host.forestOpen() }))[0];
-      toast(napisy.gdzieIndziej[gdzie] || napisy.cisza);
+      toast(napisy.gdzieIndziej[gdzie] || napisy.cisza, OD_RAZU);
     }
     markDirty();
   }
@@ -149,7 +151,7 @@ export function createEventPortal(host) {
   // Podniesienie rzeczy: ekwipunek od razu do torby, ślad do Księgi, trop prowadzi odcisk po odcisku.
   function wez(crate, miejsce = crate) {
     if (crate.trop !== undefined && crate.trop < TRAIL_TILES.length - 1) {
-      toast(swiat?.napisy.odcisk[crate.trop] || "");
+      toast(swiat?.napisy.odcisk[crate.trop] || "", OD_RAZU);
       krok = crate.trop + 1;
       play("tupot", { volume: 0.5, pitch: 1.2 });
       host.burst("dig", crate.x, crate.y);

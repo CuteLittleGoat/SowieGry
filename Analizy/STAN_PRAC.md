@@ -1,35 +1,31 @@
-# Stan prac — eventy „Bunt Tostera 3000” i „Ostatnia czysta skarpetka”
+# Stan prac — event „Sowiedźmin i Potwór z Grządek” i większy plecak na Farmie
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: „Listy z Wysokiej Dziupli” (commit `abb328e`,
-`git show abb328e:Analizy/STAN_PRAC.md`), „Sowi Pupil” i poprawki zapisu (`git show c478dc1:Analizy/STAN_PRAC.md`), Sowie Fiolki,
-event „Sowa Alchemik” i mapa „post-apo” (`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?”
-(`git show 09c1cca:Analizy/STAN_PRAC.md`).
+(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: „Bunt Tostera 3000” i „Ostatnia czysta skarpetka”
+(commit `8a1d849`, `git show 8a1d849:Analizy/STAN_PRAC.md`), „Listy z Wysokiej Dziupli” (`git show abb328e:Analizy/STAN_PRAC.md`),
+„Sowi Pupil” i poprawki zapisu (`git show c478dc1:Analizy/STAN_PRAC.md`), Sowie Fiolki, event „Sowa Alchemik” i mapa „post-apo”
+(`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K29 i K30.
-- Plany: `ANALIZA_19_Bunt_Tostera_3000.md` i `ANALIZA_20_Ostatnia_czysta_skarpetka.md`.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K31–K35.
+- Plan: `ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
-
-Następne zadanie (K31, „Sowiedźmin i Potwór z Grządek”): plan `ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md` przyjęty
-2026-12-30, wdrożenie idzie na gałęzi roboczej z `gotowy: false`. Na `main` nie trafia przed pełnymi testami.
 
 ## Gdzie jesteśmy
 
-| Etap | Co                                                                    | Stan |
-| ---- | --------------------------------------------------------------------- | ---- |
-| 1    | Plany obu eventów                                                     | ✅   |
-| 2    | Cyberpunk: Neonowo na Farmie, Prezes Toster, hasło, strój             | ✅   |
-| 3    | Post-apo: skrzynki, wanna, skarpetki, strój                           | ✅   |
-| 4    | Sowa z Pustkowia — nowa postać na wyprawy (K30)                       | ✅   |
-| 5    | Testy, dokumentacja, instrukcje, Atlas grafik                         | ✅   |
-| 6    | Pełne testy, `gotowy: true`, publikacja na `main`, sprawdzenie strony | 🔶   |
+| Zadanie                      | Co                                                                         | Stan |
+| ---------------------------- | -------------------------------------------------------------------------- | ---- |
+| K35, pilne                   | Większy plecak (do 80) i skrzynia (do 300), commit `c6b4ef7`               | ✅   |
+| K35, publikacja              | Pełne testy `c6b4ef7`, wypchnięcie na `main`, sprawdzenie strony           | 🔶   |
+| K31–K34, etapy 1–6           | Silnik, rysunki, portal, eliksiry, śledztwo, zasadzka, finał, nagrody      | ✅   |
+| K31–K34, etap 7              | Testy, dokumentacja, instrukcje, Atlas grafik, `gotowy: true`, `sw.js` v32 | ✅   |
+| K31–K34, etap 8 (publikacja) | Pełne testy, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory`   | 🔶   |
 
-Etap 6 — zostało: pełne testy, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory` i wynik testów na GitHubie.
+Kolejność publikacji: najpierw sama poprawka plecaka (`c6b4ef7`), potem gałąź robocza z eventem.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
 1. Zapis gracza jest najważniejszy: zdobyte stroje, Sowie Fiolki i postęp eventów muszą zostać.
-2. Eventy mają `gotowy: true`, ale nic się nie dzieje, dopóki właściciel ich nie włączy. Rules bez zmian.
+2. Event ma `gotowy: true`, ale nic się nie dzieje, dopóki właściciel go nie włączy. Rules bez zmian.
 3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
