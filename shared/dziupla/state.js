@@ -41,8 +41,8 @@ export function normalizeDziupla(raw) {
 
 /**
  * Kontekst odblokowań z profilu i portfela: { academy (stan Akademii), feathers (zakupy ozdób za piórka), premium
- * (Wypluffki i nagrody Sowich Eventów — `ownedIds`), photos (odblokowane zdjęcia Galerii), records (podsumowania
- * gier) }.
+ * (Wypluffki i nagrody Sowich Eventów — `ownedIds`), nagrody (wszystkie nagrody Sowich Eventów, także ozdoby), photos
+ * (odblokowane zdjęcia Galerii), records (podsumowania gier) }.
  */
 export function unlockContext({ profile = {}, wallet = null } = {}) {
   const purchases = isObject(profile?.shop?.purchases) ? Object.keys(profile.shop.purchases) : [];
@@ -50,6 +50,7 @@ export function unlockContext({ profile = {}, wallet = null } = {}) {
     academy: normalizeAcademy(profile?.academy),
     feathers: new Set(purchases.filter((key) => key.startsWith("decor:")).map((key) => key.slice(6))),
     premium: ownedIds(wallet, profile),
+    nagrody: new Set(isObject(profile?.eventy?.nagrody) ? Object.keys(profile.eventy.nagrody) : []),
     photos: new Set(Array.isArray(profile?.gallery?.unlocked) ? profile.gallery.unlocked : ["owl-01"]),
     records: isObject(profile?.records) ? profile.records : {},
   };
@@ -61,11 +62,12 @@ export function goalProgress(goals, context) {
   return achievementProgress({ goals }, context.academy);
 }
 
-/** Czy ozdoba jest odblokowana: od początku, z warunku, kupiona za piórka albo za Wypluffki. */
+/** Czy ozdoba jest odblokowana: od początku, z warunku, kupiona za piórka albo za Wypluffki, nagroda Sowiego Eventu. */
 export function isUnlocked(item, context) {
   if (!item) return false;
   if (item.start) return true;
   if (item.premium) return context.premium.has(item.premium);
+  if (item.nagroda) return context.nagrody.has(item.nagroda);
   if (item.goals && goalProgress(item.goals, context).done) return true;
   return Boolean(item.feathers) && context.feathers.has(item.id);
 }

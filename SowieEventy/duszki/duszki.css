@@ -1,0 +1,273 @@
+/* Event „Pogotowie Duszkowe” — arkusz w kolorach nocnego strychu, półka ze słoikami i łapanie duszków (strych.js). */
+.se-duszki {
+  background: linear-gradient(180deg, #2d2a55, #57508c);
+}
+
+.se-duszki .se-scena {
+  background: #2d2a55;
+}
+
+.se-karta[data-event-karta="duszki"] {
+  background: #e4e0ff;
+}
+
+.se-duszki .se-dowod.is-lowy {
+  border-style: solid;
+  background: #fff3c4;
+}
+
+.se-duszki .se-przycisk:disabled {
+  opacity: 0.55;
+}
+
+/* Półka na strychu nad listą zadań. */
+.se-polka svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-polka {
+  overflow: hidden;
+  border: 3px solid var(--kontur);
+  border-radius: 14px;
+  background: #2d2a55;
+}
+
+/* --- strych --- */
+.se-lowy {
+  display: grid;
+  gap: 10px;
+}
+
+.se-lowy .se-kwestia {
+  min-height: 84px;
+  font-size: 16px;
+}
+
+.se-strych {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: min(100%, 46vh);
+  min-width: min(100%, 260px);
+  aspect-ratio: 320 / 330;
+  margin: 0 auto;
+  border: 3px solid var(--kontur);
+  border-radius: 16px;
+  background: #2d2a55;
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports (height: 1dvh) {
+  .se-strych {
+    width: min(100%, 52dvh);
+  }
+}
+
+.se-strych:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.se-strych-tlo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.se-snop,
+.se-krag {
+  visibility: hidden;
+  fill: #ffe9a0;
+}
+
+.se-snop {
+  opacity: 0.2;
+}
+
+.se-krag {
+  fill-opacity: 0.42;
+  stroke: #fff6cf;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+}
+
+.is-swiatlo .se-snop,
+.is-swiatlo .se-krag,
+.se-strych[data-strych="burmistrz"] :is(.se-snop, .se-krag).is-drugi {
+  visibility: visible;
+}
+
+.se-snop.is-drugi,
+.se-krag.is-drugi {
+  fill: #9ff0e2;
+}
+
+.se-krag.is-drugi {
+  stroke: #d8fff8;
+}
+
+.se-duch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.72;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.se-duch > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-duch.is-lapany {
+  opacity: 1;
+}
+
+.se-duch-postac {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+
+.se-duch.is-lapany .se-duch-postac {
+  animation: se-duch-chichot 0.36s ease-in-out infinite alternate;
+}
+
+.se-duch[data-znak="dzwoni"] .se-duch-postac,
+.se-duch[data-znak="kicha"] .se-duch-postac {
+  animation: se-duch-dzwoni 0.12s linear infinite alternate;
+}
+
+.se-duch.is-schowany {
+  opacity: 0;
+}
+
+.se-duch.is-zlapany {
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    opacity 0.5s ease-in,
+    scale 0.5s ease-in;
+}
+
+.se-duch .se-miernik {
+  position: absolute;
+  inset: -16%;
+  width: 132%;
+  height: 132%;
+}
+
+.se-miernik circle {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-opacity: 0.18;
+}
+
+.se-miernik .is-pelny {
+  stroke: #ffc933;
+  stroke-width: 5;
+  stroke-linecap: butt;
+  stroke-opacity: 1;
+  transform: rotate(-90deg);
+}
+
+.se-strzalka {
+  position: absolute;
+  top: -34%;
+  left: 22%;
+  width: 56%;
+  fill: #ffd23f;
+  stroke: var(--kontur);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.se-duch .se-strzalka {
+  width: 56%;
+  height: auto;
+}
+
+/* Finał: skrzyżowane rury zapalają cały strych. */
+.se-strych::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #fffbe6 0 24%, rgb(255 233 160 / 0.7) 60%, rgb(255 233 160 / 0) 100%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease-out;
+}
+
+.se-strych.is-jasno::after {
+  opacity: 1;
+}
+
+.se-podpowiedz {
+  margin: 0;
+  color: #f4f2f6;
+  text-align: center;
+}
+
+.se-sloik {
+  width: min(70%, 230px);
+  margin: 0 auto;
+}
+
+.se-sloik svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-sloik .se-duch-postac {
+  animation: se-duch-chichot 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes se-duch-chichot {
+  from {
+    rotate: -4deg;
+  }
+
+  to {
+    rotate: 4deg;
+    scale: 1.05;
+  }
+}
+
+@keyframes se-duch-dzwoni {
+  from {
+    translate: -2px 0;
+    rotate: -5deg;
+  }
+
+  to {
+    translate: 2px 0;
+    rotate: 5deg;
+  }
+}
+
+.sowie-reduced-effects .se-duch-postac {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-duch-postac {
+    animation: none !important;
+  }
+
+  .se-duch.is-zlapany,
+  .se-strych::after {
+    transition: none;
+  }
+}

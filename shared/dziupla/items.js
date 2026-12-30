@@ -60,6 +60,10 @@ const goal = (id, label, goals, text, extra = {}) =>
 const feathers = (id, label, price) =>
   Object.freeze({ id, slot: id.split(":")[0], label, feathers: price, text: `${price} piórek w Dekoratorze` });
 
+// Ozdoba z Sowiego Eventu: jest w profilu na zawsze (`eventy.nagrody["ozdoba:<id>"]`), nie w sprzedaży.
+const nagroda = (id, label, text) =>
+  Object.freeze({ id, slot: id.split(":")[0], label, nagroda: `ozdoba:${id}`, text });
+
 // Ozdoby za granie i za piórka (Analiza 7, Załącznik A; liczby do strojenia).
 export const FREE_DECOR = Object.freeze([
   start("wyglad:jasne-drewno", "Jasne drewno"),
@@ -104,6 +108,7 @@ export const FREE_DECOR = Object.freeze([
     [["farmaBells", 1]],
     "Zaprzyjaźnij się z kózką na 10 kwiatków w Sowiej Farmie",
   ),
+  nagroda("sufit:duszki", "Lampka z duszkami", "Nagroda za Sowi Event „Pogotowie Duszkowe”"),
 
   start("ramka:drewniana", "Drewniana"),
   goal("ramka:zlota", "Złota", [["achievements", 8]], "Zdobądź 8 osiągnięć"),

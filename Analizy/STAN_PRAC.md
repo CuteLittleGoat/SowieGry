@@ -4,21 +4,22 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Jest tu też krótki plan obu eventów, więc nie mają osobnych plików z analizą. Poprzednie zadanie,
 „Sowiedźmin i Potwór z Grządek” z większym plecakiem, jest skończone i opublikowane (`git show 3c9a498:Analizy/STAN_PRAC.md`).
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K36–K38.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K36–K39.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
 | Zadanie | Co                                                                                | Stan |
 | ------- | --------------------------------------------------------------------------------- | ---- |
-| K36     | Duszki 1: silnik i dane, tropienie w ośmiu grach, łapanie na strychu, finał       | ⏳   |
-| K36     | Duszki 2: rysunki, strój, lampka do Dziupli, podgląd dla właściciela              | ⏳   |
-| K36     | Duszki 3: testy, dokumentacja, instrukcje, Atlas, `gotowy: true`, publikacja      | ⏳   |
+| K36     | Duszki 1: silnik i dane, tropienie w ośmiu grach, łapanie na strychu, finał       | ✅   |
+| K36     | Duszki 2: rysunki, strój, lampka do Dziupli, podgląd dla właściciela              | ✅   |
+| K36     | Duszki 3: testy, dokumentacja, instrukcje, `gotowy: true`, publikacja             | ⏳   |
 | K37     | Zombie 1: namiot na farmie, obrona pola, badania, lek, Niekciej                   | ⏳   |
 | K37     | Zombie 2: Koza Kamerdyner w domu Sówki i pomoc co rano                            | ⏳   |
 | K37     | Zombie 3: rysunki, strój, finał, podgląd dla właściciela                          | ⏳   |
-| K37     | Zombie 4: testy, dokumentacja, instrukcje, Atlas, `gotowy: true`, publikacja      | ⏳   |
+| K37     | Zombie 4: testy, dokumentacja, instrukcje, `gotowy: true`, publikacja             | ⏳   |
 | K38     | Na koniec: usunąć analizy wdrożonych eventów (15, 16, 18–21) i poprawić odwołania | ⏳   |
+| K39     | Ostatni krok: Atlas grafik dla obu eventów razem, w osobnym commicie              | ⏳   |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 

@@ -444,8 +444,11 @@ function loadGuest() {
         bubble: (text) => {
           $("[data-dz-bubble]").textContent = text;
         },
-        // Nagrodą może być gra: jej karta pojawia się od razu, bez odświeżania strony.
-        onNagroda: renderCards,
+        // Nagrodą może być gra albo ozdoba: karta gry i pokój zmieniają się od razu, bez odświeżania strony.
+        onNagroda() {
+          renderCards();
+          renderRoom();
+        },
       });
       return guest;
     })

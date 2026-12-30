@@ -20,6 +20,7 @@ export const DRAWN_DECOR = Object.freeze([
   "wyglad:jasne-drewno",
   "okno:laka",
   "sufit:zarowka",
+  "sufit:duszki",
   "ramka:drewniana",
   "tablica:korek",
   "pinezki:kolorowe",
@@ -56,14 +57,30 @@ export function windowSvg(id) {
   </svg>`;
 }
 
-// Sufit: lampa (Żarówka — domyślna).
-export function ceilingSvg() {
-  return `<svg viewBox="0 0 40 60" aria-hidden="true" focusable="false">
-    <path d="M20 0 V30" stroke="${K}" stroke-width="2"/>
+// Duszek w lampce: środek (x, y), kolor światła.
+const DUSZEK = (x, y, kolor, mina) => `<g transform="translate(${x} ${y})">
+    <circle r="7.4" fill="${kolor}" opacity=".45"/>
+    <path d="M-4.6 5 V-0.4 C-4.6 -3.6 -2.6 -5.4 0 -5.4 C2.6 -5.4 4.6 -3.6 4.6 -0.4 V5 Q3.2 6.4 2.2 5 Q1.1 3.8 0 5 Q-1.1 3.8 -2.2 5 Q-3.2 6.4 -4.6 5 Z" fill="${kolor}" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+    ${mina ? `<path d="M-2.9 -0.6 Q-1.9 -1.8 -0.9 -0.6 M0.9 -0.6 Q1.9 -1.8 2.9 -0.6" fill="none" stroke="${K}" stroke-width=".9" stroke-linecap="round"/>` : `<circle cx="-1.8" cy="-0.8" r=".95" fill="${K}"/><circle cx="1.8" cy="-0.8" r=".95" fill="${K}"/>`}
+    <path d="M-1 1.4 Q0 2.4 1 1.4" fill="none" stroke="${K}" stroke-width=".8" stroke-linecap="round"/></g>`;
+
+// Lampy na suficie: Żarówka (domyślna) i Lampka z duszkami (nagroda za event „Pogotowie Duszkowe”).
+const CEILINGS = {
+  "sufit:zarowka": `<path d="M20 0 V30" stroke="${K}" stroke-width="2"/>
     <path d="M10 34 Q20 22 30 34 Z" fill="#a8743f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>
     <circle cx="20" cy="42" r="8" fill="#fff3b0" stroke="${K}" stroke-width="2.5"/>
-    <path d="M16 40 Q20 36 24 40" fill="none" stroke="#f4c542" stroke-width="2"/>
-  </svg>`;
+    <path d="M16 40 Q20 36 24 40" fill="none" stroke="#f4c542" stroke-width="2"/>`,
+  // Słoik na sznurku, a w nim duszki, które wybrały tę pracę same.
+  "sufit:duszki": `<path d="M20 0 V13" stroke="${K}" stroke-width="2"/><circle cx="20" cy="37" r="22" fill="#fff3b0" opacity=".4"/>
+    <path d="M8 20 H32 Q37 24 37 30 V46 Q37 55 28 55 H12 Q3 55 3 46 V30 Q3 24 8 20 Z" fill="#eaf8ff" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${DUSZEK(12.4, 31.6, "#fff0a8", false)}${DUSZEK(27.4, 30.6, "#bff0d8", true)}${DUSZEK(13, 46, "#ffd3e2", true)}${DUSZEK(27, 46, "#cfe4ff", false)}
+    <path d="M7.4 27 V39" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="6.6" y="12" width="26.8" height="8.4" rx="3.2" fill="#ffc933" stroke="${K}" stroke-width="2.4"/><path d="M20 20.4 l-5.6 5 M20 20.4 l5.6 5" stroke="#e8465a" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20.8" r="2.4" fill="#e8465a" stroke="${K}" stroke-width="1.2"/>`,
+};
+
+// SVG lampy (`id` — ozdoba „sufit:*”; bez rysunku — żarówka).
+export function ceilingSvg(id) {
+  return `<svg viewBox="0 0 40 60" aria-hidden="true" focusable="false">${CEILINGS[id] || CEILINGS["sufit:zarowka"]}</svg>`;
 }
 
 // Szafa (Drewniana — domyślna): dwudrzwiowa, z serduszkami zamiast klamek.

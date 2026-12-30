@@ -69,7 +69,7 @@ notka i saldo po zmianie.
 
 ## Sowie Eventy
 
-Event to historia, która łączy gry i ma własną nagrodę. Jest ich sześć:
+Event to historia, która łączy gry i ma własną nagrodę. Jest ich siedem:
 
 | Event                         | Gość            | Co robi gracz                                                               | Nagroda                                   |
 | ----------------------------- | --------------- | --------------------------------------------------------------------------- | ----------------------------------------- |
@@ -79,6 +79,7 @@ Event to historia, która łączy gry i ma własną nagrodę. Jest ich sześć:
 | Bunt Tostera 3000             | Sowa Cyberpunk  | walczy na Sowiej Farmie w Neonowie i pokonuje Prezesa Tostera               | strój                                     |
 | Ostatnia czysta skarpetka     | Sowa Postapo    | zbiera zapasy i pierze ubrania na Sowiej Farmie                             | strój i nowa postać do walki na wyprawach |
 | Sowiedźmin i Potwór z Grządek | Sowiedźmin      | szuka ekwipunku i śladów na Sowiej Farmie, warzy eliksiry w Sowich Fiolkach | strój i strach na wróble „Leszy”          |
+| Pogotowie Duszkowe            | Sowa Duszkołap  | tropi osiem duszków w ośmiu grach i łapie je na strychu Dziupli             | strój i lampka z duszkami do Dziupli      |
 
 Karta **Sowie Eventy** jest na początku zwinięta — stuknij jej nagłówek, żeby
 ją rozwinąć (i jeszcze raz, żeby zwinąć). Zielona plakietka **włączony** w nagłówku mówi, że jakiś event trwa. W środku
@@ -89,7 +90,7 @@ jest każdy event, jego stan i postęp gracza (z chwili otwarcia panelu).
 
 - **Włącz** — gracz zobaczy gościa w oknie Dziupli od razu, nawet gdy ma ją otwartą.
 - **Wyłącz** — event znika, ale postęp gracza zostaje zapisany. „Włącz” wraca do tego samego miejsca.
-- **Powtórz od nowa** — gracz zaczyna event od zera. Zdobyty strój, gra, postać do walki i strach na wróble zostają mu na zawsze, a za kolejne ukończenie
+- **Powtórz od nowa** — gracz zaczyna event od zera. Zdobyty strój, gra, postać do walki, strach na wróble i lampka zostają mu na zawsze, a za kolejne ukończenie
   dostaje 15 piórek. Każda powtórka to nowa „edycja” z kolejnym numerem.
 - **w przygotowaniu** — eventu nie da się jeszcze włączyć.
 

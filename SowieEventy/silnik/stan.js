@@ -48,9 +48,15 @@ function wpisz(wezel, pole, klucz, wartosc) {
 export const czyOtwarte = (zadanie, postep) => (zadanie.po || []).every((id) => czas(postep.wskazowki[id]));
 
 /**
+ * Zadania, które widać w postępie („3 z 8”). Zadanie z polem `krok` tylko prowadzi do następnego (np. duszek wytropiony
+ * w grze, a jeszcze niezłapany na strychu), więc się nie liczy.
+ */
+export const liczone = (wskazowki) => wskazowki.filter((wskazowka) => !wskazowka.krok);
+
+/**
  * Postęp śledztwa do pokazania: { start, final, znalezione (wskazówki w kolejności eventu), brakuje, dostepne (te
- * z brakujących, które są już otwarte), ile, wszystkie, komplet }. Nieznane identyfikatory (np. z nowszej wersji) nie są
- * liczone.
+ * z brakujących, które są już otwarte), ile, wszystkie (oba bez zadań `krok`), komplet }. Nieznane identyfikatory
+ * (np. z nowszej wersji) nie są liczone.
  */
 export function stanSprawy(event, profil, edycja) {
   const postep = postepEdycji(profil, event.id, edycja);
@@ -62,8 +68,8 @@ export function stanSprawy(event, profil, edycja) {
     znalezione,
     brakuje,
     dostepne: brakuje.filter((wskazowka) => czyOtwarte(wskazowka, postep)),
-    ile: znalezione.length,
-    wszystkie: event.wskazowki.length,
+    ile: liczone(znalezione).length,
+    wszystkie: liczone(event.wskazowki).length,
     komplet: !brakuje.length,
   };
 }
@@ -183,7 +189,8 @@ export const moznaWlaczyc = (event, cloud) => Boolean(event.gotowy) || cloud?.mo
 
 /**
  * Podgląd bez bazy: `?cloud=memory&event=noir&wskazowki=3` — sprawa przyjęta i pierwsze 3 wskazówki znalezione (zapis
- * tylko w pamięci strony). Bez `wskazowki` śledztwo zaczyna się od rozmowy w Dziupli.
+ * tylko w pamięci strony), razem z krokami, które do nich prowadzą. Bez `wskazowki` śledztwo zaczyna się od rozmowy
+ * w Dziupli.
  */
 export function zastosujPodglad(cloud, teraz = Date.now()) {
   const podglad = cloud?.eventy?.podglad?.();
@@ -193,7 +200,7 @@ export function zastosujPodglad(cloud, teraz = Date.now()) {
   if (postepEdycji(cloud.profile(), event.id, edycja).start) return;
   cloud.updateProfile((profil) => {
     przyjmij(profil, event.id, edycja, teraz);
-    for (const wskazowka of event.wskazowki.slice(0, podglad.wskazowki))
-      dopiszWskazowke(profil, event.id, edycja, wskazowka.id, teraz);
+    for (const { id, po = [] } of liczone(event.wskazowki).slice(0, podglad.wskazowki))
+      for (const zadanie of [...po, id]) dopiszWskazowke(profil, event.id, edycja, zadanie, teraz);
   });
 }

@@ -123,6 +123,7 @@ const STROJ_EVENTU = {
   postapo:
     "skórzaną kurtkę bez jednego rękawa, czerwoną chustę w kropki, oponę na ramieniu, plaster na głowie i pas ze skarpetkami",
   sowiedzmin: "białą kitkę, plasterek na policzku, kubraczek z ćwiekami, amulet z głową sowy i dwa miecze na plecach",
+  duszki: "kombinezon z naszywką, czołówkę i turkusowy odkurzacz babci na plecach, z rurą przez ramię",
 };
 
 // Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.

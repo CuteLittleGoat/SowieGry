@@ -53,9 +53,11 @@ export function placedLabel(slotId, id, photos = []) {
  * Opcje ozdób dla miejsca (czysta funkcja): { slot, context, placed } → lista { id, label, text, state, price,
  * share, premium, drawn, selected } — `state`: "wybrane" | "masz" | "zablokowane" (warunek za granie, `share` — postęp
  * 0–1) | "piorka" (do kupienia za piórka) | "premium" (za Wypluffki — w Sowim Butiku) | "wkrotce" (bez rysunku).
+ * Nagroda Sowiego Eventu jest na liście dopiero, gdy gracz ją ma (wcześniej byłaby niespodzianką zdradzoną za wcześnie).
  */
 export function decorOptions(slotId, context, placed) {
-  return decorForSlot(slotId).map((item) => {
+  const known = decorForSlot(slotId).filter((item) => !item.nagroda || isUnlocked(item, context));
+  return known.map((item) => {
     const unlocked = isUnlocked(item, context);
     const drawn = isDrawn(item.id);
     const progress = item.goals ? goalProgress(item.goals, context) : null;

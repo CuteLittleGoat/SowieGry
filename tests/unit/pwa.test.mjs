@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { DZWIEKI } from "../../SowieEventy/duszki/strych.js";
 
 // Plik z repozytorium jako tekst.
 const read = (file) => fs.readFileSync(file, "utf8");
@@ -102,9 +103,11 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
       assert.ok(shell.includes(`SowieEventy/${file}`), `SowieEventy/${file} nie jest w SHELL`);
   // Dźwięki rozmów i finałów eventów w Dziupli.
   for (const file of fs.readdirSync("SowieEventy", { recursive: true, encoding: "utf8" }))
-    if (/(final|dziupla|podejrzani)\.js$/.test(file))
+    if (/(final|dziupla|podejrzani|strych)\.js$/.test(file))
       for (const [, name] of read(`SowieEventy/${file}`).matchAll(/\bsound\("([^"]+)"\)/g))
         assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk eventu ${name} nie jest w SHELL`);
+  for (const name of Object.values(DZWIEKI))
+    assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk strychu ${name} nie jest w SHELL`);
   // Finał eventu Sowa Alchemik używa modułów i stylów gry Sowie Fiolki.
   for (const file of moduleGraph("SowieEventy/silnik/dziupla.js"))
     assert.ok(shell.includes(file), `moduł eventu ${file} nie jest w SHELL`);

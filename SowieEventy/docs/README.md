@@ -10,7 +10,7 @@ Specjalne historie, które łączą gry SowieGry. Nie ma ich na co dzień: włą
 4. Postęp jest zawsze pod tą samą kartą. Są tam też podpowiedzi i przycisk **Graj**.
 5. Gdy masz komplet, wróć do Dziupli i dokończ historię. Nagroda zostaje z Tobą na zawsze.
 
-Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
+Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei, a duszka trzeba najpierw wytropić), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
 
 Admin może event wyłączyć i włączyć (nic nie ginie) albo powtórzyć od nowa. Po powtórce zaczynasz od zera, ale zdobyte
 nagrody masz dalej.
@@ -158,3 +158,42 @@ Nagrody zostają na zawsze:
   się z porami roku i czasem macha.
 
 Gdy rozwiążesz sprawę drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.
+
+## Pogotowie Duszkowe
+
+Na strychu Dziupli zgasła lampka. Mieszkało przy niej osiem duszków, a duszki boją się ciemności, więc uciekły tam, gdzie jasno:
+do gier. Sowa Duszkołap przyjechała z odkurzaczem babci i prosi o pomoc.
+
+**Najpierw wytrop duszka w grze**
+
+| Duszek    | Gdzie           | Jak go wytropić                                                            |
+| --------- | --------------- | -------------------------------------------------------------------------- |
+| Buudzik   | Sowia Ucieczka  | dobiegnij do Miasta (około 1200 m) i dotknij go                            |
+| Buusola   | Sowie Tory      | druga plansza, festiwal roślin: wbiegnij na jej tor                        |
+| Buurza    | Sowa w Chmurach | doleć na około 300 m i dotknij jej                                         |
+| Buurak    | Sowie Ogrody    | złap jedną złotą kózkę; przy następnej wyjrzy duszek, złap ją              |
+| Buukiet   | Łącz i Hoduj    | oddaj dwa zamówienia; przy następnych siedzi duszek, oddaj dowolne z nich  |
+| Buułeczki | Sowie Trójki    | wygraj dwie plansze; na następnej zbij kafelek, spod którego wyglądają     |
+| Buuty     | Sowia Farma     | prześpij dwie noce; na ulicy w Sowiogrodzie staną kalosze, stuknij je      |
+| Buuziak   | Sowi Pupil      | nakarm pupila, umyj go i pobaw się z nim — razem cztery razy; przyleci sam |
+
+**Potem złap go na strychu**
+
+1. Wytropiony duszek wraca na strych. Otwórz w Dziupli liliową kartę i stuknij **Złap!**
+2. Przesuwaj palcem krąg światła i trzymaj w nim duszka. Żółty pasek dookoła niego rośnie. Gdy się zamknie, duszek zasypia i trafia
+   do słoika z kocykiem.
+3. Na telefonie światło jest nad palcem, żeby było widać duszka. Na komputerze prowadzi je mysz albo strzałki.
+4. Każdy duszek ucieka inaczej. Jak — mówi zdanie nad strychem. Buuziaka nie trzeba gonić, sam przyleci.
+5. Uciekł ze światła? Pasek czeka, nic nie przepada. **Pomóż mi** daje większe światło i usypia duszka, a stuknięte drugi raz
+   — Sowa Duszkołap poświeci za Ciebie.
+
+Gdy osiem słoików stoi na półce, na strychu dalej ktoś tupie. To Buurmistrz, za duży na jedną rurę. Trzymaj swoje światło na
+świetle Sowy Duszkołap i nie słuchaj, co mówi o pieczątkach. Nie ma czasu ani przegranej. Jeśli wyjdziesz w trakcie, zaczniesz finał
+od nowa, ale złapane duszki zostają w słoikach.
+
+Nagrody zostają na zawsze:
+
+- strój **Sowa Duszkołap** do założenia w Szafie;
+- **Lampka z duszkami** — zawiesisz ją od razu po finale, a potem zmienisz w Dekoratorze (miejsce „Sufit”).
+
+Gdy złapiesz duszki drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.

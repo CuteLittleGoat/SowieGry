@@ -3,14 +3,18 @@
 // finał, nagrody. Napisy bierze z `fabula.slowa`, a finał (wybór winnego, sortowanie fiolek) podaje event — sceny.js.
 // Dziupla (shared/dziupla/main.js) wczytuje ten moduł dopiero, gdy admin włączy event.
 import { openSheet } from "../../shared/dziupla/sheet.js";
+import { decorById } from "../../shared/dziupla/items.js";
+import { normalizeDziupla, placeDecor } from "../../shared/dziupla/state.js";
 import { lookState, selectLook } from "../../shared/meta/shop.js";
 import { scenyEventu } from "../sceny.js";
 import {
   brakujaceNagrody,
   czyPowtorka,
   dopiszNagrode,
+  dopiszWskazowke,
   dzialajacyEvent,
   ileRozwiazanych,
+  liczone,
   postepEdycji,
   postepZbioru,
   przyjmij,
@@ -23,7 +27,7 @@ import { STYLE, dolaczStyle, zbiorHtml } from "./zbiory.js";
 /**
  * createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now }) → { odswiez(), otworz(trigger), stan(), adres() }.
  * `sound(nazwa)` — dźwięk Dziupli, `bubble(tekst)` — dymek Sówki, `academy()` — Sowia Akademia (piórka za powtórkę),
- * `onNagroda()` — po dopisaniu nagród eventu (np. karta nowej gry).
+ * `onNagroda()` — po dopisaniu nagród eventu (np. karta nowej gry) i po postawieniu nagrody w pokoju.
  */
 export function createGosc({
   cloud,
@@ -244,6 +248,17 @@ export function createGosc({
               : ""
           }</li>`;
     }
+    // Zadanie do zrobienia w Dziupli (`lowy`): najpierw wiersz gry, w której trzeba je znaleźć, potem przycisk do łowów.
+    if (wskazowka.typ === "lowy" && !sprawa.znalezione.includes(wskazowka)) {
+      if (!sprawa.dostepne.includes(wskazowka))
+        return dowodHtml(
+          teraz.event.wskazowki.find((entry) => entry.id === wskazowka.po[0]),
+          teraz,
+        );
+      return `<li class="se-dowod is-lowy" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">${grafiki.DOWODY[id]}</span>
+          <span class="se-dowod-opis"><strong>${tytul}</strong><span>${fabula.slowa.czekaNaLowy}</span></span>
+          <button type="button" class="se-graj" data-event-lowy="${id}" aria-label="${fabula.slowa.lowy} — ${tytul}">${fabula.slowa.lowy}</button></li>`;
+    }
     // Ślad albo zasadzka: co to było, wiadomo dopiero po zbadaniu.
     if ((wskazowka.typ === "slad" || wskazowka.typ === "zasadzka") && !sprawa.znalezione.includes(wskazowka))
       return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">?</span>
@@ -283,9 +298,32 @@ export function createGosc({
 
   // Po pokazaniu listy zadań: przyciski „Czytaj” i fokus na liście, z którego gracz wrócił.
   function podlaczListy(wrocony = "") {
+    for (const button of arkusz.body.querySelectorAll("[data-event-lowy]"))
+      button.addEventListener("click", () => lowy(button.dataset.eventLowy));
     for (const button of arkusz.body.querySelectorAll("[data-event-list]"))
       button.addEventListener("click", () => przeczytaj(button.dataset.eventList));
     if (wrocony) arkusz.body.querySelector(`[data-event-list="${wrocony}"]`)?.focus();
+  }
+
+  // Zadanie rodzaju `lowy`: robi się je w arkuszu, a okno podaje event (sceny.js, pole `lowy`). `zlapane()` zapisuje od razu.
+  function lowy(id) {
+    const teraz = dane();
+    const wskazowka = teraz?.sprawa.dostepne.find((entry) => entry.id === id);
+    if (!wskazowka) return;
+    teraz.lowy(arkusz.body, teraz, wskazowka, {
+      sound,
+      pokaz,
+      zlapane() {
+        cloud.updateProfile((profil) => dopiszWskazowke(profil, teraz.event.id, teraz.edycja, id, now()), {
+          delayMs: 0,
+        });
+        odswiez();
+      },
+      wroc: () => teczka(),
+      poWidoku(akcja) {
+        sprzatanie = akcja;
+      },
+    });
   }
 
   // Lista zadań; event z częściami (`fabula.rozdzialy`) pokazuje je pod nagłówkami, a część jeszcze zamkniętą — jednym zdaniem.
@@ -293,7 +331,7 @@ export function createGosc({
     const { event, sprawa, fabula } = teraz;
     const lista = (wskazowki) =>
       `<ul class="se-dowody">${wskazowki.map((wskazowka) => dowodHtml(wskazowka, teraz)).join("")}</ul>`;
-    if (!fabula.rozdzialy) return lista(event.wskazowki);
+    if (!fabula.rozdzialy) return lista(liczone(event.wskazowki));
     return fabula.rozdzialy
       .map(({ tytul, zadania, czeka }) => {
         const wskazowki = event.wskazowki.filter((entry) => zadania.includes(entry.id));
@@ -323,7 +361,7 @@ export function createGosc({
     const nastepne = sprawa.dostepne.find((entry) => entry.typ !== "eliksir");
     const cel = fabula.slowa.graj && nastepne ? gra(nastepne.gra) : null;
     pokaz("teczka", {
-      html: `${gora}${listaHtml(teraz)}`,
+      html: `${gora}${teraz.grafiki.nadLista?.(teraz) || ""}${listaHtml(teraz)}`,
       przyciski: cel
         ? [{ tekst: fabula.slowa.graj, glowny: true, akcja: "graj", klik: () => location.assign(cel.path) }]
         : [],
@@ -361,6 +399,9 @@ export function createGosc({
     const stroj = event.nagrody.find((nagroda) => nagroda.startsWith("skorka:"));
     const zalozony = lookState(cloud.profile()).skorka === stroj;
     const nowaGra = gra(event.nagrody.find((nagroda) => nagroda.startsWith("gra:"))?.slice(4));
+    // Nowa ozdoba do pokoju (`ozdoba:<id>`): przycisk stawia ją od razu, a potem można ją zmieniać w Dekoratorze.
+    const ozdoba = decorById(event.nagrody.find((nagroda) => nagroda.startsWith("ozdoba:"))?.slice(7));
+    const stoi = ozdoba && normalizeDziupla(cloud.profile().dziupla).placed[ozdoba.slot] === ozdoba.id;
     // Nowa postać na wyprawy (`klasa:…`) albo nowy strach na wróble (`strach:…`) — czekają na Farmie.
     const farma = event.nagrody.some((nagroda) => /^(klasa|strach):/.test(nagroda)) ? gra("farma") : null;
     pokaz("teczka", {
@@ -387,6 +428,20 @@ export function createGosc({
                 },
               },
             ]),
+        ...(ozdoba && !stoi
+          ? [
+              {
+                tekst: fabula.postaw,
+                akcja: "postaw",
+                klik() {
+                  cloud.updateProfile((profil) => placeDecor(profil, ozdoba.slot, ozdoba.id), { delayMs: 0 });
+                  sound("zakup");
+                  onNagroda();
+                  teczka();
+                },
+              },
+            ]
+          : []),
         ...(farma ? [{ tekst: fabula.naWyprawe, akcja: "wyprawa", klik: () => location.assign(farma.path) }] : []),
         { tekst: fabula.slowa.finalJeszczeRaz, akcja: "final", klik: () => finalSprawy(fabula) },
       ],

@@ -3,7 +3,8 @@
 // obciążają ich startu.
 // Nowy event: jeden wpis z tymi samymi nazwami — FABULA; rysunki oknoGoscia, scena, portret, DOWODY, pieczatka; finał
 // { wybor, podlacz } (silnik/podejrzani.js opisuje, co ma robić); `style` — adres własnego arkusza stylów, gdy jest;
-// `okno` — własne okno rzeczy eventu w grze zamiast listy zadań (silnik/zbiory.js).
+// `okno` — własne okno rzeczy eventu w grze zamiast listy zadań (silnik/zbiory.js); `lowy` — widok zadania robionego
+// w Dziupli (rodzaj `lowy`, silnik/dziupla.js).
 import { FABULA as fabulaAlchemik } from "./alchemik/fabula.js";
 import { FIOLKI as finalAlchemik } from "./alchemik/final.js";
 import * as grafikiAlchemik from "./alchemik/grafiki.js";
@@ -13,6 +14,10 @@ import * as grafikiCyberpunk from "./cyberpunk/grafiki.js";
 import { FABULA as fabulaCzarodziej } from "./czarodziej/fabula.js";
 import { ZAKLECIA as finalCzarodziej } from "./czarodziej/final.js";
 import * as grafikiCzarodziej from "./czarodziej/grafiki.js";
+import { FABULA as fabulaDuszki } from "./duszki/fabula.js";
+import { BUURMISTRZ as finalDuszki } from "./duszki/final.js";
+import * as grafikiDuszki from "./duszki/grafiki.js";
+import { lowyNaStrychu } from "./duszki/strych.js";
 import { FABULA as fabulaNoir } from "./noir/fabula.js";
 import * as grafikiNoir from "./noir/grafiki.js";
 import { FABULA as fabulaPostapo } from "./postapo/fabula.js";
@@ -59,7 +64,14 @@ const SCENY = Object.freeze({
     okno: oknoPortalu,
     style: new URL("./sowiedzmin/sowiedzmin.css", import.meta.url).href,
   }),
+  duszki: Object.freeze({
+    fabula: fabulaDuszki,
+    grafiki: grafikiDuszki,
+    final: finalDuszki,
+    lowy: lowyNaStrychu,
+    style: new URL("./duszki/duszki.css", import.meta.url).href,
+  }),
 });
 
-/** { fabula, grafiki, final, style?, okno? } eventu albo null. */
+/** { fabula, grafiki, final, style?, okno?, lowy? } eventu albo null. */
 export const scenyEventu = (id) => (Object.hasOwn(SCENY, id) ? SCENY[id] : null);

@@ -16,6 +16,7 @@ import {
   CZARODZIEJ_PALETTE,
   NOIR_PALETTE,
   POSTAPO_PALETTE,
+  DUSZKOLAP_PALETTE,
   SOWIEDZMIN_PALETTE,
 } from "../world/species.js";
 
@@ -158,6 +159,15 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Biała kitka, dwa miecze, amulet z głową sowy i plasterek. Hu. Nagroda za Sowiedźmina i Potwora z Grządek.",
     { colors: SOWIEDZMIN_PALETTE, pattern: "sowiedzmin", event: "sowiedzmin" },
+  ),
+  // Nagroda za Sowi Event „Pogotowie Duszkowe” — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:duszkolap",
+    "Sowa Duszkołap",
+    0,
+    "legendarny",
+    "Kombinezon, czołówka i odkurzacz babci w kwiatki. Babcia nic nie wie. Nagroda za Pogotowie Duszkowe.",
+    { colors: DUSZKOLAP_PALETTE, pattern: "duszkolap", event: "duszki" },
   ),
   skin(
     "skorka:teczowa",

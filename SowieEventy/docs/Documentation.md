@@ -4,7 +4,9 @@ Eventy obejmujące gry SowieGry: „Kto liże cukierki?” z Sową Noir (wskazó
 z Sową Alchemik (zbieranie na Farmie, w nagrodę gra Sowie Fiolki), „Listy z Wysokiej Dziupli” z Sową Czarodziej (osiem
 listów do ośmiu postaci), „Bunt Tostera 3000” z Sową Cyberpunk (walka na Farmie, w Neonowie), „Ostatnia czysta skarpetka”
 z Sową Postapo (zapasy i pranie na Farmie, w nagrodę nowa postać na wyprawy) i „Sowiedźmin i Potwór z Grządek” (portal, zgubiony
-ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”). Plany i decyzje:
+ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”) i „Pogotowie Duszkowe”
+z Sową Duszkołap (osiem duszków: tropienie w ośmiu grach i łapanie światłem na strychu Dziupli, w nagrodę strój i lampka
+do Dziupli). Plany i decyzje:
 `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`, `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`,
 `Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`, `Analizy/ANALIZA_19_Bunt_Tostera_3000.md`,
 `Analizy/ANALIZA_20_Ostatnia_czysta_skarpetka.md` i `Analizy/ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md`. Instrukcja dla gracza i admina: `README.md`.
@@ -16,7 +18,7 @@ SowieEventy/
   package.json          {"type": "module"}
   rejestr.js            EVENTY — lista eventów, eventById(id)
   silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagrody, działający event
-  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style?, okno? } — dla Dziupli i okna zadań w grze
+  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style?, okno?, lowy? } — dla Dziupli i okna zadań w grze
   silnik/gra.js         createTropy() — jedyne, co gry importują na starcie
   silnik/znajdzka.js    createZnajdzka() — rysunek wskazówki na płótnie gry zręcznościowej
   silnik/rysunki.js     createRysunki() — wiele różnych rysunków eventu na płótnie gry (Farma)
@@ -61,6 +63,14 @@ SowieEventy/
   sowiedzmin/zasadzka.js    nocna zasadzka z latarką
   sowiedzmin/final.js       WYROK — finał: co zrobić z Kozą Kamerdynerem
   sowiedzmin/sowiedzmin.css wygląd arkusza, okna portalu, Księgi i zasadzki
+  duszki/event.js           event „Pogotowie Duszkowe”: osiem duszków (krok w grze i łowy), rysunek słoika
+  duszki/duchy.js           rysunki ośmiu duszków, bułeczek, kalosza i Buurmistrza — używają ich gry i Dziupla
+  duszki/lowy.js            łapanie na strychu: czyste zasady (jak ucieka każdy duszek, światło, postęp)
+  duszki/strych.js          widok strychu: światło pod palcem, myszą i strzałkami, „Pomóż mi”, słoik
+  duszki/final.js           BUURMISTRZ — finał: skrzyżowane rury
+  duszki/fabula.js          zgłoszenie, zdania przy łapaniu, Buurmistrz, zakończenie, napisy
+  duszki/grafiki.js         Sowa Duszkołap, sceny, strych, półka ze słoikami, pieczątka
+  duszki/duszki.css         wygląd arkusza, strychu i światła
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -82,7 +92,8 @@ profil.eventy.postep.<event>.e<edycja> = {
 profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alchemik": czas,
                           "skorka:czarodziej": czas, "skorka:cyberpunk": czas,
                           "skorka:postapo": czas, "klasa:postapo": czas,
-                          "skorka:sowiedzmin": czas, "strach:leszy": czas }  na zawsze, poza edycjami
+                          "skorka:sowiedzmin": czas, "strach:leszy": czas,
+                          "skorka:duszkolap": czas, "ozdoba:sufit:duszki": czas }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -314,11 +325,77 @@ Ciemne pole SVG 320 × 250 (maska `#se-noc`, krycie 0,97) i kółko światła o 
 dopiero, gdy trzy pozostałe są sprawdzone. Przycisk `[data-event-akcja="poswiec"]` „Poświeć dalej” prowadzi latarkę bez palca.
 Dźwięki: `chrumkanie`, `lisc`, `tupot`, a na końcu `koza-meee`. Nie ma czasu ani przegranej.
 
+## `duszki/event.js` — „Pogotowie Duszkowe”
+
+`DUSZKI` — gość „Sowa Duszkołap”, `nagrody: ["skorka:duszkolap", "ozdoba:sufit:duszki"]`, `piorkaZaPowtorke: 15`, `gotowy: true`,
+`znajdzka: { nazwa: "Duszek!", czeka: "Ktoś tu buczy!", polowa: "Coś tu buczy coraz bliżej!", svg: SLOIK_SVG }`. Na strychu
+Dziupli zgasła lampka i osiem duszków, które boją się ciemności, uciekło do ośmiu gier (bez Sowich Fiolek).
+
+Każdy duszek to **dwa zadania** (`duszek(id, …)` w kodzie):
+
+1. `<id>` — `krok: true`, duszek do wytropienia w grze, z własnym rysunkiem `svg` i rodzajem jak przy listach. Po wytropieniu
+   gra pokazuje „Duszek! <imię>. <jak uciekł> Złap go na strychu Dziupli!”;
+2. `lowy-<id>` — `typ: "lowy"`, `gra: ""`, `po: [<id>]`, `duszek: <id>`: łapanie na strychu, w arkuszu Dziupli.
+
+Zadania `krok` nie liczą się do postępu, więc komplet to osiem duszków w słoikach („3 z 8”), a w profilu jest 16 wpisów.
+
+| Duszek     | Imię i gra              | Próg w grze                                                  | Jak ucieka na strychu                                        |
+| ---------- | ----------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `budzik`   | Buudzik, `runner`       | bieg od 1200 m (Miasto), co 300, ulga 200 do 600 (≥ 400 m)   | siedzi 2,5 s, dzwoni i przeskakuje w inne z 6 miejsc         |
+| `busola`   | Buusola, `sowa3`        | bieg od 1500 m (2. plansza), co 250, ulga 250 do 750 (≥ 500) | leci (62/s) dokładnie odwrotnie, niż pokazuje jej strzałka   |
+| `burza`    | Buurza, `jumper`        | bieg od 300 m, co 60, ulga 50 do 150 (≥ 80 m)                | co 2,7 s grzmi i odskakuje o 110                             |
+| `burak`    | Buurak, `ogrody`        | 1 złapana złota kózka                                        | wygląda na 2,1 s z jednej z 3 skrzynek, 0,75 s jest schowany |
+| `bukiet`   | Buukiet, `szklarnia`    | 2 zamówienia                                                 | lata powoli (30/s), co 2,6 s kicha i odrzuca go o 84         |
+| `buleczki` | Buułeczki, `trojki`     | 2 wygrane plansze                                            | trzy krążą razem; złapana wypada, a reszta zwalnia           |
+| `buty`     | Buuty, `farma` (`noce`) | 2 noce; w grze „Kalosze, które chodzą same”                  | dwa kalosze podskakują po podłodze, każdy w swoją stronę     |
+| `buziak`   | Buuziak, `pupil`        | `zbior`: 4 czynności opieki                                  | sam leci do światła (88/s), bo chce dać buziaka              |
+
+`SLOIK_SVG` 40 × 40 — duszek w słoiku z żółtym wieczkiem. Nazwy, postacie i rysunki są nasze; test pilnuje listy cudzych
+nazw i strasznych słów, których nie ma w żadnym pliku folderu.
+
+### `duszki/duchy.js`
+
+Wnętrza SVG, siatka 64 × 64, kontur `#3b2f4a` 2,8: `DUCHY[id]` (osiem postaci; prześcieradełko z łapkami i falbanką, oczy
+z odblaskiem, rumieńce), `BUULECZKI` (`kajzerka`, `grahamka`, `bagietka`), `KALOSZ`, `BUURMISTRZ` (128 × 128: cylinder, monokl,
+wąsy, szarfa „STRYCH”) i `serce`. `obrazekDuszka(id)` — pełny SVG z przestrzenią nazw (gra zamienia go na obrazek).
+
+### `duszki/lowy.js` — zasady łapania
+
+`createLowy(id, { losuj })` → `{ stan, swiec(x, y), zgas(), pomoz(), krok(dt), wSwietle(duch), promien(), postep() }`; `id` to duszek
+albo `burmistrz` (`NA_STRYCHU`). Bez strony i zegara. Strych `STRYCH` ma 320 × 330 jednostek, podłoga jest na 292.
+
+- `stan.duchy` — `{ id, x, y, schowany, zlapany, lapany, postep 0–1, czas, znak, strzalka? }`; `stan.rura` — światło gracza
+  `{ x, y, wlaczona }`; `stan.druga` — światło Sowy Duszkołap (tylko przy Buurmistrzu).
+- **Światło** ma promień `SWIATLO.zwykle` 35, po „Pomóż mi” `SWIATLO.pomoc` 60, a duszek rusza się wtedy `SENNOSC` 0,45 raza wolniej.
+- Duszek, którego środek jest w kręgu, usypia: `postep` rośnie o `dt / czas` (pojedyncze 5 s, bułeczki po 2,2 s, kalosze po
+  2,8 s, Buuziak 4 s, Buurmistrz 9 s). Poza światłem postęp stoi w miejscu i nigdy nie spada. Schowanego nie da się świecić.
+- `krok(dt)` zwraca zdarzenia: `dzwoni`, `grzmi`, `wyglada`, `kicha`, `tupie`, `zlapany:<id>` i na końcu `koniec`.
+- **Buurmistrz** buja się wokół środka, a światło Duszkołapa krąży koło niego. Liczy się tylko to, czy krąg gracza jest
+  nad kręgiem Duszkołapa (środki bliżej niż promień).
+
+### `duszki/strych.js` — widok
+
+- `pokazStrych(miejsce, { id, tlo, skrzynki, opis, zdarzenie, ruch, sound })` → `{ pomoz(), destroy() }`. Rysuje `.se-strych[data-strych]`
+  (`role="application"`, fokus): tło, snopy światła (`polygon.se-snop`, `circle.se-krag`; Duszkołap ma klasę `is-drugi`), postacie
+  `.se-duch[data-duch]` z pierścieniem postępu `.se-miernik`, strzałkę Buusoli i — przy Buuraku — skrzynki przed nim. Rura
+  gracza wychodzi z (160, 330), Duszkołapa z (316, 322).
+- **Sterowanie:** palec i mysz przez zdarzenia wskaźnika z przechwyceniem; na dotyku światło jest 54 jednostki **nad** palcem,
+  żeby go nie zasłaniał. Mysz prowadzi światło także bez wciskania. Strzałki przesuwają je 230 jednostek na sekundę. Oderwany
+  palec zostawia światło tam, gdzie było. `touchstart` ma `preventDefault()`, więc arkusz się nie przewija.
+- Pętla `requestAnimationFrame` (krok najwyżej 0,05 s — po powrocie do karty nic nie przeskakuje) stoi po złapaniu i po
+  zamknięciu widoku. Dźwięki zdarzeń: `DZWIEKI` (`dzwonek`, `boss-faza`, `puf`, `apsik`, `tupot`, `gwiazdka`), głośność 0,5.
+- `przyciskPomocy(slowa, pomoz, mow)` — „Pomóż mi” powiększa światło i zmienia się w „Pomóż mi bardziej”; druga prośba oddaje
+  rurę Sowie Duszkołap, która sama prowadzi światło na duszka, a przycisk gaśnie.
+- `lowyNaStrychu(body, dane, wskazowka, narzedzia)` — zadanie `lowy` dla Dziupli: imię i zdanie `[data-lowy-zdanie]`, strych
+  i pomoc. Po `koniec` od razu `zlapane()` (zapis w profilu), `krysztal`, a po 0,7 s (przy „Mniej ruchu” zaraz) duży słoik
+  z duszkiem `[data-lowy-zlapany]` i „Odstaw słoik na półkę”. Kto wyjdzie wcześniej, łapie tego duszka od początku.
+
 ## `silnik/stan.js`
 
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
 - `stanSprawy(event, profil, edycja)` → `{ start, final, znalezione, brakuje, dostepne, ile, wszystkie, komplet }`; `dostepne` to
-  brakujące zadania, które są już otwarte.
+  brakujące zadania, które są już otwarte. `ile` i `wszystkie` liczą zadania z `liczone(wskazowki)`, czyli bez pola `krok`;
+  `komplet` wymaga wszystkich.
 - `czyOtwarte(zadanie, postep)` — czy zrobione są wszystkie zadania z pola `po` (bez pola: zawsze `true`).
 - `ileRozwiazanych(profil, id)`, `czasNagrody(profil, nagroda)`.
 - `postepZbioru(zadanie, postep)` → `{ zrobione, cel, gotowe }`; `zrobione` nie przekracza celu.
@@ -332,7 +409,7 @@ Dźwięki: `chrumkanie`, `lisc`, `tupot`, a na końcu `koza-meee`. Nie ma czasu 
 - `przelicz(licznik, wartosc)` — licznik od startu edycji: pierwszy raz `baza = wartosc`, potem `zrobione = wartosc − baza`.
   Gdy gra się cofnęła („Zacznij od nowa” na Farmie), `baza = wartosc − zrobione`, więc `zrobione` nigdy nie maleje.
 - `dzialajacyEvent(cloud)` → `{ event, edycja }` albo `null`; `moznaWlaczyc(event, cloud)`; `zastosujPodglad(cloud)` —
-  podgląd z adresu (`&wskazowki=3`: sprawa przyjęta, 3 pierwsze wskazówki znalezione).
+  podgląd z adresu (`&wskazowki=3`: sprawa przyjęta, 3 pierwsze liczone zadania zrobione razem z ich krokami z pola `po`).
 
 ## `silnik/gra.js` — `createTropy({ gameId, cloud, toasts, play, now })`
 
@@ -411,11 +488,12 @@ rozdział „Wskazówka Sowiego Eventu”).
 ## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now })`
 
 Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan,
-adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`, `neonowo`, `zapasy`) albo pusty
+adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`, `neonowo`, `zapasy`, `potwor`, `duszki`) albo pusty
 tekst.
 Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
-i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu woła `onNagroda()` — Dziupla odkrywa wtedy kartę gry,
-którą gracz właśnie wygrał (`renderCards()` w `shared/dziupla/main.js`).
+i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu i po postawieniu nagrody w pokoju woła `onNagroda()` — Dziupla
+odkrywa wtedy kartę gry, którą gracz właśnie wygrał, i rysuje pokój od nowa (`renderCards()` i `renderRoom()`
+w `shared/dziupla/main.js`).
 
 - **Okno** `.se-okno` — przycisk w `.dz-wall`, dokładnie na oknie Dziupli (`top: 18px`, `right: 12px`, szerokość
   `--dz-wall × 0,8`). Rysunek `oknoGoscia(sprawa)` zasłania widok z Dekoratora, ale wyboru gracza nie zmienia. Gdy gość
@@ -459,6 +537,14 @@ Leszego na Farmie”), który otwiera Farmę.
 Eliksir bez przepisu ma „?” i zdanie `najpierw`, z przepisem — swój rysunek i „Graj” (`a.se-graj`) do Sowich Fiolek. Ślad
 i zasadzka do końca są niespodzianką (`fabula.slowa.slad`, `fabula.slowa.zasadzka`). Lupy na kartach gier i przycisk „Graj”
 pod listą biorą tylko zadania otwarte.
+
+**Zadanie do zrobienia w Dziupli** (`typ: "lowy"`, okno z pola `lowy` w `sceny.js`): dopóki nie ma zadania z `po`, wiersz jest zwykłym
+wierszem gry („?”, podpowiedź, „Graj”). Potem ma rysunek i imię, zdanie `fabula.slowa.czekaNaLowy` i przycisk „Złap!”
+(`[data-event-lowy]`). `lowy(id)` otwiera okno eventu z narzędziami `{ sound, pokaz, zlapane, wroc, poWidoku }`; `zlapane()` dopisuje
+zadanie od razu (`delayMs: 0`). `grafiki.nadLista(dane)` to rysunek nad listą — u Duszkołapa półka z ośmioma słoikami.
+
+**Ozdoba w nagrodę** (`ozdoba:<id ozdoby>`): widok rozwiązanej sprawy ma przycisk `[data-event-akcja="postaw"]` (`fabula.postaw`), który
+stawia ją w pokoju (`placeDecor`) i znika, gdy ozdoba już stoi. Potem zmienia się ją w Dekoratorze.
 
 Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i ograniczeniu ruchu w systemie stoi.
 
@@ -557,6 +643,15 @@ Hasła nie zapisują się: kto wyjdzie w trakcie, zaczyna finał od nowa, a zada
 - `wybor` — scena `przylapana`, kwestia Kozy Kamerdynera i trzy wyroki `[data-wyrok]` (`.se-podejrzany` z rysunkiem `WYROKI[id]`).
 - `podlacz`: „Do wieży!” i „Zakaz sałaty!” kończą się jej odpowiedzią i przygaszonym przyciskiem (`is-niewinny`), „Własna grządka!”
   (`dobry: true`) woła `zakoncz()`. Potem siedem kwestii `fabula.final` i nagrody.
+
+### `duszki/final.js` — `BUURMISTRZ`
+
+Osiem słoików stoi, a na strychu dalej ktoś tupie. Po „Kto tam?” (`[data-event-akcja="strych"]`) wychodzi Buurmistrz strychu,
+za duży na jedną rurę, więc trzeba złamać zasadę numer jeden: „Krzyżujemy rury!” (`krzyzuj`). Widok `buurmistrz` to
+`pokazStrych` z `id: "burmistrz"`: światło Sowy Duszkołap (miętowe) lata samo, a gracz trzyma na nim swoje. `zdanieDla(zdania, postep)`
+wybiera zdanie Buurmistrza według postępu (progi 0, 0,18, 0,4, 0,62 i 0,84). Po złapaniu cały strych robi się jasny (`is-jasno`)
+i po 1,9 s (przy „Mniej ruchu” 0,6 s) `zakoncz()`. Przegranej nie ma, „Pomóż mi” działa jak przy duszkach. Finał się nie
+zapisuje: kto wyjdzie w trakcie, zaczyna go od nowa, a złapane duszki zostają.
 
 ## `noir/grafiki.js`
 
@@ -671,6 +766,25 @@ i rumieńcami; `LESZY_SVG`. Rysunki mają `xmlns` i rozmiar, bo Farma rysuje je 
 `#efe6d2`), główny przycisk `#ffd23f`. Portal `.se-wir` kręci się 5 s, pieczątka „skreślony” wpada w 0,35 s, protest trzęsie stroną
 0,4 s; przy „Mniej ruchu” wszystko stoi. Strona Księgi ma co najmniej 84 px wysokości i rysunek 72 px.
 
+## `duszki/grafiki.js` i `duszki.css`
+
+Kolory: noc `#2d2a55`, `#373268`, `#453f78`, deski `#6b5590`, `#8068a6`, belki `#4b3d6e`, księżyc `#fff0b3`, światło `#ffe9a0`
+i miętowe `#9ff0e2`, złoto `#ffc933`, szkło `#d9f2ff`, karton `#c99a68`. Tułów postaci to `DUSZKOLAP_BODY_SVG` ze skórki; skrzydła `dol`,
+`gest` i `gora`.
+
+- `oknoGoscia()` 100 × 100 — Sowa Duszkołap w nocnym oknie, za nią uciekający duszek; `portret(mina)` 128 × 128.
+- `scena(nazwa)` 320 × 168: `drzwi`, `strych` (zgasła lampka i osiem par oczu), `ucieczka`, `sprzet` (odkurzacz babci), `cien`, `burmistrz`,
+  `lampka` i `prezent`.
+- `strych()` i `skrzynki()` 320 × 330 — tło łapania i trzy skrzynki z ziemią dla Buuraka.
+- `nadLista({ sprawa })` — półka z ośmioma słoikami: pusty, pusty z duszkiem obok (wytropiony) albo ze śpiącym duszkiem.
+  `sloik(id)` 100 × 124 — duży słoik po złapaniu, każdy z innym kolorem wieczka.
+- `DOWODY` 64 × 64 — duszki (dla kroku i dla łowów ten sam rysunek); `pieczatka(ile)` — „STRYCH ŚWIECI”, od 2 z „×N”.
+
+`duszki.css`: karta eventu jest liliowa (`#e4e0ff`), arkusz `.se-duszki` — gradient `#2d2a55` → `#57508c`, wytropiony duszek ma
+żółty wiersz (`#fff3c4`). Strych to 320 : 330, szerokość najwyżej 52% wysokości ekranu (`52dvh`), `touch-action: none`. Łapany duszek
+chichocze (`se-duch-chichot`), dzwoniący i kichający drży (`se-duch-dzwoni`), złapany maleje i znika w 0,5 s. Przy „Mniej ruchu”
+animacje stoją, a duszki nie bujają się w górę i w dół.
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
@@ -722,6 +836,18 @@ w Sowiogrodzie, na dachu i w Lesie, trzy eliksiry, sześć śladów z pomyłką 
 z Leszym, potem „Powtórz” i „Wyłącz”; pierwsza scena, amulet i postęp po powrocie; eliksir przerwany w połowie przy nietkniętej
 zwykłej planszy; strach „Leszy” tylko raz i tylko z nagrodą.
 
+`tests/unit/eventy-duszki.test.mjs`: osiem par krok–łowy, postęp liczony tylko ze złapanych, komplet z 16 wpisów, podgląd, rysunki bez
+błędów i każdy inny, żadnych cudzych nazw i strasznych słów, kalosze i opieka nad Pupilem, strój i lampka po powtórce, lampka
+ukryta w Dekoratorze do końca eventu, łapanie każdego duszka i Buurmistrza „ręką” z opóźnieniem (3–20 s), postęp, który nie
+spada w ciemności, sztuczki duszków i skrzyżowane światła. Dźwięki strychu w `SHELL` sprawdza `tests/unit/pwa.test.mjs`.
+
+`tests/e2e/telefon/eventy-duszki.spec.js` (emulator): cały event od „Włącz” w panelu, przez osiem gier uruchomionych pierwszy raz,
+osiem łowów z pomocą i Buurmistrza, do stroju, lampki, „Powtórz” i „Wyłącz”; wyjście w trakcie łowów, łapanie prawdziwym
+dotykiem i strzałkami, zapis zaraz po złapaniu, druga edycja z pieczątką „×2” i 15 piórkami.
+
+Przejście ośmiu gier w testach Listów i Pogotowia jest wspólne: `tests/e2e/gry-eventu.js` — `krokiGier({ runner, sowa3, … })`
+przyjmuje dla każdej gry `id` zadania i napisy, a zwraca kroki `{ id, gra, adres, linijka, dorecz(page) }`.
+
 `tests/e2e/telefon/eventy-czarodziej.spec.js` (emulator): cały event od „Włącz” w panelu, przez list w ośmiu grach
 uruchomionych pierwszy raz, czytanie listu, trzy zaklęcia prawdziwym dotykiem (z oderwaniem palca), strój, „Powtórz” i „Wyłącz”;
 zaklęcia: całe niebo i przycisk na ekranie bez przewijania (pionowo i poziomo), pomyłka, wyjście w połowie, klawiatura,
@@ -749,5 +875,6 @@ czeka na kartę portfela, która spycha przyciski niżej.
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`. Klasa-nagroda na wyprawy: wpis w `CLASSES` z `nagroda: true`
    (`SowiaFarma/data/mine.js`) i `"klasa:<id>"` w `nagrody`. Strach-nagroda: wpis w `SCARECROWS` z `price: null` i `nagroda: "strach:<id>"`
-   oraz list w `REWARD_LETTERS` (`SowiaFarma/data/items.js`).
+   oraz list w `REWARD_LETTERS` (`SowiaFarma/data/items.js`). Ozdoba-nagroda do Dziupli: wpis `nagroda(…)`
+   w `shared/dziupla/items.js`, rysunek w `shared/dziupla/art.js` i `"ozdoba:<id>"` w `nagrody`.
 3. Dokumentacja, testy, atlas grafik.

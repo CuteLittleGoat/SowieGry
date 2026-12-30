@@ -11,10 +11,10 @@
 // jego finał z gry Sowie Fiolki; od v29 — 2026-12-29 — karta i obrazki instrukcji Sowiego Pupila assets/svg/pupil/;
 // od v30 — 2026-12-30 — event Sowa Czarodziej SowieEventy/czarodziej/; od v31 — 2026-12-30 — eventy Sowa Cyberpunk
 // SowieEventy/cyberpunk/ i Sowa Postapo SowieEventy/postapo/; od v32 — 2026-12-30 — event „Sowiedźmin i Potwór
-// z Grządek” SowieEventy/sowiedzmin/), a dawne menu — jako menu.html. Pliki gier trafiają
-// do pamięci przy pierwszym wejściu do gry.
+// z Grządek” SowieEventy/sowiedzmin/; od v33 — 2026-12-30 — event „Pogotowie Duszkowe” SowieEventy/duszki/), a dawne menu
+// — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v32";
+const VERSION = "sowiegry-v33";
 const SHELL = [
   "./",
   "index.html",
@@ -120,6 +120,14 @@ const SHELL = [
   "SowieEventy/czarodziej/grafiki.js",
   "SowieEventy/rejestr.js",
   "SowieEventy/sceny.js",
+  "SowieEventy/duszki/duchy.js",
+  "SowieEventy/duszki/duszki.css",
+  "SowieEventy/duszki/event.js",
+  "SowieEventy/duszki/fabula.js",
+  "SowieEventy/duszki/final.js",
+  "SowieEventy/duszki/grafiki.js",
+  "SowieEventy/duszki/lowy.js",
+  "SowieEventy/duszki/strych.js",
   "SowieEventy/noir/event.js",
   "SowieEventy/noir/fabula.js",
   "SowieEventy/noir/grafiki.js",
@@ -159,6 +167,11 @@ const SHELL = [
   "assets/audio/sfx/szelest.mp3",
   "assets/audio/sfx/gwiazdka.mp3",
   "assets/audio/sfx/krysztal.mp3",
+  "assets/audio/sfx/dzwonek.mp3",
+  "assets/audio/sfx/boss-faza.mp3",
+  "assets/audio/sfx/puf.mp3",
+  "assets/audio/sfx/apsik.mp3",
+  "assets/audio/sfx/tupot.mp3",
   "assets/svg/amic/barierka.svg",
   "assets/svg/amic/cysterna.svg",
   "assets/svg/amic/dystrybutor.svg",

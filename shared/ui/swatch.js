@@ -175,3 +175,25 @@ export function sowiedzminSwatch(className = "menu-shop-swatch") {
     <g transform="rotate(24 32 30.6)"><rect x="28.4" y="29" width="7.2" height="3.2" rx="1.6" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="1.1"/></g>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Duszkołap — skórka z eventu „Pogotowie Duszkowe”: błękitna główka z czołówką, kombinezonem i odkurzaczem babci
+ * — inline SVG 44 × 44.
+ */
+export function duszkolapSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M31 8 Q34 3.4 38.6 6.4" fill="none" stroke="#3b2f4a" stroke-width="3.6" stroke-linecap="round"/><path d="M31 8 Q34 3.4 38.6 6.4" fill="none" stroke="#e8604a" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M29 11 C29 7.4 32 6.4 35.4 6.4 C39.4 6.4 41.8 8.6 41.8 12.4 V24 H29 Z" fill="#4dbdb4" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="37" cy="12" r="1.5" fill="#ffc933" stroke="#3b2f4a" stroke-width=".9"/>
+    <circle cx="22" cy="25.4" r="16.2" fill="#9cb9d3" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20.4 C17 15.4 9 16.4 9 24.4 C9 31.4 17 33.4 22 29.4 C27 33.4 35 31.4 35 24.4 C35 16.4 27 15.4 22 20.4 Z" fill="#f1f7ff"/>
+    <path d="M7 32 Q14 36.8 22 36.8 Q30 36.8 37 32 Q33.6 41.6 22 41.6 Q10.4 41.6 7 32 Z" fill="#dcc084" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="14.4" cy="37.4" r="2.5" fill="#a3324e" stroke="#3b2f4a" stroke-width="1"/><path d="M13.2 38.8 V37 Q13.2 35.8 14.4 35.8 Q15.6 35.8 15.6 37 V38.8 Z" fill="#ffffff"/>
+    <path d="M36.6 31.4 Q30 38 22.6 39.6" fill="none" stroke="#3b2f4a" stroke-width="4"/><path d="M36.6 31.4 Q30 38 22.6 39.6" fill="none" stroke="#aeb9cc" stroke-width="2" stroke-dasharray="1.6 1"/>
+    <path d="M7 19.6 C11.6 12 17 10.6 22 10.6 C27 10.6 32.4 12 37 19.6" fill="none" stroke="#3b2f4a" stroke-width="4"/><path d="M7 19.6 C11.6 12 17 10.6 22 10.6 C27 10.6 32.4 12 37 19.6" fill="none" stroke="#e8604a" stroke-width="1.7"/>
+    <circle cx="22" cy="10" r="4.6" fill="#5b5470" stroke="#3b2f4a" stroke-width="1.6"/><circle cx="22" cy="10" r="2.9" fill="#fff3b0" stroke="#ffc933" stroke-width="1"/>
+    <circle cx="16" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/><circle cx="28" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/>
+    <circle cx="16.5" cy="24.8" r="2.4" fill="#3b2f4a"/><circle cx="28.5" cy="24.8" r="2.4" fill="#3b2f4a"/>
+    <circle cx="17.4" cy="23.9" r=".9" fill="#ffffff"/><circle cx="29.4" cy="23.9" r=".9" fill="#ffffff"/>
+    <path d="M20 29 L24 29 L22 32.6 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>`;
+}

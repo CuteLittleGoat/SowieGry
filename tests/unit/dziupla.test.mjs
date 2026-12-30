@@ -31,7 +31,10 @@ test("katalog: unikalne id, każda ozdoba w znanym miejscu, każde miejsce ma oz
   for (const entry of DECOR) {
     assert.ok(slots.has(entry.slot), entry.id);
     assert.ok(entry.label && entry.text !== "", entry.id);
-    assert.ok(entry.start || entry.goals || entry.feathers || entry.premium, `${entry.id}: skąd ją wziąć`);
+    assert.ok(
+      entry.start || entry.goals || entry.feathers || entry.premium || entry.nagroda,
+      `${entry.id}: skąd ją wziąć`,
+    );
     if (entry.feathers) assert.ok(Number.isInteger(entry.feathers) && entry.feathers > 0, entry.id);
   }
   for (const slot of SLOTS) {

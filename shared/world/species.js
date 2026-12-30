@@ -429,3 +429,56 @@ export function sowiedzminTransform() {
   const recolor = paletteTransform(SOWIEDZMIN_PALETTE);
   return (file, text) => (file === "sowa/cialo.svg" ? SOWIEDZMIN_BODY_SVG : recolor(file, text));
 }
+
+// ---------- Skórka „Sowa Duszkołap” (nagroda za Sowi Event „Pogotowie Duszkowe”) ----------
+
+// Sówka z Pogotowia Duszkowego: kombinezon z naszywką, czołówka i odkurzacz babci na plecach, z rurą przez ramię.
+export const DUSZKOLAP_PALETTE = Object.freeze({
+  dark: "#cfb070", // skrzydła (rękawy kombinezonu)
+  body: "#9cb9d3",
+  face: "#f1f7ff",
+  belly: "#fffdf4",
+  beak: "#f59e3b",
+});
+/** Odkurzacz babci widoczny zza ramienia: turkusowy, w kwiatki. */
+export const DUSZKOLAP_ODKURZACZ = `<g stroke="#3b2f4a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 18 Q109 8 119 17" fill="none" stroke-width="8"/><path d="M100 18 Q109 8 119 17" fill="none" stroke="#e8604a" stroke-width="3"/>
+    <path d="M92 30 C92 18 100 14 109 14 C119 14 125 20 125 31 V62 C125 70 118 74 108 74 H92 Z" fill="#4dbdb4"/>
+    <path d="M92 36 H125" fill="none"/>
+  </g>
+  <g fill="#fff1d6"><circle cx="112" cy="46" r="2.2"/><circle cx="116.4" cy="49.4" r="2.2"/><circle cx="114.6" cy="54.6" r="2.2"/><circle cx="109.4" cy="54.6" r="2.2"/><circle cx="107.6" cy="49.4" r="2.2"/></g><circle cx="112" cy="50.6" r="2.4" fill="#ffc933"/>
+  <circle cx="102" cy="25.6" r="2.6" fill="#ffc933" stroke="#3b2f4a" stroke-width="1.6"/><circle cx="112" cy="25" r="2.6" fill="#ff9fb2" stroke="#3b2f4a" stroke-width="1.6"/>`;
+/** Naszywka Pogotowia: duszek w szlafmycy (środek w 0, 0). */
+export const DUSZKOLAP_NASZYWKA = `<circle r="11" fill="#a3324e" stroke="#3b2f4a" stroke-width="2.4"/>
+  <path d="M-6.4 7 V-0.6 C-6.4 -5 -3.6 -7.4 0 -7.4 C3.6 -7.4 6.4 -5 6.4 -0.6 V7 Q4.6 8.6 3.2 6.8 Q1.6 5.2 0 6.8 Q-1.6 5.2 -3.2 6.8 Q-4.6 8.6 -6.4 7 Z" fill="#ffffff"/>
+  <path d="M-6 -3.6 C-4 -9.4 3 -10.4 8.6 -5.8 L5.8 -3 Q0 -5.4 -6 -3.6 Z" fill="#ffc933" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/><circle cx="8.8" cy="-4.8" r="1.8" fill="#ffffff" stroke="#3b2f4a" stroke-width="1"/>
+  <circle cx="-2.4" cy="0" r="1.3" fill="#3b2f4a"/><circle cx="2.4" cy="0" r="1.3" fill="#3b2f4a"/><path d="M-1.6 2.8 Q0 4.4 1.6 2.8" fill="none" stroke="#3b2f4a" stroke-width="1.1" stroke-linecap="round"/>`;
+export const DUSZKOLAP_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  ${DUSZKOLAP_ODKURZACZ}
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L21 24 Q38 25 52 35 Z" fill="#7f9fbd"/>
+    <path d="M92 46 L107 24 Q90 25 76 35 Z" fill="#7f9fbd"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#9cb9d3"/>
+  </g>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#f1f7ff"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 78 C34 87 48 91 64 91 C80 91 94 87 105 78 C105 101 90 118 64 118 C38 118 23 101 23 78 Z" fill="#dcc084"/>
+    <path d="M64 97 V117" fill="none" stroke-width="2.6"/>
+    <path d="M30 80 C40 87 50 90 60 90.4 L56 103 C46 101 36 95 30 80 Z M98 80 C88 87 78 90 68 90.4 L72 103 C82 101 92 95 98 80 Z" fill="#c9a65f"/>
+    <path d="M25 99 Q43 112 64 112 Q85 112 103 99 L101 105 Q84 118 64 118 Q44 118 27 105 Z" fill="#8a5a3b" stroke-width="2.6"/>
+    <rect x="57.6" y="107" width="12.8" height="9.6" rx="2" fill="#ffc933" stroke-width="2.4"/>
+  </g>
+  <path d="M106 62 C112 80 98 92 82 96 C68 99 54 98 44 104" fill="none" stroke="#3b2f4a" stroke-width="11" stroke-linecap="round"/><path d="M106 62 C112 80 98 92 82 96 C68 99 54 98 44 104" fill="none" stroke="#aeb9cc" stroke-width="6" stroke-linecap="round"/><path d="M106 62 C112 80 98 92 82 96 C68 99 54 98 44 104" fill="none" stroke="#7d8aa3" stroke-width="6" stroke-dasharray="2 4"/>
+  <path d="M47 98 L36 100 L27 110 L38 116 L49 109 Z" fill="#e8604a" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+  <g transform="translate(41 91) scale(.72)">${DUSZKOLAP_NASZYWKA}</g>
+  <path d="M24 50 C36 32 50 28 64 28 C78 28 92 32 104 50" fill="none" stroke="#3b2f4a" stroke-width="9" stroke-linecap="round"/><path d="M24 50 C36 32 50 28 64 28 C78 28 92 32 104 50" fill="none" stroke="#e8604a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="26" r="11" fill="#5b5470" stroke="#3b2f4a" stroke-width="3.4"/><circle cx="64" cy="26" r="7" fill="#fff3b0" stroke="#ffc933" stroke-width="2"/><path d="M60.6 24.6 Q62 21.6 65 21.8" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="35" cy="75.4" rx="6" ry="3.2" fill="#ff9fb2"/><ellipse cx="93" cy="75.4" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Duszkołap”: tułów w kombinezonie z odkurzaczem, reszta części w palecie. */
+export function duszkolapTransform() {
+  const recolor = paletteTransform(DUSZKOLAP_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? DUSZKOLAP_BODY_SVG : recolor(file, text));
+}
