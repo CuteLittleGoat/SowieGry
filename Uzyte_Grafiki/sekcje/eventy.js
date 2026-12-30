@@ -6,7 +6,9 @@
 // skarpetka”: skrzynka, wanna, Sowa Postapo w oknie, sceny, zapasy, pranie i skarpetki (klasa Sowa z Pustkowia jest
 // w działach wypraw Sowiej Farmy). „Sowiedźmin i Potwór z Grządek”: amulet, portal i Sowiedźmin na farmie i w oknie,
 // ekwipunek, eliksiry i ślady, potwory z Księgi, nocna zasadzka, wyrok i sceny (strach „Leszy” jest w dziale „Sowia
-// Farma — elementy farmy”). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
+// Farma — elementy farmy”). „Pogotowie Duszkowe”: słoik, osiem duszków, Buurmistrz, strych, Sowa Duszkołap i sceny
+// (Lampka z duszkami jest w dziale „Dziupla, menu i Butik”). „Noc Żywych Warzyw”: namiot, warzywa, nocne pole, badania,
+// lekarze, Koza Kamerdyner (także w domu na farmie), umowa i sceny. Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
 // Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
 import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
 import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
@@ -15,6 +17,9 @@ import * as cyberpunk from "../../SowieEventy/cyberpunk/grafiki.js";
 import { SKRZYNKA, obrazekGry } from "../../SowieEventy/czarodziej/adresaci.js";
 import { CZARODZIEJ, KOPERTA_SVG } from "../../SowieEventy/czarodziej/event.js";
 import * as czarodziej from "../../SowieEventy/czarodziej/grafiki.js";
+import { BUULECZKI, BUURMISTRZ, KALOSZ, obrazekDuszka } from "../../SowieEventy/duszki/duchy.js";
+import { DUSZKI, SLOIK_SVG } from "../../SowieEventy/duszki/event.js";
+import * as duszki from "../../SowieEventy/duszki/grafiki.js";
 import { LUPA_SVG, NOIR } from "../../SowieEventy/noir/event.js";
 import { FABULA } from "../../SowieEventy/noir/fabula.js";
 import { DOWODY, PODEJRZANI, oknoGoscia, pieczatka, portret, scena } from "../../SowieEventy/noir/grafiki.js";
@@ -26,6 +31,9 @@ import { AMULET_SVG, SOWIEDZMIN } from "../../SowieEventy/sowiedzmin/event.js";
 import { FABULA as FABULA_SOWIEDZMINA } from "../../SowieEventy/sowiedzmin/fabula.js";
 import * as sowiedzmin from "../../SowieEventy/sowiedzmin/grafiki.js";
 import { LESZY_SVG, RZECZY, WIR_SVG } from "../../SowieEventy/sowiedzmin/rzeczy.js";
+import { MARCHEWKA_SVG, ZOMBIE } from "../../SowieEventy/zombie/event.js";
+import * as zombie from "../../SowieEventy/zombie/grafiki.js";
+import { LEKARZE } from "../../SowieEventy/zombie/lekarze.js";
 import { drawSvg, fill, item } from "../kit.js";
 
 const DZIUPLA = ["Sowia Dziupla"];
@@ -487,11 +495,329 @@ const ZAKLECIE = {
 const naNiebo = (wnetrze) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${wnetrze}</svg>`;
 
+// ---------- „Pogotowie Duszkowe” ----------
+
+const DUSZEK = {
+  budzik: "Żółty budzik-duszek z dwoma dzwonkami. Na tarczy zawsze ma piątą rano.",
+  busola: "Miętowy duszek z kompasem na brzuszku i czapką przewodnika. Oczy patrzą w inną stronę niż strzałka.",
+  burza: "Mała fioletowa chmurka ze skrzywioną miną, błyskawicą i kroplami deszczu.",
+  burak: "Bordowy duszek-burak z zielonymi listkami i ogonkiem.",
+  bukiet: "Różowy duszek z czerwonym nosem i wiankiem kwiatków na głowie. Chce mu się kichać.",
+  buleczki: "Trzy małe duszki-bułeczki obok siebie: kajzerka, grahamka i bagietka.",
+  buty: "Biały duszek śmieje się w parze czerwonych kaloszy.",
+  buziak: "Różowy duszek z serduszkami i ustami złożonymi do buziaka.",
+};
+const BULECZKA = {
+  kajzerka: ["Kajzerka", "Okrągła, złota bułeczka-duszek z oczkami."],
+  grahamka: ["Grahamka", "Szeroka, ciemniejsza bułeczka-duszek z poważną miną."],
+  bagietka: ["Bagietka", "Wysoka, wąska bułeczka-duszek ze zdziwioną buzią."],
+};
+const SCENY_DUSZKOW = [
+  [
+    "drzwi",
+    "Duszkołap w progu",
+    "Sowa Duszkołap w otwartych nocnych drzwiach, obok odkurzacz babci i walizka z naszywką.",
+    "Pierwsza rozmowa o zgłoszeniu i początek powtórki eventu.",
+  ],
+  [
+    "strych",
+    "Oczy na strychu",
+    "Ciemny strych, zgaszona lampka i osiem par oczu. Napis „buu… kto tu?”.",
+    "Pierwsza rozmowa, gdy Sowa Duszkołap opowiada o lampce.",
+  ],
+  [
+    "ucieczka",
+    "Duszki uciekają",
+    "Noc. Z okienka strychu wylatują jeden za drugim kolorowe duszki.",
+    "Pierwsza rozmowa, gdy duszki rozlatują się po grach.",
+  ],
+  [
+    "sprzet",
+    "Odkurzacz babci",
+    "Turkusowy odkurzacz w kwiatki w świetle, obok dumna Sowa Duszkołap i plakat z zakazem.",
+    "Pierwsza rozmowa, gdy Sowa Duszkołap pokazuje sprzęt.",
+  ],
+  [
+    "cien",
+    "Cień w cylindrze",
+    "Wielki ciemny cień w cylindrze i zdziwiona Sowa Duszkołap. Napis „tup, tup”.",
+    "Rozmowa po złapaniu wszystkich duszków, przed ostatnimi łowami.",
+  ],
+  [
+    "burmistrz",
+    "Buurmistrz na strychu",
+    "Duży, biały duch w cylindrze, z monoklem, szarfą i kluczem na łańcuchu. Obok zdziwiona Sowa Duszkołap i pieczątka.",
+    "W finale, zaraz po złapaniu Buurmistrza.",
+  ],
+  [
+    "lampka",
+    "Lampka z duszkami",
+    "Wielki słoik z ośmioma duszkami świeci pod sufitem. Pod nim cieszą się Buurmistrz i Sowa Duszkołap.",
+    "W finale, gdy duszki zostają nową lampką.",
+  ],
+  [
+    "prezent",
+    "Kombinezon na wieszaku",
+    "Uśmiechnięta Sowa Duszkołap pokazuje kombinezon z naszywką na wieszaku. Obok Buuziak.",
+    "Na końcu finału, przy odbiorze stroju.",
+  ],
+];
+
+// ---------- „Noc Żywych Warzyw” ----------
+
+const NA_FARMIE = ["Sowia Farma"];
+const WARZYWO = {
+  marchewka: ["Marchewka", "Marchewka"],
+  ziemniak: ["Ziemniak", "Ziemniak"],
+  groszek: ["Groszek", "Zielony groszek"],
+  cebula: ["Cebula", "Cebula"],
+  kalafior: ["Kalafior", "Kalafior"],
+  dynia: ["Wielka Dynia", "Duża dynia"],
+};
+const STAN_WARZYWA = {
+  zombie: [
+    "zaspany zombiak",
+    "w wyblakłym kolorze. Plaster na głowie, ciężkie powieki, wyciągnięte łapki i różowe kapcie.",
+    "Idzie do grządek w nocnej obronie pola.",
+  ],
+  spi: [
+    "sen",
+    "w niebieskiej szlafmycy. Zamknięte oczy i różowe policzki.",
+    "W nocnej obronie pola, gdy trafi je poduszka.",
+  ],
+  zdrowe: [
+    "po wyleczeniu",
+    "w swoim zwykłym kolorze. Uśmiech i łapki w górze.",
+    "W ostatnią noc na polu, po podlaniu lekiem.",
+  ],
+};
+// Te trzy warzywa widać też w dzień na farmie (world/event-namiot.js, SPACER).
+const NA_SPACERZE = ["marchewka", "ziemniak", "groszek"];
+const SPACER_WARZYW = {
+  zombie: " W dzień spaceruje też po ścieżce na farmie.",
+  spi: "",
+  zdrowe: " Potem podskakuje na ścieżce na farmie.",
+};
+const ZADANIE_ZOMBIE = {
+  "noc-1": ["Biała poduszka w paski z różowymi falkami.", "Taką poduszką Sówka rzuca w nocnej obronie pola."],
+  mikroskop: ["Niebieski mikroskop.", ""],
+  "noc-2": ["Śpiąca cebula w szlafmycy.", ""],
+  slina: ["Słoik z żółtą zakrętką, pełen błękitnej śliny.", ""],
+  lek: ["Butelka z zielonym lekiem i bąbelkami.", "Jest też na karcie z receptą w Sowich Fiolkach."],
+  "noc-3": ["Śpiąca dynia w szlafmycy.", ""],
+  ziewniecie: ["Fioletowy obłoczek z napisem „aaa”.", "Taki obłoczek wylatuje z dzioba doktora Niekcieja."],
+  leczenie: ["Turkusowa konewka z serduszkiem i plasterkiem.", ""],
+};
+const PROBA = {
+  cukierek: ["Cukierek", "Różowy cukierek w paski."],
+  salata: ["Sałata", "Mokra główka sałaty."],
+  szczotka: ["Szczotka", "Brązowa szczotka z włosiem."],
+  dzwonek: ["Dzwonek", "Złoty dzwonek hotelowy."],
+  rachunek: ["Rachunek za prąd", "Biała kartka z żółtą błyskawicą."],
+  znaczek: ["Znaczek", "Biały znaczek z zielonym listkiem."],
+  kalafior: ["Kalafior z bułką tartą", "Mały kalafior na talerzyku."],
+  skarpetka: ["Mokra skarpetka", "Błękitna skarpetka w paski, z której kapie woda."],
+  krawat: ["Krawat", "Bordowy krawat w paski."],
+};
+const ZARAZEK = {
+  jogurt: ["z jogurtu", "Różowy, okrągły zarazek z uśmiechem."],
+  drozdze: ["drożdżowy", "Żółty zarazek z małym kolegą na głowie."],
+  kichawka: ["od kichania", "Zielony zarazek z otwartą buzią."],
+  glon: ["glon", "Morski zarazek w wielkich okularach."],
+  katar: ["kataru", "Jasnozielony, uśmiechnięty zarazek."],
+  muszka: ["w muszce", "Czarno-biały zarazek w muszce — ten, którego szukamy."],
+};
+const LEKARZ = {
+  bulolog: ["Dr Bulisław", "Brązowa sowa z siwymi brwiami, w białym fartuchu ze stetoskopem."],
+  dzupolog: ["Dr Stukpuk", "Dzięcioł z czerwonym czubem i długim dziobem, w białym fartuchu z czerwoną chustą."],
+  piorkolog: ["Dr Pawcio", "Niebieski paw z rozłożonym ogonem i lusterkiem, w białym fartuchu."],
+  szponobul: ["Dr Klekot", "Bocian w czepku z serduszkiem, z plasterkiem na nodze."],
+  oczolog: ["Dr Gałka", "Mała sówka w wielkich okularach i białym fartuchu."],
+  niekciej: ["Dr Niekciej", "Szara sowa w szlafmycy w gwiazdki leży pod różowym kocem."],
+};
+const KOZA = {
+  stoi: [
+    "stoi",
+    "Czarno-biała koza we fraku i muszce, w białych rękawiczkach.",
+    "Przy namiocie na farmie, w namiocie i w domu Sówki.",
+  ],
+  winna: [
+    "ma wyrzuty sumienia",
+    "Ta sama koza patrzy w bok i ma niepewną minę.",
+    "W rozmowach w namiocie i w banku śliny.",
+  ],
+  slini: [
+    "cieknie jej ślinka",
+    "Koza z językiem na wierzchu i błękitnymi kroplami.",
+    "W banku śliny, gdy widzi coś pysznego.",
+  ],
+  radosna: [
+    "cieszy się",
+    "Koza z zamkniętymi oczami i rękami w górze.",
+    "W domu na farmie, gdy Sówka stoi obok, i w okienku rozmowy z nią.",
+  ],
+  znaczek: [
+    "liże znaczek",
+    "Koza z zamkniętymi oczami przykłada język do znaczka.",
+    "Przy podpisaniu umowy w finale i co chwilę w domu na farmie.",
+  ],
+  walizka: [
+    "z walizką",
+    "Koza macha i trzyma szarą walizkę z napisem „K.K.”.",
+    "Przy umowie w finale i przy namiocie po wyleczeniu warzyw.",
+  ],
+};
+const SCENY_ZOMBIE = [
+  [
+    "wizyta",
+    "Niewyspany gość",
+    "Zielona Sowa Zombie w piżamie stoi w nocnych drzwiach, a obok dwa zaspane warzywa.",
+    "Pierwsza rozmowa o dyżurze i początek powtórki eventu.",
+  ],
+  [
+    "dyzur",
+    "Doktor i Sowa Zombie",
+    "Dr Bulisław i zaspana Sowa Zombie w namiocie, a między nimi serce z plasterkiem.",
+    "Pierwsza rozmowa, gdy lekarz tłumaczy chorobę.",
+  ],
+  [
+    "sledztwo",
+    "Sowiedźmin z lupą",
+    "Sowiedźmin ogląda przez lupę zaspany groszek. Za nim namiot.",
+    "Pierwsza rozmowa, gdy Sowiedźmin mówi, skąd wzięła się zaraza.",
+  ],
+  [
+    "winna",
+    "Ktoś lizał po dwa",
+    "Koza Kamerdyner w świetle lampy, obok sałata i marchewka. Napis „po dwa!”.",
+    "Pierwsza rozmowa i rozmowa w namiocie na Farmie, po mikroskopie.",
+  ],
+  [
+    "lozka",
+    "Wolne grządki",
+    "Noc na polu. Dr Bulisław, dwa zaspane warzywa i dwie wolne grządki.",
+    "Pierwsza rozmowa, gdy lekarz prosi o obronę pola.",
+  ],
+  [
+    "noc",
+    "Idą!",
+    "Noc na polu. Trzy zaspane warzywa, lecąca poduszka i dr Klekot.",
+    "W namiocie na Farmie, przed pierwszą i drugą nocą.",
+  ],
+  [
+    "nosze",
+    "Śpiące warzywa",
+    "Warzywa w szlafmycach śpią na piętrowym łóżku i na noszach. Obok dr Bulisław.",
+    "W namiocie na Farmie, po pierwszej i drugiej nocy.",
+  ],
+  [
+    "mikroskop",
+    "Dr Gałka przy mikroskopie",
+    "Dr Gałka i wielki mikroskop, a w dymku zarazek w muszce.",
+    "W namiocie na Farmie, przed badaniem kropli.",
+  ],
+  [
+    "podobny",
+    "Zarazek podobny do kogoś",
+    "Wielki zarazek w muszce, znak zapytania i Koza Kamerdyner w takiej samej muszce.",
+    "W namiocie na Farmie, gdy gracz znajdzie zarazek.",
+  ],
+  [
+    "dzien",
+    "Namiot za dnia",
+    "Dr Klekot i biały namiot w miętowe paski na zielonej trawie.",
+    "W namiocie na Farmie, gdy trzeba poczekać do nocy.",
+  ],
+  [
+    "slina",
+    "Bank śliny",
+    "Dr Stukpuk, pusty słoik i Koza Kamerdyner.",
+    "W namiocie na Farmie, przed napełnianiem słoika.",
+  ],
+  [
+    "sloik",
+    "Pełny słoik",
+    "Wielki słoik śliny w świetle i dumna Koza Kamerdyner.",
+    "W namiocie na Farmie, gdy słoik jest pełny.",
+  ],
+  [
+    "recepta",
+    "Recepta",
+    "Dr Bulisław i kartka: ślina, mięta, kołysanka, ślina.",
+    "W namiocie na Farmie, gdy lek czeka w Sowich Fiolkach.",
+  ],
+  [
+    "proba",
+    "Tańcząca marchewka",
+    "Zdrowa marchewka tańczy, a dr Pawcio i dr Gałka patrzą. Lecą nutki.",
+    "W namiocie na Farmie, po zmieszaniu leku.",
+  ],
+  [
+    "niekciej",
+    "Dr Niekciej",
+    "Dr Niekciej śpi pod kocem w świetle lampy.",
+    "W namiocie na Farmie i w finale, gdy mówi „Nie kce mi się”.",
+  ],
+  [
+    "dynia",
+    "Wielka Dynia",
+    "Noc na polu. Poduszka odbija się od wielkiej dyni, a obok leży dr Niekciej. Napis „boing!”.",
+    "W namiocie na Farmie, przed trzecią nocą.",
+  ],
+  [
+    "odkrycie",
+    "Odkrycie",
+    "Dr Gałka i dr Klekot z wykrzyknikami patrzą, jak dr Niekciej ziewa.",
+    "W namiocie na Farmie, po trzeciej nocy.",
+  ],
+  [
+    "lekgotowy",
+    "Lek gotowy",
+    "Dr Bulisław, wielka butelka zielonego leku i dwa ziewnięcia.",
+    "W namiocie na Farmie, gdy lek jest gotowy.",
+  ],
+  [
+    "konewka",
+    "Konewka z lekiem",
+    "Noc na polu. Sowa Zombie, konewka z serduszkiem i dr Bulisław.",
+    "W namiocie na Farmie, przed wielkim leczeniem.",
+  ],
+  [
+    "zdrowa",
+    "Wszyscy zdrowi",
+    "Brązowa, wyspana Sowa Zombie i trzy uśmiechnięte warzywa przed namiotem.",
+    "W namiocie na Farmie, po wielkim leczeniu.",
+  ],
+  [
+    "walizka",
+    "Spakowana walizka",
+    "Koza Kamerdyner macha przed namiotem i trzyma walizkę.",
+    "W namiocie na Farmie, na końcu dyżuru.",
+  ],
+  [
+    "podpis",
+    "Umowa podpisana",
+    "Wielka kartka „Umowa” ze znaczkiem i Koza Kamerdyner, która liże znaczek.",
+    "W finale, zaraz po podpisaniu umowy.",
+  ],
+  ["medal", "Medal dla Niekcieja", "Dr Bulisław, złoty medal z napisem „zZ” i śpiący dr Niekciej.", "W finale."],
+  [
+    "dom",
+    "Nowy dom",
+    "Koza Kamerdyner cieszy się w pokoju z oknem i drzewkiem. Walizka stoi obok.",
+    "Na końcu finału.",
+  ],
+];
+const wPudelku = (tresc, bok = 64) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 ${bok + 12} ${bok + 16}" width="${bok}" height="${bok}">${tresc}</svg>`;
+const plansza = (tresc, w, h) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${tresc}</svg>`;
+
 export const SECTION = {
   id: "eventy",
   title: "Sowie Eventy",
   range: [18000, 18499],
-  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej), „Bunt Tostera 3000” (Sowa Cyberpunk), „Ostatnia czysta skarpetka” (Sowa Postapo) i „Sowiedźmin i Potwór z Grządek” (Sowiedźmin). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251, Sowa Postapo — numer 2252, Sowiedźmin — numer 2255. Gra z nagrody ma własny dział „Sowie Fiolki”.",
+  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej), „Bunt Tostera 3000” (Sowa Cyberpunk), „Ostatnia czysta skarpetka” (Sowa Postapo), „Sowiedźmin i Potwór z Grządek” (Sowiedźmin), „Pogotowie Duszkowe” (Sowa Duszkołap) i „Noc Żywych Warzyw” (Sowa Zombie). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251, Sowa Postapo — numer 2252, Sowiedźmin — numer 2255, Sowa Duszkołap — numer 2257, Sowa Zombie — numer 2258. Gra z nagrody ma własny dział „Sowie Fiolki”.",
   groups: [
     {
       title: "Kto liże cukierki? — w grach i w oknie Dziupli",
@@ -1175,6 +1501,396 @@ export const SECTION = {
           kiedy,
           kiedy.includes("Farmie") ? ["Sowia Farma", "Sowia Dziupla"] : DZIUPLA,
           rysunek(() => sowiedzmin.scena(id), "#6b5aa8", 8),
+          { size: [336, 184] },
+        ),
+      ),
+    },
+    {
+      title: "Pogotowie Duszkowe — w grach i w Dziupli",
+      note: "Lampka z duszkami (nagroda) jest w dziale „Dziupla, menu i Butik”.",
+      items: [
+        item(
+          "event:duszki:sloik",
+          "Słoik na duszki",
+          "Mały szklany słoik z żółtą zakrętką i dwojgiem oczu w środku.",
+          "Na karcie eventu w Dziupli i na kartach gier, w których jest jeszcze duszek do wytropienia.",
+          DZIUPLA,
+          rysunek(SLOIK_SVG, "#d9d2ff", 28),
+        ),
+        item(
+          "event:duszki:okno",
+          "Sowa Duszkołap w oknie",
+          "Okrągłe nocne okno z księżycem, a w nim Sowa Duszkołap z rurą odkurzacza i różowy duszek.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony.",
+          DZIUPLA,
+          rysunek(() => duszki.oknoGoscia(), "#f6e3c5"),
+        ),
+        item(
+          "event:duszki:portret",
+          "Sowa Duszkołap uśmiechnięta",
+          "Błękitna sowa w kombinezonie z naszywką i w czołówce. Ma zamknięte oczy.",
+          "Na liście zadań po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => duszki.portret("zadowolona"), "#fff6e3"),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:duszki:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Strych świeci”" : "Pieczątka „Strych świeci ×2”",
+            ile === 1
+              ? "Fioletowa tabliczka z różowym duszkiem i napisem."
+              : "Ta sama tabliczka z liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze listy zadań, gdy gracz skończył event."
+              : "Gdy właściciel powtórzył event i gracz skończył go jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => duszki.pieczatka(ile), "#cfc4f2"),
+            { size: [240, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Pogotowie Duszkowe — duszki i strych",
+      items: [
+        ...DUSZKI.wskazowki
+          .filter(({ gra }) => gra)
+          .map(({ id, gra, tytul }) =>
+            item(
+              `event:duszki:duszek:${id}`,
+              `Duszek ${tytul}`,
+              DUSZEK[id],
+              `Pokazuje się w grze ${GRY_LISTOW[gra]}, gdy gracz go wytropi. Potem na liście zadań i na strychu, gdzie trzeba go złapać światłem.`,
+              ["Sowia Dziupla", GRY_LISTOW[gra]],
+              rysunek(obrazekDuszka(id), "#cfc4f2", 18),
+              { size: [140, 140] },
+            ),
+          ),
+        ...Object.entries(BUULECZKI).map(([id, tresc]) =>
+          item(
+            `event:duszki:buleczka:${id}`,
+            `Buułeczka: ${BULECZKA[id][0]}`,
+            BULECZKA[id][1],
+            "Na strychu, podczas łapania Buułeczek: każda lata osobno.",
+            DZIUPLA,
+            rysunek(wPudelku(tresc), "#cfc4f2", 18),
+            { size: [140, 140] },
+          ),
+        ),
+        item(
+          "event:duszki:kalosz",
+          "Kalosz Buutów",
+          "Jeden czerwony kalosz.",
+          "Na strychu, podczas łapania Buutów: kalosze skaczą osobno.",
+          DZIUPLA,
+          rysunek(wPudelku(KALOSZ), "#cfc4f2", 18),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:duszki:burmistrz",
+          "Buurmistrz strychu",
+          "Duży, biały duch w cylindrze, z monoklem, szarfą i kluczem na łańcuchu.",
+          "W finale na strychu. Do złapania potrzebne są dwa światła naraz.",
+          DZIUPLA,
+          rysunek(wPudelku(BUURMISTRZ, 128), "#cfc4f2", 12),
+        ),
+        item(
+          "event:duszki:sloik-z-duszkiem",
+          "Duszek w słoiku",
+          "Szklany słoik z kolorową zakrętką z dziurkami, a w nim duszek na różowym kocyku.",
+          "Po złapaniu duszka i na półce nad listą zadań. Każdy duszek ma słoik z inną zakrętką.",
+          DZIUPLA,
+          rysunek(() => duszki.sloik("buziak"), "#cfc4f2", 14),
+        ),
+        item(
+          "event:duszki:strych-tlo",
+          "Nocny strych",
+          "Ciemny strych z belkami, okrągłym oknem, pajęczyną, pudłami i fotelem.",
+          "Tło podczas łapania duszków.",
+          DZIUPLA,
+          rysunek(() => plansza(duszki.strych(), 320, 330), "#373268", 6),
+          { size: [240, 250] },
+        ),
+        item(
+          "event:duszki:skrzynki",
+          "Skrzynki na strychu",
+          "Trzy kartonowe skrzynki z ziemią i zielonymi listkami.",
+          "Na strychu, podczas łapania Buuraka. Chowa się w nich i udaje buraka.",
+          DZIUPLA,
+          rysunek(
+            () =>
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 215 300 85" width="300" height="85">${duszki.skrzynki()}</svg>`,
+            "#6a5fa8",
+            10,
+          ),
+          { size: [336, 120] },
+        ),
+      ],
+    },
+    {
+      title: "Pogotowie Duszkowe — sceny rozmów",
+      items: SCENY_DUSZKOW.map(([id, nazwa, co, kiedy]) =>
+        item(
+          `event:duszki:scena:${id}`,
+          nazwa,
+          co,
+          kiedy,
+          DZIUPLA,
+          rysunek(() => duszki.scena(id), "#6a5fa8", 8),
+          {
+            size: [336, 184],
+          },
+        ),
+      ),
+    },
+    {
+      title: "Noc Żywych Warzyw — na Farmie i w Dziupli",
+      items: [
+        item(
+          "event:zombie:marchewka",
+          "Zaspana marchewka",
+          "Mała marchewka z ciężkimi powiekami.",
+          "Znaczek eventu: na karcie w Dziupli, na karcie Sowiej Farmy i na karcie z receptą w Sowich Fiolkach.",
+          ["Sowia Dziupla", "Sowie Fiolki"],
+          rysunek(MARCHEWKA_SVG, "#d9d2ff", 28),
+        ),
+        item(
+          "event:zombie:namiot",
+          "Namiot „Anty-Bul”",
+          "Biały namiot w miętowe paski, z serduszkiem z plasterkiem i różową chorągiewką.",
+          "Stoi na farmie przy drodze do Sowiogrodu od drugiego dnia gry, dopóki trwa event. Stuknięcie otwiera rozmowę z lekarzami.",
+          NA_FARMIE,
+          rysunek(zombie.NAMIOT_SVG, "#cdeab0", 12),
+        ),
+        ...[
+          [
+            "chora",
+            "Sowa Zombie przy namiocie",
+            "Zielonkawa, zaspana sowa w piżamie w paski, z kiełkiem na głowie.",
+            {},
+          ],
+          [
+            "zdrowa",
+            "Sowa Zombie wyleczona",
+            "Ta sama sowa, już brązowa i wyspana. Cieszy się ze skrzydłami w górze.",
+            { komplet: true },
+          ],
+        ].map(([id, nazwa, co, sprawa]) =>
+          item(
+            `event:zombie:przy-namiocie:${id}`,
+            nazwa,
+            co,
+            id === "chora"
+              ? "Stoi obok namiotu na farmie. Z każdym etapem jest trochę mniej zielona."
+              : "Stoi obok namiotu na farmie po wyleczeniu wszystkich warzyw.",
+            NA_FARMIE,
+            rysunek(() => zombie.przyNamiocie(sprawa), "#cdeab0", 14),
+          ),
+        ),
+        item(
+          "event:zombie:okno",
+          "Sowa Zombie w oknie",
+          "Okrągłe nocne okno, a w nim zaspana Sowa Zombie w piżamie i drepcząca marchewka.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony. Po wyleczeniu za oknem jest dzień.",
+          DZIUPLA,
+          rysunek(() => zombie.oknoGoscia({}), "#f6e3c5"),
+        ),
+        item(
+          "event:zombie:portret",
+          "Sowa Zombie uśmiechnięta",
+          "Brązowa, wyspana sowa w piżamie w paski, z kiełkiem na głowie. Ma zamknięte oczy.",
+          "Na liście zadań po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => zombie.portret("zadowolona"), "#fff6e3"),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:zombie:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Pole wyspane”" : "Pieczątka „Pole wyspane ×2”",
+            ile === 1
+              ? "Zielona tabliczka ze śpiącą marchewką i napisem."
+              : "Ta sama tabliczka z liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze listy zadań, gdy gracz skończył event."
+              : "Gdy właściciel powtórzył event i gracz skończył go jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => zombie.pieczatka(ile), "#e3f2d4"),
+            { size: [240, 110] },
+          ),
+        ),
+        ...ZOMBIE.wskazowki.map(({ id, tytul }) =>
+          item(
+            `event:zombie:zadanie:${id}`,
+            `Zadanie „${tytul}”`,
+            ZADANIE_ZOMBIE[id][0],
+            `Na liście zadań w Dziupli i w namiocie na Farmie. ${ZADANIE_ZOMBIE[id][1]}`.trim(),
+            id === "lek" ? ["Sowia Dziupla", "Sowia Farma", "Sowie Fiolki"] : ["Sowia Dziupla", "Sowia Farma"],
+            rysunek(zombie.DOWODY[id], "#fff6e3", 20),
+            { size: [140, 140] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Noc Żywych Warzyw — warzywa i nocne pole",
+      items: [
+        ...Object.entries(WARZYWO).flatMap(([rodzaj, [nazwa, co]]) =>
+          Object.entries(STAN_WARZYWA).map(([stan, [podpis, wyglad, kiedy]]) =>
+            item(
+              `event:zombie:warzywo:${rodzaj}:${stan}`,
+              `${nazwa}: ${podpis}`,
+              rodzaj === "cebula" && stan === "zombie"
+                ? "Cebula w trzech fioletowych piżamach, z plastrem na głowie. Każda poduszka zdejmuje jedną piżamę."
+                : `${co} ${wyglad}`,
+              kiedy + (NA_SPACERZE.includes(rodzaj) ? SPACER_WARZYW[stan] : ""),
+              NA_FARMIE,
+              rysunek(
+                wPudelku(zombie.naPolu(rodzaj, stan, stan === "zombie" && rodzaj === "cebula" ? 3 : 0)),
+                "#9cc9a4",
+                14,
+              ),
+              { size: [120, 120] },
+            ),
+          ),
+        ),
+        item(
+          "event:zombie:spioch",
+          "Śpioch na grządce",
+          "Warzywo w szlafmycy śpi pod różowym kocem w kratę.",
+          "W nocnej obronie pola, gdy zombiak dojdzie do grządki i się na niej położy.",
+          NA_FARMIE,
+          rysunek(() => zombie.spioch("ziemniak").replace(/viewBox="[^"]*"/, 'viewBox="-4 -12 72 80"'), "#9cc9a4", 16),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:zombie:sadzonka",
+          "Sadzonka",
+          "Zielona łodyżka z dwoma listkami.",
+          "Rośnie na każdej wolnej grządce w nocnej obronie pola.",
+          NA_FARMIE,
+          rysunek(zombie.SADZONKA, "#8a5a3b", 30),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:zombie:sowka",
+          "Sówka broni pola",
+          "Główka brązowej Sówki widziana od tyłu.",
+          "Na dole nocnego pola. Stąd lecą poduszki.",
+          NA_FARMIE,
+          rysunek(zombie.SOWKA_RZUCA, "#9cc9a4", 24),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:zombie:krople",
+          "Lek z konewki",
+          "Trzy zielone krople.",
+          "Lecą zamiast poduszki w ostatnią noc, gdy Sówka leczy warzywa.",
+          NA_FARMIE,
+          rysunek(zombie.KROPLE_SVG, "#fff6e3", 30),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:zombie:pole",
+          "Nocne pole",
+          "Ciemna trawa, fioletowy płotek, księżyc i pięć grządek na dole.",
+          "Tło nocnej obrony pola w namiocie.",
+          NA_FARMIE,
+          rysunek(() => plansza(zombie.pole(), 320, 380), "#2f3563", 6),
+          { size: [220, 256] },
+        ),
+      ],
+    },
+    {
+      title: "Noc Żywych Warzyw — lekarze, badania i Koza Kamerdyner",
+      note: "Koza Kamerdyner po evencie mieszka w domu Sówki na farmie i rano pomaga (nagroda).",
+      items: [
+        ...Object.entries(LEKARZ).map(([id, [nazwa, co]]) =>
+          item(
+            `event:zombie:lekarz:${id}`,
+            nazwa,
+            co,
+            id === "bulolog"
+              ? "Stoi przy namiocie na farmie i występuje w scenach eventu."
+              : id === "niekciej"
+                ? "W scenach eventu, na nocnym polu w trzecią noc i w zadaniu z ziewaniem."
+                : "W scenach eventu w namiocie na farmie.",
+            NA_FARMIE,
+            rysunek(wPudelku(LEKARZE[id], 128), "#cfeee0", 12),
+            { size: [160, 160] },
+          ),
+        ),
+        item(
+          "event:zombie:niekciej-ziewa",
+          "Dr Niekciej ziewa",
+          "Ta sama sowa pod kocem, z zamkniętymi oczami i szeroko otwartym dziobem.",
+          "W trzecią noc na polu i w zadaniu z ziewaniem, gdy trzeba podstawić słoik.",
+          NA_FARMIE,
+          rysunek(() => zombie.niekciej(1), "#cfeee0", 12),
+          { size: [160, 160] },
+        ),
+        ...Object.entries(KOZA).map(([id, [podpis, co, kiedy]]) =>
+          item(
+            `event:zombie:koza:${id}`,
+            `Koza Kamerdyner: ${podpis}`,
+            co,
+            kiedy,
+            kiedy.includes("finale") ? ["Sowia Farma", "Sowia Dziupla"] : NA_FARMIE,
+            rysunek(() => zombie.kamerdyner(id), "#ffe9c4", 12),
+            { size: [160, 160] },
+          ),
+        ),
+        ...Object.entries(ZARAZEK).map(([id, [podpis, co]]) =>
+          item(
+            `event:zombie:zarazek:${id}`,
+            `Zarazek ${podpis}`,
+            co,
+            "W kropli rosy pod mikroskopem, w namiocie na farmie.",
+            NA_FARMIE,
+            rysunek(wPudelku(zombie.ZARAZKI[id], 48), "#d8f0ff", 24),
+            { size: [120, 120] },
+          ),
+        ),
+        ...Object.entries(PROBA).map(([id, [nazwa, co]]) =>
+          item(
+            `event:zombie:proba:${id}`,
+            `Próba: ${nazwa}`,
+            co,
+            "W banku śliny w namiocie na farmie: gracz pokazuje ją Kozie Kamerdyner.",
+            NA_FARMIE,
+            rysunek(wPudelku(zombie.PROBY[id], 48), "#fff6e3", 24),
+            { size: [120, 120] },
+          ),
+        ),
+        item(
+          "event:zombie:sloik-ziewniec",
+          "Słoik z ziewnięciami",
+          "Szklany słoik z fioletowymi obłoczkami w środku.",
+          "W namiocie na farmie, w zadaniu z ziewaniem doktora Niekcieja.",
+          NA_FARMIE,
+          rysunek(() => zombie.sloikZiewniec(3), "#cfeee0", 14),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:zombie:znaczek-umowy",
+          "Znaczek na umowie",
+          "Biały ząbkowany znaczek z zielonym listkiem.",
+          "W finale: pojawia się na umowie, gdy Koza Kamerdyner go poliże.",
+          DZIUPLA,
+          rysunek(() => zombie.znaczekUmowy(), "#fff6e3", 30),
+          { size: [140, 140] },
+        ),
+      ],
+    },
+    {
+      title: "Noc Żywych Warzyw — sceny rozmów",
+      items: SCENY_ZOMBIE.map(([id, nazwa, co, kiedy]) =>
+        item(
+          `event:zombie:scena:${id}`,
+          nazwa,
+          co,
+          kiedy,
+          kiedy.includes("Farmie") ? ["Sowia Farma", "Sowia Dziupla"] : DZIUPLA,
+          rysunek(() => zombie.scena(id), "#4f9d86", 8),
           { size: [336, 184] },
         ),
       ),

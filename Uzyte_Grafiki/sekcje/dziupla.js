@@ -25,10 +25,12 @@ import {
   alchemikSwatch,
   cyberpunkSwatch,
   czarodziejSwatch,
+  duszkolapSwatch,
   ghostSwatch,
   noirSwatch,
   postapoSwatch,
   sowiedzminSwatch,
+  zombieSwatch,
 } from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
@@ -413,6 +415,15 @@ export const SECTION = {
           { size: [120, 160] },
         ),
         item(
+          "dziupla:sufit-duszki",
+          "Lampa — Lampka z duszkami",
+          "Słoik na sznurku, a w nim cztery świecące duszki.",
+          "Pod sufitem Dziupli i w Dekoratorze, gdy gracz zdobył ją w evencie „Pogotowie Duszkowe” i ją wybrał.",
+          DZIUPLA,
+          svg(ceilingSvg("sufit:duszki")),
+          { size: [120, 160] },
+        ),
+        item(
           "dziupla:szafa",
           "Szafa",
           "Drewniana szafa — wejście do Szafy (garderoba Sówki).",
@@ -667,6 +678,18 @@ export const SECTION = {
             "Sowiedźmin",
             "Biała główka sowy z kitką, plasterkiem i dwiema rękojeściami mieczy za plecami.",
             sowiedzminSwatch,
+          ],
+          [
+            "duszkolap",
+            "Sowa Duszkołap",
+            "Błękitna główka sowy w czołówce, z rurą i turkusowym odkurzaczem za plecami.",
+            duszkolapSwatch,
+          ],
+          [
+            "zombie",
+            "Sowa Zombie",
+            "Zielonkawa, niewyspana główka sowy z kiełkiem, opaską do spania i plastrem.",
+            zombieSwatch,
           ],
         ].map(([id, nazwa, co, kafelek]) =>
           item(

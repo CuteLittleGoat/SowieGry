@@ -1,6 +1,7 @@
 # Stan prac — dwa nowe eventy: „Pogotowie Duszkowe” i „Noc Żywych Warzyw”
 
-Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
+Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. **To zadanie jest skończone i opublikowane
+(2026-12-30)**; przy następnym plik zaczynamy od nowa. Aktualizujemy go po każdym etapie
 (razem z commitem etapu). Poprzednie zadanie, „Sowiedźmin i Potwór z Grządek” z większym plecakiem, jest skończone
 i opublikowane (`git show 3c9a498:Analizy/STAN_PRAC.md`).
 
@@ -19,7 +20,7 @@ i opublikowane (`git show 3c9a498:Analizy/STAN_PRAC.md`).
 | K37     | Zombie 3: rysunki, strój, finał, podgląd dla właściciela                          | ✅   |
 | K37     | Zombie 4: testy, dokumentacja, instrukcje, `gotowy: true`, publikacja             | ✅   |
 | K38     | Na koniec: usunąć analizy wdrożonych eventów (15, 16, 18–21) i poprawić odwołania | ✅   |
-| K39     | Ostatni krok: Atlas grafik dla obu eventów razem, w osobnym commicie              | ⏳   |
+| K39     | Ostatni krok: Atlas grafik dla obu eventów razem, w osobnym commicie              | ✅   |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
