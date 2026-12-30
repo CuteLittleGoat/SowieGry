@@ -218,6 +218,9 @@ dlatego następne stuknięcie nie czeka: `settle()` kończy poprzednią. Fiolka 
 brzegu wylewu (do 42% czasu), stoi (do 76%) i wraca; grupa `fiolki-duch` maleje (36–78%), strumyk w kolorze porcji
 pojawia się od 36 do 46% i znika przy 74–80%, grupa `fiolki-ruch` rośnie (40–82%), a korek spada na końcu (od 80%).
 Dźwięk (`onPour`) — w 34% czasu. Bez animacji, gdy `reducedMotion()` jest prawdą.
+Lecąca fiolka ma klasę `is-leci`: jest nad innymi, ale od 2026-12-30 jej rysunek nie łapie stuknięć (`pointer-events: none`
+na `.fiolki-obraz` w `stojak.css`). W telefonie trzymanym poziomo rysunek zasłania na chwilę sąsiednią fiolkę — wcześniej
+szybkie stuknięcie sąsiedniej podnosiło tę lecącą. Miejsce lecącej fiolki w rzędzie (jej przycisk) nadal działa.
 
 Zmiana rozmiaru okna (`ResizeObserver`) kończy animacje i układa rzędy od nowa; przyciski są tylko przepinane, więc
 fokus klawiatury zostaje. Strzałki: w lewo i w prawo — sąsiednia fiolka, w górę i w dół — najbliższa w sąsiednim rzędzie.
@@ -312,7 +315,8 @@ Czcionka Fredoka (`--czcionka-sowia`), kolory ze `shared/world/tokens.css`, tło
 - `tests/unit/fiolki.test.mjs` — zasady, 68 zestawów opcji, rozwiązywanie, podpowiedzi, losowanie i ziarna, stan
   i łączenie zapisów, zgodność dodatku A z plikami.
 - `tests/e2e/telefon/fiolki.spec.js` — na pięciu profilach telefonów: zamknięta pracownia, „Własna mieszanka”, samouczek
-  i ruchy, podpowiedź i ślepy zaułek, wygrana, „Graj dalej”, wzorki, układ fiolek na ekranie.
+  i ruchy, stuknięcie w czasie przelewania (lot zatrzymany co 5% drogi: pod środkiem każdej fiolki jest ona sama),
+  podpowiedź i ślepy zaułek, wygrana, „Graj dalej”, wzorki, układ fiolek na ekranie.
 
 ## Dodatek A — kod grafik i stylów
 
@@ -1018,8 +1022,13 @@ export function createRack({ root, onTap = () => {}, onPour = () => {}, reducedM
   filter: drop-shadow(0 0 5px var(--zloto, #f4c542)) drop-shadow(0 5px 3px rgba(59, 47, 74, 0.3));
 }
 
+/* Lecąca fiolka jest nad innymi, ale stuknięcie przechodzi przez nią do tej, którą na chwilę zasłania. */
 .fiolki-fiolka.is-leci {
   z-index: 5;
+}
+
+.fiolki-fiolka.is-leci .fiolki-obraz {
+  pointer-events: none;
 }
 
 .fiolki-fiolka.is-skad .fiolki-svg,

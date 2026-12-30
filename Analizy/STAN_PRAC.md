@@ -4,7 +4,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: Sowie Fiolki, event „Sowa Alchemik” i mapa
 „post-apo” (`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K26.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K27.
 - Plan i różnice względem planu: `ANALIZA_17_Sowi_Pupil.md` (rozdz. 14 i 20).
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
@@ -57,9 +57,10 @@ Znane, **nienaprawiane bez zgody właściciela** (wszystkie były wcześniej):
 6. **Dłuższa gra bez sieci.** Zmiany czekające ponad 10 minut mogą doliczyć doświadczenie i piórka dwa razy, na korzyść
    gracza.
 
-Poza zapisem: **Sowie Fiolki w telefonie trzymanym poziomo.** Przelatująca fiolka przez ok. 0,3 s zasłania sąsiednią, więc
-bardzo szybkie stuknięcie sąsiedniej podnosi tę lecącą (stąd czasem powtórka testu samouczka w `fiolki.spec.js`). Pomysł:
-`pointer-events: none` na obrazku lecącej fiolki (`.fiolki-fiolka.is-leci .fiolki-obraz`). Czeka na decyzję właściciela.
+## Sowie Fiolki — stuknięcie w czasie przelewania
+
+Naprawione 2026-12-30 („Popraw Fiolki”, uwaga K27): w telefonie trzymanym poziomo przelatująca fiolka zasłaniała sąsiednią
+i łapała szybkie stuknięcie. Teraz stuknięcie przechodzi przez nią (`SowieFiolki/stojak.css`). To samo w finale eventu.
 
 ## Jak testować
 

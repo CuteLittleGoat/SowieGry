@@ -38,6 +38,8 @@ tej gry nie ma.
 - Przelać można do **pustej** fiolki albo na **ten sam kolor**, jeśli jest miejsce.
 - Przelewa się od razu cała górna warstwa jednego koloru. Jeśli wszystko się nie mieści, reszta zostaje.
 - Stuknięcie podniesionej fiolki jeszcze raz ją odkłada.
+- Nie musisz czekać na koniec przelewania: w tym czasie możesz już stuknąć następną fiolkę, także tę, nad którą przelatuje
+  inna.
 - Gdy się nie da, fiolka tylko się zatrzęsie, a Sówka powie dlaczego. Nic się nie traci.
 - Pełna fiolka w jednym kolorze dostaje **korek** — jest gotowa. Gdy wszystkie kolory są gotowe, plansza jest ułożona.
 

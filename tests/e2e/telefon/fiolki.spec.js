@@ -197,6 +197,39 @@ test("Sowie Fiolki: samouczek z ręką, przelanie, niedozwolony ruch, cofanie i 
   expect(errors).toEqual([]);
 });
 
+test("Sowie Fiolki: stuknięcie w czasie przelewania trafia w sąsiednią fiolkę, a nie w lecącą nad nią", async ({
+  page,
+}) => {
+  await openGame(page);
+  await page.locator('[data-poziom="kropelka"]').tap();
+  await skipTutorial(page);
+  await setBoard(page, ["ABCA", "BCAB", "CABC", "", ""], EASY);
+  await tube(page, 0).tap();
+  await tube(page, 3).tap();
+  // Lot zatrzymany co 5% drogi: pod środkiem każdej fiolki jest zawsze ona sama.
+  const covered = await page.evaluate(() => {
+    const flight = document.getAnimations().filter((animation) => animation.playState === "running");
+    const tubes = [...document.querySelectorAll("[data-fiolka]")].map((node) => {
+      const box = node.getBoundingClientRect();
+      return { id: node.dataset.fiolka, x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    });
+    const found = [];
+    for (const animation of flight) animation.pause();
+    for (let part = 0; part < 1; part += 0.05) {
+      for (const animation of flight) animation.currentTime = animation.effect.getComputedTiming().duration * part;
+      for (const { id, x, y } of tubes) {
+        const hit = document.elementFromPoint(x, y)?.closest("[data-fiolka]")?.dataset.fiolka;
+        if (hit !== id) found.push(`${Math.round(part * 100)}%: ${id} pod ${hit}`);
+      }
+    }
+    for (const animation of flight) animation.currentTime = animation.effect.getComputedTiming().duration * 0.4;
+    return { moving: flight.length > 0 && window.SowieFiolki.board().moves.length === 1, found };
+  });
+  expect(covered).toEqual({ moving: true, found: [] });
+  await tube(page, 1).tap();
+  expect(await page.evaluate(() => window.SowieFiolki.selected())).toBe(1);
+});
+
 test("Sowie Fiolki: podpowiedź ze strzałkami, ślepy zaułek z liczbą ruchów do cofnięcia, brak ruchu", async ({
   page,
 }) => {

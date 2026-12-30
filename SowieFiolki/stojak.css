@@ -78,8 +78,13 @@
   filter: drop-shadow(0 0 5px var(--zloto, #f4c542)) drop-shadow(0 5px 3px rgba(59, 47, 74, 0.3));
 }
 
+/* Lecąca fiolka jest nad innymi, ale stuknięcie przechodzi przez nią do tej, którą na chwilę zasłania. */
 .fiolki-fiolka.is-leci {
   z-index: 5;
+}
+
+.fiolki-fiolka.is-leci .fiolki-obraz {
+  pointer-events: none;
 }
 
 .fiolki-fiolka.is-skad .fiolki-svg,
