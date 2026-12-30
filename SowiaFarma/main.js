@@ -148,7 +148,7 @@ import {
   searchBush,
   shooImp,
 } from "./sim/forest.js";
-import { crateAt, cratesOn } from "./world/event-crates.js";
+import { crateAt, cratePlace, cratesOn } from "./world/event-crates.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN, TOWN_THING, clinicBuilding, laundryBuilding, townWithClue, townWithKettle } from "./data/town.js";
@@ -1324,6 +1324,8 @@ function useObject(object) {
           zjazd: lift ? () => enterMine({ lift: true }) : null,
           tropy,
           play,
+          // Miejsca skrzynek, które już spadły (podpowiedź w oknie wanny).
+          skrzynki: () => tropy.skrzynki().map((crate) => cratePlace(crate, { forest: forestOpen(state) })),
         }),
       )
       .catch((error) => console.warn("Sowia Farma: rzecz eventu", error));

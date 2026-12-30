@@ -242,6 +242,15 @@ const BOSS_TEXT = {
 
 // ---------- Efekty walki ----------
 
+// Rysunek powiększony albo pomniejszony, żeby cały mieścił się na karcie.
+const inScale = (scale, draw) => (context, x, y) => {
+  context.save();
+  context.translate(x, y);
+  context.scale(scale, scale);
+  draw(context);
+  context.restore();
+};
+
 const EFFECTS = [
   [
     "chmurka",
@@ -355,6 +364,23 @@ const EFFECTS = [
     "kopalnia",
     (c, x, y) => art.drawRainCloud(c, x, y + 0.3, 1, 0),
   ],
+  // Klasa-nagroda Sowa z Pustkowia (Analiza 20).
+  [
+    "wirowanie",
+    "Wirowanie MAX",
+    "Biało-błękitny wir wokół Sówki, a w nim kolorowe zwinięte skarpetki i bąbelki.",
+    "Umiejętność Sowy z Pustkowia — wciąga przeciwników i kręci im w głowach.",
+    "kopalnia",
+    inScale(0.5, (c) => art.drawWhirl(c, 0, 0, 1, 0.2)),
+  ],
+  [
+    "zawrot",
+    "Zawrót głowy",
+    "Trzy żółte gwiazdki krążące nad głową.",
+    "Nad przeciwnikiem zakręconym Wirowaniem MAX.",
+    "kopalnia",
+    inScale(1.8, (c) => art.drawDizzyMark(c, 0.25, 0.05, 0.4)),
+  ],
   // Bronie na wyprawę za Dziupaki (punkt 6.13, 2026-12-20): zamach z bliska.
   [
     "zamach-walek",
@@ -421,6 +447,12 @@ const SHOTS = [
     "Liść-shuriken",
     "Kręcąca się zielona gwiazdka z liścia Monstery.",
     "Rzut Shurikenem z liścia Monstery (broń za Dziupaki Sowy-Ogrodniczki-Ninja) — leci dalej albo wraca do Sówki.",
+  ],
+  [
+    "strzelba",
+    "Czysta skarpetka",
+    "Zwinięta w kłębek różowa skarpetka z białym paskiem.",
+    "Strzał Strzelby na skarpetki (Sowa z Pustkowia) — lecą trzy naraz, każda w innym kolorze.",
   ],
 ];
 

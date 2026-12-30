@@ -31,13 +31,15 @@ export function zbiorHtml(zadanie, { zrobione, cel, gotowe }, { DOWODY }) {
  * Okno z postępem zadań w grze. `zbiory` z `createTropy().zbiory()`, `show({ title, content, className, actions })` —
  * okno gry (np. `sheets.show` Farmy). Napisy: `fabula.kociolek`. `zjazd` — co robi dodatkowy przycisk (np. winda do
  * Neonowa); pokazuje się, gdy event ma na niego napis `fabula.kociolek.zjazd`. Event z własnym oknem (pole `okno` w
- * sceny.js, np. wanna) dostaje też `tropy` i `play(nazwa, opcje)` gry.
+ * sceny.js, np. wanna) dostaje też `tropy` i `play(nazwa, opcje)` gry oraz `skrzynki()` — miejsca skrzynek, które już
+ * spadły (np. ["farma", "miasto"]).
  */
-export async function pokazZbiory(zbiory, { show, zjazd = null, tropy = null, play }) {
+export async function pokazZbiory(zbiory, { show, zjazd = null, tropy = null, play, skrzynki = () => [] }) {
   const sceny = zbiory && scenyEventu(zbiory.event.id);
   if (!sceny?.fabula.kociolek) return null;
   await Promise.all([dolaczStyle(STYLE), dolaczStyle(sceny.style)]);
-  if (sceny.okno && tropy) return sceny.okno({ show, tropy, play, fabula: sceny.fabula, event: zbiory.event });
+  if (sceny.okno && tropy)
+    return sceny.okno({ show, tropy, play, skrzynki, fabula: sceny.fabula, event: zbiory.event });
   const { tytul, wstep, komplet, zamknij, zjazd: napisZjazdu } = sceny.fabula.kociolek;
   const content = document.createElement("div");
   content.className = "se-zbiory";

@@ -27,13 +27,17 @@ export const CRATE_TILES = Object.freeze({
   ]),
 });
 
+/** Gdzie skrzynka naprawdę leży: `farma`, `miasto` albo `las` (przy zamkniętym Lesie — `farma`). */
+export const cratePlace = ({ miejsce }, { forest = true } = {}) => (miejsce === "las" && !forest ? "farma" : miejsce);
+
 /** Skrzynki na scenie: [{ id, x, y }]; `forest` — czy Las jest już otwarty. */
 export function cratesOn(scene, crates, { forest = true } = {}) {
   const found = [];
-  for (const { id, miejsce, kafelek } of crates) {
-    const lost = miejsce === "las" && !forest;
-    if (scene.kind !== (lost ? "farma" : miejsce)) continue;
-    const tile = CRATE_TILES[lost ? "zastepcze" : miejsce]?.[kafelek];
+  for (const crate of crates) {
+    const { id, miejsce, kafelek } = crate;
+    const place = cratePlace(crate, { forest });
+    if (scene.kind !== place) continue;
+    const tile = CRATE_TILES[place === miejsce ? place : "zastepcze"]?.[kafelek];
     if (tile) found.push({ id, x: tile[0], y: tile[1] });
   }
   return found;

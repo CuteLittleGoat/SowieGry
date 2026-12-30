@@ -278,6 +278,7 @@ const CLASS_SVG = [
   ["astronautka", "Sowa-Astronautka", "Biało-czerwona rakieta z okienkiem i płomieniem."],
   ["piratka", "Sowa-Piratka", "Czarna piracka flaga z czaszką na maszcie."],
   ["ogrodniczka", "Sowa-Ogrodniczka-Ninja", "Ciemna maska ninja z jasnym pasem na oczy i zieloną opaską."],
+  ["postapo", "Sowa z Pustkowia", "Strzelba z drewnianą kolbą i lejkowatą lufą, z której wystaje skarpetka."],
 ];
 const PLACE_SVG = [
   ["kopalnia", "Kopalnia", "Kilof z szarym obuchem."],
@@ -292,6 +293,7 @@ const ABILITY_SVG = [
   ["nosek", "Nosek", "Lupa."],
   ["orbita", "Orbita", "Lawendowa planeta ze złotym pierścieniem."],
   ["deszczyk", "Deszczyk", "Chmurka z trzema kroplami."],
+  ["wirowanie", "Wirowanie MAX", "Mała pralka z niebieskim wirem w okienku."],
 ];
 
 const MINE_SVG = [

@@ -37,6 +37,8 @@ const CLASS_TEXT = {
   astronautka: "Sówka w skafandrze z hełmem-bańką i plecakiem odrzutowym, z pistoletem na gwiezdny pył.",
   piratka: "Sówka w pirackim kapeluszu z piórem i czerwonej chuście w kropki, z lunetą i armatką z konfetti.",
   ogrodniczka: "Sówka z opaską z listkiem i pasem ninja, z konewką-wyrzutnią.",
+  postapo:
+    "Sówka w skórzanej kurtce z jednym rękawem i z czerwoną chustą, z goglami na czole, potarganym czubkiem i plastrem. W skrzydle ma strzelbę na skarpetki.",
 };
 
 const LOOK_ON_OWL = {
@@ -86,6 +88,7 @@ const WEAPON_TEXT = {
   "bron:gwiezdny-pyl": "Biało-granatowy kosmiczny pistolet z różową gwiazdką.",
   "bron:armatka-konfetti": "Granatowa lufa armatki, z której wylatuje kolorowe konfetti.",
   "bron:konewka-wyrzutnia": "Zielona konewka z długim dzióbkiem zakończonym kropelką.",
+  "bron:strzelba": "Drewniana strzelba z serduszkiem i szeroką lufą jak lejek, z której wystaje różowa skarpetka.",
   "bron:packa": "Żółta packa na muchy na czerwonej rączce.",
   "bron:kapec": "Różowy puchaty kapeć do rzucania.",
   "bron:miecz-swietlika": "Miecz z jasnym ostrzem w żółtej poświacie — świeci jak świetlik.",
@@ -166,6 +169,8 @@ function weaponText(gear) {
 function gearWhen(gear) {
   const who = `Klasa: ${classNames(gear)}.`;
   const where = "Ikona w Skrzyni górniczej i w Kuźni; ten sam rysunek Sówka nosi na wyprawie.";
+  if (gear.classes.length === 1 && CLASSES[gear.classes[0]].nagroda)
+    return `Od razu z klasą-nagrodą z Sowiego Eventu. ${who} ${where}`;
   if (gear.start) return `Od początku gry (rzecz startowa klasy). ${who} ${where}`;
   if (gear.premium === "hits") return `Z Sowiego Butiku (Wypluffki) — na ${gear.hits} uderzeń. ${who} ${where}`;
   if (gear.premium === "runs") return `Z Sowiego Butiku (Wypluffki) — na ${gear.runs} wypraw. ${who} ${where}`;
@@ -195,7 +200,7 @@ export const SECTION = {
   groups: [
     {
       title: "Sówka w stroju klasy",
-      note: "Klasy oznaczone gwiazdką kupuje się w Sowim Butiku.",
+      note: "Klasy oznaczone gwiazdką kupuje się w Sowim Butiku. Sowa z Pustkowia to nagroda za event „Ostatnia czysta skarpetka”.",
       items: Object.entries(CLASSES).map(([cls, info]) =>
         item(
           `farma:wyprawa:stroj:${cls}`,

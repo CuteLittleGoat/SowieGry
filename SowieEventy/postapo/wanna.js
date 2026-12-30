@@ -71,11 +71,11 @@ const plamaSvg = ({ x, y, r }, index) =>
 
 /** Scena prania: ubranie `ubranie` w wannie; `brudne` — z warstwą błota i plamami. */
 export function scenaPrania(ubranie, { brudne = true, id = "se-bloto" } = {}) {
-  return `<svg viewBox="0 0 240 200" role="img" aria-label="${brudne ? "Brudne ubranie w wannie" : "Czyste ubranie w wannie"}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" role="img" aria-label="${brudne ? "Brudne ubranie w wannie" : "Czyste ubranie w wannie"}">
     <ellipse cx="120" cy="78" rx="112" ry="74" fill="#fff6e3" opacity=".7"/>
     <g transform="translate(${POLE.x} ${POLE.y}) scale(${POLE.skala})">${ubranie.rysunek}${
       brudne
-        ? `<clipPath id="${id}"><path d="${ubranie.ksztalt}"/></clipPath><path data-warstwa d="${ubranie.ksztalt}" fill="#c4a27c" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/><g clip-path="url(#${id})">${PLAMY.map(plamaSvg).join("")}</g><path d="${ubranie.ksztalt}" fill="none" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/>`
+        ? `<clipPath id="${id}"><path d="${ubranie.ksztalt}"/></clipPath><path data-warstwa="" d="${ubranie.ksztalt}" fill="#c4a27c" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/><g clip-path="url(#${id})">${PLAMY.map(plamaSvg).join("")}</g><path d="${ubranie.ksztalt}" fill="none" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/>`
         : `<g fill="#ffffff" stroke="${K}" stroke-width="1.4"><path d="M8 12 l2.6 7 7 2.6 -7 2.6 -2.6 7 -2.6 -7 -7 -2.6 7 -2.6 Z"/><path d="M112 34 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2 Z"/></g>`
     }</g>${WANNA}</svg>`;
 }
@@ -90,9 +90,9 @@ const sznurekHtml = (uprane) =>
 
 /**
  * Okno wanny (`okno` w sceny.js): `show` — okno Farmy, `tropy` — `createTropy()` gry, `play(nazwa, opcje)` — dźwięki gry,
- * `fabula` — teksty eventu.
+ * `skrzynki()` — miejsca skrzynek, które już spadły (`farma`, `miasto`, `las`), `fabula` — teksty eventu.
  */
-export function oknoWanny({ show, tropy, play = () => {}, fabula, event }) {
+export function oknoWanny({ show, tropy, play = () => {}, skrzynki = () => [], fabula, event }) {
   const slowa = fabula.wanna;
   const content = document.createElement("div");
   content.className = "se-zbiory se-wanna";
@@ -116,7 +116,7 @@ export function oknoWanny({ show, tropy, play = () => {}, fabula, event }) {
   // Bez mydła: gdzie leżą skrzynki, które już spadły.
   function brak(stan) {
     content.dataset.wanna = "brak";
-    const leza = [...new Set(tropy.skrzynki().map(({ miejsce }) => slowa.miejsca[miejsce]))];
+    const leza = [...new Set(skrzynki().map((miejsce) => slowa.miejsca[miejsce]))];
     const [spadly, noc] = slowa.zostaly;
     content.innerHTML = `${goraHtml(stan)}<p class="se-wanna-zdanie" role="status">${slowa.brak} ${leza.length ? `${spadly} ${leza.join(", ")}.` : noc}</p><p class="se-wanna-rada">${slowa.brakPralnia}</p>`;
   }

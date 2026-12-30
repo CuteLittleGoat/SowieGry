@@ -32,7 +32,7 @@ export const CYBERPUNK = Object.freeze({
   id: "cyberpunk",
   nazwa: "Bunt Tostera 3000",
   gosc: "Sowa Cyberpunk",
-  gotowy: false,
+  gotowy: true,
   // Strój zostaje na zawsze, także po wyłączeniu i powtórzeniu eventu.
   nagrody: Object.freeze(["skorka:cyberpunk"]),
   piorkaZaPowtorke: 15,

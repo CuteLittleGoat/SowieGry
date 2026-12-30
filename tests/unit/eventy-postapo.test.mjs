@@ -30,7 +30,7 @@ import {
   startRun,
 } from "../../SowiaFarma/sim/mine.js";
 import { defaultState, loadState } from "../../SowiaFarma/state.js";
-import { CRATE_TILES, crateAt, cratesOn } from "../../SowiaFarma/world/event-crates.js";
+import { CRATE_TILES, crateAt, cratePlace, cratesOn } from "../../SowiaFarma/world/event-crates.js";
 import { spotAt, walkable } from "../../SowiaFarma/world/tilemap.js";
 
 const require = createRequire(import.meta.url);
@@ -134,6 +134,8 @@ test("skrzynka z Lasu leży na farmie, dopóki Las jest zamknięty", () => {
   assert.equal(crateAt(FOREST_SCENE, lista, x, y, { forest: true }).id, "kalosz");
   assert.equal(crateAt(FOREST_SCENE, lista, x + 1, y, { forest: true }), null);
   assert.deepEqual(cratesOn({ kind: "dom" }, lista), []);
+  // Podpowiedź w oknie wanny mówi to samo.
+  assert.deepEqual([cratePlace(lista[0], { forest: false }), cratePlace(lista[0])], ["farma", "las"]);
 });
 
 test("skrzynki spadają po nocach, a podniesiona daje kostkę mydła", async () => {

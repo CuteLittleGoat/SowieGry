@@ -38,7 +38,7 @@ export const POSTAPO = Object.freeze({
   id: "postapo",
   nazwa: "Ostatnia czysta skarpetka",
   gosc: "Sowa Postapo",
-  gotowy: false,
+  gotowy: true,
   // Strój i postać na wyprawy Farmy (SowiaFarma/data/mine.js, `CLASSES.postapo`) zostają na zawsze.
   nagrody: Object.freeze(["skorka:postapo", "klasa:postapo"]),
   piorkaZaPowtorke: 15,

@@ -2,7 +2,9 @@
 // sceny rozmów, podejrzani, dowody i pieczątka. „Eliksir Dobrego Hu-hu”: fiolka, kociołek, Sowa Alchemik w oknie, sceny,
 // pięć esencji i pieczątka. „Listy z Wysokiej Dziupli”: koperta, skrzynka, Sowa Czarodziej w oknie, sceny, adresaci na
 // znaczkach, dziewiąty list i obrazki zaklęć. „Bunt Tostera 3000”: znaczek z grzanką, winda, Sowa Cyberpunk w oknie,
-// sceny, obrazki zadań, prezes i przyciski hasła (walka w Neonowie jest w dziale wypraw Sowiej Farmy). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
+// sceny, obrazki zadań, prezes i przyciski hasła (walka w Neonowie jest w dziale wypraw Sowiej Farmy). „Ostatnia czysta
+// skarpetka”: skrzynka, wanna, Sowa Postapo w oknie, sceny, zapasy, pranie i skarpetki (klasa Sowa z Pustkowia jest
+// w działach wypraw Sowiej Farmy). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
 // Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
 import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
 import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
@@ -14,6 +16,10 @@ import * as czarodziej from "../../SowieEventy/czarodziej/grafiki.js";
 import { LUPA_SVG, NOIR } from "../../SowieEventy/noir/event.js";
 import { FABULA } from "../../SowieEventy/noir/fabula.js";
 import { DOWODY, PODEJRZANI, oknoGoscia, pieczatka, portret, scena } from "../../SowieEventy/noir/grafiki.js";
+import { POSTAPO, SKRZYNKA_SVG, WANNA_SVG } from "../../SowieEventy/postapo/event.js";
+import * as postapo from "../../SowieEventy/postapo/grafiki.js";
+import { UBRANIA, skarpetka } from "../../SowieEventy/postapo/ubrania.js";
+import { scenaPrania } from "../../SowieEventy/postapo/wanna.js";
 import { drawSvg, fill, item } from "../kit.js";
 
 const DZIUPLA = ["Sowia Dziupla"];
@@ -50,6 +56,82 @@ const rysunek =
     await drawSvg(context, tekst.includes("<text") ? await zCzcionka(tekst) : tekst, w, h, { pad });
   };
 
+const PUSTKOWIE = "#c98050";
+const SCENY_POSTAPO = [
+  [
+    "pustkowie",
+    "Pustkowie: po wszystkim",
+    "Pomarańczowe pustkowie. Groźna Sowa Postapo w kurtce bez rękawa, kaktus ze skarpetką i drogowskaz „Pranie”.",
+    "Pierwsza rozmowa z Sową Postapo.",
+  ],
+  [
+    "pralka",
+    "Pustkowie: ostatnia pralka",
+    "Zdziwiona Sowa Postapo obok wielkiej białej pralki ustawionej na „MAX”. W bębnie kręcą się skarpetki.",
+    "Rozmowa o zleceniu, gdy Sowa Postapo opowiada, co się stało, i początek powtórki eventu.",
+  ],
+  [
+    "wichura",
+    "Pustkowie: wichura",
+    "Wiatr niesie przez pustkowie trzy skrzynki z zapasami i kolorowe skarpetki.",
+    "Rozmowa o zleceniu, gdy Sowa Postapo mówi, skąd wezmą się skrzynki.",
+  ],
+  [
+    "wanna",
+    "Pustkowie: wanna na kółkach",
+    "Uśmiechnięta Sowa Postapo pokazuje wannę na kółkach pełną piany.",
+    "Koniec rozmowy o zleceniu.",
+  ],
+  [
+    "skarpetki",
+    "Pustkowie: kosz skarpetek",
+    "Zdziwiona Sowa Postapo patrzy na wielki kosz pełen kolorowych skarpetek. Niebo jest już błękitne.",
+    "Ekran przed parowaniem skarpetek.",
+  ],
+  [
+    "rekaw",
+    "Pustkowie: to nie skarpetka",
+    "Zdziwiona Sowa Postapo i oderwany skórzany rękaw z guzikiem w białym świetle.",
+    "Ostatnia rozmowa, zaraz po sparowaniu skarpetek.",
+  ],
+  [
+    "noga",
+    "Pustkowie: rękaw na nodze",
+    "Groźna Sowa Postapo wyciąga do przodu nogę w skórzanym rękawie.",
+    "Ostatnia rozmowa.",
+  ],
+  [
+    "prezent",
+    "Pustkowie: prezent",
+    "Na czerwonym kocu leży skórzana kurtka bez rękawa, a nad nią strzelba na skarpetki.",
+    "Koniec ostatniej rozmowy (prezentem są strój i nowa postać na wyprawy).",
+  ],
+];
+const ZAPAS = {
+  groszek: "Szara puszka z zieloną etykietą w groszki.",
+  papier: "Rolka białego papieru.",
+  kalosz: "Jeden czerwony kalosz z białym paskiem.",
+  ogorki: "Słoik ogórków z czerwoną nakrętką.",
+  radio: "Zielone radio z korbką i antenką.",
+  mapa: "Rozłożona stara mapa z kreskowaną drogą i czerwonym krzyżykiem.",
+};
+const UBRANIE = {
+  koszula: ["Biała koszula", "Biała koszula z krótkim rękawem, z długopisami w kieszonce."],
+  szalik: ["Bardzo długi szalik", "Żółto-pomarańczowy szalik w paski, z frędzlami. Powiewa."],
+  kalesony: ["Kalesony w serduszka", "Jasne kalesony w czerwone serduszka."],
+  kombinezon: ["Kombinezon ochronny", "Żółty kombinezon z kapturem z szybką, paskiem i znaczkiem na piersi."],
+  peleryna: ["Peleryna bohatera", "Czerwona peleryna z marchewką w złotym kółku."],
+  rekaw: ["Rękaw", "Oderwany skórzany rękaw z guzikiem."],
+};
+const SKARPETKA = [
+  ["paski", "Skarpetka w paski", "Biała skarpetka w błękitne paski."],
+  ["kropki", "Skarpetka w kropki", "Różowa skarpetka w białe kropki."],
+  ["gwiazdki", "Skarpetka w gwiazdki", "Granatowa skarpetka w żółte gwiazdki."],
+  ["kratka", "Skarpetka w kratkę", "Zielona skarpetka w jasną kratkę."],
+  ["serduszka", "Skarpetka w serduszka", "Kremowa skarpetka w czerwone serduszka."],
+  ["rekaw", "Skarpetka bez pary", "Długa, ciemna, skórzana skarpetka z guzikiem — to naprawdę rękaw kurtki."],
+];
+const naSiatce = (tresc, w, h) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${tresc}</svg>`;
 const NOC_NEONOWA = "#5a4a9c";
 const SCENY_CYBERPUNKA = [
   [
@@ -281,7 +363,7 @@ export const SECTION = {
   id: "eventy",
   title: "Sowie Eventy",
   range: [18000, 18499],
-  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej) i „Bunt Tostera 3000” (Sowa Cyberpunk). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251. Gra z nagrody ma własny dział „Sowie Fiolki”.",
+  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej), „Bunt Tostera 3000” (Sowa Cyberpunk) i „Ostatnia czysta skarpetka” (Sowa Postapo). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251, Sowa Postapo — numer 2252. Gra z nagrody ma własny dział „Sowie Fiolki”.",
   groups: [
     {
       title: "Kto liże cukierki? — w grach i w oknie Dziupli",
@@ -676,6 +758,136 @@ export const SECTION = {
           ),
         ),
       ],
+    },
+    {
+      title: "Ostatnia czysta skarpetka — w grze i w Dziupli",
+      note: "Nową postać na wyprawy, Sowę z Pustkowia, pokazują działy „Sowia Farma — stroje i rzeczy wypraw” i „Sowia Farma — wyprawy”.",
+      items: [
+        item(
+          "event:postapo:skrzynka",
+          "Skrzynka z zapasami",
+          "Drewniana skrzynka z czerwonym serduszkiem. Wystają z niej zielony tobołek i różowe mydło z bańką.",
+          "Leży na farmie, w Sowiogrodzie i w Lesie — Sówka podnosi ją dotknięciem. Też na karcie eventu w Dziupli.",
+          ["Sowia Dziupla", "Sowia Farma"],
+          rysunek(SKRZYNKA_SVG, "#cdeab0", 28),
+        ),
+        item(
+          "event:postapo:wanna",
+          "Wanna na kółkach",
+          "Biała wanna pełna piany, na dwóch kółkach, z rurą wydechową jak w ciężarówce.",
+          "Stoi na ulicy w Sowiogrodzie, dopóki trwa event. Gracz pierze w niej ubrania.",
+          ["Sowia Farma"],
+          rysunek(WANNA_SVG, "#cfe6dd", 20),
+        ),
+        item(
+          "event:postapo:okno",
+          "Sowa Postapo w oknie",
+          "Okrągłe okno w ramie z blachy i desek: pomarańczowe pustkowie i Sowa Postapo na parapecie.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony.",
+          DZIUPLA,
+          rysunek(postapo.oknoGoscia, "#f6e3c5"),
+        ),
+        item(
+          "event:postapo:portret",
+          "Sowa Postapo uśmiechnięta",
+          "Brązowa sowa z potarganym czubkiem i plastrem, w skórzanej kurtce bez jednego rękawa i z czerwoną chustą. Ma zamknięte oczy.",
+          "Na liście zadań po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => postapo.portret("zadowolona"), "#fff6e3"),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:postapo:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Wszystko czyste”" : "Pieczątka „Wszystko czyste ×2”",
+            ile === 1
+              ? "Lekko przekrzywiony kawałek kartonu z czerwonym szwem."
+              : "Ten sam karton z liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze listy zadań, gdy gracz skończył event."
+              : "Gdy właściciel powtórzył event i gracz skończył go jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => postapo.pieczatka(ile), PUSTKOWIE),
+            { size: [240, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Ostatnia czysta skarpetka — zapasy i pranie",
+      items: [
+        ...POSTAPO.wskazowki
+          .filter(({ pranie }) => !pranie)
+          .map(({ id, tytul }) =>
+            item(
+              `event:postapo:zapas:${id}`,
+              tytul,
+              `${ZAPAS[id]} Stoi na drewnianej półce.`,
+              "Na liście zadań w Dziupli, gdy gracz znajdzie skrzynkę z tą rzeczą.",
+              DZIUPLA,
+              rysunek(postapo.DOWODY[id], "#f6e3c5", 20),
+              { size: [140, 140] },
+            ),
+          ),
+        item(
+          "event:postapo:zapas:pranie",
+          "Wielkie pranie",
+          "Dwa sznurki na błękitnym tle, a na nich sześć małych ubrań.",
+          "Na liście zadań w Dziupli. Ubrań na sznurku przybywa z każdym praniem.",
+          DZIUPLA,
+          rysunek(() => postapo.DOWODY.pranie(1), "#f6e3c5", 20),
+          { size: [140, 140] },
+        ),
+        item(
+          "event:postapo:brudne",
+          "Brudne ubranie w wannie",
+          "Ubranie całe w błocie i plamach, wystaje z wanny z pianą. Nie widać, co to jest.",
+          "W oknie wanny na Farmie, zanim gracz zetrze plamy palcem.",
+          ["Sowia Farma"],
+          rysunek(() => scenaPrania(UBRANIA[0], { id: "atlas-bloto" }), "#fff6e3", 8),
+          { size: [240, 210] },
+        ),
+        ...UBRANIA.map((ubranie) =>
+          item(
+            `event:postapo:ubranie:${ubranie.id}`,
+            UBRANIE[ubranie.id][0],
+            UBRANIE[ubranie.id][1],
+            "W oknie wanny na Farmie po wypraniu, a potem na sznurku.",
+            ["Sowia Farma"],
+            rysunek(() => naSiatce(ubranie.rysunek, 120, 110), "#c8ecff", 16),
+            { size: [150, 140] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Ostatnia czysta skarpetka — sceny rozmów",
+      items: SCENY_POSTAPO.map(([id, nazwa, co, kiedy]) =>
+        item(
+          `event:postapo:scena:${id}`,
+          nazwa,
+          co,
+          kiedy,
+          DZIUPLA,
+          rysunek(() => postapo.scena(id), PUSTKOWIE, 8),
+          { size: [336, 184] },
+        ),
+      ),
+    },
+    {
+      title: "Ostatnia czysta skarpetka — finał ze skarpetkami",
+      items: SKARPETKA.map(([id, nazwa, co]) =>
+        item(
+          `event:postapo:skarpetka:${id}`,
+          nazwa,
+          co,
+          id === "rekaw"
+            ? "W finale: zostaje w koszu, gdy wszystkie pary są już gotowe."
+            : "W finale: po dwie takie same leżą w koszu, a gracz łączy je w pary.",
+          DZIUPLA,
+          rysunek(() => naSiatce(skarpetka(id), 64, 64), "#fff6e3", 20),
+          { size: [140, 140] },
+        ),
+      ),
     },
   ],
 };
