@@ -21,7 +21,7 @@ export const KAMERDYNER = Object.freeze({
   slini: `${FRAK}${rece}${glowaKozy(`${oczyKozy(0, 6.4)}${BRWI}`, JEZOR)}${kropla(58, 84)}${kropla(69, 92, 1.2)}`,
   radosna: `${FRAK}${glowaKozy(SZCZESLIWE_OCZY, USMIECH)}${reka("M42 84 Q28 78 26 64")}${rekawiczka(26, 62)}${reka("M86 84 Q100 78 102 64")}${rekawiczka(102, 62)}`,
   znaczek: `${FRAK}${reka("M42 86 Q31 94 34 106")}${rekawiczka(34, 108)}${glowaKozy(SZCZESLIWE_OCZY, JEZOR)}<g transform="translate(76 82) scale(0.9) rotate(12)">${ZNACZEK}</g>${reka("M88 88 Q98 98 86 92")}${rekawiczka(85, 92)}`,
-  walizka: `${FRAK}${reka("M42 86 Q30 92 28 100")}<g transform="translate(24 121) scale(0.86)">${WALIZKA}</g>${rekawiczka(24, 103)}${reka("M86 84 Q100 78 102 64")}${rekawiczka(102, 62)}${glowaKozy(oczyKozy(0), USMIECH)}`,
+  walizka: `${FRAK}${reka("M42 84 Q32 86 27 90")}<g transform="translate(24 109) scale(0.86)">${WALIZKA}</g>${rekawiczka(24, 91)}${reka("M86 84 Q100 78 102 64")}${rekawiczka(102, 62)}${glowaKozy(oczyKozy(0), USMIECH)}`,
 });
 /** Koza Kamerdyner jako samodzielny obrazek (Farma: przy namiocie i w domu). */
 export const kamerdyner = (mina = "stoi") =>
