@@ -80,6 +80,17 @@
   const OUTBOX_FRESH_MS = 10 * 60_000;
   // Najdłużej tyle start strony czeka na serwer, gdy poprzednia strona wyszła przed potwierdzeniem rozgrywki.
   const CONFIRM_WAIT_MS = 3000;
+  // Serwer nie odpowiada na pytanie o niepotwierdzoną rozgrywkę — następna próba po tylu milisekundach.
+  const CONFIRM_RETRY_MS = 5000;
+  // Szkice (2026-12-30): niewysłane zmiany otwartej strony, zapisywane w localStorage od razu po zmianie, najwyżej raz
+  // na DRAFT_GAP_MS (liczniki — w wolnej chwili). Przeglądarka może zamknąć kartę bez uprzedzenia — wtedy szkic
+  // przejmuje następna strona.
+  // PAGE_LOCK — początek nazwy blokady (Web Locks), którą strona trzyma, dopóki żyje; DRAFT_WAIT_MS — limit czekania
+  // na odpowiedź przeglądarki o blokadach.
+  const DRAFT_KEY = "sowiegry:szkice";
+  const DRAFT_GAP_MS = 1000;
+  const DRAFT_WAIT_MS = 1000;
+  const PAGE_LOCK = "sowiegry:strona:";
   const WRITE_FIELD = "zapisy";
   // Błędy, po których ten sam zapis nigdy nie przejdzie (np. reguły Firestore) — takiej paczki nie ponawiamy.
   const REFUSED = Object.freeze([
@@ -1103,6 +1114,8 @@
       logError = (...args) => console.error(...args),
       gameKinds = {},
       eventPreview = null,
+      locks = null,
+      whenIdle = (fn) => fn(),
     } = options;
 
     const statusListeners = new Set();
@@ -1160,6 +1173,19 @@
     let delivery = null;
     // Serwer nie odpowiedział w CONFIRM_WAIT_MS — ta strona już więcej nie czeka (readDoc).
     let serverSlow = false;
+    // Dokumenty niepotwierdzonej rozgrywki pokazane z pamięci telefonu, bo serwer się spóźnia. Dopóki ich nie sprawdzi
+    // (`confirmGate`), strona nie wysyła swoich zmian — inaczej nadpisałaby nowszą listę top 10 starszą.
+    const guessed = new Set();
+    let confirmGate = null;
+    let openConfirmGate = () => {};
+    // Szkice: `pageLocked` — strona trzyma swoją blokadę (bez niej szkice nie działają), `drafted` — szkic tej strony
+    // jest w localStorage, `draftTimer` — szkic zaplanowany na później, `draftSoon` — zaraz po bieżącym kodzie gry,
+    // `draftAt` — czas ostatniego.
+    let pageLocked = false;
+    let drafted = false;
+    let draftTimer = null;
+    let draftSoon = false;
+    let draftAt = 0;
 
     const unlocked = new Promise((resolve) => {
       unlockResolve = resolve;
@@ -1259,8 +1285,10 @@
       return GAME_COUNTERS.includes(path);
     }
 
-    // Planuje zapis za delayMs; krótszy termin wygrywa z dłuższym (jeden zegar na całą kolejkę).
-    function schedule(delayMs) {
+    // Planuje zapis za delayMs; krótszy termin wygrywa z dłuższym (jeden zegar na całą kolejkę). `soon: false` — częsta
+    // zmiana (licznik), której szkic poczeka na wolną chwilę.
+    function schedule(delayMs, { soon = true } = {}) {
+      noteChange(soon);
       const target = now() + Math.max(0, delayMs);
       if (target >= dueAt && timer !== null) return;
       if (timer !== null) timers.clearTimeout(timer);
@@ -1346,6 +1374,7 @@
       }
       if (cached) {
         if (backend.kind === "firestore") cacheReads.add(path);
+        if (serverSlow && device.bezPotwierdzenia?.[path] && isOnline()) guessed.add(path);
         return { data: cached, known: true, fromCache: backend.kind === "firestore" };
       }
       try {
@@ -1372,6 +1401,7 @@
         backend = new MemoryBackend({ now });
       }
       waiting = storedEntries();
+      if (locks && outboxWorks()) await openDrafts();
       watchRestore();
 
       const ops = [];
@@ -1420,6 +1450,7 @@
       if (ops.length) commitNow(ops);
 
       isReadyFlag = true;
+      confirmRuns();
       // Zmiany z poprzedniej strony ruszają przed kolejką startową (zapisy tej strony poczekają na nie w flush).
       const delivered = startDelivery();
       refreshStatus();
@@ -1546,6 +1577,7 @@
       const data = result.known ? withWaiting(PATHS.game(gameId), result.data, entries) : result.data;
       games.set(gameId, clone(data) || {});
       gameBases.set(gameId, clone(data) || {});
+      if (guessed.size) confirmRuns();
       return games.get(gameId);
     }
 
@@ -1601,6 +1633,75 @@
       profile = normalizeProfile(next, platform);
       profileBase = nextBase;
       for (const listener of profileListeners) listener(profile);
+    }
+
+    // Przyjmuje świeży dokument gry; niezapisane zmiany strony zostają na nim dołożone (`rebaseWrite` — listy top 10 się
+    // łączą). Obiekt dokumentu jest ten sam, bo gra może go trzymać. Bez zmian w bazie nic się nie dzieje.
+    function adoptGame(gameId, fresh) {
+      const doc = ensureGameDoc(gameId);
+      const base = gameBases.get(gameId);
+      const comparable = (source) => canonical({ ...source, createdAt: null, updatedAt: null });
+      if (!diff(comparable(fresh), comparable(base)) && !diff(comparable(base), comparable(fresh))) return;
+      const changes = diff(base, doc, isGameCounter) || {};
+      const next = applyPatch(clone(fresh), rebaseWrite({ data: changes }, valuesBefore(base, changes), fresh), now());
+      for (const [path, amount] of gameIncrements.get(gameId) || []) {
+        const parts = path.split(".");
+        setPath(next, parts, (Number(getPath(fresh, parts)) || 0) + amount);
+      }
+      Object.keys(doc).forEach((key) => delete doc[key]);
+      Object.assign(doc, next);
+      gameBases.set(gameId, clone(fresh));
+    }
+
+    // Niepotwierdzone rozgrywki: strona sprawdza w tle ich dokumenty na serwerze (najpierw SDK musi rozliczyć swoją
+    // kolejkę), a odczyt poprawia też pamięć telefonu — gra otwarta potem zaczyna od dobrych danych. Gdy ta strona sama
+    // pokazała już takie dokumenty z pamięci (`guessed` — serwer się spóźnia), jej zapisy czekają na odpowiedź
+    // (`confirmGate`: flush, startDelivery). Zmiany są wtedy bezpieczne w szkicu, dlatego bez szkiców (stara
+    // przeglądarka) strona nie sprawdza i nie czeka.
+    function confirmRuns() {
+      if (confirmGate || !pageLocked || !isReadyFlag) return;
+      if (guessed.size) {
+        confirmGate = new Promise((resolve) => {
+          openConfirmGate = () => {
+            confirmGate = null;
+            resolve();
+          };
+        });
+      }
+      askServer(confirmGate);
+    }
+
+    // Pyta do skutku, gdy czekają na to zapisy strony (`gate`); inaczej raz — resztę sprawdzi następna strona.
+    async function askServer(gate) {
+      do {
+        const asked = Object.entries(device.bezPotwierdzenia || {});
+        if (!asked.length) break;
+        try {
+          await backend.settled();
+          const docs = await Promise.all(asked.map(([path]) => backend.getDoc(path, "server")));
+          if (writesBlocked || restoredHere || confirmGate !== gate) break;
+          asked.forEach(([path, id], index) => {
+            // Nowsza rozgrywka wysłana w czasie pytania czeka na własne potwierdzenie.
+            if (device.bezPotwierdzenia?.[path] !== id) return;
+            clearUnconfirmed({ path });
+            if (guessed.delete(path) && docs[index]) adoptConfirmed(path, docs[index]);
+          });
+        } catch (_error) {
+          if (gate) await new Promise((resolve) => timers.setTimeout(resolve, CONFIRM_RETRY_MS));
+        }
+      } while (gate && confirmGate === gate && guessed.size && !writesBlocked && !restoredHere);
+      if (gate && confirmGate === gate) openConfirmGate();
+    }
+
+    // Dokument sprawdzony na serwerze: strona przyjmuje go razem ze swoimi niewysłanymi zmianami.
+    function adoptConfirmed(path, fresh) {
+      if (path === PATHS.profile) {
+        dropDelivered(fresh);
+        adoptProfile(withWaiting(path, fresh));
+        return;
+      }
+      const gameId = GAME_PATH.exec(path)?.[1];
+      if (gameId && games.has(gameId)) adoptGame(gameId, withWaiting(path, fresh));
     }
 
     // Dwa urządzenia naraz w grze idle: nowszy `rev` z innego urządzenia → pytanie o wczytanie.
@@ -1696,8 +1797,10 @@
 
     // Buduje paczkę zapisu: różnica profilu z licznikami, różnice dokumentów gier, historia i jej przycinanie. Zwraca
     // wpis poczekalni: numer, czas, znacznik przywrócenia kopii i baza (paczka sprzed przywrócenia albo z innej bazy nie
-    // może tam trafić), operacje i dawne wartości zmienianych pól (`przed`, ścieżka dokumentu → pola).
-    function buildEntry() {
+    // może tam trafić), operacje i dawne wartości zmienianych pól (`przed`, ścieżka dokumentu → pola). `take: false` —
+    // tylko podgląd do szkicu: zmiany dalej czekają, a numer jest ten sam, który dostanie prawdziwa paczka. `niepewna` —
+    // strona nie sprawdziła jeszcze na serwerze danych, od których zaczęła (confirmRuns).
+    function buildEntry({ take = true } = {}) {
       const ops = [];
       const przed = {};
       if (profileKnown) {
@@ -1710,11 +1813,13 @@
           data.updatedAt = serverTime();
           data.lastSeenAt = serverTime();
           ops.push({ type: "set", path: PATHS.profile, data });
-          profileWrites += 1;
+          if (take) profileWrites += 1;
         }
       }
-      profileBase = clone(profile);
-      profileIncrements.clear();
+      if (take) {
+        profileBase = clone(profile);
+        profileIncrements.clear();
+      }
 
       for (const [gameId, doc] of games) {
         if (unknownGames.has(gameId)) continue;
@@ -1722,8 +1827,10 @@
         // Bramka zapisu (Analiza 5, rozdz. 13.1a): dokument gry spoza GAME_IDS (ta sama lista co w regułach
         // Firestore) zostaje w pamięci strony — baza odrzuciłaby całą paczkę, razem ze zmianami profilu.
         if (!GAME_IDS.includes(gameId)) {
-          gameBases.set(gameId, clone(doc));
-          increments?.clear();
+          if (take) {
+            gameBases.set(gameId, clone(doc));
+            increments?.clear();
+          }
           continue;
         }
         const patch = diff(gameBases.get(gameId), doc, isGameCounter);
@@ -1737,13 +1844,18 @@
           data.updatedAt = serverTime();
           ops.push({ type: "set", path: PATHS.game(gameId), data });
         }
-        gameBases.set(gameId, clone(doc));
-        increments?.clear();
+        if (take) {
+          gameBases.set(gameId, clone(doc));
+          increments?.clear();
+        }
       }
       // Historia i jej przycinanie też tylko dla gier z GAME_IDS (bramka zapisu).
-      ops.push(...pendingOps.splice(0).filter((op) => allowedGamePath(op.path || op.collection)));
-      entryCount += 1;
-      return { id: `${pageId}-${entryCount}`, at: now(), ...outboxOrigin(), ops, przed };
+      const extra = take ? pendingOps.splice(0) : pendingOps;
+      ops.push(...extra.filter((op) => allowedGamePath(op.path || op.collection)));
+      const id = `${pageId}-${entryCount + 1}`;
+      if (take) entryCount += 1;
+      const doubt = confirmGate ? { niepewna: true } : {};
+      return { id, at: now(), ...outboxOrigin(), ...doubt, ops, przed };
     }
 
     // Wysyła wszystko od razu (przed startem — po starcie); obietnica kończy się, gdy zapisy dotrą do bazy.
@@ -1753,11 +1865,115 @@
       dueAt = Infinity;
       if (writesBlocked || restoredHere) return Promise.resolve();
       if (!isReadyFlag || !backend) return ready.then(() => flush());
-      if (restoreGate) return restoreGate.then(() => flush());
-      // Najpierw zmiany z poprzedniej strony, potem tej — inaczej starsza zmiana nadpisałaby nowszą.
-      if (delivery) return delivery.then(() => flush());
+      // Brama kopii, sprawdzanie niepotwierdzonej rozgrywki i zmiany z poprzedniej strony idą przed zapisem tej strony —
+      // inaczej starsza zmiana nadpisałaby nowszą. Zmiany czekają wtedy w szkicu — od razu, bez DRAFT_GAP_MS, bo „zapisz
+      // teraz” to np. skończona rozgrywka.
+      const gate = restoreGate || confirmGate || delivery;
+      if (gate) {
+        storeDraft();
+        return gate.then(() => flush());
+      }
       const entry = buildEntry();
-      return commitNow(entry.ops, entry);
+      const done = commitNow(entry.ops, entry);
+      // Do chwili, gdy paczka jest bezpieczna w pamięci SDK, cała czeka też w poczekalni; szkic już niepotrzebny.
+      if (pageLocked && (!entry.ops.length || storeEntries())) clearDraft();
+      return done;
+    }
+
+    // --- szkice niewysłanych zmian --------------------------------------------------
+    // Zmiana czeka na zapis nawet 30 s, a przeglądarka może w tym czasie zamknąć kartę bez `pagehide` (zajęty telefon,
+    // brak pamięci). Dlatego niewysłane zmiany są od razu w localStorage jako szkic: jeden na stronę, zawsze cały,
+    // z numerem paczki, którą się stanie. Szkice mają własny klucz i nikt ich nie wysyła, dopóki strona żyje — poznajemy
+    // to po blokadzie (Web Locks), którą przeglądarka zwalnia sama, gdy strona znika. Bez Web Locks szkiców nie ma.
+
+    // Wpisy szkiców wszystkich stron (uszkodzone pomijamy).
+    function readDrafts() {
+      return readEntries(DRAFT_KEY);
+    }
+
+    // Własny szkic tej strony (`entry`) albo null — wtedy znika. → false, gdy pamięć telefonu jest niedostępna albo pełna.
+    function writeDraft(entry) {
+      if (!entry && !drafted) return true;
+      const others = readDrafts().filter((draft) => !draft.id.startsWith(`${pageId}-`));
+      try {
+        storage.setItem(DRAFT_KEY, JSON.stringify(entry ? [...others, entry] : others));
+      } catch (error) {
+        console.warn("SowieCloud: nie udało się odłożyć szkicu zmian", error);
+        return false;
+      }
+      drafted = Boolean(entry);
+      return true;
+    }
+
+    // Nic już nie czeka: szkic znika, zaplanowany też.
+    function clearDraft() {
+      if (draftTimer !== null) timers.clearTimeout(draftTimer);
+      draftTimer = null;
+      writeDraft(null);
+    }
+
+    // Coś się zmieniło: szkic zaraz po bieżącym kodzie gry, ale nie wcześniej niż DRAFT_GAP_MS po poprzednim. Liczniki
+    // (`soon: false`, np. liście w trakcie biegu) i odłożone szkice czekają jeszcze na wolną chwilę między klatkami.
+    function noteChange(soon) {
+      if (!pageLocked || draftSoon) return;
+      const wait = Math.max(0, Math.min(DRAFT_GAP_MS, draftAt + DRAFT_GAP_MS - now()));
+      if (soon && !wait) {
+        draftSoon = true;
+        Promise.resolve().then(storeDraft);
+      } else if (draftTimer === null) {
+        draftTimer = timers.setTimeout(() => whenIdle(() => draftTimer !== null && storeDraft()), wait);
+      }
+    }
+
+    function storeDraft() {
+      if (draftTimer !== null) timers.clearTimeout(draftTimer);
+      draftTimer = null;
+      draftSoon = false;
+      if (!pageLocked || !isReadyFlag || writesBlocked || restoredHere) return;
+      const entry = storableEntry(buildEntry({ take: false }));
+      if (entry) draftAt = now();
+      // Pełna pamięć telefonu: zmiany nie mają gdzie czekać na serwer, więc idą od razu do kolejki SDK.
+      if (!writeDraft(entry)) openConfirmGate();
+    }
+
+    // Start: blokada tej strony i szkice stron, których już nie ma — trafiają do poczekalni (przed usunięciem szkicu,
+    // żeby w żadnej chwili nie zniknęły) i dalej idą jak każda czekająca paczka.
+    async function openDrafts() {
+      try {
+        await withLimit(
+          new Promise((resolve, reject) => {
+            locks
+              .request(`${PAGE_LOCK}${pageId}`, () => {
+                pageLocked = true;
+                resolve();
+                return new Promise(() => {});
+              })
+              .catch(reject);
+          }),
+          DRAFT_WAIT_MS,
+        );
+        const { held } = await withLimit(locks.query(), DRAFT_WAIT_MS);
+        const living = held
+          .filter(({ name }) => name.startsWith(PAGE_LOCK))
+          .map(({ name }) => name.slice(PAGE_LOCK.length));
+        const { kopia, baza } = outboxOrigin();
+        const left = readDrafts().filter(
+          (draft) => draft.baza === baza && !living.some((page) => draft.id.startsWith(`${page}-`)),
+        );
+        if (!left.length) return;
+        const before = waiting;
+        const known = new Set(waiting.map((entry) => entry.id));
+        waiting = [...waiting, ...left.filter((draft) => draft.kopia === kopia && !known.has(draft.id))];
+        // Pełna pamięć: szkic zostaje na swoim miejscu dla następnej strony (nigdy w obu miejscach — doszedłby dwa razy).
+        if (!storeEntries()) {
+          waiting = before;
+          return;
+        }
+        const taken = new Set(left.map((draft) => draft.id));
+        storage.setItem(DRAFT_KEY, JSON.stringify(readDrafts().filter((draft) => !taken.has(draft.id))));
+      } catch (error) {
+        console.warn("SowieCloud: szkice zmian niedostępne", error);
+      }
     }
 
     // --- poczekalnia zapisów ------------------------------------------------------
@@ -1775,10 +1991,15 @@
       return { kopia: device.przywrocenie || "", baza: backend.raw?.projectId || "" };
     }
 
-    // Wpisy z localStorage (uszkodzone pomijamy).
+    // Wpisy poczekalni z localStorage.
     function readOutbox() {
+      return readEntries(OUTBOX_KEY);
+    }
+
+    // Lista paczek z localStorage (uszkodzone pomijamy).
+    function readEntries(key) {
       try {
-        const list = JSON.parse(storage.getItem(OUTBOX_KEY) || "[]");
+        const list = JSON.parse(storage.getItem(key) || "[]");
         return Array.isArray(list)
           ? list.filter((entry) => typeof entry?.id === "string" && Array.isArray(entry.ops))
           : [];
@@ -1880,7 +2101,7 @@
     }
 
     // Dosyła czekające paczki po kolei: skreśla te, które już doszły, resztę dopasowuje do obecnych dokumentów
-    // (rebaseWrite) i wysyła. Bez serwera idą tylko świeże (jak zwykły zapis bez sieci), starsze czekają dalej.
+    // (rebaseWrite) i wysyła. Bez serwera idą tylko świeże i pewne (jak zwykły zapis bez sieci), reszta czeka dalej.
     async function deliver() {
       for (;;) {
         if (writesBlocked || restoredHere) return;
@@ -1897,7 +2118,8 @@
         if (!current || writesBlocked || restoredHere) return;
         dropDelivered(current.docs.get(PATHS.profile));
         const ready = batch.filter(
-          (entry) => waiting.includes(entry) && (current.server || now() - entry.at <= OUTBOX_FRESH_MS),
+          (entry) =>
+            waiting.includes(entry) && (current.server || (!entry.niepewna && now() - entry.at <= OUTBOX_FRESH_MS)),
         );
         if (!ready.length) return;
         waiting = waiting.filter((entry) => !ready.includes(entry));
@@ -1925,6 +2147,7 @@
     function startDelivery() {
       if (!delivery && waiting.length && isReadyFlag) {
         delivery = Promise.resolve(restoreGate)
+          .then(() => confirmGate)
           .then(deliver)
           .catch((error) => logError("SowieCloud: nie udało się dosłać zapisów", error))
           .then(() => {
@@ -1942,13 +2165,16 @@
         return;
       }
       if (writesBlocked || restoredHere) return;
-      if (closing || restoreGate || delivery) {
+      if (closing || restoreGate || confirmGate || delivery) {
         const entry = buildEntry();
         if (entry.ops.length) waiting.push(entry);
       } else {
         flush();
       }
-      if (!storeEntries() || !closing) startDelivery();
+      const safe = storeEntries();
+      if (safe) clearDraft();
+      else openConfirmGate();
+      if (!safe || !closing) startDelivery();
     }
 
     // Strona wróciła na ekran albo wróciła sieć: dosyła to, co jeszcze czeka.
@@ -1985,7 +2211,7 @@
       const parts = path.split(".");
       setPath(profile, parts, (Number(getPath(profile, parts)) || 0) + value);
       profileIncrements.set(path, (profileIncrements.get(path) || 0) + value);
-      schedule(delayMs);
+      schedule(delayMs, { soon: false });
     }
 
     // Odbiorca podmiany profilu nowszym z serwera; zwraca funkcję odłączenia.
@@ -2816,6 +3042,10 @@
     OUTBOX_WAIT_MS,
     OUTBOX_FRESH_MS,
     CONFIRM_WAIT_MS,
+    CONFIRM_RETRY_MS,
+    DRAFT_KEY,
+    DRAFT_GAP_MS,
+    PAGE_LOCK,
     WRITE_FIELD,
     valuesBefore,
     rebaseWrite,
@@ -2982,6 +3212,10 @@
     reload: () => location.reload(),
     isOnline: () => navigator.onLine !== false,
     eventPreview: preview,
+    locks: navigator.locks || null,
+    whenIdle: window.requestIdleCallback
+      ? (fn) => window.requestIdleCallback(fn, { timeout: DRAFT_GAP_MS })
+      : undefined,
   });
 
   // Wyzwanie dnia (?daily=1) i ziarno (?seed=) trafiają do historii i rekordów dnia bez zmian w grach.
