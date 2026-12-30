@@ -2035,6 +2035,10 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
 - wyjście przed potwierdzeniem z serwera: mały pośrednik HTTP przed emulatorem połyka jedno potwierdzenie, więc baza ma
   rozgrywkę, a telefon o tym nie wie; Dziupla wysyła ją drugi raz (odmowa), a po następnej rozgrywce jest `runs` 2 i top 10
   `300, 100, 50`;
+- spóźniony serwer (od 2026-12-30): odczyty z serwera stoją dłużej niż `CONFIRM_WAIT_MS` i `restoreGate`; gra startuje
+  z cofniętej pamięci (`50`), następna rozgrywka czeka w szkicu, a po odpowiedzi serwera top 10 to `300, 100, 50`;
+- karta ginie bez uprzedzenia (od 2026-12-30; awaria karty przez CDP `Page.crash`, bez `pagehide`): zmiana sprzed chwili
+  i skończona rozgrywka dochodzą przy następnym otwarciu, każda dokładnie raz;
 - tło i zamknięta karta: zmiana dochodzi przy następnym otwarciu, a postęp z drugiego telefonu się nie cofa.
 
 `interfejs.spec.js` (E2d, `lab/?dzial=interfejs`):
@@ -2534,6 +2538,10 @@ Jedyny moduł SowieGry, który rozmawia z Firestore i używa pamięci przegląda
 | `OUTBOX_KEY`                                                            | `"sowiegry:niewyslane"`                                                                                                | poczekalnia zapisów w `localStorage` (od 2026-12-29): lista paczek, których strona nie zdążyła wysłać (rozdział „Poczekalnia zapisów”)                                                               |
 | `OUTBOX_WAIT_MS` / `OUTBOX_FRESH_MS`                                    | 8000 / 600 000                                                                                                         | najdłuższe czekanie na świeże dokumenty z serwera przed dosłaniem; wiek paczki, do którego wolno ją wysłać bez porównania z serwerem                                                                 |
 | `CONFIRM_WAIT_MS`                                                       | 3000                                                                                                                   | najdłużej tyle start strony czeka na serwer, gdy poprzednia strona wyszła przed potwierdzeniem rozgrywki                                                                                             |
+| `CONFIRM_RETRY_MS`                                                      | 5000                                                                                                                   | przerwa między pytaniami o niepotwierdzoną rozgrywkę, gdy serwer odpowiada błędem (od 2026-12-30)                                                                                                    |
+| `DRAFT_KEY`                                                             | `"sowiegry:szkice"`                                                                                                    | szkice niewysłanych zmian otwartych stron w `localStorage` (od 2026-12-30; „Szkice”)                                                                                                                 |
+| `DRAFT_GAP_MS` / `DRAFT_WAIT_MS`                                        | 1000 / 1000                                                                                                            | najkrótsza przerwa między szkicami; limit czekania na odpowiedź przeglądarki o blokadach stron                                                                                                       |
+| `PAGE_LOCK`                                                             | `"sowiegry:strona:"`                                                                                                   | początek nazwy blokady Web Locks żyjącej strony (dalej jej `pageId`)                                                                                                                                 |
 | `WRITE_FIELD`                                                           | `"zapisy"`                                                                                                             | pole profilu z numerem ostatniej paczki każdego urządzenia                                                                                                                                           |
 | `REFUSED`                                                               | `permission-denied`, `invalid-argument`, `not-found`, `already-exists`, `out-of-range`                                 | kody błędów, po których paczki nie ponawiamy                                                                                                                                                         |
 | `MODE_KEY`                                                              | `"sowiegry:tryb-chmury"`                                                                                               | klucz `sessionStorage` z wybranym trybem (`{ mode, project }`)                                                                                                                                       |
@@ -2600,23 +2608,24 @@ Wspólny interfejs:
 
 ### Silnik: `createCloud(options)`
 
-Opcje: `platform` (stałe z `SowiePlatform`), `storage` (`localStorage`), `connect()` (Promise backendu), `gameId` (gra bieżącej strony albo `null`), `gameKinds` (`id → "arcade" | "idle"`), `now`, `timers` (`setTimeout`/`clearTimeout` — w testach zegar symulowany), `onLock()` (po wylogowaniu; w przeglądarce przeładowanie strony), `reload()` (wczytanie nowszego stanu z innego urządzenia), `isOnline()`, `logError`.
+Opcje: `platform` (stałe z `SowiePlatform`), `storage` (`localStorage`), `connect()` (Promise backendu), `gameId` (gra bieżącej strony albo `null`), `gameKinds` (`id → "arcade" | "idle"`), `now`, `timers` (`setTimeout`/`clearTimeout` — w testach zegar symulowany), `onLock()` (po wylogowaniu; w przeglądarce przeładowanie strony), `reload()` (wczytanie nowszego stanu z innego urządzenia), `isOnline()`, `logError`, od 2026-12-30 `locks` (`navigator.locks` albo `null` — wtedy bez szkiców) i `whenIdle(fn)` (`requestIdleCallback`; domyślnie `fn()` od razu).
 
 **Przy utworzeniu (synchronicznie):** odczyt `sowiegry:urzadzenie` i zapis (uzupełnienie) klucza urządzenia `{ unlocked, deviceId }` — pozostałe pola wpisu (np. dawne `cleaned`) zostają; nic innego w `localStorage` nie jest ruszane (do zadania 9.5 tutaj odbywało się jednorazowe kasowanie dawnych kluczy). Następnie start asynchroniczny:
 
 1. urządzenie nie jest odblokowane → status `"haslo"` i czekanie na `unlock()`;
 2. status `"laczenie"`, `await connect()`; błąd → `MemoryBackend` i `offlineReason() === "sdk"` (pasek „Tryb offline”);
-   Zaraz potem paczki z poczekalni zostawione przez poprzednie strony (`waiting = storedEntries()`) i `watchRestore()`;
+   Zaraz potem paczki z poczekalni zostawione przez poprzednie strony (`waiting = storedEntries()`), blokada tej strony
+   i szkice stron, które zginęły (`openDrafts()`, od 2026-12-30), oraz `watchRestore()`;
 3. `sowiegry/meta`: odczyt (najpierw cache, potem serwer); dokument nie istnieje → zapis `{ schemaVersion: 1, createdAt: serverTimestamp, games: [5 identyfikatorów] }` (tak powstaje kolekcja `sowiegry`);
 4. `sowiegry/profil`: odczyt (cache, potem serwer). Istnieje → skreślenie paczek, które już doszły (`dropDelivered`), dołożenie czekających (`withWaiting` — zmiana z poprzedniej strony jest widoczna od razu) i `normalizeProfile`. Nie istnieje → profil domyślny + `createdAt`, `updatedAt`, `lastSeenAt` = `serverTimestamp` (w tym samym zapisie zbiorczym co `meta`). Nie da się odczytać (offline i brak cache) → profil tylko w pamięci, bez zapisów, `offlineReason() === "profil"` — nigdy nie tworzymy profilu „na ślepo”, bo nadpisałby prawdziwy postęp;
 5. dokument bieżącej gry `sowiegry_gry/{gameId}` (cache, potem serwer; też z dołożonymi paczkami z poczekalni). Profil i dokument gry z listy `bezPotwierdzenia` urządzenia — najpierw z serwera (rozdział „Poczekalnia zapisów”, „Rozgrywka bez potwierdzenia”);
-6. rusza dosyłanie poczekalni (`startDelivery`), `ready` rozwiązany, status `online` / `offline`; wykonanie zadań odłożonych przed startem (`updateProfile`, `increment`, `submitRun`, `saveGameState`, `updateGame` wywołane przed `ready` są kolejkowane i stosowane do **wczytanego** profilu, a nie do wartości domyślnych);
+6. rusza sprawdzanie niepotwierdzonych rozgrywek (`confirmRuns`, od 2026-12-30) i dosyłanie poczekalni (`startDelivery`), `ready` rozwiązany, status `online` / `offline`; wykonanie zadań odłożonych przed startem (`updateProfile`, `increment`, `submitRun`, `saveGameState`, `updateGame` wywołane przed `ready` są kolejkowane i stosowane do **wczytanego** profilu, a nie do wartości domyślnych);
 7. profil wczytany z cache → w tle odczyt z serwera (`refreshProfileFromServer`, po ewentualnym dosłaniu poczekalni). Od poprawki uwagi G3 odpowiedź jest **pomijana**, gdy w czasie zapytania strona wysłała zapis profilu (`profileWrites` — licznik zapisów profilu z `buildEntry`) albo zapis profilu wysłany wcześniej jeszcze się nie zakończył (`profileSettled` — licznik zakończonych, z `commitNow`): na wolnej sieci odpowiedź pokazywała stan sprzed zakupu w Sowim Butiku i cofała go na ekranie (zakup, wybrany gatunek i piórka). Po takim pominięciu strona czeka na koniec zapisów i pyta jeszcze raz (razem najwyżej 3 razy). Świeży profil przyjmuje `adoptProfile(fresh)`:
    - w bazie nie ma nic nowego (porównanie ze stanem bazowym bez pola `zapisy` i bez znaczników czasu, brak zerowego licznika to nie zmiana — zwykły przypadek gry na jednym telefonie) → nic się nie dzieje, moduły nie są powiadamiane;
    - jest coś nowego → stanem bazowym zostaje profil z bazy, a zmiany strony jeszcze niezapisane (`diff` + oczekujące `increment`) są na niego nakładane przez `rebasePatch`; potem wywoływani są odbiorcy `onProfileReload` (Akademia, Galeria, Butik i Dziupla przeładowują wtedy swój stan). Do 2026-12-29 każda niezapisana zmiana blokowała odświeżenie, a Akademia dopisuje odwiedziny zaraz po otwarciu strony — więc na drugim telefonie strona zostawała przy starym profilu i zapisywała go na nowszym postępie;
 8. gra idle → `subscribe` dokumentu gry: nowszy `rev` z innym `deviceId` (dane z serwera, bez oczekujących zapisów) → `onConflict({ gameId, rev, decide })`; `decide(true)` przeładowuje stronę (wczytanie nowszego stanu), `decide(false)` przyjmuje `rev` zdalny, więc następny zapis nadpisuje tamten stan. **Od M5** gra może zamiast okna sama łączyć zapisy: gdy zarejestrowała `setMergeHandler(gameId, fn)` (Sowie Trójki; od F9 Sowia Farma — własne okno „Nowszy postęp z innego telefonu” z numerem dnia), SowieCloud przyjmuje `rev` zdalny (`adopt()`: `rev` w dokumencie w pamięci i w stanie bazowym, żeby następny zapis tej strony go przewyższył) i woła `fn(kopia dokumentu)` (błąd w `fn` — tylko wpis w konsoli); `onConflict` nie jest wtedy wołane. `setMergeHandler(gameId, null)` wyłącza łączenie.
 
-**Kolejka zapisów.** Zmiany trafiają do pamięci od razu (odczyty są synchroniczne), a `schedule(delay)` ustawia jeden wspólny zegar na `min(obecny termin, teraz + delay)` — kolejne wywołania nie odsuwają zapisu (dlatego gra idle zapisująca co 5 s robi najwyżej 1 zapis na 30 s, czyli ≤ 120 na godzinę). `flush()` czeka na `restoreGate` i na koniec dosyłania poczekalni (zmiany z poprzedniej strony idą pierwsze), potem `buildEntry()` buduje paczkę `{ id, at, kopia, baza, ops, przed }`, a `commitNow(ops, entry)` wysyła jej operacje jednym `commit`:
+**Kolejka zapisów.** Zmiany trafiają do pamięci od razu (odczyty są synchroniczne), a `schedule(delay)` ustawia jeden wspólny zegar na `min(obecny termin, teraz + delay)` — kolejne wywołania nie odsuwają zapisu (dlatego gra idle zapisująca co 5 s robi najwyżej 1 zapis na 30 s, czyli ≤ 120 na godzinę). `flush()` czeka na `restoreGate`, od 2026-12-30 na `confirmGate` i na koniec dosyłania poczekalni (zmiany z poprzedniej strony idą pierwsze), potem `buildEntry()` buduje paczkę `{ id, at, kopia, baza, ops, przed }`, a `commitNow(ops, entry)` wysyła jej operacje jednym `commit`:
 
 - profil: `diff(stan bazowy, profil, liczniki)` + oczekujące `increment` + `schemaVersion: 1`, `updatedAt` i `lastSeenAt` = `serverTimestamp`;
 - każdy dokument gry: `diff` + `increment` + `updatedAt`; gdy zmieniło się `state` — także `savedAt` = `serverTimestamp`;
@@ -2642,7 +2651,8 @@ w telefonie, a następna strona SowieGry pokazuje je od razu i dosyła. Działa 
 `strona` = `pageId`, dopisywane przy wysłaniu.
 
 **Kolejki strony:** `sending` (wysłane, niepotwierdzone), `waiting` (czekające na wysłanie), `finished` (numery załatwionych),
-`stored` (numery, które są albo były w `localStorage`), `delivery` (trwające dosyłanie albo `null`).
+`stored` (numery, które są albo były w `localStorage`), `delivery` (trwające dosyłanie albo `null`), od 2026-12-30 także
+`confirmGate` (czekanie na potwierdzenie rozgrywki albo `null`) i `guessed` (jej dokumenty pokazane z pamięci telefonu).
 
 - `commitNow(ops, entry)` dopisuje do operacji profilu `zapisy[deviceId] = id paczki` — w tym samym zapisie zbiorczym, więc
   numer w profilu mówi na pewno, czy paczka doszła. Paczka jest załatwiona (`finishEntries`), gdy `backend.saved()` zwróci
@@ -2655,12 +2665,40 @@ w telefonie, a następna strona SowieGry pokazuje je od razu i dosyła. Działa 
 - `dropDelivered(profil)` skreśla paczki, które doszły: tę z numerem z `profil.zapisy[deviceId]` i wcześniejsze z tej samej
   strony (`undelivered`);
 - `suspend({ closing })` — strona schodzi z ekranu. Tło: zwykły `flush()`, a niepotwierdzone paczki także do `localStorage`.
-  Wyjście (`closing: true`) albo zamknięta `restoreGate`: niewysłane zmiany jako nowa paczka tylko do poczekalni. Poza
-  Firestore — sam `flush()`. `resume()` — strona wraca na ekran albo wraca sieć: `startDelivery()`;
-- `startDelivery()` → `deliver()` (jedno naraz, po `restoreGate`): `currentDocs` pobiera z serwera meta, profil i dokumenty
+  Wyjście (`closing: true`) albo zamknięta `restoreGate` lub `confirmGate`: niewysłane zmiany jako nowa paczka tylko do
+  poczekalni. Gdy poczekalnia się zapisała, szkic strony znika (`clearDraft`). Poza Firestore — sam `flush()`. `resume()` — strona wraca na ekran albo wraca sieć: `startDelivery()`;
+- `startDelivery()` → `deliver()` (jedno naraz, po `restoreGate` i `confirmGate`): `currentDocs` pobiera z serwera meta, profil i dokumenty
   z paczek (najdłużej `OUTBOX_WAIT_MS`); nieznane przywrócenie kopii → nic nie wysyła; bez serwera — dokumenty z pamięci
-  telefonu i tylko paczki młodsze niż `OUTBOX_FRESH_MS`, starsze czekają. Każda paczka idzie po `rebaseWrite`, po kolei,
+  telefonu i tylko paczki młodsze niż `OUTBOX_FRESH_MS` i bez pola `niepewna`, reszta czeka. Każda paczka idzie po `rebaseWrite`, po kolei,
   osobnym `commitNow`; na koniec strona przyjmuje świeży profil (`adoptProfile`).
+
+**Szkice** (od 2026-12-30). Zmiana profilu czeka na wysłanie do 30 s, a do poczekalni trafiała dopiero przy
+`visibilitychange` / `pagehide`. Mocno zajęta przeglądarka potrafi zamknąć kartę bez tych zdarzeń (tak samo awaria karty
+i brak pamięci) i zmiana sprzed chwili przepadała. Dlatego niewysłane zmiany otwartej strony są od razu w `localStorage`,
+pod osobnym kluczem `DRAFT_KEY`: lista paczek, najwyżej jedna na stronę, zawsze cała.
+
+- `noteChange(soon)` — z `schedule`, czyli po każdej zmianie. Zwykła zmiana (strój, zakup, nagroda, stan gry): szkic zaraz
+  po bieżącym kodzie gry (mikrozadanie). Licznik (`incrementProfile` → `soon: false`, np. liście w trakcie biegu) i każda
+  zmiana wcześniej niż `DRAFT_GAP_MS` po poprzednim szkicu: zegar, a potem wolna chwila między klatkami (`whenIdle` —
+  `requestIdleCallback` z limitem 1 s; bez niego od razu). „Zapisz teraz” (`flush`, np. skończona rozgrywka) przy
+  zamkniętej bramie — szkic natychmiast, bez przerwy;
+- `storeDraft()` — `buildEntry({ take: false })`: podgląd paczki. Zmiany dalej czekają, a numer jest ten, który dostanie
+  prawdziwa paczka, więc `dropDelivered` rozpozna szkic, który jednak doszedł. Paczka przechodzi przez `storableEntry`
+  jak w poczekalni. Koszt zmierzony na procesorze zwolnionym 6 razy: 5–11 ms przy profilu 25 kB, ok. 16 ms ze stanem
+  Farmy 150 kB, najwyżej raz na sekundę; sam licznik nie kosztuje nic w klatce gry;
+- `flush()` — paczka trafia do poczekalni w tej samej chwili, w której zaczyna się zapis (znika po `backend.saved()`),
+  a szkic jest skreślany (`clearDraft`);
+- `openDrafts()` przy starcie: strona bierze blokadę Web Locks `PAGE_LOCK + pageId` i trzyma ją, dopóki żyje (przeglądarka
+  zwalnia ją sama, także po awarii karty). Szkice tej bazy, których strona nie ma już blokady (`navigator.locks.query()`),
+  przechodzą do poczekalni i idą jak każda czekająca paczka. Szkicu żyjącej strony nikt nie rusza. Szkic sprzed
+  przywrócenia kopii odpada, szkic innej bazy zostaje nietknięty;
+- pełna pamięć telefonu: szkic zostaje na miejscu dla następnej strony (nigdy w obu miejscach naraz — doszedłby dwa razy),
+  a zapisy tej strony idą zwykłą drogą;
+- bez Web Locks (`navigator.locks`; stara przeglądarka) szkiców nie ma i wszystko działa jak do 2026-12-29.
+
+Co jeszcze może przepaść: zmiana młodsza niż ok. 1 s (licznik — ok. 2 s), gdy karta ginie bez uprzedzenia tuż po
+poprzednim szkicu. Skończona rozgrywka — nie. Gdy naraz zginie cała przeglądarka albo telefon (nie sama karta), może nie
+zdążyć zapisać na dysku ostatnich zmian w `localStorage` — na to strona nie ma wpływu.
 
 **Rozgrywka bez potwierdzenia** (`bezPotwierdzenia`). Strona może wyjść w chwili, gdy serwer już zapisał paczkę, ale
 potwierdzenie jeszcze nie wróciło. SDK trzyma taką paczkę w IndexedDB i następna strona wysyła ją drugi raz. Paczka
@@ -2674,8 +2712,24 @@ biegowej nic nie odświeżało, więc następna rozgrywka zapisywała top 10 (i 
 - `clearUnconfirmed({ id })` — serwer potwierdził zapis (zwykle po ułamku sekundy). Zapis odrzucony zostaje na liście;
 - `readDoc(ścieżka)` — dokument z listy, jest sieć i Firestore: `backend.settled()` (`waitForPendingWrites` — SDK rozliczyło
   całą kolejkę), potem odczyt z serwera i `clearUnconfirmed({ path })`. Razem najdłużej `CONFIRM_WAIT_MS` = 3 s
-  (`withLimit`); bez odpowiedzi — `serverSlow = true` (ta strona już nie czeka) i zwykły odczyt z pamięci, a następna strona
-  pyta jeszcze raz. Bez sieci — od razu z pamięci. Gdy lista jest pusta (zwykły przypadek), start się nie zmienia.
+  (`withLimit`); bez odpowiedzi — `serverSlow = true` (ta strona już nie czeka ze startem) i zwykły odczyt z pamięci,
+  a ścieżka trafia do `guessed`. Bez sieci — od razu z pamięci. Gdy lista jest pusta (zwykły przypadek), start się nie
+  zmienia;
+- `confirmRuns()` → `askServer(gate)` (od 2026-12-30; po starcie i po wczytaniu dokumentu gry, tylko ze szkicami): dla
+  wszystkich ścieżek z listy `backend.settled()`, potem odczyt z serwera (poprawia też pamięć telefonu) i skreślenie, jeśli
+  numer paczki się nie zmienił. Zwykle robi to w tle już Dziupla, więc gra zaczyna od dobrych danych;
+- `confirmGate` (od 2026-12-30): strona pokazała dokumenty z pamięci (`guessed`), bo serwer się spóźnia. Gra działa, ale
+  `flush` i `startDelivery` czekają, aż serwer odpowie (błąd — następna próba po `CONFIRM_RETRY_MS`); zmiany są tymczasem
+  w szkicu. Potem `adoptConfirmed`: profil przez `adoptProfile`, dokument gry przez `adoptGame` — świeży dokument z bazy
+  z dołożonymi zmianami strony (`rebaseWrite`: listy top 10 się łączą, liczniki się dodają; obiekt dokumentu zostaje ten
+  sam). Do 2026-12-29 rozgrywka skończona przed odpowiedzią zapisywała starszą listę i jeden wynik wypadał z top 10;
+- `niepewna: true` w paczce — zbudowana przy zamkniętej `confirmGate`; gdy strona wyjdzie, następna wyśle ją dopiero po
+  porównaniu z serwerem. Pełna pamięć telefonu (zmiany nie mają gdzie czekać) otwiera `confirmGate`.
+
+**Czego to nie obejmuje.** (1) Dokument gry biegowej wczytany z pamięci telefonu przy zwykłym starcie nie jest odświeżany:
+po grze na drugim urządzeniu następna rozgrywka na pierwszym zapisuje top 10 bez wyników z drugiego (rekord i historia
+zostają). (2) Paczka z samymi licznikami, bez rozgrywki: gdy potwierdzenie zginie razem ze stroną, SDK wysyła ją drugi raz,
+a serwer nie ma jak odmówić, więc np. liście mogą policzyć się dwa razy.
 
 **Dopasowanie do obecnego dokumentu** (`rebaseWrite` / `rebasePatch`) — ważne, gdy w międzyczasie grał inny telefon:
 
@@ -2963,7 +3017,11 @@ Każda nakładka zatrzymuje propagację zdarzeń klawiatury, wskaźnika, dotyku,
   potwierdzenia (cofnięta pamięć telefonu, brak sieci, serwer bez odpowiedzi, zwykły start bez czekania), inny telefon
   w międzyczasie, odświeżenie profilu z niezapisanymi zmianami i bez zmian na serwerze, listy obiektów, gra idle,
   przywrócenie kopii, brak sieci, brak odpowiedzi serwera, zapis odrzucony i przerwany, nowy gracz, inna baza i uszkodzony
-  wpis, funkcje pomocnicze;
+  wpis, funkcje pomocnicze. Od 2026-12-30 każdy z tych scenariuszy działa w dwóch odmianach (`scenario`: z Web Locks i bez),
+  a doszły: strona ginąca bez uprzedzenia, częstość szkiców, szkic żyjącej strony, śmierć w chwili zapisu, szkic sprzed
+  przywrócenia kopii i z innej bazy, pełna pamięć telefonu, losowe śmierci 400 stron (każda zmiana ma własny licznik: żadna
+  starsza niż `DRAFT_GAP_MS` nie ginie i żadna nie liczy się dwa razy) i spóźniony serwer (odpowiedź po rozgrywce, wyjście
+  albo śmierć strony przed odpowiedzią, błąd i ponowne pytanie);
 - `tests/unit/kopia-zapasowa.test.mjs` (W10, 8 testów, `MemoryBackend` i zaplecze „jak Firestore” z odczytami z pamięci
   telefonu i serwera): konwersja REST ↔ zwykłe wartości; suma kontrolna taka sama jak w `scripts/kopia-firestore.mjs`
   i odrzucanie złych plików (obcy format, nieznana wersja, brak dokumentów, obca ścieżka, brak profilu, zła suma);

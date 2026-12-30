@@ -292,9 +292,12 @@ Cały postęp — profil, kosmetyki, misje, Sowia Akademia, Galeria Sów, rekord
   przejdziesz do innej gry lub zamkniesz stronę, zmiana czeka w telefonie. Następna strona SowieGry pokazuje ją od razu
   i sama wysyła do chmury — wystarczy znów otworzyć grę na tym samym telefonie. Wynik biegu też zostaje na liście 10
   najlepszych, nawet gdy wyjdziesz z gry w tej samej sekundzie,
+- **nagłe zamknięcie karty też nie szkodzi** (od 30 grudnia 2026): telefon zapamiętuje zmiany od razu, a nie dopiero przy
+  wyjściu. Gdy przeglądarka sama zamknie kartę, bo telefon jest bardzo zajęty, zmiany czekają i dochodzą przy następnym
+  otwarciu gry. Przepaść może najwyżej to, co wydarzyło się w ostatniej sekundzie lub dwóch; skończona rozgrywka zostaje,
 - SowieGry niczego nie usuwa z pamięci przeglądarki — ani danych innych stron, ani swoich dawnych zapisów sprzed
-  chmury (od 2 listopada 2026; telefon trzyma tylko dwa własne wpisy: czy wpisano hasło i zmiany, które
-  czekają na wysłanie).
+  chmury (od 2 listopada 2026; telefon trzyma tylko trzy własne wpisy: czy wpisano hasło, zmiany, które
+  czekają na wysłanie, i od 30 grudnia 2026 zmiany z otwartej właśnie strony).
 
 Gdy nie da się połączyć z chmurą przy pierwszym wejściu (np. brak internetu), u góry ekranu pojawia się pasek „Tryb offline — postęp z tej sesji nie zostanie zapisany.”.
 

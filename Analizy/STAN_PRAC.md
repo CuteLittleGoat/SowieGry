@@ -33,16 +33,23 @@ właściciel w panelu admina), mapa „post-apo” w Sowich Ogrodach, blokada dw
 3. Eventy włącza tylko właściciel w panelu admina.
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
-## Dwie znane, rzadkie luki w zapisie (nienaprawiane bez zgody właściciela)
+## Luki w zapisie
 
-1. **Karta zamknięta przez przeglądarkę bez uprzedzenia.** Zmiana profilu czeka na wysłanie do 30 sekund, a do pamięci
-   telefonu trafia dopiero przy `visibilitychange`/`pagehide`. Gdy telefon jest bardzo zajęty, przeglądarka może zamknąć
-   kartę bez tych zdarzeń i zmiana sprzed chwili przepada. Sprawdzone 2026-12-29 na mocno obciążonym komputerze: gdy
-   zdarzenie przyszło, zmiana była bezpieczna 20 razy na 20; bez zdarzenia przepadła. Przez to test „tło i zamknięta
-   karta” (`tests/e2e/telefon/zapis-przy-wyjsciu.spec.js`) przy dużym obciążeniu czasem przechodzi dopiero za drugim
-   razem. Pomysł: odkładać zmiany w pamięci telefonu od razu, a nie dopiero przy wyjściu.
-2. **Top 10.** Zgubione potwierdzenie, odpowiedź serwera po ponad 3 sekundach i kolejna rozgrywka na tej samej stronie
-   naraz: jeden starszy wynik może wypaść z listy top 10. Rekord i historia zostają.
+Naprawione 2026-12-30 na prośbę właściciela („Napraw luki w zapisie”, uwaga K25; opis w `docs/Documentation.md`, rozdział
+„Poczekalnia zapisów”, „Szkice” i „Rozgrywka bez potwierdzenia”):
+
+1. **Karta zamknięta przez przeglądarkę bez uprzedzenia** — zmiany otwartej strony są od razu w pamięci telefonu. Przepaść
+   może tylko zmiana z ostatniej sekundy lub dwóch, a skończona rozgrywka zostaje.
+2. **Top 10** — gdy serwer spóźnia się z odpowiedzią o niepotwierdzonej rozgrywce, zapisy strony czekają na porównanie
+   z bazą, a listy się łączą.
+
+Znalezione przy okazji, **nienaprawiane bez zgody właściciela** (obie były wcześniej):
+
+3. **Top 10 na dwóch urządzeniach.** Gra zręcznościowa startuje z listą z pamięci telefonu i nie sprawdza jej na serwerze.
+   Po grze na tablecie następna rozgrywka na telefonie zapisuje listę bez wyników z tabletu. Rekord i historia zostają.
+   Pomysł: odświeżać dokument gry z serwera w tle po starcie, tak jak profil.
+4. **Liczniki (np. zebrane liście) policzone dwa razy.** Gdy strona zniknie między zapisem w bazie a potwierdzeniem, SDK
+   Firestore wysyła zapis drugi raz. Rozgrywki są chronione wpisem historii, a sam licznik nie. Nic nie ginie.
 
 ## Jak testować
 
