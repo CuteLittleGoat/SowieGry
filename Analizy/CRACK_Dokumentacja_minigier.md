@@ -32,12 +32,12 @@ Nie zweryfikowano bezpośrednio działającej kopii gry ani nagrań klatka po kl
 
 ## 1. Katalog i rola minigier
 
-| ID       | Nazwa angielska                | Nazwa polska      | Gatunek / mechanika dominująca                               | Zadanie                                             |
-| -------- | ------------------------------ | ----------------- | ------------------------------------------------------------ | --------------------------------------------------- |
-| `pipes`  | Pipe Rotation / Rotate Pipes   | Obracanie rur     | Network connection puzzle, łamigłówka przestrzenna i grafowa | Połączyć dwa końce instalacji przez obrót elementów |
-| `wave`   | Waveform Matching              | Dopasowywanie fal | Łamigłówka ciągła, dopasowanie wzorca                        | Uzgodnić przebieg regulowany z referencyjnym        |
-| `slide`  | Sliding Tiles / Sliding Puzzle | Przesuwanka       | Łamigłówka permutacyjna z pustym polem                       | Ustawić kafelki w odpowiadających im miejscach      |
-| `memory` | Memory Cards / Concentration   | Odkrywanie par    | Gra pamięciowa, dopasowywanie wzorców                        | Odnaleźć wszystkie pary kart                        |
+| ID | Nazwa angielska | Nazwa polska | Gatunek / mechanika dominująca | Zadanie |
+|---|---|---|---|---|
+| `pipes` | Pipe Rotation / Rotate Pipes | Obracanie rur | Network connection puzzle, łamigłówka przestrzenna i grafowa | Połączyć dwa końce instalacji przez obrót elementów |
+| `wave` | Waveform Matching | Dopasowywanie fal | Łamigłówka ciągła, dopasowanie wzorca | Uzgodnić przebieg regulowany z referencyjnym |
+| `slide` | Sliding Tiles / Sliding Puzzle | Przesuwanka | Łamigłówka permutacyjna z pustym polem | Ustawić kafelki w odpowiadających im miejscach |
+| `memory` | Memory Cards / Concentration | Odkrywanie par | Gra pamięciowa, dopasowywanie wzorców | Odnaleźć wszystkie pary kart |
 
 **[P] Kontekst w CRACK:** zagadki służą m.in. do interakcji z systemem uspokajania okazu. W premierowej wersji zakupy mogły wymagać zagadki. Wersja 1.1.0 usunęła ten obowiązek, a wersja 1.1.3 (29.10.2026) wprowadziła opcjonalną zagadkę dającą 20% zniżki w wybranych terminalach zakupowych. Tryb Chill oferuje łatwiejsze zagadki. Źródła: [S1–S5].
 
@@ -100,14 +100,14 @@ Gatunek: łamigłówka połączeń sieciowych (network / pipe connection puzzle)
 
 Prostokątna siatka `rows × cols`, współrzędne `(r,c)` od zera, oś wierszy w dół. Każdy kafelek ma zero lub więcej portów na bokach N, E, S, W. Podstawowa wersja korzysta z prostych rur oraz kolanek. Wariant rozszerzony może dodać rozgałęzienia, zaślepki i puste pola. Skrzyżowania dwóch niezależnych obiegów nie należą do MVP; wymagają modelowania połączeń wewnątrz kafelka.
 
-| Element                         | Symbol przykładowy | Porty początkowe | Unikalne orientacje |
-| ------------------------------- | ------------------ | ---------------- | ------------------: |
-| Prosta                          | │                  | N, S             |                   2 |
-| Kolanko                         | └                  | N, E             |                   4 |
-| Trójnik (opcjonalny)            | ├                  | N, E, S          |                   4 |
-| Węzeł czterodrożny (opcjonalny) | ┼                  | N, E, S, W       |                   1 |
-| Zaślepka (opcjonalna)           | ╵                  | N                |                   4 |
-| Puste pole                      | ·                  | brak             |                   1 |
+| Element | Symbol przykładowy | Porty początkowe | Unikalne orientacje |
+|---|---|---|---:|
+| Prosta | │ | N, S | 2 |
+| Kolanko | └ | N, E | 4 |
+| Trójnik (opcjonalny) | ├ | N, E, S | 4 |
+| Węzeł czterodrożny (opcjonalny) | ┼ | N, E, S, W | 1 |
+| Zaślepka (opcjonalna) | ╵ | N | 4 |
+| Puste pole | · | brak | 1 |
 
 Wejście i wyjście to nieruchome porty na granicy planszy, z jednoznacznymi strzałkami. W modelu zalecanym są to osobne przyłącza zewnętrzne, nie dodatkowe ruchome kafelki. Rury przy granicy mogą się obracać, ale połączenie z przyłączem istnieje tylko przy prawidłowej orientacji.
 
@@ -187,11 +187,11 @@ Trasa zapisana przez generator jest gwarancją rozwiązywalności, nie jedyną a
 
 ### 3.8. Proponowane poziomy trudności
 
-| Poziom   | Plansza | Długość głównej drogi | Udział pól poza trasą wypełnionych rurami | Zmienione rury na zapisanej trasie |
-| -------- | ------- | --------------------: | ----------------------------------------: | ---------------------------------: |
-| Łatwy    | 3 × 3   |                   4–6 |                                     0–30% |                             min. 2 |
-| Normalny | 4 × 4   |                  7–10 |                                       50% |                             min. 4 |
-| Trudny   | 5 × 5   |                 10–16 |                                   75–100% |                             min. 7 |
+| Poziom | Plansza | Długość głównej drogi | Udział pól poza trasą wypełnionych rurami | Zmienione rury na zapisanej trasie |
+|---|---|---:|---:|---:|
+| Łatwy | 3 × 3 | 4–6 | 0–30% | min. 2 |
+| Normalny | 4 × 4 | 7–10 | 50% | min. 4 |
+| Trudny | 5 × 5 | 10–16 | 75–100% | min. 7 |
 
 Zakresy dotyczą komórek, nie portów. Generator może wylosować nowe przyłącza, jeśli żądana długość nie jest osiągalna. Proponowane czasy medianowe: 10–25 s, 20–45 s, 40–90 s. Wymagają testów z graczami.
 
@@ -219,11 +219,11 @@ Znormalizowana oś pozioma `x ∈ [0,1]`, stała oś pionowa `y ∈ [-1.2,1.2]`.
 y(x) = A × sin(2π × f × x + φ)
 ```
 
-| Parametr        | Efekt wizualny                        | Zalecany zakres                | Krok  |
-| --------------- | ------------------------------------- | ------------------------------ | ----- |
-| Amplituda A     | Wysokość szczytów i głębokość dolin   | 0,25–1,00                      | 0,025 |
-| Częstotliwość f | Liczba oscylacji na szerokość wykresu | 1,00–4,00                      | 0,05  |
-| Faza φ          | Położenie przebiegu w cyklu           | 0–355° (przeliczyć na radiany) | 5°    |
+| Parametr | Efekt wizualny | Zalecany zakres | Krok |
+|---|---|---|---|
+| Amplituda A | Wysokość szczytów i głębokość dolin | 0,25–1,00 | 0,025 |
+| Częstotliwość f | Liczba oscylacji na szerokość wykresu | 1,00–4,00 | 0,05 |
+| Faza φ | Położenie przebiegu w cyklu | 0–355° (przeliczyć na radiany) | 5° |
 
 Nie dopuścić do zerowej amplitudy ani zerowej częstotliwości, ponieważ czyni to niektóre parametry nieobserwowalnymi lub trudnymi do rozróżnienia. Wartości trzymać jako indeksy całkowite siatki suwaka; konwersję na liczby zmiennoprzecinkowe wykonywać przy obliczaniu przebiegu. 0° i 360° oznaczają ten sam stan — faza powinna być cykliczna.
 
@@ -260,11 +260,11 @@ solved = relativeRMS <= rmsTolerance AND relativePeak <= peakTolerance
 
 Normalizacja względem amplitudy wzorca zapobiega zaliczaniu małej fali tylko dlatego, że bezwzględne różnice są niewielkie. Dolna granica amplitudy gwarantuje brak dzielenia przez zero. Przykładowe progi:
 
-| Poziom   | `rmsTolerance` | `peakTolerance` | Parametry regulowane                         |
-| -------- | -------------: | --------------: | -------------------------------------------- |
-| Łatwy    |           0,12 |            0,30 | 2 (trzeci ustawiony poprawnie i zablokowany) |
-| Normalny |           0,08 |            0,20 | 3                                            |
-| Trudny   |          0,045 |            0,12 | 3                                            |
+| Poziom | `rmsTolerance` | `peakTolerance` | Parametry regulowane |
+|---|---:|---:|---|
+| Łatwy | 0,12 | 0,30 | 2 (trzeci ustawiony poprawnie i zablokowany) |
+| Normalny | 0,08 | 0,20 | 3 |
+| Trudny | 0,045 | 0,12 | 3 |
 
 Wartości są propozycją i wymagają kalibracji UX. Sukces automatyczny po utrzymaniu obu warunków przez 250 ms, mierzony monotonicznym zegarem. Zmiana prowadząca poza tolerancję zeruje licznik. Na końcu ponownie sprawdzić warunek. Przy pauzie odliczanie zatrzymać lub zresetować, nigdy zaliczać zagadki w tle. Dopuszczalny wariant: przycisk „Zatwierdź” zamiast automatycznego sukcesu.
 
@@ -371,12 +371,12 @@ Dodatkowa walidacja przy imporcie zewnętrznych plansz o unikalnych ID: przelicz
 
 Dla planszy 3 × 3 użyj A* z heurystyką sumy odległości Manhattan kafelków od ich docelowych pozycji (bez pustego pola). Dla 2 × 3 wystarcza BFS. A* przy poprawnym zarządzaniu kolejką i kosztami zwraca najkrótszą drogę; podpowiedź to pierwszy ruch znalezionej ścieżki. Dla 4 × 4 można użyć ograniczonego IDA* lub odłożyć solver, by nie blokować głównego wątku. Jeżeli solver nie znajdzie rozwiązania w budżecie, nie oznacza to, że plansza jest nierozwiązywalna. Nie oferować losowej podpowiedzi udającej optymalny ruch.
 
-| Poziom                | Plansza | Mieszanie K | Docelowa minimalna długość rozwiązania (jeśli sprawdzana solverem) |
-| --------------------- | ------- | ----------: | -----------------------------------------------------------------: |
-| Łatwy                 | 2 × 3   |         3–7 |                                                                3–7 |
-| Normalny              | 3 × 3   |        8–14 |                                                               6–12 |
-| Trudny                | 3 × 3   |       15–24 |                                                              12–20 |
-| Ekspercki, opcjonalny | 4 × 4   |       25–45 |                              Nie wymagać dokładnego optimum online |
+| Poziom | Plansza | Mieszanie K | Docelowa minimalna długość rozwiązania (jeśli sprawdzana solverem) |
+|---|---|---:|---:|
+| Łatwy | 2 × 3 | 3–7 | 3–7 |
+| Normalny | 3 × 3 | 8–14 | 6–12 |
+| Trudny | 3 × 3 | 15–24 | 12–20 |
+| Ekspercki, opcjonalny | 4 × 4 | 25–45 | Nie wymagać dokładnego optimum online |
 
 Wybór `K` oraz zakresu optimum powinien respektować parzystość i dostępność stanów. Odrzucenie poza zakresem powtarzać do ustalonego limitu, potem korzystać z planszy rezerwowej. Poziomu 4 × 4 nie używać jako częstej, obowiązkowej zagadki terminalowej — jego czas może być znacząco dłuższy.
 
@@ -474,12 +474,12 @@ Sąsiadujące karty tej samej pary są dopuszczalne w uczciwie losowanej wersji;
 
 ### 6.6. Poziomy trudności
 
-| Poziom                 | Plansza | Liczba par | Czas ekspozycji niedopasowanej pary | Wstępny pokaz   |
-| ---------------------- | ------- | ---------: | ----------------------------------: | --------------- |
-| Łatwy                  | 2 × 3   |          3 |                             1300 ms | Opcjonalnie 2 s |
-| Normalny               | 3 × 4   |          6 |                              900 ms | Brak            |
-| Trudny                 | 4 × 4   |          8 |                              700 ms | Brak            |
-| Ekspercki (opcjonalny) | 4 × 5   |         10 |                              700 ms | Brak            |
+| Poziom | Plansza | Liczba par | Czas ekspozycji niedopasowanej pary | Wstępny pokaz |
+|---|---|---:|---:|---|
+| Łatwy | 2 × 3 | 3 | 1300 ms | Opcjonalnie 2 s |
+| Normalny | 3 × 4 | 6 | 900 ms | Brak |
+| Trudny | 4 × 4 | 8 | 700 ms | Brak |
+| Ekspercki (opcjonalny) | 4 × 5 | 10 | 700 ms | Brak |
 
 Wstępny pokaz, jeśli aktywny, występuje w stanie `READY`, a karty są wtedy nieinteraktywne. Czas gry zaczyna się po zakryciu. Dostępność: wydłużenie ekspozycji bez konieczności redukcji liczby kart, ikony geometryczne z wysokim kontrastem, opcja zastąpienia animacji natychmiastową zmianą rewersu.
 
@@ -526,9 +526,9 @@ Reguły nie mogą zależeć od animacji, klas CSS, koloru piksela, FPS czy stanu
 Przykładowy pseudokod w stylu TypeScript (interfejs, nie gotowa biblioteka):
 
 ```typescript
-type PuzzleType = "pipes" | "wave" | "slide" | "memory";
-type Difficulty = "easy" | "normal" | "hard" | "expert";
-type ResultStatus = "solved" | "cancelled" | "failed";
+type PuzzleType = 'pipes' | 'wave' | 'slide' | 'memory';
+type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
+type ResultStatus = 'solved' | 'cancelled' | 'failed';
 
 interface PuzzleRequest {
   sessionId: string;
@@ -562,12 +562,12 @@ interface PuzzleModule<State, Action> {
 
 ### 7.3. Modele danych poszczególnych gier
 
-| Typ      | Niezmienna konfiguracja sesji                                               | Zmienny stan                                                              |
-| -------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `pipes`  | Wymiary, typy kafelków, przyłącza, tryb walidacji, stan początkowy          | Maski portów, licznik obrotów, wynik grafu                                |
-| `wave`   | Wzorzec, zakresy, kroki, tolerancje, zablokowane parametry, stan początkowy | Bieżące indeksy suwaków, błąd RMS i szczytowy, czas rozpoczęcia zgodności |
-| `slide`  | Wymiary, docelowa i początkowa permutacja                                   | Bieżąca permutacja, indeks pustego pola, ruchy                            |
-| `memory` | Wymiary, kolejność i tożsamość kart, czas ekspozycji                        | Stany kart, faza, first/second, licznik par i prób, czas odkrycia         |
+| Typ | Niezmienna konfiguracja sesji | Zmienny stan |
+|---|---|---|
+| `pipes` | Wymiary, typy kafelków, przyłącza, tryb walidacji, stan początkowy | Maski portów, licznik obrotów, wynik grafu |
+| `wave` | Wzorzec, zakresy, kroki, tolerancje, zablokowane parametry, stan początkowy | Bieżące indeksy suwaków, błąd RMS i szczytowy, czas rozpoczęcia zgodności |
+| `slide` | Wymiary, docelowa i początkowa permutacja | Bieżąca permutacja, indeks pustego pola, ruchy |
+| `memory` | Wymiary, kolejność i tożsamość kart, czas ekspozycji | Stany kart, faza, first/second, licznik par i prób, czas odkrycia |
 
 Przykład konfiguracji (JSON):
 
@@ -580,7 +580,7 @@ Przykład konfiguracji (JSON):
   "configVersion": 1,
   "settings": {
     "rmsTolerance": 0.08,
-    "peakTolerance": 0.2,
+    "peakTolerance": 0.20,
     "holdMs": 250,
     "samples": 256
   }
@@ -615,14 +615,14 @@ Zdarzenia upływu czasu muszą dochodzić także bez ruchu gracza, np. aby schow
 
 ### 8.1. Możliwe zastosowania
 
-| Typ terminala      | Cel operacji                           | Proponowana konsekwencja sukcesu         | Konsekwencja anulowania                |
-| ------------------ | -------------------------------------- | ---------------------------------------- | -------------------------------------- |
-| Zakup              | Nabycie wyposażenia                    | Rabat lub zatwierdzenie zakupu           | Powrót do koszyka, bez pobrania opłaty |
-| Ulepszenie         | Modyfikacja urządzenia                 | Odblokowanie lub zastosowanie ulepszenia | Brak modyfikacji                       |
-| Kontrola ciśnienia | Przywrócenie działania instalacji      | Zmiana stanu urządzenia                  | Awaria pozostaje aktywna               |
-| Kalibracja         | Dostosowanie sensora lub skanera       | Sensor skalibrowany                      | Bez zmian                              |
-| Dostęp             | Otwarcie zamka w fikcyjnym świecie gry | Odblokowanie dostępu                     | Dostęp pozostaje zamknięty             |
-| Trening            | Ćwiczenie zagadki                      | Podsumowanie, następna plansza           | Powrót do menu                         |
+| Typ terminala | Cel operacji | Proponowana konsekwencja sukcesu | Konsekwencja anulowania |
+|---|---|---|---|
+| Zakup | Nabycie wyposażenia | Rabat lub zatwierdzenie zakupu | Powrót do koszyka, bez pobrania opłaty |
+| Ulepszenie | Modyfikacja urządzenia | Odblokowanie lub zastosowanie ulepszenia | Brak modyfikacji |
+| Kontrola ciśnienia | Przywrócenie działania instalacji | Zmiana stanu urządzenia | Awaria pozostaje aktywna |
+| Kalibracja | Dostosowanie sensora lub skanera | Sensor skalibrowany | Bez zmian |
+| Dostęp | Otwarcie zamka w fikcyjnym świecie gry | Odblokowanie dostępu | Dostęp pozostaje zamknięty |
+| Trening | Ćwiczenie zagadki | Podsumowanie, następna plansza | Powrót do menu |
 
 Poza ogólnym zastosowaniem terminali w CRACK powyższe powiązania są przykładowym projektem. Nie stanowią kompletnej listy terminali oryginalnej gry.
 
@@ -655,34 +655,34 @@ Rozłączenie: anulowanie sesji lub przekazanie kontroli następnemu graczowi; n
 
 Dla każdego typu i poziomu trudności wygenerować co najmniej 1000 różnych ziaren w testach automatycznych. To proponowany próg QA, nie statystyka CRACK. Sprawdzić deterministyczność, poprawność danych, rozwiązywalność, brak natychmiastowej wygranej na starcie (oprócz celowych samouczków), ograniczenie czasu generatora i ścieżkę awaryjną.
 
-| Test                                           | Oczekiwany rezultat                                      |
-| ---------------------------------------------- | -------------------------------------------------------- |
-| Rury: poprawna zapisana orientacja             | Walidator zwraca sukces                                  |
-| Rury: brak portu na wejściu                    | Brak sukcesu niezależnie od reszty planszy               |
-| Rury: alternatywna prawidłowa trasa            | Sukces w trybie `path`                                   |
-| Fale: identyczne parametry                     | RMS oraz błąd maksymalny równe zero w granicach precyzji |
-| Fale: zgodność faz 0°/360°                     | Identyczny przebieg w granicach precyzji                 |
-| Fale: poprawny stan krótszy niż 250 ms         | Brak sukcesu w wariancie stabilizacji                    |
-| Przesuwanka: odwrócenie ruchów mieszających    | Powrót do celu                                           |
-| Przesuwanka: ruch po przekątnej                | Brak zmiany stanu                                        |
-| Memory: niepasująca para                       | Obie karty ponownie zakryte po ekspozycji                |
-| Memory: ponowne kliknięcie pierwszej karty     | Bez zmian; brak możliwości samodopasowania               |
-| Memory: ostatnia para                          | Dokładnie jedno zdarzenie sukcesu                        |
-| Wszystkie: restart podczas animacji lub timera | Poprawny stan początkowy, brak starych callbacków        |
-| Wszystkie: anulowanie                          | Brak nagrody i zwolnienie zasobów                        |
-| Integracja: powtórzenie zdarzenia sukcesu      | Brak podwójnej nagrody                                   |
-| Dostępność: wyłączone kolory lub animacje      | Możliwość rozwiązania każdego typu                       |
+| Test | Oczekiwany rezultat |
+|---|---|
+| Rury: poprawna zapisana orientacja | Walidator zwraca sukces |
+| Rury: brak portu na wejściu | Brak sukcesu niezależnie od reszty planszy |
+| Rury: alternatywna prawidłowa trasa | Sukces w trybie `path` |
+| Fale: identyczne parametry | RMS oraz błąd maksymalny równe zero w granicach precyzji |
+| Fale: zgodność faz 0°/360° | Identyczny przebieg w granicach precyzji |
+| Fale: poprawny stan krótszy niż 250 ms | Brak sukcesu w wariancie stabilizacji |
+| Przesuwanka: odwrócenie ruchów mieszających | Powrót do celu |
+| Przesuwanka: ruch po przekątnej | Brak zmiany stanu |
+| Memory: niepasująca para | Obie karty ponownie zakryte po ekspozycji |
+| Memory: ponowne kliknięcie pierwszej karty | Bez zmian; brak możliwości samodopasowania |
+| Memory: ostatnia para | Dokładnie jedno zdarzenie sukcesu |
+| Wszystkie: restart podczas animacji lub timera | Poprawny stan początkowy, brak starych callbacków |
+| Wszystkie: anulowanie | Brak nagrody i zwolnienie zasobów |
+| Integracja: powtórzenie zdarzenia sukcesu | Brak podwójnej nagrody |
+| Dostępność: wyłączone kolory lub animacje | Możliwość rozwiązania każdego typu |
 
 Dla rur zapisana orientacja i dla przesuwanki odwrócona historia są świadkami rozwiązywalności. Nie ma potrzeby wymagać optymalnego rozwiązania w każdym teście. Dla fal dokładny wzorzec powinien być osiągalny wszystkimi właściwymi kontrolkami, a dla Memory każda para występować dokładnie dwa razy.
 
 ### 9.2. Balans i testy z użytkownikami
 
-| Typ         | Cel mediany na poziomie normalnym | Główna dźwignia trudności               | Typowy powód frustracji                         |
-| ----------- | --------------------------------: | --------------------------------------- | ----------------------------------------------- |
-| Rury        |                           20–45 s | Długość drogi, liczba dystraktorów      | Nieczytelne przyłącza lub warunek szczelności   |
-| Fale        |                           15–40 s | Tolerancja, liczba aktywnych parametrów | Zbyt wąski próg lub za mała precyzja suwaków    |
-| Przesuwanka |                           20–60 s | Minimalna długość rozwiązania, wymiary  | Niemożliwa konfiguracja lub za długie manewry   |
-| Memory      |                           20–50 s | Liczba par, czas ekspozycji             | Nieodróżnialne grafiki, zbyt szybkie zakrywanie |
+| Typ | Cel mediany na poziomie normalnym | Główna dźwignia trudności | Typowy powód frustracji |
+|---|---:|---|---|
+| Rury | 20–45 s | Długość drogi, liczba dystraktorów | Nieczytelne przyłącza lub warunek szczelności |
+| Fale | 15–40 s | Tolerancja, liczba aktywnych parametrów | Zbyt wąski próg lub za mała precyzja suwaków |
+| Przesuwanka | 20–60 s | Minimalna długość rozwiązania, wymiary | Niemożliwa konfiguracja lub za długie manewry |
+| Memory | 20–50 s | Liczba par, czas ekspozycji | Nieodróżnialne grafiki, zbyt szybkie zakrywanie |
 
 Cele czasowe są założeniami do pomiaru, nie wynikami przeprowadzonych testów. W badaniu użyteczności zebrać czas pierwszego i kolejnych ukończeń, wskaźnik anulowań, liczbę ruchów, użycie podpowiedzi oraz subiektywną trudność. W przypadku często powtarzanych terminali zmierzyć również znużenie po kilkunastu sesjach. Unikać kary czasowej, jeśli minigra jest już osadzona w stresującej sytuacji w świecie gry.
 
@@ -715,17 +715,17 @@ Nie kopiować materiałów graficznych, dźwięków, nazw przedsiębiorstw ani k
 
 Źródła zweryfikowane podczas opracowania dokumentu. Przy opisach poszczególnych mechanik użyto identyfikatorów `[S#]`. Linki służą do samodzielnego sprawdzenia faktów dotyczących oryginału, nie jako źródło autorskich algorytmów.
 
-| ID  | Źródło                                                                                                                                               | Zakres wykorzystania                                                                                  |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| S1  | [VGKami — CRACK Beginner’s Guide](https://vgkami.com/crack-beginners-guide-egg-cracking-controls-work-orders-puzzles-and-endings/) (30.10.2026)      | Cztery typy zagadek, podstawowe zasady i zastosowanie                                                 |
-| S2  | [CRACK Wiki — Egg agitation, sedation, and reactions](https://crackegg.wiki/gameplay/egg-agitation/) (aktualizacja 09.11.2026)                       | Uspokajanie okazu, rury i fale; dostępny opis indeksowany, pełna strona nie otworzyła się w narzędziu |
-| S3  | [CRACK Wiki — Patch notes through 1.1.29](https://crackegg.wiki/updates/patch-notes/) (aktualizacja 11.11.2026)                                      | Zmiany w zakupach i ocenie fal, tryb Chill, poprawki zaliczania zagadek                               |
-| S4  | [CRACK Wiki — Tools and shop catalogs](https://crackegg.wiki/gameplay/tools-and-catalogs/)                                                           | Kontekst rabatu zakupowego i rozróżnienie terminali                                                   |
-| S5  | [Steam — CRACK 2.0: Incremental Mode Is Out Now](https://store.steampowered.com/news/app/4312190/view/681893370842317838) (23.11.2026)               | Oficjalny opis aktualizacji 2.0; brak pełnej specyfikacji minigier                                    |
-| S6  | [Sekin — CRACK Beginner’s Guide](https://sekin.in/how-to-play-crack-a-beginners-guide-to-the-indie-egg-excavation-game/)                             | Ogólny przebieg czterech mechanik                                                                     |
-| S7  | [MacMyths — CRACK Steam beginner guide](https://macmyths.com/crack-steam-beginner-guide-controls-work-orders-puzzles-and-both-endings/) (30.10.2026) | Dodatkowy opis przesuwanki i pozostałych zagadek                                                      |
-| S8  | [Steam — CRACK](https://store.steampowered.com/app/4312190/CRACK/)                                                                                   | Identyfikacja gry, twórca, premiera                                                                   |
-| S9  | [GamerHub — recenzja CRACK](https://gamerhub.pl/crack-recenzja/)                                                                                     | Dodatkowe potwierdzenie obecności labCAPTCHA, rur i dopasowania fal                                   |
+| ID | Źródło | Zakres wykorzystania |
+|---|---|---|
+| S1 | [VGKami — CRACK Beginner’s Guide](https://vgkami.com/crack-beginners-guide-egg-cracking-controls-work-orders-puzzles-and-endings/) (30.10.2026) | Cztery typy zagadek, podstawowe zasady i zastosowanie |
+| S2 | [CRACK Wiki — Egg agitation, sedation, and reactions](https://crackegg.wiki/gameplay/egg-agitation/) (aktualizacja 09.11.2026) | Uspokajanie okazu, rury i fale; dostępny opis indeksowany, pełna strona nie otworzyła się w narzędziu |
+| S3 | [CRACK Wiki — Patch notes through 1.1.29](https://crackegg.wiki/updates/patch-notes/) (aktualizacja 11.11.2026) | Zmiany w zakupach i ocenie fal, tryb Chill, poprawki zaliczania zagadek |
+| S4 | [CRACK Wiki — Tools and shop catalogs](https://crackegg.wiki/gameplay/tools-and-catalogs/) | Kontekst rabatu zakupowego i rozróżnienie terminali |
+| S5 | [Steam — CRACK 2.0: Incremental Mode Is Out Now](https://store.steampowered.com/news/app/4312190/view/681893370842317838) (23.11.2026) | Oficjalny opis aktualizacji 2.0; brak pełnej specyfikacji minigier |
+| S6 | [Sekin — CRACK Beginner’s Guide](https://sekin.in/how-to-play-crack-a-beginners-guide-to-the-indie-egg-excavation-game/) | Ogólny przebieg czterech mechanik |
+| S7 | [MacMyths — CRACK Steam beginner guide](https://macmyths.com/crack-steam-beginner-guide-controls-work-orders-puzzles-and-both-endings/) (30.10.2026) | Dodatkowy opis przesuwanki i pozostałych zagadek |
+| S8 | [Steam — CRACK](https://store.steampowered.com/app/4312190/CRACK/) | Identyfikacja gry, twórca, premiera |
+| S9 | [GamerHub — recenzja CRACK](https://gamerhub.pl/crack-recenzja/) | Dodatkowe potwierdzenie obecności labCAPTCHA, rur i dopasowania fal |
 
 ### Czego nie udało się potwierdzić
 
