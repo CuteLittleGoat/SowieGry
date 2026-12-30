@@ -4,7 +4,7 @@
 // według poziomu, przeciągnięcie po 5 grządkach = 5 czynności, automatyczne narzędzie, „Wykop”, urządzenia i skrzynia.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BAG_SIZES } from "../../SowiaFarma/config.js";
+import { BAG_SIZES, CHEST_SIZES } from "../../SowiaFarma/config.js";
 import {
   autoAct,
   autoTool,
@@ -30,9 +30,20 @@ import {
   water,
 } from "../../SowiaFarma/sim/actions.js";
 import { tileAt } from "../../SowiaFarma/sim/areas.js";
-import { bagStatus, canAdd, countAnyQuality, slotsUsed, takeAnyQuality } from "../../SowiaFarma/sim/bag.js";
+import {
+  bagCapacity,
+  bagStatus,
+  canAdd,
+  chestCapacity,
+  chestFree,
+  countAnyQuality,
+  slotsUsed,
+  takeAnyQuality,
+} from "../../SowiaFarma/sim/bag.js";
+import { applyPending, orderUpgrade, upgradeName } from "../../SowiaFarma/sim/economy.js";
+import { maxLevel } from "../../SowiaFarma/data/upgrades.js";
 import { deviceText, tileInfo } from "../../SowiaFarma/ui/texts.js";
-import { defaultState } from "../../SowiaFarma/state.js";
+import { defaultState, loadState } from "../../SowiaFarma/state.js";
 
 // Świeży stan Farmy z ustalonym ziarnem.
 const fresh = () => defaultState("f-test1");
@@ -161,6 +172,57 @@ test("pełny plecak: ostrzeżenie „prawie pełny” przy 2 wolnych, zbiór si�
   const drag = [1, 2].map((index) => harvest(state, "pole", index));
   assert.ok(drag.every((entry) => entry.reason === "pelny"));
   assert.equal(tileAt(state, "pole", 2).plant, "marchew");
+});
+
+test("plecak i skrzynia: tyle nazw, ile rozmiarów, każdy poziom większy, zamówienie działa rano i zostaje w zapisie (K35)", () => {
+  assert.deepEqual([...BAG_SIZES], [12, 18, 24, 36, 48, 64, 80]);
+  assert.deepEqual([...CHEST_SIZES], [36, 72, 120, 200, 300]);
+  for (const [id, sizes] of [
+    ["plecak", BAG_SIZES],
+    ["skrzynia", CHEST_SIZES],
+  ]) {
+    assert.equal(maxLevel(id), sizes.length - 1, id);
+    for (const [level, size] of sizes.entries()) {
+      assert.ok(level === 0 || size > sizes[level - 1], `${id} ${level}`);
+      assert.ok(upgradeName(id, level).endsWith(`(${size})`), upgradeName(id, level));
+    }
+  }
+  // Farma z dawnym największym plecakiem i skrzynią: następny poziom da się od razu zamówić.
+  let state = fresh();
+  state.town.hearts = 40;
+  state.levels.plecak = 3;
+  state.levels.skrzynia = 1;
+  state.money = 200000;
+  for (const [bag, chest] of [
+    [48, 120],
+    [64, 200],
+    [80, 300],
+  ]) {
+    assert.equal(orderUpgrade(state, "plecak").ok, true);
+    assert.equal(orderUpgrade(state, "skrzynia").ok, true);
+    assert.equal(orderUpgrade(state, "plecak").reason, "w-drodze");
+    applyPending(state);
+    state = loadState(JSON.stringify(state));
+    assert.equal(bagCapacity(state), bag);
+    assert.equal(chestCapacity(state), chest);
+  }
+  assert.equal(orderUpgrade(state, "plecak").reason, "juz-jest");
+  assert.equal(orderUpgrade(state, "skrzynia").reason, "juz-jest");
+});
+
+test("„Odłóż wszystkie plony” przy pełnej skrzyni: nic nie ginie, wiadomo, ile zostało w plecaku (K35)", () => {
+  const state = fresh();
+  for (let index = 0; index < 35; index += 1) state.chest[`nasiona:x${index}`] = 1;
+  assert.equal(chestFree(state), 1);
+  state.bag["plon:marchew"] = 4;
+  state.bag["plon:rzodkiewka"] = 3;
+  const first = storeAllCrops(state);
+  assert.deepEqual([first.ok, first.moved, first.left], [true, 4, 3]);
+  assert.equal(state.bag["plon:rzodkiewka"], 3);
+  const second = storeAllCrops(state);
+  assert.deepEqual([second.ok, second.moved, second.left, second.reason], [false, 0, 3, "skrzynia-pelna"]);
+  delete state.bag["plon:rzodkiewka"];
+  assert.equal(storeAllCrops(state).reason, "brak-przedmiotu");
 });
 
 test("jakość: codzienne podlewanie, nawozy jakości (Wypluffkowy = Złoty), trzmiele; bez kary — najgorzej zwykła", () => {

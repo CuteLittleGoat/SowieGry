@@ -692,6 +692,25 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
   await expect(page.getByRole("heading", { name: "Plecak" })).toBeVisible();
   await expect(sheet.locator(".farma-warn")).toBeVisible();
   await expect(sheet.locator('.farma-capacity[data-status="pelny"]')).toBeVisible();
+  // Podpowiedź o większym plecaku (K35) — dopiero, gdy Przytulne Gniazdko jest otwarte (Ranga 1).
+  await expect(sheet.locator("[data-bigger]")).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Zamknij" }).first().click();
+  await farm(page, () => {
+    window.SowiaFarma.setHearts(3);
+    window.SowiaFarma.setMoney(5000);
+  });
+  await page.locator("[data-bag]").click();
+  await expect(sheet.locator('[data-bigger="plecak"]')).toContainText("„Plecak (18)” zamówisz w Przytulnym Gniazdku");
+  // W Gniazdku plecak, pasek i skrzynia są na górze listy; po zamówieniu podpowiedź mówi, że większy będzie rano.
+  expect(await farm(page, () => window.SowiaFarma.shop("gniazdko"))).toBe(true);
+  await expect(sheet.locator(".farma-items > li").first()).toHaveText("Plecak, pasek i skrzynia");
+  await expect(sheet.locator(".farma-items > li").nth(1)).toContainText("Plecak (18)");
+  await expect(sheet.locator(".farma-items")).toContainText("Większa skrzynia (72)");
+  await sheet.locator('[data-buy="ulepszenie:plecak"]').click();
+  await expect(sheet.locator('[data-buy="ulepszenie:plecak"]')).toBeDisabled();
+  await sheet.getByRole("button", { name: "Wróć na ulicę" }).click();
+  await page.locator("[data-bag]").click();
+  await expect(sheet.locator('[data-bigger="plecak"]')).toHaveText("„Plecak (18)” będzie jutro rano.");
   await sheet.getByRole("button", { name: "Zamknij" }).first().click();
   // Skrzynia w domu: trufla do skrzyni i z powrotem; „Odłóż wszystkie plony” robi miejsce w plecaku.
   await farm(page, () => window.SowiaFarma.enter("dom"));

@@ -169,11 +169,12 @@ export const PESTS = Object.freeze({
   truffleChance: 0.25,
 });
 
-// Plecak i skrzynia (rozdz. 12): stos do 99 sztuk; plecak 12 → 18 → 24 → 36 miejsc, skrzynia 36 → 72;
+// Plecak i skrzynia (rozdz. 12): stos do 99 sztuk; plecak 12 → 18 → 24 → 36 → 48 → 64 → 80 miejsc, skrzynia 36 → 72 →
+// 120 → 200 → 300 (od 2026-12-30, prośba gracza K35: wcześniej plecak kończył się na 36, a skrzynia na 72);
 // „prawie pełny” przy 2 wolnych miejscach; pasek: 6 miejsc na przedmioty, 8 po „Szerokim pasku”.
 export const STACK = 99;
-export const BAG_SIZES = Object.freeze([12, 18, 24, 36]);
-export const CHEST_SIZES = Object.freeze([36, 72]);
+export const BAG_SIZES = Object.freeze([12, 18, 24, 36, 48, 64, 80]);
+export const CHEST_SIZES = Object.freeze([36, 72, 120, 200, 300]);
 export const BAG_WARN_FREE = 2;
 
 // Przytulność domu (rozdz. 8.6): etapy roślin domowych + ozdoby; progi dają drobne nagrody (etap F8).

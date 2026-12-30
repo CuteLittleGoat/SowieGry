@@ -6,6 +6,7 @@
 import { openModal } from "../../shared/ui/index.js";
 import {
   AREAS,
+  BAG_WARN_FREE,
   FESTIVALS,
   FESTIVAL_DAY,
   SEASONS,
@@ -32,7 +33,7 @@ import { SHOPS, TOWN_NAME, weatherQuip } from "../data/npcs.js";
 import { plantById } from "../data/plants.js";
 import { autoAct, discardFromChest, moveChest, pickUp, setPremium, storeAllCrops, uproot } from "../sim/actions.js";
 import { tilesOf } from "../sim/areas.js";
-import { bagCapacity, bagStatus, canAdd, chestCapacity, groupItems, slotsUsed } from "../sim/bag.js";
+import { bagCapacity, bagStatus, canAdd, chestCapacity, chestFree, groupItems, slotsUsed } from "../sim/bag.js";
 import { UPGRADES } from "../data/upgrades.js";
 import {
   boxCrops,
@@ -44,6 +45,8 @@ import {
   festivalToday,
   joinFestival,
   heartsToNext,
+  nextUpgrade,
+  pendingLevel,
   rank,
   SEED_GROUPS,
   sell,
@@ -54,6 +57,8 @@ import {
   shipToBox,
   shopOffers,
   takeFromBox,
+  upgradeAvailable,
+  upgradeName,
 } from "../sim/economy.js";
 import { clinicOpen } from "../sim/clinic.js";
 import { laundryOpen } from "../sim/laundry.js";
@@ -282,6 +287,27 @@ export function createSheets(ctx) {
     bar.append(fill);
     box.append(bar);
     return box;
+  }
+
+  /**
+   * Podpowiedź pod paskiem zapełnienia, gdy brakuje miejsca (prośba gracza K35 z 2026-12-30): gdzie kupić następny
+   * rozmiar („plecak” albo „skrzynia”) albo że zamówiony będzie rano. Największy rozmiar albo Gniazdko jeszcze
+   * zamknięte — null.
+   */
+  function biggerNote(id) {
+    const state = ctx.state();
+    const waiting = pendingLevel(state, id);
+    const next = nextUpgrade(state, id);
+    if (waiting === null && !(next && upgradeAvailable(state, id))) return null;
+    const note = el(
+      "p",
+      "farma-note",
+      waiting === null
+        ? `Brakuje miejsca? „${upgradeName(id, next.level)}” zamówisz w Przytulnym Gniazdku w Sowiogrodzie.`
+        : `„${upgradeName(id, waiting)}” będzie jutro rano.`,
+    );
+    note.dataset.bigger = id;
+    return note;
   }
 
   /** Licznik Przytulności w Gniazdku: napis (`cozyLine`), kreska od progu obecnego poziomu do następnego, podpowiedź. */
@@ -540,6 +566,8 @@ export function createSheets(ctx) {
     content.append(capacity("Plecak", slotsUsed(state.bag), bagCapacity(state), status));
     if (status === "pelny")
       content.append(el("p", "farma-warn", "Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni."));
+    const bigger = status === "ok" ? null : biggerNote("plecak");
+    if (bigger) content.append(bigger);
     content.append(
       el("p", "farma-note", "Stos ma do 99 sztuk. „Weź” — nasiona do siewu, nawóz i urządzenie na grządkę."),
     );
@@ -896,6 +924,11 @@ export function createSheets(ctx) {
       capacity("Skrzynia", slotsUsed(state.chest), chestCapacity(state)),
       capacity("Plecak", slotsUsed(state.bag), bagCapacity(state), bagStatus(state)),
     );
+    const bigger = [
+      chestFree(state) <= BAG_WARN_FREE ? biggerNote("skrzynia") : null,
+      bagStatus(state) === "ok" ? null : biggerNote("plecak"),
+    ];
+    content.append(...bigger.filter(Boolean));
     const section = (title, items, label, direction, empty) => {
       const box = el("section", "farma-group");
       box.dataset.side = direction;
@@ -949,7 +982,14 @@ export function createSheets(ctx) {
           primary: true,
           onClick: () => {
             const result = storeAllCrops(state);
-            ctx.toast(result.ok ? `Odłożone do skrzyni: ${result.moved}` : "Nie ma plonów do odłożenia.");
+            const rest = result.left ? ` Skrzynia pełna — w plecaku zostało: ${result.left}.` : "";
+            ctx.toast(
+              result.ok
+                ? `Odłożone do skrzyni: ${result.moved}.${rest}`
+                : result.reason === "skrzynia-pelna"
+                  ? reasonText(result.reason)
+                  : "Nie ma plonów do odłożenia.",
+            );
             ctx.refresh();
             chest();
           },
@@ -1203,12 +1243,21 @@ export function createSheets(ctx) {
         ),
       );
     const list = el("ul", "farma-items");
-    const offers = shopOffers(state, shopId);
+    const all = shopOffers(state, shopId);
+    // Przytulne Gniazdko: plecak, pasek i skrzynia na górze (od 2026-12-30, K35) — ginęły pod długą listą ozdób.
+    const isGear = (offer) => shopId === "gniazdko" && offer.kind === "upgrade";
+    const offers = [...all.filter(isGear), ...all.filter((offer) => !isGear(offer))];
     const full = fullBagNote(offers);
     if (full) content.append(full);
     if (!offers.length) list.append(el("li", "farma-empty", "Na razie nic tu nie ma."));
     let group = null;
     for (const offer of offers) {
+      if (isGear(offer) && group !== "miejsca") {
+        group = "miejsca";
+        const heading = el("li", "farma-shop-group", "Plecak, pasek i skrzynia");
+        heading.dataset.gearGroup = "";
+        list.append(heading);
+      }
       // Przytulne Gniazdko (F12): ozdoby w grupach — w domu, na farmie, w szklarni, w Sowiogrodzie.
       if (offer.kind === "decor") {
         const place = DECOR[offer.key]?.place || "dom";
