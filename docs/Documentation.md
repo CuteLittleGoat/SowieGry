@@ -3116,7 +3116,7 @@ Service worker (v12) ma w `SHELL` także `demo.html`, `shared/menu/demo.js` i `s
 
 ## Dokumentacja planu (folder `Analizy/`) i atlas grafik (`Uzyte_Grafiki/`)
 
-**Porządki (polecenia właściciela z 2026-12-07 i 2026-12-23):** analizy wdrożonych funkcji są usunięte, a ich treść
+**Porządki (polecenia właściciela z 2026-12-07, 2026-12-23 i 2026-12-30):** analizy wdrożonych funkcji są usunięte, a ich treść
 została w historii repozytorium. Wzmianki „Analiza 7b, rozdz. 10”, „Analiza 10, KU3” itp. w dokumentacji
 i komentarzach kodu odsyłają właśnie tam:
 
@@ -3126,6 +3126,9 @@ i komentarzach kodu odsyłają właśnie tam:
   Las za farmą, mrozy i kozie odmiany) — commit `ae60796`, np.
   `git show ae60796:Analizy/ANALIZA_9_Farma_etap_2_Kopalnia_i_przyjaznie.md` (nazwy plików:
   `git ls-tree --name-only ae60796 Analizy/`);
+- Analizy 15, 16 i 18–21 (usunięte 2026-12-30: Sowie Eventy i Sowa Noir, Sowie Fiolki i Sowa Alchemik, Sowa Czarodziej,
+  Sowa Cyberpunk, Sowa Postapo, Sowiedźmin) — commit `44ccf38`, np.
+  `git show 44ccf38:Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`;
 - dawne wpisy `STAN_PRAC.md` (punkty 0–6.14) i `UWAGI_WLASCICIELA.md` (uwagi z numerami, np. N14, W8g) — też commit
   `ae60796`.
 
@@ -3138,23 +3141,8 @@ Zostają:
 - `Analizy/UWAGI_WLASCICIELA.md` — decyzje właściciela, które obowiązują dalej, i bieżące prośby.
 - `Analizy/TESTY_NA_TELEFONIE.md` — testy na telefonie krok po kroku (pusty; uzupełniany tylko na polecenie
   „testy na telefonie md”).
-- `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md` (2026-12-28) — plan eventów obejmujących wszystkie gry (folder
-  `SowieEventy/`, powtarzanie z panelu admina) i pierwszego z nich: „Kto liże cukierki?” z Sową Noir. Plan
-  wdrożony 2026-12-28.
-- `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md` (2026-12-29) — plan ósmej gry „Sowie Fiolki” (przelewanie kolorów
-  między fiolkami) i eventu „Sowa Alchemik”, w którym ta gra jest nagrodą. Wdrożony 2026-12-29 (dalsze prace:
-  `Analizy/STAN_PRAC.md`).
 - `Analizy/ANALIZA_17_Sowi_Pupil.md` (2026-12-29) — plan gry „Sowi Pupil”: opieka nad kózką, sówką albo humbakiem, który
   dorasta w czterech etapach; 72 godziny bez logowania bez strat. Wdrożony 2026-12-29 (`SowiPupil/`).
-- `Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md` (2026-12-30) — krótki plan eventu z Sową Czarodziej: osiem listów w ośmiu
-  grach, trzy zaklęcia rysowane palcem, strój. Wdrożony 2026-12-30.
-- `Analizy/ANALIZA_19_Bunt_Tostera_3000.md` (2026-12-30) — krótki plan eventu z Sową Cyberpunk: walka na Farmie w Neonowie,
-  boss Prezes Toster, finał z hasłem, strój. Wdrożony 2026-12-30.
-- `Analizy/ANALIZA_20_Ostatnia_czysta_skarpetka.md` (2026-12-30) — krótki plan eventu z Sową Postapo: zapasy w skrzynkach,
-  pranie w wannie, skarpetki do pary, w nagrodę strój i Sowa z Pustkowia na wyprawy. Wdrożony 2026-12-30.
-- `Analizy/ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md` (2026-12-30) — plan eventu z Sowiedźminem: portal na farmie,
-  zaginiony ekwipunek, eliksiry w Sowich Fiolkach, śledztwo ze skreślaniem potworów, w nagrodę strach „Leszy” i strój.
-  Wdrożony 2026-12-30.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.

@@ -7,10 +7,9 @@ z Sową Postapo (zapasy i pranie na Farmie, w nagrodę nowa postać na wyprawy) 
 ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”), „Pogotowie Duszkowe”
 z Sową Duszkołap (osiem duszków: tropienie w ośmiu grach i łapanie światłem na strychu Dziupli, w nagrodę strój i lampka
 do Dziupli) i „Noc Żywych Warzyw” z Sową Zombie (nocna obrona pola na Farmie i lek z lekarzami z przychodni „Anty-Bul”,
-w nagrodę strój i Koza Kamerdyner, która zostaje w domu na Farmie). Plany i decyzje:
-`Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`, `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`,
-`Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`, `Analizy/ANALIZA_19_Bunt_Tostera_3000.md`,
-`Analizy/ANALIZA_20_Ostatnia_czysta_skarpetka.md` i `Analizy/ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md`. Instrukcja dla gracza i admina: `README.md`.
+w nagrodę strój i Koza Kamerdyner, która zostaje w domu na Farmie). Plany pierwszych sześciu
+eventów (Analizy 15, 16 i 18–21) są w historii repozytorium: `git show 44ccf38:Analizy/…` (`docs/Documentation.md`, rozdz. „Dokumentacja
+planu”). Instrukcja dla gracza i admina: `README.md`.
 
 ## Pliki
 

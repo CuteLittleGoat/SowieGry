@@ -1,8 +1,8 @@
 # Sowie Fiolki — dokumentacja techniczna
 
 Gra logiczna „water sort”: przelewanie kolorowych porcji między fiolkami, aż w każdej zostanie jeden kolor.
-Identyfikator gry: **`fiolki`**, folder `SowieFiolki/`. Zaprojektowana w `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`
-(rozdz. 5, 6 i 8) jako **nagroda za event Sowa Alchemik** (`SowieEventy/`); nie ma jej w demo.
+Identyfikator gry: **`fiolki`**, folder `SowieFiolki/`. Zaprojektowana w Analizie 16 (rozdz. 5, 6 i 8;
+`git show 44ccf38:Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`) jako **nagroda za event Sowa Alchemik** (`SowieEventy/`); nie ma jej w demo.
 
 Statyczna strona bez budowania: moduły ES, SVG w tekście i CSS. Nie ma pętli rysowania — ekran zmienia się tylko po
 stuknięciu, więc gra w spoczynku nie obciąża telefonu.
