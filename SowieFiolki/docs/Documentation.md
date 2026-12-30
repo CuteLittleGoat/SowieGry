@@ -275,7 +275,7 @@ i zdanie o poprawce. Nowa plansza zamiast zaczętej pyta („Zostawić zaczętą
 **Zlecenie Sowiego Eventu** (`[data-zlecenie]`, nad poziomami, ukryte bez eventu z eliksirami): karta `zlecenieHtml(dane)` — tytuł
 `event.karta` ze znaczkiem i trzy eliksiry z `tropy.zadania("eliksir")` (`createTropy({ gameId: "fiolki", … })`). Otwarty eliksir jest przyciskiem
 `[data-eliksir]` z podpisem „4 kolory, 6 fiolek” (zaczęty: „Zaczęty. Wróć do mieszania.”), zamknięty mówi, skąd wziąć przepis, a gotowy
-jest „Gotowy i zakorkowany.” (`[data-eliksir-stan]`). Rysunki eliksirów przychodzą z eventu (`event.swiat()`), wczytane dopiero w trakcie eventu.
+jest „Gotowy i zakorkowany.” (`[data-eliksir-stan]`). Rysunki eliksirów przychodzą z eventu (`event.swiat()`), wczytane dopiero w trakcie eventu; do tego czasu ich miejsce trzyma pusty SVG.
 Karta odświeża się po każdej zmianie eventu (`tropy.onZmiana`).
 
 `ZLECENIA` — stałe plansze, po 4 porcje w fiolce i dwie puste:

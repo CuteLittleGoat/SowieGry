@@ -31,6 +31,9 @@ export function ruchyZlecenia(zapis, id) {
   return teraz && !isSolved(teraz, options.pojemnosc) ? ruchy.map((ruch) => [...ruch]) : [];
 }
 
+// Puste miejsce na rysunek, który się jeszcze wczytuje: karta od razu ma swój układ.
+const MIEJSCE = `<svg viewBox="0 0 64 64" aria-hidden="true"></svg>`;
+
 const opis = ({ options: { kolory, puste } }) =>
   `${kolory} ${plural(kolory, "kolor", "kolory", "kolorów")}, ${kolory + puste} ${plural(kolory + puste, "fiolka", "fiolki", "fiolek")}`;
 
@@ -43,7 +46,7 @@ export function zlecenieHtml({ tytul, znaczek, zadania, rysunki, zapis }) {
     const { id, gotowe, otwarte, tytul: nazwa, najpierw } = zadanie;
     const trwa = otwarte && !gotowe && ruchyZlecenia(zapis, id).length > 0;
     const tekst = gotowe ? "Gotowy i zakorkowany." : otwarte ? (trwa ? "Zaczęty. Wróć do mieszania." : "") : najpierw;
-    const tresc = `${rysunki[id] || ""}<span><strong>${nazwa}</strong>${tekst ? `<small>${tekst}</small>` : ""}${otwarte && !gotowe ? `<small>${opis(ZLECENIA[id])}</small>` : ""}</span>`;
+    const tresc = `${rysunki[id] || MIEJSCE}<span><strong>${nazwa}</strong>${tekst ? `<small>${tekst}</small>` : ""}${otwarte && !gotowe ? `<small>${opis(ZLECENIA[id])}</small>` : ""}</span>`;
     return otwarte && !gotowe
       ? `<li><button type="button" class="fiolki-poziom" data-eliksir="${id}">${tresc}<span></span></button></li>`
       : `<li><div class="fiolki-poziom ${gotowe ? "is-gotowy" : "is-zamkniety"}" data-eliksir-stan="${id}">${tresc}<span></span></div></li>`;

@@ -343,6 +343,9 @@ test("eliksir przerwany w połowie wraca, a zepsuty zapis zaczyna od nowa", () =
   assert.match(html, /Wróć do mieszania/);
   assert.match(html, /Najpierw przepis/);
   assert.doesNotMatch(html, /undefined|NaN/);
+  // Zanim wczytają się rysunki, ich miejsce trzyma pusty SVG (karta nie zmienia układu).
+  const przed = zlecenieHtml({ tytul: "", znaczek: "", zadania: zadania("eliksir"), rysunki: {}, zapis: null });
+  assert.equal(przed.match(/<svg/g).length, ELIKSIRY.length);
 });
 
 // ---------- Strach „Leszy” ----------
